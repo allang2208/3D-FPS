@@ -121,3 +121,5 @@ int32 UWeaponEquipCameraAuditCommandlet::Main(const FString& Params)
     GI->Shutdown();GEngine->DestroyWorldContext(World);World->DestroyWorld(false);GI->RemoveFromRoot();FCommandLine::Set(*Original);
     return Failures?1:0;
 }
+
+#include "HK416HydraulicMotionAudit.inl"

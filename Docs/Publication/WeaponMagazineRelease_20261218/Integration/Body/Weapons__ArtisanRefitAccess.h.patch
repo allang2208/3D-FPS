@@ -1,0 +1,11 @@
+--- a/Source/FPSGAME/Weapons/ArtisanRefitAccess.h
++++ b/Source/FPSGAME/Weapons/ArtisanRefitAccess.h
+@@ -21,6 +21,8 @@
+     {
+         return true;
+     }
++    if(Definition==QBZ191Obsidian::Weapon&&QBZ191Argent::IsPiece(SlotKey,OptionId)
++        &&Model.IsOptionUnlocked(TEXT("body"),QBZ191Argent::Id))return true;
+     if(Definition==QBZ191Obsidian::Weapon&&QBZ191Obsidian::IsPiece(SlotKey,OptionId)
+         &&Model.IsOptionUnlocked(TEXT("body"),QBZ191Obsidian::Id))return true;
+     if(Definition==ASH12Eclipse::Weapon)

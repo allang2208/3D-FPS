@@ -406,6 +406,11 @@ bool UHK416SilentHunterPulseComponent::ActivateHunterStealthAuthority()
     if (const auto* Char = Cast<AFPSGAMECharacter>(Owner); Char && (Char->IsTraversing() || Char->IsLeftHandHeldForCast()))
         return false;
 
+    if (const auto* Pawn=Cast<APawn>(Owner))
+        if (const auto* PC=Cast<APlayerController>(Pawn->GetController()))
+            if (const auto* Build=PC->FindComponentByClass<UVoxelBuildComponent>(); Build && Build->IsBuilding())
+                return false;
+
     // Normalize ownership if another Silent Hunter instance was swapped in before Configure ran.
     if (!State.ChargeOwnerInstance.IsEmpty() && State.ChargeOwnerInstance != HeldInstance)
     {

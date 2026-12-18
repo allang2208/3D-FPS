@@ -1,4 +1,5 @@
 #include "HK416Attachments.h"
+#include "SkeletonFamily.h"
 #include "HK416WeaponAssets.h"
 #include "HK416HeavyHydraulic.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -22,7 +23,7 @@ UStaticMeshComponent* HK416Attachments::Configure(AActor* Owner, USkeletalMeshCo
 {
     if (Existing) Existing->SetVisibility(false);
     if (!Enabled || !HK416WeaponAssets::Matches(Host)) return Existing;
-    auto* Mesh = LoadObject<UStaticMesh>(nullptr, *HK416WeaponAssets::AttachmentPath(Part));
+    auto* Mesh = LoadObject<UStaticMesh>(nullptr, Part==TEXT("skeleton")?*SkeletonFamily::Path(TEXT("ue_hk416")):*HK416WeaponAssets::AttachmentPath(Part));
     if (!Mesh) return Existing;
     if (!Existing)
     {

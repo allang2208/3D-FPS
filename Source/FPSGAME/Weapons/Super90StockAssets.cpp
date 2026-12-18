@@ -1,4 +1,5 @@
 #include "Super90StockAssets.h"
+#include "SkeletonFamily.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -19,7 +20,7 @@ UStaticMeshComponent* Super90StockAssets::Configure(AActor* Owner,USkeletalMeshC
     bool Installed=false;
     if(Enabled&&Supports(Variant)&&HasFactory&&RootIndex!=INDEX_NONE)
     {
-        if(auto* Part=LoadObject<UStaticMesh>(nullptr,*MeshPath(Variant)))
+        if(auto* Part=LoadObject<UStaticMesh>(nullptr,Variant==TEXT("skeleton")?*SkeletonFamily::Path(TEXT("ue_super90")):*MeshPath(Variant)))
         {
             if(!Existing)
             {

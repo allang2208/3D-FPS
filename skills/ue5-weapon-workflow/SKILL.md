@@ -10,6 +10,8 @@ description: 开发和维护 UE5 枪械与近战武器，包括双手剑、轻�
 
 **第一条（FPSGAME）　文件位置与引用路径。** 从当前工程的[制作目录与功能索引](../../Docs/Production/README.md)和[存储规则第 4.1 节](../../WORKFLOW.md#41-存储分配与文件操作边界)查找对应功能。先确定制作源、正式资产和输出目录，再创建或引入文件。工程 Content 资产用 `/Game/...` 包名引用，制作脚本从工程根或已配置的制作源根解析相对路径。交付时在同一功能条目登记实际位置、引用及备份状态。
 
+处理此类功能时，参见 [模块化枪身、动态附件和背包图的衔接检查](references/modular-receiver-state.md)。
+
 [传说枪身与独立挂件、跳弹结算](references/legendary-body-fit-and-ricochets.md) 记录 ASH-12 双传说制作中可复用的处理方式。
 
 弓的节拍/穿心箭、元素箭与箭雨准备、照明箭以及队友搭箭特效，读取 [弓系准备技能](../ue5-skill-magic-workflow/references/bow-prepared-skills.md)。 为什么：「弓系准备技能」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。

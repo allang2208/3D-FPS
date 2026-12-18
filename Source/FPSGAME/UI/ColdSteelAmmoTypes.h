@@ -25,6 +25,7 @@ struct FColdSteelAmmoChoice
     FString Id, Name;
     int64 Count=0;
     bool Current=false;
+    bool Unlimited=false;
 };
 
 namespace ColdSteelAmmo

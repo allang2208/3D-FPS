@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>191　黑曜  /  Blender 造型对照</title>
+<style>
+:root{color-scheme:dark;font:15px/1.55 "Microsoft YaHei UI",system-ui;--ink:#f0eee9;--muted:#a3aab1;--line:#3d4043;--orange:#ff8849}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#111314}main{width:min(95%,1540px);margin:24px auto 52px}
+h1{font-size:clamp(24px,2.9vw,39px);font-weight:620;letter-spacing:.035em;line-height:1.3;margin:5px 0}h2{font-size:18px;margin:27px 0 14px;font-weight:500}
+.row,header,nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+small,.notes{color:var(--muted);font-size:13px}.over{font:600 12px/1.7 system-ui;color:var(--orange);letter-spacing:.24em}
+header{padding-bottom:16px;border-bottom:1px solid var(--line)}button,a{color:inherit;text-decoration:none;font:inherit;cursor:pointer}
+nav{padding:15px 0 12px;justify-content:start}button,.link{padding:8px 16px;border:1px solid var(--line);background:#1c1e20;border-radius:4px}
+button:hover,.link:hover{border-color:var(--orange)}button.active{background:#ff8448;color:#181818;border-color:#ff8448}
+canvas,img{display:block;width:100%}#stage{width:100%;overflow:hidden;position:relative;aspect-ratio:16/9;cursor:ew-resize;touch-action:pan-y;border-radius:5px;background:#222}
+#stage img,#divider,#handle{position:absolute;top:0;left:0}#stage img{user-select:none;pointer-events:none;height:100%;object-fit:contain}
+#divider{width:1px;height:100%;background:#ff995d;box-shadow:0 0 2px #111}
+#handle{top:50%;padding:6px;background:#f88a49;border:2px solid #ffc199;border-radius:50%;transform:translate(-50%,-50%)}
+.badge{position:absolute;top:13px;padding:4px 12px;font-size:13px;background:#101010ba;border:1px solid #ffffff25;border-radius:4px;pointer-events:none}
+#range{flex:auto;min-width:100px;accent-color:var(--orange);cursor:ew-resize}.bar{padding-top:13px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:15px}.gallery a{background:#1e2225;border-radius:5px;overflow:hidden;border:1px solid #292d32;transition:border .18s}
+.gallery a:hover{border-color:var(--orange)}.gallery img{object-fit:contain;aspect-ratio:16/9;background:#202125}.gallery span{display:block;padding:10px 13px}
+#info{padding:8px 0;color:var(--muted)}.metrics{background:#202325;padding:15px 23px;margin-top:22px;border:1px solid var(--line);border-radius:5px;display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between}.metrics b{display:block;font:500 24px/1.52 system-ui;color:var(--ink)}
+footer{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}.num{font-family:Consolas,monospace;color:var(--orange)}.line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:720px){body{font-size:13px}.link,button{padding:6px 10px}.badge{font-size:11px;top:6px}.bar{gap:5px}#handle{padding:4px}}
+</style></head>
+<body><main><header><div><div class="over">FPSGAME　/　LEGENDARY STUDIES　/　03</div><h1>191　黑曜 <span style="color:#7e8387;font-weight:300">·</span> OBSIDIAN</h1><small>Blender 5.1　 ·　灰钛、锻造碳纤维与烟色聚合物</small></div><div class="line"><a class="link" href="Blender-Hero.png">Blender 截图 ↗</a><a class="link" href="Split.png">分件总览 ↗</a><a class="link" href="UV_Atlas.png">UV 排布 ↗</a></div></header>
+<nav><button data-v="0">图 1　右侧</button><button data-v="1">图 2　俯视</button><button data-v="2">图 3　左侧</button><small style="margin-left:auto">拖动橙线，或按左右方向键比较</small></nav>
+<div id="stage"><img id="base" alt="Blender 渲染"><img id="ref" alt="用户原稿"><div id="divider"><div id="handle"></div></div><span class="badge" id="b1" style="left:13px">原始参考</span><span class="badge" id="b2" style="right:13px">Blender　/　V3</span></div>
+<div class="row bar"><button id="allref">全图原稿</button><input id="range" aria-label="原稿占比" type="range" min="0" max="100" value="45"><button id="allnew">全图成片</button></div>
+<div class="row"><small id="info"></small><div class="line"><a class="num" id="a1" target="_blank">原始参考 ↗</a>　<a id="a2" class="num" target="_blank">高清成片 ↗</a></div></div>
+<div class="metrics" id="metrics"></div>
+<h2>材质与近景　<small>点击查看完整分辨率</small></h2><div class="gallery" id="detail"></div>
+<h2>配件换装与 Blender 界面</h2><div class="gallery" id="more"></div>
+<footer class="notes">换装图使用项目内的现有配件模型作灰材质静态对照。当前只完成 Blender 建模及材质，尚未导入 UE 或验证游戏动作。参考图中辨识不清的小字采用原创标识。<a class="num" href="QA.json">查看网格和 UV 数据 ↗</a></footer>
+</main>
+<script>
+const $=s=>document.getElementById(s),items=['Right','Top','Left'];
+function render(){let n=+$('range').value;$('ref').style.clipPath='inset(0 '+(100-n)+'% 0 0)';$('divider').style.left=n+'%';$('divider').style.opacity=(n>0&&n<100)?1:0;$('b1').hidden=n<14;$('b2').hidden=n>86}
+function choose(i){document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('active',+b.dataset.v===i));$('ref').src=$('a1').href='View'+(i+1)+'.png';$('base').src=$('a2').href=items[i]+'.png';$('info').textContent=['重点看侧面金属切面、嵌槽与后托轮廓。','重点看螺旋纹、上沿间隙与托腮板宽度。','重点看分区材质、弹匣曲线和后握把。'][i];render()}
+const split=n=>{$('range').value=n;render()};$('range').oninput=render;$('allref').onclick=()=>split(100);$('allnew').onclick=()=>split(0);
+function drag(e){let b=$('stage').getBoundingClientRect();split((e.clientX-b.left)*100/b.width)}
+$('stage').onpointerdown=e=>{$('stage').setPointerCapture(e.pointerId);drag(e)};$('stage').onpointermove=e=>{if($('stage').hasPointerCapture(e.pointerId))drag(e)};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>choose(+b.dataset.v));
+window.addEventListener('keydown',ev=>{if(ev.target===$('range'))return;if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();split(+$('range').value+(ev.key==='ArrowRight'?3:-3))}});
+function gallery(id,frames){for(const [k,text] of frames){let a=document.createElement('a'),im=document.createElement('img'),cap=document.createElement('span');a.target='_blank';im.src=a.href=k+'.png';im.loading='lazy';cap.textContent=im.alt=text;a.append(im,cap);$(id).append(a)}}
+gallery('detail',[['Hero','整体斜视'],['Body','灰钛切面与铭文'],['Carbon','锻造碳纤维开窗'],['Mag','烟色透明弹匣与握把'],['Stock','镂空后托与托腮板'],['End','前段纹理与端件']]);
+gallery('more',[['FactoryMix','混搭 A　原厂家具与垂直握把'],['Alternate','混搭 B　弹鼓、全息与前段替换'],['AltGrip','混搭 C　斜握与 416 后托'],['Blender-Hero','Blender　整体视口'],['Blender-Side','Blender　侧视'],['Blender-Detail','Blender　细节']]);
+for(const [name,val] of __METRICS__){const m=document.createElement('small'),v=document.createElement('b');v.textContent=val;m.textContent=name;m.append(v);$('metrics').append(m)}
+choose(2)
+</script></body></html>

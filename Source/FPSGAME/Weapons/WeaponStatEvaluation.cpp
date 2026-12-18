@@ -5,6 +5,8 @@
 #include "Super90WeaponAssets.h"
 #include "TubeShotgunAssets.h"
 #include "WeaponDamagePanel.h"
+#include "HK416SilentHunter.h"
+#include "HK416SilentHunterPulseComponent.h"
 #include "Bow/BowDamageTuning.h"
 #include "Bow/BowCadenceComponent.h"
 #include "A762AmethystComponent.h"
@@ -56,8 +58,19 @@ double ColdSteelWeaponStats::Damage(const FColdSteelItem& Item,const UColdSteelS
 FWeaponDamageParts ColdSteelWeaponStats::DamageParts(const FColdSteelItem& Item,const UColdSteelStatusModel* Model,const FGunsmithStats& Firearm)
 {
     auto Parts=DamageParts(Item,Model,Firearm.Damage);
-    Parts.BasePhysical*=Firearm.FirearmPhysicalDamageMultiplier;
-    Parts.AddedPhysical*=Firearm.FirearmPhysicalDamageMultiplier;
+    double PhysicalScale=Firearm.FirearmPhysicalDamageMultiplier;
+    // The HK416 formula uses INT/WIS, never Derived(atk). Apply the emergence
+    // bonus once, after rounding and only to this equipped body's physical channels.
+    if (Model && Item.Definition==HK416SilentHunter::Weapon)
+    {
+        const auto* Active=Model->ActiveFirearm();
+        const auto* Hunter=UHK416SilentHunterPulseComponent::From(Model);
+        if (Active && Active->InstanceId==Item.InstanceId && Hunter && Hunter->IsEmergenceActive()
+            && HK416SilentHunter::InstalledOnItem(Item,Model->GetGameInstance()->GetSubsystem<UGunsmithSystem>()))
+            PhysicalScale*=HK416SilentHunter::EmergenceAttackMultiplier;
+    }
+    Parts.BasePhysical*=PhysicalScale;
+    Parts.AddedPhysical*=PhysicalScale;
     return Parts.Scaled(Firearm.FirearmShotDamageMultiplier);
 }
 

@@ -208,9 +208,13 @@ struct FColdSteelSkillShot
     bool bRedRidgeFireballOnKill = false;
     bool bA762EMRailLightning = false;
     bool bA762AmethystEnergy = false;
+    bool bQBZ191Argent = false;
+    uint8 ArgentStacks = 0; // frozen at launch, never supplied by the hit report
     bool bM4EnergyAccelerator = false;
     bool bM4EnergySemiAuto = false;
     bool bHK416HeavyPierce = false;
+    // Captured at launch on this side of the network. Never supplied by a hit report.
+    uint8 QBZ191Heat = 0;
     bool bM16DawnVerdict = false;
     float FirearmCriticalStunSeconds = 0.f;
     float WeakpointPercent = 0;

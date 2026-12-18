@@ -2509,6 +2509,55 @@
               "ads_percent": 0.05
             },
             "special_effects": []
+          },
+          {
+            "id": "qbz191_obsidian_magazine",
+            "name": "聚合物透明弹匣",
+            "description": "烟色聚合物外壳配有交错压纹，透过侧面可看到剩余弹量。",
+            "mesh": "/Game/Weapons/PolymerMagazine191201_20261216/SM_Polymer_191_Standard.SM_Polymer_191_Standard",
+            "effects": [
+              {
+                "text": "换弹速度+25%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时-10%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "reload_mult": 0.8,
+              "empty_reload_mult": 0.8,
+              "ads_percent": -0.1
+            },
+            "special_effects": []
+          },
+          {
+            "id": "polymer_extended_magazine",
+            "name": "聚合物透明加长弹匣",
+            "description": "沿弧面延续的压纹，烟色透明外壳下可看到剩余弹量。",
+            "mesh": "/Game/Weapons/PolymerMagazine191201_20261216/SM_Polymer_191_Long.SM_Polymer_191_Long",
+            "effects": [
+              {
+                "text": "换弹速度+15%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时-8%",
+                "benefit": 1
+              },
+              {
+                "text": "弹匣容量+10发",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "reload_mult": 0.8695652173913043,
+              "empty_reload_mult": 0.8695652173913043,
+              "ads_percent": -0.08,
+              "mag_delta": 10
+            },
+            "special_effects": []
           }
         ],
         "muzzle": [
@@ -2705,6 +2754,25 @@
             "special_effects": [
               "消音｜降低枪声与枪口火光。"
             ]
+          },
+          {
+            "id": "qbz191_obsidian_brake",
+            "name": "黑曜补偿器",
+            "description": "深色双窗外壳，边缘露出窄银边。",
+            "effects": [],
+            "stats": {},
+            "special_effects": [],
+            "mesh": "/Game/Weapons/QBZ191/Obsidian20261216/SM_QBZ191_OBS_Crown.SM_QBZ191_OBS_Crown"
+          },
+          {
+            "id": "qbz191_argent_brake",
+            "name": "鳞甲补偿器",
+            "description": "可在 QBZ-191 的枪口槽单独换装。切换枪身时，补偿器会随枪身调整安装位置。",
+            "effects": [],
+            "stats": {},
+            "special_effects": [],
+            "mesh": "/Game/Weapons/QBZ191/Argent20261217/SM_QBZ191_ARG_CrownFactory.SM_QBZ191_ARG_CrownFactory",
+            "appearance": "深灰色双叉外壳，斜槽边缘露出银色切面。"
           }
         ],
         "stock": [
@@ -2744,7 +2812,7 @@
           {
             "id": "skeleton",
             "name": "骨架枪托",
-            "description": "镂空战术托，QBZ-191 专用机匣座与贴合肩垫。",
+            "description": "上梁覆有细纹托腮面，侧板带有 191 铭印和橙色标记。",
             "effects": [
               {
                 "text": "暴击伤害+8%",
@@ -2769,7 +2837,9 @@
               "stability_mult": 1.1,
               "crit_damage_bonus": 0.08
             },
-            "special_effects": []
+            "special_effects": [],
+            "mesh": "/Game/Weapons/QBZ191/Skeleton20261218/SM_QBZ191_Skeleton_R2.SM_QBZ191_Skeleton_R2",
+            "appearance": "石墨色双杆 · 双镂空框架 · 人字纹肩垫"
           },
           {
             "id": "core_stock",
@@ -2895,6 +2965,25 @@
               "hip_spread_mult": 1.12
             },
             "special_effects": []
+          },
+          {
+            "id": "qbz191_obsidian_stock",
+            "name": "黑曜后托 · 托腮板",
+            "description": "镂空后托配锻造碳纤维托腮板。",
+            "effects": [],
+            "stats": {},
+            "special_effects": [],
+            "mesh": "/Game/Weapons/QBZ191/Obsidian20261216/SM_QBZ191_OBS_Stock.SM_QBZ191_OBS_Stock"
+          },
+          {
+            "id": "qbz191_argent_stock",
+            "name": "鳞甲后托",
+            "description": "替换 QBZ-191 的整套后托，保留已选的枪身和后握把。",
+            "effects": [],
+            "stats": {},
+            "special_effects": [],
+            "mesh": "/Game/Weapons/QBZ191/Argent20261217/SM_QBZ191_ARG_Stock.SM_QBZ191_ARG_Stock",
+            "appearance": "碳纤维上梁与银色镂空框架相接，尾端覆有深色缓冲垫。"
           }
         ],
         "reargrip": [
@@ -3005,6 +3094,25 @@
               "ads_percent": 0.04
             },
             "special_effects": []
+          },
+          {
+            "id": "qbz191_obsidian_grip",
+            "name": "黑曜后握把",
+            "description": "锻造碳纤维嵌片，侧面饰有黑色防滑颗粒与橙色描边。",
+            "effects": [],
+            "stats": {},
+            "special_effects": [],
+            "mesh": "/Game/Weapons/QBZ191/Obsidian20261216/SM_QBZ191_OBS_Grip.SM_QBZ191_OBS_Grip"
+          },
+          {
+            "id": "qbz191_argent_grip",
+            "name": "鳞甲后握把",
+            "description": "替换 QBZ-191 的后握把，可与其他后托和前握把搭配。",
+            "effects": [],
+            "stats": {},
+            "special_effects": [],
+            "mesh": "/Game/Weapons/QBZ191/Argent20261217/SM_QBZ191_ARG_Grip.SM_QBZ191_ARG_Grip",
+            "appearance": "收腰握把两侧嵌有斜纹饰片，底部饰有一条橙色短线。"
           }
         ],
         "tactical": [
@@ -3052,6 +3160,81 @@
             "special_effects": [
               "照明｜持枪时提供前向照明，遮挡物会投下阴影；收起武器或卸下手电时关闭。"
             ]
+          }
+        ],
+        "body": [
+          {
+            "id": "qbz191_obsidian_system",
+            "name": "碳纤维螺旋过热系统",
+            "description": "银灰切面与锻造碳纤维相接。持续开火时，螺旋表面逐渐烧红，枪口泛起熔融金光。",
+            "effects": [
+              {
+                "text": "射速+15%",
+                "benefit": 1
+              },
+              {
+                "text": "换弹速度+10%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-45%",
+                "benefit": 1
+              },
+              {
+                "text": "稳定性+20%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "fire_interval_mult": 0.8695652173913044,
+              "reload_mult": 0.9090909090909091,
+              "empty_reload_mult": 0.9090909090909091,
+              "recoil_mult": 0.55,
+              "stability_mult": 1.2
+            },
+            "special_effects": [
+              "螺旋升温｜每发增加 5 点热量，上限 100 点。停火 3 秒后每秒散热 10 点，换弹时暂停散热，切枪后正常散热。",
+              "0～49 点｜射速为标准的 115%。",
+              "50～74 点｜射速为标准的 115%，物理伤害+10%。",
+              "75～99 点｜射速为标准的 105%，物理伤害+20%。从 75 点起，物理穿透+50%、目标穿透+1。",
+              "100 点 · 熔融｜射速为标准的 85%，物理伤害+35%，保留两项穿透加成。持续开火维持满热。",
+              "配套改造｜保留已选配件，空槽自动配上黑曜补偿器、聚合物透明弹匣、后握把与带托腮板的后托。弹匣属性随所选型号生效。"
+            ],
+            "mesh": "/Game/Weapons/QBZ191/Obsidian20261216/SK_QBZ191_Obsidian_Manny.SK_QBZ191_Obsidian_Manny"
+          },
+          {
+            "id": "qbz191_argent_system",
+            "name": "散热鳞甲枪机系统",
+            "description": "七片银色鳞甲沿护木层叠排开，前端收成一对分叉的弧面。",
+            "effects": [
+              {
+                "text": "后坐力-25%",
+                "benefit": 1
+              },
+              {
+                "text": "稳定性+15%",
+                "benefit": 1
+              },
+              {
+                "text": "射速+15%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害+25%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "recoil_mult": 0.75,
+              "stability_mult": 1.15,
+              "fire_interval_mult": 0.8695652173913044,
+              "crit_damage_bonus": 0.25
+            },
+            "special_effects": [
+              "鳞甲过载｜本枪每击杀一个目标获得 1 层，最多 5 层。每层射速+5%、物理攻击力+5%。每次击杀刷新 30 秒倒计时，满层时也会刷新。倒计时结束后减少 1 层，重新计时。",
+              "过载时七片鳞甲从机匣向枪口依次起伏，内层红光随之明灭，蒸汽向下、向后喷出。层数越高，鳞甲抬升越高、循环越快。"
+            ],
+            "mesh": "/Game/Weapons/QBZ191/Argent20261217/SK_QBZ191_Argent_Manny.SK_QBZ191_Argent_Manny"
           }
         ]
       }
@@ -11762,6 +11945,55 @@
               "ads_percent": 0.1
             },
             "special_effects": []
+          },
+          {
+            "id": "qbz191_obsidian_magazine",
+            "name": "聚合物透明弹匣",
+            "description": "烟色聚合物外壳配有交错压纹，透过侧面可看到剩余弹量。",
+            "mesh": "/Game/Weapons/PolymerMagazine191201_20261216/SM_Polymer_201_Standard.SM_Polymer_201_Standard",
+            "effects": [
+              {
+                "text": "换弹速度+25%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时-10%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "reload_mult": 0.8,
+              "empty_reload_mult": 0.8,
+              "ads_percent": -0.1
+            },
+            "special_effects": []
+          },
+          {
+            "id": "polymer_extended_magazine",
+            "name": "聚合物透明加长弹匣",
+            "description": "沿弧面延续的压纹，烟色透明外壳下可看到剩余弹量。",
+            "mesh": "/Game/Weapons/PolymerMagazine191201_20261216/SM_Polymer_201_Long.SM_Polymer_201_Long",
+            "effects": [
+              {
+                "text": "换弹速度+15%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时-8%",
+                "benefit": 1
+              },
+              {
+                "text": "弹匣容量+10发",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "reload_mult": 0.8695652173913043,
+              "empty_reload_mult": 0.8695652173913043,
+              "ads_percent": -0.08,
+              "mag_delta": 10
+            },
+            "special_effects": []
           }
         ]
       }
@@ -12676,7 +12908,7 @@
             },
             "special_effects": [
               "消音一体化｜内置隐身楔形消音系统，显著降低枪声、枪口火光与开火声响警戒范围；装备后锁定并隐藏枪口与护木侧挂槽位（激光/战术电筒），与可调式战术后托采用专属去衔接块同轴直连。",
-              "寂静猎手｜击杀敌人可储存1次发动次数（最多储存3次，快捷栏G槽显示剩余次数）；按G键消耗1次主动进入10秒「猎手」光学隐身（第一/三人称同步生效，敌人失去视野追踪）并获得移动速度+20%，进入后立即开始5秒冷却（隐身期间不可重复进入）。任意攻击或施法（发射）动作将打破隐身并获得5秒「现身」增幅（攻击力+50%、暴击伤害+25%，重复获得刷新持续时间）；无可用次数或冷却期间枪身橙色脉冲光效变暗，可发动「猎手」时橙色光效加强。"
+              "寂静猎手｜击杀敌人可储存1次发动次数（最多储存3次，快捷栏G槽显示剩余次数）；按G键消耗1次主动进入10秒「猎手」光学隐身（第一/三人称同步生效，敌人失去视野追踪）并获得移动速度+20%，进入后立即开始5秒冷却（隐身期间不可重复进入）。任意攻击或施法（发射）动作将打破隐身并获得5秒「现身」增幅（本枪物理伤害、物理与魔法攻击力+50%，暴击伤害+25%，重复获得刷新持续时间）；无可用次数或冷却期间枪身橙色脉冲光效变暗，可发动「猎手」时橙色光效加强。"
             ]
           },
           {
@@ -12709,8 +12941,8 @@
               "empty_reload_mult": 0.8695652173913043
             },
             "special_effects": [
-              "液压稳压｜持续连射时双联镀铬液压杆逐步锁紧，每连续发射 5 发叠加 1 层「液压稳压」（上限 6 层，停火 5 秒后逐层衰减）：每层降低后坐力 -5%、护甲穿透 +5%（满层后坐力 -30%、护甲穿透 +30%），枪管内芯随层数升温泛红。",
-              "重穿模式｜专属 G 键主动技能（持续 15 秒，结束后冷却 15 秒）：液压杆切换高冲程重击拍击，期间「液压稳压」不减少持续时间；射速锁定 300 发/分钟、伤害 +500%，每发化为加粗高动能熔金穿甲热弹（穿透 5 名目标、每发造成武器伤害 50% 的韧性伤害、命中已破韧目标时暴击伤害 +50%，命中目标触发近战重击音效反馈）。"
+              "液压稳压｜双排活塞与顶部亮环持续往复，随稳压层数加速并增大行程，每连续发射 5 发叠加 1 层「液压稳压」（上限 6 层，停火 5 秒后逐层衰减）：每层降低后坐力 -5%、护甲穿透 +5%（满层后坐力 -30%、护甲穿透 +30%），枪管内芯随层数升温泛红。",
+              "重穿模式｜液压稳压达到 6 层后按 G 开启，保留全部层数。持续 15 秒，期间稳压不衰减，结束后冷却 15 秒。射速锁定 300 发/分钟，伤害为普通命中的 4 倍，削韧独立按普通命中基础伤害的 3 倍计算。每发可穿透 5 名目标，命中已破韧目标时暴击伤害+50%。开火喷出白色蒸汽，金黄熔岩轨迹留空 0.75 秒后散开淡出，命中播放近战确认音。"
             ]
           }
         ]

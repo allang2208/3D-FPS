@@ -44,6 +44,7 @@ struct FPistolNetAmmoState
     UPROPERTY() uint32 Revision=0;
     UPROPERTY() uint32 AmmoRevision=0;
     UPROPERTY() uint32 AcknowledgedShot=0;
+    UPROPERTY() uint32 GenericAck=0;
     UPROPERTY() int64 InventoryRevision=0;
     UPROPERTY() TArray<FPistolNetMagazine> Magazines;
     UPROPERTY() TArray<FPistolNetPouch> Pouch;
@@ -60,6 +61,10 @@ struct FPistolServerReload
     int32 ActiveSlot=6,Side=0,Capacity=0,Count=0,Committed=0;
     double Started=0.;
     float EjectAt=0.f,ReadyAt=0.f,Duration=0.f;
+    // Detachable magazines use the same ordered control stream and pouch revision.
+    bool Generic=false;
+    int32 PendingCycle=0;
+    FString OriginalAmmo;
     TArray<float> Seats;
     bool Active=false,Rejected=false,Revolver=false,Loader=false,Switching=false;
     bool CycleOnly=false,Empty=false,Cleared=false,Closed=false,DualExecutor=false;

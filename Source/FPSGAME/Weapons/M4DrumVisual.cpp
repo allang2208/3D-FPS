@@ -1,4 +1,5 @@
 #include "HK416Attachments.h"
+#include "PolymerMagazine.h"
 #include "HK416WeaponAssets.h"
 #include "../FPSGAMECharacter.h"
 #include "A762Attachments.h"
@@ -150,7 +151,25 @@ void AFPSGAMECharacter::SetGunsmithMagazineAttachment(const FString& Id)
         HK416Attachments::FactorySections(AKMViewmodel,TEXT("Magazine"),!Present);
         return;
     }
-    if(LMG201WeaponAssets::Matches(AKMViewmodel))
+    const bool b201=LMG201WeaponAssets::Matches(AKMViewmodel);
+    if((b201||bUseQBZ191)&&bInventoryWeaponReady&&PolymerMagazine::IsOption(Id))
+    {
+        UStaticMeshComponent* Display=LargeDrum.Get();
+        if(PolymerMagazine::Attach(this,AKMViewmodel,Display,b201,Id==PolymerMagazine::Extended,MagazineAmmo))
+        {
+            LargeDrum=Display;
+            DrumMount=Display->GetRelativeTransform();
+            bDrumVisual=bDrumReleasedDuringReload=bDrumMagazineHidden=false;
+            MagazineAttachmentId=Id;
+            if(b201)
+            {
+                LMG201FeedVisibility=INDEX_NONE;
+                LMG201WeaponAssets::SetMagazineSections(AKMViewmodel,LMG201FeedVisibility,false,false,false,0.f,0,true);
+            }
+            return;
+        }
+    }
+    if(b201)
     {
         const bool Drum=Id==TEXT("large_drum")&&bInventoryWeaponReady;
         const FString NextId=Id==LMG201WeaponAssets::ClothBoxId||Drum?Id:FString();
@@ -343,6 +362,13 @@ bool AFPSGAMECharacter::ValidateDrumAttachment() const
 void AFPSGAMECharacter::UpdateDrumDropVisual()
 {
     if(!LargeDrum)return;
+    if(PolymerMagazine::IsOption(MagazineAttachmentId))
+    {
+        const bool Visible=bInventoryWeaponReady&&AKMViewmodel&&AKMViewmodel->IsVisible()&&!AKMViewmodel->bHiddenInGame;
+        if(LargeDrum->IsVisible()!=Visible)LargeDrum->SetVisibility(Visible);
+        PolymerMagazine::Show(LargeDrum,MagazineAmmo);
+        return;
+    }
     if(HasM249SideMagazine())
     {
         const float Source=IsReloading()?ReloadSourceTime(WeaponStateElapsed):0.f;

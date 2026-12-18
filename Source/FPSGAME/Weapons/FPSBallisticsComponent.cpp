@@ -1,4 +1,6 @@
 #include "FPSBallisticsComponent.h"
+#include "QBZ191HeatComponent.h"
+#include "QBZ191VentComponent.h"
 #include "ASH12EclipseComponent.h"
 #include "../Combat/CombatFormulaRuntime.h"
 #include "../Combat/FPSAttackQuery.h"
@@ -56,7 +58,14 @@ void UFPSBallisticsComponent::Launch(FVector Start,FVector Direction,float Speed
         if(const auto* GI=GetWorld()->GetGameInstance())
         {
             if(const auto* Gunsmith=GI->GetSubsystem<UGunsmithSystem>();Gunsmith&&Gunsmith->Weapon(ShotItem->Definition))
-                ArmorPen+=float(Gunsmith->Calculate(ShotItem->Definition,Gunsmith->Installed(*ShotItem)).FirearmArmorPenetration);
+            {
+                const auto Parts=Gunsmith->Installed(*ShotItem);
+                ArmorPen+=float(Gunsmith->Calculate(ShotItem->Definition,Parts).FirearmArmorPenetration);
+                Round.Training.bQBZ191Argent=UQBZ191VentComponent::Selected(ShotItem->Definition,Parts);
+                if(Round.Training.bQBZ191Argent)
+                    if(const auto* Vent=GetOwner()->FindComponentByClass<UQBZ191VentComponent>())
+                        Round.Training.ArgentStacks=Vent->StacksFor(ShotItem->InstanceId);
+            }
             if(const auto* Enhance=GI->GetSubsystem<UColdSteelEnhancementSystem>())
             {
                 ArmorPen+=Enhance->CraftEffect(*ShotItem,TEXT("armorPenetrationPercent"))+Enhance->Effect(*ShotItem,TEXT("armorPenetrationPercent"));
@@ -198,11 +207,23 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
                     WeaponHit.Incoming=R.Training.DamagePanel.Total()>0.
                         ?R.Training.DamagePanel.Scaled(HitDamage/R.Training.DamagePanel.Total())
                         :FWeaponDamageParts{HitDamage,0.,0.,0.};
-                    WeaponHit.PhysicalPenetration=R.Training.ArmorPenetration;
+                    const uint8 SpiralPoints=R.Training.bRicochet?0:R.Training.QBZ191Heat;
+                    if(SpiralPoints>=UQBZ191HeatComponent::Warm)
+                    {
+                        UQBZ191HeatComponent::ApplyPhysical(WeaponHit.Incoming,SpiralPoints);
+                        HitDamage=float(WeaponHit.Incoming.Total());
+                    }
+                    if(R.Training.bQBZ191Argent && R.Training.ArgentStacks && !R.Training.bRicochet)
+                    {
+                        UQBZ191VentComponent::ApplyPhysical(WeaponHit.Incoming,R.Training.ArgentStacks);
+                        HitDamage=float(WeaponHit.Incoming.Total());
+                    }
+                    WeaponHit.PhysicalPenetration=UQBZ191HeatComponent::Penetration(R.Training.ArmorPenetration,SpiralPoints);
                     WeaponHit.MagicPenetration=R.Training.MagicPenetration;
                     TGuardValue<CombatFormulaRuntime::WeaponHit*> DamageScope(CombatFormulaRuntime::ActiveWeaponHit,&WeaponHit);
                     auto* Combat=Hit.GetActor()->FindComponentByClass<UMonsterCombatComponent>();
                     UClass* DamageTypeClass=Hit.GetActor()->IsA<AColdSteelAnimal>()?UWildlifeGunDamage::StaticClass():nullptr;
+                    const bool bAliveForVents=Combat && !Combat->IsDead();
                     auto DealTurretDamage=[&]()
                     {
                         return UGameplayStatics::ApplyPointDamage(Hit.GetActor(),HitDamage,R.Direction,Hit,nullptr,GetOwner(),DamageTypeClass);
@@ -218,6 +239,9 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
                     DamageResult.bKilled=(IsValid(Combat) && Combat->IsDead()) || !IsValid(Hit.GetActor()) || Hit.GetActor()->IsActorBeingDestroyed();
                     if(Applied>0.f && GetOwner()->HasAuthority())
                     {
+                        if(R.Training.bQBZ191Argent && bAliveForVents && DamageResult.bKilled)
+                            if(auto* Vent=GetOwner()->FindComponentByClass<UQBZ191VentComponent>())
+                                Vent->ConfirmedKill(R.Training.ItemInstance);
                         VillageDefenseCombat::BroadcastDamageNumber(
                             GetWorld(),
                             Hit.GetActor(),

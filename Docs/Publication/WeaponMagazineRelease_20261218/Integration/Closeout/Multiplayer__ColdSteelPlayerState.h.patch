@@ -1,0 +1,11 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerState.h
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerState.h
+@@ -304,7 +304,7 @@
+         uint8 ArgentStacks=0;
+         bool bArgentBody=false;
+         // Authority-only, not replicated. Bound to the accepted shot, including piercing contacts.
+-        TSharedPtr<const FColdSteelSkillShot> HunterShot;
++        TSharedPtr<const FColdSteelSkillShot> BodyShot;
+         bool bM16AstralVolley=false;
+         uint8 EnergyChargeStacks=0;
+         double At=0.,Expires=0.,ReadyAt=0.;

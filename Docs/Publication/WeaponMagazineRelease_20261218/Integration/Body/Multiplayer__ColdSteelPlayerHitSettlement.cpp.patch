@@ -1,0 +1,49 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
+@@ -101,6 +101,7 @@
+ #include "../Weapons/SniperSuppressorAssets.h"
+ #include "../Weapons/M4EnergyAccelerator.h"
+ #include "../Weapons/HK416SilentHunterPulseComponent.h"
++#include "../Weapons/HK416SilentHunter.h"
+ #include "../Weapons/HK416HeavyHydraulic.h"
+ #include "../Weapons/M16AstralOrrery.h"
+ #include "../Weapons/WeaponShotNoise.h"
+@@ -166,11 +167,15 @@
+         &&!ColdSteelInventory::UsesStaffMelee(*PreItem)&&!(PreGunsmith&&PreGunsmith->IsTool(PreItem->Definition))
+         &&!(Report.AttackMeta&(0x20|0x80));
+     // 用客户端声明（且已校验属于持握集合）的那件武器建 Shot——双持副手命中拿到副手面板。
+-    if (Shooter)
++    // A late contact must neither reveal a new cloak nor inherit a later five-second bonus.
++    const FGenericLaunch* BodyLaunch=bFiredRound && (PreItem->Definition==HK416SilentHunter::Weapon
++        || PreItem->Definition==TEXT("ue_qbz191")) ? FindGenericLaunch(Report,Shooter) : nullptr;
++    const auto* BodyShot=BodyLaunch ? BodyLaunch->BodyShot.Get() : nullptr;
++    if (Shooter && !BodyLaunch)
+         if (auto* SHPulse = Shooter->FindComponentByClass<UHK416SilentHunterPulseComponent>())
+             SHPulse->BreakHunterStealthAuthority();
+     const bool bTorchQuick=Declared&&ColdSteelInventory::IsWoodenTorch(*Declared)&&Report.AttackMeta==0x80;
+-    FColdSteelSkillShot Shot=bTorchQuick?ColdSteelSkills::StaffQuickStrike(*ShadowModel,Declared):
++    FColdSteelSkillShot Shot=BodyShot ? *BodyShot : bTorchQuick?ColdSteelSkills::StaffQuickStrike(*ShadowModel,Declared):
+         ColdSteelSkills::Snapshot(Shooter,PreItem,bFiredRound);
+     if((Report.AttackMeta&0x80)&&ConicalHammerSeat::Installed(PreItem))
+         ConicalHammerSeat::PrepareQuickDamage(Shot.DamagePanel);
+@@ -354,6 +359,9 @@
+         Shot.FireSequence=Report.FireSequence;
+     const bool bEnergySemiShot=bAmmoShot&&AcceptedGenericLaunch&&AcceptedGenericLaunch->bEnergySemiDischarge;
+     const bool bHeavyPierceShot=bAmmoShot&&AcceptedGenericLaunch&&AcceptedGenericLaunch->bHK416HeavyPierce;
++    Shot.QBZ191Heat=bAmmoShot&&AcceptedGenericLaunch?AcceptedGenericLaunch->QBZ191Heat:0;
++    Shot.bQBZ191Argent=bAmmoShot&&AcceptedGenericLaunch&&AcceptedGenericLaunch->bArgentBody;
++    Shot.ArgentStacks=Shot.bQBZ191Argent?AcceptedGenericLaunch->ArgentStacks:0;
+     const bool bAstralVolleyShot=bAmmoShot&&AcceptedGenericLaunch&&AcceptedGenericLaunch->bM16AstralVolley;
+     if(bHeavyPierceShot)
+         Shot.bHK416HeavyPierce=true;
+@@ -420,8 +428,8 @@
+     }
+     else if(Report.ConvergenceRounds>1&&bAmmoShot)
+         ConvergenceScale=static_cast<float>(ColdSteelCombat::ConvergenceShotScale(Conv,AmmoRounds));
+-    if(bHeavyPierceShot)
+-        ConvergenceScale*=HK416HeavyHydraulic::HeavyPierceDamageMultiplier;
++    // Keep this the same unscaled contact base as the local projectile. The
++    // accepted launch heat selects the damage and penetration tiers in ApplySkillWeaponHit.
+     // 权威伤害由服务端按武器族全量复算；ClaimedDamage 只进对账日志（偏差大即伪报特征）。
+     const float Damage = ComputeServerDamage(Shooter, Report, Shot, Declared, ConvergenceScale);
+     if (Report.ClaimedDamage > 0.f && FMath::Abs(Report.ClaimedDamage - Damage) > FMath::Max(1.f, Damage * 0.25f))

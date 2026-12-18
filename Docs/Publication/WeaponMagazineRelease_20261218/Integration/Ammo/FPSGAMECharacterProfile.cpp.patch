@@ -1,0 +1,13 @@
+--- a/Source/FPSGAME/FPSGAMECharacterProfile.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterProfile.cpp
+@@ -297,6 +297,10 @@
+     const bool ChangedWeapon=ActiveInventoryWeapon!=Id||ActiveInventoryWeaponDefinition!=Definition
+         ||WasWeaponReady!=bInventoryWeaponReady||ChangedDual||ActiveProductionToolInstance!=ToolId;
+     auto P=Profile->Snapshot();
++    if(ChangedWeapon && IsLocallyControlled() && GetNetMode()==NM_Client)
++        if(auto* PS=GetPlayerState<AColdSteelPlayerState>(); PS && !Tool && Profile->Equipped() &&
++            (PS->UsesMagazineAuthority(ActiveInventoryWeapon) || (I&&PS->UsesMagazineAuthority(I->InstanceId))))
++            PS->SelectMagazineWeapon(Profile->Equipped()->InstanceId,P.ActiveWeaponSlot);
+     const auto* Consumable=FindComponentByClass<UFPSPotionUseComponent>();
+     if(ChangedWeapon || (Consumable && Consumable->EquippedHandsChanged(*Profile,P.ActiveWeaponSlot)))
+     {

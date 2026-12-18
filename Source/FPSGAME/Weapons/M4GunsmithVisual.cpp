@@ -306,7 +306,7 @@ void AFPSGAMECharacter::SetGunsmithOpticVariant(const FString& Variant)
         return;
     }
     bHolographic = bHolographic && bUsingM4Infima && bInventoryWeaponReady;
-    if(bHolographic && (!HolographicOptic || OpticVariant!=Variant))
+    if(bHolographic && (!HolographicOptic || OpticVariant!=Variant || bUseQBZ191))
     {
         const TCHAR* MeshPath=LPVO?TEXT("/Game/Weapons/AttachmentFinish20260913/M4/Meshes/SM_LPVO1to6X"):Scope2X?TEXT("/Game/Weapons/AttachmentFinish20260913/M4/Meshes/SM_PrismScope2X"):(Panoramic?TEXT("/Game/Weapons/AttachmentFinish20260913/M4/Meshes/SM_PanoramicRedDot"):TEXT("/Game/Weapons/AttachmentFinish20260913/M4/Meshes/SM_M4_Holographic"));
         const FString SelectedMeshPath = bUseM16 ? M16Attachments::MeshPath(Variant) : bUseASH12 ? ASH12WeaponAssets::OpticMeshPath(Variant)
@@ -340,6 +340,8 @@ void AFPSGAMECharacter::SetGunsmithOpticVariant(const FString& Variant)
         const float Along=bSVCH?SVCHWeaponAssets::OpticAlongCM:bUseASH12?ASH12WeaponAssets::OpticAlongCM(Variant):8.f;
         const FTransform Mount(Rotation,SightRear+Axis*Along-RailUp*RailDrop,FVector::OneVector);
         HolographicMount=bUseM16?M16Attachments::OpticMount():bUseQBZ191?QBZ191Attachments::OpticMount(Variant):Mount.GetRelativeTransform(Root);
+        if(QBZ191Argent::On(AKMViewmodel))HolographicMount.AddToTranslation(FVector(0,0,Variant==TEXT("holographic")?-.000914:-.001234));
+        else if(QBZ191Obsidian::On(AKMViewmodel))HolographicMount.AddToTranslation(FVector(0,0,-.00022));
         HolographicOptic->SetRelativeTransform(HolographicMount);
     }
     if(bHolographicOptic!=bHolographic || OpticVariant!=Variant)bSightCalibrated=false;

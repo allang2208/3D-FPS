@@ -1,4 +1,5 @@
 #include "FPSPlayerBodyComponent.h"
+#include "../Weapons/PolymerMagazine.h"
 #include "../Weapons/Kukri/GhostScytheMist.h"
 #include "../Weapons/Staff/StaffVisualFX.h"
 #include "FPSPlayerBodyAnimInstance.h"
@@ -208,6 +209,15 @@ void UFPSPlayerBodyComponent::ApplyMotion(float Delta)
     {
         auto& Binding=MotionBindings[I];const auto& R=Incoming.Rigs.IsValidIndex(I)?Incoming.Rigs[I]:Empty;
         if(Binding.Definition.PoseFamily==TEXT("Bow"))continue;
+        if(PolymerMagazine::SupportsName(DisplayState.Weapon))
+        {
+            for(const auto& Piece:Binding.Parts)
+                if(auto* Display=Piece.Get();PolymerMagazine::Capacity(Display))
+                {
+                    PolymerMagazine::Show(Display,DisplayState.RightHand.LiveRounds);
+                    break;
+                }
+        }
         auto* Root=Binding.Mesh.IsValid()?static_cast<UPrimitiveComponent*>(Binding.Mesh.Get()):Binding.Static.Get();if(!Root)continue;
         if(!HasMatchingMotionRig(I))
         {

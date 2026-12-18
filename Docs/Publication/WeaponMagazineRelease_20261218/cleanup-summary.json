@@ -1,0 +1,61 @@
+{
+  "files": 16458,
+  "bytes": 41022010148,
+  "sha256_verified": 16458,
+  "gif": 20,
+  "junctions_skipped": 3,
+  "manifest_sha256": "c51520d36a1c74ed9c9364471e72d8b380b40f5e3ae2f3b8a8bfcf21a45c4382",
+  "verification_sha256": "953eb16add23084ae82f7494fe5bec1692ee33349d13d56562a42e07c83f37a3",
+  "categories": {
+    "intermediate": {
+      "reason": "一次性验证、烘焙、临时构建或运行副本。正式成果位于 ArtProduction 和项目 Tools",
+      "count": 1538,
+      "bytes": 19697415247
+    },
+    "duplicate": {
+      "reason": "已归档副本。对应 ArtProduction 制作批次保留改前资料",
+      "count": 106,
+      "bytes": 3162414
+    },
+    "review": {
+      "reason": "检测截图、GIF、采集帧和展示页。保留正式模型、测试报告与原相对目录",
+      "count": 3857,
+      "bytes": 3816887035
+    },
+    "transient": {
+      "reason": "一次性修补脚本。对应修复已经进入正式目录",
+      "count": 1,
+      "bytes": 1698
+    },
+    "concept": {
+      "reason": "早期资料展示稿。保留 191 参考图与两套现役改造",
+      "count": 4,
+      "bytes": 5300685
+    },
+    "cache": {
+      "reason": "编译缓存或自动保存副本。保留相应制作脚本和最终源",
+      "count": 25,
+      "bytes": 651923
+    },
+    "superseded": {
+      "reason": "已由 HK416 V12–16 或 191 ContourFinal、201 Arc201 覆盖的历史版本输出",
+      "count": 141,
+      "bytes": 1742669546
+    },
+    "rejected": {
+      "reason": "前罩替代废案。现役 QBZ191ArgentFillet_20261217",
+      "count": 23,
+      "bytes": 23679752
+    },
+    "host": {
+      "reason": "隔离临时宿主普通文件。UE 正式包在 Content，改前快照和发布回执单独留存",
+      "count": 10450,
+      "bytes": 8782501572
+    },
+    "design": {
+      "reason": "旧设计成品。现役黑曜 V5_1 与鳞甲 ArgentFillet R3.1，保留上游输入",
+      "count": 313,
+      "bytes": 6949740276
+    }
+  }
+}

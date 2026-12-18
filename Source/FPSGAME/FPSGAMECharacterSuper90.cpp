@@ -32,7 +32,7 @@ void AFPSGAMECharacter::BeginSuper90Reload()
     bPendingEmptyReload=Switching||CycleOnly||MagazineAmmo==0;
     // One action owns the raise, every shell, and the final return to the grip.
     // The normal variant keeps the bolt closed throughout the same feed loops.
-    const int32 Available=Switching?int32(FMath::Min<int64>(MagazineCapacity,Profile->PouchCount(PendingAmmoType)))
+    const int32 Available=Switching&&HasInfiniteReserveAmmoFor(PendingAmmoType)?MagazineCapacity:Switching?int32(FMath::Min<int64>(MagazineCapacity,Profile->PouchCount(PendingAmmoType)))
         :HasInfiniteReserveAmmo()?MagazineCapacity:ReserveAmmo;
     Super90ReloadCount=CycleOnly?0:FMath::Min(MagazineCapacity-(Switching?0:MagazineAmmo),Available);
     bSuper90SpeedReload=bSuper90LoaderInstalled;

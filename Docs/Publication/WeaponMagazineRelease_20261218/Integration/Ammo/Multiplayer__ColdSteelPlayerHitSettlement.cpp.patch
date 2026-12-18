@@ -1,0 +1,42 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
+@@ -372,36 +372,9 @@
+         if(!Conv.Enabled){UE_LOG(LogTemp,Warning,TEXT("MPTEST convergence rejected: not enchanted (%s)"),*GetPlayerName());return false;}
+         AmmoRounds=FMath::Clamp<int32>(Report.ConvergenceRounds,1,FMath::Max(1,AmmoItem->Magazine));
+     }
+-    if(bAmmoShot)
+-    {
+-        const double Now=GetWorld()->GetGameState()
+-            ?GetWorld()->GetGameState()->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds();
+-        const double ShotStamp=Report.ClientFireTime>0.?double(Report.ClientFireTime):Now;
+-        auto& Ledger=ServerGunLedgers.FindOrAdd(AmmoItem->InstanceId);
+-        const bool Sequenced=Report.FireSequence!=0;
+-        const bool Seen=Sequenced&&Ledger.AccountedFireSequences.Contains(Report.FireSequence);
+-        const bool bNewShot=Sequenced?!Seen:Ledger.LastClientTime<0.||FMath::Abs(ShotStamp-Ledger.LastClientTime)>.02
+-            ||Ledger.LastServerAt<0.||Now-Ledger.LastServerAt>.15;
+-        if(bNewShot)
+-        {
+-            // An older evicted ID cannot restart the magazine accounting.
+-            if(Sequenced&&Ledger.LastSequence&&static_cast<int32>(Report.FireSequence-Ledger.LastSequence)<-256)return false;
+-            FString AmmoReason;
+-            if(!ConsumeServerAmmo(AmmoItem,AmmoRounds,Now,AmmoReason))
+-            {
+-                UE_LOG(LogTemp,Warning,TEXT("MPTEST hit rejected: %s (%s)"),*AmmoReason,*GetPlayerName());
+-                return false;
+-            }
+-            Ledger.LastClientTime=ShotStamp;Ledger.LastServerAt=Now;
+-            if(Sequenced)
+-            {
+-                if(!Ledger.LastSequence||static_cast<int32>(Report.FireSequence-Ledger.LastSequence)>0)Ledger.LastSequence=Report.FireSequence;
+-                Ledger.AccountedFireSequences.Add(Report.FireSequence);
+-                for(auto It=Ledger.AccountedFireSequences.CreateIterator();It;++It)
+-                    if(static_cast<int32>(Ledger.LastSequence-*It)>256)It.RemoveCurrent();
+-            }
+-        }
+-    }
++    // Every supported firearm above has a paid, pawn-bound launch receipt.
++    // A second contact never re-enters the magazine transaction, even after a
++    // switch or after the short replay cache has been pruned.
+     if(bEnergySemiShot)
+         ConvergenceScale=M4EnergyAccelerator::DischargeDamageScale(AmmoRounds,AcceptedGenericLaunch->EnergyChargeStacks);
+     else if(bAstralVolleyShot)

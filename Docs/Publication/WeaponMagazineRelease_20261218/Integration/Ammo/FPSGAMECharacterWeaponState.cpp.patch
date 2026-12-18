@@ -1,0 +1,21 @@
+--- a/Source/FPSGAME/FPSGAMECharacterWeaponState.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterWeaponState.cpp
+@@ -813,8 +813,16 @@
+ }
+ bool AFPSGAMECharacter::HasInfiniteReserveAmmoFor(const FString& AmmoType) const
+ {
+-    if(const auto* Model=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr)
+-        if(const auto* Type=Model->AmmoType(AmmoType);Type&&!Type->AllowInfiniteReserve)return false;
++    const auto* Model=NetShadowProfile?NetShadowProfile.Get():GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr;
++    const auto* Type=Model?Model->AmmoType(AmmoType):nullptr;
++    if(!Type||!Type->Enabled)return false;
++    const bool GunAmmo=Type->Group.StartsWith(TEXT("ammo_"));
++    if(!GunAmmo&&!Type->AllowInfiniteReserve)return false;
++    if(GunAmmo && GetNetMode()==NM_Client)
++    {
++        const auto* PS=GetPlayerState<AColdSteelPlayerState>();
++        return PS&&PS->HasUnlimitedGunReserve();
++    }
+     if (const auto* Tuning = UDevelopmentTuningSubsystem::Find(this))
+         return Tuning->InfiniteReserveFor(this);
+     // Retain the original range default if no game-instance subsystem exists.

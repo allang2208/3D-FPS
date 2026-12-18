@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>191 黑曜 · 右后方修正</title>
+<style>
+:root{color-scheme:dark;--metal:#202225;--accent:#ff9c59}
+body{margin:0;background:#141516;color:#f4f3ed;font:15px/1.6 system-ui,"Microsoft YaHei UI",sans-serif}
+main{max-width:1300px;margin:2.6vh auto;padding:0 3% 2em}
+header,section,nav,footer{display:flex;gap:.65em;flex-wrap:wrap;align-items:center}header,section,footer{justify-content:space-between}
+small{color:var(--accent);letter-spacing:.17em}h1{font-size:clamp(20px,3vw,33px);font-weight:550;margin:0}
+p,footer{color:#c0c2c5}button,a{font:inherit;color:inherit;border:1px solid #48494b;padding:.4em .85em;border-radius:5px;background:var(--metal);cursor:pointer;text-decoration:none}button[aria-pressed=true]{color:#151515;background:var(--accent);border-color:transparent}
+#view{width:min(100%,122vh);aspect-ratio:1300/760;position:relative;overflow:hidden;margin:10px auto;background:var(--metal);touch-action:pan-y;cursor:ew-resize;border-radius:6px}
+img{width:100%;height:100%;position:absolute;user-select:none;pointer-events:none}#bar{position:absolute;top:0;bottom:0;width:2px;background:var(--accent)}#bar:after{content:'‹ ›';position:absolute;top:50%;transform:translate(-50%,-50%);width:31px;line-height:29px;font-weight:700;text-align:center;color:#161719;border-radius:50%;background:var(--accent)}
+#range{flex:1;accent-color:var(--accent);min-width:110px}#a,#b{position:absolute;top:15px;background:#0a0a0cd9;padding:.25em .8em;border-radius:4px}#a{left:14px}#b{right:14px}
+footer{font-size:13px;margin-top:1.3em;border-top:1px solid #373a3d;padding-top:1em}
+</style><main>
+<header><div><small>OBSIDIAN　/　V5.1</small><h1>191 黑曜　右后方修正</h1></div><nav><button data-shot="Rear">右后斜视</button><button data-shot="Side">右侧</button><button data-shot="Plan">俯视</button></nav></header>
+<p>拖动竖线，对照三道斜纹附近的突出物与遮蔽暗印。两张图使用相同机位、模型姿态和灯光。</p>
+<div id="view"><img id="after" alt="修正后"><img id="before" alt="原版"><div id="bar"></div><span id="a">V5　修正前</span><span id="b">V5.1　修正后</span></div>
+<section><button id="prior">只看原版</button><input id="range" type="range" aria-label="原版占比" min="0" max="100" value="61" step=".1"><button id="latest">只看修正后</button></section>
+<footer><span>Blender 同机位渲染　·　主体减少 280 个三角面　·　保留原有 UV 布局</span><nav><a id="old">修正前原图</a><a id="new">修正后原图</a></nav></footer></main>
+<script>
+const $=s=>document.getElementById(s),box=$('view'),range=$('range')
+function set(v){range.value=v;v=+range.value;$('before').style.clipPath='inset(0 '+(100-v)+'% 0 0)';$('bar').style.left=v+'%';$('bar').hidden=v===0||v===100;$('a').hidden=v<24;$('b').hidden=v>76}
+function view(k){document.querySelectorAll('[data-shot]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.shot===k));$('old').href=$('before').src='Before'+k+'.png';$('new').href=$('after').src='After'+k+'.png';set(k==='Rear'?60:50)}
+document.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>view(b.dataset.shot))
+range.oninput=()=>set(range.value);$('prior').onclick=()=>set(100);$('latest').onclick=()=>set(0)
+function drag(e){const rect=box.getBoundingClientRect();set((e.clientX-rect.left)*100/rect.width)}
+box.onpointerdown=e=>{box.setPointerCapture(e.pointerId);drag(e)}
+box.onpointermove=e=>{if(box.hasPointerCapture(e.pointerId))drag(e)}
+view('Rear')
+</script></html>

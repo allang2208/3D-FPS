@@ -1,4 +1,6 @@
 #include "../Weapons/Kukri/KukriRelentlessComponent.h"
+#include "../Weapons/QBZ191HeatComponent.h"
+#include "../Weapons/QBZ191VentComponent.h"
 #include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/PojunGrip.h"
@@ -298,17 +300,29 @@ float UColdSteelStatusModel::RifleWeaponDamage(const FColdSteelItem& Item,float 
 }
 float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResult& Hit,float Damage,const FVector& Direction,const FColdSteelSkillShot& Shot,FWeaponDamageResult* Result,FKukriPairedHeavyHit* PairedHeavy)
 {
+    // Both local projectiles and server-reconstructed contacts arrive here after
+    // ammo, convergence and range. Preserve the unmodified base for stagger.
+    const uint8 SpiralPoints=Shot.bMelee||Shot.bMeleeStrike||Shot.bRicochet?0:Shot.QBZ191Heat;
+    const uint8 ArgentStacks=Shot.bQBZ191Argent&&!Shot.bMelee&&!Shot.bMeleeStrike&&!Shot.bRicochet?Shot.ArgentStacks:0;
+    const bool bHeavyPierceToughness=Shot.bHK416HeavyPierce&&!Shot.bMelee&&!Shot.bMeleeStrike&&!Shot.bRicochet;
+    const float HeavyPierceToughness=bHeavyPierceToughness
+        ? FMath::Max(0.f,Damage)*HK416HeavyHydraulic::HeavyPierceToughnessMultiplier : -1.f;
+    if(bHeavyPierceToughness)
+        Damage*=HK416HeavyHydraulic::HeavyPierceDamageMultiplier;
     if(auto* Bound=Cast<ABoundCongregate>(Hit.GetActor());Bound&&Bound->IsTentaclePart(Hit))
     {
         // The exposed restraint is its own 300 HP organ, with no torso armor,
         // body stagger, kill reward or duplicated on-hit status transaction.
         const bool Firearm=!Shot.bMelee&&!Shot.bMeleeStrike&&(Shot.bRifle||Shot.bPistol||Shot.BulletSpeedCM>0.f||
             Shot.MasteryId==TEXT("shotgunMastery")||Shot.MasteryId==TEXT("machineGunMastery"));
-        const float Applied=Firearm&&Bound->IsTentacleHit(Hit)?Bound->ApplyTentacleShot(Damage):0.f;
+        FWeaponDamageParts Impact=Shot.DamagePanel.Total()>0?Shot.DamagePanel.Scaled(Damage/Shot.DamagePanel.Total()):FWeaponDamageParts{Damage,0,0,0};
+        UQBZ191HeatComponent::ApplyPhysical(Impact,SpiralPoints);
+        UQBZ191VentComponent::ApplyPhysical(Impact,ArgentStacks);
+        const float Applied=Firearm&&Bound->IsTentacleHit(Hit)?Bound->ApplyTentacleShot((ArgentStacks||SpiralPoints>=UQBZ191HeatComponent::Warm)?float(Impact.Total()):Damage):0.f;
         if(Result)
         {
             *Result={};Result->bResolved=true;
-            Result->BeforeDefense=Shot.DamagePanel.Total()>0?Shot.DamagePanel.Scaled(Damage/Shot.DamagePanel.Total()):FWeaponDamageParts{Damage,0,0,0};
+            Result->BeforeDefense=Impact;
             Result->AfterDefense=Result->BeforeDefense;Result->Applied=Result->BeforeDefense.LimitedTo(Applied);
         }
         return Applied;
@@ -410,7 +424,10 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
         // 两者都是乘性、可交换，只在逐段取整上差 ≤1 点，因此不搬动这条链（会牵动削韧/回血口径）。
         const float HeavyPierceBrokenCrit=(Shot.bHK416HeavyPierce&&!Shot.bRicochet&&Combat&&Combat->IsToughnessBroken())
             ?HK416HeavyHydraulic::HeavyPierceBrokenCritDamageBonus:0.f;
-        if(!Shot.bRicochet&&Prepared.Critical&&(Shot.CriticalDamageBonus+WagerBonus+HeavyPierceBrokenCrit)>0)Amount*=1+Shot.CriticalDamageBonus+WagerBonus+HeavyPierceBrokenCrit;
+        // The snapshot sums skill, innate and installed bonuses. Add conditional
+        // effects to that same pool before scaling once (+175% = 2.75x).
+        const float CritBonus=Shot.CriticalDamageBonus+WagerBonus+HeavyPierceBrokenCrit;
+        if(!Shot.bRicochet&&Prepared.Critical&&CritBonus>0.f)Amount*=1.f+CritBonus;
         // The fifth valid enemy contact adds its card before scaling the entire damage panel.
         if(Shooter&&Shooter->HasAuthority()&&bAliveBefore&&Damage>0.f&&!Shot.bRicochet&&Shot.Dealer.Enabled
             &&UFPSMeleeLightningComponent::IsEnemy(Victim,Shooter))
@@ -428,6 +445,8 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
             WeaponHit.Incoming=Panel;
         else
             WeaponHit.Incoming=Panel.Total()>0?Panel.Scaled(Amount/Panel.Total()):FWeaponDamageParts{Amount,0,0,0};
+        UQBZ191HeatComponent::ApplyPhysical(WeaponHit.Incoming,SpiralPoints);
+        UQBZ191VentComponent::ApplyPhysical(WeaponHit.Incoming,ArgentStacks);
         if(!Shot.bRicochet&&(Shot.AttackMeta==0x10||Shot.AttackMeta==0x15))
         {
             WeaponHit.Incoming.BasePhysical*=Shot.OathPhysicalMultiplier;
@@ -451,7 +470,8 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
             WeaponHit.Incoming.AddedPhysical*=Shot.AzureDragonPhysicalMultiplier;
             Amount=WeaponHit.Incoming.Total();
         }
-        WeaponHit.PhysicalPenetration=Shot.ArmorPenetration;WeaponHit.MagicPenetration=Shot.MagicPenetration;
+        WeaponHit.PhysicalPenetration=UQBZ191HeatComponent::Penetration(Shot.ArmorPenetration,SpiralPoints);
+        WeaponHit.MagicPenetration=Shot.MagicPenetration;
         if(PairedDash)
         {
             // Resolve defense per blade instead of lending the main hand's penetration
@@ -519,7 +539,7 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
     auto* Animal = Cast<AColdSteelAnimal>(Victim);
     // Wildlife and player-health actors settle their own HP outside MonsterCombat.
     // A Red Ridge round can still deliver a lethal weak-point hit to such a target.
-    const bool bTrackOtherDeath=Shot.bRedRidgeFireballOnKill||Shot.bA762EMRailLightning||Shot.bA762AmethystEnergy;
+    const bool bTrackOtherDeath=Shot.bRedRidgeFireballOnKill||Shot.bA762EMRailLightning||Shot.bA762AmethystEnergy||Shot.bQBZ191Argent;
     auto* OtherHealth=bTrackOtherDeath && !Combat && !Animal && IsValid(Victim)
         ? Victim->FindComponentByClass<UFPSCombatHealthComponent>() : nullptr;
     const bool bOtherTargetAlive=bTrackOtherDeath &&
@@ -530,9 +550,7 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
     const bool bExecutionerContact=Shot.bExecutionerBlade&&Shot.bMelee&&!Shot.bRicochet
         &&Shot.AttackForm==EMonsterAttackForm::Blade&&(Shot.AttackMeta&(0x40|0x80))==0;
     const MonsterToughness::FScopedForm FormScope(bExecutionerContact?EMonsterAttackForm::Blunt:Shot.AttackForm);
-    const bool bHeavyPierceToughness=Shot.bHK416HeavyPierce&&!Shot.bMelee&&!Shot.bMeleeStrike&&!Shot.bRicochet;
-    float FixedToughness=Shot.bMelee&&!Shot.bRicochet?MeleeToughness::FixedBaseFor(Shot.AttackMeta):
-        (bHeavyPierceToughness?FMath::Max(0.f,Damage*HK416HeavyHydraulic::HeavyPierceToughnessDamageRatio):-1.f);
+    float FixedToughness=Shot.bMelee&&!Shot.bRicochet?MeleeToughness::FixedBaseFor(Shot.AttackMeta):HeavyPierceToughness;
     // 目录未声明削韧的枪械整段关闭韧性通道（精英以上的韧性条同样按 0 倍率结算），
     // 受击端不累积韧性、不刷新削韧时钟，也不会被枪弹打破韧；生命伤害照常。
     // 目录声明 toughness_range_limited 的霰弹枪只保留有效射程内的那一部分命中。

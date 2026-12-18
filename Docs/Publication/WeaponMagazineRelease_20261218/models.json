@@ -1,0 +1,1594 @@
+{
+  "/Game/Weapons/HK416/HeavyHydraulic_20261214/SK_HK416_HeavyHydraulic_Manny": {
+    "type": "SkeletalMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      770582,
+      385290,
+      169528,
+      77058
+    ],
+    "verts": [
+      496147,
+      292491,
+      153067,
+      79694
+    ],
+    "screen": [],
+    "slots": [
+      "/Game/Weapons/HK416/HeavyHydraulic_20261214/Materials/M_HK416_HeavyHydraulic_UpperBillet",
+      "/Game/Weapons/HK416/HeavyHydraulic_20261214/Materials/M_HK416_HeavyHydraulic_LowerBlack",
+      "/Game/Weapons/HK416/HeavyHydraulic_20261214/Materials/M_HK416_HeavyHydraulic_Armor",
+      "/Game/Weapons/HK416/HeavyHydraulic_20261214/Materials/M_HK416_HeavyHydraulic_Armor",
+      "/Game/Weapons/HK416/HeavyHydraulic_20261214/Materials/M_HK416_HeavyHydraulic_Pistons",
+      "/Game/Weapons/HK416/HeavyHydraulic_20261214/Materials/M_HK416_HeavyHydraulic_ThermalCore",
+      "/Game/Weapons/HK416/HeavyHydraulic_20261214/Materials/M_HK416_HeavyHydraulic_ThermalBarrel",
+      "/Game/Weapons/HK416/HeavyHydraulic_20261214/Materials/M_HK416_HeavyHydraulic_RearGrip",
+      "/Game/Weapons/HK416/HeavyHydraulic_20261214/Materials/M_HK416_HeavyHydraulic_Stock",
+      "/Game/Characters/ModularOutfit20260924/BareSkinV9/MI_BareSkinV9",
+      "/Game/Characters/ModularOutfit20260924/BareSkinV9/MI_BareSkinV9",
+      "/Game/Characters/ModularOutfit20260924/BareSkinV9/MI_BareSkinV9",
+      "/Game/Weapons/HK416/HeavyHydraulic_20261214/Materials/M_HK416_HeavyHydraulic_Magazine",
+      "/Game/Weapons/HK416/SurfaceStandard20261001/Materials/MI_HK416_R01_accessory_e69c8d9fe8"
+    ],
+    "collision": null,
+    "skeleton": "/Game/Weapons/HK416/Reworked20260930/SK_HK416_Manny_Skeleton",
+    "physics": null
+  },
+  "/Game/Weapons/HK416/HeavyHydraulic_20261214/SM_HK416_HeavyHydraulic_Beam": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 1,
+    "tri": [
+      604
+    ],
+    "verts": [
+      360
+    ],
+    "screen": [
+      2.0
+    ],
+    "slots": [
+      "/Game/Weapons/HK416/HeavyHydraulic_20261214/Materials/M_HK416_HeavyHydraulic_Beam"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/HK416/HeavyHydraulic_20261214/SM_HK416_HH_MoltenWake": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 1,
+    "tri": [
+      1600
+    ],
+    "verts": [
+      913
+    ],
+    "screen": [
+      2.0
+    ],
+    "slots": [
+      "/Game/Weapons/HK416/HeavyHydraulic_20261214/Materials/M_HK416_HH_MoltenWake"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/HK416/SilentHunter_20261214/SK_HK416_SilentHunter_Manny": {
+    "type": "SkeletalMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      708894,
+      354410,
+      177186,
+      88574
+    ],
+    "verts": [
+      397088,
+      213113,
+      116265,
+      64686
+    ],
+    "screen": [],
+    "slots": [
+      "/Game/Weapons/HK416/SilentHunter_20261214/Materials/M_HK416_SilentHunter_UpperRail",
+      "/Game/Weapons/HK416/SilentHunter_20261214/Materials/M_HK416_SilentHunter_LowerReceiver",
+      "/Game/Weapons/HK416/SilentHunter_20261214/Materials/M_HK416_SilentHunter_RearGrip",
+      "/Game/Weapons/HK416/SilentHunter_20261214/Materials/M_HK416_SilentHunter_Stock",
+      "/Game/Characters/ModularOutfit20260924/BareSkinV9/MI_BareSkinV9",
+      "/Game/Characters/ModularOutfit20260924/BareSkinV9/MI_BareSkinV9",
+      "/Game/Characters/ModularOutfit20260924/BareSkinV9/MI_BareSkinV9",
+      "/Game/Weapons/HK416/SilentHunter_20261214/Materials/M_HK416_SilentHunter_Magazine",
+      "/Game/Weapons/HK416/SilentHunter_20261214/Materials/M_HK416_SilentHunter_Armor",
+      "/Game/Weapons/HK416/SilentHunter_20261214/Materials/M_HK416_SilentHunter_Emissive",
+      "/Game/Weapons/HK416/SurfaceStandard20261001/Materials/MI_HK416_R01_accessory_e69c8d9fe8"
+    ],
+    "collision": null,
+    "skeleton": "/Game/Weapons/HK416/Reworked20260930/SK_HK416_Manny_Skeleton",
+    "physics": null
+  },
+  "/Game/Weapons/HK416/SilentHunter_20261214/SM_HK416_SH_LegendaryTacticalStock": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      110479,
+      38667,
+      13257,
+      4419
+    ],
+    "verts": [
+      64360,
+      26416,
+      10337,
+      3841
+    ],
+    "screen": [
+      1.0,
+      0.30000001192092896,
+      0.11999999731779099,
+      0.03999999910593033
+    ],
+    "slots": [
+      "/Game/Weapons/HK416/AccessoryFinish20261008/Materials/MI_HK416_A08_stock_19801b96e4",
+      "/Game/Weapons/HK416/AccessoryFinish20261008/Materials/MI_HK416_A08_stock_bcfd40adcc",
+      "/Game/Weapons/HK416/AccessoryFinish20261008/Materials/MI_HK416_A08_stock_8eec62fe9f",
+      "/Game/Weapons/LegendaryStock20261006/Materials/M_Stock_Champagne",
+      "/Game/Weapons/LegendaryStock20261006/Materials/M_Stock_RedInset",
+      "/Game/Weapons/HK416/AccessoryFinish20261008/Materials/MI_HK416_A08_stock_3eb800db2b"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/QBZ191/Obsidian20261216/SK_QBZ191_Obsidian_Manny": {
+    "type": "SkeletalMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      275259,
+      137626,
+      60552,
+      27522
+    ],
+    "verts": [
+      219627,
+      122191,
+      57093,
+      28931
+    ],
+    "screen": [],
+    "slots": [
+      "/Game/Weapons/QBZ191/Obsidian20261216/Materials/M_Obsidian_A",
+      "/Game/Weapons/QBZ191/Obsidian20261216/Materials/M_Obsidian_B",
+      "/Game/Weapons/QBZ191/Attachments20260913/Materials/M_QBZ191_Unified_M_QBZ191_Wear_Magazine_polymer",
+      "/Game/Weapons/QBZ191/Attachments20260913/Materials/M_QBZ191_Unified_M_QBZ191_Wear_Body_metal",
+      "/Game/Weapons/QBZ191/Attachments20260913/Materials/M_QBZ191_Unified_M_QBZ191_Wear_Steel_metal",
+      "/Game/Weapons/QBZ191/Attachments20260913/Materials/M_QBZ191_Unified_M_QBZ191_Wear_Polymer_polymer",
+      "/Game/Weapons/QBZ191/Attachments20260913/Materials/M_QBZ191_Unified_M_QBZ191_Wear_Polymer_polymer",
+      "/Game/Characters/ModularOutfit20260924/BareSkinV9/MI_BareSkinV9",
+      "/Game/Characters/ModularOutfit20260924/BareSkinV9/MI_BareSkinV9"
+    ],
+    "collision": null,
+    "skeleton": "/Game/Weapons/QBZ191/Calibrated/SK_QBZ191_Manny_Skeleton",
+    "physics": null
+  },
+  "/Game/Weapons/QBZ191/Obsidian20261216/SM_QBZ191_OBS_Cheek": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      636,
+      330,
+      150,
+      64
+    ],
+    "verts": [
+      696,
+      405,
+      238,
+      128
+    ],
+    "screen": [
+      1.0,
+      0.23000000417232513,
+      0.09200000017881393,
+      0.03500000014901161
+    ],
+    "slots": [
+      "/Game/Weapons/QBZ191/Obsidian20261216/Materials/M_Obsidian_D"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/QBZ191/Obsidian20261216/SM_QBZ191_OBS_Crown": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      64352,
+      33464,
+      15122,
+      6436
+    ],
+    "verts": [
+      37503,
+      21757,
+      12046,
+      6042
+    ],
+    "screen": [
+      1.0,
+      0.23000000417232513,
+      0.09200000017881393,
+      0.03500000014901161
+    ],
+    "slots": [
+      "/Game/Weapons/QBZ191/Obsidian20261216/Materials/M_Obsidian_B"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/QBZ191/Obsidian20261216/SM_QBZ191_OBS_CrownFactory": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      64352,
+      33464,
+      15122,
+      6436
+    ],
+    "verts": [
+      37503,
+      21779,
+      12049,
+      6048
+    ],
+    "screen": [
+      1.0,
+      0.23000000417232513,
+      0.09200000017881393,
+      0.03500000014901161
+    ],
+    "slots": [
+      "/Game/Weapons/QBZ191/Obsidian20261216/Materials/M_Obsidian_B"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/QBZ191/Obsidian20261216/SM_QBZ191_OBS_Front": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      1800,
+      936,
+      422,
+      180
+    ],
+    "verts": [
+      1834,
+      975,
+      467,
+      235
+    ],
+    "screen": [
+      1.0,
+      0.23000000417232513,
+      0.09200000017881393,
+      0.03500000014901161
+    ],
+    "slots": [
+      "/Game/Weapons/QBZ191/Obsidian20261216/Materials/M_Obsidian_A"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/QBZ191/Obsidian20261216/SM_QBZ191_OBS_Grip": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      25708,
+      13369,
+      6042,
+      2570
+    ],
+    "verts": [
+      24257,
+      14233,
+      8701,
+      4418
+    ],
+    "screen": [
+      1.0,
+      0.23000000417232513,
+      0.09200000017881393,
+      0.03500000014901161
+    ],
+    "slots": [
+      "/Game/Weapons/QBZ191/Obsidian20261216/Materials/M_Obsidian_C"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/QBZ191/Obsidian20261216/SM_QBZ191_OBS_Magazine": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      46326,
+      24090,
+      10886,
+      4632
+    ],
+    "verts": [
+      42514,
+      24569,
+      12978,
+      6451
+    ],
+    "screen": [
+      1.0,
+      0.23000000417232513,
+      0.09200000017881393,
+      0.03500000014901161
+    ],
+    "slots": [
+      "/Game/Weapons/QBZ191/Obsidian20261216/Materials/M_Obsidian_C",
+      "/Game/Weapons/QBZ191/Obsidian20261216/Materials/M_Obsidian_Glass"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/QBZ191/Obsidian20261216/SM_QBZ191_OBS_Rear": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      2360,
+      1228,
+      554,
+      236
+    ],
+    "verts": [
+      2476,
+      1344,
+      674,
+      320
+    ],
+    "screen": [
+      1.0,
+      0.23000000417232513,
+      0.09200000017881393,
+      0.03500000014901161
+    ],
+    "slots": [
+      "/Game/Weapons/QBZ191/Obsidian20261216/Materials/M_Obsidian_A"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/QBZ191/Obsidian20261216/SM_QBZ191_OBS_Stock": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      25674,
+      13350,
+      6034,
+      2568
+    ],
+    "verts": [
+      26690,
+      14311,
+      7438,
+      3580
+    ],
+    "screen": [
+      1.0,
+      0.23000000417232513,
+      0.09200000017881393,
+      0.03500000014901161
+    ],
+    "slots": [
+      "/Game/Weapons/QBZ191/Obsidian20261216/Materials/M_Obsidian_D"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/QBZ191/Obsidian20261216/SM_QBZ191_OBS_WideTrim": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      512,
+      266,
+      120,
+      64
+    ],
+    "verts": [
+      520,
+      274,
+      130,
+      84
+    ],
+    "screen": [
+      1.0,
+      0.23000000417232513,
+      0.09200000017881393,
+      0.03500000014901161
+    ],
+    "slots": [
+      "/Game/Weapons/QBZ191/Obsidian20261216/Materials/M_Obsidian_B"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/QBZ191/Argent20261217/SK_QBZ191_Argent_Manny": {
+    "type": "SkeletalMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      285963,
+      142978,
+      71486,
+      35742
+    ],
+    "verts": [
+      220024,
+      115441,
+      62051,
+      34189
+    ],
+    "screen": [],
+    "slots": [
+      "/Game/Weapons/QBZ191/Argent20261217/Materials/M_Argent_A",
+      "/Game/Weapons/QBZ191/Argent20261217/Materials/M_Argent_B",
+      "/Game/Weapons/QBZ191/Argent20261217/Materials/M_Argent_Scales",
+      "/Game/Weapons/QBZ191/Attachments20260913/Materials/M_QBZ191_Unified_M_QBZ191_Wear_Magazine_polymer",
+      "/Game/Weapons/QBZ191/Attachments20260913/Materials/M_QBZ191_Unified_M_QBZ191_Wear_Body_metal",
+      "/Game/Weapons/QBZ191/Attachments20260913/Materials/M_QBZ191_Unified_M_QBZ191_Wear_Steel_metal",
+      "/Game/Weapons/QBZ191/Attachments20260913/Materials/M_QBZ191_Unified_M_QBZ191_Wear_Polymer_polymer",
+      "/Game/Weapons/QBZ191/Attachments20260913/Materials/M_QBZ191_Unified_M_QBZ191_Wear_Polymer_polymer",
+      "/Game/Characters/ModularOutfit20260924/BareSkinV9/MI_BareSkinV9",
+      "/Game/Characters/ModularOutfit20260924/BareSkinV9/MI_BareSkinV9"
+    ],
+    "collision": null,
+    "skeleton": "/Game/Weapons/QBZ191/Calibrated/SK_QBZ191_Manny_Skeleton",
+    "physics": null
+  },
+  "/Game/Weapons/QBZ191/Argent20261217/SM_QBZ191_ARG_Crown": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      7644,
+      3974,
+      1796,
+      764
+    ],
+    "verts": [
+      8552,
+      4652,
+      2228,
+      1101
+    ],
+    "screen": [
+      1.0,
+      0.23000000417232513,
+      0.09200000017881393,
+      0.03500000014901161
+    ],
+    "slots": [
+      "/Game/Weapons/QBZ191/Argent20261217/Materials/M_Argent_B"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/QBZ191/Argent20261217/SM_QBZ191_ARG_CrownFactory": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      7644,
+      3974,
+      1796,
+      764
+    ],
+    "verts": [
+      8551,
+      4652,
+      2214,
+      1101
+    ],
+    "screen": [
+      1.0,
+      0.23000000417232513,
+      0.09200000017881393,
+      0.03500000014901161
+    ],
+    "slots": [
+      "/Game/Weapons/QBZ191/Argent20261217/Materials/M_Argent_B"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/QBZ191/Argent20261217/SM_QBZ191_ARG_Front": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      4494,
+      2337,
+      1056,
+      450
+    ],
+    "verts": [
+      4840,
+      2640,
+      1308,
+      588
+    ],
+    "screen": [
+      1.0,
+      0.23000000417232513,
+      0.09200000017881393,
+      0.03500000014901161
+    ],
+    "slots": [
+      "/Game/Weapons/QBZ191/Argent20261217/Materials/M_Argent_A",
+      "/Game/Weapons/QBZ191/Argent20261217/Materials/M_Argent_B"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/QBZ191/Argent20261217/SM_QBZ191_ARG_Grip": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      93148,
+      48436,
+      21890,
+      9314
+    ],
+    "verts": [
+      59153,
+      35189,
+      17822,
+      8427
+    ],
+    "screen": [
+      1.0,
+      0.23000000417232513,
+      0.09200000017881393,
+      0.03500000014901161
+    ],
+    "slots": [
+      "/Game/Weapons/QBZ191/Argent20261217/Materials/M_Argent_C"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/QBZ191/Argent20261217/SM_QBZ191_ARG_Rear": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      4524,
+      2352,
+      1063,
+      452
+    ],
+    "verts": [
+      4970,
+      2730,
+      1359,
+      641
+    ],
+    "screen": [
+      1.0,
+      0.23000000417232513,
+      0.09200000017881393,
+      0.03500000014901161
+    ],
+    "slots": [
+      "/Game/Weapons/QBZ191/Argent20261217/Materials/M_Argent_A",
+      "/Game/Weapons/QBZ191/Argent20261217/Materials/M_Argent_B"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/QBZ191/Argent20261217/SM_QBZ191_ARG_Stock": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      49580,
+      25782,
+      11651,
+      4957
+    ],
+    "verts": [
+      34221,
+      18941,
+      9510,
+      4518
+    ],
+    "screen": [
+      1.0,
+      0.23000000417232513,
+      0.09200000017881393,
+      0.03500000014901161
+    ],
+    "slots": [
+      "/Game/Weapons/QBZ191/Argent20261217/Materials/M_Argent_C"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/QBZ191/Skeleton20261218/SM_QBZ191_Skeleton_R2": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      51538,
+      26284,
+      10050,
+      3660
+    ],
+    "verts": [
+      43954,
+      25929,
+      11792,
+      4655
+    ],
+    "screen": [
+      1.0,
+      0.20999999344348907,
+      0.09399999678134918,
+      0.03799999877810478
+    ],
+    "slots": [
+      "/Game/Weapons/QBZ191/Skeleton20261218/Materials/MI_191Sk_Anodized",
+      "/Game/Weapons/QBZ191/Skeleton20261218/Materials/MI_191Sk_Steel",
+      "/Game/Weapons/QBZ191/Skeleton20261218/Materials/MI_191Sk_Polymer",
+      "/Game/Weapons/QBZ191/Skeleton20261218/Materials/MI_191Sk_Rubber"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/SkeletonFamily20261218/A762/SM_A762_skeleton": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      48914,
+      24946,
+      9538,
+      3472
+    ],
+    "verts": [
+      42642,
+      24936,
+      11194,
+      4434
+    ],
+    "screen": [
+      1.0,
+      0.20999999344348907,
+      0.09399999678134918,
+      0.03799999877810478
+    ],
+    "slots": [
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Anodized",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Steel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Polymer",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Rubber"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/SkeletonFamily20261218/A762Rail/SM_A762_skeleton": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      49314,
+      25150,
+      9616,
+      3502
+    ],
+    "verts": [
+      42962,
+      25002,
+      11220,
+      4473
+    ],
+    "screen": [
+      1.0,
+      0.20999999344348907,
+      0.09399999678134918,
+      0.03799999877810478
+    ],
+    "slots": [
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Anodized",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Steel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Polymer",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Rubber",
+      "/Game/Weapons/WeaponSurface/Presets/MI_WS_CleanSatinSteel"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/SkeletonFamily20261218/AKM/SM_SkeletonStock": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      48858,
+      24918,
+      9528,
+      3468
+    ],
+    "verts": [
+      42626,
+      25003,
+      11159,
+      4300
+    ],
+    "screen": [
+      1.0,
+      0.20999999344348907,
+      0.09399999678134918,
+      0.03799999877810478
+    ],
+    "slots": [
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Anodized",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Steel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Polymer",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Rubber"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/SkeletonFamily20261218/BlackFalcon/SM_SkeletonStock": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      48808,
+      24892,
+      9518,
+      3466
+    ],
+    "verts": [
+      42596,
+      24782,
+      11161,
+      4440
+    ],
+    "screen": [
+      1.0,
+      0.20999999344348907,
+      0.09399999678134918,
+      0.03799999877810478
+    ],
+    "slots": [
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Anodized",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Steel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Polymer",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Rubber"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/SkeletonFamily20261218/HK416/SM_HK416_skeleton": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      49244,
+      25114,
+      9602,
+      3496
+    ],
+    "verts": [
+      42962,
+      25057,
+      11260,
+      4452
+    ],
+    "screen": [
+      1.0,
+      0.20999999344348907,
+      0.09399999678134918,
+      0.03799999877810478
+    ],
+    "slots": [
+      "/Game/Weapons/WeaponSurface/Presets/MI_WS_CleanSatinSteel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Anodized",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Steel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Polymer",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Rubber"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/SkeletonFamily20261218/LMG201/SM_LMG201_skeleton": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      48914,
+      24946,
+      9538,
+      3472
+    ],
+    "verts": [
+      42642,
+      24953,
+      11200,
+      4399
+    ],
+    "screen": [
+      1.0,
+      0.20999999344348907,
+      0.09399999678134918,
+      0.03799999877810478
+    ],
+    "slots": [
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Anodized",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Steel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Polymer",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Rubber"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/SkeletonFamily20261218/M16/SM_M16_skeleton": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      48894,
+      24936,
+      9534,
+      3472
+    ],
+    "verts": [
+      42646,
+      24947,
+      11142,
+      4405
+    ],
+    "screen": [
+      1.0,
+      0.20999999344348907,
+      0.09399999678134918,
+      0.03799999877810478
+    ],
+    "slots": [
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Anodized",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Steel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Polymer",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Rubber"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/SkeletonFamily20261218/M249/SM_M249_skeleton": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      48914,
+      24946,
+      9538,
+      3472
+    ],
+    "verts": [
+      42644,
+      24931,
+      11148,
+      4419
+    ],
+    "screen": [
+      1.0,
+      0.20999999344348907,
+      0.09399999678134918,
+      0.03799999877810478
+    ],
+    "slots": [
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Anodized",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Steel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Polymer",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Rubber"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/SkeletonFamily20261218/M4/SM_SkeletonStock": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      49244,
+      25114,
+      9602,
+      3496
+    ],
+    "verts": [
+      42937,
+      25089,
+      11238,
+      4445
+    ],
+    "screen": [
+      1.0,
+      0.20999999344348907,
+      0.09399999678134918,
+      0.03799999877810478
+    ],
+    "slots": [
+      "/Game/Weapons/WeaponSurface/Presets/MI_WS_CleanSatinSteel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Anodized",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Steel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Polymer",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Rubber"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/SkeletonFamily20261218/M4Energy/SM_SkeletonStock": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      48842,
+      24910,
+      9524,
+      3468
+    ],
+    "verts": [
+      42594,
+      24841,
+      11110,
+      4318
+    ],
+    "screen": [
+      1.0,
+      0.20999999344348907,
+      0.09399999678134918,
+      0.03799999877810478
+    ],
+    "slots": [
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Anodized",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Steel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Polymer",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Rubber"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/SkeletonFamily20261218/M4Frost/SM_SkeletonStock": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      48842,
+      24910,
+      9524,
+      3468
+    ],
+    "verts": [
+      42594,
+      24874,
+      11107,
+      4325
+    ],
+    "screen": [
+      1.0,
+      0.20999999344348907,
+      0.09399999678134918,
+      0.03799999877810478
+    ],
+    "slots": [
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Anodized",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Steel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Polymer",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Rubber"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/SkeletonFamily20261218/M870/SM_M870_skeleton": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      52052,
+      26546,
+      10150,
+      3696
+    ],
+    "verts": [
+      44953,
+      26253,
+      11801,
+      4671
+    ],
+    "screen": [
+      1.0,
+      0.20999999344348907,
+      0.09399999678134918,
+      0.03799999877810478
+    ],
+    "slots": [
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Anodized",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Steel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Polymer",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Rubber",
+      "/Game/Weapons/WeaponSurface/Presets/MI_WS_CleanSatinSteel"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/SkeletonFamily20261218/PKM/SM_PKM_skeleton": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      48914,
+      24946,
+      9538,
+      3472
+    ],
+    "verts": [
+      42642,
+      24914,
+      11155,
+      4414
+    ],
+    "screen": [
+      1.0,
+      0.20999999344348907,
+      0.09399999678134918,
+      0.03799999877810478
+    ],
+    "slots": [
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Anodized",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Steel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Polymer",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Rubber"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/SkeletonFamily20261218/RedRidge/SM_AKM_RR_SkeletonStock": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      48878,
+      24928,
+      9532,
+      3470
+    ],
+    "verts": [
+      42662,
+      24854,
+      11171,
+      4420
+    ],
+    "screen": [
+      1.0,
+      0.20999999344348907,
+      0.09399999678134918,
+      0.03799999877810478
+    ],
+    "slots": [
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Anodized",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Steel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Polymer",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Rubber"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/SkeletonFamily20261218/Saiga12K/SM_Saiga12K_skeleton": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      49480,
+      25234,
+      9648,
+      3514
+    ],
+    "verts": [
+      43222,
+      25124,
+      11280,
+      4498
+    ],
+    "screen": [
+      1.0,
+      0.20999999344348907,
+      0.09399999678134918,
+      0.03799999877810478
+    ],
+    "slots": [
+      "/Game/Weapons/WeaponSurface/Presets/MI_WS_CleanSatinSteel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Anodized",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Steel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Polymer",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Rubber"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/SkeletonFamily20261218/Super90/SM_Super90_skeleton": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      52941,
+      27000,
+      10324,
+      3759
+    ],
+    "verts": [
+      45532,
+      26643,
+      11976,
+      4748
+    ],
+    "screen": [
+      1.0,
+      0.20999999344348907,
+      0.09399999678134918,
+      0.03799999877810478
+    ],
+    "slots": [
+      "/Game/Weapons/WeaponSurface/Presets/MI_WS_CleanPolymer",
+      "/Game/Weapons/WeaponSurface/Presets/MI_WS_CleanSatinSteel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Anodized",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Steel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Polymer",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Rubber"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/SkeletonFamily20261218/SVCH/SM_SVCH_skeleton": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      48554,
+      24762,
+      9468,
+      3448
+    ],
+    "verts": [
+      42482,
+      24408,
+      11079,
+      4392
+    ],
+    "screen": [
+      1.0,
+      0.20999999344348907,
+      0.09399999678134918,
+      0.03799999877810478
+    ],
+    "slots": [
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Anodized",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Steel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Polymer",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Rubber"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/SkeletonFamily20261218/SVD/SM_SVD_skeleton": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      48914,
+      24946,
+      9538,
+      3472
+    ],
+    "verts": [
+      42642,
+      24958,
+      11153,
+      4422
+    ],
+    "screen": [
+      1.0,
+      0.20999999344348907,
+      0.09399999678134918,
+      0.03799999877810478
+    ],
+    "slots": [
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Anodized",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Steel",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Polymer",
+      "/Game/Weapons/SkeletonFamily20261218/Materials/MI_SKF_Rubber"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/PolymerMagazine191201_20261216/SM_Polymer_191_Long": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      60132,
+      31870,
+      12868,
+      5532
+    ],
+    "verts": [
+      53336,
+      31560,
+      15355,
+      7794
+    ],
+    "screen": [
+      1.0,
+      0.2160000056028366,
+      0.0860000029206276,
+      0.032999999821186066
+    ],
+    "slots": [
+      "/Game/Weapons/QBZ191/Obsidian20261216/Materials/M_Obsidian_C",
+      "/Game/Weapons/QBZ191/Obsidian20261216/Materials/M_Obsidian_Glass",
+      "/Game/Weapons/PolymerMagazine191201_20261216/M_PolymerCounter"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/PolymerMagazine191201_20261216/SM_Polymer_191_Standard": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      46610,
+      24704,
+      9974,
+      4288
+    ],
+    "verts": [
+      42510,
+      25013,
+      12078,
+      6104
+    ],
+    "screen": [
+      1.0,
+      0.2160000056028366,
+      0.0860000029206276,
+      0.032999999821186066
+    ],
+    "slots": [
+      "/Game/Weapons/QBZ191/Obsidian20261216/Materials/M_Obsidian_C",
+      "/Game/Weapons/QBZ191/Obsidian20261216/Materials/M_Obsidian_Glass",
+      "/Game/Weapons/PolymerMagazine191201_20261216/M_PolymerCounter"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/PolymerMagazine191201_20261216/SM_Polymer_201_Long": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      62094,
+      32910,
+      13288,
+      5712
+    ],
+    "verts": [
+      53242,
+      31806,
+      15346,
+      7712
+    ],
+    "screen": [
+      1.0,
+      0.2160000056028366,
+      0.0860000029206276,
+      0.032999999821186066
+    ],
+    "slots": [
+      "/Game/Weapons/QBZ191/Obsidian20261216/Materials/M_Obsidian_C",
+      "/Game/Weapons/QBZ191/Obsidian20261216/Materials/M_Obsidian_Glass",
+      "/Game/Weapons/PolymerMagazine191201_20261216/M_PolymerCounter"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  },
+  "/Game/Weapons/PolymerMagazine191201_20261216/SM_Polymer_201_Standard": {
+    "type": "StaticMesh",
+    "nanite": false,
+    "lods": 4,
+    "tri": [
+      57546,
+      30500,
+      12314,
+      5294
+    ],
+    "verts": [
+      49314,
+      29453,
+      14216,
+      7247
+    ],
+    "screen": [
+      1.0,
+      0.2160000056028366,
+      0.0860000029206276,
+      0.032999999821186066
+    ],
+    "slots": [
+      "/Game/Weapons/QBZ191/Obsidian20261216/Materials/M_Obsidian_C",
+      "/Game/Weapons/QBZ191/Obsidian20261216/Materials/M_Obsidian_Glass",
+      "/Game/Weapons/PolymerMagazine191201_20261216/M_PolymerCounter"
+    ],
+    "collision": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "rt": true
+  }
+}

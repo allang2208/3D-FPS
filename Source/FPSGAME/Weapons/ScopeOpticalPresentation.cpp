@@ -124,7 +124,9 @@ void AFPSGAMECharacter::AdvanceScopeOptics(float DeltaSeconds)
     const bool M24Dual=HasM24FactoryScope();
     const float Response=M24Dual?16.f:FMath::Max(0.f,ScopeOpticalPresentation::ZoomResponse.GetValueOnGameThread());
     const float TargetPower=GetOpticMagnification();
-    if(Changed||(!M24Dual&&!IsAiming())||Response<=0.f)
+    // Keep a transitioning HK416 optic on the current visual clock until hip.
+    const bool bReleased = IsHK416Weapon() ? CameraADSFactor<=UE_SMALL_NUMBER : !IsAiming();
+    if(Changed||(!M24Dual&&bReleased)||Response<=0.f)
         DisplayedLPVOMagnification=TargetPower;
     else
     {

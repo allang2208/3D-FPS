@@ -1,0 +1,89 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPistolAuthority.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPistolAuthority.cpp
+@@ -32,6 +32,10 @@
+     const auto* Gun=ShadowModel?ShadowModel->FindItem(Instance):nullptr;
+     const auto* Health=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
+     const auto* G=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
++    if(Gun && UsesMagazineAuthority(Gun->InstanceId))
++    {
++        R.Ammo=Ammo;BeginGenericReload(R,Pawn);return;
++    }
+     if(!Gun||!G||!ColdSteelInventory::IsDualPistol(*Gun)||Gun->Place!=1||(ActiveSlot!=6&&ActiveSlot!=9)
+         ||(Gun->Cell!=ActiveSlot&&Gun->Cell!=(ActiveSlot==6?8:11))||(Health&&Health->IsDead())
+         ||Pawn->IsTraversing()||ShadowModel->ActiveProductionTool()){Reject();return;}
+@@ -57,7 +61,7 @@
+         (Gun->Definition==TEXT("ue_rsh12")?RSH12WeaponAssets::Speedloader:DanWesson715WeaponAssets::Speedloader);
+     R.CycleOnly=!R.Switching&&WeaponReloadStages::NeedsCycle(*Gun);
+     R.Empty=R.Switching||R.CycleOnly||Gun->Magazine==0||R.Loader;
+-    const bool Infinite=!R.Switching&&Pawn->HasInfiniteReserveAmmoFor(R.Ammo);
++    const bool Infinite=Pawn->HasInfiniteReserveAmmoFor(R.Ammo);
+     const int32 Available=Infinite?R.Capacity:int32(FMath::Min<int64>(R.Capacity,ShadowModel->PouchCount(R.Ammo)));
+     R.Count=R.CycleOnly?0:FMath::Min(R.Capacity-(R.Switching||R.Loader?0:Gun->Magazine),Available);
+     if(R.Capacity<=0||(!R.CycleOnly&&R.Count<=0)){Reject();return;}
+@@ -120,7 +124,7 @@
+     if(!HasAuthority()||!ShadowModel)return;
+     auto* Pawn=Cast<AFPSGAMECharacter>(GetPawn());
+     const auto* Health=Pawn?Pawn->FindComponentByClass<UFPSCombatHealthComponent>():nullptr;
+-    bool Changed=false;
++    bool Changed=false,AmmoChanged=false;
+     for(auto& Pair:PistolReloads)
+     {
+         auto& R=Pair.Value;if(!R.Active)continue;
+@@ -130,6 +134,10 @@
+             ||(Health&&Health->IsDead())||Pawn->IsTraversing()||IsServerShieldThrowActive(Pawn)
+             ||((R.Side==1||!R.DualExecutor)&&Pawn->IsCastBlockingLeftHandAction()))
+         {FinishPistolReload(R);Changed=true;continue;}
++        if(R.Generic && (Pawn->GetActiveWeaponInstance()!=R.Instance ||
++            Pawn->GetMagazineCapacity()!=R.Capacity || !IsMagazineGun(*Gun) ||
++            ShadowModel->AmmoDefinitionFor(*Gun)!=(R.Committed>0?R.Ammo:R.OriginalAmmo)))
++        {FinishPistolReload(R,true);Changed=true;continue;}
+         const float Time=float(GetWorld()->GetTimeSeconds()-R.Started);
+         if(!R.Cleared&&Time+1.e-5f>=R.EjectAt)
+         {
+@@ -141,11 +149,13 @@
+         {
+             const int32 SeatIndex=R.Revolver&&!R.Loader?R.Committed:0;
+             if(!R.Seats.IsValidIndex(SeatIndex)||Time+1.e-5f<R.Seats[SeatIndex])break;
++            // Saiga shares the tube-gun pouch revision; process that caliber exactly once.
++            const bool Shared12=R.Generic&&ShadowModel->AmmoGroupFor(*Gun)==TEXT("ammo_12g");
+             const auto Before=ShadowModel->Current.AmmoPouch;
+             auto& P=ShadowModel->Current;
+             const int32 Want=R.Revolver&&!R.Loader?1:R.Count;
+             const bool SwitchNow=R.Switching&&R.Committed==0;
+-            const bool Infinite=!R.Switching&&Pawn->HasInfiniteReserveAmmoFor(R.Ammo);
++            const bool Infinite=Pawn->HasInfiniteReserveAmmoFor(R.Ammo);
+             const int32 Room=R.Capacity-(SwitchNow?0:Gun->Magazine);
+             const int32 Taken=FMath::Min(Want,FMath::Min(Room,Infinite?R.Capacity:int32(FMath::Min<int64>(R.Capacity,P.AmmoPouch.FindRef(R.Ammo)))));
+             if(Taken<=0){FinishPistolReload(R,true);Changed=true;break;}
+@@ -156,13 +166,20 @@
+                 if(P.AmmoPouch.FindRef(OldAmmo)>ColdSteelAmmo::MaxCount-Refund){FinishPistolReload(R,true);Changed=true;break;}
+                 P.AmmoPouch.FindOrAdd(OldAmmo)+=Refund;Gun->Magazine=Gun->VirtualMagazineAmmo=0;Gun->LoadedAmmoType=R.Ammo;
+                 if(R.Revolver)PistolAmmo::SetCases(*Gun,0);
++                AmmoChanged|=R.Generic;
+             }
+             if(!Infinite)P.AmmoPouch.FindOrAdd(R.Ammo)-=Taken;
+             Gun->Magazine+=Taken;if(Infinite)Gun->VirtualMagazineAmmo+=Taken;
+             if(R.Revolver)PistolAmmo::SetCases(*Gun,FMath::Max(Gun->Magazine,PistolAmmo::Cases(*Gun)));
+-            WeaponReloadStages::SetNeedsCycle(*Gun,R.Revolver||R.Empty?1:0);
++            WeaponReloadStages::SetNeedsCycle(*Gun,R.Generic?R.PendingCycle:(R.Revolver||R.Empty?1:0));
+             R.Committed+=Taken;R.Cleared=true;Changed=true;
+-            RecordPistolPouchChange(Before);
++            if(Shared12)
++            {
++                FColdSteelProfile Start;Start.AmmoPouch=Before;
++                RecordSuper90PouchChange(Start,P);SendSuper90Ammo();
++                bServerDirty=true;
++            }
++            else RecordPistolPouchChange(Before);
+             if(!R.Revolver||R.Loader){R.Count=R.Committed;break;}
+         }
+         if(!R.Active)continue;
+@@ -170,7 +187,7 @@
+         {WeaponReloadStages::SetNeedsCycle(*Gun,0);R.Closed=true;Changed=true;}
+         if(Time+1.e-5f>=R.Duration){FinishPistolReload(R);Changed=true;}
+     }
+-    if(Changed){RefreshPistolAmmoCounters(Pawn,ShadowModel);SendPistolAmmo();}
++    if(Changed){RefreshPistolAmmoCounters(Pawn,ShadowModel,AmmoChanged);SendPistolAmmo();}
+ }
+ 
+ void AColdSteelPlayerState::FinishPistolReload(FPistolServerReload& R,bool Rejected)

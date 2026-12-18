@@ -98,6 +98,7 @@ void AShotgunWireAuditController::ServerReady_Implementation(int32 Case)
 }
 void AShotgunWireAuditController::Tick(float Delta)
 {
+    if(TickGenericAmmo(Delta))return;
     if(TickMealReceipt(Delta))return;
     if(TickPistolAmmo(Delta))return;
     if(TickPistolPresentation(Delta))return;
@@ -199,6 +200,7 @@ void AShotgunWireAuditGameMode::PostLogin(APlayerController* Player)
 {Super::PostLogin(Player);if(ShotgunWire::Enabled()&&!Player->IsLocalController()){Guest=Cast<AShotgunWireAuditController>(Player);Joined=GetWorld()->GetRealTimeSeconds();}}
 void AShotgunWireAuditGameMode::Tick(float Delta)
 {
+    if(TickGenericAmmo(Delta))return;
     if(TickMealReceipt(Delta))return;
     if(TickPistolAmmo(Delta))return;
     if(TickPistolPresentation(Delta))return;

@@ -1,0 +1,78 @@
+--- a/Source/FPSGAME/UI/ColdSteelAmmoWheel.cpp
++++ b/Source/FPSGAME/UI/ColdSteelAmmoWheel.cpp
+@@ -141,7 +141,12 @@
+     for(auto& Disc:Discs)
+     {
+         const auto* Gun=Model->FindItem(Disc.Instance);
+-        for(auto& Choice:Disc.Choices){Choice.Count=Model->PouchCount(Choice.Id);Choice.Current=Gun&&Model->AmmoDefinitionFor(*Gun)==Choice.Id;}
++        if(Gun)
++        {
++            const auto Updated=Model->CompatibleAmmo(*Gun);
++            for(auto& Choice:Disc.Choices)
++                if(const auto* Match=Updated.FindByPredicate([&](const auto& C){return C.Id==Choice.Id;}))Choice=*Match;
++        }
+     }
+     if(auto Slate=GetCachedWidget())Slate->Invalidate(EInvalidateWidgetReason::Paint);
+ }
+@@ -171,7 +176,7 @@
+ {
+     if(!Discs.IsValidIndex(ActiveDisc))return FString();
+     const auto& Disc=Discs[ActiveDisc];
+-    return Disc.Choices.IsValidIndex(Disc.Hover)&&Disc.Choices[Disc.Hover].Count>0&&!Disc.Choices[Disc.Hover].Current?Disc.Choices[Disc.Hover].Id:FString();
++    return Disc.Choices.IsValidIndex(Disc.Hover)&&(Disc.Choices[Disc.Hover].Unlimited||Disc.Choices[Disc.Hover].Count>0)&&!Disc.Choices[Disc.Hover].Current?Disc.Choices[Disc.Hover].Id:FString();
+ }
+ const FString& UColdSteelAmmoWheel::WeaponId() const
+ {
+@@ -278,7 +283,7 @@
+         for(int32 I=0;I<Count;++I)
+         {
+             const auto& Choice=Disc.Choices[I];
+-            const bool Selected=I==Hover,Available=Choice.Count>0;
++            const bool Selected=I==Hover,Available=Choice.Unlimited||Choice.Count>0;
+             const float Middle=-HALF_PI+I*Step,Start=Middle-Step*.5f+Seam,End=Middle+Step*.5f-Seam;
+             const float Outer=Selected?R*AmmoWheelHoverLift:R;
+             FLinearColor Low=WheelDeep,High=WheelGlass;
+@@ -305,7 +310,7 @@
+             FLinearColor Marker=Type?Type->TierColor:ColdSteelUI::HUDGlassBorder;
+             const float Middle=-HALF_PI+I*Step;
+             if(Choice.Current)Marker=ColdSteelUI::HUDGoldLight;
+-            else if(Choice.Count==0)Marker.A*=.35f;
++            else if(!Choice.Unlimited&&Choice.Count==0)Marker.A*=.35f;
+             if(I==Hover)Marker.A=1.f;
+             Ribbon(Layer+3,Center,Middle-float(Step)*.34f,Middle+float(Step)*.34f,{Inner*.99f,Inner*1.07f},
+                 {Dimmed(Marker,Dim),Dimmed(Marker,.35f*Dim)},FMath::Max(4,Segments/3));
+@@ -328,8 +333,8 @@
+         for(const auto& Choice:Disc.Choices)if(Choice.Current){Loaded=&Choice;break;}
+         const TCHAR* SelectionLabel=Disc.bBow?TEXT("选择箭种"):TEXT("切换弹种");
+         TextAt(Active?(Selected?Selected->Name:SelectionLabel):Loaded?Loaded->Name:SelectionLabel,Center-FVector2f(0,18*Fit/Scale),16*Fit,Active&&Selected?ColdSteelUI::HUDGoldLight:ColdSteelUI::TextPrimary,false,Active&&Selected!=nullptr);
+-        TextAt(Active?(Selected?FString::Printf(TEXT("%lld %s"),Selected->Count,Disc.bBow?TEXT("支"):TEXT("发")):TEXT("移动鼠标选择")):TEXT("移动鼠标至此"),Center+FVector2f(0,5*Fit/Scale),12*Fit,ColdSteelUI::TextSecondary);
+-        TextAt(Active?(Selected&&Selected->Count>0&&!Selected->Current?(Disc.bBow?TEXT("松开 R 换箭"):TEXT("松开 R 换弹")):TEXT("松开 R 取消")):FString(),Center+FVector2f(0,26*Fit/Scale),12*Fit,ColdSteelUI::TextSecondary);
++        TextAt(Active?(Selected?Selected->Unlimited?FString(TEXT("∞")):FString::Printf(TEXT("%lld %s"),Selected->Count,Disc.bBow?TEXT("支"):TEXT("发")):TEXT("移动鼠标选择")):TEXT("移动鼠标至此"),Center+FVector2f(0,5*Fit/Scale),12*Fit,ColdSteelUI::TextSecondary);
++        TextAt(Active?(Selected&&(Selected->Unlimited||Selected->Count>0)&&!Selected->Current?(Disc.bBow?TEXT("松开 R 换箭"):TEXT("松开 R 换弹")):TEXT("松开 R 取消")):FString(),Center+FVector2f(0,26*Fit/Scale),12*Fit,ColdSteelUI::TextSecondary);
+         TextAt(Disc.Caption,Center-FVector2f(0,R+47/Scale),16*Fit,ColdSteelUI::HUDGoldLight,false,true);
+         const FString EffectId=Selected?Selected->Id:Disc.LoadedId;
+         TextAt(Model->AmmoEffectSummary(EffectId),Center-FVector2f(0,R+24/Scale),12*Fit,ColdSteelUI::TextSecondary);
+@@ -341,7 +346,7 @@
+             const FVector2f Dir(FMath::Cos(Middle),FMath::Sin(Middle));
+             auto Along=[&](float Rho){return Center+Dir*Rho;};
+             const FVector2f TextAt2=Along(R*.67f);
+-            const auto Color=Choice.Count==0?ColdSteelUI::TextTertiary:SelectedSector?ColdSteelUI::HUDGoldLight:ColdSteelUI::TextPrimary;
++            const auto Color=!Choice.Unlimited&&Choice.Count==0?ColdSteelUI::TextTertiary:SelectedSector?ColdSteelUI::HUDGoldLight:ColdSteelUI::TextPrimary;
+             if(Count<=8)
+             {
+                 const auto* Icon=Count<=6?FramedIcon(Choice.Id):nullptr;
+@@ -357,12 +362,12 @@
+                     FSlateDrawElement::MakeBox(Out,Layer+4,G.ToPaintGeometry(IconSize+FVector2D(Pad*2),FSlateLayoutTransform(IconAt-FVector2D(Pad))),&IconSlot,
+                         ESlateDrawEffect::None,Dimmed(SlotFill,Dim));
+                     FSlateDrawElement::MakeBox(Out,Layer+5,G.ToPaintGeometry(IconSize,FSlateLayoutTransform(IconAt)),Icon,
+-                        ESlateDrawEffect::None,Choice.Count==0?FLinearColor(.55f,.55f,.55f,1):FLinearColor::White);
++                        ESlateDrawEffect::None,!Choice.Unlimited&&Choice.Count==0?FLinearColor(.55f,.55f,.55f,1):FLinearColor::White);
+                 }
+                 const FVector2f NameAt=Icon&&Count==3?CellCenter+FVector2f(0,CellSide*.5f+NameDrop):Along(Icon?CellNameRho:R*.67f+21.f*Fit/Scale);
+                 const FVector2f CountAt=Icon&&Count==3?NameAt+FVector2f(0,CountDrop):Along(Icon?CellCountRho:R*.67f-2.f*Fit/Scale);
+                 TextAt(Choice.Name,NameAt,14*Fit,Color,false,SelectedSector);
+-                TextAt(FString::Printf(TEXT("%lld"),Choice.Count),CountAt,20*Fit,Color,true);
++                TextAt(Choice.Unlimited?FString(TEXT("∞")):FString::Printf(TEXT("%lld"),Choice.Count),CountAt,20*Fit,Color,true);
+             }
+             else if(Count<=24)TextAt(FString::FromInt(I+1),TextAt2,14*Fit,Color,true);
+         }

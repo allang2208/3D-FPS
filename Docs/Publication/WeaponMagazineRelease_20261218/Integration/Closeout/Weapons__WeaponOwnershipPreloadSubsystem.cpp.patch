@@ -1,0 +1,10 @@
+--- a/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
++++ b/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
+@@ -681,6 +681,7 @@
+                 AddNormalizedPath(OutPaths, HK416HeavyHydraulic::MeshPath);
+                 AddNormalizedPath(OutPaths, HK416HeavyHydraulic::BeamMeshPath);
+                 AddNormalizedPath(OutPaths, HK416HeavyHydraulic::BeamMatPath);
++                AddNormalizedPath(OutPaths, HK416HeavyHydraulic::SteamSystemPath);
+                 AddNormalizedPath(OutPaths, HK416HeavyHydraulic::MeleeHitSoundPath);
+                 AddNormalizedPath(OutPaths, HK416HeavyHydraulic::HeavyModeCueSoundPath);
+                 if (Installed.FindRef(TEXT("stock")) == LegendaryTacticalStock::Part)

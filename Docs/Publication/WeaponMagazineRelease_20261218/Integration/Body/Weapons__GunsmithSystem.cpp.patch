@@ -1,0 +1,107 @@
+--- a/Source/FPSGAME/Weapons/GunsmithSystem.cpp
++++ b/Source/FPSGAME/Weapons/GunsmithSystem.cpp
+@@ -67,7 +67,13 @@
+         for(const auto& P:(*Field)->Values)
+         {
+             FString Id;
+-            if(P.Value&&P.Value->TryGetString(Id))Values.Add(FString(*P.Key),Id);
++            if(P.Value&&P.Value->TryGetString(Id))
++            {
++                const FString Slot(*P.Key);
++                if(Item.Definition==QBZ191Obsidian::Weapon && Slot==TEXT("stock"))
++                    Id=QBZ191Obsidian::ResolveStock(Id);
++                Values.Add(Slot,Id);
++            }
+         }
+     return Values;
+ }
+@@ -289,6 +295,7 @@
+         if(D==TEXT("ue_m24")&&Slot==TEXT("optic")&&Id==TEXT("m24_palma_iron"))Id=TEXT("none");
+         if(D==RSH12WeaponAssets::Definition && Slot==TEXT("optic"))Id=RSH12OpticAssets::Upgrade(Id);
+         if(Slot==TEXT("stock")&&Id==TEXT("true"))Id=TEXT("compact");
++        if(D==QBZ191Obsidian::Weapon && Slot==TEXT("stock"))Id=QBZ191Obsidian::ResolveStock(Id);
+         if(IsBow(D)&&Slot==TEXT("riser")&&Id==TEXT("woodcrafted_heavy"))Id=TEXT("heavy_limb");
+         if(D==M4EnergyAccelerator::Weapon&&Slot==TEXT("reargrip")&&Id==M4EnergyAccelerator::LegacyRearGripId)Id=TEXT("stable_antislip_reargrip");
+         if(Id!=TEXT("false")&&Option(D,Slot,Id))Result.Add(Slot,Id);
+@@ -734,7 +741,8 @@
+                     {
+                         FString Id;
+                         if(Entry.IsValid()&&Entry->TryGetString(Id)&&!Id.IsEmpty()&&Id!=TEXT("false"))
+-                            Set.Add(Id);
++                            Set.Add(Item.Definition==QBZ191Obsidian::Weapon && FString(*Pair.Key)==TEXT("stock")
++                                ? QBZ191Obsidian::ResolveStock(Id) : Id);
+                     }
+                 }
+             }
+@@ -745,7 +753,7 @@
+         if(!Pair.Value.IsEmpty()&&Pair.Value!=TEXT("false")&&DebugParts.FindRef(Pair.Key)!=Pair.Value)
+             Unlocked.FindOrAdd(Pair.Key).Add(Pair.Value);
+     GrantASH12Parts(Item.Definition,Unlocked);
+-    if(Item.Definition==QBZ191Obsidian::Weapon)QBZ191Obsidian::Unlock(Unlocked);
++    if(Item.Definition==QBZ191Obsidian::Weapon){QBZ191Obsidian::Unlock(Unlocked);QBZ191Argent::Unlock(Unlocked);}
+     if(Item.Definition==M4EnergyAccelerator::Weapon)
+         if(const auto* BodySet=Unlocked.Find(M4EnergyAccelerator::Slot); BodySet && BodySet->Contains(M4EnergyAccelerator::Id))
+             Unlocked.FindOrAdd(TEXT("magazine")).Add(M4EnergyAccelerator::MagazineId);
+@@ -769,6 +777,9 @@
+     if(Part(Original,Slot)==Resolved)return 0;
+     // Keep the forced removal in the network order, without charging for a second selection.
+     if(Slot==TEXT("muzzle") && Resolved==TEXT("false") && ASH12Eclipse::IsRose(DefinitionId,Preview))return 0;
++    if(DefinitionId==QBZ191Obsidian::Weapon && QBZ191Argent::IsPiece(Slot,Resolved)
++        && Preview.FindRef(TEXT("body"))==QBZ191Argent::Id && Original.FindRef(TEXT("body"))!=QBZ191Argent::Id)
++        return 0;
+     if(DefinitionId==QBZ191Obsidian::Weapon && QBZ191Obsidian::IsPiece(Slot,Resolved)
+         && Preview.FindRef(TEXT("body"))==QBZ191Obsidian::Id && Original.FindRef(TEXT("body"))!=QBZ191Obsidian::Id)
+         return 0;
+@@ -994,16 +1005,23 @@
+                 if(const auto* Removed=Option(DefinitionId,BlockedSlot,*BlockedVal))
+                     RemovedParts.Add(CategoryLabel(DefinitionId,BlockedSlot)+TEXT("·")+Removed->Name);
+     }
+-    const bool EntersObsidian=DefinitionId==QBZ191Obsidian::Weapon&&Slot==TEXT("body")&&Id==QBZ191Obsidian::Id;
+-    if(EntersObsidian)QBZ191Obsidian::Complete(Preview);
+-    else if(DefinitionId==QBZ191Obsidian::Weapon && Slot==TEXT("body")
+-        && Preview.FindRef(Slot)==QBZ191Obsidian::Id && Original.FindRef(Slot)!=QBZ191Obsidian::Id)
+-    {
+-        // Backing out of a new bundle preview should not leave paid lines for vacant slots.
+-        TMap<FString,FString> Added;
+-        QBZ191Obsidian::Complete(Added);
+-        for(const auto& Pair:Added)
+-            if(!Original.Contains(Pair.Key)&&Preview.FindRef(Pair.Key)==Pair.Value)Preview.Remove(Pair.Key);
++    const bool bQBZBody=DefinitionId==QBZ191Obsidian::Weapon && Slot==TEXT("body");
++    const bool EntersObsidian=bQBZBody&&Id==QBZ191Obsidian::Id;
++    const bool EntersArgent=bQBZBody&&Id==QBZ191Argent::Id;
++    if(bQBZBody)
++    {
++        const FString Leaving=Preview.FindRef(Slot);
++        if(Leaving!=Id && Original.FindRef(Slot)!=Leaving)
++        {
++            // Roll back only the outgoing preview's complimentary pieces in previously vacant slots.
++            TMap<FString,FString> Added;
++            if(Leaving==QBZ191Obsidian::Id)QBZ191Obsidian::Complete(Added);
++            if(Leaving==QBZ191Argent::Id)QBZ191Argent::Complete(Added);
++            for(const auto& Pair:Added)
++                if(!Original.Contains(Pair.Key)&&Preview.FindRef(Pair.Key)==Pair.Value)Preview.Remove(Pair.Key);
++        }
++        if(EntersObsidian)QBZ191Obsidian::Complete(Preview);
++        if(EntersArgent)QBZ191Argent::Complete(Preview);
+     }
+     if(Id==TEXT("false"))Preview.Remove(Slot);else Preview.Add(Slot,Id);
+     if(DefinitionId==ASH12Eclipse::Weapon||DefinitionId==TEXT("ue_m24")||DefinitionId==AKMRedRidge::Weapon||DefinitionId==M4EnergyAccelerator::Weapon||DefinitionId==HK416SilentHunter::Weapon)
+@@ -1016,7 +1034,8 @@
+         EntersSilentHunter?TEXT("已切换至寂静猎手消音一体化系统"):
+         LeavesSilentHunter?TEXT("已换下寂静猎手消音一体化系统"):
+         LeavesModernChassis?TEXT("已换下魔晶护盾系统"):TEXT("已换回原厂枪身");
+-    Status=EntersObsidian?TEXT("已预览碳纤维螺旋过热系统，保留现有改造并补齐空槽。配套件可单独更换。"):
++    Status=EntersArgent?TEXT("已预览散热鳞甲枪机系统。保留当前配件，补齐空置的枪口、后握把和后托。"):
++        EntersObsidian?TEXT("已预览碳纤维螺旋过热系统，保留现有改造并补齐空槽。配套件可单独更换。"):
+         EntersRose && RemovedParts.IsEmpty()?TEXT("已预览蔷薇线 · ROSELINE，枪口槽已锁定。应用后保存"):
+         RemovedParts.IsEmpty()?(EntersEnergyAccel?TEXT("已切换至能量加速系统，自动装配聚能弹匣并隐藏枪口槽位。应用后保存"):EntersSilentHunter?TEXT("已切换至寂静猎手消音一体化系统，已锁定枪口与护木侧挂槽位。应用后保存"):TEXT("预览已更新，应用后保存"))
+         :FString::Printf(TEXT("%s，并卸下%s。应用后保存"),BodyChange,*FString::Join(RemovedParts,TEXT("、")));
+@@ -1171,7 +1190,7 @@
+         else DebugParts.Add(Line.SlotKey,Line.OptionId);
+     }
+     GrantASH12Parts(I.Definition,Unlocked);
+-    if(I.Definition==QBZ191Obsidian::Weapon)QBZ191Obsidian::Unlock(Unlocked);
++    if(I.Definition==QBZ191Obsidian::Weapon){QBZ191Obsidian::Unlock(Unlocked);QBZ191Argent::Unlock(Unlocked);}
+     if(DebugParts.IsEmpty())Data->RemoveField(TEXT("gunsmith_debug_parts"));
+     else
+     {

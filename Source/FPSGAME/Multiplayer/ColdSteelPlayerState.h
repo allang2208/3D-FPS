@@ -231,6 +231,13 @@ public:
     UFUNCTION(Server,Reliable) void ServerCancelConsumableUse(FGuid UseId);
     bool HasAuthorityConsumableReservation(const APawn* Pawn) const;
     UFUNCTION(Server,Reliable) void ServerRememberGenericLaunch(APawn* SourcePawn,const FString& Instance,uint32 Sequence,int32 Rounds);
+    void RequestGenericShot(APawn* SourcePawn,const FString& Instance,uint32 Sequence,int32 Rounds);
+    UFUNCTION(Client,Reliable) void ClientGenericMagazine(APawn* SourcePawn,const FString& Instance,uint32 Sequence,int32 Rounds,int32 Virtual);
+    UFUNCTION(Server,Reliable) void ServerSelectMagazineWeapon(APawn* SourcePawn,uint32 Serial,const FString& Instance,int32 Slot);
+    void SelectMagazineWeapon(const FString& Instance,int32 Slot);
+    bool UsesMagazineAuthority(const FString& Instance) const;
+    bool HasUnlimitedGunReserve() const {return bUnlimitedGunReserve;}
+    void RefreshGunReserveMode();
     void CreditRoseLineRounds(AFPSGAMECharacter* Shooter,const FString& Instance,int32 Rounds);
     UFUNCTION(Client,Reliable) void ClientRoseLineRounds(AFPSGAMECharacter* Shooter,const FString& Instance,int32 Rounds);
     bool IsGenericFirearm(const FColdSteelItem& Item) const;
@@ -279,6 +286,11 @@ public:
         int32 Rounds=1;
         bool bEnergySemiDischarge=false;
         bool bHK416HeavyPierce=false;
+        uint8 QBZ191Heat=0;
+        uint8 ArgentStacks=0;
+        bool bArgentBody=false;
+        // Authority-only, not replicated. Bound to the accepted shot, including piercing contacts.
+        TSharedPtr<const FColdSteelSkillShot> BodyShot;
         bool bM16AstralVolley=false;
         uint8 EnergyChargeStacks=0;
         double At=0.,Expires=0.,ReadyAt=0.;
@@ -696,7 +708,17 @@ private:
     TMap<FString,FPistolServerReload> PistolReloads;
     TMap<FString,uint32> PistolPendingReloads;
     TSet<FString> PistolCancelPending;
-    TArray<FPistolPredictedShot> PistolPredictedShots;
+    UPROPERTY(Replicated) bool bUnlimitedGunReserve=false;
+    TArray<FPistolPredictedShot> PistolPredictedShots,GenericPredictedShots;
+    uint32 GenericAppliedSequence=0;
+    void SendGenericMagazine(const FString& Instance,uint32 Sequence);
+    void BeginGenericReload(FPistolServerReload& R,AFPSGAMECharacter* Pawn);
+    bool IsMagazineGun(const FColdSteelItem& Gun) const;
+    bool DebitMagazineLaunch(const FColdSteelItem& Gun,int32 Rounds,uint32 Sequence);
+    void StopMagazineActionsExcept(const FString& Instance);
+    void ApplyGenericCounters(AFPSGAMECharacter* Pawn,UColdSteelStatusModel* Model);
+    void ReconcileGenericMagazine(FColdSteelItem& Gun,int32 Rounds,int32 Virtual);
+    void ResetGenericPredictions();
     TSet<FString> PistolServerWeapons;
     TWeakObjectPtr<APawn> PistolClientPawn;
     UPROPERTY() FPistolNetAmmoState PendingPistolState;

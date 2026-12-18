@@ -1,0 +1,266 @@
+[
+  {
+    "target": "Source/FPSGAME/FPSGAMECharacterFiring.cpp",
+    "patch": "Integration/Ammo/FPSGAMECharacterFiring.cpp.patch",
+    "source_sha256": "6445aa7aa4432355a392b51da18f5ee3c44e039175ae07457ba9e5a0ed78b20d",
+    "patched_sha256": "c5870bc6f1dd7448e07180284eebccd9f0d1119ccffc78252efd520a08abfda0"
+  },
+  {
+    "target": "Source/FPSGAME/FPSGAMECharacterProfile.cpp",
+    "patch": "Integration/Ammo/FPSGAMECharacterProfile.cpp.patch",
+    "source_sha256": "fdd575d2c18dd3213113e1c7deac912ee3aa6dd043e1dcee020b32048ae2ce1b",
+    "patched_sha256": "e45a2c766ba43151b4c51eb6a9b7eec274d94c09ff54b343f4c9f2bdae220796"
+  },
+  {
+    "target": "Source/FPSGAME/FPSGAMECharacterReload.cpp",
+    "patch": "Integration/Ammo/FPSGAMECharacterReload.cpp.patch",
+    "source_sha256": "dfd9b06710e8e6534366de6f009e0189123167545dbbb0d85c01aa3aefb48ec8",
+    "patched_sha256": "93f66830b636450e89a24cd3dfb957b8c214a3e022522c78742a40dc01d15b81"
+  },
+  {
+    "target": "Source/FPSGAME/FPSGAMECharacterReloadInput.cpp",
+    "patch": "Integration/Ammo/FPSGAMECharacterReloadInput.cpp.patch",
+    "source_sha256": "4498829a58c1256bdc24c422d5073b1ecea4b6851d13d0f9f60c9ab288e06651",
+    "patched_sha256": "4faf83e0ce7c599e01ee2bf24655d2a6640394cf8f28e9b1449f2fed945bb868"
+  },
+  {
+    "target": "Source/FPSGAME/FPSGAMECharacterSuper90.cpp",
+    "patch": "Integration/Ammo/FPSGAMECharacterSuper90.cpp.patch",
+    "source_sha256": "172c5592af001bca0230cc5fd60e1ae3847d46b4bba4718522448938d0df901a",
+    "patched_sha256": "d8941f63ca6796ccc328513071ccfac9199e82436dae5bcc22d6948a2ce94939"
+  },
+  {
+    "target": "Source/FPSGAME/FPSGAMECharacterWeaponState.cpp",
+    "patch": "Integration/Ammo/FPSGAMECharacterWeaponState.cpp.patch",
+    "source_sha256": "903951b69930e637039c11e7c530d4ee15019a11c5669960bb39ecb73d6433cd",
+    "patched_sha256": "24b0ae73d094e629dc4ac4b47c00217106be9465c22ebd4812e5be44918cdf0a"
+  },
+  {
+    "target": "Source/FPSGAME/InfiniteAmmoAudit.cpp",
+    "patch": "Integration/Ammo/InfiniteAmmoAudit.cpp.patch",
+    "source_sha256": "4079e19af61bf61c36d15134d4ebb3085c8c91604821c8cd53ba8c1248f6ae34",
+    "patched_sha256": "d1ccb3bad8d8c9773357c7396a376cde4557b3e89418e407906833bcc0933b71"
+  },
+  {
+    "target": "Source/FPSGAME/Multiplayer/ColdSteelGenericLaunch.cpp",
+    "patch": "Integration/Ammo/Multiplayer__ColdSteelGenericLaunch.cpp.patch",
+    "source_sha256": "a736371799175b7b7f06bebf71e4a0398c7112025cef7329d97f20b50a66b617",
+    "patched_sha256": "c4779e8e911028b6068bb94ce1956e73b901ea9ea40a2efc5d6ae27eeca9106f"
+  },
+  {
+    "target": "Source/FPSGAME/Multiplayer/ColdSteelM24Launch.cpp",
+    "patch": "Integration/Ammo/Multiplayer__ColdSteelM24Launch.cpp.patch",
+    "source_sha256": "9e147b5bfa0046fa7e990d1846ab24547cd411cdb1528057002211adc467614a",
+    "patched_sha256": "0cc39fa9ad2dad8d969f42a4db5235be2a1bf3b48a3888a7566f4a8f0400bf3d"
+  },
+  {
+    "target": "Source/FPSGAME/Multiplayer/ColdSteelPistolAuthority.cpp",
+    "patch": "Integration/Ammo/Multiplayer__ColdSteelPistolAuthority.cpp.patch",
+    "source_sha256": "ab70dc4f618e3078c7ae1bcc9bd73eb7b9e2ab3bcb56fc046642ce6584d9d8a0",
+    "patched_sha256": "b68a55f6082d7655ab352803d5767ad2db57f3ae13f2f4aa7602208167291a40"
+  },
+  {
+    "target": "Source/FPSGAME/Multiplayer/ColdSteelPistolRecovery.cpp",
+    "patch": "Integration/Ammo/Multiplayer__ColdSteelPistolRecovery.cpp.patch",
+    "source_sha256": "5e9b458216fb67132f2e86cae511ab7051b44740492159b7fe00db04cc8f69d2",
+    "patched_sha256": "706c2d978c493d2698d5fab85ca7d31c4234bca06eebb70192aa6534e27b8271"
+  },
+  {
+    "target": "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp",
+    "patch": "Integration/Ammo/Multiplayer__ColdSteelPlayerHitSettlement.cpp.patch",
+    "source_sha256": "9c07e28501cfc7e9841f296278fbe48448576f7e68c53b2f030486e59f482691",
+    "patched_sha256": "b5f0fc5b0eebc49b9aa08f25b62197d98129ff849cfe169a4a19d2d223a4efc2"
+  },
+  {
+    "target": "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp",
+    "patch": "Integration/Ammo/Multiplayer__ColdSteelPlayerHitValidation.cpp.patch",
+    "source_sha256": "da83f4ecb070d370d508270b166a6a211a04fe1228323d1ca1225bd0f81849d3",
+    "patched_sha256": "7fbc67fda044d408ed093c891a537155b20e28ef2580ff9b3a7c4f7108a51923"
+  },
+  {
+    "target": "Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileAdmission.cpp",
+    "patch": "Integration/Ammo/Multiplayer__ColdSteelPlayerProfileAdmission.cpp.patch",
+    "source_sha256": "62059d8af805e2624e66ac2b655448f01f4c990842a3035fa6d1e0e458b90302",
+    "patched_sha256": "56fc262ad28fef4142431df7bb52f4e16f66bcc0fddc605a534941640d1d9ffc"
+  },
+  {
+    "target": "Source/FPSGAME/Multiplayer/ColdSteelPlayerState.cpp",
+    "patch": "Integration/Ammo/Multiplayer__ColdSteelPlayerState.cpp.patch",
+    "source_sha256": "491f472b2b09eda2e39d295c6edb8dbf9e2fa2cd542b3b9f64dc004107b88fef",
+    "patched_sha256": "3b072e602c8c1d061ac48aeb40b0cc699e52d6e55b17a6d12a8681f8511d0837"
+  },
+  {
+    "target": "Source/FPSGAME/Multiplayer/ColdSteelPlayerState.h",
+    "patch": "Integration/Ammo/Multiplayer__ColdSteelPlayerState.h.patch",
+    "source_sha256": "678ff7a9475a400d428f093cb1fa4122688cb96407d7a7f78bb28ac34a506770",
+    "patched_sha256": "6dc9b39147e3a74f288dfeecb2ec1da134bd94be5b0e97505e28ebdd9cedd0ae"
+  },
+  {
+    "target": "Source/FPSGAME/Multiplayer/ColdSteelSuper90Authority.cpp",
+    "patch": "Integration/Ammo/Multiplayer__ColdSteelSuper90Authority.cpp.patch",
+    "source_sha256": "c0f6ed9ccf690a36bb966b51fc512c1ea2a3ab2aadb79b91662b1abbbe7f0509",
+    "patched_sha256": "12bc9e29f752cca6563b6b6efeaaccdeef2e44f83a799f49715deaa5b9a4bfeb"
+  },
+  {
+    "target": "Source/FPSGAME/Multiplayer/PistolNetworkTypes.h",
+    "patch": "Integration/Ammo/Multiplayer__PistolNetworkTypes.h.patch",
+    "source_sha256": "b26741643e72e24b09af40f9bac22854c20d8a6ea38cfc0e384e0d4c08ffbc76",
+    "patched_sha256": "b901ce320e42c6cfd21d46c84b280f26dc6c3aebcc7ed11198e5a0a9155dcdac"
+  },
+  {
+    "target": "Source/FPSGAME/UI/ColdSteelAmmoRuntime.cpp",
+    "patch": "Integration/Ammo/UI__ColdSteelAmmoRuntime.cpp.patch",
+    "source_sha256": "0c8f6822de458b945a37f79bbb5b9039daed86d3bd73ca2c3ff0be20c02d503d",
+    "patched_sha256": "57be0150f24ddfb73a67d35cde1e7f48b1c64f63c63ca149a4ab1bf30d1c1019"
+  },
+  {
+    "target": "Source/FPSGAME/UI/ColdSteelAmmoTypes.h",
+    "patch": "Integration/Ammo/UI__ColdSteelAmmoTypes.h.patch",
+    "source_sha256": "84145c465e328b271defd5fc5a50c0653a5bf222da4c58045ba0efae421560af",
+    "patched_sha256": "086c1d65e19c209410490810377218f834c0c01a9fa13798468103f322055c4d"
+  },
+  {
+    "target": "Source/FPSGAME/UI/ColdSteelAmmoWheel.cpp",
+    "patch": "Integration/Ammo/UI__ColdSteelAmmoWheel.cpp.patch",
+    "source_sha256": "cc299133fcaa48aa1005e43d1d53d4c572b8d3e4783eab2d439b5bc6553cbaf6",
+    "patched_sha256": "7677991f184448f0fa26154c329420149ae3da1c6f28c7bc2d5179f67a2c5b64"
+  },
+  {
+    "target": "Source/FPSGAME/Weapons/PistolDualWieldCombat.cpp",
+    "patch": "Integration/Ammo/Weapons__PistolDualWieldCombat.cpp.patch",
+    "source_sha256": "7f6dfcf5c56566e1d41935e23d12cf69ac40b117d01cec428a366489ba96a9a0",
+    "patched_sha256": "e1e201743530e3d69c4bdf4502a794d62f12ba1f5a8e096bbd436414e6746344"
+  },
+  {
+    "target": "Source/FPSGAME/Weapons/ShotgunWireAudit.cpp",
+    "patch": "Integration/Ammo/Weapons__ShotgunWireAudit.cpp.patch",
+    "source_sha256": "a024571eaa87bdd70bef321103ad1511bfbcf98e76537bd6965a1a2f6260b83d",
+    "patched_sha256": "fba90518cc9db1a98a5d891bb8e15f14f147383a16eaf51fa7b597846c93d560"
+  },
+  {
+    "target": "Source/FPSGAME/Weapons/ShotgunWireAudit.h",
+    "patch": "Integration/Ammo/Weapons__ShotgunWireAudit.h.patch",
+    "source_sha256": "e04b984c565282d63c2906652d0f08678cc97e98b49336d65e22078cd8387840",
+    "patched_sha256": "97ae4d965e9cf5c63ed34ca5d6e76d72219009a2a44a1688a7d16f9b1a6c6f7c"
+  },
+  {
+    "target": "Source/FPSGAME/UI/ColdSteelQuickSlot.cpp",
+    "patch": "Integration/Body/UI__ColdSteelQuickSlot.cpp.patch",
+    "source_sha256": "09abea22221af6eb23689b47d33a2731d08de75682ad186c4e8c3d83f30d354b",
+    "patched_sha256": "6cebdba93a298f1494558d844bdc53e6c37aef59b48caa0078eadd93002228d5"
+  },
+  {
+    "target": "Source/FPSGAME/FPSGAMECharacterCamera.cpp",
+    "patch": "Integration/Body/FPSGAMECharacterCamera.cpp.patch",
+    "source_sha256": "a0879a09424c82c34209585b4d9d2b303b908fa03a5fbb71833f8e644dd165ab",
+    "patched_sha256": "b9950431c7a0a2cae2ce94d5b3874ebef1f2fd9c6cfbf79e7e0e43b33471477e"
+  },
+  {
+    "target": "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp",
+    "patch": "Integration/Body/Multiplayer__ColdSteelPlayerHitSettlement.cpp.patch",
+    "source_sha256": "661f915b195d0fefd0fca146ed3e5f345e25388233cdd78da6b4ce0b48e0ff43",
+    "patched_sha256": "4884b1c7a01b14a7785dc0776abc45cb92b792bf09ec23d4317aee838505196c"
+  },
+  {
+    "target": "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp",
+    "patch": "Integration/Body/Multiplayer__ColdSteelPlayerHitValidation.cpp.patch",
+    "source_sha256": "467559d91affe6c70422f6201f0115fe053431a8096dacf14d46a8cbc2ccf3dc",
+    "patched_sha256": "a6b5c83dd5a1db823bc76700b94e482cc2b0af80a9bfa3611ef26ce966f26308"
+  },
+  {
+    "target": "Source/FPSGAME/FPSGAMECharacterFiring.cpp",
+    "patch": "Integration/Body/FPSGAMECharacterFiring.cpp.patch",
+    "source_sha256": "3cdf020556defe5fa86e77883d903d676168fc4fed7349fe2840809ac68733a9",
+    "patched_sha256": "56abcb3d66c4f188c218643cd5575bd1dcb23a639605800892fb92163ca4dea1"
+  },
+  {
+    "target": "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp",
+    "patch": "Integration/Body/Weapons__WeaponOwnershipPreloadSubsystem.cpp.patch",
+    "source_sha256": "5684cd4d7e9acaffbe3a0257c977d0072c928300962a28b8da967529090fa7f0",
+    "patched_sha256": "661bde5d23d7bfbd6e0f945e29151baa5343a4b3e1a99e3fbdabe2319cdce062"
+  },
+  {
+    "target": "Source/FPSGAME/UI/ColdSteelInventoryWidget.cpp",
+    "patch": "Integration/Body/UI__ColdSteelInventoryWidget.cpp.patch",
+    "source_sha256": "b202df75fc77c709ff0e5c6177f09e3293e6c99f4fb55416b672b57e5295c5d8",
+    "patched_sha256": "24c78bad7a43dc54b7825a192554bcddf22be13a58f80be9646dd45a62083372"
+  },
+  {
+    "target": "Source/FPSGAME/UI/ColdSteelStatusModel.cpp",
+    "patch": "Integration/Body/UI__ColdSteelStatusModel.cpp.patch",
+    "source_sha256": "968235a2b8c913fc92f4ad7697de121dd3446c8acaec6a6829dabca23d676ef3",
+    "patched_sha256": "a43772a19b16b429f5228983dc35365991d90952f7c1074cbb244695b72e4285"
+  },
+  {
+    "target": "Source/FPSGAME/UI/M4GunsmithSelectedDetails.cpp",
+    "patch": "Integration/Body/UI__M4GunsmithSelectedDetails.cpp.patch",
+    "source_sha256": "fb1e2f7a33173766241814470d48bdb27ddf5fc906a5f5b18585dd49e91c10fb",
+    "patched_sha256": "6f9488f6caaa88dfbdb0a27856255917feeafba390494e188caa115e93efe47a"
+  },
+  {
+    "target": "Source/FPSGAME/Weapons/GunsmithSystem.cpp",
+    "patch": "Integration/Body/Weapons__GunsmithSystem.cpp.patch",
+    "source_sha256": "e993443bce5c54f936ee05f7d8e5c1338341bd3bb2a91f2ed99a81beaa883740",
+    "patched_sha256": "e95e3c35aeadb26376bddae0a73b3d869c6149809bd2294a61525fcb5cccf447"
+  },
+  {
+    "target": "Source/FPSGAME/Items/ModificationPlans.cpp",
+    "patch": "Integration/Body/Items__ModificationPlans.cpp.patch",
+    "source_sha256": "02cdf464948800c6c16a347eb5da68ef65cfb20029816932ca458885951f3801",
+    "patched_sha256": "9559630073ff57e811f8bdbb0c47bd04311f79fffed62a6274a091cec32806f1"
+  },
+  {
+    "target": "Source/FPSGAME/Weapons/ArtisanRefitAccess.h",
+    "patch": "Integration/Body/Weapons__ArtisanRefitAccess.h.patch",
+    "source_sha256": "293ec0d4ac61ac99e5c257fd8ce775b4d42af3e1f4ed95990bad6587b0506c79",
+    "patched_sha256": "04e15b46cf91e7b5e51bbdde891886dc8a673c5e8d24f92382720d22151169bd"
+  },
+  {
+    "target": "Source/FPSGAME/FPSGAMECharacterFiring.cpp",
+    "patch": "Integration/Closeout/FPSGAMECharacterFiring.cpp.patch",
+    "source_sha256": "ee2ab54f3fa7aea8e218f932e45e318928d29c729dab705f7c7be068e3b6619c",
+    "patched_sha256": "e277b38b1173df85806466d5679ec53902d2cba59a7ddefe37fb55294a189ded"
+  },
+  {
+    "target": "Source/FPSGAME/Multiplayer/ColdSteelGenericLaunch.cpp",
+    "patch": "Integration/Closeout/Multiplayer__ColdSteelGenericLaunch.cpp.patch",
+    "source_sha256": "d28c463b0b5879839cd5e1143118b9501db4c016ad8c52f2b1ad00be6da01289",
+    "patched_sha256": "a736371799175b7b7f06bebf71e4a0398c7112025cef7329d97f20b50a66b617"
+  },
+  {
+    "target": "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp",
+    "patch": "Integration/Closeout/Multiplayer__ColdSteelPlayerHitSettlement.cpp.patch",
+    "source_sha256": "810fec7c4693753d39bd0779250d924e73aa626101bbaea0dc4b1db502e61185",
+    "patched_sha256": "9c07e28501cfc7e9841f296278fbe48448576f7e68c53b2f030486e59f482691"
+  },
+  {
+    "target": "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp",
+    "patch": "Integration/Closeout/Multiplayer__ColdSteelPlayerHitValidation.cpp.patch",
+    "source_sha256": "f42c165f6b40980ee2fc8449d9433aa69eb649e320d9a15a0adaa3e6c84cef83",
+    "patched_sha256": "da83f4ecb070d370d508270b166a6a211a04fe1228323d1ca1225bd0f81849d3"
+  },
+  {
+    "target": "Source/FPSGAME/Multiplayer/ColdSteelPlayerState.h",
+    "patch": "Integration/Closeout/Multiplayer__ColdSteelPlayerState.h.patch",
+    "source_sha256": "7979e6744ac8bb20b9a3c1a2f4c7d768649bd7f26edaac8380285d9b965e64bf",
+    "patched_sha256": "678ff7a9475a400d428f093cb1fa4122688cb96407d7a7f78bb28ac34a506770"
+  },
+  {
+    "target": "Source/FPSGAME/UI/ColdSteelWeaponIconCatalogCommandlet.cpp",
+    "patch": "Integration/Closeout/UI__ColdSteelWeaponIconCatalogCommandlet.cpp.patch",
+    "source_sha256": "1bd464ab6ffeecbaf945dcc52781bf3a47821dac07858b8e944200c5fcddc1d2",
+    "patched_sha256": "734df41f72344873ce0cd2e901ac2543bf9ed6a95d55f547d704bd8063b6af42"
+  },
+  {
+    "target": "Source/FPSGAME/Weapons/SkeletonStockVisual.cpp",
+    "patch": "Integration/Closeout/Weapons__SkeletonStockVisual.cpp.patch",
+    "source_sha256": "4e17ba296d099a0dce8ffb3cf11174d401f51312fd71052f6f9440a9b371fd18",
+    "patched_sha256": "c31240b43aeef17c012bf0d37c5f75fbf821c501eca4bb04f46e72a64907bb4b"
+  },
+  {
+    "target": "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp",
+    "patch": "Integration/Closeout/Weapons__WeaponOwnershipPreloadSubsystem.cpp.patch",
+    "source_sha256": "2d5992defd5e352e9ea6c6d9ad1b86b8ef5fcc3c33d2ee6b6442222b9da64040",
+    "patched_sha256": "6a86f71609896c1fed23224734a70cee0db111d9fd26c5dcc60abc2e0850884d"
+  }
+]

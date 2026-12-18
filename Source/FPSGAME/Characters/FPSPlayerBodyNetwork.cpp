@@ -1,4 +1,5 @@
 #include "FPSPlayerBodyComponent.h"
+#include "../Weapons/PolymerMagazine.h"
 #include "FPSBodyHighlandMotion.h"
 #include "FPSBodyWarhammerMotion.h"
 #include "FPSBodyKukriMotion.h"
@@ -225,7 +226,10 @@ void UFPSPlayerBodyComponent::AcceptBodyPresentation(const FFPSBodyState& Incomi
         Hand->LastShotAt=FMath::IsFinite(Hand->LastShotAt)?FMath::Clamp(Hand->LastShotAt,Now-10.f,Now):-100.f;
         Hand->ReloadSourceLength=Hand->bReloading&&FMath::IsFinite(Hand->ReloadSourceLength)?FMath::Clamp(Hand->ReloadSourceLength,0.f,30.f):0.f;
         Hand->ReloadStart=FMath::Min<uint8>(Hand->ReloadStart,6);Hand->ReloadCount=FMath::Min<uint8>(Hand->ReloadCount,6);
-        Hand->LiveRounds=FMath::Min<uint8>(Hand->LiveRounds,6);Hand->Cartridges=FMath::Min<uint8>(Hand->Cartridges,6);
+        const uint8 Limit=Hand==&Next.RightHand&&!Next.bDual&&!Hand->bRevolver&&PolymerMagazine::SupportsName(Next.Weapon)
+            ?static_cast<uint8>(PolymerMagazine::MaxVisible):uint8(6);
+        Hand->LiveRounds=FMath::Min<uint8>(Hand->LiveRounds,Limit);
+        Hand->Cartridges=FMath::Min<uint8>(Hand->Cartridges,6);
         Hand->ReloadStartedAt=Hand->bReloading&&FMath::IsFinite(Hand->ReloadStartedAt)?FMath::Min(Hand->ReloadStartedAt,Now):-100.f;
     }
     const bool Traversing=Next.Motion==EFPSBodyMotion::Vault||Next.Motion==EFPSBodyMotion::Mantle;

@@ -6,11 +6,17 @@
 #include "GameFramework/Actor.h"
 #include "QBZ191Mounts.inl"
 #include "TacticalSuppressorAssets.h"
+#include "QBZ191Obsidian.h"
 
 namespace QBZ191Attachments
 {
+inline constexpr const TCHAR* SkeletonMesh=TEXT("/Game/Weapons/QBZ191/Skeleton20261218/SM_QBZ191_Skeleton_R2.SM_QBZ191_Skeleton_R2");
 inline FString MeshPath(const FString& Key)
 {
+    if(Key==TEXT("skeleton"))return SkeletonMesh;
+    if(Key==QBZ191Argent::Stock||Key==QBZ191Argent::Grip)return QBZ191Argent::PartPath(Key,false);
+    if(QBZ191Obsidian::IsStock(Key)||Key==QBZ191Obsidian::Magazine)
+        return QBZ191Obsidian::PartPath(Key,false);
     if(Key==TEXT("tactical_suppressor"))return TacticalSuppressorAssets::MeshPath(TEXT("QBZ191"));
     if(Key==TEXT("core_stock"))return TEXT("/Game/Weapons/CoreStock20260914/Meshy0914005605/QBZ191/SM_CoreStock");
     if(Key==TEXT("tactical_telescopic"))return TEXT("/Game/Weapons/TacticalTelescopicStock20260914/QBZ191/SM_TacticalTelescopicStock");
@@ -22,9 +28,15 @@ inline UStaticMeshComponent* ConfigureFitted(AActor* Owner,USkeletalMeshComponen
 {
     if(Part)Part->SetVisibility(false);
     if(!Enabled)return Part;
-    auto* Mesh=LoadObject<UStaticMesh>(nullptr,*MeshPath(Key));if(!Mesh)return Part;
+    const FString Package=Key==QBZ191Argent::Crown?QBZ191Argent::PartPath(Key,QBZ191Argent::On(Rifle)):
+        Key==QBZ191Obsidian::Crown?QBZ191Obsidian::PartPath(Key,QBZ191Obsidian::On(Rifle)):MeshPath(Key);
+    auto* Mesh=LoadObject<UStaticMesh>(nullptr,*Package);if(!Mesh)return Part;
     if(!Part){Part=NewObject<UStaticMeshComponent>(Owner);Part->SetupAttachment(Rifle,Bone);Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetCastShadow(false);Part->bReceivesDecals=false;Part->RegisterComponent();}
     if(Part->GetStaticMesh()!=Mesh)Part->EmptyOverrideMaterials();
+    if(Part->GetAttachParent()!=Rifle||Part->GetAttachSocketName()!=FName(Bone))
+        Part->AttachToComponent(Rifle,FAttachmentTransformRules::KeepRelativeTransform,Bone);
+    Part->SetOnlyOwnerSee(Rifle->bOnlyOwnerSee);Part->SetOwnerNoSee(Rifle->bOwnerNoSee);
+    Part->SetFirstPersonPrimitiveType(Rifle->FirstPersonPrimitiveType);
     Part->SetStaticMesh(Mesh);Part->SetRelativeTransform(FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f)));Part->SetVisibility(true);return Part;
 }
 inline FString AnimationPath(const TCHAR* Family,const TCHAR* Clip)
@@ -47,6 +59,11 @@ inline UStaticMeshComponent* Configure(AActor* Owner,USkeletalMeshComponent* Rif
     const FString Key(Family);
     auto* Mesh=LoadObject<UStaticMesh>(nullptr,*MeshPath(Key));if(!Mesh)return Part;
     if(!Part){Part=NewObject<UStaticMeshComponent>(Owner);Part->SetupAttachment(Rifle,TEXT("WPN_root"));Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetCastShadow(false);Part->bReceivesDecals=false;Part->RegisterComponent();}
-    Part->SetStaticMesh(Mesh);Part->SetRelativeTransform(QBZ191Mounts::Underbarrel(Key));Part->SetVisibility(true);return Part;
+    FTransform Display=QBZ191Mounts::Underbarrel(Key);
+    if(QBZ191Obsidian::On(Rifle) && Key!=TEXT("angled"))
+        Display.AddToTranslation(FVector(0,0,Key==TEXT("prism")?-.005474:-.006183));
+    if(QBZ191Argent::On(Rifle) && Key!=TEXT("angled"))
+        Display.AddToTranslation(FVector(0,0,Key==TEXT("prism")?-.005144:-.005854));
+    Part->SetStaticMesh(Mesh);Part->SetRelativeTransform(Display);Part->SetVisibility(true);return Part;
 }
 }

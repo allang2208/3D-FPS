@@ -1,0 +1,18 @@
+--- a/Source/FPSGAME/FPSGAMECharacterCamera.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterCamera.cpp
+@@ -374,6 +374,15 @@
+     {
+         UpdateADSProgress();
+         CameraADSFactor = FMath::SmoothStep(0.0f, 1.0f, ADSProgress);
++        if (IsHK416Weapon())
++        {
++            // One reversible presentation curve for FOV, visual anchor and pose.
++            // Leave the centre earlier, ease in at the hip. The short final
++            // shoulder preserves zero endpoint velocity without a long flat top.
++            const float P = ADSProgress;
++            const float Shoulder = FMath::SmoothStep(0.f, .09f, 1.f-P);
++            CameraADSFactor -= .79f * Shoulder * P * P * (1.f-P);
++        }
+         if(BipodDeployment)CameraADSFactor*=BipodDeployment->AimPresentationWeight();
+         WeaponADSFactor = CameraADSFactor;
+     }

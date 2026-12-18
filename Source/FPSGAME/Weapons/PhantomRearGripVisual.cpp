@@ -3,6 +3,7 @@
 #include "SniperSkeletonStock.h"
 #include "WeaponGripProfile.h"
 #include "HK416Attachments.h"
+#include "QBZ191Obsidian.h"
 #include "Super90RearGripAssets.h"
 #include "M870FurnitureAssets.h"
 #include "HK416WeaponAssets.h"
@@ -135,13 +136,15 @@ void AFPSGAMECharacter::SetGunsmithRearGrip(const FString& Variant, const FGunsm
     const bool StableGrip=Variant==TEXT("stable_antislip_reargrip") || (Falcon&&AKMBlackFalcon::IsFactoryOption(Variant));
     const bool BalancedGrip=Variant==TEXT("balanced_reargrip");
     const bool Grip416=Variant==HK416WeaponAssets::RearGripPart&&AR416Furniture::Supports(ActiveInventoryWeaponDefinition);
-    bool Enabled=bInventoryWeaponReady&&(Grip416||Variant==TEXT("phantom_reargrip")||StableGrip||BalancedGrip);
+    const bool Argent=bUseQBZ191&&Variant==QBZ191Argent::Grip;
+    const bool Obsidian=bUseQBZ191&&Variant==QBZ191Obsidian::Grip;
+    bool Enabled=bInventoryWeaponReady&&(Argent||Obsidian||Grip416||Variant==TEXT("phantom_reargrip")||StableGrip||BalancedGrip);
     bool HasFactory=false;
     for(const auto& Material:Asset->GetMaterials())HasFactory|=IsFactoryRearGrip(Material.MaterialSlotName);
     if(Enabled&&HasFactory)
     {
         const TCHAR* Family=bUseQBZ191?TEXT("QBZ191"):AKMSoviet::Matches(Rifle)?TEXT("AKM"):TEXT("M4");
-        const FString Path=Grip416?AR416Furniture::MeshPath(ActiveInventoryWeaponDefinition,Variant):LMG201WeaponAssets::Matches(Rifle)?LMG201Attachments::MeshPath(Variant):PKMLowpolyWeaponAssets::Matches(Rifle)?PKMAttachments::MeshPath(Variant):A762WeaponAssets::Matches(Rifle)?A762Attachments::MeshPath(Variant):bUseM16?M16Attachments::MeshPath(Variant):StableGrip
+        const FString Path=Argent?QBZ191Argent::PartPath(Variant,false):Obsidian?QBZ191Obsidian::PartPath(Variant,false):Grip416?AR416Furniture::MeshPath(ActiveInventoryWeaponDefinition,Variant):LMG201WeaponAssets::Matches(Rifle)?LMG201Attachments::MeshPath(Variant):PKMLowpolyWeaponAssets::Matches(Rifle)?PKMAttachments::MeshPath(Variant):A762WeaponAssets::Matches(Rifle)?A762Attachments::MeshPath(Variant):bUseM16?M16Attachments::MeshPath(Variant):StableGrip
             ?FString::Printf(TEXT("/Game/Weapons/StableRearGripV2_20261214/%s/SM_%s_StableAntiSlipRearGrip.SM_%s_StableAntiSlipRearGrip"),Family,Family,Family)
             :BalancedGrip
                 ?(FCString::Strcmp(Family,TEXT("M4"))==0

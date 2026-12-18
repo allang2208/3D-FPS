@@ -1,0 +1,91 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelGenericLaunch.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelGenericLaunch.cpp
+@@ -1,4 +1,5 @@
+ #include "ColdSteelPlayerState.h"
++#include "Misc/ScopeExit.h"
+ #include "../Weapons/QBZ191HeatComponent.h"
+ #include "../Weapons/QBZ191VentComponent.h"
+ #include "../FPSGAMECharacter.h"
+@@ -73,8 +74,11 @@
+     if(GenericLaunchPawn.Get()!=Pawn)
+     {GenericLaunches.Reset();LastGenericLaunchSequence=0;GenericLaunchReadyAt=0.;GenericLaunchTokenAt=0.;GenericLaunchTokens=6.f;GenericLaunchPawn=Pawn;}
+     if(LastGenericLaunchSequence&&int32(Sequence-LastGenericLaunchSequence)<=0)return;
++    TickPistolAuthority();
+     // Rejected IDs cannot later be resurrected after cancelling food use.
+     LastGenericLaunchSequence=Sequence;
++    // One acknowledgement per new request, including validation failures.
++    ON_SCOPE_EXIT { SendGenericMagazine(Instance,Sequence); };
+     const auto* Item=ShadowModel->Equipped();
+     const auto* Health=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
+     const double Now=GetWorld()->GetTimeSeconds();
+@@ -83,14 +87,14 @@
+         ||Pawn->IsCastBlockingLeftHandAction()||Pawn->IsTraversing()||Pawn->IsDodging()||Pawn->IsSliding()
+         ||WeaponReloadStages::NeedsCycle(*Item)
+         ||Rounds<1||Rounds>Pawn->GetMagazineCapacity())return;
+-    // Match the existing generic ammo ledger: a completed reload can be newer
+-    // than the shadow item upload. Registration must not require that upload.
++    // The server magazine is the only source of live rounds. A clock expiring
++    // or a hit receipt cannot reload it.
++    if(const auto* Reload=PistolReloads.Find(Instance);Reload && Reload->Active)return;
+     const auto* G=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
+     const auto Installed=G->Installed(*Item);
+     const int32 Capacity=FMath::Clamp(G->CalculateItem(*Item,Installed).Capacity,0,1000);
+-    const auto* Ledger=ServerGunLedgers.Find(Instance);
+-    int32 Available=Ledger&&Ledger->Magazine>=0?Ledger->Magazine:Item->Magazine;
+-    if(Available<=0&&Ledger&&Now>=Ledger->ReloadReadyAt)Available=Capacity;
++    const int32 Available=Item->Magazine;
++    if(Available<=0||Available>Capacity)return;
+     const bool bEnergyBody=M4EnergyAccelerator::IsInstalledParts(Item->Definition,Installed);
+     auto* EnergyComp=bEnergyBody?Pawn->FindComponentByClass<UM4EnergyAcceleratorComponent>():nullptr;
+     const bool bEnergySemi=bEnergyBody&&EnergyComp&&EnergyComp->IsSemiAutoMode();
+@@ -126,19 +130,10 @@
+     if(GenericLaunches.Num()>=1024)return;
+     if(bEnergySemi&&EnergyComp&&!EnergyComp->ValidateAndConsumeServerCharge(Now))
+         return;
+-    // An Eclipse wall impact can resolve without a replicated target and bypass
+-    // the ordinary hit receipt. Debit at launch, then let receipts reuse this ID.
+-    if(Solar && Solar->Explosive())
+-    {
+-        FString Reason;
+-        if(!ConsumeServerAmmo(Item,1,Now,Reason))return;
+-        auto& Paid=ServerGunLedgers.FindChecked(Instance);
+-        Paid.LastSequence=Sequence;
+-        Paid.LastServerAt=Now;
+-        Paid.AccountedFireSequences.Add(Sequence);
+-        for(auto It=Paid.AccountedFireSequences.CreateIterator();It;++It)
+-            if(static_cast<int32>(Sequence-*It)>256)It.RemoveCurrent();
+-    }
++    // Copy before charging. Special volleys need the original chamber and ammo type.
++    const FColdSteelItem Fired=*Item;
++    if(!DebitMagazineLaunch(Fired,Rounds,Sequence))return;
++    Item=&Fired;
+     GenericLaunchTokens-=1.f;
+     if(auto* SHPulse=Pawn->FindComponentByClass<UHK416SilentHunterPulseComponent>())
+         SHPulse->BreakHunterStealthAuthority();
+@@ -190,17 +185,20 @@
+     if(!HasAuthority() || !IsValid(Shooter) || GetPawn()!=Shooter || !ShadowModel
+         || Shooter->GetActiveWeaponInstance()!=Instance || Rounds<1 || Rounds>4)return;
+     auto* Ledger=ServerGunLedgers.Find(Instance);
+-    const auto* Item=ShadowModel->Equipped();
++    auto* Item=ShadowModel->Current.Items.FindByPredicate([&](const auto& I){return I.InstanceId==Instance;});
+     const auto* G=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
+     if(!Ledger || Ledger->Magazine<0 || !G || !Item || Item->InstanceId!=Instance
+         || !ASH12Eclipse::IsRose(Item->Definition,G->Installed(*Item)))return;
+     const int32 Capacity=Shooter->GetMagazineCapacity();
+     if(Capacity<=0)return;
+-    Ledger->Magazine=FMath::Min(Capacity,Ledger->Magazine+Rounds);
+-    Ledger->ReloadReadyAt=0.;
+-    // The generic ledger charges confirmed sequences only. A client can have fired
+-    // misses since the last hit, so send a delta and clamp to its live counter too.
+-    ClientRoseLineRounds(Shooter,Instance,Rounds);
++    const int32 Gain=FMath::Clamp(Capacity-Item->Magazine,0,Rounds);
++    if(!Gain)return;
++    Item->Magazine+=Gain;
++    if(Shooter->HasInfiniteReserveAmmoFor(ShadowModel->AmmoDefinitionFor(*Item)))Item->VirtualMagazineAmmo+=Gain;
++    Ledger->Magazine=Item->Magazine;
++    ApplyGenericCounters(Shooter,ShadowModel);
++    bServerDirty=true;
++    SendPistolAmmo();
+ }
+ 
+ void AColdSteelPlayerState::ClientRoseLineRounds_Implementation(AFPSGAMECharacter* Shooter,const FString& Instance,int32 Rounds)

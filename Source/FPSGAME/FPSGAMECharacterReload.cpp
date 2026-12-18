@@ -58,9 +58,12 @@ void AFPSGAMECharacter::TryCowboyReload()
 
 void AFPSGAMECharacter::InitializeReloadStages(bool CycleOnly)
 {
-    if(IsPistolWeapon()&&GetNetMode()==NM_Client)
-        if(auto* PS=GetPlayerState<AColdSteelPlayerState>();!PS||!PS->RequestPistolReload(ActiveInventoryWeapon,PendingAmmoType))
-        {InterruptReload();return;}
+    if(GetNetMode()==NM_Client)
+    {
+        auto* PS=GetPlayerState<AColdSteelPlayerState>();
+        if(!PS || ((IsPistolWeapon() || PS->UsesMagazineAuthority(ActiveInventoryWeapon)) &&
+            !PS->RequestPistolReload(ActiveInventoryWeapon,PendingAmmoType))){InterruptReload();return;}
+    }
     ReloadStages=WeaponReloadStages::ForWeapon(ActiveInventoryWeaponDefinition,bPendingEmptyReload,
         bDrumInstalled,bRevolverSingleReload,RevolverReloadCount);
     if(HasLMG201ClothBox())ReloadStages={LMG201WeaponAssets::ClothEventTime(LMG201WeaponAssets::ClothBoxSeat,bPendingEmptyReload),
@@ -97,7 +100,8 @@ bool AFPSGAMECharacter::AdvanceReloadStages()
     auto* Profile=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
     if(!Profile || !ActiveActionAnimation){InterruptReload();return false;}
     const float Source=ReloadSourceTime(WeaponStateElapsed);
-    if(IsPistolWeapon()&&GetNetMode()==NM_Client)
+    const auto* AmmoPS=GetNetMode()==NM_Client?GetPlayerState<AColdSteelPlayerState>():nullptr;
+    if(GetNetMode()==NM_Client && (!AmmoPS || IsPistolWeapon() || AmmoPS->UsesMagazineAuthority(ActiveInventoryWeapon)))
     {
         if(bUseDanWesson715&&bRevolverSingleReload)
             while(RevolverReloadCommitted<RevolverReloadCount&&Source+1.e-6f>=DanWesson715WeaponAssets::SingleSeatTime(RevolverReloadCommitted,bPendingEmptyReload))
@@ -154,7 +158,7 @@ bool AFPSGAMECharacter::AdvanceReloadStages()
 
 void AFPSGAMECharacter::InterruptReload()
 {
-    if(IsPistolWeapon()&&GetNetMode()==NM_Client)
+    if(GetNetMode()==NM_Client)
         if(auto* PS=GetPlayerState<AColdSteelPlayerState>())PS->CancelPistolReload(ActiveInventoryWeapon);
     ReturnOffhandAfterReload();
     if(IsOffhandReloadTransition())
@@ -173,7 +177,7 @@ void AFPSGAMECharacter::InterruptReload()
 void AFPSGAMECharacter::ServicePendingReloadCycle()
 {
     if(IsM24Weapon()&&bM24DeferReloadTail)return; // An interrupted reload resumes on R/fire, not on draw.
-    if(IsPistolWeapon()&&GetNetMode()==NM_Client)
+    if(GetNetMode()==NM_Client)
         if(const auto* PS=GetPlayerState<AColdSteelPlayerState>();PS&&PS->IsPistolReloadPending(ActiveInventoryWeapon))return;
     if(IsTubeShotgunWeapon()&&GetNetMode()==NM_Client)
         if(const auto* PS=GetPlayerState<AColdSteelPlayerState>();PS&&PS->IsSuper90ReloadPending())return;

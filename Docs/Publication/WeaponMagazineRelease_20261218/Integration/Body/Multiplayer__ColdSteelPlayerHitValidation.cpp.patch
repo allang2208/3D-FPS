@@ -1,0 +1,24 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp
+@@ -1,4 +1,5 @@
+ #include "ColdSteelPlayerState.h"
++#include "../Weapons/QBZ191HeatComponent.h"
+ #include "../Combat/FPSAttackQuery.h"
+ #include "../Movement/PlayerKnockdownComponent.h"
+ #include "ColdSteelMapMarkerSharing.h"
+@@ -436,12 +437,9 @@
+             ExtraTargets=Ammo->TargetPenetration;
+         if(const auto* Enhancement=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>():nullptr)
+             ExtraTargets+=FMath::Clamp(int32(Enhancement->Effect(*OutDeclaredItem,TEXT("piercingBonus"))),0,8);
+-        if(OutDeclaredItem->Definition==HK416HeavyHydraulic::Weapon)
+-        {
+-            const auto* HeavyLaunch=FindGenericLaunch(Report,Shooter);
+-            if((HeavyLaunch&&HeavyLaunch->bHK416HeavyPierce)||UHK416HeavyHydraulicComponent::IsHeavyPierceActiveFor(Shooter))
+-                ExtraTargets+=HK416HeavyHydraulic::HeavyPiercePenetrationTargets;
+-        }
++        if(GenericLaunch)ExtraTargets+=UQBZ191HeatComponent::ExtraTargets(GenericLaunch->QBZ191Heat);
++        if(GenericLaunch && GenericLaunch->bHK416HeavyPierce && OutDeclaredItem->Definition==HK416HeavyHydraulic::Weapon)
++            ExtraTargets+=HK416HeavyHydraulic::HeavyPiercePenetrationTargets;
+         const bool bScatter=ColdSteelInventory::Text(*OutDeclaredItem,TEXT("weaponType"))==TEXT("shotgun");
+         int32 Projectiles=bScatter
+             ?FMath::Max(1,ShadowModel->AmmoProjectileCount(*OutDeclaredItem,Super90WeaponAssets::PelletCount)):1;

@@ -1,4 +1,7 @@
 #include "VillageSmartTurret.h"
+#include "../Weapons/QBZ191HeatComponent.h"
+#include "../Weapons/QBZ191VentComponent.h"
+#include "TownEnergy.h"
 #include "TemperateHillsWorld.h"
 #include "VillageDefenseState.h"
 #include "VillageSiegeEngine.h"
@@ -332,6 +335,8 @@ AVillageSmartTurret::AVillageSmartTurret()
     InteractHull->SetGenerateOverlapEvents(false);
 
     Ballistics = CreateDefaultSubobject<UFPSBallisticsComponent>(TEXT("TurretBallistics"));
+    CreateDefaultSubobject<UQBZ191HeatComponent>(TEXT("TurretSpiralHeat"));
+    CreateDefaultSubobject<UQBZ191VentComponent>(TEXT("TurretArgentVents"));
     WeaponFX = CreateDefaultSubobject<UFPSWeaponFXComponent>(TEXT("TurretWeaponFX"));
 }
 
@@ -552,6 +557,25 @@ void AVillageSmartTurret::RebuildMountedGunVisual()
 
 void AVillageSmartTurret::OnRep_MountedWeapon()
 {
+    if(HasAuthority())
+        if(auto* Vent=FindComponentByClass<UQBZ191VentComponent>())
+        {
+            const auto* Catalog=GetGameInstance()?GetGameInstance()->GetSubsystem<UGunsmithSystem>():nullptr;
+            const bool Argent=Catalog && MountedWeapon.Definition==TEXT("ue_qbz191")
+                && UQBZ191VentComponent::Selected(MountedWeapon.Definition,Catalog->Installed(MountedWeapon));
+            Vent->Equip(Argent?MountedWeapon.InstanceId:FString());
+        }
+    if(auto* Spiral=FindComponentByClass<UQBZ191HeatComponent>())
+    {
+        if(HasAuthority())
+        {
+            const auto* Catalog=GetGameInstance()?GetGameInstance()->GetSubsystem<UGunsmithSystem>():nullptr;
+            const bool bHeat=Catalog&&MountedWeapon.Definition==TEXT("ue_qbz191")&&
+                UQBZ191HeatComponent::Selected(MountedWeapon.Definition,Catalog->Installed(MountedWeapon));
+            Spiral->Equip(bHeat?MountedWeapon.InstanceId:FString());
+        }
+        Spiral->RefreshArt();
+    }
     const FString NewKey = ComputeWeaponVisualKey(MountedWeapon);
     if (NewKey != LastBuiltVisualKey)
     {
@@ -1056,7 +1080,11 @@ void AVillageSmartTurret::FireRound(const FSmartTurretWeaponStats& Stats, const 
     if (!Ballistics || CurrentAmmo <= 0) return;
 
     CurrentAmmo = FMath::Max(0, CurrentAmmo - 1);
-    NextFireTime = Now + Stats.FireInterval;
+    auto* Spiral=MountedWeapon.Definition==TEXT("ue_qbz191")?FindComponentByClass<UQBZ191HeatComponent>():nullptr;
+    const uint8 SpiralPoints=Spiral?Spiral->Commit(MountedWeapon.InstanceId):0;
+    const auto* Vent=MountedWeapon.Definition==TEXT("ue_qbz191")?FindComponentByClass<UQBZ191VentComponent>():nullptr;
+    NextFireTime = Now + Stats.FireInterval*(Spiral?Spiral->IntervalScale(MountedWeapon.InstanceId):1.)
+        *(Vent?Vent->IntervalScale(MountedWeapon.InstanceId):1.);
     FireFlashUntil = Now + 0.08;
     OpticState = uint8(EOpticState::Firing);
     ++FireSequence;
@@ -1079,6 +1107,12 @@ void AVillageSmartTurret::FireRound(const FSmartTurretWeaponStats& Stats, const 
     const FVector AimDir = (AimPoint - Start).GetSafeNormal(UE_SMALL_NUMBER, FallbackDir);
     const float SpreadRad = FMath::DegreesToRadians(Stats.SpreadDeg);
     const int32 Pellets = FMath::Max(1, Stats.PelletCount);
+    TOptional<FColdSteelSkillShot> HotRound;
+    if(SpiralPoints>=UQBZ191HeatComponent::Warm)
+    {
+        HotRound.Emplace(ColdSteelSkills::Snapshot(this,&MountedWeapon,true));
+        HotRound->QBZ191Heat=SpiralPoints;
+    }
 
     for (int32 P = 0; P < Pellets; ++P)
     {
@@ -1097,9 +1131,10 @@ void AVillageSmartTurret::FireRound(const FSmartTurretWeaponStats& Stats, const 
             false,
             FireSequence,
             1,
-            Stats.BonusPierce,
+            Stats.BonusPierce+UQBZ191HeatComponent::ExtraTargets(SpiralPoints),
             Stats.CritDamageMultiplier,
-            !WeaponTracerStyle::IsBeam(Stats.TracerStyle));
+            !WeaponTracerStyle::IsBeam(Stats.TracerStyle),
+            HotRound.IsSet()?&HotRound.GetValue():nullptr);
     }
 
     MulticastShotFX(Start, AimDir, Stats.bSuppressed, static_cast<uint8>(Stats.TracerStyle));

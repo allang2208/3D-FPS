@@ -1,0 +1,37 @@
+--- a/Source/FPSGAME/UI/ColdSteelInventoryWidget.cpp
++++ b/Source/FPSGAME/UI/ColdSteelInventoryWidget.cpp
+@@ -124,6 +124,12 @@
+ }
+ void UColdSteelInventoryWidget::LoadIcons()
+ {
++    // An owner receiving a local or networked gunsmith/artisan update needs immediate priority
++    // recapture for any supported weapon (M4A1, HK416, QBZ191, etc.). Track by instance ID.
++    TMap<FString,FString> PreviousRecipes;
++    for(const auto& Pair:Presentation)
++        if(!Pair.Value.IconRecipe.IsEmpty())
++            PreviousRecipes.Add(Pair.Key,Pair.Value.IconRecipe);
+     RefreshPresentation();
+     if(!Model)return;
+     if(FocusPlace==ColdSteelCompartment::Place)
+@@ -141,7 +147,20 @@
+         auto* P=Presentation.Find(I.InstanceId);
+         const bool InView=bWarehouse?(Model->InOpenStorage(I)&&I.Cell>=StorageStart()&&I.Cell<StorageStart()+ColdSteelWarehouse::CellsPerPage):(I.Place==0||I.Place==1||I.Place==ColdSteelCompartment::Place);
+         if(!InView)continue;
+-        if(P&&WeaponIcons)P->IconRecipe=WeaponIcons->Request(I);
++        if(P&&WeaponIcons)
++        {
++            P->IconRecipe=WeaponIcons->Request(I);
++            if(const FString* Old=PreviousRecipes.Find(I.InstanceId);Old && !P->IconRecipe.IsEmpty() && *Old!=P->IconRecipe &&
++                WeaponIcons->Supports(I) && !WeaponIcons->FindRecipe(P->IconRecipe))
++            {
++                const auto Fitting=[](const FString& K)
++                {
++                    const int32 Ammo=K.Find(TEXT("|polymer="));
++                    return Ammo==INDEX_NONE?K:K.Left(Ammo);
++                };
++                if(Fitting(*Old)!=Fitting(P->IconRecipe))WeaponIcons->Request(I,true);
++            }
++        }
+         // Keep the installed silhouette visible while the full recipe is rendering.
+         const auto LoadBrush=[this,P,&I](const FString& Key,const FString& File)
+         {

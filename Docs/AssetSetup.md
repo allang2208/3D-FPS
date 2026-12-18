@@ -1,5 +1,7 @@
 # 恢复完整 UE5 内容
 
+HK416、191、201 及普通骨架枪托的模型依赖、联机回执与共享宿主还原见[枪械和弹药权威发布](Publication/WeaponMagazineRelease_20261218/README.md)。
+
 树篱迷宫 V19–V53、圣泉、溪流和天气材质的外置依赖、补丁与恢复步骤见[本批发布记录](Publication/HedgeGardenWater_20261217/README.md)。
 
 ASH-12 双传说的正式资产、C 版跳弹音效和分拆宿主依赖见[发布与恢复记录](Publication/ASH12LegendaryPublish_20261217/README.md)。

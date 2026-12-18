@@ -1,4 +1,7 @@
 #include "ColdSteelSkillRules.h"
+#include "../Weapons/QBZ191HeatComponent.h"
+#include "../Weapons/QBZ191Argent.h"
+#include "../Weapons/QBZ191VentComponent.h"
 #include "MeleeToughnessTuning.h"
 #include "RedRidgeFireball.h"
 #include "../Weapons/AKMRedRidge.h"
@@ -301,6 +304,10 @@ FColdSteelSkillShot ColdSteelSkills::Snapshot(AActor* Shooter,const FColdSteelIt
                         &&Installed.FindRef(A762Amethyst::Slot)==A762Amethyst::Id;
                     Shot.bM4EnergyAccelerator=M4EnergyAccelerator::IsInstalledParts(I->Definition,Installed);
                     Shot.bM16DawnVerdict=M16DawnVerdict::IsInstalledParts(I->Definition,Installed);
+                    Shot.bQBZ191Argent=UQBZ191VentComponent::Selected(I->Definition,Installed);
+                    if(Shot.bQBZ191Argent)
+                        if(const auto* Vent=Shooter->FindComponentByClass<UQBZ191VentComponent>())
+                            Shot.ArgentStacks=Vent->StacksFor(I->InstanceId);
                     Shot.bRoseLine=ASH12Eclipse::IsRose(I->Definition,Installed);
                     if(Shot.bRoseLine)Shot.BulletSpeedCM=Stats.Speed*100.f;
                     Shot.ArmorPenetration=FMath::Clamp(Shot.ArmorPenetration+float(Stats.FirearmArmorPenetration),0.f,1.f);
@@ -424,10 +431,7 @@ float ColdSteelSkills::ApplyHit(AActor* Shooter,const FHitResult& Hit,float Dama
     // M3 联机：客户端命不本地结算，转发权威服务器（枪械/近战/法术共用此汇入点）。
     if(Shooter&&!Shooter->HasAuthority()&&NetHitForward()&&NetHitForward()(Shooter,Hit,Damage,Direction,Shot))
     {
-        if(Shot.bHK416HeavyPierce&&!Shot.bMelee&&!Shot.bMeleeStrike&&!Shot.bRicochet&&Hit.GetActor()
-            &&UFPSMeleeLightningComponent::IsEnemy(Hit.GetActor(),Shooter))
-            if(auto* HeavyHyd=Shooter->FindComponentByClass<UHK416HeavyHydraulicComponent>())
-                HeavyHyd->NotifyHeavyPierceEnemyHit(Hit.ImpactPoint,true);
+        // Owner feedback comes back from the confirmed heavy-pierce contact.
         return 0.f;
     }
     if(Result)*Result={};
@@ -442,6 +446,10 @@ float ColdSteelSkills::ApplyHit(AActor* Shooter,const FHitResult& Hit,float Dama
     {
         // Detached restraint health is not a full monster contact. This also
         // keeps delayed/invalid part reports out of torso damage and procs.
+        const bool bHeavyFeedback = Shot.bHK416HeavyPierce && !Shot.bMelee && !Shot.bMeleeStrike &&
+            !Shot.bRicochet && Shooter && Shooter->HasAuthority() && IsValid(Hit.GetActor()) &&
+            Hit.GetActor()!=Shooter && (Hit.GetActor()->IsA<APawn>() || Hit.GetActor()->IsA<AFPSPracticeTarget>() ||
+                Hit.GetActor()->FindComponentByClass<UMonsterCombatComponent>() != nullptr);
         auto* Solar=Shot.ItemDefinition==TEXT("ue_ash12") && !Shot.bMelee && !Shot.bMeleeStrike &&
             !Shot.bRicochet && Shooter && Shooter->HasAuthority()?Shooter->FindComponentByClass<UASH12EclipseComponent>():nullptr;
         const bool bSolarTarget=Solar && UASH12EclipseComponent::IsTarget(Hit.GetActor());
@@ -449,6 +457,9 @@ float ColdSteelSkills::ApplyHit(AActor* Shooter,const FHitResult& Hit,float Dama
         {
             const float PartApplied=M->ApplySkillWeaponHit(Shooter,Hit,Damage,Direction,Shot,Result);
             if(Solar)Solar->Contact(Shot.FireSequence,Shot.ItemInstance,Hit,PartApplied>0.f);
+            if (bHeavyFeedback && PartApplied>0.f)
+                if (auto* Hyd=Shooter->FindComponentByClass<UHK416HeavyHydraulicComponent>())
+                    Hyd->NotifyHeavyPierceEnemyHit(Hit.ImpactPoint);
             return PartApplied;
         }
         // Capture eligibility before the original victim dies. This common fired-shot
@@ -559,20 +570,19 @@ float ColdSteelSkills::ApplyHit(AActor* Shooter,const FHitResult& Hit,float Dama
             const FVector ImpactLocation=IsValid(Victim)&&Victim->GetRootComponent()?Victim->GetActorLocation():LastVictimLocation;
             A762EMRail::HandleBulletHit(EMRailShooter,M,Victim,ImpactLocation,Contact.bCritical,Contact.bKilled);
         }
+        if(Shot.bQBZ191Argent && Contact.bKilled && Shooter->HasAuthority() && !Shot.bMelee && !Shot.bMeleeStrike
+            && Shot.ItemDefinition==TEXT("ue_qbz191") && !Shot.ItemInstance.IsEmpty() && Hit.GetActor()!=Shooter)
+        {
+            if(auto* Vents=Shooter->FindComponentByClass<UQBZ191VentComponent>())
+                Vents->ConfirmedKill(Shot.ItemInstance);
+        }
         if(AmethystShooter&&Contact.bKilled)
         {
             A762Amethyst::HandleBulletKill(AmethystShooter,M,Hit.GetActor());
         }
-        if(Shot.bHK416HeavyPierce&&!Shot.bMelee&&!Shot.bMeleeStrike&&!Shot.bRicochet
-            &&Shooter->HasAuthority()&&(Applied>0.f||(Result?Result->bKilled:Receipt.bKilled))
-            &&Hit.GetActor()&&UFPSMeleeLightningComponent::IsEnemy(Hit.GetActor(),Shooter))
-        {
-            if(auto* HeavyHyd=Shooter->FindComponentByClass<UHK416HeavyHydraulicComponent>())
-            {
-                const auto* LocalPawn=Cast<APawn>(Shooter);
-                HeavyHyd->NotifyHeavyPierceEnemyHit(Hit.ImpactPoint,LocalPawn&&LocalPawn->IsLocallyControlled());
-            }
-        }
+        if (bHeavyFeedback && (Applied>0.f || Contact.bKilled))
+            if (auto* Hyd=Shooter->FindComponentByClass<UHK416HeavyHydraulicComponent>())
+                Hyd->NotifyHeavyPierceEnemyHit(Hit.ImpactPoint);
         if(Shot.bM16DawnVerdict&&!Shot.bMelee&&!Shot.bMeleeStrike
             &&!Shot.bRicochet&&Shooter->HasAuthority()&&(Applied>0.f||Contact.bKilled))
         {
@@ -667,7 +677,18 @@ float ColdSteelSkills::ApplyHit(AActor* Shooter,const FHitResult& Hit,float Dama
         return Applied;
     }
     const auto* Pawn=Cast<APawn>(Shooter);
-    return UGameplayStatics::ApplyPointDamage(Hit.GetActor(),Damage,Direction,Hit,Pawn?Pawn->GetController():nullptr,Shooter,nullptr);
+    // No skill model on this fallback path, so only the HP channel is available.
+    if(Shot.bHK416HeavyPierce&&!Shot.bMelee&&!Shot.bMeleeStrike&&!Shot.bRicochet)
+        Damage*=HK416HeavyHydraulic::HeavyPierceDamageMultiplier;
+    if((Shot.QBZ191Heat>=UQBZ191HeatComponent::Warm || (Shot.bQBZ191Argent && Shot.ArgentStacks))&&!Shot.bMelee&&!Shot.bMeleeStrike&&!Shot.bRicochet)
+    {
+        FWeaponDamageParts Incoming=Shot.DamagePanel.Total()>0?Shot.DamagePanel.Scaled(Damage/Shot.DamagePanel.Total()):FWeaponDamageParts{Damage,0,0,0};
+        UQBZ191HeatComponent::ApplyPhysical(Incoming,Shot.QBZ191Heat);
+        if(Shot.bQBZ191Argent)UQBZ191VentComponent::ApplyPhysical(Incoming,Shot.ArgentStacks);
+        Damage=float(Incoming.Total());
+    }
+    const float Dealt=UGameplayStatics::ApplyPointDamage(Hit.GetActor(),Damage,Direction,Hit,Pawn?Pawn->GetController():nullptr,Shooter,nullptr);
+    return Dealt;
 }
 
 bool ColdSteelSkills::IsMasteryTrainingTarget(AActor* Shooter,AActor* Target)

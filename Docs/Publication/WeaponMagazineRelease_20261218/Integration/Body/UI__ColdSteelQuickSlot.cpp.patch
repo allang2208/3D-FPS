@@ -1,0 +1,74 @@
+--- a/Source/FPSGAME/UI/ColdSteelQuickSlot.cpp
++++ b/Source/FPSGAME/UI/ColdSteelQuickSlot.cpp
+@@ -15,6 +15,7 @@
+ #include "../Weapons/StarMarrowComponent.h"
+ #include "../Weapons/HK416SilentHunterPulseComponent.h"
+ #include "../Weapons/HK416HeavyHydraulicComponent.h"
++#include "../Weapons/HK416HeavyHydraulic.h"
+ #include "../Weapons/Staff/StaffWeaponComponent.h"
+ #include "ColdSteelHUDWidget.h"
+ #include "ColdSteelStatusModel.h"
+@@ -326,7 +327,7 @@
+         else if(Binding.Skill==TEXT("silentHunter"))
+             Hint=TEXT("G · 猎手\n持寂静猎手击杀敌人储存 1 次（最多 3 次）\n按 G 消耗 1 次进入 10 秒隐身，移速 +20%\n进入即计 5 秒冷却，隐身期间不可重入\n攻击或施法发射破隐，获 5 秒「现身」（本枪物伤、物攻与魔攻 +50%，暴伤 +25%，重复刷新）");
+         else if(Binding.Skill==TEXT("hk416HeavyPierce"))
+-            Hint=TEXT("G · 重穿模式\n持续 15 秒，结束后冷却 15 秒\n期间「液压稳压」不衰减，射速锁定 300 发/分，伤害 +500%\n高动能穿甲热弹：穿透 5 名目标、每发造成武器伤害 50% 韧性伤害\n命中已破韧目标暴击伤害 +50%\n开火时喷出白色蒸汽，熔岩轨迹留空 0.75 秒后散开，命中播放近战确认音");
++            Hint=TEXT("G · 重穿模式\n需液压稳压满 6 层，开启不消耗层数\n持续 15 秒，期间稳压不衰减，结束后冷却 15 秒\n射速锁定 300 发/分，伤害为普通命中的 4 倍\n每发穿透 5 名目标，独立削韧为普通命中伤害的 3 倍\n命中已破韧目标时暴击伤害+50%\n开火时喷出白色蒸汽，熔岩轨迹留空 0.75 秒后散开，命中播放近战确认音");
+         else
+             Hint=FString::Printf(TEXT("%s · %s\n按 %s 直接触发；冷却结束后可用"),*KeyText,*Name,*KeyText);
+         ColdSteelToolTip::Set(*this,FText::FromString(Hint));
+@@ -694,8 +695,11 @@
+         const float ActiveRem=HeavyHyd?HeavyHyd->HeavyPierceRemainingSeconds():0.f;
+         Fraction=HeavyHyd?HeavyHyd->CooldownFraction():0.f;
+         Remaining=HeavyHyd?HeavyHyd->CooldownRemainingSeconds():0.f;
+-        // 严格遵循 §10 规则：冷却仅由顶部 65% 黑遮罩承载不双重压暗，激活期间金边高亮并右上显示剩余秒数、居中 2 字「重穿」。
+-        Dim=!bWeaponReady;
++        // Use the same resource dimming as Hunter. The separate cooldown mask
++        // stays in charge of elapsed time, including when pressure is already full.
++        const int32 Stacks=HeavyHyd?HeavyHyd->StabilizeStacks():0;
++        const bool bFull=HK416HeavyHydraulic::HasFullPressure(Stacks);
++        Dim=!bWeaponReady||(!bActive&&!bFull);
+         bGoldPrepared=bActive;
+         if(!bWeaponReady)Message=TEXT("未持枪");
+         else if(bActive)
+@@ -703,6 +707,11 @@
+             Message=TEXT("重穿");
+             CountText=FString::Printf(TEXT("%.0fs"),FMath::CeilToFloat(ActiveRem));
+             CountColor=ColdSteelUI::HUDGoldLight;
++        }
++        else
++        {
++            CountText=FString::Printf(TEXT("%d/%d"),Stacks,HK416HeavyHydraulic::MaxStabilizeStacks);
++            CountColor=bFull?ColdSteelUI::Success:ColdSteelUI::Danger;
+         }
+     }
+     else if(!Binding.ItemDefinition.IsEmpty())
+@@ -776,12 +785,25 @@
+     {
+         CooldownTransitionFrom=DisplayedCooldownFraction;CooldownFraction=Fraction;CooldownTransitionElapsed=0;
+     }
+-    if(Finished||Reduced)
++    const bool bHydraulic=Binding.Skill==HK416HeavyHydraulic::SkillHeavyPierce;
++    const bool bPressureReady=bHydraulic&&!BindingChanged&&bHasDisplayedDim&&bDisplayedDim
++        &&!Dim&&!bGoldPrepared&&Remaining<=0.f;
++    if(bHydraulic&&Dim)
++    {
++        // A cooldown expiring below six stacks is not an activation cue.
++        if(FlashElapsed<ActiveFlashDuration)
++        {
++            FlashElapsed=ActiveFlashDuration;
++            ReadyFlash->SetRenderOpacity(0.f);
++        }
++    }
++    else if(Finished||Reduced||bPressureReady)
+     {
+         // Completion retains the stronger 0.6 s flash. A hit reduction uses the
+         // same white eased pulse, shorter and softer; events coalesce per refresh.
+-        ActiveFlashDuration=Finished?ColdSteelQuickSlotFX::FlashDuration:.24f;
+-        FlashStrength=Finished?1.f:.55f;
++        const bool bReadyCue=Finished||bPressureReady;
++        ActiveFlashDuration=bReadyCue?ColdSteelQuickSlotFX::FlashDuration:.24f;
++        FlashStrength=bReadyCue?1.f:.55f;
+         FlashElapsed=0.f;
+         ReadyFlash->SetRenderOpacity(FlashStrength*ColdSteelQuickSlotFX::FlashOpacity(0.f));
+     }

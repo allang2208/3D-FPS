@@ -1,0 +1,11 @@
+--- a/Source/FPSGAME/FPSGAMECharacterFiring.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterFiring.cpp
+@@ -416,7 +416,7 @@
+     // Once per paid firing event, including a miss. Split projectiles and later
+     // contacts do not increment heat a second time.
+     auto* SpiralHeat=bUseQBZ191?FindComponentByClass<UQBZ191HeatComponent>():nullptr;
+-    const uint8 SpiralPoints=SpiralHeat?SpiralHeat->Commit(ActiveInventoryWeapon):0;
++    const uint8 SpiralPoints=SpiralHeat?SpiralHeat->Commit(ActiveInventoryWeapon,uint32(ShotsFired)+1u):0;
+     LastShotConvergenceRounds = ConvergenceRounds; // 命中上报复核包络用（见 AColdSteelPlayerState::ForwardHit）
+     if(ConvergenceParams.Enabled&&ConvergenceDiag.GetValueOnGameThread()!=0)
+         UE_LOG(LogTemp,Display,TEXT("CONVERGENCE_SHOT rounds=%d scale=%.3f damage=%.1f mag_left=%d"),

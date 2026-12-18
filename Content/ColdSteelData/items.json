@@ -8526,7 +8526,7 @@
     "icon_fallback": "改造设计图·HK416·液压重锤重工系统",
     "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
     "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignRed.MI_DesignRed",
-    "desc": "红绳封装的【传说级改造】设计图（适用：HK416 · 枪身主体）。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台的「液压重锤重工系统」项目。 效果：物理伤害+30%；护甲穿透+15%；换弹速度+15%；护木两侧为双联液压装置（锁定侧挂件，保留枪口槽位）；核心被动【液压稳压】：每连射5发叠1层（上限6层，停火5秒逐层衰减），每层后坐力-5%、护甲穿透+5%；专属G键【重穿模式】（持续15秒，冷却15秒）：液压稳压不衰减、射速锁定300发/分钟、伤害+500%、高动能加粗热弹穿透5名目标、每发造成武器伤害50%韧性伤害、命中破韧目标暴击伤害+50%并触发近战重击音效。 已学会的设计图可在任意商店出售。",
+    "desc": "红绳封装的【传说级改造】设计图（适用：HK416 · 枪身主体）。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台的「液压重锤重工系统」项目。 效果：物理伤害+30%；护甲穿透+15%；换弹速度+15%；护木两侧为双联液压装置（锁定侧挂件，保留枪口槽位）；核心被动【液压稳压】：每连射5发叠1层（上限6层，停火5秒逐层衰减），每层后坐力-5%、护甲穿透+5%；专属G键【重穿模式】需液压稳压满6层才可开启，保留全部层数。持续15秒，期间稳压不衰减，结束后冷却15秒。射速锁定300发/分钟，伤害为普通命中的4倍，削韧独立按普通命中基础伤害的3倍计算。每发穿透5名目标，命中已破韧目标时暴击伤害+50%，命中播放近战确认音。 已学会的设计图可在任意商店出售。",
     "stats": [
       {
         "name": "改造档位",
@@ -11950,6 +11950,323 @@
       {
         "name": "安装槽位",
         "value": "枪身主体"
+      }
+    ]
+  },
+  "mod_plan_ue_qbz191_body_qbz191_obsidian_system": {
+    "id": "mod_plan_ue_qbz191_body_qbz191_obsidian_system",
+    "name": "改造设计图·QBZ-191·碳纤维螺旋过热系统",
+    "type": "传说改造件设计图",
+    "category": "blueprint",
+    "rarity": "legendary",
+    "grade": "legendary",
+    "modification_tier": "legendary",
+    "mod_slot": "body",
+    "mod_option": "qbz191_obsidian_system",
+    "mod_option_name": "碳纤维螺旋过热系统",
+    "mod_slot_label": "枪身主体",
+    "mod_weapons": [
+      "ue_qbz191"
+    ],
+    "mod_scope_label": "QBZ-191",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 800,
+    "sell_souls": 400,
+    "icon": "Icons/WovenScroll/mod_blueprint_legendary.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_legendary.png",
+    "icon_fallback": "改造设计图·QBZ-191·碳纤维螺旋过热系统",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignRed.MI_DesignRed",
+    "desc": "学习后在设计图册中解锁 QBZ-191 的碳纤维螺旋过热系统及配套改造。每发升温 5 点，50 点起提升物理伤害，75 点起获得穿透加成。满热时物理伤害+35%，射速为标准的 85%。停火 3 秒后逐渐散热，换弹暂停散热。已学会的设计图可以出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "传说级改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "QBZ-191"
+      },
+      {
+        "name": "安装槽位",
+        "value": "枪身主体"
+      }
+    ]
+  },
+  "mod_plan_shared_magazine_qbz191_obsidian_magazine": {
+    "id": "mod_plan_shared_magazine_qbz191_obsidian_magazine",
+    "name": "改造设计图·聚合物透明弹匣",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "magazine",
+    "mod_option": "qbz191_obsidian_magazine",
+    "mod_option_name": "聚合物透明弹匣",
+    "mod_slot_label": "弹匣",
+    "mod_weapons": [
+      "ue_qbz191",
+      "ue_lmg201"
+    ],
+    "mod_scope_label": "QBZ-191 / 201轻机枪",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·聚合物透明弹匣",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "学习后可在工匠改造台为 QBZ-191 和 201 轻机枪选择「聚合物透明弹匣」。换弹速度+25%、开镜耗时-10%。透过烟色外壳可看到剩余弹量。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "QBZ-191 / 201轻机枪"
+      },
+      {
+        "name": "安装槽位",
+        "value": "弹匣"
+      }
+    ]
+  },
+  "mod_plan_shared_magazine_polymer_extended_magazine": {
+    "id": "mod_plan_shared_magazine_polymer_extended_magazine",
+    "name": "改造设计图·聚合物透明加长弹匣",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "magazine",
+    "mod_option": "polymer_extended_magazine",
+    "mod_option_name": "聚合物透明加长弹匣",
+    "mod_slot_label": "弹匣",
+    "mod_weapons": [
+      "ue_qbz191",
+      "ue_lmg201"
+    ],
+    "mod_scope_label": "QBZ-191 / 201轻机枪",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·聚合物透明加长弹匣",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "学习后可在工匠改造台为 QBZ-191 和 201 轻机枪选择「聚合物透明加长弹匣」。换弹速度+15%、开镜耗时-8%、弹匣容量+10发。透过烟色外壳可看到剩余弹量。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "QBZ-191 / 201轻机枪"
+      },
+      {
+        "name": "安装槽位",
+        "value": "弹匣"
+      }
+    ]
+  },
+  "mod_plan_ue_qbz191_body_qbz191_argent_system": {
+    "id": "mod_plan_ue_qbz191_body_qbz191_argent_system",
+    "name": "改造设计图·QBZ-191·散热鳞甲枪机系统",
+    "type": "传说改造件设计图",
+    "category": "blueprint",
+    "rarity": "legendary",
+    "grade": "legendary",
+    "modification_tier": "legendary",
+    "mod_slot": "body",
+    "mod_option": "qbz191_argent_system",
+    "mod_option_name": "散热鳞甲枪机系统",
+    "mod_slot_label": "枪身主体",
+    "mod_weapons": [
+      "ue_qbz191"
+    ],
+    "mod_scope_label": "QBZ-191",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 800,
+    "sell_souls": 400,
+    "icon": "Icons/WovenScroll/mod_blueprint_legendary.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_legendary.png",
+    "icon_fallback": "改造设计图·QBZ-191·散热鳞甲枪机系统",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignRed.MI_DesignRed",
+    "desc": "学习后可在工匠改造台为 QBZ-191 安装散热鳞甲枪机系统及其配套改造。后坐力-25%、稳定性+15%、射速+15%、暴击伤害+25%。鳞甲过载｜本枪每击杀一个目标获得 1 层，最多 5 层。每层射速+5%、物理攻击力+5%。每次击杀刷新 30 秒倒计时，满层时也会刷新。倒计时结束后减少 1 层，重新计时。已学会的设计图可以出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "传说级改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "QBZ-191"
+      },
+      {
+        "name": "安装槽位",
+        "value": "枪身主体"
+      }
+    ]
+  },
+  "mod_plan_ue_qbz191_muzzle_qbz191_argent_brake": {
+    "id": "mod_plan_ue_qbz191_muzzle_qbz191_argent_brake",
+    "name": "改造设计图·QBZ-191·鳞甲补偿器",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "muzzle",
+    "mod_option": "qbz191_argent_brake",
+    "mod_option_name": "鳞甲补偿器",
+    "mod_slot_label": "枪口",
+    "mod_weapons": [
+      "ue_qbz191"
+    ],
+    "mod_scope_label": "QBZ-191",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·QBZ-191·鳞甲补偿器",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "在背包中使用后记入《设计图册》，可在工匠改造台单独选装 QBZ-191 的「鳞甲补偿器」。适用于原厂枪身、碳纤维螺旋过热系统和散热鳞甲枪机系统。已学会鳞甲枪身设计图的角色可直接选装，余卷可出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "QBZ-191"
+      },
+      {
+        "name": "安装槽位",
+        "value": "枪口"
+      }
+    ]
+  },
+  "mod_plan_ue_qbz191_reargrip_qbz191_argent_grip": {
+    "id": "mod_plan_ue_qbz191_reargrip_qbz191_argent_grip",
+    "name": "改造设计图·QBZ-191·鳞甲后握把",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "reargrip",
+    "mod_option": "qbz191_argent_grip",
+    "mod_option_name": "鳞甲后握把",
+    "mod_slot_label": "后握把",
+    "mod_weapons": [
+      "ue_qbz191"
+    ],
+    "mod_scope_label": "QBZ-191",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·QBZ-191·鳞甲后握把",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "在背包中使用后记入《设计图册》，可在工匠改造台单独选装 QBZ-191 的「鳞甲后握把」。适用于原厂枪身、碳纤维螺旋过热系统和散热鳞甲枪机系统。已学会鳞甲枪身设计图的角色可直接选装，余卷可出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "QBZ-191"
+      },
+      {
+        "name": "安装槽位",
+        "value": "后握把"
+      }
+    ]
+  },
+  "mod_plan_ue_qbz191_stock_qbz191_argent_stock": {
+    "id": "mod_plan_ue_qbz191_stock_qbz191_argent_stock",
+    "name": "改造设计图·QBZ-191·鳞甲后托",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "stock",
+    "mod_option": "qbz191_argent_stock",
+    "mod_option_name": "鳞甲后托",
+    "mod_slot_label": "枪托",
+    "mod_weapons": [
+      "ue_qbz191"
+    ],
+    "mod_scope_label": "QBZ-191",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·QBZ-191·鳞甲后托",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "在背包中使用后记入《设计图册》，可在工匠改造台单独选装 QBZ-191 的「鳞甲后托」。适用于原厂枪身、碳纤维螺旋过热系统和散热鳞甲枪机系统。已学会鳞甲枪身设计图的角色可直接选装，余卷可出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "QBZ-191"
+      },
+      {
+        "name": "安装槽位",
+        "value": "枪托"
       }
     ]
   }

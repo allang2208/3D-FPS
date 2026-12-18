@@ -1,0 +1,11 @@
+--- a/Source/FPSGAME/UI/M4GunsmithSelectedDetails.cpp
++++ b/Source/FPSGAME/UI/M4GunsmithSelectedDetails.cpp
+@@ -504,7 +504,7 @@
+     }
+     const double BeforeInterval=ColdSteelWeaponStats::Interval(Item,Profile,Before.Interval);
+     const double AfterInterval=ColdSteelWeaponStats::Interval(Item,Profile,After.Interval);
+-    if((bSpiralBody||Option->Id==ASH12Eclipse::RoseId) && BeforeInterval>0. && AfterInterval>0.)
++    if((bSpiralBody||Option->Id==QBZ191Argent::Id||Option->Id==ASH12Eclipse::RoseId) && BeforeInterval>0. && AfterInterval>0.)
+         AddValue(TEXT("射速"),60./BeforeInterval,60./AfterInterval,0,TEXT(" /min"),false,Ratio(AfterInterval,BeforeInterval));
+     else
+         AddValue(After.BurstCount>1?TEXT("组内射击间隔"):TEXT("射击间隔"),BeforeInterval*1000,AfterInterval*1000,0,TEXT(" ms"),true,Ratio(Before.Interval,After.Interval));

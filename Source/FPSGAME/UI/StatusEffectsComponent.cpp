@@ -14,6 +14,7 @@
 #include "../Weapons/HK416SilentHunter.h"
 #include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
+#include "../Weapons/QBZ191VentComponent.h"
 #include "../Weapons/HK416HeavyHydraulicComponent.h"
 #include "../Weapons/M16DawnVerdict.h"
 #include "../Weapons/M16DawnVerdictComponent.h"
@@ -142,6 +143,19 @@ TArray<FStatusEffectView> UStatusEffectsComponent::Snapshot() const
    V.Duration=HK416SilentHunter::EmergenceDuration;
    V.Remaining=EmergeRem;
    V.Stacks=-1;
+   Result.Add(MoveTemp(V));
+  }
+ }
+ if(const auto* Vent=GetOwner()->FindComponentByClass<UQBZ191VentComponent>())
+ {
+  float Remaining=0.f;
+  if(const int32 Count=Vent->GetBuff(Remaining);Count>0)
+  {
+   auto V=Definition(TEXT("qbz191ArgentOverload"));
+   V.Stacks=Count;
+   V.Duration=UQBZ191VentComponent::SecondsPerStack;
+   V.Remaining=Remaining;
+   V.Description=FString::Printf(TEXT("鳞甲过载 %d/5 层。当前额外射速+%d%%、物理攻击力+%d%%。击杀刷新 30 秒倒计时，到期减少 1 层。"),Count,Count*5,Count*5);
    Result.Add(MoveTemp(V));
   }
  }

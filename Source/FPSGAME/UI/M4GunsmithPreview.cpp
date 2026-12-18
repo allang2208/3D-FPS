@@ -1,4 +1,5 @@
 #include "M4GunsmithWidget.h"
+#include "../Weapons/PolymerMagazine.h"
 #include "GunsmithPreviewLighting.h"
 #include "../Weapons/ModularSwordVisual.h"
 #include "../Weapons/Shield/ModularShieldVisual.h"
@@ -130,6 +131,8 @@ void UM4GunsmithWidget::SyncStudioPreview()
         if(auto* SourceStatic=Cast<UStaticMeshComponent>(Source))
             if(auto* CopyStatic=Cast<UStaticMeshComponent>(Copy);CopyStatic&&CopyStatic->GetStaticMesh()!=SourceStatic->GetStaticMesh())
             {CopyStatic->EmptyOverrideMaterials();CopyStatic->SetStaticMesh(SourceStatic->GetStaticMesh());bPreviewStreamingDirty=true;}
+        if(auto* MagazineSource=Cast<UStaticMeshComponent>(Source))
+            PolymerMagazine::CopyCount(MagazineSource,Cast<UStaticMeshComponent>(Copy));
         if(auto* SourceSkinned=Cast<USkeletalMeshComponent>(Source))
             if(auto* CopySkinned=Cast<USkeletalMeshComponent>(Copy);CopySkinned&&CopySkinned->GetSkeletalMeshAsset()!=SourceSkinned->GetSkeletalMeshAsset())
             {

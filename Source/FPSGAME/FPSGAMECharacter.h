@@ -125,6 +125,12 @@ public:
     uint32 M870ShotSequence=0;
     TSet<FString> M870PendingCasingWeapons;
     bool IsHK416Weapon() const { return ActiveInventoryWeaponDefinition == TEXT("ue_hk416"); }
+    bool UsesMW19RifleMotion() const
+    {
+        return ActiveInventoryWeaponDefinition == TEXT("ue_m4a1")
+            || ActiveInventoryWeaponDefinition == TEXT("ue_hk416")
+            || ActiveInventoryWeaponDefinition == TEXT("ue_qbz191");
+    }
     bool UsesSingleShotTrigger() const { return bAttachmentLocksSemiAuto || (!IsG18Weapon() && !bAutomaticTrigger && (IsPistolWeapon() || bSingleShotTrigger || bSelectableAutoTrigger)); }
     FString GetFireModeHint(int32 HandIndex = 0) const;
     UPROPERTY(VisibleAnywhere, Category="Weapon") TObjectPtr<class UPistolDualWieldComponent> DualPistols;
@@ -168,6 +174,7 @@ bool TriggerPistolQuickCombat();
     int32 GetRevolverCaseCount() const { return RevolverCaseCount; }
     AFPSGAMECharacter(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
     void ApplyColdSteelProfile(class UColdSteelStatusModel* Profile);
+    void SyncAmmoCountersFromProfile(const UColdSteelStatusModel* Profile);
     bool HasInventoryWeapon() const { return bInventoryWeaponReady; }
     // Spells select the held staff/right hand, otherwise the original left hand.
     bool IsSpellHandHeld() const;

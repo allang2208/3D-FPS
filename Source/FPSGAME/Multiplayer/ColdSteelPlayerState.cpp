@@ -130,6 +130,7 @@ void AColdSteelPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(AColdSteelPlayerState, PublicInfo);
+    DOREPLIFETIME_CONDITION(AColdSteelPlayerState,bUnlimitedGunReserve,COND_OwnerOnly);
     DOREPLIFETIME(AColdSteelPlayerState,bInDungeonRoom);
     DOREPLIFETIME_CONDITION(AColdSteelPlayerState,bClaimedFinalDungeonTreasure,COND_OwnerOnly);
     DOREPLIFETIME_CONDITION(AColdSteelPlayerState,SessionDoorKeys,COND_OwnerOnly);
@@ -167,6 +168,7 @@ void AColdSteelPlayerState::Tick(float DeltaSeconds)
             ShadowModel->TickRuntime(DeltaSeconds, Pawn);
         TickSuper90Authority(DeltaSeconds);
         TickPistolAuthority();
+        RefreshGunReserveMode();
         TickSwordUppercut();
         TickShadowStep();
         TickShieldSlam();
@@ -380,4 +382,3 @@ void AColdSteelPlayerState::ServerReportShotStamp_Implementation()
 // ============================================================================
 // 施法意图通道（A 模式：客户端报意图，服务端按影子档案执行，实体经复制回流）
 // ============================================================================
-

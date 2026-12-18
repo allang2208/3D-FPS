@@ -1,0 +1,11 @@
+float h = saturate(HeatAmount);
+float t = ClockSeconds;
+float flow = HeatMask.b;
+float along = HeatMask.g;
+float shimmer = 0.5 + 0.5 * sin(16.0*along - 3.0*t + 5.5*flow + 0.4*sin(ArtUV.y*19.0+t));
+float coverage = smoothstep(0.012,0.53,HeatMask.r)*HeatMask.r;
+float surface = coverage*(0.54+0.46*flow)*(0.86+0.14*shimmer);
+float3 radiance = lerp(float3(1.05,0.009,0.001),float3(4.95,0.119,0.008),h*h);
+float veins = smoothstep(0.64,1.0,h)*smoothstep(0.4,0.98,flow+0.26*shimmer);
+float3 streak = float3(3.6,0.78,0.023)*veins*(0.38+0.62*along);
+return surface*h*(radiance+streak)*(1.0+0.18*RimLight);

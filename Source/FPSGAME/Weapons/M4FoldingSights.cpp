@@ -2,6 +2,7 @@
 #include "../FPSGAMECharacter.h"
 #include "A762WeaponAssets.h"
 #include "M4FrostArcane.h"
+#include "QBZ191Obsidian.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -51,7 +52,10 @@ void AFPSGAMECharacter::InitializeFoldingSights()
     {
         const FString Name=bUseQBZ191?(I==0?TEXT("SM_QBZ191_RearSight"):TEXT("SM_QBZ191_FrontSight")):(I==0?TEXT("SM_M4_RearSight"):TEXT("SM_M4_FrontSight"));
         const FString Directory=bUseQBZ191?TEXT("/Game/Weapons/QBZ191/Attachments20260913/"):TEXT("/Game/Weapons/M4FoldingSights/");
-        auto* Part=LoadObject<UStaticMesh>(nullptr,*(Directory+Name+TEXT(".")+Name));
+        const FString AssetPath=QBZ191Argent::On(AKMViewmodel)?QBZ191Argent::Path(I==0?TEXT("Rear"):TEXT("Front")):
+            QBZ191Obsidian::On(AKMViewmodel)
+            ?QBZ191Obsidian::Path(I==0?TEXT("Rear"):TEXT("Front")):Directory+Name+TEXT(".")+Name;
+        auto* Part=LoadObject<UStaticMesh>(nullptr,*AssetPath);
         if(!Part){UE_LOG(LogTemp,Error,TEXT("WEAPON_FOLDING: missing %s"),*Name);continue;}
         auto* Head=NewObject<UStaticMeshComponent>(this);
         Head->SetStaticMesh(Part);Head->SetCollisionEnabled(ECollisionEnabled::NoCollision);Head->SetCastShadow(false);Head->bReceivesDecals=false;
@@ -61,7 +65,7 @@ void AFPSGAMECharacter::InitializeFoldingSights()
         // QBZ head vertices are centimetres relative to their own hinge in the
         // WPN_root frame. That private bone uses metres, as do its optic mounts.
         const FTransform Mount=bUseQBZ191
-            ?FTransform(FQuat::Identity,FVector(.000688f,I==0?-.009231f:.343514f,.1000f),FVector(.01f))
+            ?FTransform(FQuat::Identity,QBZ191Argent::On(AKMViewmodel)?QBZ191Argent::Hinge(I==0):FVector(.000688f,I==0?-.009231f:.343514f,.1000f),FVector(.01f))
             :FTransform(FQuat::Identity,M4Sights::Hinges[I]).GetRelativeTransform(Root);
         Head->SetRelativeTransform(Mount);FoldingSightHeads.Add(Head);FoldingSightMounts.Add(Mount);
         FoldingSightAxes.Add(bUseQBZ191?FVector::ForwardVector:M4Sights::Axis);

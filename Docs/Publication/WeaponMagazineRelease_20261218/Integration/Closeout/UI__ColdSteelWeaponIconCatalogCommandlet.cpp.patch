@@ -1,0 +1,15 @@
+--- a/Source/FPSGAME/UI/ColdSteelWeaponIconCatalogCommandlet.cpp
++++ b/Source/FPSGAME/UI/ColdSteelWeaponIconCatalogCommandlet.cpp
+@@ -20,10 +20,12 @@
+ #include "Misc/Parse.h"
+ #include "RenderingThread.h"
+ #include "UObject/StrongObjectPtr.h"
++#include "../Development/WeaponChainAudit.inl"
+ 
+ int32 UColdSteelWeaponIconCatalogCommandlet::Main(const FString& Params)
+ {
+ #if WITH_EDITOR
++    if(FParse::Param(*Params,TEXT("WeaponChainAudit")))return WeaponChainAudit::Run();
+     // Deliberately do not call Init: this authoring task must not load or write a player profile.
+     TStrongObjectPtr<UGameInstance> Owner(NewObject<UGameInstance>());
+     TStrongObjectPtr<UColdSteelWeaponIcons> Icons(NewObject<UColdSteelWeaponIcons>(Owner.Get()));

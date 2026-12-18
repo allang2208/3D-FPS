@@ -1,0 +1,13 @@
+--- a/Source/FPSGAME/Weapons/SkeletonStockVisual.cpp
++++ b/Source/FPSGAME/Weapons/SkeletonStockVisual.cpp
+@@ -273,6 +273,10 @@
+         StockAttachment=NewObject<UStaticMeshComponent>(this,TEXT("SkeletonStock"));
+         StockAttachment->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+         StockAttachment->SetCastShadow(false);StockAttachment->bReceivesDecals=false;
++        StockAttachment->bVisibleInRayTracing=false;
++        StockAttachment->bAffectDistanceFieldLighting=false;
++        StockAttachment->bAffectDynamicIndirectLighting=false;
++        StockAttachment->SetCanEverAffectNavigation(false);
+         StockAttachment->SetupAttachment(Rifle,TEXT("WPN_root"));StockAttachment->RegisterComponent();
+         }
+         // Replace the mesh when changing options on an existing workbench/icon rig.

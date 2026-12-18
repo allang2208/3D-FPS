@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>骨架枪托 · 逐枪装配</title><style>
+*{box-sizing:border-box}body{background:#101419;color:#edf0f1;margin:auto;padding:2.4vw;max-width:2080px;font:15px/1.5 "Microsoft YaHei",sans-serif}nav,header,.bar,footer{display:flex;gap:14px;align-items:center;flex-wrap:wrap}header,footer{justify-content:space-between}header{margin-bottom:20px}h1,h2{margin:0;font-weight:650}h1{font-size:clamp(20px,2.3vw,36px)}h2{font-size:clamp(17px,1.3vw,24px);flex:1}a{color:#f2bf83;text-decoration:none}a:hover{text-decoration:underline}.eyebrow{color:#eeac66;font:600 12px monospace;letter-spacing:.16em;margin-bottom:6px}small,p{color:#a9b6c3}main{display:grid;grid-template-columns:clamp(222px,20vw,335px) 1fr;gap:20px}aside{max-height:79vh;overflow:auto;scrollbar-color:#626a76 #1e2630}button,input{appearance:none;background:#1a2128;color:#edf0f1;border:1px solid #303a44;font:inherit;padding:9px 13px;border-radius:5px}button{cursor:pointer}button:hover{background:#293541}aside button{display:block;border:none;border-left:3px solid transparent;border-radius:0;width:100%;text-align:left;margin-bottom:2px}aside button small{display:block;font-size:13px}aside button.active{border-left-color:#ffc077;color:#ffcc90;background:#37312b}input{width:100%;position:sticky;top:0;background:#11181f;padding:13px;margin-bottom:5px}img{width:100%;display:block;border-radius:5px;margin:12px auto}section{min-width:0}#stats{color:#99daca}footer,p{font-size:14px}code{overflow-wrap:anywhere;color:#a4b0bf}#number{color:#ffc077;font:16px monospace}
+@media(max-width:850px){main{display:flex;flex-direction:column;gap:12px}aside{max-height:23vh}nav{font-size:13px}body{padding:14px}.bar{gap:7px}footer{gap:4px}button{padding:7px}h2{flex-basis:100%}}
+</style>
+<header><div><div class="eyebrow">FPSGAME  /  SKELETON  R3</div><h1>骨架枪托 · 逐枪装配</h1><small>14 款枪械　26 组枪身　18 款新网格　191 沿用 R2</small></div>
+<nav><a href="Overview.jpg">整枪总览</a><a href="Game.png">游戏网格渲染</a><a href="Hero.png">母版</a><a href="Inlay.png">镶件</a><a href="Heel.png">肩垫</a><a href="fit_summary.json">数据</a></nav></header>
+<main><aside><input id="q" type="search" placeholder="按枪名或枪身筛选" aria-label="按枪名或枪身筛选"><div id="items"></div></aside>
+<section><div class="bar"><h2 id="name"></h2><span id="number"></span><button id="prev" title="上一组">←</button><button id="next" title="下一组">→</button></div>
+<a id="detail" target="_blank"><img id="shot" alt="三向接缝与整枪图，单击查看原图"></a>
+<footer><span id="stats"></span><a id="raw" target="_blank">打开 UE 背包原图 ↗</a></footer>
+<p>上排为 UE 实际装配的 LOD0 网格投影，蓝色为枪身，橙色为枪托。左下为 UE 背包摄影棚离屏捕获，右下显示后部比例。接座内保留搭接。范围限静态装配，未覆盖持枪动作。</p>
+<code id="path"></code></section></main>
+<script>
+const data=__DATA__,keys=Object.keys(data),$=s=>document.getElementById(s);let visible=keys,index=0;
+function show(n){if(!visible.length)return;index=(n+visible.length)%visible.length;const k=visible[index],r=data[k],url="Views/"+k;
+$('name').textContent=r.title;$('number').textContent=(index+1)+' / '+visible.length;$('shot').src=$('detail').href=url+'.jpg';$('raw').href=url+'.png';$('path').textContent=r.asset;
+$('stats').textContent=r.profile+"　·　"+(r.loaded?'网格匹配':'需核对网格')+"　·　"+(r.contactInsideSeat?'接座贴合，交叠限于过渡区':'需检查接缝');
+[...$('items').children].forEach((b,i)=>b.classList.toggle('active',i===index));const el=$('items').children[index],a=el.parentNode.parentNode,dr=el.getBoundingClientRect(),ar=a.getBoundingClientRect();if(dr.top<ar.top+55||dr.bottom>ar.bottom)a.scrollTop+=dr.top-ar.top-60;
+}
+function list(){let val=$('q').value.trim().toLowerCase();visible=keys.filter(k=>(data[k].title+' '+k).toLowerCase().includes(val));$('items').replaceChildren();visible.forEach((k,i)=>{const [g,v]=data[k].title.split('/'),b=document.createElement('button'),s=document.createElement('small');b.textContent=g;s.textContent=v;b.append(s);b.onclick=()=>show(i);$('items').append(b)});if(!visible.length)$('items').textContent='没有匹配项，清除筛选可恢复全表';else show(0)}
+$('q').oninput=list;$('prev').onclick=()=>show(index-1);$('next').onclick=()=>show(index+1);document.onkeydown=e=>{if(e.target!==$('q')&&['ArrowLeft','ArrowRight'].includes(e.key))show(index+(e.key==='ArrowRight'?1:-1))};list()
+</script></html>

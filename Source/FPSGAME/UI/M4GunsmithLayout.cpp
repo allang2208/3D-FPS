@@ -2,6 +2,7 @@
 #include "../Weapons/AKMRedRidge.h"
 #include "../Weapons/A762EMRail.h"
 #include "../Weapons/A762Amethyst.h"
+#include "../Weapons/QBZ191Obsidian.h"
 #include "../Weapons/ASH12Eclipse.h"
 #include "../Weapons/AKMBodyExterior.h"
 #include "ColdSteelTextToolTip.h"
@@ -379,7 +380,11 @@ TSharedRef<SWidget> UM4GunsmithWidget::BuildOption(const FString& SlotKey,const 
         if(const auto* Catalog=Model()->ModifiableWeapon(Model()->Definition());Catalog&&Catalog->Source)
             Catalog->Source->TryGetStringField(TEXT("shared_icon_weapon"),IconWeapon);
     FString WeaponIconKey=IconWeapon+TEXT("_")+IconSlot+TEXT("_")+IconId;
-    if(Weapon==AKMRedRidge::Weapon && SlotKey==AKMRedRidge::Slot)
+    if(Weapon==QBZ191Obsidian::Weapon&&SlotKey==TEXT("body"))
+        WeaponIconKey=(Id==QBZ191Obsidian::Id||Id==QBZ191Argent::Id)?IconWeapon+TEXT("_receiver_")+Id:FString(TEXT("category_body"));
+    else if(Weapon==QBZ191Obsidian::Weapon&&(QBZ191Obsidian::IsPiece(SlotKey,Id)||QBZ191Argent::IsPiece(SlotKey,Id)))
+        WeaponIconKey=IconWeapon+TEXT("_")+SlotKey+TEXT("_")+Id;
+    else if(Weapon==AKMRedRidge::Weapon && SlotKey==AKMRedRidge::Slot)
     {
         if(Id==AKMRedRidge::Id || Id==AKMBlackFalcon::Id)WeaponIconKey=IconWeapon+TEXT("_receiver_")+Id;
         else if(Id==TEXT("false"))WeaponIconKey=TEXT("category_body");
@@ -407,7 +412,9 @@ TSharedRef<SWidget> UM4GunsmithWidget::BuildOption(const FString& SlotKey,const 
         ||(Weapon==TEXT("ue_m870")&&Id==TEXT("m870_lightweight_trigger_kit")))
         ?TEXT("trigger_m1911_lightweight_fast"):IconSlot+TEXT("_")+IconId;
     const FString FramedDirectory=IconDirectory/(IsBowWorkbench()?TEXT("FramedBows"):TEXT("FramedFirearms"));
-    const bool SharedFirearmOption=!IsStandaloneWorkbench()&&Id!=TEXT("false")
+    const bool SpecificSkeleton=Weapon==QBZ191Obsidian::Weapon && SlotKey==TEXT("stock") && Id==TEXT("skeleton")
+        && FPaths::FileExists(FramedDirectory/(WeaponIconKey+TEXT(".png")));
+    const bool SharedFirearmOption=!SpecificSkeleton&&!IsStandaloneWorkbench()&&Id!=TEXT("false")
         &&FPaths::FileExists(FramedDirectory/(CommonIconKey+TEXT(".png")));
     const bool Framed=SharedFirearmOption||((!IsStandaloneWorkbench()||IsBowWorkbench())&&(FPaths::FileExists(FramedDirectory/(WeaponIconKey+TEXT(".png")))
         ||(!FPaths::FileExists(IconDirectory/(WeaponIconKey+TEXT(".png")))

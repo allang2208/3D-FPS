@@ -1,0 +1,36 @@
+--- a/Source/FPSGAME/FPSGAMECharacterFiring.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterFiring.cpp
+@@ -345,8 +345,13 @@
+     if (!bInventoryWeaponReady) return;
+     if (bAttachmentLocksSemiAuto && !bPistolShotPending) return;
+     auto* Super90PS=IsTubeShotgunWeapon()?GetPlayerState<AColdSteelPlayerState>():nullptr;
+-    if(IsPistolWeapon()&&GetNetMode()==NM_Client)
+-        if(const auto* PS=GetPlayerState<AColdSteelPlayerState>();!PS||!PS->IsPistolServerReady(ActiveInventoryWeapon)||PS->IsPistolReloadPending(ActiveInventoryWeapon))return;
++    if(GetNetMode()==NM_Client)
++    {
++        const auto* PS=GetPlayerState<AColdSteelPlayerState>();
++        if(!PS)return;
++        if((IsPistolWeapon() || PS->UsesMagazineAuthority(ActiveInventoryWeapon)) &&
++            (!PS->IsPistolServerReady(ActiveInventoryWeapon)||PS->IsPistolReloadPending(ActiveInventoryWeapon)))return;
++    }
+     const bool PredictSuper90=IsTubeShotgunWeapon()&&GetNetMode()==NM_Client;
+     if(PredictSuper90&&(!Super90PS||!Super90PS->IsSuper90ServerReady(ActiveInventoryWeapon)||Super90PS->IsSuper90ReloadPending()))return;
+     if (bUseM16 && BurstShotsRemaining <= 0) return;
+@@ -435,7 +440,7 @@
+     {
+         if(auto* PS=GetPlayerState<AColdSteelPlayerState>())
+         {
+-            if(bSniperLaunch)PS->ServerRememberM24Launch(this,ActiveInventoryWeapon,uint32(ShotsFired),ConvergenceRounds);
++            if(bSniperLaunch)PS->RequestGenericShot(this,ActiveInventoryWeapon,uint32(ShotsFired),ConvergenceRounds);
+             else if(IsPistolWeapon())PS->ServerReportShotStamp();
+         }
+     }
+@@ -623,7 +628,7 @@
+     if(HasAuthority() && Solar && Solar->Selected())Solar->Launch(Training.FireSequence,Training,DamageAtLaunch);
+     if(!HasAuthority()&&ShotItem)
+         if(auto* PS=GetPlayerState<AColdSteelPlayerState>();PS&&PS->IsGenericFirearm(*ShotItem))
+-            PS->ServerRememberGenericLaunch(this,ShotItem->InstanceId,uint32(ShotsFired),ConvergenceRounds);
++            PS->RequestGenericShot(this,ShotItem->InstanceId,uint32(ShotsFired),ConvergenceRounds);
+     if(IsPistolWeapon()&&!HasAuthority()&&ShotItem&&ShotProfile)
+         if(auto* PS=GetPlayerState<AColdSteelPlayerState>())
+             PS->RequestPistolShot(uint32(ShotsFired),ShotItem->InstanceId,ShotProfile->Snapshot().ActiveWeaponSlot,ConvergenceRounds);

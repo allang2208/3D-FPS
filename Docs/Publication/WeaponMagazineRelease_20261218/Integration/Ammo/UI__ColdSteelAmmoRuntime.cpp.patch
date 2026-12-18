@@ -1,0 +1,40 @@
+--- a/Source/FPSGAME/UI/ColdSteelAmmoRuntime.cpp
++++ b/Source/FPSGAME/UI/ColdSteelAmmoRuntime.cpp
+@@ -76,7 +76,8 @@
+ {
+     TArray<FColdSteelAmmoChoice> Result;const FString Group=AmmoGroupFor(Item),Loaded=AmmoDefinitionFor(Item);
+     for(const auto& Type:AmmoTypes)if(Type.Enabled&&Type.Group==Group)
+-        Result.Add({Type.Id,Type.Name,PouchCount(Type.Id),Type.Id==Loaded});
++        Result.Add({Type.Id,Type.Name,PouchCount(Type.Id),Type.Id==Loaded,
++            !ColdSteelInventory::IsBow(Item)&&CurrentPawn.IsValid()&&CurrentPawn->HasInfiniteReserveAmmoFor(Type.Id)});
+     return Result;
+ }
+ float UColdSteelStatusModel::AmmoDamageMultiplier(const FColdSteelItem& Item) const
+@@ -182,7 +183,8 @@
+ {
+     const auto* Gun=FindItem(WeaponId);const auto* Type=AmmoType(Target);
+     return Gun&&Gun->Place==1&&Type&&Type->Enabled&&Type->Group==AmmoGroupFor(*Gun)&&
+-        AmmoDefinitionFor(*Gun)!=Target&&PouchCount(Target)>0;
++        AmmoDefinitionFor(*Gun)!=Target&&(PouchCount(Target)>0 ||
++            (!ColdSteelInventory::IsBow(*Gun)&&CurrentPawn.IsValid()&&CurrentPawn->HasInfiniteReserveAmmoFor(Target)));
+ }
+ bool UColdSteelStatusModel::CommitAmmoSwitch(const FString& WeaponId,const FString& Target,int32 Capacity,int32 NeedsCycle,int32 LoadLimit,bool Completed)
+ {
+@@ -192,12 +194,12 @@
+     if(!Gun)return false;
+     const int32 Refund=FMath::Max(0,Gun->Magazine-Gun->VirtualMagazineAmmo);
+     if(!AddAmmoToState(State,AmmoDefinitionFor(*Gun),Refund))return false;
+-    // A type change always spends owned rounds, including on the range. Infinite
+-    // normal reloads remain available, but never unlock unowned ammo types.
+-    const int32 Loaded=int32(FMath::Min<int64>(FMath::Min(Capacity,LoadLimit),State.AmmoPouch.FindRef(Target)));
++    const bool Infinite=!ColdSteelInventory::IsBow(*Gun)&&CurrentPawn->HasInfiniteReserveAmmoFor(Target);
++    const int32 Want=FMath::Min(Capacity,LoadLimit);
++    const int32 Loaded=Infinite?Want:int32(FMath::Min<int64>(Want,State.AmmoPouch.FindRef(Target)));
+     if(Loaded<=0)return false;
+-    State.AmmoPouch.FindOrAdd(Target)-=Loaded;
+-    Gun->Magazine=Loaded;Gun->VirtualMagazineAmmo=0;Gun->LoadedAmmoType=Target;
++    if(!Infinite)State.AmmoPouch.FindOrAdd(Target)-=Loaded;
++    Gun->Magazine=Loaded;Gun->VirtualMagazineAmmo=Infinite?Loaded:0;Gun->LoadedAmmoType=Target;
+     if(!WeaponReloadStages::SetNeedsCycle(*Gun,NeedsCycle))return false;
+     if((Gun->Definition==TEXT("ue_dan_wesson715")||Gun->Definition==TEXT("ue_rsh12")))
+     {

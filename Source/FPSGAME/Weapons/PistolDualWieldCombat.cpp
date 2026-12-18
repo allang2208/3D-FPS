@@ -189,7 +189,7 @@ void UPistolDualWieldComponent::BeginReload(int32 Index)
     if(H.Action){H.ReloadQueued=true;return;}
     H.ReloadQueued=false;H.ReloadStart=Switching||ResumeCycle?0:H.Rounds;
     H.ReloadSpeedloader=H.Speedloader;
-    const int32 Available=Switching?int32(FMath::Min<int64>(H.Stats.Capacity,Profile->PouchCount(H.PendingAmmoType))):InfiniteReserve(Index)?H.Stats.Capacity:Reserve(Index);
+    const int32 Available=Switching&&Player->HasInfiniteReserveAmmoFor(H.PendingAmmoType)?H.Stats.Capacity:Switching?int32(FMath::Min<int64>(H.Stats.Capacity,Profile->PouchCount(H.PendingAmmoType))):InfiniteReserve(Index)?H.Stats.Capacity:Reserve(Index);
     H.ReloadCount=FMath::Min(H.Stats.Capacity-H.ReloadStart,Available);
     if(ResumeCycle)H.ReloadCount=1;
     // A partly loaded DW715 still contains spent cases. Do not pre-mark them

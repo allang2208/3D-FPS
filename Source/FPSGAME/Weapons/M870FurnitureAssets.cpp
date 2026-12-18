@@ -1,4 +1,5 @@
 #include "M870FurnitureAssets.h"
+#include "SkeletonFamily.h"
 #include "Super90StockAssets.h"
 #include "Super90ForegripAssets.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -14,7 +15,7 @@ FString M870FurnitureAssets::MeshPath(const FString& Part)
 {
     if(Part==TEXT("factory_stock"))return TEXT("/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_factory_stock");
     if(Part==TEXT("factory_reargrip"))return TEXT("/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_factory_reargrip");
-    if(Part==TEXT("skeleton"))return TEXT("/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_skeleton");
+    if(Part==TEXT("skeleton"))return SkeletonFamily::Path(TEXT("ue_m870"));
     if(Part==TEXT("core_stock"))return TEXT("/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_core_stock");
     if(Part==TEXT("qr_performance"))return TEXT("/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_qr_performance");
     if(Part==TEXT("tactical_telescopic"))return TEXT("/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_tactical_telescopic");
@@ -37,6 +38,7 @@ FString M870FurnitureAssets::ProfilePath(FName Family)
 FString M870FurnitureAssets::InstalledPart(const UStaticMeshComponent* Component)
 {
     const UStaticMesh* Mesh=Component?Component->GetStaticMesh().Get():nullptr;
+    if(Mesh&&Mesh->GetPathName()==SkeletonFamily::Path(TEXT("ue_m870")))return TEXT("skeleton");
     if(!Mesh||!Mesh->GetPathName().StartsWith(TEXT("/Game/Weapons/M870/CommonFurniture20261016/")))return FString();
     return Mesh->GetName().RightChop(8);
 }

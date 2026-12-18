@@ -3,6 +3,8 @@
 #include "../Skills/LightningHasteSpeed.h"
 #include "../Weapons/JingangRuneComponent.h"
 #include "../Weapons/MeleeWeaponStats.h"
+#include "../Weapons/GunsmithSystem.h"
+#include "../Weapons/QBZ191VentComponent.h"
 #include "../Production/RuneboundHammerTuning.h"
 #include "ColdSteelEnhancementSystem.h"
 #include "Engine/GameInstance.h"
@@ -207,7 +209,16 @@ float UColdSteelStatusModel::Derived(FName Key) const
         double FirearmAtkMul=1.;
         if(const auto* Firearm=ActiveProductionTool()?nullptr:ActiveFirearm())
             if(const auto* G=GetGameInstance()?GetGameInstance()->GetSubsystem<UGunsmithSystem>():nullptr)
-                FirearmAtkMul=G->Calculate(Firearm->Definition,G->Installed(*Firearm)).FirearmPhysicalAttackMultiplier;
+            {
+                const auto Parts=G->Installed(*Firearm);
+                FirearmAtkMul=G->Calculate(Firearm->Definition,Parts).FirearmPhysicalAttackMultiplier;
+                // QBZ uses INT/WIS rather than Derived(atk) in its weapon formula.
+                // Live character ATK and the shot's physical channels are separate.
+                if(UQBZ191VentComponent::Selected(Firearm->Definition,Parts))
+                    if(auto* Pawn=RuntimePawn())
+                        if(const auto* Vent=Pawn->FindComponentByClass<UQBZ191VentComponent>())
+                            FirearmAtkMul*=1.+UQBZ191VentComponent::BonusPerStack*Vent->StacksFor(Firearm->InstanceId);
+            }
         const double Attack=AdjustCombatStat(Key,S.Atk+CoreCombatFormula::Round(EquipmentBonus(Key)))*RuneboundHammer::AttackMultiplier(Current,Key);
         return (Attack+Melee.PhysicalAttackAdd)*Melee.PhysicalAttackMultiplier*FirearmAtkMul;
     }

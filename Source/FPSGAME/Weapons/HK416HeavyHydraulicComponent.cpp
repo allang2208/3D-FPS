@@ -1,5 +1,11 @@
 #include "HK416HeavyHydraulicComponent.h"
 #include "HK416HeavyHydraulic.h"
+#include "HK416Attachments.h"
+#include "Animation/MorphTarget.h"
+#include "../Characters/FPSPlayerBodyComponent.h"
+#include "Camera/PlayerCameraManager.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
 #include "GunsmithSystem.h"
 #include "../FPSGAMECharacter.h"
 #include "../FPSGAMEPlayerController.h"
@@ -28,6 +34,12 @@
 
 namespace
 {
+    // 1.17 seconds at 5 shots/sec needs six live trails. Leave two extra
+    // resident and allocate the rest only on a delayed presentation burst.
+    constexpr int32 HydraulicWarmSlots=8;
+    const FName SlotPressureGauge(TEXT("M_HK416_HeavyHydraulic_Armor"));
+    const FName ParamLowerOffset(TEXT("PistonLowerOffset"));
+    const FName ParamHydraulicPulse(TEXT("HydraulicPulse"));
     const FName SlotHydraulicPistons(TEXT("M_HK416_HeavyHydraulic_Pistons"));
     const FName SlotThermalBarrel(TEXT("M_HK416_HeavyHydraulic_ThermalBarrel"));
     const FName SlotThermalCore(TEXT("M_HK416_HeavyHydraulic_ThermalCore"));
@@ -36,6 +48,9 @@ namespace
     const FName ParamHeatGlow(TEXT("HeatGlow"));
     const FName ParamPierceMode(TEXT("PierceMode"));
     const FName ParamAdsDim(TEXT("AdsDim"));
+    const FName ParamWakeSeed(TEXT("WakeSeed"));
+    const FName ParamHoldSeconds(TEXT("HoldSeconds"));
+    const FName ParamFadeSeconds(TEXT("FadeSeconds"));
     const FName ParamTrailAge(TEXT("TrailAge"));
     const FName ParamTrailLengthM(TEXT("TrailLengthM"));
     const FName ParamStackAlpha(TEXT("StackAlpha"));
@@ -77,20 +92,51 @@ namespace
         return CacheMID;
     }
 
-    FVector ResolveBoreForwardWorld(const USkeletalMeshComponent* Mesh)
+    // The moving islands are authored once, along the actual guide stems in
+    // mesh bind space. Only this scalar goes through the animation path.
+    constexpr float HydraulicFullStrokeCM = 4.25f;
+    bool DriveHydraulicSlide(USkeletalMeshComponent* Mesh, float TravelCM)
     {
-        if (!IsValid(Mesh))
-            return FVector::ForwardVector;
-        if (Mesh->DoesSocketExist(TEXT("WPN_SOCKET_Muzzle")) && Mesh->DoesSocketExist(TEXT("WPN_root")))
+        static const FName Key(TEXT("HH_ForeAft"));
+        const USkeletalMesh* Asset = Mesh ? Mesh->GetSkeletalMeshAsset() : nullptr;
+        if (!Asset) return false;
+        int32 Index = INDEX_NONE;
+        const UMorphTarget* Shape = Asset->FindMorphTargetAndIndex(Key, Index);
+        if (!Shape || Index == INDEX_NONE) return false;
+        const float Weight = FMath::Clamp(TravelCM / HydraulicFullStrokeCM, 0.f, 1.f);
+        if (Mesh->GetMorphTarget(Key) != Weight)
+            Mesh->SetMorphTarget(Key, Weight);
+
+        // The world weapon publishes a manual pose with component ticking off.
+        // Mirror just this one curve after pose evaluation, including zero, so
+        // both views use this frame's stroke without clearing other morphs.
+        if (Mesh->IsRunningParallelEvaluation()) return true;
+        const bool bOn = Weight > 0.f;
+        const int32* Active = Mesh->ActiveMorphTargets.Find(Shape);
+        const bool bChanged = bOn ? (!Active || *Active != Index) : Active != nullptr;
+        auto& Weights = Mesh->MorphTargetWeights;
+        if (!bChanged && (!bOn || (Weights.IsValidIndex(Index) && Weights[Index] == Weight)))
+            return true;
+        if (Weights.Num() < Asset->GetMorphTargets().Num())
+            Weights.SetNumZeroed(Asset->GetMorphTargets().Num());
+        Weights[Index] = Weight;
+        if (bChanged)
         {
-            const FVector Dir = Mesh->GetSocketLocation(TEXT("WPN_SOCKET_Muzzle")) - Mesh->GetSocketLocation(TEXT("WPN_root"));
-            if (!Dir.IsNearlyZero())
-                return Dir.GetSafeNormal();
+            if (bOn) Mesh->ActiveMorphTargets.Add(Shape, Index);
+            else Mesh->ActiveMorphTargets.Remove(Shape);
+            if (Mesh->IsRegistered()) Mesh->UpdateMorphMaterialUsageOnProxy();
         }
-        if (Mesh->DoesSocketExist(TEXT("WPN_root")))
-            return Mesh->GetSocketTransform(TEXT("WPN_root")).GetUnitAxis(EAxis::Y).GetSafeNormal();
-        return Mesh->GetForwardVector();
+        Mesh->MarkRenderDynamicDataDirty();
+        return true;
     }
+
+    // A single cycle: draw back, dwell, then return forward. No phase offset
+    // between left/right or upper/lower. Speed changes advance the same clock.
+    float AxialCycle(float Phase)
+    {
+        return FMath::SmoothStep(0.f, .42f, Phase) * (1.f - FMath::SmoothStep(.47f, .97f, Phase));
+    }
+
 }
 
 UHK416HeavyHydraulicComponent::UHK416HeavyHydraulicComponent()
@@ -216,7 +262,7 @@ bool UHK416HeavyHydraulicComponent::CanActivateHeavyPierce() const
     }
     if (IsHeavyPierceActive() || IsCooldownActive())
         return false;
-    return true;
+    return HK416HeavyHydraulic::HasFullPressure(StabilizeStacks());
 }
 
 int32 UHK416HeavyHydraulicComponent::StabilizeStacks() const
@@ -347,11 +393,7 @@ void UHK416HeavyHydraulicComponent::Configure(const UColdSteelStatusModel* InPro
     {
         LocalPredictedPierceUntil = 0.;
         LocalPredictedPendingUntil = 0.;
-        FirstPersonCache = FHK416HeavyHydraulicMIDCache();
-        CurrentHeatGlow = 0.f;
-        ShotHeatKick = 0.f;
-        PistonStrokeCM = 0.f;
-        PistonVelocity = 0.f;
+        ResetHydraulicPresentation();
     }
 
     bWorldMeshesDirty = true;
@@ -387,6 +429,8 @@ void UHK416HeavyHydraulicComponent::NotifyShotAuthority()
     State.bEquipped = true;
     State.EquippedInstance = AuthInstance;
 
+    const bool bFrozen=State.HeavyPierceEndServerTime > Now;
+    const bool bRefreshFrozen=bFrozen && State.FrozenDecayRemaining!=HK416HeavyHydraulic::StabilizeDecaySeconds;
     bool bDirty = false;
     if (State.StabilizeStacks < HK416HeavyHydraulic::MaxStabilizeStacks)
     {
@@ -415,7 +459,9 @@ void UHK416HeavyHydraulicComponent::NotifyShotAuthority()
             State.StabilizeDecayAtServerTime = Now + HK416HeavyHydraulic::StabilizeDecaySeconds;
             State.FrozenDecayRemaining = HK416HeavyHydraulic::StabilizeDecaySeconds;
         }
-        bDirty = true;
+        // The decay clock is frozen at full pressure throughout the burst. Do
+        // not issue another state revision for every identical shot.
+        bDirty |= !bFrozen || bRefreshFrozen;
     }
 
     if (bDirty)
@@ -427,18 +473,28 @@ void UHK416HeavyHydraulicComponent::NotifyShotAuthority()
     SetComponentTickEnabled(true);
 }
 
+void UHK416HeavyHydraulicComponent::BeginAxialStroke(bool bHeavy)
+{
+    // Keep the last visible position on interruption instead of teleporting
+    // either row to a fixed start or mixing an idle displacement into a shot.
+    StartTravelCM = CurrentTravelCM;
+    IdleBlend = 0.f;
+    StrokeAge = 0.f;
+    bHeavyStroke = bHeavy;
+}
+
 void UHK416HeavyHydraulicComponent::NotifyShotVisual(bool bHeavyPierceShot)
 {
     if (IsDedicatedServerComp(this))
         return;
 
-    // Hydraulic piston recoil kick: crisp -1.15cm normal stroke, heavy -1.95cm hammer slam in Heavy Pierce Mode!
-    // Keeps chrome piston rods cleanly seated inside front & rear titanium yokes at full travel.
-    const float TargetSlam = bHeavyPierceShot ? 1.95f : 1.15f;
-    PistonStrokeCM = FMath::Max(PistonStrokeCM, TargetSlam);
-    PistonVelocity = bHeavyPierceShot ? 6.0f : 3.5f;
-    ShotHeatKick = FMath::Clamp(ShotHeatKick + (bHeavyPierceShot ? 0.52f : 0.14f), 0.f, 1.f);
-    bWorldMeshesDirty = true;
+    BeginAxialStroke(bHeavyPierceShot);
+    // Only the actual shot (local or replicated) vents, never the mode-entry cue.
+    if (bHeavyPierceShot) VentAge = 0.f;
+    ShotHeatKick = FMath::Min(1.f, ShotHeatKick + (bHeavyStroke ? .52f : .14f));
+    // World mesh changes already invalidate the cache. Do not rescan the character per shot.
+    if (CachedWorldMeshes.IsEmpty())
+        NextWorldMeshScanTime = 0.f;
     WakePresentationTick();
 }
 
@@ -474,7 +530,7 @@ void UHK416HeavyHydraulicComponent::Trigger()
         if (SoundHeavyModeCue)
             UGameplayStatics::PlaySound2D(this, SoundHeavyModeCue, 0.92f, 0.76f);
         bLocalPredictedCuePlayed = true;
-        PistonStrokeCM = 1.65f;
+        BeginAxialStroke(true);
         ShotHeatKick = 1.0f;
         NotifyStatusTilesIfChanged(true);
         WakePresentationTick();
@@ -506,8 +562,11 @@ bool UHK416HeavyHydraulicComponent::ActivateHeavyPierceAuthority()
     FString AuthInstance;
     if (!IsEquippedOnAuthority(&AuthInstance))
         return false;
-    if (UBoundCongregateCaptureComponent::IsCaptured(Char))
+    if (UBoundCongregateCaptureComponent::IsCaptured(Char) || Char->IsTraversing() || Char->IsLeftHandHeldForCast())
         return false;
+    if (const auto* PC=Cast<APlayerController>(Char->GetController()))
+        if (const auto* Build=PC->FindComponentByClass<UVoxelBuildComponent>(); Build && Build->IsBuilding())
+            return false;
 
     const double Now = ServerClock();
     TickAuthorityState(Now);
@@ -516,7 +575,13 @@ bool UHK416HeavyHydraulicComponent::ActivateHeavyPierceAuthority()
     if (!NoAbilityCooldown() && State.CooldownEndServerTime > Now)
         return false;
 
-    // Freeze current hydraulic stabilization decay duration for the entire 15s Heavy Pierce window!
+    // Use the post-decay authority value, tied to this equipped instance. The
+    // client can predict presentation, but cannot bypass the six-stack gate.
+    if (!State.bEquipped || State.EquippedInstance != AuthInstance ||
+        !HK416HeavyHydraulic::HasFullPressure(State.StabilizeStacks))
+        return false;
+
+    // Entry does not spend stacks. Pause the existing decay clock for this window.
     if (State.StabilizeStacks > 0 && State.StabilizeDecayAtServerTime > Now)
         State.FrozenDecayRemaining = static_cast<float>(FMath::Clamp(State.StabilizeDecayAtServerTime - Now, 0.25, static_cast<double>(HK416HeavyHydraulic::StabilizeDecaySeconds)));
     else if (State.StabilizeStacks > 0)
@@ -595,7 +660,10 @@ void UHK416HeavyHydraulicComponent::OnRep_State()
                 ? (Now - (State.HeavyPierceEndServerTime - static_cast<double>(HK416HeavyHydraulic::HeavyPierceDuration)))
                 : 99.0;
             if (State.LastTransitionCue != 1 || ModeElapsed > 1.0)
+            {
                 PresentedRevision = State.Revision;
+                PresentedPierceEnd = State.HeavyPierceEndServerTime;
+            }
         }
     }
     HandleStateTransitionCues();
@@ -616,8 +684,11 @@ void UHK416HeavyHydraulicComponent::HandleStateTransitionCues()
     const bool bSkipLocalPredictedCue = Char->IsLocallyControlled() && bLocalPredictedCuePlayed;
     bLocalPredictedCuePlayed = false;
 
-    if (State.LastTransitionCue == 1)
+    // A stack update also increments Revision, but must not replay the entry cue.
+    if (State.LastTransitionCue == 1 && State.HeavyPierceEndServerTime > 0.
+        && State.HeavyPierceEndServerTime != PresentedPierceEnd)
     {
+        PresentedPierceEnd = State.HeavyPierceEndServerTime;
         if (!bSkipLocalPredictedCue)
         {
             if (!SoundHeavyModeCue)
@@ -629,46 +700,115 @@ void UHK416HeavyHydraulicComponent::HandleStateTransitionCues()
                 else
                     UGameplayStatics::PlaySoundAtLocation(this, SoundHeavyModeCue, Char->GetActorLocation(), 0.80f, 0.76f, 0.f, GetOrCreate3DAttenuation());
             }
-            PistonStrokeCM = 1.65f;
+            BeginAxialStroke(true);
             ShotHeatKick = 1.0f;
         }
     }
 }
 
-void UHK416HeavyHydraulicComponent::NotifyHeavyPierceEnemyHit(const FVector& ImpactPoint, bool bLocalShooter)
+void UHK416HeavyHydraulicComponent::NotifyHeavyPierceEnemyHit(const FVector& ImpactPoint)
 {
-    auto* Char = Cast<AFPSGAMECharacter>(GetOwner());
-    if (!Char)
-        return;
-
-    if (!IsDedicatedServerComp(this) && bLocalShooter)
-    {
-        const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.;
-        if (Now - LastMeleeHitAudioAt >= 0.032)
-        {
-            LastMeleeHitAudioAt = Now;
-            if (!SoundMeleeHit)
-                SoundMeleeHit = LoadObject<USoundBase>(nullptr, HK416HeavyHydraulic::MeleeHitSoundPath);
-            if (SoundMeleeHit)
-                UGameplayStatics::PlaySound2D(this, SoundMeleeHit, 1.15f, FMath::FRandRange(0.86f, 0.94f));
-        }
-    }
-
-    if (Char->HasAuthority() && GetNetMode() != NM_Standalone)
+    // Only accepted contacts reach this point. Collapse simultaneous multi-target
+    // feedback into one audible confirmation, even when the first target died.
+    if (!GetOwner() || !GetOwner()->HasAuthority() || !GetWorld()) return;
+    const double Now = GetWorld()->GetTimeSeconds();
+    if (Now - LastMeleeHitAudioAt < .032) return;
+    LastMeleeHitAudioAt = Now;
+    if (GetNetMode() == NM_Standalone)
+        MulticastPlayHeavyPierceImpact_Implementation(FVector_NetQuantize(ImpactPoint));
+    else
         MulticastPlayHeavyPierceImpact(FVector_NetQuantize(ImpactPoint));
 }
 
 void UHK416HeavyHydraulicComponent::MulticastPlayHeavyPierceImpact_Implementation(const FVector_NetQuantize& ImpactPoint)
 {
-    if (IsDedicatedServerComp(this))
-        return;
+    if (IsDedicatedServerComp(this)) return;
     const auto* Char = Cast<AFPSGAMECharacter>(GetOwner());
-    if (Char && Char->IsLocallyControlled())
-        return;
+    if (!Char) return;
     if (!SoundMeleeHit)
         SoundMeleeHit = LoadObject<USoundBase>(nullptr, HK416HeavyHydraulic::MeleeHitSoundPath);
-    if (SoundMeleeHit)
-        UGameplayStatics::PlaySoundAtLocation(this, SoundMeleeHit, FVector(ImpactPoint), 1.05f, FMath::FRandRange(0.86f, 0.94f), 0.f, GetOrCreate3DAttenuation());
+    if (!SoundMeleeHit) return;
+    // Use the same sample, pitch and gain as PlayMeleeHitConfirmation().
+    if (Char->IsLocallyControlled())
+        UGameplayStatics::PlaySound2D(this, SoundMeleeHit, 1.f, 1.f);
+    else
+        UGameplayStatics::PlaySoundAtLocation(this, SoundMeleeHit, FVector(ImpactPoint), .94f, 1.f, 0.f, GetOrCreate3DAttenuation());
+}
+
+void UHK416HeavyHydraulicComponent::PrepareBeamSlot(int32 SlotIdx)
+{
+    auto* Char = Cast<AFPSGAMECharacter>(GetOwner());
+    if (!Char || !CachedBeamMesh || !BeamPool.IsValidIndex(SlotIdx)) return;
+    auto& Slot = BeamPool[SlotIdx];
+    if (!IsValid(Slot.Mesh))
+    {
+        const FName CompName(*FString::Printf(TEXT("HK416HeavyPierceBeam_%d"), SlotIdx));
+        Slot.Mesh = NewObject<UStaticMeshComponent>(Char, CompName);
+        Slot.Mesh->ComponentTags.Add(TagTransientFX);
+        Slot.Mesh->SetStaticMesh(CachedBeamMesh);
+        Slot.Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Slot.Mesh->SetCastShadow(false);
+        Slot.Mesh->bReceivesDecals = false;
+        Slot.Mesh->bVisibleInRayTracing = false;
+        Slot.Mesh->bAffectDynamicIndirectLighting = false;
+        Slot.Mesh->bAffectDistanceFieldLighting = false;
+        Slot.Mesh->SetCullDistance(18500.f);
+        Slot.Mesh->SetBoundsScale(1.35f);
+        Slot.Mesh->SetUsingAbsoluteLocation(true);
+        Slot.Mesh->SetUsingAbsoluteRotation(true);
+        Slot.Mesh->SetUsingAbsoluteScale(true);
+        Slot.Mesh->SetupAttachment(Char->GetRootComponent());
+        Slot.Mesh->SetVisibility(false);
+        Slot.Mesh->RegisterComponent();
+
+        UMaterialInterface* Mat = CachedBeamMat ? CachedBeamMat.Get() : Slot.Mesh->GetMaterial(0);
+        if (Mat)
+            Slot.MID = Slot.Mesh->CreateDynamicMaterialInstance(0, Mat);
+    }
+
+    if (!IsValid(Slot.ImpactLight))
+    {
+        const FName LightName(*FString::Printf(TEXT("HK416HeavyBeamImpactLight_%d"), SlotIdx));
+        Slot.ImpactLight = NewObject<UPointLightComponent>(Char, LightName);
+        Slot.ImpactLight->SetCastShadows(false);
+        Slot.ImpactLight->bAffectTranslucentLighting = false;
+        Slot.ImpactLight->SetAffectGlobalIllumination(false);
+        Slot.ImpactLight->SetAffectReflection(false);
+        Slot.ImpactLight->SetVolumetricScatteringIntensity(0.f);
+        Slot.ImpactLight->SetIntensityUnits(ELightUnits::Lumens);
+        Slot.ImpactLight->SetLightColor(FLinearColor(1.f, .66f, .064f));
+        Slot.ImpactLight->SetAttenuationRadius(230.f);
+        Slot.ImpactLight->SetSourceRadius(5.0f);
+        Slot.ImpactLight->MaxDrawDistance = 4500.f;
+        Slot.ImpactLight->MaxDistanceFadeRange = 800.f;
+        Slot.ImpactLight->SetIntensity(0.f);
+        Slot.ImpactLight->SetUsingAbsoluteLocation(true);
+        Slot.ImpactLight->SetVisibility(false);
+        Slot.ImpactLight->SetupAttachment(Char->GetRootComponent());
+        Slot.ImpactLight->RegisterComponent();
+    }
+
+}
+
+void UHK416HeavyHydraulicComponent::WarmTrailPool()
+{
+    // The ownership preloader requests the packages. Resolve resident objects only
+    // and register at most one hidden trail per presentation frame.
+    static_assert(HydraulicWarmSlots<=BeamPoolSize);
+    if (WarmedBeamSlots >= HydraulicWarmSlots) return;
+    if (!CachedBeamMesh)
+    {
+        static const FSoftObjectPath Path(HK416HeavyHydraulic::BeamMeshPath);
+        CachedBeamMesh = Cast<UStaticMesh>(Path.ResolveObject());
+    }
+    if (!CachedBeamMat)
+    {
+        static const FSoftObjectPath Path(HK416HeavyHydraulic::BeamMatPath);
+        CachedBeamMat = Cast<UMaterialInterface>(Path.ResolveObject());
+    }
+    if (!CachedBeamMesh || !CachedBeamMat) return;
+    if (BeamPool.Num() != BeamPoolSize) BeamPool.SetNum(BeamPoolSize);
+    PrepareBeamSlot(WarmedBeamSlots++);
 }
 
 void UHK416HeavyHydraulicComponent::SpawnHeavyPierceBeam(const FVector& Start, const FVector& End, float InitialAge, bool bFirstPersonOrigin)
@@ -679,6 +819,7 @@ void UHK416HeavyHydraulicComponent::SpawnHeavyPierceBeam(const FVector& Start, c
     if (!Char || !Char->GetWorld())
         return;
 
+    if (InitialAge >= HK416HeavyHydraulic::BeamTrailTotalDuration || Start.ContainsNaN() || End.ContainsNaN()) return;
     const FVector Delta = End - Start;
     const float DistCM = Delta.Size();
     if (DistCM < 12.f)
@@ -698,66 +839,39 @@ void UHK416HeavyHydraulicComponent::SpawnHeavyPierceBeam(const FVector& Start, c
     if (BeamPool.Num() < BeamPoolSize)
         BeamPool.SetNum(BeamPoolSize);
 
-    const int32 SlotIdx = NextBeamSlot++ % BeamPoolSize;
+    // Use a free slot first; never clip the oldest live path just because another
+    // slot got a shot with a late network timestamp.
+    int32 SlotIdx = NextBeamSlot;
+    int32 ColdSlot = INDEX_NONE;
+    for (int32 i=0; i<BeamPoolSize; ++i)
+    {
+        const int32 Candidate = (NextBeamSlot + i) % BeamPoolSize;
+        const auto& Entry=BeamPool[Candidate];
+        if (!Entry.bActive)
+        {
+            if (IsValid(Entry.Mesh)) { SlotIdx=Candidate; ColdSlot=INDEX_NONE; break; }
+            if (ColdSlot==INDEX_NONE) ColdSlot=Candidate;
+        }
+        else if (Entry.Age > BeamPool[SlotIdx].Age) SlotIdx=Candidate;
+    }
+    if(ColdSlot!=INDEX_NONE)SlotIdx=ColdSlot;
+    NextBeamSlot = (SlotIdx + 1) % HydraulicWarmSlots;
     FHK416HeavyBeamSlot& Slot = BeamPool[SlotIdx];
 
-    if (!IsValid(Slot.Mesh))
-    {
-        const FName CompName(*FString::Printf(TEXT("HK416HeavyPierceBeam_%d"), SlotIdx));
-        Slot.Mesh = NewObject<UStaticMeshComponent>(Char, CompName);
-        Slot.Mesh->ComponentTags.Add(TagTransientFX);
-        Slot.Mesh->SetStaticMesh(CachedBeamMesh);
-        Slot.Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        Slot.Mesh->SetCastShadow(false);
-        Slot.Mesh->bReceivesDecals = false;
-        Slot.Mesh->bVisibleInRayTracing = false;
-        Slot.Mesh->bAffectDynamicIndirectLighting = false;
-        Slot.Mesh->bAffectDistanceFieldLighting = false;
-        Slot.Mesh->SetCullDistance(9500.f);
-        Slot.Mesh->SetUsingAbsoluteLocation(true);
-        Slot.Mesh->SetUsingAbsoluteRotation(true);
-        Slot.Mesh->SetUsingAbsoluteScale(true);
-        Slot.Mesh->SetupAttachment(Char->GetRootComponent());
-        Slot.Mesh->RegisterComponent();
-
-        UMaterialInterface* Mat = CachedBeamMat ? CachedBeamMat.Get() : Slot.Mesh->GetMaterial(0);
-        if (Mat)
-            Slot.MID = Slot.Mesh->CreateDynamicMaterialInstance(0, Mat);
-    }
-
-    if (!IsValid(Slot.ImpactLight))
-    {
-        const FName LightName(*FString::Printf(TEXT("HK416HeavyBeamImpactLight_%d"), SlotIdx));
-        Slot.ImpactLight = NewObject<UPointLightComponent>(Char, LightName);
-        Slot.ImpactLight->SetCastShadows(false);
-        Slot.ImpactLight->bAffectTranslucentLighting = false;
-        Slot.ImpactLight->SetAffectGlobalIllumination(false);
-        Slot.ImpactLight->SetAffectReflection(false);
-        Slot.ImpactLight->SetVolumetricScatteringIntensity(0.f);
-        Slot.ImpactLight->SetIntensityUnits(ELightUnits::Lumens);
-        Slot.ImpactLight->SetLightColor(FLinearColor(1.0f, 0.42f, 0.08f));
-        Slot.ImpactLight->SetAttenuationRadius(230.f);
-        Slot.ImpactLight->SetSourceRadius(5.0f);
-        Slot.ImpactLight->MaxDrawDistance = 4500.f;
-        Slot.ImpactLight->MaxDistanceFadeRange = 800.f;
-        Slot.ImpactLight->SetIntensity(0.f);
-        Slot.ImpactLight->SetUsingAbsoluteLocation(true);
-        Slot.ImpactLight->SetVisibility(false);
-        Slot.ImpactLight->SetupAttachment(Char->GetRootComponent());
-        Slot.ImpactLight->RegisterComponent();
-    }
+    PrepareBeamSlot(SlotIdx);
+    if (!IsValid(Slot.Mesh) || !IsValid(Slot.MID)) return;
 
     const float StkAlpha = static_cast<float>(StabilizeStacks()) / static_cast<float>(HK416HeavyHydraulic::MaxStabilizeStacks);
     Slot.bActive = true;
     Slot.bFirstPersonOrigin = bFirstPersonOrigin;
     Slot.Age = FMath::Max(0.f, InitialAge);
-    Slot.LengthM = FMath::Max(0.25f, ClampedDistCM * 0.01f);
+    Slot.LengthM = ClampedDistCM * .01f;
     Slot.StackAlpha = StkAlpha;
 
     // Sleek high-kinetic molten armor-piercing tracer profile (slightly tighter in 1P ADS to keep optic clear)
     const float RadiusScale = bFirstPersonOrigin
-        ? FMath::Lerp(0.92f, 1.14f, StkAlpha)
-        : FMath::Lerp(1.04f, 1.30f, StkAlpha);
+        ? FMath::Lerp(1.03f, 1.30f, StkAlpha)
+        : FMath::Lerp(1.12f, 1.38f, StkAlpha);
     const FQuat BeamRot = FRotationMatrix::MakeFromX(Dir).ToQuat();
     Slot.Mesh->SetWorldLocationAndRotation(Start, BeamRot);
     Slot.Mesh->SetWorldScale3D(FVector(Slot.LengthM, RadiusScale, RadiusScale));
@@ -771,7 +885,11 @@ void UHK416HeavyHydraulicComponent::SpawnHeavyPierceBeam(const FVector& Start, c
         Slot.MID->SetScalarParameterValue(ParamTrailAge, Slot.Age);
         Slot.MID->SetScalarParameterValue(ParamTrailLengthM, Slot.LengthM);
         Slot.MID->SetScalarParameterValue(ParamStackAlpha, Slot.StackAlpha);
-        Slot.MID->SetScalarParameterValue(ParamAdsDim, bFirstPersonOrigin ? FMath::Lerp(1.0f, 0.72f, AdsAlpha) : 1.0f);
+        Slot.MID->SetScalarParameterValue(ParamWakeSeed, float(++WakeSerial % 127u) / 127.f);
+        Slot.MID->SetScalarParameterValue(ParamHoldSeconds, HK416HeavyHydraulic::BeamHoldSeconds);
+        Slot.MID->SetScalarParameterValue(ParamFadeSeconds, HK416HeavyHydraulic::BeamReleaseSeconds);
+        Slot.LastAdsDim = bFirstPersonOrigin ? FMath::Lerp(1.f, .63f, AdsAlpha) : 1.f;
+        Slot.MID->SetScalarParameterValue(ParamAdsDim, Slot.LastAdsDim);
     }
 
     if (IsValid(Slot.ImpactLight))
@@ -808,9 +926,14 @@ void UHK416HeavyHydraulicComponent::UpdateBeams(float DeltaTime, float AdsAlpha)
         if (IsValid(Slot.MID))
         {
             Slot.MID->SetScalarParameterValue(ParamTrailAge, Slot.Age);
-            Slot.MID->SetScalarParameterValue(ParamAdsDim, Slot.bFirstPersonOrigin ? FMath::Lerp(1.0f, 0.72f, AdsAlpha) : 1.0f);
+            const float Dim = Slot.bFirstPersonOrigin ? FMath::Lerp(1.f, .63f, AdsAlpha) : 1.f;
+            if (!FMath::IsNearlyEqual(Slot.LastAdsDim,Dim,.004f))
+            {
+                Slot.MID->SetScalarParameterValue(ParamAdsDim, Dim);
+                Slot.LastAdsDim = Dim;
+            }
         }
-        if (IsValid(Slot.ImpactLight))
+        if (IsValid(Slot.ImpactLight) && Slot.ImpactLight->IsVisible())
         {
             const float Flash = FMath::Exp(-Slot.Age * 14.f) * 140.f;
             Slot.ImpactLight->SetIntensity(Flash);
@@ -942,55 +1065,249 @@ void UHK416HeavyHydraulicComponent::RefreshCachedWorldMeshes()
     }
 }
 
-void UHK416HeavyHydraulicComponent::PushParametersToMesh(USkeletalMeshComponent* Mesh, FHK416HeavyHydraulicMIDCache& Cache,
-                                                         float HeatGlow, float PierceMode, float AdsDim, float InPistonStrokeCM)
+void UHK416HeavyHydraulicComponent::StopSteam()
 {
-    if (!IsValid(Mesh) || !HK416HeavyHydraulic::InstalledOn(Mesh))
-        return;
+    for (const auto& Vent : SteamVents)
+    {
+        if (!IsValid(Vent)) continue;
+        Vent->SetVariableFloat(TEXT("User.SpawnRate"), 0.f);
+        Vent->DeactivateImmediate();
+    }
+    SteamHost.Reset();
+    bSteamEmitting = false;
+    VentAge = SteamWindowSeconds;
+}
 
+void UHK416HeavyHydraulicComponent::UpdateSteam(float DeltaTime, float AdsAlpha, bool bPierce)
+{
+    // Predictive mode entry loads only the private derivative, without spawning any particles.
+    constexpr float EmitFor = .125f;
+    if (VentAge >= SteamWindowSeconds && !bPierce && !bSteamEmitting) return;
+    auto* Char = Cast<AFPSGAMECharacter>(GetOwner());
+    if (!Char || IsDedicatedServerComp(this)) return;
+    if (!bRequestedSteam)
+    {
+        bRequestedSteam = true;
+        SteamSystem = LoadObject<UNiagaraSystem>(nullptr,HK416HeavyHydraulic::SteamSystemPath);
+    }
+    if (!SteamSystem || VentAge >= SteamWindowSeconds)
+    {
+        if (bSteamEmitting || VentAge < SteamWindowSeconds) StopSteam();
+        return;
+    }
+    const float Age = VentAge;
+    VentAge += DeltaTime;
+    if (VentAge >= SteamWindowSeconds)
+    {
+        StopSteam();
+        return;
+    }
+    if (Age >= EmitFor)
+    {
+        // Finish particles in world space without cutting off their flipbooks.
+        if (bSteamEmitting)
+        {
+            for (auto& V : SteamVents)
+                if (IsValid(V)) V->SetVariableFloat(TEXT("User.SpawnRate"),0.f);
+            bSteamEmitting = false;
+        }
+        return;
+    }
+    USkeletalMeshComponent* Host = nullptr;
+    bool bFirst = false;
+    if (Char->IsLocallyControlled() && Char->bInventoryWeaponReady
+        && HK416HeavyHydraulic::InstalledOn(Char->AKMViewmodel)
+        && Char->AKMViewmodel->IsVisible() && !Char->AKMViewmodel->bHiddenInGame)
+    {
+        const auto* Body = Char->FindComponentByClass<UFPSPlayerBodyComponent>();
+        if (!Body || !Body->IsThirdPersonViewEnabled())
+        {
+            Host = Char->AKMViewmodel;
+            bFirst = true;
+        }
+    }
+    if (!Host)
+    {
+        for (const auto& Mesh : CachedWorldMeshes)
+            if (auto* WM = Mesh.Get(); WM && WM->IsVisible() && !WM->bHiddenInGame && HK416HeavyHydraulic::InstalledOn(WM))
+            {
+                Host = WM;
+                break;
+            }
+    }
+    if (!Host)
+    {
+        if (SteamHost.IsValid()) StopSteam();
+        return;
+    }
+    float Fade = 1.f;
+    if (!bFirst)
+    {
+        if (const auto* Cam = UGameplayStatics::GetPlayerCameraManager(this,0))
+            Fade = 1.f - FMath::SmoothStep(1000.f,2000.f,float(FVector::Distance(Cam->GetCameraLocation(),Host->GetComponentLocation())));
+        if (Fade <= .01f) { StopSteam(); return; }
+    }
+    const int32 Count = bFirst ? 4 : 2;
+    if (SteamHost.Get() != Host)
+    {
+        if (SteamHost.IsValid() || !SteamVents.IsEmpty())
+        {
+            const float SavedAge = VentAge;
+            StopSteam();
+            VentAge = SavedAge;
+        }
+        SteamHost = Host;
+    }
+    if (SteamVents.Num()<Count) SteamVents.SetNum(Count);
+    // Side window centres in the V12 viewmodel bind pose, converted from the Blender
+    // authoring transform. Follow the animated root, independent of camera orientation.
+    static const FVector Anchors[] = {
+        {3.1794,-58.509,-3.1429}, {7.1641,-58.509,-2.7943},
+        {3.2528,-53.209,-2.8353}, {7.0384,-53.209,-2.5041}};
+    static const FName RootBone(TEXT("WPN_root"));
+    const FTransform World = HK416Attachments::ReferenceMount(Host,RootBone) * Host->GetSocketTransform(RootBone);
+    const float Strength = 1.f-FMath::SmoothStep(.025f,EmitFor,Age);
+    const float Aim = bFirst ? AdsAlpha : 0.f;
+    const FVector Carry = Char->GetVelocity().GetClampedToMaxSize(420.f)*.36f;
+    for (int32 I=0; I<Count; ++I)
+    {
+        UNiagaraComponent* V = SteamVents[I];
+        if (!IsValid(V))
+        {
+            V = NewObject<UNiagaraComponent>(Char);
+            Char->AddInstanceComponent(V);
+            V->SetAutoActivate(false);
+            V->SetAutoDestroy(false);
+            V->SetTickBehavior(ENiagaraTickBehavior::ForceTickLast);
+            V->SetAsset(SteamSystem);
+            V->SetCastShadow(false);
+            V->bReceivesDecals = false;
+            V->bVisibleInRayTracing = false;
+            V->SetCanEverAffectNavigation(false);
+            V->SetCullDistance(2200.f);
+            V->ComponentTags.AddUnique(TagTransientFX);
+            V->RegisterComponent();
+            SteamVents[I] = V;
+        }
+        const auto FP = bFirst ? EFirstPersonPrimitiveType::FirstPerson : EFirstPersonPrimitiveType::None;
+        if (V->FirstPersonPrimitiveType != FP) V->SetFirstPersonPrimitiveType(FP);
+        V->SetOnlyOwnerSee(bFirst);
+        const float Sign = (I & 1) ? 1.f : -1.f;
+        const FVector Dir = World.TransformVectorNoScale(FVector(Sign*.87f, -.29f, -.46f));
+        V->SetWorldLocationAndRotation(World.TransformPosition(Anchors[I]),Dir.Rotation());
+        V->SetVariableFloat(TEXT("User.SmokeScale"),(bFirst ? .20f : .28f) * (1.f-.22f*Aim));
+        V->SetVariableFloat(TEXT("User.SmokeForwardSpeed"),38.f+54.f*Strength);
+        V->SetVariableFloat(TEXT("User.SmokeSpreadScale"),2.10f);
+        V->SetVariableFloat(TEXT("User.SmokeTailBlend"),.15f);
+        V->SetVariableFloat(TEXT("User.SightProtection"),FMath::Lerp(.32f,.96f,Aim));
+        V->SetVariableVec3(TEXT("User.SmokeDrift"),Carry + FVector(0.,0.,9.));
+        V->SetVariableLinearColor(TEXT("User.Smoke Color"), FLinearColor(1.f,1.f,1.f,.38f*Fade*(1.f-.60f*Aim)));
+        // Sampled by InitializeParticle only. Restarting the jet never brightens
+        // an existing wisp or extends its lifetime through the next five seconds.
+        V->SetVariableFloat(TEXT("User.HHSteamSecondsLeft"),SteamWindowSeconds-Age);
+        V->SetVariableFloat(TEXT("User.SpawnRate"),(bFirst ? 42.f : 30.f) * Strength * Fade);
+        if (!V->IsActive()) V->Activate(false);
+    }
+    bSteamEmitting = true;
+}
+
+void UHK416HeavyHydraulicComponent::ResetHydraulicPresentation()
+{
+    StopSteam();
+    CurrentHeatGlow = ShotHeatKick = 0.f;
+    IdlePhase = IdleBlend = 0.f;
+    StartTravelCM = CurrentTravelCM = 0.f;
+    StrokeAge = 1.f;
+    bHeavyStroke = false;
+    // Clear existing instances before dropping references. Never create one just for cleanup.
+    auto ResetCache = [](FHK416HeavyHydraulicMIDCache& Cache)
+    {
+        if (auto* Mesh = Cache.Mesh.Get(); Mesh && !Mesh->IsBeingDestroyed())
+            DriveHydraulicSlide(Mesh, 0.f);
+        if (IsValid(Cache.PistonMID))
+        {
+            Cache.PistonMID->SetVectorParameterValue(ParamPistonWorldOffset, FLinearColor::Black);
+            Cache.PistonMID->SetVectorParameterValue(ParamLowerOffset, FLinearColor::Black);
+        }
+        for (auto* Mid : {Cache.GaugeMID.Get(), Cache.PistonMID.Get(), Cache.ThermalCoreMID.Get()})
+            if (IsValid(Mid))
+                Mid->SetVectorParameterValue(ParamHydraulicPulse, FLinearColor::Black);
+        for (auto* Mid : {Cache.ThermalBarrelMID.Get(), Cache.ThermalCoreMID.Get()})
+        {
+            if (!IsValid(Mid)) continue;
+            Mid->SetScalarParameterValue(ParamHeatGlow, 0.f);
+            Mid->SetScalarParameterValue(ParamPierceMode, 0.f);
+            Mid->SetScalarParameterValue(ParamAdsDim, 1.f);
+        }
+        Cache = FHK416HeavyHydraulicMIDCache();
+    };
+    ResetCache(FirstPersonCache);
+    for (auto& Cache : ThirdPersonCaches)
+        ResetCache(Cache);
+}
+
+void UHK416HeavyHydraulicComponent::PushParametersToMesh(USkeletalMeshComponent* Mesh, FHK416HeavyHydraulicMIDCache& Cache,
+    float HeatGlow, float PierceMode, const FLinearColor& Pulse, float TravelCM)
+{
     if (Cache.Mesh.Get() != Mesh)
     {
         Cache = FHK416HeavyHydraulicMIDCache();
         Cache.Mesh = Mesh;
+        Cache.GaugeSlotIdx = FindSlotIndexByName(Mesh, SlotPressureGauge);
         Cache.PistonSlotIdx = FindSlotIndexByName(Mesh, SlotHydraulicPistons);
         Cache.ThermalBarrelSlotIdx = FindSlotIndexByName(Mesh, SlotThermalBarrel);
         Cache.ThermalCoreSlotIdx = FindSlotIndexByName(Mesh, SlotThermalCore);
     }
 
-    const FVector BoreFwd = ResolveBoreForwardWorld(Mesh);
-    const FVector PistonOffset = -BoreFwd * InPistonStrokeCM;
+    // Rebind after a viewmodel or outfit material refresh, even on a steady stack.
+    const auto* OldPiston = Cache.PistonMID.Get();
+    const auto* OldGauge = Cache.GaugeMID.Get();
+    const auto* OldCore = Cache.ThermalCoreMID.Get();
+    const auto* OldBarrel = Cache.ThermalBarrelMID.Get();
+    auto* Piston = EnsureCachedSlotMID(Mesh, Cache.PistonSlotIdx, Cache.PistonMID);
+    auto* Gauge = EnsureCachedSlotMID(Mesh, Cache.GaugeSlotIdx, Cache.GaugeMID);
+    auto* Core = EnsureCachedSlotMID(Mesh, Cache.ThermalCoreSlotIdx, Cache.ThermalCoreMID);
+    auto* Barrel = EnsureCachedSlotMID(Mesh, Cache.ThermalBarrelSlotIdx, Cache.ThermalBarrelMID);
 
-    if (auto* PMid = EnsureCachedSlotMID(Mesh, Cache.PistonSlotIdx, Cache.PistonMID))
+    const bool bHasSlide = DriveHydraulicSlide(Mesh, TravelCM);
+    if (Piston && !bHasSlide)
     {
-        if (!PistonOffset.Equals(Cache.LastPistonOffset, 0.005f))
+        // Legacy assets only. Convert a bind-space displacement through the same
+        // reference mount as the rigid geometry. Never add WPO on top of a morph.
+        static const FName RootBone(TEXT("WPN_root"));
+        const FTransform BindToWorld = HK416Attachments::ReferenceMount(Mesh,RootBone) * Mesh->GetSocketTransform(RootBone);
+        const FVector Offset = BindToWorld.TransformVector(FVector(0., TravelCM, 0.));
+        if (OldPiston != Piston || !Offset.Equals(Cache.LastPistonOffset, .0001f)
+            || (TravelCM == 0.f && !Cache.LastPistonOffset.IsZero()))
         {
-            PMid->SetVectorParameterValue(ParamPistonWorldOffset, FLinearColor(PistonOffset.X, PistonOffset.Y, PistonOffset.Z, 0.f));
-            Cache.LastPistonOffset = PistonOffset;
+            const FLinearColor Axial(Offset.X, Offset.Y, Offset.Z, 0.f);
+            Piston->SetVectorParameterValue(ParamPistonWorldOffset, Axial);
+            Piston->SetVectorParameterValue(ParamLowerOffset, Axial);
+            Cache.LastPistonOffset = Offset;
         }
     }
-
-    const bool bHeatDirty = FMath::Abs(HeatGlow - Cache.LastHeatGlow) > 0.006f
-        || FMath::Abs(PierceMode - Cache.LastPierceMode) > 0.01f
-        || FMath::Abs(AdsDim - Cache.LastAdsDim) > 0.015f
-        || !IsValid(Cache.ThermalBarrelMID) || !IsValid(Cache.ThermalCoreMID);
-
-    if (bHeatDirty)
+    if (OldPiston != Piston || OldGauge != Gauge || OldCore != Core || !Cache.LastPulse.Equals(Pulse, .001f))
     {
-        if (auto* BMid = EnsureCachedSlotMID(Mesh, Cache.ThermalBarrelSlotIdx, Cache.ThermalBarrelMID))
+        for (auto* Mid : {Piston, Gauge, Core})
+            if (Mid)
+                Mid->SetVectorParameterValue(ParamHydraulicPulse, Pulse);
+        Cache.LastPulse = Pulse;
+    }
+
+    if (OldBarrel != Barrel || OldCore != Core || FMath::Abs(HeatGlow - Cache.LastHeatGlow) > .006f
+        || (HeatGlow == 0.f && Cache.LastHeatGlow != 0.f)
+        || PierceMode != Cache.LastPierceMode || FMath::Abs(Pulse.A - Cache.LastAdsDim) > .015f)
+    {
+        for (auto* Mid : {Barrel, Core})
         {
-            BMid->SetScalarParameterValue(ParamHeatGlow, HeatGlow);
-            BMid->SetScalarParameterValue(ParamPierceMode, PierceMode);
-            BMid->SetScalarParameterValue(ParamAdsDim, AdsDim);
-        }
-        if (auto* CMid = EnsureCachedSlotMID(Mesh, Cache.ThermalCoreSlotIdx, Cache.ThermalCoreMID))
-        {
-            CMid->SetScalarParameterValue(ParamHeatGlow, HeatGlow);
-            CMid->SetScalarParameterValue(ParamPierceMode, PierceMode);
-            CMid->SetScalarParameterValue(ParamAdsDim, AdsDim);
+            if (!Mid) continue;
+            Mid->SetScalarParameterValue(ParamHeatGlow, HeatGlow);
+            Mid->SetScalarParameterValue(ParamPierceMode, PierceMode);
+            Mid->SetScalarParameterValue(ParamAdsDim, Pulse.A);
         }
         Cache.LastHeatGlow = HeatGlow;
         Cache.LastPierceMode = PierceMode;
-        Cache.LastAdsDim = AdsDim;
+        Cache.LastAdsDim = Pulse.A;
     }
 }
 
@@ -1044,27 +1361,46 @@ void UHK416HeavyHydraulicComponent::TickComponent(float DeltaTime, ELevelTick Ti
     const float TargetHeat = FMath::Clamp(FMath::Max(StackNorm * 0.85f, bPierce ? 1.0f : 0.f) + ShotHeatKick * 0.25f, 0.f, 1.f);
     CurrentHeatGlow = FMath::FInterpTo(CurrentHeatGlow, TargetHeat, DeltaTime, bPierce ? 8.0f : 4.5f);
 
-    // Damped hydraulic return stroke (primed -0.45cm tension in Heavy Pierce Mode, snappy slam-back on shot!)
-    const float RestStroke = bPierce ? 0.45f : 0.0f;
-    const float Stiffness = bPierce ? 105.f : 150.f;
-    const float Damping = bPierce ? 16.f : 21.f;
-    const float Accel = (RestStroke - PistonStrokeCM) * Stiffness - PistonVelocity * Damping;
-    PistonVelocity += Accel * DeltaTime;
-    PistonStrokeCM = FMath::Clamp(PistonStrokeCM + PistonVelocity * DeltaTime, 0.f, 2.05f);
-    if (FMath::Abs(PistonStrokeCM - RestStroke) < 0.008f && FMath::Abs(PistonVelocity) < 0.05f)
-    {
-        PistonStrokeCM = RestStroke;
-        PistonVelocity = 0.f;
-    }
+    if (TargetHeat == 0.f && CurrentHeatGlow < .005f)
+        CurrentHeatGlow = 0.f;
+
+    const float Drive = bHeavyStroke ? FMath::Lerp(.042f, .028f, StackNorm) : FMath::Lerp(.028f, .018f, StackNorm);
+    const float Hold = bHeavyStroke ? FMath::Lerp(.033f, .024f, StackNorm) : FMath::Lerp(.014f, .009f, StackNorm);
+    const float Return = bHeavyStroke ? FMath::Lerp(.107f, .080f, StackNorm) : FMath::Lerp(.054f, .035f, StackNorm);
+    const float Duration = Drive + Hold + Return;
+    const float Rest = bPierce ? .42f : 0.f;
+    const float Peak = bHeavyStroke ? FMath::Lerp(3.15f, HydraulicFullStrokeCM, StackNorm) : FMath::Lerp(2.4f, 3.9f, StackNorm);
+    const float Age = FMath::Min(1.f, StrokeAge + DeltaTime);
+    // If a long frame crosses the drive endpoint, show that endpoint once.
+    const float MotionAge = StrokeAge < Drive && Age >= Drive ? Drive : Age;
+    StrokeAge = Age;
+
+    const bool bIdleEnabled = IsEquipped();
+    const float AdsAlpha = Char->IsLocallyControlled() ? FMath::Clamp(Char->GetWeaponADSFactor(), 0.f, 1.f) : 0.f;
+    const float CyclesPerSec = 1.f + 1.14f * StackNorm + (bPierce ? .25f : 0.f);
+    IdlePhase = FMath::Frac(IdlePhase + DeltaTime * CyclesPerSec);
+    const float ResumeAt = FMath::Max(.16f, Duration + .01f);
+    IdleBlend = bIdleEnabled ? FMath::SmoothStep(ResumeAt, ResumeAt + .33f, Age) : 0.f;
+    const float IdleRange = FMath::Lerp(1.75f, 3.40f, StackNorm) * FMath::Lerp(1.f, .86f, AdsAlpha);
+    if (MotionAge < Drive)
+        CurrentTravelCM = FMath::Lerp(StartTravelCM, Peak, FMath::SmoothStep(0.f, Drive, MotionAge));
+    else if (MotionAge < Duration)
+        CurrentTravelCM = FMath::Lerp(Peak, Rest, FMath::SmoothStep(Drive + Hold, Duration, MotionAge));
+    else
+        CurrentTravelCM = Rest + IdleBlend * IdleRange * AxialCycle(IdlePhase);
+
+    const float Phase = FMath::Min(1.f, Age / Duration);
+    const float Flash = (1.f - FMath::SmoothStep(.67f, 1.f, Phase))
+        * (bHeavyStroke ? 1.f : FMath::Lerp(.32f, .82f, StackNorm));
 
     const float PierceParam = bPierce ? 1.0f : 0.0f;
-    const float AdsAlpha = Char->IsLocallyControlled() ? FMath::Clamp(Char->GetWeaponADSFactor(), 0.f, 1.f) : 0.f;
     const float AdsDim1P = FMath::Lerp(1.0f, 0.62f, AdsAlpha);
 
     bool bAnyVisual = false;
     if (Char->IsLocallyControlled() && Char->bInventoryWeaponReady && HK416HeavyHydraulic::InstalledOn(Char->AKMViewmodel))
     {
-        PushParametersToMesh(Char->AKMViewmodel, FirstPersonCache, CurrentHeatGlow, PierceParam, AdsDim1P, PistonStrokeCM);
+        PushParametersToMesh(Char->AKMViewmodel, FirstPersonCache, CurrentHeatGlow, PierceParam,
+                             FLinearColor(StackNorm, Phase, Flash, AdsDim1P), CurrentTravelCM);
         bAnyVisual = true;
     }
 
@@ -1075,17 +1411,22 @@ void UHK416HeavyHydraulicComponent::TickComponent(float DeltaTime, ELevelTick Ti
         USkeletalMeshComponent* WM = CachedWorldMeshes[i].Get();
         if (IsValid(WM) && HK416HeavyHydraulic::InstalledOn(WM))
         {
-            PushParametersToMesh(WM, ThirdPersonCaches[i], CurrentHeatGlow, PierceParam, 1.0f, PistonStrokeCM);
+            PushParametersToMesh(WM, ThirdPersonCaches[i], CurrentHeatGlow, PierceParam,
+                                 FLinearColor(StackNorm, Phase, Flash, 1.f), CurrentTravelCM);
             bAnyVisual = true;
         }
     }
 
+    if (bIdleEnabled && bAnyVisual && (StackNorm>0.f || bPierce)) WarmTrailPool();
+    UpdateSteam(DeltaTime, AdsAlpha, bPierce);
     UpdateBeams(DeltaTime, AdsAlpha);
 
     const bool bNeedAuthTick = Char->HasAuthority() && (State.HeavyPierceEndServerTime > Now || State.StabilizeStacks > 0);
     const bool bTransient = bPierce || CurrentHeatGlow > 0.005f || ShotHeatKick > 0.005f
-        || PistonStrokeCM > 0.005f || FMath::Abs(PistonVelocity) > 0.05f || HasActiveBeams();
-    if (!bNeedAuthTick && !bTransient && !(bAnyVisual && (bPierce || StabilizeStacks() > 0)))
+        || Age < .19f || VentAge < SteamWindowSeconds || bSteamEmitting || HasActiveBeams();
+    // Keep the existing presentation tick alive at zero stacks, but only as
+    // long as an equipped mesh needs it. No idle work on the dedicated server.
+    if (!bNeedAuthTick && !bTransient && !(bAnyVisual && bIdleEnabled))
         SetComponentTickEnabled(false);
 }
 
@@ -1095,10 +1436,7 @@ void UHK416HeavyHydraulicComponent::HandleOwnerDeath()
     LocalPredictedPierceUntil = 0.;
     LocalPredictedPendingUntil = 0.;
     bLocalPredictedCuePlayed = false;
-    CurrentHeatGlow = 0.f;
-    ShotHeatKick = 0.f;
-    PistonStrokeCM = 0.f;
-    PistonVelocity = 0.f;
+    ResetHydraulicPresentation();
 
     if (Char && Char->HasAuthority())
     {
@@ -1118,7 +1456,6 @@ void UHK416HeavyHydraulicComponent::HandleOwnerDeath()
     }
 
     HideAllBeams();
-    FirstPersonCache = FHK416HeavyHydraulicMIDCache();
     ThirdPersonCaches.Reset();
     CachedWorldMeshes.Reset();
     NotifyStatusTilesIfChanged(true);
@@ -1127,7 +1464,11 @@ void UHK416HeavyHydraulicComponent::HandleOwnerDeath()
 
 void UHK416HeavyHydraulicComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    ResetHydraulicPresentation();
     HideAllBeams();
+    for (const auto& Vent : SteamVents)
+        if (IsValid(Vent)) Vent->DestroyComponent();
+    SteamVents.Reset();
     Super::EndPlay(EndPlayReason);
 }
 

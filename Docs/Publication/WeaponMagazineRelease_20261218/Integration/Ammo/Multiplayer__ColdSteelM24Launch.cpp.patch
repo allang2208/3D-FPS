@@ -1,0 +1,36 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelM24Launch.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelM24Launch.cpp
+@@ -8,13 +8,21 @@
+ #include "../Weapons/HK416SilentHunterPulseComponent.h"
+ #include "Engine/World.h"
+ #include "HAL/IConsoleManager.h"
++#include "Misc/ScopeExit.h"
+ 
+ // Keep the existing reliable RPC shared by the three sniper definitions.
+ void AColdSteelPlayerState::ServerRememberM24Launch_Implementation(APawn* SourcePawn,const FString& Instance,uint32 Sequence,int32 Rounds)
+ {
+     auto* Shooter=Cast<AFPSGAMECharacter>(GetPawn());
+-    if(!HasAuthority()||!Shooter||SourcePawn!=Shooter||!ShadowModel||!Sequence||HasAuthorityConsumableReservation(Shooter))return;
+-    if(LastM24LaunchSequence&&int32(Sequence-LastM24LaunchSequence)<=0)return;
++    if(!HasAuthority()||!Shooter||SourcePawn!=Shooter||!ShadowModel||!Sequence)return;
++    if(GenericLaunchPawn.Get()!=Shooter)
++    {GenericLaunches.Reset();GenericLaunchPawn=Shooter;LastGenericLaunchSequence=0;GenericLaunchReadyAt=0.;GenericLaunchTokenAt=0.;GenericLaunchTokens=6.f;}
++    if(LastGenericLaunchSequence&&int32(Sequence-LastGenericLaunchSequence)<=0)return;
++    TickPistolAuthority();
++    LastGenericLaunchSequence=Sequence;
++    ON_SCOPE_EXIT { SendGenericMagazine(Instance,Sequence); };
++    if(HasAuthorityConsumableReservation(Shooter))return;
++    if(const auto* Reload=PistolReloads.Find(Instance);Reload && Reload->Active)return;
+     const auto* Gun=ShadowModel->Equipped();
+     if(!Gun||!SniperSuppressorAssets::SupportsZhiming(Gun->Definition)||Gun->Definition!=Shooter->ActiveInventoryWeaponDefinition||Gun->InstanceId!=Instance||Instance!=Shooter->ActiveInventoryWeapon)return;
+     if(const auto* Health=Shooter->FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead())return;
+@@ -29,6 +37,9 @@
+         if(Old.Item.InstanceId==Instance&&Now-Old.At+.05<Old.Interval)return;
+     }
+     if(M24Launches.Num()>=64)return;
++    const FColdSteelItem Fired=*Gun;
++    if(!DebitMagazineLaunch(Fired,Rounds,Sequence))return;
++    Gun=&Fired;
+     LastM24LaunchSequence=Sequence;
+     auto& Launch=M24Launches.Add(Sequence);
+     Launch.Item=*Gun;Launch.Pawn=Shooter;Launch.Rounds=Rounds;Launch.At=Now;

@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "PolymerMagazine.h"
 #include "../Weapons/PojunGrip.h"
 #include "RSH12OpticAssets.h"
 #include "TacticalDeviceVariants.h"
@@ -17,6 +18,7 @@
 #include "M4FrostArcane.h"
 #include "M4EnergyAccelerator.h"
 #include "HK416SilentHunter.h"
+#include "QBZ191Obsidian.h"
 #include "HK416HeavyHydraulic.h"
 #include "M16DawnVerdict.h"
 #include "ASH12Eclipse.h"
@@ -31,6 +33,13 @@ inline bool IsSharedSpecialBowstring(const FString& Slot,const FString& Id)
 }
 inline EGunsmithModificationTier Tier(const FString& Weapon,const FString& SlotKey,const FString& Id)
 {
+    if(SlotKey==TEXT("magazine")&&PolymerMagazine::Supports(Weapon)&&PolymerMagazine::IsOption(Id))
+        return EGunsmithModificationTier::Special;
+    if(Weapon==QBZ191Obsidian::Weapon)
+    {
+        if(SlotKey==TEXT("body")&&(Id==QBZ191Obsidian::Id||Id==QBZ191Argent::Id))return EGunsmithModificationTier::Legendary;
+        if(QBZ191Obsidian::IsPiece(SlotKey,Id)||QBZ191Argent::IsPiece(SlotKey,Id))return EGunsmithModificationTier::Special;
+    }
     if (Weapon == ASH12Eclipse::Weapon && SlotKey == ASH12Eclipse::Slot && (Id == ASH12Eclipse::Id || Id == ASH12Eclipse::RoseId))
         return EGunsmithModificationTier::Legendary;
     if (Weapon == AKMRedRidge::Weapon && SlotKey == AKMRedRidge::Slot && (Id == AKMRedRidge::Id || Id == AKMBlackFalcon::Id))

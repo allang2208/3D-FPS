@@ -45,6 +45,9 @@ public:
     static void PoseSparrowPresentation(AFPSGAMECharacter* Pawn,int32 Phase,bool Muted);
     static bool CheckSparrowPresentation(AFPSGAMECharacter* Pawn,int32 Phase,bool Expired,TSharedPtr<class FJsonObject> Row);
     bool TickPistolPresentation(float Delta);
+    bool TickGenericAmmo(float Delta);
+    UFUNCTION(Client,Reliable) void ClientMagazineSetup(int32 Phase,const FString& Instance);
+    UFUNCTION(Server,Reliable) void ServerMagazineResult(int32 Phase,int32 Count,int32 VirtualCount,int64 Reserve,const FString& Ammo,bool OK);
     bool TickPistolAmmo(float Delta);
     bool TickMealReceipt(float Delta);
     void SetupMealReceipt(int32 Phase,const FString& Session);
@@ -93,6 +96,7 @@ private:
     bool TickPistolPresentation(float Delta);
     bool TickPistolAmmo(float Delta);
     bool TickMealReceipt(float Delta);
+    bool TickGenericAmmo(float Delta);
     int32 PresentationConnections=0;
     bool bPresentationPassed=true;
     TArray<TSharedPtr<FJsonValue>> PresentationHistory;

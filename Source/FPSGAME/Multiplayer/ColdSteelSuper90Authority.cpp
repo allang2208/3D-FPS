@@ -195,7 +195,7 @@ void AColdSteelPlayerState::ServerSuper90Reload_Implementation(uint32 Sequence,c
     FSuper90ServerReload R;R.Pawn=Pawn;R.Weapon=Weapon;R.Ammo=Ammo;R.Started=GetWorld()->GetTimeSeconds();
     R.CycleOnly=!Switch&&WeaponReloadStages::NeedsCycle(*Gun);
     R.Empty=Switch||R.CycleOnly||Gun->Magazine==0;R.Loader=Pawn->bSuper90LoaderInstalled;
-    const int32 Available=Switch?int32(FMath::Min<int64>(Pawn->MagazineCapacity,ShadowModel->PouchCount(Ammo))):
+    const int32 Available=Switch&&Pawn->HasInfiniteReserveAmmoFor(Ammo)?Pawn->MagazineCapacity:Switch?int32(FMath::Min<int64>(Pawn->MagazineCapacity,ShadowModel->PouchCount(Ammo))):
         Pawn->HasInfiniteReserveAmmo()?Pawn->MagazineCapacity:ShadowModel->AmmoCount();
     R.Count=R.CycleOnly?0:FMath::Min(Pawn->MagazineCapacity-(Switch?0:Gun->Magazine),Available);
     if(R.Loader)R.Count=FMath::Min(R.Count,Super90SpeedloaderAssets::Capacity);
@@ -305,7 +305,8 @@ bool AColdSteelPlayerState::RebaseSuper90Upload(FColdSteelProfile& Incoming,cons
     for(int32 I=0;I<3;++I)
     {
         auto& Count=Incoming.AmmoPouch.FindOrAdd(Super90Net::AmmoIds[I]);
-        Count=KeepServerPouch?Previous.AmmoPouch.FindRef(Super90Net::AmmoIds[I]):FMath::Clamp<int64>(Count+Super90PouchDelta[I]-(*Base)[I],0,ColdSteelAmmo::MaxCount);
+        // Tube and Saiga magazines now both spend from the same server pouch.
+        Count=Previous.AmmoPouch.FindRef(Super90Net::AmmoIds[I]);
     }
     const auto* Gunsmith=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
     TMap<FString,int64> ResizeRefunds;bool Resized=false;

@@ -1,5 +1,7 @@
 # FPSGAME 制作目录与功能索引
 
+HK416 双传说、191 两套传说和 191/201 透明弹匣、普通骨架枪托及枪械服务端弹药账本的配置、恢复位置与测试边界见[枪械整理和联机记录](../Publication/WeaponMagazineRelease_20261218/README.md)。
+
 丘陵道路升级（`RoadVerge-R58`）与村庄全境封锁 3A 翻新、路灯单件化、收尾联机/资产加固、废案清退及技能沉淀见[丘陵道路与村庄翻新收尾记录](../Publication/HillsRoadVillageCloseout_20261217/README.md)。
 
 ASH-12 蚀日与蔷薇线的枪身、配件、空仓动作、联机效果及 C 版跳弹声音见[双传说发布与恢复记录](../Publication/ASH12LegendaryPublish_20261217/README.md)。

@@ -1,4 +1,5 @@
 #include "M4GunsmithWidget.h"
+#include "../Weapons/PolymerMagazine.h"
 #include "ColdSteelMeleePreview.h"
 #include "../Weapons/Bow/BowAssembly.h"
 #include "../FPSGAMECharacter.h"
@@ -8,6 +9,7 @@
 #include "../Weapons/A762EMRail.h"
 #include "../Weapons/M4FrostArcane.h"
 #include "../Weapons/HK416SilentHunter.h"
+#include "../Weapons/QBZ191Obsidian.h"
 #include "../Weapons/M16DawnVerdict.h"
 #include "../Weapons/ASH12Eclipse.h"
 #include "../Weapons/M16AstralOrrery.h"
@@ -34,6 +36,7 @@ void UM4GunsmithWidget::SetStandaloneItem(const FColdSteelItem& Item)
     const auto Parts=bUseDraft?G->Draft():G->Installed(Item);
     TArray<FString> Names;Parts.GetKeys(Names);Names.Sort();
     FString Key=Item.InstanceId+TEXT("|")+Item.Definition;for(const auto& N:Names)Key+=TEXT("|")+N+TEXT("=")+Parts[N];
+    if(PolymerMagazine::IsOption(Parts.FindRef(TEXT("magazine"))))Key+=FString::Printf(TEXT("|polymer=%d"),static_cast<int32>(Item.Magazine));
     if(Key==StandaloneKey&&StandaloneRig)return;
     const bool bSameWeapon=StandaloneRig!=nullptr&&StandaloneKey.StartsWith(Item.InstanceId+TEXT("|")+Item.Definition);
     InitializePreview();if(!Studio)return;
@@ -52,6 +55,7 @@ void UM4GunsmithWidget::SetStandaloneItem(const FColdSteelItem& Item)
     A762EMRail::Apply(Rig->AKMViewmodel,Parts.FindRef(A762EMRail::Slot));
     M4FrostArcane::Apply(Rig->AKMViewmodel,Parts.FindRef(M4FrostArcane::Slot));
     HK416SilentHunter::Apply(Rig->AKMViewmodel,Parts.FindRef(HK416SilentHunter::Slot));
+    if(Item.Definition==QBZ191Obsidian::Weapon && QBZ191Obsidian::Apply(Rig->AKMViewmodel,Parts))Rig->InitializeFoldingSights();
     if(Item.Definition==ASH12Eclipse::Weapon)ASH12Eclipse::Apply(Rig->AKMViewmodel,Parts);
     M16DawnVerdict::Apply(Rig->AKMViewmodel,Parts.FindRef(M16DawnVerdict::Slot));
     if(auto* Astral=Rig->FindComponentByClass<UM16AstralOrreryComponent>())
@@ -59,6 +63,7 @@ void UM4GunsmithWidget::SetStandaloneItem(const FColdSteelItem& Item)
     Rig->SetGunsmithHandstop(Parts.FindRef(Item.Definition==TEXT("ue_m24")?TEXT("body"):TEXT("underbarrel")));
     Rig->SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));Rig->SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));Rig->SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));Rig->SetGunsmithStock(Parts.FindRef(TEXT("stock")));Rig->SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),G->Weapon(Item.Definition),Parts.FindRef(TEXT("grip_body")));Rig->SetGunsmithTactical(Parts.FindRef(TEXT("tactical")),Parts.FindRef(TEXT("tactical_secondary")));Rig->UpdateFoldingSights(1.f);
     Rig->SetGunsmithBipod(Parts.FindRef(TEXT("bipod")));
+    PolymerMagazine::Show(Rig->LargeDrum,Item.Magazine);
     StandaloneKey=Key;StandaloneParts=Parts;PreviewBoundsCache.Empty();
     if(bSameWeapon){PoseStandalone();PreviewMotion=1.f;CaptureAccumulator=1.f;}
     else SetSidePreview(true);

@@ -1,0 +1,11 @@
+--- a/Source/FPSGAME/Items/ModificationPlans.cpp
++++ b/Source/FPSGAME/Items/ModificationPlans.cpp
+@@ -266,6 +266,8 @@
+     const FString NormSlot = NormalizeSlot(SlotKey);
+     // A standard shared scroll must still work without the legendary body.
+     // Preserve its existing grant to owners of the Obsidian set on the 191.
++    if(WeaponDef==QBZ191Obsidian::Weapon&&QBZ191Argent::IsPiece(NormSlot,OptionId)
++        &&Knows(Model,WeaponDef,TEXT("body"),QBZ191Argent::Id))return true;
+     if(WeaponDef==QBZ191Obsidian::Weapon&&QBZ191Obsidian::IsPiece(NormSlot,OptionId)
+         &&Knows(Model,WeaponDef,TEXT("body"),QBZ191Obsidian::Id))return true;
+     // Apply the bundle to existing folios too. An older standalone scroll never grants the body.

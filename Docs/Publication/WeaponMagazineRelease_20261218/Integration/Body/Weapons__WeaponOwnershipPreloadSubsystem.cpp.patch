@@ -1,0 +1,62 @@
+--- a/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
++++ b/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
+@@ -17,6 +17,8 @@
+ #include "M4EnergyAccelerator.h"
+ #include "HK416SilentHunter.h"
+ #include "QBZ191Obsidian.h"
++#include "QBZ191Attachments.h"
++#include "SkeletonFamily.h"
+ #include "HK416HeavyHydraulic.h"
+ #include "M16DawnVerdict.h"
+ #include "ASH12Eclipse.h"
+@@ -511,6 +513,11 @@
+             for(const TCHAR* Contact:ASH12MotionAudio::Contacts)
+                 AddNormalizedPath(OutPaths,ASH12MotionAudio::Path(Contact));
+         const FString Body = Installed.FindRef(TEXT("body"));
++        if(Installed.FindRef(TEXT("stock"))==TEXT("skeleton"))
++        {
++            const FString FramePath=SkeletonFamily::Path(Item.Definition,Body);
++            if(!FramePath.IsEmpty())AddNormalizedPath(OutPaths,FramePath);
++        }
+         const FString MagVisual=Installed.FindRef(TEXT("magazine"));
+         if(Item.Definition==ASH12Eclipse::Weapon)
+         {
+@@ -523,6 +530,19 @@
+             AddNormalizedPath(OutPaths,PolymerMagazine::MeshPath(Item.Definition==TEXT("ue_lmg201"),MagVisual==PolymerMagazine::Extended));
+         if(Item.Definition==QBZ191Obsidian::Weapon)
+         {
++            if(Installed.FindRef(TEXT("stock"))==TEXT("skeleton"))
++                AddNormalizedPath(OutPaths,QBZ191Attachments::SkeletonMesh);
++            const bool ArgentBody=Body==QBZ191Argent::Id;
++            if(ArgentBody)
++            {
++                AddNormalizedPath(OutPaths,QBZ191Argent::Mesh);
++                AddNormalizedPath(OutPaths,QBZ191Argent::Path(TEXT("Rear")));
++                AddNormalizedPath(OutPaths,QBZ191Argent::Path(TEXT("Front")));
++                AddNormalizedPath(OutPaths,QBZ191Argent::Steam);
++            }
++            for(const auto& Pair:Installed)
++                if(QBZ191Argent::IsPiece(Pair.Key,Pair.Value))
++                    AddNormalizedPath(OutPaths,QBZ191Argent::PartPath(Pair.Value,ArgentBody));
+             const bool ObsidianBody=Body==QBZ191Obsidian::Id;
+             if(ObsidianBody)
+             {
+@@ -625,6 +645,7 @@
+                 AddNormalizedPath(OutPaths, HK416HeavyHydraulic::MeshPath);
+                 AddNormalizedPath(OutPaths, HK416HeavyHydraulic::BeamMeshPath);
+                 AddNormalizedPath(OutPaths, HK416HeavyHydraulic::BeamMatPath);
++                AddNormalizedPath(OutPaths, HK416HeavyHydraulic::SteamSystemPath);
+                 AddNormalizedPath(OutPaths, HK416HeavyHydraulic::MeleeHitSoundPath);
+                 AddNormalizedPath(OutPaths, HK416HeavyHydraulic::HeavyModeCueSoundPath);
+                 if (Installed.FindRef(TEXT("stock")) == LegendaryTacticalStock::Part)
+@@ -726,7 +747,9 @@
+                 AddNormalizedPath(OutPaths, AKMRedRidge::MeshPath);
+                 AddNormalizedPath(OutPaths, AKMRedRidge::FoldedMeshPath);
+                 const FString Stock = Installed.FindRef(TEXT("stock"));
+-                if (const TCHAR* PlateFree = AKMRedRidge::PlateFreeStockPath(Stock))
++                if (Stock==TEXT("skeleton"))
++                    AddNormalizedPath(OutPaths,SkeletonFamily::Path(Item.Definition,Body));
++                else if (const TCHAR* PlateFree = AKMRedRidge::PlateFreeStockPath(Stock))
+                     AddNormalizedPath(OutPaths, PlateFree);
+                 else
+                     AddNormalizedPath(OutPaths, AKMRedRidge::FactoryStockPath);

@@ -1,4 +1,7 @@
 #include "FPSGAMECharacter.h"
+#include "Weapons/QBZ191HeatComponent.h"
+#include "Weapons/QBZ191VentComponent.h"
+#include "Weapons/PolymerMagazine.h"
 #include "WorldGeneration/VillageOilCarry.h"
 #include "Movement/FPSCharacterMovementComponent.h"
 #include "Movement/FPSFurnitureRestComponent.h"
@@ -12,6 +15,11 @@
 #include "Weapons/A762Amethyst.h"
 #include "Weapons/A762AmethystComponent.h"
 #include "Weapons/ASH12EclipseComponent.h"
+#include "Weapons/HK416SilentHunter.h"
+#include "Weapons/QBZ191Obsidian.h"
+#include "Weapons/HK416HeavyHydraulic.h"
+#include "Weapons/HK416HeavyHydraulicComponent.h"
+#include "Weapons/HK416SilentHunterPulseComponent.h"
 #include "Weapons/ASH12Eclipse.h"
 #include "Weapons/AKMGunShieldComponent.h"
 #include "Weapons/FPSMeleeLightningComponent.h"
@@ -82,6 +90,12 @@ void AFPSGAMECharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 
 void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FString>& Parts)
 {
+    // A newly created viewmodel can have the same equipment recipe as the
+    // previous one. Check the displayed body too before reusing the cache.
+    const bool bHK = IsHK416Weapon() && bInventoryWeaponReady;
+    const bool bWantsHydraulic = bHK && Parts.FindRef(HK416HeavyHydraulic::Slot) == HK416HeavyHydraulic::Id;
+    const bool bRepairHK = bHK && bWeaponVisualPartsApplied
+        && (bWantsHydraulic != HK416HeavyHydraulic::InstalledOn(AKMViewmodel));
     const bool bASH = bUseASH12 && bInventoryWeaponReady;
     const auto HasASHBody = [&]()
     {
@@ -91,13 +105,21 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
         return !ASH12Eclipse::CustomOn(AKMViewmodel);
     };
     const bool bRepairASH = bASH && bWeaponVisualPartsApplied && !HasASHBody();
-    if(!bRepairASH && bWeaponVisualPartsApplied && AppliedWeaponVisualParts.OrderIndependentCompareEqual(Parts))return;
+    const bool bQBZ=bUseQBZ191&&bInventoryWeaponReady;
+    const bool bRepairQBZ=bQBZ && !QBZ191Obsidian::MatchesBody(AKMViewmodel,Parts.FindRef(TEXT("body")));
+    if(!bRepairHK && !bRepairASH && !bRepairQBZ && bWeaponVisualPartsApplied && AppliedWeaponVisualParts.OrderIndependentCompareEqual(Parts))return;
     const auto Changed=[&](const TCHAR* Slot)
     {
-        return bRepairASH || !bWeaponVisualPartsApplied || Parts.FindRef(Slot)!=AppliedWeaponVisualParts.FindRef(Slot);
+        return bRepairQBZ || bRepairHK || bRepairASH || !bWeaponVisualPartsApplied || Parts.FindRef(Slot)!=AppliedWeaponVisualParts.FindRef(Slot);
     };
     const bool bBodyChanged=Changed(AKMRedRidge::Slot);
     const bool bASHMountsChanged=bASH && bBodyChanged;
+    const bool bQBZMountsChanged=bQBZ&&bBodyChanged;
+    if(bQBZMountsChanged)
+    {
+        if(QBZ191Obsidian::Apply(AKMViewmodel,Parts))InitializeFoldingSights();
+        bSightCalibrated=false;
+    }
     if(bASH)
     {
         ASH12Eclipse::Apply(AKMViewmodel,Parts);
@@ -106,6 +128,7 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
     const bool bAkmMountsChanged=bBodyChanged && ActiveInventoryWeaponDefinition==AKMRedRidge::Weapon;
     if(bBodyChanged)
     {
+        if(bHK)HK416SilentHunter::Apply(AKMViewmodel,Parts.FindRef(HK416SilentHunter::Slot));
         AKMBodyExterior::Apply(AKMViewmodel,Parts.FindRef(AKMRedRidge::Slot));
         A762EMRail::Apply(AKMViewmodel,Parts.FindRef(A762EMRail::Slot));
         if(ActiveInventoryWeaponDefinition==A762EMRail::Weapon)
@@ -120,15 +143,16 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
             if(auto* GS=FindComponentByClass<UAKMGunShieldComponent>())GS->NotifyWorldWeaponChanged();
         }
     }
-    if(bAkmMountsChanged)bSightCalibrated=false;
-    if(bASHMountsChanged||bAkmMountsChanged || Changed(TEXT("optic")))SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));
-    if(bASHMountsChanged||Changed(TEXT("magazine")))SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));
-    if(bASHMountsChanged||bAkmMountsChanged||Changed(TEXT("muzzle")))SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));
-    if(bASHMountsChanged||bAkmMountsChanged||Changed(IsM24Weapon()?TEXT("body"):TEXT("underbarrel")))SetGunsmithHandstop(Parts.FindRef(IsM24Weapon()?TEXT("body"):TEXT("underbarrel")));
+    const bool NewReceiver=bQBZMountsChanged || (bHK && bBodyChanged);
+    if(NewReceiver||bAkmMountsChanged)bSightCalibrated=false;
+    if(NewReceiver||bASHMountsChanged||bAkmMountsChanged || Changed(TEXT("optic")))SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));
+    if(NewReceiver||bASHMountsChanged||Changed(TEXT("magazine")))SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));
+    if(NewReceiver||bASHMountsChanged||bAkmMountsChanged||Changed(TEXT("muzzle")))SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));
+    if(NewReceiver||bASHMountsChanged||bAkmMountsChanged||Changed(IsM24Weapon()?TEXT("body"):TEXT("underbarrel")))SetGunsmithHandstop(Parts.FindRef(IsM24Weapon()?TEXT("body"):TEXT("underbarrel")));
     if(Changed(TEXT("bipod")))SetGunsmithBipod(Parts.FindRef(TEXT("bipod")));
     if(IsM24Weapon()&&Changed(TEXT("bolt")))M24Attachments::SetBoltMaterial(AKMViewmodel,Parts.FindRef(TEXT("bolt")));
-    if(bASHMountsChanged||bAkmMountsChanged||Changed(TEXT("stock"))||(IsM24Weapon()&&bBodyChanged))SetGunsmithStock(Parts.FindRef(TEXT("stock")));
-    if(bAkmMountsChanged||Changed(TEXT("reargrip"))||Changed(TEXT("grip_body"))||(IsM24Weapon()&&(Changed(TEXT("stock"))||Changed(TEXT("body")))))SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),nullptr,Parts.FindRef(TEXT("grip_body")));
+    if(NewReceiver||(bBodyChanged&&Parts.FindRef(TEXT("stock"))==TEXT("skeleton"))||bASHMountsChanged||bAkmMountsChanged||Changed(TEXT("stock"))||(IsM24Weapon()&&bBodyChanged))SetGunsmithStock(Parts.FindRef(TEXT("stock")));
+    if(NewReceiver||bAkmMountsChanged||Changed(TEXT("reargrip"))||Changed(TEXT("grip_body"))||(IsM24Weapon()&&(Changed(TEXT("stock"))||Changed(TEXT("body")))))SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),nullptr,Parts.FindRef(TEXT("grip_body")));
     // AKM rail seats follow its body (modern chassis rails vs factory handguard).
     if(bASHMountsChanged||Changed(TEXT("tactical"))||Changed(TEXT("tactical_secondary"))||bAkmMountsChanged||(IsM24Weapon()&&Changed(TEXT("body"))))SetGunsmithTactical(Parts.FindRef(TEXT("tactical")),Parts.FindRef(TEXT("tactical_secondary")));
     if(Changed(TEXT("reload_device")))SetSuper90Speedloader(IsTubeShotgunWeapon()&&Parts.FindRef(TEXT("reload_device"))==Super90SpeedloaderAssets::Id);
@@ -181,6 +205,8 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
     if(auto* Pendant=FindComponentByClass<UKukriDecisiveComponent>())Pendant->Configure(Profile);
     if(auto* Rune=FindComponentByClass<UJingangRuneComponent>())Rune->Configure(Profile);
     if(auto* Am=FindComponentByClass<UA762AmethystComponent>())Am->Configure(Profile);
+    if(auto* SHPulse=FindComponentByClass<UHK416SilentHunterPulseComponent>())SHPulse->Configure(Profile);
+    if(auto* HeavyHyd=FindComponentByClass<UHK416HeavyHydraulicComponent>())HeavyHyd->Configure(Profile);
     if(auto* GS=FindComponentByClass<UAKMGunShieldComponent>())GS->Configure(Profile);
     const auto* I=Profile->ActiveFirearm();const FString Id=I?I->InstanceId:TEXT("");
     const FString Definition=I?I->Definition:TEXT("");
@@ -195,6 +221,10 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
     const bool ChangedWeapon=ActiveInventoryWeapon!=Id||ActiveInventoryWeaponDefinition!=Definition
         ||WasWeaponReady!=bInventoryWeaponReady||ChangedDual||ActiveProductionToolInstance!=ToolId;
     auto P=Profile->Snapshot();
+    if(ChangedWeapon && IsLocallyControlled() && GetNetMode()==NM_Client)
+        if(auto* PS=GetPlayerState<AColdSteelPlayerState>(); PS && !Tool && Profile->Equipped() &&
+            (PS->UsesMagazineAuthority(ActiveInventoryWeapon) || (I&&PS->UsesMagazineAuthority(I->InstanceId))))
+            PS->SelectMagazineWeapon(Profile->Equipped()->InstanceId,P.ActiveWeaponSlot);
     const auto* Consumable=FindComponentByClass<UFPSPotionUseComponent>();
     if(ChangedWeapon || (Consumable && Consumable->EquippedHandsChanged(*Profile,P.ActiveWeaponSlot)))
     {
@@ -277,18 +307,24 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
     BurstShotCount=1;BurstRecoverySeconds=0.f;
     ReloadDuration=Defaults->ReloadDuration;EmptyReloadDuration=Defaults->EmptyReloadDuration;
     bool bEclipseBody=false;
+    bool bSpiralBody=false;
+    bool bArgentBody=false;
     const bool HadStabilityGrip = bStabilityGripInstalled;
     bStabilityGripInstalled = false;
     if(auto* Gunsmith=GetGameInstance()->GetSubsystem<UGunsmithSystem>())
     {
         const auto Parts=I?Gunsmith->Installed(*I):FGunsmithParts();
         bEclipseBody=I && ASH12Eclipse::IsSelected(I->Definition,Parts);
+        bSpiralBody=I&&bInventoryWeaponReady&&UQBZ191HeatComponent::Selected(I->Definition,Parts);
+        bArgentBody=I&&bInventoryWeaponReady&&UQBZ191VentComponent::Selected(I->Definition,Parts);
         bStabilityGripInstalled = I && LMGStabilityGrip::Supports(I->Definition)
             && Parts.FindRef(TEXT("underbarrel")) == LMGStabilityGrip::Id;
         // Ballistics use the committed equipment, never the local workbench's
         // preview. Cache once per profile publication on owner and authority.
         if(I&&IsShotgunWeapon())ShotgunPelletSpreadMultiplier=float(Gunsmith->PelletSpreadMultiplier(I->Definition,Parts));
         bShotgunDuckbillInstalled=I&&(IsSuper90Weapon()||IsSaiga12KWeapon())&&Parts.FindRef(TEXT("muzzle"))==ShotgunDuckbillAssets::Part;
+        bHK416SilentHunterInstalled=I&&HK416SilentHunter::IsInstalledParts(I->Definition,Parts);
+        bHK416HeavyHydraulicInstalled=I&&HK416HeavyHydraulic::IsInstalledParts(I->Definition,Parts);
         bSelectableAutoTrigger=I&&FullAutoTrigger::Installed(I->Definition,Parts);
         bAutomaticTrigger=I&&FullAutoTrigger::Automatic(*I,bSelectableAutoTrigger);
         // Gameplay transactions can refresh stats while the gunsmith is open;
@@ -330,6 +366,10 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
         bFireHeld=bPistolShotPending=false;
     if(auto* Solar=FindComponentByClass<UASH12EclipseComponent>())
         Solar->Equip(bEclipseBody?I->InstanceId:FString());
+    if(auto* SpiralHeat=FindComponentByClass<UQBZ191HeatComponent>())
+        SpiralHeat->Equip(bSpiralBody?I->InstanceId:FString());
+    if(auto* Vent=FindComponentByClass<UQBZ191VentComponent>())
+        Vent->Equip(bArgentBody?I->InstanceId:FString());
     // Rebuild from weapon/attachment values on each publication; never compound
     // the passive bonus into the previous duration. Active action clocks stay fixed.
     ReloadDuration=ColdSteelWeaponStats::Reload(I,Profile,ReloadDuration);
@@ -345,6 +385,7 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
                    :Defaults->DamagePerShot+Profile->Derived(TEXT("atk"));
     const bool HasNoAmmo=I&&(ColdSteelInventory::IsMeleeWeapon(*I)||ColdSteelInventory::IsStaff(*I));
     MagazineAmmo=I&&!HasNoAmmo?FMath::Clamp(I->Magazine,0,MagazineCapacity):0;
+    if(PolymerMagazine::IsOption(MagazineAttachmentId))PolymerMagazine::Show(LargeDrum,MagazineAmmo);
     ReserveAmmo=HasNoAmmo?0:Profile->AmmoCount();
     if(RuneSword && RuneSword->IsEquipped())
     {DamagePerShot=RuneSword->EquippedDamage();FireInterval=RuneSword->AttackSeconds();MagazineCapacity=0;ReloadDuration=EmptyReloadDuration=0;}
@@ -374,6 +415,18 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
         if(ResumePistolAim)AimPressed();
         if(ResumePistolFire)FirePressed();
     }
+}
+void AFPSGAMECharacter::SyncAmmoCountersFromProfile(const UColdSteelStatusModel* Profile)
+{
+    if(!HasActorBegunPlay() || !Profile || bResolvingActionInterrupt)return;
+    const auto* I=Profile->ActiveFirearm();
+    const bool HasNoAmmo=I&&(ColdSteelInventory::IsMeleeWeapon(*I)||ColdSteelInventory::IsStaff(*I));
+    MagazineAmmo=I&&!HasNoAmmo?FMath::Clamp(I->Magazine,0,MagazineCapacity):0;
+    if(PolymerMagazine::IsOption(MagazineAttachmentId))PolymerMagazine::Show(LargeDrum,MagazineAmmo);
+    ReserveAmmo=HasNoAmmo?0:Profile->AmmoCount();
+    if(RuneSword && RuneSword->IsEquipped())MagazineCapacity=0;
+    if(bUseDanWesson715 && I)
+        RevolverCaseCount=FMath::Clamp(static_cast<int32>(ColdSteelInventory::Number(*I,TEXT("revolver_case_count"),I->Magazine)),MagazineAmmo,MagazineCapacity);
 }
 void AFPSGAMECharacter::EndPlay(const EEndPlayReason::Type Reason)
 {

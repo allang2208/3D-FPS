@@ -1,4 +1,5 @@
 #include "FPSPlayerBodyComponent.h"
+#include "../Weapons/PolymerMagazine.h"
 #include "../Weapons/WeaponBipodDeploymentComponent.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
 #include "../FPSGAMECharacter.h"
@@ -80,6 +81,10 @@ FFPSBodyState UFPSPlayerBodyComponent::SampleLocalState() const
         }
         if(Action!=EFPSBodyAction::None)Timed(Action,Pawn->WeaponStateElapsed,Pawn->WeaponStateDuration);
     }
+    // Long guns do not use the revolver cylinder state. Reuse only the
+    // right-hand presentation byte, never a replicated gameplay ammo field.
+    if(PolymerMagazine::SupportsName(State.Weapon)&&PolymerMagazine::IsOption(Pawn->MagazineAttachmentId))
+        State.RightHand.LiveRounds=static_cast<uint8>(FMath::Clamp(Pawn->MagazineAmmo,0,PolymerMagazine::MaxVisible));
     if(State.bOffhandPistol&&Pawn->DualPistols)
     {
         if(State.bDual)State.Family=TEXT("Pistol");

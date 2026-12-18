@@ -1,4 +1,5 @@
 #include "Saiga12KAttachments.h"
+#include "QBZ191HeatComponent.h"
 #include "M24Attachments.h"
 #include "M249WeaponAssets.h"
 #include "LMG201WeaponAssets.h"
@@ -80,6 +81,24 @@ void AFPSGAMECharacter::SetGunsmithMuzzle(const FString& Variant)
         return;
     }
     ConfigureMuzzleAttachment(Variant);
+    // The V5 display offsets come from the same reference pose as the eight Blender collections.
+    if(bUseQBZ191 && AKMViewmodel)
+    {
+        const bool Black=QBZ191Obsidian::On(AKMViewmodel);
+        if(MuzzleAttachment)
+        {
+            if(Black&&!MuzzleVariant.IsEmpty())MuzzleAttachment->ComponentTags.AddUnique(UQBZ191HeatComponent::EndTag);
+            else MuzzleAttachment->ComponentTags.Remove(UQBZ191HeatComponent::EndTag);
+        }
+        if(auto* Heat=FindComponentByClass<UQBZ191HeatComponent>())Heat->RefreshArt();
+        const bool Showing=Black&&!MuzzleVariant.IsEmpty()&&MuzzleAttachment&&MuzzleAttachment->GetStaticMesh();
+        if(Showing&&Variant!=QBZ191Obsidian::Crown)
+            MuzzleAttachment->AddRelativeLocation(FVector(0,QBZ191Obsidian::DisplayOffset(Variant),0));
+        if(QBZ191Argent::On(AKMViewmodel) && MuzzleAttachment && !MuzzleVariant.IsEmpty() && MuzzleAttachment->GetStaticMesh())
+            MuzzleAttachment->AddRelativeLocation(FVector(0,QBZ191Argent::DisplayOffset(Variant),0));
+        QBZ191Obsidian::SetTrim(AKMViewmodel,Showing&&(Variant==TEXT("true")||Variant==TEXT("titanium_brake")||
+            Variant==TEXT("tactical_suppressor")||Variant==CommonHK416Parts::Suppressor));
+    }
 
     FVector SeatWorld;
     if (ActiveInventoryWeaponDefinition != AKMRedRidge::Weapon || !AKMRedRidge::VisualMuzzleSeat(AKMViewmodel, SeatWorld))
@@ -268,7 +287,7 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
             && ((AKMViewmodel && AKMViewmodel->GetSkeletalMeshAsset()) ? HK416SilentHunter::InstalledOn(AKMViewmodel) : bHK416SilentHunterInstalled);
         if (!bInventoryWeaponReady || bSilentHunterActive)
         { ConfigureMuzzleAttachment(TEXT("false")); return; }
-        if (!IsHK416Weapon() && MuzzleVariant == Variant && MuzzleAttachment && MuzzleAttachment->GetStaticMesh())
+        if (!IsHK416Weapon() && !bUseQBZ191 && MuzzleVariant == Variant && MuzzleAttachment && MuzzleAttachment->GetStaticMesh())
         { MuzzleAttachment->SetVisibility(true); return; }
         auto* SuppressorMesh = LoadObject<UStaticMesh>(nullptr, *CommonHK416Parts::MeshPath(ActiveInventoryWeaponDefinition, Variant));
         if (!SuppressorMesh) { UE_LOG(LogTemp, Error, TEXT("Multi-caliber suppressor: missing fitted part for %s"), *ActiveInventoryWeaponDefinition); return; }
@@ -325,7 +344,7 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
     if (bUseM1911) { SetM1911Muzzle(Variant); return; }
     const bool bASH12Tactical = bUseASH12 && Variant == TEXT("ash12_tactical_suppressor");
     const bool bASH12Brake = bUseASH12 && Variant == TEXT("ash12_tactical_brake");
-    const bool Valid=bASH12Tactical||bASH12Brake||Variant==TEXT("true")||Variant==TEXT("tactical_suppressor")||Variant==TEXT("brake")||Variant==TEXT("titanium_brake");
+    const bool Valid=(bUseQBZ191&&(Variant==QBZ191Obsidian::Crown||Variant==QBZ191Argent::Crown))||bASH12Tactical||bASH12Brake||Variant==TEXT("true")||Variant==TEXT("tactical_suppressor")||Variant==TEXT("brake")||Variant==TEXT("titanium_brake");
     const bool bPKM=PKMLowpolyWeaponAssets::Matches(AKMViewmodel);
     const bool bSVD=SVDWeaponAssets::Matches(AKMViewmodel);
     if (bSVD || A762WeaponAssets::Matches(AKMViewmodel) || bPKM || LMG201WeaponAssets::Matches(AKMViewmodel))
@@ -447,6 +466,19 @@ FTransform AFPSGAMECharacter::GetNativeMuzzleTransform(bool bVisual) const
         Anchor=MuzzleAttachment;
         Position=Anchor->GetComponentTransform().TransformPosition(MuzzleLocalTip);
         Forward=Anchor->GetComponentQuat().RotateVector(MuzzleLocalAxis);
+        if(!bVisual && bUseQBZ191)
+        {
+            if(MuzzleVariant==QBZ191Obsidian::Crown||MuzzleVariant==QBZ191Argent::Crown)
+            {
+                Position=AKMViewmodel->GetSocketLocation(TEXT("WPN_SOCKET_Muzzle"));
+                Forward=AKMViewmodel->GetSocketQuaternion(TEXT("WPN_SOCKET_Muzzle")).GetAxisY();
+                if(FVector::DotProduct(Forward,FirstPersonCamera->GetForwardVector())<0)Forward=-Forward;
+            }
+            else if(QBZ191Argent::On(AKMViewmodel))
+                Position-=AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformVector(FVector(0,QBZ191Argent::DisplayOffset(MuzzleVariant),0));
+            else if(QBZ191Obsidian::On(AKMViewmodel))
+                Position-=AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformVector(FVector(0,QBZ191Obsidian::DisplayOffset(MuzzleVariant),0));
+        }
         // Only the mesh was translated. Keep shot and clearance queries on
         // their original attachment outlet as the animated weapon moves.
         if (!bVisual && ActiveInventoryWeaponDefinition==AKMRedRidge::Weapon && AKMRedRidge::InstalledOn(AKMViewmodel))
@@ -478,6 +510,10 @@ FTransform AFPSGAMECharacter::GetNativeMuzzleTransform(bool bVisual) const
             Forward=AKMViewmodel->GetSocketQuaternion(TEXT("WPN_SOCKET_Muzzle")).GetAxisY();
             if(FVector::DotProduct(Forward,FirstPersonCamera->GetForwardVector())<0)Forward=-Forward;
         }
+        if(bVisual&&bUseQBZ191&&QBZ191Argent::On(AKMViewmodel))
+            Position+=AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformVector(FVector(0,QBZ191Argent::FactoryCapShift,0));
+        if(bVisual&&bUseQBZ191&&QBZ191Obsidian::On(AKMViewmodel))
+            Position+=AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformVector(FVector(0,QBZ191Obsidian::FactoryCapShift,0));
         // The long RoseLine shell is cosmetic. Follow the authored art frame for FX only.
         if(bVisual && bUseASH12 && ASH12Eclipse::RoseOn(AKMViewmodel))
         {

@@ -1,3 +1,8 @@
+#include "Weapons/QBZ191HeatComponent.h"
+#include "Weapons/QBZ191VentComponent.h"
+#include "Weapons/HK416HeavyHydraulicComponent.h"
+#include "Weapons/HK416HeavyHydraulic.h"
+#include "Weapons/HK416SilentHunterPulseComponent.h"
 #include "FPSGAMECharacter.h"
 #include "Movement/FPSFurnitureRestComponent.h"
 #include "Movement/HorseRiderComponent.h"
@@ -282,6 +287,10 @@ AFPSGAMECharacter::AFPSGAMECharacter(const FObjectInitializer& ObjectInitializer
     CreateDefaultSubobject<UJingangRuneComponent>(TEXT("JingangRuneEffects"));
     CreateDefaultSubobject<UA762AmethystComponent>(TEXT("A762AmethystEffects"));
     CreateDefaultSubobject<UASH12EclipseComponent>(TEXT("EclipseSolar"));
+    CreateDefaultSubobject<UHK416HeavyHydraulicComponent>(TEXT("HK416HeavyHydraulic"));
+    CreateDefaultSubobject<UHK416SilentHunterPulseComponent>(TEXT("HK416SilentHunterPulse"));
+    CreateDefaultSubobject<UQBZ191HeatComponent>(TEXT("SpiralHeat"));
+    CreateDefaultSubobject<UQBZ191VentComponent>(TEXT("ArgentVents"));
     CreateDefaultSubobject<UAKMGunShieldComponent>(TEXT("AKMGunShield"));
     RuneOrbBlades=CreateDefaultSubobject<URuneOrbBladesComponent>(TEXT("RuneOrbBlades"));
     Bow=CreateDefaultSubobject<UBowWeaponComponent>(TEXT("Bow"));
@@ -1404,6 +1413,13 @@ void AFPSGAMECharacter::ResumeAimAfterGuardBreak()
 
 void AFPSGAMECharacter::ReloadPressed()
 {
+    if(GetNetMode()==NM_Client)
+    {
+        const auto* AmmoPS=GetPlayerState<AColdSteelPlayerState>();
+        if(!AmmoPS || (AmmoPS->UsesMagazineAuthority(ActiveInventoryWeapon) &&
+           (!AmmoPS->IsPistolServerReady(ActiveInventoryWeapon)||AmmoPS->IsPistolReloadPending(ActiveInventoryWeapon))))return;
+    }
+
     if(UFPSPotionUseComponent::BlocksWeaponAttack(this))return;
     if(IsOffhandReloadTransition())return;
     InterruptWeaponInspection();
@@ -1446,7 +1462,7 @@ void AFPSGAMECharacter::ReloadPressed()
         const bool Switching=!PendingAmmoType.IsEmpty();
         RevolverReloadStartLive = Switching||ResumeCycle?0:MagazineAmmo;
         const int32 RetainedRounds = bRevolverSingleReload && !Switching ? MagazineAmmo : 0;
-        const int32 Available=Switching?int32(FMath::Min<int64>(MagazineCapacity,GetGameInstance()->GetSubsystem<UColdSteelStatusModel>()->PouchCount(PendingAmmoType))):HasInfiniteReserveAmmo()?MagazineCapacity:ReserveAmmo;
+        const int32 Available=Switching&&HasInfiniteReserveAmmoFor(PendingAmmoType)?MagazineCapacity:Switching?int32(FMath::Min<int64>(MagazineCapacity,GetGameInstance()->GetSubsystem<UColdSteelStatusModel>()->PouchCount(PendingAmmoType))):HasInfiniteReserveAmmo()?MagazineCapacity:ReserveAmmo;
         RevolverReloadCount = ResumeCycle?1:FMath::Min(MagazineCapacity - RetainedRounds, Available);
         RevolverReloadCommitted = 0;
         bRevolverCasesCleared = Switching||ResumeCycle;
@@ -2864,6 +2880,14 @@ double AFPSGAMECharacter::EffectiveFireInterval() const
 {
     const double Base = FMath::Max(0.001, static_cast<double>(FireInterval));
     const double Interval = Base * ColdSteelCombat::TurboIntervalMultiplier(TurboRampParams, TurboRampSeconds);
+    if(IsHK416Weapon() && UHK416HeavyHydraulicComponent::IsHeavyPierceActiveFor(this))
+        return HK416HeavyHydraulic::HeavyPierceFireInterval;
+    if(bUseQBZ191)
+    {
+        const auto* Heat=FindComponentByClass<UQBZ191HeatComponent>();
+        const auto* Vents=FindComponentByClass<UQBZ191VentComponent>();
+        return Interval*(Heat?Heat->IntervalScale(ActiveInventoryWeapon):1.)*(Vents?Vents->IntervalScale(ActiveInventoryWeapon):1.);
+    }
     return IsTubeShotgunWeapon()?FMath::Max(TubeShotgunAssets::MinimumInterval(ActiveInventoryWeaponDefinition),Interval):Interval;
 }
 
@@ -2917,6 +2941,12 @@ void AFPSGAMECharacter::FireShot()
     if(IsDualWieldingPistols())return;
     if(BipodDeployment && BipodDeployment->BlocksFire())return;
     if (!bInventoryWeaponReady) return;
+    if(GetNetMode()==NM_Client)
+    {
+        const auto* AmmoPS=GetPlayerState<AColdSteelPlayerState>();
+        if(!AmmoPS || (AmmoPS->UsesMagazineAuthority(ActiveInventoryWeapon) &&
+           (!AmmoPS->IsPistolServerReady(ActiveInventoryWeapon)||AmmoPS->IsPistolReloadPending(ActiveInventoryWeapon))))return;
+    }
     auto* Super90PS=IsTubeShotgunWeapon()?GetPlayerState<AColdSteelPlayerState>():nullptr;
     const bool PredictSuper90=IsTubeShotgunWeapon()&&GetNetMode()==NM_Client;
     if(PredictSuper90&&(!Super90PS||!Super90PS->IsSuper90ServerReady(ActiveInventoryWeapon)||Super90PS->IsSuper90ReloadPending()))return;
@@ -2945,6 +2975,11 @@ void AFPSGAMECharacter::FireShot()
     const bool bEclipseBlast=Solar && Solar->Explosive();
     const int32 ConvergenceRounds = !bEclipseBlast && ConvergenceParams.Enabled ? MagazineAmmo : 1;
     const float ConvergenceScale = static_cast<float>(ColdSteelCombat::ConvergenceShotScale(ConvergenceParams, ConvergenceRounds));
+    if(auto* Hunter=FindComponentByClass<UHK416SilentHunterPulseComponent>()) Hunter->NotifyOffensiveAction();
+    auto* Hydraulic=IsHK416Weapon()&&bHK416HeavyHydraulicInstalled?FindComponentByClass<UHK416HeavyHydraulicComponent>():nullptr;
+    const bool HeavyShot=Hydraulic&&Hydraulic->IsHeavyPierceActive();
+    auto* Heat=bUseQBZ191?FindComponentByClass<UQBZ191HeatComponent>():nullptr;
+    const uint8 SpiralPoints=Heat?Heat->Commit(ActiveInventoryWeapon,uint32(ShotsFired)+1u):0;
     MagazineAmmo -= ConvergenceRounds;
     LastShotConvergenceRounds = ConvergenceRounds; // 命中上报复核包络用（见 AColdSteelPlayerState::ForwardHit）
     if(ConvergenceParams.Enabled&&ConvergenceDiag.GetValueOnGameThread()!=0)
@@ -2961,9 +2996,17 @@ void AFPSGAMECharacter::FireShot()
     LastShotWorldTime = Now; // Actual execution time, not a backdated cadence deadline.
     if (TriggerFirstShotWorldTime < 0.0) TriggerFirstShotWorldTime = Now;
     // Remote body recoil uses this stamp; gun audio/flash/casing use the per-hand event below.
-    if (!HasAuthority()&&!PredictSuper90)
+    if(!HasAuthority()&&!PredictSuper90)
+        if(auto* PS=GetPlayerState<AColdSteelPlayerState>())
+        {
+            if(PS->UsesMagazineAuthority(ActiveInventoryWeapon))
+                PS->RequestGenericShot(this,ActiveInventoryWeapon,uint32(ShotsFired),ConvergenceRounds);
+            else PS->ServerReportShotStamp();
+        }
+    if(Hydraulic)
     {
-        if (auto* PS = GetPlayerState<AColdSteelPlayerState>()) PS->ServerReportShotStamp();
+        if(HasAuthority())Hydraulic->NotifyShotAuthority();
+        Hydraulic->NotifyShotVisual(HeavyShot);
     }
     const double ShotInterval = EffectiveFireInterval();
     NextAllowedShotTime += ShotInterval;
@@ -2979,12 +3022,12 @@ void AFPSGAMECharacter::FireShot()
     const FVector TraceStart = FirstPersonCamera->GetComponentLocation();
     FVector TraceDirection = ComputeShotDirection();
     const FTransform ShotMuzzle=GetEffectiveMuzzleTransform();
-    const EWeaponTracerStyle BeamStyle=WeaponTracerStyle::FromMesh(FName(*ActiveInventoryWeaponDefinition),AKMViewmodel);
+    const EWeaponTracerStyle BeamStyle=HeavyShot?EWeaponTracerStyle::EMRail:WeaponTracerStyle::FromMesh(FName(*ActiveInventoryWeaponDefinition),AKMViewmodel);
     const bool bRedRidgeShot=BeamStyle==EWeaponTracerStyle::RedRidge;
     const bool bBeamShot=WeaponTracerStyle::IsBeam(BeamStyle);
     if (BeamStyle==EWeaponTracerStyle::Amethyst)
         if (auto* Am = FindComponentByClass<UA762AmethystComponent>()) Am->NotifyShot();
-    const FTransform ShotVisualMuzzle=bRedRidgeShot?GetEffectiveMuzzleTransform(true):ShotMuzzle;
+    const FTransform ShotVisualMuzzle=(bRedRidgeShot||HeavyShot)?GetEffectiveMuzzleTransform(true):ShotMuzzle;
     const FVector Muzzle=ShotMuzzle.GetLocation()+ShotMuzzle.GetRotation().GetAxisX()*2.f; // 2 cm clearance beyond the visible exit, before animation.
     FRandomStream Super90Random;
     const bool PreciseSuper90Aim=bIsAiming||WeaponADSFactor>.98f;
@@ -3067,21 +3110,19 @@ void AFPSGAMECharacter::FireShot()
     const int32 PelletCount=ShotItem?ShotProfile->AmmoProjectileCount(*ShotItem,NativePelletCount):NativePelletCount;
     const float PelletCone=Super90Spread::ConeRadians(PelletCount,PreciseSuper90Aim,GetShotgunPelletSpreadMultiplier());
     const bool Duckbill=PelletCount>1&&HasShotgunDuckbill();
-    const float ShotDamage=DamagePerShot*ConvergenceScale/PelletCount;
     // 暴击每发只掷一次（2026-10-19）：霰弹多弹丸、穿透多目标共用同一个样本，
     // 面板暴击率就是这一发的真实概率；没有预掷的路径（近战/快捷进战）仍按接触点同各掷。
     ShotCriticalRoll=FMath::FRand();
     auto Training=ColdSteelSkills::Snapshot(this,ShotItem,true);
+    Training.bHK416HeavyPierce=HeavyShot;
+    Training.QBZ191Heat=SpiralPoints;
+    const float ShotDamage=(bHK416SilentHunterInstalled && ShotItem && Training.DamagePanel.Total()>0. ?
+        float(Training.DamagePanel.Total())*ShotProfile->AmmoDamageMultiplier(*ShotItem) : DamagePerShot)*ConvergenceScale/PelletCount;
     Training.CriticalRoll=ShotCriticalRoll;
     if(HasAuthority() && Solar && Solar->Selected())Solar->Launch(uint32(ShotsFired),Training,DamagePerShot);
-    if(bBeamShot || bUseASH12)
-    {
-        Training.FireSequence=uint32(ShotsFired);
-        Training.FiredRounds=ConvergenceRounds;
-        if(!HasAuthority() && ShotItem)
-            if(auto* PS=GetPlayerState<AColdSteelPlayerState>();PS && PS->IsGenericFirearm(*ShotItem))
-                PS->ServerRememberGenericLaunch(this,ShotItem->InstanceId,uint32(ShotsFired),ConvergenceRounds);
-    }
+    Training.FireSequence=uint32(ShotsFired);
+    Training.FiredRounds=ConvergenceRounds;
+    const int32 ExtraPierce=HeavyShot?HK416HeavyHydraulic::HeavyPiercePenetrationTargets:UQBZ191HeatComponent::ExtraTargets(SpiralPoints);
     const auto Effects=ColdSteelCombat::Snapshot(this);
     if(Training.bRoseLine)Training.RoseLinePoisonStacks=Effects.Poison;
     TArray<FVector_NetQuantizeNormal> ShotDirections;
@@ -3106,7 +3147,7 @@ void AFPSGAMECharacter::FireShot()
         {
             const FVector Flight=(AimTarget-Muzzle).GetSafeNormal();
             if(IsTubeShotgunWeapon())ShotDirections.Add(Flight);
-            Ballistics->Launch(Muzzle,Flight,ProjectileSpeedCM,TraceDistance,ShotDamage,WeaponFX,CriticalHitSound,EffectiveWeaponRangeCM,ShotItem,ConvergenceParams.Enabled,PredictSuper90,(bBeamShot||bUseASH12)?uint32(ShotsFired):0,(bBeamShot||bUseASH12)?ConvergenceRounds:1,0,1.f,!bBeamShot,&Training,&Effects);
+            Ballistics->Launch(Muzzle,Flight,ProjectileSpeedCM,TraceDistance,ShotDamage,WeaponFX,CriticalHitSound,EffectiveWeaponRangeCM,ShotItem,ConvergenceParams.Enabled,PredictSuper90,uint32(ShotsFired),ConvergenceRounds,ExtraPierce,1.f,!bBeamShot,&Training,&Effects);
         }
         else
         {
@@ -3134,7 +3175,7 @@ void AFPSGAMECharacter::FireShot()
         NotifyConfirmedWeaponHit(Hit.GetActor(),Applied,&DamageResult,true);
         ColdSteelCombat::OnHit(Hit,this,Effects.Poison);
         if(!bLastShotMuzzleBlocked&&ProjectileSpeedCM<=0){
-            FHitResult NextHit=Hit;int32 Remaining=Effects.Piercing;
+            FHitResult NextHit=Hit;int32 Remaining=Effects.Piercing+ExtraPierce;
             while(Remaining-->0&&Cast<APawn>(NextHit.GetActor())){
                 Params.AddIgnoredActor(NextHit.GetActor());
                 if(!GetWorld()->LineTraceSingleByChannel(NextHit,Muzzle,TraceStart+PelletDirection*TraceDistance,ECC_Visibility,Params))break;
@@ -3161,6 +3202,8 @@ void AFPSGAMECharacter::FireShot()
     }
     if(Super90PS&&HasAuthority()&&GetNetMode()!=NM_Standalone)
         Super90PS->MulticastSuper90Shot(this,Muzzle,ShotDirections,ProjectileSpeedCM,TraceDistance,PreciseSuper90Aim,bSuppressedNoise,ActiveInventoryWeapon,GetWorld()->GetTimeSeconds(),M870PumpPlayRate());
+    if(HeavyShot && Hydraulic && !RedRidgeEnd.IsNearlyZero())
+        Hydraulic->SpawnHeavyPierceBeam(ShotVisualMuzzle.GetLocation(),RedRidgeEnd,0.f,true);
     WeaponFX->OnShotAtMuzzle(bIsAiming,ShotVisualMuzzle,0.f,0.f,BeamEnd,BeamStyle);
     ApplyShotFeedback();
     // 连点扩散按武器系数缩放（1 = 参考枪），上限同步缩放：耐用型武器连打不劣化。
@@ -3639,12 +3682,20 @@ bool AFPSGAMECharacter::HasInfiniteReserveAmmo() const
 }
 bool AFPSGAMECharacter::HasInfiniteReserveAmmoFor(const FString& AmmoType) const
 {
-    if(const auto* Model=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr)
-        if(const auto* Type=Model->AmmoType(AmmoType);Type&&!Type->AllowInfiniteReserve)return false;
+    const auto* Model=NetShadowProfile?NetShadowProfile.Get():GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr;
+    const auto* Type=Model?Model->AmmoType(AmmoType):nullptr;
+    if(!Type||!Type->Enabled)return false;
+    const bool GunAmmo=Type->Group.StartsWith(TEXT("ammo_"));
+    if(!GunAmmo&&!Type->AllowInfiniteReserve)return false;
+    if(GunAmmo && GetNetMode()==NM_Client)
+    {
+        const auto* PS=GetPlayerState<AColdSteelPlayerState>();
+        return PS&&PS->HasUnlimitedGunReserve();
+    }
     if (const auto* Tuning = UDevelopmentTuningSubsystem::Find(this))
-        return Tuning->IsEnabled(EDevelopmentTuningOption::InfiniteReserveAmmo);
+        return Tuning->InfiniteReserveFor(this);
     // Retain the original range default if no game-instance subsystem exists.
-    return GetWorld() && UGameplayStatics::GetCurrentLevelName(this, true) == TEXT("DayNight_Lighting");
+    return GetWorld() && UGameplayStatics::GetCurrentLevelName(this, true) == TEXT("DayNight_Lighting")&&!UDungeonRoomSubsystem::IsDungeonPawn(this);
 }
 
 void AFPSGAMECharacter::PlayWeaponAnimation(UAnimSequence* Animation, bool bLoop, float PlayRate, float StartPosition)

@@ -1,0 +1,18 @@
+--- a/Source/FPSGAME/Weapons/ShotgunWireAudit.cpp
++++ b/Source/FPSGAME/Weapons/ShotgunWireAudit.cpp
+@@ -98,6 +98,7 @@
+ }
+ void AShotgunWireAuditController::Tick(float Delta)
+ {
++    if(TickGenericAmmo(Delta))return;
+     if(TickMealReceipt(Delta))return;
+     if(TickPistolAmmo(Delta))return;
+     if(TickPistolPresentation(Delta))return;
+@@ -199,6 +200,7 @@
+ {Super::PostLogin(Player);if(ShotgunWire::Enabled()&&!Player->IsLocalController()){Guest=Cast<AShotgunWireAuditController>(Player);Joined=GetWorld()->GetRealTimeSeconds();}}
+ void AShotgunWireAuditGameMode::Tick(float Delta)
+ {
++    if(TickGenericAmmo(Delta))return;
+     if(TickMealReceipt(Delta))return;
+     if(TickPistolAmmo(Delta))return;
+     if(TickPistolPresentation(Delta))return;

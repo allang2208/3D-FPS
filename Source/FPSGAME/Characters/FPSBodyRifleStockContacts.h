@@ -7,6 +7,7 @@
 #include "../Weapons/M4FrostArcane.h"
 #include "../Weapons/M4EnergyAccelerator.h"
 #include "../Weapons/HK416SilentHunter.h"
+#include "../Weapons/QBZ191Obsidian.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/M16DawnVerdict.h"
 #include "../Weapons/ASH12Eclipse.h"
@@ -24,7 +25,7 @@ inline const FVector* Find(const FString& Mesh)
     static const FVector Stock1(-0.0000327822,-0.2410488809,0.0241449107);
     if(Mesh==M4FrostArcane::FactoryMeshPath||Mesh==M4FrostArcane::MeshPath||Mesh==M4EnergyAccelerator::MeshPath)return &Stock1;
     static const FVector Stock2(0.0005566303,-0.2134929431,0.0290855213);
-    if(Mesh==TEXT("/Game/Weapons/QBZ191/RearGrip20260913/SK_QBZ191_Manny.SK_QBZ191_Manny"))return &Stock2;
+    if(Mesh==QBZ191Argent::Mesh||Mesh==QBZ191Obsidian::Mesh||Mesh==QBZ191Obsidian::Factory)return &Stock2;
     static const FVector Stock3(-0.0000384494,-0.2684736883,0.0320686189);
     if(Mesh==HK416SilentHunter::FactoryMeshPath||Mesh==HK416SilentHunter::MeshPath||Mesh==HK416HeavyHydraulic::MeshPath)return &Stock3;
     static const FVector Stock4(0.0032886810,-0.4581960469,0.0238314121);

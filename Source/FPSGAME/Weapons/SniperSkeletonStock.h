@@ -29,6 +29,8 @@ inline bool IsReplacement(const FString& Definition,const FString& Variant)
 {return (Variant==Id&&Supports(Definition))||(Definition==TEXT("ue_m24")&&Variant==M24CarbonId);}
 inline FString MeshPath(const FString& Definition,bool Advanced=false,const FString& Variant=Id)
 {
+    if(Definition==TEXT("ue_svch") && Variant==TEXT("skeleton"))
+        return TEXT("/Game/Weapons/SkeletonFamily20261218/SVCH/SM_SVCH_skeleton");
     if(Definition==TEXT("ue_m24"))
     {
         const FString Prefix=Variant==M24CarbonId?FString(M24CarbonMeshPrefix):FString(M24Root)+TEXT("/Meshes/SM_M24_ReceiverStock_");

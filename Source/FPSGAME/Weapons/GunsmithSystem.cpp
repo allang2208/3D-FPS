@@ -10,6 +10,7 @@
 #include "AKMBodyExterior.h"
 #include "ASH12Eclipse.h"
 #include "IntegratedMuzzleRules.h"
+#include "QBZ191Obsidian.h"
 #include "G18WeaponAssets.h"
 #include "PitViper2011WeaponAssets.h"
 #include "Staff/StaffCatalog.h"
@@ -242,6 +243,7 @@ FGunsmithParts UGunsmithSystem::Normalize(const FString& D,const FGunsmithParts&
         if(D==TEXT("ue_m24")&&Slot==TEXT("optic")&&Id==TEXT("m24_palma_iron"))Id=TEXT("none");
         if(D==RSH12WeaponAssets::Definition && Slot==TEXT("optic"))Id=RSH12OpticAssets::Upgrade(Id);
         if(Slot==TEXT("stock")&&Id==TEXT("true"))Id=TEXT("compact");
+        if(D==QBZ191Obsidian::Weapon && Slot==TEXT("stock"))Id=QBZ191Obsidian::ResolveStock(Id);
         if(IsBow(D)&&Slot==TEXT("riser")&&Id==TEXT("woodcrafted_heavy"))Id=TEXT("heavy_limb");
         if(Id!=TEXT("false")&&Option(D,Slot,Id))Result.Add(Slot,Id);
     }
@@ -647,6 +649,24 @@ bool UGunsmithSystem::Select(const FString& Slot,const FString& Id)
         if(const FString* MuzzleVal=Preview.Find(TEXT("muzzle")); MuzzleVal && *MuzzleVal!=TEXT("false"))
             if(const auto* Removed=Option(DefinitionId,TEXT("muzzle"),*MuzzleVal))
                 RemovedParts.Add(CategoryLabel(DefinitionId,TEXT("muzzle"))+TEXT("·")+Removed->Name);
+    }
+    const bool bQBZBody=DefinitionId==QBZ191Obsidian::Weapon && Slot==TEXT("body");
+    const bool EntersObsidian=bQBZBody&&Id==QBZ191Obsidian::Id;
+    const bool EntersArgent=bQBZBody&&Id==QBZ191Argent::Id;
+    if(bQBZBody)
+    {
+        const FString Leaving=Preview.FindRef(Slot);
+        if(Leaving!=Id && Original.FindRef(Slot)!=Leaving)
+        {
+            // Roll back only the outgoing preview's complimentary pieces in previously vacant slots.
+            TMap<FString,FString> Added;
+            if(Leaving==QBZ191Obsidian::Id)QBZ191Obsidian::Complete(Added);
+            if(Leaving==QBZ191Argent::Id)QBZ191Argent::Complete(Added);
+            for(const auto& Pair:Added)
+                if(!Original.Contains(Pair.Key)&&Preview.FindRef(Pair.Key)==Pair.Value)Preview.Remove(Pair.Key);
+        }
+        if(EntersObsidian)QBZ191Obsidian::Complete(Preview);
+        if(EntersArgent)QBZ191Argent::Complete(Preview);
     }
     if(Id==TEXT("false"))Preview.Remove(Slot);else Preview.Add(Slot,Id);
     if(DefinitionId==ASH12Eclipse::Weapon||DefinitionId==TEXT("ue_m24")||DefinitionId==AKMRedRidge::Weapon)Preview=Normalize(DefinitionId,Preview);

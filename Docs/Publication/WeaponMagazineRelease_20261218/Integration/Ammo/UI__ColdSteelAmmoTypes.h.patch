@@ -1,0 +1,10 @@
+--- a/Source/FPSGAME/UI/ColdSteelAmmoTypes.h
++++ b/Source/FPSGAME/UI/ColdSteelAmmoTypes.h
+@@ -25,6 +25,7 @@
+     FString Id, Name;
+     int64 Count=0;
+     bool Current=false;
++    bool Unlimited=false;
+ };
+ 
+ namespace ColdSteelAmmo

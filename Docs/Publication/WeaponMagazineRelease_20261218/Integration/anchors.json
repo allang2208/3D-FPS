@@ -1,0 +1,628 @@
+{
+  "Source/FPSGAME/FPSGAMECharacterInitialization.cpp": [
+    {
+      "line": 27,
+      "text": "#include \"Weapons/HK416HeavyHydraulic.h\""
+    },
+    {
+      "line": 28,
+      "text": "#include \"Weapons/QBZ191Obsidian.h\""
+    },
+    {
+      "line": 185,
+      "text": "QBZ191Obsidian::SetTrim(AKMViewmodel,false);"
+    },
+    {
+      "line": 244,
+      "text": "const bool bDirectHydraulic = IsHK416Weapon() && !bPresentationOnly && bHK416HeavyHydraulicInstalled;"
+    },
+    {
+      "line": 248,
+      "text": "bDirectHydraulic ? HK416HeavyHydraulic::MeshPath : BasePath, nullptr, LOAD_NoWarn);"
+    },
+    {
+      "line": 249,
+      "text": "if (!M4Mesh && bDirectHydraulic)"
+    },
+    {
+      "line": 251,
+      "text": "UE_LOG(LogTemp, Warning, TEXT(\"HK416_BODY_LOAD_FAILED asset=%s\"), HK416HeavyHydraulic::MeshPath);"
+    }
+  ],
+  "Source/FPSGAME/FPSGAMECharacterInput.cpp": [
+    {
+      "line": 38,
+      "text": "#include \"Weapons/HK416HeavyHydraulicComponent.h\""
+    },
+    {
+      "line": 824,
+      "text": "if(auto* SilentHunter=FindComponentByClass<UHK416SilentHunterPulseComponent>();SilentHunter&&SilentHunter->IsWeaponActiveForG()){SilentHunter->Trigger();return;}"
+    },
+    {
+      "line": 825,
+      "text": "if(auto* HeavyHyd=FindComponentByClass<UHK416HeavyHydraulicComponent>();HeavyHyd&&HeavyHyd->IsWeaponActiveForG()){HeavyHyd->Trigger();return;}"
+    }
+  ],
+  "Source/FPSGAME/FPSGAMECharacterActionPose.cpp": [
+    {
+      "line": 2,
+      "text": "#include \"Weapons/PolymerMagazine.h\""
+    },
+    {
+      "line": 332,
+      "text": "IsReloading(),bPendingEmptyReload,IsReloading()?ReloadSourceTime(WeaponStateElapsed):0.f,bGunsmithInspection?125:Presentation201Rounds,bDrumVisual||PolymerMagazine::IsOption(MagazineAttachmentId));"
+    }
+  ],
+  "Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp": [
+    {
+      "line": 2,
+      "text": "#include \"../Weapons/QBZ191HeatComponent.h\""
+    },
+    {
+      "line": 560,
+      "text": "Part->ComponentTags.AddUnique(UQBZ191HeatComponent::EndTag);"
+    }
+  ],
+  "Source/FPSGAME/UI/ArtisanRefitBench.cpp": [
+    {
+      "line": 13,
+      "text": "#include \"../Weapons/HK416SilentHunter.h\""
+    },
+    {
+      "line": 14,
+      "text": "#include \"../Weapons/HK416HeavyHydraulic.h\""
+    },
+    {
+      "line": 370,
+      "text": "if(HK416SilentHunter::BlocksSlot(SlotKey) && HK416SilentHunter::IsInstalledParts(G->Definition(),G->Draft()))"
+    },
+    {
+      "line": 372,
+      "text": "if(HK416HeavyHydraulic::BlocksSlot(SlotKey) && HK416HeavyHydraulic::IsInstalledParts(G->Definition(),G->Draft()))"
+    }
+  ],
+  "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp": [
+    {
+      "line": 2,
+      "text": "#include \"QBZ191HeatComponent.h\""
+    },
+    {
+      "line": 3,
+      "text": "#include \"PolymerMagazine.h\""
+    },
+    {
+      "line": 20,
+      "text": "#include \"QBZ191Obsidian.h\""
+    },
+    {
+      "line": 22,
+      "text": "#include \"SkeletonFamily.h\""
+    },
+    {
+      "line": 554,
+      "text": "const FString FramePath=SkeletonFamily::Path(Item.Definition,Body);"
+    },
+    {
+      "line": 565,
+      "text": "if(PolymerMagazine::Supports(Item.Definition)&&PolymerMagazine::IsOption(MagVisual))"
+    },
+    {
+      "line": 566,
+      "text": "AddNormalizedPath(OutPaths,PolymerMagazine::MeshPath(Item.Definition==TEXT(\"ue_lmg201\"),MagVisual==PolymerMagazine::Extended));"
+    },
+    {
+      "line": 567,
+      "text": "if(Item.Definition==QBZ191Obsidian::Weapon)"
+    },
+    {
+      "line": 571,
+      "text": "const bool ArgentBody=Body==QBZ191Argent::Id;"
+    },
+    {
+      "line": 574,
+      "text": "AddNormalizedPath(OutPaths,QBZ191Argent::Mesh);"
+    },
+    {
+      "line": 575,
+      "text": "AddNormalizedPath(OutPaths,QBZ191Argent::Path(TEXT(\"Rear\")));"
+    },
+    {
+      "line": 576,
+      "text": "AddNormalizedPath(OutPaths,QBZ191Argent::Path(TEXT(\"Front\")));"
+    },
+    {
+      "line": 577,
+      "text": "AddNormalizedPath(OutPaths,QBZ191Argent::Steam);"
+    },
+    {
+      "line": 580,
+      "text": "if(QBZ191Argent::IsPiece(Pair.Key,Pair.Value))"
+    },
+    {
+      "line": 581,
+      "text": "AddNormalizedPath(OutPaths,QBZ191Argent::PartPath(Pair.Value,ArgentBody));"
+    },
+    {
+      "line": 582,
+      "text": "const bool ObsidianBody=Body==QBZ191Obsidian::Id;"
+    },
+    {
+      "line": 585,
+      "text": "AddNormalizedPath(OutPaths,QBZ191Obsidian::Mesh);"
+    },
+    {
+      "line": 586,
+      "text": "AddNormalizedPath(OutPaths,UQBZ191HeatComponent::SpiralPath);"
+    },
+    {
+      "line": 587,
+      "text": "AddNormalizedPath(OutPaths,UQBZ191HeatComponent::CrownPath);"
+    },
+    {
+      "line": 588,
+      "text": "AddNormalizedPath(OutPaths,QBZ191Obsidian::Path(TEXT(\"Rear\")));"
+    },
+    {
+      "line": 589,
+      "text": "AddNormalizedPath(OutPaths,QBZ191Obsidian::Path(TEXT(\"Front\")));"
+    },
+    {
+      "line": 590,
+      "text": "if(!Muzzle.IsEmpty()&&Muzzle!=QBZ191Obsidian::Crown)"
+    },
+    {
+      "line": 591,
+      "text": "AddNormalizedPath(OutPaths,QBZ191Obsidian::Path(TEXT(\"WideTrim\")));"
+    },
+    {
+      "line": 594,
+      "text": "if(Pair.Key!=TEXT(\"magazine\")&&QBZ191Obsidian::IsPiece(Pair.Key,Pair.Value))"
+    },
+    {
+      "line": 595,
+      "text": "AddNormalizedPath(OutPaths,QBZ191Obsidian::PartPath(Pair.Value,ObsidianBody));"
+    },
+    {
+      "line": 684,
+      "text": "AddNormalizedPath(OutPaths, HK416HeavyHydraulic::SteamSystemPath);"
+    },
+    {
+      "line": 787,
+      "text": "AddNormalizedPath(OutPaths,SkeletonFamily::Path(Item.Definition,Body));"
+    }
+  ],
+  "Source/FPSGAME/FPSGAMECharacterFiring.cpp": [
+    {
+      "line": 45,
+      "text": "#include \"Weapons/HK416SilentHunter.h\""
+    },
+    {
+      "line": 46,
+      "text": "#include \"Weapons/HK416HeavyHydraulic.h\""
+    },
+    {
+      "line": 47,
+      "text": "#include \"Weapons/HK416HeavyHydraulicComponent.h\""
+    },
+    {
+      "line": 48,
+      "text": "#include \"Weapons/HK416SilentHunterPulseComponent.h\""
+    },
+    {
+      "line": 190,
+      "text": "if (IsHK416Weapon() && UHK416HeavyHydraulicComponent::IsHeavyPierceActiveFor(this))"
+    },
+    {
+      "line": 191,
+      "text": "return static_cast<double>(HK416HeavyHydraulic::HeavyPierceFireInterval);"
+    },
+    {
+      "line": 198,
+      "text": "return Clamped*ThermalInterval*(Vent?Vent->IntervalScale(ActiveInventoryWeapon):1.)/LightningHaste::ActionSpeed(this);"
+    },
+    {
+      "line": 391,
+      "text": "if (auto* SHPulse = FindComponentByClass<UHK416SilentHunterPulseComponent>())"
+    },
+    {
+      "line": 395,
+      "text": "const bool bHeavyHydBodyActive = IsHK416Weapon() && (bHK416HeavyHydraulicInstalled || HK416HeavyHydraulic::InstalledOn(AKMViewmodel));"
+    },
+    {
+      "line": 396,
+      "text": "auto* HeavyHydComp = bHeavyHydBodyActive ? FindComponentByClass<UHK416HeavyHydraulicComponent>() : nullptr;"
+    },
+    {
+      "line": 397,
+      "text": "const bool bHeavyPierceShot = HeavyHydComp && HeavyHydComp->IsHeavyPierceActive();"
+    },
+    {
+      "line": 423,
+      "text": "auto* SpiralHeat=bUseQBZ191?FindComponentByClass<UQBZ191HeatComponent>():nullptr;"
+    },
+    {
+      "line": 424,
+      "text": "const uint8 SpiralPoints=SpiralHeat?SpiralHeat->Commit(ActiveInventoryWeapon,uint32(ShotsFired)+1u):0;"
+    },
+    {
+      "line": 465,
+      "text": "const EWeaponTracerStyle BeamStyle = (bEnergySemiDischarge || bHeavyPierceShot)"
+    },
+    {
+      "line": 474,
+      "text": "if (HK416SilentHunter::InstalledOn(AKMViewmodel))"
+    },
+    {
+      "line": 475,
+      "text": "if (auto* SHPulse = FindComponentByClass<UHK416SilentHunterPulseComponent>()) SHPulse->NotifyShot();"
+    },
+    {
+      "line": 476,
+      "text": "if (HeavyHydComp)"
+    },
+    {
+      "line": 478,
+      "text": "if (HasAuthority()) HeavyHydComp->NotifyShotAuthority();"
+    },
+    {
+      "line": 479,
+      "text": "HeavyHydComp->NotifyShotVisual(bHeavyPierceShot);"
+    },
+    {
+      "line": 498,
+      "text": "const FTransform ShotVisualMuzzle=(bRedRidgeShot || bEnergySemiDischarge || bHeavyPierceShot)?GetEffectiveMuzzleTransform(true):ShotMuzzle;"
+    },
+    {
+      "line": 613,
+      "text": "const float DamageAtLaunch = bHK416SilentHunterInstalled && ShotItem && Training.DamagePanel.Total()>0."
+    },
+    {
+      "line": 622,
+      "text": "Training.bHK416HeavyPierce=bHeavyPierceShot;"
+    },
+    {
+      "line": 623,
+      "text": "Training.QBZ191Heat=SpiralPoints;"
+    },
+    {
+      "line": 717,
+      "text": "const int32 HeavyBonusPierce = bHeavyPierceShot ? HK416HeavyHydraulic::HeavyPiercePenetrationTargets :"
+    },
+    {
+      "line": 718,
+      "text": "UQBZ191HeatComponent::ExtraTargets(SpiralPoints);"
+    },
+    {
+      "line": 754,
+      "text": "FHitResult NextHit=Hit;int32 Remaining=Effects.Piercing + (bHeavyPierceShot ? HK416HeavyHydraulic::HeavyPiercePenetrationTargets : 0)"
+    },
+    {
+      "line": 755,
+      "text": "+UQBZ191HeatComponent::ExtraTargets(SpiralPoints);"
+    },
+    {
+      "line": 789,
+      "text": "if (bHeavyPierceShot && HeavyHydComp"
+    },
+    {
+      "line": 792,
+      "text": "HeavyHydComp->SpawnHeavyPierceBeam(ShotVisualMuzzle.GetLocation(), RedRidgeEnd, 0.f, true);"
+    },
+    {
+      "line": 822,
+      "text": "* UHK416HeavyHydraulicComponent::RecoilMultiplierFor(this);"
+    }
+  ],
+  "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp": [
+    {
+      "line": 2,
+      "text": "#include \"../Weapons/QBZ191HeatComponent.h\""
+    },
+    {
+      "line": 13,
+      "text": "#include \"../Weapons/HK416HeavyHydraulic.h\""
+    },
+    {
+      "line": 14,
+      "text": "#include \"../Weapons/HK416HeavyHydraulicComponent.h\""
+    },
+    {
+      "line": 241,
+      "text": "if((HK416SilentHunter::InstalledOn(Source)||HK416HeavyHydraulic::InstalledOn(Source)) && !Source->IsMaterialSectionShown(I,0))"
+    },
+    {
+      "line": 786,
+      "text": "if(auto* HeavyHyd=GetOwner()?GetOwner()->FindComponentByClass<UHK416HeavyHydraulicComponent>():nullptr)"
+    },
+    {
+      "line": 788,
+      "text": "if(auto* Heat=GetOwner()?GetOwner()->FindComponentByClass<UQBZ191HeatComponent>():nullptr)"
+    },
+    {
+      "line": 789,
+      "text": "Heat->RefreshArt();"
+    }
+  ],
+  "Source/FPSGAME/Weapons/GunsmithSystem.cpp": [
+    {
+      "line": 16,
+      "text": "#include \"QBZ191Obsidian.h\""
+    },
+    {
+      "line": 74,
+      "text": "if(Item.Definition==QBZ191Obsidian::Weapon && Slot==TEXT(\"stock\"))"
+    },
+    {
+      "line": 75,
+      "text": "Id=QBZ191Obsidian::ResolveStock(Id);"
+    },
+    {
+      "line": 300,
+      "text": "if(D==QBZ191Obsidian::Weapon && Slot==TEXT(\"stock\"))Id=QBZ191Obsidian::ResolveStock(Id);"
+    },
+    {
+      "line": 746,
+      "text": "Set.Add(Item.Definition==QBZ191Obsidian::Weapon && FString(*Pair.Key)==TEXT(\"stock\")"
+    },
+    {
+      "line": 747,
+      "text": "? QBZ191Obsidian::ResolveStock(Id) : Id);"
+    },
+    {
+      "line": 758,
+      "text": "if(Item.Definition==QBZ191Obsidian::Weapon){QBZ191Obsidian::Unlock(Unlocked);QBZ191Argent::Unlock(Unlocked);}"
+    },
+    {
+      "line": 782,
+      "text": "if(DefinitionId==QBZ191Obsidian::Weapon && QBZ191Argent::IsPiece(Slot,Resolved)"
+    },
+    {
+      "line": 783,
+      "text": "&& Preview.FindRef(TEXT(\"body\"))==QBZ191Argent::Id && Original.FindRef(TEXT(\"body\"))!=QBZ191Argent::Id)"
+    },
+    {
+      "line": 785,
+      "text": "if(DefinitionId==QBZ191Obsidian::Weapon && QBZ191Obsidian::IsPiece(Slot,Resolved)"
+    },
+    {
+      "line": 786,
+      "text": "&& Preview.FindRef(TEXT(\"body\"))==QBZ191Obsidian::Id && Original.FindRef(TEXT(\"body\"))!=QBZ191Obsidian::Id)"
+    },
+    {
+      "line": 1010,
+      "text": "const bool bQBZBody=DefinitionId==QBZ191Obsidian::Weapon && Slot==TEXT(\"body\");"
+    },
+    {
+      "line": 1011,
+      "text": "const bool EntersObsidian=bQBZBody&&Id==QBZ191Obsidian::Id;"
+    },
+    {
+      "line": 1012,
+      "text": "const bool EntersArgent=bQBZBody&&Id==QBZ191Argent::Id;"
+    },
+    {
+      "line": 1020,
+      "text": "if(Leaving==QBZ191Obsidian::Id)QBZ191Obsidian::Complete(Added);"
+    },
+    {
+      "line": 1021,
+      "text": "if(Leaving==QBZ191Argent::Id)QBZ191Argent::Complete(Added);"
+    },
+    {
+      "line": 1025,
+      "text": "if(EntersObsidian)QBZ191Obsidian::Complete(Preview);"
+    },
+    {
+      "line": 1026,
+      "text": "if(EntersArgent)QBZ191Argent::Complete(Preview);"
+    },
+    {
+      "line": 1195,
+      "text": "if(I.Definition==QBZ191Obsidian::Weapon){QBZ191Obsidian::Unlock(Unlocked);QBZ191Argent::Unlock(Unlocked);}"
+    }
+  ],
+  "Source/FPSGAME/UI/ColdSteelIconResources.cpp": [
+    {
+      "line": 3,
+      "text": "#include \"../Weapons/PolymerMagazine.h\""
+    },
+    {
+      "line": 51,
+      "text": "#include \"../Weapons/QBZ191Obsidian.h\""
+    },
+    {
+      "line": 52,
+      "text": "#include \"../Weapons/SkeletonFamily.h\""
+    },
+    {
+      "line": 251,
+      "text": "if(Part.Key==TEXT(\"magazine\")&&PolymerMagazine::Supports(D)&&PolymerMagazine::IsOption(Key))"
+    },
+    {
+      "line": 253,
+      "text": "Add(PolymerMagazine::MeshPath(D==TEXT(\"ue_lmg201\"),Key==PolymerMagazine::Extended),true);"
+    },
+    {
+      "line": 258,
+      "text": "const FString Frame=SkeletonFamily::Path(D,Parts.FindRef(TEXT(\"body\")));"
+    },
+    {
+      "line": 266,
+      "text": "if(D==QBZ191Obsidian::Weapon)"
+    },
+    {
+      "line": 268,
+      "text": "if(Part.Key==TEXT(\"body\")&&Key==QBZ191Argent::Id)"
+    },
+    {
+      "line": 270,
+      "text": "Add(QBZ191Argent::Mesh,true);"
+    },
+    {
+      "line": 271,
+      "text": "Add(QBZ191Argent::Path(TEXT(\"Rear\")));Add(QBZ191Argent::Path(TEXT(\"Front\")));"
+    },
+    {
+      "line": 274,
+      "text": "if(QBZ191Argent::IsPiece(Part.Key,Key))"
+    },
+    {
+      "line": 276,
+      "text": "Add(QBZ191Argent::PartPath(Key,Parts.FindRef(TEXT(\"body\"))==QBZ191Argent::Id),true);"
+    },
+    {
+      "line": 279,
+      "text": "if(Part.Key==TEXT(\"body\")&&Key==QBZ191Obsidian::Id)"
+    },
+    {
+      "line": 281,
+      "text": "Add(QBZ191Obsidian::Mesh,true);"
+    },
+    {
+      "line": 282,
+      "text": "Add(QBZ191Obsidian::Path(TEXT(\"Rear\")));Add(QBZ191Obsidian::Path(TEXT(\"Front\")));"
+    },
+    {
+      "line": 283,
+      "text": "Add(QBZ191Obsidian::Path(TEXT(\"WideTrim\")));continue;"
+    },
+    {
+      "line": 285,
+      "text": "if(QBZ191Obsidian::IsPiece(Part.Key,Key))"
+    },
+    {
+      "line": 287,
+      "text": "Add(QBZ191Obsidian::PartPath(Key,Parts.FindRef(TEXT(\"body\"))==QBZ191Obsidian::Id),true);"
+    }
+  ],
+  "Source/FPSGAME/UI/ColdSteelWeaponIcons.cpp": [
+    {
+      "line": 2,
+      "text": "#include \"../Weapons/PolymerMagazine.h\""
+    },
+    {
+      "line": 30,
+      "text": "#include \"../Weapons/QBZ191Obsidian.h\""
+    },
+    {
+      "line": 99,
+      "text": "if(Definition==QBZ191Obsidian::Weapon&&Installed.FindRef(TEXT(\"body\"))==QBZ191Argent::Id)"
+    },
+    {
+      "line": 100,
+      "text": "return Definition+TEXT(\"_\")+QBZ191Argent::Id;"
+    },
+    {
+      "line": 101,
+      "text": "if(Definition==QBZ191Obsidian::Weapon&&Installed.FindRef(TEXT(\"body\"))==QBZ191Obsidian::Id)"
+    },
+    {
+      "line": 102,
+      "text": "return Definition+TEXT(\"_\")+QBZ191Obsidian::Id;"
+    },
+    {
+      "line": 164,
+      "text": "const bool bLive191=!bCatalogExport && I.Definition==QBZ191Obsidian::Weapon;"
+    },
+    {
+      "line": 167,
+      "text": "if(bLive191)Result+=TEXT(\"|qbz191_studio=2\");"
+    },
+    {
+      "line": 171,
+      "text": "Result+=TEXT(\"|frame_skin=3\");"
+    },
+    {
+      "line": 200,
+      "text": "if(!bCatalogExport && PolymerMagazine::IsOption(Parts.FindRef(TEXT(\"magazine\"))))"
+    },
+    {
+      "line": 466,
+      "text": "if(QBZ191Obsidian::Apply(Mesh,Parts))"
+    },
+    {
+      "line": 511,
+      "text": "PolymerMagazine::Show(Rig->LargeDrum,bCatalogExport?PolymerMagazine::MaxVisible:static_cast<int32>(I.Magazine));"
+    }
+  ],
+  "Source/FPSGAME/UI/M4GunsmithSelectedDetails.cpp": [
+    {
+      "line": 2,
+      "text": "#include \"../Weapons/PolymerMagazine.h\""
+    },
+    {
+      "line": 3,
+      "text": "#include \"../Weapons/QBZ191Obsidian.h\""
+    },
+    {
+      "line": 492,
+      "text": "const bool bSpiralBody=SelectedCategory==TEXT(\"body\")&&Option->Id==QBZ191Obsidian::Id;"
+    },
+    {
+      "line": 493,
+      "text": "if(bSpiralBody||(SelectedCategory==TEXT(\"magazine\")&&PolymerMagazine::IsOption(Option->Id)))"
+    },
+    {
+      "line": 507,
+      "text": "if((bSpiralBody||Option->Id==QBZ191Argent::Id||Option->Id==ASH12Eclipse::RoseId) && BeforeInterval>0. && AfterInterval>0.)"
+    }
+  ],
+  "Source/FPSGAME/WorldGeneration/VillageSmartTurret.cpp": [
+    {
+      "line": 2,
+      "text": "#include \"../Weapons/QBZ191HeatComponent.h\""
+    },
+    {
+      "line": 3,
+      "text": "#include \"../Weapons/QBZ191VentComponent.h\""
+    },
+    {
+      "line": 357,
+      "text": "CreateDefaultSubobject<UQBZ191HeatComponent>(TEXT(\"TurretSpiralHeat\"));"
+    },
+    {
+      "line": 358,
+      "text": "CreateDefaultSubobject<UQBZ191VentComponent>(TEXT(\"TurretArgentVents\"));"
+    },
+    {
+      "line": 604,
+      "text": "if(auto* Vent=FindComponentByClass<UQBZ191VentComponent>())"
+    },
+    {
+      "line": 608,
+      "text": "&& UQBZ191VentComponent::Selected(MountedWeapon.Definition,Catalog->Installed(MountedWeapon));"
+    },
+    {
+      "line": 611,
+      "text": "if(auto* Spiral=FindComponentByClass<UQBZ191HeatComponent>())"
+    },
+    {
+      "line": 617,
+      "text": "UQBZ191HeatComponent::Selected(MountedWeapon.Definition,Catalog->Installed(MountedWeapon));"
+    },
+    {
+      "line": 1137,
+      "text": "auto* Spiral=MountedWeapon.Definition==TEXT(\"ue_qbz191\")?FindComponentByClass<UQBZ191HeatComponent>():nullptr;"
+    },
+    {
+      "line": 1138,
+      "text": "const uint8 SpiralPoints=Spiral?Spiral->Commit(MountedWeapon.InstanceId):0;"
+    },
+    {
+      "line": 1139,
+      "text": "const auto* Vent=MountedWeapon.Definition==TEXT(\"ue_qbz191\")?FindComponentByClass<UQBZ191VentComponent>():nullptr;"
+    },
+    {
+      "line": 1165,
+      "text": "if(SpiralPoints>=UQBZ191HeatComponent::Warm)"
+    },
+    {
+      "line": 1168,
+      "text": "HotRound->QBZ191Heat=SpiralPoints;"
+    },
+    {
+      "line": 1188,
+      "text": "Stats.BonusPierce+UQBZ191HeatComponent::ExtraTargets(SpiralPoints),"
+    }
+  ]
+}

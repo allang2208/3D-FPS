@@ -1,0 +1,48 @@
+{
+  "GenericAmmoAuthority_20261218": [
+    "ArtProduction/GenericAmmoAuthority_20261218/R1/verified.json"
+  ],
+  "WeaponChainCloseout_20261218": [
+    "ArtProduction/WeaponChainCloseout_20261218/R1/manifest.json"
+  ],
+  "SkeletonFamily_20261218": [
+    "ArtProduction/SkeletonFamily_20261218/R1/release.json",
+    "ArtProduction/SkeletonFamily_20261218/R1/saved.json"
+  ],
+  "QBZ191Skeleton_20261218": [
+    "ArtProduction/QBZ191Skeleton_20261218/R1/release.json",
+    "ArtProduction/QBZ191Skeleton_20261218/R1/retired.json",
+    "ArtProduction/QBZ191Skeleton_20261218/R1/saved.json"
+  ],
+  "QBZ191Obsidian_20261215": [
+    "ArtProduction/QBZ191Obsidian_20261215/Overheat/registered.json",
+    "ArtProduction/QBZ191Obsidian_20261215/Overheat/saved.json",
+    "ArtProduction/QBZ191Obsidian_20261215/UE_20261216/saved.json",
+    "ArtProduction/QBZ191Obsidian_20261215/V5_1/ue_result.json"
+  ],
+  "QBZ191ArgentFillet_20261217": [
+    "ArtProduction/QBZ191ArgentFillet_20261217/release.json",
+    "ArtProduction/QBZ191ArgentFillet_20261217/ArgentParts_20261218/registered.json",
+    "ArtProduction/QBZ191ArgentFillet_20261217/Game_20261217/saved.json"
+  ],
+  "PolymerMagazine191201_20261216": [
+    "ArtProduction/PolymerMagazine191201_20261216/Arc201_20261217/Import/published.json",
+    "ArtProduction/PolymerMagazine191201_20261216/ContourFinal_20261217/Import/published.json",
+    "ArtProduction/PolymerMagazine191201_20261216/Contour_20261217/Import/published.json",
+    "ArtProduction/PolymerMagazine191201_20261216/Import/published.json",
+    "ArtProduction/PolymerMagazine191201_20261216/Ratio_20261217/Import/published.json",
+    "ArtProduction/PolymerMagazine191201_20261216/Surface201R2_20261217/Import/published.json",
+    "ArtProduction/PolymerMagazine191201_20261216/Surface201_20261217/Import/published.json"
+  ],
+  "HK416HeavyHydraulic_20261214": [
+    "ArtProduction/HK416HeavyHydraulic_20261214/ue_import_receipt.json",
+    "ArtProduction/HK416HeavyHydraulic_20261214/V10_Molten_20261215/ue_import_receipt.json",
+    "ArtProduction/HK416HeavyHydraulic_20261214/V12_Steam_20261215/ue_import_receipt.json",
+    "ArtProduction/HK416HeavyHydraulic_20261214/V14_ForeAft_20261215/ue_import_receipt.json",
+    "ArtProduction/HK416HeavyHydraulic_20261214/V15_GoldGlow_20261215/glow_receipt.json",
+    "ArtProduction/HK416HeavyHydraulic_20261214/V6_20261215/ue_import_receipt.json",
+    "ArtProduction/HK416HeavyHydraulic_20261214/V7_20261215/ue_import_receipt.json",
+    "ArtProduction/HK416HeavyHydraulic_20261214/V8_Idle_20261215/ue_import_receipt.json",
+    "ArtProduction/HK416HeavyHydraulic_20261214/V9_Surface_20261215/ue_import_receipt.json"
+  ]
+}

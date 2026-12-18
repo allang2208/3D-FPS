@@ -441,13 +441,13 @@ bool AColdSteelPlayerState::ApplyGuestProfile(const FColdSteelProfile& GuestProf
             if(Super90Reload.Active){Super90Reload.Active=false;SendSuper90Ammo(true);}
         }
     }
-    bRestoreGuestAmmo=false;
     ApplyShadowToServerPawn();
     ShadowModel->SettleFoodSpoilage(true);
     if(ShadowModel->HasUnconfirmedTransactionSave())
     {ClientProfileSyncRejected(TEXT("食物腐败保存未确认，保留服务器物品等待恢复"));return false;}
     SendSuper90Ammo();
     SendPistolAmmo();
+    bRestoreGuestAmmo=false;
     if(bFromNetwork&&GuestProfile.BlacksmithApprenticeshipStage!=ShadowModel->ProfileView().BlacksmithApprenticeshipStage)
         ClientBlacksmithLesson(BoundProfileId,ShadowModel->ProfileView().BlacksmithApprenticeshipStage);
     if(bFromNetwork&&GuestProfile.CarpenterApprenticeshipStage!=ShadowModel->ProfileView().CarpenterApprenticeshipStage)

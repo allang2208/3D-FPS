@@ -1,4 +1,5 @@
 #include "M249Attachments.h"
+#include "SkeletonFamily.h"
 #include "../FPSGAMECharacter.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -21,7 +22,7 @@ void M249Attachments::FactorySection(USkeletalMeshComponent* Host,FName Slot,boo
 UStaticMeshComponent* M249Attachments::Configure(AActor* Owner,USkeletalMeshComponent* Host,UStaticMeshComponent* Part,const FString& Variant,bool Enabled)
 {
     if(!Enabled){if(Part)Part->DestroyComponent();return nullptr;}
-    auto* Asset=LoadObject<UStaticMesh>(nullptr,*MeshPath(Variant));
+    auto* Asset=LoadObject<UStaticMesh>(nullptr,Variant==TEXT("skeleton")?*SkeletonFamily::Path(TEXT("ue_m249")):*MeshPath(Variant));
     if(!Asset){UE_LOG(LogTemp,Error,TEXT("M249 fitted part missing: %s"),*Variant);if(Part)Part->DestroyComponent();return nullptr;}
     if(!Part){Part=NewObject<UStaticMeshComponent>(Owner);Part->SetupAttachment(Host,TEXT("WPN_root"));Part->RegisterComponent();}
     else Part->AttachToComponent(Host,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));

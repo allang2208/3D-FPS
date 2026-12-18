@@ -1,4 +1,7 @@
 #include "ColdSteelPlayerState.h"
+#include "Misc/ScopeExit.h"
+#include "../Weapons/QBZ191HeatComponent.h"
+#include "../Weapons/QBZ191VentComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../Weapons/GunsmithSystem.h"
@@ -9,6 +12,8 @@
 #include "../Weapons/ASH12Eclipse.h"
 #include "../Weapons/M4EnergyAcceleratorComponent.h"
 #include "../Weapons/HK416SilentHunterPulseComponent.h"
+#include "../Weapons/HK416SilentHunter.h"
+#include "../Skills/ColdSteelSkillRules.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/HK416HeavyHydraulicComponent.h"
 #include "../Weapons/M16AstralOrrery.h"
@@ -37,6 +42,12 @@ double AColdSteelPlayerState::FastestAuthorityFireInterval(const AFPSGAMECharact
     double Interval=FMath::Max(.001,double(Pawn->FireInterval))*Turbo;
     if(Pawn->IsSaiga12KWeapon())Interval=FMath::Max(double(Saiga12KWeaponAssets::MinimumAttackInterval),Interval);
     if(Pawn->IsTubeShotgunWeapon())Interval=FMath::Max(TubeShotgunAssets::MinimumInterval(Pawn->ActiveInventoryWeaponDefinition),Interval);
+    if(Pawn->bUseQBZ191)
+        if(const auto* Heat=Pawn->FindComponentByClass<UQBZ191HeatComponent>())
+            Interval*=Heat->IntervalScale(Pawn->GetActiveWeaponInstance());
+    if(Pawn->bUseQBZ191)
+        if(const auto* Vent=Pawn->FindComponentByClass<UQBZ191VentComponent>())
+            Interval*=Vent->IntervalScale(Pawn->GetActiveWeaponInstance());
     return Interval/LightningHaste::ActionSpeed(Pawn);
 }
 
@@ -63,8 +74,11 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
     if(GenericLaunchPawn.Get()!=Pawn)
     {GenericLaunches.Reset();LastGenericLaunchSequence=0;GenericLaunchReadyAt=0.;GenericLaunchTokenAt=0.;GenericLaunchTokens=6.f;GenericLaunchPawn=Pawn;}
     if(LastGenericLaunchSequence&&int32(Sequence-LastGenericLaunchSequence)<=0)return;
+    TickPistolAuthority();
     // Rejected IDs cannot later be resurrected after cancelling food use.
     LastGenericLaunchSequence=Sequence;
+    // One acknowledgement per new request, including validation failures.
+    ON_SCOPE_EXIT { SendGenericMagazine(Instance,Sequence); };
     const auto* Item=ShadowModel->Equipped();
     const auto* Health=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
     const double Now=GetWorld()->GetTimeSeconds();
@@ -73,14 +87,14 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
         ||Pawn->IsCastBlockingLeftHandAction()||Pawn->IsTraversing()||Pawn->IsDodging()||Pawn->IsSliding()
         ||WeaponReloadStages::NeedsCycle(*Item)
         ||Rounds<1||Rounds>Pawn->GetMagazineCapacity())return;
-    // Match the existing generic ammo ledger: a completed reload can be newer
-    // than the shadow item upload. Registration must not require that upload.
+    // The server magazine is the only source of live rounds. A clock expiring
+    // or a hit receipt cannot reload it.
+    if(const auto* Reload=PistolReloads.Find(Instance);Reload && Reload->Active)return;
     const auto* G=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
-    const auto Installed=G?G->Installed(*Item):TMap<FString,FString>();
-    const int32 Capacity=G?FMath::Clamp(G->CalculateItem(*Item,Installed).Capacity,0,1000):Pawn->GetMagazineCapacity();
-    const auto* Ledger=ServerGunLedgers.Find(Instance);
-    int32 Available=Ledger&&Ledger->Magazine>=0?Ledger->Magazine:Item->Magazine;
-    if(Available<=0&&Ledger&&Now>=Ledger->ReloadReadyAt)Available=Capacity;
+    const auto Installed=G->Installed(*Item);
+    const int32 Capacity=FMath::Clamp(G->CalculateItem(*Item,Installed).Capacity,0,1000);
+    const int32 Available=Item->Magazine;
+    if(Available<=0||Available>Capacity)return;
     const bool bEnergyBody=M4EnergyAccelerator::IsInstalledParts(Item->Definition,Installed);
     auto* EnergyComp=bEnergyBody?Pawn->FindComponentByClass<UM4EnergyAcceleratorComponent>():nullptr;
     const bool bEnergySemi=bEnergyBody&&EnergyComp&&EnergyComp->IsSemiAutoMode();
@@ -101,6 +115,12 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
         if(Rounds!=ExpectedRounds)return;
     }
     else if(Rounds>1&&(!bAllowFullMag||Rounds!=Available))return;
+    const bool bThermalBody=UQBZ191HeatComponent::Selected(Item->Definition,Installed);
+    auto* Heat=Pawn->bUseQBZ191?Pawn->FindComponentByClass<UQBZ191HeatComponent>():nullptr;
+    if(Heat)Heat->Equip(bThermalBody?Instance:FString());
+    const bool bArgent=UQBZ191VentComponent::Selected(Item->Definition,Installed);
+    auto* Vent=Pawn->bUseQBZ191?Pawn->FindComponentByClass<UQBZ191VentComponent>():nullptr;
+    if(Vent)Vent->Equip(bArgent?Instance:FString());
     const double Interval=FMath::Max(.001,FastestAuthorityFireInterval(Pawn));
     GenericLaunchTokens=FMath::Min(6.f,GenericLaunchTokens+float(FMath::Max(0.,Now-GenericLaunchTokenAt)/Interval));
     GenericLaunchTokenAt=Now;
@@ -110,19 +130,10 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
     if(GenericLaunches.Num()>=1024)return;
     if(bEnergySemi&&EnergyComp&&!EnergyComp->ValidateAndConsumeServerCharge(Now))
         return;
-    // An Eclipse wall impact can resolve without a replicated target and bypass
-    // the ordinary hit receipt. Debit at launch, then let receipts reuse this ID.
-    if(Solar && Solar->Explosive())
-    {
-        FString Reason;
-        if(!ConsumeServerAmmo(Item,1,Now,Reason))return;
-        auto& Paid=ServerGunLedgers.FindChecked(Instance);
-        Paid.LastSequence=Sequence;
-        Paid.LastServerAt=Now;
-        Paid.AccountedFireSequences.Add(Sequence);
-        for(auto It=Paid.AccountedFireSequences.CreateIterator();It;++It)
-            if(static_cast<int32>(Sequence-*It)>256)It.RemoveCurrent();
-    }
+    // Copy before charging. Special volleys need the original chamber and ammo type.
+    const FColdSteelItem Fired=*Item;
+    if(!DebitMagazineLaunch(Fired,Rounds,Sequence))return;
+    Item=&Fired;
     GenericLaunchTokens-=1.f;
     if(auto* SHPulse=Pawn->FindComponentByClass<UHK416SilentHunterPulseComponent>())
         SHPulse->BreakHunterStealthAuthority();
@@ -132,6 +143,15 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
     if(HeavyHydComp)HeavyHydComp->NotifyShotAuthority();
     auto& Launch=GenericLaunches.Add(Sequence);
     Launch.bHK416HeavyPierce=bHeavyPierceShot;
+    Launch.QBZ191Heat=bThermalBody && Heat?Heat->Commit(Instance,Sequence):0;
+    Launch.bArgentBody=bArgent;
+    Launch.ArgentStacks=Vent && bArgent ? Vent->StacksFor(Instance) : 0;
+    // Hold the authoritative weapon modifiers across flight, even when the shooter
+    // changes weapon, drops a stack or starts a new cloak before impact.
+    const bool bCaptureBody=bHeavyHydBody || bThermalBody || bArgent ||
+        HK416SilentHunter::IsInstalledParts(Item->Definition,Installed);
+    if (bCaptureBody)
+        Launch.BodyShot=MakeShared<FColdSteelSkillShot>(ColdSteelSkills::Snapshot(Pawn,Item,true));
     Launch.bM16AstralVolley=bAstralVolley;
     Launch.Item=*Item;Launch.Item.Magazine=Available;Launch.Pawn=Pawn;Launch.Sequence=Sequence;Launch.Rounds=Rounds;Launch.At=Now;
     if(bEnergySemi&&EnergyComp)
@@ -142,17 +162,18 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
     }
     Launch.ReadyAt=Now+Interval;GenericLaunchReadyAt=Launch.ReadyAt;
     const bool bSolarBurst=Solar && Solar->Launch(Sequence,ColdSteelSkills::Snapshot(Pawn,Item,true),Pawn->DamagePerShot);
-    if(bSolarBurst || ASH12Eclipse::IsRose(Item->Definition,Installed)
-        || (Item->Definition==AKMRedRidge::Weapon&&Installed.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id) || bHeavyPierceShot)
+    if(bCaptureBody || bSolarBurst || ASH12Eclipse::IsRose(Item->Definition,Installed)
+        || (Item->Definition==AKMRedRidge::Weapon&&Installed.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id))
     {
         Launch.Trajectory=MakeShared<FGunTrajectory>();
         CaptureGunTrajectory(*Launch.Trajectory,Pawn,*Item,Interval);
+        Launch.Trajectory->MaxTargets+=UQBZ191HeatComponent::ExtraTargets(Launch.QBZ191Heat);
+        if(bHeavyPierceShot)Launch.Trajectory->MaxTargets+=HK416HeavyHydraulic::HeavyPiercePenetrationTargets;
     }
     static const auto* Scale=IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Ballistics.SpeedScale"));
     const float Speed=Pawn->ProjectileSpeedCM*(Scale?FMath::Clamp(Scale->GetFloat(),.05f,10.f):1.f);
     Launch.Expires=Now+FMath::Clamp(Pawn->TraceDistance/FMath::Max(1.f,Speed)+1.f,1.f,60.f);
-    // Keep existing hit-ledger debit/critical-roll semantics; registration does
-    // not debit ammo a second time or fabricate a client inventory receipt.
+    // This stamp does not charge ammunition or grant a client receipt.
     ServerReportShotStamp_Implementation();
     if (Item->Definition == M4FrostArcane::Weapon && Installed.FindRef(M4FrostArcane::Slot) == M4FrostArcane::Id)
         M4FrostArcane::TryTriggerIceShardFromServerLaunch(Pawn, ShadowModel, *Item);
@@ -164,17 +185,20 @@ void AColdSteelPlayerState::CreditRoseLineRounds(AFPSGAMECharacter* Shooter,cons
     if(!HasAuthority() || !IsValid(Shooter) || GetPawn()!=Shooter || !ShadowModel
         || Shooter->GetActiveWeaponInstance()!=Instance || Rounds<1 || Rounds>4)return;
     auto* Ledger=ServerGunLedgers.Find(Instance);
-    const auto* Item=ShadowModel->Equipped();
+    auto* Item=ShadowModel->Current.Items.FindByPredicate([&](const auto& I){return I.InstanceId==Instance;});
     const auto* G=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
     if(!Ledger || Ledger->Magazine<0 || !G || !Item || Item->InstanceId!=Instance
         || !ASH12Eclipse::IsRose(Item->Definition,G->Installed(*Item)))return;
     const int32 Capacity=Shooter->GetMagazineCapacity();
     if(Capacity<=0)return;
-    Ledger->Magazine=FMath::Min(Capacity,Ledger->Magazine+Rounds);
-    Ledger->ReloadReadyAt=0.;
-    // The generic ledger charges confirmed sequences only. A client can have fired
-    // misses since the last hit, so send a delta and clamp to its live counter too.
-    ClientRoseLineRounds(Shooter,Instance,Rounds);
+    const int32 Gain=FMath::Clamp(Capacity-Item->Magazine,0,Rounds);
+    if(!Gain)return;
+    Item->Magazine+=Gain;
+    if(Shooter->HasInfiniteReserveAmmoFor(ShadowModel->AmmoDefinitionFor(*Item)))Item->VirtualMagazineAmmo+=Gain;
+    Ledger->Magazine=Item->Magazine;
+    ApplyGenericCounters(Shooter,ShadowModel);
+    bServerDirty=true;
+    SendPistolAmmo();
 }
 
 void AColdSteelPlayerState::ClientRoseLineRounds_Implementation(AFPSGAMECharacter* Shooter,const FString& Instance,int32 Rounds)
@@ -200,10 +224,7 @@ void AColdSteelPlayerState::CaptureGunTrajectory(FGunTrajectory& Trajectory,AFPS
     Trajectory.TraceRange=Shooter->TraceDistance;
     Trajectory.EffectiveRange=Shooter->EffectiveWeaponRangeCM;
     Trajectory.Interval=Interval;
-    int32 BonusPierce = 0;
-    if (Item.Definition == HK416HeavyHydraulic::Weapon && UHK416HeavyHydraulicComponent::IsHeavyPierceActiveFor(Shooter))
-        BonusPierce = HK416HeavyHydraulic::HeavyPiercePenetrationTargets;
-    Trajectory.MaxTargets=1+FMath::Max(0,ColdSteelCombat::Snapshot(Shooter,&Item).Piercing)+BonusPierce;
+    Trajectory.MaxTargets=1+FMath::Max(0,ColdSteelCombat::Snapshot(Shooter,&Item).Piercing);
 }
 
 const AColdSteelPlayerState::FGunTrajectory* AColdSteelPlayerState::FindGunTrajectory(const FColdSteelNetHitReport& Report,const APawn* Pawn) const

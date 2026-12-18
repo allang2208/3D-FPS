@@ -1,4 +1,5 @@
 #include "Saiga12KAttachments.h"
+#include "SkeletonFamily.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -11,7 +12,7 @@ UStaticMeshComponent* Saiga12KAttachments::Configure(AActor* Owner,USkeletalMesh
  if(!Host||!Host->GetSkeletalMeshAsset())Enabled=false;
  if(Enabled)
  {
-  auto* Mesh=LoadObject<UStaticMesh>(nullptr,*MeshPath(Key));
+  auto* Mesh=LoadObject<UStaticMesh>(nullptr,Key==TEXT("skeleton")?*SkeletonFamily::Path(TEXT("ue_saiga12k")):*MeshPath(Key));
   if(Mesh)
   {
    if(!Part){Part=NewObject<UStaticMeshComponent>(Owner);Part->SetupAttachment(Host,TEXT("WPN_root"));Part->RegisterComponent();}

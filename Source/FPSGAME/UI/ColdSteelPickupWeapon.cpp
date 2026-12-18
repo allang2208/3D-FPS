@@ -1,4 +1,6 @@
 #include "ColdSteelPickup.h"
+#include "../Weapons/QBZ191HeatComponent.h"
+#include "../Weapons/PolymerMagazine.h"
 #include "ColdSteelPickupStudio.h"
 #include "FPSPerformanceMetrics.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
@@ -12,6 +14,7 @@
 #include "../Weapons/A762EMRail.h"
 #include "../Weapons/M4FrostArcane.h"
 #include "../Weapons/HK416SilentHunter.h"
+#include "../Weapons/QBZ191Obsidian.h"
 #include "../Weapons/M16DawnVerdict.h"
 #include "../Weapons/ASH12Eclipse.h"
 #include "../Weapons/M16AstralOrrery.h"
@@ -60,6 +63,7 @@ bool AColdSteelPickup::AssembleWorldGun(const FColdSteelItem& Item,UGameInstance
     A762EMRail::Apply(Source,Parts.FindRef(A762EMRail::Slot));
     M4FrostArcane::Apply(Source,Parts.FindRef(M4FrostArcane::Slot));
     HK416SilentHunter::Apply(Source,Parts.FindRef(HK416SilentHunter::Slot));
+    if(Item.Definition==QBZ191Obsidian::Weapon && QBZ191Obsidian::Apply(Source,Parts))Rig->InitializeFoldingSights();
     if(Item.Definition==ASH12Eclipse::Weapon)ASH12Eclipse::Apply(Source,Parts);
     M16DawnVerdict::Apply(Source,Parts.FindRef(M16DawnVerdict::Slot));
     if(auto* Astral=Rig->FindComponentByClass<UM16AstralOrreryComponent>())
@@ -141,6 +145,8 @@ bool AColdSteelPickup::AssembleWorldGun(const FColdSteelItem& Item,UGameInstance
         auto* Copy=NewObject<UStaticMeshComponent>(Owner);
         Owner->AddInstanceComponent(Copy);
         Copy->SetStaticMesh(Part->GetStaticMesh());
+        if(Part->ComponentHasTag(UQBZ191HeatComponent::EndTag))Copy->ComponentTags.AddUnique(UQBZ191HeatComponent::EndTag);
+        PolymerMagazine::Show(Copy,Item.Magazine);
         if(DropBody)
         {
             Copy->SetupAttachment(DropBody);

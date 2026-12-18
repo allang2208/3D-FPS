@@ -1,3 +1,4 @@
+#include "../Weapons/QBZ191HeatComponent.h"
 #include "../Weapons/AKMRedRidge.h"
 #include "../Weapons/FPSMeleeLightningComponent.h"
 #include "../Weapons/A762AmethystComponent.h"
@@ -898,6 +899,8 @@ void UFPSPlayerBodyComponent::UpdateWorldWeaponPresentation()
         Am->NotifyWorldWeaponChanged();
     if(auto* Solar=GetOwner()?GetOwner()->FindComponentByClass<UASH12EclipseComponent>():nullptr)
         Solar->RefreshLight();
+    if(auto* Heat=GetOwner()?GetOwner()->FindComponentByClass<UQBZ191HeatComponent>():nullptr)
+        Heat->RefreshArt();
     if(auto* GS=GetOwner()?GetOwner()->FindComponentByClass<UAKMGunShieldComponent>():nullptr)
         GS->NotifyWorldWeaponChanged();
 }

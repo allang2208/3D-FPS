@@ -1,12 +1,15 @@
 #include "Saiga12KAttachments.h"
 #include "M24Attachments.h"
 #include "HK416Attachments.h"
+#include "QBZ191Obsidian.h"
 #include "HK416WeaponAssets.h"
 #include "HK416SilentHunter.h"
 #include "HK416HeavyHydraulic.h"
 #include "AR416Furniture.h"
 #include "LegendaryTacticalStock.h"
 #include "SniperSkeletonStock.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Super90StockAssets.h"
 #include "M870FurnitureAssets.h"
 #include "Super90WeaponAssets.h"
@@ -21,7 +24,10 @@
 #include "AKMBodyExterior.h"
 #include "AKMSovietCalibration.h"
 #include "M4EnergyAccelerator.h"
+#include "M4FrostArcane.h"
+#include "A762EMRail.h"
 #include "QBZ191Attachments.h"
+#include "SkeletonFamily.h"
 #include "ASH12WeaponAssets.h"
 #include "ASH12Eclipse.h"
 #include "Components/StaticMeshComponent.h"
@@ -98,9 +104,16 @@ void AFPSGAMECharacter::SetGunsmithStock(const FString& Variant)
     const bool M24Advanced=IsM24Weapon()&&PrismHandstop&&PrismHandstop->IsVisible();
     if(SniperSkeletonStock::Supports(ActiveInventoryWeaponDefinition))
     {
-        if(SniperSkeletonStock::IsReplacement(ActiveInventoryWeaponDefinition,Variant)&&bInventoryWeaponReady)
+        const bool bCommonSVCH=ActiveInventoryWeaponDefinition==TEXT("ue_svch") && Variant==TEXT("skeleton");
+        if((bCommonSVCH || SniperSkeletonStock::IsReplacement(ActiveInventoryWeaponDefinition,Variant))&&bInventoryWeaponReady)
         {
-            StockAttachment=SniperSkeletonStock::Configure(this,AKMViewmodel,StockAttachment,ActiveInventoryWeaponDefinition,M24Advanced,Variant);
+            FString DisplayVariant=Variant;
+#if WITH_EDITOR
+            // Capture the existing SVCh seat, not an SVD socket or an invisible stock.
+            if(bCommonSVCH && IsRunningCommandlet() && FParse::Param(FCommandLine::Get(),TEXT("SourceSeat")))
+                DisplayVariant=SniperSkeletonStock::Id;
+#endif
+            StockAttachment=SniperSkeletonStock::Configure(this,AKMViewmodel,StockAttachment,ActiveInventoryWeaponDefinition,M24Advanced,DisplayVariant);
             bSkeletonStock=StockAttachment&&StockAttachment->IsVisible();
             if(StockAttachment)StockMount=StockAttachment->GetRelativeTransform();
             if(IsM24Weapon())
@@ -221,7 +234,7 @@ void AFPSGAMECharacter::SetGunsmithStock(const FString& Variant)
     const bool CheekRest=!ASHPadPath.IsEmpty();
     const bool Stock416=Variant==HK416WeaponAssets::StockPart&&AR416Furniture::Supports(ActiveInventoryWeaponDefinition);
     const bool EnergyStock=Variant==M4EnergyAccelerator::StockId&&bUsingM4Infima;
-    const bool Enabled=(Stock416||EnergyStock||CheekRest||(!bUseASH12&&(Variant==TEXT("skeleton")||QR||Core||Tactical)&&(bUsingM4Infima||AKM||bUseQBZ191||A762||PKM||SVD||LMG201)))&&bInventoryWeaponReady;
+    const bool Enabled=((bUseQBZ191&&(Variant==QBZ191Argent::Stock||QBZ191Obsidian::IsStock(Variant)))||Stock416||EnergyStock||CheekRest||(!bUseASH12&&(Variant==TEXT("skeleton")||QR||Core||Tactical)&&(bUsingM4Infima||AKM||bUseQBZ191||A762||PKM||SVD||LMG201)))&&bInventoryWeaponReady;
     const bool RedRidge=AKM&&bInventoryWeaponReady&&AKMRedRidge::InstalledOn(Rifle);
     const bool ShiftFactoryWood=RedRidge&&!Enabled;
     const bool ReplaceFactory=(Enabled&&!CheekRest)||ShiftFactoryWood;
@@ -242,13 +255,28 @@ void AFPSGAMECharacter::SetGunsmithStock(const FString& Variant)
             if(const TCHAR* PlateFree=AKMRedRidge::PlateFreeStockPath(Variant))StockPath=PlateFree;
         }
         if(ShiftFactoryWood)StockPath=AKMRedRidge::FactoryStockPath;
-        auto* StockMesh=LoadObject<UStaticMesh>(nullptr,EnergyStock?M4EnergyAccelerator::StockMeshPath:Stock416?*AR416Furniture::MeshPath(ActiveInventoryWeaponDefinition,Variant):LMG201?*LMG201Attachments::MeshPath(Variant):SVD?*SVDAttachments::MeshPath(Variant):PKM?*PKMAttachments::MeshPath(Variant):A762?*A762Attachments::MeshPath(Variant):bUseM16?*M16Attachments::MeshPath(Variant):CheekRest?*ASHPadPath:(bUseQBZ191?*QBZ191Attachments::MeshPath(Variant):StockPath));
+        FString FramePath;
+        if(Variant==TEXT("skeleton")&&!bUseQBZ191)
+        {
+            FString Skin;
+            if(RedRidge)Skin=TEXT("iron_sturgeon_red_ridge");
+            else if(Falcon)Skin=TEXT("black_falcon_chassis");
+            else if(A762 && A762EMRail::InstalledOn(Rifle))Skin=TEXT("a762_em_rail_system");
+            else if(bUsingM4Infima && M4EnergyAccelerator::InstalledOn(Rifle))Skin=TEXT("m4a1_energy_accelerator_system");
+            else if(bUsingM4Infima && M4FrostArcane::InstalledOn(Rifle))Skin=TEXT("m4a1_frost_arcane_system");
+            FramePath=SkeletonFamily::Path(ActiveInventoryWeaponDefinition,Skin);
+        }
+        auto* StockMesh=LoadObject<UStaticMesh>(nullptr,!FramePath.IsEmpty()?*FramePath:EnergyStock?M4EnergyAccelerator::StockMeshPath:Stock416?*AR416Furniture::MeshPath(ActiveInventoryWeaponDefinition,Variant):LMG201?*LMG201Attachments::MeshPath(Variant):SVD?*SVDAttachments::MeshPath(Variant):PKM?*PKMAttachments::MeshPath(Variant):A762?*A762Attachments::MeshPath(Variant):bUseM16?*M16Attachments::MeshPath(Variant):CheekRest?*ASHPadPath:(bUseQBZ191?*QBZ191Attachments::MeshPath(Variant):StockPath));
         if(!StockMesh){UE_LOG(LogTemp,Error,TEXT("SKELETON_STOCK: mesh missing"));return;}
         if(!StockAttachment)
         {
         StockAttachment=NewObject<UStaticMeshComponent>(this,TEXT("SkeletonStock"));
         StockAttachment->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         StockAttachment->SetCastShadow(false);StockAttachment->bReceivesDecals=false;
+        StockAttachment->bVisibleInRayTracing=false;
+        StockAttachment->bAffectDistanceFieldLighting=false;
+        StockAttachment->bAffectDynamicIndirectLighting=false;
+        StockAttachment->SetCanEverAffectNavigation(false);
         StockAttachment->SetupAttachment(Rifle,TEXT("WPN_root"));StockAttachment->RegisterComponent();
         }
         // Replace the mesh when changing options on an existing workbench/icon rig.
@@ -258,7 +286,7 @@ void AFPSGAMECharacter::SetGunsmithStock(const FString& Variant)
         // Each receiver was measured in root space; the shared stock keeps physical size.
         StockMount=(Stock416||EnergyStock||bUseM16||bUseQBZ191||A762||PKM||SVD||LMG201)?FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f)):
             FTransform(FQuat(FVector::UpVector,-PI*.5f),AKM?FVector(.0008f,-.083f,.035f):FVector(0,-.0385f,.0725f),FVector(.01f));
-        if(EnergyStock || CheekRest)
+        if(EnergyStock || CheekRest || !FramePath.IsEmpty())
         {
             StockAttachment->AttachToComponent(Rifle,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));
             StockAttachment->SetFirstPersonPrimitiveType(Rifle->FirstPersonPrimitiveType);

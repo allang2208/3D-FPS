@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARGENT / 191 · Blender 造型对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#131416;color:#f5f3ee;font:15px/1.55 "Microsoft YaHei UI",sans-serif}main{width:min(1440px,96%);margin:auto;padding:24px 0 64px}a{text-decoration:none;color:#f3be83}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+h1,h2,p{margin:0}h1{font-size:clamp(21px,3vw,39px);letter-spacing:1px}h2{font-size:20px}p{color:#bbc0c4}small{font:600 13px/2 Consolas;color:#ffa74b;letter-spacing:2px}nav{margin:18px 0 10px;border-block:1px solid #383c40;padding:14px 0;justify-content:flex-start}
+button,.tag{border:1px solid #414448;background:#25282b;color:#eee;border-radius:6px;font:inherit;padding:7px 16px;cursor:pointer}button.on{background:#f6a64a;color:#171718;border-color:#f6a64a;font-weight:600}
+#canvas{position:relative;display:block;overflow:hidden;background:#3c3d3e}img{display:block;width:100%;height:auto}#canvas img{max-height:74vh;object-fit:contain;cursor:zoom-in}
+#compare{position:relative;width:min(100%,1040px);margin:auto;cursor:ew-resize}
+#compare img:nth-child(2){position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut))}
+#bar{position:absolute;width:2px;background:#ffa74b;left:var(--cut);inset-block:0}
+#compare label{position:absolute;top:10px;background:#111c;padding:4px 12px;border-radius:4px}
+#compare input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+#compare[hidden],#single[hidden]{display:none}
+.row{padding:14px 0}section{margin:20px 0;border-top:1px solid #383c40;padding-top:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:15px}
+.grid a{background:#202326;color:#eee;padding-bottom:10px;display:block}
+.grid img{aspect-ratio:16/8.7;object-fit:contain;background:#3c3d3e;margin-bottom:8px}.grid span{padding-left:12px}
+</style>
+<main><header><div><small>BLENDER &nbsp; / &nbsp; QBZ-191 &nbsp; · &nbsp; 03.1</small><h1>ARGENT　银烬 · 分叉前罩圆角版</h1></div><div><p>23 个分件文件　·　40 个网格　·　392,024 三角面</p><p>原生 191 骨架　·　3 套 4096² PBR　·　弹匣留空</p></div></header>
+<nav id="nav"></nav>
+<div id="canvas"><a id="full" target="_blank"><img id="single" alt="Cycles 模型渲染"></a>
+<div id="compare" hidden style="--cut:50%"><img src="Reference.png"><img src="ThreeViews.png"><div id="bar"></div><label style="left:12px">参考图</label><label style="right:12px">Blender</label><input type="range" value="50" aria-label="拖动对照" id="slide"></div></div>
+<div class="row"><p id="note"></p><a id="download" target="_blank">打开原图 ↗</a></div>
+<section><h2>近景与配件试装</h2><div id="studies" class="grid"></div></section>
+<section><h2>Blender 原生视口截图</h2><div id="ui" class="grid"></div></section>
+<section><h2>UV 图集</h2><div class="grid" id="uv"></div></section>
+<p>组合展示使用项目内已有的配件参考网格。此次交付仅含 Blender 美术源文件，未导入 UE。参考图上不清晰的铭文使用新设计的系列字样。</p></main>
+<script>
+const $=v=>document.getElementById(v);
+const tabs=[['整体','Hero','三分之四视角'],['前罩对比','BeforeAfter','左右两列使用同一镜头与灯光。左列为 R3，右列为 R3.1。'],['折脊近景','Focus','同原稿斜视角度'],['下片近景','Under','下侧折脊和内缘'],['前罩左侧','Blade','R3.1 正侧面'],['前罩右侧','Obverse','R3.1 另一侧'],['前罩俯视','Crest','R3.1 俯视'],['三视图','ThreeViews','按参考图的比例和朝向排列'],['拖动对照','Compare','拖动分界线对比原图和三视图。原图含弹匣，模型按要求留空。'],['左侧','Left','侧面结构'],['右侧','Right','另一侧的独立面板和装饰件'],['俯视','Top','顶面护罩和连续导轨'],['组件拆分','Split','装配空间分开展示'],['UV','UV','图集实际多边形覆盖率，详见下方原图']];
+function set(i){
+ const [name,key,txt]=tabs[i],is=key==='Compare';
+ $('compare').hidden=!is;$('single').hidden=is;
+ $('single').src=$('download').href=$('full').href=(is?'ThreeViews':key)+'.png';
+ $('note').textContent=txt;
+ document.querySelectorAll('nav button').forEach((b,n)=>b.classList.toggle('on',n===i))
+}
+tabs.forEach(([label],i)=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>set(i);$('nav').append(b)});
+$('slide').oninput=e=>$('compare').style.setProperty('--cut',e.target.value+'%');
+function grid(id,items){items.forEach(([k,caption])=>{let a=document.createElement('a'),im=new Image,txt=document.createElement('span');a.href=im.src=k+'.png';im.loading='lazy';im.alt=txt.textContent=caption;a.target='_blank';a.append(im,txt);$(id).append(a)})}
+grid('studies',[['Front','叠甲与灯带'],['Node','分叉前罩'],['Detail','机匣细节'],['Palm','后握把'],['Yoke','碳纤维后托'],['Split','拆分关系'],['Mix','原厂件与瞄具试装'],['Alternative','其他配件组合']]);
+grid('ui',['Hero','Side','Reverse','Deck','Armour','Focus','ProwL','Under'].map((k,i)=>['Viewport/Blender-'+k,['总装','左面','右面','俯视','叠甲','原图角度','前罩侧面','斜下方'][i]]));
+grid('uv',[['Review/UV_A','A　机匣与瞄具　85.05%'],['Review/UV_B','B　前端与叠甲　80.34%'],['Review/UV_C','C　握把与后托　87.31%']]);
+set(1);
+</script></html>

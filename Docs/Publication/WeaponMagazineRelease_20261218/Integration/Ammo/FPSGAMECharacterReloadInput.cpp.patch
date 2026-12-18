@@ -1,0 +1,26 @@
+--- a/Source/FPSGAME/FPSGAMECharacterReloadInput.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterReloadInput.cpp
+@@ -180,8 +180,12 @@
+     InterruptWeaponInspection();
+     if(IsChoosingAmmo())return;
+     if(HasOffhandPistol()){DualPistols->Reload();return;}
+-    if(IsPistolWeapon()&&GetNetMode()==NM_Client)
+-        if(const auto* PS=GetPlayerState<AColdSteelPlayerState>();!PS||!PS->IsPistolServerReady(ActiveInventoryWeapon)||PS->IsPistolReloadPending(ActiveInventoryWeapon))return;
++    if(GetNetMode()==NM_Client)
++    {
++        const auto* PS=GetPlayerState<AColdSteelPlayerState>();
++        if(!PS || ((IsPistolWeapon()||PS->UsesMagazineAuthority(ActiveInventoryWeapon)) &&
++            (!PS->IsPistolServerReady(ActiveInventoryWeapon)||PS->IsPistolReloadPending(ActiveInventoryWeapon))))return;
++    }
+     if(Staff&&Staff->HasMeleeMoveset())return;
+     // 弓的 R＝从箭袋取箭上弦；已上弦时不重复消耗。
+     if(Bow&&Bow->IsEquipped()){Bow->BeginNock();return;}
+@@ -234,7 +238,7 @@
+         const bool Switching=!PendingAmmoType.IsEmpty();
+         RevolverReloadStartLive = Switching||ResumeCycle?0:MagazineAmmo;
+         const int32 RetainedRounds = bRevolverSingleReload && !Switching ? MagazineAmmo : 0;
+-        const int32 Available=Switching?int32(FMath::Min<int64>(MagazineCapacity,GetGameInstance()->GetSubsystem<UColdSteelStatusModel>()->PouchCount(PendingAmmoType))):HasInfiniteReserveAmmo()?MagazineCapacity:ReserveAmmo;
++        const int32 Available=Switching&&HasInfiniteReserveAmmoFor(PendingAmmoType)?MagazineCapacity:Switching?int32(FMath::Min<int64>(MagazineCapacity,GetGameInstance()->GetSubsystem<UColdSteelStatusModel>()->PouchCount(PendingAmmoType))):HasInfiniteReserveAmmo()?MagazineCapacity:ReserveAmmo;
+         RevolverReloadCount = ResumeCycle?1:FMath::Min(MagazineCapacity - RetainedRounds, Available);
+         RevolverReloadCommitted = 0;
+         bRevolverCasesCleared = Switching||ResumeCycle;

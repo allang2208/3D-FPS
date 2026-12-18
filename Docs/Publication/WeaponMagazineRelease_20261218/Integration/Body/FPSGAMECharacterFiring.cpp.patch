@@ -1,0 +1,80 @@
+--- a/Source/FPSGAME/FPSGAMECharacterFiring.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterFiring.cpp
+@@ -1,4 +1,6 @@
+ #include "FPSGAMECharacter.h"
++#include "Weapons/QBZ191HeatComponent.h"
++#include "Weapons/QBZ191VentComponent.h"
+ #include "Combat/FPSAttackQuery.h"
+ #include "Dungeons/DungeonRoomSubsystem.h"
+ #include "Weapons/StarMarrowComponent.h"
+@@ -187,7 +189,10 @@
+     const double Base = FMath::Max(0.001, static_cast<double>(FireInterval));
+     const double Interval = Base * ColdSteelCombat::TurboIntervalMultiplier(TurboRampParams, TurboRampSeconds);
+     const double Clamped=IsSaiga12KWeapon()?FMath::Max(double(Saiga12KWeaponAssets::MinimumAttackInterval),Interval):IsTubeShotgunWeapon()?FMath::Max(TubeShotgunAssets::MinimumInterval(ActiveInventoryWeaponDefinition),Interval):Interval;
+-    return Clamped/LightningHaste::ActionSpeed(this);
++    const auto* Heat=bUseQBZ191?FindComponentByClass<UQBZ191HeatComponent>():nullptr;
++    const double ThermalInterval=Heat?Heat->IntervalScale(ActiveInventoryWeapon):1.;
++    const auto* Vent=bUseQBZ191?FindComponentByClass<UQBZ191VentComponent>():nullptr;
++    return Clamped*ThermalInterval*(Vent?Vent->IntervalScale(ActiveInventoryWeapon):1.)/LightningHaste::ActionSpeed(this);
+ }
+ 
+ void AFPSGAMECharacter::UpdateTurboRamp(float DeltaSeconds)
+@@ -361,6 +366,10 @@
+         ? M4EnergyAccelerator::DischargeDamageScale(ConvergenceRounds, EnergyCapturedStacks)
+         : static_cast<float>(ColdSteelCombat::ConvergenceShotScale(ConvergenceParams, ConvergenceRounds));
+     MagazineAmmo -= ConvergenceRounds;
++    // Once per paid firing event, including a miss. Split projectiles and later
++    // contacts do not increment heat a second time.
++    auto* SpiralHeat=bUseQBZ191?FindComponentByClass<UQBZ191HeatComponent>():nullptr;
++    const uint8 SpiralPoints=SpiralHeat?SpiralHeat->Commit(ActiveInventoryWeapon,uint32(ShotsFired)+1u):0;
+     LastShotConvergenceRounds = ConvergenceRounds; // 命中上报复核包络用（见 AColdSteelPlayerState::ForwardHit）
+     if(ConvergenceParams.Enabled&&ConvergenceDiag.GetValueOnGameThread()!=0)
+         UE_LOG(LogTemp,Display,TEXT("CONVERGENCE_SHOT rounds=%d scale=%.3f damage=%.1f mag_left=%d"),
+@@ -536,19 +545,21 @@
+     const int32 PelletCount=bAstralOrreryShot?AstralVolleyCount:(ShotItem?ShotProfile->AmmoProjectileCount(*ShotItem,NativePelletCount):NativePelletCount);
+     const float PelletCone=Super90Spread::ConeRadians(PelletCount,PreciseSuper90Aim,GetShotgunPelletSpreadMultiplier());
+     const bool Duckbill=!bAstralOrreryShot&&PelletCount>1&&HasShotgunDuckbill();
+-    const float HeavyPierceDmgScale = bHeavyPierceShot ? HK416HeavyHydraulic::HeavyPierceDamageMultiplier : 1.f;
+     // Astral Orrery consumes 1 real round per volley bullet (5 ammo -> 5 full-damage rounds);
+     // if combined with Convergence enchantment, total converged damage splits evenly across the 5 beams.
++    auto Training=ColdSteelSkills::Snapshot(this,ShotItem,true);
++    // Use the same live panel for the reveal shot and the first shot after expiry.
++    const float DamageAtLaunch = bHK416SilentHunterInstalled && ShotItem && Training.DamagePanel.Total()>0.
++        ? float(Training.DamagePanel.Total()*ShotProfile->AmmoDamageMultiplier(*ShotItem)) : DamagePerShot;
+     const float ShotDamage = bAstralOrreryShot
+         ? (ConvergenceParams.Enabled ? (DamagePerShot * ConvergenceScale / static_cast<float>(PelletCount)) : DamagePerShot)
+-        : (DamagePerShot * ConvergenceScale * HeavyPierceDmgScale / PelletCount);
+-    // 暴击每发只掷一次（2026-10-19）：霰弹多弹丸、穿透多目标共用同一个样本，
+-    // 面板暴击率就是这一发的真实概率；没有预掷的路径（近战/快捷进战）仍按接触点各掷。
+-    ShotCriticalRoll=FMath::FRand();
+-    auto Training=ColdSteelSkills::Snapshot(this,ShotItem,true);
++        : (DamageAtLaunch * ConvergenceScale / PelletCount);
++    // Heavy Pierce carries only its launch flag. Each contact splits the range-adjusted base into HP and toughness.
++    Training.bWeakpointCritOnly=true;
+     Training.bM4EnergyAccelerator=bEnergyBodyActive;
+     Training.bM4EnergySemiAuto=bEnergySemiDischarge;
+     Training.bHK416HeavyPierce=bHeavyPierceShot;
++    Training.QBZ191Heat=SpiralPoints;
+     Training.bM16DawnVerdict=M16DawnVerdict::InstalledOn(AKMViewmodel);
+     if (bEnergySemiDischarge)
+         Training.CriticalDamageBonus += M4EnergyAccelerator::SemiAutoCritDamageBonus;
+@@ -641,7 +652,8 @@
+             {
+                 const FVector Flight=(AimTarget-Muzzle).GetSafeNormal();
+                 if(IsTubeShotgunWeapon())ShotDirections.Add(Flight);
+-                const int32 HeavyBonusPierce = bHeavyPierceShot ? HK416HeavyHydraulic::HeavyPiercePenetrationTargets : 0;
++                const int32 HeavyBonusPierce = bHeavyPierceShot ? HK416HeavyHydraulic::HeavyPiercePenetrationTargets :
++                    UQBZ191HeatComponent::ExtraTargets(SpiralPoints);
+                 Ballistics->Launch(Muzzle,Flight,ProjectileSpeedCM,TraceDistance,ShotDamage,WeaponFX,CriticalHitSound,EffectiveWeaponRangeCM,ShotItem,ConvergenceParams.Enabled,PredictSuper90,uint32(ShotsFired),ConvergenceRounds,HeavyBonusPierce,1.f,!bBeamShot,&Training,&Effects);
+             }
+         }
+@@ -677,7 +689,8 @@
+         NotifyConfirmedWeaponHit(Hit.GetActor(),Applied,&DamageResult,true);
+         ColdSteelCombat::OnHit(Hit,this,Effects.Poison);
+         if(!bLastShotMuzzleBlocked&&ProjectileSpeedCM<=0){
+-            FHitResult NextHit=Hit;int32 Remaining=Effects.Piercing + (bHeavyPierceShot ? HK416HeavyHydraulic::HeavyPiercePenetrationTargets : 0);
++            FHitResult NextHit=Hit;int32 Remaining=Effects.Piercing + (bHeavyPierceShot ? HK416HeavyHydraulic::HeavyPiercePenetrationTargets : 0)
++                +UQBZ191HeatComponent::ExtraTargets(SpiralPoints);
+             while(Remaining-->0&&Cast<APawn>(NextHit.GetActor())){
+                 Params.AddIgnoredActor(NextHit.GetActor());
+                 if(!RangedAttackQuery::LineTraceSingle(GetWorld(), this, NextHit,Muzzle,TraceStart+PelletDirection*TraceDistance,ECC_Visibility,Params))break;

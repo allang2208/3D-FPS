@@ -1,4 +1,5 @@
 #include "ColdSteelWeaponIcons.h"
+#include "../Weapons/PolymerMagazine.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelEquipmentIconSource.h"
 #include "TransitLoadingSubsystem.h"
@@ -25,6 +26,7 @@
 #include "../Weapons/M4FrostArcane.h"
 #include "../Weapons/M4EnergyAccelerator.h"
 #include "../Weapons/HK416SilentHunter.h"
+#include "../Weapons/QBZ191Obsidian.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/M16DawnVerdict.h"
 #include "../Weapons/ASH12Eclipse.h"
@@ -59,6 +61,7 @@
 #include "MaterialShared.h"
 #include "Misc/App.h"
 #include "Misc/DateTime.h"
+#include "StockFitCapture.inl"
 #include "Materials/MaterialRenderProxy.h"
 #include "SceneInterface.h"
 #if WITH_EDITOR
@@ -92,6 +95,10 @@ FString UColdSteelWeaponIcons::CatalogVariantIcon(const FString& Definition,cons
         if(Body==HK416SilentHunter::Id || Body==HK416HeavyHydraulic::Id)
             return Definition+TEXT("_")+Body;
     }
+    if(Definition==QBZ191Obsidian::Weapon&&Installed.FindRef(TEXT("body"))==QBZ191Argent::Id)
+        return Definition+TEXT("_")+QBZ191Argent::Id;
+    if(Definition==QBZ191Obsidian::Weapon&&Installed.FindRef(TEXT("body"))==QBZ191Obsidian::Id)
+        return Definition+TEXT("_")+QBZ191Obsidian::Id;
     if(ASH12Eclipse::IsRose(Definition,Installed))return Definition+TEXT("_")+ASH12Eclipse::RoseId;
     if(ASH12Eclipse::IsSelected(Definition,Installed))return Definition+TEXT("_")+ASH12Eclipse::Id;
     if(Definition==M16DawnVerdict::Weapon)
@@ -150,6 +157,13 @@ FString UColdSteelWeaponIcons::Key(const FColdSteelItem& I) const
     if(ColdSteelEquipmentIconMesh(I).IsValid())return I.Definition;
     const auto Parts=bCatalogExport?CatalogExportParts(I):GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Installed(I);TArray<FString> Names;Parts.GetKeys(Names);Names.Sort();
     FString Result=I.Definition;
+    // Version assembled rifle & pistol recipes independently of still-image fallbacks.
+    // Keep ammo (`|polymer=`) LAST for all polymer-mag weapons so firing rounds is never
+    // mistaken for a new gunsmith fitting change by ColdSteelInventoryWidget::LoadIcons().
+    const bool bLive191=!bCatalogExport && I.Definition==QBZ191Obsidian::Weapon;
+    if(bLive191)Result+=TEXT("|qbz191_studio=2");
+    if(!bCatalogExport && Parts.FindRef(TEXT("stock"))==TEXT("skeleton"))
+        Result+=TEXT("|frame_skin=3");
     if(I.Definition==M870WeaponAssets::Definition)Result+=TEXT("|gun_only=2");
     if(I.Definition==TEXT("ue_rsh12"))Result+=TEXT("|barrel_frame=2|mechanism=1");
     if(I.Definition==TEXT("ue_m249"))Result+=TEXT("|icon_studio=4");
@@ -175,7 +189,10 @@ FString UColdSteelWeaponIcons::Key(const FColdSteelItem& I) const
         Result+=TEXT("|dawn_verdict=1");
     if(I.Definition==M16AstralOrrery::Weapon && Parts.FindRef(M16AstralOrrery::Slot)==M16AstralOrrery::Id)
         Result+=TEXT("|astral_orrery=1");
-    for(const auto& N:Names)Result+=TEXT("|")+N+TEXT("=")+Parts[N];return Result;
+    for(const auto& N:Names)Result+=TEXT("|")+N+TEXT("=")+Parts[N];
+    if(!bCatalogExport && PolymerMagazine::IsOption(Parts.FindRef(TEXT("magazine"))))
+        Result+=FString::Printf(TEXT("|polymer=%d"),FMath::Max(0,int32(I.Magazine)));
+    return Result;
 }
 FString UColdSteelWeaponIcons::Request(const FColdSteelItem& I,bool bJustModified)
 {
@@ -415,6 +432,15 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
                     Mesh->TickAnimation(0.f,false);Mesh->RefreshBoneTransforms();Mesh->UpdateComponentToWorld();
                 }
             }
+            else if(Rig->bUseQBZ191)
+            {
+                if(QBZ191Obsidian::Apply(Mesh,Parts))
+                {
+                    Rig->InitializeFoldingSights();
+                    Mesh->PlayAnimation(Rig->IdleAnimation,false);Mesh->SetPosition(0.f,false);
+                    Mesh->TickAnimation(0.f,false);Mesh->RefreshBoneTransforms();Mesh->UpdateComponentToWorld();
+                }
+            }
             else if(bHK416)
             {
                 const USkeletalMesh* PrevMesh=Mesh->GetSkeletalMeshAsset();
@@ -451,7 +477,10 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
             else Rig->SetGunsmithHandstop(Parts.FindRef(I.Definition==M24WeaponAssets::Definition?TEXT("body"):TEXT("underbarrel")));
             break;
         case 1:Rig->SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));break;
-        case 2:Rig->SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));break;
+        case 2:
+            Rig->SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));
+            PolymerMagazine::Show(Rig->LargeDrum,bCatalogExport?PolymerMagazine::MaxVisible:static_cast<int32>(I.Magazine));
+            break;
         case 3:Rig->SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));break;
         case 4:Rig->SetGunsmithStock(Parts.FindRef(TEXT("stock")));break;
         case 5:Rig->SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),bCatalogExport?nullptr:GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Weapon(I.Definition),Parts.FindRef(TEXT("grip_body")));break;
@@ -507,6 +536,10 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
             BoundsPickupPose=FTransform(LocalBarrel.IsNearlyZero()?FQuat::Identity:FRotationMatrix::MakeFromXZ(LocalBarrel,LocalUp).ToQuat().Inverse());
             BoundsIconPose=Mesh->GetComponentTransform();
             Mesh->GetCurrentRefToLocalMatrices(BoundsBoneMatrices,0);
+#if WITH_EDITOR
+            if(bCatalogExport)
+                SkeletonFitArt::Record(Mesh,Rig->StockAttachment.Get(),Children,I.Definition,CatalogExportParts(I).FindRef(TEXT("body")),BoundsBoneMatrices);
+#endif
         }
         FFPSPerformanceScope BoundsScope(bCatalogExport?nullptr:GetGameInstance(),TEXT("Icon.SkinnedBounds"));
         const double Deadline=FPlatformTime::Seconds()+.0015;

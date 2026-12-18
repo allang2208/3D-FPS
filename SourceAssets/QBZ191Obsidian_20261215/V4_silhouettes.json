@@ -1,0 +1,88 @@
+{
+  "view": "View1.png",
+  "source_size": [
+    1344,
+    756
+  ],
+  "method": "Largest external contour filled, same camera, IoU in cropped masks, median of four edge thresholds",
+  "regions": {
+    "palm": {
+      "xyxy": [
+        304,
+        414,
+        449,
+        568
+      ],
+      "V3": {
+        "samples": [
+          97.374,
+          97.133,
+          97.059,
+          97.224
+        ],
+        "median": 97.18
+      },
+      "V4": {
+        "samples": [
+          97.913,
+          98.312,
+          98.439,
+          97.824
+        ],
+        "median": 98.11
+      }
+    },
+    "mag": {
+      "xyxy": [
+        547,
+        400,
+        760,
+        661
+      ],
+      "V3": {
+        "samples": [
+          94.634,
+          94.607,
+          94.473,
+          94.5
+        ],
+        "median": 94.55
+      },
+      "V4": {
+        "samples": [
+          96.678,
+          96.601,
+          96.434,
+          96.415
+        ],
+        "median": 96.52
+      }
+    },
+    "front": {
+      "xyxy": [
+        683,
+        284,
+        1008,
+        387
+      ],
+      "V3": {
+        "samples": [
+          97.196,
+          97.443,
+          97.671,
+          97.675
+        ],
+        "median": 97.56
+      },
+      "V4": {
+        "samples": [
+          98.025,
+          98.236,
+          98.254,
+          98.909
+        ],
+        "median": 98.25
+      }
+    }
+  }
+}

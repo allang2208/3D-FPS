@@ -1,0 +1,56 @@
+{
+  "ue_m4a1": [
+    "false",
+    "m4a1_frost_arcane_system",
+    "m4a1_energy_accelerator_system"
+  ],
+  "ue_akm": [
+    "false",
+    "iron_sturgeon_red_ridge",
+    "black_falcon_chassis"
+  ],
+  "ue_qbz191": [
+    "false",
+    "qbz191_obsidian_system",
+    "qbz191_argent_system"
+  ],
+  "ue_m16a2": [
+    "false",
+    "m16a2_dawn_verdict_system",
+    "m16a2_astral_orrery_system"
+  ],
+  "ue_a762": [
+    "false",
+    "a762_em_rail_system",
+    "a762_amethyst_energy_system"
+  ],
+  "ue_svd": [
+    "false"
+  ],
+  "ue_m249": [
+    "false"
+  ],
+  "ue_pkm_lowpoly": [
+    "false"
+  ],
+  "ue_lmg201": [
+    "false"
+  ],
+  "ue_hk416": [
+    "false",
+    "hk416_silent_hunter_system",
+    "hk416_heavy_hydraulic_system"
+  ],
+  "ue_super90": [
+    "false"
+  ],
+  "ue_m870": [
+    "false"
+  ],
+  "ue_svch": [
+    "false"
+  ],
+  "ue_saiga12k": [
+    "false"
+  ]
+}

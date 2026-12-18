@@ -9,6 +9,8 @@ class UColdSteelStatusModel;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
 class UPointLightComponent;
+class UNiagaraComponent;
+class UNiagaraSystem;
 class USkeletalMeshComponent;
 class USoundAttenuation;
 class USoundBase;
@@ -38,9 +40,11 @@ struct FHK416HeavyHydraulicMIDCache
 {
     GENERATED_BODY()
     TWeakObjectPtr<USkeletalMeshComponent> Mesh;
+    int32 GaugeSlotIdx = INDEX_NONE;
     int32 PistonSlotIdx = INDEX_NONE;
     int32 ThermalBarrelSlotIdx = INDEX_NONE;
     int32 ThermalCoreSlotIdx = INDEX_NONE;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> GaugeMID;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> PistonMID;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> ThermalBarrelMID;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> ThermalCoreMID;
@@ -48,6 +52,7 @@ struct FHK416HeavyHydraulicMIDCache
     float LastPierceMode = -1.f;
     float LastAdsDim = -1.f;
     FVector LastPistonOffset = FVector(999.f);
+    FLinearColor LastPulse = FLinearColor(-1.f, -1.f, -1.f, -1.f);
 };
 
 USTRUCT()
@@ -60,6 +65,7 @@ struct FHK416HeavyBeamSlot
     bool bActive = false;
     bool bFirstPersonOrigin = false;
     float Age = 0.f;
+    float LastAdsDim = -1.f;
     float LengthM = 1.f;
     float StackAlpha = 0.f;
 };
@@ -85,7 +91,7 @@ public:
     /** Called on EVERY fired shot while wielding Heavy Hydraulic:
      *  - Server authority (Host FireShot + ServerRememberGenericLaunch): increments 5-shot counter -> +1 stack (max 6)
      *    and refreshes 5s decay (or frozen remaining time during Heavy Pierce).
-     *  - Client local: triggers 0ms hydraulic piston slam, thermal heat kick, and local stack prediction. */
+     *  - Client local: triggers immediate piston and heat feedback using the replicated stack count. */
     void NotifyShotAuthority();
     void NotifyShotVisual(bool bHeavyPierceShot);
 
@@ -102,7 +108,7 @@ public:
     void SpawnHeavyPierceBeam(const FVector& Start, const FVector& End, float InitialAge = 0.f, bool bFirstPersonOrigin = true);
 
     /** Plays tactile melee impact sound when a Heavy Piercing round strikes an enemy (2D local + 3D multicast). */
-    void NotifyHeavyPierceEnemyHit(const FVector& ImpactPoint, bool bLocalShooter);
+    void NotifyHeavyPierceEnemyHit(const FVector& ImpactPoint);
 
     // Live queries for HUD / Combat / Firing / Multiplayer
     bool IsWeaponActiveForG() const;
@@ -153,10 +159,16 @@ private:
     void HandleStateTransitionCues();
     void RefreshCachedWorldMeshes();
     bool HasActiveBeams() const;
+    void PrepareBeamSlot(int32 SlotIdx);
+    void WarmTrailPool();
     void UpdateBeams(float DeltaTime, float AdsAlpha);
     void HideAllBeams();
+    void BeginAxialStroke(bool bHeavy);
+    void UpdateSteam(float DeltaTime, float AdsAlpha, bool bPierce);
+    void StopSteam();
+    void ResetHydraulicPresentation();
     void PushParametersToMesh(USkeletalMeshComponent* Mesh, FHK416HeavyHydraulicMIDCache& Cache,
-                              float HeatGlow, float PierceMode, float AdsDim, float PistonStrokeCM);
+                              float HeatGlow, float PierceMode, const FLinearColor& Pulse, float TravelCM);
 
     TWeakObjectPtr<const UColdSteelStatusModel> Profile;
     bool bLocalEquipped = false;
@@ -176,8 +188,15 @@ private:
     uint32 PresentedRevision = 0;
     float CurrentHeatGlow = 0.f;
     float ShotHeatKick = 0.f;
-    float PistonStrokeCM = 0.f;
-    float PistonVelocity = 0.f;
+    // Presentation-only free-running phase. Neither field participates in replication.
+    float IdlePhase = 0.f;
+    float IdleBlend = 0.f;
+    // All four side sliders and both top markers share one fore/aft coordinate.
+    float StrokeAge = 1.f;
+    float CurrentTravelCM = 0.f;
+    float StartTravelCM = 0.f;
+    bool bHeavyStroke = false;
+    double PresentedPierceEnd = 0.;
     double LastMeleeHitAudioAt = -10.;
 
     int32 LastNotifiedStacks = -1;
@@ -195,7 +214,19 @@ private:
     UPROPERTY(Transient) TArray<FHK416HeavyHydraulicMIDCache> ThirdPersonCaches;
     TArray<TWeakObjectPtr<USkeletalMeshComponent>> CachedWorldMeshes;
 
-    static constexpr int32 BeamPoolSize = 6;
+    UPROPERTY(Transient) TObjectPtr<UNiagaraSystem> SteamSystem;
+    UPROPERTY(Transient) TArray<TObjectPtr<UNiagaraComponent>> SteamVents;
+    TWeakObjectPtr<USkeletalMeshComponent> SteamHost;
+    // One short emission window per shot. Five seconds includes that window.
+    static constexpr float SteamWindowSeconds = 5.f;
+    float VentAge = SteamWindowSeconds;
+    bool bSteamEmitting = false;
+    bool bRequestedSteam = false;
+
+    // 1.17 s trails plus slack for a delayed presentation batch.
+    static constexpr int32 BeamPoolSize = 16;
     UPROPERTY(Transient) TArray<FHK416HeavyBeamSlot> BeamPool;
     int32 NextBeamSlot = 0;
+    int32 WarmedBeamSlots = 0;
+    uint32 WakeSerial = 0;
 };

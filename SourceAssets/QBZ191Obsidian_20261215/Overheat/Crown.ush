@@ -1,0 +1,13 @@
+float h=saturate(HeatAmount);
+float t=ClockSeconds;
+float2 q=ArtUV*float2(29.0,36.0);
+float a=sin(q.x+t*1.44+1.8*sin(q.y*0.9-t*1.18));
+float b=cos(q.y+t*1.66+2.15*sin(q.x*0.72+t));
+float c=sin(q.x*2.61+q.y*1.61+a*2.1-t*2.63);
+float lava=smoothstep(-0.8,0.86,a*0.61+b*0.46+c*0.23+0.13*RimLight);
+float3 red=float3(3.6,0.041,0.004);
+float3 gold=float3(8.2,2.37,0.072);
+float3 liquid=lerp(red,gold,lava*lava);
+float3 early=float3(1.24,0.012,0.002)*(0.75+0.25*lava);
+float bloom=smoothstep(0.81,1.0,h);
+return lerp(early*h*h,liquid*(1.0+0.18*RimLight),bloom);

@@ -1,4 +1,5 @@
 #include "../Weapons/Saiga12KAttachments.h"
+#include "../Weapons/PolymerMagazine.h"
 #include "../Weapons/Saiga12KMagazineAssets.h"
 #include "../Weapons/LMG201WeaponAssets.h"
 #include "../Weapons/LMG201Attachments.h"
@@ -45,6 +46,8 @@
 #include "../Weapons/M4FrostArcane.h"
 #include "../Weapons/M4EnergyAccelerator.h"
 #include "../Weapons/HK416SilentHunter.h"
+#include "../Weapons/QBZ191Obsidian.h"
+#include "../Weapons/SkeletonFamily.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/M16DawnVerdict.h"
 #include "../Weapons/ASH12Eclipse.h"
@@ -240,6 +243,46 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
         for(const auto& Part:Parts)
         {
             FString Key=Part.Value;
+            if(Part.Key==TEXT("magazine")&&PolymerMagazine::Supports(D)&&PolymerMagazine::IsOption(Key))
+            {
+                Add(PolymerMagazine::MeshPath(D==TEXT("ue_lmg201"),Key==PolymerMagazine::Extended),true);
+                continue;
+            }
+            if(Part.Key==TEXT("stock") && Key==TEXT("skeleton"))
+            {
+                const FString Frame=SkeletonFamily::Path(D,Parts.FindRef(TEXT("body")));
+                if(!Frame.IsEmpty())
+                {
+                    Add(Frame,true);
+                    if(D==TEXT("ue_m870"))Add(M870FurnitureAssets::MeshPath(TEXT("factory_reargrip")),true);
+                    continue;
+                }
+            }
+            if(D==QBZ191Obsidian::Weapon)
+            {
+                if(Part.Key==TEXT("body")&&Key==QBZ191Argent::Id)
+                {
+                    Add(QBZ191Argent::Mesh,true);
+                    Add(QBZ191Argent::Path(TEXT("Rear")));Add(QBZ191Argent::Path(TEXT("Front")));
+                    continue;
+                }
+                if(QBZ191Argent::IsPiece(Part.Key,Key))
+                {
+                    Add(QBZ191Argent::PartPath(Key,Parts.FindRef(TEXT("body"))==QBZ191Argent::Id),true);
+                    continue;
+                }
+                if(Part.Key==TEXT("body")&&Key==QBZ191Obsidian::Id)
+                {
+                    Add(QBZ191Obsidian::Mesh,true);
+                    Add(QBZ191Obsidian::Path(TEXT("Rear")));Add(QBZ191Obsidian::Path(TEXT("Front")));
+                    Add(QBZ191Obsidian::Path(TEXT("WideTrim")));continue;
+                }
+                if(QBZ191Obsidian::IsPiece(Part.Key,Key))
+                {
+                    Add(QBZ191Obsidian::PartPath(Key,Parts.FindRef(TEXT("body"))==QBZ191Obsidian::Id),true);
+                    continue;
+                }
+            }
             if(D==A762EMRail::Weapon && Part.Key==A762EMRail::Slot && Key==A762EMRail::Id)
             {
                 Add(A762EMRail::MeshPath,true);
@@ -662,7 +705,12 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                 else Add(PKMAttachments::MeshPath(Key));
             }
             else if(D==TEXT("ue_m16a2"))Add(M16Attachments::MeshPath(Key));
-            else if(D==TEXT("ue_qbz191"))Add(QBZ191Attachments::MeshPath(Key));
+            else if(D==TEXT("ue_qbz191"))
+            {
+                // Resolve the same asset name as ConfigureFitted. The catalog stores the original suppressor as a bool.
+                const bool bSuppressor=Part.Key==TEXT("muzzle")&&Key==TEXT("true");
+                Add(QBZ191Attachments::MeshPath(bSuppressor?FString(TEXT("suppressor")):Key),bSuppressor);
+            }
             else if(D==TEXT("ue_ash12"))Add(ASH12WeaponAssets::OpticMeshPath(Key));
             else if(D==G18WeaponAssets::Definition)
             {

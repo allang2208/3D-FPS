@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>191 黑曜　·　V4 细节对照</title>
+<style>
+:root{color-scheme:dark;--bg:#121315;--slate:#1c1e21;--orange:#ff9556;--line:#383b40;--grey:#aaaeb5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#eee;font:15px/1.6 "Microsoft YaHei UI",system-ui,sans-serif}
+main{width:min(94%,1370px);margin:auto;padding:30px 0 45px}
+header,.controls,nav,.slide,.notes{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+header,.controls,.notes{justify-content:space-between}header{padding-bottom:16px;border-bottom:1px solid var(--line)}
+strong{letter-spacing:.23em;font:600 12px/1.5 system-ui,sans-serif;color:var(--orange)}
+h1{font:600 clamp(25px,3.1vw,39px)/1.25 system-ui,sans-serif;margin:3px 0 6px}
+h1 span{font-weight:400;font-size:.66em;color:#ababac}h2{font-size:19px;margin:28px 0 12px;font-weight:550}
+small,.notes,footer{color:var(--grey);font-size:13px}
+.controls{padding:16px 0 10px}button,.button{background:#212326;color:#eee;padding:7px 15px;cursor:pointer;border:1px solid var(--line);border-radius:5px;font:inherit}
+a{color:var(--orange);text-decoration:none}button:hover,a.button:hover,.gallery a:hover{border-color:var(--orange)}
+button.picked{background:var(--orange);color:#1f1510;border-color:transparent;font-weight:600}.ref{color:var(--orange);background:#1b1918;border-color:#604236}
+#stage,.thumb{position:relative;overflow:hidden;background:#202225;isolation:isolate}
+#stage{touch-action:pan-y;cursor:ew-resize;max-width:100%;margin:0 auto;border-radius:5px}
+.compare{padding-block:3px;background:#191a1c;border:1px solid #2b2d31;border-radius:6px}
+.crop{position:absolute;inset:0;overflow:hidden}
+.crop img{position:absolute;display:block;pointer-events:none;user-select:none}
+#split{position:absolute;top:0;height:100%;width:2px;background:var(--orange);box-shadow:0 0 2px #000}
+#split:after{content:'‹ ›';color:#2b1306;position:absolute;font:600 21px/1.4 system-ui;top:50%;left:1px;transform:translate(-50%,-50%);width:31px;height:31px;background:var(--orange);border-radius:50%;text-align:center}
+.label{position:absolute;top:11px;padding:4px 11px;background:#0c0d0ec9;backdrop-filter:blur(8px);font-size:13px;pointer-events:none;border-radius:3px}#l{left:9px}#r{right:9px}
+.slide{margin-top:11px}#ratio{flex:1;min-width:60px;accent-color:var(--orange);cursor:ew-resize}
+.notes{margin-top:8px}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+figure{margin:0;padding:0;border-radius:4px;overflow:hidden;border:1px solid var(--line);background:var(--slate)}
+figcaption{padding:6px 12px;font-size:13px;color:var(--grey)}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gallery a{display:grid;align-content:space-between;align-items:center;grid-template-rows:1fr auto;background:#202225;color:#eee;border-radius:5px;border:1px solid #323438;overflow:hidden}
+.gallery a:first-child{grid-column:1/-1}
+.gallery img{display:block;width:100%;height:auto;max-height:580px;object-fit:contain}
+.gallery span{padding:9px 12px;background:var(--slate)}footer{border-top:1px solid var(--line);margin-top:28px;padding-top:12px}
+@media(max-width:700px){main{padding-top:15px}.gallery{grid-template-columns:1fr}button,.button{font-size:13px;padding:6px 10px}figcaption{font-size:12px;padding:5px 6px}#split:after{display:none}.label{font-size:11px;padding:2px 5px;top:5px}.strip{gap:4px}}
+</style>
+<main>
+<header><div><strong>FPSGAME　/　OBSIDIAN　/　04</strong><h1>191 黑曜　<span>局部重塑</span></h1><small>Blender 5.1　 ·　 三处外观重构　 ·　 四套 4K 纹理</small></div>
+<nav><a class="button" href="V4_markup.png">红圈原图 ↗</a><a class="button" href="Blender-Front.png">Blender 截图 ↗</a><a class="button" href="UV_Atlas.png">UV 图集 ↗</a></nav></header>
+<div class="controls"><nav id="angles"></nav><nav><button id="source" class="ref">左图用原稿</button><button id="last">左图用 V3</button></nav></div>
+<div class="compare"><div id="stage"><div id="base" class="crop"></div><div id="over" class="crop"></div><div id="split"></div><div class="label" id="l"></div><div class="label" id="r">V4</div></div></div>
+<div class="slide"><button id="allBefore">仅左图</button><input id="ratio" aria-label="显示左图比例" type="range" min="0" max="100" step="0.5" value="47"><button id="allAfter">仅 V4</button></div>
+<div class="notes"><span id="help"></span><span>拖动橙线对照 · <a id="hd" href="Right.png">打开局部大图 ↗</a></span></div>
+<div id="triptych" class="strip"></div>
+<h2>斜视和材质近景</h2><div id="close" class="gallery"></div>
+<h2>Blender 实际视口</h2><div id="screen" class="gallery"></div>
+<h2>整机与分件</h2><div id="full" class="gallery"></div>
+<h2>项目配件灰模对照</h2><div id="mix" class="gallery"></div>
+<footer>三张并排图共用同一组裁切坐标。局部大图使用独立近景相机，光照和分辨率可能不同。铭文与碳纤维纹理为原创。混搭图只展示 Blender 里的静态组合，尚未接入 UE。<br>
+<a href="QA.json">网格和 UV</a>　<a href="reopen.json">分件回读</a>　<a href="static_fit.json">静态接触</a>　<a href="View1.png">右侧原图</a>　<a href="View3.png">左侧原图</a>　<a href="View2.png">俯视原图</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const regions=[
+['护木',661,260,373,148,'StudyFront','上沿三处开口、下沿凹边及橙色环带'],
+['弹匣',527,369,248,306,'StudySmoke','弧形外轮廓、透明壳上的交错压筋与底边台阶'],
+['后握把',294,364,183,216,'StudyPalm','内弧、碳纤维嵌片、交错防滑纹与橙色收边'],
+['整体',0,151,1344,550,'Right','同一右侧机位，按原图宽度对齐']
+];
+let index=0,older=false;
+const list=['View1','V3-Right','Right'],titles=['设计原稿','V3','V4'];
+function crop(box,which){
+const [_,x,y,w,h]=regions[index], im=document.createElement('img');
+im.src=list[which]+'.png'; im.alt=titles[which];im.draggable=false;
+Object.assign(im.style,{width:100*1344/w+'%',height:100*756/h+'%',left:-100*x/w+'%',top:-100*y/h+'%'});
+box.replaceChildren(im)
+}
+function slider(v){
+$('ratio').value=v;const f=+$('ratio').value;
+$('over').style.clipPath='inset(0 '+(100-f)+'% 0 0)';$('split').style.left=f+'%';$('split').hidden=f===0||f===100;
+$('l').hidden=f<19;$('r').hidden=f>85
+}
+function display(){
+ const [label,x,y,w,h,hd,help]=regions[index],container=$('stage');
+ container.style.aspectRatio=w+'/'+h;container.style.width='min(100%,'+(w/h*66)+'vh)';
+ $('source').classList.toggle('ref',!older);$('last').classList.toggle('ref',older);
+ Array.from($('angles').children).forEach((b,i)=>b.classList.toggle('picked',i===index));
+ crop($('base'),2);crop($('over'),+older);$('l').textContent=titles[+older];
+ $('hd').href=hd+'.png';$('help').textContent=help;
+ $('triptych').replaceChildren();
+ list.forEach((file,k)=>{
+ let fig=document.createElement('figure'),a=document.createElement('a'),thumb=document.createElement('div'),child=document.createElement('div'),title=document.createElement('figcaption');
+ a.href=file+'.png';title.textContent=titles[k];thumb.className='thumb';thumb.style.aspectRatio=w+'/'+h;child.className='crop';crop(child,k);thumb.append(child);a.append(thumb,title);fig.append(a);$('triptych').append(fig)
+ });
+ slider(47)
+}
+regions.forEach(([label],i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{index=i;display()};$('angles').append(b)});
+$('source').onclick=()=>{older=false;display()};$('last').onclick=()=>{older=true;display()};
+$('ratio').oninput=e=>slider(e.target.value);$('allBefore').onclick=()=>slider(100);$('allAfter').onclick=()=>slider(0);
+const drag=e=>{const b=$('stage').getBoundingClientRect();slider(100*(e.clientX-b.left)/b.width)};
+$('stage').onpointerdown=e=>{$('stage').setPointerCapture(e.pointerId);drag(e)};
+$('stage').onpointermove=e=>{if($('stage').hasPointerCapture(e.pointerId))drag(e)};
+function gallery(id,items){
+ for(const [code,title] of items){
+  let a=document.createElement('a'),im=document.createElement('img'),caption=document.createElement('span');a.href=im.src=code+'.png';im.alt=title;im.loading='lazy';caption.textContent=title+'　↗';a.append(im,caption);$(id).append(a)
+ }
+}
+gallery('close',[['StudyWeave','护木 · 斜视'],['StudyPalm','后握把'],['StudySmoke','弹匣'],['StudySide','后握把与弹匣 · 斜视'],['StudyFront','护木 · 正侧']]);
+gallery('screen',[['Blender-Detail','护木近景'],['Blender-Palm','握把与弹匣'],['Blender-Front','护木正侧'],['Blender-Hero','整机斜视'],['Blender-Side','整机侧视']]);
+gallery('full',[['Hero','总装'],['Right','右侧'],['Left','左侧'],['Top','俯视'],['Split','八组分件']]);
+gallery('mix',[['FactoryMix','项目外观 A'],['Alternate','项目外观 B'],['AltGrip','项目外观 C']]);
+display()
+</script></html>

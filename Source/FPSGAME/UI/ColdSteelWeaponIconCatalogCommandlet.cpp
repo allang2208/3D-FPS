@@ -12,6 +12,7 @@
 #include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/M16DawnVerdict.h"
 #include "../Weapons/ASH12Eclipse.h"
+#include "../Weapons/QBZ191Obsidian.h"
 #include "../Weapons/M16AstralOrrery.h"
 #include "Engine/GameInstance.h"
 #include "HAL/FileManager.h"
@@ -19,10 +20,12 @@
 #include "Misc/Parse.h"
 #include "RenderingThread.h"
 #include "UObject/StrongObjectPtr.h"
+#include "../Development/WeaponChainAudit.inl"
 
 int32 UColdSteelWeaponIconCatalogCommandlet::Main(const FString& Params)
 {
 #if WITH_EDITOR
+    if(FParse::Param(*Params,TEXT("WeaponChainAudit")))return WeaponChainAudit::Run();
     // Deliberately do not call Init: this authoring task must not load or write a player profile.
     TStrongObjectPtr<UGameInstance> Owner(NewObject<UGameInstance>());
     TStrongObjectPtr<UColdSteelWeaponIcons> Icons(NewObject<UColdSteelWeaponIcons>(Owner.Get()));
@@ -56,6 +59,30 @@ int32 UColdSteelWeaponIconCatalogCommandlet::Main(const FString& Params)
     FString OutputFile;FParse::Value(*Params,TEXT("OutputFile="),OutputFile);
     for(const FString& Definition:Definitions)
     {
+        if(FParse::Param(*Params,TEXT("SkeletonSeries")))
+        {
+            TArray<FString> Bodies{FString()};
+            if(Definition==TEXT("ue_m4a1"))Bodies.Append({TEXT("m4a1_frost_arcane_system"),TEXT("m4a1_energy_accelerator_system")});
+            if(Definition==TEXT("ue_akm"))Bodies.Append({TEXT("iron_sturgeon_red_ridge"),TEXT("black_falcon_chassis")});
+            if(Definition==TEXT("ue_qbz191"))Bodies.Append({TEXT("qbz191_obsidian_system"),TEXT("qbz191_argent_system")});
+            if(Definition==TEXT("ue_m16a2"))Bodies.Append({TEXT("m16a2_dawn_verdict_system"),TEXT("m16a2_astral_orrery_system")});
+            if(Definition==TEXT("ue_a762"))Bodies.Append({TEXT("a762_em_rail_system"),TEXT("a762_amethyst_energy_system")});
+            if(Definition==TEXT("ue_hk416"))Bodies.Append({TEXT("hk416_silent_hunter_system"),TEXT("hk416_heavy_hydraulic_system")});
+            for(const FString& Body:Bodies)
+            {
+                TMap<FString,FString> Parts;
+                Parts.Add(TEXT("stock"),TEXT("skeleton"));
+                if(!Body.IsEmpty())Parts.Add(TEXT("body"),Body);
+                const FString Out=Directory/(Definition+TEXT("__")+(Body.IsEmpty()?TEXT("factory"):Body)+TEXT(".png"));
+                // Each fit needs a fresh preview actor. An earlier body's transient
+                // attachments must not mask a junction on a different weapon.
+                TStrongObjectPtr<UColdSteelWeaponIcons> FitStudio(NewObject<UColdSteelWeaponIcons>(Owner.Get()));
+                if(!FitStudio->ExportCatalogIcon(Definition,Out,FString(),&Parts))++Failures;
+                FitStudio->Deinitialize();
+                FlushRenderingCommands();
+            }
+            continue;
+        }
         const FString TargetFile=(!OutputFile.IsEmpty()&&Definitions.Num()==1)?OutputFile:(Directory/(Definition+TEXT(".png")));
         if(!Icons->ExportCatalogIcon(Definition,TargetFile,FString(),PartOverrides.IsEmpty()?nullptr:&PartOverrides))++Failures;
         if(PartOverrides.IsEmpty()&&FParse::Param(*Params,TEXT("WithBladeVariants"))&&ColdSteelMeleePreview::HasBladeCatalogIcons(Definition))
@@ -89,6 +116,17 @@ int32 UColdSteelWeaponIconCatalogCommandlet::Main(const FString& Params)
                 TMap<FString,FString> BodyParts;BodyParts.Add(HK416SilentHunter::Slot,BodyId);
                 if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT("_")+BodyId+TEXT(".png")),FString(),&BodyParts))++Failures;
             }
+        }
+        if(PartOverrides.IsEmpty()&&FParse::Param(*Params,TEXT("WithBodyVariants"))&&Definition==QBZ191Obsidian::Weapon)
+        {
+            TMap<FString,FString> BodyParts;
+            BodyParts.Add(TEXT("body"),QBZ191Obsidian::Id);
+            QBZ191Obsidian::Complete(BodyParts);
+            if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT("_")+QBZ191Obsidian::Id+TEXT(".png")),FString(),&BodyParts))++Failures;
+            BodyParts.Reset();
+            BodyParts.Add(TEXT("body"),QBZ191Argent::Id);
+            QBZ191Argent::Complete(BodyParts);
+            if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT("_")+QBZ191Argent::Id+TEXT(".png")),FString(),&BodyParts))++Failures;
         }
         if(PartOverrides.IsEmpty()&&FParse::Param(*Params,TEXT("WithBodyVariants"))&&Definition==ASH12Eclipse::Weapon)
         {

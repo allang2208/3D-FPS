@@ -1,0 +1,22 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
+@@ -170,14 +170,14 @@
+         &&!(Report.AttackMeta&(0x20|0x80));
+     // 用客户端声明（且已校验属于持握集合）的那件武器建 Shot——双持副手命中拿到副手面板。
+     // A late contact must neither reveal a new cloak nor inherit a later five-second bonus.
+-    const FGenericLaunch* HunterLaunch=bFiredRound && PreItem->Definition==HK416SilentHunter::Weapon
+-        ? FindGenericLaunch(Report,Shooter) : nullptr;
+-    const auto* HunterShot=HunterLaunch ? HunterLaunch->HunterShot.Get() : nullptr;
+-    if (Shooter && !HunterShot)
++    const FGenericLaunch* BodyLaunch=bFiredRound && (PreItem->Definition==HK416SilentHunter::Weapon
++        || PreItem->Definition==TEXT("ue_qbz191")) ? FindGenericLaunch(Report,Shooter) : nullptr;
++    const auto* BodyShot=BodyLaunch ? BodyLaunch->BodyShot.Get() : nullptr;
++    if (Shooter && !BodyLaunch)
+         if (auto* SHPulse = Shooter->FindComponentByClass<UHK416SilentHunterPulseComponent>())
+             SHPulse->BreakHunterStealthAuthority();
+     const bool bTorchQuick=Declared&&ColdSteelInventory::IsWoodenTorch(*Declared)&&Report.AttackMeta==0x80;
+-    FColdSteelSkillShot Shot=HunterShot ? *HunterShot : bTorchQuick?ColdSteelSkills::StaffQuickStrike(*ShadowModel,Declared):
++    FColdSteelSkillShot Shot=BodyShot ? *BodyShot : bTorchQuick?ColdSteelSkills::StaffQuickStrike(*ShadowModel,Declared):
+         ColdSteelSkills::Snapshot(Shooter,PreItem,bFiredRound);
+     if((Report.AttackMeta&0x80)&&ConicalHammerSeat::Installed(PreItem))
+         ConicalHammerSeat::PrepareQuickDamage(Shot.DamagePanel);
