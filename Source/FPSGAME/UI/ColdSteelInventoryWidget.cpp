@@ -87,14 +87,35 @@ void UColdSteelInventoryWidget::OnWeaponIconReady(const FString& Recipe)
 }
 void UColdSteelInventoryWidget::LoadIcons()
 {
+    // An owner receiving a local or networked gunsmith/artisan update needs immediate priority
+    // recapture for any supported weapon (M4A1, HK416, QBZ191, etc.). Track by instance ID.
+    TMap<FString,FString> PreviousRecipes;
+    for(const auto& Pair:Presentation)
+        if(!Pair.Value.IconRecipe.IsEmpty())
+            PreviousRecipes.Add(Pair.Key,Pair.Value.IconRecipe);
     RefreshPresentation();
     if(!Model)return;
     // Request equipped slots (Place == 1) before backpack items so equipment-bar icons update first.
     for(int32 Pass=0;Pass<2;++Pass)
     for(const auto& I:Model->Items()) {
         if((I.Place==1)!=(Pass==0))continue;
-        if(WeaponIcons&&WeaponIcons->Supports(I)){if(bWarehouse?(Model->InOpenStorage(I)&&I.Cell>=StorageStart()&&I.Cell<StorageStart()+ColdSteelWarehouse::CellsPerPage):(I.Place==0||I.Place==1))WeaponIcons->Request(I);}
-        const auto* P=Presentation.Find(I.InstanceId);
+        auto* P=Presentation.Find(I.InstanceId);
+        const bool InView=bWarehouse?(Model->InOpenStorage(I)&&I.Cell>=StorageStart()&&I.Cell<StorageStart()+ColdSteelWarehouse::CellsPerPage):(I.Place==0||I.Place==1||I.Place==ColdSteelCompartment::Place);
+        if(WeaponIcons&&WeaponIcons->Supports(I)&&InView)
+        {
+            const FString NewRecipe=WeaponIcons->Request(I);
+            if(P)P->IconRecipe=NewRecipe;
+            if(const FString* Old=PreviousRecipes.Find(I.InstanceId);Old && !NewRecipe.IsEmpty() && *Old!=NewRecipe &&
+                !WeaponIcons->FindRecipe(NewRecipe))
+            {
+                const auto Fitting=[](const FString& K)
+                {
+                    const int32 Ammo=K.Find(TEXT("|polymer="));
+                    return Ammo==INDEX_NONE?K:K.Left(Ammo);
+                };
+                if(Fitting(*Old)!=Fitting(NewRecipe))WeaponIcons->Request(I,true);
+            }
+        }
         // Keep the installed silhouette visible while the full recipe is rendering.
         const auto LoadBrush=[this,P,&I](const FString& Key,const FString& File)
         {

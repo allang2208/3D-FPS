@@ -39,12 +39,16 @@
 #include "../Weapons/ASH12WeaponAssets.h"
 #include "../Weapons/SVDWeaponAssets.h"
 #include "../Weapons/SVCHWeaponAssets.h"
+#include "../Weapons/SVCHMagazineAssets.h"
+#include "../Weapons/SniperSuppressorAssets.h"
 #include "../Weapons/M24WeaponAssets.h"
 #include "../Weapons/AKMRedRidge.h"
 #include "../Weapons/A762EMRail.h"
 #include "../Weapons/A762Amethyst.h"
 #include "../Weapons/M4FrostArcane.h"
 #include "../Weapons/M4EnergyAccelerator.h"
+#include "../Weapons/M4A1MW19Assets.h"
+#include "../Weapons/AKMMW19Assets.h"
 #include "../Weapons/HK416SilentHunter.h"
 #include "../Weapons/QBZ191Obsidian.h"
 #include "../Weapons/SkeletonFamily.h"
@@ -185,7 +189,7 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
     else
     {
         if(D==TEXT("ue_super90")){Add(Super90WeaponAssets::MeshPath,true);Add(Super90WeaponAssets::AnimationPath(TEXT("idle")),true);}
-        if(D==M870WeaponAssets::Definition){Add(M870WeaponAssets::MeshPath,true);Add(M870WeaponAssets::AnimationPath(TEXT("idle")),true);}
+        else if(D==M870WeaponAssets::Definition){Add(M870WeaponAssets::MeshPath,true);Add(M870WeaponAssets::AnimationPath(TEXT("idle")),true);}
         else if(D==TEXT("ue_svd")){Add(SVDWeaponAssets::MeshPath,true);Add(SVDWeaponAssets::AnimationPath(TEXT("idle")),true);}
         // The SVCh renders its icon from the same shared-Manny idle the SVD uses,
         // so it needs the same preloaded pair.
@@ -202,7 +206,7 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
             for(int32 I=0;I<2;++I)Add(LMG201WeaponAssets::SightPath(I),true);
             for(const TCHAR* Name:{TEXT("BipodBase"),TEXT("BipodLegA"),TEXT("BipodLegB")})Add(LMG201WeaponAssets::PartPath(Name),true);
         }
-        else if(D==TEXT("ue_a762")){Add(A762WeaponAssets::MeshPath,true);Add(A762WeaponAssets::AnimationPath(TEXT("idle")),true);for(int32 I=0;I<2;++I)Add(A762WeaponAssets::SightPath(I));}
+        else if(D==TEXT("ue_a762")){Add(A762WeaponAssets::MeshPath,true);Add(AKMMW19Assets::AnimationPath(D,TEXT("idle")),true);for(int32 I=0;I<2;++I)Add(A762WeaponAssets::SightPath(I));}
         else if(D==M249WeaponAssets::Definition){Add(M249WeaponAssets::MeshPath,true);Add(M249WeaponAssets::AnimationPath(TEXT("idle")),true);Add(LMGStabilityGrip::HandguardProfile,true);Add(M249Attachments::ProfilePath(TEXT("base")),true);}
         else if(D==TEXT("ue_pkm_lowpoly")){Add(PKMLowpolyWeaponAssets::MeshPath,true);Add(PKMLowpolyWeaponAssets::AnimationPath(TEXT("idle")),true);}
         else if(D==TEXT("ue_m16a2")){Add(M16WeaponAssets::MeshPath,true);Add(M16WeaponAssets::AnimationPath(TEXT("idle")),true);}
@@ -215,21 +219,23 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
         else if(D==TEXT("ue_qbz191"))
         {
             Add(TEXT("/Game/Weapons/QBZ191/RearGrip20260913/SK_QBZ191_Manny"),true);
-            Add(TEXT("/Game/Weapons/QBZ191/Refined20260913/Animations/base/A_QBZ191_idle"),true);
+            Add(M4A1MW19Assets::AnimationPath(D,TEXT("idle")),true);
             Add(TEXT("/Game/Weapons/QBZ191/Attachments20260913/SM_QBZ191_RearSight"));Add(TEXT("/Game/Weapons/QBZ191/Attachments20260913/SM_QBZ191_FrontSight"));
         }
-        else if(D==HK416WeaponAssets::Definition){Add(HK416WeaponAssets::MeshPath,true);Add(HK416WeaponAssets::AnimationPath(TEXT("idle")),true);}
+        else if(D==HK416WeaponAssets::Definition){Add(HK416WeaponAssets::MeshPath,true);Add(M4A1MW19Assets::AnimationPath(D,TEXT("idle")),true);}
         else if(D==TEXT("ue_m4a1"))
         {
-            Add(TEXT("/Game/Weapons/M4HK416Replica/SK_M4_FoldingSights_HK416"),true);Add(TEXT("/Game/Weapons/M4ContactImpactFinal/A_AKM_idle"),true);
+            Add(TEXT("/Game/Weapons/M4HK416Replica/SK_M4_FoldingSights_HK416"),true);Add(M4A1MW19Assets::AnimationPath(D,TEXT("idle")),true);
             Add(TEXT("/Game/Weapons/M4FoldingSights/SM_M4_RearSight"));Add(TEXT("/Game/Weapons/M4FoldingSights/SM_M4_FrontSight"));
         }
         else
         {
             Add(TEXT("/Game/Weapons/AKMIntegration/SovietFab/RearGrip20260913/SK_AKM_MannyNative"),true);
-            Add(TEXT("/Game/Weapons/AKMIntegration/SourceMatched/A_AKM_idle"),true);
+            Add(AKMMW19Assets::AnimationPath(D,TEXT("idle")),true);
         }
         const auto Parts=bCatalogExport?CatalogExportParts(Item):GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Installed(Item);
+        if(D==SVCHWeaponAssets::Definition)
+            Add(Parts.FindRef(TEXT("magazine"))==TEXT("ext_mag")?SVCHMagazineAssets::Extended:SVCHMagazineAssets::Standard,true);
         if(D==M249WeaponAssets::Definition&&M249WeaponAssets::HasFactoryBipod(Parts.FindRef(TEXT("bipod"))))
         {
             Add(M249Bipod::Base,true);Add(M249Bipod::LegA,true);Add(M249Bipod::LegB,true);
@@ -317,6 +323,9 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                     Add(M4EnergyAccelerator::BalancedRearGripMeshPath,true);
                 else if(const TCHAR* ExtPath=M4EnergyAccelerator::ResolveRearGripExtensionPath(RearGrip))
                     Add(ExtPath,true);
+                const FString EnergyMag=Parts.FindRef(TEXT("magazine"));
+                if(EnergyMag.IsEmpty()||EnergyMag==TEXT("false"))
+                    Add(M4EnergyAccelerator::MagazineMeshPath,true);
                 continue;
             }
             if(D==M4FrostArcane::Weapon && Part.Key==M4FrostArcane::Slot && Key==M4FrostArcane::Id)
@@ -438,6 +447,16 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                 }
                 continue;
             }
+            if(Part.Key==TEXT("muzzle")&&Key==SniperSuppressorAssets::Part&&SniperSuppressorAssets::Supports(D))
+            {
+                Add(SniperSuppressorAssets::MeshPath,true);
+                continue;
+            }
+            if(Part.Key==TEXT("muzzle")&&Key==SniperSuppressorAssets::Zhiming&&SniperSuppressorAssets::SupportsZhiming(D))
+            {
+                Add(SniperSuppressorAssets::ZhimingMesh,true);
+                continue;
+            }
             if(D==TEXT("ue_m24"))
             {
                 if(Part.Key==TacticalDeviceVariants::PrimarySlot&&(TacticalDeviceVariants::IsLaser(Key)||Key==TEXT("flashlight")))
@@ -475,6 +494,7 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                     }
                 }
                 else if(Part.Key==TEXT("magazine")&&Key==Saiga12KMagazineAssets::Part)Add(Saiga12KMagazineAssets::MeshPath,true);
+                else if(Part.Key==TEXT("magazine")&&Key==Saiga12KMagazineAssets::DrumPart)Add(Saiga12KMagazineAssets::DrumMeshPath,true);
                 else if(Part.Key!=TEXT("magazine"))Add(Saiga12KAttachments::MeshPath(Key),true);
                 if(Part.Key==TEXT("optic")&&Saiga12KAttachments::SupportsOptic(Key))
                 {
@@ -688,6 +708,24 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                 if(Key==TEXT("lpvo_1_6x"))Add(SVDAttachments::MeshPath(TEXT("lpvo_ring")));
                 continue;
             }
+            if(D==SVCHWeaponAssets::Definition)
+            {
+                if(Part.Key==TEXT("underbarrel"))
+                    Add(SVDAttachments::MeshPath(Key));
+                else if(Part.Key==TEXT("optic"))
+                {
+                    const FString Root=TEXT("/Game/Weapons/AttachmentFinish20260913/M4/Meshes/");
+                    const FString Name=Key==TEXT("lpvo_1_6x")?TEXT("SM_LPVO1to6X"):Key==TEXT("prism_scope_2x")?TEXT("SM_PrismScope2X"):Key==TEXT("panoramic_red_dot")?TEXT("SM_PanoramicRedDot"):TEXT("SM_M4_Holographic");
+                    Add(Root+Name);if(Key==TEXT("lpvo_1_6x"))Add(Root+TEXT("SM_LPVORing"));
+                }
+                else if(Part.Key==TEXT("muzzle"))
+                {
+                    const FString MuzzleKey=Key==TEXT("true")?FString(TEXT("suppressor")):Key;
+                    if(MuzzleKey==TEXT("tactical_suppressor"))Add(TacticalSuppressorAssets::MeshPath(TEXT("M4")));
+                    else Add(TEXT("/Game/Weapons/M4MuzzlesV1/SM_M4_")+MuzzleKey);
+                }
+                continue;
+            }
             if(D==TEXT("ue_lmg201"))
             {
                 // The ammo box and belt are sections of the private feed mesh.
@@ -734,20 +772,21 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                 }
                 if(Part.Key==TEXT("underbarrel")||Part.Key==TEXT("muzzle"))
                 {
+                    const FString MuzzleOrGripKey=(Part.Key==TEXT("muzzle")&&Key==TEXT("true"))?FString(TEXT("suppressor")):Key;
                     if(Key==TEXT("angled"))Add(TEXT("/Game/Weapons/ResonanceGrip20260913/MeshyIntegration/")+Family+TEXT("/SM_ResonanceGrip"));
                     if(D==TEXT("ue_akm"))
                     {
                         if(Part.Key==TEXT("underbarrel")&&AKMBlackFalcon::TacticalUnlocked(Parts)&&AKMBlackFalcon::IsRailGripKey(*Key))
                             Add(AKMBlackFalcon::GripMeshPath(*Key),true);
                         else
-                            Add(TEXT("/Game/Weapons/AttachmentFinish20260913/AKM/Meshes/SM_AKM_")+Key+(Key==TEXT("canted")?TEXT("_CompactMount"):TEXT("")));
+                            Add(TEXT("/Game/Weapons/AttachmentFinish20260913/AKM/Meshes/SM_AKM_")+MuzzleOrGripKey+(MuzzleOrGripKey==TEXT("canted")?TEXT("_CompactMount"):TEXT("")));
                     }
                     else
                     {
-                        Add(TEXT("/Game/Weapons/M4MuzzlesV1/SM_M4_")+Key);
+                        if(Part.Key==TEXT("muzzle"))Add(TEXT("/Game/Weapons/M4MuzzlesV1/SM_M4_")+MuzzleOrGripKey);
                         if(Key==TEXT("prism"))Add(TEXT("/Game/Weapons/AttachmentFinish20260913/M4/Meshes/SM_PrismHandstop"));
-                        if(Key==TEXT("vertical"))Add(TEXT("/Game/Weapons/AttachmentFinish20260913/M4/Meshes/SM_VerticalForegrip"));
-                        if(Key==TEXT("canted"))Add(TEXT("/Game/Weapons/AttachmentFinish20260913/M4/Meshes/SM_CantedForegrip"));
+                        if(Key==TEXT("vertical"))Add(TEXT("/Game/Weapons/M4VerticalGripCompact75/SM_VerticalForegrip"));
+                        if(Key==TEXT("canted"))Add(TEXT("/Game/Weapons/M4CantedForegrip/SM_CantedForegrip"));
                     }
                 }
                 if(Part.Key==TEXT("stock"))
@@ -769,6 +808,8 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
             if(Key==TEXT("tactical_vertical")&&!(D==AKMRedRidge::Weapon&&AKMBlackFalcon::TacticalUnlocked(Parts)))
                 Add(TEXT("/Game/Weapons/TacticalVerticalForegrip20260919/")+Family+TEXT("/SM_TacticalVerticalForegrip"));
             if(Key==TEXT("tactical_suppressor"))Add(D==TEXT("ue_ash12")?FString(ASH12WeaponAssets::TacticalSuppressorMeshPath):TacticalSuppressorAssets::MeshPath(*Family));
+            if(D==TEXT("ue_ash12")&&Key==TEXT("ash12_tactical_suppressor"))Add(ASH12WeaponAssets::TacticalSuppressorMeshPath,true);
+            if(D==TEXT("ue_ash12")&&Key==TEXT("ash12_tactical_brake"))Add(ASH12WeaponAssets::TacticalBrakeMeshPath,true);
             if(D==ASH12Eclipse::Weapon)
             {
                 if(Key==ASH12Eclipse::LongMagazine)Add(ASH12Eclipse::LongMesh);

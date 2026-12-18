@@ -33,7 +33,7 @@ void UColdSteelWeaponIcons::BeginReadback(const FString& Key)
     FFPSPerformanceScope Scope(bCatalogExport?nullptr:GetGameInstance(),TEXT("Icon.ReadbackSubmit"),Key);
     auto Packet=MakeShared<FColdSteelIconReadback,ESPMode::ThreadSafe>();
     Packet->Recipe=Key;Packet->Width=Target->SizeX;Packet->Height=Target->SizeY;
-    Packet->Exposure=!Queue.IsEmpty()&&Queue[0].Item.Definition==TEXT("ue_m249")?6.f:1.f;
+    Packet->Exposure=!Queue.IsEmpty()&&Queue[0].Item.Definition==TEXT("ue_m249")?(CaptureMeshes.Num()==1?2.f:6.f):1.f;
     if(!Queue.IsEmpty()&&SupersampleBowIcon(Queue[0].Item))
     {
         Packet->SampleScale=2;

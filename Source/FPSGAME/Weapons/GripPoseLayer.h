@@ -5,7 +5,14 @@
 class UAnimSequence;
 class USkeletalMesh;
 
-// GripLayer56: PKM / 201 grip families share the base (handguard) clips. While the base left
+enum class EGripApproachMode : uint8
+{
+    Legacy = 0,
+    MW19Action = 1,
+    MW19Sprint = 2,
+};
+
+// GripLayer56: PKM / 201 / MW19 grip families share the base (handguard) clips. While the base left
 // hand holds the handguard, the layer moves the shoulder girdle, elbow swivel, hand and finger
 // grasp onto the selected grip (read from the family's reference pose: idle, or aim for ADS)
 // and re-solves the left arm with the ArmHinge55 anatomical construction. Away from the
@@ -18,7 +25,8 @@ struct FGripPoseLayer
     static int32 Mode();
     // Local: mesh-indexed local pose (in/out). Returns the applied weight (0 = untouched).
     float Apply(const FReferenceSkeleton& Ref,const USkeletalMesh* Mesh,const UAnimSequence* BaseRef,
-        const UAnimSequence* FamilyRef,TArray<FTransform>& Local,float DeltaSeconds);
+        const UAnimSequence* FamilyRef,TArray<FTransform>& Local,float DeltaSeconds,
+        EGripApproachMode ApproachMode=EGripApproachMode::Legacy);
     void ResetState(){bHasState=false;}
 private:
     enum { Clavicle, Upper, UpperTwist1, UpperTwist2, Lower, LowerTwist2, LowerTwist1, Hand, ArmCount };
@@ -42,8 +50,8 @@ private:
     FQuat BindForearmFrame=FQuat::Identity;
     TArray<int32> Fingers;
     TArray<FQuat> FamilyFingers;
-    FQuat BaseGripRotation=FQuat::Identity,GripOffsetRotation=FQuat::Identity,ClavicleDelta=FQuat::Identity;
-    FVector BaseGripLocation=FVector::ZeroVector,GripOffsetLocation=FVector::ZeroVector,ClavicleShift=FVector::ZeroVector;
+    FQuat BaseGripRotation=FQuat::Identity,FamilyGripRotation=FQuat::Identity,GripOffsetRotation=FQuat::Identity,ClavicleDelta=FQuat::Identity;
+    FVector BaseGripLocation=FVector::ZeroVector,FamilyGripLocation=FVector::ZeroVector,GripOffsetLocation=FVector::ZeroVector,GripOffsetLocationGun=FVector::ZeroVector,ClavicleShift=FVector::ZeroVector;
     double SwivelShift=0.0,TotalShift=0.0;
     TArray<FTransform> Space;
 };
@@ -54,6 +62,8 @@ struct FGripPoseLayerNode : FAnimNode_Base
 {
     FPoseLink Source;
     bool bEnabled=false;
+    bool bContinuousClips=false;
+    EGripApproachMode ApproachMode=EGripApproachMode::Legacy;
     const UAnimSequence* BaseRef=nullptr;
     const UAnimSequence* FamilyRef=nullptr;
     const UAnimSequence* Clip=nullptr;

@@ -125,6 +125,19 @@ public:
     uint32 M870ShotSequence=0;
     TSet<FString> M870PendingCasingWeapons;
     bool IsHK416Weapon() const { return ActiveInventoryWeaponDefinition == TEXT("ue_hk416"); }
+    bool UsesMW19AKMMotion() const
+    {
+        return ActiveInventoryWeaponDefinition == TEXT("ue_akm")
+            || ActiveInventoryWeaponDefinition == TEXT("ue_a762");
+    }
+    bool UsesMW19RifleMotion() const
+    {
+        return ActiveInventoryWeaponDefinition == TEXT("ue_m4a1")
+            || ActiveInventoryWeaponDefinition == TEXT("ue_hk416")
+            || ActiveInventoryWeaponDefinition == TEXT("ue_qbz191")
+            || UsesMW19AKMMotion();
+    }
+    void NotifyMW19MeleeContact(bool bHit);
     bool UsesMW19RifleMotion() const
     {
         return ActiveInventoryWeaponDefinition == TEXT("ue_m4a1")
@@ -291,6 +304,10 @@ private:
     void ConfigureMuzzleAttachment(const FString& Variant);
 public:
     void SetGunsmithMagazineAttachment(const FString& Id);
+    /** Spawns a client-local physical residual magazine from any first-person weapon component (pooled, CCD-enabled). */
+    void SpawnDroppedMagazineFromComponent(class UStaticMesh* Mesh, const FTransform& VisualWorldTransform,
+        const class UMeshComponent* MaterialSource, bool bCopyBySlotName, float MassKg,
+        const FVector& CameraLinearVel, const FVector& CameraAngularDeg);
     void SetGunsmithMuzzle(const FString& Variant);
     const FString& GetGunsmithMuzzle() const { return MuzzleVariant; }
     void SetGunsmithHandstop(const FString& Variant);
@@ -659,6 +676,7 @@ private:
     float LPVOMagnification=1.f;
     UPROPERTY(Transient) TObjectPtr<class UStaticMeshComponent> LPVORing;
     UPROPERTY(Transient) TObjectPtr<class UStaticMeshComponent> LargeDrum;
+    UPROPERTY(Transient) TObjectPtr<class UStaticMeshComponent> KnockoutDrum;
     FTransform DrumMount;
     FString MagazineAttachmentId;
     bool bDrumVisual=false;
@@ -763,6 +781,7 @@ private:
     /** 推进持续开火秒数；松开扳机、换弹、切枪或弹匣空时立即回到初始档。 */
     void UpdateTurboRamp(float DeltaSeconds);
     void EmitMechanicalCue(int32 CueIndex);
+    void SetMW19Cues(const FString& Role, float Rate = 1.f);
     void PlayMechanicalSound(USoundBase* Sound, float Volume, float StartTime = 0.f);
     void StopMechanicalAudio();
     /** 开火声统一入口：占用一个轮转声部，旧声部短淡出，绝不硬切。 */
@@ -1129,4 +1148,54 @@ private:
     FVector2D PhysicalScopeScreenCenterUV = FVector2D(0.5, 0.5);
     FVector2D PhysicalScopeGlassRadiusUV = FVector2D::ZeroVector;
     bool bPhysicalScopeApertureValid = false;
+
+    // M4A1 / HK416 / QBZ191 MW19 R8 full 32-clip action library & audio (appended at end, client-local 1P presentation).
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19DrawFirstAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19DrawAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19HolsterAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19IdleEmptyAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19FireLastAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19AdsInAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19AdsOutAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19WalkLoopAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19JogLoopAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19JogOutAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19JumpAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19FreefallLoopAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19JumpLandAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19SemiOnAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19SemiOffAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19MeleeMissAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19MeleeHitAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19GripRefAngled;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19GripRefVertical;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19GripRefCanted;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19GripRefPrism;
+    UPROPERTY(Transient) TArray<TObjectPtr<USoundBase>> MW19FireLastVariants;
+    UPROPERTY(Transient) TObjectPtr<USoundBase> MW19FireFirstSound;
+    UPROPERTY(Transient) TObjectPtr<USoundBase> MW19FireLastMechSound;
+    UPROPERTY(Transient) TObjectPtr<USoundBase> MW19FireDisconnectorSound;
+    TArray<float> MechanicalCueGains;
+    TSet<FString> MW19FirstEquippedInstances;
+    float MW19WalkPhase = 0.f;
+    float MW19JogPhase = 0.f;
+    float MW19JogWeight = 0.f;
+    float MW19JogOutTimer = -1.f;
+    float MW19JogOutFromTime = 0.f;
+    float MW19JogOutStartWeight = 0.f;
+    float MW19WalkWeight = 0.f;
+    float MW19AdsTransitionAge = -1.f;
+    bool bMW19AdsTransitionIn = false;
+    uint8 MW19AirPhase = 0; // 0=Grounded, 1=Jump, 2=Freefall, 3=Land
+    float MW19AirAge = 0.f;
+    float MW19LandAge = -1.f;
+    bool bMW19WasAirborne = false;
+    bool bMW19MeleeHitSwitched = false;
+    bool bMW19ActiveSemiClip = false;
+    float MW19SemiClipElapsed = 0.f;
+    void UpdateMW19LocomotionAndTransitions(float DeltaSeconds);
+    // Universal client-local physical residual dropped magazines (pooled ring buffer, all 19 mag-fed firearms).
+    TArray<TWeakObjectPtr<AActor>> DroppedMagazines;
+    bool bMagazineDroppedThisReload = false;
+    void UpdateUniversalMagazineDrop();
 };

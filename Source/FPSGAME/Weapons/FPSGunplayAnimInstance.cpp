@@ -1,6 +1,8 @@
 #include "FPSGunplayAnimInstance.h"
 #include "Animation/AnimInstanceProxy.h"
 #include "Animation/AnimSequence.h"
+#include "Animation/AnimationPoseData.h"
+#include "TwoBoneIK.h"
 #include "AnimNodes/AnimNode_SequenceEvaluator.h"
 #include "AnimNodes/AnimNode_TwoWayBlend.h"
 #include "Animation/BoneReference.h"
@@ -148,17 +150,144 @@ void FLoneLeftHandMirrorNode::Evaluate_AnyThread(FPoseContext& Output)
     }
 }
 
+// MW19 rifles drive WPN_root under VM_Root while hand_r sits at the end of the arm chain.
+// Blending locals independently separates the rifle from the palm and twists the forearm.
+// When enabled for MW19 rifles, interpolate WPN_root in hand_r grip-space, solve planted
+// support-hand TwoBoneIK, and redistribute forearm twist across lowerarm_twist_01/02.
+struct FMW19GripSpaceBlend final : FAnimNode_TwoWayBlend
+{
+    FBoneReference Gun, Right, Left;
+    FBoneReference LeftTwist1, LeftTwist2;
+    bool bUseGripSpace = false;
+    FMW19GripSpaceBlend()
+    {
+        Gun.BoneName = TEXT("WPN_root");
+        Right.BoneName = TEXT("hand_r");
+        Left.BoneName = TEXT("hand_l");
+        LeftTwist1.BoneName = TEXT("lowerarm_twist_01_l");
+        LeftTwist2.BoneName = TEXT("lowerarm_twist_02_l");
+    }
+    virtual void CacheBones_AnyThread(const FAnimationCacheBonesContext& Context) override
+    {
+        FAnimNode_TwoWayBlend::CacheBones_AnyThread(Context);
+        const auto& Bones = Context.AnimInstanceProxy->GetRequiredBones();
+        for (auto* Bone : {&Gun, &Right, &Left, &LeftTwist1, &LeftTwist2})
+            if (Bones.GetReferenceSkeleton().FindBoneIndex(Bone->BoneName) != INDEX_NONE)
+                Bone->Initialize(Bones);
+    }
+    virtual void Evaluate_AnyThread(FPoseContext& Output) override
+    {
+        const auto& Bones = Output.Pose.GetBoneContainer();
+        if (!bUseGripSpace || !bAIsRelevant || !bBIsRelevant ||
+            !Gun.IsValidToEvaluate(Bones) || !Right.IsValidToEvaluate(Bones))
+        {
+            FAnimNode_TwoWayBlend::Evaluate_AnyThread(Output);
+            return;
+        }
+        const auto G = Gun.GetCompactPoseIndex(Bones);
+        const auto H = Right.GetCompactPoseIndex(Bones);
+        const auto Component = [&Bones](const FCompactPose& Pose, FCompactPoseBoneIndex Index)
+        {
+            FTransform Result = FTransform::Identity;
+            for (; Index.IsValid(); Index = Bones.GetParentBoneIndex(Index))
+                Result = Result * Pose[Index];
+            return Result;
+        };
+        FPoseContext To(Output);
+        A.Evaluate(Output);
+        B.Evaluate(To);
+        const auto Grip = [&](const FCompactPose& Pose)
+        {
+            return Component(Pose, G).GetRelativeTransform(Component(Pose, H));
+        };
+        FTransform Relative;
+        Relative.Blend(Grip(Output.Pose), Grip(To.Pose), InternalBlendAlpha);
+        FTransform SupportFrame = FTransform::Identity;
+        bool bPlanted = false;
+        if (Left.IsValidToEvaluate(Bones))
+        {
+            const auto Wrist = Left.GetCompactPoseIndex(Bones);
+            const auto InGrip = [&](const FCompactPose& Pose)
+            {
+                return Component(Pose, Wrist).GetRelativeTransform(Component(Pose, G));
+            };
+            const auto FromGrip = InGrip(Output.Pose), ToGrip = InGrip(To.Pose);
+            bPlanted = (FromGrip.GetLocation() - ToGrip.GetLocation()).Size() *
+                Component(Output.Pose, G).GetScale3D().GetAbsMax() < 0.38 &&
+                FromGrip.GetRotation().AngularDistance(ToGrip.GetRotation()) < 0.06;
+            if (bPlanted) SupportFrame.Blend(FromGrip, ToGrip, InternalBlendAlpha);
+        }
+        FAnimationPoseData Result(Output);
+        const FAnimationPoseData Target(To);
+        FAnimationRuntime::BlendTwoPosesTogetherInPlace(Result, Target, 1.f - InternalBlendAlpha);
+        const auto Mounted = Relative * Component(Output.Pose, H);
+        const auto Local = Mounted.GetRelativeTransform(Component(Output.Pose, Bones.GetParentBoneIndex(G)));
+        Output.Pose[G].SetTranslation(Local.GetTranslation());
+        Output.Pose[G].SetRotation(Local.GetRotation().GetNormalized());
+        if (!bPlanted) return;
+        const auto Wrist = Left.GetCompactPoseIndex(Bones);
+        const auto Elbow = Bones.GetParentBoneIndex(Wrist);
+        if (!Elbow.IsValid()) return;
+        const auto Shoulder = Bones.GetParentBoneIndex(Elbow);
+        if (!Shoulder.IsValid()) return;
+        const FQuat PrevWristLocalRot = Output.Pose[Wrist].GetRotation().GetNormalized();
+        const auto TargetHand = SupportFrame * Mounted;
+        auto Upper = Component(Output.Pose, Shoulder);
+        auto Forearm = Component(Output.Pose, Elbow);
+        auto Hand = Component(Output.Pose, Wrist);
+        const double L1 = FVector::Distance(Upper.GetLocation(), Forearm.GetLocation());
+        const double L2 = FVector::Distance(Forearm.GetLocation(), Hand.GetLocation());
+        if (L1 < 1. || L2 < 1.) return;
+        const FVector Pole = Forearm.GetLocation();
+        AnimationCore::SolveTwoBoneIK(Upper, Forearm, Hand, Pole, TargetHand.GetLocation(), L1, L2, false, 1., 1.);
+        Hand.SetRotation(TargetHand.GetRotation());
+        Output.Pose[Shoulder] = Upper.GetRelativeTransform(Component(Output.Pose, Bones.GetParentBoneIndex(Shoulder)));
+        Output.Pose[Elbow] = Forearm.GetRelativeTransform(Upper);
+        Output.Pose[Wrist] = Hand.GetRelativeTransform(Forearm);
+        for (auto Index : {Shoulder, Elbow, Wrist}) Output.Pose[Index].NormalizeRotation();
+        const FVector AxisL = Output.Pose[Wrist].GetTranslation().GetSafeNormal();
+        if (!AxisL.IsNearlyZero())
+        {
+            const FQuat DeltaWrist = (Output.Pose[Wrist].GetRotation() * PrevWristLocalRot.Inverse()).GetNormalized();
+            const double DeltaTwist = FMath::UnwindRadians(2.0 * FMath::Atan2(
+                static_cast<double>(FVector(DeltaWrist.X, DeltaWrist.Y, DeltaWrist.Z) | AxisL),
+                static_cast<double>(DeltaWrist.W)));
+            if (FMath::Abs(DeltaTwist) > 1e-4)
+            {
+                if (LeftTwist2.IsValidToEvaluate(Bones))
+                {
+                    const auto T2 = LeftTwist2.GetCompactPoseIndex(Bones);
+                    if (Bones.GetParentBoneIndex(T2) == Elbow)
+                        Output.Pose[T2].SetRotation((FQuat(AxisL, DeltaTwist * (1.0 / 3.0)) * Output.Pose[T2].GetRotation()).GetNormalized());
+                }
+                if (LeftTwist1.IsValidToEvaluate(Bones))
+                {
+                    const auto T1 = LeftTwist1.GetCompactPoseIndex(Bones);
+                    if (Bones.GetParentBoneIndex(T1) == Elbow)
+                        Output.Pose[T1].SetRotation((FQuat(AxisL, DeltaTwist * (2.0 / 3.0)) * Output.Pose[T1].GetRotation()).GetNormalized());
+                }
+            }
+        }
+    }
+};
+
 struct FFPSGunplayAnimProxy : FAnimInstanceProxy
 {
     FAnimNode_SequenceEvaluator_Standalone Idle;
     FAnimNode_SequenceEvaluator_Standalone Aim;
+    FAnimNode_SequenceEvaluator_Standalone AdsTrans;
     FAnimNode_SequenceEvaluator_Standalone Action;
     FAnimNode_SequenceEvaluator_Standalone Sprint;
     FAnimNode_SequenceEvaluator_Standalone SprintLoop;
-    FAnimNode_TwoWayBlend SprintMotionBlend;
-    FAnimNode_TwoWayBlend SprintBlend;
-    FAnimNode_TwoWayBlend AimBlend;
-    FAnimNode_TwoWayBlend ActionBlend;
+    FMW19GripSpaceBlend SprintMotionBlend;
+    FMW19GripSpaceBlend SprintBlend;
+    FMW19GripSpaceBlend AimBlend;
+    FMW19GripSpaceBlend AdsTransBlend;
+    FMW19GripSpaceBlend ActionBlend;
+    TWeakObjectPtr<UAnimSequence> CachedMW19Idle;
+    TWeakObjectPtr<UAnimSequence> CachedAimClip;
+    bool bMW19Rifle = false;
+    bool bLoopAimClip = false;
     FM24BipodBoltStabilizeNode M24BipodBoltStabilize;
     FWeaponArmIdleHandoffNode ArmIdleHandoff;
     FDW715CartridgePose CartridgePose;
@@ -172,7 +301,7 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
     FRoseLineHandFitNode RoseLineHands;
     FLoneLeftHandMirrorNode LoneLeftHandMirror;
     // GripLayer56: one layer per channel, before the channels are blended.
-    FGripPoseLayerNode IdleGrip, SprintGrip, AimGrip, ActionGrip;
+    FGripPoseLayerNode IdleGrip, SprintGrip, AimGrip, AdsTransGrip, ActionGrip;
     FWeaponGripProfileNode IdleProfile, AimProfile, ActionProfile, SprintProfile, SprintLoopProfile;
 
     explicit FFPSGunplayAnimProxy(UAnimInstance* Instance) : FAnimInstanceProxy(Instance)
@@ -190,7 +319,10 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
         AimGrip.Source.SetLinkNode(&Aim);
         AimProfile.Source.SetLinkNode(&AimGrip);
         AimBlend.B.SetLinkNode(&AimProfile);
-        ActionBlend.A.SetLinkNode(&AimBlend);
+        AdsTransGrip.Source.SetLinkNode(&AdsTrans);
+        AdsTransBlend.A.SetLinkNode(&AimBlend);
+        AdsTransBlend.B.SetLinkNode(&AdsTransGrip);
+        ActionBlend.A.SetLinkNode(&AdsTransBlend);
         ActionGrip.Source.SetLinkNode(&Action);
         ActionProfile.Source.SetLinkNode(&ActionGrip);
         M24BipodBoltStabilize.Source.SetLinkNode(&ActionProfile);
@@ -213,7 +345,7 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
     virtual FAnimNode_Base* GetCustomRootNode() override { return &LoneLeftHandMirror; }
     virtual void GetCustomNodes(TArray<FAnimNode_Base*>& Nodes) override
     {
-        Nodes.Append({&Idle, &Sprint, &SprintLoop, &SprintMotionBlend, &SprintBlend, &Aim, &Action, &AimBlend, &ActionBlend, &M24BipodBoltStabilize, &CartridgePose, &DualAimReference, &DualAimReferenceProfile, &DualAim, &SteelGauntletPose, &RifleFireSelector, &Super90SupportArm, &LoneLeftHandMirror,
+        Nodes.Append({&Idle, &Sprint, &SprintLoop, &SprintMotionBlend, &SprintBlend, &Aim, &AdsTrans, &AdsTransGrip, &AdsTransBlend, &Action, &AimBlend, &ActionBlend, &M24BipodBoltStabilize, &CartridgePose, &DualAimReference, &DualAimReferenceProfile, &DualAim, &SteelGauntletPose, &RifleFireSelector, &Super90SupportArm, &LoneLeftHandMirror,
             &EclipseHands, &RoseLineHands, &ArmIdleHandoff, &IdleGrip, &SprintGrip, &AimGrip, &ActionGrip,
             &IdleProfile, &AimProfile, &ActionProfile, &SprintProfile, &SprintLoopProfile});
     }
@@ -221,6 +353,15 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
     {
         FAnimInstanceProxy::PreUpdate(Instance, DeltaSeconds);
         UFPSGunplayAnimInstance* Data = CastChecked<UFPSGunplayAnimInstance>(Instance);
+        if (CachedMW19Idle.Get() != Data->IdleClip.Get())
+        {
+            CachedMW19Idle = Data->IdleClip.Get();
+            const FString IdlePath = Data->IdleClip ? Data->IdleClip->GetPathName() : FString();
+            bMW19Rifle = IdlePath.StartsWith(TEXT("/Game/Weapons/M4A1_MW19_R8/"))
+                || IdlePath.StartsWith(TEXT("/Game/Weapons/AKM_MW19_R1/"));
+        }
+        for (auto* Layer : {&SprintMotionBlend, &SprintBlend, &AimBlend, &AdsTransBlend, &ActionBlend})
+            Layer->bUseGripSpace = bMW19Rifle;
         LoneLeftHandMirror.bEnabled = Data->bMirrorLeftHand;
         // 镜面法线由角色按"相机右轴在网格物体空间的方向"每帧给出，跟着开镜标定旋转走。
         LoneLeftHandMirror.MirrorPlane = Data->LeftHandMirrorPlane;
@@ -263,11 +404,20 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
             return Clip && Clip->GetPlayLength() > SMALL_NUMBER ? FMath::Fmod(Time, Clip->GetPlayLength()) : 0.0f;
         };
         const float IdleTime = LoopTime(Data->IdleClip, Data->BaseTime);
-        const float AimTime = Data->AimClip == Data->IdleClip ? IdleTime : 0.f;
+        if (CachedAimClip.Get() != Data->AimClip.Get())
+        {
+            CachedAimClip = Data->AimClip.Get();
+            bLoopAimClip = Data->AimClip && (Data->AimClip->GetPathName().StartsWith(TEXT("/Game/Weapons/M4A1_MW19_R8/"))
+                || Data->AimClip->GetPathName().StartsWith(TEXT("/Game/Weapons/AKM_MW19_R1/")));
+        }
+        const float AimTime = (Data->AimClip == Data->IdleClip || bLoopAimClip) ? LoopTime(Data->AimClip, Data->BaseTime) : 0.f;
         Idle.SetExplicitTime(IdleTime);
         DualAimReference.SetExplicitTime(LoopTime(Data->IdleClip, Data->BaseTime));
         // Shared-grip ADS must sample the same frame on both sides of the blend.
         Aim.SetExplicitTime(AimTime);
+        AdsTrans.SetSequence(Data->AdsTransClip ? Data->AdsTransClip : Data->IdleClip);
+        AdsTrans.SetExplicitTime(Data->AdsTransTime);
+        AdsTransBlend.Alpha = Data->AdsTransClip ? FMath::Clamp(Data->AdsTransAlpha, 0.f, 1.f) : 0.f;
         Action.SetExplicitTime(Data->ActionTime);
         AimBlend.Alpha = Data->AimAlpha;
         ActionBlend.Alpha = Data->ActionClip ? Data->ActionAlpha : 0.0f;
@@ -282,10 +432,20 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
             Node.BaseRef = Base; Node.FamilyRef = Family; Node.Clip = Clip;
         };
         Grip(IdleGrip, Data->bGripIdle, Data->GripIdleBase, Data->GripIdleFamily, Data->IdleClip);
+        IdleGrip.ApproachMode = bMW19Rifle ? EGripApproachMode::MW19Action : EGripApproachMode::Legacy;
         Grip(SprintGrip, Data->bGripSprint && Data->SprintClip, Data->GripIdleBase, Data->GripIdleFamily, Data->SprintClip);
+        SprintGrip.bContinuousClips = bMW19Rifle;
+        SprintGrip.ApproachMode = bMW19Rifle ? EGripApproachMode::MW19Sprint : EGripApproachMode::Legacy;
         Grip(AimGrip, Data->bGripAim, Data->GripAimBase, Data->GripAimFamily, Data->AimClip);
+        AimGrip.ApproachMode = bMW19Rifle ? EGripApproachMode::MW19Action : EGripApproachMode::Legacy;
+        Grip(AdsTransGrip, Data->bGripIdle && Data->AdsTransClip && Data->AdsTransAlpha > UE_SMALL_NUMBER,
+            Data->GripIdleBase, Data->GripIdleFamily, Data->AdsTransClip);
+        AdsTransGrip.bContinuousClips = bMW19Rifle;
+        AdsTransGrip.ApproachMode = bMW19Rifle ? EGripApproachMode::MW19Action : EGripApproachMode::Legacy;
         Grip(ActionGrip, Data->bGripAction, Data->bGripActionAim ? Data->GripAimBase : Data->GripIdleBase,
             Data->bGripActionAim ? Data->GripAimFamily : Data->GripIdleFamily, Data->ActionClip);
+        ActionGrip.bContinuousClips = bMW19Rifle;
+        ActionGrip.ApproachMode = bMW19Rifle ? EGripApproachMode::MW19Action : EGripApproachMode::Legacy;
         const auto Profile=[Data](FWeaponGripProfileNode& Node,UAnimSequence* Clip,float Time)
         {
             Node.Profile=Data->GripProfile;Node.Clip=Clip;Node.Time=Time;

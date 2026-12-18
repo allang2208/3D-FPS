@@ -1,6 +1,7 @@
 #include "ColdSteelWeaponIcons.h"
 #include "../Weapons/PolymerMagazine.h"
 #include "ColdSteelStatusModel.h"
+#include "ColdSteelHUDWidget.h"
 #include "ColdSteelEquipmentIconSource.h"
 #include "TransitLoadingSubsystem.h"
 #include "FPSPerformanceMetrics.h"
@@ -45,6 +46,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/SceneCaptureComponent2D.h"
 #include "Components/DirectionalLightComponent.h"
+#include "Components/SkyLightComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Engine/Texture2D.h"
@@ -161,12 +163,22 @@ FString UColdSteelWeaponIcons::Key(const FColdSteelItem& I) const
     // Keep ammo (`|polymer=`) LAST for all polymer-mag weapons so firing rounds is never
     // mistaken for a new gunsmith fitting change by ColdSteelInventoryWidget::LoadIcons().
     const bool bLive191=!bCatalogExport && I.Definition==QBZ191Obsidian::Weapon;
+    const bool bLiveM4=!bCatalogExport && I.Definition==M4FrostArcane::Weapon;
+    const bool bLive416=!bCatalogExport && I.Definition==HK416SilentHunter::Weapon;
+    const bool bLiveLongGunStudio=!bCatalogExport && (
+        I.Definition==TEXT("ue_akm") || I.Definition==TEXT("ue_a762") || I.Definition==TEXT("ue_m16a2") || I.Definition==TEXT("ue_ash12") ||
+        I.Definition==TEXT("ue_lmg201") || I.Definition==TEXT("ue_pkm_lowpoly") ||
+        I.Definition==TEXT("ue_saiga12k") || I.Definition==TEXT("ue_super90") || I.Definition==TEXT("ue_m870") ||
+        I.Definition==TEXT("ue_svd") || I.Definition==TEXT("ue_svch") || I.Definition==TEXT("ue_m24"));
     if(bLive191)Result+=TEXT("|qbz191_studio=2");
+    if(bLiveM4)Result+=TEXT("|m4a1_studio=2");
+    if(bLive416)Result+=TEXT("|hk416_studio=2");
+    if(bLiveLongGunStudio)Result+=TEXT("|longgun_studio=2");
     if(!bCatalogExport && Parts.FindRef(TEXT("stock"))==TEXT("skeleton"))
         Result+=TEXT("|frame_skin=3");
     if(I.Definition==M870WeaponAssets::Definition)Result+=TEXT("|gun_only=2");
     if(I.Definition==TEXT("ue_rsh12"))Result+=TEXT("|barrel_frame=2|mechanism=1");
-    if(I.Definition==TEXT("ue_m249"))Result+=TEXT("|icon_studio=4");
+    if(I.Definition==TEXT("ue_m249"))Result+=TEXT("|icon_studio=5");
     if(I.Definition==AKMRedRidge::Weapon && Parts.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id)
         Result+=TEXT("|red_ridge_mounts=23");
     if(I.Definition==AKMRedRidge::Weapon && Parts.FindRef(AKMRedRidge::Slot)==AKMBlackFalcon::Id)
@@ -204,6 +216,17 @@ FString UColdSteelWeaponIcons::Request(const FColdSteelItem& I,bool bJustModifie
     if(bBow&&!bCatalogExport)ResolvedBow=GetGameInstance()->GetSubsystem<UGunsmithSystem>()->ResolveBowVisual(I);
     const FColdSteelItem& Subject=ResolvedBow.IsSet()?ResolvedBow.GetValue():I;
     const FString K=bBow?ColdSteelBowAssembly::Key(Subject):Key(I);
+    const double Now=FPlatformTime::Seconds();
+    // Auto-detect fitting changes per InstanceId (ignoring live polymer ammo count) so local or
+    // networked gunsmith refits always promote to high-priority recapture even when Inventory was closed.
+    if(!bCatalogExport && !I.InstanceId.IsEmpty())
+    {
+        const int32 AmmoIdx=K.Find(TEXT("|polymer="));
+        const FString Fitting=AmmoIdx==INDEX_NONE?K:K.Left(AmmoIdx);
+        if(const FString* Prev=LastFittingByInstance.Find(I.InstanceId); Prev && *Prev!=Fitting)
+            bJustModified=true;
+        LastFittingByInstance.Add(I.InstanceId,Fitting);
+    }
     if(auto* E=Cache.Find(K)){E->Use=++Serial;UFPSPerformanceMetricsSubsystem::CountIconAction(GetGameInstance(),EFPSIconAction::CacheHit);return K;}
     // The shop uses the recipe key to select its catalog PNG even when a live capture cannot run.
     if (!FApp::CanEverRender() || GUsingNullRHI)
@@ -214,15 +237,79 @@ FString UColdSteelWeaponIcons::Request(const FColdSteelItem& I,bool bJustModifie
         WaitingForMaterialCompile.Remove(K);
 #endif
         Failed.Remove(K);
+        FailedRetryAfterSeconds.Remove(K);
+        // Evict superseded queued recipes for the same weapon instance so rapid gunsmith edits
+        // render the latest configuration immediately without waiting behind obsolete renders.
+        if(!I.InstanceId.IsEmpty())
+        {
+            for(int32 Index=Queue.Num()-1;Index>=1;--Index)
+            {
+                if(Queue[Index].Item.InstanceId==I.InstanceId && Queue[Index].Key!=K)
+                {
+                    Pending.Remove(Queue[Index].Key);
+                    Queue.RemoveAt(Index);
+                }
+            }
+            if(!Queue.IsEmpty() && Queue[0].Item.InstanceId==I.InstanceId && Queue[0].Key!=K && Stage!=3)
+            {
+                ResetPreparation();
+                Pending.Remove(Queue[0].Key);
+                Queue.RemoveAt(0);
+                Stage=0;Warmup=0;AttemptStartSeconds=0.0;StageActiveSeconds=0.0;LastPrepareStep=-1;LastAttachmentStep=-1;
+                CaptureMaterialStatus.Reset();
+                WaitReason=NAME_None;WaitResource.Reset();WaitBaseMaterial.Reset();WaitStartSeconds=0.0;
+                ReadinessPolls=CaptureSubmissions=0;bBoundsCacheHit=false;
+            }
+        }
+        // Preempt any non-modified background/warehouse job immediately so newly refitted guns start next tick.
+        if(!Queue.IsEmpty() && Queue[0].Key!=K && !Queue[0].bJustModified && Stage!=3)
+            PreemptCurrentJob(Now);
         for(FJob& Job:Queue)
         {
-            if(Job.Key==K)Job.bJustModified=true;
-            else if(Job.Item.InstanceId==I.InstanceId)Job.bJustModified=false;
+            if(Job.Key==K)
+            {
+                Job.Item=Subject;
+                Job.LastRequestedSeconds=Now;
+                if(!Job.bJustModified)Job.RetryAfterSeconds=0.;
+                Job.bJustModified=true;
+            }
+            else if(!I.InstanceId.IsEmpty() && Job.Item.InstanceId==I.InstanceId)Job.bJustModified=false;
         }
     }
-    if(Pending.Contains(K)){UFPSPerformanceMetricsSubsystem::CountIconAction(GetGameInstance(),EFPSIconAction::PendingHit);return K;}
-    if(Failed.Contains(K)){UFPSPerformanceMetricsSubsystem::CountIconAction(GetGameInstance(),EFPSIconAction::FailedHit);return K;}
-    Pending.Add(K);Queue.Add({Subject,K,FPlatformTime::Seconds(),0,0.0,bJustModified});
+    if(Pending.Contains(K))
+    {
+        // Always refresh live item metadata (especially Place: bag 0 -> equipped 1) and recency.
+        for(FJob& Job:Queue)
+        {
+            if(Job.Key==K)
+            {
+                Job.Item=Subject;
+                Job.LastRequestedSeconds=Now;
+                if(bJustModified || Subject.Place==1)Job.RetryAfterSeconds=0.0;
+                if(bJustModified)Job.bJustModified=true;
+                break;
+            }
+        }
+        if(Subject.Place==1 && !Queue.IsEmpty() && Queue[0].Key!=K && !Queue[0].bJustModified && Queue[0].Item.Place!=1 && Stage!=3)
+            PreemptCurrentJob(Now);
+        UFPSPerformanceMetricsSubsystem::CountIconAction(GetGameInstance(),EFPSIconAction::PendingHit);
+        return K;
+    }
+    if(Failed.Contains(K))
+    {
+        if(const double* RetryAt=FailedRetryAfterSeconds.Find(K); RetryAt && Now>=*RetryAt)
+        {
+            Failed.Remove(K);
+            FailedRetryAfterSeconds.Remove(K);
+        }
+        else
+        {
+            UFPSPerformanceMetricsSubsystem::CountIconAction(GetGameInstance(),EFPSIconAction::FailedHit);return K;
+        }
+    }
+    if(Subject.Place==1 && !Queue.IsEmpty() && !Queue[0].bJustModified && Queue[0].Item.Place!=1 && Stage!=3)
+        PreemptCurrentJob(Now);
+    Pending.Add(K);Queue.Add({Subject,K,Now,Now,0,0.0,bJustModified});
     UFPSPerformanceMetricsSubsystem::CountIconAction(GetGameInstance(),EFPSIconAction::Queued);
     return K;
 }
@@ -268,7 +355,7 @@ void UColdSteelWeaponIcons::Deinitialize()
 #endif
     ReleaseIdleStudioResources();
     Queue.Empty();Pending.Empty();OnReady.Clear();Studio.Reset();
-    Cache.Empty();PreparedBoundsCache.Empty();Textures.Empty();Failed.Empty();RecentFailures.Empty();Super::Deinitialize();
+    Cache.Empty();PreparedBoundsCache.Empty();Textures.Empty();Failed.Empty();FailedRetryAfterSeconds.Empty();LastFittingByInstance.Empty();RecentFailures.Empty();Super::Deinitialize();
 }
 
 void UColdSteelWeaponIcons::ReleaseIdleStudioResources()
@@ -310,17 +397,30 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
     if(PrepareStep==0){
     if(!Studio){
         FFPSPerformanceScope StudioScope(bCatalogExport?nullptr:GetGameInstance(),TEXT("Icon.CreateStudio"));
-        Studio=FColdSteelPreviewScene::TryCreate(FPreviewScene::ConstructionValues().SetEditor(false).SetCreatePhysicsScene(false).SetTransactional(false).SetForceMipsResident(false).SetLightBrightness(6.f).SetSkyBrightness(1.f),FailureReason);
+        Studio=FColdSteelPreviewScene::TryCreate(FPreviewScene::ConstructionValues().SetEditor(false).SetCreatePhysicsScene(false).SetTransactional(false).SetForceMipsResident(false).SetLightBrightness(7.5f).SetSkyBrightness(2.f),FailureReason);
         if(!Studio)
         {
             FailureStage=TEXT("Icon.CreateStudio");
             UE_LOG(LogTemp,Warning,TEXT("WeaponIcon: %s"),*FailureReason);
             return false; // FinishJob retains the existing catalog-image fallback and notifies the panel.
         }
-        Studio->SetSkyCubemap(LoadObject<UTextureCube>(nullptr,TEXT("/Game/UI/GunsmithWorkbench/T_StudioEnvironment.T_StudioEnvironment")));
+        if(auto* Env=LoadObject<UTextureCube>(nullptr,TEXT("/Game/UI/GunsmithWorkbench/T_StudioEnvironment.T_StudioEnvironment")))
+        {
+            if(bCatalogExport)
+            {
+                Env->SetForceMipLevelsToBeResident(12.f);
+#if WITH_EDITOR
+                Env->WaitForStreaming();
+#endif
+            }
+            Studio->SetSkyCubemap(Env);
+        }
         Studio->DirectionalLight->SetWorldRotation(FRotator(-35,-35,0));
         Studio->DirectionalLight->SetForwardShadingPriority(1);
-        auto* Fill=NewObject<UDirectionalLightComponent>(GetTransientPackage(),NAME_None,RF_Transient);Fill->SetIntensity(3.f);Fill->SetCastShadows(false);Fill->SetLightColor(FLinearColor(.82f,.91f,1.f));Studio->AddComponent(Fill,FTransform(FRotator(-15,150,0)));Studio->UpdateCaptureContents();
+        auto* Fill=NewObject<UDirectionalLightComponent>(GetTransientPackage(),NAME_None,RF_Transient);Fill->SetIntensity(3.f);Fill->SetCastShadows(false);Fill->SetLightColor(FLinearColor(.82f,.91f,1.f));Studio->AddComponent(Fill,FTransform(FRotator(-15,150,0)));
+        Studio->UpdateCaptureContents();
+        Studio->GetWorld()->SendAllEndOfFrameUpdates();
+        USkyLightComponent::UpdateSkyCaptureContents(Studio->GetWorld());
     }
     if(!Capture){
         TRACE_CPUPROFILER_EVENT_SCOPE(FPS_Icon_CreateRenderTarget);
@@ -334,15 +434,29 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
     // for readable small icons. Keep actual materials and restore defaults for the next subject.
     const bool M249Icon=I.Definition==TEXT("ue_m249");
     const bool bKnightPlateIcon=I.Definition.StartsWith(TEXT("ue_knight_plate_"))||I.Definition.StartsWith(TEXT("ue_arcane_templar_"))||I.Definition.StartsWith(TEXT("ue_heavy_tactical_"));
-    Studio->DirectionalLight->SetWorldRotation(M249Icon?FRotator(-18,0,0):(bKnightPlateIcon?FRotator(-20,-15,0):FRotator(-35,-35,0)));
     const auto LightParts=bCatalogExport?CatalogExportParts(I):(GetGameInstance()&&GetGameInstance()->GetSubsystem<UGunsmithSystem>()?GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Installed(I):TMap<FString,FString>());
     const bool bFrostM4=I.Definition==M4FrostArcane::Weapon&&LightParts.FindRef(M4FrostArcane::Slot)==M4FrostArcane::Id;
     const bool bEnergyM4=I.Definition==M4EnergyAccelerator::Weapon&&LightParts.FindRef(M4EnergyAccelerator::Slot)==M4EnergyAccelerator::Id;
-    const bool bCustomAKM=I.Definition==AKMRedRidge::Weapon&&(LightParts.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id||LightParts.FindRef(AKMRedRidge::Slot)==AKMBlackFalcon::Id);
+    // Unify all 15 non-M249 long guns (rifles, LMGs, shotguns, snipers) onto the approved M4/HK416 studio lighting
+    // so live backpack icons and static catalog PNGs match across every weapon family.
+    const bool bStandardLongGun=
+        I.Definition==M4FrostArcane::Weapon || I.Definition==HK416SilentHunter::Weapon || I.Definition==QBZ191Obsidian::Weapon ||
+        I.Definition==TEXT("ue_akm") || I.Definition==TEXT("ue_a762") || I.Definition==TEXT("ue_m16a2") || I.Definition==TEXT("ue_ash12") ||
+        I.Definition==TEXT("ue_lmg201") || I.Definition==TEXT("ue_pkm_lowpoly") ||
+        I.Definition==TEXT("ue_saiga12k") || I.Definition==TEXT("ue_super90") || I.Definition==TEXT("ue_m870") ||
+        I.Definition==TEXT("ue_svd") || I.Definition==TEXT("ue_svch") || I.Definition==TEXT("ue_m24");
+    const bool bM249BareNoBipod=M249Icon && !M249WeaponAssets::HasFactoryBipod(LightParts.FindRef(TEXT("bipod"))) && LightParts.Num()==1;
+    Studio->DirectionalLight->SetWorldRotation(M249Icon?(bM249BareNoBipod?FRotator(-32.f,-31.f,0.f):FRotator(-18,0,0)):(bKnightPlateIcon?FRotator(-20,-15,0):FRotator(-35,-35,0)));
     const bool bCompound=I.Definition==TEXT("bow_frontier_compound");
-    Studio->SetLightBrightness(M249Icon?12.f:(bKnightPlateIcon?12.f:(bCompound?8.5f:((bFrostM4||bEnergyM4)?7.5f:6.f))));
-    Studio->SetSkyBrightness(M249Icon?6.f:(bKnightPlateIcon?6.5f:(bCompound?2.5f:((bFrostM4||bEnergyM4)?2.4f:(bCustomAKM?1.8f:1.f)))));
-    Studio->UpdateCaptureContents();
+    Studio->DirectionalLight->SetIntensity(M249Icon?(bM249BareNoBipod?7.5f:12.f):(bKnightPlateIcon?12.f:(bCompound?8.5f:((bFrostM4||bEnergyM4||bStandardLongGun)?7.5f:6.f))));
+    if(Studio->SkyLight)
+        Studio->SkyLight->SetIntensity(M249Icon?(bM249BareNoBipod?2.0f:6.f):(bKnightPlateIcon?6.5f:(bCompound?2.5f:((bFrostM4||bEnergyM4)?2.4f:(bStandardLongGun?2.0f:1.f)))));
+    if(M249Icon && LightParts.FindRef(TEXT("stock"))==TEXT("skeleton"))
+    {
+        Studio->DirectionalLight->SetWorldRotation(FRotator(-32.f,-31.f,0.f));
+        Studio->DirectionalLight->SetIntensity(9.f);
+        if(Studio->SkyLight)Studio->SkyLight->SetIntensity(3.4f);
+    }
     PrepareStep=1;return true;
     }
     if(ColdSteelInventory::IsBow(I)){const bool Ready=PrepareBow(I);PrepareStep=7;return Ready;}
@@ -367,6 +481,8 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
     if(Rig->HasActorBegunPlay())return false;
     if(PrepareStep==2){
     if(RigDefinition!=I.Definition){
+        if(RigDefinition==TEXT("ue_m16a2"))
+            if(auto* Astral=Rig->FindComponentByClass<UM16AstralOrreryComponent>())Astral->SyncPreviewRings(false);
         TRACE_CPUPROFILER_EVENT_SCOPE(FPS_Icon_InitializeVisuals);
         FFPSPerformanceScope VisualScope(bCatalogExport?nullptr:GetGameInstance(),TEXT("Icon.InitializeVisuals"));
         Rig->ActiveInventoryWeaponDefinition=I.Definition;Rig->bUseM4Infima=(I.Definition==TEXT("ue_m4a1")||I.Definition==TEXT("ue_hk416"));Rig->bUseQBZ191=I.Definition==TEXT("ue_qbz191");Rig->bUseASH12=I.Definition==TEXT("ue_ash12");Rig->bUseM16=I.Definition==TEXT("ue_m16a2");Rig->bUseM1911=(I.Definition==TEXT("ue_m1911")||I.Definition==TEXT("ue_g18")||I.Definition==TEXT("ue_pit_viper2011"));Rig->bUseDanWesson715=(I.Definition==TEXT("ue_dan_wesson715")||I.Definition==TEXT("ue_rsh12"));Rig->InitializeWeaponVisuals(true);RigDefinition=I.Definition;
@@ -385,7 +501,8 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
     FFPSPerformanceScope AssemblyScope(bCatalogExport?nullptr:GetGameInstance(),TEXT("Icon.AssemblyAndBounds"));
     if(PrepareStep==3){
     if(AttachmentStep==0){
-    Mesh->SetRelativeTransform(FTransform::Identity);Mesh->SetVisibility(true,true);
+    // Do not propagate visibility to children: a reused Rig keeps hidden attachment components from prior recipes.
+    Mesh->SetRelativeTransform(FTransform::Identity);Mesh->SetVisibility(true,false);
     if(!Rig->SampleRSH12Presentation(Rig->IdleAnimation)){Mesh->PlayAnimation(Rig->IdleAnimation,false);Mesh->SetPosition(0.f,false);}Mesh->TickAnimation(0.f,false);Mesh->RefreshBoneTransforms();Mesh->UpdateComponentToWorld();
     }
     const auto Parts=bCatalogExport?CatalogExportParts(I):GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Installed(I);
@@ -397,7 +514,7 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
         const bool bHK416=I.Definition==HK416SilentHunter::Weapon;
         const bool bM16=I.Definition==M16DawnVerdict::Weapon;
         const bool bASH=I.Definition==ASH12Eclipse::Weapon;
-        const bool bHasBodyMod=bAkm||bA762||bM4||bHK416||bM16||bASH;
+        const bool bHasBodyMod=Rig->bUseQBZ191||bAkm||bA762||bM4||bHK416||bM16||bASH;
         const TCHAR* Slots[]={bHasBodyMod?TEXT("body"):TEXT("underbarrel"),TEXT("optic"),TEXT("magazine"),TEXT("muzzle"),TEXT("stock"),TEXT("reargrip"),TEXT("tactical"),TEXT("bipod"),TEXT("reload_device"),bHasBodyMod?TEXT("underbarrel"):TEXT("bolt"),TEXT("sights")};
         FFPSPerformanceScope FitScope(bCatalogExport?nullptr:GetGameInstance(),TEXT("Icon.AttachmentSlice"),Slots[AttachmentStep]);
         switch(AttachmentStep++){
@@ -408,6 +525,7 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
                 AKMBodyExterior::Apply(Mesh,Parts.FindRef(AKMRedRidge::Slot));
                 if(Mesh->GetSkeletalMeshAsset()!=PrevMesh)
                 {
+                    Rig->OpticVariant.Reset();Rig->MuzzleVariant.Reset();
                     if(!Rig->SampleRSH12Presentation(Rig->IdleAnimation)){Mesh->PlayAnimation(Rig->IdleAnimation,false);Mesh->SetPosition(0.f,false);}
                     Mesh->TickAnimation(0.f,false);Mesh->RefreshBoneTransforms();Mesh->UpdateComponentToWorld();
                 }
@@ -418,6 +536,7 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
                 A762EMRail::Apply(Mesh,Parts.FindRef(A762EMRail::Slot));
                 if(Mesh->GetSkeletalMeshAsset()!=PrevMesh)
                 {
+                    Rig->OpticVariant.Reset();Rig->MuzzleVariant.Reset();
                     if(!Rig->SampleRSH12Presentation(Rig->IdleAnimation)){Mesh->PlayAnimation(Rig->IdleAnimation,false);Mesh->SetPosition(0.f,false);}
                     Mesh->TickAnimation(0.f,false);Mesh->RefreshBoneTransforms();Mesh->UpdateComponentToWorld();
                 }
@@ -428,6 +547,9 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
                 M4FrostArcane::Apply(Mesh,Parts.FindRef(M4FrostArcane::Slot));
                 if(Mesh->GetSkeletalMeshAsset()!=PrevMesh)
                 {
+                    Rig->OpticVariant.Reset();Rig->MuzzleVariant.Reset();
+                    M4EnergyAccelerator::ConfigureRearGripExtension(Rig,Mesh,Rig->RearGripAttachment,FString(),false);
+                    Rig->InitializeFoldingSights();
                     if(!Rig->SampleRSH12Presentation(Rig->IdleAnimation)){Mesh->PlayAnimation(Rig->IdleAnimation,false);Mesh->SetPosition(0.f,false);}
                     Mesh->TickAnimation(0.f,false);Mesh->RefreshBoneTransforms();Mesh->UpdateComponentToWorld();
                 }
@@ -436,6 +558,7 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
             {
                 if(QBZ191Obsidian::Apply(Mesh,Parts))
                 {
+                    Rig->OpticVariant.Reset();Rig->MuzzleVariant.Reset();
                     Rig->InitializeFoldingSights();
                     Mesh->PlayAnimation(Rig->IdleAnimation,false);Mesh->SetPosition(0.f,false);
                     Mesh->TickAnimation(0.f,false);Mesh->RefreshBoneTransforms();Mesh->UpdateComponentToWorld();
@@ -447,6 +570,7 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
                 HK416SilentHunter::Apply(Mesh,Parts.FindRef(HK416SilentHunter::Slot));
                 if(Mesh->GetSkeletalMeshAsset()!=PrevMesh)
                 {
+                    Rig->OpticVariant.Reset();Rig->MuzzleVariant.Reset();
                     if(!Rig->SampleRSH12Presentation(Rig->IdleAnimation)){Mesh->PlayAnimation(Rig->IdleAnimation,false);Mesh->SetPosition(0.f,false);}
                     Mesh->TickAnimation(0.f,false);Mesh->RefreshBoneTransforms();Mesh->UpdateComponentToWorld();
                 }
@@ -457,6 +581,7 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
                 ASH12Eclipse::Apply(Mesh,Parts);
                 if(Prev!=Mesh->GetSkeletalMeshAsset())
                 {
+                    Rig->OpticVariant.Reset();Rig->MuzzleVariant.Reset();
                     Mesh->PlayAnimation(Rig->IdleAnimation,false);
                     Mesh->SetPosition(0.f,false);
                 }
@@ -470,6 +595,7 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
                     Astral->SyncPreviewRings(M16AstralOrrery::InstalledOn(Mesh));
                 if(Mesh->GetSkeletalMeshAsset()!=PrevMesh)
                 {
+                    Rig->OpticVariant.Reset();Rig->MuzzleVariant.Reset();
                     if(!Rig->SampleRSH12Presentation(Rig->IdleAnimation)){Mesh->PlayAnimation(Rig->IdleAnimation,false);Mesh->SetPosition(0.f,false);}
                     Mesh->TickAnimation(0.f,false);Mesh->RefreshBoneTransforms();Mesh->UpdateComponentToWorld();
                 }
@@ -605,7 +731,7 @@ namespace
 {
 int32 IconTextureMipCount(UTexture2D* Texture, int32 CaptureSize)
 {
-    const int32 MaxPixels=FMath::Min(2048u,FMath::RoundUpToPowerOfTwo(uint32(FMath::Max(256,CaptureSize*2))));
+    const int32 MaxPixels=FMath::Min(1024u,FMath::RoundUpToPowerOfTwo(uint32(FMath::Max(256,CaptureSize))));
     int32 Mips=Texture->GetNumMips();
     int32 Dimension=FMath::Max(Texture->GetSizeX(),Texture->GetSizeY());
     while(Dimension>MaxPixels && Mips>1){Dimension=FMath::Max(1,Dimension/2);--Mips;}
@@ -616,7 +742,13 @@ int32 IconTextureMipCount(UTexture2D* Texture, int32 CaptureSize)
 void UColdSteelWeaponIcons::RequestCaptureTextureMips()
 {
     for(UTexture* Texture:CaptureTextures){
-        if(bCatalogExport)Texture->SetForceMipLevelsToBeResident(12.f);
+        if(bCatalogExport)
+        {
+            Texture->SetForceMipLevelsToBeResident(12.f);
+#if WITH_EDITOR
+            Texture->WaitForStreaming();
+#endif
+        }
         else IsCaptureTextureReady(Texture);
     }
 }
@@ -629,7 +761,7 @@ bool UColdSteelWeaponIcons::IsCaptureTextureReady(UTexture* Texture)
         // full 4K/8K weapon maps or take away the game scene's texture budget.
         if(Texture2D->VirtualTextureStreaming)return Texture2D->GetResource()!=nullptr;
         int32 CaptureSize=FMath::Max(Target->SizeX,Target->SizeY);
-        const bool UseBagResolution=!Queue.IsEmpty()&&Queue[0].Item.Definition==M249WeaponAssets::Definition&&Queue[0].DeferredAttempts>=2;
+        const bool UseBagResolution=!Queue.IsEmpty()&&Queue[0].DeferredAttempts>=1;
         // Under streaming pressure, the bag cell only spans about a quarter of the capture width.
         if(UseBagResolution)CaptureSize=FMath::DivideAndRoundUp(CaptureSize,4);
         const int32 Wanted=IconTextureMipCount(Texture2D,CaptureSize);
@@ -663,9 +795,13 @@ void UColdSteelWeaponIcons::FinishJob(bool bSuccess)
         UFPSPerformanceMetricsSubsystem::RecordMarker(GetGameInstance(),TEXT("Icon.Failed"),
             FString::Printf(TEXT("%s stage=%s resource=%s reason=%s%s"),*K,*Failure.Stage.ToString(),*Failure.Resource,*Failure.Reason,Failure.bReasonTruncated?TEXT(" [truncated]"):TEXT("")));
         UE_LOG(LogTemp,Warning,TEXT("WeaponIcon: render failed %s; using catalog image"),*K);Failed.Add(K);
+        if(FailureStage==TEXT("Icon.ReadinessBudget")||FailureStage==TEXT("Icon.AwaitCompiledMaterial")||FailureStage==TEXT("Icon.Readback"))
+            FailedRetryAfterSeconds.Add(K,FPlatformTime::Seconds()+15.0);
+        else
+            FailedRetryAfterSeconds.Remove(K);
     }
-    Pending.Remove(K);Queue.RemoveAt(0);Stage=0;Warmup=0;AttemptStartSeconds=0.0;CaptureMaterialStatus.Reset();
-    WaitReason=NAME_None;WaitResource.Reset();WaitStartSeconds=0.0;
+    Pending.Remove(K);Queue.RemoveAt(0);Stage=0;Warmup=0;AttemptStartSeconds=0.0;StageActiveSeconds=0.0;LastPrepareStep=-1;LastAttachmentStep=-1;CaptureMaterialStatus.Reset();
+    WaitReason=NAME_None;WaitResource.Reset();WaitBaseMaterial.Reset();WaitStartSeconds=0.0;
     ReadinessPolls=CaptureSubmissions=0;bBoundsCacheHit=false;
     TRACE_CPUPROFILER_EVENT_SCOPE(FPS_Icon_NotifyReady);
     FFPSPerformanceScope NotifyScope(GetGameInstance(),TEXT("Icon.NotifyReady"),K);
@@ -702,11 +838,13 @@ bool UColdSteelWeaponIcons::SubmitMaterialReadiness()
     ++ReadinessPolls;
     ENQUEUE_RENDER_COMMAND(WeaponIconMaterialsReady)([Status,Proxies,Level](FRHICommandListImmediate&){
         int32 Result=-1;
+        // Touch every proxy in one pass so all unready attachment materials warm/resolve in parallel
+        // rather than stalling serially one material per attempt.
         for(int32 Index=0;Index<Proxies.Num();++Index){
             const FMaterialRenderProxy* Fallback=nullptr;
-            if(!Proxies[Index]){Result=Index;break;}
+            if(!Proxies[Index]){if(Result==-1)Result=Index;continue;}
             const auto& Material=Proxies[Index]->GetMaterialWithFallback(Level,Fallback);
-            if(Fallback||!Material.IsRenderingThreadShaderMapComplete()){Result=Index;break;}
+            if((Fallback||!Material.IsRenderingThreadShaderMapComplete()) && Result==-1){Result=Index;}
         }
         Status->Store(Result);
     });
@@ -725,6 +863,7 @@ void UColdSteelWeaponIcons::MaterialCompiled(UMaterialInterface* Material)
         if(It.Value()!=CompiledPath&&(!Waiting||Waiting->GetMaterial()!=Material))continue;
         Ready.Add(It.Key());
         Failed.Remove(It.Key());
+        FailedRetryAfterSeconds.Remove(It.Key());
         It.RemoveCurrent();
     }
     if(Ready.IsEmpty())return;
@@ -734,25 +873,49 @@ void UColdSteelWeaponIcons::MaterialCompiled(UMaterialInterface* Material)
 }
 #endif
 
+int32 UColdSteelWeaponIcons::JobPriorityTier(const FJob& Job, bool bInventoryOpen, bool bWarehouseOpen) const
+{
+    if(Job.bJustModified)return 0;
+    if(Job.Item.Place==1)return 1;
+    if(bInventoryOpen && (Job.Item.Place==0 || Job.Item.Place==ColdSteelInventory::ColdSteelCompartment::Place))return 2;
+    if(bWarehouseOpen && Job.Item.Place==4)return 2;
+    if(!bInventoryOpen && !bWarehouseOpen)return 2;
+    return 3;
+}
+
+void UColdSteelWeaponIcons::PreemptCurrentJob(double Now)
+{
+    if(Queue.IsEmpty()||Stage==3)return;
+    ResetPreparation();
+    FJob Paused=MoveTemp(Queue[0]);
+    Paused.RetryAfterSeconds=Now;
+    Queue.RemoveAt(0);
+    Queue.Add(MoveTemp(Paused));
+    Stage=0;Warmup=0;AttemptStartSeconds=0.0;StageActiveSeconds=0.0;LastPrepareStep=-1;LastAttachmentStep=-1;
+    CaptureMaterialStatus.Reset();
+    WaitReason=NAME_None;WaitResource.Reset();WaitBaseMaterial.Reset();WaitStartSeconds=0.0;
+    ReadinessPolls=CaptureSubmissions=0;bBoundsCacheHit=false;
+}
+
 void UColdSteelWeaponIcons::DeferCurrentJob(double Now)
 {
     // A blocked preview must eventually use its catalog image, not retain a permanent retry queue.
-    if(Queue[0].DeferredAttempts>=5){
+    const int32 MaxDefers=(Queue[0].bJustModified||Queue[0].Item.Place==1)?8:5;
+    if(Queue[0].DeferredAttempts>=MaxDefers){
         FailureStage=TEXT("Icon.ReadinessBudget");FailureResource=WaitResource;
 #if WITH_EDITOR
         // A cold editor shader cache can outlive the entire icon retry budget.
-        // Retry the current item's recipe only when its blocking shader finishes.
-        if(!bCatalogExport && Queue[0].Item.Definition==TEXT("ue_m249") &&
-            WaitReason==TEXT("MaterialShader") && !WaitResource.IsEmpty())
+        // Retry the current item's recipe once its blocking shader finishes compiling.
+        if(!bCatalogExport && WaitReason==TEXT("MaterialShader") && (WaitBaseMaterial.IsValid() || !WaitResource.IsEmpty()))
         {
             FailureStage=TEXT("Icon.AwaitCompiledMaterial");
-            WaitingForMaterialCompile.Add(Queue[0].Key,FSoftObjectPath(WaitResource));
+            WaitingForMaterialCompile.Add(Queue[0].Key,WaitBaseMaterial.IsValid()?WaitBaseMaterial:FSoftObjectPath(WaitResource));
             auto& Compiled=UMaterial::OnMaterialCompilationFinished();
             if(!Compiled.IsBoundToObject(this))
                 Compiled.AddUObject(this,&UColdSteelWeaponIcons::MaterialCompiled);
         }
 #endif
-        FailureReason=FString::Printf(TEXT("图标准备超过 6 次尝试，使用目录图标；最后等待状态：%s"),*WaitReason.ToString());
+        FailureReason=FString::Printf(TEXT("图标准备超过 %d 次尝试，使用目录图标；最后等待状态：%s"),MaxDefers+1,*WaitReason.ToString());
         FinishJob(false);return;
     }
     UFPSPerformanceMetricsSubsystem::CountIconAction(GetGameInstance(),EFPSIconAction::Deferred);
@@ -760,32 +923,53 @@ void UColdSteelWeaponIcons::DeferCurrentJob(double Now)
         FString::Printf(TEXT("%s reason=%s resource=%s polls=%d captures=%d"),*Queue[0].Key,*WaitReason.ToString(),*WaitResource,ReadinessPolls,CaptureSubmissions));
     ResetPreparation();
     FJob Deferred=MoveTemp(Queue[0]);++Deferred.DeferredAttempts;
-    Deferred.RetryAfterSeconds=Now+2.0*FMath::Min(Deferred.DeferredAttempts,4);
+    const double Step=(Deferred.bJustModified||Deferred.Item.Place==1)?1.5:2.0;
+    Deferred.RetryAfterSeconds=Now+Step*FMath::Min(Deferred.DeferredAttempts,3);
     UE_LOG(LogTemp,Display,TEXT("WeaponIcon: deferred %s reason=%s resource=%s retry_in=%.1fs"),*Deferred.Key,*WaitReason.ToString(),*WaitResource,Deferred.RetryAfterSeconds-Now);
     Queue.RemoveAt(0);Queue.Add(MoveTemp(Deferred));
-    Stage=0;Warmup=0;AttemptStartSeconds=0.0;CaptureMaterialStatus.Reset();
-    WaitReason=NAME_None;WaitResource.Reset();WaitStartSeconds=0.0;ReadinessPolls=CaptureSubmissions=0;bBoundsCacheHit=false;
+    Stage=0;Warmup=0;AttemptStartSeconds=0.0;StageActiveSeconds=0.0;LastPrepareStep=-1;LastAttachmentStep=-1;CaptureMaterialStatus.Reset();
+    WaitReason=NAME_None;WaitResource.Reset();WaitBaseMaterial.Reset();WaitStartSeconds=0.0;ReadinessPolls=CaptureSubmissions=0;bBoundsCacheHit=false;
 }
 
 void UColdSteelWeaponIcons::Tick(float Delta)
 {
     const double Now=FPlatformTime::Seconds();
     bool bPanelOpen=true;
-    if(!bCatalogExport&&Stage==0)
+    bool bInventoryOpen=false;
+    bool bWarehouseOpen=false;
+    if(!bCatalogExport)
     {
         const auto* Player=Cast<AFPSGAMEPlayerController>(GetGameInstance()->GetFirstLocalPlayerController());
         bPanelOpen=Player&&Player->IsItemIconPanelOpen();
-        if(!bPanelOpen&&!Queue.ContainsByPredicate([](const FJob& Job){return Job.bJustModified;}))
+        if(const auto* HUD=Player?Player->GetColdSteelHUD():nullptr)
         {
-            if(Capture)
-            {
-                if(StudioIdleSince==0.0)StudioIdleSince=Now;
-                else if(Now-StudioIdleSince>=3.0)ReleaseIdleStudioResources();
-            }
-            if(!Queue.IsEmpty())SetWaitState(TEXT("ItemPanelClosed"));
-            return;
+            bInventoryOpen=HUD->IsInventoryOpen();
+            bWarehouseOpen=HUD->IsWarehouseOpen();
         }
-        StudioIdleSince=0.0;
+        if(Stage==0)
+        {
+            // Keep queued Place metadata synced with live inventory so equipping/unequipping
+            // immediately updates scheduling tier even without a fresh Request() call.
+            if(const auto* Profile=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())
+            {
+                for(FJob& Job:Queue)
+                    if(!Job.Item.InstanceId.IsEmpty())
+                        if(const FColdSteelItem* Live=Profile->FindItem(Job.Item.InstanceId))
+                            Job.Item.Place=Live->Place;
+            }
+            const bool bHasPriorityWork=Queue.ContainsByPredicate([](const FJob& Job){return Job.bJustModified||Job.Item.Place==1;});
+            if(!bPanelOpen&&!bHasPriorityWork)
+            {
+                if(Capture)
+                {
+                    if(StudioIdleSince==0.0)StudioIdleSince=Now;
+                    else if(Now-StudioIdleSince>=3.0)ReleaseIdleStudioResources();
+                }
+                if(!Queue.IsEmpty())SetWaitState(TEXT("ItemPanelClosed"));
+                return;
+            }
+            StudioIdleSince=0.0;
+        }
     }
     if(Queue.IsEmpty())return;
     if(Stage==0){
@@ -798,9 +982,22 @@ void UColdSteelWeaponIcons::Tick(float Delta)
                Loading&&Loading->IsHoldingGameplayInput())
             {SetWaitState(TEXT("ScenePreparation"));return;}
         }
-        int32 Eligible=Queue.IndexOfByPredicate([Now](const FJob& Job){return Job.bJustModified&&Job.RetryAfterSeconds<=Now;});
-        if(Eligible==INDEX_NONE&&bPanelOpen)
-            Eligible=Queue.IndexOfByPredicate([Now](const FJob& Job){return Job.RetryAfterSeconds<=Now;});
+        int32 Eligible=INDEX_NONE;
+        int32 BestTier=INT32_MAX;
+        int32 BestDefers=INT32_MAX;
+        for(int32 Index=0;Index<Queue.Num();++Index)
+        {
+            const FJob& Job=Queue[Index];
+            if(Job.RetryAfterSeconds>Now)continue;
+            const int32 Tier=JobPriorityTier(Job,bInventoryOpen,bWarehouseOpen);
+            if(!bPanelOpen && Tier>1)continue;
+            if(Tier<BestTier || (Tier==BestTier && Job.DeferredAttempts<BestDefers))
+            {
+                Eligible=Index;
+                BestTier=Tier;
+                BestDefers=Job.DeferredAttempts;
+            }
+        }
         if(Eligible==INDEX_NONE){SetWaitState(TEXT("RetryCooldown"));return;}
         if(Eligible>0){FJob Next=MoveTemp(Queue[Eligible]);Queue.RemoveAt(Eligible);Queue.Insert(MoveTemp(Next),0);}
     }
@@ -808,20 +1005,39 @@ void UColdSteelWeaponIcons::Tick(float Delta)
     FFPSPerformanceScope TickScope(GetGameInstance(),TEXT("Icon.Tick"),Queue[0].Key);
     if(Stage==3){PollReadback();return;}
     if(Stage!=0){
-        const double AttemptAge=Now-AttemptStartSeconds;
-        if(AttemptAge>=(Stage==4?20.0:10.0)){DeferCurrentJob(Now);return;}
+        // Accumulate clamped active frame time so a single editor skeletal-mesh build hitch
+        // never aborts a healthy Prepare() mid-flight.
+        StageActiveSeconds+=FMath::Min(double(FMath::Max(0.f,Delta)),0.25);
+        const double StageLimit=(Stage==4)?25.0:((Stage==5)?15.0:20.0);
+        if(StageActiveSeconds>=StageLimit){DeferCurrentJob(Now);return;}
     }
     // Only yield after this tick has confirmed the blocker: a just-ready recipe should finish.
-    const auto YieldForOtherJob=[this,Now](){
-        if(Now-AttemptStartSeconds<2.0)return false;
+    // Immediately preempt off-screen/lower-tier jobs if a higher-tier job is waiting; otherwise
+    // allow enough grace for UE 5.8 shader compilation (avg 2.1s, max 4.2s) to finish on Attempt 1.
+    const auto YieldForOtherJob=[this,Now,bPanelOpen,bInventoryOpen,bWarehouseOpen](){
+        const int32 CurTier=JobPriorityTier(Queue[0],bInventoryOpen,bWarehouseOpen);
+        bool bSameTierReady=false;
         for(int32 Index=1;Index<Queue.Num();++Index)
-            if(Queue[Index].RetryAfterSeconds<=Now&&(!Queue[0].bJustModified||Queue[Index].bJustModified))
-            {DeferCurrentJob(Now);return true;}
-        return false;
+        {
+            if(Queue[Index].RetryAfterSeconds>Now)continue;
+            const int32 OtherTier=JobPriorityTier(Queue[Index],bInventoryOpen,bWarehouseOpen);
+            if(!bPanelOpen && OtherTier>1)continue;
+            if(OtherTier<CurTier)
+            {
+                PreemptCurrentJob(Now);
+                return true;
+            }
+            if(OtherTier==CurTier)bSameTierReady=true;
+        }
+        if(!bSameTierReady)return false;
+        const double Grace=(CurTier<=1)?10.0:((CurTier==2)?6.0:2.5);
+        if(StageActiveSeconds<Grace)return false;
+        DeferCurrentJob(Now);return true;
     };
     if(Stage==0){
         ReadinessPolls=CaptureSubmissions=0;bBoundsCacheHit=false;
-        FailureReason.Reset();FailureResource.Reset();FailureStage=TEXT("Icon.Prepare");AttemptStartSeconds=FPlatformTime::Seconds();
+        FailureReason.Reset();FailureResource.Reset();FailureStage=TEXT("Icon.Prepare");
+        AttemptStartSeconds=Now;StageActiveSeconds=0.0;LastPrepareStep=-1;LastAttachmentStep=-1;
         BeginResourceLoad(Queue[0].Item);Stage=4;return;
     }
     else if(Stage==4){
@@ -829,20 +1045,26 @@ void UColdSteelWeaponIcons::Tick(float Delta)
         for(const auto& Ref:RequiredResources)if(!Ref.ResolveObject()){
             FailureStage=TEXT("Icon.AsyncResources");FailureResource=Ref.ToString();FailureReason=TEXT("异步加载结束但展示资源不可用");FinishJob(false);return;
         }
-        Stage=5;AttemptStartSeconds=Now;SetWaitState(TEXT("PreparationSlices"));return;
+        Stage=5;AttemptStartSeconds=Now;StageActiveSeconds=0.0;LastPrepareStep=-1;LastAttachmentStep=-1;SetWaitState(TEXT("PreparationSlices"));return;
     }
     else if(Stage==5){
         if(!Prepare(Queue[0].Item)){FinishJob(false);return;}
-        if(PrepareStep>=7){Warmup=0;AttemptStartSeconds=Now;Stage=1;SetWaitState(TEXT("Warmup"));}
+        if(PrepareStep!=LastPrepareStep || AttachmentStep!=LastAttachmentStep)
+        {
+            LastPrepareStep=PrepareStep;LastAttachmentStep=AttachmentStep;
+            StageActiveSeconds=0.0;
+        }
+        if(PrepareStep>=7){Warmup=0;AttemptStartSeconds=Now;StageActiveSeconds=0.0;Stage=1;SetWaitState(TEXT("Warmup"));}
         return;
     }
     else if(Stage==1){
         Warmup+=Delta;if(Warmup<.3f)return;
         if(!SubmitMaterialReadiness()){FinishJob(false);return;}
         // One warm capture prepares scene resources. Polling readiness must not render the same scene repeatedly.
+        USkyLightComponent::UpdateSkyCaptureContents(Studio->GetWorld());
         TRACE_CPUPROFILER_EVENT_SCOPE(FPS_Icon_CaptureSubmit);
         FFPSPerformanceScope CaptureScope(GetGameInstance(),TEXT("Icon.CaptureSubmit"));
-        Capture->CaptureScene();++CaptureSubmissions;Warmup=0;Stage=2;SetWaitState(TEXT("RenderReadiness"));return;
+        Capture->CaptureScene();++CaptureSubmissions;Warmup=0;StageActiveSeconds=0.0;Stage=2;SetWaitState(TEXT("RenderReadiness"));return;
     }
     else if(Stage==2){
         Warmup+=Delta;
@@ -853,9 +1075,11 @@ void UColdSteelWeaponIcons::Tick(float Delta)
             return;
         }
         if(MaterialStatus>=0){
-            SetWaitState(TEXT("MaterialShader"),CaptureMaterials.IsValidIndex(MaterialStatus)?CaptureMaterials[MaterialStatus]->GetPathName():FString());
+            UMaterialInterface* BlockingMat=CaptureMaterials.IsValidIndex(MaterialStatus)?CaptureMaterials[MaterialStatus].Get():nullptr;
+            WaitBaseMaterial=(BlockingMat&&BlockingMat->GetMaterial())?FSoftObjectPath(BlockingMat->GetMaterial()):FSoftObjectPath();
+            SetWaitState(TEXT("MaterialShader"),BlockingMat?BlockingMat->GetPathName():FString());
             if(YieldForOtherJob())return;
-            if(Warmup>=.3f){Warmup=0;if(!SubmitMaterialReadiness())FinishJob(false);}
+            if(Warmup>=.15f){Warmup=0;if(!SubmitMaterialReadiness())FinishJob(false);}
             return;
         }
         for(UTexture* Texture:CaptureTextures)if(!IsCaptureTextureReady(Texture)){

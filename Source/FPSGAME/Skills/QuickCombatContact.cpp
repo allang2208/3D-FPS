@@ -271,7 +271,10 @@ void UFPSQuickCombatComponent::ContactHit()
         }
     }
     if(bHit && UWardBreakableGlass::BreakHit(Hit,Direction))
-    {ImpactAge=0.f;ImpactStrength=1.f;Player->RefreshQuickCombatCamera();return;}
+    {
+        if(bRifle && Player->UsesMW19RifleMotion()) Player->NotifyMW19MeleeContact(true);
+        ImpactAge=0.f;ImpactStrength=1.f;Player->RefreshQuickCombatCamera();return;
+    }
     auto* Combat=Target?Target->FindComponentByClass<UMonsterCombatComponent>():nullptr;
     const bool bM24Stock=Player->IsM24Weapon()&&IsRifleStyle();
     if((bBow||bM24Stock)&&bHit&&Hit.bBlockingHit&&!Combat&&!Cast<APawn>(Target))
@@ -327,7 +330,10 @@ void UFPSQuickCombatComponent::ContactHit()
     // ASH uses confirmed damage; bow resistance was already predicted from contact.
     if(Applied>0.f||bKilled){ImpactAge=0.f;ImpactStrength=1.f;Player->RefreshQuickCombatCamera();}
     if(!bUnarmed&&Eligible&&bKilled)bKillPending=true;
-    if((bBow||Applied>0.f||bKilled)&&ImpactSound)
+    const bool bMW19RifleHit = bRifle && Player->UsesMW19RifleMotion();
+    if(bMW19RifleHit && (Applied>0.f || bKilled))
+        Player->NotifyMW19MeleeContact(true);
+    if(!bMW19RifleHit && (bBow||Applied>0.f||bKilled)&&ImpactSound)
     {
         UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,Hit.ImpactPoint,bBow?1.1f:.9f,bBow?.84f:.9f);
         UE_LOG(LogTemp,Log,TEXT("[QuickCombat] 命中音播放=%s 目标=%s 伤害=%.1f 位置=%s"),
@@ -336,6 +342,6 @@ void UFPSQuickCombatComponent::ContactHit()
     // 用户 2026-09-19：这枚挥击音从「松握即播」改到伤害确认时刻——挥空整段不出声，
     // Bow uses physical contact, including the owner's pending network hit;
     // other styles keep their damage-confirmed gate. Misses remain silent.
-    if((bBow||Applied>0.f||bKilled)&&SwingSound)
+    if(!bMW19RifleHit && (bBow||Applied>0.f||bKilled)&&SwingSound)
         UGameplayStatics::PlaySound2D(this,SwingSound,bBow?.32f:.8f,1.f);
 }

@@ -67,6 +67,7 @@ void AFPSGAMECharacter::BuildReloadCameraTracks(FWeaponReloadCameraTracks& Track
         Track.Add(M24WeaponAssets::BoltClosed,E::BoltLock);
     }
     if(bInventoryWeaponReady&&IsReloading()&&ActiveActionAnimation&&!HasOffhandPistol()
+        && !UsesMW19RifleMotion()
         && !(ActiveInventoryWeaponDefinition==TEXT("ue_m4a1")||ActiveInventoryWeaponDefinition==TEXT("ue_hk416")))
     {
         auto& Track=Tracks.AddDefaulted_GetRef();
@@ -158,7 +159,7 @@ void AFPSGAMECharacter::BuildReloadCameraTracks(FWeaponReloadCameraTracks& Track
         {
             TArray<float,TInlineAllocator<12>> Contacts;
             for(const float Cue:MechanicalCueTimes)
-                Contacts.Add(bUsingM4Infima?Cue:ReloadSourceTime(Cue));
+                Contacts.Add((bUsingM4Infima||UsesMW19RifleMotion())?Cue:ReloadSourceTime(Cue));
             const bool bM4OrHK416=ActiveInventoryWeaponDefinition==TEXT("ue_m4a1")
                 ||ActiveInventoryWeaponDefinition==TEXT("ue_hk416");
             Magazine(Track,Contacts,bPendingEmptyReload,bM4OrHK416?E::BoltSlap:E::Release);

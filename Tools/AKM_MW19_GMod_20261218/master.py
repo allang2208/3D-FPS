@@ -1,0 +1,374 @@
+"""Assemble a portable single-file Blender 5.1 action library for AKM SovietFab + V9 arms
+with synchronized movable mechanisms (bolt carrier, fire selector, mag release, trigger),
+dual 30rd mags & 4K DrumV2_MW19, V9_Index Shape Key + 4K local relief, camera track, NLA strips,
+and existing project AKM audio."""
+from pathlib import Path
+import bpy, os, sys, json, math
+import numpy as np
+from mathutils import Vector, Matrix
+
+TOOL = Path(__file__).resolve().parent
+PRJ = TOOL.parents[1]
+JOB = PRJ / 'Work' / TOOL.name
+OUT = JOB / 'Animation'
+
+plan = json.loads((OUT / 'Timeline.json').read_text(encoding='utf8'))
+skin = np.load(JOB / 'skin.npz')
+bones = plan['bones']
+parents = plan['parents']
+rest = skin['rest']
+segments = plan['segments']
+scale = float(plan['model_scale'])
+ch = np.load(JOB / 'local.npy', mmap_mode='r')
+
+bpy.ops.wm.open_mainfile(filepath=str(JOB / 'Model/AKM_Body_Master.blend'), load_ui=False)
+bpy.context.preferences.filepaths.save_version = 0
+
+sc = bpy.context.scene
+sc.name = 'AKM  •  MW19 R6  |  V9  /  R1  /  60 Hz'
+sc.unit_settings.scale_length = 0.01
+sc.unit_settings.length_unit = 'CENTIMETERS'
+sc.frame_start = 1
+sc.frame_end = len(ch)
+sc.render.fps = 60
+sc.render.fps_base = 1
+sc.render.resolution_x = 1920
+sc.render.resolution_y = 1080
+sc.render.resolution_percentage = 100
+sc.render.filepath = '//AKM_Frames/'
+sc.render.use_motion_blur = False
+
+parts = [o for o in sc.objects if o.type == 'MESH']
+scale_mat = Matrix.Diagonal((scale, scale, scale, 1.0))
+for co in bpy.data.collections:
+    co.hide_render = False
+    co.hide_viewport = False
+
+for o in parts:
+    o.parent = None
+    o.matrix_world = Matrix.Identity(4)
+    o.modifiers.clear()
+    o.vertex_groups.clear()
+    o.data.transform(scale_mat)
+    o.data.update()
+
+# Create unified 62-bone armature (54 V9 arm/hand + 8 AKM mechanism/mag/camera)
+sk = bpy.data.armatures.new('V9 | AKM hand and mechanism rig')
+rig = bpy.data.objects.new('AKM_V9', sk)
+sc.collection.objects.link(rig)
+rig.select_set(True)
+bpy.context.view_layer.objects.active = rig
+bpy.ops.object.mode_set(mode='EDIT')
+edit = []
+for k, name in enumerate(bones):
+    b = sk.edit_bones.new(name)
+    b.head = (0, 0, 0)
+    b.tail = (0, 1, 0)
+    b.matrix = Matrix(rest[k])
+    b.length = 2.0 if k >= 54 else 2.2
+    if parents[k] >= 0:
+        b.parent = edit[parents[k]]
+    edit.append(b)
+bpy.ops.object.mode_set(mode='OBJECT')
+rig.data.display_type = 'STICK'
+rig.show_in_front = False
+for p in rig.pose.bones:
+    p.rotation_mode = 'QUATERNION'
+
+def attach(o):
+    o.parent = rig
+    o.matrix_parent_inverse = Matrix.Identity(4)
+    o.matrix_basis = Matrix.Identity(4)
+    mod = o.modifiers.new('V9 • AKM pose', 'ARMATURE')
+    mod.object = rig
+
+for o in parts:
+    key = o['bind']
+    if key not in bones:
+        raise ValueError(f'Unknown bind bone {key} on {o.name}')
+    o.vertex_groups.new(name=key).add(list(range(len(o.data.vertices))), 1.0, 'REPLACE')
+    attach(o)
+    o.hide_set(False)
+    o.hide_render = False
+
+# Build V9 bare arms/hands mesh with exact weights and packed PBR skin textures
+me = bpy.data.meshes.new('V9 hands and arms')
+me.from_pydata(skin['verts'].tolist(), [], skin['faces'].tolist())
+me.update()
+me.uv_layers.new(name='UVMap').data.foreach_set('uv', np.ascontiguousarray(skin['uv'], 'f').ravel())
+me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool))
+hands = bpy.data.objects.new('V9_Hands_AKM', me)
+sc.collection.objects.link(hands)
+for j, a in enumerate(skin['weights'].T):
+    grp = hands.vertex_groups.new(name=bones[j])
+    for i in np.where(a > 1e-5)[0]:
+        grp.add([int(i)], float(a[i]), 'REPLACE')
+attach(hands)
+
+mat = bpy.data.materials.new('M_V9_Hands')
+mat.use_nodes = True
+tree = mat.node_tree; nodes = tree.nodes; links = tree.links
+bs = next((n for n in nodes if n.type == 'BSDF_PRINCIPLED'), None)
+if bs is None:
+    bs = nodes.new('ShaderNodeBsdfPrincipled')
+skin_dir = PRJ / 'SourceAssets/BareSkinV9M4_20261017/Work'
+def load_tex(name, y, srgb=False):
+    n = nodes.new('ShaderNodeTexImage')
+    n.location = (-800, y)
+    n.image = bpy.data.images.load(str(skin_dir / name))
+    n.image.colorspace_settings.name = 'sRGB' if srgb else 'Non-Color'
+    n.image.pack()
+    return n
+
+t_col = load_tex('T_M4SkinV9_Colour.png', 390, True)
+mix = nodes.new('ShaderNodeMix')
+mix.data_type = 'RGBA'
+mix.blend_type = 'MULTIPLY'
+mix.location = (-345, 330)
+mix.inputs['Factor'].default_value = 1.0
+mix.inputs['B'].default_value = (0.57, 0.525, 0.501, 1.0)
+links.new(t_col.outputs[0], mix.inputs['A'])
+links.new(mix.outputs['Result'], bs.inputs['Base Color'])
+t_nrm = load_tex('normal_gl16.png', -190)
+nmap = nodes.new('ShaderNodeNormalMap')
+nmap.location = (-345, -220)
+links.new(t_nrm.outputs[0], nmap.inputs['Color'])
+links.new(nmap.outputs[0], bs.inputs['Normal'])
+t_orm = load_tex('T_M4SkinV9_Masks.png', 100)
+sep = nodes.new('ShaderNodeSeparateColor')
+sep.location = (-325, 70)
+links.new(t_orm.outputs[0], sep.inputs[0])
+links.new(sep.outputs[1], bs.inputs['Roughness'])
+
+# GPT R5 4K local index finger relief / knuckle blush / crease shadow layer
+detail_png = OUT / 'T_R10_IndexDetail.png'
+if detail_png.exists():
+    base_sock = bs.inputs['Base Color'].links[0].from_socket
+    norm_sock = bs.inputs['Normal'].links[0].from_socket
+    rough_sock = bs.inputs['Roughness'].links[0].from_socket
+    t_det = nodes.new('ShaderNodeTexImage')
+    t_det.location = (-1320, -900)
+    t_det.label = 'Index • joint relief / creases / tint'
+    t_det.image = bpy.data.images.load(str(detail_png), check_existing=False)
+    t_det.image.colorspace_settings.name = 'Non-Color'
+    t_det.image.pack()
+    t_det.image.filepath = '//T_R10_IndexDetail.png'
+    t_det.extension = 'EXTEND'
+    sep_det = nodes.new('ShaderNodeSeparateColor')
+    sep_det.location = (-1000, -900)
+    links.new(t_det.outputs['Color'], sep_det.inputs[0])
+    bump = nodes.new('ShaderNodeBump')
+    bump.location = (-280, -900)
+    bump.inputs['Strength'].default_value = 0.75
+    bump.inputs['Distance'].default_value = 0.033
+    links.new(sep_det.outputs[0], bump.inputs['Height'])
+    links.new(norm_sock, bump.inputs['Normal'])
+    links.new(bump.outputs['Normal'], bs.inputs['Normal'])
+    def tint_rgba(src_sock, fac_sock, col3, x_pos, lbl):
+        mx = nodes.new('ShaderNodeMix')
+        mx.data_type = 'RGBA'
+        mx.blend_type = 'MULTIPLY'
+        mx.location = (x_pos, -620)
+        mx.label = lbl
+        mx.inputs['B'].default_value = (*col3, 1.0)
+        links.new(fac_sock, mx.inputs['Factor'])
+        links.new(src_sock, mx.inputs['A'])
+        return mx.outputs['Result']
+    c_blush = tint_rgba(base_sock, sep_det.outputs[2], (1.027, 0.939, 0.916), -700, 'Knuckle blush')
+    c_crease = tint_rgba(c_blush, sep_det.outputs[1], (0.83, 0.78, 0.75), -440, 'Crease shadow')
+    links.new(c_crease, bs.inputs['Base Color'])
+    m_add = nodes.new('ShaderNodeMath')
+    m_add.operation = 'MULTIPLY_ADD'
+    m_add.location = (-360, -1160)
+    m_add.inputs[1].default_value = 0.04
+    links.new(sep_det.outputs[1], m_add.inputs[0])
+    links.new(rough_sock, m_add.inputs[2])
+    links.new(m_add.outputs[0], bs.inputs['Roughness'])
+
+nodes.active = t_col
+me.materials.append(mat)
+
+# Camera driven by source tag_camera bone
+cam = bpy.data.objects.new('AKM CAMERA', bpy.data.cameras.new('Source camera'))
+sc.collection.objects.link(cam)
+sc.camera = cam
+cam.data.clip_start = 2.0
+cam.data.clip_end = 240.0
+cam.data.sensor_width = 36.0
+cam.data.sensor_fit = 'HORIZONTAL'
+copy_c = cam.constraints.new('COPY_TRANSFORMS')
+copy_c.target = rig
+copy_c.subtarget = 'Camera'
+
+# Clean studio lighting for Blender preview
+sc.world = bpy.data.worlds.new('AKM review')
+sc.world.use_nodes = True
+bg = next((n for n in sc.world.node_tree.nodes if n.type == 'BACKGROUND'), None)
+if bg is not None:
+    bg.inputs[0].default_value = (0.20, 0.24, 0.31, 1.0)
+    bg.inputs[1].default_value = 0.78
+for j, (pos, power, color) in enumerate([
+    ((-42, -8, 59), 750, (1.0, 0.82, 0.68)),
+    ((51, 51, 28), 530, (0.69, 0.81, 1.0)),
+    ((0, 58, 9), 320, (1.0, 0.83, 0.64)),
+]):
+    lamp = bpy.data.lights.new('Panel ' + str(j), 'AREA')
+    lamp.energy = power * 12
+    lamp.shape = 'RECTANGLE'
+    lamp.color = color
+    lamp.size = 42
+    lamp.size_y = 13
+    light = bpy.data.objects.new(lamp.name, lamp)
+    sc.collection.objects.link(light)
+    light.location = pos
+    light.rotation_euler = (Vector((0, 35, -13)) - Vector(pos)).to_track_quat('-Z', 'Y').to_euler()
+
+def bag_for(o, name):
+    a = bpy.data.actions.new(name)
+    a.use_fake_user = True
+    slot = a.slots.new(id_type=o.id_type, name=o.name)
+    bag = a.layers.new('Source').strips.new(type='KEYFRAME').channelbag(slot, ensure=True)
+    return a, slot, bag
+
+def curve(bag, path, index, x, y, constant=False):
+    f = bag.fcurves.new(path, index=index)
+    pts = f.keyframe_points
+    pts.add(len(x))
+    pts.foreach_set('co', np.stack([x, y], 1).astype('f').ravel())
+    interp = 'CONSTANT' if constant else 'LINEAR'
+    for pt in pts:
+        pt.interpolation = interp
+    f.update()
+
+# V9_Index Shape Key + NLA track driving inspect right-index surface compensation
+v9_idx_path = OUT / 'V9_Index.npz'
+if v9_idx_path.exists():
+    delta_d = np.load(v9_idx_path)
+    hands.shape_key_add(name='Basis', from_mix=False)
+    sk_idx = hands.shape_key_add(name='V9_Index', from_mix=False)
+    extra_co = skin['verts'].copy()
+    extra_co[delta_d['zone']] += delta_d['delta']
+    sk_idx.data.foreach_set('co', np.ascontiguousarray(extra_co, 'f').ravel())
+    keyset = hands.data.shape_keys
+    sk_track = keyset.animation_data_create().nla_tracks.new()
+    sk_track.name = 'V9 • index volume'
+    for seg in segments:
+        sname = seg['name']
+        if sname != 'inspect':
+            continue
+        p_npz = np.load(OUT / 'Poses' / f'{sname}.npz')
+        if 'index_weight' not in p_npz.files:
+            continue
+        vals = p_npz['index_weight']
+        sk_act, sk_slot, sk_bag = bag_for(keyset, 'V9_Fit_' + sname)
+        curve(sk_bag, sk_idx.path_from_id('value'), 0, np.arange(1, len(vals) + 1), vals)
+        sk_st = sk_track.strips.new(sname, seg['start'], sk_act)
+        sk_st.action_slot = sk_slot
+        sk_st.extrapolation = 'NOTHING'
+        sk_st.blend_type = 'REPLACE'
+        sk_st.use_auto_blend = False
+        sk_st.action_frame_start = 1
+        sk_st.action_frame_end = len(vals)
+        sk_st.frame_start = seg['start']
+        sk_st.frame_end = seg['end']
+
+adt = rig.animation_data_create()
+nla = adt.nla_tracks.new()
+nla.name = 'AKM • base + drum library (30 clips)'
+
+# Keyframe standard 30-rd magazines vs 4K DrumV2 visibility along master timeline
+for o in parts:
+    if o.name.startswith('AKM_Magazine') or o.name.startswith('AKM_Drum'):
+        is_drum_obj = o.name.startswith('AKM_Drum')
+        v_act, v_slot, v_bag = bag_for(o, f'Vis_{o.name}')
+        o.animation_data_create()
+        o.animation_data.action = v_act
+        o.animation_data.action_slot = v_slot
+        vx = [x['start'] for x in segments]
+        vy = [0.0 if (x['name'].endswith('_drum') == is_drum_obj) else 1.0 for x in segments]
+        curve(v_bag, 'hide_viewport', 0, vx, vy, True)
+        curve(v_bag, 'hide_render', 0, vx, vy, True)
+
+lens, l_slot, l_bag = bag_for(cam.data, 'AKM | view angle')
+cam.data.animation_data_create()
+cam.data.animation_data.action = lens
+cam.data.animation_data.action_slot = l_slot
+curve(l_bag, 'lens', 0,
+      [x['start'] for x in segments],
+      [13.5 / math.tan(math.radians(x['fov'] / 2.0)) for x in segments], True)
+
+sc.timeline_markers.clear()
+seq = sc.sequence_editor_create()
+registered = {}
+
+for ordinal, seg in enumerate(segments):
+    key = seg['name']
+    start = seg['start']
+    end = seg['end']
+    L = end - start + 1
+    if key not in registered:
+        act, slot, bag = bag_for(rig, 'AKM_' + key)
+        act['Source'] = key
+        act['Role'] = seg['title']
+        act.asset_mark()
+        act.use_frame_range = True
+        act.frame_start = 1
+        act.frame_end = L
+        act.asset_data.description = f'AKM MW19 R6 / {seg["title"]} / 60 Hz'
+        v = ch[start - 1:end]
+        ticks = np.arange(1, L + 1)
+        for j, bname in enumerate(bones):
+            pb = rig.pose.bones[bname]
+            for u, y in enumerate(v[:, j].T):
+                if u == 7 and y.min() > 0.99999:
+                    continue
+                default = 1.0 if u in (3, 7) else 0.0
+                if np.max(np.abs(y - default)) < 1e-7:
+                    continue
+                ix = np.array([0, L - 1]) if np.ptp(y) < 1e-7 else slice(None)
+                path = pb.path_from_id('location' if u < 3 else 'rotation_quaternion' if u < 7 else 'scale')
+                for axis in (range(3) if u == 7 else [u if u < 3 else u - 3]):
+                    curve(bag, path, axis, ticks[ix], y[ix], u == 7)
+        registered[key] = (act, slot)
+
+    act, slot = registered[key]
+    st = nla.strips.new(key, start, act)
+    st.action_slot = slot
+    st.blend_type = 'REPLACE'
+    st.extrapolation = 'NOTHING'
+    st.use_auto_blend = False
+    st.blend_in = 0.0
+    st.blend_out = 0.0
+    st.action_frame_start = 1
+    st.action_frame_end = L
+    st.frame_start = start
+    st.frame_end = end
+    st.scale = 1.0
+    sc.timeline_markers.new(f'{ordinal + 1:02d}  {seg["title"]}', frame=start)
+
+    wav_path = OUT / 'Audio' / f'{key}.wav'
+    if wav_path.exists():
+        snd = seq.strips.new_sound(key, str(wav_path), channel=(ordinal % 12) + 1, frame_start=start)
+        if not snd.sound.packed_file:
+            snd.sound.pack()
+        snd.sound.filepath = '//Audio/' + key + '.wav'
+    print(f'NLA {ordinal + 1:02d} {key:20s} [{start:4d}..{end:4d}] ({L:4d}f)', flush=True)
+
+sc.frame_set(segments[0]['start'])
+bpy.context.view_layer.update()
+for screen in bpy.data.screens:
+    for area in screen.areas:
+        if area.type == 'VIEW_3D':
+            v = area.spaces.active
+            v.overlay.show_overlays = False
+            v.clip_start = 0.05
+            v.clip_end = 2000.0
+            v.region_3d.view_perspective = 'CAMERA'
+            v.shading.type = 'SOLID'
+            v.shading.color_type = 'TEXTURE'
+
+sc['Source'] = 'Workshop 2528829149 (MW19 AR) / mg_akilo47 (v_akilo47.mdl v49) + SovietFab AKM + 4K DrumV2_MW19 + Approved DrumV2 Grasp + IndexFit R6 + Existing Project AKM Audio Only'
+sc['Notes'] = 'R1 | V9 single action rig with V9_Index Shape Key, 4K local index relief, SovietFab AKM mechanisms (bolt/selector/magrel/trigger), 4K DrumV2_MW19, 0.00cm locked tactical sprint & idle sync, and preserved existing AKM audio. 30 actions in 4 groups @ 60 Hz.'
+bpy.data.orphans_purge(do_recursive=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(OUT / 'AKM_V9_ActionLibrary.blend'), compress=True, relative_remap=False)
+print('AKM_MASTER_DONE', len(registered), len(segments), sc.frame_end, flush=True)

@@ -1068,7 +1068,9 @@ void AFPSGAMEPlayerController::ToggleInventory()
 
 bool AFPSGAMEPlayerController::IsItemIconPanelOpen() const
 {
-    return (ColdSteelHUD && ColdSteelHUD->IsInventoryOpen()) || EnhancementPanel != nullptr;
+    return (ColdSteelHUD && (ColdSteelHUD->IsInventoryOpen() || ColdSteelHUD->IsWarehouseOpen() || ColdSteelHUD->IsShopOpen()))
+        || EnhancementPanel != nullptr
+        || GunsmithPanel != nullptr;
 }
 
 bool AFPSGAMEPlayerController::IsCursorOnlyInteraction() const

@@ -10,6 +10,8 @@ description: 开发和维护 UE5 枪械与近战武器，包括双手剑、轻�
 
 处理此类功能时，参见 [模块化枪身、动态附件和背包图的衔接检查](references/modular-receiver-state.md)。
 
+全枪械零显存物理残留弹匣（`WeaponMagazineDrop`）与跨 6 支步枪共享双 4K PBR 弹鼓（`DrumV2_MW19`）规范，参见 [全枪械物理残留弹匣与共享双 4K PBR 跨步枪弹鼓规范](references/dropped-magazines-and-4k-drum-pbr.md)。
+
 弓的节拍/穿心箭、元素箭与箭雨准备、照明箭以及队友搭箭特效，读取 [弓系准备技能](../ue5-skill-magic-workflow/references/bow-prepared-skills.md)。
 
 - **2026-10-27 优先规则**：浮窗、改造栏与数值交付统一写 `暴击率+10%`、`暴击伤害+10%`，不用中文百分比单位；按[百分比显示规则](../ue5-ui-umg-slate/references/percentage-display.md)执行，覆盖旧显示写法，保留实际公式。 原因：派生值需要从同一基础和乘区计算，复用已经缩放的结果会重复应用加成。

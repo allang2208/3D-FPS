@@ -95,3 +95,23 @@ FPSGAME 源码：`ColdSteelWeaponIcons`、`ColdSteelIconResources.cpp`、`ColdSt
   `Tools/Smelting/render_ingot_icons.py`（离线 numpy 光栅化复刻同一取景数学）两处。
 - 锭/矿/石按 `ProductionHarvestAssets::IsSmeltingIngot` 分流俯仰档；改其中一类不要带动另一类，
   但同类符号错误应一并修正并注明。 原因：不同物品类使用不同取景角，局部修订应覆盖同类错误而不改变其他类的展示。
+
+## 多武器背包动态图标 4 级调度、UE 5.8 着色器并行就绪与脏机位复位（2026-12-19）
+
+基于全 16 支长枪实机 9 分钟 PIE 日志（`FPSGAME.log`）与 31 张目录图标准化排雷沉淀（源码：`FPSGAMEPlayerController.cpp`、`ColdSteelWeaponIcons.{h,cpp}`、`ColdSteelWeaponIconReadback.cpp`、`ColdSteelIconResources.cpp`、`FPSGAMECharacterInitialization.cpp`、`FPSGAMECharacterProfile.cpp`）：
+
+1. **面板门禁覆盖全改枪/存取界面**：`IsItemIconPanelOpen()` 必须同时覆盖背包、仓库、商店、强化与改枪台（`GunsmithPanel != nullptr`）；否则在改枪台关闭背包时会挂起图标渲染。
+2. **4 级动态优先级 + 实时 `Place` 同步 + 零惩罚抢占**：
+   - 严格分级：`T0 刚改装（bJustModified）> T1 已装备（Place==1）> T2 当前打开面板可见项（开背包时 Place==0/夹层，开仓库时 Place==4）> T3 已关闭面板离线项`。
+   - `Request()` 命中 `Pending.Contains(K)` 时**必须同步更新 `Job.Item`（尤其是背包 `0 → 装备 1`）与时间戳**，且 `Tick()` 在 `Stage==0` 从 `UColdSteelStatusModel` 刷新全队列 `Place`，杜绝关闭的仓库 30+ 武器饿死当前背包或手头武器数分钟。
+   - 高优项到达或等待时用 `PreemptCurrentJob()` 立即暂停并让位低优项（不扣减 `DeferredAttempts`）；关闭面板跑图期间允许 `T0/T1` 继续后台完成，完成后仍按 3 秒空闲自动释放拍摄机位。
+   - 子系统内维护 `LastFittingByInstance`（剥离 `|polymer=` 实时弹药数），无论单机、联机（`Network==true`）或改枪时未开背包，配件变更均自动升为 `T0`。
+3. **着色器并行就绪 + 匹配 UE 5.8 实际编译窗 + 防单帧卡顿误杀**：
+   - `SubmitMaterialReadiness()` 禁止在首个未就绪材质处 `break`——必须单趟遍历全部 `Proxies` 并行触发 `GetMaterialWithFallback()`，避免多配件武器按材质串行延期多轮。
+   - UE 5.8 编辑器实测单着色器编译均值 `2.12 s`、峰值 `4.23 s`、批次 `5.41 s`；同级让位宽限不得设 `2.0 s`（会导致 71%+ 武器在编完前被踢回队尾），应设为 `T2=6.0 s`、`T0/T1=10.0 s`、阶段硬上限 `20.0 s`、轮询 `0.15 s`。
+   - `StageActiveSeconds` 使用截断帧时（`min(Delta, 0.25s)`）并在 `PrepareStep/AttachmentStep` 推进时清零，彻底杜绝后台骨骼网格编译造成单帧卡顿（如 `12.1 s`）误杀 `PreparationSlices`。
+   - 瞬态失败（`ReadinessBudget / AwaitCompiledMaterial / Readback`）采用 `15 s` 冷却重试而非整局永久封禁；`WaitingForMaterialCompile` 须追踪母材质 `UMaterial*`（而非易被 GC 回收的瞬态 MID）。
+4. **复用 `Rig` 零残留、全枪族预载与光照一致性**：
+   - `Mesh->SetVisibility(true, false)` 不递归显隐子配件；换枪身时重置 `OpticVariant/MuzzleVariant` 并在 M4 切回普通/冰霜枪身时关闭能量握把延伸并重调 `InitializeFoldingSights()`；`InitializeWeaponVisuals()` 统一清理 `M249SideMagazine / GunsmithTactical / Super90LoaderGuide / KnockoutDrum`。
+   - `ColdSteelIconResources.cpp` 排查 `else if` 链防止误落入 `else` 加载错误骨架（如 `ue_super90` 漏 `else` 曾误载 AKM），并核全所有长枪消音器/弹鼓/前握把软引用路径。
+   - 15 支非 M249 长枪统一棚拍光照（`Light=7.5, Sky=2.0`，冰霜/能量 `Sky=2.4`，只调光强不清空 `SkyLight` 立方体贴图）；M249 按单件去脚架（`Exposure=2`）与原厂/多件改装（`Exposure=6`）分档防过曝。

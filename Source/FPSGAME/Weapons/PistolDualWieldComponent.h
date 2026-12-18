@@ -63,7 +63,7 @@ struct FDualPistolHand
     int32 Rounds=0, Cases=0, ReloadStart=0, ReloadCount=0, Seated=0, Pattern=0;
     bool Revolver=false, Speedloader=false, ReloadSpeedloader=false, Suppressed=false;
     bool Held=false, Pending=false, Reloading=false, ReloadQueued=false, CasesCleared=false;
-    bool ReloadCasesReleased=false;
+    bool ReloadCasesReleased=false, MagazineDropped=false;
     float ActionTime=0, ActionRate=1, SourceLength=0, Sprint=0, SprintBlend=0, Bloom=0;
     float ReloadCameraBegin=0.f;
     double NextShot=0, LastShot=-10;

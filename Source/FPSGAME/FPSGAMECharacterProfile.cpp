@@ -25,6 +25,8 @@
 #include "Weapons/FPSMeleeLightningComponent.h"
 #include "Weapons/LMGStabilityGrip.h"
 #include "Weapons/FullAutoTrigger.h"
+#include "Weapons/M4A1MW19Assets.h"
+#include "Weapons/AKMMW19Assets.h"
 #include "Weapons/Saiga12KMagazineAssets.h"
 #include "Weapons/JingangRuneComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -142,6 +144,8 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
         {
             if(auto* GS=FindComponentByClass<UAKMGunShieldComponent>())GS->NotifyWorldWeaponChanged();
         }
+        OpticVariant.Reset();
+        MuzzleVariant.Reset();
     }
     const bool NewReceiver=bQBZMountsChanged || (bHK && bBodyChanged);
     if(NewReceiver||bAkmMountsChanged)bSightCalibrated=false;
@@ -215,6 +219,8 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
     const auto* Tool=Profile->ActiveProductionTool();
     const FString ToolId=Tool?Tool->InstanceId:FString();
     const bool WasWeaponReady=bInventoryWeaponReady;
+    const bool bWasMW19Rifle = WasWeaponReady && UsesMW19RifleMotion();
+    const bool bWasMW19AKM = WasWeaponReady && UsesMW19AKMMotion();
     const bool WasDual=HasOffhandPistol();
     bInventoryWeaponReady=!Profile->ActiveProductionTool()&&I&&((I->Definition==TEXT("ue_m4a1")||I->Definition==TEXT("ue_hk416"))||I->Definition==TEXT("ue_akm")||I->Definition==TEXT("ue_a762")||I->Definition==TEXT("ue_lmg201")||I->Definition==TEXT("ue_super90")||I->Definition==TEXT("ue_m870")||I->Definition==TEXT("ue_svd")||(I->Definition==TEXT("ue_svch")||I->Definition==TEXT("ue_m24"))||I->Definition==TEXT("ue_saiga12k")||I->Definition==TEXT("ue_pkm_lowpoly")||I->Definition==TEXT("ue_m249")||I->Definition==TEXT("ue_qbz191")||I->Definition==TEXT("ue_ash12")||I->Definition==TEXT("ue_m16a2")||((I->Definition==TEXT("ue_m1911")||I->Definition==TEXT("ue_g18")||I->Definition==TEXT("ue_pit_viper2011"))||(I->Definition==TEXT("ue_dan_wesson715")||I->Definition==TEXT("ue_rsh12"))));
     const bool ChangedDual=DualPistols && !DualPistols->MatchesEquipment(Profile,bInventoryWeaponReady);
@@ -245,6 +251,14 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
     const bool ResumePistolAim=PistolInput&&bAimHeld;
     const bool ResumePistolFire=PistolInput&&bFireHeld;
     if(ChangedWeapon){
+        if (bWasMW19Rifle && IsLocallyControlled() && !IsRunningDedicatedServer() && GetNetMode() != NM_DedicatedServer)
+        {
+            const FString DropPath = bWasMW19AKM
+                ? AKMMW19Assets::SoundPath(TEXT("wfoly_plr_ar_akilo47_drop_01"))
+                : M4A1MW19Assets::SoundPath(TEXT("weap_mike4_drop_plr"));
+            if (USoundBase* DropSfx = GetCachedMechanicalSound(DropPath))
+                PlaySound2D(DropSfx, 0.72f);
+        }
         CancelAmmoSelection();PendingAmmoType.Reset();PendingAmmoWeapon.Reset();
         VisualRecoilUpdatedAt=-1.;LastVisualShotAt=VisualRecoverAt=-10.;VisualBurstIndex=0;
         GunKickPosition=GunKickPositionVelocity=GunKickRotation=GunKickRotationVelocity=FVector::ZeroVector;

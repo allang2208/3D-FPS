@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4A1 (MW19 R6) · 第一人称基础动作审片</title>
+<style>
+*{box-sizing:border-box}body{background:#0c1014;color:#e9eeee;font:14px/1.5 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;margin:0;--gold:#edc38a;--mint:#90d2c4}button,input,select{font:inherit;color:inherit}button,a{cursor:pointer;white-space:nowrap}a{color:var(--gold);text-decoration:none}button{border:1px solid #35414a;background:#172129;border-radius:6px;padding:7px 12px}button:hover,a:hover{color:white;background:#2a3740}button[aria-pressed=true]{color:var(--mint);border-color:#62958c;background:#1a3634}main{max-width:1760px;margin:auto;padding:1.6vw 2.6vw}header,nav,.line,.tools,.group{display:flex;align-items:center;gap:12px}header{justify-content:space-between;padding:0 0 20px;border-bottom:1px solid #28333a;flex-wrap:wrap}.symbol{background:var(--gold);clip-path:polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%);width:32px;height:28px}strong{font:600 22px Bahnschrift,Arial;letter-spacing:2px}strong span{color:var(--gold)}.tag{border-left:1px solid #414b54;padding-left:15px;color:#abb6be}nav{flex-wrap:wrap;gap:18px}section{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,25vw,440px);gap:22px;margin-top:24px}.left{min-width:0}video{display:block;background:#07090b;width:100%;aspect-ratio:1152/720;max-height:70vh;object-fit:contain;border-radius:8px}aside{background:#12191f;border-radius:9px;overflow:hidden;border:1px solid #253038;display:flex;max-height:83vh;flex-direction:column}.head{padding:16px}.head h2{font-size:16px;margin:0;display:flex;align-items:center;justify-content:space-between}.head span,small{font-weight:400;color:#94a4af;font-size:12px}input[type=search]{background:#0c1115;border:1px solid #303c45;padding:9px 12px;border-radius:5px;width:100%;margin-top:14px}#list{overflow:auto;scrollbar-width:thin;scrollbar-color:#35424a transparent}#list button{border:0;background:transparent;display:grid;grid-template-columns:34px auto 57px;gap:4px;align-items:center;width:100%;text-align:left;line-height:24px;padding:7px 15px;color:#c2cdd4;border-radius:0;white-space:normal}#list button:hover{background:#1c2830}#list button.active{background:#193637;color:#a6f2de;box-shadow:inset 3px 0 var(--mint)}.ix,.stamp,#at{font:13px Consolas,monospace;color:#96a6b1}.stamp{text-align:right}.group{padding:9px 15px;font-weight:600;font-size:13px;color:var(--gold);background:#1a222a;position:sticky;top:0;justify-content:space-between}#at{color:var(--mint)}.tools{flex-wrap:wrap;justify-content:space-between;margin:13px 0;gap:10px}.tools .line{gap:5px;flex-wrap:wrap}.foot{color:#95a5af;margin-top:17px;font-size:12px}h1{font-size:18px;margin:0}#local{margin:0;width:100%;accent-color:var(--mint)}.meta{margin:14px 0 6px;justify-content:space-between}#source{color:#9caab4;font:12px Consolas}#still{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}#still img{width:100%;height:100%;object-fit:cover;border-radius:6px}footer{margin:16px 0;display:flex;gap:10px;flex-wrap:wrap}footer a{padding:5px 8px;border:1px solid #34414a;border-radius:5px}
+@media(max-width:1040px){section{grid-template-columns:1fr}aside{max-height:52vh}main{padding:16px}.tag{display:none}.tools button{padding:6px 9px}#still{grid-template-columns:1fr}nav{gap:12px}.meta{flex-wrap:wrap}}
+</style></head><body>
+<main>
+<header><div class="line"><div class="symbol"></div><strong>M4A1 <span>MW19 R6</span></strong><span class="tag">标准 GMod 工作流　/　V9 第一人称动作库　·　R8（大弹鼓 MW19 节奏装填+同步音效 / 保留认可抓握 / 全手零穿模）</span></div>
+<nav><a href="04_Drum.mp4">大弹鼓专属装填有声专片 ↗</a><a href="M4A1_DrumReload_Showcase.png">大弹鼓关键帧与抓握特写 ↗</a><a href="M4A1_Quarter.mp4">慢放专片（含大弹鼓）↗</a><a href="M4A1_All.mp4">完整 32 段连播 ↗</a></nav></header>
+<section><div class="left">
+<video id="film" controls preload="metadata" playsinline poster="M4A1_Hero.png" src="M4A1_All.mp4"></video>
+<div class="line meta"><h1 id="now">首次装备 · 拉机柄上膛</h1><span id="source"></span><span id="at"></span></div>
+<input type="range" aria-label="当前动作帧" value="0" min="0" id="local">
+<div class="tools"><div class="line"><button id="prev">上一段</button><button id="back">−1 帧</button><button id="toggle">播放</button><button id="forth">+1 帧</button><button id="next">下一段</button></div>
+<div class="line"><button id="loop" aria-pressed="false">循环本段</button><button data-rate=".25">¼×</button><button data-rate=".5">½×</button><button data-rate="1" aria-pressed="true">原速</button></div></div>
+<div class="foot">空格播放或暂停　·　← → 逐帧　·　↑ ↓ 切换动作　·　L 循环本段<br>动作源：Workshop 2528829149（mg_mike4 / v_mike4.mdl v49 + Kilo433 弹鼓拟音）+ 2459720887 基础包音效（含 MW_MagazineDrop.Drum，零缺失）+ 保留项目认可大弹鼓抓握姿态。预览为 30 fps，母版与 FBX 为 60 Hz。</div>
+</div>
+<aside><div class="head"><h2>动作目录 <span>4 组　/　32 条动作（含大弹鼓）</span></h2><input type="search" id="find" placeholder="搜索动作、编号或英文序列名" aria-label="搜索动作"></div><div id="list"></div></aside></section>
+<div id="still"><a href="M4A1_Hero.png"><img alt="M4A1 第一人称待机视模" loading="lazy" src="M4A1_Hero.png"></a><a href="M4A1_Closeups.png"><img alt="ADS 瞄具、混合甩匣换弹、战术冲刺与 R6 食指特写" loading="lazy" src="M4A1_Closeups.png"></a></div>
+<div style="margin-top:14px"><a href="M4A1_DrumReload_Showcase.png"><img style="width:100%;border-radius:6px" alt="R8 大弹鼓 MW19 节奏装填关键帧与认可抓握姿态特写" loading="lazy" src="M4A1_DrumReload_Showcase.png"></a></div>
+<footer id="links"></footer></main>
+<script>
+const marks=__TIMES__, el=id=>document.getElementById(id), v=el('film'),range=el('local'),items=[];
+let focusIx=0,repeat=false,pending=false;
+const pad=n=>String(n).padStart(2,'0'),timestamp=n=>pad(Math.floor(n/1800))+':'+pad(Math.floor(n/30)%60);
+function select(i,follow){
+ focusIx=(i+marks.length)%marks.length;
+ const r=marks[focusIx];
+ el('now').textContent=pad(focusIx+1)+'　'+r.title;el('source').textContent=r.key.toUpperCase();
+ items.forEach((b,j)=>b.classList.toggle('active',j===focusIx));
+ range.max=r.frames-1;
+ if(follow&&items[focusIx].offsetParent){const list=el('list'),row=items[focusIx],y=row.getBoundingClientRect().top-list.getBoundingClientRect().top;if(y<36||y>list.clientHeight-36)list.scrollTop+=y-list.clientHeight*.42;}
+}
+function jump(i,f=0,play=true){select(i,true);const m=marks[focusIx];pending=true;range.value=f;const seek=()=>{v.currentTime=(m.globalFrame+f+.10)/30;if(play)v.play().catch(()=>{});else v.pause()};if(v.readyState<1)v.addEventListener('loadedmetadata',seek,{once:true});else seek()}
+function step(n){v.pause();const f=Number(range.value)+n;if(f<0)jump(focusIx-1,marks[(focusIx+marks.length-1)%marks.length].frames-1,false);else if(f>=marks[focusIx].frames)jump(focusIx+1,0,false);else jump(focusIx,f,false)}
+let group='';
+marks.forEach((r,i)=>{
+ if(r.section!==group){group=r.section;let d=document.createElement('div');d.className='group';d.innerHTML='<span>'+group.slice(0,2)+'　'+r.chapter+'</span><small>'+marks.filter(t=>t.section===group).length+' 段</small>';el('list').append(d);const a=document.createElement('a');a.href=r.section+'.mp4';a.textContent=r.chapter+' ↗';el('links').append(a)}
+ let b=document.createElement('button');b.innerHTML='<span class="ix">'+pad(i+1)+'</span><span>'+r.title+'</span><span class="stamp">'+timestamp(r.globalFrame)+'</span>';b.title=r.key;b.onclick=()=>jump(i);items.push(b);el('list').append(b)
+});
+el('find').oninput=e=>{const q=e.target.value.trim().toLowerCase();items.forEach((b,i)=>b.style.display=(marks[i].title+' '+marks[i].chapter+' '+marks[i].key+' '+pad(i+1)).toLowerCase().includes(q)?'grid':'none');document.querySelectorAll('.group').forEach((g,i)=>g.style.display=items.some((b,j)=>Number(marks[j].section.slice(0,2))===i+1&&b.style.display!=='none')?'flex':'none')};
+el('prev').onclick=()=>jump(focusIx-1);el('next').onclick=()=>jump(focusIx+1);el('back').onclick=()=>step(-1);el('forth').onclick=()=>step(1);el('toggle').onclick=()=>v.paused?v.play():v.pause();el('loop').onclick=()=>{repeat=!repeat;el('loop').setAttribute('aria-pressed',repeat)};
+range.oninput=()=>jump(focusIx,Number(range.value),false);
+document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{v.playbackRate=Number(b.dataset.rate);document.querySelectorAll('[data-rate]').forEach(a=>a.setAttribute('aria-pressed',a===b))});
+v.onseeked=()=>{pending=false};v.onplay=()=>el('toggle').textContent='暂停';v.onpause=()=>el('toggle').textContent='播放';v.onended=()=>{if(repeat)jump(focusIx)};
+document.onkeydown=e=>{if(e.target===el('find'))return;let b={' ':'toggle',ArrowLeft:'back',ArrowRight:'forth',ArrowUp:'prev',ArrowDown:'next',l:'loop',L:'loop'}[e.key];if(b){e.preventDefault();el(b).click()}};
+select(0,false);
+function tick(){let f=Math.floor(v.currentTime*30+.001),r=marks[focusIx];if(!pending&&!v.seeking){
+ if(repeat&&!v.paused&&f>=r.globalFrame+r.frames)jump(focusIx);
+ else {let i=marks.findLastIndex(m=>m.globalFrame<=f);if(i>=0&&i!==focusIx)select(i,true);r=marks[focusIx];range.value=f-r.globalFrame;}}
+ el('at').textContent='帧 '+(Number(range.value)+1)+' / '+r.frames+'　'+(Number(range.value)/30).toFixed(2)+' s';requestAnimationFrame(tick)}
+tick();
+</script></body></html>

@@ -36,10 +36,13 @@ public:
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> ActionClip;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> SprintClip;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> SprintLoopClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> AdsTransClip;
     float SprintTime = 0.0f;
     float SprintAlpha = 0.0f;
     float SprintLoopTime = 0.0f;
     float SprintLoopAlpha = 0.0f;
+    float AdsTransTime = 0.0f;
+    float AdsTransAlpha = 0.0f;
     float BaseTime = 0.0f;
     float AimAlpha = 0.0f;
     float ActionTime = 0.0f;
@@ -78,6 +81,8 @@ public:
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> GripAimBase;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> GripAimFamily;
     bool bGripIdle=false,bGripAim=false,bGripSprint=false,bGripAction=false,bGripActionAim=false;
+    // Explicit ADS-fire origin flag for paired hip/ADS fire crossfades (decoupled from GripLayer aim-ref routing).
+    bool bActionIsAimFire=false;
     // Compact authored corrections; one attachment family shared by all source channels.
     UPROPERTY(Transient) TObjectPtr<UWeaponGripProfile> GripProfile;
     // Action-specific registration can retain its contact while idle/ADS use another grip.

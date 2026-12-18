@@ -39,12 +39,14 @@ public:
     bool ExportCatalogIcon(const FString& Definition,const FString& Filename,const FString& BladePart=FString(),const TMap<FString,FString>* PartOverrides=nullptr);
 #endif
 private:
-    struct FJob {FColdSteelItem Item;FString Key;double RequestedSeconds=0.0;int32 DeferredAttempts=0;double RetryAfterSeconds=0.0;bool bJustModified=false;};
+    struct FJob {FColdSteelItem Item;FString Key;double RequestedSeconds=0.0;double LastRequestedSeconds=0.0;int32 DeferredAttempts=0;double RetryAfterSeconds=0.0;bool bJustModified=false;};
     struct FEntry {FSlateBrush Brush;uint64 Use=0;};
     struct FPreparedBounds {FBox Icon{ForceInit};FBox Pickup{ForceInit};};
     TMap<FString,FPreparedBounds> PreparedBoundsCache;
     TArray<FJob> Queue;
     TSet<FString> Pending,Failed;
+    TMap<FString,double> FailedRetryAfterSeconds;
+    TMap<FString,FString> LastFittingByInstance;
 #if WITH_EDITOR
     TMap<FString,FSoftObjectPath> WaitingForMaterialCompile;
     void MaterialCompiled(UMaterialInterface* Material);
@@ -85,14 +87,19 @@ private:
     TSharedPtr<FColdSteelIconReadback,ESPMode::ThreadSafe> PendingReadback;
     FName WaitReason;
     FString WaitResource;
+    FSoftObjectPath WaitBaseMaterial;
     double WaitStartSeconds=0.0;
     int32 ReadinessPolls=0,CaptureSubmissions=0;
     bool bBoundsCacheHit=false;
     float Warmup=0;
     double AttemptStartSeconds=0.0;
+    double StageActiveSeconds=0.0;
+    int32 LastPrepareStep=-1, LastAttachmentStep=-1;
     double StudioIdleSince=0.0;
     int32 Stage=0,Completed=0;
     bool bCatalogExport=false;
+    int32 JobPriorityTier(const FJob& Job, bool bInventoryOpen, bool bWarehouseOpen) const;
+    void PreemptCurrentJob(double Now);
     bool Prepare(const FColdSteelItem& Item);
     void BeginResourceLoad(const FColdSteelItem& Item);
     void ResetPreparation();

@@ -1,4 +1,6 @@
 #include "FullAutoTrigger.h"
+#include "M4A1MW19Assets.h"
+#include "AKMMW19Assets.h"
 #include "GunsmithSystem.h"
 #include "M4EnergyAccelerator.h"
 #include "M4EnergyAcceleratorComponent.h"
@@ -41,6 +43,7 @@ bool FullAutoTrigger::Supports(const FString& Definition)
 bool FullAutoTrigger::Installed(const FString& Definition, const TMap<FString,FString>& Parts)
 {
     if (M4EnergyAccelerator::IsInstalledParts(Definition, Parts)) return true;
+    if (M4A1MW19Assets::SupportsDefinition(Definition) || AKMMW19Assets::SupportsDefinition(Definition)) return true;
     return Supports(Definition) && Parts.FindRef(TEXT("trigger")) == Part;
 }
 
@@ -49,6 +52,13 @@ bool FullAutoTrigger::Automatic(const FColdSteelItem& Item, bool bInstalled)
     if (Item.Definition == TEXT("ue_g18")) return true;
     if (Item.Definition == M4EnergyAccelerator::Weapon && bInstalled)
         return M4EnergyAccelerator::IsAutomaticMode(Item);
+    if (M4A1MW19Assets::SupportsDefinition(Item.Definition) || AKMMW19Assets::SupportsDefinition(Item.Definition))
+    {
+        const auto Data = ColdSteelItemData::Read(Item.Data);
+        FString Mode;
+        if (!Data || !Data->TryGetStringField(ModeKey, Mode)) return true;
+        return Mode != TEXT("semi");
+    }
     if (!bInstalled || !Supports(Item.Definition)) return false;
     const auto Data = ColdSteelItemData::Read(Item.Data);
     FString Mode;
@@ -190,6 +200,25 @@ void AFPSGAMECharacter::PreloadFireSelectorAudio()
 void AFPSGAMECharacter::TriggerRifleFireSelectorPresentation(bool bToAutomatic)
 {
     if (!IsLocallyControlled() || IsDedicatedServerAudioDisabled(this)) return;
+    if (UsesMW19RifleMotion())
+    {
+        CancelRifleFireSelectorPresentation(false);
+        PlayFireSelectorSoundLocal(bToAutomatic, false);
+        ServerPlayFireSelectorAudio(bToAutomatic, false);
+        if (!bIsSprinting && WeaponState == EAKMWeaponState::Idle && !IsWeaponBusy(true))
+        {
+            UAnimSequence* Clip = UsesMW19AKMMotion()
+                ? (bToAutomatic ? MW19SemiOffAnimation.Get() : MW19SemiOnAnimation.Get())
+                : (bToAutomatic ? MW19SemiOnAnimation.Get() : MW19SemiOffAnimation.Get());
+            if (Clip)
+            {
+                PlayWeaponAnimation(Clip, false, 1.f);
+                bMW19ActiveSemiClip = true;
+                MW19SemiClipElapsed = 0.f;
+            }
+        }
+        return;
+    }
     // While sprinting or busy with another upper-body pose, skip thumb/cant overlay but still emit the tactile click.
     if (bIsSprinting || WeaponState != EAKMWeaponState::Idle || IsWeaponBusy(true))
     {
@@ -220,18 +249,29 @@ void AFPSGAMECharacter::CancelRifleFireSelectorPresentation(bool bEmitPendingCli
     FireSelectorElapsed = 0.f;
     FireSelectorThumbWeightCached = 0.f;
     for (int32 I = 0; I < 3; ++I) FireSelectorThumbDeltaCached[I] = FQuat::Identity;
+    if (bMW19ActiveSemiClip)
+    {
+        if (ActiveActionAnimation == MW19SemiOnAnimation || ActiveActionAnimation == MW19SemiOffAnimation)
+            ActiveActionAnimation = nullptr;
+        bMW19ActiveSemiClip = false;
+        MW19SemiClipElapsed = 0.f;
+    }
 }
 
 void AFPSGAMECharacter::PlayFireSelectorSoundLocal(bool bAutomatic, bool bPistol)
 {
     if (IsDedicatedServerAudioDisabled(this) || (!IsLocallyControlled() && GetNetMode() != NM_Standalone))
         return;
-    const FString Path = bAutomatic ? FString(RifleFireSelector::AutoSound2DPath) : FString(RifleFireSelector::SemiSound2DPath);
+    const FString Path = (!bPistol && UsesMW19AKMMotion())
+        ? AKMMW19Assets::SoundPath(bAutomatic ? TEXT("weap_akilo47_selector_off") : TEXT("weap_akilo47_selector_on"))
+        : (!bPistol && UsesMW19RifleMotion())
+        ? M4A1MW19Assets::SoundPath(bAutomatic ? TEXT("weap_ar_mike4_selector_on") : TEXT("weap_ar_mike4_selector_off"))
+        : (bAutomatic ? FString(RifleFireSelector::AutoSound2DPath) : FString(RifleFireSelector::SemiSound2DPath));
     USoundBase* Sound = GetCachedMechanicalSound(Path);
     if (!Sound) return;
     if (UAudioComponent* Prev = ActiveFireSelectorAudio.Get(); Prev && Prev->IsPlaying())
         Prev->FadeOut(0.02f, 0.f);
-    const float Volume = bPistol ? 0.68f : 0.78f;
+    const float Volume = bPistol ? 0.68f : ((!bPistol && UsesMW19RifleMotion()) ? 0.85f : 0.78f);
     const float Pitch = bPistol ? FMath::FRandRange(1.10f, 1.15f) : FMath::FRandRange(0.985f, 1.015f);
     ActiveFireSelectorAudio = UGameplayStatics::SpawnSound2D(this, Sound, Volume, Pitch, 0.f, nullptr, false, true);
 }

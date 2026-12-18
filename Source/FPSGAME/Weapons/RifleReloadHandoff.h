@@ -45,11 +45,10 @@ namespace RifleReloadHandoff
     {
         float FramingStart;
         float PoseWindow = .12f;
-        if (Definition == TEXT("ue_qbz191"))
+        if (Definition == TEXT("ue_m4a1") || Definition == TEXT("ue_hk416") || Definition == TEXT("ue_qbz191"))
         {
-            // Normal: magazine released at 98/60. Empty: charging-handle
-            // release at 151/60; its return continues through frame 164.
-            FramingStart = (bEmpty ? 151.f : 98.f) / 60.f;
+            // MW19 R8 clips start and end directly at exact camera-space idle.
+            FramingStart = FMath::Max(0.f, SourceEnd - .14f);
             PoseWindow = .10f;
         }
         else if (Definition == TEXT("ue_m16a2"))

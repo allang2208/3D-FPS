@@ -130,8 +130,10 @@ bool FGripPoseLayer::CacheGrips(const FReferenceSkeleton& Ref)
     FGripReferencePose B,F;
     if(!GripBase||!GripFamily||!GripFamily->GetSkeleton()||!B.Sample(*GripBase)||!F.Sample(*GripFamily))return false;
     BaseGripRotation=B.GripRotation();BaseGripLocation=B.GripLocation();
-    GripOffsetRotation=(BaseGripRotation.Inverse()*F.GripRotation()).GetNormalized();
-    GripOffsetLocation=BaseGripRotation.UnrotateVector(F.GripLocation()-BaseGripLocation);
+    FamilyGripRotation=F.GripRotation();FamilyGripLocation=F.GripLocation();
+    GripOffsetRotation=(BaseGripRotation.Inverse()*FamilyGripRotation).GetNormalized();
+    GripOffsetLocation=BaseGripRotation.UnrotateVector(FamilyGripLocation-BaseGripLocation);
+    GripOffsetLocationGun=FamilyGripLocation-BaseGripLocation;
     ClavicleDelta=(F.Clavicle.GetRotation()*B.Clavicle.GetRotation().Inverse()).GetNormalized();
     ClavicleShift=F.Clavicle.GetLocation()-B.Clavicle.GetLocation();
     const FVector A=B.Shoulder.GetLocation(),E=B.Elbow.GetLocation(),H=B.HandPose.GetLocation();
@@ -155,7 +157,7 @@ bool FGripPoseLayer::CacheGrips(const FReferenceSkeleton& Ref)
 }
 
 float FGripPoseLayer::Apply(const FReferenceSkeleton& Ref,const USkeletalMesh* Mesh,const UAnimSequence* BaseRef,
-    const UAnimSequence* FamilyRef,TArray<FTransform>& Local,float DeltaSeconds)
+    const UAnimSequence* FamilyRef,TArray<FTransform>& Local,float DeltaSeconds,EGripApproachMode ApproachMode)
 {
     if(Mesh!=RigMesh){RigMesh=Mesh;bRig=CacheRig(Ref);GripBase=GripFamily=nullptr;}
     if(!bRig||Local.Num()!=Ref.GetNum())return 0.f;
@@ -171,9 +173,30 @@ float FGripPoseLayer::Apply(const FReferenceSkeleton& Ref,const USkeletalMesh* M
     const FVector GunLocation=Space[Root].GetLocation();
     const FQuat HandRotation=(GunRotation.Inverse()*Space[Arm[Hand]].GetRotation()).GetNormalized();
     const FVector HandLocation=GunRotation.UnrotateVector(Space[Arm[Hand]].GetLocation()-GunLocation);
-    const float Target=static_cast<float>((1.0-FMath::SmoothStep(WeightDistanceCm.X,WeightDistanceCm.Y,FVector::Dist(HandLocation,BaseGripLocation)))
-        *(1.0-FMath::SmoothStep(WeightAngleDeg.X,WeightAngleDeg.Y,FMath::RadiansToDegrees(BaseGripRotation.AngularDistance(HandRotation)))));
-    State=bHasState?State+FMath::Clamp(Target-State,-WeightRate*DeltaSeconds,WeightRate*DeltaSeconds):Target;
+    const double Dist=FVector::Dist(HandLocation,BaseGripLocation);
+    const double AngDeg=FMath::RadiansToDegrees(BaseGripRotation.AngularDistance(HandRotation));
+    float Target=0.f;
+    float SlewRate=WeightRate;
+    if(ApproachMode==EGripApproachMode::MW19Sprint)
+    {
+        // super_sprint_loop keeps hand_l at 30..63 cm; guiding smoothly across 4.5..26 cm steers the returning
+        // left hand directly onto Resonance Gen-2 / Vertical / Canted / Prism with zero bare-handguard detour
+        // and reaches Weight == 1.00 well before OutAlpha hands off to IdleGrip (even on fast action exits).
+        Target=static_cast<float>(1.0-FMath::SmoothStep(4.5,26.0,Dist));
+        SlewRate=18.f;
+    }
+    else if(ApproachMode==EGripApproachMode::MW19Action)
+    {
+        // Keep tight clearance from magwell / bolt catch / charging handle while regripping crisply.
+        Target=static_cast<float>((1.0-FMath::SmoothStep(3.5,6.8,Dist))*(1.0-FMath::SmoothStep(28.0,48.0,AngDeg)));
+        SlewRate=7.5f;
+    }
+    else
+    {
+        Target=static_cast<float>((1.0-FMath::SmoothStep(WeightDistanceCm.X,WeightDistanceCm.Y,Dist))
+            *(1.0-FMath::SmoothStep(WeightAngleDeg.X,WeightAngleDeg.Y,AngDeg)));
+    }
+    State=bHasState?State+FMath::Clamp(Target-State,-SlewRate*DeltaSeconds,SlewRate*DeltaSeconds):Target;
     bHasState=true;
     const float Weight=FMath::SmoothStep(0.f,1.f,State);
     if(Weight<=0.f)return 0.f;
@@ -186,8 +209,24 @@ float FGripPoseLayer::Apply(const FReferenceSkeleton& Ref,const USkeletalMesh* M
         R[I]=(Girdle*Space[Arm[I]].GetRotation()).GetNormalized();
         P[I]=Pivot+ClavicleShift*Weight+Girdle.RotateVector(Space[Arm[I]].GetLocation()-Pivot);
     }
-    const FQuat TargetRotation=(GunRotation*HandRotation*FQuat::Slerp(FQuat::Identity,GripOffsetRotation,Weight)).GetNormalized();
-    const FVector TargetLocation=GunLocation+GunRotation.RotateVector(HandLocation+HandRotation.RotateVector(GripOffsetLocation*Weight));
+    FQuat TargetRotation;
+    FVector TargetLocation;
+    if(ApproachMode!=EGripApproachMode::Legacy)
+    {
+        // Gun-space linear foregrip offset prevents wild arcing while the wrist is rotating in from sprint/reload,
+        // and geodesic direct slerp onto FamilyGripRotation eliminates the 106-deg bare C-clamp detour on Resonance Gen-2.
+        const float PlantedBlend=static_cast<float>(1.0-FMath::SmoothStep(1.5,4.0,Dist));
+        const FQuat DirectGoal=(GunRotation*FamilyGripRotation).GetNormalized();
+        const FQuat OffsetGoal=(GunRotation*HandRotation*GripOffsetRotation).GetNormalized();
+        const FQuat GoalRot=FQuat::Slerp(DirectGoal,OffsetGoal,PlantedBlend).GetNormalized();
+        TargetRotation=FQuat::Slerp((GunRotation*HandRotation).GetNormalized(),GoalRot,Weight).GetNormalized();
+        TargetLocation=GunLocation+GunRotation.RotateVector(HandLocation+GripOffsetLocationGun*Weight);
+    }
+    else
+    {
+        TargetRotation=(GunRotation*HandRotation*FQuat::Slerp(FQuat::Identity,GripOffsetRotation,Weight)).GetNormalized();
+        TargetLocation=GunLocation+GunRotation.RotateVector(HandLocation+HandRotation.RotateVector(GripOffsetLocation*Weight));
+    }
     SolveArm(R,P,TargetRotation,TargetLocation,Weight*SwivelShift,P[Lower]-P[Upper],Weight*TotalShift);
     for(int32 I=0;I<ArmCount;++I)
     {
@@ -255,16 +294,22 @@ void FGripPoseLayerNode::Evaluate_AnyThread(FPoseContext& Output)
     // A stale configuration (weapon switched without an action-pose update) never applies.
     if(!bEnabled||!BaseRef||!FamilyRef||FGripPoseLayer::Mode()==0||BaseRef->GetSkeleton()!=Bones.GetSkeletonAsset()
         ||FamilyRef->GetSkeleton()!=Bones.GetSkeletonAsset()){Layer.ResetState();LastClip=nullptr;return;}
-    if(Clip!=LastClip){LastClip=Clip;Layer.ResetState();}
+    if(Clip!=LastClip)
+    {
+        LastClip=Clip;
+        if(!bContinuousClips)Layer.ResetState();
+    }
     const FReferenceSkeleton& Ref=Bones.GetReferenceSkeleton();
     Local=Ref.GetRefBonePose();
     for(const FCompactPoseBoneIndex Index:Output.Pose.ForEachBoneIndex())Local[Bones.MakeMeshPoseIndex(Index).GetInt()]=Output.Pose[Index];
-    if(Layer.Apply(Ref,Bones.GetSkeletalMeshAsset(),BaseRef,FamilyRef,Local,DeltaSeconds)<=0.f)return;
+    if(Layer.Apply(Ref,Bones.GetSkeletalMeshAsset(),BaseRef,FamilyRef,Local,DeltaSeconds,ApproachMode)<=0.f)return;
     for(const FCompactPoseBoneIndex Index:Output.Pose.ForEachBoneIndex())Output.Pose[Index]=Local[Bones.MakeMeshPoseIndex(Index).GetInt()];
 }
 
 int32 AFPSGAMECharacter::GripLayerMode() const
 {
+    if (UsesMW19RifleMotion())
+        return GripFamilyClip(IdleAnimation) ? 2 : 0;
     if(WeaponGripProfileFor(ResolveRifleGripProfile()))return 0; // Authored differences replace the older IK layer.
     if(!PKMLowpolyWeaponAssets::Matches(AKMViewmodel)&&!LMG201WeaponAssets::Matches(AKMViewmodel))return 0;
     return GripFamilyClip(IdleAnimation)?FMath::Clamp(FGripPoseLayer::Mode(),0,2):0;
@@ -272,6 +317,14 @@ int32 AFPSGAMECharacter::GripLayerMode() const
 
 UAnimSequence* AFPSGAMECharacter::GripFamilyClip(UAnimSequence* Base) const
 {
+    if (UsesMW19RifleMotion())
+    {
+        UAnimSequence* Ref = HasAngledForegrip() ? MW19GripRefAngled.Get()
+            : HasCantedForegrip() ? MW19GripRefCanted.Get()
+            : HasVerticalForegrip() ? MW19GripRefVertical.Get()
+            : HasPrismHandstop() ? MW19GripRefPrism.Get() : nullptr;
+        return (Ref && Base) ? Ref : nullptr;
+    }
     const auto* Family=HasAngledForegrip()?&ForegripAnimations:HasCantedForegrip()?&CantedGripAnimations
         :HasVerticalForegrip()?&VerticalGripAnimations:HasPrismHandstop()?&PrismGripAnimations:nullptr;
     const auto* Clip=Family&&Base?Family->Find(Base):nullptr;

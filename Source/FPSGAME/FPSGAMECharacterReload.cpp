@@ -73,7 +73,7 @@ void AFPSGAMECharacter::InitializeReloadStages(bool CycleOnly)
     bReloadCycleOnly=CycleOnly;
     bReloadAmmoCommitted=CycleOnly;
     ReloadResumeElapsed=0.f;
-    if(!bUsingM4Infima && !HasLMG201ClothBox() && bPendingEmptyReload && MechanicalCueTimes.Num()>=5)
+    if(!bUsingM4Infima && !UsesMW19RifleMotion() && !HasLMG201ClothBox() && bPendingEmptyReload && MechanicalCueTimes.Num()>=5)
     {
         // The installed AKM/A762 clips pull at 314 and release at 344 (120 Hz).
         // Keep these audible when resuming at frame 270 instead of replaying
@@ -89,7 +89,7 @@ void AFPSGAMECharacter::InitializeReloadStages(bool CycleOnly)
     WeaponStateElapsed=ActionElapsed=ReloadResumeElapsed;
     RevolverReloadCommitted=RevolverReloadCount;
     bRevolverCasesCleared=true;
-    const float CueClock=(bUsingM4Infima||HasLMG201ClothBox())?ReloadStages.CycleBegin:ReloadResumeElapsed;
+    const float CueClock=(bUsingM4Infima||UsesMW19RifleMotion()||HasLMG201ClothBox())?ReloadStages.CycleBegin:ReloadResumeElapsed;
     while(NextMechanicalCue<MechanicalCueTimes.Num() && MechanicalCueTimes[NextMechanicalCue]<CueClock)
         ++NextMechanicalCue;
 }

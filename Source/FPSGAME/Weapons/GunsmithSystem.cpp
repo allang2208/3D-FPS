@@ -18,6 +18,7 @@
 #include "PistolDualWieldComponent.h"
 #include "PistolGripSurface.h"
 #include "M4DrumReloadTiming.h"
+#include "M4A1MW19Assets.h"
 #include "M1911WeaponAssets.h"
 #include "DanWesson715WeaponAssets.h"
 #include "RSH12WeaponAssets.h"
@@ -559,7 +560,7 @@ FGunsmithStats UGunsmithSystem::Calculate(const FString& D,const FGunsmithParts&
         R.CriticalStunSeconds=FMath::Max(R.CriticalStunSeconds,A.CriticalStunSeconds);
         R.ADSPercent+=A.ADS;R.ADSSeconds+=A.ADSSeconds;R.RecoilMultiplier*=A.Recoil;R.ShakeMultiplier*=A.Shake;R.StabilityMultiplier*=A.Stability;R.Capacity+=A.Magazine;R.Interval*=A.Interval;R.Reload*=A.Reload;R.EmptyReload*=A.EmptyReload;R.Speed*=A.Speed;R.Range*=A.Range;R.Spread*=A.Spread;++R.ActiveParts;
     }
-    if(D==TEXT("ue_m4a1")&&Part(Normalize(D,P),TEXT("magazine"))==TEXT("large_drum"))
+    if(D==TEXT("ue_m4a1")&&!M4A1MW19Assets::SupportsDefinition(D)&&Part(Normalize(D,P),TEXT("magazine"))==TEXT("large_drum"))
     {R.Reload*=M4DrumReloadTiming::NormalDurationScale;R.EmptyReload*=M4DrumReloadTiming::EmptyDurationScale;}
     // 空仓换弹系数只改实际时长，不动 W->Base.EmptyReload（动画原长）；
     // 角色端按 ClipLength/实际时长 求播放速率，动作与音效一起加速。

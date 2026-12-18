@@ -21,6 +21,7 @@
 
 bool AFPSGAMECharacter::InitializeWeaponGripFamily(FName Family,TMap<TObjectPtr<UAnimSequence>,TObjectPtr<UAnimSequence>>& Map)
 {
+    if(UsesMW19RifleMotion())return false;
     const bool bSVD=SVDWeaponAssets::Matches(AKMViewmodel);
     if(bSVD&&Family==TEXT("drum"))return false;
     // 裸角色（未装备武器）时定义为空：拼出的包路径含双斜杠会触发 UObjectGlobals Fatal（闪退）。
@@ -49,6 +50,7 @@ bool AFPSGAMECharacter::InitializeWeaponGripFamily(FName Family,TMap<TObjectPtr<
 
 UWeaponGripProfile* AFPSGAMECharacter::WeaponGripProfileFor(EM4SprintGrip Grip) const
 {
+    if(UsesMW19RifleMotion())return nullptr;
     if(!M249WeaponAssets::Matches(AKMViewmodel)&&LMGStabilityGrip::Supports(ActiveInventoryWeaponDefinition)
         &&HasVerticalForegrip()&&VerticalForegrip->ComponentHasTag(TEXT("LMGStabilityGrip")))
     {

@@ -1,4 +1,6 @@
 #include "WeaponReloadStages.h"
+#include "M4A1MW19Assets.h"
+#include "AKMMW19Assets.h"
 #include "DanWesson715WeaponAssets.h"
 #include "RSH12WeaponAssets.h"
 #include "ASH12WeaponAssets.h"
@@ -34,6 +36,30 @@ FWeaponReloadStages WeaponReloadStages::ForWeapon(const FString& Definition, boo
     if (Definition == SVCHWeaponAssets::Definition)
         return {SVCHWeaponAssets::MagazineInsert,SVCHWeaponAssets::ChargeStart,Empty?SVCHWeaponAssets::ChargeRelease:SVCHWeaponAssets::MagazineInsert};
     if (Definition == TEXT("ue_m1911") || Definition == TEXT("ue_g18") || Definition == TEXT("ue_pit_viper2011")) return {126.f/120.f, 164.f/120.f, Empty ? 192.f/120.f : 126.f/120.f};
+    if (M4A1MW19Assets::SupportsDefinition(Definition))
+    {
+        if (Drum)
+        {
+            if (Empty)
+                return {M4A1MW19Assets::DrumReloadEmptyInsert, M4A1MW19Assets::DrumReloadEmptyCycleBegin, M4A1MW19Assets::DrumReloadEmptyReady};
+            return {M4A1MW19Assets::DrumReloadInsert, M4A1MW19Assets::DrumReloadInsert, M4A1MW19Assets::DrumReloadInsert};
+        }
+        if (Empty)
+            return {M4A1MW19Assets::ReloadEmptyInsert, M4A1MW19Assets::ReloadEmptyCycleBegin, M4A1MW19Assets::ReloadEmptyReady};
+        return {M4A1MW19Assets::ReloadInsert, M4A1MW19Assets::ReloadInsert, M4A1MW19Assets::ReloadInsert};
+    }
+    if (AKMMW19Assets::SupportsDefinition(Definition))
+    {
+        if (Drum)
+        {
+            if (Empty)
+                return {AKMMW19Assets::DrumReloadEmptyInsert, AKMMW19Assets::DrumReloadEmptyCycleBegin, AKMMW19Assets::DrumReloadEmptyReady};
+            return {AKMMW19Assets::DrumReloadInsert, AKMMW19Assets::DrumReloadInsert, AKMMW19Assets::DrumReloadInsert};
+        }
+        if (Empty)
+            return {AKMMW19Assets::ReloadEmptyInsert, AKMMW19Assets::ReloadEmptyCycleBegin, AKMMW19Assets::ReloadEmptyReady};
+        return {AKMMW19Assets::ReloadInsert, AKMMW19Assets::ReloadInsert, AKMMW19Assets::ReloadInsert};
+    }
     if (Definition == TEXT("ue_akm") || Definition == TEXT("ue_saiga12k") || Definition == TEXT("ue_a762") || Definition == TEXT("ue_lmg201"))
         return {220.f/120.f, 270.f/120.f, Empty ? 350.f/120.f : 220.f/120.f};
     if (Definition == TEXT("ue_qbz191"))

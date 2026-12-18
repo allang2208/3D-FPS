@@ -14,8 +14,10 @@
 #include "../Weapons/ASH12Eclipse.h"
 #include "../Weapons/QBZ191Obsidian.h"
 #include "../Weapons/M16AstralOrrery.h"
+#include "../Weapons/M249WeaponAssets.h"
 #include "Engine/GameInstance.h"
 #include "HAL/FileManager.h"
+#include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Misc/Parse.h"
 #include "RenderingThread.h"
@@ -55,6 +57,44 @@ int32 UColdSteelWeaponIconCatalogCommandlet::Main(const FString& Params)
             FString K,V;
             if(Pair.Split(TEXT("="),&K,&V)&&!K.IsEmpty()&&!V.IsEmpty())PartOverrides.Add(K.TrimStartAndEnd(),V.TrimStartAndEnd());
         }
+    }
+    FString BatchFile;
+    if(FParse::Value(*Params,TEXT("BatchFile="),BatchFile))
+    {
+        TArray<FString> Lines;
+        if(!FFileHelper::LoadFileToStringArray(Lines,*BatchFile))
+        {
+            UE_LOG(LogTemp,Error,TEXT("WeaponIconCatalog: failed to read BatchFile=%s"),*BatchFile);
+            ++Failures;
+        }
+        else
+        {
+            for(const FString& RawLine:Lines)
+            {
+                const FString Line=RawLine.TrimStartAndEnd();
+                if(Line.IsEmpty()||Line.StartsWith(TEXT("#")))continue;
+                TArray<FString> Cols;Line.ParseIntoArray(Cols,TEXT("|"),false);
+                if(Cols.Num()<2)continue;
+                const FString Def=Cols[0].TrimStartAndEnd();
+                const FString OutPath=Cols[1].TrimStartAndEnd();
+                TMap<FString,FString> LineParts;
+                if(Cols.Num()>=3&&!Cols[2].TrimStartAndEnd().IsEmpty())
+                {
+                    TArray<FString> Pairs;Cols[2].ParseIntoArray(Pairs,TEXT(","),true);
+                    for(const FString& Pair:Pairs)
+                    {
+                        FString K,V;
+                        if(Pair.Split(TEXT("="),&K,&V)&&!K.IsEmpty()&&!V.IsEmpty())
+                            LineParts.Add(K.TrimStartAndEnd(),V.TrimStartAndEnd());
+                    }
+                }
+                IFileManager::Get().MakeDirectory(*FPaths::GetPath(OutPath),true);
+                if(!Icons->ExportCatalogIcon(Def,OutPath,FString(),LineParts.IsEmpty()?nullptr:&LineParts))++Failures;
+            }
+        }
+        FlushRenderingCommands();Icons->Deinitialize();
+        UE_LOG(LogTemp,Display,TEXT("WeaponIconCatalog: COMPLETE failures=%d"),Failures);
+        return Failures?1:0;
     }
     FString OutputFile;FParse::Value(*Params,TEXT("OutputFile="),OutputFile);
     for(const FString& Definition:Definitions)
@@ -151,6 +191,11 @@ int32 UColdSteelWeaponIconCatalogCommandlet::Main(const FString& Params)
                 TMap<FString,FString> BodyParts;BodyParts.Add(AKMRedRidge::Slot,BodyId);
                 if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT("_")+BodyId+TEXT(".png")),FString(),&BodyParts))++Failures;
             }
+        }
+        if(PartOverrides.IsEmpty()&&FParse::Param(*Params,TEXT("WithBodyVariants"))&&Definition==M249WeaponAssets::Definition)
+        {
+            TMap<FString,FString> NoBipodParts;NoBipodParts.Add(TEXT("bipod"),TEXT("m249_no_bipod"));
+            if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT("_no_bipod.png")),FString(),&NoBipodParts))++Failures;
         }
     }
     FlushRenderingCommands();Icons->Deinitialize();

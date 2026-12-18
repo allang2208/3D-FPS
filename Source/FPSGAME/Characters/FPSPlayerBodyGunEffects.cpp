@@ -31,6 +31,8 @@
 #include "../Weapons/M24WeaponAssets.h"
 #include "../Weapons/SVDWeaponAssets.h"
 #include "../Weapons/SVCHWeaponAssets.h"
+#include "../Weapons/M4A1MW19Assets.h"
+#include "../Weapons/AKMMW19Assets.h"
 #include "Components/AudioComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/AssetManager.h"
@@ -110,7 +112,13 @@ void UFPSPlayerBodyComponent::DescribeGun(FFPSBodyWeapon& W) const
         for(auto* S:{C->FireSound.Get(),C->SuppressedFireSound.Get(),C->BoltReleaseSound.Get(),C->EquipSound.Get(),
             C->MagOutSound.Get(),C->MagInsertSound.Get(),C->MagSeatSound.Get(),C->ChargePullSound.Get(),C->ChargeReleaseSound.Get(),C->DryClickSound.Get()})AddSound(S);
         const auto AddBank=[&AddSound](const auto& Bank){for(auto S:Bank)AddSound(S);};
-        AddBank(C->RifleFireVariants);AddBank(C->RifleSuppressedVariants);AddBank(C->RevolverSpeedloaderSounds);AddBank(C->Super90LoaderSounds);
+        AddBank(C->RifleFireVariants);AddBank(C->RifleSuppressedVariants);AddBank(C->MW19FireLastVariants);AddBank(C->RevolverSpeedloaderSounds);AddBank(C->Super90LoaderSounds);
+        if(C->UsesMW19AKMMotion())
+            for(const TCHAR* Key:AKMMW19Assets::AllPreloadSoundKeys())
+                W.GunSounds.AddUnique(TSoftObjectPtr<USoundBase>(FSoftObjectPath(AKMMW19Assets::SoundPath(Key))));
+        else if(C->UsesMW19RifleMotion())
+            for(const TCHAR* Key:M4A1MW19Assets::AllPreloadSoundKeys())
+                W.GunSounds.AddUnique(TSoftObjectPtr<USoundBase>(FSoftObjectPath(M4A1MW19Assets::SoundPath(Key))));
         // These contact cuts are normally loaded when reloading starts. Publish their
         // trusted paths at equip time so observers can prepare them asynchronously.
         if(W.GunDefinition==FName(PKMLowpolyWeaponAssets::Definition)||W.GunDefinition==FName(M249WeaponAssets::Definition)||W.GunDefinition==FName(LMG201WeaponAssets::Definition))

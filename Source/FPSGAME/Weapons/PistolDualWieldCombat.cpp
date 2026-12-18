@@ -16,7 +16,11 @@
 #include "FPSBallisticsComponent.h"
 #include "DanWesson715WeaponAssets.h"
 #include "WeaponReloadStages.h"
+#include "WeaponMagazineDrop.h"
+#include "GunsmithSystem.h"
 #include "WeaponDamageFalloff.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Camera/CameraComponent.h"
 #include "Animation/AnimSequence.h"
 #include "Components/AudioComponent.h"
@@ -196,6 +200,7 @@ void UPistolDualWieldComponent::BeginReload(int32 Index)
     // cleared: that skips the ejection transaction before the first new round.
     H.Seated=0;H.CasesCleared=Switching||ResumeCycle||!H.Revolver;
     H.ReloadCasesReleased=ResumeCycle || !H.Revolver;
+    H.MagazineDropped=ResumeCycle || H.Revolver;
     if(H.Item.Definition==RSH12WeaponAssets::Definition && !Switching && !ResumeCycle)
         H.CasesCleared=false;
     const bool Empty=Switching||ResumeCycle||H.Rounds==0;
@@ -282,6 +287,38 @@ void UPistolDualWieldComponent::AdvanceReload(int32 Index,float Previous)
         Cue(Index,TEXT("MagInsert"),1.05f,Previous,Source);
         Cue(Index,TEXT("MagSeat"),1.0667f,Previous,Source);
         if(H.ReloadStart==0)Cue(Index,TEXT("BoltRelease"),1.6f,Previous,Source);
+        if(!H.MagazineDropped && Player && Player->IsLocallyControlled() && GetNetMode()!=NM_DedicatedServer && H.Mesh)
+        {
+            const auto* Body=Player->FindComponentByClass<UFPSPlayerBodyComponent>();
+            if(!Body || !Body->IsThirdPersonViewEnabled())
+            {
+                const UGunsmithSystem* Gunsmith=Player->GetGameInstance()?Player->GetGameInstance()->GetSubsystem<UGunsmithSystem>():nullptr;
+                const FString MagOpt=Gunsmith?Gunsmith->Installed(H.Item).FindRef(TEXT("magazine")):FString();
+                const auto Prof=WeaponMagazineDrop::ResolveProfile(
+                    H.Item.Definition, MagOpt, H.ReloadStart==0, false, false, false, false, false,
+                    H.SourceLength, !bTwoHandedLone, Index);
+                if(Prof.bSupported && Source>=Prof.ReleaseSourceSeconds)
+                {
+                    H.MagazineDropped=true;
+                    if(UStaticMeshComponent* AttachedMag=WeaponMagazineDrop::FindAttachedMagazineMesh(H.Mesh))
+                    {
+                        Player->SpawnDroppedMagazineFromComponent(
+                            AttachedMag->GetStaticMesh(), AttachedMag->GetComponentTransform(),
+                            AttachedMag, false, Prof.MassKg, Prof.CameraLinearVel, Prof.CameraAngularDeg);
+                    }
+                    else if(const TCHAR* FactoryPath=WeaponMagazineDrop::FactoryDropMeshPath(H.Item.Definition, false))
+                    {
+                        if(UStaticMesh* DropMesh=LoadObject<UStaticMesh>(nullptr, FactoryPath))
+                        {
+                            const FTransform BoneWorld=H.Mesh->GetSocketTransform(WeaponMagazineDrop::FactoryDropBoneName(H.Item.Definition, false), RTS_World);
+                            Player->SpawnDroppedMagazineFromComponent(
+                                DropMesh, FTransform(BoneWorld.GetRotation(), BoneWorld.GetLocation(), FVector::OneVector),
+                                H.Mesh, true, Prof.MassKg, Prof.CameraLinearVel, Prof.CameraAngularDeg);
+                        }
+                    }
+                }
+            }
+        }
         if(!H.Seated && Source>=1.05f)
         {
             if(!CommitReloadInsertion(Index,H.ReloadCount,true)){StopAction(Index);return;}
