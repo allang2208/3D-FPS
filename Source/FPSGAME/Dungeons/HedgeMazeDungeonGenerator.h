@@ -269,6 +269,12 @@ public:
 	/** Teleports PC cleanly in front of the active Stone Sentinel Portal facing inward (for debug & direct arrival). */
 	bool TeleportPlayerToHiddenPassage(APlayerController* PC, FString& OutStatus) const;
 
+	/** Teleports PC cleanly into the courtyard hosting the active Crimson Event 「游荡的观者 (wanderingWatcher)」. */
+	bool TeleportPlayerToWanderingWatcher(APlayerController* PC, FString& OutStatus) const;
+
+	UFUNCTION(BlueprintPure, Category = "HedgeMaze|Events")
+	ADungeonRandomEventNode* GetWanderingWatcherNode() const { return SpawnedWanderingWatcherNode.Get(); }
+
 	// ── MineCavern-Parity Debug/QA Dynamic Teleport & Gate Helpers (works on ANY random seed!) ──
 
 	/** Authority-only helper: teleports PC's pawn safely into any generated Hedge Maze room on the current seed
@@ -418,6 +424,12 @@ private:
 	UPROPERTY(Transient)
 	TWeakObjectPtr<ADungeonRandomEventNode> SpawnedHiddenPassageNode;
 
+	UPROPERTY(Transient)
+	TWeakObjectPtr<ADungeonRandomEventNode> SpawnedWanderingWatcherNode;
+
+	FName ActiveWanderingWatcherRoomCode = NAME_None;
+	FVector ActiveWanderingWatcherSpawnLoc = FVector::ZeroVector;
+
 	TMap<FName, TArray<FHedgeMazeRoomGateSocket>> RoomGateSockets;
 	TMap<FName, TArray<TWeakObjectPtr<AMineCavernPortcullisGate>>> RoomSpawnedGates;
 	TSet<FName> LockedEncounterRooms;
@@ -456,6 +468,7 @@ private:
 	bool BuildGeometryFromLayout(const FSolvedLayout& Layout);
 	void BuildGatesFromLayout(const FSolvedLayout& Layout);
 	void BuildHiddenPassageEventFromLayout(const FSolvedLayout& Layout);
+	void BuildWanderingWatcherEventFromLayout(const FSolvedLayout& Layout);
 	AMineCavernPortcullisGate* SpawnGateForSocket(const FHedgeMazeRoomGateSocket& Socket, bool bForceLocked, bool bUseCrimsonSeal);
 	void PublishMapData(const FSolvedLayout& Layout);
 	void UpdateClientLightHibernation();

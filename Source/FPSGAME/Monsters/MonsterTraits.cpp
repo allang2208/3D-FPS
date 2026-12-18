@@ -17,6 +17,7 @@
 #include "InfectedDogMonster.h"
 #include "LanternMinerZombie.h"
 #include "CandleHuskMonster.h"
+#include "ChainWatcherMonster.h"
 #include "LanternHuskMonster.h"
 #include "MagicCrystalConstructBoss.h"
 #include "RootseerLordMonster.h"
@@ -210,6 +211,11 @@ namespace
 		if (Cast<ACandleHuskMonster>(Target))
 		{
 			OutTraits = EMonsterTrait::Construct | EMonsterTrait::Humanoid;
+			return true;
+		}
+		if (Cast<AChainWatcherMonster>(Target))
+		{
+			OutTraits = EMonsterTrait::Construct | EMonsterTrait::Humanoid | EMonsterTrait::LargeBody;
 			return true;
 		}
 		if (Cast<ALanternHuskMonster>(Target))

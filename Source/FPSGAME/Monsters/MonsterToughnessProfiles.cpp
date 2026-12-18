@@ -17,6 +17,7 @@
 #include "Mutant3.h"
 #include "WitchMonster.h"
 #include "CandleHuskMonster.h"
+#include "ChainWatcherMonster.h"
 #include "LanternHuskMonster.h"
 #include "BlindSupplicantMonster.h"
 #include "MantisM27Monster.h"
@@ -66,6 +67,7 @@ const TCHAR* SpeciesOf(const AActor* Monster)
     if(Cast<AMutant3>(Monster)||Monster->ActorHasTag(TEXT("Mutant3")))return TEXT("mutant3");
     if(Cast<AWitchMonster>(Monster)||Monster->ActorHasTag(TEXT("Witch")))return TEXT("witch");
     if(Cast<ACandleHuskMonster>(Monster)||Monster->ActorHasTag(TEXT("CandleHusk")))return TEXT("candle_husk");
+    if(Cast<AChainWatcherMonster>(Monster)||Monster->ActorHasTag(TEXT("ChainWatcher")))return TEXT("chain_watcher");
     if(Cast<ALanternHuskMonster>(Monster)||Monster->ActorHasTag(TEXT("LanternHusk")))return TEXT("lantern_husk");
     if(Cast<ABlindSupplicantMonster>(Monster))return TEXT("blind_supplicant_m07");
     if(Cast<AMantisM27Monster>(Monster))return TEXT("mantis_m27");

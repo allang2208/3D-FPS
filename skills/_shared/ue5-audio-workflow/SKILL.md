@@ -77,6 +77,7 @@ description: UE5 游戏音频全流程工作流。通过用户 Google Colab Ultr
 ### 2. 分层合成、A/B 试听与多变体防疲劳
 - 编写确定性合成脚本（`compose_*.py`），同时产出分段 WAV、连续对照试听条 `PREVIEW_*.wav` 及 `manifest.json`（时长、峰值、RMS、来源/许可），交用户试听拍板后再把选定项固化到 `FinalMasters/`。
 - 高频或标志性触发声（开火、消音、马蹄、召唤口哨）保留 **3–4 条轻度差异变体**，运行时使用**无相邻重复随机 + 微幅音高偏移（如 `±1.5%`）**。
+- **Boss 爆炸/震荡波类重型打击音母带门禁（2026-12-18 提灯观者 V4.5 沉淀）**：除整段 RMS 外，必须同步核查**前 0.5s 主动冲击 RMS（`punch500`）**与 4 频段分布（标杆：`RMS -14.0 ~ -15.5 dBFS`、`punch500 -9.0 ~ -10.0 dBFS`、`Sub 38–48% / Lo 22–28% / Mid 20–28% / Hi 7–13%`，警惕中频空洞发虚或次低频 `>65%` 堆叠发闷）；所有切片底材尾部加 **280–550 ms 余弦淡出**，并通过波形 + 对数频谱图目检确认**尾段无垂直频谱断崖**、**起音 `0–0.5s` 无平顶削波（brickwalling）**；入库必配 `SW_*`（`FORCE_INLINE`）+ `ATT_*` + `CON_*`（`STOP_OLDEST`）三件套，C++ 同步用 `IsDedicatedServerInstance()` 守卫专服 PIE。
 
 ### 3. 联机音频同步合同（四态全覆盖）
 所有可被他人听见的玩法音效必须在 **Standalone / Listen Server / Client / Dedicated Server** 四态核对：

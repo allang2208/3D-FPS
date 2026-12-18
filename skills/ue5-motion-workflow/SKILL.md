@@ -1,6 +1,6 @@
 ---
 name: ue5-motion-workflow
-description: FPSGAME 3D 动作制作与 Colab Ultra 自动生成入口。用于人形 NPC 与类人怪纯文字生成 3D 骨骼动作（HY-Motion 1.0）、可选视频动捕（FlowHMR）、本地 Blender 5.1 60fps 重定向/锁脚/惯性精修及 UE 5.8 后台导入。
+description: FPSGAME 3D 动作制作与多引擎生成入口（本机 MotionBricks FP16 毫秒级状态机/战斗动作 + Colab HY-Motion 1.0 / Kimodo v1.2 / FlowHMR）。统一接本地 Blender 5.1 60fps 重定向/锁脚/480Hz 挂件物理精修及 UE 5.8 后台无头导入。
 ---
 
 # FPSGAME 3D 动作工作流
@@ -11,7 +11,10 @@ description: FPSGAME 3D 动作制作与 Colab Ultra 自动生成入口。用于�
 
 ## 本工程工具与默认边界
 
-- **Colab 服务端与 Notebook**：[colab_motion_worker.ipynb](../../Tools/MotionPipeline/colab_motion_worker.ipynb)（源码 [colab_motion_server.py](../../Tools/MotionPipeline/colab_motion_server.py)，构建器 [build_notebook.py](../../Tools/MotionPipeline/build_notebook.py)），桌面快捷方式 `FPSGAME Colab 动作工坊.url`。
-- **本地调用、Blender 60fps 精修与 UE5 导入链**：[colab_motion_client.py](../../Tools/MotionPipeline/colab_motion_client.py)（默认走代理 `127.0.0.1:7897` + Google Drive `FPSGAME_MotionBridge` 自动发现/队列兜底）、[retarget_polish_blender.py](../../Tools/MotionPipeline/retarget_polish_blender.py)、[run_blender_polish.ps1](../../Tools/MotionPipeline/run_blender_polish.ps1)、[import_motion_ue.py](../../Tools/MotionPipeline/import_motion_ue.py)、[run_ue_import.ps1](../../Tools/MotionPipeline/run_ue_import.ps1)。
+- **Colab 服务端与 Notebook（双工坊严格隔离）**：
+  - HY-Motion 工坊：[colab_motion_worker.ipynb](../../Tools/MotionPipeline/colab_motion_worker.ipynb)（源码 [colab_motion_server.py](../../Tools/MotionPipeline/colab_motion_server.py)，构建器 [build_notebook.py](../../Tools/MotionPipeline/build_notebook.py)），桌面快捷方式 `FPSGAME Colab 动作工坊.url`。
+  - Kimodo v1.2 隔离工坊（T4 满血 NF4 主力）：[colab_kimodo_worker.ipynb](../../Tools/MotionPipeline/colab_kimodo_worker.ipynb)（源码 [colab_kimodo_server.py](../../Tools/MotionPipeline/colab_kimodo_server.py)，构建器 [build_kimodo_notebook.py](../../Tools/MotionPipeline/build_kimodo_notebook.py)），桌面快捷方式 `FPSGAME Colab Kimodo 动作工坊.url`，独立 Drive 桥接 `FPSGAME_KimodoBridge`。
+  - **本机 MotionBricks v0.2.0 SOMA 实时姿态补间与全状态机引擎（常驻备选主力路线）**（外置安装 `E:/Tools/motionbricks`，RTX 3080 Ti TensorRT 10.8 FP16 `2.2 ms / 11,839 FPS`，免 Colab / 免审批 / 零评测 BVH 商用合规）：启动器 [run_motionbricks.ps1](../../Tools/MotionPipeline/run_motionbricks.ps1)、SOMA→SMPL-H 22 导出桥接 [motionbricks_bridge.py](../../Tools/MotionPipeline/motionbricks_bridge.py)、完整固化实战规范 [motionbricks-local-pipeline.md](../_shared/ue5-motion-workflow/references/motionbricks-local-pipeline.md)（已于 `ChainWatcher` 全 8 态验证，含统一 `IDLE_BASE` 锚点、`TIME_KNOTS` 玩法时间轴锁死、480Hz 过阻尼重物物理、2-Bone IK 双足贴地与死亡布料安全门禁）。
+- **本地调用、Blender 60fps 精修与 UE5 导入链**：[colab_motion_client.py](../../Tools/MotionPipeline/colab_motion_client.py)（默认走代理 `127.0.0.1:7897` + 双 Drive 桥接自动发现/队列兜底，`--engine kimodo_soma` 自动路由至 Kimodo 隔离工坊）、[retarget_polish_blender.py](../../Tools/MotionPipeline/retarget_polish_blender.py)、[run_blender_polish.ps1](../../Tools/MotionPipeline/run_blender_polish.ps1)、[import_motion_ue.py](../../Tools/MotionPipeline/import_motion_ue.py)、[run_ue_import.ps1](../../Tools/MotionPipeline/run_ue_import.ps1)。
 - **商铺礼仪 NPC 去僵硬 60fps 精修与 C++ 双骨 IK 踩步衔接**：见 [商铺女店员/礼仪 NPC 零僵硬 60fps 动作与 C++ 真踩步衔接规范](references/shopkeeper-organic-idle-walk-and-ik-pivot.md)（防广袖折腕套贴袖、统一地平面/骨盆高度、通过相循环起点、单次礼仪触发与 Two-Bone IK 踩步转身）。
 - 遵循工程默认规则：后台生成、Blender 5.1 无头精修与 `UnrealEditor-Cmd.exe` 无头导入，不主动启动 UE 编辑器、不自动 PIE 验收；凭证仅留本机用户缓存或环境变量，严禁入库。

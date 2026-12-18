@@ -34,6 +34,7 @@
 #include "../Monsters/RootCrownRigPreview.h"
 #include "../Monsters/HeQueMonster.h"
 #include "../Monsters/SymbioticHeartBoss.h"
+#include "../Monsters/ChainWatcherMonster.h"
 #include "../Monsters/GantryWinchJuggernautBoss.h"
 #include "../Monsters/MagicCrystalObelisk.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
@@ -102,6 +103,8 @@ bool ColdSteelSkills::IsCriticalHit(const FHitResult& Hit)
     if(const auto* Construct=Cast<AMagicCrystalConstructBoss>(Hit.GetActor()))return Construct->IsWeakpointHit(Hit);
     // 共生心脏 Boss 要害自定义：胸骨祭盆中央搏动的暴露心脏核心（heart_core）为唯一弱点，精确命中触发要害必暴。
     if(const auto* SymbHeart=Cast<ASymbioticHeartBoss>(Hit.GetActor()))return SymbHeart->IsWeakpointHit(Hit);
+    // 提灯观者首领要害自定义：巨大眼球头颅（head / eyeball_core）触发要害必暴。
+    if(const auto* Watcher=Cast<AChainWatcherMonster>(Hit.GetActor()))return Watcher->IsWeakpointHit(Hit);
     // 绞骸铁魔 Boss 要害自定义：胸口铁笼内燃烧的绞车核心（winch_core）为唯一弱点，精确命中触发要害必暴。
     if(const auto* Juggernaut=Cast<AGantryWinchJuggernautBoss>(Hit.GetActor()))return Juggernaut->IsWeakpointHit(Hit);
     // 手脑怪要害自定义：只有释放吼叫（Howl）期间命中张开的口部才算弱点；其余时间头部

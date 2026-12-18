@@ -1,4 +1,5 @@
 #include "MonsterSurfaceGroundingNode.h"
+#include "ChainWatcherMonster.h"
 #include "HeQueMonster.h"
 #include "MinerZombie.h"
 #include "MonsterGroundSupport.h"
@@ -28,7 +29,7 @@ void FMonsterSurfaceGroundingNode::Configure(const ACharacter* Owner)
     else if (Owner->IsA<AVortexCofferM25>()) Rig=ERig::Tendrils;
     else if (Owner->IsA<ASpiralPillarM14>()) Rig=ERig::RootFan;
     else if (Owner->IsA<AHeQueMonster>() || Owner->IsA<AM66IncineratorMonster>() || Owner->IsA<ABlindSupplicantMonster>() || Owner->IsA<AMantisM27Monster>() ||
-        Owner->IsA<AMinerZombie>() ||
+        Owner->IsA<AChainWatcherMonster>() || Owner->IsA<AMinerZombie>() ||
         Owner->ActorHasTag(TEXT("FacelessReceptionist")) || Owner->ActorHasTag(TEXT("FacelessSecurity")) ||
         Owner->ActorHasTag(TEXT("FacelessResearcher")) || Owner->ActorHasTag(TEXT("CargoPorter")) ||
         Owner->ActorHasTag(TEXT("CargoTechnician"))) Rig=ERig::Biped;
@@ -168,6 +169,7 @@ void FMonsterSurfaceGroundingNode::Prepare(const ACharacter* Owner, float DeltaS
     Alpha=1.f;
     Enabled=false;
     if (!Owner) return;
+    if (Owner->IsA<AChainWatcherMonster>() && Owner->GetNetMode() == NM_DedicatedServer) return;
     Configure(Owner);
     if (Rig==ERig::None) return;
     const auto* Mesh=Owner->GetMesh();
@@ -192,6 +194,7 @@ void FMonsterSurfaceGroundingNode::Prepare(const ACharacter* Owner, float DeltaS
         if (Humanoid->State==ENurseState::Dead || (Humanoid->Knockdown && Humanoid->Knockdown->IsControlling())) return;
     if (const auto* Pillar=Cast<ASpiralPillarM14>(Owner); Pillar && Pillar->Dead()) return;
     if (const auto* Coffer=Cast<AVortexCofferM25>(Owner); Coffer && Coffer->Dead()) return;
+    if (const auto* Watcher=Cast<AChainWatcherMonster>(Owner); Watcher && (Watcher->IsMonsterDead() || Watcher->IsMonsterControlled())) return;
     CacheReference(Owner);
     if (!ReferenceReady) return;
     const FTransform Next=Mesh->GetComponentTransform();

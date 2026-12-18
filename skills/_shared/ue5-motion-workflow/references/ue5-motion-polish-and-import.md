@@ -83,9 +83,19 @@
 - **上臂右乘本地分解与 V9 前臂扭转分配**：`upperarm_twist_01_l`（近肩 `1/3`）与 `upperarm_twist_02_l`（近肘 `2/3`）须从**右乘本地增量** `dq_local = inv(base_ua) * cur_ua` 提取绕自身 `+X` 轴的真实轴扭，并分别施加 `-66%` / `-33%` 反扭（切忌左乘 `cur * inv(base)`）；前臂严格遵循 V9 拓扑——`lowerarm_twist_01_l` 在近腕端分配 `+100%`、`lowerarm_twist_02_l` 在近肘端分配 `+50%`（严禁倒置）；烘焙前检查网格 `post_process_anim_blueprint`（`SK_Jason_Base` 已挂原生 `ABP_Body_PostProcess` 时不再二次驱动 `lowerarm_correctiveRoot`）。
 - **MetaHuman 手指局部 `-Z` 掌内屈曲与拳击握拳校准**：`SK_Jason_Base` 的全部四指掌内屈曲轴为局部 **`-Z`**（误用 `+Y` 会导致散指外翻）。构建紧实拳击握拳须以 `A_Jason_SwordGrip` 原生验证屈曲为基准，叠加四指 `-Z` 深度收指 + 微幅 `adduct_y` 侧向并拢 + `ring/pinky_metacarpal` 掌骨 `-Z` 收杯（`-7° / -11.5°`），并将 `thumb_01..03` 横扣在食指与中指中节外侧（不缩进掌内、零穿模）。参考实现：`Tools/Monsters/ScorchedFireMage/retarget_pavel_colab_punches_ue5.py`。
 - **HY-Motion 1.0 持械狂暴挥击手腕朝向与收尾脚重心精修（2026-12-13）**：原始 HY-Motion 冲锋挥击常在无武器先验下输出 `-140°..-172°` 反向腕滚转（导致挂接十字镐/战斧倒扣贴近胸腹）及收尾段后脚腾空重心漂浮；精修脚本须在重定向后执行：① 腕关节局部滚转/外展钳位，确保镐刃/武器尖端全程朝外沿挥砍切线；② 收尾 `0.45 s` 强制双足接地承重过渡（脚底 `Z=0.0 cm` 支撑锁脚 + 骨盆重心平稳落回两足中垂线）并 `C2` 融合回 `Idle` 第 0 帧。参考实现：`Tools/Monsters/CrystalCorruptedMiner/polish_frenzied_charge_v02.py`。
+
 ## 9. Blender 5.1 FBX 首帧绑定姿陷阱、解剖铰链双骨臂 IK、评估网格逐脚接地与长柄重击曲线（2026-12-16 提灯/持烛魔偶实战沉淀）
 
 - **Blender 5.1 动画 FBX 首帧绑定姿陷阱（严禁重导 FBX 读 `matrix_basis`）**：Blender 5.1 `export_scene.fbx` 导出纯骨架动画时，会把**第 1 帧姿态**写为 FBX 内部 Bind Pose；若后续精修脚本通过重新导入 `A_*_Idle.fbx` 读取第 0 帧 `matrix_basis` 作为起止锚点，将全部读回单位阵（A-Pose），导致动作首尾接缝在 UE5 中发生猛烈弹回与脱手。正确做法：在主精修脚本操作**母版 `.blend` 原生骨空间**时，同步把第 0 帧规范骨矩阵导出为 JSON（如 `idle0_native_anchor.json`），所有后续二次精修（如单独强化连击/统一修脚）直接加载该原生锚点 JSON。参考实现：`Tools/Monsters/CandleHusk/{step6b_polish_candlehusk_full_suite.py,step6c_rebuild_burst_double_thrust.py}`。
 - **解剖铰链对齐双骨臂 IK + `±34°` `+X` 肱骨扭转硬钳位 + 胸局部下垂极向量**：无独立上臂扭转骨的长袍人形骨架在大范围单手挥斧或双手长柄横扫/突刺中，自由极向量 IK 极易引起 `99.5°` 上臂内旋把宽袖拧成鼓包，以及 `62°` 肘部侧向内翻/外翻错位。精修须在胸部局部坐标系构建下垂外展极向量、沿真实解剖铰链面求解 2-Bone Arm IK，并对上臂绕骨轴 `+X` 施加 `±34°` 硬钳位（实测将轴扭由 `99.5° → 34°`、肘侧偏由 `62.2° → 10.8°`，彻底消除袖口拧皱与斧刃反扣）。参考实现：`Tools/Monsters/LanternHusk/step7d_rebuild_left_axe_coordinated.py`、`Tools/Monsters/CandleHusk/step6c_rebuild_burst_double_thrust.py`。
 - **通用解析双骨腿 IK + 评估网格逐脚底面校准（终结悬空脚）**：传统单点 `minZ` 整体平移骨盆在非对称单脚支撑/跨步动作中会留下另一只支撑脚 `3–8 cm` 悬空，或与 UE5 胶囊体底面（`CapHalfH + FloorDist + MeshRelZ`）不齐。须改用**评估后变形网格（`evaluated_depsgraph`）逐帧测量左右脚底真实顶点低点**，结合 UE5 精确等效地平面（如 `FLOOR_Z = -1.81 cm`）对所有支撑相脚掌施加解析双骨腿 IK 锁地与骨盆高度补偿，验收门禁达到 `bothHeelAir_gt1cm = 0 / 全帧`。参考实现：`Tools/Monsters/CandleHusk/step6d_ground_all_candlehusk_suite.py`。
 - **重武器非线性鞭打曲线（C1 Whip）+ 顿帧与 UE 5.8 SingleNodeInstance D3D12 抽帧铁律**：长柄二连突刺与横扫严禁线性匀速插值（否则缺乏爆发力）；出击相采用 $C^1$ 连续加速曲线 `smoothstep(1 - (1 - x)^2.2)` 压缩发力窗、极值点插入短顿帧（hit-stop hold）再顺滑回撤，可显著增强打击重量感。另在 UE 5.8 无头 D3D12 序列审片脚本中，对 `SingleNodeInstance` 抽帧必须按 `play_animation → stop → set_play_rate(0.0) → set_position(t, False)` 顺序执行，并在首格（Panel 1）前补足至少 5 帧 `capture_scene()` 预热，杜绝首帧残留上一动画末帧或黑屏。
+
+## 10. Colab `hymotion_lite` 巨型提灯追击动作定向精修标准（2026-12-18 提灯/无眼观者 V4.4 实战沉淀）
+
+当 Colab `hymotion_lite` 生成大型怪追击（Chase）循环动作出现**斜向蟹步偏航、双手对称空摆不像提重物、或 SMPL-H 重定向导致裸足 `-85°` 异常内翻歪脚**时，必须按以下四项硬门禁做 Blender 5.1 定向精修（参考脚本：`Tools/Monsters/ChainWatcher/step20_polish_c4_chase_v2_blender.py`）：
+
+- **零偏航朝向归零（Dead-Straight Heading）**：对骨盆、上胸与头/眼球朝向逐帧消除均值偏航漂移，硬门禁锁定骨盆 `≤ ±0.5°`、上胸与头 `0.0°` 正对正前方（`+Y`），杜绝实机追人斜身横跑。
+- **非对称持物臂与空手猎手摆臂分离**：持重物臂（如 170 kg 6 链灯笼右臂）施加重力下沉偏置与小幅承重惯性摆动，空手左臂收紧贴肋做前倾猛扑猎手摆臂，消除“空手慢跑感”。
+- **矢状面腿步态与裸足防内翻钳位**：将双腿回拉至干净矢状面迈步轨，并将裸足脚踝滚转钳位在自然 `±5.0°`（彻底根治 SMPL-H 重定向常见的 `-85.8°` 歪脚崴踝），叠加评估网格精确贴地（`≤ 0.2 cm`）与 480Hz 过阻尼 170 kg 挂件链物理。
+- **UE 5.8 原地循环导入口径**：循环追击序列严格 `enable_root_motion = False`、`force_root_lock = True`、`60 fps`，并核验本体与同骨架变体（如 `SK_ChainWatcher` 与 `SK_EyelessWatcher`）零额外资产共用。

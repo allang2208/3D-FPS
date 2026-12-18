@@ -3888,6 +3888,13 @@ void AHedgeMazeDungeonGenerator::ClearGenerated()
 		HPNode->Destroy();
 	}
 	SpawnedHiddenPassageNode.Reset();
+	if (ADungeonRandomEventNode* WatcherNode = SpawnedWanderingWatcherNode.Get())
+	{
+		WatcherNode->Destroy();
+	}
+	SpawnedWanderingWatcherNode.Reset();
+	ActiveWanderingWatcherRoomCode = NAME_None;
+	ActiveWanderingWatcherSpawnLoc = FVector::ZeroVector;
 	ActiveHiddenPassage = FHedgeMazeHiddenPassagePlacement();
 
 	if (AColdSteelFountain* F = SpawnedBossFountain.Get())
@@ -3992,6 +3999,7 @@ bool AHedgeMazeDungeonGenerator::GenerateWithSeed(int32 Seed)
 	if (!BuildGeometryFromLayout(Layout)) return false;
 	BuildGatesFromLayout(Layout);
 	BuildHiddenPassageEventFromLayout(Layout);
+	BuildWanderingWatcherEventFromLayout(Layout);
 	PublishMapData(Layout);
 	if (GetNetMode() != NM_DedicatedServer)
 	{
@@ -4070,6 +4078,18 @@ bool AHedgeMazeDungeonGenerator::GenerateWithSeed(int32 Seed)
 		HpObj->SetNumberField(TEXT("vault_y"), Layout.HiddenPassage.VaultWorldCenter.Y);
 		HpObj->SetBoolField(TEXT("node_spawned"), SpawnedHiddenPassageNode.IsValid());
 		Root->SetObjectField(TEXT("hidden_passage"), HpObj);
+	}
+
+	if (!ActiveWanderingWatcherRoomCode.IsNone())
+	{
+		TSharedRef<FJsonObject> WwObj = MakeShared<FJsonObject>();
+		WwObj->SetStringField(TEXT("event_id"), TEXT("wanderingWatcher"));
+		WwObj->SetStringField(TEXT("host_room"), ActiveWanderingWatcherRoomCode.ToString());
+		WwObj->SetNumberField(TEXT("x"), ActiveWanderingWatcherSpawnLoc.X);
+		WwObj->SetNumberField(TEXT("y"), ActiveWanderingWatcherSpawnLoc.Y);
+		WwObj->SetNumberField(TEXT("z"), ActiveWanderingWatcherSpawnLoc.Z);
+		WwObj->SetBoolField(TEXT("node_spawned"), SpawnedWanderingWatcherNode.IsValid());
+		Root->SetObjectField(TEXT("wandering_watcher"), WwObj);
 	}
 
 	TArray<TSharedPtr<FJsonValue>> RoomArr;
@@ -4359,6 +4379,11 @@ bool AHedgeMazeDungeonGenerator::TeleportPlayerToRoom(
 		|| UpperQuery == TEXT("HM_HIDDENPASSAGE_R01") || RawQuery.Contains(TEXT("隐藏通道")) || RawQuery.Contains(TEXT("隐秘")))
 	{
 		return TeleportPlayerToHiddenPassage(PC, OutStatus);
+	}
+	else if (UpperQuery == TEXT("WANDERINGWATCHER") || UpperQuery == TEXT("WANDERING_WATCHER") || UpperQuery == TEXT("WATCHER")
+		|| RawQuery.Contains(TEXT("游荡的观者")) || RawQuery.Contains(TEXT("无眼观者")))
+	{
+		return TeleportPlayerToWanderingWatcher(PC, OutStatus);
 	}
 	else if (UpperQuery == TEXT("CAMP") || UpperQuery == TEXT("ENTRY") || UpperQuery == TEXT("START") || UpperQuery == TEXT("R8")
 		|| RawQuery.Contains(TEXT("营地")) || RawQuery.Contains(TEXT("入口")))
@@ -4668,6 +4693,22 @@ static FAutoConsoleCommandWithWorld CmdHedgeMazeTeleportHiddenPassage(
 		EmitHedgeMazeConsoleMsg(Status, bOk ? FColor::Green : FColor::Yellow);
 	}));
 
+static FAutoConsoleCommandWithWorld CmdHedgeMazeTeleportWanderingWatcher(
+	TEXT("fps.HedgeMaze.TeleportWanderingWatcher"),
+	TEXT("Teleports the player cleanly into the courtyard hosting the active Crimson Event 「游荡的观者 (wanderingWatcher)」."),
+	FConsoleCommandWithWorldDelegate::CreateStatic([](UWorld* World)
+	{
+		AHedgeMazeDungeonGenerator* Gen = FindHedgeMazeGeneratorInWorld(World);
+		if (!Gen)
+		{
+			EmitHedgeMazeConsoleMsg(TEXT("请先进入树篱迷宫（open /Game/GameMaps/Design/L_HedgeMaze_Subject）。"), FColor::Yellow);
+			return;
+		}
+		FString Status;
+		const bool bOk = Gen->TeleportPlayerToWanderingWatcher(WaterLocalView::Controller(World), Status);
+		EmitHedgeMazeConsoleMsg(Status, bOk ? FColor::Green : FColor::Yellow);
+	}));
+
 static FAutoConsoleCommandWithWorld CmdHedgeMazeGiveHorrificEyeball(
 	TEXT("fps.HedgeMaze.GiveHorrificEyeball"),
 	TEXT("Grants 1 carried 「恐怖的眼球 (horrific_eyeball)」 into the local player's backpack for testing the Hidden Passage."),
@@ -4812,5 +4853,161 @@ bool AHedgeMazeDungeonGenerator::TeleportPlayerToHiddenPassage(APlayerController
 		*ActiveHiddenPassage.HostBranchTag,
 		*ActiveHiddenPassage.PortalWorldLocation.ToCompactString(),
 		*ActiveHiddenPassage.Room01WorldCenter.ToCompactString());
+	return true;
+}
+
+void AHedgeMazeDungeonGenerator::BuildWanderingWatcherEventFromLayout(const FSolvedLayout& Layout)
+{
+	ActiveWanderingWatcherRoomCode = NAME_None;
+	ActiveWanderingWatcherSpawnLoc = FVector::ZeroVector;
+
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+	if (World->IsGameWorld() && !HasAuthority())
+	{
+		return;
+	}
+
+	// Prefer a Crimson-flagged mid-lane transition room distinct from the Hidden Passage host room so both HedgeMaze exclusive events shine cleanly!
+	TArray<const FMazeRoom*> Preferred;
+	TArray<const FMazeRoom*> Fallback;
+	for (const FMazeRoom& R : Layout.Rooms)
+	{
+		if (!R.bBuiltByGenerator || R.Role != TEXT("small_transition"))
+		{
+			continue;
+		}
+		const bool bIsHiddenHost = Layout.HiddenPassage.bValid && (FName(*R.Code) == Layout.HiddenPassage.HostRoomCode);
+		if (R.bCrimsonEventSeal && !bIsHiddenHost)
+		{
+			Preferred.Add(&R);
+		}
+		else if (!bIsHiddenHost)
+		{
+			Fallback.Add(&R);
+		}
+	}
+	const TArray<const FMazeRoom*>& Pool = !Preferred.IsEmpty() ? Preferred : Fallback;
+	if (Pool.IsEmpty())
+	{
+		return;
+	}
+
+	FRandomStream EventRng(Layout.Seed ^ 0x57415443); // "WATC"
+	const FMazeRoom* Host = Pool[EventRng.RandRange(0, Pool.Num() - 1)];
+	if (!Host)
+	{
+		return;
+	}
+
+	const double CenterGX = 0.5 * (double(Host->Rect.X0) + double(Host->Rect.X1));
+	const double CenterGY = 0.5 * (double(Host->Rect.Y0) + double(Host->Rect.Y1));
+	const FVector RoomCenter = GridPointToWorld(CenterGX, CenterGY, 0.0);
+	const FVector RoomHalfExtent(
+		double(Host->Rect.Width()) * GridUnitCm * 0.5,
+		double(Host->Rect.Height()) * GridUnitCm * 0.5,
+		420.0);
+
+	// Ensure doorway portcullis gates exist on this room so combat lock/unlock works seamlessly even if picked from fallback!
+	EnsureRoomEncounterGatesSpawned(FName(*Host->Code));
+
+	FActorSpawnParameters SP;
+	SP.OverrideLevel = GetLevel();
+	SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	// Face -X (toward players entering from the West / Hub_Split side)
+	ADungeonRandomEventNode* Node = World->SpawnActor<ADungeonRandomEventNode>(
+		ADungeonRandomEventNode::StaticClass(),
+		RoomCenter,
+		FRotator(0.0, 180.0, 0.0),
+		SP);
+	if (!Node)
+	{
+		UE_LOG(LogHedgeMazeGen, Warning, TEXT("[HedgeMazeGen] Failed to spawn WanderingWatcher node in %s"), *Host->Code);
+		return;
+	}
+
+	const int32 EventSeed = Layout.Seed ^ 0x57415443;
+	Node->ConfigureEvent(FName(TEXT("wanderingWatcher")), Host->Code, EventSeed, TEXT("C"));
+	Node->SetLocksExitGate(false);
+	TArray<FVector> InteriorAnchors = {
+		RoomCenter,
+		RoomCenter + FVector(180.0, 0.0, 0.0),
+		RoomCenter + FVector(-180.0, 0.0, 0.0),
+		RoomCenter + FVector(0.0, 180.0, 0.0),
+		RoomCenter + FVector(0.0, -180.0, 0.0),
+	};
+	Node->SetRoomHazardVolume(RoomCenter, FRotator::ZeroRotator, RoomHalfExtent, InteriorAnchors);
+	Node->SetAmbushSpawnAnchors(InteriorAnchors);
+	Node->Tags.Add(TEXT("HedgeMaze.ExclusiveEvent"));
+	Node->Tags.Add(TEXT("HedgeMaze.WanderingWatcher"));
+#if WITH_EDITOR
+	Node->SetActorLabel(FString::Printf(TEXT("HM_Event_WanderingWatcher_%s_%s"), *Host->BranchTag, *Host->Code));
+#endif
+	SpawnedWanderingWatcherNode = Node;
+	ActiveWanderingWatcherRoomCode = FName(*Host->Code);
+	ActiveWanderingWatcherSpawnLoc = RoomCenter;
+
+	UE_LOG(LogHedgeMazeGen, Log, TEXT("[HedgeMazeGen] Spawned Crimson Event WanderingWatcher in %s (%s lane, %dx%d cells) at %s"),
+		*Host->Code, *Host->BranchTag, Host->Rect.Width(), Host->Rect.Height(), *RoomCenter.ToString());
+}
+
+bool AHedgeMazeDungeonGenerator::TeleportPlayerToWanderingWatcher(APlayerController* PC, FString& OutStatus) const
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		OutStatus = TEXT("Invalid world.");
+		return false;
+	}
+	if (!HasAuthority())
+	{
+		OutStatus = TEXT("TeleportWanderingWatcher requires authority (Standalone / Listen Server host).");
+		return false;
+	}
+	if (!bLayoutReady || ActiveWanderingWatcherRoomCode.IsNone())
+	{
+		OutStatus = TEXT("当前种子未生成「游荡的观者」事件（请先进入或重随树篱迷宫）。");
+		return false;
+	}
+	if (!PC)
+	{
+		PC = WaterLocalView::Controller(World);
+	}
+	APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+	if (!Pawn)
+	{
+		OutStatus = TEXT("未找到可传送的玩家角色。");
+		return false;
+	}
+
+	float HalfHeight = 90.0f;
+	if (const ACharacter* Char = Cast<ACharacter>(Pawn))
+	{
+		if (const UCapsuleComponent* Cap = Char->GetCapsuleComponent())
+		{
+			HalfHeight = Cap->GetScaledCapsuleHalfHeight();
+		}
+	}
+	const FVector TargetLoc = ActiveWanderingWatcherSpawnLoc + FVector(-340.0, 0.0, double(HalfHeight) + 8.0);
+	const FRotator FaceWatcherRot(0.0, 0.0, 0.0);
+	if (ACharacter* Char = Cast<ACharacter>(Pawn))
+	{
+		if (UCharacterMovementComponent* Move = Char->GetCharacterMovement())
+		{
+			Move->StopMovementImmediately();
+		}
+	}
+	Pawn->TeleportTo(TargetLoc, FaceWatcherRot, false, true);
+	if (PC)
+	{
+		PC->SetControlRotation(FaceWatcherRot);
+	}
+	OutStatus = FString::Printf(
+		TEXT("已传送至红色事件「游荡的观者」庭院！宿主房=%s | 坐标=%s（可用 fps.HedgeMaze.GiveHorrificEyeball 发放「恐怖的眼球」）"),
+		*ActiveWanderingWatcherRoomCode.ToString(),
+		*ActiveWanderingWatcherSpawnLoc.ToCompactString());
 	return true;
 }

@@ -1,0 +1,84 @@
+# ChainWatcher / EyelessWatcher（提灯观者 · 首领 / 无眼观者 · 首领 / 恐怖的眼球 V2.2 / 游荡的观者红光事件）跨盘制作源与索引（`V4.2 收尾审计加固 × 无眼观者升阶首领 × 眼球高细荆棘触须 V2.2`）
+
+- **当前阶段（V4.2 · 2026-12-17）**：
+  - **提灯观者（`AChainWatcherMonster`）**：Lv8 首领（`EMonsterRank::Lord` / `2200 HP` / `620 EXP` / `800.0` 白韧性条）、权威击杀 100% 掉落 `horrific_eyeball ×1`；死亡首帧瞬切 0 布料 3-LOD `SK_ChainWatcher_CorpseFollow` 根治死后巨物。
+  - **无眼观者（`AEyelessWatcherMonster`）**：升阶 Lv8 首领（`EMonsterRank::Lord` / `2000 HP` / `580 EXP` / `800.0` 白韧性条），F6 标签与桌面 Excel 同步更新；保留肩颈凹坑精修与统一写实材质，禁用激光与眼球弱点、保留甩灯 5s 减速与紫冲击波砸地 2s 眩晕。
+  - **恐怖的眼球 V2.2（`SM_HM_HP_SocketedEyeball`）**：Blender 5.1 精雕 20 主荆棘神经须 + 40 次级细须 + 40 尖刺末梢 + 5 环蔓 + 8 股编织视神经根 + 24 射线 BVH AO，零赤道拉伸血丝巩膜 UV + SM6 `M_HM_HP_EyeballTendril`（`+0.00 MB` 显存）；UE 5.8 精确入库 `31.22×35.02×34.55 cm`、`29,604 / 13,321 / 5,329` 三级显式 LOD（`[1.0, 0.35, 0.14]`）、1 球体碰撞（`Non-Nanite`）。
+  - **联机/专服与性能收尾审计**：补齐 `MonsterToughnessProfiles::Apply`、`DungeonRandomEventNode` 联机世界掉落逻辑地图名、专用服停用事件提灯点光；6 张 4K 怪物躯体贴图无损收敛至流送 `2048`（省 ~48 MiB 显存）；回执见 `F:/FPSGAMEData/ArtProduction/ChainWatcher/CloseoutAudit_20261217/closeout_asset_audit_receipt.json`。
+  - **编链与资产状态**：`FPSGAMEEditor Win64 Development` 编链零错写入 `UnrealEditor-FPSGAME.dll`（`2026-12-17 21:54:17`，`BUILD_EXIT=0`，`STALE=0`），`CLOSEOUT_EYEBALL_AND_ASSET_AUDIT=PASS`、`CW_SUITE_AUDIT_SUMMARY all_ok=1`（双首领韧性条 `800.0` 实测通过），`runtime_tested=false`。
+
+## 核心规格（V2.2 实测回执）
+- **体格与比例**：原 Meshy GLB（`190.02 cm`）等比放大 `1.52618×` 至精确 **`290.0 cm`**（`Z = 0.000` 贴地、`X = 0.000` 归心），前角膜拆出独立湿润高光自发光槽 `M_ChainWatcher_Eyeball`。
+- **6 盏 100% 等大大型高精哥特灯笼（3→2→1 葡萄串）+ 75 环重锻 3D 绷直铁链**：
+  - 单盏规格：**`30.6 × 26.5 × 40.2 cm`**（`3,836` tris/盏）：双层凹弧六角翘檐卷角、尖拱哥特窗花、倒角柱环铆钉、S 弧外护肋、精雕杯底与垂尖 + `1K` 锤纹黑铁 PBR 与 `EdgeWear` 冷钢磨边高光 + 内置高精苍绿断手（`2,781` tris/盏）攥持冷蓝奥术晶簇与裂纹透光玻璃。
+  - **3→2→1 葡萄串梯次**：上层 3 盏（链长 `21.5/23.5/25.5 cm`）→ 中层 2 盏（加长链 `48.5/51.5 cm`）→ 底层 1 盏垂尖（最长链 `65.5 cm`）；XPBD 实测灯间净空 `+1.59 cm`（错落不叠堆）、距右腿 `+4.80 cm`（零外突）、离地 `+16.5 cm`、自然微倾 `≤12.9°`。
+- **47 骨 UE 5.8 / MotionBricks 兼容骨架 & 3 级 Non-Nanite LOD（零 FBX 切线告警）**：
+  - 25 根核心人形骨 + `eyeball_core` + 左腕断链 `2` 骨 + `lantern_grip_r` + `6×3 = 18` 根独立灯笼物理摆动骨（`lantern_chain_01..06_{a,b} -> lantern_01..06`）。
+  - `LOD0 = 128,773 tris` · `LOD1 = 65,630 tris` · `LOD2 = 34,674 tris`。
+
+## 文件位置
+- **D 盘制作脚本**：
+  - [`Tools/Monsters/ChainWatcher/step0_inspect_glb_and_lantern.py`](../../Tools/Monsters/ChainWatcher/step0_inspect_glb_and_lantern.py)
+  - [`Tools/Monsters/ChainWatcher/step1_build_chain_watcher_blender.py`](../../Tools/Monsters/ChainWatcher/step1_build_chain_watcher_blender.py)
+  - [`Tools/Monsters/ChainWatcher/step1b_split_loincloth_blender.py`](../../Tools/Monsters/ChainWatcher/step1b_split_loincloth_blender.py)（Blender 5.1 V2.3 裆部垂摆手术式拆分、深色内衬短裤闭合与 1:1 共形 Chaos SimProxy 导出）
+  - [`Tools/Monsters/ChainWatcher/step2_run_colab_base_motions.py`](../../Tools/Monsters/ChainWatcher/step2_run_colab_base_motions.py)
+  - [`Tools/Monsters/ChainWatcher/step3_import_chain_watcher_ue5.py`](../../Tools/Monsters/ChainWatcher/step3_import_chain_watcher_ue5.py)
+  - [`Tools/Monsters/ChainWatcher/step4_retarget_and_polish_chain_watcher_blender.py`](../../Tools/Monsters/ChainWatcher/step4_retarget_and_polish_chain_watcher_blender.py)
+  - [`Tools/Monsters/ChainWatcher/step5_import_chain_watcher_anims_ue5.py`](../../Tools/Monsters/ChainWatcher/step5_import_chain_watcher_anims_ue5.py)
+  - [`Tools/Monsters/ChainWatcher/step6_generate_lantern_whip_motionbricks.py`](../../Tools/Monsters/ChainWatcher/step6_generate_lantern_whip_motionbricks.py)（本地 NVIDIA MotionBricks SOMA FP16 4 变体商用合规生成，零 NVIDIA 评测 BVH）
+  - [`Tools/Monsters/ChainWatcher/step7_polish_lantern_whip_blender.py`](../../Tools/Monsters/ChainWatcher/step7_polish_lantern_whip_blender.py)（Blender 5.1 60fps 精修 + 480Hz 6 链离心物理 + 12 格 Cycles 实模 QA & GIF）
+  - [`Tools/Monsters/ChainWatcher/step8_backup_colab_anims.py`](../../Tools/Monsters/ChainWatcher/step8_backup_colab_anims.py)（SHA-256 不可变备份旧版 Colab 5 态动画与一键回退脚本）
+  - [`Tools/Monsters/ChainWatcher/step9_generate_full_state_machine_motionbricks.py`](../../Tools/Monsters/ChainWatcher/step9_generate_full_state_machine_motionbricks.py)（本地 MotionBricks FP16 105.7 ms 全 5 态重构，4 相抬膝过步步态与即刻后仰死亡）
+  - [`Tools/Monsters/ChainWatcher/step10_polish_full_state_machine_blender.py`](../../Tools/Monsters/ChainWatcher/step10_polish_full_state_machine_blender.py)（Blender 5.1 全 6 态统一锚点精修 + V3.4 过阻尼 480Hz 6 链物理 + 36 格实模板 & 2×3 实时实模 GIF）
+  - [`Tools/Monsters/ChainWatcher/step11_generate_eye_beam_motionbricks.py`](../../Tools/Monsters/ChainWatcher/step11_generate_eye_beam_motionbricks.py)（本地 MotionBricks FP16 `69.8 ms` 商用合规生成眼球虚空激光攻击骨架动作）
+  - [`Tools/Monsters/ChainWatcher/step12_polish_eye_beam_blender.py`](../../Tools/Monsters/ChainWatcher/step12_polish_eye_beam_blender.py)（Blender 5.1 60fps `4.40 s / 265f` 眼球激光精修 + V3.4 过阻尼 6 链物理 + 12 格实模板 & 实时 GIF）
+  - [`Tools/Monsters/ChainWatcher/step13_generate_ground_slam_motionbricks.py`](../../Tools/Monsters/ChainWatcher/step13_generate_ground_slam_motionbricks.py)（本地 MotionBricks FP16 4 变体商用合规生成 Attack 3 举手砸地骨架动作，择优 `v03` `138.9 ms`）
+  - [`Tools/Monsters/ChainWatcher/step14_polish_ground_slam_blender.py`](../../Tools/Monsters/ChainWatcher/step14_polish_ground_slam_blender.py)（Blender 5.1 60fps `2.30 s / 138f` 举手砸地精修 + 深蹲双足 IK `≤0.02 cm` + V3.8 480Hz 6 链高举砸地散开物理 + 12 格实模板 & GIF）
+  - [`Tools/Monsters/ChainWatcher/step1c_export_chain_watcher_corpsefollow_blender.py`](../../Tools/Monsters/ChainWatcher/step1c_export_chain_watcher_corpsefollow_blender.py)（导出 0 布料 `SK_ChainWatcher_CorpseFollow_LOD{0,1,2}.fbx`）
+  - [`Tools/Monsters/ChainWatcher/step15_build_eyeless_watcher_blender.py`](../../Tools/Monsters/ChainWatcher/step15_build_eyeless_watcher_blender.py)（无眼观者 UV 缝焊接闭合、外向法线校验、肩颈深雕、统一 PBR 校准与 6 份 FBX 导出）
+  - [`Tools/Monsters/ChainWatcher/step16_import_eyeless_and_corpse_ue5.py`](../../Tools/Monsters/ChainWatcher/step16_import_eyeless_and_corpse_ue5.py)（UE 5.8 后台导入 V3.7b 钳制布料、0 布料尸体网与无眼观者全套资产）
+  - [`Tools/Monsters/ChainWatcher/step17_qa_lantern_eyeless_suite_ue5.py`](../../Tools/Monsters/ChainWatcher/step17_qa_lantern_eyeless_suite_ue5.py)（UE 5.8 D3D12 综合实拍与逻辑验收套件）
+- **D 盘原生 C++ 怪物、事件与动画状态机**：
+  - [`Source/FPSGAME/Monsters/ChainWatcherMonster.{h,cpp}`](../../Source/FPSGAME/Monsters/ChainWatcherMonster.cpp)
+  - [`Source/FPSGAME/Monsters/EyelessWatcherMonster.{h,cpp}`](../../Source/FPSGAME/Monsters/EyelessWatcherMonster.cpp)（无眼观者精英子类，禁用激光与眼球弱点）
+  - [`Source/FPSGAME/Monsters/ChainWatcherLaserAttack.cpp`](../../Source/FPSGAME/Monsters/ChainWatcherLaserAttack.cpp)（零增显存复用树精 SM6 眼球虚空激光 + 6 提灯虹吸充能 + 联机同步与专服零开销）
+  - [`Source/FPSGAME/Monsters/ChainWatcherAnimInstance.{h,cpp}`](../../Source/FPSGAME/Monsters/ChainWatcherAnimInstance.cpp)
+  - [`Source/FPSGAME/Dungeons/DungeonRandomEventNode.{h,cpp}`](../../Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp) / [`HedgeMazeDungeonGenerator.{h,cpp}`](../../Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.cpp)（红光事件 `wanderingWatcher`）
+- **F 盘不可变原件归档**：
+  - `F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/ChainWatcher/Raw/Meshy_AI_The_Watcher_of_Chains_20261216_texture_remesh_quad.glb`
+  - `SHA-256`: `F232833221B93AE0E7D37E42ACB6036D60CB1E548980D5155F80611BB0A800A6`
+  - `F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/EyelessWatcher/Raw/Meshy_AI_The_Watcher_of_Chains_20261216_texture_remesh_quad_eyeless.glb`
+  - `SHA-256`: `62BF8FEDEFA38F661EC2FACF49C1ABF744B14228F7779780C619C8035EA951A2`
+- **F 盘 Blender 主工程、PBR 贴图、3-LOD FBX 与 Colab 基础 5 组动作候选**：
+  - `F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/ChainWatcher/ChainWatcher_Master_V2_3.blend`（现役 V2.3 裆部布料拆分版，保留 `ChainWatcher_Master_V2_2.blend` 可随时回退）
+  - `F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/ChainWatcher/Exports/SK_ChainWatcher_LOD{0,1,2}.fbx`
+  - `F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/ChainWatcher/Textures/T_ChainWatcher_{Body,LanternIron}_{BC,N,ORM}.png`
+  - `F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/ChainWatcher/ColabMotion_20261216/`（5 组 × 4 变体基础动作 + `Masters/A_ChainWatcher_*.fbx` 共 6 条 60fps 主 FBX）
+  - `F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/ChainWatcher/MotionBricks_LanternWhip_20261216/`（本地 MotionBricks FP16 4 变体甩灯笼 `.npz/.bvh` 与 `provenance.json`）
+  - `F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/ChainWatcher/MotionBricks_FullSuite_20261216/`（全 6 态重构原始 `.npz/.bvh`、归档 `Masters/*.fbx` 与 `provenance.json`）
+  - `F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/ChainWatcher/MotionBricks_EyeBeam_20261216/`（Attack 2 眼球虚空激光原始 `.npz/.bvh`、归档 `Masters/A_ChainWatcher_AttackEyeBeam.fbx` 与 `provenance.json`）
+  - `F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/ChainWatcher/MotionBricks_GroundSlam_20261217/`（Attack 3 举手裂地 AOE 原始 `.npz/.bvh`、归档 `Masters/A_ChainWatcher_AttackGroundSlam.fbx` 与 `provenance.json`）
+- **F 盘旧版备份与一键回退**：
+  - `F:/FPSGAMEData/ArtProduction/ChainWatcher/Backup_ColabBase5_20261216/`（14 文件 SHA-256 校验备份 + `rollback_to_colab_base5.py`）
+- **F 盘回执与审片**：
+  - `F:/FPSGAMEData/ArtProduction/EyelessWatcher/V1_UE5Import/ue5_import_receipt.json`（`SK_ChainWatcher_CorpseFollow` / `SK_EyelessWatcher` / `SK_EyelessWatcher_CorpseFollow` 入库回执）
+  - `F:/FPSGAMEData/ArtReviews/EyelessWatcher/V1_UE5_D3D12_Suite/Sheet_LanternEyeless_Suite_D3D12.png`（UE 5.8 D3D12 综合实拍板）
+  - `F:/FPSGAMEData/ArtReviews/EyelessWatcher/V1_ShoulderNeck_UnifiedMat/Sheet_EyelessWatcher_V1_BlenderQA.png`（无眼观者肩颈/材质 6 视角 Blender QA 板）
+  - `F:/FPSGAMEData/ArtProduction/ChainWatcher/V2_2_GrapeCluster6/chain_watcher_v2_2_blender_receipt.json`
+  - `F:/FPSGAMEData/ArtProduction/ChainWatcher/V2_2_UE5Import/ue5_import_receipt.json`
+  - `F:/FPSGAMEData/ArtProduction/ChainWatcher/ColabMotion_20261216/ue5_anims_import_receipt.json`（`count=8` + `physics_refreshed=true` + `cloth_assets_preserved=1` + `headless_ragdoll_audit_pass=true`，V3.9 全 8 态现役版）
+  - `F:/FPSGAMEData/ArtReviews/ChainWatcher/PurpleSlamVFX_D3D12_QA/Sheet_ChainWatcher_PurpleShockwave_D3D12.png`（Attack 3 紫色复用冲击波 2×2 真 UE 5.8 D3D12 实拍板）
+  - `F:/FPSGAMEData/ArtReviews/ChainWatcher/DeathD3D12_QA/Sheet_ChainWatcher_DeathClothFix_V39_D3D12.png`（2×3 真 UE 5.8 D3D12 死亡布料 A/B 实拍板）
+  - `F:/FPSGAMEData/ArtReviews/ChainWatcher/MotionBricks_GroundSlam_20261217/Sheet_ChainWatcher_AttackGroundSlam_60fps_MeshQA.png`（Attack 3 举手砸地 12 格实模板 & `PREVIEW_ChainWatcher_AttackGroundSlam_Mesh.gif`）
+  - `F:/FPSGAMEData/ArtReviews/ChainWatcher/MotionBricks_EyeBeam_20261216/Sheet_ChainWatcher_AttackEyeBeam_60fps_MeshQA.png`（Attack 2 眼球激光 12 格实模 QA & `PREVIEW_ChainWatcher_AttackEyeBeam_Mesh.gif`）
+  - `F:/FPSGAMEData/ArtReviews/ChainWatcher/MotionBricks_FullSuite_20261216/Sheet_ChainWatcher_MotionBricks_Full6Suite_MeshQA.png`（全 6 态 36 格实模总览板）
+  - `F:/FPSGAMEData/ArtReviews/ChainWatcher/MotionBricks_FullSuite_20261216/PREVIEW_ChainWatcher_MotionBricks_All6_Mesh.gif`（2×3 全 6 态同屏实模动态 GIF）
+  - `F:/FPSGAMEData/ArtReviews/ChainWatcher/MotionBricks_FullSuite_20261216/PREVIEW_cw_mb_full5_skeleton_sheet.png`（MotionBricks 5 态原生骨架证明）
+  - `F:/FPSGAMEData/ArtReviews/ChainWatcher/MotionBricks_LanternWhip_20261216/PREVIEW_cw_atk_lantern_whip_sheet.png`（MotionBricks 4 变体骨架预览表 & GIF）
+  - `F:/FPSGAMEData/ArtReviews/ChainWatcher/MotionBricks_LanternWhip_20261216/Sheet_ChainWatcher_LanternWhip_60fps_MeshQA.png`（12 格 60fps 离心甩鞭实模 QA & `PREVIEW_ChainWatcher_LanternWhip_Mesh.gif`）
+  - `F:/FPSGAMEData/ArtReviews/ChainWatcher/V2_3_LoinclothSplit/Sheet_ChainWatcher_V2_3_LoinclothSplit_QA.png`（V2.3 裆部拆分与大跨步不拉丝 6 格实模 QA）
+  - `F:/FPSGAMEData/ArtReviews/ChainWatcher/V2_2_GrapeCluster6/Sheet_ChainWatcher_V2_2_BlenderQA.png`
+  - `F:/FPSGAMEData/ArtReviews/ChainWatcher/ColabMotion_20261216/`（5 组接触表 PNG + `05_death_backfall` 重抽 + GIF + 3D HTML）
+  - `F:/FPSGAMEData/ArtReviews/ChainWatcher/ColabMotion_20261216/MeshQA_60fps/Sheet_ChainWatcher_60fps_MeshQA_4clips.png`
+  - 概念定稿与 Meshy 三视图：`F:/FPSGAMEData/ArtReviews/EyeballLanternBrute/Concept_V3_Merged_20261216/`
+- **正式 UE 5.8 包位（已入库并登记 AlwaysCook）**：`/Game/Monsters/ChainWatcher/`

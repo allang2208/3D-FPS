@@ -8,11 +8,15 @@
 
 class APlayerController;
 class APawn;
+class AChainWatcherMonster;
+class AEyelessWatcherMonster;
 class AMirrorPhantomBoss;
 class UEerieMirrorReflectionComponent;
 class UAudioComponent;
+class UCapsuleComponent;
 class UNiagaraComponent;
 class UPointLightComponent;
+class USkeletalMeshComponent;
 class UStaticMeshComponent;
 class ADungeonRandomEventNode;
 
@@ -136,6 +140,22 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_MirrorShattered, VisibleAnywhere, BlueprintReadOnly, Category = "Dungeon Event")
 	bool bMirrorShattered = false;
 
+	/** Authoritative stage of HedgeMaze Crimson Event 「游荡的观者 (wanderingWatcher)」: 0=Wandering, 1=TransformedIntoCombat. */
+	UPROPERTY(ReplicatedUsing = OnRep_WanderingWatcherState, VisibleAnywhere, BlueprintReadOnly, Category = "Dungeon Event")
+	uint8 WanderingWatcherStage = 0;
+
+	/** Replicated live wander offset (cm, local to SceneRoot) of the wandering eyeless watcher. */
+	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category = "Dungeon Event")
+	FVector_NetQuantize WanderingWatcherLocalOffset = FVector::ZeroVector;
+
+	/** Replicated facing yaw (deg, world space) of the wandering eyeless watcher. */
+	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category = "Dungeon Event")
+	float WanderingWatcherWorldYaw = 0.f;
+
+	/** Replicated gait flag: true while pacing to the next room waypoint (plays A_ChainWatcher_Walk), false while paused (Idle). */
+	UPROPERTY(ReplicatedUsing = OnRep_WanderingWatcherState, VisibleAnywhere, BlueprintReadOnly, Category = "Dungeon Event")
+	bool bWanderingWatcherWalking = false;
+
 	/** Server-side multicast delegate broadcast the instant a player commits a choice (used by MineCavernProgressionSubsystem). */
 	FOnDungeonEventNodeResolved OnEventResolved;
 
@@ -183,6 +203,8 @@ public:
 	bool IsLanternCode() const { return EventId == FName(TEXT("lanternCode")); }
 	bool IsCursedBrokenBridge() const { return EventId == FName(TEXT("cursedBrokenBridge")); }
 	bool IsEerieMirror() const { return EventId == FName(TEXT("eerieMirror")); }
+	/** HedgeMaze Crimson Event 「游荡的观者」: blind eyeless watcher pacing the courtyard (Offer Horrific Eyeball -> Frenzied Lantern Watcher + Mod Blueprint / Offer Forget-Me-Not [WIP] / T4 Agility Ambush -> Eyeless Watcher). */
+	bool IsWanderingWatcher() const { return EventId == FName(TEXT("wanderingWatcher")); }
 	bool IsBridgeAmbushActive() const;
 	/** Unified 2-color beacon rule: High-Risk / Special / Cursed events glow Crimson; standard events glow Gold. */
 	bool IsHighRiskCrimsonEvent() const;
@@ -292,6 +314,9 @@ private:
 	void OnRep_MirrorShattered();
 
 	UFUNCTION()
+	void OnRep_WanderingWatcherState();
+
+	UFUNCTION()
 	void OnRep_EventConfig();
 
 	UFUNCTION()
@@ -323,6 +348,13 @@ private:
 	void UpdateToxicGasHazardAuthority(float DeltaSeconds);
 
 	void RefreshEerieMirrorVisuals(bool bJustShattered = false);
+	void RefreshWanderingWatcherVisuals();
+	void ClearWanderingWatcherAppearance();
+	void TickWanderingWatcherWander(float DeltaSeconds);
+	void PickNextWanderingWatcherWaypointAuthority();
+	FVector GetWanderingWatcherWorldLocation() const;
+	AChainWatcherMonster* SpawnWanderingWatcherCombatant(APawn* PlayerPawn, bool bFrenzied, bool bAmbushDebuffed, APlayerController* TriggerPC);
+	void HandleWanderingWatcherDefeated(AChainWatcherMonster* DefeatedWatcher, AController* Killer, bool bAwardModBlueprint, APlayerController* TriggerPC);
 	void RefreshVisualAssets();
 	void ApplyLidRollDegrees(float RollDeg);
 	static float EvaluateWeightedChestOpenRoll(float ElapsedSec);
@@ -383,6 +415,26 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UPointLightComponent> BeaconGlowLight;
+
+	/** Moving room-wander pivot, query capsule, cloth-free eyeless preview mesh & lantern bounce light for 「游荡的观者 (wanderingWatcher)」. */
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<USceneComponent> WanderingWatcherRoot;
+
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UCapsuleComponent> WanderingWatcherCapsule;
+
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<USkeletalMeshComponent> WanderingWatcherMesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UPointLightComponent> WanderingWatcherLanternLight;
+
+	bool bWanderingWatcherAppearanceApplied = false;
+	bool bWanderingWatcherAnimPlayingWalk = false;
+	FVector WanderingWatcherTargetOffset = FVector::ZeroVector;
+	float WanderingWatcherPauseRemaining = 0.9f;
+	bool bWanderingWatcherHasTarget = false;
+	bool bWanderingWatcherRewardAwarded = false;
 
 	/** Local visual lock ensuring golden VFX can never be re-enabled once extinguished after interaction. */
 	bool bBeaconSuppressed = false;

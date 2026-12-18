@@ -35,10 +35,50 @@ import httpx
 import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_NOTEBOOK = Path(__file__).resolve().parent / "colab_motion_worker.ipynb"
+TOOLS_DIR = Path(__file__).resolve().parent
 DEFAULT_PROXY = "http://127.0.0.1:7897"
-DRIVE_ROOT_NAME = "FPSGAME_MotionBridge"
-DEFAULT_SHORTCUT_NAME = "FPSGAME Colab 动作工坊.url"
+
+WORKER_PROFILES: Dict[str, Dict[str, Any]] = {
+    "hymotion": {
+        "drive_root": "FPSGAME_MotionBridge",
+        "cache_file": "colab_motion.json",
+        "notebook": TOOLS_DIR / "colab_motion_worker.ipynb",
+        "shortcut_name": "FPSGAME Colab 动作工坊.url",
+        "url_env": "COLAB_MOTION_URL",
+        "token_env": "COLAB_MOTION_TOKEN",
+        "hint": "Double-click Desktop shortcut 'FPSGAME Colab 动作工坊' and click Run All in Colab (A100/L4/T4 GPU).",
+    },
+    "kimodo": {
+        "drive_root": "FPSGAME_KimodoBridge",
+        "cache_file": "colab_kimodo.json",
+        "notebook": TOOLS_DIR / "colab_kimodo_worker.ipynb",
+        "shortcut_name": "FPSGAME Colab Kimodo 动作工坊.url",
+        "url_env": "COLAB_KIMODO_URL",
+        "token_env": "COLAB_KIMODO_TOKEN",
+        "hint": "Double-click Desktop shortcut 'FPSGAME Colab Kimodo 动作工坊' and click Run All in Colab (T4/L4/A100 GPU).",
+    },
+}
+
+ACTIVE_WORKER = "hymotion"
+DEFAULT_NOTEBOOK = WORKER_PROFILES["hymotion"]["notebook"]
+DRIVE_ROOT_NAME = WORKER_PROFILES["hymotion"]["drive_root"]
+DEFAULT_SHORTCUT_NAME = WORKER_PROFILES["hymotion"]["shortcut_name"]
+LOCAL_CACHE_FILENAME = WORKER_PROFILES["hymotion"]["cache_file"]
+URL_ENV_KEY = WORKER_PROFILES["hymotion"]["url_env"]
+TOKEN_ENV_KEY = WORKER_PROFILES["hymotion"]["token_env"]
+
+
+def set_worker_profile(worker: str) -> None:
+    global ACTIVE_WORKER, DEFAULT_NOTEBOOK, DRIVE_ROOT_NAME, DEFAULT_SHORTCUT_NAME
+    global LOCAL_CACHE_FILENAME, URL_ENV_KEY, TOKEN_ENV_KEY
+    prof = WORKER_PROFILES[worker]
+    ACTIVE_WORKER = worker
+    DEFAULT_NOTEBOOK = prof["notebook"]
+    DRIVE_ROOT_NAME = prof["drive_root"]
+    DEFAULT_SHORTCUT_NAME = prof["shortcut_name"]
+    LOCAL_CACHE_FILENAME = prof["cache_file"]
+    URL_ENV_KEY = prof["url_env"]
+    TOKEN_ENV_KEY = prof["token_env"]
 
 SMPLH_EDGES: List[Tuple[int, int]] = [
     (0, 1), (1, 4), (4, 7), (7, 10),    # Left leg
@@ -51,7 +91,7 @@ SMPLH_EDGES: List[Tuple[int, int]] = [
 
 def local_cache_path() -> Path:
     base = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / ".config"))
-    return base / "FPSGAME" / "colab_motion.json"
+    return base / "FPSGAME" / LOCAL_CACHE_FILENAME
 
 
 def load_local_cache() -> Dict[str, Any]:
@@ -82,6 +122,32 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def _detect_windows_system_proxy() -> Optional[str]:
+    if os.name != "nt":
+        return None
+    try:
+        import winreg
+        with winreg.OpenKey(
+            winreg.HKEY_CURRENT_USER,
+            r"Software\Microsoft\Windows\CurrentVersion\Internet Settings",
+        ) as key:
+            enabled, _ = winreg.QueryValueEx(key, "ProxyEnable")
+            if not enabled:
+                return None
+            server, _ = winreg.QueryValueEx(key, "ProxyServer")
+            server = str(server).strip()
+            if not server:
+                return None
+            if "=" in server:
+                parts = dict(p.split("=", 1) for p in server.split(";") if "=" in p)
+                server = parts.get("https") or parts.get("http") or next(iter(parts.values()))
+            if "://" not in server:
+                server = f"http://{server}"
+            return server
+    except Exception:
+        return None
+
+
 def detect_proxy(explicit_proxy: Optional[str]) -> Optional[str]:
     if explicit_proxy is not None:
         return explicit_proxy.strip() or None
@@ -89,6 +155,9 @@ def detect_proxy(explicit_proxy: Optional[str]) -> Optional[str]:
         val = os.environ.get(env_key, "").strip()
         if val:
             return val
+    sys_proxy = _detect_windows_system_proxy()
+    if sys_proxy:
+        return sys_proxy
     try:
         with socket.create_connection(("127.0.0.1", 7897), timeout=0.5):
             return DEFAULT_PROXY
@@ -249,8 +318,8 @@ def gdrive_sync_session(proxy: Optional[str] = None) -> Dict[str, Any]:
 def resolve_connection(args: argparse.Namespace, allow_drive_sync: bool = True) -> Tuple[Optional[str], Optional[str]]:
     proxy = detect_proxy(getattr(args, "proxy", None))
     cache = load_local_cache()
-    url = getattr(args, "url", None) or os.environ.get("COLAB_MOTION_URL") or cache.get("url")
-    token = getattr(args, "token", None) or os.environ.get("COLAB_MOTION_TOKEN") or cache.get("token")
+    url = getattr(args, "url", None) or os.environ.get(URL_ENV_KEY) or cache.get("url")
+    token = getattr(args, "token", None) or os.environ.get(TOKEN_ENV_KEY) or cache.get("token")
     if (not url or not token) and allow_drive_sync and find_gdrive_cmd():
         try:
             cache = gdrive_sync_session(proxy=proxy)
@@ -580,7 +649,7 @@ def cmd_sync_session(args: argparse.Namespace) -> None:
 
 def cmd_deploy_notebook(args: argparse.Namespace) -> None:
     proxy = detect_proxy(args.proxy)
-    nb = Path(args.notebook).resolve()
+    nb = Path(args.notebook).resolve() if args.notebook else DEFAULT_NOTEBOOK.resolve()
     if not nb.exists():
         raise SystemExit(f"Notebook not found: {nb}")
     root_id = gdrive_find_folder(DRIVE_ROOT_NAME, create_if_missing=True, proxy=proxy)
@@ -670,10 +739,11 @@ def cmd_health(args: argparse.Namespace) -> None:
     print(
         json.dumps(
             {
+                "worker": ACTIVE_WORKER,
                 "transport": "offline_or_drive_only",
                 "colab_url": cache.get("colab_url"),
                 "last_drive_session": sess,
-                "hint": "Double-click Desktop shortcut 'FPSGAME Colab 动作工坊' and click Run All in Colab (A100/L4 GPU).",
+                "hint": WORKER_PROFILES[ACTIVE_WORKER]["hint"],
             },
             indent=2,
             ensure_ascii=False,
@@ -716,6 +786,17 @@ def cmd_generate(args: argparse.Namespace) -> None:
     extra: Dict[str, Any] = {}
     if args.extra_json:
         extra.update(json.loads(args.extra_json))
+    if getattr(args, "constraints_json", None):
+        cpath = Path(args.constraints_json).resolve()
+        if not cpath.exists():
+            raise SystemExit(f"Constraints JSON not found: {cpath}")
+        extra["constraints"] = json.loads(cpath.read_text(encoding="utf-8"))
+    if getattr(args, "diffusion_steps", None) is not None:
+        extra["diffusion_steps"] = int(args.diffusion_steps)
+
+    eff_guidance = args.guidance_scale
+    if eff_guidance is None:
+        eff_guidance = 2.0 if args.engine.startswith("kimodo_") else 5.0
 
     payload: Dict[str, Any] = {
         "engine": args.engine,
@@ -723,7 +804,7 @@ def cmd_generate(args: argparse.Namespace) -> None:
         "duration": float(args.duration),
         "num_variants": int(args.num_variants),
         "seed": int(args.seed),
-        "guidance_scale": float(args.guidance_scale),
+        "guidance_scale": float(eff_guidance),
         "prefix": args.prefix,
         "extra": extra,
         "mirror_to_drive": bool(args.mirror_to_drive),
@@ -817,21 +898,27 @@ def cmd_generate(args: argparse.Namespace) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description="FPSGAME Colab Motion Pipeline Client")
+    p = argparse.ArgumentParser(description="FPSGAME Colab Motion Pipeline Client (HY-Motion & Isolated Kimodo)")
+    p.add_argument(
+        "--worker",
+        default="auto",
+        choices=["auto", "hymotion", "kimodo"],
+        help="Target isolated Colab worker profile (auto routes kimodo_* engines/notebooks to kimodo bridge)",
+    )
     p.add_argument("--url", default=None, help="Colab tunnel HTTPS URL (optional if Drive session.json synced)")
-    p.add_argument("--token", default=None, help="Worker Bearer token (prefer env COLAB_MOTION_TOKEN or Drive sync)")
+    p.add_argument("--token", default=None, help="Worker Bearer token (prefer env or Drive sync)")
     p.add_argument("--proxy", default=None, help="HTTP proxy URL (default auto-detects 127.0.0.1:7897; pass '' to disable)")
 
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("sync-session", help="Pull active session.json and token from Google Drive into local cache")
 
-    dp = sub.add_parser("deploy-notebook", help="Upload or update colab_motion_worker.ipynb on Google Drive")
-    dp.add_argument("--notebook", default=str(DEFAULT_NOTEBOOK))
+    dp = sub.add_parser("deploy-notebook", help="Upload or update Colab worker notebook on Google Drive")
+    dp.add_argument("--notebook", default=None, help="Notebook .ipynb path (defaults to active worker's notebook)")
     dp.add_argument("--desktop-shortcut", action="store_true", help="Also create/refresh Desktop .url shortcut")
     dp.add_argument("--shortcut-path", default=None, help="Override shortcut output path")
 
     sc = sub.add_parser("create-shortcut", help="Create/refresh Desktop one-click Colab Motion Studio shortcut")
-    sc.add_argument("--file-id", default=None, help="Google Drive file ID of colab_motion_worker.ipynb")
+    sc.add_argument("--file-id", default=None, help="Google Drive file ID of the Colab notebook")
     sc.add_argument("--out", default=None, help="Override shortcut output path")
 
     sub.add_parser("health", help="Check Colab motion worker health, GPU, and loaded engines")
@@ -841,12 +928,18 @@ def build_parser() -> argparse.ArgumentParser:
     pl.add_argument("engine")
 
     gp = sub.add_parser("generate", help="Generate candidate 3D motions on Colab and download to SourceAssets")
-    gp.add_argument("--engine", default="hymotion_1b", choices=["hymotion_1b", "hymotion_lite", "flowhmr"])
-    gp.add_argument("--prompt", required=True, help="Concise English physical action description (<60 words for HY-Motion)")
-    gp.add_argument("--duration", type=float, default=4.0, help="Duration in seconds (1.0 - 12.0 for HY-Motion)")
+    gp.add_argument(
+        "--engine",
+        default="hymotion_1b",
+        choices=["hymotion_1b", "hymotion_lite", "flowhmr", "kimodo_soma", "kimodo_soma_ardy"],
+    )
+    gp.add_argument("--prompt", required=True, help="Concise English physical action description")
+    gp.add_argument("--duration", type=float, default=4.0, help="Duration in seconds (1-12s HY-Motion, 0.5-10s/seg Kimodo)")
     gp.add_argument("--num-variants", type=int, default=4, help="Number of seed candidates (1-8)")
     gp.add_argument("--seed", type=int, default=42, help="Base random seed (variants use seed+i)")
-    gp.add_argument("--guidance-scale", type=float, default=5.0, help="CFG scale (default 5.0)")
+    gp.add_argument("--guidance-scale", type=float, default=None, help="CFG scale (default 5.0 HY-Motion, 2.0 Kimodo)")
+    gp.add_argument("--diffusion-steps", type=int, default=None, help="Optional DDIM steps for Kimodo (default 100; 50 for fast T4 draft)")
+    gp.add_argument("--constraints-json", default=None, help="Optional Kimodo constraints.json path (keyframes/2D path/EE)")
     gp.add_argument("--prefix", default="motion", help="Output filename prefix")
     gp.add_argument("--out-dir", required=True, help="Target batch folder (writes Candidates/ and provenance.json)")
     gp.add_argument("--ref-video", default=None, help="Optional reference video (.mp4/.mov) for flowhmr engine")
@@ -859,9 +952,22 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def resolve_worker_from_args(args: argparse.Namespace) -> str:
+    if args.worker in ("hymotion", "kimodo"):
+        return args.worker
+    if args.cmd == "generate" and str(getattr(args, "engine", "")).startswith("kimodo_"):
+        return "kimodo"
+    if args.cmd == "preload" and str(getattr(args, "engine", "")).startswith("kimodo_"):
+        return "kimodo"
+    if args.cmd == "deploy-notebook" and args.notebook and "kimodo" in Path(args.notebook).name.lower():
+        return "kimodo"
+    return "hymotion"
+
+
 def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
+    set_worker_profile(resolve_worker_from_args(args))
     dispatch = {
         "sync-session": cmd_sync_session,
         "deploy-notebook": cmd_deploy_notebook,

@@ -3,7 +3,14 @@
 #include "../Water/ClearwaterRain.h"
 #include "DungeonAttributeCheck.h"
 #include "DungeonRoomSubsystem.h"
+#include "DungeonSpawnAudio.h"
 #include "EerieMirrorReflection.h"
+#include "HedgeMazeDungeonGenerator.h"
+#if __has_include("../Items/ModificationPlans.h")
+#include "../Items/ModificationPlans.h"
+#endif
+#include "../Monsters/ChainWatcherMonster.h"
+#include "../Monsters/EyelessWatcherMonster.h"
 #include "MineCavernProgressionSubsystem.h"
 #include "../Monsters/BlueCrystalOreSpider.h"
 #include "../Monsters/BlueCrystalResearcher.h"
@@ -19,16 +26,22 @@
 #include "../Monsters/PoisonMaggotProjectile.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
+#include "../Multiplayer/ColdSteelSharedInventorySubsystem.h"
 #include "../Skills/FPSFireMagicComponent.h"
 #include "../Skills/FPSFireballProjectile.h"
 #include "../Skills/MeteorAssets.h"
 #include "../Survival/FPSSurvivalComponent.h"
 #include "../UI/ColdSteelCurrency.h"
+#include "../UI/ColdSteelPickup.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../UI/ColdSteelWorldInteraction.h"
 #include "../WorldGeneration/FluidPresentationSubsystem.h"
 #include "../WorldGeneration/VillageInteriorLighting.h"
+#include "Animation/AnimSequence.h"
 #include "Components/AudioComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -293,6 +306,22 @@ constexpr float DemonBeaconGlowIntensityCd = 5.4f;
 
 /** Calibrated golden fill intensity (cd) for derailed iron/oak SM_DungeonEvent_AbandonedOreCart. */
 constexpr float OreCartBeaconGlowIntensityCd = 4.8f;
+
+/** Tunable framework parameters for HedgeMaze Exclusive Crimson Event 「游荡的观者 (`wanderingWatcher`)」. */
+constexpr TCHAR WanderingWatcherEyeballItemId[] = TEXT("horrific_eyeball");
+constexpr TCHAR WanderingWatcherPreviewMeshPath[] =
+	TEXT("/Game/Monsters/ChainWatcher/Eyeless/CorpseFollow/SK_EyelessWatcher_CorpseFollow.SK_EyelessWatcher_CorpseFollow");
+constexpr TCHAR WanderingWatcherIdleAnimPath[] =
+	TEXT("/Game/Monsters/ChainWatcher/Animations/A_ChainWatcher_Idle.A_ChainWatcher_Idle");
+constexpr TCHAR WanderingWatcherWalkAnimPath[] =
+	TEXT("/Game/Monsters/ChainWatcher/Animations/A_ChainWatcher_Walk.A_ChainWatcher_Walk");
+constexpr double WanderingWatcherAmbushAgiBaseRatePct = DungeonCheckTierHardBasePct;
+constexpr float WanderingWatcherWanderSpeedCms = 88.f;
+constexpr float WanderingWatcherWanderRadiusMinCm = 130.f;
+constexpr float WanderingWatcherWanderRadiusMaxCm = 300.f;
+constexpr float WanderingWatcherCapsuleRadiusCm = 54.f;
+constexpr float WanderingWatcherCapsuleHalfHeightCm = 135.f;
+constexpr float WanderingWatcherBeaconGlowIntensityCd = 22.f;
 
 /** Calibrated crimson fill intensity (cd) for cursed dark-oak SM_DungeonEvent_ForemanLedger. */
 constexpr float ForemanLedgerBeaconGlowIntensityCd = 4.6f;
@@ -585,6 +614,61 @@ ADungeonRandomEventNode::ADungeonRandomEventNode()
 	BeaconGlowLight->SetCastShadows(false);
 	BeaconGlowLight->MaxDrawDistance = 2800.f;
 	BeaconGlowLight->MaxDistanceFadeRange = 650.f;
+
+	// Moving room-wander pivot, query capsule & 0-cloth Eyeless Watcher preview mesh for 「游荡的观者 (wanderingWatcher)」
+	WanderingWatcherRoot = CreateDefaultSubobject<USceneComponent>(TEXT("WanderingWatcherRoot"));
+	WanderingWatcherRoot->SetupAttachment(SceneRoot);
+	WanderingWatcherRoot->SetRelativeLocation(FVector::ZeroVector);
+
+	WanderingWatcherCapsule = CreateDefaultSubobject<UCapsuleComponent>(TEXT("WanderingWatcherCapsule"));
+	WanderingWatcherCapsule->SetupAttachment(WanderingWatcherRoot);
+	WanderingWatcherCapsule->InitCapsuleSize(WanderingWatcherCapsuleRadiusCm, WanderingWatcherCapsuleHalfHeightCm);
+	WanderingWatcherCapsule->SetRelativeLocation(FVector(0.f, 0.f, WanderingWatcherCapsuleHalfHeightCm));
+	WanderingWatcherCapsule->SetCollisionObjectType(ECC_WorldDynamic);
+	WanderingWatcherCapsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	WanderingWatcherCapsule->SetCollisionResponseToAllChannels(ECR_Ignore);
+	WanderingWatcherCapsule->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+	WanderingWatcherCapsule->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+	WanderingWatcherCapsule->SetCanEverAffectNavigation(false);
+	WanderingWatcherCapsule->SetGenerateOverlapEvents(false);
+
+	WanderingWatcherMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("WanderingWatcherMesh"));
+	WanderingWatcherMesh->PrimaryComponentTick.bStartWithTickEnabled = false;
+	WanderingWatcherMesh->SetupAttachment(WanderingWatcherRoot);
+	WanderingWatcherMesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator(0.f, -90.f, 0.f));
+	WanderingWatcherMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	WanderingWatcherMesh->SetGenerateOverlapEvents(false);
+	WanderingWatcherMesh->SetReceivesDecals(false);
+	WanderingWatcherMesh->bVisibleInRayTracing = false;
+	WanderingWatcherMesh->bAffectDistanceFieldLighting = false;
+	WanderingWatcherMesh->SetCastShadow(true);
+	WanderingWatcherMesh->SetBoundsScale(1.75f);
+	WanderingWatcherMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
+	WanderingWatcherMesh->bEnableUpdateRateOptimizations = true;
+	WanderingWatcherMesh->LDMaxDrawDistance = 5800.f;
+	WanderingWatcherMesh->SetVisibility(false, true);
+	WanderingWatcherMesh->SetHiddenInGame(true, true);
+
+	WanderingWatcherLanternLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("WanderingWatcherLanternLight"));
+	WanderingWatcherLanternLight->SetupAttachment(WanderingWatcherMesh, TEXT("lantern_grip_r"));
+	WanderingWatcherLanternLight->SetRelativeLocation(FVector(0.f, 0.f, -45.f));
+	WanderingWatcherLanternLight->SetMobility(EComponentMobility::Movable);
+	WanderingWatcherLanternLight->SetUseInverseSquaredFalloff(false);
+	WanderingWatcherLanternLight->SetIntensityUnits(ELightUnits::Unitless);
+	WanderingWatcherLanternLight->SetLightFalloffExponent(7.0f);
+	WanderingWatcherLanternLight->SetCastShadows(false);
+	WanderingWatcherLanternLight->SetCastVolumetricShadow(false);
+	WanderingWatcherLanternLight->SetVolumetricScatteringIntensity(0.f);
+	WanderingWatcherLanternLight->SetLightColor(FLinearColor(0.16f, 0.76f, 1.0f));
+	WanderingWatcherLanternLight->SetIntensity(0.f);
+	WanderingWatcherLanternLight->SetAttenuationRadius(240.f);
+	WanderingWatcherLanternLight->SetSourceRadius(18.f);
+	WanderingWatcherLanternLight->SetSoftSourceRadius(32.f);
+	WanderingWatcherLanternLight->SetSpecularScale(0.22f);
+	WanderingWatcherLanternLight->SetInverseExposureBlend(0.72f);
+	WanderingWatcherLanternLight->MaxDrawDistance = 3400.f;
+	WanderingWatcherLanternLight->MaxDistanceFadeRange = 650.f;
+	WanderingWatcherLanternLight->SetVisibility(false);
 }
 
 void ADungeonRandomEventNode::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -600,6 +684,10 @@ void ADungeonRandomEventNode::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	DOREPLIFETIME(ADungeonRandomEventNode, bCampfireStoked);
 	DOREPLIFETIME(ADungeonRandomEventNode, bShrineBrazierLit);
 	DOREPLIFETIME(ADungeonRandomEventNode, bMirrorShattered);
+	DOREPLIFETIME(ADungeonRandomEventNode, WanderingWatcherStage);
+	DOREPLIFETIME(ADungeonRandomEventNode, WanderingWatcherLocalOffset);
+	DOREPLIFETIME(ADungeonRandomEventNode, WanderingWatcherWorldYaw);
+	DOREPLIFETIME(ADungeonRandomEventNode, bWanderingWatcherWalking);
 	DOREPLIFETIME(ADungeonRandomEventNode, bLocksExitGate);
 	DOREPLIFETIME(ADungeonRandomEventNode, bHasRoomHazardVolume);
 	DOREPLIFETIME(ADungeonRandomEventNode, RoomHazardCenter);
@@ -641,6 +729,13 @@ void ADungeonRandomEventNode::BeginPlay()
 	{
 		SetBeaconActive(false);
 	}
+	if (GetNetMode() == NM_DedicatedServer && WanderingWatcherLanternLight)
+	{
+		WanderingWatcherLanternLight->SetIntensity(0.f);
+		WanderingWatcherLanternLight->SetVisibility(false);
+		WanderingWatcherLanternLight->Deactivate();
+		WanderingWatcherLanternLight->SetComponentTickEnabled(false);
+	}
 	if (bAlreadyConsumed && IsMysteryChest())
 	{
 		StartChestOpenAnimation(/*bInstant=*/true);
@@ -651,16 +746,21 @@ void ADungeonRandomEventNode::BeginPlay()
 		StartToxicGasVisuals();
 		SetActorTickEnabled(true);
 	}
+	if (IsWanderingWatcher() && WanderingWatcherStage == 0)
+	{
+		if (HasAuthority())
+		{
+			WanderingWatcherWorldYaw = GetActorRotation().Yaw;
+			SetNetUpdateFrequency(10.f);
+		}
+		SetActorTickEnabled(true);
+	}
 }
 
 void ADungeonRandomEventNode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	SetActorTickEnabled(false);
-	if (UWorld* World = GetWorld())
-	{
-		{
-			WanderingWatcherWorldYaw = GetActorRotation().Yaw;
-	}
+	ClearWanderingWatcherAppearance();
 	ToxicGasExposureSeconds.Reset();
 	if (IsValid(ToxicGasNiagara))
 	{
@@ -691,10 +791,16 @@ void ADungeonRandomEventNode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 void ADungeonRandomEventNode::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	if (!bAnimatingChestOpen && !bToxicGasReleased)
+	const bool bWanderWatcher = IsWanderingWatcher() && (WanderingWatcherStage == 0);
+	if (!bAnimatingChestOpen && !bToxicGasReleased && !bWanderWatcher)
 	{
 		SetActorTickEnabled(false);
 		return;
+	}
+
+	if (bWanderWatcher)
+	{
+		TickWanderingWatcherWander(FMath::Clamp(DeltaSeconds, 0.f, 0.1f));
 	}
 
 	if (bAnimatingChestOpen)
@@ -725,7 +831,7 @@ void ADungeonRandomEventNode::Tick(float DeltaSeconds)
 		}
 	}
 
-	if (!bAnimatingChestOpen && !bToxicGasReleased)
+	if (!bAnimatingChestOpen && !bToxicGasReleased && !(IsWanderingWatcher() && WanderingWatcherStage == 0))
 	{
 		SetActorTickEnabled(false);
 	}
@@ -821,6 +927,10 @@ void ADungeonRandomEventNode::SetChestOpenPoseInstant(bool bOpen)
 void ADungeonRandomEventNode::OnRep_EventConfig()
 {
 	RefreshVisualAssets();
+	if (IsWanderingWatcher() && WanderingWatcherStage == 0)
+	{
+		SetActorTickEnabled(true);
+	}
 }
 
 void ADungeonRandomEventNode::OnRep_ConsumedState()
@@ -1004,6 +1114,15 @@ void ADungeonRandomEventNode::ConfigureEvent(FName InEventId, const FString& InR
 	RoomCode = InRoomCode;
 	EventSeed = InEventSeed;
 	EventGrade = InGrade.IsEmpty() ? TEXT("D") : InGrade;
+	WanderingWatcherStage = 0;
+	WanderingWatcherLocalOffset = FVector::ZeroVector;
+	WanderingWatcherWorldYaw = GetActorRotation().Yaw;
+	bWanderingWatcherWalking = false;
+	bWanderingWatcherHasTarget = false;
+	WanderingWatcherPauseRemaining = 0.9f;
+	bWanderingWatcherRewardAwarded = false;
+	SetNetUpdateFrequency(IsWanderingWatcher() ? 10.f : 2.f);
+	if (IsWanderingWatcher()) SetActorTickEnabled(true);
 	RefreshVisualAssets();
 }
 
@@ -1755,13 +1874,615 @@ void ADungeonRandomEventNode::PrewarmShrineBrazierForQA(float SimSeconds, bool b
 
 bool ADungeonRandomEventNode::IsHighRiskCrimsonEvent() const
 {
-	return IsDemonStatue() || IsForemanLedger() || IsDynamiteMagazine() || IsToxicGasVent();
+	return IsDemonStatue() || IsForemanLedger() || IsDynamiteMagazine() || IsToxicGasVent() || IsWanderingWatcher();
 }
 
 void ADungeonRandomEventNode::OnRep_MirrorShattered()
 {
 	RefreshEerieMirrorVisuals(/*bJustShattered=*/bMirrorShattered && HasActorBegunPlay());
 }
+
+void ADungeonRandomEventNode::OnRep_WanderingWatcherState()
+{
+	RefreshWanderingWatcherVisuals();
+	if (IsWanderingWatcher() && WanderingWatcherStage == 0)
+	{
+		SetActorTickEnabled(true);
+	}
+}
+
+void ADungeonRandomEventNode::ClearWanderingWatcherAppearance()
+{
+	if (WanderingWatcherLanternLight)
+	{
+		WanderingWatcherLanternLight->SetIntensity(0.f);
+		WanderingWatcherLanternLight->SetVisibility(false);
+	}
+	if (!bWanderingWatcherAppearanceApplied && (!WanderingWatcherMesh || !WanderingWatcherMesh->GetSkeletalMeshAsset()))
+	{
+		return;
+	}
+	if (WanderingWatcherMesh)
+	{
+		WanderingWatcherMesh->Stop();
+		WanderingWatcherMesh->SetSkeletalMeshAsset(nullptr);
+		WanderingWatcherMesh->SetVisibility(false, true);
+		WanderingWatcherMesh->SetHiddenInGame(true, true);
+		WanderingWatcherMesh->SetComponentTickEnabled(false);
+		WanderingWatcherMesh->MarkRenderStateDirty();
+	}
+	bWanderingWatcherAppearanceApplied = false;
+	bWanderingWatcherAnimPlayingWalk = false;
+}
+
+FVector ADungeonRandomEventNode::GetWanderingWatcherWorldLocation() const
+{
+	if (WanderingWatcherRoot)
+	{
+		return WanderingWatcherRoot->GetComponentLocation();
+	}
+	return GetActorLocation() + GetActorTransform().TransformVectorNoScale(FVector(WanderingWatcherLocalOffset));
+}
+
+void ADungeonRandomEventNode::RefreshWanderingWatcherVisuals()
+{
+	const UWorld* World = GetWorld();
+	const UGameInstance* GI = World ? World->GetGameInstance() : nullptr;
+	const bool bDedicated = (GetNetMode() == NM_DedicatedServer)
+		|| IsRunningDedicatedServer()
+		|| (GI && GI->IsDedicatedServerInstance());
+
+	const bool bIsWatcher = IsWanderingWatcher() && !bDynamiteDetonated;
+	const bool bVisiblePreview = bIsWatcher && (WanderingWatcherStage == 0) && !bConsumedOnServer;
+
+	if (WanderingWatcherCapsule)
+	{
+		WanderingWatcherCapsule->SetCollisionEnabled(bVisiblePreview ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+	}
+
+	if (!bVisiblePreview)
+	{
+		ClearWanderingWatcherAppearance();
+		if (bIsWatcher)
+		{
+			bBeaconSuppressed = true;
+			SetBeaconActive(false);
+		}
+		return;
+	}
+
+	if (WanderingWatcherRoot && (!bWanderingWatcherAppearanceApplied || HasAuthority()))
+	{
+		WanderingWatcherRoot->SetRelativeLocation(FVector(WanderingWatcherLocalOffset));
+		WanderingWatcherRoot->SetWorldRotation(FRotator(0.f, WanderingWatcherWorldYaw, 0.f));
+	}
+
+	if (bDedicated || !WanderingWatcherMesh)
+	{
+		return;
+	}
+
+	if (!bWanderingWatcherAppearanceApplied)
+	{
+		ClearWanderingWatcherAppearance();
+		USkeletalMesh* PreviewSK = LoadObject<USkeletalMesh>(nullptr, WanderingWatcherPreviewMeshPath);
+		if (!PreviewSK)
+		{
+			return;
+		}
+		WanderingWatcherMesh->SetSkeletalMeshAsset(PreviewSK);
+		WanderingWatcherMesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator(0.f, -90.f, 0.f));
+		WanderingWatcherMesh->SetVisibility(true, false);
+		WanderingWatcherMesh->SetHiddenInGame(false, false);
+		WanderingWatcherMesh->SetComponentTickEnabled(true);
+		WanderingWatcherMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+		WanderingWatcherMesh->MarkRenderStateDirty();
+
+		if (WanderingWatcherLanternLight)
+		{
+			WanderingWatcherLanternLight->AttachToComponent(
+				WanderingWatcherMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("lantern_grip_r"));
+			WanderingWatcherLanternLight->SetRelativeLocation(FVector(0.f, 0.f, -45.f));
+			WanderingWatcherLanternLight->SetIntensity(0.80f);
+			WanderingWatcherLanternLight->SetVisibility(true);
+		}
+
+		bWanderingWatcherAppearanceApplied = true;
+		bWanderingWatcherAnimPlayingWalk = !bWanderingWatcherWalking;
+	}
+
+	const bool bWantWalk = (WanderingWatcherStage == 0) && bWanderingWatcherWalking;
+	if (bWanderingWatcherAnimPlayingWalk != bWantWalk || !WanderingWatcherMesh->IsPlaying())
+	{
+		bWanderingWatcherAnimPlayingWalk = bWantWalk;
+		UAnimSequence* Clip = bWantWalk
+			? LoadObject<UAnimSequence>(nullptr, WanderingWatcherWalkAnimPath)
+			: LoadObject<UAnimSequence>(nullptr, WanderingWatcherIdleAnimPath);
+		if (!Clip)
+		{
+			Clip = LoadObject<UAnimSequence>(nullptr, WanderingWatcherIdleAnimPath);
+		}
+		if (Clip)
+		{
+			WanderingWatcherMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+			WanderingWatcherMesh->PlayAnimation(Clip, true);
+			WanderingWatcherMesh->SetPlayRate(bWantWalk ? 0.78f : 0.90f);
+		}
+	}
+}
+
+void ADungeonRandomEventNode::PickNextWanderingWatcherWaypointAuthority()
+{
+	UWorld* World = GetWorld();
+	if (!HasAuthority() || !World)
+	{
+		return;
+	}
+	const FTransform RootTf = GetActorTransform();
+	const FVector CurWorld = RootTf.TransformPosition(FVector(WanderingWatcherLocalOffset));
+	const FVector OriginWorld = GetActorLocation();
+
+	float MaxRadius = WanderingWatcherWanderRadiusMaxCm;
+	if (bHasRoomHazardVolume)
+	{
+		MaxRadius = FMath::Clamp(
+			FMath::Min(RoomHazardHalfExtent.X, RoomHazardHalfExtent.Y) - 170.f,
+			WanderingWatcherWanderRadiusMinCm + 30.f,
+			380.f);
+	}
+
+	FCollisionQueryParams QP(SCENE_QUERY_STAT(WanderingWatcherWanderProbe), false, this);
+	for (int32 Try = 0; Try < 14; ++Try)
+	{
+		const float Ang = FMath::FRandRange(0.f, 2.f * PI);
+		const float Dist = FMath::FRandRange(WanderingWatcherWanderRadiusMinCm, MaxRadius);
+		const FVector CandXY = OriginWorld + FVector(FMath::Cos(Ang) * Dist, FMath::Sin(Ang) * Dist, 0.f);
+		if (FVector::Dist2D(CandXY, CurWorld) < 120.f)
+		{
+			continue;
+		}
+		FHitResult FloorHit;
+		if (!World->LineTraceSingleByChannel(FloorHit, CandXY + FVector(0.f, 0.f, 160.f), CandXY - FVector(0.f, 0.f, 200.f), ECC_WorldStatic, QP)
+			|| FloorHit.ImpactNormal.Z < 0.72f
+			|| FMath::Abs(FloorHit.ImpactPoint.Z - OriginWorld.Z) > 65.f)
+		{
+			continue;
+		}
+		const FVector CandWorld = FloorHit.ImpactPoint;
+		FHitResult SweepHit;
+		const FVector StartCap = CurWorld + FVector(0.f, 0.f, WanderingWatcherCapsuleHalfHeightCm + 8.f);
+		const FVector EndCap = CandWorld + FVector(0.f, 0.f, WanderingWatcherCapsuleHalfHeightCm + 8.f);
+		if (World->SweepSingleByChannel(
+			SweepHit,
+			StartCap,
+			EndCap,
+			FQuat::Identity,
+			ECC_WorldStatic,
+			FCollisionShape::MakeCapsule(WanderingWatcherCapsuleRadiusCm + 16.f, WanderingWatcherCapsuleHalfHeightCm - 18.f),
+			QP))
+		{
+			continue;
+		}
+		WanderingWatcherTargetOffset = RootTf.InverseTransformPosition(CandWorld);
+		bWanderingWatcherHasTarget = true;
+		return;
+	}
+	WanderingWatcherTargetOffset = FVector::ZeroVector;
+	bWanderingWatcherHasTarget = true;
+}
+
+void ADungeonRandomEventNode::TickWanderingWatcherWander(float DeltaSeconds)
+{
+	if (!IsWanderingWatcher() || WanderingWatcherStage != 0)
+	{
+		return;
+	}
+
+	if (HasAuthority())
+	{
+		UWorld* World = GetWorld();
+		const FTransform RootTf = GetActorTransform();
+		FVector CurLocal = FVector(WanderingWatcherLocalOffset);
+		const FVector CurWorld = RootTf.TransformPosition(CurLocal);
+
+		APawn* NearPlayer = nullptr;
+		float BestDistSq = FMath::Square(290.f);
+		if (World)
+		{
+			for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+			{
+				if (APlayerController* PC = It->Get())
+				{
+					if (APawn* P = PC->GetPawn(); IsValid(P))
+					{
+						const float DSq = FVector::DistSquared2D(P->GetActorLocation(), CurWorld);
+						if (DSq < BestDistSq && FMath::Abs(P->GetActorLocation().Z - CurWorld.Z) < 280.f)
+						{
+							if (const auto* Vitals = P->FindComponentByClass<UFPSCombatHealthComponent>(); Vitals && Vitals->IsDead()) continue;
+							BestDistSq = DSq;
+							NearPlayer = P;
+						}
+					}
+				}
+			}
+		}
+
+		bool bWantWalk = false;
+		if (NearPlayer)
+		{
+			const FVector ToP = (NearPlayer->GetActorLocation() - CurWorld).GetSafeNormal2D();
+			if (!ToP.IsNearlyZero())
+			{
+				const float TargetYaw = ToP.Rotation().Yaw;
+				WanderingWatcherWorldYaw = FMath::RInterpTo(FRotator(0.f, WanderingWatcherWorldYaw, 0.f), FRotator(0.f, TargetYaw, 0.f), DeltaSeconds, 2.8f).Yaw;
+			}
+			WanderingWatcherPauseRemaining = FMath::Max(WanderingWatcherPauseRemaining, 0.85f);
+		}
+		else if (WanderingWatcherPauseRemaining > 0.f)
+		{
+			WanderingWatcherPauseRemaining -= DeltaSeconds;
+			if (WanderingWatcherPauseRemaining <= 0.f)
+			{
+				PickNextWanderingWatcherWaypointAuthority();
+			}
+		}
+		else
+		{
+			if (!bWanderingWatcherHasTarget)
+			{
+				PickNextWanderingWatcherWaypointAuthority();
+			}
+			const FVector Delta = WanderingWatcherTargetOffset - CurLocal;
+			const float Dist2D = Delta.Size2D();
+			if (Dist2D <= 18.f)
+			{
+				bWanderingWatcherHasTarget = false;
+				WanderingWatcherPauseRemaining = FMath::FRandRange(1.6f, 3.2f);
+			}
+			else
+			{
+				bWantWalk = true;
+				const FVector StepLocal = Delta.GetSafeNormal() * FMath::Min(Dist2D, WanderingWatcherWanderSpeedCms * DeltaSeconds);
+				CurLocal += StepLocal;
+				if (World)
+				{
+					const FVector NextW = RootTf.TransformPosition(CurLocal);
+					FHitResult FH;
+					FCollisionQueryParams QP(SCENE_QUERY_STAT(WanderingWatcherFloor), false, this);
+					if (World->LineTraceSingleByChannel(FH, NextW + FVector(0.f, 0.f, 100.f), NextW - FVector(0.f, 0.f, 140.f), ECC_WorldStatic, QP)
+						&& FH.ImpactNormal.Z >= 0.70f)
+					{
+						CurLocal = RootTf.InverseTransformPosition(FH.ImpactPoint);
+					}
+				}
+				WanderingWatcherLocalOffset = CurLocal;
+				const FVector MoveWorldDir = RootTf.TransformVectorNoScale(Delta).GetSafeNormal2D();
+				if (!MoveWorldDir.IsNearlyZero())
+				{
+					const float TargetYaw = MoveWorldDir.Rotation().Yaw;
+					WanderingWatcherWorldYaw = FMath::RInterpTo(FRotator(0.f, WanderingWatcherWorldYaw, 0.f), FRotator(0.f, TargetYaw, 0.f), DeltaSeconds, 3.4f).Yaw;
+				}
+			}
+		}
+
+		if (bWanderingWatcherWalking != bWantWalk)
+		{
+			bWanderingWatcherWalking = bWantWalk;
+			ForceNetUpdate();
+		}
+	}
+
+	if (WanderingWatcherRoot)
+	{
+		const FVector CurRel = WanderingWatcherRoot->GetRelativeLocation();
+		const FVector TargetRel = FVector(WanderingWatcherLocalOffset);
+		const FVector NextRel = HasAuthority() ? TargetRel : FMath::VInterpTo(CurRel, TargetRel, DeltaSeconds, 10.f);
+		WanderingWatcherRoot->SetRelativeLocation(NextRel);
+
+		const FRotator CurRot = WanderingWatcherRoot->GetComponentRotation();
+		const FRotator NextRot = HasAuthority()
+			? FRotator(0.f, WanderingWatcherWorldYaw, 0.f)
+			: FMath::RInterpTo(CurRot, FRotator(0.f, WanderingWatcherWorldYaw, 0.f), DeltaSeconds, 10.f);
+		WanderingWatcherRoot->SetWorldRotation(NextRot);
+
+		if (BeaconGlowLight && !bBeaconSuppressed && !bConsumedOnServer)
+		{
+			BeaconGlowLight->SetRelativeLocation(NextRel + FVector(0.f, 0.f, 155.f));
+		}
+		if (BeaconPillarMesh && !bBeaconSuppressed && !bConsumedOnServer)
+		{
+			BeaconPillarMesh->SetRelativeLocation(NextRel);
+		}
+	}
+
+	if (GetNetMode() != NM_DedicatedServer && !IsRunningDedicatedServer())
+	{
+		const bool bWantWalkNow = (WanderingWatcherStage == 0) && bWanderingWatcherWalking;
+		if (!bWanderingWatcherAppearanceApplied || bWanderingWatcherAnimPlayingWalk != bWantWalkNow
+			|| (WanderingWatcherMesh && !WanderingWatcherMesh->IsPlaying()))
+		{
+			RefreshWanderingWatcherVisuals();
+		}
+	}
+}
+
+AChainWatcherMonster* ADungeonRandomEventNode::SpawnWanderingWatcherCombatant(
+	APawn* PlayerPawn, bool bFrenzied, bool bAmbushDebuffed, APlayerController* TriggerPC)
+{
+	UWorld* World = GetWorld();
+	if (!HasAuthority() || !World || !IsValid(PlayerPawn))
+	{
+		return nullptr;
+	}
+
+	const FVector LiveFloorPos = GetWanderingWatcherWorldLocation();
+	const FVector ToPlayer = (PlayerPawn->GetActorLocation() - LiveFloorPos).GetSafeNormal2D();
+	const FRotator FacePlayer(0.f, ToPlayer.IsNearlyZero() ? WanderingWatcherWorldYaw : ToPlayer.Rotation().Yaw, 0.f);
+	const FVector SpawnLoc = LiveFloorPos + FVector(0.f, 0.f, 147.2f);
+
+	FActorSpawnParameters SP;
+	SP.OverrideLevel = GetLevel();
+	SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+
+	AChainWatcherMonster* Watcher = bFrenzied
+		? World->SpawnActor<AChainWatcherMonster>(AChainWatcherMonster::StaticClass(), SpawnLoc, FacePlayer, SP)
+		: static_cast<AChainWatcherMonster*>(World->SpawnActor<AEyelessWatcherMonster>(AEyelessWatcherMonster::StaticClass(), SpawnLoc, FacePlayer, SP));
+	if (!Watcher)
+	{
+		UE_LOG(LogTemp, Error, TEXT("[DungeonRandomEvent] Failed to spawn WanderingWatcher combatant (frenzied=%d) in room=%s"),
+			bFrenzied ? 1 : 0, *RoomCode);
+		return nullptr;
+	}
+
+	if (bFrenzied)
+	{
+		Watcher->ApplyFrenziedModifier();
+		Watcher->Tags.AddUnique(TEXT("DungeonEvent.FrenziedLanternWatcher"));
+	}
+	else
+	{
+		if (bAmbushDebuffed)
+		{
+			Watcher->ApplyAmbushDebuff();
+		}
+		Watcher->Tags.AddUnique(TEXT("DungeonEvent.EyelessWatcher"));
+	}
+	Watcher->Tags.AddUnique(TEXT("DungeonEvent.AmbushMonster"));
+	Watcher->Tags.AddUnique(TEXT("DungeonEvent.WanderingWatcherCombat"));
+
+	if (!Watcher->GetController())
+	{
+		Watcher->SpawnDefaultController();
+	}
+	if (AMonsterAIController* AI = Cast<AMonsterAIController>(Watcher->GetController()))
+	{
+		AI->SetEncounterTarget(PlayerPawn);
+		AI->UpdateKnowledge();
+	}
+
+	TWeakObjectPtr<APlayerController> TriggerPCWeak(TriggerPC);
+	Watcher->OnDefeated.AddWeakLambda(this, [this, bFrenzied, TriggerPCWeak](AChainWatcherMonster* Defeated, AController* Killer)
+	{
+		HandleWanderingWatcherDefeated(Defeated, Killer, bFrenzied, TriggerPCWeak.Get());
+	});
+
+	SpawnedAmbushMonsters.Add(Watcher);
+	if (DungeonSpawnAudio::IsDungeonWorld(World))
+	{
+		DungeonSpawnAudio::BroadcastMonsterSpawn(World, SpawnLoc);
+	}
+
+	UE_LOG(LogTemp, Display, TEXT("[DungeonRandomEvent] WanderingWatcher transformed -> %s in room=%s HP=%.0f/%.0f PhysATK=%.1f Crit+%.0f%% pos=(%.0f,%.0f,%.0f)"),
+		*Watcher->DisplayName.ToString(), *RoomCode, Watcher->Health, Watcher->MaxHealth,
+		Watcher->PhysicalAttack, Watcher->CritChanceBonusPct, SpawnLoc.X, SpawnLoc.Y, SpawnLoc.Z);
+	return Watcher;
+}
+
+void ADungeonRandomEventNode::HandleWanderingWatcherDefeated(
+	AChainWatcherMonster* DefeatedWatcher, AController* Killer, bool bAwardModBlueprint, APlayerController* TriggerPC)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+
+	if (!RoomCode.IsEmpty())
+	{
+		for (TActorIterator<AHedgeMazeDungeonGenerator> It(World); It; ++It)
+		{
+			if (AHedgeMazeDungeonGenerator* Gen = *It; IsValid(Gen))
+			{
+				Gen->UnlockRoomAfterEncounter(FName(*RoomCode));
+			}
+		}
+	}
+
+	if (!bAwardModBlueprint || bWanderingWatcherRewardAwarded)
+	{
+		return;
+	}
+	bWanderingWatcherRewardAwarded = true;
+
+	const FVector DropAnchor = IsValid(DefeatedWatcher) ? DefeatedWatcher->GetActorLocation() : GetWanderingWatcherWorldLocation();
+	FVector FloorDropPos = DropAnchor;
+	{
+		FHitResult FH;
+		FCollisionQueryParams QP(SCENE_QUERY_STAT(WanderingWatcherRewardFloor), false, DefeatedWatcher);
+		if (World->LineTraceSingleByChannel(FH, DropAnchor + FVector(0.f, 0.f, 120.f), DropAnchor - FVector(0.f, 0.f, 420.f), ECC_WorldStatic, QP))
+		{
+			FloorDropPos = FH.ImpactPoint + FVector(0.f, 0.f, 4.f);
+		}
+	}
+
+	TArray<APlayerController*> Recipients;
+	auto AddRecipient = [&Recipients](APlayerController* CandPC)
+	{
+		if (IsValid(CandPC) && IsValid(CandPC->GetPawn()))
+		{
+			Recipients.AddUnique(CandPC);
+		}
+	};
+	AddRecipient(TriggerPC);
+	if (APlayerController* KillerPC = Cast<APlayerController>(Killer))
+	{
+		AddRecipient(KillerPC);
+	}
+	const bool bStreamedDungeon = UDungeonRoomSubsystem::Supports(World);
+	for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+	{
+		if (APlayerController* PC = It->Get())
+		{
+			if (APawn* P = PC->GetPawn(); IsValid(P))
+			{
+				if (bStreamedDungeon && !UDungeonRoomSubsystem::IsDungeonPawn(P))
+				{
+					continue;
+				}
+				if (FVector::DistSquared2D(P->GetActorLocation(), DropAnchor) <= FMath::Square(2800.f))
+				{
+					AddRecipient(PC);
+				}
+			}
+		}
+	}
+
+	int32 RecipientIdx = 0;
+	for (APlayerController* RecipientPC : Recipients)
+	{
+		APawn* P = RecipientPC->GetPawn();
+		UColdSteelStatusModel* Model = ColdSteelAuthority::ForPawn(P);
+		AColdSteelPlayerState* Guest = RecipientPC->IsLocalController() ? nullptr : RecipientPC->GetPlayerState<AColdSteelPlayerState>();
+		if (!IsValid(Model))
+		{
+			continue;
+		}
+
+		const uint32 RewardSeed = HashCombine(
+			static_cast<uint32>(EventSeed ^ 0x4652454Eu),
+			HashCombine(GetTypeHash(BuildPlayerCompletionKey(RecipientPC)), static_cast<uint32>(RecipientIdx++ * 4099 + 17)));
+		FRandomStream RewardRng(static_cast<int32>(RewardSeed));
+
+		FString PlanName;
+#if __has_include("../Items/ModificationPlans.h")
+		const FString PlanId = ModificationPlans::RollRandomAnyPlan(Model, RewardRng, &PlanName);
+#else
+		TArray<FString> AllPlans;
+		for (const TPair<FString, FString>& Def : Model->ItemDefinitions())
+		{
+			if (Def.Key.StartsWith(TEXT("mod_plan_"), ESearchCase::CaseSensitive))
+			{
+				AllPlans.Add(Def.Key);
+			}
+		}
+		AllPlans.Sort();
+		FString PlanId;
+		if (!AllPlans.IsEmpty())
+		{
+			const FColdSteelProfile& Prof = Model->ProfileView();
+			TSet<FString> Learned(Prof.DesignFolioEntries);
+			TSet<FString> Owned;
+			for (const FColdSteelItem& ItItem : Prof.Items)
+			{
+				if (ItItem.Count > 0 && ItItem.Definition.StartsWith(TEXT("mod_plan_"), ESearchCase::CaseSensitive))
+				{
+					Owned.Add(ItItem.Definition);
+				}
+			}
+			TArray<FString> UnlearnedUnowned;
+			TArray<FString> Unlearned;
+			for (const FString& Cand : AllPlans)
+			{
+				if (!Learned.Contains(Cand))
+				{
+					Unlearned.Add(Cand);
+					if (!Owned.Contains(Cand)) UnlearnedUnowned.Add(Cand);
+				}
+			}
+			const TArray<FString>& Pool = !UnlearnedUnowned.IsEmpty() ? UnlearnedUnowned : (!Unlearned.IsEmpty() ? Unlearned : AllPlans);
+			PlanId = Pool[RewardRng.RandRange(0, Pool.Num() - 1)];
+			PlanName = PlanId;
+		}
+#endif
+		if (PlanId.IsEmpty())
+		{
+			continue;
+		}
+
+		bool bGranted = false;
+		const bool bCanCommit = (Model->RuntimePawn() == P)
+			&& !Model->IsCampfireInventoryPending()
+			&& !Model->IsStagingNetworkContainer()
+			&& !Model->HasUnconfirmedTransactionSave()
+			&& (!Guest || (Guest->GetShadowModel() == Model && Model->IsNetShadowProfile() && !Guest->CampfireGuestSlot().IsEmpty()));
+		if (bCanCommit)
+		{
+			Model->SyncRuntime();
+			FColdSteelProfile State = Model->Snapshot();
+			TArray<TPair<FString, int64>> RewardLoot;
+			RewardLoot.Add({ PlanId, 1 });
+			if (Model->CommitDungeonEvent(MoveTemp(State), NAME_None, RewardLoot, FloorDropPos, Guest))
+			{
+				if (Guest)
+				{
+					Guest->NotifyWarehouseUpgradeCommitted();
+				}
+				bGranted = true;
+			}
+		}
+
+		if (!bGranted)
+		{
+			UGameInstance* GI = World->GetGameInstance();
+			if (UColdSteelStatusModel* HostModel = GI ? GI->GetSubsystem<UColdSteelStatusModel>() : nullptr)
+			{
+				FColdSteelItem Drop = HostModel->CreateItem(PlanId, 1);
+				Drop.Place = 2;
+				Drop.Cell = -1;
+				Drop.BackpackCell = -1;
+				Drop.Container.Reset();
+				Drop.HarvestWorldId.Invalidate();
+				Drop.Map = (World->GetNetMode() == NM_Standalone)
+					? UGameplayStatics::GetCurrentLevelName(World, true)
+					: UDungeonRoomSubsystem::LogicalMap(P);
+				Drop.Position = FloorDropPos;
+				Drop.WorldRotation = FRotator(0.f, FMath::FRandRange(0.f, 360.f), 0.f);
+				if (World->GetNetMode() == NM_Standalone)
+				{
+					HostModel->SyncRuntime();
+					FColdSteelProfile ProfileState = HostModel->Snapshot();
+					ProfileState.Items.Add(Drop);
+					if (HostModel->CommitState(MoveTemp(ProfileState)))
+					{
+						FActorSpawnParameters PickupSP;
+						PickupSP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+						if (AColdSteelPickup* Pickup = World->SpawnActor<AColdSteelPickup>(Drop.Position, Drop.WorldRotation, PickupSP))
+						{
+							Pickup->InitializeItem(Drop);
+						}
+						bGranted = true;
+					}
+				}
+				else if (UColdSteelSharedInventorySubsystem* Shared = World->GetSubsystem<UColdSteelSharedInventorySubsystem>())
+				{
+					bGranted = Shared->AddWorldDrops({ Drop });
+				}
+			}
+		}
+
+		if (bGranted)
+		{
+			RecipientPC->ClientMessage(FString::Printf(TEXT("击败发狂的提灯观者 — 获得随机改造设计图：%s ×1"), *PlanName));
+			UE_LOG(LogTemp, Display, TEXT("[DungeonRandomEvent] Frenzied LanternWatcher defeated -> awarded %s (%s) to %s"),
+				*PlanId, *PlanName, *GetNameSafe(RecipientPC));
+		}
+	}
+}
+
 
 void ADungeonRandomEventNode::RefreshEerieMirrorVisuals(bool bJustShattered)
 {
@@ -1951,10 +2672,20 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 	const bool bKarstSpring = IsKarstMineralSpring();
 	const bool bLanternCode = IsLanternCode();
 	const bool bEerieMirror = IsEerieMirror();
+	const bool bWanderingWatcher = IsWanderingWatcher();
 	const bool bCrimson = IsHighRiskCrimsonEvent();
 
 	if (PropMesh)
 	{
+		if (bWanderingWatcher)
+		{
+			PropMesh->SetStaticMesh(nullptr);
+			PropMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			PropMesh->SetVisibility(false, true);
+			PropMesh->SetHiddenInGame(true, true);
+		}
+		else
+		{
 		const TCHAR* BaseMeshPath = bEerieMirror ? EerieMirrorFrameMeshAssetPath : bChest
 			? MysteryChestBaseMeshAssetPath
 			: (bGoddess
@@ -2008,6 +2739,7 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 				PropMesh->SetRelativeRotation(FRotator::ZeroRotator);
 				PropMesh->SetRelativeScale3D(FVector::OneVector);
 			}
+		}
 		}
 	}
 
@@ -2194,6 +2926,15 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 			BeaconGlowLight->SpecularScale = 0.09f;
 			BeaconGlowLight->SetLightColor(FLinearColor(0.95f, 0.72f, 0.30f, 1.f));
 		}
+		else if (bWanderingWatcher)
+		{
+			BeaconGlowLight->SetRelativeLocation(FVector(WanderingWatcherLocalOffset) + FVector(0.f, 0.f, 155.f));
+			BeaconGlowLight->SetAttenuationRadius(480.f);
+			BeaconGlowLight->SetSourceRadius(46.f);
+			BeaconGlowLight->SetSoftSourceRadius(96.f);
+			BeaconGlowLight->SpecularScale = 0.12f;
+			BeaconGlowLight->SetLightColor(FLinearColor(0.95f, 0.10f, 0.12f, 1.f));
+		}
 		else
 		{
 			BeaconGlowLight->SetRelativeLocation(FVector(0.f, 0.f, 92.f));
@@ -2211,6 +2952,7 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 
 	RefreshCampfireVisuals();
 	RefreshSpringVisualsAndAudio();
+	RefreshWanderingWatcherVisuals();
 
 	if (bShouldShowBeacon)
 	{
@@ -2259,7 +3001,7 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 													? LanternCodeBeaconGlowIntensityCd
 													: (bCrystal
 														? CrystalVeinBeaconGlowIntensityCd
-														: (bCart ? OreCartBeaconGlowIntensityCd : bEerieMirror ? EerieMirrorBeaconGlowIntensityCd : DefaultBeaconGlowIntensityCd)))))))))));
+														: (bWanderingWatcher ? WanderingWatcherBeaconGlowIntensityCd : (bCart ? OreCartBeaconGlowIntensityCd : bEerieMirror ? EerieMirrorBeaconGlowIntensityCd : DefaultBeaconGlowIntensityCd))))))))))));
 			BeaconGlowLight->SetIntensity(InitIntensity);
 			BeaconGlowLight->SetVisibility(true);
 			BeaconGlowLight->SetHiddenInGame(false);
@@ -2336,8 +3078,10 @@ bool ADungeonRandomEventNode::IsWithinInteractRange(const APawn* Pawn) const
 	{
 		return false;
 	}
-	const float DistSq = FVector::DistSquared(Pawn->GetActorLocation(), GetActorLocation());
-	return DistSq <= FMath::Square(EventServerMaxRangeCm);
+	const FVector RefPos = IsWanderingWatcher() ? GetWanderingWatcherWorldLocation() : GetActorLocation();
+	const float MaxRange = IsWanderingWatcher() ? (EventServerMaxRangeCm + 65.f) : EventServerMaxRangeCm;
+	const float DistSq = FVector::DistSquared(Pawn->GetActorLocation(), RefPos);
+	return DistSq <= FMath::Square(MaxRange);
 }
 
 bool ADungeonRandomEventNode::IsBridgeAmbushActive() const
@@ -2458,7 +3202,7 @@ void ADungeonRandomEventNode::SetBeaconActive(bool bActive)
 												? LanternCodeBeaconGlowIntensityCd
 												: (IsExposedCrystalVein()
 													? CrystalVeinBeaconGlowIntensityCd
-													: (IsAbandonedOreCart() ? OreCartBeaconGlowIntensityCd : IsEerieMirror() ? EerieMirrorBeaconGlowIntensityCd : DefaultBeaconGlowIntensityCd)))))))))));
+													: (IsWanderingWatcher() ? WanderingWatcherBeaconGlowIntensityCd : (IsAbandonedOreCart() ? OreCartBeaconGlowIntensityCd : IsEerieMirror() ? EerieMirrorBeaconGlowIntensityCd : DefaultBeaconGlowIntensityCd))))))))))));
 		BeaconGlowLight->SetIntensity(bActive ? TargetIntensity : 0.f);
 		BeaconGlowLight->SetVisibility(bActive);
 		BeaconGlowLight->SetHiddenInGame(!bActive);
@@ -2504,6 +3248,10 @@ void ADungeonRandomEventNode::SetBeaconActive(bool bActive)
 
 FString ADungeonRandomEventNode::GetDisplayName() const
 {
+	if (IsWanderingWatcher())
+	{
+		return TEXT("游荡的观者");
+	}
 	if (IsLanternCode())
 	{
 		return TEXT("矿灯暗号");
@@ -2565,6 +3313,10 @@ FString ADungeonRandomEventNode::GetDisplayName() const
 
 FString ADungeonRandomEventNode::GetRoleTag() const
 {
+	if (IsWanderingWatcher())
+	{
+		return TEXT("树篱迷宫专属 · 红色高危事件");
+	}
 	if (IsLanternCode())
 	{
 		return TEXT("矿洞专属 · 信号灯暗号侦察");
@@ -2626,6 +3378,10 @@ FString ADungeonRandomEventNode::GetRoleTag() const
 
 FString ADungeonRandomEventNode::GetInteractVerb(bool bCanAct) const
 {
+	if (IsWanderingWatcher())
+	{
+		return bCanAct ? TEXT("靠近观察") : TEXT("庭院已归沉寂");
+	}
 	if (IsLanternCode())
 	{
 		return bCanAct ? TEXT("查探") : TEXT("矿灯已熄");
@@ -2690,7 +3446,11 @@ TArray<FColdSteelSpokenPassage> ADungeonRandomEventNode::BuildIntroPassages() co
 	TArray<FColdSteelSpokenPassage> Passages;
 
 	FColdSteelSpokenPassage Intro;
-	if (IsLanternCode())
+	if (IsWanderingWatcher())
+	{
+		Intro.Text = TEXT("暗红微光笼罩着残破的石庭，一具高大佝偻的无眼巨影正提着一串幽蓝铁笼灯在雾气中来回徘徊。它残缺的颈口焦躁地朝四下偏转，铁链随蹒跚的脚步哗啦作响，仿佛正循着微弱气息盲目寻觅着什么。\n\n它的躁动正随你的靠近愈发剧烈，随时可能暴起发难。你打算如何应对这头游荡的怪物？");
+	}
+	else if (IsLanternCode())
 	{
 		Intro.Text = TEXT("幽暗矿道旁立着一座铁箍石砌基座的旧矿队信号灯桩：粗凿暗橡木立柱顶端斜挑一盏黑铁遮光矿井信号灯，侧开的铁遮光门后，螺纹琥珀透镜正每隔数秒重复闪出「三短一长」的沉稳暗号。柱身铆接的风化石板上留着旧矿队以粉笔刻画的点划暗号表与巷道记号，一旁木垫台上还压着一只锈锁紧闭的铁箍密封箱。\n\n明灭不定的灯光仿佛在向深处传递着某种讯息——你打算如何回应这座旧信号灯桩？");
 	}
@@ -2814,6 +3574,30 @@ TArray<FDungeonEventChoiceSpec> ADungeonRandomEventNode::BuildChoices(const APla
 		return Spec;
 	};
 
+	if (IsWanderingWatcher())
+	{
+		const bool bHasEyeball = CountCarriedItem(Model, WanderingWatcherEyeballItemId, /*bAllowEquipped=*/false) > 0;
+		{
+			FDungeonEventChoiceSpec GiveEye = MakeSimpleChoice(
+				TEXT("给他恐怖的眼球"),
+				bHasEyeball ? TEXT("消耗：恐怖的眼球 ×1") : TEXT("缺少：恐怖的眼球"),
+				bHasEyeball ? TEXT("递出眼球将激怒它，击败发狂形态可得改造图纸") : TEXT("随身行囊中未携带恐怖的眼球"),
+				false, true, false, bHasEyeball);
+			Choices.Add(MoveTemp(GiveEye));
+		}
+		{
+			FDungeonEventChoiceSpec GiveFlower = MakeSimpleChoice(
+				TEXT("给他忘忧花"), TEXT("后续开发"), TEXT("忘忧花尚未现世，此分支将在后续版本开放"),
+				false, false, false, false);
+			Choices.Add(MoveTemp(GiveFlower));
+		}
+		{
+			const auto AgiT4Check = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Agility, WanderingWatcherAmbushAgiBaseRatePct);
+			Choices.Add(MakeCheckChoice(TEXT("偷袭！"), AgiT4Check, TEXT("趁其失明抢占先手，成则重创、败则正面接战"), false, true));
+		}
+		Choices.Add(MakeSimpleChoice(TEXT("暂不惊动，悄然离开"), TEXT(""), (bLocksExitGate && !bConsumedOnServer) ? TEXT("出口仍封锁，试试找找别的路") : TEXT("不计入节点消耗，可稍后折返"), false, false, true));
+		return Choices;
+	}
 	if (IsLanternCode())
 	{
 		const auto IntCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Intelligence, LanternCodeDecodeBaseRatePct);
@@ -3987,12 +4771,13 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 	const bool bKarstSpring = IsKarstMineralSpring();
 	const bool bLanternCode = IsLanternCode();
 	const bool bEerieMirror = IsEerieMirror();
+	const bool bWanderingWatcher = IsWanderingWatcher();
 	const bool bSupplyPile = IsSupplyPile();
 	if (!bChest && !bGoddess && !bDemon && !bCart && !bLedger && !bCrystal && !bDynamite
 		&& !bToxicGas && !bRationCache && !bCanaryCage && !bSpiritShrine && !bKarstSpring
-		&& !bLanternCode && !bEerieMirror && !bSupplyPile) return Result;
+		&& !bLanternCode && !bEerieMirror && !bWanderingWatcher && !bSupplyPile) return Result;
 
-	const int32 ActionCount = bSpiritShrine ? 4 : ((bDemon || bLedger || bGoddess || bCanaryCage || bLanternCode) ? 3 : (bChest ? 1 : 2));
+	const int32 ActionCount = bSpiritShrine ? 4 : ((bDemon || bLedger || bGoddess || bCanaryCage || bLanternCode || bWanderingWatcher) ? 3 : (bChest ? 1 : 2));
 	if (ChoiceIndex < 0 || ChoiceIndex >= ActionCount)
 	{
 		Result.bConsumed = false;
@@ -4032,7 +4817,9 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 	{
 		Result.bConsumed = true;
 		Result.OutcomeType = EDungeonEventOutcomeType::None;
-		Result.ResultNarrative = bLanternCode
+		Result.ResultNarrative = bWanderingWatcher
+			? TEXT("庭院石板上只余下散落的冷青灯屑与断链痕迹，那道盲目徘徊的巨影已然迎战或倒下。")
+			: (bLanternCode
 			? TEXT("信号灯桩上的黑铁遮光门已紧紧合拢，透镜余温尽散，只余下风化石板上静止的旧矿队暗号记号。")
 			: (bKarstSpring
 			? TEXT("钙华石盆里的泉水重归平静，只有钟乳石尖仍沿着微湿的岩棱滴落细碎水珠，留下一室清凉湿润的回响。")
@@ -4066,13 +4853,13 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 									? TEXT("这座古老女神像的圣辉已经消散，神佑之力早已赐予了前来祈祷的旅人。")
 									: (bChest
 										? TEXT("这只神秘宝箱已经被开启，里面空空如也。")
-										: TEXT("这堆冒险者遗物已经被仔细搜寻过，里面只剩下些风化的碎布与空瓶。"))))))))))))));
+										: TEXT("这堆冒险者遗物已经被仔细搜寻过，里面只剩下些风化的碎布与空瓶。")))))))))))))));
 		Result.SummaryBadge = GetInteractVerb(/*bCanAct=*/false);
 		return Result;
 	}
 
 	const FString PlayerKey = BuildPlayerCompletionKey(PC);
-	const uint32 EventSalt = bEerieMirror ? 1759u : bChest ? 541u : (bGoddess ? 997u : (bDemon ? 1483u : (bCart ? 2027u : (bLedger ? 2659u : (bCrystal ? 3217u : (bDynamite ? 3823u : (bToxicGas ? 4421u : (bRationCache ? 5003u : (bCanaryCage ? 5641u : (bSpiritShrine ? 6217u : (bKarstSpring ? 6841u : (bLanternCode ? 7457u : 131u))))))))))));
+	const uint32 EventSalt = bWanderingWatcher ? 8191u : bEerieMirror ? 1759u : bChest ? 541u : (bGoddess ? 997u : (bDemon ? 1483u : (bCart ? 2027u : (bLedger ? 2659u : (bCrystal ? 3217u : (bDynamite ? 3823u : (bToxicGas ? 4421u : (bRationCache ? 5003u : (bCanaryCage ? 5641u : (bSpiritShrine ? 6217u : (bKarstSpring ? 6841u : (bLanternCode ? 7457u : 131u))))))))))));
 	const uint32 RollSeed = HashCombine(
 		HashCombine(static_cast<uint32>(EventSeed), GetTypeHash(RoomCode)),
 		HashCombine(GetTypeHash(PlayerKey), static_cast<uint32>(ChoiceIndex * 7919) + EventSalt));
@@ -4091,6 +4878,10 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 	bool bOreSpiderAmbush = false;
 	bool bResearcherAmbush = false;
 	bool bMirrorPhantomBossFight = false;
+	bool bWanderingWatcherFrenziedFight = false;
+	bool bWanderingWatcherEyelessFight = false;
+	bool bWanderingWatcherAmbushSuccess = false;
+	AChainWatcherMonster* TransformedWatcher = nullptr;
 	bool bShatterEerieMirror = false;
 	bool bTriggerDynamiteBlast = false;
 	bool bTriggerToxicGasLeak = false;
@@ -4963,6 +5754,53 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 				FMath::RoundToInt(GoddessHuntRegenPct));
 		}
 	}
+	else if (bWanderingWatcher)
+	{
+		if (ChoiceIndex == 0)
+		{
+			if (CountCarriedItem(Model, WanderingWatcherEyeballItemId, /*bAllowEquipped=*/false) <= 0)
+			{
+				Result.bConsumed = false;
+				Result.OutcomeType = EDungeonEventOutcomeType::None;
+				Result.ResultNarrative = TEXT("你探手摸遍随身行囊，并未找到可交予这头无眼怪物的恐怖眼球。");
+				Result.SummaryBadge = TEXT("缺少：恐怖的眼球");
+				return Result;
+			}
+			Offering = WanderingWatcherEyeballItemId;
+			OfferingQuantity = 1;
+			bAllowEquippedOffering = false;
+			Result.OutcomeType = EDungeonEventOutcomeType::TrapAmbush;
+			bWanderingWatcherFrenziedFight = true;
+			CustomAmbushNarrative = TEXT("你将「恐怖的眼球」抛向巨影，它猛地将眼球按入颈口，惨白巨瞳骤然迸出猩红狂光！六盏提灯剧烈震荡，发狂的提灯观者已彻底暴走并向你扑来！");
+			CustomAmbushBadge = TEXT("触发死战 · 发狂的提灯观者（生命+50% · 攻击+25% · 暴击+25%）");
+		}
+		else if (ChoiceIndex == 1)
+		{
+			Result.bConsumed = false;
+			Result.OutcomeType = EDungeonEventOutcomeType::None;
+			Result.ResultNarrative = TEXT("忘忧花尚未现世，此分支将在后续版本开放。");
+			Result.SummaryBadge = TEXT("后续开发 · 暂未开放");
+			return Result;
+		}
+		else
+		{
+			const auto CheckRes = RollEventCheck(EDungeonCheckAttribute::Agility, WanderingWatcherAmbushAgiBaseRatePct, Rng);
+			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
+			Result.OutcomeType = EDungeonEventOutcomeType::TrapAmbush;
+			bWanderingWatcherEyelessFight = true;
+			bWanderingWatcherAmbushSuccess = CheckRes.bSuccess;
+			if (CheckRes.bSuccess)
+			{
+				CustomAmbushNarrative = FString::Printf(TEXT("%s\n\n你屏息贴近它的视觉盲区，抢在铁链扬起前狠狠重创其颈侧与腰腹！吃痛的无眼观者踉跄后退、气力大损，发出一声嘶哑低吼后仓促迎战。"), *CheckLine);
+				CustomAmbushBadge = TEXT("判定成功 · 偷袭重创 · 无眼观者生命-50%、攻击-25%");
+			}
+			else
+			{
+				CustomAmbushNarrative = FString::Printf(TEXT("%s\n\n你踏碎石板边缘的碎砾，清脆的声响瞬间惊动了它敏锐的听觉！无眼观者猛地旋身甩出铁笼提灯逼退你的突袭，毫发无伤地摆开杀阵。"), *CheckLine);
+				CustomAmbushBadge = TEXT("判定失败 · 偷袭败露 · 无眼观者状态未减、全盛迎战");
+			}
+		}
+	}
 	else if (bSupplyPile)
 	{
 		// Supply Pile (冒险者遗物) — 2026-12-12 Excel alignment (T1/T2, pure scene prose + concrete SummaryBadge).
@@ -5117,6 +5955,12 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 			SpawnMirrorPhantomBoss(Pawn);
 			CombatObjective = TEXT("击败首领「镜中虚影」以开启来路与出口门禁");
 		}
+		else if (bWanderingWatcherFrenziedFight || bWanderingWatcherEyelessFight)
+		{
+			if (WanderingWatcherCapsule) WanderingWatcherCapsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			TransformedWatcher = SpawnWanderingWatcherCombatant(Pawn, bWanderingWatcherFrenziedFight, bWanderingWatcherAmbushSuccess, PC);
+			CombatObjective = bWanderingWatcherFrenziedFight ? TEXT("击败「发狂的提灯观者」") : TEXT("击败「无眼观者」");
+		}
 		else if (bDemonRefusalFight)
 		{
 			// 「拒绝契约」— statue forces a 2-miner encounter; gates seal until the room is cleared.
@@ -5203,6 +6047,26 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 	{
 		bShrineBrazierLit = true;
 		RefreshCampfireVisuals();
+	}
+	if (bWanderingWatcher) SetNetUpdateFrequency(2.f);
+	if (IsValid(TransformedWatcher))
+	{
+		WanderingWatcherStage = 1;
+		bWanderingWatcherWalking = false;
+		RefreshWanderingWatcherVisuals();
+		if (!RoomCode.IsEmpty())
+		{
+			if (UWorld* W = GetWorld())
+			{
+				for (TActorIterator<AHedgeMazeDungeonGenerator> It(W); It; ++It)
+				{
+					if (AHedgeMazeDungeonGenerator* Gen = *It; IsValid(Gen))
+					{
+						Gen->LockRoomForEncounter(FName(*RoomCode), /*bUseCrimsonSeal=*/true);
+					}
+				}
+			}
+		}
 	}
 	Result.RevealedMapDepth = RevealMapDepth;
 	if (RevealMapDepth > 0)
@@ -5300,3 +6164,41 @@ void ADungeonRandomEventNode::PlayOutcomeCue(const UObject* WorldContext, EDunge
 		UE_LOG(LogTemp, Warning, TEXT("[DungeonRandomEvent] Failed loading outcome audio cue: %s"), AssetPath);
 	}
 }
+
+static FAutoConsoleCommandWithWorld CmdSpawnWanderingWatcherEvent(
+	TEXT("fps.Dungeon.SpawnWanderingWatcher"),
+	TEXT("Spawns a live HedgeMaze Crimson Event 「游荡的观者 (wanderingWatcher)」 360 cm ahead of the player for direct inspection & testing."),
+	FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
+	{
+		if (!World || World->GetNetMode() == NM_Client)
+		{
+			return;
+		}
+		APlayerController* PC = World->GetFirstPlayerController();
+		APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+		if (!IsValid(Pawn))
+		{
+			return;
+		}
+		FVector EyeLoc;
+		FRotator EyeRot;
+		PC->GetPlayerViewPoint(EyeLoc, EyeRot);
+		FVector Fwd = EyeRot.Vector();
+		Fwd.Z = 0.f;
+		Fwd = Fwd.GetSafeNormal(UE_SMALL_NUMBER, Pawn->GetActorForwardVector());
+		FVector SpawnLoc = Pawn->GetActorLocation() + Fwd * 360.f;
+		FHitResult Hit;
+		FCollisionQueryParams Q(SCENE_QUERY_STAT(SpawnWanderingWatcherCmd), true, Pawn);
+		if (World->LineTraceSingleByChannel(Hit, SpawnLoc + FVector(0.f, 0.f, 180.f), SpawnLoc - FVector(0.f, 0.f, 320.f), ECC_Visibility, Q))
+		{
+			SpawnLoc.Z = Hit.ImpactPoint.Z;
+		}
+		const FRotator FacePlayer(0.f, (-Fwd).Rotation().Yaw, 0.f);
+		FActorSpawnParameters SP;
+		SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		if (ADungeonRandomEventNode* Node = World->SpawnActor<ADungeonRandomEventNode>(ADungeonRandomEventNode::StaticClass(), SpawnLoc, FacePlayer, SP))
+		{
+			Node->ConfigureEvent(FName(TEXT("wanderingWatcher")), TEXT("DebugWanderingWatcher"), FMath::Rand(), TEXT("C"));
+			UE_LOG(LogTemp, Display, TEXT("[DungeonRandomEvent] Spawned WanderingWatcher at (%.0f, %.0f, %.0f) facing player."), SpawnLoc.X, SpawnLoc.Y, SpawnLoc.Z);
+		}
+	}));

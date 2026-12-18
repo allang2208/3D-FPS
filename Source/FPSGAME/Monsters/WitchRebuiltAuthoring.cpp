@@ -284,7 +284,7 @@ bool UWitchRebuiltClothingAsset::BindToSkeletalMesh(USkeletalMesh* InSkelMesh,in
     const bool Bound=Super::BindToSkeletalMesh(InSkelMesh,InMeshLodIndex,InSectionIndex,InAssetLodIndex);
     if (Bound && InMeshLodIndex==0 && InAssetLodIndex==0)
     {
-        if(InSkelMesh->GetName().Contains(TEXT("GarmentDrapeV23"))||InSkelMesh->GetName().Contains(TEXT("GarmentDrapeV24"))||InSkelMesh->GetName().Contains(TEXT("GarmentDrapeV25"))||InSkelMesh->GetName().Contains(TEXT("TentacleReachV29")))
+        if(InSkelMesh->GetName().Contains(TEXT("GarmentDrapeV23"))||InSkelMesh->GetName().Contains(TEXT("GarmentDrapeV24"))||InSkelMesh->GetName().Contains(TEXT("GarmentDrapeV25"))||InSkelMesh->GetName().Contains(TEXT("TentacleReachV29"))||InSkelMesh->GetName().Contains(TEXT("ChainWatcher"))||InSkelMesh->GetName().Contains(TEXT("EyelessWatcher")))
             return BindCoincidentGarment(InSkelMesh->GetImportedModel()->LODModels[InMeshLodIndex].Sections[InSectionIndex],this);
         StabilizeDrapeMapping(InSkelMesh->GetImportedModel()->LODModels[InMeshLodIndex].Sections[InSectionIndex],this);
     }

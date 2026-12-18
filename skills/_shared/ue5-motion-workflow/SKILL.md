@@ -1,6 +1,6 @@
 ---
 name: ue5-motion-workflow
-description: UE5 游戏 3D 动作全流程工作流。通过用户 Google Colab Ultra GPU 运行 HY-Motion 1.0（纯文字生动作，零参考视频）与可选 FlowHMR（视频动捕）生成多候选 SMPL-H 3D 骨骼动作并输出预览图/GIF/交互式 3D HTML，在用户选定后经本地 Blender 5.1 完成 60fps 重定向、平滑、2-Bone IK 锁脚、二阶弹簧惯性与无缝循环精修，最后经 UE 5.8 后台无头导入。
+description: UE5 游戏 3D 动作全流程工作流。提供双路线按需选用：① 本机 RTX 3080 Ti TensorRT FP16 NVIDIA MotionBricks（零 Colab/免审批/毫秒级全状态机与精确时间轴战斗动作生成，零评测 BVH 商用合规）；② Colab Ultra GPU HY-Motion 1.0 / 隔离版 Kimodo v1.2 纯文字生成与可选 FlowHMR 视频动捕。均经本地 Blender 5.1 完成 60fps 重定向、2-Bone IK 锁脚、480Hz 过阻尼次级物理与无缝循环精修，最后经 UE 5.8 后台无头导入。
 ---
 
 # UE5 3D 动作生成、60fps 精修与后台导入工作流
@@ -15,15 +15,17 @@ description: UE5 游戏 3D 动作全流程工作流。通过用户 Google Colab 
 - **凭证绝不入库**：`MOTION_WORKER_TOKEN`、`HF_TOKEN` 与临时隧道 URL 仅存 Google Drive `FPSGAME_MotionBridge/config/token.txt`、Colab Secrets 或本机 `%LOCALAPPDATA%/FPSGAME/colab_motion.json`，严禁写入仓库、脚本或日志。
 - **非人形怪边界**：HY-Motion 1.0 与 SMPL-H 仅面向**人形角色与类人怪**（14 名村镇 NPC、女巫、人形丧尸等）。四足/多肢/蠕虫类非人形怪仍使用本地 Blender 骨架脚本 + 60fps 烘焙 + 二阶动力学跟随。
 
-## 引擎路由表（Colab Ultra GPU）
+## 引擎路由表（Colab GPU：HY-Motion 与 隔离版 Kimodo 双工坊）
 
 | 动作需求 | 首选 `--engine` | 备用 / 补充 | 默认输出 | 适用要点 |
 |---|---|---|---|---|
-| 人形 NPC 对话手势、待机、职业动作、类人怪施法/受击/倒地 | `hymotion_1b` | `hymotion_lite` | 30fps SMPL-H `.npz` + `.bvh` + `.html`（可选 `.fbx`） | 1.0B Flow-Matching DiT，推荐 A100/H100；英文物理动作描述 `< 60` 词，时长 `1–12s` |
-| L4 24GB 显存或大批量快速探索 | `hymotion_lite` | `hymotion_1b` | 同上 | 0.46B 轻量化版本，速度更快、显存更省 |
-| 指定参考视频 1:1 复刻（可选） | `flowhmr` | — | 同上 | 需在 Colab Cell 2 勾选 `INSTALL_FLOWHMR=True` 并传 `--ref-video` |
+| **T4（15–16 GB）主力 / 日常 NPC / 循环走跑 / 需精准起止姿或 2D 路径约束的战斗** | `kimodo_soma` | `kimodo_soma_ardy` | 30fps 标准化 SMPL-H `.npz` + 原生 SOMA-77 `*_soma77.npz` + `.bvh` + `.html` | NVIDIA `Kimodo-SOMA-RP-v1.2`（可商用），独立工坊 `colab_kimodo_worker.ipynb`（`transformers==5.1.0` 隔离）；T4 自动 4-bit NF4 满血运行（~8 GB），单段 `0.5–10s`，支持多提示词与 `--constraints-json` |
+| 奇幻/风格化战斗、施法、类人怪扑击/受击/倒地（A100/H100） | `hymotion_1b` | `hymotion_lite` | 30fps SMPL-H `.npz` + `.bvh` + `.html`（可选 `.fbx`） | 1.0B Flow-Matching DiT，推荐 A100/H100；英文物理动作描述 `< 60` 词，时长 `1–12s` |
+| L4 24GB 显存或 HY 路线大批量探索 | `hymotion_lite` | `kimodo_soma` | 同上 | 0.46B 轻量化版本，T4 自动启用 Qwen3-8B NF4 |
+| 指定参考视频 1:1 复刻（可选） | `flowhmr` | — | 同上 | 需在 HY 工坊 Cell 2 勾选 `INSTALL_FLOWHMR=True` 并传 `--ref-video` |
+| **本机毫秒级全状态机 / 强打击感战斗招式 / 快速多变体迭代（免 Colab、免审批、商用合规）** | `motionbricks_local`（`run_motionbricks.ps1` + [本地管线规范](references/motionbricks-local-pipeline.md)） | `kimodo_soma` / `hymotion_1b` | 30fps 标准化 SMPL-H `.npz` + `.bvh` + 骨架表/GIF | 外置安装于 `E:/Tools/motionbricks`（RTX 3080 Ti TensorRT FP16 `2.2 ms / 11,839 FPS`），严禁使用 NVIDIA 评测 BVH，改用统一 `IDLE_BASE` 解析阶段关键帧驱动全态/战斗生成，接 Blender 5.1 60fps `TIME_KNOTS` + 2-Bone IK 锁脚 + 480Hz 过阻尼挂件物理与 UE 5.8 导入（仅限双足人形/类人怪，手指在 Blender 精修层叠加） |
 
-详细连接架构、提示词写法与排障见 [Colab 动作管线参考](references/colab-motion-pipeline.md)。
+详细连接架构、提示词写法与排障见 [Colab 动作管线参考](references/colab-motion-pipeline.md)；本机 MotionBricks 全状态机与战斗动作实战闭环（含商用合规红线、`TIME_KNOTS` 命中帧锁死、480Hz 重物物理、双足 IK 接地与死亡 Chaos 布料防浮空铁律）见 [本机 MotionBricks FP16 动作管线参考](references/motionbricks-local-pipeline.md)。
 
 ## 四步标准执行流程
 
