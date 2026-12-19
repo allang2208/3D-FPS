@@ -27,7 +27,7 @@ namespace
 {
 bool UsesChangedSharedFootprint(const FColdSteelItem& Item)
 {
-    return Item.Definition==TEXT("ue_tactical_hatchet")||Item.Definition==TEXT("alchemy_compound_stabilizer")||Item.Definition==TEXT("ue_tactical_magazine_belt")
+    return Item.Definition==TEXT("ue_nightjar_n9")||Item.Definition==TEXT("ue_tactical_hatchet")||Item.Definition==TEXT("alchemy_compound_stabilizer")||Item.Definition==TEXT("ue_tactical_magazine_belt")
         ||Item.Definition==TEXT("ue_melee_combat_belt")||Item.Definition==TEXT("ue_arcane_conduit_belt");
 }
 // Rebase using the old world's durable clock checkpoint before changing domains.

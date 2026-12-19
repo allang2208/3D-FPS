@@ -453,7 +453,7 @@ namespace ColdSteelInventory
 {
     inline bool IsAlchemySpellbook(const FColdSteelItem& I) { return I.Definition==TEXT("ue_alchemy_spellbook"); }
     inline bool IsCookingManual(const FColdSteelItem& I) { return I.Definition==TEXT("cooking_manual"); }
-    inline bool IsDualPistol(const FColdSteelItem& I) { return (I.Definition==TEXT("ue_m1911")||I.Definition==TEXT("ue_g18")||I.Definition==TEXT("ue_pit_viper2011")) || (I.Definition==TEXT("ue_dan_wesson715")||I.Definition==TEXT("ue_rsh12")); }
+    inline bool IsDualPistol(const FColdSteelItem& I) { return (I.Definition==TEXT("ue_m1911")||I.Definition==TEXT("ue_g18")||I.Definition==TEXT("ue_pit_viper2011")||I.Definition==TEXT("ue_desert_eagle")) || (I.Definition==TEXT("ue_dan_wesson715")||I.Definition==TEXT("ue_rsh12")); }
     FPSGAME_API int32 Owner(const TArray<FColdSteelItem>& Items, int32 Place, int32 Cell);
     /**
      * 主手空置时顶替主武器的那把手枪：只取当前武器组配对的副手槽（6→8，9→11）。

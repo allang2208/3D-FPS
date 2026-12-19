@@ -101,6 +101,10 @@ public:
     bool SampleRSH12Presentation(UAnimSequence* Clip);
     bool IsG18Weapon() const { return ActiveInventoryWeaponDefinition == TEXT("ue_g18"); }
     bool IsPitViperWeapon() const { return ActiveInventoryWeaponDefinition == TEXT("ue_pit_viper2011"); }
+    bool IsDesertEagleWeapon() const { return ActiveInventoryWeaponDefinition == TEXT("ue_desert_eagle"); }
+    bool IsNightjarWeapon() const { return ActiveInventoryWeaponDefinition == TEXT("ue_m1911"); }
+    bool UsesNightjarMotion() const { return IsNightjarWeapon() || IsPitViperWeapon(); }
+    bool UsesAuthoredPistol() const { return IsDesertEagleWeapon() || UsesNightjarMotion() || IsG18Weapon(); }
     bool IsSuper90Weapon() const { return ActiveInventoryWeaponDefinition == TEXT("ue_super90"); }
     bool IsM24Weapon() const { return ActiveInventoryWeaponDefinition==TEXT("ue_m24"); }
     float M24CyclePlayRate() const;
@@ -988,6 +992,7 @@ private:
     float ActionStartPosition = 0.0f;
     float ActionPlayRate = 1.0f;
     float ActionBlendIn = 0.035f;
+    double DesertEagleLastShotEnd = -100.;
     float LandingOffset = 0.0f;
     float LandingVelocity = 0.0f;
     float PreviousVerticalVelocity = 0.0f;

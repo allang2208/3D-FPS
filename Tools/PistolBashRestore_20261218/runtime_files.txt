@@ -1,0 +1,5 @@
+FPSGAMECharacterWeaponState.cpp
+Skills/FPSQuickCombatComponent.cpp
+Skills/QuickCombatContact.cpp
+Skills/QuickCombatPresentation.cpp
+Characters/FPSPlayerBodyActions.cpp

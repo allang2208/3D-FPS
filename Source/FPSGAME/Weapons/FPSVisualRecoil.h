@@ -6,6 +6,23 @@
 // position Z is rearward travel, rotation X is muzzle rise.
 namespace FPSVisualRecoil
 {
+    // One shared physical-scope ceiling and return filter. The caller owns
+    // the accumulator; a calibrated shot must pass through it exactly once.
+    inline float StabilizeScope(float RawCM,float Weight,float ZoomT,float Dt,float& SettledCM)
+    {
+        if(Weight>UE_SMALL_NUMBER)
+        {
+            const float AxialGain=FMath::Lerp(.28f,.13f,ZoomT);
+            const float MaxAxialCM=FMath::Lerp(.95f,.35f,ZoomT);
+            const float Target=FMath::Clamp(RawCM*AxialGain,-.08f,MaxAxialCM);
+            const float Rate=Target>=SettledCM?18.f:6.2f;
+            SettledCM=FMath::Lerp(SettledCM,Target,1.f-FMath::Exp(-Rate*FMath::Max(0.f,Dt)));
+            return FMath::Lerp(RawCM,SettledCM,Weight);
+        }
+        SettledCM=FMath::Lerp(SettledCM,0.f,1.f-FMath::Exp(-16.f*FMath::Max(0.f,Dt)));
+        return RawCM;
+    }
+
     struct FProfile
     {
         FVector Position = FVector(.72f,.75f,1.16f);

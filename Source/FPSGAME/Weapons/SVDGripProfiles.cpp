@@ -77,10 +77,8 @@ UWeaponGripProfile* AFPSGAMECharacter::WeaponGripProfileFor(EM4SprintGrip Grip) 
         const auto* Profile=WeaponGripProfiles.Find(Family);
         return Profile?Profile->Get():nullptr;
     }
-    // G18 uses a sparse reload-only support grasp. Keep the pistol's existing
-    // mechanical clock and magazine trajectory, without rifle drum state.
-    if(IsG18Weapon()&&MagazineAttachmentId==G18WeaponAssets::Drum50Id)
-        if(const auto* Drum=WeaponGripProfiles.Find(TEXT("drum")))return Drum->Get();
+    // X13's installed-magazine variants already carry the support grip.
+    if(IsG18Weapon())return nullptr;
     if(AKMSoviet::Matches(AKMViewmodel)&&AKMBlackFalcon::InstalledOn(AKMViewmodel))
     {
         const FName BfFamily=Grip==EM4SprintGrip::Angled?FName(TEXT("bf_angled")):Grip==EM4SprintGrip::Vertical?FName(TEXT("bf_vertical"))

@@ -519,6 +519,27 @@
         "item": "astral_orrery_core",
         "count": 1
       }
+    },
+    {
+      "id": "craft_ammo_50ae",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadOre",
+          "count": 1
+        },
+        {
+          "item": "sulfurOre",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_50ae",
+        "count": 28
+      }
     }
   ]
 }

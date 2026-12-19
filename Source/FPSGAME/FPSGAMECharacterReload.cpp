@@ -4,6 +4,7 @@
 #include "UI/ColdSteelStatusModel.h"
 #include "Weapons/DanWesson715WeaponAssets.h"
 #include "Weapons/RSH12WeaponAssets.h"
+#include "Weapons/G18WeaponAssets.h"
 #include "Weapons/FPSGunplayAnimInstance.h"
 #include "Weapons/LMG201WeaponAssets.h"
 #include "Weapons/M249SideMagazine.h"
@@ -66,6 +67,8 @@ void AFPSGAMECharacter::InitializeReloadStages(bool CycleOnly)
     }
     ReloadStages=WeaponReloadStages::ForWeapon(ActiveInventoryWeaponDefinition,bPendingEmptyReload,
         bDrumInstalled,bRevolverSingleReload,RevolverReloadCount);
+    if(IsG18Weapon() && ActiveActionAnimation)
+        ReloadStages=G18WeaponAssets::Contacts(bPendingEmptyReload,ActiveActionAnimation->GetPlayLength()).Stages;
     if(HasLMG201ClothBox())ReloadStages={LMG201WeaponAssets::ClothEventTime(LMG201WeaponAssets::ClothBoxSeat,bPendingEmptyReload),
         LMG201WeaponAssets::ClothEventTime(LMG201WeaponAssets::ClothBoxSeat,bPendingEmptyReload),
         LMG201WeaponAssets::ClothEventTime(LMG201WeaponAssets::ClothCoverClose,bPendingEmptyReload)};

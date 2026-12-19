@@ -50,7 +50,7 @@ void UM4GunsmithWidget::SetStandaloneItem(const FColdSteelItem& Item)
     }
     if(!StandaloneRig)return;
     auto* Rig=StandaloneRig.Get();Rig->SetActorTickEnabled(false);Rig->SetActorEnableCollision(false);
-    Rig->ActiveInventoryWeaponDefinition=Item.Definition;Rig->bUseM4Infima=(Item.Definition==TEXT("ue_m4a1")||Item.Definition==TEXT("ue_hk416"));Rig->bUseQBZ191=Item.Definition==TEXT("ue_qbz191");Rig->bUseASH12=Item.Definition==TEXT("ue_ash12");Rig->bUseM16=Item.Definition==TEXT("ue_m16a2");Rig->bUseM1911=(Item.Definition==TEXT("ue_m1911")||Item.Definition==TEXT("ue_g18")||Item.Definition==TEXT("ue_pit_viper2011"));Rig->bUseDanWesson715=(Item.Definition==TEXT("ue_dan_wesson715")||Item.Definition==TEXT("ue_rsh12"));Rig->InitializeWeaponVisuals();
+    Rig->ActiveInventoryWeaponDefinition=Item.Definition;Rig->bUseM4Infima=(Item.Definition==TEXT("ue_m4a1")||Item.Definition==TEXT("ue_hk416"));Rig->bUseQBZ191=Item.Definition==TEXT("ue_qbz191");Rig->bUseASH12=Item.Definition==TEXT("ue_ash12");Rig->bUseM16=Item.Definition==TEXT("ue_m16a2");Rig->bUseM1911=(Item.Definition==TEXT("ue_m1911")||Item.Definition==TEXT("ue_g18")||Item.Definition==TEXT("ue_pit_viper2011")||Item.Definition==TEXT("ue_desert_eagle"));Rig->bUseDanWesson715=(Item.Definition==TEXT("ue_dan_wesson715")||Item.Definition==TEXT("ue_rsh12"));Rig->InitializeWeaponVisuals();
     AKMBodyExterior::Apply(Rig->AKMViewmodel,Parts.FindRef(AKMRedRidge::Slot));
     A762EMRail::Apply(Rig->AKMViewmodel,Parts.FindRef(A762EMRail::Slot));
     M4FrostArcane::Apply(Rig->AKMViewmodel,Parts.FindRef(M4FrostArcane::Slot));

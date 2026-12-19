@@ -1,6 +1,9 @@
 #include "WeaponReloadStages.h"
 #include "M4A1MW19Assets.h"
 #include "AKMMW19Assets.h"
+#include "DesertEagleAssets.h"
+#include "NightjarAssets.h"
+#include "G18WeaponAssets.h"
 #include "DanWesson715WeaponAssets.h"
 #include "RSH12WeaponAssets.h"
 #include "ASH12WeaponAssets.h"
@@ -35,7 +38,19 @@ FWeaponReloadStages WeaponReloadStages::ForWeapon(const FString& Definition, boo
         return {SVDWeaponAssets::MagazineInsert,SVDWeaponAssets::ChargeStart,Empty?SVDWeaponAssets::ChargeRelease:SVDWeaponAssets::MagazineInsert};
     if (Definition == SVCHWeaponAssets::Definition)
         return {SVCHWeaponAssets::MagazineInsert,SVCHWeaponAssets::ChargeStart,Empty?SVCHWeaponAssets::ChargeRelease:SVCHWeaponAssets::MagazineInsert};
-    if (Definition == TEXT("ue_m1911") || Definition == TEXT("ue_g18") || Definition == TEXT("ue_pit_viper2011")) return {126.f/120.f, 164.f/120.f, Empty ? 192.f/120.f : 126.f/120.f};
+    if (PistolFamilyR3::UsesN9(*Definition))
+    {
+        // R5 60 Hz. Commit after the incoming magazine is seated, retain the cycle on interruption.
+        if (Empty) return {88.f/60.f, 118.f/60.f, NightjarAssets::SlideRelease};
+        return {94.f/60.f,94.f/60.f,94.f/60.f};
+    }
+    if (Definition == DesertEagleAssets::Definition)
+    {
+        // R12 master frames: replacement seated, resumable release, fully forward.
+        if (Empty) return {186.f/180.f, 196.f/180.f, DesertEagleAssets::SlideRelease};
+        return {222.f/180.f, 222.f/180.f, 222.f/180.f};
+    }
+    if (Definition == TEXT("ue_g18")) return G18WeaponAssets::Contacts(Empty,Drum?3.f:2.f).Stages;
     if (M4A1MW19Assets::SupportsDefinition(Definition))
     {
         if (Drum)

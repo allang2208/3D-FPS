@@ -1,5 +1,7 @@
 # FPSGAME 制作目录与功能索引
 
+四枪（1911、Pit Viper、沙漠之鹰、G18）与 Gunplay 标定、双持及手套视角修复见[手枪发布与恢复记录](../Publication/PistolPublication_20261219/README.md)。含消费端补丁、源数据依赖及可逆归档索引。
+
 MW19 步枪体系（M4A1/HK416/QBZ-191/AKM/A762）、全 6 步枪 4K 精雕弹鼓、全 19 枪物理残留弹匣、16 长枪背包图标 4 级调度修复、3 项 SKILL 沉淀与 `5,269.07 MiB` 废案归档见[MW19 步枪/弹鼓/落匣/图标收尾发布记录](../Publication/MW19RiflesDrumIconsCloseout_20261219/README.md)。
 
 HK416 双传说、191 两套传说和 191/201 透明弹匣、普通骨架枪托及枪械服务端弹药账本的配置、恢复位置与测试边界见[枪械整理和联机记录](../Publication/WeaponMagazineRelease_20261218/README.md)。

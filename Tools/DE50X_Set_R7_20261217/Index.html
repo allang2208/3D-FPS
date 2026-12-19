@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DE-50X · R7 / V9 动作审片</title>
+<style>
+:root{color-scheme:dark;--sand:#f7bb76;--mint:#80dfcf;--text:#eff3f6;--dim:#9bafc1;--b:#2b3947}
+*{box-sizing:border-box}
+body{font:15px/1.65 "Segoe UI","Microsoft YaHei UI",sans-serif;color:var(--text);background:#0b121b;margin:0}
+main{max-width:1920px;padding:clamp(12px,2vw,36px) 3vw;margin:auto}
+h1{font-weight:600;letter-spacing:.02em;margin:2px 0;font-size:clamp(22px,2.1vw,33px)}
+header,.top,.tools,.bar,.jumps,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,.tools,.bar{justify-content:space-between}
+header{margin-bottom:14px}
+small{font-size:12px;color:var(--dim);letter-spacing:.075em}
+.en{font:600 13px Consolas,monospace;color:var(--mint);letter-spacing:.13em}
+button,a{transition:background .12s,color .12s}
+button{color:#cdd9e4;font:inherit;font-size:14px;padding:8px 15px;border:1px solid var(--b);border-radius:7px;background:#182331;cursor:pointer}
+button:hover{color:#fff;border-color:#618295}
+button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#06221f;font-weight:600}
+button#wide[aria-pressed=true]{background:var(--sand);color:#241702;border-color:var(--sand)}
+video{width:100%;display:block;aspect-ratio:2560/936;background:#080e14;object-fit:contain}
+.player{border:1px solid var(--b);border-radius:10px;overflow:hidden;background:#101b29}
+.tools{padding:12px 17px;gap:10px}
+.time{font:16px Consolas,monospace;color:var(--mint)}
+.bar{padding:0 18px 15px}
+input{margin:0;accent-color:var(--mint);flex:1;min-width:160px}
+.jumps{border-top:1px solid var(--b);padding:11px 17px;background:#121e2a}
+.jumps button{padding:5px 10px;font-size:13px;background:#101a25}
+.jumps:nth-child(4) small{margin-right:6px}
+a{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+article{border-left:3px solid var(--sand);padding:0 19px}
+article:nth-child(2){border-color:var(--mint)}
+p{font-size:14px;color:#b0c2d0;margin:4px 0}
+strong{font-weight:600}
+footer{margin:19px 0 6px;border-top:1px solid var(--b);padding-top:14px;color:var(--dim);font-size:13px}
+@media(max-width:840px){.grid{grid-template-columns:1fr}.tools, .bar,.jumps{padding:9px}.top,nav{gap:6px}button{padding:7px 10px}p{font-size:13px}.time{font-size:14px}}
+
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.tabs button{text-align:left;padding:12px 16px;background:#121e2a} .tabs strong{font-size:16px}
+.tabs button[aria-pressed=true]{background:#1d3437;box-shadow:inset 3px 0 0 var(--mint);color:var(--mint)}
+.tabs small{display:block;font:13px Consolas;letter-spacing:0;margin-top:4px}
+.thumb{width:100%;border-radius:9px;margin:14px 0 0}
+.page{display:flex;gap:21px;align-items:center;flex-wrap:wrap;margin:16px 0 8px;font-size:14px}
+.page a{white-space:nowrap}.page a:hover{color:#c9fff2}
+@media(max-width:680px){.tabs{grid-template-columns:1fr 1fr}}
+</style>
+<main>
+<header><div><div class="en">FPSGAME　 /　 DE-50X　 /　 V9　 /　 R7</div><h1>第一人称动作对比</h1></div>
+<nav><button id="normal" aria-pressed="true">原速</button><button id="slow" aria-pressed="false">1/3× 慢放</button><button id="wide" aria-pressed="true">双侧加宽</button></nav></header>
+<div class="tabs" id="tabs"></div>
+<div class="player"><video id="movie" muted playsinline preload="auto" loop poster="inspect_0277.jpg" aria-label="本地 MDL 与 V9 同步对比"></video>
+<div class="tools"><div class="top"><button id="play">播放</button><button id="prev">上一帧</button><button id="next">下一帧</button><button id="loop" aria-pressed="true">单段循环</button><button id="fs">全屏</button></div>
+<div class="top"><span class="time" id="time"></span><a id="direct" href="inspect_Wide_1x.mp4">打开当前视频 ↗</a></div></div>
+<div class="bar"><input id="scrub" type="range" min="0" max="918" value="0" step="3" aria-label="源时间轴"></div>
+<div class="jumps" id="jumps"></div></div>
+<div class="page"><a href="New_Wide_1x.mp4">三段连播 · 原速</a><a href="New_Wide_Slow.mp4">三段连播 · 慢放</a><a href="Set_Wide_1x.mp4">完整一套含换弹</a><a href="Set_Clean.mp4">只看 V9 成片</a><a href="Grip.jpg">左手收束前后</a><a href="Notes.md">制作与检查记录</a></div>
+<div class="grid">
+<article><strong>左侧　原版 MDL 离线播放</strong><p>按提供的 GMA 逐帧求值，原版手臂用本地 HEV 模型。背景统一，镜头骨直接驱动。未录制额外的游戏运行时混合。</p></article>
+<article><strong>右侧　V9 骨骼重定向</strong><p id="description"></p></article>
+</div>
+<footer>时间为源片段时间。空格播放和暂停，左右方向键逐帧查看。切换速度或视野会保留当前时刻。成片静音，原速和慢放均为 60 fps。</footer></main>
+<script>
+const $=id=>document.getElementById(id),v=$('movie');
+const rows=[
+['equip','首次装备','DRAW_FIRST',223,'首次装备按原始完整动作保留，回握使用收束后的待机校准。',[[0,'起点'],[54,'抬起'],[108,'左手入画'],[141,'回握'],[222,'结束']]],
+['idle','动态待机','IDLE + ACTIVE',4621,'保留原版 25.67 秒动态层。左腕向内收约 1.76 厘米，允许两手在掌根处有轻微接触重叠。',[[0,'起点'],[900,'5 秒'],[1800,'10 秒'],[2700,'15 秒'],[3600,'20 秒'],[4620,'回环']]],
+['inspect','普通检视','INSPECT',919,'仅使用标准弹匣的普通检视。抛接、转腕、观察和回握均按原始时间，不缩短收势。',[[0,'起点'],[92,'抛起'],[178,'接回'],[277,'停留'],[461,'交接'],[590,'转动'],[765,'回握']]],
+['reload','标准换弹','RELOAD · P0',391,'沿用 R6 的动作、双件轨迹和镜头，只统一靠近待机时的左手接触。',[[0,'起点'],[105,'入画'],[180,'双件同屏'],[225,'交接'],[318,'回握']]]];
+let index=2,slow=false,wide=true,request=0;
+const tick=()=>slow?1:3,last=()=>rows[index][3]-1,frame=()=>Math.max(0,Math.min(last(),Math.floor(v.currentTime*60+1e-5)*tick()));
+$('tabs').innerHTML=rows.map(([k,label,src,n],i)=>'<button data-id="'+i+'"><strong>0'+(i+1)+'　'+label+'</strong><small>'+src+'　 /　'+((n-1)/180).toFixed(2)+' s</small></button>').join('');
+function seek(i){v.pause();v.currentTime=(Math.round(Math.min(last(),Math.max(i,0))/tick())+.04)/60}
+function change(idx,sl,wd,f=frame(),again=!v.paused){
+ let job=++request;v.pause();index=idx;slow=sl;wide=wd;
+ const row=rows[index],path=row[0]+'_'+(wide?'Wide':'NativeFOV')+'_'+(slow?'Slow':'1x')+'.mp4';
+ $('normal').setAttribute('aria-pressed',!slow);$('slow').setAttribute('aria-pressed',slow);
+ $('wide').setAttribute('aria-pressed',wide);$('wide').textContent=wide?'双侧加宽':'原视野参数';
+ $('description').textContent=row[4];$('direct').href=path;$('scrub').step=tick();$('scrub').max=last();
+ $('tabs').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+ $('jumps').innerHTML='<small>跳至</small>'+row[5].map(([t,label])=>'<button data-t="'+t+'">'+label+' · '+(t/180).toFixed(2)+' s</button>').join('');
+ v.onloadedmetadata=()=>{if(request!==job)return;seek(f);if(again)v.play().catch(()=>{})};v.src=path;
+}
+function play(){if(v.paused){if(v.ended)v.currentTime=0;v.play().catch(()=>{})}else v.pause()}
+$('tabs').onclick=e=>{let b=e.target.closest('button');if(b)change(+b.dataset.id,slow,wide,0,true)};
+$('jumps').onclick=e=>{let b=e.target.closest('button');if(b)seek(+b.dataset.t)};
+$('normal').onclick=()=>change(index,false,wide);$('slow').onclick=()=>change(index,true,wide);$('wide').onclick=()=>change(index,slow,!wide);
+$('play').onclick=v.onclick=play;$('prev').onclick=()=>seek(frame()-tick());$('next').onclick=()=>seek(frame()+tick());
+$('loop').onclick=()=>{v.loop=!v.loop;$('loop').setAttribute('aria-pressed',v.loop);$('loop').textContent=v.loop?'单段循环':'顺序连播'};
+v.onended=()=>{if(!v.loop)change((index+1)%rows.length,slow,wide,0,true)};
+$('fs').onclick=()=>{v.controls=true;v.requestFullscreen()};document.onfullscreenchange=()=>{if(!document.fullscreenElement)v.controls=false};
+$('scrub').oninput=e=>seek(+e.target.value);
+document.onkeydown=e=>{if(e.target.tagName==='INPUT'||document.fullscreenElement)return;if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();seek(frame()+(e.key==='ArrowLeft'?-tick():tick()))}if(e.code==='Space'){e.preventDefault();play()}};
+function draw(){let f=frame();$('time').textContent=(f/180).toFixed(3)+' / '+(last()/180).toFixed(3)+' s　';$('scrub').value=f;$('play').textContent=v.paused?'播放':'暂停';requestAnimationFrame(draw)}
+change(2,false,true,0,false);draw();
+</script></html>

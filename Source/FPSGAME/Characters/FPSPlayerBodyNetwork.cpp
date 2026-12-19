@@ -104,7 +104,10 @@ void UFPSPlayerBodyComponent::SendBodyPresentation(float Delta)
             // The knife executor supplies its exact haste / hit-stop rate.
             // Finite differencing would advance a just-paused contact remotely.
             if(!FPSBodyKukriMotion::HasExecutorClock(DisplayState)&&!FPSBodyHighlandMotion::IsSweep(DisplayState.ActionVariant)&&!ChainSlashMotion::IsVariant(DisplayState.ActionVariant)&&!LeapStrike::IsBodyVariant(DisplayState.ActionVariant)&&!ShadowStep::IsBodyVariant(DisplayState.ActionVariant)&&DisplayState.Action!=EFPSBodyAction::Consume
-                &&!FPSBodyWarhammerMotion::UsesQuickMeleeWrists(DisplayState))
+                &&!FPSBodyWarhammerMotion::UsesQuickMeleeWrists(DisplayState)
+                &&!(DisplayState.Action==EFPSBodyAction::GunBash &&
+                   (DisplayState.ActionVariant==TEXT("PistolBash") || DisplayState.ActionVariant==TEXT("PistolBashRight") ||
+                    DisplayState.ActionVariant==TEXT("PistolBashLeft") || DisplayState.ActionVariant==TEXT("StaffOffhandBash"))))
                 DisplayState.ActionProgressRate=Rate(DisplayState.ActionProgress,P.ActionProgress,Delta);
             if(DisplayState.Action==EFPSBodyAction::Cast&&DisplayState.Contacts.Channel!=TEXT("StaffCast"))
                 DisplayState.CastPalmProgressRate=Rate(DisplayState.ReleaseFraction,P.ReleaseFraction,Delta);

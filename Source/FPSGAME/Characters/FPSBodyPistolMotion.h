@@ -30,7 +30,8 @@ inline bool IsPistolChannel(FName Channel)
 inline bool IsRightSingle(const FFPSBodyState& State)
 {
     return State.Family==TEXT("Pistol")&&!State.bDual&&!State.bOffhandPistol&&State.OffhandInstance.IsEmpty()
-        &&LonePistolTwoHandAssets::Supports(State.Weapon);
+        // DE50 has a dedicated right-hand source and no mirrored two-hand rig.
+        &&(State.Weapon==TEXT("ue_desert_eagle") || LonePistolTwoHandAssets::Supports(State.Weapon));
 }
 inline bool HasRightSupport(const FFPSBodyState& State)
 {

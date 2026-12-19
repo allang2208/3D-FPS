@@ -1,0 +1,413 @@
+{
+  "previous": "4a68871f5efbd11d744eaa11829c06935555138d",
+  "code": {
+    "consumer": 23,
+    "split": 92,
+    "targets": {
+      "FPSGAMECharacterAssetsAudio.cpp": 1,
+      "FPSGAMECharacterFiring.cpp": 6,
+      "FPSGAMECharacterInitialization.cpp": 5,
+      "FPSGAMECharacterInput.cpp": 3,
+      "FPSPlayerBodyGunEffects.cpp": 4,
+      "ColdSteelPlayerHitSettlement.cpp": 1,
+      "ColdSteelPlayerHitValidation.cpp": 1,
+      "ColdSteelPlayerState.cpp": 1,
+      "ColdSteelPlayerState.h": 1,
+      "WeaponMagazineDrop.cpp": 2,
+      "WeaponOwnershipPreloadSubsystem.cpp": 11,
+      "FPSModularOutfitComponent.cpp": 2,
+      "FPSPlayerBodyActions.cpp": 2,
+      "QuickCombatPresentation.cpp": 3,
+      "FPSGAMECharacterWeaponState.cpp": 6,
+      "FPSGunplayAnimInstance.cpp": 9,
+      "PistolFieldCapture.inl": 2,
+      "FPSGAMECharacterActionPose.cpp": 7,
+      "FPSGAMECharacterReloadInput.cpp": 2,
+      "FPSGunplayAnimInstance.h": 3,
+      "FPSGAMECharacterViewmodel.cpp": 3,
+      "FPSGAMECharacter.cpp": 4,
+      "FPSGAMECharacterPistolLocomotion.cpp": 3,
+      "FPSGAMECharacterJumpPose.cpp": 2,
+      "FPSGAMERifleSprintAudit.cpp": 2,
+      "ColdSteelWeaponIcons.cpp": 2,
+      "OffhandShieldPistolBrace.h": 2,
+      "FPSGAMEPlayerController.cpp": 1,
+      "FPSGAMECharacterCamera.cpp": 2,
+      "GunsmithSystem.cpp": 1,
+      "ColdSteelIconResources.cpp": 1,
+      "ShotgunAttachmentAuditCommandlet.cpp": 2,
+      "FPSPlayerBodyCamera.cpp": 1,
+      "PistolDualWieldCombat.cpp": 1,
+      "PistolDualWieldComponent.cpp": 1,
+      "PistolDualWieldComponent.h": 1,
+      "PistolDualEquipment.cpp": 1,
+      "PistolMeleePair.cpp": 1,
+      "QuickCombatContact.cpp": 1,
+      "OffhandKukriComponent.cpp": 1,
+      "OffhandKukriComponent.h": 1,
+      "OffhandKukriStrike.cpp": 1,
+      "SpellbookPistolSupport.cpp": 1,
+      "SpellbookComponent.h": 1,
+      "SpellbookComponent.cpp": 1,
+      "FPSQuickCombatComponent.cpp": 1,
+      "FPSQuickCombatComponent.h": 1,
+      "PistolThirdPersonReview.cpp": 1,
+      "PistolPairPlaybackReview.inl": 1,
+      "SinglePistolSprintReview.h": 1
+    }
+  },
+  "catalog": {
+    "items": [
+      "",
+      [
+        "ue_m1911",
+        "ue_desert_eagle",
+        "ammo_50ae"
+      ]
+    ],
+    "ammo_types": [
+      "types",
+      [
+        "ammo_50ae"
+      ]
+    ],
+    "ammo-crafting-recipes": [
+      "recipes",
+      [
+        "craft_ammo_50ae"
+      ]
+    ],
+    "gun-assembly": [
+      "recipes",
+      [
+        "assemble_m1911",
+        "assemble_desert_eagle"
+      ]
+    ],
+    "combat-weapon-formulas": [
+      "",
+      [
+        "ue_desert_eagle"
+      ]
+    ],
+    "gunsmith": [
+      "weapons",
+      [
+        "ue_m1911",
+        "ue_pit_viper2011",
+        "ue_desert_eagle"
+      ]
+    ],
+    "jason": [
+      "/Game/Weapons/PistolFamily/R3/M1911/Single/SK_N9_Manny.SK_N9_Manny",
+      "/Game/Weapons/PistolFamily/R3/M1911/Left/SK_N9_Manny.SK_N9_Manny",
+      "/Game/Weapons/DesertEagle/R13/Single/SK_DE50_Manny.SK_DE50_Manny",
+      "/Game/Weapons/G18/X13_R2_20261218/Single/SK_G18_Manny.SK_G18_Manny",
+      "/Game/Weapons/G18/X13_R2_20261218/Left/SK_G18_Manny.SK_G18_Manny",
+      "/Game/Weapons/G18/X13_R2_20261218/Dual/r/SK_Dual_G18_r.SK_Dual_G18_r",
+      "/Game/Weapons/G18/X13_R2_20261218/Dual/l/SK_Dual_G18_l.SK_Dual_G18_l",
+      "/Game/Weapons/PitViper2011/PairSprintV5_20261218/SK_Dual_PitViper2011_r.SK_Dual_PitViper2011_r",
+      "/Game/Weapons/PitViper2011/Mixed20261218/SK_Dual_PitViper2011_l.SK_Dual_PitViper2011_l",
+      "/Game/Weapons/PistolFamily/R3/M1911/r/SK_Dual_N9_r.SK_Dual_N9_r",
+      "/Game/Weapons/PistolFamily/R3/M1911/l/SK_Dual_N9_l.SK_Dual_N9_l",
+      "/Game/Weapons/PistolFamily/R3/DesertEagle/r/SK_Dual_DE50_r.SK_Dual_DE50_r",
+      "/Game/Weapons/PistolFamily/R3/DesertEagle/l/SK_Dual_DE50_l.SK_Dual_DE50_l"
+    ],
+    "kaitlin": [
+      "/Game/Weapons/PistolFamily/R3/M1911/Single/SK_N9_Manny.SK_N9_Manny",
+      "/Game/Weapons/PistolFamily/R3/M1911/Left/SK_N9_Manny.SK_N9_Manny",
+      "/Game/Weapons/DesertEagle/R13/Single/SK_DE50_Manny.SK_DE50_Manny",
+      "/Game/Weapons/G18/X13_R2_20261218/Single/SK_G18_Manny.SK_G18_Manny",
+      "/Game/Weapons/G18/X13_R2_20261218/Left/SK_G18_Manny.SK_G18_Manny",
+      "/Game/Weapons/G18/X13_R2_20261218/Dual/r/SK_Dual_G18_r.SK_Dual_G18_r",
+      "/Game/Weapons/G18/X13_R2_20261218/Dual/l/SK_Dual_G18_l.SK_Dual_G18_l",
+      "/Game/Weapons/PitViper2011/PairSprintV5_20261218/SK_Dual_PitViper2011_r.SK_Dual_PitViper2011_r",
+      "/Game/Weapons/PitViper2011/Mixed20261218/SK_Dual_PitViper2011_l.SK_Dual_PitViper2011_l",
+      "/Game/Weapons/PistolFamily/R3/M1911/r/SK_Dual_N9_r.SK_Dual_N9_r",
+      "/Game/Weapons/PistolFamily/R3/M1911/l/SK_Dual_N9_l.SK_Dual_N9_l",
+      "/Game/Weapons/PistolFamily/R3/DesertEagle/r/SK_Dual_DE50_r.SK_Dual_DE50_r",
+      "/Game/Weapons/PistolFamily/R3/DesertEagle/l/SK_Dual_DE50_l.SK_Dual_DE50_l"
+    ],
+    "cook": [
+      "+DirectoriesToAlwaysCook=(Path=\"/Game/Weapons/PairSprintV5_20261218\")",
+      "+DirectoriesToAlwaysCook=(Path=\"/Game/Weapons/DesertEagle/R12\")",
+      "+DirectoriesToAlwaysCook=(Path=\"/Game/Weapons/DesertEagle/R13/Single\")",
+      "+DirectoriesToAlwaysCook=(Path=\"/Game/Weapons/DesertEagle/QuickMelee_20261218\")",
+      "+DirectoriesToAlwaysCook=(Path=\"/Game/Weapons/PistolFamily/R3\")",
+      "+DirectoriesToAlwaysCook=(Path=\"/Game/Weapons/PistolTactical20261218\")",
+      "+DirectoriesToAlwaysCook=(Path=\"/Game/Weapons/NightjarN9/R5/Single/Animations\")",
+      "+DirectoriesToAlwaysCook=(Path=\"/Game/Weapons/NightjarN9/R5/Audio\")",
+      "+DirectoriesToAlwaysCook=(Path=\"/Game/Weapons/NightjarN9/R5/Assembly\")"
+    ]
+  },
+  "archive": {
+    "count": 15221,
+    "size": 71232393253,
+    "sha256_verified": true,
+    "by_volume": {
+      "D": [
+        6836,
+        50002503368
+      ],
+      "F": [
+        8385,
+        21229889885
+      ]
+    },
+    "reason": {
+      "intermediate": [
+        2580,
+        8003385790
+      ],
+      "bake_cache": [
+        73,
+        19120352991
+      ],
+      "review": [
+        8001,
+        14891948710
+      ],
+      "duplicate_export": [
+        479,
+        14540493898
+      ],
+      "host_scratch": [
+        231,
+        91567588
+      ],
+      "host_copy": [
+        3747,
+        13977395790
+      ],
+      "host_recoverable": [
+        41,
+        604697829
+      ],
+      "log": [
+        36,
+        80406
+      ],
+      "unused_capture": [
+        2,
+        8385
+      ],
+      "scratch": [
+        30,
+        498610
+      ],
+      "duplicate_member": [
+        1,
+        1963256
+      ]
+    },
+    "types": {
+      ".nbc": [
+        37,
+        2900818
+      ],
+      ".nbi": [
+        27,
+        58910
+      ],
+      ".pyc": [
+        32,
+        377614
+      ],
+      ".npy": [
+        39,
+        13494249808
+      ],
+      ".log": [
+        895,
+        90276737
+      ],
+      ".png": [
+        6304,
+        6525170951
+      ],
+      ".blend": [
+        38,
+        12392320681
+      ],
+      ".fbx": [
+        452,
+        4024517680
+      ],
+      ".jpg": [
+        610,
+        169889719
+      ],
+      ".mp4": [
+        727,
+        6166191145
+      ],
+      ".gif": [
+        86,
+        1398737196
+      ],
+      ".txt": [
+        83,
+        19252928
+      ],
+      ".npz": [
+        18,
+        668381688
+      ],
+      ".pc2": [
+        5,
+        3081377032
+      ],
+      ".html": [
+        21,
+        372875
+      ],
+      ".csv": [
+        34,
+        551832
+      ],
+      ".raw": [
+        10,
+        1232400928
+      ],
+      ".obj": [
+        201,
+        1298950476
+      ],
+      ".blend1": [
+        9,
+        500298275
+      ],
+      ".wav": [
+        42,
+        585349048
+      ],
+      ".in": [
+        30,
+        0
+      ],
+      ".list": [
+        30,
+        0
+      ],
+      ".pth": [
+        30,
+        3240
+      ],
+      ".ush": [
+        61,
+        1100994
+      ],
+      ".sav": [
+        14,
+        274317
+      ],
+      ".sha1": [
+        14,
+        560
+      ],
+      ".rsp": [
+        205,
+        1776427
+      ],
+      ".dll": [
+        34,
+        688911888
+      ],
+      ".pdb": [
+        6,
+        3928244224
+      ],
+      ".tmp": [
+        1,
+        973089
+      ],
+      ".ttc": [
+        1,
+        19704352
+      ],
+      ".udd": [
+        1122,
+        335071668
+      ],
+      ".dat": [
+        12,
+        974848
+      ],
+      ".uproject": [
+        25,
+        12454
+      ],
+      ".lib": [
+        1,
+        15638342
+      ],
+      ".modules": [
+        10,
+        1336
+      ],
+      ".json": [
+        92,
+        597973
+      ],
+      ".ini": [
+        17,
+        353335
+      ],
+      ".uplugin": [
+        14,
+        11328
+      ],
+      ".usf": [
+        3,
+        12695
+      ],
+      ".runtime-xml": [
+        1,
+        67867
+      ],
+      ".dmp": [
+        1,
+        748060
+      ],
+      ".md": [
+        11,
+        33410
+      ],
+      ".uasset": [
+        3788,
+        14582093619
+      ],
+      "": [
+        18,
+        1757861
+      ],
+      ".lua": [
+        1,
+        4998
+      ],
+      ".ps1": [
+        1,
+        3387
+      ],
+      ".py": [
+        4,
+        97371
+      ],
+      ".pyd": [
+        2,
+        180224
+      ],
+      ".pyi": [
+        1,
+        153789
+      ],
+      ".mdl": [
+        1,
+        1963256
+      ]
+    },
+    "sha256": "33dda677de614f54bae3d4cc2a1139939b4fb126249906295f77178338814639"
+  },
+  "build_scope": "local FPSGAMEEditor 20261219-142325, not the Git overlay",
+  "network_tested": false
+}

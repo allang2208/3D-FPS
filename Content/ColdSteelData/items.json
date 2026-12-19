@@ -3938,10 +3938,10 @@
   },
   "ue_m1911": {
     "id": "ue_m1911",
-    "fire_sound": "/Game/Weapons/M1911/Integrated20260913/Audio/S_M1911_Fire.S_M1911_Fire",
+    "fire_sound": "/Game/Weapons/NightjarN9/R5/Audio/S_N9_Fire.S_N9_Fire",
     "name": "M1911",
-    "icon": "Icons/ue_m1911.png",
-    "ue_icon": "Icons/ue_m1911.png",
+    "icon": "Icons/ue_nightjar_n9.png",
+    "ue_icon": "Icons/ue_nightjar_n9.png",
     "category": "weapon",
     "weaponType": "pistol",
     "rangedType": "pistol",
@@ -3963,7 +3963,8 @@
         "name": "弹匣容量",
         "value": "7"
       }
-    ]
+    ],
+    "gunsmith_base_mag": 7
   },
   "ammo_45acp": {
     "category": "material",
@@ -12269,5 +12270,47 @@
         "value": "枪托"
       }
     ]
+  },
+  "ue_desert_eagle": {
+    "id": "ue_desert_eagle",
+    "name": ".50 Desert Eagle",
+    "fire_sound": "/Game/Weapons/DesertEagle/R12/Audio/S_DE50_Fire.S_DE50_Fire",
+    "icon": "Icons/ue_desert_eagle.png",
+    "ue_icon": "Icons/ue_desert_eagle.png",
+    "category": "weapon",
+    "weaponType": "pistol",
+    "rangedType": "pistol",
+    "weaponTypeTag": "手枪",
+    "equipSlot": "weapon",
+    "isTwoHanded": false,
+    "stack_max": 1,
+    "grid_w": 3,
+    "grid_h": 2,
+    "type": "武器",
+    "desc": "沙漠之鹰系列的大口径半自动手枪。长枪管与厚重套筒配上黑色菱纹握把，每匣装填七发 .50 AE。单发威力高，连续开火时枪口上跳明显，适合在中近距离等准星回稳后逐发点射。",
+    "innate_armor_penetration": 0.25,
+    "gunsmith_base_mag": 7,
+    "stats": [
+      {
+        "name": "物理攻击",
+        "value": "74"
+      },
+      {
+        "name": "弹匣容量",
+        "value": "7"
+      }
+    ]
+  },
+  "ammo_50ae": {
+    "category": "material",
+    "desc": "沙漠之鹰使用的 .50 AE 标准弹，自动收入弹药袋。",
+    "icon": "",
+    "icon_fallback": "▥",
+    "id": "ammo_50ae",
+    "name": ".50 AE FMJ",
+    "rarity": "common",
+    "stack_max": 999,
+    "type": "弹药",
+    "ue_icon": ""
   }
 }

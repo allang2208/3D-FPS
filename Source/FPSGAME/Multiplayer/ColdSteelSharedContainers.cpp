@@ -26,7 +26,7 @@ bool MigrateChangedFootprints(TArray<FColdSteelItem>& Items,int32& Pages,bool& C
     for(int32 N=0;N<Items.Num();++N)
     {
         auto& Item=Items[N];
-        if(Item.Definition!=TEXT("alchemy_compound_stabilizer")&&Item.Definition!=TEXT("ue_tactical_magazine_belt")
+        if(Item.Definition!=TEXT("ue_nightjar_n9")&&Item.Definition!=TEXT("alchemy_compound_stabilizer")&&Item.Definition!=TEXT("ue_tactical_magazine_belt")
             &&Item.Definition!=TEXT("ue_melee_combat_belt")&&Item.Definition!=TEXT("ue_arcane_conduit_belt"))continue;
         bool ItemChanged=false;
         if(!MigrateAuthoredItemFootprint(Item,ItemChanged,Reason))return false;

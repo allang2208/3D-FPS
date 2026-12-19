@@ -168,6 +168,7 @@ void AColdSteelPlayerState::Tick(float DeltaSeconds)
             ShadowModel->TickRuntime(DeltaSeconds, Pawn);
         TickSuper90Authority(DeltaSeconds);
         TickPistolAuthority();
+        if(bPistolShotReceiptDue)SendPistolAmmo();
         RefreshGunReserveMode();
         TickSwordUppercut();
         TickShadowStep();

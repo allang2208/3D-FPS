@@ -122,6 +122,11 @@ bool UColdSteelStatusModel::SanitizeNetworkItem(FColdSteelItem& Item) const
     // Guest uploads are not a trusted item factory. Every instance must be
     // representable by this host's catalog, and catalogue-owned numeric fields
     // are clamped here before any game rule reads Data.
+    if(Item.Definition==TEXT("ue_nightjar_n9"))
+    {
+        bool Converted=false;FString Why;
+        if(!ColdSteelInventory::MigrateAuthoredItemFootprint(Item,Converted,Why))return false;
+    }
     Item.Definition=ColdSteelStaff::CanonicalDefinition(Item.Definition);
     // Stage 1 Wildlife Loot Consolidation: canonicalize any unmigrated legacy guest item IDs.
     {

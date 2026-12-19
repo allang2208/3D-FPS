@@ -94,7 +94,7 @@ void UPistolDualWieldComponent::TryFire(int32 Index)
     Profile->SyncDualPistolAmmoOnly();
     ++Player->ShotsFired;Player->LastShotWorldTime=Now;
     if(!Player->HasAuthority())if(auto* PS=Player->GetPlayerState<AColdSteelPlayerState>())
-        PS->RequestPistolShot(uint32(Player->ShotsFired),H.Item.InstanceId,Profile->Snapshot().ActiveWeaponSlot,1);
+        PS->RequestPistolShot(uint32(Player->ShotsFired),H.Item.InstanceId,Profile->ProfileView().ActiveWeaponSlot,1);
     auto Shot=ColdSteelSkills::Snapshot(Player,&H.Item,true);
     const auto Effects=ColdSteelCombat::Snapshot(Player,&H.Item);
     if(MuzzleBlocked)
@@ -428,5 +428,14 @@ bool UPistolDualWieldComponent::ReleaseReloadCases(int32 Index,float ReleaseSour
     Pose(Index,0.f);
     H.Mesh->TickAnimation(0.f,false);
     H.Mesh->RefreshBoneTransforms();
+    return true;
+}
+
+bool UPistolDualWieldComponent::ClaimWorldMagazineDrop(int32 Index,const FString& Instance)
+{
+    if(!bActive || Index<FirstHand() || !Hands.IsValidIndex(Index))return false;
+    auto& H=Hands[Index];
+    if(!H.Reloading || H.MagazineDropped || H.Item.InstanceId!=Instance)return false;
+    H.MagazineDropped=true;
     return true;
 }

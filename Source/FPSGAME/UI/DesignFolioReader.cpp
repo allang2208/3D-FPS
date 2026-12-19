@@ -59,7 +59,7 @@ namespace DesignFolio
         { ESection::Sniper, TEXT("Snipers"),
             { TEXT("ue_svd"), TEXT("ue_svch"), TEXT("ue_m24") } },
         { ESection::Pistol, TEXT("Pistols"),
-            { TEXT("ue_m1911"), TEXT("ue_g18"), TEXT("ue_pit_viper2011"),
+            { TEXT("ue_m1911"), TEXT("ue_g18"), TEXT("ue_pit_viper2011"), TEXT("ue_desert_eagle"),
               TEXT("ue_dan_wesson715"), TEXT("ue_rsh12") } },
         { ESection::Shotgun, TEXT("Shotguns"),
             { TEXT("ue_super90"), TEXT("ue_m870"), TEXT("ue_saiga12k") } },

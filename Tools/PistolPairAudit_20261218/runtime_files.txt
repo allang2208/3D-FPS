@@ -1,0 +1,11 @@
+Weapons/PistolDualWieldComponent.cpp
+Weapons/PistolDualEquipment.cpp
+Weapons/PistolDualWieldCombat.cpp
+Weapons/PistolDualWieldComponent.h
+Weapons/PistolThirdPersonReview.cpp
+Weapons/PistolPairPlaybackReview.inl
+Weapons/WeaponOwnershipPreloadSubsystem.cpp
+Weapons/G18WeaponAssets.h
+Weapons/FPSGunplayAnimInstance.cpp
+FPSGAMEPlayerController.cpp
+FPSGAMECharacter.cpp

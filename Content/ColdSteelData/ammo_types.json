@@ -402,6 +402,21 @@
       "allow_infinite_reserve": true,
       "damage_multiplier": 1.0,
       "physical_armor_penetration": 0.0
+    },
+    {
+      "id": "ammo_50ae",
+      "group": "ammo_50ae",
+      "group_name": ".50 AE",
+      "name": "FMJ",
+      "tier_name": "绿阶",
+      "tier_color": "#4CAA70",
+      "description": "沙漠之鹰的标准弹种。",
+      "icon": "",
+      "order": 36,
+      "enabled": true,
+      "allow_infinite_reserve": true,
+      "damage_multiplier": 1.0,
+      "physical_armor_penetration": 0.0
     }
   ]
 }

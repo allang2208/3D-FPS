@@ -396,7 +396,9 @@ void AFPSGAMECharacter::SpawnDroppedMagazineFromComponent(
 
 void AFPSGAMECharacter::UpdateUniversalMagazineDrop()
 {
-    if (!IsReloading() || bReloadCycleOnly || !bInventoryWeaponReady || IsLoneOffhandPistol())
+    // IsReloading() also reports either independent hand. Never sample the
+    // dormant single-gun clock while the dual component owns both releases.
+    if (HasOffhandPistol() || !IsReloading() || bReloadCycleOnly || !bInventoryWeaponReady || IsLoneOffhandPistol())
     {
         bMagazineDroppedThisReload = false;
         return;
@@ -405,6 +407,9 @@ void AFPSGAMECharacter::UpdateUniversalMagazineDrop()
     {
         return;
     }
+    // These two-hand clips retain the outgoing magazine. This matches the
+    // world presentation even if the player changes camera mid-reload.
+    if (IsPitViperWeapon() || (IsDesertEagleWeapon() && !bPendingEmptyReload))return;
     // Single/dual 3rd-person pistol drops are owned by FPSPlayerBodyPistolMagazine; prevent duplicate in 3P view.
     if (IsPistolWeapon())
     {

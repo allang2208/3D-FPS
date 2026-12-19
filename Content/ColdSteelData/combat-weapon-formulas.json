@@ -644,5 +644,22 @@
         "perEnhance": 0.28
       }
     ]
+  },
+  "ue_desert_eagle": {
+    "source": "DE50_R12_20261217",
+    "base": 38.5,
+    "enhanceFlat": 1.85,
+    "attrs": [
+      {
+        "key": "dex",
+        "base": 1.65,
+        "perEnhance": 0.21
+      },
+      {
+        "key": "wis",
+        "base": 1.1,
+        "perEnhance": 0.14
+      }
+    ]
   }
 }

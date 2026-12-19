@@ -1,0 +1,9 @@
+Weapons/FPSGAMECharacterJumpPose.cpp
+Weapons/PistolDualWieldComponent.cpp
+Weapons/FPSGunplayAnimInstance.h
+FPSGAMECharacterActionPose.cpp
+FPSGAMECharacterInitialization.cpp
+Weapons/WeaponOwnershipPreloadSubsystem.cpp
+Weapons/PistolAirCarry.h
+Weapons/PistolAirCarry.cpp
+Weapons/G18AirMotion.inl

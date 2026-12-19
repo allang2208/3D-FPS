@@ -1,0 +1,6 @@
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0,str(_Path(__file__).parent))
+from setup8 import load7
+_sys.path.insert(0,str(_Path(__file__).parent))
+load7('master.py',globals(),[["R7","R8"],["'reload':'Reload'","'reload':'Reload','fire':'Fire'"],["'reload':'reload P0'","'reload':'reload P0','fire':'fire P0'"],["a['Clock']='1:1 • %d @ 30 Hz, %d @ 180 Hz' % ((N-1)//6+1,N)","a['Clock']=('36 @ 30 Hz, SWEP 50/30, 127 @ 180 Hz' if name=='fire' else '154 @ 30 Hz, 919 @ 180 Hz')"],["shape_pass()\nfor txt","shape_pass()\nif name=='fire':\n    tr=np.load(folder/'trigger.npz')\n    ob=bpy.data.objects['DE50X_Display']\n    if not ob.data.shape_keys:ob.shape_key_add(name='Basis')\n    key=ob.shape_key_add(name='R8_Trigger',from_mix=False)\n    coord=np.array(json.loads((target/'Target.json').read_text(encoding='utf8'))['body_actor_local']['Display'])\n    for j,idx in enumerate(tr['ids']):\n        vert=key.data[int(idx)]\n        if np.linalg.norm(np.asarray(vert.co)-(coord[:3,:3]@tr['start'][j]+coord[:3,3]))>1.e-3:raise ValueError('Unexpected display vertex')\n        vert.co=coord[:3,:3]@(tr['start'][j]+tr['delta'][j])+coord[:3,3]\n    action,bg=animate(ob.data.shape_keys,'R8_Trigger_Fire','Trigger from MDL')\n    addcurve(bg,key.path_from_id('value'),0,t,tr['track'])\nfor txt"]])

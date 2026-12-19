@@ -37,10 +37,15 @@ inline FReloadSample Reload(const FFPSBodyState& State)
         if(Hand.bRevolver){Begin=.30f;End=.68f;}
         else if(Hand.ReloadSourceLength>0.f)
         {
-            // Ordinary/empty reloads share the magazine contact keys. Mapping
-            // by total duration shifted the empty reload's insert past the hand.
-            Begin=FPSBodyPistolMagazineTiming::Appear/Hand.ReloadSourceLength;
-            End=FPSBodyPistolMagazineTiming::Seat/Hand.ReloadSourceLength;
+            // The independent controller clears the global reload action. Its own
+            // start count remains stable through the server's magazine receipt.
+            const bool Empty=Left ? Hand.ReloadStart==0 : State.Action==EFPSBodyAction::ReloadEmpty;
+            const auto Contacts = State.Weapon==TEXT("ue_g18")
+                ? FPSBodyPistolMagazineTiming::X13(Empty,Hand.ReloadSourceLength)
+                : FPSBodyPistolMagazineTiming::ForPose(!Left && State.Weapon==TEXT("ue_desert_eagle"),
+                    Empty,!State.bDual && (State.Weapon==TEXT("ue_m1911") || State.Weapon==TEXT("ue_pit_viper2011")) && Hand.ReloadSourceLength>2.3f);
+            Begin=Contacts.AppearTime/Hand.ReloadSourceLength;
+            End=Contacts.SeatTime/Hand.ReloadSourceLength;
         }
         if(P<Begin){Result.Phase=TEXT("Reload.Init");Result.Fraction=P/Begin;}
         else if(P<End){Result.Phase=TEXT("Reload.Loop");Result.Fraction=(P-Begin)/(End-Begin);}

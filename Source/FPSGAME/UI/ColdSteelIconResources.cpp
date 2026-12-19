@@ -1,4 +1,5 @@
 #include "../Weapons/Saiga12KAttachments.h"
+#include "ColdSteelIconGrip.h"
 #include "../Weapons/PolymerMagazine.h"
 #include "../Weapons/Saiga12KMagazineAssets.h"
 #include "../Weapons/LMG201WeaponAssets.h"
@@ -66,6 +67,8 @@
 #include "../Weapons/M1911WeaponAssets.h"
 #include "../Weapons/G18WeaponAssets.h"
 #include "../Weapons/PitViper2011WeaponAssets.h"
+#include "../Weapons/DesertEagleAssets.h"
+#include "../Weapons/NightjarAssets.h"
 #include "../Weapons/PitViper2011SICompensator.h"
 #include "../Weapons/DanWesson715WeaponAssets.h"
 #include "../Weapons/RSH12WeaponAssets.h"
@@ -212,8 +215,9 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
         else if(D==TEXT("ue_m16a2")){Add(M16WeaponAssets::MeshPath,true);Add(M16WeaponAssets::AnimationPath(TEXT("idle")),true);}
         else if(D==TEXT("ue_ash12")){Add(ASH12WeaponAssets::MeshPath,true);Add(ASH12WeaponAssets::AnimationPath(TEXT("idle")),true);}
         else if(D==PitViper2011WeaponAssets::Definition){Add(PitViper2011WeaponAssets::MeshPath,true);Add(PitViper2011WeaponAssets::AnimationPath(TEXT("idle")),true);}
+        else if(D==DesertEagleAssets::Definition){Add(DesertEagleAssets::MeshPath,true);Add(DesertEagleAssets::AnimationPath(TEXT("idle")),true);}
+        else if(D==NightjarAssets::Definition){Add(NightjarAssets::MeshPath,true);Add(NightjarAssets::AnimationPath(TEXT("idle")),true);}
         else if(D==G18WeaponAssets::Definition){Add(G18WeaponAssets::MeshPath,true);Add(G18WeaponAssets::AnimationPath(TEXT("idle")),true);}
-        else if(D==TEXT("ue_m1911")){Add(TEXT("/Game/Weapons/M1911/RearFinish20260913/SK_M1911_Manny"),true);Add(M1911WeaponAssets::AnimationPath(TEXT("idle")),true);}
         else if(D==RSH12WeaponAssets::Definition){Add(RSH12WeaponAssets::MeshPath,true);Add(RSH12WeaponAssets::AnimationPath(TEXT("idle")),true);Add(RSH12WeaponAssets::ProfilePath,true);}
         else if(D==TEXT("ue_dan_wesson715")){Add(DanWesson715WeaponAssets::MeshPath,true);Add(DanWesson715WeaponAssets::AnimationPath(TEXT("idle")),true);}
         else if(D==TEXT("ue_qbz191"))
@@ -685,7 +689,8 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
 
             if(Part.Key==TEXT("reargrip")&&PistolGripSurface::IsPart(Key))
             {
-                const auto* GripWeapon=GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Weapon(D);
+                FGunsmithWeapon CatalogWeapon;
+                const auto* GripWeapon=ColdSteelIconGrip::Resolve(GetGameInstance(),bCatalogExport,D,Key,CatalogWeapon);
                 Add(PistolGripSurface::MeshPath(GripWeapon,Key),true);
                 Add(PistolGripSurface::MaterialPath(Key,GripWeapon),true);
                 continue;

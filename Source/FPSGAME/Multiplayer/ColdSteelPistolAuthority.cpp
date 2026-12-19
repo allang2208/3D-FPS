@@ -1,4 +1,5 @@
 #include "ColdSteelPlayerState.h"
+#include "../Weapons/PistolFamilyR3.h"
 #include "PistolAmmoHelpers.h"
 #include "../FPSGAMECharacter.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -10,6 +11,7 @@
 #include "../Weapons/DanWesson715WeaponAssets.h"
 #include "../Weapons/RSH12WeaponAssets.h"
 #include "../Weapons/DualPistolReloadTiming.h"
+#include "../Weapons/G18WeaponAssets.h"
 #include "../Skills/ColdSteelSkillRules.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "Animation/AnimSequence.h"
@@ -66,6 +68,9 @@ void AColdSteelPlayerState::ServerPistolReload_Implementation(uint32 Serial,cons
     if(R.Capacity<=0||(!R.CycleOnly&&R.Count<=0)){Reject();return;}
     const bool Lone=R.Side==1&&!Main;
     const bool DualClock=R.DualExecutor&&!Lone;
+    const bool X13=Gun->Definition==G18WeaponAssets::Definition;
+    const bool Family=PistolFamilyR3::Supported(*Gun->Definition);
+    const bool FamilyOneArm=R.DualExecutor && Family && !(Lone && PistolFamilyR3::UsesN9(*Gun->Definition));
     const int32 ClipCount=R.CycleOnly?1:R.Count;
     const int32 Start=R.Empty?0:Gun->Magazine;
     const FString ClipRole=!R.Revolver?(R.Empty?TEXT("reload_empty"):TEXT("reload")):
@@ -82,9 +87,12 @@ void AColdSteelPlayerState::ServerPistolReload_Implementation(uint32 Serial,cons
     const float Modified=float(ColdSteelWeaponStats::Reload(Gun,ShadowModel,R.Empty?Stats.EmptyReload:Stats.Reload));
     const float Base=R.Loader&&(!R.DualExecutor||Gun->Definition==TEXT("ue_rsh12"))?3.85f:
         float(R.Empty?Definition->Base.EmptyReload:Definition->Base.Reload);
-    const float SourceRate=FMath::Max(.01f,Base)/FMath::Max(.05f,Modified*(DualClock?DualPistolReload::TimeScale:1.f))*SourceLength/FMath::Max(.01f,ClipLength);
-    const auto Stages=WeaponReloadStages::ForWeapon(Gun->Definition,R.Empty,false,R.Revolver&&!R.Loader,ClipCount);
-    const auto Linear=[&](float Source){return DualClock?DualPistolReloadTiming::LinearSourceTime(Source,R.Revolver,R.Loader):Source;};
+    if(R.DualExecutor && Family && !FamilyOneArm)SourceLength=ClipLength;
+    if(X13)SourceLength=ClipLength=G18WeaponAssets::SourceLength(R.Empty,Parts.FindRef(TEXT("magazine")));
+    const float SourceRate=FMath::Max(.01f,X13||(R.DualExecutor&&Family)?ClipLength:Base)/FMath::Max(.05f,Modified*(DualClock?DualPistolReload::TimeScale:1.f))*SourceLength/FMath::Max(.01f,ClipLength);
+    const auto Stages=X13?G18WeaponAssets::Contacts(R.Empty,SourceLength).Stages:FamilyOneArm?WeaponReloadStages::OneArmPistol(R.Empty):
+        WeaponReloadStages::ForWeapon(Gun->Definition,R.Empty,false,R.Revolver&&!R.Loader,ClipCount);
+    const auto Linear=[&](float Source){return (DualClock||FamilyOneArm)?DualPistolReloadTiming::LinearSourceTime(Source,R.Revolver,R.Loader):Source;};
     const float LinearStart=R.CycleOnly?Linear(Stages.CycleBegin):0.f;
     const auto Seconds=[&](float Source){return FMath::Max(0.f,(Linear(Source)-LinearStart)/SourceRate);};
     R.Duration=Seconds(SourceLength);R.ReadyAt=Seconds(Stages.Ready);
@@ -215,6 +223,8 @@ void AColdSteelPlayerState::StopPistolAuthority()
 {
     for(auto& Pair:PistolReloads)Pair.Value.Active=false;
     PistolReloads.Reset();PistolProcessedShot=0;
+    bPistolShotReceiptDue=false;NextPistolShotPrune=0.;
+    RegisteredPistolShots.Reset();
 }
 
 void AColdSteelPlayerState::PistolCowboyReload()

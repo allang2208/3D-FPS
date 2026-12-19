@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "NightjarAssets.h"
 #include "TacticalSuppressorAssets.h"
 
 namespace M1911WeaponAssets
@@ -16,21 +17,15 @@ namespace M1911WeaponAssets
     inline constexpr const TCHAR* ActionRoot = TEXT("/Game/Weapons/M1911/Contact20260913");
     inline constexpr const TCHAR* ReloadRoot = TEXT("/Game/Weapons/M1911/ReloadReady20260913");
     inline constexpr const TCHAR* ExtendedMagazineWetMaterials = TEXT("/Game/Weapons/M1911/ExtendedMagazine20260927/DA_M1911_ExtMagWetMaterials");
-    // 快速进战（握把砸击）作者源单发动作：WPN_root 驱动右手，0.55s，接触 0.26s。
-    // 动作表与 DanWesson715QuickCombat20260918 逐值相同；制作记录见 SourceAssets/M1911QuickCombat20260919。
-    inline constexpr const TCHAR* QuickCombatAnimationPath =
-        TEXT("/Game/Weapons/M1911/QuickCombat20260919/Animations/A_M1911_quickcombat.A_M1911_quickcombat");
+    inline constexpr const TCHAR* QuickCombatAnimationPath = TEXT("/Game/Weapons/NightjarN9/R5/Single/Animations/A_N9_quickcombat.A_N9_quickcombat");
     inline FString AnimationPath(const TCHAR* Clip)
     {
-        if (FCString::Strcmp(Clip, TEXT("inspect")) == 0 || FCString::Strcmp(Clip, TEXT("inspect_empty")) == 0)
-            return FString::Printf(TEXT("/Game/Weapons/M1911/RevolverInspect20260927/Animations/A_M1911_%s.A_M1911_%s"), Clip, Clip);
-        const bool Reload = FCString::Strcmp(Clip, TEXT("reload")) == 0 || FCString::Strcmp(Clip, TEXT("reload_empty")) == 0;
-        return FString::Printf(TEXT("%s/Animations/A_M1911_%s.A_M1911_%s"), Reload ? ReloadRoot : ActionRoot, Clip, Clip);
+        return NightjarAssets::AnimationPath(Clip);
     }
     inline FString AttachmentPath(const FString& Part)
     {
         if (Part == TEXT("ext_mag"))
-            return TEXT("/Game/Weapons/M1911/ExtendedMagazine20260927/SM_M1911_ext_mag");
+            return TEXT("/Game/Weapons/PistolFamily/R3/M1911/SM_M1911_Ext");
         if (Part == TEXT("tactical_suppressor")) return TacticalSuppressorAssets::MeshPath(TEXT("M1911"));
         if (Part == TEXT("panoramic_red_dot"))
             return TEXT("/Game/Weapons/M1911/SculptedMount20260913/Meshes/SM_M1911_") + Part;

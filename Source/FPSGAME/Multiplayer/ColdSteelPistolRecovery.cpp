@@ -13,7 +13,7 @@ void AColdSteelPlayerState::EnsurePistolAmmoIds()
 {
     if(!PistolAmmoIds.IsEmpty()||!ShadowModel)return;
     TSet<FString> Groups;
-    for(const TCHAR* Id:{TEXT("ue_m1911"),TEXT("ue_g18"),TEXT("ue_pit_viper2011"),TEXT("ue_dan_wesson715"),TEXT("ue_rsh12")})
+    for(const TCHAR* Id:{TEXT("ue_m1911"),TEXT("ue_g18"),TEXT("ue_pit_viper2011"), TEXT("ue_desert_eagle"),TEXT("ue_dan_wesson715"),TEXT("ue_rsh12")})
         Groups.Add(ShadowModel->AmmoGroupFor(ShadowModel->CreateItem(Id)));
     // Detachable magazines and pistols can share a caliber (e.g. .50).
     // Keep the existing 12g channel exclusive to the tube/box shotgun family.
@@ -35,7 +35,7 @@ bool AColdSteelPlayerState::RequestPistolReload(const FString& Instance,const FS
     auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
     if(!Model||!GetPawn()||!IsPistolServerReady(Instance)||IsPistolReloadPending(Instance))return false;
     const uint32 Serial=++PistolControlSequence;PistolPendingReloads.Add(Instance,Serial);
-    ServerPistolReload(Serial,Instance,Ammo,Model->Snapshot().ActiveWeaponSlot,GetPawn());return true;
+    ServerPistolReload(Serial,Instance,Ammo,Model->ProfileView().ActiveWeaponSlot,GetPawn());return true;
 }
 
 void AColdSteelPlayerState::CancelPistolReload(const FString& Instance)
@@ -117,6 +117,7 @@ void AColdSteelPlayerState::SendPistolAmmo(bool Cowboy)
 {
     if(!HasAuthority()||!ShadowModel)return;
     EnsurePistolAmmoIds();
+    bPistolShotReceiptDue=false;
     FPistolNetAmmoState State;State.Pawn=GetPawn();State.Revision=++PistolReceiptRevision;
     State.AmmoRevision=PistolAmmoRevision;State.AcknowledgedShot=PistolProcessedShot;
     State.GenericAck=LastGenericLaunchSequence;

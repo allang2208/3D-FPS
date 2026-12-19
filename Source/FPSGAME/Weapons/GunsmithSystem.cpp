@@ -26,6 +26,8 @@
 #include "Super90WeaponAssets.h"
 #include "Super90SpeedloaderAssets.h"
 #include "Animation/AnimSequence.h"
+#include "NightjarAssets.h"
+#include "DesertEagleAssets.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../UI/ColdSteelWeaponIcons.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
@@ -167,6 +169,20 @@ void UGunsmithSystem::Initialize(FSubsystemCollectionBase& Collection)
             W.Base.EmptyReload=DanWesson715WeaponAssets::SingleDuration(W.Base.Capacity, true);
             if(auto* Clip=LoadObject<UAnimSequence>(nullptr,*DanWesson715WeaponAssets::SingleAnimationPath(1,W.Base.Capacity-1)))W.Base.Reload=Clip->GetPlayLength();
             if(auto* Clip=LoadObject<UAnimSequence>(nullptr,*DanWesson715WeaponAssets::SingleAnimationPath(0,W.Base.Capacity)))W.Base.EmptyReload=Clip->GetPlayLength();
+        }
+        if (W.Id == NightjarAssets::Definition)
+        {
+            if (const auto* Clip=LoadObject<UAnimSequence>(nullptr,*NightjarAssets::AnimationPath(TEXT("reload"))))
+                W.Base.Reload=Clip->GetPlayLength();
+            if (const auto* Clip=LoadObject<UAnimSequence>(nullptr,*NightjarAssets::AnimationPath(TEXT("reload_empty"))))
+                W.Base.EmptyReload=Clip->GetPlayLength();
+        }
+        if (W.Id == DesertEagleAssets::Definition)
+        {
+            if (const auto* Clip = LoadObject<UAnimSequence>(nullptr, *DesertEagleAssets::AnimationPath(TEXT("reload"))))
+                W.Base.Reload = Clip->GetPlayLength();
+            if (const auto* Clip = LoadObject<UAnimSequence>(nullptr, *DesertEagleAssets::AnimationPath(TEXT("reload_empty"))))
+                W.Base.EmptyReload = Clip->GetPlayLength();
         }
         if(W.Id==TEXT("ue_m1911") || W.Id==G18WeaponAssets::Definition || W.Id==PitViper2011WeaponAssets::Definition)
         {

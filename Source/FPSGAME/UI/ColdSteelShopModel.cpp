@@ -116,7 +116,7 @@ constexpr FColdSteelMenuOffer BakerMenu[] = {
 };
 
 constexpr FColdSteelMenuOffer GunshopStock[] = {
-    {TEXT("ue_m1911"), 1650}, {TEXT("ue_super90"), 3200},
+    {TEXT("ue_m1911"), 1650}, {TEXT("ue_desert_eagle"), 4250}, {TEXT("ue_super90"), 3200},
     {TEXT("ue_akm"), 4000}, {TEXT("ue_m16a2"), 4400}
 };
 

@@ -90,9 +90,9 @@ void AFPSGAMECharacter::BeginOffhandReloadReturnIfReady(float SourceTime)
 {
     // AdvanceReloadStages calls this only after any required cycle is completed.
     if(OffhandReload.Phase!=EOffhandReloadPhase::Reload||OffhandReload.bWaitForReloadEnd||OffhandReload.bEarlyReturn||!bReloadAmmoCommitted)return;
-    // M1911/G18/Pit Viper share the native 120 fps magazine contacts. Normal
+    // Legacy pistols share the native 120 fps magazine contacts. Normal
     // loading must also finish the seat at 128; empty loading keeps slide release.
-    const float Release=bUseM1911&&!bPendingEmptyReload?FMath::Max(ReloadStages.Ready,128.f/120.f):ReloadStages.Ready;
+    const float Release=bUseM1911&&!IsG18Weapon()&&!bPendingEmptyReload?FMath::Max(ReloadStages.Ready,128.f/120.f):ReloadStages.Ready;
     if(SourceTime<Release+2.f/120.f)return;
     const double Now=GetWorld()->GetTimeSeconds();
     OffhandReload.bEarlyReturn=OffhandReload.bReturnFromReload=OffhandReload.bReloadArmExit=true;

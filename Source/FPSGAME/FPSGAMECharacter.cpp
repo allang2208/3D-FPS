@@ -109,6 +109,8 @@
 #include "Weapons/M4EnergyAccelerator.h"
 #include "Weapons/M249SideMagazine.h"
 #include "Weapons/M1911WeaponAssets.h"
+#include "Weapons/NightjarAssets.h"
+#include "Weapons/DesertEagleAssets.h"
 #include "Weapons/G18WeaponAssets.h"
 #include "Weapons/PitViper2011WeaponAssets.h"
 #include "Weapons/DanWesson715WeaponAssets.h"
@@ -212,7 +214,7 @@ namespace AKMSource
 
 namespace M1911Source
 {
-    constexpr const TCHAR* MeshPath = TEXT("/Game/Weapons/M1911/RearFinish20260913/SK_M1911_Manny.SK_M1911_Manny");
+    constexpr const TCHAR* MeshPath = TEXT("/Game/Weapons/PistolFamily/R3/M1911/Single/SK_N9_Manny.SK_N9_Manny");
     constexpr float MagazineOut = 38.f / 120.f;
     constexpr float MagazineInsert = 126.f / 120.f;
     constexpr float MagazineSeat = 128.f / 120.f;
@@ -591,12 +593,12 @@ void AFPSGAMECharacter::InitializeWeaponVisuals(bool bPresentationOnly)
     }
     if (bUseM1911)
     {
-        ViewmodelMesh = LoadObject<USkeletalMesh>(nullptr, IsPitViperWeapon() ? PitViper2011WeaponAssets::MeshPath : IsG18Weapon() ? G18WeaponAssets::MeshPath : M1911Source::MeshPath);
+        ViewmodelMesh = LoadObject<USkeletalMesh>(nullptr, IsNightjarWeapon() ? NightjarAssets::MeshPath : IsDesertEagleWeapon() ? DesertEagleAssets::MeshPath : IsPitViperWeapon() ? PitViper2011WeaponAssets::MeshPath : IsG18Weapon() ? G18WeaponAssets::MeshPath : M1911Source::MeshPath);
         bUsingM4Infima = ViewmodelMesh != nullptr; // Common Manny pose/cue clock.
         HipViewmodelLocation = PistolHipViewmodelLocation;
         ADSRearEyeDistance = 38.f;
         bPistolShotPending = false;
-        if (!bPresentationOnly) QuickCombatAnimation = LoadObject<UAnimSequence>(nullptr, IsPitViperWeapon() ? *PitViper2011WeaponAssets::AnimationPath(TEXT("quickcombat")) : IsG18Weapon() ? *G18WeaponAssets::AnimationPath(TEXT("quickcombat")) : M1911WeaponAssets::QuickCombatAnimationPath);
+        if (!bPresentationOnly) QuickCombatAnimation = LoadObject<UAnimSequence>(nullptr, IsNightjarWeapon() ? *NightjarAssets::AnimationPath(TEXT("quickcombat")) : IsDesertEagleWeapon() ? *DesertEagleAssets::AnimationPath(TEXT("quickcombat")) : IsPitViperWeapon() ? *PitViper2011WeaponAssets::AnimationPath(TEXT("quickcombat")) : IsG18Weapon() ? *G18WeaponAssets::AnimationPath(TEXT("quickcombat")) : M1911WeaponAssets::QuickCombatAnimationPath);
     }
     if (bUseDanWesson715)
     {
@@ -798,9 +800,9 @@ void AFPSGAMECharacter::InitializeWeaponVisuals(bool bPresentationOnly)
     }
     PistolIdleEmptyAnimation = bUseM1911 ? LoadAKMAnimation(TEXT("A_AKM_idle_empty")) : nullptr;
     PistolSprintAnimation = IsPistolWeapon()
-        ? LoadObject<UAnimSequence>(nullptr, *(IsPitViperWeapon() ? PitViper2011WeaponAssets::AnimationPath(TEXT("sprint")) : IsG18Weapon() ? G18WeaponAssets::AnimationPath(TEXT("sprint")) : PistolLocomotionAssets::AnimationPath(bUseDanWesson715))) : nullptr;
+        ? LoadObject<UAnimSequence>(nullptr, *(IsNightjarWeapon() ? NightjarAssets::AnimationPath(TEXT("sprint")) : IsDesertEagleWeapon() ? DesertEagleAssets::AnimationPath(TEXT("sprint")) : IsPitViperWeapon() ? PitViper2011WeaponAssets::AnimationPath(TEXT("sprint")) : IsG18Weapon() ? G18WeaponAssets::AnimationPath(TEXT("sprint")) : PistolLocomotionAssets::AnimationPath(bUseDanWesson715))) : nullptr;
     PistolSprintEmptyAnimation = bUseM1911
-        ? LoadObject<UAnimSequence>(nullptr, *(IsPitViperWeapon() ? PitViper2011WeaponAssets::AnimationPath(TEXT("sprint_empty")) : IsG18Weapon() ? G18WeaponAssets::AnimationPath(TEXT("sprint_empty")) : PistolLocomotionAssets::AnimationPath(false, true))) : nullptr;
+        ? LoadObject<UAnimSequence>(nullptr, *(IsNightjarWeapon() ? NightjarAssets::AnimationPath(TEXT("sprint_empty")) : IsDesertEagleWeapon() ? DesertEagleAssets::AnimationPath(TEXT("sprint_empty")) : IsPitViperWeapon() ? PitViper2011WeaponAssets::AnimationPath(TEXT("sprint_empty")) : IsG18Weapon() ? G18WeaponAssets::AnimationPath(TEXT("sprint_empty")) : PistolLocomotionAssets::AnimationPath(false, true))) : nullptr;
     PistolAimEmptyAnimation = bUseM1911 ? LoadAKMAnimation(TEXT("A_AKM_aim_empty")) : nullptr;
     PistolFireLastAnimation = (bUseM1911 || IsTubeShotgunWeapon()) ? LoadAKMAnimation(TEXT("A_AKM_fire_last")) : nullptr;
     PistolAimFireLastAnimation = bUseM1911 ? LoadAKMAnimation(TEXT("A_AKM_aim_fire_last")) : nullptr;
@@ -4151,6 +4153,8 @@ void AFPSGAMECharacter::SetMW19Cues(const FString& CueRole, float Rate)
 
 UAnimSequence* AFPSGAMECharacter::LoadAKMAnimation(const TCHAR* AssetName)
 {
+    if (IsNightjarWeapon()) return LoadObject<UAnimSequence>(nullptr, *NightjarAssets::AnimationPath(AssetName));
+    if (IsDesertEagleWeapon()) return LoadObject<UAnimSequence>(nullptr, *DesertEagleAssets::AnimationPath(AssetName));
     if (UsesMW19RifleMotion())
     {
         FString Clip(AssetName);
@@ -4273,6 +4277,8 @@ UAnimSequence* AFPSGAMECharacter::LoadAKMAnimation(const TCHAR* AssetName)
 
 USoundBase* AFPSGAMECharacter::LoadAKMSound(const TCHAR* AssetName)
 {
+    if (IsNightjarWeapon()) return LoadObject<USoundBase>(nullptr, *NightjarAssets::SoundPath(AssetName));
+    if (IsDesertEagleWeapon()) return LoadObject<USoundBase>(nullptr, *DesertEagleAssets::SoundPath(AssetName));
     if(bUseASH12 && AssetName)
     {
         FString Contact(AssetName);

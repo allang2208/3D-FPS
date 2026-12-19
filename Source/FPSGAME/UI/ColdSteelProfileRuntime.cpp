@@ -76,6 +76,15 @@ void RefreshWeaponTuning(FColdSteelProfile& State,const TMap<FString,FString>& D
             if(Catalog->TryGetStringField(Field,Value)&&(!Data->TryGetStringField(Field,Old)||Old!=Value))
             {Data->SetStringField(Field,Value);Changed=true;}
         }
+        if(Item.Definition==TEXT("ue_m1911"))
+        {
+            for(const TCHAR* Key:{TEXT("icon"),TEXT("ue_icon"),TEXT("fire_sound")})
+            {
+                FString Expected,Before;
+                if(Catalog->TryGetStringField(Key,Expected)&&(!Data->TryGetStringField(Key,Before)||Expected!=Before))
+                {Data->SetStringField(Key,Expected);Changed=true;}
+            }
+        }
         for(const TCHAR* Field:{TEXT("critDamageBonus"),TEXT("innate_weakpoint_percent"),TEXT("innate_armor_penetration")})
         {
             double Value=0.,Old=0.;

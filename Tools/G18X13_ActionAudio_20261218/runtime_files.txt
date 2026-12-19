@@ -1,0 +1,16 @@
+Weapons/G18WeaponAssets.h
+Weapons/PistolDualWieldComponent.cpp
+Weapons/PistolDualWieldCombat.cpp
+Weapons/PistolDualEquipment.cpp
+Weapons/PistolDualWieldComponent.h
+Weapons/M1911AttachmentVisual.cpp
+Weapons/WeaponOwnershipPreloadSubsystem.cpp
+FPSGAMECharacterInitialization.cpp
+FPSGAMECharacterReloadInput.cpp
+FPSGAMECharacterReload.cpp
+FPSGAMECharacterInput.cpp
+FPSGAMECharacterFiring.cpp
+FPSGAMECharacterActionPose.cpp
+Characters/FPSPlayerBodyGunEffects.cpp
+Weapons/G18X13Audio.h
+Weapons/G18X13Bank.inl

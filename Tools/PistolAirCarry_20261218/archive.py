@@ -1,0 +1,28 @@
+"""Archive the scoped runtime edits, motion recipe and source provenance."""
+from pathlib import Path
+import hashlib,shutil,json
+tool=Path(__file__).resolve().parent;project=tool.parents[1];job=project/'Work'/tool.name
+art=Path('F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons')/tool.name
+def sha(f):
+    with f.open('rb') as h:return hashlib.file_digest(h,'sha256').hexdigest()
+entries={}
+def store(src,dst):
+    dst=art/dst
+    dst.parent.mkdir(parents=True,exist_ok=True)
+    digest=sha(src)
+    if dst.exists() and sha(dst)!=digest:
+        dst=art/'Revisions'/digest[:12]/dst.relative_to(art);dst.parent.mkdir(parents=True,exist_ok=True)
+    if not dst.exists():
+        with src.open('rb') as a,dst.open('xb') as b:shutil.copyfileobj(a,b)
+    entries[dst.relative_to(art).as_posix()]=digest
+for f in tool.iterdir():
+    if f.is_file():store(f,Path('Recipe')/f.name)
+for name in (tool/'runtime_files.txt').read_text().splitlines():
+    store(project/'Source/FPSGAME'/name,Path('Release/Source/FPSGAME')/name)
+    old=job/'Before'/name
+    if old.exists():store(old,Path('Before/Source/FPSGAME')/name)
+for name in ('source.json','compile_receipt.json','build_receipt.json'):
+    f=job/name
+    if f.exists():store(f,name)
+(art/'Files.json').write_text(json.dumps(entries,indent=2))
+print(len(entries),art)

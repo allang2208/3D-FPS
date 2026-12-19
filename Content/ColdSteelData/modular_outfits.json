@@ -7128,6 +7128,292 @@
       "native_bare_arms": true,
       "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M16_OriginalGlovedArms.SK_M16_OriginalGlovedArms",
       "original_gloved_source": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalSources/SK_M16_GlovedSource.SK_M16_GlovedSource"
+    },
+    "/Game/Weapons/PistolFamily/R3/M1911/Single/SK_N9_Manny.SK_N9_Manny": {
+      "base": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911/SK_M1911_BareArmsV7.SK_M1911_BareArmsV7",
+      "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911/SK_M1911_FittedSleevesV1.SK_M1911_FittedSleevesV1",
+      "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911/SK_M1911_FittedFieldGlovesV1.SK_M1911_FittedFieldGlovesV1",
+      "hide_source_materials": [
+        0,
+        1,
+        2
+      ],
+      "shirt_covers": [
+        0,
+        1
+      ],
+      "glove_covers": [
+        2
+      ],
+      "rig_profile": "M1911",
+      "native_bare_skin": "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M1911/SK_M1911_36f0ae0334_WristCoverage.SK_M1911_36f0ae0334_WristCoverage",
+      "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911/SK_M1911_BareArmsV7.SK_M1911_BareArmsV7",
+      "native_bare_arms": true,
+      "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_OriginalGlovedArms.SK_M1911_OriginalGlovedArms"
+    },
+    "/Game/Weapons/PistolFamily/R3/M1911/Left/SK_N9_Manny.SK_N9_Manny": {
+      "base": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911/SK_M1911_BareArmsV7.SK_M1911_BareArmsV7",
+      "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911/SK_M1911_FittedSleevesV1.SK_M1911_FittedSleevesV1",
+      "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911/SK_M1911_FittedFieldGlovesV1.SK_M1911_FittedFieldGlovesV1",
+      "hide_source_materials": [
+        0,
+        1,
+        2
+      ],
+      "shirt_covers": [
+        0,
+        1
+      ],
+      "glove_covers": [
+        2
+      ],
+      "rig_profile": "M1911",
+      "native_bare_skin": "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M1911/SK_M1911_36f0ae0334_WristCoverage.SK_M1911_36f0ae0334_WristCoverage",
+      "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911/SK_M1911_BareArmsV7.SK_M1911_BareArmsV7",
+      "native_bare_arms": true,
+      "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_OriginalGlovedArms.SK_M1911_OriginalGlovedArms"
+    },
+    "/Game/Weapons/DesertEagle/R13/Single/SK_DE50_Manny.SK_DE50_Manny": {
+      "base": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911/SK_M1911_BareArmsV7.SK_M1911_BareArmsV7",
+      "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911/SK_M1911_FittedSleevesV1.SK_M1911_FittedSleevesV1",
+      "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911/SK_M1911_FittedFieldGlovesV1.SK_M1911_FittedFieldGlovesV1",
+      "hide_source_materials": [
+        0,
+        1,
+        2
+      ],
+      "shirt_covers": [
+        0,
+        1
+      ],
+      "glove_covers": [
+        2
+      ],
+      "rig_profile": "M1911",
+      "native_bare_skin": "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M1911/SK_M1911_36f0ae0334_WristCoverage.SK_M1911_36f0ae0334_WristCoverage",
+      "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911/SK_M1911_BareArmsV7.SK_M1911_BareArmsV7",
+      "native_bare_arms": true,
+      "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_OriginalGlovedArms.SK_M1911_OriginalGlovedArms"
+    },
+    "/Game/Weapons/G18/X13_R2_20261218/Single/SK_G18_Manny.SK_G18_Manny": {
+      "base": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911/SK_M1911_BareArmsV7.SK_M1911_BareArmsV7",
+      "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911/SK_M1911_FittedSleevesV1.SK_M1911_FittedSleevesV1",
+      "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911/SK_M1911_FittedFieldGlovesV1.SK_M1911_FittedFieldGlovesV1",
+      "hide_source_materials": [
+        3,
+        4,
+        5
+      ],
+      "shirt_covers": [
+        0,
+        1
+      ],
+      "glove_covers": [
+        2
+      ],
+      "rig_profile": "M1911",
+      "native_bare_skin": "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M1911/SK_M1911_36f0ae0334_WristCoverage.SK_M1911_36f0ae0334_WristCoverage",
+      "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911/SK_M1911_BareArmsV7.SK_M1911_BareArmsV7",
+      "native_bare_arms": true,
+      "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_OriginalGlovedArms.SK_M1911_OriginalGlovedArms"
+    },
+    "/Game/Weapons/G18/X13_R2_20261218/Left/SK_G18_Manny.SK_G18_Manny": {
+      "base": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911/SK_M1911_BareArmsV7.SK_M1911_BareArmsV7",
+      "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911/SK_M1911_FittedSleevesV1.SK_M1911_FittedSleevesV1",
+      "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911/SK_M1911_FittedFieldGlovesV1.SK_M1911_FittedFieldGlovesV1",
+      "hide_source_materials": [
+        3,
+        4,
+        5
+      ],
+      "shirt_covers": [
+        0,
+        1
+      ],
+      "glove_covers": [
+        2
+      ],
+      "rig_profile": "M1911",
+      "native_bare_skin": "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M1911/SK_M1911_36f0ae0334_WristCoverage.SK_M1911_36f0ae0334_WristCoverage",
+      "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911/SK_M1911_BareArmsV7.SK_M1911_BareArmsV7",
+      "native_bare_arms": true,
+      "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_OriginalGlovedArms.SK_M1911_OriginalGlovedArms"
+    },
+    "/Game/Weapons/G18/X13_R2_20261218/Dual/r/SK_Dual_G18_r.SK_Dual_G18_r": {
+      "base": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911_r/SK_M1911_r_BareArmsV7.SK_M1911_r_BareArmsV7",
+      "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911_r/SK_M1911_r_FittedSleevesV1.SK_M1911_r_FittedSleevesV1",
+      "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911_r/SK_M1911_r_FittedFieldGlovesV1.SK_M1911_r_FittedFieldGlovesV1",
+      "hide_source_materials": [
+        3,
+        4,
+        5
+      ],
+      "shirt_covers": [
+        0,
+        1
+      ],
+      "glove_covers": [
+        2
+      ],
+      "rig_profile": "M1911_r",
+      "native_bare_skin": "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M1911_r/SK_M1911_r_45abd75594_WristCoverage.SK_M1911_r_45abd75594_WristCoverage",
+      "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911_r/SK_M1911_r_BareArmsV7.SK_M1911_r_BareArmsV7",
+      "native_bare_arms": true,
+      "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_r_OriginalGlovedArms.SK_M1911_r_OriginalGlovedArms"
+    },
+    "/Game/Weapons/G18/X13_R2_20261218/Dual/l/SK_Dual_G18_l.SK_Dual_G18_l": {
+      "base": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911_l/SK_M1911_l_BareArmsV7.SK_M1911_l_BareArmsV7",
+      "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911_l/SK_M1911_l_FittedSleevesV1.SK_M1911_l_FittedSleevesV1",
+      "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911_l/SK_M1911_l_FittedFieldGlovesV1.SK_M1911_l_FittedFieldGlovesV1",
+      "hide_source_materials": [
+        3,
+        4,
+        5
+      ],
+      "shirt_covers": [
+        0,
+        1
+      ],
+      "glove_covers": [
+        2
+      ],
+      "rig_profile": "M1911_l",
+      "native_bare_skin": "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M1911_l/SK_M1911_l_711a1c8444_WristCoverage.SK_M1911_l_711a1c8444_WristCoverage",
+      "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911_l/SK_M1911_l_BareArmsV7.SK_M1911_l_BareArmsV7",
+      "native_bare_arms": true,
+      "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_l_OriginalGlovedArms.SK_M1911_l_OriginalGlovedArms"
+    },
+    "/Game/Weapons/PitViper2011/PairSprintV5_20261218/SK_Dual_PitViper2011_r.SK_Dual_PitViper2011_r": {
+      "base": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911_r/SK_M1911_r_BareArmsV7.SK_M1911_r_BareArmsV7",
+      "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911_r/SK_M1911_r_FittedSleevesV1.SK_M1911_r_FittedSleevesV1",
+      "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911_r/SK_M1911_r_FittedFieldGlovesV1.SK_M1911_r_FittedFieldGlovesV1",
+      "hide_source_materials": [
+        0,
+        1,
+        2
+      ],
+      "shirt_covers": [
+        0,
+        1
+      ],
+      "glove_covers": [
+        2
+      ],
+      "rig_profile": "M1911_r",
+      "native_bare_skin": "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M1911_r/SK_M1911_r_45abd75594_WristCoverage.SK_M1911_r_45abd75594_WristCoverage",
+      "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911_r/SK_M1911_r_BareArmsV7.SK_M1911_r_BareArmsV7",
+      "native_bare_arms": true,
+      "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_r_OriginalGlovedArms.SK_M1911_r_OriginalGlovedArms"
+    },
+    "/Game/Weapons/PitViper2011/Mixed20261218/SK_Dual_PitViper2011_l.SK_Dual_PitViper2011_l": {
+      "base": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911_l/SK_M1911_l_BareArmsV7.SK_M1911_l_BareArmsV7",
+      "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911_l/SK_M1911_l_FittedSleevesV1.SK_M1911_l_FittedSleevesV1",
+      "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911_l/SK_M1911_l_FittedFieldGlovesV1.SK_M1911_l_FittedFieldGlovesV1",
+      "hide_source_materials": [
+        0,
+        1,
+        2
+      ],
+      "shirt_covers": [
+        0,
+        1
+      ],
+      "glove_covers": [
+        2
+      ],
+      "rig_profile": "M1911_l",
+      "native_bare_skin": "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M1911_l/SK_M1911_l_711a1c8444_WristCoverage.SK_M1911_l_711a1c8444_WristCoverage",
+      "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911_l/SK_M1911_l_BareArmsV7.SK_M1911_l_BareArmsV7",
+      "native_bare_arms": true,
+      "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_l_OriginalGlovedArms.SK_M1911_l_OriginalGlovedArms"
+    },
+    "/Game/Weapons/PistolFamily/R3/M1911/r/SK_Dual_N9_r.SK_Dual_N9_r": {
+      "base": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911_r/SK_M1911_r_BareArmsV7.SK_M1911_r_BareArmsV7",
+      "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911_r/SK_M1911_r_FittedSleevesV1.SK_M1911_r_FittedSleevesV1",
+      "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911_r/SK_M1911_r_FittedFieldGlovesV1.SK_M1911_r_FittedFieldGlovesV1",
+      "hide_source_materials": [
+        0,
+        1,
+        2
+      ],
+      "shirt_covers": [
+        0,
+        1
+      ],
+      "glove_covers": [
+        2
+      ],
+      "rig_profile": "M1911_r",
+      "native_bare_skin": "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M1911_r/SK_M1911_r_45abd75594_WristCoverage.SK_M1911_r_45abd75594_WristCoverage",
+      "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911_r/SK_M1911_r_BareArmsV7.SK_M1911_r_BareArmsV7",
+      "native_bare_arms": true,
+      "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_r_OriginalGlovedArms.SK_M1911_r_OriginalGlovedArms"
+    },
+    "/Game/Weapons/PistolFamily/R3/M1911/l/SK_Dual_N9_l.SK_Dual_N9_l": {
+      "base": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911_l/SK_M1911_l_BareArmsV7.SK_M1911_l_BareArmsV7",
+      "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911_l/SK_M1911_l_FittedSleevesV1.SK_M1911_l_FittedSleevesV1",
+      "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911_l/SK_M1911_l_FittedFieldGlovesV1.SK_M1911_l_FittedFieldGlovesV1",
+      "hide_source_materials": [
+        0,
+        1,
+        2
+      ],
+      "shirt_covers": [
+        0,
+        1
+      ],
+      "glove_covers": [
+        2
+      ],
+      "rig_profile": "M1911_l",
+      "native_bare_skin": "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M1911_l/SK_M1911_l_711a1c8444_WristCoverage.SK_M1911_l_711a1c8444_WristCoverage",
+      "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911_l/SK_M1911_l_BareArmsV7.SK_M1911_l_BareArmsV7",
+      "native_bare_arms": true,
+      "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_l_OriginalGlovedArms.SK_M1911_l_OriginalGlovedArms"
+    },
+    "/Game/Weapons/PistolFamily/R3/DesertEagle/r/SK_Dual_DE50_r.SK_Dual_DE50_r": {
+      "base": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911_r/SK_M1911_r_BareArmsV7.SK_M1911_r_BareArmsV7",
+      "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911_r/SK_M1911_r_FittedSleevesV1.SK_M1911_r_FittedSleevesV1",
+      "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911_r/SK_M1911_r_FittedFieldGlovesV1.SK_M1911_r_FittedFieldGlovesV1",
+      "hide_source_materials": [
+        0,
+        1,
+        2
+      ],
+      "shirt_covers": [
+        0,
+        1
+      ],
+      "glove_covers": [
+        2
+      ],
+      "rig_profile": "M1911_r",
+      "native_bare_skin": "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M1911_r/SK_M1911_r_45abd75594_WristCoverage.SK_M1911_r_45abd75594_WristCoverage",
+      "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911_r/SK_M1911_r_BareArmsV7.SK_M1911_r_BareArmsV7",
+      "native_bare_arms": true,
+      "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_r_OriginalGlovedArms.SK_M1911_r_OriginalGlovedArms"
+    },
+    "/Game/Weapons/PistolFamily/R3/DesertEagle/l/SK_Dual_DE50_l.SK_Dual_DE50_l": {
+      "base": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911_l/SK_M1911_l_BareArmsV7.SK_M1911_l_BareArmsV7",
+      "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911_l/SK_M1911_l_FittedSleevesV1.SK_M1911_l_FittedSleevesV1",
+      "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911_l/SK_M1911_l_FittedFieldGlovesV1.SK_M1911_l_FittedFieldGlovesV1",
+      "hide_source_materials": [
+        0,
+        1,
+        2
+      ],
+      "shirt_covers": [
+        0,
+        1
+      ],
+      "glove_covers": [
+        2
+      ],
+      "rig_profile": "M1911_l",
+      "native_bare_skin": "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M1911_l/SK_M1911_l_711a1c8444_WristCoverage.SK_M1911_l_711a1c8444_WristCoverage",
+      "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911_l/SK_M1911_l_BareArmsV7.SK_M1911_l_BareArmsV7",
+      "native_bare_arms": true,
+      "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_l_OriginalGlovedArms.SK_M1911_l_OriginalGlovedArms"
     }
   },
   "native_bare_hands_default": false,
@@ -14111,6 +14397,292 @@
           "native_bare_arms": false,
           "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M16_OriginalGlovedArms.SK_M16_OriginalGlovedArms",
           "original_gloved_source": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalSources/SK_M16_GlovedSource.SK_M16_GlovedSource"
+        },
+        "/Game/Weapons/PistolFamily/R3/M1911/Single/SK_N9_Manny.SK_N9_Manny": {
+          "base": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_7a35468145.SK_KaitlinView_M1911_7a35468145",
+          "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911/SK_M1911_FittedSleevesV1.SK_M1911_FittedSleevesV1",
+          "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911/SK_M1911_FittedFieldGlovesV1.SK_M1911_FittedFieldGlovesV1",
+          "hide_source_materials": [
+            0,
+            1,
+            2
+          ],
+          "shirt_covers": [
+            0,
+            1
+          ],
+          "glove_covers": [
+            2
+          ],
+          "rig_profile": "M1911",
+          "native_bare_skin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_7a35468145.SK_KaitlinView_M1911_7a35468145",
+          "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_7a35468145.SK_KaitlinView_M1911_7a35468145",
+          "native_bare_arms": false,
+          "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_OriginalGlovedArms.SK_M1911_OriginalGlovedArms"
+        },
+        "/Game/Weapons/PistolFamily/R3/M1911/Left/SK_N9_Manny.SK_N9_Manny": {
+          "base": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_7a35468145.SK_KaitlinView_M1911_7a35468145",
+          "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911/SK_M1911_FittedSleevesV1.SK_M1911_FittedSleevesV1",
+          "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911/SK_M1911_FittedFieldGlovesV1.SK_M1911_FittedFieldGlovesV1",
+          "hide_source_materials": [
+            0,
+            1,
+            2
+          ],
+          "shirt_covers": [
+            0,
+            1
+          ],
+          "glove_covers": [
+            2
+          ],
+          "rig_profile": "M1911",
+          "native_bare_skin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_7a35468145.SK_KaitlinView_M1911_7a35468145",
+          "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_7a35468145.SK_KaitlinView_M1911_7a35468145",
+          "native_bare_arms": false,
+          "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_OriginalGlovedArms.SK_M1911_OriginalGlovedArms"
+        },
+        "/Game/Weapons/DesertEagle/R13/Single/SK_DE50_Manny.SK_DE50_Manny": {
+          "base": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_7a35468145.SK_KaitlinView_M1911_7a35468145",
+          "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911/SK_M1911_FittedSleevesV1.SK_M1911_FittedSleevesV1",
+          "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911/SK_M1911_FittedFieldGlovesV1.SK_M1911_FittedFieldGlovesV1",
+          "hide_source_materials": [
+            0,
+            1,
+            2
+          ],
+          "shirt_covers": [
+            0,
+            1
+          ],
+          "glove_covers": [
+            2
+          ],
+          "rig_profile": "M1911",
+          "native_bare_skin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_7a35468145.SK_KaitlinView_M1911_7a35468145",
+          "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_7a35468145.SK_KaitlinView_M1911_7a35468145",
+          "native_bare_arms": false,
+          "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_OriginalGlovedArms.SK_M1911_OriginalGlovedArms"
+        },
+        "/Game/Weapons/G18/X13_R2_20261218/Single/SK_G18_Manny.SK_G18_Manny": {
+          "base": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_7a35468145.SK_KaitlinView_M1911_7a35468145",
+          "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911/SK_M1911_FittedSleevesV1.SK_M1911_FittedSleevesV1",
+          "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911/SK_M1911_FittedFieldGlovesV1.SK_M1911_FittedFieldGlovesV1",
+          "hide_source_materials": [
+            3,
+            4,
+            5
+          ],
+          "shirt_covers": [
+            0,
+            1
+          ],
+          "glove_covers": [
+            2
+          ],
+          "rig_profile": "M1911",
+          "native_bare_skin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_7a35468145.SK_KaitlinView_M1911_7a35468145",
+          "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_7a35468145.SK_KaitlinView_M1911_7a35468145",
+          "native_bare_arms": true,
+          "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_OriginalGlovedArms.SK_M1911_OriginalGlovedArms"
+        },
+        "/Game/Weapons/G18/X13_R2_20261218/Left/SK_G18_Manny.SK_G18_Manny": {
+          "base": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_7a35468145.SK_KaitlinView_M1911_7a35468145",
+          "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911/SK_M1911_FittedSleevesV1.SK_M1911_FittedSleevesV1",
+          "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911/SK_M1911_FittedFieldGlovesV1.SK_M1911_FittedFieldGlovesV1",
+          "hide_source_materials": [
+            3,
+            4,
+            5
+          ],
+          "shirt_covers": [
+            0,
+            1
+          ],
+          "glove_covers": [
+            2
+          ],
+          "rig_profile": "M1911",
+          "native_bare_skin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_7a35468145.SK_KaitlinView_M1911_7a35468145",
+          "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_7a35468145.SK_KaitlinView_M1911_7a35468145",
+          "native_bare_arms": true,
+          "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_OriginalGlovedArms.SK_M1911_OriginalGlovedArms"
+        },
+        "/Game/Weapons/G18/X13_R2_20261218/Dual/r/SK_Dual_G18_r.SK_Dual_G18_r": {
+          "base": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_r_00ca033ac0.SK_KaitlinView_M1911_r_00ca033ac0",
+          "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911_r/SK_M1911_r_FittedSleevesV1.SK_M1911_r_FittedSleevesV1",
+          "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911_r/SK_M1911_r_FittedFieldGlovesV1.SK_M1911_r_FittedFieldGlovesV1",
+          "hide_source_materials": [
+            3,
+            4,
+            5
+          ],
+          "shirt_covers": [
+            0,
+            1
+          ],
+          "glove_covers": [
+            2
+          ],
+          "rig_profile": "M1911_r",
+          "native_bare_skin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_r_00ca033ac0.SK_KaitlinView_M1911_r_00ca033ac0",
+          "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_r_00ca033ac0.SK_KaitlinView_M1911_r_00ca033ac0",
+          "native_bare_arms": true,
+          "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_r_OriginalGlovedArms.SK_M1911_r_OriginalGlovedArms"
+        },
+        "/Game/Weapons/G18/X13_R2_20261218/Dual/l/SK_Dual_G18_l.SK_Dual_G18_l": {
+          "base": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_l_74a7445741.SK_KaitlinView_M1911_l_74a7445741",
+          "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911_l/SK_M1911_l_FittedSleevesV1.SK_M1911_l_FittedSleevesV1",
+          "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911_l/SK_M1911_l_FittedFieldGlovesV1.SK_M1911_l_FittedFieldGlovesV1",
+          "hide_source_materials": [
+            3,
+            4,
+            5
+          ],
+          "shirt_covers": [
+            0,
+            1
+          ],
+          "glove_covers": [
+            2
+          ],
+          "rig_profile": "M1911_l",
+          "native_bare_skin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_l_74a7445741.SK_KaitlinView_M1911_l_74a7445741",
+          "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_l_74a7445741.SK_KaitlinView_M1911_l_74a7445741",
+          "native_bare_arms": true,
+          "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_l_OriginalGlovedArms.SK_M1911_l_OriginalGlovedArms"
+        },
+        "/Game/Weapons/PitViper2011/PairSprintV5_20261218/SK_Dual_PitViper2011_r.SK_Dual_PitViper2011_r": {
+          "base": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_r_00ca033ac0.SK_KaitlinView_M1911_r_00ca033ac0",
+          "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911_r/SK_M1911_r_FittedSleevesV1.SK_M1911_r_FittedSleevesV1",
+          "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911_r/SK_M1911_r_FittedFieldGlovesV1.SK_M1911_r_FittedFieldGlovesV1",
+          "hide_source_materials": [
+            0,
+            1,
+            2
+          ],
+          "shirt_covers": [
+            0,
+            1
+          ],
+          "glove_covers": [
+            2
+          ],
+          "rig_profile": "M1911_r",
+          "native_bare_skin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_r_00ca033ac0.SK_KaitlinView_M1911_r_00ca033ac0",
+          "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_r_00ca033ac0.SK_KaitlinView_M1911_r_00ca033ac0",
+          "native_bare_arms": false,
+          "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_r_OriginalGlovedArms.SK_M1911_r_OriginalGlovedArms"
+        },
+        "/Game/Weapons/PitViper2011/Mixed20261218/SK_Dual_PitViper2011_l.SK_Dual_PitViper2011_l": {
+          "base": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_l_74a7445741.SK_KaitlinView_M1911_l_74a7445741",
+          "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911_l/SK_M1911_l_FittedSleevesV1.SK_M1911_l_FittedSleevesV1",
+          "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911_l/SK_M1911_l_FittedFieldGlovesV1.SK_M1911_l_FittedFieldGlovesV1",
+          "hide_source_materials": [
+            0,
+            1,
+            2
+          ],
+          "shirt_covers": [
+            0,
+            1
+          ],
+          "glove_covers": [
+            2
+          ],
+          "rig_profile": "M1911_l",
+          "native_bare_skin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_l_74a7445741.SK_KaitlinView_M1911_l_74a7445741",
+          "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_l_74a7445741.SK_KaitlinView_M1911_l_74a7445741",
+          "native_bare_arms": false,
+          "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_l_OriginalGlovedArms.SK_M1911_l_OriginalGlovedArms"
+        },
+        "/Game/Weapons/PistolFamily/R3/M1911/r/SK_Dual_N9_r.SK_Dual_N9_r": {
+          "base": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_r_00ca033ac0.SK_KaitlinView_M1911_r_00ca033ac0",
+          "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911_r/SK_M1911_r_FittedSleevesV1.SK_M1911_r_FittedSleevesV1",
+          "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911_r/SK_M1911_r_FittedFieldGlovesV1.SK_M1911_r_FittedFieldGlovesV1",
+          "hide_source_materials": [
+            0,
+            1,
+            2
+          ],
+          "shirt_covers": [
+            0,
+            1
+          ],
+          "glove_covers": [
+            2
+          ],
+          "rig_profile": "M1911_r",
+          "native_bare_skin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_r_00ca033ac0.SK_KaitlinView_M1911_r_00ca033ac0",
+          "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_r_00ca033ac0.SK_KaitlinView_M1911_r_00ca033ac0",
+          "native_bare_arms": false,
+          "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_r_OriginalGlovedArms.SK_M1911_r_OriginalGlovedArms"
+        },
+        "/Game/Weapons/PistolFamily/R3/M1911/l/SK_Dual_N9_l.SK_Dual_N9_l": {
+          "base": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_l_74a7445741.SK_KaitlinView_M1911_l_74a7445741",
+          "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911_l/SK_M1911_l_FittedSleevesV1.SK_M1911_l_FittedSleevesV1",
+          "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911_l/SK_M1911_l_FittedFieldGlovesV1.SK_M1911_l_FittedFieldGlovesV1",
+          "hide_source_materials": [
+            0,
+            1,
+            2
+          ],
+          "shirt_covers": [
+            0,
+            1
+          ],
+          "glove_covers": [
+            2
+          ],
+          "rig_profile": "M1911_l",
+          "native_bare_skin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_l_74a7445741.SK_KaitlinView_M1911_l_74a7445741",
+          "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_l_74a7445741.SK_KaitlinView_M1911_l_74a7445741",
+          "native_bare_arms": false,
+          "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_l_OriginalGlovedArms.SK_M1911_l_OriginalGlovedArms"
+        },
+        "/Game/Weapons/PistolFamily/R3/DesertEagle/r/SK_Dual_DE50_r.SK_Dual_DE50_r": {
+          "base": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_r_00ca033ac0.SK_KaitlinView_M1911_r_00ca033ac0",
+          "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911_r/SK_M1911_r_FittedSleevesV1.SK_M1911_r_FittedSleevesV1",
+          "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911_r/SK_M1911_r_FittedFieldGlovesV1.SK_M1911_r_FittedFieldGlovesV1",
+          "hide_source_materials": [
+            0,
+            1,
+            2
+          ],
+          "shirt_covers": [
+            0,
+            1
+          ],
+          "glove_covers": [
+            2
+          ],
+          "rig_profile": "M1911_r",
+          "native_bare_skin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_r_00ca033ac0.SK_KaitlinView_M1911_r_00ca033ac0",
+          "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_r_00ca033ac0.SK_KaitlinView_M1911_r_00ca033ac0",
+          "native_bare_arms": false,
+          "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_r_OriginalGlovedArms.SK_M1911_r_OriginalGlovedArms"
+        },
+        "/Game/Weapons/PistolFamily/R3/DesertEagle/l/SK_Dual_DE50_l.SK_Dual_DE50_l": {
+          "base": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_l_74a7445741.SK_KaitlinView_M1911_l_74a7445741",
+          "shirt": "/Game/Characters/ModularOutfit20260924/FittedSleevesV1/M1911_l/SK_M1911_l_FittedSleevesV1.SK_M1911_l_FittedSleevesV1",
+          "gloves": "/Game/Characters/ModularOutfit20260924/FittedFieldGlovesV1/M1911_l/SK_M1911_l_FittedFieldGlovesV1.SK_M1911_l_FittedFieldGlovesV1",
+          "hide_source_materials": [
+            0,
+            1,
+            2
+          ],
+          "shirt_covers": [
+            0,
+            1
+          ],
+          "glove_covers": [
+            2
+          ],
+          "rig_profile": "M1911_l",
+          "native_bare_skin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_l_74a7445741.SK_KaitlinView_M1911_l_74a7445741",
+          "bare_arms_candidate": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_l_74a7445741.SK_KaitlinView_M1911_l_74a7445741",
+          "native_bare_arms": false,
+          "original_gloved_arms": "/Game/Characters/ModularOutfit20260924/BarePalmV7/OriginalGloves/SK_M1911_l_OriginalGlovedArms.SK_M1911_l_OriginalGlovedArms"
         }
       }
     }

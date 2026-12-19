@@ -1,5 +1,6 @@
 #include "WeaponMagazineDrop.h"
 #include "AKMMW19Assets.h"
+#include "DesertEagleAssets.h"
 #include "G18WeaponAssets.h"
 #include "LMG201WeaponAssets.h"
 #include "M249SideMagazine.h"
@@ -117,6 +118,9 @@ FDropProfile ResolveProfile(
 {
     FDropProfile P;
     if (!IsMagazineFedDefinition(Definition)) return P;
+    // The two-hand Viper clip already carries the magazine away, including
+    // its mirrored and extended variants. Only the independent hand lets it fall.
+    if (Definition == TEXT("ue_pit_viper2011") && !bDualOneHand) return P;
     P.bSupported = true;
 
     const bool bExt = MagAttachmentId == TEXT("ext_mag")
@@ -134,17 +138,22 @@ FDropProfile ResolveProfile(
         const bool bG18Drum = Definition == TEXT("ue_g18") && MagAttachmentId == G18WeaponAssets::Drum50Id;
         P.MassKg = bG18Drum ? 0.90f : (bExt ? 0.42f : 0.30f);
 
-        if (bDualOneHand)
+        if (Definition == TEXT("ue_g18"))
+        {
+            const float Len = SourceClipLength > 0.1f ? SourceClipLength : (bG18Drum ? 3.0f : 2.0f);
+            P.ReleaseSourceSeconds = G18WeaponAssets::Contacts(bEmpty, Len).Out;
+        }
+        else if (bDualOneHand)
         {
             P.ReleaseSourceSeconds = 0.3167f;
         }
-        else if (Definition == TEXT("ue_desert_eagle"))
+        else if (Definition == DesertEagleAssets::Definition)
         {
             P.ReleaseSourceSeconds = bEmpty ? (42.f / 180.f) : (126.f / 180.f);
         }
         else
         {
-            // M1911 / G18 / Nightjar N9 / PitViper 2011 (single 60 Hz timing)
+            // M1911 / Nightjar N9 (single 60 Hz R5 timing)
             P.ReleaseSourceSeconds = bEmpty ? 0.40f : (22.f / 60.f);
         }
 

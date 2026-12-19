@@ -1,0 +1,7 @@
+Weapons/DesertEagleMelee.h
+Weapons/WeaponOwnershipPreloadSubsystem.cpp
+Weapons/FPSGunplayAnimInstance.cpp
+FPSGAMECharacterWeaponState.cpp
+Skills/QuickCombatPresentation.cpp
+Skills/QuickCombatContact.cpp
+Skills/FPSQuickCombatComponent.cpp

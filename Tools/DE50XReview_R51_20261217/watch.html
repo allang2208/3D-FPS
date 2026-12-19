@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DE-50X · 第一人称动画审片</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;--teal:#8de2d3;--mid:#91a8b6;--gold:#ffc37b;--line:#2b3843}
+body{margin:0;background:#0c1116;color:#f4f6f7;font:14px/1.55 'Segoe UI','Microsoft YaHei UI',sans-serif}
+main{max-width:2000px;margin:auto;padding:2vw 2.8vw}header,nav,section,.tools,.info{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header,.info{justify-content:space-between}header{margin-bottom:22px}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,2vw,35px);font-weight:600}h2{font-size:20px}small{font-size:12px;color:var(--mid)}.eyebrow{font-weight:700;letter-spacing:.16em;color:var(--teal);font-size:12px;margin-bottom:4px}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select,.link{font:inherit;border:1px solid var(--line);border-radius:7px;background:#18212b;color:#dde7ec;cursor:pointer;padding:8px 13px}button:hover,.link:hover,select:hover{border-color:var(--teal);text-decoration:none}
+button:disabled{opacity:.36;cursor:auto}button.on{background:var(--teal);color:#132120}button.hot{background:var(--gold);color:#2a210e}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,26%);gap:20px;align-items:start}
+.card,aside{background:#121b23;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+video{width:100%;aspect-ratio:16/9;display:block;background:#04090d}
+.tools,.info{padding:14px 18px}.info{border-top:1px solid var(--line)}.info div{max-width:100%}.tools{gap:7px}
+#frame{font:14px Consolas,monospace;color:var(--teal);margin-left:auto}#file{overflow-wrap:anywhere}
+section{padding:13px;gap:8px}section input{width:100%;cursor:text}select{min-width:90px;flex:1}
+#results{overflow:auto;max-height:calc(100vh - 264px);min-height:260px;border-top:1px solid var(--line)}
+.row{display:flex;text-align:left;align-items:center;width:100%;border:0;border-radius:0;gap:12px;padding:12px;background:transparent;border-bottom:1px solid var(--line);font-size:14px}
+.row:hover{background:#22333d}.row.current{background:#1d3939;box-shadow:inset 3px 0 0 var(--teal)}
+.row b{font:15px Consolas;color:var(--teal)}.row span{flex:1;overflow:hidden}.row small{white-space:nowrap;text-overflow:ellipsis;display:block;overflow:hidden;font:12px Consolas,'Microsoft YaHei UI';margin-top:5px}.row em{font-style:normal;color:var(--mid);font-size:12px}
+#events{padding:0 18px 15px;display:flex;gap:6px;flex-wrap:wrap}#events button{font-size:12px;padding:4px 9px}#events:empty{display:none}
+footer{padding:16px 2px;color:var(--mid);line-height:2}.legend{padding:9px 14px;font-size:12px;color:var(--mid)}.gold{color:var(--gold)}
+@media(max-width:1010px){.layout{grid-template-columns:1fr}#results{max-height:50vh}main{padding:18px 12px}.tools,.info{padding:10px}.link,button{padding:7px 10px}}
+</style><main>
+<header><div><div class="eyebrow">FPSGAME　 /　 V9　+　DE-50X　 /　 R5.1</div><h1>第一人称动画审片</h1></div>
+<nav><a class="link" href="DE50X_R51_Contact.mp4">修正前后  00:17</a><a class="link" href="DE50X_R51_All.mp4">全片  03:50</a><a class="link" href="DE50X_R51_Reload.mp4">换弹  00:48</a><a class="link gold" href="DE50X_R51_Reload_OneThird.mp4">换弹慢放  02:24</a></nav></header>
+<div class="layout"><div><div class="card">
+<video id="v" controls playsinline preload="auto"></video>
+<div class="tools"><button id="prev">上一段</button><button id="next">下一段</button><button id="loop" class="on">单段循环</button><button id="rate">1/3× 慢放</button><button id="back" title="上一帧">−1 帧</button><button id="step" title="下一帧">+1 帧</button><span id="frame"></span></div>
+<div class="info"><div><h2 id="title"></h2><small id="file"></small></div><a id="original" href="#">打开当前视频 ↗</a></div>
+<div id="events"></div></div>
+<footer>1080p　·　60 fps　·　94 个主条目与 22 个叠加演示<br>换弹慢放保留全部采样帧，按每秒 20 帧播放。其他片段使用播放器变速。左右方向键逐帧查看，空格播放或暂停。<br><a href="Timeline.csv">时间轴表</a>　·　<a href="Review.md">检查记录</a></footer></div>
+<aside><section><input id="query" type="search" placeholder="搜索中文名、动作 ID 或编号" aria-label="搜索动作"><select id="kind" aria-label="选择动作类型"><option value="">全部分类</option></select><button id="exchange">仅换弹</button><button id="reset">清除</button></section>
+<div id="results"></div><div class="legend" id="count"></div>
+</aside></div></main>
+<script>
+const clips=/*CLIPS*/,g=id=>document.getElementById(id),v=g('v');
+let selected=6,slow=false,loop=true,shown=[],fps=60;
+for(const label of new Set(clips.map(c=>c.group)))g('kind').add(new Option(label,label));
+function refresh(){
+ let q=g('query').value.trim().toLowerCase(),m=g('kind').value;
+ shown=clips.filter(c=>(!m||c.group===m)&&[c.label,c.id,c.index,c.tag].join(' ').toLowerCase().includes(q));
+ g('results').innerHTML=shown.map(c=>'<button class="row '+(c.i===selected?'current':'')+'" data-n="'+c.i+'"><b>'+c.index+'</b><span>'+c.label+'<small>'+c.id+'</small></span><em>'+c.seconds+'s</em></button>').join('');
+ g('count').textContent='当前 '+shown.length+' / '+clips.length+' 段';g('prev').disabled=g('next').disabled=shown.length===0;
+}
+function seek(n){v.pause();v.currentTime=Math.max(0,Math.min(clips[selected].n-1,n)+.04)/fps}
+function go(i,play=true,at=0){
+ selected=i;const c=clips[i];fps=slow&&c.slow?20:60;v.loop=loop;
+ v.onloadedmetadata=()=>{v.playbackRate=slow&&!c.slow?1/3:1;if(at)v.currentTime=(at+.04)/fps;if(play)v.play().catch(()=>{})};
+ v.src=slow&&c.slow?c.slow:c.path;
+ g('title').textContent=c.index+'　'+c.label;g('file').textContent=c.id+'　·　'+c.tag+'　·　Blender '+c.a+' – '+c.b;
+ g('original').href=v.src;g('events').innerHTML=c.events.map(a=>'<button data-at="'+a[0]+'">'+a[1]+' · '+a[0]+'</button>').join('');
+ g('rate').className=slow?'hot':'';g('rate').textContent=slow?'恢复原速':'1/3× 慢放';refresh()
+}
+function move(d){if(!shown.length)return;let i=shown.findIndex(c=>c.i===selected);go(shown[(i<0?0:(i+d+shown.length)%shown.length)].i);document.querySelector('.current')?.scrollIntoView({block:'nearest'})}
+g('results').onclick=e=>{let b=e.target.closest('[data-n]');if(b)go(+b.dataset.n)};
+g('events').onclick=e=>{if(e.target.dataset.at)seek(+e.target.dataset.at-1)};
+g('loop').onclick=()=>{loop=!loop;v.loop=loop;g('loop').className=loop?'on':'';g('loop').textContent=loop?'单段循环':'顺序连播'};
+v.onended=()=>{if(!loop)move(1)};
+g('prev').onclick=()=>move(-1);g('next').onclick=()=>move(1);
+const frame=()=>Math.min(clips[selected].n-1,Math.floor(v.currentTime*fps+.00001));
+g('back').onclick=()=>seek(frame()-1);g('step').onclick=()=>seek(frame()+1);
+g('rate').onclick=()=>{slow=!slow;go(selected,!v.paused,frame())};
+g('kind').onchange=g('query').oninput=refresh;
+g('exchange').onclick=()=>{g('kind').value='换弹';g('query').value='';refresh();go(6)};
+g('reset').onclick=()=>{g('query').value=g('kind').value='';refresh()};
+document.onkeydown=e=>{if(['INPUT','SELECT','VIDEO'].includes(e.target.tagName))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(frame()+(e.key==='ArrowLeft'?-1:1))}if(e.code==='Space'){e.preventDefault();if(v.paused)v.play();else v.pause()}};
+function redraw(){g('frame').textContent='F '+String(frame()+1).padStart(3,'0')+' / '+clips[selected].n;requestAnimationFrame(redraw)}
+go(selected,false);redraw();
+</script></html>

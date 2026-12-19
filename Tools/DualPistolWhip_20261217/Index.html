@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双持快速近战 · V5 与 R3</title>
+<style>
+*{box-sizing:border-box}body{font:15px "Microsoft YaHei UI",sans-serif;background:#080f18;color:#e8f2f6;margin:0}main{max-width:2160px;padding:1.6vw 2vw;margin:auto}header,nav,section,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer{justify-content:space-between}h1{font-size:23px;margin:0;font-weight:600}em{color:#76d9cb;font-style:normal}b{color:#f1bc83}video{width:100%;max-height:68vh;background:#070b10;display:block;margin:18px 0 12px;border-radius:6px}section{margin-top:14px}button,a{cursor:pointer;font:inherit;color:inherit;background:#162333;border:1px solid #2b3a4d;border-radius:5px;text-decoration:none;padding:8px 14px}button:hover,button.on,a:hover{background:#173c3c;color:#a1f6e7;border-color:#52988e}span,footer{color:#9eb5c6}footer{margin-top:20px;font-size:13px}output{font:17px Consolas,monospace;margin-left:auto;color:#d5e6eb}#phase button{font-size:14px}#phase{padding:14px 0;border-top:1px solid #26394c}nav{gap:6px}
+</style>
+<main>
+<header><h1><b>V5　原项目</b>　/　<em>R3　夜鹰与沙鹰</em>　·　快速近战</h1><nav><button data-speed="1">1× 原速</button><button data-speed="0.25">0.25× 慢放</button><a href="R3_Clean_1x.mp4">仅看 R3 ↗</a></nav></header>
+<video id="player" controls playsinline preload="metadata" poster="Compare_0_103.jpg" src="V5_R3_1x.mp4"></video>
+<section id="transport"><button id="prev">← 上一帧</button><button id="next">下一帧 →</button><label><input type="checkbox" id="repeat"> 循环本次横挥</label><output id="clock"></output></section>
+<section id="shots"><span>主攻侧</span></section>
+<section id="phase"><span>动作定位</span></section>
+<footer><span>空格播放或暂停　·　方向键逐帧　·　副手保留 R2 避让　·　同镜头离线渲染</span><span>原速 60 fps　/　慢放每帧对应 1/120 秒源动作</span></footer>
+</main>
+<script>
+const p=document.getElementById('player'),repeat=document.getElementById('repeat'),clock=document.getElementById('clock');
+let speed=1, current=0, times=[], buttons=[];
+const time=()=>p.currentTime*speed;
+function selectTime(t){p.currentTime=Math.max(0,Math.min(9.8-1/120,t))/speed}
+function selectSpeed(v){const t=time(),resume=!p.paused;speed=v;p.onloadedmetadata=()=>{selectTime(t);if(resume)p.play()};p.src=speed==1?'V5_R3_1x.mp4':'V5_R3_Quarter.mp4';setModes()}
+function setModes(){document.querySelectorAll('[data-speed]').forEach(b=>b.classList.toggle('on',+b.dataset.speed==speed))}
+document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>selectSpeed(+b.dataset.speed));setModes()
+function btn(where,text,fn){let b=document.createElement('button');b.textContent=text;b.onclick=fn;document.getElementById(where).appendChild(b);return b}
+for(let i=0;i<8;i++){
+ let t=Math.floor(i/2)*2.45+(i%2?1.35:.3);
+ times.push(t);
+ let name=['右 · 夜鹰','左 · 沙鹰','左 · 夜鹰','右 · 沙鹰'][i%4];
+ buttons.push(btn('shots',(i<4?'':'空仓 ')+name,()=>{current=i;selectTime(t-.08);p.play()}))
+}
+for(let [label,t] of [['蓄力',0],['命中',.18],['随挥',.32],['起转',.435],['半圈',.555],['接柄',.675],['回稳',.758]]){
+ btn('phase',label,()=>{p.pause();selectTime(times[current]+t)})
+}
+function frame(q){p.pause();let f=speed==1?60:120;selectTime((Math.floor(time()*f+.001)+q+.02)/f)}
+document.getElementById('next').onclick=()=>frame(1);document.getElementById('prev').onclick=()=>frame(-1);
+function sync(){
+ const t=time();
+ if(repeat.checked&&!p.paused){if(t>=times[current]+.9)selectTime(times[current]-.08)}
+ else current=times.reduce((j,x,i)=>t>=x-.16?i:j,0)
+ buttons.forEach((b,i)=>b.classList.toggle('on',i===current));
+ const u=t-times[current];clock.textContent='T '+t.toFixed(3)+' s   /   '+(u>=0&&u<=.8?'F '+Math.round(120*u)+'  ·  '+u.toFixed(3)+' s':'READY');
+ requestAnimationFrame(sync)
+}
+document.addEventListener('keydown',e=>{if(['Space','ArrowRight','ArrowLeft'].includes(e.code)){e.preventDefault();if(e.code=='Space'){if(p.paused)p.play();else p.pause()}else frame(e.code=='ArrowLeft'?-1:1)}});sync();
+</script></html>

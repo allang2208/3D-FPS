@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V9 · 夜鹰与沙鹰双持动作 R1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080e14;color:#edf3f6;font:15px "Microsoft YaHei UI",sans-serif}main{width:min(96%,1750px);margin:0 auto}header,footer,.controls,.bar,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{padding:20px 0 16px;justify-content:space-between}h1{font-size:21px;margin:0}em{font-style:normal;color:#80d9cb}small,.row,time,a{color:#abbaCA}small{letter-spacing:.05em}.grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px}video{width:100%;max-height:77vh;background:black;display:block}aside,.controls{background:#101922;border:1px solid #22313d;border-radius:6px}aside{padding:12px;overflow:auto;max-height:85vh}label,.controls{font-size:14px}button,select{font:inherit;color:inherit;background:#182635;border:1px solid transparent;border-radius:4px;padding:8px 11px;cursor:pointer}button:hover,select:hover{border-color:#80d9cb}button[aria-current=true]{background:#1e383d;color:#87e6d8}time{font:14px Consolas;min-width:50px}button[aria-current=true] time{color:inherit}.row{justify-content:start;width:100%;margin-bottom:3px;font-size:14px;text-align:left;gap:4px;padding:10px 7px;background:transparent}.bar{margin:17px 0 8px;color:#e7b578;font:600 15px Bahnschrift,"Microsoft YaHei UI"}aside .bar:first-child{margin-top:3px}.controls{padding:10px;gap:7px}#clock{margin-left:auto;letter-spacing:.06em}a{text-decoration:none}a:hover{color:#fff}footer{padding:14px 0;justify-content:space-between;font-size:13px}@media(max-width:900px){.grid{display:block}aside{margin-top:10px;max-height:none}}
+</style>
+<main><header><h1><em>V9　/　</em>夜鹰 N9　×　沙漠之鹰</h1><small>双持动作审片　/　R1　·　60 FPS</small></header>
+<div class="grid"><div>
+<video id="film" controls preload="metadata" poster="Still_0_786.jpg" src="Dual_R1_FirstPerson.mp4"></video>
+<div class="controls">
+<button id="prev">← 上一帧</button><button id="next">下一帧 →</button>
+<select id="rate" aria-label="播放速度"><option value="1">1× 原速</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select>
+<label><input id="loop" type="checkbox"> 循环本段</label><time id="clock">F 0000</time>
+</div></div><aside id="menu"></aside></div>
+<footer><small>空格 播放或暂停　·　方向键 逐帧查看　·　橙色 左手　/　青色 右手</small><div><a href="Dual_R1_Slow.mp4">半速重点片 ↗</a>　<a href="Dual_R1_FirstPerson.mp4">原速有声片 ↗</a></div></footer>
+</main>
+<script>
+const all=__DATA__, video=document.querySelector('video'), list=[], menu=document.querySelector('#menu'), repeat=document.querySelector('#loop');
+let offset=0, active=0;
+const stamp=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')
+for(const [n,s] of all.entries()){
+ const text=k=>k==='N'?'夜鹰':'沙鹰';
+ const el=document.createElement('div');el.className='bar';el.textContent='0'+(n+1)+'　左 '+text(s.guns[1])+'　/　右 '+text(s.guns[0]);menu.append(el);
+ for(let [f,name] of s.labels){
+   let btn=document.createElement('button'),time=(offset+f)/60,j=list.length;
+   btn.className='row';btn.innerHTML='<time>'+stamp(time)+'</time>'+name;
+   btn.onclick=()=>{active=j;video.currentTime=time;video.play()};list.push({time,btn});menu.append(btn);
+ }
+ offset+=s.end
+}
+let last=-1;
+function update(){
+ let time=video.currentTime;
+ if(repeat.checked && !video.paused && time>=(list[active+1]?.time??video.duration)-.002){video.currentTime=list[active].time}
+ if(!repeat.checked || video.paused)active=Math.max(0,list.findLastIndex(row=>time+.001>=row.time));
+ if(active!==last){list.forEach((r,i)=>r.btn.setAttribute('aria-current',i===active));last=active}
+ document.querySelector('#clock').textContent='F '+String(Math.round(time*60)).padStart(4,'0')+'  /  '+stamp(time);
+ requestAnimationFrame(update)
+}
+video.addEventListener('ended',()=>{if(repeat.checked){video.currentTime=list[active].time;video.play()}});
+function step(n){video.pause();video.currentTime=Math.max(0,Math.min(offset-1,Math.round(60*video.currentTime)+n))/60}
+document.querySelector('#prev').onclick=()=>step(-1);document.querySelector('#next').onclick=()=>step(1);
+document.querySelector('#rate').onchange=e=>video.playbackRate=Number(e.target.value);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(!['Space','ArrowRight','ArrowLeft'].includes(e.code))return;e.preventDefault();if(e.code==='Space')video.paused?video.play():video.pause();else step(e.code==='ArrowRight'?1:-1)});
+update()
+</script></html>

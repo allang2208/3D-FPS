@@ -13,6 +13,12 @@ struct FWeaponReloadStages
 
 namespace WeaponReloadStages
 {
+    // Independent, one-arm pistol reloads have their own shared contact clock.
+    inline FWeaponReloadStages OneArmPistol(bool bEmpty)
+    {
+        constexpr float Insert=126.f/120.f;
+        return {Insert,164.f/120.f,bEmpty?192.f/120.f:Insert};
+    }
     FWeaponReloadStages ForWeapon(const FString& Definition, bool Empty, bool Drum,
         bool SingleRound = false, int32 RoundCount = 0);
     bool NeedsCycle(const FColdSteelItem& Item);

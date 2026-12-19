@@ -499,120 +499,120 @@
       "parts": [
         {
           "id": "slide",
+          "mesh": "/Game/Weapons/NightjarN9/R5/Assembly/SM_N9_slide",
+          "target": [
+            78.6084,
+            0.0583,
+            99.0
+          ],
+          "extent": [
+            2.1064,
+            10.5507,
+            1.279
+          ],
           "name": "套筒",
-          "mesh": "/Game/Building/GunAssemblyCatalog20260928/m1911/SM_GA_m1911_slide",
-          "target": [
-            76.89460754394531,
-            -1.1403050422668457,
-            98.55896759033203
-          ],
-          "extent": [
-            2.106532573699951,
-            10.169102668762207,
-            1.2790322303771973
-          ],
           "loose": [
-            57,
-            -8.214822288863257,
-            96.5790322303772
+            58,
+            -12,
+            96.629
           ],
-          "angle": 35,
-          "radius": 3.606532573699951
-        },
-        {
-          "id": "barrel",
-          "name": "枪管",
-          "mesh": "/Game/Building/GunAssemblyCatalog20260928/m1911/SM_GA_m1911_barrel",
-          "target": [
-            76.35482025146484,
-            -3.695277214050293,
-            98.55897521972656
-          ],
-          "extent": [
-            1.078498363494873,
-            7.938731670379639,
-            1.0449975728988647
-          ],
-          "loose": [
-            110,
-            -13.591644585516532,
-            96.34499757289886
-          ],
-          "angle": 40,
-          "radius": 3.5
-        },
-        {
-          "id": "grip",
-          "name": "握把护板",
-          "mesh": "/Game/Building/GunAssemblyCatalog20260928/m1911/SM_GA_m1911_grip",
-          "target": [
-            83.68182373046875,
-            7.10520601272583,
-            98.55897521972656
-          ],
-          "extent": [
-            5.328747749328613,
-            3.507014751434326,
-            1.5107303857803345
-          ],
-          "loose": [
-            110,
-            4.559617716833294,
-            96.81073038578033
-          ],
-          "angle": -55,
-          "radius": 5.007014751434326
+          "angle": 24,
+          "radius": 3.606
         },
         {
           "id": "magazine",
-          "name": "弹匣",
-          "mesh": "/Game/Building/GunAssemblyCatalog20260928/m1911/SM_GA_m1911_magazine",
+          "mesh": "/Game/Weapons/NightjarN9/R5/Assembly/SM_N9_magazine",
           "target": [
-            83.1399917602539,
-            6.980682849884033,
-            98.5531005859375
+            85.0283,
+            -8.0272,
+            99.0
           ],
           "extent": [
-            6.071946144104004,
-            3.093268632888794,
-            0.7126301527023315
+            6.2466,
+            3.0933,
+            0.835
           ],
+          "name": "弹匣",
           "loose": [
-            57,
-            12.038298686381422,
-            96.01263015270233
+            59,
+            12,
+            96.185
           ],
-          "angle": -30,
-          "radius": 4.593268632888794
+          "angle": 64,
+          "radius": 4.593
         },
         {
           "id": "hammer",
-          "name": "击锤",
-          "mesh": "/Game/Building/GunAssemblyCatalog20260928/m1911/SM_GA_m1911_hammer",
+          "mesh": "/Game/Weapons/NightjarN9/R5/Assembly/SM_N9_hammer",
           "target": [
-            77.3615493774414,
-            9.1641263961792,
-            98.55897521972656
+            79.0664,
+            -10.2107,
+            99.0
           ],
           "extent": [
-            1.7616063356399536,
-            1.370945930480957,
-            0.4310429096221924
+            1.7705,
+            1.3709,
+            0.431
           ],
+          "name": "击锤",
           "loose": [
-            110,
-            18.151262302349824,
-            95.73104290962219
+            98,
+            6,
+            95.781
           ],
-          "angle": -45,
-          "radius": 3.5
+          "angle": 132,
+          "radius": 2.871
+        },
+        {
+          "id": "trigger",
+          "mesh": "/Game/Weapons/NightjarN9/R5/Assembly/SM_N9_trigger",
+          "target": [
+            82.4134,
+            -3.5713,
+            99.0
+          ],
+          "extent": [
+            1.3198,
+            0.8831,
+            0.4162
+          ],
+          "name": "扳机",
+          "loose": [
+            98,
+            -6,
+            95.7662
+          ],
+          "angle": 80,
+          "radius": 2.6
+        },
+        {
+          "id": "catch",
+          "mesh": "/Game/Weapons/NightjarN9/R5/Assembly/SM_N9_catch",
+          "target": [
+            80.1041,
+            -2.8405,
+            99.1192
+          ],
+          "extent": [
+            0.521,
+            1.8717,
+            1.4172
+          ],
+          "name": "解脱杆",
+          "loose": [
+            99,
+            -18,
+            96.7672
+          ],
+          "angle": 151,
+          "radius": 2.6
         }
       ],
-      "body_mesh": "/Game/Building/GunAssemblyCatalog20260928/m1911/SM_GA_m1911_body",
+      "body_mesh": "/Game/Weapons/NightjarN9/R5/Assembly/SM_N9_body",
       "body_position": [
-        82.30559539794922,
-        0.05608461797237396,
-        98.6199722290039
+        84.9481,
+        -1.5903,
+        99.0688
       ],
       "legacy_inputs": [
         {
@@ -3519,6 +3519,170 @@
           "radius": 5
         }
       ]
+    },
+    {
+      "id": "assemble_desert_eagle",
+      "output": "ue_desert_eagle",
+      "inputs": [
+        {
+          "item": "search_assembly_component_box",
+          "count": 1
+        },
+        {
+          "item": "search_precision_mechanism",
+          "count": 1
+        }
+      ],
+      "camera": [
+        20,
+        0,
+        215
+      ],
+      "look_at": [
+        75,
+        0,
+        99
+      ],
+      "position_tolerance_cm": 4,
+      "angle_tolerance_deg": 18,
+      "calibration_seconds": 35.0,
+      "parts": [
+        {
+          "id": "slide",
+          "mesh": "/Game/Weapons/DesertEagle/R12/Assembly/SM_DE50_slide",
+          "target": [
+            76.1234,
+            -1.512,
+            99.0
+          ],
+          "extent": [
+            2.5803,
+            11.578,
+            2.2922
+          ],
+          "name": "套筒",
+          "loose": [
+            58,
+            -12,
+            97.6422
+          ],
+          "angle": 24,
+          "radius": 4.08
+        },
+        {
+          "id": "magazine",
+          "mesh": "/Game/Weapons/DesertEagle/R12/Assembly/SM_DE50_magazine",
+          "target": [
+            84.7994,
+            -9.3864,
+            99.0
+          ],
+          "extent": [
+            6.9125,
+            3.7104,
+            1.4424
+          ],
+          "name": "弹匣",
+          "loose": [
+            59,
+            12,
+            96.7924
+          ],
+          "angle": 64,
+          "radius": 5.21
+        },
+        {
+          "id": "hammer",
+          "mesh": "/Game/Weapons/DesertEagle/R12/Assembly/SM_DE50_hammer",
+          "target": [
+            76.8259,
+            -12.9586,
+            99.0
+          ],
+          "extent": [
+            1.7085,
+            1.1085,
+            0.7295
+          ],
+          "name": "击锤",
+          "loose": [
+            98,
+            6,
+            96.0795
+          ],
+          "angle": 132,
+          "radius": 2.609
+        },
+        {
+          "id": "trigger",
+          "mesh": "/Game/Weapons/DesertEagle/R12/Assembly/SM_DE50_trigger",
+          "target": [
+            81.2529,
+            -3.7001,
+            99.0
+          ],
+          "extent": [
+            1.6787,
+            0.7961,
+            0.514
+          ],
+          "name": "扳机",
+          "loose": [
+            98,
+            -6,
+            95.864
+          ],
+          "angle": 80,
+          "radius": 2.6
+        },
+        {
+          "id": "catch",
+          "mesh": "/Game/Weapons/DesertEagle/R12/Assembly/SM_DE50_catch",
+          "target": [
+            79.2972,
+            -6.4148,
+            100.9237
+          ],
+          "extent": [
+            0.5256,
+            2.1113,
+            0.596
+          ],
+          "name": "解脱杆",
+          "loose": [
+            99,
+            -18,
+            95.946
+          ],
+          "angle": 151,
+          "radius": 2.6
+        }
+      ],
+      "body_mesh": "/Game/Weapons/DesertEagle/R12/Assembly/SM_DE50_body",
+      "body_position": [
+        82.4259,
+        -0.8689,
+        99.0
+      ],
+      "legacy_inputs": [
+        {
+          "item": "ironIngot",
+          "count": 8
+        },
+        {
+          "item": "copperIngot",
+          "count": 3
+        },
+        {
+          "item": "wood",
+          "count": 1
+        },
+        {
+          "item": "search_assembly_component_box",
+          "count": 1
+        }
+      ],
+      "metal_count": 8
     }
   ],
   "_comment": "枪械工艺 V2：固定基础材料 + metal_count 个所选金属锭。金属保底共用 forging-recipes.json；伤害加成=材质保底+装配评分/100*15%，最高25%。legacy_inputs仅用于旧工件返料。"

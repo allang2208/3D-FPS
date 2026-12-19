@@ -79,11 +79,11 @@ FColdSteelProposal UColdSteelStatusModel::ProposeCompartment(const FString& Id,i
 bool UColdSteelStatusModel::GrantStartingArmory()
 {
     auto State=Snapshot();bool Changed=false;
-    for (const TCHAR* Definition : {TEXT("ue_saiga12k"), TEXT("ue_m870"), TEXT("ue_super90"), TEXT("ue_hk416"), TEXT("ue_pit_viper2011"), TEXT("ue_g18"), TEXT("ue_svd"), TEXT("ue_svch"), TEXT("ue_m24"), TEXT("ue_pkm_lowpoly"), TEXT("ue_m249"), TEXT("ue_a762"), TEXT("ue_lmg201"), TEXT("ue_akm"), TEXT("ue_qbz191"), TEXT("ue_ash12"), TEXT("ue_m1911"), TEXT("ue_rsh12"), TEXT("ue_dan_wesson715"), TEXT("ue_rune_sword"), TEXT("ue_frost_crystal_sword"), TEXT("ue_highland_claymore"), TEXT("ue_apprentice_staff"), TEXT("ue_alchemy_spellbook"), TEXT("ue_tang_dao"), TEXT("ue_xuanchi_zhenyue"), TEXT("ue_zhanmadao"), TEXT("ue_steel_warhammer"), TEXT("ue_runebound_warhammer"), TEXT("ue_thunder_god_hammer"), TEXT("ue_kukri"), TEXT("ue_tactical_hatchet"), TEXT("ue_crystal_dagger"), TEXT("ue_forged_steel_greatsword")})
+    for (const TCHAR* Definition : {TEXT("ue_saiga12k"), TEXT("ue_m870"), TEXT("ue_super90"), TEXT("ue_hk416"), TEXT("ue_pit_viper2011"), TEXT("ue_desert_eagle"), TEXT("ue_g18"), TEXT("ue_svd"), TEXT("ue_svch"), TEXT("ue_m24"), TEXT("ue_pkm_lowpoly"), TEXT("ue_m249"), TEXT("ue_a762"), TEXT("ue_lmg201"), TEXT("ue_akm"), TEXT("ue_qbz191"), TEXT("ue_ash12"), TEXT("ue_m1911"), TEXT("ue_rsh12"), TEXT("ue_dan_wesson715"), TEXT("ue_rune_sword"), TEXT("ue_frost_crystal_sword"), TEXT("ue_highland_claymore"), TEXT("ue_apprentice_staff"), TEXT("ue_alchemy_spellbook"), TEXT("ue_tang_dao"), TEXT("ue_xuanchi_zhenyue"), TEXT("ue_zhanmadao"), TEXT("ue_steel_warhammer"), TEXT("ue_runebound_warhammer"), TEXT("ue_thunder_god_hammer"), TEXT("ue_kukri"), TEXT("ue_tactical_hatchet"), TEXT("ue_crystal_dagger"), TEXT("ue_forged_steel_greatsword")})
     {
         if(State.ArmoryReceived.Contains(Definition))continue;
         auto Gun=CreateItem(Definition);if(Gun.Data.IsEmpty())return false;
-        Gun.Magazine=(IsMeleeWeapon(Gun)||ColdSteelInventory::IsStaff(Gun)||FString(Definition)==TEXT("ue_alchemy_spellbook"))?0:FString(Definition)==TEXT("ue_saiga12k")?8:FString(Definition)==TEXT("ue_pit_viper2011")?15:FString(Definition)==TEXT("ue_g18")?17:(FString(Definition)==TEXT("ue_super90")||FString(Definition)==TEXT("ue_m870"))?7:FString(Definition)==TEXT("ue_svd")?10:FString(Definition)==TEXT("ue_svch")?10:FString(Definition)==TEXT("ue_m24")?5:(FString(Definition)==TEXT("ue_pkm_lowpoly")||FString(Definition)==TEXT("ue_m249"))?100:FString(Definition)==TEXT("ue_m1911")?7:FString(Definition)==TEXT("ue_rsh12")?5:FString(Definition)==TEXT("ue_dan_wesson715")?6:FString(Definition)==TEXT("ue_ash12")?20:30;
+        Gun.Magazine=(IsMeleeWeapon(Gun)||ColdSteelInventory::IsStaff(Gun)||FString(Definition)==TEXT("ue_alchemy_spellbook"))?0:FString(Definition)==TEXT("ue_saiga12k")?8:FString(Definition)==TEXT("ue_pit_viper2011")?15:FString(Definition)==TEXT("ue_desert_eagle")?7:FString(Definition)==TEXT("ue_g18")?17:(FString(Definition)==TEXT("ue_super90")||FString(Definition)==TEXT("ue_m870"))?7:FString(Definition)==TEXT("ue_svd")?10:FString(Definition)==TEXT("ue_svch")?10:FString(Definition)==TEXT("ue_m24")?5:(FString(Definition)==TEXT("ue_pkm_lowpoly")||FString(Definition)==TEXT("ue_m249"))?100:FString(Definition)==TEXT("ue_m1911")?7:FString(Definition)==TEXT("ue_rsh12")?5:FString(Definition)==TEXT("ue_dan_wesson715")?6:FString(Definition)==TEXT("ue_ash12")?20:30;
         if(!ColdSteelWarehouse::Insert(State.Items,Gun,WarehouseCapacity()))return false;
         if((FString(Definition)==TEXT("ue_super90")||FString(Definition)==TEXT("ue_m870")||FString(Definition)==TEXT("ue_saiga12k")))
         {
@@ -110,6 +110,7 @@ bool UColdSteelStatusModel::GrantStartingArmory()
         {
             if(!AddAmmoToState(State,TEXT("ammo_58"),120))return false;
         }
+        if(FString(Definition)==TEXT("ue_desert_eagle") && !AddAmmoToState(State,TEXT("ammo_50ae"),70))return false;
         if(FString(Definition)==TEXT("ue_pit_viper2011"))
         {
             if(!AddAmmoToState(State,TEXT("ammo_9"),150))return false;

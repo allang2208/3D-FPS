@@ -1,0 +1,6 @@
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0,str(_Path(__file__).parent))
+from setup8 import load7
+_sys.path.insert(0,str(_Path(__file__).parent))
+load7('intersect.py',globals(),[["atlas=[part","trig=np.load(out/'fire/trigger.npz') if label=='fire' else None\natlas=[part"],["q=m[f,j];world=transform(pts,q)","q=m[f,j];world=transform(pts,q)\n        if j==0 and trig is not None:\n            world[trig['ids']]=transform(trig['start']+trig['delta']*trig['track'][f],q)"]])

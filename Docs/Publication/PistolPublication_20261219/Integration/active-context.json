@@ -1,0 +1,1658 @@
+{
+ "Source/FPSGAME/FPSGAMECharacterRuntimePrivate.h": {
+  "sha256": "15ccd2b871425101593a8ba15610544eb4834e05ff5e5a664d4c6fecd61df875",
+  "blocks": [
+   {
+    "line": 56,
+    "lines": [
+     "namespace M1911Source",
+     "{",
+     "    inline constexpr const TCHAR* MeshPath = TEXT(\"/Game/Weapons/PistolFamily/R3/M1911/Single/SK_N9_Manny.SK_N9_Manny\");",
+     "    inline constexpr float MagazineOut = 38.f / 120.f;",
+     "    inline constexpr float MagazineInsert = 126.f / 120.f;",
+     "    inline constexpr float MagazineSeat = 128.f / 120.f;",
+     "    inline constexpr float SlideRelease = 192.f / 120.f;",
+     "}"
+    ]
+   }
+  ]
+ },
+ "Source/FPSGAME/FPSGAMECharacterProfile.cpp": {
+  "sha256": "e662b1d4b657169092afe34af922e00e0388a2360fd4bcfdb7677fe15fc4e8d1",
+  "blocks": [
+   {
+    "line": 315,
+    "lines": [
+     "    // Inventory/HUD identify the lone pistol; its left-hand controller owns presentation.",
+     "    bLoneOffhandPistol=I&&!Profile->Equipped();"
+    ]
+   },
+   {
+    "line": 323,
+    "lines": [
+     "    bInventoryWeaponReady=!Profile->ActiveProductionTool()&&I&&((I->Definition==TEXT(\"ue_m4a1\")||I->Definition==TEXT(\"ue_hk416\"))||I->Definition==TEXT(\"ue_akm\")||I->Definition==TEXT(\"ue_a762\")||I->Definition==TEXT(\"ue_lmg201\")||I->Definition==TEXT(\"ue_super90\")||I->Definition==TEXT(\"ue_m870\")||I->Definition==TEXT(\"ue_svd\")||(I->Definition==TEXT(\"ue_svch\")||I->Definition==TEXT(\"ue_m24\"))||I->Definition==TEXT(\"ue_saiga12k\")||I->Definition==TEXT(\"ue_pkm_lowpoly\")||I->Definition==TEXT(\"ue_m249\")||I->Definition==TEXT(\"ue_qbz191\")||I->Definition==TEXT(\"ue_ash12\")||I->Definition==TEXT(\"ue_m16a2\")||((I->Definition==TEXT(\"ue_m1911\")||I->Definition==TEXT(\"ue_g18\")||I->Definition==TEXT(\"ue_pit_viper2011\")||I->Definition==TEXT(\"ue_desert_eagle\"))||(I->Definition==TEXT(\"ue_dan_wesson715\")||I->Definition==TEXT(\"ue_rsh12\"))));"
+    ]
+   },
+   {
+    "line": 348,
+    "lines": [
+     "    const bool PistolInput=ChangedWeapon&&!WasDual&&!ChangedDual&&bInventoryWeaponReady&&((I->Definition==TEXT(\"ue_m1911\")||I->Definition==TEXT(\"ue_g18\")||I->Definition==TEXT(\"ue_pit_viper2011\")||I->Definition==TEXT(\"ue_desert_eagle\"))||(I->Definition==TEXT(\"ue_dan_wesson715\")||I->Definition==TEXT(\"ue_rsh12\")));",
+     "    const bool ResumePistolAim=PistolInput&&bAimHeld;",
+     "    const bool ResumePistolFire=PistolInput&&bFireHeld;"
+    ]
+   },
+   {
+    "line": 387,
+    "lines": [
+     "        if(bInventoryWeaponReady){bUseM4Infima=(I->Definition==TEXT(\"ue_m4a1\")||I->Definition==TEXT(\"ue_hk416\"));bUseQBZ191=I->Definition==TEXT(\"ue_qbz191\");bUseASH12=I->Definition==TEXT(\"ue_ash12\");bUseM16=I->Definition==TEXT(\"ue_m16a2\");bUseM1911=(I->Definition==TEXT(\"ue_m1911\")||I->Definition==TEXT(\"ue_g18\")||I->Definition==TEXT(\"ue_pit_viper2011\")||I->Definition==TEXT(\"ue_desert_eagle\"));bUseDanWesson715=(I->Definition==TEXT(\"ue_dan_wesson715\")||I->Definition==TEXT(\"ue_rsh12\"));InitializeWeaponVisuals();}"
+    ]
+   },
+   {
+    "line": 406,
+    "lines": [
+     "    PistolMoveSpeedMultiplier=bInventoryWeaponReady",
+     "        ?Profile->PistolMovementMultiplier()*Profile->MachineGunMovementMultiplier():1.f;",
+     "    WalkSpeed=Defaults->WalkSpeed*PistolMoveSpeedMultiplier*Profile->CombatMoveMultiplier();",
+     "    SprintSpeed=Defaults->SprintSpeed*PistolMoveSpeedMultiplier*Profile->CombatMoveMultiplier();",
+     "    ADSWalkSpeed=Defaults->ADSWalkSpeed*PistolMoveSpeedMultiplier*Profile->CombatMoveMultiplier();",
+     "    CrouchSpeed=Defaults->CrouchSpeed*PistolMoveSpeedMultiplier*Profile->CombatMoveMultiplier();"
+    ]
+   },
+   {
+    "line": 525,
+    "lines": [
+     "    // 左手单持时这把枪只由双持组件的左手网格呈现。判断必须用 bLoneOffhandPistol，",
+     "    // 不能用 !HasOffhandPistol()：左手单持本身就会让双持组件进入 offhand-only 激活，",
+     "    // HasOffhandPistol() 会因此变真，条件反过来导致主手枪视模也被显示 → 画面里两把枪、",
+     "    // 两只手同时出现。",
+     "    const bool bShowRifle=bInventoryWeaponReady && !IsTraversing() && !bLoneOffhandPistol;",
+     "    AKMViewmodel->SetVisibility(bShowRifle,!bShowRifle);",
+     "    if(ChangedWeapon || bShowRifle)",
+     "        if(auto* Outfit=FindComponentByClass<UFPSModularOutfitComponent>())Outfit->RefreshSources(true);",
+     "    // Reapply held input only after the new pistol's magazine and stats exist.",
+     "    // A held trigger starts one semiautomatic shot, then still requires release.",
+     "    if(DualPistols)DualPistols->RefreshEquipment(Profile);",
+     "    if(WeaponFX)WeaponFX->SetBigBlindEnabled(bInventoryWeaponReady&&!HasOffhandPistol()",
+     "        &&ColdSteelCombat::BigBlind(GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>(),I).Enabled);",
+     "    if(!HasOffhandPistol())"
+    ]
+   }
+  ]
+ },
+ "Source/FPSGAME/FPSGAMECharacter.cpp": {
+  "sha256": "faadbdfc3846d10f9f9432df2437a1cc9db666d85a0154ccd766a260a5f9452e",
+  "blocks": [
+   {
+    "line": 639,
+    "lines": [
+     "            auto* Rig=bLeftRig?DualPistols->Hand(1).Anim.Get():GunplayAnimation.Get();",
+     "            if (Rig && (IsPistolWeapon()||bLeftRig||Rig->PistolTactical.bMixed))",
+     "            {",
+     "                const bool bItem=!bLeftRig&&bInventoryWeaponReady&&IsPistolWeapon()&&!HasOffhandPistol()&&IsLeftHandHeldForCast();",
+     "                const bool bPaired=bItem&&!bGunsmithInspection&&!IsTraversing();",
+     "                // The shield and torch keep their specific gun takes, with",
+     "                // the same continuous transfer as the knife, axe and book.",
+     "                const bool bCanLift=!bItem||UOffhandKukriComponent::IsEquippedOn(this)||HasOffhandSpellbook();",
+     "                const bool bFree=bLeftRig || (bInventoryWeaponReady && (UsesNightjarMotion() || IsG18Weapon()) && !HasOffhandPistol() && bCanLift);",
+     "                const bool bEnable=bFree && Rig->PistolTacticalLoaded && Rig->PistolTacticalEmpty &&",
+     "                    !bGunsmithInspection && !IsTraversing() && (bPaired||!IsCastBlockingLeftHandAction());",
+     "                const bool bPriority=bIsAiming || bAimHeld || bFireHeld || IsDodging() || bWeaponJumpAirborne || bIsSliding ||",
+     "                    (bPaired&&(IsCastBlockingLeftHandAction()||IsOffhandReloadActive())) ||",
+     "                    (bLeftRig ? DualPistols->Hand(1).Action!=nullptr : IsWeaponBusy());",
+     "                const bool bRun=bIsSprinting && HorizontalSpeed()>15.f && GetCharacterMovement()->IsMovingOnGround();",
+     "                if(bPaired)Rig->PistolTactical.AdvanceMixed(DeltaSeconds,bEnable,bRun,bPriority);",
+     "                else Rig->PistolTactical.Advance(DeltaSeconds,bEnable,bRun,bPriority);",
+     "            }"
+    ]
+   }
+  ]
+ },
+ "Source/FPSGAME/FPSGAMECharacterActionPose.cpp": {
+  "sha256": "d91d2b49ca9e40637ab93b89a7985ca7d8ae887ec4c79b2d90542c818964f482",
+  "blocks": [
+   {
+    "line": 304,
+    "lines": [
+     "    if(IsDualWieldingPistols())return;",
+     "    if (!GunplayAnimation) return;",
+     "    GunplayAnimation->GripProfile=WeaponGripProfileFor(ResolveRifleGripProfile());",
+     "    GunplayAnimation->ActionGripProfile=nullptr;",
+     "    GunplayAnimation->ArmIdleHandoffAlpha=0.f;",
+     "    GunplayAnimation->bDesertEagleHandoffs = (UsesAuthoredPistol() || UsesMW19RifleMotion()) && !HasOffhandPistol() && !bGunsmithInspection;",
+     "    GunplayAnimation->AdsTransClip = nullptr;"
+    ]
+   },
+   {
+    "line": 384,
+    "lines": [
+     "    bool bPistolWorkbench = false;",
+     "    if (IsPistolWeapon() && GetGameInstance())",
+     "    {",
+     "        const auto* Gunsmith = GetGameInstance()->GetSubsystem<UGunsmithSystem>();",
+     "        const auto* Profile = GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();",
+     "        bPistolWorkbench = Gunsmith && Gunsmith->IsOpen() && Profile && Profile->Equipped()",
+     "            && Profile->Equipped()->InstanceId == Gunsmith->Instance();",
+     "    }",
+     "    // The workbench presents an assembled, closed-slide pistol independently of",
+     "    // ammunition. Closing it restores the live empty/action pose on the next tick.",
+     "    const bool PistolEmpty = bUseM1911 && !bPistolWorkbench && (MagazineAmmo == 0 || NeedsReloadCycle())",
+     "        && (!IsReloading() || ReloadSourceTime(WeaponStateElapsed) < (IsG18Weapon() ? ReloadStages.Ready : UsesNightjarMotion() ? NightjarAssets::SlideRelease : IsDesertEagleWeapon() ? DesertEagleAssets::SlideRelease : M1911Source::SlideRelease));",
+     "    const bool bMW19Empty = UsesMW19RifleMotion() && !bGunsmithInspection && MW19IdleEmptyAnimation",
+     "        && (MagazineAmmo == 0 || NeedsReloadCycle())",
+     "        && (!IsReloading() || ReloadSourceTime(WeaponStateElapsed) < M4A1MW19Assets::BoltClosedTime(bDrumInstalled));",
+     "    GunplayAnimation->IdleClip = PistolEmpty ? PistolIdleEmptyAnimation.Get()",
+     "        : bMW19Empty ? MW19IdleEmptyAnimation.Get()",
+     "        : DrumPose(IdleAnimation);",
+     "    RifleHipFraming.SelectIdle(GunplayAnimation->IdleClip,GunplayAnimation->GripProfile);",
+     "    GunplayAnimation->AimClip=PistolEmpty ? PistolAimEmptyAnimation.Get() : DrumPose(AimAnimation);",
+     "    GunplayAnimation->BaseTime = FeedbackTime;",
+     "    GunplayAnimation->AimAlpha = WeaponADSFactor;",
+     "    GunplayAnimation->HK416OtherShot = nullptr;",
+     "    GunplayAnimation->SprintClip = PistolEmpty ? PistolSprintEmptyAnimation : PistolSprintAnimation;",
+     "    GunplayAnimation->SprintTime = GunplayAnimation->SprintClip",
+     "        ? PistolSprintPhase / (2.f * PI) * GunplayAnimation->SprintClip->GetPlayLength() : 0.f;",
+     "    GunplayAnimation->SprintAlpha = IsPistolWeapon() && !bPistolWorkbench && !IsTraversing()",
+     "        && !IsCastBlockingLeftHandAction() ? PistolLocomotionAlpha : 0.f;",
+     "    GunplayAnimation->SprintLoopClip = nullptr;",
+     "    GunplayAnimation->SprintLoopAlpha = 0.f;",
+     "    GunplayAnimation->SprintLoopTime = 0.f;",
+     "    if ((UsesNightjarMotion()||IsG18Weapon()||GunplayAnimation->PistolTactical.bMixed) && !bPistolWorkbench && !HasOffhandPistol())",
+     "        GunplayAnimation->ApplyPistolTactical(PistolEmpty);"
+    ]
+   },
+   {
+    "line": 434,
+    "lines": [
+     "    const bool bX13Base=IsG18Weapon() && !HasOffhandPistol() && !PistolEmpty",
+     "        && !bPistolWorkbench && GunplayAnimation->PistolTactical.Weight<=UE_SMALL_NUMBER",
+     "        && GunplayAnimation->PistolTactical.MixedWeight()<=UE_SMALL_NUMBER && !bIsSprinting;",
+     "    if ((UsesMW19RifleMotion() || bX13Base) && !bGunsmithInspection && bInventoryWeaponReady)",
+     "        UpdateMW19LocomotionAndTransitions(DeltaSeconds);",
+     "    else if(IsG18Weapon())",
+     "    {"
+    ]
+   },
+   {
+    "line": 455,
+    "lines": [
+     "        if ((GunplayAnimation->ShotMotion.IsLong() || IsM24Weapon() || bUseDanWesson715 || bPKMWeapon || IsPitViperWeapon() || UsesAuthoredPistol() || IsTubeShotgunWeapon()",
+     "            || bUseASH12 || UsesMW19RifleMotion()",
+     "            || RifleAxialRecoil::ForWeapon(ActiveInventoryWeaponDefinition)!=RifleAxialRecoil::EProfile::None) && bFireAction)",
+     "            ActionElapsed = static_cast<float>(FMath::Max(0.0, GetWorld()->GetTimeSeconds() - LastShotWorldTime));",
+     "        else if (bQuickCombatAction || IsReloading() || WeaponState == EAKMWeaponState::Inspecting || WeaponState == EAKMWeaponState::Equipping) ActionElapsed = WeaponStateElapsed;",
+     "        else ActionElapsed += DeltaSeconds;"
+    ]
+   },
+   {
+    "line": 580,
+    "lines": [
+     "    if (bPistolWorkbench) GunplayAnimation->ActionAlpha = 0.0f;",
+     "    // GripLayer56 channels: each routed base channel is layered with its reference pair before",
+     "    // blending, so per-grip clips still in use (quick melee, mode-1 reloads) blend correctly.",
+     "    {",
+     "        UAnimSequence* ActionBase = GunplayAnimation->ActionAlpha > 0.f ? ActiveActionAnimation.Get() : nullptr;",
+     "        UAnimSequence* AimRefBase = UsesMW19RifleMotion() ? IdleAnimation.Get() : AimAnimation.Get();",
+     "        GunplayAnimation->GripIdleBase = IdleAnimation;",
+     "        GunplayAnimation->GripIdleFamily = GripMode ? GripFamilyClip(IdleAnimation) : nullptr;",
+     "        GunplayAnimation->GripAimBase = AimRefBase;",
+     "        GunplayAnimation->GripAimFamily = GripMode ? GripFamilyClip(AimRefBase) : nullptr;",
+     "        GunplayAnimation->bGripIdle = GripRouted(IdleAnimation) && !PistolEmpty;",
+     "        GunplayAnimation->bGripAim = GripRouted(AimAnimation) && !PistolEmpty;",
+     "        GunplayAnimation->bGripSprint = GripMode >= 2;",
+     "        GunplayAnimation->bGripAction = !GunplayAnimation->ActionGripProfile && ActionBase",
+     "            && GunplayAnimation->ActionClip == ActionBase && GripRouted(ActionBase);",
+     "        GunplayAnimation->bGripActionAim = !UsesMW19RifleMotion() && ActionBase && (ActionBase == AimAnimation || ActionBase == AimFireAnimation);",
+     "        GunplayAnimation->bActionIsAimFire = ActionBase && (ActionBase == AimFireAnimation || ActionBase == PistolAimFireLastAnimation);",
+     "    }",
+     "    if (IsM24Weapon() && BipodDeployment && GunplayAnimation->ActionAlpha > 0.f"
+    ]
+   }
+  ]
+ },
+ "Source/FPSGAME/FPSGAMECharacterCamera.cpp": {
+  "sha256": "7219ba398034feb704461cc66ef419c269cdcb5e28090c3e6eb053c3ae16ecd0",
+  "blocks": [
+   {
+    "line": 762,
+    "lines": [
+     "    if (bInventoryWeaponReady && UsesNightjarMotion() && !HasOffhandPistol() && !bGunsmithInspection",
+     "        && !IsTraversing() && !IsCastBlockingLeftHandAction())",
+     "    {",
+     "        int32 NightjarRole = 0;",
+     "        if (WeaponState == EAKMWeaponState::Equipping) NightjarRole = EquipAnimation && EquipAnimation->GetName().EndsWith(TEXT(\"equip_charge_empty\")) ? 6 : 1;",
+     "        else if (WeaponState == EAKMWeaponState::Inspecting) NightjarRole = ActiveActionAnimation == InspectAnimation ? 2 : 5;",
+     "        else if (IsReloading()) NightjarRole = bPendingEmptyReload ? 4 : 3;",
+     "        const float At = IsReloading() ? ReloadSourceTime(WeaponStateElapsed) : ActionStartPosition + WeaponStateElapsed * ActionPlayRate;",
+     "        const float Gain = IsReloading() && ActionCamera ? ActionCamera->ReloadStrength : 1.f;",
+     "        AuthoredView = CamCache.NightjarView.Advance(NightjarRole, At, DeltaSeconds,",
+     "            CameraMotionScale * CameraShakeScale.GetValueOnGameThread() * Gain * (1.f - CameraADSFactor));",
+     "    }",
+     "    else if (CamCache.NightjarView.PreviousRole || CamCache.NightjarView.Age < .1f)",
+     "        CamCache.NightjarView = {};",
+     "    if (bInventoryWeaponReady && IsDesertEagleWeapon() && !HasOffhandPistol() && !bGunsmithInspection",
+     "        && !IsTraversing() && !IsCastBlockingLeftHandAction())",
+     "    {",
+     "        int32 CameraRole = 0;",
+     "        if (WeaponState == EAKMWeaponState::Equipping) CameraRole = 1;",
+     "        else if (WeaponState == EAKMWeaponState::Inspecting) CameraRole = 2;",
+     "        else if (IsReloading()) CameraRole = bPendingEmptyReload ? 4 : 3;",
+     "        const float At = IsReloading() ? ReloadSourceTime(WeaponStateElapsed)",
+     "            : ActionStartPosition + WeaponStateElapsed * ActionPlayRate;",
+     "        const float ReloadGain = IsReloading() && ActionCamera ? ActionCamera->ReloadStrength : 1.f;",
+     "        AuthoredView = CamCache.DesertEagleView.Advance(CameraRole, At, DeltaSeconds,",
+     "            CameraMotionScale * CameraShakeScale.GetValueOnGameThread() * ReloadGain * (1.f - CameraADSFactor));",
+     "    }",
+     "    else if (CamCache.DesertEagleView.PreviousRole || CamCache.DesertEagleView.Age < .1f)",
+     "        CamCache.DesertEagleView = {};"
+    ]
+   },
+   {
+    "line": 840,
+    "lines": [
+     "    const auto* SprintRig=IsLoneLeftHandRig()?DualPistols->Hand(1).Anim.Get():GunplayAnimation.Get();",
+     "    if (SprintRig && SprintRig->PistolTactical.bOwnsChannel && SprintRig->PistolTactical.Weight>0.f)",
+     "        AuthoredView=(AuthoredView*SprintRig->PistolTactical.Camera(",
+     "            CameraMotionScale*CameraShakeScale.GetValueOnGameThread()*(1.f-CameraADSFactor))).GetNormalized();"
+    ]
+   }
+  ]
+ },
+ "Source/FPSGAME/FPSGAMECharacterAssetsAudio.cpp": {
+  "sha256": "d7a8d8bfe44469f070eec0b1a0c3ec5cd2e512f65e6ac56c62341e4b6bf26ea1",
+  "blocks": [
+   {
+    "line": 212,
+    "lines": [
+     "void AFPSGAMECharacter::SetNightjarCues(const FString& CueRole, float Rate)",
+     "{",
+     "    MechanicalCueTimes = NightjarAssets::CueTimes(CueRole);",
+     "    MechanicalCueSounds.Reset();",
+     "    MechanicalCueGains.Reset();",
+     "    NextMechanicalCue = 0;",
+     "    for (int32 Index=0; Index<MechanicalCueTimes.Num(); ++Index)",
+     "    {",
+     "        MechanicalCueTimes[Index] /= FMath::Max(.01f, Rate);",
+     "        MechanicalCueSounds.Add(GetCachedMechanicalSound(NightjarAssets::SoundPath(CueRole + FString::FromInt(Index))));",
+     "    }",
+     "}",
+     "",
+     "void AFPSGAMECharacter::SetDesertEagleCues(const FString& CueRole, float Rate)",
+     "{",
+     "    // R12 contact times in clip seconds. Reload uses the same source clock as magazine commit.",
+     "    MechanicalCueTimes.Reset();",
+     "    MechanicalCueSounds.Reset();",
+     "    MechanicalCueGains.Reset();",
+     "    NextMechanicalCue = 0;",
+     "    if (CueRole == TEXT(\"Inspect\")) MechanicalCueTimes = {0.000000f, 0.100000f, 0.233333f, 0.633333f, 1.000000f, 2.000000f, 2.400000f, 2.766667f, 3.066667f, 3.666667f, 3.766667f};",
+     "    else if (CueRole == TEXT(\"Equip\")) MechanicalCueTimes = {0.000000f, 0.333333f, 0.566667f};",
+     "    else if (CueRole == TEXT(\"Reload\")) MechanicalCueTimes = {0.000000f, 0.533333f, 0.600000f, 0.900000f, 1.166667f, 1.433333f};",
+     "    else if (CueRole == TEXT(\"Empty\")) MechanicalCueTimes = {0.000000f, 0.233333f, 0.533333f, 0.800000f, 0.922542f, 1.116333f, 1.129729f, 1.310146f};",
+     "    for (int32 Index = 0; Index < MechanicalCueTimes.Num(); ++Index)",
+     "    {",
+     "        MechanicalCueTimes[Index] /= FMath::Max(.01f, Rate);",
+     "        MechanicalCueSounds.Add(GetCachedMechanicalSound(DesertEagleAssets::SoundPath(CueRole + FString::FromInt(Index))));",
+     "    }",
+     "}"
+    ]
+   },
+   {
+    "line": 265,
+    "lines": [
+     "        if(IsSuper90Weapon() && Animation == PistolFireLastAnimation)",
+     "        {",
+     "            // The source joins recoil to a chamber inspection at frame 22/60.",
+     "            // End the last-shot action before that inspection, so a queued",
+     "            // reload waits only for recoil. Manual Inspect keeps its own clip.",
+     "            const float RecoilEnd=FMath::Min(Animation->GetPlayLength(),22.f/60.f);",
+     "            ActionDuration=FMath::Max(.01f,(RecoilEnd-StartPosition)/FMath::Max(.01f,PlayRate));",
+     "        }",
+     "        const bool bIsFireAnim = Animation == FireAnimation || Animation == AimFireAnimation || Animation == MW19FireLastAnimation || Animation == PistolFireLastAnimation || Animation == PistolAimFireLastAnimation;",
+     "        ActionBlendIn = bIsFireAnim ? (UsesMW19RifleMotion() ? 0.0f : 0.008f) : 0.035f;",
+     "        return;"
+    ]
+   },
+   {
+    "line": 457,
+    "lines": [
+     "    if (bUseM1911)",
+     "    {",
+     "        FString Clip(AssetName); Clip.RemoveFromStart(TEXT(\"A_AKM_\"));",
+     "        if (Clip == TEXT(\"equip\")) Clip = TEXT(\"equip_charge\");",
+     "        return LoadObject<UAnimSequence>(nullptr, *(IsPitViperWeapon() ? PitViper2011WeaponAssets::AnimationPath(*Clip) : IsG18Weapon() ? G18WeaponAssets::AnimationPath(*Clip) : M1911WeaponAssets::AnimationPath(*Clip)));",
+     "    }",
+     "    if (bUseQBZ191)",
+     "    {"
+    ]
+   },
+   {
+    "line": 509,
+    "lines": [
+     "    if (IsNightjarWeapon()) return LoadObject<USoundBase>(nullptr, *NightjarAssets::SoundPath(AssetName));",
+     "    if (IsDesertEagleWeapon()) return LoadObject<USoundBase>(nullptr, *DesertEagleAssets::SoundPath(AssetName));"
+    ]
+   },
+   {
+    "line": 556,
+    "lines": [
+     "    if (IsPitViperWeapon())",
+     "    {",
+     "        FString Cue(AssetName); Cue.RemoveFromStart(TEXT(\"S_AKM_\"));",
+     "        return LoadObject<USoundBase>(nullptr, *PitViper2011WeaponAssets::SoundPath(Cue));",
+     "    }",
+     "    if (IsG18Weapon())",
+     "    {",
+     "        if (GetNetMode()==NM_DedicatedServer) return nullptr;",
+     "        FString Cue(AssetName); Cue.RemoveFromStart(TEXT(\"S_AKM_\"));",
+     "        return LoadObject<USoundBase>(nullptr, *G18WeaponAssets::SoundPath(Cue));",
+     "    }"
+    ]
+   },
+   {
+    "line": 651,
+    "lines": [
+     "    if (bUseM1911 && FCString::Strcmp(AssetName, TEXT(\"S_AKM_Fire\")) == 0)",
+     "        return LoadObject<USoundBase>(nullptr, TEXT(\"/Game/Weapons/M1911/Integrated20260913/Audio/S_M1911_Fire.S_M1911_Fire\"));",
+     "    if (bUsingM4Infima)",
+     "    {"
+    ]
+   }
+  ]
+ },
+ "Source/FPSGAME/FPSGAMECharacterFiring.cpp": {
+  "sha256": "8c01c76ebef2f291b83e40cdb8bc2dde177be0db42fa12a20f06b39cad8e080c",
+  "blocks": [
+   {
+    "line": 439,
+    "lines": [
+     "    const bool bFirstX13Shot = IsG18Weapon() && TriggerFirstShotWorldTime < 0.0;"
+    ]
+   },
+   {
+    "line": 597,
+    "lines": [
+     "            {",
+     "                const auto& Take=IsMuzzleSuppressed()?G18X13Audio::SupADS01:G18X13Audio::FireADS01;",
+     "                if(auto* ADS=PreloadedMechanicalSounds.FindRef(FName(Take.Path)).Get())ShotSound=ADS;",
+     "            }",
+     "            if(bFirstX13Shot)",
+     "            {",
+     "                const auto& Press=G18X13Audio::Pick(G18X13Audio::Press);",
+     "                PlayMechanicalSound(PreloadedMechanicalSounds.FindRef(FName(Press.Path)).Get(),.14f);",
+     "            }",
+     "            if(MagazineAmmo==0)",
+     "            {",
+     "                // The last-shot wave includes one 30 Hz source frame of delay.",
+     "                const auto& Lock=G18X13Audio::Pick(G18X13Audio::Last);",
+     "                PlayMechanicalSound(PreloadedMechanicalSounds.FindRef(FName(Lock.Path)).Get(),.28f,",
+     "                    FMath::Max(0.f,1.f-1.f/FMath::Max(.01f,ShotAnimationRate))/30.f);",
+     "            }",
+     "        }",
+     "        ReplicatedShotSound=ShotSound;",
+     "        ShotPitch=LongGunAudio::Pitch(ActiveInventoryWeaponDefinition);",
+     "        UGameplayStatics::PlaySound2D(this, ShotSound, AKMSource::FireVolume * WeaponAudioGain,",
+     "            ShotPitch, 0.0f, RifleFireConcurrency, this);"
+    ]
+   },
+   {
+    "line": 662,
+    "lines": [
+     "    if(IsPistolWeapon()&&!HasAuthority()&&ShotItem&&ShotProfile)",
+     "        if(auto* PS=GetPlayerState<AColdSteelPlayerState>())",
+     "            PS->RequestPistolShot(uint32(ShotsFired),ShotItem->InstanceId,ShotProfile->ProfileView().ActiveWeaponSlot,ConvergenceRounds);"
+    ]
+   },
+   {
+    "line": 889,
+    "lines": [
+     "    bool Calibrated=UsesAuthoredPistol()&&GunplayAnimation&&",
+     "        GunplayAnimation->ShotMotion.Begin(ActiveActionAnimation.Get(),FeedbackHandling,ShotRecoil,ActionPlayRate,VisualNow);",
+     "    if(GunplayAnimation&&!IsPistolWeapon()&&ActiveActionAnimation)",
+     "    {",
+     "        // Normalise the existing burst gain to its first pulse. RecoilLoad",
+     "        // already includes the deployed bipod, grip and weapon-specific bonuses.",
+     "        Calibrated=GunplayAnimation->ShotMotion.BeginLong(ActiveInventoryWeaponDefinition,",
+     "            ActiveActionAnimation.Get(),FeedbackHandling,RecoilLoad*(BurstGain/1.12f),",
+     "            ActionPlayRate,VisualNow,ClipRecoilScale.GetValueOnGameThread());",
+     "        if(Calibrated)ClipRecoilSeconds=-1.f;",
+     "    }",
+     "    const float SpringBurst=Calibrated?0.f:BurstGain;",
+     "    GunKickPositionVelocity += FVector(-Horizontal * 0.24f, FMath::FRandRange(0.04f, 0.10f), FMath::FRandRange(0.55f, 0.85f)) * VisualProfile.Position * AKMSource::ViewmodelGain * RecoilLoad * FeedbackHandling.RecoilScale * SpringBurst;",
+     "    GunKickRotationVelocity += FVector(FMath::FRandRange(0.55f, 1.0f), Horizontal * 0.50f, FMath::FRandRange(-0.7f, 0.7f)) * VisualProfile.Rotation * AKMSource::ViewmodelGain * RecoilLoad * FeedbackHandling.RecoilScale * SpringBurst;",
+     "    // Godot's ADS convergence is applied once to the common gun/camera pulse.",
+     "    // Aim progress already eases continuously through both ADS transitions.",
+     "    const float JitterScale = RecoilLoad * FeedbackHandling.ShakeScale",
+     "        * FMath::Lerp(1.f, FWeaponHandling::ADSJitterMultiplier, WeaponADSFactor);",
+     "    const FVector PositionImpulse = FVector(FMath::FRandRange(-0.7f, 0.7f), FMath::FRandRange(-0.7f, 0.7f), FMath::FRandRange(-0.7f, 0.7f)) * JitterScale;",
+     "    const FVector RotationImpulse = FVector(FMath::FRandRange(-2.2f, 2.2f), FMath::FRandRange(-2.2f, 2.2f), FMath::FRandRange(-2.2f, 2.2f)) * JitterScale;",
+     "    if(!Calibrated)",
+     "    {",
+     "        GunJitterPositionVelocity += PositionImpulse * VisualProfile.Jitter;",
+     "        GunJitterRotationVelocity += RotationImpulse * VisualProfile.Jitter;",
+     "        GunFlipVelocity += 1.5f * RecoilLoad * FeedbackHandling.RecoilScale * VisualProfile.Flip * BurstGain;",
+     "    }",
+     "    CameraJitterPositionVelocity += PositionImpulse * 0.11f * AKMSource::FeedbackScale * CameraShake;",
+     "    CameraJitterRotationVelocity += RotationImpulse * 0.34f * AKMSource::FeedbackScale * CameraShake;",
+     "    const float ImpulseScale = FMath::Lerp(13.0f, 19.0f, WeaponADSFactor) * VisualRecoilScale * FeedbackHandling.ShakeScale * CameraShake * ShotRecoil * ComposureRecoil;",
+     "    CameraKickPitchVelocity += (Pattern.X + FMath::FRandRange(-0.0012f, 0.0012f)) * ImpulseScale * AKMSource::FeedbackScale",
+     "        *(IsM24Weapon()?M24Recoil::CameraPitchGain:1.f);",
+     "    CameraKickYawVelocity += (Pattern.Y + FMath::FRandRange(-0.0008f, 0.0008f)) * FeedbackHandling.HorizontalRecoilScale * ImpulseScale * AKMSource::FeedbackScale;",
+     "    FOVPunch = (IsRSH12Weapon()?FMath::Lerp(.75f,.32f,WeaponADSFactor):FMath::Lerp(1.2f, 0.4f, WeaponADSFactor)) * CameraShake * ShotRecoil * ComposureRecoil;",
+     "    // Trauma is squared when rendered: sqrt keeps a single-shot amplitude linear,",
+     "    // and the gain below is what makes a burst build up before the crosshair.",
+     "    FireTrauma = FMath::Min(1.0f, FireTrauma + 0.11f * RecoilLoad * FMath::Sqrt(FeedbackHandling.ShakeScale));",
+     "    // Plan-A physical scope optical eyebox recoil impulse: transfers firing punch from raw 3D bezel pumping",
+     "    // into a capped optical scope-shadow pulse & directional eyebox kick (never blacks out the center reticle).",
+     "    if (HasPhysicalScopeOptic() && !HasBowScope() && WeaponADSFactor > 0.45f)",
+     "    {",
+     "        const float ScopeShotGain = FMath::Clamp(RecoilLoad * FeedbackHandling.RecoilScale * BurstGain, 0.45f, 1.45f);",
+     "        ScopeRecoilPulse = FMath::Min(0.72f, ScopeRecoilPulse + 0.27f * ScopeShotGain);",
+     "        ScopeEyeRecoil += FVector2D(Horizontal * 0.015f, 0.022f) * ScopeShotGain;",
+     "        ScopeEyeRecoil = ScopeEyeRecoil.GetClampedToMaxSize(0.058);",
+     "    }",
+     "}"
+    ]
+   },
+   {
+    "line": 958,
+    "lines": [
+     "    const float Horizontal=FMath::Clamp(Pattern.Y/0.003f+FMath::FRandRange(-0.35f,0.35f),-1.0f,1.0f);",
+     "    const auto& Hand=DualPistols->Hand(HandIndex);",
+     "    const bool Calibrated=Hand.Anim&&Hand.Anim->ShotMotion.Begin(Hand.Action.Get(),Handling,1.f,Hand.ActionRate,Now);",
+     "    const float HandGain=Calibrated?0.f:Dual.HandGain*RecoilLoad*Handling.RecoilScale*BurstGain;",
+     "    R.PositionVelocity+=FVector(-Horizontal*0.24f,FMath::FRandRange(0.04f,0.10f),FMath::FRandRange(0.55f,0.85f))",
+     "        *Profile.Position*AKMSource::ViewmodelGain*HandGain;",
+     "    R.RotationVelocity+=FVector(FMath::FRandRange(0.55f,1.0f),Horizontal*0.50f,FMath::FRandRange(-0.7f,0.7f))",
+     "        *Profile.Rotation*AKMSource::ViewmodelGain*HandGain;",
+     "    R.FlipVelocity+=1.5f*HandGain*Profile.Flip;",
+     "    const float JitterScale=RecoilLoad*Handling.ShakeScale*Dual.HandGain;",
+     "    const FVector PositionImpulse=FVector(FMath::FRandRange(-0.7f,0.7f),FMath::FRandRange(-0.7f,0.7f),FMath::FRandRange(-0.7f,0.7f))*JitterScale;",
+     "    const FVector RotationImpulse=FVector(FMath::FRandRange(-2.2f,2.2f),FMath::FRandRange(-2.2f,2.2f),FMath::FRandRange(-2.2f,2.2f))*JitterScale;",
+     "    if(!Calibrated)",
+     "    {",
+     "        R.JitterPositionVelocity+=PositionImpulse*Profile.Jitter;",
+     "        R.JitterRotationVelocity+=RotationImpulse*Profile.Jitter;",
+     "    }",
+     "    // Only a genuine off-hand shot uses a second spring bank. A lone left",
+     "    // pistol is the primary and keeps its normal ADS and camera ownership.",
+     "    auto* Left=HandIndex==1&&DualPistols&&(DualPistols->IsPair()||DualPistols->IsMixedOffhand())",
+     "        ? &DualPistols->LeftCamera:nullptr;",
+     "    if(Left)Left->RecoveryRate=Handling.RecoveryRate();",
+     "    auto& JitterP=Left?Left->JitterPositionVelocity:CameraJitterPositionVelocity;",
+     "    auto& JitterR=Left?Left->JitterRotationVelocity:CameraJitterRotationVelocity;",
+     "    auto& KickP=Left?Left->PitchVelocity:CameraKickPitchVelocity;"
+    ]
+   }
+  ]
+ },
+ "Source/FPSGAME/FPSGAMECharacterInitialization.cpp": {
+  "sha256": "756331ae5c48f6907e20570e6eeb456a0d88640dd2146b57d8809df7e15184e4",
+  "blocks": [
+   {
+    "line": 408,
+    "lines": [
+     "    if (bUseM1911)",
+     "    {",
+     "        ViewmodelMesh = LoadObject<USkeletalMesh>(nullptr, IsNightjarWeapon() ? NightjarAssets::MeshPath : IsDesertEagleWeapon() ? DesertEagleAssets::MeshPath : IsPitViperWeapon() ? PitViper2011WeaponAssets::MeshPath : IsG18Weapon() ? G18WeaponAssets::MeshPath : M1911Source::MeshPath);",
+     "        bUsingM4Infima = ViewmodelMesh != nullptr; // Common Manny pose/cue clock.",
+     "        HipViewmodelLocation = UsesAuthoredPistol() ? FVector::ZeroVector : PistolHipViewmodelLocation;",
+     "        ADSRearEyeDistance = UsesAuthoredPistol() ? 33.f : 38.f;",
+     "        bPistolShotPending = false;",
+     "        if (!bPresentationOnly) QuickCombatAnimation = LoadObject<UAnimSequence>(nullptr, IsNightjarWeapon() ? *NightjarAssets::AnimationPath(TEXT(\"quickcombat\")) : IsDesertEagleWeapon() ? *DesertEagleAssets::AnimationPath(TEXT(\"quickcombat\")) : IsPitViperWeapon() ? *PitViper2011WeaponAssets::AnimationPath(TEXT(\"quickcombat\")) : IsG18Weapon() ? *G18WeaponAssets::AnimationPath(TEXT(\"quickcombat\")) : M1911WeaponAssets::QuickCombatAnimationPath);",
+     "    }"
+    ]
+   },
+   {
+    "line": 648,
+    "lines": [
+     "    }",
+     "    PistolIdleEmptyAnimation = bUseM1911 ? LoadAKMAnimation(TEXT(\"A_AKM_idle_empty\")) : nullptr;",
+     "    PistolSprintAnimation = IsPistolWeapon()",
+     "        ? LoadObject<UAnimSequence>(nullptr, *(IsNightjarWeapon() ? NightjarAssets::AnimationPath(TEXT(\"sprint\")) : IsDesertEagleWeapon() ? DesertEagleAssets::AnimationPath(TEXT(\"sprint\")) : IsPitViperWeapon() ? PitViper2011WeaponAssets::AnimationPath(TEXT(\"sprint\")) : IsG18Weapon() ? G18WeaponAssets::AnimationPath(TEXT(\"sprint\")) : PistolLocomotionAssets::AnimationPath(bUseDanWesson715))) : nullptr;",
+     "    PistolSprintEmptyAnimation = bUseM1911",
+     "        ? LoadObject<UAnimSequence>(nullptr, *(IsNightjarWeapon() ? NightjarAssets::AnimationPath(TEXT(\"sprint_empty\")) : IsDesertEagleWeapon() ? DesertEagleAssets::AnimationPath(TEXT(\"sprint_empty\")) : IsPitViperWeapon() ? PitViper2011WeaponAssets::AnimationPath(TEXT(\"sprint_empty\")) : IsG18Weapon() ? G18WeaponAssets::AnimationPath(TEXT(\"sprint_empty\")) : PistolLocomotionAssets::AnimationPath(false, true))) : nullptr;",
+     "    PistolAimEmptyAnimation = bUseM1911 ? LoadAKMAnimation(TEXT(\"A_AKM_aim_empty\")) : nullptr;",
+     "    PistolFireLastAnimation = (bUseM1911 || IsTubeShotgunWeapon()) ? LoadAKMAnimation(TEXT(\"A_AKM_fire_last\")) : nullptr;",
+     "    PistolAimFireLastAnimation = bUseM1911 ? LoadAKMAnimation(TEXT(\"A_AKM_aim_fire_last\")) : nullptr;",
+     "    if (IsPistolWeapon()) { DrumReloadAnimation = nullptr; DrumReloadEmptyAnimation = nullptr; }"
+    ]
+   },
+   {
+    "line": 727,
+    "lines": [
+     "    if(IsG18Weapon() && !bPresentationOnly)",
+     "    {",
+     "        auto X13=[](const TCHAR* Name){return LoadObject<UAnimSequence>(nullptr,*G18WeaponAssets::AnimationPath(Name));};",
+     "        MW19DrawFirstAnimation=X13(TEXT(\"equip_charge\"));",
+     "        MW19DrawAnimation=X13(TEXT(\"equip\"));",
+     "        MW19HolsterAnimation=X13(TEXT(\"holster\"));",
+     "        MW19AdsInAnimation=X13(TEXT(\"ads_in\"));",
+     "        MW19AdsOutAnimation=X13(TEXT(\"ads_out\"));",
+     "        MW19WalkLoopAnimation=X13(TEXT(\"walk_loop\"));",
+     "        MW19JogLoopAnimation=X13(TEXT(\"jog_loop\"));",
+     "        MW19JogOutAnimation=X13(TEXT(\"jog_out\"));",
+     "        // X13 uses the WPN_root-only take in FPistolAirCarry. The source",
+     "        // arm tracks do not match the approved R2 palm-to-gun offsets.",
+     "        MW19MeleeHitAnimation=X13(TEXT(\"melee_hit_01\"));",
+     "    }"
+    ]
+   },
+   {
+    "line": 760,
+    "lines": [
+     "        GunplayAnimation->BindPistolTactical((UsesNightjarMotion()||IsG18Weapon())?ActiveInventoryWeaponDefinition:FString(),false);"
+    ]
+   },
+   {
+    "line": 883,
+    "lines": [
+     "    if (IsDesertEagleWeapon()) GetCachedMechanicalSound(DesertEagleAssets::SoundPath(TEXT(\"FireLast\")));",
+     "    if (IsNightjarWeapon()) GetCachedMechanicalSound(NightjarAssets::SoundPath(TEXT(\"FireLast\")));"
+    ]
+   }
+  ]
+ },
+ "Source/FPSGAME/FPSGAMECharacterInput.cpp": {
+  "sha256": "3caa9630671f09d4b01491ffccde26fe8af8a05cbc1863e4280f54d6c286bcb3",
+  "blocks": [
+   {
+    "line": 669,
+    "lines": [
+     "    bFireHeld=false;bPistolShotPending=false;GetWorldTimerManager().ClearTimer(FireTimerHandle);",
+     "    bBurstTriggerHeld=false;BurstShotsRemaining=0;",
+     "    if(IsDualWieldingPistols()){DualPistols->Trigger(0,false);return;}",
+     "    if(IsLoneLeftHandRig()){DualPistols->Trigger(1,false);return;}"
+    ]
+   },
+   {
+    "line": 720,
+    "lines": [
+     "    // Pressing RMB defense (shield/melee guard) or pistol+shield braced ADS immediately interrupts sustained/pending spell casts.",
+     "    auto* Guard=UMeleeGuardComponent::Find(this);",
+     "    const bool bWillPistolShieldBrace=Guard&&Guard->IsPistolShieldGuard();",
+     "    const bool bWillPureGuard=Guard&&Guard->IsGuardWeaponEquipped()&&!bWillPistolShieldBrace;",
+     "    const bool bWillShieldPistolADS=bWillPistolShieldBrace||(HasOffhandShield()&&HasInventoryWeapon()&&IsPistolWeapon()&&!HasOffhandPistol());",
+     "    if((bWillPureGuard||bWillShieldPistolADS)&&HasInterruptibleSpellCast())InterruptActiveSpellCasts();"
+    ]
+   },
+   {
+    "line": 788,
+    "lines": [
+     "    // The independent controller gates inspection to a pair of approved family pistols.",
+     "    if(IsDualWieldingPistols() || (IsLoneLeftHandRig() && PistolFamilyR3::SupportsPair(*DualPistols->Hand(1).Item.Definition)))",
+     "    {",
+     "        if(DualPistols)DualPistols->BeginPairInspect();",
+     "        return;",
+     "    }",
+     "    if(RuneSword && RuneSword->IsEquipped())"
+    ]
+   },
+   {
+    "line": 805,
+    "lines": [
+     "    if (IsCastBlockingLeftHandAction() || IsShieldThrowBlockingLeftHand() || IsWeaponBusy() || IsChoosingAmmo()) return;",
+     "    UAnimSequence* Clip=bUseM1911 && DualPistols && (MagazineAmmo==0 || NeedsReloadCycle())",
+     "        ?DualPistols->SingleEmptyInspect():InspectAnimation.Get();",
+     "    if(IsG18Weapon())",
+     "    {",
+     "        const FString X13Clip=G18WeaponAssets::Variant(MagazineAmmo==0||NeedsReloadCycle()?TEXT(\"inspect_empty\"):TEXT(\"inspect\"),MagazineAttachmentId);",
+     "        Clip=LoadObject<UAnimSequence>(nullptr,*G18WeaponAssets::AnimationPath(*X13Clip));",
+     "    }"
+    ]
+   },
+   {
+    "line": 823,
+    "lines": [
+     "    if(IsG18Weapon())",
+     "    {",
+     "        G18X13Audio::ScheduleSingle(true,MagazineAmmo==0 || NeedsReloadCycle(),Clip->GetName(),",
+     "            ActionPlayRate,false,PreloadedMechanicalSounds,MechanicalCueTimes,MechanicalCueSounds,MechanicalCueGains);",
+     "    }",
+     "    else if (IsDesertEagleWeapon()) SetDesertEagleCues(TEXT(\"Inspect\"), LightningHaste::ActionSpeed(this));",
+     "    else if (UsesNightjarMotion()) SetNightjarCues(Clip == InspectAnimation.Get() ? TEXT(\"Inspect\") : TEXT(\"InspectEmpty\"), LightningHaste::ActionSpeed(this));",
+     "    else if (UsesMW19RifleMotion()) SetMW19Cues(TEXT(\"inspect\"), LightningHaste::ActionSpeed(this));",
+     "    if(!GunplayAnimation)AKMViewmodel->SetPosition(0.f,false);"
+    ]
+   }
+  ]
+ },
+ "Source/FPSGAME/FPSGAMECharacterReloadInput.cpp": {
+  "sha256": "c0523aa9138cba7f4049fee7f27c0cfcba2a9c8ae704b783fa9f76dcb77d1647",
+  "blocks": [
+   {
+    "line": 261,
+    "lines": [
+     "    const bool X13FromAim=IsG18Weapon() && bIsAiming && !ResumeCycle;",
+     "    // Drop ADS camera zoom after entering Reloading so deployed bipods stay mounted while aim stays held.",
+     "    SetAimingState(false);",
+     "    if (bStabilityGripInstalled) TriggerFirstShotWorldTime = -1.;",
+     "    if(IsM24Weapon())M24ActionBoltDurationScale=bPendingEmptyReload?M24GearBoltDurationScale:1.f;"
+    ]
+   },
+   {
+    "line": 304,
+    "lines": [
+     "    if(IsG18Weapon())",
+     "    {",
+     "        FString X13Clip=G18WeaponAssets::Variant(bPendingEmptyReload?TEXT(\"reload_empty\"):TEXT(\"reload\"),MagazineAttachmentId);",
+     "        if(X13FromAim)X13Clip=TEXT(\"aim_\")+X13Clip;",
+     "        Animation=LoadObject<UAnimSequence>(nullptr,*G18WeaponAssets::AnimationPath(*X13Clip));",
+     "    }",
+     "    const float ClipLength = Animation ? Animation->GetPlayLength() : WeaponStateDuration;",
+     "    if (IsPistolWeapon() && Animation && !IsG18Weapon())",
+     "    {"
+    ]
+   },
+   {
+    "line": 350,
+    "lines": [
+     "    {",
+     "        if (bUseM1911)",
+     "        {",
+     "            if(IsG18Weapon())",
+     "            {",
+     "                G18X13Audio::ScheduleSingle(false,bPendingEmptyReload,Animation->GetName(),",
+     "                    ClipLength/FMath::Max(.01f,WeaponStateDuration),true,PreloadedMechanicalSounds,",
+     "                    MechanicalCueTimes,MechanicalCueSounds,MechanicalCueGains);",
+     "            }",
+     "            else",
+     "            {",
+     "                MechanicalCueTimes = {M1911Source::MagazineOut, M1911Source::MagazineInsert, M1911Source::MagazineSeat};",
+     "                MechanicalCueSounds = {MagOutSound, MagInsertSound, MagSeatSound};",
+     "                if (bPendingEmptyReload)",
+     "                {",
+     "                    MechanicalCueTimes.Add(M1911Source::SlideRelease);",
+     "                    MechanicalCueSounds.Add(ChargeReleaseSound);",
+     "                }"
+    ]
+   },
+   {
+    "line": 470,
+    "lines": [
+     "    if (IsDesertEagleWeapon()) SetDesertEagleCues(bPendingEmptyReload ? TEXT(\"Empty\") : TEXT(\"Reload\"));",
+     "    else if (UsesNightjarMotion()) SetNightjarCues(bPendingEmptyReload ? TEXT(\"Empty\") : TEXT(\"Reload\"));",
+     "    else if (UsesMW19RifleMotion())",
+     "        SetMW19Cues(bDrumInstalled ? (bPendingEmptyReload ? TEXT(\"reload_empty_drum\") : TEXT(\"reload_drum\"))"
+    ]
+   }
+  ]
+ },
+ "Source/FPSGAME/FPSGAMECharacterWeaponState.cpp": {
+  "sha256": "32fc480d3f2d42b1c3ca403d0956ba6f63ac849f75357036c35735f826bb215d",
+  "blocks": [
+   {
+    "line": 171,
+    "lines": [
+     "bool AFPSGAMECharacter::TriggerPistolQuickCombat()",
+     "{",
+     "    // Keep direct callers on the same equipped-weapon route as F / the quick bar.",
+     "    // A temporarily hidden or busy knife never turns this pair into a pistol bash.",
+     "    if(auto* Offhand=FindComponentByClass<UOffhandKukriComponent>();Offhand&&Offhand->IsEquipped())",
+     "        return Offhand->BeginQuickCombat();",
+     "    auto Gate=[&](const TCHAR* Reason)",
+     "    {",
+     "        UE_LOG(LogTemp,Log,TEXT(\"[QuickCombat] 手枪砸击被拒绝：%s\"),Reason);",
+     "        return false;",
+     "    };",
+     "    if(!IsPistolWeapon())return Gate(TEXT(\"当前不是手枪\"));",
+     "    if(!CanStartQuickCombatPriority())return Gate(TEXT(\"切换武器或输入不可用\"));",
+     "    if(const auto* Health=FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead())return Gate(TEXT(\"已死亡\"));",
+     "    if(HasOffhandPistol())return DualPistols->BeginQuickCombat();",
+     "    if(!AKMViewmodel||!AKMViewmodel->GetSkeletalMeshAsset())return Gate(TEXT(\"视模不可用\"));",
+     "    // 没有作者源 clip 的手枪不要\"提交冷却但什么都不播\"，宁可明确拒绝。",
+     "    if(IsDesertEagleWeapon() || UsesNightjarMotion())",
+     "    {",
+     "        // Resolve both clips before spending the skill. Use the existing",
+     "        // accepted-action serial, so denied presses cannot skip a take.",
+     "        const int32 Take=QuickCombatPistol?1+int32(QuickCombatPistol->GetActionSerial()%PistolFamilyMelee::Count):1;",
+     "        const bool Dry=MagazineAmmo==0 || NeedsReloadCycle();",
+     "        bMW19MeleeHitSwitched=false;",
+     "        const FName Gun(*ActiveInventoryWeaponDefinition);",
+     "        MW19MeleeMissAnimation=LoadObject<UAnimSequence>(nullptr,*PistolFamilyMelee::ClipPath(Gun,false,Take,false,Dry));",
+     "        MW19MeleeHitAnimation=LoadObject<UAnimSequence>(nullptr,*PistolFamilyMelee::ClipPath(Gun,false,Take,true,Dry));",
+     "        if(MW19MeleeMissAnimation && MW19MeleeHitAnimation)",
+     "            QuickCombatAnimation=MW19MeleeMissAnimation;",
+     "        else",
+     "        {",
+     "            MW19MeleeMissAnimation=nullptr;",
+     "            MW19MeleeHitAnimation=nullptr;",
+     "            QuickCombatAnimation=LoadAKMAnimation(Dry?TEXT(\"quickcombat_empty\"):TEXT(\"quickcombat\"));",
+     "        }",
+     "    }",
+     "    else if (UsesAuthoredPistol()) QuickCombatAnimation = LoadAKMAnimation(",
+     "        (MagazineAmmo == 0 || NeedsReloadCycle()) ? TEXT(\"quickcombat_empty\") : TEXT(\"quickcombat\"));",
+     "    if(IsG18Weapon())",
+     "    {",
+     "        bMW19MeleeHitSwitched=false;",
+     "        // Preserve the locked slide on an empty strike. Alternate the three",
+     "        // matched miss/hit sets on a loaded G18, with a common frame-eight contact.",
+     "        const bool bDry=MagazineAmmo==0 || NeedsReloadCycle();",
+     "        const int32 Take=QuickCombatPistol?1+int32(QuickCombatPistol->GetActionSerial()%3u):1;",
+     "        if(!bDry)",
+     "        {",
+     "            QuickCombatAnimation=LoadAKMAnimation(*FString::Printf(TEXT(\"melee_miss_%02d\"),Take));",
+     "            MW19MeleeHitAnimation=LoadAKMAnimation(*FString::Printf(TEXT(\"melee_hit_%02d\"),Take));",
+     "        }",
+     "        else MW19MeleeHitAnimation=nullptr;",
+     "    }",
+     "    if(!QuickCombatAnimation)return Gate(TEXT(\"该枪没有快速进战 clip\"));",
+     "    InterruptActionsForPriority(false);",
+     "    FireReleased();",
+     "    SetAimingState(false);",
+     "    ExitSprintForWeapon();",
+     "    bFireHeld=false;bPistolShotPending=false;",
+     "    // 组件的时间轴按实际 clip 长度换算（作者源改节奏不需要同步改代码）。",
+     "    if (QuickCombatPistol && QuickCombatAnimation)",
+     "        QuickCombatPistol->ConfigureForClipLength(QuickCombatAnimation->GetPlayLength());",
+     "    const bool bStarted=QuickCombatPistol&&QuickCombatPistol->BeginAction();",
+     "    if (bStarted && QuickCombatAnimation)",
+     "    {",
+     "        // 动作本体是作者源 clip（WPN_root 驱动右手、左手松握下垂回握），",
+     "        // 动作长度和接触帧来自已选片段，组件统一驱动接触与回收。",
+     "        WeaponState = EAKMWeaponState::QuickCombat;",
+     "        WeaponActionStartedAt = GetWorld()->GetTimeSeconds();",
+     "        WeaponStateElapsed = 0.0f;",
+     "        WeaponStateDuration = QuickCombatAnimation->GetPlayLength();",
+     "        PlayWeaponAnimation(QuickCombatAnimation, false);",
+     "        if(UsesAuthoredPistol() && GunplayAnimation)",
+     "        {",
+     "            // A hitch may cross contact on the very first update.",
+     "            GunplayAnimation->ActionClip=QuickCombatAnimation;",
+     "            GunplayAnimation->ActionTime=0.f;",
+     "            GunplayAnimation->ActionAlpha=0.f;",
+     "        }",
+     "    }",
+     "    // R0 诊断：动作入口带枪型，和入场快照那行日志一起用于对齐实机反馈。",
+     "    const TCHAR* WeaponName=IsPitViperWeapon()?TEXT(\"PitViper2011\"):IsDesertEagleWeapon()?TEXT(\"DesertEagle\"):bUseDanWesson715?TEXT(\"DanWesson715\"):(bUseM1911?TEXT(\"M1911\"):TEXT(\"OtherPistol\"));",
+     "    UE_LOG(LogTemp,Log,TEXT(\"[QuickCombat] 手枪砸击%s 枪型=%s\"),bStarted?TEXT(\"开始\"):TEXT(\"启动失败\"),WeaponName);",
+     "    return bStarted;",
+     "}",
+     ""
+    ]
+   },
+   {
+    "line": 409,
+    "lines": [
+     "    if ((!UsesMW19RifleMotion() && !UsesAuthoredPistol()) || WeaponState != EAKMWeaponState::QuickCombat) return;",
+     "    if((IsDesertEagleWeapon() || UsesNightjarMotion()) && (HasOffhandPistol() || ActiveActionAnimation!=MW19MeleeMissAnimation))return;",
+     "    if (bHit && !bMW19MeleeHitSwitched && MW19MeleeHitAnimation)",
+     "    {",
+     "        bMW19MeleeHitSwitched = true;",
+     "        ActiveActionAnimation = MW19MeleeHitAnimation;",
+     "        ActionDuration = FMath::Max(WeaponStateElapsed + 0.05f, MW19MeleeHitAnimation->GetPlayLength() / FMath::Max(0.01f, ActionPlayRate));",
+     "        WeaponStateDuration = ActionDuration;",
+     "        if(UsesAuthoredPistol())return;"
+    ]
+   },
+   {
+    "line": 468,
+    "lines": [
+     "    const bool bDrivenSinglePistol=UsesAuthoredPistol() && QuickCombatPistol &&",
+     "        QuickCombatPistol->GetStyle()==EQuickCombatStyle::Pistol;",
+     "    if (WeaponState == EAKMWeaponState::QuickCombat && (bDrivenRifleQuickCombat || bDrivenSinglePistol))",
+     "    {",
+     "        // Pose, recovery, contact and action ownership share the source clock.",
+     "        // Real time continues during impact freeze for camera kick and movement.",
+     "        const float SinceStart=static_cast<float>(FMath::Max(0.0,GetWorld()->GetTimeSeconds()-WeaponActionStartedAt));",
+     "        QuickCombatPistol->AdvanceAction(FMath::Min(DeltaSeconds,SinceStart));",
+     "        WeaponStateElapsed=QuickCombatPistol->IsOccupyingLeftHand()",
+     "            ?QuickCombatPistol->GetActionAge():WeaponStateDuration;",
+     "        if(!QuickCombatPistol->IsOccupyingLeftHand())FinishWeaponAction();"
+    ]
+   },
+   {
+    "line": 739,
+    "lines": [
+     "    else if (UsesAuthoredPistol())",
+     "    {",
+     "        DesertEagleLastShotEnd = -100.;",
+     "        if (UsesNightjarMotion()) SetNightjarCues(EquipAnimation && EquipAnimation->GetName().EndsWith(TEXT(\"equip_charge_empty\")) ? TEXT(\"EquipEmpty\") : TEXT(\"Equip\"));",
+     "        else if(IsDesertEagleWeapon()) SetDesertEagleCues(TEXT(\"Equip\"));",
+     "        else if(IsG18Weapon())",
+     "        {",
+     "            // draw_first starts at frame zero. The shared equip clock below applies"
+    ]
+   }
+  ]
+ },
+ "Source/FPSGAME/FPSGAMECharacterViewmodel.cpp": {
+  "sha256": "00c59d3ea50b644b33764306c52935768bc896bbd0e13882f57caa2efe4544b7",
+  "blocks": [
+   {
+    "line": 316,
+    "lines": [
+     "    const bool bPistolActionTransition = IsWeaponBusy() || bIsAiming || bFireHeld",
+     "        || IsTraversing() || IsDodging() || (bPistol && IsCastBlockingLeftHandAction());",
+     "    const float SprintTarget = bIsSprinting && !bWeaponJumpAirborne && !IsWeaponBusy() && !(bPistol && bPistolActionTransition)",
+     "        ? ((bUsingM4Infima || bPistol) ? SprintSpeedAlpha : 1.0f) : 0.0f;",
+     "    const float SprintBlendRate = bPistol",
+     "        ? (bPistolActionTransition ? 28.f : (SprintTarget < SprintPoseFactor ? 12.f : 8.f))",
+     "        : (bUsingM4Infima && SprintTarget < SprintPoseFactor ? 24.0f : 12.0f);",
+     "    SprintPoseFactor = FMath::Lerp(SprintPoseFactor, SprintTarget, 1.0f - FMath::Exp(-SprintBlendRate * DeltaSeconds*LightningHaste::ActionSpeed(this)));",
+     "    UpdatePistolLocomotion(DeltaSeconds);",
+     "    struct FViewmodelCompCache"
+    ]
+   },
+   {
+    "line": 484,
+    "lines": [
+     "    const bool CalibratedLong=GunplayAnimation&&GunplayAnimation->ShotMotion.IsLong();",
+     "    if(CalibratedLong)GunplayAnimation->ShotMotion.SetOptics(ScopeStabWeight,ZoomT,ScopeConvergence);",
+     "    const float FinalRecoilCM=CalibratedLong?0.f:FPSVisualRecoil::StabilizeScope(",
+     "        RawRecoilCM,ScopeStabWeight,ZoomT,DeltaSeconds,ScopeSettledAxialCM);",
+     "    FVector2D Lateral(GunKickPosition.X * AKMSource::ADSHorizontalScale + GunJitterPosition.X + ClipADSPosition.X, GunKickPosition.Y + GunJitterPosition.Y + ClipADSPosition.Y);",
+     "    Lateral = Lateral.GetClampedToMaxSize(0.012f) * ScopeConvergence;",
+     "    const FVector UEADSRecoil(-FinalRecoilCM, Lateral.X * 18.0f, Lateral.Y * 18.0f);",
+     "    FHitResult WallHit;"
+    ]
+   },
+   {
+    "line": 572,
+    "lines": [
+     "    }",
+     "    ApplyWeaponCrouchPose(TargetLocation, TargetRotation, bPistol);",
+     "    const FTransform JumpPose = UsesMW19RifleMotion() ? FTransform::Identity : GetWeaponJumpTransform(bPistol ? EFirstPersonJumpRig::Pistol : EFirstPersonJumpRig::Rifle);",
+     "    TargetLocation = JumpPose.TransformPosition(TargetLocation);",
+     "    TargetRotation = JumpPose.GetRotation() * TargetRotation;",
+     "    if(bPistol && UsesAuthoredPistol() && !HasOffhandPistol() && PistolLocomotionAlpha>UE_SMALL_NUMBER &&",
+     "        IsLeftHandHeldForCast() && !bGunsmithInspection)",
+     "    {",
+     "        const auto* Blade=ViewCache->OffhandKukri.Get();",
+     "        TargetLocation+=PistolMixedCarry::PrimarySprint(PistolLocomotionAlpha,WeaponADSFactor,",
+     "            Blade&&Blade->IsEquipped(),HasOffhandSpellbook(),HasOffhandShield());",
+     "    }",
+     "    if(bPistol&&Spellbook&&Spellbook->IsEquipped())",
+     "    {",
+     "        // Apply the same complete wrist frame as the blade. The book reads",
+     "        // the final gun hand later in this frame. At ADS the transform is identity.",
+     "        const auto BookFrame=Spellbook->PistolFraming(UsesAuthoredPistol(),WeaponADSFactor);",
+     "        TargetLocation=BookFrame.TransformPosition(TargetLocation);",
+     "        TargetRotation=BookFrame.GetRotation()*TargetRotation;",
+     "    }",
+     "    if(bPistol)if(const auto* OffhandKukri=ViewCache->OffhandKukri.Get();OffhandKukri&&OffhandKukri->IsEquipped())",
+     "    {",
+     "        // Knife-and-gun hip hold: the whole pistol is centred and canted. The cant",
+     "        // unwinds within the first part of ADS so the native sight line is exact.",
+     "        // Quick melee uses the main hand's clearance arc; the blade retains",
+     "        // its own authored reference rather than following the gun's evasion.",
+     "        FTransform FramingPose;",
+     "        float Framing=0.f;",
+     "        OffhandKukri->EvaluatePistolFraming(WeaponADSFactor,FramingPose,Framing);",
+     "        if(Framing>UE_SMALL_NUMBER)",
+     "        {",
+     "            const FQuat Cant=FQuat::Slerp(FQuat::Identity,FramingPose.GetRotation(),Framing);",
+     "            TargetLocation=Cant.RotateVector(TargetLocation)+FramingPose.GetLocation()*Framing;",
+     "            TargetRotation=Cant*TargetRotation;",
+     "        }",
+     "    }",
+     "    if(bPistol)if(const auto* Shield=ViewCache->OffhandShield.Get();Shield&&Shield->IsEquipped())",
+     "    {",
+     "        // Relaxed single-hand pistol hipfire framing (matching SpellbookPistolSupport::HipFraming) smoothly",
+     "        // transitioning along the sightline axis (-X, zero parallax) into V2 dead-perpendicular shield-wall ADS.",
+     "        const float FrameW=Shield->PistolFramingWeight();",
+     "        if(FrameW>UE_SMALL_NUMBER)",
+     "        {",
+     "            const FVector AimFraming(OffhandShieldPistolBrace::AimPullXForDefinition(ActiveInventoryWeaponDefinition),0.f,0.f);",
+     "            TargetLocation+=FMath::Lerp(OffhandShieldPistolBrace::PistolHipFraming,AimFraming,WeaponADSFactor)*FrameW;",
+     "        }",
+     "        FVector ReloadAccentOff;",
+     "        FRotator ReloadAccentRot;",
+     "        if(Shield->EvaluatePistolReloadAccent(ReloadAccentOff,ReloadAccentRot))",
+     "        {",
+     "            const FQuat AccentQ=ReloadAccentRot.Quaternion();",
+     "            const FVector PistolPivot(21.894f,8.746f,-10.291f);",
+     "            TargetLocation=PistolPivot+AccentQ.RotateVector(TargetLocation-PistolPivot)+ReloadAccentOff;",
+     "            TargetRotation=(AccentQ*TargetRotation).GetNormalized();",
+     "        }",
+     "        if(Shield->HasMainHandBashClearance())",
+     "        {",
+     "            // Offhand buckler quick melee: yield the main-hand pistol smoothly out to the right flank",
+     "            // (matching OffhandQuickClearance's C1 curve + smooth cancel-return) so the 52.5 cm rim never clips it.",
+     "            Shield->EvaluatePistolBashClearance(WeaponADSFactor,TargetLocation,TargetRotation);",
+     "        }",
+     "    }",
+     "    if(bPistol&&HasOffhandShield()&&!HasOffhandPistol()&&WeaponADSFactor>UE_SMALL_NUMBER&&WeaponADSFactor<1.f-UE_SMALL_NUMBER)",
+     "    {",
+     "        // Zero-endpoint tactile seating arc while bringing the pistol cleanly above the perpendicular buckler's top iron rim (exact 0 at w=0 and w=1).",
+     "        const float MidArc=4.f*WeaponADSFactor*(1.f-WeaponADSFactor);"
+    ]
+   }
+  ]
+ },
+ "Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp": {
+  "sha256": "e5c28e5ed89a7d2418d27f3f128d5147b3be315c67ab94b060dc47ff4d3d745d",
+  "blocks": [
+   {
+    "line": 159,
+    "lines": [
+     "// The wrist is at the end of a long chain, whereas WPN_root is under VM_Root",
+     "// or ik_hand_gun. Blending their locals independently separates the pistol",
+     "// from the palm. Interpolate the two actual grips in the dominant hand frame.",
+     "struct FSinglePistolPoseBlend final : FAnimNode_TwoWayBlend",
+     "{",
+     "    FBoneReference Gun, Right, Left;",
+     "    FBoneReference LeftTwist1, LeftTwist2, RightTwist1, RightTwist2;",
+     "    bool bUseGripSpace = false;",
+     "    bool bStagedTactical = false;"
+    ]
+   },
+   {
+    "line": 169,
+    "lines": [
+     "    bool bSupportAvailable = true;",
+     "    bool bLeftPrimary = false;",
+     "    bool bRedistributeForearmTwist = false;",
+     "    FSinglePistolPoseBlend()",
+     "    {",
+     "        Gun.BoneName=TEXT(\"WPN_root\");",
+     "        Right.BoneName=TEXT(\"hand_r\");",
+     "        Left.BoneName=TEXT(\"hand_l\");",
+     "        LeftTwist1.BoneName=TEXT(\"lowerarm_twist_01_l\");",
+     "        LeftTwist2.BoneName=TEXT(\"lowerarm_twist_02_l\");",
+     "        RightTwist1.BoneName=TEXT(\"lowerarm_twist_01_r\");",
+     "        RightTwist2.BoneName=TEXT(\"lowerarm_twist_02_r\");",
+     "    }",
+     "    virtual void CacheBones_AnyThread(const FAnimationCacheBonesContext& Context) override",
+     "    {",
+     "        FAnimNode_TwoWayBlend::CacheBones_AnyThread(Context);",
+     "        const auto& Bones=Context.AnimInstanceProxy->GetRequiredBones();",
+     "        for (auto* Bone : {&Gun,&Right,&Left,&LeftTwist1,&LeftTwist2,&RightTwist1,&RightTwist2})",
+     "            if (Bones.GetReferenceSkeleton().FindBoneIndex(Bone->BoneName)!=INDEX_NONE)",
+     "                Bone->Initialize(Bones);",
+     "    }",
+     "    virtual void Evaluate_AnyThread(FPoseContext& Output) override",
+     "    {",
+     "        const auto& Bones=Output.Pose.GetBoneContainer();",
+     "        const auto& Palm=bLeftPrimary ? Left : Right;",
+     "        if (!bUseGripSpace || !bAIsRelevant || !bBIsRelevant ||",
+     "            !Gun.IsValidToEvaluate(Bones) || !Palm.IsValidToEvaluate(Bones))",
+     "        {",
+     "            FAnimNode_TwoWayBlend::Evaluate_AnyThread(Output);",
+     "            return;",
+     "        }",
+     "        const auto G=Gun.GetCompactPoseIndex(Bones);",
+     "        const auto H=Palm.GetCompactPoseIndex(Bones);",
+     "        const auto Component=[&Bones](const FCompactPose& Pose,FCompactPoseBoneIndex Index)",
+     "        {",
+     "            FTransform Result=FTransform::Identity;",
+     "            for (;Index.IsValid();Index=Bones.GetParentBoneIndex(Index))",
+     "                Result=Result*Pose[Index];",
+     "            return Result;",
+     "        };",
+     "        FPoseContext To(Output);",
+     "        A.Evaluate(Output);",
+     "        B.Evaluate(To);",
+     "        const auto Grip=[&](const FCompactPose& Pose)",
+     "        {",
+     "            return Component(Pose,G).GetRelativeTransform(Component(Pose,H));",
+     "        };",
+     "        FTransform Relative;",
+     "        Relative.Blend(Grip(Output.Pose),Grip(To.Pose),InternalBlendAlpha);",
+     "        const auto LowerIndex=Bones.GetParentBoneIndex(H);",
+     "        const auto UpperIndex=LowerIndex.IsValid() ? Bones.GetParentBoneIndex(LowerIndex) : LowerIndex;",
+     "        const auto CollarIndex=UpperIndex.IsValid() ? Bones.GetParentBoneIndex(UpperIndex) : UpperIndex;",
+     "        const bool bLift=bStagedTactical && !bLeftPrimary && CollarIndex.IsValid();",
+     "        ASH12SprintLift::FArm FromArm,ToArm;",
+     "        if (bLift)",
+     "        {",
+     "            const auto Arm=[&](const FCompactPose& Pose)",
+     "            {",
+     "                return ASH12SprintLift::FArm{Component(Pose,UpperIndex),Component(Pose,LowerIndex),Component(Pose,H)};",
+     "            };",
+     "            FromArm=Arm(Output.Pose);",
+     "            ToArm=Arm(To.Pose);",
+     "        }",
+     "        const auto& Support=bLeftPrimary ? Right : Left;",
+     "        FTransform SupportFrame=FTransform::Identity;",
+     "        bool bPlanted=false;",
+     "        if(bSupportAvailable && Support.IsValidToEvaluate(Bones))",
+     "        {",
+     "            const auto Wrist=Support.GetCompactPoseIndex(Bones);",
+     "            const auto InGrip=[&](const FCompactPose& Pose)",
+     "            {",
+     "                return Component(Pose,Wrist).GetRelativeTransform(Component(Pose,G));",
+     "            };",
+     "            const auto FromGrip=InGrip(Output.Pose),ToGrip=InGrip(To.Pose);",
+     "            // Only constrain a hand already planted at the same point on both",
+     "            // clips. Reload, inspect and independent offhand motion remain free.",
+     "            const double DistLimit = bRedistributeForearmTwist ? .38 : .22;",
+     "            const double AngLimit = bRedistributeForearmTwist ? .06 : .025;",
+     "            bPlanted=(FromGrip.GetLocation()-ToGrip.GetLocation()).Size()*",
+     "                Component(Output.Pose,G).GetScale3D().GetAbsMax()<DistLimit &&",
+     "                FromGrip.GetRotation().AngularDistance(ToGrip.GetRotation())<AngLimit;"
+    ]
+   },
+   {
+    "line": 427,
+    "lines": [
+     "    void UpdateDesertEagleHandoff(UFPSGunplayAnimInstance* Data, float DeltaSeconds)",
+     "    {",
+     "        InterruptBlend.Alpha = 0.f;",
+     "        if (!Data->bDesertEagleHandoffs)",
+     "        {",
+     "            PreviousAction.Reset();",
+     "            OutgoingClip.Reset();",
+     "            Outgoing.SetSequence(nullptr);",
+     "            return;",
+     "        }",
+     "        UAnimSequence* Next = Data->ActionClip.Get();",
+     "        UAnimSequence* Prev = PreviousAction.Get();",
+     "        if (Prev && PreviousWeight > .03f &&",
+     "            (Next != Prev || Data->ActionTime + .003f < PreviousTime || Data->ActionAlpha <= .001f))",
+     "        {",
+     "            const FString OldName=Prev->GetName();",
+     "            const FString NextName=Next?Next->GetName():FString();",
+     "            const bool bIndexed=OldName.EndsWith(TEXT(\"_reload\")) || OldName.EndsWith(TEXT(\"_reload_empty\"))",
+     "                || OldName.EndsWith(TEXT(\"_reload_drum\")) || OldName.EndsWith(TEXT(\"_reload_empty_drum\"))",
+     "                || OldName.EndsWith(TEXT(\"_reload_xmaglrg\")) || OldName.EndsWith(TEXT(\"_reload_empty_xmaglrg\"));",
+     "            // These takes have identical pre-contact keys. Do not layer the",
+     "            // previous frozen pose over the already registered recoil.",
+     "            const bool bPistolContact=(OldName.StartsWith(TEXT(\"A_DE50_melee_miss_\")) ||",
+     "                OldName.StartsWith(TEXT(\"A_N9_melee_miss_\")) ||",
+     "                OldName.StartsWith(TEXT(\"A_PitViper2011_melee_miss_\"))) &&",
+     "                OldName.Replace(TEXT(\"_melee_miss_\"),TEXT(\"_melee_hit_\"))==NextName;",
+     "            const bool bLinked=OldName.EndsWith(TEXT(\"_fire_last\")) && (NextName.EndsWith(TEXT(\"_reload_empty\")) ||",
+     "                NextName.EndsWith(TEXT(\"_reload_empty_drum\")) || NextName.EndsWith(TEXT(\"_reload_empty_xmaglrg\")) || NextName.EndsWith(TEXT(\"_reload_empty_ext\")));"
+    ]
+   },
+   {
+    "line": 462,
+    "lines": [
+     "            if(bPistolContact || Data->ShotMotion.Continues(Next))",
+     "            {",
+     "                // Only the preceding rigid return carries over. A frozen",
+     "                // pose here would also resurrect the old slide and hammer.",
+     "                OutgoingClip.Reset();",
+     "                TransitionAge=TransitionLength=0.f;",
+     "            }",
+     "            else if (!bIndexed && !bLinked && !bMW19RapidFire && PreviousTime < Prev->GetPlayLength() - .035f)",
+     "            {",
+     "                OutgoingClip = Prev;",
+     "                OutgoingTime = PreviousTime;",
+     "                TransitionAge = 0.f;",
+     "                TransitionWeight = PreviousWeight;"
+    ]
+   },
+   {
+    "line": 592,
+    "lines": [
+     "            const bool X13=Path.StartsWith(TEXT(\"/Game/Weapons/G18/X13_R2_20261218/\"));",
+     "            bSingleGrip=(X13&&!Path.Contains(TEXT(\"/Dual/\"))) || Path.StartsWith(TEXT(\"/Game/Weapons/PistolTactical20261218/\"))",
+     "                || Path.StartsWith(TEXT(\"/Game/Weapons/NightjarN9/R5/Single/\"))",
+     "                || Path.StartsWith(TEXT(\"/Game/Weapons/PistolFamily/R3/M1911/Left/\"))",
+     "                || Path.StartsWith(TEXT(\"/Game/Weapons/PistolFamily/R3/PitViper2011/Single/\"))",
+     "                || Path.StartsWith(TEXT(\"/Game/Weapons/PistolFamily/R3/PitViper2011/Left/\"));",
+     "            bPairSprint=Path.StartsWith(PistolPairSprint::RootPath) || (X13&&Path.Contains(TEXT(\"/Dual/\")));",
+     "            bLeftGrip=Path.Contains(TEXT(\"/Left/\")) || (bPairSprint && Path.Contains(TEXT(\"/l/\")));",
+     "            bOffhandTrack=(X13||Path.StartsWith(TEXT(\"/Game/Weapons/PistolFamily/R3/\"))) && Path.Contains(TEXT(\"/l/\"));",
+     "            bEaglePrimary=Path.StartsWith(TEXT(\"/Game/Weapons/DesertEagle/R12/Single/\"));",
+     "        }",
+     "        // A change of partner can reuse the same clip. Resolve hand ownership",
+     "        // on the game thread, never by querying inventory in a worker node.",
+     "        const auto* Player=Cast<AFPSGAMECharacter>(Data->TryGetPawnOwner());",
+     "        const auto* Pair=bOffhandTrack&&Player?Player->FindComponentByClass<UPistolDualWieldComponent>():nullptr;",
+     "        const bool MixedLeft=Pair&&Pair->IsOffhandOnly();",
+     "        const bool MixedRight=(bSingleGrip||bEaglePrimary)&&!bLeftGrip&&Player&&!Player->HasOffhandPistol()&&Player->IsLeftHandHeldForCast();",
+     "        const bool Independent=Data->bDualPistolAim && Data->bDesertEagleHandoffs && !bSingleGrip;",
+     "        // Transport the two separately authored lift poses in component space."
+    ]
+   },
+   {
+    "line": 699,
+    "lines": [
+     "        UpdateDesertEagleHandoff(Data, DeltaSeconds);",
+     "        auto& Motion=Data->ShotMotion;",
+     "        NativeImpulse.Correction=Motion.InAction;",
+     "        if(Motion.IsLong())",
+     "        {",
+     "            if(Data->HK416OtherShot&&Data->ActionAlpha>UE_SMALL_NUMBER)",
+     "            {",
+     "                // A change of aim can now blend two firing grips on any",
+     "                // calibrated rifle. Reuse the planted-palm and twist solve.",
+     "                for(auto* Layer:{&HKShotBlend,&ActionBlend})",
+     "                {",
+     "                    Layer->bUseGripSpace=true;",
+     "                    Layer->bLeftPrimary=false;",
+     "                    Layer->bSupportAvailable=true;",
+     "                    Layer->bRedistributeForearmTwist=true;",
+     "                }",
+     "            }",
+     "            // Input is already grip-adjusted. Apply the in-clip difference",
+     "            // before the bolt stabilizer and continue the previous return",
+     "            // outside of the action's short mechanical blend.",
+     "            CalibratedShot.Correction=Motion.AfterBlend;",
+     "        }",
+     "        else if(Motion.Matches(Data->ActionClip.Get()))",
+     "        {",
+     "            ActionBlend.bUseGripSpace=true;",
+     "            if(Data->bDualPistolAim)ActionBlend.bLeftPrimary=Data->DualPistolSide==1;",
+     "            CalibratedShot.Correction=Motion.Sample(Data->ActionClip.Get(),Data->ActionTime,",
+     "                Data->ActionAlpha*(1.f-InterruptBlend.Alpha));",
+     "        }",
+     "        else if(OutgoingClip.IsValid()&&Motion.Matches(OutgoingClip.Get()))"
+    ]
+   }
+  ]
+ },
+ "Source/FPSGAME/Characters/FPSPlayerBodyGunEffects.cpp": {
+  "sha256": "43b8e8ec324cb58911776d0d28a29d1e48214037d8ec99b10b60fa0b430574ca",
+  "blocks": [
+   {
+    "line": 64,
+    "lines": [
+     "",
+     "    static const FBank* Find(FName Definition)",
+     "    {",
+     "        if(Definition==G18WeaponAssets::Definition)",
+     "        {",
+     "            static const FBank X13=[]()",
+     "            {",
+     "                FBank B;",
+     "                for(const auto* Wave:G18X13Audio::All)B.Add(Wave->Path);",
+     "                B.Add(G18WeaponAssets::DrawRaise);",
+     "                for(const auto* Wave:G18X13Audio::Fire)B.Loud.Add(FSoftObjectPath(Wave->Path));",
+     "                for(const auto* Wave:G18X13Audio::Sup)B.Quiet.Add(FSoftObjectPath(Wave->Path));",
+     "                B.Loud.Add(FSoftObjectPath(G18X13Audio::FireADS01.Path));",
+     "                B.Quiet.Add(FSoftObjectPath(G18X13Audio::SupADS01.Path));",
+     "                for(const auto& Path:B.Loud)B.Contacts.Remove(Path);",
+     "                for(const auto& Path:B.Quiet)B.Contacts.Remove(Path);",
+     "                return B;",
+     "            }();",
+     "            return &X13;",
+     "        }",
+     "        if(Definition==DesertEagleAssets::Definition)",
+     "        {",
+     "            static const FBank Eagle=[]()",
+     "            {",
+     "                FBank B;",
+     "                const auto Add=[&](const TCHAR* Role,int32 Count)",
+     "                {",
+     "                    for(int32 I=0;I<Count;++I)B.Add(DesertEagleAssets::SoundPath(FString(Role)+FString::FromInt(I)));",
+     "                };",
+     "                Add(TEXT(\"Equip\"),3);Add(TEXT(\"Reload\"),6);Add(TEXT(\"Empty\"),8);Add(TEXT(\"Inspect\"),11);",
+     "                B.Loud.Add(FSoftObjectPath(DesertEagleAssets::SoundPath(TEXT(\"FireLast\"))));",
+     "                return B;",
+     "            }();",
+     "            return &Eagle;",
+     "        }",
+     "        if(PistolFamilyR3::UsesN9(Definition))",
+     "        {",
+     "            static const FBank N9=[]()",
+     "            {",
+     "                FBank B;",
+     "                for(const TCHAR* Role:{TEXT(\"Equip\"),TEXT(\"EquipEmpty\"),TEXT(\"Inspect\"),TEXT(\"InspectEmpty\"),TEXT(\"Reload\"),TEXT(\"Empty\")})",
+     "                {",
+     "                    const int32 Count=NightjarAssets::CueTimes(Role).Num();",
+     "                    for(int32 I=0;I<Count;++I)B.Add(NightjarAssets::SoundPath(FString(Role)+FString::FromInt(I)));",
+     "                }",
+     "                FString Last=NightjarAssets::SoundPath(TEXT(\"FireLast\"));",
+     "                if(!Last.Contains(TEXT(\".\")))Last+=TEXT(\".\")+FPackageName::GetShortName(Last);",
+     "                B.Loud.Add(FSoftObjectPath(Last));",
+     "                return B;",
+     "            }();",
+     "            return &N9;",
+     "        }",
+     "        return nullptr;",
+     "    }",
+     "",
+     "    static bool Allows(const FFPSBodyWeapon& W,const TSoftObjectPtr<USoundBase>& Sound,bool Shot)",
+     "    {",
+     "        if(Sound.IsNull())return true;",
+     "        if(const FBank* B=Find(W.GunDefinition))",
+     "        {",
+     "            const auto& Path=Sound.ToSoftObjectPath();",
+     "            if(Shot && W.GunDefinition==G18WeaponAssets::Definition)",
+     "                return (W.bGunSuppressed?B->Quiet:B->Loud).Contains(Path);",
+     "            if(!Shot && B->Contacts.Contains(Path))return true;",
+     "            if(Shot && W.GunDefinition!=TEXT(\"ue_pit_viper2011\") && B->Loud.Contains(Path))return true;",
+     "        }",
+     "        return W.GunSounds.Contains(Sound);",
+     "    }",
+     "}",
+     "",
+     "bool UFPSPlayerBodyComponent::CurrentGun(uint8 Hand,FFPSBodyWeapon& W) const",
+     "{",
+     "    if(!Character.IsValid()||Hand>1)return false;",
+     "    W.AttachHand=Hand;",
+     "    if(Character->DualPistols&&Character->DualPistols->IsActive())",
+     "    {",
+     "        if(Hand==0&&Character->DualPistols->IsOffhandOnly())return false;",
+     "        W.Source=Character->DualPistols->Hand(Hand).Mesh;",
+     "    }",
+     "    else if(Character->HasInventoryWeapon()&&(Hand==0||Character->IsLoneOffhandPistol()))W.Source=Character->AKMViewmodel;",
+     "    else return false;",
+     "    const bool Dual=Character->DualPistols&&Character->DualPistols->IsActive();",
+     "    const FString& Instance=Dual?Character->DualPistols->Hand(Hand).Item.InstanceId:Character->ActiveInventoryWeapon;",
+     "    // Reuse the prepared equipment manifest during sustained automatic fire.",
+     "    if(!bEquipmentDirty)for(const auto& Cached:LocalWeapons)"
+    ]
+   },
+   {
+    "line": 164,
+    "lines": [
+     "    const FDualPistolHand* H=nullptr;",
+     "    if(C->DualPistols&&C->DualPistols->IsActive()",
+     "        &&(W.AttachHand!=0||!C->DualPistols->IsOffhandOnly()))",
+     "    {",
+     "        const auto& Candidate=C->DualPistols->Hand(W.AttachHand);",
+     "        if(Candidate.Mesh==Source)H=&Candidate;",
+     "    }",
+     "    // The lone offhand pistol rides the shared main-hand scan on the left wrist.",
+     "    const bool LoneLeft=W.AttachHand==1&&C->IsLoneOffhandPistol();",
+     "    if(!H&&(!C->HasInventoryWeapon()||Source!=C->AKMViewmodel||(W.AttachHand!=0&&!LoneLeft)))return;",
+     "    W.GunInstance=H?H->Item.InstanceId:C->ActiveInventoryWeapon;",
+     "    W.GunDefinition=FName(*(H?H->Item.Definition:C->ActiveInventoryWeaponDefinition));",
+     "    W.bGunPistol=H||C->IsPistolWeapon();W.bGunRevolver=H?H->Revolver:C->bUseDanWesson715;",
+     "    W.bGunSuppressed=H?H->Suppressed:C->IsMuzzleSuppressed();",
+     "    W.GunSounds.Reset();W.GunCartridges.Reset();",
+     "    const auto AddSound=[&W](USoundBase* S){if(S)W.GunSounds.AddUnique(TSoftObjectPtr<USoundBase>(S));};",
+     "    FTransform Muzzle;",
+     "    if(H)",
+     "    {",
+     "        W.GunFireSound=H->Sounds.FindRef(TEXT(\"Fire\")).Get();",
+     "        W.GunSuppressedSound=H->Sounds.FindRef(TEXT(\"Suppressed\")).Get();",
+     "        if(W.GunDefinition!=G18WeaponAssets::Definition)",
+     "            for(const auto& Pair:H->Sounds)AddSound(Pair.Value);"
+    ]
+   },
+   {
+    "line": 204,
+    "lines": [
+     "        if(C->IsG18Weapon())W.GunSounds.Reset(); // All contact and shot paths are derived locally.",
+     "        else",
+     "        {"
+    ]
+   },
+   {
+    "line": 235,
+    "lines": [
+     "    if(W.GunDefinition==G18WeaponAssets::Definition)",
+     "    {",
+     "        W.GunFireSound=TSoftObjectPtr<USoundBase>(FSoftObjectPath(G18X13Audio::Fire01.Path));",
+     "        W.GunSuppressedSound=TSoftObjectPtr<USoundBase>(FSoftObjectPath(G18X13Audio::Sup01.Path));",
+     "    }",
+     "    W.GunSounds.Sort([](const auto& A,const auto& B){return A.ToSoftObjectPath().ToString()<B.ToSoftObjectPath().ToString();});",
+     "}"
+    ]
+   },
+   {
+    "line": 337,
+    "lines": [
+     "    if(!PistolBodyAudio::Allows(W,E.Sound,E.Kind==EFPSGunEvent::Shot))",
+     "    {",
+     "        // The mount can change before the server receives the owner's shot.",
+     "        // Keep the flash/casing and use the actual equipped suppressor's baseline.",
+     "        if(E.Kind!=EFPSGunEvent::Shot||W.GunDefinition!=G18WeaponAssets::Definition)return false;",
+     "        E.Sound=W.bGunSuppressed?W.GunSuppressedSound:W.GunFireSound;"
+    ]
+   },
+   {
+    "line": 486,
+    "lines": [
+     "        // permanently discarding the first X13 flash/casing against an older bank.",
+     "        // The bounded presentation queue will retry after the equipment arrives.",
+     "        if(Shot && B.Definition.GunDefinition==G18WeaponAssets::Definition &&",
+     "            E.bSuppressed!=B.Definition.bGunSuppressed)return false;",
+     "        if(Shot&&TubeShotgunAssets::Supports(B.Definition.GunDefinition))",
+     "            SoundRef=E.bSuppressed&&!B.Definition.GunSuppressedSound.IsNull()?B.Definition.GunSuppressedSound:B.Definition.GunFireSound;"
+    ]
+   }
+  ]
+ },
+ "Source/FPSGAME/Characters/FPSPlayerBodyActions.cpp": {
+  "sha256": "769f62d6630a08af4c0f88dfad4b2c4361704edccd95d8edba79f2dcb0658384",
+  "blocks": [
+   {
+    "line": 145,
+    "lines": [
+     "    if(FPSBodyPistolMotion::IsRightSingle(State))",
+     "    {",
+     "        // Reuse the existing per-hand presentation packet for the primary",
+     "        // single too. Its library reload samples the same mechanical clock;",
+     "        // this carries no new ammo transaction or gameplay ownership.",
+     "        auto& Hand=State.RightHand;Hand.LastShotAt=State.LastShotAt;",
+     "        Hand.bReloading=State.Action==EFPSBodyAction::Reload||State.Action==EFPSBodyAction::ReloadEmpty;",
+     "        Hand.bEquipping=State.Action==EFPSBodyAction::Equip;",
+     "        Hand.Progress=State.ActionProgress;Hand.ProgressRate=State.ActionProgressRate;",
+     "        Hand.ReloadSourceLength=Hand.bReloading&&Pawn->ActiveActionAnimation?Pawn->ActiveActionAnimation->GetPlayLength():0.f;",
+     "        // Reload identity belongs to the action's actual start, not to its",
+     "        // current playback sample. A held/paused source frame must not become",
+     "        // a new reliable transition every frame or re-arm dropped magazines.",
+     "        Hand.ReloadStartedAt=Hand.bReloading?Now-float(LocalNow-Pawn->WeaponActionStartedAt):-100.f;",
+     "        Hand.bRevolver=State.Weapon==TEXT(\"ue_dan_wesson715\")||State.Weapon==TEXT(\"ue_rsh12\");",
+     "        Hand.bSpeedloaderReload=Hand.bRevolver&&!Pawn->bRevolverSingleReload;",
+     "        Hand.ReloadStart=FMath::Clamp(Pawn->RevolverReloadStartLive,0,6);",
+     "        Hand.ReloadCount=FMath::Clamp(Pawn->RevolverReloadCount,0,6);",
+     "        Hand.LiveRounds=FMath::Clamp(Pawn->MagazineAmmo,0,6);Hand.Cartridges=FMath::Clamp(Pawn->RevolverCaseCount,0,6);",
+     "    }",
+     "    if(State.bOffhandPistol&&Pawn->DualPistols)",
+     "    {",
+     "        if(State.bDual)State.Family=TEXT(\"Pistol\");",
+     "        for(int32 I=State.bDual?0:1;I<2;++I)",
+     "        {",
+     "            const auto& Hand=Pawn->DualPistols->Hand(I);",
+     "            auto& BodyHand=I==0?State.RightHand:State.LeftHand;",
+     "            BodyHand.LastShotAt=Now-static_cast<float>(LocalNow-Hand.LastShot);",
+     "            BodyHand.bReloading=Hand.Reloading;",
+     "            BodyHand.bEquipping=Hand.Action&&(Hand.Action==Hand.Clips.FindRef(TEXT(\"equip\"))||",
+     "                Hand.Action==Hand.Clips.FindRef(TEXT(\"equip_empty\")));",
+     "            BodyHand.Progress=Hand.Action?FMath::Clamp(Hand.ActionTime/FMath::Max(.01f,Hand.Action->GetPlayLength()),0.f,1.f):0.f;",
+     "            BodyHand.ProgressRate=Hand.Action?Hand.ActionRate/FMath::Max(.01f,Hand.Action->GetPlayLength()):0.f;",
+     "            BodyHand.ReloadSourceLength=Hand.Reloading?Hand.SourceLength:0.f;",
+     "            BodyHand.ReloadStartedAt=Hand.Reloading?Now-static_cast<float>(LocalNow-Hand.ActionStarted):-100.f;",
+     "            BodyHand.bRevolver=Hand.Revolver;",
+     "            BodyHand.bSpeedloaderReload=Hand.ReloadSpeedloader;",
+     "            BodyHand.bDiscardReloadRounds=Hand.ReloadSpeedloader||!Hand.PendingAmmoType.IsEmpty();",
+     "            BodyHand.ReloadStart=FMath::Clamp(Hand.ReloadStart,0,6);BodyHand.ReloadCount=FMath::Clamp(Hand.ReloadCount,0,6);",
+     "            BodyHand.LiveRounds=FMath::Clamp(Hand.Rounds,0,6);BodyHand.Cartridges=FMath::Clamp(Hand.Cases,0,6);",
+     "            State.LastShotAt=FMath::Max(State.LastShotAt,BodyHand.LastShotAt);",
+     "        }",
+     "        // Dual equipment, reload and idle never borrow the single-pistol"
+    ]
+   },
+   {
+    "line": 535,
+    "lines": [
+     "        const bool bV9Single=(Bash->GetStyle()==EQuickCombatStyle::Pistol && Pawn->UsesAuthoredPistol() && !Pawn->HasOffhandPistol())",
+     "            || (Bash->GetStyle()==EQuickCombatStyle::StaffOffhandPistol && Pawn->IsLoneLeftHandRig() &&",
+     "                Pawn->DualPistols && Pawn->DualPistols->IsTwoHandedLone() &&",
+     "                PistolFamilyR3::SupportsPair(*Pawn->DualPistols->Hand(1).Item.Definition));",
+     "        const bool bIndependentStrike=Bash->GetStyle()==EQuickCombatStyle::DualPistol ||",
+     "            Bash->GetStyle()==EQuickCombatStyle::StaffOffhandPistol;",
+     "        Timed(EFPSBodyAction::GunBash,Bash->GetActionAge(),Bash->GetSourceLength(),",
+     "            (bV9Single || bIndependentStrike)?Bash->GetActionRate():1.f);",
+     "        State.ContactFraction=Bash->GetContactFraction();",
+     "        State.ActionVariant=State.Family==TEXT(\"Rifle\")?TEXT(\"RifleBash\"):TEXT(\"PistolBash\");",
+     "        if(State.bDual)State.ActionVariant=DualPistolQuickCombatMotion::StrikingHand(Bash->GetActionSerial())==1?TEXT(\"PistolBashLeft\"):TEXT(\"PistolBashRight\");",
+     "        if(Pawn->IsLoneLeftHandRig())State.ActionVariant=TEXT(\"PistolBashLeft\");"
+    ]
+   }
+  ]
+ },
+ "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp": {
+  "sha256": "2a9c34e7d5a839344f1b6a7bb776ee48c23959671456ffaac839931484a3ad76",
+  "blocks": [
+   {
+    "line": 473,
+    "lines": [
+     "        const bool bPistol = IsPistolDefinition(Item.Definition);",
+     "        if(Item.Definition==G18WeaponAssets::Definition)",
+     "        {",
+     "            const FString Mag=Installed.FindRef(TEXT(\"magazine\"));",
+     "            const auto AddG18Arm=[&](int32 Hand,const FString& Action)",
+     "            {",
+     "                AddNormalizedPath(OutPaths,G18DualSpin::ActionPath(Hand,Action,true));",
+     "                // A staff or blade can also own the right slot. Retain its original left-arm bash.",
+     "                if(Hand==1 && G18DualSpin::IsStrike(Hand,Action))",
+     "                    AddNormalizedPath(OutPaths,G18WeaponAssets::DualAnimationPath(Hand,Action));",
+     "            };",
+     "            AddNormalizedPath(OutPaths,G18WeaponAssets::MeshPath);",
+     "            if(Mag==G18WeaponAssets::Drum50Id)AddNormalizedPath(OutPaths,G18WeaponAssets::Drum50Mesh);",
+     "            for(const TCHAR* Sound:{TEXT(\"Equip\"),TEXT(\"MagOut\"),TEXT(\"MagInsert\"),TEXT(\"MagSeat\"),TEXT(\"ChargePull\"),TEXT(\"ChargeRelease\")})",
+     "                AddNormalizedPath(OutPaths,G18WeaponAssets::SoundPath(Sound));",
+     "            for(const auto* Wave : G18X13Audio::All)",
+     "                AddNormalizedPath(OutPaths,Wave->Path);",
+     "            for(const TCHAR* Path : G18WeaponAssets::FirstDrawSounds)",
+     "                AddNormalizedPath(OutPaths,Path);",
+     "            AddNormalizedPath(OutPaths,LonePistolTwoHandAssets::Mesh(Item.Definition));",
+     "            for(int32 Hand=0;Hand<2;++Hand)",
+     "                AddNormalizedPath(OutPaths,G18WeaponAssets::DualRoot(Hand)+TEXT(\"/SK_\")+G18WeaponAssets::DualStem(Hand));",
+     "            for(const TCHAR* Action:{TEXT(\"idle\"),TEXT(\"idle_empty\"),TEXT(\"sprint\"),TEXT(\"sprint_empty\"),TEXT(\"equip\"),TEXT(\"equip_empty\"),",
+     "                TEXT(\"fire\"),TEXT(\"fire_last\"),TEXT(\"inspect\"),TEXT(\"inspect_empty\"),TEXT(\"reload\"),TEXT(\"reload_empty\"),",
+     "                TEXT(\"quickcombat\"),TEXT(\"quickcombat_empty\")})",
+     "            {",
+     "                const FString Role=G18WeaponAssets::Variant(Action,Mag);",
+     "                AddNormalizedPath(OutPaths,G18WeaponAssets::AnimationPath(*Role));",
+     "                AddNormalizedPath(OutPaths,LonePistolTwoHandAssets::Animation(Item.Definition,Role));",
+     "                for(int32 Hand=0;Hand<2;++Hand)AddG18Arm(Hand,Role);",
+     "            }",
+     "            for(const TCHAR* Action:{TEXT(\"aim\"),TEXT(\"aim_empty\"),TEXT(\"aim_fire\"),TEXT(\"aim_fire_last\"),TEXT(\"equip_charge\"),",
+     "                TEXT(\"equip_charge_empty\"),TEXT(\"tactical_sprint\"),TEXT(\"tactical_sprint_empty\"),TEXT(\"ads_in\"),TEXT(\"ads_out\")})",
+     "            {",
+     "                AddNormalizedPath(OutPaths,G18WeaponAssets::AnimationPath(Action));",
+     "                AddNormalizedPath(OutPaths,LonePistolTwoHandAssets::Animation(Item.Definition,Action));",
+     "            }",
+     "            for(const TCHAR* Action:{TEXT(\"holster\"),TEXT(\"walk_loop\"),TEXT(\"jog_loop\"),TEXT(\"jog_out\"),",
+     "                TEXT(\"melee_miss_01\"),TEXT(\"melee_miss_02\"),TEXT(\"melee_miss_03\"),TEXT(\"melee_hit_01\"),TEXT(\"melee_hit_02\"),TEXT(\"melee_hit_03\")})",
+     "                AddNormalizedPath(OutPaths,G18WeaponAssets::AnimationPath(Action));",
+     "            for(const TCHAR* Action:{TEXT(\"reload\"),TEXT(\"reload_empty\")})",
+     "                AddNormalizedPath(OutPaths,G18WeaponAssets::AnimationPath(*(TEXT(\"aim_\")+G18WeaponAssets::Variant(Action,Mag))));",
+     "            for(int32 Hand=0;Hand<2;++Hand)",
+     "                for(const TCHAR* Action:{TEXT(\"yield\"),TEXT(\"yield_empty\"),TEXT(\"holster\"),TEXT(\"holster_empty\"),",
+     "                    TEXT(\"quickcombat_left\"),TEXT(\"quickcombat_left_empty\"),TEXT(\"quickcombat_fitted\"),TEXT(\"quickcombat_fitted_empty\"),",
+     "                    TEXT(\"quickcombat_left_fitted\"),TEXT(\"quickcombat_left_fitted_empty\"),TEXT(\"quickcombat_long\"),TEXT(\"quickcombat_long_empty\"),",
+     "                    TEXT(\"quickcombat_left_long\"),TEXT(\"quickcombat_left_long_empty\")})",
+     "                    AddG18Arm(Hand,Action);",
+     "        }",
+     "        if (PistolFamilyR3::UsesN9(*Item.Definition))",
+     "        {",
+     "            const bool bViper=Item.Definition==PitViper2011WeaponAssets::Definition;",
+     "            for (bool bLeft : {false,true})",
+     "                for (bool bEmpty : {false,true})",
+     "                    AddNormalizedPath(OutPaths,FPistolTacticalSprint::Asset(Item.Definition,bLeft,bEmpty));",
+     "            AddNormalizedPath(OutPaths,bViper?PitViper2011WeaponAssets::MeshPath:NightjarAssets::MeshPath);",
+     "            if(!bViper)AddNormalizedPath(OutPaths,NightjarAssets::WorldMagazine);",
+     "            for (const TCHAR* Role : {TEXT(\"idle\"), TEXT(\"idle_empty\"), TEXT(\"equip_charge\"), TEXT(\"equip_charge_empty\"),",
+     "                TEXT(\"fire\"), TEXT(\"fire_last\"),TEXT(\"aim\"),TEXT(\"aim_empty\"),TEXT(\"aim_fire\"),TEXT(\"aim_fire_last\"),",
+     "                TEXT(\"reload\"), TEXT(\"reload_empty\"), TEXT(\"inspect\"), TEXT(\"inspect_empty\"),",
+     "                TEXT(\"sprint\"), TEXT(\"sprint_empty\"), TEXT(\"quickcombat\"), TEXT(\"quickcombat_empty\")})",
+     "                AddNormalizedPath(OutPaths,bViper?PitViper2011WeaponAssets::AnimationPath(Role):NightjarAssets::AnimationPath(Role));",
+     "            for (const TCHAR* Sound : {TEXT(\"Fire\"), TEXT(\"FireLast\"), TEXT(\"Equip\"), TEXT(\"MagOut\"), TEXT(\"MagInsert\"),",
+     "                TEXT(\"MagSeat\"),TEXT(\"ChargePull\"),TEXT(\"ChargeRelease\")})",
+     "                AddNormalizedPath(OutPaths,NightjarAssets::SoundPath(Sound));",
+     "            for (const TCHAR* ContactRole : {TEXT(\"Equip\"), TEXT(\"EquipEmpty\"), TEXT(\"Reload\"), TEXT(\"Empty\"), TEXT(\"Inspect\"), TEXT(\"InspectEmpty\")})",
+     "            {",
+     "                const int32 Count=NightjarAssets::CueTimes(ContactRole).Num();",
+     "                for (int32 i=0;i<Count;++i)",
+     "                    AddNormalizedPath(OutPaths,NightjarAssets::SoundPath(FString(ContactRole)+FString::FromInt(i)));",
+     "            }",
+     "            AddNormalizedPath(OutPaths,LonePistolTwoHandAssets::Mesh(Item.Definition));",
+     "            for(const TCHAR* Kind : {TEXT(\"idle\"),TEXT(\"idle_empty\"),TEXT(\"fire\"),TEXT(\"fire_last\"),TEXT(\"sprint\"),TEXT(\"sprint_empty\"),",
+     "                TEXT(\"reload\"),TEXT(\"reload_empty\"),TEXT(\"equip\"),TEXT(\"equip_empty\"),TEXT(\"quickcombat\"),TEXT(\"quickcombat_empty\"),",
+     "                TEXT(\"inspect\"),TEXT(\"inspect_empty\")})",
+     "                AddNormalizedPath(OutPaths,LonePistolTwoHandAssets::Animation(Item.Definition,Kind));",
+     "        }",
+     "        if (Item.Definition == DesertEagleAssets::Definition)",
+     "        {",
+     "            AddNormalizedPath(OutPaths, DesertEagleAssets::MeshPath);",
+     "            AddNormalizedPath(OutPaths, TEXT(\"/Game/Weapons/DesertEagle/R12/Assembly/SM_DE50_WorldMag\"));",
+     "            for (const TCHAR* Role : {TEXT(\"idle\"), TEXT(\"idle_empty\"), TEXT(\"equip_charge\"), TEXT(\"equip_charge_empty\"),",
+     "                TEXT(\"fire\"), TEXT(\"fire_last\"), TEXT(\"reload\"), TEXT(\"reload_empty\"), TEXT(\"inspect\"), TEXT(\"inspect_empty\"),",
+     "                TEXT(\"sprint\"), TEXT(\"sprint_empty\"), TEXT(\"quickcombat\"), TEXT(\"quickcombat_empty\")})",
+     "                AddNormalizedPath(OutPaths, DesertEagleAssets::AnimationPath(Role));",
+     "            for (const TCHAR* Sound : {TEXT(\"Fire\"),TEXT(\"FireLast\"),TEXT(\"Equip\"),TEXT(\"MagOut\"),TEXT(\"MagInsert\"),",
+     "                TEXT(\"MagSeat\"),TEXT(\"ChargePull\"),TEXT(\"ChargeRelease\")})",
+     "                AddNormalizedPath(OutPaths, DesertEagleAssets::SoundPath(Sound));",
+     "            const auto Contacts = [&](FString Role, int32 Num)",
+     "            {",
+     "                for (int32 i=0; i<Num; ++i)",
+     "                    AddNormalizedPath(OutPaths, DesertEagleAssets::SoundPath(Role + FString::FromInt(i)));",
+     "            };",
+     "            Contacts(TEXT(\"Equip\"), 3); Contacts(TEXT(\"Reload\"), 6);",
+     "            Contacts(TEXT(\"Empty\"), 8); Contacts(TEXT(\"Inspect\"), 11);",
+     "        }",
+     "        if(PistolFamilyR3::Supported(*Item.Definition))",
+     "        {",
+     "            const FName FamilyId(*Item.Definition);",
+     "            for(int32 Take=1;Take<=PistolFamilyMelee::Count;++Take)",
+     "                for(bool Empty:{false,true})",
+     "                    for(bool Hit:{false,true})",
+     "                    {",
+     "                        AddNormalizedPath(OutPaths,PistolFamilyMelee::ClipPath(FamilyId,false,Take,Hit,Empty));",
+     "                        if(PistolFamilyR3::UsesN9(FamilyId))",
+     "                            AddNormalizedPath(OutPaths,PistolFamilyMelee::ClipPath(FamilyId,true,Take,Hit,Empty));",
+     "                    }",
+     "            if(Item.Definition==PitViper2011WeaponAssets::Definition)",
+     "            {",
+     "                AddNormalizedPath(OutPaths,PistolMixedCarry::ViperLeft);",
+     "                AddNormalizedPath(OutPaths,PistolPairSprint::ViperRight);",
+     "            }",
+     "            const FString OpticId=Installed.FindRef(TEXT(\"optic\")), MuzzleId=Installed.FindRef(TEXT(\"muzzle\"));",
+     "            const bool bLong=MuzzleId==TEXT(\"true\") || MuzzleId.Contains(TEXT(\"suppressor\"));",
+     "            const bool bFitted=(!OpticId.IsEmpty()&&OpticId!=TEXT(\"false\")) || !Installed.FindRef(TEXT(\"tactical\")).IsEmpty();",
+     "            for(int32 Side=0;Side<2;++Side)",
+     "            {",
+     "                const FString Folder=Item.Definition==PitViper2011WeaponAssets::Definition?",
+     "                    PitViper2011WeaponAssets::DualRoot(Side):PistolFamilyR3::DualRoot(FamilyId,Side);",
+     "                AddNormalizedPath(OutPaths,Folder+TEXT(\"/SK_Dual_\")+PistolFamilyR3::Stem(FamilyId)+(Side?TEXT(\"_l\"):TEXT(\"_r\")));",
+     "                AddNormalizedPath(OutPaths,PistolPairSprint::Clip(FamilyId,Side,false));",
+     "                AddNormalizedPath(OutPaths,PistolPairSprint::Clip(FamilyId,Side,true));",
+     "                for(const TCHAR* Kind : {TEXT(\"idle\"),TEXT(\"idle_empty\"),TEXT(\"fire\"),TEXT(\"fire_last\"),TEXT(\"sprint\"),TEXT(\"sprint_empty\"),",
+     "                    TEXT(\"reload\"),TEXT(\"reload_empty\"),TEXT(\"equip\"),TEXT(\"equip_empty\"),TEXT(\"quickcombat\"),TEXT(\"quickcombat_empty\"),",
+     "                    TEXT(\"quickcombat_left\"),TEXT(\"quickcombat_left_empty\"),TEXT(\"inspect\"),TEXT(\"inspect_empty\"),TEXT(\"yield\"),TEXT(\"yield_empty\"),",
+     "                    TEXT(\"holster\"),TEXT(\"holster_empty\")})",
+     "                    AddNormalizedPath(OutPaths,PistolFamilyR3::DualClip(FamilyId,Side,Kind));",
+     "                if(bLong || bFitted)",
+     "                {",
+     "                    const FString Strike=FString(Side?TEXT(\"quickcombat_left\"):TEXT(\"quickcombat\"))+(bLong?TEXT(\"_long\"):TEXT(\"_fitted\"));",
+     "                    AddNormalizedPath(OutPaths,PistolFamilyR3::DualClip(FamilyId,Side,Strike));",
+     "                    AddNormalizedPath(OutPaths,PistolFamilyR3::DualClip(FamilyId,Side,Strike+TEXT(\"_empty\")));",
+     "                }"
+    ]
+   }
+  ]
+ },
+ "Source/FPSGAME/Skills/QuickCombatPresentation.cpp": {
+  "sha256": "4b19b81b313412022272dee7570c76f30392524e8570d74b29effa63dd4cb491",
+  "blocks": [
+   {
+    "line": 29,
+    "lines": [
+     "    if(!bDualPistol && FMath::IsNearlyEqual(ClipLength,39.f/30.f,.01f))",
+     "    {",
+     "        const auto* Player=Cast<AFPSGAMECharacter>(GetOwner());",
+     "        const auto* Lone=Player && Player->IsLoneLeftHandRig()",
+     "            ?Player->FindComponentByClass<UPistolDualWieldComponent>():nullptr;",
+     "        const bool bMirrored=Lone && Lone->IsTwoHandedLone() &&",
+     "            PistolFamilyR3::SupportsPair(*Lone->Hand(1).Item.Definition);",
+     "        if(bMirrored || (Player && Player->UsesAuthoredPistol() && !Player->HasOffhandPistol()))",
+     "        {",
+     "            ReleaseEnd=ClipLength*2.f/39.f;",
+     "            CockEnd=ClipLength*5.f/39.f;",
+     "            ContactTime=ClipLength*8.f/39.f;",
+     "            FollowEnd=ClipLength*15.f/39.f;",
+     "        }",
+     "    }",
+     "    if(bDualPistol)",
+     "    {",
+     "        ReleaseEnd=ClipLength*DualPistolQuickCombatMotion::ReleaseFraction;",
+     "        CockEnd=ClipLength*DualPistolQuickCombatMotion::CockFraction;",
+     "        ContactTime=ClipLength*DualPistolQuickCombatMotion::ContactFraction;",
+     "        FollowEnd=ClipLength*DualPistolQuickCombatMotion::FollowFraction;",
+     "    }",
+     "    AttackEnd=ClipLength;",
+     "}"
+    ]
+   },
+   {
+    "line": 209,
+    "lines": [
+     "bool UFPSQuickCombatComponent::NeedsPistolCameraRefresh() const",
+     "{",
+     "    return IsOccupyingLeftHand() || (bContactDone && ImpactAge<QuickCombatImpactShake::Duration);",
+     "}",
+     ""
+    ]
+   },
+   {
+    "line": 365,
+    "lines": [
+     "    const auto* CameraDual=GetOwner()?GetOwner()->FindComponentByClass<UPistolDualWieldComponent>():nullptr;",
+     "    if((Style==EQuickCombatStyle::DualPistol||Style==EQuickCombatStyle::StaffOffhandPistol)",
+     "        && !(CameraDual&&CameraDual->IsTwoHandedLone()))",
+     "    {",
+     "        // Follow the lateral whip, leaving the gun roll to the authored bones.",
+     "        // The sign follows the same accepted action as the contact probe.",
+     "        const float Sign=Style==EQuickCombatStyle::StaffOffhandPistol?-1.f:DualPistolQuickCombatMotion::StrikingHand(Serial)==0?1.f:-1.f;",
+     "        const float U=ActionAge/FMath::Max(ClipLength,.001f);",
+     "        const float Contact=DualPistolQuickCombatMotion::ContactFraction;",
+     "        const float Follow=DualPistolQuickCombatMotion::FollowFraction;",
+     "        if(U<Contact)",
+     "        {",
+     "            const float T=FMath::SmoothStep(0.f,1.f,U/Contact);",
+     "            Location=FVector(1.2f,-.5f*Sign,-.35f)*T;",
+     "            Rotation=FRotator(-.55f,-1.1f*Sign,-.85f*Sign)*T;",
+     "        }",
+     "        else if(U<Follow)",
+     "        {",
+     "            const float T=FMath::SmoothStep(0.f,1.f,(U-Contact)/(Follow-Contact));",
+     "            Location=FMath::Lerp(FVector(1.2f,-.5f*Sign,-.35f),FVector(.2f,.35f*Sign,-.2f),T);",
+     "            Rotation=FMath::Lerp(FRotator(-.55f,-1.1f*Sign,-.85f*Sign),FRotator(-.2f,.55f*Sign,.4f*Sign),T);",
+     "        }",
+     "        else",
+     "        {",
+     "            const float Weight=1.f-FMath::SmoothStep(0.f,1.f,(U-Follow)/(.72f-Follow));",
+     "            Location=FVector(.2f,.35f*Sign,-.2f)*Weight;",
+     "            Rotation=FRotator(-.2f,.55f*Sign,.4f*Sign)*Weight;",
+     "        }",
+     "        if(bContactDone)QuickCombatImpactShake::Add(ImpactAge,Location,Rotation);",
+     "        return;",
+     "    }",
+     "    // 步枪的整枪抬升与下扫使用更大的动作镜头幅度；判定冲量统一。",
+     "    const bool bRifle=!IsPistolStyle();",
+     "    const float Shape=bRifle?QuickCombatRifleMotion::RifleCameraShapeScale:1.f;",
+     "    const float Strength=bRifle?QuickCombatRifleMotion::RifleStockCameraStrength:PistolBashCameraStrength;",
+     "    // 镜头语言分两层（与剑版同一合同）："
+    ]
+   }
+  ]
+ },
+ "Source/FPSGAME/UI/ColdSteelWeaponIcons.cpp": {
+  "sha256": "c2ed89eba7e31a45a6ab90568cb5153aedb01e32614cd3f1863246640e88dc9f",
+  "blocks": [
+   {
+    "line": 23,
+    "lines": [
+     "#include \"ColdSteelIconGrip.h\""
+    ]
+   },
+   {
+    "line": 78,
+    "lines": [
+     "bool UColdSteelWeaponIcons::Supports(const FColdSteelItem& I) const {return ColdSteelInventory::IsBow(I)||ColdSteelInventory::IsStaff(I)||ColdSteelMeleePreview::Supports(I)||ProductionHarvestAssets::IsIconSubject(I.Definition)||ColdSteelEquipmentIconMesh(I).IsValid()||(I.Definition==TEXT(\"ue_m4a1\")||I.Definition==TEXT(\"ue_hk416\"))||I.Definition==TEXT(\"ue_akm\")||I.Definition==TEXT(\"ue_a762\")||I.Definition==TEXT(\"ue_lmg201\")||I.Definition==TEXT(\"ue_super90\")||I.Definition==TEXT(\"ue_m870\")||I.Definition==TEXT(\"ue_svd\")||I.Definition==TEXT(\"ue_svch\")||I.Definition==TEXT(\"ue_m24\")||I.Definition==TEXT(\"ue_saiga12k\")||I.Definition==TEXT(\"ue_pkm_lowpoly\")||I.Definition==TEXT(\"ue_m249\")||I.Definition==TEXT(\"ue_qbz191\")||I.Definition==TEXT(\"ue_ash12\")||I.Definition==TEXT(\"ue_m16a2\")||((I.Definition==TEXT(\"ue_m1911\")||I.Definition==TEXT(\"ue_g18\")||I.Definition==TEXT(\"ue_pit_viper2011\")||I.Definition==TEXT(\"ue_desert_eagle\"))||(I.Definition==TEXT(\"ue_dan_wesson715\")||I.Definition==TEXT(\"ue_rsh12\")));}"
+    ]
+   },
+   {
+    "line": 183,
+    "lines": [
+     "    if(!bCatalogExport && (I.Definition==TEXT(\"ue_m1911\") || I.Definition==TEXT(\"ue_pit_viper2011\") || I.Definition==TEXT(\"ue_desert_eagle\")))"
+    ]
+   },
+   {
+    "line": 439,
+    "lines": [
+     "    const bool bPistolSteel=I.Definition==TEXT(\"ue_m1911\") || I.Definition==TEXT(\"ue_pit_viper2011\") || I.Definition==TEXT(\"ue_desert_eagle\");"
+    ]
+   },
+   {
+    "line": 464,
+    "lines": [
+     "    if(bPistolSteel)"
+    ]
+   },
+   {
+    "line": 498,
+    "lines": [
+     "        Rig->ActiveInventoryWeaponDefinition=I.Definition;Rig->bUseM4Infima=(I.Definition==TEXT(\"ue_m4a1\")||I.Definition==TEXT(\"ue_hk416\"));Rig->bUseQBZ191=I.Definition==TEXT(\"ue_qbz191\");Rig->bUseASH12=I.Definition==TEXT(\"ue_ash12\");Rig->bUseM16=I.Definition==TEXT(\"ue_m16a2\");Rig->bUseM1911=(I.Definition==TEXT(\"ue_m1911\")||I.Definition==TEXT(\"ue_g18\")||I.Definition==TEXT(\"ue_pit_viper2011\")||I.Definition==TEXT(\"ue_desert_eagle\"));Rig->bUseDanWesson715=(I.Definition==TEXT(\"ue_dan_wesson715\")||I.Definition==TEXT(\"ue_rsh12\"));Rig->InitializeWeaponVisuals(true);RigDefinition=I.Definition;"
+    ]
+   },
+   {
+    "line": 626,
+    "lines": [
+     "            Rig->SetGunsmithRearGrip(Grip,ColdSteelIconGrip::Resolve(GetGameInstance(),bCatalogExport,I.Definition,Grip,CatalogWeapon),Parts.FindRef(TEXT(\"grip_body\")));"
+    ]
+   },
+   {
+    "line": 645,
+    "lines": [
+     "        if(Name==TEXT(\"m_de50_reservemagazine\")||Name==TEXT(\"m_n9_reservemagazine\")||HandMaterial||WeaponPresentationMaterials::IsArmSection(Asset->GetMaterials()[M]))Mesh->ShowMaterialSection(M,S,false,L);"
+    ]
+   },
+   {
+    "line": 696,
+    "lines": [
+     "                    Mat.MaterialSlotName==TEXT(\"M_DE50_ReserveMagazine\") ||"
+    ]
+   }
+  ]
+ }
+}

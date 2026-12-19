@@ -42,6 +42,8 @@ void AFPSGAMECharacter::SetM1911Optic(const FString& Variant)
             HolographicOptic->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             HolographicOptic->SetCastShadow(false);
             HolographicOptic->bReceivesDecals = false;
+            HolographicOptic->SetVisibleInRayTracing(false);
+            HolographicOptic->bAffectDistanceFieldLighting=false;
             HolographicOptic->RegisterComponent();
         }
         const auto& Ref = AKMViewmodel->GetSkeletalMeshAsset()->GetRefSkeleton();
@@ -99,6 +101,8 @@ void AFPSGAMECharacter::SetM1911Muzzle(const FString& Variant)
             MuzzleAttachment->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             MuzzleAttachment->SetCastShadow(false);
             MuzzleAttachment->bReceivesDecals = false;
+            MuzzleAttachment->SetVisibleInRayTracing(false);
+            MuzzleAttachment->bAffectDistanceFieldLighting=false;
             MuzzleAttachment->RegisterComponent();
         }
         MuzzleAttachment->EmptyOverrideMaterials();
@@ -110,7 +114,7 @@ void AFPSGAMECharacter::SetM1911Muzzle(const FString& Variant)
         const float ExtensionCM = Suppressor ? 1.2f : .6f;
         const FVector Origin = PistolBone(Ref, TEXT("WPN_SOCKET_Muzzle")).GetLocation()
             + (PitViper ? Forward * (SI ? PitViper2011SICompensator::MountOffsetCM : 0.f)
-                : Up * (IsG18Weapon()?0.f:.598f) + Forward * (ExtensionCM - .012535f));
+                : Up * ((IsG18Weapon() || IsNightjarWeapon())?0.f:.598f) + Forward * (ExtensionCM - .012535f));
         // FBX imports the can's author +Y as UE -Y. Use its actual bore axis;
         // the old +Y mount turned the body back through the slide.
         const FQuat SourceFrame = PitViper ? FQuat::Identity : FRotationMatrix::MakeFromXZ(-FVector::RightVector, FVector::UpVector).ToQuat();
@@ -124,8 +128,8 @@ void AFPSGAMECharacter::SetM1911Muzzle(const FString& Variant)
             MuzzleLocalAxis = (MuzzleAttachment->GetSocketTransform(TEXT("AimGuide"), RTS_Component).GetLocation() - MuzzleLocalTip).GetSafeNormal();
         // The cached cue can belong to a previously equipped weapon. Bind the
         // current pistol's cue when mounting, including the off-hand source rig.
-        if (Suppressor)
-            SuppressedFireSound = LoadObject<USoundBase>(nullptr, PistolAudioAssets::Suppressed);
+        if (Suppressor && !(IsG18Weapon() && GetNetMode()==NM_DedicatedServer))
+            SuppressedFireSound = LoadObject<USoundBase>(nullptr, IsG18Weapon() ? G18X13Audio::Sup01.Path : PistolAudioAssets::Suppressed);
     }
     MuzzleVariant = Variant;
     MuzzleAttachment->SetVisibility(true);

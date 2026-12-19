@@ -9,6 +9,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "Misc/FileHelper.h"
+#include "ColdSteelAmmoTypes.h"
 #include "Misc/Paths.h"
 #include "../Items/FoodSpoilage.h"
 #include "../Items/SpoiledFoodVisuals.h"
@@ -664,9 +665,60 @@ bool MigrateLegacyWoodFootprints(FColdSteelProfile& Profile,bool& Changed,FStrin
     if(Changed)Profile=MoveTemp(Next);
     return true;
 }
+// Moving the retired entry must not create a second inventory instance or convert 9mm rounds to .45.
+static bool RestoreNightjarAs1911(FColdSteelItem& Item,bool& Changed,FString& Reason)
+{
+    if(Item.Definition!=TEXT("ue_nightjar_n9"))return true;
+    static const TSharedPtr<FJsonObject> Standard=[]()->TSharedPtr<FJsonObject>
+    {
+        FString Json;TSharedPtr<FJsonObject> Catalog;
+        const TSharedPtr<FJsonObject>* Entry=nullptr;
+        if(FFileHelper::LoadFileToString(Json,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData/items.json")))
+            && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json),Catalog) && Catalog
+            && Catalog->TryGetObjectField(TEXT("ue_m1911"),Entry))return *Entry;
+        return nullptr;
+    }();
+    TSharedPtr<FJsonObject> Data;
+    if(!Standard || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Item.Data),Data)||!Data)
+    {Reason=TEXT("旧手枪快照无法迁移，原记录保留");return false;}
+    for(const auto& Pair:Standard->Values)Data->SetField(Pair.Key,Pair.Value);
+    if(!Standard->HasField(TEXT("innate_armor_penetration")))Data->RemoveField(TEXT("innate_armor_penetration"));
+    const TSharedPtr<FJsonObject>* Parts=nullptr;
+    if(Data->TryGetObjectField(TEXT("gunsmith_parts"),Parts))
+    {
+        FString Trigger;
+        if((*Parts)->TryGetStringField(TEXT("trigger"),Trigger)&&Trigger==TEXT("nightjar_match_trigger"))
+            (*Parts)->SetStringField(TEXT("trigger"),TEXT("m1911_lightweight_fast"));
+    }
+    Data->RemoveField(TEXT("reload_pending_cycle"));
+    Data->RemoveField(TEXT("reload_cycle_empty"));
+    FString NewData;
+    if(!FJsonSerializer::Serialize(Data.ToSharedRef(),TJsonWriterFactory<>::Create(&NewData)))return false;
+    Item.Definition=TEXT("ue_m1911");
+    Item.Data=MoveTemp(NewData);
+    // A shared chest or loose pickup has no pouch. Preserve its loaded count until transfer to an owner.
+    Item.LoadedAmmoType=TEXT("ammo_9");
+    Item.Magazine=FMath::Clamp(Item.Magazine,0,15);
+    Item.VirtualMagazineAmmo=FMath::Clamp(Item.VirtualMagazineAmmo,0,Item.Magazine);
+    Changed=true;return true;
+}
+
+static bool MoveLegacyPistolRounds(FColdSteelProfile& Profile,FColdSteelItem& Item,bool& Changed,FString& Reason)
+{
+    if(!RestoreNightjarAs1911(Item,Changed,Reason))return false;
+    if(Item.Definition!=TEXT("ue_m1911") || Item.LoadedAmmoType!=TEXT("ammo_9") || Item.Place==2)return true;
+    const int32 Real=FMath::Clamp(Item.Magazine-FMath::Clamp(Item.VirtualMagazineAmmo,0,15),0,15);
+    const int64 Stored=Profile.AmmoPouch.FindRef(TEXT("ammo_9"));
+    if(Stored<0 || Stored>ColdSteelAmmo::MaxCount-Real){Reason=TEXT("旧手枪弹药袋容量不足，原档保留");return false;}
+    if(Real)Profile.AmmoPouch.Add(TEXT("ammo_9"),Stored+Real);
+    Item.Magazine=Item.VirtualMagazineAmmo=0;Item.LoadedAmmoType=TEXT("ammo_45acp");
+    Changed=true;return true;
+}
+
 bool MigrateAuthoredItemFootprint(FColdSteelItem& Item,bool& Changed,FString& Reason)
 {
     Changed=false;
+    if(!RestoreNightjarAs1911(Item,Changed,Reason))return false;
     // 作者占格字段（grid_w/grid_h）变更后的旧实例回填：实例 Data 快照按旧尺寸
     // 自洽（缺字段＝默认 1×1），严格校验可入；迁移把当前口径写回快照并按新
     // 占格重新落位。2026-10-01：enchant_scroll_* 1×1→1×2 竖直，金属锭 1×1→2×1。
@@ -717,6 +769,14 @@ bool MigrateAuthoredGridFootprints(FColdSteelProfile& Profile,bool& Changed,FStr
     const bool SpecsMigrated=ColdSteelSkillTree::ReconcileSpecs(Next);
     if(!MigrateBackpackLayout(Next,Changed,Reason,false))return false;
     Changed|=SpecsMigrated;
+    for(auto& Item:Next.Items)if(!MoveLegacyPistolRounds(Next,Item,Changed,Reason))return false;
+    if(!MoveLegacyPistolRounds(Next,Next.EnhancementItem,Changed,Reason))return false;
+    if(!MoveLegacyPistolRounds(Next,Next.GunAssemblyJob.Item,Changed,Reason))return false;
+    if(Next.GunAssemblyJob.Recipe==TEXT("assemble_nightjar_n9"))
+    {Next.GunAssemblyJob.Recipe=TEXT("assemble_m1911");Changed=true;}
+    for(auto& Id:Next.HotbarDefinitions)if(Id==TEXT("ue_nightjar_n9")){Id=TEXT("ue_m1911");Changed=true;}
+    for(auto& Binding:Next.QuickBindings)
+        if(Binding.ItemDefinition==TEXT("ue_nightjar_n9")){Binding.ItemDefinition=TEXT("ue_m1911");Changed=true;}
     if(!ValidateProfile(Next,Reason,false))return false;
     const FIntPoint CompGrid=CompartmentGrid(Next.Items);
     for(int32 N=0;N<Next.Items.Num();++N)

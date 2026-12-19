@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DE-50X · R5 动作库</title>
+<style>
+:root{color-scheme:dark;--bg:#11161a;--paper:#192126;--ink:#e7eeef;--dim:#98abb4;--blue:#87daca;--line:#314047;--sand:#e9bb79}
+*{box-sizing:border-box}body{font:14px/1.65 "Segoe UI","Microsoft YaHei UI",sans-serif;margin:0;background:var(--bg);color:var(--ink)}
+main{max-width:1460px;margin:auto;padding:36px clamp(15px,4vw,64px)}header,.top,.stat,.bar,.tile,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.top{justify-content:space-between}
+h1{font-size:clamp(25px,3vw,36px);letter-spacing:.015em;margin:.1em 0;font-weight:650}h2{font-size:18px;margin:8px 0;line-height:1.5;overflow-wrap:anywhere}
+small,.cap{font-size:12px;letter-spacing:.09em;color:var(--dim)}.cap{color:var(--blue);letter-spacing:.19em;font-weight:700}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}button,input,select,.btn{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:7px 13px}button,select{cursor:pointer}
+nav a{white-space:nowrap}nav .btn{color:var(--bg);background:var(--blue);font-weight:600}button:hover,.btn:hover{border-color:var(--blue);text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--sand)}
+.stat{margin:24px 0 20px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;border-radius:10px;overflow:hidden;background:var(--line);border:1px solid var(--line)}
+.tile{background:var(--paper);padding:13px 18px;gap:10px;color:var(--dim);height:100%}.tile b{font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{gap:9px;margin-bottom:14px}.bar input{flex:1;min-width:160px}.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,33%);align-items:start;gap:18px}
+#list,aside{border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}#list{max-height:68vh;overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left;white-space:nowrap}
+td,th{padding:10px 12px;border-bottom:1px solid var(--line)}th{position:sticky;top:0;color:var(--dim);background:#202c32;font-weight:500}tr.sel{box-shadow:inset 3px 0 0 var(--blue);background:#203936}tbody tr:hover{background:#26383c;cursor:pointer}
+td button{font:13px Consolas,monospace;color:var(--ink);padding:2px;background:none;border:0}td:nth-child(4),td:nth-child(5){font-variant-numeric:tabular-nums}aside{padding:18px 22px}p{color:var(--dim);font-size:13px;margin:.65em 0 1em}
+.heading{font-size:12px;letter-spacing:.07em;color:var(--sand);margin-top:15px;border-top:1px solid var(--line);padding-top:13px;margin-bottom:6px}
+.tag{display:inline-block;background:#27353c;color:#c8dbde;font-size:12px;padding:2px 7px;border-radius:4px;word-break:break-all;margin:2px 3px 1px 0}
+.stats{color:var(--blue);font-weight:600;font-variant-numeric:tabular-nums}.dim{color:var(--dim)}.graph{display:flex;align-items:end;gap:3px;height:38px;margin:6px 0 3px}.graph i{height:var(--v);background:var(--blue);flex:1;border-radius:2px 2px 0 0}
+#count{min-width:65px;text-align:right}.link{font-size:12px;color:var(--blue);background:none;border:0;padding:2px 5px 2px 0}footer{margin-top:19px;border-top:1px solid var(--line);color:var(--dim);padding-top:15px;font-size:12px;overflow-wrap:anywhere}
+@media(max-width:1000px){.wrap{grid-template-columns:1fr}#list{max-height:43vh}.stat{grid-template-columns:1fr 1fr}.tile b{font-size:22px}.tile{padding:10px 12px}}@media(max-width:520px){.bar input{flex-basis:100%}main{padding-top:19px}nav{gap:9px}aside{padding:14px}.tile{gap:6px;font-size:13px}}
+</style>
+<main>
+<header><div><div class="cap">FPSGAME　 /　V9　+　V2.2　 /　R5</div><h1>DE-50X　第一人称动作库</h1></div>
+<nav><a href="README.md">使用说明</a><a href="Clips.csv">帧段表</a><a href="FBX/SK_AW5_Performance.fbx">整段 FBX</a><a class="btn" href="DE50X_R5_Library.blend">Blender 母版 ↗</a></nav></header>
+<div class="stat" id="tiles"></div>
+<div class="bar"><input id="query" type="search" placeholder="输入动作名、别名或帧号" aria-label="搜索动作"><select aria-label="动作分类" id="mode"><option value="">全部分类</option></select><select aria-label="内容" id="flavor"><option value="">全部内容</option><option value="animated">动态</option><option value="static">静态姿势</option><option value="base">中性参考</option></select><button id="reset">重置</button><small id="count"></small></div>
+<div class="wrap"><div id="list"><table><thead><tr><th>动作</th><th>分类</th><th>内容</th><th>时间轴帧段</th><th>秒</th></tr></thead><tbody id="rows"></tbody></table></div>
+<aside id="info" aria-live="polite"></aside></div>
+<footer id="note"></footer>
+</main>
+<script>
+const data=/*DATA*/,source=/*SOURCE*/,el=id=>document.getElementById(id);
+const groups={entry:"装备与收起",exchange:"换弹",inspection:"检视",reaction:"动作反馈",gesture:"近战",focus:"视角切换",rest:"待机",transition:"移动过渡",cycle:"移动循环",delta:"附加动作",pose:"姿势偏移"},flavors={animated:"动态",static:"静态",base:"中性"};
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const tag=t=>'<span class="tag">'+esc(t)+'</span>',text=a=>a.length?a.map(tag).join(''):'<span class="dim">无</span>';
+const head=t=>'<div class="heading">'+t+'</div>';
+const count=k=>data.filter(r=>r.flavor===k).length;
+el("tiles").innerHTML=[[data.length,'动作条目'],[count('animated'),'动态'],[count('static'),'静态姿势'],[count('base'),'中性参考']].map(([n,t])=>'<div class="tile"><b>'+n+'</b>'+t+'</div>').join('');
+el("note").textContent='本地统计　'+source.title+'　/　'+source.model+'　/　'+source.sequence_count+' 条序列 · '+source.input_records+' 个输入位 · '+source.unique_records+' 个不同记录 · '+source.samples.toLocaleString('zh-CN')+' 个引用采样帧。R5 为原创适配，含两个额外快速动作。统计不代表引擎验收。';
+Object.entries(groups).forEach(([k,v])=>el('mode').add(new Option(v+'　'+data.filter(r=>r.mode===k).length,k)));
+let picked='AW5_reload_p0';
+function detail(r){
+if(!r){el('info').innerHTML='<h2>没有匹配的动作</h2><p>清除关键词或调整分类后再试。</p>';return}
+const graph=(a,name)=>!a.length?'':'<div class="graph">'+a.map(v=>'<i style="--v:'+Math.max(3,100*v/Math.max(.01,...a))+'%" title="'+v+'"></i>').join('')+'</div><small>'+name+' · 10 等分区间，各图独立归一</small>';
+el('info').innerHTML='<div class="top"><span class="cap">60 FPS　/　'+groups[r.mode]+'</span><a href="FBX/'+encodeURIComponent(r.id)+'.fbx">单段 FBX ↗</a></div><h2>'+esc(r.id)+'</h2>'+
+'<div class="stats">第 '+r.start+'–'+r.end+' 帧　·　'+r.samples+' 帧　·　'+r.seconds.toFixed(3)+' 秒</div>'+
+text([flavors[r.flavor],r.layer?'附加层参考':'主动作',r.loop?'循环':'单段',...(r.ninputs>1?['P'+r.endpoint]:[]),...r.parameters])+
+(r.delta_action?head('Blender 可叠加层　/　COMBINE')+tag(r.delta_action):'')+head('项目动作标记　/　时间轴帧')+(r.events.length?text([...r.events].sort((x,y)=>x.frame-y.frame).map(a=>(r.start+a.frame-1)+'　'+a.key)):'<span class="dim">无事件标记</span>')+
+head('配置别名')+text(r.aliases)+head('源序列引用的层　/　点击定位')+(r.overlays.length?r.overlays.map(k=>'<button class="link" data-layer="'+esc(k)+'">'+esc(k)+' ↗</button>').join(' '):'<span class="dim">无</span>')+
+head('本地 MDL 统计　/　记录 '+r.source_record)+'<div>'+esc(r.sequence)+'　·　'+r.source_samples+' 采样帧</div>'+graph(r.activity,'腕部变化')+graph(r.camera,'镜头变化')+
+'<p>'+(r.neutral?'保留零增量参考。':r.mode==='pose'?'保持姿势供参数混合。':r.layer?'以绝对姿势保存，叠加前相对中性参考求差。':'源层引用用于查阅，未在单段中叠加全部运行时层。')+' 动作标记以项目时间轴为准。</p>';
+el('info').querySelectorAll('button[data-layer]').forEach(b=>b.onclick=()=>filter(b.dataset.layer));
+}
+function update(){
+const key=el('query').value.trim().toLowerCase(),mode=el('mode').value,kind=el('flavor').value;
+const rows=data.filter(r=>(!mode||r.mode===mode)&&(!kind||r.flavor===kind)&&(!key||[r.id,groups[r.mode],...r.aliases].join(' ').toLowerCase().includes(key)||(/^\d+$/.test(key)&&Number(key)>=r.start&&Number(key)<=r.end)));
+el('count').textContent=rows.length+' / '+data.length;
+if(!rows.some(r=>r.id===picked))picked=rows[0]?.id;
+el('rows').innerHTML=rows.map((r,i)=>'<tr data-i="'+i+'" class="'+(picked===r.id?'sel':'')+'"><td><button>'+esc(r.id)+'</button></td><td>'+groups[r.mode]+'</td><td>'+flavors[r.flavor]+'</td><td>'+r.start+'–'+r.end+'</td><td>'+r.seconds.toFixed(2)+'</td></tr>').join('');
+el('rows').onclick=e=>{const tr=e.target.closest('tr');if(tr){const r=rows[tr.dataset.i];picked=r.id;el('rows').querySelector('.sel')?.classList.remove('sel');tr.classList.add('sel');detail(r)}};
+el('list').scrollTop=0;detail(rows.find(r=>r.id===picked));
+}
+function filter(t){el('mode').value='';el('flavor').value='';el('query').value=t;picked=t?(data.find(r=>r.sequence===t&&!r.neutral)||{}).id:'AW5_reload_p0';update()}
+el('query').oninput=el('mode').onchange=el('flavor').onchange=update;el('reset').onclick=()=>filter('');update();
+</script></html>

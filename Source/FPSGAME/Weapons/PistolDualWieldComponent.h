@@ -98,6 +98,7 @@ public:
     void RestoreMeleeTrigger(bool Held,bool Pending);
     bool IsTwoHandedLone() const { return bActive && bTwoHandedLone; }
     bool HasHeldTrigger() const { return bActive && ((!bOffhandOnly && Hands[0].Held) || Hands[1].Held); }
+    bool ClaimWorldMagazineDrop(int32 Index,const FString& Instance);
     bool IsReloading() const { return bActive && ((!bOffhandOnly && Hands[0].Reloading) || Hands[1].Reloading); }
     bool IsEquipping() const;
     bool IsSingleActionCocking() const;

@@ -1,0 +1,5 @@
+Weapons/WeaponMagazineDrop.cpp
+Characters/FPSPlayerBodyPistolMagazine.cpp
+Characters/FPSModularOutfitComponent.cpp
+Characters/FPSPlayerBodyCamera.cpp
+Weapons/ThirdPersonIdleAndGlovesAudit.cpp

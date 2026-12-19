@@ -3,6 +3,8 @@
 #include "FPSPlayerBodyAnimInstance.h"
 #include "FPSBodySinglePistolSource.h"
 #include "FPSBodyPistolMagazineTiming.h"
+#include "../Weapons/G18WeaponAssets.h"
+#include "../Weapons/PistolDualWieldComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -11,10 +13,21 @@
 #include "Engine/StaticMeshSocket.h"
 #include "Engine/World.h"
 
+FPSBodyPistolMagazineTiming::FContacts FPSBodyPistolMagazineTiming::X13(bool bEmpty,float SourceLength)
+{
+    const auto Timing=G18WeaponAssets::Contacts(bEmpty,SourceLength);
+    const float SeatAt=Timing.Stages.Insert;
+    // Maintain the authored transfer windows, shifting them to the actual
+    // release and seating markers of this take (standard, extended or drum).
+    const float AppearAt=SeatAt-(Seat-Appear);
+    return {Timing.Out-(Release-Withdraw),Timing.Out,AppearAt,SeatAt,
+        FMath::Max(Timing.Out,AppearAt-(Appear-HandArrive)),SeatAt+(HandRelease-Seat)};
+}
+
 namespace FPSBodyMagazine
 {
-constexpr float WithdrawAt=FPSBodyPistolMagazineTiming::Withdraw,ReleaseAt=FPSBodyPistolMagazineTiming::Release,
-    AppearAt=FPSBodyPistolMagazineTiming::Appear,InsertAt=FPSBodyPistolMagazineTiming::Seat;
+// Resolve contact times per hand when sampling the world pose.
+
 FTransform Rigid(FTransform Frame){Frame.SetScale3D(FVector::OneVector);return Frame;}
 }
 
@@ -24,19 +37,21 @@ void UFPSPlayerBodyComponent::PreparePistolMagazine(FFPSBodyMotionBinding& Bindi
     // Equipment can arrive before the replicated dual-wield state.
     if(!Weapon||!Binding.Definition.bGunPistol||Binding.Definition.bGunRevolver)return;
     const FName Definition=Binding.Definition.GunDefinition;
-    const TCHAR* Model=Definition==TEXT("ue_m1911")?TEXT("M1911"):
+    const bool bDesertEagle=Definition==TEXT("ue_desert_eagle");
+    const bool bNightjar=Definition==TEXT("ue_m1911");
+    const TCHAR* Model=bDesertEagle?TEXT("DesertEagle"):bNightjar?TEXT("M1911"):
         Definition==TEXT("ue_g18")?TEXT("G18"):Definition==TEXT("ue_pit_viper2011")?TEXT("PitViper2011"):nullptr;
     if(!Model)return;
     const auto& Skeleton=Weapon->GetSkeletalMeshAsset()->GetRefSkeleton();
     const int32 Magazine=Skeleton.FindBoneIndex(TEXT("WPN_SOCKET_Magazine"));
     if(Magazine==INDEX_NONE)return;
-    const FString Path=FString::Printf(TEXT("/Game/Weapons/DualPistolMagazineDrop20261022/SM_%s_Magazine_%s"),
+    const FString Path=bNightjar?FString(TEXT("/Game/Weapons/NightjarN9/R5/Assembly/SM_N9_WorldMag")):bDesertEagle?FString(TEXT("/Game/Weapons/DesertEagle/R12/Assembly/SM_DE50_WorldMag")):FString::Printf(TEXT("/Game/Weapons/DualPistolMagazineDrop20261022/SM_%s_Magazine_%s"),
         Model,Binding.Definition.AttachHand?TEXT("l"):TEXT("r"));
     auto* Geometry=LoadObject<UStaticMesh>(nullptr,*Path);
     const auto* Exit=Geometry?Geometry->FindSocket(TEXT("MagazineExit")):nullptr;
-    if(!Exit)return;
+    if(!Geometry || (!Exit && !bDesertEagle && !bNightjar))return;
     WorldPistolMagazineAssets.AddUnique(Geometry);Binding.FactoryMagazine=Geometry;
-    Binding.MagazineBone=Magazine;Binding.MagazineExit=Exit->RelativeLocation;
+    Binding.MagazineBone=Magazine;Binding.MagazineExit=bNightjar?FVector(0.f,-2.7f,-12.5f):bDesertEagle?FVector(0.f,-3.25f,-13.35f):Exit->RelativeLocation;
     for(int32 Bone=0;Bone<Skeleton.GetNum();++Bone)
         if(Bone==Magazine||Skeleton.BoneIsChildOf(Bone,Magazine))Binding.MagazineBones.Add(Bone);
     for(int32 PartIndex=0;PartIndex<Binding.Parts.Num();++PartIndex)
@@ -77,8 +92,29 @@ void UFPSPlayerBodyComponent::UpdatePistolMagazine(FFPSBodyMotionBinding& Bindin
     const bool Single=BodyAnimation&&BodyAnimation->UsesNativeSinglePistolSource();
     if((!DisplayState.bDual&&!Single)||!Pose.IsValidIndex(Magazine)||!Pose.IsValidIndex(Gun))return;
     if(Single)BodyAnimation->SinglePistolContact.MagazineStroke=Binding.MagazineExit.Size();
-    const auto& HandState=Binding.Definition.AttachHand==0?DisplayState.RightHand:DisplayState.LeftHand;
+    const bool Left=Binding.Definition.AttachHand!=0;
+    const auto& HandState=Left?DisplayState.LeftHand:DisplayState.RightHand;
+    const auto& Instance=Left?DisplayState.OffhandInstance:DisplayState.WeaponInstance;
+    // Equipment and motion are replicated separately. Never let a packet
+    // from the old hand eject the newly equipped pistol's magazine.
+    if(Instance.IsEmpty() || Instance!=Binding.Definition.GunInstance)
+    {
+        Binding.MagazineReloadStartedAt=-100.f;
+        Binding.bMagazineDropArmed=false;Binding.bMagazineDropped=false;
+        return;
+    }
     const bool Reloading=HandState.bReloading&&HandState.ReloadSourceLength>0.f;
+    const bool bDE50Single = Single && !DisplayState.bDual && Binding.Definition.AttachHand == 0
+        && Binding.Definition.GunDefinition == TEXT("ue_desert_eagle");
+    const bool bEmptyAction = (Left || DisplayState.bDual) ? HandState.ReloadStart==0
+        : DisplayState.Action == EFPSBodyAction::ReloadEmpty;
+    const bool bNightjarSingle = Single && !DisplayState.bDual && HandState.ReloadSourceLength>2.3f &&
+        (Binding.Definition.GunDefinition==TEXT("ue_m1911") || Binding.Definition.GunDefinition==TEXT("ue_pit_viper2011"));
+    const auto Contacts = Binding.Definition.GunDefinition==G18WeaponAssets::Definition
+        ? FPSBodyPistolMagazineTiming::X13(bEmptyAction,HandState.ReloadSourceLength)
+        : FPSBodyPistolMagazineTiming::ForPose(bDE50Single, bEmptyAction, bNightjarSingle);
+    const float WithdrawAt=Contacts.WithdrawTime, ReleaseAt=Contacts.ReleaseTime;
+    const float AppearAt=Contacts.AppearTime, InsertAt=Contacts.SeatTime;
     if(!Reloading)
     {
         Binding.MagazineReloadStartedAt=-100.f;
@@ -91,7 +127,8 @@ void UFPSPlayerBodyComponent::UpdatePistolMagazine(FFPSBodyMotionBinding& Bindin
         Binding.MagazineReloadStartedAt=HandState.ReloadStartedAt;
         // A newly relevant observer must not manufacture an old drop halfway
         // through a reload. An observed release edge emits exactly once.
-        Binding.bMagazineDropArmed=SourceSeconds<ReleaseAt;
+        const bool bViperRetained=!DisplayState.bDual && Binding.Definition.GunDefinition==TEXT("ue_pit_viper2011");
+        Binding.bMagazineDropArmed=!bViperRetained && SourceSeconds<ReleaseAt && (!bDE50Single || bEmptyAction);
         Binding.bMagazineDropped=false;
     }
     Binding.bMagazineOverride=true;
@@ -134,8 +171,8 @@ void UFPSPlayerBodyComponent::UpdatePistolMagazine(FFPSBodyMotionBinding& Bindin
         const FTransform HandInMagazine=SmoothedContacts.SupportGrip.GetRelativeTransform(OriginalContact*Root);
         BodyAnimation->SinglePistolContact.Operation=HandInMagazine*PresentedContact*Root;
         BodyAnimation->SinglePistolContact.OperationWeight=
-            FMath::SmoothStep(FPSBodyPistolMagazineTiming::HandArrive,AppearAt,SourceSeconds)*
-            (1.f-FMath::SmoothStep(InsertAt,FPSBodyPistolMagazineTiming::HandRelease,SourceSeconds));
+            FMath::SmoothStep(Contacts.ReachTime,AppearAt,SourceSeconds)*
+            (1.f-FMath::SmoothStep(InsertAt,Contacts.LetGoTime,SourceSeconds));
     }
     if(!Reloading&&NativeReturned)Binding.bMagazineOverride=false;
     if(Reloading&&SourceSeconds>=ReleaseAt&&!Binding.bMagazineDropped)
@@ -144,6 +181,22 @@ void UFPSPlayerBodyComponent::UpdatePistolMagazine(FFPSBodyMotionBinding& Bindin
         const bool CanDraw=bVisible&&Character.IsValid()&&(!Character->IsLocallyControlled()||IsThirdPersonViewEnabled());
         if(Binding.bMagazineDropArmed&&SourceSeconds<AppearAt&&CanDraw&&GetNetMode()!=NM_DedicatedServer)
         {
+            // The local world rig and viewmodel must consume the same release
+            // even when the camera changes after a hand has already dropped it.
+            if(Character->IsLocallyControlled())
+            {
+                if(Character->HasOffhandPistol())
+                {
+                    if(!Character->DualPistols || !Character->DualPistols->ClaimWorldMagazineDrop(
+                        Binding.Definition.AttachHand,Binding.Definition.GunInstance))return;
+                }
+                else
+                {
+                    if(!Character->IsReloading() || Character->bReloadCycleOnly ||
+                        Character->bMagazineDroppedThisReload || Character->ActiveInventoryWeapon!=Instance)return;
+                    Character->bMagazineDroppedThisReload=true;
+                }
+            }
             FTransform Released=FPSBodyMagazine::Rigid(Seated);Released.AddToTranslation(ExitDirection*3.f);
             if(Binding.FrozenParts.IsValidIndex(Binding.MagazinePart))
             {
@@ -180,7 +233,13 @@ void UFPSPlayerBodyComponent::DropPistolMagazine(FFPSBodyMotionBinding& Binding,
     Physics->RegisterComponent();Physics->SetWorldLocationAndRotation(Center,MagazineFrame.GetRotation());
     auto* Visual=NewObject<UStaticMeshComponent>(Dropped,TEXT("DroppedMagazine"));
     Visual->SetStaticMesh(Geometry);Visual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    Visual->SetCastShadow(true);Visual->SetupAttachment(Physics);Visual->RegisterComponent();Visual->SetWorldTransform(MagazineFrame);
+    Visual->SetCastShadow(true);
+    Visual->bReceivesDecals=false;
+    Visual->SetVisibleInRayTracing(false);
+    Visual->bAffectDistanceFieldLighting=false;
+    Visual->bAffectDynamicIndirectLighting=false;
+    Visual->LDMaxDrawDistance=4500.f;
+    Visual->SetupAttachment(Physics);Visual->RegisterComponent();Visual->SetWorldTransform(MagazineFrame);
     for(int32 MaterialIndex=0;MaterialIndex<Geometry->GetStaticMaterials().Num();++MaterialIndex)
     {
         auto* Material=Part?Part->GetMaterial(MaterialIndex):nullptr;

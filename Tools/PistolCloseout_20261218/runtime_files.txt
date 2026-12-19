@@ -1,0 +1,17 @@
+Multiplayer/ColdSteelPlayerState.h
+Multiplayer/ColdSteelPlayerHitValidation.cpp
+Multiplayer/ColdSteelPlayerHitSettlement.cpp
+Multiplayer/ColdSteelPistolAuthority.cpp
+Multiplayer/ColdSteelPistolRecovery.cpp
+Multiplayer/ColdSteelPlayerState.cpp
+Characters/FPSPlayerBodyGunEffects.cpp
+Weapons/PistolDualEquipment.cpp
+Weapons/M1911AttachmentVisual.cpp
+Weapons/WeaponMagazineDrop.cpp
+Weapons/M1911MagazineVisual.cpp
+Weapons/WeaponOwnershipPreloadSubsystem.cpp
+FPSGAMECharacterInitialization.cpp
+FPSGAMECharacterAssetsAudio.cpp
+FPSGAMECharacterFiring.cpp
+Weapons/PistolDualWieldComponent.cpp
+FPSGAMECharacterInput.cpp

@@ -1,0 +1,9 @@
+FPSGAMECharacterWeaponState.cpp
+Skills/QuickCombatContact.cpp
+Weapons/FPSGunplayAnimInstance.cpp
+Weapons/DesertEagleMelee.h
+Weapons/WeaponOwnershipPreloadSubsystem.cpp
+Weapons/PistolDualEquipment.cpp
+Weapons/PistolDualWieldComponent.cpp
+Weapons/PistolDualWieldComponent.h
+Weapons/PistolFamilyMelee.h

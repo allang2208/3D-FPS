@@ -1,0 +1,12 @@
+Weapons/G18WeaponAssets.h
+Weapons/LonePistolTwoHandAssets.h
+Weapons/FPSGunplayAnimInstance.cpp
+Weapons/PistolTacticalSprint.cpp
+Weapons/X13Recoil.inl
+Weapons/WeaponOwnershipPreloadSubsystem.cpp
+Weapons/PistolDualWieldComponent.cpp
+Weapons/PistolDualWieldCombat.cpp
+FPSGAMECharacterInput.cpp
+FPSGAMECharacterWeaponState.cpp
+FPSGAMECharacterReloadInput.cpp
+FPSGAMECharacterActionPose.cpp

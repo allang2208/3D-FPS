@@ -1,6 +1,10 @@
 #include "ShotgunAttachmentAuditCommandlet.h"
 #include "FPSGunplayAnimInstance.h"
 #include "PistolReloadSkinProbe.h"
+#include "WeaponMagazineDrop.h"
+#include "G18WeaponAssets.h"
+#include "../Characters/FPSBodySinglePistolSource.h"
+#include "PistolFamilyR3.h"
 #include "GunsmithSystem.h"
 #include "M4EnergyAccelerator.h"
 #include "M4FrostArcane.h"
@@ -437,6 +441,46 @@ int32 UShotgunAttachmentAuditCommandlet::RunThirdPersonIdleAndGlovesAudit(const 
     FString BodyParam = TEXT("both");
     FParse::Value(*Params, TEXT("Body="), BodyParam); // jason | kaitlin | both
     const bool bRenderShots = FParse::Param(*Params, TEXT("RenderShots"));
+    const bool bPistolHands=FParse::Param(*Params,TEXT("PistolHands"));
+    const bool bViperHands = bPistolHands || FParse::Param(*Params, TEXT("ViperHands"));
+    if(bPistolHands)
+    {
+        for(bool Left:{false,true})for(bool Empty:{false,true})
+        {
+            FFPSBodyState S;
+            S.Weapon=TEXT("ue_g18");
+            S.Family=Left?TEXT("Unarmed"):TEXT("Pistol");
+            S.bOffhandPistol=Left;
+            S.Action=Left?EFPSBodyAction::None:(Empty?EFPSBodyAction::ReloadEmpty:EFPSBodyAction::Reload);
+            FFPSBodyHandState& H=Left?S.LeftHand:S.RightHand;
+            H.bReloading=true;H.ReloadStart=Empty?0:4;
+            for(const TCHAR* Option:{TEXT(""),TEXT("ext_mag"),TEXT("g18_drum_50")})
+            {
+                H.ReloadSourceLength=G18WeaponAssets::SourceLength(Empty,Option);
+                const auto T=FPSBodyPistolMagazineTiming::X13(Empty,H.ReloadSourceLength);
+                const auto Native=G18WeaponAssets::Contacts(Empty,H.ReloadSourceLength);
+                S.ActionProgress=H.Progress=T.SeatTime/H.ReloadSourceLength;
+                const auto Pose=FPSBodySinglePistolSource::Reload(S);
+                if(T.ReleaseTime!=Native.Out || T.SeatTime!=Native.Stages.Insert ||
+                   !(T.WithdrawTime<T.ReleaseTime && T.ReleaseTime<T.AppearTime && T.AppearTime<T.SeatTime) ||
+                   !Pose.Active || Pose.Phase!=TEXT("Reload.End"))return 11;
+            }
+            S.Weapon=TEXT("ue_pit_viper2011");
+            H.ReloadSourceLength=Empty?178.f/60.f:142.f/60.f;
+            S.ActionProgress=H.Progress=(Empty?88.f:94.f)/60.f/H.ReloadSourceLength;
+            if(FPSBodySinglePistolSource::Reload(S).Phase!=TEXT("Reload.End"))return 12;
+            for(const TCHAR* Option:{TEXT(""),TEXT("ext_mag")})
+                for(bool Independent:{false,true})
+                {
+                    const auto Drop=WeaponMagazineDrop::ResolveProfile(TEXT("ue_pit_viper2011"),Option,
+                        Empty,false,false,false,false,false,H.ReloadSourceLength,Independent,Left?1:0);
+                    if(Drop.bSupported!=Independent)return 13;
+                }
+            S.Weapon=TEXT("ue_desert_eagle");
+            if(FPSBodyPistolMotion::IsRightSingle(S)==Left)return 14;
+        }
+        UE_LOG(LogTemp,Display,TEXT("PISTOL_TIMING G18=12 VIPER_SEAT=4 VIPER_DROP=16 DE50_RIGHT=4"));
+    }
     const int32 ImageRes = 640;
 
     IFileManager::Get().MakeDirectory(*OutDir, true);
@@ -646,6 +690,7 @@ int32 UShotgunAttachmentAuditCommandlet::RunThirdPersonIdleAndGlovesAudit(const 
             {TEXT("ue_pit_viper2011"), TEXT(""), TEXT("PitViper")},
             {TEXT("ue_dan_wesson715"), TEXT(""), TEXT("DW715")},
             {TEXT("ue_rsh12"), TEXT(""), TEXT("RSH12")},
+            {TEXT("ue_desert_eagle"), TEXT(""), TEXT("DE50")},
         };
 
         for (FName BodyId : Bodies)
@@ -663,11 +708,44 @@ int32 UShotgunAttachmentAuditCommandlet::RunThirdPersonIdleAndGlovesAudit(const 
             for (int32 GI_Idx = 0; GI_Idx < UE_ARRAY_COUNT(GloveSets); ++GI_Idx)
             {
                 const auto& GS = GloveSets[GI_Idx];
+                if (bViperHands && GI_Idx > 1) continue;
                 const bool bAllGuns = (GI_Idx <= 1) || (GI_Idx == 3) || (GI_Idx == 11);
                 for (int32 WIdx = 0; WIdx < UE_ARRAY_COUNT(Guns); ++WIdx)
                 {
                     if (!bAllGuns && WIdx > 5 && WIdx != 11 && WIdx != 12 && WIdx != 15 && WIdx != 17 && WIdx != 18) continue;
                     const auto& GDef = Guns[WIdx];
+                    if (bPistolHands)
+                    {
+                        if(!PistolFamilyR3::SupportsPair(FName(GDef.Def)))continue;
+                        UE_LOG(LogTemp,Display,TEXT("PISTOL_VIEW %s %s %s"),*BodyId.ToString(),GS.Label,GDef.Tag);
+                    }
+                    else if ((bViperHands && FCString::Strcmp(GDef.Def,TEXT("ue_pit_viper2011"))!=0) ||
+                             FCString::Strcmp(GDef.Def,TEXT("ue_desert_eagle"))==0)continue;
+                    const auto DescribeView=[&](const TCHAR* Phase)
+                    {
+                        if(!bViperHands)return;
+                        TInlineComponentArray<USkeletalMeshComponent*> Components(Pawn);
+                        for(auto* Component:Components)
+                        {
+                            auto* Asset=Component->GetSkeletalMeshAsset();
+                            if(!Asset || (!Component->ComponentHasTag(TEXT("ModularOutfit")) &&
+                                Component!=Body->GetBodyMesh() && Component!=Pawn->AKMViewmodel.Get() &&
+                                Component!=Body->GetFirstPersonLowerBodyMesh()))continue;
+                            FString Slots;
+                            if(const auto* Data=Asset->GetResourceForRendering())
+                                for(int32 L=0;L<Data->LODRenderData.Num();++L)
+                                {
+                                    Slots+=TEXT("|");
+                                    for(const auto& Section:Data->LODRenderData[L].RenderSections)
+                                        if(Component->IsMaterialSectionShown(Section.MaterialIndex,L))
+                                            Slots+=FString::FromInt(Section.MaterialIndex)+TEXT(",");
+                                }
+                            UE_LOG(LogTemp,Display,TEXT("VIP_HANDS %s %s %s on %s visible=%d hidden=%d ownerNoSee=%d onlyOwner=%d LOD=%d sections=%s"),
+                                GS.Label,Phase,*Asset->GetName(),*GetNameSafe(Component->GetAttachParent()),
+                                Component->IsVisible(),Component->bHiddenInGame,Component->bOwnerNoSee,
+                                Component->bOnlyOwnerSee,Component->GetForcedLOD(),*Slots);
+                        }
+                    };
 
                     // Step 1: Test 1P mode (ThirdPersonView = false)
                     if (Tuning) Tuning->SetEnabled(EDevelopmentTuningOption::ThirdPersonView, false, PC);
@@ -689,11 +767,27 @@ int32 UShotgunAttachmentAuditCommandlet::RunThirdPersonIdleAndGlovesAudit(const 
                     SettleModularOutfit(Pawn, Outfit, Body, World);
 
                     auto Parts1P = InspectModularChildren(Pawn->AKMViewmodel.Get());
+                    DescribeView(TEXT("1P"));
 
                     // Step 2: Test 3P mode (ThirdPersonView = true)
                     if (Tuning) Tuning->SetEnabled(EDevelopmentTuningOption::ThirdPersonView, true, PC);
+                    if(bViperHands)
+                    {
+                        Body->RefreshViewMode();
+                        DescribeView(TEXT("Enter3P"));
+                    }
                     SettleModularOutfit(Pawn, Outfit, Body, World);
                     auto Parts3P = InspectModularChildren(Body->GetBodyMesh());
+                    DescribeView(TEXT("3P"));
+                    if(bViperHands && Tuning)
+                    {
+                        Tuning->SetEnabled(EDevelopmentTuningOption::ThirdPersonView,false,PC);
+                        Body->RefreshViewMode();
+                        DescribeView(TEXT("BackTo1P"));
+                        Tuning->SetEnabled(EDevelopmentTuningOption::ThirdPersonView,true,PC);
+                        Body->RefreshViewMode();
+                        DescribeView(TEXT("BackTo3P"));
+                    }
 
                     // Check anomalies in BOTH 1P and 3P!
                     const bool bExpectGlove = (FCString::Strlen(GS.Gloves) > 0);
@@ -917,7 +1011,7 @@ int32 UShotgunAttachmentAuditCommandlet::RunThirdPersonIdleAndGlovesAudit(const 
         // 1) M4_Factory -> M4_EnergyAccel body-mod swap while wearing HeavyTactical gloves+vest
         // 2) Switch live across HK416_SilentHunter -> RSH12 -> PitViper -> M4_EnergyAccel -> glove visible on every gun
         // 3) Unequip gloves+vest while holding M4_EnergyAccel -> Jason native bare arms (slots 6,7) shown; Kaitlin bare skin part shown!
-        for (const FName LiveBody : Bodies)
+        if(!bViperHands)for (const FName LiveBody : Bodies)
         {
             if (Tuning) Tuning->SetEnabled(EDevelopmentTuningOption::ThirdPersonView, false, PC);
             Body->SetBodyType(LiveBody);

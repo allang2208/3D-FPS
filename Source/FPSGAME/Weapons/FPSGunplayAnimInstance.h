@@ -1,7 +1,9 @@
 #pragma once
-
 #include "CoreMinimal.h"
 #include "Animation/AnimInstance.h"
+#include "PistolTacticalSprint.h"
+#include "PistolAirCarry.h"
+#include "GunplayRecoilMotion.h"
 #include "FPSGunplayAnimInstance.generated.h"
 
 class UAnimSequence;
@@ -36,6 +38,13 @@ public:
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> ActionClip;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> SprintClip;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> SprintLoopClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> PistolTacticalLoaded;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> PistolTacticalEmpty;
+    FPistolTacticalSprint PistolTactical;
+    FPistolAirCarry AirCarry;
+    GunplayRecoil::FPlayer ShotMotion;
+    void BindPistolTactical(const FString& Definition, bool bLeft);
+    void ApplyPistolTactical(bool bEmpty);
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> AdsTransClip;
     float SprintTime = 0.0f;
     float SprintAlpha = 0.0f;
@@ -47,6 +56,7 @@ public:
     float AimAlpha = 0.0f;
     float ActionTime = 0.0f;
     float ActionAlpha = 0.0f;
+    bool bDesertEagleHandoffs = false;
     float ArmIdleHandoffAlpha = 0.0f;
     // Deployed bipod action stabilization (M24 firing bolt cycle + M24/PKM/LMG201/M249 mounted reloads).
     float M24BipodBoltStabilizeAlpha = 0.0f;

@@ -1,0 +1,3 @@
+Weapons/PistolDualEquipment.cpp
+Weapons/WeaponOwnershipPreloadSubsystem.cpp
+Weapons/G18DualSpin.h

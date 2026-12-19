@@ -132,6 +132,20 @@ bool UColdSteelStatusModel::NormalizeAmmo(FColdSteelProfile& State,bool& Changed
             if (Item.LoadedAmmoType != Selected) { Item.LoadedAmmoType = Selected; Changed = true; }
             continue;
         }
+        if(Item.Definition==TEXT("ue_nightjar_n9"))
+        {
+            bool Converted=false;FString Why;
+            if(!ColdSteelInventory::MigrateAuthoredItemFootprint(Item,Converted,Why))return false;
+            Changed|=Converted;
+        }
+        if(Item.Definition==TEXT("ue_m1911") && Item.LoadedAmmoType==TEXT("ammo_9") && Item.Place!=2)
+        {
+            const int32 Owned=FMath::Clamp(Item.Magazine-FMath::Clamp(Item.VirtualMagazineAmmo,0,15),0,15);
+            if(Owned && !AddAmmoToState(State,TEXT("ammo_9"),Owned))return false;
+            Item.Magazine=Item.VirtualMagazineAmmo=0;
+            Item.LoadedAmmoType=TEXT("ammo_45acp");
+            Changed=true;
+        }
         const FString Default=AmmoGroupFor(Item);
         if(!Default.IsEmpty()&&Item.LoadedAmmoType.IsEmpty()){Item.LoadedAmmoType=Default;Changed=true;}
         // 201's retired box must not silently discard its excess owned rounds

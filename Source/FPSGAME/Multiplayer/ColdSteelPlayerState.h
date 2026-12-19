@@ -699,6 +699,8 @@ private:
     class AFPSGAMECharacter* Super90AuthorityPawn(const FString& Weapon);
     void FinishSuper90AuthorityReload();
     uint32 PistolControlSequence=0,PistolProcessedControl=0,PistolProcessedShot=0;
+    bool bPistolShotReceiptDue=false;
+    double NextPistolShotPrune=0.;
     uint32 PistolReceiptRevision=0,PistolAppliedReceipt=0,PistolAmmoRevision=0,PistolAppliedAmmoRevision=0;
     int64 PistolAppliedInventoryRevision=-1;
     uint32 PendingPistolAmmoRevision=0,IncomingPistolAmmoRevision=0,PendingPistolIntent=0,IncomingPistolIntent=0;
@@ -764,8 +766,11 @@ private:
         int32 Magazine=-1;
         double ReloadReadyAt=0.,LastClientTime=-1.,LastServerAt=-1.;
         uint32 LastSequence=0;
-        TSet<uint32> AccountedFireSequences;
+        TSet<uint32> AccountedFireSequences; // deduplicate receipts, independent of crits
+        // One catch-up budget per physical pistol, including missed shots.
         TMap<uint32,float> CriticalRolls;
+        float PistolTokens=6.f;
+        double PistolRefillAt=-1.;
     };
     TMap<FString,FServerGunLedger> ServerGunLedgers;
     // Short-lived launch context for M24 bullets still in flight after a swap.
@@ -785,6 +790,8 @@ private:
         TWeakObjectPtr<APawn> Pawn;
         double At=0.;
         int32 Rounds=1;
+        int32 MaxTargets=1;
+        TArray<TWeakObjectPtr<AActor>,TInlineAllocator<1>> Targets;
     };
     TMap<uint32,FRegisteredPistolShot> RegisteredPistolShots;
     TWeakObjectPtr<APawn> GaleSwingPawn;

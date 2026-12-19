@@ -3593,8 +3593,8 @@
         "camera_shake": 95,
         "stability_mult": 1.3,
         "fire_interval": 0.18,
-        "reload_time": 1.75,
-        "empty_reload_time": 2.25,
+        "reload_time": 2.3666666666666667,
+        "empty_reload_time": 2.966666666666667,
         "damage": 36,
         "bullet_speed": 253,
         "effective_range": 45,
@@ -4124,8 +4124,8 @@
         "recoil": 65,
         "camera_shake": 90,
         "fire_interval": 0.15,
-        "reload_time": 1.75,
-        "empty_reload_time": 2.25,
+        "reload_time": 2.366666555404663,
+        "empty_reload_time": 2.9666666984558105,
         "damage": 22,
         "bullet_speed": 375,
         "effective_range": 45,
@@ -16784,6 +16784,77 @@
         "body": "false",
         "tactical": "false"
       }
+    },
+    {
+      "id": "ue_desert_eagle",
+      "model": "DesertEagle",
+      "name": ".50 Desert Eagle",
+      "allowed": [
+        "trigger"
+      ],
+      "inherit_common_options": false,
+      "options": {
+        "trigger": [
+          {
+            "id": "false",
+            "name": "标准扳机",
+            "description": "原厂半自动扳机，每次按下发射一发。",
+            "stats": {},
+            "effects": [],
+            "special_effects": []
+          },
+          {
+            "id": "de50_match_trigger",
+            "name": "竞赛扳机",
+            "description": "回弹更快，连续点射时更难控制枪口。",
+            "stats": {
+              "fire_interval_mult": 0.85,
+              "recoil_mult": 1.1
+            },
+            "effects": [
+              {
+                "text": "射击间隔-15%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力+10%",
+                "benefit": 0
+              }
+            ],
+            "special_effects": []
+          }
+        ]
+      },
+      "base": {
+        "ammo_item_id": "ammo_50ae",
+        "mag_size": 7,
+        "ads_smooth": 13.62,
+        "recoil": 160,
+        "camera_shake": 110,
+        "fire_interval": 0.32,
+        "reload_time": 2.1666667461395264,
+        "empty_reload_time": 2.2666666507720947,
+        "damage": 74,
+        "bullet_speed": 400,
+        "effective_range": 55,
+        "spread_mult": 1.2,
+        "stability_mult": 0.83,
+        "automatic": false
+      },
+      "traits": [
+        {
+          "icon": "mechanic",
+          "text": "半自动，使用 .50 AE 弹药，每匣 7 发。"
+        },
+        {
+          "icon": "special",
+          "text": "末发后套筒保持后锁，换上新弹匣后由拇指解脱。"
+        },
+        {
+          "icon": "neutral",
+          "text": "可单持、双持或作为副手武器。"
+        }
+      ]
     }
   ],
   "common_options": {
