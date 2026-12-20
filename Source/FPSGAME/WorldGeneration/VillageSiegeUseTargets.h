@@ -14,8 +14,11 @@ class UVillageSiegeUseTargets : public UWorldSubsystem
 public:
     void Register(AVillageSiegeEngine& Engine);
     void Remove(AVillageSiegeEngine& Engine);
+    const TArray<TWeakObjectPtr<APawn>>& GetCachedPawns();
     AVillageSiegeEngine* Trace(const FVector& Player, const FVector& Eye, const FVector& Direction,
         double Reach, double& HitDistance) const;
 private:
     TSet<TWeakObjectPtr<AVillageSiegeEngine>> Engines;
+    double RefreshedAt = -100.;
+    TArray<TWeakObjectPtr<APawn>> Candidates;
 };

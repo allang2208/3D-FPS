@@ -107,3 +107,5 @@ description: UE5 游戏音频全流程工作流。通过用户 Google Colab Ultr
 - 怪物状态边沿、声部预算与循环：[monster-audio.md](../ue5-monster-workflow/references/monster-audio.md)
 - 天气雷声起音与压低混音：[cloud-lightning-audio.md](../ue5-weather-workflow/references/cloud-lightning-audio.md)
 - 喷泉与连续水声：[fountain-water-audio.md](../ue5-pcg-building/references/fountain-water-audio.md)
+
+采集命中、采尽碎裂或机枪塔远端枪声，按需读取[采集与机枪塔播放时序](references/harvest-turret-playback.md)。

@@ -23,6 +23,7 @@ public:
     virtual TStatId GetStatId() const override;
     virtual void Deinitialize() override;
     void Prepare(bool Wood);
+    void PlaySurfaceRockSound(const FVector& At,uint32 EventSeed,bool bDepleted);
     bool Ready(bool Wood) const;
     void PrepareFall(const FProductionResource& Resource);
     bool ReadyFall(const FProductionResource& Resource) const;
@@ -30,6 +31,8 @@ public:
     void DelayDrops(const TArray<FString>& Ids,float Delay);
     bool IsDropReady(const FString& Id) const;
     void Burst(bool Wood,const FVector& At,uint32 Seed,bool Landing=false);
+    /** Lightweight rock shatter / chip VFX burst reusing Magic Crystal ISM optimization (client-only, zero Dedicated Server cost). */
+    void BurstRock(const FVector& At,uint32 Seed,bool bMinorChip=false,FVector ContactOffset=FVector::ZeroVector,float RadiusCm=75.f);
     /** Blue magic crystal shatter / chip VFX burst (client-only, zero Dedicated Server cost). */
     void BurstCrystal(const FVector& At,uint32 Seed,bool bMinorChip=false);
     void ShowStumpAtCut(const FProductionResource& Resource);
@@ -37,6 +40,12 @@ public:
     void InvalidateStumps(const FProductionResource& Resource);
 private:
     TSharedPtr<FStreamableHandle> WoodLoad,StoneLoad;
+    // Separate from StoneLoad: audio streaming must never block the lethal strike or drop.
+    TSharedPtr<FStreamableHandle> RockAudioLoad;
+    TArray<TPair<FVector,FSoftObjectPath>> PendingRockSounds;
+    bool bRockAudioReady=false;
+    void PrepareRockAudio();
+    void OnRockAudioReady();
     TSharedPtr<FStreamableHandle> FallLoads[ProductionHarvestAssets::TreeVariantCount];
     TMap<FString,TWeakObjectPtr<AColdSteelPickup>> Pickups;
     TMap<FString,double> VisibleAfter;

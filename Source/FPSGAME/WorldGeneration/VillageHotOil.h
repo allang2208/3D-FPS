@@ -42,12 +42,16 @@ class AVillageOilKettle final : public AVillageDefenseSection
     GENERATED_BODY()
 public:
     AVillageOilKettle();
+    virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+    int32 DrawCooldownRemaining() const;
+    bool TryDrawOil();
     static FSoftObjectPath MeshPath(){return VillageHotOil::Asset(TEXT("SM_OilHearth"));}
     virtual void Tick(float Delta) override;
 protected:
     virtual void BeginPlay() override;
     virtual void ApplyHealth() override;
 private:
+    UPROPERTY(Replicated) double DrawReadyAt=0.;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Liquid;
     UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Bubbles;
     UPROPERTY() TObjectPtr<UNiagaraComponent> Vapour;

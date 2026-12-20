@@ -18,7 +18,8 @@ namespace VillageBuildDefense
     inline const FName OilPot(TEXT("village_oil_pot"));
     inline const FName LightningSpire(TEXT("village_lightning_spire"));
     inline const FName SmartTurret(TEXT("village_smart_turret"));
-    inline bool IsSiegeEngine(FName Id) { return Id==Ballista || Id==Trebuchet || Id==OilPot || Id==LightningSpire || Id==SmartTurret; }
+    inline const FName Searchlight(TEXT("village_searchlight"));
+    inline bool IsSiegeEngine(FName Id) { return Id==Ballista || Id==Trebuchet || Id==OilPot || Id==LightningSpire || Id==SmartTurret || Id==Searchlight; }
     inline const FName MechanicsPlan(TEXT("garrison_mechanics"));
     inline const FName StoneGate(TEXT("village_stone_gate"));
     // The overhead camera and authority both measure construction reach from the builder.
@@ -69,6 +70,17 @@ namespace VillageBuildDefense
 
     inline bool ComputeSiegeRange(FName RecipeId, VillageSiegeUpgrades::FRanks Ranks, double ElevationAboveGroundCm, FVillageSiegeRangeSpec& Out)
     {
+        if (RecipeId == Searchlight)
+        {
+            const double Reach = VillageSiegeUpgrades::Installed(Ranks, VillageSiegeUpgrades::Searchlight, VillageSiegeUpgrades::LightReach);
+            const double Height = FMath::Max(0., ElevationAboveGroundCm) + 36.4;
+            Out.OuterRadiusCm = FMath::Sqrt(FMath::Max(0., Reach*Reach - Height*Height));
+            Out.InnerRadiusCm = 0.;
+            Out.bFillInner = false;
+            Out.RingColor = FLinearColor(1.f,.91f,.62f);
+            Out.FillColor = FLinearColor(.74f,.65f,.32f);
+            return true;
+        }
         if (RecipeId == LightningSpire)
         {
             Out.OuterRadiusCm = VillageSiegeUpgrades::Installed(Ranks.Low, VillageSiegeUpgrades::LightningSpire, VillageSiegeUpgrades::SpireReach);

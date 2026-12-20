@@ -117,6 +117,34 @@ double ColdSteelWeaponStats::BowDrawSpeedBonus(const FColdSteelItem* Item,const 
         Bonus+=Enhancement->Effect(*Item,TEXT("bowDrawSpeedBonus"));
     return Bonus;
 }
+bool ColdSteelWeaponStats::IsLongGun(const FString& Definition)
+{
+    return Definition == TEXT("ue_m4a1") || Definition == TEXT("ue_akm") || Definition == TEXT("ue_qbz191")
+        || Definition == TEXT("ue_ash12") || Definition == TEXT("ue_m16a2") || Definition == TEXT("ue_a762")
+        || Definition == TEXT("ue_hk416")
+        || Definition == TEXT("ue_m249") || Definition == TEXT("ue_pkm_lowpoly") || Definition == TEXT("ue_lmg201")
+        || Definition == TEXT("ue_super90") || Definition == TEXT("ue_m870") || Definition == TEXT("ue_saiga12k")
+        || Definition == TEXT("ue_svd") || Definition == TEXT("ue_svch") || Definition == TEXT("ue_m24");
+}
+
+ColdSteelWeaponStats::FFlight ColdSteelWeaponStats::Flight(const FGunsmithStats& Stats,float AmmoRange,float TraceDistance)
+{
+    const float Effective=FMath::Max(1.f,float(Stats.Range*100.));
+    return {float(Stats.Speed*100.),Effective*AmmoRange,FMath::Max(TraceDistance,Effective*3.f)*AmmoRange};
+}
+
+double ColdSteelWeaponStats::ItemIntervalMultiplier(const FColdSteelItem& Item,const UColdSteelEnhancementSystem* Enhancement)
+{
+    return Enhancement?Enhancement->Effect(Item,TEXT("attackIntervalMul"),1):1.;
+}
+
+double ColdSteelWeaponStats::ItemReloadSpeed(const FColdSteelItem& Item,const UColdSteelEnhancementSystem* Enhancement)
+{
+    if(!Enhancement)return 1.;
+    return FMath::Max(.05,Enhancement->Effect(Item,TEXT("reloadSpeedPercent"),1))
+        *FMath::Max(.05,Enhancement->CraftEffect(Item,TEXT("reloadSpeedPercent"),1));
+}
+
 double ColdSteelWeaponStats::Interval(const FColdSteelItem* Item,const UColdSteelStatusModel* Model,double Base)
 {
     const bool bSuper90=Item&&TubeShotgunAssets::Supports(Item->Definition);
@@ -133,7 +161,7 @@ double ColdSteelWeaponStats::Interval(const FColdSteelItem* Item,const UColdStee
         Result/=LightningHaste::ActionSpeed(Model->RuntimePawn());
     }
     if(Item)if(const auto* Enhancement=Model->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
-        Result*=Enhancement->Effect(*Item,TEXT("attackIntervalMul"),1);
+        Result*=ItemIntervalMultiplier(*Item,Enhancement);
     if(Item&&Model->WeaponMastery(Item)==TEXT("bowMastery"))Result*=1-Model->MasteryEffect(TEXT("bowMastery")).CooldownReduction;
     if(Item)if(const auto* Am=UA762AmethystComponent::ForItem(Model,*Item))Result/=FMath::Max(0.1f,Am->FireRateMultiplier());
     return bSuper90?FMath::Max(TubeShotgunAssets::MinimumInterval(Item->Definition),double(Result)):Result;
@@ -153,8 +181,7 @@ double ColdSteelWeaponStats::Reload(const FColdSteelItem* Item,const UColdSteelS
         Speed*=FMath::Max(0.05,double(Am->ReloadSpeedMultiplier()));
     if(Item)if(const auto* Enhancement=Model->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
     {
-        Speed*=FMath::Max(0.05,Enhancement->Effect(*Item,TEXT("reloadSpeedPercent"),1));
-        Speed*=FMath::Max(0.05,Enhancement->CraftEffect(*Item,TEXT("reloadSpeedPercent"),1));
+        Speed*=ItemReloadSpeed(*Item,Enhancement);
     }
     return Base/FMath::Max(0.05,Speed);
 }

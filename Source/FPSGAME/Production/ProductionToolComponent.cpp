@@ -420,8 +420,9 @@ bool UProductionToolComponent::ResolveContact()
         if(auto* Harvest=GetWorld()->GetSubsystem<UProductionHarvestSubsystem>())Harvest->PrepareFall(Target);
     if (!Profile->CommitHarvestStrike(Target,Depleted)) { Feedback=Profile->ResultMessage(); FeedbackSeconds=3; return false; }
     Feedback=Profile->ResultMessage(); FeedbackSeconds=2;
-    if (HitSound) UGameplayStatics::PlaySoundAtLocation(this,HitSound,Hit.ImpactPoint,.65f);
-    if (ImpactDust&&(!Depleted||Target.Layer==2)) UGameplayStatics::SpawnEmitterAtLocation(GetWorld(),ImpactDust,Hit.ImpactPoint,Hit.ImpactNormal.Rotation(),FVector(.25f),true,EPSCPoolMethod::AutoRelease);
+    const bool bSurfaceRock=Target.Layer==1 && Target.World.IsValid();
+    if (HitSound && !bSurfaceRock) UGameplayStatics::PlaySoundAtLocation(this,HitSound,Hit.ImpactPoint,.65f);
+    if (ImpactDust&&!bSurfaceRock&&(!Depleted||Target.Layer==2)) UGameplayStatics::SpawnEmitterAtLocation(GetWorld(),ImpactDust,Hit.ImpactPoint,Hit.ImpactNormal.Rotation(),FVector(.25f),true,EPSCPoolMethod::AutoRelease);
     Target.ApplySuccessfulStrike(Hit,Depleted);
     if (Depleted && Target.Layer==2)
     {
@@ -644,4 +645,3 @@ void UProductionToolComponent::EndPlay(const EEndPlayReason::Type Reason)
     ColdSteelModularSword::Clear(ToolMesh);
     Super::EndPlay(Reason);
 }
-

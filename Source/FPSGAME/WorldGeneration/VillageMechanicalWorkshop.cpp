@@ -204,8 +204,7 @@ bool ATemperateHillsWorld::PurchaseSiegeUpgrade(APawn* Payer,int32 Index,int32 E
     auto* State=GetWorld()->GetSubsystem<UVillageDefenseState>();
     const bool Bought=State->PurchaseUpgrade(WorldId,Index,ExpectedRank,Payer,Failure);
     const auto Loaded=State->SelectGeneration(WorldId,VillageDefenseGeneration);
-    SiegeRanks=Loaded.Low;
-    SiegeExtraRanks=Loaded.High;
+    SetVillageSiegeRanks(Loaded);
     if(Bought && VillageSiegeUpgrades::FacilityOf(Index)==VillageSiegeUpgrades::Fortification)
     {
         for(TActorIterator<AVillageDefenseSection> It(GetWorld());It;++It)
@@ -226,8 +225,7 @@ void ATemperateHillsWorld::UpdateMechanicalWorkshop()
     }
     if(!VillageSite.bPlaced || IsValid(MechanicalWorkshop))return;
     const auto Loaded=GetWorld()->GetSubsystem<UVillageDefenseState>()->SelectGeneration(WorldId,VillageDefenseGeneration);
-    SiegeRanks=Loaded.Low;
-    SiegeExtraRanks=Loaded.High;
+    SetVillageSiegeRanks(Loaded);
     FActorSpawnParameters Spawn;
     Spawn.Owner=this;
     Spawn.OverrideLevel=GetLevel();

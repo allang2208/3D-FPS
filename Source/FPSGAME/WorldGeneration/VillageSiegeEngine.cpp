@@ -1,4 +1,5 @@
 #include "VillageSiegeEngine.h"
+#include "TownEnergy.h"
 #include "VillageDefenseCombat.h"
 #include "VillageHotOil.h"
 #include "VillageSiegeUpgrades.h"
@@ -82,38 +83,6 @@ namespace
         return !Pawn->IsA<AWolfMonster>() || !UWildlifeSubsystem::IsCatalogClass(FSoftObjectPath(Pawn->GetClass()));
     }
 
-    struct FWorldThreatCache
-    {
-        TWeakObjectPtr<UWorld> World;
-        double RefreshedAt = -100.;
-        TArray<TWeakObjectPtr<APawn>> Candidates;
-    };
-
-    const TArray<TWeakObjectPtr<APawn>>& CachedThreatCandidates(UWorld* World)
-    {
-        static FWorldThreatCache Cache;
-        const double Now = World ? World->GetTimeSeconds() : -100.;
-        if(Cache.World.Get()!=World || Now<Cache.RefreshedAt || (Now-Cache.RefreshedAt)>=0.35)
-        {
-            Cache.World=World;
-            Cache.RefreshedAt=Now;
-            Cache.Candidates.Reset();
-            if(World)
-            {
-                for(TActorIterator<APawn> It(World); It; ++It)
-                {
-                    APawn* Pawn=*It;
-                    if(!Pawn || Pawn->IsHidden() || Pawn->IsPlayerControlled() || Pawn->IsA<AVillageDefenseSection>() ||
-                        Pawn->ActorHasTag(TEXT("NPC")) || Pawn->ActorHasTag(TEXT("WildlifeSpawned")))
-                        continue;
-                    if(Pawn->IsA<AWolfMonster>() && UWildlifeSubsystem::IsCatalogClass(FSoftObjectPath(Pawn->GetClass())))
-                        continue;
-                    Cache.Candidates.Add(Pawn);
-                }
-            }
-        }
-        return Cache.Candidates;
-    }
     float GravityScale(bool bStone){return bStone?1.35f:.42f;}
     double FlightTime(bool bStone,const FVector& Start,const FVector& End)
     {
@@ -150,13 +119,14 @@ void AVillageSiegeEngine::BeginPlay()
 {
     Super::BeginPlay();
     GetWorld()->GetSubsystem<UVillageSiegeUseTargets>()->Register(*this);
-    if(HasAuthority())
-        GetWorldTimerManager().SetTimer(SearchTimer,this,&AVillageSiegeEngine::FindTarget,IsLightningSpire()?.25f:.85f,true,.15f+FMath::FRand()*.6f);
+    UpdateSearchTimer();
     OnRep_Shot();
 }
 
 void AVillageSiegeEngine::EndPlay(const EEndPlayReason::Type Reason)
 {
+    GetWorldTimerManager().ClearTimer(SearchTimer);
+    GetWorldTimerManager().ClearTimer(ReleaseTimer);
     if(auto* Targets=GetWorld()->GetSubsystem<UVillageSiegeUseTargets>())Targets->Remove(*this);
     Super::EndPlay(Reason);
 }
@@ -192,7 +162,9 @@ bool AVillageSiegeEngine::IsThreatUnit(AActor* Actor,AActor* Engine)
 
 const TArray<TWeakObjectPtr<APawn>>& AVillageSiegeEngine::CachedThreatPawns(UWorld* World)
 {
-    return CachedThreatCandidates(World);
+    static const TArray<TWeakObjectPtr<APawn>> Empty;
+    auto* Targets=World?World->GetSubsystem<UVillageSiegeUseTargets>():nullptr;
+    return Targets?Targets->GetCachedPawns():Empty;
 }
 
 void AVillageSiegeEngine::OnRep_Setup()
@@ -223,11 +195,21 @@ void AVillageSiegeEngine::OnRep_Setup()
     OnRep_Shot();
 }
 
+void AVillageSiegeEngine::UpdateSearchTimer()
+{
+    if(!HasAuthority() || !(HasActorBegunPlay() || IsActorBeginningPlay()))return;
+    FTimerManager& Timers=GetWorldTimerManager();
+    if(GetHealth()<=0.f || !TownEnergy::Powered(this))Timers.ClearTimer(SearchTimer);
+    else if(!Timers.IsTimerActive(SearchTimer))
+        Timers.SetTimer(SearchTimer,this,&AVillageSiegeEngine::FindTarget,IsLightningSpire()?.25f:.85f,true,.15f+FMath::FRand()*.6f);
+}
+
 void AVillageSiegeEngine::ApplyHealth()
 {
     Super::ApplyHealth();
+    UpdateSearchTimer();
     Carriage->SetVisibility(GetHealth()>0.f,true);
-    if(GetHealth()<=0.f)
+    if(GetHealth()<=0.f || !TownEnergy::Powered(this))
     {
         SetActorTickEnabled(false);
         UpdateSiegeAudio(0.);
@@ -242,6 +224,9 @@ void AVillageSiegeEngine::ApplyHealth()
             }
             Tracked.Reset();
         }
+        // Even a station loaded without power needs an assembled rest pose and
+        // matching maintenance hit boxes on the server and on joining clients.
+        if(GetHealth()>0.f && !MeshPath.IsNull())Pose(0.);
     }
     else if(!MeshPath.IsNull())Pose(Shot.Started>=0.?Clock()-Shot.Started:0.);
 }
@@ -291,7 +276,7 @@ void AVillageSiegeEngine::SetUpSiegeAudio()
 void AVillageSiegeEngine::UpdateSiegeAudio(double Elapsed)
 {
     if(!TensionAudio)return;
-    if(GetHealth()<=0.f || Shot.Started<0.)
+    if(GetHealth()<=0.f || Shot.Started<0. || !TownEnergy::Powered(this))
     {
         if(AudioShotStart>=0.)
         {
@@ -342,7 +327,11 @@ void AVillageSiegeEngine::OnRep_Shot()
 {
     const double T=Shot.Started>=0.?FMath::Max(0.,Clock()-Shot.Started):0.;
     UpdateSiegeAudio(T);
-    if(GetHealth()<=0.f || MeshPath.IsNull())return;
+    if(GetHealth()<=0.f || MeshPath.IsNull() || !TownEnergy::Powered(this))
+    {
+        SetActorTickEnabled(false);
+        return;
+    }
     Pose(T);
     SetActorTickEnabled(Shot.Started>=0. && T<Duration());
 }
@@ -477,7 +466,7 @@ double AVillageSiegeEngine::ReloadRemaining() const
 bool AVillageSiegeEngine::CanOperate() const
 {
     const auto* Carrier=Cast<AVoxelBuildPrefabActor>(GetAttachParentActor());
-    return GetHealth()>0.f && Carrier && !Carrier->IsFalling();
+    return GetHealth()>0.f && TownEnergy::Powered(this) && Carrier && !Carrier->IsFalling();
 }
 
 void AVillageSiegeEngine::CancelWindup()
@@ -674,10 +663,10 @@ void AVillageSiegeEngine::FireManual(APawn* Pawn,float Yaw,float Elevation)
 
 void AVillageSiegeEngine::FindTarget()
 {
-    if(IsOccupied() || GetHealth()<=0.f || ReloadRemaining()>0.)return;
+    if(IsOccupied() || GetHealth()<=0.f || !TownEnergy::Powered(this) || ReloadRemaining()>0.)return;
     const auto* Carrier=Cast<AVoxelBuildPrefabActor>(GetAttachParentActor());
     if(!Carrier || Carrier->IsFalling())return;
-    const TArray<TWeakObjectPtr<APawn>>& Candidates=CachedThreatCandidates(GetWorld());
+    const TArray<TWeakObjectPtr<APawn>>& Candidates=CachedThreatPawns(GetWorld());
     if(Candidates.IsEmpty())return;
     const double SearchRadius=Range();
     const double Minimum=MinimumRange();
@@ -736,7 +725,7 @@ void AVillageSiegeEngine::StartShot(FVillageSiegeShot Plan,APawn* Target,bool Ma
 
 void AVillageSiegeEngine::Release()
 {
-    if(!HasAuthority() || GetHealth()<=0.f)return;
+    if(!HasAuthority() || GetHealth()<=0.f || !TownEnergy::Powered(this))return;
     const auto* Carrier=Cast<AVoxelBuildPrefabActor>(GetAttachParentActor());
     if(!Carrier || Carrier->IsFalling() || (bManualShot?!IsOccupied():!IsThreat(Tracked.Get(),this)))
     {

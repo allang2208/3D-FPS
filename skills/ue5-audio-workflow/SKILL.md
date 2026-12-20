@@ -23,3 +23,5 @@ description: FPSGAME 音频制作与 Colab Ultra 自动生成入口。用于游�
   - 天气雷声起音与混音：[cloud-lightning-audio.md](../ue5-weather-workflow/references/cloud-lightning-audio.md)
   - 建筑水声与喷泉循环：[fountain-water-audio.md](../ue5-pcg-building/references/fountain-water-audio.md)
 - 遵循工程默认规则：后台制作、母带与 `UnrealEditor-Cmd.exe` 无头导入，不主动启动 UE 编辑器、不自动试听或验收；凭证仅留本机用户缓存或环境变量，严禁入库。
+
+采集命中、采尽碎裂或机枪塔远端枪声，按需读取[采集与机枪塔播放时序](references/harvest-turret-playback.md)。

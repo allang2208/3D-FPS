@@ -41,7 +41,7 @@ public:
     bool Pending() const;
     void NetworkFinished(bool Success,const FString& Message);
     // Negative override uses the instance's installed melee parts; previews pass their draft multiplier.
-    double ProcessedDamage(const FColdSteelItem&,double WeaponBase,double CharacterAttack,double MeleeDamageMultiplier=-1,const UColdSteelStatusModel* Profile=nullptr) const;
+    double ProcessedDamage(const FColdSteelItem&,double WeaponBase,double CharacterAttack,double MeleeDamageMultiplier=-1,const UColdSteelStatusModel* Profile=nullptr,bool bItemOnly=false) const;
     TSharedPtr<const FJsonObject> AttackFormula(const FColdSteelItem&) const;
     double AttackFormulaAttribute(const FColdSteelItem&,FName Key,const UColdSteelStatusModel* Profile=nullptr) const;
     double Defense(const FColdSteelItem&) const;

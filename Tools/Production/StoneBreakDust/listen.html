@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>岩石采集试听室</title>
+<style>
+:root{color-scheme:dark;--paper:#171e21;--light:#f3f0e9;--muted:#a7b5b6;--edge:#344247;--active:#a8e6c9;--ink:#142d27}
+*{box-sizing:border-box} body{margin:0;background:#101618;color:var(--light);font:15px/1.55 'Microsoft YaHei UI',sans-serif}
+main{max-width:1290px;padding:clamp(18px,4vw,62px);margin:auto}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-bottom:27px}
+h1{font-size:clamp(24px,3vw,34px);font-weight:650;margin:0}p{margin:5px 0 0;color:var(--muted);font-size:14px}
+.layout{display:grid;grid-template-columns:1.24fr 1fr;gap:24px;align-items:start}
+video{width:100%;display:block;aspect-ratio:1080/608;background:#263032;object-fit:cover}
+aside,article{background:var(--paper);border-radius:15px;overflow:hidden;border:1px solid #2e3b3f}
+input{cursor:pointer;accent-color:var(--active)}.volume{display:flex;gap:9px;align-items:center;font-size:13px;color:var(--muted)}
+.slot{padding:18px 21px}.transport{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+button{transition:background .12s;min-height:42px;cursor:pointer;border-radius:8px;color:var(--light);font:inherit;border:1px solid #45565b;padding:9px 14px;background:#263236}
+button:hover{background:#3b4b50}button:focus-visible{outline:2px solid white;outline-offset:3px}
+#go{flex:1;background:var(--active);color:var(--ink);font-weight:700;min-width:170px}
+h2{font-size:16px;margin:0 0 6px}.picker{padding:16px 18px 17px}
+.picker+.picker{border-top:1px solid var(--edge)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 0}
+.choices button{text-align:left;display:flex;align-items:center;gap:12px;min-height:65px;font-size:14px}
+.choices button b{font:600 18px/1.1 'Segoe UI',sans-serif;min-width:14px}
+.choices button small{display:block;font-size:11px;margin-top:2px;color:var(--muted);letter-spacing:.025em}
+.choices button[aria-pressed=true]{background:#1e3e35;border-color:var(--active);color:#c5f7d9}
+.choices button[aria-pressed=true] small{color:#aeccc0}#status{color:#cedbdb;font-size:13px;margin-top:14px;min-height:21px}
+footer{display:flex;justify-content:space-between;align-items:baseline;gap:20px;color:var(--muted);font-size:13px;margin-top:22px}
+a{color:var(--active);text-decoration:none}a:hover{text-decoration:underline}.track{height:4px;position:relative;background:#445056}.fill{display:block;width:0;height:100%;background:var(--active)}
+@media(max-width:920px){.layout{grid-template-columns:1fr;gap:15px}main{max-width:720px}.picker{padding:14px}header{margin-bottom:15px}footer{flex-wrap:wrap}button{padding:8px}.choices button{gap:9px}}
+</style></head><body><main>
+<header><div><h1>岩石采集试听室</h1><p>分别选择敲击与碎裂声音，再播放组合听完整节奏。</p></div>
+<label class="volume">试听音量<input id="gain" aria-label="试听音量" type="range" min="0" max="100" value="70"></label></header>
+<div class="layout"><article><video id="film" src="data:video/mp4;base64,VIDEO_BYTES" preload="auto" playsinline muted></video><div class="track"><i class="fill"></i></div>
+<div class="slot"><div class="transport"><button id="go">播放组合　A + A</button><button id="stop">停止</button><button id="solo">仅看特效</button></div>
+<div id="status" role="status">0.32 秒敲击，1.48 秒碎裂。画面为 UE 离屏演示。</div></div></article>
+<aside><div class="picker"><h2>01　普通敲击</h2><div id="hit" class="choices"></div></div>
+<div class="picker"><h2>02　采尽碎裂</h2><div id="break" class="choices"></div></div></aside></div>
+<footer><span>这些是候选音效，尚未替换游戏原声。可分别选用不同组的敲击和碎裂。</span><a id="download" download="Stone_ABCD.wav" href="data:audio/wav;base64,REEL_BYTES">下载四组连听 WAV</a></footer>
+</main><script>
+const files=AUDIO_FILES, pick={Hit:'A',Break:'A'}, q=s=>document.querySelector(s), film=q('#film'),statusEl=q('#status');
+const titles={Hit:['清脆钢镐','厚重钝击','短促凿击','镐尖余振'],Break:['干裂崩落','厚岩坍落','细碎迸裂','碎砾滚落']};
+const tracks=[];let counter=0,ctx,vol,cache={};
+function cancel(){counter++;for(const s of tracks.splice(0)){try{s.stop()}catch{}}film.pause();film.currentTime=0;q('.fill').style.width='0%'}
+async function init(){if(!ctx){ctx=new AudioContext();vol=ctx.createGain();vol.connect(ctx.destination)}vol.gain.value=q('#gain').value/100;await ctx.resume()}
+async function sound(k){if(!cache[k])cache[k]=ctx.decodeAudioData(Uint8Array.from(atob(files[k].wav),v=>v.charCodeAt(0)).buffer);return cache[k]}
+function play(b,t){const s=ctx.createBufferSource();s.buffer=b;s.connect(vol);s.start(t);tracks.push(s)}
+function refresh(){q('#go').textContent='播放组合　'+pick.Hit+' + '+pick.Break;document.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',String(pick[b.dataset.group]===b.dataset.letter)))}
+q('#gain').oninput=()=>{if(vol)vol.gain.value=q('#gain').value/100};
+for(const type of ['Hit','Break'])Array.from('ABCD').forEach((l,i)=>{
+const k=l+'_'+type,b=document.createElement('button');b.dataset.group=type;b.dataset.letter=l;b.innerHTML='<b>'+l+'</b><span>'+titles[type][i]+'<small>'+files[k].time.toFixed(2)+' 秒</small></span>';
+b.onclick=async()=>{cancel();let id=counter;pick[type]=l;refresh();statusEl.textContent='试听　'+l+'　'+titles[type][i];await init();const buffer=await sound(k);if(id===counter)play(buffer,ctx.currentTime)};
+q(type==='Hit'?'#hit':'#break').appendChild(b)});
+q('#stop').onclick=()=>{cancel();statusEl.textContent='已停止'};
+async function demo(mute){cancel();let id=counter;let clips;if(!mute){await init();clips=await Promise.all([sound(pick.Hit+'_Hit'),sound(pick.Break+'_Break')])}
+if(id!==counter)return;film.muted=true;await film.play();if(id!==counter)return;
+if(!mute){const t=ctx.currentTime-film.currentTime;play(clips[0],t+.32);play(clips[1],t+1.48)}
+statusEl.textContent=mute?'仅看特效':'敲击 '+pick.Hit+'　＋　碎裂 '+pick.Break;
+function sync(){if(id!==counter)return;q('.fill').style.width=(film.currentTime/3.84*100)+'%';if(!film.paused)requestAnimationFrame(sync)}
+requestAnimationFrame(sync)}
+q('#go').onclick=()=>demo(false);q('#solo').onclick=()=>demo(true);refresh();
+</script></body></html>

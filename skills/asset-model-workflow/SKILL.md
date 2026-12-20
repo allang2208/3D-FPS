@@ -1,11 +1,15 @@
 ---
 name: asset-model-workflow
-description: 使用参考图、三视图和 5080 管线生成游戏模型，完成候选迭代、高低模、PBR、真实接口适配及引擎交付。用于配件、枪械、怪物、道具和建材的模型制作；动画、战斗、枪匠和建筑放置继续使用对应领域技能。
+description: 用参考图和三视图制作游戏资产，支持 Direct3D-V3 1.1 Colab 单图及 Multiview、5080 管线、Blender 清网、PBR 和 UE 交付。用于岩石、矿物、配件、怪物、道具和建材。
 ---
 
 # 共用规则入口
 
 **第一条（FPSGAME）　文件位置与引用路径。** 从当前工程的[制作目录与功能索引](../../Docs/Production/README.md)和[存储规则第 4.1 节](../../WORKFLOW.md#41-存储分配与文件操作边界)查找对应功能。先确定制作源、正式资产和输出目录，再创建或引入文件。工程 Content 资产用 `/Game/...` 包名引用，制作脚本从工程根或已配置的制作源根解析相对路径。交付时在同一功能条目登记实际位置、引用及备份状态。
+
+**FPSGAME 任务收尾。** 按[任务落盘与收尾清理](../../WORKFLOW.md#任务落盘与收尾清理)执行。区分可编辑模型、外部贴图、重导入数据和一次性试做。追踪 Blender 链接库与旧版输入，保留独有源和许可。
+
+岩石参考图选型、Direct3D-V3 1.1 单图或多视图生成、Blender 与 UE 接入见 [Colab R3 工作流](../_shared/asset-model-workflow/references/direct3d-colab-r3.md)。
 
 共用流程读取仓库发布快照：[asset-model-workflow](../_shared/asset-model-workflow/SKILL.md)，不要叠加旧镜像流程。 为什么：共用流程只维护一个来源，避免工程镜像与个人版本给出相互冲突的步骤。
 
@@ -28,3 +32,5 @@ description: 使用参考图、三视图和 5080 管线生成游戏模型，完�
 - 程序化绳索（盘绳、绞盘缠绳、吊索）复用马车／仓库的 `M_StableWeatheredRope`，按平行移动框架、径向平滑法线与 22 cm 沿绳 UV 扫掠：读取 [程序化麻绳](references/procedural-braided-rope.md)。 为什么：旧风车绳材在部分宿主呈白模，面法线扫掠会出现纸花状棱面与尖刺。
 - 武器/冷兵器「CAD 珠宝浮雕工艺 / V5 精雕标准」（曲面共形纯解析 CAD 放样、CNC 双阶斜切 + `EdgeSplit` 与 BVH AO 顶点色）已独立拆分为 [武器 CAD 贴面珠宝浮雕工艺](../ue5-weapon-cad-relief-workflow/SKILL.md)（与灰度图/多面锥实体雕刻 [ornamental-relief-and-solid-shapes.md](references/ornamental-relief-and-solid-shapes.md) 分流）。 为什么：CAD 共形珠宝浮雕有独立的清隙门禁、顶点色编码与 3 槽 SM6 入库规范，独立归口查阅更清晰。
 - Meshy 复合装饰套装的统一透视/三视图拼版喂图、Blender 孤岛拆分接地、二次色阶校准、单母版派生 4–5 款轮廓变体及 Nanite/碰撞分流：读取 [Meshy 多视图合图生成、拆分精修与轮廓变体派生](references/meshy-multiview-prop-splitting-and-variants.md)。 为什么：直接导入原包 Meshy 资产常出现悬空零件、通道净空不足、色差割裂与单款重复摆拍问题。
+
+地表岩石接入与 Nanite 回退见 [可采集岩石的导入交接](../_shared/asset-model-workflow/references/direct3d-colab-r3.md#可采集岩石的导入交接)。

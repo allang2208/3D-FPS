@@ -22,6 +22,7 @@ bool ColdSteelTool::Supports(const FColdSteelItem& Item)
 FProductionToolStats ColdSteelTool::Evaluate(const FColdSteelItem& Item,const UColdSteelStatusModel* Profile,const FGunsmithParts* Preview,const FMeleeModifiers* BluntOverride)
 {
     FProductionToolStats R;
+    R.bPickaxe=ColdSteelInventory::Text(Item,TEXT("tool_kind"))==TEXT("pickaxe") || Item.Definition==TEXT("tool_pickaxe");
     const auto* GI=Profile?Profile->GetGameInstance():nullptr;
     const auto* Gunsmith=GI?GI->GetSubsystem<UGunsmithSystem>():nullptr;
     const auto* Enhance=GI?GI->GetSubsystem<UColdSteelEnhancementSystem>():nullptr;

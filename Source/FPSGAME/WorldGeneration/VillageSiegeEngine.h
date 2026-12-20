@@ -94,6 +94,7 @@ protected:
     TOptional<FRotator> LocalSightBearing;
     bool bManualShot = false;
     FTimerHandle SearchTimer;
+    void UpdateSearchTimer();
     FTimerHandle ReleaseTimer;
     TWeakObjectPtr<APawn> Tracked;
     uint64 CurrentRanks() const;
@@ -118,6 +119,7 @@ private:
 #endif
     friend class UVillageSiegeUseTargets;
     friend class AVillageSmartTurret;
+    friend class AVillageSearchlight;
     UPROPERTY(Transient) TObjectPtr<UAudioComponent> TensionAudio;
     UPROPERTY(Transient) TObjectPtr<UAudioComponent> ReleaseAudio;
     UPROPERTY(Transient) TObjectPtr<UAudioComponent> ReloadAudio;

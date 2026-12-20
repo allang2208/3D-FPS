@@ -11,6 +11,7 @@
 #include "TemperateHillsSurface.h"
 #include "TemperateChapelSite.h"
 #include "TemperateVillageSite.h"
+#include "VillageSiegeUpgrades.h"
 #include "TemperateHillsWorld.generated.h"
 
 class UPCGComponent;
@@ -299,7 +300,9 @@ public:
     UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category="Hills|Village")
     bool CompleteVillageWallRepair(FText& FailureReason);
     bool CompleteVillageHighWallUpgrade(FText& FailureReason);
-    uint16 GetSiegeRanks() const { return SiegeRanks; }
+    uint64 GetSiegeRanks() const { return SiegeRanks; }
+    uint64 GetSiegeExtraRanks() const { return SiegeExtraRanks; }
+    VillageSiegeUpgrades::FRanks GetAllSiegeRanks() const { return {SiegeRanks, SiegeExtraRanks, OilDrawRank}; }
     bool PurchaseSiegeUpgrade(APawn* Payer,int32 Index,int32 ExpectedRank,FText& Failure);
     UFUNCTION(BlueprintPure, Category="Hills|Village") bool IsVillageBlacksmithRepaired() const { return bVillageBlacksmithRepaired; }
     /** Quest completion entry; commits the restored shop before enabling its forge. */
@@ -386,7 +389,10 @@ public:
     bool ForestSaplingPlacement(uint64 CandidateId,FVector2D& Offset,FVector2D Stump,FTemperatePlacement& Out) const;
     bool ResolveProductionResource(const FHitResult& Hit,FProductionResource& Resource,FString& Reason) const;
     void CompleteProductionHarvest(const FProductionResource& Resource,const FHitResult& Hit,const FVector& Direction);
+    void NotifyRockStruck(const FProductionResource& Resource,const FHitResult& Hit);
     UFUNCTION(NetMulticast,Unreliable) void MulticastHarvestImpact(bool Wood,bool Stump,FVector_NetQuantize Point,uint32 ImpactSeed);
+    UFUNCTION(NetMulticast,Reliable) void MulticastRockChip(FVector_NetQuantize Point,uint32 ImpactSeed);
+    UFUNCTION(NetMulticast,Reliable) void MulticastRockBreak(FVector_NetQuantize Base,FVector_NetQuantize Contact,uint16 RadiusCm,uint32 ImpactSeed);
 
 protected:
     virtual void BeginPlay() override;
@@ -555,7 +561,15 @@ private:
     UPROPERTY(ReplicatedUsing=OnRep_VillageTailorShop) bool bVillageTailorShopRepaired=false;
     UFUNCTION() void OnRep_VillageTailorShop();
     UPROPERTY(Replicated) bool bGarrisonMechanics=false;
-    UPROPERTY(Replicated) uint16 SiegeRanks=0;
+    UPROPERTY(Replicated) uint64 SiegeRanks=0;
+    UPROPERTY(Replicated) uint64 SiegeExtraRanks=0;
+    UPROPERTY(Replicated) uint8 OilDrawRank=0;
+    void SetVillageSiegeRanks(VillageSiegeUpgrades::FRanks Ranks)
+    {
+        SiegeRanks=Ranks.Low;
+        SiegeExtraRanks=Ranks.High;
+        OilDrawRank=Ranks.OilDrawRank;
+    }
     UPROPERTY(Transient) TObjectPtr<class AVillageMechanicalWorkshop> MechanicalWorkshop;
     void UpdateMechanicalWorkshop();
     FTransform MechanicalWorkshopPose() const;

@@ -1,4 +1,5 @@
 #include "VillageDefenseSection.h"
+#include "TownEnergy.h"
 #include "VillageDefenseStairs.h"
 #include "VillageSiegeUpgrades.h"
 #include "../FPSGAMECharacter.h"
@@ -159,6 +160,7 @@ void AVillageDefenseSection::OnRep_WallInterval()
 void AVillageDefenseSection::BeginPlay()
 {
     Super::BeginPlay();
+    TownEnergy::Changed(this,false);
     OnRep_Setup();
     if(HasAuthority())
     {
@@ -179,6 +181,7 @@ void AVillageDefenseSection::OnRep_FixedScale()
 void AVillageDefenseSection::EndPlay(const EEndPlayReason::Type Reason)
 {
     if (auto* Targets=GetWorld()->GetSubsystem<UVillageDefenseRepairTargets>()) Targets->Remove(*this);
+    TownEnergy::Changed(this,true);
     Super::EndPlay(Reason);
 }
 void AVillageDefenseSection::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -286,7 +289,7 @@ void AVillageDefenseSection::ApplyHealth()
     if(GroundWear)GroundWear->SetVisibility(Standing || IsA<AHighVillageGate>());
     Masonry->SetVisibility(Standing);
     Masonry->SetCollisionEnabled(Standing?ECollisionEnabled::QueryAndPhysics:ECollisionEnabled::NoCollision);
-    Masonry->SetCanEverAffectNavigation(Standing);
+    Masonry->SetCanEverAffectNavigation(Standing && bMasonryAffectsNavigation);
     if (auto* Targets=GetWorld()->GetSubsystem<UVillageDefenseRepairTargets>()) Targets->Update(*this);
 }
 void AVillageDefenseSection::OnRep_Health()
@@ -385,6 +388,7 @@ bool AVillageDefenseSection::TryRepair(APawn* Payer,FText& Failure)
     if (auto* Effects=FindComponentByClass<UStatusEffectsComponent>()) Effects->Clear();
     Health=MaximumHealth;
     ApplyHealth();
+    if(bRebuilding)TownEnergy::Changed(this,false);
     if(Masonry->ComponentHasTag(TEXT("Traversal.FixedStructure")))
         for(TActorIterator<AVoxelBuildWorld> It(GetWorld());It;++It)It->OnVillageSupportChanged(*this);
     if(bRebuilding)MulticastClearRepairedDebris();
@@ -427,7 +431,7 @@ float AVillageDefenseSection::TakeDamage(float Amount,const FDamageEvent&,AContr
         MulticastCollapse(Direction,SectionId^int32(GetWorld()->GetTimeSeconds()*100),GateTravelAtCollapse());
     }
     ApplyHealth();ForceNetUpdate();GetWorld()->GetSubsystem<UVillageDefenseState>()->Record(WorldId,SectionId,Health,PlacedId);
-    if(Health<=0.f)SetNetDormancy(DORM_DormantAll);
+    if(Health<=0.f){TownEnergy::Changed(this,false);SetNetDormancy(DORM_DormantAll);}
     if(Health<=0.f&&Masonry->ComponentHasTag(TEXT("Traversal.FixedStructure")))
         for(TActorIterator<AVoxelBuildWorld> It(GetWorld());It;++It)It->OnVillageSupportChanged(*this);
     UE_LOG(LogTemp,Display,TEXT("VILLAGE_DEFENSE damage id=%d amount=%.1f hp=%.1f causer=%s"),SectionId,Applied,Health,*GetNameSafe(Causer));

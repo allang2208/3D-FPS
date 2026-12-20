@@ -4,6 +4,7 @@
 #include "IlluminationArrowTypes.h"
 #include "IlluminationMarkComponent.generated.h"
 class UFPSIlluminationArrowComponent;
+class AVillageSearchlight;
 class UPrimitiveComponent;
 class UMaterialInterface;
 struct FStreamableHandle;
@@ -18,6 +19,10 @@ public:
     static bool Apply(AActor* Target,APawn* Shooter,const FIlluminationArrowCast& Cast);
     /** Show the shared silhouette without applying an arrow debuff or awarding skill XP. */
     static void SetVillageThreat(AActor* Target,bool Active);
+    /** A lamp owns only its own contribution. Zero releases it immediately. */
+    static bool SetSearchlight(AActor* Target,AVillageSearchlight* Lamp,uint8 Percent);
+    uint8 SearchlightPercent() const { return LampPercent; }
+    static double ApplyBonus(const AActor* Target,double Damage,float OtherMark=0.f);
     static float DamageBonus(const AActor* Target);
     static bool IsMarked(const AActor* Target);
     static bool HasPresentation(const UWorld* World);
@@ -33,6 +38,8 @@ private:
     UPROPERTY(ReplicatedUsing=OnRep_Mark) double MarkEndsAt=0;
     UPROPERTY(Replicated) float MarkBonus=0;
     UPROPERTY(ReplicatedUsing=UpdateOutline) bool bVillageThreat=false;
+    TMap<TWeakObjectPtr<AVillageSearchlight>,uint8> LampSources;
+    UPROPERTY(ReplicatedUsing=OnRep_LampPercent) uint8 LampPercent=0;
     UPROPERTY(Transient) TArray<TObjectPtr<UPrimitiveComponent>> Proxies;
     UPROPERTY(Transient) TObjectPtr<UMaterialInterface> DepthMaterial;
     TSharedPtr<FStreamableHandle> Load;
@@ -40,6 +47,9 @@ private:
     void TrackPresentation(bool Active);
     static UIlluminationMarkComponent* FindOrCreate(AActor* Target);
     UFUNCTION() void OnRep_Mark();
+    UFUNCTION() void OnRep_LampPercent();
+    void RefreshLampPercent();
+    float ActiveArrowBonus() const;
     UFUNCTION() void UpdateOutline();
     void Refresh();
     void Present();

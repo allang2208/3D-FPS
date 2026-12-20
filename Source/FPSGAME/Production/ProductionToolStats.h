@@ -13,7 +13,7 @@ class UColdSteelStatusModel;
  * 采集链路（产出、采集距离与宽容半径）和自卫链路（伤害面板、挥砍节奏、
  * 体力、暴击与削韧）都读这一份结果，UI 与实战不各自换算——与剑类的
  * `ColdSteelMelee::Evaluate` 同一分工。未登记进工具目录的物品（铁铲）返回出厂值。
- * 树木与岩块的生命值结算读 `Damage` 面板（`ProductionTreeHealth::StrikeDamage`），
+ * 树木读全伤害，矿镐按物伤和魔伤分别折算（`ProductionTreeHealth::StrikeDamage`），
  * 「所需有效命中」改造经折算倍率并进伤害，命中数结算已退役（2026-09-30）。
  */
 struct FProductionToolStats
@@ -36,6 +36,7 @@ struct FProductionToolStats
     int32 HarvestHitsAdd=0;
     /** 该工具是否登记进改造目录（铁铲没有目录条目，永远 false）。 */
     bool bModifiable=false;
+    bool bPickaxe=false;
 };
 
 namespace ColdSteelTool

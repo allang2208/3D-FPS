@@ -27,6 +27,9 @@ namespace ProductionHarvestAssets
     FSoftObjectPath Destruction(bool Wood);
     FSoftObjectPath Leaves();
     FSoftObjectPath Debris();
+    FSoftObjectPath RockPowder();
+    FSoftObjectPath RockSound(bool bDepleted,uint32 EventSeed);
+    TArray<FSoftObjectPath> RockSoundSet();
     FSoftObjectPath CrystalDebrisMesh();
     FSoftObjectPath CrystalShardMesh();
     FSoftObjectPath CrystalDebrisMaterial();

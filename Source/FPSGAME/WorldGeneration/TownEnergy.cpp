@@ -178,10 +178,10 @@ void AChapelShrine::RefreshConsumersPower()
 void AChapelShrine::TrackPower(AVillageDefenseSection* D,bool Remove)
 {
     if(!IsCore()||!D||TownEnergy::Group(D)==INDEX_NONE)return;
-    const int32 Before=Consumers.Num();
     if(Remove)Consumers.Remove(D);
     else Consumers.AddUnique(D);
-    if(HasAuthority() && HasActorBegunPlay() && Consumers.Num()!=Before && !bGridRefreshQueued && GetWorld())
+    // A breach or rebuild changes load without changing the registered actor count.
+    if(HasAuthority() && HasActorBegunPlay() && !bGridRefreshQueued && GetWorld())
     {
         bGridRefreshQueued=true;
         GetWorldTimerManager().SetTimerForNextTick(this,&AChapelShrine::RefreshPower);
@@ -264,7 +264,7 @@ void AChapelShrine::RefreshPower()
         if(auto* Lamp=Cast<AVillageSearchlight>(D))Lamp->SetGridPower(On);
         if(On)continue;
         if(auto* Tall=Cast<AHighVillageGate>(D)){if(!Tall->IsOpening())Tall->SetDoorOpen(true);}
-        else if(auto* Timber=Cast<AVillageDefenseGate>(D)){if(!Timber->WantsDoorOpen())Timber->SetDoorOpen(true);}
+        else if(auto* Timber=Cast<AVillageDefenseGate>(D))Timber->ResumeUnpoweredOpening();
     }
 }
 

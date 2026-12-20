@@ -33,3 +33,5 @@ description: UE5.6-UE5.8 world interaction systems for pickups, spawners, overla
 - [生活区收集品与排水工具箱](references/staff-living-collectibles.md)：2026-10-18 本轮实现经验与恢复边界，按问题读取；不授权自动测试。
 
 - 椅子、沙发、床铺的占位、范围内上床与 SAN 恢复，读取 [家具坐卧交互](references/furniture-rest.md)。
+
+城防交互、拆除返枪、工坊扣费或地表资源再生，按需读取[城防与采集的联机结算](references/defense-harvest-authority.md)。

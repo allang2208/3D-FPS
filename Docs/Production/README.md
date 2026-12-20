@@ -1,5 +1,7 @@
 # FPSGAME 制作目录与功能索引
 
+[村庄守备、工坊与丘陵采石发布记录](../Publication/DefenseHarvestGit_20261220/README.md) · [Direct3D-V3 1.1 单图与多视图工坊](../../Tools/Direct3DPipeline/README.md) · [网格与联机排查](../../Tools/Production/DefenseHarvestCloseout/README.md)
+
 四枪（1911、Pit Viper、沙漠之鹰、G18）与 Gunplay 标定、双持及手套视角修复见[手枪发布与恢复记录](../Publication/PistolPublication_20261219/README.md)。含消费端补丁、源数据依赖及可逆归档索引。
 
 MW19 步枪体系（M4A1/HK416/QBZ-191/AKM/A762）、全 6 步枪 4K 精雕弹鼓、全 19 枪物理残留弹匣、16 长枪背包图标 4 级调度修复、3 项 SKILL 沉淀与 `5,269.07 MiB` 废案归档见[MW19 步枪/弹鼓/落匣/图标收尾发布记录](../Publication/MW19RiflesDrumIconsCloseout_20261219/README.md)。

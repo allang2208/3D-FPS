@@ -1,7 +1,30 @@
 #include "VillageSiegeUseTargets.h"
 #include "VillageSiegeEngine.h"
+#include "../Monsters/WildlifeSubsystem.h"
+#include "../Monsters/WolfMonster.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
+
+const TArray<TWeakObjectPtr<APawn>>& UVillageSiegeUseTargets::GetCachedPawns()
+{
+    // Keep each world's list alive independently, including simultaneous network worlds.
+    UWorld* World=GetWorld();
+    const double Now=World->GetTimeSeconds();
+    if(Now>=RefreshedAt && Now-RefreshedAt<.35)return Candidates;
+    RefreshedAt=Now;
+    Candidates.Reset();
+    for(TActorIterator<APawn> It(World);It;++It)
+    {
+        APawn* Pawn=*It;
+        if(!Pawn || Pawn->IsHidden() || Pawn->IsPlayerControlled() || Pawn->IsA<AVillageDefenseSection>() ||
+            Pawn->ActorHasTag(TEXT("NPC")) || Pawn->ActorHasTag(TEXT("WildlifeSpawned")))continue;
+        if(Pawn->IsA<AWolfMonster>() && UWildlifeSubsystem::IsCatalogClass(FSoftObjectPath(Pawn->GetClass())))continue;
+        Candidates.Add(Pawn);
+    }
+    return Candidates;
+}
 
 namespace
 {
@@ -88,7 +111,9 @@ AVillageSiegeEngine* UVillageSiegeUseTargets::Trace(const FVector& Player, const
         // Conservative bounds for a complete swing. Idle engines outside reach cost one distance check.
         const double Radius = (Engine->IsTrebuchet() ? 820. : 560.) * Engine->GetActorScale3D().GetAbsMax();
         const FVector Origin = Engine->GetActorLocation();
-        if (FVector::DistSquared(Player,Origin) > FMath::Square(Reach+Radius) || !Engine->CanOperate()) continue;
+        // Maintenance still needs the silhouette when a circuit is disabled.
+        if (FVector::DistSquared(Player,Origin) > FMath::Square(Reach+Radius)
+            || Engine->GetHealth()<=0.f || Engine->ActorHasTag(TEXT("VoxelDetached"))) continue;
 
         const double RayLength = FVector::Distance(Eye,Origin)+Radius+1.;
         const FVector End = Eye + Direction*RayLength;

@@ -1,4 +1,5 @@
 #include "TemperateHillsWorld.h"
+#include "../Production/ProductionOreRocks.h"
 #include "ForestVillageRegion.h"
 #include "ForestVillageRelief.h"
 #include "TemperateHillsStreamingPrivate.h"
@@ -142,13 +143,53 @@ bool ATemperateHillsWorld::ResolveProductionResource(const FHitResult& Hit,FProd
     return false;
 }
 
+void ATemperateHillsWorld::NotifyRockStruck(const FProductionResource& Resource,const FHitResult& Hit)
+{
+    const FVector ChipOrigin=Hit.ImpactPoint+Hit.ImpactNormal.GetSafeNormal()*8.;
+    const uint32 HitSeed=Resource.Seed^uint32(FMath::Rand());
+    if(HasAuthority())
+    {
+        MulticastRockChip(ChipOrigin,HitSeed);
+    }
+    else if(GetNetMode()==NM_Standalone)
+    {
+        MulticastRockChip_Implementation(ChipOrigin,HitSeed);
+    }
+}
+
+void ATemperateHillsWorld::MulticastRockChip_Implementation(FVector_NetQuantize Point,uint32 ImpactSeed)
+{
+    if(GetNetMode()==NM_DedicatedServer)return;
+    if(auto* Harvest=GetWorld()?GetWorld()->GetSubsystem<UProductionHarvestSubsystem>():nullptr)
+    {
+        Harvest->Prepare(false);
+        Harvest->PlaySurfaceRockSound(Point,ImpactSeed,false);
+        Harvest->BurstRock(Point,ImpactSeed,true);
+    }
+}
+
 void ATemperateHillsWorld::MulticastHarvestImpact_Implementation(bool Wood,bool Stump,FVector_NetQuantize Point,uint32 ImpactSeed)
 {
     if(GetNetMode()==NM_DedicatedServer)return;
     if(auto* Harvest=GetWorld()->GetSubsystem<UProductionHarvestSubsystem>())
-    {Harvest->Prepare(Wood);Harvest->Burst(Wood,Point,ImpactSeed);}
+    {
+        Harvest->Prepare(Wood);
+        if(Wood) Harvest->Burst(true,Point,ImpactSeed);
+        else Harvest->BurstRock(Point,ImpactSeed,false);
+    }
     if(Stump)if(auto* Sound=Cast<USoundBase>(ProductionHarvestAssets::TreeSound(false).ResolveObject()))
         UGameplayStatics::PlaySoundAtLocation(this,Sound,Point,.7f,.9f+(ImpactSeed%11)*.01f);
+}
+
+void ATemperateHillsWorld::MulticastRockBreak_Implementation(FVector_NetQuantize Base,FVector_NetQuantize Contact,uint16 RadiusCm,uint32 ImpactSeed)
+{
+    if(GetNetMode()==NM_DedicatedServer)return;
+    if(auto* Harvest=GetWorld()->GetSubsystem<UProductionHarvestSubsystem>())
+    {
+        Harvest->Prepare(false);
+        Harvest->PlaySurfaceRockSound(Contact,ImpactSeed,true);
+        Harvest->BurstRock(Base,ImpactSeed,false,FVector(Contact)-FVector(Base),float(RadiusCm));
+    }
 }
 
 void ATemperateHillsWorld::CompleteProductionHarvest(const FProductionResource& Resource,const FHitResult& Hit,const FVector& Direction)
@@ -187,7 +228,30 @@ void ATemperateHillsWorld::CompleteProductionHarvest(const FProductionResource& 
         return;
     }
     if (auto* ISM=Cast<UInstancedStaticMeshComponent>(Hit.GetComponent())) ISM->RemoveInstance(Hit.Item);
-    MulticastHarvestImpact(Resource.Layer==0,false,Hit.ImpactPoint,Resource.Seed);
+    if(Resource.Layer==1)
+    {
+        // Derive once on authority. A client's collision can still contain the old rock
+        // when the presentation RPC arrives ahead of the independent harvest mirror.
+        FVector Base=Resource.Transform.GetLocation();
+        float Radius=75.f;
+        if(const UStaticMesh* Mesh=Cast<UStaticMesh>(Resource.Mesh.ResolveObject()))
+        {
+            const FBox Box=Mesh->GetBoundingBox();
+            FVector Foot=Box.GetCenter();
+            Foot.Z=ProductionOreRocks::HasEmbeddedRoot(*Mesh)?0.:Box.Min.Z;
+            Base=Resource.Transform.TransformPosition(Foot);
+            const FVector Size=ProductionOreRocks::HarvestSize(*Mesh,Resource.Transform);
+            Radius=FMath::Clamp(float(FMath::Max(Size.X,Size.Y))*.47f,40.f,175.f);
+        }
+        FCollisionQueryParams Q(SCENE_QUERY_STAT(HarvestDustGround),false);
+        if(Hit.GetComponent())Q.AddIgnoredComponent(Hit.GetComponent());
+        FHitResult Ground;
+        if(GetWorld()->LineTraceSingleByObjectType(Ground,Base+FVector(0,0,60),Base-FVector(0,0,115),
+            FCollisionObjectQueryParams(ECC_WorldStatic),Q) && Ground.ImpactNormal.Z>.38f)
+            Base.Z=Ground.ImpactPoint.Z;
+        MulticastRockBreak(Base,Hit.ImpactPoint,uint16(FMath::RoundToInt(Radius)),Resource.Seed^uint32(FMath::Rand()));
+    }
+    else MulticastHarvestImpact(true,false,Hit.ImpactPoint,Resource.Seed);
     if(Resource.Layer==0)if(auto* Harvest=GetWorld()->GetSubsystem<UProductionHarvestSubsystem>())Harvest->ShowStumpAtCut(Resource);
     if (Resource.Layer==0)
     {

@@ -125,7 +125,8 @@ TArray<TSharedRef<SWidget>> UColdSteelCodexPage::WeaponDetailRows(const FString&
         if (ColdSteelInventory::Text(Probe, TEXT("tool_kind")) == TEXT("pickaxe"))
         {
             Rows.Add(DetailRow(TEXT("采矿伤害"), FormatNumber(ProductionTreeHealth::StrikeDamage(Tool), 1) + TEXT(" / 挥"), ColdSteelUI::TextSecondary));
-            Rows.Add(DetailRow(TEXT("标准岩所需挥砍"), FString::Printf(TEXT("%d 次"),
+                Rows.Add(DetailRow(TEXT("采矿计算"), TEXT("（8 + 物伤×0.8 + 魔伤×0.4）× 采集倍率"), ColdSteelUI::TextSecondary));
+                Rows.Add(DetailRow(TEXT("标准岩（1 米）"), FString::Printf(TEXT("%d 次"),
                 ProductionTreeHealth::SwingsToFell(ProductionTreeHealth::RockMaxHealth(), ProductionTreeHealth::StrikeDamage(Tool))), ColdSteelUI::TextSecondary));        }
         else
         {

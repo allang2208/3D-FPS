@@ -4,6 +4,20 @@
 
 namespace ColdSteelProfileMerge
 {
+    // Two independent inventory changes can have the same numeric revision.
+    // At a tie, only a receipt for this exact revision may force a defense
+    // payment through the merge. Old receipts must not undo later inventory work.
+    inline bool MissingDefenseReceipt(const FColdSteelProfile& Paid,const FColdSteelProfile& Other)
+    {
+        const int64 Revision=Paid.CampfireInventoryRevision;
+        if(Revision<=0 || Revision!=Other.CampfireInventoryRevision || Paid.NetworkProfileId!=Other.NetworkProfileId)return false;
+        for(const auto& Receipt:Paid.CampfireWorldReceipts)
+            if(Receipt.Value==Revision && Receipt.Key.StartsWith(TEXT("VillageDefenses_"))
+                && Other.CampfireWorldReceipts.FindRef(Receipt.Key)<Revision)return true;
+        return false;
+    }
+
+
     template<typename T> inline void Progress(int32& Level,T& XP,int32 OtherLevel,T OtherXP)
     {
         if(OtherLevel>Level){Level=OtherLevel;XP=OtherXP;}

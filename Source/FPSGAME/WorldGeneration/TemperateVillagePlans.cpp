@@ -389,7 +389,7 @@ bool ATemperateHillsWorld::ResetVillageUpgrades(FText& FailureReason)
     UpdateMechanicalWorkshop();
     VillagePlansUnlocked=0;
     VillageDefenseGeneration=Save->VillageDefenseGeneration;
-    SiegeRanks=GetWorld()->GetSubsystem<UVillageDefenseState>()->SelectGeneration(WorldId,VillageDefenseGeneration);
+    SetVillageSiegeRanks(GetWorld()->GetSubsystem<UVillageDefenseState>()->SelectGeneration(WorldId,VillageDefenseGeneration));
     // Even a ruined perimeter can have damaged or destroyed sections.
     if(!(PreviousPlans&UTemperateHillsSave::HighWallPlan))BuildVillagePerimeter();
     if(HadBlacksmith)OnRep_VillageBlacksmith();

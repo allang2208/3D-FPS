@@ -209,6 +209,8 @@ void ATemperateHillsWorld::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
     DOREPLIFETIME(ATemperateHillsWorld,bVillageTailorShopRepaired);
     DOREPLIFETIME(ATemperateHillsWorld,bGarrisonMechanics);
     DOREPLIFETIME(ATemperateHillsWorld,SiegeRanks);
+    DOREPLIFETIME(ATemperateHillsWorld,SiegeExtraRanks);
+    DOREPLIFETIME(ATemperateHillsWorld,OilDrawRank);
     DOREPLIFETIME_CONDITION(ATemperateHillsWorld,SizeMeters,COND_InitialOnly);
     DOREPLIFETIME_CONDITION(ATemperateHillsWorld,NetEcology,COND_InitialOnly);
     DOREPLIFETIME_CONDITION(ATemperateHillsWorld,bTerrainDestructionEnabled,COND_InitialOnly);

@@ -12,6 +12,7 @@ namespace ColdSteelSkills
     FPSGAME_API bool IsRifle(const FColdSteelItem* Item);
     FPSGAME_API bool IsPistol(const FColdSteelItem* Item);
     FPSGAME_API bool IsCriticalHit(const FHitResult& Hit);
+    void ApplyAmmoContact(AActor* Shooter,AActor* Victim,const FHitResult& Hit,const FColdSteelSkillShot& Shot);
     inline bool IsTwoHandedSubMastery(FName Id){return Id==TEXT("swordMastery")||Id==TEXT("bluntMastery");}
     inline bool IsMeleeMastery(FName Id){return Id==TEXT("twoHandedMastery")||Id==TEXT("oneHandedMastery")||Id==TEXT("swordMastery")||Id==TEXT("bluntMastery");}
     inline bool IsShieldMastery(FName Id){return Id==TEXT("shieldMastery");}

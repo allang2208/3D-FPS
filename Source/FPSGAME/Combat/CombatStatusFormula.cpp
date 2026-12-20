@@ -843,6 +843,8 @@ void UCombatStatusFormula::AddPetrify(float Seconds,float MagicTakenMul)
 }
 float UCombatStatusFormula::MarkedMultiplier() const
 {return 1.f+FMath::Max(MarkedTime>0?MarkedValue:0.f,UIlluminationMarkComponent::DamageBonus(GetOwner()));}
+double UCombatStatusFormula::ApplyMarkedDamage(double Damage) const
+{return UIlluminationMarkComponent::ApplyBonus(GetOwner(),Damage,MarkedTime>0?MarkedValue:0.f);}
 void UCombatStatusFormula::AddMarked(float Seconds,float Value)
 {
     if(IsImmune()||Seconds<=0)return;

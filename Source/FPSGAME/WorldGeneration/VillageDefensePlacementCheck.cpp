@@ -2,6 +2,7 @@
 #include "HighVillageDefense.h"
 #include "TemperateHillsWorld.h"
 #include "../Building/VillageBuildDefense.h"
+#include "../Building/VillageGateReplacement.h"
 #include "../Building/VoxelBuildComponent.h"
 #include "../Building/VoxelBuildGrounding.h"
 #include "../Building/VoxelBuildPalette.h"
@@ -189,8 +190,18 @@ void UTemperateVillageCheckCommandlet::ExerciseDefensePlacement(AVoxelBuildWorld
         Check(Ghost->GetComponentQuat().Equals(FQuat::Identity,1.e-5),
             Id.ToString()+TEXT(" one forward wheel step returns from 359 to 0 degrees"));
         if(Id==StoneGate)
-            Check(Builder->VillageGatePreviewParts.Num()==1&&Builder->VillageGatePreviewParts[0]->GetStaticMesh(),
-                TEXT("Stone gate ghost includes the portcullis"));
+        {
+            const auto* Grille=Builder->GatePreviewLeaf.Get();
+            const auto& Parts=Builder->VillageGatePreviewParts;
+            Check(Parts.Num()==2 && IsValid(Grille) && Parts[0].Get()==Grille && Grille->GetStaticMesh() &&
+                FSoftObjectPath(Grille->GetStaticMesh())==AHighVillageGate::PlacedGrilleMeshPath() &&
+                Grille->GetRelativeTransform().Equals(FTransform::Identity,.01),
+                TEXT("Stone gate preview includes the correct portcullis at the frame origin"));
+            Check(Parts.Num()==2 && IsValid(Parts[1].Get()) && Parts[1]->GetStaticMesh() &&
+                FSoftObjectPath(Parts[1]->GetStaticMesh())==AHighVillageGate::ReleaseMeshPath() &&
+                Parts[1]->GetRelativeTransform().Equals(AHighVillageGate::ReleasePose(false),.01),
+                TEXT("Stone gate preview includes the release handle at the installed offset"));
+        }
         auto* Piece=Commit(Id.ToString()+TEXT(" ground"));
         if(!Piece)return;
         if(Id==HighWall)Host=Piece;
@@ -233,13 +244,38 @@ void UTemperateVillageCheckCommandlet::ExerciseDefensePlacement(AVoxelBuildWorld
         const FQuat FreeRotation=FRotator(0.,1.,0.).Quaternion();
         Check(Ghost->GetComponentQuat().Equals(FreeRotation,1.e-5),
             Id.ToString()+TEXT(" forward ground step advances to 1 degree"));
+        if(Id==StoneGate)
+        {
+            // The exposed end connects a new gate. The broad face replaces a wall in place.
+            const FVector EndPoint=P+FVector(0,0,145);
+            Aim(EndPoint-Wall->GetActorForwardVector()*430.,EndPoint);
+            const auto OnEnd=[&]()
+            {
+                return Builder->DefenseDockTarget.Get()==Wall && Builder->DefenseDockPose.IsSet() &&
+                    Builder->DefenseDockSocket!=VillageGateReplacement::ReplacementSocket;
+            };
+            const FTransform EndPose=Ghost->GetComponentTransform();
+            Check(OnEnd(),TEXT("Stone gate captures an exposed end without cutting the wall"));
+            Press(EKeys::MouseScrollUp);
+            Check(OnEnd() && !EndPose.Equals(Ghost->GetComponentTransform(),.01),
+                TEXT("Stone gate wheel changes the snapped pose at the exposed end"));
+            Press(EKeys::MouseScrollDown);
+            Check(OnEnd() && EndPose.Equals(Ghost->GetComponentTransform(),.01),
+                TEXT("Stone gate reverse wheel restores the end connection"));
+        }
         Aim(P+FVector(-118,390,145),P+FVector(-118,0,145));
         if(!Check(Builder->DefenseDockTarget.Get()==Wall,Id.ToString()+TEXT(" captures the player-built high wall")))return;
         const FTransform Initial=Ghost->GetComponentTransform();
+        const int64 InitialCut=Builder->WallCutSelection;
         Press(EKeys::MouseScrollUp);
-        Check(Builder->DefenseDockTarget.Get()==Wall&&!Initial.Equals(Ghost->GetComponentTransform(),.01),
-            Id.ToString()+TEXT(" wheel changes the snapped pose on the same target"));
-        auto* Rotated=Commit(Id.ToString()+TEXT(" rotated dock"));
+        if(Id==StoneGate)
+            Check(Builder->DefenseDockTarget.Get()==Wall && Builder->DefenseDockSocket==VillageGateReplacement::ReplacementSocket &&
+                InitialCut>=0 && Builder->WallCutSelection==InitialCut && Initial.Equals(Ghost->GetComponentTransform(),.01),
+                TEXT("A wall replacement keeps the wall direction and cut identity on wheel input"));
+        else
+            Check(Builder->DefenseDockTarget.Get()==Wall&&!Initial.Equals(Ghost->GetComponentTransform(),.01),
+                Id.ToString()+TEXT(" wheel changes the snapped pose on the same target"));
+        auto* Rotated=Commit(Id.ToString()+(Id==StoneGate?TEXT(" replacement dock"):TEXT(" rotated dock")));
         if(Rotated)Build.RemovePrefab(Rotated);
         Press(EKeys::MouseScrollDown);
         Check(Initial.Equals(Ghost->GetComponentTransform(),.03),Id.ToString()+TEXT(" reverse wheel restores dock"));

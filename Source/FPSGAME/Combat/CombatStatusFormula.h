@@ -291,6 +291,7 @@ public:
     float FinalMultiplier()const{return WardTime>0?Ward:1;}
     /** 标记承伤乘区（所有伤害类型）。 */
     float MarkedMultiplier() const;
+    double ApplyMarkedDamage(double Damage) const;
     /** 石化承伤乘区（魔法/电系）。 */
     float PetrifiedMagicMultiplier()const{return PetrifyTime>0?PetrifyMul:1;}
     /** 骆驼惊吓：本实体作为攻击方的输出折减。 */

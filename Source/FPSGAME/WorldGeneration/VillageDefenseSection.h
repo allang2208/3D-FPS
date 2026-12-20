@@ -24,6 +24,7 @@ public:
     virtual FVector TargetPoint(const FVector& From) const;
     virtual bool BlocksPassage() const { return Health>0.f && !IsGateCovered(); }
     float GetHealth() const {return Health;}
+    void RefreshGridPower(){ApplyHealth();}
     float GetMaximumHealth() const {return MaximumHealth;}
     FGuid GetPlacedId() const {return PlacedId;}
     bool IsRepairedCurtain() const;
@@ -37,6 +38,7 @@ public:
     /** Briefly cached for the viewer's repair prompt. Purchases always query the current scene. */
     bool HasNearbyRepairEnemy(APawn* Viewer) const;
     virtual bool NeedsRepair() const { return Health<=0.f && !IsGateCovered(); }
+    bool NeedsPlayerRepair() const { return Health<MaximumHealth && !IsGateCovered(); }
     bool TryRepair(APawn* Payer,FText& Failure);
     UStaticMeshComponent* GetMasonry() const {return Masonry;}
     static void AddAssetPaths(TArray<FSoftObjectPath>& Paths);
@@ -50,6 +52,7 @@ protected:
     UFUNCTION() void OnRep_FixedScale();
     UPROPERTY(ReplicatedUsing=OnRep_FixedScale) FVector FixedScale=FVector::OneVector;
     UFUNCTION() void OnRep_Health();
+    bool bMasonryAffectsNavigation=true;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Masonry;
     UPROPERTY(ReplicatedUsing=OnRep_Setup) FSoftObjectPath MeshPath;
     UPROPERTY(Replicated) int32 SectionId=INDEX_NONE;
@@ -90,6 +93,10 @@ public:
     static FSoftObjectPath PlacedPostMeshPath();
     static FTransform PlacedPostTransform(bool Right);
     UFUNCTION(BlueprintCallable) void ToggleDoor();
+    void SetDoorOpen(bool bOpen);
+    bool IsDoorOpen() const { return Health > 0.f && GateAngle >= 70.f; }
+    bool WantsDoorOpen() const { return GoalAngle > 0.f; }
+    void ResumeUnpoweredOpening();
     virtual void Tick(float DeltaSeconds) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
     virtual FVector TargetPoint(const FVector& From) const override;
@@ -111,7 +118,9 @@ private:
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> PlacedGatePosts;
     UPROPERTY(ReplicatedUsing=OnRep_Angle) float GateAngle=0.f;
     UFUNCTION() void OnRep_Angle();
-    float DisplayAngle=0.f,GoalAngle=0.f;
+    float DisplayAngle=0.f;
+    // The next interaction reverses the requested direction, even during a blocked swing.
+    UPROPERTY(Replicated) float GoalAngle=0.f;
     void Pose(float Angle);
     bool CanSwingTo(float Angle) const;
 };

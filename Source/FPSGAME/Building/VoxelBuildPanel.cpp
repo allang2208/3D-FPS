@@ -26,6 +26,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/GameInstance.h"
+#include "Framework/Application/SlateApplication.h"
 #include "Engine/Engine.h"
 #include "EngineUtils.h"
 #include "InputKeyEventArgs.h"
@@ -76,18 +77,21 @@ void UVoxelBuildComponent::SetPanelOpen(bool Open)
         {
             if(auto* C=Cast<AFPSGAMECharacter>(PC->GetPawn()))C->SuspendWeaponForMenu();
             // The drawer owns cursor and keyboard; the world keeps running without gameplay input.
-            PC->SetIgnoreMoveInput(true);PC->SetIgnoreLookInput(true);PC->bShowMouseCursor=true;
+            PC->SetIgnoreMoveInput(true);PC->SetIgnoreLookInput(true);
+            PC->SetShowMouseCursor(true);
             FInputModeUIOnly Mode;Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
             if(Widget)Mode.SetWidgetToFocus(Widget->TakeWidget());
             PC->SetInputMode(Mode);
             if(Widget)Widget->SetKeyboardFocus();
+            // Ask Slate to refresh even when B was pressed without moving the mouse.
+            if(FSlateApplication::IsInitialized())FSlateApplication::Get().QueryCursor();
         }
         else
         {
             PC->SetIgnoreMoveInput(false);PC->SetIgnoreLookInput(false);
             if(!bActive || !VillageBuildDefense::IsVillageRecipe(SelectedComponent))
             {
-                PC->bShowMouseCursor=false;
+                PC->SetShowMouseCursor(false);
                 PC->SetInputMode(FInputModeGameOnly());
             }
         }
@@ -329,10 +333,15 @@ void UVoxelBuildComponent::PushPanelContent()
                 Card.Subtitle=TEXT("村庄城防 · 符文引雷塔");
                 Card.Note=TEXT("须部署在高塔楼顶或石城门平台。自动劈下连锁闪电打断高速与跳跃怪并叠加感电，按 E 可手动瞄准蓄能直劈。");
             }
+            else if(Entry.Id==VillageBuildDefense::Searchlight)
+            {
+                Card.Subtitle=TEXT("村庄城防 · 自动探照灯");
+                Card.Note=TEXT("每盏需 4 点能源，缺电停机，来电自动恢复。平地、塔顶或城门平台可建。滚轮设置待机朝向。360° 搜索，光锥 60°，基础距离 50 米，生命值 600。照到的怪物显示红色轮廓，受到的伤害+4% 至 +20%。");
+            }
             else if(Entry.Id==VillageBuildDefense::SmartTurret)
             {
                 Card.Subtitle=TEXT("村庄城防 · 智能机枪塔");
-                Card.Note=TEXT("可在平地、塔顶或城门平台建造。按 E 打开枪械挂载台，可将背包中的 16 款主战长枪装上自动索敌预判射击（无限备弹，真实弹匣换弹）。");
+                Card.Note=TEXT("可在平地、塔顶或城门平台建造。按 E 打开枪械挂载台，支持 16 款主战长枪，自动索敌预判射击（无限备弹，真实弹匣换弹）。塔身损毁或下方支撑坍塌时，枪械掉落在地面。");
             }
             else if(Entry.Id==VillageBuildDefense::Ballista)
             {
@@ -502,4 +511,3 @@ void UVoxelBuildComponent::UpdateStructureWarning(AVoxelBuildWorld& World)
     }
     NoticeRisk=Risk;
 }
-

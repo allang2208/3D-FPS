@@ -26,7 +26,7 @@ def item(key,title,kind,quality,desc,unit,width,limit,model):
                 inventory_unit=unit,icon=icon,ue_icon=icon,icon_fallback=title,world_mesh=model)
 
 entries={engName:item(engName,'工程材料','材料','common',
-    '工匠用厚蜡布包好的一份工程用料。交叉皮带压紧折口，正面的齿轮印记便于辨认。','包',2,1,
+    '工匠用厚蜡布包好的一份工程用料。交叉皮带压紧折口，正面的齿轮印记便于辨认。','包',2,5,
     '/Game/Items/EngineeringMaterials/SM_EngineeringMaterials.SM_EngineeringMaterials')}
 for title,band,tier,rarity,color in [('特殊','DesignGold','special','mythic','金'),
                                      ('传说','DesignRed','legendary','legendary','红')]:

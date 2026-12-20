@@ -75,6 +75,7 @@ namespace VillageDefenseFootprint
 
     FBox2D SiegeBase(FName Recipe)
     {
+        if(Recipe==VillageBuildDefense::Searchlight)return FBox2D(FVector2D(-15,-15),FVector2D(15,15));
         if(Recipe==VillageBuildDefense::OilPot)return FBox2D(FVector2D(-79,-77),FVector2D(79,77));
         if(Recipe==VillageBuildDefense::LightningSpire)return FBox2D(FVector2D(-82,-82),FVector2D(82,82));
         if(Recipe==VillageBuildDefense::SmartTurret)return FBox2D(FVector2D(-68,-68),FVector2D(68,68));
@@ -85,6 +86,18 @@ namespace VillageDefenseFootprint
 
     const FShape& Siege(FName Recipe)
     {
+        if(Recipe==VillageBuildDefense::Searchlight)
+        {
+            static const FShape Light=[](){
+                FShape S;
+                // Clearance includes all azimuths, plus the corner swept by the tilted handle.
+                S.Boxes={FBox(FVector(-15,-15,0),FVector(15,15,8)),
+                    FBox(FVector(-28,-28,8),FVector(28,28,65))};
+                for(const FBox& Box:S.Boxes)S.Bounds+=Box;
+                return S;
+            }();
+            return Light;
+        }
         if(Recipe==VillageBuildDefense::OilPot)
         {
             static const FShape Kettle=[](){

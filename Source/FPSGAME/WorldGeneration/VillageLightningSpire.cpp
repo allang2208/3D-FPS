@@ -1,4 +1,5 @@
 #include "VillageLightningSpire.h"
+#include "TownEnergy.h"
 #include "VillageDefenseCombat.h"
 #include "VillageSiegeUpgrades.h"
 #include "VillageSiegeUseTargets.h"
@@ -91,7 +92,8 @@ void AVillageLightningSpire::BeginPlay()
 {
     if(GetNetMode()!=NM_DedicatedServer)EnsureFXAssets();
     Super::BeginPlay();
-    SetActorTickEnabled(GetNetMode()!=NM_DedicatedServer && GetHealth()>0.f);
+    // BeginPlay must not re-enable the ambient animation on an unpowered tower.
+    SetActorTickEnabled(GetNetMode()!=NM_DedicatedServer && GetHealth()>0.f && TownEnergy::Powered(this));
 }
 
 void AVillageLightningSpire::EnsureFXAssets()
@@ -153,22 +155,28 @@ void AVillageLightningSpire::ApplyVisualPower(float Power,float LightLumens,floa
     {
         CrownLight->SetAttenuationRadius(LightRadius);
         CrownLight->SetIntensity(LightLumens);
-        CrownLight->SetVisibility(GetHealth()>0.f);
+        CrownLight->SetVisibility(GetHealth()>0.f && TownEnergy::Powered(this));
     }
 }
 
 void AVillageLightningSpire::ApplyHealth()
 {
     Super::ApplyHealth();
-    const bool bAlive=GetHealth()>0.f;
+    const bool bAlive=GetHealth()>0.f && TownEnergy::Powered(this);
+    if(!bAlive)
+    {
+        LastFlashStart=-100.;
+        ApplyVisualPower(0.f,0.f,450.f);
+    }
+    else if(CrownLight && !CrownLight->IsVisible())ApplyVisualPower(.95f,320.f,450.f);
     if(CrownLight)CrownLight->SetVisibility(bAlive);
     SetActorTickEnabled(GetNetMode()!=NM_DedicatedServer && bAlive);
 }
 
 void AVillageLightningSpire::OnRep_Shot()
 {
+    if(GetHealth()<=0.f || MeshPath.IsNull() || !TownEnergy::Powered(this))return;
     if(Shot.bReleased && Shot.Started>LastFlashStart)LastFlashStart=Shot.Started+ReleaseAt();
-    if(GetHealth()<=0.f || MeshPath.IsNull())return;
     const double T=Shot.Started>=0.?FMath::Max(0.,Clock()-Shot.Started):0.;
     Pose(T);
 }
@@ -194,7 +202,9 @@ void AVillageLightningSpire::Tick(float DeltaSeconds)
     const bool bCharging=Shot.Started>=0. && !Shot.bReleased;
     const double FlashAge=Now-LastFlashStart;
     const bool bFlashing=FlashAge>=0. && FlashAge<0.45;
-    if(!bCharging && !bFlashing && !IsOccupied() && Masonry && !Masonry->WasRecentlyRendered(.4f))return;
+    // The parapet can hide the base while the crown remains in view.
+    if(!bCharging && !bFlashing && !IsOccupied() && Masonry && !Masonry->WasRecentlyRendered(.4f)
+        && (!Crystal || !Crystal->WasRecentlyRendered(.4f)) && (!Rings || !Rings->WasRecentlyRendered(.4f)))return;
 
     const float SpinMul=bCharging?3.6f:(bFlashing?5.0f:1.0f);
     CrystalYaw=FRotator::NormalizeAxis(CrystalYaw+34.f*SpinMul*DeltaSeconds);
@@ -422,7 +432,7 @@ void AVillageLightningSpire::FireManual(APawn* Pawn,float Yaw,float Elevation)
 
 void AVillageLightningSpire::FindTarget()
 {
-    if(IsOccupied() || GetHealth()<=0.f || ReloadRemaining()>0.)return;
+    if(IsOccupied() || GetHealth()<=0.f || !TownEnergy::Powered(this) || ReloadRemaining()>0.)return;
     const auto* Carrier=Cast<AVoxelBuildPrefabActor>(GetAttachParentActor());
     if(!Carrier || Carrier->IsFalling())return;
     const TArray<TWeakObjectPtr<APawn>>& Candidates=CachedThreatPawns(GetWorld());
@@ -507,7 +517,7 @@ void AVillageLightningSpire::TriggerOverload(AActor* Origin,float SplashDamage,A
 
 void AVillageLightningSpire::Release()
 {
-    if(!HasAuthority() || GetHealth()<=0.f)return;
+    if(!HasAuthority() || GetHealth()<=0.f || !TownEnergy::Powered(this))return;
     const auto* Carrier=Cast<AVoxelBuildPrefabActor>(GetAttachParentActor());
     if(!Carrier || Carrier->IsFalling()){FlushNetDormancy();Shot.Started=-1.;ForceNetUpdate();OnRep_Shot();return;}
 

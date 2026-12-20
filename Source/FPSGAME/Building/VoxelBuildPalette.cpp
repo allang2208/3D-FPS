@@ -4,6 +4,7 @@
 #include "../WorldGeneration/VillageHotOil.h"
 #include "../WorldGeneration/VillageLightningSpire.h"
 #include "../WorldGeneration/VillageSmartTurret.h"
+#include "../WorldGeneration/VillageSearchlight.h"
 #include "../WorldGeneration/VillageSiegeEngine.h"
 #include "../WorldGeneration/VillageMasonry.h"
 #include "Engine/StaticMesh.h"
@@ -81,6 +82,8 @@ void UVoxelBuildPalette::PostLoad()
         AVillageLightningSpire::MeshAsset(TEXT("Preview")),FIntVector(9,9,19),AVillageLightningSpire::StaticClass());
     RegisterVillagePiece(VillageBuildDefense::SmartTurret,NSLOCTEXT("VoxelBuilding","VillageSmartTurret","智能机枪塔"),
         AVillageSmartTurret::MeshAsset(TEXT("Preview")),FIntVector(7,7,11),AVillageSmartTurret::StaticClass());
+    RegisterVillagePiece(VillageBuildDefense::Searchlight,NSLOCTEXT("VoxelBuilding","VillageSearchlight","自动探照灯"),
+        AVillageSearchlight::MeshAsset(TEXT("Preview")),FIntVector(3,3,4),AVillageSearchlight::StaticClass());
     RegisterVillagePiece(VillageWallStairs::Id,NSLOCTEXT("VoxelBuilding","VillageWallStairs","城墙石阶"),
         FSoftObjectPath(TEXT("/Game/WorldGeneration/TemperateHills/HighVillageDefense/SM_WallAccessStairs.SM_WallAccessStairs")),
         FIntVector(16,28,18),AVillageDefenseStairs::StaticClass());

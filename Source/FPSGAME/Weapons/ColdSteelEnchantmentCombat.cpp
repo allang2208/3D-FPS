@@ -67,18 +67,28 @@ ColdSteelCombat::FBigBlind ColdSteelCombat::BigBlind(const UColdSteelEnhancement
     R.Enabled=R.CriticalBonusPerStack>0.f&&R.Seconds>0.f&&R.MaxStacks>0;
     return R;
 }
+FColdSteelShotEffects ColdSteelCombat::ItemEffects(const UColdSteelStatusModel* Catalog,
+    const UColdSteelEnhancementSystem* Enhancement,const FColdSteelItem& Item)
+{
+    FColdSteelShotEffects Effects;
+    if(Enhancement)
+    {
+        Effects.Piercing=FMath::Clamp(int32(Enhancement->Effect(Item,TEXT("piercingBonus"))),0,8);
+        if(Enhancement->Effect(Item,TEXT("poisonOnHit")))
+            Effects.Poison=FMath::Max(1,int32(Enhancement->Effect(Item,TEXT("poisonStacks"),1)));
+    }
+    if(Catalog)if(const auto* Ammo=Catalog->AmmoType(Catalog->AmmoDefinitionFor(Item)))
+        Effects.Piercing+=Ammo->TargetPenetration;
+    return Effects;
+}
+
 FColdSteelShotEffects ColdSteelCombat::Snapshot(AActor* Source,const FColdSteelItem* Item)
 {
     FColdSteelShotEffects R;auto* Pawn=Cast<AFPSGAMECharacter>(Source);if(!Pawn||!Pawn->GetController()||!Pawn->IsPlayerControlled())return R;
     auto* P=Pawn->GetNetShadowProfile();
     if(!P)P=Pawn->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
     auto* E=Pawn->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>();
-    if(P)if(const auto* I=Item?Item:P->Equipped())
-    {
-        if(E){R.Piercing=FMath::Clamp(int32(E->Effect(*I,TEXT("piercingBonus"))),0,8);R.Poison=E->Effect(*I,TEXT("poisonOnHit"))?FMath::Max(1,int32(E->Effect(*I,TEXT("poisonStacks"),1))):0;}
-        // Extra bodies per projectile, independent of armor reduction and walls.
-        if(const auto* Ammo=P->AmmoType(P->AmmoDefinitionFor(*I)))R.Piercing+=Ammo->TargetPenetration;
-    }
+    if(P)if(const auto* I=Item?Item:P->Equipped())return ItemEffects(P,E,*I);
     return R;
 }
 FColdSteelTurboRamp ColdSteelCombat::TurboRamp(const UColdSteelEnhancementSystem* Enhancement,const FColdSteelItem* Item)

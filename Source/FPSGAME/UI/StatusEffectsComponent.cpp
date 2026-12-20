@@ -1,4 +1,5 @@
 #include "StatusEffectsComponent.h"
+#include "../Skills/IlluminationMarkComponent.h"
 #include "../Building/CookingSystem.h"
 #include "../Multiplayer/FPSStatusReplicationComponent.h"
 #include "../Weapons/Kukri/KukriRelentlessComponent.h"
@@ -319,6 +320,14 @@ TArray<FStatusEffectView> UStatusEffectsComponent::Snapshot() const
  {auto V=Definition(TEXT("berserk"));V.Stacks=Status->BerserkCount();V.Duration=Status->BerserkDuration();V.Remaining=Status->BerserkRemaining();
   V.Description+=FString::Printf(TEXT(" 当前攻击速度 +%.0f%%；倒计时为下一次减层时间。"),(Status->BerserkAttackSpeed()-1.f)*100.f);Result.Add(V);}
  const auto* CombatStatus=GetOwner()->FindComponentByClass<UCombatStatusFormula>();
+ if(const auto* Mark=GetOwner()->FindComponentByClass<UIlluminationMarkComponent>();Mark && Mark->SearchlightPercent()>0)
+ {
+  auto V=Definition(TEXT("marked"));
+  V.Persistent=true;
+  V.DurationText=TEXT("光照中");
+  V.Description=FString::Printf(TEXT("探照灯照明期间受到的伤害+%d%%，离开光照后解除。重复标记只取最高值。"),int32(Mark->SearchlightPercent()));
+  Result.Add(MoveTemp(V));
+ }
  for(const auto& R:Records)
  {
   auto V=R.View;

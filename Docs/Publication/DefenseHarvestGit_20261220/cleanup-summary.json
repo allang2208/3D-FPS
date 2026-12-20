@@ -1,0 +1,73 @@
+{
+  "files": 2493,
+  "bytes": 2603700039,
+  "storage_reclaimed_bytes": 0,
+  "method": "same-volume relocation to trash with SHA-256 readback",
+  "by_reason_count_bytes": {
+    "one-off project work, logs, simulation scratch and previews": [
+      201,
+      39815226
+    ],
+    "isolated workshop test files, including private cache": [
+      701,
+      168796019
+    ],
+    "gallery screenshots and their HTML viewer": [
+      12,
+      24082000
+    ],
+    "audition reel, review GIF, video and embedded review page": [
+      8,
+      15582306
+    ],
+    "completed Blender or UE review image and render logs": [
+      38,
+      104786030
+    ],
+    "private commandlet copy and scratch": [
+      990,
+      285928108
+    ],
+    "intermediate audit result superseded by final check": [
+      13,
+      516406
+    ],
+    "unchanged read-only copy from isolated mesh inventory": [
+      468,
+      1941488511
+    ],
+    "superseded compile and intermediate console output": [
+      5,
+      285
+    ],
+    "completed batch queue stamps": [
+      3,
+      93
+    ],
+    "duplicate import console": [
+      4,
+      404801
+    ],
+    "private geometry scratch and console duplicates": [
+      12,
+      235875
+    ],
+    "non-selected hits, B and C chosen": [
+      2,
+      195208
+    ],
+    "superseded first defense export": [
+      6,
+      18532878
+    ],
+    "one-off UBT action traces and earlier logs": [
+      29,
+      3330910
+    ],
+    "Clean scratch clone of direct3d_mv upstream at e83a652b": [
+      1,
+      5383
+    ]
+  },
+  "reviews_and_unused_wav": 77
+}

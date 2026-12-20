@@ -1,4 +1,5 @@
 #include "VillageOilCarry.h"
+#include "TownEnergy.h"
 #include "VillageHotOil.h"
 #include "VillageOilMotion.h"
 #include "VillageOilArmSolver.h"
@@ -37,6 +38,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Engine/GameInstance.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameStateBase.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -183,7 +185,8 @@ void UVillageOilCarry::Take(AVillageOilKettle* Kettle)
         OffhandSlotAtTake=INDEX_NONE;
         ToolItemAtTake.Reset();
     }
-    if(!Kettle || Occupied() || bTakePending || !CanTake(true))return;
+    if(!IsValid(Kettle) || Kettle->DrawCooldownRemaining()>0 || !TownEnergy::Powered(Kettle) ||
+        Kettle->GetHealth()<=0.f || Occupied() || bTakePending || !CanTake(true))return;
     ClearStaleWeaponActions();
     bTakePending=true;bLocalCancel=false;
     TakePendingSince=Clock(GetWorld());
@@ -193,18 +196,23 @@ void UVillageOilCarry::Take(AVillageOilKettle* Kettle)
 void UVillageOilCarry::ServerTake_Implementation(AVillageOilKettle* Kettle)
 {
     if(auto* P=Player())P->InterruptWeaponInspection();
-    const bool Ok=!Occupied() && CanTake(true) && IsValid(Kettle) && Kettle->GetHealth()>0 &&
-        ColdSteelWorldInteraction::IsFocused(Player(),Kettle);
+    const bool Focused=!Occupied() && CanTake(true) && IsValid(Kettle) && ColdSteelWorldInteraction::IsFocused(Player(),Kettle);
+    const bool Ok=Focused && Kettle->TryDrawOil();
     if(Ok){RememberEquipment();SetState(EOilCarryPhase::Held);}
-    ClientTakeResult(Ok);
+    ClientTakeResult(Ok,!Ok && Focused?Kettle->DrawCooldownRemaining():0);
 }
-void UVillageOilCarry::ClientTakeResult_Implementation(bool Accepted)
+void UVillageOilCarry::ClientTakeResult_Implementation(bool Accepted,int32 Remaining)
 {
     if(!Accepted)
     {
         bTakePending=false;
+        // A late rejection of a retry cannot clear an already replicated serving.
+        if(Occupied())return;
         OffhandSlotAtTake=INDEX_NONE;
         ToolItemAtTake.Reset();
+        if(Remaining>0 && Player() && Player()->GetGameInstance())
+            if(auto* Model=Player()->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())
+                Model->PostNotice(TEXT("取油冷却中"),FString::Printf(TEXT("这口锅还需 %d 秒"),Remaining));
         return;
     }
     ClearStaleWeaponActions();

@@ -79,7 +79,8 @@ float CombatFormulaRuntime::MitigateMonster(AActor* Target,float Damage,const UD
     {
         const auto* Field=Target->FindComponentByClass<UCombatStatusFormula>();
         const auto* SourceStatus=UCombatStatusFormula::ForDamageSource(Source);
-        return Damage*EclipseMultiplier*(SourceStatus?SourceStatus->WeaknessDamageMultiplier():1.f)*(Field?Field->ZhenmoDamageMultiplier():1.f)*(1.f+UIlluminationMarkComponent::DamageBonus(Target));
+        const double Direct=Damage*EclipseMultiplier*(SourceStatus?SourceStatus->WeaknessDamageMultiplier():1.f)*(Field?Field->ZhenmoDamageMultiplier():1.f);
+        return float(UIlluminationMarkComponent::ApplyBonus(Target,Direct));
     }
     if(ActiveWeaponHit&&ActiveWeaponHit->Target==Target&&!ActiveWeaponHit->bResolved&&!IsMagic(Type))
     {
@@ -113,7 +114,7 @@ float CombatFormulaRuntime::MitigateMonster(AActor* Target,float Damage,const UD
                 if(AuraBonus>0.f)Final=std::floor(Final*(1.+AuraBonus));
                 if(!Magic&&P->FoodPhysicalDamageMultiplier()!=1.f)Final=std::floor(Final*double(P->FoodPhysicalDamageMultiplier()));
             }
-            if(Status)Final=std::floor(Final*Status->MarkedMultiplier());
+            if(Status)Final=std::floor(Status->ApplyMarkedDamage(Final));
             return FMath::Max(0.,std::floor(Final*Common*(Status?Status->FinalMultiplier():1)));
         };
         const auto ResolveParts=[&](const FWeaponDamageParts& In,double PhysicalPenetration,double MagicPenetration)
@@ -176,6 +177,6 @@ float CombatFormulaRuntime::MitigateMonster(AActor* Target,float Damage,const UD
     Result=std::floor(Result*UJingangRuneComponent::OutgoingMultiplier(Source));
     // 旧链尾段：来源侧减益（骆驼惊吓等）→ 标记 → 圣佑，逐段取整。
     if(const auto* SourceStatus=UCombatStatusFormula::ForDamageSource(Source))Result=std::floor(Result*SourceStatus->OutgoingDamageMultiplier());
-    if(Status)Result=std::floor(Result*Status->MarkedMultiplier());
+    if(Status)Result=std::floor(Status->ApplyMarkedDamage(Result));
     return std::floor(Result*EclipseMultiplier*(Status?Status->FinalMultiplier()*Status->ZhenmoDamageMultiplier():1.));
 }

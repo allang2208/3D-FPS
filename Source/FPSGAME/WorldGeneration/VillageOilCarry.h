@@ -61,7 +61,7 @@ private:
     UFUNCTION(Server,Reliable) void ServerTake(AVillageOilKettle* Kettle);
     UFUNCTION(Server,Reliable) void ServerPour();
     UFUNCTION(Server,Reliable) void ServerCancel();
-    UFUNCTION(Client,Reliable) void ClientTakeResult(bool Accepted);
+    UFUNCTION(Client,Reliable) void ClientTakeResult(bool Accepted,int32 Remaining);
     void SetState(EOilCarryPhase NewPhase);
     bool CanTake(bool bAllowInspect=false,FString* OutReason=nullptr) const;
     bool HandsInUse(bool bAllowInspect=false) const;

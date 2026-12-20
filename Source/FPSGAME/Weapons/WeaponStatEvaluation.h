@@ -4,10 +4,20 @@
 #include "../Combat/WeaponDamageTypes.h"
 class UColdSteelStatusModel;
 struct FGunsmithStats;
+class UColdSteelEnhancementSystem;
 
 /** Shared post-processing for runtime weapons and read-only item inspectors. */
 namespace ColdSteelWeaponStats
 {
+    struct FFlight
+    {
+        float SpeedCM,EffectiveRangeCM,TraceDistance;
+    };
+    FFlight Flight(const FGunsmithStats& Stats,float AmmoRange,float TraceDistance);
+    double ItemIntervalMultiplier(const FColdSteelItem& Item,const UColdSteelEnhancementSystem* Enhancement);
+    double ItemReloadSpeed(const FColdSteelItem& Item,const UColdSteelEnhancementSystem* Enhancement);
+    void RefreshLongGun(FColdSteelItem& Item,const TMap<FString,FString>& Definitions);
+    bool IsLongGun(const FString& Definition);
     /** Apply once to freshly calculated firearm stats, using their wearer's equipment and active offhand shield. */
     void ApplyFirearmEquipmentHandling(FGunsmithStats& Stats,const UColdSteelStatusModel* Model,const FColdSteelItem* Item=nullptr);
     double Damage(const FColdSteelItem& Item,const UColdSteelStatusModel* Model,double WeaponBase);

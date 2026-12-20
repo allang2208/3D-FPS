@@ -33,14 +33,14 @@ namespace ProductionTreeHealth
      */
     FPSGAME_API double StumpMaxHealth(const FProductionResource& Resource);
     /**
-     * 岩块生命上限（2026-09-30 伤害驱动统一）：基础 60 ＝ 出厂十字镐标定伤害约 20/挥 × 旧的
-     * 「三次有效命中」；矿石岩块与普通石块同血，与旧口径逐次对应。岩块尺寸来自 PCG、
-     * 没有树那样的固定缩放带，因此不做尺寸浮动。
+     * 一米标准岩生命 60。地表采集使用实例尺寸，矿洞的临时魔晶仍由矿种定义基础生命。
      */
     FPSGAME_API double RockMaxHealth();
     /** 按矿种分级返回岩块/矿脉生命上限（""/"stone"=60, iron/copper=75, silver=95, gold=115）。 */
     FPSGAME_API double RockMaxHealthForOre(const FString& OreDefinition);
-    /** 一次挥砍的伐木伤害（≥1：不会出现砍不动的树）。 */
+    /** 地表实际尺寸（厘米）与矿物硬度共同决定生命值。 */
+    FPSGAME_API double RockHealthForSize(const FVector& Size,const FString& OreDefinition);
+    /** 采集面板和实际结算共用。十字镐有独立的采矿伤害，伐木斧保持原公式。 */
     FPSGAME_API double StrikeDamage(const FProductionToolStats& Stats);
     /** Legacy hit-count adjustment expressed as its actual harvest damage multiplier. */
     FPSGAME_API double HitCountDamageMultiplier(int32 HitsAdd);

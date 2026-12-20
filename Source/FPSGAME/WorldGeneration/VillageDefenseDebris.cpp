@@ -14,14 +14,15 @@ void AVillageDefenseDebris::Spawn(AActor& Section,const FTransform& Transform,co
 {
     UWorld* World=Section.GetWorld();
     if(!World||World->GetNetMode()==NM_DedicatedServer)return;
-    TArray<AVillageDefenseDebris*> Existing;
-    for(TActorIterator<AVillageDefenseDebris> It(World);It;++It)Existing.Add(*It);
-    // At most 128 active bodies, including a simultaneous breach in adjacent bays.
-    if(Existing.Num()>=8)
+    AVillageDefenseDebris* Oldest=nullptr;
+    int32 Count=0;
+    for(TActorIterator<AVillageDefenseDebris> It(World);It;++It)
     {
-        Existing.Sort([](const auto& A,const auto& B){return A.Age>B.Age;});
-        Existing[0]->Destroy();
+        if(!Oldest || It->Age>Oldest->Age)Oldest=*It;
+        ++Count;
     }
+    // At most 128 active bodies, including a simultaneous breach in adjacent bays.
+    if(Count>=8 && Oldest)Oldest->Destroy();
     auto* Debris=World->SpawnActor<AVillageDefenseDebris>();if(!Debris)return;
     Debris->SetOwner(&Section);
     Debris->SetActorTransform(Transform);Debris->SetLifeSpan(12.f);
@@ -42,6 +43,9 @@ void AVillageDefenseDebris::Spawn(AActor& Section,const FTransform& Transform,co
         C->SetRelativeScale3D(Scale);C->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
         C->SetCollisionObjectType(ECC_PhysicsBody);C->SetCollisionResponseToAllChannels(ECR_Ignore);
         C->SetCollisionResponseToChannel(ECC_WorldStatic,ECR_Block);C->SetCanEverAffectNavigation(false);
+        C->bAffectDynamicIndirectLighting=false;
+        C->bAffectDistanceFieldLighting=false;
+        C->SetVisibleInRayTracing(false);
         C->SetGenerateOverlapEvents(false);C->SetLinearDamping(.6f);C->SetAngularDamping(1.2f);
         C->RegisterComponent();C->SetMassOverrideInKg(NAME_None,Wood?7.f:36.f,true);
         Debris->Chunks.Add(C);Debris->Scales.Add(Scale);
@@ -49,12 +53,15 @@ void AVillageDefenseDebris::Spawn(AActor& Section,const FTransform& Transform,co
         Debris->Velocities.Add(Direction*R.FRandRange(75.f,155.f)+FVector(R.FRandRange(-35.f,35.f),R.FRandRange(-35.f,35.f),R.FRandRange(20.f,65.f)));
         Debris->Spins.Add(FVector(R.FRandRange(-100.f,100.f),R.FRandRange(-100.f,100.f),R.FRandRange(-70.f,70.f)));
     }
+    if(Debris->Chunks.IsEmpty())Debris->Destroy();
 }
 void AVillageDefenseDebris::Tick(float Delta)
 {
     Super::Tick(Delta);
     if(!IsValid(GetOwner())){Destroy();return;}
+    const float PreviousAge=Age;
     Age+=Delta;
+    if(PreviousAge>.4f && Age<10.f)return;
     for(int32 I=0;I<Chunks.Num();++I)
     {
         auto* C=Chunks[I].Get();
@@ -62,8 +69,12 @@ void AVillageDefenseDebris::Tick(float Delta)
         {C->SetSimulatePhysics(true);C->SetPhysicsLinearVelocity(Velocities[I]);C->SetPhysicsAngularVelocityInDegrees(Spins[I]);ReleaseAt[I]=-1.f;}
         if(Age>=10.f)
         {
-            C->SetSimulatePhysics(false);C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-            C->SetWorldScale3D(Scales[I]*(1.f-FMath::SmoothStep(10.f,12.f,Age)));
+            if(PreviousAge<10.f)
+            {
+                C->SetSimulatePhysics(false);
+                C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            }
+            C->SetWorldScale3D(Scales[I]*FMath::Max(.001f,1.f-FMath::SmoothStep(10.f,12.f,Age)));
         }
     }
 }

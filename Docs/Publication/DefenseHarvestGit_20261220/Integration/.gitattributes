@@ -1,0 +1,2 @@
+# The outer diff contains patch context lines with one space. Check the payload with git apply --whitespace=error-all.
+*.patch text eol=lf whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

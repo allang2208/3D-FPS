@@ -87,6 +87,15 @@ UInstancedStaticMeshComponent* UVillagePortcullisHoist::CreateBatch(UStaticMesh*
     Batch->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Batch->SetGenerateOverlapEvents(false);
     Batch->SetCanEverAffectNavigation(false);
+    // A gate contains more than a hundred moving links. Keep their raster
+    // silhouettes, but don't rebuild indirect lighting or RT instances for each link.
+    if (Mesh == LinkPath.ResolveObject())
+    {
+        Batch->bAffectDynamicIndirectLighting = false;
+        Batch->bAffectDistanceFieldLighting = false;
+        Batch->SetVisibleInRayTracing(false);
+        Batch->SetCullDistances(11500, 14000);
+    }
     Batch->SetStaticMesh(Mesh);
     Batch->RegisterComponent();
     return Batch;

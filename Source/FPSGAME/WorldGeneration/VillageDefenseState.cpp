@@ -1,4 +1,5 @@
 #include "VillageDefenseState.h"
+#include "VillageWorkshopPayment.h"
 #include "ChapelShrine.h"
 #include "TownEnergy.h"
 #include "VillageSiegeUpgrades.h"
@@ -55,7 +56,7 @@ VillageSiegeUpgrades::FRanks UVillageDefenseState::SelectGeneration(const FGuid&
     if(Save->Generation==Generation)
     {
         if(!bPurchasing && Save->PendingRepair.IsPending())RecoverRepair(*Save);
-        return {Save->SiegeRanksV2, Save->SiegeRanksExtra};
+        return Save->WorkshopRanks();
     }
     // The hills slot has already committed this reset. Even after an interrupted
     // sidecar write, that slot selects a fresh set of health values on reload.
@@ -70,10 +71,11 @@ VillageSiegeUpgrades::FRanks UVillageDefenseState::SelectGeneration(const FGuid&
     Save->SiegeRanks=0;
     Save->SiegeRanksV2=0;
     Save->SiegeRanksExtra=0;
+    Save->OilDrawRank=0;
     if(!Save->PendingRepair.PlacedId.IsValid() && !Save->PendingRepair.NewCoreTier)Save->PendingRepair={};
     else if(!bPurchasing)RecoverRepair(*Save);
     WriteNow(*Save);
-    return {Save->SiegeRanksV2, Save->SiegeRanksExtra};
+    return Save->WorkshopRanks();
 }
 bool UVillageDefenseState::WriteNow(UVillageDefenseSave& Save)
 {
@@ -123,13 +125,14 @@ void UVillageDefenseState::ApplyPaidWork(UVillageDefenseSave& Save)
     }
     else if(VillageSiegeUpgrades::Valid(Work.UpgradeIndex))
     {
-        VillageSiegeUpgrades::FRanks Ranks{Save.SiegeRanksV2, Save.SiegeRanksExtra};
+        auto Ranks=Save.WorkshopRanks();
         const int32 Cur=VillageSiegeUpgrades::Rank(Ranks,Work.UpgradeIndex);
         if(Cur<VillageSiegeUpgrades::MaxRank(Work.UpgradeIndex))
         {
             Ranks=VillageSiegeUpgrades::SetRank(Ranks,Work.UpgradeIndex,Cur+1);
             Save.SiegeRanksV2=Ranks.Low;
             Save.SiegeRanksExtra=Ranks.High;
+            Save.OilDrawRank=Ranks.OilDrawRank;
         }
     }
     else if(Work.PlacedId.IsValid())Save.DamagedPlacedSections.Remove(Work.PlacedId);
@@ -180,7 +183,7 @@ bool UVillageDefenseState::Purchase(const FGuid& Id,APawn* Payer,int32 Cost,cons
     }
     else if(Work.UpgradeIndex!=INDEX_NONE)
     {
-        if(VillageSiegeUpgrades::Rank({Save->SiegeRanksV2, Save->SiegeRanksExtra},Work.UpgradeIndex)!=int32(Expected))
+        if(VillageSiegeUpgrades::Rank(Save->WorkshopRanks(),Work.UpgradeIndex)!=int32(Expected))
         {Failure=FText::FromString(TEXT("该项目等级已变更，请按最新报价升级。"));return false;}
     }
     else
@@ -193,26 +196,13 @@ bool UVillageDefenseState::Purchase(const FGuid& Id,APawn* Payer,int32 Cost,cons
     auto Profile=Model->Snapshot();
     if(Profile.CampfireInventoryRevision==MAX_int64||(bGuest&&Profile.ServerSoulDebits>ColdSteelCurrency::MaxSouls-Cost))
     {Failure=FText::FromString(TEXT("灵魂账本无法结算。"));return false;}
-    if(const TCHAR* BlueprintId=Work.UpgradeIndex!=INDEX_NONE?VillageSiegeUpgrades::RequiredBlueprint(Work.UpgradeIndex):nullptr)
+    if(Work.UpgradeIndex!=INDEX_NONE)
     {
-        int64 Available=0;
-        for(const FColdSteelItem& Item:Profile.Items)
-            if(Item.Definition==BlueprintId && (Item.Place==0 || Item.Place==ColdSteelInventory::ColdSteelCompartment::Place || (Item.Place==4 && Item.Container.IsEmpty())))
-                Available+=Item.Count;
-        if(Available<1)
-        {Failure=FText::FromString(TEXT("需要持有「隔热包装方案设计图」才能解锁该项目。"));return false;}
-        int64 Left=1;
-        for(int32 ContainerPlace:{0,ColdSteelInventory::ColdSteelCompartment::Place,4})
-        {
-            for(int32 Index=Profile.Items.Num()-1;Index>=0 && Left>0;--Index)
-            {
-                FColdSteelItem& Item=Profile.Items[Index];
-                if(Item.Definition!=BlueprintId || Item.Place!=ContainerPlace || (ContainerPlace==4 && !Item.Container.IsEmpty()))continue;
-                const int64 Used=FMath::Min(Left,Item.Count);
-                Item.Count-=Used;Left-=Used;
-                if(Item.Count<=0)Profile.Items.RemoveAt(Index);
-            }
-        }
+        const int32 Rank=VillageSiegeUpgrades::Rank(Save->WorkshopRanks(),Work.UpgradeIndex);
+        const auto Quote=VillageSiegeUpgrades::Quote(Work.UpgradeIndex,Rank);
+        if(Rank!=int32(Expected) || Quote.Souls<=0 || Quote.Souls!=Cost)
+        {Failure=FText::FromString(TEXT("该项目报价已变更，请重新确认。"));return false;}
+        if(!VillageWorkshopPayment::StageMaterials(Profile,Quote,Failure))return false;
     }
     if(Work.NewCoreTier>Save->CoreTier)
     {
@@ -329,6 +319,7 @@ void UVillageDefenseState::ForgetPlaced(const FGuid& Id,const TSet<FGuid>& Remov
     int32 Forgotten=0;
     for(const auto& RemovedId:Removed)
     {
+        OilReadyTimes.Remove(RemovedId);
         Forgotten+=Save->GridChoices.Remove(RemovedId);
         Forgotten+=Save->GridSerials.Remove(RemovedId);
         Forgotten+=Save->DamagedPlacedSections.Remove(RemovedId);

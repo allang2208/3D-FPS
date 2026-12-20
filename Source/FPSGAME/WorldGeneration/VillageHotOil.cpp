@@ -1,6 +1,8 @@
 #include "VillageHotOil.h"
+#include "TownEnergy.h"
 #include "VillagePresentationView.h"
 #include "VillageDefenseCombat.h"
+#include "VillageDefenseState.h"
 #include "VillageOilCarry.h"
 #include "VillageOilMotion.h"
 #include "VillageOilSurveySubsystem.h"
@@ -78,11 +80,17 @@ AVillageOilKettle::AVillageOilKettle()
     Liquid->SetRelativeLocation(FVector(0,0,89));
     Liquid->SetRelativeScale3D(FVector(1.14,1.14,1));
     Liquid->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Liquid->SetGenerateOverlapEvents(false);
+    Liquid->SetCanEverAffectNavigation(false);
     Liquid->SetCastShadow(false);
     Bubbles=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("RollingBubbles"));
     Bubbles->SetupAttachment(Masonry);
     Bubbles->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Bubbles->SetCanEverAffectNavigation(false);
+    Bubbles->SetGenerateOverlapEvents(false);
+    Bubbles->bAffectDynamicIndirectLighting=false;
+    Bubbles->bAffectDistanceFieldLighting=false;
+    Bubbles->SetVisibleInRayTracing(false);
     Bubbles->SetCastShadow(false);
     Bubbles->SetCullDistances(2200,2800);
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Sphere(TEXT("/Engine/BasicShapes/Sphere"));
@@ -108,8 +116,39 @@ AVillageOilKettle::AVillageOilKettle()
     HearthGlow->SetMaxDrawDistance(2400.f);
     HearthGlow->SetMaxDistanceFadeRange(400.f);
 }
+void AVillageOilKettle::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME(AVillageOilKettle,DrawReadyAt);
+}
+
+int32 AVillageOilKettle::DrawCooldownRemaining() const
+{
+    return DrawReadyAt>0. && GetWorld() ? FMath::CeilToInt(FMath::Max(0.,DrawReadyAt-WorldClock(GetWorld()))) : 0;
+}
+
+bool AVillageOilKettle::TryDrawOil()
+{
+    if(!HasAuthority() || GetHealth()<=0.f || IsActorBeingDestroyed() || ActorHasTag(TEXT("VoxelDetached")) ||
+       !GetWorld() || !TownEnergy::Powered(this))return false;
+    const double Now=WorldClock(GetWorld());
+    if(Now<DrawReadyAt)return false;
+    const auto* Village=Cast<ATemperateHillsWorld>(GetOwner());
+    const auto Ranks=Village?Village->GetAllSiegeRanks():VillageSiegeUpgrades::FRanks{};
+    // Reserve on the authority before changing hands. A second player's RPC can
+    // only see the new deadline. No client timer is allowed to grant a serving.
+    FlushNetDormancy();
+    DrawReadyAt=Now+VillageSiegeUpgrades::Installed(Ranks,VillageSiegeUpgrades::HotOil,VillageSiegeUpgrades::OilDrawCooldown);
+    if(auto* State=GetWorld()->GetSubsystem<UVillageDefenseState>())State->SetOilReadyTime(GetPlacedId(),DrawReadyAt);
+    ForceNetUpdate();
+    return true;
+}
+
 void AVillageOilKettle::BeginPlay()
 {
+    if(HasAuthority())
+        if(const auto* State=GetWorld()->GetSubsystem<UVillageDefenseState>())
+            DrawReadyAt=State->OilReadyTime(GetPlacedId());
     Super::BeginPlay();
     if(GetNetMode()==NM_DedicatedServer){SetActorTickEnabled(false);return;}
     BoilRandom.Initialize(GetTypeHash(GetActorLocation())^GetTypeHash(GetPlacedId()));
@@ -124,7 +163,7 @@ void AVillageOilKettle::BeginPlay()
 void AVillageOilKettle::ApplyHealth()
 {
     Super::ApplyHealth();
-    const bool Active=GetHealth()>0.f && GetNetMode()!=NM_DedicatedServer;
+    const bool Active=GetHealth()>0.f && TownEnergy::Powered(this) && GetNetMode()!=NM_DedicatedServer;
     Liquid->SetVisibility(Active);Bubbles->SetVisibility(Active);
     if(HearthGlow)HearthGlow->SetVisibility(Active);
     if(IsActorBeginningPlay()||HasActorBegunPlay())
@@ -171,6 +210,7 @@ void AVillageOilKettle::AdvanceBoil(double Now)
         NextVapour=Now+BoilRandom.FRandRange(1.1f,2.2f);
     }
     static const FName Events[]={TEXT("Burst0"),TEXT("Burst1"),TEXT("Burst2"),TEXT("Burst3")};
+    bool bMoved=false;
     for(int I=0;I<Boil.Num();++I)
     {
         auto& B=Boil[I];if(B.Born<0 || Now<B.Born)continue;
@@ -188,9 +228,9 @@ void AVillageOilKettle::AdvanceBoil(double Now)
             Z=89.-R*(1.-.91*FMath::SmoothStep(0.,.86,Age));
             Size=FVector(.02*R,.02*R,.017*R*(1.-.85*FMath::SmoothStep(.86,1.,Age)));
         }
-        Bubbles->UpdateInstanceTransform(I,FTransform(FQuat::Identity,FVector(B.XY,Z),Size),false,false,true);
+        bMoved|=Bubbles->UpdateInstanceTransform(I,FTransform(FQuat::Identity,FVector(B.XY,Z),Size),false,false,true);
     }
-    Bubbles->MarkRenderStateDirty();
+    if(bMoved)Bubbles->MarkRenderInstancesDirty();
 }
 
 AVillageOilField::AVillageOilField()
@@ -512,8 +552,9 @@ void AVillageOilField::UpdateSplash(float WetAge)
         const double R=T>0 && P.Z>0?(.85+I%3*.42):.005;
         const FVector Axis=(V-FVector(0,0,680.*T)).GetSafeNormal();
         Splash->UpdateInstanceTransform(I,FTransform(FRotationMatrix::MakeFromZ(Axis).ToQuat(),P,
-            FVector(R*.016,R*.016,R*.032)),false,I+1==SplashVelocity.Num(),true);
+            FVector(R*.016,R*.016,R*.032)),false,false,true);
     }
+    if(!SplashVelocity.IsEmpty())Splash->MarkRenderInstancesDirty();
 }
 
 void AVillageOilField::Tick(float Delta)

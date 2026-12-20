@@ -8,7 +8,8 @@
 
 void SHorseMarketPlate::Construct(const FArguments& Args)
 {
-    Sharp=Args._Sharp;
+    RetainedSharp=Args._OwnedSharp;
+    Sharp=RetainedSharp.IsValid()?RetainedSharp.Get():Args._Sharp;
     Soft=Args._Soft;
     PreferredHeight=Args._PreferredHeight;
     CornerRadius=Args._CornerRadius;

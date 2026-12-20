@@ -1,4 +1,5 @@
 #include "IlluminationMarkComponent.h"
+#include "../WorldGeneration/VillageSearchlight.h"
 #include "../Monsters/UnknownSpellCombat.h"
 #include "FPSIlluminationArrowComponent.h"
 #include "../Combat/CombatStatusFormula.h"
@@ -30,13 +31,29 @@ double UIlluminationMarkComponent::Clock() const
 {const auto* G=GetWorld()->GetGameState();return !GetOwner()->HasAuthority()&&G?G->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds();}
 float UIlluminationMarkComponent::Remaining() const{return FMath::Max(0.f,float(MarkEndsAt-Clock()));}
 bool UIlluminationMarkComponent::IsMarked(const AActor* Target)
-{const auto* M=Target?Target->FindComponentByClass<UIlluminationMarkComponent>():nullptr;return M&&M->Remaining()>0;}
+{const auto* M=Target?Target->FindComponentByClass<UIlluminationMarkComponent>():nullptr;return M&&(M->LampPercent>0||M->Remaining()>0);}
+float UIlluminationMarkComponent::ActiveArrowBonus() const
+{
+    if(Marks.IsEmpty() && GetOwner()->HasAuthority())return 0.f;
+    if(!GetOwner()->HasAuthority())return Remaining()>0?MarkBonus:0.f;
+    const double Now=Clock();
+    float Bonus=0.f;
+    for(const auto& Mark:Marks)if(Mark.EndsAt>Now)Bonus=FMath::Max(Bonus,Mark.Bonus);
+    return Bonus;
+}
 float UIlluminationMarkComponent::DamageBonus(const AActor* Target)
 {
     const auto* M=Target?Target->FindComponentByClass<UIlluminationMarkComponent>():nullptr;
-    if(!M)return 0;const double Now=M->Clock();float Bonus=0;
-    if(Target->HasAuthority()){for(const auto& Mark:M->Marks)if(Mark.EndsAt>Now)Bonus=FMath::Max(Bonus,Mark.Bonus);return Bonus;}
-    return M->Remaining()>0?M->MarkBonus:0;
+    return M?FMath::Max(M->ActiveArrowBonus(),M->LampPercent*.01f):0.f;
+}
+double UIlluminationMarkComponent::ApplyBonus(const AActor* Target,double Damage,float OtherMark)
+{
+    const auto* M=Target?Target->FindComponentByClass<UIlluminationMarkComponent>():nullptr;
+    const float Other=FMath::Max(OtherMark,M?M->ActiveArrowBonus():0.f);
+    // Resolve the highest source once. Keep whole percentages exact before the caller's floor.
+    if(M && M->LampPercent>0 && M->LampPercent>=Other*100.f)
+        return Damage+Damage*M->LampPercent/100.;
+    return Damage*(1.f+Other);
 }
 UIlluminationMarkComponent* UIlluminationMarkComponent::FindOrCreate(AActor* Target)
 {
@@ -54,6 +71,46 @@ void UIlluminationMarkComponent::SetVillageThreat(AActor* Target,bool Active)
     Mark->bVillageThreat=Active;
     Target->ForceNetUpdate();
     Mark->UpdateOutline();
+}
+bool UIlluminationMarkComponent::SetSearchlight(AActor* Target,AVillageSearchlight* Lamp,uint8 Percent)
+{
+    if(!IsValid(Target) || !Target->HasAuthority() || !Lamp)return false;
+    if(Percent)
+    {
+        const auto* Combat=Target->FindComponentByClass<UMonsterCombatComponent>();
+        const auto* Status=UCombatStatusFormula::GetOrAdd(Target);
+        if(!IsValid(Lamp) || !Combat || Combat->IsDead() || !Status || Status->IsImmune())Percent=0;
+    }
+    auto* Mark=Percent?FindOrCreate(Target):Target->FindComponentByClass<UIlluminationMarkComponent>();
+    if(!Mark)return false;
+    const TWeakObjectPtr<AVillageSearchlight> Key(Lamp);
+    if(Percent)
+    {
+        if(Mark->LampSources.FindRef(Key)==Percent)return true;
+        Mark->LampSources.Add(Key,Percent);
+        Mark->bDeathObserved=false;
+    }
+    else if(!Mark->LampSources.Remove(Key))return false;
+    Mark->RefreshLampPercent();
+    return Percent>0;
+}
+void UIlluminationMarkComponent::RefreshLampPercent()
+{
+    uint8 Highest=0;
+    for(auto It=LampSources.CreateIterator();It;++It)
+    {
+        if(!It.Key().IsValid()){It.RemoveCurrent();continue;}
+        Highest=FMath::Max(Highest,It.Value());
+    }
+    if(Highest==LampPercent)return;
+    LampPercent=Highest;
+    GetOwner()->ForceNetUpdate();
+    OnRep_LampPercent();
+}
+void UIlluminationMarkComponent::OnRep_LampPercent()
+{
+    UpdateOutline();
+    UStatusEffectsComponent::Notify(GetOwner());
 }
 bool UIlluminationMarkComponent::Apply(AActor* Target,APawn* Shooter,const FIlluminationArrowCast& Cast)
 {
@@ -76,7 +133,13 @@ bool UIlluminationMarkComponent::Apply(AActor* Target,APawn* Shooter,const FIllu
     return true;
 }
 void UIlluminationMarkComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
-{Super::GetLifetimeReplicatedProps(OutLifetimeProps);DOREPLIFETIME(UIlluminationMarkComponent,MarkEndsAt);DOREPLIFETIME(UIlluminationMarkComponent,MarkBonus);DOREPLIFETIME(UIlluminationMarkComponent,bVillageThreat);}
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME(UIlluminationMarkComponent,MarkEndsAt);
+    DOREPLIFETIME(UIlluminationMarkComponent,MarkBonus);
+    DOREPLIFETIME(UIlluminationMarkComponent,bVillageThreat);
+    DOREPLIFETIME(UIlluminationMarkComponent,LampPercent);
+}
 void UIlluminationMarkComponent::Refresh()
 {
     const double Now=Clock();Marks.RemoveAll([Now](const FMark& M){return M.EndsAt<=Now;});
@@ -92,7 +155,7 @@ void UIlluminationMarkComponent::OnRep_Mark()
 void UIlluminationMarkComponent::UpdateOutline()
 {
     const bool Timed=Remaining()>0;
-    const bool Visible=Timed||bVillageThreat;
+    const bool Visible=Timed||bVillageThreat||LampPercent>0;
     TrackPresentation(Visible);
     if(Visible)Present();else RemovePresentation();
     // A village-only outline needs no component tick once its meshes are available.
@@ -107,13 +170,22 @@ void UIlluminationMarkComponent::ObserveKill(const APawn* Killer)
     Clear();
 }
 void UIlluminationMarkComponent::Clear()
-{Marks.Reset();MarkEndsAt=0;MarkBonus=0;if(GetOwner()->HasAuthority())GetOwner()->ForceNetUpdate();OnRep_Mark();}
+{
+    Marks.Reset();MarkEndsAt=0;MarkBonus=0;
+    if(GetOwner()->HasAuthority())
+    {
+        LampSources.Reset();
+        RefreshLampPercent();
+        GetOwner()->ForceNetUpdate();
+    }
+    OnRep_Mark();
+}
 void UIlluminationMarkComponent::RemovePresentation()
 {for(const auto& P:Proxies)if(P)P->DestroyComponent();Proxies.Reset();}
 void UIlluminationMarkComponent::Present()
 {
     if(GetNetMode()==NM_DedicatedServer)return;
-    if(!bVillageThreat&&Remaining()<=0){RemovePresentation();return;}
+    if(!bVillageThreat&&LampPercent==0&&Remaining()<=0){RemovePresentation();return;}
     if(!DepthMaterial)
     {
         if(!bLoadRequested)

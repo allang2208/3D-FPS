@@ -25,11 +25,7 @@ namespace
     static TAutoConsoleVariable<float> RockHealthScaleCVar(
         TEXT("fps.Harvest.RockHealthScale"),1.f,
         TEXT("岩块生命值整体倍率（1 = 出厂）。只影响采矿需要的挥击数，不改产出与掉落。"));
-    /**
-     * 岩块基础生命：标定参考与树木一致——1 级未加点角色手持出厂十字镐
-     * （武器公式 ≈10 ＋ 角色物攻 ≈10 ＝ 20/挥）敲石块 3 击 ＝ 60，与旧的
-     * 「三次有效命中」手感逐次对应；矿石岩块与普通石块同血。
-     */
+    // A one-metre reference cube, excluding the underground collar.
     constexpr double RockBaseHealth=60.;
 }
 
@@ -73,6 +69,15 @@ double ProductionTreeHealth::RockMaxHealthForOre(const FString& OreDefinition)
     return FMath::Max(1.,Base*RockHealthScale());
 }
 
+double ProductionTreeHealth::RockHealthForSize(const FVector& Size,const FString& OreDefinition)
+{
+    // A long thin ledge should not cost as much work as a solid block of the same span.
+    const double Diameter=FMath::Pow(FMath::Max(1.,Size.X*Size.Y*Size.Z),1./3.);
+    const double EffectiveCm=.35*Size.GetMax()+.65*Diameter;
+    const double StoneHP=FMath::Clamp(20.+.40*EffectiveCm,36.,180.);
+    return FMath::Max(1.,FMath::RoundToDouble(StoneHP*RockMaxHealthForOre(OreDefinition)/RockBaseHealth));
+}
+
 double ProductionTreeHealth::RockHealthScale()
 {
     return FMath::Clamp(double(RockHealthScaleCVar.GetValueOnGameThread()),.05,100.);
@@ -85,11 +90,16 @@ double ProductionTreeHealth::HitCountDamageMultiplier(int32 HitsAdd)
 }
 double ProductionTreeHealth::StrikeDamage(const FProductionToolStats& Stats)
 {
-    // 自卫伤害面板就是伐木伤害：改造、附魔、强化与角色物攻都已经在里面。
-    const double Panel=Stats.Damage.Total();
-    // Legacy -1 hit is a ×1.5 harvest damage factor, not a fixed subtraction of one swing.
+    // Attack, upgrades and enchants are already included in the final panel.
     const double Factor=HitCountDamageMultiplier(Stats.HarvestHitsAdd);
-    return FMath::Max(1.,Panel*Factor);
+    if(Stats.bPickaxe)
+    {
+        const auto& D=Stats.Damage;
+        const double Physical=FMath::Max(0.,D.BasePhysical+D.AddedPhysical);
+        const double Magic=FMath::Max(0.,D.BaseMagic+D.AddedMagic);
+        return FMath::Max(1.,FMath::RoundToDouble((8.+.8*Physical+.4*Magic)*Factor));
+    }
+    return FMath::Max(1.,Stats.Damage.Total()*Factor);
 }
 
 int32 ProductionTreeHealth::SwingsToFell(double RemainingHealth,double Damage)

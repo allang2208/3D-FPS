@@ -774,16 +774,7 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
     // One contact, one captured ammo effect. Armor reducing the direct damage
     // to zero does not cancel a hit; status immunity still rejects the effect.
     if(Combat&&Victim->HasAuthority()&&!Combat->IsDead())
-    {
-        if(Shot.AmmoBleedStacks>0)
-            UCombatStatusFormula::GetOrAdd(Victim)->AddBleedingHit(Shooter,Shot.AmmoBleedStacks,Hit);
-        if(Shot.AmmoPoisonStacks>0&&!MonsterTraits::IsPoisonImmune(Victim))
-        {
-            auto* Poison=Victim->FindComponentByClass<UMaggotPoisonComponent>();
-            if(!Poison){Poison=NewObject<UMaggotPoisonComponent>(Victim);Victim->AddInstanceComponent(Poison);Poison->RegisterComponent();}
-            for(int32 Stack=0;Stack<Shot.AmmoPoisonStacks;++Stack)Poison->AddStack(Shooter);
-        }
-    }
+        ColdSteelSkills::ApplyAmmoContact(Shooter,Victim,Hit,Shot);
     if(bAliveBefore&&Applied>0.f&&Shot.TimeSandEchoRatio>0.f&&Shooter&&Shooter->HasAuthority()
         &&Shot.ItemDefinition==TEXT("ue_rune_sword")&&Shot.bMelee&&!Shot.bRicochet
         &&Shot.AttackForm==EMonsterAttackForm::Blade&&!(Shot.AttackMeta&0xC0)
@@ -907,3 +898,14 @@ void UColdSteelStatusModel::QueueProgressNotices(const FColdSteelProfile& Before
 }
 bool UColdSteelStatusModel::PopProgressNotice(FColdSteelProgressNotice& Out)
 { if (ProgressNotices.IsEmpty()) return false; Out=MoveTemp(ProgressNotices[0]); ProgressNotices.RemoveAt(0); return true; }
+void ColdSteelSkills::ApplyAmmoContact(AActor* Shooter,AActor* Victim,const FHitResult& Hit,const FColdSteelSkillShot& Shot)
+{
+    if(Shot.AmmoBleedStacks>0)
+        UCombatStatusFormula::GetOrAdd(Victim)->AddBleedingHit(Shooter,Shot.AmmoBleedStacks,Hit);
+    if(Shot.AmmoPoisonStacks>0&&!MonsterTraits::IsPoisonImmune(Victim))
+    {
+        auto* Poison=Victim->FindComponentByClass<UMaggotPoisonComponent>();
+        if(!Poison){Poison=NewObject<UMaggotPoisonComponent>(Victim);Victim->AddInstanceComponent(Poison);Poison->RegisterComponent();}
+        for(int32 Stack=0;Stack<Shot.AmmoPoisonStacks;++Stack)Poison->AddStack(Shooter);
+    }
+}

@@ -51,6 +51,8 @@ public:
     UFUNCTION(BlueprintPure,Category="Building") bool IsBuilding() const { return bActive; }
     UFUNCTION(BlueprintPure,Category="Building") bool IsSnapEnabled() const { return bSnapEnabled; }
     bool IsVillageCameraPlacing() const { return VillageCamera != nullptr && !bPanelOpen; }
+    /** The drawer owns UI focus, while the village placement camera owns a world cursor. */
+    bool OwnsBuildCursor() const { return bPanelOpen || IsVillageCameraPlacing(); }
     bool HandleInput(const FInputKeyEventArgs& Event,bool bMenuOpen);
 
 protected:

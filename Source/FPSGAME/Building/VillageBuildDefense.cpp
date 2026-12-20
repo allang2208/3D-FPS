@@ -2,6 +2,7 @@
 #include "VoxelBuildPalette.h"
 #include "../WorldGeneration/VillageLightningSpire.h"
 #include "../WorldGeneration/VillageSmartTurret.h"
+#include "../WorldGeneration/VillageSearchlight.h"
 #include "../WorldGeneration/VillageSiegeEngine.h"
 #include "../WorldGeneration/HighVillageDefense.h"
 #include "../WorldGeneration/TemperateHillsWorld.h"
@@ -58,6 +59,8 @@ AVillageDefenseSection* VillageBuildDefense::SpawnPlaced(const FVoxelBuildPrefab
         TimberGate->InitializeGate(&Hills,SectionId,false,InstanceId);
     else if(auto* Spire=Cast<AVillageLightningSpire>(Defense))
         Spire->Initialize(&Hills,SectionId,AVillageLightningSpire::MeshAsset(TEXT("Base")),850.f,InstanceId);
+    else if(auto* Light=Cast<AVillageSearchlight>(Defense))
+        Light->Initialize(&Hills,SectionId,AVillageSearchlight::MeshAsset(TEXT("Base")),VillageSiegeUpgrades::LightHealth,InstanceId);
     else if(auto* Turret=Cast<AVillageSmartTurret>(Defense))
         Turret->Initialize(&Hills,SectionId,AVillageSmartTurret::MeshAsset(TEXT("Base")),900.f,InstanceId);
     else if(auto* Siege=Cast<AVillageSiegeEngine>(Defense))

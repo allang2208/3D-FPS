@@ -45,6 +45,8 @@ public:
     UPROPERTY() uint16 SiegeRanks=0;
     UPROPERTY() uint64 SiegeRanksV2=0;
     UPROPERTY() uint64 SiegeRanksExtra=0;
+    UPROPERTY() uint8 OilDrawRank=0;
+    VillageSiegeUpgrades::FRanks WorkshopRanks() const {return {SiegeRanksV2,SiegeRanksExtra,OilDrawRank};}
     UPROPERTY() TMap<FGuid, FColdSteelItem> SmartTurretWeapons;
 };
 
@@ -60,6 +62,8 @@ public:
     void SaveTurretWeapon(const FGuid& Id,const FGuid& PlacedId,const FColdSteelItem& Item);
     void ClearTurretWeapon(const FGuid& Id,const FGuid& PlacedId);
     bool PurchaseRepair(const FGuid& Id,int32 Section,APawn* Payer,int32 Cost,FText& Failure,const FGuid& PlacedId={},float ExpectedHealth=0.f);
+    double OilReadyTime(const FGuid& PlacedId) const {return OilReadyTimes.FindRef(PlacedId);}
+    void SetOilReadyTime(const FGuid& PlacedId,double ReadyAt){if(PlacedId.IsValid())OilReadyTimes.Add(PlacedId,ReadyAt);}
     bool PurchaseUpgrade(const FGuid& Id,int32 Index,int32 ExpectedRank,APawn* Payer,FText& Failure);
     void ForgetPlaced(const FGuid& Id,const TSet<FGuid>& Removed);
     void RestoreCore(class AChapelShrine& Core);
@@ -79,6 +83,7 @@ private:
     bool bPurchasing=false;
     UPROPERTY() TMap<FGuid,TObjectPtr<UVillageDefenseSave>> Saves;
     TSet<FGuid> Dirty;
+    TMap<FGuid,double> OilReadyTimes;
     TSet<FGuid> TransientWorlds;
     FTimerHandle SaveTimer;
 };

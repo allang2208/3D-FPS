@@ -11,6 +11,7 @@
 #include "Engine/GameInstance.h"
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
+#include "Sound/SoundBase.h"
 #include "GameFramework/Pawn.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -26,6 +27,59 @@ void UProductionHarvestSubsystem::Prepare(bool Wood)
 {
     auto& Handle=Wood?WoodLoad:StoneLoad;
     if (!Handle) Handle=UAssetManager::GetStreamableManager().RequestAsyncLoad(ProductionHarvestAssets::LoadSet(Wood));
+}
+namespace
+{
+bool CanPlayRockAudio(const UWorld* World)
+{
+    if(!World || World->bIsTearingDown || World->GetNetMode()==NM_DedicatedServer || IsRunningDedicatedServer())return false;
+    const UGameInstance* GI=World->GetGameInstance();
+    return !GI || !GI->IsDedicatedServerInstance();
+}
+
+void PlayLoadedRockSound(UWorld* World,const FVector& At,const FSoftObjectPath& Path)
+{
+    if(auto* Sound=Cast<USoundBase>(Path.ResolveObject()))
+        UGameplayStatics::PlaySoundAtLocation(World,Sound,At,.8f);
+    else
+        UE_LOG(LogTemp,Warning,TEXT("Harvest rock audio unavailable: %s"),*Path.ToString());
+}
+}
+
+void UProductionHarvestSubsystem::PrepareRockAudio()
+{
+    if(RockAudioLoad || !CanPlayRockAudio(GetWorld()))return;
+    RockAudioLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(
+        ProductionHarvestAssets::RockSoundSet(),
+        FStreamableDelegate::CreateUObject(this,&UProductionHarvestSubsystem::OnRockAudioReady),
+        FStreamableManager::AsyncLoadHighPriority);
+}
+
+void UProductionHarvestSubsystem::PlaySurfaceRockSound(const FVector& At,uint32 EventSeed,bool bDepleted)
+{
+    UWorld* World=GetWorld();
+    if(!CanPlayRockAudio(World))return;
+    const FSoftObjectPath Path=ProductionHarvestAssets::RockSound(bDepleted,EventSeed);
+    if(!bRockAudioReady)
+    {
+        // Also covers an early multicast that beats the first local hills tick.
+        PrepareRockAudio();
+        if(RockAudioLoad && !bRockAudioReady)
+        {
+            PendingRockSounds.Emplace(At,Path);
+            return;
+        }
+    }
+    PlayLoadedRockSound(World,At,Path);
+}
+
+void UProductionHarvestSubsystem::OnRockAudioReady()
+{
+    bRockAudioReady=true;
+    auto Queued=MoveTemp(PendingRockSounds);
+    UWorld* World=GetWorld();
+    if(!CanPlayRockAudio(World))return;
+    for(const auto& Event:Queued)PlayLoadedRockSound(World,Event.Key,Event.Value);
 }
 bool UProductionHarvestSubsystem::Ready(bool Wood) const
 {
@@ -79,11 +133,27 @@ void UProductionHarvestSubsystem::DelayDrops(const TArray<FString>& Ids,float De
 }
 void UProductionHarvestSubsystem::Burst(bool Wood,const FVector& At,uint32 Seed,bool Landing)
 {
+    if(!Wood){BurstRock(At,Seed,false);return;}
+    if(!GetWorld()||GetWorld()->GetNetMode()==NM_DedicatedServer)return;
     Effects.RemoveAll([](const auto& E){return !E.IsValid();});
-    if(Effects.Num()>=2)return; // At most two effects and twelve cosmetic rigid bodies.
+    if(Effects.Num()>=2)return;
     FActorSpawnParameters Spawn;Spawn.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
     if(auto* Effect=GetWorld()->SpawnActor<AProductionBreakEffect>(At,FRotator::ZeroRotator,Spawn))
-    { Effect->Start(Wood,Seed,Landing);Effects.Add(Effect); }
+    { Effect->Start(true,Seed,Landing);Effects.Add(Effect); }
+}
+void UProductionHarvestSubsystem::BurstRock(const FVector& At,uint32 Seed,bool bMinorChip,FVector ContactOffset,float RadiusCm)
+{
+    if(!GetWorld()||GetWorld()->GetNetMode()==NM_DedicatedServer)return;
+    Effects.RemoveAll([](const auto& E){return !E.IsValid();});
+    while(Effects.Num()>=2)
+    {
+        if(bMinorChip)return;
+        if(AProductionBreakEffect* Oldest=Effects[0].Get())Oldest->Destroy();
+        Effects.RemoveAt(0);
+    }
+    FActorSpawnParameters Spawn;Spawn.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    if(auto* Effect=GetWorld()->SpawnActor<AProductionBreakEffect>(At,FRotator::ZeroRotator,Spawn))
+    { Effect->StartRockShatter(Seed,bMinorChip,ContactOffset,RadiusCm);Effects.Add(Effect); }
 }
 void UProductionHarvestSubsystem::BurstCrystal(const FVector& At,uint32 Seed,bool bMinorChip)
 {
@@ -108,6 +178,7 @@ void UProductionHarvestSubsystem::Tick(float Delta)
     auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0);
     if(!Profile||!Pawn)return;
     if(!Hills.IsValid())for(TActorIterator<ATemperateHillsWorld> It(GetWorld());It;++It){Hills=*It;break;}
+    if(Hills.IsValid()&&!RockAudioLoad)PrepareRockAudio();
     if(!Hills.IsValid()||!Hills->bReady)return;
     const auto WorldId=Hills->WorldId;
     const FVector Eye=Pawn->GetActorLocation();
@@ -154,6 +225,10 @@ void UProductionHarvestSubsystem::Tick(float Delta)
 }
 void UProductionHarvestSubsystem::Deinitialize()
 {
+    if(RockAudioLoad)RockAudioLoad->CancelHandle();
+    RockAudioLoad.Reset();
+    PendingRockSounds.Empty();
+    bRockAudioReady=false;
     if(GetWorld()&&GetWorld()->GetGameInstance())
         if(auto* Profile=GetWorld()->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())Profile->SyncRuntime();
     for(auto& Pair:Pickups)if(auto* Pickup=Pair.Value.Get())Pickup->Destroy();

@@ -162,8 +162,7 @@ void ATemperateHillsWorld::BuildVillagePerimeter()
     if(HasAuthority())
     {
         const auto Loaded=GetWorld()->GetSubsystem<UVillageDefenseState>()->SelectGeneration(WorldId,VillageDefenseGeneration);
-        SiegeRanks=Loaded.Low;
-        SiegeExtraRanks=Loaded.High;
+        SetVillageSiegeRanks(Loaded);
     }
     ClearVillagePerimeter();
     TMap<FName,UInstancedStaticMeshComponent*> Groups;

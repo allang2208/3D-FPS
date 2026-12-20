@@ -8,6 +8,7 @@ struct FColdSteelShotEffects {int32 Piercing=0,Poison=0;};
 struct FColdSteelItem;
 // 在命名空间外前置声明：命名空间内的 `class X` 会新建 ColdSteelCombat::X 并遮蔽真实类型。
 class UColdSteelEnhancementSystem;
+class UColdSteelStatusModel;
 struct FWeaponHandling;
 /** 涡轮增压（附魔）：持续开火时攻击间隔由 StartMultiplier 线性过渡到 PeakMultiplier。 */
 struct FColdSteelTurboRamp
@@ -23,6 +24,7 @@ struct FColdSteelConvergence
 };
 namespace ColdSteelCombat
 {
+    FColdSteelShotEffects ItemEffects(const UColdSteelStatusModel* Catalog,const UColdSteelEnhancementSystem* Enhancement,const FColdSteelItem& Item);
     FPSGAME_API DealerPoker::FShot Dealer(const UColdSteelEnhancementSystem* Enhancement,const FColdSteelItem* Item);
     struct FBigBlind
     {

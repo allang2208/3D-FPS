@@ -1,6 +1,6 @@
 ---
 name: asset-model-workflow
-description: 使用参考图、三视图和 5080 管线生成游戏模型，完成候选迭代、高低模、PBR、真实接口适配及引擎交付。用于配件、枪械、怪物、道具和建材的模型制作；动画、战斗、枪匠和建筑放置继续使用对应领域技能。
+description: 用参考图和三视图制作游戏资产，支持 Direct3D-V3 1.1 Colab 单图及 Multiview、5080 管线、Blender 清网、PBR 和 UE 交付。用于岩石、矿物、配件、怪物、道具和建材。
 ---
 
 ## 执行约定
@@ -108,3 +108,5 @@ description: 使用参考图、三视图和 5080 管线生成游戏模型，完�
 - 近景镂空金属剑首、护手与刃根连续过渡：[镂空配重与连续刃根](references/openwork-metal-pommel.md)。按实际接口建模，固定圆角和烘焙三角化，区分正式母版与被替换输出。
 
 - 多工作台写实材质统一与重导入后绑定恢复，读取 [工作台材质绑定](references/workbench-material-binding.md)。
+
+- FPSGAME 花岗岩、岩块等按本次图生 3D 工坊标准制作，或涉及 Colab、Direct3D-V3 1.1、VecShape、多视图精修、回传 GLB 时，先读 [Colab R3 单图与多视图工作流](references/direct3d-colab-r3.md)。用户仅要求出图时停在参考图选型，选中且要求建模才提交。使用项目客户端和 Drive，不用 Computer Use，不引入混元。

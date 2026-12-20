@@ -130,21 +130,23 @@ double UColdSteelEnhancementSystem::AttackFormulaAttribute(const FColdSteelItem&
     const double EnchantDelta=Effect(I,*EnchantKey)-(Published&&Published->Place==1?Effect(*Published,*EnchantKey):0.);
     return (double(P->Attributes.FindRef(Key))+P->EquipmentBonus(Key)+EnchantDelta+(Key==TEXT("str")&&(P->WeaponMastery(&I)==TEXT("swordMastery")||P->WeaponMastery(&I)==TEXT("oneHandedMastery"))?P->MasteryEffect(TEXT("heavyStrike")).Strength:0))*P->EffectiveAttributeMultiplier();
 }
-double UColdSteelEnhancementSystem::ProcessedDamage(const FColdSteelItem& I,double Base,double Attack,double MeleeDamageMultiplier,const UColdSteelStatusModel* Profile)const
+double UColdSteelEnhancementSystem::ProcessedDamage(const FColdSteelItem& I,double Base,double Attack,double MeleeDamageMultiplier,const UColdSteelStatusModel* Profile,bool bItemOnly)const
 {
+    // A mounted firearm has no wearer. Never fall back to the listen host's attributes.
+    const auto* P=bItemOnly?nullptr:(Profile?Profile:GetGameInstance()->GetSubsystem<UColdSteelStatusModel>());
+    if(bItemOnly)Attack=0.;
     const double Forge=ColdSteelForgeQuality::Multiplier(I)*ColdSteelAssemblyQuality::Multiplier(I);
     const auto* Gunsmith=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
     const double MeleeMultiplier=ColdSteelInventory::IsMeleeWeapon(I)?
-        (MeleeDamageMultiplier>=0?MeleeDamageMultiplier:(Gunsmith?Gunsmith->Calculate(I.Definition,Gunsmith->Installed(I)).Melee.Damage:1)):1;
-    const double L=FMath::Clamp(ColdSteelInventory::Number(I,TEXT("enhanceLevel")),0.,double(WeaponMax));
+        (MeleeDamageMultiplier>=0?MeleeDamageMultiplier:(Gunsmith?(Gunsmith->IsTool(I.Definition)?Gunsmith->Calculate(I.Definition,Gunsmith->Installed(I)).Tool.Damage:Gunsmith->Calculate(I.Definition,Gunsmith->Installed(I)).Melee.Damage):1)):1;
+    const double L=FMath::Clamp(ColdSteelInventory::Number(I,TEXT("enhanceLevel")),0.,double(MaxLevel(I)));
     if(const auto Formula=AttackFormula(I))
     {
-        const auto* P=Profile?Profile:GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
         std::vector<CoreCombatFormula::WeaponTerm> Terms;
         for(const auto& V:Formula->GetArrayField(TEXT("attrs")))
         {
             const auto T=V->AsObject();const FName Key(*Str(T,TEXT("key")));
-            Terms.push_back({AttackFormulaAttribute(I,Key,P),Num(T,TEXT("base")),Num(T,TEXT("perEnhance"))});
+            Terms.push_back({P?AttackFormulaAttribute(I,Key,P):0.,Num(T,TEXT("base")),Num(T,TEXT("perEnhance"))});
         }
         const double FormulaBase=ColdSteelBow::AdjustFormulaBase(I,Num(Formula,TEXT("base")),Base);
         double Result=CoreCombatFormula::Weapon(FormulaBase,Num(Formula,TEXT("enhanceFlat")),L,Terms);
@@ -154,21 +156,20 @@ double UColdSteelEnhancementSystem::ProcessedDamage(const FColdSteelItem& I,doub
         // Blade damage scales the weapon formula before crafting, mastery and enchantment bonuses.
         Result=CoreCombatFormula::Round(Result*MeleeMultiplier*Forge);
         Result=CoreCombatFormula::Round(Result*(1+CraftEffect(I,TEXT("damagePercent"))));
-        Result=P->AdditionalWeaponDamage(I,Result);
-        if(ColdSteelInventory::HasMeleeCategory(I))
+        if(P)Result=P->AdditionalWeaponDamage(I,Result);
+        if(P&&ColdSteelInventory::HasMeleeCategory(I))
             Result=CoreCombatFormula::Round(Result*FMath::Max(0.,1.+P->EquipmentBonus(TEXT("meleeDamagePercent"))));
         return CoreCombatFormula::Round(Result*(1+Effect(I,TEXT("damagePercent"))));
     }
     const double AttackScale=ColdSteelInventory::IsBow(I)?
         FMath::Max(0.,ColdSteelInventory::Number(I,TEXT("bow_damage_coefficient_scale"),1.5)):1.;
     double Result=(Base*MeleeMultiplier*(1+L*Increase)+Attack*AttackScale)*Forge;
-    const auto* P=Profile?Profile:GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
-    if(ColdSteelInventory::IsBow(I)||ColdSteelSkills::IsMeleeMastery(P->WeaponMastery(&I)))
+    if(P&&(ColdSteelInventory::IsBow(I)||ColdSteelSkills::IsMeleeMastery(P->WeaponMastery(&I))))
     {
         Result=CoreCombatFormula::Round(Result*(1+CraftEffect(I,TEXT("damagePercent"))));
         Result=P->AdditionalWeaponDamage(I,Result);
     }
-    const double MeleeScale=ColdSteelInventory::HasMeleeCategory(I)
+    const double MeleeScale=P&&ColdSteelInventory::HasMeleeCategory(I)
         ?FMath::Max(0.,1.+P->EquipmentBonus(TEXT("meleeDamagePercent"))):1.;
     return Result*(1+FMath::Clamp(Effect(I,TEXT("damagePercent")),0.,10.))*MeleeScale;
 }

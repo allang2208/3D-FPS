@@ -119,7 +119,33 @@ FSoftObjectPath Destruction(bool Wood)
         TEXT("/Game/Realistic_Starter_VFX_Pack_Vol2/Particles/Destruction/P_Destruction_Concrete.P_Destruction_Concrete"));
 }
 FSoftObjectPath Leaves(){return FSoftObjectPath(TEXT("/Game/RuralAustralia/Effects/FallingLeaves/FX_FallingLeaves.FX_FallingLeaves"));}
-FSoftObjectPath Debris(){return FSoftObjectPath(TEXT("/Game/Realistic_Starter_VFX_Pack_Vol2/Mesh/SM_Derbis_B.SM_Derbis_B"));}
+FSoftObjectPath Debris(){return FSoftObjectPath(TEXT("/Game/WorldGeneration/TemperateHills/WhiteCliffs/Meshes/Fractures/SM_QuarryChip04.SM_QuarryChip04"));}
+FSoftObjectPath RockPowder(){return FSoftObjectPath(TEXT("/Game/Items/ProductionTools/StoneBreakDust/M_StonePowder.M_StonePowder"));}
+static const TArray<FSoftObjectPath>& RockSounds(bool bDepleted)
+{
+    static const TArray<FSoftObjectPath> Hits={
+        FSoftObjectPath(TEXT("/Game/Items/ProductionTools/StoneBreakDust/Audio/SW_Stone_Hit_B.SW_Stone_Hit_B")),
+        FSoftObjectPath(TEXT("/Game/Items/ProductionTools/StoneBreakDust/Audio/SW_Stone_Hit_C.SW_Stone_Hit_C"))};
+    static const TArray<FSoftObjectPath> Breaks={
+        FSoftObjectPath(TEXT("/Game/Items/ProductionTools/StoneBreakDust/Audio/SW_Stone_Break_A.SW_Stone_Break_A")),
+        FSoftObjectPath(TEXT("/Game/Items/ProductionTools/StoneBreakDust/Audio/SW_Stone_Break_B.SW_Stone_Break_B")),
+        FSoftObjectPath(TEXT("/Game/Items/ProductionTools/StoneBreakDust/Audio/SW_Stone_Break_C.SW_Stone_Break_C")),
+        FSoftObjectPath(TEXT("/Game/Items/ProductionTools/StoneBreakDust/Audio/SW_Stone_Break_D.SW_Stone_Break_D"))};
+    return bDepleted?Breaks:Hits;
+}
+FSoftObjectPath RockSound(bool bDepleted,uint32 EventSeed)
+{
+    const auto& Pool=RockSounds(bDepleted);
+    // The shared event seed gives all listeners the same take independent of local VFX budgets.
+    FRandomStream Stream(int32(EventSeed^0xa53d914bu));
+    return Pool[Stream.RandHelper(Pool.Num())];
+}
+TArray<FSoftObjectPath> RockSoundSet()
+{
+    TArray<FSoftObjectPath> Paths=RockSounds(false);
+    Paths.Append(RockSounds(true));
+    return Paths;
+}
 FSoftObjectPath CrystalDebrisMesh(){return FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Props/SM_BlueCrystalSpider_Debris.SM_BlueCrystalSpider_Debris"));}
 FSoftObjectPath CrystalShardMesh(){return FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Props/SM_BlueCrystalSpider_Shard.SM_BlueCrystalSpider_Shard"));}
 FSoftObjectPath CrystalDebrisMaterial(){return FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Materials/MI_BlueCrystalSpider_CrystalDebris.MI_BlueCrystalSpider_CrystalDebris"));}
@@ -129,7 +155,7 @@ FSoftObjectPath CrystalShatterSound(){return FSoftObjectPath(TEXT("/Game/Monster
 FSoftObjectPath CrystalShatterMist(){return FSoftObjectPath(TEXT("/Game/Fluids/FluidPolish20260924/NS_IceImpactMist.NS_IceImpactMist"));}
 TArray<FSoftObjectPath> LoadSet(bool Wood)
 {
-    TArray<FSoftObjectPath> Paths={PickupMesh(Wood?TEXT("wood"):TEXT("stone")),Destruction(Wood),Wood?Leaves():Debris(),
+    TArray<FSoftObjectPath> Paths={PickupMesh(Wood?TEXT("wood"):TEXT("stone")),Wood?Destruction(true):RockPowder(),Wood?Leaves():Debris(),
         FSoftObjectPath(TEXT("/Game/Items/LootFX/M_LootBeam.M_LootBeam")),
         FSoftObjectPath(TEXT("/Game/Items/LootFX/M_LootCenter.M_LootCenter")),
         FSoftObjectPath(TEXT("/Engine/BasicShapes/Plane.Plane"))};

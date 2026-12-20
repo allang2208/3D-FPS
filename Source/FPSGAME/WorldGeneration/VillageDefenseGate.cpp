@@ -1,4 +1,5 @@
 #include "VillageDefenseSection.h"
+#include "TownEnergy.h"
 #include "VillageMasonry.h"
 #include "VillageExteriorDetail.h"
 #include "VillageDefenseDebris.h"
@@ -48,7 +49,11 @@ FTransform AVillageDefenseGate::PlacedPostTransform(bool Right)
     return FTransform(FQuat::Identity,FVector(Right?362.:-362.,0.,0.),FVector(.45,.34,1.10));
 }
 void AVillageDefenseGate::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
-{Super::GetLifetimeReplicatedProps(OutLifetimeProps);DOREPLIFETIME(AVillageDefenseGate,GateAngle);}
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME(AVillageDefenseGate,GateAngle);
+    DOREPLIFETIME(AVillageDefenseGate,GoalAngle);
+}
 void AVillageDefenseGate::PostNetInit()
 {
     Super::PostNetInit();
@@ -120,8 +125,8 @@ void AVillageDefenseGate::ApplyHealth()
     if(Health<=0)
     {
         MotionAudio->ResetForBreach();
-        if(HasAuthority())GateAngle=0.f;
-        DisplayAngle=GoalAngle=0.f;
+        if(HasAuthority())GateAngle=GoalAngle=0.f;
+        DisplayAngle=0.f;
         Pose(0.f);
         SetActorTickEnabled(false);
     }
@@ -154,9 +159,28 @@ bool AVillageDefenseGate::CanSwingTo(float Angle) const
 }
 void AVillageDefenseGate::ToggleDoor()
 {
+    SetDoorOpen(GoalAngle<=0.f);
+}
+void AVillageDefenseGate::ResumeUnpoweredOpening()
+{
+    if(!HasAuthority() || Health<=0.f || !Masonry->GetStaticMesh() || !RightLeaf->GetStaticMesh())return;
+    // A blocked swing stops its tick but retains its goal. Retry on the grid
+    // heartbeat after the obstruction clears, without repeatedly arming the sound.
+    if(WantsDoorOpen() && (IsActorTickEnabled() || GateAngle>=87.99f ||
+        !CanSwingTo(FMath::Min(GateAngle+1.f,88.f))))return;
+    SetDoorOpen(true);
+}
+void AVillageDefenseGate::SetDoorOpen(bool bOpen)
+{
+    if(!bOpen && !TownEnergy::Powered(this))return;
     if(!HasAuthority()||Health<=0.f)return;
+    const float Desired=bOpen?88.f:0.f;
+    if(FMath::IsNearlyEqual(GoalAngle,Desired,.01f)&&FMath::IsNearlyEqual(GateAngle,Desired,.01f))return;
     MotionAudio->Arm();
-    GoalAngle=GoalAngle>0.f?0.f:88.f;SetNetDormancy(DORM_Awake);SetActorTickEnabled(true);
+    SetNetDormancy(DORM_Awake);
+    GoalAngle=Desired;
+    SetActorTickEnabled(true);
+    ForceNetUpdate();
 }
 void AVillageDefenseGate::OnRep_Angle()
 {if(Health>0.f)SetActorTickEnabled(true);}
@@ -165,12 +189,14 @@ void AVillageDefenseGate::Tick(float Delta)
     Super::Tick(Delta);
     if(HasAuthority())
     {
+        const bool WasBlocking=BlocksPassage();
         const float Next=FMath::FInterpConstantTo(GateAngle,GoalAngle,Delta,42.f);
         const bool bBlocked=!CanSwingTo(Next);
         if(bBlocked)MotionAudio->Interrupted();
         else if(Next!=GateAngle)MotionAudio->Moved();
         if(!bBlocked)GateAngle=Next;
         DisplayAngle=GateAngle;Pose(DisplayAngle);
+        if(WasBlocking!=BlocksPassage())UpdateSiegePassage();
         // Keep the last requested direction so a second interaction backs out of an obstruction.
         if(bBlocked||FMath::IsNearlyEqual(GateAngle,GoalAngle,.01f))
         {ForceNetUpdate();SetActorTickEnabled(false);SetNetDormancy(DORM_DormantAll);}

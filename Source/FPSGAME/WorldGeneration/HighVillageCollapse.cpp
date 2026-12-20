@@ -93,6 +93,9 @@ void AHighVillageCollapse::AddFragment(UStaticMesh* Mesh,const FTransform& Local
     Part->SetStaticMesh(Mesh);
     Part->SetRelativeTransform(LocalPose);
     Part->SetCanEverAffectNavigation(false);
+    Part->bAffectDynamicIndirectLighting=false;
+    Part->bAffectDistanceFieldLighting=false;
+    Part->SetVisibleInRayTracing(false);
     Part->SetGenerateOverlapEvents(false);
     Part->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
     Part->SetCollisionObjectType(ECC_PhysicsBody);
@@ -334,6 +337,7 @@ void AHighVillageCollapse::Tick(float Delta)
         // Stones from each flight and the high landing meet the ground at their displaced positions.
         for(int32 I:{5,11,17})
         {
+            if(!Rubble.IsValidIndex(I) || !IsValid(Rubble[I]))continue;
             FVector Floor=GetActorTransform().InverseTransformPosition(Rubble[I]->GetComponentLocation());
             Floor.Z=12.;
             Dust(Floor,.62f);
