@@ -1,0 +1,366 @@
+#include "FishingCabinFisher.h"
+#include "TemperateHillsWorld.h"
+#include "TemperateVillageSite.h"
+#include "../FPSWeatherManager.h"
+#include "../Building/ColdSteelDoubleDoor.h"
+#include "../Fishing/FishingComponent.h"
+#include "ForestVillageMap.h"
+#include "VillageOutpostUpgrades.h"
+#include "../Multiplayer/ColdSteelPlayerState.h"
+#include "ForestVillageRegion.h"
+#include "IronMineWorkerActor.h"
+#include "LumberMillWorkerActor.h"
+#include "QuarryWorkerActor.h"
+#include "../NPC/WitchHutResearcher.h"
+#include "../NPC/HunterLodgeNpc.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/GameStateBase.h"
+#include "GameFramework/PlayerController.h"
+#include "Net/UnrealNetwork.h"
+#include "TimerManager.h"
+
+// Future repair rewards call this only after their own requirements have been met.
+// Loading the cabin, visiting the inn, or repairing any other camp never grants it.
+bool ATemperateHillsWorld::CommitFishingCabinRepair()
+{
+    if (!HasAuthority() || !IsForestVillage() || !WorldId.IsValid() || !bSurfaceReady) return false;
+    if (bFishingCabinRepaired) return true;
+    UTemperateHillsSave* Save=LoadWorldSave();
+    if (!Save || Save->WorldId!=WorldId || Save->Seed!=Seed || Save->Version>6 ||
+        Save->VillagePlanVersion>UTemperateHillsSave::CurrentVillagePlanVersion ||
+        Save->OutpostUpgradeVersion>UTemperateHillsSave::CurrentOutpostUpgradeVersion) return false;
+    const bool Previous=Save->bFishingCabinRepaired;
+    const int32 PreviousDay=Save->FishingLastDay;
+    Save->FishingLastDay=MIN_int32;
+    Save->FishingGeneration=FishingGeneration;
+    for (TActorIterator<AFPSWeatherManager> Sky(GetWorld());Sky;++Sky)
+    {
+        Save->FishingLastDay=VillageOutpostUpgrades::FishingDueDay(Sky->GetScheduleDay(),Sky->NormalizedDayTime);
+        break;
+    }
+    Save->bFishingCabinRepaired=true;
+    if (!WriteWorldSave(Save))
+    {
+        Save->bFishingCabinRepaired=Previous;
+        Save->FishingLastDay=PreviousDay;
+        return false;
+    }
+    bFishingCabinRepaired=true;
+    FishingLastDay=Save->FishingLastDay;
+    ForceNetUpdate();
+    OnRep_FishingCabinRepair();
+    return true;
+}
+
+bool ATemperateHillsWorld::SaveFishingDeliveryDay(int32 Day)
+{
+    if (!HasAuthority() || !IsForestVillage() || !bFishingCabinRepaired || !WorldId.IsValid()) return false;
+    if (FishingLastDay!=MIN_int32 && Day<=FishingLastDay) return true;
+    UTemperateHillsSave* Save=LoadWorldSave();
+    if (!Save || Save->WorldId!=WorldId || Save->Seed!=Seed || Save->Version>6 ||
+        !Save->bFishingCabinRepaired || Save->FishingGeneration!=FishingGeneration ||
+        Save->OutpostUpgradeVersion>UTemperateHillsSave::CurrentOutpostUpgradeVersion ||
+        Save->VillagePlanVersion>UTemperateHillsSave::CurrentVillagePlanVersion) return false;
+    const int32 Previous=Save->FishingLastDay;
+    Save->FishingLastDay=FMath::Max(Previous,Day);
+    if (!WriteWorldSave(Save)) { Save->FishingLastDay=Previous; return false; }
+    FishingLastDay=Save->FishingLastDay;
+    return true;
+}
+
+void AFishingCabinFisher::DeliverCatch()
+{
+    // Authority clock only. No dependency on the visibility of either level, the rod or horse.
+    auto* Site=Hills.Get();
+    const auto* Sky=Weather.Get();
+    if (!HasAuthority() || !Site || !Sky || !Site->IsFishingCabinRepaired()) return;
+    const int32 Due=VillageOutpostUpgrades::FishingDueDay(Sky->GetScheduleDay(),Sky->NormalizedDayTime);
+    const int32 Last=Site->GetFishingLastDay();
+    if (Due<=Last) return;
+    const double Now=GetWorld()->GetTimeSeconds();
+    if (Now<NextDeliveryAttempt) return;
+    NextDeliveryAttempt=Now+2.;
+    // A repaired pre-upgrade save starts today, never retroactively from day zero.
+    if (Last==MIN_int32) { Site->SaveFishingDeliveryDay(Due); return; }
+    if (Last< -1) return;
+    const int32 Day=Last+1;
+    if (DispatchDay!=Day)
+    {
+        DispatchDay=Day;
+        DispatchRanks=Site->GetOutpostUpgradeRanksExt();
+    }
+    bool AllSaved=true;
+    int32 Recipients=0;
+    for (auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
+    {
+        auto* PC=It->Get();
+        if (!IsValid(PC) || PC->IsActorBeingDestroyed()) continue;
+        auto* PS=PC->GetPlayerState<AColdSteelPlayerState>();
+        if (!PS) {AllSaved=false;continue;}
+        if (PS->IsOnlyASpectator()) continue;
+        ++Recipients;
+        if (!PS->GrantFishingDelivery(Site->WorldId,Site->GetFishingGeneration(),Day,DispatchRanks)) AllSaved=false;
+    }
+    // Retry failed saves while already-committed profiles acknowledge without another grant.
+    // One day per pass bounds work and lets the ordinary actor sleep even after a time jump.
+    if (Recipients && AllSaved && Site->SaveFishingDeliveryDay(Day))
+        NextDeliveryAttempt=Now+.75;
+}
+
+void ATemperateHillsWorld::OnRep_FishingCabinRepair()
+{
+    UWorld* W=GetWorld();
+    if (!W || W->bIsTearingDown || !IsForestVillage()) return;
+    for (TActorIterator<AForestVillageRegion> It(W);It;++It) It->RefreshFishingCabinState();
+    if (HasAuthority())
+        if (auto* Shift=W->GetSubsystem<UFishingCabinShiftSubsystem>()) Shift->RepairChanged(*this);
+}
+
+void UFishingCabinShiftSubsystem::RepairChanged(ATemperateHillsWorld& InHills)
+{
+    UWorld* W=GetWorld();
+    if (!W || W->GetNetMode()==NM_Client || InHills.GetWorld()!=W || !InHills.IsForestVillage()) return;
+    if (!InHills.IsFishingCabinRepaired())
+    {
+        W->GetTimerManager().ClearTimer(SpawnTimer);
+        if (Resident.IsValid()) Resident->Destroy();
+        Resident.Reset();
+        return;
+    }
+    if (!W->GetTimerManager().IsTimerActive(SpawnTimer))
+        W->GetTimerManager().SetTimer(SpawnTimer,this,&UFishingCabinShiftSubsystem::FindCabin,2.f,true);
+    FindCabin();
+}
+
+
+bool UFishingCabinShiftSubsystem::ShouldCreateSubsystem(UObject* Outer) const
+{
+    return Super::ShouldCreateSubsystem(Outer) && ForestVillageMap::Is(Cast<UWorld>(Outer));
+}
+bool UFishingCabinShiftSubsystem::DoesSupportWorldType(EWorldType::Type Type) const
+{
+    return Type==EWorldType::Game || Type==EWorldType::PIE;
+}
+void UFishingCabinShiftSubsystem::OnWorldBeginPlay(UWorld& World)
+{
+    Super::OnWorldBeginPlay(World);
+    if (World.GetNetMode()!=NM_Client)
+        World.GetTimerManager().SetTimer(SpawnTimer,this,&UFishingCabinShiftSubsystem::FindCabin,2.f,true,.35f);
+}
+void UFishingCabinShiftSubsystem::Deinitialize()
+{
+    if (GetWorld()) GetWorld()->GetTimerManager().ClearTimer(SpawnTimer);
+    Super::Deinitialize();
+}
+void UFishingCabinShiftSubsystem::FindCabin()
+{
+    if (Resident.IsValid()) return;
+    UWorld* W=GetWorld();
+    for (TActorIterator<ATemperateHillsWorld> H(W);H;++H)
+    {
+        if (!H->IsForestVillage() || !H->bSurfaceReady || !H->GetVillageSite().bPlaced) continue;
+        if (!H->IsFishingCabinRepaired())
+        {
+            W->GetTimerManager().ClearTimer(SpawnTimer);
+            return;
+        }
+        for (TActorIterator<AFPSWeatherManager> Manager(W);Manager;++Manager)
+        {
+            FActorSpawnParameters Params;
+            Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+            Params.ObjectFlags|=RF_Transient;
+            Params.Owner=*H;
+            if (auto* NPC=W->SpawnActor<AFishingCabinFisher>(FVector(-30486.,52080.,-587.),FRotator(0,116,0),Params))
+            {
+                Resident=NPC;
+                NPC->StartDay(**H,**Manager);
+            }
+            return;
+        }
+    }
+}
+
+AFishingCabinFisher::AFishingCabinFisher()
+{
+    PrimaryActorTick.bCanEverTick=true;
+    bReplicates=true;
+    SetReplicateMovement(false);
+    SetNetCullDistanceSquared(FMath::Square(23000.f));
+    SetNetUpdateFrequency(12.f);
+    SetMinNetUpdateFrequency(1.f);
+    SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Worker")));
+    Body=CreateDefaultSubobject<UFisherBodyMesh>(TEXT("Body"));
+    Head=CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Head"));
+    Clothing=CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Workwear"));
+    Horse=CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Mount"));
+    Body->SetupAttachment(RootComponent);
+    Head->SetupAttachment(Body);
+    Clothing->SetupAttachment(Body);
+    Horse->SetupAttachment(RootComponent);
+    Horse->SetAbsolute(true,true,true);
+    Body->SetRelativeLocationAndRotation(FVector(0.,0.,-85.2),FRotator(0.,-90.,0.));
+    for (auto* Part:{Body.Get(),Head.Get(),Clothing.Get(),Horse.Get()})
+    {
+        Part->SetCanEverAffectNavigation(false);
+        Part->SetGenerateOverlapEvents(false);
+        Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Part->PrimaryComponentTick.bStartWithTickEnabled=false;
+        Part->SetVisibility(false);
+    }
+    Fishing=CreateDefaultSubobject<UFishingComponent>(TEXT("Angling"));
+    Fishing->SetIsReplicated(false);
+    Fishing->PrimaryComponentTick.bStartWithTickEnabled=false;
+}
+void AFishingCabinFisher::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME_CONDITION(AFishingCabinFisher,HorseId,COND_InitialOnly);
+    DOREPLIFETIME(AFishingCabinFisher,Travel);
+}
+double AFishingCabinFisher::Clock() const
+{
+    if (const auto* GS=GetWorld()->GetGameState()) return GS->GetServerWorldTimeSeconds();
+    return GetWorld()->GetTimeSeconds();
+}
+void AFishingCabinFisher::StartDay(ATemperateHillsWorld& H,AFPSWeatherManager& W)
+{
+    Hills=&H;
+    Weather=&W;
+    FRandomStream R((H.PlaythroughSeed ? H.PlaythroughSeed : H.Seed)^0x46495348);
+    const uint32 A=R.GetUnsignedInt(), B=R.GetUnsignedInt(), C=R.GetUnsignedInt();
+    HorseId=FGuid(0x46434142,A,B,C);
+    Fishing->SetComponentTickEnabled(false);
+    Schedule();
+    ApplyTransforms(0.f);
+}
+void AFishingCabinFisher::OnRep_Travel()
+{
+    bSnap|=bFirstFrame || FVector::DistSquared(Travel.Feet,SmoothedFeet)>FMath::Square(380.);
+    bFirstFrame=false;
+    Fishing->SetComponentTickEnabled(false);
+    if (bSnap) ApplyTransforms(0.f);
+    // Wake immediately when a stationary distant proxy starts to move.
+    if (!bClose && Travel.Task!=EFisherTask::Fishing && Travel.Task!=EFisherTask::Rest)
+        SetActorTickInterval(.075f);
+}
+void AFishingCabinFisher::Tick(float Dt)
+{
+    Super::Tick(Dt);
+    if (HasAuthority())
+    {
+        if (!Hills.IsValid() || !Hills->IsFishingCabinRepaired() || !Weather.IsValid()) { Destroy(); return; }
+        // Near a listen host cosmetics run at display rate. Stationary work needs only
+        // a periodic clock check, with full-rate movement through each phase boundary.
+        const double Now=Clock();
+        const bool Stationary=Travel.Task==EFisherTask::Fishing || Travel.Task==EFisherTask::Rest;
+        if (!Stationary || Now>=NextSchedule || Now-Travel.Since>=Travel.Duration-.5)
+        {
+            NextSchedule=Now+.25;
+            Schedule();
+            WorkDoors();
+            DeliverCatch();
+        }
+    }
+    if (bFirstFrame) return;
+    ApplyTransforms(Dt);
+    const bool bDedicated = !GetWorld() || GetNetMode()==NM_DedicatedServer || IsRunningDedicatedServer()
+        || (GetWorld()->GetGameInstance() && GetWorld()->GetGameInstance()->IsDedicatedServerInstance());
+    if (!bDedicated) Present(Dt);
+    const bool bStatic=Travel.Task==EFisherTask::Fishing || Travel.Task==EFisherTask::Rest;
+    const float Step=bClose ? 0.f : bStatic ? .5f : .075f;
+    if (GetActorTickInterval()!=Step) SetActorTickInterval(Step);
+}
+void AFishingCabinFisher::ApplyTransforms(float Dt)
+{
+    const FRotator Aim(0.,FRotator::DecompressAxisFromShort(Travel.Facing),0.);
+    const FRotator Course(Travel.Grade*.25f,FRotator::DecompressAxisFromShort(Travel.HorseFacing),Travel.Bank*.25f);
+    const bool Direct=bSnap || HasAuthority() || !bClose;
+    SmoothedFeet=Direct ? FVector(Travel.Feet):FMath::VInterpTo(SmoothedFeet,FVector(Travel.Feet),Dt,14.f);
+    SmoothedHooves=Direct ? FVector(Travel.Hooves):FMath::VInterpTo(SmoothedHooves,FVector(Travel.Hooves),Dt,14.f);
+    BodyHeading=(bSnap || !bClose) ? Aim:FMath::RInterpTo(BodyHeading,Aim,Dt,12.f);
+    MountHeading=(bSnap || !bClose) ? Course:FMath::RInterpTo(MountHeading,Course,Dt,14.f);
+    SetActorLocationAndRotation(SmoothedFeet+FVector(0.,0.,88.),BodyHeading);
+    bSnap=false;
+}
+void AFishingCabinFisher::EndPlay(const EEndPlayReason::Type Reason)
+{
+    if (HasAuthority() && Reason==EEndPlayReason::Destroyed) ReleaseDoors(true);
+    ReleaseViews();
+    Super::EndPlay(Reason);
+}
+
+void AFishingCabinFisher::WorkDoors()
+{
+    using E=EFisherTask;
+    const E Task=Travel.Task;
+    const bool Cabin=(Task==E::LeaveCabin || Task==E::EnterCabin);
+    if (Cabin || Task==E::EnterInn || Task==E::LeaveInn)
+    {
+        const double Now=Clock();
+        if (Now>=NextDoorProbe)
+        {
+            NextDoorProbe=Now+.95;
+            Doors.Reset();
+            const FVector Entry=Inn.TransformPosition(FVector(0.,-427.,0.));
+            for (TActorIterator<AColdSteelDoubleDoor> It(GetWorld());It;++It)
+            {
+                if (!It->IsRepairAvailable()) continue;
+                const FVector Door=It->GetActorLocation();
+                if (FVector::DistSquared2D(Door,Entry)<FMath::Square(185.) ||
+                    FVector::DistSquared2D(Door,FVector(-29750.,50570.,-615.))<FMath::Square(355.))
+                    Doors.Add(*It);
+            }
+        }
+        for (const auto& Weak:Doors)
+        {
+            auto* Door=Weak.Get();
+            if (!Door || !Door->IsRepairAvailable()) continue;
+            const FTransform Frame=Door->GetActorTransform();
+            const FVector Local=Frame.InverseTransformPosition(Travel.Feet);
+            if (FMath::Abs(Local.Y)>145. || FMath::Abs(Local.X)>245.) continue;
+            const float Dir=Frame.InverseTransformVectorNoScale(FRotator(0.,FRotator::DecompressAxisFromShort(Travel.Facing),0.).Vector()).X>=0. ? 1.f:-1.f;
+            if (Local.X*Dir>35.) continue;
+            if (!Door->IsWindowOpen() && Door->SetDoorOpenAuto(true,Dir,true)) OwnedDoors.AddUnique(Weak);
+            if (!Door->IsDoorSwingClear() && Local.X*Dir>-112. && Local.X*Dir<=0.)
+            {
+                HeldAtDoor+=FMath::Min(.15,(112.+Local.X*Dir)/FMath::Max(1.f,Travel.Speed));
+                Travel.Feet=Frame.TransformPosition(FVector(-112.*Dir,Local.Y,Local.Z));
+                Travel.Speed=0.f;
+            }
+        }
+    }
+    if (OwnedDoors.Num() && Clock()>=NextReleaseProbe)
+    {
+        NextReleaseProbe=Clock()+.25;
+        ReleaseDoors(false);
+    }
+}
+void AFishingCabinFisher::ReleaseDoors(bool bEnd)
+{
+    for (int32 i=OwnedDoors.Num()-1;i>=0;--i)
+    {
+        auto* D=OwnedDoors[i].Get();
+        if (!D || !D->IsWindowOpen()) { OwnedDoors.RemoveAtSwap(i); continue; }
+        const FVector P=D->GetActorLocation();
+        if (!bEnd && FVector::DistSquared2D(P,Travel.Feet)<FMath::Square(257.)) continue;
+        bool Occupied=false;
+        for (auto It=GetWorld()->GetPlayerControllerIterator(); It; ++It)
+        {
+            auto* PC=It->Get();
+            if (PC && PC->GetPawn() && FVector::DistSquared2D(PC->GetPawn()->GetActorLocation(),P)<FMath::Square(220.))
+            { Occupied=true; break; }
+        }
+        auto Passing=[&]<typename T>()
+        {
+            for (TActorIterator<T> It(GetWorld());It;++It)
+                if (FVector::DistSquared2D(It->GetActorLocation(),P)<FMath::Square(220.)) return true;
+            return false;
+        };
+        Occupied=Occupied || Passing.operator()<ALumberMillWorker>() || Passing.operator()<AQuarryWorker>() ||
+            Passing.operator()<AIronMineWorker>() || Passing.operator()<AWitchHutResearcher>() || Passing.operator()<AHunterLodgeNpc>();
+        if (!Occupied && D->SetDoorOpenAuto(false,1.f,true)) OwnedDoors.RemoveAtSwap(i);
+    }
+}

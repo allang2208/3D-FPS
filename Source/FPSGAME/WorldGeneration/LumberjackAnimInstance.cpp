@@ -3,6 +3,9 @@
 #include "Animation/AnimInstanceProxy.h"
 #include "Animation/AnimSequence.h"
 #include "AnimationRuntime.h"
+#include "OutpostArmClearance.h"
+#include "Engine/World.h"
+#include "GameFramework/GameStateBase.h"
 
 struct FLumberjackAnimProxy final : public FAnimInstanceProxy
 {
@@ -29,6 +32,7 @@ struct FLumberjackAnimProxy final : public FAnimInstanceProxy
     float RateScale = 1.f;
     float ExplicitTimeSec = -1.f;
     float OutNormalizedPhase = 0.f;
+    double Elapsed = -1.;
 
     UAnimSequence* ResolveClip(ELumberjackAnimState State) const
     {
@@ -83,7 +87,17 @@ struct FLumberjackAnimProxy final : public FAnimInstanceProxy
         SpeedCmPerSec = Owner->MoveSpeedCmPerSec;
         RateScale = FMath::Clamp(Owner->ActionRateScale, 0.5f, 1.5f);
         ExplicitTimeSec = Owner->ExplicitTimeSec;
-        Owner->ActiveNormalizedPhase = OutNormalizedPhase;
+        Elapsed = -1.;
+        if (Owner->bUseServerClock)
+        {
+            if (const UWorld* World = Owner->GetWorld())
+            {
+                const AGameStateBase* GS = World->GetGameState();
+                const double Now = GS ? GS->GetServerWorldTimeSeconds() : World->GetTimeSeconds();
+                Elapsed = FMath::Max(0., Now - Owner->MotionStartServerTime);
+            }
+        }
+        else Owner->ActiveNormalizedPhase = OutNormalizedPhase;
     }
 
     virtual void Update(float DeltaSeconds) override
@@ -91,8 +105,13 @@ struct FLumberjackAnimProxy final : public FAnimInstanceProxy
         const float Dt = FMath::Clamp(DeltaSeconds, 0.f, 0.25f);
         if (DesiredState != ActiveState)
         {
-            PrevState = ActiveState;
-            PrevTime = ActiveTime;
+            // Replication may skip the brief braking pose. Keep a long stride
+            // out of the stump when the remote worker equips a tool at the dock.
+            const bool bMissedBrake = ActiveState == ELumberjackAnimState::Walk &&
+                (DesiredState == ELumberjackAnimState::SplitLog || DesiredState == ELumberjackAnimState::ChopTree ||
+                 DesiredState == ELumberjackAnimState::SawLog);
+            PrevState = bMissedBrake ? ELumberjackAnimState::Idle : ActiveState;
+            PrevTime = bMissedBrake ? 0.f : ActiveTime;
             ActiveState = DesiredState;
             ActiveTime = IsLocomotionState(ActiveState) ? ActiveTime : 0.f;
             BlendAlpha = 0.f;
@@ -107,8 +126,13 @@ struct FLumberjackAnimProxy final : public FAnimInstanceProxy
             {
                 const auto& Timing = (State == ELumberjackAnimState::CarryLogWalk) ? CarryStride : WalkStride;
                 const float StrideDist = FMath::Max(60.f, Timing.Distance(165.f));
-                StrideCycles = FMath::Fmod(StrideCycles + (FMath::Max(SpeedCmPerSec, 35.f) * Dt) / StrideDist, 10000.f);
-                InOutTime = Timing.Sample(StrideCycles);
+                const float TravelRate = FMath::Max(SpeedCmPerSec, 35.f) / StrideDist;
+                if (Elapsed >= 0. && State == ActiveState)
+                    StrideCycles = float(FMath::Fmod(Elapsed * TravelRate, 10000.));
+                else if (Elapsed < 0.) StrideCycles = FMath::Fmod(StrideCycles + TravelRate * Dt, 10000.f);
+                // A fading walk cannot advance the new carry cycle a second time.
+                if (State == ActiveState || Elapsed < 0.) InOutTime = Timing.Sample(StrideCycles);
+                else InOutTime = FMath::Fmod(InOutTime + Dt * TravelRate * Timing.Duration(), Len);
             }
             else if (IsOneShotTransferState(State))
             {
@@ -119,7 +143,9 @@ struct FLumberjackAnimProxy final : public FAnimInstanceProxy
             else
             {
                 const float Rate = (State == ELumberjackAnimState::Idle || State == ELumberjackAnimState::DriveWagon || State == ELumberjackAnimState::SitTavern) ? 1.f : RateScale;
-                InOutTime = FMath::Fmod(InOutTime + Dt * Rate, Len);
+                InOutTime = (State == ActiveState && Elapsed >= 0.)
+                    ? float(FMath::Fmod(Elapsed * Rate, double(Len)))
+                    : FMath::Fmod(InOutTime + Dt * Rate, Len);
                 if (InOutTime < 0.f) InOutTime += Len;
             }
         };
@@ -175,6 +201,12 @@ struct FLumberjackAnimProxy final : public FAnimInstanceProxy
                 Output.Pose.MoveBonesFrom(BlendedPose);
                 Output.Curve.MoveFrom(BlendedCurve);
                 Output.CustomAttributes.MoveFrom(BlendedAttrs);
+                const auto UsesTool=[](ELumberjackAnimState S)
+                {
+                    return S>ELumberjackAnimState::Walk && S<ELumberjackAnimState::DriveWagon;
+                };
+                if (Elapsed>=0. && (UsesTool(ActiveState) || UsesTool(PrevState)))
+                    OutpostArmClearance::Apply(Output.Pose,SmoothAlpha);
             }
         }
         return true;
@@ -197,4 +229,15 @@ FAnimInstanceProxy* ULumberjackAnimInstance::CreateAnimInstanceProxy()
 void ULumberjackAnimInstance::DestroyAnimInstanceProxy(FAnimInstanceProxy* InProxy)
 {
     delete static_cast<FLumberjackAnimProxy*>(InProxy);
+}
+
+
+void ULumberjackAnimInstance::NativePostEvaluateAnimation()
+{
+    Super::NativePostEvaluateAnimation();
+    if (!bUseServerClock) return;
+    const auto& Proxy = GetProxyOnGameThread<FLumberjackAnimProxy>();
+    ActiveNormalizedPhase = Proxy.OutNormalizedPhase;
+    EvaluatedState = Proxy.ActiveState;
+    bGripReady = Proxy.BlendAlpha >= .999f && Proxy.ResolveClip(Proxy.ActiveState) != IdleClip;
 }

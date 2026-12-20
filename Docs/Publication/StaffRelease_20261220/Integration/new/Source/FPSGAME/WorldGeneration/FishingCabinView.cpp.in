@@ -1,0 +1,243 @@
+#include "FishingCabinFisher.h"
+#include "FPSWorkerHeadAppearance.h"
+#include "OutpostSiteFit.h"
+#include "../Fishing/FishingComponent.h"
+#include "../Movement/StableManeComponent.h"
+#include "../Movement/StableHorseAppearance.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Animation/AnimSequence.h"
+#include "Engine/AssetManager.h"
+#include "Engine/StreamableManager.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "Materials/MaterialInterface.h"
+
+namespace FCabinView
+{
+    enum Asset { Idle, Walk, Sit, MountL, DownL, MountR, DownR, Park, Step, Run, Rig, Outfit, Folded, Warhorse, Coat, Count };
+    static FSoftObjectPath Path(int32 Index)
+    {
+        static const TCHAR* Names[]={
+            TEXT("A_WF2_Idle"),TEXT("A_WF2_Walk"),TEXT("A_WF2_SitTavern"),
+            TEXT("A_Jason_Mount_L"),TEXT("A_Jason_Dismount_L"),TEXT("A_Jason_Mount_R"),TEXT("A_Jason_Dismount_R"),
+            TEXT("A_Warhorse_Idle"),TEXT("A_Warhorse_Walk"),TEXT("A_Warhorse_Canter"),TEXT("SK_WF2_Forearms"),
+            TEXT("SK_FC_Fisher"),TEXT("SK_FC_FisherTravel"),TEXT("SK_StableWarhorse"),TEXT("M_Warhorse_Coat")};
+        FString Root;
+        if (Index<=Sit || Index==Rig) Root=TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/");
+        else if (Index==Outfit || Index==Folded) Root=TEXT("/Game/ForestPathStudy/VillageRegion/FishingCabin/Fisher/");
+        else
+        {
+            Root=TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/");
+            if (Index<=DownR) Root+=TEXT("RiderTransferR18/");
+            else if (Index<=Run) Root+=TEXT("Animations/");
+            else if (Index==Coat) Root+=TEXT("AppearanceR30/");
+        }
+        return FSoftObjectPath(Root+Names[Index]+TEXT(".")+Names[Index]);
+    }
+    bool Mounted(EFisherTask T)
+    {
+        using E=EFisherTask;
+        return T==E::RideToInn || T==E::RideHome || T==E::TurnOut || T==E::TurnHome;
+    }
+    bool Transfer(EFisherTask T)
+    {
+        using E=EFisherTask;
+        return T==E::MountHome || T==E::MountInn || T==E::DismountHome || T==E::DismountInn;
+    }
+}
+void AFishingCabinFisher::StartLoad()
+{
+    TArray<FSoftObjectPath> Paths;
+    for (int32 I=0;I<FCabinView::Count;++I) Paths.Add(FCabinView::Path(I));
+    FPSWorkerHeadAppearance::GatherWorkerRoleHeadAssetPaths(FPSWorkerHeadAppearance::EWorkerSite::FishingCabin,0,Paths);
+    UFishingComponent::GatherFisherVisuals(Paths);
+    Residency=UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths);
+    NextLoad=Clock()+4.;
+}
+
+void AFishingCabinFisher::Bind()
+{
+    using namespace FCabinView;
+    for (int32 I=0;I<Count;++I)
+    {
+        if (Path(I).ResolveObject()) continue;
+        UE_LOG(LogTemp,Warning,TEXT("Fishing cabin missing %s"),*Path(I).ToString());
+        Residency.Reset();
+        NextLoad=Clock()+30.;
+        return;
+    }
+    for (int32 I=0;I<Rig;++I) Clips.Add(CastChecked<UAnimSequence>(Path(I).ResolveObject()));
+    auto Skin=[](int32 I){return CastChecked<USkeletalMesh>(Path(I).ResolveObject());};
+    DockClothes=Skin(Outfit);
+    RidingClothes=Skin(Folded);
+    Body->SetSkeletalMeshAsset(Skin(Rig));
+    OutpostSite::MaskUnderClothes(Body,Skin(Rig));
+    Horse->SetSkeletalMeshAsset(Skin(Warhorse));
+    Horse->SetMaterial(0,CastChecked<UMaterialInterface>(Path(Coat).ResolveObject()));
+    Horse->AddTickPrerequisiteActor(this);
+    Body->AddTickPrerequisiteActor(this);
+    Body->AddTickPrerequisiteComponent(Horse);
+    for (auto* Mesh:{Horse.Get(),Body.Get()})
+    {
+        Mesh->SetAnimInstanceClass(UFisherPose::StaticClass());
+        Mesh->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+        Mesh->SetComponentTickEnabled(true);
+    }
+    const auto Style=FStableHorseAppearance::FromId(HorseId);
+    Mane=NewObject<UStableManeComponent>(this);
+    Mane->SetupAttachment(Horse);
+    Mane->RegisterComponent();
+    Mane->SetHairStyle(uint8(Style.Mane));
+    Style.ApplyPigment(*Horse,*Mane);
+    if (auto* Anim=Cast<UFisherPose>(Horse->GetAnimInstance())) Anim->ConfigureTail(Style.TailLength,Style.TailWidth,Style.TailSweepCm);
+    SaddleHandle=Horse->RegisterOnBoneTransformsFinalizedDelegate(
+        FOnBoneTransformsFinalizedMultiCast::FDelegate::CreateUObject(this,&AFishingCabinFisher::PlaceRider));
+    FPSWorkerHeadAppearance::ApplyWorkerHead(this,Body,Head,Grooms,FPSWorkerHeadAppearance::EWorkerSite::FishingCabin,0,19000.f);
+    bResident=true;
+}
+
+void AFishingCabinFisher::ReleaseViews()
+{
+    Residency.Reset();
+    if (!bResident) return;
+    bResident=false;
+    bClose=false;
+    Fishing->StopResidentFishing(true);
+    if (SaddleHandle.IsValid())
+    {
+        Horse->UnregisterOnBoneTransformsFinalizedDelegate(SaddleHandle);
+        SaddleHandle.Reset();
+    }
+    FPSWorkerHeadAppearance::ReleaseWorkerHead(Head,Grooms);
+    if (Mane) {Mane->DestroyComponent();Mane=nullptr;}
+    Clothing->SetLeaderPoseComponent(nullptr);
+    for (auto* Mesh:{Clothing.Get(),Horse.Get(),Body.Get()})
+    {
+        Mesh->SetVisibility(false);
+        Mesh->SetComponentTickEnabled(false);
+        Mesh->SetAnimInstanceClass(nullptr);
+        Mesh->EmptyOverrideMaterials();
+        Mesh->SetSkeletalMeshAsset(nullptr);
+    }
+    Clips.Reset();
+    DockClothes=nullptr;
+    RidingClothes=nullptr;
+}
+
+void AFishingCabinFisher::Present(float Dt)
+{
+    using E=EFisherTask;
+    using namespace FCabinView;
+    const double Now=Clock();
+    if (Now>=NextPresence)
+    {
+        using namespace FPSWorkerHeadAppearance;
+        NextPresence=Now+.28;
+        double Distance=1.e10;
+        for (auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
+        {
+            auto* PC=It->Get();
+            if (!PC || !PC->IsLocalController() || !PC->GetViewTarget()) continue;
+            FVector Camera;
+            FRotator View;
+            PC->GetPlayerViewPoint(Camera,View);
+            Distance=FMath::Min(Distance,FMath::Min(FVector::Distance(Camera,SmoothedFeet),FVector::Distance(Camera,SmoothedHooves)));
+        }
+        const auto Action=EvaluateOutpostResidency(Now,Distance,true,bResident,false,false,LastVisible);
+        if (Action==EOutpostVisualAction::Release) {ReleaseViews();return;}
+        const bool Show=Action==EOutpostVisualAction::KeepOrHydrate;
+        if ((Show || Action==EOutpostVisualAction::PreloadOnly) && !Residency && Now>=NextLoad) StartLoad();
+        if (Show && !bResident && Residency && Residency->HasLoadCompleted()) Bind();
+        if (bResident && Show!=bClose)
+        {
+            bClose=Show;
+            for (auto* Part:{Body.Get(),Horse.Get(),Head.Get()}) Part->SetComponentTickEnabled(Show);
+            Body->SetVisibility(Show,true);
+            Horse->SetVisibility(Show,true);
+            SetWorkerHeadVisibility(Head,Grooms,Show,Show && Distance<4800.);
+            if (!Show) Fishing->StopResidentFishing(false);
+        }
+        if (bResident)
+        {
+            UpdateWorkerHeadDetail(Head,Grooms,float(Distance),true,bClose);
+            // Keep the rider and saddle on the same frame at close range and throughout transfers.
+            const bool Detailed=Distance<3600. || Transfer(Travel.Task);
+            for (auto* Part:{Body.Get(),Horse.Get()})
+            {
+                Part->bEnableUpdateRateOptimizations=!Detailed;
+                Part->VisibilityBasedAnimTickOption=Detailed
+                    ? EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones
+                    : EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
+            }
+            for (auto* Part:{Body.Get(),Clothing.Get(),Horse.Get()}) Part->SetVisibleInRayTracing(Show && Distance<4800.);
+        }
+    }
+    if (!bResident || !bClose) return;
+    const auto Task=Travel.Task;
+    const bool Dock=Task==E::Fishing || Task==E::Pack;
+    USkeletalMesh* OutfitNow=Dock ? DockClothes.Get():RidingClothes.Get();
+    if (Clothing->GetSkeletalMeshAsset()!=OutfitNow)
+    {
+        Clothing->SetSkeletalMeshAsset(OutfitNow);
+        Clothing->SetLeaderPoseComponent(Body,true);
+        Clothing->SetVisibility(true);
+    }
+    Horse->SetWorldLocationAndRotation(SmoothedHooves,MountHeading.Quaternion()*FRotator(0.,-90.,0.).Quaternion());
+    const double Age=FMath::Max(0.,Now-Travel.Since);
+    const float U=FMath::Clamp(float(Age/FMath::Max(.001f,Travel.Duration)),0.f,1.f);
+    const bool Ride=Mounted(Task);
+    const bool Transit=Transfer(Task);
+    const bool WalkNow=!Ride && !Transit && Travel.Speed>1.f;
+    const bool Homeward=Task==E::RideHome || Task==E::TurnHome || Task==E::TurnOut;
+    int32 RiderClip=WalkNow ? Walk : Travel.bSeated ? Sit : Idle;
+    if (Ride) RiderClip=Homeward ? MountL:MountR;
+    if (Transit) RiderClip=Task==E::MountHome ? MountR : Task==E::MountInn ? MountL : Task==E::DismountHome ? DownR:DownL;
+    const int32 Gait=Ride ? (Travel.Speed>315.f ? Run:Step) : Park;
+    auto Loop=[&](int32 I,double Seconds){return float(FMath::Fmod(Seconds,FMath::Max(.01,double(Clips[I]->GetPlayLength()))));};
+    if (auto* Anim=Cast<UFisherPose>(Body->GetAnimInstance()))
+    {
+        const float At=(Ride || Transit) ? (Ride ? 1.f:U)*Clips[RiderClip]->GetPlayLength() : Loop(RiderClip,Age);
+        Anim->Select(Clips[RiderClip],At,Travel.bSeated || Task==E::LeaveInn ? .55f:.20f);
+    }
+    if (auto* Anim=Cast<UFisherPose>(Horse->GetAnimInstance()))
+    {
+        // Integrate the acceleration ramp instead of multiplying global time by instantaneous speed.
+        const double Ramp=FMath::Min(3.5,double(Travel.Duration)*.25);
+        const double Front=FMath::Min(Age,Ramp);
+        const double Back=FMath::Max(0.,Age-Travel.Duration+Ramp);
+        const double Dist=516.*(Age-Front+.5*(Front*Front-Back*Back)/FMath::Max(.01,Ramp));
+        const double GaitTime=Ride && Task!=E::TurnHome && Task!=E::TurnOut ? Dist/(Gait==Run ? 516.:155.):Now;
+        Anim->Select(Clips[Gait],Loop(Gait,GaitTime),.26f);
+    }
+    BlendSeat=Ride ? 1.f : (Task==E::DismountHome || Task==E::DismountInn) ? 1.f-U:U;
+    if (!Ride && !Transit) Body->SetRelativeLocationAndRotation(FVector(0.,0.,-85.2),FRotator(0.,-90.,0.));
+    else PlaceRider();
+    if (Dock)
+    {
+        // Always enter work with an empty hook. Wait in Ready if the remaining shift is shorter than a full cast.
+        const double FullCycles=32.*FMath::FloorToDouble(Travel.Duration/32.);
+        const double At=Task==E::Pack ? 32.+Age:FMath::Min(Age,FullCycles);
+        Fishing->UpdateResidentFishing(Body,Dt,At,Task==E::Pack ? FMath::Min(1.f,U*2.25f):0.f);
+    }
+    else Fishing->StopResidentFishing(false);
+    if (Mane) Mane->UpdateMotion(Dt);
+}
+
+void AFishingCabinFisher::PlaceRider()
+{
+    using E=EFisherTask;
+    const auto Task=Travel.Task;
+    if (!bResident || !bClose || (!FCabinView::Mounted(Task) && !FCabinView::Transfer(Task))) return;
+    const bool Right=Task==E::MountHome || Task==E::DismountHome;
+    const auto Tilt=MountHeading.Quaternion();
+    const FVector Up=Tilt.GetUpVector(), Ahead=Tilt.GetForwardVector();
+    const FVector Seat=Horse->GetSocketLocation(TEXT("saddle_socket"))+2.5*Ahead+9.*Up;
+    const FVector Over=Seat+Tilt.GetRightVector()*(Right ? 34.:-34.)+Ahead*4.+Up*13.;
+    const float P=BlendSeat;
+    const float Rise=FMath::SmoothStep(.28f,.60f,P);
+    const float Across=FMath::SmoothStep(.54f,.96f,P);
+    const FVector Base=SmoothedFeet+FVector(0.,0.,2.8);
+    const FVector Origin=FMath::Lerp(FMath::Lerp(Base,Over-Up*96.,Rise),Seat-Up*96.,Across);
+    const auto Rot=FQuat::Slerp(BodyHeading.Quaternion(),Tilt,FMath::SmoothStep(.30f,.81f,P)).GetNormalized();
+    Body->SetWorldLocationAndRotation(Origin,Rot*FRotator(0.,-90.,0.).Quaternion());
+}

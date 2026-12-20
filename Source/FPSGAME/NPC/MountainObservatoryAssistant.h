@@ -5,9 +5,11 @@
 #include "ObservatoryScientistAnimInstance.h"
 #include "MountainObservatoryAssistant.generated.h"
 
+class UStaticMeshComponent;
 class UCapsuleComponent;
 class UGroomComponent;
 class USkeletalMeshComponent;
+struct FStreamableHandle;
 
 UENUM()
 enum class EObservatoryAssistantRole : uint8
@@ -51,29 +53,45 @@ public:
     }
 
     void SetResearchAnim(EScientistResearchAnim InAnim, bool bForceNextSeq = false);
-    EScientistResearchAnim GetResearchAnim() const { return static_cast<EScientistResearchAnim>(ReplicatedResearchAnim); }
+    EScientistResearchAnim GetResearchAnim() const { return Playback.State(); }
 
     USkeletalMeshComponent* GetBodyMesh() const { return BodyMesh; }
     USkeletalMeshComponent* GetHeadMesh() const { return HeadMesh; }
+#if WITH_EDITOR
+    bool IsTrackingBook() const { return BookPoseHandle.IsValid(); }
+#endif
 
 private:
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> FieldBook;
+    FDelegateHandle BookPoseHandle;
+    bool bBookInRange = false;
+    void UpdateBookBinding();
+    void UpdateBookPose();
     UPROPERTY(VisibleAnywhere) TObjectPtr<UCapsuleComponent> Capsule;
     UPROPERTY(VisibleAnywhere) TObjectPtr<USkeletalMeshComponent> BodyMesh;
     UPROPERTY(VisibleAnywhere) TObjectPtr<USkeletalMeshComponent> HeadMesh;
     UPROPERTY(Transient) TArray<TObjectPtr<UGroomComponent>> HeadGrooms;
 
     UPROPERTY(ReplicatedUsing=OnRep_AssistantRole) uint8 ReplicatedRole = 0;
-    UPROPERTY(ReplicatedUsing=OnRep_ResearchAnim) uint8 ReplicatedResearchAnim = 0;
-    UPROPERTY(ReplicatedUsing=OnRep_ResearchAnim) uint8 ReplicatedAnimSeq = 0;
+    UPROPERTY(ReplicatedUsing=OnRep_ResearchAnim) FObservatoryPlayback Playback;
+    FTimerHandle SleepPoseTimer;
+    void CommitSleepPose();
 
     UFUNCTION() void OnRep_AssistantRole();
     UFUNCTION() void OnRep_ResearchAnim();
 
     TWeakObjectPtr<UObservatoryScientistAnimInstance> AssistantAnim;
+    TSharedPtr<FStreamableHandle> VisualLoadHandle;
+    FTimerHandle HeadDetailTimer;
     bool bAppearanceApplied = false;
     uint8 AppliedRole = 0xFF;
+    uint8 PreloadedRole = 0xFF;
+    double LastVisualNeededAt = -1.0;
 
     void ClearHeadGrooms();
+    void EnsureVisualPreload();
     void ApplyAppearance();
+    void ReleaseAppearance();
+    void UpdateHeadDetail();
     void PushAnimState(bool bSnapImmediate);
 };

@@ -15,12 +15,11 @@ struct FStreamableHandle;
  * (SK_Obs_Scientist + UObservatoryScientistAnimInstance):
  *
  * - Before rescue: trapped inside the 3F Glass-Dome Telescope Chamber behind the locked 3F door.
- * - After rescue: permanently stationed in the 2F Astronomer's Study day & night (never commutes to
- *   the village at dusk), randomly cycling calm scholarly research animations and passively yielding
- *   daily souls via UObservatoryScientistQuestSubsystem.
+ * - After rescue: follows the study / dome schedule while visitors are present.
+ *   Daily soul income runs independently of the AI in UObservatoryScientistQuestSubsystem.
  * - Dedicated-server safe: skips skeletal mesh & animation loading on NM_DedicatedServer.
  * - Zero ray-tracing cost (bVisibleInRayTracing = false), URO + OnlyTickPoseWhenRendered.
- * - Smoothly turns toward conversing player with planted-foot IK + FResidentGaze, then returns to 2F study.
+ * - Smoothly turns toward conversing player with planted-foot IK + FResidentGaze, then resumes work.
  */
 UCLASS()
 class FPSGAME_API AMountainObservatoryScientist : public AActor
@@ -33,6 +32,8 @@ public:
     static constexpr float CapsuleHalfHeight = 89.f;
     static constexpr float CapsuleRadius = 30.f;
 
+    virtual void OnRep_ReplicatedMovement() override;
+    virtual void Tick(float DeltaSeconds) override;
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -44,22 +45,31 @@ public:
     bool IsStationedInStudy2F() const { return bStationedInStudy2F; }
 
     void SetResearchAnim(EScientistResearchAnim InAnim, bool bForceNextSeq = false);
-    EScientistResearchAnim GetResearchAnim() const { return static_cast<EScientistResearchAnim>(ReplicatedResearchAnim); }
+    EScientistResearchAnim GetResearchAnim() const { return Playback.State(); }
 
+    void ResumeResearchPose() { if(Playback.bSleeping) SetResearchAnim(Playback.Pose); }
+    void SetConversationParticipant(APlayerController* PC, bool bTalking);
+    bool HasConversation();
     void SetLocalConversation(APlayerController* Viewer);
     USkeletalMeshComponent* GetBodyMesh() const { return BodyMesh; }
 
 private:
+#if WITH_EDITOR
+    friend struct FObservatoryRouteCheck;
+#endif
+    UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> VisualPivot;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UCapsuleComponent> Capsule;
     UPROPERTY(VisibleAnywhere) TObjectPtr<USkeletalMeshComponent> BodyMesh;
 
     UPROPERTY(Replicated) bool bRescued = false;
     UPROPERTY(Replicated) bool bStationedInStudy2F = false;
-    UPROPERTY(ReplicatedUsing=OnRep_ResearchAnim) uint8 ReplicatedResearchAnim = 0;
-    UPROPERTY(ReplicatedUsing=OnRep_ResearchAnim) uint8 ReplicatedAnimSeq = 0;
+    UPROPERTY(ReplicatedUsing=OnRep_ResearchAnim) FObservatoryPlayback Playback;
+    FTimerHandle SleepPoseTimer;
+    void CommitSleepPose();
 
     UFUNCTION() void OnRep_ResearchAnim();
 
+    TSet<TWeakObjectPtr<APlayerController>> Talkers;
     TWeakObjectPtr<APlayerController> LocalConversationViewer;
     TWeakObjectPtr<UObservatoryScientistAnimInstance> ScientistAnim;
     TSharedPtr<FStreamableHandle> VisualLoadHandle;

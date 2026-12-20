@@ -148,8 +148,8 @@ namespace ScientistRescueQuest
     // Spacious grounded world spawn points (all verified obstacle-free inside Observatory compound):
     // Plaza HandBrain on North compass rose; 2 FleshHands flanking NE & NW plaza; 2F Witch in center of 2F Study;
     // Before rescue: Scientist trapped inside 3F Glass-Dome Telescope Chamber behind the locked 3F door.
-    // After rescue: Scientist stays permanently in the 2F Astronomer's Study (day & night, no village commute)
-    // conducting random research motions and passively providing daily souls at 18:00.
+    // After rescue: the scientist uses the 2F study by day and the 3F dome at night.
+    // Daily soul settlement runs independently of visitors.
     inline const FVector HandBrainSpawnWorld(-16580.0, 38560.0, 6528.0);
     inline const FVector FleshHand0SpawnWorld(-16180.0, 39120.0, 6528.0);
     inline const FVector FleshHand1SpawnWorld(-16340.0, 37960.0, 6528.0);

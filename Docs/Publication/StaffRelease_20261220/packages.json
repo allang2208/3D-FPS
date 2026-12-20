@@ -1,0 +1,592 @@
+[
+  {
+    "path": "/Game/Building/PotionWorkbench20261015/ManualV5/Meshes/SM_AlchemyManualOpen",
+    "type": "StaticMesh",
+    "sha256": "15a388b06463003b1e56b405f6b0297c877d5f06fae41c0a6925927943a6b2ca"
+  },
+  {
+    "path": "/Game/Characters/ModularOutfit20260924/BarePalmV7/M4/SK_M4_BareArmsV7",
+    "type": "SkeletalMesh",
+    "sha256": "d50f625c7dca6183cf4d399609d371cb065fcc38154fdb104913df7a7d5fa86f"
+  },
+  {
+    "path": "/Game/Characters/ModularOutfit20260924/WorkwearSet20261024/Hat/SK_FieldHat",
+    "type": "SkeletalMesh",
+    "sha256": "9169bde1b2671eb866e3c3f57af79f8c665791683336a297cf572a0075de53c6"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Fish/Animations/AS_FC_RiverTrout_AirLeap",
+    "type": "AnimSequence",
+    "sha256": "120268ed1f455b528695c735398d5db8d7a653e7fec24e1cf7efc3f0a2ff01d1"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Fish/Animations/AS_FC_RiverTrout_BiteNibble",
+    "type": "AnimSequence",
+    "sha256": "e8bac10a62691646901ebec3e8149fb043f80aa8e70eabca82bf576ad23f40a7"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Fish/Animations/AS_FC_RiverTrout_HookHang",
+    "type": "AnimSequence",
+    "sha256": "e2cafb715066842e27a2424fc1fc5479bebe0bbe9ad0270a666a973cb2b5d30d"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Fish/Animations/AS_FC_RiverTrout_HookStruggle",
+    "type": "AnimSequence",
+    "sha256": "350a9751702600c6258cdf131358ca96b2c365ff18ace7930b3914dbacfae1ee"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Fish/Animations/AS_FC_RiverTrout_LandFlop",
+    "type": "AnimSequence",
+    "sha256": "f651599b8b29e86fc8317516ea72423d94151bb406dbc1637e434abb98308843"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Fish/Animations/AS_FC_RiverTrout_SwimFast",
+    "type": "AnimSequence",
+    "sha256": "71e2908cca95964b8e45492fc906d863f3c276817131b236a0e3d72b6849a6d4"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Fish/Animations/AS_FC_RiverTrout_SwimIdle",
+    "type": "AnimSequence",
+    "sha256": "0992c9e2cb3873ccc8ac8dcbaf50c2ffdfd20ace11ba33d2b2b91fec755629a2"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Fish/Animations/AS_FC_RiverTrout_TiredFloat",
+    "type": "AnimSequence",
+    "sha256": "4d45aa04e584b4bec1a3e6dbc339f5398e0cf5c4cfcaa101eb26b0c25474b868"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Fish/SK_FC_RiverTrout",
+    "type": "SkeletalMesh",
+    "sha256": "b0abc881f09882b2623f1f9fcf96b395936d6b5eb00dd8bd9ae39a8abfa5a50c"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Fish/SM_FC_DriedHangingFish",
+    "type": "StaticMesh",
+    "sha256": "5491f7c135423cec162874d4aca3b6a4e425d6b703a1f7d342ae4d6c463a257d"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Fish/SM_FC_FreshTrout_Static",
+    "type": "StaticMesh",
+    "sha256": "639c75f3a35ae0b3ec3eb80b4a05dd7781c6664865dc9d4084597d1d861fcc57"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Fisher/SK_FC_Fisher",
+    "type": "SkeletalMesh",
+    "sha256": "466aa68998ef349b19afcc8e06639ce1a52edba4a1f011eb1147b0c12d85fbb2"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Fisher/SK_FC_FisherTravel",
+    "type": "SkeletalMesh",
+    "sha256": "828de6e9a9b64cfc07ae54743b5b743bf56091721e6665a17426acddfa565d50"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_DoorLeaf_L",
+    "type": "StaticMesh",
+    "sha256": "0c6a9381e59310781501703b7439c7f1f09901cf10e362f97df4334f4a778431"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_DoorLeaf_R",
+    "type": "StaticMesh",
+    "sha256": "769955a7228d30fc76116e658db66fa47d195b3e2f8d405e5f06bf67a8c30e41"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_DoorLeaf_Wild_L",
+    "type": "StaticMesh",
+    "sha256": "825a930bc6b2cf28c1f7956c65e105b0cc6265afe00d670c58b738085edbcda9"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_DoorLeaf_Wild_R",
+    "type": "StaticMesh",
+    "sha256": "4ef6700a4981d775fb6e0e3c60f8a228cbe3d1bb6f70adc7ec40b1f156c0c01c"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_DryingNetFrame",
+    "type": "StaticMesh",
+    "sha256": "dec6aec4b77be32b9180358c18882ebcbca224ad064bf0e51d8efa5fdbad0da2"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_DryingNetFrame_Wild",
+    "type": "StaticMesh",
+    "sha256": "feec0b5a58f960f52a832412bd83bb656400976e8d1a7450da451c0dfc76aaa9"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_FishDryingRack",
+    "type": "StaticMesh",
+    "sha256": "be40b7bc192edb956d900e36a186bf8db1a9cb724289ea500c1589c33fd90902"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_FishDryingRack_Wild",
+    "type": "StaticMesh",
+    "sha256": "61c3fe6313e716bb3a838d744118c669699afd3b7d7daeecdcf5dc2c2d8a86c5"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_FishingCabin",
+    "type": "StaticMesh",
+    "sha256": "66aaf76e2b689cc0182c70625bc232fc1334cfa783d8a361c840387b5c5b9439"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_FishingCabin_Glass",
+    "type": "StaticMesh",
+    "sha256": "04bd810d164d0de6fb967b51c819755398bb47fddbc9fa09fea8873bf65427d2"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_FishingCabin_Wild",
+    "type": "StaticMesh",
+    "sha256": "c4d1327d1135054cfda5790e5ba9ef7dd4b648a9e0197088672171e24f410a1a"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_FishingCabin_Wild_Glass",
+    "type": "StaticMesh",
+    "sha256": "645f35a4252a0de91506cbb181197ba03218ef56353375f2e3835488d2065b61"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Int_AnglerWorkbench",
+    "type": "StaticMesh",
+    "sha256": "41e668d121e2ae17625303b309b2ebd8d27ddac46a3006b38323aa85491f0938"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Int_AnglerWorkbench_Wild",
+    "type": "StaticMesh",
+    "sha256": "33659123328343b9f3d8624715fe18ca9d7b63ce239e10d21ead7f4cf535a43b"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Int_BunkBed",
+    "type": "StaticMesh",
+    "sha256": "49fb3faa77228e372ca84d175148c3b9997c1c2959bf0f25fb45dbead866ef08"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Int_BunkBed_Wild",
+    "type": "StaticMesh",
+    "sha256": "56f95b6fe75e6c9e2a74ec8327dbb62886b5fac356166d884228f94169a696e7"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Int_HearthTableAndBenches",
+    "type": "StaticMesh",
+    "sha256": "b259fb4fa5a81f07d1d7126d470bf01a3ed409d7574c62264b807df948e9e2b1"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Int_HearthTableAndBenches_Wild",
+    "type": "StaticMesh",
+    "sha256": "8bb7f5cc7f431d34932a9ca1345c0752c7241ed9a5e519d420f693b9c75a4ba2"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Int_RodAndGearRack",
+    "type": "StaticMesh",
+    "sha256": "d2f2d695a43579f1c634fc12be84ecd29ad110d01eeb0eb77ca0bdf9fbfebc73"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Int_RodAndGearRack_Wild",
+    "type": "StaticMesh",
+    "sha256": "63272b1f56dd17f81230f503acfb42db00a417b76830318dbae9857f77db6612"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Int_WallCabinetsAndLoft",
+    "type": "StaticMesh",
+    "sha256": "0e347446503bbef26d5941e9c04e081026afeb6f7be3fd785b4daa7cdde4de05"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Int_WallCabinetsAndLoft_Wild",
+    "type": "StaticMesh",
+    "sha256": "1a28501d1da1d37442a2ff110a509a923fd681ff89bf3663fd5fdc766d7f8331"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_LakePier",
+    "type": "StaticMesh",
+    "sha256": "818beb932bd6a5081166e1f62a19ade031d0eb461ac69d8e15c17505fd3f8777"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_LakePier_Glass",
+    "type": "StaticMesh",
+    "sha256": "f101fc30e6d5f75d049df350bfdd9f1b56275c28a8f2c3dd0deb1cad6ff837a7"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_LakePier_Wild",
+    "type": "StaticMesh",
+    "sha256": "b5320c85c60ed13726dd90c520e25b682af94ff39a7e2f5b901f393e193f31fb"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Signpost",
+    "type": "StaticMesh",
+    "sha256": "3ba0dc5cf99776516afffb5cc5086c570315a92fee47d8a03101df2fab5e51a9"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Signpost_Wild",
+    "type": "StaticMesh",
+    "sha256": "95afa492458b03cb2e3b9dbbf00aff07d264a0fe91a3412894fbec8546763d56"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_VerandaBaitBucket",
+    "type": "StaticMesh",
+    "sha256": "e32a0ad4a47e579d3208d92d2ed4f851a5a39b697e22e46a20f1f796174eb8c1"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_VerandaCatchTub",
+    "type": "StaticMesh",
+    "sha256": "3165309bbc7020943cd6f7683a342881546b88dd1dadec91e44c85427e7eace7"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_VerandaMooringRope",
+    "type": "StaticMesh",
+    "sha256": "15173ba2b4259bd47e355b523846fa406a2e4a6a20f2013a44df5ea051bc2f9d"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_VerandaWickerCreel",
+    "type": "StaticMesh",
+    "sha256": "ab33a93b39024d230cefaf71411695ce2324403f53d655a6d9066698d42ad965"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Wild_VerandaDebris",
+    "type": "StaticMesh",
+    "sha256": "e05808449deb45107973763a42b864d1021f7ecdc5cd253f9ad165fa6506d349"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/Arch/SM_LM_ChoppingStumpA",
+    "type": "StaticMesh",
+    "sha256": "00126ecb66bc82ddcf3611a2bfc56ac03438a7f8571e754cd5b787a391a549f5"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/Arch/SM_LM_ChoppingStumpB",
+    "type": "StaticMesh",
+    "sha256": "70b5c86abf857717593edcf1b5cb836fe74473be62832d235cdaded4c509ab6e"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/Arch/SM_LM_SawbuckStation",
+    "type": "StaticMesh",
+    "sha256": "92facb01875ce9b53e60338d623e300188dc2fe0238d2eeeb4286b1690f82f7b"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/Arch/SM_LM_TwoManCrosscutSaw",
+    "type": "StaticMesh",
+    "sha256": "209de6371cfcc5970070617b94bc440c74fe9313b4b4b7f6a432a7426530727b"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/SiteFit/A_Site_CarryLog",
+    "type": "AnimSequence",
+    "sha256": "ef0291d9ef2ed1c83941d042bcea9e93b8e9b42909c44ac6f8ac797af254595e"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/SiteFit/A_Site_CarryStone",
+    "type": "AnimSequence",
+    "sha256": "297add7390f2d7f5f6c806aa5217690a63a38c61952c0be96801544adc48e679"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/SiteFit/A_Site_ChopTree",
+    "type": "AnimSequence",
+    "sha256": "5176ad7ed4a864b8b77e86a5fe4ab93abb7075433b3f8d384f3b921cbf9edc9c"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/SiteFit/A_Site_PickaxeMine",
+    "type": "AnimSequence",
+    "sha256": "ab5f18ad685b5680692b8f9401538bd52b5fec044ab6dcaace1248a69cdc4e61"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/SiteFit/SW_Site_Axe",
+    "type": "SoundWave",
+    "sha256": "0daedbd4e9e7158e6f3a312c08b17384f0329826a1807c038967892e6187582c"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/SiteFit/SW_Site_Pick",
+    "type": "SoundWave",
+    "sha256": "59ed10c0ebd806855acf69c1254f522ad73ce7a24013bd98cd83e9d9b0db6491"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/SiteFit/SW_Site_Pull",
+    "type": "SoundWave",
+    "sha256": "6068866ae68b323d1db96f788e823da341f5b5b6db7a7d08ee676c3ecd573102"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/SiteFit/SW_Site_Push",
+    "type": "SoundWave",
+    "sha256": "f0d60c7b53b6d85151e23640a0905a13d92d165b19a9ab04d5ad73be0ed9eab7"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/SiteFit/SW_Site_Split",
+    "type": "SoundWave",
+    "sha256": "cd5c8815f23a1e7a81b66ca40f17b8dacda8d598b1a7044e1a7c6dd91c9bbcac"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_SplitLog_HalfL",
+    "type": "StaticMesh",
+    "sha256": "1ae0a391d3e4d060410da8e86649f888d7892a0a27d2ce88fdaab64244752a2a"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_SplitLog_HalfR",
+    "type": "StaticMesh",
+    "sha256": "0b528f77368eaf63b71e99cec358d5125401dc195a23eb362a6e8c905d13a7d6"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_AlightWagonL",
+    "type": "AnimSequence",
+    "sha256": "f27be0334e9c240ce34b3455eef9a3471aeb88614247fafd1d24c51fbc986ce3"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_AlightWagonR",
+    "type": "AnimSequence",
+    "sha256": "73eef98ae2f473bc0d2116edfcc17daeb6deaaf34617caf88caad6fabab32546"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_BoardWagonL",
+    "type": "AnimSequence",
+    "sha256": "a2d2147312031957c6793fdecd5308774d7a353a57f2106e0c7e285175dedfc4"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_BoardWagonR",
+    "type": "AnimSequence",
+    "sha256": "91ad39fe64d6f544408d9c80db8c07d3f54e7bc3e2b65655d04e91bea9229286"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_DriveWagon",
+    "type": "AnimSequence",
+    "sha256": "ede08e6e57cf8571c13dbcce4e3a8676ed4e2c440552f02374cb6491ac3c4a08"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_Idle",
+    "type": "AnimSequence",
+    "sha256": "b60cd197b692ed6de969ca0ceb0819a0cd2e649b3f5b2c41b810208415859c27"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_Power_SawLog",
+    "type": "AnimSequence",
+    "sha256": "936001edb9beb766576b2cbb5e77124461e5ec94aca4d7855b52d8aec5b92320"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_Power_SplitLog",
+    "type": "AnimSequence",
+    "sha256": "4a19daa122527956c5a94deb505854ff3d3ae7f1823f85fff3ca823444eaa692"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_SitTavern",
+    "type": "AnimSequence",
+    "sha256": "4ac15e0a08705cba97c5482d8c15bc42fd47d40f85c269c82aa84a00758f9489"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_Walk",
+    "type": "AnimSequence",
+    "sha256": "85c7aa87d44a20d9da6f5a9e8e7ead5065de6f60d9df19f3e15c86aae4ce3683"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Artisan",
+    "type": "SkeletalMesh",
+    "sha256": "ae97e6f92fb84d7f5a54caaf54b74d5bcacae413edd48fe26c556a1fdb02b0a6"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Carpenter",
+    "type": "SkeletalMesh",
+    "sha256": "2a6079a4577905e65e49d52cfecdfed6291c85add2bc41b120915fb1270c9fe7"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Forearms",
+    "type": "SkeletalMesh",
+    "sha256": "5e58eec8a73483f759708f72b7b4d5c628da626facce90e6755113576ff1cf36"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Smith",
+    "type": "SkeletalMesh",
+    "sha256": "990c81199e87d08a5bd4a1fe965dfba157cb8a2a22782672eba86e14ad0b1991"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/Animations/A_Obs_AsstFemale_R8_Idle",
+    "type": "AnimSequence",
+    "sha256": "98edc2b8c08464120673dad275d438427994dc147fb5e3c87bb19f3c593eb8fc"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/Animations/A_Obs_AsstFemale_R8_PonderStudy",
+    "type": "AnimSequence",
+    "sha256": "a0a968097f2e7866d1c6cad3befd1a212cff0247535c2b3ff28784b8eaa79e23"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/Animations/A_Obs_AsstFemale_R8_ReadLedger",
+    "type": "AnimSequence",
+    "sha256": "03c294bed5f37a1dc9e5f9327a878135306ffa1a9a5d21a16054fe525d65783c"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/Animations/A_Obs_AsstMale_R7_Idle",
+    "type": "AnimSequence",
+    "sha256": "434fb858acab249bf6307fd51414ded0954f85cbde6992316f784aef6c0124be"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/Animations/A_Obs_AsstMale_R7_ObserveSky",
+    "type": "AnimSequence",
+    "sha256": "c02b88f6b9fa3518d26023968a2805f2d19218de01a0894e847f961739139072"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/Animations/A_Obs_AsstMale_R7_SurveyNotes",
+    "type": "AnimSequence",
+    "sha256": "43e893e8b837fad09e65e1cfc557fc8551050214ecaf066095d55fe149291994"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/SK_Obs_AssistantFemale_Body_R8",
+    "type": "SkeletalMesh",
+    "sha256": "51f9320582ea606ab01179694e4bdc5839ef07d8ab0259c15d3dd73ed14846ea"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/SK_Obs_AssistantMale_Body_R7",
+    "type": "SkeletalMesh",
+    "sha256": "0d67be45e87a90184b927c3c12face8c7ff5736fa37f80efec2d07210485a3f6"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R4_LogReadings",
+    "type": "AnimSequence",
+    "sha256": "1eeab6f50c0faba21a3bf0383e03eb989ad7c0cb5db977554edb5a81993d39a0"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R4_StandingIdle",
+    "type": "AnimSequence",
+    "sha256": "47e47b91c62132d5df9bcc34c41e5ecb5af6bf691814fca26634c93d1476678f"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R4_StudyNotes",
+    "type": "AnimSequence",
+    "sha256": "a546d77438b53b87244d688f8ebe22ecf887802cb47d904dc9ec0eed5d0f2e44"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R4_Walk",
+    "type": "AnimSequence",
+    "sha256": "f90646664191b7381f26711b01cf095734c313c19985d5aaec5dfc54817fad5c"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R6_Descent",
+    "type": "AnimSequence",
+    "sha256": "d3f043d4e72de780e013b0d91743da6d93e832eb3835789d4e42df9521d5ff68"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R6_ObserveSky",
+    "type": "AnimSequence",
+    "sha256": "6fce882f53b0f425d8602bbeb161042769eb9a819dee00c44bfa91afc5b75628"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R6_PonderChin",
+    "type": "AnimSequence",
+    "sha256": "ce53b33d0bc6bb8865a8ce088884c1e639a537ca49ea3cf65d304fce439ca77a"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R6_Rise",
+    "type": "AnimSequence",
+    "sha256": "df796c18f5c924cbaa95b1a2998ffdfe41a67468f1302f33471071494b354c26"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R6_SeatedWork",
+    "type": "AnimSequence",
+    "sha256": "922bf04ff9c670c8ddd017ac0682a5b8dcb176c8d980c657a2d5948d78dc2444"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R6_SitDown",
+    "type": "AnimSequence",
+    "sha256": "4a836cec712b81e7a2e76bc57c96d08385ef07a92fd41fefb8ca1a96fe9d6933"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R6_StandUp",
+    "type": "AnimSequence",
+    "sha256": "bc16868c94474e22d4c16f1c6a7ccd32cb59a0cba178d209b225dcad60167925"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/SK_Obs_Scientist_R6",
+    "type": "SkeletalMesh",
+    "sha256": "cc08677be0d624fcfedb5c8176113b630905dad4f0f91c6a7e5877b1f5771342"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_MiningRockSeam",
+    "type": "StaticMesh",
+    "sha256": "ab35bb10f4499975a1539ee715427e0de438f7f41f19f8765a032eb923305f88"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_CarriedStoneBlock",
+    "type": "StaticMesh",
+    "sha256": "d668a2c7e6a955473312e9c2dfebc51bde97ce7f16b400367c69c130aa5b71a7"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_MasonChisel",
+    "type": "StaticMesh",
+    "sha256": "a4200b2fc57d4d6725cf9bebbe8b3bf71a9224fecc204d97c91983cbee4c650f"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_MasonHammer",
+    "type": "StaticMesh",
+    "sha256": "22c94581de51ab7d3f689ba619f6442ede6e7d46c6baf300bf081a5181b00c76"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/Quarry/WorkersR2/ATT_QRY_MasonTap",
+    "type": "SoundAttenuation",
+    "sha256": "89a4f56c03e377edb0e759419b853de48f581348e17a1b040ae40d543907ab81"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/Quarry/WorkersR2/A_WF2_Bench_ChiselStone",
+    "type": "AnimSequence",
+    "sha256": "814e481545646506a674211bce967cd1eba43325b900a1853c511b696f506532"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/Quarry/WorkersR2/SM_QRY_MasonBench",
+    "type": "StaticMesh",
+    "sha256": "5e659732458f19ee0274443c1aa8f1afe595c7dd0854e306aabb52bce14725b7"
+  },
+  {
+    "path": "/Game/ForestPathStudy/VillageRegion/Quarry/WorkersR2/SW_QRY_MasonTap",
+    "type": "SoundWave",
+    "sha256": "4781ba3fb081a905a2b6dccfb4c33a1062a5a8cf306918389c381ed8812f11d0"
+  },
+  {
+    "path": "/Game/Items/HarvestTimber/SM_PoplarLog_Solid_A",
+    "type": "StaticMesh",
+    "sha256": "336b2baf0b8024faf31da537998547182d1747844305771637e5ec764a511269"
+  },
+  {
+    "path": "/Game/Items/ProductionTools/BattleAxe20260919/SM_BattleAxe",
+    "type": "StaticMesh",
+    "sha256": "3761d6ed1b4f45b6967e3132805ce20cc9e991e59043b335b352ff4cbb44df8c"
+  },
+  {
+    "path": "/Game/Items/ProductionTools/FishingRod/SK_FC_BambooFishingRod",
+    "type": "SkeletalMesh",
+    "sha256": "63f8d44c0099bf6e1dc3bdbf1b25a4e1d9aa551f26d4f19efcbc736706b373f2"
+  },
+  {
+    "path": "/Game/Items/ProductionTools/FishingRod/SM_FC_FishingBobber",
+    "type": "StaticMesh",
+    "sha256": "d41f1c638106b9d86af4a04cd7196d7be9de5c121adf10236b6603ea93a09e58"
+  },
+  {
+    "path": "/Game/Items/ProductionTools/RusticPickaxe20260919/SM_RusticPickaxe",
+    "type": "StaticMesh",
+    "sha256": "fbda051aaf9d7fa2c4f3fef608f3433435c8d75a767af86d5046e1967d602eb1"
+  },
+  {
+    "path": "/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Animations/A_Warhorse_Canter",
+    "type": "AnimSequence",
+    "sha256": "470a4bd119a04e297d79cb98876826947aa8674eb1262886d9febbfef11d5d5e"
+  },
+  {
+    "path": "/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Animations/A_Warhorse_Idle",
+    "type": "AnimSequence",
+    "sha256": "94bf3c04863d02a14dd40e84a35dd96c337a7c146a1ab869839be97496936000"
+  },
+  {
+    "path": "/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Animations/A_Warhorse_Walk",
+    "type": "AnimSequence",
+    "sha256": "81da41cc193b80de9b64e99dd72749d57b616092b94234ce6050fabe345ac7f1"
+  },
+  {
+    "path": "/Game/WorldGeneration/TemperateHills/VillageStable/Horses/RiderTransferR18/A_Jason_Dismount_L",
+    "type": "AnimSequence",
+    "sha256": "ab2afb7924640537c34f8a5782fe427d88959cb75bccf4730ed5cb66dfe27a47"
+  },
+  {
+    "path": "/Game/WorldGeneration/TemperateHills/VillageStable/Horses/RiderTransferR18/A_Jason_Dismount_R",
+    "type": "AnimSequence",
+    "sha256": "773a4cad9af6cb9b8d17855e0f9fe66132e11652eb8ffd8a00241c6802e9c488"
+  },
+  {
+    "path": "/Game/WorldGeneration/TemperateHills/VillageStable/Horses/RiderTransferR18/A_Jason_Mount_L",
+    "type": "AnimSequence",
+    "sha256": "e8a8acabc2f7b0a713967d5d497ac650b91f159a0af9493e864d3b4e2c6c2a2f"
+  },
+  {
+    "path": "/Game/WorldGeneration/TemperateHills/VillageStable/Horses/RiderTransferR18/A_Jason_Mount_R",
+    "type": "AnimSequence",
+    "sha256": "2eec8277937a9e39c41da363ec3947a14f64e83f3a16679d6a287db00fdf8c43"
+  },
+  {
+    "path": "/Game/WorldGeneration/TemperateHills/VillageStable/Horses/SK_StableWarhorse",
+    "type": "SkeletalMesh",
+    "sha256": "489706307619255f36c5f16d95a11ee78322f3399b0ee9585675c2eb82e08782"
+  }
+]

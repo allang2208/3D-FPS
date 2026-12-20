@@ -18,3 +18,5 @@ description: FPSGAME 3D 动作制作与多引擎生成入口（本机 MotionBric
 - **本地调用、Blender 60fps 精修与 UE5 导入链**：[colab_motion_client.py](../../Tools/MotionPipeline/colab_motion_client.py)（默认走代理 `127.0.0.1:7897` + 双 Drive 桥接自动发现/队列兜底，`--engine kimodo_soma` 自动路由至 Kimodo 隔离工坊）、[retarget_polish_blender.py](../../Tools/MotionPipeline/retarget_polish_blender.py)、[run_blender_polish.ps1](../../Tools/MotionPipeline/run_blender_polish.ps1)、[import_motion_ue.py](../../Tools/MotionPipeline/import_motion_ue.py)、[run_ue_import.ps1](../../Tools/MotionPipeline/run_ue_import.ps1)。
 - **商铺礼仪 NPC 去僵硬 60fps 精修与 C++ 双骨 IK 踩步衔接**：见 [商铺女店员/礼仪 NPC 零僵硬 60fps 动作与 C++ 真踩步衔接规范](references/shopkeeper-organic-idle-walk-and-ik-pivot.md)（防广袖折腕套贴袖、统一地平面/骨盆高度、通过相循环起点、单次礼仪触发与 Two-Bone IK 踩步转身）。
 - 遵循工程默认规则：后台生成、Blender 5.1 无头精修与 `UnrealEditor-Cmd.exe` 无头导入，不主动启动 UE 编辑器、不自动 PIE 验收；凭证仅留本机用户缓存或环境变量，严禁入库。
+
+制作天文台、伐木场、采石场和渔夫的动作时，先确定接触点、实际服装与工位。 见[员工动作与工位接触](references/outpost-worker-contact.md)。

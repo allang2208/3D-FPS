@@ -1,0 +1,61 @@
+{
+  "version": "StaffRelease_20261220",
+  "storage": {
+    "D": {
+      "files": 5539,
+      "bytes": 5882766321
+    },
+    "F": {
+      "files": 6823,
+      "bytes": 5331297662
+    }
+  },
+  "unreferencedPackages": [
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/SK_Obs_AssistantFemale_Body_R6",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/SK_Obs_AssistantMale_Body_R6",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/Animations/A_Obs_AsstFemale_R3_Idle",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/Animations/A_Obs_AsstFemale_R3_PonderStudy",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/Animations/A_Obs_AsstFemale_R3_ReadLedger",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/Animations/A_Obs_AsstFemale_R6_Idle",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/Animations/A_Obs_AsstFemale_R6_PonderStudy",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/Animations/A_Obs_AsstFemale_R6_ReadLedger",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/Animations/A_Obs_AsstMale_R3_Idle",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/Animations/A_Obs_AsstMale_R3_ObserveSky",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/Animations/A_Obs_AsstMale_R3_SurveyNotes",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/Animations/A_Obs_AsstMale_R6_Idle",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/Animations/A_Obs_AsstMale_R6_ObserveSky",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Assistants/Animations/A_Obs_AsstMale_R6_SurveyNotes",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/SK_Obs_Scientist_R4",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R2_LogReadings",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R2_ObserveSky",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R2_PonderChin",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R2_SeatedWork",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R2_StandingIdle",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R2_Walk",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R3_SeatedWork",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R3_SitDown",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R3_StandUp",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R4_Ascend",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R4_Descend",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R4_ObserveSky",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R4_PonderChin",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R4_SeatedWork",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R4_SitDown",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R4_StandUp",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R5_Descent",
+    "/Game/ForestPathStudy/VillageRegion/MountainObservatory/Scientist/Animations/A_Obs_Scientist_R5_Rise",
+    "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_CarryLog",
+    "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_ChopTree",
+    "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_Power_CarryLog",
+    "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_Power_ChopTree",
+    "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_SawLog",
+    "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_SplitLog",
+    "/Game/ForestPathStudy/VillageRegion/Quarry/WorkersR2/A_WF2_CarryStone",
+    "/Game/ForestPathStudy/VillageRegion/Quarry/WorkersR2/A_WF2_ChiselStone",
+    "/Game/ForestPathStudy/VillageRegion/Quarry/WorkersR2/A_WF2_MasonHammer_ChiselStone",
+    "/Game/ForestPathStudy/VillageRegion/Quarry/WorkersR2/A_WF2_MasonStation_ChiselStone",
+    "/Game/ForestPathStudy/VillageRegion/Quarry/WorkersR2/A_WF2_PickaxeMine",
+    "/Game/ForestPathStudy/VillageRegion/Quarry/WorkersR2/A_WF2_Power_ChiselStone",
+    "/Game/ForestPathStudy/VillageRegion/Quarry/WorkersR2/A_WF2_Power_PickaxeMine"
+  ]
+}

@@ -1,4 +1,6 @@
 #include "ColdSteelDoor.h"
+#include "../NPC/MountainObservatoryScientist.h"
+#include "EngineUtils.h"
 #include "../Dungeons/DungeonRoomSubsystem.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
 #include "ColdSteelSlidingDoor.h"
@@ -230,6 +232,9 @@ bool AColdSteelDoor::IsSwingBlocked(float DirectionSign) const
             const UPrimitiveComponent* Comp=Hit.Component.Get();
             if(!Comp||Housing.Contains(Comp))continue;
             const AActor* Blocker=Hit.GetActor();
+            // The observatory actor is WorldDynamic but is a door user, not construction.
+            if (Blocker && ActorHasTag(TEXT("ObservatoryQuest.LabDoor3F")) &&
+                Blocker->IsA<AMountainObservatoryScientist>()) continue;
             // 门族互免：双开门的两扇门板铰链各在门洞外缘、扫掠路径平行不相交，
             // 即使几何上擦到也同属可开启的门板，不该互相否决。
             if(Blocker&&(Cast<AColdSteelDoor>(Blocker)||Cast<AColdSteelWindow>(Blocker)||
@@ -399,6 +404,19 @@ bool AColdSteelDoor::OpenDoorFrom(const APawn* InstigatorPawn)
 void AColdSteelDoor::CloseDoor()
 {
     if(GetNetMode()==NM_Client||!HasAuthority()||!bOpen)return;
+    if (ActorHasTag(TEXT("ObservatoryQuest.LabDoor3F")))
+    {
+        // Only poll on close attempts, including auto-close while the NPC is asleep.
+        for(TActorIterator<AMountainObservatoryScientist> It(GetWorld());It;++It)
+        {
+            const FVector D=It->GetActorLocation()-GetActorLocation();
+            if(It->IsRescued() && FMath::Abs(D.Z)<210. && D.SizeSquared2D()<FMath::Square(165.))
+            {
+                AutoCloseRemaining=1.f;
+                return;
+            }
+        }
+    }
     bOpen=false;
     TargetAngle=0.f;
     AutoCloseRemaining=0.f;

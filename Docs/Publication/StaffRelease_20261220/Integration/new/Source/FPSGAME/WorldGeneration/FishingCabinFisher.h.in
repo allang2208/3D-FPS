@@ -1,0 +1,153 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Animation/AnimInstance.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "GameFramework/Actor.h"
+#include "Subsystems/WorldSubsystem.h"
+#include "FishingCabinFisher.generated.h"
+
+class ATemperateHillsWorld;
+class AFPSWeatherManager;
+class AColdSteelDoubleDoor;
+class UFishingComponent;
+class USkeletalMesh;
+class USkeletalMeshComponent;
+class UStableManeComponent;
+class UGroomComponent;
+class UAnimSequence;
+struct FStreamableHandle;
+
+UENUM()
+enum class EFisherTask : uint8
+{
+    Fishing, Pack, LeaveCabin, MountHome, RideToInn, DismountInn, EnterInn, Rest,
+    LeaveInn, MountInn, TurnOut, RideHome, TurnHome, DismountHome, EnterCabin
+};
+
+// Replicate the trip, not the skeletal poses. The rider and horse use the same network clock.
+USTRUCT()
+struct FFisherTravel
+{
+    GENERATED_BODY()
+    UPROPERTY() EFisherTask Task=EFisherTask::Fishing;
+    UPROPERTY() FVector_NetQuantize10 Feet=FVector::ZeroVector;
+    UPROPERTY() FVector_NetQuantize10 Hooves=FVector::ZeroVector;
+    UPROPERTY() uint16 Facing=0;
+    UPROPERTY() uint16 HorseFacing=0;
+    UPROPERTY() int8 Grade=0;
+    UPROPERTY() int8 Bank=0;
+    UPROPERTY() double Since=0.;
+    UPROPERTY() float Duration=1.f;
+    UPROPERTY() float Speed=0.f;
+    UPROPERTY() bool bSeated=false;
+};
+
+UCLASS(Transient)
+class UFisherPose final : public UAnimInstance
+{
+    GENERATED_BODY()
+public:
+    void Select(UAnimSequence* Sequence, float Seconds, float BlendSeconds=.20f);
+    void ConfigureTail(float Length,float Width,float Sweep);
+private:
+    friend struct FFisherPoseProxy;
+    FAnimInstanceProxy* CreateAnimInstanceProxy() override;
+    void DestroyAnimInstanceProxy(FAnimInstanceProxy* Proxy) override;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> Sample;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> From;
+    float FrameTime=0.f, FromTime=0.f, Fade=0.f;
+    double TransitionStart=0.;
+    FVector Tail=FVector::ZeroVector;
+};
+
+UCLASS(Transient)
+class UFisherBodyMesh final : public USkeletalMeshComponent
+{
+    GENERATED_BODY()
+    void FinalizeBoneTransform() override;
+};
+
+UCLASS(NotBlueprintable,Transient)
+class AFishingCabinFisher final : public AActor
+{
+    GENERATED_BODY()
+public:
+    friend class UFisherBodyMesh;
+    AFishingCabinFisher();
+    void StartDay(ATemperateHillsWorld& InHills,AFPSWeatherManager& InWeather);
+    void Tick(float DeltaSeconds) override;
+    void EndPlay(const EEndPlayReason::Type Reason) override;
+    void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Props) const override;
+private:
+    UPROPERTY(VisibleAnywhere) TObjectPtr<USkeletalMeshComponent> Body;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<USkeletalMeshComponent> Head;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<USkeletalMeshComponent> Clothing;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<USkeletalMeshComponent> Horse;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UFishingComponent> Fishing;
+    UPROPERTY(Transient) TObjectPtr<UStableManeComponent> Mane;
+    UPROPERTY(Transient) TArray<TObjectPtr<UGroomComponent>> Grooms;
+    UPROPERTY(Transient) TArray<TObjectPtr<UAnimSequence>> Clips;
+    UPROPERTY(Transient) TObjectPtr<USkeletalMesh> DockClothes;
+    UPROPERTY(Transient) TObjectPtr<USkeletalMesh> RidingClothes;
+    UPROPERTY(Replicated) FGuid HorseId;
+    UPROPERTY(ReplicatedUsing=OnRep_Travel) FFisherTravel Travel;
+    UFUNCTION() void OnRep_Travel();
+    TWeakObjectPtr<ATemperateHillsWorld> Hills;
+    TWeakObjectPtr<AFPSWeatherManager> Weather;
+    TWeakObjectPtr<AActor> KnownInn;
+    TArray<TWeakObjectPtr<AColdSteelDoubleDoor>> OwnedDoors;
+    TArray<TWeakObjectPtr<AColdSteelDoubleDoor>> Doors;
+    struct FCourse
+    {
+        TArray<FVector> Points;
+        TArray<double> Distances;
+        double Length=0.;
+        void Reset();
+        void Add(const FVector& Ground);
+        FVector Sample(double Distance) const;
+        float Heading(double Distance) const;
+    };
+    FCourse Pier, Road, Hall;
+    FTransform Inn=FTransform::Identity;
+    bool bRouteDirty=true, bRestored=false, bFirstFrame=true, bClose=false;
+    double HeldAtDoor=0., DoorClock=0.;
+    double NextPresence=0., NextDoorProbe=0., LastVisible=-100., NextLoad=0.;
+    TSharedPtr<FStreamableHandle> Residency;
+    FDelegateHandle SaddleHandle;
+    FVector SmoothedFeet=FVector::ZeroVector, SmoothedHooves=FVector::ZeroVector;
+    FRotator BodyHeading=FRotator::ZeroRotator, MountHeading=FRotator::ZeroRotator;
+    bool bResident=false, bSnap=true;
+    float BlendSeat=0.f;
+    void BuildCourses();
+    void Schedule();
+    void DeliverCatch();
+    double NextDeliveryAttempt=0., NextSchedule=0., NextReleaseProbe=0.;
+    int32 DispatchDay=MIN_int32;
+    uint64 DispatchRanks=0;
+    void ApplyTransforms(float Dt);
+    void WorkDoors();
+    void ReleaseDoors(bool bEnd);
+    void Present(float Dt);
+    void PlaceRider();
+    void ReleaseViews();
+    void StartLoad();
+    void Bind();
+    double Clock() const;
+};
+
+UCLASS()
+class UFishingCabinShiftSubsystem final : public UWorldSubsystem
+{
+    GENERATED_BODY()
+public:
+    bool ShouldCreateSubsystem(UObject* Outer) const override;
+    bool DoesSupportWorldType(EWorldType::Type WorldType) const override;
+    void OnWorldBeginPlay(UWorld& World) override;
+    void RepairChanged(ATemperateHillsWorld& InHills);
+    void Deinitialize() override;
+private:
+    void FindCabin();
+    TWeakObjectPtr<AFishingCabinFisher> Resident;
+    FTimerHandle SpawnTimer;
+};

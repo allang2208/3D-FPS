@@ -1,0 +1,95 @@
+#include "FishingCabinFisher.h"
+#include "VillageOilArmSolver.h"
+#include "../Fishing/FishingComponent.h"
+#include "Engine/SkeletalMesh.h"
+
+namespace FisherContact
+{
+    // Carry twist and clothing joints with their parent. Do not stretch the bone to hit an unreachable goal.
+    static void Swing(const FReferenceSkeleton& Ref,TArray<FTransform>& Pose,int32 Root,const FVector& Before,const FVector& After)
+    {
+        if (Before.IsNearlyZero() || After.IsNearlyZero()) return;
+        FQuat Q=FQuat::FindBetweenNormals(Before.GetSafeNormal(),After.GetSafeNormal());
+        const double Angle=Q.GetAngle();
+        const double Limit=FMath::DegreesToRadians(30.);
+        if (Angle>Limit) Q=FQuat::Slerp(FQuat::Identity,Q,Limit/Angle).GetNormalized();
+        const FVector Pivot=Pose[Root].GetLocation();
+        for (int32 I=Root;I<Pose.Num();++I)
+        {
+            if (I!=Root && !Ref.BoneIsChildOf(I,Root)) continue;
+            Pose[I].SetLocation(Pivot+Q.RotateVector(Pose[I].GetLocation()-Pivot));
+            Pose[I].SetRotation((Q*Pose[I].GetRotation()).GetNormalized());
+        }
+    }
+    static void Reach(const FReferenceSkeleton& Ref,TArray<FTransform>& Pose,int32 A,int32 B,int32 C,const FVector& Target,double Blend)
+    {
+        if (A<0 || B<0 || C<0 || Blend<=.001) return;
+        const FVector Root=Pose[A].GetLocation(),Joint=Pose[B].GetLocation(),End=Pose[C].GetLocation();
+        const FVector Pole=Joint+(Joint-FMath::Lerp(Root,End,.5))*2.;
+        const FVector Goal=End+(Target-End)*Blend;
+        FVector Hinge,Tip;
+        AnimationCore::SolveTwoBoneIK(Root,Joint,End,Pole,Goal,Hinge,Tip,
+            (Joint-Root).Size(),(End-Joint).Size(),false,1.,1.);
+        const FQuat Neutral=Pose[C].GetRotation();
+        Swing(Ref,Pose,A,Joint-Root,Hinge-Root);
+        Swing(Ref,Pose,B,Pose[C].GetLocation()-Pose[B].GetLocation(),Tip-Pose[B].GetLocation());
+        // Let the knee and elbow take the correction. The boot sole and wrist keep their authored roll.
+        const FQuat Delta=(Neutral*Pose[C].GetRotation().Inverse()).GetNormalized();
+        const FVector Pivot=Pose[C].GetLocation();
+        for (int32 I=C;I<Pose.Num();++I)
+        {
+            if (I!=C && !Ref.BoneIsChildOf(I,C)) continue;
+            Pose[I].SetLocation(Pivot+Delta.RotateVector(Pose[I].GetLocation()-Pivot));
+            Pose[I].SetRotation((Delta*Pose[I].GetRotation()).GetNormalized());
+        }
+    }
+}
+
+void UFisherBodyMesh::FinalizeBoneTransform()
+{
+    auto* NPC=Cast<AFishingCabinFisher>(GetOwner());
+    if (bNeedToFlipSpaceBaseBuffers && NPC && NPC->bResident && NPC->bClose && GetSkeletalMeshAsset())
+    {
+        auto& Pose=GetEditableComponentSpaceTransforms();
+        const auto& Ref=GetSkeletalMeshAsset()->GetRefSkeleton();
+        if (NPC->Fishing->ShouldPoseWorldArms())
+            NPC->Fishing->PoseWorldArms(*this,Pose);
+        else if (Pose.Num()==Ref.GetNum() && NPC->BlendSeat>.73f && NPC->Horse->GetSkeletalMeshAsset())
+        {
+            using E=EFisherTask;
+            const E Task=NPC->Travel.Task;
+            if (Task>=E::MountHome && Task<=E::DismountHome && Task!=E::EnterInn && Task!=E::LeaveInn && Task!=E::Rest)
+            {
+                const double W=FMath::SmoothStep(.73,1.,double(NPC->BlendSeat));
+                const FTransform Frame=GetComponentTransform();
+                const auto* Horse=NPC->Horse.Get();
+                const FQuat R=NPC->MountHeading.Quaternion();
+                const FVector Seat=Horse->GetSocketLocation(TEXT("saddle_socket"));
+                for (bool Left:{false,true})
+                {
+                    const FName Iron=Left ? TEXT("stirrup_L"):TEXT("stirrup_R");
+                    const int32 I=Horse->GetBoneIndex(Iron);
+                    const int32 Boot=Ref.FindBoneIndex(Left ? TEXT("foot_l"):TEXT("foot_r"));
+                    const int32 Toe=Ref.FindBoneIndex(Left ? TEXT("ball_l"):TEXT("ball_r"));
+                    if (I>=0 && Boot>=0 && Toe>=0)
+                    {
+                        // Same bare stirrup tread as AStableRidingHorse::Stirrup. No tack upgrade on a resident mount.
+                        const FVector Offset=Left ? FVector(1.72,-3.21,-34.73):FVector(.78,5.13,-34.70);
+                        const FTransform Bind=Horse->GetSkeletalMeshAsset()->GetRefSkeleton().GetBoneAbsoluteTransform(I);
+                        const FVector Local=Bind.InverseTransformVector(FRotator(0.,90.,0.).RotateVector(Offset));
+                        const FVector Tread=Horse->GetSocketTransform(Iron).TransformPosition(Local)+R.GetUpVector()*2.8;
+                        const FVector Error=Frame.InverseTransformPosition(Tread)-Pose[Toe].GetLocation();
+                        FisherContact::Reach(Ref,Pose,Ref.FindBoneIndex(Left ? TEXT("thigh_l"):TEXT("thigh_r")),
+                            Ref.FindBoneIndex(Left ? TEXT("calf_l"):TEXT("calf_r")),Boot,
+                            Pose[Boot].GetLocation()+Error.GetClampedToMaxSize(13.),W);
+                    }
+                    const FVector Hand=Seat+R.RotateVector(FVector(29.,Left ? -13.:13.,26.));
+                    FisherContact::Reach(Ref,Pose,Ref.FindBoneIndex(Left ? TEXT("upperarm_l"):TEXT("upperarm_r")),
+                        Ref.FindBoneIndex(Left ? TEXT("lowerarm_l"):TEXT("lowerarm_r")),Ref.FindBoneIndex(Left ? TEXT("hand_l"):TEXT("hand_r")),
+                        Frame.InverseTransformPosition(Hand),W);
+                }
+            }
+        }
+    }
+    Super::FinalizeBoneTransform();
+}

@@ -803,7 +803,7 @@ def assemble_lumber_mill_compound(world, r49_src: Path, catalog: dict, r48_catal
     # Tuck joiner's chest cleanly under East Sawing Canopy wall (zero optical clutter behind Chopping Stump A!)
     place_on_z("chest", "medium", 590.0, -255.0, 0.0, yaw=0.0, scale=0.92, embed=0.6, use_terrain=True)
     place_on_z("q_rope", "clutter", 718.0, 310.0, 0.0, yaw=-25.0, scale=1.10, embed=0.4, use_terrain=True)
-    place_on_z("q_bucket", "clutter", 760.0, 455.0, 0.0, yaw=25.0, scale=0.98, embed=0.4, use_terrain=True)
+    place_on_z("q_bucket", "clutter", 1004.0, 327.0, 0.0, yaw=25.0, scale=0.98, embed=0.4, use_terrain=True)
     place_on_z("r48_wheel", "medium", 1320.0, 505.0, 0.0, yaw=40.0, scale=0.96, embed=1.5, use_terrain=True)
 
     # 3) DEDICATED WEST TIMBER UNLOADING, LOG-DECK & SEASONING YARD + 3D bark chip scatter

@@ -302,7 +302,7 @@ def assemble_quarry_camp_compound(world, catalog: dict):
         "camp_gate_arch": arch["SM_QRY_CampGateArch"]["mesh"],
         "camp_fence_panel": arch["SM_QRY_CampFencePanel"]["mesh"],
         "camp_fence_post": arch["SM_QRY_CampFencePost"]["mesh"],
-        "chisel_station": arch["SM_QRY_ChiselStation"]["mesh"],
+        "chisel_station": "/Game/ForestPathStudy/VillageRegion/Quarry/WorkersR2/SM_QRY_MasonBench.SM_QRY_MasonBench",
         "mining_seam": arch["SM_QRY_MiningRockSeam"]["mesh"],
         "ashlar_a": arch["SM_QRY_AshlarStackA"]["mesh"],
         "ashlar_b": arch["SM_QRY_AshlarStackB"]["mesh"],
@@ -601,7 +601,7 @@ def assemble_quarry_camp_compound(world, catalog: dict):
     place("q_slab_b", "hero", -860.0, 360.0, 0.0, yaw=-26.0, scale=S["q_slab_b"], embed=4.5, use_terrain=True)
 
     # Active Work Stations (1:1 synced with QuarryOperationsSubsystem.cpp!)
-    place("chisel_station", "hero", CHISEL_XY[0], CHISEL_XY[1], gz_local(*CHISEL_XY), yaw=CHISEL_YAW, embed=0.0, pivot_z_at_ground=True)
+    place("chisel_station", "hero", -424.890738, -1078.960442, gz_local(*CHISEL_XY), yaw=CHISEL_YAW, embed=0.0, pivot_z_at_ground=True)
     dock_z = min(gz_local(DOCK_XY[0], DOCK_XY[1] - 200.0), gz_local(*DOCK_XY), gz_local(DOCK_XY[0], DOCK_XY[1] + 200.0))
     place("loading_platform", "hero", DOCK_XY[0], DOCK_XY[1], dock_z, yaw=DOCK_YAW, embed=0.0, pivot_z_at_ground=True)
 
@@ -1303,7 +1303,7 @@ def assemble_quarry_camp_compound(world, catalog: dict):
                 pz = gz_local(px, py) + 22.0
                 c0, c1 = (px - 28.0, py - 28.0, pz), (px + 28.0, py + 28.0, pz + 165.0)
                 for bname, b0, b1 in rest_solid:
-                    if "ChiselStation" in bname and rname.startswith("R1_") and (
+                    if ("ChiselStation" in bname or "MasonBench" in bname) and rname.startswith("R1_") and (
                         (si == 0 and k <= 2) or (si == len(pts) - 2 and k >= steps - 2)
                     ):
                         continue

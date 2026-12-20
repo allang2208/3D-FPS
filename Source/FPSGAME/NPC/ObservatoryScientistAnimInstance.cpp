@@ -8,6 +8,8 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "TwoBoneIK.h"
+#include "GameFramework/GameStateBase.h"
+#include "Engine/World.h"
 
 namespace ObservatoryScientistTurn
 {
@@ -33,7 +35,7 @@ struct FObservatoryScientistAnimProxy final : public FAnimInstanceProxy
     {
     }
 
-    static constexpr int32 StateCount = 5;
+    static constexpr int32 StateCount = static_cast<int32>(EScientistResearchAnim::Rest);
     static constexpr float RestMeshYaw = -90.f;
     static constexpr float CrossfadeSeconds = 0.42f;
 
@@ -43,6 +45,53 @@ struct FObservatoryScientistAnimProxy final : public FAnimInstanceProxy
     EScientistResearchAnim DesiredAnim = EScientistResearchAnim::StandingIdle;
     uint8 ActiveSeq = 0;
     uint8 DesiredSeq = 0;
+    float SyncedSeconds = -1.f;
+    float SeatFraction = 0.f;
+    bool bStair = false;
+    FVector StairOffset = FVector::ZeroVector;
+    FQuat StairYaw = FQuat::Identity;
+    float StairPhase = 0.f;
+    bool bAscending = false;
+    double LandingDelta[2] = {};
+
+    // R6 preserves the R5 four-step timing in the moving tangent frame of flight B.
+    // Preserve their ankle roll and torso motion. Only compensate the difference
+    // between the swept capsule (discrete tread tops) and the smooth helical path.
+    void SampleStairs(const USkeletalMeshComponent& Body)
+    {
+        const FVector Base(-17520,39815,7023);
+        const FVector Delta=Body.GetComponentLocation()-Base;
+        if(Delta.Z < -4. || Delta.Z>464. || FMath::Abs(Delta.Size2D()-92.)>15.) return;
+        // Flight B spans 289..611 degrees. Place atan2's seam on the flat
+        // landing at 270, outside every tread (including steps 21..26).
+        const double Degrees=450.+FMath::UnwindDegrees(
+            FMath::RadiansToDegrees(FMath::Atan2(Delta.Y,Delta.X))-90.);
+        constexpr double Rise=460./26.;
+        const double Index=(Degrees-295.)/(310./26.)+.5;
+        if(Index<-.48 || Index>26.55) return;
+        const FVector Radial=Delta.GetSafeNormal2D();
+        const FVector Tangent(-Radial.Y,Radial.X,0.);
+        const double Heading=FVector::DotProduct(Body.GetRightVector(),Tangent);
+        if(FMath::Abs(Heading)<.6) return;
+        bStair=true;
+        bAscending=Heading>=0.;
+        const double Sign=bAscending ? 1. : -1.;
+        const double Progress=Sign*Index;
+        StairPhase=FMath::Frac(32.+Progress*.25);
+        const FVector Center=Base+92.*Radial+FVector(0,0,FMath::Clamp(Index,0.,26.)*Rise);
+        StairOffset=Body.GetComponentTransform().InverseTransformPosition(Center);
+        const double Angle=FMath::FindDeltaAngleDegrees(Body.GetRightVector().Rotation().Yaw,(Sign*Tangent).Rotation().Yaw);
+        StairYaw=FQuat(FVector::UpVector,FMath::DegreesToRadians(Angle));
+
+        // The first and last strides share a foot with a flat landing.
+        auto Level=[](double I) { return FMath::Clamp(I,0.,26.)-I; };
+        for(int32 I=0; I<2; ++I)
+        {
+            const double Start=2.*FMath::FloorToInt((Progress-I+.55)*.5)+I;
+            const double U=FMath::SmoothStep(.55,1.45,Progress-Start);
+            LandingDelta[I]=Rise*(FMath::Lerp(Level(Sign*Start),Level(Sign*(Start+2.)),U)-Level(Index));
+        }
+    }
     float ActiveTime = 0.f;
     float PrevTime = 0.f;
     float BlendAlpha = 1.f;
@@ -141,18 +190,40 @@ struct FObservatoryScientistAnimProxy final : public FAnimInstanceProxy
         Clips[static_cast<int32>(EScientistResearchAnim::WriteCalc)] = Owner->WriteCalcClip;
         Clips[static_cast<int32>(EScientistResearchAnim::PonderChin)] = Owner->PonderChinClip;
         Clips[static_cast<int32>(EScientistResearchAnim::InspectAstrolabe)] = Owner->InspectAstrolabeClip;
+        Clips[static_cast<int32>(EScientistResearchAnim::Walk)] = Owner->WalkClip;
+        Clips[static_cast<int32>(EScientistResearchAnim::SeatedWork)] = Owner->SeatedWorkClip;
 
-        const APlayerController* Viewer = Owner->ConversationPlayer.Get();
+        Clips[static_cast<int32>(EScientistResearchAnim::SitDown)] = Owner->SitDownClip;
+        Clips[static_cast<int32>(EScientistResearchAnim::StandUp)] = Owner->StandUpClip;
+        Clips[static_cast<int32>(EScientistResearchAnim::Ascend)] = Owner->AscendClip;
+        Clips[static_cast<int32>(EScientistResearchAnim::Descend)] = Owner->DescendClip;
+        const bool Fixed = Owner->TargetAnim>=EScientistResearchAnim::Walk;
+        const APlayerController* Viewer = Fixed ? nullptr : Owner->ConversationPlayer.Get();
         bWasInConversation = bInConversation;
         bInConversation = (Viewer != nullptr);
 
         if (USkeletalMeshComponent* Body = Owner->GetSkelMeshComponent())
         {
+            bStair=false;
+            if(Owner->AscendClip && Owner->DescendClip && (Owner->TargetAnim==EScientistResearchAnim::Walk || Owner->TargetAnim==EScientistResearchAnim::StandingIdle))
+                SampleStairs(*Body);
+            // On a tread keep both planted contacts in the same frame for
+            // every peer. A conversation must not pivot the body off the stair.
+            if(bStair)
+            {
+                Viewer=nullptr;
+                bInConversation=false;
+            }
+            SeatFraction=FMath::Clamp((Body->GetComponentLocation().Y-38865.)/75.,0.,1.);
+            const AGameStateBase* GS=Body->GetWorld()->GetGameState();
+            SyncedSeconds=GS && Owner->ClipStartTime>0. ? FMath::Max(0.,GS->GetServerWorldTimeSeconds()-Owner->ClipStartTime) : -1.;
             AdvanceTurnFrame(*Body, Viewer, DeltaSeconds);
             Gaze.UpdateTarget(*Body, Viewer, DeltaSeconds);
         }
 
         DesiredAnim = bInConversation ? EScientistResearchAnim::StandingIdle : Owner->TargetAnim;
+        if (bStair)
+            DesiredAnim=bAscending ? EScientistResearchAnim::Ascend : EScientistResearchAnim::Descend;
         DesiredSeq = Owner->TargetSeq;
         bSnapImmediate = Owner->bPendingImmediateSnap;
         Owner->bPendingImmediateSnap = false;
@@ -193,7 +264,19 @@ struct FObservatoryScientistAnimProxy final : public FAnimInstanceProxy
             if (UAnimSequence* Clip = ResolveClip(Anim))
             {
                 const float Len = FMath::Max(Clip->GetPlayLength(), SMALL_NUMBER);
-                InOutTime = FMath::Fmod(InOutTime + Dt, Len);
+                if(Anim==EScientistResearchAnim::Ascend || Anim==EScientistResearchAnim::Descend)
+                {
+                    if(Anim==ActiveAnim) InOutTime=Len*StairPhase;
+                    return;
+                }
+                if(Anim==EScientistResearchAnim::SitDown || Anim==EScientistResearchAnim::StandUp)
+                {
+                    if(Anim==ActiveAnim) InOutTime=Len*(Anim==EScientistResearchAnim::SitDown ? SeatFraction : 1.f-SeatFraction);
+                    return;
+                }
+                const float Rate=Anim==EScientistResearchAnim::Walk ? 105.f/96.f : 1.f;
+                InOutTime=FMath::Fmod(Anim==ActiveAnim && !bInConversation && SyncedSeconds>=0.f ?
+                    SyncedSeconds*Rate : InOutTime+Dt*Rate,Len);
                 if (InOutTime < 0.f) InOutTime += Len;
             }
         };
@@ -202,7 +285,8 @@ struct FObservatoryScientistAnimProxy final : public FAnimInstanceProxy
         if (BlendAlpha < 1.f)
         {
             AdvanceClip(PrevAnim, PrevTime);
-            BlendAlpha = FMath::Min(1.f, BlendAlpha + Dt / CrossfadeSeconds);
+            const bool ShortBlend=ActiveAnim>=EScientistResearchAnim::SeatedWork || PrevAnim>=EScientistResearchAnim::SeatedWork;
+            BlendAlpha = FMath::Min(1.f, BlendAlpha + Dt / (ShortBlend ? .14f : CrossfadeSeconds));
         }
     }
 
@@ -216,8 +300,26 @@ struct FObservatoryScientistAnimProxy final : public FAnimInstanceProxy
         };
         static const FName PelvisName(TEXT("pelvis")), RightFoot(TEXT("foot_r")), LeftFoot(TEXT("foot_l"));
         const FCompactPoseBoneIndex Pelvis = Compact(PelvisName);
+        if (Pelvis == INDEX_NONE) return;
+        if (bStair)
+        {
+            // No per-leg solver in the flight. The baked contact already includes
+            // both pivot points, the curved inside/outside stride and weight shift.
+            FCSPose<FCompactPose> Aligned;
+            Aligned.InitPose(Output.Pose);
+            FTransform Hips=Aligned.GetComponentSpaceTransform(Pelvis);
+            const double W=FMath::SmoothStep(0.,1.,double(BlendAlpha));
+            const FQuat Facing=FQuat::Slerp(FQuat::Identity,StairYaw,W);
+            Hips.SetLocation(Facing.RotateVector(Hips.GetLocation())+StairOffset*W);
+            Hips.SetRotation((Facing*Hips.GetRotation()).GetNormalized());
+            TArray<FBoneTransform,TInlineAllocator<1>> Change;
+            Change.Emplace(Pelvis,Hips);
+            Aligned.LocalBlendCSBoneTransforms(Change,1.f);
+            FCSPose<FCompactPose>::ConvertComponentPosesToLocalPosesSafe(Aligned,Output.Pose);
+            if(FMath::Abs(LandingDelta[0])+FMath::Abs(LandingDelta[1])<.01) return;
+        }
         const FCompactPoseBoneIndex Feet[] = { Compact(RightFoot), Compact(LeftFoot) };
-        if (Pelvis == INDEX_NONE || Feet[0] == INDEX_NONE || Feet[1] == INDEX_NONE) return;
+        if (Feet[0] == INDEX_NONE || Feet[1] == INDEX_NONE) return;
 
         FCSPose<FCompactPose> Pose;
         Pose.InitPose(Output.Pose);
@@ -234,18 +336,18 @@ struct FObservatoryScientistAnimProxy final : public FAnimInstanceProxy
             const FVector Hip = Pose.GetComponentSpaceTransform(Thigh[I]).GetLocation();
             const FVector Knee = Pose.GetComponentSpaceTransform(Calf[I]).GetLocation();
             const FVector Axis = (Ankle.GetLocation() - Hip).GetSafeNormal();
-            const float LocalYaw = Step[I].Angle - TurnBodyTravel;
+            const float LocalYaw = bStair ? 0.f : Step[I].Angle - TurnBodyTravel;
             const FQuat FootTurn(FVector::UpVector, FMath::DegreesToRadians(LocalYaw));
             Target[I] = Ankle;
             Target[I].SetRotation((FootTurn * Ankle.GetRotation()).GetNormalized());
-            Target[I].SetLocation(FootTurn.RotateVector(Ankle.GetLocation()) + FVector(0., 0., Step[I].Lift));
+            Target[I].SetLocation(bStair ? Ankle.GetLocation()+FVector(0,0,LandingDelta[I]*BlendAlpha) : FootTurn.RotateVector(Ankle.GetLocation()) + FVector(0., 0., Step[I].Lift));
             FVector Bend = FVector::VectorPlaneProject(Knee - Hip, Axis);
             if (!Bend.Normalize()) Bend = FVector::RightVector;
             KneeDirection[I] = FQuat(FVector::UpVector, FMath::DegreesToRadians(0.4f * LocalYaw)).RotateVector(Bend);
         }
 
         const int32 Planted = Step[0].Lift > Step[1].Lift ? 1 : 0;
-        const float Weight = FMath::Max(Step[0].Lift, Step[1].Lift) / 7.f;
+        const float Weight = bStair ? 0.f : FMath::Max(Step[0].Lift, Step[1].Lift) / 7.f;
         FTransform Hips = Pose.GetComponentSpaceTransform(Pelvis);
         const FVector ToSupport = (Target[Planted].GetLocation() - Hips.GetLocation()).GetSafeNormal2D();
         FVector Shift = Weight * (1.8f * ToSupport - FVector(0., 0., 1.0));
@@ -320,7 +422,7 @@ struct FObservatoryScientistAnimProxy final : public FAnimInstanceProxy
             }
         }
 
-        if (TurnDuration > 0.f)
+        if (bStair || TurnDuration > 0.f)
         {
             ApplyFootsteps(Output);
         }

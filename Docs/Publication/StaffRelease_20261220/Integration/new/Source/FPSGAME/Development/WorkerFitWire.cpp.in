@@ -1,0 +1,290 @@
+// Local, non-rendering replica check. Never create workers in live campaign worlds.
+#if WITH_EDITOR
+#include "CoreMinimal.h"
+#include "../WorldGeneration/LumberMillWorkerActor.h"
+#include "../WorldGeneration/QuarryWorkerActor.h"
+#include "../WorldGeneration/QuarryMasonWork.h"
+#include "GameFramework/GameStateBase.h"
+#include "Animation/AnimSequence.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "../UI/ColdSteelStatusModel.h"
+#include "../Tasks/NewPlayerTutorialTypes.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
+#include "Engine/Engine.h"
+#include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/Pawn.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Containers/Ticker.h"
+#include "HAL/IConsoleManager.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Paths.h"
+
+namespace WorkerFitWire
+{
+struct FTest
+{
+    double Started=FPlatformTime::Seconds(), Joined=-1., NextLog=0., Finish=-1.;
+    int32 Stage=-1;
+    bool bReady=false;
+    using L=ELumberjackAnimState;
+    using Q=EQuarryWorkerAnimState;
+    using LT=ELumberWorkerTool;
+    using QT=EQuarryWorkerTool;
+    TWeakObjectPtr<ALumberMillWorker> Wood[3];
+    TWeakObjectPtr<AQuarryWorker> Stone[3];
+
+    TWeakObjectPtr<AActor> TestView;
+    double FirstWorking=-1.;
+
+    void Present(int32 Step)
+    {
+        const bool Sleep=Step==1;
+        const bool Recover=Step==2;
+        const bool Split=Step==3;
+        for (int32 I=0;I<3;++I)
+        {
+            auto* A=Wood[I].Get();
+            auto* B=Stone[I].Get();
+            if(!A || !B) continue;
+            A->SetWorkTempoScale(Split?1.19f:1.f);
+            B->SetWorkTempoScale(Split?1.16f:1.f);
+            const bool Working=!(Sleep || Recover);
+            const bool Site=Working && FParse::Param(FCommandLine::Get(),TEXT("WFSite"));
+            const FVector LumberPoint=Site && I<2 ? A->GetActorLocation() +
+                (I==1 ? FVector(132.,0.,7.) : Split ? FVector(100.,0.,-15.2) : FVector(103.58,-24.35,32.95)) : FVector::ZeroVector;
+            const FVector MinePoint=Site && I==0 ? B->GetActorLocation()+FVector(108.1,-.65,31.) : FVector::ZeroVector;
+            A->SetServerPresentation(!Working ? L::Idle : I==0 ? (Split ? L::SplitLog : L::ChopTree) :
+                I==1 ? L::SawLog : L::CarryLogWalk,
+                Working ? static_cast<LT>(I+1) : LT::None,Working && I==2?137.f:0.f,Sleep,LumberPoint,nullptr);
+            B->SetServerPresentation(!Working ? Q::Idle : I==0 ? Q::PickaxeMine : I==1 ? Q::ChiselStone : Q::CarryStoneWalk,
+                Working ? static_cast<QT>(I+1) : QT::None,Working && I==2?133.f:0.f,Sleep,MinePoint,nullptr);
+        }
+        UE_LOG(LogTemp,Display,TEXT("WFNET stage=%d"),Step);
+    }
+    bool Tick(float)
+    {
+        const double T=FPlatformTime::Seconds();
+        if(T>Started+310. || (Finish>0. && T>=Finish))
+        {
+            UE_LOG(LogTemp,Display,TEXT("WFNET end stage=%d"),Stage);
+            FPlatformMisc::RequestExit(false);
+            return false;
+        }
+        for(const auto& Context:GEngine->GetWorldContexts())
+        {
+            auto* W=Context.World();
+            if(!W || !W->IsGameWorld() || !W->HasBegunPlay() || !W->GetMapName().Contains(TEXT("DayNight_Lighting"))) continue;
+            const auto Mode=W->GetNetMode();
+            const bool Client=Mode==NM_Client;
+            if(Mode==NM_Standalone || Client!=FParse::Param(FCommandLine::Get(),TEXT("WFGuest"))) continue;
+            APlayerController* Host=nullptr;
+            bool JoinedPeer=false;
+            for(auto It=W->GetPlayerControllerIterator();It;++It)
+            {
+                auto* PC=It->Get();
+                if(!PC || !PC->GetPawn())continue;
+                if(PC->IsLocalController())Host=PC;else JoinedPeer=true;
+            }
+            if(!Client && !bReady && (Host || Mode==NM_DedicatedServer))
+            {
+                if(Host)
+                {
+                    auto* Model=W->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
+                    if(!Model || !Model->ProfileSlot().StartsWith(TEXT("ColdSteel_WorkerFit")) ||
+                       !Model->SetNewPlayerTutorialStage(uint8(ENewPlayerTutorialStage::Completed))) continue;
+                }
+                const FVector Origin=Host ? Host->GetPawn()->GetActorLocation() : FVector::ZeroVector;
+                FActorSpawnParameters Params;
+                Params.ObjectFlags=RF_Transient;
+                Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+                for(int32 I=0;I<3;++I)
+                {
+                    Wood[I]=W->SpawnActor<ALumberMillWorker>(Origin+FVector(500.,(I-1)*220.,60.),FRotator::ZeroRotator,Params);
+                    Stone[I]=W->SpawnActor<AQuarryWorker>(Origin+FVector(850.,(I-1)*220.,60.),FRotator::ZeroRotator,Params);
+                    if(Wood[I].IsValid()) Wood[I]->InitializeRole(static_cast<ELumberWorkerRole>(I));
+                    if(Stone[I].IsValid()) Stone[I]->InitializeRole(static_cast<EQuarryWorkerRole>(I));
+                }
+                bReady=true;
+                UE_LOG(LogTemp,Display,TEXT("WFNET ready mode=%d"),int32(Mode));
+            }
+            if(!Client && !bReady) continue;
+            if(Client && !bReady)
+            {
+                for(TActorIterator<ALumberMillWorker> It(W);It;++It)Wood[FMath::Min(int32(It->GetWorkerRole()),2)]=*It;
+                for(TActorIterator<AQuarryWorker> It(W);It;++It)Stone[FMath::Min(int32(It->GetWorkerRole()),2)]=*It;
+                bReady=true;
+                for(int32 I=0;I<3;++I)bReady &= Wood[I].IsValid() && Stone[I].IsValid();
+                if(!bReady)continue;
+            }
+            if(!Client)
+            {
+                if(JoinedPeer && Joined<0.)Joined=T;
+                const double Age=Joined<0.?0.:T-Joined;
+                const int32 NewStage=Age<20.?0:Age<24.?1:Age<28.?2:3;
+                if(NewStage!=Stage)
+                {
+                    Stage=NewStage;Present(Stage);
+                    if(Stage==3)Finish=T+12.;
+                }
+            }
+            int32 Alive=0,Ticks=0,Heads=0,Models=0,Tools=0,Far=0,Clothes=0;
+            float Phase=-1.f,QPhase=-1.f;
+            int32 State=-1;
+            for(int32 I=0;I<6;++I)
+            {
+                AActor* A=I<3 ? static_cast<AActor*>(Wood[I].Get()) : static_cast<AActor*>(Stone[I-3].Get());
+                if(!IsValid(A)){bReady=false;continue;}
+                ++Alive;
+                float PosePhase=-1.f;
+                int32 SiteTools=0, ChipsVisible=0, Billet=0, Feet=0;
+                bool bBound=false;
+                TInlineComponentArray<USkeletalMeshComponent*> Parts(A);
+                for(auto* Part:Parts)
+                {
+                    if(Part->GetFName()==TEXT("BodyMesh"))
+                    {
+                        if (auto* Anim=Cast<ULumberjackAnimInstance>(Part->GetAnimInstance()))
+                        {
+                            PosePhase=Anim->GetActiveNormalizedPhase();
+                            bBound=I==0 ? Anim->ChopTreeClip && Anim->SplitLogClip : I==1 ? Anim->SawLogClip!=nullptr :
+                                Anim->CarryLogWalkClip && Anim->CarryLogWalkClip->GetName()==TEXT("A_Site_CarryLog");
+                        }
+                        if (auto* Anim=Cast<UQuarryWorkerAnimInstance>(Part->GetAnimInstance()))
+                        {
+                            PosePhase=Anim->GetActiveNormalizedPhase();
+                            bBound=I==3 ? Anim->PickaxeMineClip && Anim->PickaxeMineClip->GetName()==TEXT("A_Site_PickaxeMine") :
+                                I==4 ? Anim->ChiselStoneClip!=nullptr : Anim->CarryStoneWalkClip && Anim->CarryStoneWalkClip->GetName()==TEXT("A_Site_CarryStone");
+                        }
+                        Feet=Part->IsComponentTickEnabled();
+                        Ticks+=int32(Part->IsComponentTickEnabled());
+                        Models+=int32(Part->GetSkeletalMeshAsset()!=nullptr);
+                        // In nullrhi no on-screen meshes would normally be evaluated.
+                        if(Mode!=NM_DedicatedServer)Part->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+                        if(I==0)
+                            if(auto* Anim=Cast<ULumberjackAnimInstance>(Part->GetAnimInstance()))
+                            {
+                                Phase=Anim->GetActiveNormalizedPhase();State=int32(Anim->GetActiveState());
+                                if(Client && State==int32(L::SplitLog) && Finish<0.){Stage=3;Finish=T+7.;}
+                            }
+                        if(I==3)
+                            if(auto* Anim=Cast<UQuarryWorkerAnimInstance>(Part->GetAnimInstance())) QPhase=Anim->GetActiveNormalizedPhase();
+                    }
+                    if(Part->GetFName()==TEXT("HeadMesh"))Heads+=int32(Part->IsComponentTickEnabled());
+                    if(Part->GetFName()==TEXT("WorkwearMesh") && GetNameSafe(Part->GetSkeletalMeshAsset()).StartsWith(TEXT("SK_WF2_")))++Clothes;
+                }
+                TInlineComponentArray<UStaticMeshComponent*> Props(A);
+                for(auto* Part:Props)
+                {
+                    if(Part->IsVisible() && Part->GetStaticMesh())
+                    {
+                        if(const auto* Pool=Cast<UInstancedStaticMeshComponent>(Part)) ChipsVisible+=Pool->GetInstanceCount();
+                        if(Part->GetName().StartsWith(TEXT("StumpBillet"))) ++Billet;
+                    }
+                    if(!Part->IsVisible() || !Part->GetStaticMesh() ||
+                        (Part->GetFName()!=TEXT("ToolMesh") && Part->GetFName()!=TEXT("OffhandToolMesh"))) continue;
+                    ++Tools; ++SiteTools;
+                    if(FVector::Dist(A->GetActorLocation(),Part->GetComponentLocation())>240.)++Far;
+                }
+                if (FParse::Param(FCommandLine::Get(),TEXT("WFSite")) && I!=4)
+                {
+                    const double Stamp = W->GetGameState() ? W->GetGameState()->GetServerWorldTimeSeconds() : W->GetTimeSeconds();
+                    UE_LOG(LogTemp,Display,TEXT("SITENET mode=%d clock=%.5f id=%d pose=%.5f bound=%d tick=%d prop=%d pool=%d billet=%d"),
+                        int32(Mode),Stamp,I,PosePhase,int32(bBound),Feet,SiteTools,ChipsVisible,Billet);
+                }
+            }
+            // Editor-only loopback fixture: measure the evaluated tools, not just a replicated state byte.
+            if (FParse::Param(FCommandLine::Get(), TEXT("WFMasonBench")) && Stone[1].IsValid())
+            {
+                AQuarryWorker* Mason = Stone[1].Get();
+                auto* Body = Mason->GetBodyMesh();
+                const auto* Anim = Cast<UQuarryWorkerAnimInstance>(Body->GetAnimInstance());
+                bool bGrip = Anim && Anim->HasGripPose(Q::ChiselStone);
+                const bool bClip = Anim && Anim->ChiselStoneClip &&
+                    Anim->ChiselStoneClip->GetPathName() == QuarryMason::Clip;
+                const double Stamp = W->GetGameState() ? W->GetGameState()->GetServerWorldTimeSeconds() : W->GetTimeSeconds();
+                TInlineComponentArray<UStaticMeshComponent*> AllParts(Mason);
+                UStaticMeshComponent* Hammer = nullptr;
+                UStaticMeshComponent* Chisel = nullptr;
+                double ViewCm=-1.;
+                if (Host)
+                {
+                    if (Client && FParse::Param(FCommandLine::Get(),TEXT("WFMasonCamera")))
+                    {
+                        if (bGrip && FirstWorking<0.) FirstWorking=T;
+                        if (FirstWorking>=0. && T-FirstWorking>=2.)
+                        {
+                            // Check both sides of each cosmetic cutoff. No change to worker placement or its LOD logic.
+                            const double Age=T-FirstWorking;
+                            const double Range=Age<4.8 ? 2680. : Age<7.6 ? 1860. : 770.;
+                            const FVector Pos=Mason->GetActorLocation()+FVector(-Range,0.,40.);
+                            if (!TestView.IsValid())
+                            {
+                                FActorSpawnParameters Spawn;
+                                Spawn.ObjectFlags=RF_Transient;
+                                TestView=W->SpawnActor<AActor>(Pos,FRotator::ZeroRotator,Spawn);
+                                if (TestView.IsValid() && !TestView->GetRootComponent())
+                                {
+                                    auto* Pivot=NewObject<USceneComponent>(TestView.Get());
+                                    TestView->SetRootComponent(Pivot);
+                                    Pivot->RegisterComponent();
+                                }
+                            }
+                            if (TestView.IsValid())
+                            {
+                                TestView->SetActorLocation(Pos);
+                                if (Host->GetViewTarget()!=TestView.Get()) Host->SetViewTarget(TestView.Get());
+                            }
+                        }
+                    }
+                    FVector Eye;FRotator Rot;
+                    Host->GetPlayerViewPoint(Eye,Rot);
+                    ViewCm=FVector::Dist(Eye,Mason->GetActorLocation());
+                }
+                int32 Available=0;
+                int32 Chips = 0;
+                for (auto* P : AllParts)
+                {
+                    if (const auto* Pool=Cast<UInstancedStaticMeshComponent>(P))
+                        if (Pool->GetStaticMesh()) Available+=Pool->GetInstanceCount();
+                    if (!P->IsVisible() || !P->GetStaticMesh()) continue;
+                    if (P->GetFName()==TEXT("ToolMesh")) Hammer = P;
+                    else if (P->GetFName()==TEXT("OffhandToolMesh")) Chisel = P;
+                    else if (auto* ISM = Cast<UInstancedStaticMeshComponent>(P)) Chips += ISM->GetInstanceCount();
+                }
+                double TipError=-1., Contact=-1.;
+                if (Hammer && Chisel)
+                {
+                    const FVector Edge = Chisel->GetComponentTransform().TransformPosition(QuarryMason::ChiselTip);
+                    const FVector Cap = Chisel->GetComponentTransform().TransformPosition(QuarryMason::ChiselCap);
+                    const FVector Face = Hammer->GetComponentTransform().TransformPosition(QuarryMason::HammerFace);
+                    TipError = FVector::Dist(Body->GetComponentTransform().InverseTransformPosition(Edge), FVector(5.,55.,77.85594));
+                    Contact = FVector::Dist(Cap, Face);
+                }
+                UE_LOG(LogTemp,Display,TEXT("MASONNET mode=%d clock=%.5f body=%d grip=%d clip=%d tools=%d chips=%d tip=%.4f contact=%.3f phase=%.5f view=%.2f pool=%d"),
+                    int32(Mode),Stamp,int32(Body->IsComponentTickEnabled()),int32(bGrip),int32(bClip),
+                    int32(Hammer!=nullptr)+int32(Chisel!=nullptr),Chips,TipError,Contact,Anim?Anim->GetActiveNormalizedPhase():-1.f,ViewCm,Available);
+            }
+            if(T>=NextLog)
+            {
+                NextLog=T+(Joined<0. && !Client ? 2.:.20);
+                UE_LOG(LogTemp,Display,TEXT("WFNET mode=%d alive=%d body=%d head=%d models=%d wear=%d props=%d far=%d action=%d phase=%.4f mine=%.4f"),
+                    int32(Mode),Alive,Ticks,Heads,Models,Clothes,Tools,Far,State,Phase,QPhase);
+            }
+        }
+        return true;
+    }
+};
+static FAutoConsoleCommand Test(TEXT("fps.Test.WorkerFit"),TEXT("Isolated outpost pose and tool check"),
+    FConsoleCommandDelegate::CreateLambda([]()
+    {
+        if(!FParse::Param(FCommandLine::Get(),TEXT("nullrhi")) || !FParse::Param(FCommandLine::Get(),TEXT("WorkerFitPeer")) ||
+            !FPaths::IsUnderDirectory(FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()),
+                FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("Saved/Automation/WorkerFitPeers"))))return;
+        auto Probe=MakeShared<FTest>();
+        FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Probe](float Dt){return Probe->Tick(Dt);}),.04f);
+    }));
+}
+#endif

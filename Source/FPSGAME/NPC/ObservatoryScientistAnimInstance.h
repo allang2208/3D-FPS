@@ -15,6 +15,31 @@ enum class EScientistResearchAnim : uint8
     WriteCalc = 2,
     PonderChin = 3,
     InspectAstrolabe = 4,
+    Walk, SeatedWork, SitDown, StandUp, Ascend, Descend, Rest,
+};
+
+// One RepNotify for the clock and the pose. Sleep retains a reconstructible pose
+// for a peer that first sees the actor after the last visitor has left.
+USTRUCT()
+struct FObservatoryPlayback
+{
+    GENERATED_BODY()
+
+    UPROPERTY() double StartedAt = 0.;
+    UPROPERTY() EScientistResearchAnim Pose = EScientistResearchAnim::StandingIdle;
+    UPROPERTY() uint8 Sequence = 0;
+    UPROPERTY() bool bSleeping = false;
+
+    EScientistResearchAnim State() const { return bSleeping ? EScientistResearchAnim::Rest : Pose; }
+    void Set(EScientistResearchAnim Next,double Now)
+    {
+        bSleeping = Next==EScientistResearchAnim::Rest;
+        if (!bSleeping) Pose=Next;
+        else if (Pose!=EScientistResearchAnim::SeatedWork && Pose!=EScientistResearchAnim::SitDown &&
+                 Pose!=EScientistResearchAnim::StandUp) Pose=EScientistResearchAnim::StandingIdle;
+        StartedAt=bSleeping ? 0. : Now;
+        ++Sequence;
+    }
 };
 
 /**
@@ -36,7 +61,14 @@ public:
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> WriteCalcClip;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> PonderChinClip;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> InspectAstrolabeClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> WalkClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> SeatedWorkClip;
 
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> SitDownClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> StandUpClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> AscendClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> DescendClip;
+    double ClipStartTime = 0.;
     TWeakObjectPtr<APlayerController> ConversationPlayer;
 
     void SetResearchState(EScientistResearchAnim InAnim, uint8 InSeq, bool bSnapImmediate = false)

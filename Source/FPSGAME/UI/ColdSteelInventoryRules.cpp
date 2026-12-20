@@ -725,6 +725,9 @@ bool MigrateAuthoredItemFootprint(FColdSteelItem& Item,bool& Changed,FString& Re
     static const struct {const TCHAR* Prefix;const TCHAR* Exact;int32 W;int32 H;} Rules[]=
     {
         {TEXT("enchant_scroll_"),nullptr,1,2},
+        // Fish retain their old snapshot footprint until the normal relocation pass.
+        // This covers 1x2 silver trout, 2x3 trophies and 1x1 dried stacks without splitting them.
+        {TEXT("fish_"),nullptr,1,3},
         {TEXT("dish_"),nullptr,2,1},
         {nullptr,TEXT("ironIngot"),2,1},
         {nullptr,TEXT("copperIngot"),2,1},

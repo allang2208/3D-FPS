@@ -1,0 +1,239 @@
+// Opt-in, disposable local network fixture. Only the isolated test profile is written.
+#if WITH_EDITOR
+#include "CoreMinimal.h"
+#include "../NPC/MountainObservatoryScientist.h"
+#include "../NPC/MountainObservatoryAssistant.h"
+#include "../WorldGeneration/ObservatoryScientistQuestSubsystem.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/Engine.h"
+#include "Camera/CameraActor.h"
+#include "Engine/GameInstance.h"
+#include "../UI/ColdSteelStatusModel.h"
+#include "../Tasks/NewPlayerTutorialTypes.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/Pawn.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Containers/Ticker.h"
+#include "HAL/IConsoleManager.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Paths.h"
+
+namespace ObservatoryWire
+{
+using EAnim=EScientistResearchAnim;
+struct FProbe
+{
+    double Started=FPlatformTime::Seconds(), Joined=-1., NextLog=0., FinishAt=-1.;
+    bool bReady=false;
+    FVector Start=FVector::ZeroVector;
+    TWeakObjectPtr<AMountainObservatoryScientist> Doctor;
+    TWeakObjectPtr<AMountainObservatoryAssistant> Male,Female;
+    int32 Stage=-1;
+    double MovedAway=-1.;
+    TWeakObjectPtr<ACameraActor> DistantView;
+    bool bCulled=false, bRestored=false;
+
+    // Test the production volume and authoritative player enumeration. The
+    // disposable pawns return to their original positions in the same tick.
+    static void CheckVisitors(UWorld* W,APlayerController* Host,APlayerController* Guest)
+    {
+        using Quest=UObservatoryScientistQuestSubsystem;
+        const FVector Center(-17520,38940,6528);
+        APawn* Remote=Guest->GetPawn();
+        APawn* Local=Host ? Host->GetPawn() : nullptr;
+        const FVector Before=Remote->GetActorLocation();
+        const FVector Home=Local ? Local->GetActorLocation() : FVector::ZeroVector;
+        auto Place=[&](APawn* Pawn,FVector Offset){
+            Pawn->SetActorLocation(Center+Offset,false,nullptr,ETeleportType::TeleportPhysics);
+            return Quest::HasVisitor(W);
+        };
+        int Failures=Quest::HasVisitor(W) ? 1 : 0;
+        for(const auto& Spot : {FVector(10,20,175),FVector(-135,245,580),FVector(0,610,580),
+                               FVector(92,875,745),FVector(613,0,1045),FVector(10,10,1045)})
+            if(!Place(Remote,Spot)) ++Failures;
+        for(const auto& Spot : {FVector(650,0,170),FVector(650,0,580),FVector(0,0,1380),FVector(0,0,60)})
+            if(Place(Remote,Spot)) ++Failures;
+        if(Local)
+        {
+            if(!Place(Local,FVector(0,0,580))) ++Failures;
+            if(!Place(Remote,FVector(613,0,1045))) ++Failures;
+            if(!Place(Local,Home-Center)) ++Failures;
+        }
+        if(Place(Remote,Before-Center)) ++Failures;
+        UE_LOG(LogTemp,Display,TEXT("OBS_WIRE visitor host=%d failures=%d"),Local!=nullptr,Failures);
+    }
+    static bool BookVisible(AMountainObservatoryAssistant* Actor)
+    {
+        const auto* Mesh=Actor->FindComponentByClass<UStaticMeshComponent>();
+        return Mesh && Mesh->GetStaticMesh() && Mesh->IsVisible();
+    }
+    bool Tick(float)
+    {
+        const double Time=FPlatformTime::Seconds();
+        if(Time>Started+300. || (FinishAt>0 && Time>=FinishAt))
+        {
+            UE_LOG(LogTemp,Display,TEXT("OBS_WIRE end stage=%d"),Stage);
+            FPlatformMisc::RequestExit(false);
+            return false;
+        }
+        for(const auto& Context:GEngine->GetWorldContexts())
+        {
+            UWorld* W=Context.World();
+            if(!W || !W->IsGameWorld() || !W->HasBegunPlay() || !W->GetMapName().Contains(TEXT("DayNight_Lighting"))) continue;
+            const ENetMode Mode=W->GetNetMode();
+            const bool Client=Mode==NM_Client;
+            if(Mode==NM_Standalone || Client!=FParse::Param(FCommandLine::Get(),TEXT("ObsGuest"))) continue;
+            APlayerController* Host=nullptr;
+            APlayerController* Guest=nullptr;
+            for(auto It=W->GetPlayerControllerIterator();It;++It)
+            {
+                auto* PC=It->Get();
+                if(!PC || !PC->GetPawn()) continue;
+                if(PC->IsLocalController()) Host=PC;
+                else Guest=PC;
+            }
+            if(!Client && !bReady && (Host || Mode==NM_DedicatedServer))
+            {
+                if(Host)
+                {
+                    auto* Model=W->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
+                    if(!Model || !Model->ProfileSlot().StartsWith(TEXT("ColdSteel_Observatory")) ||
+                       !Model->SetNewPlayerTutorialStage(uint8(ENewPlayerTutorialStage::Completed))) continue;
+                }
+                Start=(Host ? Host->GetPawn()->GetActorLocation() : FVector::ZeroVector)+FVector(400.,0.,65.);
+                FActorSpawnParameters Params;
+                Params.ObjectFlags=RF_Transient;
+                Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+                Doctor=W->SpawnActor<AMountainObservatoryScientist>(Start,FRotator::ZeroRotator,Params);
+                Male=W->SpawnActor<AMountainObservatoryAssistant>(Start+FVector(0,150,0),FRotator::ZeroRotator,Params);
+                Female=W->SpawnActor<AMountainObservatoryAssistant>(Start-FVector(0,150,0),FRotator::ZeroRotator,Params);
+                if(!Doctor.IsValid() || !Male.IsValid() || !Female.IsValid()) continue;
+                Female->SetAssistantRole(EObservatoryAssistantRole::Female2F);
+                Doctor->SetRescued(true);
+                Doctor->SetStationedInStudy2F(true);
+                Doctor->SetResearchAnim(EAnim::SeatedWork);
+                Doctor->SetResearchAnim(EAnim::Rest);
+                Male->SetResearchAnim(EAnim::Rest);
+                Female->SetResearchAnim(EAnim::Rest);
+                bReady=true;
+                UE_LOG(LogTemp,Display,TEXT("OBS_WIRE ready mode=%d"),int32(Mode));
+            }
+            if(Client && (!Doctor.IsValid() || !Male.IsValid() || !Female.IsValid()))
+            {
+                for(TActorIterator<AMountainObservatoryScientist> It(W);It;++It) Doctor=*It;
+                Male.Reset();Female.Reset();
+                for(TActorIterator<AMountainObservatoryAssistant> It(W);It;++It)
+                {
+                    if(It->GetAssistantRole()==EObservatoryAssistantRole::Female2F) Female=*It; else Male=*It;
+                }
+            }
+            if(!Doctor.IsValid() || !Male.IsValid() || !Female.IsValid()) continue;
+            if(!Client)
+            {
+                if(Guest && Joined<0.) { CheckVisitors(W,Host,Guest); Joined=Time; }
+                if (!Guest && Joined>=0. && Stage<4) { Stage=-2; FinishAt=Time; continue; }
+                const double Elapsed=Joined<0. ? 0. : Time-Joined;
+                int32 NewStage=Elapsed<18 ? 0 : Elapsed<24 ? 1 : Elapsed<27 ? 2 : Elapsed<32 ? 3 : 4;
+                if(NewStage!=Stage)
+                {
+                    Stage=NewStage;
+                    if(Stage==1)
+                    {
+                        Doctor->SetResearchAnim(EAnim::Walk);
+                        Male->SetResearchAnim(EAnim::WriteCalc);
+                        Female->SetResearchAnim(EAnim::StudyNotes);
+                    }
+                    if(Stage==2)
+                    {
+                        if(Host) Doctor->SetConversationParticipant(Host,true);
+                        if(Guest) Doctor->SetConversationParticipant(Guest,true);
+                        if(Host) Doctor->SetConversationParticipant(Host,false);
+                        const bool Held=Doctor->HasConversation() && Doctor->GetResearchAnim()==EAnim::StandingIdle;
+                        if(Guest) Doctor->SetConversationParticipant(Guest,false);
+                        UE_LOG(LogTemp,Display,TEXT("OBS_WIRE concurrent held=%d released=%d"),Held,!Doctor->HasConversation());
+                    }
+                    if(Stage==3)
+                    {
+                        Doctor->SetResearchAnim(EAnim::Rest);
+                        Male->SetResearchAnim(EAnim::Rest);
+                        Female->SetResearchAnim(EAnim::Rest);
+                    }
+                    if(Stage==4)
+                    {
+                        Doctor->SetResearchAnim(EAnim::PonderChin);
+                        Male->SetResearchAnim(EAnim::StudyNotes);
+                        Female->SetResearchAnim(EAnim::WriteCalc);
+                        FinishAt=Time+9.;
+                    }
+                }
+                if(Stage==1) Doctor->SetActorLocation(Start+FVector(40.*(Elapsed-18.),0.,0.));
+            }
+            else if(Doctor->GetResearchAnim()==EAnim::PonderChin && FinishAt<0.)
+            {
+                Stage=4;
+                FinishAt=Time+4.;
+            }
+            if(Client && Joined<0.)
+            {
+                Joined=Time;
+                // The renderer is disabled. Simulate visible, on-screen animation while awake.
+                for(auto* Mesh : {Doctor->GetBodyMesh(),Male->GetBodyMesh(),Female->GetBodyMesh()})
+                    Mesh->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+            }
+            if(Client && Host && Male->GetResearchAnim()==EAnim::WriteCalc && Female->GetResearchAnim()==EAnim::StudyNotes)
+            {
+                if(MovedAway<0. && BookVisible(Male.Get()) && BookVisible(Female.Get()))
+                {
+                    FActorSpawnParameters Params;
+                    Params.ObjectFlags=RF_Transient;
+                    DistantView=W->SpawnActor<ACameraActor>(Doctor->GetActorLocation()-FVector(7500,0,0),FRotator::ZeroRotator,Params);
+                    if(DistantView.IsValid())
+                    {
+                        MovedAway=Time;
+                        Host->SetViewTarget(DistantView.Get());
+                    }
+                }
+                if(DistantView.IsValid() && Time>MovedAway+2.25)
+                {
+                    bCulled=!Male->IsTrackingBook() && !Female->IsTrackingBook() &&
+                        !BookVisible(Male.Get()) && !BookVisible(Female.Get());
+                    Host->SetViewTarget(Host->GetPawn());
+                    DistantView->Destroy();
+                    DistantView.Reset();
+                }
+                if(bCulled && !bRestored && Male->IsTrackingBook() && Female->IsTrackingBook() &&
+                   BookVisible(Male.Get()) && BookVisible(Female.Get()))
+                {
+                    bRestored=true;
+                    UE_LOG(LogTemp,Display,TEXT("OBS_WIRE books far=off near=restored"));
+                }
+            }
+            if(Time<NextLog) continue;
+            NextLog=Time+(!Client && Joined<0. ? 2. : .25);
+            auto* Body=Doctor->GetBodyMesh();
+            const auto* Anim=Cast<UObservatoryScientistAnimInstance>(Body->GetAnimInstance());
+            UE_LOG(LogTemp,Display,TEXT("OBS_WIRE mode=%d state=%d,%d,%d roles=%d,%d x=%.2f ticks=%d,%d,%d heads=%d,%d assets=%d,%d,%d epoch=%.3f hip=%.1f books=%d,%d"),
+                int32(Mode),int32(Doctor->GetResearchAnim()),int32(Male->GetResearchAnim()),int32(Female->GetResearchAnim()),
+                int32(Male->GetAssistantRole()),int32(Female->GetAssistantRole()),Doctor->GetActorLocation().X,
+                Body->IsComponentTickEnabled(),Male->GetBodyMesh()->IsComponentTickEnabled(),Female->GetBodyMesh()->IsComponentTickEnabled(),
+                Male->GetHeadMesh()->IsComponentTickEnabled(),Female->GetHeadMesh()->IsComponentTickEnabled(),
+                Body->GetSkeletalMeshAsset()!=nullptr,Male->GetBodyMesh()->GetSkeletalMeshAsset()!=nullptr,Female->GetBodyMesh()->GetSkeletalMeshAsset()!=nullptr,
+                Anim?Anim->ClipStartTime:-1.,Anim?Body->GetSocketTransform(TEXT("pelvis"),RTS_Component).GetLocation().Z:-1.,
+                BookVisible(Male.Get()),BookVisible(Female.Get()));
+        }
+        return true;
+    }
+};
+static FAutoConsoleCommand Command(TEXT("fps.Test.ObservatoryPeer"),TEXT("Local isolated observatory NPC replication probe"),
+    FConsoleCommandDelegate::CreateLambda([]()
+    {
+        if(!FParse::Param(FCommandLine::Get(),TEXT("nullrhi")) || !FParse::Param(FCommandLine::Get(),TEXT("ObsPeer")) ||
+           !FPaths::IsUnderDirectory(FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()),
+               FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("Saved/Automation/ObservatoryPeers"))))return;
+        auto Probe=MakeShared<FProbe>();
+        FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Probe](float Dt){return Probe->Tick(Dt);}),.05f);
+    }));
+}
+#endif

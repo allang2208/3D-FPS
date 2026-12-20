@@ -113,3 +113,5 @@ FPSGAME 持续魔法的施法身份、预测确认、权威奖励模型及断线
 背包右键替换当前武器组与客机库存回滚（[操作参考](references/active-loadout-inventory-revision.md)）。
 
 目录收紧 `stack_max` 时的多段消耗品旧档无损拆瓶迁移（覆盖单机 `ReloadProfile` 与联机 `CreateShadowModel`/`AdoptNetMirror`/`SanitizeGuestProfile` 防拒载防吞瓶），读取 [多段消耗品旧档拆瓶迁移](references/multi-use-stack-migration.md)。
+
+处理员工日程、迟加入、钓鱼奖励、满仓和访客存档时，分开处理表现同步与奖励提交。 见[常驻员工与钓鱼的联机结算](references/resident-fishing-authority.md)。

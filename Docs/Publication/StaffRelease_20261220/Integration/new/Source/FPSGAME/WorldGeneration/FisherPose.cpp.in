@@ -1,0 +1,80 @@
+#include "FishingCabinFisher.h"
+#include "Animation/AnimInstanceProxy.h"
+#include "Animation/AnimSequence.h"
+#include "AnimationRuntime.h"
+#include "Engine/World.h"
+
+// Sample the same clock on both meshes. Do not restart mount or catch clips on relevancy changes.
+struct FFisherPoseProxy final : public FAnimInstanceProxy
+{
+    explicit FFisherPoseProxy(UAnimInstance* Instance):FAnimInstanceProxy(Instance) {}
+    UAnimSequence *Clip=nullptr, *Old=nullptr;
+    float Time=0.f, Prev=0.f, Weight=1.f;
+    FVector Tail=FVector::ZeroVector;
+    void PreUpdate(UAnimInstance* Instance,float Dt) override
+    {
+        FAnimInstanceProxy::PreUpdate(Instance,Dt);
+        const auto* I=CastChecked<UFisherPose>(Instance);
+        Clip=I->Sample; Old=I->From; Time=I->FrameTime; Prev=I->FromTime;
+        Weight=I->Fade>0.f ? FMath::SmoothStep(0.f,I->Fade,float(I->GetWorld()->GetTimeSeconds()-I->TransitionStart)):1.f;
+        Tail=I->Tail;
+    }
+    bool Evaluate(FPoseContext& Output) override
+    {
+        if (!Clip) { Output.ResetToRefPose(); return true; }
+        FAnimationPoseData Current(Output);
+        Clip->GetAnimationPose(Current,FAnimExtractContext(double(Time),false));
+        if (Old && Weight<.999f)
+        {
+            FCompactPose Before,Blended;
+            FBlendedCurve BC,Result;
+            UE::Anim::FStackAttributeContainer BA,Attributes;
+            Before.SetBoneContainer(&Output.Pose.GetBoneContainer());
+            Blended.SetBoneContainer(&Output.Pose.GetBoneContainer());
+            BC.InitFrom(Output.Curve);
+            Result.InitFrom(Output.Curve);
+            FAnimationPoseData Previous(Before,BC,BA),Final(Blended,Result,Attributes);
+            Old->GetAnimationPose(Previous,FAnimExtractContext(double(Prev),false));
+            FAnimationRuntime::BlendTwoPosesTogether(Current,Previous,Weight,Final);
+            Output.Pose.MoveBonesFrom(Blended);
+            Output.Curve.MoveFrom(Result);
+            Output.CustomAttributes.MoveFrom(Attributes);
+        }
+        if (Tail.X>0.)
+        {
+            const auto& Bones=Output.Pose.GetBoneContainer();
+            const auto& Ref=Bones.GetReferenceSkeleton();
+            const int32 Root=Ref.FindBoneIndex(TEXT("tail_01"));
+            if (Root!=INDEX_NONE)
+            {
+                const auto K=Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(Root));
+                if (K.IsValid())
+                {
+                    auto& Bone=Output.Pose[K];
+                    const FVector Axis=Root+1<Ref.GetNum() ? Ref.GetRefBonePose()[Root+1].GetTranslation().GetAbs():FVector::XAxisVector;
+                    FVector Scale(Tail.Y);
+                    Scale[Axis.X>Axis.Y ? (Axis.X>Axis.Z ? 0:2):(Axis.Y>Axis.Z ? 1:2)]=Tail.X;
+                    Bone.SetScale3D(Bone.GetScale3D()*Scale);
+                    Bone.SetRotation((FQuat(FVector::UpVector,Tail.Z/90.)*Bone.GetRotation()).GetNormalized());
+                }
+            }
+        }
+        return true;
+    }
+};
+FAnimInstanceProxy* UFisherPose::CreateAnimInstanceProxy(){return new FFisherPoseProxy(this);}
+void UFisherPose::DestroyAnimInstanceProxy(FAnimInstanceProxy* Proxy){delete static_cast<FFisherPoseProxy*>(Proxy);}
+void UFisherPose::Select(UAnimSequence* Seq,float Seconds,float BlendSeconds)
+{
+    if (!Seq) return;
+    if (Sample!=Seq)
+    {
+        From=Sample;
+        FromTime=FrameTime;
+        Sample=Seq;
+        TransitionStart=GetWorld()->GetTimeSeconds();
+        Fade=BlendSeconds;
+    }
+    FrameTime=FMath::Clamp(Seconds,0.f,float(Seq->GetPlayLength()));
+}
+void UFisherPose::ConfigureTail(float Length,float Width,float Sweep){Tail=FVector(Length,Width,Sweep);}

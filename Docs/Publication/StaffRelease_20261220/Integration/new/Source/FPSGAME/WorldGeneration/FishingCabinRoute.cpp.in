@@ -1,0 +1,208 @@
+#include "FishingCabinFisher.h"
+#include "TemperateHillsWorld.h"
+#include "TemperateVillageSite.h"
+#include "../FPSWeatherManager.h"
+#include "Algo/BinarySearch.h"
+
+void AFishingCabinFisher::FCourse::Reset()
+{
+    Length=0.;
+    Points.Reset();
+    Distances.Reset();
+}
+void AFishingCabinFisher::FCourse::Add(const FVector& P)
+{
+    if (Points.Num())
+    {
+        const double D=FVector::Distance(P,Points.Last());
+        if (D<.05) return;
+        Length+=D;
+    }
+    Points.Add(P);
+    Distances.Add(Length);
+}
+FVector AFishingCabinFisher::FCourse::Sample(double D) const
+{
+    if (D<=0.) return Points[0];
+    if (D>=Length) return Points.Last();
+    const int32 I=Algo::UpperBound(Distances,D);
+    return FMath::Lerp(Points[I-1],Points[I],(D-Distances[I-1])/(Distances[I]-Distances[I-1]));
+}
+float AFishingCabinFisher::FCourse::Heading(double D) const
+{
+    return float((Sample(D+68.)-Sample(D-68.)).Rotation().Yaw);
+}
+void AFishingCabinFisher::BuildCourses()
+{
+    Pier.Reset();
+    Road.Reset();
+    Hall.Reset();
+    const auto& V=Hills->GetVillageSite();
+    KnownInn=Hills->GetStreamedTavern();
+    bRestored=Hills->IsTavernRepaired();
+    Inn=KnownInn.IsValid() ? KnownInn->GetActorTransform() :
+        FTransform(FRotator(0.,FVector(V.Axis,0.).Rotation().Yaw-6.,0.),FVector(V.World(-1178.02116,2961.275),V.Ground.Z+4.));
+    const auto Ground=[&](double X,double Y) {return FVector(X,Y,Hills->Height(X,Y));};
+    const FTransform Cabin(FRotator(0.,116.,0.),FVector(-29750.,50570.,-615.));
+    // Centre aisle, both porch thresholds and all seven risers. Paved surfaces use
+    // the mesh elevations instead of sampling the lake bed or the ground under the deck.
+    for (const FVector2D Step : TArray<FVector2D>{{1680,-60},{820,-60},{660,-60},{644,-49},{616,-30},{588,-12},
+        {560,6},{532,24},{504,42},{480,50},{380,50},{270,50},{0,50},{-264,50},{-300,36},{-333,20},{-366,9},{-397,0}})
+        Pier.Add(Cabin.TransformPosition(FVector(Step.X,0.,Step.Y)));
+    Pier.Add(Ground(-29550.,50140.));
+
+    // R71 shore road and the dry west leg of the East Bridge junction (centimetres).
+    TArray<FVector2D> Knots={{-29355,49880},{-28850,50060},{-28050,50620},{-26900,51280},{-25500,51920},
+        {-24000,52480},{-22400,52920},{-20800,53360},{-19200,53760},{-17600,53840},{-16000,54320},
+        {-14400,54760},{-12800,55200},{-11200,55600},{-9600,55960},{-8000,56160},{-6400,56440},
+        {-4800,56600},{-3200,56680},{-1600,56520},{0,56620},{1600,56540},{3000,56340},{4300,55980},
+        {5350,55700},{6030,55506},{6320,54620},{6780,53450},{7480,52180},{8040,50950},{8350,49650},
+        {8470,48300},{8440,47100}};
+    for (const FVector2D P:TArray<FVector2D>{{-7000,0},{-6000,0},{-4600,0},{-3700,0},{-2800,-100},
+        {-1800,0},{-1075,200},{-1205,615},{-1335,1165},{-1320,1615},{-1640,1700}})
+        Knots.Add(V.World(P.X,P.Y));
+    // Looking into the tavern is local +Y. The extreme right crib is at -557,-787.
+    // The post line is Y=-831. Leave muzzle clearance and a left-side dismount lane.
+    for (double Y:{-1190.,-994.}) Knots.Add(FVector2D(Inn.TransformPosition(FVector(-557.,Y,0.))));
+    auto Project=[&](FVector2D XY)
+    {
+        auto P=Ground(XY.X,XY.Y);
+        const auto Local=Inn.InverseTransformPosition(P);
+        if (FMath::Abs(Local.X)<850. && Local.Y>-1290.)
+            P.Z=FMath::Lerp(P.Z,Inn.GetLocation().Z-2.,FMath::SmoothStep(-1290.,-1150.,Local.Y));
+        Road.Add(P);
+    };
+    Project(Knots[0]);
+    for (int32 I=1;I<Knots.Num();++I)
+    {
+        const FVector2D A=Knots[I-1], B=Knots[I];
+        const FVector2D D=B-A;
+        const double Span=D.Size();
+        const FVector2D T0=I>1 ? (B-Knots[I-2]).GetSafeNormal()*Span:D;
+        const FVector2D T1=I+1<Knots.Num() ? (Knots[I+1]-A).GetSafeNormal()*Span:D;
+        const int32 Count=FMath::Max(3,FMath::CeilToInt(Span/90.));
+        for (int32 J=1;J<=Count;++J) Project(FMath::CubicInterp(A,T0,B,T1,double(J)/Count));
+    }
+    const FRotator StartYaw(0.,Road.Heading(0.),0.);
+    const FVector Side=Road.Points[0]+StartYaw.RotateVector(FVector(-7.,86.,0.));
+    Pier.Add(Ground(Side.X,Side.Y));
+    const auto Inside=[&](double X,double Y){Hall.Add(Inn.TransformPosition(FVector(X,Y,-2.1)));};
+    Inside(-471.,-1001.);
+    Inside(-225.,-1001.);
+    Inside(40.,-1000.);
+    Inside(40.,-640.);
+    Inside(0.,-585.);
+    Inside(0.,-320.);
+    Inside(-151.,-326.);
+    if (bRestored) Inside(-293.74,-280.57);
+    bRouteDirty=false;
+}
+
+void AFishingCabinFisher::Schedule()
+{
+    using E=EFisherTask;
+    if (bRouteDirty || KnownInn.Get()!=Hills->GetStreamedTavern() || bRestored!=Hills->IsTavernRepaired())
+        BuildCourses();
+    const double Now=Clock();
+    const double HalfDay=FMath::Max(1.,double(Weather->RealSecondsPerGameDay)*.5);
+    // Continuous 06:00 -> 18:00 -> 06:00 clock even through midnight. No missed
+    // timers on late join, overnight fast-forward, save restoration or unloaded cells.
+    double T=FMath::Fmod(double(Weather->NormalizedDayTime)*2.+1.5,2.)*HalfDay;
+    const double Walk=Pier.Length/144., Court=Hall.Length/134.;
+    // Fade to a walk near either tie and then stop at exactly 18:00.
+    const double Ride=Road.Length/516.+3.5;
+    const double Scale=FMath::Min(1.,.85*HalfDay/(Walk*2.+Ride*2.+Court+12.));
+    const double Morning=(Court+1.7+1.95+Ride+1.95+1.4+Walk)*Scale;
+    const double Evening=(1.12+Walk+1.7+Ride)*Scale;
+    struct FBeat { E Task; double Seconds; };
+    const FBeat Beats[]={
+        {E::LeaveInn,Court*Scale},{E::MountInn,1.7*Scale},{E::TurnOut,1.95*Scale},
+        {E::RideHome,Ride*Scale},{E::TurnHome,1.95*Scale},{E::DismountHome,1.4*Scale},
+        {E::EnterCabin,Walk*Scale},{E::Fishing,HalfDay-Morning-Evening},
+        {E::Pack,1.12*Scale},{E::LeaveCabin,Walk*Scale},{E::MountHome,1.7*Scale},
+        {E::RideToInn,Ride*Scale},{E::DismountInn,1.4*Scale},{E::EnterInn,Court*Scale},
+        {E::Rest,HalfDay-(1.4+Court)*Scale}};
+    E Task=E::Rest;
+    double Length=1.;
+    for (const auto& Beat:Beats)
+    {
+        if (T<Beat.Seconds) {Task=Beat.Task;Length=Beat.Seconds;break;}
+        T-=Beat.Seconds;
+    }
+    const bool Changed=bFirstFrame || Task!=Travel.Task || Travel.bSeated!=(Task==E::Rest && bRestored);
+    const bool Static=Task==E::Fishing || Task==E::Rest;
+    const bool Reset=bFirstFrame || FMath::Abs(Now-Travel.Since-T)>2.;
+    if (Changed || Reset)
+    {
+        Travel.Since=Now-T;
+        Travel.Task=Task;
+        Travel.bSeated=Task==E::Rest && bRestored;
+        Travel.Duration=float(Length);
+        HeldAtDoor=0.;
+        SetNetUpdateFrequency(Static ? 1.f:12.f);
+        ForceNetUpdate();
+        NextDoorProbe=0.;
+    }
+    // Resume smoothly after waiting at a swinging door, with at most 18% catch-up.
+    HeldAtDoor=FMath::Max(0.,HeldAtDoor-.18*FMath::Clamp(Now-DoorClock,0.,.20));
+    DoorClock=Now;
+    const double Alpha=FMath::Clamp((T-HeldAtDoor)/Length,0.,1.);
+    const bool AtInn=Task>=E::DismountInn && Task<=E::TurnOut;
+    const bool Riding=Task==E::RideToInn || Task==E::RideHome;
+    const bool Turning=Task==E::TurnOut || Task==E::TurnHome;
+    double D=AtInn ? Road.Length : 0.;
+    Travel.Speed=0.f;
+    if (Riding)
+    {
+        const double Ramp=FMath::Min(3.5*Scale,Length*.25);
+        const double Age=FMath::Min(T,Length-T);
+        const double Area=Age<Ramp ? .5*Age*Age/Ramp : Age-.5*Ramp;
+        const double Fraction=Area/(Length-Ramp);
+        D=Road.Length*(T<Length*.5 ? Fraction:1.-Fraction);
+        if (Task==E::RideHome) D=Road.Length-D;
+        Travel.Speed=float(Road.Length/(Length-Ramp)*FMath::Min(1.,Age/Ramp));
+    }
+    double Yaw=Road.Heading(D);
+    if (Task==E::RideHome || Task==E::TurnHome) Yaw+=180.;
+    if (Turning) Yaw+=180.*FMath::SmoothStep(0.,1.,Alpha);
+    const FVector P=Road.Sample(D);
+    const double Rise=(Road.Sample(D+80.)-Road.Sample(D-80.)).Rotation().Pitch;
+    const bool Level=Turning || D<100. || Road.Length-D<100.;
+    Travel.Grade=Level ? 0:int8(FMath::Clamp(FMath::RoundToInt(Rise*(Task==E::RideHome ? -4.:4.)),-72,72));
+    Travel.Bank=0;
+    Travel.Hooves=P;
+    Travel.HorseFacing=FRotator::CompressAxisToShort(Yaw);
+    FVector Feet=P;
+    double Facing=Yaw;
+    if (Task==E::Fishing || Task==E::Pack)
+    {
+        Feet=Pier.Points[0];
+        Facing=116.+(Task==E::Pack ? 180.*FMath::SmoothStep(.46,1.,Alpha):0.);
+    }
+    else if (Task==E::Rest)
+    {
+        Feet=Hall.Points.Last();
+        Facing=Inn.Rotator().Yaw+(bRestored ? 96.:65.);
+    }
+    else if (Task==E::EnterCabin || Task==E::LeaveCabin || Task==E::EnterInn || Task==E::LeaveInn)
+    {
+        const FCourse& Foot=AtInn ? Hall:Pier;
+        const bool Reverse=Task==E::EnterCabin || Task==E::LeaveInn;
+        const double S=Foot.Length*(Reverse ? 1.-Alpha:Alpha);
+        Feet=Foot.Sample(S);
+        Facing=Foot.Heading(S)+(Reverse ? 180.:0.);
+        const double EndYaw=Task==E::EnterCabin ? 116.:Task==E::LeaveCabin ? Yaw-68.:
+            Task==E::LeaveInn ? Yaw+68.:Inn.Rotator().Yaw+(bRestored ? 96.:65.);
+        Facing+=FMath::FindDeltaAngleDegrees(Facing,EndYaw)*FMath::SmoothStep(.0,.64,T-Length+.64);
+        Travel.Speed=float(Foot.Length/Length);
+    }
+    else if (!Riding && !Turning)
+    {
+        Feet=AtInn ? Hall.Points[0]:Pier.Points.Last();
+        Facing=Yaw+(AtInn ? 68.:-68.);
+    }
+    if (FVector::DistSquared(Travel.Feet,Feet)>FMath::Square(440.)) bSnap=true;
+    Travel.Feet=Feet;
+    Travel.Facing=FRotator::CompressAxisToShort(Facing);
+    bFirstFrame=false;
+}
