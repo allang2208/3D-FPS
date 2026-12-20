@@ -101,3 +101,8 @@ powershell -File Tools/AudioPipeline/run_ue_import.ps1 `
 - 长 BGM（>20s）：`LOAD_ON_DEMAND`。
 - 覆盖自有旧资产时开启 `"force_reimport": true`，避免导入器静默跳过旧 SoundWave（但绝不开启在非本任务拥有的共享资产上）。
 - 若涉及新增 C++ 强引用或 `ConstructorHelpers` 绑定，**先完成 SoundWave 导入并保存，再编译 `FPSGAMEEditor`**，避免 CDO 构造期产生 miss 警告。
+
+## 3. 金属棘轮/泄力柔化与多人联机防幽灵播音（R82/R83 实践）
+- **金属棘轮/泄力刺耳高频柔化**：高频占比 >75% 的实录金属棘轮/棘爪在持续循环时易刺耳。标准母带柔化参数：低通滚降至 `4.4–5.8 kHz`、在 `4.6 kHz` 附近压减约 `-5 dB`、在 `1.35 kHz` 轮体共鸣区适度补强并将 `>3 kHz` 高频能量占比压至 `23%–42%`，单发棘爪起音软化至 `3.2 ms`，循环接缝压至 `<= -52 dBFS`（实测 `RMS -23.7 dB` 温润耐听且保留清晰机械颗粒感）。
+- **多人晚进/网络相关性防幽灵播音**：远端观察者按复制相位边沿触发单发 SFX 时，切勿用 `Inactive` 作首帧默认初值；必须设 `bRemoteAudioPhaseInitialized` 标记，首次收到活跃相位仅播种状态而不播边沿音（连续循环轮转/引擎音仍由平滑插值自然淡入），退出到 `Inactive` 或 `ResetWorldMotion` 时再重置标记。
+- **专服 PIE 三重静默与打断停音**：音频加载与播音门控须统一检查 `GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer() || (GI && GI->IsDedicatedServerInstance())`；任何循环 `UAudioComponent` 必须在取消、切换相位、角色死亡及 `EndPlay` 路径显式调用 `Stop/FadeOut`，防止循环音悬挂。

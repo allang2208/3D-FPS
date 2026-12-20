@@ -2,6 +2,8 @@
 #include "ForestVillageMap.h"
 #include "ForestVillageMistComponent.h"
 #include "ForestVillageRegion.h"
+#include "ForestAquaticEcosystem.h"
+#include "ForestHangingFishSway.h"
 #include "TemperateHillsWorld.h"
 #include "EngineUtils.h"
 #include "Algo/AllOf.h"
@@ -151,9 +153,15 @@ void AForestVillageRegion::BeginPlay()
     SetActorTickEnabled(false); // Game worlds use the same camera timer in PIE and in cooked builds.
 #endif
     if(GetNetMode()!=NM_DedicatedServer && HasGround() && ForestVillageMap::Is(GetWorld()))
+    {
         NewObject<UForestVillageMistComponent>(this,NAME_None,RF_Transient)->RegisterComponent();
+        NewObject<UForestAquaticEcosystemComponent>(this,NAME_None,RF_Transient)->RegisterComponent();
+        NewObject<UForestHangingFishSwayComponent>(this,NAME_None,RF_Transient)->RegisterComponent();
+    }
     if (!QuarryLevel.IsNull())
         GetWorldTimerManager().SetTimer(QuarryTimer,this,&AForestVillageRegion::UpdateQuarryStreaming,.5f,true,.01f);
+    if (!FishingCabinLevel.IsNull())
+        GetWorldTimerManager().SetTimer(FishingCabinTimer,this,&AForestVillageRegion::UpdateFishingCabinStreaming,.5f,true,.05f);
     if (GetNetMode()!=NM_DedicatedServer && NearGrassGraph && HasGround() && OccupiedGrassTiles.Num()==Tiles*Tiles)
         GetWorldTimerManager().SetTimer(GrassTimer,this,&AForestVillageRegion::UpdateGrassCells,.075f,true,.01f);
     if (GetNetMode()!=NM_DedicatedServer && PlainsGrassGraph && HasGround() && !OccupiedPlainsGrassTiles.IsEmpty())
@@ -165,6 +173,8 @@ void AForestVillageRegion::EndPlay(const EEndPlayReason::Type Reason)
 {
     GetWorldTimerManager().ClearTimer(QuarryTimer);
     if(QuarryStreaming) QuarryStreaming->SetIsRequestingUnloadAndRemoval(true);
+    GetWorldTimerManager().ClearTimer(FishingCabinTimer);
+    if(FishingCabinStreaming) FishingCabinStreaming->SetIsRequestingUnloadAndRemoval(true);
     StopRiverLakeAudio();
     GetWorldTimerManager().ClearTimer(GrassTimer);
     ReleaseGrassCells();
@@ -196,6 +206,37 @@ void AForestVillageRegion::UpdateQuarryStreaming()
         bool Success=false;
         QuarryStreaming=ULevelStreamingDynamic::LoadLevelInstanceBySoftObjectPtr(this,QuarryLevel,QuarryOrigin,
             FRotator(0.,90.,0.),Success,TEXT("ForestVillageWhiteCliffs"));
+    }
+}
+
+ULevel* AForestVillageRegion::GetVisibleFishingCabinLevel() const
+{
+    return FishingCabinStreaming && FishingCabinStreaming->IsLevelVisible()?FishingCabinStreaming->GetLoadedLevel():nullptr;
+}
+
+void AForestVillageRegion::UpdateFishingCabinStreaming()
+{
+    const double Radius=FishingCabinStreaming && FishingCabinStreaming->ShouldBeLoaded()?31500.:28000.;
+    bool Needed=false;
+    for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
+    {
+        const auto* PC=It->Get();
+        if(!PC) continue;
+        if(const APawn* Pawn=PC->GetPawn())
+            Needed|=FVector::DistSquared2D(Pawn->GetActorLocation(),FishingCabinOrigin)<=FMath::Square(Radius);
+        if(PC->IsLocalController() && PC->PlayerCameraManager)
+            Needed|=FVector::DistSquared2D(PC->PlayerCameraManager->GetCameraLocation(),FishingCabinOrigin)<=FMath::Square(Radius);
+    }
+    if(FishingCabinStreaming)
+    {
+        FishingCabinStreaming->SetShouldBeLoaded(Needed);
+        FishingCabinStreaming->SetShouldBeVisible(Needed);
+    }
+    else if(Needed)
+    {
+        bool Success=false;
+        FishingCabinStreaming=ULevelStreamingDynamic::LoadLevelInstanceBySoftObjectPtr(this,FishingCabinLevel,FishingCabinOrigin,
+            FRotator(0.,116.,0.),Success,TEXT("ForestVillageFishingCabin"));
     }
 }
 

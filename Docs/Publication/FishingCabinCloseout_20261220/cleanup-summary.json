@@ -1,0 +1,15 @@
+{
+  "batch": "FishingCabinCloseout_20261220",
+  "timestamp": "2026-12-20T23:30:04",
+  "f_trash_root": "F:\\FPSGAMEData\\trash\\FishingCabinCloseout_20261220",
+  "d_trash_root": "D:\\FPS3D\\FPSGAME\\trash\\FishingCabinCloseout_20261220",
+  "run_files_moved": 44017,
+  "run_bytes_moved": 13023225732,
+  "total_files_quarantined": 46640,
+  "total_bytes_quarantined": 22119449386,
+  "total_mib_quarantined": 21094.75,
+  "sha256_mismatches": 0,
+  "unlinked_stage_junctions": 432,
+  "skipped_count": 0,
+  "note": "Same-drive reversible quarantine (does not reduce drive usage until user empties trash); live Content/ untouched."
+}

@@ -3,6 +3,8 @@
 #include "CoreMinimal.h"
 #include "Components/SceneComponent.h"
 #include "GameFramework/Actor.h"
+#include "Components/PrimitiveComponent.h"
+#include "EngineUtils.h"
 
 /**
  * Shared deterministic wagon boarding / alighting kinematics for all 3 camp drivers
@@ -173,5 +175,135 @@ namespace WagonTransfer
         const FRotator SeatRot = SeatTf.GetRotation().Rotator();
         const float UprightWeight = static_cast<float>(SmoothStep(0.65, 0.95, U));
         OutWorldRot = FRotator(SeatRot.Pitch * UprightWeight, WorldQ.Rotator().Yaw, SeatRot.Roll * UprightWeight);
+    }
+
+    inline FName GetWagonActorTag()
+    {
+        static const FName Tag(TEXT("SupplyWagon"));
+        return Tag;
+    }
+
+    inline FName GetWagonNpcActorTag()
+    {
+        static const FName Tag(TEXT("SupplyWagonNpc"));
+        return Tag;
+    }
+
+    /**
+     * Zero mutual collision volume between supply wagons and wagon-riding/driving NPCs
+     * (Wagon<->Wagon, Wagon<->WagonNPC, WagonNPC<->WagonNPC) across Authority, Dedicated Server & Clients,
+     * while preserving full ECC_Pawn / ECC_Visibility collision for players and monsters.
+     */
+    inline void ApplyMutualCollisionIgnore(AActor* ActorA, AActor* ActorB)
+    {
+        if (!IsValid(ActorA) || !IsValid(ActorB) || ActorA == ActorB)
+        {
+            return;
+        }
+        TInlineComponentArray<UPrimitiveComponent*, 24> CompsA;
+        TInlineComponentArray<UPrimitiveComponent*, 24> CompsB;
+        ActorA->GetComponents<UPrimitiveComponent>(CompsA);
+        ActorB->GetComponents<UPrimitiveComponent>(CompsB);
+        for (UPrimitiveComponent* CompA : CompsA)
+        {
+            if (IsValid(CompA))
+            {
+                CompA->IgnoreActorWhenMoving(ActorB, true);
+            }
+        }
+        for (UPrimitiveComponent* CompB : CompsB)
+        {
+            if (IsValid(CompB))
+            {
+                CompB->IgnoreActorWhenMoving(ActorA, true);
+            }
+        }
+    }
+
+    /**
+     * Tag a supply wagon or wagon-commuting NPC on BeginPlay and register bidirectional
+     * MoveIgnoreActor pairs against every existing supply wagon & wagon NPC in the world.
+     * Safe to invoke unconditionally on Authority, Dedicated Server, and Multiplayer Clients.
+     */
+    inline void RegisterWagonOrNpcCollisionIgnore(AActor* SelfActor, bool bIsWagon)
+    {
+        if (!IsValid(SelfActor))
+        {
+            return;
+        }
+        const FName WagonTag = GetWagonActorTag();
+        const FName NpcTag = GetWagonNpcActorTag();
+        SelfActor->Tags.AddUnique(bIsWagon ? WagonTag : NpcTag);
+
+        UWorld* World = SelfActor->GetWorld();
+        if (!World)
+        {
+            return;
+        }
+        for (TActorIterator<AActor> It(World); It; ++It)
+        {
+            AActor* Other = *It;
+            if (!IsValid(Other) || Other == SelfActor || Other->IsActorBeingDestroyed())
+            {
+                continue;
+            }
+            if (Other->ActorHasTag(WagonTag) || Other->ActorHasTag(NpcTag))
+            {
+                ApplyMutualCollisionIgnore(SelfActor, Other);
+            }
+        }
+    }
+
+    /**
+     * Deadlock-free 2D same-direction convoy anti-overlap check for the 3 camp wagons sharing East Gate & Village Main Street.
+     * Opposing or crossing wagons (Dot(Fwd, OtherFwd) < 0.65) NEVER yield to each other and pass straight through
+     * with zero mutual collision volume along their scheduled routes (eliminating East Gate head-on deadlocks).
+     * For strictly same-direction wagons, uses the symmetric shared tangent (Fwd + OtherFwd) so Along(A,B) == -Along(B,A),
+     * forming a strict partial order (Quarry=0, IronMine=1, LumberMill=2) that is mathematically deadlock-free.
+     */
+    inline bool ShouldYieldToMovingWagon2D(
+        const AActor* SelfWagon,
+        const AActor* OtherWagon,
+        int32 SelfPriority,
+        int32 OtherPriority,
+        double ClearAheadCm = 1350.0,
+        double LaneHalfWidthCm = 420.0)
+    {
+        if (!IsValid(SelfWagon) || !IsValid(OtherWagon) || SelfWagon == OtherWagon)
+        {
+            return false;
+        }
+        const FVector2D Fwd = FVector2D(SelfWagon->GetActorForwardVector()).GetSafeNormal();
+        const FVector2D OtherFwd = FVector2D(OtherWagon->GetActorForwardVector()).GetSafeNormal();
+        if (Fwd.SizeSquared() < 0.25 || OtherFwd.SizeSquared() < 0.25)
+        {
+            return false;
+        }
+        // Opposing (incoming vs outgoing at East Gate) or crossing wagons never yield to each other.
+        if (FVector2D::DotProduct(Fwd, OtherFwd) < 0.65)
+        {
+            return false;
+        }
+        const FVector2D SharedDir = (Fwd + OtherFwd).GetSafeNormal();
+        if (SharedDir.SizeSquared() < 0.25)
+        {
+            return false;
+        }
+        const FVector2D Delta(OtherWagon->GetActorLocation() - SelfWagon->GetActorLocation());
+        const double Along = FVector2D::DotProduct(Delta, SharedDir);
+        const double Across = FMath::Abs(Delta.X * (-SharedDir.Y) + Delta.Y * SharedDir.X);
+        if (Across > LaneHalfWidthCm)
+        {
+            return false;
+        }
+        if (Along > 80.0 && Along < ClearAheadCm)
+        {
+            return true;
+        }
+        if (FMath::Abs(Along) <= 80.0 && SelfPriority > OtherPriority)
+        {
+            return true;
+        }
+        return false;
     }
 } // namespace WagonTransfer

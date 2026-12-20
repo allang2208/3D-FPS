@@ -1,4 +1,5 @@
 #include "LumberMillWorkerActor.h"
+#include "WagonTransferMotion.h"
 #include "FPSWorkerHeadAppearance.h"
 #include "LumberMillTimberWagon.h"
 #include "VillagePresentationView.h"
@@ -137,6 +138,7 @@ void ALumberMillWorker::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 void ALumberMillWorker::BeginPlay()
 {
     Super::BeginPlay();
+    WagonTransfer::RegisterWagonOrNpcCollisionIgnore(this, false);
     ApplyAppearanceAndAnims();
     ApplyToolAndVisibility();
     UpdateRayTracingVisibility(true);

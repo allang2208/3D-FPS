@@ -23,4 +23,4 @@ description: 构建或修改 UE5 户外自然地编。适用于丘陵、森林�
 
 仅做模块建筑、立面或 Shape Grammar 排布时使用[模块建筑 PCG](../ue5-pcg-building/SKILL.md)。修改全项目天气逻辑时使用[天气与昼夜](../ue5-weather-workflow/SKILL.md)。改变持久对象身份或同步协议时使用[存档与复制](../ue5-save-load-replication/SKILL.md)。
 
-修改扫描泥路的实物尺度和车辙裁剪，见[村外道路的扫描材质](references/terrain-and-surfaces.md#村外道路的扫描材质)。迁移 Nanite、流送或核对客机树木与地面，见[迁移林图的渲染和联机预算](references/ecology-and-atmosphere.md#迁移林图的渲染和联机预算)。
+修改扫描泥路的实物尺度和车辙裁剪，见[村外道路的扫描材质](references/terrain-and-surfaces.md#村外道路的扫描材质)。迁移 Nanite、流送或核对客机树木与地面，见[迁移林图的渲染和联机预算](references/ecology-and-atmosphere.md#迁移林图的渲染和联机预算)。采石场坡地防悬空、临水据点屋顶挡雨、多马车零互撞与客户端湖溪鱼群 Boids 距离休眠，见[水岸据点、采石场边坡地表与湖溪鱼群生态](references/aquatic-ecosystem-and-shoreline-camps.md)。

@@ -504,10 +504,14 @@ namespace ColdSteelInventory
     {
         return Text(Item,TEXT("category"))==TEXT("weapon_melee") && !IsStaff(Item);
     }
+    inline bool IsFishingRod(const FColdSteelItem& Item)
+    {
+        return Item.Definition==TEXT("tool_fishing_rod") || Text(Item,TEXT("tool_kind"))==TEXT("fishing_rod");
+    }
     inline bool IsEquippedProductionTool(const FColdSteelItem& Item)
     {
         // 2026-10-17 起铁铲与斧／镐同权：装备在主手武器槽使用，不再走 F7 背包覆盖。
-        return Item.Definition==TEXT("tool_axe") || Item.Definition==TEXT("tool_pickaxe") ||
+        return Item.Definition==TEXT("tool_axe") || Item.Definition==TEXT("tool_pickaxe") || IsFishingRod(Item) ||
             Item.Definition==TEXT("tool_shovel");
     }
     inline bool IsTwoHandedBlunt(const FColdSteelItem& Item)
@@ -517,7 +521,7 @@ namespace ColdSteelInventory
     }
     inline bool IsMeleeWeapon(const FColdSteelItem& Item)
     {
-        return Item.Definition==TEXT("ue_rune_sword") || IsEquippedProductionTool(Item) ||
+        return Item.Definition==TEXT("ue_rune_sword") || (IsEquippedProductionTool(Item) && !IsFishingRod(Item)) ||
             HasMeleeCategory(Item);
     }
     inline bool IsTwoHandedSword(const FColdSteelItem& Item)

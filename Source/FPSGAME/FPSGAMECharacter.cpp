@@ -40,6 +40,7 @@
 #include "Weapons/PistolAudioAssets.h"
 #include "Development/DevelopmentTuningSubsystem.h"
 #include "Production/ProductionToolComponent.h"
+#include "Fishing/FishingComponent.h"
 #include "Weapons/RuneSwordComponent.h"
 #include "Weapons/MeleeGuardComponent.h"
 #include "Weapons/RuneOrbBladesComponent.h"
@@ -281,6 +282,7 @@ AFPSGAMECharacter::AFPSGAMECharacter(const FObjectInitializer& ObjectInitializer
     CreateDefaultSubobject<UFPSArmJointCorrectiveComponent>(TEXT("ArmJointCorrective"));
     Traversal = CreateDefaultSubobject<UFPSTraversalComponent>(TEXT("Traversal"));
     CreateDefaultSubobject<UProductionToolComponent>(TEXT("ProductionTools"));
+    CreateDefaultSubobject<UFishingComponent>(TEXT("FishingSystem"));
     CreateDefaultSubobject<UM4TacticalSprintComponent>(TEXT("M4TacticalSprint"));
     CreateDefaultSubobject<UWeaponActionCameraComponent>(TEXT("WeaponActionCamera"));
     BipodDeployment=CreateDefaultSubobject<UWeaponBipodDeploymentComponent>(TEXT("BipodDeployment"));
@@ -1244,6 +1246,7 @@ void AFPSGAMECharacter::StopMovementForMeleeSkill()
 
 void AFPSGAMECharacter::MoveForward(float Value)
 {
+    if(auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&Fish->IsMovementLockedByFishing()){Fish->HandleForwardMoveInput(Value);MoveInput.Y=0.f;return;}
     if(BipodDeployment&&BipodDeployment->BlocksMovement())return; // 架枪锁定：移动输入被忽略，退出后恢复
     if (IsMeleeSkillMovementLocked()) { MoveInput.Y = 0.f; return; }
     // 失焦窗口的轴绑定以最后键值逐帧重发（KeyUp 事件从未到达该窗口）——Tick 里清
@@ -1261,6 +1264,7 @@ void AFPSGAMECharacter::MoveForward(float Value)
 
 void AFPSGAMECharacter::MoveRight(float Value)
 {
+    if(auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&Fish->IsMovementLockedByFishing()){Fish->HandleLateralMoveInput(Value);MoveInput.X=0.f;return;}
     if(BipodDeployment&&BipodDeployment->BlocksMovement())return; // 架枪锁定：移动输入被忽略，退出后恢复
     if (IsMeleeSkillMovementLocked()) { MoveInput.X = 0.f; return; }
     if (IsLocallyControlled() && !bMPAutoInputActive && !FMath::IsNearlyZero(Value))
@@ -1280,6 +1284,7 @@ void AFPSGAMECharacter::Turn(float Value)
     if(RuneSword&&(RuneSword->IsWhirlwindActive()||RuneSword->IsDashAttackActive()))return;
     if(const auto* Kukri=FindComponentByClass<UKukriWeaponComponent>();Kukri&&Kukri->IsWhirlwindActive())return;
     if (const auto* PC=Cast<APlayerController>(Controller); PC && PC->bShowMouseCursor) return;
+    if(auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&Fish->HandleMouseYawInput(Value)){AddControllerYawInput(Value * LookSensitivityScale() * 0.14f);return;}
     LookInput.X += Value; AddControllerYawInput(Value * LookSensitivityScale());
 }
 void AFPSGAMECharacter::LookUp(float Value)
@@ -1288,6 +1293,7 @@ void AFPSGAMECharacter::LookUp(float Value)
     if(RuneSword&&(RuneSword->IsWhirlwindActive()||RuneSword->IsDashAttackActive()))return;
     if(const auto* Kukri=FindComponentByClass<UKukriWeaponComponent>();Kukri&&Kukri->IsWhirlwindActive())return;
     if (const auto* PC=Cast<APlayerController>(Controller); PC && PC->bShowMouseCursor) return;
+    if(auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&Fish->HandleMousePitchInput(Value)){AddControllerPitchInput(Value * LookSensitivityScale() * 0.14f);return;}
     LookInput.Y += Value; AddControllerPitchInput(Value * LookSensitivityScale());
 }
 void AFPSGAMECharacter::SprintPressed()
@@ -1331,6 +1337,7 @@ void AFPSGAMECharacter::SlidePressed()
 
 void AFPSGAMECharacter::JumpPressed()
 {
+    if(auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&Fish->HandleJumpPressed())return;
     if(BipodDeployment&&BipodDeployment->BlocksMovement())return; // 架枪锁定：跳跃/翻越键无效
     if (IsMeleeSkillMovementLocked() || IsDodging()) return;
     Traversal->SetJumpHeld(true);
@@ -1412,6 +1419,7 @@ void AFPSGAMECharacter::FirePressed()
     if(Bow&&Bow->IsEquipped()){ExitSprintForWeapon();Bow->SetTriggerHeld(true);Bow->BeginPrimaryAttack();return;}
     if(auto* Tools=FindComponentByClass<UProductionToolComponent>();Tools&&Tools->IsEquipped())
     {
+        if(auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&Fish->HandlePrimaryPressed()){ExitSprintForWeapon();return;}
         if(auto* TJ=FindComponentByClass<UFPSThunderJudgmentComponent>();TJ&&TJ->IsPrepared()){TJ->SetAimPreview(true);return;}
         ExitSprintForWeapon();Tools->BeginUse();return;
     }
@@ -1456,6 +1464,7 @@ void AFPSGAMECharacter::FireInputReleased()
     if(Bow&&Bow->IsEquipped()){Bow->SetTriggerHeld(false);Bow->ReleasePrimaryAttack();return;}
     if(auto* Tools=FindComponentByClass<UProductionToolComponent>();Tools&&Tools->IsEquipped())
     {
+        if(auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&Fish->HandlePrimaryReleased())return;
         if(auto* TJ=FindComponentByClass<UFPSThunderJudgmentComponent>();TJ&&TJ->IsAimPreviewActive()){TJ->ReleaseAimPreview();return;}
     }
     if (bUseM16) { bBurstTriggerHeld = false; return; }
@@ -1473,6 +1482,7 @@ void AFPSGAMECharacter::FireReleased()
     bBurstTriggerHeld=false;BurstShotsRemaining=0;
     if(IsDualWieldingPistols()){DualPistols->Trigger(0,false);return;}
     if(RuneSword && RuneSword->IsEquipped())RuneSword->CancelAction();
+    if(auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&Fish->IsActivelyFishing())Fish->CancelFishing();
     // 切枪／菜单这类"非真实松手"只收弓，箭留在弦上，不结算发射。
     if(Bow&&Bow->IsEquipped()){Bow->SetTriggerHeld(false);Bow->CancelAction();}
     const double Now=GetWorld()->GetTimeSeconds();
@@ -1518,8 +1528,12 @@ void AFPSGAMECharacter::AimPressed()
     if(RuneSword && RuneSword->IsEquipped()){ExitSprintForWeapon();RuneSword->BeginGuard();return;}
     // 弓的右键＝稳持（压住满拉呼吸抖动），不进枪械机瞄状态机。
     if(Bow&&Bow->IsEquipped()){ExitSprintForWeapon();Bow->SetSteadyHeld(true);return;}
-    // Right-click with a production tool out is the shovel's refill, never ADS.
-    if(auto* Tools=FindComponentByClass<UProductionToolComponent>();Tools&&Tools->IsEquipped()){Tools->BeginRefill();return;}
+    // Right-click with a production tool out is the fishing rod's strike/QTE/cancel or shovel refill, never ADS.
+    if(auto* Tools=FindComponentByClass<UProductionToolComponent>();Tools&&Tools->IsEquipped())
+    {
+        if(auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&Fish->HandleSecondaryPressed())return;
+        Tools->BeginRefill();return;
+    }
     if(IsTubeShotgunWeapon()&&IsReloading())bSuper90CancelReload=true;
     bAimHeld = true;
     ExitSprintForWeapon();
@@ -1544,6 +1558,7 @@ void AFPSGAMECharacter::AimReleased()
     }
     if(const auto* Kukri=FindComponentByClass<UKukriWeaponComponent>();Kukri&&Kukri->IsEquipped()){return;}
     if(Bow&&Bow->IsEquipped()){Bow->SetSteadyHeld(false);return;}
+    if(auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&Fish->HandleSecondaryReleased()){bAimHeld=false;return;}
     SetAimingState(false);if(!IsWeaponBusy())ResumeWeaponPose();
 }
 
@@ -2641,6 +2656,14 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
     FVector ToolCameraLocation=FVector::ZeroVector;
     FRotator ToolCameraRotation=FRotator::ZeroRotator;
     if(ProductionTools)ProductionTools->GetCameraMotion(ToolCameraLocation,ToolCameraRotation);
+    if(const auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&Fish->IsActivelyFishing())
+    {
+        FVector FishCamLoc=FVector::ZeroVector;
+        FRotator FishCamRot=FRotator::ZeroRotator;
+        Fish->GetCameraMotion(FishCamLoc,FishCamRot);
+        ToolCameraLocation+=FishCamLoc;
+        ToolCameraRotation+=FishCamRot;
+    }
     // 拉弓的镜头语言（弓身后带、满拉呼吸抖动、撒弦回弹）与工具／剑同一叠加口径。
     FVector BowCameraLocation=FVector::ZeroVector;
     FRotator BowCameraRotation=FRotator::ZeroRotator;

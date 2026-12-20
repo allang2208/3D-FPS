@@ -364,7 +364,7 @@ void UFPSPlayerBodyComponent::CaptureEquipment()
             Weapons.Last().AttachHand=1;Weapons.Last().GripProfile=Hand.PoseProfiles.FindRef(TEXT("base"));
         }
     }
-    else if(const auto* Tool=Pawn->FindComponentByClass<UProductionToolComponent>();Tool&&Tool->IsEquipped())
+    else if(const auto* Tool=Pawn->FindComponentByClass<UProductionToolComponent>();Tool&&Tool->IsEquipped()&&!Tool->IsFishingRodEquipped())
     {
         if(Tool->bUsesArms)
         {Weapons.Add(CaptureWeapon(Tool->Viewmodel,Tool->Motions.FindRef(TEXT("Idle")),TEXT("hand_r")));Weapons.Last().PoseFamily=TEXT("Tool");}

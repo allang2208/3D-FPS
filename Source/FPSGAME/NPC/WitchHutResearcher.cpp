@@ -1,4 +1,5 @@
 #include "WitchHutResearcher.h"
+#include "../WorldGeneration/WagonTransferMotion.h"
 #include "../WorldGeneration/FPSWorkerHeadAppearance.h"
 #include "../WorldGeneration/LumberMillTimberWagon.h"
 #include "../WorldGeneration/TemperateHillsWorld.h"
@@ -128,6 +129,7 @@ void AWitchHutResearcher::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 void AWitchHutResearcher::BeginPlay()
 {
     Super::BeginPlay();
+    WagonTransfer::RegisterWagonOrNpcCollisionIgnore(this, false);
     UpdateProximityPresentation(true);
     ApplyPropAndVisibility();
     UpdateRayTracingVisibility(true);

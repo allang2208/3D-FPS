@@ -1,5 +1,7 @@
 #include "FPSPlayerBodyMeshComponent.h"
+#include "../WorldGeneration/VillageOilArmSolver.h"
 #include "../WorldGeneration/VillageOilCarry.h"
+#include "../Fishing/FishingComponent.h"
 #include "../Movement/HorseRiderComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Rendering/SkeletalMeshRenderData.h"
@@ -14,6 +16,11 @@ void UFPSPlayerBodyMeshComponent::FinalizeBoneTransform()
     if(bNeedToFlipSpaceBaseBuffers && GetOwner())
         if(const auto* Oil=GetOwner()->FindComponentByClass<UVillageOilCarry>();Oil && Oil->Occupied())
             Oil->PoseWorldArms(*this,GetEditableComponentSpaceTransforms());
+    // No fresh animation buffer means the preceding pose is still valid.
+    // Rebuilding the entire bind pose here used to snap legs, spine and clothes for one frame.
+    if (bNeedToFlipSpaceBaseBuffers && GetOwner())
+        if (const auto* Fish = GetOwner()->FindComponentByClass<UFishingComponent>(); Fish && Fish->ShouldPoseWorldArms())
+            Fish->PoseWorldArms(*this,GetEditableComponentSpaceTransforms());
     Super::FinalizeBoneTransform();
 }
 

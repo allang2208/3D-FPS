@@ -151,6 +151,8 @@ void UProductionToolComponent::BeginUse()
         return;
     }
     if (!HasReadyPresentation()) { Feedback=TEXT("正在加载工具…"); FeedbackSeconds=1.f; return; }
+    if(Kind==TEXT("fishing_rod"))return;
+    if(Kind==TEXT("fishing_rod"))return;
     if(EquipElapsed>=0)return;
     if(!bBluntReleaseCharge)bBluntHeavy=bBluntSprintAttack;
     if(Kind==TEXT("warhammer"))

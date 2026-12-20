@@ -48,7 +48,7 @@ void UColdSteelStatusModel::NormalizeProductionState(FColdSteelProfile& P) const
     // placement and harvesting progress stay intact.
     for(auto& I:P.Items)
     {
-        if(I.Definition!=TEXT("tool_axe")&&I.Definition!=TEXT("tool_pickaxe")&&I.Definition!=TEXT("tool_shovel")&&!ColdSteelInventory::IsTwoHandedBlunt(I))continue;
+        if(I.Definition!=TEXT("tool_axe")&&I.Definition!=TEXT("tool_pickaxe")&&I.Definition!=TEXT("tool_shovel")&&I.Definition!=TEXT("tool_fishing_rod")&&!ColdSteelInventory::IsTwoHandedBlunt(I))continue;
         const FString* Definition=Definitions.Find(I.Definition);if(!Definition)continue;
         TSharedPtr<FJsonObject> SavedData,VisualData;
         if(!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(I.Data),SavedData)||
@@ -144,7 +144,7 @@ bool UColdSteelStatusModel::SelectProductionTool(const FString& Definition)
     };
     // 2026-10-17 起铁铲同权：三种生产工具统一走「装备在主手槽」的切换分支。
     // 旧的背包覆盖选择（F7 铲子）已由 NormalizeProductionState 清退役。
-    if(Definition==TEXT("tool_axe") || Definition==TEXT("tool_pickaxe") || Definition==TEXT("tool_shovel"))
+    if(Definition==TEXT("tool_axe") || Definition==TEXT("tool_pickaxe") || Definition==TEXT("tool_shovel") || Definition==TEXT("tool_fishing_rod"))
     {
         const auto* EquippedTool=Current.Items.FindByPredicate([&](const auto& I){return I.Definition==Definition && I.Place==1 && (I.Cell==6 || I.Cell==9);});
         if(!EquippedTool){Message=TEXT("请先在背包右键装备此工具，再用滚轮切换武器");return ReportFailure();}

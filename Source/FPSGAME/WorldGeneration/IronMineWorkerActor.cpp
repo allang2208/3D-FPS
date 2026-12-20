@@ -1,4 +1,5 @@
 #include "IronMineWorkerActor.h"
+#include "WagonTransferMotion.h"
 #include "FPSWorkerHeadAppearance.h"
 #include "IronMineOreWagon.h"
 #include "TemperateHillsWorld.h"
@@ -152,6 +153,7 @@ void AIronMineWorker::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 void AIronMineWorker::BeginPlay()
 {
     Super::BeginPlay();
+    WagonTransfer::RegisterWagonOrNpcCollisionIgnore(this, false);
     if (BodyMesh)
     {
         BodyMesh->AddTickPrerequisiteActor(this);

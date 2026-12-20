@@ -1,4 +1,5 @@
 #include "HunterLodgeNpc.h"
+#include "../WorldGeneration/WagonTransferMotion.h"
 #include "ArtisanDefenseArrow.h"
 #include "../Weapons/Bow/BowFlexMeshComponent.h"
 #include "../WorldGeneration/FPSWorkerHeadAppearance.h"
@@ -248,6 +249,7 @@ void AHunterLodgeNpc::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 void AHunterLodgeNpc::BeginPlay()
 {
     Super::BeginPlay();
+    WagonTransfer::RegisterWagonOrNpcCollisionIgnore(this, false);
     UpdateCapsuleCollision();
     UpdateProximityPresentation(true);
 }

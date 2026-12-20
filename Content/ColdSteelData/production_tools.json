@@ -66,5 +66,28 @@
   "mount_pitch": -18,
   "mount_yaw": 0,
   "mount_roll": -18
+ },
+ "tool_fishing_rod": {
+  "name": "溪流竹制钓竿",
+  "price": 65,
+  "category": "tool",
+  "tool_kind": "fishing_rod",
+  "stack_max": 1,
+  "weaponType": "fishing_rod",
+  "weaponTypeTag": "双手竹制钓竿",
+  "equipSlot": "weapon",
+  "isTwoHanded": true,
+  "grid_w": 1,
+  "grid_h": 4,
+  "ue_icon": "ProductionTools/fishing_rod.png",
+  "rod_length_cm": 228,
+  "desc": "以火烤六棱劈竹、轮廓软木手把与六辐古铜中心轮精制而成的溪流钓竿，配八枚锻钢玛瑙导环与编织亚麻主线。背包占 1×4 格位，右键或拖入主手武器槽装备。对准翠影湖或东溪长按左键蓄力抛竿，浮漂沉水瞬间提竿刺鱼，溜鱼时用鼠标或 A/D 反向拉竿控线、按住左键收线、挣扎时松手泄力，鱼跃水面时按空格或右键压竿制鱼。",
+  "tool_mesh": "/Game/Items/ProductionTools/FishingRod/SM_FC_BambooFishingRod.SM_FC_BambooFishingRod",
+  "tool_scale": 0.55,
+  "mount_pitch": 18,
+  "mount_yaw": 8,
+  "mount_roll": -10,
+  "swing_seconds": 0.9,
+  "contact_seconds": 0.45
  }
 }

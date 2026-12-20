@@ -78,6 +78,10 @@ public:
     UPROPERTY(EditAnywhere, Category="Forest village|Surface") TObjectPtr<UMaterialInterface> VillageStableEntryWear;
     UPROPERTY(EditAnywhere, Category="Forest village|Quarry") TSoftObjectPtr<UWorld> QuarryLevel;
     UPROPERTY(EditAnywhere, Category="Forest village|Quarry") FVector QuarryOrigin=FVector::ZeroVector;
+    UPROPERTY(EditAnywhere, Category="Forest village|FishingCabin") TSoftObjectPtr<UWorld> FishingCabinLevel;
+    UPROPERTY(EditAnywhere, Category="Forest village|FishingCabin") FVector FishingCabinOrigin=FVector(-29600.0,50200.0,-615.0);
+    ULevel* GetVisibleFishingCabinLevel() const;
+    bool IsFishingCabinRestored() const { return GetVisibleFishingCabinLevel()!=nullptr; }
     double GroundHeight(double X, double Y) const;
     UFUNCTION(BlueprintCallable, Category="Forest village|Authoring")
     bool InstallCliffExposure(const FString& Directory, UStaticMesh* Ledge, UStaticMesh* Shelf);
@@ -141,6 +145,13 @@ public:
     bool IsRiverLakeWet(double X, double Y) const;
     bool IntersectRiverLakeSegment(const FVector& Start, const FVector& End, FVector& OutPos, FVector& OutNormal) const;
     void ApplyRiverLakeWaterMaterial(UMaterialInterface* Material);
+    FIntPoint GetRiverLakeOriginM() const { return RiverLakeOriginM; }
+    FIntPoint GetRiverLakeSize() const { return RiverLakeSize; }
+    float GetRiverLakeWaterZCm() const { return RiverLakeWaterZCm; }
+    UFUNCTION(BlueprintCallable, Category="Forest village|Authoring")
+    int32 SpawnAquaticEcosystemPreview(FVector FocusWorldLocation, float SimSeconds = 1.5f);
+    UFUNCTION(BlueprintCallable, Category="Forest village|Authoring")
+    int32 RunHangingFishSwayPreview(float SimRainIntensity, float SimulatedPlayerSpeedCmS, float SimSeconds, float& OutMaxDeflectionDeg);
     FVector2D GetRiverLabelXYCm() const { return RiverLabelXYCm; }
     FVector2D GetLakeLabelXYCm() const { return LakeLabelXYCm; }
     // Eastern High-Grassland Plains Expansion (Plains-R1/R3, Y in [704..1728] m + Swale Meadow Ponds)
@@ -184,8 +195,11 @@ private:
     void FitTalusSites(const TArray<FVector4f>& Sites,UStaticMesh* Mesh,TArray<FTransform>& Out) const;
 #endif
     void UpdateQuarryStreaming();
+    void UpdateFishingCabinStreaming();
     FTimerHandle QuarryTimer;
     UPROPERTY(Transient) TObjectPtr<class ULevelStreamingDynamic> QuarryStreaming;
+    FTimerHandle FishingCabinTimer;
+    UPROPERTY(Transient) TObjectPtr<class ULevelStreamingDynamic> FishingCabinStreaming;
     void UpdateGrassCells();
     void ReleaseGrassCells();
     FTimerHandle GrassTimer;

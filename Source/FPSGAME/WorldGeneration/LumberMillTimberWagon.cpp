@@ -4,6 +4,7 @@
 #include "LumberMillSupplyRoute.h"
 #include "TemperateHillsWorld.h"
 #include "VillagePresentationView.h"
+#include "WagonTransferMotion.h"
 #include "HAL/IConsoleManager.h"
 #include "Animation/AnimSequence.h"
 #include "Components/BoxComponent.h"
@@ -245,6 +246,7 @@ void ALumberMillTimberWagon::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 void ALumberMillTimberWagon::BeginPlay()
 {
     Super::BeginPlay();
+    WagonTransfer::RegisterWagonOrNpcCollisionIgnore(this, true);
     EnsureRouteAndTerrain();
     if (GetNetMode() == NM_DedicatedServer)
     {
@@ -719,6 +721,7 @@ void ALumberMillTimberWagon::SetDriverWorker(AActor* InDriver)
     if (!HasAuthority()) return;
     if (DriverWorker.Get() == InDriver) return;
     DriverWorker = InDriver;
+    WagonTransfer::ApplyMutualCollisionIgnore(this, InDriver);
     RefreshDualSeatLayout();
     ForceNetUpdate();
 }
@@ -729,6 +732,7 @@ void ALumberMillTimberWagon::SetPassengerWorker(AActor* InPassenger)
     if (PassengerWorker.Get() != InPassenger)
     {
         PassengerWorker = InPassenger;
+        WagonTransfer::ApplyMutualCollisionIgnore(this, InPassenger);
         RefreshDualSeatLayout();
         ForceNetUpdate();
     }
@@ -740,6 +744,7 @@ void ALumberMillTimberWagon::SetRearPassengerWorker(AActor* InRearPassenger)
     if (RearPassengerWorker.Get() != InRearPassenger)
     {
         RearPassengerWorker = InRearPassenger;
+        WagonTransfer::ApplyMutualCollisionIgnore(this, InRearPassenger);
         ForceNetUpdate();
     }
 }

@@ -1,4 +1,5 @@
 #include "QuarryWorkerActor.h"
+#include "WagonTransferMotion.h"
 #include "FPSWorkerHeadAppearance.h"
 #include "QuarryStoneWagon.h"
 #include "VillagePresentationView.h"
@@ -130,6 +131,7 @@ void AQuarryWorker::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 void AQuarryWorker::BeginPlay()
 {
     Super::BeginPlay();
+    WagonTransfer::RegisterWagonOrNpcCollisionIgnore(this, false);
     ApplyAppearanceAndAnims();
     ApplyToolAndVisibility();
     UpdateRayTracingVisibility(true);

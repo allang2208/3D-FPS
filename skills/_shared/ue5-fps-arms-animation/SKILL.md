@@ -182,6 +182,8 @@ description: 制作、迁移和修正 UE5 第一人称手臂动画及手部装�
 
 - 单手采集工具及旧版模型迁移来源：[单手工具动作](references/single-hand-tools.md)。当前斧、镐已转双手，旧单手案例不代表最新装备或攻击姿态。
 
+- 钓竿等细长圆柄道具抓握（复用 `A_Kukri_Idle` 原生闭拳 + 纯 `-Z` 单轴屈伸）、单手竖竿奔跑 `EStar` 肘极零扭腕、左手横向握拳摇轮与挂线骨骼件同帧零错位管线：[钓竿/圆柄道具抓握、奔跑与同帧挂件](references/fishing-rod-grip-and-motion.md)。
+
 
 
 - 手枪动作、M1911/P9 迁移、空仓机械与回握缩尾：[手枪动作适配](references/pistol-adaptation.md)。M4 的拍击/装备拉栓合同不直接套到手枪。

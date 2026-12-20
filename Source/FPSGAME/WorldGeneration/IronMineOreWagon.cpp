@@ -4,6 +4,7 @@
 #include "IronMineSupplyRoute.h"
 #include "TemperateHillsWorld.h"
 #include "VillagePresentationView.h"
+#include "WagonTransferMotion.h"
 #include "HAL/IConsoleManager.h"
 #include "Animation/AnimSequence.h"
 #include "Components/BoxComponent.h"
@@ -57,15 +58,13 @@ AIronMineOreWagon::AIronMineOreWagon()
     auto SetupMesh = [](UStaticMeshComponent* Comp, bool bSolid)
     {
         Comp->SetCollisionEnabled(bSolid ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+        Comp->SetCollisionObjectType(ECC_WorldDynamic);
+        Comp->SetCollisionResponseToAllChannels(ECR_Ignore);
         if (bSolid)
         {
-            Comp->SetCollisionObjectType(ECC_WorldDynamic);
-            Comp->SetCollisionResponseToAllChannels(ECR_Block);
-            Comp->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
-        }
-        else
-        {
-            Comp->SetCollisionResponseToAllChannels(ECR_Ignore);
+            // Ignore ECC_WorldDynamic (other wagons & wagon NPCs) while preserving full Player/Monster ECC_Pawn & trace collision.
+            Comp->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+            Comp->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
         }
         Comp->SetCanEverAffectNavigation(false);
         Comp->SetGenerateOverlapEvents(false);
@@ -214,6 +213,7 @@ void AIronMineOreWagon::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 void AIronMineOreWagon::BeginPlay()
 {
     Super::BeginPlay();
+    WagonTransfer::RegisterWagonOrNpcCollisionIgnore(this, true);
     EnsureRouteAndTerrain();
     // Preserve solid QueryAndPhysics ChassisMesh collision across Authority, Dedicated Server & Clients at all times.
     if (ChassisMesh && !ChassisMesh->GetStaticMesh())
@@ -590,6 +590,7 @@ void AIronMineOreWagon::SetDriverWorker(AActor* InDriver)
     if (!HasAuthority()) return;
     if (DriverWorker.Get() == InDriver) return;
     DriverWorker = InDriver;
+    WagonTransfer::ApplyMutualCollisionIgnore(this, InDriver);
     ForceNetUpdate();
 }
 
