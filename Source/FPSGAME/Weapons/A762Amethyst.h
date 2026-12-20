@@ -36,6 +36,10 @@ namespace A762Amethyst
     inline constexpr int32 MoveMilestoneStacks = 20;
     inline constexpr float MoveSpeedMilestoneMultiplier = 1.05f;   // +5% move speed
 
+    inline bool SingleTactical(const FString& Definition,const TMap<FString,FString>& Parts)
+    {
+        return Definition==Weapon && Parts.FindRef(Slot)==Id;
+    }
     bool InstalledOn(const USkeletalMeshComponent* Host);
     bool InstalledOnItem(const FColdSteelItem& Item, const UGunsmithSystem* Gunsmith);
     const TCHAR* ResolveBodyMeshPath(const FString& Body);

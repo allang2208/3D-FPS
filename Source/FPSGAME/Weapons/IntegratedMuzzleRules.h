@@ -11,7 +11,7 @@ inline const TCHAR* LockReason(const FString& Definition,const TMap<FString,FStr
 {
     if(ASH12Eclipse::IsRose(Definition,Parts))return TEXT("蔷薇线采用一体式枪口，无法安装枪口改造件");
     if(M4EnergyAccelerator::IsInstalledParts(Definition,Parts))return TEXT("能量加速系统无法装备枪口改造件");
-    if(HK416SilentHunter::IsInstalledParts(Definition,Parts))return TEXT("寂静猎手消音一体化系统无法装备枪口或护木侧挂件");
+    if(HK416SilentHunter::IsInstalledParts(Definition,Parts))return TEXT("寂静猎手已集成消音器，无法另装枪口配件");
     return nullptr;
 }
 

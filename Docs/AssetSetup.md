@@ -1,5 +1,7 @@
 # 恢复完整 UE5 内容
 
+武器导轨 R3、红色和赐福镭射、手电装配、人体工学握把与五款原厂枪身 LOD 的外部依赖和恢复步骤见[战术配件发布记录](Publication/TacticalRelease_20261220/README.md)。
+
 HK416、191、201 及普通骨架枪托的模型依赖、联机回执与共享宿主还原见[枪械和弹药权威发布](Publication/WeaponMagazineRelease_20261218/README.md)。
 
 树篱迷宫 V19–V53、圣泉、溪流和天气材质的外置依赖、补丁与恢复步骤见[本批发布记录](Publication/HedgeGardenWater_20261217/README.md)。

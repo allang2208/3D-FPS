@@ -56,7 +56,7 @@ namespace HK416HeavyHydraulic
     /** Twin chrome hydraulic dampers occupy left/right handguard flanks; muzzle slot remains OPEN! */
     inline bool BlocksSlot(const FString& SlotKey)
     {
-        return SlotKey == TEXT("tactical") || SlotKey == TEXT("tactical_secondary");
+        return SlotKey == TEXT("tactical_secondary");
     }
 
     bool MatchesMesh(const USkeletalMesh* Mesh);

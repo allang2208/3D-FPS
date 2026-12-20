@@ -20,10 +20,17 @@ inline FString ActiveLaserSlot(const FString& Primary,const FString& Secondary)
 }
 inline bool SupportsSecondary(const FString& Definition)
 {
-    return Definition==TEXT("ue_m4a1") || Definition==TEXT("ue_akm") || Definition==TEXT("ue_qbz191")
+    return Definition==TEXT("ue_akm") || Definition==TEXT("ue_qbz191")
         || Definition==TEXT("ue_ash12") || Definition==TEXT("ue_a762")
         || Definition==TEXT("ue_svd") || Definition==TEXT("ue_svch") || Definition==TEXT("ue_pkm_lowpoly") || Definition==TEXT("ue_lmg201")
         || Definition==TEXT("ue_hk416") || Definition==TEXT("ue_saiga12k");
+}
+inline bool IsDevice(const FString& Id) {return IsLaser(Id)||Id==TEXT("flashlight");}
+// Before single-slot normalization the older catalog, UI and debug receipts can
+// still contain two keys. Never replace a valid primary with the secondary.
+inline bool UseLegacyM4Secondary(const FString& Definition,const FString& Primary,const FString& Secondary)
+{
+    return Definition==TEXT("ue_m4a1")&&!IsDevice(Primary)&&IsDevice(Secondary);
 }
 inline FString Super90MeshPath(const FString& Id)
 {

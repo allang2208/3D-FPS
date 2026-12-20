@@ -8,6 +8,10 @@ description: 开发和维护 UE5 枪械与近战武器，包括双手剑、轻�
 
 **第一条（FPSGAME）　文件位置与引用路径。** 以含 `FPSGAME.uproject` 的当前工程根为准，先读 `Docs/Production/README.md` 和 `WORKFLOW.md` 第 4.1 节。先确定制作源、正式资产和输出目录，再创建或引入文件。工程 Content 资产用 `/Game/...` 包名引用，制作脚本从工程根或已配置的制作源根解析相对路径。交付时在同一功能条目登记实际位置、引用及备份状态。
 
+### 导轨与战术挂件 · R3 一体式夹爪
+
+枪身换装、两款镭射、手电、单双挂迁移、前握把或联机落点，先读[导轨与战术挂件 R3](references/tactical-devices.md)，再按需要读[配件标准](references/attachment-standard.md)。保留受控枪身与现有动作时钟。
+
 ### 手枪换弹、双持和联机表现
 
 - 接住旧匣的双手动作不再生成物理落匣。独立手允许同时换弹，以枪械实例、左右手和本次换弹记录释放。第一、第三人称共用记录，独立控制器运行时跳过通用单持掉匣。切枪后丢弃旧实例事件，晚加入只还原当前姿势。落匣只作本地表现，专服跳过物理与声音加载，弹药由服务端结算。
@@ -288,7 +292,7 @@ description: 开发和维护 UE5 枪械与近战武器，包括双手剑、轻�
 
 - SUPER90 弹药快照、权威装填回执、远端道具／枪口和轮盘缺图处理，读取 [霰弹枪权威与表现](references/shotgun-authority-and-presentation.md)。记录实际构建与尚未进行的联机体验，避免用保存或编译替代运行验收。
 
-- 腰射／ADS 镭射归零、联机光点一致及架枪确认交互，读取 [战术灯与镭射](references/tactical-devices.md) 的最新规则；枪声、火光、退壳与每手机械事件见 [武器音效](references/weapon-audio.md)。
+- 腰射／ADS 出光轴、联机光点一致及架枪确认交互，读取 [战术灯与镭射](references/tactical-devices.md) 的最新规则；枪声、火光、退壳与每手机械事件见 [武器音效](references/weapon-audio.md)。
 
 - 木工成品评分、弓物理伤害与法杖魔攻通道：[工件品质契约](../ue5-cpp-gameplay/references/paid-workpiece-quality.md)。
 

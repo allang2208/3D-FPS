@@ -1,0 +1,49 @@
+--- a/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
++++ b/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
+@@ -1,2 +1,7 @@
+ #include "WeaponOwnershipPreloadSubsystem.h"
++#include "RedLaserAssets.h"
++#include "RailLockAssets.h"
++#include "ResonanceGripR2.h"
++#include "M16DirectFit.h"
++#include "TacticalDeviceVariants.h"
+ #include "WeaponMagazineDrop.h"
+@@ -30,2 +35,3 @@
+ #include "ASH12Eclipse.h"
++#include "ASH12DirectFit.h"
+ #include "../Skills/ElementalArrowTypes.h"
+@@ -352,2 +358,34 @@
+     const FGunsmithParts Installed = Gunsmith ? Gunsmith->Installed(Item) : FGunsmithParts();
++    if(Item.Definition==M16WeaponAssets::Definition)
++    {
++        const FString FittedGrip=M16DirectFit::Grip(M16DirectFit::BodyIndex(Installed.FindRef(TEXT("body"))),Installed.FindRef(TEXT("underbarrel")));
++        if(!FittedGrip.IsEmpty())AddNormalizedPath(OutPaths,FittedGrip);
++    }
++    else if(Installed.FindRef(TEXT("underbarrel"))==TEXT("angled_foregrip"))
++    {
++        const FString R2Path=ResonanceGrip::MeshPath(Item.Definition,Installed.FindRef(TEXT("body")));
++        if(!R2Path.IsEmpty())AddNormalizedPath(OutPaths,R2Path);
++    }
++    if(Item.Definition==ASH12Eclipse::Weapon)
++    {
++        const int32 AshIndex=ASH12DirectFit::BodyIndex(Installed.FindRef(ASH12Eclipse::Slot));
++        const FString Rail=ASH12DirectFit::RailPath(AshIndex);
++        const FString Grip=ASH12DirectFit::GripPath(AshIndex,Installed.FindRef(TEXT("underbarrel")));
++        if(!Rail.IsEmpty())AddNormalizedPath(OutPaths,Rail);
++        if(!Grip.IsEmpty())AddNormalizedPath(OutPaths,Grip);
++    }
++    for(const bool Secondary : {false,true})
++    {
++        const TCHAR* Slot=Secondary?TacticalDeviceVariants::SecondarySlot:TacticalDeviceVariants::PrimarySlot;
++        if(const FString* Kind=Installed.Find(Slot))
++        {
++            const FString Direct=RailLockAssets::ForParts(Item.Definition,Installed.FindRef(TEXT("body")),Secondary,*Kind);
++            if(!Direct.IsEmpty()){AddNormalizedPath(OutPaths,Direct);continue;}
++        }
++        if(const FString* Kind=Installed.Find(Slot);Kind&&TacticalDeviceVariants::IsDevice(*Kind))
++            AddNormalizedPath(OutPaths,RedLaserAssets::ForParts(Item.Definition,Installed.FindRef(TEXT("body")),Secondary,*Kind));
++        if((Item.Definition==HK416SilentHunter::Weapon||Item.Definition==QBZ191Obsidian::Weapon||Item.Definition==A762Amethyst::Weapon)
++            && Installed.FindRef(Slot)==TEXT("flashlight"))
++            AddNormalizedPath(OutPaths,TacticalDeviceVariants::FittedMeshPath(TacticalDeviceVariants::FamilyForDefinition(Item.Definition),TEXT("flashlight"),Secondary));
++    }
+     // Older items.json rows can still name the retired single-shot clip. Use

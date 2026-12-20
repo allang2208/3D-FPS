@@ -52,6 +52,25 @@ inline FTransform OpticMount(const FString& Variant)
     const float Along=Variant==TEXT("lpvo_1_6x")?.09f:Variant==TEXT("prism_scope_2x")?.06f:.08f;
     return FTransform(FQuat(FVector::UpVector,PI*.5f),FVector(.000688f,Along,.096473f),FVector(.01f));
 }
+// Contact_R1. Adjust from the base transform each time, including on a body
+// switch with the same grip. The upright grips share a pose, not a saddle height.
+inline FTransform GripMount(const USkeletalMeshComponent* Rifle,const FString& Key)
+{
+    struct FGripOffsets { double Angled, Prism, Vertical, Tactical, Canted; };
+    static const FGripOffsets Factory{0.345009, 0.011015, 0.808171, -1.413816, 0.808171};
+    static const FGripOffsets Carbon{-5.726804, -6.060095, -6.569708, -10.247626, -6.569708};
+    static const FGripOffsets Argent{-15.103871, -15.436005, -13.952241, -15.446107, -13.952233};
+    const bool bArgent=QBZ191Argent::On(Rifle);
+    const bool bCarbon=QBZ191Obsidian::On(Rifle);
+    const FGripOffsets& Row=bArgent?Argent:bCarbon?Carbon:Factory;
+    const double Delta=Key==TEXT("angled")?Row.Angled:Key==TEXT("prism")?Row.Prism:
+        Key==TEXT("tactical_vertical")?Row.Tactical:Key==TEXT("canted")?Row.Canted:Row.Vertical;
+    FTransform Seat=QBZ191Mounts::Underbarrel(Key);
+    // The long Resonance saddle needs both ends on the flat, clear of the end collars.
+    const double Along=Key!=TEXT("angled")||bArgent?0.:(bCarbon?6.:-7.5);
+    Seat.AddToTranslation(FVector(0,Along*.001,Delta*.001));
+    return Seat;
+}
 inline UStaticMeshComponent* Configure(AActor* Owner,USkeletalMeshComponent* Rifle,UStaticMeshComponent* Part,const TCHAR* Family,bool Enabled)
 {
     if(Part)Part->SetVisibility(false);
@@ -59,11 +78,7 @@ inline UStaticMeshComponent* Configure(AActor* Owner,USkeletalMeshComponent* Rif
     const FString Key(Family);
     auto* Mesh=LoadObject<UStaticMesh>(nullptr,*MeshPath(Key));if(!Mesh)return Part;
     if(!Part){Part=NewObject<UStaticMeshComponent>(Owner);Part->SetupAttachment(Rifle,TEXT("WPN_root"));Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetCastShadow(false);Part->bReceivesDecals=false;Part->RegisterComponent();}
-    FTransform Display=QBZ191Mounts::Underbarrel(Key);
-    if(QBZ191Obsidian::On(Rifle) && Key!=TEXT("angled"))
-        Display.AddToTranslation(FVector(0,0,Key==TEXT("prism")?-.005474:-.006183));
-    if(QBZ191Argent::On(Rifle) && Key!=TEXT("angled"))
-        Display.AddToTranslation(FVector(0,0,Key==TEXT("prism")?-.005144:-.005854));
+    const FTransform Display=GripMount(Rifle,Key);
     Part->SetStaticMesh(Mesh);Part->SetRelativeTransform(Display);Part->SetVisibility(true);return Part;
 }
 }

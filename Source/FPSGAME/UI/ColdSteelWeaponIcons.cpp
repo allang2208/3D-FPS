@@ -1,4 +1,5 @@
 #include "ColdSteelWeaponIcons.h"
+#include "../Weapons/TacticalDeviceVariants.h"
 #include "../Weapons/PolymerMagazine.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelHUDWidget.h"
@@ -139,6 +140,21 @@ TMap<FString,FString> UColdSteelWeaponIcons::CatalogExportParts(const FColdSteel
             }
         }
     }
+    if(I.Definition==TEXT("ue_m4a1"))
+    {
+        const FString Secondary=Result.FindRef(TacticalDeviceVariants::SecondarySlot);
+        if(TacticalDeviceVariants::UseLegacyM4Secondary(I.Definition,Result.FindRef(TacticalDeviceVariants::PrimarySlot),Secondary))
+            Result.Add(TacticalDeviceVariants::PrimarySlot,Secondary);
+        Result.Remove(TacticalDeviceVariants::SecondarySlot);
+    }
+    if(HK416SilentHunter::IsInstalledParts(I.Definition,Result)||HK416HeavyHydraulic::IsInstalledParts(I.Definition,Result)
+        ||QBZ191Argent::SingleTactical(I.Definition,Result)||A762Amethyst::SingleTactical(I.Definition,Result))
+    {
+        const FString Secondary=Result.FindRef(TacticalDeviceVariants::SecondarySlot);
+        if(!TacticalDeviceVariants::IsDevice(Result.FindRef(TacticalDeviceVariants::PrimarySlot))&&TacticalDeviceVariants::IsDevice(Secondary))
+            Result.Add(TacticalDeviceVariants::PrimarySlot,Secondary);
+        Result.Remove(TacticalDeviceVariants::SecondarySlot);
+    }
     IntegratedMuzzleRules::RemoveBlockedMuzzle(I.Definition,Result);
 #endif
     return Result;
@@ -170,7 +186,14 @@ FString UColdSteelWeaponIcons::Key(const FColdSteelItem& I) const
         I.Definition==TEXT("ue_lmg201") || I.Definition==TEXT("ue_pkm_lowpoly") ||
         I.Definition==TEXT("ue_saiga12k") || I.Definition==TEXT("ue_super90") || I.Definition==TEXT("ue_m870") ||
         I.Definition==TEXT("ue_svd") || I.Definition==TEXT("ue_svch") || I.Definition==TEXT("ue_m24"));
-    if(bLive191)Result+=TEXT("|qbz191_studio=2");
+    if(bLive191)Result+=TEXT("|qbz191_studio=3");
+    if(!bCatalogExport && I.Definition==TEXT("ue_ash12"))Result+=TEXT("|ash12_direct=3");
+    if(I.Definition==TEXT("ue_m16a2"))Result+=TEXT("|m16_direct=3");
+    if(Parts.FindRef(TEXT("underbarrel"))==TEXT("angled_foregrip"))Result+=TEXT("|resonance=2");
+    if((bLive191||bLiveM4||bLive416||(!bCatalogExport&&I.Definition==A762Amethyst::Weapon))&&
+        (Parts.Contains(TacticalDeviceVariants::PrimarySlot)||Parts.Contains(TacticalDeviceVariants::SecondarySlot)))
+        Result+=TEXT("|rail_lock=3");
+    if(!bCatalogExport && I.Definition==A762Amethyst::Weapon)Result+=TEXT("|a762_mounts=1");
     if(bLiveM4)Result+=TEXT("|m4a1_studio=2");
     if(bLive416)Result+=TEXT("|hk416_studio=2");
     if(bLiveLongGunStudio)Result+=TEXT("|longgun_studio=2");
@@ -192,9 +215,9 @@ FString UColdSteelWeaponIcons::Key(const FColdSteelItem& I) const
     if(I.Definition==M4EnergyAccelerator::Weapon && Parts.FindRef(M4EnergyAccelerator::Slot)==M4EnergyAccelerator::Id)
         Result+=TEXT("|energy_accel=2");
     if(I.Definition==HK416SilentHunter::Weapon && Parts.FindRef(HK416SilentHunter::Slot)==HK416SilentHunter::Id)
-        Result+=TEXT("|silent_hunter=1");
+        Result+=TEXT("|silent_hunter=3");
     if(I.Definition==HK416HeavyHydraulic::Weapon && Parts.FindRef(HK416HeavyHydraulic::Slot)==HK416HeavyHydraulic::Id)
-        Result+=TEXT("|heavy_hydraulic=1");
+        Result+=TEXT("|heavy_hydraulic=3");
     if(ASH12Eclipse::IsRose(I.Definition,Parts))Result+=TEXT("|ash12_roseline=4");
     if(ASH12Eclipse::IsSelected(I.Definition,Parts))Result+=TEXT("|ash12_eclipse=4");
     if(I.Definition==M16DawnVerdict::Weapon && Parts.FindRef(M16DawnVerdict::Slot)==M16DawnVerdict::Id)

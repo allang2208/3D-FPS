@@ -13,6 +13,10 @@ namespace QBZ191Argent
     inline constexpr const TCHAR* Steam = TEXT("/Game/Weapons/HK416/HeavyHydraulic_20261214/VFX/NS_HH_WhiteSteam.NS_HH_WhiteSteam");
     inline constexpr double FactoryCapShift = .02836357;
     bool On(const USkinnedMeshComponent* Host);
+    inline bool SingleTactical(const FString& Definition,const TMap<FString,FString>& Parts)
+    {
+        return Definition==TEXT("ue_qbz191") && Parts.FindRef(TEXT("body"))==Id;
+    }
     inline bool IsPiece(const FString& Slot,const FString& Key)
     {
         return (Slot==TEXT("stock") && Key==Stock) || (Slot==TEXT("reargrip") && Key==Grip)

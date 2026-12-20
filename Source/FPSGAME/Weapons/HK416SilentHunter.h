@@ -41,7 +41,7 @@ namespace HK416SilentHunter
 
     inline bool BlocksSlot(const FString& SlotKey)
     {
-        return SlotKey == TEXT("muzzle") || SlotKey == TEXT("tactical") || SlotKey == TEXT("tactical_secondary");
+        return SlotKey == TEXT("muzzle") || SlotKey == TEXT("tactical_secondary");
     }
 
     // Integrated tapered stealth suppressor tip sits at orthogonal rifle Y=+520.00 mm vs factory

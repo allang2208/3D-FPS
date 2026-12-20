@@ -1,0 +1,250 @@
+--- a/Source/FPSGAME/Weapons/GunsmithSystem.cpp
++++ b/Source/FPSGAME/Weapons/GunsmithSystem.cpp
+@@ -7,6 +7,7 @@
+ #include "M24Attachments.h"
+ #include "M24ReloadTiming.h"
+ #include "TacticalDeviceVariants.h"
++#include "A762Amethyst.h"
+ #include "AKMRedRidge.h"
+ #include "AKMBodyExterior.h"
+ #include "M4EnergyAccelerator.h"
+@@ -57,6 +58,21 @@
+ double Num(const TSharedPtr<FJsonObject>& O,const TCHAR* K,double Default=0){double V=Default;O->TryGetNumberField(K,V);return V;}
+ TArray<FString> Strings(const TSharedPtr<FJsonObject>& O,const TCHAR* K){TArray<FString> R;for(const auto& V:O->GetArrayField(K))R.Add(V->AsString());return R;}
+ FString Part(const FGunsmithParts& P,const FString& S){const FString* V=P.Find(S);return V?*V:TEXT("false");}
++// These rules are shared by the remote order, the preview and legacy item migration.
++bool SingleByReceiver(const FString& D,const FString& Body)
++{
++    return (D==HK416SilentHunter::Weapon&&(Body==HK416SilentHunter::Id||Body==HK416HeavyHydraulic::Id))
++        ||(D==QBZ191Obsidian::Weapon&&Body==QBZ191Argent::Id)
++        ||(D==A762Amethyst::Weapon&&Body==A762Amethyst::Id);
++}
++bool SingleByReceiver(const FString& D,const FGunsmithParts& Parts)
++{
++    return SingleByReceiver(D,Parts.FindRef(TEXT("body")));
++}
++bool RetiredSecondary(const FString& D)
++{
++    return D==M4EnergyAccelerator::Weapon||D==M16WeaponAssets::Definition||D==Super90WeaponAssets::Definition;
++}
+ // Separate free debug installations from paid ownership. Old items without
+ // this field retain their original installed-implies-unlocked behaviour.
+ FGunsmithParts DebugInstallations(const FColdSteelItem& Item)
+@@ -76,6 +92,24 @@
+                 Values.Add(Slot,Id);
+             }
+         }
++    if(Values.Contains(TacticalDeviceVariants::SecondarySlot))
++    {
++        // Migrate the debug marker with the part. A free debug installation
++        // must not become a paid unlock just because the old slot was retired.
++        FString Primary,Secondary,Body;
++        const TSharedPtr<FJsonObject>* Parts=nullptr;
++        if(Data&&Data->TryGetObjectField(TEXT("gunsmith_parts"),Parts)&&Parts&&Parts->IsValid())
++        {
++            (*Parts)->TryGetStringField(TacticalDeviceVariants::PrimarySlot,Primary);
++            (*Parts)->TryGetStringField(TacticalDeviceVariants::SecondarySlot,Secondary);
++            (*Parts)->TryGetStringField(TEXT("body"),Body);
++        }
++        if(!RetiredSecondary(Item.Definition)&&!SingleByReceiver(Item.Definition,Body))return Values;
++        if(!TacticalDeviceVariants::IsDevice(Primary)&&TacticalDeviceVariants::IsDevice(Secondary)
++            &&Values.FindRef(TacticalDeviceVariants::SecondarySlot)==Secondary)
++            Values.Add(TacticalDeviceVariants::PrimarySlot,Secondary);
++        Values.Remove(TacticalDeviceVariants::SecondarySlot);
++    }
+     return Values;
+ }
+ bool RequiresM24AdvancedAction(const FString& Slot,const FString& Id)
+@@ -262,6 +296,9 @@
+ FString UGunsmithSystem::CategoryLabel(const FString& Definition,const FString& Slot) const
+ {
+     if(Definition==TEXT("ue_m24")&&Slot==TEXT("stock"))return TEXT("枪托");
++    if(Slot==TacticalDeviceVariants::PrimarySlot&&Definition==DefinitionId&&
++        SingleByReceiver(Definition,Preview))
++        return TEXT("战术挂件");
+     if(Slot==TacticalDeviceVariants::PrimarySlot&&TacticalDeviceVariants::SupportsSecondary(Definition))return TEXT("战术挂件Ⅰ");
+     if(Slot==TEXT("reargrip") && PistolGripSurface::Supports(Weapon(Definition)))return TEXT("握把防滑纹");
+     const int32 Index=Slots(Definition).IndexOfByKey(Slot);
+@@ -275,9 +312,9 @@
+     for(const auto& P:Input)
+     {
+         FString Slot=P.Key;
+-        // Super90 and M16A2 each expose a single underside tactical mount. Retain the
+-        // primary device, or migrate a legacy secondary-only loadout deterministically.
+-        if((D==Super90WeaponAssets::Definition || D==M16WeaponAssets::Definition) && Slot==TacticalDeviceVariants::SecondarySlot)
++        // Single mounts keep the original primary or promote a secondary-only save.
++        if(RetiredSecondary(D)
++            && Slot==TacticalDeviceVariants::SecondarySlot)
+         {
+             const FString Primary=Input.FindRef(TacticalDeviceVariants::PrimarySlot);
+             if(Primary!=TEXT("false") && Option(D,TacticalDeviceVariants::PrimarySlot,Primary))continue;
+@@ -326,17 +363,13 @@
+         if(M4EnergyAccelerator::IsEnergyMagazineId(Result.FindRef(TEXT("magazine"))))
+             Result.Remove(TEXT("magazine"));
+     }
+-    // HK416 Silent Hunter integrated suppressor & sleek carbon shroud lock out muzzle and side tactical mounts.
+-    if(HK416SilentHunter::IsInstalledParts(D,Result))
+-    {
+-        Result.Remove(TEXT("tactical"));
+-        Result.Remove(TEXT("tactical_secondary"));
+-    }
+-    // HK416 Heavy Hydraulic twin chrome dampers occupy both handguard flanks (muzzle slot stays OPEN!).
+-    if(HK416HeavyHydraulic::IsInstalledParts(D,Result))
+-    {
+-        Result.Remove(TEXT("tactical"));
+-        Result.Remove(TEXT("tactical_secondary"));
++    // Single-station bodies keep an existing primary or inherit a lone secondary.
++    if(SingleByReceiver(D,Result))
++    {
++        const FString Secondary=Result.FindRef(TacticalDeviceVariants::SecondarySlot);
++        if(!Result.Contains(TacticalDeviceVariants::PrimarySlot)&&TacticalDeviceVariants::IsDevice(Secondary))
++            Result.Add(TacticalDeviceVariants::PrimarySlot,Secondary);
++        Result.Remove(TacticalDeviceVariants::SecondarySlot);
+     }
+     if(D==ASH12Eclipse::Weapon)
+     {
+@@ -738,7 +771,10 @@
+                 const TArray<TSharedPtr<FJsonValue>>* Arr=nullptr;
+                 if(Pair.Value.IsValid()&&Pair.Value->TryGetArray(Arr)&&Arr)
+                 {
+-                    auto& Set=Unlocked.FindOrAdd(FString(*Pair.Key));
++                    FString UnlockSlot(*Pair.Key);
++                    if(RetiredSecondary(Item.Definition)&&UnlockSlot==TacticalDeviceVariants::SecondarySlot)
++                        UnlockSlot=TacticalDeviceVariants::PrimarySlot;
++                    auto& Set=Unlocked.FindOrAdd(UnlockSlot);
+                     for(const auto& Entry:*Arr)
+                     {
+                         FString Id;
+@@ -748,6 +784,28 @@
+                     }
+                 }
+             }
++        }
++    }
++    // Legacy saves without explicit unlock receipts inferred ownership from
++    // installed options. Keep both paid choices available after a two-to-one merge.
++    if(RetiredSecondary(Item.Definition)||Item.Definition==A762Amethyst::Weapon
++        ||Item.Definition==QBZ191Obsidian::Weapon||Item.Definition==HK416SilentHunter::Weapon)
++    {
++        const auto Data=ColdSteelItemData::Read(Item.Data);
++        const TSharedPtr<FJsonObject>* Parts=nullptr;
++        FString OldSecondary,DebugSecondary,SavedBody;
++        if(Data&&Data->TryGetObjectField(TEXT("gunsmith_parts"),Parts)&&Parts&&Parts->IsValid()
++            &&(RetiredSecondary(Item.Definition)||
++                ((*Parts)->TryGetStringField(TEXT("body"),SavedBody)&&SingleByReceiver(Item.Definition,SavedBody)))
++            &&(*Parts)->TryGetStringField(TacticalDeviceVariants::SecondarySlot,OldSecondary)
++            &&Option(Item.Definition,TacticalDeviceVariants::PrimarySlot,OldSecondary)&&OldSecondary!=TEXT("false"))
++        {
++            const TSharedPtr<FJsonObject>* Debug=nullptr;
++            if(Data->TryGetObjectField(TEXT("gunsmith_debug_parts"),Debug)&&Debug&&Debug->IsValid())
++                (*Debug)->TryGetStringField(TacticalDeviceVariants::SecondarySlot,DebugSecondary);
++            if(OldSecondary!=DebugSecondary)
++                Unlocked.FindOrAdd(RetiredSecondary(Item.Definition)
++                    ?TacticalDeviceVariants::PrimarySlot:TacticalDeviceVariants::SecondarySlot).Add(OldSecondary);
+         }
+     }
+     const auto DebugParts=DebugInstallations(Item);
+@@ -777,6 +835,14 @@
+     if(!IsArtisanMode()||InstanceId.IsEmpty()||DefinitionId.IsEmpty())return 0;
+     const FString Resolved=OptionId.IsEmpty()?TEXT("false"):OptionId;
+     if(Part(Original,Slot)==Resolved)return 0;
++    if(SingleByReceiver(DefinitionId,Preview)&&!SingleByReceiver(DefinitionId,Original))
++    {
++        // The rear-to-front slot change is forced by the body, not a second order.
++        if(Slot==TacticalDeviceVariants::SecondarySlot&&Resolved==TEXT("false"))return 0;
++        if(Slot==TacticalDeviceVariants::PrimarySlot&&!Original.Contains(TacticalDeviceVariants::PrimarySlot)
++            &&Original.FindRef(TacticalDeviceVariants::SecondarySlot)==Resolved&&TacticalDeviceVariants::IsDevice(Resolved)
++            &&IsOptionUnlocked(TacticalDeviceVariants::SecondarySlot,Resolved))return 0;
++    }
+     // Keep the forced removal in the network order, without charging for a second selection.
+     if(Slot==TEXT("muzzle") && Resolved==TEXT("false") && ASH12Eclipse::IsRose(DefinitionId,Preview))return 0;
+     if(DefinitionId==QBZ191Obsidian::Weapon && QBZ191Argent::IsPiece(Slot,Resolved)
+@@ -905,11 +971,18 @@
+                 return TEXT("需先安装能量加速系统");
+         }
+     }
++    if(Slot==TacticalDeviceVariants::SecondarySlot&&Id!=TEXT("false")&&A762Amethyst::SingleTactical(DefinitionId,Preview))
++        return TEXT("魔力紫水晶仅开放底轨前段的一个战术挂点");
++    if(Slot==TacticalDeviceVariants::SecondarySlot&&Id!=TEXT("false")&&QBZ191Argent::SingleTactical(DefinitionId,Preview))
++        return TEXT("散热鳞甲仅开放底轨前段的单个战术挂点");
+     if(DefinitionId==HK416SilentHunter::Weapon)
+     {
+         const bool bSilentHunter=HK416SilentHunter::IsInstalledParts(DefinitionId,Preview);
+-        if(bSilentHunter && HK416SilentHunter::BlocksSlot(Slot) && Id!=TEXT("false"))
+-            return TEXT("寂静猎手消音一体化系统无法装备枪口或护木侧挂件");
++        if(Id!=TEXT("false") && Slot==TacticalDeviceVariants::SecondarySlot &&
++            (bSilentHunter || HK416HeavyHydraulic::IsInstalledParts(DefinitionId,Preview)))
++            return TEXT("当前枪身只有一个战术挂点，请使用战术挂件Ⅰ");
++        if(bSilentHunter && Slot==TEXT("muzzle") && Id!=TEXT("false"))
++            return TEXT("寂静猎手已集成消音器，无法另装枪口配件");
+     }
+     if(ActiveMode==EGunsmithWorkbenchMode::DebugQuick)return FString();
+     if(DefinitionId==TEXT("ue_m24")&&RequiresM24AdvancedAction(Slot,Id)
+@@ -1000,16 +1073,25 @@
+         &&Id==HK416SilentHunter::Id&&!HK416SilentHunter::IsInstalledParts(DefinitionId,Preview);
+     const bool LeavesSilentHunter=DefinitionId==HK416SilentHunter::Weapon&&Slot==HK416SilentHunter::Slot
+         &&Id!=HK416SilentHunter::Id&&HK416SilentHunter::IsInstalledParts(DefinitionId,Preview);
+-    if(EntersSilentHunter)
+-    {
+-        for(const TCHAR* BlockedSlot:{TEXT("muzzle"),TEXT("tactical"),TEXT("tactical_secondary")})
++    const bool EntersHydraulic=DefinitionId==HK416HeavyHydraulic::Weapon&&Slot==HK416HeavyHydraulic::Slot
++        &&Id==HK416HeavyHydraulic::Id&&!HK416HeavyHydraulic::IsInstalledParts(DefinitionId,Preview);
++    if(EntersSilentHunter||EntersHydraulic)
++    {
++        for(const TCHAR* BlockedSlot:{TEXT("muzzle"),TacticalDeviceVariants::SecondarySlot})
++        {
++            if(FString(BlockedSlot)==TEXT("muzzle")&&!EntersSilentHunter)continue;
++            if(FString(BlockedSlot)==TacticalDeviceVariants::SecondarySlot&&!Preview.Contains(TacticalDeviceVariants::PrimarySlot))continue;
+             if(const FString* BlockedVal=Preview.Find(BlockedSlot); BlockedVal && *BlockedVal!=TEXT("false"))
+                 if(const auto* Removed=Option(DefinitionId,BlockedSlot,*BlockedVal))
+                     RemovedParts.Add(CategoryLabel(DefinitionId,BlockedSlot)+TEXT("·")+Removed->Name);
++        }
+     }
+     const bool bQBZBody=DefinitionId==QBZ191Obsidian::Weapon && Slot==TEXT("body");
+     const bool EntersObsidian=bQBZBody&&Id==QBZ191Obsidian::Id;
+     const bool EntersArgent=bQBZBody&&Id==QBZ191Argent::Id;
++    const bool EntersAmethyst=DefinitionId==A762Amethyst::Weapon&&Slot==A762Amethyst::Slot&&Id==A762Amethyst::Id;
++    const bool bDropsSecondary=(EntersArgent||EntersAmethyst)&&Preview.Contains(TacticalDeviceVariants::PrimarySlot)
++        &&Preview.Contains(TacticalDeviceVariants::SecondarySlot);
+     if(bQBZBody)
+     {
+         const FString Leaving=Preview.FindRef(Slot);
+@@ -1026,7 +1108,7 @@
+         if(EntersArgent)QBZ191Argent::Complete(Preview);
+     }
+     if(Id==TEXT("false"))Preview.Remove(Slot);else Preview.Add(Slot,Id);
+-    if(DefinitionId==ASH12Eclipse::Weapon||DefinitionId==TEXT("ue_m24")||DefinitionId==AKMRedRidge::Weapon||DefinitionId==M4EnergyAccelerator::Weapon||DefinitionId==HK416SilentHunter::Weapon)
++    if(DefinitionId==ASH12Eclipse::Weapon||DefinitionId==TEXT("ue_m24")||DefinitionId==AKMRedRidge::Weapon||DefinitionId==M4EnergyAccelerator::Weapon||DefinitionId==HK416SilentHunter::Weapon||DefinitionId==QBZ191Obsidian::Weapon||DefinitionId==A762Amethyst::Weapon)
+         Preview=Normalize(DefinitionId,Preview);
+     const TCHAR* BodyChange=EntersRose?TEXT("已切换至蔷薇线 · ROSELINE"):
+         EntersEclipse?TEXT("已切换至蚀日 · ECLIPSE-X（同步装配蚀日弹匣）"):
+@@ -1034,12 +1116,15 @@
+         EntersEnergyAccel?TEXT("已切换至能量加速系统（同步装配聚能弹匣）"):
+         LeavesEnergyAccel?TEXT("已换下能量加速系统"):
+         EntersSilentHunter?TEXT("已切换至寂静猎手消音一体化系统"):
++        EntersHydraulic?TEXT("已切换至液压重锤重工系统"):
+         LeavesSilentHunter?TEXT("已换下寂静猎手消音一体化系统"):
+         LeavesModernChassis?TEXT("已换下魔晶护盾系统"):TEXT("已换回原厂枪身");
+-    Status=EntersArgent?TEXT("已预览散热鳞甲枪机系统。保留当前配件，补齐空置的枪口、后握把和后托。"):
++    Status=EntersAmethyst?(bDropsSecondary?TEXT("魔力紫水晶保留主槽并卸下副槽挂件，应用后保存。"):TEXT("魔力紫水晶使用底轨单挂点，前段安装镭射或手电。")):
++        bDropsSecondary?TEXT("散热鳞甲使用底轨单挂点。已保留主槽并卸下副槽挂件，应用后保存。"):
++        EntersArgent?TEXT("散热鳞甲使用底轨单挂点，补齐空置的枪口、后握把和后托。"):
+         EntersObsidian?TEXT("已预览碳纤维螺旋过热系统，保留现有改造并补齐空槽。配套件可单独更换。"):
+         EntersRose && RemovedParts.IsEmpty()?TEXT("已预览蔷薇线 · ROSELINE，枪口槽已锁定。应用后保存"):
+-        RemovedParts.IsEmpty()?(EntersEnergyAccel?TEXT("已切换至能量加速系统，自动装配聚能弹匣并隐藏枪口槽位。应用后保存"):EntersSilentHunter?TEXT("已切换至寂静猎手消音一体化系统，已锁定枪口与护木侧挂槽位。应用后保存"):TEXT("预览已更新，应用后保存"))
++        RemovedParts.IsEmpty()?(EntersEnergyAccel?TEXT("已切换至能量加速系统，自动装配聚能弹匣并隐藏枪口槽位。应用后保存"):EntersSilentHunter?TEXT("寂静猎手保留右侧单挂点，枪口槽位已锁定。应用后保存"):EntersHydraulic?TEXT("液压重锤使用底轨前段单挂点，保留枪口槽位。应用后保存"):TEXT("预览已更新，应用后保存"))
+         :FString::Printf(TEXT("%s，并卸下%s。应用后保存"),BodyChange,*FString::Join(RemovedParts,TEXT("、")));
+     OnChanged.Broadcast();return true;
+ }
+@@ -1055,6 +1140,11 @@
+     auto* P=OrderProfile();const auto* I=P?P->FindItem(InstanceId):nullptr;
+     if(!I||I->Place>1||I->Definition!=DefinitionId){Reason=TEXT("武器已不在背包或装备栏中");return false;}
+     if(!Installed(*I).OrderIndependentCompareEqual(Original)){Reason=TEXT("武器改装已发生变化，请重新选择");return false;}
++    if(A762Amethyst::SingleTactical(DefinitionId,Preview)&&Preview.Contains(TacticalDeviceVariants::SecondarySlot))
++    {
++        Reason=TEXT("魔力紫水晶仅支持一个战术挂件");
++        return false;
++    }
+     if(DefinitionId==ASH12Eclipse::Weapon && !Normalize(DefinitionId,Preview).OrderIndependentCompareEqual(Preview))
+     {
+         Reason=TEXT("请使用匹配枪身的弹匣和托腮板，蔷薇线不支持枪口改造");

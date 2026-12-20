@@ -1,4 +1,7 @@
 #include "FPSGAMECharacter.h"
+#include "Weapons/ASH12DirectFit.h"
+#include "Weapons/M4FrostArcane.h"
+#include "Weapons/M16DawnVerdict.h"
 #include "Weapons/QBZ191HeatComponent.h"
 #include "Weapons/QBZ191VentComponent.h"
 #include "Weapons/PolymerMagazine.h"
@@ -95,9 +98,12 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
     // A newly created viewmodel can have the same equipment recipe as the
     // previous one. Check the displayed body too before reusing the cache.
     const bool bHK = IsHK416Weapon() && bInventoryWeaponReady;
-    const bool bWantsHydraulic = bHK && Parts.FindRef(HK416HeavyHydraulic::Slot) == HK416HeavyHydraulic::Id;
-    const bool bRepairHK = bHK && bWeaponVisualPartsApplied
-        && (bWantsHydraulic != HK416HeavyHydraulic::InstalledOn(AKMViewmodel));
+    const auto* VisibleReceiver=AKMViewmodel?AKMViewmodel->GetSkeletalMeshAsset():nullptr;
+    const bool bRepairHK=bHK && bWeaponVisualPartsApplied && VisibleReceiver
+        && VisibleReceiver->GetPathName()!=HK416SilentHunter::ResolveBodyMeshPath(Parts.FindRef(HK416SilentHunter::Slot));
+    const bool bRepairM4=bInventoryWeaponReady && bWeaponVisualPartsApplied && VisibleReceiver
+        && ActiveInventoryWeaponDefinition==M4FrostArcane::Weapon
+        && VisibleReceiver->GetPathName()!=M4FrostArcane::ResolveBodyMeshPath(Parts.FindRef(M4FrostArcane::Slot));
     const bool bASH = bUseASH12 && bInventoryWeaponReady;
     const auto HasASHBody = [&]()
     {
@@ -109,10 +115,15 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
     const bool bRepairASH = bASH && bWeaponVisualPartsApplied && !HasASHBody();
     const bool bQBZ=bUseQBZ191&&bInventoryWeaponReady;
     const bool bRepairQBZ=bQBZ && !QBZ191Obsidian::MatchesBody(AKMViewmodel,Parts.FindRef(TEXT("body")));
-    if(!bRepairHK && !bRepairASH && !bRepairQBZ && bWeaponVisualPartsApplied && AppliedWeaponVisualParts.OrderIndependentCompareEqual(Parts))return;
+    const bool bRepairA762=bInventoryWeaponReady && bWeaponVisualPartsApplied && VisibleReceiver
+        && ActiveInventoryWeaponDefinition==A762EMRail::Weapon
+        && VisibleReceiver->GetPathName()!=A762Amethyst::ResolveBodyMeshPath(Parts.FindRef(TEXT("body")));
+    const bool bRepairM16=bUseM16 && bInventoryWeaponReady && bWeaponVisualPartsApplied && VisibleReceiver
+        && VisibleReceiver->GetPathName()!=M16DawnVerdict::ResolveBodyMeshPath(Parts.FindRef(TEXT("body")));
+    if(!bRepairM4 && !bRepairA762 && !bRepairM16 && !bRepairHK && !bRepairASH && !bRepairQBZ && bWeaponVisualPartsApplied && AppliedWeaponVisualParts.OrderIndependentCompareEqual(Parts))return;
     const auto Changed=[&](const TCHAR* Slot)
     {
-        return bRepairQBZ || bRepairHK || bRepairASH || !bWeaponVisualPartsApplied || Parts.FindRef(Slot)!=AppliedWeaponVisualParts.FindRef(Slot);
+        return bRepairM4 || bRepairA762 || bRepairM16 || bRepairQBZ || bRepairHK || bRepairASH || !bWeaponVisualPartsApplied || Parts.FindRef(Slot)!=AppliedWeaponVisualParts.FindRef(Slot);
     };
     const bool bBodyChanged=Changed(AKMRedRidge::Slot);
     const bool bASHMountsChanged=bASH && bBodyChanged;
@@ -130,7 +141,12 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
     const bool bAkmMountsChanged=bBodyChanged && ActiveInventoryWeaponDefinition==AKMRedRidge::Weapon;
     if(bBodyChanged)
     {
+        if(ActiveInventoryWeaponDefinition==M4FrostArcane::Weapon)
+            M4FrostArcane::Apply(AKMViewmodel,Parts.FindRef(M4FrostArcane::Slot));
+        if(ActiveInventoryWeaponDefinition==M16DawnVerdict::Weapon)
+            M16DawnVerdict::Apply(AKMViewmodel,Parts.FindRef(M16DawnVerdict::Slot));
         if(bHK)HK416SilentHunter::Apply(AKMViewmodel,Parts.FindRef(HK416SilentHunter::Slot));
+        if(!bASH)ASH12DirectFit::SetRail(AKMViewmodel,0);
         AKMBodyExterior::Apply(AKMViewmodel,Parts.FindRef(AKMRedRidge::Slot));
         A762EMRail::Apply(AKMViewmodel,Parts.FindRef(A762EMRail::Slot));
         if(ActiveInventoryWeaponDefinition==A762EMRail::Weapon)
@@ -147,7 +163,8 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
         OpticVariant.Reset();
         MuzzleVariant.Reset();
     }
-    const bool NewReceiver=bQBZMountsChanged || (bHK && bBodyChanged);
+    const bool NewReceiver=bQBZMountsChanged || (bBodyChanged && (bHK||bUseM16
+        ||ActiveInventoryWeaponDefinition==M4FrostArcane::Weapon||ActiveInventoryWeaponDefinition==A762EMRail::Weapon));
     if(NewReceiver||bAkmMountsChanged)bSightCalibrated=false;
     if(NewReceiver||bASHMountsChanged||bAkmMountsChanged || Changed(TEXT("optic")))SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));
     if(NewReceiver||bASHMountsChanged||Changed(TEXT("magazine")))SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));
@@ -158,7 +175,7 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
     if(NewReceiver||(bBodyChanged&&Parts.FindRef(TEXT("stock"))==TEXT("skeleton"))||bASHMountsChanged||bAkmMountsChanged||Changed(TEXT("stock"))||(IsM24Weapon()&&bBodyChanged))SetGunsmithStock(Parts.FindRef(TEXT("stock")));
     if(NewReceiver||bAkmMountsChanged||Changed(TEXT("reargrip"))||Changed(TEXT("grip_body"))||(IsM24Weapon()&&(Changed(TEXT("stock"))||Changed(TEXT("body")))))SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),nullptr,Parts.FindRef(TEXT("grip_body")));
     // AKM rail seats follow its body (modern chassis rails vs factory handguard).
-    if(bASHMountsChanged||Changed(TEXT("tactical"))||Changed(TEXT("tactical_secondary"))||bAkmMountsChanged||(IsM24Weapon()&&Changed(TEXT("body"))))SetGunsmithTactical(Parts.FindRef(TEXT("tactical")),Parts.FindRef(TEXT("tactical_secondary")));
+    if(NewReceiver||bASHMountsChanged||Changed(TEXT("tactical"))||Changed(TEXT("tactical_secondary"))||bAkmMountsChanged||(IsM24Weapon()&&Changed(TEXT("body"))))SetGunsmithTactical(Parts.FindRef(TEXT("tactical")),Parts.FindRef(TEXT("tactical_secondary")));
     if(Changed(TEXT("reload_device")))SetSuper90Speedloader(IsTubeShotgunWeapon()&&Parts.FindRef(TEXT("reload_device"))==Super90SpeedloaderAssets::Id);
     if(AKMViewmodel)
     {
@@ -182,11 +199,9 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
             }
         }
     }
-    if(bBodyChanged)
-    {
-        if(WeaponFX)WeaponFX->PrewarmShotFX();
+    if(bBodyChanged&&WeaponFX)WeaponFX->PrewarmShotFX();
+    if(bBodyChanged||Changed(TEXT("underbarrel"))||Changed(TEXT("tactical"))||Changed(TEXT("tactical_secondary")))
         if(auto* BodyComp=FindComponentByClass<UFPSPlayerBodyComponent>())BodyComp->RefreshEquipment();
-    }
     AppliedWeaponVisualParts=Parts;
     bWeaponVisualPartsApplied=true;
 }

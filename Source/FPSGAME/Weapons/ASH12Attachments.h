@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "ASH12DirectFit.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -18,7 +19,9 @@ namespace ASH12Attachments
     {
         if (Part) Part->SetVisibility(false);
         if (!bEnabled || !Rifle || !Rifle->GetSkeletalMeshAsset()) return Part;
-        auto* Mesh = LoadObject<UStaticMesh>(nullptr, *MeshPath(Family));
+        const FString Fitted=ASH12DirectFit::GripPath(ASH12DirectFit::BodyIndex(Rifle),Family);
+        const FString Path=Fitted.IsEmpty()?MeshPath(Family):Fitted;
+        auto* Mesh=LoadObject<UStaticMesh>(nullptr,*Path);
         if (!Mesh) return Part;
         const auto& Ref = Rifle->GetSkeletalMeshAsset()->GetRefSkeleton();
         auto Bone = [&](const TCHAR* Name)

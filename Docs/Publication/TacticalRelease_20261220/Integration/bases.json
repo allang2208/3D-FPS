@@ -1,0 +1,17 @@
+{
+ "01-WeaponOwnershipPreloadSubsystem.patch": {
+  "target": "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp",
+  "before_lf_sha256": "12028dce4e7de2ec0f487bc4f5b6ccdde3fe2da3280e60620cca4c1c179c6652",
+  "after_lf_sha256": "9db2d5ce2870cd5d8b55afd4bc0c92c924d9e83396c50528bc54abe1094c2f90"
+ },
+ "02-ArtisanRefitBench.patch": {
+  "target": "Source/FPSGAME/UI/ArtisanRefitBench.cpp",
+  "before_lf_sha256": "7b0c579eca8750173f4b8076c8e50e3d8aa390d9f1229ed48fb9ab93dcb79c7a",
+  "after_lf_sha256": "23e039368f44aeec8aabe395981847bd7bcc5cff64be6462d4730c8f12fd2797"
+ },
+ "03-GunsmithSystem.patch": {
+  "target": "Source/FPSGAME/Weapons/GunsmithSystem.cpp",
+  "before_lf_sha256": "51eee8727a18e17f15cf0b6d1a5cf3a4f705173b2f052ab6dd2fcd74576c500e",
+  "after_lf_sha256": "b7375278e71305d16ea5008d644b57d743650aa567713acaea0de0ea1112421a"
+ }
+}

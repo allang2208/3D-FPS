@@ -1,0 +1,21 @@
+--- a/Source/FPSGAME/UI/ArtisanRefitBench.cpp
++++ b/Source/FPSGAME/UI/ArtisanRefitBench.cpp
+@@ -12,6 +12,8 @@
+ #include "../Weapons/IntegratedMuzzleRules.h"
+ #include "../Weapons/HK416SilentHunter.h"
+ #include "../Weapons/HK416HeavyHydraulic.h"
++#include "../Weapons/QBZ191Argent.h"
++#include "../Weapons/A762Amethyst.h"
+ #include "Engine/GameInstance.h"
+ #include "Rendering/DrawElements.h"
+ #include "Framework/Application/SlateApplication.h"
+@@ -370,6 +372,9 @@
+     if(HK416SilentHunter::BlocksSlot(SlotKey) && HK416SilentHunter::IsInstalledParts(G->Definition(),G->Draft()))
+         return false;
+     if(HK416HeavyHydraulic::BlocksSlot(SlotKey) && HK416HeavyHydraulic::IsInstalledParts(G->Definition(),G->Draft()))
++        return false;
++    if(SlotKey==TEXT("tactical_secondary")&&(QBZ191Argent::SingleTactical(G->Definition(),G->Draft())
++        ||A762Amethyst::SingleTactical(G->Definition(),G->Draft())))
+         return false;
+     return true;
+ }

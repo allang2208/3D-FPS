@@ -22,11 +22,25 @@
 #include "Misc/Parse.h"
 #include "RenderingThread.h"
 #include "UObject/StrongObjectPtr.h"
+#include "../Weapons/TacticalDeviceComponent.h"
 #include "../Development/WeaponChainAudit.inl"
 
 int32 UColdSteelWeaponIconCatalogCommandlet::Main(const FString& Params)
 {
 #if WITH_EDITOR
+    const bool bFinishBlessed=FParse::Param(*Params,TEXT("FinishBL01"));
+    const bool bFinishRed=FParse::Param(*Params,TEXT("FinishRL01"));
+    const bool bFinishFlashlight=FParse::Param(*Params,TEXT("FinishFL01"));
+    const bool bQBZLights=FParse::Param(*Params,TEXT("FinishQBZ191Lights"));
+    if(bFinishBlessed||bFinishRed||bFinishFlashlight||bQBZLights)
+    {
+        if(int32(bFinishBlessed)+int32(bFinishRed)+int32(bFinishFlashlight)+int32(bQBZLights)!=1)return 10;
+        extern int32 FinishFittedLaserAssets(bool bBlessed, bool bQBZLights, bool bFlashlight);
+        return FinishFittedLaserAssets(bFinishBlessed,bQBZLights,bFinishFlashlight);
+    }
+    FString RailDirectory;
+    if(FParse::Value(*Params,TEXT("ExportRailSources="),RailDirectory))
+        return UTacticalDeviceComponent::ExportRailSources(RailDirectory);
     if(FParse::Param(*Params,TEXT("WeaponChainAudit")))return WeaponChainAudit::Run();
     // Deliberately do not call Init: this authoring task must not load or write a player profile.
     TStrongObjectPtr<UGameInstance> Owner(NewObject<UGameInstance>());

@@ -72,11 +72,12 @@ void UFPSCastingMeshComponent::FinalizeBoneTransform()
     if(Book)Book->ApplyPistolRightArm(*this,GetEditableComponentSpaceTransforms());
     if(OffhandKukri)OffhandKukri->ApplyPistolRightArm(*this,GetEditableComponentSpaceTransforms());
     if(Shield)Shield->ApplyPistolRightArm(*this,GetEditableComponentSpaceTransforms());
+    bool bLeftOverridden = OtherLeftRig || bCastActive;
     if(ApplyLeft&&IsVisible()&&!bHiddenInGame&&GetOwner())
-        if(auto* Potion=GetOwner()->FindComponentByClass<UFPSPotionUseComponent>();Potion&&Potion->IsActive())Potion->ApplyHandPose(*this);
+        if(auto* Potion=GetOwner()->FindComponentByClass<UFPSPotionUseComponent>();Potion&&Potion->IsActive()){Potion->ApplyHandPose(*this); bLeftOverridden=true;}
     if(ApplyLeft&&IsVisible()&&!bHiddenInGame&&GetOwner())
-        if(auto* Push=GetOwner()->FindComponentByClass<UFPSDoorPushComponent>();Push&&Push->IsActive())Push->ApplyHandPose(*this);
-    OutfitArmClearance.Apply(*this, GetEditableComponentSpaceTransforms());
+        if(auto* Push=GetOwner()->FindComponentByClass<UFPSDoorPushComponent>();Push&&Push->IsActive()){Push->ApplyHandPose(*this); bLeftOverridden=true;}
+    OutfitArmClearance.Apply(*this, GetEditableComponentSpaceTransforms(), bLeftOverridden);
     ApplyOffhandReloadExit();
     if(OtherLeftRig)
     {

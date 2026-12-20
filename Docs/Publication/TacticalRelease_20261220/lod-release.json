@@ -1,0 +1,151 @@
+{
+ "lod": {
+  "Weapons/M16A2/Gameplay20260919/SK_M16_Manny.uasset": {
+   "levels": [
+    [
+     72857,
+     58277
+    ],
+    [
+     31327,
+     26991
+    ],
+    [
+     15663,
+     15185
+    ],
+    [
+     7831,
+     8639
+    ]
+   ],
+   "nanite": false,
+   "policy": "/Game/Weapons/TacticalDevices20260913/LOD20261220/DA_FactoryWeapon_LOD.DA_FactoryWeapon_LOD",
+   "skel": "/Game/Weapons/M16A2/Gameplay20260919/SK_M16_Manny_Skeleton.SK_M16_Manny_Skeleton"
+  },
+  "Weapons/M4HK416Replica/SK_M4_FoldingSights_HK416.uasset": {
+   "levels": [
+    [
+     60409,
+     46755
+    ],
+    [
+     25975,
+     25429
+    ],
+    [
+     12986,
+     15001
+    ],
+    [
+     6493,
+     8769
+    ]
+   ],
+   "nanite": false,
+   "policy": "/Game/Weapons/TacticalDevices20260913/LOD20261220/DA_FactoryWeapon_LOD.DA_FactoryWeapon_LOD",
+   "skel": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton"
+  },
+  "Weapons/QBZ191/RearGrip20260913/SK_QBZ191_Manny.uasset": {
+   "levels": [
+    [
+     141771,
+     142268
+    ],
+    [
+     60883,
+     65675
+    ],
+    [
+     30404,
+     34269
+    ],
+    [
+     15165,
+     18422
+    ]
+   ],
+   "nanite": false,
+   "policy": "/Game/Weapons/TacticalDevices20260913/LOD20261220/DA_FactoryWeapon_LOD.DA_FactoryWeapon_LOD",
+   "skel": "/Game/Weapons/QBZ191/Calibrated/SK_QBZ191_Manny_Skeleton.SK_QBZ191_Manny_Skeleton"
+  },
+  "Weapons/ASH12/Surface20260919/SK_ASH12_Surface.uasset": {
+   "levels": [
+    [
+     78318,
+     66302
+    ],
+    [
+     33676,
+     36150
+    ],
+    [
+     16838,
+     21108
+    ],
+    [
+     8418,
+     12434
+    ]
+   ],
+   "nanite": false,
+   "policy": "/Game/Weapons/TacticalDevices20260913/LOD20261220/DA_FactoryWeapon_LOD.DA_FactoryWeapon_LOD",
+   "skel": "/Game/Weapons/ASH12/Integrated20260917/SK_ASH12_Manny_Skeleton.SK_ASH12_Manny_Skeleton"
+  },
+  "Weapons/HK416/Reworked20260930/SK_HK416_Manny.uasset": {
+   "levels": [
+    [
+     1001764,
+     547146
+    ],
+    [
+     430758,
+     250990
+    ],
+    [
+     215378,
+     133558
+    ],
+    [
+     107688,
+     72101
+    ]
+   ],
+   "nanite": false,
+   "policy": "/Game/Weapons/TacticalDevices20260913/LOD20261220/DA_FactoryWeapon_LOD.DA_FactoryWeapon_LOD",
+   "skel": "/Game/Weapons/HK416/Reworked20260930/SK_HK416_Manny_Skeleton.SK_HK416_Manny_Skeleton"
+  }
+ },
+ "files": {
+  "Weapons/TacticalDevices20260913/LOD20261220/DA_FactoryWeapon_LOD.uasset": {
+   "before": null,
+   "after": "9821604b06bc03dcdce366f0efa5cfe09fbd8ffcfe2509287cb1161493a3addb",
+   "bytes": 8121
+  },
+  "Weapons/M16A2/Gameplay20260919/SK_M16_Manny.uasset": {
+   "before": "93bda70a3cb9f71de994e9b3085bca86cb8b729a0c1a7ca12f75944a39eb4b51",
+   "after": "4cd2e1c3908c02cbbcb39b471d36b3dd7d73661dc4ed6f06805b457a74e56754",
+   "bytes": 25577508
+  },
+  "Weapons/M4HK416Replica/SK_M4_FoldingSights_HK416.uasset": {
+   "before": "178fc0d888373d5a79b68d2c9989526297a74eb8f6817d942e11a9cae049dcf8",
+   "after": "c770b9b40b7c517e1563dc8b56a68bd28b33cb811ca01d5dc225e33be9600185",
+   "bytes": 23608183
+  },
+  "Weapons/QBZ191/RearGrip20260913/SK_QBZ191_Manny.uasset": {
+   "before": "e2d85c37838da9a2c06a07a1524f92cc1054ef8e215f2e991ecae32bb8960b81",
+   "after": "70a114a755f1e9eb254968a35b1b7658ce58c78e103ebd934ce5bf7a522d91d2",
+   "bytes": 57251155
+  },
+  "Weapons/ASH12/Surface20260919/SK_ASH12_Surface.uasset": {
+   "before": "23fc99936f30036affaa6b678de43de6643c7aedeb1e83c085c6aa503ea5615d",
+   "after": "b370c527289cfc53215c0aabe39140f9b872ecd6c87c8ec2592fadf8789819d2",
+   "bytes": 30103233
+  },
+  "Weapons/HK416/Reworked20260930/SK_HK416_Manny.uasset": {
+   "before": "c8f5f7907225236643025c08c82969fb6041f49dad4c960ed4f5eaa2a6c583fe",
+   "after": "bc6be383e732609e115c599998aa8354aca6be4ade34ddd68537e7948aef057b",
+   "bytes": 212717444
+  }
+ }
+}

@@ -1,11 +1,77 @@
 #include "ASH12Eclipse.h"
-#include "TacticalDeviceVariants.h"
+#include "ASH12DirectFit.h"
 #include "WeaponPresentationMaterials.h"
 #include "../Characters/FPSModularOutfitComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Animation/MorphTarget.h"
 #include "Engine/SkeletalMesh.h"
 #include "Rendering/SkeletalMeshRenderData.h"
+
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "GameFramework/Actor.h"
+
+FTransform ASH12DirectFit::SightFrame(const USkeletalMeshComponent* Mesh)
+{
+    const auto& Ref=Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
+    auto Bone=[&Ref](const TCHAR* Name)
+    {
+        FTransform Pose=FTransform::Identity;
+        for(int32 I=Ref.FindBoneIndex(Name);I!=INDEX_NONE;I=Ref.GetParentIndex(I))
+            Pose=Pose*Ref.GetRefBonePose()[I];
+        return Pose;
+    };
+    const FTransform Root=Bone(TEXT("WPN_root")),Rear=Bone(TEXT("WPN_RearSight"));
+    const FVector Forward=(Bone(TEXT("WPN_FrontSight")).GetLocation()-Rear.GetLocation()).GetSafeNormal();
+    const FQuat Rotation=FRotationMatrix::MakeFromXZ(Forward,Rear.GetRotation().GetAxisZ()).ToQuat();
+    return FTransform(Rotation,Rear.GetLocation()).GetRelativeTransform(Root);
+}
+
+// A rail belongs to the receiver. It remains visible on an empty slot and is
+// captured with the other WPN_root parts by the world, pickup and icon rigs.
+void ASH12DirectFit::SetRail(USkeletalMeshComponent* Host,int32 Index)
+{
+    if(!Host||!Host->GetOwner())return;
+    static const FName Tag(TEXT("ASH12FixedRail"));
+    UStaticMeshComponent* Rail=nullptr;
+    for(USceneComponent* Child:Host->GetAttachChildren())
+        if(IsValid(Child)&&Child->ComponentHasTag(Tag)){Rail=Cast<UStaticMeshComponent>(Child);break;}
+    if(!Index)
+    {
+        if(Rail)Rail->DestroyComponent();
+        return;
+    }
+    const FString Path=RailPath(Index);
+    if(Rail && Rail->GetStaticMesh() && Rail->GetStaticMesh()->GetPathName().StartsWith(Path+TEXT(".")))return;
+    UStaticMesh* Asset=LoadObject<UStaticMesh>(nullptr,*Path);
+    if(!Asset)
+    {
+        if(Rail)Rail->DestroyComponent();
+        UE_LOG(LogTemp,Error,TEXT("ASH12 rail missing: %s"),*Path);
+        return;
+    }
+    if(!Rail)
+    {
+        Rail=NewObject<UStaticMeshComponent>(Host->GetOwner(),NAME_None,RF_Transient);
+        Rail->ComponentTags.Add(Tag);
+        Rail->SetupAttachment(Host,TEXT("WPN_root"));
+        Rail->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Rail->SetGenerateOverlapEvents(false);
+        Rail->SetCastShadow(false);
+        Rail->SetVisibleInRayTracing(false);
+        Rail->bReceivesDecals=false;
+        Rail->bAffectDynamicIndirectLighting=false;
+        Rail->bAffectDistanceFieldLighting=false;
+        Rail->RegisterComponent();
+    }
+    Rail->SetOnlyOwnerSee(Host->bOnlyOwnerSee);
+    Rail->SetOwnerNoSee(Host->bOwnerNoSee);
+    Rail->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);
+    Rail->EmptyOverrideMaterials();
+    Rail->SetStaticMesh(Asset);
+    Rail->SetRelativeTransform(FTransform(FVector(29.5,0.,-8.25))*SightFrame(Host));
+    Rail->SetVisibility(true);
+}
 
 namespace ASH12Eclipse
 {
@@ -96,24 +162,22 @@ void Apply(USkeletalMeshComponent* Host,const TMap<FString,FString>& Parts)
     if(!Matches(Host))return;
     const FString Body=Parts.FindRef(Slot);
     const bool Rose=Body==RoseId;
-    if(!SwitchMesh(Host,Rose?RosePath:Body==Id?MeshPath:FactoryMeshPath) || (!Rose && Body!=Id))return;
+    if(!SwitchMesh(Host,Rose?RosePath:Body==Id?MeshPath:FactoryMeshPath))return;
+    ASH12DirectFit::SetRail(Host,ASH12DirectFit::BodyIndex(Body));
+    if(!Rose && Body!=Id)return;
     auto* Mesh=Host->GetSkeletalMeshAsset();
     const FString Grip=Parts.FindRef(TEXT("underbarrel"));
     const FString Sight=Parts.FindRef(TEXT("optic"));
-    const FString Left=Parts.FindRef(TEXT("tactical"));
-    const FString Right=Parts.FindRef(TEXT("tactical_secondary"));
     const bool Cell=Parts.FindRef(TEXT("magazine"))==LongMagazine;
     const bool Spur=Equipped(Grip);
     const bool Nose=!Rose && Equipped(Parts.FindRef(TEXT("muzzle")));
     TSet<FName> Shapes;
-    // Named R3 shape keys belong to the art only. Mirror only the secondary side strip.
+    // The legacy embedded side strips and their surface deformations stay disabled.
     if(Rose)
     {
         if(Spur)Shapes.Add(Grip==TEXT("angled_foregrip")?TEXT("RL_angled"):
             Grip==TEXT("canted_foregrip")?TEXT("RL_canted"):Grip==TEXT("prism_handstop")?TEXT("RL_prism"):TEXT("RL_vertical"));
         if(Equipped(Sight))Shapes.Add(FName(*(TEXT("RL_")+(Sight==TEXT("kv_scope_4x")?FString(TEXT("prism_scope_2x")):Sight))));
-        if(Equipped(Left))Shapes.Add(TacticalDeviceVariants::IsLaser(Left)?TEXT("RL_laser"):TEXT("RL_flashlight"));
-        if(Equipped(Right))Shapes.Add(TacticalDeviceVariants::IsLaser(Right)?TEXT("RL_Right_laser"):TEXT("RL_Right_flashlight"));
         if(Parts.FindRef(TEXT("magazine"))==TEXT("ext_mag"))Shapes.Add(TEXT("RL_extended"));
     }
     else
@@ -132,16 +196,6 @@ void Apply(USkeletalMeshComponent* Host,const TMap<FString,FString>& Parts)
         if(Sight==TEXT("kv_scope_4x"))Shapes.Add(TEXT("EX_prism_scope_2x"));
         else Shapes.Add(FName(*(TEXT("EX_")+Sight)));
     }
-    if(Equipped(Left))
-    {
-        Shapes.Add(TEXT("EX_Side"));
-        Shapes.Add(TacticalDeviceVariants::IsLaser(Left)?TEXT("EX_laser"):TEXT("EX_flashlight"));
-    }
-    if(Equipped(Right))
-    {
-        Shapes.Add(TEXT("EX_Opposite"));
-        Shapes.Add(TacticalDeviceVariants::IsLaser(Right)?TEXT("EX_Right_laser"):TEXT("EX_Right_flashlight"));
-    }
     }
     for(const UMorphTarget* Shape:Mesh->GetMorphTargets())
         if(Shape && Shape->GetName().StartsWith(Rose?TEXT("RL_"):TEXT("EX_")))
@@ -159,13 +213,13 @@ void Apply(USkeletalMeshComponent* Host,const TMap<FString,FString>& Parts)
                 // Each cheek option is a separate fitted component. Keep the stock itself visible.
                 if(Name==TEXT("RL_CheekPad") || Name==TEXT("EX_Pad"))Show=false;
                 else if(Name==TEXT("RL_FactoryStock") || Name==TEXT("RL_StockInk"))Show=true;
-                else if(Name==TEXT("RL_SideL"))Show=Equipped(Left);
-                else if(Name==TEXT("RL_SideR"))Show=Equipped(Right);
+                else if(Name==TEXT("RL_SideL"))Show=false;
+                else if(Name==TEXT("RL_SideR"))Show=false;
                 else if(Name==TEXT("RL_NoseInk"))Show=!Nose;
 
                 else if(Name==TEXT("EX_Spur"))Show=!Spur;
-                else if(Name==TEXT("EX_SideL"))Show=Equipped(Left);
-                else if(Name==TEXT("EX_SideR"))Show=Equipped(Right);
+                else if(Name==TEXT("EX_SideL"))Show=false;
+                else if(Name==TEXT("EX_SideR"))Show=false;
                 else if(Name==TEXT("M_ASH12_Magazine"))Show=Rose?!IsRoseMagazine(Parts.FindRef(TEXT("magazine"))):!Cell;
                 else if(Name==TEXT("M_ASH12_Magazine_Base"))Show=true;
                 else if(Name==TEXT("M_ASH12_Flash_Hider"))Show=!Nose;

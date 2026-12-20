@@ -56,6 +56,8 @@
 #include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/M16DawnVerdict.h"
 #include "../Weapons/ASH12Eclipse.h"
+#include "../Weapons/ASH12DirectFit.h"
+#include "../Weapons/ResonanceGripR2.h"
 #include "../Weapons/M16AstralOrrery.h"
 #include "../Weapons/AKMBodyExterior.h"
 #include "../Weapons/M24Attachments.h"
@@ -87,6 +89,8 @@
 #include "../Weapons/RSH12MuzzleAssets.h"
 #include "../Weapons/RSH12TacticalAssets.h"
 #include "../Weapons/TacticalDeviceVariants.h"
+#include "../Weapons/RedLaserAssets.h"
+#include "../Weapons/RailLockAssets.h"
 #include "../Weapons/PistolGripSurface.h"
 #include "../Weapons/DanWesson715FittedParts.h"
 #include "../Production/ProductionHarvestAssets.h"
@@ -250,9 +254,39 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
             Add(M24Attachments::MeshPath(Parts.FindRef(TEXT("body"))==M24Attachments::AdvancedAction?
                 TEXT("m24_rail_seat_advanced"):TEXT("m24_rail_seat_native")),true);
         const FString Family=D==TEXT("ue_akm")?TEXT("AKM"):D==TEXT("ue_qbz191")?TEXT("QBZ191"):D==TEXT("ue_ash12")?TEXT("ASH12"):TEXT("M4");
+        if(Parts.FindRef(TEXT("underbarrel"))==TEXT("angled_foregrip"))
+        {
+            const FString R2Path=ResonanceGrip::MeshPath(D,Parts.FindRef(TEXT("body")));
+            if(!R2Path.IsEmpty())Add(R2Path,true);
+        }
+        if(D==ASH12Eclipse::Weapon)
+        {
+            const int32 AshIndex=ASH12DirectFit::BodyIndex(Parts.FindRef(ASH12Eclipse::Slot));
+            const FString Rail=ASH12DirectFit::RailPath(AshIndex);
+            const FString Grip=ASH12DirectFit::GripPath(AshIndex,Parts.FindRef(TEXT("underbarrel")));
+            if(!Rail.IsEmpty())Add(Rail,true);
+            if(!Grip.IsEmpty())Add(Grip,true);
+        }
         for(const auto& Part:Parts)
         {
+            if(Part.Key==TacticalDeviceVariants::SecondarySlot&&
+                (QBZ191Argent::SingleTactical(D,Parts)||A762Amethyst::SingleTactical(D,Parts)))continue;
             FString Key=Part.Value;
+            if(TacticalDeviceVariants::IsSlot(Part.Key))
+            {
+                const FString Direct=RailLockAssets::ForParts(D,Parts.FindRef(TEXT("body")),Part.Key==TacticalDeviceVariants::SecondarySlot,Key);
+                if(!Direct.IsEmpty()){Add(Direct,true);continue;}
+            }
+            if(TacticalDeviceVariants::IsDevice(Key)&&TacticalDeviceVariants::IsSlot(Part.Key))
+            {
+                const FString BodyKey=Parts.FindRef(TEXT("body"));
+                if((D==AKMRedRidge::Weapon&&!AKMBlackFalcon::TacticalUnlocked(Parts))
+                    ||(D==M24WeaponAssets::Definition&&!M24Attachments::AdvancedInterfacesUnlocked(Parts))
+                    ||(Part.Key==TacticalDeviceVariants::SecondarySlot &&
+                        (HK416SilentHunter::IsInstalledParts(D,Parts)||HK416HeavyHydraulic::IsInstalledParts(D,Parts))))continue;
+                const FString Device=RedLaserAssets::ForParts(D,BodyKey,Part.Key==TacticalDeviceVariants::SecondarySlot,Key);
+                if(!Device.IsEmpty()){Add(Device,true);continue;}
+            }
             if(Part.Key==TEXT("magazine")&&PolymerMagazine::Supports(D)&&PolymerMagazine::IsOption(Key))
             {
                 Add(PolymerMagazine::MeshPath(D==TEXT("ue_lmg201"),Key==PolymerMagazine::Extended),true);
@@ -747,7 +781,11 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                 {Add(PKMBipodAssets::Base);Add(PKMBipodAssets::LegA);Add(PKMBipodAssets::LegB);}
                 else Add(PKMAttachments::MeshPath(Key));
             }
-            else if(D==TEXT("ue_m16a2"))Add(M16Attachments::MeshPath(Key));
+            else if(D==TEXT("ue_m16a2"))
+            {
+                const FString M16Fit=M16DirectFit::Grip(M16DirectFit::BodyIndex(Parts.FindRef(TEXT("body"))),Key);
+                Add(M16Fit.IsEmpty()?M16Attachments::MeshPath(Key):M16Fit);
+            }
             else if(D==TEXT("ue_qbz191"))
             {
                 // Resolve the same asset name as ConfigureFitted. The catalog stores the original suppressor as a bool.

@@ -1,4 +1,6 @@
 #include "FPSOutfitArmClearance.h"
+#include "ASH12SupportArm.h"
+#include "ASH12Eclipse.h"
 #include "FPSGunplayAnimInstance.h"
 #include "../Characters/FPSModularOutfitComponent.h"
 #include "../Movement/PlayerKnockdownComponent.h"
@@ -7,6 +9,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "GameFramework/Actor.h"
 #include "M870ArmOpeningControls.inl"
+#include "ResonanceGripR2.inl"
 
 namespace
 {
@@ -66,6 +69,13 @@ FQuat M870OpeningRetreat(const FTransform& Clavicle,const FTransform& Upper,
 void FFPSOutfitArmClearance::Cache(USkeletalMeshComponent& Mesh)
 {
     CachedMesh = Mesh.GetSkeletalMeshAsset();
+    Oden.Reset();
+    Resonance.Reset();
+    if (ASH12Eclipse::Matches(&Mesh))
+    {
+        Oden=MakeShared<FASH12SupportArm>();
+        Oden->Cache(*CachedMesh.Get());
+    }
     Camera = Mesh.GetOwner()->FindComponentByClass<UCameraComponent>();
     Outfit = Mesh.GetOwner()->FindComponentByClass<UFPSModularOutfitComponent>();
     const FReferenceSkeleton& Ref = CachedMesh->GetRefSkeleton();
@@ -91,7 +101,7 @@ void FFPSOutfitArmClearance::Cache(USkeletalMeshComponent& Mesh)
     }
 }
 
-void FFPSOutfitArmClearance::Apply(USkeletalMeshComponent& Mesh, TArray<FTransform>& Pose)
+void FFPSOutfitArmClearance::Apply(USkeletalMeshComponent& Mesh, TArray<FTransform>& Pose, bool bLeftOverridden)
 {
     // Operate on the evaluated firearm leader, once, before followers receive it.
     // No animation loads, mesh readback, new tick or view-dependent mesh hiding.
@@ -104,10 +114,29 @@ void FFPSOutfitArmClearance::Apply(USkeletalMeshComponent& Mesh, TArray<FTransfo
     static const FName M870Viewmodel(TEXT("SK_M870_V7"));
     const bool bM870=CachedMesh->GetFName()==M870Viewmodel;
     const bool bChainmail=Equipment&&Equipment->IsChainmailEquipped();
-    if (!View || (!bChainmail&&!bM870)) return;
+    const bool bOden=Oden.IsValid() && Oden->Body!=INDEX_NONE && !bLeftOverridden;
+    const AFPSGAMECharacter* Owner=Cast<AFPSGAMECharacter>(Mesh.GetOwner());
+    const bool bResonance=!bLeftOverridden && Owner && Owner->AKMViewmodel.Get()==&Mesh && Owner->HasAngledForegrip();
+    if(!bResonance && Resonance)Resonance->Reset();
+    if (!View || (!bChainmail&&!bM870&&!bOden&&!bResonance)) return;
     const USceneComponent* Frame = UPlayerKnockdownComponent::ViewmodelFrame(Mesh.GetOwner(), View, &Mesh);
     const FTransform MeshToCamera = Mesh.GetComponentTransform().GetRelativeTransform(Frame->GetComponentTransform());
-    for (int32 Side = 0; bChainmail&&Side < 2; ++Side)
+    if (bOden)
+    {
+        const double Tangent=FMath::Tan(FMath::DegreesToRadians(double(View->FieldOfView)*.5))
+            /FMath::Max(.1,double(View->AspectRatio));
+        Oden->Solve(Pose,MeshToCamera,Tangent,FASH12SupportArm::Equipped(Mesh),bChainmail,Oden->ReleaseTravel(Mesh));
+    }
+    bool bR2Solved=false;
+    if(bResonance)
+    {
+        if(!Resonance)Resonance=MakeShared<FResonanceSupport>();
+        const double VerticalFovTangent=FMath::Tan(FMath::DegreesToRadians(double(View->FieldOfView)*.5))
+            /FMath::Max(.1,double(View->AspectRatio));
+        bR2Solved=Resonance->Apply(Mesh,Pose,MeshToCamera,*CastChecked<UFPSGunplayAnimInstance>(Mesh.GetAnimInstance()),
+            VerticalFovTangent,bChainmail);
+    }
+    for (int32 Side = (bOden||bR2Solved) ? 1 : 0; bChainmail&&Side < 2; ++Side)
     {
         const FArm& Arm = Arms[Side];
         if (!Pose.IsValidIndex(Arm.Upper) || !Pose.IsValidIndex(Arm.Lower) || !Pose.IsValidIndex(Arm.Hand)

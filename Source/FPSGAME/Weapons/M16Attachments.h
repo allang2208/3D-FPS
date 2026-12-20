@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "M16DirectFit.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -31,7 +32,8 @@ inline UStaticMeshComponent* Configure(AActor* Owner,USkeletalMeshComponent* Rif
 {
     if(Part)Part->SetVisibility(false);
     if(!bEnabled||!Rifle)return Part;
-    auto* Mesh=LoadObject<UStaticMesh>(nullptr,*MeshPath(Key));
+    const FString Fit=M16DirectFit::Grip(M16DirectFit::BodyIndex(Rifle),Key);
+    auto* Mesh=LoadObject<UStaticMesh>(nullptr,*(Fit.IsEmpty()?MeshPath(Key):Fit));
     if(!Mesh)return Part;
     if(!Part)
     {

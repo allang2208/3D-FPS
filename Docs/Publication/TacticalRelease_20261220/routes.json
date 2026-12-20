@@ -1,0 +1,1335 @@
+{
+ "catalog": 394,
+ "tactical": [
+  {
+   "key": "SM_Direct_M4_0_1_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_M4_0_1_RL.uasset",
+   "offset": [
+    -7.06824338,
+    27.995,
+    7.512
+   ],
+   "tri": [
+    41258,
+    19392,
+    6602,
+    2270
+   ]
+  },
+  {
+   "key": "SM_Direct_M4_0_1_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_M4_0_1_BL.uasset",
+   "offset": [
+    -6.51824338,
+    33.185,
+    7.512
+   ],
+   "tri": [
+    61868,
+    29078,
+    9898,
+    3400
+   ]
+  },
+  {
+   "key": "SM_Direct_M4_0_1_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std.uasset",
+   "offset": [
+    2.48175662,
+    13.005,
+    15.504
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_M4_1_1_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_M4_1_1_RL.uasset",
+   "offset": [
+    -7.08106024,
+    27.995,
+    7.512
+   ],
+   "tri": [
+    41330,
+    19426,
+    6612,
+    2274
+   ]
+  },
+  {
+   "key": "SM_Direct_M4_1_1_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_M4_1_1_BL.uasset",
+   "offset": [
+    -6.53106024,
+    33.185,
+    7.512
+   ],
+   "tri": [
+    61940,
+    29112,
+    9910,
+    3406
+   ]
+  },
+  {
+   "key": "SM_Direct_M4_1_1_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std.uasset",
+   "offset": [
+    2.46893976,
+    13.005,
+    15.504
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_M4_2_1_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_M4_2_1_RL.uasset",
+   "offset": [
+    -6.5568598,
+    27.995,
+    7.512
+   ],
+   "tri": [
+    41290,
+    19406,
+    6606,
+    2270
+   ]
+  },
+  {
+   "key": "SM_Direct_M4_2_1_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_M4_2_1_BL.uasset",
+   "offset": [
+    -6.0068598,
+    33.185,
+    7.512
+   ],
+   "tri": [
+    61876,
+    29082,
+    9900,
+    3404
+   ]
+  },
+  {
+   "key": "SM_Direct_M4_2_1_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std.uasset",
+   "offset": [
+    2.9931402,
+    13.005,
+    15.504
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_HK416_0_1_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_HK416_0_1_RL.uasset",
+   "offset": [
+    42.55098356,
+    -197.95,
+    46.83478307
+   ],
+   "tri": [
+    41346,
+    19432,
+    6616,
+    2274
+   ]
+  },
+  {
+   "key": "SM_Direct_HK416_0_1_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_HK416_0_1_BL.uasset",
+   "offset": [
+    43.09889064,
+    -203.14,
+    46.88271872
+   ],
+   "tri": [
+    61956,
+    29120,
+    9912,
+    3408
+   ]
+  },
+  {
+   "key": "SM_Direct_HK416_0_1_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std.uasset",
+   "offset": [
+    52.76327964,
+    -182.96,
+    39.70571506
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_HK416_0_2_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_HK416_0_2_RL.uasset",
+   "offset": [
+    40.76443789,
+    -229.95,
+    81.02919541
+   ],
+   "tri": [
+    41306,
+    19414,
+    6608,
+    2272
+   ]
+  },
+  {
+   "key": "SM_Direct_HK416_0_2_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_HK416_0_2_BL.uasset",
+   "offset": [
+    41.31234497,
+    -235.14,
+    81.07713107
+   ],
+   "tri": [
+    61916,
+    29100,
+    9906,
+    3406
+   ]
+  },
+  {
+   "key": "SM_Direct_HK416_0_2_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std.uasset",
+   "offset": [
+    50.97464595,
+    -214.96,
+    73.89994473
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_HK416_1_1_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_HK416_1_1_RL.uasset",
+   "offset": [
+    42.51396342,
+    -197.95,
+    46.83154422
+   ],
+   "tri": [
+    41298,
+    19410,
+    6608,
+    2272
+   ]
+  },
+  {
+   "key": "SM_Direct_HK416_1_1_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_HK416_1_1_BL.uasset",
+   "offset": [
+    43.06187051,
+    -203.14,
+    46.87947988
+   ],
+   "tri": [
+    61956,
+    29120,
+    9912,
+    3408
+   ]
+  },
+  {
+   "key": "SM_Direct_HK416_1_1_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std.uasset",
+   "offset": [
+    52.72417149,
+    -182.96,
+    39.70229354
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_HK416_2_1_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_HK416_2_1_RL.uasset",
+   "offset": [
+    42.51400717,
+    -197.95,
+    46.83154805
+   ],
+   "tri": [
+    41346,
+    19432,
+    6616,
+    2274
+   ]
+  },
+  {
+   "key": "SM_Direct_HK416_2_1_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_HK416_2_1_BL.uasset",
+   "offset": [
+    43.06193218,
+    -203.14,
+    46.87948528
+   ],
+   "tri": [
+    61956,
+    29120,
+    9912,
+    3408
+   ]
+  },
+  {
+   "key": "SM_Direct_HK416_2_1_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std.uasset",
+   "offset": [
+    52.72426902,
+    -182.96,
+    39.70230207
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_QBZ191_0_1_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_QBZ191_0_1_RL.uasset",
+   "offset": [
+    -5.87405351,
+    -0.005,
+    -0.488
+   ],
+   "tri": [
+    41194,
+    19362,
+    6592,
+    2266
+   ]
+  },
+  {
+   "key": "SM_Direct_QBZ191_0_1_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_QBZ191_0_1_BL.uasset",
+   "offset": [
+    -5.32405351,
+    5.185,
+    -0.488
+   ],
+   "tri": [
+    61804,
+    29048,
+    9888,
+    3400
+   ]
+  },
+  {
+   "key": "SM_Direct_QBZ191_0_1_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std.uasset",
+   "offset": [
+    3.67594649,
+    -14.995,
+    7.504
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_QBZ191_0_2_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_QBZ191_0_2_RL.uasset",
+   "offset": [
+    -5.87404425,
+    -0.005,
+    -0.488
+   ],
+   "tri": [
+    41194,
+    19362,
+    6592,
+    2266
+   ]
+  },
+  {
+   "key": "SM_Direct_QBZ191_0_2_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_QBZ191_0_2_BL.uasset",
+   "offset": [
+    -5.32404425,
+    5.185,
+    -0.488
+   ],
+   "tri": [
+    61804,
+    29048,
+    9888,
+    3400
+   ]
+  },
+  {
+   "key": "SM_Direct_QBZ191_0_2_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std.uasset",
+   "offset": [
+    3.67595575,
+    -14.995,
+    7.504
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_QBZ191_1_1_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_QBZ191_1_1_RL.uasset",
+   "offset": [
+    -5.94335841,
+    -0.005,
+    -0.488
+   ],
+   "tri": [
+    41242,
+    19384,
+    6598,
+    2268
+   ]
+  },
+  {
+   "key": "SM_Direct_QBZ191_1_1_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_QBZ191_1_1_BL.uasset",
+   "offset": [
+    -5.39335841,
+    5.185,
+    -0.488
+   ],
+   "tri": [
+    61852,
+    29070,
+    9896,
+    3402
+   ]
+  },
+  {
+   "key": "SM_Direct_QBZ191_1_1_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std.uasset",
+   "offset": [
+    3.60664159,
+    -14.995,
+    7.504
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_QBZ191_1_2_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_QBZ191_1_2_RL.uasset",
+   "offset": [
+    -5.94325812,
+    -0.005,
+    -0.488
+   ],
+   "tri": [
+    41242,
+    19384,
+    6598,
+    2268
+   ]
+  },
+  {
+   "key": "SM_Direct_QBZ191_1_2_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_QBZ191_1_2_BL.uasset",
+   "offset": [
+    -5.39325812,
+    5.185,
+    -0.488
+   ],
+   "tri": [
+    61852,
+    29070,
+    9896,
+    3402
+   ]
+  },
+  {
+   "key": "SM_Direct_QBZ191_1_2_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std.uasset",
+   "offset": [
+    3.60674188,
+    -14.995,
+    7.504
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_QBZ191_2_1_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_QBZ191_2_1_RL.uasset",
+   "offset": [
+    -5.94330441,
+    -0.005,
+    -0.488
+   ],
+   "tri": [
+    41282,
+    19402,
+    6606,
+    2270
+   ]
+  },
+  {
+   "key": "SM_Direct_QBZ191_2_1_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_QBZ191_2_1_BL.uasset",
+   "offset": [
+    -5.39330441,
+    5.185,
+    -0.488
+   ],
+   "tri": [
+    61908,
+    29096,
+    9906,
+    3402
+   ]
+  },
+  {
+   "key": "SM_Direct_QBZ191_2_1_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std.uasset",
+   "offset": [
+    3.60670159,
+    -14.995,
+    7.504
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_A762_0_1_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_A762_0_1_RL.uasset",
+   "offset": [
+    -5.94344996,
+    -0.005,
+    -0.488
+   ],
+   "tri": [
+    41382,
+    19450,
+    6622,
+    2276
+   ]
+  },
+  {
+   "key": "SM_Direct_A762_0_1_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_A762_0_1_BL.uasset",
+   "offset": [
+    -5.39344996,
+    5.185,
+    -0.488
+   ],
+   "tri": [
+    61992,
+    29136,
+    9918,
+    3410
+   ]
+  },
+  {
+   "key": "SM_Direct_A762_0_1_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std.uasset",
+   "offset": [
+    3.60655004,
+    -14.995,
+    7.504
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_A762_0_2_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_A762_0_2_RL.uasset",
+   "offset": [
+    -5.94336493,
+    -0.005,
+    -0.488
+   ],
+   "tri": [
+    41382,
+    19450,
+    6622,
+    2276
+   ]
+  },
+  {
+   "key": "SM_Direct_A762_0_2_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_A762_0_2_BL.uasset",
+   "offset": [
+    -5.39336493,
+    5.185,
+    -0.488
+   ],
+   "tri": [
+    61992,
+    29136,
+    9918,
+    3410
+   ]
+  },
+  {
+   "key": "SM_Direct_A762_0_2_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std.uasset",
+   "offset": [
+    3.60663507,
+    -14.995,
+    7.504
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_A762_1_1_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_A762_1_1_RL.uasset",
+   "offset": [
+    -5.943487,
+    -0.005,
+    -0.488
+   ],
+   "tri": [
+    40198,
+    18894,
+    6432,
+    2210
+   ]
+  },
+  {
+   "key": "SM_Direct_A762_1_1_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_A762_1_1_BL.uasset",
+   "offset": [
+    -5.393487,
+    5.185,
+    -0.488
+   ],
+   "tri": [
+    60808,
+    28580,
+    9730,
+    3344
+   ]
+  },
+  {
+   "key": "SM_Direct_A762_1_1_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_A762EM_1.uasset",
+   "offset": [
+    3.606513,
+    -14.995,
+    4.104
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_A762_1_2_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_A762_1_2_RL.uasset",
+   "offset": [
+    -5.94331915,
+    -0.005,
+    -0.488
+   ],
+   "tri": [
+    40198,
+    18892,
+    6432,
+    2210
+   ]
+  },
+  {
+   "key": "SM_Direct_A762_1_2_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_A762_1_2_BL.uasset",
+   "offset": [
+    -5.39331915,
+    5.185,
+    -0.488
+   ],
+   "tri": [
+    60808,
+    28580,
+    9730,
+    3344
+   ]
+  },
+  {
+   "key": "SM_Direct_A762_1_2_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_A762EM_2.uasset",
+   "offset": [
+    3.60668085,
+    -14.995,
+    10.904
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_A762_2_1_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_A762_2_1_RL.uasset",
+   "offset": [
+    -5.94340196,
+    -0.005,
+    -0.488
+   ],
+   "tri": [
+    41298,
+    19410,
+    6608,
+    2272
+   ]
+  },
+  {
+   "key": "SM_Direct_A762_2_1_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_A762_2_1_BL.uasset",
+   "offset": [
+    -5.39340196,
+    5.185,
+    -0.488
+   ],
+   "tri": [
+    61908,
+    29096,
+    9906,
+    3402
+   ]
+  },
+  {
+   "key": "SM_Direct_A762_2_1_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std.uasset",
+   "offset": [
+    3.60659804,
+    -14.995,
+    7.504
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_ASH12_0_1_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/ASH12/SM_Direct_ASH12_0_1_RL.uasset",
+   "offset": [
+    58.76,
+    2.159293,
+    -151.808
+   ],
+   "tri": [
+    41278,
+    19400,
+    6604,
+    2270
+   ]
+  },
+  {
+   "key": "SM_Direct_ASH12_0_1_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/ASH12/SM_Direct_ASH12_0_1_BL.uasset",
+   "offset": [
+    63.95,
+    1.609293,
+    -151.808
+   ],
+   "tri": [
+    61888,
+    29088,
+    9902,
+    3404
+   ]
+  },
+  {
+   "key": "SM_Direct_ASH12_0_1_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std.uasset",
+   "offset": [
+    43.77,
+    -7.390707,
+    -143.816
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_ASH12_0_2_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/ASH12/SM_Direct_ASH12_0_2_RL.uasset",
+   "offset": [
+    58.76,
+    -2.680247,
+    -11.812
+   ],
+   "tri": [
+    41278,
+    19400,
+    6604,
+    2270
+   ]
+  },
+  {
+   "key": "SM_Direct_ASH12_0_2_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/ASH12/SM_Direct_ASH12_0_2_BL.uasset",
+   "offset": [
+    63.95,
+    -2.130247,
+    -11.812
+   ],
+   "tri": [
+    61888,
+    29088,
+    9902,
+    3404
+   ]
+  },
+  {
+   "key": "SM_Direct_ASH12_0_2_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std.uasset",
+   "offset": [
+    43.77,
+    6.869753,
+    -19.804
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_ASH12_1_1_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/ASH12/SM_Direct_ASH12_1_1_RL.uasset",
+   "offset": [
+    58.71,
+    1.02713,
+    -140.398
+   ],
+   "tri": [
+    41362,
+    19440,
+    6618,
+    2274
+   ]
+  },
+  {
+   "key": "SM_Direct_ASH12_1_1_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/ASH12/SM_Direct_ASH12_1_1_BL.uasset",
+   "offset": [
+    63.9,
+    0.47713,
+    -140.398
+   ],
+   "tri": [
+    61972,
+    29126,
+    9916,
+    3408
+   ]
+  },
+  {
+   "key": "SM_Direct_ASH12_1_1_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std.uasset",
+   "offset": [
+    43.72,
+    -8.52287,
+    -132.406
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_ASH12_1_2_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/ASH12/SM_Direct_ASH12_1_2_RL.uasset",
+   "offset": [
+    58.71,
+    -1.72713,
+    -0.402
+   ],
+   "tri": [
+    41362,
+    19440,
+    6618,
+    2274
+   ]
+  },
+  {
+   "key": "SM_Direct_ASH12_1_2_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/ASH12/SM_Direct_ASH12_1_2_BL.uasset",
+   "offset": [
+    63.9,
+    -1.17713,
+    -0.402
+   ],
+   "tri": [
+    61972,
+    29126,
+    9916,
+    3408
+   ]
+  },
+  {
+   "key": "SM_Direct_ASH12_1_2_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std.uasset",
+   "offset": [
+    43.72,
+    7.82287,
+    -8.394
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_ASH12_2_1_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/ASH12/SM_Direct_ASH12_2_1_RL.uasset",
+   "offset": [
+    46.46,
+    1.53913,
+    -139.798
+   ],
+   "tri": [
+    41386,
+    19452,
+    6622,
+    2276
+   ]
+  },
+  {
+   "key": "SM_Direct_ASH12_2_1_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/ASH12/SM_Direct_ASH12_2_1_BL.uasset",
+   "offset": [
+    51.65,
+    0.98913,
+    -139.798
+   ],
+   "tri": [
+    61996,
+    29138,
+    9920,
+    3410
+   ]
+  },
+  {
+   "key": "SM_Direct_ASH12_2_1_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std.uasset",
+   "offset": [
+    31.47,
+    -8.01087,
+    -131.806
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_ASH12_2_2_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/ASH12/SM_Direct_ASH12_2_2_RL.uasset",
+   "offset": [
+    154.96,
+    69.648,
+    -103.605411
+   ],
+   "tri": [
+    41298,
+    19402,
+    6606,
+    2270
+   ]
+  },
+  {
+   "key": "SM_Direct_ASH12_2_2_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/ASH12/SM_Direct_ASH12_2_2_BL.uasset",
+   "offset": [
+    160.15,
+    69.648,
+    -104.155411
+   ],
+   "tri": [
+    61964,
+    29090,
+    9902,
+    3404
+   ]
+  },
+  {
+   "key": "SM_Direct_ASH12_2_2_FL",
+   "asset": "Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_ASH12Under.uasset",
+   "offset": [
+    139.97,
+    61.656,
+    -113.155411
+   ],
+   "tri": [
+    50288,
+    21664,
+    10202
+   ]
+  },
+  {
+   "key": "SM_Direct_M16_0_1_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/M16A2/SM_M16_R3_0_RL.uasset",
+   "offset": null,
+   "tri": [
+    41318,
+    18594,
+    5784,
+    1942
+   ]
+  },
+  {
+   "key": "SM_Direct_M16_0_1_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/M16A2/SM_M16_R3_0_BL.uasset",
+   "offset": null,
+   "tri": [
+    61926,
+    27864,
+    8670,
+    2910
+   ]
+  },
+  {
+   "key": "SM_Direct_M16_0_1_FL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/M16A2/SM_M16_R3_0_FL.uasset",
+   "offset": null,
+   "tri": [
+    48892,
+    22001,
+    6844,
+    2298
+   ]
+  },
+  {
+   "key": "SM_Direct_M16_1_1_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/M16A2/SM_M16_R3_1_RL.uasset",
+   "offset": null,
+   "tri": [
+    41390,
+    18626,
+    5794,
+    1946
+   ]
+  },
+  {
+   "key": "SM_Direct_M16_1_1_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/M16A2/SM_M16_R3_1_BL.uasset",
+   "offset": null,
+   "tri": [
+    61998,
+    27900,
+    8680,
+    2914
+   ]
+  },
+  {
+   "key": "SM_Direct_M16_1_1_FL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/M16A2/SM_M16_R3_1_FL.uasset",
+   "offset": null,
+   "tri": [
+    48864,
+    21988,
+    6840,
+    2296
+   ]
+  },
+  {
+   "key": "SM_Direct_M16_2_1_RL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/M16A2/SM_M16_R3_2_RL.uasset",
+   "offset": null,
+   "tri": [
+    40810,
+    18364,
+    5714,
+    1918
+   ]
+  },
+  {
+   "key": "SM_Direct_M16_2_1_BL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/M16A2/SM_M16_R3_2_BL.uasset",
+   "offset": null,
+   "tri": [
+    61418,
+    27638,
+    8598,
+    2887
+   ]
+  },
+  {
+   "key": "SM_Direct_M16_2_1_FL",
+   "asset": "Weapons/TacticalDevices20260913/DirectFit20261219/M16A2/SM_M16_R3_2_FL.uasset",
+   "offset": null,
+   "tri": [
+    48356,
+    21760,
+    6770,
+    2272
+   ]
+  }
+ ],
+ "grips": [
+  {
+   "weapon": "ue_m4a1",
+   "body": "",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_m4a1_0_angled",
+   "host": "SK_M4_FoldingSights_HK416",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_m4a1",
+   "body": "m4a1_frost_arcane_system",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_m4a1_0_angled",
+   "host": "SK_M4_FrostArcane_HK416",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_m4a1",
+   "body": "m4a1_energy_accelerator_system",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_m4a1_0_angled",
+   "host": "SK_M4_EnergyAccelerator_HK416",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_akm",
+   "body": "",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_akm_0_angled",
+   "host": "SK_AKM_MannyNative",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_akm",
+   "body": "iron_sturgeon_red_ridge",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_akm_0_angled",
+   "host": "SK_AKM_MannyNative",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_akm",
+   "body": "black_falcon_chassis",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_akm_0_angled",
+   "host": "SK_AKM_MannyNative",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_qbz191",
+   "body": "",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_qbz191_0_angled",
+   "host": "SK_QBZ191_Manny",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_qbz191",
+   "body": "qbz191_obsidian_system",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_qbz191_0_angled",
+   "host": "SK_QBZ191_Obsidian_Manny",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_qbz191",
+   "body": "qbz191_argent_system",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_qbz191_0_angled",
+   "host": "SK_QBZ191_Argent_Manny",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_rsh12",
+   "body": "",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_rsh12_0_angled",
+   "host": "SK_RSH12_Manny",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_ash12",
+   "body": "",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_ash12_0_angled",
+   "host": "SK_ASH12_Surface",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_ash12",
+   "body": "ash12_eclipse_x_system",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_ash12_1_angled",
+   "host": "SK_ASH12_EclipseX_Manny",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_ash12",
+   "body": "ash12_roseline_system",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_ash12_2_angled",
+   "host": "SK_ASH12_RoseLine_Manny",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_m16a2",
+   "body": "",
+   "asset": "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/M16A2/SM_M16_R3_0_angled",
+   "host": "SK_M16_Manny",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_m16a2",
+   "body": "m16a2_dawn_verdict_system",
+   "asset": "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/M16A2/SM_M16_R3_1_angled",
+   "host": "SK_M16_DawnVerdict_Manny",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_m16a2",
+   "body": "m16a2_astral_orrery_system",
+   "asset": "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/M16A2/SM_M16_R3_2_angled",
+   "host": "SK_M16_AstralOrrery_Manny",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_a762",
+   "body": "",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_a762_0_angled",
+   "host": "SK_A762_Manny",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_a762",
+   "body": "a762_em_rail_system",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_a762_0_angled",
+   "host": "SK_A762_EMRail_Manny",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_a762",
+   "body": "a762_amethyst_energy_system",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_a762_0_angled",
+   "host": "SK_A762_Amethyst_Manny",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_svd",
+   "body": "",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_svd_0_angled",
+   "host": "SK_SVD_ModularStock",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_m249",
+   "body": "",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_m249_0_angled",
+   "host": "SK_M249_V7",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_pkm_lowpoly",
+   "body": "",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_pkm_lowpoly_0_angled",
+   "host": "SK_PKM_Manny_Modular",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_lmg201",
+   "body": "",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_lmg201_0_angled",
+   "host": "SK_LMG201_Cover10",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_hk416",
+   "body": "",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_hk416_0_angled",
+   "host": "SK_HK416_Manny",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_hk416",
+   "body": "hk416_silent_hunter_system",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_hk416_0_angled",
+   "host": "SK_HK416_SilentHunter_Manny",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_hk416",
+   "body": "hk416_heavy_hydraulic_system",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_hk416_0_angled",
+   "host": "SK_HK416_HeavyHydraulic_Manny",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_super90",
+   "body": "",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_super90_0_angled",
+   "host": "SK_Super90_V7",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_m870",
+   "body": "",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_m870_0_angled",
+   "host": "SK_M870_V7",
+   "bone": "WPN_bolt"
+  },
+  {
+   "weapon": "ue_svch",
+   "body": "",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_svd_0_angled",
+   "host": "SK_SVCH_RealFoldingSights",
+   "bone": "WPN_root"
+  },
+  {
+   "weapon": "ue_saiga12k",
+   "body": "",
+   "asset": "/Game/Weapons/ResonanceGrip20260913/FourFingerR2/SM_R2_saiga12k_0_angled",
+   "host": "SK_Saiga12K_Manny",
+   "bone": "WPN_root"
+  }
+ ],
+ "retained": [
+  "Weapons/TacticalDevices20260913/DualFit20261008/HK416/SM_flashlight_1.uasset",
+  "Weapons/TacticalDevices20260913/DualFit20261008/HK416/SM_flashlight_2.uasset",
+  "Weapons/TacticalDevices20260913/DualFit20261008/QBZ191/SM_flashlight_1.uasset",
+  "Weapons/TacticalDevices20260913/DualFit20261008/QBZ191/SM_flashlight_2.uasset"
+ ],
+ "errors": []
+}

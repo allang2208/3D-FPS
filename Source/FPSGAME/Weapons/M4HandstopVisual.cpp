@@ -15,6 +15,8 @@
 #include "AKMRedRidge.h"
 #include "QBZ191Attachments.h"
 #include "ASH12Attachments.h"
+#include "ResonanceGripR2.h"
+#include "Misc/ScopeExit.h"
 #include "ASH12WeaponAssets.h"
 #include "PKMLowpolyWeaponAssets.h"
 #include "Components/StaticMeshComponent.h"
@@ -64,6 +66,13 @@ void AFPSGAMECharacter::InitializePrismGripAnimations()
 
 void AFPSGAMECharacter::SetGunsmithHandstop(const FString& Variant)
 {
+    // Every branch below establishes the weapon's native socket and transform.
+    // Finish after the family-specific adjustments, including early-return rigs.
+    ON_SCOPE_EXIT
+    {
+        if(Variant==TEXT("angled_foregrip") && bInventoryWeaponReady)
+            ResonanceGrip::Seat(AngledForegrip.Get(),ActiveInventoryWeaponDefinition,AKMViewmodel.Get());
+    };
     const bool Stable=Variant==LMGStabilityGrip::Id&&LMGStabilityGrip::Supports(ActiveInventoryWeaponDefinition);
     if(M249WeaponAssets::Matches(AKMViewmodel))
     {
@@ -158,11 +167,14 @@ void AFPSGAMECharacter::SetGunsmithHandstop(const FString& Variant)
     {
         const TCHAR* Rifle=bUseASH12?TEXT("ASH12"):bUseQBZ191?TEXT("QBZ191"):
             AKMSoviet::Matches(AKMViewmodel)?TEXT("AKM"):TEXT("M4");
-        const FString Path=IsHK416Weapon()?HK416WeaponAssets::AttachmentPath(TEXT("tactical_vertical")):LMG201WeaponAssets::Matches(AKMViewmodel)?LMG201Attachments::MeshPath(TEXT("tactical_vertical")):SVDWeaponAssets::Matches(AKMViewmodel)?SVDAttachments::MeshPath(TEXT("tactical_vertical")):PKMLowpolyWeaponAssets::Matches(AKMViewmodel)?PKMAttachments::MeshPath(TEXT("tactical_vertical")):A762WeaponAssets::Matches(AKMViewmodel)?A762Attachments::MeshPath(TEXT("tactical_vertical")):bUseM16?M16Attachments::MeshPath(TEXT("tactical_vertical")):(AKMSoviet::Matches(AKMViewmodel)&&AKMBlackFalcon::InstalledOn(AKMViewmodel))?AKMBlackFalcon::GripMeshPath(TEXT("tactical_vertical")):FString::Printf(TEXT("/Game/Weapons/TacticalVerticalForegrip20260919/%s/SM_TacticalVerticalForegrip"),Rifle);
+        const FString AshGrip=bUseASH12?ASH12DirectFit::GripPath(ASH12DirectFit::BodyIndex(AKMViewmodel),TEXT("tactical_vertical")):FString();
+        const FString Path=!AshGrip.IsEmpty()?AshGrip:IsHK416Weapon()?HK416WeaponAssets::AttachmentPath(TEXT("tactical_vertical")):LMG201WeaponAssets::Matches(AKMViewmodel)?LMG201Attachments::MeshPath(TEXT("tactical_vertical")):SVDWeaponAssets::Matches(AKMViewmodel)?SVDAttachments::MeshPath(TEXT("tactical_vertical")):PKMLowpolyWeaponAssets::Matches(AKMViewmodel)?PKMAttachments::MeshPath(TEXT("tactical_vertical")):A762WeaponAssets::Matches(AKMViewmodel)?A762Attachments::MeshPath(TEXT("tactical_vertical")):bUseM16?M16DirectFit::Grip(M16DirectFit::BodyIndex(AKMViewmodel.Get()),TEXT("tactical_vertical")):(AKMSoviet::Matches(AKMViewmodel)&&AKMBlackFalcon::InstalledOn(AKMViewmodel))?AKMBlackFalcon::GripMeshPath(TEXT("tactical_vertical")):FString::Printf(TEXT("/Game/Weapons/TacticalVerticalForegrip20260919/%s/SM_TacticalVerticalForegrip"),Rifle);
         if(auto* TacticalGripMesh=LoadObject<UStaticMesh>(nullptr,*Path))
         {
             VerticalForegrip->EmptyOverrideMaterials();
             VerticalForegrip->SetStaticMesh(TacticalGripMesh);
+            if(bUseQBZ191)
+                VerticalForegrip->SetRelativeTransform(QBZ191Attachments::GripMount(AKMViewmodel,TEXT("tactical_vertical")));
         }
         else
         {

@@ -1,0 +1,89 @@
+{
+ "date": "2026-12-20",
+ "files": 4294,
+ "bytes": 22566524618,
+ "space_released": 0,
+ "per_group": {
+  "offline probe, preview frame or disposable cache": {
+   "files": 540,
+   "bytes": 161673227
+  },
+  "disposable projection, bake or unbound intermediate": {
+   "files": 296,
+   "bytes": 9293046709
+  },
+  "review-only capture, rejected variant, or duplicate presentation": {
+   "files": 172,
+   "bytes": 469701137
+  },
+  "fitting cache with retained production outputs": {
+   "files": 277,
+   "bytes": 652402554
+  },
+  "obsolete skin and glove diagnostic arrays": {
+   "files": 204,
+   "bytes": 114843768
+  },
+  "initial contact and candidate cache": {
+   "files": 66,
+   "bytes": 67046164
+  },
+  "superseded opening and wrist trials": {
+   "files": 176,
+   "bytes": 788398290
+  },
+  "local geometry and fitting cache": {
+   "files": 22,
+   "bytes": 589698768
+  },
+  "reproducible intermediate from station/shape/model": {
+   "files": 97,
+   "bytes": 164001503
+  },
+  "compiler cache": {
+   "files": 3,
+   "bytes": 27092
+  },
+  "completed concept probe": {
+   "files": 5,
+   "bytes": 32996
+  },
+  "one-off description and surface measurement": {
+   "files": 2,
+   "bytes": 2115
+  },
+  "completed one-shot local edit or migration": {
+   "files": 6,
+   "bytes": 28745
+  },
+  "duplicate in private staging host, hash matches live": {
+   "files": 1547,
+   "bytes": 5787067683
+  },
+  "temporary isolated UE host build or cache": {
+   "files": 342,
+   "bytes": 2748196533
+  },
+  "superseded double clamp study": {
+   "files": 341,
+   "bytes": 398712898
+  },
+  "completed editor build log": {
+   "files": 8,
+   "bytes": 496922
+  },
+  "private disposable task cache": {
+   "files": 142,
+   "bytes": 390991522
+  },
+  "superseded three finger trial only": {
+   "files": 48,
+   "bytes": 940155992
+  }
+ },
+ "receipt_hash": "89ac1f89f31d87361c80902fa9746ea0f89a456a42a19df233a00291afadb911",
+ "restored_inputs": [
+  "grip_m4a1_0_2.npz",
+  "grip_ash12_0_2.npz"
+ ]
+}

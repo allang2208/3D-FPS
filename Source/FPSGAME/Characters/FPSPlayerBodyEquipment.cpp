@@ -205,18 +205,47 @@ FFPSBodyWeapon UFPSPlayerBodyComponent::CaptureWeapon(USkeletalMeshComponent* So
             Result.HiddenMaterials.AddUnique(I);
     }
     TArray<USceneComponent*> Children;Source->GetChildrenComponents(true,Children);
-    if(Character.IsValid()&&Source==Character->AKMViewmodel&&(SVCHWeaponAssets::Matches(Source)||AKMSoviet::Matches(Source)))
+    const bool bPrimarySource=Character.IsValid()&&Source==Character->AKMViewmodel;
+    const bool bFittedRail=bPrimarySource&&(Character->ActiveInventoryWeaponDefinition==TEXT("ue_m4a1")
+        ||Character->IsHK416Weapon()||Character->ActiveInventoryWeaponDefinition==TEXT("ue_qbz191")
+        ||Character->ActiveInventoryWeaponDefinition==TEXT("ue_a762")||Character->ActiveInventoryWeaponDefinition==TEXT("ue_ash12")
+        ||Character->ActiveInventoryWeaponDefinition==TEXT("ue_m16a2"));
+    if(bFittedRail || (bPrimarySource&&(SVCHWeaponAssets::Matches(Source)||AKMSoviet::Matches(Source))))
     {
-        // Component creation order follows local gunsmith history, which need
-        // not match a server receiving only the final loadout. Use asset/socket
-        // identity for the shared part indices used by mechanics and lasers.
-        const auto Key=[](const USceneComponent& Component)
+        // The server may receive only the final loadout. Build the same part list
+        // regardless of attachment creation order or discarded grip components.
+        TMap<const USceneComponent*,FString> SortKeys;
+        SortKeys.Reserve(Children.Num());
+        for(auto* Child:Children)
         {
-            const auto* Part=Cast<UStaticMeshComponent>(&Component);
-            return Part&&Part->GetStaticMesh()?Part->GetStaticMesh()->GetPathName()+TEXT("|")
-                +Part->GetAttachSocketName().ToString()+TEXT("|")+Part->GetRelativeTransform().ToString():FString();
-        };
-        Children.StableSort([&](const USceneComponent& A,const USceneComponent& B){return Key(A)<Key(B);});
+            auto* Part=Cast<UStaticMeshComponent>(Child);
+            if(!Part||!Part->GetStaticMesh())continue;
+            FString Slot;
+            if(bFittedRail)
+            {
+                if(Part==Character->AngledForegrip.Get()||Part==Character->VerticalForegrip.Get()
+                    ||Part==Character->CantedForegrip.Get()||Part==Character->PrismHandstop.Get())Slot=TEXT("underbarrel");
+                if(Character->TacticalDevice&&Part==Character->TacticalDevice->GetBodyMesh())Slot=TacticalDeviceVariants::PrimarySlot;
+                if(Character->SecondaryTacticalDevice&&Part==Character->SecondaryTacticalDevice->GetBodyMesh())Slot=TacticalDeviceVariants::SecondarySlot;
+            }
+            if(Slot==TEXT("underbarrel")&&!Part->GetVisibleFlag())continue;
+            FString SortKey=Part->GetStaticMesh()->GetPathName()+TEXT("|")+Part->GetAttachSocketName().ToString()+TEXT("|");
+            // Both sides can use the same FL-01 mesh. Their logical slot stays
+            // fixed while the posed relative transform can move during play.
+            if(TacticalDeviceVariants::IsSlot(Slot))SortKey+=Slot;
+            else SortKey+=Part->GetRelativeTransform().ToString();
+            SortKeys.Add(Child,MoveTemp(SortKey));
+        }
+        Children.RemoveAll([&](const USceneComponent* Child)
+        {
+            return Child&&Child->IsA<UStaticMeshComponent>()&&!SortKeys.Contains(Child);
+        });
+        Children.StableSort([&](const USceneComponent& A,const USceneComponent& B)
+        {
+            const FString* KA=SortKeys.Find(&A);
+            const FString* KB=SortKeys.Find(&B);
+            return KA&&KB?*KA<*KB:!KA&&KB;
+        });
     }
     for(auto* Child:Children)if(auto* Prop=Cast<USkeletalMeshComponent>(Child);
         Prop&&Prop->ComponentHasTag(TEXT("WeaponReloadProp")))
@@ -477,7 +506,12 @@ void UFPSPlayerBodyComponent::CaptureEquipment()
     if(EquipmentKey!=Key)
     {
         EquipmentKey=Key;LocalWeapons=Weapons;
-        if(GetOwner()->HasAuthority())ReplicatedWeapons=Weapons;
+        if(GetOwner()->HasAuthority())
+        {
+            ReplicatedWeapons=Weapons;
+            // Publish the new part manifest even for a stationary flashlight-only switch.
+            if(GetNetMode()!=NM_Standalone)GetOwner()->ForceNetUpdate();
+        }
         if(GetNetMode()!=NM_DedicatedServer)RebuildWeapons(Weapons);
         bOutfitDirty=true;
     }
