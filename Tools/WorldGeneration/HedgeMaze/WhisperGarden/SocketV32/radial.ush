@@ -1,0 +1,16 @@
+// A physical stave occupies exactly one atlas cell. Keep rotation tied to the
+// HISM transform and the actual cuts rather than to an overlaid Cartesian grid.
+float2 wgBlock=floor(WedgeUV.xy);
+float2 a21Frac=saturate((frac(WedgeUV.xy)-.016)/.968);
+float2 pitch=float2(lerp(22.3,32.1,a21Frac.y),24.7);
+float2 sheetCm=pitch*4.;
+float2 tileCell=wgBlock+floor(InstanceKey*997.)*float2(1.,7.);
+float2 tileCoord=tileCell+a21Frac;
+// Offset by one of the sixteen stones, without sliding any of the material channels.
+float2 a21Sample=fmod(wgBlock+floor(float2(InstanceKey,frac(InstanceKey*17.))*4.),4.);
+float2 wgIn=lerp(.021,.979,a21Frac);
+float2 uvBase=(a21Sample+wgIn)*.25;
+float2 wgT=float2(1.,0.),wgB=float2(0.,1.);
+float wgBore=1.-smoothstep(.012,.27,a21Frac.y);
+float wgRim=smoothstep(.79,1.,a21Frac.y);
+float wgJoint=1.-smoothstep(.012,.084,min(a21Frac.x,1.-a21Frac.x));

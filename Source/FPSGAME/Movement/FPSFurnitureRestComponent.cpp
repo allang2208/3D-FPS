@@ -39,6 +39,12 @@ constexpr float MovingEnterTrimStartSec=1.25f;
 constexpr float MovingExitDurationSec=0.55f;
 constexpr float MovingExitClipSpanSec=1.15f;
 
+bool IsCanopy(FName Kind)
+{
+    static const FName Seat(TEXT("CanopySeat")),Bed(TEXT("CanopyBed"));
+    return Kind==Seat||Kind==Bed;
+}
+
 struct FSlot { FVector Seat,Focus; float Yaw=90.f; FName Kind; FString Label; bool bMirror=false; };
 struct FProfile
 {
@@ -47,6 +53,10 @@ struct FProfile
     FVector Scale=FVector::OneVector;
     TArray<FName> FittedComponentTags;
     bool bAutoSelectFreeSlot=false, bBackless=false, bEitherBedSide=false;
+    bool bSitFromEitherEdge=false;
+    FName RequiredPool;
+    FBox FocusBox=FBox(ForceInit);
+    float NetSanityGain=0.f, CoverLiftCm=0.f;
 };
 struct FClip { float Duration=1.f; TArray<FVector> Eyes; TArray<float> Pitches,Yaws; };
 struct FType { float SurfaceHeight=0.f,EntryYaw=0.f; FVector EntryOffset=FVector::ZeroVector; bool bLying=false; };
@@ -64,6 +74,7 @@ struct FLibrary
         Load(TEXT("furniture_rest.json"));
         Load(TEXT("apartment_furniture_rest.json"));
         Load(TEXT("village_furniture_rest.json"));
+        Load(TEXT("hedgemaze_furniture_rest.json"));
     }
     void Load(const TCHAR* File)
     {
@@ -86,6 +97,21 @@ struct FLibrary
             O->TryGetBoolField(TEXT("auto_select_free_slot"),P.bAutoSelectFreeSlot);
             O->TryGetBoolField(TEXT("backless"),P.bBackless);
             O->TryGetBoolField(TEXT("either_bed_side"),P.bEitherBedSide);
+            O->TryGetBoolField(TEXT("sit_from_either_edge"),P.bSitFromEitherEdge);
+            FString Pool;
+            if(O->TryGetStringField(TEXT("instance_pool"),Pool) && !Pool.IsEmpty())
+            {
+                P.RequiredPool=FName(*Pool);
+                double Setting=0.;
+                if(O->TryGetNumberField(TEXT("net_sanity_per_second"),Setting)&&FMath::IsFinite(Setting)&&Setting>0.)
+                    P.NetSanityGain=float(Setting);
+                if(O->TryGetNumberField(TEXT("cover_lift_cm"),Setting)&&FMath::IsFinite(Setting))
+                    P.CoverLiftCm=float(FMath::Clamp(Setting,0.,22.));
+                const TArray<TSharedPtr<FJsonValue>> *Lo=nullptr,*Hi=nullptr;
+                if(O->TryGetArrayField(TEXT("focus_min"),Lo)&&O->TryGetArrayField(TEXT("focus_max"),Hi)
+                    &&Lo->Num()==3&&Hi->Num()==3)
+                    P.FocusBox=FBox(Vec(*Lo),Vec(*Hi));
+            }
             const TArray<TSharedPtr<FJsonValue>>* Tags=nullptr;
             if(O->TryGetArrayField(TEXT("fitted_component_tags"),Tags))
                 for(const auto& Tag:*Tags)P.FittedComponentTags.Add(FName(*Tag->AsString()));
@@ -168,6 +194,18 @@ bool UFPSFurnitureRestComponent::IsRestingInBed() const
     if(State.Phase!=3)return false;
     const auto* Type=FurnitureRest::Library(GetWorld()).Types.Find(State.Kind);
     return Type&&Type->bLying;
+}
+float UFPSFurnitureRestComponent::SanityLossRate(float AmbientLoss,float DefaultBedGain,float StepSeconds) const
+{
+    if(!IsResting())return AmbientLoss;
+    if(ActiveNetSanityGain<=0.f || State.bMovingSeat)
+        return AmbientLoss-(IsRestingInBed()?DefaultBedGain:0.f);
+    if(!ActiveMesh.IsValid() || !ActiveMesh->IsRegistered() || StepSeconds<=0.f ||
+        (State.Phase!=3 && State.Phase!=4))return AmbientLoss;
+    // A survival tick can straddle either end of the settled pose. Pay only its idle portion.
+    const float Elapsed=FMath::Clamp(Clock()-State.Started,0.f,StepSeconds);
+    const float IdleSeconds=State.Phase==3?Elapsed:FMath::Min(LastIdleDuration,StepSeconds-Elapsed);
+    return FMath::Lerp(AmbientLoss,-ActiveNetSanityGain,IdleSeconds/StepSeconds);
 }
 void UFPSFurnitureRestComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {Super::GetLifetimeReplicatedProps(OutLifetimeProps);DOREPLIFETIME(UFPSFurnitureRestComponent,State);}
@@ -387,6 +425,11 @@ bool UFPSFurnitureRestComponent::ResolveFocus(FHitResult& Hit,FTransform& Transf
         if(Hit.Item<0||!Instances->GetInstanceTransform(Hit.Item,Transform,true))return false;
     }
     else Hit.Item=INDEX_NONE; // Only instanced meshes use the collision item as a furniture identity.
+    if(!Profile->RequiredPool.IsNone() && (Hit.Item==INDEX_NONE || Mesh->GetFName()!=Profile->RequiredPool))
+        return false;
+    // One T8 mesh includes the whole tree and both steps. Only the bed itself is usable.
+    if(Profile->FocusBox.IsValid && !Profile->FocusBox.IsInsideOrOn(Transform.InverseTransformPosition(Hit.ImpactPoint)))
+        return false;
     // Fallen/scattered furniture is scenery, never an upside-down rest anchor.
     if(FVector::DotProduct(Transform.GetUnitAxis(EAxis::Z),FVector::UpVector)<.96f)return false;
     // Furniture size is explicit in its profile; the pawn and bone lengths stay native.
@@ -432,7 +475,14 @@ bool UFPSFurnitureRestComponent::ResolveFocus(FHitResult& Hit,FTransform& Transf
     if(Slot==INDEX_NONE)return false;
     if(bOccupied&&Profile->bAutoSelectFreeSlot&&FreeSlot!=INDEX_NONE){Slot=FreeSlot;bOccupied=false;}
     const auto& Selected=Profile->Slots[Slot];Kind=Selected.Kind;Seat=Transform.TransformPosition(Selected.Seat);
-    Yaw=Transform.Rotator().Yaw+Selected.Yaw;return true;
+    Yaw=Transform.Rotator().Yaw+Selected.Yaw;
+    // Backless long seats use the same reservation from either edge.
+    if(Profile->bSitFromEitherEdge && Transform.InverseTransformPosition(Pawn->GetActorLocation()).X<0.)
+    {
+        Seat=Transform.TransformPosition(FVector(-Selected.Seat.X,Selected.Seat.Y,Selected.Seat.Z));
+        Yaw+=180.f;
+    }
+    return true;
 }
 void UFPSFurnitureRestComponent::ClearFocus()
 {
@@ -498,7 +548,11 @@ FFurnitureFocusHint UFPSFurnitureRestComponent::UpdateFocusHint(bool bAllowed)
     }
     auto* Mesh=CastChecked<UStaticMeshComponent>(Hit.GetComponent());
     const auto& Profile=FurnitureRest::Library(GetWorld()).Profiles.FindChecked(Mesh->GetStaticMesh()->GetPathName());
-    const FString& Label=Profile.Slots.IsValidIndex(Slot)?Profile.Slots[Slot].Label:FString();
+    // The physical slot is stable for reservations. Its left/right caption faces the viewer.
+    const bool bReverseLabel=Profile.bSitFromEitherEdge&&Profile.Slots.Num()==2&&
+        T.InverseTransformPosition(Character->GetActorLocation()).X<0.;
+    const int32 LabelIndex=bReverseLabel?1-Slot:Slot;
+    const FString& Label=Profile.Slots.IsValidIndex(LabelIndex)?Profile.Slots[LabelIndex].Label:FString();
     if(bOccupied)
     {
         ClearFocus();LastFocusTime=Now;
@@ -506,7 +560,8 @@ FFurnitureFocusHint UFPSFurnitureRestComponent::UpdateFocusHint(bool bAllowed)
         CachedFocusHint={Profile.Caption,Label,TEXT("已被占用"),false};
         return CachedFocusHint;
     }
-    if(FocusMesh!=Mesh||FocusInstance!=Hit.Item||!T.Equals(FocusTransform))
+    // A whole-mesh outline on the bed would also illuminate the trunk and overhead limbs.
+    if(!Profile.FocusBox.IsValid && (FocusMesh!=Mesh||FocusInstance!=Hit.Item||!T.Equals(FocusTransform)))
     {
         if(!Outline)
         {
@@ -524,11 +579,11 @@ FFurnitureFocusHint UFPSFurnitureRestComponent::UpdateFocusHint(bool bAllowed)
         for(int32 I=0;I<Mesh->GetNumMaterials();++I)Outline->SetMaterial(I,Mesh->GetMaterial(I));
         Outline->SetWorldTransform(T);
     }
-    if(Outline)Outline->SetVisibility(true);
+    if(Outline)Outline->SetVisibility(!Profile.FocusBox.IsValid);
     FocusMesh=Mesh;FocusInstance=Hit.Item;FocusSlot=Slot;FocusTransform=T;
     ActiveFurnitureCaption=Profile.Caption;
     const auto* Type=FurnitureRest::Library(GetWorld()).Types.Find(Kind);
-    const FString Verb=(Type&&Type->bLying)?TEXT("躺下"):TEXT("坐下");
+    const FString Verb=(Type&&Type->bLying)?(Profile.NetSanityGain>0.f?TEXT("入睡"):TEXT("躺下")):TEXT("坐下");
     CachedPrompt=Profile.Caption+(Label.IsEmpty()?FString():TEXT(" · ")+Label)+TEXT(" · ")+Verb;
     CachedFocusHint={Profile.Caption,Label,Verb,true};
     return CachedFocusHint;
@@ -606,6 +661,14 @@ bool UFPSFurnitureRestComponent::FindExit(const FTransform& Root,FVector& Exit,F
     // The animation ends at its authored entry point; validate that destination first.
     const FVector EntryOff=FurnitureRest::EntryOffset(*Type,bMirror);
     if(TryCandidate(Root.TransformPosition(EntryOff)))return true;
+    if(ActiveNetSanityGain>0.f && IsResting() && !State.bMovingSeat)
+    {
+        // A teammate may have stepped into the entry lane. Keep this side
+        // and the same exit clip, move the landing only along the open edge.
+        const FVector Along=Type->bLying?FVector::ForwardVector:FVector::RightVector;
+        for(float Shift:{48.f,-48.f,92.f,-92.f})
+            if(TryCandidate(Root.TransformPosition(EntryOff+Along*Shift)))return true;
+    }
     // Fitted chairs pulled neatly up to dining tables, desks, or vanities have their straight-ahead
     // +70 cm spot occupied by the tabletop; allow clean side-step / rear-corner entry & exit beside
     // the chair while preserving the natural seated facing toward the table/desk.
@@ -785,6 +848,7 @@ void UFPSFurnitureRestComponent::StartRest()
     else bFound=TryRoute(Yaw,Selected.bMirror);
     if(!bFound)return;
     Next.GroundZ=Next.Exit.Z-Pawn->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()-2.f;
+    if(Type->bLying)Next.CoverLiftCm=Profile.CoverLiftCm;
     if(bFitted&&!Type->bLying)
         Next.SeatFloorCorrection=FMath::Clamp(float(Anchor.Z-Next.GroundZ),-10.f,10.f);
     if(Type->bLying)
@@ -793,12 +857,15 @@ void UFPSFurnitureRestComponent::StartRest()
         // validates the destination. Beds reposition directly from any side.
         const FQuat EntryTurn(FVector::UpVector,FMath::DegreesToRadians(FurnitureRest::EntryYaw(*Type,Next.bMirror)));
         Next.Approach=FTransform(Next.Root.GetRotation()*EntryTurn,Next.Root.TransformPosition(FurnitureRest::EntryOffset(*Type,Next.bMirror)));
+        if(Next.CoverLiftCm>0.f)
+            Next.Approach.AddToTranslation(FVector(0.,0.,Next.GroundZ-Next.Approach.GetLocation().Z));
     }
     else
     {
         Next.Approach=FTransform(Pawn->GetActorRotation(),Pawn->GetActorLocation()-FVector(0,0,HalfHeight));
     }
     State=Next;ActiveMesh=Cast<UStaticMeshComponent>(Hit.GetComponent());ActiveInstance=Hit.Item;ActiveTransform=T;bActiveFitted=bFitted;
+    ActiveNetSanityGain=Profile.NetSanityGain;
     FurnitureRest::Library(GetWorld()).Occupants.AddUnique(this);
     LastHealth=Health?Health->Health:0.f;
     UE_LOG(LogTemp,Display,TEXT("FurnitureRest: mesh=%s kind=%s slot=%d direct_bed_align=%d"),
@@ -806,7 +873,11 @@ void UFPSFurnitureRestComponent::StartRest()
     SetPhase(1);
 }
 void UFPSFurnitureRestComponent::SetPhase(uint8 Phase)
-{State.Phase=Phase;State.Started=Clock();ApplyState();GetOwner()->ForceNetUpdate();}
+{
+    const float Now=Clock();
+    LastIdleDuration=State.Phase==3 && Phase==4?FMath::Max(0.f,Now-State.Started):0.f;
+    State.Phase=Phase;State.Started=Now;ApplyState();GetOwner()->ForceNetUpdate();
+}
 void UFPSFurnitureRestComponent::RequestLeave()
 {if(GetOwner()->HasAuthority())ServerLeave_Implementation();else ServerLeave();}
 void UFPSFurnitureRestComponent::ServerLeave_Implementation()
@@ -860,8 +931,9 @@ void UFPSFurnitureRestComponent::ApplyState()
         const auto* Health=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
         const bool Dead=Health&&Health->IsDead();
         EndRestCamera(Dead);
-        // Mirror HorseRiderComponent client exit: snap client pawn onto verified State.Exit BEFORE re-enabling collision & MOVE_Walking!
-        if(!Dead&&bWasMoving&&!GetOwner()->HasAuthority()&&!State.Exit.IsNearlyZero())
+        // A final movement packet can arrive before the last animation tick or be skipped.
+        // Restore collision only after applying the server's landing, including a maze rebuild.
+        if(!Dead&&(bWasMoving||FurnitureRest::IsCanopy(State.Kind))&&!GetOwner()->HasAuthority()&&!State.Exit.IsNearlyZero())
         {
             Pawn->SetActorLocation(State.Exit,false,nullptr,ETeleportType::TeleportPhysics);
         }
@@ -879,6 +951,7 @@ void UFPSFurnitureRestComponent::FinishRest()
     FurnitureRest::Library(GetWorld()).Occupants.RemoveSingleSwap(this);
     Character->SetActorLocation(State.Exit,false,nullptr,ETeleportType::TeleportPhysics);
     State.MountComponent=nullptr;State.bMovingSeat=false;
+    ActiveNetSanityGain=0.f;
     SetPhase(0);ActiveMesh.Reset();ActiveMountComponent.Reset();
 }
 void UFPSFurnitureRestComponent::TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Tick)
@@ -912,6 +985,38 @@ void UFPSFurnitureRestComponent::TickComponent(float Delta,ELevelTick Type,FActo
             {
                 const AActor* MountOwner=IsValid(State.MountComponent)?State.MountComponent->GetOwner():nullptr;
                 FindMovingSeatExit(MountOwner,LiveSeatRoot(),State.Exit);
+            }
+            else if(Gone&&FurnitureRest::IsCanopy(State.Kind)&&Pawn->GetController()&&!(Health&&Health->IsDead()))
+            {
+                // A regenerated T8 can be on an entirely different branch. Never use the old
+                // exit to bypass a gate. HM_Camp00 and its spawn area are fixed across seeds.
+                const auto* Start=Pawn->GetController()->StartSpot.Get();
+                const FVector Origin=Start?Start->GetActorLocation():FVector::ZeroVector;
+                const auto* Cap=Pawn->GetCapsuleComponent();
+                const double H=Cap->GetScaledCapsuleHalfHeight();
+                const double Spacing=2.*Cap->GetScaledCapsuleRadius()+24.;
+                FCollisionQueryParams Q(SCENE_QUERY_STAT(CanopyRebuild),false,Pawn);
+                auto TryCamp=[&](FVector P)
+                {
+                    FHitResult Floor;
+                    if(!GetWorld()->LineTraceSingleByChannel(Floor,P+FVector(0,0,150),P-FVector(0,0,240),ECC_WorldStatic,Q)||
+                        !Pawn->GetCharacterMovement()->IsWalkable(Floor)||FMath::Abs(Floor.ImpactPoint.Z)>55.)return false;
+                    const FVector Landing=Floor.ImpactPoint+FVector(0,0,H+2.);
+                    if(!ExitClear(Landing))return false;
+                    State.Exit=Landing;
+                    return true;
+                };
+                FVector Center=Origin.SizeSquared2D()<=FMath::Square(1100.)?Origin:FVector::ZeroVector;
+                Center.Z=0.;
+                bool bPlaced=TryCamp(Center);
+                for(int Ring=1;Ring<=3&&!bPlaced;++Ring)
+                    for(int I=0;I<8&&!bPlaced;++I)
+                        bPlaced=TryCamp(Center+FVector(Ring*Spacing,0.,0.).RotateAngleAxis(I*45.,FVector::UpVector));
+                if(!bPlaced&&!TryCamp(FVector::ZeroVector))
+                {
+                    State.Exit=FVector(0,0,H+8.);
+                    GetWorld()->FindTeleportSpot(Pawn,State.Exit,Pawn->GetActorRotation());
+                }
             }
             FinishRest();return;
         }
@@ -985,6 +1090,17 @@ void UFPSFurnitureRestComponent::TickComponent(float Delta,ELevelTick Type,FActo
             Root.SetRotation(Root.GetRotation()*FQuat(FVector::UpVector,FMath::DegreesToRadians(EntryYaw*(1.f-PoseWeight))));
             const FVector EntryFeet=State.Root.TransformPosition(EntryOffset);
             Root.SetLocation(EntryFeet-Root.GetRotation().RotateVector(EntryOffset)*PoseWeight+(Feet-EntryFeet)*(1.f-PoseWeight));
+        }
+        if(State.CoverLiftCm>0.f && State.Phase!=3)
+        {
+            // The existing Ward motion starts at ground height and is seated
+            // by 0.7 s. Blend the plinth rise in the first / last stride.
+            const float TimeOnStep=State.Phase==1?0.f:
+                State.Phase==2?CurrentAge:PhaseDuration()-CurrentAge;
+            const double Floor=State.Phase==4?State.Exit.Z-HalfHeight-2.:State.GroundZ;
+            FVector Location=Root.GetLocation();
+            Location.Z=FMath::Lerp(Floor,State.Root.GetLocation().Z,double(FurnitureRest::Ease((TimeOnStep-.07f)/.56f)));
+            Root.SetLocation(Location);
         }
     }
     Pawn->SetActorLocationAndRotation(Root.GetLocation()+FVector(0,0,HalfHeight),Root.GetRotation(),false,nullptr,ETeleportType::TeleportPhysics);
@@ -1061,6 +1177,15 @@ void UFPSFurnitureRestComponent::ApplyCamera(FMinimalViewInfo& View)
 }
 float UFPSFurnitureRestComponent::FootDrop() const
 {
+    if(HasRaisedCover())
+    {
+        // Leave standing feet alone. Lift the ankles only as the legs swing onto the folds.
+        if(State.Phase==1)return 0.f;
+        if(State.Phase==3)return -State.CoverLiftCm;
+        const float Age=Clock()-State.Started;
+        const float TimeOnBed=State.Phase==4?PhaseDuration()-Age:Age;
+        return -State.CoverLiftCm*FurnitureRest::Ease((TimeOnBed-1.18f)/.83f);
+    }
     // Fit the existing ankle IK to the shop's stool height without moving the pelvis.
     if(!IsResting()||FMath::IsNearlyZero(State.SeatFloorCorrection))return 0.f;
     const float Blend=State.Phase==1?FurnitureRest::Ease((Clock()-State.Started)/.6f):1.f;

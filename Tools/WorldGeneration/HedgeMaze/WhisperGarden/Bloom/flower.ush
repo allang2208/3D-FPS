@@ -1,0 +1,20 @@
+// Opaque curved petal and blade geometry. One atlas, no cutout rectangles.
+float4 c=Texture2DSample(Albedo,AlbedoSampler,UV);
+float3 m=Texture2DSample(Props,PropsSampler,UV).rgb;
+float3 n=UnpackNormalMap(Texture2DSample(Relief,ReliefSampler,UV));
+float code=floor((1.-Tag.y)*5.+.5);
+float flower=step(.5,code)*(1.-step(2.5,code));
+float gold=step(3.5,code);
+float seed=saturate(Tag.x);
+float3 tint=lerp(float3(.87,1.01,.89),float3(1.,.96,.78),seed);
+float3 color=lerp(c.rgb*tint*.79,c.rgb*lerp(float3(.91,.94,1.06),float3(1.,.995,1.035),seed),flower);
+color=lerp(color,float3(.80,.394,.041)*(.8+.35*seed),gold);
+float fold=saturate(m.b);
+color*=lerp(.62,1.04,smoothstep(0.,.82,fold));
+color*=lerp(.92,1.10,seed);
+color*=1.-Wet*lerp(.23,.09,flower);
+OutAO=clamp(m.r*(.82+.25*fold),.57,1.);
+OutRough=clamp(m.g+.12-.18*Wet,.30,.90);
+OutNormal=normalize(float3(n.xy*lerp(.79,.67,flower),max(n.z,.3)));
+OutGlow=color*(.027+.083*flower+.04*gold);
+return saturate(color);

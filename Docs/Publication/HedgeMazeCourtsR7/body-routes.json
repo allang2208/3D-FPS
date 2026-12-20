@@ -1,0 +1,36 @@
+{
+  "config": "Content/ColdSteelData/player_body.json",
+  "roles": {
+    "Rest.CanopySeat.Enter": "/Game/Characters/JasonPlayer20261003/FurnitureRest20261022/CanopyRestFitR5/A_Rest_CanopySeat_Enter.A_Rest_CanopySeat_Enter",
+    "Rest.CanopySeat.Idle": "/Game/Characters/JasonPlayer20261003/FurnitureRest20261022/CanopyRestFitR5/A_Rest_CanopySeat_Idle.A_Rest_CanopySeat_Idle",
+    "Rest.CanopySeat.Exit": "/Game/Characters/JasonPlayer20261003/FurnitureRest20261022/CanopyRestFitR5/A_Rest_CanopySeat_Exit.A_Rest_CanopySeat_Exit",
+    "Rest.CanopyBed.Enter": "/Game/Characters/JasonPlayer20261003/FurnitureRest20261022/CanopyRestFitR5/A_Rest_CanopyBed_Enter.A_Rest_CanopyBed_Enter",
+    "Rest.CanopyBed.Idle": "/Game/Characters/JasonPlayer20261003/FurnitureRest20261022/CanopyRestFitR5/A_Rest_CanopyBed_Idle.A_Rest_CanopyBed_Idle",
+    "Rest.CanopyBed.Exit": "/Game/Characters/JasonPlayer20261003/FurnitureRest20261022/CanopyRestFitR5/A_Rest_CanopyBed_Exit.A_Rest_CanopyBed_Exit"
+  },
+  "required_source_files": [
+    "Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.cpp",
+    "Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.h",
+    "Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp",
+    "Source/FPSGAME/Dungeons/DungeonRandomEventNode.h",
+    "Source/FPSGAME/Dungeons/HedgeMazeLeafLitter.cpp",
+    "Source/FPSGAME/WorldGeneration/RiverPilotFXSubsystem.cpp",
+    "Source/FPSGAME/Skills/ColdSteelSkillCombat.cpp",
+    "Source/FPSGAME/Movement/FPSFurnitureRestComponent.cpp",
+    "Source/FPSGAME/Movement/FPSFurnitureRestComponent.h",
+    "Source/FPSGAME/Characters/FPSBodyFurnitureLayer.inl",
+    "Source/FPSGAME/Characters/FPSPlayerBodyAnimInstance.cpp",
+    "Source/FPSGAME/Characters/FPSPlayerBodyAnimInstance.h",
+    "Source/FPSGAME/Survival/FPSSurvivalComponent.cpp",
+    "Content/ColdSteelData/hedgemaze_catalog.json",
+    "Content/ColdSteelData/hedgemaze_furniture_rest.json",
+    "Source/FPSGAME/Dungeons/HedgeThornBell.cpp",
+    "Source/FPSGAME/Dungeons/HedgeWhisperStele.cpp",
+    "Source/FPSGAME/Dungeons/HedgeConfluenceSilk.h"
+  ],
+  "required_cook_directories": [
+    "/Game/Dungeons/HedgeMaze",
+    "/Game/Characters/JasonPlayer20261003/FurnitureRest20261022/CanopyRestFitR5",
+    "/Game/Characters/KaitlinPlayer20261023"
+  ]
+}

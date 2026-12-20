@@ -699,26 +699,6 @@ ADungeonRandomEventNode::ADungeonRandomEventNode()
 	WanderingWatcherMesh->SetVisibility(false, true);
 	WanderingWatcherMesh->SetHiddenInGame(true, true);
 
-	WanderingWatcherLanternLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("WanderingWatcherLanternLight"));
-	WanderingWatcherLanternLight->SetupAttachment(WanderingWatcherMesh, TEXT("lantern_grip_r"));
-	WanderingWatcherLanternLight->SetRelativeLocation(FVector(0.f, 0.f, -45.f));
-	WanderingWatcherLanternLight->SetMobility(EComponentMobility::Movable);
-	WanderingWatcherLanternLight->SetUseInverseSquaredFalloff(false);
-	WanderingWatcherLanternLight->SetIntensityUnits(ELightUnits::Unitless);
-	WanderingWatcherLanternLight->SetLightFalloffExponent(7.0f);
-	WanderingWatcherLanternLight->SetCastShadows(false);
-	WanderingWatcherLanternLight->SetCastVolumetricShadow(false);
-	WanderingWatcherLanternLight->SetVolumetricScatteringIntensity(0.f);
-	WanderingWatcherLanternLight->SetLightColor(FLinearColor(0.16f, 0.76f, 1.0f));
-	WanderingWatcherLanternLight->SetIntensity(0.f);
-	WanderingWatcherLanternLight->SetAttenuationRadius(240.f);
-	WanderingWatcherLanternLight->SetSourceRadius(18.f);
-	WanderingWatcherLanternLight->SetSoftSourceRadius(32.f);
-	WanderingWatcherLanternLight->SetSpecularScale(0.22f);
-	WanderingWatcherLanternLight->SetInverseExposureBlend(0.72f);
-	WanderingWatcherLanternLight->MaxDrawDistance = 3400.f;
-	WanderingWatcherLanternLight->MaxDistanceFadeRange = 650.f;
-	WanderingWatcherLanternLight->SetVisibility(false);
 }
 
 void ADungeonRandomEventNode::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -778,13 +758,6 @@ void ADungeonRandomEventNode::BeginPlay()
 	if (GetNetMode() == NM_DedicatedServer || bBeaconSuppressed)
 	{
 		SetBeaconActive(false);
-	}
-	if (GetNetMode() == NM_DedicatedServer && WanderingWatcherLanternLight)
-	{
-		WanderingWatcherLanternLight->SetIntensity(0.f);
-		WanderingWatcherLanternLight->SetVisibility(false);
-		WanderingWatcherLanternLight->Deactivate();
-		WanderingWatcherLanternLight->SetComponentTickEnabled(false);
 	}
 	if (bAlreadyConsumed && IsMysteryChest())
 	{
@@ -1943,11 +1916,14 @@ void ADungeonRandomEventNode::OnRep_WanderingWatcherState()
 
 void ADungeonRandomEventNode::ClearWanderingWatcherAppearance()
 {
-	if (WanderingWatcherLanternLight)
+	// Release the socket while its skeleton is still installed, including on transformation and EndPlay.
+	if (IsValid(WanderingWatcherLanternLight))
 	{
-		WanderingWatcherLanternLight->SetIntensity(0.f);
 		WanderingWatcherLanternLight->SetVisibility(false);
+		WanderingWatcherLanternLight->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+		WanderingWatcherLanternLight->DestroyComponent();
 	}
+	WanderingWatcherLanternLight = nullptr;
 	if (!bWanderingWatcherAppearanceApplied && (!WanderingWatcherMesh || !WanderingWatcherMesh->GetSkeletalMeshAsset()))
 	{
 		return;
@@ -2028,13 +2004,33 @@ void ADungeonRandomEventNode::RefreshWanderingWatcherVisuals()
 		WanderingWatcherMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 		WanderingWatcherMesh->MarkRenderStateDirty();
 
-		if (WanderingWatcherLanternLight)
+		// Purely local. BeginPlay and late-join OnRep share this one-time preview path.
+		static const FName GripSocket(TEXT("lantern_grip_r"));
+		if (WanderingWatcherMesh->DoesSocketExist(GripSocket))
 		{
-			WanderingWatcherLanternLight->AttachToComponent(
-				WanderingWatcherMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("lantern_grip_r"));
-			WanderingWatcherLanternLight->SetRelativeLocation(FVector(0.f, 0.f, -45.f));
-			WanderingWatcherLanternLight->SetIntensity(0.80f);
-			WanderingWatcherLanternLight->SetVisibility(true);
+			const FName LightName = MakeUniqueObjectName(this, UPointLightComponent::StaticClass(), TEXT("WanderingWatcherLanternLight"));
+			UPointLightComponent* Light = NewObject<UPointLightComponent>(this, LightName, RF_Transient);
+			WanderingWatcherLanternLight = Light;
+			Light->SetupAttachment(WanderingWatcherMesh, GripSocket);
+			Light->SetRelativeLocation(FVector(0.f, 0.f, -45.f));
+			Light->SetMobility(EComponentMobility::Movable);
+			Light->SetUseInverseSquaredFalloff(false);
+			Light->SetIntensityUnits(ELightUnits::Unitless);
+			Light->SetLightFalloffExponent(7.0f);
+			Light->SetCastShadows(false);
+			Light->SetCastVolumetricShadow(false);
+			Light->SetVolumetricScatteringIntensity(0.f);
+			Light->SetLightColor(FLinearColor(0.16f, 0.76f, 1.0f));
+			Light->SetIntensity(0.80f);
+			Light->SetAttenuationRadius(240.f);
+			Light->SetSourceRadius(18.f);
+			Light->SetSoftSourceRadius(32.f);
+			Light->SetSpecularScale(0.22f);
+			Light->SetInverseExposureBlend(0.72f);
+			Light->MaxDrawDistance = 3400.f;
+			Light->MaxDistanceFadeRange = 650.f;
+			Light->SetVisibility(true);
+			Light->RegisterComponent();
 		}
 
 		bWanderingWatcherAppearanceApplied = true;

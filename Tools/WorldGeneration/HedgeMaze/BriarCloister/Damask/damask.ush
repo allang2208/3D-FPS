@@ -1,0 +1,45 @@
+// UV1 is constant per organ. UE flips the authored V channel.
+float code=floor((1.-Tag.y)*5.+.5);
+float variation=saturate(Tag.x);
+float3 c=Texture2DSample(Albedo,AlbedoSampler,UV).rgb;
+float3 m=Texture2DSample(Props,PropsSampler,UV).rgb;
+float3 n=UnpackNormalMap(Texture2DSample(Relief,ReliefSampler,UV));
+float fold=saturate(m.b);
+float damp=saturate(Wet);
+float3 color=c*lerp(float3(.82,.96,.89),float3(.97,.95,.84),variation)*.70;
+color*=lerp(.68,1.,smoothstep(0.,.82,fold))*(1.-.20*damp);
+OutRough=clamp(m.g+.13-.14*damp,.39,.89);
+OutSpec=.15;
+OutAO=clamp(m.r*(.83+.22*fold),.55,1.);
+OutNormal=normalize(float3(n.xy*.72,max(.37,n.z)));
+if(code==1. || code==2.)
+{
+    // The scan contributes material texture, never the near-white source pigment.
+    float2 st=saturate(UV*2.-float2(1.,0.));
+    float2 flow=st*float2(.86,.95)+float2(.136*variation,.022);
+    float3 fibre=Texture2DSample(Velvet,VelvetSampler,flow).rgb;
+    float pigment=dot(c,float3(.299,.587,.114));
+    float crease=1.-smoothstep(.02,.63,st.y);
+    float margin=smoothstep(.7,.99,st.y);
+    float edge=smoothstep(.31,.5,abs(st.x-.5));
+    float satin=saturate(.45+1.16*(fibre.b-.5)+.22*(pigment-.59));
+    float bloom=saturate(.22*variation+.46*st.y+.25*satin+.07*edge);
+    // Luminance ramp in display RGB: cool claret core, lifted dusty rose margin.
+    float3 pigmentRGB=lerp(float3(.207,.095,.137),float3(.451,.211,.254),bloom);
+    pigmentRGB+=float3(.032,.029,.026)*margin*(.44+.56*satin);
+    pigmentRGB*=clamp(.98+.29*(satin-.45)+.12*(pigment-.5),.80,1.18);
+    color=pow(max((pigmentRGB+.055)/1.055,.001),2.4);
+    color*=lerp(.64,1.,1.-crease)*(1.-.15*damp);
+    if(code==2.)color*=float3(.72,.74,.67);
+    OutNormal=normalize(float3(.54*n.xy+(fibre.rg-.5)*1.28,max(.70,n.z)));
+    OutAO=clamp(.68+.23*st.y+.07*satin-.12*crease,.48,.99);
+    OutRough=clamp(.69+.15*(m.g-.52)+.10*crease-.056*margin-.16*damp+.059*(.5-satin),.44,.85);
+    OutSpec=.16+.075*damp;
+}
+else if(code==4.)
+{
+    color=lerp(float3(.117,.045,.016),float3(.31,.17,.046),variation)*(1.-.18*damp);
+    OutRough=.75-.12*damp;
+}
+else if(code==5.)color*=float3(.62,.76,.64);
+return saturate(color);

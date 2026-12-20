@@ -1,0 +1,28 @@
+// Indigo-black wool pennants, couched brass-stem motif. Geometry owns the folded edge and forked hem.
+float2 p=UV.xy;
+float hedge=abs(p.x-.5);
+float end0=min(p.y,1.-p.y);
+float perimeter=min(min(p.x,1.-p.x),end0*1.93);
+float runs=sin(p.x*412.)*sin(p.y*858.);
+float twill=.66+.155*runs+.12*sin(p.x*79.+p.y*9.)+.08*cos(p.y*45.);
+float border=1.-smoothstep(.0025,.006,abs(perimeter-.034));
+border+=.41*(1.-smoothstep(.002,.005,abs(perimeter-.055)));
+float2 wood=float2(p.x-.5,p.y);
+float stem=1.-smoothstep(.008,.019,abs(wood.x+.026*sin(wood.y*14.)));
+stem*=smoothstep(.124,.145,p.y)*(1.-smoothstep(.75,.805,p.y));
+float branches=0.;
+[unroll] for(int i=0;i<6;i++){
+    float base=.26+.082*i;
+    float span=.219-.015*i;
+    float2 v=float2(span,-.106);
+    float2 q=float2(abs(wood.x),wood.y-base+.016*sign(wood.x));
+    float t=saturate(dot(q,v)/dot(v,v));
+    float d=length(q-t*v);
+    branches=max(branches,1.-smoothstep(.003,.011,d));
+    float2 leaf=(q-v)*float2(1.,1.85);
+    branches=max(branches,1.-smoothstep(.021,.036,length(leaf)));
+}
+float bud=1.-smoothstep(.011,.023,abs(hedge+.85*abs(p.y-.132)-.067));
+float gold=saturate(stem+branches+bud+border)*saturate(twill+.27);
+float3 cloth=float3(.013,.012,.016)*(.79+.44*twill);
+return lerp(cloth,float3(.34,.178,.048),gold);

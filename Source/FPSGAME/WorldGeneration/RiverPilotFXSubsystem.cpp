@@ -1,4 +1,5 @@
 #include "RiverPilotFXSubsystem.h"
+#include "../Dungeons/HedgeBriarCourt.h"
 #include "../Water/ClearwaterSamples.h"
 #include "../Water/ClearwaterRain.h"
 #include "../Water/GardenWeather.h"
@@ -71,11 +72,14 @@ void URiverPilotFXSubsystem::RegisterWaterSurface(UStaticMeshComponent* Componen
     const UStaticMesh* Mesh=Component->GetStaticMesh();
     if(!Mesh)return;
     const bool bFont=Mesh->GetFName()==TEXT("SM_HM_A32_CloisterFont");
+    const bool bBriar=Mesh->GetFName()==TEXT("SM_BC1_StillWater");
     const int32 Slot=bFont?2:0;
     TSharedPtr<FWaterImpactFootprint> Owned;
-    if(bFont)
+    if(bFont || bBriar)
     {
         if(!ClearwaterRain::Active(GetWorld()))return;
+        const double PlaneZ=bBriar?HedgeBriarCourt::WaterZ:134.5;
+        const double Radius=bBriar?HedgeBriarCourt::WaterRadius:47.;
         // V12 source water disc, slot 2, cloned as A32. Match the actual eight
         // sides, not the stone rim. Both static and seeded batches use local cm.
         auto* Instances=Cast<UInstancedStaticMeshComponent>(Component);
@@ -89,17 +93,17 @@ void URiverPilotFXSubsystem::RegisterWaterSurface(UStaticMeshComponent* Componen
             FTransform T=FTransform::Identity;
             if(Instances&&!Instances->GetInstanceTransform(Index,T,false))continue;
             auto& P=Owned->Patches.AddDefaulted_GetRef();
-            P.Z=T.TransformPosition(FVector(0.,0.,134.5)).Z;
+            P.Z=T.TransformPosition(FVector(0.,0.,PlaneZ)).Z;
             for(int32 K=0;K<8;++K)
             {
                 const double A=UE_PI*(.125+.25*K);
-                const FVector2D Q(T.TransformPosition(FVector(47.*FMath::Cos(A),47.*FMath::Sin(A),134.5)));
+                const FVector2D Q(T.TransformPosition(FVector(Radius*FMath::Cos(A),Radius*FMath::Sin(A),PlaneZ)));
                 P.Polygon.Add(Q);
                 P.Bounds+=Q;
             }
         }
     }
-    const auto* Shape=bFont?Owned.Get():FindWaterImpactFootprint(Mesh);
+    const auto* Shape=Owned.IsValid()?Owned.Get():FindWaterImpactFootprint(Mesh);
     if(!Shape)
     {
         Shape=AdditionalWaterline(Mesh);

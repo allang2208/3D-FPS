@@ -1,0 +1,19 @@
+// Rolled bronze, intermittent verdigris in moisture-trapping seams and the bottom strainer.
+float2 uv=UV.xy*float2(.91,1.34);
+float4 trim=Texture2DSample(Trim,TrimSampler,uv);
+float3 n=UnpackNormalMap(Texture2DSample(TrimN,TrimNSampler,uv));
+float4 fleck=Texture2DSample(Trim,TrimSampler,uv*3.73+.345);
+float ao=saturate(Loc.y);
+float high=saturate(.85*Tag.y+.14*Tag.x);
+float tide=1.-smoothstep(.015,.129,abs(Loc.x-.80));
+float foot=1.-smoothstep(.06,.29,Loc.x);
+float wet=saturate(.63*Rain+.34*foot+.49*tide);
+float patina=saturate(1.2*(1.-ao)+.42*wet+.40*(1.-high)+1.83*(fleck.g-fleck.r)+.29*trim.a);
+float3 color=lerp(float3(.075,.034,.012),float3(.38,.196,.057),high)*(.63+.93*trim.r+.36*fleck.g);
+color=lerp(color,float3(.024,.079,.067)*(.83+.38*fleck.g),smoothstep(.27,.82,patina)*.90);
+OutAO=clamp(ao*.96,.29,1.);
+OutNormal=normalize(float3(n.xy*.54,max(.63,n.z)));
+OutMetal=lerp(.89,.26,patina);
+OutRough=clamp(.27+.30*trim.a+.16*patina-.087*high-.085*wet,.21,.74);
+OutSpec=.43;
+return color*lerp(.64,1.,ao);

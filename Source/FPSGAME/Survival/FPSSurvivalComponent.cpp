@@ -250,10 +250,9 @@ void UFPSSurvivalComponent::TickComponent(float DeltaTime,ELevelTick TickType,FA
     const bool WasDepleted=State.IsSanityDepleted();
     const auto* Run=UDungeonRunSubsystem::Get(GetWorld());
     const auto* Rest=Pawn->FindComponentByClass<UFPSFurnitureRestComponent>();
-    const float RecoveryRate=Rest&&Rest->IsRestingInBed()?BedRestSanityPerSecond:0.f;
-    const float SanityRate=(Run&&Run->IsRunActive()?DungeonSanityPerSecond:0.f)-RecoveryRate;
-    // Positive recovery lifts SAN off zero, so the depletion multiplier no
-    // longer applies during this interval. Existing dungeon drain still stacks.
+    const float AmbientLoss=Run&&Run->IsRunActive()?DungeonSanityPerSecond:0.f;
+    const float SanityRate=Rest?Rest->SanityLossRate(AmbientLoss,BedRestSanityPerSecond,DeltaTime):AmbientLoss;
+    // Net recovery lifts SAN off zero. Hits and event costs remain separate.
     const float DepletedAt=SanityRate<0.f?TNumericLimits<float>::Max():
         WasDepleted?0.f:SanityRate>0.f?State.Sanity/SanityRate:TNumericLimits<float>::Max();
     // Split at blessing expiry and SAN depletion so both multipliers compose

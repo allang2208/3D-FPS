@@ -40,8 +40,8 @@
       "code": "T2",
       "id": "HM_Theme_BriarCloister",
       "display_name": "哭泣荆棘回廊",
-      "cells": [7, 6],
-      "centerpiece": "font",
+      "cells": [10, 8],
+      "centerpiece": "briar_cloister",
       "accent_color": [0.36, 0.72, 0.48]
     },
     {
@@ -56,7 +56,7 @@
       "code": "T4",
       "id": "HM_Theme_ThornBell",
       "display_name": "棘钟石碑广场",
-      "cells": [8, 6],
+      "cells": [10, 8],
       "centerpiece": "monument_pair",
       "accent_color": [0.76, 0.56, 0.34]
     },
@@ -64,7 +64,7 @@
       "code": "T5",
       "id": "HM_Theme_WhisperGarden",
       "display_name": "低语界碑花园",
-      "cells": [7, 6],
+      "cells": [8, 8],
       "centerpiece": "stele_ring",
       "accent_color": [0.48, 0.68, 0.62]
     },
@@ -75,6 +75,22 @@
       "cells": [8, 8],
       "centerpiece": "sundial_hero",
       "accent_color": [0.82, 0.52, 0.28]
+    },
+    {
+      "code": "T7",
+      "id": "HM_Theme_BrokenWingCourt",
+      "display_name": "断翼鸦庭",
+      "cells": [8, 8],
+      "centerpiece": "broken_wing",
+      "accent_color": [0.56, 0.39, 0.21]
+    },
+    {
+      "code": "T8",
+      "id": "HM_Theme_CanopyRest",
+      "display_name": "沉眠之庭",
+      "cells": [10, 8],
+      "centerpiece": "canopy_rest",
+      "accent_color": [0.51, 0.20, 0.16]
     }
   ],
   "leaf_litter": {
@@ -101,6 +117,11 @@
       1360
     ],
     "shapes": {
+      "bc1_pier_0": {"feet": [[0, 0, 62, 62]], "fill": 0.88},
+      "bc1_pier_1": {"feet": [[0, 0, 62, 62]], "fill": 0.88},
+      "bc1_pier_2": {"feet": [[0, 0, 62, 62]], "fill": 0.88},
+      "bc1_pier_3": {"feet": [[0, 0, 62, 62]], "fill": 0.88},
+      "HISM_BC1_Font": {"feet": [[0, 0, 136, 136]], "round": true, "fill": 0.51},
       "HISM_StoneBench": {
         "feet": [
           [
@@ -118,6 +139,13 @@
         ],
         "fill": 1
       },
+      "HISM_ThornBellRipple": {
+        "feet": [
+          [0, -332, 102, 125],
+          [0, 332, 102, 125]
+        ],
+        "fill": 1
+      },
       "HISM_StoneUrn": {
         "feet": [
           [
@@ -129,6 +157,8 @@
         ],
         "fill": 0.96
       },
+      "HISM_CanopyBench": {"feet": [[0, -68, 26, 14], [0, 68, 26, 14]], "fill": 1},
+      "HISM_CanopyBed": {"feet": [[0, -11, 275, 130]], "round": false, "fill": 0.82},
       "HISM_CloisterFont": {
         "feet": [
           [
@@ -141,6 +171,7 @@
         "round": true,
         "fill": 0.94
       },
+      "HISM_WhisperSocket": {"feet": [[0, 0, 83, 83]], "round": true, "fill": 0.7},
       "HISM_WeatheredStele": {
         "feet": [
           [
@@ -152,7 +183,10 @@
         ],
         "fill": 0.62
       },
+      "HISM_RavenPlinth": {"feet": [[0, 0, 213, 213]], "round": true, "fill": 0.34},
+      "HISM_RavenWing": {"feet": [[0, 0, 78, 67], [5, 270, 60, 104]], "round": true, "fill": 0.23},
       "HISM_ObsidianSundial": {"feet": [[0, 0, 191, 191]], "round": true, "fill": 0.27},
+      "HISM_HC_Spire": {"feet": [[0, 0, 137, 137]], "round": true, "fill": 0.48},
       "HISM_StoneObelisk": {
         "feet": [
           [
@@ -427,6 +461,54 @@
     "bank_gap_floor": 0.236
   },
   "meshes": {
+    "bc2_briar_0": "/Game/Dungeons/HedgeMaze/BriarDamaskR2/SM_BC2_Briar0",
+    "bc2_briar_1": "/Game/Dungeons/HedgeMaze/BriarDamaskR2/SM_BC2_Briar1",
+    "bc2_briar_2": "/Game/Dungeons/HedgeMaze/BriarDamaskR2/SM_BC2_Briar2",
+    "bc2_crown_0": "/Game/Dungeons/HedgeMaze/BriarDamaskR2/SM_BC2_Crown0",
+    "bc2_crown_1": "/Game/Dungeons/HedgeMaze/BriarDamaskR2/SM_BC2_Crown1",
+    "bc2_petals": "/Game/Dungeons/HedgeMaze/BriarDamaskR2/SM_BC2_Petals",
+    "bc1_pier_0": "/Game/Dungeons/HedgeMaze/BriarCloisterR1/SM_BC1_PierA",
+    "bc1_pier_1": "/Game/Dungeons/HedgeMaze/BriarCloisterR1/SM_BC1_PierB",
+    "bc1_pier_2": "/Game/Dungeons/HedgeMaze/BriarCloisterR1/SM_BC1_PierC",
+    "bc1_pier_3": "/Game/Dungeons/HedgeMaze/BriarCloisterR1/SM_BC1_PierD",
+    "bc1_arch_0": "/Game/Dungeons/HedgeMaze/BriarCloisterR1/SM_BC1_ArchA",
+    "bc1_arch_1": "/Game/Dungeons/HedgeMaze/BriarCloisterR1/SM_BC1_ArchB",
+    "bc1_arch_2": "/Game/Dungeons/HedgeMaze/BriarCloisterR1/SM_BC1_ArchC",
+    "bc1_arch_3": "/Game/Dungeons/HedgeMaze/BriarCloisterR1/SM_BC1_ArchD",
+    "bc1_thorns_0": "/Game/Dungeons/HedgeMaze/BriarCloisterR1/SM_BC1_ThornsA",
+    "bc1_thorns_1": "/Game/Dungeons/HedgeMaze/BriarCloisterR1/SM_BC1_ThornsB",
+    "bc1_thorns_2": "/Game/Dungeons/HedgeMaze/BriarCloisterR1/SM_BC1_ThornsC",
+    "bc1_thorns_3": "/Game/Dungeons/HedgeMaze/BriarCloisterR1/SM_BC1_ThornsD",
+    "bc1_font": "/Game/Dungeons/HedgeMaze/BriarFontR3/SM_BC3_Font",
+    "bc1_water": "/Game/Dungeons/HedgeMaze/BriarCloisterR1/SM_BC1_StillWater",
+    "bc1_band": "/Game/Dungeons/HedgeMaze/BriarFontR3/SM_BC3_Band",
+    "wg3_Briar0": "/Game/Dungeons/HedgeMaze/WhisperGardenR3/SM_WG3_Briar0",
+    "wg3_Briar1": "/Game/Dungeons/HedgeMaze/WhisperGardenR3/SM_WG3_Briar1",
+    "wg3_Briar2": "/Game/Dungeons/HedgeMaze/WhisperGardenR3/SM_WG3_Briar2",
+    "wg3_Spire0": "/Game/Dungeons/HedgeMaze/WhisperGardenR3/SM_WG3_Spire0",
+    "wg3_Spire1": "/Game/Dungeons/HedgeMaze/WhisperGardenR3/SM_WG3_Spire1",
+    "wg3_Spire2": "/Game/Dungeons/HedgeMaze/WhisperGardenR3/SM_WG3_Spire2",
+    "wg4_wild00": "/Game/Dungeons/HedgeMaze/WhisperGardenR5/SM_WG5_Wild00",
+    "wg4_wild01": "/Game/Dungeons/HedgeMaze/WhisperGardenR5/SM_WG5_Wild01",
+    "wg4_wild02": "/Game/Dungeons/HedgeMaze/WhisperGardenR5/SM_WG5_Wild02",
+    "wg4_wild03": "/Game/Dungeons/HedgeMaze/WhisperGardenR5/SM_WG5_Wild03",
+    "wg4_wild04": "/Game/Dungeons/HedgeMaze/WhisperGardenR5/SM_WG5_Wild04",
+    "wg4_wild05": "/Game/Dungeons/HedgeMaze/WhisperGardenR5/SM_WG5_Wild05",
+    "wg4_wild06": "/Game/Dungeons/HedgeMaze/WhisperGardenR5/SM_WG5_Wild06",
+    "wg4_wild07": "/Game/Dungeons/HedgeMaze/WhisperGardenR5/SM_WG5_Wild07",
+    "wg4_wild08": "/Game/Dungeons/HedgeMaze/WhisperGardenR5/SM_WG5_Wild08",
+    "wg4_wild09": "/Game/Dungeons/HedgeMaze/WhisperGardenR5/SM_WG5_Wild09",
+    "wg4_wild10": "/Game/Dungeons/HedgeMaze/WhisperGardenR5/SM_WG5_Wild10",
+    "wg4_wild11": "/Game/Dungeons/HedgeMaze/WhisperGardenR5/SM_WG5_Wild11",
+    "wg3_Crown": "/Game/Dungeons/HedgeMaze/WhisperGardenR3/SM_WG3_Crown",
+    "wg3_Petals": "/Game/Dungeons/HedgeMaze/WhisperGardenR3/SM_WG3_Petals",
+    "wg_oracle": "/Game/Dungeons/HedgeMaze/WhisperGardenR1/SM_WG_Oracle",
+    "wg_bed": "/Game/Dungeons/HedgeMaze/WhisperSocketV32/SM_WG_SocketV32",
+    "wg_leaf": "/Game/Dungeons/HedgeMaze/WhisperGardenR1/SM_WG_Quatrefoil",
+    "wg_grit0": "/Game/Dungeons/HedgeMaze/WhisperGardenR1/SM_WG_Shingle0",
+    "wg_grit1": "/Game/Dungeons/HedgeMaze/WhisperGardenR1/SM_WG_Shingle1",
+    "wg_grit2": "/Game/Dungeons/HedgeMaze/WhisperGardenR1/SM_WG_Shingle2",
+    "thorn_bell_ripple": "/Game/Dungeons/HedgeMaze/ThornBellCourtR2/SM_TB_BronzeRipple",
     "herb_tuft": "/Game/Dungeons/HedgeMaze/PlanA29/Meshes/SM_HM_A29_Tuft",
     "herb_sedge": "/Game/Dungeons/HedgeMaze/PlanA29/Meshes/SM_HM_A29_Sedge",
     "herb_sorrel": "/Game/Dungeons/HedgeMaze/PlanA29/Meshes/SM_HM_A29_Sorrel",
@@ -510,6 +592,16 @@
     "wall_spray46_2": "/Game/Dungeons/HedgeMaze/PlanA53/Meshes/SM_HM_A53_Spray2_46",
     "wall_crown46_0": "/Game/Dungeons/HedgeMaze/PlanA53/Meshes/SM_HM_A53_Crown0",
     "wall_crown46_1": "/Game/Dungeons/HedgeMaze/PlanA53/Meshes/SM_HM_A53_Crown1",
+    "rest8_bench": "/Game/Dungeons/HedgeMaze/CanopyBenchR3/SM_CR3_OakSeat",
+    "rest8_bed": "/Game/Dungeons/HedgeMaze/CanopyRestR2/SM_CR2_Rest",
+    "rest8_leaves": "/Game/Dungeons/HedgeMaze/CanopyRestR2/SM_CR2_Oak",
+    "rest8_verge": "/Game/Dungeons/HedgeMaze/CanopyRestR2/SM_CR2_Coping",
+    "raven7_bedding": "/Game/Dungeons/HedgeMaze/CourtCloseoutR1/SM_HC_RavenBedding",
+    "raven7_paving": "/Game/Dungeons/HedgeMaze/CourtCloseoutR1/SM_HC_RavenPaving",
+    "raven7_plinth": "/Game/Dungeons/HedgeMaze/BrokenWingCourtR2/SM_BW_Plinth",
+    "raven7_body": "/Game/Dungeons/HedgeMaze/BrokenWingCourtR1/SM_BW_Body",
+    "raven7_wing": "/Game/Dungeons/HedgeMaze/BrokenWingCourtR1/SM_BW_Wing",
+    "raven7_scree": "/Game/Dungeons/HedgeMaze/BrokenWingCourtR2/SM_BW_Scree",
     "sundial_hero": "/Game/Dungeons/HedgeMaze/PlanA47/Meshes/SM_HM_A47_ObsidianSundial",
     "wall48_body": "/Game/Dungeons/HedgeMaze/PlanA48/Meshes/SM_HM_A48_Spine",
     "wall48_leaf_0": "/Game/Dungeons/HedgeMaze/PlanA48/Meshes/SM_HM_A48_Spray0",
@@ -568,6 +660,17 @@
     "rune_monument": "/Game/Dungeons/HedgeMaze/MeshesV9/SM_HM_V9_RuneWallMonument",
     "stone_urn": "/Game/Dungeons/HedgeMaze/MeshesV8/SM_HM_V8_StoneUrnPedestal",
     "stone_bench": "/Game/Dungeons/HedgeMaze/MeshesV8/SM_HM_V8_GothicStoneBench",
+    "hc3_spire": "/Game/Dungeons/HedgeMaze/ConfluenceObeliskR2/SM_HC_Obelisk",
+    "hc3_plumb": "/Game/Dungeons/HedgeMaze/ConfluenceObeliskR2/SM_HC_Pendulum",
+    "hc3_silk_l": "/Game/Dungeons/HedgeMaze/ConfluenceObeliskR2/SM_HC_Veil_L",
+    "hc3_silk_r": "/Game/Dungeons/HedgeMaze/ConfluenceObeliskR2/SM_HC_Veil_R",
+    "hc3_arch": "/Game/Dungeons/HedgeMaze/ConfluenceObeliskR2/SM_HC_Threshold",
+    "hc3_inlay": "/Game/Dungeons/HedgeMaze/ConfluenceObeliskR2/SM_HC_Inlay",
+    "hc3_west_0": "/Game/Dungeons/HedgeMaze/ConfluenceObeliskR2/SM_HC_West0",
+    "hc3_west_1": "/Game/Dungeons/HedgeMaze/ConfluenceObeliskR2/SM_HC_West1",
+    "hc3_west_2": "/Game/Dungeons/HedgeMaze/ConfluenceObeliskR2/SM_HC_West2",
+    "hc3_west_3": "/Game/Dungeons/HedgeMaze/ConfluenceObeliskR2/SM_HC_West3",
+    "hc3_west_4": "/Game/Dungeons/HedgeMaze/ConfluenceObeliskR2/SM_HC_West4",
     "stone_obelisk": "/Game/Dungeons/HedgeMaze/MeshesV8/SM_HM_V8_StoneObeliskMarker",
     "cloister_font": "/Game/Dungeons/HedgeMaze/PlanA32/Meshes/SM_HM_A32_CloisterFont",
     "weathered_stele": "/Game/Dungeons/HedgeMaze/MeshesV12/SM_HM_V12_GothicWeatheredStele",

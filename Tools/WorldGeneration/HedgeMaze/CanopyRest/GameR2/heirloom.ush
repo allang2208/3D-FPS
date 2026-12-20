@@ -1,0 +1,18 @@
+// UV1 and UV2 are object-space coordinates in metres, independent of per-instance transforms.
+float3 c=Base.rgb;
+float fabric=saturate((c.r-c.g*1.85)*33.);
+float bark=max(saturate((-1.48-Pos.x)*9.),saturate((Ht.x-1.46)*6.))*saturate((Ht.x-.32)*6.);
+float wear=(1.-smoothstep(.05,.46,Ht.x))*(1.-fabric);
+float3 paint=c*float3(.78,.81,.82)*lerp(float3(1,1,1),float3(.54,.50,.47),bark);
+paint*=lerp(float3(1,1,1),float3(.88,.65,.76),fabric);
+float inner=saturate((Pos.x-.075)*12.)*saturate((1.37-Pos.x)*21.)*saturate((.775-abs(Pos.y))*21.)*saturate((Ht.x-.838)*21.)*saturate((1.2-Ht.x)*21.);
+float fleck=saturate((c.g-.37*c.r)*32.)*max(saturate((c.g-c.b*1.65)*10.),saturate((Ht.x-.91)*25.));
+paint=lerp(paint,float3(.141,.014,.018),inner*fleck);
+float contact=1.-smoothstep(.012,.087,Ht.x);
+float wet=saturate(Rain)*(.75+.25*wear);
+Rough=clamp(max(.52+Pack.g*.29,.86*fabric)-wet*(.13-.075*fabric),.3,.97);
+Metal=Pack.b*(1.-fabric)*(1.-bark);
+Spec=.30-.16*fabric;
+AO=1.-.38*contact;
+paint*=lerp(float3(1,1,1),float3(.59,.64,.61),wear);
+return saturate(paint*(1.-.17*wet)*(1.-.23*contact));

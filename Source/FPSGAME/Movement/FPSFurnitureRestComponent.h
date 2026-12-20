@@ -23,8 +23,8 @@ struct FFurnitureRestState
     UPROPERTY() FVector Exit=FVector::ZeroVector;
     UPROPERTY() float GroundZ=0.f;
     UPROPERTY() float SeatFloorCorrection=0.f;
-    // Runtime reservation: authority matches component/instance/slot; replicas
-    // use the published slot location for local interaction feedback.
+    UPROPERTY() float CoverLiftCm=0.f; // Height of folded bedding above the slab.
+    // Authority reserves component/instance/slot. Replicas use the published slot location.
     UPROPERTY() int32 SlotIndex=INDEX_NONE;
     UPROPERTY() FVector SlotLocation=FVector::ZeroVector;
     UPROPERTY() bool bMirror=false;
@@ -58,6 +58,9 @@ public:
     bool IsMovingSeat() const { return State.Phase!=0&&State.bMovingSeat; }
     /** True only during the settled lying loop, excluding entry and exit. */
     bool IsRestingInBed() const;
+    /** Server-only signed SAN loss per second. Special sites replace the passive dungeon loss during idle. */
+    float SanityLossRate(float AmbientLoss,float DefaultBedGain,float StepSeconds) const;
+    bool HasRaisedCover() const { return IsResting() && State.CoverLiftCm>0.f; }
     static bool IsResting(const AActor* Actor);
     static bool HasSeatedPlayerOnActor(const UWorld* World,const AActor* MountActor);
     /** Called by the same HUD cadence and E dispatch as searchable containers. */
@@ -124,6 +127,9 @@ private:
     bool FindMovingSeatExit(const AActor* MountActor,const FTransform& LiveRoot,FVector& OutExit) const;
     void SyncMountTickPrerequisite();
     bool bActiveFitted=false;
+    // Chosen by the authoritative mesh/slot resolver, never sent by a client.
+    float ActiveNetSanityGain=0.f;
+    float LastIdleDuration=0.f;
     bool FindExit(const FTransform& Root,FVector& Exit,FName Kind,bool bMirror,bool bFitted,const UPrimitiveComponent* IgnoreFurniture=nullptr,bool bRequireReachableFromPawn=false) const;
     bool ExitClear(const FVector& Position) const;
     void StartRest();

@@ -432,7 +432,7 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<USkeletalMeshComponent> WanderingWatcherMesh;
 
-	UPROPERTY(VisibleAnywhere, Category = "Components")
+	UPROPERTY(Transient, VisibleAnywhere, Category = "Components")
 	TObjectPtr<UPointLightComponent> WanderingWatcherLanternLight;
 
 	bool bWanderingWatcherAppearanceApplied = false;

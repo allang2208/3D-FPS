@@ -1,0 +1,29 @@
+// Bronze is worn on the crown, oxidised in the two oil channels and the relieved returns.
+float mode=floor(UV.y);
+float2 q=float2(UV.x,frac(UV.y));
+float3 rgb=float3(.09,.05,.025);
+float3 n=float3(0.,0.,1.);
+float r=.46;
+#if PIXELSHADER && !RAYHITGROUPSHADER
+    float4 trim=Texture2DSample(TrimMap,TrimMapSampler,q);
+    rgb=trim.rgb;
+    r=trim.a;
+    n=UnpackNormalMap(Texture2DSample(TrimNormal,TrimNormalSampler,q));
+#endif
+float rain=saturate(Wet);
+float fleck=saturate(dot(rgb,float3(-1.5,3.,2.))+.14);
+float lum=dot(rgb,float3(.299,.587,.114));
+float polished=step(1.5,mode)*(1.-step(2.5,mode));
+float metal=step(.5,mode)*(1.-step(2.5,mode));
+float gravel=step(2.5,mode);
+float striae=sin(q.y*170.+n.x*4.)*.5+.5;
+float3 patina=lerp(rgb*float3(.68,.82,.77),float3(.032,.084,.074),fleck*.62);
+float3 bronze=lerp(patina,rgb*float3(1.11,1.08,.91)+float3(.051,.030,.011),polished*.82);
+bronze*=.92+.11*striae;
+float3 joint=lerp(float3(.014,.013,.011),float3(.031,.034,.024),saturate(3.*lum));
+float3 stone=lerp(float3(.036,.035,.031),float3(.108,.104,.091),saturate(3.2*lum));
+OutMetal=metal*lerp(.76-.24*fleck,.90,polished);
+OutRough=clamp(lerp(.79+r*.12,r+.081-.17*polished+.044*striae,metal)-rain*.16,.23,.92);
+OutAO=lerp(.56,.91,max(metal,gravel));
+OutNormal=normalize(float3(n.xy*lerp(.88,.51,metal),max(.24,n.z)));
+return lerp(lerp(joint,stone,gravel),bronze,metal)*(1.-rain*.21);

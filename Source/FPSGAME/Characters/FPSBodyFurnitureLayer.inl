@@ -43,6 +43,7 @@ struct FFurnitureFloorLayer : FAnimNode_Base
     FPoseLink Source;
     FBoneReference Feet[2];
     float Drop=0.f,Weight=0.f;
+    bool bRaisedCover=false;
     FFurnitureFloorLayer(){Feet[0].BoneName=TEXT("foot_l");Feet[1].BoneName=TEXT("foot_r");}
     virtual void Initialize_AnyThread(const FAnimationInitializeContext& C) override {Source.Initialize(C);}
     virtual void CacheBones_AnyThread(const FAnimationCacheBonesContext& C) override
@@ -57,7 +58,10 @@ struct FFurnitureFloorLayer : FAnimNode_Base
             if(!Foot.IsValidToEvaluate(Bones))continue;
             const auto F=Foot.GetCompactPoseIndex(Bones),K=Bones.GetParentBoneIndex(F),H=Bones.GetParentBoneIndex(K);
             FTransform Target=Pose.GetComponentSpaceTransform(F);Target.AddToTranslation(FVector(0,0,-Drop));
-            const FVector Pole=Pose.GetComponentSpaceTransform(H).GetLocation()+FVector(0,100,-25);
+            // On the raised bed thighs extend along +Y. Bend knees up away
+            // from the cloth, preserving the authored rotations at the ankles.
+            const FVector Pole=Pose.GetComponentSpaceTransform(H).GetLocation()+
+                (bRaisedCover?FVector(0,35,100):FVector(0,100,-25));
             FControls::Solve(Pose,Foot,Target,Pole,Weight);
         }
         Out.Pose=Pose.GetPose();FCSPose<FCompactPose>::ConvertComponentPosesToLocalPosesSafe(Pose,Out.Pose);

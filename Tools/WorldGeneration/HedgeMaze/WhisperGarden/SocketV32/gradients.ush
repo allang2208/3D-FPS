@@ -1,0 +1,10 @@
+// Invert the local 2x2 derivative matrix once, before branching. Both the
+// ray and the final normal follow the wedge, including at arbitrary room yaw.
+float2 wgDx=ddx(WedgeUV.xy), wgDy=ddy(WedgeUV.xy);
+float2 wgPx=ddx(p), wgPy=ddy(p);
+float wgDet=wgDx.x*wgDy.y-wgDy.x*wgDx.y;
+float wgHand=wgDet<0.?-1.:1.;
+wgT=normalize((wgPx*wgDy.y-wgPy*wgDx.y)*wgHand+float2(1e-10,0.));
+wgB=normalize((wgPy*wgDx.x-wgPx*wgDy.x)*wgHand+float2(0.,1e-10));
+float2 gx=wgDx*(.25*.958/.968);
+float2 gy=wgDy*(.25*.958/.968);

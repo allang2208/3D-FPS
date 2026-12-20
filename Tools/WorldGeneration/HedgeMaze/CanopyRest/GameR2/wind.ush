@@ -1,0 +1,8 @@
+// GWAir.xy comes from the active maze weather field. GWAir.z is gust-adjusted strength.
+// The authored petioles have a weight of zero or .04. Bake branch phase into UV3 to avoid per-component state.
+float f = saturate(Air.z) * saturate(Warp.x) * (1.-smoothstep(2900.,4300.,distance(Eye.xyz,Wpos.xyz)));
+float2 flow = Air.xy;
+float wave = dot(Wpos.xy,flow) * .013 + Wpos.z*.004;
+float branch = sin(Clock*1.76 - wave + .11*Phase.y) * .65 + sin(Clock*2.91 - wave*.61)*.35;
+float flutter = sin(Clock*5.2 + Phase.y*3.15 - wave)*.38;
+return f*float3(flow*(1.18+1.8*branch)+float2(-flow.y,flow.x)*flutter, .62*branch+.7*flutter);

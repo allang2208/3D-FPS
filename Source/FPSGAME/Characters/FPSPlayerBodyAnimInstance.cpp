@@ -1018,6 +1018,7 @@ struct FProxy : FAnimInstanceProxy
         FurnitureBlend.Alpha=RestClip?D->FurnitureWeight:0.f;
         FurnitureMirror.bEnabled=RestClip&&D->bFurnitureMirrored;
         FurnitureFloor.Weight=FurnitureBlend.Alpha;FurnitureFloor.Drop=D->FurnitureFootDrop;
+        FurnitureFloor.bRaisedCover=D->bFurnitureRaisedCover;
         UAnimSequence* SwordGrip=Clip(TEXT("Melee.Grip"));
         Set(Grip,SwordGrip,0.f,false);
         Controls.bSwordGrip=SwordGrip&&IdleClip&&SwordGrip->GetSkeleton()==IdleClip->GetSkeleton()
@@ -1357,10 +1358,15 @@ void UFPSPlayerBodyAnimInstance::NativeUpdateAnimation(float Delta)
 {
     Super::NativeUpdateAnimation(Delta);
     FurnitureClip=NAME_None;FurnitureSeconds=FurnitureWeight=FurnitureFootDrop=0.f;
-    bFurnitureMirrored=false;
+    bFurnitureMirrored=false;bFurnitureRaisedCover=false;
     if(const auto* Pawn=TryGetPawnOwner())
         if(const auto* Rest=Pawn->FindComponentByClass<UFPSFurnitureRestComponent>())
-        {Rest->AnimationSample(FurnitureClip,FurnitureSeconds,FurnitureWeight);FurnitureFootDrop=Rest->FootDrop();bFurnitureMirrored=Rest->IsPoseMirrored();}
+        {
+            Rest->AnimationSample(FurnitureClip,FurnitureSeconds,FurnitureWeight);
+            FurnitureFootDrop=Rest->FootDrop();
+            bFurnitureMirrored=Rest->IsPoseMirrored();
+            bFurnitureRaisedCover=Rest->HasRaisedCover();
+        }
     const float Dt=FMath::Max(Delta,0.f);
     CrouchAlpha=FMath::FInterpTo(CrouchAlpha,BodyState.bCrouched||BodyState.bSliding?1.f:0.f,Dt,10.f);
     const bool SpecialMove=BodyState.Motion!=EFPSBodyMotion::Ground;

@@ -1,0 +1,17 @@
+// Embedded tags vary with the depth of the fractured lip, not world orientation.
+float wear=saturate(Tag.x);
+float depth=saturate(Tag.y);
+float3 a=Texture2DSample(Trim,TrimSampler,UV*.79).rgb;
+float3 b=Texture2DSample(Trim,TrimSampler,UV*3.33+.31).rgb;
+float grain=saturate(dot(a+.48*b,float3(.55,.94,.4)));
+float vein=saturate((grain-.18)*2.7+.16*sin(UV.y*53+a.g*103));
+float wet=smoothstep(.17,.75,depth);
+float edge=smoothstep(.33,.84,wear+.29*vein);
+float3 bronze=lerp(float3(.074,.034,.012),float3(.241,.129,.050),edge);
+float patina=saturate((1.-edge)*(.35+.79*vein));
+float3 tint=lerp(bronze,float3(.023,.047,.036),patina);
+OutNormal=UnpackNormalMap(Texture2DSample(TrimN,TrimNSampler,UV*1.39));
+OutRough=.64-.27*edge+.09*vein;
+OutMetal=lerp(.31,.81,edge);
+OutAO=clamp(.94-depth*.92,.12,1.);
+return tint*(.45+grain*.66)*(1.-.87*wet);

@@ -1,4 +1,5 @@
 #include "ColdSteelSkillRules.h"
+#include "../Dungeons/HedgeThornBell.h"
 #include "../Weapons/QBZ191HeatComponent.h"
 #include "../Weapons/QBZ191Argent.h"
 #include "../Weapons/QBZ191VentComponent.h"
@@ -435,6 +436,11 @@ float ColdSteelSkills::ApplyHit(AActor* Shooter,const FHitResult& Hit,float Dama
         return 0.f;
     }
     if(Result)*Result={};
+    if(auto* Arch=Cast<AHedgeThornBell>(Hit.GetActor()))
+    {
+        if(Shooter && Shooter->HasAuthority()) Arch->Strike(Hit,Direction,Damage);
+        return 0.f;
+    }
     // Same scope used by BowArrow: defer this victim's group alarm until the
     // actual damage/death result. A surviving victim still broadcasts normally.
     // Leave an existing outer bow scope intact when this shot has no modifier.

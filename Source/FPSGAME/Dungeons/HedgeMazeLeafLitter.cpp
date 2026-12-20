@@ -179,9 +179,9 @@ void Scatter(const FJsonObject& Recipe, const FHedgeNurseryGrid& Nursery, int32 
         const FString Id(Pair.Key.ToView());
         bool bRound=false;
         Shape->TryGetBoolField(TEXT("round"),bRound);
-        const bool bBench = Id==TEXT("HISM_StoneBench");
+        const bool bBench = Id==TEXT("HISM_StoneBench") || Id==TEXT("HISM_CanopyBench");
         const bool bHero = bBench || Id==TEXT("HISM_StoneUrn") || Id==TEXT("HISM_OssuaryCryptBrazier") ||
-            Id==TEXT("HISM_CloisterFont") || Id==TEXT("CourtFountain");
+            Id==TEXT("HISM_CanopyBed") || Id==TEXT("HISM_CloisterFont") || Id==TEXT("CourtFountain");
         const double Fill = Number(*Shape,TEXT("fill"),.6);
         const auto FeetAt = [&](const FTransform& T)
         {

@@ -111,3 +111,48 @@
 ## 圣泉、墙面和天气
 
 [V39–V53 与 Clearwater 发布记录](../../Docs/Publication/HedgeGardenWater_20261217/README.md) · [墙面和门套](../../Tools/WorldGeneration/HedgeMaze/PlanA53/README.md) · [风雨响应](../../Tools/Fluids/GardenWeather/README.md)
+
+## 六庭院制作源与回退版本
+
+- [三路汇聚中庭 R3 · 游戏导出](F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/ConfluenceCourtR3/) · [接入与恢复](../../Tools/WorldGeneration/HedgeMaze/ConfluenceObelisk/GameR3/README.md) · 原始纹理及母版仍在 R2，NAS 待备份。
+- [三路汇聚中庭 · 残环方尖碑 R2](F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/ConfluenceObeliskR2/) · [风化与实体苔丛制作及恢复](../../Tools/WorldGeneration/HedgeMaze/ConfluenceObelisk/PatinaR2/README.md) · R1 保留，NAS 待备份。
+- [三路汇聚中庭 · 残环方尖碑 R1](F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/ConfluenceObeliskR1/) · [制作、恢复与轴心约定](../../Tools/WorldGeneration/HedgeMaze/ConfluenceObelisk/README.md) · 可编辑母版、4 套 4K 图集、FBX 分件及 GLB 装配。未改游戏，NAS 待备份。
+- [T7 断翼鸦庭 R2 石座与碎石](F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/BrokenWingCourtR2/) · [制作与恢复](../../Tools/WorldGeneration/HedgeMaze/BrokenWingCourt/StoneR2/README.md) · 遮蔽输入保留 R1 Raven_Split.blend。NAS 待备份。
+- [T7 断翼鸦庭 R1 制作源](F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/BrokenWingCourtR1/) · [制作与恢复](../../Tools/WorldGeneration/HedgeMaze/BrokenWingCourt/README.md) · 原始 Meshy、整鸟母版、配对断翼、石座、FBX 与 4K 贴图。NAS 待备份。
+
+[六庭院与提灯 R7 · 制作、退役与恢复](../../Docs/Publication/HedgeMazeCourtsR7/README.md)（[归档清单](F:/FPSGAMEData/ArtProduction/HedgeMaze/20261220-CourtsPublishR7/moves.jsonl) · [退役包](F:/FPSGAMEData/ArtProduction/HedgeMaze/20261220-CourtsPublishR7/retired.jsonl)）
+
+## T4 棘钟石碑广场 R1
+
+[制作与恢复](../../Tools/WorldGeneration/HedgeMaze/ThornBell/README.md) · F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/ThornBellR1/
+
+[T4 广场与铜饰 R2](../../Tools/WorldGeneration/HedgeMaze/ThornBell/README.md#t4-扩建与地面铜饰-r2) · F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/ThornBellCourtR2/
+
+## T5 低语界碑花园 R1
+
+[蒙纱界碑、承座、拼花、摩擦声与恢复](../../Tools/WorldGeneration/HedgeMaze/WhisperGarden/README.md) · F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/WhisperGardenR1/
+
+[T5 固定承座 V3.2](../../Tools/WorldGeneration/HedgeMaze/WhisperGarden/SocketV32/README.md) · F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/WhisperSocketV32/
+
+[T5 花带与低语 R3](../../Tools/WorldGeneration/HedgeMaze/WhisperGarden/Bloom/README.md) · F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/WhisperGardenR3/
+
+[T5 花墙自然攀生 R4](../../Tools/WorldGeneration/HedgeMaze/WhisperGarden/Bloom/Overgrowth/README.md) · F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/WhisperGardenR4/
+
+[T5 墙藤同源叶色 R5](../../Tools/WorldGeneration/HedgeMaze/WhisperGarden/Bloom/Overgrowth/LeafMatch/README.md) · F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/WhisperGardenR5/
+
+[T2 哭泣荆棘回廊 R1 · 制作与恢复](../../Tools/WorldGeneration/HedgeMaze/BriarCloister/README.md) · F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/BriarCloisterR1/
+
+[T2 暗红蔷薇 R2](../../Tools/WorldGeneration/HedgeMaze/BriarCloister/Damask/README.md) · F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/BriarDamaskR2/
+
+[T2 八角石盆 R3](../../Tools/WorldGeneration/HedgeMaze/BriarCloister/FontR3/README.md) · F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/BriarFontR3/
+
+[五庭院收尾 R1 · T7 承重石座与浮雕盖面分体](../../Tools/WorldGeneration/HedgeMaze/Closeout20261220/README.md) · F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/CourtCloseoutR1/
+
+
+[T8 沉眠之庭 · 古树石榻与四档树冠 Blender R1](../../Tools/WorldGeneration/HedgeMaze/CanopyRest/README.md) · F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/CanopyRestR1/
+
+[T8 沉眠之庭 · UE R2 制作源与恢复](../../Tools/WorldGeneration/HedgeMaze/CanopyRest/GameR2/README.md) · F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/CanopyGameR2/
+
+[T8 沉眠之庭 · 石凳 R3 制作源与恢复](../../Tools/WorldGeneration/HedgeMaze/CanopyRest/BenchR3/README.md) · F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/CanopyBenchR3/
+
+[T8 沉眠之庭 · 坐卧动作 R5](../../Tools/WorldGeneration/HedgeMaze/CanopyRest/RestR5/README.md) · F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/CanopyRestFitR5/

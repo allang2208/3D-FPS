@@ -1,0 +1,26 @@
+// The 4K scan carries the relief; the second UV marks the new abacus and the wet foot.
+float3 D=Texture2DSample(StoneD,StoneDSampler,UV).rgb;
+float3 N=UnpackNormalMap(Texture2DSample(StoneN,StoneNSampler,UV));
+float3 ARM=Texture2DSample(StoneARM,StoneARMSampler,UV).rgb;
+float3 p=Pos.xyz;
+float2 micro=(p.xy+float2(.727,.671)*p.z)/38.;
+float3 fine=UnpackNormalMap(Texture2DSample(DetailN,DetailNSampler,micro));
+float3 scan=Texture2DSample(DetailD,DetailDSampler,micro).rgb;
+float grit=dot(scan,float3(.299,.587,.114));
+float seat=step(.5,Tag.x);
+float foot=smoothstep(.14,.98,saturate(Tag.y));
+float rock=saturate(.28+.14*sin(.069*p.x+.045*p.z)+.23*cos(.082*p.z-.039*p.y)+.38*grit);
+float patina=smoothstep(.25,.91,ARM.b+.53*foot+.28*rock)*(1.-seat);
+float damp=saturate(.33*foot+.26*patina+Wet*(.71+.20*rock));
+float3 block=Texture2DSample(BlockD,BlockDSampler,UV*.57).rgb;
+float3 blockN=UnpackNormalMap(Texture2DSample(BlockN,BlockNSampler,UV*.57));
+float value=dot(block,float3(.299,.587,.114));
+float3 lime=lerp(D,clamp(lerp(value.xxx,block,.58)*.80+.021,.029,.28)*float3(.96,.99,1.02),seat);
+lime*=clamp(.90+.26*grit,.90,1.09)*lerp(.92,1.06,Var);
+lime=lerp(lime,lime*float3(.59,.76,.46)+float3(.003,.007,.002),.73*patina);
+lime*=1.-.25*damp;
+OutNormal=normalize(float3(lerp(N.xy*.92,blockN.xy*.78,seat)+fine.xy*.29,lerp(max(.47,N.z),1.,seat)));
+OutRough=clamp(lerp(ARM.g,.71,seat)+.055*rock-.25*damp,.32,.90);
+OutAO=lerp(ARM.r,.91,seat)*(1.-.26*foot*foot);
+OutSpec=.26+.075*damp;
+return saturate(lime);

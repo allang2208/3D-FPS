@@ -433,6 +433,12 @@ private:
 	UPROPERTY(Transient)
 	TWeakObjectPtr<AColdSteelFountain> SpawnedBossFountain;
 
+    UPROPERTY(Transient)
+    TArray<TWeakObjectPtr<class AHedgeThornBell>> ThornBells;
+
+    UPROPERTY(Transient)
+    TArray<TWeakObjectPtr<class AHedgeWhisperStele>> WhisperSteles;
+
 	UPROPERTY(Transient)
 	TWeakObjectPtr<ADungeonRandomEventNode> SpawnedHiddenPassageNode;
 

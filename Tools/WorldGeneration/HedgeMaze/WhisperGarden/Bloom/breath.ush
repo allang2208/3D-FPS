@@ -1,0 +1,28 @@
+// Bounded world-to-local ray integral. No transparent planes crossing the oracle's face.
+float3 dir=normalize(StartLocal-EyeLocal);
+float3 boxLo=float3(-1.,-32.,-32.);
+float3 boxHi=float3(143.,32.,41.);
+float3 extent=(lerp(boxLo,boxHi,step(0.,dir))-StartLocal)/(dir+1.e-6);
+float dist=max(0.,min(extent.x,min(extent.y,extent.z)));
+float t=Clock+Phase;
+float total=0.;
+#if PIXELSHADER && !RAYHITGROUPSHADER
+[loop] for(int j=0;j<20;++j)
+{
+    float3 pos=StartLocal+dir*(dist*(j+.5)/20.);
+    float x=saturate(pos.x/143.);
+    float fade=smoothstep(.0,.065,x)*(1.-smoothstep(.43,.98,x));
+    float wave=.18+.82*pow(max(.0,.5+.5*cos((t-.32-x*1.57)*.581776)),2.);
+    float3 f=Texture2DSampleLevel(Flow,FlowSampler,float2(x*.82-t*.21,pos.y*.014+pos.z*.008+.073*t),1.).rgb;
+    float2 core=pos.yz-float2(5.*sin(7.*x-2.4*t),12.*x+6.*sin(8.*x-2.1*t))*smoothstep(0.,.48,x);
+    float2 swirl=(f.rg-.5)*(4.+16.*x);
+    core-=swirl;
+    float r=1.6+7.5*smoothstep(0.,.65,x);
+    float2 strand=core+float2(cos(8.*x-2.*t),sin(8.*x-2.*t))*(r*.95);
+    float density=exp(-dot(core,core)/(r*r))+.57*exp(-dot(strand,strand)/(.25*r*r));
+    float shape=1.-smoothstep(18.,30.,max(abs(pos.y),abs(pos.z-4.)));
+    total+=wave*fade*shape*density*(.23+.98*f.b);
+}
+#endif
+OutAlpha=.52*(1.-exp(-total*dist*.0032));
+return float3(.37,1.04,.81);
