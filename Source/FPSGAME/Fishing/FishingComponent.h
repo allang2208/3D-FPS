@@ -14,6 +14,7 @@ class UFishingRodAnimInstance;
 class UVillageOilArmsMeshComponent;
 class UFPSModularOutfitComponent;
 class UFPSPlayerBodyComponent;
+class UFPSTraversalComponent;
 class UFPSFootstepAudioComponent;
 class UProductionToolComponent;
 class UFPSCombatHealthComponent;
@@ -62,6 +63,21 @@ public:
 
     /** True whenever `tool_fishing_rod` is the player's currently equipped main-hand tool. */
     bool IsRodEquipped() const;
+
+    /** Synchronously updates rod equip/unequip presentation & PreloadModularOutfit retention (called from ApplyColdSteelProfile & Tick). */
+    void RefreshEquipmentState();
+
+    /** True during the brief 0.28s 1P equip raise animation after selecting `tool_fishing_rod` (matches Staff/Tool/Bow IsSwitchingWeapon). */
+    bool IsEquipping() const;
+
+    /** True when the local player is allowed to initiate a new fishing cast/action (gates traversal, build mode, UI menus, horse, rest, knockdown, oil, potion, throwable, dodge, slide). */
+    bool CanStartFishingAction() const;
+
+    /** True when the 1P fishing rod & arms should be rendered (suppressed during build mode, horse riding, furniture rest, knockdown, oil carry, workstation, capture, or death). */
+    bool CanPresentFirstPersonRod() const;
+
+    /** True when the 3P / remote world fishing rod & world arms must be stowed (traversal/climb, horse, rest, knockdown, oil carry, workstation, throwable/2H-potion stow, death). */
+    bool IsWorldRodStowed() const;
 
     /** True while actively casting, waiting, biting, fighting, or revealing a caught fish. */
     bool IsActivelyFishing() const;
@@ -213,6 +229,7 @@ private:
     void UnmountHUD();
     void SetPhase(EFishingPhase NewPhase);
     const UFPSPlayerBodyComponent* GetCachedBodyComp() const;
+    const UFPSTraversalComponent* GetCachedTraversalComp() const;
     const UFPSFootstepAudioComponent* GetCachedFootstepComp() const;
     const UProductionToolComponent* GetCachedToolComp() const;
     const UFPSCombatHealthComponent* GetCachedHealthComp() const;
@@ -375,6 +392,7 @@ private:
     UPROPERTY(Transient) TWeakObjectPtr<UCameraComponent> OwnerCamera;
     UPROPERTY(Transient) TWeakObjectPtr<UFPSModularOutfitComponent> CachedOutfit;
     UPROPERTY(Transient) mutable TWeakObjectPtr<UFPSPlayerBodyComponent> CachedBodyComp;
+    UPROPERTY(Transient) mutable TWeakObjectPtr<UFPSTraversalComponent> CachedTraversalComp;
     UPROPERTY(Transient) mutable TWeakObjectPtr<UFPSFootstepAudioComponent> CachedFootstepComp;
     UPROPERTY(Transient) mutable TWeakObjectPtr<UProductionToolComponent> CachedToolComp;
     UPROPERTY(Transient) mutable TWeakObjectPtr<UFPSCombatHealthComponent> CachedHealthComp;
@@ -435,8 +453,13 @@ private:
     TSharedPtr<SFishingHUDWidget> HUDWidget;
     TSharedPtr<SWidget> HUDViewportRoot;
     bool bHUDMounted = false;
+    bool bWasHUDCollapsed = false;
     bool bAssetsInitialized = false;
     bool bWasRodEquipped = false;
+    bool bWasFirstPersonSuppressed = false;
+    bool bWasArmsHiddenInGame = false;
+    float EquipRaiseElapsed = -1.f;
+    static constexpr float kEquipRaiseSeconds = 0.28f;
     bool bQAPreviewMode = false;
     bool bQAStepReal1PPose = false;
 

@@ -1299,6 +1299,7 @@ void AFPSGAMECharacter::LookUp(float Value)
 void AFPSGAMECharacter::SprintPressed()
 {
     if(BipodDeployment&&BipodDeployment->BlocksMovement())return; // 架枪锁定：冲刺/疾避键无效
+    if (const auto* Fish = FindComponentByClass<UFishingComponent>(); Fish && Fish->IsMovementLockedByFishing()) return;
     if (IsMeleeSkillMovementLocked()) return;
     if (bSprintHeld) return;
     SprintPressedAt=(!IsDodging() && !IsTraversing() && Controller && !Controller->IsMoveInputIgnored())
@@ -1327,6 +1328,7 @@ void AFPSGAMECharacter::SprintReleased()
 void AFPSGAMECharacter::SlidePressed()
 {
     if(BipodDeployment&&BipodDeployment->BlocksMovement())return; // 架枪锁定：蹲/滑铲键无效
+    if (const auto* Fish = FindComponentByClass<UFishingComponent>(); Fish && Fish->IsMovementLockedByFishing()) return;
     if (IsMeleeSkillMovementLocked() || IsTraversing() || IsDodging()) return;
     if (bIsSliding) { StopSlide(false); return; }
     if (bIsCrouched) { if (CanStand()) UnCrouch(); return; }
@@ -1419,7 +1421,11 @@ void AFPSGAMECharacter::FirePressed()
     if(Bow&&Bow->IsEquipped()){ExitSprintForWeapon();Bow->SetTriggerHeld(true);Bow->BeginPrimaryAttack();return;}
     if(auto* Tools=FindComponentByClass<UProductionToolComponent>();Tools&&Tools->IsEquipped())
     {
-        if(auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&Fish->HandlePrimaryPressed()){ExitSprintForWeapon();return;}
+        if(Tools->IsFishingRodEquipped())
+        {
+            if(auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&Fish->HandlePrimaryPressed())ExitSprintForWeapon();
+            return;
+        }
         if(auto* TJ=FindComponentByClass<UFPSThunderJudgmentComponent>();TJ&&TJ->IsPrepared()){TJ->SetAimPreview(true);return;}
         ExitSprintForWeapon();Tools->BeginUse();return;
     }
@@ -2213,8 +2219,10 @@ void AFPSGAMECharacter::RefreshMovementState()
     const auto* MovementStatus=FindComponentByClass<UCombatStatusFormula>();
     const bool Exhausted=MovementStatus&&MovementStatus->ExhaustionRemaining()>0.f;
     SetAimingState(bAimHeld && !IsWeaponBusyForAim());
+    const auto* FishingMoveLock=FindComponentByClass<UFishingComponent>();
+    const bool bFishingLocked=FishingMoveLock&&FishingMoveLock->IsMovementLockedByFishing();
     const bool bMovementAiming = bIsAiming || (Bow && Bow->IsAimHeld());
-    bIsSprinting = !IsMeleeSkillMovementLocked() && !Guarding && bSprintHeld && (!StaminaProfile||StaminaProfile->CanSprint()) && !IsDodging() && GetCharacterMovement()->IsMovingOnGround() && !bIsSliding && !bIsCrouched && !bMovementAiming && (!IsWeaponFireHeld() || IsReloading()) && bForwardIntent;
+    bIsSprinting = !IsMeleeSkillMovementLocked() && !bFishingLocked && !Guarding && bSprintHeld && (!StaminaProfile||StaminaProfile->CanSprint()) && !IsDodging() && GetCharacterMovement()->IsMovingOnGround() && !bIsSliding && !bIsCrouched && !bMovementAiming && (!IsWeaponFireHeld() || IsReloading()) && bForwardIntent;
     if (!bIsSprinting && bMPAutoInputActive && bSprintHeld) bIsSprinting = true; // 测试钩子：自驾强制冲刺（绕过无法复现的输入门组合）
     if (!bPreviouslySprinting && bIsSprinting) SprintStartedAt = GetWorld()->GetTimeSeconds();
     if (bPreviouslySprinting && !bIsSprinting) StartSprintToFireLock(GetWorld()->GetTimeSeconds());
@@ -4458,6 +4466,7 @@ bool AFPSGAMECharacter::IsLeftHandBusyForCast(bool bIgnoreDoorPush) const
     if(HasOffhandPistol() && DualPistols->LeftBusy())return true;
     if(IsTraversing() || Traversal->IsWeaponRecovering() || WeaponState!=EAKMWeaponState::Idle || bAimHeld || bIsAiming || ADSProgress>UE_KINDA_SMALL_NUMBER)return true;
     if(RuneSword && RuneSword->IsBusy())return true;
+    if(const auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&(Fish->IsActivelyFishing()||Fish->IsEquipping()))return true;
     const auto* Tools=FindComponentByClass<UProductionToolComponent>();
     return Tools && Tools->IsBusy();
 }
@@ -4479,6 +4488,7 @@ FString AFPSGAMECharacter::DescribeLeftHandBusy(bool bIgnoreDoorPush) const
     if(bAimHeld||bIsAiming||ADSProgress>UE_KINDA_SMALL_NUMBER)
         On.Add(FString::Printf(TEXT("Aim(held=%d,aiming=%d,ads=%.2f)"),bAimHeld?1:0,bIsAiming?1:0,ADSProgress));
     if(RuneSword&&RuneSword->IsBusy())On.Add(TEXT("RuneSwordBusy"));
+    if(const auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&(Fish->IsActivelyFishing()||Fish->IsEquipping()))On.Add(TEXT("FishingBusy"));
     if(const auto* Tools=FindComponentByClass<UProductionToolComponent>();Tools&&Tools->IsBusy())On.Add(TEXT("ToolBusy"));
     return FString::Join(On,TEXT(","));
 }
@@ -4536,6 +4546,7 @@ void AFPSGAMECharacter::SuspendWeaponForMenu()
     // These manual action clocks must also yield before a menu pauses the world.
     // FireReleased below already settles the sword, staff and bow without firing.
     if(auto* Tool=FindComponentByClass<UProductionToolComponent>())Tool->CancelUse();
+    if(auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&Fish->IsActivelyFishing())Fish->CancelFishing(true);
     if(QuickCombatPistol)QuickCombatPistol->Cancel();
     FireReleased();AimReleased();
     // A menu owns the keyboard from here on, so the preview's key release will never arrive.
@@ -4664,7 +4675,9 @@ bool AFPSGAMECharacter::IsWeaponBusyForAim(bool bAllowInspection) const
     if(IsOffhandReloadTransition())return true;
     const bool bGunBusy=HasOffhandPistol()?DualPistols->IsReloading():
         (WeaponState!=EAKMWeaponState::Idle && !(bAllowInspection && WeaponState==EAKMWeaponState::Inspecting));
+    const auto* Fish=FindComponentByClass<UFishingComponent>();
     return IsDoorPushActive() || IsTraversing() || Traversal->IsWeaponRecovering() || (RuneSword && RuneSword->IsBusy()) ||
+        (Fish && (Fish->IsActivelyFishing() || Fish->IsEquipping())) ||
         (Staff && Staff->IsEquipped() && Staff->IsBusy()) || bGunBusy ||
         (QuickCombatPistol && QuickCombatPistol->IsOccupyingLeftHand());
 }

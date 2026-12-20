@@ -8,6 +8,9 @@
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "../Characters/FPSPlayerBodyGrip.h"
 #include "../Movement/FPSFootstepAudioComponent.h"
+#include "../Movement/FPSCharacterMovementComponent.h"
+#include "../Movement/FPSTraversalComponent.h"
+#include "../Movement/PlayerKnockdownComponent.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "../Weapons/WeaponPresentationMaterials.h"
@@ -843,7 +846,10 @@ void UFishingComponent::InitFirstPersonArmsRig()
     ArmsMeshComp->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
     ArmsMeshComp->SetVisibility(false, true);
     ArmsMeshComp->SetComponentTickEnabled(false);
-    ArmsMeshComp->ComponentTags.AddUnique(TEXT("PreloadModularOutfit"));
+    if (IsRodEquipped())
+    {
+        ArmsMeshComp->ComponentTags.AddUnique(TEXT("PreloadModularOutfit"));
+    }
     ArmsMeshComp->RegisterComponent();
 
     // Keep only arm/hand sections visible on SK_M4_BareArmsV7 (matching VillageOilCarry.cpp:628-637)
@@ -1070,6 +1076,7 @@ void UFishingComponent::PrepareWorldGrip(USkeletalMesh* BodyMesh)
 bool UFishingComponent::ShouldPoseWorldArms() const
 {
     if (!bAssetsInitialized || !WorldRodMeshComp || (!WorldRodMeshComp->IsVisible() && !(bDockView && WorldEase>.001f))) return false;
+    if (!bDockView && IsWorldRodStowed()) return false;
     return RepState.Phase != EFishingPhase::Inactive;
 }
 
@@ -1141,7 +1148,20 @@ void UFishingComponent::UpdateFirstPersonArmsIK(float Dt, const FFishingNetState
             }
         }
     }
-    if (!bShowArms || ArmRestPose.IsEmpty()) return;
+    if (!bShowArms || ArmRestPose.IsEmpty())
+    {
+        bWasArmsHiddenInGame = false;
+        return;
+    }
+    // Traversal owns the hands via bHiddenInGame on RodMeshComp & ArmsMeshComp (matching StaffWeaponComponent).
+    // Skip manual IK skinning while hidden and immediately sync ModularOutfit followers upon restore.
+    if (ArmsMeshComp->bHiddenInGame || RodMeshComp->bHiddenInGame)
+    {
+        bWasArmsHiddenInGame = true;
+        return;
+    }
+    const bool bRestoredFromTraversalHide = bWasArmsHiddenInGame;
+    bWasArmsHiddenInGame = false;
 
     // Both RodMeshComp and ArmsMeshComp share FirstPersonCamera as direct attach parent ->
     // RodMeshComp->GetRelativeTransform() is 100% exact camera space with ZERO world-roundtrip drift!
@@ -1406,6 +1426,10 @@ void UFishingComponent::UpdateFirstPersonArmsIK(float Dt, const FFishingNetState
     // bare arms), then force a bone-transform revision bump + flush every attached UFPSModularOutfitComponent
     // follower's GPU skinning buffer & bounds so sleeves/gloves update 1:1 even on same-frame transitions!
     ArmsMeshComp->CommitStationPose(ArmPose, ArmAllBones);
+    if (bRestoredFromTraversalHide && CachedOutfit.IsValid())
+    {
+        CachedOutfit->RefreshVisibilityForSource(ArmsMeshComp.Get());
+    }
     ArmsMeshComp->ForceMotionVector();
     ArmsMeshComp->MarkRenderDynamicDataDirty();
     for (const TWeakObjectPtr<USkinnedMeshComponent>& FollowerWeak : ArmsMeshComp->GetFollowerPoseComponents())
@@ -1424,7 +1448,8 @@ void UFishingComponent::UpdateRodAndLineVisuals(float Dt, const FFishingNetState
 {
     const bool bVisible = (VisState.Phase != EFishingPhase::Inactive);
     const UFPSPlayerBodyComponent* Body = GetCachedBodyComp();
-    const bool bWantsFirstPerson = bIsLocal && (OwnerCamera.IsValid() || bQAPreviewMode)
+    const bool bCanPresent1P = bIsLocal && CanPresentFirstPersonRod();
+    const bool bWantsFirstPerson = bCanPresent1P && (OwnerCamera.IsValid() || bQAPreviewMode)
         && !(Body && Body->IsThirdPersonViewEnabled()) && !bQAForceThirdPerson;
 
     if (!bVisible)
@@ -1432,12 +1457,22 @@ void UFishingComponent::UpdateRodAndLineVisuals(float Dt, const FFishingNetState
         bHasPrevRodQuat = false;
         bHasPrevRodTip = false;
         if (RodMeshComp && RodMeshComp->IsVisible()) RodMeshComp->SetVisibility(false, true);
-        if (WorldRodMeshComp && WorldRodMeshComp->IsVisible()) WorldRodMeshComp->SetVisibility(false, true);
+        if (WorldRodMeshComp)
+        {
+            if (WorldRodMeshComp->IsVisible()) WorldRodMeshComp->SetVisibility(false, true);
+            if (WorldRodMeshComp->CastShadow || WorldRodMeshComp->bCastHiddenShadow)
+            {
+                WorldRodMeshComp->SetCastShadow(false);
+                WorldRodMeshComp->bCastHiddenShadow = false;
+            }
+        }
         if (ArmsMeshComp && ArmsMeshComp->IsVisible())
         {
             ArmsMeshComp->SetVisibility(false, true);
             if (CachedOutfit.IsValid()) CachedOutfit->RefreshVisibilityForSource(ArmsMeshComp.Get());
         }
+        if (BobberMeshComp && BobberMeshComp->IsVisible()) BobberMeshComp->SetVisibility(false, true);
+        if (FishMeshComp && FishMeshComp->IsVisible()) FishMeshComp->SetVisibility(false, true);
         if (LineBatchComp) LineBatchComp->Flush();
         return;
     }
@@ -1470,7 +1505,10 @@ void UFishingComponent::UpdateRodAndLineVisuals(float Dt, const FFishingNetState
             if (StrikeJerkTimer >= 0.f) StrikeJerkTimer = (StrikeJerkTimer + Dt < 0.35f) ? (StrikeJerkTimer + Dt) : -1.f;
 
             // COD MW19-inspired multi-harmonic bamboo rod locomotion (Idle -> Walk/Jog -> Tier-1 Cross-Body Sprint -> Tier-2 High-Ready Sprint!)
-            const bool bSuppressLoco = (VisState.Phase != EFishingPhase::Ready &&
+            const bool bActionSuppressLoco = OwnerChar.IsValid() &&
+                (OwnerChar->IsTraversing() || OwnerChar->IsDodging() || OwnerChar->IsSliding()
+                    || UPlayerKnockdownComponent::IsKnockedDown(OwnerChar.Get()));
+            const bool bSuppressLoco = bActionSuppressLoco || (VisState.Phase != EFishingPhase::Ready &&
                                         !(VisState.Phase == EFishingPhase::FailRecover && PhaseElapsed > 0.84f));
             FVector WorldVel = FVector::ZeroVector;
             FRotator ViewRot = FRotator::ZeroRotator;
@@ -1505,6 +1543,27 @@ void UFishingComponent::UpdateRodAndLineVisuals(float Dt, const FFishingNetState
 
             TargetLoc += LastLocomotionSample.RodLocOffsetCm;
             TargetRot += LastLocomotionSample.RodRotOffsetDeg;
+
+            // Subtle natural 1P carry reaction during slide & dodge while holding rod in Ready stance
+            if (VisState.Phase == EFishingPhase::Ready && OwnerChar.IsValid() && !bQAPreviewMode)
+            {
+                if (OwnerChar->IsSliding())
+                {
+                    TargetLoc += FVector(-1.8f, -2.0f, -3.8f);
+                    TargetRot += FRotator(-6.5f, -3.5f, 7.5f);
+                }
+                else if (OwnerChar->IsDodging())
+                {
+                    if (const auto* FPSMove = Cast<UFPSCharacterMovementComponent>(OwnerChar->GetCharacterMovement()))
+                    {
+                        const float DW = FMath::Sin(PI * FPSMove->GetDodgeProgress());
+                        const FVector ViewRight = FRotationMatrix(FRotator(0.f, OwnerChar->GetViewRotation().Yaw, 0.f)).GetUnitAxis(EAxis::Y);
+                        const float SideSign = float(FVector::DotProduct(FPSMove->GetDodgeDirection().GetSafeNormal2D(), ViewRight));
+                        TargetLoc += FVector(-2.2f * DW, -2.6f * SideSign * DW, -3.2f * DW);
+                        TargetRot += FRotator(-4.5f * DW, -4.0f * SideSign * DW, 8.5f * SideSign * DW);
+                    }
+                }
+            }
 
             if (LastLocomotionSample.LandingImpulsePitchVel > 1.f)
             {
@@ -1722,7 +1781,24 @@ void UFishingComponent::UpdateRodAndLineVisuals(float Dt, const FFishingNetState
                 SmoothedRodLocOffset = FMath::VInterpTo(SmoothedRodLocOffset, TargetLoc, Dt, InterpSpeed);
                 SmoothedRodRotOffset = FMath::RInterpTo(SmoothedRodRotOffset, TargetRot, Dt, InterpSpeed);
             }
-            RodMeshComp->SetRelativeLocationAndRotation(SmoothedRodLocOffset, SmoothedRodRotOffset);
+            // Layer traversal stow/0.24s raise & equip draw raise cleanly in camera space without corrupting SmoothedRodLocOffset!
+            float StowWeight = 0.f;
+            if (!bQAPreviewMode)
+            {
+                if (const UFPSTraversalComponent* TraversalComp = GetCachedTraversalComp())
+                {
+                    StowWeight = FMath::Max(StowWeight, TraversalComp->GetWeaponStowWeight());
+                }
+                if (EquipRaiseElapsed >= 0.f && EquipRaiseElapsed < kEquipRaiseSeconds)
+                {
+                    const float U = FMath::Clamp(EquipRaiseElapsed / kEquipRaiseSeconds, 0.f, 1.f);
+                    const float EquipStow = (1.f - U) * (1.f - U);
+                    StowWeight = FMath::Max(StowWeight, EquipStow);
+                }
+            }
+            const FVector FinalRodLoc = SmoothedRodLocOffset + FVector(-4.5f * StowWeight, 2.0f * StowWeight, -38.0f * StowWeight);
+            const FRotator FinalRodRot = SmoothedRodRotOffset + FRotator(-16.0f * StowWeight, -6.0f * StowWeight, 4.0f * StowWeight);
+            RodMeshComp->SetRelativeLocationAndRotation(FinalRodLoc, FinalRodRot);
             RodMeshComp->SetRelativeScale3D(FVector(1.0f));
         }
     }
@@ -1784,7 +1860,7 @@ void UFishingComponent::UpdateRodAndLineVisuals(float Dt, const FFishingNetState
                 RodAnim->FeedHandleAngularVelocity(HandlePitchVelDegS, HandleYawVelDegS, Dt);
             }
         }
-        if (Comp->IsVisible() && (!bQAPreviewMode || bQAStepReal1PPose))
+        if (Comp->IsVisible() && !Comp->bHiddenInGame && (!bQAPreviewMode || bQAStepReal1PPose))
         {
             Comp->TickAnimation(Dt, false);
             Comp->RefreshBoneTransforms();
@@ -1795,10 +1871,27 @@ void UFishingComponent::UpdateRodAndLineVisuals(float Dt, const FFishingNetState
     {
         if (!bQAPreviewMode)
         {
-            AdvanceWorldRod(Dt,VisState);
-            WorldRodMeshComp->SetRelativeTransform(WorldRodTarget);
-            WorldRodMeshComp->SetOwnerNoSee(bWantsFirstPerson);
-            WorldRodMeshComp->SetVisibility(true, true);
+            const bool bStowedWorld = IsWorldRodStowed();
+            if (bStowedWorld)
+            {
+                if (WorldRodMeshComp->IsVisible()) WorldRodMeshComp->SetVisibility(false, true);
+                if (WorldRodMeshComp->CastShadow || WorldRodMeshComp->bCastHiddenShadow)
+                {
+                    WorldRodMeshComp->SetCastShadow(false);
+                    WorldRodMeshComp->bCastHiddenShadow = false;
+                }
+            }
+            else
+            {
+                AdvanceWorldRod(Dt, VisState);
+                WorldRodMeshComp->SetRelativeTransform(WorldRodTarget);
+                WorldRodMeshComp->SetOwnerNoSee(bWantsFirstPerson);
+                if (!WorldRodMeshComp->IsVisible()) WorldRodMeshComp->SetVisibility(true, true);
+                const USkeletalMeshComponent* BodyMesh = Body ? Body->GetBodyMesh() : nullptr;
+                const bool bWantShadow = !Body || (!Body->IsWorldBodyPresentationHidden() && (!BodyMesh || BodyMesh->CastShadow));
+                if (WorldRodMeshComp->CastShadow != bWantShadow) WorldRodMeshComp->SetCastShadow(bWantShadow);
+                if (WorldRodMeshComp->bCastHiddenShadow != bWantShadow) WorldRodMeshComp->bCastHiddenShadow = bWantShadow;
+            }
         }
         SyncRodAnim(WorldRodMeshComp);
     }

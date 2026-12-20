@@ -20,6 +20,7 @@
 #include "../Weapons/Kukri/KukriWeaponComponent.h"
 #include "../Weapons/PistolDualWieldComponent.h"
 #include "../Production/ProductionToolComponent.h"
+#include "../Fishing/FishingComponent.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -88,6 +89,7 @@ void UFPSPotionUseComponent::BeginPlay()
     Super::BeginPlay();AddTickPrerequisiteActor(GetOwner());
     if(auto* Bow=GetOwner()->FindComponentByClass<UBowWeaponComponent>())AddTickPrerequisiteComponent(Bow);
     if(auto* Tool=GetOwner()->FindComponentByClass<UProductionToolComponent>())AddTickPrerequisiteComponent(Tool);
+    if(auto* Fish=GetOwner()->FindComponentByClass<UFishingComponent>())AddTickPrerequisiteComponent(Fish);
     HealthMotion.Load(false);ManaMotion.Load(true);WaterMotion.Load(false,TEXT("mineral_water"));
     FoodMotion.Load(false,TEXT("baguette_bread"));
     BreadMotion.Load(false,TEXT("bread"));

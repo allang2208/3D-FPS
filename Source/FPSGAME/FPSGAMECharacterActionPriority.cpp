@@ -19,6 +19,7 @@
 #include "Weapons/RuneOrbBladesComponent.h"
 #include "Weapons/M16AstralOrreryComponent.h"
 #include "Production/ProductionToolComponent.h"
+#include "Fishing/FishingComponent.h"
 #include "Movement/FPSTraversalComponent.h"
 #include "Movement/FPSDoorPushComponent.h"
 #include "Movement/FPSCharacterMovementComponent.h"
@@ -58,7 +59,9 @@ bool AFPSGAMECharacter::IsSwitchingWeapon() const
     if(Staff && Staff->IsEquipping())return true;
     if(const auto* Kukri=FindComponentByClass<UKukriWeaponComponent>();Kukri && Kukri->IsEquipped() && Kukri->IsEquipping())return true;
     const auto* Tool=FindComponentByClass<UProductionToolComponent>();
-    return Tool && Tool->IsEquipped() && Tool->IsEquipping();
+    if(Tool && Tool->IsEquipped() && Tool->IsEquipping())return true;
+    const auto* Fish=FindComponentByClass<UFishingComponent>();
+    return Fish && Fish->IsEquipping();
 }
 
 bool AFPSGAMECharacter::CanStartQuickCombatPriority() const
@@ -66,6 +69,7 @@ bool AFPSGAMECharacter::CanStartQuickCombatPriority() const
     if(UFPSPotionUseComponent::BlocksWeaponAttack(this))return false;
     if(UFPSThrowableComponent::IsBlockingOtherHandActions(this))return false;
     if(IsOffhandReloadTransition())return false;
+    if(const auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&(Fish->IsActivelyFishing()||Fish->IsEquipping()))return false;
     if(Spellbook&&Spellbook->IsFocusActive())return false;
     if(IsDoorPushActive() || IsSwitchingWeapon() || bResolvingActionInterrupt || !IsLocallyControlled())return false;
     if(AFPSGAMEPlayerController::BlocksOngoingActions(Cast<APlayerController>(GetController())))return false;
@@ -110,6 +114,7 @@ void AFPSGAMECharacter::InterruptActionsForPriority(bool bWeaponSwitch)
         if(auto* Guard=UMeleeGuardComponent::Find(this))Guard->ClearGuard();
         if(bWeaponSwitch && RuneOrbBlades)RuneOrbBlades->EndOrbit();
         if(auto* Tool=FindComponentByClass<UProductionToolComponent>())Tool->CancelUse();
+        if(auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&Fish->IsActivelyFishing())Fish->CancelFishing(true);
         if(Traversal && IsTraversing())Traversal->Cancel();
         if(auto* Movement=Cast<UFPSCharacterMovementComponent>(GetCharacterMovement()))Movement->CancelDodge();
         if(bIsSliding)StopSlide(false);

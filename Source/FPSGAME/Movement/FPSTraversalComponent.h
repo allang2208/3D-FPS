@@ -62,6 +62,7 @@ public:
     float GetProgressRate() const {return Duration>0.f?PlaybackRate/Duration:0.f;}
     UFUNCTION(BlueprintPure, Category="FPS|Traversal") bool IsCameraRecovering() const { return bReturningCamera; }
     bool IsWeaponRecovering() const { return bReturningWeapon; }
+    float GetWeaponStowWeight() const { return (bTraversing || bReturningWeapon) ? WeaponStowWeight : 0.f; }
     float GetPresentationProgress() const { return Duration>0.f?FMath::Clamp(Elapsed/Duration,0.f,1.f):0.f; }
     float GetContactFraction() const { return Duration>0.f?Contact/Duration:0.f; }
     float GetReleaseFraction() const { return Duration>0.f?Release/Duration:1.f; }

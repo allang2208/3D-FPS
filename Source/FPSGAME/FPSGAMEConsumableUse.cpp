@@ -14,6 +14,7 @@
 #include "Weapons/PistolDualWieldComponent.h"
 #include "Items/FPSPotionUseComponent.h"
 #include "Production/ProductionToolComponent.h"
+#include "Fishing/FishingComponent.h"
 
 bool AFPSGAMECharacter::CanBeginConsumableUse() const
 {
@@ -32,7 +33,15 @@ bool AFPSGAMECharacter::CanBeginConsumableUse() const
     // and a menu-hidden staff must not lock a sword, tool or empty hand.
     if(RuneSword && RuneSword->IsEquipped())return RuneSword->CanReleaseSupportHand();
     if(const auto* Blade=FindComponentByClass<UKukriWeaponComponent>();Blade&&Blade->IsEquipped())return !Blade->IsBusy();
-    if(const auto* Tool=FindComponentByClass<UProductionToolComponent>();Tool && Tool->IsEquipped())return !Tool->IsBusy();
+    if(const auto* Tool=FindComponentByClass<UProductionToolComponent>();Tool && Tool->IsEquipped())
+    {
+        if(Tool->IsFishingRodEquipped())
+        {
+            const auto* Fish=FindComponentByClass<UFishingComponent>();
+            return !(Fish&&(Fish->IsActivelyFishing()||Fish->IsEquipping()));
+        }
+        return !Tool->IsBusy();
+    }
     if(Bow && Bow->IsEquipped())
     {
         if(Bow->CastTransfer()>0.f)return false; // complete the previous hand's recovery first
@@ -63,6 +72,7 @@ void AFPSGAMECharacter::PrepareForConsumableUse()
     if(RuneSword && RuneSword->IsEquipped() && (RuneSword->IsBusy() || RuneSword->IsInspecting()))
         RuneSword->CancelAction(); // eligibility admitted only guard/return/inspect
     if(Bow && Bow->IsEquipped()&&!Bow->BeginCastHandoff())Bow->CancelAction(); // shared support transfer; retain the nocked arrow
+    if(auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&Fish->IsActivelyFishing())Fish->CancelFishing(true);
 }
 
 USkeletalMeshComponent* AFPSGAMECharacter::ConsumableHands() const

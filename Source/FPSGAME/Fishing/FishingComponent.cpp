@@ -4,11 +4,22 @@
 #include "FishingHUDWidget.h"
 #include "FishingRodAnimInstance.h"
 #include "../FPSGAMECharacter.h"
+#include "../FPSGAMEPlayerController.h"
 #include "../FPSWeatherManager.h"
+#include "../Building/VoxelBuildComponent.h"
+#include "../Items/FPSPotionUseComponent.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
+#include "../Monsters/BoundCongregateCaptureComponent.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
+#include "../Movement/FPSFurnitureRestComponent.h"
+#include "../Movement/FPSTraversalComponent.h"
+#include "../Movement/HorseRiderComponent.h"
+#include "../Movement/PlayerKnockdownComponent.h"
 #include "../Production/ProductionToolComponent.h"
+#include "../Weapons/Throwables/FPSThrowableComponent.h"
+#include "../WorldGeneration/VillageOilCarry.h"
+#include "../Characters/FPSPlayerBodyPoses.h"
 #include "../UI/ColdSteelHUDWidget.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../WorldGeneration/FluidPresentationSubsystem.h"
@@ -151,6 +162,16 @@ const UFPSPlayerBodyComponent* UFishingComponent::GetCachedBodyComp() const
     return CachedBodyComp.Get();
 }
 
+const UFPSTraversalComponent* UFishingComponent::GetCachedTraversalComp() const
+{
+    if (CachedTraversalComp.IsValid()) return CachedTraversalComp.Get();
+    if (const AFPSGAMECharacter* Char = OwnerChar.Get())
+    {
+        CachedTraversalComp = Char->FindComponentByClass<UFPSTraversalComponent>();
+    }
+    return CachedTraversalComp.Get();
+}
+
 const UFPSFootstepAudioComponent* UFishingComponent::GetCachedFootstepComp() const
 {
     if (CachedFootstepComp.IsValid()) return CachedFootstepComp.Get();
@@ -191,8 +212,9 @@ void UFishingComponent::BeginPlay()
         OwnerCamera = OwnerChar->FirstPersonCamera
             ? OwnerChar->FirstPersonCamera.Get()
             : OwnerChar->FindComponentByClass<UCameraComponent>();
-        CachedBodyComp     = OwnerChar->FindComponentByClass<UFPSPlayerBodyComponent>();
-        CachedFootstepComp = OwnerChar->FindComponentByClass<UFPSFootstepAudioComponent>();
+        CachedBodyComp      = OwnerChar->FindComponentByClass<UFPSPlayerBodyComponent>();
+        CachedTraversalComp = OwnerChar->FindComponentByClass<UFPSTraversalComponent>();
+        CachedFootstepComp  = OwnerChar->FindComponentByClass<UFPSFootstepAudioComponent>();
         CachedToolComp     = OwnerChar->FindComponentByClass<UProductionToolComponent>();
         CachedHealthComp   = OwnerChar->FindComponentByClass<UFPSCombatHealthComponent>();
         AddTickPrerequisiteActor(OwnerChar.Get());
@@ -220,6 +242,139 @@ bool UFishingComponent::IsRodEquipped() const
     if (bQAPreviewMode) return true;
     const UProductionToolComponent* Tool = GetCachedToolComp();
     return Tool && Tool->IsFishingRodEquipped();
+}
+
+bool UFishingComponent::IsEquipping() const
+{
+    return !bQAPreviewMode && IsRodEquipped() && EquipRaiseElapsed >= 0.f && EquipRaiseElapsed < kEquipRaiseSeconds;
+}
+
+bool UFishingComponent::CanPresentFirstPersonRod() const
+{
+    if (bQAPreviewMode) return true;
+    const AFPSGAMECharacter* Char = OwnerChar.Get();
+    if (!Char || !Char->IsLocallyControlled() || !IsRodEquipped()) return false;
+    if (const UFPSCombatHealthComponent* Health = GetCachedHealthComp(); Health && Health->IsDead()) return false;
+    if (UPlayerKnockdownComponent::IsKnockedDown(Char)) return false;
+    if (UHorseRiderComponent::IsSeated(Char) || UHorseRiderComponent::UsesSaddleHands(Char)) return false;
+    if (UFPSFurnitureRestComponent::IsResting(Char)) return false;
+    if (UVillageOilCarry::IsBlockingWeaponActions(Char)) return false;
+    if (UBoundCongregateCaptureComponent::IsCaptured(Char)) return false;
+    if (const UFPSPlayerBodyComponent* Body = GetCachedBodyComp(); Body && (Body->IsWorkstationIdle() || Body->CurrentBodyState().Action == EFPSBodyAction::Dead)) return false;
+    const APlayerController* PC = Cast<APlayerController>(Char->GetController());
+    if (!PC) return false;
+    if (const UVoxelBuildComponent* Building = PC->FindComponentByClass<UVoxelBuildComponent>(); Building && Building->IsBuilding() && !Building->IsPanelOpen()) return false;
+    return true;
+}
+
+bool UFishingComponent::CanStartFishingAction() const
+{
+    if (bQAPreviewMode) return true;
+    if (!CanPresentFirstPersonRod() || IsEquipping()) return false;
+    const AFPSGAMECharacter* Char = OwnerChar.Get();
+    if (!Char) return false;
+    const UFPSTraversalComponent* TraversalComp = GetCachedTraversalComp();
+    if (Char->IsTraversing() || (TraversalComp && TraversalComp->IsWeaponRecovering())) return false;
+    if (Char->IsDodging() || Char->IsSliding() || Char->IsSwitchingWeapon() || Char->IsResolvingActionInterrupt()) return false;
+    if (Char->IsCastBlockingLeftHandAction() || Char->IsSpellGestureBlocking() || Char->IsDoorPushActive()) return false;
+    if (Char->IsAmmoWheelOpen()) return false;
+    if (UFPSPotionUseComponent::BlocksWeaponAttack(Char)) return false;
+    if (UFPSThrowableComponent::BlocksWeaponAttack(Char)) return false;
+    const APlayerController* PC = Cast<APlayerController>(Char->GetController());
+    if (!PC || AFPSGAMEPlayerController::BlocksOngoingActions(PC)) return false;
+    if (const UVoxelBuildComponent* Building = PC->FindComponentByClass<UVoxelBuildComponent>(); Building && Building->IsBuilding()) return false;
+    return true;
+}
+
+bool UFishingComponent::IsWorldRodStowed() const
+{
+    if (bQAPreviewMode || bDockView) return false;
+    const AFPSGAMECharacter* Char = OwnerChar.Get();
+    if (!Char) return false;
+    if (const UFPSCombatHealthComponent* Health = GetCachedHealthComp(); Health && Health->IsDead()) return true;
+    if (Char->IsTraversing()) return true;
+    if (UPlayerKnockdownComponent::IsKnockedDown(Char)) return true;
+    if (UFPSFurnitureRestComponent::IsResting(Char)) return true;
+    if (UHorseRiderComponent::IsSeated(Char) || UHorseRiderComponent::UsesSaddleHands(Char)) return true;
+    if (UVillageOilCarry::IsBlockingWeaponActions(Char)) return true;
+    if (UFPSThrowableComponent::IsStowingEquipment(Char)) return true;
+    if (UBoundCongregateCaptureComponent::IsCaptured(Char)) return true;
+    if (const UFPSPlayerBodyComponent* Body = GetCachedBodyComp())
+    {
+        if (Body->IsWorldBodyPresentationHidden() || Body->IsWorkstationIdle()) return true;
+        const FFPSBodyState& BS = Body->CurrentBodyState();
+        if (BS.Action == EFPSBodyAction::Dead || FPSBodyPoses::Traversing(BS.Motion)) return true;
+        if (BS.Action == EFPSBodyAction::Consume && BS.bConsumeWeaponsHidden) return true;
+    }
+    if (const UFPSPotionUseComponent* Potion = Char->FindComponentByClass<UFPSPotionUseComponent>();
+        Potion && Potion->IsActive() && Potion->IsTwoHanded() && Potion->IsOffhandWeaponHidden())
+    {
+        return true;
+    }
+    return false;
+}
+
+void UFishingComponent::RefreshEquipmentState()
+{
+    if (bQAPreviewMode || IsDedicatedServerNoVisuals(GetWorld())) return;
+    AFPSGAMECharacter* Char = OwnerChar.Get();
+    if (!Char || !Char->IsLocallyControlled()) return;
+
+    const bool bEquipped = IsRodEquipped();
+    if (bEquipped == bWasRodEquipped) return;
+    bWasRodEquipped = bEquipped;
+
+    if (bEquipped)
+    {
+        EnsureVisualsInitialized();
+        if (ArmsMeshComp)
+        {
+            // Keep sleeves/gloves resident across traversal's temporary bHiddenInGame window (matches StaffWeaponComponent).
+            ArmsMeshComp->ComponentTags.AddUnique(TEXT("PreloadModularOutfit"));
+            if (!Char->IsTraversing()) ArmsMeshComp->SetHiddenInGame(false);
+        }
+        if (RodMeshComp && !Char->IsTraversing())
+        {
+            RodMeshComp->SetHiddenInGame(false);
+        }
+        if (CachedOutfit.IsValid())
+        {
+            CachedOutfit->RefreshSources(false);
+        }
+        EquipRaiseElapsed = 0.f;
+        bWasFirstPersonSuppressed = false;
+        bWasArmsHiddenInGame = false;
+        MountHUD();
+        PlayCastWhooshAudio(1.24f, 0.34f, false);
+        PlayReelClickAudio(0.32f, 1.05f, false);
+        SetPhase(EFishingPhase::Ready);
+    }
+    else
+    {
+        CancelFishing(true);
+        StopReelAudio(true);
+        SetPhase(EFishingPhase::Inactive);
+        UnmountHUD();
+        EquipRaiseElapsed = -1.f;
+        bWasFirstPersonSuppressed = false;
+        bWasArmsHiddenInGame = false;
+        if (RodMeshComp) RodMeshComp->SetVisibility(false, true);
+        if (WorldRodMeshComp)
+        {
+            WorldRodMeshComp->SetVisibility(false, true);
+            WorldRodMeshComp->SetCastShadow(false);
+            WorldRodMeshComp->bCastHiddenShadow = false;
+        }
+        if (ArmsMeshComp)
+        {
+            ArmsMeshComp->SetVisibility(false, true);
+            ArmsMeshComp->ComponentTags.Remove(TEXT("PreloadModularOutfit"));
+            if (CachedOutfit.IsValid()) CachedOutfit->RefreshVisibilityForSource(ArmsMeshComp.Get());
+        }
+        if (BobberMeshComp) BobberMeshComp->SetVisibility(false, true);
+        if (FishMeshComp) FishMeshComp->SetVisibility(false, true);
+        if (LineBatchComp) LineBatchComp->Flush();
+    }
 }
 
 bool UFishingComponent::IsActivelyFishing() const
@@ -415,11 +570,12 @@ bool UFishingComponent::TraceAimWaterPoint(float DistanceCm, FWaterSampleResult&
 bool UFishingComponent::HandlePrimaryPressed()
 {
     if (!IsRodEquipped()) return false;
-    bPrimaryHeld = true;
 
     switch (Phase)
     {
     case EFishingPhase::Ready:
+        if (!CanStartFishingAction()) return false;
+        bPrimaryHeld = true;
         CastCharge01 = 0.08f;
         CastDistanceCm = FMath::Lerp(kMinCastDistCm, kMaxCastDistCm, CastCharge01);
         PlayReelClickAudio(0.38f, 1.08f, false); // Soft brass bail-release click on cast charge start
@@ -427,6 +583,8 @@ bool UFishingComponent::HandlePrimaryPressed()
         return true;
 
     case EFishingPhase::WaitingBite:
+        if (!CanPresentFirstPersonRod() || (OwnerChar.IsValid() && OwnerChar->IsTraversing())) return false;
+        bPrimaryHeld = true;
         // Light tap LMB: crisp subtle angler wrist-flick + bamboo tip snap + synchronized bobber ripple!
         if (TwitchLureCooldown <= 0.f)
         {
@@ -449,25 +607,31 @@ bool UFishingComponent::HandlePrimaryPressed()
 
     case EFishingPhase::FailRecover:
         // Allow snappy new cast once retrieve settle tuck is nearly complete!
-        if (PhaseElapsed >= RetrieveDuration * 0.78f)
+        if (PhaseElapsed >= RetrieveDuration * 0.78f && CanStartFishingAction())
         {
+            bPrimaryHeld = true;
             CastCharge01 = 0.08f;
             CastDistanceCm = FMath::Lerp(kMinCastDistCm, kMaxCastDistCm, CastCharge01);
             PlayReelClickAudio(0.38f, 1.08f, false);
             SetPhase(EFishingPhase::ChargingCast);
+            return true;
         }
-        return true;
+        return false;
 
     case EFishingPhase::BiteWindow:
+        if (!CanPresentFirstPersonRod() || (OwnerChar.IsValid() && OwnerChar->IsTraversing())) return false;
+        bPrimaryHeld = true;
         CommitStrikeSuccess(PhaseElapsed <= kGoldenStrikeSec);
         return true;
 
     case EFishingPhase::Fighting:
+        if (!CanPresentFirstPersonRod() || (OwnerChar.IsValid() && OwnerChar->IsTraversing())) return false;
+        bPrimaryHeld = true;
         // Reeling in while held; tension rises dynamically in UpdateFighting!
         return true;
 
     default:
-        return true;
+        return false;
     }
 }
 
@@ -495,6 +659,11 @@ bool UFishingComponent::HandlePrimaryReleased()
 bool UFishingComponent::HandleSecondaryPressed()
 {
     if (!IsRodEquipped()) return false;
+    if (Phase == EFishingPhase::Ready || Phase == EFishingPhase::FailRecover || Phase == EFishingPhase::Inactive)
+    {
+        return true;
+    }
+    if (!CanPresentFirstPersonRod() || (OwnerChar.IsValid() && OwnerChar->IsTraversing())) return false;
     bSecondaryHeld = true;
 
     if (Phase == EFishingPhase::ChargingCast)
@@ -636,37 +805,9 @@ void UFishingComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAct
         return;
     }
 
-    const bool bEquipped = IsRodEquipped();
-    if (bEquipped != bWasRodEquipped)
-    {
-        bWasRodEquipped = bEquipped;
-        if (bEquipped)
-        {
-            EnsureVisualsInitialized();
-            MountHUD();
-            PlayCastWhooshAudio(1.24f, 0.34f, false);
-            PlayReelClickAudio(0.32f, 1.05f, false);
-            SetPhase(EFishingPhase::Ready);
-        }
-        else
-        {
-            CancelFishing(false);
-            StopReelAudio(false);
-            SetPhase(EFishingPhase::Inactive);
-            UnmountHUD();
-            if (RodMeshComp) RodMeshComp->SetVisibility(false, true);
-            if (WorldRodMeshComp) WorldRodMeshComp->SetVisibility(false, true);
-            if (ArmsMeshComp)
-            {
-                ArmsMeshComp->SetVisibility(false, true);
-                if (CachedOutfit.IsValid()) CachedOutfit->RefreshVisibilityForSource(ArmsMeshComp.Get());
-            }
-            if (BobberMeshComp) BobberMeshComp->SetVisibility(false, true);
-            if (FishMeshComp) FishMeshComp->SetVisibility(false, true);
-        }
-    }
+    RefreshEquipmentState();
 
-    if (!bEquipped && CatchCardTimer <= 0.f && CalloutTimer <= 0.f)
+    if (!IsRodEquipped() && CatchCardTimer <= 0.f && CalloutTimer <= 0.f)
     {
         return;
     }
@@ -676,32 +817,61 @@ void UFishingComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAct
 
 void UFishingComponent::TickLocalFishing(float Dt)
 {
-    if (!bQAPreviewMode)
+    AFPSGAMECharacter* Char = OwnerChar.Get();
+    const APlayerController* PC = Char ? Cast<APlayerController>(Char->GetController()) : nullptr;
+    const bool bBuilding = PC && PC->FindComponentByClass<UVoxelBuildComponent>() && PC->FindComponentByClass<UVoxelBuildComponent>()->IsBuilding();
+    const bool bPresent1P = CanPresentFirstPersonRod();
+
+    if (!bQAPreviewMode && Char)
     {
-        if (const UFPSCombatHealthComponent* Health = GetCachedHealthComp(); Health && Health->IsDead())
+        if (EquipRaiseElapsed >= 0.f)
         {
-            if (IsActivelyFishing())
-            {
-                CancelFishing(true);
-            }
-            return;
+            EquipRaiseElapsed += Dt;
+            if (EquipRaiseElapsed >= kEquipRaiseSeconds) EquipRaiseElapsed = -1.f;
+        }
+
+        const bool bHardInterrupt = !bPresent1P
+            || Char->IsTraversing()
+            || Char->IsDodging()
+            || Char->IsSliding()
+            || bBuilding
+            || AFPSGAMEPlayerController::BlocksActionContinuation(PC)
+            || UFPSPotionUseComponent::BlocksWeaponAttack(Char)
+            || UFPSThrowableComponent::BlocksWeaponAttack(Char);
+        if (bHardInterrupt && IsActivelyFishing())
+        {
+            CancelFishing(true);
+        }
+
+        if (!bPresent1P)
+        {
+            bWasFirstPersonSuppressed = true;
+        }
+        else if (bWasFirstPersonSuppressed)
+        {
+            bWasFirstPersonSuppressed = false;
+            if (EquipRaiseElapsed < 0.f) EquipRaiseElapsed = 0.f;
         }
     }
+
     PhaseElapsed += Dt;
     if (CalloutTimer > 0.f) CalloutTimer = FMath::Max(0.f, CalloutTimer - Dt);
     if (CatchCardTimer > 0.f) CatchCardTimer = FMath::Max(0.f, CatchCardTimer - Dt);
 
-    switch (Phase)
+    if (bPresent1P || bQAPreviewMode)
     {
-    case EFishingPhase::Ready:        UpdateReadyAim(Dt); break;
-    case EFishingPhase::ChargingCast: UpdateChargingCast(Dt); break;
-    case EFishingPhase::Casting:      UpdateCastingFlight(Dt); break;
-    case EFishingPhase::WaitingBite:  UpdateWaitingBite(Dt); break;
-    case EFishingPhase::BiteWindow:   UpdateBiteWindow(Dt); break;
-    case EFishingPhase::Fighting:     UpdateFighting(Dt); break;
-    case EFishingPhase::CatchReveal:  UpdateCatchReveal(Dt); break;
-    case EFishingPhase::FailRecover:  UpdateFailRecover(Dt); break;
-    default: break;
+        switch (Phase)
+        {
+        case EFishingPhase::Ready:        UpdateReadyAim(Dt); break;
+        case EFishingPhase::ChargingCast: UpdateChargingCast(Dt); break;
+        case EFishingPhase::Casting:      UpdateCastingFlight(Dt); break;
+        case EFishingPhase::WaitingBite:  UpdateWaitingBite(Dt); break;
+        case EFishingPhase::BiteWindow:   UpdateBiteWindow(Dt); break;
+        case EFishingPhase::Fighting:     UpdateFighting(Dt); break;
+        case EFishingPhase::CatchReveal:  UpdateCatchReveal(Dt); break;
+        case EFishingPhase::FailRecover:  UpdateFailRecover(Dt); break;
+        default: break;
+        }
     }
 
     // Build live visual snapshot & drive 12-bone skeletal rod + catenary 3D line + 7-anim fish!
@@ -768,7 +938,23 @@ void UFishingComponent::TickLocalFishing(float Dt)
 
     if (HUDWidget.IsValid())
     {
-        HUDWidget->UpdateState(HudState, TotalClock);
+        const UFPSTraversalComponent* TraversalComp = GetCachedTraversalComp();
+        const bool bHideHUD = !bQAPreviewMode && (!bPresent1P
+            || (Char && (Char->IsTraversing()
+                || (TraversalComp && TraversalComp->IsWeaponRecovering())
+                || UFPSPotionUseComponent::BlocksWeaponAttack(Char)
+                || UFPSThrowableComponent::IsStowingEquipment(Char)))
+            || bBuilding
+            || AFPSGAMEPlayerController::BlocksOngoingActions(PC));
+        if (bHideHUD != bWasHUDCollapsed)
+        {
+            bWasHUDCollapsed = bHideHUD;
+            HUDWidget->SetVisibility(bHideHUD ? EVisibility::Collapsed : EVisibility::HitTestInvisible);
+        }
+        if (!bHideHUD)
+        {
+            HUDWidget->UpdateState(HudState, TotalClock);
+        }
     }
 }
 
@@ -2045,8 +2231,16 @@ bool UFishingComponent::CanFishOnServer() const
 {
     auto* Char=OwnerChar.Get();
     if (!Char || !Char->HasAuthority() || !Char->IsPlayerControlled() || Char->IsTraversing()) return false;
+    if (Char->IsDodging() || Char->IsSliding()) return false;
+    if (UPlayerKnockdownComponent::IsKnockedDown(Char)) return false;
+    if (UFPSFurnitureRestComponent::IsResting(Char)) return false;
+    if (UHorseRiderComponent::IsSeated(Char) || UHorseRiderComponent::UsesSaddleHands(Char)) return false;
+    if (UVillageOilCarry::IsBlockingWeaponActions(Char)) return false;
+    if (UBoundCongregateCaptureComponent::IsCaptured(Char)) return false;
     const auto* Health = GetCachedHealthComp();
     if (Health && Health->IsDead()) return false;
+    const auto* Body = GetCachedBodyComp();
+    if (Body && (Body->IsWorkstationIdle() || Body->CurrentBodyState().Action == EFPSBodyAction::Dead)) return false;
     const auto* Model=ColdSteelAuthority::ForPawn(Char);
     const auto* Rod=Model ? Model->ActiveProductionTool() : nullptr;
     return Rod && Rod->Definition==TEXT("tool_fishing_rod");
@@ -2067,7 +2261,16 @@ void UFishingComponent::ServerBeginFishingCast_Implementation(uint32 Id, FVector
     // Natural 3-tier random wait time distribution (8.0s ~ 34.0s, NEVER instant bite on splashdown!)
     // 22% active cruising bite (8.0-13.5s) | 53% calm lake soak (14.0-23.0s) | 25% patient trophy wait (24.0-34.0s)
     const float Rain = SampleWeatherRainIntensity();
-    const float ChartBonus = 0.f;
+    float ChartBonus=0.f;
+    // Resolve the replicated shared rank once per splash, never per aim trace or from the resident's visual loop.
+    if (Sample.bEmeraldLake && Sample.DepthCm>=240.f)
+        for (TActorIterator<ATemperateHillsWorld> It(GetWorld());It;++It)
+            if (It->IsForestVillage())
+            {
+                if (It->IsFishingCabinRepaired())
+                    ChartBonus=VillageOutpostUpgrades::FishingKingBonus(It->GetOutpostUpgradeRanksExt());
+                break;
+            }
     const uint8 Species = FishingCatalog::RollSpeciesIndex(Sample.DepthCm, Sample.SpeedCmS, Rain, Rng, ChartBonus);
     const FFishSpeciesSpec& Spec = FishingCatalog::GetSpecies(Species);
     const float Length = Rng.FRandRange(Spec.MinLengthCm, Spec.MaxLengthCm);
@@ -2203,6 +2406,8 @@ void UFishingComponent::MountHUD()
         ];
     GEngine->GameViewport->AddViewportWidgetContent(HUDViewportRoot.ToSharedRef(), 18);
     bHUDMounted = true;
+    bWasHUDCollapsed = false;
+    if (HUDWidget.IsValid()) HUDWidget->SetVisibility(EVisibility::HitTestInvisible);
 }
 
 void UFishingComponent::UnmountHUD()
@@ -2214,6 +2419,7 @@ void UFishingComponent::UnmountHUD()
     }
     HUDViewportRoot.Reset();
     bHUDMounted = false;
+    bWasHUDCollapsed = false;
 }
 
 void UFishingComponent::GetCameraMotion(FVector& OutLocOffset, FRotator& OutRotOffset) const

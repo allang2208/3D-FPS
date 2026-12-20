@@ -23,6 +23,7 @@
 #include "../Skills/FPSSanctuaryDomainComponent.h"
 #include "../Skills/FPSLightningHasteComponent.h"
 #include "../Weapons/RuneSwordComponent.h"
+#include "../Fishing/FishingComponent.h"
 #include "../Weapons/MeleeGuardComponent.h"
 #include "../Weapons/TangDaoGuardComponent.h"
 #include "../Weapons/PanChiGuardComponent.h"
@@ -49,6 +50,7 @@ bool AFPSGAMECharacter::TryDodgeInDirection(const FVector& Direction)
 {
     if(Direction.ContainsNaN()||Direction.GetSafeNormal2D().IsNearlyZero())return false;
     if(IsMeleeSkillMovementLocked())return false;
+    if(const auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&Fish->IsMovementLockedByFishing())return false;
     if(const auto* Guard=UMeleeGuardComponent::Find(this);Guard&&Guard->IsGuarding())return false;
     auto* Movement=Cast<UFPSCharacterMovementComponent>(GetCharacterMovement());
     const auto* PC=Cast<APlayerController>(Controller);

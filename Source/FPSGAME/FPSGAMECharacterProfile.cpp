@@ -37,6 +37,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Weapons/PistolDualWieldComponent.h"
 #include "Production/ProductionToolComponent.h"
+#include "Fishing/FishingComponent.h"
 #include "Weapons/RuneSwordComponent.h"
 #include "Weapons/MeleeGuardComponent.h"
 #include "Weapons/TangDaoGuardComponent.h"
@@ -334,6 +335,7 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
     // 左手单持改由双持组件的左手网格呈现，主手视模既不显示也不镜像。
     SetViewmodelMirrored(false);
     if(auto* Tools=FindComponentByClass<UProductionToolComponent>())Tools->RefreshHeldTool();
+    if(auto* Fish=FindComponentByClass<UFishingComponent>())Fish->RefreshEquipmentState();
     if(RuneSword)RuneSword->RefreshEquipment(Profile);
     // 弓走自己的视模：主手槽不是弓就收起，避免换枪后弓还挂在相机上。
     if(Bow)Bow->RefreshEquipment(Profile);

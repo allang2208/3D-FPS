@@ -8,6 +8,7 @@
 #include "../../Combat/FPSAttackQuery.h"
 #include "../../Combat/RangedAttackQuery.h"
 #include "../../Items/FPSPotionUseComponent.h"
+#include "../../Fishing/FishingComponent.h"
 #include "../../Monsters/FPSCombatHealthComponent.h"
 #include "../../Monsters/MonsterCombatComponent.h"
 #include "../../Movement/HorseRiderComponent.h"
@@ -381,6 +382,10 @@ void UFPSThrowableComponent::BeginPlay()
 {
 	Super::BeginPlay();
 	AddTickPrerequisiteActor(GetOwner());
+	if (auto* Fish = GetOwner()->FindComponentByClass<UFishingComponent>())
+	{
+		AddTickPrerequisiteComponent(Fish);
+	}
 
 	// Dedicated server only handles authority reservation, inventory consumption & projectile spawn — zero visual assets!
 	if (GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer())
@@ -724,6 +729,7 @@ bool UFPSThrowableComponent::CanStartThrowableAction(bool bCloseInventoryIfOpen)
 	if (!Health || Health->IsDead()) return false;
 	if (Player->IsTraversing() || Player->IsDodging() || Player->IsSliding()) return false;
 	if (UFPSPotionUseComponent::BlocksWeaponAttack(Player)) return false;
+	if (const auto* Fish = Player->FindComponentByClass<UFishingComponent>(); Fish && (Fish->IsActivelyFishing() || Fish->IsEquipping())) return false;
 
 	if (auto* PC = Cast<AFPSGAMEPlayerController>(Player->GetController()))
 	{

@@ -5,6 +5,7 @@
 #include "../FPSGAMECharacter.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "../Weapons/Staff/StaffWeaponComponent.h"
+#include "../Fishing/FishingComponent.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "Animation/AnimSequence.h"
 #include "Camera/CameraComponent.h"
@@ -75,6 +76,14 @@ void UFPSTraversalComponent::SetWeaponHiddenForTraversal(bool bHidden)
             // hand-ownership window and original-state restoration.
             HideTree(C->Staff->AssemblyRoot());
             HideTree(C->Staff->ArmsMesh());
+        }
+        if (auto* Fishing = C->FindComponentByClass<UFishingComponent>())
+        {
+            // Fishing rod and its ModularOutfit-compatible 1P arms are also
+            // direct camera children outside AKMViewmodel; hide them together
+            // with their sleeve/glove followers on the exact traversal clock.
+            HideTree(Fishing->GetRodMeshComponent());
+            HideTree(Fishing->GetFirstPersonArmsComponent());
         }
         return;
     }

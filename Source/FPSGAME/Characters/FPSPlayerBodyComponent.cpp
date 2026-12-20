@@ -29,6 +29,7 @@
 #include "../Weapons/Kukri/KukriWeaponComponent.h"
 #include "../Weapons/PistolDualWieldComponent.h"
 #include "../Production/ProductionToolComponent.h"
+#include "../Fishing/FishingComponent.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "Animation/AnimSequence.h"
@@ -275,6 +276,7 @@ void UFPSPlayerBodyComponent::BeginPlay()
     if(auto* Bow=Character->FindComponentByClass<UBowWeaponComponent>())AddTickPrerequisiteComponent(Bow);
     if(auto* Staff=Character->FindComponentByClass<UStaffWeaponComponent>())AddTickPrerequisiteComponent(Staff);
     if(auto* Tool=Character->FindComponentByClass<UProductionToolComponent>())AddTickPrerequisiteComponent(Tool);
+    if(auto* Fish=Character->FindComponentByClass<UFishingComponent>())AddTickPrerequisiteComponent(Fish);
     if(auto* Dual=Character->DualPistols.Get())AddTickPrerequisiteComponent(Dual);
     if(auto* Potion=Character->FindComponentByClass<UFPSPotionUseComponent>())AddTickPrerequisiteComponent(Potion);
     if(auto* Hands=Character->FindComponentByClass<UFPSUnarmedIdleComponent>())AddTickPrerequisiteComponent(Hands);
