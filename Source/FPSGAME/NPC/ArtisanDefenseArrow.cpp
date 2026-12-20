@@ -1,4 +1,5 @@
 #include "ArtisanDefenseArrow.h"
+#include "../Monsters/ShadowPlate.h"
 #include "../Combat/MonsterToughnessTypes.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "../Weapons/FPSMeleeLightningComponent.h"
@@ -70,6 +71,11 @@ void AArtisanDefenseArrow::Tick(float Dt)
     {
         Velocity += Gravity * Dt;
         SetActorLocationAndRotation(End, Velocity.Rotation());
+        return;
+    }
+    if(ShadowPlate::Intercept(Hit,GetOwner(),Velocity,HitDamage,ShadowPlate::EKind::Arrow,float(Velocity.Size())))
+    {
+        Destroy();
         return;
     }
     SetActorLocation(Hit.ImpactPoint);

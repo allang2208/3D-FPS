@@ -1,4 +1,5 @@
 #include "FPSBallisticsComponent.h"
+#include "../Monsters/ShadowPlate.h"
 #include "QBZ191HeatComponent.h"
 #include "QBZ191VentComponent.h"
 #include "ASH12EclipseComponent.h"
@@ -183,6 +184,7 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
             {Params.AddIgnoredActor(Hit.GetActor());continue;}
             ++ImpactCount;
             LastImpactPoint=Hit.ImpactPoint;
+            if(R.bCosmeticOnly&&ShadowPlate::PredictStop(Hit)){Stopped=true;break;}
             const bool bRoseChild=R.Training.bRoseLine && R.Training.bRicochet;
             const bool bRoseArrival=bRoseChild && Hit.GetActor() && Hit.GetActor()==R.RicochetTarget.Get();
             bRoseTargetHit=bRoseArrival;
@@ -196,6 +198,18 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
                 // Network hit reports require the launch origin, not the last
                 // frame's short sweep segment, to reproduce full-range falloff.
                 Hit.TraceStart=R.LaunchOrigin;
+                if(ShadowPlate::Intercept(Hit,GetOwner(),TravelDir,HitDamage,ShadowPlate::EKind::Bullet,R.Speed))
+                {
+                    Stopped=true;
+                    break; // No penetration, on-hit payloads, shatter or critical feedback.
+                }
+                if(!GetOwner()->HasAuthority()&&ShadowPlate::PredictStop(Hit))
+                {
+                    // Only the regular validated launch receipt may charge the server plate.
+                    ColdSteelSkills::ApplyHit(GetOwner(),Hit,HitDamage,TravelDir,R.Training,&DamageResult);
+                    Stopped=true;
+                    break;
+                }
                 const bool bTurretOwner=GetOwner()&&GetOwner()->IsA<AVillageSmartTurret>();
                 if(bTurretOwner)
                 {

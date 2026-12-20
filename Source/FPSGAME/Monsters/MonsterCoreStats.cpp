@@ -32,6 +32,8 @@
 #include "ForemanZombie.h"
 #include "SupportBeamBrute.h"
 #include "BlueCrystalOreSpider.h"
+#include "ChestSerpentElite.h"
+#include "ShadowWidowLord.h"
 #include "BlueCrystalResearcher.h"
 #include "FreshlyCorruptedResearcher.h"
 #include "BlueCrystalKnight.h"
@@ -135,6 +137,9 @@ bool Get(const AActor* Target,FMonsterCoreStats& Out)
     else if(const auto* FM=Cast<AForemanZombie>(Target)){Fill(74,24,36,15.02,FM->Level>0?FM->Level:7,FM->Rank,EMonsterToughnessClass::Colossal);}
     else if(const auto* SB=Cast<ASupportBeamBrute>(Target)){Fill(70,16,36,10.96,SB->Level>0?SB->Level:7,SB->Rank,EMonsterToughnessClass::Heavy);} // V2 Lord 模板
     else if(const auto* OS=Cast<ABlueCrystalOreSpider>(Target)){Fill(46,22,20,12.40,OS->Level>0?OS->Level:6,OS->Rank,EMonsterToughnessClass::Heavy);} // {55,35,15,20,15,20}
+    // Independent species identity. Preserve the previous live defence values.
+    else if(const auto* Widow=Cast<AShadowWidowLord>(Target)){Fill(14,6,8,2.76,Widow->Level>0?Widow->Level:7,Widow->Rank,EMonsterToughnessClass::Light);}
+    else if(const auto* CS=Cast<AChestSerpentElite>(Target)){Fill(48,34,24,13.20,CS->Level>0?CS->Level:7,CS->Rank,EMonsterToughnessClass::Heavy);}
     else if(const auto* FCR=Cast<AFreshlyCorruptedResearcher>(Target)){Fill(32,54,18,11.40,FCR->Level>0?FCR->Level:6,FCR->Rank,EMonsterToughnessClass::Caster);}
     else if(const auto* CR=Cast<ABlueCrystalResearcher>(Target)){Fill(34,58,18,11.40,CR->Level>0?CR->Level:6,CR->Rank,EMonsterToughnessClass::Caster);}
     else if(const auto* BCK=Cast<ABlueCrystalKnight>(Target)){Fill(68,58,32,16.50,BCK->Level>0?BCK->Level:9,BCK->Rank,EMonsterToughnessClass::Heavy);}

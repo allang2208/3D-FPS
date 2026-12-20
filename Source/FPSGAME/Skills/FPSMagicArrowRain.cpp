@@ -1,4 +1,5 @@
 #include "FPSMagicArrowRain.h"
+#include "../Monsters/ShadowPlate.h"
 #include "../Weapons/Bow/AuroraBeamVisual.h"
 #include "../Weapons/Bow/BowStats.h"
 #include "../Weapons/Bow/EclipseBowMark.h"
@@ -302,6 +303,7 @@ void AFPSMagicArrowRain::Tick(float Delta)
             if(RangedAttackQuery::LineTraceSingle(GetWorld(),Pawn,Hit,
                 MagicArrowRainGround::Flight(Flight.Start,Flight.Burst,T),MagicArrowRainGround::Flight(Flight.Start,Flight.Burst,Next),ECC_Visibility,Query))
             {
+                ShadowPlate::Intercept(Hit,Pawn,Hit.TraceEnd-Hit.TraceStart,Spell.Damage,ShadowPlate::EKind::Arrow,3500.f);
                 if(Flight.bAuroraBeam)
                 {
                     Flight.AuroraBlock.At=Flight.StartedAt+Flight.FlightSeconds*FMath::Lerp(T,Next,Hit.Time);

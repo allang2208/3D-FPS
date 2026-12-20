@@ -49,6 +49,8 @@
 #include "ForemanZombie.h"
 #include "SupportBeamBrute.h"
 #include "BlueCrystalOreSpider.h"
+#include "ChestSerpentElite.h"
+#include "ShadowWidowLord.h"
 #include "BlueCrystalResearcher.h"
 #include "BlueCrystalKnight.h"
 #include "CrystalCorruptedMiner.h"
@@ -185,6 +187,8 @@ bool UMonsterCombatComponent::GetVitals(float& Health,float& MaxHealth,FText& Na
   else if(N->ActorHasTag(TEXT("ForemanZombie")))Name=FText::FromString(TEXT("僵尸工头"));
   else if(N->ActorHasTag(TEXT("SupportBeamBrute")))Name=FText::FromString(TEXT("矿井搬运工"));
   else if(N->ActorHasTag(TEXT("BlueCrystalOreSpider")))Name=FText::FromString(TEXT("蓝晶矿石蜘蛛"));
+  else if(N->ActorHasTag(TEXT("ChestSerpent")))Name=FText::FromString(TEXT("宝箱蛇"));
+  else if(N->ActorHasTag(TEXT("ShadowWidow")))Name=FText::FromString(TEXT("碑影圣母"));
   else if(N->ActorHasTag(TEXT("FreshlyCorruptedResearcher")))Name=FText::FromString(TEXT("刚被侵蚀的研究员"));
   else if(N->ActorHasTag(TEXT("BlueCrystalResearcher")))Name=FText::FromString(TEXT("蓝晶受控研究员"));
   else if(N->ActorHasTag(TEXT("DemolisherMinerZombie")))Name=FText::FromString(TEXT("爆破专家"));
@@ -281,6 +285,7 @@ bool UMonsterCombatComponent::IsKnockedDown() const
 }
 bool UMonsterCombatComponent::IsBusy() const
 {
+ if(const auto* Serpent=Cast<AChestSerpentElite>(GetOwner());Serpent&&Serpent->IsDisguised())return true;
  if(const auto* Unknown=Cast<AUnknownHumanoid>(GetOwner()))return Unknown->Busy()||Unknown->Controlled();
 
  if(IsDead()||IsControlled())return true;
@@ -359,6 +364,8 @@ bool UMonsterCombatComponent::CanAttack(APawn* P) const
  if(const auto* Miner=Cast<AMinerZombie>(GetOwner()))return Miner->CanMinerAttackTarget(P);
  const FVector Aim=VillageDefenseCombat::Aim(P,GetOwner()->GetActorLocation());
  const float D=FVector::Dist2D(Aim,GetOwner()->GetActorLocation());
+ if(auto* Widow=Cast<AShadowWidowLord>(GetOwner()))
+  return Widow->Cooldown<=0&&Widow->CanCastAt(P);
  if(auto* N=Cast<ANurseZombie>(GetOwner()))return N->Cooldown<=0&&
   (IceWallCombat::BlockingWall(N,P,MonsterCombatTuning::AttackDistance(N->AttackRange)-15)||
    (D<=MonsterCombatTuning::AttackDistance(N->AttackRange)-15&&N->CanSee(P)&&FMath::Abs(Aim.Z-N->GetActorLocation().Z)<90));
@@ -403,6 +410,13 @@ bool UMonsterCombatComponent::TryAttack(APawn* P)
    if(!SB->PrepareAttack(P))return false;
   }
   if(auto* OS=Cast<ABlueCrystalOreSpider>(N))if(!OS->PrepareAttack(P))return false;
+  if(auto* CS=Cast<AChestSerpentElite>(N))if(!CS->PrepareAttack(P))return false;
+  if(auto* Widow=Cast<AShadowWidowLord>(N))
+  {
+   APawn* Chosen=Widow->PrepareSpell(P);
+   if(!Chosen)return false;
+   if(Chosen!=P){P=Chosen;SetTarget(P);}
+  }
   if(auto* CR=Cast<ABlueCrystalResearcher>(N))if(!CR->PrepareAttack(P))return false;
   if(auto* DM=Cast<ADemolisherMinerZombie>(N))if(!DM->PrepareAttack(P))return false;
   if(auto* LM=Cast<ALanternMinerZombie>(N))if(!LM->PrepareAttack(P))return false;
@@ -472,6 +486,7 @@ if(auto* HeQue=Cast<AHeQueMonster>(GetOwner());HeQue&&!HeQue->Dead()){HeQue->Hea
 if(auto* BCK=Cast<ABlueCrystalKnight>(GetOwner());BCK&&!BCK->IsDead()){BCK->Health=BCK->MaxHealth;BCK->CurrentShield=BCK->MaxShield;BCK->ReachedHome();BCK->ForceNetUpdate();}
 if(auto* SFM=Cast<AScorchedFireMage>(GetOwner());SFM&&!SFM->Dead()){SFM->Health=SFM->MaxHealth;SFM->CurrentShield=SFM->MaxShield;SFM->ResetNovaEncounter();SFM->ForceNetUpdate();}
 if(auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner());SHB&&!SHB->IsDead()){SHB->Health=SHB->MaxHealth;SHB->ReachedHome();SHB->ForceNetUpdate();}
+if(auto* Snake=Cast<AChestSerpentElite>(GetOwner());Snake&&Snake->State!=ENurseState::Dead){Snake->Health=Snake->MaxHealth;Snake->ForceNetUpdate();}
 if(auto* M66=Cast<AM66IncineratorMonster>(GetOwner());M66&&!M66->Dead()){M66->Health=M66->MaxHealth;M66->ForceNetUpdate();}
 if(auto* M25=Cast<AVortexCofferM25>(GetOwner());M25&&!M25->Dead())M25->Health=M25->MaxHealth;
 if(auto* Crown=Cast<ARootCrownRigPreview>(GetOwner());Crown&&!Crown->Dead()){Crown->Health=Crown->MaxHealth;Crown->ForceNetUpdate();}

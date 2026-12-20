@@ -39,6 +39,8 @@ protected:
     virtual FReply NativeOnKeyDown(const FGeometry& Geometry, const FKeyEvent& Event) override;
     virtual void RefreshStatus() override;
 private:
+    TSharedPtr<struct FStreamableHandle> LordPreviewLoad;
+    FName LordPreviewId;
     UDevelopmentSpawnComponent* ResolveSpawner() const;
     UColdSteelStatusModel* ResolveModel() const;
     UColdSteelHUDWidget* ResolveHUD() const;

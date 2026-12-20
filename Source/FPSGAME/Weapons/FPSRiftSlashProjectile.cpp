@@ -1,4 +1,5 @@
 #include "FPSRiftSlashProjectile.h"
+#include "../Monsters/ShadowPlate.h"
 #include "../Combat/FPSAttackQuery.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
@@ -137,6 +138,12 @@ void AFPSRiftSlashProjectile::Advance(float Distance)
     {
         AActor* Target=Hit.GetActor();
         if((bWall&&Hit.Time>=WallTime)||HitActors.Contains(Target)||!UFPSMeleeLightningComponent::IsEnemy(Target,GetOwner()))continue;
+        if(ShadowPlate::Intercept(Hit,GetOwner(),Direction,HitDamage,ShadowPlate::EKind::Blade,Speed))
+        {
+            bWall=true;
+            WallTime=Hit.Time;
+            break;
+        }
         HitActors.Add(Target);
         FWeaponDamageResult DamageResult;
         const float Applied=ColdSteelSkills::ApplyHit(GetOwner(),Hit,HitDamage,Direction,Shot,&DamageResult);

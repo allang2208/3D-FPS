@@ -28,6 +28,7 @@
 #include "ForemanZombie.h"
 #include "SupportBeamBrute.h"
 #include "BlueCrystalOreSpider.h"
+#include "ChestSerpentElite.h"
 #include "BlueCrystalResearcher.h"
 #include "FreshlyCorruptedResearcher.h"
 #include "BlueCrystalKnight.h"
@@ -74,6 +75,8 @@ const TCHAR* SpeciesOf(const AActor* Monster)
     if(Cast<AForemanZombie>(Monster)||Monster->ActorHasTag(TEXT("ForemanZombie")))return TEXT("foreman_zombie");
     if(Cast<ASupportBeamBrute>(Monster)||Monster->ActorHasTag(TEXT("SupportBeamBrute")))return TEXT("support_beam_brute");
     if(Cast<ABlueCrystalOreSpider>(Monster)||Monster->ActorHasTag(TEXT("BlueCrystalOreSpider")))return TEXT("blue_crystal_ore_spider");
+    if(Monster->ActorHasTag(TEXT("ShadowWidow")))return TEXT("shadow_widow");
+    if(Cast<AChestSerpentElite>(Monster)||Monster->ActorHasTag(TEXT("ChestSerpent")))return TEXT("chest_serpent");
     if(Cast<AFreshlyCorruptedResearcher>(Monster)||Monster->ActorHasTag(TEXT("FreshlyCorruptedResearcher")))return TEXT("freshly_corrupted_researcher");
     if(Cast<ABlueCrystalResearcher>(Monster)||Monster->ActorHasTag(TEXT("BlueCrystalResearcher")))return TEXT("blue_crystal_researcher");
     if(Cast<ABlueCrystalKnight>(Monster)||Monster->ActorHasTag(TEXT("BlueCrystalKnight")))return TEXT("blue_crystal_knight");

@@ -1,4 +1,5 @@
 #include "XM108FragProjectile.h"
+#include "../../Monsters/ShadowPlate.h"
 #include "M440IncendiaryFX.h"
 #include "M84XStunFX.h"
 #include "ThrowableTypes.h"
@@ -330,6 +331,14 @@ void AXM108FragProjectile::ServerStepBallistics(float DeltaSeconds)
 		return;
 	}
 
+    FVector Bank;
+    if(IsValid(Thrower.Get())&&ShadowPlate::Intercept(Hit,Thrower.Get(),Velocity,0.f,ShadowPlate::EKind::Bounce,float(Velocity.Size()),&Bank))
+    {
+        // The original grenade retains its timer, ownership and eventual area payload.
+        SetActorLocation(Hit.Location+Bank*2.,false,nullptr,ETeleportType::TeleportPhysics);
+        Velocity=Bank*FMath::Max(340.,Velocity.Size()*.78);
+        return;
+    }
 	const FVector N = Hit.ImpactNormal.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
 	const FVector SafeLoc = Hit.Location + N * 0.45f;
 	SetActorLocation(SafeLoc, false, nullptr, ETeleportType::TeleportPhysics);

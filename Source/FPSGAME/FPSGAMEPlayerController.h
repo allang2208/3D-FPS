@@ -26,6 +26,7 @@ public:
     float GetHubMusicUserVolume() const { return HubMusicUserVolume; }
     void SetRegionMusicDuckMultiplier(float Multiplier);
     void RefreshRegionMusic();
+    UFUNCTION(Server, Reliable) void ServerOpenSerpentChest(class AChestSerpentElite* Chest);
     UFUNCTION(Server,Reliable) void ServerUseApartmentControl(class AApartmentDeviceControl* Control);
     UFUNCTION(Server,Reliable) void ServerUseHeQuePump(class AHeQuePumpControl* Control);
     UFUNCTION(Server,Reliable) void ServerRepairVillageDefense(class AVillageDefenseSection* Section,APawn* RequestPawn,uint32 RequestId);

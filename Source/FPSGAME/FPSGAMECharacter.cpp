@@ -1,4 +1,5 @@
 #include "Weapons/QBZ191HeatComponent.h"
+#include "Monsters/ShadowPlate.h"
 #include "Weapons/QBZ191VentComponent.h"
 #include "Weapons/HK416HeavyHydraulicComponent.h"
 #include "Weapons/HK416HeavyHydraulic.h"
@@ -3497,7 +3498,12 @@ void AFPSGAMECharacter::FireShot()
     {
         const float HitDamage=ShotDamage*WeaponDamageFalloff::Multiplier(FVector::Distance(Muzzle,Hit.ImpactPoint),EffectiveWeaponRangeCM);
         FWeaponDamageResult DamageResult;
+        // Obstructed muzzles and instant rounds do not visit the flight component.
+        // Use this exact segment for the plate normal, not the camera aim ray.
+        const FVector ImpactDir=(Hit.TraceEnd-Hit.TraceStart).GetSafeNormal(UE_SMALL_NUMBER,PelletDirection);
+        if(ShadowPlate::Intercept(Hit,this,ImpactDir,HitDamage,ShadowPlate::EKind::Bullet,ProjectileSpeedCM))continue;
         const float Applied=ColdSteelSkills::ApplyHit(this,Hit,HitDamage,PelletDirection,Training,&DamageResult);
+        if(!HasAuthority()&&ShadowPlate::PredictStop(Hit))continue;
         NotifyConfirmedWeaponHit(Hit.GetActor(),Applied,&DamageResult,true);
         ColdSteelCombat::OnHit(Hit,this,Effects.Poison);
         if(!bLastShotMuzzleBlocked&&ProjectileSpeedCM<=0){
@@ -3509,7 +3515,9 @@ void AFPSGAMECharacter::FireShot()
                 if(NextHit.GetActor())
                 {
                     FWeaponDamageResult NextResult;
+                    if(ShadowPlate::Intercept(NextHit,this,PelletDirection,NextDamage,ShadowPlate::EKind::Bullet,ProjectileSpeedCM))break;
                     const float NextApplied=ColdSteelSkills::ApplyHit(this,NextHit,NextDamage,PelletDirection,Training,&NextResult);
+                    if(!HasAuthority()&&ShadowPlate::PredictStop(NextHit))break;
                     NotifyConfirmedWeaponHit(NextHit.GetActor(),NextApplied,&NextResult,true);
                 }
                 ColdSteelCombat::OnHit(NextHit,this,Effects.Poison);WeaponFX->OnImpact(NextHit);

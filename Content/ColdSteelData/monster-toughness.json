@@ -32,6 +32,11 @@
     }
   },
   "species": {
+    "shadow_widow": {
+      "elite": 200,
+      "lord": 400,
+      "boss": 600
+    },
     "root_crown": {
       "elite": 600,
       "lord": 800,

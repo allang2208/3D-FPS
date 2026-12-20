@@ -9,6 +9,7 @@
 #include "../FPSGAMECharacter.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "../Monsters/MonsterCombatComponent.h"
+#include "../Monsters/ChestSerpentElite.h"
 #include "../Monsters/MonsterCoreStats.h"
 #include "../Movement/HorseRiderComponent.h"
 #include "../Movement/StableRidingHorse.h"
@@ -100,6 +101,7 @@ void UColdSteelHUDWidget::UpdateAimPreviewTarget(const AFPSGAMECharacter& Player
             HitActor = HitActor->GetOwner();
             Combat = HitActor->FindComponentByClass<UMonsterCombatComponent>();
         }
+        if (const auto* Serpent=Cast<AChestSerpentElite>(HitActor); Serpent && Serpent->IsDisguised())Combat=nullptr;
         if (HitActor && Combat && !Combat->IsDead() && !RangedAttackQuery::IsFriendlyUnit(&Player, HitActor))
         {
             float Hp = 0.f, MaxHp = 0.f;

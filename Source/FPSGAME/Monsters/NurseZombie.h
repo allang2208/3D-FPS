@@ -99,6 +99,7 @@ protected:
     virtual float GetAttackDuration() const;
     virtual void ProcessAttackContact(float Previous, float Current);
     bool AttackCooldownReady() const { return Cooldown <= 0.f; }
+    void SetAttackCooldown(float Seconds) { Cooldown = FMath::Max(Cooldown, Seconds); }
     APawn* CombatTarget() const { return Target.Get(); }
     virtual void SetWalkAnimationRate(float Rate);
     // Called once after the shared contact checks consume this attack.
@@ -133,4 +134,3 @@ private:
     float StaggerSeconds = .25f;
     bool bAttackConsumed = false;
 };
-

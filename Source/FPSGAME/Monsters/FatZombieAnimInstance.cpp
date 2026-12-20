@@ -1,6 +1,8 @@
 #include "FatZombieAnimInstance.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "NurseZombie.h"
+#include "ChestSerpentElite.h"
+#include "SerpentTrail.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterReactionTiming.h"
 #include "MonsterRecoveryGroundNode.h"
@@ -104,7 +106,7 @@ struct FFatZombieAnimProxy : FAnimInstanceProxy
     FAnimNode_TwoWayBlend Source;
     FAnimNode_SequenceEvaluator_Standalone Current;
     FMonsterGroundedTransition Transition;
-    FAnimNode_ConvertLocalToComponentSpace ToComponent;
+    FSerpentSpaceConversion ToComponent;
     FAnimNode_ModifyBone LowerRecoil;
     FAnimNode_ModifyBone UpperRecoil;
     FMonsterSurfaceGroundingNode SurfaceGround;
@@ -149,6 +151,12 @@ struct FFatZombieAnimProxy : FAnimInstanceProxy
         SurfaceGround.Prepare(Cast<ACharacter>(Instance->TryGetPawnOwner()),DeltaSeconds);
         RecoveryGround.Prepare(Cast<ANurseZombie>(Instance->TryGetPawnOwner()));
         const float TransitionAlpha = Data->PreviousPose.bIsValid ? Data->BlendAlpha : 1.f;
+        if (auto* Snake=Cast<AChestSerpentElite>(Instance->TryGetPawnOwner()))
+        {
+            if (!ToComponent.Trail) ToComponent.Trail=MakeUnique<FSerpentTrail>();
+            ToComponent.Trail->Prepare(*Snake, Snake->State==ENurseState::Chase && Data->ActiveClip==Snake->WalkClip, TransitionAlpha, DeltaSeconds);
+        }
+        else ToComponent.Trail.Reset();
         const bool bUsesPreviousPose = !FAnimWeight::IsFullWeight(TransitionAlpha);
         if (!bUsesPreviousPose)
             // This branch is no longer evaluated. A new transition captures the
@@ -367,6 +375,8 @@ void UFatZombieAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
     const float Dt = FMath::Max(0.f, DeltaSeconds);
     if (!bUseCombatClock)
     {
+        if (const auto* Snake=Cast<AChestSerpentElite>(TryGetPawnOwner()); Snake && ActiveClip==Snake->WalkClip && Snake->State==ENurseState::Chase)
+            TargetPlayRate=FMath::Clamp(float(Snake->GetVelocity().Size2D())/FMath::Max(1.f,Snake->AnimationWalkSpeed),.14f,2.2f);
         PlayRate = FMath::FInterpTo(PlayRate, TargetPlayRate, Dt, 8.f);
         const float Length = ActiveClip->GetPlayLength();
         ClipTime += Dt * PlayRate;

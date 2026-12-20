@@ -6,6 +6,8 @@
 #include "BlueCrystalOreSpider.h"
 #include "BlueCrystalResearcher.h"
 #include "BlueCrystalSeveredHand.h"
+#include "ChestSerpentElite.h"
+#include "ShadowWidowLord.h"
 #include "CrystalCorruptedMiner.h"
 #include "DemolisherMinerZombie.h"
 #include "FatZombie.h"
@@ -105,7 +107,7 @@ namespace
 			OutTraits = EMonsterTrait::Crystal | EMonsterTrait::SpiderLike;
 			return true;
 		}
-		if (Target->GetClass()->GetName().Contains(TEXT("ChestSerpentElite")))
+		if (Cast<AChestSerpentElite>(Target))
 		{
 			OutTraits = EMonsterTrait::None;
 			return true;
@@ -137,6 +139,11 @@ namespace
 		}
 
 		// 1d. AMantisM27Monster / ANurseZombie 非僵尸派生（必须在 ANurseZombie 前）
+		if (Cast<AShadowWidowLord>(Target))
+		{
+			OutTraits = EMonsterTrait::Humanoid;
+			return true;
+		}
 		if (Target->GetClass()->GetName().Contains(TEXT("MimicSpriteBoss")))
 		{
 			OutTraits = EMonsterTrait::Crystal | EMonsterTrait::Humanoid;

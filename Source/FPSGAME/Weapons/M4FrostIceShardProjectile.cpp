@@ -1,4 +1,5 @@
 #include "M4FrostIceShardProjectile.h"
+#include "../Monsters/ShadowPlate.h"
 #include "M4FrostArcane.h"
 #include "FPSMeleeLightningComponent.h"
 #include "../FPSGAMECharacter.h"
@@ -842,6 +843,12 @@ void AM4FrostIceShardProjectile::AdvanceAuthority(float StepDistanceCM)
             : BestEnemyHit.ImpactPoint;
         const FVector ImpactNrm = BestEnemyHit.ImpactNormal.IsNearlyZero() ? -FlightDirection : BestEnemyHit.ImpactNormal.GetSafeNormal();
 
+        if(ShadowPlate::Intercept(BestEnemyHit,GetOwner(),FlightDirection,ShardDamage,ShadowPlate::EKind::Ice,SpeedCM))
+        {
+            CurrentLocation=ImpactLoc;
+            FinishFlight(ImpactLoc,ImpactNrm,false,true);
+            return;
+        }
         BestEnemyHit.TraceStart = FVector(NetFlight.Origin);
         FWeaponDamageResult DamageResult;
         const float Applied = ColdSteelSkills::ApplyHit(GetOwner(), BestEnemyHit, ShardDamage, FlightDirection, ShardShot, &DamageResult);

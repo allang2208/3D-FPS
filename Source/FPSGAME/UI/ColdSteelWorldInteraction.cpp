@@ -1,4 +1,6 @@
 #include "ColdSteelWorldInteraction.h"
+#include "../Monsters/ChestSerpentElite.h"
+#include "Components/StaticMeshComponent.h"
 #include "../Building/ApartmentDeviceControl.h"
 #include "Engine/World.h"
 #include "Engine/GameInstance.h"
@@ -68,6 +70,8 @@ AActor* ColdSteelWorldInteraction::TraceTarget(const APlayerController* PC,float
     PC->GetWorld()->LineTraceMultiByChannel(Hits,Eye,Eye+View.Vector()*Reach,ECC_Visibility,Query);
     for (const FHitResult& Hit : Hits)
     {
+        if(const auto* Serpent=Cast<AChestSerpentElite>(Hit.GetActor());Serpent&&Serpent->IsDisguised()
+            && Hit.GetComponent()==Serpent->DisguiseChest.Get())return Hit.GetActor();
         if (const auto* Arrow = Cast<ABowArrow>(Hit.GetActor()); Arrow && Arrow->CanRecover())
             return Hit.GetActor();
         if (Hit.bBlockingHit)
@@ -397,6 +401,13 @@ ColdSteelWorldInteraction::FInteractionHint ColdSteelWorldInteraction::ResolveIn
         Hint.Text = EventNode->GetInteractVerb(bCanAct);
         if (bCanAct) Hint.ActionMeta = TEXT("随机事件");
         Hint.bAction = bCanAct;
+        return Hint;
+    }
+    if(const auto* Serpent=Cast<AChestSerpentElite>(Target); Serpent && Serpent->IsDisguised())
+    {
+        Hint.Title=TEXT("宝箱");
+        Hint.Text=TEXT("开启");
+        Hint.bAction=true;
         return Hint;
     }
     if(const auto* Cluster=Cast<AMineCavernBoleteCluster>(Target))

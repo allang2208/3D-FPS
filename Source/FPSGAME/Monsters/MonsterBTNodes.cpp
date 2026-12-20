@@ -1,4 +1,5 @@
 #include "MonsterBTNodes.h"
+#include "ChestSerpentElite.h"
 #include "AbyssalChoirMatriarch.h"
 #include "UnknownHumanoid.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
@@ -267,7 +268,10 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
    else
    {
     // SetLocomotion ONLY reflects actual active movement — NEVER leave Chase running when genuinely blocked!
-    const bool bMoved=AI->NavigateMinerTo(LiveDest,MinerStop,Victim,Dt);
+    // Serpent uses the shared four-stage pursuit with live target and actual task delta.
+    const bool bMoved=Miner->IsA<AChestSerpentElite>()
+        ? AI->NavigateTo(LiveDest,MinerStop,.35f,Dt,Victim)
+        : AI->NavigateMinerTo(LiveDest,MinerStop,Victim,Dt);
     C->SetLocomotion(bMoved,Returning);
     if(!bMoved&&!Returning&&IsValid(Victim))Miner->FaceCombatTarget(Victim,Dt,480.f);
    }

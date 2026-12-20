@@ -63,9 +63,13 @@ void UColdSteelDamageNumbers::RefreshMetrics()
     if(FMath::IsNearlyEqual(NewScale,Scale,.001f)&&AmountHeight>0.f)return;
     Scale=NewScale;
     AmountFont=ColdSteelUI::NumberFont(NumberPixels*.75f/Scale,true);
+    ImmunityFont=ColdSteelUI::TextFont(NumberPixels*.75f/Scale,true);
     LabelFont=ColdSteelUI::TextFont(LabelPixels*.75f/Scale,true);
     CountFont=ColdSteelUI::NumberFont(LabelPixels*.75f/Scale,true);
     const auto Measure=FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+    const FVector2D ImmuneSize=Measure->Measure(TEXT("免疫"),ImmunityFont);
+    ImmunityHeight=float(ImmuneSize.Y);
+    ImmunityWidth=float(ImmuneSize.X);
     AmountHeight=float(Measure->Measure(TEXT("+0"),AmountFont).Y);
     LabelHeight=float(Measure->Measure(TEXT("暴击"),LabelFont).Y);
     CritWidth=float(Measure->Measure(TEXT("暴击"),LabelFont).X);
@@ -75,6 +79,11 @@ void UColdSteelDamageNumbers::RefreshMetrics()
 
 void UColdSteelDamageNumbers::MeasureEntry(FEntry& Entry) const
 {
+    if(Entry.bImmune)
+    {
+        Entry.PhysicalWidth=ImmunityWidth;
+        return;
+    }
     auto Format=[](float Amount) -> FString
     {
         if(Amount<=0.f)return {};
@@ -115,12 +124,12 @@ void UColdSteelDamageNumbers::NativeTick(const FGeometry& Geometry,float DeltaTi
             FEntry* Existing=nullptr;
             if(Event.Target.IsValid())
                 for(FEntry& Entry:Entries)
-                    if(Entry.Target==Event.Target&&Entry.Age<=MergeWindow){Existing=&Entry;break;}
+                    if(Entry.Target==Event.Target&&Entry.bImmune==Event.bImmune&&Entry.Age<=MergeWindow){Existing=&Entry;break;}
             if(Existing)
             {
                 Existing->Physical+=Event.Physical;
                 Existing->Magic+=Event.Magic;
-                ++Existing->Count;
+                if(!Event.bImmune)++Existing->Count;
                 Existing->bCritical|=Event.bCritical;
                 Existing->bKilled|=Event.bKilled;
                 Existing->bBig|=Event.bBig;
@@ -145,6 +154,7 @@ void UColdSteelDamageNumbers::NativeTick(const FGeometry& Geometry,float DeltaTi
                 Entry.Physical=Event.Physical;
                 Entry.Magic=Event.Magic;
                 Entry.Count=1;
+                Entry.bImmune=Event.bImmune;
                 Entry.bCritical=Event.bCritical;
                 Entry.bKilled=Event.bKilled;
                 Entry.bBig=Event.bBig;
@@ -216,7 +226,7 @@ int32 UColdSteelDamageNumbers::NativePaint(const FPaintArgs& Args,const FGeometr
         const float DrawScale=BaseScale+Pop;
         const float ChannelGap=Entry.Physical>0.f&&Entry.Magic>0.f?12.f/Scale:0.f;
         const float DrawnWidth=(Entry.PhysicalWidth+Entry.MagicWidth)*DrawScale+ChannelGap;
-        const float DrawnHeight=AmountHeight*DrawScale;
+        const float DrawnHeight=(Entry.bImmune?ImmunityHeight:AmountHeight)*DrawScale;
         if(ViewWidth-Safe*2.f<DrawnWidth||ViewHeight-Safe*2.f<DrawnHeight)continue;
 
         FVector2D Pos=Screen/Scale;
@@ -226,6 +236,12 @@ int32 UColdSteelDamageNumbers::NativePaint(const FPaintArgs& Args,const FGeometr
         Pos.X=FMath::Clamp(Pos.X,Safe,ViewWidth-Safe-DrawnWidth);
         Pos.Y=FMath::Clamp(Pos.Y,Safe,ViewHeight-Safe-DrawnHeight);
 
+        if(Entry.bImmune)
+        {
+            DrawText(TEXT("免疫"),ImmunityFont,Pos,ImmunityWidth,ImmunityHeight,DrawScale,
+                FLinearColor(.53f,.55f,.57f,1.f),Alpha,LayerId+2,true);
+            continue;
+        }
         const FLinearColor Tone=Entry.bCritical?ColdSteelUI::DamageCritical:
             Entry.bBig?ColdSteelUI::DamageHeavy:ColdSteelUI::HUDGoldLight;
         if(Entry.Physical>0.f)

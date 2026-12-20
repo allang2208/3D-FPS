@@ -1,0 +1,14 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
+@@ -1,3 +1,4 @@
+ #include "ColdSteelPlayerState.h"
++#include "../Monsters/ShadowPlate.h"
+ #include "../Weapons/EagleTalonGuardComponent.h"
+ #include "ColdSteelMapMarkerSharing.h"
+@@ -601,4 +602,6 @@
+     auto* Model=Prepared.Model;const bool bFiredRound=Prepared.bFiredRound;
+     const bool NewMasteryTarget=Prepared.NewMasteryTarget,MasteryEligible=Prepared.MasteryEligible;
++    if(bFiredRound&&!Shot.bMelee&&!Shot.bMeleeStrike&&
++        ShadowPlate::ResolveReport(Hit,Shooter,Damage,Report.ClientFireTime))return;
+     CommitGenericMeleeReceipt(Report,Shooter,Declared);
+     FWeaponDamageResult Receipt;

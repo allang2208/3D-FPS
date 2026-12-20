@@ -1,4 +1,5 @@
 #include "RuneOrbBladeProjectile.h"
+#include "../Monsters/ShadowPlate.h"
 #include "../Combat/FPSAttackQuery.h"
 #include "StarfallBladeImpactComponent.h"
 #include "../Combat/RangedAttackQuery.h"
@@ -250,6 +251,12 @@ void ARuneOrbBlade::ApplyBlast(const FHitResult& DirectHit)
 void ARuneOrbBlade::ApplyHit(const FHitResult& Hit)
 {
     if(bFinished)return;
+    if(HasAuthority()&&ShadowPlate::Intercept(Hit,Shooter.Get(),Velocity,Damage,ShadowPlate::EKind::Blade,float(Velocity.Size())))
+    {
+        bFinished=true;
+        Destroy();
+        return;
+    }
     bFinished = true;
     if(GetNetMode()!=NM_Client)UWardBreakableGlass::BreakHit(Hit,Velocity.GetSafeNormal());
     if(NetworkBlastRadius>0.f)ApplyBlast(Hit);

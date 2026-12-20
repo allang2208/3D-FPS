@@ -1,0 +1,542 @@
+[
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Animations/A_ChestSerpent_Death.uasset",
+    "size": 303925,
+    "sha256": "aa91921ca2ffba89080af4e260619e5f78f25e9ca297512a35df92df0d7d856d"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Animations/A_ChestSerpent_GroundSlam.uasset",
+    "size": 403171,
+    "sha256": "9e21ab0f43a7344c796ccac9ad3caf263e442a9335bf707c57e0e9053304ee5c"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Animations/A_ChestSerpent_Hit.uasset",
+    "size": 56777,
+    "sha256": "17bf85125f685773b8582bc9b42e057e86a189d160e5f5a6db7fcca396c213a0"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Animations/A_ChestSerpent_Idle.uasset",
+    "size": 1242039,
+    "sha256": "762a25d645a408ca4f048e4033756266b41cb85982dbf6505d6e31360748a9e7"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Animations/A_ChestSerpent_JawBite.uasset",
+    "size": 278097,
+    "sha256": "1754614b04ba3cf3ee76071511387ef9498ad671528b873324e09b3b9e98d265"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Animations/A_ChestSerpent_LungeBite.uasset",
+    "size": 313693,
+    "sha256": "82b6ec13516bfd4a2cad3b4c31a07c2bd48cd44c5f0443271e15e6d57bd480af"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Animations/A_ChestSerpent_Reveal.uasset",
+    "size": 1257369,
+    "sha256": "83d99fad3e87634db7d23011e6987a7806d87e26f0498c2f780307c4b02d792f"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Animations/A_ChestSerpent_Slither.uasset",
+    "size": 951209,
+    "sha256": "6791528ac965767c07f7bd1cc98e97430a4bf7ffeb9ee67e2d60efe24968cbd3"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Animations/A_ChestSerpent_Stagger.uasset",
+    "size": 95009,
+    "sha256": "818d4ecf26d6f19c7bc977a3dacb94dc682459e1c457e1c73140e99ae99eab3a"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Animations/A_ChestSerpent_TailSweep.uasset",
+    "size": 306395,
+    "sha256": "35e3279081eaf7552b136763da55fdf4215ebbc282ccdcf3a25c62541a98e07d"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Materials/M_ChestSerpent_Chest.uasset",
+    "size": 8743,
+    "sha256": "b1bc62ed0768ea3a29f962fde1d311ecb398810c16e0289a43189278d18215ce"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Materials/M_ChestSerpent_OralFlesh.uasset",
+    "size": 7417,
+    "sha256": "ff68588efcd5bd84856eb016aa9fb76699b66396fc4361769e28a111036eba04"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Materials/M_ChestSerpent_ParasiticRoot.uasset",
+    "size": 7419,
+    "sha256": "4d1bfac2915e57aca2ce2123142053a75a1f3c915dd3756ae3dd80f674ae4032"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Materials/M_ChestSerpent_Scale.uasset",
+    "size": 7331,
+    "sha256": "61b3f0e7af3a7a90e85945680bdc6dc0b878dd4c6b254ca8ef9defd50d526ddf"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Meshes/SK_ChestSerpent.uasset",
+    "size": 23811882,
+    "sha256": "95ac951d11e37bb383787256bd8d0a8e6754ab183c079c66e7b3260260ad60a9"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Meshes/SK_ChestSerpent_PhysicsAsset.uasset",
+    "size": 21574,
+    "sha256": "b0358c5affd0b99d0cac1d695c70c7264824f9083fa300cbe160b81ee6be65ac"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Meshes/SK_ChestSerpent_Skeleton.uasset",
+    "size": 13445,
+    "sha256": "b345e70965f458df8310150b789db9a9737c49df1f964f7e10baabe24168d55e"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Meshes/SM_ChestSerpent_Disguise.uasset",
+    "size": 1054171,
+    "sha256": "2cac9e6c38356d4ce0ea6d85b43943ff3cd7c2eef7548e02866f22bedfc3639a"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Textures/T_ChestSerpent_Chest_BC.uasset",
+    "size": 19997844,
+    "sha256": "4f7eba5157f9cd1457f40c30f15de16173b7ad0c2b739f4d51aaa0dc95f59f74"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Textures/T_ChestSerpent_Chest_N.uasset",
+    "size": 18476778,
+    "sha256": "18f530cbd46f5026220f3f4ef0491ced9e18ec8968e98ee7a80cef18264c03e5"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Textures/T_ChestSerpent_Chest_ORM.uasset",
+    "size": 6210414,
+    "sha256": "0405d828eea48e6557e6e4d3007efdf006ca07b0d55e8a248f4100d917f3b59e"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Textures/T_ChestSerpent_OralFlesh_BC.uasset",
+    "size": 2576163,
+    "sha256": "90764d3ac47ff0fa73b142a2f98360153a37cd3b16a2401c3fad16ffe2be6a57"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Textures/T_ChestSerpent_OralFlesh_N.uasset",
+    "size": 4928195,
+    "sha256": "fdcb36808c98cf00e0a9bfbb997055ee1d597bc6d2d59d4d974f8129e580e265"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Textures/T_ChestSerpent_OralFlesh_ORM.uasset",
+    "size": 2669901,
+    "sha256": "f1f07673bcc0d8eee821572c6ceb6084c4224c1d9af3492063224594f37eb4cc"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Textures/T_ChestSerpent_ParasiticRoot_BC.uasset",
+    "size": 3102854,
+    "sha256": "d6c66754462d5610f274f7303fbca9d910fd54d3ad1c080cca3c27d95b1efeaa"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Textures/T_ChestSerpent_ParasiticRoot_N.uasset",
+    "size": 3138159,
+    "sha256": "f67750c820a6fd6f6e80682bf4403630b364b991d42f23ae49507251d77d41e8"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Textures/T_ChestSerpent_ParasiticRoot_ORM.uasset",
+    "size": 3405738,
+    "sha256": "5a18905d8417ad495c582b021dbb246a903132d99fd3f679f77179d222e78656"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Textures/T_ChestSerpent_Scale_BC.uasset",
+    "size": 2697926,
+    "sha256": "a6f6474782d2741cf082f5313c52f76aca6378320fd6fd1c245771e3a6044389"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Textures/T_ChestSerpent_Scale_N.uasset",
+    "size": 4303667,
+    "sha256": "22d98971bffcab79101a2ac2fa3da37d9bcae0af29dae3a3b4da88df596f6279"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ChestSerpent/Textures/T_ChestSerpent_Scale_ORM.uasset",
+    "size": 2293848,
+    "sha256": "6d45d9d773455471cac83254a460258589451029174c3eb551a39c8ae1484fe4"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Animations/A_SW_Cast01.uasset",
+    "size": 6188933,
+    "sha256": "d420e4a4f77a19a408c2bb682407cae611c4828df5795095e9f6bda4ebcde31a"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Animations/A_SW_Cinder04.uasset",
+    "size": 3284859,
+    "sha256": "24220d5518a75b38722292585d08cb7be4d42e40c8ed7012522e8eb7360587c8"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Animations/A_SW_Death.uasset",
+    "size": 4803773,
+    "sha256": "744f56d8bf6fbaf4cbdc1709d33f22d96f347e07ea1bed6c16fe7b13e957995b"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Animations/A_SW_Dial01.uasset",
+    "size": 6189014,
+    "sha256": "5e55d7c80064aca76ba25d71490772cd9e515b4e117336c40cde0888559e95a2"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Animations/A_SW_Dizzy.uasset",
+    "size": 4163453,
+    "sha256": "cf23c0c6be929772a6a45d526881de0ca5085600b0cb343e1871e1e19c0deaa9"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Animations/A_SW_GetUp.uasset",
+    "size": 3275452,
+    "sha256": "bc3625bad226888415ee99ba2d0aea2cee0dbae4f22bacd4da7c97c745b06612"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Animations/A_SW_Hover.uasset",
+    "size": 7026815,
+    "sha256": "9cef8c1115f6eb5e9a7e302a260d24c5a4880ab619c3c82d8c8e0c67c5204321"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Animations/A_SW_Idle.uasset",
+    "size": 9203769,
+    "sha256": "8198c8075d7fdba800511ff86f89975be19bef6bcb517d9b0332c6381e9e85cb"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Animations/A_SW_Knockdown.uasset",
+    "size": 2320274,
+    "sha256": "34321c9d853bd3c0d2010ae44f4fe957fd6201fd9dfd8617064f541f397fab80"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Animations/A_SW_KnockdownProne.uasset",
+    "size": 2320304,
+    "sha256": "eddc0cda6d901280d6b26c96764e18e7d6c307dda671ead12508f56f588cd7fb"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Animations/A_SW_ProneGetUp.uasset",
+    "size": 3562043,
+    "sha256": "a767909471913261b53ff8fa68e8491732781918e03583c6af8cb1bf61de550b"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Animations/A_SW_Stagger.uasset",
+    "size": 1243751,
+    "sha256": "a4eb30fc5c696f06d1dea04cf72b16581b7803dc19038722b49a61fdbc43882c"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Animations/A_SW_StunEnter.uasset",
+    "size": 890995,
+    "sha256": "80ac99c3339d3f8e72b13eadc6e3ab3d769b21a7506d08bc487f3f689e96bf30"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Animations/A_SW_StunExit.uasset",
+    "size": 1053005,
+    "sha256": "94e626f78bda22f084987816114114dd790970cffc4441478827ecedf91e8237"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Animations/A_SW_Suture02.uasset",
+    "size": 6642110,
+    "sha256": "2ccd136b85c860de65559c752ef2cb38202c34787dcc4a0e66eed924cc64e79e"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Animations/A_SW_Veil03.uasset",
+    "size": 8772336,
+    "sha256": "98a4f113a8a53a685d3629526041ca8d429de8a137d903ab2bd01a07d2902303"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Audio/S_SW_Burst.uasset",
+    "size": 83642,
+    "sha256": "612d623841eaeeccfdd86ea3f09ba51c6cb1003e2e81a2ec152d33284ea05568"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Audio/S_SW_Cast.uasset",
+    "size": 58372,
+    "sha256": "15fc2be3241d7bfc5c5b02a078cf16bccfec1e6f2d95b0f19249de056a0cae08"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Audio/S_SW_Embers.uasset",
+    "size": 58310,
+    "sha256": "e51a970b8b0e7bb38d3c46a3dfd4a35d1eeeb04eb6b484599118160899815778"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Audio/S_SW_Kindle.uasset",
+    "size": 90863,
+    "sha256": "0150678b0b053b0ea1e1a0238851235719722e78b45eb34674bcb3f0e881e00d"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Audio/S_SW_Knot.uasset",
+    "size": 58874,
+    "sha256": "4b310d90259065006ddd6d6758882507f3a3ccc303be6e4ec5a181e71051cf21"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Audio/S_SW_Lock.uasset",
+    "size": 28959,
+    "sha256": "8641cff0869f77eefe016293a9f5a71e8d407f9cb2c33949f1071ef9b62caae7"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Audio/S_SW_Needle.uasset",
+    "size": 23396,
+    "sha256": "20de9f5935c63f83bced012459f6628fc766e42d17493896b99bc5692fca7c20"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Audio/S_SW_Pin.uasset",
+    "size": 54699,
+    "sha256": "c9382e34715172321f3c90db4fabed187dbb855b564d298caf53cb2eda7cc0e6"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Audio/S_SW_Plumb.uasset",
+    "size": 58406,
+    "sha256": "468a96255154285841a20b57cb0f552617b90366d902015170aecff0b3faf977"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Audio/S_SW_Reel.uasset",
+    "size": 58397,
+    "sha256": "de0c54ccf500f3b15f46ea6850a1772d467408a5e80469bbe052a6fd0b991dc0"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Audio/S_SW_Sever.uasset",
+    "size": 43491,
+    "sha256": "747d6009ac90c2488dd6376e4baf04ec81ccc40ee9761a6086ce0c81d9c0ba1d"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Audio/S_SW_Spark.uasset",
+    "size": 44988,
+    "sha256": "60e04de7362ee58698efff26ae041a99f23989398581f06dc31571adc8958ac1"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Audio/S_SW_Sweep.uasset",
+    "size": 96344,
+    "sha256": "153665e6909be51b1d9c6f3b917bd10969dedf77ff307c9f7051b21335fae281"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Audio/S_SW_Taut.uasset",
+    "size": 51964,
+    "sha256": "02640b88a3396bc37b34ce6c4a5ef00d3947439e1e89a4ecb006e34a491d9160"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Audio/S_SW_Thread.uasset",
+    "size": 73385,
+    "sha256": "973fb19ca8e366518a4bae1a8847002e7dcca433ffa5c3778eb23ac9135610d7"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Audio/S_SW_Wall.uasset",
+    "size": 203680,
+    "sha256": "3ef544b99411236cb0672ca5e99dd665a255b582de39225045c3491a28faf404"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Dial/M_SW_Filament02.uasset",
+    "size": 7722,
+    "sha256": "165e59eaa3df5730106bf6d4c50c732abcdb233923099ebf8d1a15a631093bed"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Dial/M_SW_Penumbra02.uasset",
+    "size": 7684,
+    "sha256": "24081da5adc5c39d8d442d55dd210995c548b01e445a72f8b48c1c2654023e32"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Dial/M_SW_SundialGold.uasset",
+    "size": 5865,
+    "sha256": "02fa23d4752d3cd671e4e4704a02fd2cfea031a19ef7ee06c9214aad208b21b9"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Dial/M_SW_SundialInk.uasset",
+    "size": 5866,
+    "sha256": "29629d49ed42ac0f57b3d684c6f2e4a16782cc87ad6d83b7fab002df2b1ef885"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Dial/M_SW_TwinFire03.uasset",
+    "size": 7566,
+    "sha256": "70563d7e106caa41ab33b348266b2a90e2ffe29ffcf9ce7f2380e2d39ae89517"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Dial/T_SW_Optics02.uasset",
+    "size": 522049,
+    "sha256": "487ef23a81cf8a60c5c13d76a0102b5bad32722565b8343d2624b919ce5193da"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Materials/M_SW_Brass.uasset",
+    "size": 5838,
+    "sha256": "cabbeb4e225cf307e5ed6e266cce38fa794e907d444d1778ec3a190382c66f77"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Materials/M_SW_Facing.uasset",
+    "size": 7142,
+    "sha256": "a705ced568a2a685b268c847d57077714a83d22923989c0ebc856024adfc6e96"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Materials/M_SW_Gold.uasset",
+    "size": 5833,
+    "sha256": "d77d9900bc4593137c89dead8fdea9790729bbd60792fc0d5c6130a0da3f05c1"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Materials/M_SW_Malachite0.uasset",
+    "size": 6348,
+    "sha256": "cbc005a79f174ce692fe120d26d575e4798c9f26a9e2e2308e1ca77e54702f41"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Materials/M_SW_Malachite1.uasset",
+    "size": 6348,
+    "sha256": "711afb17d686af9502d78ec4cda7f69ef37eba389921e4d492a0cebefb9599e0"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Materials/M_SW_Malachite2.uasset",
+    "size": 6348,
+    "sha256": "0c62a00493677f5e8ef957e7f78fa44cc869d271642a4c4f3c52982fd6b59760"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Materials/M_SW_Onyx.uasset",
+    "size": 7120,
+    "sha256": "3dd0a17c79f3c6474ddafc1ae03ad33683939baa7ae73d0d700efe2bddbfa51b"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Materials/M_SW_Ornaments.uasset",
+    "size": 9674,
+    "sha256": "2c4cd8693516144e0bac9ca73d789df2daefd4dda4e0c2ce78843b1963b61f34"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Materials/M_SW_Oxide.uasset",
+    "size": 5838,
+    "sha256": "9f1bdbdddc494e51aab1bf3a3358d924d027424508f7c2e2c7f5f635fa2763ad"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Materials/M_SW_Porcelain_Linen_4K.uasset",
+    "size": 7232,
+    "sha256": "8b379e5bac3bf7e2ffb19ee4b26f90b19fb6ec04786f4905bc37c1687c608494"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Materials/M_SW_Recess.uasset",
+    "size": 5843,
+    "sha256": "532f059b7fe94f47b8aae448137572dd0a8432b9bea83cf6d75e8e2070de0ea6"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Materials/M_SW_Sable.uasset",
+    "size": 7131,
+    "sha256": "fb623ce55703f69b83372baabf95c06c7c1fbd0b62754dd2df3b44976fe5d766"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Materials/M_SW_Selvedge.uasset",
+    "size": 7164,
+    "sha256": "c6e96da6d1bdd2d72203fb5f5a541f2e6ec786c68ee428b61d319d320edb054e"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Materials/M_SW_SpunGold.uasset",
+    "size": 5853,
+    "sha256": "0e9f2ec56efd70380e3aa7d1484362bd98834257af728f9e33a2b5a9f3f47421"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Materials/M_SW_Tear_Oxblood.uasset",
+    "size": 5873,
+    "sha256": "35913e02eeb462d519e59e4c77991021a0f5011a6f14644c7023f659469d30d7"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Materials/M_SW_Tear_Ruby.uasset",
+    "size": 5858,
+    "sha256": "62c3f65decd8b381f46572a33d91b80eb7d74c64e80983e10446f623403ffbd7"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Materials/M_SW_Tear_WineEdge.uasset",
+    "size": 5849,
+    "sha256": "beb6df609e06ae317a6f820ae69e248268ce4e484931e19afdc2de303dccdb29"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Materials/M_SW_Vesper.uasset",
+    "size": 7142,
+    "sha256": "75dd97a4229340238db9a3df2a0fa765ecc2ed8ccdfeca5689f7c0724decd59e"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Meshes/LOD_SW_Lord.uasset",
+    "size": 8077,
+    "sha256": "27c74cfb97ebbef5f57b10db06f9f46ecbeb65f632d71b4b4c181b2132690d28"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Meshes/SK_ShadowWidow.uasset",
+    "size": 158474528,
+    "sha256": "6e25b298e556e24a3e26321f12e03c82232bc78ef29daf566fbae76e9675cc79"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Meshes/SK_ShadowWidow_PhysicsAsset.uasset",
+    "size": 95276,
+    "sha256": "4a600242e64308c8890594d5bf5032c29fc71afb2d96954d211f39067d191609"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Meshes/SK_ShadowWidow_Skeleton.uasset",
+    "size": 40892,
+    "sha256": "9fc5a98b03ee1f3279c215498e4613d1bfe71e982ba03e39e26b482f48fbee9d"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Textures/T_SW_Facing_BC.uasset",
+    "size": 18311564,
+    "sha256": "d787ed6fd7c90f09a838fa337eee102e7efcaea1cc2a09d68b44799a80c8d541"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Textures/T_SW_Facing_N.uasset",
+    "size": 39916795,
+    "sha256": "795a943e4dd4e0bbb4dcfd859fb4abe57a79bf84d523260cb0f741c38421143c"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Textures/T_SW_Facing_ORM.uasset",
+    "size": 27430004,
+    "sha256": "9216cf083a45518ddbab90ff1fd4a1ead143dd2a5ec411606ee089c974f06329"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Textures/T_SW_Onyx_BC.uasset",
+    "size": 22392618,
+    "sha256": "33dfd6a8efbfbd7188936eead6e4efe14d6cca2a07e4287bea625ab0c333f732"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Textures/T_SW_Onyx_N.uasset",
+    "size": 45198488,
+    "sha256": "cb7e4a8080c8ec912dbf895bb6fab68fc5c1c4e5c9f17a0f01da202c7b956475"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Textures/T_SW_Onyx_ORM.uasset",
+    "size": 34342100,
+    "sha256": "1ab4704c8dc04942114d4a91ff1ac87a05b0c23c5e6a58783625c58be3008de8"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Textures/T_SW_Porcelain_Linen_4K_BC.uasset",
+    "size": 18427371,
+    "sha256": "fc7c88f680e53b740498ede70c635ccb122b51a394c1f3e2df143833e00b1575"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Textures/T_SW_Porcelain_Linen_4K_N.uasset",
+    "size": 18044389,
+    "sha256": "4ecadb0b156cd1f05e4c009a837b46d3e3c97689b839c47eca4dc7da6f8df72a"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Textures/T_SW_Porcelain_Linen_4K_ORM.uasset",
+    "size": 2660652,
+    "sha256": "d69cee940e1fd6424ef5f641cc5733934cc424e3d4ed4eb76d820c03fe3963c7"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Textures/T_SW_Sable_BC.uasset",
+    "size": 20552448,
+    "sha256": "2d131282c7cf2c7753706fe0650641cc80000b41a05ee8fde671fc81a135582d"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Textures/T_SW_Sable_N.uasset",
+    "size": 45991930,
+    "sha256": "1ef36688205c7d7f3cd9c705b8d6627e8c46dfa195d257ccfb14e81773e1cb25"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Textures/T_SW_Sable_ORM.uasset",
+    "size": 31175867,
+    "sha256": "3f40cdca66e5851e29087462e610805915cf6c82f7b176a9ffd0e6b18d055a3e"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Textures/T_SW_Selvedge_BC.uasset",
+    "size": 24687782,
+    "sha256": "71a304fab203a7ef4db2c3e5ce8e0ec87a476fccdc6229462af141e45e8c2457"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Textures/T_SW_Selvedge_N.uasset",
+    "size": 25938193,
+    "sha256": "a752ff65e2c711ac06baa3a1363f87f4f09fd871c8f4002389129bf23d58c04b"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Textures/T_SW_Selvedge_ORM.uasset",
+    "size": 23078008,
+    "sha256": "1c7b526a935d03f5f28929a60d91fe53259456519b2554709fcad109a4abdd1f"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Textures/T_SW_Vesper_BC.uasset",
+    "size": 25371422,
+    "sha256": "c6c56514018ac5e51050413421042bbf741a464e09d7aaf8b8889b13e82252de"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Textures/T_SW_Vesper_N.uasset",
+    "size": 46311882,
+    "sha256": "7a47074bce1dfe41099a5e28234a4631e6b9068c61197695edf7fb26312989dc"
+  },
+  {
+    "path": "Content/Monsters/MineZombies/ShadowWidow/Textures/T_SW_Vesper_ORM.uasset",
+    "size": 35541042,
+    "sha256": "22d7f5c5bd616f5e52a0ac9adfebe3675f858b5e5d3a4f5691b14cf7596e6d64"
+  }
+]

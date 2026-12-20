@@ -20,6 +20,18 @@ void UColdSteelDamageNumberSubsystem::PushDamageNumber(AActor* Target,APlayerCon
     Pending.Add(MoveTemp(Event));
 }
 
+void UColdSteelDamageNumberSubsystem::PushImmunity(AActor* Target,APlayerController* Viewer,const FVector& Contact)
+{
+    if(!IsValid(Target)||!IsValid(Viewer)||!Viewer->IsLocalController())return;
+    if(Pending.Num()>=MaxPending)Pending.RemoveAt(0);
+    FColdSteelDamageNumberEvent Event;
+    Event.Target=Target;
+    Event.Viewer=Viewer;
+    Event.WorldPoint=Contact;
+    Event.bImmune=true;
+    Pending.Add(MoveTemp(Event));
+}
+
 FVector UColdSteelDamageNumberSubsystem::TargetTopAnchor(const AActor* Target)
 {
     if(!Target)return FVector::ZeroVector;

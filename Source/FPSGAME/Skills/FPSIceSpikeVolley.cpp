@@ -1,4 +1,5 @@
 #include "FPSIceSpikeVolley.h"
+#include "../Monsters/ShadowPlate.h"
 #include "FPSFrostSurfaceMesh.h"
 #include "../Combat/FPSAttackQuery.h"
 #include "../Monsters/MonsterSpellAim.h"
@@ -782,6 +783,12 @@ void AFPSIceSpikeVolley::Tick(float Delta)
             AActor* Target=Hit.GetActor();
             const auto* Blocking=IsValid(Target)?Target->FindComponentByClass<UMonsterCombatComponent>():nullptr;
             if(Blocking&&Blocking->IsDead()){Query.AddIgnoredActor(Target);continue;}
+            if(ShadowPlate::Intercept(Hit,Shooter.Get(),F.Direction,
+                Cast.Damage*(bLanceFused?float(Cast.Count)*Cast.GlacialLanceDamageMultiplier:1.f),
+                ShadowPlate::EKind::Ice,bLanceFused?Cast.GlacialLanceSpeed:Cast.Speed))
+            {
+                TerminalHit=Hit;bTerminated=true;break;
+            }
             UWardBreakableGlass::BreakHit(Hit,F.Direction);
             if(::Cast<AFPSIceWall>(Target))
             {
@@ -826,6 +833,7 @@ void AFPSIceSpikeVolley::Tick(float Delta)
                 if(::Cast<AFPSIceWall>(ClusterTarget))
                 {if(M)M->ApplyIceSpikeHit(Shooter.Get(),Hit,Cast,Rewards);break;}
                 if(!ClusterTarget||(!ClusterTarget->FindComponentByClass<UMonsterCombatComponent>()&&!UnknownSpell::IsTarget(Shooter.Get(),ClusterTarget))||Settled.Contains(ClusterTarget))break;
+                if(!Settled.IsEmpty()&&ShadowPlate::Intercept(Hit,Shooter.Get(),F.Direction,Cast.Damage,ShadowPlate::EKind::Ice,Cast.Speed))break;
                 Settled.Add(ClusterTarget);if(M)M->ApplyIceSpikeHit(Shooter.Get(),Hit,Cast,Rewards);
                 Query.AddIgnoredActor(ClusterTarget);
             }

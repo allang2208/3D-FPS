@@ -110,7 +110,7 @@ protected:
 
     UFUNCTION(NetMulticast, Unreliable) void MulticastHelmetDeflect(FVector_NetQuantize Point);
     UFUNCTION() void OnRep_Emerging();
-    void ApplyEmergePresentation();
+    virtual void ApplyEmergePresentation();
     void SpawnEmergeBlackSmoke();
     void TryMinerMelee();
     bool HasMeleeSight(const AActor* Actor) const;

@@ -1,5 +1,7 @@
 # 恢复完整 UE5 内容
 
+宝箱蛇和碑影圣母的蒙皮、闭箱、动画、材质及联机增量见[双领主交付与恢复](Publication/LordsWrap20261221/README.md)。
+
 手雷握姿、ASH-12 Oden、M16A2、715/RSh-12 和 S12K 的[制作源、共享源码增量与包恢复](Publication/WeaponThreadCloseout_20261220/README.md)按批次区分。授权模型、源动作、音频、稠密采样与 UE 资产保留在本机。
 
 武器导轨 R3、红色和赐福镭射、手电装配、人体工学握把与五款原厂枪身 LOD 的外部依赖和恢复步骤见[战术配件发布记录](Publication/TacticalRelease_20261220/README.md)。

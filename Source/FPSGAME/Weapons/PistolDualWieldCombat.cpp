@@ -1,5 +1,6 @@
 #include "G18WeaponAssets.h"
 #include "../Combat/FPSAttackQuery.h"
+#include "../Monsters/ShadowPlate.h"
 #include "../Skills/LightningHasteSpeed.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "RSH12WeaponAssets.h"
@@ -101,6 +102,7 @@ void UPistolDualWieldComponent::TryFire(int32 Index)
     const auto Effects=ColdSteelCombat::Snapshot(Player,&H.Item);
     if(MuzzleBlocked)
     {
+        bool bStoppedByPlate=false;
         if(Blocked.GetActor())
         {
             const float Damage=float(H.Stats.Damage)*WeaponDamageFalloff::Multiplier(FVector::Distance(Muzzle,Blocked.ImpactPoint),float(H.Stats.Range)*100.f);
@@ -109,11 +111,20 @@ void UPistolDualWieldComponent::TryFire(int32 Index)
             Shot.FiredRounds=1;
             Shot.BulletSource=H.Ballistics;
             Shot.BulletFX=H.FX;
-            const float Applied=ColdSteelSkills::ApplyHit(Player,Blocked,Damage,Direction,Shot,&DamageResult);
-            Player->NotifyConfirmedWeaponHit(Blocked.GetActor(),Applied,&DamageResult,true);
-            ColdSteelCombat::OnHit(Blocked,Player,Effects.Poison);
+            bStoppedByPlate=ShadowPlate::Intercept(Blocked,Player,(Muzzle-Eye).GetSafeNormal(UE_SMALL_NUMBER,Direction),
+                Damage,ShadowPlate::EKind::Bullet,float(H.Stats.Speed)*100.f);
+            if(!bStoppedByPlate)
+            {
+                const float Applied=ColdSteelSkills::ApplyHit(Player,Blocked,Damage,Direction,Shot,&DamageResult);
+                bStoppedByPlate=!Player->HasAuthority()&&ShadowPlate::PredictStop(Blocked);
+                if(!bStoppedByPlate)
+                {
+                    Player->NotifyConfirmedWeaponHit(Blocked.GetActor(),Applied,&DamageResult,true);
+                    ColdSteelCombat::OnHit(Blocked,Player,Effects.Poison);
+                }
+            }
         }
-        H.FX->OnImpact(Blocked);
+        if(!bStoppedByPlate)H.FX->OnImpact(Blocked);
     }
     else H.Ballistics->Launch(Muzzle,(Target-Muzzle).GetSafeNormal(),float(H.Stats.Speed)*100.f,Range,float(H.Stats.Damage),H.FX,Player->CriticalHitSound,float(H.Stats.Range)*100.f,&H.Item,false,false,uint32(Player->ShotsFired),1,0,1.f,true,&Shot,&Effects);
     H.FX->OnShotAtMuzzle(false,ShotMuzzle);

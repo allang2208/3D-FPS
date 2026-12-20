@@ -1,4 +1,7 @@
 #include "DevelopmentPanelWidget.h"
+#include "../Monsters/ChestSerpentElite.h"
+#include "Engine/AssetManager.h"
+#include "Engine/StreamableManager.h"
 #include "../Skills/ColdSteelSkillTree.h"
 #include "DevelopmentListOptionWidget.h"
 #include "DevelopmentItemPicker.h"
@@ -411,8 +414,36 @@ void UDevelopmentPanelWidget::PopulateSpawnChoices()
     RefreshSpawnSelection();
 }
 
+namespace
+{
+void GatherLordPreview(FName Id,TArray<FSoftObjectPath>& Out)
+{
+    if(Id==TEXT("ChestSerpent"))
+    {
+        AChestSerpentElite::GatherAssetPaths(Out,true);
+        return;
+    }
+    auto AddWidowPath=[&](const FString& Path){Out.AddUnique(FSoftObjectPath(Path));};
+    AddWidowPath(TEXT("/Game/Monsters/MineZombies/ShadowWidow/Meshes/SK_ShadowWidow.SK_ShadowWidow"));
+    for(const TCHAR* Clip:{TEXT("Idle"),TEXT("Hover"),TEXT("Dial01"),TEXT("Suture02"),TEXT("Veil03"),TEXT("Cinder04"),
+        TEXT("Stagger"),TEXT("Dizzy"),TEXT("Death"),TEXT("Knockdown"),TEXT("GetUp"),TEXT("ProneGetUp")})
+        AddWidowPath(FString::Printf(TEXT("/Game/Monsters/MineZombies/ShadowWidow/Animations/A_SW_%s.A_SW_%s"),Clip,Clip));
+    for(const TCHAR* Cue:{TEXT("Thread"),TEXT("Taut"),TEXT("Plumb"),TEXT("Sweep"),TEXT("Lock"),TEXT("Needle"),
+        TEXT("Pin"),TEXT("Knot"),TEXT("Sever"),TEXT("Reel"),TEXT("Kindle"),TEXT("Burst"),TEXT("Wall"),TEXT("Embers"),TEXT("Spark"),TEXT("Cast")})
+        AddWidowPath(FString::Printf(TEXT("/Game/Monsters/MineZombies/ShadowWidow/Audio/S_SW_%s.S_SW_%s"),Cue,Cue));
+    for(const TCHAR* VFX:{TEXT("M_SW_Filament02"),TEXT("M_SW_Penumbra02"),TEXT("M_SW_TwinFire03")})
+        AddWidowPath(FString::Printf(TEXT("/Game/Monsters/MineZombies/ShadowWidow/Dial/%s.%s"),VFX,VFX));
+    for(const TCHAR* Path:{TEXT("/Game/Skills/Fireball/NS_FireballSlowBurnCore.NS_FireballSlowBurnCore"),
+        TEXT("/Game/Skills/Fireball/NS_FireballVelocityTrail.NS_FireballVelocityTrail"),
+        TEXT("/Game/Skills/Fireball/ImpactRealistic20260914/NS_FireballImpactRealistic.NS_FireballImpactRealistic"),
+        TEXT("/Game/Skills/Fireball/ImpactRealistic20260914/M_FireballHeatShockwave.M_FireballHeatShockwave"),
+        TEXT("/Game/Skills/Fireball/ImpactRealistic20260914/S_FireballImpactLayered.S_FireballImpactLayered")})
+        AddWidowPath(Path);
+}
+}
 void UDevelopmentPanelWidget::SetPanelOpen(bool bOpen)
 {
+    if(!bOpen){LordPreviewLoad.Reset();LordPreviewId=NAME_None;}
     if (!bOpen && ItemChoice) ItemChoice->CloseMenu();
     if (!bOpen && QuestChoice) QuestChoice->CloseMenu();
     if (!bOpen && ItemSearchBox && (ItemSearchBox->HasKeyboardFocus() || ItemSearchBox->HasFocusedDescendants()) && FSlateApplication::IsInitialized())
@@ -537,6 +568,23 @@ void UDevelopmentPanelWidget::RefreshSpawnSelection()
         UnknownLevelLabel->SetVisibility(LevelChoiceVisibility);
         UnknownLevelChoice->GetParent()->SetVisibility(LevelChoiceVisibility);
         if(bUnknown) Selected=FName(*FString::Printf(TEXT("%s%d"),*Selected.ToString(),10*(1+UnknownLevelChoice->GetSelectedIndex())));
+    }
+    const FName WarmId=IsPanelOpen()&&!bEnvironmentForm&&(Selected==TEXT("ChestSerpent")||Selected==TEXT("ShadowWidow"))
+        ?Selected:NAME_None;
+    if(WarmId!=LordPreviewId)
+    {
+        LordPreviewLoad.Reset();
+        LordPreviewId=WarmId;
+        if(!WarmId.IsNone())
+            if(const auto* Spawner=ResolveSpawner())
+                for(const auto& Entry:Spawner->GetMonsters())
+                    if(Entry.Id==WarmId)
+                    {
+                        TArray<FSoftObjectPath> Paths;
+                        GatherLordPreview(WarmId,Paths);
+                        if(!Paths.IsEmpty())LordPreviewLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths);
+                        break;
+                    }
     }
     if (SpawnButton) RefreshStatus();
 }

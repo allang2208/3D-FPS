@@ -1,4 +1,5 @@
 #include "BowArrow.h"
+#include "../../Monsters/ShadowPlate.h"
 #include "AuroraBeamVisual.h"
 #include "EclipseBowMark.h"
 #include "../../Combat/FPSAttackQuery.h"
@@ -263,6 +264,15 @@ bool ABowArrow::AdvanceSegment(const FVector& Start,const FVector& End,float& Di
         Distance=FVector::Distance(Start,Hit.Location);
         auto* Target=Hit.GetActor();
         auto* Component=Hit.GetComponent();
+        if(ShadowPlate::Intercept(Hit,GetInstigator(),Velocity,Damage,ShadowPlate::EKind::Arrow,float(Velocity.Size())))
+        {
+            bResolved=true;
+            RecordAuroraContact(Hit);
+            StopFlameVisual();
+            SetActorLocation(Hit.Location);
+            Destroy();
+            return false;
+        }
         ScanIllumination(Hit.Location,true);
         if(!ApplyHit(Hit,TravelledCM+Distance))return false;
         if(Target&&HitTargets.Contains(Target))Query.AddIgnoredActor(Target);

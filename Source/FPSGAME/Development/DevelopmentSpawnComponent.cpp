@@ -1,5 +1,7 @@
 #include "DevelopmentSpawnComponent.h"
 #include "../Monsters/UnknownHumanoid.h"
+#include "../Monsters/ChestSerpentElite.h"
+#include "../Monsters/ShadowWidowLord.h"
 #include "../Monsters/WildlifeAnimal.h"
 #include "../Monsters/WildlifeSubsystem.h"
 #include "../Monsters/HangingBellM09.h"
@@ -55,6 +57,8 @@ UDevelopmentSpawnComponent::UDevelopmentSpawnComponent()
     Add(TEXT("MagicCrystalObelisk"), TEXT("魔晶方尖碑（首领）"), TEXT("/Script/FPSGAME.MagicCrystalObelisk"), 166.f);
     Add(TEXT("SymbioticHeart"), TEXT("共生心脏（隐藏首领）"), TEXT("/Script/FPSGAME.SymbioticHeartBoss"), 72.f);
     Add(TEXT("GantryWinchJuggernaut"), TEXT("绞骸铁魔（首领）"), TEXT("/Script/FPSGAME.GantryWinchJuggernautBoss"), 95.f);
+    Add(TEXT("ChestSerpent"), TEXT("宝箱蛇（领主）"), TEXT("/Script/FPSGAME.ChestSerpentElite"), 72.f);
+    Add(TEXT("ShadowWidow"), TEXT("碑影圣母（领主）"), TEXT("/Script/FPSGAME.ShadowWidowLord"), 78.f);
     Add(TEXT("WitchRebuilt"), TEXT("巫婆"), TEXT("/Script/FPSGAME.WitchRebuiltMonster"), 65.f);
     Add(TEXT("RootseerLord"), TEXT("魔眼菌丝树精（首领）"), TEXT("/Script/FPSGAME.RootseerLordMonster"), 85.f);
     Add(TEXT("LanternHusk"), TEXT("提灯畸偶"), TEXT("/Script/FPSGAME.LanternHuskMonster"), 54.f);
@@ -108,6 +112,29 @@ UDevelopmentSpawnComponent::UDevelopmentSpawnComponent()
             Monsters.Last().WeaponGroup=FName(Groups[Group]);
             Monsters.Last().SpawnLevel=Level;
         }
+}
+
+void UDevelopmentSpawnComponent::OnRegister()
+{
+    Super::OnRegister();
+    if (!GetWorld() || !GetWorld()->IsGameWorld()) return;
+
+    // Older serialized controllers may predate newer lords. Keep other local entries intact.
+    for (const FName Id : {FName(TEXT("ChestSerpent")), FName(TEXT("ShadowWidow"))})
+    {
+        const auto Matches = [Id](const FDevelopmentMonsterEntry& Item){ return Item.Id == Id; };
+        const auto* Native = GetDefault<UDevelopmentSpawnComponent>()->Monsters.FindByPredicate(Matches);
+        if (!Native) continue;
+        const int32 First = Monsters.IndexOfByPredicate(Matches);
+        if (First == INDEX_NONE)
+        {
+            Monsters.Add(*Native);
+            continue;
+        }
+        Monsters[First] = *Native;
+        for (int32 Index = Monsters.Num()-1; Index > First; --Index)
+            if (Matches(Monsters[Index])) Monsters.RemoveAt(Index);
+    }
 }
 
 bool UDevelopmentSpawnComponent::FindLocation(APlayerController* Player, const ACharacter* Defaults,
@@ -222,6 +249,8 @@ int32 UDevelopmentSpawnComponent::SpawnInFront(FName Id, int32 Count, float Dist
         return Created;
     }
     const auto* Defaults = Class->GetDefaultObject<ACharacter>();
+    const bool bChestSerpent = Defaults->IsA<AChestSerpentElite>();
+    const bool bShadowWidow = Defaults->IsA<AShadowWidowLord>();
     const bool bSurfaceCrawler = Defaults->IsA<ALurkerM08Monster>();
     const bool bNavFree = bSurfaceCrawler || Defaults->ActorHasTag(TEXT("Wildlife")) || Defaults->ActorHasTag(TEXT("BlueCrystalSeveredHand")) || Defaults->ActorHasTag(TEXT("MagicCrystalObelisk"));
     const auto* Capsule = Defaults->GetCapsuleComponent();
@@ -274,10 +303,34 @@ int32 UDevelopmentSpawnComponent::SpawnInFront(FName Id, int32 Count, float Dist
         FActorSpawnParameters Params;
         Params.Owner = Player;
         Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::DontSpawnIfColliding;
-        Params.bDeferConstruction = Entry->SpawnLevel>0;
+        Params.bDeferConstruction = bChestSerpent || bShadowWidow || Entry->SpawnLevel>0;
         if (auto* Monster = GetWorld()->SpawnActor<ACharacter>(Class, At, Rotation, Params))
         {
-            if (auto* Unknown=Cast<AUnknownHumanoid>(Monster); Unknown && Params.bDeferConstruction)
+            if (auto* Serpent=Cast<AChestSerpentElite>(Monster))
+            {
+                if (!Serpent->PrepareClosedSpawn())
+                {
+                    Serpent->Destroy();
+                    Result=FText::FromString(TEXT("宝箱蛇的闭箱模型或显形动画未就绪，已取消生成"));
+                    if (!Created) return 0;
+                    break;
+                }
+                Serpent->FinishSpawning(FTransform(Rotation,At));
+                if (!IsValid(Serpent)) continue;
+            }
+            else if (auto* Widow=Cast<AShadowWidowLord>(Monster))
+            {
+                if (!Widow->PreparePresentation())
+                {
+                    Widow->Destroy();
+                    Result=FText::FromString(TEXT("碑影圣母的模型或动作未就绪，已取消生成"));
+                    if (!Created) return 0;
+                    break;
+                }
+                Widow->FinishSpawning(FTransform(Rotation,At));
+                if (!IsValid(Widow)) continue;
+            }
+            else if (auto* Unknown=Cast<AUnknownHumanoid>(Monster); Unknown && Params.bDeferConstruction)
             {
                 const auto Role=Entry->WeaponGroup==TEXT("Bow") ? EUnknownRole::Bow : Entry->WeaponGroup==TEXT("Magic") ? EUnknownRole::Magic :
                     Entry->WeaponGroup==TEXT("Gun") ? EUnknownRole::Gun : EUnknownRole::Melee;
@@ -305,7 +358,9 @@ int32 UDevelopmentSpawnComponent::SpawnInFront(FName Id, int32 Count, float Dist
     Result = FText::FromString(Created == 0
         ? (bSurfaceCrawler ? TEXT("玩家前方没有足够容纳伏窥者的实体落脚面，请换一个位置") : bNavigationBuilding ? TEXT("附近导航正在生成，请稍后再生成怪物")
             : TEXT("玩家前方没有同时满足落脚和导航覆盖的位置，请面向可行走区域后重试"))
-        : FString::Printf(TEXT("已生成 %d / %d 只%s%s"), Created, Count, *Entry->Name.ToString(),
+        : FString::Printf(TEXT("已生成 %d / %d 只%s%s%s"), Created, Count, *Entry->Name.ToString(),
+            bChestSerpent ? TEXT("，闭箱伪装中，按 E 或攻击可触发显形") :
+            bShadowWidow ? TEXT("，火球与金线术式已启用") : TEXT(""),
             Created < Count ? TEXT("，其余位置被地形或其他物体占用") : TEXT("，面向玩家")));
     return Created;
 }

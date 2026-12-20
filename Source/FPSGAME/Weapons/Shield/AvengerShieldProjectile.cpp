@@ -1,4 +1,5 @@
 #include "AvengerShieldProjectile.h"
+#include "../../Monsters/ShadowPlate.h"
 #include "OffhandShieldAssets.h"
 #include "ModularShieldVisual.h"
 #include "OffhandShieldComponent.h"
@@ -1022,6 +1023,7 @@ void AAvengerShieldProjectile::ApplyReturnSweepHits(const FVector& SegStart, con
         if (!Cand || ReturnHitActors.Contains(Cand) || !IsValidShieldThrowEnemy(Cand, Pawn)) continue;
         ReturnHitActors.Add(Cand);
         const FVector Pt = (EH.bStartPenetrating || EH.ImpactPoint.IsNearlyZero()) ? TargetChestPoint(Cand) : FVector(EH.ImpactPoint);
+        if(ShadowPlate::Intercept(EH,Pawn,TravelDir,0.f,ShadowPlate::EKind::Bounce))continue;
         ApplyAuthoritativeEnemyHit(Cand, Pt, TravelDir,
             CastSnapshot.ReturnSweepDamageRatio,
             CastSnapshot.ReturnSweepToughness,
@@ -1251,6 +1253,7 @@ void AAvengerShieldProjectile::TickAuthorityFlight(float DeltaTime)
         }
 
         AActor* BestEnemy = nullptr;
+        FHitResult BestPlateContact;
         FVector BestEnemyPoint = NextPos;
         float BestEnemyDist = bHitWall ? FVector::Dist(CurPos, WallHit.ImpactPoint) : (MoveDist + 1.f);
         if (World)
@@ -1275,6 +1278,7 @@ void AAvengerShieldProjectile::TickAuthorityFlight(float DeltaTime)
                     BestEnemyDist = D;
                     BestEnemy = Cand;
                     BestEnemyPoint = Pt;
+                    BestPlateContact = EH;
                 }
             }
         }
@@ -1283,6 +1287,12 @@ void AAvengerShieldProjectile::TickAuthorityFlight(float DeltaTime)
         {
             SetActorLocation(BestEnemyPoint, false, nullptr, ETeleportType::TeleportPhysics);
             bUsedWallBank = true;
+            if(ShadowPlate::Intercept(BestPlateContact,Pawn,TravelDir,0.f,ShadowPlate::EKind::Bounce))
+            {
+                EnterReturning();
+                ReturnHitActors.Add(BestEnemy);
+                return;
+            }
             ApplyAuthoritativeEnemyHit(BestEnemy, BestEnemyPoint, TravelDir);
             AdvanceAfterEnemyHit(BestEnemy, BestEnemyPoint);
             return;
@@ -1350,6 +1360,16 @@ void AAvengerShieldProjectile::TickAuthorityFlight(float DeltaTime)
         {
             const FVector ImpactPt = Dist > 1.f ? (AimPt - TravelDir * FMath::Min(Dist, TargetHorizontalRadius(Target) * 0.6f)) : AimPt;
             SetActorLocation(ImpactPt, false, nullptr, ETeleportType::TeleportPhysics);
+            FHitResult BankHit;
+            FCollisionQueryParams BankQuery(SCENE_QUERY_STAT(ShieldThrowPlate),false,this);
+            BankQuery.AddIgnoredActor(Pawn);
+            if(GetWorld()->LineTraceSingleByChannel(BankHit,CurPos,AimPt,ECC_Visibility,BankQuery)&&BankHit.GetActor()==Target&&
+               ShadowPlate::Intercept(BankHit,Pawn,TravelDir,0.f,ShadowPlate::EKind::Bounce))
+            {
+                EnterReturning();
+                ReturnHitActors.Add(Target);
+                return;
+            }
             ApplyAuthoritativeEnemyHit(Target, ImpactPt, TravelDir, 1.f, -1.f, -1.f, CastSnapshot.bBoomerangDuelistCore);
             AdvanceAfterEnemyHit(Target, ImpactPt);
             return;

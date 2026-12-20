@@ -31,14 +31,14 @@ private:
         float Physical=0.f,Magic=0.f,Age=0.f,Life=1.15f;
         float PhysicalWidth=0.f,MagicWidth=0.f,CountWidth=0.f;
         int32 Count=1;
-        bool bCritical=false,bKilled=false,bBig=false,bTrackTarget=false;
+        bool bCritical=false,bKilled=false,bBig=false,bTrackTarget=false,bImmune=false;
     };
     void RefreshMetrics();
     void MeasureEntry(FEntry& Entry) const;
     void UpdateVisibility();
     UPROPERTY(Transient) TObjectPtr<UColdSteelDamageNumberSubsystem> Numbers;
     TArray<FEntry> Entries;
-    FSlateFontInfo AmountFont,LabelFont,CountFont;
-    float Scale=1.f,AmountHeight=0.f,LabelHeight=0.f,CritWidth=0.f,KillWidth=0.f;
+    FSlateFontInfo AmountFont,LabelFont,CountFont,ImmunityFont;
+    float Scale=1.f,ImmunityHeight=0.f,ImmunityWidth=0.f,AmountHeight=0.f,LabelHeight=0.f,CritWidth=0.f,KillWidth=0.f;
     bool bSuppressed=false;
 };

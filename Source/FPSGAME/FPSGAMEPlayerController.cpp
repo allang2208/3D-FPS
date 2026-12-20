@@ -1,4 +1,5 @@
 #include "FPSGAMEPlayerController.h"
+#include "Monsters/ChestSerpentElite.h"
 #include "NPC/VillageMasterArtisan.h"
 #include "Dungeons/DungeonRoomSubsystem.h"
 #include "UI/ColdSteelWoodworkingWidget.h"
@@ -844,6 +845,12 @@ bool AFPSGAMEPlayerController::InputKey(const FInputKeyEventArgs& Params)
             if(Rest && UFPSFurnitureRestComponent::IsResting(GetPawn()) && Rest->Interact()) return true;
             const auto Focus=ColdSteelWorldInteraction::TraceUseTargets(this);
             auto* Target=Focus.Target;
+            if(auto* Serpent=Cast<AChestSerpentElite>(Target); Serpent && Serpent->IsDisguised())
+            {
+                InterruptInspection();
+                ServerOpenSerpentChest(Serpent);
+                return true;
+            }
             if(StableHorseMarket::IsSeller(Target) && ColdSteelHUD)
             {InterruptInspection();ColdSteelHUD->OpenStableShop(Target);return true;}
             if(auto* Ride=GetPawn()->FindComponentByClass<UHorseRiderComponent>();Ride&&Ride->PressUse(Cast<AStableRidingHorse>(Target)))return true;
@@ -1774,4 +1781,9 @@ void AFPSGAMEPlayerController::ClientNotifyBoleteHarvestResult_Implementation(
         ColdSteelWorldInteraction::UpdateResidentHighlight(this, nullptr);
     }
     // 2026-12-13: Do not post any top banner notice on mushroom harvest (acquisition feed handles item pickup quietly).
+}
+
+void AFPSGAMEPlayerController::ServerOpenSerpentChest_Implementation(AChestSerpentElite* Chest)
+{
+    if(IsValid(Chest))Chest->OpenDisguise(this);
 }

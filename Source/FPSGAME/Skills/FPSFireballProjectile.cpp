@@ -1,7 +1,9 @@
 #include "FPSFireballProjectile.h"
+#include "../Monsters/ShadowPlate.h"
 #include "../Combat/FPSAttackQuery.h"
 #include "../Monsters/MonsterSpellAim.h"
 #include "../Monsters/UnknownHumanoid.h"
+#include "../Monsters/ShadowWidowLord.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "../Weapons/ThermalTargetSubsystem.h"
 #include "../WorldGeneration/RiverPilotFXSubsystem.h"
@@ -401,8 +403,16 @@ void AFPSFireballProjectile::Tick(float Delta)
     const FVector NextPosition=FPSMagicPreview::LimitStep(PreviousPosition,
         FPSMagicPreview::DelayedBallistic(LaunchPosition,LaunchVelocity,Cast.Gravity,FlightAge,Cast.DropDelay),Cast.Range-Distance);
     Velocity=LaunchVelocity+Gravity*FMath::Max(0.f,FlightAge-Cast.DropDelay);
-    const bool Blocked=Shooter->IsA<AUnknownHumanoid>() ? RangedAttackQuery::TraceToPlayer(GetWorld(),Shooter.Get(),Hit,PreviousPosition,NextPosition,14.f,Query) :
+    const bool Blocked=(Shooter->IsA<AUnknownHumanoid>()||Shooter->IsA<AShadowWidowLord>()) ? RangedAttackQuery::TraceToPlayer(GetWorld(),Shooter.Get(),Hit,PreviousPosition,NextPosition,14.f,Query) :
         RangedAttackQuery::SweepSingle(GetWorld(), Shooter.Get(), Hit,PreviousPosition,NextPosition,FQuat::Identity,ECC_Visibility,FCollisionShape::MakeSphere(14),Query);
+    if(Blocked&&ShadowPlate::Intercept(Hit,Shooter.Get(),Velocity,Cast.Damage*(1.f+Cast.MagicDamageBonus),
+        ShadowPlate::EKind::Fireball,Cast.Speed))
+    {
+        // No original explosion, burn or aftershock. EndPlay releases the source component.
+        SetActorLocation(Hit.Location);
+        Destroy();
+        return;
+    }
     SetActorLocation(Blocked?Hit.Location:NextPosition);
     if(!bWaterContact)
         if(auto* Water=GetWorld()->GetSubsystem<URiverPilotFXSubsystem>())
@@ -580,6 +590,7 @@ void AFPSFireballProjectile::Explode(const FHitResult* Hit)
         // 联机：客人的球结算到自己的影子档案；主机玩家的球回落本机单例。
         const FVector WaveOrigin=Contact+(Hit?Normal*4:FVector::ZeroVector);
         if(auto* Unknown=::Cast<AUnknownHumanoid>(Shooter.Get()))Unknown->FireballImpact(WaveOrigin,Cast,Hit);
+        else if(auto* Widow=::Cast<AShadowWidowLord>(Shooter.Get()))Widow->CinderImpact(WaveOrigin,Cast,Hit);
         else if(auto* Profile=ImpactModel())
         {
             ColdSteelAuthority::FScope Scope(Profile);

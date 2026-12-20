@@ -14,6 +14,7 @@ struct FColdSteelDamageNumberEvent
     bool bCritical=false;
     bool bKilled=false;
     bool bBig=false;
+    bool bImmune=false;
     /** Monster hits follow the mesh top every frame; practice-target hits use WorldPoint. */
     bool bTrackTarget=false;
 };

@@ -28,6 +28,7 @@ class FPSGAME_API UDevelopmentSpawnComponent : public UActorComponent
     GENERATED_BODY()
 public:
     UDevelopmentSpawnComponent();
+    virtual void OnRegister() override;
     UPROPERTY(EditAnywhere, Category="Development") TArray<FDevelopmentMonsterEntry> Monsters;
     const TArray<FDevelopmentMonsterEntry>& GetMonsters() const { return Monsters; }
     bool IsAvailableInWorld(const FDevelopmentMonsterEntry& Entry) const;
