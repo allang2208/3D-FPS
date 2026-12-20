@@ -3895,6 +3895,20 @@ void AHedgeMazeDungeonGenerator::ClearGenerated()
 	SpawnedWanderingWatcherNode.Reset();
 	ActiveWanderingWatcherRoomCode = NAME_None;
 	ActiveWanderingWatcherSpawnLoc = FVector::ZeroVector;
+	if (ADungeonRandomEventNode* EgtNode = SpawnedEerieGlowDeadTreeNode.Get())
+	{
+		if (IsValid(EgtNode)) EgtNode->Destroy();
+	}
+	SpawnedEerieGlowDeadTreeNode.Reset();
+	ActiveEerieGlowDeadTreeRoomCode = NAME_None;
+	ActiveEerieGlowDeadTreeSpawnLoc = FVector::ZeroVector;
+	if (ADungeonRandomEventNode* GrsNode = SpawnedGhostRoseNode.Get())
+	{
+		if (IsValid(GrsNode)) GrsNode->Destroy();
+	}
+	SpawnedGhostRoseNode.Reset();
+	ActiveGhostRoseRoomCode = NAME_None;
+	ActiveGhostRoseSpawnLoc = FVector::ZeroVector;
 	ActiveHiddenPassage = FHedgeMazeHiddenPassagePlacement();
 
 	if (AColdSteelFountain* F = SpawnedBossFountain.Get())
@@ -4000,6 +4014,8 @@ bool AHedgeMazeDungeonGenerator::GenerateWithSeed(int32 Seed)
 	BuildGatesFromLayout(Layout);
 	BuildHiddenPassageEventFromLayout(Layout);
 	BuildWanderingWatcherEventFromLayout(Layout);
+	BuildEerieGlowDeadTreeEventFromLayout(Layout);
+	BuildGhostRoseEventFromLayout(Layout);
 	PublishMapData(Layout);
 	if (GetNetMode() != NM_DedicatedServer)
 	{
@@ -4090,6 +4106,30 @@ bool AHedgeMazeDungeonGenerator::GenerateWithSeed(int32 Seed)
 		WwObj->SetNumberField(TEXT("z"), ActiveWanderingWatcherSpawnLoc.Z);
 		WwObj->SetBoolField(TEXT("node_spawned"), SpawnedWanderingWatcherNode.IsValid());
 		Root->SetObjectField(TEXT("wandering_watcher"), WwObj);
+	}
+
+	if (!ActiveEerieGlowDeadTreeRoomCode.IsNone())
+	{
+		TSharedRef<FJsonObject> EgtObj = MakeShared<FJsonObject>();
+		EgtObj->SetStringField(TEXT("event_id"), TEXT("eerieGlowDeadTree"));
+		EgtObj->SetStringField(TEXT("host_room"), ActiveEerieGlowDeadTreeRoomCode.ToString());
+		EgtObj->SetNumberField(TEXT("x"), ActiveEerieGlowDeadTreeSpawnLoc.X);
+		EgtObj->SetNumberField(TEXT("y"), ActiveEerieGlowDeadTreeSpawnLoc.Y);
+		EgtObj->SetNumberField(TEXT("z"), ActiveEerieGlowDeadTreeSpawnLoc.Z);
+		EgtObj->SetBoolField(TEXT("node_spawned"), SpawnedEerieGlowDeadTreeNode.IsValid());
+		Root->SetObjectField(TEXT("eerie_glow_dead_tree"), EgtObj);
+	}
+
+	if (!ActiveGhostRoseRoomCode.IsNone())
+	{
+		TSharedRef<FJsonObject> GrsObj = MakeShared<FJsonObject>();
+		GrsObj->SetStringField(TEXT("event_id"), TEXT("ghostRose"));
+		GrsObj->SetStringField(TEXT("host_room"), ActiveGhostRoseRoomCode.ToString());
+		GrsObj->SetNumberField(TEXT("x"), ActiveGhostRoseSpawnLoc.X);
+		GrsObj->SetNumberField(TEXT("y"), ActiveGhostRoseSpawnLoc.Y);
+		GrsObj->SetNumberField(TEXT("z"), ActiveGhostRoseSpawnLoc.Z);
+		GrsObj->SetBoolField(TEXT("node_spawned"), SpawnedGhostRoseNode.IsValid());
+		Root->SetObjectField(TEXT("ghost_rose"), GrsObj);
 	}
 
 	TArray<TSharedPtr<FJsonValue>> RoomArr;
@@ -4384,6 +4424,16 @@ bool AHedgeMazeDungeonGenerator::TeleportPlayerToRoom(
 		|| RawQuery.Contains(TEXT("游荡的观者")) || RawQuery.Contains(TEXT("无眼观者")))
 	{
 		return TeleportPlayerToWanderingWatcher(PC, OutStatus);
+	}
+	else if (UpperQuery == TEXT("EERIEGLOWDEADTREE") || UpperQuery == TEXT("EERIE_GLOW_DEAD_TREE") || UpperQuery == TEXT("GLOWTREE")
+		|| UpperQuery == TEXT("EGT") || RawQuery.Contains(TEXT("幽光枯树")) || RawQuery.Contains(TEXT("枯树")))
+	{
+		return TeleportPlayerToEerieGlowDeadTree(PC, OutStatus);
+	}
+	else if (UpperQuery == TEXT("GHOSTROSE") || UpperQuery == TEXT("GHOST_ROSE") || UpperQuery == TEXT("ROSE")
+		|| UpperQuery == TEXT("GRS") || RawQuery.Contains(TEXT("幽灵蔷薇")) || RawQuery.Contains(TEXT("蔷薇")))
+	{
+		return TeleportPlayerToGhostRose(PC, OutStatus);
 	}
 	else if (UpperQuery == TEXT("CAMP") || UpperQuery == TEXT("ENTRY") || UpperQuery == TEXT("START") || UpperQuery == TEXT("R8")
 		|| RawQuery.Contains(TEXT("营地")) || RawQuery.Contains(TEXT("入口")))
@@ -4709,6 +4759,38 @@ static FAutoConsoleCommandWithWorld CmdHedgeMazeTeleportWanderingWatcher(
 		EmitHedgeMazeConsoleMsg(Status, bOk ? FColor::Green : FColor::Yellow);
 	}));
 
+static FAutoConsoleCommandWithWorld CmdHedgeMazeTeleportEerieGlowDeadTree(
+	TEXT("fps.HedgeMaze.TeleportEerieGlowDeadTree"),
+	TEXT("Teleports the player cleanly into the courtyard hosting HedgeMaze Gold Event 「诡异的幽光枯树 (eerieGlowDeadTree)」."),
+	FConsoleCommandWithWorldDelegate::CreateStatic([](UWorld* World)
+	{
+		AHedgeMazeDungeonGenerator* Gen = FindHedgeMazeGeneratorInWorld(World);
+		if (!Gen)
+		{
+			EmitHedgeMazeConsoleMsg(TEXT("请先进入树篱迷宫（open /Game/GameMaps/Design/L_HedgeMaze_Subject）。"), FColor::Yellow);
+			return;
+		}
+		FString Status;
+		const bool bOk = Gen->TeleportPlayerToEerieGlowDeadTree(WaterLocalView::Controller(World), Status);
+		EmitHedgeMazeConsoleMsg(Status, bOk ? FColor::Green : FColor::Yellow);
+	}));
+
+static FAutoConsoleCommandWithWorld CmdHedgeMazeTeleportGhostRose(
+	TEXT("fps.HedgeMaze.TeleportGhostRose"),
+	TEXT("Teleports the player cleanly into the courtyard hosting HedgeMaze Gold Event 「幽灵蔷薇 (ghostRose)」."),
+	FConsoleCommandWithWorldDelegate::CreateStatic([](UWorld* World)
+	{
+		AHedgeMazeDungeonGenerator* Gen = FindHedgeMazeGeneratorInWorld(World);
+		if (!Gen)
+		{
+			EmitHedgeMazeConsoleMsg(TEXT("请先进入树篱迷宫（open /Game/GameMaps/Design/L_HedgeMaze_Subject）。"), FColor::Yellow);
+			return;
+		}
+		FString Status;
+		const bool bOk = Gen->TeleportPlayerToGhostRose(WaterLocalView::Controller(World), Status);
+		EmitHedgeMazeConsoleMsg(Status, bOk ? FColor::Green : FColor::Yellow);
+	}));
+
 static FAutoConsoleCommandWithWorld CmdHedgeMazeGiveHorrificEyeball(
 	TEXT("fps.HedgeMaze.GiveHorrificEyeball"),
 	TEXT("Grants 1 carried 「恐怖的眼球 (horrific_eyeball)」 into the local player's backpack for testing the Hidden Passage."),
@@ -5009,5 +5091,291 @@ bool AHedgeMazeDungeonGenerator::TeleportPlayerToWanderingWatcher(APlayerControl
 		TEXT("已传送至红色事件「游荡的观者」庭院！宿主房=%s | 坐标=%s（可用 fps.HedgeMaze.GiveHorrificEyeball 发放「恐怖的眼球」）"),
 		*ActiveWanderingWatcherRoomCode.ToString(),
 		*ActiveWanderingWatcherSpawnLoc.ToCompactString());
+	return true;
+}
+
+void AHedgeMazeDungeonGenerator::BuildEerieGlowDeadTreeEventFromLayout(const FSolvedLayout& Layout)
+{
+	ActiveEerieGlowDeadTreeRoomCode = NAME_None;
+	ActiveEerieGlowDeadTreeSpawnLoc = FVector::ZeroVector;
+
+	UWorld* World = GetWorld();
+	if (!World || (World->IsGameWorld() && !HasAuthority()))
+	{
+		return;
+	}
+
+	TArray<const FMazeRoom*> Pool;
+	for (const FMazeRoom& R : Layout.Rooms)
+	{
+		if (!R.bBuiltByGenerator || R.Role != TEXT("small_transition"))
+		{
+			continue;
+		}
+		const FName CodeName(*R.Code);
+		const bool bIsHiddenHost = Layout.HiddenPassage.bValid && (CodeName == Layout.HiddenPassage.HostRoomCode);
+		if (bIsHiddenHost || CodeName == ActiveWanderingWatcherRoomCode || CodeName == ActiveGhostRoseRoomCode)
+		{
+			continue;
+		}
+		Pool.Add(&R);
+	}
+	if (Pool.IsEmpty())
+	{
+		return;
+	}
+
+	FRandomStream EventRng(Layout.Seed ^ 0x45475437); // "EGT7"
+	const FMazeRoom* Host = Pool[EventRng.RandRange(0, Pool.Num() - 1)];
+	if (!Host)
+	{
+		return;
+	}
+
+	const double CenterGX = 0.5 * (double(Host->Rect.X0) + double(Host->Rect.X1));
+	const double CenterGY = 0.5 * (double(Host->Rect.Y0) + double(Host->Rect.Y1));
+	const FVector RoomCenter = GridPointToWorld(CenterGX, CenterGY, 0.0);
+	const FVector RoomHalfExtent(
+		double(Host->Rect.Width()) * GridUnitCm * 0.5,
+		double(Host->Rect.Height()) * GridUnitCm * 0.5,
+		420.0);
+
+	FActorSpawnParameters SP;
+	SP.OverrideLevel = GetLevel();
+	SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	ADungeonRandomEventNode* Node = World->SpawnActor<ADungeonRandomEventNode>(
+		ADungeonRandomEventNode::StaticClass(),
+		RoomCenter,
+		FRotator(0.0, 180.0, 0.0),
+		SP);
+	if (!Node)
+	{
+		UE_LOG(LogHedgeMazeGen, Warning, TEXT("[HedgeMazeGen] Failed to spawn EerieGlowDeadTree node in %s"), *Host->Code);
+		return;
+	}
+
+	const int32 EventSeed = Layout.Seed ^ 0x45475437;
+	Node->ConfigureEvent(FName(TEXT("eerieGlowDeadTree")), Host->Code, EventSeed, TEXT("C"));
+	Node->SetLocksExitGate(false);
+	TArray<FVector> InteriorAnchors = {
+		RoomCenter + FVector(320.0, 0.0, 0.0),
+		RoomCenter + FVector(-320.0, 0.0, 0.0),
+		RoomCenter + FVector(0.0, 240.0, 0.0),
+		RoomCenter + FVector(0.0, -240.0, 0.0),
+	};
+	Node->SetRoomHazardVolume(RoomCenter, FRotator::ZeroRotator, RoomHalfExtent, InteriorAnchors);
+	Node->SetAmbushSpawnAnchors(InteriorAnchors);
+	Node->Tags.Add(TEXT("HedgeMaze.ExclusiveEvent"));
+	Node->Tags.Add(TEXT("HedgeMaze.EerieGlowDeadTree"));
+#if WITH_EDITOR
+	Node->SetActorLabel(FString::Printf(TEXT("HM_Event_EerieGlowDeadTree_%s_%s"), *Host->BranchTag, *Host->Code));
+#endif
+	SpawnedEerieGlowDeadTreeNode = Node;
+	ActiveEerieGlowDeadTreeRoomCode = FName(*Host->Code);
+	ActiveEerieGlowDeadTreeSpawnLoc = RoomCenter;
+
+	UE_LOG(LogHedgeMazeGen, Log, TEXT("[HedgeMazeGen] Spawned Gold Event EerieGlowDeadTree in %s (%s lane) at %s"),
+		*Host->Code, *Host->BranchTag, *RoomCenter.ToString());
+}
+
+void AHedgeMazeDungeonGenerator::BuildGhostRoseEventFromLayout(const FSolvedLayout& Layout)
+{
+	ActiveGhostRoseRoomCode = NAME_None;
+	ActiveGhostRoseSpawnLoc = FVector::ZeroVector;
+
+	UWorld* World = GetWorld();
+	if (!World || (World->IsGameWorld() && !HasAuthority()))
+	{
+		return;
+	}
+
+	TArray<const FMazeRoom*> Pool;
+	for (const FMazeRoom& R : Layout.Rooms)
+	{
+		if (!R.bBuiltByGenerator || R.Role != TEXT("small_transition"))
+		{
+			continue;
+		}
+		const FName CodeName(*R.Code);
+		const bool bIsHiddenHost = Layout.HiddenPassage.bValid && (CodeName == Layout.HiddenPassage.HostRoomCode);
+		if (bIsHiddenHost || CodeName == ActiveWanderingWatcherRoomCode || CodeName == ActiveEerieGlowDeadTreeRoomCode)
+		{
+			continue;
+		}
+		Pool.Add(&R);
+	}
+	if (Pool.IsEmpty())
+	{
+		return;
+	}
+
+	FRandomStream EventRng(Layout.Seed ^ 0x47525338); // "GRS8"
+	const FMazeRoom* Host = Pool[EventRng.RandRange(0, Pool.Num() - 1)];
+	if (!Host)
+	{
+		return;
+	}
+
+	const double CenterGX = 0.5 * (double(Host->Rect.X0) + double(Host->Rect.X1));
+	const double CenterGY = 0.5 * (double(Host->Rect.Y0) + double(Host->Rect.Y1));
+	const FVector RoomCenter = GridPointToWorld(CenterGX, CenterGY, 0.0);
+	const FVector RoomHalfExtent(
+		double(Host->Rect.Width()) * GridUnitCm * 0.5,
+		double(Host->Rect.Height()) * GridUnitCm * 0.5,
+		420.0);
+
+	FActorSpawnParameters SP;
+	SP.OverrideLevel = GetLevel();
+	SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	ADungeonRandomEventNode* Node = World->SpawnActor<ADungeonRandomEventNode>(
+		ADungeonRandomEventNode::StaticClass(),
+		RoomCenter,
+		FRotator(0.0, 180.0, 0.0),
+		SP);
+	if (!Node)
+	{
+		UE_LOG(LogHedgeMazeGen, Warning, TEXT("[HedgeMazeGen] Failed to spawn GhostRose node in %s"), *Host->Code);
+		return;
+	}
+
+	const int32 EventSeed = Layout.Seed ^ 0x47525338;
+	Node->ConfigureEvent(FName(TEXT("ghostRose")), Host->Code, EventSeed, TEXT("C"));
+	Node->SetLocksExitGate(false);
+	TArray<FVector> InteriorAnchors = {
+		RoomCenter + FVector(320.0, 0.0, 0.0),
+		RoomCenter + FVector(-320.0, 0.0, 0.0),
+		RoomCenter + FVector(0.0, 240.0, 0.0),
+		RoomCenter + FVector(0.0, -240.0, 0.0),
+	};
+	Node->SetRoomHazardVolume(RoomCenter, FRotator::ZeroRotator, RoomHalfExtent, InteriorAnchors);
+	Node->SetAmbushSpawnAnchors(InteriorAnchors);
+	Node->Tags.Add(TEXT("HedgeMaze.ExclusiveEvent"));
+	Node->Tags.Add(TEXT("HedgeMaze.GhostRose"));
+#if WITH_EDITOR
+	Node->SetActorLabel(FString::Printf(TEXT("HM_Event_GhostRose_%s_%s"), *Host->BranchTag, *Host->Code));
+#endif
+	SpawnedGhostRoseNode = Node;
+	ActiveGhostRoseRoomCode = FName(*Host->Code);
+	ActiveGhostRoseSpawnLoc = RoomCenter;
+
+	UE_LOG(LogHedgeMazeGen, Log, TEXT("[HedgeMazeGen] Spawned Gold Event GhostRose in %s (%s lane) at %s"),
+		*Host->Code, *Host->BranchTag, *RoomCenter.ToString());
+}
+
+bool AHedgeMazeDungeonGenerator::TeleportPlayerToEerieGlowDeadTree(APlayerController* PC, FString& OutStatus) const
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		OutStatus = TEXT("Invalid world.");
+		return false;
+	}
+	if (!HasAuthority())
+	{
+		OutStatus = TEXT("TeleportEerieGlowDeadTree requires authority (Standalone / Listen Server host).");
+		return false;
+	}
+	if (!bLayoutReady || ActiveEerieGlowDeadTreeRoomCode.IsNone())
+	{
+		OutStatus = TEXT("当前种子未生成「诡异的幽光枯树」事件（请先进入或重随树篱迷宫）。");
+		return false;
+	}
+	if (!PC)
+	{
+		PC = WaterLocalView::Controller(World);
+	}
+	APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+	if (!Pawn)
+	{
+		OutStatus = TEXT("未找到可传送的玩家角色。");
+		return false;
+	}
+
+	float HalfHeight = 90.0f;
+	if (const ACharacter* Char = Cast<ACharacter>(Pawn))
+	{
+		if (const UCapsuleComponent* Cap = Char->GetCapsuleComponent())
+		{
+			HalfHeight = Cap->GetScaledCapsuleHalfHeight();
+		}
+	}
+	// Node yaw is 180 (hollow mouth faces world -X), so stand 380 cm on the -X side looking +X straight into the glowing hollow.
+	const FVector TargetLoc = ActiveEerieGlowDeadTreeSpawnLoc + FVector(-380.0, 0.0, double(HalfHeight) + 8.0);
+	const FRotator FaceTreeRot(0.0, 0.0, 0.0);
+	if (ACharacter* Char = Cast<ACharacter>(Pawn))
+	{
+		if (UCharacterMovementComponent* Move = Char->GetCharacterMovement())
+		{
+			Move->StopMovementImmediately();
+		}
+	}
+	Pawn->TeleportTo(TargetLoc, FaceTreeRot, false, true);
+	if (PC)
+	{
+		PC->SetControlRotation(FaceTreeRot);
+	}
+	OutStatus = FString::Printf(
+		TEXT("已传送至树篱迷宫事件「诡异的幽光枯树」庭院！宿主房=%s | 坐标=%s"),
+		*ActiveEerieGlowDeadTreeRoomCode.ToString(),
+		*ActiveEerieGlowDeadTreeSpawnLoc.ToCompactString());
+	return true;
+}
+
+bool AHedgeMazeDungeonGenerator::TeleportPlayerToGhostRose(APlayerController* PC, FString& OutStatus) const
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		OutStatus = TEXT("Invalid world.");
+		return false;
+	}
+	if (!HasAuthority())
+	{
+		OutStatus = TEXT("TeleportGhostRose requires authority (Standalone / Listen Server host).");
+		return false;
+	}
+	if (!bLayoutReady || ActiveGhostRoseRoomCode.IsNone())
+	{
+		OutStatus = TEXT("当前种子未生成「幽灵蔷薇」事件（请先进入或重随树篱迷宫）。");
+		return false;
+	}
+	if (!PC)
+	{
+		PC = WaterLocalView::Controller(World);
+	}
+	APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+	if (!Pawn)
+	{
+		OutStatus = TEXT("未找到可传送的玩家角色。");
+		return false;
+	}
+
+	float HalfHeight = 90.0f;
+	if (const ACharacter* Char = Cast<ACharacter>(Pawn))
+	{
+		if (const UCapsuleComponent* Cap = Char->GetCapsuleComponent())
+		{
+			HalfHeight = Cap->GetScaledCapsuleHalfHeight();
+		}
+	}
+	// Node yaw is 180 (sculpted bloom front faces world -X), so stand 330 cm on the -X side looking +X at the glowing roses.
+	const FVector TargetLoc = ActiveGhostRoseSpawnLoc + FVector(-330.0, 0.0, double(HalfHeight) + 8.0);
+	const FRotator FaceRoseRot(0.0, 0.0, 0.0);
+	if (ACharacter* Char = Cast<ACharacter>(Pawn))
+	{
+		if (UCharacterMovementComponent* Move = Char->GetCharacterMovement())
+		{
+			Move->StopMovementImmediately();
+		}
+	}
+	Pawn->TeleportTo(TargetLoc, FaceRoseRot, false, true);
+	if (PC)
+	{
+		PC->SetControlRotation(FaceRoseRot);
+	}
+	OutStatus = FString::Printf(
+		TEXT("已传送至树篱迷宫事件「幽灵蔷薇」庭院！宿主房=%s | 坐标=%s"),
+		*ActiveGhostRoseRoomCode.ToString(),
+		*ActiveGhostRoseSpawnLoc.ToCompactString());
 	return true;
 }

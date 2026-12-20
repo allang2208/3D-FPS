@@ -205,6 +205,10 @@ public:
 	bool IsEerieMirror() const { return EventId == FName(TEXT("eerieMirror")); }
 	/** HedgeMaze Crimson Event 「游荡的观者」: blind eyeless watcher pacing the courtyard (Offer Horrific Eyeball -> Frenzied Lantern Watcher + Mod Blueprint / Offer Forget-Me-Not [WIP] / T4 Agility Ambush -> Eyeless Watcher). */
 	bool IsWanderingWatcher() const { return EventId == FName(TEXT("wanderingWatcher")); }
+	/** HedgeMaze Gold Event #7 「诡异的幽光枯树」: Bell-hung hollow dead tree with a breathing cyan ghost-light inside the trunk cavity & drifting wisp motes (options & checks deferred for future design). */
+	bool IsEerieGlowDeadTree() const { return EventId == FName(TEXT("eerieGlowDeadTree")); }
+	/** HedgeMaze Gold Event #8 「幽灵蔷薇」: Pale thorn rose tree whose six blooms & two buds breathe a cold cyan ghost-light with hovering petal motes (options & checks deferred for future design). */
+	bool IsGhostRose() const { return EventId == FName(TEXT("ghostRose")); }
 	bool IsBridgeAmbushActive() const;
 	/** Unified 2-color beacon rule: High-Risk / Special / Cursed events glow Crimson; standard events glow Gold. */
 	bool IsHighRiskCrimsonEvent() const;
@@ -349,6 +353,8 @@ private:
 
 	void RefreshEerieMirrorVisuals(bool bJustShattered = false);
 	void RefreshWanderingWatcherVisuals();
+	void RefreshEerieGlowDeadTreeVisuals();
+	void RefreshGhostRoseVisuals();
 	void ClearWanderingWatcherAppearance();
 	void TickWanderingWatcherWander(float DeltaSeconds);
 	void PickNextWanderingWatcherWaypointAuthority();
@@ -494,6 +500,34 @@ private:
 	/** Soft localized stalactite drip ambience for karstMineralSpring (null on Dedicated Server & editor preview). */
 	UPROPERTY(Transient)
 	TObjectPtr<UAudioComponent> SpringAudioComp;
+
+	/** Lazily created client-only cyan cavity light & additive wisp motes for HedgeMaze Gold Event #7 「诡异的幽光枯树 (eerieGlowDeadTree)」 (never allocated on Dedicated Server or other events). */
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> EgtWispMotesMesh;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UPointLightComponent> EgtCavityGlowLight;
+
+	/** Client-only swaying chains & bells (pivot = hanging point) + their damped-pendulum driver for eerieGlowDeadTree. */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UStaticMeshComponent>> EgtHangingParts;
+
+	UPROPERTY(Transient)
+	TObjectPtr<class UDungeonHangingSwayComponent> EgtHangingSway;
+
+	/** Lazily created client-only cyan bloom lights & petal motes for HedgeMaze Gold Event #8 「幽灵蔷薇 (ghostRose)」 (never allocated on Dedicated Server or other events). */
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> GrsPetalMotesMesh;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UPointLightComponent> GrsBloomLightUpper;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UPointLightComponent> GrsBloomLightLower;
+
+	/** Height-map soil mound burying the ghost rose roots (approved nursery soil material, walkable complex collision; all net modes). */
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> GrsSoilMoundMesh;
 
 	float ToxicGasElapsedSec = 0.f;
 	float ToxicGasOriginSwapAccum = 0.f;

@@ -275,6 +275,18 @@ public:
 	UFUNCTION(BlueprintPure, Category = "HedgeMaze|Events")
 	ADungeonRandomEventNode* GetWanderingWatcherNode() const { return SpawnedWanderingWatcherNode.Get(); }
 
+	/** Teleports PC cleanly into the courtyard hosting HedgeMaze Gold Event #7 「诡异的幽光枯树 (eerieGlowDeadTree)」. */
+	bool TeleportPlayerToEerieGlowDeadTree(APlayerController* PC, FString& OutStatus) const;
+
+	UFUNCTION(BlueprintPure, Category = "HedgeMaze|Events")
+	ADungeonRandomEventNode* GetEerieGlowDeadTreeNode() const { return SpawnedEerieGlowDeadTreeNode.Get(); }
+
+	/** Teleports PC cleanly into the courtyard hosting HedgeMaze Gold Event #8 「幽灵蔷薇 (ghostRose)」. */
+	bool TeleportPlayerToGhostRose(APlayerController* PC, FString& OutStatus) const;
+
+	UFUNCTION(BlueprintPure, Category = "HedgeMaze|Events")
+	ADungeonRandomEventNode* GetGhostRoseNode() const { return SpawnedGhostRoseNode.Get(); }
+
 	// ── MineCavern-Parity Debug/QA Dynamic Teleport & Gate Helpers (works on ANY random seed!) ──
 
 	/** Authority-only helper: teleports PC's pawn safely into any generated Hedge Maze room on the current seed
@@ -430,6 +442,18 @@ private:
 	FName ActiveWanderingWatcherRoomCode = NAME_None;
 	FVector ActiveWanderingWatcherSpawnLoc = FVector::ZeroVector;
 
+	UPROPERTY(Transient)
+	TWeakObjectPtr<ADungeonRandomEventNode> SpawnedEerieGlowDeadTreeNode;
+
+	FName ActiveEerieGlowDeadTreeRoomCode = NAME_None;
+	FVector ActiveEerieGlowDeadTreeSpawnLoc = FVector::ZeroVector;
+
+	UPROPERTY(Transient)
+	TWeakObjectPtr<ADungeonRandomEventNode> SpawnedGhostRoseNode;
+
+	FName ActiveGhostRoseRoomCode = NAME_None;
+	FVector ActiveGhostRoseSpawnLoc = FVector::ZeroVector;
+
 	TMap<FName, TArray<FHedgeMazeRoomGateSocket>> RoomGateSockets;
 	TMap<FName, TArray<TWeakObjectPtr<AMineCavernPortcullisGate>>> RoomSpawnedGates;
 	TSet<FName> LockedEncounterRooms;
@@ -469,6 +493,8 @@ private:
 	void BuildGatesFromLayout(const FSolvedLayout& Layout);
 	void BuildHiddenPassageEventFromLayout(const FSolvedLayout& Layout);
 	void BuildWanderingWatcherEventFromLayout(const FSolvedLayout& Layout);
+	void BuildEerieGlowDeadTreeEventFromLayout(const FSolvedLayout& Layout);
+	void BuildGhostRoseEventFromLayout(const FSolvedLayout& Layout);
 	AMineCavernPortcullisGate* SpawnGateForSocket(const FHedgeMazeRoomGateSocket& Socket, bool bForceLocked, bool bUseCrimsonSeal);
 	void PublishMapData(const FSolvedLayout& Layout);
 	void UpdateClientLightHibernation();

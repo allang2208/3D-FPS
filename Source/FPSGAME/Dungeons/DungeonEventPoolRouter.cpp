@@ -85,7 +85,9 @@ TArray<FName> GetExclusivePool(EDungeonEventScope Scope)
 	case EDungeonEventScope::HedgeMaze:
 		return {
 			FName(TEXT("hiddenPassage")),
-			FName(TEXT("wanderingWatcher"))
+			FName(TEXT("wanderingWatcher")),
+			FName(TEXT("eerieGlowDeadTree")),
+			FName(TEXT("ghostRose"))
 		};
 	default:
 		return {};
@@ -112,6 +114,8 @@ const TCHAR* GetEventEditorLabel(FName EventId)
 	if (EventId == FName(TEXT("hiddenPassage")))         return TEXT("HiddenPassage");
 	if (EventId == FName(TEXT("pseudoOmniscienceBook"))) return TEXT("PseudoOmniscienceBook");
 	if (EventId == FName(TEXT("wanderingWatcher")))      return TEXT("WanderingWatcher");
+	if (EventId == FName(TEXT("eerieGlowDeadTree")))     return TEXT("EerieGlowDeadTree");
+	if (EventId == FName(TEXT("ghostRose")))             return TEXT("GhostRose");
 	return TEXT("Event");
 }
 

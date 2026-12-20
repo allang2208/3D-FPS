@@ -45,6 +45,7 @@ description: FPSGAME 地牢随机事件（通用池 / 矿洞专属 / 树篱迷�
 2. **表面工艺与几何门禁**：
    - 大块地砖/石板地面与砌石壁面按 `ue5-hard-surface-relief-v32`（锁相 4 变体单采 POM）或 `ue5-facility-photoreal-v31` 制作；
    - 顶部石拱/门套/柱头须用闭合外向法线 3D 实体构件（严禁单面/翻转绕序致 `TwoSided=False` 漏空）+ 1:1 等比石纹 UV + 16 射线 BVH 接触 AO + 拱背深嵌拱顶防缝；
+   - AI/Meshy 扫描件悬空碎片清理、零 CPU 顶点色局部幽光、`UDungeonHangingSwayComponent` 悬挂摆动与离线 3 级 LOD、以及底部自然泥土覆盖（含全网络端一致碰撞）详见 **[meshy-prop-vfx-sway-and-soil.md](references/meshy-prop-vfx-sway-and-soil.md)**；
    - 复用项目已认可材质/贴图做到低显存或 `+0 MB VRAM`，所有新建贴图 `NeverStream=False`、`VT=False`、禁用 `TC_GRAYSCALE`。
 3. **Nanite / LOD / 碰撞决策（严格执行 `nanite-decision-rules.md`）**：
    - 大中型不透明静态建筑/岩壳/门框/围墙（`≥ 5,000` 面）→ **开启 Nanite**（`explicit_tangents=True`，所有引用/覆写材质 `used_with_nanite=True`，碰撞用解析 `KBoxElem` / `CTF_USE_SIMPLE_AS_COMPLEX`，严禁百万面复杂三角网格碰撞）；
@@ -63,7 +64,7 @@ description: FPSGAME 地牢随机事件（通用池 / 矿洞专属 / 树篱迷�
    - 房间内所有装饰/事件辅助点光禁投阴影（`CastShadows=false`）、禁体积雾散射（`VolumetricScatteringIntensity=0`）、`bUseInverseSquaredFalloff=false`、`LightFalloffExponent=6.5–7.2`、接入 `ConfigureManagedPointLight` 距离休眠与渐隐；
    - 单室动态阴影灯硬上限 `≤ 4` 盏。
 2. 音效优先复用工程既有合规音频或按 `ue5-audio-workflow` 母带化（48kHz/24-bit）；远端 3D 播音必须显式传入 GC 持有的 `USoundAttenuation`（`2400–2800 cm`），严禁无衰减 3D 爆音。
-3. **专用服零开销**：所有点光、粒子/Niagara、材质动态脉冲、纯视觉装饰与音效必须包裹 `!IsRunningDedicatedServer()` / `GetNetMode() != NM_DedicatedServer`。
+3. **专用服零开销**：所有点光、粒子/Niagara、材质动态脉冲、纯视觉悬挂摆动件（`UDungeonHangingSwayComponent`）与音效必须包裹 `!IsRunningDedicatedServer()` / `GetNetMode() != NM_DedicatedServer`；带可行走碰撞的地形补件（如事件底部泥土堆）须在全部网络端一致挂载。
 
 ---
 
@@ -140,7 +141,7 @@ description: FPSGAME 地牢随机事件（通用池 / 矿洞专属 / 树篱迷�
 1. **检查编辑器占用**：执行编译或写 `.uasset` 前先查 `Get-Process UnrealEditor`，运行中则不强杀、先汇报阻塞。
 2. **按需编译**：有 C++ 改动时仅编译 `FPSGAMEEditor Win64 Development`（不编独立 EXE/不打包），核验 `BUILD_EXIT=0` 与 `STALE=0`。
 3. **UE 5.8 `-NullRHI` 资产冷检**：实测新导入网格的 `nanite_settings.enabled`、`num_lods`、`lod_tris`、`simple_cols`、`used_with_nanite` 与贴图流送/压缩标志，确保 0 异常。
-4. **UE 5.8 D3D12 无头实拍**：凡涉及新建筑/道具/材质/光效，走 `-run=pythonscript -AllowCommandletRendering -d3d12` + `RenderCommandletCamera(28..32)` 渲染多角度验收板并逐图目检，确认零漏空、零棋盘格、零穿模、光影与地牢基调一致。
+4. **UE 5.8 D3D12 无头实拍**：凡涉及新建筑/道具/材质/光效，走 `-run=pythonscript -AllowCommandletRendering -d3d12` + `RenderCommandletCamera(28..32)` 渲染多角度验收板并逐图目检，确认零漏空、零棋盘格、零穿模、光影与地牢基调一致（Nanite 无头全精度回退抓拍与活编辑器桥接重导避坑见 [meshy-prop-vfx-sway-and-soil.md](references/meshy-prop-vfx-sway-and-soil.md#5-ue-58-导入与无头-d3d12-实拍关键避坑)）。
 
 ---
 

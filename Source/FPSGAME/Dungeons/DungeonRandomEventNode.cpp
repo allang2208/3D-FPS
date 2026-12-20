@@ -2,6 +2,7 @@
 #include "../WorldGeneration/RiverPilotFXSubsystem.h"
 #include "../Water/ClearwaterRain.h"
 #include "DungeonAttributeCheck.h"
+#include "DungeonHangingSway.h"
 #include "DungeonRoomSubsystem.h"
 #include "DungeonSpawnAudio.h"
 #include "EerieMirrorReflection.h"
@@ -322,6 +323,55 @@ constexpr float WanderingWatcherWanderRadiusMaxCm = 300.f;
 constexpr float WanderingWatcherCapsuleRadiusCm = 54.f;
 constexpr float WanderingWatcherCapsuleHalfHeightCm = 135.f;
 constexpr float WanderingWatcherBeaconGlowIntensityCd = 22.f;
+
+/** Asset & ghost-light config for HedgeMaze Gold Event #7: 「诡异的幽光枯树 (`eerieGlowDeadTree`)」.
+ *  SM_HM_EGT_HollowTree: 300 cm, Z=0 grounded, hollow mouth faces +X_local, Nanite ON, 2 analytical KBoxElems,
+ *  trunk-cavity cyan emissive baked into vertex color R (material breathing pulse, zero CPU).
+ *  Gameplay choices, checks & rewards are intentionally deferred for future design (only safe leave option active). */
+constexpr TCHAR EgtHollowTreeMeshPath[] =
+	TEXT("/Game/Dungeons/HedgeMaze/EerieGlowDeadTree/Meshes/SM_HM_EGT_HollowTree.SM_HM_EGT_HollowTree");
+constexpr TCHAR EgtWispMotesMeshPath[] =
+	TEXT("/Game/Dungeons/HedgeMaze/EerieGlowDeadTree/Meshes/SM_HM_EGT_WispMotes.SM_HM_EGT_WispMotes");
+// Blender manifest cavity anchor (-3.5, -4.2, 103.8) cm, nudged slightly toward the mouth so the cyan spill reaches the roots.
+const FVector EgtCavityGlowRelLoc(6.f, -4.f, 104.f);
+const FLinearColor EgtCavityGlowColor(0.10f, 0.95f, 0.85f, 1.f);
+constexpr float EgtCavityGlowIntensity = 4.6f;      // Unitless, ue5-lighting-workflow k=7.0, CastShadows=false
+constexpr float EgtCavityGlowRadiusCm = 330.f;
+constexpr float EgtBeaconGlowIntensityCd = 9.f;
+// V2 chain fix (2026-12-19): chains & bells split from SM_HM_EGT_HollowTree, pivot = hanging point (Blender manifest v2, UE cm).
+struct FEgtHangingPartSpec
+{
+	const TCHAR* MeshPath;
+	FVector PivotRelLoc;
+	float LengthCm;
+	float MaxTiltDeg;
+	float RadiusCm;
+};
+const FEgtHangingPartSpec EgtHangingPartSpecs[] = {
+	{ TEXT("/Game/Dungeons/HedgeMaze/EerieGlowDeadTree/Meshes/SM_HM_EGT_ChainL.SM_HM_EGT_ChainL"),         FVector(-0.13f,   78.29f, 183.39f), 72.8f, 16.f, 6.f },
+	{ TEXT("/Game/Dungeons/HedgeMaze/EerieGlowDeadTree/Meshes/SM_HM_EGT_ChainR.SM_HM_EGT_ChainR"),         FVector(-0.25f,  -83.87f, 188.04f), 89.0f, 16.f, 6.f },
+	{ TEXT("/Game/Dungeons/HedgeMaze/EerieGlowDeadTree/Meshes/SM_HM_EGT_BellBig.SM_HM_EGT_BellBig"),       FVector(-0.14f, -119.61f, 195.97f), 71.4f, 18.f, 9.f },
+	{ TEXT("/Game/Dungeons/HedgeMaze/EerieGlowDeadTree/Meshes/SM_HM_EGT_BellSmallL.SM_HM_EGT_BellSmallL"), FVector( 0.32f,   67.31f, 259.85f), 37.5f, 20.f, 6.f },
+	{ TEXT("/Game/Dungeons/HedgeMaze/EerieGlowDeadTree/Meshes/SM_HM_EGT_BellSmallR.SM_HM_EGT_BellSmallR"), FVector(-0.05f,  -83.75f, 265.64f), 43.2f, 20.f, 6.f },
+};
+
+/** Asset & ghost-light config for HedgeMaze Gold Event #8: 「幽灵蔷薇 (`ghostRose`)」.
+ *  SM_HM_GRS_GhostRoseTree: 240 cm, Z=0 grounded, sculpted front faces +X_local, Nanite ON, 2 analytical KBoxElems,
+ *  six blooms + two buds carry a cyan emissive mask in vertex color R (material breathing pulse, zero CPU).
+ *  Petal motes reuse the approved additive M_HM_EGT_WispMote. Choices/checks/rewards deferred for future design. */
+constexpr TCHAR GrsRoseTreeMeshPath[] =
+	TEXT("/Game/Dungeons/HedgeMaze/GhostRose/Meshes/SM_HM_GRS_GhostRoseTree.SM_HM_GRS_GhostRoseTree");
+constexpr TCHAR GrsPetalMotesMeshPath[] =
+	TEXT("/Game/Dungeons/HedgeMaze/GhostRose/Meshes/SM_HM_GRS_PetalMotes.SM_HM_GRS_PetalMotes");
+// Blender manifest bloom anchors (upper / lower bloom clusters, already pushed 14 cm toward the viewer).
+const FVector GrsBloomLightUpperRelLoc(16.f, -11.f, 212.f);
+const FVector GrsBloomLightLowerRelLoc(17.f, -1.f, 130.f);
+constexpr float GrsBloomLightIntensity = 2.8f;      // Unitless, k=7.0, CastShadows=false
+constexpr float GrsBloomLightRadiusCm = 240.f;
+constexpr float GrsBeaconGlowIntensityCd = 8.f;
+// 2026-12-19: natural height-map soil mound (irregular edge, roots fully buried) using approved M_HM_A24_Nursery soil.
+constexpr TCHAR GrsSoilMoundMeshPath[] =
+	TEXT("/Game/Dungeons/HedgeMaze/GhostRose/Meshes/SM_HM_GRS_SoilMound.SM_HM_GRS_SoilMound");
 
 /** Calibrated crimson fill intensity (cd) for cursed dark-oak SM_DungeonEvent_ForemanLedger. */
 constexpr float ForemanLedgerBeaconGlowIntensityCd = 4.6f;
@@ -2071,6 +2121,237 @@ void ADungeonRandomEventNode::PickNextWanderingWatcherWaypointAuthority()
 	bWanderingWatcherHasTarget = true;
 }
 
+void ADungeonRandomEventNode::RefreshEerieGlowDeadTreeVisuals()
+{
+	// HedgeMaze Gold Event #7 「诡异的幽光枯树」 trunk ghost-light. The hollow interior emissive itself lives in
+	// M_HM_EGT_HollowTree (vertex color R x breathing pulse, zero CPU); here we only add the cyan cavity spill light
+	// and the additive wisp motes (WPO drift in-material, no Tick). Client-only, lazily allocated for this event alone.
+	const bool bShow = IsEerieGlowDeadTree() && !bDynamiteDetonated && PropMesh != nullptr
+		&& GetNetMode() != NM_DedicatedServer;
+	if (!bShow)
+	{
+		if (EgtWispMotesMesh)
+		{
+			EgtWispMotesMesh->SetVisibility(false);
+			EgtWispMotesMesh->SetHiddenInGame(true);
+		}
+		if (EgtCavityGlowLight)
+		{
+			EgtCavityGlowLight->SetIntensity(0.f);
+			EgtCavityGlowLight->SetVisibility(false);
+			EgtCavityGlowLight->SetHiddenInGame(true);
+		}
+		for (UStaticMeshComponent* Part : EgtHangingParts)
+		{
+			if (Part)
+			{
+				Part->SetVisibility(false);
+				Part->SetHiddenInGame(true);
+			}
+		}
+		return;
+	}
+
+	if (!EgtWispMotesMesh)
+	{
+		EgtWispMotesMesh = NewObject<UStaticMeshComponent>(this, TEXT("EgtWispMotes"));
+		EgtWispMotesMesh->SetupAttachment(PropMesh);
+		EgtWispMotesMesh->SetMobility(EComponentMobility::Movable);
+		EgtWispMotesMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		EgtWispMotesMesh->SetGenerateOverlapEvents(false);
+		EgtWispMotesMesh->SetCanEverAffectNavigation(false);
+		EgtWispMotesMesh->SetCastShadow(false);
+		EgtWispMotesMesh->SetVisibleInRayTracing(false);
+		EgtWispMotesMesh->bAffectDistanceFieldLighting = false;
+		EgtWispMotesMesh->SetReceivesDecals(false);
+		EgtWispMotesMesh->SetCullDistance(3600.f);
+		EgtWispMotesMesh->ComponentTags.AddUnique(TEXT("Warehouse.SkipOutline"));
+		EgtWispMotesMesh->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, EgtWispMotesMeshPath));
+		EgtWispMotesMesh->RegisterComponent();
+	}
+	EgtWispMotesMesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+	EgtWispMotesMesh->SetVisibility(true);
+	EgtWispMotesMesh->SetHiddenInGame(false);
+
+	if (!EgtCavityGlowLight)
+	{
+		EgtCavityGlowLight = NewObject<UPointLightComponent>(this, TEXT("EgtCavityGlowLight"));
+		EgtCavityGlowLight->SetupAttachment(PropMesh);
+		EgtCavityGlowLight->SetMobility(EComponentMobility::Movable);
+		EgtCavityGlowLight->SetUseInverseSquaredFalloff(false);
+		EgtCavityGlowLight->SetIntensityUnits(ELightUnits::Unitless);
+		EgtCavityGlowLight->SetLightFalloffExponent(7.0f);
+		EgtCavityGlowLight->SetCastShadows(false);
+		EgtCavityGlowLight->SetCastVolumetricShadow(false);
+		EgtCavityGlowLight->SetVolumetricScatteringIntensity(0.f);
+		EgtCavityGlowLight->SetLightColor(EgtCavityGlowColor);
+		EgtCavityGlowLight->SetAttenuationRadius(EgtCavityGlowRadiusCm);
+		EgtCavityGlowLight->SetSourceRadius(24.f);
+		EgtCavityGlowLight->SetSoftSourceRadius(60.f);
+		EgtCavityGlowLight->SpecularScale = 0.18f;
+		EgtCavityGlowLight->SetInverseExposureBlend(0.72f);
+		EgtCavityGlowLight->MaxDrawDistance = 2800.f;
+		EgtCavityGlowLight->MaxDistanceFadeRange = 600.f;
+		EgtCavityGlowLight->RegisterComponent();
+	}
+	EgtCavityGlowLight->SetRelativeLocation(EgtCavityGlowRelLoc);
+	EgtCavityGlowLight->SetIntensity(EgtCavityGlowIntensity);
+	EgtCavityGlowLight->SetVisibility(true);
+	EgtCavityGlowLight->SetHiddenInGame(false);
+	EgtCavityGlowLight->MarkRenderStateDirty();
+
+	// V2: iron chains & bells hang as separate client-only parts driven by a damped-pendulum sway (wind / rain / storm / pawn brush).
+	if (EgtHangingParts.IsEmpty())
+	{
+		if (!EgtHangingSway)
+		{
+			EgtHangingSway = NewObject<UDungeonHangingSwayComponent>(this, TEXT("EgtHangingSway"));
+			EgtHangingSway->RegisterComponent();
+		}
+		int32 PartIndex = 0;
+		for (const FEgtHangingPartSpec& Spec : EgtHangingPartSpecs)
+		{
+			UStaticMesh* PartMesh = LoadObject<UStaticMesh>(nullptr, Spec.MeshPath);
+			if (!PartMesh)
+			{
+				continue;
+			}
+			UStaticMeshComponent* Part = NewObject<UStaticMeshComponent>(this, *FString::Printf(TEXT("EgtHangingPart%d"), PartIndex++));
+			Part->SetupAttachment(PropMesh);
+			Part->SetMobility(EComponentMobility::Movable);
+			Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Part->SetGenerateOverlapEvents(false);
+			Part->SetCanEverAffectNavigation(false);
+			Part->SetCastShadow(false);                    // swaying props never invalidate VSM pages
+			Part->SetVisibleInRayTracing(false);
+			Part->bAffectDistanceFieldLighting = false;
+			Part->SetReceivesDecals(false);
+			Part->SetCullDistance(4200.f);
+			Part->SetStaticMesh(PartMesh);
+			Part->SetRelativeLocationAndRotation(Spec.PivotRelLoc, FRotator::ZeroRotator);
+			Part->RegisterComponent();
+			EgtHangingParts.Add(Part);
+			EgtHangingSway->AddHangingPart(Part, Spec.LengthCm, Spec.MaxTiltDeg, Spec.RadiusCm);
+		}
+	}
+	for (UStaticMeshComponent* Part : EgtHangingParts)
+	{
+		if (Part)
+		{
+			Part->SetVisibility(true);
+			Part->SetHiddenInGame(false);
+		}
+	}
+}
+
+void ADungeonRandomEventNode::RefreshGhostRoseVisuals()
+{
+	// HedgeMaze Gold Event #8 「幽灵蔷薇」 bloom ghost-light. Petal emissive lives in M_HM_GRS_GhostRoseTree (vertex color R x
+	// breathing pulse, zero CPU); here we add 2 shadowless cyan bloom lights + additive petal motes (WPO drift, no Tick).
+	// Client-only, lazily allocated for this event alone.
+	const bool bShow = IsGhostRose() && !bDynamiteDetonated && PropMesh != nullptr
+		&& GetNetMode() != NM_DedicatedServer;
+
+	// Soil mound exists on every net mode (walkable collision must match on server & clients).
+	const bool bSoil = IsGhostRose() && !bDynamiteDetonated && PropMesh != nullptr;
+	if (bSoil && !GrsSoilMoundMesh)
+	{
+		if (UStaticMesh* SoilMesh = LoadObject<UStaticMesh>(nullptr, GrsSoilMoundMeshPath))
+		{
+			GrsSoilMoundMesh = NewObject<UStaticMeshComponent>(this, TEXT("GrsSoilMound"));
+			GrsSoilMoundMesh->SetupAttachment(PropMesh);
+			GrsSoilMoundMesh->SetMobility(EComponentMobility::Movable);
+			GrsSoilMoundMesh->SetStaticMesh(SoilMesh);
+			GrsSoilMoundMesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+			GrsSoilMoundMesh->SetCollisionProfileName(TEXT("BlockAll"));
+			GrsSoilMoundMesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+			GrsSoilMoundMesh->SetCanEverAffectNavigation(true);
+			GrsSoilMoundMesh->SetGenerateOverlapEvents(false);
+			GrsSoilMoundMesh->SetCastShadow(true);
+			GrsSoilMoundMesh->ComponentTags.AddUnique(TEXT("Warehouse.SkipOutline"));
+			GrsSoilMoundMesh->RegisterComponent();
+		}
+	}
+	if (GrsSoilMoundMesh)
+	{
+		GrsSoilMoundMesh->SetVisibility(bSoil);
+		GrsSoilMoundMesh->SetHiddenInGame(!bSoil);
+		GrsSoilMoundMesh->SetCollisionEnabled(bSoil ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+	}
+	UPointLightComponent* Lights[2] = { GrsBloomLightUpper, GrsBloomLightLower };
+	if (!bShow)
+	{
+		if (GrsPetalMotesMesh)
+		{
+			GrsPetalMotesMesh->SetVisibility(false);
+			GrsPetalMotesMesh->SetHiddenInGame(true);
+		}
+		for (UPointLightComponent* L : Lights)
+		{
+			if (L)
+			{
+				L->SetIntensity(0.f);
+				L->SetVisibility(false);
+				L->SetHiddenInGame(true);
+			}
+		}
+		return;
+	}
+
+	if (!GrsPetalMotesMesh)
+	{
+		GrsPetalMotesMesh = NewObject<UStaticMeshComponent>(this, TEXT("GrsPetalMotes"));
+		GrsPetalMotesMesh->SetupAttachment(PropMesh);
+		GrsPetalMotesMesh->SetMobility(EComponentMobility::Movable);
+		GrsPetalMotesMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		GrsPetalMotesMesh->SetGenerateOverlapEvents(false);
+		GrsPetalMotesMesh->SetCanEverAffectNavigation(false);
+		GrsPetalMotesMesh->SetCastShadow(false);
+		GrsPetalMotesMesh->SetVisibleInRayTracing(false);
+		GrsPetalMotesMesh->bAffectDistanceFieldLighting = false;
+		GrsPetalMotesMesh->SetReceivesDecals(false);
+		GrsPetalMotesMesh->SetCullDistance(3600.f);
+		GrsPetalMotesMesh->ComponentTags.AddUnique(TEXT("Warehouse.SkipOutline"));
+		GrsPetalMotesMesh->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, GrsPetalMotesMeshPath));
+		GrsPetalMotesMesh->RegisterComponent();
+	}
+	GrsPetalMotesMesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+	GrsPetalMotesMesh->SetVisibility(true);
+	GrsPetalMotesMesh->SetHiddenInGame(false);
+
+	auto EnsureBloomLight = [this](TObjectPtr<UPointLightComponent>& Light, const TCHAR* Name, const FVector& RelLoc)
+	{
+		if (!Light)
+		{
+			Light = NewObject<UPointLightComponent>(this, Name);
+			Light->SetupAttachment(PropMesh);
+			Light->SetMobility(EComponentMobility::Movable);
+			Light->SetUseInverseSquaredFalloff(false);
+			Light->SetIntensityUnits(ELightUnits::Unitless);
+			Light->SetLightFalloffExponent(7.0f);
+			Light->SetCastShadows(false);
+			Light->SetCastVolumetricShadow(false);
+			Light->SetVolumetricScatteringIntensity(0.f);
+			Light->SetLightColor(EgtCavityGlowColor);
+			Light->SetAttenuationRadius(GrsBloomLightRadiusCm);
+			Light->SetSourceRadius(18.f);
+			Light->SetSoftSourceRadius(44.f);
+			Light->SpecularScale = 0.16f;
+			Light->SetInverseExposureBlend(0.72f);
+			Light->MaxDrawDistance = 2600.f;
+			Light->MaxDistanceFadeRange = 600.f;
+			Light->RegisterComponent();
+		}
+		Light->SetRelativeLocation(RelLoc);
+		Light->SetIntensity(GrsBloomLightIntensity);
+		Light->SetVisibility(true);
+		Light->SetHiddenInGame(false);
+		Light->MarkRenderStateDirty();
+	};
+	EnsureBloomLight(GrsBloomLightUpper, TEXT("GrsBloomLightUpper"), GrsBloomLightUpperRelLoc);
+	EnsureBloomLight(GrsBloomLightLower, TEXT("GrsBloomLightLower"), GrsBloomLightLowerRelLoc);
+}
+
 void ADungeonRandomEventNode::TickWanderingWatcherWander(float DeltaSeconds)
 {
 	if (!IsWanderingWatcher() || WanderingWatcherStage != 0)
@@ -2673,6 +2954,8 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 	const bool bLanternCode = IsLanternCode();
 	const bool bEerieMirror = IsEerieMirror();
 	const bool bWanderingWatcher = IsWanderingWatcher();
+	const bool bEerieGlowDeadTree = IsEerieGlowDeadTree();
+	const bool bGhostRose = IsGhostRose();
 	const bool bCrimson = IsHighRiskCrimsonEvent();
 
 	if (PropMesh)
@@ -2710,7 +2993,7 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 													? MineSpiritShrineMeshAssetPath
 													: (bKarstSpring
 														? KarstMineralSpringMeshAssetPath
-														: (bLanternCode ? LanternCodeMeshAssetPath : SupplyPileMeshAssetPath))))))))))));
+														: (bLanternCode ? LanternCodeMeshAssetPath : (bEerieGlowDeadTree ? EgtHollowTreeMeshPath : (bGhostRose ? GrsRoseTreeMeshPath : SupplyPileMeshAssetPath))))))))))))));
 		if (UStaticMesh* LoadedBase = Cast<UStaticMesh>(StaticLoadObject(UStaticMesh::StaticClass(), nullptr, BaseMeshPath)))
 		{
 			PropMesh->SetStaticMesh(LoadedBase);
@@ -2732,6 +3015,17 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 				// SM_DungeonEvent_DemonStatue is normalized to 215 cm height, Z=0 base pivot, front already aligned to +X!
 				PropMesh->SetRelativeRotation(FRotator::ZeroRotator);
 				PropMesh->SetRelativeScale3D(FVector(DemonStatueMeshScale));
+			}
+			else if (bEerieGlowDeadTree || bGhostRose)
+			{
+				// SM_HM_EGT_HollowTree (300 cm) & SM_HM_GRS_GhostRoseTree (240 cm): Z=0 grounded, Nanite ON, 2 analytical KBoxElems, front already faces +X_local!
+				PropMesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+				PropMesh->SetRelativeScale3D(FVector::OneVector);
+				PropMesh->SetCollisionProfileName(TEXT("BlockAll"));
+				PropMesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+				PropMesh->SetCanEverAffectNavigation(true);
+				PropMesh->SetVisibility(true, true);
+				PropMesh->SetHiddenInGame(false, true);
 			}
 			else
 			{
@@ -2804,7 +3098,7 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 											? FVector(1.14f, 1.14f, 1.06f)
 											: (bLanternCode
 												? FVector(1.12f, 1.12f, 1.12f)
-												: (bCrystal ? FVector(1.10f, 1.10f, 1.08f) : FVector::OneVector))))))))));
+												: (bGhostRose ? FVector(1.16f, 1.16f, 1.30f) : (bEerieGlowDeadTree ? FVector(1.34f, 1.34f, 1.46f) : (bCrystal ? FVector(1.10f, 1.10f, 1.08f) : FVector::OneVector))))))))))));
 	}
 	if (!bDedicated && BeaconGlowLight)
 	{
@@ -2935,6 +3229,26 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 			BeaconGlowLight->SpecularScale = 0.12f;
 			BeaconGlowLight->SetLightColor(FLinearColor(0.95f, 0.10f, 0.12f, 1.f));
 		}
+		else if (bEerieGlowDeadTree)
+		{
+			// Soft warm-gold beacon key held well forward (+X) & high so the cyan trunk ghost-light stays the hero read.
+			BeaconGlowLight->SetRelativeLocation(FVector(118.f, 0.f, 205.f));
+			BeaconGlowLight->SetAttenuationRadius(480.f);
+			BeaconGlowLight->SetSourceRadius(48.f);
+			BeaconGlowLight->SetSoftSourceRadius(104.f);
+			BeaconGlowLight->SpecularScale = 0.08f;
+			BeaconGlowLight->SetLightColor(FLinearColor(0.95f, 0.74f, 0.36f, 1.f));
+		}
+		else if (bGhostRose)
+		{
+			// Soft warm-gold beacon key held forward (+X) & high so the cyan ghost blooms stay the hero read.
+			BeaconGlowLight->SetRelativeLocation(FVector(105.f, 0.f, 190.f));
+			BeaconGlowLight->SetAttenuationRadius(440.f);
+			BeaconGlowLight->SetSourceRadius(44.f);
+			BeaconGlowLight->SetSoftSourceRadius(96.f);
+			BeaconGlowLight->SpecularScale = 0.08f;
+			BeaconGlowLight->SetLightColor(FLinearColor(0.95f, 0.74f, 0.36f, 1.f));
+		}
 		else
 		{
 			BeaconGlowLight->SetRelativeLocation(FVector(0.f, 0.f, 92.f));
@@ -2953,6 +3267,8 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 	RefreshCampfireVisuals();
 	RefreshSpringVisualsAndAudio();
 	RefreshWanderingWatcherVisuals();
+	RefreshEerieGlowDeadTreeVisuals();
+	RefreshGhostRoseVisuals();
 
 	if (bShouldShowBeacon)
 	{
@@ -3001,7 +3317,7 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 													? LanternCodeBeaconGlowIntensityCd
 													: (bCrystal
 														? CrystalVeinBeaconGlowIntensityCd
-														: (bWanderingWatcher ? WanderingWatcherBeaconGlowIntensityCd : (bCart ? OreCartBeaconGlowIntensityCd : bEerieMirror ? EerieMirrorBeaconGlowIntensityCd : DefaultBeaconGlowIntensityCd))))))))))));
+														: (bWanderingWatcher ? WanderingWatcherBeaconGlowIntensityCd : (bGhostRose ? GrsBeaconGlowIntensityCd : (bEerieGlowDeadTree ? EgtBeaconGlowIntensityCd : (bCart ? OreCartBeaconGlowIntensityCd : bEerieMirror ? EerieMirrorBeaconGlowIntensityCd : DefaultBeaconGlowIntensityCd))))))))))))));
 			BeaconGlowLight->SetIntensity(InitIntensity);
 			BeaconGlowLight->SetVisibility(true);
 			BeaconGlowLight->SetHiddenInGame(false);
@@ -3079,7 +3395,7 @@ bool ADungeonRandomEventNode::IsWithinInteractRange(const APawn* Pawn) const
 		return false;
 	}
 	const FVector RefPos = IsWanderingWatcher() ? GetWanderingWatcherWorldLocation() : GetActorLocation();
-	const float MaxRange = IsWanderingWatcher() ? (EventServerMaxRangeCm + 65.f) : EventServerMaxRangeCm;
+	const float MaxRange = (IsWanderingWatcher() || IsEerieGlowDeadTree() || IsGhostRose()) ? (EventServerMaxRangeCm + 85.f) : EventServerMaxRangeCm;
 	const float DistSq = FVector::DistSquared(Pawn->GetActorLocation(), RefPos);
 	return DistSq <= FMath::Square(MaxRange);
 }
@@ -3202,7 +3518,7 @@ void ADungeonRandomEventNode::SetBeaconActive(bool bActive)
 												? LanternCodeBeaconGlowIntensityCd
 												: (IsExposedCrystalVein()
 													? CrystalVeinBeaconGlowIntensityCd
-													: (IsWanderingWatcher() ? WanderingWatcherBeaconGlowIntensityCd : (IsAbandonedOreCart() ? OreCartBeaconGlowIntensityCd : IsEerieMirror() ? EerieMirrorBeaconGlowIntensityCd : DefaultBeaconGlowIntensityCd))))))))))));
+													: (IsWanderingWatcher() ? WanderingWatcherBeaconGlowIntensityCd : (IsGhostRose() ? GrsBeaconGlowIntensityCd : (IsEerieGlowDeadTree() ? EgtBeaconGlowIntensityCd : (IsAbandonedOreCart() ? OreCartBeaconGlowIntensityCd : IsEerieMirror() ? EerieMirrorBeaconGlowIntensityCd : DefaultBeaconGlowIntensityCd))))))))))))));
 		BeaconGlowLight->SetIntensity(bActive ? TargetIntensity : 0.f);
 		BeaconGlowLight->SetVisibility(bActive);
 		BeaconGlowLight->SetHiddenInGame(!bActive);
@@ -3251,6 +3567,14 @@ FString ADungeonRandomEventNode::GetDisplayName() const
 	if (IsWanderingWatcher())
 	{
 		return TEXT("游荡的观者");
+	}
+	if (IsEerieGlowDeadTree())
+	{
+		return TEXT("诡异的幽光枯树");
+	}
+	if (IsGhostRose())
+	{
+		return TEXT("幽灵蔷薇");
 	}
 	if (IsLanternCode())
 	{
@@ -3317,6 +3641,14 @@ FString ADungeonRandomEventNode::GetRoleTag() const
 	{
 		return TEXT("树篱迷宫专属 · 红色高危事件");
 	}
+	if (IsEerieGlowDeadTree())
+	{
+		return TEXT("树篱迷宫专属 · 金色幽光事件");
+	}
+	if (IsGhostRose())
+	{
+		return TEXT("树篱迷宫专属 · 金色幽光事件");
+	}
 	if (IsLanternCode())
 	{
 		return TEXT("矿洞专属 · 信号灯暗号侦察");
@@ -3381,6 +3713,14 @@ FString ADungeonRandomEventNode::GetInteractVerb(bool bCanAct) const
 	if (IsWanderingWatcher())
 	{
 		return bCanAct ? TEXT("靠近观察") : TEXT("庭院已归沉寂");
+	}
+	if (IsEerieGlowDeadTree())
+	{
+		return bCanAct ? TEXT("查探") : TEXT("幽光渐寂");
+	}
+	if (IsGhostRose())
+	{
+		return bCanAct ? TEXT("查探") : TEXT("花影渐寂");
 	}
 	if (IsLanternCode())
 	{
@@ -3449,6 +3789,14 @@ TArray<FColdSteelSpokenPassage> ADungeonRandomEventNode::BuildIntroPassages() co
 	if (IsWanderingWatcher())
 	{
 		Intro.Text = TEXT("暗红微光笼罩着残破的石庭，一具高大佝偻的无眼巨影正提着一串幽蓝铁笼灯在雾气中来回徘徊。它残缺的颈口焦躁地朝四下偏转，铁链随蹒跚的脚步哗啦作响，仿佛正循着微弱气息盲目寻觅着什么。\n\n它的躁动正随你的靠近愈发剧烈，随时可能暴起发难。你打算如何应对这头游荡的怪物？");
+	}
+	else if (IsEerieGlowDeadTree())
+	{
+		Intro.Text = TEXT("微暖金光掠过庭院中央一株早已枯死的空心老树：皲裂树皮被带刺枯藤层层缠绞，扭曲枝杈间垂挂着锈蚀铁链、破布条与几只铜铃，两枚粗大铁钉深深楔入树身。树干正中裂开一道一人高的漆黑树洞，冰冷的青色幽光正从洞底缓缓脉动渗出。\n几点幽微光粒在洞中无声浮游，四下无风，枝头铜铃却偶尔轻响一声。你打算如何处置这株诡异的幽光枯树？");
+	}
+	else if (IsGhostRose())
+	{
+		Intro.Text = TEXT("微暖金光映着庭院中央一株孤零零的苍白蔷薇树：两股带刺老藤自盘根土丘拧绞向上，细枝间舒展着灰绿叶片，六朵碗口大的苍白蔷薇与两枚花苞静静绽放，每一片花瓣都透着冰冷的青色幽光，仿佛月色凝在了花心。\n几粒青色光点绕着花朵无声飘浮，四下却闻不到半点花香。你打算如何处置这株幽灵蔷薇？");
 	}
 	else if (IsLanternCode())
 	{
@@ -3574,6 +3922,30 @@ TArray<FDungeonEventChoiceSpec> ADungeonRandomEventNode::BuildChoices(const APla
 		return Spec;
 	};
 
+	if (IsGhostRose())
+	{
+		// Gameplay options, attribute checks & rewards are intentionally deferred for future design.
+		Choices.Add(MakeSimpleChoice(
+			TEXT("暂不触碰，转身离开"),
+			TEXT(""),
+			TEXT("不计入节点消耗，可稍后折返"),
+			false,
+			false,
+			true));
+		return Choices;
+	}
+	if (IsEerieGlowDeadTree())
+	{
+		// Gameplay options, attribute checks & rewards are intentionally deferred for future design.
+		Choices.Add(MakeSimpleChoice(
+			TEXT("暂不触碰，转身离开"),
+			TEXT(""),
+			TEXT("不计入节点消耗，可稍后折返"),
+			false,
+			false,
+			true));
+		return Choices;
+	}
 	if (IsWanderingWatcher())
 	{
 		const bool bHasEyeball = CountCarriedItem(Model, WanderingWatcherEyeballItemId, /*bAllowEquipped=*/false) > 0;
@@ -4772,7 +5144,15 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 	const bool bLanternCode = IsLanternCode();
 	const bool bEerieMirror = IsEerieMirror();
 	const bool bWanderingWatcher = IsWanderingWatcher();
+	const bool bEerieGlowDeadTree = IsEerieGlowDeadTree();
+	const bool bGhostRose = IsGhostRose();
 	const bool bSupplyPile = IsSupplyPile();
+	if (bEerieGlowDeadTree || bGhostRose)
+	{
+		// Deferred-options placeholders (eerieGlowDeadTree / ghostRose): never consume or mutate state.
+		Result.bConsumed = false;
+		return Result;
+	}
 	if (!bChest && !bGoddess && !bDemon && !bCart && !bLedger && !bCrystal && !bDynamite
 		&& !bToxicGas && !bRationCache && !bCanaryCage && !bSpiritShrine && !bKarstSpring
 		&& !bLanternCode && !bEerieMirror && !bWanderingWatcher && !bSupplyPile) return Result;
@@ -4859,7 +5239,7 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 	}
 
 	const FString PlayerKey = BuildPlayerCompletionKey(PC);
-	const uint32 EventSalt = bWanderingWatcher ? 8191u : bEerieMirror ? 1759u : bChest ? 541u : (bGoddess ? 997u : (bDemon ? 1483u : (bCart ? 2027u : (bLedger ? 2659u : (bCrystal ? 3217u : (bDynamite ? 3823u : (bToxicGas ? 4421u : (bRationCache ? 5003u : (bCanaryCage ? 5641u : (bSpiritShrine ? 6217u : (bKarstSpring ? 6841u : (bLanternCode ? 7457u : 131u))))))))))));
+	const uint32 EventSalt = bGhostRose ? 13219u : bEerieGlowDeadTree ? 12959u : bWanderingWatcher ? 8191u : bEerieMirror ? 1759u : bChest ? 541u : (bGoddess ? 997u : (bDemon ? 1483u : (bCart ? 2027u : (bLedger ? 2659u : (bCrystal ? 3217u : (bDynamite ? 3823u : (bToxicGas ? 4421u : (bRationCache ? 5003u : (bCanaryCage ? 5641u : (bSpiritShrine ? 6217u : (bKarstSpring ? 6841u : (bLanternCode ? 7457u : 131u))))))))))));
 	const uint32 RollSeed = HashCombine(
 		HashCombine(static_cast<uint32>(EventSeed), GetTypeHash(RoomCode)),
 		HashCombine(GetTypeHash(PlayerKey), static_cast<uint32>(ChoiceIndex * 7919) + EventSalt));
@@ -6200,5 +6580,81 @@ static FAutoConsoleCommandWithWorld CmdSpawnWanderingWatcherEvent(
 		{
 			Node->ConfigureEvent(FName(TEXT("wanderingWatcher")), TEXT("DebugWanderingWatcher"), FMath::Rand(), TEXT("C"));
 			UE_LOG(LogTemp, Display, TEXT("[DungeonRandomEvent] Spawned WanderingWatcher at (%.0f, %.0f, %.0f) facing player."), SpawnLoc.X, SpawnLoc.Y, SpawnLoc.Z);
+		}
+	}));
+
+static FAutoConsoleCommandWithWorld CmdSpawnEerieGlowDeadTreeEvent(
+	TEXT("fps.Dungeon.SpawnEerieGlowDeadTree"),
+	TEXT("Spawns a live HedgeMaze Gold Event 「诡异的幽光枯树 (eerieGlowDeadTree)」 430 cm ahead of the player, hollow facing them."),
+	FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
+	{
+		if (!World || World->GetNetMode() == NM_Client)
+		{
+			return;
+		}
+		APlayerController* PC = World->GetFirstPlayerController();
+		APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+		if (!IsValid(Pawn))
+		{
+			return;
+		}
+		FVector EyeLoc;
+		FRotator EyeRot;
+		PC->GetPlayerViewPoint(EyeLoc, EyeRot);
+		FVector Fwd = EyeRot.Vector();
+		Fwd.Z = 0.f;
+		Fwd = Fwd.GetSafeNormal(UE_SMALL_NUMBER, Pawn->GetActorForwardVector());
+		FVector SpawnLoc = Pawn->GetActorLocation() + Fwd * 430.f;
+		FHitResult Hit;
+		FCollisionQueryParams Q(SCENE_QUERY_STAT(SpawnEerieGlowDeadTreeCmd), true, Pawn);
+		if (World->LineTraceSingleByChannel(Hit, SpawnLoc + FVector(0.f, 0.f, 180.f), SpawnLoc - FVector(0.f, 0.f, 320.f), ECC_Visibility, Q))
+		{
+			SpawnLoc.Z = Hit.ImpactPoint.Z;
+		}
+		const FRotator FacePlayer(0.f, (-Fwd).Rotation().Yaw, 0.f);
+		FActorSpawnParameters SP;
+		SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		if (ADungeonRandomEventNode* Node = World->SpawnActor<ADungeonRandomEventNode>(ADungeonRandomEventNode::StaticClass(), SpawnLoc, FacePlayer, SP))
+		{
+			Node->ConfigureEvent(FName(TEXT("eerieGlowDeadTree")), TEXT("DebugEerieGlowDeadTree"), FMath::Rand(), TEXT("C"));
+			UE_LOG(LogTemp, Display, TEXT("[DungeonRandomEvent] Spawned EerieGlowDeadTree at (%.0f, %.0f, %.0f) facing player."), SpawnLoc.X, SpawnLoc.Y, SpawnLoc.Z);
+		}
+	}));
+
+static FAutoConsoleCommandWithWorld CmdSpawnGhostRoseEvent(
+	TEXT("fps.Dungeon.SpawnGhostRose"),
+	TEXT("Spawns a live HedgeMaze Gold Event 「幽灵蔷薇 (ghostRose)」 360 cm ahead of the player, blooms facing them."),
+	FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
+	{
+		if (!World || World->GetNetMode() == NM_Client)
+		{
+			return;
+		}
+		APlayerController* PC = World->GetFirstPlayerController();
+		APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+		if (!IsValid(Pawn))
+		{
+			return;
+		}
+		FVector EyeLoc;
+		FRotator EyeRot;
+		PC->GetPlayerViewPoint(EyeLoc, EyeRot);
+		FVector Fwd = EyeRot.Vector();
+		Fwd.Z = 0.f;
+		Fwd = Fwd.GetSafeNormal(UE_SMALL_NUMBER, Pawn->GetActorForwardVector());
+		FVector SpawnLoc = Pawn->GetActorLocation() + Fwd * 360.f;
+		FHitResult Hit;
+		FCollisionQueryParams Q(SCENE_QUERY_STAT(SpawnGhostRoseCmd), true, Pawn);
+		if (World->LineTraceSingleByChannel(Hit, SpawnLoc + FVector(0.f, 0.f, 180.f), SpawnLoc - FVector(0.f, 0.f, 320.f), ECC_Visibility, Q))
+		{
+			SpawnLoc.Z = Hit.ImpactPoint.Z;
+		}
+		const FRotator FacePlayer(0.f, (-Fwd).Rotation().Yaw, 0.f);
+		FActorSpawnParameters SP;
+		SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		if (ADungeonRandomEventNode* Node = World->SpawnActor<ADungeonRandomEventNode>(ADungeonRandomEventNode::StaticClass(), SpawnLoc, FacePlayer, SP))
+		{
+			Node->ConfigureEvent(FName(TEXT("ghostRose")), TEXT("DebugGhostRose"), FMath::Rand(), TEXT("C"));
+			UE_LOG(LogTemp, Display, TEXT("[DungeonRandomEvent] Spawned GhostRose at (%.0f, %.0f, %.0f) facing player."), SpawnLoc.X, SpawnLoc.Y, SpawnLoc.Z);
 		}
 	}));
