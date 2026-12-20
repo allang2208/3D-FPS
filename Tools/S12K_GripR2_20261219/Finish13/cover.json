@@ -1,0 +1,26 @@
+{
+  "instance": "/Game/Weapons/Saiga12K/Finish11/MI_Saiga12K_ReceiverCover",
+  "parent": "/Game/Weapons/Saiga12K/Finish12/M_S12K_StampedCover12",
+  "base": "Finish12",
+  "before": {
+    "Metallic": 0.79,
+    "Roughness": 0.386,
+    "Specular": 0.42,
+    "FineNormalGain": 0.242,
+    "CloudStrength": 0.032,
+    "RollStrength": 0.041
+  },
+  "color": [
+    0.027,
+    0.032,
+    0.039
+  ],
+  "parameters": {
+    "Metallic": 0.79,
+    "Roughness": 0.356,
+    "Specular": 0.285,
+    "FineNormalGain": 0.292,
+    "CloudStrength": 0.026,
+    "RollStrength": 0.055
+  }
+}

@@ -1,4 +1,5 @@
 #include "FPSQuickCombatComponent.h"
+#include "QuickCombatRevolverAudio.h"
 #include "LightningHasteSpeed.h"
 #include "PlayerSkillPreparation.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -170,6 +171,10 @@ void UFPSQuickCombatComponent::TickComponent(float Delta,ELevelTick Type,FActorC
     if(Player&&Player->HasOffhandPistol()&&(Style==EQuickCombatStyle::DualPistol||Style==EQuickCombatStyle::StaffOffhandPistol))return;
     if((Style==EQuickCombatStyle::StaffPunch||Style==EQuickCombatStyle::TorchStrike)&&Player)return; // advanced before camera sampling
     if(Style==EQuickCombatStyle::Bow&&IsOccupyingLeftHand())return;
+    // The character advances single V9 pistols before sampling the pose and camera.
+    if(Player && Style==EQuickCombatStyle::Pistol && Player->UsesTimedPistolMelee() &&
+        !Player->HasOffhandPistol() && Player->GetWeaponState()==EAKMWeaponState::QuickCombat &&
+        IsOccupyingLeftHand())return;
     if(Player&&(Player->IsM24Weapon()||Player->bUseASH12||SVCHWeaponAssets::Matches(Player->AKMViewmodel))&&IsRifleStyle()&&IsOccupyingLeftHand())return;
     AdvanceAction(Delta);
 }
@@ -221,6 +226,14 @@ void UFPSQuickCombatComponent::AdvanceAction(float Delta)
         :(!IsPistolStyle()?!Player->IsPistolWeapon()
             :(Player->IsPistolWeapon()&&!Player->IsDualWieldingPistols())));
     if(!Player||!bWeaponMatches||(Health&&Health->IsDead())){Cancel();return;}
+    // Drive the air stroke once, even on a miss. The source peak precedes
+    // contact. A hitch crossing both events still emits them in order.
+    const float SwingAt=FMath::Max(.001f,ContactTime-.145f*ActionRate);
+    if(!bContactDone && ActionAge<SwingAt && ActionAge+Delta>=SwingAt)
+    {
+        const int32 Side=QuickCombatRevolverAudio::Hand(Player,Dual,Style,Serial);
+        if(Side!=INDEX_NONE)QuickCombatRevolverAudio::Play(Player,Dual,Side,Serial,false,SwingSound.Get());
+    }
     const bool bASH12=Player->bUseASH12&&IsRifleStyle();
     if(Style==EQuickCombatStyle::Bow)
     {
@@ -348,7 +361,8 @@ void UFPSQuickCombatComponent::AdvanceAction(float Delta)
         ActionAge+=Remaining;
         Phase=PhaseForAge(ActionAge);
     }
-    else if(bStaff||bTorch||bUnarmed||bBook||bWarhammer)
+    else if(bStaff||bTorch||bUnarmed||bBook||bWarhammer||
+        (Style==EQuickCombatStyle::Pistol && Player->UsesTimedPistolMelee() && !Player->HasOffhandPistol()))
     {
         const float NextAge=ActionAge+Delta;
         // Match the sword pommel quick strike: one shared blunt cue on release,

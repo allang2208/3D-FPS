@@ -2,6 +2,8 @@
 #include "Weapons/ASH12DirectFit.h"
 #include "Weapons/M4FrostArcane.h"
 #include "Weapons/M16DawnVerdict.h"
+#include "Weapons/ASH12Oden.h"
+#include "Characters/FPSModularOutfitComponent.h"
 #include "Weapons/QBZ191HeatComponent.h"
 #include "Weapons/QBZ191VentComponent.h"
 #include "Weapons/PolymerMagazine.h"
@@ -136,6 +138,13 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
     if(bASH)
     {
         ASH12Eclipse::Apply(AKMViewmodel,Parts);
+        if (UsesOdenMotion() && (bASHMountsChanged || Changed(TEXT("magazine"))))
+        {
+            BindOdenMotion(Parts.FindRef(TEXT("magazine")));
+            if (bASHMountsChanged)
+                if (auto* Sprint = FindComponentByClass<UM4TacticalSprintComponent>())
+                    Sprint->Configure(ERifleSprintWeapon::ASH12);
+        }
         if(auto* Solar=FindComponentByClass<UASH12EclipseComponent>())Solar->RefreshLight();
     }
     const bool bAkmMountsChanged=bBodyChanged && ActiveInventoryWeaponDefinition==AKMRedRidge::Weapon;
@@ -202,8 +211,20 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
     if(bBodyChanged&&WeaponFX)WeaponFX->PrewarmShotFX();
     if(bBodyChanged||Changed(TEXT("underbarrel"))||Changed(TEXT("tactical"))||Changed(TEXT("tactical_secondary")))
         if(auto* BodyComp=FindComponentByClass<UFPSPlayerBodyComponent>())BodyComp->RefreshEquipment();
+    const bool bM16=UsesM16Motion() && bInventoryWeaponReady;
+    const bool bM16MountsChanged=bBodyChanged && ActiveInventoryWeaponDefinition==M16DawnVerdict::Weapon;
+    const bool bM16ProfileChanged=bM16 && (bM16MountsChanged || Changed(TEXT("underbarrel")));
+    const bool bRefreshSaiga=IsSaiga12KWeapon() && bInventoryWeaponReady && Changed(TEXT("underbarrel"));
+    const bool bRefreshM16=bM16 && (bM16ProfileChanged || Changed(TEXT("magazine")));
     AppliedWeaponVisualParts=Parts;
     bWeaponVisualPartsApplied=true;
+    if ((bRefreshM16 || bRefreshSaiga) && GunplayAnimation)
+    {
+        BindFittedLongGunMotion(Parts);
+        if (bM16ProfileChanged || bRefreshSaiga)
+            if (auto* Sprint=FindComponentByClass<UM4TacticalSprintComponent>())
+                Sprint->Configure(bRefreshSaiga ? ERifleSprintWeapon::AKM : ERifleSprintWeapon::M16);
+    }
 }
 
 void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
@@ -242,6 +263,15 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
     const bool ChangedWeapon=ActiveInventoryWeapon!=Id||ActiveInventoryWeaponDefinition!=Definition
         ||WasWeaponReady!=bInventoryWeaponReady||ChangedDual||ActiveProductionToolInstance!=ToolId;
     auto P=Profile->Snapshot();
+    // A first draw belongs to one stay in equipment. Retain inactive and
+    // offhand slots across wheel switches, but forget items put back in the bag.
+    for(auto It=MW19FirstEquippedInstances.CreateIterator();It;++It)
+    {
+        const FString& Instance=*It;
+        if(!P.Items.ContainsByPredicate([&Instance](const FColdSteelItem& Item)
+            { return Item.Place==1 && Item.InstanceId==Instance; }))
+            It.RemoveCurrent();
+    }
     if(ChangedWeapon && IsLocallyControlled() && GetNetMode()==NM_Client)
         if(auto* PS=GetPlayerState<AColdSteelPlayerState>(); PS && !Tool && Profile->Equipped() &&
             (PS->UsesMagazineAuthority(ActiveInventoryWeapon) || (I&&PS->UsesMagazineAuthority(I->InstanceId))))
@@ -268,7 +298,7 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
     if(ChangedWeapon){
         if (bWasMW19Rifle && IsLocallyControlled() && !IsRunningDedicatedServer() && GetNetMode() != NM_DedicatedServer)
         {
-            const FString DropPath = bWasMW19AKM
+            const FString DropPath = UsesOdenMotion() ? ASH12Oden::Sound(TEXT("drop_01")) : bWasMW19AKM
                 ? AKMMW19Assets::SoundPath(TEXT("wfoly_plr_ar_akilo47_drop_01"))
                 : M4A1MW19Assets::SoundPath(TEXT("weap_mike4_drop_plr"));
             if (USoundBase* DropSfx = GetCachedMechanicalSound(DropPath))
@@ -293,6 +323,9 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
         ActiveInventoryWeapon=Id;
         ActiveInventoryWeaponDefinition=Definition;
         bWeaponVisualPartsApplied=false;
+        if (bInventoryWeaponReady && I && I->Definition==M16DawnVerdict::Weapon)
+            if (const auto* M16Catalog=GetGameInstance()->GetSubsystem<UGunsmithSystem>())
+                AppliedWeaponVisualParts=M16Catalog->Installed(*I);
         if(bInventoryWeaponReady){bUseM4Infima=(I->Definition==TEXT("ue_m4a1")||I->Definition==TEXT("ue_hk416"));bUseQBZ191=I->Definition==TEXT("ue_qbz191");bUseASH12=I->Definition==TEXT("ue_ash12");bUseM16=I->Definition==TEXT("ue_m16a2");bUseM1911=(I->Definition==TEXT("ue_m1911")||I->Definition==TEXT("ue_g18")||I->Definition==TEXT("ue_pit_viper2011")||I->Definition==TEXT("ue_desert_eagle"));bUseDanWesson715=(I->Definition==TEXT("ue_dan_wesson715")||I->Definition==TEXT("ue_rsh12"));InitializeWeaponVisuals();}
         else {WeaponState=EAKMWeaponState::Idle;WeaponStateElapsed=WeaponStateDuration=0;}
     }
@@ -444,6 +477,10 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
         if(ResumePistolAim)AimPressed();
         if(ResumePistolFire)FirePressed();
     }
+    // The final rig, its first evaluated pose and the attachment selection
+    // must all exist before sleeves/gloves bind to the new leader.
+    if(ChangedWeapon || bShowRifle)
+        if(auto* Outfit=FindComponentByClass<UFPSModularOutfitComponent>())Outfit->RefreshSources(true);
 }
 void AFPSGAMECharacter::SyncAmmoCountersFromProfile(const UColdSteelStatusModel* Profile)
 {

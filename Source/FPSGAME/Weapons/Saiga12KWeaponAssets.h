@@ -9,7 +9,9 @@ namespace Saiga12KWeaponAssets
 {
 inline constexpr const TCHAR* Definition=TEXT("ue_saiga12k");
 inline constexpr const TCHAR* MeshPath=TEXT("/Game/Weapons/Saiga12K/Detail20261018/SK_Saiga12K_Manny.SK_Saiga12K_Manny");
-inline constexpr const TCHAR* FireSoundPath=TEXT("/Game/Weapons/Saiga12K/GameDevAudio20261018/S_Saiga12K_Fire");
+inline constexpr const TCHAR* FireSoundPath=TEXT("/Game/Weapons/Saiga12K/Shots_R1/S_S12K_Open_01");
+inline constexpr const TCHAR* SuppressedSoundPath=TEXT("/Game/Weapons/Saiga12K/Shots_R1/S_S12K_Suppressed_01");
+inline constexpr int32 ShotVariantCount=4;
 inline constexpr int32 PelletCount=8;
 inline constexpr float MinimumAttackInterval=.12f;
 inline const FVector Muzzle(.0008,.593942075,.03953);
@@ -17,12 +19,25 @@ inline const FVector Rear(.0008,.17414625,.0912);
 inline const FVector Front(.0008,.39626875,.0915725);
 inline bool Matches(const USkeletalMeshComponent* Mesh)
 {return Mesh&&Mesh->GetSkeletalMeshAsset()&&Mesh->GetSkeletalMeshAsset()->GetPathName().StartsWith(TEXT("/Game/Weapons/Saiga12K/"));}
-inline FString AnimationPath(const TCHAR* Name)
+// Each installed fore-end has a complete support-arm sequence, including release and return.
+inline constexpr const TCHAR* MotionRoot=TEXT("/Game/Weapons/Saiga12K/AKM_R2/");
+inline FString Grip(const FString& Rail)
 {
-    const FString Clip(Name);
-    if(Clip==TEXT("reload")||Clip==TEXT("reload_empty"))
-        return FString::Printf(TEXT("/Game/Weapons/AKMIntegration/SovietFab/ReloadPolish/base/A_AKM_%s"),Name);
-    if(Clip.StartsWith(TEXT("equip")))return TEXT("/Game/Weapons/AKMIntegration/EquipCharge/A_AKM_equip");
-    return FString::Printf(TEXT("/Game/Weapons/AKMIntegration/SourceMatched/A_AKM_%s"),Name);
+    if (Rail == TEXT("angled_foregrip")) return TEXT("angled");
+    if (Rail == TEXT("vertical_foregrip")) return TEXT("vertical");
+    if (Rail == TEXT("tactical_vertical_foregrip")) return TEXT("tactical_vertical");
+    if (Rail == TEXT("canted_foregrip")) return TEXT("canted");
+    if (Rail == TEXT("prism_handstop")) return TEXT("prism");
+    return TEXT("base");
+}
+inline FString AnimationPath(const TCHAR* Clip,const FString& Family=TEXT("base"))
+{
+    const FString Stem=FString::Printf(TEXT("A_S12K_%s_%s"),*Family,Clip);
+    return FString::Printf(TEXT("%s%s/%s.%s"),MotionRoot,*Family,*Stem,*Stem);
+}
+// Local to hand_l at the first frame carrying the replacement 20-round drum (45/60).
+inline FTransform IncomingDrum()
+{
+    return FTransform(FQuat(0.67276653,0.73836164,0.02469298,-0.03996935),FVector(0.11100711,-0.11448446,-0.08963085),FVector(.01));
 }
 }

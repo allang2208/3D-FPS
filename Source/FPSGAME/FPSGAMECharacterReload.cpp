@@ -3,6 +3,8 @@
 #include "FPSGAMEPlayerController.h"
 #include "UI/ColdSteelStatusModel.h"
 #include "Weapons/DanWesson715WeaponAssets.h"
+#include "Weapons/RevolverCaseSubsystem.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Weapons/RSH12WeaponAssets.h"
 #include "Weapons/G18WeaponAssets.h"
 #include "Weapons/FPSGunplayAnimInstance.h"
@@ -103,6 +105,29 @@ bool AFPSGAMECharacter::AdvanceReloadStages()
     auto* Profile=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
     if(!Profile || !ActiveActionAnimation){InterruptReload();return false;}
     const float Source=ReloadSourceTime(WeaponStateElapsed);
+    if(UsesBasiliskMotion() && !bReloadCycleOnly && IsLocallyControlled() && !HasOffhandPistol() &&
+       GunplayAnimation && AKMViewmodel && AKMViewmodel->IsRegistered())
+    {
+        const float At=RevolverCases::ReleaseTime(!bRevolverSingleReload,bPendingEmptyReload);
+        auto* Cases=GetWorld()->GetSubsystem<URevolverCaseSubsystem>();
+        if(Cases && Source+1.e-6f>=At && Cases->IsArmed(this))
+        {
+            // Sample the actual extraction pose, before the animation's old
+            // flight or the ammo receipt hides the individual case sockets.
+            auto& Pose=*GunplayAnimation;
+            const auto OldClip=Pose.ActionClip;
+            const float OldTime=Pose.ActionTime,OldAlpha=Pose.ActionAlpha;
+            const int32 OldCases=Pose.RevolverCartridges;
+            Pose.ActionClip=ActiveActionAnimation;
+            Pose.ActionAlpha=1.f;Pose.ActionTime=At;
+            Pose.RevolverCartridges=MagazineCapacity;
+            AKMViewmodel->TickAnimation(0.f,false);
+            AKMViewmodel->RefreshBoneTransforms();
+            Cases->ReleaseSingle(this,AKMViewmodel,FMath::Max(0.f,WeaponStateElapsed-ReloadRuntimeTime(At)));
+            Pose.ActionClip=OldClip;Pose.ActionTime=OldTime;
+            Pose.ActionAlpha=OldAlpha;Pose.RevolverCartridges=OldCases;
+        }
+    }
     const auto* AmmoPS=GetNetMode()==NM_Client?GetPlayerState<AColdSteelPlayerState>():nullptr;
     if(GetNetMode()==NM_Client && (!AmmoPS || IsPistolWeapon() || AmmoPS->UsesMagazineAuthority(ActiveInventoryWeapon)))
     {

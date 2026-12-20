@@ -15,6 +15,8 @@
 #include "FPSWeaponFXComponent.h"
 #include "FPSBallisticsComponent.h"
 #include "DanWesson715WeaponAssets.h"
+#include "RevolverActionAudio.h"
+#include "RevolverCaseSubsystem.h"
 #include "WeaponReloadStages.h"
 #include "WeaponMagazineDrop.h"
 #include "GunsmithSystem.h"
@@ -117,8 +119,14 @@ void UPistolDualWieldComponent::TryFire(int32 Index)
     H.FX->OnShotAtMuzzle(false,ShotMuzzle);
     USoundBase* Sound=H.Suppressed?H.Sounds.FindRef(TEXT("Suppressed")):nullptr;
     if(!Sound)Sound=H.Sounds.FindRef(TEXT("Fire"));
-    if(H.Item.Definition==G18WeaponAssets::Definition)
-    {
+        if(H.Revolver && (SoundKey==TEXT("SingleOpen") || SoundKey.StartsWith(TEXT("Cylinder"))))
+        {
+            // These cues are scheduled in real seconds, not source frames.
+            Offset=FMath::Max(0.f,Now-At);
+            if(Offset>=Sound->GetDuration())return;
+        }
+        else if(H.Item.Definition==G18WeaponAssets::Definition)
+        {
         if(!H.Suppressed)
         {
             static const FString FireKeys[4] = {TEXT("Fire_01"), TEXT("Fire_02"), TEXT("Fire_03"), TEXT("Fire_04")};
@@ -331,14 +339,50 @@ void UPistolDualWieldComponent::AdvanceReload(int32 Index,float Previous)
     const bool RSH=H.Item.Definition==RSH12WeaponAssets::Definition;
     const float EjectAt=H.ReloadSpeedloader?Eject/NormalReload*3.85f:
         H.ReloadStart==0?(RSH?Eject:EmptyCaseClear):Open+.06f;
-    if(RSH && !H.ReloadCasesReleased && Source>=EjectAt)
+    const float ReleaseAt=RevolverCases::ReleaseTime(H.ReloadSpeedloader,H.ReloadStart==0);
+    if(!H.ReloadCasesReleased && Source>=ReleaseAt)
     {
-        if(!ReleaseReloadCases(Index,EjectAt)){StopAction(Index);return;}
+        if(!ReleaseReloadCases(Index,ReleaseAt)){StopAction(Index);return;}
     }
-    else if(!H.CasesCleared && Source>=EjectAt)
+    // The visual handoff does not move the inventory or authority deadline.
+    if(!H.CasesCleared && Source>=EjectAt)
     {
         if(GetNetMode()!=NM_Client&&!Profile->EjectDualPistolCases(H.Item.InstanceId,H.ReloadSpeedloader)){StopAction(Index);return;}
         H.CasesCleared=true;
+    }
+    // Schedule real-time samples against the inverse of this hand's
+    // authored clock. An interrupted hand discards its own pending events.
+    const bool NewOpen=IsPair() && H.Sounds.Contains(TEXT("CylinderLatch")) && H.Sounds.Contains(TEXT("CylinderOpen"));
+    const bool NewClose=IsPair() && H.Sounds.Contains(TEXT("CylinderClose"));
+    if(NewOpen || NewClose)
+    {
+        const float PrevReal=ReloadSecondsAtSource(Index,Previous);
+        const float Real=ReloadSecondsAtSource(Index,Source);
+        const float Scale=H.ReloadSpeedloader?EmptyReload/NormalReload:1.f;
+        const auto& Peer=Hands[1-Index];
+        const bool Together=Peer.Revolver && Peer.Reloading && Peer.Action && Peer.SourceLength>0.f;
+        const float PeerScale=Peer.ReloadSpeedloader?EmptyReload/NormalReload:1.f;
+        auto At=[&](const TCHAR* Key,float Contact,float OtherContact,float Lead)
+        {
+            const float Local=ReloadSecondsAtSource(Index,Contact);
+            const float Start=FMath::Max(0.f,Local-Lead);
+            // Different counts or attachments can share a latch but not a
+            // close. Reduce gain only at genuinely coincident transients.
+            const bool Coincident=Together && FMath::Abs(
+                (Peer.ActionStarted-H.ActionStarted)+ReloadSecondsAtSource(1-Index,OtherContact)-Local)<.04;
+            Cue(Index,Key,Start,PrevReal,Real,Coincident?.61f:.98f);
+        };
+        if(NewOpen)
+        {
+            At(TEXT("CylinderLatch"),.25f*Scale,.25f*PeerScale,RevolverActionAudio::LatchLead);
+            At(TEXT("CylinderOpen"),Open*Scale,Open*PeerScale,RevolverActionAudio::OpenLead);
+        }
+        if(NewClose)
+        {
+            const float Closed=H.ReloadSpeedloader?Close*Scale:H.SourceLength-SingleCloseTail+SingleCloseContact;
+            const float PeerClosed=Peer.ReloadSpeedloader?Close*PeerScale:Peer.SourceLength-SingleCloseTail+SingleCloseContact;
+            At(TEXT("CylinderClose"),Closed,PeerClosed,RevolverActionAudio::CloseLead);
+        }
     }
     if(H.ReloadSpeedloader)
     {
@@ -347,7 +391,10 @@ void UPistolDualWieldComponent::AdvanceReload(int32 Index,float Previous)
         const float PreviousSeconds=ReloadSecondsAtSource(Index,Previous);
         const float CurrentSeconds=ReloadSecondsAtSource(Index,Source);
         for(const auto& C:SpeedloaderSoundCues)
+        {
+            if(C.Contact==Eject || (NewOpen && C.Contact==Open) || (NewClose && C.Contact==Close))continue;
             Cue(Index,C.Name,FMath::Max(0.f,ReloadSecondsAtSource(Index,C.Contact/NormalReload*3.85f)-C.LeadSeconds),PreviousSeconds,CurrentSeconds);
+        }
         if(!H.Seated && Source>=Seat/NormalReload*3.85f)
         {
             if(!CommitReloadInsertion(Index,H.ReloadCount,true)){StopAction(Index);return;}
@@ -356,13 +403,16 @@ void UPistolDualWieldComponent::AdvanceReload(int32 Index,float Previous)
     }
     else
     {
-        Cue(Index,TEXT("SingleOpen"),Open,Previous,Source);
-        if(H.ReloadStart==0)Cue(Index,TEXT("SingleEject"),Eject,Previous,Source);
+        // Recorded pre-roll runs in real seconds. Invert this hand's
+        // animation warp before subtracting it, including haste/dual penalties.
+        const float OpenAt=FMath::Max(0.f,ReloadSecondsAtSource(Index,Open)-SpeedloaderSoundCues[0].LeadSeconds);
+        if(!NewOpen)Cue(Index,TEXT("SingleOpen"),OpenAt,ReloadSecondsAtSource(Index,Previous),ReloadSecondsAtSource(Index,Source));
         const float Begin=SingleLoopBegin(H.ReloadStart==0);
         for(int32 Round=0;Round<H.ReloadCount;++Round)
         {
             const float Contact=SingleSeatTime(Round,H.ReloadStart==0);
-            Cue(Index,FString::Printf(TEXT("MagSeat:%d"),Round),Contact,Previous,Source);
+            const TCHAR* SeatKey=H.Sounds.Contains(TEXT("DW715Seat"))?TEXT("DW715Seat"):TEXT("MagSeat");
+            Cue(Index,FString::Printf(TEXT("%s:%d"),SeatKey,Round),Contact,Previous,Source);
             if(H.Seated==Round && Source>=Contact)
             {
                 const bool Inserted=CommitReloadInsertion(Index,1,H.Seated+1==H.ReloadCount);
@@ -375,7 +425,7 @@ void UPistolDualWieldComponent::AdvanceReload(int32 Index,float Previous)
                 ++H.Seated;
             }
         }
-        Cue(Index,TEXT("SingleClose"),Begin+SingleStep*H.ReloadCount+.37f,Previous,Source);
+        if(!NewClose)Cue(Index,TEXT("SingleClose"),Begin+SingleStep*H.ReloadCount+SingleCloseContact,Previous,Source);
     }
     CompleteReloadMechanism(Index,Source);
 }
@@ -385,7 +435,7 @@ bool UPistolDualWieldComponent::ReleaseReloadCases(int32 Index,float ReleaseSour
     auto& H=Hands[Index];
     const bool DiscardLive=H.ReloadSpeedloader || !H.PendingAmmoType.IsEmpty();
     const int32 First=DiscardLive?0:H.Rounds;
-    const int32 Count=FMath::Clamp(H.Cases,0,RSH12WeaponAssets::Capacity);
+    const int32 Count=FMath::Clamp(H.Cases,0,H.ReloadCaseMeshes.Num());
     const int32 Live=H.Rounds;
     const float Now=H.ActionTime;
     const float ReleaseTime=ReleaseSource/H.SourceLength*H.Action->GetPlayLength();
@@ -397,32 +447,41 @@ bool UPistolDualWieldComponent::ReleaseReloadCases(int32 Index,float ReleaseSour
     Pose(Index,0.f);
     H.Mesh->TickAnimation(0.f,false);
     H.Mesh->RefreshBoneTransforms();
-    TArray<FTransform,TInlineAllocator<5>> Frames;
+    TArray<FTransform,TInlineAllocator<6>> Frames;
     for(int32 Chamber=First;Chamber<Count;++Chamber)
     {
         FTransform Frame=H.Mesh->GetSocketTransform(*FString::Printf(TEXT("WPN_Case_%d"),Chamber),RTS_World);
         // The shared native rig carries a 100x root; exported static geometry
         // is already centimetres. Preserve the posed frame without scaling twice.
-        Frame.SetScale3D(Frame.GetScale3D()*.01f);
+        Frame.SetScale3D(FVector::OneVector);
         Frames.Add(Frame);
     }
-    const FVector Bore=H.Mesh->GetSocketQuaternion(TEXT("WPN_Cylinder")).RotateVector(
-        FVector(-.0871535167f,-.0000020575f,.9961948395f));
     H.ActionTime=Now;
-    if(!H.CasesCleared && GetNetMode()!=NM_Client && !Profile->EjectDualPistolCases(H.Item.InstanceId,H.ReloadSpeedloader))
-    {Pose(Index,0.f);return false;}
-    H.CasesCleared=true;H.ReloadCasesReleased=true;
+    H.ReloadCasesReleased=true;
     for(int32 Chamber=First;Chamber<Count;++Chamber)
     {
         const auto& Meshes=Chamber<Live?H.ReloadLiveMeshes:H.ReloadCaseMeshes;
         if(Meshes.IsValidIndex(Chamber) && Meshes[Chamber] && H.FX)
         {
-            const FVector Velocity=Player->GetVelocity()-Bore*32.f+FVector(0,0,-18.f);
+            const FVector Exit=Frames[Chamber-First].GetRotation().RotateVector(FVector(-.0871535,0.,.9961948));
+            const FVector Velocity=Player->GetVelocity()+Exit*FMath::FRandRange(76.f,112.f)
+                +FVector(0.,Index?-11.:11.,-15.)+FMath::VRand()*14.;
             auto* Body=Player->FindComponentByClass<UFPSPlayerBodyComponent>();
-            if(!(Player->IsDualWieldingPistols()&&Body&&Body->IsThirdPersonViewEnabled()))
-                H.FX->OnReloadCartridge(Meshes[Chamber],Frames[Chamber-First],Velocity,Age);
-            if(Body)
-                Body->ReportGunCartridge(Index,Meshes[Chamber],Frames[Chamber-First],Velocity,Age);
+            const FTransform& Frame=Frames[Chamber-First];
+            if(!Body || !Body->IsThirdPersonViewEnabled())
+                H.FX->OnReloadCartridge(Meshes[Chamber],Frame,Velocity,Age);
+            else if(!Player->IsDualWieldingPistols())
+            {
+                // A lone left pistol has an independent viewmodel but no
+                // stable twin-gun world drop. Rebase it at the visible hand.
+                FTransform WorldFrame;
+                if(Body->ResolveWorldWeaponFrame(H.Mesh,H.Mesh,Frame,WorldFrame))
+                {
+                    const FVector V=Frame.InverseTransformVectorNoScale(Velocity-Player->GetVelocity());
+                    H.FX->OnReloadCartridge(Meshes[Chamber],WorldFrame,WorldFrame.TransformVectorNoScale(V)+Player->GetVelocity(),Age);
+                }
+            }
+            if(Body)Body->ReportGunCartridge(Index,Meshes[Chamber],Frame,Velocity,Age);
         }
     }
     Pose(Index,0.f);

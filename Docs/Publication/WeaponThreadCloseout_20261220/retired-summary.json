@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "review": 365,
+    "scratch": 425,
+    "derived": 13,
+    "draft": 46,
+    "duplicate": 30,
+    "offline_net": 331,
+    "demo": 11
+  },
+  "moved": 1221,
+  "bytes": {
+    "D": 10740814260,
+    "F": 671163348
+  },
+  "skipped": 0,
+  "manifest_sha256": "4c156fb2c2e436225822686c3a7f42601981baab52aa4f09409ff432d3c3b7d0",
+  "manifest": "ArtProduction/WeaponThreadCloseout_20261220/retired.json",
+  "archive": "trash/WeaponThreadCloseout_20261220"
+}

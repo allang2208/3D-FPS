@@ -1,0 +1,42 @@
+{
+  "source": {
+    "path": "/Game/Weapons/Saiga12K/Photo09/MI_Saiga12K_ReceiverCover",
+    "tint": [
+      0.027,
+      0.032,
+      0.039
+    ],
+    "metal": 0.79,
+    "roughness": 0.349,
+    "parent": "/Game/Weapons/Saiga12K/Photo07/M_S12K_Stamped07.M_S12K_Stamped07"
+  },
+  "reference": "Game09/UE/S12K_V9_Idle.png",
+  "current": {
+    "path": "/Game/Weapons/Saiga12K/Finish11/MI_Saiga12K_ReceiverCover",
+    "color": [
+      0.026,
+      0.031,
+      0.0375
+    ],
+    "parameters": {
+      "Metallic": 0.484,
+      "Roughness": 0.504,
+      "Specular": 0.265,
+      "FineNormalGain": 0.204
+    },
+    "parent": "/Game/Weapons/Saiga12K/Finish11/M_S12K_Finish11.M_S12K_Finish11"
+  },
+  "color": [
+    0.027,
+    0.032,
+    0.039
+  ],
+  "parameters": {
+    "Metallic": 0.79,
+    "Roughness": 0.386,
+    "Specular": 0.42,
+    "FineNormalGain": 0.242,
+    "CloudStrength": 0.032,
+    "RollStrength": 0.041
+  }
+}

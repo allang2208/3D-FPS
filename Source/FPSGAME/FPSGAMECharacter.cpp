@@ -459,7 +459,9 @@ void AFPSGAMECharacter::BeginPlay()
     // replaces with a single-pistol mesh and a different animation instance.
     if (NetShadowProfile) ApplyColdSteelProfile(NetShadowProfile);
     else TryAttachLocalProfile();
-    StartEquipCharge();
+    // Attaching a profile already starts draw (or resumes a pending reload).
+    // Only bootstrap an idle rig; a second call would consume draw_first twice.
+    if(WeaponState==EAKMWeaponState::Idle)StartEquipCharge();
     bRunWeaponAudit = FParse::Param(FCommandLine::Get(), TEXT("AKMWeaponAudit"));
     bRunGunplayAcceptance = FParse::Param(FCommandLine::Get(), TEXT("GunplayAudit"));
     bRunInfiniteAmmoAudit = FParse::Param(FCommandLine::Get(), TEXT("InfiniteAmmoAudit"));

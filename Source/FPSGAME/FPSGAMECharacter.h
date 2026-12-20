@@ -97,6 +97,10 @@ public:
     // inheriting any of the pistol framing, movement or dual-wield behaviour.
     UPROPERTY(EditDefaultsOnly, Category = "Weapon|Model") bool bSingleShotTrigger = false;
     bool IsPistolWeapon() const { return bUseM1911 || bUseDanWesson715; }
+    bool IsDW715Weapon() const { return ActiveInventoryWeaponDefinition == TEXT("ue_dan_wesson715"); }
+    bool UsesBasiliskMotion() const { return IsDW715Weapon() || IsRSH12Weapon(); }
+    bool UsesTimedPistolMelee() const { return UsesAuthoredPistol() || (UsesBasiliskMotion() && MW19MeleeMissAnimation && MW19MeleeHitAnimation); }
+    bool BeginDW715WheelHolster();
     bool IsRSH12Weapon() const { return ActiveInventoryWeaponDefinition == TEXT("ue_rsh12"); }
     bool SampleRSH12Presentation(UAnimSequence* Clip);
     bool IsG18Weapon() const { return ActiveInventoryWeaponDefinition == TEXT("ue_g18"); }
@@ -132,14 +136,16 @@ public:
     bool UsesMW19AKMMotion() const
     {
         return ActiveInventoryWeaponDefinition == TEXT("ue_akm")
-            || ActiveInventoryWeaponDefinition == TEXT("ue_a762");
+            || ActiveInventoryWeaponDefinition == TEXT("ue_a762") || IsSaiga12KWeapon();
     }
+    bool UsesOdenMotion() const { return ActiveInventoryWeaponDefinition == TEXT("ue_ash12"); }
+    bool UsesM16Motion() const { return ActiveInventoryWeaponDefinition == TEXT("ue_m16a2"); }
     bool UsesMW19RifleMotion() const
     {
         return ActiveInventoryWeaponDefinition == TEXT("ue_m4a1")
             || ActiveInventoryWeaponDefinition == TEXT("ue_hk416")
             || ActiveInventoryWeaponDefinition == TEXT("ue_qbz191")
-            || UsesMW19AKMMotion();
+            || UsesMW19AKMMotion() || UsesOdenMotion() || UsesM16Motion();
     }
     void NotifyMW19MeleeContact(bool bHit);
     bool UsesMW19RifleMotion() const
@@ -501,6 +507,8 @@ private:
 public:
     /** Presentation rigs need only mesh, idle pose and visible attachments. */
     void InitializeWeaponVisuals(bool bPresentationOnly = false);
+    void BindOdenMotion(const FString& Magazine);
+    void BindFittedLongGunMotion(const TMap<FString,FString>& Parts);
     FString ActiveInventoryWeapon;
     FString ActiveInventoryWeaponDefinition;
     void ApplyWeaponAttachmentPresentation(const TMap<FString,FString>& Parts);
@@ -866,6 +874,15 @@ private:
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> PistolFireLastAnimation;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> PistolAimFireLastAnimation;
     bool bPistolShotPending = false;
+    // 715 motion is scoped to the current single rig. Trigger release and priority cancellation differ.
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> DW715ChargeHip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> DW715ChargeADS;
+    UPROPERTY(Transient) TArray<TObjectPtr<UAnimSequence>> DW715Strikes;
+    FString DW715HammerInstance;
+    double DW715HammerStart = -1.;
+    bool bDW715CycleSubmitted = false;
+    void CancelDW715Hammer();
+    bool AdvanceDW715Holster();
     int32 RevolverCaseCount = 6;
     bool bRevolverSpeedloaderInstalled = false;
     bool bRevolverSingleReload = false;

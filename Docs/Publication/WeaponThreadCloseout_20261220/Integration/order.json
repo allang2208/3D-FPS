@@ -1,0 +1,58 @@
+[
+  {
+    "file": "01-ASH12_Oden_20261218-Game_R1-integration.json",
+    "changes": 10
+  },
+  {
+    "file": "02-ASH12_Oden_20261218-Support_R2-integration.json",
+    "changes": 1
+  },
+  {
+    "file": "03-ASH12_Oden_20261218-Shots_R1-integration.json",
+    "changes": 3
+  },
+  {
+    "file": "04-ASH12_Oden_20261218-Sprint_R3-integration.json",
+    "changes": 1
+  },
+  {
+    "file": "05-M16A2_MW19_20261218-Game_R1-integration.json",
+    "changes": 8
+  },
+  {
+    "file": "07-DW715_Basilisk_20261219-GameR1-integration.json",
+    "changes": 13
+  },
+  {
+    "file": "08-RevolverBasilisk_20261219-GameR2.json",
+    "changes": 11
+  },
+  {
+    "file": "09-WeaponDrawHandoff_20261219-WeaponDrawHandoff.json",
+    "changes": 4
+  },
+  {
+    "file": "10-RevolverMotionAudio_20261219-GameR3.json",
+    "changes": 5
+  },
+  {
+    "file": "11-RevolverCaseDrop_20261219-GameR4.json",
+    "changes": 5
+  },
+  {
+    "file": "13-S12K_AKM_20261219-R1-S12K_AKM.json",
+    "changes": 7
+  },
+  {
+    "file": "14-S12K_GripR2_20261219-S12K_GripR2.json",
+    "changes": 5
+  },
+  {
+    "file": "15-S12K_GripR2_20261219-ShotAudio_R1-S12K_R1.json",
+    "changes": 5
+  },
+  {
+    "file": "16-WeaponSessionCloseout_20261220-Results-weapon.json",
+    "changes": 4
+  }
+]

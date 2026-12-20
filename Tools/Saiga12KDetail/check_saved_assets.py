@@ -46,7 +46,8 @@ for key,bindings in receipt['bindings'].items():
   def bounds_values(asset):
    b=asset.get_bounds();return [b.origin.x,b.origin.y,b.origin.z,b.box_extent.x,b.box_extent.y,b.box_extent.z,b.sphere_radius]
   row['geometry_bounds_unchanged']=bounds_values(a)==bounds_values(old);row['lod_count_unchanged']=row['lod_count']==SM.get_lod_count(old)
-  if not row['geometry_bounds_unchanged'] or not row['lod_count_unchanged']:R['issues'].append(key+': accessory geometry/LOD changed')
+  row['expected_lods']=4 if key=='eoth_holographic' else SM.get_lod_count(old)
+  if not row['geometry_bounds_unchanged'] or row['lod_count']!=row['expected_lods']:R['issues'].append(key+': unexpected accessory geometry/LOD count')
 # Export the actual saved gun in its seated pose for offline appearance inspection.
 dm,st=G.copy_mesh_from_skeletal_mesh(mesh,u.DynamicMesh(),u.GeometryScriptCopyMeshFromAssetOptions(),u.GeometryScriptMeshReadLOD());_,bones=BW.get_all_bones_info(dm);names=[str(b.name) for b in bones];byname={str(b.name):b for b in bones}
 local=u.AnimationLibrary.get_bone_poses_for_frame(u.load_asset('/Game/Weapons/AKMIntegration/SourceMatched/A_AKM_idle'),names,0,False,mesh);pose={}

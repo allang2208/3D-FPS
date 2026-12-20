@@ -1,4 +1,5 @@
 #include "FPSWeaponFXComponent.h"
+#include "RevolverCaseSubsystem.h"
 #include "TimerManager.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Super90WeaponAssets.h"
@@ -484,21 +485,9 @@ void UFPSWeaponFXComponent::SpawnCasing()
 
 void UFPSWeaponFXComponent::OnReloadCartridge(UStaticMesh* Geometry,const FTransform& Frame,const FVector& Velocity,float InitialAge)
 {
-    if(!Geometry || !GetWorld() || !Geometry->GetMaterial(0))return;
-    if(auto* P=Acquire(WeaponFX::Casing,Geometry,Geometry->GetMaterial(0)))
-    {
-        P->bReloadDrop=true;
-        P->Mesh->SetFirstPersonPrimitiveType(WeaponMesh->FirstPersonPrimitiveType);
-        P->Position=Frame.TransformPosition(Geometry->GetBounds().Origin);
-        P->Rotation=Frame.GetRotation().Rotator();
-        P->Size=Frame.GetScale3D()*100.f;
-        P->Velocity=Velocity+FVector(FMath::FRandRange(-5.f,5.f),FMath::FRandRange(-5.f,5.f),0);
-        P->Acceleration=FVector(0,0,GetWorld()->GetGravityZ());
-        P->Spin=FRotator(FMath::FRandRange(-180.f,180.f),FMath::FRandRange(-90.f,90.f),FMath::FRandRange(-120.f,120.f));
-        P->Lifetime=5.f;
-        AdvanceParticle(*P,InitialAge);
-        if(P->bActive)ApplyParticleTransform(*P);
-    }
+    if(!Geometry || !GetWorld() || !GetOwner())return;
+    if(auto* Cases=GetWorld()->GetSubsystem<URevolverCaseSubsystem>())
+        Cases->Drop(GetOwner(),Geometry,Frame,Velocity,InitialAge);
 }
 
 void UFPSWeaponFXComponent::SpawnSmoke(bool bImmediate, float InitialAge, const FVector& BirthPosition,

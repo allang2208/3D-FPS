@@ -13,7 +13,7 @@ weapons={
  'lmg201':('LMG201/Cover10/SK_LMG201_Cover10','LMG201/BeltFeed08/Animations/A_LMG201_'),
  'super90':('Super90/Cransh20261006/SK_Super90_V7','Super90/Cransh20261006/Animations/A_Super90_'),
  'm870':('M870/Tactical20261015/SK_M870_V7','M870/Tactical20261015/Animations/A_M870_'),
- 'saiga12k':('Saiga12K/Detail20261018/SK_Saiga12K_Manny','AKMIntegration/SourceMatched/A_AKM_'),
+ 'saiga12k':('Saiga12K/Detail20261018/SK_Saiga12K_Manny','Saiga12K/AKM_R1/Animations/A_S12K_AKM_'),
  'svd':('SVDDragunov20260922/StockAdapter20260923/SK_SVD_ModularStock','SVDDragunov20260922/Complete20260923/Animations/A_SVD_'),
  'svch':('SVCH/Replacement20261018/RealSights20261019/SK_SVCH_RealFoldingSights','SVDDragunov20260922/Complete20260923/Animations/A_SVD_'),
  'm24':('M24/MotionMagazine20261027/SK_M24_MotionV9','M24/MotionMagazine20261027/Animations/A_M24_')

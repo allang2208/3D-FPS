@@ -25,6 +25,8 @@
 #include "ColdSteelEnchantmentCombat.h"
 #include "../UI/ColdSteelEnhancementSystem.h"
 #include "DanWesson715WeaponAssets.h"
+#include "RevolverActionAudio.h"
+#include "RevolverCaseSubsystem.h"
 #include "RSH12WeaponAssets.h"
 #include "RSH12OpticAssets.h"
 #include "RSH12HeavyGrip.h"
@@ -232,11 +234,27 @@ void UPistolDualWieldComponent::LoadHand(int32 Index,const FColdSteelItem& Item)
                 H.Sounds.Add(Key,LoadObject<USoundBase>(nullptr,*G18WeaponAssets::SoundPath(Key)));
             }
     }
-    H.Sounds.Add(TEXT("SingleOpen"),H.Sounds.FindRef(TEXT("MagOut")));
-    H.Sounds.Add(TEXT("SingleEject"),H.Sounds.FindRef(TEXT("ChargePull")));
+    if(H.Revolver && GetNetMode()!=NM_DedicatedServer)
+        if(auto* Seat=LoadObject<USoundBase>(nullptr,*DanWesson715WeaponAssets::BasiliskSound(TEXT("SingleSeat"))))
+            H.Sounds.Add(TEXT("DW715Seat"),Seat);
     H.Sounds.Add(TEXT("SingleClose"),H.Sounds.FindRef(TEXT("ChargeRelease")));
     if(H.Revolver)for(const auto& C:DanWesson715WeaponAssets::SpeedloaderSoundCues)
         H.Sounds.Add(C.Name,LoadObject<USoundBase>(nullptr,*DanWesson715WeaponAssets::SpeedloaderSoundPath(C.Name)));
+    if(H.Revolver)
+    {
+        // Preserve the legacy solo and independent offhand cues. Paired reloads
+        // use a distinct latch, swing stop and cylinder seat, never MagOut.
+        H.Sounds.Add(TEXT("SingleOpen"),H.Sounds.FindRef(TEXT("Open")));
+        if(GetNetMode()!=NM_DedicatedServer)
+        {
+            auto LoadCue=[&H](const TCHAR* Key)
+            {
+                if(auto* Wave=LoadObject<USoundBase>(nullptr,*RevolverActionAudio::Path(Key)))H.Sounds.Add(Key,Wave);
+            };
+            for(const TCHAR* Key:RevolverActionAudio::Mechanism)LoadCue(Key);
+            for(const TCHAR* Key:RevolverActionAudio::Strikes)LoadCue(Key);
+        }
+    }
     if(!H.FX)
     {
         H.FX=NewObject<UFPSWeaponFXComponent>(Player);Player->AddInstanceComponent(H.FX);H.FX->RegisterComponent();
@@ -245,14 +263,18 @@ void UPistolDualWieldComponent::LoadHand(int32 Index,const FColdSteelItem& Item)
     H.FX->SetIndependentPistol(H.Revolver,false,nullptr);
     H.FX->Initialize(H.Mesh,Player->FirstPersonCamera);
     H.ReloadCaseMeshes.Reset();H.ReloadLiveMeshes.Reset();H.ReloadCasesReleased=false;
-    if(Item.Definition==RSH12WeaponAssets::Definition)
-        for(int32 Chamber=0;Chamber<RSH12WeaponAssets::Capacity;++Chamber)
+    if(H.Revolver)
+    {
+        const bool Heavy=Item.Definition==RSH12WeaponAssets::Definition;
+        if(auto* Cases=GetWorld()->GetSubsystem<URevolverCaseSubsystem>())Cases->Prime(Heavy);
+        // These are the actual native per-chamber props also used by the
+        // world rigs. Preserve the full set for the network event allowlist.
+        for(int32 Chamber=0;Chamber<(Heavy?RSH12WeaponAssets::Capacity:6);++Chamber)
         {
-            const FString BasePath=TEXT("/Game/Weapons/RSH12/DualReloadDrop20261004/SM_RSH12_");
-            const FString Suffix=FString::Printf(TEXT("_%s_%d"),Index?TEXT("l"):TEXT("r"),Chamber);
-            H.ReloadCaseMeshes.Add(LoadObject<UStaticMesh>(nullptr,*(BasePath+TEXT("Case")+Suffix)));
-            H.ReloadLiveMeshes.Add(LoadObject<UStaticMesh>(nullptr,*(BasePath+TEXT("Live")+Suffix)));
+            H.ReloadCaseMeshes.Add(LoadObject<UStaticMesh>(nullptr,*RevolverCases::Geometry(Heavy,Index,Chamber,false)));
+            H.ReloadLiveMeshes.Add(LoadObject<UStaticMesh>(nullptr,*RevolverCases::Geometry(Heavy,Index,Chamber,true)));
         }
+    }
     H.NextShot=GetWorld()->GetTimeSeconds();H.LastShot=-10;H.Pattern=0;H.Bloom=0;H.Sprint=H.SprintBlend=0;H.Recipe.Empty();
 }
 
@@ -378,8 +400,18 @@ void UPistolDualWieldComponent::RefreshEquipment(UColdSteelStatusModel* Model)
     }
     if(!bOffhandOnly){Player->MagazineAmmo=Hands[0].Rounds;Player->RevolverCaseCount=Hands[0].Cases;}
     if(Changed)UpdateAimTarget(0.f);
-    if(!bOffhandOnly)Pose(0,0);
-    Pose(1,0);
+    for(int32 Side=FirstHand();Side<Hands.Num();++Side)
+    {
+        Pose(Side,0.f);
+        auto& H=Hands[Side];
+        if(Changed && H.Anim && H.Action && H.Mesh && H.Mesh->IsRegistered() &&
+           Player->IsLocallyControlled() && GetNetMode()!=NM_DedicatedServer &&
+           H.Mesh->GetAnimInstance()==H.Anim.Get())
+        {
+            H.Mesh->TickAnimation(0.f,false);
+            H.Mesh->RefreshBoneTransforms();
+        }
+    }
 }
 
 void UPistolDualWieldComponent::CopyLeftAttachments(const FColdSteelItem& Item,const FGunsmithParts& Parts)

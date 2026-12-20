@@ -22,7 +22,7 @@ def lods():
         factory.set_editor_property('data_asset_class',u.SkeletalMeshLODSettings)
         data=A.create_asset(n,dst,u.SkeletalMeshLODSettings,factory)
     levels=[]
-    for screen,ratio in ((1.,1.),(.18,.43),(.08,.175),(.03,.066)):
+    for screen,ratio in ((1.,1.),(.18,.30),(.08,.108),(.03,.036)):
         group=u.SkeletalMeshLODGroupSettings()
         group.set_editor_property('screen_size',u.PerPlatformFloat(default=screen))
         reduce=group.get_editor_property('reduction_settings')

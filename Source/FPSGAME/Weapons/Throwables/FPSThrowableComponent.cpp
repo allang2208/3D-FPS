@@ -91,57 +91,38 @@ float MapPinPullClipTime(float StateT)
 	return ClipT + (StateT - Knots[NumKnots - 1].T);
 }
 
-/**
- * Evaluates COD-style procedural 1P arm-rig counter-torque, isometric muscle micro-tremor,
- * and Newton's-3rd-law break-free counter-recoil kick in Camera space (+X fwd, +Y right, +Z up).
- */
+// The authored cancel reverses the draw with 1 - smoothstep(u). Match
+// the currently sampled draw frame, including its resistance time warp.
+float CancelTimeFromPull(float DrawClipTime)
+{
+	const float Progress = FMath::Clamp(DrawClipTime / ThrowableAssets::DrawPinPullDuration, 0.f, 1.f);
+	return ThrowableAssets::CancelDuration * (0.5f - FMath::Sin(FMath::Asin(2.f * Progress - 1.f) / 3.f));
+}
+
+// A single small tension pulse, with zero slope at both ends. Keep it below
+// the sampling limit even at 30 fps. The authored arms already supply the pull.
+float PinTensionPulse(float U)
+{
+	const float Envelope = FMath::Square(FMath::Sin(PI * U));
+	return Envelope * FMath::Sin(2.f * PI * U);
+}
+
 void EvaluatePinPullViewmodelKinetics(float StateT, FVector& OutCamOff, FRotator& OutCamTilt)
 {
 	OutCamOff = FVector::ZeroVector;
 	OutCamTilt = FRotator::ZeroRotator;
+	if (StateT <= PinStrainStartTime || StateT >= EarlyReleaseMinPinTime) return;
 
-	// Phase 1: Isometric pull preload & muscle strain tremor [0.305s -> 0.448s]
-	if (StateT >= 0.305f && StateT < PinBreakFreeWallTime)
-	{
-		const float Brace = FMath::SmoothStep(0.305f, 0.410f, StateT);
-		const float Strain = FMath::SmoothStep(0.335f, 0.432f, StateT);
-		const float StrainSq = Strain * Strain;
-		const float Micro1 = FMath::Sin(StateT * 238.f);        // ~38 Hz gritty isometric hand tremor
-		const float Micro2 = FMath::Sin(StateT * 371.f + 1.1f); // ~59 Hz steel-on-steel micro-chatter
-		const float Tremor = (0.65f * Micro1 + 0.35f * Micro2) * StrainSq;
-
-		// Brace slightly inward & right-counter against left index finger yanking left
-		OutCamOff.X = -0.95f * Brace + 0.08f * Tremor;
-		OutCamOff.Y =  0.52f * Brace + 0.16f * Tremor;
-		OutCamOff.Z = -0.38f * Brace + 0.12f * Micro2 * StrainSq;
-
-		OutCamTilt.Pitch =  1.05f * Brace + 0.30f * Tremor;
-		OutCamTilt.Yaw   =  0.75f * Brace + 0.25f * Micro2 * StrainSq;
-		OutCamTilt.Roll  = -2.65f * Brace + 0.68f * Tremor;
-		return;
-	}
-
-	// Phase 2: Explosive break-free pop & damped Newton's 3rd-law right-hand counter-recoil [0.448s -> 0.78s]
-	if (StateT >= PinBreakFreeWallTime)
-	{
-		const float Dt = StateT - PinBreakFreeWallTime;
-		if (Dt > 0.36f) return;
-
-		// Carry over the exact braced tension at dt=0 and snap explosively into opposite counter-kick!
-		const float ReleaseBlend = FMath::Exp(-Dt * 24.f);
-		const float SnapEnv = FMath::Exp(-Dt * 12.2f);
-		const float KickWave = FMath::Sin(Dt * 27.5f) * SnapEnv;
-		const float PunchEnv = FMath::Clamp(Dt / 0.022f, 0.f, 1.f) * FMath::Exp(-Dt * 13.5f);
-
-		// Residual brace blends smoothly into explosive counter-recoil right + up + clockwise roll snap!
-		OutCamOff.X = (-0.95f * ReleaseBlend) + (1.45f * PunchEnv) + (0.38f * KickWave);
-		OutCamOff.Y = ( 0.52f * ReleaseBlend) + (1.72f * PunchEnv) + (0.58f * KickWave);
-		OutCamOff.Z = (-0.38f * ReleaseBlend) + (1.02f * PunchEnv) + (0.34f * KickWave);
-
-		OutCamTilt.Pitch = ( 1.05f * ReleaseBlend) - (2.65f * PunchEnv) - (0.85f * KickWave);
-		OutCamTilt.Yaw   = ( 0.75f * ReleaseBlend) + (1.85f * PunchEnv) + (0.62f * KickWave);
-		OutCamTilt.Roll  = (-2.65f * ReleaseBlend) + (5.20f * PunchEnv) + (1.65f * KickWave);
-	}
+	const float Load = FMath::SmoothStep(PinStrainStartTime, PinBreakFreeWallTime, StateT);
+	const float EaseOff = FMath::SmoothStep(PinBreakFreeWallTime, PinBreakFreeWallTime + 0.075f, StateT);
+	const float Pulse = PinTensionPulse(FMath::Min(1.f, (StateT - PinStrainStartTime) / (PinBreakFreeWallTime - PinStrainStartTime)));
+	const float Brace = Load * (1.f - EaseOff) + 0.065f * Pulse;
+	// Return to neutral before the earliest release transition. No residual
+	// camera-space offset to drop when the player lets go during the pull.
+	const float Kick = FMath::SmoothStep(PinBreakFreeWallTime, PinBreakFreeWallTime + 0.048f, StateT)
+		* (1.f - FMath::SmoothStep(PinBreakFreeWallTime + 0.048f, EarlyReleaseMinPinTime, StateT));
+	OutCamOff = FVector(-0.42f, 0.24f, -0.16f) * Brace + FVector(0.28f, 0.44f, 0.26f) * Kick;
+	OutCamTilt = FRotator(0.42f, 0.28f, -0.92f) * Brace + FRotator(-0.50f, 0.33f, 0.88f) * Kick;
 }
 
 enum class EThirdPersonThrowEvent : uint8
@@ -232,17 +213,10 @@ void UThrowablePinStrainShakePattern::UpdateShakePatternImpl(
 {
 	Age += Params.DeltaTime;
 	const float U = FMath::Clamp(Age / 0.15f, 0.f, 1.f);
-	const float Ramp = FMath::SmoothStep(0.f, 0.85f, U);
-	const float Vib1 = FMath::Sin(Age * 245.f);
-	const float Vib2 = FMath::Sin(Age * 365.f + 0.9f);
-
-	// Taut, restrained isometric pull strain building right into the break-free snap
-	Result.Rotation = FRotator(
-		0.14f * Ramp + 0.12f * Vib1 * Ramp,
-		0.10f * Ramp + 0.11f * Vib2 * Ramp,
-		-0.38f * Ramp + 0.22f * Vib1 * Ramp);
-	Result.Location = FVector(-0.18f * Ramp, 0.08f * Vib1 * Ramp, -0.08f * Ramp);
-	Result.FOV = -0.38f * Ramp;
+	const float Ramp = FMath::SmoothStep(0.f, 0.70f, U) * (1.f - FMath::SmoothStep(0.70f, 1.f, U));
+	Result.Rotation = FRotator(0.085f, 0.045f, -0.16f) * Ramp;
+	Result.Location = FVector(-0.08f, 0.025f, -0.035f) * Ramp;
+	Result.FOV = -0.12f * Ramp;
 }
 
 UThrowablePinPullCameraShake::UThrowablePinPullCameraShake(const FObjectInitializer& Initializer)
@@ -264,22 +238,10 @@ void UThrowablePinPullShakePattern::UpdateShakePatternImpl(
 	FCameraShakePatternUpdateResult& Result)
 {
 	Age += Params.DeltaTime;
-	const float T = FMath::Clamp(Age / 0.28f, 0.f, 1.f);
-	// Crisp asymmetric COD break-free mechanical punch + critically damped mechanical rebound
-	const float SnapKick = FMath::Sin(FMath::Clamp(Age / 0.055f, 0.f, 1.f) * PI * 0.5f) * FMath::Exp(-Age * 14.5f);
-	const float Rebound  = FMath::Sin(Age * 33.f) * FMath::Exp(-Age * 13.0f) * FMath::Square(1.f - T);
-	const float FovPop   = FMath::Sin(FMath::Clamp(Age / 0.095f, 0.f, 1.f) * PI) * FMath::Exp(-Age * 11.f);
-
-	const float PitchDeg = (-0.95f * SnapKick) + (0.38f * Rebound);
-	const float YawDeg   = (-0.75f * SnapKick) + (0.28f * Rebound);
-	const float RollDeg  = ( 1.55f * SnapKick) - (0.55f * Rebound);
-
-	Result.Rotation = FRotator(PitchDeg, YawDeg, RollDeg);
-	Result.Location = FVector(
-		-0.48f * SnapKick + 0.14f * Rebound,
-		-0.38f * SnapKick + 0.12f * Rebound,
-		-0.26f * SnapKick + 0.10f * Rebound);
-	Result.FOV = 0.90f * FovPop;
+	const float Snap = FMath::SmoothStep(0.f, 0.055f, Age) * (1.f - FMath::SmoothStep(0.055f, 0.25f, Age));
+	Result.Rotation = FRotator(-0.26f, -0.21f, 0.42f) * Snap;
+	Result.Location = FVector(-0.12f, -0.10f, -0.07f) * Snap;
+	Result.FOV = 0.18f * Snap;
 }
 
 // ============================================================================
@@ -1157,38 +1119,53 @@ void UFPSThrowableComponent::UpdateHandheldLocomotion(float DeltaTime)
 	const bool bGrounded = !Move || Move->IsMovingOnGround();
 	const float Speed2D = Player->GetVelocity().Size2D();
 
+	// Use separate enter/exit speeds so a small velocity correction at the
+	// boundary doesn't keep restarting the crossfade.
+	const bool bWasSprinting = CurrentHeldLoco == EThrowableHeldLocomotion::Sprint;
+	const bool bWasMoving = CurrentHeldLoco != EThrowableHeldLocomotion::Idle;
 	EThrowableHeldLocomotion TargetLoco = EThrowableHeldLocomotion::Idle;
-	if (bGrounded && Player->IsSprinting() && Speed2D > 280.f)
+	if (bGrounded && Player->IsSprinting() && Speed2D > (bWasSprinting ? 245.f : 280.f))
 	{
 		TargetLoco = EThrowableHeldLocomotion::Sprint;
 	}
-	else if (bGrounded && Speed2D > 35.f)
+	else if (bGrounded && Speed2D > (bWasMoving ? 22.f : 35.f))
 	{
 		TargetLoco = EThrowableHeldLocomotion::Walk;
 	}
 
+	float Rate = 1.f;
+	if (TargetLoco == EThrowableHeldLocomotion::Sprint)
+	{
+		Rate = FMath::Clamp(Speed2D / ThrowableAssets::HeldSprintRefSpeed, 0.78f, 1.15f);
+	}
+	else if (TargetLoco == EThrowableHeldLocomotion::Walk)
+	{
+		Rate = FMath::Clamp(Speed2D / ThrowableAssets::HeldWalkRefSpeed, 0.65f, 1.20f);
+		if (Player->bIsCrouched) Rate *= 0.85f;
+	}
+
 	if (TargetLoco != CurrentHeldLoco || !ActiveArmsClip)
 	{
-		const bool bSprintTransition = (TargetLoco == EThrowableHeldLocomotion::Sprint || CurrentHeldLoco == EThrowableHeldLocomotion::Sprint);
-		CurrentHeldLoco = TargetLoco;
+		const bool bSprintTransition = bWasSprinting || TargetLoco == EThrowableHeldLocomotion::Sprint;
 		UAnimSequence* WantSeq = AnimHeldIdle;
 		if (TargetLoco == EThrowableHeldLocomotion::Sprint && AnimHeldSprint) WantSeq = AnimHeldSprint;
 		else if (TargetLoco == EThrowableHeldLocomotion::Walk && AnimHeldWalk) WantSeq = AnimHeldWalk;
-		SetArmsClip(WantSeq, true, 0.f, bSprintTransition ? 0.18f : 0.15f);
+		// Walk and sprint both contain two steps. Preserve foot phase, never
+		// interpret an idle breath as part of the stride.
+		float StartTime = 0.f;
+		if (bWasMoving && ActiveArmsClip && WantSeq && WantSeq != AnimHeldIdle)
+		{
+			const float Phase = ActiveArmsClipTime / FMath::Max(0.01f, ActiveArmsClip->GetPlayLength());
+			StartTime = Phase * WantSeq->GetPlayLength();
+		}
+		CurrentHeldLoco = TargetLoco;
+		HeldGaitRate = Rate;
+		SetArmsClip(WantSeq, true, StartTime, bSprintTransition ? 0.18f : 0.15f);
 		return;
 	}
 
-	float PlayRate = 1.f;
-	if (CurrentHeldLoco == EThrowableHeldLocomotion::Sprint)
-	{
-		PlayRate = FMath::Clamp(Speed2D / ThrowableAssets::HeldSprintRefSpeed, 0.78f, 1.35f);
-	}
-	else if (CurrentHeldLoco == EThrowableHeldLocomotion::Walk)
-	{
-		PlayRate = FMath::Clamp(Speed2D / ThrowableAssets::HeldWalkRefSpeed, 0.65f, 1.45f);
-		if (Player->bIsCrouched) PlayRate *= 0.85f;
-	}
-	SampleArmsPose(ActiveArmsClipTime + DeltaTime * PlayRate);
+	HeldGaitRate = FMath::Lerp(HeldGaitRate, Rate, 1.f - FMath::Exp(-10.f * DeltaTime));
+	SampleArmsPose(ActiveArmsClipTime + DeltaTime * HeldGaitRate);
 }
 
 void UFPSThrowableComponent::ResetHandheldInertia()
@@ -1234,20 +1211,23 @@ void UFPSThrowableComponent::UpdateHandheldInertia(float DeltaTime)
 		PrevVerticalVel = Vel.Z;
 
 		const float AirTargetZ = bGrounded ? 0.f : FMath::Clamp(-Vel.Z * 0.0045f, -1.8f, 1.4f);
-		const float SpringK = 140.f;
-		const float DampC = 19.f;
-		const float Accel = -SpringK * (LandDipOffset - AirTargetZ) - DampC * LandDipVel;
-		LandDipVel += Accel * DeltaTime;
-		LandDipOffset = FMath::Clamp(LandDipOffset + LandDipVel * DeltaTime, -3.2f, 1.8f);
+		// Closed form of a critically damped spring. A long frame must not
+		// turn a landing impulse into alternating up/down wrist corrections.
+		constexpr float Omega = 12.f;
+		const float RelativeZ = LandDipOffset - AirTargetZ;
+		const float Drift = (LandDipVel + Omega * RelativeZ) * DeltaTime;
+		const float Decay = FMath::Exp(-Omega * DeltaTime);
+		LandDipOffset = AirTargetZ + (RelativeZ + Drift) * Decay;
+		LandDipVel = (LandDipVel - Omega * Drift) * Decay;
 
 		// Strafe tilt & lateral shift in camera space
 		const FVector LocalVel = Player->GetActorTransform().InverseTransformVectorNoScale(Vel);
 		const float StrafeNorm = FMath::Clamp(LocalVel.Y / 380.f, -1.f, 1.f);
 		const float SwayScale = bAllowFullInertia ? 1.f : 0.30f;
 
-		TargetOff.Y = -StrafeNorm * 1.15f * SwayScale;
+		TargetOff.Y = -StrafeNorm * 0.88f * SwayScale;
 		TargetOff.Z = LandDipOffset * SwayScale;
-		TargetRot.Roll = -StrafeNorm * 2.4f * SwayScale;
+		TargetRot.Roll = -StrafeNorm * 1.75f * SwayScale;
 
 		// Subtle mouse look inertia lag
 		const FRotator CtrlRot = Player->GetControlRotation();
@@ -1269,7 +1249,7 @@ void UFPSThrowableComponent::UpdateHandheldInertia(float DeltaTime)
 		bHasLastControlRot = false;
 	}
 
-	const float Follow = 1.f - FMath::Exp(-(bAllowFullInertia ? 12.f : 10.f) * DeltaTime);
+	const float Follow = 1.f - FMath::Exp(-(bAllowFullInertia ? 9.f : 10.f) * DeltaTime);
 	SmoothedSwayOffset = FMath::Lerp(SmoothedSwayOffset, TargetOff, Follow);
 	SmoothedSwayRot = FMath::Lerp(SmoothedSwayRot, TargetRot, Follow);
 
@@ -1281,20 +1261,19 @@ void UFPSThrowableComponent::UpdateHandheldInertia(float DeltaTime)
 		EvaluatePinPullViewmodelKinetics(StateElapsed, PinCamOff, PinCamTilt);
 	}
 
-	ThrowableArms->SetRelativeLocation(BaseArmsRelLocation + SmoothedSwayOffset + PinCamOff);
-	if (PinCamTilt.IsNearlyZero(0.001f))
-	{
-		ThrowableArms->SetRelativeRotation(BaseArmsRelRotation + SmoothedSwayRot);
-	}
-	else
-	{
-		const FQuat FinalQ = PinCamTilt.Quaternion() * (BaseArmsRelRotation + SmoothedSwayRot).Quaternion();
-		ThrowableArms->SetRelativeRotation(FinalQ);
-	}
+	const FQuat FinalQ = PinCamTilt.Quaternion() * (BaseArmsRelRotation + SmoothedSwayRot).Quaternion();
+	ThrowableArms->SetRelativeLocationAndRotation(BaseArmsRelLocation + SmoothedSwayOffset + PinCamOff, FinalQ);
 }
 
 void UFPSThrowableComponent::EnterState(EThrowableState NewState, float BlendSeconds, float StartClipTimeSec)
 {
+	// An interrupted pull can still be under load. Include the current rig
+	// offset in the decay instead of dropping it on the first cancel frame.
+	if (State == EThrowableState::DrawingPin && NewState == EThrowableState::Cancelling && ThrowableArms)
+	{
+		SmoothedSwayOffset = ThrowableArms->GetRelativeLocation() - BaseArmsRelLocation;
+		SmoothedSwayRot = (ThrowableArms->GetRelativeRotation() - BaseArmsRelRotation).GetNormalized();
+	}
 	State = NewState;
 	StateElapsed = FMath::Max(0.f, StartClipTimeSec);
 
@@ -1355,7 +1334,11 @@ void UFPSThrowableComponent::EnterState(EThrowableState NewState, float BlendSec
 		}
 		if (HeldPinRingOnFinger) HeldPinRingOnFinger->SetVisibility(false);
 		CurrentHeldLoco = EThrowableHeldLocomotion::Idle;
-		SetArmsClip(AnimHeldIdle, true, 0.f, BlendSeconds);
+		HeldGaitRate = 1.f;
+		if (ActiveArmsClip != AnimHeldIdle)
+		{
+			SetArmsClip(AnimHeldIdle, true, 0.f, BlendSeconds);
+		}
 		break;
 
 	case EThrowableState::HeldHolstering:
@@ -1430,7 +1413,18 @@ void UFPSThrowableComponent::EnterState(EThrowableState NewState, float BlendSec
 			HeldPinRingOnBody->SetVisibility(!bPinDetached);
 		}
 		if (HeldPinRingOnFinger) HeldPinRingOnFinger->SetVisibility(bPinDetached);
-		SetArmsClip(AnimCancel, false, 0.f, BlendSeconds);
+		if (bHandheldMode && !bPinDetached)
+		{
+			// The pin is still seated. Relax back to the carry pose directly.
+			SetArmsClip(AnimHeldIdle, true, 0.f, 0.18f);
+			break;
+		}
+		CancelEntryClipTime = (ActiveArmsClip == AnimDrawPinPull) ? CancelTimeFromPull(ActiveArmsClipTime) : 0.f;
+		if (bPinDetached)
+		{
+			CancelEntryClipTime = FMath::Min(CancelEntryClipTime, ThrowableAssets::CancelPinReseat);
+		}
+		SetArmsClip(AnimCancel, false, CancelEntryClipTime, BlendSeconds);
 		break;
 
 	case EThrowableState::RestoringWeapon:
@@ -1477,20 +1471,12 @@ void UFPSThrowableComponent::UpdateGrenadePartsForState(float ClipTime)
 			PlayLocalCameraShake(UThrowablePinStrainCameraShake::StaticClass(), 1.0f);
 		}
 
-		// Cotter-pin micro-creep & metallic rattle on HeldPinRingOnBody while straining before break-free!
-		if (!bPinDetached && HeldPinRingOnBody && HeldBody && ThrowableArms && StateElapsed >= PinStrainStartTime)
+		// All three meshes share the same bore axis (+Y out in UE body
+		// space). The index finger crosses Y=0 during the pull.
+		if (!bPinDetached && HeldPinRingOnBody && StateElapsed >= PinStrainStartTime)
 		{
 			const float Creep = FMath::SmoothStep(PinStrainStartTime, PinBreakFreeWallTime, StateElapsed);
-			const float Rattle = FMath::Sin(StateElapsed * 310.f) * 0.055f * Creep;
-			FVector PullDir(0.f, -1.f, 0.15f);
-			if (ThrowableArms->DoesSocketExist(TEXT("index_03_l")))
-			{
-				const FVector FingerWorld = ThrowableArms->GetSocketLocation(TEXT("index_03_l"));
-				const FVector FingerLocal = HeldBody->GetComponentTransform().InverseTransformPosition(FingerWorld);
-				const float YSign = (FMath::Abs(FingerLocal.Y) > 0.1f) ? FMath::Sign(FingerLocal.Y) : -1.f;
-				PullDir = FVector(0.f, YSign, 0.16f).GetSafeNormal();
-			}
-			HeldPinRingOnBody->SetRelativeLocation(PullDir * (0.55f * Creep + Rattle));
+			HeldPinRingOnBody->SetRelativeLocation(FVector(0.f, 0.55f * Creep, 0.f));
 		}
 
 		// Stage-B: Break-free POP! Cotter pin snaps out of fuse borehole at EXACT ClipTime >= 0.400s (t = 0.448s)!
@@ -2119,9 +2105,26 @@ void UFPSThrowableComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 	}
 
 	case EThrowableState::Cancelling:
+	{
 		UpdateEquipmentStowVisual(1.f);
 		UpdateHandheldInertia(DeltaTime);
-		SampleArmsPose(StateElapsed);
+		if (ActiveArmsClip == AnimHeldIdle)
+		{
+			SampleArmsPose(ActiveArmsClipTime + DeltaTime);
+		}
+		else if (bHandheldMode && StateElapsed >= 0.32f)
+		{
+			// Skip the quick-slot holster tail when the grenade stays equipped.
+			SetArmsClip(AnimHeldIdle, true, 0.f, 0.16f);
+		}
+		else
+		{
+			// Fit just the remaining motion to the original event clock.
+			const float SyncTime = CancelEntryClipTime <= ThrowableAssets::CancelPinReseat
+				? ThrowableAssets::CancelPinReseat : ThrowableAssets::CancelDuration;
+			const float Remaining = FMath::Max(0.f, 1.f - StateElapsed / SyncTime);
+			SampleArmsPose(StateElapsed + CancelEntryClipTime * Remaining);
+		}
 		UpdateGrenadePartsForState(StateElapsed);
 		if (StateElapsed >= ThrowableAssets::CancelDuration)
 		{
@@ -2140,6 +2143,7 @@ void UFPSThrowableComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 			}
 		}
 		break;
+	}
 
 	case EThrowableState::RestoringWeapon:
 		StowWeight = FMath::Clamp(1.f - StateElapsed / StowRaiseSeconds, 0.f, 1.f);

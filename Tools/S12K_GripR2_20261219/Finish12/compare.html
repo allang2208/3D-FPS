@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S12K · 上机匣材质对照</title>
+<style>
+*{box-sizing:border-box}body{background:#111514;color:#ecece4;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;margin:0}
+main{width:min(95vw,1950px);margin:2vh auto 0}nav{justify-content:flex-start;flex:1 0 100%}header,nav,footer,.row{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}header,footer{justify-content:space-between}
+h1{font-size:clamp(19px,2.3vw,33px);font-weight:600;letter-spacing:.02em;margin:0 0 2px}h1 span{color:#dcc8a2}
+button,a{font:inherit;background:#1b211f;color:inherit;padding:.4em .72em;border:1px solid #393e3b;cursor:pointer;text-decoration:none;border-radius:5px}button:hover,a:hover{background:#323b38}button[aria-pressed=true]{background:#e0c79a;color:#181c1b;border-color:#e0c79a}
+button:focus-visible,a:focus-visible,#stage:focus-within{outline:2px solid #e7c690;outline-offset:3px}
+#stage{position:relative;isolation:isolate;overflow:hidden;margin:2vh auto;width:min(100%,calc(69vh * 16 / 9));aspect-ratio:16/9;line-height:0;user-select:none;background:#1c2221}
+img{position:absolute;left:0;top:0;display:block;width:100%;height:100%;pointer-events:none;transform-origin:50% 50%}
+#layer{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#bar{position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:#f2dcad;pointer-events:none}
+#bar b{font:19px monospace;position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);padding:16px 7px;border-radius:25px;color:#15201a;background:#f2dcad}
+input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#tag{position:absolute;top:15px;left:16px;font:600 13px "Segoe UI";letter-spacing:.1em;color:#f6deb1;background:#0c100fe3;padding:7px 12px;border-radius:3px}
+[hidden]{display:none!important}footer{max-width:min(100%,calc(69vh * 16 / 9));margin:auto}
+p{color:#aab3ac;font-size:14px;margin:.75em 0}small{font-size:13px;color:#aab3ac}
+@media(max-width:850px){nav{padding-top:.75em}main{width:94vw}button,a{font-size:13px}#stage{margin-top:15px}footer{gap:1em}}
+</style>
+<main>
+<header><h1>S12K　<span>上机匣材质对照</span></h1><nav id="views"></nav></header>
+<article id="stage"><img id="after" alt="修改后"><div id="layer"><img id="before" alt="修改前"></div><div id="bar"><b>↔</b></div><span id="tag"></span><input aria-label="左侧参考图画面占比" id="range" type="range" min="0" max="100" step=".1" value="0"></article>
+<footer>
+<div id="versions" class="row"><button data-set="100" id="previous">参考 V9</button><button data-set="50">滑动对照</button><button data-set="0">新版 F12</button></div>
+<div class="row"><button id="phase">换成上一版 F11</button><button id="zoom">完整画面</button><a href="After/S12K_F12_Crown.png" target="_blank">新版近景 ↗</a><a id="reference" target="_blank">参考原图 ↗</a><a id="raw" target="_blank">新版原图 ↗</a></div>
+<p id="intro"></p><small>UE 5.8　/　DX12 SM6　·　正式资产离屏截图</small>
+</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),st=$('stage'),range=$('range')
+const sets=[
+ ['Idle','第一人称',16/9,2.57,.585,.526],
+ ['Inspect','检视',16/9,1.74,.535,.472],
+ ['Receiver','机匣右侧',1.6,2.1,.352,.38],
+ ['LeftAngle','左斜视',16/9,1.57,.48,.33],
+ ['RightDetail','右侧细节',16/9,1.64,.39,.34],
+ ['LeftDetail','左侧细节',16/9,1.55,.48,.37],
+ ['LeftStudio','全枪左侧',16/9,1.97,.41,.43],
+ ['RightStudio','全枪右侧',16/9,1.97,.59,.43],
+ ['BaseColor','底色',1.6,1.95,.55,.47]
+]
+let index=0,closeup=true,leftLabel="参考 V9",rightLabel="新版 F12",phase="Before"
+function split(x){
+ const v=Number(x)
+ range.value=v;st.style.setProperty('--split',v+'%')
+ $('bar').hidden=v===0||v===100
+ $('tag').textContent=v===0?rightLabel:v===100?leftLabel:leftLabel+'　/　'+rightLabel
+ for(const b of $('versions').children)b.setAttribute('aria-pressed',Number(b.dataset.set)===(v>0&&v<100?50:v))
+ $('raw').href=$('after').src; $('reference').href=$('before').src
+}
+function zoom(){
+ const [file,title,ar,k,x,y]=sets[index],f=closeup?k:1
+ for(const id of ['before','after'])$(id).style.transform='scale('+f+') translate('+((.5-x)*(f===1?0:100))+'%,'+((.5-y)*(f===1?0:100))+'%)'
+ $('zoom').textContent=closeup?'完整画面':'放大细节'
+}
+function select(i){
+ index=i;const [file,title,ar,k]=sets[i]
+ st.style.aspectRatio=ar;st.style.width='min(100%, '+ar*69+'vh)'
+ $('zoom').hidden=k===1
+ $('after').src='After/S12K_F12_'+file+'.png'
+ leftLabel=phase==='Before'?'参考 V9':'上一版 F11'
+ $('previous').textContent=leftLabel
+ $('phase').textContent=phase==='Before'?'换成上一版 F11':'换成参考 V9'
+ $('before').src='../Finish11/'+(phase==='Before'?'Before/S12K_V9_':'After/S12K_F11_')+file+'.png'
+ $('intro').textContent='左侧为'+leftLabel+'，右侧为新版 F12。拖动分界线查看同机位细节。'+(phase==='Before'?'V9 与新版的模型结构也有差异。':'两版仅上盖材质不同。')
+ Array.from($('views').children).forEach((b,k)=>b.setAttribute('aria-pressed',i===k))
+ closeup=i===0||i===2;zoom();split(50)
+}
+sets.forEach((item,i)=>{let b=document.createElement('button');b.textContent=item[1];b.onclick=()=>select(i);$('views').appendChild(b)})
+for(const b of $('versions').children)b.onclick=()=>split(b.dataset.set)
+$('phase').onclick=()=>{phase=phase==='Before'?'Intermediate':'Before';select(index)}
+range.oninput=()=>split(range.value)
+$('zoom').onclick=()=>{closeup=!closeup;zoom()}
+select(0)
+</script>
+</html>

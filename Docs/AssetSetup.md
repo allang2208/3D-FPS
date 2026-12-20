@@ -1,5 +1,7 @@
 # 恢复完整 UE5 内容
 
+手雷握姿、ASH-12 Oden、M16A2、715/RSh-12 和 S12K 的[制作源、共享源码增量与包恢复](Publication/WeaponThreadCloseout_20261220/README.md)按批次区分。授权模型、源动作、音频、稠密采样与 UE 资产保留在本机。
+
 武器导轨 R3、红色和赐福镭射、手电装配、人体工学握把与五款原厂枪身 LOD 的外部依赖和恢复步骤见[战术配件发布记录](Publication/TacticalRelease_20261220/README.md)。
 
 HK416、191、201 及普通骨架枪托的模型依赖、联机回执与共享宿主还原见[枪械和弹药权威发布](Publication/WeaponMagazineRelease_20261218/README.md)。

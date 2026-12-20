@@ -40,7 +40,7 @@ enum class EThrowableHeldLocomotion : uint8
 	Sprint,
 };
 
-/** Stage-A subtle isometric pull-strain micro-tremor right before the steel cotter pin yields. */
+/** Stage A: a soft preload before the cotter pin yields. */
 UCLASS()
 class FPSGAME_API UThrowablePinStrainShakePattern : public UCameraShakePattern
 {
@@ -334,7 +334,9 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UAnimSequence> ActiveArmsClip;
 	bool bActiveArmsLoop = false;
 	float ActiveArmsClipTime = 0.f;
+	float CancelEntryClipTime = 0.f;
 	EThrowableHeldLocomotion CurrentHeldLoco = EThrowableHeldLocomotion::Idle;
+	float HeldGaitRate = 1.f;
 	bool bWasGrounded = true;
 	float PrevVerticalVel = 0.f;
 	float LandDipOffset = 0.f;

@@ -24,6 +24,7 @@ UStaticMeshComponent* Saiga12KMagazineAssets::Configure(AActor* Owner,USkeletalM
    // inherits the native weapon's 100x scale and owns both reload trajectories.
    PartComponent->SetRelativeTransform(FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f)));
    PartComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);PartComponent->SetCastShadow(false);
+   PartComponent->SetVisibleInRayTracing(false);PartComponent->bAffectDistanceFieldLighting=false;PartComponent->bAffectDynamicIndirectLighting=false;
    PartComponent->bReceivesDecals=false;PartComponent->SetOnlyOwnerSee(Host->bOnlyOwnerSee);
    PartComponent->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);
   }

@@ -1,0 +1,11 @@
+{
+  "batch": "ASH12_Oden_20261218/Support_R2/integration.patch",
+  "files": [
+    {
+      "path": "Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp",
+      "before_sha256": "4f38ceaef862f588a1956960418dd3efadcd3abdc4944164d00ada4d94aa02de",
+      "after_sha256": "5e87baa3c138b4d87a4803b62eac6c3627b9e44432fb0033e38c751083aa54b1",
+      "diff": "--- a/Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp\n+++ b/Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp\n@@ -644,9 +644,11 @@\n         M24BipodBoltStabilize.Mode = static_cast<EBipodStabilizeMode>(Data->BipodStabilizeMode);\n         M24BipodBoltStabilize.BipodHingeForwardCM = Data->BipodHingeForwardCM;\n         ArmIdleHandoff.Alpha=Data->ArmIdleHandoffAlpha;\n-        const auto Grip = [](FGripPoseLayerNode& Node, bool bEnabled, UAnimSequence* Base, UAnimSequence* Family, UAnimSequence* Clip)\n-        {\n-            Node.bEnabled = bEnabled && Base && Family;\n+        const auto Grip = [this](FGripPoseLayerNode& Node, bool bEnabled, UAnimSequence* Base, UAnimSequence* Family, UAnimSequence* Clip)\n+        {\n+            // ASH-12 seats the hand after blending. Applying a second grip\n+            // layer here would steer it through two different wrist targets.\n+            Node.bEnabled = !bOdenRifle && bEnabled && Base && Family;\n             Node.BaseRef = Base; Node.FamilyRef = Family; Node.Clip = Clip;\n         };\n         Grip(IdleGrip, Data->bGripIdle, Data->GripIdleBase, Data->GripIdleFamily, Data->IdleClip);\n"
+    }
+  ]
+}

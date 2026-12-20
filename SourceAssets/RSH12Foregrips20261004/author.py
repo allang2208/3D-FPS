@@ -9,8 +9,6 @@ from grip_scene import load,pose,matrix,applied,track_at,set_pose
 from contact_motion import carry_arm,mix,smooth
 sys.path.insert(0,str(S/'RSH12ResonanceWrist20261005'))
 from arm_support import support_arm
-sys.path.insert(0,str(S/'RSH12InspectArmRepair20261005'))
-from inspect_support import rewrite_inspect
 for folder in ('Exports','Profiles'): (O/folder).mkdir(parents=True,exist_ok=True)
 bpy.context.preferences.filepaths.save_version=0
 donors=json.loads((S/'M16UniversalAttachments20260920/authoring.json').read_text())['donors']
@@ -138,7 +136,8 @@ for family in ('vertical','canted','prism','angled'):
             existing[n]=dict(bone=n,times=[0.] if constant else times,values=values[0] if constant else [x for v in values for x in v])
         entry['tracks']=list(existing.values())
         print('RSH_FOREGRIP_CLIP',family,kind,flush=True)
-    if family=='angled':rewrite_inspect(rig,D,result)
+    # Keep the single inspection release when regenerating the fitted families.
+    runpy.run_path(str(S.parent/'Tools/RSH12InspectRelease_20261219/install_tracks.py'))['apply'](result)
     (O/'Profiles'/(family+'.json')).write_text(json.dumps(result,separators=(',',':')),encoding='utf8')
     set_pose(rig,pose(rig,D,result,'idle',D['clips']['idle']['samples'][0]))
     bpy.ops.wm.save_as_mainfile(filepath=str(O/'Profiles'/('RSH12_'+family+'_Editable.blend')))

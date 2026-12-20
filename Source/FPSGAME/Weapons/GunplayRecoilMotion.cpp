@@ -1,4 +1,5 @@
 #include "GunplayRecoilMotion.h"
+#include "Saiga12KWeaponAssets.h"
 #include "Animation/AnimSequence.h"
 #include "WeaponHandling.h"
 #include "FPSVisualRecoil.h"
@@ -184,7 +185,14 @@ bool FPlayer::BeginLong(const FString& Definition,UAnimSequence* Clip,const FWea
         for(const auto& P:LongProfiles)
         {
             if(Definition!=P.Definition)continue;
-            const FString Path=Clip->GetPathName();
+            FString Path=Clip->GetPathName();
+            // All six fitted poses share the exact R1 receiver movement. Resolve only
+            // their two fire tracks against the original per-weapon calibration.
+            if (Definition==Saiga12KWeaponAssets::Definition && Path.StartsWith(Saiga12KWeaponAssets::MotionRoot))
+            {
+                if (Path.EndsWith(TEXT("_fire_ads"))) Path=P.ADS->Path;
+                else if (Path.EndsWith(TEXT("_fire"))) Path=P.Hip->Path;
+            }
             for(const FTrack* T:{P.Hip,P.ADS,P.Last})
             {
                 if(!T||!Path.Equals(T->Path,ESearchCase::IgnoreCase))continue;

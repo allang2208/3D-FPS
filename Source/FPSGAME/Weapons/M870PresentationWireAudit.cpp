@@ -2,6 +2,7 @@
 #include "SniperZhimingWire.h"
 #include "M870WeaponAssets.h"
 #include "Saiga12KWeaponAssets.h"
+#include "ResonanceGripR2.h"
 #include "Saiga12KMagazineAssets.h"
 #include "Saiga12KSpecialStockAssets.h"
 #include "SVCHWeaponAssets.h"
@@ -132,8 +133,9 @@ bool Recipe(const FFPSBodyWeapon& W,int32 P)
     const bool Drum=P>0&&P<5;
     const auto Has=[&](const TCHAR* Name){return W.Parts.ContainsByPredicate([&](const FFPSBodyAttachment& Part){return Part.bVisible&&Part.Mesh.ToSoftObjectPath().ToString().Contains(Name);});};
     return W.GunDefinition==Saiga12KWeaponAssets::Definition
-        &&W.GripProfile.ToSoftObjectPath().GetAssetName()==(P==5?TEXT("DA_vertical"):TEXT("DA_angled"))
-        &&Has(P==5?TEXT("SM_Saiga12K_vertical"):TEXT("SM_Saiga12K_angled"))
+        &&W.GripProfile.IsNull()
+        &&(P==5?Has(TEXT("SM_Saiga12K_vertical")):Has(*ResonanceGrip::MeshPath(Saiga12KWeaponAssets::Definition,FString())))
+        &&W.GunSuppressedSound.ToSoftObjectPath().GetLongPackageName()==Saiga12KWeaponAssets::SuppressedSoundPath
         &&Has(TEXT("SM_Saiga12K_Drum20"))==Drum&&Has(TEXT("SM_Saiga12K_SpecialStock"))==Drum
         &&W.bGunSuppressed==Drum&&W.GunFireSound.ToSoftObjectPath().GetLongPackageName()==Saiga12KWeaponAssets::FireSoundPath;
 }
@@ -336,6 +338,9 @@ void AShotgunWireAuditController::SetupM870Presentation(int32 Phase,const FStrin
         SniperStunFirstAt=SniperStunLastAt=-1.;SentAt=-1.;
     }
     PoseM870Presentation(Subject,Phase,Phase==4);
+    // A synchronous first equip can consume the entire world-frame delta.
+    // Start the S12K observation window only after the local fixture has posed the weapon.
+    if(M870Wire::Saiga())Started=FPlatformTime::Seconds();
     UE_LOG(LogTemp,Display,TEXT("M870_PRESENTATION_CLIENT_SETUP phase=%d"),Phase);
 }
 
@@ -353,7 +358,8 @@ bool AShotgunWireAuditController::TickM870Presentation(float Delta)
         if(auto* PS=GetPlayerState<AColdSteelPlayerState>())PS->ServerRememberM24Launch(Subject,Weapon,1,1);
         bSent=true;
     }
-    if(Now-Started<5.)return true;
+    const double ObservationSeconds=(M870Wire::Saiga()?FPlatformTime::Seconds():Now)-Started;
+    if(ObservationSeconds<5.)return true;
     auto* Seen=ObserverSubject?ObserverSubject->FindComponentByClass<UFPSPlayerBodyComponent>():nullptr;
     auto* Own=Subject?Subject->FindComponentByClass<UFPSPlayerBodyComponent>():nullptr;
     if(!Seen||!Own)return true;
@@ -368,6 +374,17 @@ bool AShotgunWireAuditController::TickM870Presentation(float Delta)
     auto Row=MakeShared<FJsonObject>();Row->SetNumberField(TEXT("phase"),Current);
     Row->SetBoolField(TEXT("remote_aim"),Aim);Row->SetBoolField(TEXT("remote_rig"),Rig);Row->SetBoolField(TEXT("remote_pump"),Pump);
     Row->SetBoolField(TEXT("remote_laser"),Beam);Row->SetBoolField(TEXT("remote_applied_grip"),Applied);
+    if(M870Wire::Saiga())
+    {
+        Row->SetNumberField(TEXT("observation_seconds"),ObservationSeconds);
+        Row->SetNumberField(TEXT("laser_samples"),State.Lasers.Num());
+        Row->SetNumberField(TEXT("laser_display_samples"),Seen->DisplayState.Lasers.Num());
+        Row->SetNumberField(TEXT("laser_clock_age"),Seen->ServerClock()-Seen->DisplayState.PresentationSampledAt);
+        Row->SetNumberField(TEXT("laser_local_age"),GetWorld()->GetTimeSeconds()-Seen->LastPresentationReceivedAt);
+        Row->SetBoolField(TEXT("laser_rig_matches"),Seen->MotionBindings.IsValidIndex(0)&&State.Lasers.Num()==1
+            &&Seen->MotionBindings[0].Definition.MotionSchema==State.Lasers[0].Schema
+            &&Seen->MotionBindings[0].Definition.GunInstance==Seen->DisplayState.WeaponInstance);
+    }
     Row->SetNumberField(TEXT("aim_pitch"),State.AimPitch);Row->SetBoolField(TEXT("aiming"),State.bAiming);
     Row->SetNumberField(TEXT("grip_error_cm"),Seen->BodyAnimation?FVector::Distance(Seen->BodyAnimation->LeftGripFromRight.GetLocation(),State.Contacts.SupportGrip.GetLocation()):-1.);
     const bool Parts=Seen->MotionBindings.Num()==1&&M870Wire::Recipe(Seen->MotionBindings[0].Definition,Current)
@@ -427,6 +444,13 @@ void AShotgunWireAuditController::ServerPresentationResult_Implementation(int32 
     }
     auto Row=MakeShared<FJsonObject>();Row->SetNumberField(TEXT("phase"),Phase);
     Row->SetBoolField(TEXT("client_observer"),ObserverOK);Row->SetBoolField(TEXT("server_identity"),Identity);Row->SetBoolField(TEXT("server_aim"),Aim);
+    if(M870Wire::Saiga()&&Body&&HostBody)
+    {
+        const auto& Sender=Body->ReplicatedState.Lasers;
+        const auto& Receiver=HostBody->DisplayState.Lasers;
+        Row->SetNumberField(TEXT("owner_endpoint_error_cm"),Sender.Num()==1?FVector::Distance(Sender[0].End,OwnerLaser):-1.);
+        Row->SetNumberField(TEXT("host_endpoint_error_cm"),Receiver.Num()==1?FVector::Distance(Receiver[0].End,HostLaser):-1.);
+    }
     if(M870Wire::M24()&&Phase==1)
     {
         bool Matched=false,UnknownRejected=false,ReplayRejected=false,RedirectRejected=false;

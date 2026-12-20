@@ -9,7 +9,7 @@ namespace ASH12WeaponAssets
     inline constexpr const TCHAR* Definition = TEXT("ue_ash12");
     inline constexpr const TCHAR* MeshPath = TEXT("/Game/Weapons/ASH12/Surface20260919/SK_ASH12_Surface.SK_ASH12_Surface");
     inline constexpr const TCHAR* WetMaterialsPath = TEXT("/Game/Weapons/ASH12/Surface20260919/DA_ASH12_WetMaterials.DA_ASH12_WetMaterials");
-    inline constexpr const TCHAR* FireSoundPath = TEXT("/Game/Weapons/ASH12/Audio20260919/S_ASH12_Fire.S_ASH12_Fire");
+    inline constexpr const TCHAR* FireSoundPath = TEXT("/Game/Weapons/ASH12/Oden_R1/Shots/S_Oden_Fire_01.S_Oden_Fire_01");
     inline constexpr const TCHAR* TacticalSuppressorMeshPath = TEXT("/Game/Weapons/ASH12/TacticalSuppressor20260919/SM_ASH12_TacticalSuppressor.SM_ASH12_TacticalSuppressor");
     inline constexpr const TCHAR* TacticalBrakeMeshPath = TEXT("/Game/Weapons/ASH12/TacticalBrake20260920/SM_ASH12_TacticalBrake.SM_ASH12_TacticalBrake");
     inline constexpr const TCHAR* CheekRestMeshPath = TEXT("/Game/Weapons/ASH12/CheekRest20260919/SM_ASH12_CheekRest.SM_ASH12_CheekRest");

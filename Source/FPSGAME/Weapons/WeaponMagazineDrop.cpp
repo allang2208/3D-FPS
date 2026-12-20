@@ -6,6 +6,7 @@
 #include "M249SideMagazine.h"
 #include "M249WeaponAssets.h"
 #include "M4A1MW19Assets.h"
+#include "PolymerMagazine.h"
 #include "PKMLowpolyWeaponAssets.h"
 #include "Saiga12KMagazineAssets.h"
 #include "Components/BoxComponent.h"
@@ -178,8 +179,9 @@ FDropProfile ResolveProfile(
         return P;
     }
 
-    // --- MW19 AKM / A762 ---
-    if (bMW19AKM || Definition == TEXT("ue_akm") || Definition == TEXT("ue_a762"))
+    // Saiga shells follow their own mesh and mass on the MW19 AKM release frames.
+    const bool bSaiga = Definition == TEXT("ue_saiga12k");
+    if (bMW19AKM || bSaiga || Definition == TEXT("ue_akm") || Definition == TEXT("ue_a762"))
     {
         if (bDrum)
         {
@@ -198,7 +200,7 @@ FDropProfile ResolveProfile(
             }
             return P;
         }
-        P.MassKg = bExt ? 0.65f : 0.48f;
+        P.MassKg = bSaiga ? (bExt ? 0.90f : 0.70f) : (bExt ? 0.65f : 0.48f);
         if (bEmpty)
         {
             // MW19 AKM knock-out reload: incoming mag strikes old mag forward-upward-outward at f44!
@@ -216,6 +218,19 @@ FDropProfile ResolveProfile(
         return P;
     }
 
+    // Normal M4/HK416/QBZ reloads share the M16 toss and drum clocks.
+    // The empty M4-family clips retain their own existing release path.
+    if (Definition == TEXT("ue_m16a2") || (!bEmpty && M4A1MW19Assets::SupportsDefinition(Definition)))
+    {
+        const bool bLong = bExt || MagAttachmentId == PolymerMagazine::Extended;
+        P.MassKg = bDrum ? 2.5f : (bLong ? .55f : .40f);
+        P.ReleaseSourceSeconds = (bDrum ? (bEmpty ? 35.f : 36.f) : (bEmpty ? 24.f : 32.f)) / 60.f;
+        // Camera-space fallbacks only. Normal gameplay inherits the measured
+        // centre velocity and rotation of the actual installed magazine.
+        P.CameraLinearVel = bDrum ? FVector(125.,205.,-30.) : FVector(185.,485.,135.);
+        P.CameraAngularDeg = bDrum ? FVector(620.,-80.,-25.) : FVector(940.,145.,165.);
+        return P;
+    }
     // --- MW19 M4A1 / HK416 / QBZ191 ---
     if (bMW19Rifle || Definition == TEXT("ue_m4a1") || Definition == TEXT("ue_hk416") || Definition == TEXT("ue_qbz191"))
     {
@@ -229,21 +244,11 @@ FDropProfile ResolveProfile(
         }
         else
         {
-            // Tactical pull down & clear (before f38=0.633s offscreen snap)
+            // Fallback for other definitions using the generic MW19 flag.
             P.ReleaseSourceSeconds = 0.58f;
             P.CameraLinearVel = FVector(25.f, -65.f, -110.f);
             P.CameraAngularDeg = FVector(-135.f, 95.f, -45.f);
         }
-        return P;
-    }
-
-    // --- M16A2 ---
-    if (Definition == TEXT("ue_m16a2"))
-    {
-        P.MassKg = bExt ? 0.55f : 0.40f;
-        P.ReleaseSourceSeconds = bEmpty ? 0.42f : 0.58f;
-        P.CameraLinearVel = bEmpty ? FVector(40.f, -45.f, -115.f) : FVector(28.f, -60.f, -105.f);
-        P.CameraAngularDeg = FVector(-155.f, 110.f, -50.f);
         return P;
     }
 
@@ -274,16 +279,6 @@ FDropProfile ResolveProfile(
         P.ReleaseSourceSeconds = 0.82f;
         P.CameraLinearVel = FVector(20.f, -42.f, -95.f);
         P.CameraAngularDeg = FVector(-130.f, 90.f, -40.f);
-        return P;
-    }
-
-    // --- Saiga-12K ---
-    if (Definition == TEXT("ue_saiga12k"))
-    {
-        P.MassKg = bExt ? 0.90f : 0.70f;
-        P.ReleaseSourceSeconds = 0.82f;
-        P.CameraLinearVel = FVector(35.f, -65.f, -105.f);
-        P.CameraAngularDeg = FVector(-150.f, 100.f, -45.f);
         return P;
     }
 
@@ -410,16 +405,11 @@ AActor* SpawnPhysicalMagazine(
     Visual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Visual->SetCastShadow(true);
     Visual->bReceivesDecals = false;
-    const FString MeshName=Mesh->GetName();
-    if(MeshName.StartsWith(TEXT("SM_G18_")) || MeshName.StartsWith(TEXT("SM_PitViper2011_")) ||
-       MeshName.StartsWith(TEXT("SM_M1911_")) || MeshName.StartsWith(TEXT("SM_N9_")) || MeshName.StartsWith(TEXT("SM_DE50_")) ||
-       MeshName==TEXT("SM_DropMag_g18") || MeshName==TEXT("SM_DropMag_desert_eagle") ||
-       MeshName==TEXT("SM_DropMag_m1911") || MeshName==TEXT("SM_DropMag_pit_viper2011"))
-    {
-        Visual->SetVisibleInRayTracing(false);
-        Visual->bAffectDistanceFieldLighting=false;
-        Visual->LDMaxDrawDistance=4500.f;
-    }
+    // These are short-lived cosmetic copies. Keep physics on the separate body.
+    Visual->SetVisibleInRayTracing(false);
+    Visual->bAffectDistanceFieldLighting=false;
+    Visual->bAffectDynamicIndirectLighting=false;
+    Visual->LDMaxDrawDistance=4500.f;
     Visual->SetFirstPersonPrimitiveType(EFirstPersonPrimitiveType::None);
     Visual->SetupAttachment(Body);
     Visual->RegisterComponent();

@@ -1,0 +1,23 @@
+{
+  "batch": "ASH12_Oden_20261218/Shots_R1/integration.patch",
+  "files": [
+    {
+      "path": "Source/FPSGAME/Weapons/LongGunAudio.cpp",
+      "before_sha256": "48921676ba7e02c3e29187218f91d5ce99381d3d32b4c2fea316e8939cf38864",
+      "after_sha256": "94f2f715588c2b09e65d158bf03113e901b16a7b25a0885c67adeff2c36c4e89",
+      "diff": "--- a/Source/FPSGAME/Weapons/LongGunAudio.cpp\n+++ b/Source/FPSGAME/Weapons/LongGunAudio.cpp\n@@ -3,5 +3,5 @@\n #include \"AKMMW19Assets.h\"\n #include \"M4A1MW19Assets.h\"\n-#include \"ASH12WeaponAssets.h\"\n+#include \"ASH12ShotAudio.h\"\n #include \"LMG201WeaponAssets.h\"\n #include \"M16WeaponAssets.h\"\n@@ -51,8 +51,8 @@\n         Out.bSingleVoice=true;\n     }\n-    else if(D==TEXT(\"ue_ash12\"))\n+    else if(D==ASH12WeaponAssets::Definition)\n     {\n-        Out.Normal.Add(Asset(ASH12WeaponAssets::FireSoundPath));\n-        Add(Out.Suppressed,4,[](int32 N){return FString::Printf(TEXT(\"/Game/Weapons/ASH12/SuppressedAudio20260920/S_ASH12_Suppressed_%02d\"),N);});\n+        Add(Out.Normal,ASH12ShotAudio::NormalCount,[](int32 N){return ASH12ShotAudio::Path(false,N);});\n+        Add(Out.Suppressed,ASH12ShotAudio::SuppressedCount,[](int32 N){return ASH12ShotAudio::Path(true,N);});\n     }\n     else if(D==TEXT(\"ue_m16a2\"))\n"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyGunEffects.cpp",
+      "before_sha256": "e8dac5718ffbbda31cb71e1ed106f2a5094732002f91fbc24c191a21c51ee0ff",
+      "after_sha256": "7fba1785ad6b5e75842c18aef7b61854be15132828a87efbae59aa56eeefde06",
+      "diff": "--- a/Source/FPSGAME/Characters/FPSPlayerBodyGunEffects.cpp\n+++ b/Source/FPSGAME/Characters/FPSPlayerBodyGunEffects.cpp\n@@ -1,4 +1,5 @@\n #include \"FPSPlayerBodyComponent.h\"\n #include \"../Weapons/ASH12Oden.h\"\n+#include \"../Weapons/ASH12ShotAudio.h\"\n #include \"FPSBodyWeaponMeshComponent.h\"\n #include \"../FPSGAMECharacter.h\"\n@@ -337,5 +338,9 @@\n     if(TubeShotgunAssets::Supports(W.GunDefinition))RemoteGunFX=FX;\n     TArray<FSoftObjectPath> Assets;\n-    for(const auto& S:W.GunSounds)Assets.AddUnique(S.ToSoftObjectPath());\n+    // Keep the owner's take in the network allow-list, but preload only\n+    // its spatial counterpart on receivers. Handling paths pass through.\n+    const bool bOdenShots=W.GunDefinition==ASH12WeaponAssets::Definition;\n+    for(const auto& S:W.GunSounds)\n+        Assets.AddUnique(bOdenShots ? ASH12ShotAudio::WorldPath(S.ToSoftObjectPath()) : S.ToSoftObjectPath());\n     for(const auto& M:W.GunCartridges)Assets.AddUnique(M.ToSoftObjectPath());\n     if(!Assets.IsEmpty())RemoteGunLoads[W.AttachHand]=UAssetManager::GetStreamableManager().RequestAsyncLoad(Assets);\n@@ -378,4 +383,6 @@\n             SoundRef=E.bSuppressed&&!B.Definition.GunSuppressedSound.IsNull()?B.Definition.GunSuppressedSound:B.Definition.GunFireSound;\n         if(!SoundRef.IsNull()&&!B.Definition.GunSounds.Contains(SoundRef))return true;\n+        if(Shot && B.Definition.GunDefinition==ASH12WeaponAssets::Definition && !SoundRef.IsNull())\n+            SoundRef=TSoftObjectPtr<USoundBase>(ASH12ShotAudio::WorldPath(SoundRef.ToSoftObjectPath()));\n         auto* Sound=SoundRef.Get();if(!SoundRef.IsNull()&&!Sound)return false;\n         if(Shot)\n"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/VillageTurretAudio.cpp",
+      "before_sha256": "7818c15fc2b097c43cad3aad21e8d492ec18f8ac52737b92ca24b70df47e6bbd",
+      "after_sha256": "69812fcb0efbb655012f4cbf443af31cc31ac9bed17f6eeeb55332d3ff029807",
+      "diff": "--- a/Source/FPSGAME/WorldGeneration/VillageTurretAudio.cpp\n+++ b/Source/FPSGAME/WorldGeneration/VillageTurretAudio.cpp\n@@ -3,4 +3,5 @@\n #include \"../FPSGAMECharacterRuntimePrivate.h\"\n #include \"../Weapons/GunsmithSystem.h\"\n+#include \"../Weapons/ASH12ShotAudio.h\"\n #include \"../Weapons/M4EnergyAccelerator.h\"\n #include \"../Weapons/M24WeaponAssets.h\"\n@@ -21,4 +22,9 @@\n     const FString& D=Item.Definition;\n     if(!LongGunAudio::Resolve(D,Bank))return;\n+    if(D==ASH12WeaponAssets::Definition)\n+    {\n+        for(auto& Path:Bank.Normal)Path=ASH12ShotAudio::WorldPath(Path);\n+        for(auto& Path:Bank.Suppressed)Path=ASH12ShotAudio::WorldPath(Path);\n+    }\n     const auto Stats=Owner.GetCurrentWeaponStats();\n     if(Stats.bEnergyDischarge)\n"
+    }
+  ]
+}

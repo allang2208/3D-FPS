@@ -16,7 +16,7 @@ namespace RifleReloadHandoff
             || Definition == TEXT("ue_akm") || Definition == TEXT("ue_a762")
             || Definition == TEXT("ue_ash12") || Definition == TEXT("ue_svd")
             || Definition == TEXT("ue_svch")
-            || (Definition == TEXT("ue_saiga12k") && bDrum);
+            || Definition == TEXT("ue_saiga12k");
     }
 
     struct FWindow
@@ -45,18 +45,14 @@ namespace RifleReloadHandoff
     {
         float FramingStart;
         float PoseWindow = .12f;
-        if (Definition == TEXT("ue_m4a1") || Definition == TEXT("ue_hk416") || Definition == TEXT("ue_qbz191"))
+        if (Definition == TEXT("ue_m4a1") || Definition == TEXT("ue_hk416") || Definition == TEXT("ue_qbz191") || Definition == TEXT("ue_m16a2")
+            || Definition == TEXT("ue_saiga12k"))
         {
             // MW19 R8 clips start and end directly at exact camera-space idle.
             FramingStart = FMath::Max(0.f, SourceEnd - .14f);
             PoseWindow = .10f;
         }
-        else if (Definition == TEXT("ue_m16a2"))
-        {
-            // Retain the accepted normal 108..126 / empty 143..162 tails.
-            FramingStart = (bEmpty ? 143.f : 108.f) / 60.f;
-        }
-        else if (Definition == TEXT("ue_akm") || Definition == TEXT("ue_a762") || Definition == TEXT("ue_saiga12k"))
+        else if (Definition == TEXT("ue_akm") || Definition == TEXT("ue_a762"))
         {
             // The drum's normal hand release ends at 278/120; standard-mag
             // release ends earlier. Empty waits beyond bolt closure at 350/120.
@@ -65,9 +61,9 @@ namespace RifleReloadHandoff
         }
         else if (Definition == TEXT("ue_ash12"))
         {
-            // Right hand leaves the seated magazine at 1.91; the empty
-            // handle closes at 2.65. Keep the source's final .12 s pose handoff.
-            FramingStart = bEmpty ? 2.65f : 1.91f;
+            // Oden returns to the same locked carry after the right-hand recatch.
+            FramingStart = FMath::Max(0.f, SourceEnd - .14f);
+            PoseWindow = .10f;
         }
         else if (Definition == TEXT("ue_svd") || Definition == TEXT("ue_svch"))
         {

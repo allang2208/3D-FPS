@@ -1,4 +1,5 @@
 #include "FullAutoTrigger.h"
+#include "ASH12Oden.h"
 #include "M4A1MW19Assets.h"
 #include "AKMMW19Assets.h"
 #include "GunsmithSystem.h"
@@ -262,7 +263,9 @@ void AFPSGAMECharacter::PlayFireSelectorSoundLocal(bool bAutomatic, bool bPistol
 {
     if (IsDedicatedServerAudioDisabled(this) || (!IsLocallyControlled() && GetNetMode() != NM_Standalone))
         return;
-    const FString Path = (!bPistol && UsesMW19AKMMotion())
+    const FString Path = (!bPistol && UsesOdenMotion())
+        ? ASH12Oden::Sound(bAutomatic ? TEXT("selector_on") : TEXT("selector_off"))
+        : (!bPistol && UsesMW19AKMMotion())
         ? AKMMW19Assets::SoundPath(bAutomatic ? TEXT("weap_akilo47_selector_off") : TEXT("weap_akilo47_selector_on"))
         : (!bPistol && UsesMW19RifleMotion())
         ? M4A1MW19Assets::SoundPath(bAutomatic ? TEXT("weap_ar_mike4_selector_on") : TEXT("weap_ar_mike4_selector_off"))

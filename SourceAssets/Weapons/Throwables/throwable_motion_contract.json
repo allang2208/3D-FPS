@@ -159,14 +159,9 @@
         "loop_period": 8.0,
         "source_layer": "a_idle_static"
       },
-      "forearm_err_max_deg": 0.0,
-      "t1_err_max_deg": 0.0,
-      "l_bend_med_deg": 20.5,
-      "r_bend_med_deg": 45.3,
-      "l_max_twist_deg": 49.4,
-      "r_max_twist_deg": 72.5,
-      "min_eye_cm": 24.98,
-      "loop_seam_cm": 0.0
+      "r_bend_med_deg": 45.2,
+      "r_max_twist_deg": 71.0,
+      "min_eye_cm": 25.1
     },
     {
       "name": "A_Throw_Frag_Release",
@@ -344,6 +339,81 @@
       "r_max_twist_deg": 88.0,
       "min_eye_cm": 26.4,
       "loop_seam_cm": 0.0
+    },
+    {
+      "name": "A_Throw_Frag_HeldIdle",
+      "archetype": "Frag",
+      "length_s": 8.0,
+      "frames": 961,
+      "loop": true,
+      "events": {
+        "loop_period": 8.0,
+        "source_layer": "a_idle_static",
+        "pin_intact": true
+      },
+      "r_bend_med_deg": 10.9,
+      "r_max_twist_deg": 24.4,
+      "min_eye_cm": 26.47
+    },
+    {
+      "name": "A_Throw_Frag_HeldWalk",
+      "archetype": "Frag",
+      "length_s": 0.9583333,
+      "frames": 116,
+      "loop": true,
+      "events": {
+        "loop_period": 0.9583333,
+        "strides": 2,
+        "pin_intact": true
+      },
+      "r_bend_med_deg": 10.9,
+      "r_max_twist_deg": 25.5,
+      "min_eye_cm": 26.26
+    },
+    {
+      "name": "A_Throw_Frag_HeldSprint",
+      "archetype": "Frag",
+      "length_s": 0.6833333,
+      "frames": 83,
+      "loop": true,
+      "events": {
+        "loop_period": 0.6833333,
+        "strides": 2,
+        "pin_intact": true
+      },
+      "r_bend_med_deg": 13.3,
+      "r_max_twist_deg": 38.4,
+      "min_eye_cm": 24.87
+    },
+    {
+      "name": "A_Throw_Frag_HeldDraw",
+      "archetype": "Frag",
+      "length_s": 0.5,
+      "frames": 61,
+      "loop": false,
+      "events": {
+        "ready": 0.5,
+        "pin_intact": true
+      },
+      "r_bend_med_deg": 10.9,
+      "r_max_twist_deg": 35.2,
+      "min_eye_cm": 26.58
+    },
+    {
+      "name": "A_Throw_Frag_HeldHolster",
+      "archetype": "Frag",
+      "length_s": 0.3,
+      "frames": 37,
+      "loop": false,
+      "events": {
+        "stowed": 0.3,
+        "pin_intact": true
+      },
+      "r_bend_med_deg": 10.9,
+      "r_max_twist_deg": 26.3,
+      "min_eye_cm": 26.58
     }
-  ]
+  ],
+  "grip_revision": "GripV17_20261218",
+  "grip_compression": "/Game/Weapons/Throwables/Animations/BC_ThrowableArms"
 }

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>M16A2 · 动作审片 R1</title>
+<style>
+:root{color-scheme:dark;--a:#94e3cb;--line:#2c383e;--muted:#98aab2}*{box-sizing:border-box}body{margin:0;background:#0b1015;color:#edf2f4;font:15px/1.5 "Microsoft Yahei UI",sans-serif}main{max-width:1650px;margin:auto;padding:24px 3vw 48px}header,.bar,.spread{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.spread{justify-content:space-between}h1{font:700 34px/1.1 Bahnschrift,sans-serif;letter-spacing:1px;margin:4px 0 7px}h1 span{font:500 21px "Microsoft Yahei UI";letter-spacing:0;margin-left:15px}small,.muted{color:var(--muted);font-size:13px}a{color:var(--a);text-decoration:none}nav{margin:22px 0 13px;display:flex;gap:8px;flex-wrap:wrap}button,select{font:inherit;color:#d2dde1;background:#162029;border:1px solid #34444e;border-radius:6px;padding:7px 14px;cursor:pointer}button:hover,select:hover{border-color:var(--a);color:white}button[aria-pressed=true]{background:var(--a);border-color:var(--a);color:#0d1b1c;font-weight:650}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,22%);gap:15px}.screen{min-width:0}video{background:#020406;width:100%;aspect-ratio:16/9;display:block;border-radius:5px}.info{padding:12px 0}.status{padding:12px 0;border-top:1px solid var(--line);color:#b3c3c8}aside{background:#101820;border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;position:relative;min-height:0}aside h2{margin:0;padding:15px 16px;background:#17212a;font-size:16px}#list{position:absolute;top:56px;bottom:0;width:100%;overflow:auto;scrollbar-width:thin}#list button{display:flex;width:100%;justify-content:space-between;padding:11px 14px;text-align:left;font-size:14px;border:0;border-bottom:1px solid #212c33;background:transparent;border-radius:0;gap:10px}#list button.hot{background:#223136;box-shadow:inset 3px 0 var(--a);color:var(--a)}time,.mono{font:14px/1.5 Consolas,monospace;white-space:nowrap;color:var(--muted)}.skins{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:9px}.skins label{display:flex;gap:9px;align-items:center;font-size:14px}.deck{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 0}.deck button,.deck select{font-size:14px}.tip{font-size:13px;color:var(--muted);margin-top:15px}.panel{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}.panel img{display:block;margin-top:16px;width:100%}summary{cursor:pointer;color:var(--a)}@media(max-width:890px){.grid{grid-template-columns:1fr}aside{height:290px}h1{font-size:28px}main{padding:10px}#list{top:50px}button,select{padding:6px 10px}}
+</style></head><body><main>
+<header><div><h1>M16A2 <span>第一人称动作审片</span></h1><small>MW19 · M4A1 Game R6c　/　V9 手臂　/　离线预览 R1</small></div><div class="bar"><a href="Highlights.mp4">精剪视频 ↗</a><a href="Contact.jpg">握持对照图 ↗</a></div></header>
+<nav><button data-id="Highlights">精剪 · 42 秒</button><button data-id="all">全套动作</button><button data-id="Grips">左手特写</button></nav>
+<div class="grid"><div class="screen">
+<video id="movie" controls playsinline preload="metadata" poster="Overview.jpg"></video>
+<div class="info spread"><strong id="clip"></strong><div class="mono" id="stamp"></div></div>
+<div class="skins"><label>枪身 <select id="skin"><option value="OT">原厂</option><option value="DV">晨曦裁决</option><option value="AO">星陨仪轨</option></select></label>
+<label>左手 <select id="grip"><option value="base">无握把</option><option value="angled">共振二代</option><option value="vertical">垂直握把</option><option value="tactical_vertical">战术垂直</option><option value="canted">侧倾握把</option><option value="prism">棱镜阻手器</option></select></label></div>
+<p class="tip">选择枪身或握把即可查看全套动作。切换配置时保留播放位置。完整连播里的长待机各展示 2.8 秒。</p>
+<div class="deck"><button id="back">上帧</button><button id="next">下帧</button><button id="repeat" aria-pressed="false">循环本段</button><select id="speed" aria-label="播放速度"><option value="1">原速</option><option value=".5">0.5 倍</option><option value=".25">0.25 倍</option></select></div><p id="note" class="status"></p>
+</div><aside><h2 class="spread">动作目录 <small id="count"></small></h2><div id="list"></div></aside></div>
+<details class="panel"><summary>查看 3 款枪身 × 6 种握持姿势</summary><img loading="lazy" src="Contact.jpg" alt="左手握持对照图"></details>
+<p class="tip">原厂与晨曦裁决采用基础三连发时钟。星陨仪轨使用五发同时齐射，恢复 400 毫秒。预览采用项目 M16 枪声和 M4 动作音，未加载游戏技能、属性增益及实时后坐叠加。</p>
+</main><script>
+const source=__DATA__, $=k=>document.getElementById(k),m=$('movie'),gr=$('grip'),sk=$('skin');
+let pack,mode,idx=-1,loop=false,flag=0;
+function clock(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+String(Math.floor(t*100)%100).padStart(2,'0')}
+function at(t){let i=pack.clips.length-1;while(i>0&&pack.clips[i].start>t+.0001)i--;return i}
+function draw(){
+ const n=at(m.currentTime);if(idx!==n){idx=n;const row=pack.clips[n];[...$('list').children].forEach((b,i)=>b.classList.toggle('hot',n===i));
+ const it=$('list').children[n];if(it.offsetTop<$('list').scrollTop||it.offsetTop+it.offsetHeight>$('list').scrollTop+$('list').clientHeight)$('list').scrollTop=Math.max(0,it.offsetTop-60);
+ $('clip').textContent=({OT:'原厂',DV:'晨曦裁决',AO:'星陨仪轨'})[row.variant]+'　/　'+row.title+(row.rate!==1?' · 片内慢放':'');
+ $('note').textContent=row.variant==='AO'?'星陨仪轨　五发同时齐射，间隔 400 ms。':'标准三连发　0、80、160 ms 出弹，340 ms 开始下一组。';
+ document.documentElement.style.setProperty('--a',({OT:'#94e3cb',DV:'#ffce82',AO:'#89c9ff'})[row.variant]);}
+ $('stamp').textContent=clock(m.currentTime)+'  /  '+pack.fps+' fps';
+}
+function choose(to,t=0,go=!m.paused){
+ let file=to==='all'?sk.value+(gr.value==='base'?'':'_'+gr.value):to;
+ mode=to;pack=source[file];idx=-1;const serial=++flag;
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===to));
+ $('list').replaceChildren();$('count').textContent=pack.clips.length+' 段';
+ pack.clips.forEach((x,i)=>{const b=document.createElement('button');let part=to==='Grips'?({OT:'原厂',DV:'晨曦',AO:'星陨'})[x.variant]+' · '+[...gr.options].find(o=>o.value===x.grip).textContent:x.title;
+ const a=document.createElement('span');a.textContent=part;const stamp=document.createElement('time');stamp.textContent=clock(x.start).slice(0,4);b.append(a,stamp);
+ b.onclick=()=>{m.currentTime=x.start+.0001;idx=-1;draw();m.play().catch(()=>{})};$('list').append(b)});
+ m.onloadedmetadata=()=>{if(serial!==flag)return;m.currentTime=t;m.playbackRate=+$('speed').value;draw();if(go)m.play().catch(()=>{})};
+ m.src=file+'.mp4';draw()
+}
+function change(){choose('all',mode==='all'?m.currentTime:0)}
+sk.onchange=gr.onchange=change;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>choose(b.dataset.id));
+$('speed').onchange=()=>m.playbackRate=+$('speed').value;
+$('repeat').onclick=()=>{loop=!loop;$('repeat').setAttribute('aria-pressed',loop)};
+function step(d){m.pause();m.currentTime=Math.max(0,(Math.floor(m.currentTime*pack.fps+.001)+d+.001)/pack.fps);draw()}
+$('back').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+m.onseeked=draw;m.onended=()=>{if(loop){m.currentTime=pack.clips[idx].start;m.play()}};
+function tick(){if(!m.paused&&m.readyState>=2&&!m.seeking){if(loop&&idx>=0&&m.currentTime>=pack.clips[idx].start+pack.clips[idx].frames/pack.fps)m.currentTime=pack.clips[idx].start;draw()}requestAnimationFrame(tick)}
+choose('Highlights');tick()
+</script></body></html>

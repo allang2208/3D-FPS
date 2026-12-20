@@ -24,6 +24,8 @@
 #include "M4A1MW19Assets.h"
 #include "AKMMW19Assets.h"
 #include "Saiga12KMagazineAssets.h"
+#include "Saiga12KAttachments.h"
+#include "Saiga12KWeaponAssets.h"
 #include "WeaponMagazineDrop.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "Animation/AnimSequence.h"
@@ -419,7 +421,7 @@ void AFPSGAMECharacter::UpdateUniversalMagazineDrop()
         }
     }
     // Standard drums (M4/HK416/QBZ191/M16/Saiga20/LMG201 & AKM/A762 empty drum) are released in UpdateDrumDropVisual().
-    // MW19 AKM/A762 tactical drum keeps LargeDrum visible in hand and drops its residual drum here at f56!
+    // MW19 AKM/A762/S12K tactical drum keeps LargeDrum visible in hand and drops its residual drum here at f56!
     const bool bAKMTacticalDrum = bDrumVisual && UsesMW19AKMMotion() && !bPendingEmptyReload;
     if (bDrumVisual && !bAKMTacticalDrum)
     {
@@ -492,9 +494,239 @@ void AFPSGAMECharacter::UpdateUniversalMagazineDrop()
     }
 }
 
+namespace RifleMagazineHandoff
+{
+    // Photo07 carries one fixed palm-space grip per box. The empty and
+    // tactical tracks meet it at different times but share the pickup pose.
+    static FTransform SaigaMagazineMount(bool bExtended)
+    {
+        return bExtended ? FTransform(FQuat(0.5843590985,0.6450327947,0.2396454247,0.4301478911),FVector(0.1112308172,-0.0577429202,-0.0137822680),FVector(.01))
+                         : FTransform(FQuat(0.5748621886,0.6515437386,0.2410560948,0.4323380391),FVector(0.1037999040,-0.0541858173,-0.0045947471),FVector(.01));
+    }
+
+    // UpdateActionPose advances the evaluator clock before the skeletal mesh
+    // refreshes its sockets. Sample the clip directly, even if the render tick
+    // crossed both the release and the off-screen parking frame.
+    static bool Sample(const UAnimSequence& Clip, const USkeletalMeshComponent& Weapon,
+        const FTransform& Mount, const UStaticMesh& Magazine, float Release, float SourceNow,
+        float RuntimeLength, FTransform& Visual, FVector& Velocity, FVector& Spin, bool bImpact=false)
+    {
+        const USkeletalMesh* Mesh=Weapon.GetSkeletalMeshAsset();
+        if (!Mesh || !Clip.GetSkeleton() || Clip.GetSkeleton()!=Mesh->GetSkeleton()) return false;
+        const FReferenceSkeleton& Ref=Mesh->GetRefSkeleton();
+        const int32 Bone=Ref.FindBoneIndex(TEXT("WPN_SOCKET_Magazine"));
+        if (Bone==INDEX_NONE) return false;
+
+        constexpr double Step=1./60.;
+        const double At=FMath::Clamp(double(SourceNow),double(Release),double(Release)+Step);
+        if (At+Step>Clip.GetPlayLength()) return false;
+        const FTransform ToWorld=Weapon.GetComponentTransform();
+        const auto PoseAt=[&](double Seconds)
+        {
+            const FAnimExtractContext Time(Seconds,false);
+            FTransform Transform=FTransform::Identity;
+            for (int32 I=Bone; I!=INDEX_NONE; I=Ref.GetParentIndex(I))
+            {
+                FTransform Local;
+                Clip.GetBoneTransform(Local,FSkeletonPoseBoneIndex(I),Time,false);
+                Transform=Transform*Local;
+            }
+            return Mount*Transform*ToWorld;
+        };
+        Visual=PoseAt(At);
+        // Never differentiate across the swap to a different magazine. The
+        // knock-out supplies its own impulse when the spent shell is seated.
+        if (bImpact) return !Visual.ContainsNaN() && Visual.GetScale3D().GetAbsMin()>UE_SMALL_NUMBER;
+        const FTransform Prev=PoseAt(At-Step);
+        const FTransform Next=PoseAt(At+Step);
+        const FVector Pivot=Magazine.GetBounds().Origin;
+        const double Rate=Clip.GetPlayLength()/FMath::Max(.01f,RuntimeLength);
+        const double InvDelta=Rate/(2.*Step);
+        // The attached meshes have an off-centre bind-space origin. Chaos
+        // starts at the bounds centre, so differentiate that same point.
+        const FVector Linear=(Next.TransformPosition(Pivot)-Prev.TransformPosition(Pivot))*InvDelta;
+        FQuat Delta=(Next.GetRotation()*Prev.GetRotation().Inverse()).GetNormalized();
+        Delta.EnforceShortestArcWith(FQuat::Identity);
+        const FVector Angular=Delta.ToRotationVector()*(InvDelta*180./PI);
+        if (!Linear.ContainsNaN() && !Angular.ContainsNaN() && Linear.SizeSquared()>FMath::Square(25.))
+        {
+            Velocity=Linear.GetClampedToMaxSize(850.);
+            Spin=Angular.GetClampedToMaxSize(1800.);
+        }
+        return !Visual.ContainsNaN() && Visual.GetScale3D().GetAbsMin()>UE_SMALL_NUMBER;
+    }
+
+    static void SetFactoryVisible(USkeletalMeshComponent& Weapon, bool bM16, bool bShow)
+    {
+        const USkeletalMesh* Mesh=Weapon.GetSkeletalMeshAsset();
+        const auto* Render=Mesh ? Mesh->GetResourceForRendering() : nullptr;
+        if (!Render) return;
+        static const FName Slot(TEXT("M_M16_Magazine"));
+        for (int32 L=0; L<Render->LODRenderData.Num(); ++L)
+        {
+            const auto& Sections=Render->LODRenderData[L].RenderSections;
+            for (int32 S=0; S<Sections.Num(); ++S)
+            {
+                const int32 M=Sections[S].MaterialIndex;
+                if (!Mesh->GetMaterials().IsValidIndex(M)) continue;
+                // Same section filter as the factory/attachment swap, including legendary bodies.
+                const FName MaterialName=Mesh->GetMaterials()[M].MaterialSlotName;
+                if (bM16 ? MaterialName==Slot : MaterialName.ToString().Contains(TEXT("Magazine")))
+                    Weapon.ShowMaterialSection(M,S,bShow,L);
+            }
+        }
+    }
+}
+
 void AFPSGAMECharacter::UpdateDrumDropVisual()
 {
-    auto UpdateDrumState = [this]()
+    // The original skeleton has one magazine socket. Carry the incoming mesh in
+    // hand_l until the same full pose is reached on that socket.
+    auto ShowIncoming=[this](UStaticMesh* IncomingMesh, UMeshComponent* MaterialOwner, bool bBySlot, const FTransform& Mount)
+    {
+        if (!IncomingMesh || !MaterialOwner) return;
+        if(!KnockoutDrum)
+        {
+            KnockoutDrum=NewObject<UStaticMeshComponent>(this,TEXT("AKMKnockoutDrum"));
+            KnockoutDrum->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            KnockoutDrum->SetCastShadow(false);
+            KnockoutDrum->bReceivesDecals=false;
+            KnockoutDrum->ComponentTags.AddUnique(TEXT("WeaponReloadProp"));
+            KnockoutDrum->ComponentTags.AddUnique(TEXT("WeaponTransientFX"));
+            KnockoutDrum->SetupAttachment(AKMViewmodel,TEXT("hand_l"));
+            KnockoutDrum->RegisterComponent();
+        }
+        else if(KnockoutDrum->GetAttachParent()!=AKMViewmodel||KnockoutDrum->GetAttachSocketName()!=TEXT("hand_l"))
+        {
+            KnockoutDrum->AttachToComponent(AKMViewmodel,FAttachmentTransformRules::KeepRelativeTransform,TEXT("hand_l"));
+        }
+        if(KnockoutDrum->GetStaticMesh()!=IncomingMesh)
+        {
+            KnockoutDrum->EmptyOverrideMaterials();
+            KnockoutDrum->SetStaticMesh(IncomingMesh);
+        }
+        for(int32 I=0;I<IncomingMesh->GetStaticMaterials().Num();++I)
+        {
+            const int32 SourceSlot=bBySlot?MaterialOwner->GetMaterialIndex(IncomingMesh->GetStaticMaterials()[I].MaterialSlotName):I;
+            if (SourceSlot!=INDEX_NONE && KnockoutDrum->GetMaterial(I)!=MaterialOwner->GetMaterial(SourceSlot))
+                KnockoutDrum->SetMaterial(I,MaterialOwner->GetMaterial(SourceSlot));
+        }
+        KnockoutDrum->SetFirstPersonPrimitiveType(AKMViewmodel->FirstPersonPrimitiveType);
+        KnockoutDrum->SetOnlyOwnerSee(AKMViewmodel->bOnlyOwnerSee);
+        KnockoutDrum->SetOwnerNoSee(AKMViewmodel->bOwnerNoSee);
+        KnockoutDrum->SetRelativeTransform(Mount);
+        if (!KnockoutDrum->IsVisible()) KnockoutDrum->SetVisibility(true);
+    };
+    const bool bSaigaBox = IsSaiga12KWeapon() && !bDrumInstalled && !bDrumVisual;
+    // M4-family empty reloads and the other rifle families keep their previous
+    // handlers. Restore the held mesh on interruption even if the clock stopped.
+    const bool bHandoff = (IsReloading() || bDrumMagazineHidden)
+        && (bSaigaBox || UsesM16Motion() || (!bPendingEmptyReload && M4A1MW19Assets::SupportsDefinition(ActiveInventoryWeaponDefinition)));
+    if (bHandoff && AKMViewmodel && bInventoryWeaponReady && FirstPersonCamera)
+    {
+        // One owner for all three magazine sizes. Never run the generic
+        // magazine or the old early drum release on top of this branch.
+        const bool bActive=IsReloading() && !bReloadCycleOnly && ActiveActionAnimation;
+        const bool bPolymer=bUseQBZ191 && PolymerMagazine::IsOption(MagazineAttachmentId);
+        const bool bSaigaExt=bSaigaBox && MagazineAttachmentId==Saiga12KMagazineAssets::Part;
+        const bool bAttached=bSaigaExt || bDrumVisual || MagazineAttachmentId==TEXT("ext_mag") || bPolymer
+            || M4EnergyAccelerator::IsEnergyMagazineId(MagazineAttachmentId);
+        if (bPolymer && LargeDrum) PolymerMagazine::Show(LargeDrum,MagazineAmmo);
+        const float Time=bActive ? ReloadSourceTime(WeaponStateElapsed) : 0.f;
+        const auto Profile=WeaponMagazineDrop::ResolveProfile(ActiveInventoryWeaponDefinition,
+            MagazineAttachmentId,bPendingEmptyReload,bDrumVisual,false,false,true,false,
+            bActive ? ActiveActionAnimation->GetPlayLength() : 0.f);
+        if (!bActive || Time<Profile.ReleaseSourceSeconds)
+        {
+            bMagazineDroppedThisReload=false;
+            bDrumReleasedDuringReload=false;
+        }
+        else if (!bMagazineDroppedThisReload && IsLocallyControlled() && GetNetMode()!=NM_DedicatedServer)
+        {
+            bMagazineDroppedThisReload=true;
+            bDrumReleasedDuringReload=false;
+            UStaticMesh* Mag=nullptr;
+            if (bAttached)
+            {
+                if (LargeDrum) Mag=LargeDrum->GetStaticMesh();
+            }
+            else if (const TCHAR* Path=WeaponMagazineDrop::FactoryDropMeshPath(ActiveInventoryWeaponDefinition))
+                Mag=LoadObject<UStaticMesh>(nullptr,Path);
+            if (Mag)
+            {
+                // The factory static mesh is exported in unscaled bone cm.
+                // Some attachments use the full inverse bind, others are bone-local.
+                // Reuse the installed mount so the centre and spin axes agree.
+                const FTransform Mount=bAttached ? LargeDrum->GetRelativeTransform() :
+                    FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01));
+                FTransform Visual;
+                FVector Velocity=FirstPersonCamera->GetComponentQuat().RotateVector(Profile.CameraLinearVel);
+                FVector Spin=FirstPersonCamera->GetComponentQuat().RotateVector(Profile.CameraAngularDeg);
+                if (RifleMagazineHandoff::Sample(*ActiveActionAnimation,*AKMViewmodel,Mount,*Mag,
+                    bSaigaBox && bPendingEmptyReload ? 43.f/60.f : Profile.ReleaseSourceSeconds,
+                    bSaigaBox ? 0.f : Time,WeaponStateDuration,Visual,Velocity,Spin,bSaigaBox && bPendingEmptyReload))
+                {
+                    const UMeshComponent* Source=bAttached ? static_cast<UMeshComponent*>(LargeDrum.Get())
+                                                         : static_cast<UMeshComponent*>(AKMViewmodel.Get());
+                    if (AActor* Dropped=WeaponMagazineDrop::SpawnPhysicalMagazine(GetWorld(),this,DroppedMagazines,
+                        Mag,Visual,Source,!bAttached,Profile.MassKg,GetVelocity()+Velocity,Spin))
+                    {
+                        bDrumReleasedDuringReload=true;
+                        // The QBZ window uses per-component round data. Freeze
+                        // the old count before the replacement is brought up.
+                        if (bPolymer)
+                            if (auto* Loose=Dropped->FindComponentByClass<UStaticMeshComponent>())
+                                PolymerMagazine::CopyCount(LargeDrum.Get(),Loose);
+                        if (bDrumVisual)
+                        {
+                            LastDroppedDrum=Dropped;
+                            LastDrumDropStart=Visual.TransformPosition(Mag->GetBounds().Origin);
+                            ++DrumDropCount;
+                        }
+                    }
+                }
+            }
+        }
+        // Hide only after a successful transfer. The replacement must not be
+        // visible while its socket is moving between the two parked poses.
+        const float PickupFrame=bSaigaBox ? (bPendingEmptyReload ? 47.f : 55.f) : bDrumVisual
+            ? (bPendingEmptyReload ? M4A1MW19Assets::DrumEmptyPickupFrame : M4A1MW19Assets::DrumPickupFrame)
+            : (bPendingEmptyReload ? 31.f : 39.f);
+        if (bSaigaBox)
+        {
+            const bool bCarry=bActive && IsLocallyControlled() && GetNetMode()!=NM_DedicatedServer
+                && AKMViewmodel->IsVisible() && !AKMViewmodel->bHiddenInGame
+                && Time>=16.f/60.f && Time<PickupFrame/60.f;
+            if (bCarry)
+            {
+                UStaticMesh* Incoming=nullptr;
+                if (bSaigaExt && LargeDrum) Incoming=LargeDrum->GetStaticMesh();
+                else if (const TCHAR* Asset=WeaponMagazineDrop::FactoryDropMeshPath(ActiveInventoryWeaponDefinition))
+                {
+                    if (KnockoutDrum) Incoming=KnockoutDrum->GetStaticMesh();
+                    if (!Incoming || Incoming->GetPathName()!=Asset)
+                        Incoming=LoadObject<UStaticMesh>(nullptr,Asset);
+                }
+                ShowIncoming(Incoming,bSaigaExt ? static_cast<UMeshComponent*>(LargeDrum.Get())
+                    : static_cast<UMeshComponent*>(AKMViewmodel.Get()),!bSaigaExt,
+                    RifleMagazineHandoff::SaigaMagazineMount(bSaigaExt));
+            }
+            else if (KnockoutDrum && KnockoutDrum->IsVisible()) KnockoutDrum->SetVisibility(false);
+        }
+        const bool bHide=bActive && bDrumReleasedDuringReload && Time<PickupFrame/60.f;
+        if (bAttached)
+        {
+            const bool bShow=!bHide && (!bPolymer || (AKMViewmodel->IsVisible() && !AKMViewmodel->bHiddenInGame));
+            if (LargeDrum && LargeDrum->IsVisible()!=bShow) LargeDrum->SetVisibility(bShow);
+        }
+        else if (bSaigaBox && bDrumMagazineHidden!=bHide)
+            Saiga12KAttachments::FactorySection(AKMViewmodel,TEXT("Saiga12K_Magazine"),!bHide);
+        else if (bDrumMagazineHidden!=bHide)
+            RifleMagazineHandoff::SetFactoryVisible(*AKMViewmodel,UsesM16Motion(),!bHide);
+        bDrumMagazineHidden=bHide;
+        return;
+    }
+    auto UpdateDrumState = [this,&ShowIncoming]()
     {
     auto HideKnockoutDrum=[this](){if(KnockoutDrum)KnockoutDrum->SetVisibility(false);};
     if(!LargeDrum){HideKnockoutDrum();return;}
@@ -587,41 +819,12 @@ void AFPSGAMECharacter::UpdateDrumDropVisual()
     const bool bShowKnockoutDrum=bMW19AKM&&bPendingEmptyReload&&bDrumVisual&&LargeDrum->GetStaticMesh()
         &&AKMViewmodel&&AKMViewmodel->IsVisible()&&!AKMViewmodel->bHiddenInGame
         &&Frame>=AKMMW19Assets::DrumEmptyKnockoutStartFrame&&Frame<Pickup;
-    if(bShowKnockoutDrum)
-    {
-        if(!KnockoutDrum)
-        {
-            KnockoutDrum=NewObject<UStaticMeshComponent>(this,TEXT("AKMKnockoutDrum"));
-            KnockoutDrum->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-            KnockoutDrum->SetCastShadow(false);
-            KnockoutDrum->bReceivesDecals=false;
-            KnockoutDrum->ComponentTags.AddUnique(TEXT("WeaponReloadProp"));
-            KnockoutDrum->ComponentTags.AddUnique(TEXT("WeaponTransientFX"));
-            KnockoutDrum->SetupAttachment(AKMViewmodel,TEXT("hand_l"));
-            KnockoutDrum->RegisterComponent();
-        }
-        else if(KnockoutDrum->GetAttachParent()!=AKMViewmodel||KnockoutDrum->GetAttachSocketName()!=TEXT("hand_l"))
-        {
-            KnockoutDrum->AttachToComponent(AKMViewmodel,FAttachmentTransformRules::KeepRelativeTransform,TEXT("hand_l"));
-        }
-        if(KnockoutDrum->GetStaticMesh()!=LargeDrum->GetStaticMesh())
-        {
-            KnockoutDrum->EmptyOverrideMaterials();
-            KnockoutDrum->SetStaticMesh(LargeDrum->GetStaticMesh());
-        }
-        for(int32 MatIdx=0;MatIdx<LargeDrum->GetNumMaterials();++MatIdx)
-            if(KnockoutDrum->GetMaterial(MatIdx)!=LargeDrum->GetMaterial(MatIdx))
-                KnockoutDrum->SetMaterial(MatIdx,LargeDrum->GetMaterial(MatIdx));
-        KnockoutDrum->SetFirstPersonPrimitiveType(AKMViewmodel->FirstPersonPrimitiveType);
-        KnockoutDrum->SetOnlyOwnerSee(AKMViewmodel->bOnlyOwnerSee);
-        KnockoutDrum->SetOwnerNoSee(AKMViewmodel->bOwnerNoSee);
-        KnockoutDrum->SetRelativeTransform(AKMMW19Assets::KnockoutDrumRelativeTransform(ActiveInventoryWeaponDefinition));
-        if(!KnockoutDrum->IsVisible())KnockoutDrum->SetVisibility(true);
-    }
+    if (bShowKnockoutDrum)
+        ShowIncoming(LargeDrum->GetStaticMesh(),LargeDrum.Get(),false,
+            IsSaiga12KWeapon() ? Saiga12KWeaponAssets::IncomingDrum()
+                : AKMMW19Assets::KnockoutDrumRelativeTransform(ActiveInventoryWeaponDefinition));
     else
-    {
         HideKnockoutDrum();
-    }
     if(Frame>=Release&&!bDrumReleasedDuringReload&&!bReloadCycleOnly)
     {
         bDrumReleasedDuringReload=true;
@@ -645,9 +848,19 @@ void AFPSGAMECharacter::UpdateDrumDropVisual()
                 : bAKMDrum ? FirstPersonCamera->GetRightVector()*12.f
                 : bMW19Drum ? FirstPersonCamera->GetForwardVector()*340.f+FirstPersonCamera->GetRightVector()*-110.f+FirstPersonCamera->GetUpVector()*75.f
                 : FirstPersonCamera->GetForwardVector()*140.0f+FirstPersonCamera->GetRightVector()*60.0f;
+            FTransform Released=LargeDrum->GetComponentTransform();
+            if (IsSaiga12KWeapon() && ActiveActionAnimation && AKMViewmodel)
+            {
+                FTransform AtImpact;
+                FVector IgnoredSpeed,IgnoredSpin;
+                const float Contact=Release/60.f;
+                if (RifleMagazineHandoff::Sample(*ActiveActionAnimation,*AKMViewmodel,LargeDrum->GetRelativeTransform(),
+                    *LargeDrum->GetStaticMesh(),Contact,Contact,WeaponStateDuration,AtImpact,IgnoredSpeed,IgnoredSpin,true))
+                    Released=AtImpact;
+            }
             if(AActor* Dropped = WeaponMagazineDrop::SpawnPhysicalMagazine(
                 GetWorld(), this, DroppedMagazines, LargeDrum->GetStaticMesh(),
-                LargeDrum->GetComponentTransform(), LargeDrum, false, 2.5f, WorldLin, WorldAng))
+                Released, LargeDrum, false, 2.5f, WorldLin, WorldAng))
             {
                 LastDroppedDrum=Dropped;LastDrumDropStart=Center;
                 ++DrumDropCount;UE_LOG(LogTemp,Display,TEXT("DRUM_DROP: released frame=%.2f count=%d"),Frame,DrumDropCount);

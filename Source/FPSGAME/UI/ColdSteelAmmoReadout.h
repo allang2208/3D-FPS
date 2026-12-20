@@ -3,6 +3,7 @@
 #include "Blueprint/UserWidget.h"
 #include "ColdSteelAmmoReadout.generated.h"
 
+class SColdSteelAmmoProgressBar;
 class UTextBlock;
 class UBorder;
 class UVerticalBox;
@@ -33,7 +34,8 @@ private:
     void UpdateStaffMagicIcon(FName Skill,const FString& RelativeIcon);
     void SetStaffVisible(bool Visible);
     void SetDualVisible(bool Visible);
-    void PresentDual(const class UPistolDualWieldComponent& Dual,const UColdSteelStatusModel& Model,bool InfiniteReserve);
+    void PresentDual(const FColdSteelItem& Main,const FColdSteelItem& Offhand,
+        const UColdSteelStatusModel& Model,const AFPSGAMECharacter* Character);
     void PresentStaffPistol(const FColdSteelItem& Staff,const class UPistolDualWieldComponent& Dual,const UColdSteelStatusModel& Model);
     void PresentOffhandPistol(const class UPistolDualWieldComponent& Dual,const UColdSteelStatusModel& Model);
     void PresentStaff(const FColdSteelItem& Staff,const UColdSteelStatusModel& Model,const AFPSGAMECharacter* Character,bool bHasOffhand);
@@ -91,7 +93,7 @@ private:
     TMap<const UTextBlock*,FLinearColor> CachedTextColors;
     FVector2D LastSlotPosition=FVector2D(MAX_flt,MAX_flt);
     bool bSlotAutoSizeSet=false;
-    TOptional<bool> LastDualVisible;
+    bool bTwoGunLayout=false;
     TOptional<bool> LastStaffVisible;
 
     void SetTextIfChanged(UTextBlock* Block,const FString& Value);
@@ -100,7 +102,7 @@ private:
     void SetModeBadge(const FString& Label,const FLinearColor& TextCol,const FLinearColor& BorderCol);
     void SetFireModeBadge(bool bOffhand,const FString& Label,bool bAutomatic,bool bEnergySemi=false);
     void SetCapacityReadout(const FString& Suffix);
-    void SetAmmoProgress(bool bShow,float Ratio,uint8 InAlertLevel,bool bReloading=false);
+    void SetAmmoProgress(bool bShow,float Ratio,uint8 InAlertLevel,bool bReloading=false,bool bOffhand=false);
     void SetCurrentLargeMode(bool bLarge);
     // Appended transient widgets for P0 Cold Steel frosted glass & hierarchy upgrade.
     UPROPERTY(Transient) TObjectPtr<class UBackgroundBlur> SurfaceBlur;
@@ -112,7 +114,8 @@ private:
     UPROPERTY(Transient) TObjectPtr<UTextBlock> ModeBadgeText;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> CapacityText;
     UPROPERTY(Transient) TObjectPtr<class USizeBox> AmmoBarSize;
-    UPROPERTY(Transient) TObjectPtr<class UNativeWidgetHost> AmmoBarHost;
+    UPROPERTY(Transient) TObjectPtr<class USizeBox> OffhandAmmoBarSize;
+    TWeakPtr<SColdSteelAmmoProgressBar> AmmoProgressBars[2];
     FString LastFireModeBadgeText;
     FLinearColor LastFireModeBadgeBorder=FLinearColor::Transparent;
     FString LastOffhandFireModeBadgeText;

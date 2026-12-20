@@ -62,7 +62,17 @@ bool UFPSPlayerBodyComponent::ConsumableStowsTacticalEffects(uint8 Rig) const
 
 bool UFPSPlayerBodyComponent::ResolveLaserSample(uint8 Rig,uint8 Part,uint32 Schema,FFPSBodyLaserSample& Out) const
 {
-    if(!Character.IsValid()||Character->IsLocallyControlled()||ServerClock()-DisplayState.PresentationSampledAt>.6f
+    // Joining clients can briefly have a bad server clock offset while the
+    // level loads. A continuous fresh stream may bridge that skew, never a
+    // lone stale frame. Keep all per-rig, instance and socket checks below.
+    const float SampleAge=ServerClock()-DisplayState.PresentationSampledAt;
+    if(SampleAge>.6f)
+    {
+        if(GetNetMode()!=NM_Client || DisplayState.Weapon!=TEXT("ue_saiga12k") || !GetWorld())return false;
+        const float LocalAge=GetWorld()->GetTimeSeconds()-LastPresentationReceivedAt;
+        if(LocalAge<0.f||LocalAge>.20f)return false;
+    }
+    if(!Character.IsValid()||Character->IsLocallyControlled()
         ||DisplayState.Action==EFPSBodyAction::Dead||DisplayState.Motion==EFPSBodyMotion::Vault
         ||ConsumableStowsTacticalEffects(Rig)||UVillageOilCarry::IsStowingEquipment(Character.Get())
         ||DisplayState.Motion==EFPSBodyMotion::Mantle||!MotionBindings.IsValidIndex(Rig))return false;

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S12K · 开火试听 01</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#131718;--ink:#f1f0e7;--secondary:#b1bab8;--stroke:#374142;--gold:#ffbf79;--ice:#7fdad4}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Microsoft YaHei",sans-serif;margin:0}
+main{width:min(960px,91vw);margin:6vh auto 4vh}
+header,.flex,.controls,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--stroke);padding-bottom:14px}
+small,.mono,time{font:13px/1.4 Consolas,monospace;letter-spacing:.06em;color:var(--secondary)}
+header span{color:var(--gold)}
+h1{font-size:clamp(27px,5vw,48px);margin:24px 0 5px;font-weight:550;letter-spacing:.015em}
+p{color:var(--secondary);margin:0 0 24px}
+button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{background:#202627;color:inherit;cursor:pointer;font:inherit;border:1px solid var(--stroke);border-radius:7px;padding:.48em 1em}
+a{color:var(--secondary);text-underline-offset:4px;font-size:14px}
+button:hover,a:hover{color:white;border-color:var(--secondary)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:5px}
+#play{background:var(--gold);color:#21190f;border:0;font-weight:650;min-width:144px}
+.controls{margin-bottom:19px}
+#status{color:var(--secondary);font-size:14px}
+.track{--t:var(--gold);background:#1d2324;border:1px solid var(--stroke);padding:21px 26px 19px;border-radius:13px;margin-top:15px}
+.track[data-id="Suppressed"]{--t:var(--ice)}
+.track[data-active=true],.track button:hover{border-color:var(--t)}
+h2{font-size:20px;font-weight:550;margin:0;display:flex;align-items:center;gap:16px}
+h2 span{font:20px Consolas,monospace;color:var(--t)}
+.wave{height:90px;position:relative;margin:15px 0}
+svg{width:100%;height:100%;overflow:visible;display:block}
+.wave path{fill:var(--t);opacity:.82}
+.wave input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.wave:focus-within{outline:1px solid var(--t)}
+.cursor{position:absolute;width:2px;inset:0 auto 0 0;background:white;pointer-events:none}
+.track button{font-size:14px;padding:8px 14px}
+.track button[aria-pressed=true]{border-color:var(--t);color:var(--t)}
+button.all{background:var(--t);color:#101718;font-weight:600}
+button.all[aria-pressed=true]{color:#101718}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+footer{margin-top:24px;padding-top:15px;border-top:1px solid var(--stroke)}
+label{font-size:14px;color:var(--secondary);cursor:pointer}
+input{accent-color:var(--gold)}
+@media(max-width:600px){main{margin-top:3vh}.track{padding:17px 14px}.track button{padding:8px 12px}p{font-size:14px}.wave{height:68px}#status{font-size:12px}}
+</style>
+<main>
+<header><span class="mono">S12K　/　01</span><small>48 kHz　·　24 bit　·　STEREO</small></header>
+<h1>开火音效试听</h1>
+<p>先听单发的起音和枪机回位，再听 220 毫秒间隔的四连发。两条保留相对音量，建议从小音量开始。</p>
+<div class="controls"><button id="play">▶　顺序试听</button><span id="status" role="status">普通开火　→　消音开火</span><label><input type="checkbox" id="loop"> 循环</label></div>
+<div id="tracks"></div>
+<footer><a href="S12K_R1_AB.wav">完整对照 WAV ↗</a><a href="S12K_R1_AB.mp3">便携版 MP3 ↗</a><small>R1　 /　候选音效，未接入游戏</small></footer>
+<audio id="player" preload="none"></audio>
+<noscript><audio controls src="S12K_R1_AB.mp3"></audio></noscript>
+</main>
+<script>
+const data=__WAVE_DATA__, $=s=>document.querySelector(s), audio=$('#player'), start=$('#play')
+let mode='AB',entry='', rows={}, pending=0
+const titles={Open:'普通开火',Suppressed:'消音开火'},types={Demo:'完整',Single:'单发',Burst:'四连发'}
+const fmt=t=>t.toFixed(2)+' s'
+for (const id of Object.keys(titles)){
+ const row=document.createElement('section')
+ row.className='track';row.dataset.id=id
+ const d=data[id]
+ row.innerHTML='<div class="flex"><h2><span>'+(id==='Open'?'01':'02')+'</span>'+titles[id]+'</h2><time></time></div>'+
+ '<div class="wave"><svg viewBox="0 0 800 90" preserveAspectRatio="none" aria-hidden="true"><path d="'+d.values.map((v,i)=>"M"+(i*2)+" "+(45-v)+"v"+2*v+"h1.48v-"+2*v+"Z").join('')+'"/></svg><div hidden class="cursor"></div><input type="range" aria-label="定位'+titles[id]+'" min="0" max="'+d.duration+'" step="0.005" value="0"></div>'+
+ '<div class="flex"><div class="tools">'+Object.entries(types).map(([k,t])=>'<button data-clip="'+k+'" class="'+(k==='Demo'?'all':'')+'">▶ '+t+'</button>').join('')+'</div><a href="S12K_'+id+'_Demo.wav">WAV ↗</a></div>'
+ $('#tracks').append(row);rows[id]=row
+ row.querySelector('time').textContent=fmt(d.duration)
+ for(const b of row.querySelectorAll('button'))b.onclick=()=>begin(id,b.dataset.clip)
+ row.querySelector('input').oninput=e=>{
+   const t=+e.target.value
+   if(mode===id && entry==='Demo')audio.currentTime=t
+   else begin(id,'Demo',t)
+ }
+}
+function begin(id,kind='',seek=0){
+ if(mode===id && entry===kind && !seek && audio.getAttribute('src') && !audio.ended){
+  if(!audio.paused)audio.pause();else audio.play();return
+ }
+ mode=id;entry=kind;pending=seek
+ audio.src=id==='AB'?'S12K_R1_AB.wav':'S12K_'+id+'_'+kind+'.wav'
+ audio.play().catch(e=>{if(e.name!=='AbortError')$('#status').textContent='请用下方链接打开音频'})
+}
+start.onclick=()=>begin('AB')
+$('#loop').onchange=e=>audio.loop=e.target.checked
+audio.onloadedmetadata=()=>{if(pending)audio.currentTime=pending;pending=0}
+function display(){
+ let t=audio.currentTime,playing=!audio.paused,id=mode==='AB'?(t<3.98?'Open':'Suppressed'):mode
+ if(mode==='AB' && id==='Suppressed')t-=3.98
+ if(entry==='Burst')t+=1.66
+ for(const [key,row] of Object.entries(rows)){
+  let active=key===id && !!audio.getAttribute('src') && !audio.ended
+  row.dataset.active=active
+  const len=data[key].duration, pos=Math.min(t,len), cursor=row.querySelector('.cursor')
+  cursor.hidden=!active;cursor.style.left=(100*pos/len)+'%'
+  row.querySelector('input').value=active?pos:0
+  row.querySelector('time').textContent=active?fmt(pos)+' / '+fmt(len):fmt(len)
+  for(const b of row.querySelectorAll('button')){
+   const current=active && b.dataset.clip===entry
+   b.setAttribute('aria-pressed',current)
+   b.textContent=(current&&playing?'Ⅱ ':'▶ ')+types[b.dataset.clip]
+  }
+ }
+ start.textContent=mode==='AB'&&playing?'Ⅱ　暂停对照':'▶　顺序试听'
+ if(audio.ended)$('#status').textContent='试听结束'
+ else if(audio.getAttribute('src'))$('#status').textContent=titles[id]+'　·　'+(playing?(t>=1.66?'四连发':'单发'):'已暂停')
+ if(playing)requestAnimationFrame(display)
+}
+audio.onplay=display;audio.onpause=display;audio.onended=display
+</script></html>

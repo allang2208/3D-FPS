@@ -51,7 +51,7 @@ FWeaponReloadStages WeaponReloadStages::ForWeapon(const FString& Definition, boo
         return {222.f/180.f, 222.f/180.f, 222.f/180.f};
     }
     if (Definition == TEXT("ue_g18")) return G18WeaponAssets::Contacts(Empty,Drum?3.f:2.f).Stages;
-    if (M4A1MW19Assets::SupportsDefinition(Definition))
+    if (M4A1MW19Assets::SupportsDefinition(Definition) || Definition == M16WeaponAssets::Definition)
     {
         if (Drum)
         {
@@ -63,7 +63,7 @@ FWeaponReloadStages WeaponReloadStages::ForWeapon(const FString& Definition, boo
             return {M4A1MW19Assets::ReloadEmptyInsert, M4A1MW19Assets::ReloadEmptyCycleBegin, M4A1MW19Assets::ReloadEmptyReady};
         return {M4A1MW19Assets::ReloadInsert, M4A1MW19Assets::ReloadInsert, M4A1MW19Assets::ReloadInsert};
     }
-    if (AKMMW19Assets::SupportsDefinition(Definition))
+    if (AKMMW19Assets::SupportsDefinition(Definition) || Definition == TEXT("ue_saiga12k"))
     {
         if (Drum)
         {
@@ -75,12 +75,15 @@ FWeaponReloadStages WeaponReloadStages::ForWeapon(const FString& Definition, boo
             return {AKMMW19Assets::ReloadEmptyInsert, AKMMW19Assets::ReloadEmptyCycleBegin, AKMMW19Assets::ReloadEmptyReady};
         return {AKMMW19Assets::ReloadInsert, AKMMW19Assets::ReloadInsert, AKMMW19Assets::ReloadInsert};
     }
-    if (Definition == TEXT("ue_akm") || Definition == TEXT("ue_saiga12k") || Definition == TEXT("ue_a762") || Definition == TEXT("ue_lmg201"))
+    if (Definition == TEXT("ue_akm") || Definition == TEXT("ue_a762") || Definition == TEXT("ue_lmg201"))
         return {220.f/120.f, 270.f/120.f, Empty ? 350.f/120.f : 220.f/120.f};
     if (Definition == TEXT("ue_qbz191"))
         return {76.f/60.f, 126.f/60.f, Empty ? 151.f/60.f : 76.f/60.f};
     if (Definition == TEXT("ue_ash12"))
-        return {ASH12WeaponAssets::MagazineInsert, 1.91f, Empty ? ASH12WeaponAssets::ChargeRelease : ASH12WeaponAssets::MagazineInsert};
+    {
+        if (Empty) return {116.f/60.f, 136.f/60.f, 169.f/60.f};
+        return {118.f/60.f, 118.f/60.f, 118.f/60.f};
+    }
     if (Definition==M249WeaponAssets::Definition)
         return {PKMLowpolyWeaponAssets::ReloadEventTime(4.35f,Empty),
             PKMLowpolyWeaponAssets::ReloadEventTime(5.1f,Empty), Empty?M249ReloadTiming::ChargeClosed:5.72f};
@@ -88,8 +91,6 @@ FWeaponReloadStages WeaponReloadStages::ForWeapon(const FString& Definition, boo
         return {PKMLowpolyWeaponAssets::ReloadEventTime(4.35f,Empty),
             PKMLowpolyWeaponAssets::ReloadEventTime(5.1f,Empty),
             PKMLowpolyWeaponAssets::ReloadEventTime(Empty ? 6.45f : 5.72f,Empty)};
-    if (Definition == TEXT("ue_m16a2") && Empty)
-        return {M16WeaponAssets::MagazineInsert, 111.f/60.f, M16WeaponAssets::ChargeRelease};
     const bool bM4OrHK416 = Definition == TEXT("ue_m4a1") || Definition == TEXT("ue_hk416");
     return {Empty ? 54.f/60.f : 76.f/60.f, 88.f/60.f,
         Empty ? (Drum ? 116.f/60.f : (bM4OrHK416 ? 116.f/60.f : 130.f/60.f)) : 76.f/60.f};

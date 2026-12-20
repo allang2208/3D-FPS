@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S12K　左侧座 · V8 / V9</title>
+<style>
+*{box-sizing:border-box}body{background:#111514;color:#ecece4;font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;margin:0}
+main{width:min(95vw,1950px);margin:2vh auto 0}header,nav,footer,.row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}header,footer{justify-content:space-between}
+h1{font-size:clamp(19px,2.3vw,33px);font-weight:600;letter-spacing:.02em;margin:0 0 2px}h1 span{color:#dcc8a2}
+button,a{font:inherit;background:#1b211f;color:inherit;padding:.45em .84em;border:1px solid #393e3b;cursor:pointer;text-decoration:none;border-radius:5px}button:hover,a:hover{background:#323b38}button[aria-pressed=true]{background:#e0c79a;color:#181c1b;border-color:#e0c79a}
+button:focus-visible,a:focus-visible,#stage:focus-within{outline:2px solid #e7c690;outline-offset:3px}
+#stage{position:relative;isolation:isolate;overflow:hidden;margin:2vh auto;width:min(100%,calc(69vh * 16 / 9));aspect-ratio:16/9;line-height:0;user-select:none;background:#1c2221}
+img{position:absolute;left:0;top:0;display:block;width:100%;height:100%;pointer-events:none;transform-origin:50% 50%}
+#layer{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#bar{position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:#f2dcad;pointer-events:none}
+#bar b{font:19px monospace;position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);padding:16px 7px;border-radius:25px;color:#15201a;background:#f2dcad}
+input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#tag{position:absolute;top:15px;left:16px;font:600 13px "Segoe UI";letter-spacing:.1em;color:#f6deb1;background:#0c100fe3;padding:7px 12px;border-radius:3px}
+[hidden]{display:none!important}footer{max-width:min(100%,calc(69vh * 16 / 9));margin:auto}
+p{color:#aab3ac;font-size:14px;margin:.75em 0}small{font-size:13px;color:#aab3ac}
+@media(max-width:850px){nav{padding-top:.75em}main{width:94vw}button,a{font-size:13px}#stage{margin-top:15px}footer{gap:1em}}
+</style>
+<main>
+<header><h1>S12K　<span>左侧座</span></h1><nav id="views"></nav></header>
+<article id="stage"><img id="after" alt="V9"><div id="layer"><img id="before" alt="V8"></div><div id="bar"><b>↔</b></div><span id="tag"></span><input aria-label="V8 画面占比" id="range" type="range" min="0" max="100" step=".1" value="0"></article>
+<footer>
+<div id="versions" class="row"><button data-set="100">V8 原版</button><button data-set="50">滑动对照</button><button data-set="0">V9 新版</button></div>
+<div class="row"><button id="zoom">完整画面</button><a id="raw" target="_blank">打开原图 ↗</a></div>
+<p id="intro"></p><small>Blender / Cycles　·　外观预览</small>
+</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),st=$('stage'),range=$('range')
+const sets=[
+ ['Inspect','第一人称检视',16/9,1.98,.517,.681],
+ ['Side','正侧面',2592/1120,1,.5,.5],
+ ['Close','斜下方',2592/1256,1,.5,.5],
+ ['Detail','机匣全貌',16/9,1.51,.55,.57],
+ ['Left','全枪左面',3840/1512,1,.5,.5]
+]
+let index=0,closeup=true
+function split(x){
+ const v=Number(x)
+ range.value=v;st.style.setProperty('--split',v+'%')
+ $('bar').hidden=v===0||v===100
+ $('tag').textContent=v===0?'V9':v===100?'V8':'V8  /  V9'
+ for(const b of $('versions').children)b.setAttribute('aria-pressed',Number(b.dataset.set)===(v>0&&v<100?50:v))
+ $('raw').href=v===100?$('before').src:$('after').src
+}
+function zoom(){
+ const [file,title,ar,k,x,y]=sets[index],f=closeup?k:1
+ for(const id of ['before','after'])$(id).style.transform='scale('+f+') translate('+((.5-x)*(f===1?0:100))+'%,'+((.5-y)*(f===1?0:100))+'%)'
+ $('zoom').textContent=closeup?'完整画面':'放大侧座'
+}
+function select(i){
+ index=i;const [file,title,ar,k]=sets[i]
+ st.style.aspectRatio=ar;st.style.width='min(100%, '+ar*69+'vh)'
+ const pair=['Inspect','Left','Detail'].includes(file)
+ $('layer').hidden=!pair;range.hidden=!pair;$('versions').hidden=!pair;$('zoom').hidden=k===1
+ $('after').src='S12K_'+file+'09.png'
+ if(pair)$('before').src='S12K_'+file+'08.png'
+ $('intro').textContent=pair?'在图上左右拖动，左侧为 V8，右侧为 V9。两版采用同一镜头和光照。':'V9 新版。对照弧面、中央凹口和两端轮廓。'
+ Array.from($('views').children).forEach((b,k)=>b.setAttribute('aria-pressed',i===k))
+ closeup=true;zoom();split(0)
+}
+sets.forEach((item,i)=>{let b=document.createElement('button');b.textContent=item[1];b.onclick=()=>select(i);$('views').appendChild(b)})
+for(const b of $('versions').children)b.onclick=()=>split(b.dataset.set)
+range.oninput=()=>split(range.value)
+$('zoom').onclick=()=>{closeup=!closeup;zoom()}
+select(0)
+</script>
+</html>

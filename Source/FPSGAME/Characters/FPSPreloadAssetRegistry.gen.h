@@ -9,7 +9,7 @@
 
 namespace FPSPreloadRegistry
 {
-    inline constexpr int32 PathCount = 366;
+    inline constexpr int32 PathCount = 367;
     inline const TCHAR* const Paths[] = {
         TEXT("/Game/Audio/MeleeBlock20260927/S_MeleeBlock_01"),
         TEXT("/Game/Audio/MeleeBlock20260927/S_MeleeBlock_02"),
@@ -80,9 +80,9 @@ namespace FPSPreloadRegistry
         TEXT("/Game/Weapons/AKMIntegration/WalnutFab/SK_AKM_MannyNative"),
         TEXT("/Game/Weapons/AKMReplacement/Rendering/SK_AKM_Replacement_Game"),
         TEXT("/Game/Weapons/AKMReplacement/SK_AKM_Replacement"),
-        TEXT("/Game/Weapons/ASH12/Audio20260919/S_ASH12_Fire"),
         TEXT("/Game/Weapons/ASH12/CheekRest20260919/SM_ASH12_CheekRest"),
         TEXT("/Game/Weapons/ASH12/MagazineFinish20260919/SM_ASH12_ExtMag30_Finish"),
+        TEXT("/Game/Weapons/ASH12/Oden_R1/Shots/S_Oden_Fire_01"),
         TEXT("/Game/Weapons/ASH12/Surface20260919/DA_ASH12_WetMaterials"),
         TEXT("/Game/Weapons/ASH12/Surface20260919/SK_ASH12_Surface"),
         TEXT("/Game/Weapons/ASH12/TacticalBrake20260920/SM_ASH12_TacticalBrake"),
@@ -309,7 +309,8 @@ namespace FPSPreloadRegistry
         TEXT("/Game/Weapons/Saiga12K/Detail20261018/SK_Saiga12K_Manny"),
         TEXT("/Game/Weapons/Saiga12K/Detail20261018/SM_Saiga12K_Ext12"),
         TEXT("/Game/Weapons/Saiga12K/Drum20261018/SM_Saiga12K_Drum20"),
-        TEXT("/Game/Weapons/Saiga12K/GameDevAudio20261018/S_Saiga12K_Fire"),
+        TEXT("/Game/Weapons/Saiga12K/Shots_R1/S_S12K_Open_01"),
+        TEXT("/Game/Weapons/Saiga12K/Shots_R1/S_S12K_Suppressed_01"),
         TEXT("/Game/Weapons/Saiga12K/SpecialStock20261018/SM_Saiga12K_SpecialStock"),
         TEXT("/Game/Weapons/ScopeOptics20260927/M_ScopeAwareLaserBeam"),
         TEXT("/Game/Weapons/ScopeOptics20260927/M_ScopeAwareLaserDot"),

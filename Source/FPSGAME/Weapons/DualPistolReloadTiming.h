@@ -12,9 +12,12 @@ namespace DualPistolReloadTiming
         {0.f,0.f,1.f}, {.19f,.11f,.45f}, {.29f,.33f,2.f},
         {.36f,.41f,.45f}, {.52f,.46f,.5f}, {.72f,.72f,1.f}
     };
+    // The V6 opening already has a fast wrist snap at source frame 14.
+    // Give that arc more time, recover on the settle, then return to the
+    // unmodified clock before the first eject, insert or reload transaction.
     inline constexpr FKey Revolver[] = {
-        {0.f,0.f,1.f}, {.22f,.14f,.5f}, {.32f,.34f,2.f},
-        {.40f,.48f,.5f}, {.54f,.55f,.5f}, {.76f,.76f,1.f}
+        {0.f,0.f,1.f}, {.145f,.168f,.96f}, {.248f,.240f,.61f},
+        {.352f,.312f,.96f}, {.48f,.48f,1.f}, {.60f,.60f,1.f}
     };
     inline TConstArrayView<FKey> Keys(bool bRevolver)
     { return bRevolver ? MakeArrayView(Revolver) : MakeArrayView(Pistol); }

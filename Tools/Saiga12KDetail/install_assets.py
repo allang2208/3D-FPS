@@ -126,5 +126,9 @@ for key,row in C['assets'].items():
     L.set_material_instance_scalar_parameter_value(mi,'Roughness',.36);overrides['Roughness']=.36
    L.update_material_instance(mi);save(mi);R['materials'][name]={'path':mi.get_path_name(),'parent':src.get_path_name(),'scalars':overrides,'preserves_authored_structure_normal':True};record()
   slot.material_interface=mi;slots[i]=slot
- mesh.set_editor_property('static_materials',slots);save(mesh);R['bindings'][key]={str(s.material_slot_name):s.material_interface.get_path_name() for s in mesh.static_materials if s.material_interface};record()
+ mesh.set_editor_property('static_materials',slots)
+ if key=='eoth_holographic':
+  import runpy
+  runpy.run_path(str(P/'Tools/Weapons/S12K_ASH12_ViewLOD_20261220/reimport_eoth.py'))['apply'](mesh,O/'Receipts/EOTH_LOD')
+ save(mesh);R['bindings'][key]={str(s.material_slot_name):s.material_interface.get_path_name() for s in mesh.static_materials if s.material_interface};record()
 R['complete']=True;record();print('SAIGA_SURFACE_ALL_ASSETS_SAVED',len(R['bindings']),flush=True)

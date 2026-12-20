@@ -13,11 +13,10 @@ namespace RifleHipFraming
 bool Supports(const FString& Definition)
 {
     // Explicit scope: do not change either machine gun, including their grip families.
-    // MW19 rifles (ue_m4a1, ue_hk416, ue_qbz191, ue_akm, ue_a762) are authored directly in exact (0,0,0) camera space.
+    // MW19 rifles (ue_m4a1, ue_hk416, ue_qbz191, ue_akm, ue_a762, ue_saiga12k) are authored directly in exact (0,0,0) camera space.
     return (Definition == TEXT("ue_super90") || Definition == TEXT("ue_m870"))
-        || Definition == TEXT("ue_m16a2") || Definition == TEXT("ue_ash12")
         || Definition == TEXT("ue_svd")
-        || Definition == TEXT("ue_svch") || Definition == TEXT("ue_m24") || Definition == TEXT("ue_saiga12k");
+        || Definition == TEXT("ue_svch") || Definition == TEXT("ue_m24");
 }
 
 FVector PresentationOffset(const FString& Definition)
@@ -31,8 +30,8 @@ FVector PresentationOffset(const FString& Definition)
     if (Definition == TEXT("ue_m870")) return FVector(-1.900510f, 1.680418f, 9.498009f);
     if (Definition == M24WeaponAssets::Definition) return M24WeaponAssets::HipPresentationOffset;
     float Forward = 0.f;
-    if (Definition == TEXT("ue_qbz191") || Definition == TEXT("ue_m16a2")) Forward = 5.f;
-    else if (Definition == TEXT("ue_akm") || Definition == TEXT("ue_a762") || Definition == TEXT("ue_saiga12k")) Forward = 9.f;
+    if (Definition == TEXT("ue_qbz191")) Forward = 5.f;
+    else if (Definition == TEXT("ue_akm") || Definition == TEXT("ue_a762")) Forward = 9.f;
     else if (Definition == TEXT("ue_ash12")) Forward = 8.f;
     else if (Definition == TEXT("ue_svd")) Forward = 10.f;
     // The SVCh is 1.073 m long with its butt 34 cm behind the grip, so it needs

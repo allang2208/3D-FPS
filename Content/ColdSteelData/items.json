@@ -4087,7 +4087,7 @@
     "icon": "Icons/ue_ash12.png",
     "ue_icon": "Icons/ue_ash12.png",
     "id": "ue_ash12",
-    "fire_sound": "/Game/Weapons/ASH12/Audio20260919/S_ASH12_Fire.S_ASH12_Fire",
+    "fire_sound": "/Game/Weapons/ASH12/Oden_R1/Shots/S_Oden_Fire_01.S_Oden_Fire_01",
     "isTwoHanded": true,
     "name": "ASH-12",
     "stack_max": 1,
@@ -6245,7 +6245,7 @@
   },
   "ue_saiga12k": {
     "id": "ue_saiga12k",
-    "fire_sound": "/Game/Weapons/Saiga12K/GameDevAudio20261018/S_Saiga12K_Fire.S_Saiga12K_Fire",
+    "fire_sound": "/Game/Weapons/Saiga12K/Shots_R1/S_S12K_Open_01.S_S12K_Open_01",
     "name": "Saiga 12K",
     "category": "weapon",
     "type": "武器",

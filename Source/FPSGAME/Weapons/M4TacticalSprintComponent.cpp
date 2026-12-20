@@ -1,6 +1,10 @@
 #include "M4TacticalSprintComponent.h"
+#include "ASH12Oden.h"
+#include "M16MW19.h"
+#include "ASH12SprintLift.h"
 #include "M4A1MW19Assets.h"
 #include "AKMMW19Assets.h"
+#include "Saiga12KWeaponAssets.h"
 #include "HK416WeaponAssets.h"
 #include "LMG201Attachments.h"
 #include "LMG201WeaponAssets.h"
@@ -33,13 +37,22 @@ void UM4TacticalSprintComponent::Configure(ERifleSprintWeapon Weapon)
     const auto* Character=Cast<AFPSGAMECharacter>(GetOwner());
     const bool bMW19 = Character && Character->UsesMW19RifleMotion();
     const bool bMW19AKM = Character && Character->UsesMW19AKMMotion();
-    const FString MW19Prefix = bMW19
+    const TCHAR* OdenFamily = Character && Character->UsesOdenMotion() ? ASH12Oden::Family(Character->AKMViewmodel) : nullptr;
+    const FString M16Group = Character && Character->UsesM16Motion()
+        ? M16MW19::Group(Character->AppliedWeaponVisualParts) : FString();
+    const FString SaigaGroup = Character && Character->IsSaiga12KWeapon()
+        ? Saiga12KWeaponAssets::Grip(Character->AppliedWeaponVisualParts.FindRef(TEXT("underbarrel"))) : FString();
+    const FString MW19Prefix = !SaigaGroup.IsEmpty() ? FString(Saiga12KWeaponAssets::MotionRoot)+SaigaGroup+TEXT("/")
+        : !M16Group.IsEmpty() ? FString::Printf(TEXT("%s/%s/"),M16MW19::Root,*M16Group) : OdenFamily ? FString::Printf(TEXT("%s/%s/"),ASH12Oden::Root,OdenFamily) : bMW19
         ? FString::Printf(TEXT("%s/%s/"),
             bMW19AKM ? AKMMW19Assets::Root : M4A1MW19Assets::Root,
             bMW19AKM ? AKMMW19Assets::FamilyFolder(Character->ActiveInventoryWeaponDefinition) : M4A1MW19Assets::FamilyFolder(Character->ActiveInventoryWeaponDefinition))
         : FString();
     const bool bHadMW19 = !Clips.IsEmpty() && Clips[0] && (Clips[0]->GetPathName().StartsWith(TEXT("/Game/Weapons/M4A1_MW19_R8/"))
-        || Clips[0]->GetPathName().StartsWith(TEXT("/Game/Weapons/AKM_MW19_R1/")));
+        || Clips[0]->GetPathName().StartsWith(TEXT("/Game/Weapons/AKM_MW19_R1/"))
+        || Clips[0]->GetPathName().StartsWith(Saiga12KWeaponAssets::MotionRoot)
+        || Clips[0]->GetPathName().StartsWith(M16MW19::Root)
+        || Clips[0]->GetPathName().StartsWith(ASH12Oden::Root));
     const bool bMW19FamilyChanged = bMW19 != bHadMW19 || (bMW19 && (Clips.IsEmpty() || !Clips[0] || !Clips[0]->GetPathName().StartsWith(MW19Prefix)));
     const bool bHK416=Character&&Character->IsHK416Weapon();
     const bool bHadHK416=!Clips.IsEmpty()&&Clips[0]&&Clips[0]->GetPathName().StartsWith(TEXT("/Game/Weapons/HK416/"));
@@ -62,7 +75,9 @@ void UM4TacticalSprintComponent::Configure(ERifleSprintWeapon Weapon)
         const FString& Def = Character->ActiveInventoryWeaponDefinition;
         auto MW19Anim = [&](const TCHAR* Clip) -> UAnimSequence*
         {
-            const FString Path = bMW19AKM ? AKMMW19Assets::AnimationPath(Def, Clip) : M4A1MW19Assets::AnimationPath(Def, Clip);
+            if (Def == Saiga12KWeaponAssets::Definition)
+                return LoadObject<UAnimSequence>(nullptr, *Saiga12KWeaponAssets::AnimationPath(Clip,SaigaGroup));
+            const FString Path = !M16Group.IsEmpty() ? M16MW19::Path(M16Group,Clip) : OdenFamily ? ASH12Oden::Path(OdenFamily,Clip) : bMW19AKM ? AKMMW19Assets::AnimationPath(Def, Clip) : M4A1MW19Assets::AnimationPath(Def, Clip);
             return LoadObject<UAnimSequence>(nullptr, *Path);
         };
         UAnimSequence* InClip = MW19Anim(TEXT("sprint_in"));
@@ -281,7 +296,10 @@ void UM4TacticalSprintComponent::Advance(float DeltaSeconds, bool bWeaponReady,
         const float OutLen = FMath::Max(0.05f, OutClip->GetPlayLength());
         const float SuperLoopLen = SuperLoop ? FMath::Max(0.05f, SuperLoop->GetPlayLength()) : 2.f;
         const float SuperOutLen = SuperOut ? FMath::Max(0.05f, SuperOut->GetPlayLength()) : 0.8f;
-        constexpr float SuperRaiseDur = 0.30f;
+        const auto* RifleOwner = Cast<AFPSGAMECharacter>(GetOwner());
+        const bool bSaigaLift = RifleOwner && RifleOwner->IsSaiga12KWeapon() && bHasSuperClips;
+        const bool bStagedLift = bSaigaLift || ((CurrentWeapon == ERifleSprintWeapon::ASH12 || CurrentWeapon == ERifleSprintWeapon::M16) && bHasSuperClips);
+        const float SuperRaiseDur = bStagedLift ? ASH12SprintLift::Duration : 0.30f;
         // Slower, weightier natural tactical cadence (aligned to camera bob & left-arm pendulum):
         //   SprintLoop (~1.50 Hz) & SuperLoop (~1.40 Hz = 0.71s/cycle, down from frantic 2.16 Hz!)
         const float SprintLoopRate = FMath::Lerp(0.70f, 0.82f, StrideWeight);
@@ -410,6 +428,26 @@ void UM4TacticalSprintComponent::Advance(float DeltaSeconds, bool bWeaponReady,
             break;
 
         case EMW19SprintState::SuperRaise:
+            // Reverse the exact in-flight hand-open path when the player lets go mid-lift.
+            // Keep the two loop clocks in place so a new press starts from this same pose.
+            if (bSaigaLift && !bEntering)
+            {
+                MW19StateTime=FMath::Max(0.f,MW19StateTime-Dt*(bWeaponActionExit ? 2.6f : 1.48f));
+                SuperBlend=MW19StateTime/SuperRaiseDur;
+                if (MW19StateTime<=UE_SMALL_NUMBER)
+                    BeginSprintOut(LoopClip,MW19LoopTime,0.f,.12f);
+                break;
+            }
+            if (bStagedLift && (!bEntering || Progress < 1.f))
+            {
+                // Fade the actual two-input pose, never replace it with either
+                // loop on the first frame of an interrupted lift. If sprint is
+                // immediately resumed, pick up the same pose before advancing.
+                const float Fade = bEntering ? .14f : (bWeaponActionExit ? .16f : .26f);
+                Progress = FMath::Clamp(Progress + (bEntering ? Dt : -Dt) / Fade, 0.f, 1.f);
+                if (!bEntering && Progress <= UE_SMALL_NUMBER) Reset();
+                break;
+            }
             if (!bEntering)
             {
                 if (MW19StateTime < SuperRaiseDur * 0.45f || !SuperOut)
@@ -420,7 +458,7 @@ void UM4TacticalSprintComponent::Advance(float DeltaSeconds, bool bWeaponReady,
                 break;
             }
             MW19StateTime += Dt;
-            MW19LoopTime = FMath::Fmod(MW19LoopTime + Dt * SprintLoopRate * 0.5f, LoopLen);
+            MW19LoopTime = FMath::Fmod(MW19LoopTime + Dt * SprintLoopRate * (bStagedLift ? 1.f : .5f), LoopLen);
             MW19SuperLoopTime = FMath::Fmod(MW19SuperLoopTime + Dt * SuperLoopRate, SuperLoopLen);
             MW19CamPhase += Dt * SuperLoopRate * (8.f * PI / SuperLoopLen);
             SuperBlend = FMath::Clamp(MW19StateTime / SuperRaiseDur, 0.f, 1.f);
@@ -478,6 +516,22 @@ void UM4TacticalSprintComponent::Advance(float DeltaSeconds, bool bWeaponReady,
             break;
 
         case EMW19SprintState::SuperOut:
+            if (bSaigaLift && bEntering && SuperLoop)
+            {
+                // Recapture the running pose along the same groove, even at partial finger contact.
+                MW19StateTime=FMath::Max(0.f,MW19StateTime-Dt*1.55f);
+                Progress=FMath::Clamp(1.f-MW19StateTime/SuperOutLen,0.f,1.f);
+                if (MW19StateTime<=UE_SMALL_NUMBER)
+                {
+                    MW19FromClip=SuperOut;
+                    MW19FromTime=MW19CrossfadeAge=0.f;
+                    MW19CrossfadeDur=.10f;
+                    MW19State=EMW19SprintState::SuperLoop;
+                    bMW19SuperSprint=true;
+                    SuperBlend=1.f;
+                }
+                break;
+            }
             if (bEntering && SuperLoop)
             {
                 MW19FromClip = SuperOut;
@@ -537,7 +591,35 @@ void UM4TacticalSprintComponent::Apply(UFPSGunplayAnimInstance& Animation) const
         case EMW19SprintState::SuperRaise:
             if (bHasSuperClips)
             {
-                // Single clean grip-space crossfade from sprint_loop -> super_sprint_loop (hand_r locked at 0.00 cm!).
+                const auto* RifleOwner=Cast<AFPSGAMECharacter>(GetOwner());
+                if (CurrentWeapon == ERifleSprintWeapon::ASH12 || CurrentWeapon == ERifleSprintWeapon::M16
+                    || (RifleOwner && RifleOwner->IsSaiga12KWeapon()))
+                {
+                    // Carry -> authored receiver-specific raise -> phase-locked M4/HK416 swing.
+                    // The shared middle sample is identical when the two evaluators exchange roles.
+                    const float T=MW19StateTime;
+                    UAnimSequence* Raise=SuperSprintClips[0].Get();
+                    const float At=FMath::Min(Raise->GetPlayLength(), T*ASH12SprintLift::SourceRate);
+                    Animation.SprintAlpha=FMath::SmoothStep(0.f,1.f,Progress);
+                    if (T < ASH12SprintLift::CarryEnd)
+                    {
+                        Animation.SprintClip=Clip(1);
+                        Animation.SprintTime=MW19LoopTime;
+                        Animation.SprintLoopClip=Raise;
+                        Animation.SprintLoopTime=At;
+                        Animation.SprintLoopAlpha=FMath::SmoothStep(0.f,ASH12SprintLift::CarryEnd,T);
+                    }
+                    else
+                    {
+                        Animation.SprintClip=Raise;
+                        Animation.SprintTime=At;
+                        Animation.SprintLoopClip=SuperSprintClips[1];
+                        Animation.SprintLoopTime=MW19SuperLoopTime;
+                        Animation.SprintLoopAlpha=FMath::SmoothStep(ASH12SprintLift::LoopStart,ASH12SprintLift::Duration,T);
+                    }
+                    return;
+                }
+                // Existing phase-locked crossfade for the other MW19 rifles.
                 Animation.SprintClip = Clip(1);
                 Animation.SprintTime = MW19LoopTime;
                 Animation.SprintAlpha = 1.f;

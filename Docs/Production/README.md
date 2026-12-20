@@ -1,5 +1,7 @@
 # FPSGAME 制作目录与功能索引
 
+[手雷、ASH-12、M16A2、双左轮和 S12K 的制作、恢复与发布](../Publication/WeaponThreadCloseout_20261220/README.md) · [交付包散列](../Publication/WeaponThreadCloseout_20261220/packages.json) · [归档明细与原位恢复](F:/FPSGAMEData/ArtProduction/WeaponThreadCloseout_20261220/retired.json)。S12K 全景红点为 RD-01 Game R3，独立镜座和镜体原包在 [Before](F:/FPSGAMEData/ArtProduction/PanoramicRedDot_20261220/S12K_Game_R3/Before/Content/Weapons/Saiga12K/Detail20261018/Attachments/)。
+
 [战术导轨 R3、人体工学握把与五款原厂枪身 LOD](../Publication/TacticalRelease_20261220/README.md) · [资产明细](../../Tools/Weapons/TacticalCloseout_20261220/资产明细.csv) · [装配规范](../../skills/_shared/ue5-weapon-workflow/references/tactical-devices.md)（2026-12-20，含双挂转单挂、联机表现、脚本与恢复边界）。
 
 [村庄守备、工坊与丘陵采石发布记录](../Publication/DefenseHarvestGit_20261220/README.md) · [Direct3D-V3 1.1 单图与多视图工坊](../../Tools/Direct3DPipeline/README.md) · [网格与联机排查](../../Tools/Production/DefenseHarvestCloseout/README.md)

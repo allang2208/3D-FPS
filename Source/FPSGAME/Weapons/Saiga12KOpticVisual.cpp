@@ -33,6 +33,7 @@ void AFPSGAMECharacter::SetSaiga12KOptic(const FString& Variant)
         if(!Part)Part=NewObject<UStaticMeshComponent>(this);
         Part->EmptyOverrideMaterials();Part->SetStaticMesh(PartMesh);
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetCastShadow(false);Part->bReceivesDecals=false;
+        Part->SetVisibleInRayTracing(false);Part->bAffectDistanceFieldLighting=false;Part->bAffectDynamicIndirectLighting=false;
         Part->SetOnlyOwnerSee(AKMViewmodel->bOnlyOwnerSee);Part->SetFirstPersonPrimitiveType(AKMViewmodel->FirstPersonPrimitiveType);
         if(!Part->IsRegistered()){Part->SetupAttachment(Parent,Socket);Part->RegisterComponent();}
         else Part->AttachToComponent(Parent,FAttachmentTransformRules::KeepRelativeTransform,Socket);

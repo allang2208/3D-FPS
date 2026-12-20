@@ -416,7 +416,24 @@ void UFPSPlayerBodyComponent::SetAuthoritativeState(const FFPSBodyState& State)
     bExternalAuthorityState=true;ReplicatedState=State;DisplayState=State;
 }
 void UFPSPlayerBodyComponent::OnRep_BodyState()
-{if(Character.IsValid()&&!Character->IsLocallyControlled())DisplayState=ReplicatedState;}
+{
+    if(!Character.IsValid()||Character->IsLocallyControlled())return;
+    // On simulated clients the authority-side receipt timestamp is otherwise
+    // unused. Retain a local receipt only for an advancing, continuous S12K laser
+    // stream. The first state after joining or swapping gear cannot renew it.
+    if(GetNetMode()==NM_Client)
+    {
+        const bool bSameStream=ReplicatedState.Weapon==TEXT("ue_saiga12k")
+            &&DisplayState.Weapon==ReplicatedState.Weapon
+            &&!ReplicatedState.WeaponInstance.IsEmpty()
+            &&DisplayState.WeaponInstance==ReplicatedState.WeaponInstance
+            &&!ReplicatedState.Lasers.IsEmpty()&&!DisplayState.Lasers.IsEmpty();
+        const float Step=ReplicatedState.PresentationSampledAt-DisplayState.PresentationSampledAt;
+        if(!bSameStream||Step<0.f||Step>.25f)LastPresentationReceivedAt=-100.f;
+        else if(Step>0.f)LastPresentationReceivedAt=GetWorld()->GetTimeSeconds();
+    }
+    DisplayState=ReplicatedState;
+}
 void UFPSPlayerBodyComponent::BeginWorkstationIdle(AActor* View)
 {
     if(!View||!Character.IsValid()||!Character->IsLocallyControlled())return;

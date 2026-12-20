@@ -19,6 +19,7 @@ UStaticMeshComponent* Saiga12KAttachments::Configure(AActor* Owner,USkeletalMesh
    else Part->AttachToComponent(Host,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));
    Part->EmptyOverrideMaterials();Part->SetStaticMesh(Mesh);Part->SetRelativeTransform(Mount);
    Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetCastShadow(false);Part->bReceivesDecals=false;
+   Part->SetVisibleInRayTracing(false);Part->bAffectDistanceFieldLighting=false;Part->bAffectDynamicIndirectLighting=false;
    Part->SetOnlyOwnerSee(Host->bOnlyOwnerSee);Part->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);
   }
   else Enabled=false;

@@ -6,6 +6,20 @@ namespace DanWesson715WeaponAssets
     inline constexpr const TCHAR* Definition = TEXT("ue_dan_wesson715");
     inline constexpr const TCHAR* MeshPath = TEXT("/Game/Weapons/DanWesson715/Chrome20260914/SK_DW715_Manny.SK_DW715_Manny");
     inline constexpr const TCHAR* WetMaterialsPath = TEXT("/Game/Weapons/DanWesson715/AccessoryPolymer20260914/DA_DW715_WetMaterials.DA_DW715_WetMaterials");
+    inline constexpr float HammerSeconds = .080f;
+    inline constexpr const TCHAR* BasiliskClips[] = {
+        TEXT("draw_first"), TEXT("draw"), TEXT("holster"), TEXT("charge_hip"), TEXT("charge_ads"),
+        TEXT("melee_miss_01"), TEXT("melee_hit_01"), TEXT("melee_miss_02"), TEXT("melee_hit_02"), TEXT("melee_miss_03"), TEXT("melee_hit_03")};
+    inline constexpr const TCHAR* BasiliskSounds[] = {
+        TEXT("FirstRaise"), TEXT("FirstClose"), TEXT("Draw"), TEXT("Holster"), TEXT("Hammer"), TEXT("SingleSeat")};
+    inline FString BasiliskAnimation(const TCHAR* Name)
+    {
+        return FString::Printf(TEXT("/Game/Weapons/DanWesson715/BasiliskR2/Animations/A_DW715_%s.A_DW715_%s"),Name,Name);
+    }
+    inline FString BasiliskSound(const TCHAR* Name)
+    {
+        return FString::Printf(TEXT("/Game/Weapons/DanWesson715/BasiliskR2/Audio/S_DW715_%s.S_DW715_%s"),Name,Name);
+    }
     inline constexpr float ViewmodelBoundsScale = 5.f;
     inline FString AttachmentPath(const FString& Part)
     {

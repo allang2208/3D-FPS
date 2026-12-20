@@ -22,9 +22,13 @@ def lods():
         factory.set_editor_property('data_asset_class',u.SkeletalMeshLODSettings)
         data=A.create_asset(n,dst,u.SkeletalMeshLODSettings,factory)
     levels=[]
-    for screen,ratio in ((1.,1.),(.18,.43),(.08,.175),(.03,.066)):
+    for screen,ratio in ((1.,1.),(.18,.30),(.08,.108),(.03,.036)):
         group=u.SkeletalMeshLODGroupSettings()
         group.set_editor_property('screen_size',u.PerPlatformFloat(default=screen))
+        if len(levels)==1:
+            # Keep the thin nose and stock lettering on the first reduced mesh.
+            group.set_editor_property('sections_to_prioritize',[13,14,15])
+            group.set_editor_property('weight_of_prioritization',4.0)
         reduce=group.get_editor_property('reduction_settings')
         for k,v in {'base_lod':0,'num_of_triangles_percentage':ratio,'num_of_vert_percentage':1.,'max_bones_per_vertex':8,'enforce_bone_boundaries':True,'merge_coincident_vert_bones':False,'recalc_normals':False,'welding_threshold':0.,'remap_morph_targets':True}.items():
             reduce.set_editor_property(k,v)

@@ -6557,7 +6557,7 @@
         "camera_shake": 85,
         "fire_interval": 0.08,
         "burst_count": 3,
-        "burst_delay": 0.18,
+        "burst_delay": 0.16,
         "reload_time": 2.35,
         "empty_reload_time": 2.95,
         "damage": 34,
@@ -6567,7 +6567,7 @@
       "traits": [
         {
           "icon": "special",
-          "text": "三连发：一次扣扳机送出 3 发，组内间隔 80 ms，组间隔 180 ms"
+          "text": "三连发：一次扣扳机送出 3 发，组内间隔 80 ms，组间隔 160 ms"
         },
         {
           "icon": "mechanic",

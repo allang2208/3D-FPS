@@ -10,6 +10,8 @@ description: 开发和维护 UE5 枪械与近战武器，包括双手剑、轻�
 
 ### 导轨与战术挂件 · R3 一体式夹爪
 
+- 新镜体替换、镜座重建、开镜挂点与观察端分级见[瞄具与镜座](references/cross-weapon-optics.md)。甩匣交接见[物理弹匣](references/dropped-magazines-and-4k-drum-pbr.md)，左轮合轮及弹壳声见[左轮机构](references/revolver-mechanical-binding.md)。
+
 枪身换装、两款镭射、手电、单双挂迁移、前握把或联机落点，先读[导轨与战术挂件 R3](references/tactical-devices.md)，再按需要读[配件标准](references/attachment-standard.md)。保留受控枪身与现有动作时钟。
 
 ### 手枪换弹、双持和联机表现

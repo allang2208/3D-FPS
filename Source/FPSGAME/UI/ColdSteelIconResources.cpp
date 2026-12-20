@@ -528,7 +528,7 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                     if(!Grip.IsEmpty())
                     {
                         Add(Saiga12KAttachments::MeshPath(Grip),true);
-                        Add(Saiga12KAttachments::ProfilePath(FName(Grip==TEXT("tactical_vertical")?TEXT("vertical"):*Grip)),true);
+                        Add(Saiga12KWeaponAssets::AnimationPath(TEXT("idle"),Grip),true);
                     }
                 }
                 else if(Part.Key==TEXT("magazine")&&Key==Saiga12KMagazineAssets::Part)Add(Saiga12KMagazineAssets::MeshPath,true);

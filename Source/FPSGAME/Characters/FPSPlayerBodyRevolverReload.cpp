@@ -2,7 +2,7 @@
 #include "FPSBodyWeaponMeshComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "../Weapons/DanWesson715WeaponAssets.h"
-#include "Components/BoxComponent.h"
+#include "../Weapons/RevolverCaseSubsystem.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
@@ -26,13 +26,16 @@ void UFPSPlayerBodyComponent::PrepareRevolverReload(FFPSBodyMotionBinding& Bindi
 {
     using namespace FPSBodyRevolver;
     auto* Weapon=Binding.Mesh.Get();
-    if(!Weapon||!Binding.Definition.bGunRevolver)return;
+    // The server validates the replicated chambers and cartridge soft paths.
+    // Visible loader props and cosmetic case physics only belong to viewers.
+    if(GetNetMode()==NM_DedicatedServer||!Weapon||!Binding.Definition.bGunRevolver)return;
     auto& Reload=Binding.Revolver;
     const auto& Skeleton=Weapon->GetSkeletalMeshAsset()->GetRefSkeleton();
     Reload.Cylinder=Skeleton.FindBoneIndex(TEXT("WPN_Cylinder"));
     const int32 HandBone=Skeleton.FindBoneIndex(Binding.Definition.GripBone);
     if(Reload.Cylinder==INDEX_NONE||HandBone==INDEX_NONE||Binding.NativeWeaponRoot==INDEX_NONE)return;
     const bool RSH=Binding.Definition.GunDefinition==TEXT("ue_rsh12");
+    if(auto* Cases=GetWorld()->GetSubsystem<URevolverCaseSubsystem>())Cases->Prime(RSH);
     const int32 Capacity=RSH?5:6;
     const FString Prefix=FString::Printf(TEXT("/Game/Weapons/DualRevolverReload20261022/SM_%s_%s_"),
         RSH?TEXT("RSH12"):TEXT("DW715"),Binding.Definition.AttachHand?TEXT("l"):TEXT("r"));
@@ -48,7 +51,9 @@ void UFPSPlayerBodyComponent::PrepareRevolverReload(FFPSBodyMotionBinding& Bindi
         Part->ComponentTags.Add(TEXT("FPSRevolverReloadProp"));
         GetOwner()->AddInstanceComponent(Part);Part->SetStaticMesh(Asset);Part->SetupAttachment(Weapon);
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->bReceivesDecals=false;
+        Part->bAffectDistanceFieldLighting=false;Part->bAffectDynamicIndirectLighting=false;
         FPSBodyEquipment::ApplyOwnerVisibilityFlags(Part,false,!IsThirdPersonViewEnabled());
+        Part->SetVisibleInRayTracing(false);
         Part->SetVisibility(false);Part->SetHiddenInGame(true);Part->RegisterComponent();
         WorldParts.Add(Part);WorldEquipmentHands.Add(Part,Binding.Definition.AttachHand);
         return Part;
@@ -205,24 +210,8 @@ void UFPSPlayerBodyComponent::UpdateRevolverReload(FFPSBodyMotionBinding& Bindin
 
 void UFPSPlayerBodyComponent::DropRevolverCase(UStaticMesh* Geometry,const FTransform& Frame,const FVector& Direction)
 {
-    if(!Geometry)return;
-    DroppedRevolverCases.RemoveAll([](const auto& Actor){return !Actor.IsValid();});
-    if(DroppedRevolverCases.Num()>=48){DroppedRevolverCases[0]->Destroy();DroppedRevolverCases.RemoveAt(0);}
-    const FBox Box=Geometry->GetBoundingBox();const FVector Center=Frame.TransformPosition(Box.GetCenter());
-    FActorSpawnParameters Parameters;Parameters.Owner=GetOwner();Parameters.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-    auto* Dropped=GetWorld()->SpawnActor<AActor>(AActor::StaticClass(),Center,Frame.Rotator(),Parameters);
-    if(!Dropped)return;
-    auto* Physics=NewObject<UBoxComponent>(Dropped,TEXT("RevolverCaseBody"));Dropped->SetRootComponent(Physics);
-    Physics->SetBoxExtent((Box.GetExtent()*Frame.GetScale3D().GetAbs()).ComponentMax(FVector(.15f)));
-    Physics->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);Physics->SetCollisionObjectType(ECC_PhysicsBody);
-    Physics->SetCollisionResponseToAllChannels(ECR_Ignore);Physics->SetCollisionResponseToChannel(ECC_WorldStatic,ECR_Block);
-    Physics->SetGenerateOverlapEvents(false);Physics->BodyInstance.bUseCCD=true;
-    Physics->RegisterComponent();Physics->SetWorldLocationAndRotation(Center,Frame.GetRotation());
-    auto* Visual=NewObject<UStaticMeshComponent>(Dropped,TEXT("RevolverCase"));Visual->SetStaticMesh(Geometry);
-    Visual->SetCollisionEnabled(ECollisionEnabled::NoCollision);Visual->SetupAttachment(Physics);Visual->RegisterComponent();Visual->SetWorldTransform(Frame);
-    Visual->SetCustomPrimitiveDataFloat(0,1.f);
-    Physics->SetSimulatePhysics(true);Physics->SetMassOverrideInKg(NAME_None,.025f,true);
-    Physics->SetPhysicsLinearVelocity(GetOwner()->GetVelocity()+Direction*20.f+FVector(0,0,-20.f));
-    Physics->SetPhysicsAngularVelocityInDegrees(GetOwner()->GetActorRightVector()*25.f);
-    Dropped->SetLifeSpan(6.f);DroppedRevolverCases.Add(Dropped);
+    if(!Geometry || !GetOwner())return;
+    if(auto* Cases=GetWorld()->GetSubsystem<URevolverCaseSubsystem>())
+        Cases->Drop(GetOwner(),Geometry,Frame,GetOwner()->GetVelocity()+Direction*FMath::FRandRange(51.f,84.f)
+            +FVector(0.,0.,-16.)+FMath::VRand()*13.);
 }

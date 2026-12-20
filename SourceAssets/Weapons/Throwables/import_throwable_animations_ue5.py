@@ -1,4 +1,4 @@
-"""Headless UE 5.8 importer for all 11 120fps COD Quick-Throwable 1P Animations.
+"""Headless UE 5.8 importer for the 120 fps throwable library.
 
 Package root: /Game/Weapons/Throwables/Animations/
 Skeleton:     /Game/Weapons/AzureRunesword20260913/SK_AzureRunesword_Manny_Skeleton
@@ -15,15 +15,17 @@ import os
 from pathlib import Path
 import unreal as u
 
-SRC_DIR = Path(r"D:\FPS3D\FPSGAME\SourceAssets\Weapons\Throwables")
+SRC_DIR = Path(u.Paths.project_dir()).resolve() / "SourceAssets/Weapons/Throwables"
 CLIPS_DIR = SRC_DIR / "Clips"
-RECEIPT_DIR = Path(r"F:\FPSGAMEData\ArtProduction\Throwables\CODQuickThrow_V1")
+RECEIPT_DIR = Path(os.environ.get("THROW_RECEIPT_DIR", "F:/FPSGAMEData/ArtProduction/Throwables/CODQuickThrow_V1"))
 RECEIPT_DIR.mkdir(parents=True, exist_ok=True)
 
 PKG_ROOT = "/Game/Weapons/Throwables/Animations"
 ARMS_PATH = "/Game/Weapons/FrostCrystalSword20260915/Modules20260915/SK_FrostSword_Arms"
 SKELETON_PATH = "/Game/Weapons/AzureRunesword20260913/SK_AzureRunesword_Manny_Skeleton"
 REVISION = "CODQuickThrowAnim_V16_SmoothPinPull_20261216"
+GRIP_REVISION = "GripV17_20261218"
+GRIP_BC = PKG_ROOT + "/BC_ThrowableArms"
 
 CLIP_NAMES = [
     "A_Throw_Frag_DrawPinPull",
@@ -46,7 +48,10 @@ CLIP_NAMES = [
 
 _ONLY_RAW = os.environ.get("THROW_ONLY_CLIPS", "").strip()
 if _ONLY_RAW:
-    CLIP_NAMES = [c.strip() for c in _ONLY_RAW.split(",") if c.strip()]
+    selected = [c.strip() for c in _ONLY_RAW.split(",") if c.strip()]
+    if not selected or not set(selected).issubset(CLIP_NAMES):
+        raise ValueError("Unknown throwable clip selection")
+    CLIP_NAMES = selected
 
 A = u.AssetToolsHelpers.get_asset_tools()
 L = u.EditorAssetLibrary
@@ -56,7 +61,33 @@ skeleton = u.load_asset(SKELETON_PATH)
 if not arms or not skeleton:
     raise RuntimeError(f"Missing SK_FrostSword_Arms or skeleton: arms={arms}, skeleton={skeleton}")
 
-receipt = dict(revision=REVISION, complete=False, animations={}, assets=[])
+def grip_compression():
+    # The 100x rig root magnifies translation quantization. Scope precision
+    # to this family and optimize against the actual first-person arms.
+    if L.does_asset_exist(GRIP_BC):
+        return u.load_asset(GRIP_BC)
+    settings = L.duplicate_asset("/ACLPlugin/ACLAnimBoneCompressionSettings", GRIP_BC)
+    if not settings:
+        raise RuntimeError(f"Cannot create {GRIP_BC}")
+    settings.set_editor_property("error_threshold", 0.00001)
+    settings.set_editor_property("force_below_threshold", True)
+    for codec in settings.get_editor_property("codecs"):
+        codec.set_editor_property("ErrorThreshold", 0.00001)
+        codec.set_editor_property("OptimizationTargets", [arms])
+        codec.set_editor_property("KeyframeStrippingProportion", u.PerPlatformFloat(0.0))
+        codec.set_editor_property("KeyframeStrippingThreshold", u.PerPlatformFloat(0.0))
+    if not L.save_loaded_asset(settings, False):
+        raise RuntimeError(f"Cannot save {GRIP_BC}")
+    return settings
+
+
+grip_names = {name for name in CLIP_NAMES if name.startswith("A_Throw_Frag_")}
+grip_bc = grip_compression() if grip_names else None
+if grip_names and not grip_bc:
+    raise RuntimeError(f"Missing {GRIP_BC}")
+receipt = dict(revision=GRIP_REVISION if grip_names else REVISION, complete=False, animations={}, assets=[])
+if grip_bc:
+    receipt["grip_compression"] = grip_bc.get_path_name()
 
 for name in CLIP_NAMES:
     src = CLIPS_DIR / f"{name}.json"
@@ -106,7 +137,9 @@ for name in CLIP_NAMES:
     seq.set_editor_property("enable_root_motion", False)
     seq.set_editor_property("force_root_lock", False)
     L.set_metadata_tag(seq, "Throwable.AuthorSource", str(src))
-    L.set_metadata_tag(seq, "Throwable.Revision", REVISION)
+    if name in grip_names:
+        seq.set_editor_property("bone_compression_settings", grip_bc)
+    L.set_metadata_tag(seq, "Throwable.Revision", GRIP_REVISION if name in grip_names else REVISION)
     if not u.WeaponAnimationAuthoring.finalize_authored_animation(seq):
         raise RuntimeError(f"Cannot finalize animation {path}")
     if not L.save_loaded_asset(seq, False):
@@ -119,6 +152,7 @@ for name in CLIP_NAMES:
 
     receipt["assets"].append(reloaded.get_path_name())
     receipt["animations"][path] = dict(
+        revision=GRIP_REVISION if name in grip_names else REVISION,
         archetype=data.get("archetype", ""),
         frames=len(frames),
         fps=int(data["fps"]),
