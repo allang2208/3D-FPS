@@ -98,3 +98,15 @@
 - **表土边界**：一挥一层固定挖掘不走伤害（铲子无伤害属性）；其 `progress≥1` 防连挖闸门必须保留——下挖上限触顶时 `CompleteProductionHarvest` 拒绝挖掘且不复位，无闸门会陷入「发放→回收」死循环。 原因：任务进度与场景实例有独立身份，目标显示和权威开门必须对应同一轮任务。
 - **展示位同步**：「所需有效命中」全家族替换为「采矿伤害 / 伐木伤害 N / 挥」；图鉴的挥砍数 = `SwingsToFell(标准生命, 伤害)`（A 树 / 标准岩 60 点），不再用命中公式推算。
 - 命中管线未动：工具挥击的 `Shot.DamagePanel` 仍默认全物理（钝击），生命扣减是采集侧独立结算。
+
+## 2026-12-20 矿镐/伐木斧统一改版、全 3 槽模块化建模与铲子退役
+
+- **统一伤害、+5 强化轨与特色机制**：
+  - 采矿/伐木伤害与自卫伤害统一复用 `ColdSteelTool::Evaluate` 产出的 `Stats.Damage.Total()`；删除工具 `head` 改造槽，矿镐与伐木斧共用 `grip / shaft / fitting` 3 槽×3 项改造；强化档位 `+0..+5`（石头→铁→铜→银→铂金→金，`MI_ToolHead_{Pick,Axe}_*`）按武器 +15 的 50% 成本（`ColdSteelToolEnhance::CustomCostForLevel`：`135 石 / 43,686 魂`）。
+  - 矿镐低级采高阶矿脉按跨档数 $0.5^{\max(0,\text{OreTier}-\text{Lv})}$ 减半（石头与魔晶矿全镐 100%）；伐木斧仅完整大树触发服务端权威两段式木芯掉落（总掉率 `0%→6%→9%→12%→15%→18%` × 随强化解锁并抬权的木芯池），幸运挂饰对木材与已产出木芯各独立 `15%` 追加 `+1`。
+- **全 3 槽模块化建模与 UE 5.8 联机/性能坑**：
+  1. **骨骼根缩放必测**：不同工具视模的 `WPN_root` 缩放可能不同（`SK_Harvest_Axe` 为 `100.0`，`axe-modules.json` 必须设 `bone_mount.scale=[0.01,0.01,0.01]`），上线前必跑骨骼空间实测防 100 倍放大。
+  2. **跨工具 0 VRAM 复用与联动**：伐木斧（`/Game/Items/ProductionTools/AxeMods20261220/`）直接复用矿镐 2K PBR 贴图库实现 `+0.00 MB` 新增显存；`shaft.surface_materials.ShaftWood` + `UV1` 保证柄/把木纹无缝衔接，`fitting` 配 `"parent_slot": "head"` 自动随 `long_haft` 的 `head_offset_cm` 同步抬升；`lucky_charm` 复用 `USwordTasselMeshComponent` 8 节点 240Hz WPO 物理链（UV2 `TasselSkin` + 杆体双胶囊防穿模 + `AddTickPrerequisiteComponent(Tool)` 零滞后 + 专服零开销），3P 由 `FPSPlayerBodyWeaponAssembly` 同步识别 `Tool/fitting` 挂饰物理。
+  3. **专用服 `-NullRHI` 3P 双模重影防御**：无渲染上下文时 `Skin->GetResourceForRendering()` 可能为空，`FPSPlayerBodyEquipment::CaptureWeapon` 必须检测 `WarhammerModule` 子组件存在性强制隐藏原模 `Metal`/`Wood` 槽，不得只依赖 `!IsMaterialSectionShown()`；1P `bOnlyOwnerSee` 及工具模块关闭 `bVisibleInRayTracing` / `bAffectDistanceFieldLighting` / `bReceivesDecals`；`WeaponOwnershipPreloadSubsystem` 为持有工具补齐 `GatherVisualResources` 与 `MetalMaterialPath` 预载。
+  4. **铲子与泥土退役及客机兼容**：`tool_shovel` 与 `soil` 已彻底退役（保留爆炸弹坑地形变形）；`RemoveRetiredItems` 必须同步清理 `EnhancementItem` 并在 `SanitizeGuestProfile` 准入校验**之前**执行，防旧档暂存铲子把联机客机踢出；`SanitizeNetworkItem` 与读档迁移钳位工具 `enhanceLevel <= 5`、锁死目录数值并剥离退役 `head` 槽。
+- **金属锭背包图标统一**：全部金属锭（铁/铜/银/铂金/金/魔晶）统一为 `768×384`（2:1）离线俯视角 AgX PNG（`Tools/Smelting/render_unified_ingot_icons_v2.py`），`ProductionHarvestAssets::IsIconSubject` 排除金属锭不走运行时 3D SceneCapture，杜绝背包与工作台双版本图标。

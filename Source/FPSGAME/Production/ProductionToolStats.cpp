@@ -1,4 +1,5 @@
 #include "ProductionToolStats.h"
+#include "ProductionToolEnhance.h"
 #include "../Weapons/PojunGrip.h"
 #include "../Weapons/ModularSwordVisual.h"
 #include "../Skills/LightningHasteSpeed.h"
@@ -23,6 +24,7 @@ FProductionToolStats ColdSteelTool::Evaluate(const FColdSteelItem& Item,const UC
 {
     FProductionToolStats R;
     R.bPickaxe=ColdSteelInventory::Text(Item,TEXT("tool_kind"))==TEXT("pickaxe") || Item.Definition==TEXT("tool_pickaxe");
+    R.bAxe=ColdSteelInventory::Text(Item,TEXT("tool_kind"))==TEXT("axe") || Item.Definition==TEXT("tool_axe");
     const auto* GI=Profile?Profile->GetGameInstance():nullptr;
     const auto* Gunsmith=GI?GI->GetSubsystem<UGunsmithSystem>():nullptr;
     const auto* Enhance=GI?GI->GetSubsystem<UColdSteelEnhancementSystem>():nullptr;
@@ -76,6 +78,7 @@ FProductionToolStats ColdSteelTool::Evaluate(const FColdSteelItem& Item,const UC
     R.ToughnessDamage=R.Modifiers.ToughnessDamage;
     R.CriticalChanceAdd=R.Modifiers.CriticalChanceAdd;
     R.HarvestHitsAdd=R.Modifiers.HarvestHitsAdd;
+    R.EnhanceLevel=ColdSteelToolEnhance::Level(Item);
     if(Blunt)
     {
         const auto* Enhancement=GI?GI->GetSubsystem<UColdSteelEnhancementSystem>():nullptr;

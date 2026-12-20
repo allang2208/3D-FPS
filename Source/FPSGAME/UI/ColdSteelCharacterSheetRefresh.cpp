@@ -73,10 +73,13 @@ namespace
     FString ResolveArmorSetDisplayName(const FString& SetId)
     {
         if (SetId == TEXT("ranger_field")) return TEXT("野行套装");
+        if (SetId == TEXT("bandit_marksman")) return TEXT("荒原盗贼射手套");
         if (SetId == TEXT("steel_chainmail")) return TEXT("锁子甲套装");
         if (SetId == TEXT("knight_plate")) return TEXT("骑士重板甲");
         if (SetId == TEXT("arcane_templar")) return TEXT("苍穹秘典重铠");
         if (SetId == TEXT("blue_mage")) return TEXT("法师套装");
+        if (SetId == TEXT("archmage")) return TEXT("星曜大法师套装");
+        if (SetId == TEXT("observatory_scholar")) return TEXT("观星秘学者套装");
         if (SetId == TEXT("st6_tactical")) return TEXT("ST6 战术套装");
         if (SetId == TEXT("modern_tactical")) return TEXT("现代战术套装");
         if (SetId == TEXT("heavy_tactical")) return TEXT("暗影重装战术套装");
@@ -483,7 +486,7 @@ void UColdSteelHUDWidget::RefreshStatusWeaponCard(const AFPSGAMECharacter* Chara
         SetSlot(2, TEXT("挥击耗体"), FString::Printf(TEXT("%.1f"), ToolStats.StaminaCost),
             TEXT("单次普通挥击或采集动作消耗的体力。"));
         SetSlot(3, TEXT("采集距离"), FString::Printf(TEXT("%.2f m"), ToolStats.HarvestReachCM * 0.01),
-            TEXT("采集树木、矿脉与泥土的最大有效接触距离。"));
+            TEXT("采集树木与矿脉的最大有效接触距离。"));
         SetSlot(4, TEXT("产出倍率"), FString::Printf(TEXT("%.2f×"), ToolStats.HarvestYield),
             TEXT("采尽树木或矿岩时的基础产出倍率（含改造与附魔）。"));
         SetSlot(5, TEXT("可挥击次数"), StaminaRO.bUnlimitedAttacks ? TEXT("∞") : FString::Printf(TEXT("%d 次"), StaminaRO.AvailableAttacks),
@@ -681,7 +684,8 @@ void UColdSteelHUDWidget::RefreshCharacterSheet()
             if (auto* HpRow = CharacterRows.Find(TEXT("hp")); HpRow && *HpRow)
             {
                 const float Regen = StatusModel ? StatusModel->Derived(TEXT("hpRegen")) : 0.f;
-                (*HpRow)->SetBadge(FString::Printf(TEXT("+%.2f/秒"), Regen), ColdSteelUI::TextTertiary);
+                const FString RegenText = Regen >= 0.f ? FString::Printf(TEXT("+%.2f/秒"), Regen) : FString::Printf(TEXT("%.2f/秒"), Regen);
+                (*HpRow)->SetBadge(RegenText, Regen < 0.f ? ColdSteelUI::Danger : ColdSteelUI::TextTertiary);
                 if (Ratio <= 0.25f) (*HpRow)->SetValueColor(ColdSteelUI::Danger);
                 else if (Ratio <= 0.5f) (*HpRow)->SetValueColor(ColdSteelUI::Warning);
                 else (*HpRow)->ClearValueColor();

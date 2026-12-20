@@ -519,7 +519,15 @@ bool AColdSteelPlayerState::SanitizeGuestProfile(FColdSteelProfile& Profile,FStr
     // Fresh profiles can bring legitimate personal escrow from another world.
     // Existing authority profiles replace uploads below; normalize new seeds just
     // like ordinary items, without granting an extra copy in inventory.
-    if(ShadowModel)Profile.EnhancementItem=ShadowModel->Snapshot().EnhancementItem;
+    // Remove retired items (e.g. legacy tool_shovel / soil) before altar escrow and item validation
+    // so guests carrying retired tools in inventory, hotbar, or on the enhancement bench are migrated cleanly.
+    ColdSteelProfilePersistence::RemoveRetiredItems(Profile);
+    if(ShadowModel)
+    {
+        Profile.EnhancementItem=ShadowModel->Snapshot().EnhancementItem;
+        if(Profile.EnhancementItem.Definition==TEXT("tool_shovel")||Profile.EnhancementItem.Definition==TEXT("soil"))
+            Profile.EnhancementItem=FColdSteelItem();
+    }
     if(!Profile.EnhancementItem.InstanceId.IsEmpty())
     {
         const auto* Enhancement=GI->GetSubsystem<UColdSteelEnhancementSystem>();

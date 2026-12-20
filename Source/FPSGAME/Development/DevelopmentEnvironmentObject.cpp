@@ -24,6 +24,7 @@ const TArray<FDevelopmentEnvironmentEntry>& ADevelopmentEnvironmentObject::Catal
                 TEXT("/Game/WorldGeneration/TemperateHills/OreRocks/%s.%s"), *Asset, *Asset)), Definition});
         };
         AddOre(TEXT("Gold"), TEXT("金矿脉"), TEXT("gold_ore"));
+        AddOre(TEXT("Platinum"), TEXT("铂金矿脉"), TEXT("platinum_ore"));
         AddOre(TEXT("Silver"), TEXT("银矿脉"), TEXT("silver_ore"));
         AddOre(TEXT("Copper"), TEXT("铜矿脉"), TEXT("copper_ore"));
         AddOre(TEXT("Iron"), TEXT("铁矿脉"), TEXT("iron_ore"));

@@ -8,6 +8,7 @@
 #include "../Production/ProductionHarvestSubsystem.h"
 #include "../Production/ProductionTreeFallPlan.h"
 #include "../Production/ProductionTreeHealth.h"
+#include "../Production/ProductionToolEnhance.h"
 #include "../FPSGAMECharacter.h"
 #include "../Dungeons/MineCavernOreCluster.h"
 #include "../WorldGeneration/TemperateHillsWorld.h"
@@ -291,28 +292,11 @@ bool UColdSteelStatusModel::CommitHarvestStrike(FProductionResource& Target, boo
     // 树桩走自己的结算（扣 StumpHealthRatio，劈尽掉一块木材，不触树倒）。
     if(Target.bStump)return CommitStumpStrike(Target,ToolStats,Depleted);
     // 树木与岩块都走生命值口径（2026-09-30 岩块统一）：一次挥砍按采集伤害扣血，
-    // 归零的那一挥才倒下／破碎。表土保持「一挥一层」的固定挖掘。
+    // 归零的那一挥才倒下／破碎。表土与铲子玩法已移除（2026-12-20）。
     if(Target.Layer==0 && Target.MaxHealth>0.)return CommitTreeStrike(Target,ToolStats,Depleted);
     if(Target.Layer==1 && Target.MaxHealth>0.)return CommitRockStrike(Target,ToolStats,Depleted);
-    // 表土挖掘：每挥固定挖一层，掉落直接进背包；挖层计数保留给挖掘循环的复位合同。
-    // 上一层的挖掘循环还没复位（含已到下挖上限、复位被跳过）前不可再挖——与旧口径一致，
-    // 否则会在下挖上限处陷入「发放→回收」的死循环。
-    if(Target.Layer!=2){Message=TEXT("此处资源暂时无法采集");return false;}
-    if(HarvestProgress(Target.Id)>=1){Message=TEXT("此处资源已经采尽");return false;}
-    SyncRuntime(); auto P=Snapshot();
-    TArray<FString> Drops;
-    for (const auto& Reward : Target.Rewards)
-    {
-        const auto Item=CreateItem(Reward.Key,ColdSteelTool::Yield(Reward.Value,ToolStats));
-        if (Item.Data.IsEmpty() || !ColdSteelInventory::Insert(P.Items,Item))
-        { Message=TEXT("背包空间不足，资源保留；整理后继续采集"); return false; }
-    }
-    P.HarvestProgress.Add(Target.Id,1);
-    // Depletion and every ground pickup are one profile transaction, before visuals.
-    if (!CommitState(MoveTemp(P))) return false;
-    Depleted=true;
-    Message=TEXT("表土已采集，材料收入背包");
-    return true;
+    Message=TEXT("此处资源暂时无法采集");
+    return false;
 }
 
 /**
@@ -388,20 +372,27 @@ bool UColdSteelStatusModel::CommitTreeStrike(FProductionResource& Target,const F
 bool UColdSteelStatusModel::CommitRockStrike(FProductionResource& Target,const FProductionToolStats& ToolStats,bool& Depleted)
 {
     Depleted=false;
-    const double Damage=ProductionTreeHealth::StrikeDamage(ToolStats);
+    double TierMult=1.;
+    int32 RequiredLevel=0;
+    const double Damage=ProductionTreeHealth::StrikeDamageForResource(ToolStats,Target,&TierMult,&RequiredLevel);
+    const FString PenaltyHint=TierMult<.999
+        ? FString::Printf(TEXT(" · 工具 +%d 仅 %.0f%% 伤害（强化至 +%d %s镐全额）"),
+            ToolStats.EnhanceLevel,TierMult*100.,RequiredLevel,
+            *ColdSteelToolEnhance::LevelNameForDefinition(TEXT("tool_pickaxe"),RequiredLevel))
+        : FString();
     AMineCavernOreCluster* Cavern=Target.CavernCluster.Get();
     const bool bTemporary = Target.DevelopmentObject.IsValid() || (Cavern != nullptr);
     const float Before=FMath::Clamp(Cavern ? Cavern->GetNodeHealthRatio(Target.CavernNodeIndex)
         : (bTemporary ? Target.DevelopmentHealthRatio : RockHealthRatio(Target.Id)),0.f,1.f);
     if(Before<=0.f){Message=TEXT("此处资源已经采尽");return false;}
-    const double Remaining=double(Before)*Target.MaxHealth-Damage;
+    const double Remaining=FMath::RoundToDouble(double(Before)*Target.MaxHealth*1000.)/1000.-Damage;
     if(Remaining>0. && bTemporary)
     {
         // Runtime-only cavern/dev veins: avoid full profile SyncRuntime() + Snapshot() deep-copy on non-lethal pickaxe strikes!
         if (Cavern) Cavern->SetNodeHealthRatio(Target.CavernNodeIndex, float(Remaining/Target.MaxHealth));
         else Target.DevelopmentHealthRatio = float(Remaining/Target.MaxHealth);
-        Message=FString::Printf(TEXT("%s  %d / %d · 还需 %d 击"),*Target.Name,FMath::CeilToInt(Remaining),
-            FMath::CeilToInt(Target.MaxHealth),ProductionTreeHealth::SwingsToFell(Remaining,Damage));
+        Message=FString::Printf(TEXT("%s  %d / %d · 还需 %d 击%s"),*Target.Name,FMath::CeilToInt(Remaining),
+            FMath::CeilToInt(Target.MaxHealth),ProductionTreeHealth::SwingsToFell(Remaining,Damage),*PenaltyHint);
         return true;
     }
     SyncRuntime(); auto P=Snapshot();
@@ -409,8 +400,8 @@ bool UColdSteelStatusModel::CommitRockStrike(FProductionResource& Target,const F
     {
         P.RockHealth.Add(Target.Id,float(Remaining/Target.MaxHealth));
         if(!CommitState(MoveTemp(P)))return false;
-        Message=FString::Printf(TEXT("%s  %d / %d · 还需 %d 击"),*Target.Name,FMath::CeilToInt(Remaining),
-            FMath::CeilToInt(Target.MaxHealth),ProductionTreeHealth::SwingsToFell(Remaining,Damage));
+        Message=FString::Printf(TEXT("%s  %d / %d · 还需 %d 击%s"),*Target.Name,FMath::CeilToInt(Remaining),
+            FMath::CeilToInt(Target.MaxHealth),ProductionTreeHealth::SwingsToFell(Remaining,Damage),*PenaltyHint);
         return true;
     }
     // 致命一击：资产未就绪时这一挥不扣血（先确认资源就绪，避免先扣进度却生不出碎岩）。

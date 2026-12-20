@@ -55,3 +55,13 @@
 - **矿洞可采集蘑菇随机池与联机晚进防复活（参考 `AMineCavernBoleteCluster`）**：
   - 同生态位多菌种（牛肝菌 `1×2` + 双孢菇 `1×1`）共用 `RollRandomSpecies()` 加权随机池与 `-5.2 cm` 埋地裙边 5 点足迹贴地，单簇固定产出 `1` 且静音上方横幅（左栏获取流照常提示）；丢弃到地面须把 `ItemId` 加入 `ColdSteelPickupConsumable::BuildConsumable` 的 `world_mesh` 白名单防掉白块。
   - 客户端流式地形就绪后的 `RebuildFloorSnapIfNeeded()` 建完簇后**必须紧接 `ApplyHarvestedState()`**（晚进已采簇直接跳过视觉组件创建），防止已采簇在地形回调后凭空复活；采集音效须指向工程实存且 `DefaultGame.ini` 常驻 Cook 资产并静态缓存。
+
+## 6. 2026-12-20 升级版 5 矿脉 2K PBR Nanite 规格与白崖矿洞金属脉池
+
+- **5 矿脉 × 4 形态 Nanite 资产规范（`SM_LS_Rock_0{0..3}A_{Iron,Copper,Silver,Platinum,Gold}`）**：
+  - Direct3D-S2 1536 原模（A 脊状主脉 / B 卧层条带 / C 耸立裂脉 / D 断层角砾），统一 **1.25×** 缩放匹配花岗岩石块、`-45 cm` 外扩地下岩根防浮空、`3–4` 凸包 UCX、开启 **Nanite** + 4 级回退 LOD（`[1.0, 0.42, 0.20, 0.07]`），单槽 2K PBR 贴图（`BC sRGB` / `N TC_NORMALMAP` / `ORM TC_MASKS`，`NeverStream=False`）。
+  - **UE 5.8 主材质双标志硬门禁**：所有挂在 Nanite + HISM 岩体上的共享母材质（`M_HillsIronVeinMV`、`M_HillsPreciousOreMV`）必须**同时**设置 `used_with_nanite=True` 与 `used_with_instanced_static_meshes=True`，缺 `used_with_nanite` 会在运行时/打包静默回退默认灰模。
+  - **禁止在矿洞覆盖单槽材质**：新版矿脉已把暗岩基座与金属矿带统一烘焙在单槽 `MI_OreHost_{Mineral}_*` 中，矿洞生成时不可再把 slot 0 覆写为旧双槽时代的 `MI_OreHost_Cavern`（会洗掉矿带颜色）。
+- **白崖矿洞金属矿脉刷新与联机接地**：
+  - `AMineCavernOreCluster` 保留蓝晶房（`M18/M20/M22/M24/M26/T1/T5`）原有 `magic_crystal_ore` 魔晶脉，在 `R10`（4 处：铁 55% / 铜 43% / 银 2%）、`R11`（5 处：铁 45% / 铜 50% / 银 5%）与 `R12`（6 处：铁 38% / 铜 54% / 银 8%）共 15 处干地壁龛仅刷新 **铁矿 / 铜矿 / 极低概率银矿**，**严格 0% 铂金、0% 金矿**。
+  - 矿种与形态由已复制的 `RoomCode + ClusterSeed` 确定性抽取，9 点干地物理射线接地（`≤8°` 阻尼贴坡）并在客机分区就绪后走 `RebuildFloorSnapIfNeeded()` 补齐对齐；加载界面分区预载全部 12 款金属脉网格及掉落物材质，节点关 DF/RT/Decals/Nav 防碎裂卡帧。

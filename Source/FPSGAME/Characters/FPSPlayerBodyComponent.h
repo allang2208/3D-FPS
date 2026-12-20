@@ -246,7 +246,6 @@ private:
     void CaptureEquipment();
     FFPSBodyWeapon CaptureWeapon(class USkeletalMeshComponent* Mesh, class UAnimSequence* Idle, FName Grip) const;
     void RebuildWeapons(const TArray<FFPSBodyWeapon>& Weapons);
-    void BuildShovelGrip(const FFPSBodyWeapon& Definition,class UStaticMeshComponent& Part);
     void UpdateWorldWeaponPresentation();
     bool ShouldWorldBodyCastShadow() const;
     bool IsWorldWeaponStowed(class UPrimitiveComponent* Mesh) const;

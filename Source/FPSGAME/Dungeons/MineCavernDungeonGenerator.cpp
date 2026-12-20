@@ -4638,6 +4638,22 @@ void AMineCavernDungeonGenerator::SpawnSolvedLayout(int32 Seed, bool bEditorPrev
 			AddZoneAsset(Z, TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Audio/S_OreSpider_CrystalImpact"));
 			AddZoneAsset(Z, TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Audio/S_OreSpider_DeathShatter"));
 		}
+		if (AMineCavernOreCluster::RoomHasMetalOres(FName(*PR.Spec->Code)))
+		{
+			// White Cliffs Quarry Cavern metal veins: Iron, Copper, and rare Silver ONLY (no Platinum / Gold).
+			for (const TCHAR* MineralSuffix : { TEXT("Iron"), TEXT("Copper"), TEXT("Silver") })
+			{
+				for (int32 Form = 0; Form < 4; ++Form)
+				{
+					AddZoneAsset(Z, FString::Printf(TEXT("/Game/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_0%dA_%s"), Form, MineralSuffix));
+				}
+			}
+			AddZoneAsset(Z, TEXT("/Game/Items/EnhancementMaterials/enhancement_stone/SM_enhancement_stone"));
+			AddZoneAsset(Z, TEXT("/Game/RuralAustralia/StaticMeshes/Rocks/Rock_S_02/SM_Rock_S_02"));
+			AddZoneAsset(Z, TEXT("/Game/Items/Smelting/Ore/MI_iron_ore"));
+			AddZoneAsset(Z, TEXT("/Game/Items/Smelting/Ore/MI_copper_ore"));
+			AddZoneAsset(Z, TEXT("/Game/Items/Smelting/Ore/MI_silver_ore"));
+		}
 	}
 
 	// Publish complete world-space 3-route graph immediately on Frame 0 (M-key Map, War Fog, Top-Left HUD Tracker!)
@@ -5892,8 +5908,10 @@ void AMineCavernDungeonGenerator::MaterializeSingleRoom(int32 ZoneId, int32 ri, 
 		}
 	}
 
-	// 2026-12-13: Random cavern dungeon spawns ONLY harvestable Magic Crystal veins (non-crystal copper/silver/gold removed).
-	const bool bNeedsOreCluster = AMineCavernOreCluster::RoomHasHarvestableCrystals(FName(*Spec.Code));
+	// 2026-12-20: White Cliffs Quarry Cavern spawns:
+	//   - Magic Crystal veins in Blue Crystal rooms (M18/M20/M22/M24/M26/T1/T5)
+	//   - Metal Ore veins in R10/R11/R12: Iron, Copper, and very low probability Silver ONLY (NO Platinum / Gold).
+	const bool bNeedsOreCluster = AMineCavernOreCluster::RoomHasAnyOres(FName(*Spec.Code));
 	if (bNeedsOreCluster && (bEditorPreview || HasAuthority()))
 	{
 		FActorSpawnParameters OreSP;

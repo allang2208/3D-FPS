@@ -12,7 +12,10 @@
   "grid_w": 1,
   "grid_h": 3,
   "ue_icon": "ProductionTools/axe.png",
-  "desc": "用于砍伐树木，也可对近身敌人造成少量物理伤害。右键或拖入主手武器槽装备，占用同组双手；G 或滚轮切换，左键挥砍，有效伐木命中达标后获得木材。改造工作台可调整握把、握柄、改件与主部件，改变采集产出、所需命中与自卫数值。",
+  "enhancement": {
+   "maxLevel": 5
+  },
+  "desc": "用于砍伐树木，伐木与自卫共用同一套伤害公式。右键或拖入主手武器槽装备，占用同组双手；G 或滚轮切换，左键挥砍削减树木生命值归零后获得木材。可在铁匠改造台调校握把、握柄与改件，并可在奥术强化台强化至 +5 级（石头→铁→铜→银→铂金→金）提升统一伤害，并逐级提高砍倒完整树木时掉落高级木芯的概率与高阶木芯权重（铁木芯→赤纹木芯→古树木芯→乌檀木芯→灵纹木芯）。",
   "melee_damage": 12,
   "combat_reach_cm": 180,
   "combat_sweep_radius_cm": 24,
@@ -43,12 +46,15 @@
   "grid_w": 2,
   "grid_h": 3,
   "ue_icon": "ProductionTools/pickaxe_upright.png",
-  "desc": "用于开采温带丘陵的独立岩块与矿石，也可对近身敌人造成少量物理伤害。右键或拖入主手武器槽装备，占用同组双手；G 或滚轮切换，左键下砸，有效采矿命中达标后获得石材与矿石。改造工作台可调整握把、握柄、改件与主部件，改变采集产出、所需命中与自卫数值。",
+  "enhancement": {
+   "maxLevel": 5
+  },
+  "desc": "用于开采温带丘陵与矿洞的岩块与矿脉，采矿与自卫共用同一套伤害公式。右键或拖入主手武器槽装备，占用同组双手；G 或滚轮切换，左键下砸削减岩块生命值归零后获得石材与矿石。可在铁匠改造台调校握把、握柄与改件，并可在奥术强化台强化至 +5 级（石头→铁→铜→银→铂金→金）提升统一伤害并解锁同阶矿脉全额伤害（低级镐采高阶矿脉按跨档数逐步减半，魔晶矿全镐 100% 伤害）。",
   "melee_damage": 10,
   "combat_reach_cm": 180,
   "combat_sweep_radius_cm": 20,
   "harvest_reach_cm": 320,
-  "harvest_sweep_radius_cm": 0,
+  "harvest_sweep_radius_cm": 18,
   "tool_mesh": "/Game/Items/ProductionTools/RusticPickaxe20260919/SM_RusticPickaxe.SM_RusticPickaxe",
   "tool_viewmodel": "/Game/Items/ProductionTools/RusticPickaxe20260919/SK_RusticPickaxe.SK_RusticPickaxe",
   "tool_animation_prefix": "/Game/Items/ProductionTools/RusticPickaxe20260919/A_RusticPickaxe_",
@@ -60,42 +66,5 @@
   "mount_pitch": -18,
   "mount_yaw": 0,
   "mount_roll": -18
- },
- "tool_shovel": {
-  "name": "铁铲",
-  "category": "tool",
-  "tool_kind": "shovel",
-  "stack_max": 1,
-  "weaponTypeTag": "铁铲",
-  "dig": {
-   "footprint_cm": 240,
-   "layer_cm": 20,
-   "soil_per_layer": 2,
-   "rise_limit_cm": 100,
-   "drop_limit_cm": 400
-  },
-  "grid_w": 2,
-  "grid_h": 3,
-  "ue_icon": "ProductionTools/shovel.png",
-  "desc": "用于挖掘与回填温带丘陵的表土。右键或拖入主手武器槽装备，占用同组双手；G 或滚轮切换，左键铲土，一击一层：每次把 240×240 cm 的地面挖低 20 cm（整层对齐 20 cm 网格）并得到 2 个泥土，同一处可继续往下挖，上层草类一起清掉。右键回填：抬高 20 cm 并消耗 2 个泥土。回填上限为生成地面以上 1 m，挖掘下限为 4 m 深。",
-  "tool_mesh": "/Game/MilitaryTrench/Assets/3D/Ind_Mine_Tool_Shovel_Old_01/StaticMeshes/SM_Ind_Mine_Tool_Shovel_Old_01.SM_Ind_Mine_Tool_Shovel_Old_01",
-  "tool_sound": "/Game/EasyBuildingSystem/Audio/Sounds/Interactions/Mining/SC_Pickaxe_Hit.SC_Pickaxe_Hit",
-  "swing_seconds": 0.82,
-  "contact_seconds": 0.32,
-  "tool_scale": 1.0,
-  "mount_pitch": 65,
-  "mount_yaw": 0,
-  "mount_roll": -12,
-  "tool_viewmodel": "/Game/Items/ProductionTools/ShovelGrip20261017/SK_Shovel.SK_Shovel",
-  "tool_animation_prefix": "/Game/Items/ProductionTools/ShovelGrip20261017/A_Shovel_",
-  "tool_swing_sound": "/Game/Items/ProductionTools/GripMotion20260913/S_Harvest_Swing.S_Harvest_Swing",
-  "weaponType": "shovel",
-  "equipSlot": "weapon",
-  "isTwoHanded": true,
-  "melee_damage": 8,
-  "combat_reach_cm": 180,
-  "combat_sweep_radius_cm": 24,
-  "harvest_reach_cm": 600,
-  "harvest_sweep_radius_cm": 0
  }
 }

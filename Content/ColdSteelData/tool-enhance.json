@@ -4,10 +4,10 @@
   "wood_slot": "Wood",
   "levels": [
     {
-      "level": 1,
+      "level": 0,
       "id": "stone",
       "name": "石头刃",
-      "description": "打磨石块捆扎成的刃部，粗粝但够用。",
+      "description": "打磨石块捆扎成的出厂刃部，粗粝但够用。",
       "materials": {
         "tool_axe": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Axe_Stone",
         "tool_pickaxe": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Pick_Stone"
@@ -16,69 +16,243 @@
       "stats": {}
     },
     {
-      "level": 2,
-      "id": "bronze",
-      "name": "青铜",
-      "description": "现有的青铜／风化金属外观，原样保留为第二档基线。",
+      "level": 1,
+      "id": "iron",
+      "name": "铁",
+      "description": "深灰炭色锻铁，首次淬炼进阶。",
       "materials": {
-        "tool_axe": "/Game/Items/ProductionTools/BattleAxe20260919/M_BattleAxe",
-        "tool_pickaxe": "/Game/Items/ProductionTools/RusticPickaxe20260919/M_RusticPickaxe"
+        "tool_axe": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Axe_Iron",
+        "tool_pickaxe": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Pick_Iron"
+      },
+      "cost": {},
+      "stats": {}
+    },
+    {
+      "level": 2,
+      "id": "copper",
+      "name": "铜",
+      "description": "暖古铜铸造刃部，金属质感显著提升。",
+      "materials": {
+        "tool_axe": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Axe_Copper",
+        "tool_pickaxe": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Pick_Copper"
       },
       "cost": {},
       "stats": {}
     },
     {
       "level": 3,
-      "id": "steel",
-      "name": "钢铁",
-      "description": "冷灰锻钢，比青铜更亮更硬，磨痕沿刃口方向。",
+      "id": "silver",
+      "name": "银",
+      "description": "高光亮银淬炼刃部，锋芒锐利。",
       "materials": {
-        "tool_axe": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Axe_Steel",
-        "tool_pickaxe": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Pick_Steel"
+        "tool_axe": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Axe_Silver",
+        "tool_pickaxe": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Pick_Silver"
       },
       "cost": {},
       "stats": {}
     },
     {
       "level": 4,
-      "id": "stainless",
-      "name": "不锈钢强化反射",
-      "description": "镜面级反射，刃口高光锐利，强化反射观感明确。",
+      "id": "platinum",
+      "name": "铂金",
+      "description": "冷钢冰蓝铂金刃部，高阶精炼工艺。",
       "materials": {
-        "tool_axe": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Axe_Stainless",
-        "tool_pickaxe": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Pick_Stainless"
+        "tool_axe": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Axe_Platinum",
+        "tool_pickaxe": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Pick_Platinum"
       },
       "cost": {},
       "stats": {}
     },
     {
       "level": 5,
-      "id": "purple_stone",
-      "name": "紫色强化石",
-      "description": "紫色矿石质感，非金属但有内透光感，最高档辨识度。",
+      "id": "gold",
+      "name": "金",
+      "description": "24K 黄金秘铸刃部，满级最高辨识度。",
       "materials": {
-        "tool_axe": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Axe_PurpleStone",
-        "tool_pickaxe": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Pick_PurpleStone"
+        "tool_axe": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Axe_Gold",
+        "tool_pickaxe": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Pick_Gold"
       },
       "cost": {},
       "stats": {}
     }
   ],
+  "tool_tracks": {
+    "tool_pickaxe": [
+      {
+        "level": 0,
+        "id": "stone",
+        "name": "石头",
+        "description": "出厂石质镐头，对石块与魔晶矿造成 100% 伤害，越级采集高阶矿脉按跨档数逐步减半。",
+        "material": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Pick_Stone",
+        "cost": {}
+      },
+      {
+        "level": 1,
+        "id": "iron",
+        "name": "铁",
+        "description": "深灰锻铁镐头，提升统一采矿与自卫伤害，对铁矿造成 100% 伤害。",
+        "material": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Pick_Iron",
+        "cost": {
+          "stones": 9,
+          "souls": 238
+        }
+      },
+      {
+        "level": 2,
+        "id": "copper",
+        "name": "铜",
+        "description": "暖古铜铸造镐头，提升统一采矿与自卫伤害，对铜矿造成 100% 伤害。",
+        "material": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Pick_Copper",
+        "cost": {
+          "stones": 18,
+          "souls": 801
+        }
+      },
+      {
+        "level": 3,
+        "id": "silver",
+        "name": "银",
+        "description": "高光亮银淬炼镐头，显著提升统一采矿与自卫伤害，对银矿造成 100% 伤害。",
+        "material": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Pick_Silver",
+        "cost": {
+          "stones": 27,
+          "souls": 2704
+        }
+      },
+      {
+        "level": 4,
+        "id": "platinum",
+        "name": "铂金",
+        "description": "冷钢冰蓝铂金镐头，大幅提升统一采矿与自卫伤害，对铂金矿造成 100% 伤害。",
+        "material": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Pick_Platinum",
+        "cost": {
+          "stones": 36,
+          "souls": 9130
+        }
+      },
+      {
+        "level": 5,
+        "id": "gold",
+        "name": "金",
+        "description": "24K 黄金秘铸镐头，满级统一伤害并对金矿及全矿脉造成 100% 全额伤害。",
+        "material": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Pick_Gold",
+        "cost": {
+          "stones": 45,
+          "souls": 30813
+        }
+      }
+    ],
+    "tool_axe": [
+      {
+        "level": 0,
+        "id": "stone",
+        "name": "石头",
+        "description": "出厂石质斧头，砍伐树木获得普通木材，不额外掉落高级木芯。",
+        "material": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Axe_Stone",
+        "cost": {},
+        "wood_core_drop_chance": 0.0,
+        "wood_core_weights": {}
+      },
+      {
+        "level": 1,
+        "id": "iron",
+        "name": "铁",
+        "description": "深灰锻铁斧头，提升统一伐木与自卫伤害；砍倒完整树木有 6% 概率掉落高级木芯（铁木芯 100%）。",
+        "material": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Axe_Iron",
+        "cost": {
+          "stones": 9,
+          "souls": 238
+        },
+        "wood_core_drop_chance": 0.06,
+        "wood_core_weights": {
+          "wood_core_iron": 100
+        }
+      },
+      {
+        "level": 2,
+        "id": "copper",
+        "name": "铜",
+        "description": "暖古铜铸造斧头，提升统一伐木与自卫伤害；砍倒完整树木有 9% 概率掉落高级木芯（铁木芯 75% / 赤纹木芯 25%）。",
+        "material": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Axe_Copper",
+        "cost": {
+          "stones": 18,
+          "souls": 801
+        },
+        "wood_core_drop_chance": 0.09,
+        "wood_core_weights": {
+          "wood_core_iron": 75,
+          "wood_core_redgrain": 25
+        }
+      },
+      {
+        "level": 3,
+        "id": "silver",
+        "name": "银",
+        "description": "高光亮银淬炼斧头，显著提升统一伐木与自卫伤害；砍倒完整树木有 12% 概率掉落高级木芯（铁木 55% / 赤纹 30% / 古树 15%）。",
+        "material": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Axe_Silver",
+        "cost": {
+          "stones": 27,
+          "souls": 2704
+        },
+        "wood_core_drop_chance": 0.12,
+        "wood_core_weights": {
+          "wood_core_iron": 55,
+          "wood_core_redgrain": 30,
+          "wood_core_ancient": 15
+        }
+      },
+      {
+        "level": 4,
+        "id": "platinum",
+        "name": "铂金",
+        "description": "冷钢冰蓝铂金斧头，大幅提升统一伐木与自卫伤害；砍倒完整树木有 15% 概率掉落高级木芯（铁木 40% / 赤纹 30% / 古树 20% / 乌檀 10%）。",
+        "material": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Axe_Platinum",
+        "cost": {
+          "stones": 36,
+          "souls": 9130
+        },
+        "wood_core_drop_chance": 0.15,
+        "wood_core_weights": {
+          "wood_core_iron": 40,
+          "wood_core_redgrain": 30,
+          "wood_core_ancient": 20,
+          "wood_core_ebony": 10
+        }
+      },
+      {
+        "level": 5,
+        "id": "gold",
+        "name": "金",
+        "description": "24K 黄金秘铸斧头，满级统一伤害；砍倒完整树木有 18% 概率掉落高级木芯（铁木 30% / 赤纹 28% / 古树 22% / 乌檀 12% / 灵纹 8%）。",
+        "material": "/Game/Items/ProductionTools/Enhance20260925/MI_ToolHead_Axe_Gold",
+        "cost": {
+          "stones": 45,
+          "souls": 30813
+        },
+        "wood_core_drop_chance": 0.18,
+        "wood_core_weights": {
+          "wood_core_iron": 30,
+          "wood_core_redgrain": 28,
+          "wood_core_ancient": 22,
+          "wood_core_ebony": 12,
+          "wood_core_spirit": 8
+        }
+      }
+    ]
+  },
   "weapons": [
     {
       "id": "tool_axe",
       "traits": [
-        { "icon": "mechanic", "text": "强化只更换金属部位材质，不影响采集产出、所需命中与自卫数值" },
-        { "icon": "mechanic", "text": "等级逐级 +1 提升，不可降级、不可跳级，出厂为 Lv.1 石头刃；木柄、绑带与皮革保持原装" },
-        { "icon": "neutral", "text": "强化消耗与强化后数值尚未开放，两项目前均为待定" }
+        { "icon": "mechanic", "text": "可在奥术强化台强化至 +5 级，消耗强化石与灵魂（合计为常规武器 +15 的 50%）提升统一伐木与自卫伤害，并逐级替换斧头材质" },
+        { "icon": "mechanic", "text": "+0 石头 → +1 铁 → +2 铜 → +3 银 → +4 铂金 → +5 金；砍倒完整树木两段判定高级木芯（总掉率 0%→6%→9%→12%→15%→18%，逐级解锁并提升铁木/赤纹/古树/乌檀/灵纹权重）" }
       ]
     },
     {
       "id": "tool_pickaxe",
       "traits": [
-        { "icon": "mechanic", "text": "强化只更换金属部位材质，不影响采集产出、所需命中与自卫数值" },
-        { "icon": "mechanic", "text": "等级逐级 +1 提升，不可降级、不可跳级，出厂为 Lv.1 石头刃；木柄、绑带与皮革保持原装" },
-        { "icon": "neutral", "text": "强化消耗与强化后数值尚未开放，两项目前均为待定" }
+        { "icon": "mechanic", "text": "可在奥术强化台强化至 +5 级，消耗强化石与灵魂（合计为常规武器 +15 的 50%）提升统一采矿与自卫伤害，并逐级替换镐头材质" },
+        { "icon": "mechanic", "text": "+0 石头 → +1 铁 → +2 铜 → +3 银 → +4 铂金 → +5 金；低级镐采高阶矿脉按跨档数逐步减半（50%/25%/…），魔晶矿全镐 100% 伤害" }
       ]
     }
   ]

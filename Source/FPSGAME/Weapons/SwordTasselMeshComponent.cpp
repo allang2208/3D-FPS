@@ -1,6 +1,7 @@
 #include "SwordTasselMeshComponent.h"
 #include "RuneSwordComponent.h"
 #include "Kukri/KukriWeaponComponent.h"
+#include "../Production/ProductionToolComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
@@ -60,6 +61,7 @@ void USwordTasselMeshComponent::Configure(const TSharedPtr<FJsonObject>& Spec)
         AddTickPrerequisiteActor(Owner);
         if(auto* Sword=Owner->FindComponentByClass<URuneSwordComponent>())AddTickPrerequisiteComponent(Sword);
         if(auto* Kukri=Owner->FindComponentByClass<UKukriWeaponComponent>())AddTickPrerequisiteComponent(Kukri);
+        if(auto* Tool=Owner->FindComponentByClass<UProductionToolComponent>())AddTickPrerequisiteComponent(Tool);
     }
     SetComponentTickEnabled(Game);
 }

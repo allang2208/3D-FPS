@@ -16,8 +16,118 @@
 
 namespace
 {
-    // 2026-12-13: Random cavern dungeon spawns ONLY harvestable Magic Crystal veins (magic_crystal_ore).
-    // All non-crystal cavern ore templates (copper/silver/gold) were removed; overworld ForestHarvestOre is unaffected.
+    // 2026-12-20: White Cliffs Quarry Cavern spawns:
+    //   1) Blue Crystal rooms (M18/M20/M22/M24/M26/T1/T5): harvestable magic_crystal_ore veins.
+    //   2) Three main cavern halls (R10/R11/R12, 15 QA-verified dry rock alcoves): ONLY iron_ore,
+    //      copper_ore, and very low probability silver_ore (strictly NO platinum_ore and NO gold_ore).
+    struct FCavernMetalOreAnchor
+    {
+        FVector LocalPos;
+        const TCHAR* ZoneLabel;
+    };
+
+    const TArrayView<const FCavernMetalOreAnchor> GetMetalOreAnchorsForRoom(FName RoomCode)
+    {
+        static const FCavernMetalOreAnchor R10Anchors[] = {
+            { FVector(1460.0,   980.0,  -40.0), TEXT("R10_NE_ExcavationAlcove") },
+            { FVector(2660.0,  1080.0,  -36.0), TEXT("R10_SE_ExcavationFace") },
+            { FVector(1100.0, -1060.0,  -42.0), TEXT("R10_NW_RockCorner") },
+            { FVector(2900.0, -1060.0,  -47.0), TEXT("R10_SW_OuterWallCove") },
+        };
+        static const FCavernMetalOreAnchor R11Anchors[] = {
+            { FVector(1600.0,  -690.0, -377.0), TEXT("R11_NW_UnderTerraceCove") },
+            { FVector(1600.0,   570.0, -366.0), TEXT("R11_NE_UnderTerraceCove") },
+            { FVector(4540.0, -1250.0, -374.0), TEXT("R11_SW_PerimeterAlcove") },
+            { FVector(4400.0,  1550.0, -388.0), TEXT("R11_SE_OuterWallAlcove") },
+            { FVector(4680.0, -1810.0, -385.0), TEXT("R11_DeepSW_HiddenSeam") },
+        };
+        static const FCavernMetalOreAnchor R12Anchors[] = {
+            { FVector(2100.0, -1080.0,  -62.0), TEXT("R12_NW_OuterCurbPocket") },
+            { FVector(2100.0,  1160.0,  -60.0), TEXT("R12_NE_OuterCurbPocket") },
+            { FVector(3060.0, -1720.0,  -62.0), TEXT("R12_W_OuterMoatEdge") },
+            { FVector(3380.0,  1800.0,  -65.0), TEXT("R12_E_OuterMoatEdge") },
+            { FVector(4500.0, -1400.0,  -60.0), TEXT("R12_SW_PerimeterAlcove") },
+            { FVector(5780.0,  -760.0,  -62.0), TEXT("R12_DeepSW_CrusherSeam") },
+        };
+        if (RoomCode == FName(TEXT("R10"))) return MakeArrayView(R10Anchors);
+        if (RoomCode == FName(TEXT("R11"))) return MakeArrayView(R11Anchors);
+        if (RoomCode == FName(TEXT("R12"))) return MakeArrayView(R12Anchors);
+        return {};
+    }
+
+    /**
+     * Deterministic per-node mineral roll for White Cliffs Quarry Cavern metal veins.
+     * Strictly iron_ore / copper_ore / very low probability silver_ore — NEVER platinum_ore or gold_ore.
+     *   - R10 (4 spots): Iron 55%, Copper 43%, Silver 2%
+     *   - R11 (5 spots): Iron 45%, Copper 50%, Silver 5%
+     *   - R12 (6 spots): Iron 38%, Copper 54%, Silver 8%
+     * Full-run expectation across 15 veins: ~6.7 Iron, ~7.5 Copper, ~0.8 Silver (~5.4%), 0 Platinum, 0 Gold.
+     */
+    FString RollCavernMetalOre(FName RoomCode, uint32 NodeSeed)
+    {
+        FRandomStream Rng(int32(NodeSeed ^ 0x4F524554u));
+        const int32 Roll = Rng.RandRange(0, 999);
+        int32 IronMax = 550;
+        int32 CopperMax = 980;
+        if (RoomCode == FName(TEXT("R11")))
+        {
+            IronMax = 450;
+            CopperMax = 950;
+        }
+        else if (RoomCode == FName(TEXT("R12")))
+        {
+            IronMax = 380;
+            CopperMax = 920;
+        }
+        if (Roll < IronMax) return TEXT("iron_ore");
+        if (Roll < CopperMax) return TEXT("copper_ore");
+        return TEXT("silver_ore");
+    }
+
+    FVector DampCavernSlopeNormal(const FVector& RawNormal, double FollowWeight, double MaxTiltDeg)
+    {
+        const FVector Up = RawNormal.GetSafeNormal();
+        if (Up.Z <= 0.05) return FVector::UpVector;
+        FVector Blended = FMath::Lerp(FVector::UpVector, Up, FollowWeight).GetSafeNormal();
+        const double CosMax = FMath::Cos(FMath::DegreesToRadians(MaxTiltDeg));
+        if (Blended.Z < CosMax)
+        {
+            FVector Horiz(Blended.X, Blended.Y, 0.0);
+            if (Horiz.Normalize())
+            {
+                const double SinMax = FMath::Sin(FMath::DegreesToRadians(MaxTiltDeg));
+                Blended = FVector(Horiz.X * SinMax, Horiz.Y * SinMax, CosMax).GetSafeNormal();
+            }
+            else
+            {
+                Blended = FVector::UpVector;
+            }
+        }
+        return Blended;
+    }
+
+    bool IsIgnorableCavernFloorHit(const UPrimitiveComponent* Comp)
+    {
+        if (!Comp) return true;
+        const FString Name = Comp->GetName();
+        if (Name.Contains(TEXT("Water")) || Name.Contains(TEXT("Clearwater")) || Name.Contains(TEXT("Puddle")))
+        {
+            return true;
+        }
+        if (const auto* SMC = Cast<UStaticMeshComponent>(Comp))
+        {
+            if (const UStaticMesh* M = SMC->GetStaticMesh())
+            {
+                const FString MName = M->GetName();
+                if (MName.Contains(TEXT("Water")) || MName.Contains(TEXT("Clearwater")))
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     struct FCavernCrystalCatalogNode
     {
         FString MeshPath;
@@ -139,6 +249,16 @@ bool AMineCavernOreCluster::RoomHasHarvestableCrystals(FName InRoomCode)
     return Found != nullptr && !Found->IsEmpty();
 }
 
+bool AMineCavernOreCluster::RoomHasMetalOres(FName InRoomCode)
+{
+    return !InRoomCode.IsNone() && !GetMetalOreAnchorsForRoom(InRoomCode).IsEmpty();
+}
+
+bool AMineCavernOreCluster::RoomHasAnyOres(FName InRoomCode)
+{
+    return RoomHasHarvestableCrystals(InRoomCode) || RoomHasMetalOres(InRoomCode);
+}
+
 AMineCavernOreCluster::AMineCavernOreCluster()
 {
     PrimaryActorTick.bCanEverTick = false;
@@ -221,13 +341,15 @@ void AMineCavernOreCluster::BuildNodes()
     bFloorSnapped = true;
 
     const TArray<FCavernCrystalCatalogNode>* CrystalNodes = GetCachedCrystalNodesByRoom().Find(RoomCode);
-    if (!CrystalNodes || CrystalNodes->IsEmpty()) return;
+    const TArrayView<const FCavernMetalOreAnchor> MetalAnchors = GetMetalOreAnchorsForRoom(RoomCode);
+    if ((!CrystalNodes || CrystalNodes->IsEmpty()) && MetalAnchors.IsEmpty()) return;
 
     const bool bIsDedicatedServer = (GetNetMode() == NM_DedicatedServer);
     const EComponentMobility::Type Mobility = EComponentMobility::Movable;
 
-    // Harvestable Magic Crystal Veins (SM_CAV_OreSpiderCrystal_* at reachable floor/wall Z <= 300 cm)
+    // 1) Harvestable Magic Crystal Veins (SM_CAV_OreSpiderCrystal_* at reachable floor/wall Z <= 300 cm)
     // Replaces decorative HISM instances 1:1 with exact catalog transforms & authentic glowing blue crystal shaders.
+    if (CrystalNodes)
     for (int32 ci = 0; ci < CrystalNodes->Num() && Nodes.Num() < 64; ++ci)
     {
         const FCavernCrystalCatalogNode& CN = (*CrystalNodes)[ci];
@@ -283,6 +405,155 @@ void AMineCavernOreCluster::BuildNodes()
 
         NodeMeshes.Add(SMC);
         Nodes.Add(MoveTemp(Node));
+    }
+
+    // 2) Harvestable Metal Ore Veins (R10 / R11 / R12): Iron, Copper, and very low probability Silver ONLY.
+    // Strictly NO Platinum and NO Gold. Uses upgraded 2K PBR Nanite SM_LS_Rock_0{0..3}A_{Iron,Copper,Silver}
+    // with their native baked single-slot materials and -45 cm underground root skirt grounded via 9-point trace.
+    if (!MetalAnchors.IsEmpty())
+    {
+        UWorld* World = GetWorld();
+        const FTransform ActorTf = GetActorTransform();
+        bool bAllMetalSnapped = true;
+        FCollisionQueryParams TraceParams(SCENE_QUERY_STAT(MineCavernMetalOreFloorSnap), true, this);
+
+        for (int32 mi = 0; mi < MetalAnchors.Num() && Nodes.Num() < 64; ++mi)
+        {
+            const FCavernMetalOreAnchor& Anchor = MetalAnchors[mi];
+            const uint32 NodeSeed = HashCombine(uint32(ClusterSeed ^ 0x4D45544Cu), uint32((mi + 1) * 2654435761u + GetTypeHash(RoomCode)));
+            const FString OreDef = RollCavernMetalOre(RoomCode, NodeSeed);
+            const int32 Shape = ProductionOreRocks::Shape(NodeSeed);
+            const FSoftObjectPath MeshPath = ProductionOreRocks::Mesh(OreDef, Shape);
+            UStaticMesh* SM = Cast<UStaticMesh>(MeshPath.TryLoad());
+            if (!SM) continue;
+
+            FRandomStream StyleRng(int32(NodeSeed ^ 0x9E3779B9u));
+            const FBox Box = SM->GetBoundingBox();
+            const bool bRooted = ProductionOreRocks::HasEmbeddedRoot(*SM);
+            const FVector RawSize = Box.GetSize();
+            const double GroundSpan = FMath::Max(1.0, FMath::Max(RawSize.X, RawSize.Y) * (bRooted ? 0.88 : 1.0));
+            const double ExposedH = bRooted ? FMath::Max(1.0, Box.Max.Z) : FMath::Max(1.0, RawSize.Z);
+            const double TargetWidth = StyleRng.FRandRange(142.f, 172.f);
+            const double TargetHeight = StyleRng.FRandRange(112.f, 140.f);
+            const double ScaleXY = TargetWidth / GroundSpan;
+            const double ScaleZ = FMath::Clamp(TargetHeight / ExposedH, ScaleXY * 0.90, ScaleXY * 1.32);
+            const FVector Scale3D(
+                ScaleXY * StyleRng.FRandRange(0.94f, 1.06f),
+                ScaleXY * StyleRng.FRandRange(0.94f, 1.06f),
+                ScaleZ);
+            const float YawDeg = StyleRng.FRandRange(0.f, 360.f);
+
+            FVector WorldPos = ActorTf.TransformPosition(Anchor.LocalPos);
+            FVector FloorNormal = FVector::UpVector;
+            float ReliefCm = 0.f;
+            float BuriedRootCm = bRooted ? float(FMath::Abs(Box.Min.Z) * Scale3D.Z) : 12.f;
+
+            bool bCenterSnapped = false;
+            if (World)
+            {
+                auto TraceDryFloor = [&](const FVector& ProbeXY, FHitResult& OutHit) -> bool
+                {
+                    TArray<FHitResult> Hits;
+                    const FVector Start = ProbeXY + FVector(0.0, 0.0, 220.0);
+                    const FVector End = ProbeXY - FVector(0.0, 0.0, 240.0);
+                    if (!World->LineTraceMultiByChannel(Hits, Start, End, ECC_Visibility, TraceParams))
+                    {
+                        return false;
+                    }
+                    for (const FHitResult& H : Hits)
+                    {
+                        if (!H.bBlockingHit || IsIgnorableCavernFloorHit(H.GetComponent())) continue;
+                        if (H.ImpactNormal.Z < 0.55f) continue;
+                        OutHit = H;
+                        return true;
+                    }
+                    return false;
+                };
+
+                FHitResult CenterHit;
+                if (TraceDryFloor(WorldPos, CenterHit))
+                {
+                    bCenterSnapped = true;
+                    const double CenterZ = CenterHit.ImpactPoint.Z;
+                    double MinRingZ = CenterZ;
+                    double MaxRingZ = CenterZ;
+                    FVector NormalSum = CenterHit.ImpactNormal;
+                    int32 NormalCount = 1;
+
+                    constexpr double RingRadiusCm = 52.0;
+                    for (int32 k = 0; k < 8; ++k)
+                    {
+                        const double Ang = (static_cast<double>(k) / 8.0) * UE_TWO_PI;
+                        const FVector RingProbe = CenterHit.ImpactPoint + FVector(FMath::Cos(Ang) * RingRadiusCm, FMath::Sin(Ang) * RingRadiusCm, 0.0);
+                        FHitResult RingHit;
+                        if (TraceDryFloor(RingProbe, RingHit) && FMath::Abs(RingHit.ImpactPoint.Z - CenterZ) <= 65.0)
+                        {
+                            MinRingZ = FMath::Min(MinRingZ, RingHit.ImpactPoint.Z);
+                            MaxRingZ = FMath::Max(MaxRingZ, RingHit.ImpactPoint.Z);
+                            NormalSum += RingHit.ImpactNormal;
+                            ++NormalCount;
+                        }
+                    }
+
+                    FloorNormal = DampCavernSlopeNormal(NormalSum / double(NormalCount), 0.25, 8.0);
+                    ReliefCm = float(MaxRingZ - MinRingZ);
+                    // Seat Z=0 groundline collar 10 cm below the conservative low edge so the -45 cm underground root never floats on slopes.
+                    const double GroundZ = FMath::Min(CenterZ, MinRingZ + 14.0);
+                    const double ExtraBurial = bRooted ? 10.0 : FMath::Clamp(RawSize.Z * Scale3D.Z * 0.18, 10.0, 22.0);
+                    WorldPos = FVector(CenterHit.ImpactPoint.X, CenterHit.ImpactPoint.Y, GroundZ - ExtraBurial);
+                    if (bRooted)
+                    {
+                        BuriedRootCm = float(FMath::Abs(Box.Min.Z) * Scale3D.Z + ExtraBurial);
+                    }
+                }
+            }
+            if (!bCenterSnapped)
+            {
+                bAllMetalSnapped = false;
+            }
+
+            const FQuat WorldRot = FQuat(FloorNormal, FMath::DegreesToRadians(YawDeg)) * FQuat::FindBetweenNormals(FVector::UpVector, FloorNormal);
+            const FVector LocalPos = ActorTf.InverseTransformPosition(WorldPos);
+            const FQuat LocalRot = ActorTf.InverseTransformRotation(WorldRot);
+
+            UStaticMeshComponent* SMC = NewObject<UStaticMeshComponent>(this,
+                *FString::Printf(TEXT("CavernMetalOre_%s_%02d"), *RoomCode.ToString(), mi));
+            AddInstanceComponent(SMC);
+            SMC->SetupAttachment(GetRootComponent());
+            SMC->SetStaticMesh(SM);
+            SMC->SetRelativeTransform(FTransform(LocalRot, LocalPos, Scale3D));
+            SMC->SetMobility(Mobility);
+            SMC->SetCollisionProfileName(TEXT("BlockAll"));
+            SMC->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+            SMC->SetCanEverAffectNavigation(false);
+            SMC->SetCastShadow(true);
+            // Disable DistanceField & RayTracing card registration on destructible cavern veins so breaking
+            // and hiding a vein never triggers a Lumen GDF/TLAS rebuild frame hitch.
+            SMC->bAffectDistanceFieldLighting = false;
+            SMC->SetVisibleInRayTracing(false);
+            SMC->bReceivesDecals = false;
+            SMC->ComponentTags.Add(TEXT("CavernHarvestOre"));
+            SMC->RegisterComponent();
+
+            FRuntimeNode Node;
+            Node.Index = Nodes.Num();
+            Node.OreDefinition = OreDef;
+            Node.MeshPath = MeshPath;
+            Node.LocalPos = LocalPos;
+            Node.LocalYawDeg = YawDeg;
+            Node.Scale = float(Scale3D.GetMax());
+            Node.Seed = NodeSeed;
+            Node.ZoneLabel = Anchor.ZoneLabel;
+            Node.HealthRatio = 1.f;
+            Node.FootprintReliefCm = ReliefCm;
+            Node.BuriedRootCm = BuriedRootCm;
+            Node.bIsCrystalVein = false;
+
+            NodeMeshes.Add(SMC);
+            Nodes.Add(MoveTemp(Node));
+        }
+
+        bFloorSnapped = bAllMetalSnapped;
     }
 
     ApplyDepletedVisibility();

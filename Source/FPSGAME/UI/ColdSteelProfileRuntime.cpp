@@ -168,7 +168,7 @@ void RefreshHeavyArmorPresentation(FColdSteelProfile& State,const TMap<FString,F
 }
 bool IsRetiredItem(const FString& Id)
 {
-    static const TSet<FString> Retired = {TEXT("fps_akm"),TEXT("fps_hk416"),TEXT("fps_m16"),TEXT("fps_akm_classic"),TEXT("fps_qbz191"),TEXT("fps_p9"),TEXT("ue_pkm"),TEXT("ue_pkm_a"),TEXT("ammo_762x54r"),TEXT("quartz")};
+    static const TSet<FString> Retired = {TEXT("fps_akm"),TEXT("fps_hk416"),TEXT("fps_m16"),TEXT("fps_akm_classic"),TEXT("fps_qbz191"),TEXT("fps_p9"),TEXT("ue_pkm"),TEXT("ue_pkm_a"),TEXT("ammo_762x54r"),TEXT("quartz"),TEXT("tool_shovel"),TEXT("soil")};
     return Retired.Contains(Id);
 }
 bool RemoveRetiredItems(FColdSteelProfile& P)
@@ -192,7 +192,13 @@ bool RemoveRetiredItems(FColdSteelProfile& P)
             Binding = FColdSteelQuickBinding(); Changed = true;
         }
     }
+    if (IsRetiredItem(P.EnhancementItem.Definition)) {
+        if (!P.EnhancementItem.InstanceId.IsEmpty()) Removed.Add(P.EnhancementItem.InstanceId);
+        P.EnhancementItem = FColdSteelItem();
+        Changed = true;
+    }
     Changed |= P.AmmoPouch.Remove(TEXT("ammo_762x54r")) > 0;
+    if (Removed.Contains(P.ActiveProductionTool)) { P.ActiveProductionTool.Reset(); Changed = true; }
     // An intentionally selected empty loadout is a persistent unarmed state.
     // Only removal of its active retired weapon should select the other loadout.
     if (RemovedActiveWeapon) {

@@ -10,6 +10,8 @@
 #include "../Weapons/PojunGrip.h"
 #include "../Weapons/Bow/BowStats.h"
 #include "../Production/ProductionToolStats.h"
+#include "../Production/ProductionToolEnhance.h"
+#include "../Production/ProductionTreeHealth.h"
 #include "Engine/GameInstance.h"
 #include "Serialization/JsonSerializer.h"
 #include "Widgets/SBoxPanel.h"
@@ -80,14 +82,36 @@ void UColdSteelEnhancementWidget::BuildStatComparison(const FColdSteelItem& Befo
     {
         const auto Old=ColdSteelTool::Evaluate(Comparison,P),Final=ColdSteelTool::Evaluate(After,P);
         DamageRows(Old.Damage,Final.Damage);
+        const bool HammerMotion=PojunGrip::UsesHammerMotion(Before);
+        if(!HammerMotion)
+        {
+            Row(Before.Definition==TEXT("tool_pickaxe")?TEXT("采矿伤害"):TEXT("伐木伤害"),
+                ProductionTreeHealth::StrikeDamage(Old),ProductionTreeHealth::StrikeDamage(Final),1,false,TEXT(" / 挥"));
+        }
+        if(ColdSteelToolEnhance::Supports(Before))
+        {
+            const FString OldMat=ColdSteelToolEnhance::LevelName(Comparison);
+            const FString NewMat=ColdSteelToolEnhance::LevelName(After);
+            if(!OldMat.IsEmpty()&&!NewMat.IsEmpty())
+                Inspector->AddSlot().AutoHeight().Padding(0,0,0,1)[TableRow(TEXT("金属外观"),OldMat,NewMat,OldMat==NewMat?TEXT("—"):TEXT("进阶"),OldMat==NewMat?0:1)];
+            if(Before.Definition==TEXT("tool_axe"))
+            {
+                const int32 OldLv=ColdSteelToolEnhance::Level(Comparison),NewLv=ColdSteelToolEnhance::Level(After);
+                const double OldCore=ColdSteelToolEnhance::WoodCoreDropChance(Before.Definition,OldLv)*100.;
+                const double NewCore=ColdSteelToolEnhance::WoodCoreDropChance(Before.Definition,NewLv)*100.;
+                Row(TEXT("高级木芯掉率"),OldCore,NewCore,0,false,TEXT("%"));
+                const FString NewPool=ColdSteelToolEnhance::WoodCorePoolSummary(Before.Definition,NewLv);
+                if(!NewPool.IsEmpty())
+                    Note(FString::Printf(TEXT("命中后木芯池占比（+%d %s）：%s"),NewLv,*NewMat,*NewPool),ColdSteelUI::Success);
+            }
+        }
         Row(ColdSteelWeaponText::AttackInterval,Old.SwingSeconds,Final.SwingSeconds,2,true,TEXT("s"));
         Row(ColdSteelWeaponText::StaminaCost,Old.StaminaCost,Final.StaminaCost);
         Row(ColdSteelWeaponText::AttackDistance,Old.CombatReachCM/100.,Final.CombatReachCM/100.,2,false,TEXT("m"));
-        const bool HammerMotion=PojunGrip::UsesHammerMotion(Before);
         if(HammerMotion)
             Row(TEXT("重击蓄力时间"),Old.HeavyChargeSeconds,Final.HeavyChargeSeconds,2,true,TEXT("s"));
         Note(HammerMotion?TEXT("按当前角色与双手锤普通攻击计算，未计暴击、重击倍率和目标防御。"):
-            TEXT("按本件工具的实际伤害与挥击节奏计算，保留当前改造与采集属性。"));
+            TEXT("按本件工具的实际伤害与挥击节奏计算，保留当前改造与采集属性；强化上限 +5 级。"));
     }
     else if(Melee)
     {
@@ -113,8 +137,8 @@ void UColdSteelEnhancementWidget::BuildStatComparison(const FColdSteelItem& Befo
     {
         const auto Old=G->CalculateItem(Comparison,G->Installed(Comparison));
         const auto Final=G->CalculateItem(After,G->Installed(After));
-        DamageRows(ColdSteelWeaponStats::DamageParts(Comparison,P,Old.Damage),
-            ColdSteelWeaponStats::DamageParts(After,P,Final.Damage));
+        DamageRows(ColdSteelWeaponStats::DamageParts(Comparison,P,Old),
+            ColdSteelWeaponStats::DamageParts(After,P,Final));
         Row(ColdSteelWeaponText::AttackInterval,ColdSteelWeaponStats::Interval(&Comparison,P,Old.Interval)*1000.,
             ColdSteelWeaponStats::Interval(&After,P,Final.Interval)*1000.,0,true,TEXT("ms"));
         Row(ColdSteelWeaponText::Reload,ColdSteelWeaponStats::Reload(&Comparison,P,Old.Reload),
@@ -145,7 +169,21 @@ void UColdSteelEnhancementWidget::BuildStatComparison(const FColdSteelItem& Befo
         Gain(TEXT("物理防御"),Old,Final);
         Row(TEXT("物理防御"),Old,Final,0);
         const double OldMagic=E->MagicDefense(Comparison),FinalMagic=E->MagicDefense(After);
-        if(OldMagic!=0||FinalMagic!=0)Row(TEXT("魔法防御"),OldMagic,FinalMagic,0);
+        if(OldMagic!=0||FinalMagic!=0)
+        {
+            Gain(TEXT("魔法防御"),OldMagic,FinalMagic);
+            Row(TEXT("魔法防御"),OldMagic,FinalMagic,0);
+        }
+        const auto FinalArmor=ColdSteelShield::Evaluate(After,P);
+        if(FinalArmor.PhysicalEnhanceCurve>0.||FinalArmor.MagicEnhanceCurve>0.)
+        {
+            const bool bHasMagic=FinalArmor.BaseMagicDefense>0.||FinalArmor.MagicPerEnhance>0.||FinalArmor.MagicEnhanceCurve>0.;
+            Note(bHasMagic
+                ? FString::Printf(TEXT("强化公式（L=强化等级）：物防 %s · 魔防 %s"),
+                    *ColdSteelShield::FormatPhysicalFormula(FinalArmor),*ColdSteelShield::FormatMagicFormula(FinalArmor))
+                : FString::Printf(TEXT("强化公式（L=强化等级）：物防 %s"),
+                    *ColdSteelShield::FormatPhysicalFormula(FinalArmor)));
+        }
     }
     // Only relevant affix effects occupy rows. An enhancement-only preview no longer
     // starts with a wall of unrelated zero-valued enchantment statistics.

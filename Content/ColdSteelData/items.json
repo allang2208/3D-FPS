@@ -1552,7 +1552,7 @@
     "grid_w": 2,
     "grid_h": 1,
     "name": "铜锭",
-    "rarity": "common",
+    "rarity": "uncommon",
     "stack_max": 999,
     "type": "材料",
     "ue_icon": "Icons/copperIngot.png"
@@ -2706,7 +2706,7 @@
     "grid_w": 2,
     "grid_h": 1,
     "name": "金锭",
-    "rarity": "epic",
+    "rarity": "mythic",
     "stack_max": 999,
     "type": "材料",
     "ue_icon": "Icons/goldIngot.png"
@@ -3442,16 +3442,6 @@
     ],
     "type": "祭品",
     "ue_icon": "Icons/snowLotus.png"
-  },
-  "soil": {
-    "category": "material",
-    "desc": "在旷野使用矿镐挖掘地表获得，可用于后续回填与制作。",
-    "icon": "",
-    "icon_fallback": "土",
-    "name": "泥土",
-    "rarity": "common",
-    "stack_max": 999,
-    "type": "材料"
   },
   "starSapphire": {
     "category": "tribute",
@@ -6594,17 +6584,17 @@
     "category": "material",
     "type": "金属材料",
     "loot_group": "maintenance",
-    "rarity": "rare",
+    "rarity": "epic",
     "price": 620,
-    "desc": "银白色铂金铸锭，表面经过细磨，双道压槽用于辨识与堆放。铂具有耐腐蚀性，可从珍贵工业物资及深层探索奖励中取得，用于铁匠锻造和枪械装配的金属选材。",
+    "desc": "冷蓝银白铂金铸锭，表面细磨并带双道压槽。可通过高炉冶炼铂金矿（2→1）或深层探索取得，是高阶锻造、枪械装配与裁缝防具的史诗级金属选材。",
     "grid_w": 2,
     "grid_h": 1,
     "stack": 1,
     "stack_max": 999,
     "maxStack": 999,
     "inventory_unit": "块",
-    "icon": "Icons/CraftingMaterialTiers20261026/platinumIngot.png",
-    "ue_icon": "Icons/CraftingMaterialTiers20261026/platinumIngot.png",
+    "icon": "Icons/platinumIngot.png",
+    "ue_icon": "Icons/platinumIngot.png",
     "icon_fallback": "铂金锭",
     "world_mesh": "/Game/Items/CraftingMaterialTiers20261026/SM_Ingot_Platinum.SM_Ingot_Platinum"
   },
@@ -12312,5 +12302,15 @@
     "stack_max": 999,
     "type": "弹药",
     "ue_icon": ""
+  },
+  "platinum_ore": {
+    "category": "material",
+    "desc": "矿镐从铂金矿脉采集的冷蓝贵金属原矿，深靛玄武岩中嵌生冷冽冰蓝铂金脉，可在高炉中冶炼为铂金锭。",
+    "icon": "Icons/platinum_ore.png",
+    "name": "铂金矿",
+    "rarity": "rare",
+    "stack_max": 999,
+    "type": "材料",
+    "ue_icon": "Icons/platinum_ore.png"
   }
 }

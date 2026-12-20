@@ -175,6 +175,12 @@ FFPSBodyWeapon UFPSPlayerBodyComponent::CaptureWeapon(USkeletalMeshComponent* So
     {
         return FPSBodyEquipment::PersistentMaterial(Whirlwind?Whirlwind->EquipmentSurface(Mesh,Slot,false):Mesh->GetMaterial(Slot));
     };
+    TArray<USceneComponent*> Children;Source->GetChildrenComponents(true,Children);
+    bool bHasModularToolChildren=false;
+    for(const USceneComponent* Child:Children)
+    {
+        if(Child&&Child->ComponentHasTag(TEXT("WarhammerModule"))){bHasModularToolChildren=true;break;}
+    }
     for(int32 I=0;I<Asset->GetMaterials().Num();++I)
     {
         Result.Materials.Add(EquippedMaterial(Source,I));
@@ -201,10 +207,11 @@ FFPSBodyWeapon UFPSPlayerBodyComponent::CaptureWeapon(USkeletalMeshComponent* So
         if(bSuper90&&(Slot==TEXT("S90_FactoryRearGrip")||Slot.ToString().StartsWith(TEXT("S90_FactoryStock_"))
             ||Slot.ToString().StartsWith(TEXT("S90_FactoryTubeCap_")))&&!Source->IsMaterialSectionShown(I,0))
             Result.HiddenMaterials.AddUnique(I);
-        if(Slot==TEXT("M_SteelWarhammerSurface")&&!Source->IsMaterialSectionShown(I,0))
+        if(Slot==TEXT("M_SteelWarhammerSurface")&&(bHasModularToolChildren||!Source->IsMaterialSectionShown(I,0)))
+            Result.HiddenMaterials.AddUnique(I);
+        if((Slot==TEXT("Metal")||Slot==TEXT("Wood"))&&(Asset->GetPathName().Contains(TEXT("SK_RusticPickaxe"))||Asset->GetPathName().Contains(TEXT("SK_Harvest_Axe")))&&(bHasModularToolChildren||!Source->IsMaterialSectionShown(I,0)))
             Result.HiddenMaterials.AddUnique(I);
     }
-    TArray<USceneComponent*> Children;Source->GetChildrenComponents(true,Children);
     const bool bPrimarySource=Character.IsValid()&&Source==Character->AKMViewmodel;
     const bool bFittedRail=bPrimarySource&&(Character->ActiveInventoryWeaponDefinition==TEXT("ue_m4a1")
         ||Character->IsHK416Weapon()||Character->ActiveInventoryWeaponDefinition==TEXT("ue_qbz191")
@@ -587,7 +594,6 @@ void UFPSPlayerBodyComponent::RebuildWeapons(const TArray<FFPSBodyWeapon>& Weapo
             auto* Part=NewObject<UStaticMeshComponent>(GetOwner(),NAME_None,RF_Transient);
             GetOwner()->AddInstanceComponent(Part);Part->SetStaticMesh(Static);
             Part->SetupAttachment(Body,BodyHand);Part->SetRelativeTransform(Definition.StaticGrip);
-            if(Definition.PoseFamily==TEXT("Shovel"))BuildShovelGrip(Definition,*Part);
             if(Definition.PoseFamily==TEXT("Spellbook"))if(auto* Native=Definition.Mesh.LoadSynchronous();Native&&BodyAnimation)
             {
                 const auto& Ref=Native->GetRefSkeleton();auto Pose=Ref.GetRefBonePose();

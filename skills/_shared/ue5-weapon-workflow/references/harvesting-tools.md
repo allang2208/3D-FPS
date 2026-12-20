@@ -86,3 +86,9 @@
 - UE 5.8 Python：MI 参数用 `MaterialEditingLibrary.set_material_instance_*_parameter_value`（对象方法已移除）；`StaticMaterial` 只有 `material_slot_name`／`material_interface`；`Texture2D` 无尺寸属性。
 - commandlet 里 `print()`／`unreal.log()` 都不进日志：探针脚本把结果写 JSON 文件再读。
 - 覆盖任何已发布二进制（FBX、图标 PNG）前先备份进任务目录 `Before/` 并把前后散列写进 `before-backup.json`；失败重跑可能把新文件误备为旧文件，备份源优先找作者源文件。 原因：失败重跑时当前输出可能已是新文件，原始备份需要有明确来源才能用于恢复。
+
+## 2026-12-20 矿镐/伐木斧统一改版、全 3 槽模块化建模与铲子退役
+
+- **统一伤害与 +5 轨**：矿镐/伐木斧采集与自卫统一复用 `Stats.Damage.Total()`；删除 `head` 槽（保留 `grip/shaft/fitting` 3 槽×3 项）；强化 `+0..+5`（石→铁→铜→银→铂金→金）按武器 +15 的 50% 成本（`CustomCostForLevel`）；矿镐跨档按 $0.5^{\max(0,\text{OreTier}-\text{Lv})}$ 减半（石头/魔晶矿全镐 100%）；伐木斧大树触发服务端权威两段式木芯掉落（`0%→18%` + 幸运挂饰独立 `+1`）。
+- **模块化建模与联机防坑**：必测 `WPN_root` 骨骼缩放（`SK_Harvest_Axe` 为 `100.0` 需 `bone_mount.scale=0.01`）；跨工具复用 2K 贴图实现 `+0.00 MB` 显存；`lucky_charm` 复用 `USwordTasselMeshComponent` 240Hz WPO 物理链（专服零开销）；专用服 `-NullRHI` 下 `FPSPlayerBodyEquipment::CaptureWeapon` 按 `WarhammerModule` 子组件强制隐藏原模 `Metal/Wood` 防远端双模重影；1P/工具模块关 RT/DF/Decals 且进 `WeaponOwnershipPreloadSubsystem` 预载。
+- **铲子退役与旧档/客机保护**：`tool_shovel` 与 `soil` 彻底退役；`RemoveRetiredItems` 必清 `EnhancementItem` 并在 `SanitizeGuestProfile` 校验前执行；`SanitizeNetworkItem` 与读档迁移钳位工具 `enhanceLevel <= 5` 并剥离旧 `head` 槽。

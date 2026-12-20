@@ -37,7 +37,7 @@ bool IsOrdinaryTool(const FColdSteelItem* Item)
 {
     if(!Item||!ColdSteelInventory::IsEquippedProductionTool(*Item))return false;
     const FString Kind=ColdSteelInventory::Text(*Item,TEXT("tool_kind"));
-    return Kind==TEXT("axe")||Kind==TEXT("pickaxe")||Kind==TEXT("shovel");
+    return Kind==TEXT("axe")||Kind==TEXT("pickaxe");
 }
 bool UsesStaffStrike(const FColdSteelItem* Item,const UGunsmithSystem* Smith)
 {
@@ -169,8 +169,11 @@ void AColdSteelPlayerState::ServerRememberGenericMeleeStart_Implementation(APawn
     else if(Family==Staff)
     {
         if(Meta!=0||!UsesStaffStrike(Item,Smith)||Model->ActiveProductionTool())return;
-        Duration=FMath::Max(.1,double(ColdSteelWeaponStats::Interval(Item,Model,.5)))/Haste;
-        ContactStart=Duration*.4;ContactEnd=Duration*.7;Cost=ColdSteelMelee::UnarmedAttackStamina(Model);
+        const double BaseInterval=ColdSteelInventory::IsWoodenTorch(*Item)?.58:.84;
+        Duration=FMath::Max(.1,double(ColdSteelWeaponStats::Interval(Item,Model,BaseInterval)))/Haste;
+        ContactStart=Duration*StaffPrimaryAttackMotion::StrikeStart;
+        ContactEnd=Duration*StaffPrimaryAttackMotion::StrikeEnd;
+        Cost=ColdSteelMelee::UnarmedAttackStamina(Model);
     }
     else return;
     if(!FMath::IsFinite(Duration)||Duration<=0.||Duration>30.||!FMath::IsFinite(ContactStart)

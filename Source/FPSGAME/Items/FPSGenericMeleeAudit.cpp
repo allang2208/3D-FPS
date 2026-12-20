@@ -75,7 +75,7 @@ void UFPSConsumableAuditCommandlet::RunGenericMeleeAudit(UWorld* World,UColdStee
         {TEXT("ue_highland_claymore"),Sword,1},{TEXT("ue_tang_dao"),Sword,1},
         {TEXT("ue_xuanchi_zhenyue"),Sword,1},{TEXT("ue_zhanmadao"),Sword,1},
         {TEXT("ue_rune_sword"),Sword,3},{TEXT("ue_rune_sword"),SwordOverhead,1},
-        {TEXT("tool_axe"),Tool,0},{TEXT("tool_pickaxe"),Tool,0},{TEXT("tool_shovel"),Tool,0},
+        {TEXT("tool_axe"),Tool,0},{TEXT("tool_pickaxe"),Tool,0},
         {TEXT("ue_apprentice_staff"),Staff,0},{TEXT(""),Unarmed,UnarmedPunch::AttackMeta}
     };
     uint32 Serial=0,LocalSerial=0;

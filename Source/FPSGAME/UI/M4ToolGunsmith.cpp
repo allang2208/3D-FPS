@@ -2,8 +2,10 @@
 #include "M4GunsmithWidget.h"
 #include "ColdSteelStatusModel.h"
 #include "../Weapons/GunsmithSystem.h"
+#include "../Weapons/ModularSwordVisual.h"
 #include "../Production/ProductionToolStats.h"
 #include "../Production/ProductionToolAppearance.h"
+#include "../Production/ProductionToolEnhance.h"
 #include "../Production/ProductionResource.h"
 #include "../Production/ProductionTreeHealth.h"
 #include "Engine/GameInstance.h"
@@ -30,7 +32,7 @@ void UM4GunsmithWidget::AppendToolOverview(const FColdSteelItem& Item)
     const auto* Profile=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
     const auto Parts=bCompareFactory?FGunsmithParts():Model()->Installed(Item);
     const auto Before=ColdSteelTool::Evaluate(Item,Profile,&Parts);
-    const auto After=ColdSteelTool::Evaluate(Item,Profile,&Model()->Draft());
+    const auto After=ColdSteelTool::Evaluate(Item,Profile,&ComparisonParts());
     auto Row=[this](const TCHAR* Name,double Base,double Final,int32 Digits,const TCHAR* Unit,bool Lower=false)
     {
         const double Delta=Final-Base;const bool Same=FMath::Abs(Delta)<.00001;
@@ -56,21 +58,41 @@ void UM4GunsmithWidget::AppendToolOverview(const FColdSteelItem& Item)
     Row(ColdSteelWeaponText::AttackInterval,Before.SwingSeconds*1000,After.SwingSeconds*1000,0,TEXT(" ms"),true);
     Row(TEXT("接触时刻"),Before.ContactSeconds,After.ContactSeconds,2,TEXT(" s"),true);
     Row(ColdSteelWeaponText::AttackDistance,Before.CombatReachCM/100,After.CombatReachCM/100,2,TEXT(" m"));
-    // 强化段排在「采集」「自卫」之后：等级与金属材质是外观档位，不是数值行。
-    // 采集产出／所需有效命中／自卫总伤害的数字行保持原样不动，另加一行如实说明"强化不影响数值"。
-    AppendToolEnhanceOverview(Item);
+    if(ColdSteelToolEnhance::Supports(Item))
+    {
+        const FString MaterialName=ColdSteelToolEnhance::LevelName(Item);
+        if(!MaterialName.IsEmpty())
+            Overview.Add({TEXT("金属外观"),MaterialName,MaterialName,TEXT("—"),0});
+    }
     Overview.Add({TEXT("握持"),TEXT("双手 · 占用副手"),TEXT("双手 · 占用副手"),TEXT("—"),0});
-    // 四栏当前都是数值改造，外观如实说明沿用原装外形；接入实体模块后改读目录的 appearance 字段。
-    Overview.Add({TEXT("外观"),TEXT("沿用原装外形"),TEXT("沿用原装外形"),TEXT("—"),0});
 }
 
 void UM4GunsmithWidget::SetStandaloneToolItem(const FColdSteelItem& Item,int32 LevelOverride)
 {
+    const int32 EffectiveLevel=LevelOverride>=0?LevelOverride:ColdSteelToolEnhance::Level(Item);
+    if(ColdSteelModularSword::Supports(Item))
+    {
+        const bool Draft=Model()->IsOpen()&&Model()->Instance()==Item.InstanceId;
+        const FGunsmithParts* ActiveDraft=Draft?&Model()->Draft():nullptr;
+        const FString ModKey=Item.InstanceId+TEXT("|toolmod|")+ColdSteelModularSword::Key(Item,ActiveDraft)+FString::Printf(TEXT("|lv%d"),EffectiveLevel);
+        const bool Created=!StandaloneMelee||!StandaloneKey.StartsWith(Item.InstanceId+TEXT("|toolmod|"));
+        if(Created)
+        {
+            CloseStandalonePreview();InitializePreview();if(!Capture)return;
+            StandaloneMelee=NewObject<UStaticMeshComponent>(GetTransientPackage(),NAME_None,RF_Transient);
+            StandaloneMelee->SetCollisionEnabled(ECollisionEnabled::NoCollision);StandaloneMelee->SetForcedLodModel(1);
+            Studio->AddComponent(StandaloneMelee,FTransform::Identity);
+        }
+        if(!ColdSteelModularSword::Apply(StandaloneMelee,Item,ActiveDraft))return;
+        ProductionToolAppearance::ApplyLevel(StandaloneMelee,Item,LevelOverride);
+        if(StandaloneKey!=ModKey){StandaloneKey=ModKey;bPreviewStreamingDirty=true;PreviewMotion=1.f;}
+        if(Created)SetSidePreview(true);
+        return;
+    }
     // 工具没有 world_mesh：工作台直接展示 production_tools.json 的 tool_mesh，
     // 与掉落物、第一人称视模同源，沿用近战独立预览的正交取景与轨道旋转。
     const FString Path=ColdSteelInventory::Text(Item,TEXT("tool_mesh"));
-    // 草稿等级进 Key：只换材质也要重建一次，否则切档位时预览不会变。
-    const FString Key=Item.InstanceId+TEXT("|tool|")+Path+FString::Printf(TEXT("|lv%d"),LevelOverride);
+    const FString Key=Item.InstanceId+TEXT("|tool|")+Path+FString::Printf(TEXT("|lv%d"),EffectiveLevel);
     if(StandaloneMelee&&StandaloneKey==Key)return;
     CloseStandalonePreview();
     auto* Asset=Path.IsEmpty()?nullptr:LoadObject<UStaticMesh>(nullptr,*Path);

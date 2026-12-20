@@ -7,6 +7,7 @@
 #include "../Dungeon/DungeonLayout.h"
 #include "../Weapons/JingangRuneComponent.h"
 #include "../Production/ProductionToolComponent.h"
+#include "../Production/ProductionToolEnhance.h"
 #include "ColdSteelStatusModel.h"
 #include "../Weapons/Throwables/ThrowableTypes.h"
 #include "../Weapons/Throwables/FPSThrowableComponent.h"
@@ -292,6 +293,31 @@ bool UColdSteelStatusModel::SanitizeNetworkItem(FColdSteelItem& Item) const
             double Stored=0.;
             if(!Data->TryGetNumberField(Key,Stored)||Stored!=CatalogValue)
             {Data->SetNumberField(Key,CatalogValue);Changed=true;}
+        }
+    }
+    if(Item.Definition==TEXT("tool_pickaxe")||Item.Definition==TEXT("tool_axe"))
+    {
+        double CatalogValue=0.;
+        for(const TCHAR* Key:{TEXT("melee_damage"),TEXT("swing_seconds"),TEXT("contact_seconds"),
+            TEXT("harvest_reach_cm"),TEXT("combat_reach_cm"),TEXT("harvest_sweep_radius_cm"),TEXT("combat_sweep_radius_cm")})
+        {
+            if(!Catalog->TryGetNumberField(Key,CatalogValue))continue;
+            double Stored=0.;
+            if(!Data->TryGetNumberField(Key,Stored)||Stored!=CatalogValue)
+            {Data->SetNumberField(Key,CatalogValue);Changed=true;}
+        }
+        double EnhanceLv=0.;
+        if(Data->TryGetNumberField(TEXT("enhanceLevel"),EnhanceLv))
+        {
+            const int32 MaxToolLv=ColdSteelToolEnhance::MaxLevel();
+            const int32 ClampedLv=FMath::Clamp(int32(FMath::RoundToInt(EnhanceLv)),0,MaxToolLv);
+            if(double(ClampedLv)!=EnhanceLv){Data->SetNumberField(TEXT("enhanceLevel"),double(ClampedLv));Changed=true;}
+        }
+        const TSharedPtr<FJsonObject>* Parts=nullptr;
+        if(Data->TryGetObjectField(TEXT("gunsmith_parts"),Parts)&&Parts&&(*Parts).IsValid()&&(*Parts)->HasField(TEXT("head")))
+        {
+            (*Parts)->RemoveField(TEXT("head"));
+            Changed=true;
         }
     }
     if(Staff||IsMeleeWeapon(Item))

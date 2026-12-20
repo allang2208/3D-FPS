@@ -10,67 +10,116 @@
         {
           "id": "cushion_wrap",
           "name": "缓冲缠把",
-          "description": "缓冲握把调校。",
+          "description": "减震缓冲握把调校，显著降低挥斧体力消耗。",
+          "weapons": [
+            "tool_axe"
+          ],
           "effects": [
             {
-              "text": "体力消耗-15%",
+              "text": "体力消耗-25%",
               "benefit": 1
             }
           ],
           "stats": {
-            "stamina_mult": 0.85,
-            "harvest_radius_add_cm": 8
+            "stamina_mult": 0.75
           },
           "special_effects": [],
-          "appearance": "原装部件外形 · 调校项"
+          "appearance": "鞍革软垫 · 蜡线缝骨 · 古铜套箍"
         },
         {
           "id": "quick_hands",
           "name": "快手握位",
-          "description": "握位与挥击节奏调校。",
+          "description": "前移握位加快挥斧节奏。",
+          "weapons": [
+            "tool_axe"
+          ],
           "effects": [
             {
-              "text": "攻击速度+10%",
+              "text": "挥击速度+15%",
               "benefit": 1
-            },
-            {
-              "text": "体力消耗+5%",
-              "benefit": -1
-            },
-            {
-              "text": "基础物理伤害-5%",
-              "benefit": -1
             }
           ],
           "stats": {
-            "attack_speed_mult": 1.1,
-            "damage_mult": 0.95,
-            "stamina_mult": 1.05
+            "attack_speed_mult": 1.15
           },
           "special_effects": [],
-          "appearance": "原装部件外形 · 调校项"
+          "appearance": "斜缠亚麻速带 · 双定位环 · 瘦身收口"
         },
         {
           "id": "firm_hands",
           "name": "稳固握把",
-          "description": "握持稳定调校。",
+          "description": "稳固发力握持，提升统一伐木与自卫伤害。",
+          "weapons": [
+            "tool_axe"
+          ],
           "effects": [
             {
-              "text": "攻击速度-5%",
-              "benefit": -1
-            },
-            {
-              "text": "攻击距离+5%",
+              "text": "伤害+15%",
               "benefit": 1
             }
           ],
           "stats": {
-            "harvest_radius_add_cm": 20,
-            "combat_reach_mult": 1.05,
-            "attack_speed_mult": 0.95
+            "damage_mult": 1.15
           },
           "special_effects": [],
-          "appearance": "原装部件外形 · 调校项"
+          "appearance": "炭黑菱编牛革 · 锻铁铆钉止滑箍"
+        },
+        {
+          "id": "cushion_wrap",
+          "name": "缓冲缠把",
+          "description": "减震缓冲握把调校，显著降低挥镐体力消耗。",
+          "weapons": [
+            "tool_pickaxe"
+          ],
+          "effects": [
+            {
+              "text": "体力消耗-25%",
+              "benefit": 1
+            }
+          ],
+          "stats": {
+            "stamina_mult": 0.75
+          },
+          "special_effects": [],
+          "appearance": "鞍革软垫 · 蜡线缝骨 · 古铜套箍"
+        },
+        {
+          "id": "quick_hands",
+          "name": "快手握位",
+          "description": "前移握位加快挥镐节奏。",
+          "weapons": [
+            "tool_pickaxe"
+          ],
+          "effects": [
+            {
+              "text": "挥击速度+15%",
+              "benefit": 1
+            }
+          ],
+          "stats": {
+            "attack_speed_mult": 1.15
+          },
+          "special_effects": [],
+          "appearance": "斜缠亚麻速带 · 双定位环 · 瘦身收口"
+        },
+        {
+          "id": "firm_hands",
+          "name": "稳固握把",
+          "description": "稳固发力握持，提升统一采矿与自卫伤害。",
+          "weapons": [
+            "tool_pickaxe"
+          ],
+          "effects": [
+            {
+              "text": "伤害+15%",
+              "benefit": 1
+            }
+          ],
+          "stats": {
+            "damage_mult": 1.15
+          },
+          "special_effects": [],
+          "appearance": "炭黑菱编牛革 · 锻铁铆钉止滑箍"
         }
       ]
     },
@@ -83,80 +132,176 @@
         {
           "id": "long_haft",
           "name": "加长握柄",
-          "description": "柄杆施力与触及调校。",
-          "appearance": "原装部件外形 · 调校项",
+          "description": "加长杠杆延伸伐木与自卫触及，略微放慢挥砍节奏。",
+          "weapons": [
+            "tool_axe"
+          ],
+          "appearance": "八棱黑胡桃长杆（94 cm） · 铜铆钢联轴 · 锻铁配重尾",
           "effects": [
             {
-              "text": "体力消耗+10%",
-              "benefit": -1
+              "text": "采集距离+20%",
+              "benefit": 1
             },
             {
               "text": "攻击距离+10%",
               "benefit": 1
             },
             {
-              "text": "采集距离+20%",
+              "text": "伤害+5%",
               "benefit": 1
+            },
+            {
+              "text": "挥击速度-5%",
+              "benefit": -1
             }
           ],
           "stats": {
             "harvest_reach_mult": 1.2,
             "combat_reach_mult": 1.1,
-            "stamina_mult": 1.1
+            "damage_mult": 1.05,
+            "attack_speed_mult": 0.95
           },
           "special_effects": []
         },
         {
           "id": "ash_haft",
           "name": "白蜡轻柄",
-          "description": "轻量柄杆调校。",
+          "description": "轻量白蜡木柄，兼顾挥速与省力，略微降低单次伤害。",
+          "weapons": [
+            "tool_axe"
+          ],
           "effects": [
             {
-              "text": "攻击速度+12%",
+              "text": "挥击速度+5%",
               "benefit": 1
             },
             {
-              "text": "体力消耗-12%",
+              "text": "体力消耗-10%",
               "benefit": 1
             },
             {
-              "text": "基础物理伤害-6%",
+              "text": "伤害-5%",
               "benefit": -1
             }
           ],
           "stats": {
-            "attack_speed_mult": 1.12,
-            "stamina_mult": 0.88,
-            "damage_mult": 0.94
+            "attack_speed_mult": 1.05,
+            "stamina_mult": 0.9,
+            "damage_mult": 0.95
           },
           "special_effects": [],
-          "appearance": "原装部件外形 · 调校项"
+          "appearance": "浅金白蜡木 · 收腰四槽减重 · 细古铜套环"
         },
         {
           "id": "ironbound_haft",
           "name": "铁箍硬木柄",
-          "description": "柄杆承力调校。",
+          "description": "铁箍配重硬木柄，提升单次劈砍伤害但增加体力消耗。",
+          "weapons": [
+            "tool_axe"
+          ],
           "effects": [
             {
-              "text": "攻击速度-6%",
+              "text": "伤害+10%",
+              "benefit": 1
+            },
+            {
+              "text": "体力消耗+10%",
               "benefit": -1
-            },
-            {
-              "text": "削韧倍率+10%",
-              "benefit": 1
-            },
-            {
-              "text": "基础物理伤害+15%",
-              "benefit": 1
             }
           ],
           "stats": {
-            "damage_mult": 1.15,
-            "toughness_damage_mult": 1.1,
-            "attack_speed_mult": 0.94
+            "damage_mult": 1.1,
+            "stamina_mult": 1.1
           },
           "special_effects": [],
-          "appearance": "原装部件外形 · 调校项"
+          "appearance": "炭褐铁木 · 三道重锻铁箍 · 双侧铆钉护柄铁条"
+        },
+        {
+          "id": "long_haft",
+          "name": "加长握柄",
+          "description": "加长杠杆延伸采集与自卫触及，略微放慢挥击节奏。",
+          "weapons": [
+            "tool_pickaxe"
+          ],
+          "appearance": "八棱黑胡桃长杆（100 cm） · 铜铆钢联轴 · 锻铁配重尾",
+          "effects": [
+            {
+              "text": "采集距离+20%",
+              "benefit": 1
+            },
+            {
+              "text": "攻击距离+10%",
+              "benefit": 1
+            },
+            {
+              "text": "伤害+5%",
+              "benefit": 1
+            },
+            {
+              "text": "挥击速度-5%",
+              "benefit": -1
+            }
+          ],
+          "stats": {
+            "harvest_reach_mult": 1.2,
+            "combat_reach_mult": 1.1,
+            "damage_mult": 1.05,
+            "attack_speed_mult": 0.95
+          },
+          "special_effects": []
+        },
+        {
+          "id": "ash_haft",
+          "name": "白蜡轻柄",
+          "description": "轻量白蜡木柄，兼顾挥速与省力，略微降低单次伤害。",
+          "weapons": [
+            "tool_pickaxe"
+          ],
+          "effects": [
+            {
+              "text": "挥击速度+5%",
+              "benefit": 1
+            },
+            {
+              "text": "体力消耗-10%",
+              "benefit": 1
+            },
+            {
+              "text": "伤害-5%",
+              "benefit": -1
+            }
+          ],
+          "stats": {
+            "attack_speed_mult": 1.05,
+            "stamina_mult": 0.9,
+            "damage_mult": 0.95
+          },
+          "special_effects": [],
+          "appearance": "浅金白蜡木 · 收腰四槽减重 · 细古铜套环"
+        },
+        {
+          "id": "ironbound_haft",
+          "name": "铁箍硬木柄",
+          "description": "铁箍配重硬木柄，提升单次砸击伤害但增加体力消耗。",
+          "weapons": [
+            "tool_pickaxe"
+          ],
+          "effects": [
+            {
+              "text": "伤害+10%",
+              "benefit": 1
+            },
+            {
+              "text": "体力消耗+10%",
+              "benefit": -1
+            }
+          ],
+          "stats": {
+            "damage_mult": 1.1,
+            "stamina_mult": 1.1
+          },
+          "special_effects": [],
+          "appearance": "炭褐铁木 · 三道重锻铁箍 · 双侧铆钉护柄铁条"
         }
       ]
     },
@@ -169,60 +314,136 @@
         {
           "id": "wedge_kit",
           "name": "楔紧件",
-          "description": "头部紧固调校。",
+          "description": "强化斧头榫楔配重，显著提升统一伤害，略微降低挥速。",
+          "weapons": [
+            "tool_axe"
+          ],
           "effects": [
             {
-              "text": "基础物理伤害-5%",
-              "benefit": -1
+              "text": "伤害+15%",
+              "benefit": 1
             },
             {
-              "text": "采集次数-1",
-              "benefit": 1
+              "text": "挥击速度-5%",
+              "benefit": -1
             }
           ],
           "stats": {
-            "harvest_hits_add": -1,
-            "damage_mult": 0.95
+            "damage_mult": 1.15,
+            "attack_speed_mult": 0.95
           },
           "special_effects": [],
-          "appearance": "原装部件外形 · 调校项"
+          "appearance": "锻铁顶盖 · 古铜榫楔 · 螺栓夹颊配重"
         },
         {
           "id": "whetstone_kit",
           "name": "磨石保养件",
-          "description": "刃口保养与采集调校。",
+          "description": "细磨斧刃降低劈木阻力，提升挥击速度。",
+          "weapons": [
+            "tool_axe"
+          ],
           "effects": [
             {
-              "text": "采集产量+15%",
+              "text": "挥击速度+10%",
               "benefit": 1
             }
           ],
           "stats": {
-            "harvest_yield_mult": 1.15
+            "attack_speed_mult": 1.1
           },
           "special_effects": [],
-          "appearance": "原装部件外形 · 调校项"
+          "appearance": "双革带铜扣 · 细目青灰油石 · 铜油壶"
         },
         {
           "id": "lucky_charm",
           "name": "幸运挂饰",
-          "description": "采集与战斗幸运调校。",
+          "description": "砍倒树木时有几率额外获得 1 根木材；若本次产出高级木芯，亦有相同几率再追加 1 块同款木芯，以降低单次伤害为代价。",
+          "weapons": [
+            "tool_axe"
+          ],
           "effects": [
             {
-              "text": "额外产出+15%",
+              "text": "额外产出概率+15%（触发时木材+1；产出木芯时亦有机会追加1块同款木芯）",
               "benefit": 1
             },
             {
-              "text": "暴击率+5%",
-              "benefit": 1
+              "text": "伤害-15%",
+              "benefit": -1
             }
           ],
           "stats": {
             "bonus_harvest_chance": 0.15,
-            "crit_chance_add": 5
+            "damage_mult": 0.85
           },
           "special_effects": [],
-          "appearance": "原装部件外形 · 调校项"
+          "appearance": "朱红福绳 · 铜笼金翠晶簇 · 招财古钱流苏（物理摆动）"
+        },
+        {
+          "id": "wedge_kit",
+          "name": "楔紧件",
+          "description": "强化镐头榫楔配重，显著提升统一伤害，略微降低挥速。",
+          "weapons": [
+            "tool_pickaxe"
+          ],
+          "effects": [
+            {
+              "text": "伤害+15%",
+              "benefit": 1
+            },
+            {
+              "text": "挥击速度-5%",
+              "benefit": -1
+            }
+          ],
+          "stats": {
+            "damage_mult": 1.15,
+            "attack_speed_mult": 0.95
+          },
+          "special_effects": [],
+          "appearance": "锻铁顶盖 · 古铜榫楔 · 螺栓夹颊配重"
+        },
+        {
+          "id": "whetstone_kit",
+          "name": "磨石保养件",
+          "description": "细磨镐尖降低入岩阻力，提升挥击速度。",
+          "weapons": [
+            "tool_pickaxe"
+          ],
+          "effects": [
+            {
+              "text": "挥击速度+10%",
+              "benefit": 1
+            }
+          ],
+          "stats": {
+            "attack_speed_mult": 1.1
+          },
+          "special_effects": [],
+          "appearance": "双革带铜扣 · 细目青灰油石 · 铜油壶"
+        },
+        {
+          "id": "lucky_charm",
+          "name": "幸运挂饰",
+          "description": "采尽矿脉时有几率额外掉落 1 个对应采集物，以降低单次伤害为代价。",
+          "weapons": [
+            "tool_pickaxe"
+          ],
+          "effects": [
+            {
+              "text": "额外产出概率+15%（额外获得1个对应采集物）",
+              "benefit": 1
+            },
+            {
+              "text": "伤害-15%",
+              "benefit": -1
+            }
+          ],
+          "stats": {
+            "bonus_harvest_chance": 0.15,
+            "damage_mult": 0.85
+          },
+          "special_effects": [],
+          "appearance": "朱红福绳 · 铜笼金翠晶簇 · 招财古钱流苏"
         }
       ]
     },
@@ -231,172 +452,7 @@
       "name": "主部件",
       "default": "原装主部件",
       "description": "保留原装作业头部。",
-      "options": [
-        {
-          "id": "felling_head",
-          "name": "伐木宽刃头",
-          "description": "面向伐木的宽刃头调校。",
-          "weapons": [
-            "tool_axe"
-          ],
-          "effects": [
-            {
-              "text": "采集产量+30%",
-              "benefit": 1
-            },
-            {
-              "text": "基础物理伤害-10%",
-              "benefit": -1
-            }
-          ],
-          "stats": {
-            "harvest_yield_mult": 1.3,
-            "damage_mult": 0.9
-          },
-          "special_effects": [],
-          "appearance": "原装部件外形 · 调校项"
-        },
-        {
-          "id": "hardened_head",
-          "name": "淬硬斧刃",
-          "description": "斧刃硬度与承力调校。",
-          "weapons": [
-            "tool_axe"
-          ],
-          "effects": [
-            {
-              "text": "攻击速度-5%",
-              "benefit": -1
-            },
-            {
-              "text": "削韧倍率+15%",
-              "benefit": 1
-            },
-            {
-              "text": "基础物理伤害+25%",
-              "benefit": 1
-            }
-          ],
-          "stats": {
-            "damage_mult": 1.25,
-            "toughness_damage_mult": 1.15,
-            "attack_speed_mult": 0.95
-          },
-          "special_effects": [],
-          "appearance": "原装部件外形 · 调校项"
-        },
-        {
-          "id": "splitting_head",
-          "name": "劈裂斧头",
-          "description": "斧头劈裂能力调校。",
-          "weapons": [
-            "tool_axe"
-          ],
-          "effects": [
-            {
-              "text": "攻击速度-5%",
-              "benefit": -1
-            },
-            {
-              "text": "额外产出+20%",
-              "benefit": 1
-            },
-            {
-              "text": "基础物理伤害+10%",
-              "benefit": 1
-            }
-          ],
-          "stats": {
-            "bonus_harvest_chance": 0.2,
-            "damage_mult": 1.1,
-            "attack_speed_mult": 0.95
-          },
-          "special_effects": [],
-          "appearance": "原装部件外形 · 调校项"
-        },
-        {
-          "id": "ore_head",
-          "name": "采矿尖镐头",
-          "description": "面向采矿的镐尖调校。",
-          "weapons": [
-            "tool_pickaxe"
-          ],
-          "effects": [
-            {
-              "text": "采集产量+30%",
-              "benefit": 1
-            },
-            {
-              "text": "基础物理伤害-10%",
-              "benefit": -1
-            }
-          ],
-          "stats": {
-            "harvest_yield_mult": 1.3,
-            "damage_mult": 0.9
-          },
-          "special_effects": [],
-          "appearance": "原装部件外形 · 调校项"
-        },
-        {
-          "id": "crushing_head",
-          "name": "破碎镐头",
-          "description": "镐头冲击能力调校。",
-          "weapons": [
-            "tool_pickaxe"
-          ],
-          "effects": [
-            {
-              "text": "攻击速度-5%",
-              "benefit": -1
-            },
-            {
-              "text": "削韧倍率+15%",
-              "benefit": 1
-            },
-            {
-              "text": "基础物理伤害+25%",
-              "benefit": 1
-            }
-          ],
-          "stats": {
-            "damage_mult": 1.25,
-            "toughness_damage_mult": 1.15,
-            "attack_speed_mult": 0.95
-          },
-          "special_effects": [],
-          "appearance": "原装部件外形 · 调校项"
-        },
-        {
-          "id": "flanged_head",
-          "name": "棱齿镐头",
-          "description": "镐头碎裂能力调校。",
-          "weapons": [
-            "tool_pickaxe"
-          ],
-          "effects": [
-            {
-              "text": "攻击速度-5%",
-              "benefit": -1
-            },
-            {
-              "text": "额外产出+20%",
-              "benefit": 1
-            },
-            {
-              "text": "基础物理伤害+10%",
-              "benefit": 1
-            }
-          ],
-          "stats": {
-            "bonus_harvest_chance": 0.2,
-            "damage_mult": 1.1,
-            "attack_speed_mult": 0.95
-          },
-          "special_effects": [],
-          "appearance": "原装部件外形 · 调校项"
-        }
-      ]
+      "options": []
     }
   ],
   "weapons": [
@@ -405,7 +461,7 @@
       "traits": [
         {
           "icon": "mechanic",
-          "text": "按伐木伤害扣减树木生命值，归零后获得木材；改造会影响伐木伤害和采集效率"
+          "text": "伐木与自卫共用同一套统一伤害公式；强化至 +1..+5 后砍倒完整树木触发两段式高级木芯判定（总掉率 6%→18%，逐级解锁铁木/赤纹/古树/乌檀/灵纹木芯）"
         }
       ]
     },
@@ -414,16 +470,7 @@
       "traits": [
         {
           "icon": "mechanic",
-          "text": "达到所需有效命中后获得石材与矿石；武器总伤害不改变采矿次数"
-        }
-      ]
-    },
-    {
-      "id": "tool_shovel",
-      "traits": [
-        {
-          "icon": "mechanic",
-          "text": "每击挖低一层表土并获得泥土；改造影响挖掘节奏与自卫伤害，右键回填消耗泥土"
+          "text": "采矿与自卫共用同一套统一伤害公式；低级镐开采高阶矿脉按跨档数逐步减半，魔晶矿全镐 100% 伤害"
         }
       ]
     }

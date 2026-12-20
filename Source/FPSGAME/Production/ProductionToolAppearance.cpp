@@ -1,4 +1,5 @@
 #include "ProductionToolAppearance.h"
+#include "../Weapons/ModularSwordVisual.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -72,9 +73,13 @@ void ProductionToolAppearance::ApplyLevel(UStaticMeshComponent* Mesh,const FCold
     if(!Mesh)return;
     UMaterialInterface* Material=LoadMetalMaterial(Item,LevelOverride);
     if(!Material)return;
-    const int32 Slot=FindMetalSlot(Mesh->GetStaticMesh());
-    if(Slot==INDEX_NONE){LogMissingSlotOnce();return;}
-    Mesh->SetMaterial(Slot,Material);
+    bool bApplied=false;
+    for(auto* Part:ColdSteelModularSword::Components(Mesh))
+    {
+        const int32 Slot=FindMetalSlot(Part->GetStaticMesh());
+        if(Slot!=INDEX_NONE){Part->SetMaterial(Slot,Material);bApplied=true;}
+    }
+    if(!bApplied)LogMissingSlotOnce();
 }
 
 void ProductionToolAppearance::ApplyLevel(USkeletalMeshComponent* Mesh,const FColdSteelItem& Item,int32 LevelOverride)

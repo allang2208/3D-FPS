@@ -3,6 +3,7 @@
 #include "../Dungeon/DungeonLayout.h"
 #include "../Weapons/JingangRuneComponent.h"
 #include "../Production/ProductionToolComponent.h"
+#include "../Production/ProductionToolEnhance.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelIncineratorStorage.h"
 #include "../Skills/FPSMagicArrowRainComponent.h"
@@ -400,6 +401,32 @@ bool UColdSteelStatusModel::ReloadProfile()
                     if(LegacyRune)(*Parts)->RemoveField(TEXT("blade_1"));
                     if(Replacement.IsEmpty())(*Parts)->RemoveField(TEXT("blade_2"));
                     else (*Parts)->SetStringField(TEXT("blade_2"),Replacement);
+                    I.Data.Reset();FJsonSerializer::Serialize(Data.ToSharedRef(),TJsonWriterFactory<>::Create(&I.Data));Removed=true;
+                }
+            }
+        }
+        // Production tools (tool_pickaxe / tool_axe): strip retired head slot from legacy saves
+        // and clamp enhanceLevel to the active 5-tier tool enhancement track.
+        if(I.Definition==TEXT("tool_pickaxe")||I.Definition==TEXT("tool_axe"))
+        {
+            TSharedPtr<FJsonObject> Data;
+            if(FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(I.Data),Data)&&Data)
+            {
+                bool bToolMigrated=false;
+                const TSharedPtr<FJsonObject>* Parts=nullptr;
+                if(Data->TryGetObjectField(TEXT("gunsmith_parts"),Parts)&&Parts&&(*Parts).IsValid()&&(*Parts)->HasField(TEXT("head")))
+                {
+                    (*Parts)->RemoveField(TEXT("head"));
+                    bToolMigrated=true;
+                }
+                double EnhanceLv=0.;
+                if(Data->TryGetNumberField(TEXT("enhanceLevel"),EnhanceLv))
+                {
+                    const int32 ClampedLv=FMath::Clamp(int32(FMath::RoundToInt(EnhanceLv)),0,ColdSteelToolEnhance::MaxLevel());
+                    if(double(ClampedLv)!=EnhanceLv){Data->SetNumberField(TEXT("enhanceLevel"),double(ClampedLv));bToolMigrated=true;}
+                }
+                if(bToolMigrated)
+                {
                     I.Data.Reset();FJsonSerializer::Serialize(Data.ToSharedRef(),TJsonWriterFactory<>::Create(&I.Data));Removed=true;
                 }
             }

@@ -271,22 +271,14 @@ void UProductionToolComponent::UpdateHandPresentation(float Delta)
         else if(bBluntHeavy)SampleMotion(TEXT("ActiveSwing"),Authored);
         else if(bHitConfirmed)
         {
-            // Confirmed dig: shovel HitRecover (0.5 s authored) maps 1:1 from the
-            // contact age; the .44 s legacy remap is for the older short clips.
-            const bool bShovel=Kind==TEXT("shovel");
-            const float RecoverSource=bShovel?(Authored-ContactSeconds):
-                .44f*(Authored-ContactSeconds)/(Kind==TEXT("axe")?AxeMotion.HitRecoverSeconds:SwingSeconds-ContactSeconds);
+            const float RecoverSource=.44f*(Authored-ContactSeconds)/(Kind==TEXT("axe")?AxeMotion.HitRecoverSeconds:SwingSeconds-ContactSeconds);
             SampleMotion(Motions.FindRef(TEXT("ActiveHitRecover"))?TEXT("ActiveHitRecover"):TEXT("HitRecover"),Kind==TEXT("warhammer")?
                 ProductionBluntCombo::HitSourceTime(Authored-ContactSeconds):UsesPickaxeMotion()?
                 ProductionPickaxeImpact::SourceHitTime(Authored-ContactSeconds):RecoverSource);
         }
         else
         {
-            // The shovel's authored Swing is 0.82 s from contact-time mapping; other
-            // single-hand skeletal tools keep the legacy .24/.44 author-time remap.
-            const bool bShovel=Kind==TEXT("shovel");
             const float SourceTime=bBluntSprintAttack?Authored:Kind==TEXT("warhammer")?BluntClipTime():
-                bShovel?Authored:
                 (Authored<ContactSeconds?.24f*Authored/ContactSeconds:.24f+.44f*(Authored-ContactSeconds)/(SwingSeconds-ContactSeconds));
             SampleMotion(Motions.FindRef(TEXT("ActiveSwing"))?TEXT("ActiveSwing"):TEXT("Swing"),SourceTime);
         }
@@ -465,14 +457,4 @@ void UProductionToolComponent::GetCameraMotion(FVector& Location,FRotator& Rotat
     if(Kind==TEXT("axe"))AxeMotion.Sample(Authored,bHitConfirmed,Location,Rotation);
     else if(UsesPickaxeMotion())ProductionPickaxeImpact::SampleCamera(Authored,ContactSeconds,SwingSeconds,
         bHitConfirmed,PickaxeImpactCameraScale.GetValueOnGameThread(),Location,Rotation);
-    else if(Kind==TEXT("shovel")&&bHitConfirmed)
-    {
-        // Shovel dig impact: one heavy camera dip at contact, then a smooth return
-        // (user's two-hand tool camera rule; no oscillation). Slightly softer than
-        // the pickaxe because a dig lodges soil, not stone.
-        const float Age=Authored-ContactSeconds;
-        const float K=FMath::Exp(-14.f*Age)*(1.f-FMath::SmoothStep(0.f,.30f,Age));
-        Location=FVector(-2.5f,0.f,-2.0f)*K;
-        Rotation=FRotator(-4.2f,0.f,1.1f)*K;
-    }
 }

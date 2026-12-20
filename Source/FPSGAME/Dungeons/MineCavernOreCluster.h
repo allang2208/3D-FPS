@@ -8,11 +8,12 @@ class UStaticMeshComponent;
 struct FProductionResource;
 
 /**
- * White Cliffs Quarry Cavern — Harvestable Magic Crystal Vein Cluster.
+ * White Cliffs Quarry Cavern — Harvestable Ore & Magic Crystal Vein Cluster.
  *
- * Design contract (2026-12-13):
- * - Random dungeon spawns ONLY Magic Crystal veins (magic_crystal_ore); regular copper/silver/gold
- *   veins are removed from the cavern dungeon (overworld ForestHarvestOre stays untouched).
+ * Design contract (2026-12-20):
+ * - Metal Ore Veins (R10 / R11 / R12, 15 dry-floor alcoves): spawns ONLY Iron (iron_ore),
+ *   Copper (copper_ore), and very low probability Silver (silver_ore) using the 2K PBR Nanite
+ *   outcrop pool (SM_LS_Rock_0{0..3}A_{Iron,Copper,Silver}). Strictly NO Platinum and NO Gold.
  * - Crystal Rooms (M18/M20/M22/M24/M26 & T1/T5): reachable floor/low-wall SM_CAV_OreSpiderCrystal_*
  *   outcrops (local Z <= 300 cm) promoted from decorative HISM into pickaxe-harvestable magic_crystal_ore
  *   veins with lightweight ISM crystal chip/shatter VFX & SFX (high ceiling crystals stay decorative HISM).
@@ -31,6 +32,8 @@ public:
     static constexpr double MaxHarvestableCrystalLocalZ = 300.0;
     static bool IsHarvestableCrystalMeshPath(const FString& MeshPath);
     static bool RoomHasHarvestableCrystals(FName InRoomCode);
+    static bool RoomHasMetalOres(FName InRoomCode);
+    static bool RoomHasAnyOres(FName InRoomCode);
 
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
@@ -80,7 +83,7 @@ private:
     struct FRuntimeNode
     {
         int32 Index = 0;
-        FString OreDefinition; // copper_ore / silver_ore / gold_ore / magic_crystal_ore
+        FString OreDefinition; // iron_ore / copper_ore / silver_ore / magic_crystal_ore
         FSoftObjectPath MeshPath;
         FVector LocalPos = FVector::ZeroVector;
         float LocalYawDeg = 0.f;

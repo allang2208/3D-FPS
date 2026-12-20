@@ -4,6 +4,7 @@
 #include "TaskTrackingSubsystem.h"
 #include "../Items/EquipmentPlans.h"
 #include "../Building/ForgingSystem.h"
+#include "../Building/SmeltingSystem.h"
 #include "../FPSGAMECharacter.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -228,7 +229,10 @@ bool Accept(UColdSteelStatusModel* Model, const FString& HostSlot, FString& Mess
     Inputs.RemoveAll([](const FColdSteelCraftingInput& Input) {
         return Input.Item == TEXT("ironIngot") || Input.Count<=0;
     });
-    Inputs.Add({TEXT("iron_ore"), RequiredIngots});
+    const auto* Smelt = Model->GetWorld()->GetGameInstance()->GetSubsystem<UColdSteelSmeltingSystem>();
+    const FColdSteelSmeltingRecipe* IronSmelt = Smelt ? Smelt->Find(TEXT("smelt_iron")) : nullptr;
+    const int64 OrePerIngot = IronSmelt ? FMath::Max<int64>(1, IronSmelt->InputCount) : 2;
+    Inputs.Add({TEXT("iron_ore"), RequiredIngots * OrePerIngot});
     Inputs.Add({TEXT("wood"), 1});
     const bool Learned=Next.DesignFolioEntries.Contains(EquipmentPlans::Steel);
     if(!Learned&&!HasScroll(Next))Inputs.Add({EquipmentPlans::Steel,1});

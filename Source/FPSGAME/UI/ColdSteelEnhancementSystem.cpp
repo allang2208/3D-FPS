@@ -15,6 +15,7 @@
 #include "../Weapons/WoodenTorchItem.h"
 #include "../Weapons/ShieldStats.h"
 #include "../Weapons/Bow/BowDamageTuning.h"
+#include "../Production/ProductionToolEnhance.h"
 #include "Engine/GameInstance.h"
 #include "Serialization/JsonSerializer.h"
 #include "Misc/FileHelper.h"
@@ -41,10 +42,10 @@ void UColdSteelEnhancementSystem::Initialize(FSubsystemCollectionBase& C)
     FString S;if(!FFileHelper::LoadFileToString(S,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData/enhancement.json"))))return;
     const auto Root=Read(S);if(!Root)return;
     WeaponMax=Num(Root,TEXT("maxWeaponLevel"),15);ArmorMax=Num(Root,TEXT("maxArmorLevel"),10);
-    BaseSouls=Num(Root,TEXT("baseSouls"),Num(Root,TEXT("baseGold"),100));Growth=Num(Root,TEXT("soulGrowth"),Num(Root,TEXT("goldGrowth"),1.5));Stones=Num(Root,TEXT("stones"),1);Increase=Num(Root,TEXT("weaponIncreasePerLevel"),.05);
+    BaseSouls=Num(Root,TEXT("baseSouls"),Num(Root,TEXT("baseGold"),100));Growth=Num(Root,TEXT("soulGrowth"),Num(Root,TEXT("goldGrowth"),1.5));Stones=Num(Root,TEXT("stones"),1);StoneBase=int64(Num(Root,TEXT("stoneBase"),2));StonePerLevel=int64(Num(Root,TEXT("stonePerLevel"),2));Increase=Num(Root,TEXT("weaponIncreasePerLevel"),.05);
     const TArray<TSharedPtr<FJsonValue>>* List=nullptr;if(!Root->TryGetArrayField(TEXT("scrolls"),List))return;
     for(const auto& V:*List){const auto O=V->AsObject();if(!O)continue;Options.Add({Str(O,TEXT("id")),Str(O,TEXT("item")),Str(O,TEXT("name")),Str(O,TEXT("slot")),Str(O,TEXT("restriction")),Str(O,TEXT("description")),int64(Num(O,TEXT("dust"))),Obj(O,TEXT("effects"))});}
-    Ready=WeaponMax>0&&WeaponMax<=100&&ArmorMax>0&&BaseSouls>0&&Growth>=1&&Growth<=2&&Increase>0&&Increase<=1&&Stones>0;
+    Ready=WeaponMax>0&&WeaponMax<=100&&ArmorMax>0&&BaseSouls>0&&Growth>=1&&Growth<=2&&Increase>0&&Increase<=1&&StoneBase>=0&&StonePerLevel>=0&&(StoneBase+StonePerLevel)>0;
 }
 bool UColdSteelEnhancementSystem::Supports(const FColdSteelItem& I)const
 {
@@ -56,6 +57,8 @@ bool UColdSteelEnhancementSystem::Supports(const FColdSteelItem& I)const
 }
 bool UColdSteelEnhancementSystem::CanEnchant(const FColdSteelItem& I,const FColdSteelEnchantOption& O)const
 {
+    // 采集工具（斧/镐/铲）支持奥术强化（上限 +5），不参与武器词缀附魔。
+    if(ColdSteelInventory::IsEquippedProductionTool(I))return false;
     if(O.Restriction==TEXT("oneHandedBlade"))return Supports(I)&&KukriEnchantment::Supports(I);
     if(O.Restriction==TEXT("sword"))return Supports(I)&&GetGameInstance()->GetSubsystem<UGunsmithSystem>()->IsMelee(I.Definition);
     if(O.Restriction==TEXT("melee"))return Supports(I)&&ColdSteelInventory::IsMeleeWeapon(I);
@@ -75,11 +78,18 @@ bool UColdSteelEnhancementSystem::CanEnchant(const FColdSteelItem& I,const FCold
     }
     return O.Restriction==TEXT("weapon");
 }
+bool UColdSteelEnhancementSystem::CanEverEnchant(const FColdSteelItem& I)const
+{
+    if(!Affix(I,TEXT("prefix")).IsEmpty()||!Affix(I,TEXT("suffix")).IsEmpty())return true;
+    for(const auto& Option:Options)if(CanEnchant(I,Option))return true;
+    return false;
+}
 const FColdSteelEnchantOption* UColdSteelEnhancementSystem::Scroll(const FString& Id)const{return Options.FindByPredicate([&](const auto& O){return O.Id==Id;});}
 int32 UColdSteelEnhancementSystem::MaxLevel(const FColdSteelItem& I)const
 {
     const int32 ItemMax=int32(Num(ReadObj(CombatItemFormula::ReadOnly(I),TEXT("enhancement")),TEXT("maxLevel")));
     if(ItemMax>0)return FMath::Clamp(ItemMax,1,100);
+    if(ColdSteelInventory::IsEquippedProductionTool(I))return ColdSteelToolEnhance::MaxLevel();
     return (ColdSteelInventory::IsMeleeWeapon(I)||ColdSteelInventory::IsShield(I)||ColdSteelInventory::Text(I,TEXT("weaponType"))==TEXT("staff")||I.Definition==TEXT("ue_alchemy_spellbook")||ColdSteelInventory::IsBow(I)||GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Weapon(I.Definition))?WeaponMax:ArmorMax;
 }
 double UColdSteelEnhancementSystem::Effect(const FColdSteelItem& I,const TCHAR* Key,double Default)const
@@ -199,6 +209,11 @@ int64 UColdSteelEnhancementSystem::BackpackScrollCount(const FString& Definition
         if((Item.Place==0||Item.Place==ColdSteelInventory::ColdSteelCompartment::Place)&&Item.Definition==Definition&&Item.Count>0)Count+=Item.Count;
     return Count;
 }
+int64 UColdSteelEnhancementSystem::StoneCostForLevel(int32 TargetLevel)const
+{
+    const int64 LevelN=FMath::Max<int64>(1,int64(TargetLevel));
+    return FMath::Max<int64>(1,StoneBase+StonePerLevel*LevelN);
+}
 FColdSteelEnhanceQuote UColdSteelEnhancementSystem::Quote(const FString& Id,const FString& ScrollId)const
 {
     auto* P=ColdSteelAuthority::Model(this);FColdSteelEnhanceQuote Q;Q.ItemId=Id;Q.ScrollId=ScrollId;Q.Revision=P->Snapshot().Generation;
@@ -209,8 +224,12 @@ FColdSteelEnhanceQuote UColdSteelEnhancementSystem::Quote(const FString& Id,cons
     {
         const int32 Level=ColdSteelInventory::Number(*I,TEXT("enhanceLevel"));
         if(Level<0||Level>=MaxLevel(*I)){Q.Reason=TEXT("已达到强化上限");return Q;}
-        Cost(TEXT("enhancement_stone"),Stones);Cost(ColdSteelCurrency::Definition,int64(FMath::FloorToDouble(BaseSouls*FMath::Pow(Growth,Level))));
-        Data->SetNumberField(TEXT("enhanceLevel"),Level+1);
+        const int32 TargetLevel=Level+1;
+        int64 StoneNeed=StoneCostForLevel(TargetLevel);
+        int64 SoulNeed=int64(FMath::FloorToDouble(BaseSouls*FMath::Pow(Growth,Level)));
+        ColdSteelToolEnhance::CustomCostForLevel(*I,TargetLevel,StoneNeed,SoulNeed);
+        Cost(TEXT("enhancement_stone"),StoneNeed);Cost(ColdSteelCurrency::Definition,SoulNeed);
+        Data->SetNumberField(TEXT("enhanceLevel"),TargetLevel);
     }
     else
     {

@@ -2,6 +2,7 @@
 #include "ProductionResource.h"
 #include "ProductionToolStats.h"
 #include "ProductionHarvestAssets.h"
+#include "../WorldGeneration/ForestStaticTreeHarvest.h"
 #include "HAL/IConsoleManager.h"
 
 namespace
@@ -41,9 +42,14 @@ double ProductionTreeHealth::HealthScale()
 
 double ProductionTreeHealth::MaxHealth(const FProductionResource& Resource)
 {
+    const double Size=FMath::Abs(Resource.Transform.GetScale3D().Z);
+    if(const FForestStaticTreeSpec* StaticTree=ForestStaticTreeHarvest::FindByPath(Resource.Mesh))
+    {
+        const double T=FMath::Clamp((Size-.70)/(.65),0.,1.);
+        return FMath::Max(1.,StaticTree->BaseHealth*FMath::Lerp(.85,1.30,T)*HealthScale());
+    }
     // Unknown variants use the original A-tree health; poplar and beech are explicit above.
     double Health=BaseHealth(ProductionHarvestAssets::TreeVariant(Resource.Mesh));
-    const double Size=FMath::Abs(Resource.Transform.GetScale3D().Z);
     const double T=FMath::Clamp((Size-PlacementScaleMin)/(PlacementScaleMax-PlacementScaleMin),0.,1.);
     Health*=FMath::Lerp(SizeHealthMin,SizeHealthMax,T);
     return FMath::Max(1.,Health*HealthScale());
@@ -64,6 +70,7 @@ double ProductionTreeHealth::RockMaxHealthForOre(const FString& OreDefinition)
     double Base=RockBaseHealth;
     if(OreDefinition==TEXT("iron_ore")||OreDefinition==TEXT("copper_ore"))Base=75.;
     else if(OreDefinition==TEXT("silver_ore"))Base=95.;
+    else if(OreDefinition==TEXT("platinum_ore"))Base=105.;
     else if(OreDefinition==TEXT("gold_ore"))Base=115.;
     else if(OreDefinition==TEXT("magic_crystal_ore"))Base=120.;
     return FMath::Max(1.,Base*RockHealthScale());
@@ -91,15 +98,58 @@ double ProductionTreeHealth::HitCountDamageMultiplier(int32 HitsAdd)
 double ProductionTreeHealth::StrikeDamage(const FProductionToolStats& Stats)
 {
     // Attack, upgrades and enchants are already included in the final panel.
-    const double Factor=HitCountDamageMultiplier(Stats.HarvestHitsAdd);
-    if(Stats.bPickaxe)
+    // 2026-12-20：矿镐与伐木斧均统一共用同一条伤害公式（Stats.Damage.Total()）。
+    const double Factor=(Stats.bPickaxe||Stats.bAxe)?1.:HitCountDamageMultiplier(Stats.HarvestHitsAdd);
+    return FMath::Max(1.,FMath::RoundToDouble(Stats.Damage.Total()*Factor));
+}
+
+int32 ProductionTreeHealth::OreRequiredPickaxeLevel(const FString& OreDefinition)
+{
+    if(OreDefinition==TEXT("iron_ore"))return 1;
+    if(OreDefinition==TEXT("copper_ore"))return 2;
+    if(OreDefinition==TEXT("silver_ore"))return 3;
+    if(OreDefinition==TEXT("platinum_ore"))return 4;
+    if(OreDefinition==TEXT("gold_ore"))return 5;
+    // 石块与魔晶矿（magic_crystal_ore）所有等级的镐均造成 100% 伤害。
+    return 0;
+}
+
+int32 ProductionTreeHealth::ResourceRequiredPickaxeLevel(const FProductionResource& Resource,FString* OutOreDefinition)
+{
+    int32 Best=0;
+    FString BestOre;
+    for(const auto& Pair:Resource.Rewards)
     {
-        const auto& D=Stats.Damage;
-        const double Physical=FMath::Max(0.,D.BasePhysical+D.AddedPhysical);
-        const double Magic=FMath::Max(0.,D.BaseMagic+D.AddedMagic);
-        return FMath::Max(1.,FMath::RoundToDouble((8.+.8*Physical+.4*Magic)*Factor));
+        const int32 Tier=OreRequiredPickaxeLevel(Pair.Key);
+        if(Tier>Best)
+        {
+            Best=Tier;
+            BestOre=Pair.Key;
+        }
     }
-    return FMath::Max(1.,Stats.Damage.Total()*Factor);
+    if(OutOreDefinition)*OutOreDefinition=BestOre;
+    return Best;
+}
+
+double ProductionTreeHealth::PickaxeTierDamageMultiplier(int32 ToolEnhanceLevel,int32 OreTier)
+{
+    if(OreTier<=ToolEnhanceLevel)return 1.;
+    return FMath::Pow(.5,double(OreTier-ToolEnhanceLevel));
+}
+
+double ProductionTreeHealth::StrikeDamageForResource(const FProductionToolStats& Stats,const FProductionResource& Resource,double* OutTierMultiplier,int32* OutRequiredLevel)
+{
+    const double Base=StrikeDamage(Stats);
+    double Mult=1.;
+    int32 ReqLevel=0;
+    if(Stats.bPickaxe&&Resource.Layer==1)
+    {
+        ReqLevel=ResourceRequiredPickaxeLevel(Resource);
+        Mult=PickaxeTierDamageMultiplier(Stats.EnhanceLevel,ReqLevel);
+    }
+    if(OutTierMultiplier)*OutTierMultiplier=Mult;
+    if(OutRequiredLevel)*OutRequiredLevel=ReqLevel;
+    return FMath::Max(1.,FMath::RoundToDouble(Base*Mult));
 }
 
 int32 ProductionTreeHealth::SwingsToFell(double RemainingHealth,double Damage)

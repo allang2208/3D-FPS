@@ -108,11 +108,6 @@ inline FTransform RightHand(const FFPSBodyState& S,float T,float Crouch,float Ai
             Turn(FVector::ForwardVector,FMath::Lerp(.35f,-1.25f,Cut)*(1.f-Return));
             Turn(FVector::UpVector,-.18f*(1.f-Return));
         }
-        else if(S.ActionVariant==TEXT("shovel"))
-        {
-            Target=FMath::Lerp(Rest,FMath::Lerp(FVector(-18,32,116-40*Crouch),FVector(-12,66,70-40*Crouch),Hit),Edge);
-            Turn(FVector::ForwardVector,-.65f*Hit*Edge);
-        }
         else
         {
             const FVector Raised(-10,22,166-40*Crouch),Contact(-12,63,96-40*Crouch);

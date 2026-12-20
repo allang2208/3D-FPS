@@ -34,9 +34,11 @@ struct FProductionToolStats
     double HarvestReachCM=320, HarvestRadiusCM=0, CombatReachCM=180, CombatRadiusCM=0;
     double HarvestYield=1, BonusHarvestChance=0, ToughnessDamage=1, CriticalChanceAdd=0;
     int32 HarvestHitsAdd=0;
+    int32 EnhanceLevel=0;
     /** 该工具是否登记进改造目录（铁铲没有目录条目，永远 false）。 */
     bool bModifiable=false;
     bool bPickaxe=false;
+    bool bAxe=false;
 };
 
 namespace ColdSteelTool

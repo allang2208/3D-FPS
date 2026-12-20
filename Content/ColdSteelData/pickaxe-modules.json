@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "weapon": "tool_pickaxe",
+  "interface": "pickaxe_factory_v1",
+  "arms_mesh": "/Game/Items/ProductionTools/RusticPickaxe20260919/SK_RusticPickaxe.SK_RusticPickaxe",
+  "root_slot": "shaft",
+  "module_slots": [
+    "shaft",
+    "head",
+    "grip",
+    "fitting"
+  ],
+  "drive_bone": "WPN_root",
+  "slots": {
+    "head": {
+      "factory": {
+        "mesh": "/Game/Items/ProductionTools/PickaxeMods20261220/SM_Pickaxe_head_factory.SM_Pickaxe_head_factory",
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "appearance": "原装矿镐头 · 随奥术强化等级换装材质"
+      }
+    },
+    "shaft": {
+      "factory": {
+        "mesh": "/Game/Items/ProductionTools/PickaxeMods20261220/SM_Pickaxe_shaft_factory.SM_Pickaxe_shaft_factory",
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "appearance": "原装山核桃木柄 · 基准 84 cm"
+      },
+      "long_haft": {
+        "mesh": "/Game/Items/ProductionTools/PickaxeMods20261220/SM_Pickaxe_shaft_long_haft.SM_Pickaxe_shaft_long_haft",
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "head_offset_cm": [
+          0.0,
+          0.0,
+          12.0
+        ],
+        "surface_materials": {
+          "ShaftWood": "/Game/Items/ProductionTools/PickaxeMods20261220/Materials/M_PickaxeShaft_Walnut.M_PickaxeShaft_Walnut"
+        },
+        "appearance": "八棱黑胡桃长杆（100 cm） · 铜铆钢联轴 · 锻铁配重尾",
+        "interface": "pickaxe_factory_v1",
+        "model_revision": "ShaftsV1_20261220"
+      },
+      "ash_haft": {
+        "mesh": "/Game/Items/ProductionTools/PickaxeMods20261220/SM_Pickaxe_shaft_ash_haft.SM_Pickaxe_shaft_ash_haft",
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "surface_materials": {
+          "ShaftWood": "/Game/Items/ProductionTools/PickaxeMods20261220/Materials/M_PickaxeShaft_Ash.M_PickaxeShaft_Ash"
+        },
+        "appearance": "浅金白蜡木 · 收腰四槽减重 · 细古铜套环",
+        "interface": "pickaxe_factory_v1",
+        "model_revision": "ShaftsV1_20261220"
+      },
+      "ironbound_haft": {
+        "mesh": "/Game/Items/ProductionTools/PickaxeMods20261220/SM_Pickaxe_shaft_ironbound_haft.SM_Pickaxe_shaft_ironbound_haft",
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "surface_materials": {
+          "ShaftWood": "/Game/Items/ProductionTools/PickaxeMods20261220/Materials/M_PickaxeShaft_Ironwood.M_PickaxeShaft_Ironwood"
+        },
+        "appearance": "炭褐铁木 · 三道重锻铁箍 · 双侧铆钉护柄铁条",
+        "interface": "pickaxe_factory_v1",
+        "model_revision": "ShaftsV1_20261220"
+      }
+    },
+    "grip": {
+      "factory": {
+        "mesh": "/Game/Items/ProductionTools/PickaxeMods20261220/SM_Pickaxe_grip_factory.SM_Pickaxe_grip_factory",
+        "material_slot_names": [
+          "Wood",
+          "ShaftWood"
+        ],
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "appearance": "麻绳底缠 · 原装握把"
+      },
+      "cushion_wrap": {
+        "mesh": "/Game/Items/ProductionTools/PickaxeMods20261220/SM_Pickaxe_grip_cushion_wrap.SM_Pickaxe_grip_cushion_wrap",
+        "material_slot_names": [
+          "ShaftWood",
+          "M_PickaxeGrip_Leather",
+          "M_PickaxeGrip_Bronze",
+          "M_PickaxeGrip_Stitch"
+        ],
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "appearance": "鞍革软垫 · 蜡线缝骨 · 古铜套箍",
+        "interface": "pickaxe_factory_v1",
+        "model_revision": "GripsV2_20261220"
+      },
+      "quick_hands": {
+        "mesh": "/Game/Items/ProductionTools/PickaxeMods20261220/SM_Pickaxe_grip_quick_hands.SM_Pickaxe_grip_quick_hands",
+        "material_slot_names": [
+          "ShaftWood",
+          "M_PickaxeGrip_Linen",
+          "M_PickaxeGrip_Leather",
+          "M_PickaxeGrip_OchreBand"
+        ],
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "appearance": "斜缠亚麻速带 · 双定位环 · 瘦身收口",
+        "interface": "pickaxe_factory_v1",
+        "model_revision": "GripsV2_20261220"
+      },
+      "firm_hands": {
+        "mesh": "/Game/Items/ProductionTools/PickaxeMods20261220/SM_Pickaxe_grip_firm_hands.SM_Pickaxe_grip_firm_hands",
+        "material_slot_names": [
+          "ShaftWood",
+          "M_PickaxeGrip_Braided",
+          "M_PickaxeGrip_ForgedIron"
+        ],
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "appearance": "炭黑菱编牛革 · 锻铁铆钉止滑箍",
+        "interface": "pickaxe_factory_v1",
+        "model_revision": "GripsV2_20261220"
+      }
+    },
+    "fitting": {
+      "factory": {
+        "hidden": true,
+        "appearance": "不加装改件 · 保留原装结构"
+      },
+      "wedge_kit": {
+        "mesh": "/Game/Items/ProductionTools/PickaxeMods20261220/SM_Pickaxe_fitting_wedge_kit.SM_Pickaxe_fitting_wedge_kit",
+        "parent_slot": "head",
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "appearance": "锻铁顶盖 · 古铜榫楔 · 螺栓夹颊配重",
+        "interface": "pickaxe_factory_v1",
+        "model_revision": "FittingsV1_20261220"
+      },
+      "whetstone_kit": {
+        "mesh": "/Game/Items/ProductionTools/PickaxeMods20261220/SM_Pickaxe_fitting_whetstone_kit.SM_Pickaxe_fitting_whetstone_kit",
+        "parent_slot": "head",
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "appearance": "双革带铜扣 · 细目青灰油石 · 铜油壶",
+        "interface": "pickaxe_factory_v1",
+        "model_revision": "FittingsV1_20261220"
+      },
+      "lucky_charm": {
+        "mesh": "/Game/Items/ProductionTools/PickaxeMods20261220/SM_Pickaxe_fitting_lucky_charm.SM_Pickaxe_fitting_lucky_charm",
+        "parent_slot": "head",
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "guides_cm": [
+          [
+            -3.3,
+            0.26,
+            58.5
+          ],
+          [
+            -3.62,
+            0.26,
+            57.35
+          ],
+          [
+            -3.82,
+            0.26,
+            56.2
+          ],
+          [
+            -3.82,
+            0.26,
+            51.05
+          ],
+          [
+            -3.82,
+            0.26,
+            49.95
+          ],
+          [
+            -3.82,
+            0.26,
+            48.65
+          ],
+          [
+            -3.82,
+            0.26,
+            47.3
+          ],
+          [
+            -3.82,
+            0.26,
+            45.95
+          ]
+        ],
+        "inverse_masses": [
+          0.0,
+          1.0,
+          0.28,
+          0.28,
+          0.72,
+          0.9,
+          1.0,
+          1.0
+        ],
+        "collision_capsules_cm": [
+          [
+            -0.15,
+            0.06,
+            36.0,
+            -0.15,
+            0.06,
+            61.5,
+            2.3
+          ],
+          [
+            -12.0,
+            0.06,
+            63.8,
+            12.0,
+            0.06,
+            63.8,
+            2.35
+          ]
+        ],
+        "damping_per_second": 3.4,
+        "heavy_damping_per_second": 4.4,
+        "particle_radius_cm": 0.85,
+        "skin_uv_channel": 2,
+        "physics": "SwordTasselMeshComponent: bounded gravity, inertia, damping and length constraints",
+        "appearance": "朱红福绳 · 铜笼金翠晶簇 · 招财古钱流苏（物理摆动）",
+        "interface": "pickaxe_factory_v1",
+        "model_revision": "FittingsV2_Physics_20261220"
+      }
+    }
+  },
+  "bone_mount": {
+    "location_cm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "scale": [
+      0.01,
+      0.01,
+      0.01
+    ],
+    "rotation_xyzw": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  }
+}

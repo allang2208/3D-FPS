@@ -14,6 +14,7 @@ FSoftObjectPath ProductionOreRocks::Mesh(const FString& Definition,int32 Form)
         Definition==TEXT("iron_ore")?TEXT("Iron"):
         Definition==TEXT("copper_ore")?TEXT("Copper"):
         Definition==TEXT("silver_ore")?TEXT("Silver"):
+        Definition==TEXT("platinum_ore")?TEXT("Platinum"):
         Definition==TEXT("gold_ore")?TEXT("Gold"):nullptr;
     if(!Mineral)return FSoftObjectPath();
     const FString Name=FString::Printf(TEXT("SM_LS_Rock_0%dA_%s"),FMath::Clamp(Form,0,ShapeCount-1),Mineral);
@@ -25,7 +26,7 @@ const TArray<FSoftObjectPath>& ProductionOreRocks::AllMeshes()
     static const TArray<FSoftObjectPath> Paths=[]
     {
         TArray<FSoftObjectPath> Result;
-        for(const FString Ore:{TEXT("stone"),TEXT("iron_ore"),TEXT("copper_ore"),TEXT("silver_ore"),TEXT("gold_ore")})
+        for(const FString Ore:{TEXT("stone"),TEXT("iron_ore"),TEXT("copper_ore"),TEXT("silver_ore"),TEXT("platinum_ore"),TEXT("gold_ore")})
             for(int32 Form=0;Form<ShapeCount;++Form)Result.Add(Mesh(Ore,Form));
         return Result;
     }();
@@ -47,6 +48,7 @@ bool ProductionOreRocks::ParseMineralFromMesh(const UStaticMesh* InMesh,FString&
     if(Name.EndsWith(TEXT("_Iron"))){OutMineral=TEXT("iron_ore");return true;}
     if(Name.EndsWith(TEXT("_Copper"))){OutMineral=TEXT("copper_ore");return true;}
     if(Name.EndsWith(TEXT("_Silver"))){OutMineral=TEXT("silver_ore");return true;}
+    if(Name.EndsWith(TEXT("_Platinum"))){OutMineral=TEXT("platinum_ore");return true;}
     if(Name.EndsWith(TEXT("_Gold"))){OutMineral=TEXT("gold_ore");return true;}
     return false;
 }
@@ -89,6 +91,7 @@ FString ProductionOreRocks::DisplayNameForOre(const FString& OreDefinition)
     if(OreDefinition==TEXT("iron_ore"))return TEXT("含铁岩块");
     if(OreDefinition==TEXT("copper_ore"))return TEXT("含铜岩块");
     if(OreDefinition==TEXT("silver_ore"))return TEXT("含银岩块");
+    if(OreDefinition==TEXT("platinum_ore"))return TEXT("含铂岩块");
     if(OreDefinition==TEXT("gold_ore"))return TEXT("含金岩块");
     if(OreDefinition==TEXT("magic_crystal_ore"))return TEXT("魔晶矿脉");
     return TEXT("石块");

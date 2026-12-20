@@ -45,3 +45,8 @@
   引用它们=弹药链断；items.json 存在驼峰/下划线两套矿石命名分裂（ironOre 遗存 vs iron_ore
   实际掉落），合并视图查数值时注意。
 - **实机验收欠**：离线四矿渲染 2026-10-03 确认可辨；游戏内色彩/可采手感未验。
+
+## 5. 2026-12-20 升级版 5 矿脉 2K PBR Nanite 规格与白崖矿洞金属脉池
+
+- **5 矿脉 × 4 形态 Nanite 资产规范（`SM_LS_Rock_0{0..3}A_{Iron,Copper,Silver,Platinum,Gold}`）**：Direct3D-S2 1536 原模 1.25× 缩放、`-45 cm` 外扩地下岩根、3–4 凸包 UCX、开启 **Nanite** + 4 级回退 LOD `[1.0, 0.42, 0.20, 0.07]`、单槽 2K PBR；共享母材（`M_HillsIronVeinMV`、`M_HillsPreciousOreMV`）必须同时开启 `used_with_nanite=True` 与 `used_with_instanced_static_meshes=True`，且矿洞不可覆写 slot 0 为旧 `MI_OreHost_Cavern`。
+- **白崖矿洞刷新池**：`AMineCavernOreCluster` 保留蓝晶房 `magic_crystal_ore`，在 `R10/R11/R12` 15 处干地壁龛仅刷铁/铜/极低概率银矿（0% 铂金/金矿），`RoomCode + ClusterSeed` 确定性同步，9 点干地接地 + 客机 `RebuildFloorSnapIfNeeded()`，分区加载预载并关 DF/RT/Nav。

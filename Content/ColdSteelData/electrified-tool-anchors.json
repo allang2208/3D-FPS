@@ -28,21 +28,5 @@
    0.6233030688395703
   ],
   "source_vertices": 58687
- },
- "shovel": {
-  "asset": "/Game/Items/ProductionTools/ShovelGrip20261017/SK_Shovel",
-  "bone": "WPN_root",
-  "base_local": [
-   -0.31,
-   0.03,
-   0.2
-  ],
-  "tip_local": [
-   -0.31,
-   0.45,
-   0.22
-  ],
-  "source_vertices": 1200,
-  "note": "2026-10-17 shovel blade span estimated from exported WPN-frame bounds (probe11); re-measure if the enchant visual drifts."
  }
 }

@@ -1,20 +1,23 @@
 #include "ProductionHarvestAssets.h"
 #include "../WorldGeneration/EastRiverRoad.h"
+#include "../WorldGeneration/ForestStaticTreeHarvest.h"
 
 namespace ProductionHarvestAssets
 {
 bool IsMaterial(const FString& Definition)
 {
-    return Definition==TEXT("wood")||Definition==TEXT("stone")||Definition==TEXT("iron_ore")||
-        Definition==TEXT("copper_ore")||Definition==TEXT("silver_ore")||Definition==TEXT("gold_ore")||
+    return Definition==TEXT("wood")||Definition==TEXT("stone")||Definition==TEXT("stone_material")||Definition==TEXT("iron_ore")||
+        Definition==TEXT("copper_ore")||Definition==TEXT("silver_ore")||Definition==TEXT("platinum_ore")||Definition==TEXT("gold_ore")||
         Definition==TEXT("magic_crystal_ore")||
         IsSmeltingIngot(Definition); // 金属锭共用落地物理、拾取与稀有度表现。
 }
 /** Explicit ore and ingot families; new ingots can carry their own authored geometry. */
-static bool IsSmeltingOre(const FString& D){return D==TEXT("iron_ore")||D==TEXT("copper_ore")||D==TEXT("silver_ore")||D==TEXT("gold_ore")||D==TEXT("magic_crystal_ore");}
-bool IsSmeltingIngot(const FString& D){return D==TEXT("ironIngot")||D==TEXT("copperIngot")||D==TEXT("steelIngot")||D==TEXT("silverIngot")||D==TEXT("platinumIngot")||D==TEXT("goldIngot");}
+static bool IsSmeltingOre(const FString& D){return D==TEXT("iron_ore")||D==TEXT("copper_ore")||D==TEXT("silver_ore")||D==TEXT("platinum_ore")||D==TEXT("gold_ore")||D==TEXT("magic_crystal_ore");}
+bool IsSmeltingIngot(const FString& D){return D==TEXT("ironIngot")||D==TEXT("copperIngot")||D==TEXT("steelIngot")||D==TEXT("silverIngot")||D==TEXT("platinumIngot")||D==TEXT("goldIngot")||D==TEXT("magicCrystalIngot");}
 FSoftObjectPath PickupMesh(const FString& Definition,int32 Variant)
 {
+    if(Definition==TEXT("stone_material"))
+        return FSoftObjectPath(TEXT("/Game/Items/StoneMaterial20261219/SM_StoneMaterial.SM_StoneMaterial"));
     if(Definition==TEXT("steelIngot"))
         return FSoftObjectPath(TEXT("/Game/Items/CraftingMaterialTiers20261026/SM_Ingot_Steel.SM_Ingot_Steel"));
     if(Definition==TEXT("platinumIngot"))
@@ -46,10 +49,11 @@ FSoftObjectPath PickupMaterial(const FString& Definition)
 }
 bool IsIconSubject(const FString& Definition)
 {
-    // 木材已有离线渲染的 1x2 竖幅目录图，不进捕获通道；其余生产材料都是 1x1 方格，
-    // 捕获画布按同一规则推成 320x320，与格子比例一致。
-    // These new ingots use production PNGs rendered from their actual meshes.
-    return IsMaterial(Definition)&&Definition!=TEXT("wood")&&Definition!=TEXT("steelIngot")&&Definition!=TEXT("platinumIngot")&&Definition!=TEXT("magic_crystal_ore");
+    // 木材已有离线渲染的 1x2 竖幅目录图，全部金属锭已统一为 2x1 俯视角离线 AgX PNG
+    // （Tools/Smelting/render_unified_ingot_icons_v2.py），不再进入运行时 3D SceneCapture 通道，
+    // 彻底消除背包格子与工作台出现两套图标的问题；其余矿石/石块仍按 1x1 方格规则处理。
+    return IsMaterial(Definition)&&!IsSmeltingIngot(Definition)&&Definition!=TEXT("wood")
+        &&Definition!=TEXT("platinum_ore")&&Definition!=TEXT("magic_crystal_ore");
 }
 int32 TreeVariant(const FSoftObjectPath& Tree)
 {
@@ -167,13 +171,14 @@ TArray<FSoftObjectPath> LoadSet(bool Wood)
             FSoftObjectPath(TEXT("/Game/Items/HarvestTimber/MI_CutUpper_Foliage.MI_CutUpper_Foliage"))});
         Paths.Append({FallingMaterial(0,4),FallingMaterial(1,4)});
         for(int32 Variant=0;Variant<TreeVariantCount;++Variant)Paths.Append({Stump(Variant),CutProfile(Variant),CutCap(Variant)});
+        ForestStaticTreeHarvest::AppendStumpPreloadPaths(Paths);
     }
     else
     {
         // 矿石晶体网格、魔晶矿与五种矿石材质以及蓝晶碎裂特效/音效一并预载，避免首次采集卡顿或灰材质。
         Paths.AddUnique(PickupMesh(TEXT("iron_ore")));
         Paths.AddUnique(PickupMesh(TEXT("magic_crystal_ore")));
-        for(const TCHAR* Ore:{TEXT("iron_ore"),TEXT("copper_ore"),TEXT("silver_ore"),TEXT("gold_ore"),TEXT("magic_crystal_ore")})
+        for(const TCHAR* Ore:{TEXT("iron_ore"),TEXT("copper_ore"),TEXT("silver_ore"),TEXT("platinum_ore"),TEXT("gold_ore"),TEXT("magic_crystal_ore")})
             if(const FSoftObjectPath Mat=PickupMaterial(Ore);Mat.IsValid())Paths.AddUnique(Mat);
         Paths.AddUnique(CrystalDebrisMesh());
         Paths.AddUnique(CrystalShardMesh());

@@ -73,6 +73,8 @@ void UGunsmithSystem::LoadToolCatalog()
         // Source 让物品提示能读到 traits；没有它工具就没有「特殊性质」段。
         Weapon.Source=Entry;
         for(auto& Column:Weapon.Options)Column.Value.RemoveAll([&](const FGunsmithOption& Part){return !Part.CompatibleWeapons.IsEmpty()&&!Part.CompatibleWeapons.Contains(Id);});
+        // 若某个槽位过滤后仅剩原装默认项（例如矿镐已移除主部件 head 槽），则从 Allowed 中剔除该槽。
+        Weapon.Allowed.RemoveAll([&](const FString& SlotKey){const auto* List=Weapon.Options.Find(SlotKey);return !List||List->Num()<=1;});
         Weapon.Base.Damage=ColdSteelInventory::Number(Item,TEXT("melee_damage"),12);
         Weapon.Base.Interval=ColdSteelInventory::Number(Item,TEXT("swing_seconds"),1.1);
         Weapon.Base.Range=ColdSteelInventory::Number(Item,TEXT("combat_reach_cm"),180)/100.;

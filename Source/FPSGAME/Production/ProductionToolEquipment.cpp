@@ -221,7 +221,14 @@ void UProductionToolComponent::RefreshHeldTool()
     const UAnimSequence* LoadedQuick=Motions.FindRef(TEXT("QuickCombat"));
     const bool SameQuickMotion=!Item||!PojunGrip::UsesHammerMotion(*Item)||
         (LoadedQuick&&LoadedQuick==QuickCombatPath.ResolveObject());
-    if (Id==EquippedId && Item && (!bUsesArms||SameArms)&&SameModules&&SameQuickMotion) { EquippedDataHash=DataHash; ApplyToolStats(Item,Profile); return; }
+    if (Id==EquippedId && Item && (!bUsesArms||SameArms)&&SameModules&&SameQuickMotion)
+    {
+        EquippedDataHash=DataHash;
+        ApplyToolStats(Item,Profile);
+        // 同步刷新第三人称挂载与联机外观，避免工具强化/改件后手上已切材质但第三人称仍保留旧外观。
+        if(auto* Body=GetOwner()?GetOwner()->FindComponentByClass<UFPSPlayerBodyComponent>():nullptr)Body->RefreshEquipment();
+        return;
+    }
     CancelUse(); EquippedId=Id; EquippedDataHash=DataHash; Kind.Reset(); Feedback.Reset(); ScheduleWalkInspect(false);
     PojunStrikeLocal.Reset();bPojunZhufengRune=false;
     if(PojunRuneTrail)PojunRuneTrail->Clear();
@@ -386,23 +393,35 @@ void UProductionToolComponent::RefreshHeldTool()
                             PojunStrikeLocal=Mount.TransformPosition(Contact.GetValue());
                     for(auto* Part:ColdSteelModularSword::Components(ToolMesh))Part->ComponentTags.AddUnique(TEXT("WarhammerModule"));
                     // Keep the live, repaired V7 hands and every existing animation.
-                    // Only the original integral hammer section is replaced.
+                    // Only the original integral hammer / pickaxe / axe section is replaced.
                     const auto* Skin=Viewmodel->GetSkeletalMeshAsset();
                     if(const auto* Render=Skin?Skin->GetResourceForRendering():nullptr)
                         for(int32 L=0;L<Render->LODRenderData.Num();++L)
                             for(int32 S=0;S<Render->LODRenderData[L].RenderSections.Num();++S)
                             {
                                 const int32 M=Render->LODRenderData[L].RenderSections[S].MaterialIndex;
-                                if(Skin->GetMaterials()[M].MaterialSlotName==TEXT("M_SteelWarhammerSurface"))
+                                const FName SlotName=Skin->GetMaterials()[M].MaterialSlotName;
+                                const bool bHideModularTool=(Current->Definition==TEXT("tool_pickaxe")||Current->Definition==TEXT("tool_axe"))&&(SlotName==TEXT("Metal")||SlotName==TEXT("Wood"));
+                                if(SlotName==TEXT("M_SteelWarhammerSurface")||bHideModularTool)
                                     Viewmodel->ShowMaterialSection(M,S,false,L);
                             }
+                    else if(Skin)
+                    {
+                        for(int32 M=0;M<Skin->GetMaterials().Num();++M)
+                        {
+                            const FName SlotName=Skin->GetMaterials()[M].MaterialSlotName;
+                            const bool bHideModularTool=(Current->Definition==TEXT("tool_pickaxe")||Current->Definition==TEXT("tool_axe"))&&(SlotName==TEXT("Metal")||SlotName==TEXT("Wood"));
+                            if(SlotName==TEXT("M_SteelWarhammerSurface")||bHideModularTool)
+                                Viewmodel->ShowMaterialSection(M,M,false,0);
+                        }
+                    }
                 }
                 ProductionToolAppearance::ApplyLevel(ToolMesh,*Current);
                 LeiXiCoreMaterial=ThunderHammerPommel::BindVisual(ToolMesh);bLeiXiCoreActive=false;
                 ProductionToolAppearance::ApplyLevel(Viewmodel,*Current);
             }
             HitSound=Cast<USoundBase>(SoundPath.ResolveObject()); ImpactDust=Cast<UParticleSystem>(DustPath.ResolveObject());
-            Feedback=Kind==TEXT("warhammer")?ToolName+TEXT(" · 左键三连击 · G / 滚轮切换武器"):HasReadyPresentation()?((UsesTwoHandMotion())?TEXT("双手工具 · 左键攻击 / 采集 · G / 滚轮切换武器"):TEXT("左键采集 · F7 收起工具")):TEXT("工具或手部动作加载失败，请重新装备");
+            Feedback=Kind==TEXT("warhammer")?ToolName+TEXT(" · 左键三连击 · G / 滚轮切换武器"):HasReadyPresentation()?((UsesTwoHandMotion())?TEXT("双手工具 · 左键攻击 / 采集 · G / 滚轮切换武器"):TEXT("左键采集 · G / 滚轮切换武器")):TEXT("工具或手部动作加载失败，请重新装备");
             FeedbackSeconds=3.f;
             if(auto* Body=GetOwner()->FindComponentByClass<UFPSPlayerBodyComponent>())Body->RefreshEquipment();
         }));

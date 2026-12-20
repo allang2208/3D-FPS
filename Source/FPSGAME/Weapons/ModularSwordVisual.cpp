@@ -41,6 +41,8 @@ TSharedPtr<FJsonObject> Catalog(const FColdSteelItem& Item)
     FString File=ColdSteelInventory::Text(Item,TEXT("modular_melee_catalog"));
     if(File.IsEmpty())File=ColdSteelInventory::Text(Item,TEXT("modular_sword_catalog"));
     if(File.IsEmpty()&&Item.Definition==TEXT("ue_steel_warhammer"))File=TEXT("warhammer-modules.json");
+    if(File.IsEmpty()&&Item.Definition==TEXT("tool_pickaxe"))File=TEXT("pickaxe-modules.json");
+    if(File.IsEmpty()&&Item.Definition==TEXT("tool_axe"))File=TEXT("axe-modules.json");
     if(File.IsEmpty()&&Item.Definition==TEXT("ue_kukri"))File=TEXT("kukri-modules.json");
     if(File.IsEmpty()&&Item.Definition==TEXT("ue_tactical_hatchet"))File=TEXT("tactical-hatchet-modules.json");
     if(File.IsEmpty()&&Item.Definition==TEXT("ue_crystal_dagger"))File=TEXT("crystal-dagger-modules.json");
@@ -167,17 +169,25 @@ FString RootSlot(const FColdSteelItem& Item)
 FTransform ModuleTransform(const FColdSteelItem& Item,const FString& Slot,const TSharedPtr<FJsonObject>& Spec,const FGunsmithParts& Parts)
 {
     const FVector PommelOffset=Vector(Part(Item,TEXT("grip"),Parts),TEXT("pommel_offset_cm"));
+    const FVector HeadOffset=Vector(Part(Item,TEXT("shaft"),Parts),TEXT("head_offset_cm"));
     const auto Local=[&](const FString& Key,const TSharedPtr<FJsonObject>& Data)
     {
         const bool AtPommel=Key==TEXT("pommel")||Key==TEXT("pommel_mount")||Key==TEXT("tassel");
+        const bool AtHead=Key==TEXT("head");
         const FVector R=Vector(Data,TEXT("rotation_deg"));
-        return FTransform(FRotator(R.X,R.Y,R.Z),Vector(Data,TEXT("location_cm"))+(AtPommel?PommelOffset:FVector::ZeroVector),
+        return FTransform(FRotator(R.X,R.Y,R.Z),Vector(Data,TEXT("location_cm"))+(AtPommel?PommelOffset:AtHead?HeadOffset:FVector::ZeroVector),
             Vector(Data,TEXT("scale"),FVector(1)));
     };
     FTransform Result=Local(Slot,Spec);
     FString Parent;
     if(Spec->TryGetStringField(TEXT("parent_slot"),Parent)&&Parent!=Slot)
-        if(const auto ParentSpec=Part(Item,*Parent,Parts))Result=Result*Local(Parent,ParentSpec);
+        if(const auto ParentSpec=Part(Item,*Parent,Parts))
+        {
+            FTransform ParentTransform=Local(Parent,ParentSpec);
+            if(Slot==TEXT("lanyard")&&Parent==TEXT("pommel"))
+                ParentTransform.AddToTranslation(Vector(ParentSpec,TEXT("lanyard_offset_cm")));
+            Result=Result*ParentTransform;
+        }
     return Result;
 }
 }
@@ -193,6 +203,10 @@ TSharedPtr<FJsonObject> ColdSteelModularSword::HangingDynamics(const UStaticMesh
     else if(MeshPath.StartsWith(TEXT("/Game/Weapons/CrystalDagger20261206/")))Item.Definition=TEXT("ue_crystal_dagger");
     else if(MeshPath.StartsWith(TEXT("/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/")))
     {Item.Definition=TEXT("ue_forged_steel_greatsword");Slot=TEXT("pommel");}
+    else if(MeshPath.StartsWith(TEXT("/Game/Items/ProductionTools/PickaxeMods20261220/")))
+    {Item.Definition=TEXT("tool_pickaxe");Slot=TEXT("fitting");}
+    else if(MeshPath.StartsWith(TEXT("/Game/Items/ProductionTools/AxeMods20261220/")))
+    {Item.Definition=TEXT("tool_axe");Slot=TEXT("fitting");}
     else return nullptr;
     const auto Root=Catalog(Item);
     const TSharedPtr<FJsonObject>* Slots=nullptr,*Choices=nullptr;
@@ -210,8 +224,9 @@ TArray<ColdSteelModularSword::FModuleGeometry> ColdSteelModularSword::DescribeGe
     TArray<FModuleGeometry> Result;
     const auto Parts=Installed(Item,nullptr);const FString Primary=RootSlot(Item);
     const auto Rune=RuneSurface(Item,Parts);
-    const TSharedPtr<FJsonObject>* RuneMaterials=nullptr;
+    const TSharedPtr<FJsonObject>* RuneMaterials=nullptr,*ShaftMaterials=nullptr;
     if(Rune)Rune->TryGetObjectField(TEXT("surface_materials"),RuneMaterials);
+    if(const auto ShaftSpec=Part(Item,TEXT("shaft"),Parts))ShaftSpec->TryGetObjectField(TEXT("surface_materials"),ShaftMaterials);
     for(const FString& Slot:ModuleSlots(Item))if(const auto Spec=Part(Item,*Slot,Parts))
     {
         bool Hidden=false;Spec->TryGetBoolField(TEXT("hidden"),Hidden);
@@ -229,6 +244,7 @@ TArray<ColdSteelModularSword::FModuleGeometry> ColdSteelModularSword::DescribeGe
             {
                 const FString Name=Value->AsString();FString Material;
                 if(BaseMaterials)(*BaseMaterials)->TryGetStringField(Name,Material);
+                if(ShaftMaterials)(*ShaftMaterials)->TryGetStringField(Name,Material);
                 if(RuneMaterials)(*RuneMaterials)->TryGetStringField(Name,Material);
                 Entry.Materials.Add(MoveTemp(Material));
             }
@@ -595,6 +611,16 @@ bool ColdSteelModularSword::Apply(UStaticMeshComponent* Blade,const FColdSteelIt
             Plan.Add({TEXT("tassel"),*Tassel,Tail,{}});
         }
     }
+    TMap<FName,UMaterialInterface*> ShaftMaterials;
+    if(const auto ShaftSpec=Part(Item,TEXT("shaft"),Parts))
+    {
+        const TSharedPtr<FJsonObject>* Materials=nullptr;
+        if(ShaftSpec->TryGetObjectField(TEXT("surface_materials"),Materials))for(const auto& Pair:(*Materials)->Values)
+        {
+            auto* Material=LoadObject<UMaterialInterface>(nullptr,*Pair.Value->AsString());if(!Material)return false;
+            ShaftMaterials.Add(FName(*Pair.Key),Material);
+        }
+    }
     TMap<FName,UMaterialInterface*> RuneMaterials;
     if(IncludeRune)
         if(const auto Rune=RuneSurface(Item,Parts))
@@ -614,6 +640,8 @@ bool ColdSteelModularSword::Apply(UStaticMeshComponent* Blade,const FColdSteelIt
             auto* Material=LoadObject<UMaterialInterface>(nullptr,*Pair.Value->AsString());if(!Material)return false;
             Entry.Materials.Add(FName(*Pair.Key),Material);
         }
+        for(const auto& Pair:ShaftMaterials)
+            if(Entry.Asset->GetMaterialIndex(Pair.Key)!=INDEX_NONE)Entry.Materials.Add(Pair.Key,Pair.Value);
         for(const auto& Pair:RuneMaterials)
             if(Entry.Asset->GetMaterialIndex(Pair.Key)!=INDEX_NONE)Entry.Materials.Add(Pair.Key,Pair.Value);
     }
@@ -646,10 +674,17 @@ bool ColdSteelModularSword::Apply(UStaticMeshComponent* Blade,const FColdSteelIt
                 Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);Mesh->SetCanEverAffectNavigation(false);
                 Mesh->SetOnlyOwnerSee(Blade->bOnlyOwnerSee);Mesh->SetOwnerNoSee(Blade->bOwnerNoSee);
                 const bool bIsRuneRelief=Entry.Slot==TEXT("blade_2");
+                const bool bIsProductionTool=Item.Definition==TEXT("tool_pickaxe")||Item.Definition==TEXT("tool_axe");
+                const bool bSkipSceneLighting=bIsRuneRelief||Blade->bOnlyOwnerSee||bIsProductionTool;
                 Mesh->SetCastShadow(bIsRuneRelief?false:Blade->CastShadow);
                 Mesh->bCastContactShadow=bIsRuneRelief?false:Blade->bCastContactShadow;
-                Mesh->bReceivesDecals=bIsRuneRelief?false:Blade->bReceivesDecals;
-                if(bIsRuneRelief){Mesh->bAffectDynamicIndirectLighting=false;Mesh->bAffectDistanceFieldLighting=false;Mesh->bVisibleInRayTracing=false;Mesh->LDMaxDrawDistance=2800.f;}
+                Mesh->bReceivesDecals=bSkipSceneLighting?false:Blade->bReceivesDecals;
+                if(bSkipSceneLighting)
+                {
+                    Mesh->bAffectDistanceFieldLighting=false;
+                    Mesh->bVisibleInRayTracing=false;
+                    if(bIsRuneRelief){Mesh->bAffectDynamicIndirectLighting=false;Mesh->LDMaxDrawDistance=2800.f;}
+                }
                 Mesh->SetForcedLodModel(Blade->GetForcedLodModel());
                 Mesh->RegisterComponentWithWorld(Blade->GetWorld());
             }
@@ -662,7 +697,7 @@ bool ColdSteelModularSword::Apply(UStaticMeshComponent* Blade,const FColdSteelIt
             UEagleTalonGuardComponent::BindGuard(Mesh);
             URavenQuillChargeComponent::BindGuard(Mesh);
         }
-        if(Entry.Slot==TEXT("pommel")||!Entry.Materials.IsEmpty())Mesh->EmptyOverrideMaterials();
+        if(Entry.Slot==TEXT("pommel")||Item.Definition==TEXT("tool_pickaxe")||Item.Definition==TEXT("tool_axe")||!Entry.Materials.IsEmpty())Mesh->EmptyOverrideMaterials();
         for(const auto& Pair:Entry.Materials)
         {
             const int32 Index=Mesh->GetMaterialIndex(Pair.Key);

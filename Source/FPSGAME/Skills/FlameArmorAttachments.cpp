@@ -249,13 +249,6 @@ void URuneSwordComponent::GetFlameArmorAttachments(FFlameArmorAttachmentBuffer& 
 void UProductionToolComponent::GetFlameArmorAttachments(FFlameArmorAttachmentBuffer& Out) const
 {
     if(!IsEquipped())return;
-    if(Kind==TEXT("shovel"))
-    {
-        if(bUsesArms&&Visible(Viewmodel)&&Viewmodel->DoesSocketExist(TEXT("WPN_root")))
-            MeasuredSurface(Out,Viewmodel,Viewmodel->GetSkeletalMeshAsset(),Viewmodel->GetSocketTransform(TEXT("WPN_root")),TEXT("ToolEdge"));
-        else BladeSurface(Out,ToolMesh,TEXT("ToolEdge"));
-        return;
-    }
     if(Kind==TEXT("warhammer"))
     {
         for(auto* Part:ColdSteelModularSword::Components(ToolMesh))
@@ -295,7 +288,7 @@ void UFPSPlayerBodyComponent::GetFlameArmorAttachments(FFlameArmorAttachmentBuff
         else if(Definition.PoseFamily==TEXT("Staff"))
         {if(auto* Root=Motion.Static.Get();Root&&!IsWorldWeaponStowed(Root))Staff(Out,Root);}
         else if(Definition.PoseFamily==TEXT("Kukri")||Definition.PoseFamily==TEXT("KukriDual")||
-            Definition.PoseFamily==TEXT("OffhandKukri")||Definition.PoseFamily==TEXT("Shovel"))
+            Definition.PoseFamily==TEXT("OffhandKukri"))
         {
             if(auto* Root=Motion.Static.Get();Root&&!IsWorldWeaponStowed(Root))BladeSurface(Out,Root);
         }
@@ -310,8 +303,6 @@ void UFPSPlayerBodyComponent::GetFlameArmorAttachments(FFlameArmorAttachmentBuff
             }
             if(Out.Num()==Before&&Definition.PoseFamily==TEXT("Sword"))
             {FVector Base,Tip;if(ReferenceBlade(Mesh,Base,Tip))Add(Out,Mesh,TEXT("SwordEdge"),Base,Tip,.7f);}
-            else if(Out.Num()==Before&&Definition.PoseFamily==TEXT("Tool")&&DisplayState.Weapon==TEXT("shovel")&&Mesh->DoesSocketExist(TEXT("WPN_root")))
-                MeasuredSurface(Out,Mesh,Mesh->GetSkeletalMeshAsset(),Mesh->GetSocketTransform(TEXT("WPN_root")),TEXT("ToolEdge"));
             else if(Out.Num()==Before&&Definition.PoseFamily==TEXT("Tool")&&Mesh->DoesSocketExist(TEXT("WPN_root"))
                 &&FVector::DistSquared(Definition.ToolEdgeBase,Definition.ToolEdgeTip)>UE_SMALL_NUMBER)
             {

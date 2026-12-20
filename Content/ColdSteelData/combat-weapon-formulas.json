@@ -1,35 +1,35 @@
 {
   "tool_axe": {
-    "source": "HARVEST_AXE_EMERGENCY_MELEE",
+    "source": "HARVEST_AXE_UNIFIED_20261220",
     "base": 12,
-    "enhanceFlat": 0,
+    "enhanceFlat": 3,
     "attrs": [
       {
         "key": "str",
         "base": 1.2,
-        "perEnhance": 0
+        "perEnhance": 0.2
       },
       {
         "key": "dex",
         "base": 0.3,
-        "perEnhance": 0
+        "perEnhance": 0.04
       }
     ]
   },
   "tool_pickaxe": {
-    "source": "HARVEST_PICKAXE_EMERGENCY_MELEE",
+    "source": "HARVEST_PICKAXE_UNIFIED_20261220",
     "base": 10,
-    "enhanceFlat": 0,
+    "enhanceFlat": 3,
     "attrs": [
       {
         "key": "str",
         "base": 1.0,
-        "perEnhance": 0
+        "perEnhance": 0.2
       },
       {
         "key": "dex",
         "base": 0.2,
-        "perEnhance": 0
+        "perEnhance": 0.04
       }
     ]
   },
@@ -149,6 +149,23 @@
         "key": "wis",
         "base": 0.3875,
         "perEnhance": 0.1035
+      }
+    ]
+  },
+  "ue_m249": {
+    "source": "M249_STR_GROWTH_20261128_R2_20261202",
+    "base": 7.5,
+    "enhanceFlat": 0.75,
+    "attrs": [
+      {
+        "key": "str",
+        "base": 0.375,
+        "perEnhance": 0.1125
+      },
+      {
+        "key": "wis",
+        "base": 0.25,
+        "perEnhance": 0.05
       }
     ]
   },

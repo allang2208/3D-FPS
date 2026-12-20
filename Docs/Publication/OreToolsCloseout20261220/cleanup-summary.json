@@ -1,0 +1,80 @@
+{
+  "task": "OreToolsCloseout_20261220",
+  "timestamp": "2026-12-20T22:25:33+08:00",
+  "sha256_mismatches": 0,
+  "empty_dirs_removed": 68,
+  "totals": {
+    "files": 311,
+    "bytes": 882606389,
+    "mib": 841.72,
+    "F": {
+      "files": 289,
+      "bytes": 879414875,
+      "mib": 838.68
+    },
+    "D": {
+      "files": 22,
+      "bytes": 3191514,
+      "mib": 3.04
+    }
+  },
+  "by_reason": {
+    "blender_autosave_backup": {
+      "files": 2,
+      "mib": 8.43
+    },
+    "direct3d_intermediate_stage": {
+      "files": 12,
+      "mib": 109.43
+    },
+    "intermediate_staging_manifest": {
+      "files": 7,
+      "mib": 0.04
+    },
+    "one_off_geometry_probe_output": {
+      "files": 5,
+      "mib": 0.13
+    },
+    "one_off_probe_script": {
+      "files": 4,
+      "mib": 0.02
+    },
+    "one_off_work_probes_and_checks": {
+      "files": 12,
+      "mib": 2.79
+    },
+    "rejected_5th_concept_candidate": {
+      "files": 1,
+      "mib": 0.75
+    },
+    "session_qa_review_screenshots": {
+      "files": 95,
+      "mib": 141.21
+    },
+    "superseded_one_off_nanite_patch": {
+      "files": 2,
+      "mib": 0.01
+    },
+    "superseded_staging_host_copy": {
+      "files": 139,
+      "mib": 571.42
+    },
+    "transient_build_log": {
+      "files": 4,
+      "mib": 0.22
+    },
+    "transient_run_log": {
+      "files": 28,
+      "mib": 7.27
+    }
+  },
+  "full_manifest_local_path": "F:/FPSGAMEData/ArtProduction/OreVeinUpgrade20261204/Closeout20261220/cleanup-manifest.json",
+  "f_trash_root": "F:/FPSGAMEData/trash/OreToolsCloseout_20261220",
+  "d_trash_root": "D:/FPS3D/FPSGAME/trash/OreToolsCloseout_20261220",
+  "also_archived_earlier_in_session": {
+    "task": "ShovelRemoval20261220",
+    "f_trash_root": "F:/FPSGAMEData/trash/ShovelRemoval20261220",
+    "d_trash_root": "D:/FPS3D/FPSGAME/trash/ShovelRemoval20261220",
+    "manifest": "F:/FPSGAMEData/trash/ShovelRemoval20261220/manifest.json"
+  }
+}

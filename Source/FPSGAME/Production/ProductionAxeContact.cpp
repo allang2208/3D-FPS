@@ -167,33 +167,3 @@ bool UProductionToolComponent::ResolveAxeEnemyContact(const FHitResult& Hit)
     // Enemy contacts do not call harvest commits, spawn wood dust or play wood audio.
     return bConfirmed;
 }
-bool UProductionToolComponent::TraceShovelEnemyContact(FHitResult& Hit) const
-{
-    // Same combat trace family as the axe/pickaxe: the melee aim transform and
-    // the shovel's evaluated combat reach - never the long dig-ray.
-    auto* Pawn=Character.Get();
-    if(!Pawn||!Camera)return false;
-    const FTransform Aim=Pawn->GetMeleeAimTransform();
-    const FVector Start=Aim.GetLocation(),Forward=Aim.GetUnitAxis(EAxis::X);
-    const float CombatReach=FMath::Max(float(ToolStats.CombatReachCM),100.f);
-    FCollisionQueryParams Q(SCENE_QUERY_STAT(ProductionShovel),false,Pawn);
-    return GetWorld()->LineTraceSingleByChannel(Hit,Start,Start+Forward*CombatReach,ECC_Visibility,Q)
-        && IsAxeEnemy(Hit.GetActor(),Pawn);
-}
-
-bool UProductionToolComponent::ResolveShovelEnemyContact(const FHitResult& Hit)
-{
-    auto* Pawn=Character.Get();auto* Target=Hit.GetActor();
-    if(!Pawn || !IsAxeEnemy(Target,Pawn))return false;
-    auto* Combat=Target->FindComponentByClass<UMonsterCombatComponent>();
-    FWeaponDamageResult Result;
-    const float Applied=ColdSteelSkills::ApplyHit(Pawn,Hit,AxeStrike.DamagePanel.Total(),
-        (Hit.TraceEnd-Hit.TraceStart).GetSafeNormal(),AxeStrike,&Result);
-    const bool bConfirmed=Applied>0.f || Combat->IsDead();
-    if(bConfirmed)
-    {
-        Pawn->NotifyConfirmedWeaponHit(Target,Applied,&Result);
-        Feedback=TEXT("铲头命中敌人");FeedbackSeconds=1.2f;
-    }
-    return bConfirmed;
-}
