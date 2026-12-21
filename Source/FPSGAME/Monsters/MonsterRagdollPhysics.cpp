@@ -50,6 +50,7 @@ EMuscleJointTier ClassifyJointTier(FName ChildBoneName)
         return EMuscleJointTier::Core;
     if (S.Contains(TEXT("upleg")) || S.Contains(TEXT("thigh")) || S.Contains(TEXT("upperarm")) ||
         S.Contains(TEXT("shoulder")) || S.Contains(TEXT("clavicle")) ||
+        S.Contains(TEXT("front_upper")) || S.Contains(TEXT("front_scapula")) ||
         S == TEXT("leftarm") || S == TEXT("rightarm"))
         return EMuscleJointTier::Proximal;
     return EMuscleJointTier::Distal;
@@ -60,14 +61,20 @@ float AnatomicalMassWeight(FName BoneName)
     const FString S = BoneName.ToString().ToLower();
     if (S.Contains(TEXT("root"))) return 1.5f;
     if (S == TEXT("pelvis") || S == TEXT("hips")) return 16.f;
+    if (S == TEXT("chest")) return 15.f;
     if (S.Contains(TEXT("spine"))) return 11.f;
     if (S.Contains(TEXT("head"))) return 5.5f;
-    if (S.Contains(TEXT("neck"))) return 1.8f;
-    if (S.Contains(TEXT("thigh")) || S.Contains(TEXT("upleg"))) return 9.5f;
-    if (S.Contains(TEXT("calf")) || S.EndsWith(TEXT("leg"))) return 4.5f;
-    if (S.Contains(TEXT("hand"))) return 1.2f;
-    if (S.Contains(TEXT("foot"))) return 2.0f;
-    if (S.Contains(TEXT("lowerarm")) || S.Contains(TEXT("forearm"))) return 2.2f;
+    if (S.Contains(TEXT("antler")) || S.Contains(TEXT("brazier"))) return 4.2f;
+    if (S.Contains(TEXT("medallion"))) return 1.6f;
+    if (S.Contains(TEXT("neck"))) return 2.4f;
+    if (S.Contains(TEXT("thigh")) || S.Contains(TEXT("upleg")) || S.Contains(TEXT("front_upper"))) return 8.0f;
+    if (S.Contains(TEXT("upperarm"))) return 5.5f;
+    if (S.Contains(TEXT("calf")) || S.Contains(TEXT("shin")) || S.EndsWith(TEXT("leg"))) return 4.2f;
+    if (S.Contains(TEXT("cannon")) || S.Contains(TEXT("hock"))) return 2.4f;
+    if (S.Contains(TEXT("hand"))) return 1.4f;
+    if (S.Contains(TEXT("tail"))) return 1.1f;
+    if (S.Contains(TEXT("foot")) || S.Contains(TEXT("hoof"))) return 2.0f;
+    if (S.Contains(TEXT("lowerarm")) || S.Contains(TEXT("forearm"))) return 3.2f;
     return 3.8f;
 }
 
@@ -250,6 +257,39 @@ FMonsterRagdollTuningProfile MakeJuggernautCorpseProfile()
     P.LinearProjectionAlpha = 0.35f;
     // Keep AngularProjectionAlpha=0 for Juggernaut: its corpse PA authors soft shoulder/elbow limits (42/38 deg)
     // that must yield under 500 kg boiler weight instead of turning the iron arms into rigid push-up crutches!
+    P.AngularProjectionAlpha = 0.0f;
+    P.LinearProjectionToleranceCm = 1.8f;
+    P.AngularProjectionToleranceDeg = 180.f;
+    return P;
+}
+
+FMonsterRagdollTuningProfile MakeQuadrupedLordCorpseProfile(float TotalMassKg)
+{
+    FMonsterRagdollTuningProfile P = MakeHumanoidCorpseProfile(FMath::Clamp(TotalMassKg, 120.f, 360.f), false);
+    // Monumental quadruped Lord (240 kg AshenHornbearer): weighty overturning collapse that settles FLUSH onto ground/slopes.
+    // Keep AngularProjectionAlpha=0 so the 4 long quadruped legs yield naturally under 240 kg gravity instead of locking
+    // into rigid push-up crutches that float the ribcage above terrain!
+    P.TotalMassKg = FMath::Clamp(TotalMassKg, 120.f, 360.f);
+    P.LinearDamping = 0.28f;
+    P.TorsoAngularDamping = 1.15f;
+    P.LimbAngularDamping = 0.95f;
+    P.MaxAngularVelocityRad = 6.8f;
+    P.MaxDepenetrationVelocity = 64.f;
+    P.PositionSolverIterations = 20;
+    P.VelocitySolverIterations = 10;
+    const float BaseDecay = FMath::Clamp(CVarRagdollMuscleDecaySeconds.GetValueOnGameThread(), 0.12f, 1.25f);
+    P.MuscleDecaySeconds = FMath::Min(BaseDecay, 0.24f);
+    P.PassiveDampFadeStart = P.MuscleDecaySeconds + 0.10f;
+    P.PassiveDampFadeEnd = P.MuscleDecaySeconds + 0.75f;
+    P.CoreStiffness = 48.f;
+    P.CoreDamping = 13.f;
+    P.ProximalStiffness = 30.f;
+    P.ProximalDamping = 10.f;
+    P.DistalStiffness = 18.f;
+    P.DistalDamping = 8.f;
+    P.PassiveTendonDamping = 3.2f;
+    P.ResidualFloorDamping = 2.4f;
+    P.LinearProjectionAlpha = 0.28f;
     P.AngularProjectionAlpha = 0.0f;
     P.LinearProjectionToleranceCm = 1.8f;
     P.AngularProjectionToleranceDeg = 180.f;

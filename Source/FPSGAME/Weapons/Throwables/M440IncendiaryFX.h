@@ -48,6 +48,23 @@ public:
 		float InitialElapsedSeconds = 0.f,
 		bool bHasGroundedFireZone = true);
 
+	/**
+	 * Spawn a trail-budgeted M-440 thermite ground fire patch (exact same approved MoltenPool + NS_MeteorGroundFireR8 +
+	 * ISM ThermiteSparks + ScorchDecal + BillowSmoke ground treatment, with caller-controlled light/audio/shake flags
+	 * so a multi-node Boss fire corridor stays strictly <= 2 firelights and 1 sliding audio loop!).
+	 */
+	static AM440IncendiaryFX* SpawnTrailPatchLocal(
+		UWorld* World,
+		const FVector& GroundOrigin,
+		const FVector& GroundNormal,
+		float RadiusCm,
+		float BurnDurationSeconds,
+		float InitialElapsedSeconds = 0.f,
+		bool bAllowLight = false,
+		bool bAllowIgniteAudio = false,
+		bool bAllowLoopAudio = false,
+		bool bAllowCameraShake = false);
+
 	/** Deterministic simulation step helper (also callable from offline D3D12 verification if requested). */
 	UFUNCTION(BlueprintCallable, Category = "Throwables|VFX")
 	void AdvanceVisualTime(float NewAgeSeconds);
@@ -122,7 +139,12 @@ private:
 		float RadiusCm,
 		float BurnDurationSeconds,
 		float InitialElapsedSeconds,
-		bool bInHasGroundedFireZone);
+		bool bInHasGroundedFireZone,
+		bool bInTrailPatchMode = false,
+		bool bInAllowLight = true,
+		bool bInAllowIgniteAudio = true,
+		bool bInAllowLoopAudio = true,
+		bool bInAllowCameraShake = true);
 
 	UPROPERTY() TObjectPtr<USceneComponent> Root;
 	UPROPERTY() TObjectPtr<UPointLightComponent> FireLight;
@@ -150,6 +172,8 @@ private:
 	float WindAccum = 0.f;
 	float BaseFireLightIntensity = 9.5f;
 	bool bGroundedZone = true;
+	bool bTrailPatchMode = false;
+	bool bAllowLightLocal = true;
 	bool bInitialized = false;
 	bool bLoopAudioFaded = false;
 };

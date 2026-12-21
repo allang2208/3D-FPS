@@ -34,6 +34,7 @@ M66 焚骸的不对称绑定、侧倒/起身地形支撑、缩放根骨和权威
 - 树篱迷宫构装体（提灯/持烛魔偶）的 V3.7b 破布法袍 Chaos Cloth、180 cm 长柄旋转胸框避障与矿工标准攻距/冰墙破障、方案 C V2 衰减 SLERP 布娃娃与掉落武器、以及 `Unitless k=7.0` 法球光与世界朝上烛台火苗：读取 [树篱迷宫构装体、长柄动力学与方案 C 布娃娃规范](references/husk-constructs-polearm-ragdoll-and-icewall.md)。 为什么：穿袍双持/长柄怪在跨步、挥击、破冰墙与死亡交接中最易出现裙穿腿、长柄切胸、贴冰墙罚站与火苗倒烧问题。
 - 多阶段浮空→永久扎根首领（`RootseerLord V10`：+40% 首领 `NavAgentProps` 绑定、`trunk_mid` 360° 零跳变旋转与内收根防糖纸拧结、腰部 `WaistJitterVec` WPO 同频抖动同步、二阶段死亡姿态锁定、技能五 3 变体畸形荆棘+贴地网+UV1 根笼）及矿洞全复用方案 C V2 衰减式 SLERP 写实布娃娃（专服零物理短路 + 客机 `UHumanoidRagdollBudget` 预算对齐）：读取 [多阶段扎根首领与方案 C 写实布娃娃规范](references/rootseer-phase2-rooted-boss-and-scheme-c-ragdoll.md)。 为什么：浮空转扎根首领极易在旋转/死亡时出现腰部脱节、弹空回正或专服弱点偏移，未纳入预算与专服短路的布娃娃会在多人高并发击杀时拖垮服务端与客机物理帧。
 - 根骨 100× 缩放 `UPhysicsAsset` 布娃娃百米拉扯爆炸根治（保留本地 `SetRefFrame` + 必调 `Joint->SetDefaultProfile(C)` + 运行时厘米锚点守卫）、死亡 `CorpseFollow` 零布料尸体切换（必清 `EmptyOverrideMaterials()` + `UMonsterCorpsePoseAnimInstance` 冻结）、变体布料绑定白名单与共享骨架变体模式：读取 [提灯/无眼观者布娃娃缩放、布料尸体与变体规范](references/chain-watcher-ragdoll-scale-and-cloth-lessons.md)。 为什么：剥离 100× 缩放或漏存 DefaultProfile 会导致实机第 2 帧尸体拉飞百米横跨天空，死亡未清动态布料与覆写材质槽会导致浮空黑块与灯笼串色。
+- 四足领主分段刚性骨杆蒙皮（禁全局拉普拉斯扩散）、高亏格 Meshy 空壳封洞与外法线门禁、真侧倾倒地与 Chaos 鹿角 `QueryOnly` 防撑地布娃娃、绕背/正前对称攻距门禁与冲刺卡障零穿墙铁律：读取 [四足领主刚性骨杆、空壳封洞、障碍校验与侧倾防撑地布娃娃规范](references/quadruped-lord-rig-combat-and-ragdoll.md)。 为什么：长骨渗染与误用 `recalc_face_normals` 会导致橡胶弯腿和外皮内翻，未撤除鹿角碰撞或缺少卡障截停/绕背转向预算会造成尸体架空、贴背空挥与隔墙出伤。
 
 ## 玩家装备驱动的人形敌人
 

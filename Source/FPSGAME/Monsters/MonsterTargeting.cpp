@@ -115,14 +115,38 @@ bool MonsterTargeting::IsLivingOpponent(const APawn* Pawn)
 void MonsterTargeting::GatherAreaOpponents(UWorld* World, const FVector& Origin, float Radius, TArray<APawn*>& Out)
 {
     // Keep player contacts even when their capsule temporarily uses a different
-    // collision profile. Artisans & player allies are ordinary Pawn query bodies.
+    // collision profile, while still bounding players to the requested sphere so
+    // callers can never hit far-away players when blocked or out of range.
+    // Artisans & player allies are ordinary Pawn query bodies.
     Out.Reset();
+    if (!World) return;
+    const float SearchRadius = FMath::Max(1.f, Radius);
     for (auto It = World->GetPlayerControllerIterator(); It; ++It)
+    {
         if (const auto* PC = It->Get())
-            if (APawn* Player = PC->GetPawn()) Out.Add(Player);
+        {
+            if (APawn* Player = PC->GetPawn())
+            {
+                const APawn* Body = ContactBody(Player);
+                float BodyR = 0.f, BodyHalfH = 0.f;
+                if (Body)
+                {
+                    Body->GetSimpleCollisionCylinder(BodyR, BodyHalfH);
+                }
+                const FVector BodyLoc = Body ? Body->GetActorLocation() : Player->GetActorLocation();
+                const float HalfAxis = FMath::Max(0.f, BodyHalfH - BodyR);
+                const float ClampedZ = FMath::Clamp(float(Origin.Z), float(BodyLoc.Z) - HalfAxis, float(BodyLoc.Z) + HalfAxis);
+                const FVector ClosestAxisPt(BodyLoc.X, BodyLoc.Y, ClampedZ);
+                if (FVector::DistSquared(Origin, ClosestAxisPt) <= FMath::Square(SearchRadius + BodyR + 25.f))
+                {
+                    Out.Add(Player);
+                }
+            }
+        }
+    }
     TArray<FOverlapResult> Hits;
     World->OverlapMultiByObjectType(Hits, Origin, FQuat::Identity, FCollisionObjectQueryParams(ECC_Pawn),
-        FCollisionShape::MakeSphere(FMath::Max(1.f,Radius)));
+        FCollisionShape::MakeSphere(SearchRadius));
     for (const auto& Hit : Hits)
         if (auto* Pawn = Cast<APawn>(Hit.GetActor()); IsActiveArtisan(Pawn) || IsActivePlayerAlly(Pawn)) Out.AddUnique(Pawn);
 }

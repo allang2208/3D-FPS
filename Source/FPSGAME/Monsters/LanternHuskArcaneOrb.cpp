@@ -6,6 +6,7 @@
 #include "../Combat/CombatStatusFormula.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "../Skills/FPSIceWall.h"
+#include "../Skills/MagicOcclusion.h"
 #include "../WorldGeneration/VillageDefenseSection.h"
 #include "Components/PointLightComponent.h"
 #include "Components/PrimitiveComponent.h"
@@ -336,9 +337,37 @@ void ALanternHuskArcaneOrb::SettleImpact(
 		// Small arcane splash radius (95 cm) so near-misses on clustered hostile units also register cleanly
 		TArray<APawn*> NearbyOpponents;
 		MonsterTargeting::GatherAreaOpponents(World, Point, SplashRadius, NearbyOpponents);
+		FCollisionQueryParams SplashOccQ(SCENE_QUERY_STAT(LanternHuskOrbSplashOcc), false, this);
+		if (Shooter.IsValid()) SplashOccQ.AddIgnoredActor(Shooter.Get());
+		for (APawn* Opp : NearbyOpponents)
+		{
+			if (!IsValid(Opp)) continue;
+			SplashOccQ.AddIgnoredActor(Opp);
+			if (const APawn* OppBody = MonsterTargeting::ContactBody(Opp); OppBody && OppBody != Opp)
+			{
+				SplashOccQ.AddIgnoredActor(OppBody);
+			}
+		}
+		const FVector SplashProbeOrigin = Point + Normal * 18.f;
 		for (APawn* Candidate : NearbyOpponents)
 		{
 			if (!Candidate || Processed.Contains(Candidate)) continue;
+			const APawn* Body = MonsterTargeting::ContactBody(Candidate);
+			float BodyR = 0.f, BodyHalfH = 0.f;
+			if (Body) Body->GetSimpleCollisionCylinder(BodyR, BodyHalfH);
+			const FVector BodyLoc = Body ? Body->GetActorLocation() : Candidate->GetActorLocation();
+			const float HalfAxis = FMath::Max(0.f, BodyHalfH - BodyR);
+			const float ClampedZ = FMath::Clamp(float(Point.Z), float(BodyLoc.Z) - HalfAxis, float(BodyLoc.Z) + HalfAxis);
+			const FVector ClosestPt(BodyLoc.X, BodyLoc.Y, ClampedZ);
+			if (FVector::DistSquared(Point, ClosestPt) > FMath::Square(SplashRadius + BodyR))
+			{
+				continue;
+			}
+			FHitResult BlockHit;
+			if (MagicOcclusion::TraceBlocker(World, SplashProbeOrigin, BodyLoc + FVector(0.f, 0.f, 20.f), SplashOccQ, BlockHit, Shooter.Get()))
+			{
+				continue;
+			}
 			Processed.Add(Candidate);
 			ApplyOrbEffectToPawn(Candidate, Point, Normal, nullptr);
 		}

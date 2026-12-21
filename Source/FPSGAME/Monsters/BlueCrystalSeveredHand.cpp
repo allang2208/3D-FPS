@@ -10,6 +10,7 @@
 #include "../Multiplayer/FPSStatusReplicationComponent.h"
 #include "../Skills/ColdSteelSkillRules.h"
 #include "../Skills/FPSIceSpikeVolley.h"
+#include "../Skills/MagicOcclusion.h"
 #include "Engine/DamageEvents.h"
 #include "../WorldGeneration/FluidPresentationSubsystem.h"
 #include "Animation/AnimSequence.h"
@@ -608,6 +609,18 @@ void ABlueCrystalSeveredHand::ExecutePunchImpact()
             if (Victim->FindComponentByClass<UMonsterCombatComponent>() != nullptr && !Victim->ActorHasTag(TEXT("Friendly"))) continue;
         }
 
+        // Prevent the wide 70 cm sweep sphere from clipping victims behind thin walls, pillar edges, or IceWalls!
+        {
+            FCollisionQueryParams OccQ(SCENE_QUERY_STAT(SeveredHandPunchOcc), false, this);
+            if (OwnerKnight.IsValid()) OccQ.AddIgnoredActor(OwnerKnight.Get());
+            OccQ.AddIgnoredActor(Victim);
+            FHitResult BlockHit;
+            if (MagicOcclusion::TraceBlocker(World, Start, Victim->GetActorLocation() + FVector(0.f, 0.f, 20.f), OccQ, BlockHit, this))
+            {
+                continue;
+            }
+        }
+
         PunchHitActors.Add(Victim);
         const FVector ImpactPt = H.ImpactPoint.IsNearlyZero() ? Victim->GetActorLocation() : FVector(H.ImpactPoint);
         const FVector ImpactNrm = H.ImpactNormal.IsNearlyZero() ? -Fwd : FVector(H.ImpactNormal);
@@ -715,12 +728,17 @@ void ABlueCrystalSeveredHand::TickServerAI(float DeltaSeconds)
             }
         }
         // High-impact supersonic corkscrew punch lunge during 0.32s..0.46s matching +25% scaled A_SeveredHand_Punch!
-        if (PunchElapsed >= 0.32f && PunchElapsed <= 0.46f)
+        if (!bPunchLungeBlocked && PunchElapsed >= 0.32f && PunchElapsed <= 0.46f)
         {
             const FVector LungeStep = GetActorForwardVector().GetSafeNormal() * (1050.f * DeltaSeconds);
-            AddActorWorldOffset(LungeStep, true);
+            FHitResult LungeHit;
+            AddActorWorldOffset(LungeStep, true, &LungeHit);
+            if (LungeHit.bBlockingHit && (!LungeHit.GetActor() || !LungeHit.GetActor()->IsA<APawn>()))
+            {
+                bPunchLungeBlocked = true;
+            }
         }
-        if (PunchElapsed >= 0.36f && PunchElapsed <= 0.52f)
+        if (!bPunchLungeBlocked && PunchElapsed >= 0.36f && PunchElapsed <= 0.52f)
         {
             ExecutePunchImpact();
         }
@@ -760,7 +778,8 @@ void ABlueCrystalSeveredHand::TickServerAI(float DeltaSeconds)
         TargetZ = FMath::Max(TargetZ, Ground.ImpactPoint.Z + HoverHeightAboveGround * 0.72f);
     }
 
-    if (Dist <= PunchTriggerRange && PunchCooldownRemaining <= 0.f)
+    if (Dist <= PunchTriggerRange && PunchCooldownRemaining <= 0.f
+        && MonsterSpellAim::ClearSegment(this, Target, MyLoc, RawTargetChest))
     {
         // Lock initial punch direction onto predicted 2D intercept point!
         const FVector PunchLead = MonsterSpellAim::InterceptPoint2D(this, Target, MyLoc, 1050.f, 0.34f, 420.f, 280.f, 0.85f);
@@ -774,6 +793,7 @@ void ABlueCrystalSeveredHand::TickServerAI(float DeltaSeconds)
         State = ESeveredHandState::Punch;
         PunchElapsed = 0.f;
         bPunchHitDelivered = false;
+        bPunchLungeBlocked = false;
         PunchHitActors.Reset();
         ++NetPunchCue.Serial;
         NetPunchCue.PunchDir = !PunchDir2D.IsNearlyZero() ? PunchDir2D : (!Dir2D.IsNearlyZero() ? Dir2D : GetActorForwardVector());

@@ -208,11 +208,13 @@ private:
 	TSet<TWeakObjectPtr<AActor>> EvadedByDodgeThisAttempt;
 	FVector LockedChargeDir = FVector::ForwardVector;
 	bool bHeadingLockedForSnatch = false;
+	bool bChargeBlockedByObstacle = false;
 	bool bDodgedWarningLogged = false;
 	bool bThrowReleased = false;
 	bool bAppliedParryImmuneTag = false;
 	float PhaseElapsed = 0.f;
 	float ChargeTotalElapsed = 0.f;
+	float ChargeBlockedSeconds = 0.f;
 	float ActiveChargeSpeedCms = 640.f;
 	float ActiveChargeMaxSeconds = 0.78f;
 	int32 NextDrainTickIndex = 0;

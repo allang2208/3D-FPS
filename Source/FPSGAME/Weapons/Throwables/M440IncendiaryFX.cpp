@@ -14,6 +14,7 @@
 #include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/GameInstance.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -29,6 +30,23 @@
 
 namespace
 {
+bool IsM440DedicatedServerRuntime(const UWorld* World)
+{
+	if (!World) return IsRunningDedicatedServer();
+	if (World->GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer())
+	{
+		return true;
+	}
+	if (const UGameInstance* GI = World->GetGameInstance())
+	{
+		if (GI->IsDedicatedServerInstance())
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 void ConfigureThermiteMesh(UStaticMeshComponent* Comp, float CullDist = 6800.f)
 {
 	if (!Comp) return;
@@ -98,7 +116,7 @@ AM440IncendiaryFX* AM440IncendiaryFX::SpawnFireZoneLocal(
 	float InitialElapsedSeconds,
 	bool bHasGroundedFireZone)
 {
-	if (!World || World->GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer())
+	if (!World || IsM440DedicatedServerRuntime(World))
 	{
 		return nullptr;
 	}
@@ -119,6 +137,48 @@ AM440IncendiaryFX* AM440IncendiaryFX::SpawnFireZoneLocal(
 			FMath::Clamp(BurnDurationSeconds, 1.5f, 18.f),
 			FMath::Max(0.f, InitialElapsedSeconds),
 			bHasGroundedFireZone);
+	}
+	return FX;
+}
+
+AM440IncendiaryFX* AM440IncendiaryFX::SpawnTrailPatchLocal(
+	UWorld* World,
+	const FVector& GroundOrigin,
+	const FVector& GroundNormal,
+	float RadiusCm,
+	float BurnDurationSeconds,
+	float InitialElapsedSeconds,
+	bool bAllowLight,
+	bool bAllowIgniteAudio,
+	bool bAllowLoopAudio,
+	bool bAllowCameraShake)
+{
+	if (!World || IsM440DedicatedServerRuntime(World))
+	{
+		return nullptr;
+	}
+
+	const FVector SafeNormal = GroundNormal.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
+	const FRotator GroundRot = FRotationMatrix::MakeFromZ(SafeNormal).Rotator();
+
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	auto* FX = World->SpawnActor<AM440IncendiaryFX>(AM440IncendiaryFX::StaticClass(), GroundOrigin, GroundRot, Params);
+	if (FX)
+	{
+		FX->InitFireZone(
+			GroundOrigin,
+			SafeNormal,
+			GroundOrigin + SafeNormal * 10.f,
+			FMath::Clamp(RadiusCm, 140.f, 460.f),
+			FMath::Clamp(BurnDurationSeconds, 1.5f, 18.f),
+			FMath::Max(0.f, InitialElapsedSeconds),
+			/*bInHasGroundedFireZone=*/true,
+			/*bInTrailPatchMode=*/true,
+			bAllowLight,
+			bAllowIgniteAudio,
+			bAllowLoopAudio,
+			bAllowCameraShake);
 	}
 	return FX;
 }
@@ -145,10 +205,15 @@ void AM440IncendiaryFX::InitFireZone(
 	float RadiusCm,
 	float BurnDurationSeconds,
 	float InitialElapsedSeconds,
-	bool bInHasGroundedFireZone)
+	bool bInHasGroundedFireZone,
+	bool bInTrailPatchMode,
+	bool bInAllowLight,
+	bool bInAllowIgniteAudio,
+	bool bInAllowLoopAudio,
+	bool bInAllowCameraShake)
 {
 	UWorld* World = GetWorld();
-	if (!World || World->GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer())
+	if (!World || IsM440DedicatedServerRuntime(World))
 	{
 		Destroy();
 		return;
@@ -159,8 +224,10 @@ void AM440IncendiaryFX::InitFireZone(
 	IgnitionPoint = IgnitionOrigin;
 	ZoneRadius = RadiusCm;
 	bGroundedZone = bInHasGroundedFireZone;
+	bTrailPatchMode = bInTrailPatchMode;
+	bAllowLightLocal = bInAllowLight;
 	BurnDuration = bGroundedZone ? BurnDurationSeconds : 0.85f;
-	TotalLife = bGroundedZone ? (BurnDuration + 4.3f) : 2.8f;
+	TotalLife = bGroundedZone ? (BurnDuration + (bTrailPatchMode ? 3.2f : 4.3f)) : 2.8f;
 	Age = FMath::Clamp(InitialElapsedSeconds, 0.f, TotalLife);
 	bInitialized = true;
 	bLoopAudioFaded = false;
@@ -189,10 +256,20 @@ void AM440IncendiaryFX::InitFireZone(
 	// 1) V1 Dynamic Firelight (tight k=7.2 unshadowed, white-gold flash -> flickering orange fire sea)
 	if (FireLight)
 	{
-		BaseFireLightIntensity = (bGroundedZone ? 9.5f : 0.f) * FMath::Clamp(ScaleFactor, 0.75f, 1.35f);
-		FireLight->SetRelativeLocation(FVector(0.f, 0.f, 44.f * ScaleFactor));
-		FireLight->SetAttenuationRadius(FMath::Clamp(ZoneRadius * 1.15f, 320.f, 560.f));
-		FireLight->SetVisibility(true);
+		if (bAllowLightLocal)
+		{
+			const float LightBudgetMul = bTrailPatchMode ? 0.58f : 1.0f;
+			BaseFireLightIntensity = (bGroundedZone ? 9.5f : 0.f) * LightBudgetMul * FMath::Clamp(ScaleFactor, 0.75f, 1.35f);
+			FireLight->SetRelativeLocation(FVector(0.f, 0.f, 44.f * ScaleFactor));
+			FireLight->SetAttenuationRadius(FMath::Clamp(ZoneRadius * (bTrailPatchMode ? 1.85f : 1.15f), 320.f, 560.f));
+			FireLight->SetVisibility(true);
+		}
+		else
+		{
+			BaseFireLightIntensity = 0.f;
+			FireLight->SetIntensity(0.f);
+			FireLight->SetVisibility(false);
+		}
 	}
 
 	// 2) V1 Ground-Hugging Molten Thermite Slag & Cracked Ember Pool (SM_M440_MoltenDisc unit radius = 100 cm)
@@ -245,7 +322,8 @@ void AM440IncendiaryFX::InitFireZone(
 			{ FVector(34.f, -24.f, 34.f), 0.20f, 1.35f, 128.f, 0.02f, 0.44f },
 			{ FVector(-30.f, 28.f, 30.f), 0.20f, 1.28f, 112.f, 0.03f, 0.42f },
 		};
-		for (int32 I = 0; I < 3; ++I)
+		const int32 LobeCount = bTrailPatchMode ? 2 : 3;
+		for (int32 I = 0; I < LobeCount; ++I)
 		{
 			auto* Comp = NewObject<UStaticMeshComponent>(this, *FString::Printf(TEXT("ThermiteFlash_%d"), I));
 			AddInstanceComponent(Comp);
@@ -291,7 +369,7 @@ void AM440IncendiaryFX::InitFireZone(
 		{
 			FVector TanX, TanY;
 			ZoneNormal.FindBestAxisVectors(TanX, TanY);
-			constexpr int32 MistCount = 8;
+			const int32 MistCount = bTrailPatchMode ? 3 : 8;
 			for (int32 I = 0; I < MistCount; ++I)
 			{
 				const float Ang = (2.f * PI * I) / float(MistCount) + Rng.FRandRange(-0.18f, 0.18f);
@@ -333,10 +411,10 @@ void AM440IncendiaryFX::InitFireZone(
 		}
 	}
 
-	// 5) V2 XM-108-Caliber Dark Billowing Smoke (10 Continuous Rising + 6 Dedicated Finale Dissipation Wisps!)
+	// 5) V2 XM-108-Caliber Dark Billowing Smoke (10 Continuous Rising + 6 Dedicated Finale Dissipation Wisps; compact 3+2 in trail mode!)
 	if (PlumeMesh && MatSmoke)
 	{
-		const int32 ContinuousCount = bGroundedZone ? 10 : 4;
+		const int32 ContinuousCount = bGroundedZone ? (bTrailPatchMode ? 3 : 10) : 4;
 		for (int32 I = 0; I < ContinuousCount; ++I)
 		{
 			auto* Comp = NewObject<UStaticMeshComponent>(this, *FString::Printf(TEXT("ThermiteSmoke_%d"), I));
@@ -375,10 +453,10 @@ void AM440IncendiaryFX::InitFireZone(
 			SmokeColumns.Add(S);
 		}
 
-		// 6 Dedicated Finale Smoldering Dissipation Plumes (recreates XM-108's graceful slow smoke shred & fade!)
+		// Dedicated Finale Smoldering Dissipation Plumes (recreates XM-108's graceful slow smoke shred & fade!)
 		if (bGroundedZone)
 		{
-			constexpr int32 FinaleCount = 6;
+			const int32 FinaleCount = bTrailPatchMode ? 2 : 6;
 			for (int32 I = 0; I < FinaleCount; ++I)
 			{
 				auto* Comp = NewObject<UStaticMeshComponent>(this, *FString::Printf(TEXT("FinaleSmoke_%d"), I));
@@ -419,12 +497,12 @@ void AM440IncendiaryFX::InitFireZone(
 		}
 	}
 
-	// 6) V1 Single-DrawCall ISM 48-Particle White-Hot Popping Thermite Spark Fountain
+	// 6) V1 Single-DrawCall ISM White-Hot Popping Thermite Spark Fountain (48 full / 18 trail patch!)
 	if (bGroundedZone && SparkISM && SparkMesh && MatSpark)
 	{
 		SparkISM->SetStaticMesh(SparkMesh);
 		SparkISM->SetMaterial(0, MatSpark);
-		constexpr int32 SparkCount = 48;
+		const int32 SparkCount = bTrailPatchMode ? 18 : 48;
 		SparkParticles.Reserve(SparkCount);
 		for (int32 I = 0; I < SparkCount; ++I)
 		{
@@ -455,11 +533,14 @@ void AM440IncendiaryFX::InitFireZone(
 				World, NiagaraSparks, IgnitionPoint + FVector(0.f, 0.f, 16.f), UpRot,
 				FVector(1.85f * ScaleFactor), true, true, ENCPoolMethod::AutoRelease);
 		}
-		if (auto* HeatMat = LoadObject<UMaterialInterface>(nullptr, ThrowableAssets::MatHeatShockwave))
+		if (!bTrailPatchMode)
 		{
-			if (auto* Wave = World->SpawnActor<AFireballShockwave>(IgnitionPoint + FVector(0.f, 0.f, 8.f), UpRot))
+			if (auto* HeatMat = LoadObject<UMaterialInterface>(nullptr, ThrowableAssets::MatHeatShockwave))
 			{
-				Wave->Setup(HeatMat, ZoneRadius * 1.15f, true);
+				if (auto* Wave = World->SpawnActor<AFireballShockwave>(IgnitionPoint + FVector(0.f, 0.f, 8.f), UpRot))
+				{
+					Wave->Setup(HeatMat, ZoneRadius * 1.15f, true);
+				}
 			}
 		}
 		if (bGroundedZone)
@@ -490,34 +571,41 @@ void AM440IncendiaryFX::InitFireZone(
 		}
 
 		// Mild thermal boom shake for nearby local players
-		constexpr float ShakeMaxRange = 1250.f;
-		for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+		if (bInAllowCameraShake)
 		{
-			APlayerController* PC = It->Get();
-			APawn* PlayerPawn = PC ? PC->GetPawn() : nullptr;
-			if (!PC || !PC->IsLocalController() || !PlayerPawn || !PC->PlayerCameraManager) continue;
-			const float Dist = FVector::Dist(IgnitionPoint, PlayerPawn->GetActorLocation());
-			if (Dist < ShakeMaxRange)
+			constexpr float ShakeMaxRange = 1250.f;
+			const float ShakeMul = bTrailPatchMode ? 0.45f : 1.0f;
+			for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
 			{
-				const float Norm = FMath::Clamp(1.f - Dist / ShakeMaxRange, 0.f, 1.f);
-				const float ShakeScale = FMath::Pow(Norm, 1.65f) * 0.52f;
-				PC->PlayerCameraManager->StartCameraShake(UXM108BlastCameraShake::StaticClass(), ShakeScale);
+				APlayerController* PC = It->Get();
+				APawn* PlayerPawn = PC ? PC->GetPawn() : nullptr;
+				if (!PC || !PC->IsLocalController() || !PlayerPawn || !PC->PlayerCameraManager) continue;
+				const float Dist = FVector::Dist(IgnitionPoint, PlayerPawn->GetActorLocation());
+				if (Dist < ShakeMaxRange)
+				{
+					const float Norm = FMath::Clamp(1.f - Dist / ShakeMaxRange, 0.f, 1.f);
+					const float ShakeScale = FMath::Pow(Norm, 1.65f) * 0.52f * ShakeMul;
+					PC->PlayerCameraManager->StartCameraShake(UXM108BlastCameraShake::StaticClass(), ShakeScale);
+				}
 			}
 		}
 
 		// Blistering 48kHz Thermite Canister Ignition FWOOSH-HISS-CRACK (3D attenuated!)
-		USoundAttenuation* FireAtten = LoadObject<USoundAttenuation>(nullptr, ThrowableAssets::SoundAttenFire);
-		if (!FireAtten) FireAtten = ThrowableAudio::GetBlastAttenuation();
-		if (auto* IgniteSfx = LoadObject<USoundBase>(nullptr, ThrowableAssets::SoundThermiteIgnite))
+		if (bInAllowIgniteAudio)
 		{
-			UGameplayStatics::PlaySoundAtLocation(
-				World, IgniteSfx, IgnitionPoint + FVector(0.f, 0.f, 18.f),
-				1.18f, FMath::FRandRange(0.95f, 1.06f), 0.f, FireAtten);
+			USoundAttenuation* FireAtten = LoadObject<USoundAttenuation>(nullptr, ThrowableAssets::SoundAttenFire);
+			if (!FireAtten) FireAtten = ThrowableAudio::GetBlastAttenuation();
+			if (auto* IgniteSfx = LoadObject<USoundBase>(nullptr, ThrowableAssets::SoundThermiteIgnite))
+			{
+				UGameplayStatics::PlaySoundAtLocation(
+					World, IgniteSfx, IgnitionPoint + FVector(0.f, 0.f, 18.f),
+					bTrailPatchMode ? 0.88f : 1.18f, FMath::FRandRange(0.95f, 1.06f), 0.f, FireAtten);
+			}
 		}
 	}
 
 	// 8) Looping Chemical Fire-Sea Roar & Sizzle Audio (3D attenuated!)
-	if (bGroundedZone && Age < BurnDuration - 0.3f)
+	if (bInAllowLoopAudio && bGroundedZone && Age < BurnDuration - 0.3f)
 	{
 		USoundAttenuation* FireAtten = LoadObject<USoundAttenuation>(nullptr, ThrowableAssets::SoundAttenFire);
 		if (!FireAtten) FireAtten = ThrowableAudio::GetFoleyAttenuation();
@@ -558,11 +646,11 @@ void AM440IncendiaryFX::AdvanceVisualTime(float NewAgeSeconds)
 	const float ScaleFactor = FMath::Clamp(ZoneRadius / 460.f, 0.55f, 1.75f);
 
 	// 1) V1 Firelight: blinding magnesium-white ignition spike -> flickering roaring orange firelight -> cooling red ember
-	if (FireLight)
+	if (FireLight && bAllowLightLocal)
 	{
-		const float FlashPulse = FMath::Exp(-Age * 6.8f);
+		const float FlashPulse = FMath::Exp(-Age * 6.8f) * (bTrailPatchMode ? 0.38f : 1.0f);
 		const float Flicker = 0.88f + 0.08f * FMath::Sin(Age * 15.7f) + 0.05f * FMath::Sin(Age * 29.3f + 1.4f);
-		const float Intensity = (FlashPulse * 24.f) + (BaseFireLightIntensity * Fuel * Flicker) + (1.6f * EmberCool * (1.f - Fuel));
+		const float Intensity = (FlashPulse * 24.f) + (BaseFireLightIntensity * Fuel * Flicker) + ((bTrailPatchMode ? 0.9f : 1.6f) * EmberCool * (1.f - Fuel));
 		const FLinearColor FlashCol(1.0f, 0.95f, 0.80f);
 		const FLinearColor BurnCol(1.0f, 0.42f, 0.08f);
 		const FLinearColor EmberCol(0.90f, 0.18f, 0.03f);

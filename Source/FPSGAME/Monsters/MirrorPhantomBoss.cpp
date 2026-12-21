@@ -4,6 +4,7 @@
 #include "MonsterCombatComponent.h"
 #include "MonsterCoreStats.h"
 #include "MonsterDamageBalance.h"
+#include "MonsterSpellAim.h"
 #include "MonsterTargeting.h"
 #include "MonsterToughnessProfiles.h"
 #include "FPSCombatHealthComponent.h"
@@ -892,12 +893,31 @@ void AMirrorPhantomBoss::ExecuteWhirlwindPulse()
 	{
 		return;
 	}
+	const FVector Origin = GetActorLocation();
+	constexpr float WhirlwindRadiusCm = 265.f;
 	TArray<APawn*> Victims;
-	MonsterTargeting::GatherAreaOpponents(GetWorld(), GetActorLocation(), 265.f, Victims);
+	MonsterTargeting::GatherAreaOpponents(GetWorld(), Origin, WhirlwindRadiusCm, Victims);
 	const float PulseBaseDmg = FMath::Max(12.f, WeaponDamage.Total() * 0.65f);
 	for (APawn* Victim : Victims)
 	{
+		if (Dead() || Controlled()) break;
 		if (!UnknownSpell::IsTarget(this, Victim))
+		{
+			continue;
+		}
+		const APawn* Body = MonsterTargeting::ContactBody(Victim);
+		float BodyR = 0.f, BodyHalfH = 0.f;
+		if (Body) Body->GetSimpleCollisionCylinder(BodyR, BodyHalfH);
+		const FVector BodyLoc = Body ? Body->GetActorLocation() : Victim->GetActorLocation();
+		if (FMath::Abs(BodyLoc.Z - Origin.Z) > 160.f)
+		{
+			continue;
+		}
+		if (FMath::Max(0.f, float(FVector::Dist2D(Origin, BodyLoc)) - BodyR) > WhirlwindRadiusCm)
+		{
+			continue;
+		}
+		if (!MonsterSpellAim::ClearSegment(this, Victim, AimOrigin(), BodyLoc + FVector(0.f, 0.f, 20.f)))
 		{
 			continue;
 		}
@@ -918,13 +938,32 @@ void AMirrorPhantomBoss::ExecuteLeapStrikeImpact()
 	{
 		return;
 	}
-	MulticastMirrorSkillCue(EMirrorMartialSkill::LeapStrike, GetActorLocation());
+	const FVector Origin = GetActorLocation();
+	constexpr float LeapImpactRadiusCm = 255.f;
+	MulticastMirrorSkillCue(EMirrorMartialSkill::LeapStrike, Origin);
 	TArray<APawn*> Victims;
-	MonsterTargeting::GatherAreaOpponents(GetWorld(), GetActorLocation(), 255.f, Victims);
+	MonsterTargeting::GatherAreaOpponents(GetWorld(), Origin, LeapImpactRadiusCm, Victims);
 	const float SlamBaseDmg = FMath::Max(20.f, WeaponDamage.Total() * 1.65f);
 	for (APawn* Victim : Victims)
 	{
+		if (Dead() || Controlled()) break;
 		if (!UnknownSpell::IsTarget(this, Victim))
+		{
+			continue;
+		}
+		const APawn* Body = MonsterTargeting::ContactBody(Victim);
+		float BodyR = 0.f, BodyHalfH = 0.f;
+		if (Body) Body->GetSimpleCollisionCylinder(BodyR, BodyHalfH);
+		const FVector BodyLoc = Body ? Body->GetActorLocation() : Victim->GetActorLocation();
+		if (FMath::Abs(BodyLoc.Z - Origin.Z) > 165.f)
+		{
+			continue;
+		}
+		if (FMath::Max(0.f, float(FVector::Dist2D(Origin, BodyLoc)) - BodyR) > LeapImpactRadiusCm)
+		{
+			continue;
+		}
+		if (!MonsterSpellAim::ClearSegment(this, Victim, AimOrigin(), BodyLoc + FVector(0.f, 0.f, 20.f)))
 		{
 			continue;
 		}
@@ -968,10 +1007,15 @@ void AMirrorPhantomBoss::TickMirrorMartialSkill(float DeltaSeconds)
 	else if (ActiveMartialSkill == EMirrorMartialSkill::LeapStrike && bLeapImpactPending)
 	{
 		const bool bLanded = GetCharacterMovement() && !GetCharacterMovement()->IsFalling() && (Now - MartialSkillStartedAt >= 0.25);
-		if (bLanded || Now >= MartialSkillStartedAt + 0.56)
+		if (bLanded)
 		{
 			bLeapImpactPending = false;
 			ExecuteLeapStrikeImpact();
+		}
+		else if (Now >= MartialSkillStartedAt + 0.56)
+		{
+			// Still airborne past timeout (e.g. deflected off ledge) — cancel cleanly instead of slamming mid-air.
+			bLeapImpactPending = false;
 		}
 	}
 

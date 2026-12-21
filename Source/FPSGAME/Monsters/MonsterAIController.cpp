@@ -1,4 +1,5 @@
 #include "MonsterAIController.h"
+#include "MonsterAIContract.h"
 #include "MonsterTargeting.h"
 #include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "../WorldGeneration/VillageDefenseCombat.h"
@@ -125,7 +126,8 @@ void AMonsterAIController::OnPossess(APawn* P)
  bPendingDeadStopLogic=false;
  NextBroadcast=0.f;
  NextWanderUpdate=0.f;NextWanderMove=GetWorld()->GetTimeSeconds()+WanderRandom.FRandRange(.5f,3.f);
- const bool OmniSight=P->IsA<ALurkerM08Monster>()||P->IsA<AVortexCofferM25>()||P->IsA<AScorchedFireMage>()||P->IsA<AAbyssalChoirMatriarch>();
+ const auto* Contract=Cast<IMonsterAIContract>(P);
+ const bool OmniSight=P->IsA<ALurkerM08Monster>()||P->IsA<AVortexCofferM25>()||P->IsA<AScorchedFireMage>()||P->IsA<AAbyssalChoirMatriarch>()||(Contract&&Contract->UsesMonsterOmniSight());
  const bool IsMiner=P->IsA<AMinerZombie>();
  if(P->IsA<ALurkerM08Monster>())MemorySeconds=FMath::Max(MemorySeconds,30.f);
  if(IsMiner)
@@ -196,6 +198,7 @@ void AMonsterAIController::SetDecisionEnabled(bool Enabled)
   StopWander();StopMovement();
   if(auto* HeQue=Cast<AHeQueMonster>(GetPawn()))HeQue->CancelAttack();
   if(auto* M66=Cast<AM66IncineratorMonster>(GetPawn()))M66->CancelAttack();
+  if(auto* Contract=Cast<IMonsterAIContract>(GetPawn()))Contract->CancelMonsterAttack();
  }
  UpdateKnowledge();
 }
@@ -307,7 +310,8 @@ void AMonsterAIController::UpdateKnowledge()
   // Retain M08/M25 all-around acquisition and the others' original view cone.
   // Reuse the existing 10 Hz service; enumerate players, never all monsters.
   const auto* Unknown=Cast<AUnknownHumanoid>(GetPawn());
-  const bool RangedSight=!M07&&((Unknown&&Unknown->IsRanged())||M08||M09||M25||GetPawn()->IsA<ABellowSacLobber>()
+  const auto* ContractSight=Cast<IMonsterAIContract>(GetPawn());
+  const bool RangedSight=!M07&&((Unknown&&Unknown->IsRanged())||M08||M09||M25||(ContractSight&&(ContractSight->UsesMonsterOmniSight()||ContractSight->UsesMonsterFriendTransparentSight()))||GetPawn()->IsA<ABellowSacLobber>()
    ||GetPawn()->IsA<AWitchMonster>()||GetPawn()->IsA<AMinerZombie>()||GetPawn()->IsA<ABlueCrystalKnight>()||GetPawn()->IsA<APoisonMaggotMonster>()
    ||GetPawn()->IsA<ASpiralPillarM14>()||GetPawn()->IsA<AM10Mawcrawler>()||GetPawn()->IsA<ARootCrownRigPreview>()
    ||GetPawn()->IsA<AHundredEyedSlagMonster>()||GetPawn()->IsA<AHandBrainMonster>()
@@ -315,7 +319,7 @@ void AMonsterAIController::UpdateKnowledge()
   if(!BestPlayer)
   {
    const auto* Sight=Senses->GetSenseConfig<UAISenseConfig_Sight>();
-   const bool bBossOmni=GetPawn()->IsA<AScorchedFireMage>()||GetPawn()->IsA<AAbyssalChoirMatriarch>();
+   const bool bBossOmni=GetPawn()->IsA<AScorchedFireMage>()||GetPawn()->IsA<AAbyssalChoirMatriarch>()||(ContractSight&&ContractSight->UsesMonsterOmniSight());
    const float ConeCos=(M08||M25||bBossOmni)?-1.f:FMath::Cos(FMath::DegreesToRadians(Sight?Sight->PeripheralVisionAngleDegrees:100.f));
    for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
    {

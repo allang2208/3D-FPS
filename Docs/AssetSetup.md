@@ -1,5 +1,7 @@
 # 恢复完整 UE5 内容
 
+烬角圣鹿（`AAshenHornbearerLord`）终版 50 个 `.uasset` 包（`/Game/Monsters/AshenHornbearer/`）、Blender/FBX/PBR/48kHz 音频可编辑源、求解器数据与 2,550 文件可逆清退恢复清单保留于本机 D/F 盘并待纳入 NAS，详见[烬角圣鹿跨盘源与终版交付索引](../SourceAssets/AshenHornbearer/README.md)。
+
 宝箱蛇和碑影圣母的蒙皮、闭箱、动画、材质及联机增量见[双领主交付与恢复](Publication/LordsWrap20261221/README.md)。
 
 手雷握姿、ASH-12 Oden、M16A2、715/RSh-12 和 S12K 的[制作源、共享源码增量与包恢复](Publication/WeaponThreadCloseout_20261220/README.md)按批次区分。授权模型、源动作、音频、稠密采样与 UE 资产保留在本机。

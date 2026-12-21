@@ -14,6 +14,7 @@
 #include "../Survival/FPSSurvivalComponent.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
+#include "../Skills/MagicOcclusion.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/AudioComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -610,9 +611,11 @@ bool USymbioticHeartGrabComponent::TryStartGrab(APawn* Target, bool bIgnoreCoold
 	CapturedVictim = nullptr;
 	EvadedByDodgeThisAttempt.Reset();
 	bHeadingLockedForSnatch = false;
+	bChargeBlockedByObstacle = false;
 	bDodgedWarningLogged = false;
 	bThrowReleased = false;
 	ChargeTotalElapsed = 0.f;
+	ChargeBlockedSeconds = 0.f;
 	NextDrainTickIndex = 0;
 
 	ActiveChargeSpeedCms = bBoostedStunCombo ? FMath::Max(ChargeSpeedCms, 1015.f) : ChargeSpeedCms;
@@ -679,6 +682,8 @@ void USymbioticHeartGrabComponent::FinishAndCleanup(bool bResetAnimToLocomotion)
 	const bool bHadPhase = (Phase != ESymbioticHeartGrabPhase::None);
 	Phase = ESymbioticHeartGrabPhase::None;
 	PhaseElapsed = 0.f;
+	bChargeBlockedByObstacle = false;
+	ChargeBlockedSeconds = 0.f;
 	SetComponentTickEnabled(false);
 
 	if (bHadPhase && bResetAnimToLocomotion)
@@ -761,12 +766,18 @@ bool USymbioticHeartGrabComponent::TryCaptureTargetInSnatchCone()
 			return false;
 		}
 
-		// Unobstructed chest-height LOS guard against WorldStatic (cannot grab through solid stone pillars!)
+		// Unobstructed chest + waist LOS guard via MagicOcclusion (cannot grab through pillars, crates, walls, or IceWalls!)
 		FHitResult LosHit;
-		FCollisionQueryParams Params(SCENE_QUERY_STAT(SymbioticGrabLOS), true);
-		Params.AddIgnoredActor(Boss);
+		FCollisionQueryParams Params(SCENE_QUERY_STAT(SymbioticGrabLOS), false, Boss);
 		Params.AddIgnoredActor(Victim);
-		if (World->LineTraceSingleByChannel(LosHit, BossLoc + FVector(0.f, 0.f, -10.f), VictimLoc + FVector(0.f, 0.f, 15.f), ECC_WorldStatic, Params))
+		const float BossHalfH = Boss->GetCapsuleComponent() ? Boss->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 120.f;
+		const float VicHalfH = Victim->GetCapsuleComponent() ? Victim->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 88.f;
+		const FVector BossChest = BossLoc + FVector(0.f, 0.f, -10.f);
+		const FVector VicChest = VictimLoc + FVector(0.f, 0.f, 15.f);
+		const FVector BossWaist(BossLoc.X, BossLoc.Y, BossLoc.Z - BossHalfH + 55.f);
+		const FVector VicWaist(VictimLoc.X, VictimLoc.Y, VictimLoc.Z - VicHalfH + 45.f);
+		if (MagicOcclusion::TraceBlocker(World, BossChest, VicChest, Params, LosHit, Boss)
+			|| MagicOcclusion::TraceBlocker(World, BossWaist, VicWaist, Params, LosHit, Boss))
 		{
 			return false;
 		}
@@ -965,11 +976,33 @@ void USymbioticHeartGrabComponent::TickComponent(float DeltaTime, ELevelTick Tic
 				StepDelta.Z = FMath::Clamp(TargetZ - Boss->GetActorLocation().Z, -45.f * Dt * 10.f, 45.f * Dt * 10.f);
 			}
 		}
+		const FVector PrevBossLoc = Boss->GetActorLocation();
 		FHitResult MoveHit;
 		Boss->AddActorWorldOffset(StepDelta, /*bSweep=*/true, &MoveHit);
-		if (MoveHit.bBlockingHit && MoveHit.GetActor() && MoveHit.GetActor()->IsA<ACharacter>())
+		if (MoveHit.bBlockingHit)
 		{
-			SetPhaseAuthority(ESymbioticHeartGrabPhase::Snatching);
+			if (MoveHit.GetActor() && MoveHit.GetActor()->IsA<ACharacter>())
+			{
+				SetPhaseAuthority(ESymbioticHeartGrabPhase::Snatching);
+				break;
+			}
+			if (MoveHit.ImpactNormal.Z < 0.65f)
+			{
+				// Slammed into a solid wall/pillar/rock/IceWall — abort directly into Whiffing without grabbing through cover!
+				bChargeBlockedByObstacle = true;
+				SetPhaseAuthority(ESymbioticHeartGrabPhase::Whiffing);
+				break;
+			}
+		}
+
+		const float StepFwd = float(FVector::DotProduct(Boss->GetActorLocation() - PrevBossLoc, LockedChargeDir));
+		ChargeBlockedSeconds = (StepFwd < FMath::Max(1.f, ActiveChargeSpeedCms * Dt * 0.08f))
+			? (ChargeBlockedSeconds + Dt)
+			: 0.f;
+		if (ChargeBlockedSeconds >= 0.12f)
+		{
+			bChargeBlockedByObstacle = true;
+			SetPhaseAuthority(ESymbioticHeartGrabPhase::Whiffing);
 			break;
 		}
 
@@ -1006,7 +1039,8 @@ void USymbioticHeartGrabComponent::TickComponent(float DeltaTime, ELevelTick Tic
 	{
 		ACharacter* Victim = CapturedVictim.Get();
 		const UFPSCombatHealthComponent* VHealth = IsValid(Victim) ? Victim->FindComponentByClass<UFPSCombatHealthComponent>() : nullptr;
-		if (!IsValid(Victim) || (VHealth && VHealth->IsDead()))
+		const bool bVictimTeleportedAway = IsValid(Victim) && FVector::Dist(Victim->GetActorLocation(), Boss->GetActorLocation()) > 450.f;
+		if (!IsValid(Victim) || (VHealth && VHealth->IsDead()) || bVictimTeleportedAway)
 		{
 			// Victim died mid-torment -> immediately release corpse cleanly and finish animation
 			if (IsValid(Victim))
@@ -1048,8 +1082,8 @@ void USymbioticHeartGrabComponent::TickComponent(float DeltaTime, ELevelTick Tic
 
 	case ESymbioticHeartGrabPhase::Whiffing:
 	{
-		// Slight decelerating stumble slide during first 0.25 s of whiff
-		if (PhaseElapsed < 0.25f)
+		// Slight decelerating stumble slide during first 0.25 s of whiff (suppressed when slammed into an obstacle!)
+		if (!bChargeBlockedByObstacle && PhaseElapsed < 0.25f)
 		{
 			const float Slide = 1.f - (PhaseElapsed / 0.25f);
 			Boss->AddActorWorldOffset(LockedChargeDir * (180.f * Slide * Dt), /*bSweep=*/true);

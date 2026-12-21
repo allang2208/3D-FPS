@@ -14,6 +14,7 @@
 #include "../Monsters/BlueCrystalResearcherAttacks.h"
 #include "../Monsters/BlueCrystalKnightAttacks.h"
 #include "../Monsters/BlueCrystalSeveredHand.h"
+#include "../Monsters/AshenHornbearerAttacks.h"
 #include "../Monsters/RootseerRootEntangle.h"
 #include "../Monsters/RootseerSporeDomain.h"
 #include "../Monsters/RootseerSummonedEye.h"
@@ -65,6 +66,7 @@ UDevelopmentSpawnComponent::UDevelopmentSpawnComponent()
     Add(TEXT("CandleHusk"), TEXT("持烛魔偶"), TEXT("/Script/FPSGAME.CandleHuskMonster"), 54.f);
     Add(TEXT("ChainWatcher"), TEXT("提灯观者（首领）"), TEXT("/Script/FPSGAME.ChainWatcherMonster"), 68.f);
     Add(TEXT("EyelessWatcher"), TEXT("无眼观者（首领）"), TEXT("/Script/FPSGAME.EyelessWatcherMonster"), 68.f);
+    Add(TEXT("AshenHornbearer"), TEXT("烬角圣鹿（领主）"), TEXT("/Script/FPSGAME.AshenHornbearerLord"), 85.f);
     Add(TEXT("FleshHand"), TEXT("异变巨手"), TEXT("/Game/Monsters/FleshHand/BP_FleshHand.BP_FleshHand_C"), 120.f);
     Add(TEXT("FleshHandMinion"), TEXT("小皮肤手"), TEXT("/Game/Monsters/FleshHand/BP_FleshHandMinion.BP_FleshHandMinion_C"), 40.f);
     Add(TEXT("HandBrain"), TEXT("手脑"), TEXT("/Game/Monsters/HandBrain/BP_HandBrain.BP_HandBrain_C"), 125.f);
@@ -120,7 +122,7 @@ void UDevelopmentSpawnComponent::OnRegister()
     if (!GetWorld() || !GetWorld()->IsGameWorld()) return;
 
     // Older serialized controllers may predate newer lords. Keep other local entries intact.
-    for (const FName Id : {FName(TEXT("ChestSerpent")), FName(TEXT("ShadowWidow"))})
+    for (const FName Id : {FName(TEXT("ChestSerpent")), FName(TEXT("ShadowWidow")), FName(TEXT("AshenHornbearer"))})
     {
         const auto Matches = [Id](const FDevelopmentMonsterEntry& Item){ return Item.Id == Id; };
         const auto* Native = GetDefault<UDevelopmentSpawnComponent>()->Monsters.FindByPredicate(Matches);
@@ -400,6 +402,10 @@ int32 UDevelopmentSpawnComponent::ClearSpawned()
         It->Destroy();
     for (TActorIterator<ARootseerRootEntangleActor> It(GetWorld()); It; ++It)
         It->Destroy();
+    for (TActorIterator<AAshenChargeFireTrail> It(GetWorld()); It; ++It)
+        if (It->ActorHasTag(TEXT("DevelopmentSpawned"))) It->Destroy();
+    for (TActorIterator<AAshenBrazierFireball> It(GetWorld()); It; ++It)
+        if (It->ActorHasTag(TEXT("DevelopmentSpawned"))) It->Destroy();
     Spawned.Reset();
     return Count;
 }

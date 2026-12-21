@@ -144,6 +144,7 @@ private:
     uint8 LastSeenPunchSerial = 0;
     uint8 LastSeenHitSerial = 0;
     bool bPunchHitDelivered = false;
+    bool bPunchLungeBlocked = false;
     bool bDeathVFXPlayed = false;
     bool bHandAuraInit = false;
     double NextTargetScanAt = -100.0;

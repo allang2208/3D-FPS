@@ -1,4 +1,5 @@
 #include "MonsterBTNodes.h"
+#include "MonsterAIContract.h"
 #include "ChestSerpentElite.h"
 #include "AbyssalChoirMatriarch.h"
 #include "UnknownHumanoid.h"
@@ -58,7 +59,9 @@ EBTNodeResult::Type UBTTask_MonsterAction::ExecuteTask(UBehaviorTreeComponent& O
   // M27 rechecks a moving target at execution time. Its accepted attack owns
   // stopping movement; a stale CanAttack fact must not brake a failed swing.
   const auto* Unknown=Cast<AUnknownHumanoid>(AI->GetPawn());
-  if(!Cast<AMantisM27Monster>(AI->GetPawn()) && !Cast<AAbyssalChoirMatriarch>(AI->GetPawn()) && !(Unknown && !Unknown->IsRanged()))AI->StopMovement();
+  const auto* Contract=Cast<IMonsterAIContract>(AI->GetPawn());
+  const bool bKeepPathOnAttack=(Contract && Contract->KeepPathOnMonsterAttackHandoff());
+  if(!Cast<AMantisM27Monster>(AI->GetPawn()) && !Cast<AAbyssalChoirMatriarch>(AI->GetPawn()) && !(Unknown && !Unknown->IsRanged()) && !bKeepPathOnAttack)AI->StopMovement();
   return AI->Combat()->TryAttack(Cast<APawn>(Owner.GetBlackboardComponent()->GetValueAsObject(TEXT("Target"))))?EBTNodeResult::Succeeded:EBTNodeResult::Failed;
  }
  if(Action==EMonsterAction::Hold)AI->StopMovement();
@@ -323,6 +326,36 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
     C->SetLocomotion(bMoved,Returning);
    }
   }
+  else if(auto* Contract=Cast<IMonsterAIContract>(AI->GetPawn()))
+  {
+   APawn* Victim=!Returning&&B->GetValueAsBool(TEXT("Visible"))?Cast<APawn>(B->GetValueAsObject(TEXT("Target"))):nullptr;
+   if(!Returning&&IsValid(Victim)&&C->TryAttack(Victim))
+   {
+    AI->RestoreLedgeOverride();
+    if(!Contract->KeepPathOnMonsterAttackHandoff())AI->StopMovement();
+    C->SetLocomotion(false);
+    FinishLatentTask(Owner,EBTNodeResult::Succeeded);return;
+   }
+   const FVector LiveDest=(!Returning&&IsValid(Victim))?Victim->GetNavAgentLocation():Dest;
+   const float VertTol=FMath::Max(60.f,Contract->GetMonsterVerticalTolerance());
+   const bool VertOK=FMath::Abs(LiveDest.Z-Feet.Z)<=VertTol;
+   const float DefaultStop=Returning?55.f:((IsValid(Victim)&&VertOK)?C->StopRange():40.f);
+   const float HoldGrace=(!Returning&&IsValid(Victim))?FMath::Max(0.f,Contract->GetMonsterStopHoldGrace()):0.f;
+   const bool WithinGoal=VertOK&&FVector::Dist2D(LiveDest,Feet)<=(DefaultStop+HoldGrace);
+   const bool SightOK=!WithinGoal||Returning||!IsValid(Victim)||Contract->HasMonsterCloseSight(Victim);
+   if(WithinGoal&&SightOK)
+   {
+    if(!Returning&&!B->GetValueAsBool(TEXT("Visible")))AI->NotePursuitAttempt();
+    AI->RestoreLedgeOverride();AI->StopMovement();C->SetLocomotion(false);
+    if(!Returning&&IsValid(Victim))Contract->FaceMonsterCombatTarget(Victim,Dt);
+   }
+   else
+   {
+    const bool bMoved=AI->NavigateTo(LiveDest,DefaultStop,0.22f,Dt,Victim);
+    C->SetLocomotion(bMoved,Returning);
+    if(!bMoved&&!Returning&&IsValid(Victim))Contract->FaceMonsterCombatTarget(Victim,Dt);
+   }
+  }
   else if(SameLevel&&FVector::Dist2D(Dest,Feet)<=Stop)
   {
    if(!Returning&&!B->GetValueAsBool(TEXT("Visible")))AI->NotePursuitAttempt();
@@ -363,7 +396,11 @@ EBTNodeResult::Type UBTTask_MonsterAction::AbortTask(UBehaviorTreeComponent& Own
   const bool KnightAttackHandoff=Action==EMonsterAction::Pursue && Cast<ABlueCrystalKnight>(AI->GetPawn()) && B &&
    B->GetValueAsBool(TEXT("CanAttack")) && B->GetValueAsBool(TEXT("Visible")) &&
    !B->GetValueAsBool(TEXT("Hold")) && !B->GetValueAsBool(TEXT("Returning"));
-  if(!MantisAttackHandoff && !MeleeAttackHandoff && !MinerAttackHandoff && !KnightAttackHandoff)AI->StopMovement();
+  const auto* Contract=Cast<IMonsterAIContract>(AI->GetPawn());
+  const bool ContractAttackHandoff=Action==EMonsterAction::Pursue && Contract && Contract->KeepPathOnMonsterAttackHandoff() && B &&
+   B->GetValueAsBool(TEXT("CanAttack")) && B->GetValueAsBool(TEXT("Visible")) &&
+   !B->GetValueAsBool(TEXT("Hold")) && !B->GetValueAsBool(TEXT("Returning"));
+  if(!MantisAttackHandoff && !MeleeAttackHandoff && !MinerAttackHandoff && !KnightAttackHandoff && !ContractAttackHandoff)AI->StopMovement();
   if(auto* M09=Cast<AHangingBellM09>(AI->GetPawn()))M09->StopCeiling();
   if(auto* M08=Cast<ALurkerM08Monster>(AI->GetPawn()))M08->StopSurfaceNavigation();
  }

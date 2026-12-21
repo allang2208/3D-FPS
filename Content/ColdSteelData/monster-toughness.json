@@ -232,6 +232,11 @@
       "lord": 600,
       "boss": 1000
     },
+    "ashen_hornbearer": {
+      "elite": 400,
+      "lord": 600,
+      "boss": 1000
+    },
     "magic_crystal_obelisk": {
       "elite": 400,
       "lord": 600,

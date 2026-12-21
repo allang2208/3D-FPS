@@ -23,6 +23,7 @@
 #include "LanternHuskMonster.h"
 #include "MagicCrystalConstructBoss.h"
 #include "RootseerLordMonster.h"
+#include "AshenHornbearerLord.h"
 #include "MagicCrystalObelisk.h"
 #include "MantisM27Monster.h"
 #include "MinerZombie.h"
@@ -191,6 +192,11 @@ namespace
 		if (Cast<ARootseerLordMonster>(Target))
 		{
 			OutTraits = EMonsterTrait::LargeBody;
+			return true;
+		}
+		if (Cast<AAshenHornbearerLord>(Target))
+		{
+			OutTraits = EMonsterTrait::Beast | EMonsterTrait::LargeBody;
 			return true;
 		}
 		if (Cast<AGantryWinchJuggernautBoss>(Target))

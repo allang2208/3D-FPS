@@ -1138,12 +1138,24 @@ void AChainWatcherMonster::ComputeGroundSlamEpicenter(FVector& OutOrigin, FVecto
 {
 	const FVector Forward2D = GetActorForwardVector().GetSafeNormal2D(UE_SMALL_NUMBER, FVector::ForwardVector);
 	const float HalfH = GetCapsuleComponent() ? GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 145.f;
-	const FVector ProbeXY = GetActorLocation() + Forward2D * 105.f;
-	OutOrigin = FVector(ProbeXY.X, ProbeXY.Y, GetActorLocation().Z - HalfH);
+	const FVector SelfLoc = GetActorLocation();
+	FVector ProbeXY = SelfLoc + Forward2D * 105.f;
+	OutOrigin = FVector(ProbeXY.X, ProbeXY.Y, SelfLoc.Z - HalfH);
 	OutNormal = FVector::UpVector;
 
-	if (const UWorld* World = GetWorld())
+	if (UWorld* World = GetWorld())
 	{
+		// Clamp slam epicenter to the monster's side of any solid wall/pillar/IceWall so shockwave cannot originate behind cover!
+		{
+			FCollisionQueryParams WallQ(SCENE_QUERY_STAT(ChainWatcherGroundSlamWall), false, this);
+			FHitResult WallHit;
+			if (MagicOcclusion::TraceBlocker(World, SelfLoc + FVector(0.f, 0.f, 50.f), ProbeXY + FVector(0.f, 0.f, 50.f), WallQ, WallHit, this))
+			{
+				ProbeXY = WallHit.ImpactPoint - Forward2D * 20.f;
+				OutOrigin = FVector(ProbeXY.X, ProbeXY.Y, SelfLoc.Z - HalfH);
+			}
+		}
+
 		FHitResult Hit;
 		FCollisionObjectQueryParams Objects;
 		Objects.AddObjectTypesToQuery(ECC_WorldStatic);
@@ -1173,39 +1185,19 @@ void AChainWatcherMonster::EvaluateGroundSlamAOE()
 	// 1) Broadcast shockwave / debris / bass impact / grass wave VFX to all relevant clients immediately
 	MulticastGroundSlamImpactFX(SlamOrigin, SlamNormal, GroundSlamOuterRadius);
 
-	// 2) Smash blocking IceWalls & VillageDefense barricades within shockwave reach
-	APawn* PrimaryTarget = TrackedTarget.Get();
-	if (AFPSIceWall* Wall = IceWallCombat::BlockingWall(this, PrimaryTarget, GroundSlamOuterRadius, 0.25f))
-	{
-		if (!MeleeHitActors.Contains(Wall))
-		{
-			MeleeHitActors.Add(Wall);
-			IceWallCombat::ApplyMelee(this, PrimaryTarget, GroundSlamOuterRadius, InnerDmg * 1.45f, 0.25f);
-			if (State != EChainWatcherState::Attack || IsMonsterDead()) return;
-		}
-	}
-	if (IsValid(PrimaryTarget))
-	{
-		if (AVillageDefenseSection* Barricade = VillageDefenseCombat::Blocking(this, PrimaryTarget))
-		{
-			const FVector Aim = VillageDefenseCombat::Aim(Barricade, SlamOrigin);
-			if (!MeleeHitActors.Contains(Barricade) && FVector::Dist2D(Aim, SlamOrigin) <= GroundSlamOuterRadius)
-			{
-				MeleeHitActors.Add(Barricade);
-				const FVector Dir2D = (Aim - SlamOrigin).GetSafeNormal2D(UE_SMALL_NUMBER, GetActorForwardVector().GetSafeNormal2D());
-				FHitResult Hit(Barricade, Cast<UPrimitiveComponent>(Barricade->GetRootComponent()), Aim, -Dir2D);
-				Hit.TraceStart = SlamOrigin + FVector(0.f, 0.f, 45.f);
-				Hit.TraceEnd = Aim;
-				UGameplayStatics::ApplyPointDamage(Barricade, InnerDmg * 1.25f, Dir2D, Hit, GetController(), this, UEnemyMeleeDamage::StaticClass());
-				if (State != EChainWatcherState::Attack || IsMonsterDead()) return;
-			}
-		}
-	}
-
-	// 3) 360-degree tiered shockwave AOE against all hostile opponents (ZERO friendly fire, cover occluded!)
+	// 2) 360-degree tiered shockwave AOE against all hostile opponents BEFORE breaking blocking IceWalls (ZERO friendly fire, cover occluded!)
 	TArray<APawn*> Candidates;
 	MonsterTargeting::GatherAreaOpponents(World, SlamOrigin, GroundSlamOuterRadius + 45.f, Candidates);
 	FCollisionQueryParams OccQuery(SCENE_QUERY_STAT(ChainWatcherGroundSlamOcc), false, this);
+	for (APawn* Opp : Candidates)
+	{
+		if (!IsValid(Opp)) continue;
+		OccQuery.AddIgnoredActor(Opp);
+		if (const APawn* OppBody = MonsterTargeting::ContactBody(Opp); OppBody && OppBody != Opp)
+		{
+			OccQuery.AddIgnoredActor(OppBody);
+		}
+	}
 
 	for (APawn* Victim : Candidates)
 	{
@@ -1257,6 +1249,35 @@ void AChainWatcherMonster::EvaluateGroundSlamAOE()
 				{
 					Status->AddStun(StunSec);
 				}
+			}
+		}
+	}
+
+	// 3) Smash blocking IceWalls & VillageDefense barricades within shockwave reach (after player occlusion check!)
+	APawn* PrimaryTarget = TrackedTarget.Get();
+	if (AFPSIceWall* Wall = IceWallCombat::BlockingWall(this, PrimaryTarget, GroundSlamOuterRadius, 0.25f))
+	{
+		if (!MeleeHitActors.Contains(Wall))
+		{
+			MeleeHitActors.Add(Wall);
+			IceWallCombat::ApplyMelee(this, PrimaryTarget, GroundSlamOuterRadius, InnerDmg * 1.45f, 0.25f);
+			if (State != EChainWatcherState::Attack || IsMonsterDead()) return;
+		}
+	}
+	if (IsValid(PrimaryTarget))
+	{
+		if (AVillageDefenseSection* Barricade = VillageDefenseCombat::Blocking(this, PrimaryTarget))
+		{
+			const FVector Aim = VillageDefenseCombat::Aim(Barricade, SlamOrigin);
+			if (!MeleeHitActors.Contains(Barricade) && FVector::Dist2D(Aim, SlamOrigin) <= GroundSlamOuterRadius)
+			{
+				MeleeHitActors.Add(Barricade);
+				const FVector Dir2D = (Aim - SlamOrigin).GetSafeNormal2D(UE_SMALL_NUMBER, GetActorForwardVector().GetSafeNormal2D());
+				FHitResult Hit(Barricade, Cast<UPrimitiveComponent>(Barricade->GetRootComponent()), Aim, -Dir2D);
+				Hit.TraceStart = SlamOrigin + FVector(0.f, 0.f, 45.f);
+				Hit.TraceEnd = Aim;
+				UGameplayStatics::ApplyPointDamage(Barricade, InnerDmg * 1.25f, Dir2D, Hit, GetController(), this, UEnemyMeleeDamage::StaticClass());
+				if (State != EChainWatcherState::Attack || IsMonsterDead()) return;
 			}
 		}
 	}

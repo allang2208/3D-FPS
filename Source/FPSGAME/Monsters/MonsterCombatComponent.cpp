@@ -1,4 +1,5 @@
 #include "MonsterCombatComponent.h"
+#include "MonsterAIContract.h"
 #include "MonsterTargeting.h"
 #include "../WorldGeneration/VillageDefenseCombat.h"
 #include "../WorldGeneration/VillageThreatOutlines.h"
@@ -87,6 +88,7 @@ void UMonsterCombatComponent::OnRep_HitReactions()
     // 都是纯动画/姿态写入，客户端安全；AI 移动与击退位移仍归服务端权威）。
     if(!GetOwner()||GetOwner()->HasAuthority()||IsDead())return;
     if(GetOwner()->IsA<AUnknownHumanoid>() || GetOwner()->IsA<AAbyssalChoirMatriarch>())return;
+    if(const auto* Contract=Cast<IMonsterAIContract>(GetOwner());Contract&&Contract->OwnsMonsterReactionPresentation())return;
     ReactionTime=0.f;bNetReacting=ReactionDuration>0.f;
     // Explicit stun uses a replicated server deadline; a new hit cannot restart it.
     bStunned=StunSecondsRemaining()>0.f;
@@ -202,6 +204,8 @@ bool UMonsterCombatComponent::GetVitals(float& Health,float& MaxHealth,FText& Na
  {Health=H->Health;MaxHealth=H->MaxHealth;Name=FText::FromString(TEXT("手脑"));return true;}
  if(const auto* M=Cast<APoisonMaggotMonster>(GetOwner()))
  {Health=M->Health;MaxHealth=M->MaxHealth;Name=FText::FromString(TEXT("毒蛆"));return true;}
+ if(const auto* Contract=Cast<IMonsterAIContract>(GetOwner()))
+ {return Contract->GetMonsterVitals(Health,MaxHealth,Name);}
  return false;
 }
 bool UMonsterCombatComponent::GetShield(float& OutShield,float& OutMaxShield) const
@@ -246,6 +250,7 @@ bool UMonsterCombatComponent::IsDead() const
  if(auto* N=Cast<ANurseZombie>(GetOwner()))return N->State==ENurseState::Dead;
  if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->Dead();
  if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return M->Dead();
+ if(const auto* Contract=Cast<IMonsterAIContract>(GetOwner()))return Contract->IsMonsterDead();
  return true;
 }
 bool UMonsterCombatComponent::IsControlled() const
@@ -272,6 +277,7 @@ bool UMonsterCombatComponent::IsControlled() const
  if(auto* N=Cast<ANurseZombie>(GetOwner()))return N->State==ENurseState::Stagger || (N->Knockdown && N->Knockdown->IsControlling());
  if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->State==EHandBrainState::Stagger;
  if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return M->State==EPoisonMaggotState::Stagger;
+ if(const auto* Contract=Cast<IMonsterAIContract>(GetOwner()))return Contract->IsMonsterControlled();
  return false;
 }
 bool UMonsterCombatComponent::IsKnockedDown() const
@@ -281,6 +287,7 @@ bool UMonsterCombatComponent::IsKnockedDown() const
  if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->IsKnockedDown();
  if(const auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->Knockdown&&F->Knockdown->IsControlling();
  if(const auto* N=Cast<ANurseZombie>(GetOwner()))return N->Knockdown&&N->Knockdown->IsControlling();
+ if(const auto* Contract=Cast<IMonsterAIContract>(GetOwner()))return Contract->IsMonsterKnockedDown();
  return false;
 }
 bool UMonsterCombatComponent::IsBusy() const
@@ -311,6 +318,7 @@ bool UMonsterCombatComponent::IsBusy() const
  if(auto* N=Cast<ANurseZombie>(GetOwner()))return N->State==ENurseState::Attack;
  if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->State==EHandBrainState::Slam||H->State==EHandBrainState::Howl;
  if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return M->State==EPoisonMaggotState::Spitting;
+ if(const auto* Contract=Cast<IMonsterAIContract>(GetOwner()))return Contract->IsMonsterBusy();
  return false;
 }
 void UMonsterCombatComponent::SetTarget(APawn* P)
@@ -332,6 +340,7 @@ void UMonsterCombatComponent::SetTarget(APawn* P)
  if(auto* N=Cast<ANurseZombie>(GetOwner()))N->Target=P;
  if(auto* H=Cast<AHandBrainMonster>(GetOwner()))H->Target=P;
  if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))M->SetTarget(P);
+ if(auto* Contract=Cast<IMonsterAIContract>(GetOwner()))Contract->SetMonsterTarget(P);
 }
 bool UMonsterCombatComponent::CanAttack(APawn* P) const
 {
@@ -370,6 +379,7 @@ bool UMonsterCombatComponent::CanAttack(APawn* P) const
   (IceWallCombat::BlockingWall(N,P,MonsterCombatTuning::AttackDistance(N->AttackRange)-15)||
    (D<=MonsterCombatTuning::AttackDistance(N->AttackRange)-15&&N->CanSee(P)&&FMath::Abs(Aim.Z-N->GetActorLocation().Z)<90));
  if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->CanSlamTarget(P)||H->CanHowlTarget(P);
+ if(const auto* Contract=Cast<IMonsterAIContract>(GetOwner()))return Contract->CanMonsterAttack(P);
  return false;
 }
 bool UMonsterCombatComponent::TryAttack(APawn* P)
@@ -428,6 +438,7 @@ bool UMonsterCombatComponent::TryAttack(APawn* P)
   return true;
  }
  if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->StartAttack(!H->CanSlamTarget(P));
+ if(auto* Contract=Cast<IMonsterAIContract>(GetOwner()))return Contract->TryStartMonsterAttack(P);
  return false;
 }
 void UMonsterCombatComponent::SetLocomotion(bool Moving,bool Returning)
@@ -450,6 +461,7 @@ void UMonsterCombatComponent::SetLocomotion(bool Moving,bool Returning)
  if(auto* M=Cast<APoisonMaggotMonster>(GetOwner())){auto S=Moving?(Returning?EPoisonMaggotState::Returning:EPoisonMaggotState::Chase):EPoisonMaggotState::Idle;if(M->State!=S)M->SetState(S);}
  if(auto* N=Cast<ANurseZombie>(GetOwner())){auto S=Moving?ENurseState::Chase:ENurseState::Idle;if(N->State!=S)N->SetState(S);}
  if(auto* H=Cast<AHandBrainMonster>(GetOwner())){auto S=Moving?(Returning?EHandBrainState::Returning:EHandBrainState::Chase):EHandBrainState::Idle;if(H->State!=S)H->SetState(S);}
+ if(auto* Contract=Cast<IMonsterAIContract>(GetOwner())){Contract->SetMonsterLocomotion(Moving,Returning);return;}
 }
 float UMonsterCombatComponent::AggroRange() const{
  if(const auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner()))return Bat->AggroRange;
@@ -457,27 +469,27 @@ float UMonsterCombatComponent::AggroRange() const{
 if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->AggroRadius;if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->AggroRange;if(const auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner()))return SHB->AggroRange;if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->AggroRadius;if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->AggroRadius;if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->AggroRadius;if(const auto* M25=Cast<AVortexCofferM25>(GetOwner()))return M25->AggroRadius;if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))return M14->AggroRadius;
  if(const auto* Warden=Cast<ANightWardenMonster>(GetOwner()))return Warden->AggroRadius;
  if(auto* M09=Cast<AHangingBellM09>(GetOwner()))return M09->AggroRadius;
- if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))return M10->AggroRadius;if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return S->AggroRadius;if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->AggroRadius;if(auto* W=Cast<AWolfMonster>(GetOwner()))return W->AggroRadius;if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return M->AggroRadius;if(auto* N=Cast<ANurseZombie>(GetOwner()))return N->AggroRadius;if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->AggroRadius;return 0;}
+ if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))return M10->AggroRadius;if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return S->AggroRadius;if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->AggroRadius;if(auto* W=Cast<AWolfMonster>(GetOwner()))return W->AggroRadius;if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return M->AggroRadius;if(auto* N=Cast<ANurseZombie>(GetOwner()))return N->AggroRadius;if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->AggroRadius;if(const auto* Contract=Cast<IMonsterAIContract>(GetOwner()))return Contract->GetMonsterAggroRange();return 0;}
 float UMonsterCombatComponent::LeashRange() const{
  if(const auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner()))return Bat->LeashRange;
  if(GetOwner()->IsA<AUnknownHumanoid>())return 4500.f;
 if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->LeashRadius;if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->LeashRange;if(const auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner()))return SHB->LeashRange;if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->LeashRadius;if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->LeashRadius;if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->LeashRadius;if(const auto* M25=Cast<AVortexCofferM25>(GetOwner()))return M25->LeashRadius;if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))return M14->LeashRadius;
  if(auto* M09=Cast<AHangingBellM09>(GetOwner()))return M09->LeashRadius;
- if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))return M10->LeashRadius;if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return S->LeashRadius;if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->LeashRadius;if(auto* W=Cast<AWolfMonster>(GetOwner()))return W->LeashRadius;if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return M->LeashRadius;if(const auto* Miner=Cast<AMinerZombie>(GetOwner()))return Miner->LeashRadius;if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->LeashRadius;return 2400;}
+ if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))return M10->LeashRadius;if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return S->LeashRadius;if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->LeashRadius;if(auto* W=Cast<AWolfMonster>(GetOwner()))return W->LeashRadius;if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return M->LeashRadius;if(const auto* Miner=Cast<AMinerZombie>(GetOwner()))return Miner->LeashRadius;if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->LeashRadius;if(const auto* Contract=Cast<IMonsterAIContract>(GetOwner()))return Contract->GetMonsterLeashRange();return 2400;}
 float UMonsterCombatComponent::StopRange() const{
  if(const auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner()))return Bat->CombatStoppingRange();
  if(const auto* Unknown=Cast<AUnknownHumanoid>(GetOwner()))return Unknown->StopRange();
 if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->StoppingDistance;if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->StopRange;if(const auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner()))return SHB->StopRange;if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->StoppingDistance;if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->CombatStoppingRange();if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->BiteTriggerRange-15.f;if(const auto* M25=Cast<AVortexCofferM25>(GetOwner()))return M25->StoppingDistance;if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))return M14->AttackStopRange();
  if(const auto* Warden=Cast<ANightWardenMonster>(GetOwner()))return Warden->StoppingDistance;
  if(auto* M09=Cast<AHangingBellM09>(GetOwner()))return 180.f;
- if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))return M10->BiteTriggerRange-15.f;if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return FMath::Clamp(S->MeleeRange-35.f,80.f,155.f);if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->bMinion?5.f:F->HammerRange*.8f;if(auto* Witch=Cast<AWitchMonster>(GetOwner()))return FMath::Max(40.f,Witch->SpellRange*.75f);if(auto* W=Cast<AWolfMonster>(GetOwner()))return FMath::Max(55.f,W->BiteTriggerRange-30.f);if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return MonsterCombatTuning::AttackDistance(M->AttackRange)*.72f;if(const auto* M07=Cast<ABlindSupplicantMonster>(GetOwner()))return M07->CombatStoppingRange();if(const auto* Miner=Cast<AMinerZombie>(GetOwner()))return Miner->MinerCombatStoppingRange();if(auto* N=Cast<ANurseZombie>(GetOwner()))return FMath::Max(40.f,MonsterCombatTuning::AttackDistance(N->AttackRange)-30);if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->SlamTriggerRange*.65f;return 100;}
+ if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))return M10->BiteTriggerRange-15.f;if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return FMath::Clamp(S->MeleeRange-35.f,80.f,155.f);if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->bMinion?5.f:F->HammerRange*.8f;if(auto* Witch=Cast<AWitchMonster>(GetOwner()))return FMath::Max(40.f,Witch->SpellRange*.75f);if(auto* W=Cast<AWolfMonster>(GetOwner()))return FMath::Max(55.f,W->BiteTriggerRange-30.f);if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return MonsterCombatTuning::AttackDistance(M->AttackRange)*.72f;if(const auto* M07=Cast<ABlindSupplicantMonster>(GetOwner()))return M07->CombatStoppingRange();if(const auto* Miner=Cast<AMinerZombie>(GetOwner()))return Miner->MinerCombatStoppingRange();if(auto* N=Cast<ANurseZombie>(GetOwner()))return FMath::Max(40.f,MonsterCombatTuning::AttackDistance(N->AttackRange)-30);if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->SlamTriggerRange*.65f;if(const auto* Contract=Cast<IMonsterAIContract>(GetOwner()))return Contract->GetMonsterStopRange();return 100;}
 FVector UMonsterCombatComponent::Home() const{
  if(const auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner()))return Bat->HomeLocation;
  if(const auto* Unknown=Cast<AUnknownHumanoid>(GetOwner()))return Unknown->Home;
 if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->Home;if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->HomeLocation;if(const auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner()))return SHB->HomeLocation;if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->Home;if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->Home;if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->Home;if(const auto* M25=Cast<AVortexCofferM25>(GetOwner()))return M25->Home;if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))return M14->Home;
  if(const auto* Warden=Cast<ANightWardenMonster>(GetOwner()))return Warden->Home;
  if(auto* M09=Cast<AHangingBellM09>(GetOwner()))return M09->Home;
- if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))return M10->Home;if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return S->Home;if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->Home;if(auto* W=Cast<AWolfMonster>(GetOwner()))return W->Home;if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return M->Home;if(auto* N=Cast<ANurseZombie>(GetOwner()))return N->SpawnPosition;if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->Home;return GetOwner()->GetActorLocation();}
+ if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))return M10->Home;if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return S->Home;if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->Home;if(auto* W=Cast<AWolfMonster>(GetOwner()))return W->Home;if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return M->Home;if(auto* N=Cast<ANurseZombie>(GetOwner()))return N->SpawnPosition;if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->Home;if(const auto* Contract=Cast<IMonsterAIContract>(GetOwner())){const FVector CH=Contract->GetMonsterHome();if(!CH.IsNearlyZero())return CH;}return GetOwner()->GetActorLocation();}
 void UMonsterCombatComponent::ReachedHome(){
 if(const auto* Mage=Cast<AScorchedFireMage>(GetOwner());Mage&&Mage->IsNovaProtected())return;
 if(auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner()))Bat->ReachedHome();
@@ -493,7 +505,7 @@ if(auto* Crown=Cast<ARootCrownRigPreview>(GetOwner());Crown&&!Crown->Dead()){Cro
 if(auto* BC=Cast<ABoundCongregate>(GetOwner());BC&&!BC->Dead())BC->Health=BC->MaxHealth;
 if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))M14->Health=M14->MaxHealth;
  if(auto* M09=Cast<AHangingBellM09>(GetOwner()))M09->Health=M09->MaxHealth;
- if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))M10->Health=M10->MaxHealth;if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))S->Health=S->MaxHealth;if(auto* F=Cast<AFleshHandMonster>(GetOwner()))F->Health=F->MaxHealth;if(auto* W=Cast<AWolfMonster>(GetOwner()))W->ReachedHome();if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))M->Health=M->MaxHealth;if(auto* H=Cast<AHandBrainMonster>(GetOwner()))H->Health=H->MaxHealth;ResetToughnessOnReturnHome();SetLocomotion(false);}
+ if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))M10->Health=M10->MaxHealth;if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))S->Health=S->MaxHealth;if(auto* F=Cast<AFleshHandMonster>(GetOwner()))F->Health=F->MaxHealth;if(auto* W=Cast<AWolfMonster>(GetOwner()))W->ReachedHome();if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))M->Health=M->MaxHealth;if(auto* H=Cast<AHandBrainMonster>(GetOwner()))H->Health=H->MaxHealth;if(auto* Contract=Cast<IMonsterAIContract>(GetOwner()))Contract->OnMonsterReachedHome();ResetToughnessOnReturnHome();SetLocomotion(false);}
 float UMonsterCombatComponent::ToughnessResistance(EMonsterAttackForm Form) const
 {
  if(const auto* Status=GetOwner()->FindComponentByClass<UCombatStatusFormula>();Status&&Status->TigerRoarRemaining()>0.f)return 0.f;
@@ -604,6 +616,7 @@ void UMonsterCombatComponent::BeginReaction(float Duration)
  {
   if(auto* AI=Cast<AMonsterAIController>(C->GetController())){AI->StopMovement();AI->UpdateKnowledge();}
   if(C->IsA<AUnknownHumanoid>() || C->IsA<AAbyssalChoirMatriarch>())return; // Uses its replicated stagger action.
+  if(const auto* Contract=Cast<IMonsterAIContract>(C);Contract&&Contract->OwnsMonsterReactionPresentation())return;
   if(auto* Warden=Cast<ANightWardenMonster>(C))Warden->StopForControl(Duration);
   else if(C->IsA<ARootCrownRigPreview>()||C->IsA<AM66IncineratorMonster>()||C->IsA<AHeQueMonster>()||C->IsA<ASymbioticHeartBoss>()||C->IsA<AMagicCrystalObelisk>()) {} // Replicated slash state fades through the native player.
   else if(auto* BC=Cast<ABoundCongregate>(C))BC->StartHitPresentation();
@@ -656,6 +669,7 @@ void UMonsterCombatComponent::FinishReaction()
  // sampled hit player at its last frame would keep the body frozen in recovery.
  if(auto* N=Cast<ANurseZombie>(GetOwner());N && N->State==ENurseState::Stagger)N->SetState(ENurseState::Recovery);
  if(auto* H=Cast<AHandBrainMonster>(GetOwner())){if(H->State==EHandBrainState::Stagger){H->State=EHandBrainState::Recovery;H->StateSeconds=0;}}
+ if(GetOwner()&&GetOwner()->HasAuthority())if(auto* Contract=Cast<IMonsterAIContract>(GetOwner()))Contract->FinishMonsterHitReaction();
  if(auto* P=Cast<APawn>(GetOwner()))if(auto* AI=Cast<AMonsterAIController>(P->GetController()))AI->UpdateKnowledge();
 }
 void UMonsterCombatComponent::SetReactionLock(bool bLocked)
@@ -742,6 +756,7 @@ void UMonsterCombatComponent::TickComponent(float Dt,ELevelTick Type,FActorCompo
 void UMonsterCombatComponent::UpdateReactionPresentation()
 {
  if(GetOwner()->IsA<AAbyssalChoirMatriarch>())return;
+ if(const auto* Contract=Cast<IMonsterAIContract>(GetOwner());Contract&&Contract->OwnsMonsterReactionPresentation())return;
  if(GetOwner()->IsA<ARootCrownRigPreview>()||GetOwner()->IsA<AM66IncineratorMonster>()||GetOwner()->IsA<AHeQueMonster>()||GetOwner()->IsA<ASymbioticHeartBoss>()||GetOwner()->IsA<AMagicCrystalObelisk>())return; // The native graph follows its replicated reaction clock.
  if(UpdateHumanoidStun(ReactionTime,ReactionDuration-ReactionTime))return;
  // Parry starts at the existing recoil's impact pose, not its neutral lead-in.

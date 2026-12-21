@@ -321,6 +321,7 @@ private:
     bool bHasPrevTickLocation = false;
     bool bWantsSprint = false;
     FVector JudgmentLungeDir = FVector::ForwardVector;
+    bool bJudgmentLungeBlocked = false;
     FVector BasicSlashLungeDir = FVector::ForwardVector;
     float BasicSlashLungeAppliedCM = 0.f;
     float BasicSlashLungeTargetCM = 0.f;

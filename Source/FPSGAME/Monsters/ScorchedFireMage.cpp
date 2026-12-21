@@ -808,10 +808,29 @@ void AScorchedFireMage::TriggerShieldBreakExplosion()
 	TArray<APawn*> Opponents;
 	MonsterTargeting::GatherAreaOpponents(World, Origin, ShieldBreakRadius + 60.f, Opponents);
 
+	FCollisionQueryParams ShieldOccQ(SCENE_QUERY_STAT(ScorchedShieldBreakOcc), false, this);
+	for (APawn* Opp : Opponents)
+	{
+		if (!IsValid(Opp)) continue;
+		ShieldOccQ.AddIgnoredActor(Opp);
+		if (const APawn* OppBody = MonsterTargeting::ContactBody(Opp); OppBody && OppBody != Opp)
+		{
+			ShieldOccQ.AddIgnoredActor(OppBody);
+		}
+	}
+
 	for (APawn* Victim : Opponents)
 	{
 		if (!IsValid(Victim) || Victim == this || !UnknownSpell::IsTarget(this, Victim)) continue;
-		if (FVector::Dist(Origin, Victim->GetActorLocation()) > ShieldBreakRadius) continue;
+		const APawn* Body = MonsterTargeting::ContactBody(Victim);
+		const FVector BodyLoc = Body ? Body->GetActorLocation() : Victim->GetActorLocation();
+		if (FVector::Dist(Origin, BodyLoc) > ShieldBreakRadius) continue;
+
+		FHitResult BlockHit;
+		if (MagicOcclusion::TraceBlocker(World, Origin + FVector(0.f, 0.f, 45.f), BodyLoc + FVector(0.f, 0.f, 20.f), ShieldOccQ, BlockHit, this))
+		{
+			continue;
+		}
 
 		const FVector PushDir = (Victim->GetActorLocation() - Origin).GetSafeNormal2D(UE_SMALL_NUMBER, FVector::ForwardVector);
 		FHitResult Hit(Victim, Cast<UPrimitiveComponent>(Victim->GetRootComponent()), Victim->GetActorLocation(), -PushDir);

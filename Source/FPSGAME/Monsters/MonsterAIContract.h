@@ -34,6 +34,8 @@ public:
 	virtual bool IsMonsterControlled() const { return false; }
 	virtual bool IsMonsterBusy() const { return false; }
 	virtual bool IsMonsterKnockedDown() const { return false; }
+	virtual bool TryStartMonsterKnockdown(APawn* Attacker, const FVector& LaunchVelocity, float DownSeconds) { return false; }
+	virtual void ExtendMonsterKnockdownControl(float Seconds) {}
 	virtual bool GetMonsterVitals(float& OutHealth, float& OutMaxHealth, FText& OutName) const { return false; }
 
 	virtual void SetMonsterTarget(APawn* Target) {}
@@ -53,6 +55,8 @@ public:
 	virtual void FaceMonsterCombatTarget(APawn* Target, float DeltaSeconds) {}
 
 	virtual float GetMonsterVerticalTolerance() const { return 165.f; }
+	virtual bool HasMonsterCloseSight(APawn* Target) const { return true; }
+	virtual float GetMonsterStopHoldGrace() const { return 0.f; }
 	virtual bool UsesMonsterOmniSight() const { return false; }
 	virtual bool UsesMonsterFriendTransparentSight() const { return true; }
 	virtual bool KeepPathOnMonsterAttackHandoff() const { return true; }

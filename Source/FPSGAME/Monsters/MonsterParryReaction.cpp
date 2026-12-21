@@ -1,5 +1,6 @@
 #include "HeQueMonster.h"
 #include "MonsterCombatComponent.h"
+#include "MonsterAIContract.h"
 #include "RootCrownRigPreview.h"
 #include "M66IncineratorMonster.h"
 #include "BoundCongregate.h"
@@ -44,6 +45,7 @@ void UMonsterCombatComponent::InterruptOwnerAttack(float Seconds,bool bAllowHand
     else if(auto* M=Cast<APoisonMaggotMonster>(Owner))M->InterruptAttack(Seconds);
     else if(auto* N=Cast<ANurseZombie>(Owner))N->InterruptAttack(Seconds);
     else if(auto* H=Cast<AHandBrainMonster>(Owner)){if(bAllowHandBrain)H->InterruptAttack(Seconds);}
+    else if(auto* Contract=Cast<IMonsterAIContract>(Owner)){Contract->InterruptMonsterAttack(Seconds);BeginReaction(Seconds);}
     else BeginReaction(Seconds);
 }
 

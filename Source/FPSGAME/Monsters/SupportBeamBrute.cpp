@@ -2055,11 +2055,15 @@ void ASupportBeamBrute::BeginChargeRush()
     {
         FVector Computed;
         if (BuildChargeDirection(LockedPawn, Computed))
-            Dir = Computed;
-        else
         {
-            const FVector Fallback = (LockedPawn->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
-            if (!Fallback.IsNearlyZero()) Dir = Fallback;
+            Dir = Computed;
+        }
+        else if (Dir.IsNearlyZero())
+        {
+            // Target stepped behind cover during windup and we have no validated corridor — abort cleanly into Recover.
+            bChargeImpactConsumed = true;
+            SetChargeState(ESupportBeamChargeState::Recover);
+            return;
         }
     }
     if (Dir.IsNearlyZero())
@@ -2114,9 +2118,28 @@ void ASupportBeamBrute::ApplyChargeImpactToVictim(AActor* Victim, const FVector&
     const float FinalChargeDmg = MonsterDamageBalance::Limit(RawChargeDmg, 115.f);
     const FVector DirectPush = (ImpactDir.IsNearlyZero() ? GetActorForwardVector() : ImpactDir).GetSafeNormal2D();
 
-    // Locate true static ground plane below impact (ObjectType ECC_WorldStatic + ignore Victim so it NEVER hits player/shield at chest height!)
+    // Locate true static ground plane below impact (clamped to Brute's side of any solid blocker so 500 cm shockwave NEVER spawns behind cover!)
     const float HalfH = GetCapsuleComponent() ? GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 109.f;
-    FVector GroundOrigin(ImpactPoint.X, ImpactPoint.Y, GetActorLocation().Z - HalfH);
+    FVector SafeImpactXY = ImpactPoint;
+    {
+        FCollisionQueryParams ClampQ(SCENE_QUERY_STAT(SupportBeamChargeImpactClamp), false, this);
+        ClampQ.AddIgnoredActor(Victim);
+        if (const APawn* VicPawn = Cast<APawn>(Victim))
+        {
+            if (const APawn* VicBody = MonsterTargeting::ContactBody(VicPawn); VicBody && VicBody != Victim)
+            {
+                ClampQ.AddIgnoredActor(VicBody);
+            }
+        }
+        FHitResult WallHit;
+        const FVector BruteChest = GetActorLocation() + FVector(0.f, 0.f, 50.f);
+        const FVector ImpactProbe(ImpactPoint.X, ImpactPoint.Y, GetActorLocation().Z + 50.f);
+        if (MagicOcclusion::TraceBlocker(GetWorld(), BruteChest, ImpactProbe, ClampQ, WallHit, this))
+        {
+            SafeImpactXY = WallHit.ImpactPoint - DirectPush * 24.f;
+        }
+    }
+    FVector GroundOrigin(SafeImpactXY.X, SafeImpactXY.Y, GetActorLocation().Z - HalfH);
     FVector GroundNormal = FVector::UpVector;
     {
         FHitResult FloorHit;
@@ -2255,6 +2278,18 @@ void ASupportBeamBrute::TryConsumeChargeSweepImpact()
         if (FMath::Abs(Aim.Z - GetActorLocation().Z) > 130.f) continue;
         if (FVector::Dist2D(Aim, Center) <= HitRadius)
         {
+            if (!HasMeleeSight(Candidate)) continue;
+            FCollisionQueryParams SweepOccQ(SCENE_QUERY_STAT(SupportBeamChargeSweepOcc), false, this);
+            SweepOccQ.AddIgnoredActor(Candidate);
+            if (const APawn* CandBody = MonsterTargeting::ContactBody(Candidate); CandBody && CandBody != Candidate)
+            {
+                SweepOccQ.AddIgnoredActor(CandBody);
+            }
+            FHitResult BlockHit;
+            if (MagicOcclusion::TraceBlocker(GetWorld(), GetActorLocation() + FVector(0.f, 0.f, 50.f), Aim, SweepOccQ, BlockHit, this))
+            {
+                continue;
+            }
             ApplyChargeImpactToVictim(Candidate, Aim, Fwd);
             return;
         }

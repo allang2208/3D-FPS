@@ -21,6 +21,7 @@
 #include "FleshHandMonster.h"
 #include "FleshHandKnockdownComponent.h"
 #include "MonsterCoreStats.h"
+#include "MonsterAIContract.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "../FPSGAMECharacter.h"
 #include "../Weapons/Shield/ShieldImpactFXSubsystem.h"
@@ -155,6 +156,8 @@ void UMonsterCombatComponent::ReceiveDirectedStun(APawn* Attacker,float Seconds,
     { RegisterExplicitStun(Seconds);F->Knockdown->ExtendControl(Seconds);return; }
     if(auto* N=Cast<ANurseZombie>(GetOwner());N && N->Knockdown && N->Knockdown->IsControlling())
     { RegisterExplicitStun(Seconds);N->Knockdown->ExtendControl(Seconds);return; }
+    if(auto* Contract=Cast<IMonsterAIContract>(GetOwner());Contract && Contract->IsMonsterKnockedDown())
+    { RegisterExplicitStun(Seconds);Contract->ExtendMonsterKnockdownControl(Seconds);return; }
     if(auto* Pawn=Cast<ACharacter>(GetOwner()))
     {
         Pawn->GetCharacterMovement()->StopMovementImmediately();
@@ -474,6 +477,7 @@ bool UMonsterCombatComponent::ReceiveForcedLaunch(APawn* Attacker,FVector Launch
     else if(auto* Crown=Cast<ARootCrownRigPreview>(Pawn))Launched=Crown->StartLaunch(Attacker,LaunchVelocity,Hold);
     else if(auto* F=Cast<AFleshHandMonster>(Pawn))Launched=F->Knockdown&&F->Knockdown->Launch(Attacker,LaunchVelocity,Hold,true);
     else if(auto* N=Cast<ANurseZombie>(Pawn))Launched=N->Knockdown&&N->Knockdown->Launch(Attacker,LaunchVelocity,Hold,true);
+    else if(auto* Contract=Cast<IMonsterAIContract>(Pawn))Launched=Contract->TryStartMonsterKnockdown(Attacker,LaunchVelocity,Hold);
     ParryPushDistance=MeleePushDistance=0.f;
     if(Launched)
     {
@@ -498,6 +502,7 @@ bool UMonsterCombatComponent::ReceiveForcedLaunch(APawn* Attacker,FVector Launch
     else if(auto* M=Cast<APoisonMaggotMonster>(Pawn))M->InterruptAttack(Duration);
     else if(auto* N=Cast<ANurseZombie>(Pawn))N->InterruptAttack(Duration);
     else if(auto* H=Cast<AHandBrainMonster>(Pawn))H->InterruptAttack(Duration);
+    else if(auto* Contract=Cast<IMonsterAIContract>(Pawn))Contract->InterruptMonsterAttack(Duration);
     // Suspended monsters have no gravity: bound their impulse in time instead
     // of changing their ceiling locomotion or leaving them drifting forever.
     if(Move->GravityScale<=SMALL_NUMBER)
@@ -868,6 +873,7 @@ bool UMonsterCombatComponent::ReceiveKnockdown(APawn* Attacker,FVector LaunchVel
     else if(auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))Launched=Crown->StartLaunch(Attacker,LaunchVelocity,DownSeconds);
     else if(auto* F=Cast<AFleshHandMonster>(GetOwner()))Launched=F->Knockdown&&F->Knockdown->Launch(Attacker,LaunchVelocity,DownSeconds);
     else if(auto* N=Cast<ANurseZombie>(GetOwner()))Launched=N->Knockdown&&N->Knockdown->Launch(Attacker,LaunchVelocity,DownSeconds);
+    else if(auto* Contract=Cast<IMonsterAIContract>(GetOwner()))Launched=Contract->TryStartMonsterKnockdown(Attacker,LaunchVelocity,DownSeconds);
     if(!Launched)return false;
     ClearHumanoidStun();
     ParryPushDistance=MeleePushDistance=0.f;

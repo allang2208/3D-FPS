@@ -24,6 +24,7 @@
 #include "../Skills/EnemyAttackDamage.h"
 #include "../Skills/FPSIceSpikeVolley.h"
 #include "../Skills/FPSIceWall.h"
+#include "../Skills/MagicOcclusion.h"
 #include "Engine/DamageEvents.h"
 #include "../WorldGeneration/FluidPresentationSubsystem.h"
 #include "../Weapons/BeiweiSwordTrailComponent.h"
@@ -1113,11 +1114,29 @@ EBlueCrystalKnightState ABlueCrystalKnight::SelectReadyAttack(APawn* Victim) con
     const auto* ConstructVictim = Cast<AMagicCrystalConstructBoss>(Victim);
     const float ExtraTargetR = (ConstructVictim && ConstructVictim->IsPhase1Immovable()) ? 65.f : 0.f;
     const float Dist = FMath::Max(0.f, FVector::Dist2D(GetActorLocation(), Victim->GetActorLocation()) - ExtraTargetR);
-    if (Dist <= WhirlwindRadius * 1.08f && WhirlwindCooldownRemaining <= 0.f) return EState::GreatWhirlwind;
-    if (Dist >= 375.f && Dist <= JudgmentTriggerMaxRange && JudgmentCooldownRemaining <= 0.f) return EState::JudgmentCharge;
-    if (Dist >= 450.f && Dist <= 2000.f && CrystalVolleyCooldownRemaining <= 0.f) return EState::CrystalVolley;
-    if (Dist <= BasicSlashRange && BasicSlashCooldownRemaining <= 0.f) return EState::BasicSlash;
-    return EState::Idle;
+    const float DeltaZ = FMath::Abs(Victim->GetActorLocation().Z - GetActorLocation().Z);
+    // Evaluate pure numeric range & cooldown gates FIRST so 60 Hz pursuit never fires complex mesh raycasts when out of range/on CD!
+    EState Chosen = EState::Idle;
+    if (DeltaZ <= 165.f && Dist <= WhirlwindRadius * 1.08f && WhirlwindCooldownRemaining <= 0.f) Chosen = EState::GreatWhirlwind;
+    else if (DeltaZ <= 165.f && Dist >= 375.f && Dist <= JudgmentTriggerMaxRange && JudgmentCooldownRemaining <= 0.f) Chosen = EState::JudgmentCharge;
+    else if (DeltaZ <= 420.f && Dist >= 450.f && Dist <= 2000.f && CrystalVolleyCooldownRemaining <= 0.f) Chosen = EState::CrystalVolley;
+    else if (DeltaZ <= 165.f && Dist <= BasicSlashRange && BasicSlashCooldownRemaining <= 0.f) Chosen = EState::BasicSlash;
+    if (Chosen == EState::Idle) return EState::Idle;
+    if (UWorld* World = GetWorld())
+    {
+        FCollisionQueryParams LosQ(SCENE_QUERY_STAT(BlueCrystalKnightSelectLOS), false, this);
+        LosQ.AddIgnoredActor(Victim);
+        FHitResult BlockHit;
+        if (MagicOcclusion::TraceBlocker(World, GetActorLocation() + FVector(0.f, 0.f, 80.f), Victim->GetActorLocation() + FVector(0.f, 0.f, 35.f), LosQ, BlockHit, this))
+        {
+            const auto* IceWall = Cast<AFPSIceWall>(BlockHit.GetActor());
+            if (!(IceWall && IceWall->IsSolid() && BlockHit.Distance <= BasicSlashHitReach))
+            {
+                return EState::Idle;
+            }
+        }
+    }
+    return Chosen;
 }
 
 bool ABlueCrystalKnight::CanAttackTarget(APawn* Victim) const
@@ -1190,6 +1209,7 @@ void ABlueCrystalKnight::StartSkill(EBlueCrystalKnightState NewSkill)
             }
         }
         JudgmentLungeDir = Dir.IsNearlyZero() ? FVector::ForwardVector : Dir;
+        bJudgmentLungeBlocked = false;
     }
     else if (NewSkill == EBlueCrystalKnightState::CrystalVolley)
     {
@@ -1391,6 +1411,15 @@ void ABlueCrystalKnight::PerformSwordArcSweep(
         if (HalfAngleDeg < 179.f && !Dir2D.IsNearlyZero() && FVector::DotProduct(Fwd, Dir2D) < CosLimit)
             continue;
 
+        if (bIsPawn)
+        {
+            FCollisionQueryParams OccQ(SCENE_QUERY_STAT(BlueCrystalKnightSweepOcc), false, this);
+            OccQ.AddIgnoredActor(Victim);
+            FHitResult BlockHit;
+            if (MagicOcclusion::TraceBlocker(World, Origin + FVector(0.f, 0.f, 75.f), Victim->GetActorLocation() + FVector(0.f, 0.f, 35.f), OccQ, BlockHit, this))
+                continue;
+        }
+
         ActiveSkillHitActors.Add(Victim);
         if (!bHitAny)
         {
@@ -1580,6 +1609,15 @@ void ABlueCrystalKnight::TriggerShieldBreakExplosion()
         AActor* Victim = Ov.GetActor();
         if (!Victim || SeenVictims.Contains(Victim) || !IsHostileTarget(Victim)) continue;
         SeenVictims.Add(Victim);
+
+        if (FMath::Abs(Victim->GetActorLocation().Z - Origin.Z) > 220.f) continue;
+        {
+            FCollisionQueryParams OccQ(SCENE_QUERY_STAT(KnightShieldBreakOcc), false, this);
+            OccQ.AddIgnoredActor(Victim);
+            FHitResult BlockHit;
+            if (MagicOcclusion::TraceBlocker(World, Origin + FVector(0.f, 0.f, 75.f), Victim->GetActorLocation() + FVector(0.f, 0.f, 35.f), OccQ, BlockHit, this))
+                continue;
+        }
 
         // UStatusMagicDamage already applies target's MagicVulnerabilityMultiplier() downstream (avoid double-squaring!).
         const float Applied = UGameplayStatics::ApplyDamage(Victim, Dmg, GetController(), this, UStatusMagicDamage::StaticClass());
@@ -2004,14 +2042,23 @@ void ABlueCrystalKnight::TickActiveSkill(float DeltaSeconds)
                 JudgmentLungeDir = ToIntercept;
             }
         }
-        if (HasAuthority() && ActionElapsed >= 0.10f && ActionElapsed <= 0.48f)
+        if (HasAuthority() && !bJudgmentLungeBlocked && ActionElapsed >= 0.10f && ActionElapsed <= 0.48f)
         {
             const float LungeAlpha = FMath::Sin(FMath::Clamp((ActionElapsed - 0.10f) / 0.38f, 0.f, 1.f) * PI);
             const FVector LungeAxis = JudgmentLungeDir.IsNearlyZero() ? GetActorForwardVector().GetSafeNormal2D() : JudgmentLungeDir;
             const FVector LungeStep = LungeAxis * (JudgmentLungeSpeed * (0.45f + 0.85f * LungeAlpha) * DeltaSeconds);
-            AddActorWorldOffset(LungeStep, true);
+            FHitResult LungeHit;
+            AddActorWorldOffset(LungeStep, true, &LungeHit);
+            if (LungeHit.bBlockingHit && LungeHit.ImpactNormal.Z < 0.65f)
+            {
+                AActor* Blocker = LungeHit.GetActor();
+                if (!Blocker || (!Blocker->IsA<APawn>() && !Blocker->IsA<AFPSIceWall>()))
+                {
+                    bJudgmentLungeBlocked = true;
+                }
+            }
         }
-        if (HasAuthority() && ActionElapsed >= 0.14f && ActionElapsed <= 0.56f)
+        if (HasAuthority() && !bJudgmentLungeBlocked && ActionElapsed >= 0.14f && ActionElapsed <= 0.56f)
         {
             // Ridge Piercer +25% + Long Grip +10% extended piercing thrust corridor (scaled +25% to 490 cm / 54 deg)!
             PerformSwordArcSweep(490.f, 54.f, 1.45f, true, false);

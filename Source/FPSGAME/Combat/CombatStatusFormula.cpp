@@ -6,6 +6,7 @@
 #include "../WorldGeneration/VillageDefenseCombat.h"
 #include "../WorldGeneration/VillageHotOil.h"
 #include "../Monsters/UnknownSpellCombat.h"
+#include "../Monsters/MonsterAIContract.h"
 #include "CombatControlImmunity.h"
 #include "../Skills/IlluminationMarkComponent.h"
 #include "AncientBreakingSealComponent.h"
@@ -715,6 +716,7 @@ void UCombatStatusFormula::InterruptOwnerActions(float Seconds)
     if(auto* N=Cast<ANurseZombie>(GetOwner()))N->InterruptAttack(Seconds);
     if(auto* H=Cast<AHandBrainMonster>(GetOwner()))H->InterruptAttack(Seconds);
     if(auto* F=Cast<AFleshHandMonster>(GetOwner()))F->InterruptAttack(Seconds);
+    if(auto* Contract=Cast<IMonsterAIContract>(GetOwner()))Contract->InterruptMonsterAttack(Seconds);
 }
 void UCombatStatusFormula::AddStunWithExtension(float BaseSeconds,float ExtraSeconds)
 {
