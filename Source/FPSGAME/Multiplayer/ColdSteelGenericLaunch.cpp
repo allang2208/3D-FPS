@@ -16,6 +16,8 @@
 #include "../Skills/ColdSteelSkillRules.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/HK416HeavyHydraulicComponent.h"
+#include "../Weapons/SuppressorAssets.h"
+#include "../Weapons/VexHeavySuppressorComponent.h"
 #include "../Weapons/M16AstralOrrery.h"
 #include "../Weapons/SniperSuppressorAssets.h"
 #include "../Weapons/WeaponShotNoise.h"
@@ -143,6 +145,9 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
     if(HeavyHydComp)HeavyHydComp->NotifyShotAuthority();
     auto& Launch=GenericLaunches.Add(Sequence);
     Launch.bHK416HeavyPierce=bHeavyPierceShot;
+    if(Installed.FindRef(TEXT("muzzle"))==SuppressorAssets::VexHeavyId)
+        if(auto* Vex=Pawn->FindComponentByClass<UVexHeavySuppressorComponent>())
+            Launch.bVexHeavyEmpowered=Vex->ConsumeEmpoweredShotAuthority(Instance);
     Launch.QBZ191Heat=bThermalBody && Heat?Heat->Commit(Instance,Sequence):0;
     Launch.bArgentBody=bArgent;
     Launch.ArgentStacks=Vent && bArgent ? Vent->StacksFor(Instance) : 0;

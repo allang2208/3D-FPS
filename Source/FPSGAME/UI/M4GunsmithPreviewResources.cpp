@@ -78,7 +78,7 @@ void UM4GunsmithWidget::CapturePreview()
             bDarkAkmFinish |= Pair.Key->ComponentHasTag(TEXT("AKM.RedRidge")) || Pair.Key->ComponentHasTag(TEXT("AKM.BlackFalcon"));
             if(auto* Skinned=Cast<USkeletalMeshComponent>(Pair.Value))
             {
-                bGraphite201|=LMG201WeaponAssets::Matches(Skinned);
+                // QJB-201 upgraded to unified PKM/M249 matte 4K PBR (2026-12-21) -> uses standard Key=6/Fill=3/Sky=1 studio lighting!
                 bPitViper2011|=PitViper2011WeaponAssets::Matches(Skinned);
                 bSaiga12K|=Saiga12KWeaponAssets::Matches(Skinned);
             }

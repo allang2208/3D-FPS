@@ -43,7 +43,7 @@ UStaticMeshComponent* HK416Attachments::Configure(AActor* Owner, USkeletalMeshCo
     Existing->EmptyOverrideMaterials();
     Existing->SetStaticMesh(Mesh);
     FTransform Mount = ReferenceMount(Host, Bone);
-    const bool bMuzzlePart = (Part == TEXT("suppressor") || Part == TEXT("tactical_suppressor") || Part == TEXT("brake"));
+    const bool bMuzzlePart = (Part == TEXT("suppressor") || Part == TEXT("tactical_suppressor") || Part == TEXT("brake") || Part == TEXT("titanium_brake"));
     if (bMuzzlePart && HK416HeavyHydraulic::InstalledOn(Host))
     {
         // Shift open-muzzle attachments forward along SK_HK416_Manny RefPose bore axis (-Y) to seat flush on V5 long barrel!

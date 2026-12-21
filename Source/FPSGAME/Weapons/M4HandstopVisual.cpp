@@ -16,6 +16,9 @@
 #include "QBZ191Attachments.h"
 #include "ASH12Attachments.h"
 #include "ResonanceGripR2.h"
+#include "CantedGripAssets.h"
+#include "VerticalGripAssets.h"
+#include "PrismHandstopAssets.h"
 #include "Misc/ScopeExit.h"
 #include "ASH12WeaponAssets.h"
 #include "PKMLowpolyWeaponAssets.h"
@@ -72,6 +75,12 @@ void AFPSGAMECharacter::SetGunsmithHandstop(const FString& Variant)
     {
         if(Variant==TEXT("angled_foregrip") && bInventoryWeaponReady)
             ResonanceGrip::Seat(AngledForegrip.Get(),ActiveInventoryWeaponDefinition,AKMViewmodel.Get());
+        if(Variant==TEXT("canted_foregrip") && bInventoryWeaponReady)
+            CantedGripAssets::Seat(CantedForegrip.Get(),ActiveInventoryWeaponDefinition,AKMViewmodel.Get());
+        if(VerticalGripAssets::IsVerticalVariant(Variant) && bInventoryWeaponReady)
+            VerticalGripAssets::Seat(VerticalForegrip.Get(),Variant,ActiveInventoryWeaponDefinition,AKMViewmodel.Get());
+        if(Variant==TEXT("prism_handstop") && bInventoryWeaponReady && !IsM24Weapon())
+            PrismHandstopAssets::Seat(PrismHandstop.Get(),ActiveInventoryWeaponDefinition,AKMViewmodel.Get());
     };
     const bool Stable=Variant==LMGStabilityGrip::Id&&LMGStabilityGrip::Supports(ActiveInventoryWeaponDefinition);
     if(M249WeaponAssets::Matches(AKMViewmodel))
@@ -229,6 +238,7 @@ void AFPSGAMECharacter::SetGunsmithHandstop(const FString& Variant)
         PrismHandstop->SetupAttachment(AKMViewmodel,TEXT("WPN_root"));
         PrismHandstop->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         PrismHandstop->SetCastShadow(false);PrismHandstop->bReceivesDecals=false;
+        PrismHandstop->SetVisibleInRayTracing(false);PrismHandstop->SetAffectDistanceFieldLighting(false);PrismHandstop->SetAffectDynamicIndirectLighting(false);
         PrismHandstop->RegisterComponent();
     }
     auto Bone=[&](const TCHAR* Name){FTransform T=FTransform::Identity;for(int32 I=Ref.FindBoneIndex(Name);I!=INDEX_NONE;I=Ref.GetParentIndex(I))T=T*Ref.GetRefBonePose()[I];return T;};

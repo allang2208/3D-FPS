@@ -2,6 +2,8 @@
 #include "CoreMinimal.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
+#include "MuzzleBrakeAssets.h"
+#include "SuppressorAssets.h"
 
 namespace HK416WeaponAssets
 {
@@ -24,6 +26,10 @@ inline FString AnimationPath(const TCHAR* Clip, const TCHAR* Family = TEXT("base
 }
 inline FString AttachmentPath(const FString& Part)
 {
+    if (MuzzleBrakeAssets::IsUpgradedKey(Part))
+        return MuzzleBrakeAssets::MeshPathForFamily(TEXT("HK416"), Part);
+    if (SuppressorAssets::IsUpgradedKey(Part))
+        return SuppressorAssets::MeshPathForFamily(TEXT("HK416"), Part);
     if (Part == StockPart)
         return TEXT("/Game/Weapons/HK416/Reworked20260930/Attachments/SM_HK416_factory_stock.SM_HK416_factory_stock");
     if (Part == RearGripPart)

@@ -111,7 +111,8 @@ inline UStaticMeshComponent* Configure(AActor* Owner,USkeletalMeshComponent* Hos
         Part=NewObject<UStaticMeshComponent>(Owner);
         Part->SetupAttachment(Host,TEXT("WPN_root"));
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        Part->SetCastShadow(false);Part->bReceivesDecals=false;Part->RegisterComponent();
+        Part->SetCastShadow(false);Part->bReceivesDecals=false;
+        Part->SetVisibleInRayTracing(false);Part->SetAffectDistanceFieldLighting(false);Part->SetAffectDynamicIndirectLighting(false);Part->RegisterComponent();
     }
     else Part->AttachToComponent(Host,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));
     if(Part->GetStaticMesh()!=Mesh)Part->EmptyOverrideMaterials();
@@ -129,7 +130,8 @@ inline UStaticMeshComponent* ConfigureM24Grip(AActor* Owner,USkeletalMeshCompone
     if(!Part)
     {
         Part=NewObject<UStaticMeshComponent>(Owner);Part->SetupAttachment(Host,TEXT("WPN_root"));
-        Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetCastShadow(false);Part->bReceivesDecals=false;Part->RegisterComponent();
+        Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetCastShadow(false);Part->bReceivesDecals=false;
+        Part->SetVisibleInRayTracing(false);Part->SetAffectDistanceFieldLighting(false);Part->SetAffectDynamicIndirectLighting(false);Part->RegisterComponent();
     }
     else Part->AttachToComponent(Host,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));
     Part->EmptyOverrideMaterials();Part->SetStaticMesh(Mesh);

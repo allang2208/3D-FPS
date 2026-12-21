@@ -26,7 +26,9 @@ inline UMaterialInterface* SelfWetSource(UMaterialInterface* Material)
     const FName Package=Base->GetOutermost()->GetFName();
     // M249's regional/static graphs retain WS1 wetness; fitted optical housings
     // preserve their existing masked windows and single wet layer.
-    if(Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/M249/Surface20261108/Master/")))return Asset;
+    if(Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/M249/Surface20261108/Master/"))
+        || Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/M249Upgrade_20261221/"))
+        || Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/LMG201Upgrade_20261221/")))return Asset;
     // SUPER90 rear grips use the same wet layer with a vertex-masked polymer/metal finish.
     static const FName Super90RearGripMaster(TEXT("/Game/Weapons/Super90/RearGrips20261012/Materials/M_Super90RearGripSurface"));
     // M24 keeps the shared wet layer and resolves its mixed UV0 material regions before it.

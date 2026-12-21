@@ -21,7 +21,9 @@ namespace ASH12DirectFit
     inline FString GripPath(int32 Index,const FString& Key)
     {
         if(!Index)return {};
-        const TCHAR* Part=Key==TEXT("angled")||Key==TEXT("angled_foregrip")?TEXT("angled"):
+        if(Key==TEXT("angled")||Key==TEXT("angled_foregrip"))
+            return FString::Printf(TEXT("/Game/Weapons/ResonanceGrip_20261220/Meshes/SM_HRX8M_ASH12_G%d"),Index);
+        const TCHAR* Part=
             Key==TEXT("vertical")||Key==TEXT("vertical_foregrip")?TEXT("vertical"):
             Key==TEXT("tactical_vertical")||Key==TEXT("tactical_vertical_foregrip")?TEXT("tactical_vertical"):
             Key==TEXT("canted")||Key==TEXT("canted_foregrip")?TEXT("canted"):

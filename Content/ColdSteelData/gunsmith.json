@@ -734,6 +734,49 @@
             "special_effects": [
               "消音｜降低枪声与枪口火光。"
             ]
+          },
+          {
+            "id": "vex_30m_heavy",
+            "name": "重型VEX消音器",
+            "description": "VEX-30M Heavy 传说级重型钛合金直通消音器，八切面钛骨嵌 DLC 散热甲与烤钛内导流腔，配备香槟金 HUB 通用锁座。",
+            "effects": [
+              {
+                "text": "物理伤害+10%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害+15%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-20%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布+20%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时+20%",
+                "benefit": -1
+              },
+              {
+                "text": "子弹初速-10%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.1,
+              "crit_damage_bonus": 0.15,
+              "recoil_mult": 0.8,
+              "hip_spread_mult": 1.2,
+              "ads_percent": 0.2,
+              "bullet_speed_mult": 0.9
+            },
+            "special_effects": [
+              "消音｜降低枪声与枪口火光。",
+              "处决强弹｜击杀目标后，下次射击的子弹变为强化子弹，命中任意部位都会判定造成暴击，暴击伤害+50%。"
+            ]
           }
         ],
         "stock": [
@@ -1414,7 +1457,7 @@
           {
             "id": "prism_handstop",
             "name": "棱镜阻手器",
-            "description": "安装于 AKM 木护木底部的专用导轨。",
+            "description": "棱面短阻手器，带防滑纹理，安装于 M4 护木下方。",
             "effects": [
               {
                 "text": "后坐力-5%",
@@ -1846,6 +1889,49 @@
             "special_effects": [
               "消音｜降低枪声与枪口火光。"
             ]
+          },
+          {
+            "id": "vex_30m_heavy",
+            "name": "重型VEX消音器",
+            "description": "VEX-30M Heavy 传说级重型钛合金直通消音器，八切面钛骨嵌 DLC 散热甲与烤钛内导流腔，配备香槟金 HUB 通用锁座。",
+            "effects": [
+              {
+                "text": "物理伤害+10%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害+15%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-20%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布+20%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时+20%",
+                "benefit": -1
+              },
+              {
+                "text": "子弹初速-10%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.1,
+              "crit_damage_bonus": 0.15,
+              "recoil_mult": 0.8,
+              "hip_spread_mult": 1.2,
+              "ads_percent": 0.2,
+              "bullet_speed_mult": 0.9
+            },
+            "special_effects": [
+              "消音｜降低枪声与枪口火光。",
+              "处决强弹｜击杀目标后，下次射击的子弹变为强化子弹，命中任意部位都会判定造成暴击，暴击伤害+50%。"
+            ]
           }
         ],
         "stock": [
@@ -2162,7 +2248,7 @@
         "tactical_secondary"
       ],
       "base": {
-        "spread_mult": 2,
+        "spread_mult": 1.6,
         "ammo_item_id": "ammo_58",
         "ads_smooth": 12.482217806475,
         "mag_size": 30,
@@ -2287,7 +2373,7 @@
           {
             "id": "prism_handstop",
             "name": "棱镜阻手器",
-            "description": "棱面短阻手器，防滑纹，装 QBZ-191 护木下。",
+            "description": "棱面短阻手器，带防滑纹理，安装于 M4 护木下方。",
             "effects": [
               {
                 "text": "后坐力-5%",
@@ -2772,6 +2858,49 @@
             "special_effects": [],
             "mesh": "/Game/Weapons/QBZ191/Argent20261217/SM_QBZ191_ARG_CrownFactory.SM_QBZ191_ARG_CrownFactory",
             "appearance": "深灰色双叉外壳，斜槽边缘露出银色切面。"
+          },
+          {
+            "id": "vex_30m_heavy",
+            "name": "重型VEX消音器",
+            "description": "VEX-30M Heavy 传说级重型钛合金直通消音器，八切面钛骨嵌 DLC 散热甲与烤钛内导流腔，配备香槟金 HUB 通用锁座。",
+            "effects": [
+              {
+                "text": "物理伤害+10%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害+15%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-20%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布+20%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时+20%",
+                "benefit": -1
+              },
+              {
+                "text": "子弹初速-10%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.1,
+              "crit_damage_bonus": 0.15,
+              "recoil_mult": 0.8,
+              "hip_spread_mult": 1.2,
+              "ads_percent": 0.2,
+              "bullet_speed_mult": 0.9
+            },
+            "special_effects": [
+              "消音｜降低枪声与枪口火光。",
+              "处决强弹｜击杀目标后，下次射击的子弹变为强化子弹，命中任意部位都会判定造成暴击，暴击伤害+50%。"
+            ]
           }
         ],
         "stock": [
@@ -3546,6 +3675,49 @@
             "special_effects": [
               "消音｜降低枪声与枪口火光。"
             ]
+          },
+          {
+            "id": "vex_30m_heavy",
+            "name": "重型VEX消音器",
+            "description": "VEX-30M Heavy 传说级重型钛合金直通消音器，八切面钛骨嵌 DLC 散热甲与烤钛内导流腔，配备香槟金 HUB 通用锁座。",
+            "effects": [
+              {
+                "text": "物理伤害+10%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害+15%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-20%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布+20%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时+20%",
+                "benefit": -1
+              },
+              {
+                "text": "子弹初速-10%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.1,
+              "crit_damage_bonus": 0.15,
+              "recoil_mult": 0.8,
+              "hip_spread_mult": 1.2,
+              "ads_percent": 0.2,
+              "bullet_speed_mult": 0.9
+            },
+            "special_effects": [
+              "消音｜降低枪声与枪口火光。",
+              "处决强弹｜击杀目标后，下次射击的子弹变为强化子弹，命中任意部位都会判定造成暴击，暴击伤害+50%。"
+            ]
           }
         ],
         "magazine": [
@@ -3888,6 +4060,49 @@
             },
             "limited": true,
             "special_effects": []
+          },
+          {
+            "id": "vex_30m_heavy",
+            "name": "重型VEX消音器",
+            "description": "VEX-30M Heavy 传说级重型钛合金直通消音器，八切面钛骨嵌 DLC 散热甲与烤钛内导流腔，配备香槟金 HUB 通用锁座。",
+            "effects": [
+              {
+                "text": "物理伤害+10%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害+15%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-20%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布+20%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时+20%",
+                "benefit": -1
+              },
+              {
+                "text": "子弹初速-10%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.1,
+              "crit_damage_bonus": 0.15,
+              "recoil_mult": 0.8,
+              "hip_spread_mult": 1.2,
+              "ads_percent": 0.2,
+              "bullet_speed_mult": 0.9
+            },
+            "special_effects": [
+              "消音｜降低枪声与枪口火光。",
+              "处决强弹｜击杀目标后，下次射击的子弹变为强化子弹，命中任意部位都会判定造成暴击，暴击伤害+50%。"
+            ]
           }
         ],
         "magazine": [
@@ -4479,6 +4694,49 @@
             },
             "special_effects": [
               "消音｜降低枪声与枪口火光。"
+            ]
+          },
+          {
+            "id": "vex_30m_heavy",
+            "name": "重型VEX消音器",
+            "description": "VEX-30M Heavy 传说级重型钛合金直通消音器，八切面钛骨嵌 DLC 散热甲与烤钛内导流腔，配备香槟金 HUB 通用锁座。",
+            "effects": [
+              {
+                "text": "物理伤害+10%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害+15%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-20%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布+20%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时+20%",
+                "benefit": -1
+              },
+              {
+                "text": "子弹初速-10%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.1,
+              "crit_damage_bonus": 0.15,
+              "recoil_mult": 0.8,
+              "hip_spread_mult": 1.2,
+              "ads_percent": 0.2,
+              "bullet_speed_mult": 0.9
+            },
+            "special_effects": [
+              "消音｜降低枪声与枪口火光。",
+              "处决强弹｜击杀目标后，下次射击的子弹变为强化子弹，命中任意部位都会判定造成暴击，暴击伤害+50%。"
             ]
           }
         ],
@@ -5520,7 +5778,7 @@
           {
             "id": "prism_handstop",
             "name": "棱镜阻手器",
-            "description": "棱面短阻手器，防滑纹，装 RSH-12 下导轨。",
+            "description": "棱面短阻手器，带防滑纹理，安装于 M4 护木下方。",
             "effects": [
               {
                 "text": "后坐力-5%",
@@ -6239,6 +6497,49 @@
             "special_effects": [
               "消音｜降低枪声与枪口火光。"
             ]
+          },
+          {
+            "id": "vex_30m_heavy",
+            "name": "重型VEX消音器",
+            "description": "VEX-30M Heavy 传说级重型钛合金直通消音器，八切面钛骨嵌 DLC 散热甲与烤钛内导流腔，配备香槟金 HUB 通用锁座。",
+            "effects": [
+              {
+                "text": "物理伤害+10%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害+15%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-20%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布+20%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时+20%",
+                "benefit": -1
+              },
+              {
+                "text": "子弹初速-10%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.1,
+              "crit_damage_bonus": 0.15,
+              "recoil_mult": 0.8,
+              "hip_spread_mult": 1.2,
+              "ads_percent": 0.2,
+              "bullet_speed_mult": 0.9
+            },
+            "special_effects": [
+              "消音｜降低枪声与枪口火光。",
+              "处决强弹｜击杀目标后，下次射击的子弹变为强化子弹，命中任意部位都会判定造成暴击，暴击伤害+50%。"
+            ]
           }
         ],
         "underbarrel": [
@@ -6338,7 +6639,7 @@
           {
             "id": "prism_handstop",
             "name": "棱镜阻手器",
-            "description": "棱面短阻手器，聚合物面配 ASH 金属夹座。",
+            "description": "棱面短阻手器，带防滑纹理，安装于 M4 护木下方。",
             "effects": [
               {
                 "text": "后坐力-5%",
@@ -7032,6 +7333,49 @@
             "special_effects": [
               "消音｜降低枪声与枪口火光。"
             ]
+          },
+          {
+            "id": "vex_30m_heavy",
+            "name": "重型VEX消音器",
+            "description": "VEX-30M Heavy 传说级重型钛合金直通消音器，八切面钛骨嵌 DLC 散热甲与烤钛内导流腔，配备香槟金 HUB 通用锁座。",
+            "effects": [
+              {
+                "text": "物理伤害+10%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害+15%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-20%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布+20%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时+20%",
+                "benefit": -1
+              },
+              {
+                "text": "子弹初速-10%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.1,
+              "crit_damage_bonus": 0.15,
+              "recoil_mult": 0.8,
+              "hip_spread_mult": 1.2,
+              "ads_percent": 0.2,
+              "bullet_speed_mult": 0.9
+            },
+            "special_effects": [
+              "消音｜降低枪声与枪口火光。",
+              "处决强弹｜击杀目标后，下次射击的子弹变为强化子弹，命中任意部位都会判定造成暴击，暴击伤害+50%。"
+            ]
           }
         ],
         "underbarrel": [
@@ -7131,7 +7475,7 @@
           {
             "id": "prism_handstop",
             "name": "棱镜阻手器",
-            "description": "棱面短阻手器，防滑纹，装 M16 圆护木下。",
+            "description": "棱面短阻手器，带防滑纹理，安装于 M4 护木下方。",
             "effects": [
               {
                 "text": "后坐力-5%",
@@ -7680,7 +8024,7 @@
           {
             "id": "prism_handstop",
             "name": "棱镜阻手器",
-            "description": "安装于 A762 护木底部的专用导轨。",
+            "description": "棱面短阻手器，带防滑纹理，安装于 M4 护木下方。",
             "effects": [
               {
                 "text": "后坐力-5%",
@@ -8111,6 +8455,49 @@
             },
             "special_effects": [
               "消音｜降低枪声与枪口火光。"
+            ]
+          },
+          {
+            "id": "vex_30m_heavy",
+            "name": "重型VEX消音器",
+            "description": "VEX-30M Heavy 传说级重型钛合金直通消音器，八切面钛骨嵌 DLC 散热甲与烤钛内导流腔，配备香槟金 HUB 通用锁座。",
+            "effects": [
+              {
+                "text": "物理伤害+10%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害+15%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-20%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布+20%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时+20%",
+                "benefit": -1
+              },
+              {
+                "text": "子弹初速-10%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.1,
+              "crit_damage_bonus": 0.15,
+              "recoil_mult": 0.8,
+              "hip_spread_mult": 1.2,
+              "ads_percent": 0.2,
+              "bullet_speed_mult": 0.9
+            },
+            "special_effects": [
+              "消音｜降低枪声与枪口火光。",
+              "处决强弹｜击杀目标后，下次射击的子弹变为强化子弹，命中任意部位都会判定造成暴击，暴击伤害+50%。"
             ]
           }
         ],
@@ -8904,6 +9291,49 @@
               "消音｜降低开火声与枪口火光。",
               "止鸣｜子弹暴击命中时，使目标眩晕0.25秒。"
             ]
+          },
+          {
+            "id": "vex_30m_heavy",
+            "name": "重型VEX消音器",
+            "description": "VEX-30M Heavy 传说级重型钛合金直通消音器，八切面钛骨嵌 DLC 散热甲与烤钛内导流腔，配备香槟金 HUB 通用锁座。",
+            "effects": [
+              {
+                "text": "物理伤害+10%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害+15%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-20%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布+20%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时+20%",
+                "benefit": -1
+              },
+              {
+                "text": "子弹初速-10%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.1,
+              "crit_damage_bonus": 0.15,
+              "recoil_mult": 0.8,
+              "hip_spread_mult": 1.2,
+              "ads_percent": 0.2,
+              "bullet_speed_mult": 0.9
+            },
+            "special_effects": [
+              "消音｜降低枪声与枪口火光。",
+              "处决强弹｜击杀目标后，下次射击的子弹变为强化子弹，命中任意部位都会判定造成暴击，暴击伤害+50%。"
+            ]
           }
         ],
         "underbarrel": [
@@ -9003,7 +9433,7 @@
           {
             "id": "prism_handstop",
             "name": "棱镜阻手器",
-            "description": "棱面短阻手器，带防滑纹理，安装于 SVD 护木下方。",
+            "description": "棱面短阻手器，带防滑纹理，安装于 M4 护木下方。",
             "effects": [
               {
                 "text": "后坐力-5%",
@@ -9813,7 +10243,7 @@
           {
             "id": "prism_handstop",
             "name": "棱镜阻手器",
-            "description": "安装于 201 护木底部的专用导轨。",
+            "description": "棱面短阻手器，带防滑纹理，安装于 M4 护木下方。",
             "effects": [
               {
                 "text": "后坐力-5%",
@@ -10066,6 +10496,49 @@
             "special_effects": [
               "消音｜降低枪声与枪口火光。"
             ]
+          },
+          {
+            "id": "vex_30m_heavy",
+            "name": "重型VEX消音器",
+            "description": "VEX-30M Heavy 传说级重型钛合金直通消音器，八切面钛骨嵌 DLC 散热甲与烤钛内导流腔，配备香槟金 HUB 通用锁座。",
+            "effects": [
+              {
+                "text": "物理伤害+10%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害+15%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-20%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布+20%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时+20%",
+                "benefit": -1
+              },
+              {
+                "text": "子弹初速-10%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.1,
+              "crit_damage_bonus": 0.15,
+              "recoil_mult": 0.8,
+              "hip_spread_mult": 1.2,
+              "ads_percent": 0.2,
+              "bullet_speed_mult": 0.9
+            },
+            "special_effects": [
+              "消音｜降低枪声与枪口火光。",
+              "处决强弹｜击杀目标后，下次射击的子弹变为强化子弹，命中任意部位都会判定造成暴击，暴击伤害+50%。"
+            ]
           }
         ],
         "optic": [
@@ -10201,30 +10674,27 @@
         "bipod": [
           {
             "id": "false",
-            "name": "原厂折叠脚架",
-            "description": "两条金属支腿向前折叠，收在护木下方。",
+            "name": "无脚架",
+            "description": "默认配置，未安装折叠脚架。可在枪匠改造中加装脚架，或自由选装前握把。",
             "effects": [],
             "stats": {},
-            "special_effects": [
-              "架设｜找到支撑面后可架设：后坐力-66%、稳定性+66%、散布-45%；架设时限制移动与转角，解除恢复。"
-            ],
-            "factory_mesh": "/Game/Weapons/M249/Assembly/SM_M249_bipod"
+            "special_effects": []
           },
           {
-            "id": "m249_no_bipod",
-            "name": "卸下脚架",
-            "description": "移除两条支腿和底座，前握把可独立选装。",
+            "id": "m249_bipod",
+            "name": "M249 折叠脚架",
+            "description": "两条金属支腿向前折叠，收在护木下方，可与前握把同时安装。",
             "effects": [
               {
-                "text": "开镜耗时-10%",
-                "benefit": 1
+                "text": "开镜耗时+10%",
+                "benefit": -1
               }
             ],
             "stats": {
-              "ads_percent": -0.1
+              "ads_percent": 0.1
             },
             "special_effects": [
-              "无法架设｜重新装上原厂折叠脚架后可恢复架设。"
+              "架设｜找到支撑面后可架设：后坐力-66%、稳定性+66%、散布-45%；架设时限制移动与转角，解除恢复。"
             ]
           }
         ]
@@ -10363,7 +10833,7 @@
           {
             "id": "prism_handstop",
             "name": "棱镜阻手器",
-            "description": "安装于 PKM 弹箱前方的专用下连接座。",
+            "description": "棱面短阻手器，带防滑纹理，安装于 M4 护木下方。",
             "effects": [
               {
                 "text": "后坐力-5%",
@@ -10763,6 +11233,49 @@
             },
             "special_effects": [
               "消音｜降低枪声与枪口火光。"
+            ]
+          },
+          {
+            "id": "vex_30m_heavy",
+            "name": "重型VEX消音器",
+            "description": "VEX-30M Heavy 传说级重型钛合金直通消音器，八切面钛骨嵌 DLC 散热甲与烤钛内导流腔，配备香槟金 HUB 通用锁座。",
+            "effects": [
+              {
+                "text": "物理伤害+10%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害+15%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-20%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布+20%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时+20%",
+                "benefit": -1
+              },
+              {
+                "text": "子弹初速-10%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.1,
+              "crit_damage_bonus": 0.15,
+              "recoil_mult": 0.8,
+              "hip_spread_mult": 1.2,
+              "ads_percent": 0.2,
+              "bullet_speed_mult": 0.9
+            },
+            "special_effects": [
+              "消音｜降低枪声与枪口火光。",
+              "处决强弹｜击杀目标后，下次射击的子弹变为强化子弹，命中任意部位都会判定造成暴击，暴击伤害+50%。"
             ]
           }
         ],
@@ -11531,7 +12044,7 @@
           {
             "id": "prism_handstop",
             "name": "棱镜阻手器",
-            "description": "安装于 201 护木底部的专用导轨。",
+            "description": "棱面短阻手器，带防滑纹理，安装于 M4 护木下方。",
             "effects": [
               {
                 "text": "后坐力-5%",
@@ -12310,6 +12823,49 @@
               "ads_percent": 0.1
             },
             "special_effects": []
+          },
+          {
+            "id": "vex_30m_heavy",
+            "name": "重型VEX消音器",
+            "description": "VEX-30M Heavy 传说级重型钛合金直通消音器，八切面钛骨嵌 DLC 散热甲与烤钛内导流腔，配备香槟金 HUB 通用锁座。",
+            "effects": [
+              {
+                "text": "物理伤害+10%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害+15%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-20%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布+20%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时+20%",
+                "benefit": -1
+              },
+              {
+                "text": "子弹初速-10%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.1,
+              "crit_damage_bonus": 0.15,
+              "recoil_mult": 0.8,
+              "hip_spread_mult": 1.2,
+              "ads_percent": 0.2,
+              "bullet_speed_mult": 0.9
+            },
+            "special_effects": [
+              "消音｜降低枪声与枪口火光。",
+              "处决强弹｜击杀目标后，下次射击的子弹变为强化子弹，命中任意部位都会判定造成暴击，暴击伤害+50%。"
+            ]
           }
         ],
         "underbarrel": [
@@ -14813,6 +15369,49 @@
               "消音｜降低开火声与枪口火光。",
               "止鸣｜子弹暴击命中时，使目标眩晕0.25秒。"
             ]
+          },
+          {
+            "id": "vex_30m_heavy",
+            "name": "重型VEX消音器",
+            "description": "VEX-30M Heavy 传说级重型钛合金直通消音器，八切面钛骨嵌 DLC 散热甲与烤钛内导流腔，配备香槟金 HUB 通用锁座。",
+            "effects": [
+              {
+                "text": "物理伤害+10%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害+15%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-20%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布+20%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时+20%",
+                "benefit": -1
+              },
+              {
+                "text": "子弹初速-10%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.1,
+              "crit_damage_bonus": 0.15,
+              "recoil_mult": 0.8,
+              "hip_spread_mult": 1.2,
+              "ads_percent": 0.2,
+              "bullet_speed_mult": 0.9
+            },
+            "special_effects": [
+              "消音｜降低枪声与枪口火光。",
+              "处决强弹｜击杀目标后，下次射击的子弹变为强化子弹，命中任意部位都会判定造成暴击，暴击伤害+50%。"
+            ]
           }
         ],
         "underbarrel": [
@@ -14912,7 +15511,7 @@
           {
             "id": "prism_handstop",
             "name": "棱镜阻手器",
-            "description": "棱面短阻手器，带防滑纹理，安装于 SVD 护木下方。",
+            "description": "棱面短阻手器，带防滑纹理，安装于 M4 护木下方。",
             "effects": [
               {
                 "text": "后坐力-5%",
@@ -15551,6 +16150,49 @@
               "hip_spread_mult": 0.86,
               "range_mult": 0.92
             }
+          },
+          {
+            "id": "vex_30m_heavy",
+            "name": "重型VEX消音器",
+            "description": "VEX-30M Heavy 传说级重型钛合金直通消音器，八切面钛骨嵌 DLC 散热甲与烤钛内导流腔，配备香槟金 HUB 通用锁座。",
+            "effects": [
+              {
+                "text": "物理伤害+10%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害+15%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-20%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布+20%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时+20%",
+                "benefit": -1
+              },
+              {
+                "text": "子弹初速-10%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.1,
+              "crit_damage_bonus": 0.15,
+              "recoil_mult": 0.8,
+              "hip_spread_mult": 1.2,
+              "ads_percent": 0.2,
+              "bullet_speed_mult": 0.9
+            },
+            "special_effects": [
+              "消音｜降低枪声与枪口火光。",
+              "处决强弹｜击杀目标后，下次射击的子弹变为强化子弹，命中任意部位都会判定造成暴击，暴击伤害+50%。"
+            ]
           }
         ],
         "underbarrel": [
@@ -16373,6 +17015,49 @@
               "消音｜降低开火声与枪口火光。",
               "止鸣｜子弹暴击命中时，使目标眩晕0.25秒。"
             ]
+          },
+          {
+            "id": "vex_30m_heavy",
+            "name": "重型VEX消音器",
+            "description": "VEX-30M Heavy 传说级重型钛合金直通消音器，八切面钛骨嵌 DLC 散热甲与烤钛内导流腔，配备香槟金 HUB 通用锁座。",
+            "effects": [
+              {
+                "text": "物理伤害+10%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害+15%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-20%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布+20%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时+20%",
+                "benefit": -1
+              },
+              {
+                "text": "子弹初速-10%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.1,
+              "crit_damage_bonus": 0.15,
+              "recoil_mult": 0.8,
+              "hip_spread_mult": 1.2,
+              "ads_percent": 0.2,
+              "bullet_speed_mult": 0.9
+            },
+            "special_effects": [
+              "消音｜降低枪声与枪口火光。",
+              "处决强弹｜击杀目标后，下次射击的子弹变为强化子弹，命中任意部位都会判定造成暴击，暴击伤害+50%。"
+            ]
           }
         ],
         "stock": [
@@ -16713,7 +17398,7 @@
                 "benefit": -1
               },
               {
-                "text": "腰射散布-45%",
+                "text": "腰射散布-65%",
                 "benefit": 1
               },
               {
@@ -16726,7 +17411,7 @@
               }
             ],
             "stats": {
-              "hip_spread_mult": 0.55,
+              "hip_spread_mult": 0.35,
               "ads_percent": -0.18,
               "crit_damage_bonus": 0.1,
               "recoil_mult": 1.08,
@@ -16898,7 +17583,7 @@
             "benefit": -1
           },
           {
-            "text": "腰射散布-45%",
+            "text": "腰射散布-65%",
             "benefit": 1
           },
           {
@@ -16911,7 +17596,7 @@
           }
         ],
         "stats": {
-          "hip_spread_mult": 0.55,
+          "hip_spread_mult": 0.35,
           "ads_percent": -0.18,
           "crit_damage_bonus": 0.1,
           "recoil_mult": 1.08,

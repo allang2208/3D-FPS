@@ -1,4 +1,3 @@
-#include "../Weapons/ColdSteelEnchantmentCombat.h"
 #include "ColdSteelPlayerState.h"
 #include "../FPSGAMECharacter.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -7,6 +6,10 @@
 #include "../Weapons/WeaponShotNoise.h"
 #include "../Weapons/WeaponReloadStages.h"
 #include "../Weapons/HK416SilentHunterPulseComponent.h"
+#include "../Weapons/SuppressorAssets.h"
+#include "../Weapons/VexHeavySuppressorComponent.h"
+#include "../Weapons/GunsmithSystem.h"
+#include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/ScopeExit.h"
@@ -44,6 +47,10 @@ void AColdSteelPlayerState::ServerRememberM24Launch_Implementation(APawn* Source
     LastM24LaunchSequence=Sequence;
     auto& Launch=M24Launches.Add(Sequence);
     Launch.Item=*Gun;Launch.Pawn=Shooter;Launch.Rounds=Rounds;Launch.At=Now;
+    if(const auto* G=GetGameInstance()?GetGameInstance()->GetSubsystem<UGunsmithSystem>():nullptr)
+        if(G->Installed(*Gun).FindRef(TEXT("muzzle"))==SuppressorAssets::VexHeavyId)
+            if(auto* Vex=Shooter->FindComponentByClass<UVexHeavySuppressorComponent>())
+                Launch.bVexHeavyEmpowered=Vex->ConsumeEmpoweredShotAuthority(Instance);
     CaptureGunTrajectory(Launch,Shooter,*Gun,Shooter->EffectiveFireInterval());
     RecordAuthorityShotRecovery(Shooter,FastestAuthorityFireInterval(Shooter));
     static const auto* Scale=IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Ballistics.SpeedScale"));

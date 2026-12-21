@@ -19,7 +19,7 @@ namespace M16DirectFit
     }
     inline FString Grip(int32 Index, const FString& Key)
     {
-        if(Key==TEXT("angled") || Key==TEXT("angled_foregrip"))return Path(Index,TEXT("angled"));
+        if(Key==TEXT("angled") || Key==TEXT("angled_foregrip"))return FString::Printf(TEXT("/Game/Weapons/ResonanceGrip_20261220/Meshes/SM_HRX8M_M16_R3_%d"),Index);
         if(Key==TEXT("canted") || Key==TEXT("canted_foregrip"))return Path(Index,TEXT("canted"));
         if(Key==TEXT("prism") || Key==TEXT("prism_handstop"))return Path(Index,TEXT("prism"));
         if(Key==TEXT("vertical") || Key==TEXT("vertical_foregrip"))return Path(Index,TEXT("vertical"));

@@ -1,6 +1,8 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "M16DirectFit.h"
+#include "MuzzleBrakeAssets.h"
+#include "SuppressorAssets.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -12,6 +14,8 @@ namespace M16Attachments
 {
 inline FString MeshPath(const FString& Key)
 {
+    if(MuzzleBrakeAssets::IsUpgradedKey(Key))return MuzzleBrakeAssets::MeshPathForFamily(TEXT("Rifle"),Key);
+    if(SuppressorAssets::IsUpgradedKey(Key))return SuppressorAssets::MeshPathForFamily(TEXT("Rifle"),Key);
     return FString::Printf(TEXT("/Game/Weapons/M16A2/UniversalAttachments20260920/Meshes/SM_M16_%s.SM_M16_%s"),*Key,*Key);
 }
 inline FString AnimationPath(const TCHAR* Family,const TCHAR* Clip)

@@ -3,6 +3,8 @@
 #include "Super90ForegripAssets.h"
 #include "M870OpticAssets.h"
 #include "Saiga12KSpecialStockAssets.h"
+#include "MuzzleBrakeAssets.h"
+#include "SuppressorAssets.h"
 
 class AActor;
 class UStaticMeshComponent;
@@ -11,6 +13,8 @@ namespace Saiga12KAttachments
 {
 inline FString MeshPath(const FString& Key)
 {
+ if(MuzzleBrakeAssets::IsUpgradedKey(Key))return MuzzleBrakeAssets::MeshPathForFamily(TEXT("S12K"),Key);
+ if(SuppressorAssets::IsUpgradedKey(Key))return SuppressorAssets::MeshPathForFamily(TEXT("S12K"),Key);
  if(Key==Saiga12KSpecialStockAssets::Part)return Saiga12KSpecialStockAssets::MeshPath;
  return TEXT("/Game/Weapons/Saiga12K/Detail20261018/Attachments/SM_Saiga12K_")+Key;
 }
@@ -25,7 +29,7 @@ inline bool SupportsStock(const FString& V)
 inline bool SupportsRearGrip(const FString& V)
 { return V==TEXT("phantom_reargrip")||V==TEXT("stable_antislip_reargrip")||V==TEXT("balanced_reargrip"); }
 inline bool SupportsMuzzle(const FString& V)
-{ return V==TEXT("shotgun_choke")||V==TEXT("shotgun_birdcage_flash_hider")||V==TEXT("shotgun_suppressor")||V==TEXT("shotgun_duckbill"); }
+{ return V==TEXT("shotgun_choke")||V==TEXT("shotgun_birdcage_flash_hider")||V==TEXT("shotgun_suppressor")||V==TEXT("shotgun_duckbill")||MuzzleBrakeAssets::IsUpgradedKey(V)||SuppressorAssets::IsUpgradedKey(V); }
 inline FTransform RootCentimetres(){return FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f));}
 // The fitted receiver rail has a 19.28 mm wing, matching the shared saddles.
 inline FTransform RailMount(){return FTransform(FRotator(0,90,0),FVector(.0008,.06,.092),FVector(.01f));}

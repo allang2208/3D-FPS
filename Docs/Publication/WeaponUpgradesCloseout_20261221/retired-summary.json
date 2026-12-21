@@ -1,0 +1,60 @@
+{
+  "batch": "WeaponUpgradesCloseout_20261221",
+  "time": "2026-12-21T22:47:06.393425+08:00",
+  "trash_roots": {
+    "D": "D:/FPS3D/FPSGAME/trash/WeaponUpgradesCloseout_20261221",
+    "F": "F:/FPSGAMEData/trash/WeaponUpgradesCloseout_20261221"
+  },
+  "full_manifest_local": "F:/FPSGAMEData/ArtProduction/WeaponUpgradesCloseout_20261221/retired.json",
+  "full_manifest_sha256": "f7dad7c296fb481600ae3cbf6bf7a5f8d479e057255913e924d431c69cccbb31",
+  "space_released_bytes": 0,
+  "total_moved_files": 2201,
+  "total_moved_bytes": 5803142169,
+  "total_moved_mib": 5534.31,
+  "by_drive": {
+    "D": {
+      "count": 1624,
+      "bytes": 3977364815,
+      "mib": 3793.11
+    },
+    "F": {
+      "count": 577,
+      "bytes": 1825777354,
+      "mib": 1741.2
+    }
+  },
+  "by_category": {
+    "work_scratch": {
+      "count": 1597,
+      "bytes": 3976575005,
+      "mib": 3792.36
+    },
+    "superseded_stage": {
+      "count": 40,
+      "bytes": 494117797,
+      "mib": 471.23
+    },
+    "pycache": {
+      "count": 20,
+      "bytes": 642439,
+      "mib": 0.61
+    },
+    "retired_stage_host": {
+      "count": 327,
+      "bytes": 847024651,
+      "mib": 807.79
+    },
+    "blend1_autobackup": {
+      "count": 7,
+      "bytes": 91746996,
+      "mib": 87.5
+    },
+    "review_screenshots": {
+      "count": 210,
+      "bytes": 393035281,
+      "mib": 374.83
+    }
+  },
+  "preserved_receipts_count": 5,
+  "skipped_count": 0
+}

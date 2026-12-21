@@ -1,5 +1,7 @@
 #pragma once
 #include "PKMLowpolyWeaponAssets.h"
+#include "MuzzleBrakeAssets.h"
+#include "SuppressorAssets.h"
 
 namespace PKMAttachments
 {
@@ -7,6 +9,10 @@ inline FString MeshPath(const FString& Key)
 {
     if(Key==TEXT("optic_rail"))
         return TEXT("/Game/Weapons/PKMLowpoly20260922/OpticMount23/SM_PKM_optic_rail");
+    if(MuzzleBrakeAssets::IsUpgradedKey(Key))
+        return MuzzleBrakeAssets::MeshPathForFamily(TEXT("PKM"),Key);
+    if(SuppressorAssets::IsUpgradedKey(Key))
+        return SuppressorAssets::MeshPathForFamily(TEXT("PKM"),Key);
     return TEXT("/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_")+Key;
 }
 inline FString AnimationPath(const TCHAR* Family,const TCHAR* Clip)
@@ -33,7 +39,7 @@ inline UStaticMeshComponent* Configure(AActor* Owner,USkeletalMeshComponent* Rif
         Part=NewObject<UStaticMeshComponent>(Owner);Part->SetupAttachment(Rifle,Bone);
         Part->SetOnlyOwnerSee(Rifle->bOnlyOwnerSee);Part->SetOwnerNoSee(Rifle->bOwnerNoSee);
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetCastShadow(false);
-        Part->bReceivesDecals=false;Part->RegisterComponent();
+        Part->bReceivesDecals=false;Part->SetVisibleInRayTracing(false);Part->SetAffectDistanceFieldLighting(false);Part->SetAffectDynamicIndirectLighting(false);Part->RegisterComponent();
     }
     else if(Part->GetAttachParent()!=Rifle||Part->GetAttachSocketName()!=Bone)
         Part->AttachToComponent(Rifle,FAttachmentTransformRules::KeepRelativeTransform,Bone);

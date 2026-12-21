@@ -1,6 +1,7 @@
 #include "../FPSGAMECharacter.h"
 #include "M249OpticAssets.h"
 #include "M249OpticCoordinates.h"
+#include "M249WeaponAssets.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -18,19 +19,10 @@ void AFPSGAMECharacter::SetM249Optic(const FString& Variant)
     UStaticMesh* Seat=Enabled&&M249OpticAssets::NeedsRail(Variant)?LoadObject<UStaticMesh>(nullptr,M249OpticAssets::Rail):nullptr;
     if(Enabled&&(!Body||(!Moving.IsEmpty()&&!Ring)||(M249OpticAssets::NeedsRail(Variant)&&!Seat)))
     {UE_LOG(LogTemp,Error,TEXT("M249 missing fitted optic assembly %s"),*Variant);return;}
-    // The retained factory scope is skinned to the cover. Its three independent
-    // sections are mutually exclusive with any common optic in every rig.
-    const auto* ViewmodelMeshAsset=AKMViewmodel->GetSkeletalMeshAsset();
-    if(const auto* Render=ViewmodelMeshAsset->GetResourceForRendering())
-        for(int32 L=0;L<Render->LODRenderData.Num();++L)
-            for(int32 S=0;S<Render->LODRenderData[L].RenderSections.Num();++S)
-            {
-                const int32 M=Render->LODRenderData[L].RenderSections[S].MaterialIndex;
-                if(!ViewmodelMeshAsset->GetMaterials().IsValidIndex(M))continue;
-                const FName Slot=ViewmodelMeshAsset->GetMaterials()[M].MaterialSlotName;
-                if(Slot==TEXT("M249_OpticalHousing")||Slot==TEXT("M249_MagnifierGlass")||Slot==TEXT("M249_MagnifierReticle"))
-                    AKMViewmodel->ShowMaterialSection(M,S,!Enabled,L);
-            }
+    // Factory M249 uses its rail-mounted FN M249 SAW rear aperture iron sight (M249_Factory_RearIron)
+    // on the exposed flat Picatinny rail; equipping any custom optic reveals the cantilever M249_OpticRiser
+    // and hides the rear iron sight so all 7 fitted optics retain exact seat alignment.
+    M249WeaponAssets::ApplyOpticSections(AKMViewmodel, Enabled);
     if(!Enabled)
     {
         Remove(LPVORing);Remove(HolographicOptic);Remove(AKMOpticBridge);
@@ -45,6 +37,7 @@ void AFPSGAMECharacter::SetM249Optic(const FString& Variant)
         if(Part->GetStaticMesh()!=Asset)Part->EmptyOverrideMaterials();
         Part->SetStaticMesh(Asset);Part->SetRelativeTransform(Transform);
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetCastShadow(false);Part->bReceivesDecals=false;
+        Part->SetVisibleInRayTracing(false);Part->SetAffectDistanceFieldLighting(false);Part->SetAffectDynamicIndirectLighting(false);
         Part->SetOnlyOwnerSee(AKMViewmodel->bOnlyOwnerSee);Part->SetFirstPersonPrimitiveType(AKMViewmodel->FirstPersonPrimitiveType);
         Part->SetVisibility(AKMViewmodel->IsVisible());Part->SetHiddenInGame(AKMViewmodel->bHiddenInGame);
     };

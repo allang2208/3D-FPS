@@ -1,6 +1,8 @@
 #include "G18WeaponAssets.h"
 #include "../FPSGAMECharacter.h"
 #include "M1911WeaponAssets.h"
+#include "MuzzleBrakeAssets.h"
+#include "SuppressorAssets.h"
 #include "PitViper2011WeaponAssets.h"
 #include "PitViper2011SICompensator.h"
 #include "PistolAudioAssets.h"
@@ -68,7 +70,8 @@ void AFPSGAMECharacter::SetM1911Muzzle(const FString& Variant)
 {
     const bool PitViper = IsPitViperWeapon();
     const bool SI = PitViper && Variant == PitViper2011SICompensator::Part;
-    const bool Enabled = bInventoryWeaponReady && (SI || Variant == TEXT("true") || Variant == TEXT("tactical_suppressor") || Variant == TEXT("brake"));
+    const bool bUpgradedSup = SuppressorAssets::IsUpgradedKey(Variant);
+    const bool Enabled = bInventoryWeaponReady && (SI || bUpgradedSup || Variant == TEXT("brake") || Variant == TEXT("titanium_brake"));
     if (!Enabled)
     {
         if (PitViper) PitViper2011SICompensator::ShowFactory(AKMViewmodel, true);
@@ -87,8 +90,12 @@ void AFPSGAMECharacter::SetM1911Muzzle(const FString& Variant)
     }
     if (!MuzzleAttachment || MuzzleVariant != Variant)
     {
-        const bool Suppressor = Variant == TEXT("true") || Variant == TEXT("tactical_suppressor");
-        const FString Part = SI ? FString(PitViper2011SICompensator::Part) : Variant == TEXT("tactical_suppressor") ? Variant : Suppressor ? TEXT("suppressor") : TEXT("brake");
+        const bool Suppressor = bUpgradedSup;
+        const FString Part = SI ? FString(PitViper2011SICompensator::Part)
+            : Variant == SuppressorAssets::VexHeavyId ? Variant
+            : Variant == TEXT("tactical_suppressor") ? Variant
+            : Suppressor ? TEXT("suppressor")
+            : Variant == TEXT("titanium_brake") ? TEXT("titanium_brake") : TEXT("brake");
         const FString MeshPath = SI ? FString(PitViper2011SICompensator::MeshPath)
             : PitViper ? PitViper2011WeaponAssets::AttachmentPath(Part)
             : IsG18Weapon() ? G18WeaponAssets::AttachmentPath(Part) : M1911WeaponAssets::AttachmentPath(Part);
@@ -121,8 +128,8 @@ void AFPSGAMECharacter::SetM1911Muzzle(const FString& Variant)
         const FTransform Mount(FRotationMatrix::MakeFromXZ(Forward, Up).ToQuat() * SourceFrame.Inverse(), Origin);
         MuzzleAttachment->SetRelativeTransform(Mount.GetRelativeTransform(PistolBone(Ref, TEXT("WPN_Barrel"))));
         MuzzleLocalAxis = PitViper ? FVector::ForwardVector : -FVector::RightVector;
-        MuzzleLocalTip = FVector(0.f, -(Suppressor ? M1911WeaponAssets::SuppressorTipCM : M1911WeaponAssets::BrakeTipCM), 0.f);
-        if((PitViper || IsG18Weapon()) && MuzzleAttachment->DoesSocketExist(TEXT("Muzzle")))
+        MuzzleLocalTip = FVector(0.f, -(Suppressor ? SuppressorAssets::TipLengthCM(ActiveInventoryWeaponDefinition, Part) : MuzzleBrakeAssets::TipLengthCM(ActiveInventoryWeaponDefinition, Part)), 0.f);
+        if(MuzzleAttachment->DoesSocketExist(TEXT("Muzzle")))
             MuzzleLocalTip=MuzzleAttachment->GetSocketTransform(TEXT("Muzzle"),RTS_Component).GetLocation();
         if (SI && MuzzleAttachment->DoesSocketExist(TEXT("AimGuide")))
             MuzzleLocalAxis = (MuzzleAttachment->GetSocketTransform(TEXT("AimGuide"), RTS_Component).GetLocation() - MuzzleLocalTip).GetSafeNormal();

@@ -91,7 +91,11 @@ void AKMRedRidge::FitForegrip(const USkeletalMeshComponent* Host, UStaticMeshCom
         // Dedicated Black Falcon rail grips (SM_AKM_BF_*) already have their handguard
         // adapter stripped and clamp directly onto LowerRailFaceZ. Seat shared flat-top
         // grips (e.g. SM_ResonanceGrip) flush onto LowerRailFaceZ here.
-        if (Grip->GetStaticMesh()->GetName().StartsWith(TEXT("SM_AKM_BF_")))
+        if (Grip->GetStaticMesh()->GetName().StartsWith(TEXT("SM_AKM_BF_"))
+            || Grip->GetStaticMesh()->GetName() == TEXT("SM_KAG45M_AKM_BF")
+            || Grip->GetStaticMesh()->GetName() == TEXT("SM_VGR90S_AKM_BF")
+            || Grip->GetStaticMesh()->GetName() == TEXT("SM_SVF4K_AKM_BF")
+            || Grip->GetStaticMesh()->GetName() == TEXT("SM_PRX7H_AKM_BF"))
             return;
         Seat = FVector(.08, 31., AKMBlackFalcon::LowerRailFaceZ);
     }

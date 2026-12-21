@@ -2,6 +2,8 @@
 #include "CoreMinimal.h"
 #include "NightjarAssets.h"
 #include "TacticalSuppressorAssets.h"
+#include "MuzzleBrakeAssets.h"
+#include "SuppressorAssets.h"
 
 namespace M1911WeaponAssets
 {
@@ -26,9 +28,12 @@ namespace M1911WeaponAssets
     {
         if (Part == TEXT("ext_mag"))
             return TEXT("/Game/Weapons/PistolFamily/R3/M1911/SM_M1911_Ext");
-        if (Part == TEXT("tactical_suppressor")) return TacticalSuppressorAssets::MeshPath(TEXT("M1911"));
+        if (SuppressorAssets::IsUpgradedKey(Part))
+            return SuppressorAssets::MeshPathForFamily(TEXT("M1911"), Part);
         if (Part == TEXT("panoramic_red_dot"))
             return TEXT("/Game/Weapons/M1911/SculptedMount20260913/Meshes/SM_M1911_") + Part;
+        if (MuzzleBrakeAssets::IsUpgradedKey(Part))
+            return MuzzleBrakeAssets::MeshPathForFamily(TEXT("M1911"), Part);
         if (Part == TEXT("brake"))
             return TEXT("/Game/Weapons/M1911/MuzzleRedDot20260913/Meshes/SM_M1911_") + Part;
         return TEXT("/Game/Weapons/M1911/CompactFit20260913/Meshes/SM_M1911_") + Part;

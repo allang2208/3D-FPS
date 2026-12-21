@@ -7,6 +7,8 @@
 #include "QBZ191Mounts.inl"
 #include "TacticalSuppressorAssets.h"
 #include "QBZ191Obsidian.h"
+#include "MuzzleBrakeAssets.h"
+#include "SuppressorAssets.h"
 
 namespace QBZ191Attachments
 {
@@ -17,11 +19,12 @@ inline FString MeshPath(const FString& Key)
     if(Key==QBZ191Argent::Stock||Key==QBZ191Argent::Grip)return QBZ191Argent::PartPath(Key,false);
     if(QBZ191Obsidian::IsStock(Key)||Key==QBZ191Obsidian::Magazine)
         return QBZ191Obsidian::PartPath(Key,false);
-    if(Key==TEXT("tactical_suppressor"))return TacticalSuppressorAssets::MeshPath(TEXT("QBZ191"));
+    if(MuzzleBrakeAssets::IsUpgradedKey(Key))return MuzzleBrakeAssets::MeshPathForFamily(TEXT("QBZ191"),Key);
+    if(SuppressorAssets::IsUpgradedKey(Key))return SuppressorAssets::MeshPathForFamily(TEXT("QBZ191"),Key);
     if(Key==TEXT("core_stock"))return TEXT("/Game/Weapons/CoreStock20260914/Meshy0914005605/QBZ191/SM_CoreStock");
     if(Key==TEXT("tactical_telescopic"))return TEXT("/Game/Weapons/TacticalTelescopicStock20260914/QBZ191/SM_TacticalTelescopicStock");
     if(Key==TEXT("qr_performance"))return TEXT("/Game/Weapons/QRPerformanceStock/Meshy20260913/QBZ191/SM_PerformanceStock");
-    if(Key==TEXT("angled"))return TEXT("/Game/Weapons/ResonanceGrip20260913/MeshyIntegration/QBZ191/SM_ResonanceGrip");
+    if(Key==TEXT("angled"))return TEXT("/Game/Weapons/ResonanceGrip_20261220/Meshes/SM_HRX8M_QBZ191");
     return TEXT("/Game/Weapons/QBZ191/Attachments20260913/SM_QBZ191_")+Key;
 }
 inline UStaticMeshComponent* ConfigureFitted(AActor* Owner,USkeletalMeshComponent* Rifle,UStaticMeshComponent* Part,const FString& Key,bool Enabled,const TCHAR* Bone=TEXT("WPN_root"))

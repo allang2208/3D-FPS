@@ -160,6 +160,7 @@ void AFPSGAMECharacter::SetGunsmithRearGrip(const FString& Variant, const FGunsm
                 RearGripAttachment=NewObject<UStaticMeshComponent>(this,TEXT("PhantomRearGrip"));
                 RearGripAttachment->SetCollisionEnabled(ECollisionEnabled::NoCollision);
                 RearGripAttachment->SetCastShadow(false);RearGripAttachment->bReceivesDecals=false;
+                RearGripAttachment->SetVisibleInRayTracing(false);RearGripAttachment->SetAffectDistanceFieldLighting(false);RearGripAttachment->SetAffectDynamicIndirectLighting(false);
                 RearGripAttachment->SetupAttachment(Rifle,TEXT("WPN_root"));RearGripAttachment->RegisterComponent();
             }
             if(RearGripAttachment->GetStaticMesh()!=GripMesh)RearGripAttachment->EmptyOverrideMaterials();

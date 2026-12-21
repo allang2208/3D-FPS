@@ -4,6 +4,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "TacticalSuppressorAssets.h"
+#include "MuzzleBrakeAssets.h"
+#include "SuppressorAssets.h"
 namespace AKMAttachment
 {
 inline FString GripAnimationPath(const TCHAR* Key,const TCHAR* Clip)
@@ -22,9 +24,10 @@ inline UStaticMeshComponent* Configure(AActor* Owner,USkeletalMeshComponent* Rif
         FCString::Strcmp(Key,TEXT("prism"))==0||FCString::Strcmp(Key,TEXT("drum"))==0||
         FCString::Strcmp(Key,TEXT("suppressor"))==0||FCString::Strcmp(Key,TEXT("brake"))==0||FCString::Strcmp(Key,TEXT("titanium_brake"))==0;
     const TCHAR* Directory=ReceiverFinish?TEXT("/Game/Weapons/AttachmentFinish20260913/AKM/Meshes/SM_AKM_"):NewGrip?TEXT("/Game/Weapons/AKMIntegration/SovietFab/GripErgonomic/SM_AKM_"):FCString::Strcmp(Key,TEXT("optic"))==0?TEXT("/Game/Weapons/AKMIntegration/SovietFab/OpticSteel/SM_AKM_"):TEXT("/Game/Weapons/AKMIntegration/SovietFab/Attachments/SM_AKM_");
-    const FString MeshPath=FCString::Strcmp(Key,TEXT("tactical_suppressor"))==0?TacticalSuppressorAssets::MeshPath(TEXT("AKM"))
+    const FString MeshPath=MuzzleBrakeAssets::IsUpgradedKey(Key)?MuzzleBrakeAssets::MeshPathForFamily(TEXT("AKM"),Key)
+        :SuppressorAssets::IsUpgradedKey(Key)?SuppressorAssets::MeshPathForFamily(TEXT("AKM"),Key)
         :(AKMBlackFalcon::InstalledOn(Rifle)&&AKMBlackFalcon::IsRailGripKey(Key))?AKMBlackFalcon::GripMeshPath(Key)
-        :FCString::Strcmp(Key,TEXT("angled"))==0?TEXT("/Game/Weapons/ResonanceGrip20260913/MeshyIntegration/AKM/SM_ResonanceGrip")
+        :FCString::Strcmp(Key,TEXT("angled"))==0?TEXT("/Game/Weapons/ResonanceGrip_20261220/Meshes/SM_HRX8M_AKM")
         :(FString(Directory)+Key+(FCString::Strcmp(Key,TEXT("canted"))==0?TEXT("_CompactMount"):TEXT("")));
     auto* Mesh=LoadObject<UStaticMesh>(nullptr,*MeshPath);
     if(!Mesh){UE_LOG(LogTemp,Error,TEXT("AKM_ATTACHMENT missing %s"),Key);return Part;}

@@ -1,0 +1,61 @@
+{
+  "batch": "WeaponUpgradesCloseout_20261221",
+  "base_origin_main": "57568dfbb0649b2934bee1b2d40864437469b2c0",
+  "patches": [
+    {
+      "name": "FL01_Game_R3.patch",
+      "local_path": "F:/FPSGAMEData/ArtProduction/Flashlight_20261220/Game_R3/Release/FL01_Game_R3.patch",
+      "bytes": 17111,
+      "sha256": "957e92201683678dda656e7852ee61e9d09999b28f4821edc6f5514a4167bc20"
+    },
+    {
+      "name": "MuzzleBrakes_Game_R3.patch",
+      "local_path": "F:/FPSGAMEData/ArtProduction/MuzzleBrakes_20261220/Game_R3/Release/MuzzleBrakes_Game_R3.patch",
+      "bytes": 808847,
+      "sha256": "1fea658518e2642f8567ca47b180029c77cdf5dfe3a45eaedeadb0ba0d66867c"
+    },
+    {
+      "name": "Suppressors_Game_R3.patch",
+      "local_path": "F:/FPSGAMEData/ArtProduction/Suppressors_20261220/Game_R3/Release/Suppressors_Game_R3.patch",
+      "bytes": 903158,
+      "sha256": "2dd40528c182cbf9ab6ed99b5f43a20884e7168800ca1a8264ecd3f795770ebf"
+    },
+    {
+      "name": "CantedGrip_Game_R3.patch",
+      "local_path": "F:/FPSGAMEData/ArtProduction/CantedGrip_20261220/Game_R3/Release/CantedGrip_Game_R3.patch",
+      "bytes": 153024,
+      "sha256": "5e91e80374cadea72362b0e992f2727249c2dc579f23de55cd7f69ddc0dfd6f5"
+    },
+    {
+      "name": "RD01_VG_Game_R3.patch",
+      "local_path": "F:/FPSGAMEData/ArtProduction/PanoramicRedDot_20261220/Game_R3/Release/RD01_VG_Game_R3.patch",
+      "bytes": 174194,
+      "sha256": "f804b80fd217b967b7b1b7b1db989d84ad626bfce189c6a73f0f9d1c23151592"
+    },
+    {
+      "name": "HRX8M_Game_R3.patch",
+      "local_path": "F:/FPSGAMEData/ArtProduction/ResonanceGrip_20261220/Game_R3/Release/HRX8M_Game_R3.patch",
+      "bytes": 164668,
+      "sha256": "e36e3c6d71a6818b42ea5d2812e76e52a885756bb27512fc3213a708e9b54d8a"
+    },
+    {
+      "name": "PRX7H_Game_R3.patch",
+      "local_path": "F:/FPSGAMEData/ArtProduction/PrismHandstop_20261220/Game_R3/Release/PRX7H_Game_R3.patch",
+      "bytes": 888786,
+      "sha256": "79d7c78d5bd32d3d184a78ba37927a374765af170ef5ba518871a919cd89f781"
+    }
+  ],
+  "local_host_only_files_excluded_to_prevent_concurrent_leak": [
+    "Source/FPSGAME/Characters/FPSPlayerBodyGunEffects.cpp (3 lines in FittedGunReports::Find for M249/PKM/LMG201)",
+    "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp (bDSPrimary logical hidden-section fallback + PKM/LMG201 factory slots)",
+    "Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp (LMG201 16-slot IncomingFeed mask alignment)",
+    "Source/FPSGAME/Weapons/LongGunAudio.cpp (M249 MW19 CODMod fire & suppressed bank resolution)",
+    "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp (new attachment & M249 audio preload entries)",
+    "Source/FPSGAME/FPSGAMECharacter.cpp / FPSGAMECharacterFiring.cpp / FPSGAMECharacterProfile.cpp / FPSGAMECharacterWeaponState.cpp (VEX-30M component & firing wiring, QBZ-191 sprint-after-fire & hip spread)",
+    "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp / ColdSteelPlayerHitSettlement.cpp / ColdSteelPlayerState.h (VEX-30M client->server launch validation)",
+    "Source/FPSGAME/Monsters/FPSCombatHealthComponent.cpp (VEX-30M HandleOwnerDeath)",
+    "Source/FPSGAME/Weapons/FPSBallisticsComponent.cpp / PistolDualWieldCombat.cpp / GunsmithSystem.cpp (VEX-30M crit feedback, hip_spread_mult)",
+    "Source/FPSGAME/UI/ColdSteelAmmoReadout.cpp / ColdSteelIconResources.cpp / ColdSteelWeaponIcons.cpp / ColdSteelWeaponIconCatalogCommandlet.cpp (VEX HUD badge & attachment icon catalog)"
+  ],
+  "note": "All items above are compiled and verified in local D:/FPS3D/FPSGAME (UnrealEditor-FPSGAME.dll BUILD_EXIT=0 STALE=0), omitted from direct file overwrite onto origin/main because their local files contain concurrent unpublished session refactors."
+}

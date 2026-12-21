@@ -1,5 +1,7 @@
 #pragma once
 #include "A762WeaponAssets.h"
+#include "MuzzleBrakeAssets.h"
+#include "SuppressorAssets.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 
@@ -8,6 +10,8 @@ namespace A762Attachments
 {
 inline FString MeshPath(const FString& Key)
 {
+    if(MuzzleBrakeAssets::IsUpgradedKey(Key))return MuzzleBrakeAssets::MeshPathForFamily(TEXT("Rifle"),Key);
+    if(SuppressorAssets::IsUpgradedKey(Key))return SuppressorAssets::MeshPathForFamily(TEXT("Rifle"),Key);
     return TEXT("/Game/Weapons/A762/Accessories05/Meshes/SM_A762_")+Key;
 }
 inline FString AnimationPath(const TCHAR* Family,const TCHAR* Clip)

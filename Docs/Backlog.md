@@ -1,5 +1,7 @@
 # 待办事项（未做清单）
 
+## 武器 · QJB-201 轻机枪（`ue_lmg201`）精修与枪口补齐（2026-12-21 暂停，待续）
+- [ ] **QJB-201（`LMG201Upgrade_20261221`）外观与细节二次精修**：当前 R2（`94→16` 槽、全 4 LOD、12 张 4K PBR 贴图及雕塑后托/握把）已入库 UE 5.8 并通过 D3D12 离屏校验，但用户反馈整体观感仍偏粗糙；后续恢复时优先从高精拓扑、真实 QJB-201 机匣/护木/导气箍/后托细节雕刻（告别基础几何拼接感）及 4K 写实材质微纹理入手整体拔高，同时按需补齐本轮为 PKM/M249 适配的通用枪口（`NT4-S` / `KESTREL-9K` / `VEX-30M Heavy` / `M7-3B` / `KRS-42`）。现用源与一键回退见 [LMG201Upgrade_20261221](Tools/Weapons/LMG201Upgrade_20261221/README.md) · [改前 SHA-256 备份](F:/FPSGAMEData/ArtProduction/LMG201Upgrade_20261221/Backup_BeforeReplace/)。
 ## 白崖深窟 · 蓝晶矿冢（2026-12-12 暂停）
 
 - [ ] **蓝晶矿冢 `BlueCrystalMineTomb`** 暂停在无头版 V2 概念设计。保留晶化手脚、工装躯干、腰灯、整片软足与双触手，不使用矿工头部或头盔。待用户明确恢复后再进行建模、绑骨、喷吐与触手攻击及 UE 接入。尚未进入游戏。[主图](F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/BlueCrystalMineTomb/ConceptV2_20261212/BlueCrystalMineTomb_Hero_V2.png) · [三视图](F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/BlueCrystalMineTomb/ConceptV2_20261212/BlueCrystalMineTomb_3View_V2.png) · [攻击图](F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/BlueCrystalMineTomb/ConceptV2_20261212/BlueCrystalMineTomb_Attacks_V2.png)

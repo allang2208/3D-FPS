@@ -1,4 +1,6 @@
 #include "Saiga12KAttachments.h"
+#include "MuzzleBrakeAssets.h"
+#include "SuppressorAssets.h"
 #include "QBZ191HeatComponent.h"
 #include "M24Attachments.h"
 #include "M249WeaponAssets.h"
@@ -24,7 +26,6 @@
 #include "ASH12Eclipse.h"
 #include "M16WeaponAssets.h"
 #include "M16AstralOrrery.h"
-#include "RifleSuppressedAudioAssets.h"
 #include "QBZ191Attachments.h"
 #include "TacticalSuppressorAssets.h"
 #include "DanWesson715FittedParts.h"
@@ -46,14 +47,13 @@
 #include "Rendering/SkeletalMeshRenderData.h"
 #include "Camera/CameraComponent.h"
 #include "Sound/SoundBase.h"
+#include "LongGunAudio.h"
 
 bool AFPSGAMECharacter::IsMuzzleSuppressed() const
 {
-    if((IsHK416Weapon() && bHK416SilentHunterInstalled) || HK416SilentHunter::InstalledOn(AKMViewmodel))
-        return true;
-    if(MuzzleVariant==SniperSuppressorAssets::Zhiming)
-        return SniperSuppressorAssets::SupportsZhiming(ActiveInventoryWeaponDefinition);
-    return (IsM24Weapon()&&MuzzleVariant==TEXT("m24_factory_suppressor"))||MuzzleVariant==TEXT("true")||MuzzleVariant==TEXT("tactical_suppressor")||MuzzleVariant==TEXT("multi_caliber_suppressor")||((ActiveInventoryWeaponDefinition==TEXT("ue_svd")||ActiveInventoryWeaponDefinition==TEXT("ue_svch"))&&MuzzleVariant==TEXT("sniper_heavy_suppressor"))||(bUseASH12&&MuzzleVariant==TEXT("ash12_tactical_suppressor"))||(IsRSH12Weapon()&&MuzzleVariant==TEXT("rsh12_heavy_suppressor"))||((IsSuper90Weapon()||IsSaiga12KWeapon())&&MuzzleVariant==TEXT("shotgun_suppressor"));
+    const bool Integrated=(IsHK416Weapon() && bHK416SilentHunterInstalled) || HK416SilentHunter::InstalledOn(AKMViewmodel);
+    return (IsRSH12Weapon() && MuzzleVariant==TEXT("rsh12_heavy_suppressor")) ||
+        LongGunAudio::IsSuppressed(ActiveInventoryWeaponDefinition,MuzzleVariant,Integrated);
 }
 
 namespace
@@ -97,7 +97,7 @@ void AFPSGAMECharacter::SetGunsmithMuzzle(const FString& Variant)
         if(QBZ191Argent::On(AKMViewmodel) && MuzzleAttachment && !MuzzleVariant.IsEmpty() && MuzzleAttachment->GetStaticMesh())
             MuzzleAttachment->AddRelativeLocation(FVector(0,QBZ191Argent::DisplayOffset(Variant),0));
         QBZ191Obsidian::SetTrim(AKMViewmodel,Showing&&(Variant==TEXT("true")||Variant==TEXT("titanium_brake")||
-            Variant==TEXT("tactical_suppressor")||Variant==CommonHK416Parts::Suppressor));
+            Variant==TEXT("tactical_suppressor")||Variant==SuppressorAssets::VexHeavyId||Variant==CommonHK416Parts::Suppressor));
     }
 
     FVector SeatWorld;
@@ -116,7 +116,7 @@ void AFPSGAMECharacter::SetGunsmithMuzzle(const FString& Variant)
     {
         double RearY;
         if (MuzzleVariant == TEXT("true")) RearY = 57.2;
-        else if (MuzzleVariant == TEXT("tactical_suppressor")) RearY = 57.3;
+        else if (MuzzleVariant == TEXT("tactical_suppressor") || MuzzleVariant == SuppressorAssets::VexHeavyId) RearY = 57.3;
         else if (MuzzleVariant == TEXT("brake")) RearY = 56.7;
         else if (MuzzleVariant == TEXT("titanium_brake")) RearY = 57.5;
         else return;
@@ -133,24 +133,27 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
     if(IsM24Weapon())
     {
         const bool Zhiming=Variant==SniperSuppressorAssets::Zhiming;
-        const bool Enabled=bInventoryWeaponReady&&(Variant==M24Attachments::Suppressor||Zhiming);
+        const bool bM24Brake=MuzzleBrakeAssets::IsUpgradedKey(Variant);
+        const bool bM24Sup=SuppressorAssets::IsUpgradedKey(Variant);
+        const bool Enabled=bInventoryWeaponReady&&(Variant==M24Attachments::Suppressor||Zhiming||bM24Brake||bM24Sup);
         MuzzleAttachment=M24Attachments::Configure(this,AKMViewmodel,MuzzleAttachment,Variant,Enabled);
         MuzzleVariant=Enabled?Variant:FString();
         if(MuzzleAttachment&&MuzzleAttachment->GetStaticMesh())
         {
             if(const auto* Tip=MuzzleAttachment->GetStaticMesh()->FindSocket(TEXT("Muzzle")))MuzzleLocalTip=Tip->RelativeLocation;
-            MuzzleLocalAxis=Zhiming?FVector::ForwardVector:FVector(0,-1,0);
+            MuzzleLocalAxis=(Zhiming||bM24Brake||bM24Sup)?FVector::ForwardVector:FVector(0,-1,0);
         }
         return;
     }
     if(IsSaiga12KWeapon())
     {
-        SuppressedFireSound=LoadObject<USoundBase>(nullptr,ShotgunSuppressorAssets::SoundPath);
         const bool Enabled=bInventoryWeaponReady&&Saiga12KAttachments::SupportsMuzzle(Variant);
         const FTransform Mount(FRotator(0,90,0),Saiga12KWeaponAssets::Muzzle,FVector(.01f));
         MuzzleAttachment=Saiga12KAttachments::Configure(this,AKMViewmodel,MuzzleAttachment,Variant,Enabled,Mount);
         if(!Enabled||!MuzzleAttachment||!MuzzleAttachment->IsVisible()){MuzzleVariant.Reset();return;}
-        MuzzleLocalTip=FVector(Variant==ShotgunDuckbillAssets::Part?ShotgunDuckbillAssets::TipCM:
+        MuzzleLocalTip=FVector(MuzzleBrakeAssets::IsUpgradedKey(Variant)?MuzzleBrakeAssets::TipLengthCM(TEXT("ue_saiga12k"),Variant):
+            SuppressorAssets::IsUpgradedKey(Variant)?SuppressorAssets::TipLengthCM(TEXT("ue_saiga12k"),Variant):
+            Variant==ShotgunDuckbillAssets::Part?ShotgunDuckbillAssets::TipCM:
             Variant==ShotgunSuppressorAssets::Part?ShotgunSuppressorAssets::TipCM:
             Variant==ShotgunBirdcageAssets::Part?ShotgunBirdcageAssets::TipCM:ShotgunChokeAssets::TipCM,0,0);
         if(const auto* Tip=MuzzleAttachment->GetStaticMesh()->FindSocket(TEXT("Muzzle")))MuzzleLocalTip=Tip->RelativeLocation;
@@ -158,7 +161,6 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
     }
     if(IsSuper90Weapon())
     {
-        SuppressedFireSound=LoadObject<USoundBase>(nullptr,ShotgunSuppressorAssets::SoundPath);
         const bool Birdcage=Variant==ShotgunBirdcageAssets::Part;
         const bool Suppressor=Variant==ShotgunSuppressorAssets::Part;
         const bool Duckbill=Variant==ShotgunDuckbillAssets::Part;
@@ -182,6 +184,9 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
             MuzzleAttachment->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             MuzzleAttachment->SetCastShadow(false);
             MuzzleAttachment->bReceivesDecals=false;
+            MuzzleAttachment->SetVisibleInRayTracing(false);
+            MuzzleAttachment->SetAffectDistanceFieldLighting(false);
+            MuzzleAttachment->SetAffectDynamicIndirectLighting(false);
             MuzzleAttachment->RegisterComponent();
         }
         MuzzleAttachment->EmptyOverrideMaterials();
@@ -205,13 +210,8 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
         MuzzleVariant=Variant;
         return;
     }
-    // M16 owns both its one-shot and four-voice bank. Bind before shared
-    // suppressor early returns so attachment refresh cannot retain another gun.
-    if (bUseM16)
-        SuppressedFireSound=LoadObject<USoundBase>(nullptr,*M16WeaponAssets::SuppressedSoundPath());
-    // Also cover the common suppressor's already-mounted early return.
-    if (const TCHAR* Bank = RifleSuppressedAudioAssets::Bank(ActiveInventoryWeaponDefinition))
-        SuppressedFireSound = LoadObject<USoundBase>(nullptr, *RifleSuppressedAudioAssets::SoundPath(Bank));
+    // Both long-gun banks are bound at equip. Changing the muzzle selects a bank,
+    // never a replacement sample from another receiver.
     if(Variant==SniperSuppressorAssets::Part||Variant==SniperSuppressorAssets::Zhiming)
     {
         if(!SniperSuppressorAssets::Supports(ActiveInventoryWeaponDefinition)||!bInventoryWeaponReady)
@@ -225,6 +225,7 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
             MuzzleAttachment->SetupAttachment(AKMViewmodel,TEXT("WPN_root"));
             MuzzleAttachment->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             MuzzleAttachment->SetCastShadow(false);MuzzleAttachment->bReceivesDecals=false;
+            MuzzleAttachment->SetVisibleInRayTracing(false);MuzzleAttachment->SetAffectDistanceFieldLighting(false);MuzzleAttachment->SetAffectDynamicIndirectLighting(false);
             MuzzleAttachment->RegisterComponent();
         }
         MuzzleAttachment->EmptyOverrideMaterials();MuzzleAttachment->SetStaticMesh(Part);
@@ -243,7 +244,6 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
         MuzzleLocalTip=Zhiming?FVector::ZeroVector:FVector(SniperSuppressorAssets::TipCM,0,0);
         if(const auto* Tip=Part->FindSocket(TEXT("Muzzle")))MuzzleLocalTip=Tip->RelativeLocation;
         MuzzleVariant=Variant;
-        if(!SuppressedFireSound)SuppressedFireSound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Weapons/M4MuzzlesV1/S_M4_Suppressed"));
         return;
     }
     if (IsRSH12Weapon())
@@ -266,6 +266,9 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
             MuzzleAttachment->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             MuzzleAttachment->SetCastShadow(false);
             MuzzleAttachment->bReceivesDecals = false;
+            MuzzleAttachment->SetVisibleInRayTracing(false);
+            MuzzleAttachment->SetAffectDistanceFieldLighting(false);
+            MuzzleAttachment->SetAffectDynamicIndirectLighting(false);
             MuzzleAttachment->RegisterComponent();
         }
         MuzzleAttachment->EmptyOverrideMaterials();
@@ -312,13 +315,12 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
             MuzzleLocalAxis = (Guide->RelativeLocation - Tip->RelativeLocation).GetSafeNormal();
         }
         MuzzleVariant = Variant;
-        if (!SuppressedFireSound) SuppressedFireSound = LoadObject<USoundBase>(nullptr, TEXT("/Game/Weapons/M4MuzzlesV1/S_M4_Suppressed"));
         return;
     }
     if (IsHK416Weapon())
     {
         const bool bSilentHunter=(AKMViewmodel && AKMViewmodel->GetSkeletalMeshAsset())?HK416SilentHunter::InstalledOn(AKMViewmodel):bHK416SilentHunterInstalled;
-        const bool Enabled=!bSilentHunter&&bInventoryWeaponReady&&(Variant==TEXT("true")||Variant==TEXT("tactical_suppressor")||Variant==TEXT("brake"));
+        const bool Enabled=!bSilentHunter&&bInventoryWeaponReady&&(Variant==TEXT("true")||Variant==TEXT("tactical_suppressor")||Variant==SuppressorAssets::VexHeavyId||Variant==TEXT("brake")||Variant==TEXT("titanium_brake"));
         MuzzleAttachment=HK416Attachments::Configure(this,AKMViewmodel,MuzzleAttachment,Variant==TEXT("true")?TEXT("suppressor"):Variant,Enabled);
         HK416Attachments::FactorySections(AKMViewmodel,TEXT("FactoryMuzzle"),!Enabled);
         MuzzleVariant=Enabled?Variant:FString();
@@ -328,7 +330,6 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
             const auto* Guide=MuzzleAttachment->GetStaticMesh()->FindSocket(TEXT("AimGuide"));
             if (Tip&&Guide) { MuzzleLocalTip=Tip->RelativeLocation;MuzzleLocalAxis=(Guide->RelativeLocation-Tip->RelativeLocation).GetSafeNormal(); }
         }
-        if (!SuppressedFireSound) SuppressedFireSound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Weapons/M4MuzzlesV1/S_M4_Suppressed"));
         return;
     }
 
@@ -344,10 +345,12 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
     if (bUseM1911) { SetM1911Muzzle(Variant); return; }
     const bool bASH12Tactical = bUseASH12 && Variant == TEXT("ash12_tactical_suppressor");
     const bool bASH12Brake = bUseASH12 && Variant == TEXT("ash12_tactical_brake");
-    const bool Valid=(bUseQBZ191&&(Variant==QBZ191Obsidian::Crown||Variant==QBZ191Argent::Crown))||bASH12Tactical||bASH12Brake||Variant==TEXT("true")||Variant==TEXT("tactical_suppressor")||Variant==TEXT("brake")||Variant==TEXT("titanium_brake");
     const bool bPKM=PKMLowpolyWeaponAssets::Matches(AKMViewmodel);
     const bool bSVD=SVDWeaponAssets::Matches(AKMViewmodel);
-    if (bSVD || A762WeaponAssets::Matches(AKMViewmodel) || bPKM || LMG201WeaponAssets::Matches(AKMViewmodel))
+    const bool bLMG201=LMG201WeaponAssets::Matches(AKMViewmodel);
+    const bool bVexSupported=!bLMG201&&SuppressorAssets::IsVexHeavy(Variant);
+    const bool Valid=(bUseQBZ191&&(Variant==QBZ191Obsidian::Crown||Variant==QBZ191Argent::Crown))||bASH12Tactical||bASH12Brake||bVexSupported||Variant==TEXT("true")||Variant==TEXT("tactical_suppressor")||Variant==TEXT("brake")||Variant==TEXT("titanium_brake");
+    if (bSVD || A762WeaponAssets::Matches(AKMViewmodel) || bPKM || bLMG201)
     {
         const bool Enabled=Valid&&bInventoryWeaponReady;
         if (Enabled)
@@ -358,13 +361,16 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
             if (!MuzzleAttachment)
             {
                 MuzzleAttachment=NewObject<UStaticMeshComponent>(this,TEXT("A762Muzzle"));MuzzleAttachment->SetupAttachment(AKMViewmodel,TEXT("WPN_root"));
-                MuzzleAttachment->SetCollisionEnabled(ECollisionEnabled::NoCollision);MuzzleAttachment->SetCastShadow(false);MuzzleAttachment->RegisterComponent();
+                MuzzleAttachment->SetCollisionEnabled(ECollisionEnabled::NoCollision);MuzzleAttachment->SetCastShadow(false);MuzzleAttachment->bReceivesDecals=false;
+                MuzzleAttachment->SetVisibleInRayTracing(false);MuzzleAttachment->SetAffectDistanceFieldLighting(false);MuzzleAttachment->SetAffectDynamicIndirectLighting(false);
+                MuzzleAttachment->RegisterComponent();
             }
             MuzzleAttachment->EmptyOverrideMaterials();MuzzleAttachment->SetStaticMesh(Part);
             // Authored generic muzzle contract: local -Y points to the outlet.
             MuzzleLocalAxis=-FVector::RightVector;
-            const double Length=Key==TEXT("tactical_suppressor")?18.68658:Key==TEXT("suppressor")?18.6:Key==TEXT("brake")?6.8:7.25;
+            const double Length=Key==SuppressorAssets::VexHeavyId?20.0:Key==TEXT("tactical_suppressor")?18.62:Key==TEXT("suppressor")?18.6:Key==TEXT("brake")?6.8:7.25;
             MuzzleLocalTip=MuzzleLocalAxis*Length;
+            if(const auto* Tip=Part->FindSocket(TEXT("Muzzle")))MuzzleLocalTip=Tip->RelativeLocation;
             MuzzleAttachment->SetRelativeTransform(FTransform(FQuat(FVector::UpVector,PI),bSVD?SVDAttachments::MuzzleMount:bPKM?PKMAttachments::MuzzleMount:LMG201WeaponAssets::Matches(AKMViewmodel)?LMG201WeaponAssets::MuzzleMount:A762WeaponAssets::MuzzleMount,FVector(.01f)));
         }
         if(bSVD)SVDAttachments::FactorySections(AKMViewmodel,TEXT("FactoryMuzzle"),!Enabled);
@@ -375,8 +381,6 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
                 const int32 M=Render->LODRenderData[L].RenderSections[S].MaterialIndex;
                 if ((LMG201WeaponAssets::Matches(AKMViewmodel)&&Rifle->GetMaterials()[M].MaterialSlotName.ToString().StartsWith(TEXT("M_LMG201_FactoryMuzzle"))) || Rifle->GetMaterials()[M].MaterialSlotName==TEXT("M_A762_Flash_Hider") || (bPKM&&Rifle->GetMaterials()[M].MaterialSlotName.ToString().Contains(TEXT("__FactoryMuzzle")))) AKMViewmodel->ShowMaterialSection(M,S,!Enabled,L);
             }
-        if (!bSVD && !A762WeaponAssets::Matches(AKMViewmodel))
-            SuppressedFireSound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Weapons/M4MuzzlesV1/S_M4_Suppressed"));
         return;
     }
     if(bUseQBZ191){
@@ -394,7 +398,6 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
                 const int32 M=Render->LODRenderData[L].RenderSections[S].MaterialIndex;
                 if(Rifle->GetMaterials().IsValidIndex(M)&&Rifle->GetMaterials()[M].MaterialSlotName.ToString().Contains(TEXT("Flash_Hider")))AKMViewmodel->ShowMaterialSection(M,S,!Enabled,L);
             }
-        if(!SuppressedFireSound)SuppressedFireSound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Weapons/M4MuzzlesV1/S_M4_Suppressed"));
         return;
     }
     if(AKMSoviet::Matches(AKMViewmodel)){
@@ -409,21 +412,28 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
     if(!Desired.IsEmpty())
     {
         const FString Key=Desired==TEXT("true")?TEXT("suppressor"):Desired;
+        const bool bASH12UpgradedBrake=bUseASH12&&MuzzleBrakeAssets::IsUpgradedKey(Key);
+        const bool bASH12UpgradedSup=bUseASH12&&SuppressorAssets::IsUpgradedKey(Key);
         const FString Path=bUseM16?M16Attachments::MeshPath(Key):bASH12Tactical?ASH12WeaponAssets::TacticalSuppressorMeshPath:
             bASH12Brake?ASH12WeaponAssets::TacticalBrakeMeshPath:
+            bASH12UpgradedBrake?MuzzleBrakeAssets::MeshPathForFamily(TEXT("ASH12"),Key):
+            bASH12UpgradedSup?SuppressorAssets::MeshPathForFamily(TEXT("ASH12"),Key):
+            MuzzleBrakeAssets::IsUpgradedKey(Key)?MuzzleBrakeAssets::MeshPathForFamily(TEXT("Rifle"),Key):
+            SuppressorAssets::IsUpgradedKey(Key)?SuppressorAssets::MeshPathForFamily(TEXT("Rifle"),Key):
             Key==TEXT("tactical_suppressor")?TacticalSuppressorAssets::MeshPath(TEXT("M4")):TEXT("/Game/Weapons/M4MuzzlesV1/SM_M4_")+Key;
         auto* MuzzleMesh=LoadObject<UStaticMesh>(nullptr,*Path);if(!MuzzleMesh){UE_LOG(LogTemp,Error,TEXT("MUZZLE: missing %s"),*Path);return;}
-        if(!MuzzleAttachment){MuzzleAttachment=NewObject<UStaticMeshComponent>(this,TEXT("M4MuzzleAttachment"));MuzzleAttachment->SetupAttachment(AKMViewmodel,TEXT("WPN_root"));MuzzleAttachment->SetCollisionEnabled(ECollisionEnabled::NoCollision);MuzzleAttachment->SetCastShadow(false);MuzzleAttachment->RegisterComponent();}
+        if(!MuzzleAttachment){MuzzleAttachment=NewObject<UStaticMeshComponent>(this,TEXT("M4MuzzleAttachment"));MuzzleAttachment->SetupAttachment(AKMViewmodel,TEXT("WPN_root"));MuzzleAttachment->SetCollisionEnabled(ECollisionEnabled::NoCollision);MuzzleAttachment->SetCastShadow(false);MuzzleAttachment->bReceivesDecals=false;MuzzleAttachment->SetVisibleInRayTracing(false);MuzzleAttachment->SetAffectDistanceFieldLighting(false);MuzzleAttachment->SetAffectDynamicIndirectLighting(false);MuzzleAttachment->RegisterComponent();}
         if(MuzzleAttachment->GetStaticMesh()!=MuzzleMesh)MuzzleAttachment->EmptyOverrideMaterials();
         MuzzleAttachment->SetStaticMesh(MuzzleMesh);
         const auto B=MuzzleMesh->GetBounds();int32 Axis=0;if(B.BoxExtent.Y>B.BoxExtent.X)Axis=1;if(B.BoxExtent.Z>B.BoxExtent[Axis])Axis=2;
         MuzzleLocalAxis=FVector::ZeroVector;MuzzleLocalAxis[Axis]=B.Origin[Axis]>=0?1.f:-1.f;
         MuzzleLocalTip=MuzzleLocalAxis*(FMath::Abs(B.Origin[Axis])+B.BoxExtent[Axis]);
-        if(bASH12Tactical||bASH12Brake)
+        if(bASH12Tactical||bASH12Brake||bASH12UpgradedBrake||bASH12UpgradedSup)
         {
             MuzzleLocalAxis=FVector::ForwardVector;
-            MuzzleLocalTip=FVector(bASH12Brake?ASH12WeaponAssets::TacticalBrakeLengthCM:ASH12WeaponAssets::TacticalSuppressorLengthCM,0.f,0.f);
+            MuzzleLocalTip=FVector(bASH12UpgradedBrake?MuzzleBrakeAssets::TipLengthCM(TEXT("ue_ash12"),Key):bASH12UpgradedSup?SuppressorAssets::TipLengthCM(TEXT("ue_ash12"),Key):bASH12Brake?ASH12WeaponAssets::TacticalBrakeLengthCM:ASH12WeaponAssets::TacticalSuppressorLengthCM,0.f,0.f);
         }
+        if(const auto* Tip=MuzzleMesh->FindSocket(TEXT("Muzzle")))MuzzleLocalTip=Tip->RelativeLocation;
         const auto& Ref=Rifle->GetRefSkeleton();
         auto Bone=[&](const TCHAR* Name){FTransform T=FTransform::Identity;for(int32 I=Ref.FindBoneIndex(Name);I!=INDEX_NONE;I=Ref.GetParentIndex(I))T=T*Ref.GetRefBonePose()[I];return T;};
         const auto Root=Bone(TEXT("WPN_root")),Rear=Bone(TEXT("WPN_RearSight")),Front=Bone(TEXT("WPN_FrontSight")),Muzzle=Bone(TEXT("WPN_SOCKET_Muzzle"));
@@ -441,7 +451,6 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
         const FVector MountLocation=bSVCH?Root.TransformPosition(SVCHWeaponAssets::MuzzlePoint):bUseM16?M16MuzzleBase:Muzzle.GetLocation()-Forward*BackOffset;
         const FTransform Mount(TargetFrame*SourceFrame.Inverse(),MountLocation,FVector::OneVector);
         MuzzleAttachment->SetRelativeTransform(Mount.GetRelativeTransform(Root));
-        if(!SuppressedFireSound)SuppressedFireSound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Weapons/M4MuzzlesV1/S_M4_Suppressed"));
     }
     MuzzleVariant=Desired;if(MuzzleAttachment)MuzzleAttachment->SetVisibility(!Desired.IsEmpty());
     if(const auto* Render=Rifle->GetResourceForRendering())for(int32 L=0;L<Render->LODRenderData.Num();++L)for(int32 S=0;S<Render->LODRenderData[L].RenderSections.Num();++S)
@@ -503,7 +512,8 @@ FTransform AFPSGAMECharacter::GetNativeMuzzleTransform(bool bVisual) const
         else Position=AKMViewmodel->GetSocketLocation(TEXT("WPN_SOCKET_Muzzle"));
         if(bUseM16)Forward=AKMViewmodel->GetSocketQuaternion(M16WeaponAssets::MuzzleMountBone).GetAxisY();
         else if(IsSaiga12KWeapon())Forward=AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformVectorNoScale(Saiga12KWeaponAssets::Front-Saiga12KWeaponAssets::Rear).GetSafeNormal();
-        else if(IsM24Weapon()||IsPistolWeapon()||IsTubeShotgunWeapon()||M249WeaponAssets::Matches(AKMViewmodel))Forward=(AKMViewmodel->GetSocketLocation(TEXT("WPN_FrontSight"))-AKMViewmodel->GetSocketLocation(TEXT("WPN_RearSight"))).GetSafeNormal();
+        else if(M249WeaponAssets::Matches(AKMViewmodel))Forward=AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformVectorNoScale(M249WeaponAssets::IronFrontSight-M249WeaponAssets::IronRearSight).GetSafeNormal();
+        else if(IsM24Weapon()||IsPistolWeapon()||IsTubeShotgunWeapon())Forward=(AKMViewmodel->GetSocketLocation(TEXT("WPN_FrontSight"))-AKMViewmodel->GetSocketLocation(TEXT("WPN_RearSight"))).GetSafeNormal();
         else if(SVCHWeaponAssets::Matches(AKMViewmodel))Forward=AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformVectorNoScale(SVCHWeaponAssets::FrontSight-SVCHWeaponAssets::RearSight).GetSafeNormal();
         else
         {
@@ -526,7 +536,7 @@ FTransform AFPSGAMECharacter::GetNativeMuzzleTransform(bool bVisual) const
                 Forward=Axis.GetSafeNormal();
             }
         }
-        if(HK416SilentHunter::InstalledOn(AKMViewmodel))
+        else if(HK416SilentHunter::InstalledOn(AKMViewmodel))
             Position+=Forward*HK416SilentHunter::MuzzleForwardOffsetCM;
         else if(HK416HeavyHydraulic::InstalledOn(AKMViewmodel))
             Position+=Forward*HK416HeavyHydraulic::MuzzleForwardOffsetCM;

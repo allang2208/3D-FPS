@@ -1,5 +1,7 @@
 #pragma once
 #include "SVDWeaponAssets.h"
+#include "MuzzleBrakeAssets.h"
+#include "SuppressorAssets.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Rendering/SkeletalMeshRenderData.h"
@@ -10,6 +12,8 @@ inline constexpr const TCHAR* Root=TEXT("/Game/Weapons/SVDDragunov20260922/Acces
 inline constexpr const TCHAR* WetMaterialsPath=TEXT("/Game/Weapons/SVDDragunov20260922/Accessories20260923/DA_SVD_AttachmentWetMaterials");
 inline FString MeshPath(const FString& Key)
 {
+    if(MuzzleBrakeAssets::IsUpgradedKey(Key))return MuzzleBrakeAssets::MeshPathForFamily(TEXT("Rifle"),Key);
+    if(SuppressorAssets::IsUpgradedKey(Key))return SuppressorAssets::MeshPathForFamily(TEXT("Rifle"),Key);
     if(Key==TEXT("ext_mag"))return TEXT("/Game/Weapons/SVDDragunov20260922/ExtendedMagazine20260927/SM_SVD_ext_mag");
     const bool Stock=Key==TEXT("skeleton")||Key==TEXT("core_stock")||Key==TEXT("qr_performance")||Key==TEXT("tactical_telescopic");
     const TCHAR* Folder=Stock?TEXT("/Game/Weapons/SVDDragunov20260922/StockAdapter20260923"):Root;

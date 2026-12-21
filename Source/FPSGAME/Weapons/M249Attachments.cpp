@@ -5,7 +5,6 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshSocket.h"
 #include "Rendering/SkeletalMeshRenderData.h"
-#include "Sound/SoundBase.h"
 
 void M249Attachments::FactorySection(USkeletalMeshComponent* Host,FName Slot,bool Visible)
 {
@@ -29,6 +28,7 @@ UStaticMeshComponent* M249Attachments::Configure(AActor* Owner,USkeletalMeshComp
     if(Part->GetStaticMesh()!=Asset)Part->EmptyOverrideMaterials();
     Part->SetStaticMesh(Asset);Part->SetRelativeTransform(FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01)));
     Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetCastShadow(false);Part->bReceivesDecals=false;
+    Part->SetVisibleInRayTracing(false);Part->SetAffectDistanceFieldLighting(false);Part->SetAffectDynamicIndirectLighting(false);
     Part->SetOnlyOwnerSee(Host->bOnlyOwnerSee);Part->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);
     Part->SetVisibility(Host->IsVisible());Part->SetHiddenInGame(Host->bHiddenInGame);
     return Part;
@@ -45,6 +45,5 @@ void AFPSGAMECharacter::SetM249Muzzle(const FString& Variant)
         const UStaticMesh* FittedMuzzleMesh=MuzzleAttachment->GetStaticMesh();
         const auto* Tip=FittedMuzzleMesh->FindSocket(TEXT("Muzzle"));const auto* Guide=FittedMuzzleMesh->FindSocket(TEXT("AimGuide"));
         if(Tip&&Guide){MuzzleLocalTip=Tip->RelativeLocation;MuzzleLocalAxis=(Guide->RelativeLocation-Tip->RelativeLocation).GetSafeNormal();}
-        if(IsMuzzleSuppressed())SuppressedFireSound=LoadObject<USoundBase>(nullptr,M249Attachments::SuppressedSound);
     }
 }
