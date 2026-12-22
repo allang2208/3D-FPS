@@ -13,5 +13,6 @@ struct FColdSteelPreparedHit
     float Damage=0.f;
     FColdSteelSkillShot Shot;
     FColdSteelItem Item;
+    bool bGunContact=false,bWardBlocked=false;
     bool bHasItem=false,bFiredRound=false,NewMasteryTarget=false,MasteryEligible=false;
 };

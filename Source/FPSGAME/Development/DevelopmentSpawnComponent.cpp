@@ -64,6 +64,8 @@ UDevelopmentSpawnComponent::UDevelopmentSpawnComponent()
     Add(TEXT("RootseerLord"), TEXT("魔眼菌丝树精（首领）"), TEXT("/Script/FPSGAME.RootseerLordMonster"), 85.f);
     Add(TEXT("LanternHusk"), TEXT("提灯畸偶"), TEXT("/Script/FPSGAME.LanternHuskMonster"), 54.f);
     Add(TEXT("CandleHusk"), TEXT("持烛魔偶"), TEXT("/Script/FPSGAME.CandleHuskMonster"), 54.f);
+    Add(TEXT("BriarHood"), TEXT("枯枝兜帽（园艺剪）"), TEXT("/Script/FPSGAME.BriarHoodMonster"), 52.f);
+    Add(TEXT("DrownedNun"), TEXT("溺亡修女（领主）"), TEXT("/Script/FPSGAME.DrownedNunLord"), 52.f);
     Add(TEXT("ChainWatcher"), TEXT("提灯观者（首领）"), TEXT("/Script/FPSGAME.ChainWatcherMonster"), 68.f);
     Add(TEXT("EyelessWatcher"), TEXT("无眼观者（首领）"), TEXT("/Script/FPSGAME.EyelessWatcherMonster"), 68.f);
     Add(TEXT("AshenHornbearer"), TEXT("烬角圣鹿（领主）"), TEXT("/Script/FPSGAME.AshenHornbearerLord"), 85.f);
@@ -123,7 +125,7 @@ void UDevelopmentSpawnComponent::OnRegister()
     if (!GetWorld() || !GetWorld()->IsGameWorld()) return;
 
     // Older serialized controllers may predate newer lords & rebuilt monsters. Keep other local entries intact.
-    for (const FName Id : {FName(TEXT("ChestSerpent")), FName(TEXT("ShadowWidow")), FName(TEXT("AshenHornbearer")), FName(TEXT("ForestWolf"))})
+    for (const FName Id : {FName(TEXT("ChestSerpent")), FName(TEXT("ShadowWidow")), FName(TEXT("AshenHornbearer")), FName(TEXT("ForestWolf")), FName(TEXT("BriarHood")), FName(TEXT("DrownedNun"))})
     {
         const auto Matches = [Id](const FDevelopmentMonsterEntry& Item){ return Item.Id == Id; };
         const auto* Native = GetDefault<UDevelopmentSpawnComponent>()->Monsters.FindByPredicate(Matches);

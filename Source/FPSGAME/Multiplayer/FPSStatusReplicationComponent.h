@@ -45,6 +45,7 @@ struct FFPSStatusNetState
     UPROPERTY() double WardTime=0.;
     UPROPERTY() double VulnerabilityTime=0.;
     UPROPERTY() double BleedTime=0.;
+    UPROPERTY() double BleedSampleAt=0.;
     UPROPERTY() double RuneVulnerabilityTime=0.;
     UPROPERTY() double MagicInspirationTime=0.;
     UPROPERTY() double RiposteTime=0.;
@@ -165,6 +166,8 @@ public:
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 private:
     UPROPERTY(ReplicatedUsing=OnRep_State) FFPSStatusNetState State;
+    double ObservedBleedSample=-1.;
+    double LocalBleedDeadline=0.;
     UFUNCTION() void OnRep_State();
     void ApplyState(bool bPublishDisplay);
     void CaptureAuthorityState();

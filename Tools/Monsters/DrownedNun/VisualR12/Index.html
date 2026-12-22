@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>溺亡修女 · 衣料与泉水 R12</title>
+<style>
+:root{color-scheme:dark;--c:#98dcd2;--dim:#afc1c5;--g:#e7c598;--line:#33484f}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at left top,#183139,#0c1519 64%);color:#e7edeb;font:15px/1.7 'Microsoft YaHei UI',sans-serif}main{max-width:1440px;margin:auto;padding:22px 4vw}header,footer,.tools{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}small{letter-spacing:2px;color:var(--g)}h1{font:31px/1.4 SimSun,serif;letter-spacing:3px;margin:2px 0 20px}section{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:24px}
+button,a{cursor:pointer;padding:7px 12px;font:inherit;background:#14262c;border:1px solid var(--line);border-radius:5px;color:var(--dim);text-decoration:none}button:hover,button.active,a:hover{color:var(--c);border-color:var(--c)}button.active{background:#1d4142}nav{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 20px}
+figure{margin:0;background:#0a1114;border:1px solid var(--line);border-radius:9px;overflow:hidden;position:relative}figure img{display:block;width:100%;height:min(77vh,1050px);object-fit:contain;cursor:zoom-in}figure.zoom{overflow:auto;height:min(77vh,1050px)}figure.zoom img{width:auto;height:auto;cursor:zoom-out}figcaption{position:absolute;top:12px;left:12px;background:#0a1114cc;padding:5px 12px;color:var(--c);border-radius:6px}h2{font-size:18px}p{color:var(--dim);margin:10px 0}hr{border:none;border-top:1px solid var(--line)}strong{color:var(--c);font-weight:500}footer{margin-top:16px;padding-top:12px;color:var(--dim);border-top:1px solid var(--line);font-size:13px}
+@media(max-width:840px){section{display:block}aside{margin-top:16px}figure img{height:60vh}main{padding:15px}}
+</style><main><header><div><small>沉陷圣泉迷苑　／　T3 领主　·　R12</small><h1>溺亡修女　衣料与泉水</h1></div><a id="open">打开原尺寸图片</a></header>
+<section><figure><img id="frame" alt="修女材质实拍"><figcaption></figcaption></figure>
+<aside><small>衣物与动作　·　LOD0</small><nav id="cloth"></nav><small>石盆与水形</small><nav id="flow"></nav><hr>
+<h2 id="heading"></h2><p id="notes"></p>
+<p><strong>衣料</strong>　三套材质均为双面，每套使用 4K 底色、法线、ORM、织物与水膜贴图。</p><p><strong>六块布料</strong>　内外裙、左右袖、披肩与头纱分别绑定。右袖的静止贴合最大偏差约 4.3 毫米，拖裙约 4.9 毫米。</p>
+<p><strong>水体</strong>　盆内沿用石像鬼喷泉的 Clearwater 光学模型，外部水面使用法线、流速和视角控制透光与高光。</p>
+</aside></section><footer>UE 5.8 · D3D12 · 固定姿势采样 离屏渲染。点击图片切换实际像素大小。方向键切换镜头。<span>独立布光，未运行 F6 或游戏关卡。<a href="After/materials.json">材质与姿势记录</a></span></footer></main>
+<script>
+const $=id=>document.getElementById(id)
+const views=[['Front','待机正面','重点看衣袖内侧、腰线与叠裙的完整性。'],['RightSleeve','右袖近景','对照原反馈位置，查看背面布料、袖口和卷边。'],['Move','移动','查看移步时袖尾、侧裙和披肩的衔接。'],['Lift','高举','双臂举起时观察腋下覆盖和头纱。'],['Back','背面','查看背纱鸢尾纹和裙摆边缘。'],['Hit','受击','检查双手收拢时肩袖连接和盆沿。'],['Stun','眩晕','身体偏转时观察前襟和腰带。'],['Push','击退','检查身体后倾时的腋下、袖里与侧裙。'],['Death','死亡','石盆脱手后的姿势，按死亡状态使用骨骼跟随。'],['Far','远距取景','从远处以窄视角取景，使用骨骼跟随。'],['NoSim','骨骼对照','与右袖近景采用相同姿态和机位，本镜头暂不混合布料模拟。'],['Held','盆内与溢流','观察液面、石盆边缘和手指前的细水流。'],['Drive','圣盏冲撞','急停时的水冠和分散水滴。'],['Sweep','弧潮横扫','横扫薄膜的边缘、透光和散滴。'],['Surge','三叠涌泉','连续隆起的泉面与高光。'],['Volley','圣泉连矢','第二发水弹离盆后的轮廓与水尾。']]
+let cur=0
+function show(i){cur=(i+views.length)%views.length;const [id,name,tip]=views[cur];$('frame').src='After/'+id+'.png';$('open').href=$('frame').src;document.querySelector('figcaption').textContent=name;$('heading').textContent=name;$('notes').textContent=tip;document.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('active',k===cur))}
+views.forEach(([id,name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>show(i);$(i<11?'cloth':'flow').append(b)})
+document.onkeydown=e=>{if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)}
+$('frame').onclick=()=>document.querySelector('figure').classList.toggle('zoom')
+show(0)
+</script></html>

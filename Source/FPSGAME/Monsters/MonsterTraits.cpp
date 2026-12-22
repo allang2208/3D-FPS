@@ -19,6 +19,8 @@
 #include "InfectedDogMonster.h"
 #include "LanternMinerZombie.h"
 #include "CandleHuskMonster.h"
+#include "BriarHoodMonster.h"
+#include "DrownedNunLord.h"
 #include "ChainWatcherMonster.h"
 #include "LanternHuskMonster.h"
 #include "MagicCrystalConstructBoss.h"
@@ -221,6 +223,11 @@ namespace
 		}
 
 		// ── 2. 非矿洞（城镇/野外/设施）僵尸类怪物（保留圣光既有兼容） ──
+		if (Cast<ABriarHoodMonster>(Target) || Cast<ADrownedNunLord>(Target))
+		{
+			OutTraits = EMonsterTrait::Humanoid;
+			return true;
+		}
 		if (Cast<ACandleHuskMonster>(Target))
 		{
 			OutTraits = EMonsterTrait::Construct | EMonsterTrait::Humanoid;

@@ -1,5 +1,6 @@
 #include "Weapons/QBZ191HeatComponent.h"
 #include "Monsters/ShadowPlate.h"
+#include "Monsters/DrownedNunShield.h"
 #include "Weapons/QBZ191VentComponent.h"
 #include "Weapons/HK416HeavyHydraulicComponent.h"
 #include "Weapons/HK416HeavyHydraulic.h"
@@ -3473,7 +3474,7 @@ void AFPSGAMECharacter::FireShot()
     const bool bAimHit = GetWorld()->LineTraceSingleByChannel(AimHit, TraceStart, TraceStart + PelletDirection * TraceDistance, ECC_Visibility, Params);
     const FVector AimTarget = bAimHit ? AimHit.ImpactPoint : TraceStart + PelletDirection * TraceDistance;
     // A muzzle beyond a wall must not damage targets through it, even if the camera can see them.
-    bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, TraceStart, Muzzle, ECC_Visibility, Params);
+    bool bHit = DNWard::Trace(GetWorld(),this,Hit, TraceStart, Muzzle, ECC_Visibility, Params);
     bLastShotMuzzleBlocked = bHit;
     if (!bHit)
     {
@@ -3485,7 +3486,7 @@ void AFPSGAMECharacter::FireShot()
         }
         else
         {
-            bHit=GetWorld()->LineTraceSingleByChannel(Hit,Muzzle,AimTarget+PelletDirection*2.f,ECC_Visibility,Params);
+            bHit=DNWard::Trace(GetWorld(),this,Hit,Muzzle,AimTarget+PelletDirection*2.f,ECC_Visibility,Params);
             if(!bBeamShot)WeaponFX->OnTracerSegment(Muzzle,bHit?Hit.ImpactPoint:AimTarget,ConvergenceParams.Enabled);
         }
     }
@@ -3508,8 +3509,10 @@ void AFPSGAMECharacter::FireShot()
         // Obstructed muzzles and instant rounds do not visit the flight component.
         // Use this exact segment for the plate normal, not the camera aim ray.
         const FVector ImpactDir=(Hit.TraceEnd-Hit.TraceStart).GetSafeNormal(UE_SMALL_NUMBER,PelletDirection);
+        if(DNWard::Stop(Hit,this,HitDamage,ImpactDir,Training))continue;
         if(ShadowPlate::Intercept(Hit,this,ImpactDir,HitDamage,ShadowPlate::EKind::Bullet,ProjectileSpeedCM))continue;
         const float Applied=ColdSteelSkills::ApplyHit(this,Hit,HitDamage,PelletDirection,Training,&DamageResult);
+        DNWard::Landed(Hit,this,Applied,Training);
         if(!HasAuthority()&&ShadowPlate::PredictStop(Hit))continue;
         NotifyConfirmedWeaponHit(Hit.GetActor(),Applied,&DamageResult,true);
         ColdSteelCombat::OnHit(Hit,this,Effects.Poison);
@@ -3517,13 +3520,15 @@ void AFPSGAMECharacter::FireShot()
             FHitResult NextHit=Hit;int32 Remaining=Effects.Piercing+ExtraPierce;
             while(Remaining-->0&&Cast<APawn>(NextHit.GetActor())){
                 Params.AddIgnoredActor(NextHit.GetActor());
-                if(!GetWorld()->LineTraceSingleByChannel(NextHit,Muzzle,TraceStart+PelletDirection*TraceDistance,ECC_Visibility,Params))break;
+                if(!DNWard::Trace(GetWorld(),this,NextHit,Muzzle,TraceStart+PelletDirection*TraceDistance,ECC_Visibility,Params))break;
                 const float NextDamage=ShotDamage*WeaponDamageFalloff::Multiplier(FVector::Distance(Muzzle,NextHit.ImpactPoint),EffectiveWeaponRangeCM);
                 if(NextHit.GetActor())
                 {
                     FWeaponDamageResult NextResult;
+                    if(DNWard::Stop(NextHit,this,NextDamage,PelletDirection,Training))break;
                     if(ShadowPlate::Intercept(NextHit,this,PelletDirection,NextDamage,ShadowPlate::EKind::Bullet,ProjectileSpeedCM))break;
                     const float NextApplied=ColdSteelSkills::ApplyHit(this,NextHit,NextDamage,PelletDirection,Training,&NextResult);
+                    DNWard::Landed(NextHit,this,NextApplied,Training);
                     if(!HasAuthority()&&ShadowPlate::PredictStop(NextHit))break;
                     NotifyConfirmedWeaponHit(NextHit.GetActor(),NextApplied,&NextResult,true);
                 }

@@ -164,6 +164,11 @@ void UFPSStatusReplicationComponent::CaptureAuthorityState()
         Next.CorrosionStacks=C->CorrosionStacks;
         Next.VulnerabilityStacks=C->VulnerabilityStacks;
         Next.BleedStacks=C->BleedStacks;
+        if(Next.BleedStacks>0)
+        {
+            const bool bChanged=Next.BleedStacks!=State.BleedStacks||FMath::Abs(Next.BleedTime-State.BleedTime)>.075;
+            Next.BleedSampleAt=bChanged?Now:State.BleedSampleAt;
+        }
         Next.BerserkStacks=C->BerserkStacks;
         Next.BerserkLimit=C->BerserkLimit;
         Next.WagerStacks=C->WagerStacks;
@@ -182,12 +187,19 @@ void UFPSStatusReplicationComponent::CaptureAuthorityState()
     if(const auto* Display=GetOwner()->FindComponentByClass<UStatusEffectsComponent>())
         for(const auto& R:Display->Records)
         {
-            const auto& V=R.View;if(!V.Persistent&&V.Battles<0&&R.End<=Now)continue;
+            const auto& V=R.View;
+            const bool bPendingBleedDrop=V.Type==TEXT("bleed")&&Next.BleedStacks>1;
+            if(!V.Persistent&&V.Battles<0&&R.End<=Now&&!bPendingBleedDrop)continue;
             auto& D=Next.Display.AddDefaulted_GetRef();D.Type=V.Type;D.End=Quantize(R.End);D.Duration=V.Duration;
             D.Stacks=V.Stacks;D.Battles=V.Battles;D.Persistent=V.Persistent;D.DurationText=V.DurationText;
             const auto Base=UStatusEffectsComponent::Definition(V.Type);
             if(V.Name!=Base.Name)D.Name=V.Name;if(V.Icon!=Base.Icon)D.Icon=V.Icon;if(V.Color!=Base.Color)D.Color=V.Color;
         }
+#if WITH_EDITOR
+    static const bool bBriarWire=FParse::Param(FCommandLine::Get(),TEXT("BriarWire"));
+    if(bBriarWire&&Next.BleedStacks!=State.BleedStacks)
+        UE_LOG(LogTemp,Display,TEXT("BH_TX pawn=%s time=%.4f count=%d end=%.4f"),*GetNameSafe(GetOwner()),Now,Next.BleedStacks,Next.BleedTime);
+#endif
     State=MoveTemp(Next);
 }
 void UFPSStatusReplicationComponent::OnRep_State()
@@ -211,7 +223,15 @@ void UFPSStatusReplicationComponent::ApplyState(bool bPublishDisplay)
         C->ShredTime=State.ShredTime>0.?FMath::Max(0.,State.ShredTime-Now):0.f;
         C->WardTime=State.WardTime>0.?FMath::Max(0.,State.WardTime-Now):0.f;
         C->VulnerabilityTime=State.VulnerabilityTime>0.?FMath::Max(0.,State.VulnerabilityTime-Now):0.f;
-        C->BleedTime=State.BleedTime>0.?FMath::Max(0.,State.BleedTime-Now):0.f;
+        if(ObservedBleedSample!=State.BleedSampleAt)
+        {
+            ObservedBleedSample=State.BleedSampleAt;
+            // A client still converging on server time must never display more time
+            // than the server reported at this stack change, nor hide a fresh stack.
+            const double Reference=Now>=State.BleedSampleAt&&Now<=State.BleedTime?Now:State.BleedSampleAt;
+            LocalBleedDeadline=LocalNow+FMath::Max(0.,State.BleedTime-Reference);
+        }
+        C->BleedTime=State.BleedStacks>0?FMath::Max(0.,LocalBleedDeadline-LocalNow):0.f;
         C->RuneVulnerabilityTime=State.RuneVulnerabilityTime>0.?FMath::Max(0.,State.RuneVulnerabilityTime-Now):0.f;
         C->MagicInspirationTime=State.MagicInspirationTime>0.?FMath::Max(0.,State.MagicInspirationTime-Now):0.f;
         C->RiposteTime=State.RiposteTime>0.?FMath::Max(0.,State.RiposteTime-Now):0.f;
@@ -306,6 +326,11 @@ void UFPSStatusReplicationComponent::ApplyState(bool bPublishDisplay)
         C->ChainStacks=State.ChainStacks;
         C->CorrosionStacks=State.CorrosionStacks;
         C->VulnerabilityStacks=State.VulnerabilityStacks;
+#if WITH_EDITOR
+        static const bool bBriarWire=FParse::Param(FCommandLine::Get(),TEXT("BriarWire"));
+        if(bBriarWire&&C->BleedStacks!=State.BleedStacks)
+            UE_LOG(LogTemp,Display,TEXT("BH_RX pawn=%s time=%.4f count=%d end=%.4f"),*GetNameSafe(GetOwner()),Now,State.BleedStacks,State.BleedTime);
+#endif
         C->BleedStacks=State.BleedStacks;
         C->BerserkStacks=State.BerserkStacks;
         C->BerserkLimit=State.BerserkLimit;
@@ -352,7 +377,8 @@ void UFPSStatusReplicationComponent::ApplyState(bool bPublishDisplay)
         for(const auto& D:State.Display)
         {
             auto& R=Display->Records.AddDefaulted_GetRef();R.View=UStatusEffectsComponent::Definition(D.Type);
-            R.End=LocalNow+D.End-Now;R.View.Duration=D.Duration;R.View.Stacks=D.Stacks;
+            R.End=D.Type==TEXT("bleed")&&State.BleedStacks>0?LocalBleedDeadline:LocalNow+D.End-Now;
+            R.View.Duration=D.Duration;R.View.Stacks=D.Stacks;
             R.View.Battles=D.Battles;R.View.Persistent=D.Persistent;R.View.DurationText=D.DurationText;
             if(!D.Name.IsEmpty())R.View.Name=D.Name;if(!D.Icon.IsEmpty())R.View.Icon=D.Icon;if(D.Color!=FLinearColor::Transparent)R.View.Color=D.Color;
         }

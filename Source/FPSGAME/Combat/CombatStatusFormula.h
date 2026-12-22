@@ -170,6 +170,8 @@ public:
     UFUNCTION(BlueprintCallable) void AddBleeding(AActor* Source,int32 Stacks=1);
     void AddBleedingDuration(AActor* Source,int32 Stacks,float DurationSeconds);
     void AddBleedingHit(AActor* Source,int32 Stacks,const FHitResult& Hit,float DurationSeconds=10.f);
+    /** One wound with its own expiry, sharing the normal bleed tick, UI and cleanse. */
+    void AddIndependentBleedingHit(AActor* Source,const FHitResult& Hit,float DurationSeconds);
     void AddOilBurn(AActor* Source,float MagicAttack,int32 Stacks=1);
     int32 BurnCount() const { return Burns.Num(); }
     int32 ConsumeBurnStacks(int32 MaxConsume);
@@ -388,6 +390,11 @@ private:
     float MagicInspirationTime=0.f;
     float RiposteTime=0,RiposteSpeed=1,RiposteStamina=1;
     TWeakObjectPtr<AActor> BleedSource;
+    struct FBleedWindow { float StartedAt, ExpiresAt; };
+    TArray<FBleedWindow> IndependentBleedTimes;
+    float RollingBleedTime=0.f;
+    void SetBleedContact(const FHitResult& Hit);
+    void SyncBleedDeadline();
     TWeakObjectPtr<UPrimitiveComponent> BleedSurface;
     FName BleedBone;
     FVector BleedLocalPoint=FVector::ZeroVector,BleedLocalNormal=FVector::ForwardVector;

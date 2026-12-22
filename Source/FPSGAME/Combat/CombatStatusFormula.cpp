@@ -599,11 +599,39 @@ void UCombatStatusFormula::AddBleeding(AActor* Source,int32 Stacks)
 {AddBleedingDuration(Source,Stacks,10.f);}
 void UCombatStatusFormula::AddBleedingDuration(AActor* Source,int32 Stacks,float DurationSeconds)
 {if(!IsImmune()&&!MonsterTraits::IsBleedImmune(GetOwner())&&Stacks>0){const float Scaled=FMath::Max(.001f,ScaleDebuffSeconds(DurationSeconds>0.f?DurationSeconds:10.f));
-    if(BleedStacks<=0){BleedDuration=Scaled;BleedTime=Scaled;}
-    else{if(Scaled>=BleedDuration)BleedDuration=Scaled;BleedTime=FMath::Max(BleedTime,Scaled);}
-    BleedStacks+=Stacks;if(BleedTick<=0)BleedTick=1;BleedSource=Source;
+    const float Now=GetWorld()->GetTimeSeconds();
+    if(BleedStacks<=IndependentBleedTimes.Num()){BleedDuration=Scaled;RollingBleedTime=Now+Scaled;}
+    else{if(Scaled>=BleedDuration)BleedDuration=Scaled;RollingBleedTime=FMath::Max(RollingBleedTime,Now+Scaled);}
+    if(BleedStacks==0)BleedTick=Now+1.f;
+    BleedStacks+=Stacks;BleedSource=Source;
+    SyncBleedDeadline();
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("bleed"),BleedTime,BleedStacks);
     EmitBleedingBurst();}}
+void UCombatStatusFormula::SyncBleedDeadline()
+{
+    // Only BleedTime is a remaining duration. All gameplay deadlines use the
+    // same world clock so the frame BEFORE a hit is never deducted from it.
+    const float Now=GetWorld()->GetTimeSeconds();
+    float End=BleedStacks>IndependentBleedTimes.Num()?RollingBleedTime:MAX_flt;
+    for(const FBleedWindow& Wound:IndependentBleedTimes)End=FMath::Min(End,Wound.ExpiresAt);
+    BleedTime=BleedStacks>0?FMath::Max(End-Now,.001f):0.f;
+}
+
+void UCombatStatusFormula::AddIndependentBleedingHit(AActor* Source,const FHitResult& Hit,float DurationSeconds)
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority()||DurationSeconds<=0.f||IsImmune()||
+        MonsterTraits::IsBleedImmune(GetOwner()))return;
+    SetBleedContact(Hit);
+    const float Now=GetWorld()->GetTimeSeconds();
+    IndependentBleedTimes.Add(FBleedWindow{Now,Now+FMath::Max(.001f,ScaleDebuffSeconds(DurationSeconds))});
+    if(BleedStacks==0)BleedTick=Now+1.f;
+    ++BleedStacks;
+    BleedSource=Source;
+    SyncBleedDeadline();
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("bleed"),BleedTime,BleedStacks);
+    EmitBleedingBurst();
+}
+
 void UCombatStatusFormula::GrantMagicInspiration()
 {
     if(!GetOwner()->HasAuthority())return;
@@ -1121,16 +1149,41 @@ void UCombatStatusFormula::TickComponent(float Delta,ELevelTick Type,FActorCompo
     };
     if(BleedStacks>0)
     {
-        BleedTime-=Delta;BleedTick-=Delta;
-        while(BleedTick<=0)
+        const float Now=GetWorld()->GetTimeSeconds();
+        while(BleedTick>0.f && BleedTick<=Now && BleedStacks>0)
         {
+            // A delayed update can cross both a pulse and a strike. Each wound
+            // contributes only during (hit, expiry], never to an earlier pulse.
+            const float PulseAt=BleedTick;
+            int32 Live=BleedStacks;
+            for(const FBleedWindow& Wound:IndependentBleedTimes)
+                if(PulseAt<=Wound.StartedAt||Wound.ExpiresAt+KINDA_SMALL_NUMBER<PulseAt)--Live;
+            if(BleedStacks>IndependentBleedTimes.Num()&&RollingBleedTime+KINDA_SMALL_NUMBER<PulseAt)
+                Live-=FMath::Min(BleedStacks-IndependentBleedTimes.Num(),FMath::CeilToInt((PulseAt-RollingBleedTime)/BleedDuration));
+            BleedTick+=1.f;
+#if WITH_EDITOR
+            static const bool bBriarPulse=FParse::Param(FCommandLine::Get(),TEXT("BriarWire"));
+            if(bBriarPulse)UE_LOG(LogTemp,Display,TEXT("BH_PULSE pawn=%s at=%.4f now=%.4f stacks=%d live=%d"),
+                *GetNameSafe(GetOwner()),PulseAt,Now,BleedStacks,Live);
+#endif
+            if(Live<=0)continue;
             float Health=0,MaxHealth=0;OwnerHealth(Health,MaxHealth);
-            if(Health>0&&Apply(FMath::Max(1.f,FMath::FloorToFloat(Health*.01f*BleedStacks)),BleedSource.Get(),UCombatDirectDamage::StaticClass())>0.f)
+            if(Health>0&&Apply(FMath::Max(1.f,FMath::FloorToFloat(Health*.01f*Live)),BleedSource.Get(),UCombatDirectDamage::StaticClass())>0.f)
                 EmitBleedingBurst();
-            BleedTick+=1;
         }
         const int32 Before=BleedStacks;
-        while(BleedTime<=0&&BleedStacks>0){--BleedStacks;BleedTime+=BleedDuration;}
+        // Legacy sources refresh one rolling timer. Independent wounds expire in parallel.
+        if(BleedStacks>IndependentBleedTimes.Num())
+        {
+            while(RollingBleedTime<=Now && BleedStacks>IndependentBleedTimes.Num())
+            {
+                --BleedStacks;
+                RollingBleedTime+=BleedDuration;
+            }
+        }
+        BleedStacks-=IndependentBleedTimes.RemoveAll([Now](const FBleedWindow& Wound){return Wound.ExpiresAt<=Now;});
+        if(BleedStacks==0)BleedTick=0.f;
+        SyncBleedDeadline();
         if(BleedStacks!=Before)
         {
             auto* Display=UStatusEffectsComponent::GetOrCreate(GetOwner());
@@ -1473,6 +1526,7 @@ void UCombatStatusFormula::PurgeTransient()
     if (auto* Mist = GetOwner()->FindComponentByClass<USlagMistViewComponent>()) Mist->ClearBlindness();
     if(auto* Infection=GetOwner()->FindComponentByClass<UProgressiveInfectionComponent>())Infection->Cure();
     ChillStacks=HasteStacks=ChainStacks=ElectrifiedStacks=CorrosionStacks=VulnerabilityStacks=BleedStacks=0;
+    IndependentBleedTimes.Reset();RollingBleedTime=BleedTick=0.f;
     BerserkStacks=0;BerserkDecayAt=0.;
     WagerStacks=0;WagerEndsAt=0.;
     ComposureStacks=0;ComposureEndsAt=0.;
@@ -1530,7 +1584,7 @@ int32 UCombatStatusFormula::CleanseDebuffs(int32 Count)
     auto Clear=[&](FName Tile){if(Display)Display->Remove(Tile);};
     if(Take())if(auto* Infection=Owner->FindComponentByClass<UProgressiveInfectionComponent>();Infection&&Infection->GetState().bActive){Infection->Cure();++Cleansed;}
     if(Take())if(auto* P=Owner->FindComponentByClass<UMaggotPoisonComponent>();P&&P->Stacks>0){P->ClearPoison();++Cleansed;}
-    if(Take())if(BleedStacks>0){BleedStacks=0;BleedTime=BleedTick=0;BleedSource.Reset();BleedSurface.Reset();BleedBone=NAME_None;Clear(TEXT("bleed"));++Cleansed;}
+    if(Take())if(BleedStacks>0){BleedStacks=0;IndependentBleedTimes.Reset();RollingBleedTime=BleedTime=BleedTick=0;BleedSource.Reset();BleedSurface.Reset();BleedBone=NAME_None;Clear(TEXT("bleed"));++Cleansed;}
     if(Take()&&!Burns.IsEmpty()){Burns.Empty();BurnTick=0;Clear(TEXT("burn"));++Cleansed;}
     if(Take())if(auto* F=Owner->FindComponentByClass<UHandBrainFearComponent>();F&&F->Stacks>0){F->Cleanse();++Cleansed;}
     if(Take())if(ChillStacks>0||ChillTime>0){ChillStacks=0;ChillTime=0;Clear(TEXT("chill"));++Cleansed;}

@@ -10,6 +10,12 @@
 void UCombatStatusFormula::AddBleedingHit(AActor* Source,int32 Stacks,const FHitResult& Hit,float DurationSeconds)
 {
     if(IsImmune()||MonsterTraits::IsBleedImmune(GetOwner())||Stacks<=0)return;
+    SetBleedContact(Hit);
+    AddBleedingDuration(Source,Stacks,DurationSeconds);
+}
+
+void UCombatStatusFormula::SetBleedContact(const FHitResult& Hit)
+{
     BleedSurface.Reset();BleedBone=NAME_None;
     if(auto* Surface=Hit.GetComponent();Surface&&Surface->GetOwner()==GetOwner())
     {
@@ -19,7 +25,6 @@ void UCombatStatusFormula::AddBleedingHit(AActor* Source,int32 Stacks,const FHit
         BleedLocalPoint=Frame.InverseTransformPosition(Hit.ImpactPoint);
         BleedLocalNormal=Frame.InverseTransformVectorNoScale(Hit.ImpactNormal.GetSafeNormal(SMALL_NUMBER,FVector::UpVector));
     }
-    AddBleedingDuration(Source,Stacks,DurationSeconds);
 }
 
 void UCombatStatusFormula::EmitBleedingBurst()

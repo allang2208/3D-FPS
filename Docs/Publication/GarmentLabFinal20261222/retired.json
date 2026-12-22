@@ -1,0 +1,121 @@
+{
+  "batch": "GarmentLabFinal20261222",
+  "files": 3734,
+  "bytes": 47203008657,
+  "removed_bytes": 0,
+  "verified": true,
+  "detached_temp_junctions": 148,
+  "batches": [
+    {
+      "verified": 3697,
+      "isolated_bytes": 47202840030,
+      "drives": {
+        "D": {
+          "files": 2647,
+          "bytes": 29104653799
+        },
+        "F": {
+          "files": 1050,
+          "bytes": 18098186231
+        }
+      },
+      "detached_junctions": 148,
+      "released_bytes": 0,
+      "categories": {
+        "drape-work": [
+          2041,
+          29064438727
+        ],
+        "shears-work": [
+          9,
+          827474
+        ],
+        "ue-work": [
+          10,
+          5374547
+        ],
+        "old-wire": [
+          404,
+          26399224
+        ],
+        "wire-raw": [
+          107,
+          6496088
+        ],
+        "preview": [
+          193,
+          593383539
+        ],
+        "tool-snapshot": [
+          3,
+          136196
+        ],
+        "python-cache": [
+          33,
+          752355
+        ],
+        "rejected-drafts": [
+          6,
+          33155
+        ],
+        "nun-prototype": [
+          124,
+          1750084321
+        ],
+        "nun-hi-delivery": [
+          61,
+          1780433041
+        ],
+        "nun-low-delivery": [
+          64,
+          1796286134
+        ],
+        "retired-attacks": [
+          16,
+          1852596670
+        ],
+        "merged-animation": [
+          11,
+          5523837367
+        ],
+        "obsolete-water": [
+          1,
+          28035228
+        ],
+        "shears-stage": [
+          40,
+          1204459242
+        ],
+        "shears-stage-notes": [
+          6,
+          19042
+        ],
+        "batch-output": [
+          117,
+          15915681
+        ],
+        "isolated-host": [
+          299,
+          3020035051
+        ],
+        "previous-release": [
+          118,
+          533100915
+        ],
+        "stage-doc": [
+          21,
+          124676
+        ],
+        "obsolete-review-tool": [
+          13,
+          71357
+        ]
+      }
+    },
+    {
+      "verified": 37,
+      "isolated_bytes": 168627,
+      "released_bytes": 0
+    }
+  ]
+}

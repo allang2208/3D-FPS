@@ -1,5 +1,7 @@
 # 恢复完整 UE5 内容
 
+溺亡修女和枯枝兜帽的 117 个正式包、成衣与动画母版、五工具配方、工作站增量补丁及同盘隔离清单见[写实衣物与双怪物交付](Publication/GarmentLabFinal20261222/README.md)。原模型、音源、纹理和 UE 包保留在本机，NAS 待备份。
+
 森林狼（`AForestWolfMonster`）终版 46 个 `.uasset` 包（`/Game/Monsters/ForestWolf/`）、Rigify 主母版/FBX/PBR 可编辑源、软体尸体笼体数据、全游玩家↔怪物防穿模与统一兜底击退及圣鹿草饰重构收尾见[收尾发布记录](Publication/ForestWolfAndContactCloseout_20261222/README.md)与[森林狼跨盘源与终版交付索引](../SourceAssets/ForestWolf/README.md)（271 文件可逆清退恢复清单留存本机 F 盘，NAS 待备份）。
 
 烬角圣鹿（`AAshenHornbearerLord`）终版 50 个 `.uasset` 包（`/Game/Monsters/AshenHornbearer/`）、Blender/FBX/PBR/48kHz 音频可编辑源、求解器数据与 2,550 文件可逆清退恢复清单保留于本机 D/F 盘并待纳入 NAS，详见[烬角圣鹿跨盘源与终版交付索引](../SourceAssets/AshenHornbearer/README.md)。

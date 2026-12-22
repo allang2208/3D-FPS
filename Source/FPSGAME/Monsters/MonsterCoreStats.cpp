@@ -22,6 +22,8 @@
 #include "Mutant3.h"
 #include "WitchMonster.h"
 #include "CandleHuskMonster.h"
+#include "BriarHoodMonster.h"
+#include "DrownedNunLord.h"
 #include "ChainWatcherMonster.h"
 #include "LanternHuskMonster.h"
 #include "NurseZombie.h"
@@ -128,6 +130,8 @@ bool Get(const AActor* Target,FMonsterCoreStats& Out)
     else if(const auto* F=Cast<AFatZombie>(Target)){Fill(36,8,18,4.6,F->Level>0?F->Level:4,F->Rank,EMonsterToughnessClass::Heavy);}
     else if(const auto* U=Cast<AMutant3>(Target)){Fill(54,24,26,11.84,U->Level>0?U->Level:9,U->Rank,EMonsterToughnessClass::Heavy);}
     else if(const auto* C=Cast<AWitchMonster>(Target)){Fill(48,66,26,11.02,C->Level>0?C->Level:8,C->Rank,EMonsterToughnessClass::Caster);}
+    else if(const auto* Hood=Cast<ABriarHoodMonster>(Target)){Fill(32,22,16,8.10,Hood->Level,Hood->Rank,EMonsterToughnessClass::Light);}
+    else if(const auto* Nun=Cast<ADrownedNunLord>(Target)){Fill(44,68,26,14.5,Nun->Level,Nun->Rank,EMonsterToughnessClass::Caster);}
     else if(const auto* CH=Cast<ACandleHuskMonster>(Target)){Fill(CH->PhysicalDefense,CH->MagicDefense,CH->CriticalResistance,8.10,CH->Level>0?CH->Level:5,CH->Rank,EMonsterToughnessClass::Caster);}
     else if(const auto* CW=Cast<AChainWatcherMonster>(Target)){Fill(CW->PhysicalDefense,CW->MagicDefense,CW->CriticalResistance,13.80,CW->Level>0?CW->Level:8,CW->Rank,EMonsterToughnessClass::Colossal);}
     else if(const auto* LH=Cast<ALanternHuskMonster>(Target)){Fill(LH->PhysicalDefense,LH->MagicDefense,LH->CriticalResistance,7.80,LH->Level>0?LH->Level:5,LH->Rank,EMonsterToughnessClass::Caster);}

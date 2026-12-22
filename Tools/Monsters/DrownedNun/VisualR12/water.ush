@@ -1,0 +1,64 @@
+// T3/Clearwater jet optics. Derive phase from the same actor clock as the moving surface.
+// Keep the crest thin, wet and backlit. No palette-lit polygons or baked lighting.
+float t = IsBolt > .5 ? Clock : Profile.x;
+float kind = IsBolt > .5 ? (IsFoam>.5 ? 4.0 : 3.0) : round(Profile.y);
+float3 N0 = normalize(NormalWS + float3(.000001,0,0));
+float3 V = normalize(CameraDir);
+float3 N = dot(V,N0) < 0.0 ? -N0 : N0;
+float3 P = LocalCm.xyz;
+float flow = IsBolt > .5 ? Profile.x : (kind > 4.5 ? -P.z / 134. : (P.x * .0026 - P.z * .0042));
+float octave = dot(N.xy, float2(5.17,3.56));
+float speed = IsBolt>.5 ? 1. : saturate(Velocity);
+float drift = t * (.69 + .42*speed);
+float s0 = sin(octave + flow*34. - drift*9.5 + 1.85*sin(flow*52.-drift*32.));
+float s1 = sin(flow*86.-drift*41.+P.y*.132+1.4*sin(flow*137.-drift*39.+octave)+1.33*s0);
+float3 axis = abs(N.z)<.88 ? float3(0,0,1) : float3(1,0,0);
+float3 tx = normalize(cross(axis,N));
+float ripple = sin(dot(P,float3(.48,-.67,.51))+s0*1.9-drift*14.1);
+float turbulence = saturate(.48+.27*s1+.17*s0+.135*ripple);
+float farMix = smoothstep(750.,2450.,distance(WorldCm,Eye));
+float3 warped = normalize(N+(.081-.044*farMix)*(tx*(s0+.53*ripple)+cross(N,tx)*(s1-.5*ripple)));
+float fresnel = pow(1.-saturate(dot(warped,V)),3.6);
+float edge = pow(1.-saturate(dot(N,V)),2.75);
+float bead = kind==1. ? 1. : 0.;
+float foam = kind==2. ? 1. : 0.;
+float jet = kind==5. ? 1. : 0.;
+float core = kind==4. ? 1. : 0.;
+float sheet = (kind==0. || (kind==3. && IsBolt<.5)) ? 1. : 0.;
+// Estimate how much moving water lies behind the interface. The large rising surfaces
+// thicken at their feet, remaining clear near the crest and in the outer spray.
+float depth = smoothstep(1.5,53.,P.z);
+float air = saturate(.12+.49*speed+.27*abs(N.z)+.21*s1);
+float volume = sheet * depth * (.81-.41*air);
+float2 cell = float2(dot(P.xy,float2(.205,.113)),P.z*.089-drift*6.7+P.y*.063);
+float strand = sin(cell.x+.64*sin(2.4*cell.y+s0)+.46*ripple);
+float breaking = smoothstep(.34,.9,air)*smoothstep(.27,.98,.54*strand+.48*s1+.17*ripple);
+float microRipples = sin(dot(P,float3(1.96,-1.13,.74))+6.1*strand+drift*9.8);
+float microSpeckle = cos(dot(P,float3(-.83,1.51,1.23))+4.2*s1-drift*16.);
+float detail = (.48*microRipples+.52*microSpeckle)*(1.-.76*farMix);
+float microfoam = saturate(sheet*breaking*(1.19+.93*detail)+.47*bead+.67*foam+.24*core);
+float crest = smoothstep(.64,.96,turbulence);
+float plume = saturate(foam*.79+bead*.36+jet*.19+core*.24+crest*(.26+.35*speed)+.34*edge);
+// The narrow reflection breaks up across each crest, including when no capture probe is nearby.
+float3 R = reflect(-V,warped);
+float skyFacing = smoothstep(-.31,.48,R.z+.115*s0);
+float ribbon = pow(saturate(.5+.5*s1),6.)*.44+.45*edge*(.81+.19*s0);
+float horizon = saturate(1.-abs(R.z-.179+.075*s0)*4.6);
+float sparkle = pow(saturate(dot(R,float3(.463,-.366,.806))),42.);
+float froth = saturate(.41*foam+.32*bead+.18*core+.55*crest*plume);
+float veil = .65+.35*skyFacing;
+float silver = .024+.29*ribbon+.108*fresnel+.061*jet+.045*core+.115*froth;
+silver += (1.-.54*farMix)*(.65*sparkle+.34*horizon*horizon*(.21+.79*edge));
+silver+=.53*microfoam+.33*smoothstep(.51,.98,detail)*plume+.113*pow(saturate(.5+.5*s1),9.)*(jet+IsBolt);
+float opacity0 = .218+.46*volume+.16*microfoam+.072*detail*sheet+.06*IsBolt+.126*jet+.165*core+.14*bead+.125*foam+.045*sheet+.083*s1;
+OpacityOut = clamp(opacity0 + .335*fresnel + .208*crest + .118*edge + .085*farMix,.15,.91);
+RoughOut = clamp(.105-.068*crest+.106*foam+.031*farMix,.045,.28);
+NormalOut = warped;
+RefractOut = 1.+(.018*sheet+.016*jet+.013*bead+.021*(1.-foam))*(.37+.63*turbulence)*(1.-.81*farMix);
+float3 clear = lerp(float3(.026,.115,.122),float3(.081,.231,.236),saturate(.57+.32*s0));
+clear = lerp(clear,float3(.128,.283,.289),.30*core);
+clear=lerp(clear,float3(.014,.144,.157),volume);
+float3 foamColor=float3(.675,.805,.823);
+float3 specTint=lerp(float3(.53,.785,.88),float3(.83,.935,1.),saturate(froth+.61*edge+.29*skyFacing));
+GlowOut = specTint*(silver*veil)+float3(.004,.023,.033)*(.55+.55*skyFacing+.6*core)+float3(.006,.069,.079)*volume;
+return lerp(clear,foamColor,saturate(.049+plume*.49+.128*fresnel+.61*microfoam));

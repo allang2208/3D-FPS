@@ -1,0 +1,22 @@
+[
+  {
+    "name": "FashionCraft-0.2.9",
+    "url": "https://github.com/opopina/fashioncraft/releases/download/v0.2.9/fashioncraft-0.2.9-windows-x64-portable.zip",
+    "sha256": "cd1e1eb7d227d3e2f66a0f73f6e3eb0ac5ae623d6e986407dfceb9002ee25b92"
+  },
+  {
+    "name": "MaterialMaker-1.8",
+    "url": "https://github.com/RodZill4/material-maker/releases/download/1.8/material_maker_1_8_windows.zip",
+    "sha256": "4dc604a09b8f2143f429aaba42e0829a83137c4e8b0d91b79d610c542c5ee9ff"
+  },
+  {
+    "name": "RobustWeightTransfer-1.2.0",
+    "url": "https://github.com/sentfromspacevr/robust-weight-transfer/releases/download/v1.2.0/robust-weight-transfer-v1.2.0.zip",
+    "sha256": "e11a037c54ffd0701fb2080c4cdacb4d25f8fce1f9a1df9f3fdb5ed1653fe4bc"
+  },
+  {
+    "name": "GarmentCode-d449629",
+    "url": "https://codeload.github.com/maria-korosteleva/GarmentCode/zip/d449629979028123a5c4dc9e732a2ec19b7fce31",
+    "sha256": "73703C47B4659430375F0E43CA473013BE899703FD3C1CCD16623D35994C79E4"
+  }
+]

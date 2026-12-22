@@ -1,4 +1,5 @@
 #include "FPSCombatHealthComponent.h"
+#include "DrownedNunLord.h"
 #include "../Movement/HorseRiderComponent.h"
 #include "../Movement/StableRidingHorse.h"
 #include "../Weapons/EagleTalonGuardComponent.h"
@@ -528,7 +529,9 @@ void UFPSCombatHealthComponent::ClientApplyM27HitStatus_Implementation(AActor* S
 
 void UFPSCombatHealthComponent::QueueUnifiedFallbackKnockback(AActor* Attacker, float AcceptedDamage, const UDamageType* Type)
 {
-    if (UnifiedFallbackKnockbackTuning::CVarUnifiedFallbackKnockback.GetValueOnAnyThread() <= 0) return;
+    const auto* Nun=IsValid(Attacker)?Cast<ADrownedNunLord>(Attacker):nullptr;
+    const float SpecifiedDistance=Nun?Nun->CurrentAttackPush():0.f;
+    if (SpecifiedDistance<=0.f && UnifiedFallbackKnockbackTuning::CVarUnifiedFallbackKnockback.GetValueOnAnyThread() <= 0) return;
     ACharacter* OwnerChar = Cast<ACharacter>(GetOwner());
     UWorld* World = GetWorld();
     if (!OwnerChar || !OwnerChar->HasAuthority() || !World || IsDead() || AcceptedDamage <= 0.f) return;
@@ -556,7 +559,7 @@ void UFPSCombatHealthComponent::QueueUnifiedFallbackKnockback(AActor* Attacker, 
     if (Away.IsNearlyZero()) Away = FVector::ForwardVector;
 
     const float Ratio = FMath::Clamp(AcceptedDamage / FMath::Max(1.f, MaxHealth), 0.f, 1.f);
-    const float DistCm = bIsMelee
+    const float DistCm = SpecifiedDistance>0.f ? SpecifiedDistance : bIsMelee
         ? FMath::Clamp(UnifiedFallbackKnockbackTuning::MeleeBaseDistCm + Ratio * UnifiedFallbackKnockbackTuning::MeleeRatioScaleCm,
             UnifiedFallbackKnockbackTuning::MeleeBaseDistCm, UnifiedFallbackKnockbackTuning::MeleeMaxDistCm)
         : FMath::Clamp(UnifiedFallbackKnockbackTuning::RangedBaseDistCm + Ratio * UnifiedFallbackKnockbackTuning::RangedRatioScale,

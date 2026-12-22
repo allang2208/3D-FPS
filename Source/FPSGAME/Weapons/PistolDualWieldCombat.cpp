@@ -1,6 +1,7 @@
 #include "G18WeaponAssets.h"
 #include "../Combat/FPSAttackQuery.h"
 #include "../Monsters/ShadowPlate.h"
+#include "../Monsters/DrownedNunShield.h"
 #include "../Skills/LightningHasteSpeed.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "RSH12WeaponAssets.h"
@@ -78,7 +79,7 @@ void UPistolDualWieldComponent::TryFire(int32 Index)
     FHitResult Sight,Blocked;
     const bool AimHit=RangedAttackQuery::LineTraceSingle(GetWorld(), GetOwner(), Sight,Eye,Eye+Direction*Range,ECC_Visibility,Query);
     const FVector Target=AimHit?Sight.ImpactPoint:Eye+Direction*Range;
-    const bool MuzzleBlocked=RangedAttackQuery::LineTraceSingle(GetWorld(), GetOwner(), Blocked,Eye,Muzzle,ECC_Visibility,Query);
+    const bool MuzzleBlocked=DNWard::Trace(GetWorld(), GetOwner(), Blocked,Eye,Muzzle,ECC_Visibility,Query);
     --H.Rounds;H.Item.Magazine=H.Rounds;
     const float ActionSpeed=LightningHaste::ActionSpeed(GetOwner());
     const double ShotInterval=FMath::Max(.001,H.Stats.Interval)/ActionSpeed;
@@ -111,11 +112,12 @@ void UPistolDualWieldComponent::TryFire(int32 Index)
             Shot.FiredRounds=1;
             Shot.BulletSource=H.Ballistics;
             Shot.BulletFX=H.FX;
-            bStoppedByPlate=ShadowPlate::Intercept(Blocked,Player,(Muzzle-Eye).GetSafeNormal(UE_SMALL_NUMBER,Direction),
+            bStoppedByPlate=DNWard::Stop(Blocked,Player,Damage,Direction,Shot)||ShadowPlate::Intercept(Blocked,Player,(Muzzle-Eye).GetSafeNormal(UE_SMALL_NUMBER,Direction),
                 Damage,ShadowPlate::EKind::Bullet,float(H.Stats.Speed)*100.f);
             if(!bStoppedByPlate)
             {
                 const float Applied=ColdSteelSkills::ApplyHit(Player,Blocked,Damage,Direction,Shot,&DamageResult);
+                DNWard::Landed(Blocked,Player,Applied,Shot);
                 bStoppedByPlate=!Player->HasAuthority()&&ShadowPlate::PredictStop(Blocked);
                 if(!bStoppedByPlate)
                 {

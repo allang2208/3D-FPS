@@ -1,17 +1,21 @@
 ---
 name: ue5-clothing-workflow
-description: 制作和修复 FPSGAME 玩家服装的上衣裤装衔接、扎腰、内外层、腰臀覆盖与裤靴配对，维护现有及新增服装的组合工作流。武器手部动画和怪物衣物分别走手臂、怪物技能。
+description: 为 FPSGAME 玩家、NPC 和怪物制作写实服装，处理五工具制版与实缝、多层布料、PBR 高模烘焙、游戏重拓扑、精绑、湿旧、Chaos 和 LOD，维护现有穿搭、腰臀衔接和裤靴配对。
 ---
 
-# 玩家服装与搭配
+# 写实服装制作与穿搭
 
 **第一条（FPSGAME）　文件位置与引用路径。** 以含 `FPSGAME.uproject` 的当前工程根为准，先读 `Docs/Production/README.md` 和 `WORKFLOW.md` 第 4.1 节。先确定制作源、正式资产和输出目录，再创建或引入文件。工程 Content 资产用 `/Game/...` 包名引用，制作脚本从工程根或已配置的制作源根解析相对路径。交付时在同一功能条目登记实际位置、引用及备份状态。
 
 遵守用户规则：默认后台制作、必要构建和保存；不主动运行游戏、截图、测试或跨对话协调。用户明确要求排查时，仅执行相关范围的检查。 原因：制作授权不包含额外运行或验收，交付应保留未测试的实际状态。
 
-工程为 `D:/FPS3D/FPSGAME`。先读当前 `AGENTS.md` 与 [服装腰部工作流](../../../Docs/Characters/garment-waist-workflow.md)，以实际 `Content/ColdSteelData/modular_outfits.json` 和 `FPSModularOutfitComponent` 消费分支为准。资产操作沿 [后台接入规则](../ue5-auto-assistant/references/editor-open-development.md)。
+工程为 `D:/FPS3D/FPSGAME`。先读当前 `AGENTS.md`。涉及玩家装备时再读 [服装腰部工作流](../../../Docs/Characters/garment-waist-workflow.md)，以实际 `Content/ColdSteelData/modular_outfits.json` 和 `FPSModularOutfitComponent` 消费分支为准。资产操作沿 [后台接入规则](../ue5-auto-assistant/references/editor-open-development.md)。
 
-## 衔接制作
+## 全流程与局部修改
+
+新衣物、重制、贴身层、披肩、袖口、长袍、湿布或高低模转移，阅读[五工具成衣制作与引擎交接](references/garmentlab-production.md)。已有衣物仅改装备组合时保留已有母版与骨架，按下方实际穿法处理。怪物的手持动作、状态与战斗骨架继续走怪物工作流。
+
+## 玩家身体和装备衔接
 
 - 区分扎腰短衣、原生躯干材质加饰边、外穿长衣与法袍内层。保留款式身份；不要将所有上衣统一缩短或所有裤子改紧身。 原因：不同衣型具有不同遮盖和搭配目的，统一裁短或收紧会改变已经认可的款式。
 - 每次按槽枚举上衣、裤子、普通／靴型实际网格、世界／本人身体和身体骨架。已有配对只证明对应修订；不能从一套皮衣推广成全部衣服已完成。

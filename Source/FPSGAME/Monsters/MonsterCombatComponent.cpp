@@ -1,5 +1,6 @@
 #include "MonsterCombatComponent.h"
 #include "../Movement/EntityBodyContact.h"
+#include "DrownedNunLord.h"
 #include "MonsterAIContract.h"
 #include "MonsterTargeting.h"
 #include "../WorldGeneration/VillageDefenseCombat.h"
@@ -222,6 +223,7 @@ bool UMonsterCombatComponent::GetVitals(float& Health,float& MaxHealth,FText& Na
 bool UMonsterCombatComponent::GetShield(float& OutShield,float& OutMaxShield) const
 {
  OutShield=0.f;OutMaxShield=0.f;
+ if(const auto* Nun=Cast<ADrownedNunLord>(GetOwner()))return Nun->GetWardVitals(OutShield,OutMaxShield);
  if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))
  {
   OutShield=FMath::Max(0.f,BCK->CurrentShield);

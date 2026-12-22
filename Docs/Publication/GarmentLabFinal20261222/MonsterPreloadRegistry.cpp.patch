@@ -1,0 +1,44 @@
+--- a/Source/FPSGAME/Monsters/MonsterPreloadRegistry.cpp
++++ b/Source/FPSGAME/Monsters/MonsterPreloadRegistry.cpp
+@@ -36,4 +36,6 @@
+ #include "WitchRebuiltMonster.h"
+ #include "CandleHuskMonster.h"
++#include "BriarHoodMonster.h"
++#include "DrownedNunLord.h"
+ #include "ChainWatcherMonster.h"
+ #include "EyelessWatcherMonster.h"
+@@ -323,4 +325,12 @@
+         AWitchRebuiltMonster::GatherAssetPaths(Out, bIncludeVisuals);
+     }
++    else if (MonsterClass->IsChildOf(ADrownedNunLord::StaticClass()))
++    {
++        ADrownedNunLord::GatherAssetPaths(Out,bIncludeVisuals);
++    }
++    else if (MonsterClass->IsChildOf(ABriarHoodMonster::StaticClass()))
++    {
++        ABriarHoodMonster::GatherAssetPaths(Out, bIncludeVisuals);
++    }
+     else if (MonsterClass->IsChildOf(ACandleHuskMonster::StaticClass()))
+     {
+@@ -480,4 +490,12 @@
+     {
+         AWitchRebuiltMonster::GatherAssetPaths(Out, bIncludeVisuals);
++    }
++    else if (S.Contains(TEXT("DrownedNun")))
++    {
++        ADrownedNunLord::GatherAssetPaths(Out,bIncludeVisuals);
++    }
++    else if (S.Contains(TEXT("BriarHood")))
++    {
++        ABriarHoodMonster::GatherAssetPaths(Out, bIncludeVisuals);
+     }
+     else if (S.Contains(TEXT("CandleHusk")))
+@@ -571,4 +589,8 @@
+     if (Defaults->IsA(AWitchRebuiltMonster::StaticClass()))
+         return ResolveMeshPath(TEXT("/Game/Monsters/WitchRebuilt/SK_WitchRebuilt.SK_WitchRebuilt"));
++    if (Defaults->IsA(ADrownedNunLord::StaticClass()))
++        return ResolveMeshPath(TEXT("/Game/Monsters/DrownedNun/SK_DrownedNun.SK_DrownedNun"));
++    if (Defaults->IsA(ABriarHoodMonster::StaticClass()))
++        return ResolveMeshPath(TEXT("/Game/Monsters/BriarHood/SK_BriarHood.SK_BriarHood"));
+     if (Defaults->IsA(ACandleHuskMonster::StaticClass()))
+         return ResolveMeshPath(TEXT("/Game/Monsters/CandleHusk/SK_CandleHusk.SK_CandleHusk"));

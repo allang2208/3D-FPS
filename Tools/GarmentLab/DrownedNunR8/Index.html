@@ -1,0 +1,49 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>溺亡修女 · 攻击动作 R8</title>
+<style>
+:root{color-scheme:dark;--line:#35474b;--dim:#9db1b4;--gold:#e1c287;--ice:#97d5cd}
+*{box-sizing:border-box}body{margin:0;color:#e6eeeb;background:radial-gradient(at top right,#1b343a,#0c1418 66%);min-height:100vh;font:15px/1.65 'Microsoft YaHei UI',sans-serif}main{max-width:1330px;margin:auto;padding:24px 4vw}header,.transport,.links{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:18px}h1{font-family:SimSun,serif;font-size:30px;letter-spacing:3px;margin:0}small,.dim{color:var(--dim)}small{letter-spacing:3px}b{color:var(--gold);font-size:12px;letter-spacing:3px}section{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px}
+figure{margin:0;position:relative;background:#0b1011;border-radius:8px;overflow:hidden;border:1px solid var(--line)}video{display:block;width:100%;height:clamp(320px,67vh,890px);object-fit:contain;cursor:pointer}button,select,a{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#142328;padding:7px 12px;border-radius:5px;text-decoration:none}button:hover,select:hover,a:hover{border-color:var(--ice);color:white}button:focus-visible{outline:2px solid var(--gold)}nav{display:grid;gap:8px;margin:11px 0 26px}nav button{display:flex;align-items:center;gap:13px;padding:12px 14px;text-align:left;font-size:17px}nav button span{font:12px Consolas,monospace;margin-left:auto;color:var(--dim)}nav button em{font:12px Consolas,monospace;color:var(--gold)}button[aria-current=true]{background:#244344;border-color:#659c94}h2{font-size:19px;letter-spacing:1px;margin:0 0 10px}p{margin:0 0 16px;color:#c0d4d5}#events{display:flex;flex-wrap:wrap;gap:8px}#events button{color:var(--ice);font-size:14px}#clock{margin-left:auto;font:14px Consolas,monospace;color:var(--ice)}#line{width:100%;accent-color:var(--ice);margin:17px 0 10px;cursor:pointer}.links{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}.links a{color:var(--gold)}footer{margin:18px 0;color:var(--dim);font-size:13px}label{display:flex;align-items:center;gap:6px}input{accent-color:var(--ice)}@media(max-width:850px){section{grid-template-columns:1fr;gap:20px}nav{grid-template-columns:1fr 1fr}video{height:54vh}#clock{width:100%}h1{font-size:24px}header{gap:4px}}
+
+#contacts{position:relative;height:5px;background:var(--line);border-radius:2px;margin:12px 8px 0;overflow:hidden}
+#contacts i{display:block;position:absolute;top:0;bottom:0;background:var(--gold)}
+#contacts span{position:absolute;display:block;width:2px;top:0;bottom:0;background:white}
+#line{margin-top:5px}#events button[data-active="true"]{border-color:var(--gold);color:var(--gold)}
+aside p{min-height:72px}.links{justify-content:space-between}
+</style>
+<main><header><div><small>沉陷圣泉迷苑　/　T3 房间领主</small><h1>溺亡修女</h1></div><b>攻击动作　·　R8</b></header>
+<section><div><figure><video id="film" muted playsinline preload="auto" aria-label="动作录像"></video></figure>
+<div id="contacts"></div><input id="line" type="range" min="0" step="1" value="0" aria-label="审片帧">
+<div class="transport"><button id="play">暂停</button><button id="prev">上一帧</button><button id="next">下一帧</button>
+<select aria-label="播放速度" id="rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select>
+<label><input id="repeat" type="checkbox" checked>循环</label><output id="clock"></output></div></div>
+<aside><b>选择动作</b><nav id="clips"></nav><h2 id="title"></h2><p id="copy"></p><div id="events"></div>
+<div class="links"><a id="gif">查看 GIF</a><a id="mp4">打开 MP4</a></div></aside></section>
+<footer>空格播放或暂停，方向键逐帧查看。原动作每秒 60 帧，审片每秒 20 帧。金色标记是建议接触区间，便于审动作，尚未接入游戏伤害。数字键 1 至 3 切换招式。</footer>
+</main>
+<script>
+const $=n=>document.getElementById(n),v=$('film'),time=$('line')
+const shots=[
+['Drive','圣盏冲撞',96,'收杯沉胯，左脚跨出。双手把杯沿推出去，急停时泉水继续向前。',[['收杯',9],['压低重心',21],['落脚',30],['撞击',36],['卸力',42],['收步',63]],[[34,39]]],
+['Crescent','弧潮横扫',132,'石杯藏向右侧，髋部先转，肩臂带动杯口横扫。水幕离杯后沿弧线向外展开。',[['藏杯',36],['转髋',45],['越过中线',54],['横扫末端',66],['水幕下落',81],['收杯',105]],[[47,68]]],
+['Votive','三叠涌泉',204,'三道水流逆吸入杯。举杯短停后踏步下压，泉柱从近到远依次冲起。',[['逆吸',39],['高举',75],['下压',99],['踏地',108],['第一泉',117],['第二泉',129],['第三泉',144],['回落',168]],[[115,125],[129,139],[143,153]]]]
+let current=0
+function ui(){const f=Math.min(Number(time.max),Math.floor(v.currentTime*20+.0001));time.value=f;const mark=$('mark');if(mark)mark.style.left=100*f/(+time.max)+'%';
+const labels=shots[current][4];for(const [j,b] of [...$('events').children].entries())b.dataset.active=String(labels[j][1]<=f*3 && (j+1===labels.length ||labels[j+1][1]>f*3));$('clock').textContent=(f/20).toFixed(2)+' s　·　源帧 '+(f*3+1);$('play').textContent=v.paused?'播放':'暂停'}
+function seek(f){v.pause();v.currentTime=Math.max(0,Math.min(time.max,f))/20;ui()}
+function toggle(){if(v.paused)v.play();else v.pause()}
+function load(i){current=i;const [key,title,count,notes,cues]=shots[i],stem='DrownedNun_R8_'+key;time.max=count/3-1
+ $('contacts').replaceChildren()
+ for(const [a,b] of shots[i][5]){let bar=document.createElement('i');bar.style.left=(100*a/count)+'%';bar.style.width=(100*(b-a+1)/count)+'%';$('contacts').append(bar)}
+ let mark=document.createElement('span');mark.id='mark';$('contacts').append(mark)
+ $('gif').href=stem+'.gif';$('mp4').href=stem+'.mp4';$('title').textContent=title;$('copy').textContent=notes
+ for(const [j,b] of [...$('clips').children].entries())b.setAttribute('aria-current',j===i)
+ $('events').replaceChildren();for(const [name,f] of cues){const b=document.createElement('button');b.textContent=name;b.onclick=()=>seek(Math.round(f/3));$('events').append(b)}
+ v.src=stem+'.mp4';v.loop=$('repeat').checked;v.playbackRate=Number($('rate').value);v.play().catch(ui)}
+shots.forEach(([id,name,count],i)=>{const b=document.createElement('button');b.innerHTML='<em>0'+(i+1)+'</em>'+name+'<span>'+(count/60).toFixed(1)+' s</span>';b.onclick=()=>load(i);$('clips').append(b)})
+v.onclick=$('play').onclick=toggle;v.onplay=v.onpause=v.onseeked=ui;time.oninput=()=>seek(+time.value)
+$('prev').onclick=()=>seek(+time.value-1);$('next').onclick=()=>seek(+time.value+1)
+$('repeat').onchange=()=>v.loop=$('repeat').checked;$('rate').onchange=()=>v.playbackRate=+$('rate').value
+document.onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(['1','2','3'].includes(e.key))load(+e.key-1);if(['Space','ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();if(e.code==='Space')toggle();else seek(+time.value+(e.code==='ArrowLeft'?-1:1))}}
+function tick(){if(!v.paused)ui();requestAnimationFrame(tick)}load(0);tick()
+</script></html>

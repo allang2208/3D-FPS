@@ -1,0 +1,8 @@
+--- a/Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.h
++++ b/Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.h
+@@ -153,0 +154,5 @@
++    void PollSunkenFountain();
++    TWeakObjectPtr<class ADrownedNunLord> SunkenNun;
++    bool bSunkenSealed=false;
++    bool bSunkenCleared=false;
++    double SunkenRetryAt=0.;

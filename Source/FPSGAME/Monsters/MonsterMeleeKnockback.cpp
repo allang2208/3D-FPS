@@ -1,4 +1,5 @@
 #include "HeQueMonster.h"
+#include "DrownedNunLord.h"
 #include "MonsterCombatComponent.h"
 #include "UnknownHumanoid.h"
 #include "RootCrownRigPreview.h"
@@ -194,6 +195,11 @@ void UMonsterCombatComponent::ReceiveDirectedStun(APawn* Attacker,float Seconds,
 void UMonsterCombatComponent::MulticastKnockbackFeedback_Implementation(FVector_NetQuantizeNormal PushDir,float DistanceCM,bool bWallSlam)
 {
     if (bReactionLocked) return;
+    // Server invocation precedes cosmetic filtering. Remote peers get the durable motion clock.
+    auto* Nun=Cast<ADrownedNunLord>(GetOwner());
+    // Keep the lord's full-body 1.4 s stagger for the same strong pushes that stop AI.
+    // Small fallback nudges still slide and lean, without restarting the whole cast.
+    if(Nun&&Nun->HasAuthority()&&DistanceCM>=75.f)Nun->GroundedPush();
     UWorld* World = GetWorld();
     if(!World || World->GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer()) return;
     if(IsDead() || IsKnockedDown()) return;
@@ -201,7 +207,7 @@ void UMonsterCombatComponent::MulticastKnockbackFeedback_Implementation(FVector_
     if(Dir.IsNearlyZero()) return;
 
     // 1. Universal grounded recoil lean (works on every monster rig without new anim assets).
-    StartKnockbackLean(Dir, FMath::GetMappedRangeValueClamped(FVector2D(40.f, 340.f), FVector2D(0.40f, 1.15f), DistanceCM));
+    if(!Nun||DistanceCM<75.f) StartKnockbackLean(Dir, FMath::GetMappedRangeValueClamped(FVector2D(40.f, 340.f), FVector2D(0.40f, 1.15f), DistanceCM));
 
     // 2. Pooled ground-skidding boot dust for strong knockbacks & wall-slam dust/debris bursts (zero draw-call growth).
     if(auto* FX = World->GetSubsystem<UShieldImpactFXSubsystem>())
@@ -472,6 +478,7 @@ bool UMonsterCombatComponent::ReceiveForcedLaunch(APawn* Attacker,FVector Launch
 {
     auto* Pawn=Cast<ACharacter>(GetOwner());
     if(!Pawn||!Pawn->HasAuthority()||IsDead())return false;
+    if(auto* Nun=Cast<ADrownedNunLord>(Pawn))return Nun->TryStartMonsterKnockdown(Attacker,LaunchVelocity,ControlSeconds);
     if(!CanReceiveLaunchOrKnockdown())return false;
     const float Hold=FMath::Max(ControlSeconds,StunSecondsRemaining());
     bool Launched=false;
@@ -905,6 +912,12 @@ void UMonsterCombatComponent::FlushPendingUnifiedKnockback()
 bool UMonsterCombatComponent::ReceiveKnockdown(APawn* Attacker,FVector LaunchVelocity,float DownSeconds)
 {
     if(!GetOwner()->HasAuthority() || IsDead())return false;
+    if(auto* Nun=Cast<ADrownedNunLord>(GetOwner()))
+    {
+        const bool bNunKnocked=Nun->TryStartMonsterKnockdown(Attacker,LaunchVelocity,DownSeconds);
+        if(bNunKnocked)++ExplicitKnockbackSerial;
+        return bNunKnocked;
+    }
     if(!CanReceiveLaunchOrKnockdown())return false;
     ++ExplicitKnockbackSerial;
     DownSeconds=FMath::Max(DownSeconds,StunSecondsRemaining());

@@ -1,0 +1,52 @@
+// Unit sphere before actor scaling. The four most recent impacts carry a signed
+// local direction and time since activation, so neither UV seams nor yaw split a ring.
+float3 P=normalize(LocalPoint.xyz+float3(1e-6,0,0));
+float3 N=normalize(NormalWS.xyz);
+float3 V=normalize(Camera.xyz);
+float t=Age;
+float d=dot(N,V);
+float rim=pow(1.-saturate(abs(d)),2.67);
+float lift=smoothstep(-1.,1.,P.z);
+float film=sin(dot(P,float3(16.2,12.8,19.5))-3.85*t+1.3*sin(P.z*11.+P.x*7.9+t*1.72));
+float fall=sin(P.z*37.+4.4*t+1.65*film+2.27*sin(dot(P.xy,float2(21.,-11.7))+.83*t));
+float veins=sin(dot(P,float3(-51.3,33.9,5.1))+fall*2.61+film*3.4+3.11*t);
+float fleck=smoothstep(.73,.998,.55*veins+.32*film+.22*fall);
+float3 perturb=float3(film,fall,veins);
+float3 bent=N+(.021+.022*rim)*(perturb-dot(N,perturb)*N);
+float4 strikes[4]={Hit0,Hit1,Hit2,Hit3};
+float wave=0.,mist=0.,trough=0.;
+[unroll] for(int i=0;i<4;++i)
+{
+    float age=t-strikes[i].w;
+    if(age<0. || age>.68 || dot(strikes[i].xyz,strikes[i].xyz)<.5)continue;
+    float3 r=normalize(strikes[i].xyz);
+    float arc=length(P-r);
+    float phase=arc-(.018+1.12*age-.47*age*age);
+    float damp=1.-smoothstep(.04,.67,age);
+    float envelope=exp2(-phase*phase*111.);
+    float impact=exp2(-arc*arc*184.)*(1.-smoothstep(.016,.16,age));
+    float osc=phase*84.+.45*film;
+    float band=pow(saturate(.5+.5*cos(osc)),4.);
+    float3 tangent=dot(N,r)*N-r;
+    bent+=tangent*rsqrt(max(1e-5,dot(tangent,tangent)))*envelope*damp*sin(osc)*.31;
+    wave+=envelope*band*damp;
+    trough+=envelope*(1.-band)*damp;
+    mist+=impact;
+}
+float3 normal=normalize(bent);
+float3 ray=reflect(-V,normal);
+float fresnel=pow(1.-saturate(abs(dot(normal,V))),4.);
+float strip=pow(saturate(1.-abs(ray.z-.28)*4.9),3.);
+float spec=pow(saturate(dot(ray,float3(.423,-.514,.746))),67.);
+float front=1.-smoothstep(.0,.13,abs(P.z-lerp(-1.15,1.21,saturate(t/.33))));
+float recede=1.-smoothstep(4.84,5.,t);
+float clarity=(.37+.63*smoothstep(.0,.23,t))*recede;
+float crest=saturate(.56*wave+.83*mist+fleck*.25+.28*front);
+OpacityOut=clarity*clamp(.089+.39*rim+.106*fresnel+.041*film+.032*veins+.14*trough+.72*crest,.052,.91);
+NormalOut=normal;
+RoughOut=clamp(.083+.062*fleck+.058*(1.-lift)-.029*crest,.042,.21);
+RefractOut=1.+(.016+.014*rim+.065*saturate(wave+trough))*(.63+.37*fall)*clarity;
+float3 pearl=float3(.73,.913,.978);
+GlowOut=pearl*(.012+.137*rim+.057*strip+.51*spec+.43*wave+.84*mist+.092*front)
+    +float3(.004,.063,.076)*(.43+.57*lift);
+return lerp(float3(.019,.161,.181),float3(.662,.891,.921),saturate(.18*rim+.91*crest+.055*fall));

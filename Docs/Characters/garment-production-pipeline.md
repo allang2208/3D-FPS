@@ -4,6 +4,8 @@
 
 ## 当前入口
 
+新制作的玩家、NPC 和怪物衣物统一从[写实成衣工作流](../../skills/_shared/ue5-clothing-workflow/references/garmentlab-production.md)进入。按服装结构完成制版、实缝、联合落布、分片烘焙和重拓扑，再处理最终骨架、湿旧及运行时物理。具体安装与示例见 [GarmentLab](../../Tools/GarmentLab/README.md)，下方沿用玩家身体与装备搭配规则。
+
 - 公共母版库：`SourceAssets/GarmentFoundation20260929/library.json`。
 - 候选合同/检查/发布：`Tools/ModularOutfit/garment_pipeline.py`。
 - UE 后台读写、原生骨架派生、动作采样：`Tools/ModularOutfit/garment_ue.py`。

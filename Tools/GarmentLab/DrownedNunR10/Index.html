@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>溺亡修女 · R10 圣泉连矢</title>
+<style>
+:root{color-scheme:dark;--ice:#a6ebde;--muted:#9caeaf;--brass:#ebc88e;--rule:#34474a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 18% 11%,#173238,transparent 54%),#0a1215;color:#ecf1ef;font:15px/1.56 'Microsoft YaHei UI',sans-serif;min-height:100vh}main{max-width:1570px;margin:auto;padding:25px 3.5vw 20px}
+header,nav,.playbar,.bar,footer,.metrics{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer,.bar{justify-content:space-between}header{margin:0 0 22px}h1,h2,p{margin:0}h1{font:32px/1.4 SimSun,serif;letter-spacing:4px}h2{font-size:21px;letter-spacing:1px}.muted,small,footer{color:var(--muted)}small,b{font-size:12px;letter-spacing:1.5px}b{color:var(--brass)}
+button,select,a{font:inherit;cursor:pointer;border:1px solid var(--rule);border-radius:6px;color:#d9e6e3;background:#16262a;padding:7px 14px;text-decoration:none}button:hover,select:hover,a:hover{border-color:var(--ice)}button[aria-current=true]{background:#20413f;color:var(--ice);border-color:#70b3a6}nav button{font-size:16px;padding:10px 16px}nav i{font:13px Consolas,monospace;color:var(--brass);margin-right:9px}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,348px);gap:26px}figure{margin:0;border:1px solid var(--rule);border-radius:10px;background:#081012;overflow:hidden;position:relative}
+video{width:100%;height:clamp(300px,57vh,700px);object-fit:contain;cursor:pointer;display:block}
+#timer{margin-left:auto;font:14px Consolas,monospace;color:var(--ice)}input{accent-color:var(--ice);cursor:pointer}#scrub{width:100%;margin:4px 0 10px}#flags{height:4px;margin:12px 7px 0;background:#27383a;position:relative;border-radius:3px;overflow:hidden}#flags div{height:100%;background:#ad8860;position:absolute}aside{display:flex;flex-direction:column;gap:14px}.metrics{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:10px 0}.metrics div{flex:1}.metrics strong{font:22px/1.6 Georgia,serif;color:var(--ice);display:block}.metrics small{letter-spacing:0}#cues{display:flex;flex-wrap:wrap;gap:7px}#cues button{font-size:14px;padding:5px 10px}#cues button.current{border-color:var(--brass);color:var(--brass)}#sentence{color:#cbdbd7;min-height:47px}canvas{display:block;width:100%;border-radius:7px;background:#102024;border:1px solid #31474b}.links{display:flex;gap:10px}.links a{color:var(--brass);font-size:14px}footer{font-size:13px;border-top:1px solid var(--rule);margin-top:22px;padding-top:15px}
+@media(max-width:940px){section{grid-template-columns:1fr;gap:28px}video{height:53vh}main{padding:17px}#timer{margin-left:0}.playbar{gap:5px}canvas{max-width:490px}#sentence{min-height:0}h1{font-size:26px}button,select{padding:6px 10px}}
+
+#shots{display:grid;gap:9px}
+#shots button{text-align:left;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:12px 15px}
+#shots button.active{border-color:var(--brass);background:#293735}
+#shots strong{font:22px Georgia;color:var(--brass)}
+#shots span{color:var(--ice);font:17px Consolas,monospace}
+#shots small{letter-spacing:0;color:#95adaf;grid-column:2 / 4}
+#flags{height:8px}#flags div{background:#efc37a;width:3px}
+#flags em{height:100%;background:#29675d;position:absolute}
+#phase{position:absolute;left:15px;top:14px;font:14px 'Microsoft YaHei UI';letter-spacing:1px;background:#071217aa;border:1px solid #56837969;border-radius:20px;padding:6px 15px;color:var(--ice)}
+#name{font:25px/1.4 SimSun,serif;letter-spacing:3px}
+#sentence{min-height:unset}
+#lengths{color:var(--ice);font-size:13px}
+</style>
+<main>
+<header><div><small>沉陷圣泉迷苑　／　T3 房间领主　·　R10</small><h1>溺亡修女</h1></div>
+<nav><button id="full"><i>01</i>全身连发</button><button id="grip"><i>02</i>盆口近景</button></nav></header>
+<section><div>
+<figure><video aria-label="圣泉连矢审片" id="video" muted loop playsinline></video><div id="phase"></div></figure>
+<div id="flags"></div><input type="range" id="scrub" value="0" min="0" step="1" aria-label="审片帧">
+<div class="playbar"><button id="play">暂停</button><button id="prev">上一帧</button><button id="next">下一帧</button><select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><label><input type="checkbox" checked id="repeat">循环</label><output id="timer"></output></div>
+</div><aside>
+<div class="bar"><h2 id="name">圣泉连矢</h2><b>第四招　／　3.10 秒</b></div>
+<p id="sentence">双手举起石盆，泉水汇聚到盆口。前两发快速连射，第三发多蓄一拍，借后坐力收盆。</p>
+<div class="bar"><b>选择发射点</b><small>按原动作计时</small></div>
+<div id="shots"></div>
+<div class="bar"><b>动作阶段</b><small id="lengths"></small></div><div id="cues"></div>
+<div class="links"><a id="gif">打开 GIF</a><a id="mp4">打开 MP4</a></div>
+</aside></section>
+<footer><span>空格暂停或播放　·　左右键逐帧　·　数字 1 至 3 跳转到发射点</span><span>原动作 60 帧／秒，视频 30 帧／秒。金色刻度为发射时间，不代表命中。</span></footer>
+</main>
+<script>
+const shots=/*EVENTS*/
+const $=id=>document.getElementById(id),v=$('video'),scrub=$('scrub')
+const parts=[[0,'护盆'],[15,'沉身'],[36,'举盆'],[48,'蓄压'],[54,'第一发'],[63,'回稳'],[75,'再蓄压'],[81,'第二发'],[93,'再举盆'],[108,'凝聚'],[117,'第三发'],[127,'后坐'],[156,'收盆']]
+let angle=0,begin=0,end=186,last=-1,ready=false
+function seekFrame(frame){if(!ready)return;v.pause();v.currentTime=Math.min(+scrub.max,Math.max(0,Math.ceil((frame-begin)/2)))/30;update()}
+function toggle(){if(v.paused)v.play();else v.pause()}
+function update(){
+ if(!ready)return
+ const n=Math.min(+scrub.max,Math.floor(v.currentTime*30+.0001)),frame=2*n+begin
+ scrub.value=n
+ $('timer').textContent=(frame/60).toFixed(2)+' s　·　源帧 '+(frame+1)
+ $('play').textContent=v.paused?'播放':'暂停'
+ if(n===last)return
+ last=n
+ const info=parts.filter(s=>s[0]<=frame).pop()
+ $('phase').textContent=info[1]
+ ;[...$('shots').children].forEach((b,i)=>b.classList.toggle('active',frame>=shots[i].frame&&frame<shots[i].frame+14))
+ ;[...$('cues').children].forEach(b=>b.classList.toggle('current',b.innerText===info[1]))
+}
+function load(next){
+ const pos=ready?v.currentTime+begin/60:0,playing=ready?!v.paused:true
+ angle=next;begin=next?30:0;end=next?142:186;last=-1;ready=false
+ const base='DrownedNun_R10_'+(next?'Grip':'Volley')
+ $('full').setAttribute('aria-current',!next);$('grip').setAttribute('aria-current',!!next)
+ $('gif').href=base+'.gif';$('gif').textContent=next?'慢放 GIF':'连发 GIF'
+ $('mp4').href=base+'.mp4'
+ $('lengths').textContent=next?'0.50 – 2.37 秒':'0 – 3.10 秒'
+ $('flags').replaceChildren();$('cues').replaceChildren()
+ const a=document.createElement('em');a.style.left=(100*(48-begin)/(end-begin))+'%';a.style.width=(100*(126-48)/(end-begin))+'%';$('flags').append(a)
+ for(const s of shots){const mark=document.createElement('div');mark.style.left=(100*(s.frame-begin)/(end-begin))+'%';$('flags').append(mark)}
+ for(const [stamp,name] of parts){if(stamp<begin||stamp>=end||name.includes('发'))continue;const b=document.createElement('button');b.textContent=name;b.onclick=()=>seekFrame(stamp);$('cues').append(b)}
+ scrub.max=(end-begin)/2-1
+ v.onloadedmetadata=()=>{ready=true;v.currentTime=(pos>=begin/60&&pos<(end-1)/60)?pos-begin/60:0;v.playbackRate=+$('speed').value;if(playing)v.play().catch(update);update()}
+ v.src=base+'.mp4'
+}
+shots.forEach((s,i)=>{const b=document.createElement('button')
+ b.innerHTML='<strong>0'+s.index+'</strong><div>'+['第一发','第二发','第三发'][i]+'</div><span>'+s.sec.toFixed(2)+' s</span><small>弹长 '+s.length_m.toFixed(2)+' 米　·　源帧 '+s.blender_frame+'</small>'
+ b.onclick=()=>seekFrame(s.frame);$('shots').append(b)})
+$('full').onclick=()=>load(0);$('grip').onclick=()=>load(1)
+v.onclick=$('play').onclick=toggle;v.onplay=v.onpause=v.onseeked=update
+scrub.oninput=()=>seekFrame(2*(+scrub.value)+begin)
+function step(k){seekFrame((+scrub.value+k)*2+begin)}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
+$('speed').onchange=()=>v.playbackRate=+$('speed').value;$('repeat').onchange=()=>v.loop=$('repeat').checked
+document.onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(['1','2','3'].includes(e.key))seekFrame(shots[+e.key-1].frame);if(['Space','ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();if(e.code==='Space')toggle();else step(e.code==='ArrowLeft'?-1:1)}}
+function tick(){if(!v.paused)update();requestAnimationFrame(tick)}load(0);tick()
+</script></html>

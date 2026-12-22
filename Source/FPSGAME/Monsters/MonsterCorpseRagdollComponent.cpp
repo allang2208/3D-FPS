@@ -1,4 +1,5 @@
 #include "MonsterCorpseRagdollComponent.h"
+#include "DrownedNunLord.h"
 #include "M66CorpseSurface.h"
 #include "M14SoftBodyDeath.h"
 #include "MonsterCombatComponent.h"
@@ -355,6 +356,7 @@ void UMonsterCorpseRagdollComponent::FreezePose(bool bFromPhysics)
     bFrozen = true;
     ReleaseBudget();
     SetComponentTickEnabled(false);
+    if(auto* Nun=Cast<ADrownedNunLord>(GetOwner());Nun&&Nun->SettleDeathDrape())return;
     MonsterRagdollPhysics::RetireCorpseTicks(BodyMesh);
 }
 

@@ -1,0 +1,79 @@
+--- a/Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.cpp
++++ b/Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.cpp
+@@ -14,0 +15 @@
++#include "../Monsters/DrownedNunLord.h"
+@@ -145,0 +147 @@
++			PollSunkenFountain();
+@@ -209,0 +212,69 @@
++void UHedgeMazeProgressionSubsystem::PollSunkenFountain()
++{
++    UWorld* World=GetWorld();
++    if(!World||!BoundGenerator.IsValid()||!BoundGenerator->HasAuthority()||bSunkenCleared)return;
++    const FName Room(TEXT("T3"));
++    if(bSunkenSealed)
++    {
++        auto* Nun=SunkenNun.Get();
++        if(IsValid(Nun)&&!Nun->IsMonsterDead())
++        {
++            // Neither a downed party nor a disconnect can strand a sealed, unattended arena.
++            const auto* Arena=BoundGenerator->GetMapRooms().FindByPredicate([](const FMineCavernMapRoom& R){return R.Code==TEXT("T3");});
++            bool bOccupied=false;
++            if(Arena)for(auto It=World->GetPlayerControllerIterator();It;++It)
++            {
++                auto* PC=It->Get();APawn* P=PC?PC->GetPawn():nullptr;
++                if(!IsValid(P)||!Arena->WorldBounds.ExpandBy(110.).IsInsideOrOn(P->GetActorLocation()))continue;
++                if(UDungeonRoomSubsystem::Supports(World)&&!UDungeonRoomSubsystem::IsDungeonPawn(P))continue;
++                if(auto* HP=P->FindComponentByClass<UFPSCombatHealthComponent>();HP&&HP->IsDead())continue;
++                bOccupied=true;break;
++            }
++            if(bOccupied)SunkenRetryAt=World->GetTimeSeconds()+8.;
++            if(bOccupied||World->GetTimeSeconds()<SunkenRetryAt)return;
++            Nun->Destroy();SunkenNun.Reset();Nun=nullptr;
++        }
++        if(!BoundGenerator->UnlockRoomAfterEncounter(Room,false)&&BoundGenerator->IsRoomEncounterLocked(Room))return;
++        bSunkenCleared=IsValid(Nun)&&Nun->IsMonsterDead();
++        bSunkenSealed=false;SunkenRetryAt=World->GetTimeSeconds()+2.;
++        return;
++    }
++    if(World->GetTimeSeconds()<SunkenRetryAt||BoundGenerator->IsRoomEncounterLocked(Room))return;
++    const auto* Fountain=BoundGenerator->GetMapRooms().FindByPredicate([](const FMineCavernMapRoom& R){return R.Code==TEXT("T3");});
++    if(!Fountain||!Fountain->WorldBounds.IsValid)return;
++    const FBox Inner=Fountain->WorldBounds.ExpandBy(FVector(-170.,-170.,0.));
++    APawn* Visitor=nullptr;
++    for(auto It=World->GetPlayerControllerIterator();It;++It)
++    {
++        APlayerController* PC=It->Get();APawn* P=PC?PC->GetPawn():nullptr;
++        if(!IsValid(P)||!Inner.IsInsideOrOn(P->GetActorLocation()))continue;
++        if(UDungeonRoomSubsystem::Supports(World)&&!UDungeonRoomSubsystem::IsDungeonPawn(P))continue;
++        if(auto* HP=P->FindComponentByClass<UFPSCombatHealthComponent>();HP&&HP->IsDead())continue;
++        Visitor=P;break;
++    }
++    if(!Visitor)return;
++    SunkenRetryAt=World->GetTimeSeconds()+1.;
++    auto Locations=BoundGenerator->GetRoomMonsterSpawnAnchors(Room);
++    const FVector Preferred=Fountain->InteriorCenter+FVector(780,0,0);
++    Locations.Sort([Preferred](const FVector& L,const FVector& R){return FVector::DistSquared2D(L,Preferred)<FVector::DistSquared2D(R,Preferred);});
++    if(Locations.IsEmpty())Locations.Add(Preferred);
++    for(const FVector& Ground:Locations)
++    {
++        if(FVector::Dist2D(Ground,Visitor->GetActorLocation())<260.)continue;
++        FActorSpawnParameters SP;SP.OverrideLevel=BoundGenerator->GetLevel();
++        SP.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
++        const FRotator Facing=(Visitor->GetActorLocation()-Ground).GetSafeNormal2D().Rotation();
++        auto* Nun=World->SpawnActor<ADrownedNunLord>(ADrownedNunLord::StaticClass(),Ground+FVector(0,0,106.),Facing,SP);
++        if(!Nun)continue;
++        Nun->Tags.AddUnique(TEXT("HedgeMaze.SunkenFountainLord"));
++        SunkenNun=Nun;bSunkenSealed=true; SunkenRetryAt=World->GetTimeSeconds()+8.;
++        BoundGenerator->LockRoomForEncounter(Room,false);
++        FMineCavernSpawnSmokePoint Smoke;Smoke.GroundLocation=Ground;Smoke.GroundNormal=FVector::UpVector;
++        Smoke.PitRadiusCM=85.f;Smoke.RiseHeightCM=220.f;Smoke.ActiveDurationSec=1.3f;Smoke.DelaySeconds=0.f;
++        BoundGenerator->MulticastPlaySpawnSmoke({Smoke});DungeonSpawnAudio::BroadcastMonsterSpawn(World,Ground);
++        if(!Nun->GetController())Nun->SpawnDefaultController();
++        if(auto* AI=Cast<AMonsterAIController>(Nun->GetController()))AI->SetEncounterTarget(Visitor);
++        break;
++    }
++}
++
+@@ -220,0 +292,2 @@
++    if(ADrownedNunLord* Nun=SunkenNun.Get();IsValid(Nun))Nun->Destroy();
++    SunkenNun.Reset();bSunkenCleared=false;bSunkenSealed=false;SunkenRetryAt=0.;

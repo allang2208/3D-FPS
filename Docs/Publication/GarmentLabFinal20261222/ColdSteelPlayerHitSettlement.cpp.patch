@@ -1,0 +1,77 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
+@@ -1,4 +1,5 @@
+ #include "ColdSteelPlayerState.h"
+ #include "../Monsters/ShadowPlate.h"
++#include "../Monsters/DrownedNunShield.h"
+ #include "../Weapons/EagleTalonGuardComponent.h"
+ #include "ColdSteelMapMarkerSharing.h"
+@@ -425,4 +426,11 @@
+     const auto* ImpactLaunch=FindGunTrajectory(Report,Shooter);
+     Hit.TraceStart=ImpactLaunch?ImpactLaunch->Eye:Shooter->GetPawnViewLocation();Hit.TraceEnd=Report.ImpactPoint;
++    // Equipment, spent round, trajectory, cover and timestamp have already been
++    // validated. A shell can be the first contact outside the anatomical hit volume.
++    Prepared.bGunContact=bAmmoShot&&!Shot.bMeleeStrike;
++    Prepared.bWardBlocked=Prepared.bGunContact&&DNWard::ClipReport(Hit,Shooter,Report.ClientFireTime);
++    if(Report.HitComponent==DNWard::SurfaceName&&!Prepared.bWardBlocked)return false;
++    if(!Prepared.bWardBlocked)
++    {
+     const bool bCrownTarget=Report.Target&&Cast<ARootCrownRigPreview>(Report.Target.Get());
+     // Organ-pool actors require a bone for their history lookup. Derive it from
+@@ -491,4 +499,7 @@
+         }
+     }
++
++    }
++
+     UColdSteelStatusModel* Model = ShadowModel;
+     if (!Model)
+@@ -546,13 +557,27 @@
+     Prepared.bHasItem=Declared!=nullptr;if(Declared)Prepared.Item=MoveTemp(DeclaredSnapshot);
+     Prepared.bFiredRound=bFiredRound;Prepared.NewMasteryTarget=NewMasteryTarget;Prepared.MasteryEligible=MasteryEligible;
++    // A projectile absorbed by the ward has no remaining pierce budget. When the
++    // client sees a body behind the shell, account for the server's first contact.
++    const auto Reserve=[&](auto& Launch)
++    {
++        Launch.Targets.Add(Prepared.bWardBlocked?Hit.GetActor():Report.Target.Get());
++        if(Prepared.bWardBlocked)Launch.MaxTargets=Launch.Targets.Num();
++    };
+     if(bPaidPistol)
+     {
+         // Reserve a contact only after the complete authority validation succeeded.
+         if(auto* Paid=RegisteredPistolShots.Find(Report.FireSequence))
+-            Paid->Targets.Add(Report.Target.Get());
+-    }
+-    else if(FindM24Launch(Report,Shooter))M24Launches.FindChecked(Report.FireSequence).Targets.Add(Report.Target.Get());
+-    else if(const auto* Generic=FindGenericLaunch(Report,Shooter);Generic&&Generic->Trajectory)
+-        Generic->Trajectory->Targets.Add(Report.Target.Get());
++            Reserve(*Paid);
++    }
++    else if(FindM24Launch(Report,Shooter))Reserve(M24Launches.FindChecked(Report.FireSequence));
++    else if(const auto* Generic=FindGenericLaunch(Report,Shooter))
++    {
++        if(Generic->Trajectory)Reserve(*Generic->Trajectory);
++        else if(Prepared.bWardBlocked&&!Generic->bM16AstralVolley)
++        {
++            // Ordinary shots without a penetration ledger also end at first water.
++            GenericLaunches.FindChecked(Report.FireSequence).Expires=-1.;
++        }
++    }
+     return true;
+ }
+@@ -601,4 +626,9 @@
+     auto* Model=Prepared.Model;const bool bFiredRound=Prepared.bFiredRound;
+     const bool NewMasteryTarget=Prepared.NewMasteryTarget,MasteryEligible=Prepared.MasteryEligible;
++    if(Prepared.bWardBlocked)
++    {
++        DNWard::Stop(Hit,Shooter,Damage,FVector(Report.Direction),Shot);
++        return;
++    }
+     if(bFiredRound&&!Shot.bMelee&&!Shot.bMeleeStrike&&
+         ShadowPlate::ResolveReport(Hit,Shooter,Damage,Report.ClientFireTime))return;
+@@ -608,4 +638,5 @@
+     if(Shot.ItemDefinition==TEXT("ue_rune_sword"))Shot.MasteryAttackSerial=Report.MasteryAttackSerial;
+     const float Applied = ColdSteelSkills::ApplyHit(Shooter, Hit, Damage, FVector(Report.Direction), Shot, &Receipt,PairedHeavy);
++    if(Prepared.bGunContact)DNWard::Landed(Hit,Shooter,Applied,Shot,Report.ClientFireTime);
+     if(Shot.bRoseLine && !Shot.bMeleeStrike && !Shot.bMelee && Shot.RoseLinePoisonStacks>0
+         && (Applied>0.f || (Receipt.bResolved && Receipt.BeforeDefense.Total()>0.)))

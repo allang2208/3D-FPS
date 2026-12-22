@@ -1,5 +1,6 @@
 #include "FPSBallisticsComponent.h"
 #include "../Monsters/ShadowPlate.h"
+#include "../Monsters/DrownedNunShield.h"
 #include "QBZ191HeatComponent.h"
 #include "QBZ191VentComponent.h"
 #include "ASH12EclipseComponent.h"
@@ -176,8 +177,21 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
         bool Stopped=false;
         bool bRoseTargetHit=false;
         while(Unknown ? RangedAttackQuery::TraceToPlayer(GetWorld(),Unknown,Hit,R.Position,End,0.f,Params) :
-            RangedAttackQuery::LineTraceSingle(GetWorld(), GetOwner(), Hit,R.Position,End,ECC_Visibility,Params))
+            DNWard::Trace(GetWorld(), GetOwner(), Hit,R.Position,End,ECC_Visibility,Params))
         {
+            // Net hit validation reconstructs the trajectory from the muzzle, not
+            // the short segment of the last simulation tick.
+            if(!Unknown&&Hit.GetComponent()&&Hit.GetComponent()->GetFName()==DNWard::SurfaceName)
+            {
+                Hit.TraceStart=R.LaunchOrigin;
+                const float ShieldDistance=R.TraveledCM+float(FVector::Distance(Start,Hit.ImpactPoint));
+                const float ShieldDamage=R.Training.bRoseLine&&R.Training.bRicochet?R.Damage:
+                    R.Damage*WeaponDamageFalloff::Multiplier(ShieldDistance,R.EffectiveRangeCM);
+                if(DNWard::Stop(Hit,GetOwner(),ShieldDamage,TravelDir,R.Training,R.bCosmeticOnly))
+                {
+                    ++ImpactCount;LastImpactPoint=Hit.ImpactPoint;Stopped=true;break;
+                }
+            }
             // Each shatter child belongs to one selected enemy. Other bodies,
             // including allies and corpses, neither take its damage nor steal it.
             if(R.Training.bRicochet&&Cast<APawn>(Hit.GetActor())&&Hit.GetActor()!=R.RicochetTarget.Get())
@@ -271,6 +285,7 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
                     if(R.TurretWeakpointCritMultiplier>1.f && ColdSteelSkills::IsCriticalHit(Hit))
                         HitDamage*=R.TurretWeakpointCritMultiplier;
                     const float Applied = Unknown ? Unknown->HitWithRound(Hit,HitDamage,TravelDir,R.Training.CriticalRoll) : ColdSteelSkills::ApplyHit(GetOwner(),Hit,HitDamage,TravelDir,R.Training,&DamageResult);
+                    if(!Unknown)DNWard::Landed(Hit,GetOwner(),Applied,R.Training);
                     if(bRoseArrival && (Applied>0.f || DamageResult.bKilled ||
                         (DamageResult.bResolved && DamageResult.BeforeDefense.Total()>0.)))
                         QueueRoseLine(Hit,R.Training,DamageResult,&R);

@@ -1,0 +1,587 @@
+[
+  {
+    "package": "/Game/Monsters/DrownedNun/Animations/A_DN_Crescent",
+    "bytes": 957034,
+    "sha256": "0ac1ee7ca77d6c4106b3fadbaf48e441c27fb52c2d7d9a5746b8695a3be14477"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Animations/A_DN_Death",
+    "bytes": 2079967,
+    "sha256": "9072366806d1c756cb9de5652b3c7aba96189afa91acd6fb0751f938673f0acd"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Animations/A_DN_Drive",
+    "bytes": 662005,
+    "sha256": "c49666875ae7e7288b0fad48ab163f22c00042dfc54c1a90d2f30dc858601b72"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Animations/A_DN_Hit",
+    "bytes": 439473,
+    "sha256": "51f57378b66dff4f95e7d8f39eb97d2c1b5bfaad60d31671bcd269f2bef74b62"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Animations/A_DN_Idle",
+    "bytes": 1427459,
+    "sha256": "1d1b3ee8a7e9953f14ce472794d2b1f28496eaec88bf94baeafd3f63ea6a5904"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Animations/A_DN_Move",
+    "bytes": 797986,
+    "sha256": "8cf02b8ec48f91ae0feb83b2f278e4bf3badc4384d34fab5dca9c2b5d8b4f330"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Animations/A_DN_Push",
+    "bytes": 578134,
+    "sha256": "a25245ce8f1ec01a7f1472c4491246688b0940ae34425d2f6d6a47b5d92f77e5"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Animations/A_DN_Stun",
+    "bytes": 1168601,
+    "sha256": "3f83ab6cbb22c15fc5050f4555f9d99bd9d3e826c1c98f0ce89b64d0e4802b59"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Animations/A_DN_Volley",
+    "bytes": 1218975,
+    "sha256": "5aff6bf4f13ca10b3f250d5aff23ac3eeda8ba7780b053fb9db577a1d7a6d40b"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Animations/A_DN_Votive",
+    "bytes": 1574686,
+    "sha256": "020bfd5975f120a2a7285ddf7f64f659cd8bafe26b4d2b6358d2ba2e5fecf3dd"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Ache",
+    "bytes": 60869,
+    "sha256": "0b0ccbe8b9493a46e756d3f5b635fc612d980fcba7a9edb2794cc7c590eaa37d"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Beads",
+    "bytes": 56198,
+    "sha256": "5addc66afefebe4750e7122eb1ff2160038678372f893878a9ad2975658ff637"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Contact",
+    "bytes": 31149,
+    "sha256": "1ae30182298bf380db23f2baf66f5651a294d70f9d75cd7bfbae961c692f8d20"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Crash",
+    "bytes": 67697,
+    "sha256": "c8db70358bafe5ec56755db2d9af07f702d898754a9a981ec74b937cd9d2d62f"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Drip",
+    "bytes": 154127,
+    "sha256": "7cd9e43860b6a72e503f7fa311ba4e79c4c8f60f3a9b5682cb74e08deaa0dcbf"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Drown",
+    "bytes": 125145,
+    "sha256": "9cf1c2860f97ea429bdb066e04f5bc9ddef5c95fa81f63a61aba15c990723090"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Fall",
+    "bytes": 69702,
+    "sha256": "38227d7e36ac5dba223200b5445059a37e721e0b6fb80978a25a9c8d9cd82e38"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Font",
+    "bytes": 58613,
+    "sha256": "6e5ef9eac6ade61f348cc7ba98cf20219ca1f020b950d108457a36bf7983f8a9"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_FontDeep",
+    "bytes": 70550,
+    "sha256": "338bf54ac30160fee8ed786d05daceb87c9d60cffb416123dbb16a3747dc573e"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Hem",
+    "bytes": 36695,
+    "sha256": "99d875e6489d0a203ae9f0181df1fde9f7ce31b5a70feb1b9ab9164903ee3a29"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Hush",
+    "bytes": 106938,
+    "sha256": "f278615ecb9fd6eccf5626a75ed9a1509f44d837732eea6f7034b25a8f2b9ad6"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Inhale",
+    "bytes": 82795,
+    "sha256": "6ac8a70f42a1917fc0b5919aa3816e68cad1d003b6b454b2b1680ebb3370ce4a"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Lance",
+    "bytes": 37460,
+    "sha256": "8767af1c85e4c31289bf2e9b4f70cd48368c45898d87f9b8c210615f4afab444"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_LanceHeavy",
+    "bytes": 48896,
+    "sha256": "0f0d47da7ea3fe425e0ae9ed0518da80edee389b92568a5d83421b05fe5d816e"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Prime",
+    "bytes": 35743,
+    "sha256": "17b53cbfa60e813d3cccd9f2244838d069c04f78f4abb52ff9fd55295507245a"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Psalm",
+    "bytes": 99301,
+    "sha256": "4c72e4431dfcfce9d362ed3392a3ea9c5d57cae24d53cb34944a03efd0610949"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Raise",
+    "bytes": 52652,
+    "sha256": "ad173ebf29d7ba2c01017c4a2e16599dd07edad0c379daf4cc8a246671fa82af"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Rim",
+    "bytes": 47796,
+    "sha256": "4a9f7e2e1a77ea5bef8e78e0345febd4639d3b8363df1eb46c9f8c034682d9d9"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Slip",
+    "bytes": 60543,
+    "sha256": "92d606dfbb0e580ab348e0bfbea3bd71a50af3beb20cee43643b47ee83aadab1"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Slump",
+    "bytes": 90413,
+    "sha256": "582058c865cd87c1ec028ccd3b368d6397f7db3c2c9b44c8c2dadc1f7830762f"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Splash",
+    "bytes": 49101,
+    "sha256": "0efe1637ca0d263b146f9fd4ce022218e84d5892ce99e3da31820729919e34a6"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Tide",
+    "bytes": 91405,
+    "sha256": "2097bd336dcca397277855e0013842fd1f06003c8311461f13aa37898e14698e"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_Vertigo",
+    "bytes": 96950,
+    "sha256": "ddbeff3c02299b321c538d98c2f51dc19c599b43a8b0981f25c7a736401aa109"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_WetL",
+    "bytes": 45556,
+    "sha256": "7f2cc338351fa51eb2f954955e040a07948ce37852110c610f1c80ee9f7273ab"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Audio/S_DN_WetR",
+    "bytes": 48911,
+    "sha256": "be252a65a5ec0508305f237df5d87c8eee714ddb7546131e9cf079db459d552b"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/LOD_DrownedNun_DistanceR15",
+    "bytes": 6778,
+    "sha256": "ed315f2226a61d9573a2a069e5b1e094a1ee0893d92d76452f200c3e440e501b"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Materials/M_DN_Body",
+    "bytes": 6799,
+    "sha256": "77b9f9757fc9dea1841f5baf4d5326aaf0113f3deb79ede5c202a2ad2db4f692"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Materials/M_DN_Clearwater",
+    "bytes": 125227,
+    "sha256": "3739f557c19f7122826c701fcadb02bc41465ff504da0fd131e4c5cfe4fad4f8"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Materials/M_DN_Fall",
+    "bytes": 15897,
+    "sha256": "bfee413fb6856c83b1cf62022c2d996abd06609f542d2f3cda2e2fd572f7e4bf"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Materials/M_DN_Flow",
+    "bytes": 29389,
+    "sha256": "f3266b8de5d77becd6e13cb476aeea42b06994e37bf3fe518768f668ac93021e"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Materials/M_DN_Foam",
+    "bytes": 29505,
+    "sha256": "39c59424cbd7c6f1f2a15ab81188153cf899cdf95f89740213d2281e10479cf9"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Materials/M_DN_Habit",
+    "bytes": 15912,
+    "sha256": "459278670b4489932bb9c525da8252bfdd8c45e5ba30f67adb585aa2c9c44d2b"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Materials/M_DN_Lance",
+    "bytes": 29452,
+    "sha256": "6bf60d09aa93e20601c098a6b89361c54ce7d736423af1c0f7a1d92d74d5d345"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Materials/M_DN_Mantle",
+    "bytes": 15927,
+    "sha256": "438b7791303d4ca842d7fbd8496d54059975d29cb943ac0559c9658f86d057e3"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Materials/M_DN_Stone",
+    "bytes": 6810,
+    "sha256": "7cbb7bc64313f8596be17db0bef0edb7b556b110d15b7e0252bc0bda98f4b9a2"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Materials/M_DN_Ward",
+    "bytes": 19699,
+    "sha256": "72efc2d1f0955a3d4d82ac76b4a0862e95bacc3f3ff8b3774c0525a9d0b96bc3"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Materials/M_DN_Water",
+    "bytes": 6297,
+    "sha256": "ab46b7b6dffac0e83b8cae588242958ee86d2dddaacaee746877729670e80772"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Materials/MI_DN_Basin",
+    "bytes": 7949,
+    "sha256": "b63f97064a65edf0873d0aa8428e976dbf71c244db43fa9bd5a076b0c6955c31"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/SK_DN_Cages",
+    "bytes": 1329780,
+    "sha256": "f7a24d730f468f6ab8becd2f58114c3933a3f7b73fb0dbcd075f8609cb70bb85"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/SK_DN_FittedCages",
+    "bytes": 1581716,
+    "sha256": "a27440bf9c459dcb37e9dbf9351b09f65021f007f049b3ee53a51f975beb094a"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/SK_DrownedNun",
+    "bytes": 51840602,
+    "sha256": "859e3a0b0af505fff5697afaceccfe6a38824eab06959ad388f4b53821e8b62e"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/SK_DrownedNun_PhysicsAsset",
+    "bytes": 48574,
+    "sha256": "8064b9e52dcbbdc3be889bb2e63c2138981ced6a031544d17d689613b12c8f39"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/SK_DrownedNun_Skeleton",
+    "bytes": 20916,
+    "sha256": "93f6822d14d719439d441c18d0a2ea6e9df799fae0d01af7b326dab805fb2270"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Body_BC",
+    "bytes": 21074995,
+    "sha256": "bd4529c863ab09986730ad7d20ccdcf5cc5d4814846d53179e0b131b10ee002c"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Body_N",
+    "bytes": 16344604,
+    "sha256": "eec2d28f98f42f960b4717d0b6bc8228036025589e75ee8444eabe3f727cdf17"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Body_ORM",
+    "bytes": 4309702,
+    "sha256": "01b67dac41086f0c78ea6d5115b627c2598bf4a217fac8289ba9736f605fc298"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Fall_BC",
+    "bytes": 28092232,
+    "sha256": "d03da6ec84cb18d71ea5564a2f4dd68ea31822100fe73e8bf1423ea934e8348d"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Fall_Fabric",
+    "bytes": 26698002,
+    "sha256": "cb1642e2f388d9b6f35dcc053ae7afaee5f2128698660be56ac9eccfd8ce1071"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Fall_N",
+    "bytes": 39399506,
+    "sha256": "4cad4e1c7c26be8e72efe188015347e44d73d64be3ed0943a7945cd133677ce2"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Fall_ORM",
+    "bytes": 27709966,
+    "sha256": "435275893207cf937039a4b333153eaab7a8ad91b08e1232d935565495163fbf"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Fall_WaterFilm",
+    "bytes": 11611952,
+    "sha256": "aa1718860a2840bd7eb977208d3061d10d0cf536394c0cacf332afa560c71668"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Habit_BC",
+    "bytes": 28169739,
+    "sha256": "9fe7af373dccb809f462f505a3f825089f00eb07ffb2e2653825e87b68ba2aa0"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Habit_Fabric",
+    "bytes": 22467337,
+    "sha256": "6d0fe245a2c8d4d0113dc7fcab3ac0a45af0a652a292631c4a7da45a909a3850"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Habit_N",
+    "bytes": 38545965,
+    "sha256": "21b9585f2f4b615028911d22725bf222c24d8e38b711222b7fd36d1463bf1499"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Habit_ORM",
+    "bytes": 27284954,
+    "sha256": "4bde9f3d8c292f150e25df853ef45ae388d8c6beab2361879af4bf7ed44352b2"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Habit_WaterFilm",
+    "bytes": 12109509,
+    "sha256": "8a5e2ab5d289cc25b93d65f263e899c18857c8ea852a43cea40bb19208b8e8cf"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Mantle_BC",
+    "bytes": 28934626,
+    "sha256": "b467a38c41e23a2e1c14816dee39c828e1c833682330d0142e11f583af3e7766"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Mantle_Fabric",
+    "bytes": 21167726,
+    "sha256": "630eca0bd0311be472a64d8c80ca0f6f6b9a071d4890f33b04a0cc39f5e65857"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Mantle_N",
+    "bytes": 38113144,
+    "sha256": "ba3b5cf4e982594582f42ec3c78abb8de6a1f11fdd42f05875e0952c7a43608b"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Mantle_ORM",
+    "bytes": 28434760,
+    "sha256": "d00503e58ef8bda7b0de83af3a8ddcd74a938066a36cd556fae5732247df2ba6"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Mantle_WaterFilm",
+    "bytes": 11837576,
+    "sha256": "bc2fd976a1274cac825318298ae05344721181a5321e99ac802ed5972039342c"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Stone_BC",
+    "bytes": 23641775,
+    "sha256": "fa17a1f97b7af4177c96199bdb580b664d285b68ee801baee34ab90f26a59020"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Stone_N",
+    "bytes": 26962212,
+    "sha256": "48b0505683b363b073af97f94d7bcec30605013336010d1b747b4d5525e48521"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Textures/T_DN_Stone_ORM",
+    "bytes": 9498629,
+    "sha256": "d08ac3d29d294b880c4bd1ca3ff72cdd3d84669a8485b5381c9221d552def6f2"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Water/DA_DN_Flow",
+    "bytes": 62177759,
+    "sha256": "e526c954f3dd5e8db1296529290b8b8126e12212f8188f03504e698f21328bd7"
+  },
+  {
+    "package": "/Game/Monsters/DrownedNun/Water/SM_DN_Lance",
+    "bytes": 423797,
+    "sha256": "07924a4ab1c577133fae2ef4851d5166f5781272d3a68f4a670f97065e7c11f4"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Animations/A_BriarHood_AttackClip",
+    "bytes": 422298,
+    "sha256": "56da7cacbbce344a97282cabd45eb21777f1b14228726f4abb4233dd06b8c1d7"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Animations/A_BriarHood_AttackFlurry",
+    "bytes": 780873,
+    "sha256": "ea55c6699b36bed675eae4f975d7bbcf975cd2f3c2f253567fa89d387580ea4d"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Animations/A_BriarHood_AttackRush",
+    "bytes": 1086096,
+    "sha256": "717dc6d7e43073a8e1098744d3a48fe2f78871362445e2d24fe85d9e042bb5ee"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Animations/A_BriarHood_Death",
+    "bytes": 957009,
+    "sha256": "cd1e8c62071ca87a819b27b37b9708f6849aeda0cbdb4e99f7c16f52b4ca4d4b"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Animations/A_BriarHood_GetUp",
+    "bytes": 926130,
+    "sha256": "97350306cd2839459164fb944dedc037bfbdeb401b22fbf4e3c2ff9a4ab72bdc"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Animations/A_BriarHood_Hit",
+    "bytes": 277314,
+    "sha256": "dbc2315e8782826e2ef822f4149f3fc49ff251d3df1ba80363c7705d252ae7e7"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Animations/A_BriarHood_Idle",
+    "bytes": 1410891,
+    "sha256": "9adb234cdf307f23051ce262dc8e73dfaa57ce857c3e5fe93a13a5bff26c1e69"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Animations/A_BriarHood_Knockdown",
+    "bytes": 577223,
+    "sha256": "845d6304822f864916b045133a5e95e451c5d966b9d59ebdea7bf4f3082e6ccd"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Animations/A_BriarHood_Run",
+    "bytes": 306531,
+    "sha256": "9c1c382e015e703afa8f01fcb03ba1d2d57d7d1ab63f40f4c521f1966b86cf87"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Animations/A_BriarHood_Stun",
+    "bytes": 823308,
+    "sha256": "08a4a40cbfbf0c6bfa23b4ca85ab62a532daea72ec2fcbf4a7be8a724645b05b"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Animations/A_BriarHood_Walk",
+    "bytes": 457257,
+    "sha256": "3f36791a9c4ec6c1c35d34c6ae43416611177a6f9ea3cb76611e969a8dd0ebfc"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Audio/S_BriarHood_Body",
+    "bytes": 57112,
+    "sha256": "a25054fb45cb4748e58c3518731f78e7b373329dd3e1fa8b9d7e46b95a6c36ce"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Audio/S_BriarHood_Brake",
+    "bytes": 29189,
+    "sha256": "b18ec2fd71dbad8034d820af7beeda0027ce854a48d6081bdae0ac0046eb2afd"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Audio/S_BriarHood_Breath",
+    "bytes": 89179,
+    "sha256": "208bd82683f4716fca96cc748e3b53ad4ed579647ae3c0f6076dd4c0ccf1794d"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Audio/S_BriarHood_Chain",
+    "bytes": 30127,
+    "sha256": "f8c6bc83b72ee12ae6c575bb28c6a1c8fc56bc026793285a9f0cf3ef42546701"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Audio/S_BriarHood_Contact",
+    "bytes": 23154,
+    "sha256": "16a873b50713ec51628886f3a35ab0be61fdd5a4fb6de5c5e9b702c144812b0a"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Audio/S_BriarHood_Draw",
+    "bytes": 15721,
+    "sha256": "ef8ba703f35b6d8ebb900ba2463d03e5ec3b321468691b659d0edbf055a4d41a"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Audio/S_BriarHood_Drive",
+    "bytes": 57612,
+    "sha256": "4eba65045e5ef2c7963ea927e01ffa6d43f4ce744f4454f9a3eac5f27a456f1b"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Audio/S_BriarHood_Drop",
+    "bytes": 33163,
+    "sha256": "f648a46908e566a8da7518a630cdc4840a631af7681413262cd8522db3d96383"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Audio/S_BriarHood_Fall",
+    "bytes": 113400,
+    "sha256": "d0cca4bcc4e85aebb9e98aace8ac647530cda180de0c05d16c14dbf897b7337d"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Audio/S_BriarHood_Finish",
+    "bytes": 32285,
+    "sha256": "2e5d92db45dd69082aab7e545c306581fbb3226adcd05abd1773a9d1ff0d5fc3"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Audio/S_BriarHood_Grunt",
+    "bytes": 26575,
+    "sha256": "7f698d14e0431d51401246680713c3244c126e71f14426bd93ccb6b6730d6720"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Audio/S_BriarHood_Lift",
+    "bytes": 40013,
+    "sha256": "a474f1e42fcd22f99efaa7003d41ae603cd3314c73e99974f149ff0702b1a84e"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Audio/S_BriarHood_Open",
+    "bytes": 29585,
+    "sha256": "093894224a128e9aa797510b81b188b3f1aba83b9609579a74514a5697b4fef2"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Audio/S_BriarHood_Rush",
+    "bytes": 56311,
+    "sha256": "e31b1efaf96c10fedc2cce5928c5bd583b557d72eb45a53467082e4aa943ca2a"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Audio/S_BriarHood_Slice",
+    "bytes": 16647,
+    "sha256": "afeb77d58700d76fdb7c46e7287dd44a94045589807a838fac7aa17dd1b877a3"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Audio/S_BriarHood_Snip",
+    "bytes": 19704,
+    "sha256": "330d29db667cb6abb07bd15c50ec9d07daaf752e3b0763494fe819e0160bf293"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Audio/S_BriarHood_StepA",
+    "bytes": 22403,
+    "sha256": "f42036e289bd804740d388a8944b95aabb40c2f80b18dd810575424b9f503492"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Audio/S_BriarHood_StepB",
+    "bytes": 21487,
+    "sha256": "7bed71b64b985c0dbdfc7657cb2da119bd542319a06c1681ecea13fe33bc7523"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/LOD_BriarHood_DistanceR15",
+    "bytes": 6772,
+    "sha256": "8d4e6924792845c8f4097b3b1a7179f3bde0c351b0df09d7c34d9454cc6a6508"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Materials/M_BriarHood_BriarHood",
+    "bytes": 6746,
+    "sha256": "4b57da0adfb5a3a9082a89614b604b9ffce87a4e9dd8f3a94d7c9f4fa5d6f53c"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Materials/M_BriarHood_Shears",
+    "bytes": 6713,
+    "sha256": "a54dc46b0987424d928b7d506cf88d5c43d97e76334554ef77a3670f3aaa717c"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/SK_BriarHood",
+    "bytes": 59048673,
+    "sha256": "c72591b62f5e6faf88f5fd4b9a5c969135022285daeea64fd6ffc33e2914a0b5"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/SK_BriarHood_PhysicsAsset",
+    "bytes": 50163,
+    "sha256": "3a49a80f4ccaf0c35e80f1a26c781e5dce074686391751c940ab4789212bc699"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/SK_BriarHood_Skeleton",
+    "bytes": 17474,
+    "sha256": "d8aa88cffa07b4bbe84d0256e7a56714b4eccaab02306f22d010fbd906cf4c24"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Textures/T_BriarHood_BC",
+    "bytes": 20394415,
+    "sha256": "ceac91b9316e76c9836a3ef542e1c7307ddeec7180540fa25fb49a48638716dd"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Textures/T_BriarHood_MR",
+    "bytes": 6849717,
+    "sha256": "908ca5b97da3d255a207555d2ca80c1ba2539a1fb6dae770c6a51ae40ca68724"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Textures/T_BriarHood_N",
+    "bytes": 25732726,
+    "sha256": "67a540d355d54d10b5bd70cf6e964cc5046afb705e5bd6f621bbe70567cd6dd8"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Textures/T_Shears_BC",
+    "bytes": 27431225,
+    "sha256": "b4cfb8f4d65507ac31f7a18b27be5a4c0006cd53daaf3b45bee58f4667785044"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Textures/T_Shears_MR",
+    "bytes": 3819059,
+    "sha256": "4c7496441ae0a506b7bb6277952375a3bf5aade75d8f661600a03f0d420cda76"
+  },
+  {
+    "package": "/Game/Monsters/BriarHood/Textures/T_Shears_N",
+    "bytes": 23272226,
+    "sha256": "1982bd221768860643a170dd7c4b26c811a1ebf283f8d69666eb19b639bb1505"
+  }
+]
