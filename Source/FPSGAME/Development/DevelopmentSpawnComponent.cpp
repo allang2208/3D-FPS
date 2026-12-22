@@ -72,6 +72,7 @@ UDevelopmentSpawnComponent::UDevelopmentSpawnComponent()
     Add(TEXT("HandBrain"), TEXT("手脑"), TEXT("/Game/Monsters/HandBrain/BP_HandBrain.BP_HandBrain_C"), 125.f);
     Add(TEXT("PoisonMaggot"), TEXT("毒蛆"), TEXT("/Game/Monsters/PoisonMaggot/BP_PoisonMaggot.BP_PoisonMaggot_C"), 120.f);
     Add(TEXT("Wolf"), TEXT("野狼"), TEXT("/Game/Monsters/Wolf/BP_WolfMonster.BP_WolfMonster_C"), 100.f);
+    Add(TEXT("ForestWolf"), TEXT("森林狼"), TEXT("/Script/FPSGAME.ForestWolfMonster"), 85.f);
     // Ambient wildlife: data comes from Content/ColdSteelData/wildlife.json.
     Add(TEXT("WildlifeDeerDoe"), TEXT("母鹿（野生）"), TEXT("/Game/Monsters/Wildlife/DeerDoe/BP_WL_DeerDoe.BP_WL_DeerDoe_C"), 60.f);
     Add(TEXT("WildlifeDeerStag"), TEXT("公鹿（野生）"), TEXT("/Game/Monsters/Wildlife/DeerStag/BP_WL_DeerStag.BP_WL_DeerStag_C"), 70.f);
@@ -121,8 +122,8 @@ void UDevelopmentSpawnComponent::OnRegister()
     Super::OnRegister();
     if (!GetWorld() || !GetWorld()->IsGameWorld()) return;
 
-    // Older serialized controllers may predate newer lords. Keep other local entries intact.
-    for (const FName Id : {FName(TEXT("ChestSerpent")), FName(TEXT("ShadowWidow")), FName(TEXT("AshenHornbearer"))})
+    // Older serialized controllers may predate newer lords & rebuilt monsters. Keep other local entries intact.
+    for (const FName Id : {FName(TEXT("ChestSerpent")), FName(TEXT("ShadowWidow")), FName(TEXT("AshenHornbearer")), FName(TEXT("ForestWolf"))})
     {
         const auto Matches = [Id](const FDevelopmentMonsterEntry& Item){ return Item.Id == Id; };
         const auto* Native = GetDefault<UDevelopmentSpawnComponent>()->Monsters.FindByPredicate(Matches);

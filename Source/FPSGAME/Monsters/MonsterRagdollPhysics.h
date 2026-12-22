@@ -104,6 +104,7 @@ namespace MonsterRagdollPhysics
     FMonsterRagdollTuningProfile MakeKnightCorpseProfile();
     FMonsterRagdollTuningProfile MakeJuggernautCorpseProfile();
     FMonsterRagdollTuningProfile MakeQuadrupedLordCorpseProfile(float TotalMassKg = 240.f);
+    FMonsterRagdollTuningProfile MakeCanineCorpseProfile(float TotalMassKg = 52.f);
     UPhysicalMaterial* GetDeadWeightPhysicalMaterial();
 
     bool ReadBody(const USkeletalMeshComponent* Mesh, FName Bone, FMonsterRagdollBodyState& Out);

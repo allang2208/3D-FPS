@@ -16,6 +16,7 @@
 #include "MonsterCharacterMovementComponent.h"
 #include "MonsterIdleBreathingMeshComponent.h"
 #include "MonsterCombatComponent.h"
+#include "../Movement/EntityBodyContact.h"
 #include "HumanoidKnockdownComponent.h"
 #include "MonsterCombatTuning.h"
 #include "MonsterAIController.h"
@@ -235,7 +236,7 @@ void ANurseZombie::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 void ANurseZombie::OnRep_State()
 {
     // 远端副本：SetState 本身是表现内聚的（动画/移动标志），直接重放。
-    if(!HasAuthority()){SetState(State);if(State==ENurseState::Dead){GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);StartDeathPresentation();}}
+    if(!HasAuthority()){SetState(State);if(State==ENurseState::Dead){GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);if(auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)ContactSub->UnregisterEntity(this);StartDeathPresentation();}}
 }
 void ANurseZombie::SetState(ENurseState NewState)
 {
@@ -424,8 +425,15 @@ void ANurseZombie::TryMelee()
     {bAttackConsumed=true;return;}
     const FVector Aim=VillageDefenseCombat::Aim(Victim,GetActorLocation());
     const FVector Offset = Aim - GetActorLocation();
-    if (Offset.Size2D() > MonsterCombatTuning::AttackDistance(AttackRange) || FMath::Abs(Offset.Z) > 90.f ||
-        FVector::DotProduct(GetActorForwardVector(),Offset.GetSafeNormal2D()) < .55f || !CanSee(Victim)) return;
+    float EffectiveReach = MonsterCombatTuning::AttackDistance(AttackRange);
+    float EnvelopeGap = Offset.Size2D();
+    if (const auto* ContactSub = GetWorld() ? GetWorld()->GetSubsystem<UEntityContactSubsystem>() : nullptr)
+    {
+        EffectiveReach = ContactSub->ComputeEnvelopeAwareHitReach(this, Victim, EffectiveReach, 85.f);
+        EnvelopeGap = ContactSub->ComputeEnvelopeSurfaceGap(this, Victim);
+    }
+    if (Offset.Size2D() > EffectiveReach || FMath::Abs(Offset.Z) > 90.f ||
+        (EnvelopeGap > 45.f && FVector::DotProduct(GetActorForwardVector(),Offset.GetSafeNormal2D()) < .55f) || !CanSee(Victim)) return;
     bAttackConsumed = true;
     ApplyMeleeDamage(Victim);
     ++SuccessfulHits;
@@ -614,6 +622,7 @@ float ANurseZombie::TakeDamage(float Damage, const FDamageEvent& Event, AControl
         Target.Reset();
         GetCharacterMovement()->DisableMovement();
         GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        if(auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)ContactSub->UnregisterEntity(this);
         if (!Knockdown || !Knockdown->OnDeath()) StartDeathPresentation();
         SetLifeSpan(CorpseSeconds);
         UE_LOG(LogTemp, Display, TEXT("NURSE_KILLED %s"),*GetName());

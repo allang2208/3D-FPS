@@ -92,6 +92,8 @@ public:
     bool Start(USkeletalMeshComponent* LivingMesh,UM14SoftBodyData* InData,const FVector& InheritedVelocity);
     bool Advance(float Dt);
     bool IsActive() const { return Data!=nullptr; }
+    bool IsSettled() const { return bSettled; }
+    UMonsterCorpsePoseableMeshComponent* GetDisplayMesh() const { return Display; }
     int32 SimulatedBodyCount() const { return 32; } // Shared-budget cost reservation, not tetrahedron count.
     bool CanReleaseCorpseBudget() const { return bSettled||QuietSeconds>.2f; }
     void FreezeForBudget();

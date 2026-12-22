@@ -753,10 +753,10 @@ bool AMinerZombie::CanMinerAttackTarget(APawn* Victim) const
 float AMinerZombie::MinerCombatStoppingRange() const
 {
     if (APawn* TargetPawn = CombatTarget(); IsValid(TargetPawn) && !HasMeleeSight(TargetPawn))
-        return 95.f; // Never shrink below capsule-sum (~65 cm) while sidestepping around cover!
+        return 108.f; // Strictly above body-envelope sum (46 + 42 + 20 cm) while sidestepping around cover!
     const float BaseDist = MonsterCombatTuning::AttackDistance(AttackRange);
     // Keep ready stop strictly inside TriggerDist - 25 cm hold grace; avoid aggressive cooldown plunge that triggers close-range micro-walks!
-    return AttackCooldownReady() ? FMath::Max(95.f, BaseDist - 40.f) : FMath::Max(95.f, BaseDist - 35.f);
+    return AttackCooldownReady() ? FMath::Max(108.f, BaseDist - 40.f) : FMath::Max(108.f, BaseDist - 35.f);
 }
 
 void AMinerZombie::UpdateEquipmentVisuals(float DeltaSeconds)

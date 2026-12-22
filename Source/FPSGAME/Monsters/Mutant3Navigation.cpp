@@ -20,10 +20,11 @@ bool AMonsterAIController::NavigateFeralTo(FVector Destination, float Acceptance
     if (!Hunter || (!Mutant && !Mantis && (!Canine || !Canine->bUsePredictiveHunting))) return false;
     NotePursuitAttempt();
     const bool LiveMantisPursuit = Mantis && IsValid(VisibleTarget);
+    const bool LiveForestWolfPursuit = Canine && Canine->ActorHasTag(TEXT("ForestWolf")) && IsValid(VisibleTarget);
     // The knowledge service retains evidence, not a fresh moving goal. Follow
     // the current feet position and keep the existing nav projection/obstacle
     // handling; never let a visible runner drag us towards an old stop point.
-    if (LiveMantisPursuit) Destination = VisibleTarget->GetNavAgentLocation();
+    if (LiveMantisPursuit || LiveForestWolfPursuit) Destination = VisibleTarget->GetNavAgentLocation();
     const float AttackRange = Mutant ? Mutant->GetClawStartDistance() : Mantis ? Mantis->MeleeStartDistance(VisibleTarget) : Canine->BiteTriggerRange;
     const auto CanReach = [&](const FVector& From, float Range)
     {
@@ -74,9 +75,9 @@ bool AMonsterAIController::NavigateFeralTo(FVector Destination, float Acceptance
         }
     }
 
-    if (Now - LastMove < (LiveMantisPursuit ? .12 : Mantis ? .35 : .65)) return Moving;
+    if (Now - LastMove < (LiveMantisPursuit ? .12 : LiveForestWolfPursuit ? .18 : Mantis ? .35 : .65)) return Moving;
     const bool Blocked = Moving && Hunter->GetVelocity().Size2D() < 25.f;
-    if (Moving && !Blocked && FVector::DistSquared(Destination, LastDestination) < FMath::Square(LiveMantisPursuit ? 20.f : 45.f))
+    if (Moving && !Blocked && FVector::DistSquared(Destination, LastDestination) < FMath::Square((LiveMantisPursuit || LiveForestWolfPursuit) ? 20.f : 45.f))
         return true;
 
     LastMove = float(Now);

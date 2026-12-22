@@ -10,6 +10,7 @@
 #include "MonsterCombatComponent.h"
 #include "MonsterCombatTuning.h"
 #include "MonsterCoreStats.h"
+#include "../Movement/EntityBodyContact.h"
 #include "MonsterCorpsePoseAnimInstance.h"
 #include "MonsterSpellAim.h"
 #include "MonsterTargeting.h"
@@ -120,7 +121,7 @@ constexpr float TriggerMarginCm           = 10.f;  // Trigger = AttackDistance(B
 constexpr float MeleeReachGraceCm         = 30.f;  // Settlement max = AttackDistance(Base) + 30 cm (never triggers!)
 constexpr float StopReadyMarginCm         = 40.f;  // Ready stop = AttackDistance(Base) - 40 cm
 constexpr float StopCooldownMarginCm      = 35.f;  // Cooldown hold stop = AttackDistance(Base) - 35 cm
-constexpr float BlockedStopRangeCm        = 125.f; // Shrink stop range to sidestep pillars/cover cleanly
+constexpr float BlockedStopRangeCm        = 165.f; // Shrink stop range to sidestep pillars/cover cleanly outside giant body envelope
 constexpr float MaxFeetDeltaZCm           = 145.f; // Strict Miner standard vertical feet delta gate
 constexpr float TriggerFacingDot          = 0.64f; // Must face target within ~50 deg to start attack
 constexpr float HookSweepHitDot           = 0.18f; // Wide ~160 deg horizontal crane-hook cleave
@@ -731,7 +732,9 @@ bool AGantryWinchJuggernautBoss::CanAttackTarget(APawn* Victim) const
 	const bool bInSlam = (bSlamReady && Dist2D <= SlamTrigger && DeltaZ <= GantryJuggernautAssets::MaxFeetDeltaZCm);
 	if ((bInHook || bInSlam) && HasMeleeSight(Victim))
 	{
-		if (Dist2D <= 165.f)
+		const float EnvelopeGap = (GetWorld() && GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+			? GetWorld()->GetSubsystem<UEntityContactSubsystem>()->ComputeEnvelopeSurfaceGap(this, Victim) : Dist2D;
+		if (Dist2D <= 195.f || EnvelopeGap <= 65.f)
 		{
 			return true;
 		}
@@ -771,7 +774,9 @@ bool AGantryWinchJuggernautBoss::TryStartAttack(APawn* Victim)
 	const bool bIceWall = (IceWallCombat::BlockingWall(this, Victim, FMath::Max(HookTrigger, SlamTrigger)) != nullptr);
 	const bool bMeleeSight = HasMeleeSight(Victim);
 	const FVector ToTarget = (TargetLoc - MyLoc).GetSafeNormal2D();
-	const bool bFacingOk = (Dist2D <= 165.f) || (FVector::DotProduct(GetActorForwardVector().GetSafeNormal2D(), ToTarget) >= GantryJuggernautAssets::TriggerFacingDot);
+	const float EnvelopeGap = (GetWorld() && GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+		? GetWorld()->GetSubsystem<UEntityContactSubsystem>()->ComputeEnvelopeSurfaceGap(this, Victim) : Dist2D;
+	const bool bFacingOk = (Dist2D <= 195.f || EnvelopeGap <= 65.f) || (FVector::DotProduct(GetActorForwardVector().GetSafeNormal2D(), ToTarget) >= GantryJuggernautAssets::TriggerFacingDot);
 
 	const bool bCanHook = (HookSweepCooldownRemaining <= 0.f) && (bIceWall || (Dist2D <= HookTrigger && DeltaZ <= GantryJuggernautAssets::MaxFeetDeltaZCm && bMeleeSight && bFacingOk));
 	const bool bCanSlam = (CrusherSlamCooldownRemaining <= 0.f) && (bIceWall || (Dist2D <= SlamTrigger && DeltaZ <= GantryJuggernautAssets::MaxFeetDeltaZCm && bMeleeSight && bFacingOk));

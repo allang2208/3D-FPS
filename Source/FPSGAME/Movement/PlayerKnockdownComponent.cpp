@@ -160,13 +160,14 @@ bool UPlayerKnockdownComponent::Apply()
     return true;
 }
 
-bool UPlayerKnockdownComponent::BeginBuckOff(const FVector& FallDirection)
+bool UPlayerKnockdownComponent::BeginBuckOff(const FVector& FallDirection, bool bAutoCommitLandingOnAuthority)
 {
     auto* Pawn=Cast<ACharacter>(GetOwner());
     if(!Pawn||!Pawn->HasAuthority()||IsOwnerDead()||UFPSFurnitureRestComponent::IsResting(Pawn))return false;
     const FVector Dir=FVector(FallDirection.X,FallDirection.Y,0.f).GetSafeNormal2D();
     BuckOffDirection=Dir.IsNearlyZero()?-Pawn->GetActorForwardVector().GetSafeNormal2D():Dir;
     BuckOffStartedAt=PlayerKnockdownRuntime::ServerNow(GetWorld());
+    bBuckOffAutoCommitAuthority=bAutoCommitLandingOnAuthority;
     bPendingLanding=false;
     Pawn->ForceNetUpdate();
     StartBuckOffAirborneLocal(BuckOffDirection,0.f);
@@ -220,6 +221,7 @@ void UPlayerKnockdownComponent::CommitBuckOffLanding()
     if(!Pawn||!World)return;
     bPendingLanding=false;
     bBuckOffAirborne=false;
+    bBuckOffAutoCommitAuthority=false;
     Pawn->SetActorRotation(FRotator(0.f,BuckOffTargetYaw,0.f));
     if(Pawn->IsLocallyControlled())
         if(auto* PC=Cast<APlayerController>(Pawn->GetController()))
@@ -250,6 +252,7 @@ void UPlayerKnockdownComponent::TickComponent(float Delta,ELevelTick Type,FActor
         if(!Pawn||!Move||IsOwnerDead()||AirAge>PlayerKnockdownMotion::LandingWait||Move->IsSwimming()||Move->IsFlying())
         {
             bBuckOffAirborne=false;
+            bBuckOffAutoCommitAuthority=false;
             SetComponentTickEnabled(false);
             Release();
             return;
@@ -265,8 +268,8 @@ void UPlayerKnockdownComponent::TickComponent(float Delta,ELevelTick Type,FActor
                 Look.Yaw=CurYaw;
                 PC->SetControlRotation(Look);
             }
-        // On non-authority peers, transition immediately on local ground contact; authority commits via HorseRiderComponent (-20% HP) or here as fallback.
-        if(Move->IsMovingOnGround() && AirAge>.05f && !Pawn->HasAuthority())
+        // Non-authority peers commit immediately on local ground contact; authority commits via HorseRiderComponent or auto-commits for monster knockdowns.
+        if(Move->IsMovingOnGround() && AirAge>.05f && (!Pawn->HasAuthority() || bBuckOffAutoCommitAuthority))
             CommitBuckOffLanding();
         return;
     }
@@ -436,6 +439,7 @@ void UPlayerKnockdownComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
     bPendingLanding=false;
     bBuckOffAirborne=false;
+    bBuckOffAutoCommitAuthority=false;
     Release();Super::EndPlay(Reason);
 }
 

@@ -10,6 +10,7 @@
 #include "WorldGeneration/VillageOilCarry.h"
 #include "Movement/FPSCharacterMovementComponent.h"
 #include "Movement/FPSFurnitureRestComponent.h"
+#include "Movement/EntityBodyContact.h"
 #include "Weapons/Kukri/HatchetCharmComponent.h"
 #include "Items/FPSPotionUseComponent.h"
 #include "Weapons/StarMarrowComponent.h"
@@ -498,6 +499,10 @@ void AFPSGAMECharacter::SyncAmmoCountersFromProfile(const UColdSteelStatusModel*
 }
 void AFPSGAMECharacter::EndPlay(const EEndPlayReason::Type Reason)
 {
+    if (UEntityContactSubsystem* ContactSub = GetWorld() ? GetWorld()->GetSubsystem<UEntityContactSubsystem>() : nullptr)
+    {
+        ContactSub->UnregisterEntity(this);
+    }
     ReleaseThermalPresentation();
     CancelAmmoSelection();
     StopMechanicalAudio();

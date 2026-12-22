@@ -18,6 +18,7 @@ class FPSGAME_API UFleshHandPushComponent : public UActorComponent
 public:
  UFleshHandPushComponent();
  static void Apply(ACharacter* Target,FVector Direction,float Distance);
+ static bool IsActiveOn(const AActor* Target);
  virtual void TickComponent(float Dt,ELevelTick Type,FActorComponentTickFunction* Tick) override;
 private:
  FVector Direction=FVector::ZeroVector; float Distance=0,Age=0;
@@ -62,7 +63,7 @@ public:
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="FleshHand|Stats") float WalkSpeed=259.2f;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="FleshHand|AI") float AggroRadius=1215;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="FleshHand|AI") float LeashRadius=2600;
- UPROPERTY(EditAnywhere,Category="FleshHand|Combat") float HammerRange=162;
+ UPROPERTY(EditAnywhere,Category="FleshHand|Combat") float HammerRange=185;
  UPROPERTY(EditAnywhere,Category="FleshHand|Combat") float SlamRadius=405;
  UPROPERTY(EditAnywhere,Category="FleshHand|Charge",meta=(ClampMin="0")) float ChargeMinRange=450;
  UPROPERTY(EditAnywhere,Category="FleshHand|Charge",meta=(ClampMin="1")) float ChargeMaxRange=1100;

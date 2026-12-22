@@ -4,6 +4,8 @@
 #include "../Movement/PlayerKnockdownComponent.h"
 #include "../Movement/HorseRiderComponent.h"
 #include "../Movement/StableRidingHorse.h"
+#include "../Movement/EntityBodyContact.h"
+#include "../Movement/FPSCharacterMovementComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "../Production/ProductionToolComponent.h"
 #include "../Development/DevelopmentTuningSubsystem.h"
@@ -18,56 +20,68 @@
 
 namespace
 {
-bool ResolveHorseCameraPoint(const AFPSGAMECharacter& Pawn,FVector& WorldPoint)
+bool IsProtectedCameraActor(const AActor* Actor,const UEntityContactSubsystem* ContactSub)
+{
+    if(!IsValid(Actor))return false;
+    if(Actor->IsA<AStableRidingHorse>())return true;
+    return ContactSub && ContactSub->HasActiveCameraShield(Actor);
+}
+
+bool ResolveCloseActorCameraPoint(const AFPSGAMECharacter& Pawn,FVector& WorldPoint)
 {
     const UWorld* World=Pawn.GetWorld();
     const auto* Capsule=Pawn.GetCapsuleComponent();
     if(!World || !Capsule)return false;
+    const auto* ContactSub=World->GetSubsystem<UEntityContactSubsystem>();
     const FVector Center=Capsule->GetComponentLocation();
     const double Half=Capsule->GetScaledCapsuleHalfHeight();
     const double SafeHalf=FMath::Max(0.,Half-Capsule->GetScaledCapsuleRadius());
     const FVector Anchor=Center+FVector(0.,0.,FMath::Clamp(WorldPoint.Z-Center.Z,-SafeHalf,SafeHalf));
-    FCollisionQueryParams Params(SCENE_QUERY_STAT(HorseCameraClearance),false,&Pawn);
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(CloseActorCameraClearance),false,&Pawn);
     if(const auto* Ride=Pawn.FindComponentByClass<UHorseRiderComponent>();Ride&&Ride->Active()&&IsValid(Ride->GetMount()))
         Params.AddIgnoredActor(Ride->GetMount());
-    constexpr float HorseEyeRadius=9.5f;
-    const auto Shape=FCollisionShape::MakeSphere(HorseEyeRadius);
+    if(const auto* FPSMove=Cast<UFPSCharacterMovementComponent>(Pawn.GetCharacterMovement()))
+        FPSMove->AppendLeapCameraIgnoredActors(Params);
+    if(ContactSub)
+        ContactSub->AppendPassthroughIgnoredActors(&Pawn,Params);
+    constexpr float CloseEyeRadius=9.5f;
+    const auto Shape=FCollisionShape::MakeSphere(CloseEyeRadius);
     FHitResult Hit;
-    bool bHitHorse=false;
-    for(int32 Pass=0;Pass<3;++Pass)
+    bool bHitProtected=false;
+    for(int32 Pass=0;Pass<4;++Pass)
     {
         if(!World->SweepSingleByChannel(Hit,Anchor,WorldPoint,FQuat::Identity,ECC_Camera,Shape,Params)||!Hit.bBlockingHit)
             break;
-        if(Hit.GetActor() && Hit.GetActor()->IsA<AStableRidingHorse>())
+        if(IsProtectedCameraActor(Hit.GetActor(),ContactSub))
         {
-            bHitHorse=true;
+            bHitProtected=true;
             break;
         }
-        // A nearby wall slightly inside the horse probe radius should not mask a horse directly behind it.
+        // A nearby wall slightly inside the probe radius should not mask a horse or monster directly behind it.
         if(Hit.GetActor())Params.AddIgnoredActor(Hit.GetActor());
         else break;
     }
-    if(!bHitHorse)return false;
+    if(!bHitProtected)return false;
     if(!Hit.bStartPenetrating)
     {
         WorldPoint=FMath::Lerp(Anchor,WorldPoint,FMath::Max(0.f,Hit.Time-.015f));
         return true;
     }
-    // A horse turning its head or neck into a stationary player can penetrate the capsule axis.
-    // Push the camera cleanly out of the horse while guarding against any wall behind the player.
+    // A horse or monster turning its head/torso into a stationary player can penetrate the capsule axis.
+    // Push the camera cleanly out of the body while guarding against any wall behind the player.
     FVector Safe=Anchor;
     for(int32 Attempt=0;Attempt<3 && Hit.bStartPenetrating;++Attempt)
     {
         const FVector Step=Hit.Normal*FMath::Min(Hit.PenetrationDepth+1.5f,Capsule->GetScaledCapsuleRadius()*.85f);
         const FVector Candidate=Safe+Step;
-        FCollisionQueryParams WallQuery(SCENE_QUERY_STAT(HorseCameraWallGuard),false,&Pawn);
+        FCollisionQueryParams WallQuery(SCENE_QUERY_STAT(CloseActorCameraWallGuard),false,&Pawn);
         if(Hit.GetActor())WallQuery.AddIgnoredActor(Hit.GetActor());
         FHitResult WallHit;
         if(World->SweepSingleByChannel(WallHit,Safe,Candidate,FQuat::Identity,ECC_Camera,FCollisionShape::MakeSphere(6.f),WallQuery))
             Safe=WallHit.bStartPenetrating?Safe:FMath::Lerp(Safe,Candidate,FMath::Max(0.f,WallHit.Time-.02f));
         else Safe=Candidate;
         if(!World->SweepSingleByChannel(Hit,Safe,Safe+FVector(0,0,.01f),FQuat::Identity,ECC_Camera,Shape,Params)
-            || !Hit.GetActor() || !Hit.GetActor()->IsA<AStableRidingHorse>())
+            || !IsProtectedCameraActor(Hit.GetActor(),ContactSub))
             break;
     }
     WorldPoint=Safe;
@@ -117,18 +131,19 @@ void UFPSPlayerBodyComponent::UpdateCloseCameraClearance(float Delta)
     }
     const FVector Desired=Character->FirstPersonCamera->GetComponentLocation();
     FVector Safe=Desired;
-    const bool bBlocked=ResolveHorseCameraPoint(*Character,Safe);
+    const bool bBlocked=ResolveCloseActorCameraPoint(*Character,Safe);
     const FQuat Frame=Character->GetActorQuat();
     const FVector Required=bBlocked?Frame.UnrotateVector(Safe-Desired):FVector::ZeroVector;
-    // Retract immediately when a horse enters the eye envelope; glide back smoothly once clear.
+    // Retract immediately (0 latency) when a horse or monster enters the eye envelope so clipping never occurs;
+    // recover smoothly via exponential ease-out (~18/s) once clear to eliminate micro-snaps around turning heads.
     if(bBlocked && Required.SizeSquared()>=CloseCameraClearanceOffset.SizeSquared())
         CloseCameraClearanceOffset=Required;
     else
-        CloseCameraClearanceOffset=FMath::VInterpConstantTo(CloseCameraClearanceOffset,Required,FMath::Max(0.f,Delta),220.f);
+        CloseCameraClearanceOffset=FMath::VInterpTo(CloseCameraClearanceOffset,Required,FMath::Max(0.f,Delta),18.f);
     if(!CloseCameraClearanceOffset.IsNearlyZero(.05f))
     {
         FVector Applied=Desired+Frame.RotateVector(CloseCameraClearanceOffset);
-        if(ResolveHorseCameraPoint(*Character,Applied))
+        if(ResolveCloseActorCameraPoint(*Character,Applied))
             CloseCameraClearanceOffset=Frame.UnrotateVector(Applied-Desired);
         const FVector BeforeRel=Character->FirstPersonCamera->GetRelativeLocation();
         Character->FirstPersonCamera->SetWorldLocation(Applied);
@@ -141,7 +156,7 @@ void UFPSPlayerBodyComponent::ConstrainCloseCameraPoint(FVector& WorldPoint) con
     if(!Character.IsValid()||!Character->IsLocallyControlled()||IsThirdPersonViewEnabled()
         ||IsDeathViewActive()||UFPSFurnitureRestComponent::IsResting(Character.Get())||UPlayerKnockdownComponent::IsKnockedDown(Character.Get())||IsWorkstationIdle()||Character->IsTraversing())
         return;
-    ResolveHorseCameraPoint(*Character,WorldPoint);
+    ResolveCloseActorCameraPoint(*Character,WorldPoint);
 }
 
 bool UFPSPlayerBodyComponent::IsThirdPersonViewEnabled() const

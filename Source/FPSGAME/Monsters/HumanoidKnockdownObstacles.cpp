@@ -1,5 +1,6 @@
 #include "HumanoidKnockdownComponent.h"
 #include "NurseZombie.h"
+#include "../Movement/EntityBodyContact.h"
 #include "Animation/AnimSequence.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -61,7 +62,10 @@ void UHumanoidKnockdownComponent::ApplyAnimatedCapsule()
     Move->AirControl=0; Move->bOrientRotationToMovement=false;
     Mesh->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
     Capsule->SetCapsuleSize(AnimatedRadius,StandingHalfHeight+AddedHalfHeight,false);
-    Capsule->SetCollisionResponseToChannel(ECC_Pawn,ECR_Ignore);
+    if (auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+        ContactSub->AcquirePassthroughLease(N,TEXT("HumanoidKnockdown"),15.0f,/*bIgnoreAllPawns=*/true);
+    else
+        Capsule->SetCollisionResponseToChannel(ECC_Pawn,ECR_Ignore);
     N->SetActorLocation(N->GetActorLocation()+FVector(0,0,AddedHalfHeight*Capsule->GetShapeScale()),false,nullptr,ETeleportType::TeleportPhysics);
     Mesh->AttachToComponent(Capsule,FAttachmentTransformRules::KeepWorldTransform);
     bAnimatedCapsule=true;
@@ -74,7 +78,10 @@ void UHumanoidKnockdownComponent::RestoreAnimatedCapsule()
     const bool Attached=Mesh->GetAttachParent()==Capsule;
     if (Attached) Mesh->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
     Capsule->SetCapsuleSize(StandingRadius,StandingHalfHeight,false);
-    Capsule->SetCollisionResponseToChannel(ECC_Pawn,StandingPawnResponse);
+    if (auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+        ContactSub->ReleasePassthroughLease(N,TEXT("HumanoidKnockdown"));
+    else
+        Capsule->SetCollisionResponseToChannel(ECC_Pawn,StandingPawnResponse);
     N->SetActorLocation(N->GetActorLocation()-FVector(0,0,AddedHalfHeight*Capsule->GetShapeScale()),false,nullptr,ETeleportType::TeleportPhysics);
     if (Attached) Mesh->AttachToComponent(Capsule,FAttachmentTransformRules::KeepWorldTransform);
     auto* Move=N->GetCharacterMovement();

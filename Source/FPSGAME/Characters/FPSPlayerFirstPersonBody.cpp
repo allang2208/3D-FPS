@@ -6,6 +6,8 @@
 #include "../FPSGAMECharacter.h"
 #include "../Movement/FPSFurnitureRestComponent.h"
 #include "../Movement/HorseRiderComponent.h"
+#include "../Movement/EntityBodyContact.h"
+#include "../Movement/FPSCharacterMovementComponent.h"
 #include "../Movement/StableRidingHorse.h"
 #include "../Movement/PlayerKnockdownComponent.h"
 #include "../Building/FPSForgeWorkComponent.h"
@@ -171,6 +173,10 @@ FVector UFPSPlayerBodyComponent::CalculateAnatomicalCameraOffset(const FVector& 
     const FVector Start=ParentWorld.TransformPosition(Eye),Desired=ParentWorld.TransformPosition(Eye+Offset);
     FHitResult Hit;FCollisionQueryParams Params(SCENE_QUERY_STAT(OwnerBodyCamera),false,Character.Get());
     if(bRiding)Params.AddIgnoredActor(Ride->GetMount());
+    if(const auto* FPSMove=Cast<UFPSCharacterMovementComponent>(Character->GetCharacterMovement()))
+        FPSMove->AppendLeapCameraIgnoredActors(Params);
+    if(const auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+        ContactSub->AppendPassthroughIgnoredActors(Character.Get(),Params);
     if(GetWorld()->SweepSingleByChannel(Hit,Start,Desired,FQuat::Identity,ECC_Camera,FCollisionShape::MakeSphere(6.f),Params))
         Offset*=FMath::Max(0.f,Hit.Time-.02f);
     return Offset;

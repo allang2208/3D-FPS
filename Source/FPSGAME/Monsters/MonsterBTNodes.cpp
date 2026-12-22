@@ -14,6 +14,7 @@
 #include "MantisM27Monster.h"
 #include "Mutant3.h"
 #include "WolfMonster.h"
+#include "ForestWolfMonster.h"
 #include "BellowSacLobber.h"
 #include "M10Mawcrawler.h"
 #include "HangingBellM09.h"
@@ -56,11 +57,12 @@ EBTNodeResult::Type UBTTask_MonsterAction::ExecuteTask(UBehaviorTreeComponent& O
   if(auto* M08=Cast<ALurkerM08Monster>(AI->GetPawn()))M08->StopSurfaceNavigation();
  if(Action==EMonsterAction::Attack)
  {
-  // M27 rechecks a moving target at execution time. Its accepted attack owns
-  // stopping movement; a stale CanAttack fact must not brake a failed swing.
+  // M27, Choir, melee Unknown and ForestWolf recheck a moving target at execution time.
+  // Their accepted attack owns stopping movement; a stale CanAttack fact must not brake a failed swing.
   const auto* Unknown=Cast<AUnknownHumanoid>(AI->GetPawn());
   const auto* Contract=Cast<IMonsterAIContract>(AI->GetPawn());
-  const bool bKeepPathOnAttack=(Contract && Contract->KeepPathOnMonsterAttackHandoff());
+  const bool bKeepPathOnAttack=(Contract && Contract->KeepPathOnMonsterAttackHandoff())
+   || (AI->GetPawn() && AI->GetPawn()->ActorHasTag(TEXT("ForestWolf")));
   if(!Cast<AMantisM27Monster>(AI->GetPawn()) && !Cast<AAbyssalChoirMatriarch>(AI->GetPawn()) && !(Unknown && !Unknown->IsRanged()) && !bKeepPathOnAttack)AI->StopMovement();
   return AI->Combat()->TryAttack(Cast<APawn>(Owner.GetBlackboardComponent()->GetValueAsObject(TEXT("Target"))))?EBTNodeResult::Succeeded:EBTNodeResult::Failed;
  }
@@ -218,12 +220,51 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
   else if(auto* Mutant=Cast<AMutant3>(AI->GetPawn()))
   {
    APawn* Victim=!Returning&&B->GetValueAsBool(TEXT("Visible"))?Cast<APawn>(B->GetValueAsObject(TEXT("Target"))):nullptr;
-   const float FeralStop=Victim?FMath::Max(25.f,Mutant->GetClawStartDistance()-15.f):Stop;
+   const float FeralStop=Victim?FMath::Max(108.f,Mutant->GetClawStartDistance()-15.f):Stop;
    const bool Reached=Victim
     ? Mutant->GetCharacterMovement()->IsMovingOnGround()&&Mutant->CanClawFrom(Victim,Mutant->GetActorLocation(),FeralStop)
     : SameLevel&&FVector::Dist2D(Dest,Feet)<=Stop;
    if(Reached){AI->RestoreLedgeOverride();AI->StopMovement();C->SetLocomotion(false);}
    else C->SetLocomotion(AI->NavigateFeralTo(Dest,FeralStop,Victim),Returning);
+  }
+  else if(auto* ForestWolf=Cast<AForestWolfMonster>(AI->GetPawn()))
+  {
+   APawn* Victim=!Returning&&B->GetValueAsBool(TEXT("Visible"))?Cast<APawn>(B->GetValueAsObject(TEXT("Target"))):nullptr;
+   // Zero-latency combat entry (Miner standard): bite, claw, or high-arc pounce the exact tick target enters reach!
+   if(!Returning&&IsValid(Victim)&&C->TryAttack(Victim))
+   {
+    AI->RestoreLedgeOverride();
+    FinishLatentTask(Owner,EBTNodeResult::Succeeded);return;
+   }
+   const FVector LiveDest=(!Returning&&IsValid(Victim))?Victim->GetNavAgentLocation():Dest;
+   const bool VertReachable=FMath::Abs(LiveDest.Z-Feet.Z)<=ForestWolf->HuntingHeightTolerance;
+   const float WolfStop=Returning?55.f
+    :((IsValid(Victim)&&!Cast<AVillageDefenseSection>(Victim))
+      ?(VertReachable?FMath::Max(95.f,C->StopRange()):95.f)
+      :Stop);
+   // Hold hysteresis ONLY while on melee cooldown; 0 cm grace when ready so attacks never stall outside reach!
+   const float StopGrace=(ForestWolf->State!=EWolfState::Chase && !ForestWolf->IsBiteCooldownReady())?28.f:0.f;
+   const bool WithinGoal=VertReachable&&FVector::Dist2D(LiveDest,Feet)<=(WolfStop+StopGrace);
+   const bool SightOK=!WithinGoal||Returning||!IsValid(Victim)||ForestWolf->CanBiteFrom(Victim,ForestWolf->GetActorLocation(),WolfStop+StopGrace+30.f);
+   const bool AtGoal=WithinGoal&&SightOK;
+   if(AtGoal)
+   {
+    if(!Returning&&!B->GetValueAsBool(TEXT("Visible")))AI->NotePursuitAttempt();
+    AI->RestoreLedgeOverride();AI->StopMovement();C->SetLocomotion(false);
+    if(!Returning&&IsValid(Victim))
+    {
+     // Maintain readable first-person melee spacing if player crowds into the wolf's face during cooldown!
+     ForestWolf->MaintainCombatSpacing(Victim,Dt);
+     ForestWolf->FaceCombatTarget(Victim,Dt,480.f);
+    }
+   }
+   else
+   {
+    // Full 4-Tier Anti-Stuck Navigation (Detour corridor progress stall detector + Local Corner Bypass + Context Steering + Ally ORCA!)
+    const bool bMoved=AI->NavigateTo(LiveDest,WolfStop,0.22f,Dt,Victim);
+    C->SetLocomotion(bMoved,Returning);
+    if(!bMoved&&!Returning&&IsValid(Victim))ForestWolf->FaceCombatTarget(Victim,Dt,420.f);
+   }
   }
   else if(auto* Canine=Cast<AWolfMonster>(AI->GetPawn());Canine&&Canine->bUsePredictiveHunting)
   {
@@ -400,7 +441,10 @@ EBTNodeResult::Type UBTTask_MonsterAction::AbortTask(UBehaviorTreeComponent& Own
   const bool ContractAttackHandoff=Action==EMonsterAction::Pursue && Contract && Contract->KeepPathOnMonsterAttackHandoff() && B &&
    B->GetValueAsBool(TEXT("CanAttack")) && B->GetValueAsBool(TEXT("Visible")) &&
    !B->GetValueAsBool(TEXT("Hold")) && !B->GetValueAsBool(TEXT("Returning"));
-  if(!MantisAttackHandoff && !MeleeAttackHandoff && !MinerAttackHandoff && !KnightAttackHandoff && !ContractAttackHandoff)AI->StopMovement();
+  const bool ForestWolfAttackHandoff=Action==EMonsterAction::Pursue && AI->GetPawn() && AI->GetPawn()->ActorHasTag(TEXT("ForestWolf")) && B &&
+   B->GetValueAsBool(TEXT("CanAttack")) && B->GetValueAsBool(TEXT("Visible")) &&
+   !B->GetValueAsBool(TEXT("Hold")) && !B->GetValueAsBool(TEXT("Returning"));
+  if(!MantisAttackHandoff && !MeleeAttackHandoff && !MinerAttackHandoff && !KnightAttackHandoff && !ContractAttackHandoff && !ForestWolfAttackHandoff)AI->StopMovement();
   if(auto* M09=Cast<AHangingBellM09>(AI->GetPawn()))M09->StopCeiling();
   if(auto* M08=Cast<ALurkerM08Monster>(AI->GetPawn()))M08->StopSurfaceNavigation();
  }

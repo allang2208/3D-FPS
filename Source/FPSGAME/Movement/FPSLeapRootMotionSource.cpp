@@ -1,4 +1,5 @@
 #include "FPSLeapRootMotionSource.h"
+#include "EntityBodyContact.h"
 #include "FPSCharacterMovementComponent.h"
 #include "../Skills/LeapStrikeMotion.h"
 #include "../Production/ProductionToolComponent.h"
@@ -196,8 +197,14 @@ void UFPSCharacterMovementComponent::BeginLeapMonsterPassthrough()
     if(!bLeapMonsterPassthrough)
     {
         SavedLeapPawnResponse=Capsule->GetCollisionResponseToChannel(ECC_Pawn);
-        if(SavedLeapPawnResponse==ECR_Block)
+        if(auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+        {
+            ContactSub->AcquirePassthroughLease(CharacterOwner,TEXT("PlayerLeapStrike"),4.5f,/*bIgnoreAllPawns=*/true);
+        }
+        else if(SavedLeapPawnResponse==ECR_Block)
+        {
             Capsule->SetCollisionResponseToChannel(ECC_Pawn,ECR_Overlap);
+        }
         bLeapMonsterPassthrough=true;
     }
 }
@@ -215,8 +222,14 @@ void UFPSCharacterMovementComponent::EndLeapMonsterPassthroughImmediate()
     auto* Capsule=CharacterOwner?CharacterOwner->GetCapsuleComponent():nullptr;
     if(bLeapMonsterPassthrough)
     {
-        if(Capsule&&SavedLeapPawnResponse!=ECR_Overlap)
+        if(auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+        {
+            ContactSub->ReleasePassthroughLease(CharacterOwner,TEXT("PlayerLeapStrike"));
+        }
+        else if(Capsule&&SavedLeapPawnResponse!=ECR_Overlap)
+        {
             Capsule->SetCollisionResponseToChannel(ECC_Pawn,SavedLeapPawnResponse);
+        }
         bLeapMonsterPassthrough=false;
     }
     bLeapPostLandGraceActive=false;
@@ -324,8 +337,14 @@ void UFPSCharacterMovementComponent::TickLeapMonsterPassthrough(float DeltaSecon
                 LeapOverlapIgnoredPawns.AddUnique(Other);
             }
         }
-        if(SavedLeapPawnResponse!=ECR_Overlap)
+        if(auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+        {
+            ContactSub->ReleasePassthroughLease(CharacterOwner,TEXT("PlayerLeapStrike"));
+        }
+        else if(SavedLeapPawnResponse!=ECR_Overlap)
+        {
             Capsule->SetCollisionResponseToChannel(ECC_Pawn,SavedLeapPawnResponse);
+        }
         bLeapMonsterPassthrough=false;
         bLeapPostLandGraceActive=false;
         LeapPostLandGraceRemaining=0.f;

@@ -14,6 +14,7 @@
 #include "MonsterTargeting.h"
 #include "../Combat/CombatFormulaRuntime.h"
 #include "../Combat/CombatStatusFormula.h"
+#include "../Movement/EntityBodyContact.h"
 #include "../Development/DevelopmentTuningSubsystem.h"
 #include "../FPSGAMECharacter.h"
 #include "../Multiplayer/FPSStatusReplicationComponent.h"
@@ -1959,8 +1960,19 @@ void ABlueCrystalKnight::TickActiveSkill(float DeltaSeconds)
                 const float Step = Desired - BasicSlashLungeAppliedCM;
                 if (Step > 0.25f)
                 {
-                    FHitResult SweepHit;
-                    AddActorWorldOffset(BasicSlashLungeDir * Step, true, &SweepHit);
+                    float ClampedStep = Step;
+                    if (CombatTarget.IsValid() && GetWorld())
+                    {
+                        if (const auto* ContactSub = GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+                        {
+                            ClampedStep = ContactSub->ClampMeleeLungeDelta(this, CombatTarget.Get(), BasicSlashLungeDir, Step, 14.f);
+                        }
+                    }
+                    if (ClampedStep > 0.1f)
+                    {
+                        FHitResult SweepHit;
+                        AddActorWorldOffset(BasicSlashLungeDir * ClampedStep, true, &SweepHit);
+                    }
                     BasicSlashLungeAppliedCM = Desired;
                 }
             }
@@ -2046,15 +2058,25 @@ void ABlueCrystalKnight::TickActiveSkill(float DeltaSeconds)
         {
             const float LungeAlpha = FMath::Sin(FMath::Clamp((ActionElapsed - 0.10f) / 0.38f, 0.f, 1.f) * PI);
             const FVector LungeAxis = JudgmentLungeDir.IsNearlyZero() ? GetActorForwardVector().GetSafeNormal2D() : JudgmentLungeDir;
-            const FVector LungeStep = LungeAxis * (JudgmentLungeSpeed * (0.45f + 0.85f * LungeAlpha) * DeltaSeconds);
-            FHitResult LungeHit;
-            AddActorWorldOffset(LungeStep, true, &LungeHit);
-            if (LungeHit.bBlockingHit && LungeHit.ImpactNormal.Z < 0.65f)
+            float StepDist = JudgmentLungeSpeed * (0.45f + 0.85f * LungeAlpha) * DeltaSeconds;
+            if (CombatTarget.IsValid() && GetWorld())
             {
-                AActor* Blocker = LungeHit.GetActor();
-                if (!Blocker || (!Blocker->IsA<APawn>() && !Blocker->IsA<AFPSIceWall>()))
+                if (const auto* ContactSub = GetWorld()->GetSubsystem<UEntityContactSubsystem>())
                 {
-                    bJudgmentLungeBlocked = true;
+                    StepDist = ContactSub->ClampMeleeLungeDelta(this, CombatTarget.Get(), LungeAxis, StepDist, 16.f);
+                }
+            }
+            if (StepDist > 0.05f)
+            {
+                FHitResult LungeHit;
+                AddActorWorldOffset(LungeAxis * StepDist, true, &LungeHit);
+                if (LungeHit.bBlockingHit && LungeHit.ImpactNormal.Z < 0.65f)
+                {
+                    AActor* Blocker = LungeHit.GetActor();
+                    if (!Blocker || (!Blocker->IsA<APawn>() && !Blocker->IsA<AFPSIceWall>()))
+                    {
+                        bJudgmentLungeBlocked = true;
+                    }
                 }
             }
         }
@@ -2114,7 +2136,18 @@ void ABlueCrystalKnight::TickActiveSkill(float DeltaSeconds)
                 const FVector Dir = (LeadPt - GetActorLocation()).GetSafeNormal2D();
                 if (!Dir.IsNearlyZero() && FVector::Dist2D(GetActorLocation(), LeadPt) > 110.f)
                 {
-                    AddActorWorldOffset(Dir * (295.f * (bPhase2 ? Phase2SpeedMultiplier : 1.f) * DeltaSeconds), true);
+                    float SpinStep = 295.f * (bPhase2 ? Phase2SpeedMultiplier : 1.f) * DeltaSeconds;
+                    if (GetWorld())
+                    {
+                        if (const auto* ContactSub = GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+                        {
+                            SpinStep = ContactSub->ClampMeleeLungeDelta(this, CombatTarget.Get(), Dir, SpinStep, 16.f);
+                        }
+                    }
+                    if (SpinStep > 0.05f)
+                    {
+                        AddActorWorldOffset(Dir * SpinStep, true);
+                    }
                 }
             }
             // Two full 360° AoE sweep checks (at 1st revolution & 2nd revolution) — both apply 2.0s Knockdown + Knockback!

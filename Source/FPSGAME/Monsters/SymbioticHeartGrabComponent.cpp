@@ -8,6 +8,7 @@
 #include "../Combat/CombatControlImmunity.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "../Combat/CoreCombatFormula.h"
+#include "../Movement/EntityBodyContact.h"
 #include "../Movement/FPSCharacterMovementComponent.h"
 #include "../Movement/FPSTraversalComponent.h"
 #include "../Movement/PlayerKnockdownComponent.h"
@@ -224,7 +225,14 @@ void USymbioticHeartGrabVictimComponent::ApplyRestraint()
 	if (UCapsuleComponent* Cap = Victim->GetCapsuleComponent(); Cap && !bOverrodePawnCollision)
 	{
 		SavedPawnCollisionResponse = Cap->GetCollisionResponseToChannel(ECC_Pawn);
-		Cap->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+		if (auto* ContactSub = Victim->GetWorld() ? Victim->GetWorld()->GetSubsystem<UEntityContactSubsystem>() : nullptr)
+		{
+			ContactSub->AcquirePassthroughLease(Victim, TEXT("SymbioticGrab"), 12.0f, /*bIgnoreAllPawns=*/true);
+		}
+		else
+		{
+			Cap->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+		}
 		bOverrodePawnCollision = true;
 	}
 	if (auto* PC = Cast<APlayerController>(Victim->GetController()))
@@ -257,7 +265,11 @@ void USymbioticHeartGrabVictimComponent::ClearRestraint()
 		IgnoredCaptor = nullptr;
 		if (bOverrodePawnCollision)
 		{
-			if (UCapsuleComponent* Cap = Victim->GetCapsuleComponent())
+			if (auto* ContactSub = Victim->GetWorld() ? Victim->GetWorld()->GetSubsystem<UEntityContactSubsystem>() : nullptr)
+			{
+				ContactSub->ReleasePassthroughLease(Victim, TEXT("SymbioticGrab"));
+			}
+			else if (UCapsuleComponent* Cap = Victim->GetCapsuleComponent())
 			{
 				Cap->SetCollisionResponseToChannel(ECC_Pawn, SavedPawnCollisionResponse);
 			}
@@ -961,7 +973,23 @@ void USymbioticHeartGrabComponent::TickComponent(float DeltaTime, ELevelTick Tic
 		}
 
 		// High-speed predatory forward rush with safe swept movement & sloped cavern floor tracking
-		FVector StepDelta = LockedChargeDir * (ActiveChargeSpeedCms * Dt);
+		const float RawChargeStep2D = ActiveChargeSpeedCms * Dt;
+		float ChargeStep2D = RawChargeStep2D;
+		if (IsValid(Target) && GetWorld())
+		{
+			if (const auto* ContactSub = GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+			{
+				// Stop cleanly at surface touch (4 cm pad) so grab transitions cleanly into Snatching without body-clipping!
+				ChargeStep2D = ContactSub->ClampMeleeLungeDelta(Boss, Target, LockedChargeDir, RawChargeStep2D, 4.f);
+			}
+		}
+		if (RawChargeStep2D > 0.5f && ChargeStep2D < RawChargeStep2D * 0.25f)
+		{
+			// Reached exact contact envelope surface of the target -> transition directly into Snatching (never misclassify as wall block)!
+			SetPhaseAuthority(ESymbioticHeartGrabPhase::Snatching);
+			break;
+		}
+		FVector StepDelta = LockedChargeDir * ChargeStep2D;
 		if (UWorld* World = GetWorld())
 		{
 			const float HalfH = Boss->GetCapsuleComponent() ? Boss->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 120.f;
@@ -1017,7 +1045,18 @@ void USymbioticHeartGrabComponent::TickComponent(float DeltaTime, ELevelTick Tic
 	{
 		// Brief deceleration lunge during the 0.22 s active unblockable snatch window (< 0.40 s player dodge!)
 		const float LungeFrac = FMath::Clamp(1.f - PhaseElapsed / FMath::Max(0.05f, ActiveSnatchWindowSeconds), 0.f, 1.f);
-		Boss->AddActorWorldOffset(LockedChargeDir * (ActiveChargeSpeedCms * 0.45f * LungeFrac * Dt), /*bSweep=*/true);
+		float SnatchStep = ActiveChargeSpeedCms * 0.45f * LungeFrac * Dt;
+		if (LockedTarget.IsValid() && GetWorld())
+		{
+			if (const auto* ContactSub = GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+			{
+				SnatchStep = ContactSub->ClampMeleeLungeDelta(Boss, LockedTarget.Get(), LockedChargeDir, SnatchStep, 6.f);
+			}
+		}
+		if (SnatchStep > 0.05f)
+		{
+			Boss->AddActorWorldOffset(LockedChargeDir * SnatchStep, /*bSweep=*/true);
+		}
 
 		if (TryCaptureTargetInSnatchCone())
 		{
@@ -1086,7 +1125,18 @@ void USymbioticHeartGrabComponent::TickComponent(float DeltaTime, ELevelTick Tic
 		if (!bChargeBlockedByObstacle && PhaseElapsed < 0.25f)
 		{
 			const float Slide = 1.f - (PhaseElapsed / 0.25f);
-			Boss->AddActorWorldOffset(LockedChargeDir * (180.f * Slide * Dt), /*bSweep=*/true);
+			float WhiffStep = 180.f * Slide * Dt;
+			if (LockedTarget.IsValid() && GetWorld())
+			{
+				if (const auto* ContactSub = GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+				{
+					WhiffStep = ContactSub->ClampMeleeLungeDelta(Boss, LockedTarget.Get(), LockedChargeDir, WhiffStep, 12.f);
+				}
+			}
+			if (WhiffStep > 0.05f)
+			{
+				Boss->AddActorWorldOffset(LockedChargeDir * WhiffStep, /*bSweep=*/true);
+			}
 		}
 		if (PhaseElapsed >= WhiffDurationSeconds)
 		{

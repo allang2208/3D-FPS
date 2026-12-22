@@ -61,7 +61,7 @@ public:
     UPROPERTY(EditAnywhere,Category="M14|Animation",meta=(ClampMin="1")) float AnimationWalkSpeed=28.f;
     UPROPERTY(EditAnywhere,Category="M14|AI") float AggroRadius=3300.f;
     UPROPERTY(EditAnywhere,Category="M14|AI") float LeashRadius=4000.f;
-    UPROPERTY(EditAnywhere,Category="M14|Bite") float BiteTriggerRange=185.f;
+    UPROPERTY(EditAnywhere,Category="M14|Bite") float BiteTriggerRange=215.f;
     UPROPERTY(EditAnywhere,Category="M14|Bite") float MouthReach=70.f;
     UPROPERTY(EditAnywhere,Category="M14|Bite") float BiteContactSeconds=.86f;
     UPROPERTY(EditAnywhere,Category="M14|Bite") float BiteCooldown=2.6f;

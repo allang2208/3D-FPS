@@ -4,6 +4,7 @@
 #include "StableHorseAnimInstance.h"
 #include "StableHorseGroundMesh.h"
 #include "HorseRiderComponent.h"
+#include "EntityBodyContact.h"
 #include "StableManeComponent.h"
 #include "../UI/StatusEffectsComponent.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -192,7 +193,12 @@ void AStableRidingHorse::BeginPlay()
     UpdateHorseRayTracingVisibility(true);
     UStatusEffectsComponent::GetOrCreate(this);
     GetMesh()->SetAnimInstanceClass(UStableHorseAnimInstance::StaticClass());
-    if(!bMarketShowcase)UpdateGait(0.f);
+    if(!bMarketShowcase)
+    {
+        UpdateGait(0.f);
+        if(auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+            ContactSub->RegisterEntity(this,UEntityContactSubsystem::BuildDefaultProfile(this));
+    }
 }
 void AStableRidingHorse::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -689,11 +695,18 @@ void AStableRidingHorse::Tick(float Delta)
         UpdateClearedRiderCollision(GetWorld()->GetTimeSeconds());
     if(IsRetreating())
     {
+        if(auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+            ContactSub->UnregisterEntity(this);
         TickRetreat(Delta);
         UpdateSecondaryMotionTelemetry(Delta);
         return;
     }
-    if(VisitState!=EStableHorseVisit::Present){TickVisit(Delta);UpdateSecondaryMotionTelemetry(Delta);return;}
+    if(VisitState!=EStableHorseVisit::Present)
+    {
+        if(auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+            ContactSub->UnregisterEntity(this);
+        TickVisit(Delta);UpdateSecondaryMotionTelemetry(Delta);return;
+    }
     const float PriorYaw=GetActorRotation().Yaw;
     if(HasAuthority())
     {
@@ -781,6 +794,12 @@ void AStableRidingHorse::Tick(float Delta)
     UpdateSecondaryMotionTelemetry(Delta);
     UpdateGait(Delta);
     Mane->UpdateMotion(Delta);
+    if(auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+    {
+        if(!ContactSub->IsEntityRegistered(this))
+            ContactSub->RegisterEntity(this,UEntityContactSubsystem::BuildDefaultProfile(this));
+        ContactSub->TickMonsterContact(this,Delta);
+    }
 
     // Throttle tick cadence for distant, stationary, unmounted horses (>25 m outside RT radius) with zero mount-latency impact.
     const bool bFarParkedIdle = !Rider && !Leader && !bFollowing && !InJump() && !RecentlyClearedRider.IsValid()

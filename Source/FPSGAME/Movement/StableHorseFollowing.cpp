@@ -1,5 +1,6 @@
 #include "StableRidingHorse.h"
 #include "HorseRiderComponent.h"
+#include "EntityBodyContact.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../FPSGAMECharacter.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
@@ -187,6 +188,8 @@ void AStableRidingHorse::SetLeader(AFPSGAMECharacter* NewLeader,bool bParkAfterA
 }
 void AStableRidingHorse::EndPlay(EEndPlayReason::Type Reason)
 {
+    if(auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+        ContactSub->UnregisterEntity(this);
     CacheKeeperCondition();
     GetWorldTimerManager().ClearTimer(RestRecoveryTimer);
     if(bFollowing)SetLeader(nullptr);

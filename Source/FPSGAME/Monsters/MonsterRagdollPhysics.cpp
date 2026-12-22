@@ -296,6 +296,35 @@ FMonsterRagdollTuningProfile MakeQuadrupedLordCorpseProfile(float TotalMassKg)
     return P;
 }
 
+FMonsterRagdollTuningProfile MakeCanineCorpseProfile(float TotalMassKg)
+{
+    FMonsterRagdollTuningProfile P = MakeQuadrupedLordCorpseProfile(FMath::Clamp(TotalMassKg, 28.f, 110.f));
+    // Athletic 52 kg Forest Wolf: crisp living collapse -> rapid 0.18s muscle-tone decay -> 100% gravity limp drape onto ground/slopes!
+    P.TotalMassKg = FMath::Clamp(TotalMassKg, 28.f, 110.f);
+    P.LinearDamping = 0.24f;
+    P.TorsoAngularDamping = 0.85f;
+    P.LimbAngularDamping = 0.62f;
+    P.MaxAngularVelocityRad = 7.0f;
+    P.MaxDepenetrationVelocity = 58.f;
+    const float BaseDecay = FMath::Clamp(CVarRagdollMuscleDecaySeconds.GetValueOnGameThread(), 0.12f, 1.25f);
+    P.MuscleDecaySeconds = FMath::Min(BaseDecay, 0.18f);
+    P.PassiveDampFadeStart = P.MuscleDecaySeconds + 0.08f;
+    P.PassiveDampFadeEnd = P.MuscleDecaySeconds + 0.65f;
+    P.CoreStiffness = 38.f;
+    P.CoreDamping = 9.f;
+    P.ProximalStiffness = 22.f;
+    P.ProximalDamping = 7.f;
+    P.DistalStiffness = 12.f;
+    P.DistalDamping = 5.f;
+    P.PassiveTendonDamping = 2.0f;
+    P.ResidualFloorDamping = 1.6f;
+    P.LinearProjectionAlpha = 0.28f;
+    P.AngularProjectionAlpha = 0.0f;
+    P.LinearProjectionToleranceCm = 1.6f;
+    P.AngularProjectionToleranceDeg = 180.f;
+    return P;
+}
+
 UPhysicalMaterial* GetDeadWeightPhysicalMaterial()
 {
     static TWeakObjectPtr<UPhysicalMaterial> CachedMat;

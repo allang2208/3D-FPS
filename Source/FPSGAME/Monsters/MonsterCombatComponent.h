@@ -113,6 +113,8 @@ public:
  void ArmShieldChargeWallSlam(APawn* Attacker,float BonusDamage,float ExtraStunSeconds);
  /** Shared unified knockback duration scaling with push distance (0.15 s .. 0.30 s). */
  static float ComputeKnockbackDuration(float DistanceCM);
+ /** Diagnostic counter: number of unified fallback knockbacks applied to this monster. */
+ uint32 GetUnifiedFallbackKnockbackCount() const { return UnifiedFallbackKnockbackCount; }
  /** Cosmetic-only unreliable multicast driving universal body recoil lean & skidding dust / wall-slam FX. */
  UFUNCTION(NetMulticast,Unreliable)
  void MulticastKnockbackFeedback(FVector_NetQuantizeNormal PushDir,float DistanceCM,bool bWallSlam);
@@ -224,4 +226,18 @@ private:
  float ShieldChargeWallBonusDamage=0.f;
  float ShieldChargeWallBonusStun=0.f;
  double ShieldChargeWallExpiresAt=0.;
+ // Unified fallback knockback (skips automatically whenever explicit knockback/knockdown/parry/pull fired on this hit).
+ uint32 ExplicitKnockbackSerial=0;
+ uint32 UnifiedFallbackKnockbackCount=0;
+ double LastUnifiedMonsterKnockbackAt=-10.;
+ struct FPendingMonsterUnifiedKnockback
+ {
+  bool bPending=false;
+  TWeakObjectPtr<APawn> Attacker;
+  FVector Direction=FVector::ZeroVector;
+  EMonsterAttackForm Form=EMonsterAttackForm::Impact;
+  uint32 PreExplicitSerial=0;
+ };
+ FPendingMonsterUnifiedKnockback PendingUnifiedKnockback;
+ void FlushPendingUnifiedKnockback();
 };

@@ -10,6 +10,7 @@
 #include "MonsterAIController.h"
 #include "MonsterCharacterMovementComponent.h"
 #include "MonsterCombatComponent.h"
+#include "../Movement/EntityBodyContact.h"
 #include "MonsterCorpsePoseAnimInstance.h"
 #include "MonsterDamageBalance.h"
 #include "MonsterTargeting.h"
@@ -1054,10 +1055,17 @@ void AChainWatcherMonster::EvaluateLanternWhipArc()
 		if (FMath::Abs(ToVictim.Z) > 175.f) continue;
 
 		const float Dist2D = ToVictim.Size2D();
-		if (Dist2D > LanternWhipHitRange) continue;
+		float EffectiveWhipReach = LanternWhipHitRange;
+		float EnvelopeGap = Dist2D;
+		if (const auto* ContactSub = World->GetSubsystem<UEntityContactSubsystem>())
+		{
+			EffectiveWhipReach = ContactSub->ComputeEnvelopeAwareHitReach(this, Victim, LanternWhipHitRange, 160.f);
+			EnvelopeGap = ContactSub->ComputeEnvelopeSurfaceGap(this, Victim);
+		}
+		if (Dist2D > EffectiveWhipReach) continue;
 
 		const FVector Dir2D = ToVictim.GetSafeNormal2D(UE_SMALL_NUMBER, Forward2D);
-		if (Dist2D > 80.f && FVector::DotProduct(Forward2D, Dir2D) < CosLimit) continue;
+		if (EnvelopeGap > 55.f && FVector::DotProduct(Forward2D, Dir2D) < CosLimit) continue;
 
 		FHitResult BlockHit;
 		if (MagicOcclusion::TraceBlocker(World, Origin + FVector(0.f, 0.f, 45.f), Victim->GetActorLocation() + FVector(0.f, 0.f, 45.f), OccQuery, BlockHit, this))

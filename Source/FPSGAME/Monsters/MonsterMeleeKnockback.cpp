@@ -70,6 +70,7 @@ void UMonsterCombatComponent::ReceiveDirectedPull(APawn* Attacker,const FVector&
     const float StopDistance=Pawn->GetCapsuleComponent()->GetScaledCapsuleRadius()+20.f;
     const float Distance=FMath::Min(MaximumDistanceCM,FMath::Max(0.f,Offset.Size2D()-StopDistance));
     if(Distance<=0.f)return;
+    ++ExplicitKnockbackSerial;
     MeleePushDirection=Offset.GetSafeNormal2D();MeleePushDistance=Distance;MeleePushAge=0.f;
     MeleePushDuration=ComputeKnockbackDuration(Distance);
     // No extra stun, launch, poise reset or teleport. Existing movement sweep owns walls/floor.
@@ -94,6 +95,7 @@ void UMonsterCombatComponent::ReceiveDirectedKnockback(APawn* Attacker,const FVe
     if(Dir.IsNearlyZero())
         Dir = IsValid(Attacker) ? (GetOwner()->GetActorLocation() - Attacker->GetActorLocation()).GetSafeNormal2D() : -GetOwner()->GetActorForwardVector().GetSafeNormal2D();
     if(Dir.IsNearlyZero()) return;
+    ++ExplicitKnockbackSerial;
 
     // Smart stacking: if already mid-knockback, blend remaining momentum with fresh impulse instead of snapping backwards.
     float EffectiveDistance = DistanceCM;
@@ -172,6 +174,7 @@ void UMonsterCombatComponent::ReceiveDirectedStun(APawn* Attacker,float Seconds,
     InterruptOwnerAttack(Seconds,true);
     if(KnockbackCM>0.f&&!GetOwner()->ActorHasTag(TEXT("KnockbackImmune")))
     {
+        ++ExplicitKnockbackSerial;
         FVector Dir = PushDirection.GetSafeNormal2D();
         if(Dir.IsNearlyZero())
             Dir = IsValid(Attacker)?(GetOwner()->GetActorLocation()-Attacker->GetActorLocation()).GetSafeNormal2D():-GetOwner()->GetActorForwardVector().GetSafeNormal2D();
@@ -479,6 +482,7 @@ bool UMonsterCombatComponent::ReceiveForcedLaunch(APawn* Attacker,FVector Launch
     else if(auto* N=Cast<ANurseZombie>(Pawn))Launched=N->Knockdown&&N->Knockdown->Launch(Attacker,LaunchVelocity,Hold,true);
     else if(auto* Contract=Cast<IMonsterAIContract>(Pawn))Launched=Contract->TryStartMonsterKnockdown(Attacker,LaunchVelocity,Hold);
     ParryPushDistance=MeleePushDistance=0.f;
+    ++ExplicitKnockbackSerial;
     if(Launched)
     {
         ClearHumanoidStun();
@@ -860,10 +864,49 @@ bool UMonsterCombatComponent::FinishShieldChargeCarryKnockdown(APawn* Attacker,c
     return true;
 }
 
+void UMonsterCombatComponent::FlushPendingUnifiedKnockback()
+{
+    if (!PendingUnifiedKnockback.bPending) return;
+    const FPendingMonsterUnifiedKnockback Req = PendingUnifiedKnockback;
+    PendingUnifiedKnockback.bPending = false;
+
+    AActor* OwnerActor = GetOwner();
+    UWorld* World = GetWorld();
+    if (!IsValid(OwnerActor) || !OwnerActor->HasAuthority() || !World || IsDead() || bReactionLocked) return;
+    static const IConsoleVariable* CVarUnified = IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Combat.UnifiedFallbackKnockback"));
+    if (CVarUnified && CVarUnified->GetInt() <= 0) return;
+
+    // ── STRICT SKIP RULE: attack already applied its own knockback, knockdown, stun-push, parry-push, launch, or pull! ──
+    if (ExplicitKnockbackSerial != Req.PreExplicitSerial) return;
+    if (IsKnockedDown() || CombatControl::IsImmune(OwnerActor) || OwnerActor->ActorHasTag(TEXT("KnockbackImmune"))) return;
+    if (MeleePushDistance > 0.f || ParryPushDistance > 0.f || FormationPullDistance > 0.f || SuspendedLaunchRemaining > 0.f) return;
+
+    const double Now = World->GetTimeSeconds();
+    if (Now - LastUnifiedMonsterKnockbackAt < 0.16) return;
+
+    FMonsterCoreStats Stats;
+    float RankScale = 1.0f;
+    if (MonsterCoreStats::Get(OwnerActor, Stats))
+    {
+        if (Stats.Rank == EMonsterRank::Boss) return; // Colossal bosses never drift on generic fallback hits
+        if (Stats.Rank == EMonsterRank::Lord)  RankScale = 0.30f;
+        else if (Stats.Rank == EMonsterRank::Elite) RankScale = 0.55f;
+    }
+    const float BaseDist = (Req.Form == EMonsterAttackForm::Blade) ? 34.f : 42.f;
+    const float EffectiveDist = BaseDist * RankScale;
+    if (EffectiveDist < 10.f) return;
+
+    LastUnifiedMonsterKnockbackAt = Now;
+    ++UnifiedFallbackKnockbackCount;
+    // Stay strictly < 75 cm so fallback push gives tactile separation + body recoil lean without overriding poise/toughness gates!
+    ReceiveDirectedKnockback(Req.Attacker.Get(), Req.Direction, EffectiveDist);
+}
+
 bool UMonsterCombatComponent::ReceiveKnockdown(APawn* Attacker,FVector LaunchVelocity,float DownSeconds)
 {
     if(!GetOwner()->HasAuthority() || IsDead())return false;
     if(!CanReceiveLaunchOrKnockdown())return false;
+    ++ExplicitKnockbackSerial;
     DownSeconds=FMath::Max(DownSeconds,StunSecondsRemaining());
     if(auto* M14=Cast<ASpiralPillarM14>(GetOwner())){M14->InterruptAttack(FMath::Max(.7f,DownSeconds));return true;}
     if(auto* M09=Cast<AHangingBellM09>(GetOwner())){M09->InterruptAttack(FMath::Max(.7f,DownSeconds));return true;}

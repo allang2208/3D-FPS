@@ -10,6 +10,7 @@
 #include "ZombieDogAppearanceComponent.h"
 #include "QuadrupedAnimationTemplate.h"
 #include "MonsterCombatComponent.h"
+#include "../Movement/EntityBodyContact.h"
 #include "MonsterCombatTuning.h"
 #include "MonsterCorpseRagdollComponent.h"
 #include "MonsterAIController.h"
@@ -155,7 +156,15 @@ bool AWolfMonster::Busy() const
 }
 FVector AWolfMonster::Mouth() const
 {
-    return GetMesh()->GetSocketLocation(TEXT("Wolf_-Head")) + GetActorForwardVector() * 18.f;
+    const bool bDedicated = IsRunningDedicatedServer() || GetNetMode() == NM_DedicatedServer;
+    if (!bDedicated && GetMesh() && GetMesh()->GetNumComponentSpaceTransforms() > 0)
+    {
+        if (GetMesh()->DoesSocketExist(TEXT("head")))
+            return GetMesh()->GetSocketLocation(TEXT("head")) + GetActorForwardVector() * 18.f;
+        if (GetMesh()->DoesSocketExist(TEXT("Wolf_-Head")))
+            return GetMesh()->GetSocketLocation(TEXT("Wolf_-Head")) + GetActorForwardVector() * 18.f;
+    }
+    return GetActorLocation() + GetActorForwardVector() * 58.f + FVector(0.f, 0.f, 22.f);
 }
 bool AWolfMonster::CanSee(const AActor* Actor) const
 {
@@ -199,7 +208,6 @@ bool AWolfMonster::StartAttack(APawn* Victim)
     if (!HasAuthority() || !CanAttack(Victim)) return false;
     Target = Victim;
     AttackDirection = (Victim->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
-    FaceAttackDirection(AttackDirection);
     const float Distance = FVector::Dist2D(Victim->GetActorLocation(), GetActorLocation());
     const bool AttackWall=IceWallCombat::BlockingWall(this,Victim,BiteTriggerRange)!=nullptr;
     if (!AttackWall && bHowlOnEncounter && !bHasAlerted && Distance > PounceMinRange && ClipLength(TEXT("Howl")) > 0.f)
@@ -210,6 +218,7 @@ bool AWolfMonster::StartAttack(APawn* Victim)
     else if (AttackWall || (bUsePredictiveHunting ? CanBiteFrom(Victim, GetActorLocation(), BiteTriggerRange) : Distance <= BiteTriggerRange))
     {
         bHasAlerted = true; BiteCooldownLeft = BiteCooldown;
+        OnPrepareMeleeAttack(Victim, Distance);
         EnterState(EWolfState::Bite);
     }
     else
@@ -241,7 +250,11 @@ void AWolfMonster::OnRep_State()
 }
 void AWolfMonster::EnterState(EWolfState NewState)
 {
-    if(HasAuthority())NetworkStateStarted=GetWorld()->GetTimeSeconds();
+    if(HasAuthority())
+    {
+        const auto* GS = GetWorld() ? GetWorld()->GetGameState() : nullptr;
+        NetworkStateStarted = GS ? GS->GetServerWorldTimeSeconds() : (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.);
+    }
     State = NewState; StateSeconds = 0.f;
     if (Dead() && bWildlifeWolf)
     {
@@ -250,7 +263,13 @@ void AWolfMonster::EnterState(EWolfState NewState)
         GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         GetMesh()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
     }
-    if (Dead()) OnDeathPresentationStarted();
+    if (Dead())
+    {
+        if (auto* ContactSub = GetWorld() ? GetWorld()->GetSubsystem<UEntityContactSubsystem>() : nullptr)
+            ContactSub->UnregisterEntity(this);
+        OnDeathPresentationStarted();
+    }
+    if (Dead() && UsesCustomSchemeCDeath()) return;
     // A replicated handoff may arrive before the client's last lead-in frame.
     // Capture the same authored pose before hiding the live mesh.
     if (State == EWolfState::Ragdoll && SoftDeathLeadSeconds > 0.f && !CorpseRagdoll->HasSoftDeath())
@@ -330,7 +349,7 @@ void AWolfMonster::TryContact(float SourceSeconds)
     // Consume before the callback: parry can synchronously cancel this attack.
     bAttackConsumed = true;
     const float HealthBefore = Vitals ? Vitals->Health : 0.f;
-    const float Damage = State == EWolfState::Pounce ? PounceDamage : BiteDamage;
+    const float Damage = State == EWolfState::Pounce ? PounceDamage : BiteDamage * FMath::Max(0.1f, ActiveMeleeDamageScale());
     const float Applied = UGameplayStatics::ApplyDamage(Target.Get(), Damage, GetController(), this, UEnemyMeleeDamage::StaticClass());
     if (Applied > 0.f)
     {
@@ -370,6 +389,7 @@ void AWolfMonster::AdvancePounce(float SourceSeconds)
         const FVector EndPoint = PounceOrigin + AttackDirection * PounceDistance + FVector(0, 0, PounceHeightDelta);
         ActivePounceFlightSeconds = FMath::Max(.01f, PounceFlightDuration(PounceOrigin, EndPoint));
         bPounceMovement = true;
+        OnPounceFlightStarted();
         Move->SetMovementMode(MOVE_Flying);
         Move->StopMovementImmediately();
     }
@@ -386,7 +406,8 @@ void AWolfMonster::AdvancePounce(float SourceSeconds)
         if (Hit.bBlockingHit)
         {
             bPounceBlocked = true;
-            if (Hit.GetActor() != Target.Get()) bAttackConsumed = true;
+            const bool bLandingTouchdown = Alpha >= 0.78f && Move->IsWalkable(Hit);
+            if (Hit.GetActor() != Target.Get() && !bLandingTouchdown) bAttackConsumed = true;
             break;
         }
     }
@@ -404,7 +425,7 @@ void AWolfMonster::FinishPounceMovement()
 void AWolfMonster::AdvanceAttack(float PreviousSeconds)
 {
     const EWolfState AttackState = State;
-    const FName Action = State == EWolfState::Pounce ? TEXT("AttackPounce") : TEXT("AttackBite");
+    const FName Action = State == EWolfState::Pounce ? TEXT("AttackPounce") : ResolveMeleeActionName();
     const float Windup = State == EWolfState::Pounce ? PounceWindup : BiteWindup;
     const float ElapsedNow = FMath::Max(0.f, StateSeconds - Windup);
     const float ElapsedBefore = FMath::Max(0.f, PreviousSeconds - Windup);
@@ -433,6 +454,23 @@ void AWolfMonster::AdvanceAttack(float PreviousSeconds)
         return PounceTravelEnd + Flight - ActivePounceFlightSeconds;
     };
     const float Now = SourceTime(ElapsedNow), Before = SourceTime(ElapsedBefore);
+    // Support authentic multi-hit melee combos (e.g. Elden Ring two-beat carving bite): reset contact & slightly re-aim between strikes!
+    if (State == EWolfState::Bite && ShouldResetComboContact(Before, Now))
+    {
+        bAttackConsumed = false;
+        if (Target.IsValid())
+        {
+            const FVector ToLive = (MonsterTargeting::ContactBody(Target.Get())->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
+            if (!ToLive.IsNearlyZero())
+            {
+                const float CurYaw = AttackDirection.Rotation().Yaw;
+                const float LiveYaw = ToLive.Rotation().Yaw;
+                const float ReAimYaw = CurYaw + FMath::Clamp(FMath::FindDeltaAngleDegrees(CurYaw, LiveYaw), -55.f, 55.f);
+                AttackDirection = FRotator(0.f, ReAimYaw, 0.f).Vector().GetSafeNormal2D();
+                FaceAttackDirection(AttackDirection);
+            }
+        }
+    }
     const auto* Definition = AnimationSet->FindAction(Action);
     const bool InContact = Definition && Definition->ContactStartSeconds >= 0.f
         && Before < Definition->ContactEndSeconds && Now >= Definition->ContactStartSeconds;
@@ -449,6 +487,7 @@ void AWolfMonster::AdvanceAttack(float PreviousSeconds)
         for (int32 Step = 0; Step <= Steps; ++Step)
         {
             const float Contact = FMath::Lerp(Start, End, Step/static_cast<float>(Steps));
+            if (State == EWolfState::Bite && !IsMeleeContactTimeAllowed(Contact)) continue;
             if (State == EWolfState::Pounce) AdvancePounce(Contact);
             if (State != AttackState) return;
             SampleAction(Action, Contact);
@@ -458,6 +497,7 @@ void AWolfMonster::AdvanceAttack(float PreviousSeconds)
         }
     }
     if (State == EWolfState::Pounce) AdvancePounce(Now);
+    else if (State == EWolfState::Bite) AdvanceMeleeLunge(Before, Now);
     if (State != AttackState) return;
     SampleAction(Action, FMath::Min(Now, ClipLength(Action)));
     if (Now >= ClipLength(Action))
@@ -487,11 +527,13 @@ void AWolfMonster::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     if (!HasAuthority())
     {
-        const auto* GS=GetWorld()->GetGameState();const double Now=GS?GS->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds(); StateSeconds=FMath::Max(0.,Now-NetworkStateStarted);
+        if (Dead() && UsesCustomSchemeCDeath()) return;
+        const auto* GS=GetWorld()->GetGameState();const double Now=GS?GS->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds();
+        StateSeconds = NetworkStateStarted > 0. ? FMath::Max(0., Now - NetworkStateStarted) : 0.;
         if(State==EWolfState::Howl)SampleAction(TEXT("Howl"),FMath::Min(StateSeconds,ClipLength(TEXT("Howl"))));
         if(State==EWolfState::Bite||State==EWolfState::Pounce)
         {
-            const FName Action=State==EWolfState::Pounce?TEXT("AttackPounce"):TEXT("AttackBite");
+            const FName Action=State==EWolfState::Pounce?TEXT("AttackPounce"):ResolveMeleeActionName();
             const float Windup=State==EWolfState::Pounce?PounceWindup:BiteWindup;
             if(StateSeconds>=Windup)
             {
@@ -509,8 +551,7 @@ void AWolfMonster::Tick(float DeltaSeconds)
         }
         else if (State == EWolfState::Dying && SoftDeathLeadSeconds > 0.f)
         {
-            StateSeconds = FMath::Min(SoftDeathLeadSeconds, StateSeconds + FMath::Max(0.f, DeltaSeconds));
-            SampleAction(TEXT("Death"), StateSeconds);
+            SampleAction(TEXT("Death"), FMath::Min(SoftDeathLeadSeconds, StateSeconds));
         }
         return;
     }
@@ -520,6 +561,7 @@ void AWolfMonster::Tick(float DeltaSeconds)
     PounceCooldownLeft = FMath::Max(0.f, PounceCooldownLeft - DeltaSeconds);
     if (State == EWolfState::Dying)
     {
+        if (UsesCustomSchemeCDeath()) return;
         const float End = ClipLength(TEXT("Death"));
         const float Handoff = SoftDeathLeadSeconds > 0.f ? SoftDeathLeadSeconds
             : End * FMath::Clamp(DeathAnimationFraction, 0.f, 1.f);
@@ -718,6 +760,21 @@ void AWolfMonster::Die(AController* Killer)
 void AWolfMonster::EnterRagdoll()
 {
     if (State != EWolfState::Dying) return;
+    if (GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer())
+    {
+        // Dedicated server owns zero corpse physics/rendering, yet MUST still replicate
+        // Ragdoll state so remote clients hand off cleanly to M14SoftBodyDeath!
+        State = EWolfState::Ragdoll;
+        StateSeconds = 0.f;
+        if (USkeletalMeshComponent* Body = GetMesh())
+        {
+            Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Body->SetComponentTickEnabled(false);
+        }
+        SetActorTickEnabled(false);
+        ForceNetUpdate();
+        return;
+    }
     auto* Body = GetMesh();
     if (CorpseRagdoll->Start(Body)) { State = EWolfState::Ragdoll; StateSeconds = 0.f; ForceNetUpdate(); }
 }

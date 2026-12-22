@@ -14,6 +14,7 @@
 #include "UnknownSpellCombat.h"
 #include "../Characters/FPSBodyStaffGrip.h"
 #include "../Characters/FPSModularOutfitComponent.h"
+#include "../Movement/EntityBodyContact.h"
 #include "../Characters/FPSPlayerBodyGrip.h"
 #include "../Combat/CombatFormulaRuntime.h"
 #include "../Combat/CombatStatusFormula.h"
@@ -1131,7 +1132,14 @@ void AScorchedFireMage::Tick(float DeltaSeconds)
 				const float TargetDist2D = IsValid(Target) ? FVector::Dist2D(GetActorLocation(), Target->GetActorLocation()) : 9999.f;
 				const float SafeGap = FMath::Max(0.f, TargetDist2D - 115.f); // Stop cleanly right in front of target capsule!
 				const float SpeedCM = LeftPunchLungeTotalCM / 0.21f;
-				const float StepCM = FMath::Min3(SpeedCM * DeltaSeconds, LeftPunchLungeTotalCM - LeftPunchLungeMovedCM, SafeGap);
+				float StepCM = FMath::Min3(SpeedCM * DeltaSeconds, LeftPunchLungeTotalCM - LeftPunchLungeMovedCM, SafeGap);
+				if (IsValid(Target) && GetWorld())
+				{
+					if (const auto* ContactSub = GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+					{
+						StepCM = ContactSub->ClampMeleeLungeDelta(this, Target, LeftPunchLungeDir, StepCM, 14.f);
+					}
+				}
 				if (StepCM > 0.5f)
 				{
 					FHitResult SweepHit;

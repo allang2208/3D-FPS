@@ -51,9 +51,42 @@
 #include "GameFramework/GameStateBase.h"
 #include "Camera/PlayerCameraManager.h"
 #include "TimerManager.h"
+#include "../Movement/EntityBodyContact.h"
 #include "../Movement/FPSCharacterMovementComponent.h"
+#include "../Movement/FPSFurnitureRestComponent.h"
+#include "../Movement/PlayerKnockdownComponent.h"
+#include "../Combat/CombatControlImmunity.h"
+#include "../Skills/FPSAbsoluteZeroComponent.h"
+#include "BoundCongregateCaptureComponent.h"
+#include "FleshHandMonster.h"
+#include "MonsterCombatComponent.h"
+#include "SymbioticHeartGrabComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "HAL/IConsoleManager.h"
+
+namespace UnifiedFallbackKnockbackTuning
+{
+    static TAutoConsoleVariable<int32> CVarUnifiedFallbackKnockback(
+        TEXT("fps.Combat.UnifiedFallbackKnockback"), 1,
+        TEXT("Apply unified light knockback to attacks lacking existing knockback/knockdown (0=Off, 1=On)."),
+        ECVF_Default);
+
+    constexpr float PushDurationSec   = 0.16f;
+    constexpr float AntiSpamCooldown  = 0.18f;
+    constexpr float MeleeBaseDistCm   = 54.f;
+    constexpr float MeleeRatioScaleCm = 56.f;
+    constexpr float MeleeMaxDistCm    = 86.f;
+    constexpr float RangedBaseDistCm  = 36.f;
+    constexpr float RangedRatioScale  = 38.f;
+    constexpr float RangedMaxDistCm   = 58.f;
+}
+
+UFPSCombatHealthComponent::UFPSCombatHealthComponent()
+{
+    PrimaryComponentTick.bCanEverTick = true;
+    PrimaryComponentTick.bStartWithTickEnabled = false;
+}
 
 bool UFPSCombatHealthComponent::IsDialogueInvulnerable() const
 {
@@ -121,6 +154,10 @@ void UFPSCombatHealthComponent::ApplyPlayerDeath()
     auto* Character=Cast<ACharacter>(GetOwner());
     if(!Character||bDeathApplied)return;
     bDeathApplied=true;
+    PendingUnifiedPush.bPending=false;
+    UnifiedPushDistance=0.f;
+    if(UEntityContactSubsystem* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+        ContactSub->UnregisterEntity(Character);
     if(auto* Eagle=Character->FindComponentByClass<UEagleTalonGuardComponent>())Eagle->ClearCharge();
     if(auto* Sword=Character->FindComponentByClass<URuneSwordComponent>())Sword->ClearRingChainProgress();
     if(auto* GunShield=Character->FindComponentByClass<UAKMGunShieldComponent>())GunShield->HandleOwnerDeath();
@@ -148,7 +185,8 @@ void UFPSCombatHealthComponent::BeginPlay()
     // 联机权威端才录制位姿历史——rewind 命中校验的唯一消费者是服务端。
     if (GetOwner() && GetOwner()->HasAuthority() && GetWorld() && GetWorld()->GetNetMode() != NM_Standalone)
     {
-        PrimaryComponentTick.bCanEverTick = true;
+        bRecordLagPoses = true;
+        LagPoseAccum = 0.f;
         SetComponentTickInterval(LagPoseInterval);
         SetComponentTickEnabled(true);
         RecordLagPose();
@@ -159,7 +197,26 @@ void UFPSCombatHealthComponent::TickComponent(float DeltaTime, ELevelTick TickTy
     FActorComponentTickFunction* ThisTickFunction)
 {
     Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-    if (GetOwner() && GetOwner()->HasAuthority()) RecordLagPose();
+    if (UnifiedPushDistance > 0.f)
+    {
+        TickUnifiedKnockback(DeltaTime);
+    }
+    if (bRecordLagPoses && GetOwner() && GetOwner()->HasAuthority())
+    {
+        if (UnifiedPushDistance > 0.f)
+        {
+            LagPoseAccum += DeltaTime;
+            if (LagPoseAccum >= LagPoseInterval)
+            {
+                LagPoseAccum = 0.f;
+                RecordLagPose();
+            }
+        }
+        else
+        {
+            RecordLagPose();
+        }
+    }
 }
 
 void UFPSCombatHealthComponent::RecordLagPose()
@@ -317,6 +374,11 @@ void UFPSCombatHealthComponent::OnDamage(AActor* Actor, float Damage, const UDam
     if(!IsDead()&&!bSurvivalLoss&&!(Type&&Type->IsA<UMaggotPoisonDamage>()))
         if(auto* Body=Actor->FindComponentByClass<UFPSPlayerBodyComponent>())
             Body->RecordAcceptedHit(Instigator&&Instigator->GetPawn()?Instigator->GetPawn():Attacker,Damage,MaxHealth);
+    if (!IsDead() && !bSurvivalLoss && AcceptedDamage > 0.f)
+    {
+        AActor* PushSource = (Instigator && Instigator->GetPawn()) ? static_cast<AActor*>(Instigator->GetPawn()) : Attacker;
+        QueueUnifiedFallbackKnockback(PushSource, AcceptedDamage, Type);
+    }
     // One roll per accepted M27 blade/landing hit. DoT ticks use a different
     // damage type, so they cannot proc themselves or refresh the cripple.
     if(Type&&Type->IsA<UMantisM27MeleeDamage>()&&Damage>0.f&&!IsDead())
@@ -464,6 +526,232 @@ void UFPSCombatHealthComponent::ClientApplyM27HitStatus_Implementation(AActor* S
     if(bBleeding)Status->AddBleeding(Source,1);
 }
 
+void UFPSCombatHealthComponent::QueueUnifiedFallbackKnockback(AActor* Attacker, float AcceptedDamage, const UDamageType* Type)
+{
+    if (UnifiedFallbackKnockbackTuning::CVarUnifiedFallbackKnockback.GetValueOnAnyThread() <= 0) return;
+    ACharacter* OwnerChar = Cast<ACharacter>(GetOwner());
+    UWorld* World = GetWorld();
+    if (!OwnerChar || !OwnerChar->HasAuthority() || !World || IsDead() || AcceptedDamage <= 0.f) return;
+    if (!IsValid(Attacker) || Attacker == OwnerChar) return;
+
+    // Strictly exclude DoT / ground hazards / survival / poison ticks (never knock players around on passive ticks!).
+    if (Type)
+    {
+        if (Type->IsA<UFPSSurvivalDamage>()
+            || Type->IsA<UMaggotPoisonDamage>()
+            || Type->IsA<UStatusMagicDamage>()
+            || Type->IsA<UCombatDirectDamage>()
+            || Type->IsA<UCorrosivePusDamage>())
+        {
+            return;
+        }
+    }
+    const bool bIsMelee  = Type && Type->IsA<UEnemyMeleeDamage>();
+    const bool bIsRanged = Type && (Type->IsA<UEnemyRangedDamage>() || Type->IsA<ULightningDamage>());
+    const bool bHostileActor = Attacker->FindComponentByClass<UMonsterCombatComponent>() != nullptr || Attacker->IsA<APawn>();
+    if (!bIsMelee && !bIsRanged && !bHostileActor) return;
+
+    FVector Away = (OwnerChar->GetActorLocation() - Attacker->GetActorLocation()).GetSafeNormal2D();
+    if (Away.IsNearlyZero()) Away = -OwnerChar->GetActorForwardVector().GetSafeNormal2D();
+    if (Away.IsNearlyZero()) Away = FVector::ForwardVector;
+
+    const float Ratio = FMath::Clamp(AcceptedDamage / FMath::Max(1.f, MaxHealth), 0.f, 1.f);
+    const float DistCm = bIsMelee
+        ? FMath::Clamp(UnifiedFallbackKnockbackTuning::MeleeBaseDistCm + Ratio * UnifiedFallbackKnockbackTuning::MeleeRatioScaleCm,
+            UnifiedFallbackKnockbackTuning::MeleeBaseDistCm, UnifiedFallbackKnockbackTuning::MeleeMaxDistCm)
+        : FMath::Clamp(UnifiedFallbackKnockbackTuning::RangedBaseDistCm + Ratio * UnifiedFallbackKnockbackTuning::RangedRatioScale,
+            UnifiedFallbackKnockbackTuning::RangedBaseDistCm, UnifiedFallbackKnockbackTuning::RangedMaxDistCm);
+
+    if (!PendingUnifiedPush.bPending)
+    {
+        const auto* Body = OwnerChar->FindComponentByClass<UFPSPlayerBodyComponent>();
+        const auto* Move = OwnerChar->GetCharacterMovement();
+        PendingUnifiedPush.bPending = true;
+        PendingUnifiedPush.Direction = Away;
+        PendingUnifiedPush.DistanceCm = DistCm;
+        PendingUnifiedPush.PrePushSerial = Body ? Body->GetKnockbackSerial() : 0u;
+        PendingUnifiedPush.PreVelocity = Move ? Move->Velocity : FVector::ZeroVector;
+        PendingUnifiedPush.bPreFalling = Move && Move->IsFalling();
+    }
+    else if (DistCm > PendingUnifiedPush.DistanceCm)
+    {
+        PendingUnifiedPush.Direction = Away;
+        PendingUnifiedPush.DistanceCm = DistCm;
+    }
+
+    if (!bUnifiedFlushScheduled)
+    {
+        bUnifiedFlushScheduled = true;
+        World->GetTimerManager().SetTimerForNextTick(this, &UFPSCombatHealthComponent::FlushPendingUnifiedKnockback);
+    }
+}
+
+void UFPSCombatHealthComponent::FlushPendingUnifiedKnockback()
+{
+    bUnifiedFlushScheduled = false;
+    if (!PendingUnifiedPush.bPending) return;
+    const FPendingUnifiedKnockback Req = PendingUnifiedPush;
+    PendingUnifiedPush.bPending = false;
+
+    ACharacter* OwnerChar = Cast<ACharacter>(GetOwner());
+    UWorld* World = GetWorld();
+    if (!OwnerChar || !OwnerChar->HasAuthority() || !World || IsDead()) return;
+    if (CombatControl::IsImmune(OwnerChar) || OwnerChar->ActorHasTag(TEXT("KnockbackImmune"))) return;
+    if (UHorseRiderComponent::IsRiding(OwnerChar) || UFPSFurnitureRestComponent::IsResting(OwnerChar)) return;
+    if (const auto* FPSChar = Cast<AFPSGAMECharacter>(OwnerChar); FPSChar && FPSChar->IsTraversing()) return;
+
+    // ── STRICT SKIP RULE: attacks that already applied Knockdown / Grab / Capture / Knockback are SKIPPED! ──
+    if (UPlayerKnockdownComponent::IsKnockedDownOrPending(OwnerChar)) return;
+    if (USymbioticHeartGrabVictimComponent::IsGrabbed(OwnerChar) || UBoundCongregateCaptureComponent::IsCaptured(OwnerChar)) return;
+    if (UFleshHandPushComponent::IsActiveOn(OwnerChar)) return;
+
+    UFPSPlayerBodyComponent* Body = OwnerChar->FindComponentByClass<UFPSPlayerBodyComponent>();
+    if (Body && Body->GetKnockbackSerial() != Req.PrePushSerial) return;
+
+    if (const UCharacterMovementComponent* Move = OwnerChar->GetCharacterMovement())
+    {
+        if (Move->MovementMode == MOVE_None || Move->IsSwimming() || Move->IsFlying()) return;
+        if (Move->PendingLaunchVelocity.SizeSquared() > 25.f) return;
+        if (!Req.bPreFalling && Move->IsFalling()) return;
+        const FVector DeltaVel = Move->Velocity - Req.PreVelocity;
+        if (DeltaVel.Z > 75.f || FVector::DotProduct(FVector(DeltaVel.X, DeltaVel.Y, 0.f), Req.Direction) > 110.f)
+        {
+            return;
+        }
+    }
+
+    const double Now = World->GetTimeSeconds();
+    if (Now - LastUnifiedKnockbackAt < UnifiedFallbackKnockbackTuning::AntiSpamCooldown) return;
+
+    float EffectiveDist = Req.DistanceCm;
+    const auto* AZ = OwnerChar->FindComponentByClass<UFPSAbsoluteZeroComponent>();
+    const auto* Fire = OwnerChar->FindComponentByClass<UFPSFireMagicComponent>();
+    if ((AZ && AZ->HasLightStaggerResistance()) || (Fire && Fire->HasDragonLightStaggerResistance()))
+    {
+        EffectiveDist *= 0.35f;
+    }
+    if (EffectiveDist < 12.f) return;
+
+    LastUnifiedKnockbackAt = Now;
+    ++UnifiedFallbackKnockbackCount;
+    const float Dur = UnifiedFallbackKnockbackTuning::PushDurationSec;
+    StartUnifiedKnockbackLocal(Req.Direction, EffectiveDist, Dur);
+    if (Body)
+    {
+        Body->RecordKnockback(Req.Direction, EffectiveDist, Dur);
+    }
+    if (APlayerController* PC = Cast<APlayerController>(OwnerChar->GetController()); PC && !OwnerChar->IsLocallyControlled())
+    {
+        ClientApplyUnifiedKnockback(Req.Direction, EffectiveDist, Dur);
+    }
+}
+
+void UFPSCombatHealthComponent::ClientApplyUnifiedKnockback_Implementation(FVector_NetQuantizeNormal PushDirection, float DistanceCm, float DurationSeconds)
+{
+    ACharacter* OwnerChar = Cast<ACharacter>(GetOwner());
+    if (!OwnerChar || OwnerChar->HasAuthority() || !OwnerChar->IsLocallyControlled() || IsDead()) return;
+    if (UPlayerKnockdownComponent::IsKnockedDownOrPending(OwnerChar) || UHorseRiderComponent::IsRiding(OwnerChar)) return;
+    StartUnifiedKnockbackLocal(FVector(PushDirection).GetSafeNormal2D(), FMath::Clamp(DistanceCm, 0.f, 120.f), FMath::Clamp(DurationSeconds, 0.08f, 0.35f));
+}
+
+void UFPSCombatHealthComponent::StartUnifiedKnockbackLocal(const FVector& Direction, float DistanceCm, float DurationSeconds)
+{
+    const FVector Dir2D = Direction.GetSafeNormal2D();
+    if (Dir2D.IsNearlyZero() || DistanceCm <= 1.f) return;
+    UnifiedPushDir = Dir2D;
+    UnifiedPushDistance = DistanceCm;
+    UnifiedPushAge = 0.f;
+    UnifiedPushDuration = FMath::Clamp(DurationSeconds, 0.08f, 0.35f);
+    SetComponentTickInterval(0.f);
+    SetComponentTickEnabled(true);
+}
+
+void UFPSCombatHealthComponent::TickUnifiedKnockback(float DeltaTime)
+{
+    ACharacter* OwnerChar = Cast<ACharacter>(GetOwner());
+    UCharacterMovementComponent* Move = OwnerChar ? OwnerChar->GetCharacterMovement() : nullptr;
+    UWorld* World = GetWorld();
+    auto FinishPush = [&]()
+    {
+        UnifiedPushDistance = 0.f;
+        UnifiedPushAge = 0.f;
+        SetComponentTickInterval(bRecordLagPoses ? LagPoseInterval : 0.f);
+        SetComponentTickEnabled(bRecordLagPoses);
+    };
+
+    if (!OwnerChar || !Move || !Move->UpdatedComponent || !World || IsDead()
+        || CombatControl::IsImmune(OwnerChar)
+        || UHorseRiderComponent::IsRiding(OwnerChar)
+        || UPlayerKnockdownComponent::IsKnockedDownOrPending(OwnerChar)
+        || USymbioticHeartGrabVictimComponent::IsGrabbed(OwnerChar)
+        || UBoundCongregateCaptureComponent::IsCaptured(OwnerChar)
+        || Move->MovementMode == MOVE_None)
+    {
+        FinishPush();
+        return;
+    }
+
+    const float SafeDur = FMath::Max(0.08f, UnifiedPushDuration);
+    const float U0 = FMath::Clamp(UnifiedPushAge / SafeDur, 0.f, 1.f);
+    UnifiedPushAge = FMath::Min(SafeDur, UnifiedPushAge + FMath::Clamp(DeltaTime, 0.f, 0.05f));
+    const float U1 = FMath::Clamp(UnifiedPushAge / SafeDur, 0.f, 1.f);
+    const float Rem0 = (1.f - U0) * (1.f - U0) * (1.f - U0);
+    const float Rem1 = (1.f - U1) * (1.f - U1) * (1.f - U1);
+    const float StepDist = UnifiedPushDistance * (Rem0 - Rem1);
+
+    if (StepDist > 0.05f)
+    {
+        FVector Step2D = UnifiedPushDir * StepDist;
+        if (Move->IsMovingOnGround())
+        {
+            const UCapsuleComponent* Cap = OwnerChar->GetCapsuleComponent();
+            const float HalfH = Cap ? Cap->GetScaledCapsuleHalfHeight() : 88.f;
+            const FVector Probe = OwnerChar->GetActorLocation() + Step2D + FVector(0.f, 0.f, 35.f);
+            FHitResult FloorHit;
+            FCollisionQueryParams FloorQ(SCENE_QUERY_STAT(UnifiedKnockbackFloor), false, OwnerChar);
+            FCollisionObjectQueryParams HardFloor;
+            HardFloor.AddObjectTypesToQuery(ECC_WorldStatic);
+            HardFloor.AddObjectTypesToQuery(ECC_WorldDynamic);
+            if (!World->LineTraceSingleByObjectType(FloorHit, Probe, Probe - FVector(0.f, 0.f, HalfH + 72.f), HardFloor, FloorQ)
+                || !Move->IsWalkable(FloorHit))
+            {
+                FinishPush();
+                return;
+            }
+        }
+
+        FVector MoveDelta = Step2D;
+        if (Move->IsMovingOnGround() && Move->CurrentFloor.IsWalkableFloor())
+        {
+            const FVector N = Move->CurrentFloor.HitResult.ImpactNormal;
+            if (N.Z > 0.25f && N.Z < 0.9995f)
+            {
+                const float SlopeZ = -(Step2D.X * N.X + Step2D.Y * N.Y) / N.Z;
+                if (SlopeZ > 0.f) MoveDelta.Z = FMath::Min(SlopeZ, 12.f);
+            }
+        }
+
+        FHitResult Hit;
+        Move->SafeMoveUpdatedComponent(MoveDelta, OwnerChar->GetActorQuat(), /*bSweep=*/true, Hit);
+        if (Hit.bBlockingHit && Hit.Time < 0.98f)
+        {
+            FVector Slide = FVector::VectorPlaneProject(Step2D * (1.f - Hit.Time), Hit.Normal);
+            Slide.Z = 0.f;
+            if (Slide.SizeSquared2D() > 0.04f)
+            {
+                FHitResult SlideHit;
+                Move->SafeMoveUpdatedComponent(Slide, OwnerChar->GetActorQuat(), true, SlideHit);
+            }
+        }
+        Move->bForceNextFloorCheck = true;
+    }
+
+    if (UnifiedPushAge >= SafeDur)
+    {
+        FinishPush();
+    }
+}
+
 void UFPSCombatHealthComponent::ClientDamageFeedback_Implementation(float RemainingHealth)
 {
     const auto* Pawn=Cast<APawn>(GetOwner());
@@ -520,6 +808,9 @@ void UFPSCombatHealthComponent::Respawn()
 
 void UFPSCombatHealthComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
+    PendingUnifiedPush.bPending = false;
+    bUnifiedFlushScheduled = false;
+    UnifiedPushDistance = 0.f;
     if (RespawnTimer.IsValid())
     {
         if (UWorld* World = GetWorld(); World && !World->bIsTearingDown)

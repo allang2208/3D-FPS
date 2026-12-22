@@ -53,6 +53,7 @@
 #include "Weapons/Spellbook/SpellbookPistolSupportTuning.h"
 #include "Weapons/Unarmed/FPSUnarmedIdleComponent.h"
 #include "Movement/FPSDoorPushComponent.h"
+#include "Movement/EntityBodyContact.h"
 #include "Weapons/FrostRuneVisualDiagnosis.h"
 #include "Weapons/RuneSwordGuardTuning.h"
 #include "Weapons/SprintCameraMotion.h"
@@ -337,6 +338,7 @@ AFPSGAMECharacter::AFPSGAMECharacter(const FObjectInitializer& ObjectInitializer
     CreateDefaultSubobject<UGrassFootstepFeedbackComponent>(TEXT("GrassFootstepFeedback"));
     GetCapsuleComponent()->InitCapsuleSize(42.0f, 96.0f);
     GetCapsuleComponent()->SetCollisionProfileName(TEXT("Pawn"));
+    GetCapsuleComponent()->CanCharacterStepUpOn = ECB_No;
     // ACharacter restores the class-default mesh offset after crouching, not the
     // offset assigned later by PlayerBody::BeginPlay. Keep both at the capsule feet.
     GetMesh()->SetRelativeLocation(FVector(0.f, 0.f, -GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight()));
@@ -416,6 +418,7 @@ AFPSGAMECharacter::AFPSGAMECharacter(const FObjectInitializer& ObjectInitializer
     Movement->MaxStepHeight = 40.0f;
     Movement->SetWalkableFloorAngle(45.0f);
     Movement->bCanWalkOffLedgesWhenCrouching = true;
+    Movement->bEnablePhysicsInteraction = false;
     Movement->SetCrouchedHalfHeight(72.0f);
 }
 
@@ -432,6 +435,10 @@ void AFPSGAMECharacter::BeginPlay()
         return;
     }
     CameraRestLocation = FirstPersonCamera->GetRelativeLocation();
+    if (UEntityContactSubsystem* ContactSub = GetWorld() ? GetWorld()->GetSubsystem<UEntityContactSubsystem>() : nullptr)
+    {
+        ContactSub->RegisterEntity(this, UEntityContactSubsystem::BuildDefaultProfile(this));
+    }
     FPSComfortLighting::Apply(FirstPersonCamera);
     InitializeScopeOptics();
     ConfirmedMonsterHitSound = LoadObject<USoundBase>(nullptr, TEXT("/Game/Audio/PlayerHitFeedback20260914/S_Player_MonsterHit.S_Player_MonsterHit"));

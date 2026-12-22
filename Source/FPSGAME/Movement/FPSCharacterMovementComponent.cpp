@@ -1,4 +1,5 @@
 #include "FPSCharacterMovementComponent.h"
+#include "EntityBodyContact.h"
 #include "../FPSGAMEPlayerController.h"
 #include "../Monsters/HandBrainFearComponent.h"
 #include "../Monsters/BoundCongregateCaptureComponent.h"
@@ -189,10 +190,14 @@ void UFPSCharacterMovementComponent::PerformMovement(float DeltaSeconds)
     // Slide decay belongs to the movement timestamp, including server packets
     // and prediction replay. Actor Tick runs at a different cadence on each peer.
     if(auto* Player=Cast<AFPSGAMECharacter>(CharacterOwner);Player&&Player->IsSliding())Player->UpdateSlide(DeltaSeconds);
+    UEntityContactSubsystem* ContactSub=(CharacterOwner&&CharacterOwner->IsA<AFPSGAMECharacter>()&&GetWorld())
+        ?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr;
+    if(ContactSub&&IsFalling())ContactSub->ApplyPlayerApproachBarrier(CharacterOwner,this,DeltaSeconds);
     bExecutingImpactPush=HasImpactPush();
     Super::PerformMovement(DeltaSeconds);
     if(bExecutingImpactPush&&!HasImpactPush())Velocity.X=Velocity.Y=0.f;
     bExecutingImpactPush=false;
+    if(ContactSub)ContactSub->ApplyPlayerPostMoveSeparation(CharacterOwner,this,DeltaSeconds);
     TickLeapMonsterPassthrough(DeltaSeconds);
 }
 
@@ -234,6 +239,7 @@ UFPSCharacterMovementComponent::UFPSCharacterMovementComponent()
     SetNetworkMoveDataContainer(FPSMoveData);
     SetIsReplicatedByDefault(true);
     MaxStepHeight = 40.f;
+    bEnablePhysicsInteraction = false;
     bWantsToSprint = false;
     bWantsToAim = false;
     bWantsToSlide = false;

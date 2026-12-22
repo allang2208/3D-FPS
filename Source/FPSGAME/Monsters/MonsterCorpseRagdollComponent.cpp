@@ -110,7 +110,7 @@ bool UMonsterCorpseRagdollComponent::TryStartSoftDeath(USkeletalMeshComponent* M
 
 void UMonsterCorpseRagdollComponent::RecordDeathPose(USkeletalMeshComponent* Mesh, float DeltaSeconds, bool bPoseAlreadyEvaluated)
 {
-    if (!Mesh || bAttempted) return;
+    if (!Mesh || !Mesh->GetSkeletalMeshAsset() || bAttempted) return;
     if (AnchorBone.IsNone()) PrepareDeath(Mesh);
     // The actor's external death clock has just sampled its current source pose.
     if (!bPoseAlreadyEvaluated)
@@ -319,7 +319,7 @@ void UMonsterCorpseRagdollComponent::FreezeAnimatedPose(USkeletalMeshComponent* 
 {
     if (bSimulating || bFrozen || (!GetOwner()->HasAuthority() && Rig != EMonsterCorpseRig::M66 && !bAllowClientPresentation)) return;
     BodyMesh = Mesh;
-    if (!Mesh) return;
+    if (!Mesh || !Mesh->GetSkeletalMeshAsset()) return;
     Mesh->SetForcedLOD(1);
     MonsterRagdollPhysics::ForceEvaluatePose(Mesh);
     if((Rig!=EMonsterCorpseRig::M66&&Rig!=EMonsterCorpseRig::GantryJuggernaut)||!M66CorpseSurface::GroundAnimated(Mesh))
@@ -329,7 +329,7 @@ void UMonsterCorpseRagdollComponent::FreezeAnimatedPose(USkeletalMeshComponent* 
 
 void UMonsterCorpseRagdollComponent::FreezePose(bool bFromPhysics)
 {
-    if (!BodyMesh || bFrozen) return;
+    if (!BodyMesh || !BodyMesh->GetSkeletalMeshAsset() || bFrozen) return;
     if (bFromPhysics) MonsterRagdollPhysics::CapturePose(BodyMesh, FrozenPose);
     else BodyMesh->SnapshotPose(FrozenPose);
     if (!FrozenPose.bIsValid) return;

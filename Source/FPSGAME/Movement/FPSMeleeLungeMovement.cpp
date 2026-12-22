@@ -1,4 +1,5 @@
 #include "FPSCharacterMovementComponent.h"
+#include "EntityBodyContact.h"
 #include "../FPSGAMEPlayerController.h"
 #include "../Monsters/BoundCongregateCaptureComponent.h"
 #include "../FPSGAMECharacter.h"
@@ -58,10 +59,16 @@ void UFPSCharacterMovementComponent::CalcVelocity(float DeltaTime,float Friction
             ApplyVelocityBraking(DeltaTime,0.f,IsFalling()?AirDeceleration:GroundDeceleration);
             Velocity.Z=VerticalSpeed;
             if(Velocity.SizeSquared2D()<=1.f)bMeleeDashMomentum=false;
+            if(CharacterOwner&&CharacterOwner->IsA<AFPSGAMECharacter>()&&GetWorld())
+                if(auto* ContactSub=GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+                    ContactSub->ApplyPlayerApproachBarrier(CharacterOwner,this,DeltaTime);
             return;
         }
     }
     Super::CalcVelocity(DeltaTime,Friction,bFluid,BrakingDeceleration);
+    if(CharacterOwner&&CharacterOwner->IsA<AFPSGAMECharacter>()&&GetWorld())
+        if(auto* ContactSub=GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+            ContactSub->ApplyPlayerApproachBarrier(CharacterOwner,this,DeltaTime);
 }
 
 void UFPSCharacterMovementComponent::StopMovementImmediately()
@@ -81,6 +88,10 @@ FVector UFPSCharacterMovementComponent::ApplyMeleeLungeStep(const FVector& Direc
     const FVector Start=UpdatedComponent->GetComponentLocation();
     const FVector Forward=Direction.GetSafeNormal2D();
     float Remaining=DistanceCM;
+    if(CharacterOwner->IsA<AFPSGAMECharacter>() && GetWorld())
+        if(const auto* ContactSub=GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+            Remaining=ContactSub->ClampPlayerLungeDistance(CharacterOwner,Forward,Remaining,6.f);
+    if(Remaining<=UE_SMALL_NUMBER)return FVector::ZeroVector;
     // A metre-long stride can span a ledge during one slow frame. Check ground
     // support in short swept steps, retaining accepted movement up to the edge.
     while(Remaining>UE_SMALL_NUMBER)
@@ -122,6 +133,8 @@ FVector UFPSCharacterMovementComponent::ApplyShadowStepDashStep(const FVector& D
     const FVector Forward=Direction.GetSafeNormal2D();
     const FVector Start=UpdatedComponent->GetComponentLocation();
     TArray<AActor*,TInlineAllocator<16>> TempIgnored;
+    auto* ContactSub = GetWorld() ? GetWorld()->GetSubsystem<UEntityContactSubsystem>() : nullptr;
+    TArray<FName,TInlineAllocator<16>> LeaseTags;
     if(Capsule && DistanceCM>0.f && !Forward.IsNearlyZero() && GetWorld())
     {
         const float HalfH=Capsule->GetScaledCapsuleHalfHeight();
@@ -143,6 +156,12 @@ FVector UFPSCharacterMovementComponent::ApplyShadowStepDashStep(const FVector& D
                 {
                     Capsule->IgnoreActorWhenMoving(Other,true);
                     TempIgnored.Add(Other);
+                    if(ContactSub)
+                    {
+                        const FName Tag(*FString::Printf(TEXT("ShadowStep_%d"),LeaseTags.Num()));
+                        ContactSub->AcquirePassthroughLease(CharacterOwner,Tag,0.20f,/*bIgnoreAllPawns=*/false,Other);
+                        LeaseTags.Add(Tag);
+                    }
                 }
             }
         }
@@ -154,6 +173,10 @@ FVector UFPSCharacterMovementComponent::ApplyShadowStepDashStep(const FVector& D
         Displaced=ApplyMeleeLungeStep(Forward,DistanceCM);
     }
 
+    if(ContactSub && bFinishDepenetrate)
+        for(const FName& Tag:LeaseTags)ContactSub->ReleasePassthroughLease(CharacterOwner,Tag);
+    if(ContactSub && bFinishDepenetrate)
+        for(const FName& Tag:LeaseTags)ContactSub->ReleasePassthroughLease(CharacterOwner,Tag);
     if(Capsule)
         for(AActor* Ignored:TempIgnored)
             if(IsValid(Ignored))Capsule->IgnoreActorWhenMoving(Ignored,false);
@@ -205,7 +228,9 @@ FVector UFPSCharacterMovementComponent::ApplyShieldChargeStep(const FVector& Dir
     const FQuat Quat=UpdatedComponent->GetComponentQuat();
 
     // Pass through normal/elite pawns while stopping cleanly on Boss/Lord and solid structures (including VillageDefense walls/gates).
+    auto* ContactSub = GetWorld() ? GetWorld()->GetSubsystem<UEntityContactSubsystem>() : nullptr;
     TArray<AActor*,TInlineAllocator<16>> TempIgnored;
+    TArray<FName,TInlineAllocator<16>> LeaseTags;
     if(Capsule && DistanceCM>0.f && !Forward.IsNearlyZero() && GetWorld())
     {
         const float HalfH=Capsule->GetScaledCapsuleHalfHeight();
@@ -228,6 +253,12 @@ FVector UFPSCharacterMovementComponent::ApplyShieldChargeStep(const FVector& Dir
                 {
                     Capsule->IgnoreActorWhenMoving(Other,true);
                     TempIgnored.Add(Other);
+                    if(ContactSub)
+                    {
+                        const FName Tag(*FString::Printf(TEXT("ShieldCharge_%d"),LeaseTags.Num()));
+                        ContactSub->AcquirePassthroughLease(CharacterOwner,Tag,0.20f,/*bIgnoreAllPawns=*/false,Other);
+                        LeaseTags.Add(Tag);
+                    }
                 }
             }
         }
@@ -383,6 +414,8 @@ FVector UFPSCharacterMovementComponent::ApplyShieldChargeStep(const FVector& Dir
         }
     }
 
+    if(ContactSub && bFinishDepenetrate)
+        for(const FName& Tag:LeaseTags)ContactSub->ReleasePassthroughLease(CharacterOwner,Tag);
     if(Capsule)
         for(AActor* Ignored:TempIgnored)
             if(IsValid(Ignored))Capsule->IgnoreActorWhenMoving(Ignored,false);

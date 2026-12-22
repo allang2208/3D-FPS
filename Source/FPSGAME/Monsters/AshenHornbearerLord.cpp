@@ -7,6 +7,8 @@
 #include "MonsterAIController.h"
 #include "MonsterCharacterMovementComponent.h"
 #include "MonsterCombatComponent.h"
+#include "../Movement/EntityBodyContact.h"
+#include "../Movement/PlayerKnockdownComponent.h"
 #include "MonsterCombatTuning.h"
 #include "MonsterCorpsePoseAnimInstance.h"
 #include "MonsterDamageBalance.h"
@@ -14,6 +16,7 @@
 #include "MonsterTargeting.h"
 #include "MonsterToughnessProfiles.h"
 #include "MonsterTraits.h"
+#include "../FPSGAMECharacter.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "../Combat/CombatControlImmunity.h"
 #include "../Combat/CombatFormulaRuntime.h"
@@ -261,13 +264,15 @@ AAshenHornbearerLord::AAshenHornbearerLord(const FObjectInitializer& ObjectIniti
 		}
 	}
 
-	// Align default close melee ranges directly to Miner LongMeleeRange standard (190 * 1.5 = 285 cm base -> 275 trigger / 245 stop / 315 hit)!
+	// Calibrate close melee & kick ranges against the giant stag's 3-node quadruped envelope (+132 front / -126 rear + 42 player = 170-176 cm contact)!
 	const float MinerLongBase = MonsterCombatTuning::AttackDistance(MonsterCombatTuning::LongMeleeRange);
-	StopRange = MinerLongBase - 40.f;
-	MeleeMaxRange = MinerLongBase - 10.f;
-	MeleeHitRadius = MinerLongBase + 30.f;
-	SpinHindKickMaxRange = MinerLongBase + 5.f;
-	SpinHindKickHitRadius = MinerLongBase + 45.f;
+	StopRange = FMath::Max(285.f, MinerLongBase);
+	MeleeMaxRange = FMath::Max(325.f, MinerLongBase + 40.f);
+	MeleeHitRadius = FMath::Max(370.f, MinerLongBase + 85.f);
+	SpinHindKickMaxRange = FMath::Max(345.f, MinerLongBase + 60.f);
+	SpinHindKickHitRadius = FMath::Max(400.f, MinerLongBase + 115.f);
+	ChargeTriggerImpactRange = 265.f;
+	ChargeGoreRadius = 385.f;
 
 	Tags.AddUnique(TEXT("Enemy"));
 	Tags.AddUnique(TEXT("Lord"));
@@ -838,18 +843,18 @@ void AAshenHornbearerLord::SetMonsterTarget(APawn* NewTarget)
 
 float AAshenHornbearerLord::GetMonsterStopRange() const
 {
-	// Exact Miner & GantryWinchJuggernaut dynamic stopping contract:
-	//   - LOS blocked by pillar/cover: shrink to 130 cm (> capsule sum 96 cm) so AI sidesteps cleanly around cover!
-	//   - Close attack ready (Melee or HindKick): Base(285) - 40 = 245 cm (strictly inside 275 cm trigger!)
-	//   - Brief close-attack cooldown: Base(285) - 55 = 230 cm (keeps tight pressure so player cannot passively kite!)
-	constexpr float BlockedStopCm = 130.f;
+	// Envelope-aware dynamic stopping contract (Forebody +132 + Player 42 = 174 cm flush contact):
+	//   - LOS blocked by pillar/cover: 188 cm (> 174 cm envelope contact!) so AI sidesteps cleanly without grinding!
+	//   - Close attack ready (Melee or HindKick): 285 cm (strictly inside 325/345 cm triggers!)
+	//   - Brief close-attack cooldown: 265 cm (keeps intense boss pressure while preserving readable hoof/antler framing!)
+	constexpr float BlockedStopCm = 188.f;
 	if (APawn* TargetPawn = TrackedTarget.Get(); IsValid(TargetPawn) && !HasUnobstructedCombatSight(TargetPawn))
 	{
 		return BlockedStopCm;
 	}
-	const float BaseDist = FMath::Max(MeleeMaxRange + 10.f, MonsterCombatTuning::AttackDistance(MonsterCombatTuning::LongMeleeRange));
+	const float BaseDist = FMath::Max(MeleeMaxRange, 325.f);
 	const bool bCloseReady = (CloseAttackCadenceLeft <= 0.f) && (MeleeCooldownLeft <= 0.f || SpinHindKickCooldownLeft <= 0.f);
-	return FMath::Max(BlockedStopCm, bCloseReady ? (BaseDist - 40.f) : (BaseDist - 55.f));
+	return FMath::Max(BlockedStopCm, bCloseReady ? (BaseDist - 40.f) : (BaseDist - 60.f));
 }
 
 float AAshenHornbearerLord::GetMonsterStopHoldGrace() const
@@ -876,7 +881,7 @@ bool AAshenHornbearerLord::CanMeleeTarget(APawn* Candidate) const
 	const UCharacterMovementComponent* Move = GetCharacterMovement();
 	if (!Move || !Move->IsMovingOnGround()) return false;
 
-	const float TriggerDist = FMath::Min(MeleeMaxRange, MonsterCombatTuning::AttackDistance(MonsterCombatTuning::LongMeleeRange) - 10.f);
+	const float TriggerDist = FMath::Max(MeleeMaxRange, 325.f);
 	if (IceWallCombat::BlockingWall(this, Candidate, TriggerDist, 0.35f))
 	{
 		return true;
@@ -888,11 +893,11 @@ bool AAshenHornbearerLord::CanMeleeTarget(APawn* Candidate) const
 	if (DistSq2D > FMath::Square(TriggerDist)) return false;
 	if (FMath::Abs(TargetLoc.Z - SelfLoc.Z) > GetMonsterVerticalTolerance()) return false;
 
-	// Prevent blind rear-facing melee whiffs (when SpinHindKick is on CD, let FaceMonsterCombatTarget pivot first!)
-	if (DistSq2D > FMath::Square(115.f))
+	// Prevent blind rear-facing melee whiffs (envelope-aware point-blank threshold ~205 cm; beyond that let pivot/SpinHindKick handle rear!)
+	if (DistSq2D > FMath::Square(205.f))
 	{
 		const FVector ToTarget2D = (TargetLoc - SelfLoc).GetSafeNormal2D();
-		if (!ToTarget2D.IsNearlyZero() && FVector::DotProduct(GetActorForwardVector().GetSafeNormal2D(), ToTarget2D) < 0.40f)
+		if (!ToTarget2D.IsNearlyZero() && FVector::DotProduct(GetActorForwardVector().GetSafeNormal2D(), ToTarget2D) < 0.32f)
 		{
 			return false;
 		}
@@ -1269,11 +1274,12 @@ void AAshenHornbearerLord::ExecuteChargeGoreHit()
 
 	const FVector SelfLoc = GetActorLocation();
 	const FVector Fwd = GetActorForwardVector().GetSafeNormal2D();
-	// Miner-Standard Effective Reach: center-to-center <= ChargeGoreRadius (315 cm) along the frontal antler sweep!
-	const float EffectiveGoreReach = FMath::Clamp(ChargeGoreRadius, 240.f, 350.f);
+	// Envelope-aware frontal antler gore reach (Forebody +132 + Player 42 = 174 cm contact -> ~210 cm antler sweep beyond chest!)
+	const UEntityContactSubsystem* ContactSub = World->GetSubsystem<UEntityContactSubsystem>();
+	const float BaseGoreReach = FMath::Clamp(ChargeGoreRadius, 320.f, 430.f);
 
 	TArray<APawn*> Opponents;
-	MonsterTargeting::GatherAreaOpponents(World, SelfLoc, EffectiveGoreReach + 65.f, Opponents);
+	MonsterTargeting::GatherAreaOpponents(World, SelfLoc, BaseGoreReach + 85.f, Opponents);
 
 	const float RawDmg = MonsterDamageBalance::Limit(PhysicalAttack * ChargeDamageMultiplier, 95.f);
 	for (APawn* Victim : Opponents)
@@ -1288,11 +1294,16 @@ void AAshenHornbearerLord::ExecuteChargeGoreHit()
 		if (FMath::Abs(ToV.Z) > GetMonsterVerticalTolerance() + 20.f) continue;
 
 		const float CenterDist2D = float(FVector::Dist2D(SelfLoc, BodyLoc));
+		const float EffectiveGoreReach = ContactSub
+			? ContactSub->ComputeEnvelopeAwareHitReach(this, Victim, BaseGoreReach, 200.f)
+			: BaseGoreReach;
 		if (CenterDist2D > EffectiveGoreReach) continue;
 
-		const float SurfaceDist2D = FMath::Max(0.f, CenterDist2D - BodyRadius);
+		const float EnvelopeGap = ContactSub
+			? ContactSub->ComputeEnvelopeSurfaceGap(this, Victim)
+			: FMath::Max(0.f, CenterDist2D - BodyRadius - 120.f);
 		const FVector Dir2D = FVector(ToV.X, ToV.Y, 0.f).GetSafeNormal();
-		if (SurfaceDist2D > 75.f && !Dir2D.IsNearlyZero() && FVector::DotProduct(Fwd, Dir2D) < 0.20f)
+		if (EnvelopeGap > 75.f && !Dir2D.IsNearlyZero() && FVector::DotProduct(Fwd, Dir2D) < 0.15f)
 		{
 			// Behind the stag's shoulders — outside frontal antler gore arc
 			continue;
@@ -1356,22 +1367,23 @@ void AAshenHornbearerLord::ExecuteMeleeStompHit(bool bSecondStrike)
 
 	const FVector SelfLoc = GetActorLocation();
 	const FVector Fwd = GetActorForwardVector().GetSafeNormal2D();
-	// Exact Miner LongMelee Standard: EffectiveReach = Base (285) + Grace (30) = 315 cm center-to-center (ZERO 4m phantom hits!)
-	const float EffectiveReach = FMath::Min(MeleeHitRadius, MonsterCombatTuning::AttackDistance(MonsterCombatTuning::LongMeleeRange) + 30.f);
+	// Envelope-aware front double-stomp reach (Forebody +132 + Player 42 = 174 cm contact -> ~195 cm hoof slam beyond chest!)
+	const UEntityContactSubsystem* ContactSub = World->GetSubsystem<UEntityContactSubsystem>();
+	const float BaseReach = FMath::Max(MeleeHitRadius, 370.f);
 	const float DmgMul = bSecondStrike ? MeleeHit2DamageMultiplier : MeleeHit1DamageMultiplier;
 	const float RawDmg = MonsterDamageBalance::Limit(PhysicalAttack * DmgMul, bSecondStrike ? 70.f : 52.f);
 
 	// Smash blocking player Ice Walls directly in front of the hooves (exact Miner parity!)
 	if (APawn* Primary = MeleeTarget.IsValid() ? MeleeTarget.Get() : TrackedTarget.Get(); IsValid(Primary))
 	{
-		if (IceWallCombat::ApplyMelee(this, Primary, EffectiveReach, RawDmg, bSecondStrike ? 0.50f : 0.35f))
+		if (IceWallCombat::ApplyMelee(this, Primary, BaseReach, RawDmg, bSecondStrike ? 0.50f : 0.35f))
 		{
 			return;
 		}
 	}
 
 	TArray<APawn*> Opponents;
-	MonsterTargeting::GatherAreaOpponents(World, SelfLoc, EffectiveReach + 60.f, Opponents);
+	MonsterTargeting::GatherAreaOpponents(World, SelfLoc, BaseReach + 85.f, Opponents);
 
 	for (APawn* Victim : Opponents)
 	{
@@ -1385,11 +1397,16 @@ void AAshenHornbearerLord::ExecuteMeleeStompHit(bool bSecondStrike)
 		if (FMath::Abs(ToV.Z) > GetMonsterVerticalTolerance()) continue;
 
 		const float CenterDist2D = float(FVector::Dist2D(SelfLoc, BodyLoc));
+		const float EffectiveReach = ContactSub
+			? ContactSub->ComputeEnvelopeAwareHitReach(this, Victim, BaseReach, 190.f)
+			: BaseReach;
 		if (CenterDist2D > EffectiveReach) continue;
 
-		const float SurfaceDist2D = FMath::Max(0.f, CenterDist2D - BodyRadius);
+		const float EnvelopeGap = ContactSub
+			? ContactSub->ComputeEnvelopeSurfaceGap(this, Victim)
+			: FMath::Max(0.f, CenterDist2D - BodyRadius - 120.f);
 		const FVector Dir2D = FVector(ToV.X, ToV.Y, 0.f).GetSafeNormal();
-		if (SurfaceDist2D > 75.f && !Dir2D.IsNearlyZero() && FVector::DotProduct(Fwd, Dir2D) < 0.28f)
+		if (EnvelopeGap > 65.f && !Dir2D.IsNearlyZero() && FVector::DotProduct(Fwd, Dir2D) < 0.22f)
 		{
 			continue;
 		}
@@ -1494,21 +1511,25 @@ void AAshenHornbearerLord::ExecuteSpinHindKickHit()
 
 	const FVector SelfLoc = GetActorLocation();
 	const FVector Fwd = GetActorForwardVector().GetSafeNormal2D();
-	// Miner-Standard Hind-Leg Kick Reach: center-to-center <= SpinHindKickHitRadius (330 cm; eliminates old 489 cm phantom hits!)
-	const float EffectiveKickReach = FMath::Clamp(SpinHindKickHitRadius, 260.f, 345.f);
+	// Envelope-Aware 180° Spin Hind-Leg Kick Reach:
+	// Giant stag hindbody edge sits 126 cm behind center + 42 cm player = 168 cm contact!
+	// Guarantee >= 215 cm hoof-kick reach past the actual body envelope edge (~395-400 cm center-to-center),
+	// 360° body-spin contact within 85 cm of the envelope, and a wide 220° hoof-kick cone (Dot >= -0.35) beyond!
+	const UEntityContactSubsystem* ContactSub = World->GetSubsystem<UEntityContactSubsystem>();
+	const float BaseKickReach = FMath::Clamp(SpinHindKickHitRadius, 340.f, 435.f);
 	const float RawDmg = MonsterDamageBalance::Limit(PhysicalAttack * SpinHindKickDamageMultiplier, 78.f);
 
 	// Smash any player Ice Wall raised directly in the hind-kick sweep!
 	if (APawn* Primary = SpinHindKickTarget.IsValid() ? SpinHindKickTarget.Get() : TrackedTarget.Get(); IsValid(Primary))
 	{
-		if (IceWallCombat::ApplyMelee(this, Primary, EffectiveKickReach, RawDmg, 0.25f))
+		if (IceWallCombat::ApplyMelee(this, Primary, BaseKickReach, RawDmg, 0.25f))
 		{
 			return;
 		}
 	}
 
 	TArray<APawn*> Opponents;
-	MonsterTargeting::GatherAreaOpponents(World, SelfLoc, EffectiveKickReach + 60.f, Opponents);
+	MonsterTargeting::GatherAreaOpponents(World, SelfLoc, BaseKickReach + 85.f, Opponents);
 
 	for (APawn* Victim : Opponents)
 	{
@@ -1522,11 +1543,16 @@ void AAshenHornbearerLord::ExecuteSpinHindKickHit()
 		if (FMath::Abs(ToV.Z) > GetMonsterVerticalTolerance() + 15.f) continue;
 
 		const float CenterDist2D = float(FVector::Dist2D(SelfLoc, BodyLoc));
+		const float EffectiveKickReach = ContactSub
+			? ContactSub->ComputeEnvelopeAwareHitReach(this, Victim, BaseKickReach, 215.f)
+			: BaseKickReach;
 		if (CenterDist2D > EffectiveKickReach) continue;
 
-		const float SurfaceDist2D = FMath::Max(0.f, CenterDist2D - BodyRadius);
+		const float EnvelopeGap = ContactSub
+			? ContactSub->ComputeEnvelopeSurfaceGap(this, Victim)
+			: FMath::Max(0.f, CenterDist2D - BodyRadius - 126.f);
 		const FVector Dir2D = FVector(ToV.X, ToV.Y, 0.f).GetSafeNormal();
-		if (SurfaceDist2D > 75.f && !Dir2D.IsNearlyZero() && FVector::DotProduct(Fwd, Dir2D) < 0.0f)
+		if (EnvelopeGap > 85.f && !Dir2D.IsNearlyZero() && FVector::DotProduct(Fwd, Dir2D) < -0.35f)
 		{
 			continue;
 		}
@@ -1597,6 +1623,18 @@ void AAshenHornbearerLord::ExecuteSpinHindKickHit()
 					const float LaunchH = FMath::Clamp(0.5f * (Lo + Hi), 500.f, 1450.f);
 					VictimChar->LaunchCharacter(PushDir * LaunchH + FVector(0.f, 0.f, LaunchZ), true, true);
 
+					// Cinematic airborne buck-off -> back-slam -> 1P/3P stand-up knockdown on SpinHindKick impact!
+					if (AFPSGAMECharacter* VictimPlayer = Cast<AFPSGAMECharacter>(VictimChar))
+					{
+						if (UPlayerKnockdownComponent* Knockdown = UPlayerKnockdownComponent::GetOrCreate(VictimPlayer))
+						{
+							if (!Knockdown->BeginBuckOff(PushDir, /*bAutoCommitLandingOnAuthority=*/true))
+							{
+								Knockdown->Apply();
+							}
+						}
+					}
+
 					if (UFPSPlayerBodyComponent* PlayerBodyComp = VictimChar->FindComponentByClass<UFPSPlayerBodyComponent>())
 					{
 						PlayerBodyComp->RecordKnockback(PushDir, TargetDistCm, AirTime);
@@ -1604,7 +1642,10 @@ void AAshenHornbearerLord::ExecuteSpinHindKickHit()
 				}
 				else if (UMonsterCombatComponent* VictimCombat = Victim->FindComponentByClass<UMonsterCombatComponent>())
 				{
-					VictimCombat->ReceiveDirectedKnockback(this, PushDir, SpinHindKickKnockbackDistance);
+					if (!VictimCombat->ReceiveKnockdown(this, PushDir * 680.f + FVector(0.f, 0.f, 340.f), 1.4f))
+					{
+						VictimCombat->ReceiveDirectedKnockback(this, PushDir, SpinHindKickKnockbackDistance);
+					}
 				}
 			}
 		}
@@ -2440,6 +2481,10 @@ void AAshenHornbearerLord::StartDeathPresentation()
 	if (UCapsuleComponent* Cap = GetCapsuleComponent())
 	{
 		Cap->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
+	if (UEntityContactSubsystem* ContactSub = GetWorld() ? GetWorld()->GetSubsystem<UEntityContactSubsystem>() : nullptr)
+	{
+		ContactSub->UnregisterEntity(this);
 	}
 
 	// Dedicated server runs ZERO corpse physics, anims, or fire VFX!

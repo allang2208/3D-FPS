@@ -9,6 +9,7 @@
 #include "SymbioticHeartAnimInstance.h"
 #include "SymbioticHeartGrabComponent.h"
 #include "../FPSGAMECharacter.h"
+#include "../Movement/EntityBodyContact.h"
 #include "../Combat/CombatFormulaRuntime.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "../Development/DevelopmentTuningSubsystem.h"
@@ -916,12 +917,19 @@ void ASymbioticHeartBoss::ExecuteKickImpactAuthority()
 		const FVector CandLoc = Candidate->GetActorLocation();
 		const float Dist2D = FVector::Dist2D(BossLoc, CandLoc);
 		const float DistZ = FMath::Abs(BossLoc.Z - CandLoc.Z);
-		if (Dist2D > KickHitRangeCm || DistZ > 165.f || !HasMeleeSight(Candidate))
+		float EffectiveKickRange = KickHitRangeCm;
+		float EnvelopeGap = Dist2D;
+		if (const auto* ContactSub = World->GetSubsystem<UEntityContactSubsystem>())
+		{
+			EffectiveKickRange = ContactSub->ComputeEnvelopeAwareHitReach(this, Candidate, KickHitRangeCm, 145.f);
+			EnvelopeGap = ContactSub->ComputeEnvelopeSurfaceGap(this, Candidate);
+		}
+		if (Dist2D > EffectiveKickRange || DistZ > 165.f || !HasMeleeSight(Candidate))
 		{
 			return;
 		}
 		const FVector ToCand = (CandLoc - BossLoc).GetSafeNormal2D();
-		if (FVector::DotProduct(BossFwd, ToCand) < 0.42f)
+		if (EnvelopeGap > 55.f && FVector::DotProduct(BossFwd, ToCand) < 0.42f)
 		{
 			return;
 		}

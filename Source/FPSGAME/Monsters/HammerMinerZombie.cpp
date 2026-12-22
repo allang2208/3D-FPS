@@ -3,6 +3,7 @@
 #include "MonsterCombatTuning.h"
 #include "MonsterTargeting.h"
 #include "SecurityHatComponent.h"
+#include "../Movement/EntityBodyContact.h"
 #include "../WorldGeneration/VillageDefenseCombat.h"
 #include "Animation/AnimSequence.h"
 #include "Components/StaticMeshComponent.h"
@@ -368,8 +369,19 @@ void AHammerMinerZombie::SetAttackAnimationTime(float Seconds)
             }
             if (bHasRoom && !StepDir.IsNearlyZero())
             {
-                FHitResult SweepHit;
-                AddActorWorldOffset(StepDir * StepDelta, true, &SweepHit);
+                float ClampedStep = StepDelta;
+                if (IsValid(Victim) && GetWorld())
+                {
+                    if (const auto* ContactSub = GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+                    {
+                        ClampedStep = ContactSub->ClampMeleeLungeDelta(this, Victim, StepDir, StepDelta, 14.f);
+                    }
+                }
+                if (ClampedStep > 0.1f)
+                {
+                    FHitResult SweepHit;
+                    AddActorWorldOffset(StepDir * ClampedStep, true, &SweepHit);
+                }
             }
             ActiveLungeAppliedCM = DesiredLunge;
         }

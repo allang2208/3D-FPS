@@ -2,6 +2,7 @@
 #include "MonsterTargeting.h"
 #include "QuadrupedAnimationTemplate.h"
 #include "FPSCombatHealthComponent.h"
+#include "../Movement/EntityBodyContact.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -133,7 +134,7 @@ void AWolfMonster::TrackHuntingWindup(float PreviousSeconds)
 {
     if (!Target.IsValid()) return;
     const bool Pouncing = State == EWolfState::Pounce;
-    const auto* Definition = AnimationSet ? AnimationSet->FindAction(Pouncing ? TEXT("AttackPounce") : TEXT("AttackBite")) : nullptr;
+    const auto* Definition = AnimationSet ? AnimationSet->FindAction(Pouncing ? TEXT("AttackPounce") : ResolveMeleeActionName()) : nullptr;
     if (!Definition) return;
     const float LockTime = Pouncing ? PounceWindup+PounceTravelStart : BiteWindup+Definition->ContactStartSeconds;
     const float TurnSeconds = FMath::Max(0.f, FMath::Min(StateSeconds, LockTime)-PreviousSeconds);
@@ -146,13 +147,25 @@ void AWolfMonster::TrackHuntingWindup(float PreviousSeconds)
 
 bool AWolfMonster::HuntingContact(const APawn* Victim, bool bPounce) const
 {
-    const float Reach = bPounce ? PounceContactReach : BiteTriggerRange+BiteContactSlack;
+    float Reach = bPounce ? PounceContactReach : BiteTriggerRange+BiteContactSlack;
+    float EnvelopeGap = FLT_MAX;
+    if (const auto* ContactSub = GetWorld() ? GetWorld()->GetSubsystem<UEntityContactSubsystem>() : nullptr)
+    {
+        float MonsterExt = 0.f, TargetR = 0.f;
+        EnvelopeGap = ContactSub->ComputeEnvelopeSurfaceGap(this, Victim, &MonsterExt, &TargetR);
+        // Ensure canine bites/pounces ALWAYS connect cleanly across their multi-node body envelope
+        // (CanBiteFrom adds TargetR internally, so Reach is center-to-target-surface distance!).
+        const float MinReach = MonsterExt + (bPounce ? 110.f : 95.f);
+        Reach = FMath::Max(Reach, MinReach);
+    }
     if (!CanBiteFrom(Victim, GetActorLocation(), Reach)) return false;
+    // Point-blank contact against the wolf's snout/chest envelope bypasses narrow cone edge misses.
+    if (EnvelopeGap <= 42.f) return true;
     float Radius, HalfHeight;
     MonsterTargeting::ContactBody(Victim)->GetSimpleCollisionCylinder(Radius, HalfHeight);
     const FVector Offset = MonsterTargeting::ContactBody(Victim)->GetActorLocation()-GetActorLocation();
     const FVector Planar(Offset.X, Offset.Y, 0);
-    const float HalfAngle = FMath::Clamp(bPounce ? PounceContactAngle : BiteContactAngle, 1.f, 180.f)*.5f;
+    const float HalfAngle = FMath::Clamp(bPounce ? PounceContactAngle : ActiveMeleeContactAngle(), 1.f, 180.f)*.5f;
     const FVector Forward = AttackDirection.GetSafeNormal2D();
     if (Planar.IsNearlyZero(1.f) || FVector::DotProduct(Forward, Planar.GetSafeNormal()) >= FMath::Cos(FMath::DegreesToRadians(HalfAngle)))
         return true;

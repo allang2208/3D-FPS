@@ -7,6 +7,7 @@
 #include "MonsterDamageBalance.h"
 #include "MonsterTargeting.h"
 #include "../Combat/CombatStatusFormula.h"
+#include "../Movement/EntityBodyContact.h"
 #include "../Skills/EnemyAttackDamage.h"
 #include "../Skills/FPSIceWall.h"
 #include "../Skills/IceWallCombat.h"
@@ -675,7 +676,7 @@ float ACandleHuskMonster::GetMonsterStopRange() const
 	// Match AMinerZombie::MinerCombatStoppingRange(): 245 cm (Base 285 - 40), tightening to 95 cm around corners when sight is occluded!
 	if (const APawn* CurTarget = GetMonsterTarget(); IsValid(CurTarget) && !HasPolearmMeleeSight(CurTarget))
 	{
-		return 95.f;
+		return 120.f;
 	}
 	return FMath::Max(160.f, GetMinerStandardBaseReachCM() - 40.f);
 }
@@ -1076,10 +1077,18 @@ void ACandleHuskMonster::EvaluatePolearmArcHit(
 		if (FMath::Abs(Delta.Z) > PolearmVerticalToleranceCM) continue;
 
 		const float SurfaceDist2D = GetSurfaceDist2D(Victim);
-		if (SurfaceDist2D > EffectiveReachCM) continue;
+		float EnvelopeGap = SurfaceDist2D;
+		float EffectiveSweepReach = EffectiveReachCM;
+		if (const auto* ContactSub = World->GetSubsystem<UEntityContactSubsystem>())
+		{
+			float MonsterExt = 0.f, TargetR = 0.f;
+			EnvelopeGap = ContactSub->ComputeEnvelopeSurfaceGap(this, Victim, &MonsterExt, &TargetR);
+			EffectiveSweepReach = FMath::Max(EffectiveReachCM, MonsterExt + 135.f);
+		}
+		if (SurfaceDist2D > EffectiveSweepReach) continue;
 
 		const FVector Dir2D = Delta.GetSafeNormal2D(UE_SMALL_NUMBER, Forward2D);
-		if (SurfaceDist2D > 55.f && FVector::DotProduct(Forward2D, Dir2D) < CosLimit) continue;
+		if (EnvelopeGap > 55.f && FVector::DotProduct(Forward2D, Dir2D) < CosLimit) continue;
 		if (!HasPolearmMeleeSight(Victim)) continue;
 
 		HitActors.Add(Victim);

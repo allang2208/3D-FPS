@@ -46,6 +46,7 @@ public:
     void ServerRecordAction(EFPSBodyAction Action, FName Variant, float Duration);
     void RecordAcceptedHit(AActor* Attacker,float Damage,float MaxHealth);
     void RecordKnockback(const FVector& Direction,float Distance,float Duration);
+    uint32 GetKnockbackSerial() const { return Reactions.PushSerial; }
     UFUNCTION(BlueprintPure, Category="Player Body") class USkeletalMeshComponent* GetBodyMesh() const;
     /** Owner-only display of the shared world body and its exact pose. */
     class USkeletalMeshComponent* GetFirstPersonLowerBodyMesh() const { return FirstPersonLowerBody.Get(); }

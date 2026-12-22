@@ -11,6 +11,7 @@
 #include "FatZombie.h"
 #include "FatZombieAnimInstance.h"
 #include "ForemanZombie.h"
+#include "ForestWolfMonster.h"
 #include "FreshlyCorruptedResearcher.h"
 #include "GantryWinchJuggernautBoss.h"
 #include "HammerMinerZombie.h"
@@ -19,8 +20,11 @@
 #include "LanternHuskMonster.h"
 #include "LanternMinerZombie.h"
 #include "MagicCrystalConstructBoss.h"
+#include "M14SoftBodyDeath.h"
 #include "MinerZombie.h"
+#include "MonsterCorpseMeshComponent.h"
 #include "MonsterCorpsePoseAnimInstance.h"
+#include "MonsterCorpseRagdollComponent.h"
 #include "MonsterRagdollPhysics.h"
 #include "Mutant3.h"
 #include "NurseZombie.h"
@@ -81,8 +85,10 @@ FBoneProbe ResolveProbe(const USkeletalMeshComponent* M)
             : ((M->GetBoneIndex(TEXT("spine_03")) != INDEX_NONE) ? FName(TEXT("spine_03"))
             : ((M->GetBoneIndex(TEXT("spine_02")) != INDEX_NONE) ? FName(TEXT("spine_02")) : FName(TEXT("spine_01"))));
         const FName Head = (M->GetBoneIndex(TEXT("head")) != INDEX_NONE) ? FName(TEXT("head")) : SpineTop;
-        const FName FootL = (M->GetBoneIndex(TEXT("foot_l")) != INDEX_NONE) ? FName(TEXT("foot_l")) : FName(TEXT("pelvis"));
-        const FName FootR = (M->GetBoneIndex(TEXT("foot_r")) != INDEX_NONE) ? FName(TEXT("foot_r")) : FootL;
+        const FName FootL = (M->GetBoneIndex(TEXT("foot_l")) != INDEX_NONE) ? FName(TEXT("foot_l"))
+            : ((M->GetBoneIndex(TEXT("rear_toe_l")) != INDEX_NONE) ? FName(TEXT("rear_toe_l")) : FName(TEXT("pelvis")));
+        const FName FootR = (M->GetBoneIndex(TEXT("foot_r")) != INDEX_NONE) ? FName(TEXT("foot_r"))
+            : ((M->GetBoneIndex(TEXT("rear_toe_r")) != INDEX_NONE) ? FName(TEXT("rear_toe_r")) : FootL);
         const FName HandR = (M->GetBoneIndex(TEXT("hand_r")) != INDEX_NONE) ? FName(TEXT("hand_r")) : SpineTop;
         return { TEXT("pelvis"), SpineTop, Head, FootL, FootR, HandR };
     }
@@ -396,48 +402,91 @@ FString RunD3D12RagdollShowcase(const FRagdollShowcaseSpec& Spec, const FString&
     const FBoneProbe P = ResolveProbe(M);
     const bool bLarge = Spec.MonsterClass == AForemanZombie::StaticClass() || Spec.MonsterClass == ASupportBeamBrute::StaticClass();
     const bool bTallHusk = Spec.MonsterClass && Spec.MonsterClass->IsChildOf<ALanternHuskMonster>();
-    const float CamDist = bLarge ? 320.f : (bTallHusk ? 280.f : 235.f);
+    const bool bForestWolf = Spec.MonsterClass && Spec.MonsterClass->IsChildOf<AForestWolfMonster>();
+    const float CamDist = bLarge ? 320.f : (bTallHusk ? 280.f : (bForestWolf ? 215.f : 235.f));
 
     TArray<float> CaptureOffsets;
-    if (Spec.bFullSequence) CaptureOffsets = { 0.02f, 0.25f, 0.55f, 1.05f };
+    if (bForestWolf) CaptureOffsets = { 0.02f, 0.35f, 0.85f, 1.50f };
+    else if (Spec.bFullSequence) CaptureOffsets = { 0.02f, 0.25f, 0.55f, 1.05f };
     else CaptureOffsets = { 0.30f, 0.75f };
     TArray<bool> CapturedOffset;
     CapturedOffset.Init(false, CaptureOffsets.Num());
+    bool bCapturedLeadA = false, bCapturedLeadB = false;
 
-    bool bEverSim = false, bEverFroze = false, bPrevSim = false;
+    bool bEverSim = false, bEverFroze = false, bPrevSim = false, bUsedSoftBody = false;
     float SimStartSec = -1.f, FreezeTimeSec = -1.f, MaxFreezeJumpCM = 0.f, MaxSpinePeakDeg = 0.f, MaxStretchPeakCM = 0.f;
+    float SoftBoundsMinZ = 999.f, SoftBoundsMaxZ = -999.f;
     FVector PrevPelvis = FVector::ZeroVector, PrevHead = FVector::ZeroVector;
     int32 PostFreezeFrames = 0;
 
-    for (int32 F = 1; F <= 540; ++F)
+    for (int32 F = 1; F <= 660; ++F)
     {
         ++GFrameCounter;
         World->Tick(LEVELTICK_All, Dt);
         if (!IsValid(Mob) || !IsValid(M)) break;
 
+        const float ElapsedSec = F * Dt;
+        UM14SoftBodyDeathComponent* SoftComp = Mob->FindComponentByClass<UM14SoftBodyDeathComponent>();
+        UMonsterCorpsePoseableMeshComponent* SoftDisp = SoftComp ? SoftComp->GetDisplayMesh() : nullptr;
+
+        // Capture ForestWolf rhythmic lead-in beats (0.32s pain gasp, 0.84s gravity crash) before M14SoftBodyDeath takeover!
+        if (bForestWolf && (!SoftComp || !SoftComp->IsActive()))
+        {
+            const FVector LivePel = M->GetSocketLocation(P.Pelvis);
+            if (!bCapturedLeadA && ElapsedSec >= 0.32f)
+            {
+                bCapturedLeadA = true;
+                const FVector Focus(LivePel.X + 8.f, LivePel.Y, 44.f);
+                CaptureRagdollFrame(Cam, Focus + FVector(CamDist * 0.55f, CamDist * 0.88f, CamDist * 0.38f), Focus, 42.f,
+                    OutDir / FString::Printf(TEXT("%s_Lead_032.png"), Spec.Name));
+            }
+            if (!bCapturedLeadB && ElapsedSec >= 0.84f)
+            {
+                bCapturedLeadB = true;
+                const FVector Focus(LivePel.X + 8.f, LivePel.Y - 12.f, 28.f);
+                CaptureRagdollFrame(Cam, Focus + FVector(CamDist * 0.55f, CamDist * 0.88f, CamDist * 0.38f), Focus, 42.f,
+                    OutDir / FString::Printf(TEXT("%s_Lead_084.png"), Spec.Name));
+            }
+        }
+
         int32 SimBodies = 0;
         for (const FBodyInstance* B : M->Bodies)
             if (B && B->IsValidBodyInstance() && B->IsInstanceSimulatingPhysics()) ++SimBodies;
-        const bool bNowSim = SimBodies > 0;
-        if (bNowSim && !bEverSim) { bEverSim = true; SimStartSec = F * Dt; }
+        const bool bSoftActive = SoftComp && SoftComp->IsActive();
+        if (bSoftActive) bUsedSoftBody = true;
+        const bool bNowSim = bSoftActive ? (!SoftComp->IsSettled()) : (SimBodies > 0);
+        if (bNowSim && !bEverSim) { bEverSim = true; SimStartSec = ElapsedSec; }
 
-        const FVector PelvisLoc = bNowSim ? MonsterRagdollPhysics::BoneWorldTransform(M, P.Pelvis).GetLocation() : M->GetSocketLocation(P.Pelvis);
-        const FVector HeadLoc   = bNowSim ? MonsterRagdollPhysics::BoneWorldTransform(M, P.Head).GetLocation()   : M->GetSocketLocation(P.Head);
+        FVector PelvisLoc = bNowSim && !bSoftActive ? MonsterRagdollPhysics::BoneWorldTransform(M, P.Pelvis).GetLocation() : M->GetSocketLocation(P.Pelvis);
+        FVector HeadLoc   = bNowSim && !bSoftActive ? MonsterRagdollPhysics::BoneWorldTransform(M, P.Head).GetLocation()   : M->GetSocketLocation(P.Head);
+        if (bSoftActive && SoftDisp)
+        {
+            const FBoxSphereBounds SB = SoftDisp->Bounds;
+            PelvisLoc = SB.Origin;
+            HeadLoc = FVector(SB.Origin.X + SB.BoxExtent.X * 0.5f, SB.Origin.Y, SB.Origin.Z);
+            SoftBoundsMinZ = float(SB.Origin.Z - SB.BoxExtent.Z);
+            SoftBoundsMaxZ = float(SB.Origin.Z + SB.BoxExtent.Z);
+        }
 
         if (bNowSim)
         {
-            const FAnatomicalMetrics AM = MeasureAnatomicalMetrics(M);
-            MaxSpinePeakDeg = FMath::Max(MaxSpinePeakDeg, AM.SpineBendDeg);
-            MaxStretchPeakCM = FMath::Max(MaxStretchPeakCM, AM.MaxJointStretchCM);
+            if (!bSoftActive)
+            {
+                const FAnatomicalMetrics AM = MeasureAnatomicalMetrics(M);
+                MaxSpinePeakDeg = FMath::Max(MaxSpinePeakDeg, AM.SpineBendDeg);
+                MaxStretchPeakCM = FMath::Max(MaxStretchPeakCM, AM.MaxJointStretchCM);
+            }
 
-            const float SinceSim = (F * Dt) - SimStartSec;
+            const float SinceSim = ElapsedSec - SimStartSec;
             for (int32 idx = 0; idx < CaptureOffsets.Num(); ++idx)
             {
                 if (!CapturedOffset[idx] && SinceSim >= CaptureOffsets[idx])
                 {
                     CapturedOffset[idx] = true;
-                    const FVector Focus = FVector(PelvisLoc.X, PelvisLoc.Y, FMath::Max(32.0, PelvisLoc.Z * 0.65 + 18.0));
-                    const FVector Eye = Focus + FVector(CamDist * 0.45f, CamDist * 0.92f, CamDist * 0.48f);
+                    const FVector Focus = bSoftActive
+                        ? FVector(PelvisLoc.X, PelvisLoc.Y, FMath::Max(18.0, PelvisLoc.Z))
+                        : FVector(PelvisLoc.X, PelvisLoc.Y, FMath::Max(32.0, PelvisLoc.Z * 0.65 + 18.0));
+                    const FVector Eye = Focus + FVector(CamDist * 0.52f, CamDist * 0.90f, CamDist * 0.42f);
                     const FString PngPath = OutDir / FString::Printf(TEXT("%s_t%03d.png"), Spec.Name, FMath::RoundToInt(CaptureOffsets[idx] * 100.f));
                     CaptureRagdollFrame(Cam, Eye, Focus, 42.f, PngPath);
                 }
@@ -447,18 +496,26 @@ FString RunD3D12RagdollShowcase(const FRagdollShowcaseSpec& Spec, const FString&
         if (bPrevSim && !bNowSim)
         {
             bEverFroze = true;
-            FreezeTimeSec = F * Dt;
+            FreezeTimeSec = ElapsedSec;
             MaxFreezeJumpCM = FMath::Max(float(FMath::Abs(PelvisLoc.Z - PrevPelvis.Z)), float(FMath::Abs(HeadLoc.Z - PrevHead.Z)));
         }
         PrevPelvis = PelvisLoc; PrevHead = HeadLoc; bPrevSim = bNowSim;
 
         if (bEverFroze && ++PostFreezeFrames == 20)
         {
-            const FVector Center = (M->GetSocketLocation(P.Pelvis) + M->GetSocketLocation(P.SpineTop) + M->GetSocketLocation(P.Head)) / 3.0;
-            const FVector FocusSide = FVector(Center.X, Center.Y, 18.0);
+            const FVector Center = (bUsedSoftBody && SoftDisp)
+                ? SoftDisp->Bounds.Origin
+                : (M->GetSocketLocation(P.Pelvis) + M->GetSocketLocation(P.SpineTop) + M->GetSocketLocation(P.Head)) / 3.0;
+            const FVector FocusSide = FVector(Center.X, Center.Y, bUsedSoftBody ? 16.0 : 18.0);
             const float FrozenDist = bTallHusk ? 315.f : CamDist;
-            CaptureRagdollFrame(Cam, FocusSide + FVector(FrozenDist * 0.35f, FrozenDist * 0.92f, FrozenDist * 0.48f), FocusSide, 42.f,
+            CaptureRagdollFrame(Cam, FocusSide + FVector(FrozenDist * 0.48f, FrozenDist * 0.90f, FrozenDist * 0.36f), FocusSide, 42.f,
                 OutDir / FString::Printf(TEXT("%s_Frozen_Side.png"), Spec.Name));
+            if (bForestWolf)
+            {
+                // Low Z=0 ground-contact close-up from front-right open side!
+                CaptureRagdollFrame(Cam, FocusSide + FVector(FrozenDist * 0.72f, FrozenDist * 0.42f, 8.f), FocusSide + FVector(12.f, 0.f, -2.f), 40.f,
+                    OutDir / FString::Printf(TEXT("%s_Frozen_Low.png"), Spec.Name));
+            }
             CaptureRagdollFrame(Cam, FocusSide + FVector(0.f, 45.f, FrozenDist * 1.15f), FocusSide, 44.f,
                 OutDir / FString::Printf(TEXT("%s_Frozen_Top.png"), Spec.Name));
             if (Mob)
@@ -488,14 +545,17 @@ FString RunD3D12RagdollShowcase(const FRagdollShowcaseSpec& Spec, const FString&
     const float SettleDur = (bEverSim && bEverFroze) ? (FreezeTimeSec - SimStartSec) : -1.f;
     const bool bActorTick = Mob ? Mob->IsActorTickEnabled() : false;
     const bool bMeshTick = M ? M->IsComponentTickEnabled() : false;
+    const UMonsterCorpseRagdollComponent* RagComp = Mob ? Mob->FindComponentByClass<UMonsterCorpseRagdollComponent>() : nullptr;
+    const bool bRagTick = RagComp ? RagComp->IsComponentTickEnabled() : false;
     const FVector RP = M ? M->GetSocketLocation(P.Pelvis) : FVector::ZeroVector;
     const FVector RH = M ? M->GetSocketLocation(P.Head) : FVector::ZeroVector;
 
     const FString Summary = FString::Printf(
-        TEXT("{\"name\":\"%s\",\"mode\":%d,\"simStart\":%.2f,\"frozeAt\":%.2f,\"settleSec\":%.2f,\"spinePeakDeg\":%.1f,\"spineFinalDeg\":%.1f,\"stretchPeakCm\":%.2f,\"stretchFinalCm\":%.2f,\"freezeJumpCm\":%.2f,\"pelvisZ\":%.1f,\"headZ\":%.1f,\"postFreezeTick\":%d}"),
-        Spec.Name, Spec.MuscleDecayMode, SimStartSec, FreezeTimeSec, SettleDur,
+        TEXT("{\"name\":\"%s\",\"mode\":%d,\"softBody\":%d,\"simStart\":%.2f,\"frozeAt\":%.2f,\"settleSec\":%.2f,\"softMinZ\":%.1f,\"softMaxZ\":%.1f,\"spinePeakDeg\":%.1f,\"spineFinalDeg\":%.1f,\"stretchPeakCm\":%.2f,\"stretchFinalCm\":%.2f,\"freezeJumpCm\":%.2f,\"pelvisZ\":%.1f,\"headZ\":%.1f,\"postFreezeTick\":%d}"),
+        Spec.Name, Spec.MuscleDecayMode, bUsedSoftBody ? 1 : 0, SimStartSec, FreezeTimeSec, SettleDur,
+        SoftBoundsMinZ, SoftBoundsMaxZ,
         MaxSpinePeakDeg, FinalAM.SpineBendDeg, MaxStretchPeakCM, FinalAM.MaxJointStretchCM,
-        MaxFreezeJumpCM, RP.Z, RH.Z, (bActorTick || bMeshTick) ? 1 : 0);
+        MaxFreezeJumpCM, RP.Z, RH.Z, (bActorTick || bMeshTick || bRagTick) ? 1 : 0);
     UE_LOG(LogTemp, Warning, TEXT("[DeathAudit][SHOWCASE] %s"), *Summary);
 
     if (IsValid(Mob)) Mob->Destroy();
@@ -791,6 +851,33 @@ int32 UMineMonsterDeathAuditCommandlet::Main(const FString& Params)
         FFileHelper::SaveStringToFile(JsonDoc, *(CaptureHuskDir / TEXT("metrics.json")));
         UE_LOG(LogTemp, Warning, TEXT("[DeathAudit] Husk D3D12 Showcase complete: %d scenarios -> %s"), JsonRows.Num(), *CaptureHuskDir);
         return (JsonRows.Num() == UE_ARRAY_COUNT(HuskSpecs)) ? 0 : 1;
+    }
+    FString CaptureWolfDir;
+    if (FParse::Value(*Params, TEXT("CaptureForestWolfDir="), CaptureWolfDir) && !CaptureWolfDir.IsEmpty())
+    {
+        if (!FApp::CanEverRender())
+        {
+            UE_LOG(LogTemp, Error, TEXT("[DeathAudit] CaptureForestWolfDir requires -d3d12 -RenderOffScreen (FApp::CanEverRender=false)"));
+            return 2;
+        }
+        IFileManager::Get().MakeDirectory(*CaptureWolfDir, true);
+        DumpPhysicsAssetForensics(TEXT("ForestWolf"), TEXT("/Game/Monsters/ForestWolf/SK_ForestWolf.SK_ForestWolf"));
+        const FRagdollShowcaseSpec WolfSpecs[] = {
+            { TEXT("01_ForestWolf_SoftBody_Body"),     AForestWolfMonster::StaticClass(), 1, NAME_None,          FVector(0.f,  1.f, 0.f),    false, true  },
+            { TEXT("02_ForestWolf_SoftBody_Headshot"), AForestWolfMonster::StaticClass(), 1, TEXT("head"),       FVector(-0.7f, 0.7f, 0.f),  false, true  },
+        };
+        TArray<FString> JsonRows;
+        for (const FRagdollShowcaseSpec& Spec : WolfSpecs)
+        {
+            const FString Row = RunD3D12RagdollShowcase(Spec, CaptureWolfDir);
+            if (!Row.IsEmpty()) JsonRows.Add(Row);
+        }
+        if (auto* CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Monster.RagdollMuscleDecay")))
+            CVar->Set(1, ECVF_SetByCode);
+        const FString JsonDoc = TEXT("[\n  ") + FString::Join(JsonRows, TEXT(",\n  ")) + TEXT("\n]\n");
+        FFileHelper::SaveStringToFile(JsonDoc, *(CaptureWolfDir / TEXT("metrics.json")));
+        UE_LOG(LogTemp, Warning, TEXT("[DeathAudit] ForestWolf D3D12 Showcase complete: %d scenarios -> %s"), JsonRows.Num(), *CaptureWolfDir);
+        return (JsonRows.Num() == UE_ARRAY_COUNT(WolfSpecs)) ? 0 : 1;
     }
 #endif
     const bool bHuskOnly = FParse::Param(*Params, TEXT("HuskOnly"));

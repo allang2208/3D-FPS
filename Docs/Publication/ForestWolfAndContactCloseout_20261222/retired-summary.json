@@ -1,0 +1,29 @@
+{
+  "batch": "ForestWolfAndContactCloseout_20261222",
+  "created_at": "2026-12-22T16:41:44",
+  "same_drive_quarantine_only": true,
+  "freed_disk_bytes": 0,
+  "full_manifest_local": "F:\\FPSGAMEData\\ArtProduction\\ForestWolfAndContactCloseout_20261222\\retired.json",
+  "d_trash_root": "D:\\FPS3D\\FPSGAME\\trash\\ForestWolfAndContactCloseout_20261222",
+  "f_trash_root": "F:\\FPSGAMEData\\trash\\ForestWolfAndContactCloseout_20261222",
+  "totals": {
+    "files_quarantined": 271,
+    "bytes_quarantined": 1682768731,
+    "mib_quarantined": 1604.81,
+    "d_files": 87,
+    "d_mib": 829.98,
+    "f_files": 184,
+    "f_mib": 774.83,
+    "skipped": 0,
+    "empty_dirs_removed": 22
+  },
+  "skipped": [],
+  "categories": {
+    "D_Work_ForestWolf_Stage2_and_Stage3": 35,
+    "D_Tools_Superseded_Scripts_and_Pycache": 32,
+    "D_Saved_Session_Logs": 20,
+    "F_ArtReviews_ForestWolf_GIFs_and_Screenshots": 106,
+    "F_SourceAssets_Superseded_Blends_Textures_VideoRefs": 25,
+    "F_ArtProduction_Candidates_Reports_and_Logs": 53
+  }
+}

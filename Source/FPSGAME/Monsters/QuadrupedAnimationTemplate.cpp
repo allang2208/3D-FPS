@@ -21,9 +21,11 @@ UAnimSequence* UQuadrupedAnimationSet::FindSequence(FName Name) const
 
 struct FQuadrupedTemplateProxy : FAnimInstanceProxy
 {
-    FAnimNode_SequenceEvaluator_Standalone Idle, Walk, Run, Action;
+    FAnimNode_SequenceEvaluator_Standalone Idle, Walk, Trot, Run, Action;
     FAnimNode_SequenceEvaluator_Standalone WalkLeft, WalkRight, RunLeft, RunRight;
-    FAnimNode_TwoWayBlend WalkSide, WalkHeading, RunSide, RunHeading;
+    FAnimNode_SequenceEvaluator_Standalone TurnPlaceLeft, TurnPlaceRight;
+    FAnimNode_TwoWayBlend TurnPlaceSide, IdleOrTurn;
+    FAnimNode_TwoWayBlend WalkSide, WalkHeading, WalkTrot, RunSide, RunHeading;
     FAnimNode_TwoWayBlend Gaits, Locomotion, Selection, Transition;
     FAnimNode_PoseSnapshot Previous;
     FAnimNode_ConvertLocalToComponentSpace M08ToComponent;
@@ -38,12 +40,15 @@ struct FQuadrupedTemplateProxy : FAnimInstanceProxy
     explicit FQuadrupedTemplateProxy(UAnimInstance* Instance) : FAnimInstanceProxy(Instance)
     {
         Previous.Mode = ESnapshotSourceMode::SnapshotPin;
+        TurnPlaceSide.A.SetLinkNode(&TurnPlaceLeft); TurnPlaceSide.B.SetLinkNode(&TurnPlaceRight);
+        IdleOrTurn.A.SetLinkNode(&Idle); IdleOrTurn.B.SetLinkNode(&TurnPlaceSide);
         WalkSide.A.SetLinkNode(&WalkLeft); WalkSide.B.SetLinkNode(&WalkRight);
         RunSide.A.SetLinkNode(&RunLeft); RunSide.B.SetLinkNode(&RunRight);
         WalkHeading.A.SetLinkNode(&Walk); WalkHeading.B.SetLinkNode(&WalkSide);
+        WalkTrot.A.SetLinkNode(&WalkHeading); WalkTrot.B.SetLinkNode(&Trot);
         RunHeading.A.SetLinkNode(&Run); RunHeading.B.SetLinkNode(&RunSide);
-        Gaits.A.SetLinkNode(&WalkHeading); Gaits.B.SetLinkNode(&RunHeading);
-        Locomotion.A.SetLinkNode(&Idle); Locomotion.B.SetLinkNode(&Gaits);
+        Gaits.A.SetLinkNode(&WalkTrot); Gaits.B.SetLinkNode(&RunHeading);
+        Locomotion.A.SetLinkNode(&IdleOrTurn); Locomotion.B.SetLinkNode(&Gaits);
         Selection.A.SetLinkNode(&Locomotion); Selection.B.SetLinkNode(&Action);
         Transition.A.SetLinkNode(&Previous); Transition.B.SetLinkNode(&Selection);
         bM08 = Instance->IsA<ULurkerM08AnimInstance>();
@@ -71,8 +76,9 @@ struct FQuadrupedTemplateProxy : FAnimInstanceProxy
     virtual FAnimNode_Base* GetCustomRootNode() override { return &Transition; }
     virtual void GetCustomNodes(TArray<FAnimNode_Base*>& Nodes) override
     {
-        Nodes.Append({&Idle, &Walk, &Run, &Action, &WalkLeft, &WalkRight, &RunLeft, &RunRight,
-            &WalkSide, &WalkHeading, &RunSide, &RunHeading, &Gaits, &Locomotion, &Selection, &Previous, &Transition});
+        Nodes.Append({&Idle, &Walk, &Trot, &Run, &Action, &WalkLeft, &WalkRight, &RunLeft, &RunRight,
+            &TurnPlaceLeft, &TurnPlaceRight, &TurnPlaceSide, &IdleOrTurn,
+            &WalkSide, &WalkHeading, &WalkTrot, &RunSide, &RunHeading, &Gaits, &Locomotion, &Selection, &Previous, &Transition});
         if (bM08) Nodes.Append({&M08ToComponent, &M08Contact, &M08ToLocal});
         if (bBellow) Nodes.Append({&BellowToComponent, &BellowGrounding, &BellowToLocal});
     }
@@ -91,9 +97,20 @@ struct FQuadrupedTemplateProxy : FAnimInstanceProxy
         const auto* Set = Data->AnimationSet.Get();
         UAnimSequence* IdleClip = Set ? Set->FindSequence(TEXT("Idle")) : nullptr;
         UAnimSequence* WalkClip = Set ? Set->FindSequence(TEXT("Walk")) : nullptr;
+        UAnimSequence* TrotClip = Set ? Set->FindSequence(TEXT("Trot")) : nullptr;
         UAnimSequence* RunClip = Set ? Set->FindSequence(TEXT("Run")) : nullptr;
+        if (!TrotClip || !WalkClip || TrotClip->GetSkeleton() != WalkClip->GetSkeleton()) TrotClip = WalkClip;
         SetPose(Idle, IdleClip, Data->IdleTime, true);
+        UAnimSequence* TurnLClip = Set ? Set->FindSequence(TEXT("TurnInPlaceLeft")) : nullptr;
+        UAnimSequence* TurnRClip = Set ? Set->FindSequence(TEXT("TurnInPlaceRight")) : nullptr;
+        if (!TurnLClip || !IdleClip || TurnLClip->GetSkeleton() != IdleClip->GetSkeleton()) TurnLClip = IdleClip;
+        if (!TurnRClip || !IdleClip || TurnRClip->GetSkeleton() != IdleClip->GetSkeleton()) TurnRClip = IdleClip;
+        SetPose(TurnPlaceLeft,  TurnLClip, TurnLClip && TurnLClip->GetPlayLength() > SMALL_NUMBER ? FMath::Fmod(Data->TurnInPlaceTime, TurnLClip->GetPlayLength()) : 0.f, true);
+        SetPose(TurnPlaceRight, TurnRClip, TurnRClip && TurnRClip->GetPlayLength() > SMALL_NUMBER ? FMath::Fmod(Data->TurnInPlaceTime, TurnRClip->GetPlayLength()) : 0.f, true);
+        TurnPlaceSide.Alpha = Data->TurnInPlaceSideAlpha;
+        IdleOrTurn.Alpha = Data->TurnInPlaceAlpha;
         SetPose(Walk, WalkClip, WalkClip ? FMath::Fmod(Data->GaitPhase + Set->WalkPhaseOffset, 1.f) * WalkClip->GetPlayLength() : 0.f, true);
+        SetPose(Trot, TrotClip, TrotClip ? FMath::Fmod(Data->GaitPhase + Set->TrotPhaseOffset, 1.f) * TrotClip->GetPlayLength() : 0.f, true);
         SetPose(Run, RunClip, RunClip ? FMath::Fmod(Data->GaitPhase + Set->RunPhaseOffset, 1.f) * RunClip->GetPlayLength() : 0.f, true);
         auto SetTurnPose = [&](FAnimNode_SequenceEvaluator_Standalone& Node, FName Name, UAnimSequence* Straight, float Offset)
         {
@@ -110,6 +127,7 @@ struct FQuadrupedTemplateProxy : FAnimInstanceProxy
         WalkSide.Alpha = RunSide.Alpha = Data->TurnAlpha >= 0.f ? 1.f : 0.f;
         WalkHeading.Alpha = RunHeading.Alpha = FMath::Abs(Data->TurnAlpha);
         SetPose(Action, Data->ActiveDefinition.Sequence, Data->ActionTime, Data->ActiveDefinition.bLoop);
+        WalkTrot.Alpha = Data->WalkTrotAlpha;
         Gaits.Alpha = Data->WalkRunAlpha;
         Locomotion.Alpha = Data->MoveAlpha;
         Selection.Alpha = Data->ActiveAction.IsNone() ? 0.f : 1.f;
@@ -126,7 +144,8 @@ void UQuadrupedTemplateAnimInstance::NativeInitializeAnimation()
     ActiveAction = NAME_None;
     ActiveDefinition = FQuadrupedTemplateAction();
     PreviousPose.Reset();
-    IdleTime = GaitPhase = ActionTime = 0.f;
+    IdleTime = GaitPhase = ActionTime = TurnInPlaceTime = 0.f;
+    WalkTrotAlpha = WalkRunAlpha = TurnInPlaceAlpha = TurnInPlaceSideAlpha = 0.f;
     TransitionAlpha = 1.f;
     bTerminalPose = bUseExternalClock = false;
     TurnAlpha = 0.f; bHasOwnerYaw = false;
@@ -213,31 +232,82 @@ void UQuadrupedTemplateAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
     const float WalkSpeed = FMath::Max(1.f, AnimationSet->WalkSpeed);
     const float RunSpeed = FMath::Max(WalkSpeed + 1.f, AnimationSet->RunSpeed);
     MoveAlpha = FMath::Clamp(Speed / WalkSpeed, 0.f, 1.f);
-    // Keep the source gallop's gathering, suspension and back extension intact
-    // at pursuit speed. Walk/run mixing is only a brief gait-change band.
-    const float RunStart = FMath::Max(WalkSpeed, RunSpeed * AnimationSet->RunBlendStartRatio);
-    const float RunFull = FMath::Max(RunStart + 1.f, RunSpeed * AnimationSet->RunBlendFullRatio);
-    const float GaitBlend = FMath::Clamp((Speed - RunStart) / (RunFull - RunStart), 0.f, 1.f);
-    WalkRunAlpha = GaitBlend * GaitBlend * (3.f - 2.f * GaitBlend);
+    UAnimSequence* IdleClip = AnimationSet->FindSequence(TEXT("Idle"));
+    UAnimSequence* WalkClip = AnimationSet->FindSequence(TEXT("Walk"));
+    UAnimSequence* TrotClip = AnimationSet->FindSequence(TEXT("Trot"));
+    UAnimSequence* RunClip = AnimationSet->FindSequence(TEXT("Run"));
+    const bool bUseTrot = TrotClip && WalkClip && TrotClip->GetSkeleton() == WalkClip->GetSkeleton()
+        && AnimationSet->TrotSpeed > WalkSpeed + 1.f && AnimationSet->TrotSpeed < RunSpeed - 1.f;
+    if (bUseTrot)
+    {
+        const float TrotSpeed = AnimationSet->TrotSpeed;
+        const float WTStart = FMath::Lerp(WalkSpeed, TrotSpeed, .25f);
+        const float WTFull = FMath::Lerp(WalkSpeed, TrotSpeed, .75f);
+        const float WT = FMath::Clamp((Speed - WTStart) / FMath::Max(1.f, WTFull - WTStart), 0.f, 1.f);
+        WalkTrotAlpha = WT * WT * (3.f - 2.f * WT);
+
+        const float TRStart = FMath::Lerp(TrotSpeed, RunSpeed, .25f);
+        const float TRFull = FMath::Lerp(TrotSpeed, RunSpeed, .72f);
+        const float TR = FMath::Clamp((Speed - TRStart) / FMath::Max(1.f, TRFull - TRStart), 0.f, 1.f);
+        WalkRunAlpha = TR * TR * (3.f - 2.f * TR);
+    }
+    else
+    {
+        WalkTrotAlpha = 0.f;
+        // Keep the source gallop's gathering, suspension and back extension intact
+        // at pursuit speed. Walk/run mixing is only a brief gait-change band.
+        const float RunStart = FMath::Max(WalkSpeed, RunSpeed * AnimationSet->RunBlendStartRatio);
+        const float RunFull = FMath::Max(RunStart + 1.f, RunSpeed * AnimationSet->RunBlendFullRatio);
+        const float GaitBlend = FMath::Clamp((Speed - RunStart) / (RunFull - RunStart), 0.f, 1.f);
+        WalkRunAlpha = GaitBlend * GaitBlend * (3.f - 2.f * GaitBlend);
+    }
     if (Owner && Dt > SMALL_NUMBER)
     {
         const float Yaw = Owner->GetActorRotation().Yaw;
         const float YawRate = bHasOwnerYaw ? FMath::FindDeltaAngleDegrees(PreviousOwnerYaw, Yaw) / Dt : 0.f;
+        // Suppress TurnAlpha flicker on minor straight-line navigation corrections (<18 deg/s) while keeping crisp banking on turns.
+        constexpr float TurnDeadzoneDegPerSec = 18.f;
+        const float AbsYawRate = FMath::Abs(YawRate);
+        const float TurnSpan = FMath::Max(1.f, AnimationSet->FullTurnYawRate - TurnDeadzoneDegPerSec);
+        const float SignedTurn = AbsYawRate <= TurnDeadzoneDegPerSec ? 0.f
+            : FMath::Sign(YawRate) * FMath::Clamp((AbsYawRate - TurnDeadzoneDegPerSec) / TurnSpan, 0.f, 1.f);
         const float DesiredTurn = ActiveAction.IsNone() && Speed > 10.f
-            ? FMath::Clamp(YawRate / FMath::Max(1.f, AnimationSet->FullTurnYawRate), -1.f, 1.f) * MoveAlpha : 0.f;
+            ? SignedTurn * MoveAlpha : 0.f;
         TurnAlpha = FMath::FInterpTo(TurnAlpha, DesiredTurn, Dt, 8.f);
+
+        UAnimSequence* TurnL = AnimationSet->FindSequence(TEXT("TurnInPlaceLeft"));
+        UAnimSequence* TurnR = AnimationSet->FindSequence(TEXT("TurnInPlaceRight"));
+        const bool bHasTurnPlace = TurnL && TurnR && IdleClip
+            && TurnL->GetSkeleton() == IdleClip->GetSkeleton()
+            && TurnR->GetSkeleton() == IdleClip->GetSkeleton();
+        const bool bStationaryTurn = bHasTurnPlace && ActiveAction.IsNone() && Speed <= 14.f && FMath::Abs(YawRate) >= 28.f;
+        const float TargetTurnPlace = bStationaryTurn ? FMath::Clamp(FMath::Abs(YawRate) / 75.f, 0.35f, 1.f) : 0.f;
+        TurnInPlaceAlpha = FMath::FInterpTo(TurnInPlaceAlpha, TargetTurnPlace, Dt, 10.f);
+        if (bStationaryTurn)
+        {
+            TurnInPlaceSideAlpha = YawRate >= 0.f ? 1.f : 0.f;
+        }
+        if (TurnInPlaceAlpha > 0.01f)
+        {
+            const float RateScale = FMath::Clamp(FMath::Abs(YawRate) / 110.f, 0.75f, 1.65f);
+            TurnInPlaceTime += Dt * RateScale;
+        }
+        else
+        {
+            TurnInPlaceTime = 0.f;
+        }
         PreviousOwnerYaw = Yaw; bHasOwnerYaw = true;
     }
-    UAnimSequence* IdleClip = AnimationSet->FindSequence(TEXT("Idle"));
-    UAnimSequence* WalkClip = AnimationSet->FindSequence(TEXT("Walk"));
-    UAnimSequence* RunClip = AnimationSet->FindSequence(TEXT("Run"));
     if (IdleClip && IdleClip->GetPlayLength() > SMALL_NUMBER)
         IdleTime = FMath::Fmod(IdleTime + Dt, IdleClip->GetPlayLength());
     if (WalkClip && RunClip)
     {
         const float WalkStride = WalkSpeed * FMath::Max(.01f, WalkClip->GetPlayLength());
         const float RunStride = RunSpeed * FMath::Max(.01f, RunClip->GetPlayLength());
-        const float Stride = FMath::Lerp(WalkStride, RunStride, WalkRunAlpha);
+        const float BaseStride = bUseTrot
+            ? FMath::Lerp(WalkStride, AnimationSet->TrotSpeed * FMath::Max(.01f, TrotClip->GetPlayLength()), WalkTrotAlpha)
+            : WalkStride;
+        const float Stride = FMath::Lerp(BaseStride, RunStride, WalkRunAlpha);
         GaitPhase = FMath::Fmod(GaitPhase + Speed * Dt / Stride, 1.f);
     }
     if (!ActiveAction.IsNone() && ActiveDefinition.Sequence && !bUseExternalClock)

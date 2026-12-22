@@ -23,6 +23,7 @@ bool UMonsterCombatComponent::StartFormationPull(APawn* Attacker,const FVector& 
     const bool bOrdinary=MonsterCoreStats::Get(Pawn,Stats)
         &&(Stats.Rank==EMonsterRank::Normal||Stats.Rank==EMonsterRank::Minor);
     if(!bOrdinary&&!IsToughnessBroken())return false;
+    ++ExplicitKnockbackSerial;
     // Lead with the species' hit reaction; even a victim already at the stopping distance flinches.
     if(bFalcon)ApplyToughnessReaction(.16f);
     const float Clearance=Pawn->GetCapsuleComponent()->GetScaledCapsuleRadius()+20.f;

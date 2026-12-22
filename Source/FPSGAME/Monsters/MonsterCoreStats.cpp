@@ -14,6 +14,7 @@
 #include "PoisonMaggotMonster.h"
 #include "HundredEyedSlagMonster.h"
 #include "WolfMonster.h"
+#include "ForestWolfMonster.h"
 #include "WildlifeAnimal.h"
 #include "InfectedDogMonster.h"
 #include "../Combat/ProgressiveInfectionComponent.h"
@@ -113,9 +114,10 @@ bool Get(const AActor* Target,FMonsterCoreStats& Out)
     else if(const auto* H=Cast<AHandBrainMonster>(Target)){Fill(66,62,30,14.4,H->Level>0?H->Level:12,H->Rank,EMonsterToughnessClass::Colossal);}
     else if(const auto* Mg=Cast<APoisonMaggotMonster>(Target)){Fill(36,42,20,8.16,Mg->Level>0?Mg->Level:6,Mg->Rank,EMonsterToughnessClass::Caster);}
     else if(const auto* D=Cast<AInfectedDogMonster>(Target)){Fill(26,12,14,7.64,D->Level,D->Rank,EMonsterToughnessClass::Canine);}
-    // Must precede the AWolfMonster catch-all: M08 inherits it, and its authored
-    // defenses were previously shadowed by the wolf row.
+    // Must precede the AWolfMonster catch-all: M08 & ForestWolf inherit it, and their authored
+    // defenses were previously shadowed by the legacy wolf row.
     else if(const auto* M08=Cast<ALurkerM08Monster>(Target)){Fill(FMath::RoundToInt(M08->PhysicalDefense),FMath::RoundToInt(M08->MagicDefense),FMath::RoundToInt(M08->CriticalResistance),6.5,M08->Level,M08->Rank,EMonsterToughnessClass::Canine);}
+    else if(const auto* FW=Cast<AForestWolfMonster>(Target)){Fill(FMath::RoundToInt(FW->PhysicalDefense),FMath::RoundToInt(FW->MagicDefense),FMath::RoundToInt(FW->CriticalResistance),6.2,FW->Level,FW->Rank,EMonsterToughnessClass::Canine);}
     else if(const auto* W=Cast<AWolfMonster>(Target)){Fill(16,8,10,5.06,W->Level>0?W->Level:5,W->Rank,EMonsterToughnessClass::Canine);}
     // Wildlife reads its own row so defence, level and experience stay in one data file.
     else if(const auto* WL=Cast<AColdSteelAnimal>(Target))

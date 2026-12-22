@@ -10,6 +10,7 @@
 #include "MonsterCharacterMovementComponent.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterCombatTuning.h"
+#include "../Movement/EntityBodyContact.h"
 #include "MonsterTargeting.h"
 #include "SecurityHatComponent.h"
 #include "../Combat/CombatStatusFormula.h"
@@ -598,7 +599,11 @@ void AChestSerpentElite::SetAttackAnimationTime(float Seconds)
 		const float LungeEnd   = (ActiveAttackKind == EChestSerpentAttackKind::LungeBite) ? 0.56f : 0.44f;
 		const float Alpha = FMath::SmoothStep(LungeStart, LungeEnd, Seconds);
 		const float DesiredCM = ActiveLungeTargetCM * Alpha;
-		const float StepCM = FMath::Max(0.f, DesiredCM - ActiveLungeAppliedCM);
+		float StepCM = FMath::Max(0.f, DesiredCM - ActiveLungeAppliedCM);
+		if (const auto* ContactSub = GetWorld() ? GetWorld()->GetSubsystem<UEntityContactSubsystem>() : nullptr)
+		{
+			StepCM = ContactSub->ClampMeleeLungeDelta(this, LockedAttackTarget.Get(), LockedLungeDir, StepCM, 8.f);
+		}
 		if (StepCM > 0.25f)
 		{
 			FHitResult SweepHit;
@@ -707,10 +712,18 @@ void AChestSerpentElite::ExecuteJawBiteDamage(bool bIsLunge)
 		if (FMath::Abs(BodyLoc.Z - SelfLoc.Z) > 155.f) continue;
 
 		const float Dist2D = FMath::Max(0.f, FVector::Dist2D(BodyLoc, SelfLoc) - BodyR);
-		if (Dist2D > ReachCM) continue;
+		float EffectiveJawReach = ReachCM;
+		float EnvelopeGap = Dist2D;
+		if (const auto* ContactSub = GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+		{
+			float MonsterExt = 0.f, TargetR = 0.f;
+			EnvelopeGap = ContactSub->ComputeEnvelopeSurfaceGap(this, Candidate, &MonsterExt, &TargetR);
+			EffectiveJawReach = FMath::Max(ReachCM, MonsterExt + (bIsLunge ? 165.f : 135.f));
+		}
+		if (Dist2D > EffectiveJawReach) continue;
 
 		const FVector ToTarget = (BodyLoc - SelfLoc).GetSafeNormal2D();
-		if (Dist2D > 85.f && FVector::DotProduct(Fwd, ToTarget) < HalfConeCos) continue;
+		if (EnvelopeGap > 55.f && FVector::DotProduct(Fwd, ToTarget) < HalfConeCos) continue;
 
 		FHitResult BlockHit;
 		if (MagicOcclusion::TraceBlocker(GetWorld(), SelfLoc + FVector(0.f, 0.f, 85.f), BodyLoc + FVector(0.f, 0.f, 35.f), OccQuery, BlockHit, this))
@@ -774,10 +787,18 @@ void AChestSerpentElite::ExecuteTailSweepDamage()
 		if (FMath::Abs(BodyLoc.Z - SelfLoc.Z) > 145.f) continue;
 
 		const float Dist2D = FMath::Max(0.f, FVector::Dist2D(BodyLoc, SelfLoc) - BodyR);
-		if (Dist2D > SweepRadius) continue;
+		float EffectiveSweepRadius = SweepRadius;
+		float EnvelopeGap = Dist2D;
+		if (const auto* ContactSub = GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+		{
+			float MonsterExt = 0.f, TargetR = 0.f;
+			EnvelopeGap = ContactSub->ComputeEnvelopeSurfaceGap(this, Candidate, &MonsterExt, &TargetR);
+			EffectiveSweepRadius = FMath::Max(SweepRadius, MonsterExt + 165.f);
+		}
+		if (Dist2D > EffectiveSweepRadius) continue;
 
 		const FVector ToTarget = (BodyLoc - SelfLoc).GetSafeNormal2D();
-		if (Dist2D > 95.f && FVector::DotProduct(Fwd, ToTarget) < HalfArcCos) continue;
+		if (EnvelopeGap > 65.f && FVector::DotProduct(Fwd, ToTarget) < HalfArcCos) continue;
 
 		FHitResult BlockHit;
 		if (MagicOcclusion::TraceBlocker(GetWorld(), SelfLoc + FVector(0.f, 0.f, 50.f), BodyLoc + FVector(0.f, 0.f, 35.f), OccQuery, BlockHit, this))

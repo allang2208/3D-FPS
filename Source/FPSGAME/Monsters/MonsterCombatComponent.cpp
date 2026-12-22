@@ -1,4 +1,5 @@
 #include "MonsterCombatComponent.h"
+#include "../Movement/EntityBodyContact.h"
 #include "MonsterAIContract.h"
 #include "MonsterTargeting.h"
 #include "../WorldGeneration/VillageDefenseCombat.h"
@@ -42,6 +43,7 @@
 #include "PoisonMaggotMonster.h"
 #include "HundredEyedSlagMonster.h"
 #include "WolfMonster.h"
+#include "ForestWolfMonster.h"
 #include "WildlifeAnimal.h"
 #include "WitchMonster.h"
 #include "HammerMinerZombie.h"
@@ -124,6 +126,12 @@ void UMonsterCombatComponent::BeginPlay()
     LoadHumanoidStun();
     InitializeNetworkHitHistory();
     if(auto* Budget=GetWorld()->GetSubsystem<UMonsterPresentationBudget>())Budget->Register(this);
+    if(auto* OwnerChar=Cast<ACharacter>(GetOwner()))
+    {
+        UEntityContactSubsystem::ApplyLayer1CapsuleDiscipline(OwnerChar);
+        if(auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+            ContactSub->RegisterEntity(OwnerChar,UEntityContactSubsystem::BuildDefaultProfile(OwnerChar));
+    }
 }
 void UMonsterCombatComponent::InitializeNetworkHitHistory()
 {
@@ -137,6 +145,9 @@ void UMonsterCombatComponent::InitializeNetworkHitHistory()
 void UMonsterCombatComponent::CaptureNetworkHitPose(){if(NetworkHitHistory)NetworkHitHistory->Capture();}
 void UMonsterCombatComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
+    if(auto* OwnerChar=Cast<ACharacter>(GetOwner()))
+        if(auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+            ContactSub->UnregisterEntity(OwnerChar);
     if(auto* Village=GetWorld()->GetSubsystem<UVillageThreatOutlines>())Village->UnregisterMonster(this);
     if(auto* Budget=GetWorld()->GetSubsystem<UMonsterPresentationBudget>())Budget->Unregister(this);
     if(NetworkHitPoseHandle.IsValid())if(auto* Character=Cast<ACharacter>(GetOwner()))
@@ -477,12 +488,41 @@ if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->LeashRadius;i
  if(auto* M09=Cast<AHangingBellM09>(GetOwner()))return M09->LeashRadius;
  if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))return M10->LeashRadius;if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return S->LeashRadius;if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->LeashRadius;if(auto* W=Cast<AWolfMonster>(GetOwner()))return W->LeashRadius;if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return M->LeashRadius;if(const auto* Miner=Cast<AMinerZombie>(GetOwner()))return Miner->LeashRadius;if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->LeashRadius;if(const auto* Contract=Cast<IMonsterAIContract>(GetOwner()))return Contract->GetMonsterLeashRange();return 2400;}
 float UMonsterCombatComponent::StopRange() const{
- if(const auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner()))return Bat->CombatStoppingRange();
- if(const auto* Unknown=Cast<AUnknownHumanoid>(GetOwner()))return Unknown->StopRange();
-if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->StoppingDistance;if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->StopRange;if(const auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner()))return SHB->StopRange;if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->StoppingDistance;if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->CombatStoppingRange();if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->BiteTriggerRange-15.f;if(const auto* M25=Cast<AVortexCofferM25>(GetOwner()))return M25->StoppingDistance;if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))return M14->AttackStopRange();
- if(const auto* Warden=Cast<ANightWardenMonster>(GetOwner()))return Warden->StoppingDistance;
- if(auto* M09=Cast<AHangingBellM09>(GetOwner()))return 180.f;
- if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))return M10->BiteTriggerRange-15.f;if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return FMath::Clamp(S->MeleeRange-35.f,80.f,155.f);if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->bMinion?5.f:F->HammerRange*.8f;if(auto* Witch=Cast<AWitchMonster>(GetOwner()))return FMath::Max(40.f,Witch->SpellRange*.75f);if(auto* W=Cast<AWolfMonster>(GetOwner()))return FMath::Max(55.f,W->BiteTriggerRange-30.f);if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return MonsterCombatTuning::AttackDistance(M->AttackRange)*.72f;if(const auto* M07=Cast<ABlindSupplicantMonster>(GetOwner()))return M07->CombatStoppingRange();if(const auto* Miner=Cast<AMinerZombie>(GetOwner()))return Miner->MinerCombatStoppingRange();if(auto* N=Cast<ANurseZombie>(GetOwner()))return FMath::Max(40.f,MonsterCombatTuning::AttackDistance(N->AttackRange)-30);if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->SlamTriggerRange*.65f;if(const auto* Contract=Cast<IMonsterAIContract>(GetOwner()))return Contract->GetMonsterStopRange();return 100;}
+ auto ComputeRawStop = [&]() -> float {
+  if(const auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner()))return Bat->CombatStoppingRange();
+  if(const auto* Unknown=Cast<AUnknownHumanoid>(GetOwner()))return Unknown->StopRange();
+  if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->StoppingDistance;
+  if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->StopRange;
+  if(const auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner()))return SHB->StopRange;
+  if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->StoppingDistance;
+  if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->CombatStoppingRange();
+  if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->BiteTriggerRange-15.f;
+  if(const auto* M25=Cast<AVortexCofferM25>(GetOwner()))return M25->StoppingDistance;
+  if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))return M14->AttackStopRange();
+  if(const auto* Warden=Cast<ANightWardenMonster>(GetOwner()))return Warden->StoppingDistance;
+  if(auto* M09=Cast<AHangingBellM09>(GetOwner()))return 180.f;
+  if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))return M10->BiteTriggerRange-15.f;
+  if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return FMath::Clamp(S->MeleeRange-35.f,130.f,175.f);
+  if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->bMinion?78.f:FMath::Max(148.f,F->HammerRange*.8f);
+  if(auto* Witch=Cast<AWitchMonster>(GetOwner()))return FMath::Max(110.f,Witch->SpellRange*.75f);
+  if(const auto* FW=Cast<AForestWolfMonster>(GetOwner()))return FW->CombatStoppingRange();
+  if(auto* W=Cast<AWolfMonster>(GetOwner()))return FMath::Max(135.f,W->BiteTriggerRange-30.f);
+  if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return FMath::Max(110.f,MonsterCombatTuning::AttackDistance(M->AttackRange)*.72f);
+  if(const auto* M07=Cast<ABlindSupplicantMonster>(GetOwner()))return M07->CombatStoppingRange();
+  if(const auto* Miner=Cast<AMinerZombie>(GetOwner()))return Miner->MinerCombatStoppingRange();
+  if(auto* N=Cast<ANurseZombie>(GetOwner()))return FMath::Max(115.f,MonsterCombatTuning::AttackDistance(N->AttackRange)-30.f);
+  if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return FMath::Max(125.f,H->SlamTriggerRange*.65f);
+  if(const auto* Contract=Cast<IMonsterAIContract>(GetOwner()))return Contract->GetMonsterStopRange();
+  return 110.f;
+ };
+ float RawStop = ComputeRawStop();
+ // Universal Phase 2 body-envelope stop floor: never walk a monster's AI stop goal inside its own front envelope + player capsule!
+ if(const auto* OwnerChar=Cast<ACharacter>(GetOwner()))
+  if(const auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+   if(ContactSub->IsEntityRegistered(OwnerChar))
+    RawStop=FMath::Max(RawStop,ContactSub->ComputeMinCombatStopRange(OwnerChar,4.f));
+ return RawStop;
+}
 FVector UMonsterCombatComponent::Home() const{
  if(const auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner()))return Bat->HomeLocation;
  if(const auto* Unknown=Cast<AUnknownHumanoid>(GetOwner()))return Unknown->Home;
@@ -552,6 +592,20 @@ void UMonsterCombatComponent::ReceiveHit(float Damage,APawn* Attacker,EMonsterAt
  // DoT and legacy firearm hits may close this gate. Direct firearm hits against
  // ranked poise bars are admitted by the damage caller.
  if(IncomingHitReactionMultiplier<=0.f)return;
+ // Queue unified light fallback knockback (resolved next tick ONLY if this attack did not already apply knockback/knockdown/parry/pull!).
+ if(Damage>0.f && IsValid(Attacker) && Attacker!=GetOwner() && !IsKnockedDown() && !PendingUnifiedKnockback.bPending)
+ {
+  FVector Away=(GetOwner()->GetActorLocation()-Attacker->GetActorLocation()).GetSafeNormal2D();
+  if(Away.IsNearlyZero())Away=-GetOwner()->GetActorForwardVector().GetSafeNormal2D();
+  if(!Away.IsNearlyZero())
+  {
+   PendingUnifiedKnockback.bPending=true;
+   PendingUnifiedKnockback.Attacker=Attacker;
+   PendingUnifiedKnockback.Direction=Away;
+   PendingUnifiedKnockback.Form=Form;
+   PendingUnifiedKnockback.PreExplicitSerial=ExplicitKnockbackSerial;
+  }
+ }
  float MagicToughnessScale=1.f;
  if(CombatFormulaRuntime::ActiveMagicHit&&Attacker&&Attacker->IsPlayerControlled())
   if(const auto* M=ColdSteelAuthority::ForPawn(Attacker))
@@ -717,6 +771,14 @@ void UMonsterCombatComponent::TickComponent(float Dt,ELevelTick Type,FActorCompo
  Super::TickComponent(Dt,Type,Tick);
  if(FalconLeanAge>=0.f)TickFalconLean(Dt);
  if(KnockbackLeanAge>=0.f)TickKnockbackLean(Dt);
+ if(auto* OwnerChar=Cast<ACharacter>(GetOwner()))
+ {
+  if(auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+  {
+   if(IsDead())ContactSub->UnregisterEntity(OwnerChar);
+   else ContactSub->TickMonsterContact(OwnerChar,Dt);
+  }
+ }
  if(!GetOwner()->HasAuthority())
  {
   bStunned=StunSecondsRemaining()>0.f;
@@ -732,6 +794,7 @@ void UMonsterCombatComponent::TickComponent(float Dt,ELevelTick Type,FActorCompo
   return;
  }
  if(IsDead())return;
+ FlushPendingUnifiedKnockback();
  TickForcedLaunch(Dt);
  bStunned=StunSecondsRemaining()>0.f;
  if(!bStunned)bParryReaction=false;

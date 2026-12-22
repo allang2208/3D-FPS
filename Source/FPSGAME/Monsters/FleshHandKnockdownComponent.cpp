@@ -5,6 +5,7 @@
 #include "MonsterCombatComponent.h"
 #include "MonsterAIController.h"
 #include "../Combat/CombatStatusFormula.h"
+#include "../Movement/EntityBodyContact.h"
 #include "Animation/AnimSequence.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -84,7 +85,10 @@ bool UFleshHandKnockdownComponent::Launch(APawn* Attacker,FVector Velocity,float
  bCorpse=false;
  H->bConsumed=true;H->LockedTarget.Reset();H->SetState(EFleshHandState::KnockedDown);
  M->SetUpdateNavAgentWithOwnersCollisions(false);M->AirControl=0;M->bOrientRotationToMovement=false;
- C->SetCollisionResponseToChannel(ECC_Pawn,ECR_Ignore);
+ if(auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+  ContactSub->AcquirePassthroughLease(H,TEXT("FleshHandKnockdown"),15.0f,/*bIgnoreAllPawns=*/true);
+ else
+  C->SetCollisionResponseToChannel(ECC_Pawn,ECR_Ignore);
  C->SetCapsuleSize(Radius,HalfHeight,false);
  H->SetActorLocation(At,false,nullptr,ETeleportType::TeleportPhysics);
  H->GetMesh()->SetRelativeLocation(H->GetMesh()->GetRelativeLocation()-FVector(0,0,AddedHalfHeight));
@@ -162,7 +166,10 @@ void UFleshHandKnockdownComponent::FinishRecovery()
  H->SetActorLocation(At,false,nullptr,ETeleportType::TeleportPhysics);
  H->GetMesh()->SetRelativeLocation(H->GetMesh()->GetRelativeLocation()+FVector(0,0,AddedHalfHeight));
  H->GetMesh()->SetRelativeRotation(StandingRotation);
- C->SetCollisionResponseToChannel(ECC_Pawn,StandingPawnResponse);
+ if(auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+  ContactSub->ReleasePassthroughLease(H,TEXT("FleshHandKnockdown"));
+ else
+  C->SetCollisionResponseToChannel(ECC_Pawn,StandingPawnResponse);
  M->AirControl=StandingAirControl;M->SetUpdateNavAgentWithOwnersCollisions(bUpdateNavAgent);
  M->bForceNextFloorCheck=true;
  Phase=EFleshHandKnockdownPhase::None;PlayingClip=nullptr;SetComponentTickEnabled(false);

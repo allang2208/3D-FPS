@@ -55,6 +55,7 @@ void UMonsterCombatComponent::ReceiveParry(APawn* Defender,float Seconds,float K
     const FVector Before=GetOwner()->GetActorLocation();
     const auto* Nurse=Cast<ANurseZombie>(GetOwner());
     if(IsKnockedDown())return;
+    ++ExplicitKnockbackSerial;
     const float AttackTime=Nurse?Nurse->StateTime:-1.f;
     // Set reaction context before InterruptOwnerAttack starts each monster's pose.
     bParryReaction=true;

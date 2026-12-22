@@ -10,6 +10,7 @@
 #include "MonsterTargeting.h"
 #include "SecurityHatComponent.h"
 #include "../Combat/CombatStatusFormula.h"
+#include "../Movement/EntityBodyContact.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "../Skills/EnemyAttackDamage.h"
 #include "../Skills/FPSIceWall.h"
@@ -509,7 +510,11 @@ void ABlueCrystalOreSpider::Tick(float DeltaSeconds)
                     const float Alpha = FMath::Clamp((ActiveAttackTime - 0.38f) / 0.54f, 0.f, 1.f);
                     const float Smooth = Alpha * Alpha * (3.f - 2.f * Alpha);
                     const float Desired = ActiveSlamTargetLungeCM * Smooth;
-                    const float Step = Desired - ActiveSlamLungeAppliedCM;
+                    float Step = Desired - ActiveSlamLungeAppliedCM;
+                    if (const auto* ContactSub = GetWorld() ? GetWorld()->GetSubsystem<UEntityContactSubsystem>() : nullptr)
+                    {
+                        Step = ContactSub->ClampMeleeLungeDelta(this, CombatTarget(), LockedSlamDir, Step, 8.f);
+                    }
                     if (Step > 0.25f)
                     {
                         FHitResult SweepHit;
@@ -610,7 +615,7 @@ float ABlueCrystalOreSpider::CombatStoppingRange() const
     if (VillageDefenseCombat::IsRaidTarget(this, TargetPawn))
         return FMath::Max(110.f, SlamInnerRadius - 35.f);
     if (IsValid(TargetPawn) && !HasThrowSight(TargetPawn))
-        return 90.f; // Sight blocked by pillar/corner — keep advancing to clear lane
+        return 145.f; // Sight blocked by pillar/corner — keep advancing cleanly outside 3-bead body envelope
     if (GetWorld() && GetWorld()->GetTimeSeconds() >= NextThrowAt)
     {
         // Hold at comfortable throw band while throw is ready; if Slam is also ready and target closes inside 350 cm, Slam wins!

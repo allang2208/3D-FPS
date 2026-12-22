@@ -8,7 +8,8 @@
 - **逐条核销对话需求**：核对用户本段对话中的每条要求与中途返工修正（数值、音效复用、改名、交互手感、特效细节），确认没有某一条只改了一半（例如主攻击改了音效复用但冲刺/技能分支漏改）。
 - **跨系统注册与 Tag 分支**：
   - 新增子类或移除父类 Tag（如移除 `MinerZombie` 改加 `HammerMinerZombie`）时，全仓搜索旧 Tag 的 `ActorHasTag(...)` 与 `Cast<...>`，检查名称显示、韧性/防御核心表、图鉴/刷怪菜单、尸体/倒地接地、伤害类型/克制判定（如圣光亡灵）、共享音频白名单等是否全部覆盖。
-  - 若有静态数据校验工具（如 `Tools/Monsters/check_monster_core_stats.py`），必须运行并确认 `PROBLEMS (0)`。
+  - 若有静态数据校验工具（如 `Tools/Monsters/check_monster_core_stats.py`），必须运行并确认 `PROBLEMS (0)`；同时核查 `MonsterCoreStats.cpp` 等类型分发链中**具体派生子类（如 `AForestWolfMonster`）必须排在父类兜底（如 `AWolfMonster`）之前**，严禁子类属性被父类分支静默覆盖。
+  - **UE 5.8 Python 材质构建与 Masked 骨骼植被材质暗坑**：调用 `MaterialEditingLibrary.connect_material_expressions` 时须显式断言返回值 `== True`（`VertexColor` RGB 输出引脚为空串 `""`，`Desaturation` 输入引脚为 `""`，误写 `"RGB"`/`"Input"` 会静默断线导致默认灰白棋盘格）；骨骼附着 Masked 植被材质严禁手写带 LWC/WPO 循环依赖的 Custom HLSL，应使用纯原生 UE 5.8 SM6 节点并无头确认 `0 warnings`。
 - **预加载与打包目录**：
   - 新增怪物/武器/技能/召唤物路径是否纳入 `GatherAssetPaths`、`MonsterPreloadRegistry` 或对应子系统预载？召唤技能是否顺带预载了召唤物资产？
   - 新增 `/Game/...` 顶层目录是否已在 `Config/DefaultGame.ini` 的 `DirectoriesToAlwaysCook` 覆盖范围内？
@@ -39,7 +40,7 @@
    - **专用服 `-NullRHI` 3P 原模隐槽重影、3P 长枪音轨静默 & 客机退役暂存件准入**：凡依赖 `GetResourceForRendering()` / `IsMaterialSectionShown()` 隐藏原模槽并挂载模块化子件的 3P 拷贝（含矿镐/斧/战锤及 M249/PKM/QJB-201 与步枪原厂枪口/后托/后握把/机瞄/脚架），必须在 `FPSPlayerBodyEquipment::CaptureWeapon` 结合子组件/逻辑态提供 `bDSPrimary` 无渲染数据兜底，否则专用服下远端客机出现双模重影；凡通过 `LongGunAudio::Resolve` 绑定的长枪/机枪必须同步登记于 `FPSPlayerBodyGunEffects.cpp` `FittedGunReports::Find()` 避免专服 3P 开火静默；击杀触发型武器组件（如 `UVexHeavySuppressorComponent`）须 fail-closed 校验档案/枪匠、排除 `ActiveProductionTool()` 并在主手空置时回退检查 `ActiveOffhandSlot()`；凡退役物品（如 `tool_shovel`）须在 `RemoveRetiredItems` 同步清理 `EnhancementItem` 且于 `SanitizeGuestProfile` 校验之前调用，并在 `SanitizeNetworkItem` 钳位缩减后的强化上限与剥离退役改造槽。
    - **复制服务端起点时钟乱序零值与晚进尸体静音**：核查所有 `ServerClock() - ReplicatedStartTime` 客端寿命/蓄力计算是否强守卫 `ReplicatedStartTime > 0.0` 并绑定时钟 `OnRep`，防止 `OnRep_Nodes()` 先到达时算出超大 `Age` 永久跳刷客机特效或首帧误爆预警光；核查怪物死亡是否复制 `ReplicatedDeathServerTime` 使晚进客机静默落稳尸姿，以及远端 3D 投射物/持续火带音效是否显式带 `Attenuation`（如 `ATT_FireMagic`）。
    - **专服关闭 Mesh Tick 的 Socket 脚底退化与专服 PIE 隔离**：凡在专用服停用 `GetMesh()` Tick 的角色/怪物，核查 `GetPawnViewLocation()` 与投射物/特效发射点是否守卫 `!IsDedicatedServer && GetNumComponentSpaceTransforms() > 0` 并提供解析 Actor 空间坐标兜底（防空骨骼缓存退回脚底导致视距失明或火球炸脚）；核查特效/动画/震屏/预载专服短路是否完整覆盖 `NM_DedicatedServer || IsRunningDedicatedServer() || GI->IsDedicatedServerInstance()`，且专服跳过纯视觉动画预载。
-   - 详见 [ue5-multiplayer-netcode](../../../ue5-multiplayer-netcode/SKILL.md) 已有 46 条工程铁律。
+   - 详见 [ue5-multiplayer-netcode](../../../ue5-multiplayer-netcode/SKILL.md) 已有 47 条工程铁律。
 
 ---
 

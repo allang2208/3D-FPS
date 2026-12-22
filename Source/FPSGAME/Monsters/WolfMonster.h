@@ -67,7 +67,7 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Wolf|AI", meta=(Units="s")) float PackAlertTime = 1.2f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Wolf|Bite") float BiteDamage = 22.f;
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Wolf|Bite", meta=(Units="cm")) float BiteTriggerRange = 155.f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Wolf|Bite", meta=(Units="cm")) float BiteTriggerRange = 195.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Wolf|Bite", meta=(Units="cm")) float ContactRadius = 30.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Wolf|Bite", meta=(Units="s")) float BiteWindup = .12f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Wolf|Bite", meta=(Units="s")) float BiteCooldown = 1.25f;
@@ -104,6 +104,7 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Wolf") int32 SuccessfulHits = 0;
 
     bool Dead() const { return State == EWolfState::Dying || State == EWolfState::Ragdoll; }
+    bool IsBiteCooldownReady() const { return BiteCooldownLeft <= 0.f; }
     bool IsWildlifeWolf() const { return bWildlifeWolf; }
     void ResumeWildlifeStateClock();
     void RememberWildlifeThreat(const FVector& Source);
@@ -118,8 +119,8 @@ public:
     void SetLocomotion(bool bMoving, bool bReturning);
     void ReachedHome();
     UFUNCTION(BlueprintCallable, Category="Wolf|Combat") void InterruptAttack(float Seconds = .45f);
-    void StartHitPresentation();
-    void SetHitPresentationTime(float Elapsed, float Remaining);
+    virtual void StartHitPresentation();
+    virtual void SetHitPresentationTime(float Elapsed, float Remaining);
     void FinishHitReaction();
     /** Author only the gameplay copy's bone hit queries, retaining its existing body shapes. */
     UFUNCTION(BlueprintCallable, Category="Wolf|Authoring") static bool PrepareCombatPhysics(USkeletalMesh* InMesh);
@@ -132,12 +133,30 @@ public:
     virtual FVector PouncePathPoint(const FVector& Start, const FVector& End, float Alpha) const;
     /** Real flight duration; default retains the authored source-time duration. */
     virtual float PounceFlightDuration(const FVector& Start, const FVector& End) const;
+    virtual void OnPounceFlightStarted() {}
     virtual void FinishPounceMovement();
     virtual bool ShouldPlaySoftDeathLeadIn() const { return false; }
+    virtual bool UsesCustomSchemeCDeath() const { return false; }
     virtual void OnDeathPresentationStarted() {}
- private:
-    void AlignVisual();
+    virtual void AlignVisual();
+    virtual void OnPrepareMeleeAttack(APawn* Victim, float Distance2D) {}
+    virtual FName ResolveMeleeActionName() const { return TEXT("AttackBite"); }
+    virtual void AdvanceMeleeLunge(float PreviousSeconds, float CurrentSeconds) {}
+    virtual float ActiveMeleeContactAngle() const { return BiteContactAngle; }
+    virtual bool IsMeleeContactTimeAllowed(float SourceSeconds) const { return true; }
+    virtual bool ShouldResetComboContact(float PreviousSeconds, float CurrentSeconds) const { return false; }
+    virtual float ActiveMeleeDamageScale() const { return 1.f; }
+    APawn* ActiveAttackTarget() const { return Target.Get(); }
+    FVector ActiveAttackDirection() const { return AttackDirection; }
+    bool HuntingSightFrom(const APawn* Victim, const FVector& From) const;
+    FVector PredictHuntingTarget(APawn* Victim, float Seconds, float MaxDistance) const;
     UQuadrupedTemplateAnimInstance* Animation() const;
+    float ClipLength(FName Action) const;
+    bool HasAlerted() const { return bHasAlerted; }
+    void MarkAlerted() { bHasAlerted = true; }
+    float ReactionSeconds = 0.f;
+    FName ReactionAction;
+ private:
     void EnterState(EWolfState NewState);
  protected:
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -150,13 +169,10 @@ public:
     void AdvanceAttack(float PreviousSeconds);
     void AdvancePounce(float SourceSeconds);
     void TryContact(float SourceSeconds);
-    bool HuntingSightFrom(const APawn* Victim, const FVector& From) const;
-    FVector PredictHuntingTarget(APawn* Victim, float Seconds, float MaxDistance) const;
     void TrackHuntingWindup(float PreviousSeconds);
     void AlertPack();
     void Die(AController* Killer);
     void EnterRagdoll();
-    float ClipLength(FName Action) const;
 
     TWeakObjectPtr<APawn> Target;
     FVector IncomingHitDirection = FVector::ZeroVector;
@@ -168,9 +184,7 @@ public:
     UPROPERTY(Replicated) float ActivePounceFlightSeconds = 0.f;
     float BiteCooldownLeft = 0.f;
     float PounceCooldownLeft = 0.f;
-    float ReactionSeconds = 0.f;
     float RecoverySeconds = 0.f;
-    FName ReactionAction;
     // One snapshot carries direction and event identity, including consecutive same-side hits.
     UPROPERTY(ReplicatedUsing=OnRep_WildlifeHitPresentation) FWildlifeWolfHitPresentation WildlifeHitPresentation;
     UFUNCTION() void OnRep_WildlifeHitPresentation();

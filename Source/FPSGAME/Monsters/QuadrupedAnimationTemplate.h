@@ -39,6 +39,8 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Quadruped") TObjectPtr<USkeletalMesh> ReferenceMesh;
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Quadruped") TMap<FName, FQuadrupedTemplateAction> Actions;
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Locomotion", meta=(ClampMin="1", Units="cm/s")) float WalkSpeed = 140.f;
+    /** Optional intermediate trot gait (> WalkSpeed & < RunSpeed with a "Trot" action). 0 disables trot. */
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Locomotion", meta=(ClampMin="0", Units="cm/s")) float TrotSpeed = 0.f;
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Locomotion", meta=(ClampMin="1", Units="cm/s")) float RunSpeed = 450.f;
     /** Gait selection is separate from the source speed used to calculate stride length. */
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Locomotion", meta=(ClampMin="0", ClampMax="1")) float RunBlendStartRatio = .35f;
@@ -47,6 +49,7 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Locomotion", meta=(ClampMin="1", Units="deg/s")) float FullTurnYawRate = 120.f;
     /** Normalized phase offsets, to be fitted to the target animal's foot contacts. */
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Locomotion", meta=(ClampMin="0", ClampMax="1")) float WalkPhaseOffset = 0.f;
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Locomotion", meta=(ClampMin="0", ClampMax="1")) float TrotPhaseOffset = 0.f;
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Locomotion", meta=(ClampMin="0", ClampMax="1")) float RunPhaseOffset = 0.f;
 
     const FQuadrupedTemplateAction* FindAction(FName Name) const { return Actions.Find(Name); }
@@ -80,8 +83,12 @@ public:
     UPROPERTY(Transient) FPoseSnapshot PreviousPose;
     float IdleTime = 0.f;
     float GaitPhase = 0.f;
+    float WalkTrotAlpha = 0.f;
     float WalkRunAlpha = 0.f;
     float TurnAlpha = 0.f;
+    float TurnInPlaceTime = 0.f;
+    float TurnInPlaceAlpha = 0.f;
+    float TurnInPlaceSideAlpha = 0.f;
     float MoveAlpha = 0.f;
     float TransitionAlpha = 1.f;
 protected:

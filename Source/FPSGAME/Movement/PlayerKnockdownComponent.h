@@ -31,6 +31,11 @@ public:
     /** Hash lookup (no component scan); every knockdown component registers itself with its owner. */
     static UPlayerKnockdownComponent* Find(const AActor* Owner);
     static bool IsKnockedDown(const AActor* Owner);
+    static bool IsKnockedDownOrPending(const AActor* Owner)
+    {
+        const auto* Found = Find(Owner);
+        return Found && (Found->bActive || Found->bPendingLanding || Found->bBuckOffAirborne);
+    }
     /** Reference frame for camera-space first-person arm solvers: ViewmodelDropRoot while reparented, else FallbackCamera. */
     static const USceneComponent* ViewmodelFrame(const AActor* Owner,const USceneComponent* FallbackCamera,const USceneComponent* Component=nullptr);
     /** Attach parent for first-person viewmodels that maintain their own camera attachment (e.g. mirrored pistol). */
@@ -44,8 +49,8 @@ public:
     /** Authority only. Ignored while a knockdown runs or waits, while dead, in water, flying or resting. The body
      *  clip falls on the back, away from the current facing; a hit from another side needs its own clip first. */
     bool Apply();
-    /** Authority: starts airborne buck-off back-fall immediately upon leaving saddle, seamlessly continuing into ground impact on touchdown. */
-    bool BeginBuckOff(const FVector& FallDirection);
+    /** Authority: starts airborne buck-off / knockback back-fall immediately, seamlessly continuing into ground impact on touchdown. */
+    bool BeginBuckOff(const FVector& FallDirection, bool bAutoCommitLandingOnAuthority = false);
     /** Authority: commits ground impact timing (0.58s -> 0.62s back slam) and wall clearance when a bucked rider touches down. */
     void CommitBuckOffLanding();
     /** Local/remote immediate airborne visual lead-in driven from replicated ThrowVelocity before/alongside component replication. */
@@ -93,6 +98,7 @@ private:
     float BuckOffStartYaw=0.f, BuckOffTargetYaw=0.f;
     bool bActive=false;
     bool bBuckOffAirborne=false;
+    bool bBuckOffAutoCommitAuthority=false;
     /** Server: knocked down in the air; starts on landing (or gives up after PlayerKnockdownMotion::LandingWait). */
     bool bPendingLanding=false;
     double PendingSince=0.;

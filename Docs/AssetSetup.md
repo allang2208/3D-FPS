@@ -1,5 +1,7 @@
 # 恢复完整 UE5 内容
 
+森林狼（`AForestWolfMonster`）终版 46 个 `.uasset` 包（`/Game/Monsters/ForestWolf/`）、Rigify 主母版/FBX/PBR 可编辑源、软体尸体笼体数据、全游玩家↔怪物防穿模与统一兜底击退及圣鹿草饰重构收尾见[收尾发布记录](Publication/ForestWolfAndContactCloseout_20261222/README.md)与[森林狼跨盘源与终版交付索引](../SourceAssets/ForestWolf/README.md)（271 文件可逆清退恢复清单留存本机 F 盘，NAS 待备份）。
+
 烬角圣鹿（`AAshenHornbearerLord`）终版 50 个 `.uasset` 包（`/Game/Monsters/AshenHornbearer/`）、Blender/FBX/PBR/48kHz 音频可编辑源、求解器数据与 2,550 文件可逆清退恢复清单保留于本机 D/F 盘并待纳入 NAS，详见[烬角圣鹿跨盘源与终版交付索引](../SourceAssets/AshenHornbearer/README.md)。
 
 宝箱蛇和碑影圣母的蒙皮、闭箱、动画、材质及联机增量见[双领主交付与恢复](Publication/LordsWrap20261221/README.md)。

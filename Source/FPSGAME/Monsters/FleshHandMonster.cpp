@@ -7,6 +7,7 @@
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "FleshHandKnockdownComponent.h"
+#include "../Movement/EntityBodyContact.h"
 #include "MonsterCorpseRagdollComponent.h"
 #include "MonsterCombatTuning.h"
 #include "FleshHandChargeFX.h"
@@ -67,6 +68,12 @@ void UFleshHandPushComponent::Apply(ACharacter* Target,FVector D,float CM)
  auto* C=Target->FindComponentByClass<UFleshHandPushComponent>();
  if(!C){C=NewObject<UFleshHandPushComponent>(Target);Target->AddInstanceComponent(C);C->RegisterComponent();}
  C->Direction=D.GetSafeNormal2D();C->Distance=CM;C->Age=0;C->SetComponentTickEnabled(true);
+}
+bool UFleshHandPushComponent::IsActiveOn(const AActor* Target)
+{
+ if(!Target)return false;
+ const auto* C=Target->FindComponentByClass<UFleshHandPushComponent>();
+ return C && C->IsComponentTickEnabled() && C->Distance>0.f;
 }
 void UFleshHandPushComponent::TickComponent(float Dt,ELevelTick Type,FActorComponentTickFunction* Tick)
 {
@@ -534,6 +541,9 @@ void AFleshHandMonster::ContactDamage()
   const FVector D=GetActorTransform().InverseTransformPosition(P->GetActorLocation());bool Touch=false;
   for(const FVector Zone:{FVector(30,0,40.8),FVector(34.8,-31.2,26.4),FVector(34.8,31.2,26.4)})
    Touch|=FVector2D(D.X-Zone.X*1.35,D.Y-Zone.Y*1.35).SizeSquared()<=FMath::Square(Zone.Z*1.35);
+  if(!Touch && D.X>-10.f)
+   if(const auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+    Touch=(ContactSub->ComputeEnvelopeSurfaceGap(this,P)<=32.f);
   if(Touch)UGameplayStatics::ApplyDamage(P,PhysicalAttack,GetController(),this,UEnemyMeleeDamage::StaticClass());
   if(Busy())return;
  }

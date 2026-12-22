@@ -244,109 +244,13 @@ def build_chain_material(tex_bc, tex_orm, tex_n) -> u.Material:
 
 
 def build_foliage_material(tex_bc, tex_n) -> u.Material:
-    """R12: Skeletal-mesh photogrammetry English Oak leaf material directly reusing shared
-    `/Game/Dungeons/HedgeMaze/CanopyRestR2/T_CR2_Oak_{BC,N}` (+0.00 MB VRAM!), matching CanopyRestR2
-    `M_CR2_Leaves` alpha-coverage masked TwoSidedFoliage shading + WeatherWetness + 0-bone tip breeze WPO."""
-    mat = get_or_reset_material("M_AshenHornbearer_Foliage")
-    mat.set_editor_property("blend_mode", u.BlendMode.BLEND_MASKED)
-    mat.set_editor_property("opacity_mask_clip_value", 0.44)
-    mat.set_editor_property("two_sided", True)
-    try:
-        mat.set_editor_property("shading_model", u.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
-    except Exception:
-        pass
-    try:
-        mat.set_editor_property("max_world_position_offset_displacement", 4.0)
-    except Exception:
-        pass
-    mark_skeletal_usage(mat)
-
-    n_bc = MEL.create_material_expression(mat, u.MaterialExpressionTextureSample, -900, -340)
-    n_bc.texture = tex_bc; n_bc.sampler_type = u.MaterialSamplerType.SAMPLERTYPE_COLOR
-    n_nrm = MEL.create_material_expression(mat, u.MaterialExpressionTextureSample, -900, 140)
-    n_nrm.texture = tex_n; n_nrm.sampler_type = u.MaterialSamplerType.SAMPLERTYPE_NORMAL
-
-    n_vcol = MEL.create_material_expression(mat, u.MaterialExpressionVertexColor, -900, -60)
-
-    # Optional WeatherWetness MPC (same MPC_FPS_Weather used by CanopyRestR2; falls back safely to 0.0 if absent)
-    mpc_weather = u.load_asset("/Game/Weather/Materials/MPC_FPS_Weather")
-    if mpc_weather:
-        n_wet = MEL.create_material_expression(mat, u.MaterialExpressionCollectionParameter, -900, 360)
-        n_wet.set_editor_property("collection", mpc_weather)
-        n_wet.set_editor_property("parameter_name", "WeatherWetness")
-    else:
-        n_wet = MEL.create_material_expression(mat, u.MaterialExpressionConstant, -900, 360)
-        n_wet.set_editor_property("r", 0.0)
-
-    n_pig = MEL.create_material_expression(mat, u.MaterialExpressionCustom, -420, -300)
-    n_pig.set_editor_property("output_type", u.CustomMaterialOutputType.CMOT_FLOAT3)
-    n_pig.set_editor_property("description", "AshenCanopyOakPigment")
-    n_pig.set_editor_property("code", OAK_PIGMENT_HLSL)
-    n_pig.set_editor_property("inputs", [make_ci(k) for k in ("Blade", "VertTint", "Wet")])
-    MEL.connect_material_expressions(n_bc,   "RGB", n_pig, "Blade")
-    MEL.connect_material_expressions(n_vcol, "RGB", n_pig, "VertTint")
-    MEL.connect_material_expressions(n_wet,  "",    n_pig, "Wet")
-
-    # Subsurface leaf backlit transmission matching CanopyRestR2 `Albedo * (0.55, 0.79, 0.48)`
-    n_sss_col = MEL.create_material_expression(mat, u.MaterialExpressionConstant3Vector, -620, -140)
-    n_sss_col.set_editor_property("constant", u.LinearColor(0.55, 0.79, 0.48, 1.0))
-    n_sss = MEL.create_material_expression(mat, u.MaterialExpressionMultiply, -340, -160)
-    MEL.connect_material_expressions(n_pig,     "", n_sss, "A")
-    MEL.connect_material_expressions(n_sss_col, "", n_sss, "B")
-
-    n_rough = MEL.create_material_expression(mat, u.MaterialExpressionCustom, -420, 20)
-    n_rough.set_editor_property("output_type", u.CustomMaterialOutputType.CMOT_FLOAT1)
-    n_rough.set_editor_property("description", "AshenCanopyOakRoughness")
-    n_rough.set_editor_property("code", OAK_ROUGH_HLSL)
-    n_rough.set_editor_property("inputs", [make_ci(k) for k in ("VertTint", "Wet")])
-    MEL.connect_material_expressions(n_vcol, "RGB", n_rough, "VertTint")
-    MEL.connect_material_expressions(n_wet,  "",    n_rough, "Wet")
-
-    n_spec = MEL.create_material_expression(mat, u.MaterialExpressionConstant, -420, 120)
-    n_spec.set_editor_property("r", 0.17)
-
-    n_vein = MEL.create_material_expression(mat, u.MaterialExpressionCustom, -420, 220)
-    n_vein.set_editor_property("output_type", u.CustomMaterialOutputType.CMOT_FLOAT3)
-    n_vein.set_editor_property("description", "AshenCanopyOakVeinNormal")
-    n_vein.set_editor_property("code", OAK_NORMAL_HLSL)
-    n_vein.set_editor_property("inputs", [make_ci("Veins")])
-    MEL.connect_material_expressions(n_nrm, "RGB", n_vein, "Veins")
-
-    # Zero-bone GPU leaf-tip micro-breeze WPO driven strictly by VertexColor.A (0.04 petiole -> 1.00 tip!)
-    n_wpos = MEL.create_material_expression(mat, u.MaterialExpressionWorldPosition, -900, 520)
-    n_time = MEL.create_material_expression(mat, u.MaterialExpressionTime, -900, 620)
-    n_bamp = MEL.create_material_expression(mat, u.MaterialExpressionScalarParameter, -900, 740)
-    n_bamp.set_editor_property("parameter_name", "BreezeAmp")
-    n_bamp.set_editor_property("default_value", 1.0)
-
-    n_wpo = MEL.create_material_expression(mat, u.MaterialExpressionCustom, -420, 560)
-    n_wpo.set_editor_property("output_type", u.CustomMaterialOutputType.CMOT_FLOAT3)
-    n_wpo.set_editor_property("description", "AshenCanopyOakTipBreeze")
-    n_wpo.set_editor_property("code", FOLIAGE_BREEZE_WPO_HLSL)
-    n_wpo.set_editor_property("inputs", [make_ci(k) for k in ("WorldPos", "TimeVal", "VertRGB", "VertAlpha", "BreezeAmp")])
-    MEL.connect_material_expressions(n_wpos, "",    n_wpo, "WorldPos")
-    MEL.connect_material_expressions(n_time, "",    n_wpo, "TimeVal")
-    MEL.connect_material_expressions(n_vcol, "RGB", n_wpo, "VertRGB")
-    MEL.connect_material_expressions(n_vcol, "A",   n_wpo, "VertAlpha")
-    MEL.connect_material_expressions(n_bamp, "",    n_wpo, "BreezeAmp")
-
-    MEL.connect_material_property(n_pig,   "",  u.MaterialProperty.MP_BASE_COLOR)
-    MEL.connect_material_property(n_bc,    "A", u.MaterialProperty.MP_OPACITY_MASK)
-    MEL.connect_material_property(n_rough, "",  u.MaterialProperty.MP_ROUGHNESS)
-    MEL.connect_material_property(n_spec,  "",  u.MaterialProperty.MP_SPECULAR)
-    MEL.connect_material_property(n_vein,  "",  u.MaterialProperty.MP_NORMAL)
-    try:
-        MEL.connect_material_property(n_sss, "", u.MaterialProperty.MP_SUBSURFACE_COLOR)
-    except Exception:
-        pass
-    try:
-        MEL.connect_material_property(n_wpo, "", u.MaterialProperty.MP_WORLD_POSITION_OFFSET)
-    except Exception:
-        pass
-
-    MEL.recompile_material(mat)
-    save_strict(mat, "M_AshenHornbearer_Foliage")
-    return mat
+    """Pure-native UE 5.8 SM6 English Oak leaf material (zero LWC/Custom HLSL WPO cycle)."""
+    import importlib.util
+    helper_path = Path(__file__).with_name("fix_ashen_foliage_material_ue5.py")
+    spec = importlib.util.spec_from_file_location("fix_ashen_foliage_material_ue5", str(helper_path))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.rebuild_ashen_foliage_material()
 
 
 def import_anim_clip(src_fbx: Path, asset_name: str, skeleton, preview_mesh) -> dict:

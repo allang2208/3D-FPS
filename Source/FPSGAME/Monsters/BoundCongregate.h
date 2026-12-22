@@ -124,7 +124,7 @@ private:
     double NextBite=0.,NextFlurry=0.;
     uint8 AttackChoice=0,NextFlurryHit=0,NextFlurrySound=0;
 public:
-    UPROPERTY(EditAnywhere,Category="Combat|Flurry",meta=(ClampMin="0")) float FlurryRange=280.f;
+    UPROPERTY(EditAnywhere,Category="Combat|Flurry",meta=(ClampMin="0")) float FlurryRange=325.f;
     UPROPERTY(EditAnywhere,Category="Combat|Flurry",meta=(ClampMin="0")) float FlurryDamage=24.f;
     UPROPERTY(EditAnywhere,Category="Combat|Flurry",meta=(ClampMin="0")) float FlurryFinisherDamage=45.f;
     UPROPERTY(EditAnywhere,Category="Combat|Flurry",meta=(ClampMin="0.1")) float FlurryCooldown=4.5f;
