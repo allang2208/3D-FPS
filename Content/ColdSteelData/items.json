@@ -12397,5 +12397,174 @@
     "icon_fallback": "翠影湖巨鳟鱼王",
     "world_mesh": "/Game/ForestPathStudy/VillageRegion/FishingCabin/Fish/SM_FC_FreshTrout_Static.SM_FC_FreshTrout_Static",
     "desc": "盘踞翠影湖深水主槽的罕见琥珀金斑巨鳟，常于阴雨天浮至中层觅食，跃水挣扎力道惊人。体格硕大占背包 2×3 格位，价值极高。"
+  },
+  "alchemy_plan_brew_calming_incense_oil": {
+    "id": "alchemy_plan_brew_calming_incense_oil",
+    "name": "药品设计图·定神熏香油",
+    "type": "药品设计图",
+    "category": "blueprint",
+    "rarity": "epic",
+    "grade": "epic",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 600,
+    "sell_souls": 300,
+    "icon": "Icons/WovenScroll/alchemy_blueprint_green.png",
+    "ue_icon": "Icons/WovenScroll/alchemy_blueprint_green.png",
+    "icon_fallback": "药品设计图·定神熏香油",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_AlchemyGreen.MI_AlchemyGreen",
+    "alchemy_recipe": "brew_calming_incense_oil",
+    "alchemy_output": "calming_incense_oil",
+    "alchemy_output_name": "定神熏香油",
+    "alchemy_station": "制药台",
+    "desc": "绿绳封装的炼金药品设计图，记载着女祭师以安魂草药压制方尖碑精神控制的秘法——「定神熏香油」。在背包中右键使用，消耗一卷并永久解锁制药台的对应配方。已学会的设计图可在任意商店出售。",
+    "stats": [
+      {
+        "name": "图纸类别",
+        "value": "炼金药品设计图"
+      },
+      {
+        "name": "解锁配方",
+        "value": "定神熏香油"
+      },
+      {
+        "name": "制作设施",
+        "value": "制药台"
+      }
+    ]
+  },
+  "calming_incense_oil": {
+    "id": "calming_incense_oil",
+    "name": "定神熏香油",
+    "category": "consumable",
+    "type": "消耗品",
+    "rarity": "epic",
+    "grade": "epic",
+    "level": 1,
+    "price": 480,
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 3,
+    "maxStack": 3,
+    "inventory_unit": "瓶",
+    "useCooldown": 5.0,
+    "useEffect": {
+      "maxSanityPercent": 50.0
+    },
+    "buffs": [
+      {
+        "label": "SAN 降低减免",
+        "value": 25.0,
+        "unit": "%",
+        "duration": 300.0,
+        "note": "随时可饮用；5 分钟内任何降低 SAN 值的效果减低 25%（含地牢环境、怪物攻击/诅咒与随机事件扣 SAN）；重复饮用刷新持续时间，倍率不叠加；死亡重生后清除。另可携入树篱迷宫于汇聚中庭香钵点燃以破除方尖碑控心。"
+      }
+    ],
+    "icon": "Icons/calming_incense_oil.png",
+    "iconImage": "Icons/calming_incense_oil.png",
+    "dropImage": "Icons/calming_incense_oil.png",
+    "ue_icon": "Icons/calming_incense_oil.png",
+    "icon_fallback": "熏香油",
+    "desc": "以圣泉白鸢尾与复合稳定剂依女祭师秘方慢萃而成的清透青玉安魂药剂。饮用后立即恢复 50% 最大 SAN 值，并在接下来的 5 分钟内使任何降低 SAN 值的效果减低 25%。携入树篱迷宫时本局必定出现「月光骸骨庭院」与「奇怪的落叶堆」，于三路汇聚中庭的中央方尖碑香钵处点燃亦可唤醒被精神控制的女祭师神志（离境不掉落）。",
+    "description": "以圣泉白鸢尾与复合稳定剂依女祭师秘方慢萃而成的清透青玉安魂药剂。饮用后立即恢复 50% 最大 SAN 值，并在接下来的 5 分钟内使任何降低 SAN 值的效果减低 25%。携入树篱迷宫时本局必定出现「月光骸骨庭院」与「奇怪的落叶堆」，于三路汇聚中庭的中央方尖碑香钵处点燃亦可唤醒被精神控制的女祭师神志（离境不掉落）。",
+    "stats": [
+      {
+        "name": "恢复 SAN",
+        "value": "+最大 SAN 值的 50%"
+      },
+      {
+        "name": "SAN 降低减免",
+        "value": "+25%（全部掉 SAN 效果）"
+      },
+      {
+        "name": "增益持续",
+        "value": "5 分钟"
+      },
+      {
+        "name": "迷宫秘仪",
+        "value": "携入必出 T1 与落叶堆 · 香钵点燃破除控心"
+      }
+    ]
+  },
+  "sunken_spring_iris": {
+    "id": "sunken_spring_iris",
+    "name": "圣泉白鸢尾",
+    "category": "material",
+    "type": "药剂材料",
+    "loot_group": "alchemy",
+    "rarity": "rare",
+    "level": 1,
+    "price": 45,
+    "sell_souls": 45,
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 10,
+    "maxStack": 10,
+    "inventory_unit": "份",
+    "icon": "Icons/Forageables/sunken_spring_iris.png",
+    "ue_icon": "Icons/Forageables/sunken_spring_iris.png",
+    "icon_fallback": "圣泉白鸢尾",
+    "world_mesh": "/Game/Dungeons/HedgeMaze/SunkenSpringIris/Meshes/SM_HM_T3_SpringIris_Pickup.SM_HM_T3_SpringIris_Pickup",
+    "desc": "采自树篱迷宫「沉陷圣泉迷苑」浅水石阶边缘的白色水生鸢尾。象牙白垂瓣与淡冰蓝立瓣间缀有蜜金花髯，长期受清泉浸润而自带清冽宁神香气，可作为珍贵炼金药材保存（默认竖直占1×2格，最多堆叠10份）。",
+    "description": "采自树篱迷宫「沉陷圣泉迷苑」浅水石阶边缘的白色水生鸢尾。象牙白垂瓣与淡冰蓝立瓣间缀有蜜金花髯，长期受清泉浸润而自带清冽宁神香气，可作为珍贵炼金药材保存（默认竖直占1×2格，最多堆叠10份）。",
+    "stats": [
+      {
+        "name": "原料分类",
+        "value": "稀有圣泉炼金草药"
+      },
+      {
+        "name": "单格堆叠上限",
+        "value": "10 份"
+      },
+      {
+        "name": "背包占格",
+        "value": "1×2（竖直）"
+      }
+    ]
+  },
+  "priestess_son_remains": {
+    "id": "priestess_son_remains",
+    "name": "女祭师之子遗骸",
+    "category": "material",
+    "type": "树篱迷宫关键遗物",
+    "rarity": "epic",
+    "grade": "epic",
+    "level": 1,
+    "price": 0,
+    "unsellable": true,
+    "grid_w": 1,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 1,
+    "maxStack": 1,
+    "inventory_unit": "具",
+    "drop_on_dungeon_exit": true,
+    "icon": "Icons/priestess_son_remains.png",
+    "ue_icon": "Icons/priestess_son_remains.png",
+    "icon_fallback": "遗骸",
+    "world_mesh": "/Game/Dungeons/HedgeMaze/BriarGallowsAltar/Meshes/SM_HM_BGA_ExpeditionSkeleton.SM_HM_BGA_ExpeditionSkeleton",
+    "desc": "女祭师之子被血祭后的瘦小遗骸，由忠实信徒冒死盗出并藏匿在奇怪落叶堆下方的幽暗石室之中。骸骨外缘尚留着以银线草草缝合的粗麻圣布残角。携往「月光骸骨庭院」的破损哥特石棺安葬，方能了却女祭师执念。离开地牢时将自动从背包掉落至地面，地牢无人重置后销毁。",
+    "description": "女祭师之子被血祭后的瘦小遗骸，由忠实信徒冒死盗出并藏匿在奇怪落叶堆下方的幽暗石室之中。骸骨外缘尚留着以银线草草缝合的粗麻圣布残角。携往「月光骸骨庭院」的破损哥特石棺安葬，方能了却女祭师执念。离开地牢时将自动从背包掉落至地面，地牢无人重置后销毁。",
+    "stats": [
+      {
+        "name": "物品分类",
+        "value": "树篱迷宫主线剧情关键遗物"
+      },
+      {
+        "name": "安葬地点",
+        "value": "月光骸骨庭院 · 破损哥特石棺"
+      },
+      {
+        "name": "离境规则",
+        "value": "离开地牢自动掉落至地面（重置销毁）"
+      }
+    ]
   }
 }

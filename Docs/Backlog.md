@@ -1,5 +1,17 @@
 # 待办事项（未做清单）
 
+## 树篱迷宫主线与真结局剧情线 · 祭师守卫与黑暗大祭师（怪物）· 秘陵祭卫重铠（装备）（2026-12-22 暂停交接，下个会话继续）
+
+> 完整世界观、三态因果、规则拍板与全链路代码入口见 [HedgeMaze_Story_And_TrueEnding_Quest_20261221.md](Dungeons/HedgeMaze_Story_And_TrueEnding_Quest_20261221.md)（2026-12-22 收尾终检已通过 `BUILD_EXIT=0` / `DLL_TIME 2026-12-22 21:13:54` / `OUR_STALE=0`）。
+
+- [x] **树篱迷宫主线（Phase 1）+ 真结局支线（Item 1 & Phase 2）+ Phase 3C 女祭师圣洁青光友军助战 AI 与真结局秘宝库 + 过渡房锚点/大地图/圣泉水渠 + 药品设计图体系 + 「定神熏香油」3-LOD/7 步炼金/SAN 减伤/《炼金手记》卷四 + 「圣泉白鸢尾」V2 采集闭环**：全部已接入并通过 UE 5.8 `-NullRHI` 全量资产/Nanite/LOD/贴图审计、400 局求解器压测、D3D12 离屏实拍及联机/专服收尾排雷。
+- [x] **装备开发 · 「秘陵祭卫重铠（`PriestessGuardSet20261222`）」Stage 1 高模精修母版 V3**：复用 `SK_Jason_Base`（342 骨男体），已完成 V3 概念定稿与三视图（[Concept_V3.jpg](F:/FPSGAMEData/ArtReviews/HedgeMaze/20261222-PriestessGuard-ArmorConcept/PriestessGuard_Armor_Concept_V3.jpg) · [Turnaround_V3.jpg](F:/FPSGAMEData/ArtReviews/HedgeMaze/20261222-PriestessGuard-ArmorConcept/PriestessGuard_Armor_Turnaround_V3.jpg)）以及 Blender 5.1 高模母版 V3（`3,394,534` 评估三角面 / `416` 对象 / 5 独立可拆组件 `01_Helmet_HP`..`05_Boots_HP`，[PriestessGuard_V3_HighPoly_Master.blend](F:/FPSGAMEData/ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/HighPolyV3/PriestessGuard_V3_HighPoly_Master.blend) · [9 机位 Cycles 审片板](F:/FPSGAMEData/ArtReviews/PriestessGuardSet20261222/HighPolyV3/) · 参数化脚本 `Tools/PriestessGuardSet/HighPolyV3/`）；早期未过审的 V2.1 `60` 份 `.uasset`（`415.47 MiB`）已移出 AlwaysCook 目录归档至 `F:/FPSGAMEData/ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Archived_V21_UE5_UAssets/`。
+- [ ] **【下个会话优先】装备开发 · 「秘陵祭卫重铠（`PriestessGuardSet20261222`）」Stage 2 游戏化管线与玩家套装接入**：确认 V3 高模形态（或局部精修）→ 分 5 件低模重拓扑 → Cycles 真高模→低模 4K PBR 烘焙（Normal/AO/Curvature/ORM，严分 `MSM_DEFAULT_LIT` 硬表面金属与 `MSM_CLOTH` 软织物）→ `Robust Weight Transfer 1.2.0` 342 骨精细绑权 → `Newton VBD` 垂褶 + UE 5.8 `Chaos Cloth` 罩袍 → 3 级 LOD → UE 5.8 入库与 D3D12 实拍 → 按 `ue5-armor-set-workflow` 补齐玩家穿戴 7 步（属性/强化、背包图标、浮窗、配方、裁剪剪影与图册收录）。
+- [ ] **【下个会话】怪物开发 · Phase 3A 封闭密室精英怪「祭师守卫」**：在 `SK_Jason_Base` 上装配定稿「秘陵祭卫重铠」，补齐武器/60fps 战斗动作/AI/特效音效，替换 `Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.cpp:1121` 封闭密室 `HM_LeafVortex_Vault` 中的 `AChainWatcherMonster` 占位测试怪。
+- [ ] **【下个会话】怪物开发 · Phase 3B 树篱迷宫隐藏最终 Boss「黑暗大祭师」**：概念设计与三视图评审 → 3D 骨骼/4K PBR/LOD/死亡演出 → 60fps 战斗动作集 → 特效与 48kHz 音效 → 新建 `ADarkHighPriestBoss` 并在 `Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.cpp:468`（`SpawnStageBossActorAuthority`）一行替换 `TrueEndingBossPlaceholder`（与 Phase 3C 友军女祭师破结界/助战/安息消散/真结局秘宝库无缝合流）。
+- [ ] **树篱迷宫前序 2 个随机事件补齐正式选项与数值表**：`#15 thornWheelbarrow`（荆棘独轮车）与 `#16 gargoyleFountain`（石像鬼喷泉）——模型、Nanite/LOD、水体/喷泉与锚点均已验收，待用户提供设计表格后补齐正式选项、判定档位与奖励并同步 Excel。
+- [ ] **树篱迷宫全链路实机 PIE 与联机试玩验收**（`runtime_tested=false`）：实机跑通「采白鸢尾 → 枯树石槽拿绿绳设计图 → 制药台 7 步炼制 → 饮用测 50% SAN+5 分钟 25% 减伤 → 带熏香保底进图 → 香钵和平女祭师 → 落叶堆密室联机增援/传送朝向 → T1 主石棺安葬 → 王庭态 C 友军女祭师破结界/助战/真结局秘宝库」。
+
 ## 武器 · QJB-201 轻机枪（`ue_lmg201`）精修与枪口补齐（2026-12-21 暂停，待续）
 - [ ] **QJB-201（`LMG201Upgrade_20261221`）外观与细节二次精修**：当前 R2（`94→16` 槽、全 4 LOD、12 张 4K PBR 贴图及雕塑后托/握把）已入库 UE 5.8 并通过 D3D12 离屏校验，但用户反馈整体观感仍偏粗糙；后续恢复时优先从高精拓扑、真实 QJB-201 机匣/护木/导气箍/后托细节雕刻（告别基础几何拼接感）及 4K 写实材质微纹理入手整体拔高，同时按需补齐本轮为 PKM/M249 适配的通用枪口（`NT4-S` / `KESTREL-9K` / `VEX-30M Heavy` / `M7-3B` / `KRS-42`）。现用源与一键回退见 [LMG201Upgrade_20261221](Tools/Weapons/LMG201Upgrade_20261221/README.md) · [改前 SHA-256 备份](F:/FPSGAMEData/ArtProduction/LMG201Upgrade_20261221/Backup_BeforeReplace/)。
 ## 白崖深窟 · 蓝晶矿冢（2026-12-12 暂停）

@@ -13,6 +13,9 @@
 - **预加载与打包目录**：
   - 新增怪物/武器/技能/召唤物路径是否纳入 `GatherAssetPaths`、`MonsterPreloadRegistry` 或对应子系统预载？召唤技能是否顺带预载了召唤物资产？
   - 新增 `/Game/...` 顶层目录是否已在 `Config/DefaultGame.ini` 的 `DirectoriesToAlwaysCook` 覆盖范围内？
+- **美术资产目录与旧模退场卫生（[AssetDirectoryStandard.md](../../../../Docs/AssetDirectoryStandard.md)）**：
+  - 本轮若用新模型替换了旧模型或导入了学习/参考样例：确认无正式资产引用 `/Game/_Reference/` 或 `/Game/_Staging/`，且未在正式目录并存残留历史试制高模；换路径替换的旧模型可用 `python Tools/AssetHygiene/asset_hygiene.py replace-check <旧路径> [--apply]` 校验后按当日日期备份至 `Y:/备份/FPSGAME_AssetClean_YYYYMMDD/` 并直接删除本地旧档（本地不留重复档）。
+  - **暂停/废案资产禁留 `AlwaysCook` 目录**：凡中途暂停或被用户打回的试制版本（如 `PriestessGuardSet20261222` 初版 V2.1 `60` 份 `415.47 MiB` `.uasset`），收尾前必须确认零运行引用并立即移出 `DefaultGame.ini` AlwaysCook 覆盖目录（试制期优先落 `/Game/_Staging/` 永久 `NeverCook`），避免数百 MiB 废弃贴图与网格混入打包。
 
 ---
 
@@ -58,6 +61,7 @@
   - **高模非 Nanite 模块化武器/后托 1-LOD 陷阱、RefSkeleton 与 MID 脏缓存**：克隆或新建传说枪身外壳与专用后托/旋转子件须用 `-NullRHI` 核验 `num_lods >= 3..4`、冷启重载确认 `lod_screen_sizes` 非全 0 且活体克隆 `RefSkeleton` `bone_diffs == 0`（防 A-Pose 1P 手指拉爆入镜）；动态武器/护盾 MID 每帧标量写入须加脏检查（`>1e-3`）防腰射态 120 Hz 空刷 RenderThread。
   - **UE 5.8 Python 无头改 LOD / 贴图与配件母材质三项高发暗坑**：① `StaticMesh` 无 `auto_compute_lod_screen_size` Python 属性，严禁在 `try/except: pass` 内先写该属性再调 `set_lod_screen_sizes`；在 `-run=pythonscript` 命令列中 `unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)` 可能返回 `None`，需配合 `or unreal.new_object(unreal.StaticMeshEditorSubsystem)` 调用 `set_lods`（`StaticMeshReductionOptions.auto_compute_lod_screen_size=False`）与 `set_lod_screen_sizes`，并在独立新进程冷重载回读确认屏占比非零；② 在 `-ExecutePythonScript` 中若先加载引用某贴图的 `StaticMesh` 再保存该 `Texture2D`，异步贴图编译会占用句柄触发 Win32 `Error Code 32`，必须先 `AssetRegistry.wait_for_completion()` 并**先保存 `Texture2D` 再加载 `StaticMesh`**；贴图迭代重导严禁 `if does_asset_exist(): continue`；③ 新建武器/配件主材质必须显式写入 `used_with_static_lighting=True` 并核查附属高面件（如 228k 侧弹匣）是否补齐 3~4 级 LOD。
   - **Nanite 网格母材质 `used_with_nanite` 门禁**：任何启用了 `nanite=True` 的静态网格，其引用的根材质必须经无头脚本回读确认 `used_with_nanite == True`（用于 HISM 时同时确认 `used_with_instanced_static_meshes == True`），并在导入脚本中显式写入，避免打包或运行时静默退回默认灰材质。
+  - **多材质槽 LOD 运行时覆写与重导入脚本一致性**：凡对多 LOD 水体或道具网格做运行时材质/雨天覆写（如 `SM_HM_SpringRill_Water` 调用 `SetMaterial` + `ClearwaterRain::Apply`），必须循环 `0 .. GetNumMaterials() - 1` 覆盖全槽，严禁写死槽 `0` 导致远距切 LOD1/LOD2 跳回静态无雨或默认灰格；收尾阶段若离线补修了 `.uasset` 的 LOD、`TC_EDITOR_ICON` 或 Nanite 标志，必须同步修改对应 `Tools/` 重导入脚本防止后续重导回退。
   - 详见 [fpsgame-performance-development.md](../../../ue5-performance-packaging/references/fpsgame-performance-development.md)。
 
 ---

@@ -1,0 +1,384 @@
+{
+  "schema_version": 2,
+  "dungeon": "HedgeMaze",
+  "description": "Modular data-driven irregular orthogonal room-shape pool for HedgeMaze small_transition courtyards. Legend: '#' = walkable flagstone, 'I' = interior solid 9.6m hedge island, '.' = carved exterior notch, 'M' = explicit garden mud bed. Grid rows are ordered North (+Y, top) to South (-Y, bottom); cols West (-X, left) to East (+X, right). Local anchor coordinates [x, y] use cell-space X in [0..W] (West->East), Y in [0..H] (South->North), automatically transformed under mirror/rotate90 variants.",
+  "templates": [
+    {
+      "id": "HM_TR_CompactRect_4x4",
+      "display_name": "经典方庭",
+      "weight": 0.55,
+      "allow_mirror_x": false,
+      "allow_mirror_y": false,
+      "allow_rotate_90": false,
+      "allow_event": true,
+      "allow_hidden_passage": true,
+      "tags": ["classic", "compact", "event_ready"],
+      "grid": [
+        "####",
+        "####",
+        "####",
+        "####"
+      ],
+      "core_cell": [2.0, 2.0],
+      "event_anchor": [2.68, 2.78],
+      "event_look_at": [1.55, 1.55],
+      "monster_spawns": [
+        {"name": "E_SpawnA", "cell": [1.22, 2.82]},
+        {"name": "E_SpawnB", "cell": [2.82, 1.18]},
+        {"name": "E_SpawnC", "cell": [1.22, 1.18]},
+        {"name": "E_FlankA", "cell": [2.95, 2.06]},
+        {"name": "E_FlankB", "cell": [2.06, 1.05]}
+      ],
+      "props": []
+    },
+    {
+      "id": "HM_TR_BroadRect_5x4",
+      "display_name": "经典长庭",
+      "weight": 0.50,
+      "allow_mirror_x": false,
+      "allow_mirror_y": false,
+      "allow_rotate_90": true,
+      "allow_event": true,
+      "allow_hidden_passage": true,
+      "tags": ["classic", "compact", "event_ready"],
+      "grid": [
+        "#####",
+        "#####",
+        "#####",
+        "#####"
+      ],
+      "core_cell": [2.5, 2.0],
+      "event_anchor": [3.65, 2.85],
+      "event_look_at": [2.10, 1.75],
+      "monster_spawns": [
+        {"name": "E_SpawnA", "cell": [1.35, 2.90]},
+        {"name": "E_SpawnB", "cell": [3.65, 1.15]},
+        {"name": "E_SpawnC", "cell": [1.35, 1.15]},
+        {"name": "E_FlankA", "cell": [2.50, 2.95]},
+        {"name": "E_FlankB", "cell": [2.50, 1.05]}
+      ],
+      "props": []
+    },
+    {
+      "id": "HM_TR_DiagChamfer_5x5",
+      "display_name": "对角切角庭院",
+      "weight": 1.35,
+      "allow_mirror_x": true,
+      "allow_mirror_y": true,
+      "allow_rotate_90": false,
+      "allow_event": true,
+      "allow_hidden_passage": true,
+      "tags": ["irregular", "chamfer", "event_ready", "crimson_friendly"],
+      "grid": [
+        ".####",
+        "#####",
+        "#####",
+        "#####",
+        "####."
+      ],
+      "core_cell": [2.5, 2.5],
+      "event_anchor": [1.85, 3.60],
+      "event_look_at": [3.00, 2.25],
+      "monster_spawns": [
+        {"name": "E_SpawnA", "cell": [3.75, 3.80]},
+        {"name": "E_SpawnB", "cell": [3.25, 1.45]},
+        {"name": "E_SpawnC", "cell": [1.20, 1.20]},
+        {"name": "E_FlankA", "cell": [2.75, 2.55]},
+        {"name": "E_FlankB", "cell": [3.95, 2.15]}
+      ],
+      "props": []
+    },
+    {
+      "id": "HM_TR_SingleNotch_5x5",
+      "display_name": "单角内凹庭院",
+      "weight": 1.15,
+      "allow_mirror_x": true,
+      "allow_mirror_y": true,
+      "allow_rotate_90": false,
+      "allow_event": true,
+      "allow_hidden_passage": true,
+      "tags": ["irregular", "notch", "event_ready"],
+      "grid": [
+        "####.",
+        "#####",
+        "#####",
+        "#####",
+        "#####"
+      ],
+      "core_cell": [2.5, 2.5],
+      "event_anchor": [3.25, 3.25],
+      "event_look_at": [1.80, 1.80],
+      "monster_spawns": [
+        {"name": "E_SpawnA", "cell": [1.20, 3.80]},
+        {"name": "E_SpawnB", "cell": [3.80, 1.20]},
+        {"name": "E_SpawnC", "cell": [1.20, 1.20]},
+        {"name": "E_FlankA", "cell": [2.25, 2.25]},
+        {"name": "E_FlankB", "cell": [3.85, 2.45]}
+      ],
+      "props": []
+    },
+    {
+      "id": "HM_TR_CloisterBay_6x4",
+      "display_name": "单墩双龛长庭",
+      "weight": 1.35,
+      "allow_mirror_x": false,
+      "allow_mirror_y": true,
+      "allow_rotate_90": false,
+      "allow_event": true,
+      "allow_hidden_passage": true,
+      "tags": ["irregular", "alcove", "event_ready"],
+      "grid": [
+        "##..##",
+        "######",
+        "######",
+        "######"
+      ],
+      "core_cell": [3.0, 1.5],
+      "event_anchor": [3.06, 2.22],
+      "event_look_at": [3.06, 0.85],
+      "monster_spawns": [
+        {"name": "E_SpawnA", "cell": [1.10, 3.10]},
+        {"name": "E_SpawnB", "cell": [4.90, 3.10]},
+        {"name": "E_SpawnC", "cell": [4.75, 1.15]},
+        {"name": "E_FlankA", "cell": [1.25, 1.15]},
+        {"name": "E_FlankB", "cell": [3.06, 1.05]}
+      ],
+      "props": []
+    },
+    {
+      "id": "HM_TR_CornerNotchL_6x5",
+      "display_name": "缺角L形庭院",
+      "weight": 1.30,
+      "allow_mirror_x": true,
+      "allow_mirror_y": true,
+      "allow_rotate_90": false,
+      "allow_event": true,
+      "allow_hidden_passage": true,
+      "tags": ["irregular", "l_shape", "event_ready"],
+      "grid": [
+        "####..",
+        "######",
+        "######",
+        "######",
+        "######"
+      ],
+      "core_cell": [2.5, 2.0],
+      "event_anchor": [3.65, 3.15],
+      "event_look_at": [2.00, 1.80],
+      "monster_spawns": [
+        {"name": "E_SpawnA", "cell": [1.25, 3.80]},
+        {"name": "E_SpawnB", "cell": [4.95, 2.95]},
+        {"name": "E_SpawnC", "cell": [4.80, 1.15]},
+        {"name": "E_FlankA", "cell": [1.25, 1.15]},
+        {"name": "E_FlankB", "cell": [2.65, 2.00]}
+      ],
+      "props": []
+    },
+    {
+      "id": "HM_TR_StaggerZ_6x5",
+      "display_name": "错位阶梯Z庭院",
+      "weight": 1.40,
+      "allow_mirror_x": true,
+      "allow_mirror_y": true,
+      "allow_rotate_90": false,
+      "allow_event": true,
+      "allow_hidden_passage": true,
+      "tags": ["irregular", "z_shape", "event_ready", "crimson_friendly"],
+      "grid": [
+        "####..",
+        "######",
+        "######",
+        "######",
+        "..####"
+      ],
+      "core_cell": [3.0, 2.5],
+      "event_anchor": [3.60, 3.15],
+      "event_look_at": [2.20, 2.00],
+      "monster_spawns": [
+        {"name": "E_SpawnA", "cell": [1.20, 3.85]},
+        {"name": "E_SpawnB", "cell": [4.95, 2.95]},
+        {"name": "E_SpawnC", "cell": [4.85, 1.15]},
+        {"name": "E_FlankA", "cell": [2.35, 1.85]},
+        {"name": "E_FlankB", "cell": [1.15, 1.85]}
+      ],
+      "props": []
+    },
+    {
+      "id": "HM_TR_TwinNiche_6x5",
+      "display_name": "侧墩凹龛庭院",
+      "weight": 1.25,
+      "allow_mirror_x": false,
+      "allow_mirror_y": true,
+      "allow_rotate_90": false,
+      "allow_event": true,
+      "allow_hidden_passage": true,
+      "tags": ["irregular", "alcove", "event_ready"],
+      "grid": [
+        "##..##",
+        "######",
+        "######",
+        "######",
+        "######"
+      ],
+      "core_cell": [3.0, 2.0],
+      "event_anchor": [3.06, 3.12],
+      "event_look_at": [3.06, 1.60],
+      "monster_spawns": [
+        {"name": "E_SpawnA", "cell": [1.05, 4.06]},
+        {"name": "E_SpawnB", "cell": [4.95, 4.06]},
+        {"name": "E_SpawnC", "cell": [4.80, 1.20]},
+        {"name": "E_FlankA", "cell": [1.20, 1.20]},
+        {"name": "E_FlankB", "cell": [3.06, 1.55]}
+      ],
+      "props": []
+    },
+    {
+      "id": "HM_TR_ChamferCross_6x6",
+      "display_name": "切角十字庭院",
+      "weight": 1.45,
+      "allow_mirror_x": false,
+      "allow_mirror_y": false,
+      "allow_rotate_90": false,
+      "allow_event": true,
+      "allow_hidden_passage": true,
+      "tags": ["irregular", "cross", "symmetric", "event_ready", "crimson_friendly"],
+      "grid": [
+        ".####.",
+        "######",
+        "######",
+        "######",
+        "######",
+        ".####."
+      ],
+      "core_cell": [3.0, 3.0],
+      "event_anchor": [1.75, 4.25],
+      "event_look_at": [3.10, 2.90],
+      "monster_spawns": [
+        {"name": "E_SpawnA", "cell": [4.25, 4.25]},
+        {"name": "E_SpawnB", "cell": [4.25, 1.75]},
+        {"name": "E_SpawnC", "cell": [1.75, 1.75]},
+        {"name": "E_FlankA", "cell": [3.06, 3.06]},
+        {"name": "E_FlankB", "cell": [4.75, 3.06]}
+      ],
+      "props": []
+    },
+    {
+      "id": "HM_TR_GrandNotchL_6x6",
+      "display_name": "大切角L形庭院",
+      "weight": 1.40,
+      "allow_mirror_x": true,
+      "allow_mirror_y": true,
+      "allow_rotate_90": false,
+      "allow_event": true,
+      "allow_hidden_passage": true,
+      "tags": ["irregular", "l_shape", "deep_notch", "event_ready"],
+      "grid": [
+        "####..",
+        "####..",
+        "######",
+        "######",
+        "######",
+        "######"
+      ],
+      "core_cell": [2.5, 2.5],
+      "event_anchor": [3.20, 3.25],
+      "event_look_at": [1.75, 1.80],
+      "monster_spawns": [
+        {"name": "E_SpawnA", "cell": [1.20, 4.80]},
+        {"name": "E_SpawnB", "cell": [2.95, 4.85]},
+        {"name": "E_SpawnC", "cell": [4.85, 2.95]},
+        {"name": "E_FlankA", "cell": [4.75, 1.20]},
+        {"name": "E_FlankB", "cell": [1.25, 1.25]}
+      ],
+      "props": []
+    },
+    {
+      "id": "HM_TR_BroadWingT_6x6",
+      "display_name": "阔翼T形庭院",
+      "weight": 1.35,
+      "allow_mirror_x": true,
+      "allow_mirror_y": false,
+      "allow_rotate_90": false,
+      "allow_event": true,
+      "allow_hidden_passage": true,
+      "tags": ["irregular", "t_shape", "event_ready", "crimson_friendly"],
+      "grid": [
+        "..####",
+        "######",
+        "######",
+        "######",
+        "######",
+        "..####"
+      ],
+      "core_cell": [3.5, 3.0],
+      "event_anchor": [2.45, 4.15],
+      "event_look_at": [3.60, 2.80],
+      "monster_spawns": [
+        {"name": "E_SpawnA", "cell": [4.80, 4.75]},
+        {"name": "E_SpawnB", "cell": [4.80, 1.25]},
+        {"name": "E_SpawnC", "cell": [2.45, 1.85]},
+        {"name": "E_FlankA", "cell": [3.65, 3.00]},
+        {"name": "E_FlankB", "cell": [1.15, 3.95]}
+      ],
+      "props": []
+    },
+    {
+      "id": "HM_TR_DoubleButtress_6x6",
+      "display_name": "双墩对峙庭院",
+      "weight": 1.30,
+      "allow_mirror_x": false,
+      "allow_mirror_y": false,
+      "allow_rotate_90": true,
+      "allow_event": true,
+      "allow_hidden_passage": false,
+      "tags": ["irregular", "alcove", "symmetric", "event_ready"],
+      "grid": [
+        "##..##",
+        "######",
+        "######",
+        "######",
+        "######",
+        "##..##"
+      ],
+      "core_cell": [3.0, 3.0],
+      "event_anchor": [3.06, 4.10],
+      "event_look_at": [3.06, 2.40],
+      "monster_spawns": [
+        {"name": "E_SpawnA", "cell": [1.05, 4.95]},
+        {"name": "E_SpawnB", "cell": [4.95, 4.95]},
+        {"name": "E_SpawnC", "cell": [4.95, 1.05]},
+        {"name": "E_FlankA", "cell": [1.05, 1.05]},
+        {"name": "E_FlankB", "cell": [3.06, 1.90]}
+      ],
+      "props": []
+    },
+    {
+      "id": "HM_TR_CenterIsland_6x6",
+      "display_name": "回环岛心庭院",
+      "weight": 1.50,
+      "allow_mirror_x": false,
+      "allow_mirror_y": false,
+      "allow_rotate_90": false,
+      "allow_event": false,
+      "allow_hidden_passage": true,
+      "tags": ["irregular", "island", "labyrinth_only"],
+      "grid": [
+        "######",
+        "######",
+        "##II##",
+        "##II##",
+        "######",
+        "######"
+      ],
+      "core_cell": [1.0, 3.0],
+      "monster_spawns": [
+        {"name": "E_SpawnA", "cell": [1.05, 4.95]},
+        {"name": "E_SpawnB", "cell": [4.95, 4.95]},
+        {"name": "E_SpawnC", "cell": [4.95, 1.05]},
+        {"name": "E_FlankA", "cell": [1.05, 1.05]},
+        {"name": "E_FlankB", "cell": [3.06, 4.95]}
+      ],
+      "props": []
+    }
+  ]
+}

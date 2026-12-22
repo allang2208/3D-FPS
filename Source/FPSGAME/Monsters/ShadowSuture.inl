@@ -24,7 +24,7 @@ inline bool Clear(const AShadowWidowLord* Caster,const APawn* Pawn,const FVector
 
 bool AShadowWidowLord::CanSuture(const APawn* Candidate) const
 {
-    if(!SutureClip||!HasAuthority()||!ShadowSutureRuntime::Alive(Candidate)
+    if(bPlayerAlly||!SutureClip||!HasAuthority()||!ShadowSutureRuntime::Alive(Candidate)
        ||ShadowSundialRuntime::Now(GetWorld())<SutureReady)return false;
     const FVector Offset=Candidate->GetActorLocation()-GetActorLocation();
     const double Range=Offset.Size2D();
@@ -33,10 +33,39 @@ bool AShadowWidowLord::CanSuture(const APawn* Candidate) const
 
 APawn* AShadowWidowLord::PrepareSpell(APawn* Preferred)
 {
-    if(!HasAuthority()||!IsValid(Preferred)||State==ENurseState::Dead)return nullptr;
+    if(!HasAuthority()||!IsValid(Preferred)||State==ENurseState::Dead||bPacifiedPeaceful||bSacredFadingOut)return nullptr;
+    if(bPlayerAlly&&!IsValidSpellVictim(Preferred))return nullptr;
     const uint16 LastSerial=Dial.Serial;
     Dial=FShadowSundialCue{};
     Dial.Serial=LastSerial;
+    if(bPlayerAlly)
+    {
+        // Ally Priestess alternates Sacred Sundial Sweeps (high boss disruption) and Sacred Cinder Orbs,
+        // while pulsing a gentle Sanctuary Calm aura (+8 SAN) for nearby players every 14 seconds!
+        TryPulseSanctuaryCalmAuthority();
+        if(!bWeaveInBasic && ShadowSundialRuntime::Now(GetWorld())>=SundialReady && PrepareSundial(Preferred))
+        {
+            AttackClip=SundialClip;
+            SundialReady=Dial.Started+4.40;
+            bWeaveInBasic=true;
+            RecoveryTime=FMath::Max(.55f,3.60f-AttackClip->GetPlayLength());
+            return Preferred;
+        }
+        if(PrepareCinder(Preferred))
+        {
+            bWeaveInBasic=false;
+            return Preferred;
+        }
+        if(ShadowSundialRuntime::Now(GetWorld())>=SundialReady && PrepareSundial(Preferred))
+        {
+            AttackClip=SundialClip;
+            SundialReady=Dial.Started+4.40;
+            bWeaveInBasic=true;
+            RecoveryTime=FMath::Max(.55f,3.60f-AttackClip->GetPlayLength());
+            return Preferred;
+        }
+        return nullptr;
+    }
     if(PrepareVeil(Preferred)){bWeaveInBasic=true;return Preferred;}
     if(bWeaveInBasic&&PrepareCinder(Preferred))return Preferred;
     APawn* Chosen=nullptr;
@@ -160,6 +189,19 @@ void AShadowWidowLord::SetStitchPhase(uint8 Phase,float Seconds)
 
 float AShadowWidowLord::TakeDamage(float Damage,const FDamageEvent& Event,AController* InstigatorController,AActor* Causer)
 {
+    if (bPacifiedPeaceful || bSacredFadingOut) return 0.f;
+    if (bPlayerAlly)
+    {
+        // Strict zero friendly-fire immunity against players, player controllers, and fellow allies!
+        if ((InstigatorController && InstigatorController->IsPlayerController())
+            || RangedAttackQuery::IsFriendlyUnit(this, Causer)
+            || (InstigatorController && RangedAttackQuery::IsFriendlyUnit(this, InstigatorController->GetPawn())))
+        {
+            return 0.f;
+        }
+        // Sacred sanctuary ward softens incoming boss hits so Priestess reliably holds pressure through the duel.
+        Damage *= 0.45f;
+    }
     using namespace ShadowSutureRuntime;
     if(HasAuthority()&&Damage>0.f&&Event.IsOfType(FPointDamageEvent::ClassID))
     {

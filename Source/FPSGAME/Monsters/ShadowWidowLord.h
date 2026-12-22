@@ -6,6 +6,7 @@
 #include "ShadowWidowLord.generated.h"
 
 class UDynamicMeshComponent;
+class UMaterialInstanceDynamic;
 class UMaterialInterface;
 class UPointLightComponent;
 class USphereComponent;
@@ -60,6 +61,7 @@ class FPSGAME_API AShadowWidowLord : public ANurseZombie
     GENERATED_BODY()
 public:
     AShadowWidowLord(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
+    virtual void OnConstruction(const FTransform& Transform) override;
     virtual void PreInitializeComponents() override;
     virtual void Tick(float DeltaSeconds) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -81,6 +83,49 @@ public:
     APawn* PrepareSpell(APawn* Preferred);
     virtual float TakeDamage(float Damage, const FDamageEvent& Event, AController* InstigatorController, AActor* Causer) override;
     bool PreparePresentation();
+
+    /** Phase 2 HedgeMaze Storyline: interrupts hostility and switches Shadow Widow (Priestess) into invulnerable peaceful state! */
+    void SetPacifiedPeacefulAuthority(bool bPeaceful);
+    UFUNCTION(BlueprintPure, Category="Widow|Story")
+    bool IsPacifiedPeaceful() const { return bPacifiedPeaceful; }
+    UFUNCTION()
+    void OnRep_PacifiedPeaceful();
+
+    /** Phase 3C HedgeMaze True Ending: configures Priestess as a Sacred Teal-Cyan PlayerAlly fighting alongside players in HM_Boss! */
+    void ConfigureAsTrueBossAllyAuthority(APawn* TargetBoss);
+    UFUNCTION(BlueprintPure, Category="Widow|Story")
+    bool IsPlayerAlly() const { return bPlayerAlly; }
+    APawn* GetAllyBossTarget() const { return AllyBossTarget.Get(); }
+
+    /** Phase 3C Opening Presentation: broadcasts sacred teal-gold obelisk barrier shatter ring at ShatterCenter. */
+    void TriggerBarrierShatterCueAuthority(const FVector& ShatterCenter);
+
+    /** Phase 3C Post-Victory Farewell: smooth 2.15s arcane teal-gold dissolution (aligned with MineCavern Anna). */
+    UFUNCTION(BlueprintCallable, Category="Widow|Story")
+    void BeginSacredFadeOutAuthority(float DurationSec = 2.15f);
+    UFUNCTION(BlueprintPure, Category="Widow|Story")
+    bool IsSacredFadingOut() const { return bSacredFadingOut; }
+
+    bool IsSacredVisualMode() const { return (bPacifiedPeaceful || bPlayerAlly) && State != ENurseState::Dead && !bSacredFadingOut; }
+    bool IsValidSpellVictim(const APawn* Candidate) const;
+
+    UPROPERTY(ReplicatedUsing=OnRep_PacifiedPeaceful)
+    bool bPacifiedPeaceful = false;
+    UPROPERTY(ReplicatedUsing=OnRep_PlayerAlly)
+    bool bPlayerAlly = false;
+    UPROPERTY(ReplicatedUsing=OnRep_SacredFade)
+    bool bSacredFadingOut = false;
+    UPROPERTY(Replicated)
+    double SacredFadeStartedAt = -1.0;
+    UPROPERTY(Replicated)
+    float SacredFadeDuration = 2.15f;
+    UPROPERTY(ReplicatedUsing=OnRep_BarrierShatter)
+    double BarrierShatterStartedAt = -1.0;
+    UPROPERTY(Replicated)
+    FVector_NetQuantize10 BarrierShatterOrigin = FVector::ZeroVector;
+    UFUNCTION() void OnRep_PlayerAlly();
+    UFUNCTION() void OnRep_SacredFade();
+    UFUNCTION() void OnRep_BarrierShatter();
 protected:
     virtual bool UsesSharedHumanoidAudio() const override { return false; }
     virtual void StartStateAnimation(UAnimSequence* Clip, bool bLoop) override;
@@ -185,4 +230,30 @@ private:
     double StitchViewEpoch = -1.;
     uint16 StitchViewSerial = 0;
     double RitualAge() const;
+
+    // Phase 3C Sacred Teal-Cyan Ally & True-Ending Presentation state
+    TWeakObjectPtr<APawn> AllyBossTarget;
+    double SanctuaryPulseReady = 0.0;
+    bool bSacredVisualsApplied = false;
+    bool bSacredFadeVisualsStarted = false;
+    double BarrierShatterAudioPlayedAt = -1.0;
+    double NextSacredAuraPaint = 0.0;
+    double NextBarrierPaint = 0.0;
+    float SacredFadeElapsed = 0.0f;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInterface> SacredOverlayMaterial;
+    UPROPERTY(Transient) TObjectPtr<UDynamicMeshComponent> SacredAuraMesh;
+    UPROPERTY(Transient) TObjectPtr<UPointLightComponent> SacredAuraLight;
+    UPROPERTY(Transient) TObjectPtr<UDynamicMeshComponent> BarrierShatterMesh;
+    UPROPERTY(Transient) TObjectPtr<UPointLightComponent> BarrierShatterLight;
+    UPROPERTY(Transient) TObjectPtr<UPointLightComponent> SacredFadeLight;
+    TArray<TWeakObjectPtr<UMaterialInstanceDynamic>> SacredFadeMIDs;
+    TMap<int32, TWeakObjectPtr<UMaterialInterface>> SavedCrimsonTearMaterials;
+    bool IsWidowDedicatedServer() const;
+    void ApplySacredVisualsLocal(bool bEnable);
+    void UpdateSacredAuraVisuals(double Now);
+    void UpdateBarrierShatterVisuals(double Now);
+    void StartSacredFadeVisualsLocal();
+    void TickSacredFadeVisuals(float DeltaSeconds);
+    void TryPulseSanctuaryCalmAuthority();
+    void GatherSpellAreaVictims(const FVector& Center, float Radius, TArray<APawn*>& Out) const;
 };

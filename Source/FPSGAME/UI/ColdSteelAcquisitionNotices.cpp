@@ -1,6 +1,7 @@
 #include "ColdSteelStatusModel.h"
 #include "../Items/EquipmentPlans.h"
 #include "../Items/ModificationPlans.h"
+#include "../Items/AlchemyPlans.h"
 #include "ColdSteelItemRarity.h"
 #include "ColdSteelUIStyle.h"
 using namespace ColdSteelInventory;
@@ -72,7 +73,7 @@ void UColdSteelStatusModel::QueueAcquisitionNotices(const FColdSteelProfile& Bef
         for(auto& Notice:Ordered)
         {
             Notice.Count=AfterVariants.FindRef(Notice.Key)-BeforeVariants.FindRef(Notice.Key);
-            if(Notice.Count>0&&(EquipmentPlans::IsPlan(Notice.Key)||ModificationPlans::IsPlan(Notice.Key)))
+            if(Notice.Count>0&&(EquipmentPlans::IsPlan(Notice.Key)||ModificationPlans::IsPlan(Notice.Key)||AlchemyPlans::IsPlan(Notice.Key)))
             {
                 FString Definition,Variant;
                 Notice.Key.Split(TEXT("|"),&Definition,&Variant);
@@ -83,7 +84,9 @@ void UColdSteelStatusModel::QueueAcquisitionNotices(const FColdSteelProfile& Bef
                 {
                     const TCHAR* Icon=ModificationPlans::IsPlan(Definition)
                         ?ModificationPlans::IconFor(this,Definition)
-                        :EquipmentPlans::ScrollIcon;
+                        :AlchemyPlans::IsPlan(Definition)
+                            ?AlchemyPlans::ScrollIcon
+                            :EquipmentPlans::ScrollIcon;
                     PostBannerNotice(TEXT("已经学习"),Notice.Name+TEXT("可在任意商店出售"),Icon);
                 }
             }

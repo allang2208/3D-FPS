@@ -3,13 +3,14 @@
 #include "ColdSteelInventoryTypes.h"
 #include "../Items/EquipmentPlans.h"
 #include "../Items/ModificationPlans.h"
+#include "../Items/AlchemyPlans.h"
 #include "Dom/JsonObject.h"
 
 namespace DesignFolio
 {
     inline bool IsRecord(const FString& Key,const FJsonObject& Row)
     {
-        if (Key == TEXT("equipment_blueprint_book") || EquipmentPlans::IsDeferred(Row)) return false;
+        if (Key == TEXT("equipment_blueprint_book") || AlchemyPlans::IsPlan(Key) || EquipmentPlans::IsDeferred(Row)) return false;
         FString Category,Type;
         Row.TryGetStringField(TEXT("category"),Category);
         Row.TryGetStringField(TEXT("type"),Type);
@@ -33,6 +34,7 @@ namespace DesignFolio
             if (Allowed.Contains(Item.Definition) &&
                 !EquipmentPlans::IsPlan(Item.Definition) &&
                 !ModificationPlans::IsPlan(Item.Definition) &&
+                !AlchemyPlans::IsPlan(Item.Definition) &&
                 !State.DesignFolioEntries.Contains(Item.Definition))
             {
                 State.DesignFolioEntries.Add(Item.Definition);

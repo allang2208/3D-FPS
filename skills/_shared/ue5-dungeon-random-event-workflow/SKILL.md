@@ -46,6 +46,7 @@ description: FPSGAME 地牢随机事件（通用池 / 矿洞专属 / 树篱迷�
    - 大块地砖/石板地面与砌石壁面按 `ue5-hard-surface-relief-v32`（锁相 4 变体单采 POM）或 `ue5-facility-photoreal-v31` 制作；
    - 顶部石拱/门套/柱头须用闭合外向法线 3D 实体构件（严禁单面/翻转绕序致 `TwoSided=False` 漏空）+ 1:1 等比石纹 UV + 16 射线 BVH 接触 AO + 拱背深嵌拱顶防缝；
    - AI/Meshy 扫描件悬空碎片清理、零 CPU 顶点色局部幽光、`UDungeonHangingSwayComponent` 悬挂摆动与离线 3 级 LOD、以及底部自然泥土覆盖（含全网络端一致碰撞）详见 **[meshy-prop-vfx-sway-and-soil.md](references/meshy-prop-vfx-sway-and-soil.md)**；
+   - 多结局剧情支线 2-Pass 强联动、游离封闭密室联机增援/传送朝向、Boss 零显存转友军助战与多槽水体 LOD 覆写详见 **[dungeon-quest-vault-and-ally-boss-patterns.md](references/dungeon-quest-vault-and-ally-boss-patterns.md)**；
    - 复用项目已认可材质/贴图做到低显存或 `+0 MB VRAM`，所有新建贴图 `NeverStream=False`、`VT=False`、禁用 `TC_GRAYSCALE`。
 3. **Nanite / LOD / 碰撞决策（严格执行 `nanite-decision-rules.md`）**：
    - 大中型不透明静态建筑/岩壳/门框/围墙（`≥ 5,000` 面）→ **开启 Nanite**（`explicit_tangents=True`，所有引用/覆写材质 `used_with_nanite=True`，碰撞用解析 `KBoxElem` / `CTF_USE_SIMPLE_AS_COMPLEX`，严禁百万面复杂三角网格碰撞）；

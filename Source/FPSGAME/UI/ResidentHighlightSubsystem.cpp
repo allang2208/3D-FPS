@@ -3,6 +3,7 @@
 #include "../Dungeons/DungeonRandomEventNode.h"
 #include "../Dungeons/DungeonRunSubsystem.h"
 #include "../Dungeons/MineCavernBoleteCluster.h"
+#include "../Dungeons/HedgeMazeSpringIris.h"
 #include "../PostProcessShaderGuardSubsystem.h"
 #include "../NPC/VillageResidentStatus.h"
 #include "ColdSteelWorldInteraction.h"
@@ -86,12 +87,14 @@ void ColdSteelWorldInteraction::UpdateResidentHighlight(const APlayerController*
     if (Player != PC) return;
     const auto* EventNode = Cast<ADungeonRandomEventNode>(Target);
     const auto* BoleteCluster = Cast<AMineCavernBoleteCluster>(Target);
+    const auto* SpringIris = Cast<AHedgeMazeSpringIris>(Target);
     const auto* Core=Cast<AChapelShrine>(Target);
     const auto* DungeonRun = UDungeonRunSubsystem::Get(World);
     const bool bAllowedHighlight = IsValid(Target) && Target->GetWorld() == World
         && ((Core && Core->IsCore()) || VillageResidentStatus::Name(Target)
             || (EventNode && EventNode->CanInteract(Player))
             || (BoleteCluster && BoleteCluster->CanHarvest())
+            || (SpringIris && SpringIris->CanHarvest())
             || (DungeonRun && DungeonRun->IsShrine(Target) && DungeonRun->ShrineAvailable()));
     if (!bAllowedHighlight)
         Target = nullptr;

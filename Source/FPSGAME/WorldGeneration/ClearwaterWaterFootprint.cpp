@@ -95,7 +95,8 @@ const FWaterImpactFootprint* FindComplementaryWaterFootprint(const UStaticMesh* 
         }
     }
     // Authored by Tools/Fluids/author_clearwater_water.py.
-    if (Path == TEXT("/Game/Clearwater/SM_ClearwaterPlane.SM_ClearwaterPlane"))
+    if (Path == TEXT("/Game/Clearwater/SM_ClearwaterPlane.SM_ClearwaterPlane")
+        || Path == TEXT("/Game/Dungeons/HedgeMaze/SpringRill/Meshes/SM_HM_SpringRill_Water.SM_HM_SpringRill_Water"))
     {
         return BuildPlanarFootprint(Mesh);
     }

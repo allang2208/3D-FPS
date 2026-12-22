@@ -32,6 +32,10 @@ void AShadowWidowLord::StopRitualSound()
 
 void AShadowWidowLord::EndPlay(const EEndPlayReason::Type Reason)
 {
+    if(bPlayerAlly)
+    {
+        MonsterTargeting::UnregisterPlayerAlly(this);
+    }
     StopRitualSound();
     if(PalmCharge)PalmCharge->DeactivateImmediate();
     Super::EndPlay(Reason);

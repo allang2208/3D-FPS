@@ -400,6 +400,8 @@ void Scatter(const FJsonObject& Recipe, const FHedgeNurseryGrid& Nursery, int32 
     TArray<FTransform> Groups[KindCount][VariantCount];
     TArray<FXY> SpringCenters;
     Visit(TEXT("HISM_SpringSteps"),[&](const FTransform& T){ SpringCenters.Add(FXY(T.GetLocation())); });
+    TArray<FTransform> SpringRills;
+    Visit(TEXT("HISM_SpringRillStone"),[&](const FTransform& T){ SpringRills.Add(T); });
     int32 Count=0;
     for (FMark& Mark : Marks)
     {
@@ -408,11 +410,18 @@ void Scatter(const FJsonObject& Recipe, const FHedgeNurseryGrid& Nursery, int32 
         if (!Surface.Project(Mark,Out)) continue;
         // Trimmed perimeter cells still support brazier litter, but their original
         // grid squares also cover part of the descent. Keep dry drifts off the steps.
-        const double Reach=460.+Span[Mark.Kind]*Out.GetScale3D().GetAbsMax();
+        const double MarkPad = Span[Mark.Kind]*Out.GetScale3D().GetAbsMax();
+        const double Reach=460.+MarkPad;
         if (SpringCenters.ContainsByPredicate([&](FXY Center)
         {
             const FXY D=FXY(Out.GetLocation())-Center;
             return FMath::Max(FMath::Abs(D.X),FMath::Abs(D.Y))<Reach;
+        })) continue;
+        // Keep dry leaves off the sunken rectangular reflecting rills in large transition courtyards.
+        if (SpringRills.ContainsByPredicate([&](const FTransform& RillTf)
+        {
+            const FVector Local = RillTf.InverseTransformPosition(Out.GetLocation());
+            return FMath::Abs(Local.X) < (242. + MarkPad) && FMath::Abs(Local.Y) < (80. + MarkPad);
         })) continue;
         Groups[Mark.Kind][(Mark.Order>>11)%VariantCount].Add(Out);
         ++Count;
@@ -434,3 +443,4 @@ void Scatter(const FJsonObject& Recipe, const FHedgeNurseryGrid& Nursery, int32 
     }
 }
 }
+

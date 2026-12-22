@@ -15,7 +15,10 @@ struct FLayer
     FDynamicMesh3& M;
     int32 Prior;
     int32 Used=0;
-    explicit FLayer(FDynamicMesh3& Mesh):M(Mesh),Prior(Mesh.TriangleCount())
+    bool bSacredTeal=false;
+    bool bIsInkLayer=false;
+    explicit FLayer(FDynamicMesh3& Mesh,bool bInSacredTeal=false,bool bInInk=false)
+        :M(Mesh),Prior(Mesh.TriangleCount()),bSacredTeal(bInSacredTeal),bIsInkLayer(bInInk)
     {
         if(!M.HasAttributes())M.EnableAttributes();
         if(!M.Attributes()->HasPrimaryColors())M.Attributes()->EnablePrimaryColors();
@@ -30,7 +33,23 @@ struct FLayer
         const C Tints[4]={CA,CB,CD,CE};
         const FVector2f Tex[4]={Lo,{Hi.X,Lo.Y},Hi,{Lo.X,Hi.Y}};
         auto Pos=[&](int I){const V& Q=Points[I];return FVector3d(100.*Q.x,-100.*Q.y,100.*Q.z);};
-        auto Pigment=[&](int I){const C& K=Tints[I];return FVector4f(float(K.r),float(K.g),float(K.b),float(K.a));};
+        auto Pigment=[&](int I)
+        {
+            const C& K=Tints[I];
+            if(!bSacredTeal)return FVector4f(float(K.r),float(K.g),float(K.b),float(K.a));
+            const float Lum=FMath::Clamp(float(.34*K.r+.52*K.g+.14*K.b),0.f,1.4f);
+            if(bIsInkLayer)
+            {
+                // Soft translucent moonlit jade mist instead of oppressive dark ink
+                return FVector4f(.05f,.24f,.26f,float(K.a)*.42f);
+            }
+            // Transform warm brass/amber filaments into crisp Sacred Jade-Teal & Moon-Ivory light!
+            const float High=FMath::Clamp((Lum-.55f)/.45f,0.f,1.f);
+            const float R=FMath::Lerp(.08f,.84f,High)*FMath::Max(.35f,Lum);
+            const float G=FMath::Lerp(.92f,1.00f,High)*FMath::Max(.42f,Lum);
+            const float B=FMath::Lerp(.82f,.95f,High)*FMath::Max(.40f,Lum);
+            return FVector4f(R,G,B,float(K.a));
+        };
         if(Used<Prior)
         {
             // Every triangle pair is emitted in ABC, ACD order by both sinks.
@@ -76,7 +95,8 @@ struct FLayer
 struct FStream
 {
     FLayer Glow,InkLayer;
-    FStream(FDynamicMesh3& Gold,FDynamicMesh3& Shadow):Glow(Gold),InkLayer(Shadow){}
+    FStream(FDynamicMesh3& Gold,FDynamicMesh3& Shadow,bool bSacredTeal=false)
+        :Glow(Gold,bSacredTeal,false),InkLayer(Shadow,bSacredTeal,true){}
     void Quad(bool bInk,V A,V B,V D,V E,C CA,C CB,C CD,C CE,int Tile)
     {
         (bInk?InkLayer:Glow).Write(A,B,D,E,CA,CB,CD,CE,Tile);

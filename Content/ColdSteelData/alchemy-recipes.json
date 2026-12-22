@@ -698,6 +698,111 @@
       "autoBase": true,
       "freeBrewing": true,
       "bottleHeat": 40
+    },
+    {
+      "id": "brew_calming_incense_oil",
+      "version": 4,
+      "requiresUnlock": true,
+      "brewCue": "catalyst_vortex",
+      "name": "定神熏香油",
+      "output": "calming_incense_oil",
+      "description": "女祭师藏于枯树悬灯石槽中的秘仪配方（需使用「药品设计图·定神熏香油」解锁）。以圣泉白鸢尾研膏慢萃，降温投入复合稳定剂逆搅凝香；饮用立回 50% SAN 且 5 分钟内任何降低 SAN 的效果减低 25%，亦可在树篱迷宫汇聚中庭香钵点燃以破除方尖碑控心。",
+      "count": 1,
+      "bonus": 1,
+      "color": [
+        0.12,
+        0.56,
+        0.38
+      ],
+      "inputs": [
+        {
+          "item": "alchemy_pure_base_fluid",
+          "count": 1
+        },
+        {
+          "item": "sunken_spring_iris",
+          "count": 1
+        },
+        {
+          "item": "alchemy_compound_stabilizer",
+          "count": 1
+        }
+      ],
+      "steps": [
+        {
+          "action": "grind",
+          "text": "先将 1 份圣泉白鸢尾在石研钵中研细，碾出花瓣与蜜金花髯中的清冽香膏。",
+          "item": "sunken_spring_iris",
+          "amount": 3,
+          "minHeat": 0,
+          "maxHeat": 100,
+          "direction": 1,
+          "id": "s01"
+        },
+        {
+          "action": "pour",
+          "text": "基液已在锅中。锅温不高于 45 °C 时投入 1 份研细的圣泉白鸢尾，观察锅中泛起淡青色定神旋涡。",
+          "item": "sunken_spring_iris",
+          "amount": 1,
+          "minHeat": 0,
+          "maxHeat": 45,
+          "direction": 1,
+          "id": "s02"
+        },
+        {
+          "action": "stir",
+          "text": "小火温热至 35–62 °C，顺时针匀速搅匀三圈，令白鸢尾花韵融入基液、渐呈清透青玉色。",
+          "item": "",
+          "amount": 3,
+          "minHeat": 35,
+          "maxHeat": 62,
+          "direction": 1,
+          "id": "s03"
+        },
+        {
+          "action": "heat",
+          "text": "保持 50–68 °C 轻火慢萃 6 秒，凝练定神油韵；十秒沙漏可辅助估时，切忌高热焦散。",
+          "item": "",
+          "amount": 6,
+          "minHeat": 50,
+          "maxHeat": 68,
+          "direction": 1,
+          "id": "s04"
+        },
+        {
+          "action": "cool",
+          "text": "收火降温至 42 °C 以下（可关火搅拌或右键旋钮风冷泄热），防止高温灼失复合稳定剂活性。",
+          "item": "",
+          "amount": 1,
+          "minHeat": 0,
+          "maxHeat": 42,
+          "direction": 1,
+          "id": "s05"
+        },
+        {
+          "action": "pour",
+          "text": "锅温不高于 42 °C 时加入 1 份复合稳定剂，封锁清冽安魂香尘与灵药稳态。",
+          "item": "alchemy_compound_stabilizer",
+          "amount": 1,
+          "minHeat": 0,
+          "maxHeat": 42,
+          "direction": 1,
+          "id": "s06"
+        },
+        {
+          "action": "stir",
+          "text": "20–48 °C 下逆时针轻搅两圈，待青玉旋涡收拢澄澈后即可在 ≤45 °C 下装瓶。",
+          "item": "",
+          "amount": 2,
+          "minHeat": 20,
+          "maxHeat": 48,
+          "direction": -1,
+          "id": "s07"
+        }
+      ],
+      "autoBase": true,
+      "freeBrewing": true,
+      "bottleHeat": 45
     }
   ]
 }

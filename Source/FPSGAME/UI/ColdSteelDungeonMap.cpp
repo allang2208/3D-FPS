@@ -3,9 +3,11 @@
 #include "../Dungeons/DungeonRoomSubsystem.h"
 #include "../Dungeons/DungeonRandomEventNode.h"
 #include "../Dungeons/MineCavernDungeonGenerator.h"
+#include "../Dungeons/MineCavernPortcullisGate.h"
 #include "../Dungeons/HedgeMazeDungeonGenerator.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
 #include "Algo/Reverse.h"
+#include "Components/ShapeComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/World.h"
@@ -269,6 +271,17 @@ int32 FColdSteelDungeonMap::FindRoomNodeAt(FVector Position) const
     return BestId;
 }
 
+namespace
+{
+bool IsSecretUnrevealedRole(const FString& Role)
+{
+    return Role == TEXT("hidden_passage")
+        || Role == TEXT("hidden_boss")
+        || Role == TEXT("hidden_vault")
+        || Role == TEXT("isolated_vault");
+}
+}
+
 bool FColdSteelDungeonMap::MarkRoomNodeVisited(int32 NodeId)
 {
     auto* Node = RoomNodes.Find(NodeId);
@@ -279,11 +292,18 @@ bool FColdSteelDungeonMap::MarkRoomNodeVisited(int32 NodeId)
         Node->Visibility = EDungeonMapNodeVisibility::Visited;
         bChanged = true;
     }
-    // gamedev DungeonFogOfWar::visit — automatically scout directly adjacent connected rooms (depth 1)!
+    const bool bSelfIsSecret = IsSecretUnrevealedRole(Node->Role);
+    // gamedev DungeonFogOfWar::visit — automatically scout directly adjacent connected rooms (depth 1),
+    // EXCEPT secret/hidden chambers (e.g. HM_HiddenPassage_* / isolated vaults), which stay completely
+    // concealed until the player physically enters them!
     for (int32 NeighborId : Node->AdjacentNodeIds)
     {
         if (auto* Adj = RoomNodes.Find(NeighborId))
         {
+            if (!bSelfIsSecret && IsSecretUnrevealedRole(Adj->Role))
+            {
+                continue;
+            }
             if (Adj->Visibility == EDungeonMapNodeVisibility::Hidden)
             {
                 Adj->Visibility = EDungeonMapNodeVisibility::Scouted;
@@ -307,6 +327,39 @@ bool FColdSteelDungeonMap::MarkRoomNodeVisited(int32 NodeId)
                 Layer->Bounds += FVector2D(Node->WorldBounds.Max);
             }
         }
+        ++Revision;
+    }
+    return bChanged;
+}
+
+bool FColdSteelDungeonMap::MarkRoomNodeScoutedByClue(int32 NodeId)
+{
+    auto* Node = RoomNodes.Find(NodeId);
+    if (!Node) return false;
+    bool bChanged = false;
+    if (Node->Visibility == EDungeonMapNodeVisibility::Hidden)
+    {
+        Node->Visibility = EDungeonMapNodeVisibility::Scouted;
+        bChanged = true;
+    }
+    if (!Node->bScoutedByEvent)
+    {
+        Node->bScoutedByEvent = true;
+        bChanged = true;
+    }
+    if (Node->WorldBounds.IsValid)
+    {
+        auto& Layer = Layers.FindOrAdd(Node->Floor);
+        Layer.Bounds += FVector2D(Node->WorldBounds.Min);
+        Layer.Bounds += FVector2D(Node->WorldBounds.Max);
+    }
+    if (!DiscoveredFloors.Contains(Node->Floor))
+    {
+        DiscoveredFloors.Add(Node->Floor);
+        DiscoveredFloors.Sort();
+    }
+    if (bChanged)
+    {
         ++Revision;
     }
     return bChanged;
@@ -361,8 +414,13 @@ int32 FColdSteelDungeonMap::RevealNodesByDepth(int32 Depth)
         if (Hops >= MaxHops) break; // Multi-source FIFO: all remaining nodes are at the limit.
         for (int32 Adj : RoomNodes.FindChecked(Id).AdjacentNodeIds)
         {
-            if (RoomNodes.Contains(Adj) && !FinalDistances.Contains(Adj))
+            if (const auto* AdjNode = RoomNodes.Find(Adj); AdjNode && !FinalDistances.Contains(Adj))
             {
+                // Never scout or traverse into unvisited secret rooms (HM_HiddenPassage_*, isolated vaults) via events/scouting!
+                if (IsSecretUnrevealedRole(AdjNode->Role) && AdjNode->Visibility != EDungeonMapNodeVisibility::Visited)
+                {
+                    continue;
+                }
                 FinalDistances.Add(Adj, Hops + 1);
                 Frontier.Add(Adj);
             }
@@ -571,6 +629,18 @@ bool FColdSteelDungeonMap::Update(APlayerController* Player)
         {
             BindHedgeMaze(*HedgeGen);
         }
+        // Phase 2 Storyline: once Priestess is pacified in HM_HubConv, automatically highlight strangeLeafPile & T1 rooms on map!
+        if (HedgeGen->GetHubConvState() == 3)
+        {
+            if (HedgeGen->GetStrangeLeafPileRoomNodeId() != INDEX_NONE)
+            {
+                MarkRoomNodeScoutedByClue(HedgeGen->GetStrangeLeafPileRoomNodeId());
+            }
+            if (HedgeGen->GetT1OssuaryRoomNodeId() != INDEX_NONE)
+            {
+                MarkRoomNodeScoutedByClue(HedgeGen->GetT1OssuaryRoomNodeId());
+            }
+        }
         APawn* Pawn = MineViewerPawn;
         if (!Pawn || Pawn->GetController()!=Player)
         {
@@ -716,6 +786,7 @@ void FColdSteelDungeonMap::BindProceduralGraph(
         RN.InteriorCenter = MR.InteriorCenter;
         RN.FootprintPolygon = MR.FootprintPolygon;
         RN.AdjacentNodeIds = MR.AdjacentNodeIds;
+        RN.ExtraBakeSeeds = MR.ExtraBakeSeeds;
         RN.Visibility = EDungeonMapNodeVisibility::Hidden;
         RoomNodes.Add(MR.NodeId, MoveTemp(RN));
 
@@ -1164,7 +1235,7 @@ void FColdSteelDungeonMap::RecordGround(APawn& Pawn,FVector At,const UPrimitiveC
         }
         else
         {
-            PlayerArea = TEXT("弯曲矿道");
+            PlayerArea = bHedgeMazeMode ? TEXT("树篱甬道") : TEXT("弯曲矿道");
         }
         return;
     }
@@ -1240,6 +1311,8 @@ namespace MineSilhouetteInternal
         for (const FHitResult& H : Hits)
         {
             if (H.bStartPenetrating || H.ImpactNormal.Z < 0.60f) continue;
+            const UPrimitiveComponent* Comp = H.GetComponent();
+            if (!Comp || Comp->GetCollisionResponseToChannel(ECC_Pawn) != ECR_Block) continue;
             const double Dz = FMath::Abs(H.ImpactPoint.Z - RefZ);
             if (Dz <= MaxDeltaZ && Dz < BestDelta)
             {
@@ -1265,7 +1338,9 @@ namespace MineSilhouetteInternal
         double Ax, double Ay, double Az,
         double Bx, double By, double Bz)
     {
-        return !World->LineTraceTestByObjectType(FVector(Ax, Ay, Az + 84.0), FVector(Bx, By, Bz + 84.0), WalkableObjectTypes(), Query);
+        // Use ECC_Pawn channel test so ECR_Ignore query volumes (e.g. HedgeMazeGrade PostProcess UBoxComponent)
+        // never falsely block flood-fill, while every solid wall/hedge/pillar blocks cleanly!
+        return !World->LineTraceTestByChannel(FVector(Ax, Ay, Az + 84.0), FVector(Bx, By, Bz + 84.0), ECC_Pawn, Query);
     }
 
     static void SmoothField3x3(TArray<float>& Field, int32 W, int32 H, int32 Passes)
@@ -1405,10 +1480,12 @@ void FColdSteelDungeonMap::InitMineWalkableGrid()
 
     Full = Full.ExpandBy(800.0);
     const FVector2D Span = Full.GetSize();
-    // Crisp fixed 35 cm resolution across the entire subterranean cavern (tight cropped at texture shading time!)
-    const double Cell = FMath::Max(35.0, FMath::Max(Span.X, Span.Y) / 960.0);
-    const int32 W = FMath::Clamp(FMath::CeilToInt(Span.Y / Cell), 32, 980);
-    const int32 H = FMath::Clamp(FMath::CeilToInt(Span.X / Cell), 32, 980);
+    // Crisp fixed 35..38 cm resolution across the entire dungeon (tight cropped at texture shading time!)
+    const double MaxDim = bHedgeMazeMode ? 1120.0 : 960.0;
+    const int32 MaxGrid = bHedgeMazeMode ? 1152 : 980;
+    const double Cell = FMath::Max(bHedgeMazeMode ? 38.0 : 35.0, FMath::Max(Span.X, Span.Y) / MaxDim);
+    const int32 W = FMath::Clamp(FMath::CeilToInt(Span.Y / Cell), 32, MaxGrid);
+    const int32 H = FMath::Clamp(FMath::CeilToInt(Span.X / Cell), 32, MaxGrid);
 
     // Snap Bounds exactly to (W * Cell, H * Cell) so texel projection matches Project() to sub-pixel accuracy!
     const FVector2D MinSnap(Full.Max.X - double(H) * Cell, Full.Min.Y);
@@ -1453,25 +1530,47 @@ bool FColdSteelDungeonMap::BakeMineRoomWalkable(UWorld* World, const FColdSteelD
     const FBox AllowedBox = Room.WorldBounds.ExpandBy(FVector(260.0, 260.0, 320.0));
     const FBox2D Allowed2D(FVector2D(AllowedBox.Min), FVector2D(AllowedBox.Max));
 
-    // Build strictly INTERIOR candidate seeds (InteriorCenter + tight radial rings + connected tunnel portals + player crumbs).
-    // Never scatter blind grid points across outer WorldBounds, which can land on exterior rock ledges outside cavern walls!
-    TArray<FVector, TInlineAllocator<48>> Seeds;
+    // Build strictly INTERIOR candidate seeds (authored room anchors + InteriorCenter + concentric rings +
+    // inward-shifted tunnel portals + player crumbs). Never scatter blind grid points outside inner walls!
+    const FBox InnerSeedBox = Room.WorldBounds.ExpandBy(FVector(-90.0, -90.0, 260.0));
+    const FBox2D InnerSeed2D(FVector2D(InnerSeedBox.Min), FVector2D(InnerSeedBox.Max));
+    TArray<FVector, TInlineAllocator<96>> Seeds;
+    for (const FVector& ExtraSeed : Room.ExtraBakeSeeds)
+    {
+        Seeds.Add(ExtraSeed);
+    }
     Seeds.Add(Room.InteriorCenter);
-    const double RingRadii[3] = { 120.0, 240.0, 420.0 };
-    const int32 RingCount = bHedgeMazeMode ? 3 : 2;
+    const double RingRadii[5] = { 120.0, 260.0, 420.0, 640.0, 880.0 };
+    const int32 RingCount = bHedgeMazeMode ? 5 : 2;
     for (int32 ri = 0; ri < RingCount; ++ri)
     {
         const double Rad = RingRadii[ri];
         for (int32 k = 0; k < 8; ++k)
         {
             const double Ang = double(k) * (PI * 0.25);
-            Seeds.Add(Room.InteriorCenter + FVector(FMath::Cos(Ang) * Rad, FMath::Sin(Ang) * Rad, 0.0));
+            const FVector Cand = Room.InteriorCenter + FVector(FMath::Cos(Ang) * Rad, FMath::Sin(Ang) * Rad, 0.0);
+            if (!bHedgeMazeMode || InnerSeed2D.IsInsideOrOn(FVector2D(Cand)))
+            {
+                Seeds.Add(Cand);
+            }
         }
     }
     for (const FColdSteelDungeonTunnelPath& TP : TunnelPaths)
     {
-        if (TP.FromNodeId == Room.NodeId && !TP.CenterlinePts.IsEmpty()) Seeds.Add(TP.CenterlinePts[0]);
-        if (TP.ToNodeId == Room.NodeId && !TP.CenterlinePts.IsEmpty()) Seeds.Add(TP.CenterlinePts.Last());
+        if (TP.FromNodeId == Room.NodeId && !TP.CenterlinePts.IsEmpty())
+        {
+            const FVector EndPt = TP.CenterlinePts[0];
+            Seeds.Add(EndPt);
+            const FVector2D InDir = FVector2D(Room.InteriorCenter - EndPt).GetSafeNormal();
+            if (!InDir.IsNearlyZero()) Seeds.Add(EndPt + FVector(InDir.X * 180.0, InDir.Y * 180.0, 0.0));
+        }
+        if (TP.ToNodeId == Room.NodeId && !TP.CenterlinePts.IsEmpty())
+        {
+            const FVector EndPt = TP.CenterlinePts.Last();
+            Seeds.Add(EndPt);
+            const FVector2D InDir = FVector2D(Room.InteriorCenter - EndPt).GetSafeNormal();
+            if (!InDir.IsNearlyZero()) Seeds.Add(EndPt + FVector(InDir.X * 180.0, InDir.Y * 180.0, 0.0));
+        }
     }
     for (const FVector& Crumb : MineVisitCrumbs)
     {
@@ -1694,8 +1793,8 @@ bool FColdSteelDungeonMap::RevealMineCrumbs(UWorld* World, const FCollisionQuery
     const int32 W = MineGrid.W;
     const int32 H = MineGrid.H;
     const double Cell = MineGrid.CellSize;
-    constexpr double SightRadiusCm = 1250.0;
-    constexpr double SightRadiusSq = SightRadiusCm * SightRadiusCm;
+    const double SightRadiusCm = bHedgeMazeMode ? 1850.0 : 1250.0;
+    const double SightRadiusSq = SightRadiusCm * SightRadiusCm;
     constexpr double FeetFreeRadiusSq = 180.0 * 180.0;
     const int32 CellRad = FMath::CeilToInt(SightRadiusCm / Cell);
 
@@ -1711,6 +1810,19 @@ bool FColdSteelDungeonMap::RevealMineCrumbs(UWorld* World, const FCollisionQuery
             if (TunnelPaths.IsValidIndex(Tid))
             {
                 const auto& TP = TunnelPaths[Tid];
+                const auto* FromNode = RoomNodes.Find(TP.FromNodeId);
+                const auto* ToNode   = RoomNodes.Find(TP.ToNodeId);
+                const bool bFromSecret = FromNode && IsSecretUnrevealedRole(FromNode->Role);
+                const bool bToSecret   = ToNode && IsSecretUnrevealedRole(ToNode->Role);
+                // Tunnels leading into a secret chamber (e.g. Stone Sentinel stairwell) stay hidden until the secret chamber itself is visited!
+                if (bToSecret && !bFromSecret)
+                {
+                    return GetRoomVisibility(TP.ToNodeId) == EDungeonMapNodeVisibility::Visited;
+                }
+                if (bFromSecret && !bToSecret)
+                {
+                    return GetRoomVisibility(TP.FromNodeId) == EDungeonMapNodeVisibility::Visited;
+                }
                 return GetRoomVisibility(TP.FromNodeId) == EDungeonMapNodeVisibility::Visited
                     || GetRoomVisibility(TP.ToNodeId) == EDungeonMapNodeVisibility::Visited;
             }
@@ -1754,7 +1866,7 @@ bool FColdSteelDungeonMap::RevealMineCrumbs(UWorld* World, const FCollisionQuery
                 if (!bClear)
                 {
                     const FVector Target(Wx, Wy, TargetZ + 104.0);
-                    bClear = !World->LineTraceTestByObjectType(Eye, Target, MineSilhouetteInternal::WalkableObjectTypes(), Query);
+                    bClear = !World->LineTraceTestByChannel(Eye, Target, ECC_Pawn, Query);
                 }
                 if (bClear)
                 {
@@ -1792,7 +1904,8 @@ bool FColdSteelDungeonMap::BuildMineSilhouettePixels(
     InitMineWalkableGrid();
     if (!MineGrid.bInitialized) return false;
 
-    // Build shared collision query ignoring pawns & interactive random event props (so event icons rest cleanly on floor!)
+    // Build shared collision query ignoring pawns, random event props, lockable portcullis gates
+    // (so sealed boss/ambush gates never break corridor-to-room silhouette continuity) and non-blocking query volumes!
     FCollisionQueryParams Query(SCENE_QUERY_STAT(MineSilhouetteBake), false);
     for (TActorIterator<APawn> It(World); It; ++It)
     {
@@ -1802,6 +1915,24 @@ bool FColdSteelDungeonMap::BuildMineSilhouettePixels(
     {
         if (IsValid(*It)) Query.AddIgnoredActor(*It);
     }
+    for (TActorIterator<AMineCavernPortcullisGate> It(World); It; ++It)
+    {
+        if (IsValid(*It)) Query.AddIgnoredActor(*It);
+    }
+    auto IgnoreNonBlockingShapes = [&](AActor* OwnerActor)
+    {
+        if (!IsValid(OwnerActor)) return;
+        TInlineComponentArray<UShapeComponent*> Shapes(OwnerActor);
+        for (UShapeComponent* S : Shapes)
+        {
+            if (IsValid(S) && S->GetCollisionResponseToChannel(ECC_Pawn) != ECR_Block)
+            {
+                Query.AddIgnoredComponent(S);
+            }
+        }
+    };
+    IgnoreNonBlockingShapes(HedgeMazeSource.Get());
+    IgnoreNonBlockingShapes(MineSource.Get());
 
     // 1) Bake walkable floor geometry on-demand ONLY for currently Visited or Scouted rooms & their connecting tunnels.
     //    Only mark as baked once non-empty walkable cells are confirmed (auto-retries if async physics wasn't ready yet!).
@@ -2800,4 +2931,39 @@ bool FColdSteelDungeonMap::BuildMineScoutPulseOverlay(
     }
 
     return true;
+}
+
+void FColdSteelDungeonMap::DebugBindHedgeMazeAndReveal(AHedgeMazeDungeonGenerator& HedgeGen, bool bRevealAllRooms)
+{
+    BindHedgeMaze(HedgeGen);
+    if (bRevealAllRooms)
+    {
+        for (auto& Pair : RoomNodes)
+        {
+            Pair.Value.Visibility = EDungeonMapNodeVisibility::Visited;
+            MineVisitCrumbs.Add(Pair.Value.InteriorCenter);
+            for (const FVector& Seed : Pair.Value.ExtraBakeSeeds)
+            {
+                MineVisitCrumbs.Add(Seed);
+            }
+        }
+        for (const FColdSteelDungeonTunnelPath& TP : TunnelPaths)
+        {
+            for (int32 i = 0; i + 1 < TP.CenterlinePts.Num(); ++i)
+            {
+                for (double T : { 0.2, 0.5, 0.8 })
+                {
+                    MineVisitCrumbs.Add(FMath::Lerp(TP.CenterlinePts[i], TP.CenterlinePts[i + 1], T));
+                }
+            }
+        }
+    }
+    else
+    {
+        // Simulate spawning at Entry Camp (Node 0) so Camp00 is Visited and HM_Warmup is Scouted!
+        MarkRoomNodeVisited(0);
+        MineVisitCrumbs.Add(FVector(-840.0, -40.0, 0.0));
+        MineVisitCrumbs.Add(FVector(0.0, 0.0, 0.0));
+    }
+    ++Revision;
 }

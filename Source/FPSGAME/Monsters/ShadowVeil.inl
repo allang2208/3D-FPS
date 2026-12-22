@@ -105,7 +105,7 @@ inline double Margin(AShadowWidowLord* Caster,const FVector& Center,const Weave&
 bool AShadowWidowLord::PrepareVeil(APawn* Preferred)
 {
     using namespace ShadowDial;
-    if(!VeilClip||!HasAuthority()||State==ENurseState::Dead||Health>MaxHealth*.60f||
+    if(bPlayerAlly||bPacifiedPeaceful||bSacredFadingOut||!VeilClip||!HasAuthority()||State==ENurseState::Dead||Health>MaxHealth*.60f||
        !IsValid(Preferred)||!Preferred->IsPlayerControlled()||ShadowSundialRuntime::Now(GetWorld())<VeilReady)return false;
     if(GetNetMode()!=NM_DedicatedServer&&!TorchMaterial)return false;
     FVector Center;

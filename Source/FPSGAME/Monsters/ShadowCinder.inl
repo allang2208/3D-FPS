@@ -12,14 +12,14 @@ inline bool ReadyTarget(const APawn* Target)
 
 bool AShadowWidowLord::CanCinder(const APawn* Candidate) const
 {
-    if(!CinderClip||!ShadowCinder::ReadyTarget(Candidate)||ShadowSundialRuntime::Now(GetWorld())<CinderReady)return false;
+    if(!CinderClip||!IsValidSpellVictim(Candidate)||ShadowSundialRuntime::Now(GetWorld())<CinderReady)return false;
     const FVector D=Candidate->GetActorLocation()-GetActorLocation();
     return D.SizeSquared()<=FMath::Square(ShadowCinder::Reach)&&FMath::Abs(D.Z)<540.;
 }
 
 bool AShadowWidowLord::CanCastAt(const APawn* Candidate) const
 {
-    if(!HasAuthority()||State==ENurseState::Dead||!ShadowCinder::ReadyTarget(Candidate))return false;
+    if(bPacifiedPeaceful||bSacredFadingOut||!HasAuthority()||State==ENurseState::Dead||!IsValidSpellVictim(Candidate))return false;
     FCollisionQueryParams Sight(SCENE_QUERY_STAT(WidowSight),true,this);
     Sight.AddIgnoredActor(MonsterTargeting::ContactBody(Candidate));
     if(!MagicOcclusion::HasExposure(GetWorld(),Candidate,GetActorLocation()+FVector(0,0,43),Sight,this))return false;
@@ -94,8 +94,9 @@ void AShadowWidowLord::ProcessCinder(float Current)
     if(bCinderSpent||Current<ShadowCinder::ReleaseAt||!HasAuthority())return;
     bCinderSpent=true;
     APawn* Pawn=Dial.Captive;
-    if(!ShadowCinder::ReadyTarget(Pawn))return;
+    if(!IsValidSpellVictim(Pawn))return;
     const APawn* Body=MonsterTargeting::ContactBody(Pawn);
+    if(!IsValid(Body))return;
     const FVector Aim=Body->GetActorLocation();
     const FVector Shoulder=GetActorLocation()+FVector(0,0,43);
     const FVector Muzzle=CastingPalm(true);
@@ -129,15 +130,15 @@ void AShadowWidowLord::CinderImpact(const FVector& Center,const FFireballCast& C
 {
     if(!HasAuthority()||CastData.Radius<=0.f)return;
     TArray<APawn*> Victims;
-    MonsterTargeting::GatherAreaOpponents(GetWorld(),Center,CastData.Radius,Victims);
+    GatherSpellAreaVictims(Center,CastData.Radius,Victims);
     auto* DirectPawn=Direct?Cast<APawn>(MonsterTargeting::DamageRecipient(Direct->GetActor())):nullptr;
-    if(ShadowCinder::ReadyTarget(DirectPawn))Victims.AddUnique(DirectPawn);
+    if(IsValidSpellVictim(DirectPawn))Victims.AddUnique(DirectPawn);
     FCollisionQueryParams Query(SCENE_QUERY_STAT(WidowFireballBlast),false,this);
     for(APawn* Other:Victims)if(IsValid(Other))Query.AddIgnoredActor(Other);
     TSet<APawn*> Resolved;
     for(APawn* Pawn:Victims)
     {
-        if(Pawn==this||!ShadowCinder::ReadyTarget(Pawn)||Resolved.Contains(Pawn))continue;
+        if(Pawn==this||!IsValidSpellVictim(Pawn)||Resolved.Contains(Pawn))continue;
         float Distance=0.f;
         if(Pawn!=DirectPawn&&!MagicOcclusion::BlastExposure(GetWorld(),this,Pawn,Center,CastData.Radius,Query,Distance))continue;
         Resolved.Add(Pawn);

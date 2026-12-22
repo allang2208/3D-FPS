@@ -1,0 +1,31 @@
+{
+  "batch": "HedgeMazeStoryCloseout_20261222",
+  "created_at": "2026-12-22T21:25:43",
+  "same_drive_quarantine_only": true,
+  "freed_disk_bytes": 0,
+  "full_manifest_local": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\HedgeMazeStoryCloseout_20261222\\retired.json",
+  "d_trash_root": "D:\\FPS3D\\FPSGAME\\trash\\HedgeMazeStoryCloseout_20261222",
+  "f_trash_root": "F:\\FPSGAMEData\\trash\\HedgeMazeStoryCloseout_20261222",
+  "totals": {
+    "files_quarantined": 413,
+    "bytes_quarantined": 2004318219,
+    "mib_quarantined": 1911.47,
+    "d_files": 65,
+    "d_mib": 11.3,
+    "f_files": 348,
+    "f_mib": 1900.17,
+    "skipped": 0,
+    "empty_dirs_removed": 64
+  },
+  "skipped": [],
+  "categories": {
+    "D_Work_OneShot_And_Logs": 33,
+    "D_Tools_PriestessGuard_RejectedV21": 18,
+    "D_Tools_Superseded_And_OneShot_QA": 14,
+    "F_SourceAssets_PriestessGuard_RejectedV21": 162,
+    "F_SourceAssets_Superseded_V1_And_Blend1": 19,
+    "F_ArtProduction_OldReceipts_And_Backups": 12,
+    "F_ArtReviews_Session_QA_Screenshots": 127,
+    "F_ArtReviews_PriestessGuard_RejectedConcepts_And_V21QA": 28
+  }
+}

@@ -69,6 +69,22 @@
       "liquid_material": "/Game/Items/Consumables/MineralWater20261003/Materials/M_MineralWater_Liquid.M_MineralWater_Liquid",
       "liquid_bottom_cm": 0.35,
       "liquid_full_cm": 18.4
+    },
+    {
+      "tier": "calming_incense_oil",
+      "definitions": [
+        "calming_incense_oil"
+      ],
+      "height_cm": 19,
+      "grip_height_cm": 14.0,
+      "shell": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_CalmingIncense_Shell.SM_Potion_CalmingIncense_Shell",
+      "liquid": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_CalmingIncense_Liquid.SM_Potion_CalmingIncense_Liquid",
+      "stopper": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_CalmingIncense_Stopper.SM_Potion_CalmingIncense_Stopper",
+      "closed": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_CalmingIncense_Closed.SM_Potion_CalmingIncense_Closed",
+      "liquid_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_CalmingIncense.MI_Potion_CalmingIncense",
+      "label_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_CalmingIncense.MI_Potion_Label_CalmingIncense",
+      "wax_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Wax_Jade.MI_Potion_Wax_Jade",
+      "trim_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Trim_Bronze.MI_Potion_Trim_Bronze"
     }
   ]
 }

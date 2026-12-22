@@ -11,6 +11,7 @@ description: FPSGAME 地牢随机事件全流程开发标准工作流（作用�
 - 完整 8 阶段开发流程：[ue5-dungeon-random-event-workflow](../_shared/ue5-dungeon-random-event-workflow/SKILL.md)
 - 对话与选项框 UI 排版参数及标准文案规格：[event-dialogue-ui-copy-spec.md](../_shared/ue5-dungeon-random-event-workflow/references/event-dialogue-ui-copy-spec.md)
 - AI/Meshy 事件模型清修、顶点色幽光、悬挂摆动与泥土覆盖：[meshy-prop-vfx-sway-and-soil.md](../_shared/ue5-dungeon-random-event-workflow/references/meshy-prop-vfx-sway-and-soil.md)
+- 地牢剧情联动、游离封闭密室、Boss 转友军助战与水渠多槽 LOD：[dungeon-quest-vault-and-ally-boss-patterns.md](../_shared/ue5-dungeon-random-event-workflow/references/dungeon-quest-vault-and-ally-boss-patterns.md)
 
 关联工程基线（按需查阅）：
 - 收尾全景自检与 Nanite/LOD 规则：[fpsgame-task-closeout-audit](../fpsgame-task-closeout-audit/SKILL.md)

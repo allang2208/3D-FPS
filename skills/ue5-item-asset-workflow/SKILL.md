@@ -30,3 +30,5 @@ description: 为 FPSGAME 制作非枪械物品：写实图标、按形态分流�
 - 食物、食材、烹饪菜肴（`2×1` 横向碗碟 `704×320` 俯拍特写图标、1P/3P 进食动画与《主厨手记》食谱入书），直接转用专职技能 [FPSGAME 食物与烹饪菜肴全链路标准工作流](../ue5-food-cooking-workflow/SKILL.md)。 为什么：食物涉及 2×1 占格、厨台工序、双端持勺/端碗进食与 3D 翻页手册联动，须走完整七阶段标准闭环。
 
 制作鲜鱼、风干鱼或扩展鱼种时，沿用竖向图标与占格迁移约定。 见[鱼类背包图标与旧存档](references/fish-inventory-grid.md)。
+
+- 药品设计图体系（`AlchemyPlans` / 绿绳 `MI_AlchemyGreen` / `requiresUnlock` 锁态）、多效 SAN 药水与写实可采植物（`MSM_TWO_SIDED_FOLIAGE` + 3-LOD 描边与专服隔离），见 [药品设计图体系、配方锁态与多效 SAN 药水闭环](references/alchemy-blueprint-and-san-potion-workflow.md)。

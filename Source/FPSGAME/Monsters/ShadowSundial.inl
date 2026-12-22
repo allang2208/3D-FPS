@@ -103,6 +103,13 @@ void AShadowWidowLord::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
     DOREPLIFETIME(AShadowWidowLord,Dial);
     DOREPLIFETIME(AShadowWidowLord,PlateBurst);
     DOREPLIFETIME(AShadowWidowLord,PlateCount);
+    DOREPLIFETIME(AShadowWidowLord,bPacifiedPeaceful);
+    DOREPLIFETIME(AShadowWidowLord,bPlayerAlly);
+    DOREPLIFETIME(AShadowWidowLord,bSacredFadingOut);
+    DOREPLIFETIME(AShadowWidowLord,SacredFadeStartedAt);
+    DOREPLIFETIME(AShadowWidowLord,SacredFadeDuration);
+    DOREPLIFETIME(AShadowWidowLord,BarrierShatterStartedAt);
+    DOREPLIFETIME(AShadowWidowLord,BarrierShatterOrigin);
 }
 
 bool AShadowWidowLord::PrepareSundial(APawn* TargetPawn)
@@ -189,11 +196,11 @@ void AShadowWidowLord::ProcessAttackContact(float Previous, float Current)
     UWorld* World=GetWorld();
     const FVector Center=Dial.Origin;
     TArray<APawn*> Candidates;
-    MonsterTargeting::GatherAreaOpponents(World,Center,Outer*100.+180.,Candidates);
+    GatherSpellAreaVictims(Center,Outer*100.+180.,Candidates);
     const double A=FMath::Max(double(Previous),Release),B=FMath::Min(double(Current),End);
     for(APawn* Victim : Candidates)
     {
-        if(Victim==this || !MonsterTargeting::IsLivingOpponent(Victim))continue;
+        if(Victim==this || !IsValidSpellVictim(Victim))continue;
         const auto* Body=MonsterTargeting::ContactBody(Victim);
         if(!IsValid(Body))continue;
         const TWeakObjectPtr<APawn> Key(Victim);
@@ -368,7 +375,7 @@ void AShadowWidowLord::UpdateSundial()
     {
         // Only the dial has these two independent quad streams. The same
         // painter still generates every mote, penumbra and filament per view.
-        ShadowDialStream::FStream Frame(*Threads->GetMesh(),*Shadow->GetMesh());
+        ShadowDialStream::FStream Frame(*Threads->GetMesh(),*Shadow->GetMesh(),IsSacredVisualMode());
         Painter<ShadowDialStream::FStream> Brush{Frame,P};
         Brush.Draw();
         Frame.Finish();
@@ -493,3 +500,5 @@ void AShadowWidowLord::UpdateSundial()
     LocalFill(FingerLight,P.tip[1]+P.face*.085,
         (.95+1.67*Strike)*Ease(Time,.11,.76)*(1.-Ease(Time,2.28,2.75)));
 }
+
+

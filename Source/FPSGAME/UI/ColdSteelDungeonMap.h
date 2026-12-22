@@ -46,6 +46,7 @@ struct FColdSteelDungeonRoomNode
     FVector InteriorCenter = FVector::ZeroVector;
     TArray<FVector2D> FootprintPolygon;
     TArray<int32> AdjacentNodeIds;
+    TArray<FVector> ExtraBakeSeeds;
     EDungeonMapNodeVisibility Visibility = EDungeonMapNodeVisibility::Hidden;
     bool bScoutedByEvent = false;
 };
@@ -144,6 +145,9 @@ struct FColdSteelDungeonMap
     bool GetRoomWalkableBounds(int32 NodeId, FBox2D& OutBounds, FVector2D& OutCentroid) const;
     int32 GetMineWalkableCellCount() const { return MineGrid.WalkableCount; }
     int32 GetMineRevealedCellCount() const { return MineGrid.RevealedCount; }
+    int32 GetMineBakedRoomCount() const { return MineGrid.BakedRooms.Num(); }
+    int32 GetMineBakedTunnelCount() const { return MineGrid.BakedTunnels.Num(); }
+    void DebugBindHedgeMazeAndReveal(AHedgeMazeDungeonGenerator& HedgeGen, bool bRevealAllRooms);
 
     TArray<int32> DiscoveredFloors;
     TMap<int32, FColdSteelDungeonMapFloor> Layers;
@@ -205,6 +209,7 @@ private:
     int32 FloorFor(int32 Footprint, FVector At,const UPrimitiveComponent* Support=nullptr) const;
     void RecordGround(APawn& Pawn,FVector At,const UPrimitiveComponent* Support);
     bool MarkRoomNodeVisited(int32 NodeId);
+    bool MarkRoomNodeScoutedByClue(int32 NodeId);
     struct FMineRoomWalkStats
     {
         FBox2D Bounds = FBox2D(ForceInit);

@@ -1,0 +1,205 @@
+{
+  "batch": "HedgeMazeStoryCloseout_20261222",
+  "origin_main_base": "059139c99",
+  "workstation_build_verified": {
+    "target": "FPSGAMEEditor Win64 Development",
+    "build_exit": 0,
+    "dll_time": "2026-12-22 21:13:54",
+    "our_stale": 0,
+    "runtime_tested": false
+  },
+  "shared_host_files_kept_local_pending_unpushed_baselines": [
+    {
+      "path": "Content/ColdSteelData/hedgemaze_catalog.json",
+      "reason": "Shares intermediate HedgeMaze entries on workstation not yet on origin/main"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.h",
+      "reason": "Builds on unpushed workstation HedgeMaze generator baseline (includes MineCavernRewardChest / hiddenPassage / earlier events)"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.cpp",
+      "reason": "Builds on unpushed workstation HedgeMaze generator baseline (SpringRill + 2-pass linkage + anchors + LeafVault + Phase 3C)"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.h",
+      "reason": "Shares workstation baseline with DrownedNun/Loadbearer parallel session (059139c99 used patch handoff)"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.cpp",
+      "reason": "Shares workstation baseline with DrownedNun/Loadbearer parallel session (Phase 1-2/3C + LeafVault ClientSetRotation)"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/DungeonRandomEventNode.h",
+      "reason": "Shares workstation baseline with earlier unpushed Mine/HedgeMaze events"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp",
+      "reason": "Shares workstation baseline with earlier unpushed Mine/HedgeMaze events"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/DungeonEventPoolRouter.cpp",
+      "reason": "Shares workstation baseline with earlier unpushed Mine/HedgeMaze event pool entries"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/MineCavernDungeonGenerator.h",
+      "reason": "Shares unpushed MineCavern updates on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/MineCavernRewardChest.h",
+      "reason": "Host file originated in earlier unpushed MineCavern session; local adds HedgeMazeTrueBoss profile"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/MineCavernRewardChest.cpp",
+      "reason": "Host file originated in earlier unpushed MineCavern session; local adds HedgeMazeTrueBoss loot & OnRep_LootProfile"
+    },
+    {
+      "path": "Source/FPSGAME/Building/AlchemyTypes.h",
+      "reason": "Shares unpushed AlchemyManual V2 baseline on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/Building/AlchemySystem.h",
+      "reason": "Shares unpushed AlchemyManual V2 baseline on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/Building/AlchemySystem.cpp",
+      "reason": "Shares unpushed AlchemyManual V2 baseline on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/Building/AlchemyManualArtwork.h",
+      "reason": "Shares unpushed AlchemyManual V2 baseline on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/Building/AlchemyTabletopInteraction.cpp",
+      "reason": "Shares unpushed AlchemyManual V2 baseline on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/Building/AlchemyTransferVisual.cpp",
+      "reason": "Shares unpushed AlchemyManual V2 baseline on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/UI/AlchemyManualFlowAuditCommandlet.cpp",
+      "reason": "Shares unpushed AlchemyManual V2 baseline on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelAlchemyBookPreview.cpp",
+      "reason": "Shares unpushed AlchemyManual V2 baseline on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelAlchemyBookWidget.cpp",
+      "reason": "Shares unpushed AlchemyManual V2 baseline on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelAlchemyController.cpp",
+      "reason": "Shares unpushed AlchemyManual V2 baseline on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelAlchemyEntryData.cpp",
+      "reason": "Shares unpushed AlchemyManual V2 baseline on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelAlchemyWidget.h",
+      "reason": "Shares unpushed AlchemyManual V2 baseline on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelAlchemyWidget.cpp",
+      "reason": "Shares unpushed AlchemyManual V2 baseline on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelDungeonEventDialogue.cpp",
+      "reason": "Shares unpushed dungeon event dialogue updates on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelConsumablePresentation.cpp",
+      "reason": "Shares unpushed consumable/alcohol presentation updates on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelHUDInteractHint.cpp",
+      "reason": "Host file originated in earlier unpushed session; local adds HedgeMazeSpringIris prompt"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelInventoryPopup.cpp",
+      "reason": "Shares unpushed inventory popup changes on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp",
+      "reason": "Shares unpushed inventory rules changes on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "reason": "Shares unpushed pickup consumable updates on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelProfileItems.cpp",
+      "reason": "Shares unpushed profile items changes on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelProfileLoading.cpp",
+      "reason": "Shares unpushed profile loading changes on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelProfilePawn.cpp",
+      "reason": "Shares unpushed profile pawn changes on workstation (local adds priestess_son_remains dungeon exit drop)"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelShopModel.cpp",
+      "reason": "Shares unpushed shop model changes on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelWarehouseModel.cpp",
+      "reason": "Shares unpushed warehouse model changes on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelWorldInteraction.cpp",
+      "reason": "Shares unpushed world interaction changes on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/UI/StatusEffectsComponent.cpp",
+      "reason": "Shares unpushed alcohol/elixir status tile entries on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/Survival/FPSSurvivalTypes.h",
+      "reason": "Shares unpushed alcohol/elixir survival state entries on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/Survival/FPSSurvivalComponent.h",
+      "reason": "Shares unpushed alcohol/elixir survival methods on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/Survival/FPSSurvivalComponent.cpp",
+      "reason": "Shares unpushed alcohol/elixir survival logic on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/Items/FPSPotionUseComponent.cpp",
+      "reason": "Shares unpushed potion use updates on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/Multiplayer/ColdSteelInventoryRequests.cpp",
+      "reason": "Shares unpushed inventory RPC updates on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMEPlayerController.h",
+      "reason": "Shares unpushed player controller updates on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMEPlayerController.cpp",
+      "reason": "Shares unpushed player controller updates on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterAIController.cpp",
+      "reason": "Shares unpushed monster AI changes on workstation"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterPreloadRegistry.cpp",
+      "reason": "Host file originated in earlier unpushed session; local adds M_SW_SacredTealOverlay preload"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSMageRobeAuthoring.cpp",
+      "reason": "Shares unpushed cloth authoring entries; local holds 1-line #if WITH_EDITOR allowlist for Stage 2 resumption"
+    },
+    {
+      "path": "Tools/AlchemyManual/import_alchemy_manual_ue.py",
+      "reason": "Originated in AlchemyManual V2 session; local updates plate sync for calming_incense_oil"
+    }
+  ]
+}

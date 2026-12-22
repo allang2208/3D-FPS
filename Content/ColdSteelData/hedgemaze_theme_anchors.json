@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "dungeon": "HedgeMaze",
+  "description": "Fixed preset combat monster spawn anchors (in cm relative to RoomCenter, except HM_HiddenPassage_Boss which uses Portal-local cm coordinates) for every HedgeMaze theme room, spine courtyard, warmup room, and boss arena. Mirrors MineCavern's E_SpawnA/B/C, E_FlankA/B, E_Elite, E_BossSpawn contract with zero landmark clipping, zero doorway blockage, and clear player movement lines.",
+  "rooms": [
+    {
+      "key": "HM_Theme_Ossuary",
+      "code": "T1",
+      "display_name": "月光骸骨庭院",
+      "cells": [8, 6],
+      "coord_space": "room_center_cm",
+      "monster_spawns": [
+        {"name": "E_SpawnA", "offset": [420.0, 0.0, 0.0]},
+        {"name": "E_SpawnB", "offset": [0.0, -560.0, 0.0]},
+        {"name": "E_SpawnC", "offset": [0.0, 560.0, 0.0]},
+        {"name": "E_FlankA", "offset": [840.0, -340.0, 0.0]},
+        {"name": "E_FlankB", "offset": [840.0, 340.0, 0.0]},
+        {"name": "E_Elite",  "offset": [900.0, 0.0, 0.0]}
+      ]
+    },
+    {
+      "key": "HM_Theme_BriarCloister",
+      "code": "T2",
+      "display_name": "哭泣荆棘回廊",
+      "cells": [10, 8],
+      "coord_space": "room_center_cm",
+      "monster_spawns": [
+        {"name": "E_SpawnA", "offset": [420.0, -340.0, 0.0]},
+        {"name": "E_SpawnB", "offset": [420.0, 340.0, 0.0]},
+        {"name": "E_SpawnC", "offset": [1040.0, -260.0, 0.0]},
+        {"name": "E_FlankA", "offset": [0.0, -990.0, 0.0]},
+        {"name": "E_FlankB", "offset": [0.0, 990.0, 0.0]},
+        {"name": "E_Elite",  "offset": [740.0, 0.0, 0.0]}
+      ]
+    },
+    {
+      "key": "HM_Theme_SunkenFountain",
+      "code": "T3",
+      "display_name": "沉陷圣泉迷苑",
+      "cells": [8, 8],
+      "coord_space": "room_center_cm",
+      "monster_spawns": [
+        {"name": "E_SpawnA", "offset": [740.0, -340.0, 0.0]},
+        {"name": "E_SpawnB", "offset": [740.0, 340.0, 0.0]},
+        {"name": "E_SpawnC", "offset": [0.0, -740.0, 0.0]},
+        {"name": "E_FlankA", "offset": [0.0, 740.0, 0.0]},
+        {"name": "E_FlankB", "offset": [-740.0, 380.0, 0.0]},
+        {"name": "E_Elite",  "offset": [780.0, 0.0, 0.0]}
+      ]
+    },
+    {
+      "key": "HM_Theme_ThornBell",
+      "code": "T4",
+      "display_name": "棘钟石碑广场",
+      "cells": [10, 8],
+      "coord_space": "room_center_cm",
+      "monster_spawns": [
+        {"name": "E_SpawnA", "offset": [460.0, -300.0, 0.0]},
+        {"name": "E_SpawnB", "offset": [460.0, 300.0, 0.0]},
+        {"name": "E_SpawnC", "offset": [960.0, 0.0, 0.0]},
+        {"name": "E_FlankA", "offset": [0.0, -840.0, 0.0]},
+        {"name": "E_FlankB", "offset": [0.0, 840.0, 0.0]},
+        {"name": "E_Elite",  "offset": [580.0, 0.0, 0.0]}
+      ]
+    },
+    {
+      "key": "HM_Theme_WhisperGarden",
+      "code": "T5",
+      "display_name": "低语界碑花园",
+      "cells": [8, 8],
+      "coord_space": "room_center_cm",
+      "monster_spawns": [
+        {"name": "E_SpawnA", "offset": [0.0, 0.0, 0.0]},
+        {"name": "E_SpawnB", "offset": [0.0, -720.0, 0.0]},
+        {"name": "E_SpawnC", "offset": [0.0, 720.0, 0.0]},
+        {"name": "E_FlankA", "offset": [720.0, -340.0, 0.0]},
+        {"name": "E_FlankB", "offset": [720.0, 340.0, 0.0]},
+        {"name": "E_Elite",  "offset": [720.0, 0.0, 0.0]}
+      ]
+    },
+    {
+      "key": "HM_Theme_ObsidianSundial",
+      "code": "T6",
+      "display_name": "黑曜日晷中庭",
+      "cells": [8, 8],
+      "coord_space": "room_center_cm",
+      "monster_spawns": [
+        {"name": "E_SpawnA", "offset": [540.0, -380.0, 0.0]},
+        {"name": "E_SpawnB", "offset": [540.0, 520.0, 0.0]},
+        {"name": "E_SpawnC", "offset": [0.0, -680.0, 0.0]},
+        {"name": "E_FlankA", "offset": [0.0, 680.0, 0.0]},
+        {"name": "E_FlankB", "offset": [-540.0, 480.0, 0.0]},
+        {"name": "E_Elite",  "offset": [760.0, 0.0, 0.0]}
+      ]
+    },
+    {
+      "key": "HM_Theme_BrokenWingCourt",
+      "code": "T7",
+      "display_name": "断翼鸦庭",
+      "cells": [8, 8],
+      "coord_space": "room_center_cm",
+      "monster_spawns": [
+        {"name": "E_SpawnA", "offset": [440.0, -320.0, 0.0]},
+        {"name": "E_SpawnB", "offset": [440.0, 320.0, 0.0]},
+        {"name": "E_SpawnC", "offset": [760.0, 0.0, 0.0]},
+        {"name": "E_FlankA", "offset": [80.0, -760.0, 0.0]},
+        {"name": "E_FlankB", "offset": [160.0, 760.0, 0.0]},
+        {"name": "E_Elite",  "offset": [540.0, 0.0, 0.0]}
+      ]
+    },
+    {
+      "key": "HM_Theme_CanopyRest",
+      "code": "T8",
+      "display_name": "沉眠之庭",
+      "cells": [10, 8],
+      "coord_space": "room_center_cm",
+      "monster_spawns": [
+        {"name": "E_SpawnA", "offset": [580.0, -440.0, 0.0]},
+        {"name": "E_SpawnB", "offset": [580.0, 340.0, 0.0]},
+        {"name": "E_SpawnC", "offset": [1040.0, 0.0, 0.0]},
+        {"name": "E_FlankA", "offset": [0.0, 420.0, 0.0]},
+        {"name": "E_FlankB", "offset": [-660.0, -460.0, 0.0]},
+        {"name": "E_Elite",  "offset": [780.0, -120.0, 0.0]}
+      ]
+    },
+    {
+      "key": "HM_Warmup",
+      "code": "HM_Warmup",
+      "display_name": "迷宫初入回廊",
+      "cells": [6, 4],
+      "coord_space": "room_center_cm",
+      "monster_spawns": [
+        {"name": "E_SpawnA", "offset": [-340.0, -120.0, 0.0]},
+        {"name": "E_SpawnB", "offset": [0.0, 420.0, 0.0]},
+        {"name": "E_SpawnC", "offset": [0.0, -420.0, 0.0]},
+        {"name": "E_FlankA", "offset": [360.0, 120.0, 0.0]},
+        {"name": "E_FlankB", "offset": [-340.0, 120.0, 0.0]}
+      ]
+    },
+    {
+      "key": "HM_HubSplit",
+      "code": "HM_HubSplit",
+      "display_name": "三路分流庭院",
+      "cells": [8, 8],
+      "coord_space": "room_center_cm",
+      "monster_spawns": [
+        {"name": "E_SpawnA", "offset": [660.0, 0.0, 0.0]},
+        {"name": "E_SpawnB", "offset": [-520.0, -480.0, 0.0]},
+        {"name": "E_SpawnC", "offset": [-520.0, 480.0, 0.0]},
+        {"name": "E_FlankA", "offset": [560.0, -560.0, 0.0]},
+        {"name": "E_FlankB", "offset": [560.0, 560.0, 0.0]}
+      ]
+    },
+    {
+      "key": "HM_HubConv",
+      "code": "HM_HubConv",
+      "display_name": "三路汇聚中庭",
+      "cells": [8, 8],
+      "coord_space": "room_center_cm",
+      "monster_spawns": [
+        {"name": "E_SpawnA", "offset": [540.0, -420.0, 0.0]},
+        {"name": "E_SpawnB", "offset": [540.0, 420.0, 0.0]},
+        {"name": "E_SpawnC", "offset": [620.0, 0.0, 0.0]},
+        {"name": "E_FlankA", "offset": [-540.0, -420.0, 0.0]},
+        {"name": "E_FlankB", "offset": [-540.0, 420.0, 0.0]}
+      ]
+    },
+    {
+      "key": "HM_Boss",
+      "code": "HM_Boss",
+      "display_name": "荆棘圣泉王庭",
+      "cells": [13, 12],
+      "coord_space": "room_center_cm",
+      "boss_spawn": [980.0, 0.0, 0.0],
+      "monster_spawns": [
+        {"name": "E_BossSpawn", "offset": [980.0, 0.0, 0.0]},
+        {"name": "E_SpawnA",    "offset": [780.0, -820.0, 0.0]},
+        {"name": "E_SpawnB",    "offset": [780.0, 820.0, 0.0]},
+        {"name": "E_SpawnC",    "offset": [0.0, -1080.0, 0.0]},
+        {"name": "E_FlankA",    "offset": [0.0, 1080.0, 0.0]},
+        {"name": "E_FlankB",    "offset": [-780.0, -820.0, 0.0]}
+      ]
+    },
+    {
+      "key": "HM_HiddenPassage_Boss",
+      "code": "HM_HiddenPassage_Boss",
+      "display_name": "隐藏首领殿堂",
+      "cells": [13, 12],
+      "coord_space": "portal_local_cm",
+      "boss_spawn": [5780.0, 0.0, -360.0],
+      "monster_spawns": [
+        {"name": "E_BossSpawn", "offset": [5780.0, 0.0, -360.0]},
+        {"name": "E_SpawnA",    "offset": [5100.0, -560.0, -360.0]},
+        {"name": "E_SpawnB",    "offset": [5100.0, 560.0, -360.0]},
+        {"name": "E_SpawnC",    "offset": [6500.0, -560.0, -360.0]},
+        {"name": "E_FlankA",    "offset": [6500.0, 560.0, -360.0]},
+        {"name": "E_FlankB",    "offset": [6860.0, 0.0, -360.0]}
+      ]
+    }
+  ]
+}

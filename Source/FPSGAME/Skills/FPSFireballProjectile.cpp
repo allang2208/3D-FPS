@@ -403,7 +403,9 @@ void AFPSFireballProjectile::Tick(float Delta)
     const FVector NextPosition=FPSMagicPreview::LimitStep(PreviousPosition,
         FPSMagicPreview::DelayedBallistic(LaunchPosition,LaunchVelocity,Cast.Gravity,FlightAge,Cast.DropDelay),Cast.Range-Distance);
     Velocity=LaunchVelocity+Gravity*FMath::Max(0.f,FlightAge-Cast.DropDelay);
-    const bool Blocked=(Shooter->IsA<AUnknownHumanoid>()||Shooter->IsA<AShadowWidowLord>()) ? RangedAttackQuery::TraceToPlayer(GetWorld(),Shooter.Get(),Hit,PreviousPosition,NextPosition,14.f,Query) :
+    const auto* WidowShooter = ::Cast<AShadowWidowLord>(Shooter.Get());
+    const bool bEnemyTraceToPlayer = Shooter->IsA<AUnknownHumanoid>() || (WidowShooter && !WidowShooter->IsPlayerAlly());
+    const bool Blocked = bEnemyTraceToPlayer ? RangedAttackQuery::TraceToPlayer(GetWorld(),Shooter.Get(),Hit,PreviousPosition,NextPosition,14.f,Query) :
         RangedAttackQuery::SweepSingle(GetWorld(), Shooter.Get(), Hit,PreviousPosition,NextPosition,FQuat::Identity,ECC_Visibility,FCollisionShape::MakeSphere(14),Query);
     if(Blocked&&ShadowPlate::Intercept(Hit,Shooter.Get(),Velocity,Cast.Damage*(1.f+Cast.MagicDamageBonus),
         ShadowPlate::EKind::Fireball,Cast.Speed))

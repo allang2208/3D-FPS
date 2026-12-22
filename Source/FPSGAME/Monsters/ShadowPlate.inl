@@ -97,7 +97,27 @@ void AShadowWidowLord::BeginPlay()
         GetMesh()->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
         if(Dial.Started>=0.)OnRep_Dial();
     }
-    if(State!=ENurseState::Dead)BindPlate();
+    // Late-join & deferred-spawn safety: never bind hostile reflecting chestplate when peaceful, player ally, or dissolving!
+    if(State!=ENurseState::Dead && !bPacifiedPeaceful && !bPlayerAlly && !bSacredFadingOut)
+    {
+        BindPlate();
+    }
+    if(bPlayerAlly && !bSacredFadingOut && State!=ENurseState::Dead)
+    {
+        OnRep_PlayerAlly();
+    }
+    else if(bPacifiedPeaceful)
+    {
+        OnRep_PacifiedPeaceful();
+    }
+    if(bSacredFadingOut)
+    {
+        OnRep_SacredFade();
+    }
+    if(BarrierShatterStartedAt>=0.0 && !IsWidowDedicatedServer())
+    {
+        OnRep_BarrierShatter();
+    }
 }
 
 void AShadowWidowLord::BindPlate()
