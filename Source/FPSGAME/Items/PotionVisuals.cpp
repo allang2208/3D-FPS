@@ -1,4 +1,7 @@
 #include "PotionVisuals.h"
+#include "Components/StaticMeshComponent.h"
+#include "Materials/MaterialInterface.h"
+#include "UObject/SoftObjectPath.h"
 #include "Dom/JsonObject.h"
 #include "Serialization/JsonSerializer.h"
 #include "Misc/FileHelper.h"
@@ -34,6 +37,9 @@ namespace
                 O->TryGetNumberField(TEXT("grip_height_cm"),V.GripHeightCm);
                 O->TryGetStringField(TEXT("liquid_material"),V.LiquidMaterial);
                 O->TryGetStringField(TEXT("half_closed"),V.HalfClosed);
+                O->TryGetStringField(TEXT("label_material"),V.LabelMaterial);
+                O->TryGetStringField(TEXT("wax_material"),V.WaxMaterial);
+                O->TryGetStringField(TEXT("trim_material"),V.TrimMaterial);
                 O->TryGetNumberField(TEXT("liquid_bottom_cm"),V.LiquidBottomCm);
                 O->TryGetNumberField(TEXT("liquid_full_cm"),V.LiquidFullCm);
                 if(!V.Definitions.IsEmpty()&&!V.Shell.IsEmpty()&&!V.Liquid.IsEmpty()&&!V.Stopper.IsEmpty()&&!V.Closed.IsEmpty())
@@ -61,4 +67,23 @@ int32 PotionVisuals::FindTier(const FString& Definition)
 const FString& PotionVisuals::LiquidMaterial(bool bMana)
 {
     return bMana?Catalog().ManaMaterial:Catalog().HealthMaterial;
+}
+void PotionVisuals::ApplyShellMaterials(UStaticMeshComponent* Mesh, const FPotionTierVisual& Visual, bool bClearFirst)
+{
+    if(!Mesh)return;
+    if(bClearFirst)Mesh->EmptyOverrideMaterials();
+    auto ApplySlot=[&](const FName SlotName, const FString& MatPath)
+    {
+        if(MatPath.IsEmpty())return;
+        const int32 Idx=Mesh->GetMaterialIndex(SlotName);
+        if(Idx==INDEX_NONE)return;
+        if(auto* Mat=Cast<UMaterialInterface>(FSoftObjectPath(MatPath).TryLoad()))
+        {
+            Mesh->SetMaterial(Idx,Mat);
+        }
+    };
+    ApplySlot(TEXT("Label"), Visual.LabelMaterial);
+    ApplySlot(TEXT("Wax"), Visual.WaxMaterial);
+    ApplySlot(TEXT("Trim"), Visual.TrimMaterial);
+    ApplySlot(TEXT("Pewter"), Visual.TrimMaterial);
 }

@@ -1,0 +1,247 @@
+{
+  "batch": "OutpostAlchemySteamWorkshopCloseout_20261222",
+  "timestamp": "2026-12-22T21:37:13",
+  "same_drive_move": true,
+  "space_released_bytes": 0,
+  "skipped": 0,
+  "sha256_verified": true,
+  "full_restore_manifest": "F:/FPSGAMEData/ArtProduction/OutpostAlchemySteamWorkshopCloseout_20261222/retired.json",
+  "d_trash_root": "D:/FPS3D/FPSGAME/trash/OutpostAlchemySteamWorkshopCloseout_20261222",
+  "f_trash_root": "F:/FPSGAMEData/trash/OutpostAlchemySteamWorkshopCloseout_20261222",
+  "totals": {
+    "d_files": 17,
+    "d_bytes": 1161291,
+    "d_mib": 1.11,
+    "f_files": 68029,
+    "f_bytes": 12117386479,
+    "f_mib": 11556.04,
+    "total_files": 68046,
+    "total_bytes": 12118547770,
+    "total_mib": 11557.15,
+    "removed_stage_junctions": 398
+  },
+  "categories": [
+    {
+      "drive": "F",
+      "reason": "private Stage host DerivedDataCache (non-junction)",
+      "files": 66627,
+      "bytes": 8757590222,
+      "mib": 8351.89
+    },
+    {
+      "drive": "F",
+      "reason": "retired isolated Stage host after SteamWorkshop-R1..R3 formal publish",
+      "files": 466,
+      "bytes": 1441716089,
+      "mib": 1374.93
+    },
+    {
+      "drive": "F",
+      "reason": "retired isolated Stage host after SteamWorkshop-R3 formal publish & cold verify",
+      "files": 358,
+      "bytes": 760752708,
+      "mib": 725.51
+    },
+    {
+      "drive": "F",
+      "reason": "retired isolated Stage host after SteamWorkshop-R2..R3 formal publish",
+      "files": 272,
+      "bytes": 595887651,
+      "mib": 568.28
+    },
+    {
+      "drive": "F",
+      "reason": "inspection screenshots, QA boards, D3D12 views & clay/PBR preview renders",
+      "files": 82,
+      "bytes": 204504645,
+      "mib": 195.03
+    },
+    {
+      "drive": "F",
+      "reason": "inspection screenshots, spread previews & D3D12 audit renders",
+      "files": 32,
+      "bytes": 153891364,
+      "mib": 146.76
+    },
+    {
+      "drive": "F",
+      "reason": "Blender auto-backup (.blend1)",
+      "files": 9,
+      "bytes": 129742343,
+      "mib": 123.73
+    },
+    {
+      "drive": "F",
+      "reason": "intermediate V2 potion preview renders & textures (copied into SourceAssets/Textures2K)",
+      "files": 55,
+      "bytes": 20635236,
+      "mib": 19.68
+    },
+    {
+      "drive": "F",
+      "reason": "superseded V1 potion waistband preview renders & textures",
+      "files": 55,
+      "bytes": 15939359,
+      "mib": 15.2
+    },
+    {
+      "drive": "F",
+      "reason": "potion waistband V1/V2 design previews & D3D12 QA sheets",
+      "files": 6,
+      "bytes": 12273866,
+      "mib": 11.71
+    },
+    {
+      "drive": "F",
+      "reason": "superseded V1 pre-waistband 1x2 potion icon renders",
+      "files": 12,
+      "bytes": 5302303,
+      "mib": 5.06
+    },
+    {
+      "drive": "F",
+      "reason": "one-off SteamWorkshop-R3 UE commandlet run log",
+      "files": 15,
+      "bytes": 5241051,
+      "mib": 5.0
+    },
+    {
+      "drive": "F",
+      "reason": "one-off D3D12 verification screenshots & telemetry",
+      "files": 6,
+      "bytes": 4887587,
+      "mib": 4.66
+    },
+    {
+      "drive": "F",
+      "reason": "superseded concept reference copy",
+      "files": 3,
+      "bytes": 3139307,
+      "mib": 2.99
+    },
+    {
+      "drive": "F",
+      "reason": "one-off PotionModelUpgrade20261220 UE run log",
+      "files": 6,
+      "bytes": 1888377,
+      "mib": 1.8
+    },
+    {
+      "drive": "F",
+      "reason": "one-off 2026-12-20 leather UE import run log",
+      "files": 5,
+      "bytes": 1591420,
+      "mib": 1.52
+    },
+    {
+      "drive": "D",
+      "reason": "Python bytecode cache",
+      "files": 10,
+      "bytes": 891238,
+      "mib": 0.85
+    },
+    {
+      "drive": "F",
+      "reason": "superseded V1 1x2 potion icon QA sheet",
+      "files": 1,
+      "bytes": 560981,
+      "mib": 0.53
+    },
+    {
+      "drive": "F",
+      "reason": "one-off pre-approval HTML spread preview files",
+      "files": 4,
+      "bytes": 389974,
+      "mib": 0.37
+    },
+    {
+      "drive": "F",
+      "reason": "one-off UE import run log",
+      "files": 1,
+      "bytes": 362394,
+      "mib": 0.35
+    },
+    {
+      "drive": "F",
+      "reason": "rejected deep-blue T5 leather color preview",
+      "files": 1,
+      "bytes": 284338,
+      "mib": 0.27
+    },
+    {
+      "drive": "F",
+      "reason": "leather T1-T5 optimization QA sheet",
+      "files": 1,
+      "bytes": 276185,
+      "mib": 0.26
+    },
+    {
+      "drive": "F",
+      "reason": "superseded T5 leather color exploration preview renders",
+      "files": 2,
+      "bytes": 224106,
+      "mib": 0.21
+    },
+    {
+      "drive": "F",
+      "reason": "outpost icon overhaul QA sheet",
+      "files": 1,
+      "bytes": 191866,
+      "mib": 0.18
+    },
+    {
+      "drive": "D",
+      "reason": "superseded V1/V2 potion waistband preview scripts & bytecode",
+      "files": 3,
+      "bytes": 191226,
+      "mib": 0.18
+    },
+    {
+      "drive": "F",
+      "reason": "regenerable HTML decor templates rendered into Textures/",
+      "files": 9,
+      "bytes": 113107,
+      "mib": 0.11
+    },
+    {
+      "drive": "D",
+      "reason": "one-off pre-approval spread HTML preview script",
+      "files": 1,
+      "bytes": 38720,
+      "mib": 0.04
+    },
+    {
+      "drive": "D",
+      "reason": "superseded V1 pre-waistband 1x2 icon renderer",
+      "files": 1,
+      "bytes": 21540,
+      "mib": 0.02
+    },
+    {
+      "drive": "D",
+      "reason": "one-off D3D12 verification shot capture script",
+      "files": 1,
+      "bytes": 9544,
+      "mib": 0.01
+    },
+    {
+      "drive": "D",
+      "reason": "one-off Batch 3 clay QA preview script",
+      "files": 1,
+      "bytes": 9023,
+      "mib": 0.01
+    }
+  ],
+  "preserved_critical_assets": [
+    "D:/FPS3D/FPSGAME/Content/ForestPathStudy/VillageRegion/SteamWorkshop/ (formal published)",
+    "F:/FPSGAMEData/ArtProduction/HillsForestPath/SteamWorkshop-R{1,2,3}/{Before/, rollback_*.ps1, published.json, *-audit.json}",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/{Master/*.blend, Export/, Direct3DInputs/, Direct3DOutputs/, MeshyInputs/, MeshyOutputs/, PBR/*.blend, V32Relief/, *-receipt.json}",
+    "F:/FPSGAMEData/ArtProduction/SteamWorkshop/Textures/",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/",
+    "F:/FPSGAMEData/ArtProduction/PotionModelUpgrade20261220/{FinalIconRenders/, LabelsAI_R2/, ue_import_receipt.json}",
+    "F:/FPSGAMEData/ArtProduction/PotionIcons20261220/{Backup/, receipt.json}",
+    "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/{Etchings/, Icons/, Textures/, textures-manifest.json}",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/",
+    "F:/FPSGAMEData/ArtProduction/WildlifeLoot20261207/{ue_import_receipt.json, leather_opt_20261220_retirement.json, data_publish_receipt.json, retirement-manifest.json}"
+  ]
+}

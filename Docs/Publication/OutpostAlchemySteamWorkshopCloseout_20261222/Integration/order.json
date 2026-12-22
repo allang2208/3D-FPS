@@ -1,0 +1,50 @@
+{
+  "batch": "OutpostAlchemySteamWorkshopCloseout_20261222",
+  "base_origin_main": "fe8cb3fc9",
+  "direct_published_summary": {
+    "tooling_scripts_and_shaders": {
+      "Tools/SteamWorkshop/": 24,
+      "Tools/WorldGeneration/ForestVillage/*.ush": 4,
+      "Tools/AlchemyManual/": 5,
+      "Tools/AlchemyWorkbench/": 3,
+      "Tools/OutpostUpgrades/": 1,
+      "Tools/WildlifeLoot20261207/": 2
+    },
+    "self_contained_cpp_and_config": [
+      "Source/FPSGAME/Items/PotionVisuals.h",
+      "Source/FPSGAME/Items/PotionVisuals.cpp",
+      "Content/ColdSteelData/potion_visuals.json (surgical 11-potion V2 waistband/wax/trim fields only)",
+      "Config/DefaultGame.ini (surgical AlwaysCook entries for /Game/ForestPathStudy/VillageRegion/SteamWorkshop and /Game/Building/AlchemyManual20261221)"
+    ],
+    "rules_skills_and_docs": [
+      "AGENTS.md (surgical 2026-12-22 decoration gate)",
+      "WORKFLOW.md (surgical 2026-12-22 decoration gate)",
+      "skills/asset-model-workflow/SKILL.md",
+      "skills/ue5-landscape-authoring/SKILL.md (surgical 2026-12-22 decoration gate)",
+      "skills/ue5-landscape-authoring/references/hills-road-verge-and-village-division-standard.md",
+      "skills/ue5-pcg-building/references/scene-development-standard.md",
+      "skills/_shared/fpsgame-task-closeout-audit/references/closeout-audit-checklist.md",
+      "skills/_shared/asset-model-workflow/references/direct3d-colab-r3.md",
+      "Docs/WorldGeneration/hills-landscape-themes.md (surgical SteamWorkshop R1-R3 + Batch 3 section)",
+      "Docs/Production/README.md (surgical closeout entry + updated SteamWorkshop R1-R3 row)",
+      "Docs/Publication/OutpostAlchemySteamWorkshopCloseout_20261222/{README.md, retired-summary.json, Integration/order.json}"
+    ]
+  },
+  "local_host_only_files_excluded_to_prevent_concurrent_leak": [
+    "Source/FPSGAME/WorldClockSyncSubsystem.{h,cpp} + FPSWeatherManager.{h,cpp} + FPSWeatherPersistence.cpp + FPSUDSBridgeComponent.{h,cpp} + FPSUDSWeatherAudio.cpp + UI/WeatherControlWidget.{h,cpp} (Unified world clock 08:00/18:00-06:00, Main God Space fixed 12:00 noon/no-weather + F6 manual override, SurfaceEffects null guard; depends on unpushed ColdSteelSaveSlots / VillageOutpostUpgrades / HillsNightRaid headers on local host)",
+    "Source/FPSGAME/WorldGeneration/{VillageOutpostUpgrades.h, VillageOutpostPersistence.cpp, ForestVillageRegion.h, ForestVillageCliffs.cpp, ForestVillageGrassCover.cpp, HillsBackgroundStreaming.h, HillsBackgroundStreaming.cpp, HillsNightPersistence.cpp, TemperateHillsWorld.h, TemperateHillsWorld.cpp, TemperateVillagePlans.cpp, IronMineQuestSubsystem.cpp, ObservatoryScientistQuestSubsystem.h, ObservatoryScientistQuestSubsystem.cpp, QuarryQuestSubsystem.cpp, NewPlayerTutorialPotions.cpp, NewPlayerTutorialViews.cpp} (Outpost upgrade overhaul, Smelting Lv4/5 silver/gold ingots, offering removal, SteamWorkshop streaming/terrace/DedicatedServer Decal+HISM hiding & SmallProp RT/DF guard; mixed with unpushed concurrent OutpostWorkers / VillageDivisionDressing / RoadVerge-R58 refactors)",
+    "Source/FPSGAME/Building/AlchemyManual{Artwork.h, Component.h, Component.cpp, View.h} + Source/FPSGAME/UI/{AlchemyManualLayout.h, AlchemyManualLayout.cpp, AlchemyManualFlowAuditCommandlet.cpp, ColdSteelAlchemyBookWidget.h, ColdSteelAlchemyBookWidget.cpp, ColdSteelAlchemyBookPreview.cpp, ColdSteelAlchemyController.cpp, ColdSteelAlchemyWidget.h, ColdSteelAlchemyWidget.cpp} (AlchemyManual V2 museum book + 2x2 portable reader + Witch's Hut Research Station Tracks 8-10; mixed with concurrent CalmingIncenseOil / AlchemyPlans edits)",
+    "Source/FPSGAME/Items/FPSPotionUseComponent.{h,cpp} + Characters/FPSPlayerBodyConsumable.cpp + UI/ColdSteelPickupConsumable.cpp (V2 potion ApplyShellMaterials wiring for 1P/3P/world pickups; mixed with concurrent CalmingIncenseOil SAN effect)",
+    "Source/FPSGAME/{FPSGAME.Build.cs, FPSGAMEPlayerController.h, FPSGAMEPlayerController.cpp} + Multiplayer/{ColdSteelPlayerProfileAdmission.cpp, ColdSteelPlayerProfileSync.cpp, ColdSteelPlayerState.h, ColdSteelProfileMerge.h} + UI/{ColdSteelCoopSave.cpp, ColdSteelSaveSlots.cpp, ColdSteelSlotScenarios.cpp, ColdSteelWarehouseModel.cpp, ColdSteelWarehouseRules.cpp, ColdSteelWarehouseAudit.cpp, ColdSteelWarehouseGlassAudit.cpp, ColdSteelWarehouseSpatialAudit.h, ColdSteelWarehouseWidget.cpp, ColdSteelInventoryTypes.h, ColdSteelInventoryRules.cpp, ColdSteelInventoryPopup.cpp, ColdSteelInventoryAudit.cpp, ColdSteelInventoryDragAudit.cpp, ColdSteelInventoryVisualAudit.cpp, ColdSteelProfileItems.cpp, ColdSteelProfileLoading.cpp, ColdSteelProfilePawn.cpp, ColdSteelProfileRewards.cpp, ColdSteelProfileRuntime.cpp, ColdSteelShopModel.cpp, ColdSteelStatusModel.h, ColdSteelStatusModel.cpp, ColdSteelStatusTooltipData.cpp, ColdSteelCodexCatalog.cpp, ColdSteelCodexDetails.cpp, ColdSteelCodexPage.h, ColdSteelCodexPage.cpp, ColdSteelCodexPrivate.h, ColdSteelCookingController.cpp, ColdSteelExpeditionController.cpp, ColdSteelHUDTimeline.cpp, ColdSteelIncineratorAuditCommandlet.cpp, ColdSteelIncineratorUIAudit.cpp, ColdSteelItemTooltipData.cpp, ColdSteelMagicReadoutModel.cpp, ColdSteelMountPage.cpp, ColdSteelNpcDialogue.cpp, ColdSteelVillageTree.cpp, ColdSteelWorldInteractionAudit.cpp, ColdSteelWorldMapData.h, ColdSteelWorldMapData.cpp, SColdSteelWorldMap.cpp, SOutpostUpgradePanel.h, SOutpostUpgradePanel.cpp, DevelopmentPanelTools.cpp, DevelopmentPanelWidget.h, DevelopmentPanelWidget.cpp, StatusEffectIconPainter.h, StatusEffectIconPainter.cpp, StatusEffectsHUD.cpp} + Combat/{ColdSteelFormulaBonuses.cpp, CombatFormulaRuntime.cpp, CombatStatusFormula.h, CombatStatusFormula.cpp} + Dungeons/{DungeonRandomEventNode.cpp, DungeonEventSettlementAudit.cpp} + NPC/ChapelDialogueComponent.{h,cpp} + Monsters/{FPSCombatHealthComponent.h, FPSCombatHealthComponent.cpp, MonsterCoreStats.h, MonsterCoreStats.cpp} + Skills/{ColdSteelFireballModel.cpp, ColdSteelSpellRewards.h} + Development/{ColdSteelDevelopmentTools.cpp, UnknownJoinAudit.cpp} (Offering removal, PendingOutpostItems overflow queue, personal dining preferences, bag+pocket+warehouse deduction, SteamWorkshop map landmark, 1x2/stack-5 potions, portable alchemy_manual; mixed with concurrent HedgeMaze / OutpostWorkers / CalmingIncense / ForestWolf refactors)",
+    "Content/ColdSteelData/{items.json, alchemy-recipes.json} (leather_t1..t5, 11 reworked 1x2 stack-5 potions, alchemy_manual, offering removal, redvein_extract rename; mixed with concurrent HedgeMaze / CalmingIncense / PriestessGuard / MW19 weapon entries)"
+  ],
+  "local_verification": {
+    "build_target": "FPSGAMEEditor Win64 Development",
+    "build_exit": 0,
+    "our_stale": 0,
+    "dll_timestamp": "2026-12-22 21:28:23",
+    "formal_cold_verify_exit": 0,
+    "runtime_tested": false
+  },
+  "note": "All local-host-only files above are compiled and verified in D:/FPS3D/FPSGAME (BUILD_EXIT=0, OUR_STALE=0, FORMAL_COLD_VERIFY_EXIT=0). They are excluded from direct overwrite onto origin/main strictly to prevent pushing unpushed concurrent-session splits or breaking symbol closure on origin/main."
+}

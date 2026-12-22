@@ -7,6 +7,8 @@ description: FPSGAME 户外地编构建入口，用于丘陵景观、道路景�
 
 **第一条　文件落盘与引用。** 先从[制作目录与功能索引](../../Docs/Production/README.md)找到本功能，再按[存储分配与文件操作边界](../../WORKFLOW.md#41-存储分配与文件操作边界)确定制作源、正式输出和工作目录。工程资产使用 `/Game/...` 包名，制作脚本相对工程根或已配置的制作源根寻址。交付在同一功能条目登记实际位置与恢复版本。
 
+**装饰物准入与路缘/小件全清单门禁（用户确定，2026-12-22）。** 严禁擅自向营地、据点或路缘添加未经用户点头同意的程序化低模装饰物（如简模草丛、盆花、低模杂草片或凑数小摆件）；无可靠高精度管线（Meshy、Colab Direct3D、项目正式 Megaplants/高精度库）且未经商量确认的一律不放。出场景搭建清单时，**路缘装饰、植被与小物品装饰必须与主体建筑一并列入清单**并注明资产来源，经用户同意后再落模摆场。
+
 本工程实践见[树篱迷宫的门墙衔接、叶簇分级和落叶堆积](references/hedge-seams-and-foliage.md)。
 
 按[标准地编流程](../_shared/ue5-landscape-authoring/SKILL.md)选择改动范围。整地、接路和材质按[高度场、道路与地表](../_shared/ue5-landscape-authoring/references/terrain-and-surfaces.md)施工。种植、树林装饰、雾气、联机或性能按[生态组合与光照](../_shared/ue5-landscape-authoring/references/ecology-and-atmosphere.md)施工。

@@ -115,6 +115,15 @@ def join_objects(objs, name):
     return ob
 
 
+def tag_uv_priority(ob, priority_val: int):
+    """Assign uniform INT FACE attribute 'uv_priority' (0=buried, 1=exterior, 2=hero clasp/seal)."""
+    me = ob.data
+    attr = me.attributes.get("uv_priority") or me.attributes.new("uv_priority", "INT", "FACE")
+    n = len(me.polygons)
+    if n > 0:
+        attr.data.foreach_set("value", [int(priority_val)] * n)
+
+
 def unwrap_for_bake(ob):
     bpy.ops.object.select_all(action="DESELECT")
     ob.select_set(True)
@@ -125,6 +134,125 @@ def unwrap_for_bake(ob):
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(58.0), island_margin=0.012, area_weight=0.25)
     bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def unwrap_leather_priority_uv(ob):
+    """Priority-weighted UV unwrap & tight packing for leather rolls.
+
+    Shrinks buried inner-spiral faces (priority=0) to 0.22x UV scale and boosts
+    hero clasps/wax seals (priority=2) to 1.25x so >80% of the 1K texture space
+    serves visible outer leather, stitching, straps, and hardware.
+    """
+    bpy.ops.object.select_all(action="DESELECT")
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    if not ob.data.uv_layers:
+        ob.data.uv_layers.new(name="UVMap")
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(56.0), island_margin=0.008, area_weight=0.25)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    uv_lay = bm.loops.layers.uv.verify()
+    prio_lay = bm.faces.layers.int.get("uv_priority")
+
+    # Group connected UV islands strictly within the same priority class
+    # so shrinking buried faces pulls them cleanly away from visible faces.
+    bm.faces.ensure_lookup_table()
+    visited = set()
+    scale_map = {0: 0.22, 1: 1.00, 2: 1.25}
+
+    def face_prio(f):
+        return f[prio_lay] if prio_lay is not None else 1
+
+    # Build UV-edge adjacency map keyed by rounded UV vertex pairs + priority
+    edge_to_faces = {}
+    for f in bm.faces:
+        pr = face_prio(f)
+        loops = list(f.loops)
+        m = len(loops)
+        for k in range(m):
+            u0 = loops[k][uv_lay].uv
+            u1 = loops[(k + 1) % m][uv_lay].uv
+            a = (round(u0.x, 5), round(u0.y, 5))
+            b = (round(u1.x, 5), round(u1.y, 5))
+            key = (pr, a, b) if a <= b else (pr, b, a)
+            edge_to_faces.setdefault(key, []).append(f)
+
+    face_adj = {f.index: set() for f in bm.faces}
+    for flist in edge_to_faces.values():
+        if len(flist) > 1:
+            for f in flist:
+                for g in flist:
+                    if f.index != g.index:
+                        face_adj[f.index].add(g.index)
+
+    for f in bm.faces:
+        if f.index in visited:
+            continue
+        pr = face_prio(f)
+        stack = [f.index]
+        comp = []
+        visited.add(f.index)
+        while stack:
+            ci = stack.pop()
+            comp.append(bm.faces[ci])
+            for ni in face_adj[ci]:
+                if ni not in visited:
+                    visited.add(ni)
+                    stack.append(ni)
+
+        sc_f = scale_map.get(pr, 1.0)
+        if abs(sc_f - 1.0) > 1e-4:
+            # Compute UV centroid of this priority island
+            uvs = [lp[uv_lay].uv for cf in comp for lp in cf.loops]
+            cx = sum(u.x for u in uvs) / max(1, len(uvs))
+            cy = sum(u.y for u in uvs) / max(1, len(uvs))
+            # Offset priority=0 slightly so it never overlaps adjacent islands pre-pack
+            ox = -2.0 if pr == 0 else (2.0 if pr == 2 else 0.0)
+            for cf in comp:
+                for lp in cf.loops:
+                    uv = lp[uv_lay].uv
+                    uv.x = cx + (uv.x - cx) * sc_f + ox
+                    uv.y = cy + (uv.y - cy) * sc_f
+
+    bm.to_mesh(ob.data)
+    bm.free()
+    ob.data.update()
+
+    # Pack all islands tightly preserving relative scale!
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.pack_islands(
+        rotate=True,
+        scale=True,
+        margin=0.005,
+        margin_method="ADD",
+    )
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    # Measure UV coverage and visible vs buried share
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    uv_lay = bm.loops.layers.uv.active
+    prio_lay = bm.faces.layers.int.get("uv_priority")
+    area_by_prio = {0: 0.0, 1: 0.0, 2: 0.0}
+    for f in bm.faces:
+        pr = f[prio_lay] if prio_lay is not None else 1
+        pts = [lp[uv_lay].uv for lp in f.loops]
+        a = 0.0
+        for k in range(1, len(pts) - 1):
+            v1 = pts[k] - pts[0]
+            v2 = pts[k + 1] - pts[0]
+            a += 0.5 * abs(v1.x * v2.y - v1.y * v2.x)
+        area_by_prio[pr] = area_by_prio.get(pr, 0.0) + a
+    bm.free()
+    tot = sum(area_by_prio.values())
+    vis_pct = 100.0 * (area_by_prio.get(1, 0.0) + area_by_prio.get(2, 0.0)) / max(tot, 1e-9)
+    print(f"  [UV_PRIORITY] {ob.name}: total_fill={tot * 100.0:.1f}% visible_share={vis_pct:.1f}% (buried={area_by_prio[0]*100:.1f}%, ext={area_by_prio[1]*100:.1f}%, hero={area_by_prio[2]*100:.1f}%)")
 
 
 def create_tube_along_points(name, pts, radius, segs=12, closed=False, mat=None, twist_grooves=0):
@@ -178,21 +306,29 @@ def create_tube_along_points(name, pts, radius, segs=12, closed=False, mat=None,
 
 
 def create_strap_ribbon(name, pts, width, thickness, mat=None, closed=True):
-    """Flat rectangular-section leather belt/strap wrapping cleanly around a curve."""
+    """Flat chamfered-top leather belt/strap with clean stitch UV attributes."""
     bm = bmesh.new()
     n = len(pts)
     rings = []
-    # Cross section: 4 corners with slight bevel -> 8 verts per ring
+    # Optimized 6-vert chamfered profile: flat underside against roll + beveled top shoulders
     hw = width * 0.5
     ht = thickness * 0.5
-    b = min(hw, ht) * 0.35
+    b = min(hw, ht) * 0.38
     profile = [
-        (-hw + b, -ht), (hw - b, -ht),
-        (hw, -ht + b), (hw, ht - b),
-        (hw - b, ht), (-hw + b, ht),
-        (-hw, ht - b), (-hw, -ht + b),
+        (-hw, -ht), (hw, -ht),
+        (hw, ht - b), (hw - b, ht),
+        (-hw + b, ht), (-hw, ht - b),
     ]
+    # Normalized across-width coordinate (-1..+1) for crisp saddle-stitching on top face
+    prof_u = [-1.0, 1.0, 1.0, 1.0 - b / max(hw, 1e-5), -1.0 + b / max(hw, 1e-5), -1.0]
+    prof_top = [0.0, 0.0, 0.3, 1.0, 1.0, 0.3]
+
     center = sum((Vector(p) for p in pts), Vector()) / max(1, n)
+    arc_len = [0.0]
+    for i in range(1, n):
+        arc_len.append(arc_len[-1] + (Vector(pts[i]) - Vector(pts[i - 1])).length)
+    total_len = arc_len[-1] + ((Vector(pts[0]) - Vector(pts[-1])).length if closed and n > 1 else 0.0)
+
     for i, p in enumerate(pts):
         p = Vector(p)
         if closed:
@@ -213,17 +349,33 @@ def create_strap_ribbon(name, pts, width, thickness, mat=None, closed=True):
         ring = [bm.verts.new(p + side * px + out * py) for (px, py) in profile]
         rings.append(ring)
 
+    su_lay = bm.loops.layers.float.new("strap_u")
+    sv_lay = bm.loops.layers.float.new("strap_v")
+    st_lay = bm.loops.layers.float.new("strap_top")
+    prio_lay = bm.faces.layers.int.new("uv_priority")
+
     m = len(profile)
     count = n if closed else n - 1
     for i in range(count):
+        i_next = (i + 1) % n
         r0 = rings[i]
-        r1 = rings[(i + 1) % n]
+        r1 = rings[i_next]
+        v0 = arc_len[i]
+        v1 = total_len if (closed and i == n - 1) else arc_len[i_next]
         for s in range(m):
             s1 = (s + 1) % m
-            bm.faces.new((r0[s], r0[s1], r1[s1], r1[s]))
+            f = bm.faces.new((r0[s], r0[s1], r1[s1], r1[s]))
+            f[prio_lay] = 1
+            lps = f.loops
+            lps[0][su_lay], lps[0][sv_lay], lps[0][st_lay] = prof_u[s], v0, prof_top[s]
+            lps[1][su_lay], lps[1][sv_lay], lps[1][st_lay] = prof_u[s1], v0, prof_top[s1]
+            lps[2][su_lay], lps[2][sv_lay], lps[2][st_lay] = prof_u[s1], v1, prof_top[s1]
+            lps[3][su_lay], lps[3][sv_lay], lps[3][st_lay] = prof_u[s], v1, prof_top[s]
     if not closed:
-        bm.faces.new(list(reversed(rings[0])))
-        bm.faces.new(rings[-1])
+        f0 = bm.faces.new(list(reversed(rings[0])))
+        f1 = bm.faces.new(rings[-1])
+        f0[prio_lay] = 1
+        f1[prio_lay] = 1
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
@@ -505,11 +657,17 @@ def make_leather_material(name, col_lo, col_mid, col_hi, r_min, r_max, grain_sca
     macro.inputs["Roughness"].default_value = 0.62
     l.new(tc.outputs["Object"], macro.inputs["Vector"])
 
-    # Fine pebbled leather grain via Voronoi F1
+    # Primary pebbled leather grain via Voronoi F1
     grain = n.new("ShaderNodeTexVoronoi")
     grain.feature = "F1"
     grain.inputs["Scale"].default_value = grain_scale
     l.new(tc.outputs["Object"], grain.inputs["Vector"])
+
+    # Secondary micro-pore grain for crisp 1K close-up tactile relief
+    micro_grain = n.new("ShaderNodeTexVoronoi")
+    micro_grain.feature = "F1"
+    micro_grain.inputs["Scale"].default_value = grain_scale * 2.15
+    l.new(tc.outputs["Object"], micro_grain.inputs["Vector"])
 
     # Natural hide creases
     crease = n.new("ShaderNodeTexNoise")
@@ -527,28 +685,65 @@ def make_leather_material(name, col_lo, col_mid, col_hi, r_min, r_max, grain_sca
     ramp.color_ramp.elements[2].position = 0.84
     ramp.color_ramp.elements[2].color = (*col_hi, 1.0)
 
-    # Darken pore valleys slightly
+    # Darken pore valleys slightly for crisp micro-contrast
     pore_mix = n.new("ShaderNodeMix")
     pore_mix.data_type = "RGBA"
     pore_mix.blend_type = "MULTIPLY"
-    pore_mix.inputs["Factor"].default_value = 0.28
+    pore_mix.inputs["Factor"].default_value = 0.34
     l.new(ramp.outputs["Color"], pore_mix.inputs["A"])
     l.new(grain.outputs["Distance"], pore_mix.inputs["B"])
 
-    height_sig = grain.outputs["Distance"]
+    albedo_out = pore_mix.outputs["Result"]
+
+    # Blend primary + micro grain height
+    grain_comb = n.new("ShaderNodeMath")
+    grain_comb.operation = "MULTIPLY_ADD"
+    grain_comb.inputs[1].default_value = 0.32
+    l.new(micro_grain.outputs["Distance"], grain_comb.inputs[0])
+    l.new(grain.outputs["Distance"], grain_comb.inputs[2])
+    height_sig = grain_comb.outputs["Value"]
+
     if scale_emboss:
-        # Beast-king T4 hexagonal/ribbed embossed dragon-beast scale grain!
+        # Beast-king T4 & sovereign T5 sharp embossed dragonscale ridge grain
         sc_vor = n.new("ShaderNodeTexVoronoi")
         sc_vor.feature = "DISTANCE_TO_EDGE"
-        sc_vor.inputs["Scale"].default_value = 42.0
+        sc_vor.inputs["Scale"].default_value = 44.0
         l.new(tc.outputs["Object"], sc_vor.inputs["Vector"])
+
+        sc_crisp = n.new("ShaderNodeMapRange")
+        sc_crisp.interpolation_type = "SMOOTHSTEP"
+        sc_crisp.inputs["From Min"].default_value = 0.02
+        sc_crisp.inputs["From Max"].default_value = 0.26
+        sc_crisp.inputs["To Min"].default_value = 0.0
+        sc_crisp.inputs["To Max"].default_value = 1.0
+        l.new(sc_vor.outputs["Distance"], sc_crisp.inputs["Value"])
+
+        # Deepen dragonscale interstitial crevices slightly in BaseColor so scales read crisply at 1K
+        sc_albedo = n.new("ShaderNodeMix")
+        sc_albedo.data_type = "RGBA"
+        sc_albedo.blend_type = "MULTIPLY"
+        sc_albedo.inputs["Factor"].default_value = 0.32
+        l.new(albedo_out, sc_albedo.inputs["A"])
+        l.new(sc_crisp.outputs["Result"], sc_albedo.inputs["B"])
+        albedo_out = sc_albedo.outputs["Result"]
 
         sc_mul = n.new("ShaderNodeMath")
         sc_mul.operation = "MULTIPLY_ADD"
-        sc_mul.inputs[1].default_value = 0.65
-        l.new(sc_vor.outputs["Distance"], sc_mul.inputs[0])
-        l.new(grain.outputs["Distance"], sc_mul.inputs[2])
+        sc_mul.inputs[1].default_value = 0.85
+        l.new(sc_crisp.outputs["Result"], sc_mul.inputs[0])
+        l.new(height_sig, sc_mul.inputs[2])
         height_sig = sc_mul.outputs["Value"]
+
+    # Burnished darkened skived cut-edge accent along spiral roll end walls
+    ew_attr = n.new("ShaderNodeAttribute")
+    ew_attr.attribute_name = "edge_wear"
+    ew_mul = n.new("ShaderNodeMix")
+    ew_mul.data_type = "RGBA"
+    ew_mul.blend_type = "MULTIPLY"
+    l.new(ew_attr.outputs["Fac"], ew_mul.inputs["Factor"])
+    l.new(albedo_out, ew_mul.inputs["A"])
+    ew_mul.inputs["B"].default_value = (0.52, 0.44, 0.38, 1.0)
+    albedo_out = ew_mul.outputs["Result"]
 
     rough = n.new("ShaderNodeMapRange")
     rough.inputs["To Min"].default_value = r_min
@@ -557,18 +752,143 @@ def make_leather_material(name, col_lo, col_mid, col_hi, r_min, r_max, grain_sca
 
     b_comb = n.new("ShaderNodeMath")
     b_comb.operation = "MULTIPLY_ADD"
-    b_comb.inputs[1].default_value = 0.45
+    b_comb.inputs[1].default_value = 0.42
     l.new(crease.outputs["Fac"], b_comb.inputs[0])
     l.new(height_sig, b_comb.inputs[2])
 
     bump = n.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.42 if scale_emboss else 0.30
-    bump.inputs["Distance"].default_value = 0.0014
+    bump.inputs["Strength"].default_value = 0.48 if scale_emboss else 0.34
+    bump.inputs["Distance"].default_value = 0.0015
     l.new(b_comb.outputs["Value"], bump.inputs["Height"])
 
-    l.new(pore_mix.outputs["Result"], bs.inputs["Base Color"])
+    l.new(albedo_out, bs.inputs["Base Color"])
     l.new(rough.outputs["Result"], bs.inputs["Roughness"])
     l.new(bump.outputs["Normal"], bs.inputs["Normal"])
+    return m
+
+
+def make_strap_material(name, col_lo, col_mid, col_hi, r_min, r_max, stitch_col=(0.62, 0.50, 0.32), grain_scale=125.0):
+    """Burnished harness leather strap shader with crisp twin saddle-stitching grooves & thread dashes."""
+    m = make_leather_material(name, col_lo, col_mid, col_hi, r_min, r_max, grain_scale=grain_scale, scale_emboss=False)
+    n = m.node_tree.nodes
+    l = m.node_tree.links
+    bs = next(nd for nd in n if nd.type == "BSDF_PRINCIPLED")
+    base_src = bs.inputs["Base Color"].links[0].from_socket
+    rough_src = bs.inputs["Roughness"].links[0].from_socket
+    bump_nd = bs.inputs["Normal"].links[0].from_node
+    bump_h_src = bump_nd.inputs["Height"].links[0].from_socket
+
+    su = n.new("ShaderNodeAttribute")
+    su.attribute_name = "strap_u"
+    sv = n.new("ShaderNodeAttribute")
+    sv.attribute_name = "strap_v"
+    st = n.new("ShaderNodeAttribute")
+    st.attribute_name = "strap_top"
+
+    # Twin stitch track at |strap_u| == 0.72
+    abs_u = n.new("ShaderNodeMath")
+    abs_u.operation = "ABSOLUTE"
+    l.new(su.outputs["Fac"], abs_u.inputs[0])
+
+    d_track = n.new("ShaderNodeMath")
+    d_track.operation = "SUBTRACT"
+    d_track.inputs[1].default_value = 0.72
+    l.new(abs_u.outputs["Value"], d_track.inputs[0])
+
+    abs_track = n.new("ShaderNodeMath")
+    abs_track.operation = "ABSOLUTE"
+    l.new(d_track.outputs["Value"], abs_track.inputs[0])
+
+    # Recessed stitch channel band (width ~0.11 in normalized strap_u)
+    groove_band = n.new("ShaderNodeMapRange")
+    groove_band.interpolation_type = "SMOOTHSTEP"
+    groove_band.inputs["From Min"].default_value = 0.04
+    groove_band.inputs["From Max"].default_value = 0.13
+    groove_band.inputs["To Min"].default_value = 1.0
+    groove_band.inputs["To Max"].default_value = 0.0
+    l.new(abs_track.outputs["Value"], groove_band.inputs["Value"])
+
+    # Mask groove to top surface of strap
+    groove_mask = n.new("ShaderNodeMath")
+    groove_mask.operation = "MULTIPLY"
+    l.new(groove_band.outputs["Result"], groove_mask.inputs[0])
+    l.new(st.outputs["Fac"], groove_mask.inputs[1])
+
+    # Tight thread strip inside groove (width ~0.055)
+    thread_band = n.new("ShaderNodeMapRange")
+    thread_band.interpolation_type = "SMOOTHSTEP"
+    thread_band.inputs["From Min"].default_value = 0.015
+    thread_band.inputs["From Max"].default_value = 0.060
+    thread_band.inputs["To Min"].default_value = 1.0
+    thread_band.inputs["To Max"].default_value = 0.0
+    l.new(abs_track.outputs["Value"], thread_band.inputs["Value"])
+
+    # Periodic dash along strap arc length (stitch pitch ~7mm -> freq ~900 rad/m)
+    v_freq = n.new("ShaderNodeMath")
+    v_freq.operation = "MULTIPLY"
+    v_freq.inputs[1].default_value = 880.0
+    l.new(sv.outputs["Fac"], v_freq.inputs[0])
+
+    v_cos = n.new("ShaderNodeMath")
+    v_cos.operation = "COSINE"
+    l.new(v_freq.outputs["Value"], v_cos.inputs[0])
+
+    dash_mask = n.new("ShaderNodeMapRange")
+    dash_mask.interpolation_type = "SMOOTHSTEP"
+    dash_mask.inputs["From Min"].default_value = 0.05
+    dash_mask.inputs["From Max"].default_value = 0.42
+    dash_mask.inputs["To Min"].default_value = 0.0
+    dash_mask.inputs["To Max"].default_value = 1.0
+    l.new(v_cos.outputs["Value"], dash_mask.inputs["Value"])
+
+    stitch_raw = n.new("ShaderNodeMath")
+    stitch_raw.operation = "MULTIPLY"
+    l.new(thread_band.outputs["Result"], stitch_raw.inputs[0])
+    l.new(dash_mask.outputs["Result"], stitch_raw.inputs[1])
+
+    stitch_mask = n.new("ShaderNodeMath")
+    stitch_mask.operation = "MULTIPLY"
+    l.new(stitch_raw.outputs["Value"], stitch_mask.inputs[0])
+    l.new(st.outputs["Fac"], stitch_mask.inputs[1])
+
+    # Darken recessed crease groove in albedo, then overlay waxed stitch thread color
+    g_dark = n.new("ShaderNodeMix")
+    g_dark.data_type = "RGBA"
+    g_dark.blend_type = "MULTIPLY"
+    l.new(groove_mask.outputs["Value"], g_dark.inputs["Factor"])
+    l.new(base_src, g_dark.inputs["A"])
+    g_dark.inputs["B"].default_value = (0.45, 0.42, 0.40, 1.0)
+
+    s_col = n.new("ShaderNodeMix")
+    s_col.data_type = "RGBA"
+    s_col.blend_type = "MIX"
+    l.new(stitch_mask.outputs["Value"], s_col.inputs["Factor"])
+    l.new(g_dark.outputs["Result"], s_col.inputs["A"])
+    s_col.inputs["B"].default_value = (*stitch_col, 1.0)
+    l.new(s_col.outputs["Result"], bs.inputs["Base Color"])
+
+    # Stitch thread is slightly matte/waxed (roughness ~0.62)
+    s_rough = n.new("ShaderNodeMix")
+    s_rough.data_type = "FLOAT"
+    l.new(stitch_mask.outputs["Value"], s_rough.inputs["Factor"])
+    l.new(rough_src, s_rough.inputs["A"])
+    s_rough.inputs["B"].default_value = 0.60
+    l.new(s_rough.outputs["Result"], bs.inputs["Roughness"])
+
+    # Carve groove (-0.35) and raise stitch thread (+0.75) in bump height
+    h_groove = n.new("ShaderNodeMath")
+    h_groove.operation = "MULTIPLY_ADD"
+    h_groove.inputs[1].default_value = -0.40
+    l.new(groove_mask.outputs["Value"], h_groove.inputs[0])
+    l.new(bump_h_src, h_groove.inputs[2])
+
+    h_stitch = n.new("ShaderNodeMath")
+    h_stitch.operation = "MULTIPLY_ADD"
+    h_stitch.inputs[1].default_value = 0.85
+    l.new(stitch_mask.outputs["Value"], h_stitch.inputs[0])
+    l.new(h_groove.outputs["Value"], h_stitch.inputs[2])
+    l.new(h_stitch.outputs["Value"], bump_nd.inputs["Height"])
+    bump_nd.inputs["Strength"].default_value = 0.42
     return m
 
 
@@ -749,15 +1069,19 @@ def build_large_steak(cooked=False):
 
 
 def build_leather_roll_core(name, length, r_inner, r_outer, turns, thickness, mat, wave_amp=0.003, emboss_ribs=False):
-    """Build a genuine thick spiral-rolled leather hide with an unrolled draping front flap."""
+    """Build a thick spiral-rolled leather hide with adaptive low-waste topology & UV priority tags."""
     bm = bmesh.new()
-    u_steps = 84  # along spiral + draping flap
-    x_steps = 26  # along roll length X
+    # Adaptive spiral sampling: fewer buried inner steps, smooth outer silhouette & front flap
+    t_inner = np.linspace(0.0, 0.50, 18, endpoint=False)
+    t_outer = np.linspace(0.50, 0.80, 22, endpoint=False)
+    t_flap = np.linspace(0.80, 1.00, 9, endpoint=True)
+    t_vals = np.concatenate([t_inner, t_outer, t_flap]).tolist()
+    u_steps = len(t_vals)  # 49 adaptive steps (was 84 uniform)
+    x_steps = 13 if emboss_ribs else 11  # along roll length X (was 26)
     verts_in = []
     verts_out = []
 
-    for i in range(u_steps):
-        t = i / (u_steps - 1)
+    for t in t_vals:
         if t <= 0.80:
             # Logarithmic spiral along YZ plane
             s = t / 0.80
@@ -791,7 +1115,7 @@ def build_leather_roll_core(name, length, r_inner, r_outer, turns, thickness, ma
                 cinch = 1.0
             py = cy * cinch
             pz = cz * cinch
-            # Optional T4 beast-king sculpted dorsal ridge ribs on outer turn
+            # Optional T4/T5 beast-king sculpted dorsal ridge ribs on outer turn
             rib = 0.0
             if emboss_ribs and t > 0.58:
                 rib = 0.0014 * max(0.0, math.sin(fx * 28.0) * math.cos(t * 22.0))
@@ -802,19 +1126,37 @@ def build_leather_roll_core(name, length, r_inner, r_outer, turns, thickness, ma
         verts_in.append(row_in)
         verts_out.append(row_out)
 
-    # Outer & inner surfaces
+    prio_lay = bm.faces.layers.int.new("uv_priority")
+    edge_lay = bm.faces.layers.float.new("edge_wear")
+
+    # Outer & inner surfaces with visibility-aware UV priority tagging
     for i in range(u_steps - 1):
+        t_mid = 0.5 * (t_vals[i] + t_vals[i + 1])
         for j in range(x_steps - 1):
-            bm.faces.new((verts_out[i][j], verts_out[i][j + 1], verts_out[i + 1][j + 1], verts_out[i + 1][j]))
-            bm.faces.new((verts_in[i][j], verts_in[i + 1][j], verts_in[i + 1][j + 1], verts_in[i][j + 1]))
-    # Stitch side walls (j=0 and j=x_steps-1)
+            near_end = (j == 0 or j == x_steps - 2)
+            f_out = bm.faces.new((verts_out[i][j], verts_out[i][j + 1], verts_out[i + 1][j + 1], verts_out[i + 1][j]))
+            f_out[prio_lay] = 0 if (t_mid < 0.45 and not near_end) else 1
+            f_out[edge_lay] = 0.0
+
+            f_in = bm.faces.new((verts_in[i][j], verts_in[i + 1][j], verts_in[i + 1][j + 1], verts_in[i][j + 1]))
+            f_in[prio_lay] = 0 if (t_mid < 0.78 and not near_end) else 1
+            f_in[edge_lay] = 0.0
+    # Stitch side walls (j=0 and j=x_steps-1) -> visible coiled cut edges with darkened burnish
     for i in range(u_steps - 1):
-        bm.faces.new((verts_in[i][0], verts_out[i][0], verts_out[i + 1][0], verts_in[i + 1][0]))
-        bm.faces.new((verts_out[i][-1], verts_in[i][-1], verts_in[i + 1][-1], verts_out[i + 1][-1]))
+        fw0 = bm.faces.new((verts_in[i][0], verts_out[i][0], verts_out[i + 1][0], verts_in[i + 1][0]))
+        fw0[prio_lay] = 1
+        fw0[edge_lay] = 1.0
+        fw1 = bm.faces.new((verts_out[i][-1], verts_in[i][-1], verts_in[i + 1][-1], verts_out[i + 1][-1]))
+        fw1[prio_lay] = 1
+        fw1[edge_lay] = 1.0
     # Stitch start & end thickness caps (i=0 and i=u_steps-1)
     for j in range(x_steps - 1):
-        bm.faces.new((verts_in[0][j], verts_in[0][j + 1], verts_out[0][j + 1], verts_out[0][j]))
-        bm.faces.new((verts_out[-1][j], verts_out[-1][j + 1], verts_in[-1][j + 1], verts_in[-1][j]))
+        fc0 = bm.faces.new((verts_in[0][j], verts_in[0][j + 1], verts_out[0][j + 1], verts_out[0][j]))
+        fc0[prio_lay] = 0
+        fc0[edge_lay] = 1.0
+        fc1 = bm.faces.new((verts_out[-1][j], verts_out[-1][j + 1], verts_in[-1][j + 1], verts_in[-1][j]))
+        fc1[prio_lay] = 1
+        fc1[edge_lay] = 1.0
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new(name)
@@ -828,7 +1170,7 @@ def build_leather_roll_core(name, length, r_inner, r_outer, turns, thickness, ma
 
 
 def create_buckle(name, loc, rot_euler, scale_xyz, mat):
-    """Detailed rectangular harness buckle frame + center tongue pin."""
+    """Crisp 1-chamfer rectangular harness buckle frame + center tongue pin (hero UV priority)."""
     bm = bmesh.new()
     sx, sy, sz = scale_xyz
     bar = sx * 0.22
@@ -847,7 +1189,7 @@ def create_buckle(name, loc, rot_euler, scale_xyz, mat):
             v.co.x = v.co.x * dim[0] + pos[0]
             v.co.y = v.co.y * dim[1] + pos[1]
             v.co.z = v.co.z * dim[2] + pos[2]
-    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bar * 0.22, segments=2, affect="EDGES", clamp_overlap=True)
+    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bar * 0.22, segments=1, affect="EDGES", clamp_overlap=True)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
@@ -858,12 +1200,13 @@ def create_buckle(name, loc, rot_euler, scale_xyz, mat):
     ob.rotation_euler = Euler(rot_euler, "XYZ")
     set_obj_mat(ob, mat)
     smooth_mesh(ob)
+    tag_uv_priority(ob, 2)
     return ob
 
 
 def create_rivet(name, loc, radius, mat):
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=radius)
+    bmesh.ops.create_uvsphere(bm, u_segments=8, v_segments=5, radius=radius)
     for v in bm.verts:
         if v.co.z < 0:
             v.co.z *= 0.35
@@ -876,13 +1219,14 @@ def create_rivet(name, loc, radius, mat):
     ob.location = Vector(loc)
     set_obj_mat(ob, mat)
     smooth_mesh(ob)
+    tag_uv_priority(ob, 2)
     return ob
 
 
 def create_wax_seal(name, loc, rot_euler, radius, mat_wax, mat_gold):
     """Hanging stamped crimson guild wax seal medallion with raised rim + inner boss."""
     bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=24, radius1=radius, radius2=radius * 0.94, depth=radius * 0.34)
+    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=18, radius1=radius, radius2=radius * 0.94, depth=radius * 0.34)
     for v in bm.verts:
         ang = math.atan2(v.co.y, v.co.x)
         r = math.hypot(v.co.x, v.co.y)
@@ -902,13 +1246,14 @@ def create_wax_seal(name, loc, rot_euler, radius, mat_wax, mat_gold):
     ob.rotation_euler = Euler(rot_euler, "XYZ")
     set_obj_mat(ob, mat_wax)
     smooth_mesh(ob)
+    tag_uv_priority(ob, 2)
     return ob
 
 
 def build_leather_tier(tier):
-    """Build T1..T4 visually unmistakable leather bundles."""
+    """Build T1..T5 visually unmistakable leather bundles with optimized game topology."""
     if tier == 1:
-        # T1 初级皮革: warm pale ochre rawhide roll + wavy trim + braided hemp rope
+        # T1 廉价皮革: warm pale ochre rawhide roll + wavy trim + braided hemp rope
         mat_hide = make_leather_material(
             "Mat_LeatherT1",
             (0.24, 0.145, 0.072), (0.42, 0.275, 0.140), (0.58, 0.415, 0.235),
@@ -917,60 +1262,64 @@ def build_leather_tier(tier):
         mat_rope = make_rope_material("Mat_HempRopeT1", (0.28, 0.22, 0.13), (0.55, 0.46, 0.30))
         core = build_leather_roll_core("CoreT1", 0.215, 0.018, 0.050, 2.35, 0.0055, mat_hide, wave_amp=0.0065)
         parts = [core]
-        # Triple-wrap rustic hemp cord around waist
+        # Triple-wrap rustic hemp cord around waist (28x7 smooth twisted cord)
         for k, xo in enumerate((-0.009, 0.0, 0.009)):
             pts = []
-            for s in range(36):
-                a = 2.0 * math.pi * s / 36.0
+            for s in range(28):
+                a = 2.0 * math.pi * s / 28.0
                 r = 0.0525
                 pts.append((xo + 0.002 * math.sin(a), r * math.cos(a), r * math.sin(a)))
-            parts.append(create_tube_along_points(f"RopeT1_{k}", pts, 0.0036, segs=10, closed=True, mat=mat_rope, twist_grooves=3))
+            rp = create_tube_along_points(f"RopeT1_{k}", pts, 0.0036, segs=7, closed=True, mat=mat_rope, twist_grooves=3)
+            tag_uv_priority(rp, 1)
+            parts.append(rp)
         # Rustic knot + short cord tails on top-front
         knot_pts = [(0.0, 0.055, 0.012), (0.014, 0.060, 0.005), (0.022, 0.062, -0.012)]
         knot_pts2 = [(0.0, 0.055, 0.012), (-0.015, 0.061, 0.002), (-0.024, 0.060, -0.016)]
-        parts.append(create_tube_along_points("KnotTailA", knot_pts, 0.0034, segs=8, closed=False, mat=mat_rope, twist_grooves=3))
-        parts.append(create_tube_along_points("KnotTailB", knot_pts2, 0.0034, segs=8, closed=False, mat=mat_rope, twist_grooves=3))
-        parts.append(create_rivet("RopeKnot", (0.0, 0.056, 0.012), 0.0075, mat_rope))
+        t_a = create_tube_along_points("KnotTailA", knot_pts, 0.0034, segs=6, closed=False, mat=mat_rope, twist_grooves=3)
+        t_b = create_tube_along_points("KnotTailB", knot_pts2, 0.0034, segs=6, closed=False, mat=mat_rope, twist_grooves=3)
+        tag_uv_priority(t_a, 1)
+        tag_uv_priority(t_b, 1)
+        parts.extend([t_a, t_b, create_rivet("RopeKnot", (0.0, 0.056, 0.012), 0.0075, mat_rope)])
         return join_objects(parts, "SM_Leather_T1")
 
     if tier == 2:
-        # T2 中级皮革: oiled chestnut saddle leather roll + twin dark leather cinch straps + blackened iron buckles
+        # T2 次级皮革: oiled chestnut saddle leather roll + twin saddle-stitched cinch straps + blackened iron buckles
         mat_hide = make_leather_material(
             "Mat_LeatherT2",
             (0.11, 0.045, 0.018), (0.24, 0.105, 0.042), (0.36, 0.175, 0.075),
             r_min=0.40, r_max=0.58, grain_scale=95.0,
         )
-        mat_strap = make_leather_material(
+        mat_strap = make_strap_material(
             "Mat_StrapT2",
             (0.035, 0.016, 0.008), (0.075, 0.035, 0.018), (0.12, 0.058, 0.030),
-            r_min=0.36, r_max=0.52, grain_scale=110.0,
+            r_min=0.36, r_max=0.52, stitch_col=(0.48, 0.38, 0.24), grain_scale=110.0,
         )
         mat_iron = make_metal_material("Mat_IronT2", (0.18, 0.19, 0.21), metallic=0.88, rough_lo=0.30, rough_hi=0.44)
         core = build_leather_roll_core("CoreT2", 0.230, 0.018, 0.054, 2.55, 0.0062, mat_hide, wave_amp=0.0022)
         parts = [core]
         for idx, xo in enumerate((-0.056, 0.056)):
-            pts = [(xo, 0.0575 * math.cos(2.0 * math.pi * s / 40.0), 0.0575 * math.sin(2.0 * math.pi * s / 40.0)) for s in range(40)]
+            pts = [(xo, 0.0575 * math.cos(2.0 * math.pi * s / 28.0), 0.0575 * math.sin(2.0 * math.pi * s / 28.0)) for s in range(28)]
             parts.append(create_strap_ribbon(f"StrapT2_{idx}", pts, width=0.019, thickness=0.0042, mat=mat_strap, closed=True))
             parts.append(create_buckle(f"BuckleT2_{idx}", (xo, 0.044, 0.041), (math.radians(44), 0.0, 0.0), (0.024, 0.022, 0.006), mat_iron))
         return join_objects(parts, "SM_Leather_T2")
 
     if tier == 3:
-        # T3 高级皮革: rich burnished deep oxblood-walnut thick armor hide + wide cross-stitched harness belts + antique brass hardware & rivets
+        # T3 普通皮革: rich burnished deep oxblood-walnut thick armor hide + saddle-stitched harness belts + antique brass hardware & rivets
         mat_hide = make_leather_material(
             "Mat_LeatherT3",
             (0.085, 0.022, 0.016), (0.19, 0.052, 0.036), (0.31, 0.098, 0.062),
             r_min=0.32, r_max=0.48, grain_scale=120.0,
         )
-        mat_strap = make_leather_material(
+        mat_strap = make_strap_material(
             "Mat_StrapT3",
             (0.032, 0.014, 0.012), (0.068, 0.028, 0.022), (0.11, 0.048, 0.036),
-            r_min=0.30, r_max=0.45, grain_scale=130.0,
+            r_min=0.30, r_max=0.45, stitch_col=(0.62, 0.44, 0.20), grain_scale=130.0,
         )
         mat_brass = make_metal_material("Mat_BrassT3", (0.76, 0.56, 0.22), metallic=0.93, rough_lo=0.22, rough_hi=0.34)
         core = build_leather_roll_core("CoreT3", 0.242, 0.019, 0.057, 2.75, 0.0068, mat_hide, wave_amp=0.0012)
         parts = [core]
         for idx, xo in enumerate((-0.062, 0.062)):
-            pts = [(xo, 0.061 * math.cos(2.0 * math.pi * s / 44.0), 0.061 * math.sin(2.0 * math.pi * s / 44.0)) for s in range(44)]
+            pts = [(xo, 0.061 * math.cos(2.0 * math.pi * s / 30.0), 0.061 * math.sin(2.0 * math.pi * s / 30.0)) for s in range(30)]
             parts.append(create_strap_ribbon(f"StrapT3_{idx}", pts, width=0.023, thickness=0.0048, mat=mat_strap, closed=True))
             parts.append(create_buckle(f"BuckleT3_{idx}", (xo, 0.047, 0.044), (math.radians(44), 0.0, 0.0), (0.029, 0.026, 0.007), mat_brass))
             # Brass dome rivets flanking the buckle
@@ -978,44 +1327,95 @@ def build_leather_tier(tier):
                 ar = math.radians(ang_deg)
                 parts.append(create_rivet(f"RivetT3_{idx}_{ang_deg}", (xo, 0.064 * math.cos(ar), 0.064 * math.sin(ar)), 0.0042, mat_brass))
         # Center decorative brass cinch band
-        pts_c = [(0.0, 0.060 * math.cos(2.0 * math.pi * s / 44.0), 0.060 * math.sin(2.0 * math.pi * s / 44.0)) for s in range(44)]
+        pts_c = [(0.0, 0.060 * math.cos(2.0 * math.pi * s / 30.0), 0.060 * math.sin(2.0 * math.pi * s / 30.0)) for s in range(30)]
         parts.append(create_strap_ribbon("CenterBandT3", pts_c, width=0.010, thickness=0.0038, mat=mat_brass, closed=True))
         return join_objects(parts, "SM_Leather_T3")
 
-    # T4 特级皮革: nocturnal obsidian-amethyst beast-king embossed scale hide + gilded ornate master clasp + dual gold-trimmed belts + crimson guild wax seal
-    mat_hide = make_leather_material(
-        "Mat_LeatherT4",
-        (0.032, 0.020, 0.042), (0.072, 0.046, 0.095), (0.145, 0.092, 0.185),
-        r_min=0.26, r_max=0.44, grain_scale=135.0, scale_emboss=True,
-    )
-    mat_strap = make_leather_material(
-        "Mat_StrapT4",
-        (0.018, 0.014, 0.024), (0.042, 0.032, 0.056), (0.075, 0.058, 0.096),
-        r_min=0.26, r_max=0.40, grain_scale=140.0,
-    )
-    mat_gold = make_metal_material("Mat_GoldT4", (0.90, 0.72, 0.30), metallic=0.95, rough_lo=0.18, rough_hi=0.28)
-    mat_silver = make_metal_material("Mat_SilverT4", (0.76, 0.80, 0.86), metallic=0.95, rough_lo=0.18, rough_hi=0.28)
-    mat_wax = make_wax_material("Mat_WaxSealT4")
+    if tier == 4:
+        # T4 优质皮革: nocturnal obsidian-amethyst beast-king embossed scale hide + gilded ornate master clasp + dual gold-trimmed belts + crimson guild wax seal
+        mat_hide = make_leather_material(
+            "Mat_LeatherT4",
+            (0.032, 0.020, 0.042), (0.072, 0.046, 0.095), (0.145, 0.092, 0.185),
+            r_min=0.26, r_max=0.44, grain_scale=135.0, scale_emboss=True,
+        )
+        mat_strap = make_strap_material(
+            "Mat_StrapT4",
+            (0.018, 0.014, 0.024), (0.042, 0.032, 0.056), (0.075, 0.058, 0.096),
+            r_min=0.26, r_max=0.40, stitch_col=(0.76, 0.60, 0.28), grain_scale=140.0,
+        )
+        mat_gold = make_metal_material("Mat_GoldT4", (0.90, 0.72, 0.30), metallic=0.95, rough_lo=0.18, rough_hi=0.28)
+        mat_silver = make_metal_material("Mat_SilverT4", (0.76, 0.80, 0.86), metallic=0.95, rough_lo=0.18, rough_hi=0.28)
+        mat_wax = make_wax_material("Mat_WaxSealT4")
 
-    core = build_leather_roll_core("CoreT4", 0.252, 0.020, 0.060, 2.85, 0.0074, mat_hide, wave_amp=0.0008, emboss_ribs=True)
+        core = build_leather_roll_core("CoreT4", 0.252, 0.020, 0.060, 2.85, 0.0074, mat_hide, wave_amp=0.0008, emboss_ribs=True)
+        parts = [core]
+        # Dual side harness straps with silver-gold buckles + gilded edge trim rings
+        for idx, xo in enumerate((-0.072, 0.072)):
+            pts = [(xo, 0.0645 * math.cos(2.0 * math.pi * s / 32.0), 0.0645 * math.sin(2.0 * math.pi * s / 32.0)) for s in range(32)]
+            parts.append(create_strap_ribbon(f"StrapT4_{idx}", pts, width=0.022, thickness=0.0050, mat=mat_strap, closed=True))
+            parts.append(create_buckle(f"BuckleT4_{idx}", (xo, 0.050, 0.047), (math.radians(44), 0.0, 0.0), (0.028, 0.025, 0.0075), mat_gold))
+            for side_dx in (-0.012, 0.012):
+                pts_trim = [(xo + side_dx, 0.065 * math.cos(2.0 * math.pi * s / 26.0), 0.065 * math.sin(2.0 * math.pi * s / 26.0)) for s in range(26)]
+                pip = create_tube_along_points(f"PipingT4_{idx}_{side_dx:+.3f}", pts_trim, 0.0016, segs=6, closed=True, mat=mat_gold)
+                tag_uv_priority(pip, 1)
+                parts.append(pip)
+        # Broad sculpted center guild master-belt + ornate silver-gold clasp
+        pts_mid = [(0.0, 0.0655 * math.cos(2.0 * math.pi * s / 32.0), 0.0655 * math.sin(2.0 * math.pi * s / 32.0)) for s in range(32)]
+        parts.append(create_strap_ribbon("MasterBeltT4", pts_mid, width=0.032, thickness=0.0056, mat=mat_strap, closed=True))
+        parts.append(create_buckle("MasterClaspOuterT4", (0.0, 0.052, 0.048), (math.radians(44), 0.0, 0.0), (0.040, 0.034, 0.0085), mat_gold))
+        parts.append(create_buckle("MasterClaspInnerT4", (0.0, 0.053, 0.049), (math.radians(44), 0.0, 0.0), (0.026, 0.022, 0.0095), mat_silver))
+        # Hanging crimson guild wax seal on front flap
+        parts.append(create_wax_seal("GuildWaxSealT4", (0.0, 0.078, -0.010), (math.radians(66), 0.0, 0.0), 0.0175, mat_wax, mat_gold))
+        parts.append(create_rivet("SealBossT4", (0.0, 0.081, -0.009), 0.0065, mat_gold))
+        return join_objects(parts, "SM_Leather_T4")
+
+    # T5 特级皮革: mythic pearl-ivory celestial dragonscale hide + deep royal-crimson gold-stitched harness belts + gold/platinum clasps + crimson wax crest
+    mat_hide = make_leather_material(
+        "Mat_LeatherT5",
+        (0.56, 0.58, 0.64), (0.82, 0.83, 0.87), (0.96, 0.96, 0.98),
+        r_min=0.22, r_max=0.36, grain_scale=145.0, scale_emboss=True,
+    )
+    mat_strap = make_strap_material(
+        "Mat_StrapT5",
+        (0.14, 0.014, 0.020), (0.28, 0.028, 0.036), (0.42, 0.052, 0.058),
+        r_min=0.24, r_max=0.38, stitch_col=(0.94, 0.78, 0.32), grain_scale=150.0,
+    )
+    mat_gold = make_metal_material("Mat_GoldT5", (0.96, 0.80, 0.34), metallic=0.96, rough_lo=0.14, rough_hi=0.24)
+    mat_plat = make_metal_material("Mat_PlatT5", (0.88, 0.91, 0.96), metallic=0.96, rough_lo=0.14, rough_hi=0.24)
+    mat_wax = make_wax_material("Mat_WaxSealT5")
+
+    core = build_leather_roll_core("CoreT5", 0.260, 0.020, 0.062, 2.95, 0.0076, mat_hide, wave_amp=0.0006, emboss_ribs=True)
     parts = [core]
-    # Dual side harness straps with silver-gold buckles + gilded edge trim rings
-    for idx, xo in enumerate((-0.072, 0.072)):
-        pts = [(xo, 0.0645 * math.cos(2.0 * math.pi * s / 48.0), 0.0645 * math.sin(2.0 * math.pi * s / 48.0)) for s in range(48)]
-        parts.append(create_strap_ribbon(f"StrapT4_{idx}", pts, width=0.022, thickness=0.0050, mat=mat_strap, closed=True))
-        parts.append(create_buckle(f"BuckleT4_{idx}", (xo, 0.050, 0.047), (math.radians(44), 0.0, 0.0), (0.028, 0.025, 0.0075), mat_gold))
-        for side_dx in (-0.012, 0.012):
-            pts_trim = [(xo + side_dx, 0.065 * math.cos(2.0 * math.pi * s / 48.0), 0.065 * math.sin(2.0 * math.pi * s / 48.0)) for s in range(48)]
-            parts.append(create_tube_along_points(f"PipingT4_{idx}_{side_dx:+.3f}", pts_trim, 0.0016, segs=8, closed=True, mat=mat_gold))
-    # Broad sculpted center guild master-belt + ornate silver-gold clasp
-    pts_mid = [(0.0, 0.0655 * math.cos(2.0 * math.pi * s / 48.0), 0.0655 * math.sin(2.0 * math.pi * s / 48.0)) for s in range(48)]
-    parts.append(create_strap_ribbon("MasterBeltT4", pts_mid, width=0.032, thickness=0.0056, mat=mat_strap, closed=True))
-    parts.append(create_buckle("MasterClaspOuterT4", (0.0, 0.052, 0.048), (math.radians(44), 0.0, 0.0), (0.040, 0.034, 0.0085), mat_gold))
-    parts.append(create_buckle("MasterClaspInnerT4", (0.0, 0.053, 0.049), (math.radians(44), 0.0, 0.0), (0.026, 0.022, 0.0095), mat_silver))
-    # Hanging crimson guild wax seal on front flap
-    parts.append(create_wax_seal("GuildWaxSealT4", (0.0, 0.078, -0.010), (math.radians(66), 0.0, 0.0), 0.0175, mat_wax, mat_gold))
-    parts.append(create_rivet("SealBossT4", (0.0, 0.081, -0.009), 0.0065, mat_gold))
-    return join_objects(parts, "SM_Leather_T4")
+    # Dual outer royal-crimson harness straps with tight gold piping, gold-platinum clasps, and gold dome rivets
+    for idx, xo in enumerate((-0.076, 0.076)):
+        pts = [(xo, 0.0660 * math.cos(2.0 * math.pi * s / 32.0), 0.0660 * math.sin(2.0 * math.pi * s / 32.0)) for s in range(32)]
+        parts.append(create_strap_ribbon(f"StrapT5_{idx}", pts, width=0.023, thickness=0.0052, mat=mat_strap, closed=True))
+        parts.append(create_buckle(f"BuckleOuterT5_{idx}", (xo, 0.052, 0.048), (math.radians(44), 0.0, 0.0), (0.030, 0.026, 0.0080), mat_gold))
+        parts.append(create_buckle(f"BuckleInnerT5_{idx}", (xo, 0.053, 0.049), (math.radians(44), 0.0, 0.0), (0.017, 0.014, 0.0090), mat_plat))
+        for side_dx in (-0.0125, 0.0125):
+            pts_trim = [(xo + side_dx, 0.0666 * math.cos(2.0 * math.pi * s / 26.0), 0.0666 * math.sin(2.0 * math.pi * s / 26.0)) for s in range(26)]
+            pip = create_tube_along_points(f"PipingT5_{idx}_{side_dx:+.3f}", pts_trim, 0.0017, segs=6, closed=True, mat=mat_gold)
+            tag_uv_priority(pip, 1)
+            parts.append(pip)
+        for ang_deg in (10, 76, -24):
+            ar = math.radians(ang_deg)
+            parts.append(create_rivet(f"RivetT5_{idx}_{ang_deg}", (xo, 0.0692 * math.cos(ar), 0.0692 * math.sin(ar)), 0.0042, mat_gold))
+    # Broad sovereign royal-crimson center belt with twin gold rails & ornate gold/platinum sovereign clasp
+    pts_mid = [(0.0, 0.0672 * math.cos(2.0 * math.pi * s / 32.0), 0.0672 * math.sin(2.0 * math.pi * s / 32.0)) for s in range(32)]
+    parts.append(create_strap_ribbon("MasterBeltT5", pts_mid, width=0.035, thickness=0.0058, mat=mat_strap, closed=True))
+    for side_dx in (-0.0185, 0.0185):
+        pts_c = [(side_dx, 0.0678 * math.cos(2.0 * math.pi * s / 26.0), 0.0678 * math.sin(2.0 * math.pi * s / 26.0)) for s in range(26)]
+        rail = create_tube_along_points(f"CenterGoldRailT5_{side_dx:+.3f}", pts_c, 0.0020, segs=6, closed=True, mat=mat_gold)
+        tag_uv_priority(rail, 1)
+        parts.append(rail)
+    parts.append(create_buckle("SovereignClaspOuterT5", (0.0, 0.054, 0.050), (math.radians(44), 0.0, 0.0), (0.043, 0.037, 0.0090), mat_gold))
+    parts.append(create_buckle("SovereignClaspInnerT5", (0.0, 0.055, 0.051), (math.radians(44), 0.0, 0.0), (0.028, 0.024, 0.0100), mat_plat))
+    parts.append(create_rivet("SovereignCenterGemT5", (0.0, 0.057, 0.053), 0.0070, mat_gold))
+    # Sovereign crimson-and-gold double wax seal medallion on front flap
+    parts.append(create_wax_seal("GuildWaxSealT5", (0.0, 0.080, -0.011), (math.radians(66), 0.0, 0.0), 0.0190, mat_wax, mat_gold))
+    parts.append(create_rivet("SealRingT5", (0.0, 0.083, -0.010), 0.0080, mat_gold))
+    parts.append(create_rivet("SealCoreT5", (0.0, 0.0855, -0.0095), 0.0044, mat_plat))
+    return join_objects(parts, "SM_Leather_T5")
 
 
 # ---------------------------------------------------------------------------
@@ -1024,7 +1424,7 @@ def build_leather_tier(tier):
 
 def bake_pbr_maps(ob, key):
     sc = bpy.context.scene
-    sc.cycles.samples = 24
+    sc.cycles.samples = 32
     bpy.ops.object.select_all(action="DESELECT")
     ob.select_set(True)
     bpy.context.view_layer.objects.active = ob
@@ -1169,10 +1569,11 @@ def bake_pbr_maps(ob, key):
 # Export LOD0 / LOD1 / LOD2 FBX & Render Cold-Steel Studio Icons
 # ---------------------------------------------------------------------------
 
-def export_lods(ob, sm_name):
-    """Export LOD0 (100%), LOD1 (50%), LOD2 (24%) FBX files with clean UE cm scale."""
+def export_lods(ob, sm_name, is_leather=False):
+    """Export LOD0/LOD1/LOD2 FBX files with tighter pickup decimation ratios for leathers."""
+    ratios = ((0, 1.0), (1, 0.38), (2, 0.14)) if is_leather else ((0, 1.0), (1, 0.50), (2, 0.24))
     tris = {}
-    for lod_idx, ratio in ((0, 1.0), (1, 0.50), (2, 0.24)):
+    for lod_idx, ratio in ratios:
         dup = ob.copy()
         dup.data = ob.data.copy()
         bpy.context.scene.collection.objects.link(dup)
@@ -1328,27 +1729,42 @@ SPECS = [
     ("leather_t2",          "Leather_T2",        "SM_Leather_T2",        lambda: build_leather_tier(2),   320, 320, (0.48,  0.88, 0.56), 108.0),
     ("leather_t3",          "Leather_T3",        "SM_Leather_T3",        lambda: build_leather_tier(3),   320, 320, (0.48,  0.88, 0.56), 104.0),
     ("leather_t4",          "Leather_T4",        "SM_Leather_T4",        lambda: build_leather_tier(4),   320, 320, (0.48,  0.88, 0.56), 98.0),
+    ("leather_t5",          "Leather_T5",        "SM_Leather_T5",        lambda: build_leather_tier(5),   320, 320, (0.48,  0.88, 0.56), 152.0),
 ]
 
 import sys
 only_meats = "--only-meats" in sys.argv
+only_leathers = "--only-leathers" in sys.argv
+only_leather_t5 = "--only-leather-t5" in sys.argv
 manifest_fp = SRC_ROOT / "authoring_manifest.json"
 existing_by_id = {}
-if only_meats and manifest_fp.is_file():
+if (only_meats or only_leathers or only_leather_t5) and manifest_fp.is_file():
     for r in json.loads(manifest_fp.read_text(encoding="utf-8")).get("items", []):
         existing_by_id[r["item_id"]] = r
 
 manifest = []
 for item_id, key, sm_name, builder, iw, ih, cam_off, luma_tgt in SPECS:
-    if only_meats and item_id.startswith("leather_") and item_id in existing_by_id:
+    is_leather = item_id.startswith("leather_")
+    if only_meats and is_leather and item_id in existing_by_id:
         manifest.append(existing_by_id[item_id])
         print(f"KEPT     {item_id:20s} (unchanged approved leather)")
         continue
+    if only_leathers and not is_leather and item_id in existing_by_id:
+        manifest.append(existing_by_id[item_id])
+        print(f"KEPT     {item_id:20s} (unchanged approved meat)")
+        continue
+    if only_leather_t5 and item_id != "leather_t5" and item_id in existing_by_id:
+        manifest.append(existing_by_id[item_id])
+        print(f"KEPT     {item_id:20s} (unchanged approved asset)")
+        continue
     reset_scene()
     ob = builder()
-    unwrap_for_bake(ob)
+    if is_leather:
+        unwrap_leather_priority_uv(ob)
+    else:
+        unwrap_for_bake(ob)
     p_bc, p_orm, p_nm = bake_pbr_maps(ob, key)
-    lods = export_lods(ob, sm_name)
+    lods = export_lods(ob, sm_name, is_leather=is_leather)
     out_png, luma_lin, fx, fy = render_studio_icon(ob, item_id, iw, ih, cam_off, target_luma_srgb=luma_tgt)
     blend_path = SRC_ROOT / "Blends" / f"{sm_name}.blend"
     bpy.context.preferences.filepaths.save_version = 0

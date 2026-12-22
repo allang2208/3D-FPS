@@ -42,7 +42,7 @@ float4 r48Flow=float4(0.,.5,.5,0.);
     };
     FRoadCrop crop;
     const float pitch=1.48;
-    const float2 fieldOrigin=float2(-544.,-72.),fieldSize=float2(832.,1032.);
+    const float2 fieldOrigin=float2(-544.,-240.),fieldSize=float2(832.,1200.);
     float roadDist=distance(P,Eye);
 
     // RoadVerge-R58 V2: Continuous multi-layer height-interlocked road shader (ZERO lattice cutoff lines, ZERO pebble islands!)

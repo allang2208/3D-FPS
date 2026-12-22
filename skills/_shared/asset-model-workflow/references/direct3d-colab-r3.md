@@ -31,10 +31,12 @@ $client = Join-Path (Get-Location) 'Tools/Direct3DPipeline/colab_direct3d_client
 
 1. 多视图须由 R3 或更新的兼容进程接收，health 中检查 worker 和 extra_views。离线可加 --queue，保留任务号。R2 不识别 mv_。发布到 Drive 不会热换运行进程。需要重载时由用户停旧第 4 步，保留 GPU，刷新原链接后全部运行。客户端排队时无需勾选 UPLOAD_ON_START。
 2. 默认由 VecShape 用正面生成粗模，附加视角经 visualbruno 扩展在各精修阶段融合。无需混元或独立 ComfyUI 服务。可用 --mesh 传已对齐的 OBJ、PLY、GLB 替代粗模。遮挡和比例仍受粗模影响。混合背景选 auto，全部确有透明通道才用 alpha。
-3. 本工坊的 1536 档要求至少 36 GiB 显存，优先现有 A100 或 H100。单图 mesh_，多图 mv_。Drive 限流时按原编号续取。失败先读该任务错误再处置。没有选中版本时勿启动下一轮。
+3. 本工坊的 1536 档要求至少 36 GiB 显存，优先现有 A100 或 H100；**Colab L4（22.5 GiB）实测可零 OOM 稳定跑 `--resolution 1024 --faces 90000 --steps 15 --max-tokens 80000`**（峰值显存 `12.6–13.7 GiB`，单件 `~11–13 min`，适合路缘/庭院装饰摆件），批量提交脚本应内置 Drive 429 冷却退避与 `1024→512` OOM 兜底。单图 `mesh_`，多图 `mv_`。Drive 限流时按原编号续取。失败先读该任务错误再处置。没有选中版本时勿启动下一轮。
 4. 保留 shape.glb、coarse.glb、cutout.png、job.json。交付按回执实际分辨率、最终面数和 views 报告，patch_weights 是各阶段视角权重，不能当还原率。coarse.glb 是中间件，不按其面数交付。几何输出不自带 PBR。
 
 ## Blender 与 UE
+
+- **复合材质程序化 4K PBR 与 UE5 微细节/碰撞门禁（2026-12-22 蒸汽工坊 Batch 3 沉淀）**：对单壳复合装饰物（如木桶+铁箍+铜阀、斜放木箱+金属工具+麻绳）做程序化 4K PBR 烘焙时，先在 Blender 按实测边界去旋对齐主轴，再以实测几何坐标/曲率/法线分层遮罩防止铁件晕染木纹或漏色；进入 UE 5.8 后，Triplanar 微细节叠加必须选用**各向同性颗粒材质**（严禁把方向性木拼板贴图三向投影到金属/石材上造成鬼影），同时将非可行走高面摆件（`30k–90k` tris）由 `CTF_USE_COMPLEX_AS_SIMPLE` 收敛为 4-hull 紧凑简单凸包 + `CTF_USE_DEFAULT`，避免 Chaos 复杂物理三角形膨胀。
 
 - 复用制作索引的 GraniteMV_20261219 实例。原始模型不覆盖，Blender 合并重合顶点、修局部破口与法线。用户要求 10 万面以内时初始目标 90,000 三角面，最后按单个交付网格的实际三角面数计。尺寸无参照时注明展示尺度。对比时等宽、同机位、同光照，灰模与材质分开，注明不同主图造成的差异。
 - 可编辑花岗岩母版位于制作源 Environment/GraniteMV_20261219/Granite_MV_1536.blend。Recipe 是该岩石专用配方，含任务断言和文件名。新批次按实际视角与模型设置参数，勿照搬历史作业号。材质用程序化花岗岩、长石、云母、石英脉。入库前展 UV，烘焙 sRGB 基色、DirectX 绿色通道法线和线性粗糙度。

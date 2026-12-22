@@ -24,7 +24,9 @@
 - **跨街高空层次**：跨街挂旗采用自承重双石墩橡木旗杆（`SM_VDV2_OverheadPennant_8m`，跨距 `7.6 m`、绳高 `4.42 m`、旗尖最低 `≥3.42 m` 免碰马车），不依赖城墙是否已修复；两根立柱走 `StraddleHalfSpanCm` 双端净空校验并带实体碰撞盒。
 - **全村路灯单组件 3A Nanite 化**：将历史多组件 `Movable` 拼装路灯合并为单件 `Rigid` Nanite 网格（`SM_VDV2_RoadLampPost`，每灯组件数 `5→1`），关闭 `VisibleInRayTracing` 与 `AffectDistanceFieldLighting`，严格保留原灯笼接口坐标 `(+78, ±6.5, 268.5)` 与 `SM_Props_Lantern_02A` 契约。
 
-## 4. UE 5.8 `DeferredDecal` 叙事贴花陷阱与约束
+## 4. UE 5.8 `DeferredDecal` 叙事贴花、墙脚碎石与天气 MPC 约束（含 2026-12-22 蒸汽工坊 R3/R4 沉淀）
 
 - `DecalBlendMode` 在 UE 5.8 Python 为受保护属性，新建贴花母材设置 `MaterialDomain=MD_DEFERRED_DECAL` + `BlendMode=BLEND_TRANSLUCENT` 后保持默认 `DBM_TRANSLUCENT` 即可（无需强设属性）。
-- 贴花投影坐标方向：地面向下投影（`Rotator(-90, Yaw, 0)`）使用 `float2(UV.y, 1.0 - UV.x)` 对齐车辙前进轴；墙面水平投影（`Rotator(0, Yaw, 0)`）使用 `float2(UV.y, UV.x)` 保证雨渍自上而下自然垂流，同时接 `MPC_FPS_Weather.WeatherWetness` 雨天加深并设为纯客户端无碰撞。
+- **同会话 SM6 同步编译红线**：UE 5.8 Python 新建 `MD_DEFERRED_DECAL` 母材**必须使用纯原生材质节点（禁用 Custom HLSL 节点）**，先设置 `material_domain` 再设置 `blend_mode`，且在保存 MI 或运行同会话 `SceneCapture2D` 截帧前显式调用 `MaterialEditingLibrary.get_statistics(mat)` 与 `flush_all_shader_compilation()`，否则离线截帧会将未编译完成的贴花渲染成实心黑框。
+- 贴花投影坐标方向：地面向下投影（`Rotator(pitch=-90, yaw=Yaw, roll=0)`）使用 `float2(UV.y, 1.0 - UV.x)` 对齐车辙前进轴；墙面水平投影（`Rotator(pitch=0, yaw=Yaw, roll=0)`）使用 `float2(UV.y, UV.x)` 保证雨渍自上而下自然垂流，同时接入项目权威天气参数集合 **`/Game/Weather/Materials/MPC_FPS_Weather`**（标量 `WeatherWetness`，严禁误写为 `/Game/WorldGeneration/TemperateHills/MPC_FPS_Weather`）并设为纯客户端无碰撞（专服显式隐藏）。
+- **墙脚碎石/杂草逐实例地形 Z 追踪与 `Rotator` 关键字强制**：在斜坡或非平整据点放置墙脚碎石/杂草 `HISM` 时，必须在加载大世界地图期间对每处实例坐标向 `Landscape_0` 做垂直 `line_trace_single` 采样真实地表高程并避让实体摆件保护框（切换加载流送子图前先预采完坐标数组，避免跨图 World 句柄失效 `Cannot nativize 'World'`）；实例化旋转一律使用 `unreal.Rotator(pitch=..., yaw=..., roll=...)` 关键字参数，严禁 `Rotator(0, yaw, 0)` 位置写法把偏航写进 Pitch 造成碎石垂直翘起浮空。

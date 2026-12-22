@@ -3,9 +3,22 @@
   "mana_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Mana.MI_Potion_Mana",
   "tiers": [
     {
-      "tier": "common",
+      "tier": "hp_common",
       "definitions": [
-        "hp_potion",
+        "hp_potion"
+      ],
+      "height_cm": 17.5,
+      "grip_height_cm": 12.7,
+      "shell": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Common_Shell.SM_Potion_Common_Shell",
+      "liquid": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Common_Liquid.SM_Potion_Common_Liquid",
+      "stopper": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Common_Stopper.SM_Potion_Common_Stopper",
+      "closed": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Common_Closed.SM_Potion_Common_Closed",
+      "liquid_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Health.MI_Potion_Health",
+      "label_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_HpT1.MI_Potion_Label_HpT1"
+    },
+    {
+      "tier": "mp_common",
+      "definitions": [
         "mp_potion"
       ],
       "height_cm": 17.5,
@@ -13,12 +26,28 @@
       "shell": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Common_Shell.SM_Potion_Common_Shell",
       "liquid": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Common_Liquid.SM_Potion_Common_Liquid",
       "stopper": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Common_Stopper.SM_Potion_Common_Stopper",
-      "closed": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Common_Closed.SM_Potion_Common_Closed"
+      "closed": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Common_Closed.SM_Potion_Common_Closed",
+      "liquid_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Mana.MI_Potion_Mana",
+      "label_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_MpT1.MI_Potion_Label_MpT1"
     },
     {
-      "tier": "medium",
+      "tier": "hp_medium",
       "definitions": [
-        "hp_potion_medium",
+        "hp_potion_medium"
+      ],
+      "height_cm": 18,
+      "grip_height_cm": 13.2,
+      "shell": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Medium_Shell.SM_Potion_Medium_Shell",
+      "liquid": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Medium_Liquid.SM_Potion_Medium_Liquid",
+      "stopper": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Medium_Stopper.SM_Potion_Medium_Stopper",
+      "closed": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Medium_Closed.SM_Potion_Medium_Closed",
+      "liquid_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Health.MI_Potion_Health",
+      "label_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_HpT2.MI_Potion_Label_HpT2",
+      "trim_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Trim_Bronze.MI_Potion_Trim_Bronze"
+    },
+    {
+      "tier": "mp_medium",
+      "definitions": [
         "mp_potion_medium"
       ],
       "height_cm": 18,
@@ -26,12 +55,28 @@
       "shell": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Medium_Shell.SM_Potion_Medium_Shell",
       "liquid": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Medium_Liquid.SM_Potion_Medium_Liquid",
       "stopper": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Medium_Stopper.SM_Potion_Medium_Stopper",
-      "closed": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Medium_Closed.SM_Potion_Medium_Closed"
+      "closed": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Medium_Closed.SM_Potion_Medium_Closed",
+      "liquid_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Mana.MI_Potion_Mana",
+      "label_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_MpT2.MI_Potion_Label_MpT2",
+      "trim_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Trim_Bronze.MI_Potion_Trim_Bronze"
     },
     {
-      "tier": "high",
+      "tier": "hp_high",
       "definitions": [
-        "hp_potion_high",
+        "hp_potion_high"
+      ],
+      "height_cm": 18.5,
+      "grip_height_cm": 13.7,
+      "shell": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_High_Shell.SM_Potion_High_Shell",
+      "liquid": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_High_Liquid.SM_Potion_High_Liquid",
+      "stopper": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_High_Stopper.SM_Potion_High_Stopper",
+      "closed": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_High_Closed.SM_Potion_High_Closed",
+      "liquid_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Health.MI_Potion_Health",
+      "label_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_HpT3.MI_Potion_Label_HpT3"
+    },
+    {
+      "tier": "mp_high",
+      "definitions": [
         "mp_potion_high"
       ],
       "height_cm": 18.5,
@@ -39,12 +84,28 @@
       "shell": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_High_Shell.SM_Potion_High_Shell",
       "liquid": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_High_Liquid.SM_Potion_High_Liquid",
       "stopper": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_High_Stopper.SM_Potion_High_Stopper",
-      "closed": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_High_Closed.SM_Potion_High_Closed"
+      "closed": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_High_Closed.SM_Potion_High_Closed",
+      "liquid_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Mana.MI_Potion_Mana",
+      "label_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_MpT3.MI_Potion_Label_MpT3"
     },
     {
-      "tier": "special",
+      "tier": "hp_special",
       "definitions": [
-        "hp_potion_special",
+        "hp_potion_special"
+      ],
+      "height_cm": 19,
+      "grip_height_cm": 14.2,
+      "shell": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Special_Shell.SM_Potion_Special_Shell",
+      "liquid": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Special_Liquid.SM_Potion_Special_Liquid",
+      "stopper": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Special_Stopper.SM_Potion_Special_Stopper",
+      "closed": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Special_Closed.SM_Potion_Special_Closed",
+      "liquid_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Health.MI_Potion_Health",
+      "label_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_HpT4.MI_Potion_Label_HpT4",
+      "wax_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Wax_Crimson.MI_Potion_Wax_Crimson"
+    },
+    {
+      "tier": "mp_special",
+      "definitions": [
         "mp_potion_special"
       ],
       "height_cm": 19,
@@ -52,7 +113,10 @@
       "shell": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Special_Shell.SM_Potion_Special_Shell",
       "liquid": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Special_Liquid.SM_Potion_Special_Liquid",
       "stopper": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Special_Stopper.SM_Potion_Special_Stopper",
-      "closed": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Special_Closed.SM_Potion_Special_Closed"
+      "closed": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Special_Closed.SM_Potion_Special_Closed",
+      "liquid_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Mana.MI_Potion_Mana",
+      "label_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_MpT4.MI_Potion_Label_MpT4",
+      "wax_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Wax_Cobalt.MI_Potion_Wax_Cobalt"
     },
     {
       "tier": "mineral_water",
@@ -69,6 +133,49 @@
       "liquid_material": "/Game/Items/Consumables/MineralWater20261003/Materials/M_MineralWater_Liquid.M_MineralWater_Liquid",
       "liquid_bottom_cm": 0.35,
       "liquid_full_cm": 18.4
+    },
+    {
+      "tier": "elixir_stamina",
+      "definitions": [
+        "stamina_elixir"
+      ],
+      "height_cm": 18,
+      "grip_height_cm": 13.2,
+      "shell": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Medium_Shell.SM_Potion_Medium_Shell",
+      "liquid": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Medium_Liquid.SM_Potion_Medium_Liquid",
+      "stopper": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Medium_Stopper.SM_Potion_Medium_Stopper",
+      "closed": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Medium_Closed.SM_Potion_Medium_Closed",
+      "liquid_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Stamina.MI_Potion_Stamina",
+      "label_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_Stamina.MI_Potion_Label_Stamina",
+      "trim_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Trim_Copper.MI_Potion_Trim_Copper"
+    },
+    {
+      "tier": "elixir_purify",
+      "definitions": [
+        "purify_elixir"
+      ],
+      "height_cm": 19,
+      "grip_height_cm": 14.2,
+      "shell": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Purify_Shell.SM_Potion_Purify_Shell",
+      "liquid": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Purify_Liquid.SM_Potion_Purify_Liquid",
+      "stopper": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Purify_Stopper.SM_Potion_Purify_Stopper",
+      "closed": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Purify_Closed.SM_Potion_Purify_Closed",
+      "liquid_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Purify.MI_Potion_Purify",
+      "label_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_Purify.MI_Potion_Label_Purify"
+    },
+    {
+      "tier": "elixir_focus",
+      "definitions": [
+        "focus_elixir"
+      ],
+      "height_cm": 18.5,
+      "grip_height_cm": 13.7,
+      "shell": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_High_Shell.SM_Potion_High_Shell",
+      "liquid": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_High_Liquid.SM_Potion_High_Liquid",
+      "stopper": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_High_Stopper.SM_Potion_High_Stopper",
+      "closed": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_High_Closed.SM_Potion_High_Closed",
+      "liquid_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Focus.MI_Potion_Focus",
+      "label_material": "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_Focus.MI_Potion_Label_Focus"
     },
     {
       "tier": "calming_incense_oil",
