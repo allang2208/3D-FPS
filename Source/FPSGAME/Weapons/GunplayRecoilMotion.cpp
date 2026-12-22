@@ -23,6 +23,8 @@ struct FTrack
 };
 #include "PistolRecoilCalibration.inl"
 #include "X13Recoil.inl"
+#include "DualAkimboMW19Recoil.inl"
+#include "DualRevolversMW19Recoil.inl"
 
 enum class EFill : uint8 { Native, Reference, Feed, Marksman, Bolt, Tube, Pump };
 struct FLongProfile
@@ -38,6 +40,10 @@ static const FTrack* FindTrack(const UAnimSequence* Clip)
 {
     if(!Clip)return nullptr;
     const FString Path=Clip->GetPathName();
+    for(const auto& Track:MW19AkimboTracks)
+        if(Path.Equals(Track.Path,ESearchCase::IgnoreCase))return &Track;
+    for(const auto& Track:MW19RevolverTracks)
+        if(Path.Equals(Track.Path,ESearchCase::IgnoreCase))return &Track;
     for(const auto& Track:X13Tracks)
         if(Path.Equals(Track.Path,ESearchCase::IgnoreCase))return &Track;
     for(const auto& Track:Tracks)

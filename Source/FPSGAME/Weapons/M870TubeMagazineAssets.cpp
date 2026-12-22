@@ -21,7 +21,8 @@ UStaticMeshComponent* M870TubeMagazineAssets::Configure(AActor* Owner,USkeletalM
             {
                 Existing=NewObject<UStaticMeshComponent>(Owner,TEXT("M870ExtendedTube"));Owner->AddInstanceComponent(Existing);
                 Existing->SetupAttachment(Host,TEXT("WPN_root"));Existing->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-                Existing->SetCastShadow(false);Existing->bReceivesDecals=false;Existing->RegisterComponent();
+                Existing->SetCastShadow(false);Existing->bReceivesDecals=false;
+                Existing->SetVisibleInRayTracing(false);Existing->bAffectDistanceFieldLighting=false;Existing->RegisterComponent();
             }
             Existing->AttachToComponent(Host,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));
             Existing->SetOnlyOwnerSee(Host->bOnlyOwnerSee);Existing->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);

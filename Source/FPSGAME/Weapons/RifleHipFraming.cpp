@@ -13,8 +13,8 @@ namespace RifleHipFraming
 bool Supports(const FString& Definition)
 {
     // Explicit scope: do not change either machine gun, including their grip families.
-    // MW19 rifles (ue_m4a1, ue_hk416, ue_qbz191, ue_akm, ue_a762, ue_saiga12k) are authored directly in exact (0,0,0) camera space.
-    return (Definition == TEXT("ue_super90") || Definition == TEXT("ue_m870"))
+    // MW19 rifles & shotguns (ue_m4a1, ue_hk416, ue_qbz191, ue_akm, ue_a762, ue_saiga12k, ue_m870) are authored directly in exact (0,0,0) camera space.
+    return Definition == TEXT("ue_super90")
         || Definition == TEXT("ue_svd")
         || Definition == TEXT("ue_svch") || Definition == TEXT("ue_m24");
 }

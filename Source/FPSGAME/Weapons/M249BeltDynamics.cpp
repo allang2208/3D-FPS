@@ -41,10 +41,9 @@ void FM249BeltDynamics::Apply(USkeletalMeshComponent& Mesh,TArray<FTransform>& P
                 Pose[Bones[Side][I]]=LastInput[Side][I];
         LastInput[Side].Reset();for(int32 B:Bones[Side])LastInput[Side].Add(Pose[B]);
         const bool Visible=Sections[Side]!=INDEX_NONE&&Mesh.IsMaterialSectionShown(Sections[Side],0)&&(!bEmpty||Side||!bReloading);
-        const float Shift=bEmpty?.9f:0.f;
-        const double Strength=bReloading
-            ? SmoothM249((Time-(Side?3.55f-Shift:1.34f))/.22)*(Side?1.-SmoothM249((Time-(4.82f-Shift))/.28):1.)
-            : (Side?0.:1.);
+        // MW19 M249 box reloads carry authentic 60 Hz articulated belt tracks directly on PKM_Belt_00..08
+        // and New_PKM_Belt_00..08; keep soft-chain physics active during idle/locomotion/firing only.
+        const double Strength=bReloading ? 0. : (Side ? 0. : 1.);
         if(!Active||!Visible||Strength<=.001){Chains[Side].Reset();}
         else
         {

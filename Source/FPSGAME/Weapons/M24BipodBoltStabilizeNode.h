@@ -429,38 +429,64 @@ struct FM24BipodBoltStabilizeNode : FAnimNode_Base
             break;
         }
         case EBipodStabilizeMode::PKMReload:
+        {
+            const float Shift = PKMLowpolyWeaponAssets::PKMHybridReloadShift;
+            KeepPos = .06f;
+            KeepRot = .24f;
+            AddImpulse(0.50f, .15f, 26.f, -.12f, .03f, 0.f, .14f, .14f);  // MW19 start bolt pull
+            AddImpulse(0.92f, .18f, 30.f, .12f, -.03f, -.04f, -.18f, -.12f); // MW19 start bolt push
+            AddImpulse(Shift + .65f, .18f, 22.f, 0.f, 0.f, .08f, .18f, -.10f);  // CoverOpen
+            AddImpulse(Shift + 1.65f, .15f, 20.f, 0.f, .04f, .05f, .10f, .10f); // BeltLift
+            AddImpulse(Shift + 2.60f, .18f, 20.f, 0.f, 0.f, -.08f, -.14f, .12f); // BoxOut
+            AddImpulse(Shift + 4.35f, .20f, 24.f, .04f, 0.f, .12f, .22f, -.14f); // BoxInsert
+            AddImpulse(Shift + 5.10f, .16f, 24.f, 0.f, -.04f, -.06f, -.12f, .10f); // BeltSeat
+            AddImpulse(Shift + 5.72f, .22f, 28.f, .04f, 0.f, -.14f, -.32f, .16f); // CoverClose slam
+            AddImpulse(7.12f, .15f, 26.f, -.12f, .03f, 0.f, .14f, .14f);  // MW19 end bolt pull
+            AddImpulse(7.58f, .20f, 32.f, .14f, -.03f, -.06f, -.22f, -.16f); // MW19 end bolt close
+            break;
+        }
         case EBipodStabilizeMode::M249BoxReload:
         {
             KeepPos = .06f;
             KeepRot = .24f;
-            AddImpulse(.65f, .18f, 22.f, 0.f, 0.f, .08f, .18f, -.10f);  // CoverOpen
-            AddImpulse(1.65f, .15f, 20.f, 0.f, .04f, .05f, .10f, .10f); // BeltLift
-            AddImpulse(2.60f, .18f, 20.f, 0.f, 0.f, -.08f, -.14f, .12f); // BoxOut
-            AddImpulse(4.35f, .20f, 24.f, .04f, 0.f, .12f, .22f, -.14f); // BoxInsert
-            AddImpulse(5.10f, .16f, 24.f, 0.f, -.04f, -.06f, -.12f, .10f); // BeltSeat
-            AddImpulse(5.72f, .22f, 28.f, .04f, 0.f, -.14f, -.32f, .16f); // CoverClose slam
+            AddImpulse(0.52f, .18f, 22.f, 0.f, 0.f, .08f, .18f, -.10f);  // MW19 CoverOpen
+            AddImpulse(1.23f, .18f, 20.f, 0.f, 0.f, -.08f, -.14f, .12f); // MW19 BoxOut
+            AddImpulse(2.67f, .20f, 24.f, .04f, 0.f, .12f, .22f, -.14f); // MW19 BoxInsert
+            AddImpulse(3.57f, .16f, 24.f, 0.f, -.04f, -.06f, -.12f, .10f); // MW19 BeltSeat
+            AddImpulse(4.62f, .22f, 28.f, .04f, 0.f, -.14f, -.32f, .16f); // MW19 CoverClose slam
             break;
         }
         case EBipodStabilizeMode::PKMReloadEmpty:
-        case EBipodStabilizeMode::M249BoxReloadEmpty:
         {
-            const bool bM249 = (Mode == EBipodStabilizeMode::M249BoxReloadEmpty);
-            const float ChargePhase = FMath::SmoothStep(4.85f, 5.10f, SourceTime);
+            const float Shift = PKMLowpolyWeaponAssets::PKMHybridReloadShift;
+            const float ChargePhase = FMath::SmoothStep(Shift + 4.85f, Shift + 5.10f, SourceTime);
             KeepPos = FMath::Lerp(.06f, .04f, ChargePhase);
             KeepRot = FMath::Lerp(.24f, .10f, ChargePhase);
-            AddImpulse(.65f, .18f, 22.f, 0.f, 0.f, .08f, .18f, -.10f); // CoverOpen
-            AddImpulse(PKMLowpolyWeaponAssets::ReloadEventTime(2.60f, true), .18f, 20.f, 0.f, 0.f, -.08f, -.14f, .12f);
-            AddImpulse(PKMLowpolyWeaponAssets::ReloadEventTime(4.35f, true), .20f, 24.f, .04f, 0.f, .12f, .22f, -.14f);
-            AddImpulse(PKMLowpolyWeaponAssets::ReloadEventTime(5.10f, true), .16f, 24.f, 0.f, -.04f, -.06f, -.12f, .10f);
-            AddImpulse(PKMLowpolyWeaponAssets::ReloadEventTime(5.72f, true), .22f, 28.f, .04f, 0.f, -.14f, -.32f, .16f);
-            const float Pull = bM249 ? M249ReloadTiming::ChargePull : 5.13f;
-            const float Rear = bM249 ? M249ReloadTiming::ChargeRear : 5.36f;
-            const float Push = bM249 ? M249ReloadTiming::ChargePush : 5.48f;
-            const float Closed = bM249 ? M249ReloadTiming::ChargeClosed : 5.82f;
-            AddImpulse(Pull, .15f, 26.f, -.12f, .03f, 0.f, .14f, .14f);
-            AddImpulse(Rear, .16f, 30.f, -.16f, 0.f, -.04f, .20f, .18f);
-            AddImpulse(Push, .14f, 24.f, .10f, 0.f, 0.f, -.10f, -.10f);
-            AddImpulse(Closed, .20f, 32.f, .14f, -.03f, -.06f, -.22f, -.16f);
+            AddImpulse(0.47f, .15f, 26.f, -.12f, .03f, 0.f, .14f, .14f);
+            AddImpulse(0.92f, .18f, 30.f, .12f, -.03f, -.04f, -.18f, -.12f);
+            AddImpulse(Shift + .65f, .18f, 22.f, 0.f, 0.f, .08f, .18f, -.10f); // CoverOpen
+            AddImpulse(Shift + PKMLowpolyWeaponAssets::ReloadEventTime(2.60f, true), .18f, 20.f, 0.f, 0.f, -.08f, -.14f, .12f);
+            AddImpulse(Shift + PKMLowpolyWeaponAssets::ReloadEventTime(4.35f, true), .20f, 24.f, .04f, 0.f, .12f, .22f, -.14f);
+            AddImpulse(Shift + PKMLowpolyWeaponAssets::ReloadEventTime(5.10f, true), .16f, 24.f, 0.f, -.04f, -.06f, -.12f, .10f);
+            AddImpulse(Shift + PKMLowpolyWeaponAssets::ReloadEventTime(5.72f, true), .22f, 28.f, .04f, 0.f, -.14f, -.32f, .16f);
+            AddImpulse(6.22f, .15f, 26.f, -.12f, .03f, 0.f, .14f, .14f);
+            AddImpulse(6.38f, .16f, 30.f, -.16f, 0.f, -.04f, .20f, .18f);
+            AddImpulse(6.50f, .14f, 24.f, .10f, 0.f, 0.f, -.10f, -.10f);
+            AddImpulse(6.68f, .20f, 32.f, .14f, -.03f, -.06f, -.22f, -.16f);
+            break;
+        }
+        case EBipodStabilizeMode::M249BoxReloadEmpty:
+        {
+            const float ChargePhase = FMath::SmoothStep(0.60f, 0.85f, SourceTime) * (1.f - FMath::SmoothStep(1.25f, 1.50f, SourceTime));
+            KeepPos = FMath::Lerp(.06f, .04f, ChargePhase);
+            KeepRot = FMath::Lerp(.24f, .10f, ChargePhase);
+            AddImpulse(0.85f, .15f, 26.f, -.12f, .03f, 0.f, .14f, .14f);  // MW19 open-bolt pull
+            AddImpulse(1.15f, .18f, 30.f, .12f, -.03f, -.04f, -.18f, -.12f); // MW19 charge push
+            AddImpulse(2.35f, .18f, 22.f, 0.f, 0.f, .08f, .18f, -.10f);  // MW19 CoverOpen
+            AddImpulse(3.70f, .18f, 20.f, 0.f, 0.f, -.08f, -.14f, .12f); // MW19 BoxOut
+            AddImpulse(5.27f, .20f, 24.f, .04f, 0.f, .12f, .22f, -.14f); // MW19 BoxInsert
+            AddImpulse(6.10f, .16f, 24.f, 0.f, -.04f, -.06f, -.12f, .10f); // MW19 BeltSeat
+            AddImpulse(7.22f, .22f, 28.f, .04f, 0.f, -.14f, -.32f, .16f); // MW19 CoverClose slam
             break;
         }
         case EBipodStabilizeMode::M249SideReload:
@@ -468,18 +494,16 @@ struct FM24BipodBoltStabilizeNode : FAnimNode_Base
             KeepPos = .06f;
             KeepRot = .22f;
             AddImpulse(M249SideMagazine::Out, .16f, 22.f, 0.f, -.05f, -.05f, -.12f, -.14f);
-            AddImpulse(M249SideMagazine::Insert, .16f, 24.f, .04f, .06f, .06f, .14f, .14f);
-            AddImpulse(M249SideMagazine::Seat, .18f, 28.f, .04f, .08f, .08f, .20f, .18f);
+            AddImpulse(M249SideMagazine::Insert, .18f, 28.f, .04f, .08f, .08f, .20f, .18f);
             break;
         }
         case EBipodStabilizeMode::M249SideReloadEmpty:
         {
-            const float ChargePhase = FMath::SmoothStep(2.85f, 3.12f, SourceTime);
+            const float ChargePhase = FMath::SmoothStep(2.50f, 2.75f, SourceTime);
             KeepPos = FMath::Lerp(.06f, .04f, ChargePhase);
             KeepRot = FMath::Lerp(.22f, .10f, ChargePhase);
             AddImpulse(M249SideMagazine::Out, .16f, 22.f, 0.f, -.05f, -.05f, -.12f, -.14f);
-            AddImpulse(M249SideMagazine::Insert, .16f, 24.f, .04f, .06f, .06f, .14f, .14f);
-            AddImpulse(M249SideMagazine::Seat, .18f, 28.f, .04f, .08f, .08f, .20f, .18f);
+            AddImpulse(M249SideMagazine::EmptyInsert, .18f, 28.f, .04f, .08f, .08f, .20f, .18f);
             AddImpulse(M249SideMagazine::ChargePull, .15f, 26.f, -.12f, .03f, 0.f, .14f, .14f);
             AddImpulse(M249SideMagazine::ChargeRear, .16f, 30.f, -.16f, 0.f, -.04f, .20f, .18f);
             AddImpulse(M249SideMagazine::ChargePush, .14f, 24.f, .10f, 0.f, 0.f, -.10f, -.10f);

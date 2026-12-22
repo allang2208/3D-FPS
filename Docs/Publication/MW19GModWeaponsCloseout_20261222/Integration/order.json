@@ -1,0 +1,35 @@
+{
+  "batch": "MW19GModWeaponsCloseout_20261222",
+  "base_origin_main": "b3d925e7a",
+  "direct_published_cpp_summary": {
+    "new_headers_and_inls": [
+      "Source/FPSGAME/Weapons/DualAkimboMW19Assets.h",
+      "Source/FPSGAME/Weapons/DualAkimboMW19Recoil.inl",
+      "Source/FPSGAME/Weapons/DualRevolversMW19Recoil.inl",
+      "Source/FPSGAME/Weapons/PKMMW19Assets.h",
+      "Source/FPSGAME/Weapons/PKMMW19Camera.inl",
+      "Source/FPSGAME/Weapons/M249MW19Assets.h",
+      "Source/FPSGAME/Weapons/M249MW19Camera.inl",
+      "Source/FPSGAME/Weapons/M870MW19Assets.h",
+      "Source/FPSGAME/Weapons/M870MW19Camera.inl",
+      "Source/FPSGAME/Weapons/RevolverReloadKinetic.h"
+    ],
+    "modified_self_contained_cpp_count": 40
+  },
+  "local_host_only_files_excluded_to_prevent_concurrent_leak": [
+    "Source/FPSGAME/FPSGAMECharacter.h (mixed with concurrent session WalkSpeed/SprintSpeed/Dodge/Slide & bForegripAnimsInitialized refactors; carries our RevolverHipViewmodelLocation=(-2.2,4.6,-1.8), DW715InspectEmpty, RSH12BaseIdle, MW19GripRefStability & UsesMW19{PKM,M249,M870}Motion)",
+    "Source/FPSGAME/FPSGAMECharacter{ActionAvailability,ActionPose,AssetsAudio,Camera,Firing,Initialization,Input,ReloadInput,Viewmodel,WeaponState}.cpp (unpushed concurrent-session split of FPSGAMECharacter.cpp; carries our MW19 weapon state/viewmodel/audio/SetBoundsScale(5.f)/ADS firing hooks)",
+    "Source/FPSGAME/FPSGAMECharacterProfile.cpp (mixed with concurrent VexHeavySuppressor / WeaponOwnershipPreloadSubsystem refactors)",
+    "Source/FPSGAME/FPSGAMECharacterReloadCamera.cpp (references bMW19Akimbo on excluded PistolDualWieldComponent.h)",
+    "Source/FPSGAME/Weapons/FPSOutfitArmClearance.cpp & FPSWeaponEmission.cpp (reference UsesMW19M870Motion() declared in excluded FPSGAMECharacter.h)",
+    "Source/FPSGAME/Weapons/GripPoseLayer.{h,cpp} (references MW19GripRefStability in excluded FPSGAMECharacter.h; carries M870 WPN_bolt anchor, Manny PronationShare & MW19Inspect mode)",
+    "Source/FPSGAME/Weapons/FPSGunplayAnimInstance.{h,cpp} (references EGripApproachMode::MW19Inspect in excluded GripPoseLayer.h; carries MW19 PKM/M249/M870/BasiliskFull/Dual anim graph wiring)",
+    "Source/FPSGAME/Weapons/M4TacticalSprintComponent.{h,cpp} (references UsesMW19{PKM,M249,M870}Motion() in excluded FPSGAMECharacter.h)",
+    "Source/FPSGAME/Weapons/PistolDualWieldComponent.{h,cpp} / PistolDualWieldCombat.cpp / PistolDualEquipment.cpp (mixed with concurrent VexHeavySuppressor / LongGunAudio / DrownedNunShield edits; carries our DualAkimboMW19 & DualRevolversMW19 runtime & DW715 cylinder material fix)",
+    "Source/FPSGAME/Weapons/LongGunAudio.{h,cpp} / LongGunReloadAudio.cpp / WeaponOwnershipPreloadSubsystem.cpp (unpushed concurrent-session split files; carry our MW19 PKM/M249/M870/Basilisk audio & preload registration)",
+    "Source/FPSGAME/Characters/FPSPlayerBody{Actions,Equipment,GunEffects}.cpp & FPSPreloadAssetRegistry.gen.h (mixed with concurrent Alchemy / ShadowStep / LongGunAudio refactors; carry our M870_FactoryFurniture/TubeCap bDSPrimary fallback & PistolBodyAudio::Find DS 3P allowlist)",
+    "Source/FPSGAME/Weapons/GunsmithSystem.cpp / G18WeaponAssets.h / PitViper2011WeaponAssets.h & Source/FPSGAME/UI/ColdSteelIconResources.cpp (mixed with concurrent ArtisanRefit / MuzzleBrakeAssets / 4K attachment edits)",
+    "Source/FPSGAME/WorldGeneration/VillageTurret{Audio,WeaponStats}.cpp (unpushed concurrent-session split files; carry our M870/M249 MW19 turret audio parity)"
+  ],
+  "note": "All local-host-only items above are compiled and verified in local D:/FPS3D/FPSGAME (UnrealEditor-FPSGAME.dll 2026-12-22 16:59:48, BUILD_EXIT=0, STALE=0), omitted from direct overwrite onto origin/main strictly to prevent pushing unpushed concurrent-session splits or breaking symbol closure on origin/main."
+}

@@ -62,7 +62,7 @@ def mechanism(p,b,seq):
         # applying the roll once to the 715's six-round parent/child assembly.
         h=shoot_angle(b,'j_cylinder_hinge',0)
         roll=shoot_angle(b,'j_cylinder',0)-h
-        swing=-np.deg2rad(78)*np.clip(h/h.min(),0,1)
+        swing=+np.deg2rad(77.6)*np.clip(h/h.min(),0,1)
         tilt=axle('WPN_Crane',ry(swing))
         spin=axle('WPN_Cylinder',ry(-(roll-roll[-1])*5/6))
         p[:,crane]=(g@tilt)[:,None]@local[:,crane]

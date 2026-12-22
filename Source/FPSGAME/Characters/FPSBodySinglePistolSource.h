@@ -25,12 +25,33 @@ inline FReloadSample Reload(const FFPSBodyState& State)
     float Begin=.18f,End=.60f;
     if(Hand.bRevolver&&!Hand.bSpeedloaderReload&&Hand.ReloadCount>0&&Hand.ReloadSourceLength>0.f)
     {
+        using namespace DanWesson715WeaponAssets;
         const float Time=P*Hand.ReloadSourceLength;
-        const float Start=DanWesson715WeaponAssets::SingleLoopBegin(Hand.ReloadStart==0);
-        const float Finish=Start+DanWesson715WeaponAssets::SingleStep*Hand.ReloadCount;
-        if(Time<Start){Result.Phase=TEXT("Reload.Init");Result.Fraction=Time/FMath::Max(Start,.01f);}
-        else if(Time<Finish){Result.Phase=TEXT("Reload.Loop");Result.Fraction=FMath::Fmod(Time-Start,DanWesson715WeaponAssets::SingleStep)/DanWesson715WeaponAssets::SingleStep;}
-        else {Result.Phase=TEXT("Reload.End");Result.Fraction=(Time-Finish)/FMath::Max(.01f,Hand.ReloadSourceLength-Finish);}
+        const bool bEmpty=Hand.ReloadStart==0;
+        if(!State.bDual)
+        {
+            const float Start=SingleCODLoopBegin(bEmpty);
+            const float Finish=SingleCODLoopEnd(Hand.ReloadCount,bEmpty);
+            if(Time<Start){Result.Phase=TEXT("Reload.Init");Result.Fraction=Time/FMath::Max(Start,.01f);}
+            else if(Time<Finish)
+            {
+                Result.Phase=TEXT("Reload.Loop");
+                int32 RoundIdx=0;
+                while(RoundIdx+1<Hand.ReloadCount && Time>=SingleCODRoundStart(Hand.ReloadCount,RoundIdx+1,bEmpty))++RoundIdx;
+                const float RStart=SingleCODRoundStart(Hand.ReloadCount,RoundIdx,bEmpty);
+                const float RDur=FMath::Max(.01f,SingleCODRoundDuration(Hand.ReloadCount,RoundIdx));
+                Result.Fraction=(Time-RStart)/RDur;
+            }
+            else {Result.Phase=TEXT("Reload.End");Result.Fraction=(Time-Finish)/FMath::Max(.01f,Hand.ReloadSourceLength-Finish);}
+        }
+        else
+        {
+            const float Start=SingleLoopBegin(bEmpty);
+            const float Finish=Start+SingleStep*Hand.ReloadCount;
+            if(Time<Start){Result.Phase=TEXT("Reload.Init");Result.Fraction=Time/FMath::Max(Start,.01f);}
+            else if(Time<Finish){Result.Phase=TEXT("Reload.Loop");Result.Fraction=FMath::Fmod(Time-Start,SingleStep)/SingleStep;}
+            else {Result.Phase=TEXT("Reload.End");Result.Fraction=(Time-Finish)/FMath::Max(.01f,Hand.ReloadSourceLength-Finish);}
+        }
     }
     else
     {

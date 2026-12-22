@@ -12,13 +12,30 @@ namespace DanWesson715WeaponAssets
         TEXT("melee_miss_01"), TEXT("melee_hit_01"), TEXT("melee_miss_02"), TEXT("melee_hit_02"), TEXT("melee_miss_03"), TEXT("melee_hit_03")};
     inline constexpr const TCHAR* BasiliskSounds[] = {
         TEXT("FirstRaise"), TEXT("FirstClose"), TEXT("Draw"), TEXT("Holster"), TEXT("Hammer"), TEXT("SingleSeat")};
+    inline constexpr const TCHAR* BasiliskFullRoot = TEXT("/Game/Weapons/DanWesson715/BasiliskFullR1/");
+    inline constexpr const TCHAR* BasiliskFullClips[] = {
+        TEXT("idle"), TEXT("aim_idle"), TEXT("ads_in"), TEXT("ads_out"), TEXT("fire"), TEXT("fire_ads"),
+        TEXT("inspect"), TEXT("inspect_empty"), TEXT("walk_loop"), TEXT("jog_loop"), TEXT("jog_out"),
+        TEXT("jump"), TEXT("freefall_loop"), TEXT("jump_land"),
+        TEXT("sprint_in"), TEXT("sprint_loop"), TEXT("sprint_out"),
+        TEXT("super_sprint_in"), TEXT("super_sprint_loop"), TEXT("super_sprint_out")};
+    inline constexpr const TCHAR* BasiliskFullSounds[] = {
+        TEXT("AdsUp"), TEXT("AdsDown"), TEXT("Inspect"), TEXT("InspectEmpty")};
     inline FString BasiliskAnimation(const TCHAR* Name)
     {
         return FString::Printf(TEXT("/Game/Weapons/DanWesson715/BasiliskR2/Animations/A_DW715_%s.A_DW715_%s"),Name,Name);
     }
+    inline FString BasiliskFullAnimation(const TCHAR* Name)
+    {
+        return FString::Printf(TEXT("/Game/Weapons/DanWesson715/BasiliskFullR1/Animations/A_DW715_%s.A_DW715_%s"),Name,Name);
+    }
     inline FString BasiliskSound(const TCHAR* Name)
     {
         return FString::Printf(TEXT("/Game/Weapons/DanWesson715/BasiliskR2/Audio/S_DW715_%s.S_DW715_%s"),Name,Name);
+    }
+    inline FString BasiliskFullSound(const TCHAR* Name)
+    {
+        return FString::Printf(TEXT("/Game/Weapons/DanWesson715/BasiliskFullR1/Audio/S_DW715_%s.S_DW715_%s"),Name,Name);
     }
     inline constexpr float ViewmodelBoundsScale = 5.f;
     inline FString AttachmentPath(const FString& Part)
@@ -91,8 +108,109 @@ namespace DanWesson715WeaponAssets
     }
     inline FString SpeedAnimationPath()
     {
-        // The installed speedloader always empties the cylinder before loading.
+        // Legacy PalmClearance speedloader (preserved for dual-wield / 3P / rollback).
         return TEXT("/Game/Weapons/DanWesson715/PalmClearance20260915/Animations/A_DW715_speed_0.A_DW715_speed_0");
+    }
+    // V5 COD-style single-wield speedloader reload (A_DW715_speed_cod, 180 Hz, 3.6667 s).
+    // Shared by single-wield DW715 & RSh-12 (all 5 grip profiles via FRevolverBasiliskFit::ETake::SpeedCOD).
+    inline constexpr float SpeedCODDuration = 11.f / 3.f;
+    inline constexpr float SpeedCODOpen = .30f;
+    inline constexpr float SpeedCODEject = .7667f;
+    inline constexpr float SpeedCODCaseClear = .96f;
+    inline constexpr float SpeedCODRoundsVisible = 1.36f;
+    inline constexpr float SpeedCODInsert = 1.8333f;
+    inline constexpr float SpeedCODSeat = 2.1667f;
+    inline constexpr float SpeedCODWithdraw = 2.5667f;
+    inline constexpr float SpeedCODCycleBegin = 2.55f;
+    inline constexpr float SpeedCODCloseBegin = 2.66f;
+    inline constexpr float SpeedCODClose = 2.8667f;
+    struct FSpeedCODSoundCue
+    {
+        const TCHAR* Name;
+        float Contact;
+    };
+    inline constexpr FSpeedCODSoundCue SpeedCODSoundCues[] =
+    {
+        {TEXT("Raise"), 0.f},
+        {TEXT("Open"), SpeedCODOpen},
+        {TEXT("Eject"), SpeedCODEject},
+        {TEXT("LoadAlign"), SpeedCODInsert},
+        {TEXT("LoadSeat"), SpeedCODSeat},
+        {TEXT("Withdraw"), SpeedCODWithdraw},
+        {TEXT("Close"), SpeedCODClose},
+    };
+    inline FString SpeedCODAnimationPath()
+    {
+        return TEXT("/Game/Weapons/DanWesson715/BasiliskFullR1/Animations/A_DW715_speed_cod.A_DW715_speed_cod");
+    }
+    inline FString SpeedCODSoundPath(const TCHAR* Cue)
+    {
+        return FString::Printf(TEXT("/Game/Weapons/DanWesson715/BasiliskFullR1/Audio/S_DW715_SpeedCOD_%s.S_DW715_SpeedCOD_%s"), Cue, Cue);
+    }
+    // V2 COD-Hybrid fluid single-round reload (A_DW715_single_cod_{StartLive}_{Count}, 60 Hz, 21 combos).
+    // Shared single-source-of-truth clock across client, dedicated server, 1P/3P, camera tug, audio, and shell drops!
+    inline constexpr float SingleCODOpen(bool bEmpty) { return bEmpty ? .30f : .20f; }
+    inline constexpr float SingleCODEject(bool bEmpty) { return bEmpty ? .77f : .62f; }
+    inline constexpr float SingleCODCaseRelease(bool bEmpty) { return bEmpty ? .80f : .68f; }
+    inline constexpr float SingleCODLoopBegin(bool bEmpty) { return bEmpty ? .94f : .78f; }
+    inline constexpr float SingleCODRoundDuration(int32 Count, int32 Index)
+    {
+        constexpr float Table[6][6] = {
+            {.72f, 0.f,  0.f,  0.f,  0.f,  0.f},
+            {.74f, .69f, 0.f,  0.f,  0.f,  0.f},
+            {.74f, .66f, .70f, 0.f,  0.f,  0.f},
+            {.75f, .67f, .65f, .71f, 0.f,  0.f},
+            {.76f, .67f, .64f, .67f, .71f, 0.f},
+            {.76f, .67f, .64f, .66f, .69f, .72f},
+        };
+        const int32 C = Count < 1 ? 1 : (Count > 6 ? 6 : Count);
+        const int32 I = Index < 0 ? 0 : (Index >= C ? C - 1 : Index);
+        return Table[C - 1][I];
+    }
+    inline constexpr float SingleCODRoundStart(int32 Count, int32 Index, bool bEmpty)
+    {
+        float T = SingleCODLoopBegin(bEmpty);
+        const int32 C = Count < 1 ? 1 : (Count > 6 ? 6 : Count);
+        const int32 Limit = Index < 0 ? 0 : (Index > C ? C : Index);
+        for (int32 K = 0; K < Limit; ++K) T += SingleCODRoundDuration(C, K);
+        return T;
+    }
+    inline constexpr float SingleCODLoopEnd(int32 Count, bool bEmpty)
+    {
+        return SingleCODRoundStart(Count, Count < 1 ? 1 : (Count > 6 ? 6 : Count), bEmpty);
+    }
+    inline constexpr float SingleCODVisibleTime(int32 Count, int32 Index, bool bEmpty)
+    {
+        const float D = SingleCODRoundDuration(Count, Index);
+        return SingleCODRoundStart(Count, Index, bEmpty) + .31f * D + .025f;
+    }
+    inline constexpr float SingleCODSeatTime(int32 Count, int32 Index, bool bEmpty)
+    {
+        const float D = SingleCODRoundDuration(Count, Index);
+        return SingleCODRoundStart(Count, Index, bEmpty) + .85f * D;
+    }
+    inline constexpr float SingleCODRatchetTime(int32 Count, int32 Index, bool bEmpty)
+    {
+        const float D = SingleCODRoundDuration(Count, Index);
+        return SingleCODRoundStart(Count, Index, bEmpty) + .91f * D + .02f;
+    }
+    inline constexpr float SingleCODCloseBegin(int32 Count, bool bEmpty) { return SingleCODLoopEnd(Count, bEmpty) + .04f; }
+    inline constexpr float SingleCODCycleBegin(int32 Count, bool bEmpty) { return SingleCODLoopEnd(Count, bEmpty) - .02f; }
+    inline constexpr float SingleCODCloseLock(int32 Count, bool bEmpty) { return SingleCODCloseBegin(Count, bEmpty) + .21f; }
+    inline constexpr float SingleCODDuration(int32 Count, bool bEmpty) { return SingleCODCloseBegin(Count, bEmpty) + .84f; }
+    inline constexpr const TCHAR* SingleCODSounds[] = {
+        TEXT("RaisePartial"), TEXT("OpenPartial"), TEXT("EjectPartial"),
+        TEXT("BulletIn_01"), TEXT("BulletIn_02"), TEXT("BulletIn_03"), TEXT("BulletIn_04"),
+        TEXT("Ratchet_01"), TEXT("Ratchet_02"), TEXT("CloseEnd")};
+    inline FString SingleCODAnimationPath(int32 StartLive, int32 Count)
+    {
+        const int32 S = FMath::Clamp(StartLive, 0, 5);
+        const int32 C = FMath::Clamp(Count, 1, 6 - S);
+        return FString::Printf(TEXT("/Game/Weapons/DanWesson715/BasiliskFullR1/Animations/A_DW715_single_cod_%d_%d.A_DW715_single_cod_%d_%d"), S, C, S, C);
+    }
+    inline FString SingleCODSoundPath(const TCHAR* Cue)
+    {
+        return FString::Printf(TEXT("/Game/Weapons/DanWesson715/BasiliskFullR1/Audio/S_DW715_SingleCOD_%s.S_DW715_SingleCOD_%s"), Cue, Cue);
     }
     inline FString AnimationPath(const TCHAR* Clip)
     {

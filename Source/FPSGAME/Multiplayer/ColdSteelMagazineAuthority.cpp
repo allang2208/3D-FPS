@@ -6,6 +6,7 @@
 #include "../Weapons/WeaponReloadStages.h"
 #include "../Weapons/LMG201WeaponAssets.h"
 #include "../Weapons/M249SideMagazine.h"
+#include "../Weapons/M249MW19Assets.h"
 #include "../Weapons/M249ReloadTiming.h"
 #include "../Weapons/SniperSuppressorAssets.h"
 #include "../Weapons/M24ReloadTiming.h"
@@ -173,7 +174,7 @@ void AColdSteelPlayerState::BeginGenericReload(FPistolServerReload& R,AFPSGAMECh
     R.Count=R.CycleOnly?0:Room;
     const bool Cloth=Pawn->HasLMG201ClothBox(), Side=Pawn->HasM249SideMagazine();
     const bool M249=Gun->Definition==TEXT("ue_m249");
-    R.PendingCycle=Cloth?2:R.Empty?1:(M249||Gun->Definition==TEXT("ue_pkm_lowpoly"))?2:0;
+    R.PendingCycle=Cloth?2:R.Empty?1:((M249&&!Side)||Gun->Definition==TEXT("ue_pkm_lowpoly"))?2:0;
     auto Stages=WeaponReloadStages::ForWeapon(Gun->Definition,R.Empty,Pawn->bDrumInstalled);
     const UAnimSequence* Clip=R.Empty?Pawn->ReloadEmptyAnimation.Get():Pawn->ReloadAnimation.Get();
     if(Pawn->bDrumInstalled)Clip=R.Empty?Pawn->DrumReloadEmptyAnimation.Get():Pawn->DrumReloadAnimation.Get();
@@ -183,7 +184,13 @@ void AColdSteelPlayerState::BeginGenericReload(FPistolServerReload& R,AFPSGAMECh
         const float Seat=LMG201WeaponAssets::ClothEventTime(LMG201WeaponAssets::ClothBoxSeat,R.Empty);
         Stages={Seat,Seat,LMG201WeaponAssets::ClothEventTime(LMG201WeaponAssets::ClothCoverClose,R.Empty)};
     }
-    if(Side)Stages={M249SideMagazine::Insert,M249SideMagazine::CycleBegin,R.Empty?M249SideMagazine::ChargeClosed:M249SideMagazine::Seat};
+    if(Side)
+    {
+        Clip=LoadObject<UAnimSequence>(nullptr,*M249SideMagazine::AnimationPath(R.Empty));
+        Stages=R.Empty
+            ? FWeaponReloadStages{M249SideMagazine::EmptyInsert,M249SideMagazine::CycleBegin,M249SideMagazine::ChargeClosed}
+            : FWeaponReloadStages{M249SideMagazine::Insert,M249SideMagazine::Insert,M249SideMagazine::Insert};
+    }
     // Reproduce the local animation-to-gameplay clock without advancing a remote
     // viewmodel or trusting any time or capacity supplied by the owner.
     const float Duration=FMath::Max(.01f,Pawn->GetReloadSeconds(R.Empty));
@@ -195,9 +202,7 @@ void AColdSteelPlayerState::BeginGenericReload(FPistolServerReload& R,AFPSGAMECh
         for(int32 I=0;I<20;++I)
         {
             const float T=(A+B)*.5f;
-            const float Source=Side?M249ReloadTiming::SideSourceSeconds(T,R.Empty,Pawn->MagazineAttachmentId==TEXT("m249_side_mag_45")):
-                M249?M249ReloadTiming::SourceSeconds(T,R.Empty):
-                Gun->Definition==TEXT("ue_m24")?M24ReloadTiming::SourceSeconds(T,Length,R.Empty?Pawn->M24GearBoltDurationScale:1.f):OldDrum?M4DrumReloadTiming::SourceSeconds(T,R.Empty):T*Length;
+            const float Source=Gun->Definition==TEXT("ue_m24")?M24ReloadTiming::SourceSeconds(T,Length,R.Empty?Pawn->M24GearBoltDurationScale:1.f):OldDrum?M4DrumReloadTiming::SourceSeconds(T,R.Empty):T*Length;
             if(Source<Mark)A=T;else B=T;
         }
         return B*Duration;

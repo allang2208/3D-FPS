@@ -4,6 +4,7 @@
 #include "FPSBodySinglePistolSource.h"
 #include "FPSBodyPistolMagazineTiming.h"
 #include "../Weapons/G18WeaponAssets.h"
+#include "../Weapons/DualAkimboMW19Assets.h"
 #include "../Weapons/PistolDualWieldComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "Components/BoxComponent.h"
@@ -110,9 +111,21 @@ void UFPSPlayerBodyComponent::UpdatePistolMagazine(FFPSBodyMotionBinding& Bindin
         : DisplayState.Action == EFPSBodyAction::ReloadEmpty;
     const bool bNightjarSingle = Single && !DisplayState.bDual && HandState.ReloadSourceLength>2.3f &&
         (Binding.Definition.GunDefinition==TEXT("ue_m1911") || Binding.Definition.GunDefinition==TEXT("ue_pit_viper2011"));
-    const auto Contacts = Binding.Definition.GunDefinition==G18WeaponAssets::Definition
-        ? FPSBodyPistolMagazineTiming::X13(bEmptyAction,HandState.ReloadSourceLength)
-        : FPSBodyPistolMagazineTiming::ForPose(bDE50Single, bEmptyAction, bNightjarSingle);
+    const bool bMW19Dual = DisplayState.bDual && DualAkimboMW19Assets::IsSemiAuto(Binding.Definition.GunDefinition)
+        && (FMath::IsNearlyEqual(HandState.ReloadSourceLength, DualAkimboMW19Assets::ReloadSourceLen, 0.05f)
+            || FMath::IsNearlyEqual(HandState.ReloadSourceLength, DualAkimboMW19Assets::ReloadEmptySourceLen, 0.05f));
+    const auto Contacts = bMW19Dual
+        ? [&]() -> FPSBodyPistolMagazineTiming::FContacts
+        {
+            const int32 SideIdx = Left ? 1 : 0;
+            const float Rel = DualAkimboMW19Assets::MagDropReleaseSource(SideIdx);
+            const float SeatAt = DualAkimboMW19Assets::ReloadStages(SideIdx, bEmptyAction).Insert;
+            const float AppearAt = FMath::Max(Rel + 0.1f, SeatAt - 0.30f);
+            return { FMath::Max(0.f, Rel - 0.08f), Rel, AppearAt, SeatAt, FMath::Max(Rel, AppearAt - 0.22f), SeatAt + 0.15f };
+        }()
+        : Binding.Definition.GunDefinition==G18WeaponAssets::Definition
+            ? FPSBodyPistolMagazineTiming::X13(bEmptyAction,HandState.ReloadSourceLength)
+            : FPSBodyPistolMagazineTiming::ForPose(bDE50Single, bEmptyAction, bNightjarSingle);
     const float WithdrawAt=Contacts.WithdrawTime, ReleaseAt=Contacts.ReleaseTime;
     const float AppearAt=Contacts.AppearTime, InsertAt=Contacts.SeatTime;
     if(!Reloading)

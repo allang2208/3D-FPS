@@ -129,9 +129,16 @@ void URevolverCaseSubsystem::ReleaseSingle(AActor* Owner,USkeletalMeshComponent*
         if(Rig->GetBoneIndex(Bone)==INDEX_NONE)continue;
         FTransform Frame=Rig->GetSocketTransform(Bone,RTS_World);
         Frame.SetScale3D(FVector::OneVector);
-        const FVector Axis=Frame.GetRotation().RotateVector(FVector(-.0871535,0,.9961948));
-        const FVector Velocity=Owner->GetVelocity()+Axis*FMath::FRandRange(78.f,113.f)
-            +FVector(0.,0.,-12.)+FMath::VRand()*13.;
+        FVector Axis=Frame.GetRotation().RotateVector(FVector(-.0871535,0,.9961948)).GetSafeNormal();
+        // Guarantee downward gravity-assisted tumble even if player pitches sharply during tactical partial eject
+        // so spent brass always arcs visibly down-left past the gun and never flies into the 1P camera lens.
+        if(Axis.Z > -.35)
+        {
+            Axis.Z = -.35;
+            Axis = Axis.GetSafeNormal();
+        }
+        const FVector Velocity=Owner->GetVelocity()+Axis*FMath::FRandRange(68.f,104.f)
+            +FVector(0.,0.,-24.)+FMath::VRand()*14.;
         if(Body)Body->ReportGunCartridge(0,Prop,Frame,Velocity,Age);
         if(Body && Body->IsThirdPersonViewEnabled())
         {

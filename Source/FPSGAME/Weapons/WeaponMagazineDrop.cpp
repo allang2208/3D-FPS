@@ -1,6 +1,9 @@
 #include "WeaponMagazineDrop.h"
 #include "AKMMW19Assets.h"
+#include "PKMMW19Assets.h"
+#include "M249MW19Assets.h"
 #include "DesertEagleAssets.h"
+#include "DualAkimboMW19Assets.h"
 #include "G18WeaponAssets.h"
 #include "LMG201WeaponAssets.h"
 #include "M249SideMagazine.h"
@@ -139,7 +142,15 @@ FDropProfile ResolveProfile(
         const bool bG18Drum = Definition == TEXT("ue_g18") && MagAttachmentId == G18WeaponAssets::Drum50Id;
         P.MassKg = bG18Drum ? 0.90f : (bExt ? 0.42f : 0.30f);
 
-        if (Definition == TEXT("ue_g18"))
+        const bool bMW19Dual = bDualOneHand && DualAkimboMW19Assets::Supports(*Definition)
+            && (FMath::IsNearlyEqual(SourceClipLength, DualAkimboMW19Assets::ReloadSourceLen, 0.05f)
+                || FMath::IsNearlyEqual(SourceClipLength, DualAkimboMW19Assets::ReloadEmptySourceLen, 0.05f));
+
+        if (bMW19Dual)
+        {
+            P.ReleaseSourceSeconds = DualAkimboMW19Assets::MagDropReleaseSource(DualHandIndex);
+        }
+        else if (Definition == TEXT("ue_g18"))
         {
             const float Len = SourceClipLength > 0.1f ? SourceClipLength : (bG18Drum ? 3.0f : 2.0f);
             P.ReleaseSourceSeconds = G18WeaponAssets::Contacts(bEmpty, Len).Out;
@@ -287,16 +298,18 @@ FDropProfile ResolveProfile(
     {
         if (bM249SideMag)
         {
-            // Release 30ms before M249SideMagazine hides LargeDrum at HiddenBegin (1.05s)
-            P.ReleaseSourceSeconds = FMath::Max(0.1f, M249SideMagazine::HiddenBegin - 0.03f);
+            // Release right before MW19 M249 side-mag hides LargeDrum offscreen (0.78s tac / 0.82s empty)
+            P.ReleaseSourceSeconds = bEmpty ? M249MW19Assets::SideMagEmptyDrop : M249MW19Assets::SideMagDrop;
             P.MassKg = 0.55f;
             P.CameraLinearVel = FVector(25.f, -75.f, -100.f);
             P.CameraAngularDeg = FVector(-150.f, 100.f, -50.f);
         }
         else
         {
-            // Release 50ms before __OldBox hides at 3.20s
-            P.ReleaseSourceSeconds = PKMLowpolyWeaponAssets::ReloadEventTime(3.15f, bEmpty);
+            // Release cleanly right before __OldBox hides offscreen (PKM hybrid +1.0s; M249 full MW19 1.48s/3.92s)
+            P.ReleaseSourceSeconds = (Definition == TEXT("ue_pkm_lowpoly"))
+                ? PKMMW19Assets::HybridReloadEventTime(3.15f, bEmpty)
+                : (bEmpty ? M249MW19Assets::BoxReloadEmptyDrop : M249MW19Assets::BoxReloadDrop);
             P.MassKg = (Definition == TEXT("ue_pkm_lowpoly")) ? 1.80f : 1.50f;
             P.CameraLinearVel = FVector(20.f, -70.f, -95.f);
             P.CameraAngularDeg = FVector(-90.f, 60.f, -35.f);

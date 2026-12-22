@@ -85,6 +85,8 @@ python Tools/GModMotion/study.py --gma "E:/SteamLibrary/steamapps/workshop/conte
 
 **MW19 步枪实机基线（2026-12-18）**　[M4A1/HK416/QBZ-191 离线制作](../../Tools/M4A1_MW19_GMod_20261217/README.md) 与 [AKM/A762 离线制作](../../Tools/AKM_MW19_GMod_20261218/README.md)；共享骨架全 `WPN_*` 基准归零、`OutgoingGrip` 防前握把开火抽动、Pchip 甩鼓慢放与 `KnockoutDrum` 撞落要点见 [定稿接入要点 · MW19 步枪](references/approved-to-ue.md#mw19-步枪复用骨架前握把锁固甩鼓重排与原声补齐2026-12-18)。
 
+**MW19 双持手枪/左轮、PKM/M249 机枪、单持左轮混合换弹与 M870 103 骨 Manny 换臂基线（2026-12-22）**　涵盖核准 `M4` Manny 103 骨整臂嫁接替代短臂 IK、4×4/6×6 跨枪混搭双持与首装、机枪混合换弹 `+1.0 s` 联动与原生侧匣对齐、单持左轮 6 发→5 发同轴输运、M870 快装器 R5 同轴锁与 UE 5.8 `Rotator` 参数防坑，见 [MW19 GMod 多武器移植与 Manny 换臂契约](../ue5-weapon-workflow/references/mw19-gmod-port-and-manny-arm-contracts.md)。
+
 [DE-50X R7 正式动作选择](../../Tools/DE50X_Set_R7_20261217/README.md) 使用首次装备、动态待机、普通检视和沿用的 R6 标准换弹。以下 R5 系列仅供历史回溯。
 
 [DE-50X 单动作适配 R5.2](../../Tools/DE50XHero_R52_20261217/README.md) 示范如何在同一个输入位上比较双手移动、镜头转动的速度峰值和各阶段活动量。源腕骨与目标手部权重中心口径不同，分别记录，不能用峰值时间接近推断整条动画一致。用户指定只打磨一个分支时，保留其他分支原样。

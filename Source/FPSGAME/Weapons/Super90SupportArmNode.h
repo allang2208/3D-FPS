@@ -13,6 +13,7 @@ struct FSuper90SupportArmNode : FAnimNode_Base
     FPoseLink Source;
     FSuper90SupportArmNode();
     void Configure(const USkeletalMeshComponent& Mesh);
+    void Disable() { bEnabled = false; }
     virtual void Initialize_AnyThread(const FAnimationInitializeContext& Context) override { Source.Initialize(Context); }
     virtual void CacheBones_AnyThread(const FAnimationCacheBonesContext& Context) override;
     virtual void Update_AnyThread(const FAnimationUpdateContext& Context) override { Source.Update(Context); }

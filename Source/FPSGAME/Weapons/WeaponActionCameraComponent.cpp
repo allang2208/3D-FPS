@@ -42,6 +42,21 @@ FPose Curve(const FKey (&Keys)[N], float Time)
     return {Keys[N - 1].Angles, Keys[N - 1].Position};
 }
 
+inline FPose CurveView(TConstArrayView<FKey> Keys, float Time)
+{
+    if (Keys.IsEmpty()) return {};
+    for (int32 I = 1; I < Keys.Num(); ++I)
+    {
+        if (Time <= Keys[I].Time)
+        {
+            const float Alpha = FMath::SmoothStep(Keys[I - 1].Time, Keys[I].Time, Time);
+            return {FMath::Lerp(Keys[I - 1].Angles, Keys[I].Angles, Alpha),
+                FMath::Lerp(Keys[I - 1].Position, Keys[I].Position, Alpha)};
+        }
+    }
+    return {Keys.Last().Angles, Keys.Last().Position};
+}
+
 void Impact(FPose& Pose, float Time, float Contact, float Duration,
     const FVector& Angles, const FVector& Position)
 {
@@ -241,27 +256,166 @@ void ReloadRSH12(float Time, float End, TConstArrayView<float> Contacts,
 {
     if (Contacts.Num() < 3) return;
     const float Open = Contacts[0], Eject = Contacts[1], Close = Contacts[2];
-    // BV1vh4HejEUF opening flick: anticipate, sharp lateral/downward kick,
-    // counter-swing, then settle. Keep the native 715 arms untouched. These
-    // small camera offsets pass through the shared follow/impact gains below.
+    // COD-style revolver reload camera weight & anticipation (shared by DW715 & RSh-12):
+    // open wind-up/counter-roll, palm-eject downward shock brace, and close wrist-flick slam settle.
+    TArray<FKey, TInlineAllocator<14>> Keys;
+    Keys.Add({0.f, {}, {}});
+    Keys.Add({FMath::Max(0.02f, Open - .14f), {-.14f, -.08f, -.22f}, {-.03f, .03f, .02f}});
+    Keys.Add({Open - .025f, {.28f, .16f, .52f}, {-.06f, -.08f, .06f}});
+    Keys.Add({Open + .08f, {-.12f, -.06f, -.16f}, {.03f, .03f, -.04f}});
+    Keys.Add({Open + .26f, {}, {}});
+    if (bEmpty && Eject > Open + .28f && Eject < Close - .24f)
+    {
+        Keys.Add({Eject - .12f, {.22f, -.04f, -.10f}, {-.03f, .02f, .05f}});
+        Keys.Add({Eject + .02f, {-.72f, .10f, .36f}, {.08f, -.05f, -.18f}});
+        Keys.Add({Eject + .16f, {.16f, -.03f, -.08f}, {-.02f, .01f, .04f}});
+        Keys.Add({FMath::Min(Close - .20f, Eject + .34f), {}, {}});
+    }
+    if (Close - .14f > Keys.Last().Time + .02f)
+    {
+        Keys.Add({Close - .14f, {.18f, .10f, .32f}, {-.04f, -.05f, .04f}});
+        Keys.Add({Close + .02f, {-.64f, -.24f, -.78f}, {.10f, .09f, -.14f}});
+        Keys.Add({FMath::Min(End - .04f, Close + .16f), {.14f, .06f, .18f}, {-.02f, -.02f, .03f}});
+    }
+    Keys.Add({End, {}, {}});
+    Follow = CurveView(Keys, Time);
+    Impact(Impacts, Time, Open - .02f, .24f,
+        {-.24f, .14f, .36f}, {.06f, -.09f, -.06f});
+    if (bEmpty)
+        Impact(Impacts, Time, Eject, .22f,
+            {-.34f, -.06f, .18f}, {-.06f, .04f, -.10f});
+    Impact(Impacts, Time, Close, FMath::Min(.26f, End - Close),
+        {.32f, -.14f, -.42f}, {-.06f, .07f, .08f});
+}
+
+void ReloadRevolverSpeedCOD(float Time, float End, TConstArrayView<float> Contacts, FPose& Follow, FPose& Impacts)
+{
+    if (Contacts.Num() < 5) return;
+    const float Open = Contacts[0], Eject = Contacts[1], Seat = Contacts[2], CloseBegin = Contacts[3], CloseLock = Contacts[4];
+    // Approved V5 COD speedloader + explosive down-right whip close 1P camera tug (shared by DW715 & RSh-12).
+    // Keys are direct degrees (Pitch/Yaw/Roll) and cm (Fwd/Right/Up), softly saturated by BoundReload.
     const FKey Keys[] = {
         {0.f, {}, {}},
-        {Open - .16f, {.03f, -.015f, -.03f}, {-.02f, .02f, .015f}},
-        {Open - .035f, {.09f, -.03f, -.07f}, {-.04f, .04f, .025f}},
-        {Open + .05f, {-.08f, .04f, .10f}, {.015f, -.035f, -.025f}},
-        {Open + .28f, {}, {}},
-        {Close - .10f, {-.03f, .02f, .03f}, {}},
-        {Close + .10f, {.04f, -.02f, -.04f}, {}},
+        {FMath::Max(0.05f, Open - .12f), {-.35f, -.25f, -.60f}, {-.08f, -.10f, .08f}},
+        {Open + .04f, {.95f, -.75f, -1.45f}, {-.15f, -.24f, .22f}},
+        {Open + .22f, {.15f, -.15f, -.25f}, {0.f, -.05f, .04f}},
+        {Eject - .14f, {1.35f, .25f, .45f}, {-.22f, .08f, .28f}},
+        {Eject + .04f, {-1.35f, -.35f, -.95f}, {.24f, -.18f, -.42f}},
+        {Eject + .24f, {.10f, 0.f, 0.f}, {}},
+        {Seat - .34f, {-.45f, -.30f, -.45f}, {.25f, -.12f, -.12f}},
+        {Seat - .06f, {-.25f, -.15f, -.25f}, {.18f, -.08f, -.08f}},
+        {Seat + .04f, {-1.45f, .45f, .95f}, {.42f, .18f, -.36f}},
+        {Seat + .20f, {.20f, -.10f, -.15f}, {-.04f, -.04f, .06f}},
+        {CloseBegin + .01f, {.10f, -.10f, -.20f}, {0.f, -.04f, .04f}},
+        {CloseBegin + .09f, {1.15f, -.95f, -1.65f}, {-.20f, -.30f, .34f}},
+        {CloseBegin + .20f, {-2.65f, 1.85f, 3.60f}, {.48f, .62f, -.68f}},
+        {CloseBegin + .31f, {.72f, -.42f, -.95f}, {-.10f, -.14f, .18f}},
+        {CloseBegin + .45f, {-.18f, .10f, .22f}, {.03f, .04f, -.05f}},
+        {FMath::Min(End - .06f, CloseBegin + .62f), {}, {}},
         {End, {}, {}}
     };
     Follow = Curve(Keys, Time);
-    Impact(Impacts, Time, Open - .02f, .24f,
-        {-.17f, .08f, .21f}, {.04f, -.065f, -.045f});
+    // Crisp high-frequency metallic click & lock-stop rebound layered right into Follow so StandardReload carries it cleanly.
+    const auto DampedRing = [](float Dt, float Amp, float FreqHz, float Damp) -> float
+    {
+        if (Dt <= 0.f || Dt > 0.30f) return 0.f;
+        const float Rise = FMath::SmoothStep(0.f, .012f, Dt);
+        return Amp * Rise * FMath::Exp(-Damp * Dt) * FMath::Sin(2.f * PI * FreqHz * Dt);
+    };
+    Follow.Angles.X += DampedRing(Time - Seat, -.55f, 11.f, 22.f) + DampedRing(Time - CloseLock, .85f, 12.5f, 21.f);
+    Follow.Angles.Z += DampedRing(Time - CloseLock, -1.10f, 12.f, 20.f);
+    Follow.Position.Z += DampedRing(Time - CloseLock, -.16f, 12.f, 22.f);
+    Impact(Impacts, Time, CloseLock, FMath::Min(.24f, End - CloseLock),
+        {.60f, -.35f, -.80f}, {-.08f, .10f, .12f});
+}
+
+void ReloadRevolverSingleCOD(float Time, float End, TConstArrayView<float> Contacts, FPose& Follow, FPose& Impacts)
+{
+    // Contacts layout: [0]=Open, [1]=Eject, [2]=CloseBegin, [3]=CloseLock, [4]=bEmpty(0/1), [5..]=SeatTimes[0..Count-1]
+    if (Contacts.Num() < 6) return;
+    const float Open = Contacts[0], Eject = Contacts[1], CloseBegin = Contacts[2], CloseLock = Contacts[3];
+    const bool bEmpty = Contacts[4] > 0.5f;
+    const int32 SeatCount = Contacts.Num() - 5;
+
+    TArray<FKey, TInlineAllocator<48>> Keys;
+    auto PushKey = [&Keys, End](float T, FVector Ang, FVector Pos)
+    {
+        const float Clamped = FMath::Clamp(T, 0.f, End);
+        if (Keys.Num() > 0 && Clamped <= Keys.Last().Time + 0.015f)
+        {
+            if (Clamped >= End - 1e-4f) Keys.Last() = {End, Ang, Pos};
+            return;
+        }
+        Keys.Add({Clamped, Ang, Pos});
+    };
+
+    PushKey(0.f, {}, {});
+    PushKey(FMath::Max(0.05f, Open - .10f), {-.30f, -.20f, -.55f}, {-.06f, -.08f, .06f});
+    PushKey(Open + .04f, {.85f, -.65f, -1.30f}, {-.14f, -.22f, .20f});
+    PushKey(Open + .20f, {.12f, -.12f, -.20f}, {0.f, -.04f, .04f});
     if (bEmpty)
-        Impact(Impacts, Time, Eject, .18f,
-            {-.065f, -.018f, -.035f}, {-.025f, .015f, -.03f});
-    Impact(Impacts, Time, Close, FMath::Min(.23f, End - Close),
-        {.105f, -.035f, -.13f}, {-.025f, .025f, .035f});
+    {
+        PushKey(Eject - .14f, {1.25f, .22f, .42f}, {-.20f, .08f, .26f});
+        PushKey(Eject + .04f, {-1.25f, -.32f, -.88f}, {.22f, -.16f, -.38f});
+        PushKey(Eject + .22f, {.08f, 0.f, 0.f}, {});
+    }
+    else
+    {
+        PushKey(Eject - .10f, {.85f, .16f, .32f}, {-.14f, .06f, .18f});
+        PushKey(Eject + .06f, {-.76f, -.20f, -.56f}, {.14f, -.11f, -.22f});
+        PushKey(Eject + .18f, {.05f, 0.f, 0.f}, {});
+    }
+    for (int32 I = 0; I < SeatCount; ++I)
+    {
+        const float TS = Contacts[5 + I];
+        const float V = (I == SeatCount - 1 ? 1.16f : 1.0f) * (1.0f + 0.08f * FMath::Sin(I * 1.9f));
+        PushKey(TS - .22f, {.28f * V, -.18f * V, -.34f * V}, {-.05f, -.06f, .06f});
+        PushKey(TS - .05f, {-.12f * V, -.06f * V, -.14f * V}, {.07f, -.03f, -.03f});
+        PushKey(TS + .035f, {-1.05f * V, .32f * V, .70f * V}, {.24f, .12f, -.22f});
+        PushKey(TS + .14f, {.12f * V, -.05f * V, -.10f * V}, {-.02f, -.02f, .03f});
+    }
+    // Approved V5 explosive down-right whip close 1P camera tug!
+    PushKey(CloseBegin + .01f, {.10f, -.10f, -.20f}, {0.f, -.04f, .04f});
+    PushKey(CloseBegin + .09f, {1.15f, -.95f, -1.65f}, {-.20f, -.30f, .34f});
+    PushKey(CloseBegin + .20f, {-2.65f, 1.85f, 3.60f}, {.48f, .62f, -.68f});
+    PushKey(CloseBegin + .31f, {.72f, -.42f, -.95f}, {-.10f, -.14f, .18f});
+    PushKey(CloseBegin + .45f, {-.18f, .10f, .22f}, {.03f, .04f, -.05f});
+    PushKey(FMath::Min(End - .05f, CloseBegin + .62f), {}, {});
+    PushKey(End, {}, {});
+
+    // Evaluate piecewise smooth Hermite over Keys (matches Curve() cleanly)
+    Follow = {};
+    if (Keys.Num() >= 2)
+    {
+        const float ClampedT = FMath::Clamp(Time, Keys[0].Time, Keys.Last().Time);
+        for (int32 K = 0; K + 1 < Keys.Num(); ++K)
+        {
+            if (ClampedT <= Keys[K + 1].Time || K + 2 == Keys.Num())
+            {
+                const float Alpha = FMath::SmoothStep(Keys[K].Time, Keys[K + 1].Time, ClampedT);
+                Follow.Angles = FMath::Lerp(Keys[K].Angles, Keys[K + 1].Angles, Alpha);
+                Follow.Position = FMath::Lerp(Keys[K].Position, Keys[K + 1].Position, Alpha);
+                break;
+            }
+        }
+    }
+
+    const auto DampedRing = [](float Dt, float Amp, float FreqHz, float Damp) -> float
+    {
+        if (Dt <= 0.f || Dt > 0.30f) return 0.f;
+        const float Rise = FMath::SmoothStep(0.f, .012f, Dt);
+        return Amp * Rise * FMath::Exp(-Damp * Dt) * FMath::Sin(2.f * PI * FreqHz * Dt);
+    };
+    for (int32 I = 0; I < SeatCount; ++I)
+    {
+        const float V = (I == SeatCount - 1 ? 1.18f : 1.0f);
+        Follow.Angles.X += DampedRing(Time - Contacts[5 + I], -.38f * V, 12.5f, 23.f);
+    }
+    Follow.Angles.X += DampedRing(Time - CloseLock, .85f, 12.5f, 21.f);
+    Follow.Angles.Z += DampedRing(Time - CloseLock, -1.10f, 12.f, 20.f);
+    Follow.Position.Z += DampedRing(Time - CloseLock, -.16f, 12.f, 22.f);
+    Impact(Impacts, Time, CloseLock, FMath::Min(.24f, End - CloseLock),
+        {.60f, -.35f, -.80f}, {-.08f, .10f, .12f});
 }
 
 void Equip(float Time, float End, FPose& Follow, FPose& Impacts)
@@ -374,6 +528,10 @@ void Authored(EM4CameraAction Action,float Time,float End,TConstArrayView<float>
     if(Action==EM4CameraAction::None)return;
     if(Action==EM4CameraAction::Super90Loader||Action==EM4CameraAction::Super90LoaderEmpty||Action==EM4CameraAction::Super90LoaderCycle)
         Super90Loader(Time,End,Action!=EM4CameraAction::Super90Loader,Action==EM4CameraAction::Super90LoaderCycle,FOV,Contacts,Follow,Impacts);
+    else if(Action==EM4CameraAction::RSH12SpeedCOD)
+        ReloadRevolverSpeedCOD(Time,End,Contacts,Follow,Impacts);
+    else if(Action==EM4CameraAction::RSH12SingleCOD)
+        ReloadRevolverSingleCOD(Time,End,Contacts,Follow,Impacts);
     else if(Action==EM4CameraAction::RSH12Reload||Action==EM4CameraAction::RSH12ReloadEmpty)
         ReloadRSH12(Time,End,Contacts,Action==EM4CameraAction::RSH12ReloadEmpty,Follow,Impacts);
     else if(Action==EM4CameraAction::M249SideReload||Action==EM4CameraAction::M249SideReloadEmpty)
@@ -395,7 +553,9 @@ FPose StandardReload(const FWeaponReloadCameraTrack& Track,float FOV)
     FPose Follow,IgnoredImpacts,Contacts;
     Authored(Track.FollowAction,Track.Time,Track.End,Track.FollowContacts,FOV,Follow,IgnoredImpacts);
     const bool Reference=Track.FollowAction==EM4CameraAction::Super90Loader||Track.FollowAction==EM4CameraAction::Super90LoaderEmpty;
-    const float FollowGain=Reference?1.f/.45f:WeaponReloadCamera::FollowScale;
+    const bool DirectSpeedCOD=Track.FollowAction==EM4CameraAction::RSH12SpeedCOD
+        || Track.FollowAction==EM4CameraAction::RSH12SingleCOD;
+    const float FollowGain=Reference?1.f/.45f:(DirectSpeedCOD?1.f:WeaponReloadCamera::FollowScale);
     Follow.Angles*=FollowGain*Track.FollowScale;Follow.Position*=FollowGain*Track.FollowScale;
     for(const auto& Contact:Track.Contacts)
     {

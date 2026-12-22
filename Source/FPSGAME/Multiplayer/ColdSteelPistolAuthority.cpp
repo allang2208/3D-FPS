@@ -11,6 +11,7 @@
 #include "../Weapons/DanWesson715WeaponAssets.h"
 #include "../Weapons/RSH12WeaponAssets.h"
 #include "../Weapons/DualPistolReloadTiming.h"
+#include "../Weapons/DualAkimboMW19Assets.h"
 #include "../Weapons/G18WeaponAssets.h"
 #include "../Skills/ColdSteelSkillRules.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
@@ -68,14 +69,19 @@ void AColdSteelPlayerState::ServerPistolReload_Implementation(uint32 Serial,cons
     if(R.Capacity<=0||(!R.CycleOnly&&R.Count<=0)){Reject();return;}
     const bool Lone=R.Side==1&&!Main;
     const bool DualClock=R.DualExecutor&&!Lone;
+    const bool MW19Pair=DualClock && Main && ColdSteelInventory::IsDualPistol(*Main) && DualAkimboMW19Assets::Supports(*Gun->Definition);
     const bool X13=Gun->Definition==G18WeaponAssets::Definition;
     const bool Family=PistolFamilyR3::Supported(*Gun->Definition);
     const bool FamilyOneArm=R.DualExecutor && Family && !(Lone && PistolFamilyR3::UsesN9(*Gun->Definition));
     const int32 ClipCount=R.CycleOnly?1:R.Count;
     const int32 Start=R.Empty?0:Gun->Magazine;
+    const bool bSingleSpeedCOD = R.Revolver && R.Loader && !R.DualExecutor;
+    const bool bSingleRoundCOD = R.Revolver && !R.Loader && !R.DualExecutor;
     const FString ClipRole=!R.Revolver?(R.Empty?TEXT("reload_empty"):TEXT("reload")):
         R.Loader?TEXT("speed_0"):FString::Printf(TEXT("single_%d_%d"),Start,ClipCount);
-    float SourceLength=R.Revolver?(R.Loader?3.85f:DanWesson715WeaponAssets::SingleDuration(ClipCount,R.Empty)):(R.Empty?2.25f:1.75f);
+    float SourceLength=R.Revolver?(bSingleSpeedCOD?DanWesson715WeaponAssets::SpeedCODDuration
+        :bSingleRoundCOD?DanWesson715WeaponAssets::SingleCODDuration(ClipCount,R.Empty)
+        :R.Loader?3.85f:DanWesson715WeaponAssets::SingleDuration(ClipCount,R.Empty)):(R.Empty?2.25f:1.75f);
     float ClipLength=SourceLength;
     if(R.DualExecutor&&Pawn->DualPistols&&Pawn->DualPistols->IsActive())
     {if(const auto* Clip=Pawn->DualPistols->Hand(R.Side).Clips.FindRef(ClipRole).Get())ClipLength=Clip->GetPlayLength();}
@@ -87,23 +93,42 @@ void AColdSteelPlayerState::ServerPistolReload_Implementation(uint32 Serial,cons
     const float Modified=float(ColdSteelWeaponStats::Reload(Gun,ShadowModel,R.Empty?Stats.EmptyReload:Stats.Reload));
     const float Base=R.Loader&&(!R.DualExecutor||Gun->Definition==TEXT("ue_rsh12"))?3.85f:
         float(R.Empty?Definition->Base.EmptyReload:Definition->Base.Reload);
-    if(R.DualExecutor && Family && !FamilyOneArm)SourceLength=ClipLength;
-    if(X13)SourceLength=ClipLength=G18WeaponAssets::SourceLength(R.Empty,Parts.FindRef(TEXT("magazine")));
-    const float SourceRate=FMath::Max(.01f,X13||(R.DualExecutor&&Family)?ClipLength:Base)/FMath::Max(.05f,Modified*(DualClock?DualPistolReload::TimeScale:1.f))*SourceLength/FMath::Max(.01f,ClipLength);
-    const auto Stages=X13?G18WeaponAssets::Contacts(R.Empty,SourceLength).Stages:FamilyOneArm?WeaponReloadStages::OneArmPistol(R.Empty):
+    const bool bMW19SingleRev=MW19Pair && R.Revolver && !R.Loader;
+    if(MW19Pair)
+        SourceLength=ClipLength=R.Revolver
+            ?DualAkimboMW19Assets::RevolverReloadSourceLength(R.Loader,ClipCount)
+            :DualAkimboMW19Assets::ReloadSourceLength(R.Empty);
+    else
+    {
+        if(R.DualExecutor && Family && !FamilyOneArm)SourceLength=ClipLength;
+        if(X13)SourceLength=ClipLength=G18WeaponAssets::SourceLength(R.Empty,Parts.FindRef(TEXT("magazine")));
+    }
+    const float SourceRate=FMath::Max(.01f,((MW19Pair && !bMW19SingleRev)||X13||(R.DualExecutor&&Family))?ClipLength:Base)/FMath::Max(.05f,Modified*(DualClock?DualPistolReload::TimeScale:1.f))*SourceLength/FMath::Max(.01f,ClipLength);
+    const auto Stages=MW19Pair
+        ?(R.Revolver?DualAkimboMW19Assets::RevolverReloadStages(R.Side,R.Loader,ClipCount)
+            :DualAkimboMW19Assets::ReloadStages(R.Side,R.Empty))
+        :bSingleSpeedCOD?FWeaponReloadStages{DanWesson715WeaponAssets::SpeedCODSeat,DanWesson715WeaponAssets::SpeedCODCycleBegin,DanWesson715WeaponAssets::SpeedCODClose}
+        :bSingleRoundCOD?FWeaponReloadStages{DanWesson715WeaponAssets::SingleCODSeatTime(ClipCount,0,R.Empty),DanWesson715WeaponAssets::SingleCODCycleBegin(ClipCount,R.Empty),DanWesson715WeaponAssets::SingleCODCloseLock(ClipCount,R.Empty)}
+        :X13?G18WeaponAssets::Contacts(R.Empty,SourceLength).Stages:FamilyOneArm?WeaponReloadStages::OneArmPistol(R.Empty):
         WeaponReloadStages::ForWeapon(Gun->Definition,R.Empty,false,R.Revolver&&!R.Loader,ClipCount);
-    const auto Linear=[&](float Source){return (DualClock||FamilyOneArm)?DualPistolReloadTiming::LinearSourceTime(Source,R.Revolver,R.Loader):Source;};
+    const auto Linear=[&](float Source){return (!MW19Pair && (DualClock||FamilyOneArm))?DualPistolReloadTiming::LinearSourceTime(Source,R.Revolver,R.Loader):Source;};
     const float LinearStart=R.CycleOnly?Linear(Stages.CycleBegin):0.f;
     const auto Seconds=[&](float Source){return FMath::Max(0.f,(Linear(Source)-LinearStart)/SourceRate);};
     R.Duration=Seconds(SourceLength);R.ReadyAt=Seconds(Stages.Ready);
     using namespace DanWesson715WeaponAssets;
-    const float EjectSource=R.Loader?Eject/NormalReload*3.85f:
-        R.Empty?(Gun->Definition==TEXT("ue_rsh12")&&R.DualExecutor?Eject:EmptyCaseClear):R.DualExecutor?Open+.06f:Open;
+    const float EjectSource=(MW19Pair && R.Revolver)
+        ?DualAkimboMW19Assets::RevolverEjectSource(R.Side)
+        :(bSingleSpeedCOD?SpeedCODEject:bSingleRoundCOD?SingleCODCaseRelease(R.Empty):R.Loader?Eject/NormalReload*3.85f:
+            R.Empty?(Gun->Definition==TEXT("ue_rsh12")&&R.DualExecutor?Eject:EmptyCaseClear):R.DualExecutor?Open+.06f:Open);
     R.EjectAt=Seconds(EjectSource);R.Cleared=R.CycleOnly||R.Switching||!R.Revolver;
     if(!R.CycleOnly)
     {
-        if(R.Revolver&&!R.Loader)for(int32 I=0;I<R.Count;++I)R.Seats.Add(Seconds(SingleSeatTime(I,R.Empty)));
-        else R.Seats.Add(Seconds(R.Loader?Seat/NormalReload*3.85f:Stages.Insert));
+        if(R.Revolver&&!R.Loader)
+            for(int32 I=0;I<R.Count;++I)
+                R.Seats.Add(Seconds(MW19Pair?DualAkimboMW19Assets::RevolverSingleSeatSource(R.Side,I)
+                    :bSingleRoundCOD?SingleCODSeatTime(ClipCount,I,R.Empty):SingleSeatTime(I,R.Empty)));
+        else
+            R.Seats.Add(Seconds((MW19Pair && R.Revolver)?DualAkimboMW19Assets::RevolverSpeedSeatSource:(bSingleSpeedCOD?SpeedCODSeat:R.Loader?Seat/NormalReload*3.85f:Stages.Insert)));
     }
     R.Started=GetWorld()->GetTimeSeconds();R.Active=true;
     if(FParse::Param(FCommandLine::Get(),TEXT("PistolAmmoWire")))UE_LOG(LogTemp,Display,TEXT("PISTOL_AMMO_SERVER_BEGIN id=%s serial=%u side=%d cycle=%d count=%d duration=%f"),*Instance,Serial,R.Side,R.CycleOnly,R.Count,R.Duration);

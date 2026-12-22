@@ -742,7 +742,9 @@ void AFPSGAMECharacter::UpdateDrumDropVisual()
     {
         HideKnockoutDrum();
         const float Source=IsReloading()?ReloadSourceTime(WeaponStateElapsed):0.f;
-        const bool Parked=IsReloading()&&Source>=M249SideMagazine::HiddenBegin&&Source<M249SideMagazine::HiddenEnd;
+        const float HideBegin=bPendingEmptyReload?M249SideMagazine::EmptyHiddenBegin:M249SideMagazine::HiddenBegin;
+        const float HideEnd=bPendingEmptyReload?M249SideMagazine::EmptyHiddenEnd:M249SideMagazine::HiddenEnd;
+        const bool Parked=IsReloading()&&Source>=HideBegin&&Source<HideEnd;
         LargeDrum->SetVisibility(bInventoryWeaponReady&&AKMViewmodel->IsVisible()&&!Parked);
         bDrumReleasedDuringReload=bDrumMagazineHidden=false;
         return;

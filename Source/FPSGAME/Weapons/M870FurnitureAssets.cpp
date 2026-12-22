@@ -55,7 +55,8 @@ UStaticMeshComponent* Part(AActor* Owner,USkeletalMeshComponent* Host,UStaticMes
     {
         Existing=NewObject<UStaticMeshComponent>(Owner);Owner->AddInstanceComponent(Existing);
         Existing->SetupAttachment(Host,Bone);Existing->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        Existing->SetCastShadow(false);Existing->bReceivesDecals=false;Existing->RegisterComponent();
+        Existing->SetCastShadow(false);Existing->bReceivesDecals=false;
+        Existing->SetVisibleInRayTracing(false);Existing->bAffectDistanceFieldLighting=false;Existing->RegisterComponent();
     }
     Existing->AttachToComponent(Host,FAttachmentTransformRules::KeepRelativeTransform,Bone);
     Existing->SetOnlyOwnerSee(Host->bOnlyOwnerSee);Existing->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);

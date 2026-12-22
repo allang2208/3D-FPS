@@ -1,6 +1,7 @@
 #include "../FPSGAMECharacter.h"
 #include "Super90SpeedloaderAssets.h"
 #include "Super90WeaponAssets.h"
+#include "M870MW19Assets.h"
 #include "TubeShotgunAssets.h"
 #include "Super90LoaderAudioReference.h"
 #include "Animation/AnimSequence.h"
@@ -46,9 +47,10 @@ void AFPSGAMECharacter::InitializeSuper90Speedloader()
         Super90LoaderEmpty[Count]=LoadObject<UAnimSequence>(nullptr,*Animation(Count,true,M870));
     }
     Super90LoaderPropMesh=LoadObject<USkeletalMesh>(nullptr,Props);
-    // Load once with the equipped weapon, never at a mechanical contact/tick.
-    for(const auto& Cue:Super90LoaderAudioReference::Cues)
-        Super90LoaderSounds.Add(LoadObject<USoundBase>(nullptr,Cue.Asset));
+    // Load once with the equipped weapon, never at a mechanical contact/tick (skip 1P WAVs on Dedicated Server).
+    if(!IsRunningDedicatedServer() && GetNetMode()!=NM_DedicatedServer)
+        for(const auto& Cue:Super90LoaderAudioReference::Cues)
+            Super90LoaderSounds.Add(LoadObject<USoundBase>(nullptr,Cue.Asset));
 }
 
 void AFPSGAMECharacter::SetSuper90Speedloader(bool bEnabled)
@@ -70,6 +72,7 @@ void AFPSGAMECharacter::SetSuper90Speedloader(bool bEnabled)
         AddInstanceComponent(Super90LoaderGuide);Super90LoaderGuide->SetupAttachment(AKMViewmodel,TEXT("WPN_root"));
         Super90LoaderGuide->SetCollisionEnabled(ECollisionEnabled::NoCollision);Super90LoaderGuide->SetCastShadow(false);
         Super90LoaderGuide->bReceivesDecals=false;
+        Super90LoaderGuide->SetVisibleInRayTracing(false);Super90LoaderGuide->bAffectDistanceFieldLighting=false;
         Super90LoaderGuide->SetOnlyOwnerSee(AKMViewmodel->bOnlyOwnerSee);
         Super90LoaderGuide->SetFirstPersonPrimitiveType(AKMViewmodel->FirstPersonPrimitiveType);
         Super90LoaderGuide->RegisterComponent();
@@ -89,6 +92,7 @@ void AFPSGAMECharacter::SetSuper90Speedloader(bool bEnabled)
         Super90LoaderProps->SetSkeletalMeshAsset(Super90LoaderPropMesh);
         Super90LoaderProps->SetCollisionEnabled(ECollisionEnabled::NoCollision);Super90LoaderProps->SetCastShadow(false);
         Super90LoaderProps->bReceivesDecals=false;Super90LoaderProps->SetOnlyOwnerSee(true);
+        Super90LoaderProps->SetVisibleInRayTracing(false);Super90LoaderProps->bAffectDistanceFieldLighting=false;
         Super90LoaderProps->SetFirstPersonPrimitiveType(AKMViewmodel->FirstPersonPrimitiveType);
         // Like the modular arms, these rigid props follow the viewmodel pose.
         // Their imported bind bounds describe a parked tube, not its reload
@@ -102,16 +106,18 @@ void AFPSGAMECharacter::SetSuper90Speedloader(bool bEnabled)
 void AFPSGAMECharacter::UpdateSuper90SpeedloaderVisual()
 {
     if(!IsTubeShotgunWeapon())return;
+    const bool bM870=IsM870Weapon();
     const float Time=Super90ReloadSourceTime(WeaponStateElapsed);
+    const float TailStart=bM870?M870MW19Assets::TailBegin:Super90WeaponAssets::TailBegin;
     // Native feed clips need the cartridge; idle and loader clips retain its
     // off-screen parking pose. Keep it hidden while blending out of idle too.
     const bool bNativeFeed=IsReloading()&&!bSuper90SpeedReload&&Super90ReloadCount>0
-        &&WeaponStateElapsed>=ActionBlendIn&&Time<Super90WeaponAssets::TailBegin;
+        &&WeaponStateElapsed>=ActionBlendIn&&Time<TailStart;
     Super90WeaponAssets::SetLooseShellVisible(AKMViewmodel,bNativeFeed);
     if(!Super90LoaderProps)return;
     const bool Show=bSuper90SpeedReload&&Super90ReloadCount>0&&IsReloading()&&AKMViewmodel->IsVisible()
-        &&Time>=Super90SpeedloaderAssets::PropsVisibleBegin
-        &&Time<Super90SpeedloaderAssets::PropsVisibleEnd(Super90ReloadCount);
+        &&Time>=Super90SpeedloaderAssets::PropsVisibleBeginFor(bM870)
+        &&Time<Super90SpeedloaderAssets::PropsVisibleEnd(Super90ReloadCount,bM870);
     if(Super90LoaderProps->IsVisible()!=Show)Super90LoaderProps->SetVisibility(Show);
 }
 
@@ -124,7 +130,57 @@ void AFPSGAMECharacter::ClearSuper90SpeedloaderAction()
 
 void AFPSGAMECharacter::SetSuper90LoaderCues()
 {
-    MechanicalCueTimes.Reset();MechanicalCueSounds.Reset();
+    MechanicalCueTimes.Reset();MechanicalCueSounds.Reset();MechanicalCueGains.Reset();
+    const bool M870=IsM870Weapon();
+    const float Ready=Super90SpeedloaderAssets::Release(Super90ReloadCount,M870);
+    if(M870)
+    {
+        using namespace M870MW19Assets;
+        auto AddMW19=[this](float At,const TCHAR* Key,float Gain)
+        {
+            MechanicalCueTimes.Add(At);
+            MechanicalCueSounds.Add(GetCachedMechanicalSound(SoundPath(Key)));
+            MechanicalCueGains.Add(Gain);
+        };
+        auto AddLoader=[this](float At,int32 Idx,float Gain)
+        {
+            MechanicalCueTimes.Add(At);
+            MechanicalCueSounds.Add(Super90LoaderSounds.IsValidIndex(Idx)?Super90LoaderSounds[Idx].Get():nullptr);
+            MechanicalCueGains.Add(Gain);
+        };
+        if(Super90ReloadCount==0)
+        {
+            AddMW19(CyclePull,TEXT("rechamber_pull_a"),1.00f);
+            AddMW19(CyclePush,TEXT("rechamber_push_a"),1.00f);
+        }
+        else
+        {
+            AddMW19(0.000f,TEXT("reload_start_twist"),0.90f);
+            AddLoader(LoaderDrawCue,0,0.94f);
+            AddLoader(LoaderDockCue,1,0.96f);
+            AddLoader(LoaderDriveCue,2,0.96f);
+            AddLoader(LoaderSeatCue,3,1.00f);
+            AddLoader(LoaderDetachCue,4,0.92f);
+            if(bPendingEmptyReload)
+            {
+                AddMW19(LoaderTurnoverCue,TEXT("reload_empty_twist"),0.90f);
+                AddMW19(LoaderEmptyPullCue,TEXT("rechamber_pull_a"),1.00f);
+                AddMW19(LoaderEmptyPushCue,TEXT("rechamber_push_a"),1.00f);
+                AddMW19(LoaderEmptyEndCue,TEXT("reload_empty_end"),0.92f);
+            }
+            else
+            {
+                AddMW19(LoaderTurnoverCue,TEXT("reload_end_turnover"),0.90f);
+                AddMW19(LoaderTacShoulderCue,TEXT("reload_end_shoulder"),0.90f);
+            }
+        }
+        ReloadStages={Super90ReloadTail,LoaderLastContact,Ready};
+        NextMechanicalCue=0;
+        const float SourceTime=Super90ReloadSourceTime(WeaponStateElapsed);
+        while(NextMechanicalCue<MechanicalCueTimes.Num()&&MechanicalCueTimes[NextMechanicalCue]<SourceTime)
+            ++NextMechanicalCue;
+        return;
+    }
     int32 Index=0;
     for(const auto& Cue:Super90LoaderAudioReference::Cues)
     {
@@ -137,16 +193,7 @@ void AFPSGAMECharacter::SetSuper90LoaderCues()
         }
         ++Index;
     }
-    const bool M870=IsM870Weapon();
-    const float Ready=Super90SpeedloaderAssets::Release(Super90ReloadCount,M870);
-    if(bPendingEmptyReload&&M870)
-    {
-        // Pump pull and forward stroke of the appended (or standalone) cycle.
-        const float Start=Super90ReloadCount>0?M870LoaderTiming::CycleStart:0.f;
-        MechanicalCueTimes.Append({Start+.12f,Start+M870WeaponAssets::PumpPush});
-        MechanicalCueSounds.Append({ChargePullSound,ChargeReleaseSound});
-    }
-    else if(bPendingEmptyReload)
+    if(bPendingEmptyReload)
     {
         MechanicalCueTimes.Add(Ready);
         MechanicalCueSounds.Add(ChargeReleaseSound);

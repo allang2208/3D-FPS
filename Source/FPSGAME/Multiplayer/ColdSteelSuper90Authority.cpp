@@ -6,6 +6,7 @@
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "../Weapons/FPSBallisticsComponent.h"
 #include "../Weapons/Super90WeaponAssets.h"
+#include "../Weapons/M870MW19Assets.h"
 #include "../Weapons/TubeShotgunAssets.h"
 #include "../Weapons/Super90SpeedloaderAssets.h"
 #include "../Weapons/Super90Spread.h"
@@ -145,8 +146,6 @@ void AColdSteelPlayerState::ServerSuper90Shot_Implementation(uint32 Sequence,con
     const FVector Start=Blocked?FVector(Eye):FVector(Muzzle);
     const float TravelRange=Blocked?FMath::Min(Range,float(FVector::Distance(Eye,Obstruction.ImpactPoint))+1.f):Range;
     TArray<FVector_NetQuantizeNormal> Directions;Directions.Reserve(Pellets);
-    // 服务端这一发的全部弹丸共用一个暴击样本（与客户端开火同口径）。
-    Pawn->ShotCriticalRoll=FMath::FRand();
     for(int32 P=0;P<Pellets;++P)
     {
         const FVector Ray=Duckbill?Super90Spread::HorizontalFan(Center,PelletCone,P,Pellets,Random.FRand()):
@@ -158,7 +157,7 @@ void AColdSteelPlayerState::ServerSuper90Shot_Implementation(uint32 Sequence,con
         const FVector Flight=(AimPoint-Start).GetSafeNormal();Directions.Add(Flight);
         // The server owns every projectile and its per-target penetration ledger.
         // Captured item/skill/ammo data remain valid after a subsequent switch.
-        Pawn->Ballistics->Launch(Start,Flight,Speed,TravelRange,Damage,WorldFX,nullptr,EffectiveRange,&FiredWeapon,Pawn->ConvergenceParams.Enabled);
+        Pawn->Ballistics->Launch(Start,Flight,Speed,TravelRange,Damage,WorldFX,nullptr,EffectiveRange,&FiredWeapon,Pawn->ConvergenceParams.Enabled,false,Sequence);
     }
     auto State=ShadowModel->Snapshot();
     if(auto* Item=State.Items.FindByPredicate([&](const auto& I){return I.InstanceId==Weapon;}))
@@ -209,13 +208,17 @@ void AColdSteelPlayerState::ServerSuper90Reload_Implementation(uint32 Sequence,c
     }
     else if(R.CycleOnly)Clip=Pawn->Super90LoaderEmpty.IsValidIndex(0)?Pawn->Super90LoaderEmpty[0].Get():nullptr;
     if(!Clip){SendSuper90Ammo(true);return;}
+    const bool bM870=Pawn->IsM870Weapon();
+    const float SingleRef=bM870?M870MW19Assets::SingleReload:SingleReload;
+    const float FullRef=bM870?M870MW19Assets::FullReload:FullReload;
+    const float TailStart=bM870?M870MW19Assets::TailBegin:TailBegin;
     R.Length=Clip->GetPlayLength();
-    R.Rate=R.Empty?FullReload/FMath::Max(.01f,Pawn->EmptyReloadDuration):SingleReload/FMath::Max(.01f,Pawn->ReloadDuration);
-    if(R.Loader)R.Rate=R.Empty?Super90SpeedloaderAssets::EmptyPacedReferenceFor(Pawn->IsM870Weapon())/FMath::Max(.01f,Pawn->EmptyReloadDuration):
-        Super90SpeedloaderAssets::NormalPacedReference/FMath::Max(.01f,Pawn->ReloadDuration);
-    R.Tail=TailForCount(R.Count);
-    R.Duration=(R.Tail+R.Length-TailBegin)/R.Rate;
-    if(R.Loader||R.CycleOnly)R.Duration=(R.Length+(R.Loader&&R.Count>0?Super90LoaderPushTiming::ExtraDuration:0.f))/R.Rate;
+    R.Rate=R.Empty?FullRef/FMath::Max(.01f,Pawn->EmptyReloadDuration):SingleRef/FMath::Max(.01f,Pawn->ReloadDuration);
+    if(R.Loader)R.Rate=R.Empty?Super90SpeedloaderAssets::EmptyPacedReferenceFor(bM870)/FMath::Max(.01f,Pawn->EmptyReloadDuration):
+        Super90SpeedloaderAssets::NormalPacedReferenceFor(bM870)/FMath::Max(.01f,Pawn->ReloadDuration);
+    R.Tail=bM870?M870MW19Assets::TailForCount(R.Count):TailForCount(R.Count);
+    R.Duration=(R.Tail+R.Length-TailStart)/R.Rate;
+    if(R.Loader||R.CycleOnly)R.Duration=(R.Length+(R.Loader&&R.Count>0&&!bM870?Super90LoaderPushTiming::ExtraDuration:0.f))/R.Rate;
     R.Active=true;Super90Reload=R;SendSuper90Ammo();
 }
 
@@ -251,16 +254,21 @@ void AColdSteelPlayerState::TickSuper90Authority(float Delta)
     if(!Pawn||R.Pawn.Get()!=Pawn||!Gun||Pawn->ActiveInventoryWeapon!=R.Weapon||(Health&&Health->IsDead())||Pawn->IsTraversing()||Pawn->IsCastBlockingLeftHandAction())
     {FinishSuper90AuthorityReload();return;}
     using namespace Super90WeaponAssets;
+    const bool bM870=Pawn->IsM870Weapon();
+    const float InsertAt=bM870?M870MW19Assets::Insert:Insert;
+    const float StepLen=bM870?M870MW19Assets::LoopStep:LoopStep;
+    const float TailStart=bM870?M870MW19Assets::TailBegin:TailBegin;
+    auto CalcTail=[bM870](int32 C){return bM870?M870MW19Assets::TailForCount(C):TailForCount(C);};
     const float Time=float(GetWorld()->GetTimeSeconds()-R.Started)*R.Rate;
     if(R.StopRequested&&!R.Loader&&R.Count>0)
     {
-        const int32 Stop=FMath::Clamp(R.Committed+(Time>TailForCount(R.Committed)+1.e-6f?1:0),1,R.Count);
-        if(Stop<R.Count){R.Count=Stop;R.Tail=TailForCount(Stop);R.Duration=(R.Tail+R.Length-TailBegin)/R.Rate;SendSuper90Ammo();}
+        const int32 Stop=FMath::Clamp(R.Committed+(Time>CalcTail(R.Committed)+1.e-6f?1:0),1,R.Count);
+        if(Stop<R.Count){R.Count=Stop;R.Tail=CalcTail(Stop);R.Duration=(R.Tail+R.Length-TailStart)/R.Rate;SendSuper90Ammo();}
     }
-    const float Source=R.Loader?(R.Count?Super90LoaderPushTiming::SourceTime(Time):Time):
-        R.CycleOnly?Time:FeedClipTime(Time,R.Tail,R.Length);
-    const bool LoaderContact=R.Loader&&R.Count>0&&R.Committed==0&&Source+1.e-6f>=Super90SpeedloaderAssets::LastContact(R.Count);
-    while(R.Committed<R.Count&&(LoaderContact||(!R.Loader&&Time+1.e-6f>=Insert+R.Committed*LoopStep)))
+    const float Source=R.Loader?((R.Count&&!bM870)?Super90LoaderPushTiming::SourceTime(Time):Time):
+        R.CycleOnly?Time:(bM870?M870MW19Assets::FeedClipTime(Time,R.Tail,R.Length):FeedClipTime(Time,R.Tail,R.Length));
+    const bool LoaderContact=R.Loader&&R.Count>0&&R.Committed==0&&Source+1.e-6f>=Super90SpeedloaderAssets::LastContact(R.Count,bM870);
+    while(R.Committed<R.Count&&(LoaderContact||(!R.Loader&&Time+1.e-6f>=InsertAt+R.Committed*StepLen)))
     {
         const auto Before=ShadowModel->Snapshot();
         const int32 Want=R.Loader?R.Count:1;
@@ -275,7 +283,7 @@ void AColdSteelPlayerState::TickSuper90Authority(float Delta)
         R.Committed+=Loaded;RecordSuper90PouchChange(Before,ShadowModel->Snapshot());SendSuper90Ammo();
         if(R.Loader)break;
     }
-    const float Ready=R.Loader?Super90SpeedloaderAssets::Release(R.Count,Pawn->IsM870Weapon()):Pawn->IsM870Weapon()?(R.CycleOnly?M870WeaponAssets::PumpClosed:M870WeaponAssets::ReloadClosed):(R.CycleOnly?CycleBoltReady:BoltRelease);
+    const float Ready=R.Loader?Super90SpeedloaderAssets::Release(R.Count,bM870):bM870?(R.CycleOnly?M870MW19Assets::CycleClosed:M870MW19Assets::ReloadClosed):(R.CycleOnly?CycleBoltReady:BoltRelease);
     if(R.Empty&&Source+1.e-6f>=Ready)
     {
         const auto* Current=ShadowModel->FindItem(R.Weapon);

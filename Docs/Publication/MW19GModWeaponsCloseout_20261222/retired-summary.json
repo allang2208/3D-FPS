@@ -1,0 +1,65 @@
+{
+  "batch": "MW19GModWeaponsCloseout_20261222",
+  "time": "2026-12-22T17:10:34.976357+08:00",
+  "trash_roots": {
+    "D": "D:/FPS3D/FPSGAME/trash/MW19GModWeaponsCloseout_20261222",
+    "F": "F:/FPSGAMEData/trash/MW19GModWeaponsCloseout_20261222"
+  },
+  "full_manifest_local": "F:/FPSGAMEData/ArtProduction/MW19GModWeaponsCloseout_20261222/retired.json",
+  "full_manifest_sha256": "71d52322b87ee3b087f9277aaedaa310854c569f0d93d217e3445f63fa61c086",
+  "space_released_bytes": 0,
+  "total_moved_files": 9124,
+  "total_moved_bytes": 8852342335,
+  "total_moved_mib": 8442.25,
+  "by_drive": {
+    "D": {
+      "count": 8156,
+      "bytes": 7097504552,
+      "mib": 6768.71
+    },
+    "F": {
+      "count": 968,
+      "bytes": 1754837783,
+      "mib": 1673.54
+    }
+  },
+  "by_category": {
+    "build_log": {
+      "count": 1,
+      "bytes": 751865,
+      "mib": 0.72
+    },
+    "one_off_tool_script": {
+      "count": 32,
+      "bytes": 316408,
+      "mib": 0.3
+    },
+    "pycache": {
+      "count": 46,
+      "bytes": 1637816,
+      "mib": 1.56
+    },
+    "retired_stage_host": {
+      "count": 783,
+      "bytes": 878463180,
+      "mib": 837.77
+    },
+    "review_media": {
+      "count": 166,
+      "bytes": 534453362,
+      "mib": 509.69
+    },
+    "superseded_stage": {
+      "count": 18,
+      "bytes": 341169376,
+      "mib": 325.36
+    },
+    "work_scratch": {
+      "count": 8078,
+      "bytes": 7095550328,
+      "mib": 6766.84
+    }
+  },
+  "preserved_before_retire_count": 10,
+  "skipped_count": 0
+}

@@ -1,6 +1,8 @@
 #include "WeaponReloadStages.h"
 #include "M4A1MW19Assets.h"
 #include "AKMMW19Assets.h"
+#include "PKMMW19Assets.h"
+#include "M249MW19Assets.h"
 #include "DesertEagleAssets.h"
 #include "NightjarAssets.h"
 #include "G18WeaponAssets.h"
@@ -85,12 +87,13 @@ FWeaponReloadStages WeaponReloadStages::ForWeapon(const FString& Definition, boo
         return {118.f/60.f, 118.f/60.f, 118.f/60.f};
     }
     if (Definition==M249WeaponAssets::Definition)
-        return {PKMLowpolyWeaponAssets::ReloadEventTime(4.35f,Empty),
-            PKMLowpolyWeaponAssets::ReloadEventTime(5.1f,Empty), Empty?M249ReloadTiming::ChargeClosed:5.72f};
+        return Empty
+            ? FWeaponReloadStages{M249MW19Assets::ReloadEmptyInsert, M249MW19Assets::ReloadEmptyCycleBegin, M249MW19Assets::ReloadEmptyReady}
+            : FWeaponReloadStages{M249MW19Assets::ReloadInsert, M249MW19Assets::ReloadCycleBegin, M249MW19Assets::ReloadReady};
     if (Definition == TEXT("ue_pkm_lowpoly"))
-        return {PKMLowpolyWeaponAssets::ReloadEventTime(4.35f,Empty),
-            PKMLowpolyWeaponAssets::ReloadEventTime(5.1f,Empty),
-            PKMLowpolyWeaponAssets::ReloadEventTime(Empty ? 6.45f : 5.72f,Empty)};
+        return Empty
+            ? FWeaponReloadStages{PKMMW19Assets::ReloadEmptyInsert, PKMMW19Assets::ReloadEmptyCycleBegin, PKMMW19Assets::ReloadEmptyReady}
+            : FWeaponReloadStages{PKMMW19Assets::ReloadInsert, PKMMW19Assets::ReloadCycleBegin, PKMMW19Assets::ReloadReady};
     const bool bM4OrHK416 = Definition == TEXT("ue_m4a1") || Definition == TEXT("ue_hk416");
     return {Empty ? 54.f/60.f : 76.f/60.f, 88.f/60.f,
         Empty ? (Drum ? 116.f/60.f : (bM4OrHK416 ? 116.f/60.f : 130.f/60.f)) : 76.f/60.f};

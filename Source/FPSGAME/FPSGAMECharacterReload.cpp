@@ -69,12 +69,25 @@ void AFPSGAMECharacter::InitializeReloadStages(bool CycleOnly)
     }
     ReloadStages=WeaponReloadStages::ForWeapon(ActiveInventoryWeaponDefinition,bPendingEmptyReload,
         bDrumInstalled,bRevolverSingleReload,RevolverReloadCount);
+    if(bUseDanWesson715)
+    {
+        using namespace DanWesson715WeaponAssets;
+        if(!bRevolverSingleReload)
+            ReloadStages={SpeedCODSeat,SpeedCODCycleBegin,SpeedCODClose};
+        else
+            ReloadStages={
+                SingleCODSeatTime(RevolverReloadCount,0,bPendingEmptyReload),
+                SingleCODCycleBegin(RevolverReloadCount,bPendingEmptyReload),
+                SingleCODCloseLock(RevolverReloadCount,bPendingEmptyReload)};
+    }
     if(IsG18Weapon() && ActiveActionAnimation)
         ReloadStages=G18WeaponAssets::Contacts(bPendingEmptyReload,ActiveActionAnimation->GetPlayLength()).Stages;
     if(HasLMG201ClothBox())ReloadStages={LMG201WeaponAssets::ClothEventTime(LMG201WeaponAssets::ClothBoxSeat,bPendingEmptyReload),
         LMG201WeaponAssets::ClothEventTime(LMG201WeaponAssets::ClothBoxSeat,bPendingEmptyReload),
         LMG201WeaponAssets::ClothEventTime(LMG201WeaponAssets::ClothCoverClose,bPendingEmptyReload)};
-    if(HasM249SideMagazine())ReloadStages={M249SideMagazine::Insert,M249SideMagazine::CycleBegin,bPendingEmptyReload?M249SideMagazine::ChargeClosed:M249SideMagazine::Seat};
+    if(HasM249SideMagazine())ReloadStages=bPendingEmptyReload
+        ? FWeaponReloadStages{M249SideMagazine::EmptyInsert,M249SideMagazine::CycleBegin,M249SideMagazine::ChargeClosed}
+        : FWeaponReloadStages{M249SideMagazine::Insert,M249SideMagazine::Insert,M249SideMagazine::Insert};
     bReloadCycleOnly=CycleOnly;
     bReloadAmmoCommitted=CycleOnly;
     ReloadResumeElapsed=0.f;
@@ -132,7 +145,7 @@ bool AFPSGAMECharacter::AdvanceReloadStages()
     if(GetNetMode()==NM_Client && (!AmmoPS || IsPistolWeapon() || AmmoPS->UsesMagazineAuthority(ActiveInventoryWeapon)))
     {
         if(bUseDanWesson715&&bRevolverSingleReload)
-            while(RevolverReloadCommitted<RevolverReloadCount&&Source+1.e-6f>=DanWesson715WeaponAssets::SingleSeatTime(RevolverReloadCommitted,bPendingEmptyReload))
+            while(RevolverReloadCommitted<RevolverReloadCount&&Source+1.e-6f>=DanWesson715WeaponAssets::SingleCODSeatTime(RevolverReloadCount,RevolverReloadCommitted,bPendingEmptyReload))
             {++RevolverReloadCommitted;bReloadAmmoCommitted=true;PendingAmmoType.Reset();PendingAmmoWeapon.Reset();}
         else if(Source+1.e-6f>=ReloadStages.Insert)
         {bReloadAmmoCommitted=true;PendingAmmoType.Reset();PendingAmmoWeapon.Reset();}
@@ -142,8 +155,9 @@ bool AFPSGAMECharacter::AdvanceReloadStages()
     {
         if(!bRevolverCasesCleared && PendingAmmoType.IsEmpty())
         {
-            const float Scale=bRevolverSingleReload?1.f:DanWesson715WeaponAssets::EmptyReload/DanWesson715WeaponAssets::NormalReload;
-            const float At=bPendingEmptyReload?DanWesson715WeaponAssets::EmptyCaseClear*Scale:DanWesson715WeaponAssets::Open;
+            const float At = !bRevolverSingleReload
+                ? DanWesson715WeaponAssets::SpeedCODCaseClear
+                : DanWesson715WeaponAssets::SingleCODCaseRelease(bPendingEmptyReload);
             if(Source+1.e-6f>=At)
             {
                 if(!Profile->ClearRevolverSpentCases(!bRevolverSingleReload)){InterruptReload();return false;}
@@ -152,7 +166,7 @@ bool AFPSGAMECharacter::AdvanceReloadStages()
         }
         if(bRevolverSingleReload)
         {
-            while(RevolverReloadCommitted<RevolverReloadCount && Source+1.e-6f>=DanWesson715WeaponAssets::SingleSeatTime(RevolverReloadCommitted,bPendingEmptyReload))
+            while(RevolverReloadCommitted<RevolverReloadCount && Source+1.e-6f>=DanWesson715WeaponAssets::SingleCODSeatTime(RevolverReloadCount,RevolverReloadCommitted,bPendingEmptyReload))
             {
                 const bool Last=RevolverReloadCommitted+1==RevolverReloadCount;
                 const bool Switching=!PendingAmmoType.IsEmpty();
@@ -170,7 +184,7 @@ bool AFPSGAMECharacter::AdvanceReloadStages()
     if(!bReloadAmmoCommitted && !(bUseDanWesson715 && bRevolverSingleReload) && Source+1.e-6f>=ReloadStages.Insert)
     {
         const int32 PendingCycle=HasLMG201ClothBox()?2:bPendingEmptyReload || bUseDanWesson715 ? 1
-            : (ActiveInventoryWeaponDefinition==TEXT("ue_pkm_lowpoly") || ActiveInventoryWeaponDefinition==TEXT("ue_m249")) ? 2 : 0;
+            : (ActiveInventoryWeaponDefinition==TEXT("ue_pkm_lowpoly") || (ActiveInventoryWeaponDefinition==TEXT("ue_m249") && !HasM249SideMagazine())) ? 2 : 0;
         const bool Inserted=!PendingAmmoType.IsEmpty()
             ? Profile->CommitAmmoSwitch(PendingAmmoWeapon,PendingAmmoType,MagazineCapacity,PendingCycle)
             : Profile->ConsumeAmmo(MagazineCapacity-MagazineAmmo,true,false,PendingCycle)>0;

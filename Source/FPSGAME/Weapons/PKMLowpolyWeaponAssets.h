@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "M249WeaponAssets.h"
+#include "M249MW19Assets.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -42,6 +43,13 @@ inline float ReloadEventTime(float OriginalSeconds, bool Empty)
 {
     return OriginalSeconds - (Empty && OriginalSeconds >= 2.3f ? .9f : 0.f);
 }
+// PKM hybrid MW19 reload prepends 1.000s (60f) of start charging-handle pull+push
+// ahead of the preserved existing reload body; M249 remains unshifted (+0.0s).
+inline constexpr float PKMHybridReloadShift = 1.0f;
+inline float PKMReloadEventTime(float OriginalSeconds, bool Empty)
+{
+    return PKMHybridReloadShift + ReloadEventTime(OriginalSeconds, Empty);
+}
 inline UStaticMeshComponent* FindBipod(AActor* Owner)
 {
     if (!Owner) return nullptr;
@@ -63,15 +71,18 @@ inline void SetSections(USkeletalMeshComponent* Mesh, bool Reloading, bool Empty
     const auto* Asset=Mesh->GetSkeletalMeshAsset();
     const auto* Render=Asset->GetResourceForRendering();
     if (!Render) return;
+    const bool bM249 = M249WeaponAssets::Matches(Mesh);
+    const float Shift = Matches(Mesh) ? PKMHybridReloadShift : 0.f;
+    const float M249Swap = Empty ? M249MW19Assets::BoxReloadEmptySwap : M249MW19Assets::BoxReloadSwap;
     for (int32 L=0; L<Render->LODRenderData.Num(); ++L)
         for (int32 S=0; S<Render->LODRenderData[L].RenderSections.Num(); ++S)
         {
             const int32 M=Render->LODRenderData[L].RenderSections[S].MaterialIndex;
             const FString Name=Asset->GetMaterials()[M].MaterialSlotName.ToString();
             bool Visible=true;
-            if (Name.Contains(TEXT("__New"))) Visible=Reloading && SourceTime>=ReloadEventTime(3.55f,Empty);
-            else if (Name.Contains(TEXT("__OldBox"))) Visible=!Reloading || SourceTime<ReloadEventTime(3.2f,Empty);
-            else if (Name.Contains(TEXT("__OldBelt"))) Visible=Rounds>0 && (!Reloading || (!Empty && SourceTime<ReloadEventTime(3.2f,Empty)));
+            if (Name.Contains(TEXT("__New"))) Visible=Reloading && SourceTime>=(bM249 ? M249Swap : Shift+ReloadEventTime(3.55f,Empty));
+            else if (Name.Contains(TEXT("__OldBox"))) Visible=!Reloading || SourceTime<(bM249 ? M249Swap : Shift+ReloadEventTime(3.2f,Empty));
+            else if (Name.Contains(TEXT("__OldBelt"))) Visible=Rounds>0 && (!Reloading || (!Empty && SourceTime<(bM249 ? M249Swap : Shift+ReloadEventTime(3.2f,Empty))));
             else continue;
             Visible=Visible&&FeedEnabled;
             if (Mesh->IsMaterialSectionShown(M,L)!=Visible) Mesh->ShowMaterialSection(M,S,Visible,L);

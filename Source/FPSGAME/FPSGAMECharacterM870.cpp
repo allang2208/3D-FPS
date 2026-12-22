@@ -13,7 +13,7 @@ float AFPSGAMECharacter::M870PumpPlayRate() const
 
 void AFPSGAMECharacter::PreserveInterruptedM870Pump()
 {
-    if(!IsM870Weapon()||!IsLocallyControlled()||!IsRevolverFireActionPlaying())return;
+    if(!IsM870Weapon()||!IsLocallyControlled()||!IsRevolverFireActionPlaying()||ActiveActionAnimation==PistolFireLastAnimation)return;
     const float SourceTime=float(GetWorld()->GetTimeSeconds()-LastShotWorldTime)*ActionPlayRate;
     if(SourceTime+1.e-6f>=M870WeaponAssets::PumpClosed)return;
     if(WeaponFX&&WeaponFX->PausePumpEjection())M870PendingCasingWeapons.Add(ActiveInventoryWeapon);

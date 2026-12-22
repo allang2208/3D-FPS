@@ -2,6 +2,7 @@
 #include "FPSBodyWeaponMeshComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "../Weapons/DanWesson715WeaponAssets.h"
+#include "../Weapons/DualAkimboMW19Assets.h"
 #include "../Weapons/RevolverCaseSubsystem.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -119,7 +120,13 @@ void UFPSPlayerBodyComponent::UpdateRevolverReload(FFPSBodyMotionBinding& Bindin
     const float Time=Hand.Progress*Hand.ReloadSourceLength;
     const float LoaderScale=3.85f/NormalReload;
     const bool RSH=Binding.Definition.GunDefinition==TEXT("ue_rsh12");
-    const float EjectTime=Hand.bSpeedloaderReload?Eject*LoaderScale:Hand.ReloadStart==0?(RSH?Eject:EmptyCaseClear):Open+.06f;
+    const int32 SideIdx=Binding.Definition.AttachHand?1:0;
+    const int32 CountSafe=FMath::Max(1,static_cast<int32>(Hand.ReloadCount));
+    const bool bMW19Dual=DisplayState.bDual
+        && FMath::IsNearlyEqual(Hand.ReloadSourceLength,DualAkimboMW19Assets::RevolverReloadSourceLength(Hand.bSpeedloaderReload,CountSafe),0.02f);
+    const float OpenTime=bMW19Dual?(SideIdx?29.f:22.f)/60.f:Open;
+    const float EjectTime=bMW19Dual?DualAkimboMW19Assets::RevolverEjectSource(SideIdx)
+        :(Hand.bSpeedloaderReload?Eject*LoaderScale:Hand.ReloadStart==0?(RSH?Eject:EmptyCaseClear):Open+.06f);
     if(!FMath::IsNearlyEqual(Reload.StartedAt,Hand.ReloadStartedAt,.01f))
     {
         Reload.StartedAt=Hand.ReloadStartedAt;
@@ -147,9 +154,13 @@ void UFPSPlayerBodyComponent::UpdateRevolverReload(FFPSBodyMotionBinding& Bindin
             }
         }
     }
-    const float LoaderSeatTime=Seat*LoaderScale;
+    const float LoaderSeatTime=bMW19Dual?DualAkimboMW19Assets::RevolverSpeedSeatSource:Seat*LoaderScale;
+    const auto SingleSeatAt=[bMW19Dual,SideIdx,&Hand](int32 RoundIndex)
+    {
+        return bMW19Dual?DualAkimboMW19Assets::RevolverSingleSeatSource(SideIdx,RoundIndex):SingleSeatTime(RoundIndex,Hand.ReloadStart==0);
+    };
     const bool WaitingForDiscardedReload=Reload.bDiscardLive&&Time>=EjectTime&&Time<
-        (Hand.bSpeedloaderReload?LoaderSeatTime:SingleSeatTime(0,Hand.ReloadStart==0));
+        (Hand.bSpeedloaderReload?LoaderSeatTime:SingleSeatAt(0));
     const int32 Loaded=WaitingForDiscardedReload?0:Hand.LiveRounds;
     for(int32 Chamber=0;Chamber<Capacity;++Chamber)
     {
@@ -158,7 +169,7 @@ void UFPSPlayerBodyComponent::UpdateRevolverReload(FFPSBodyMotionBinding& Bindin
         const int32 FirstEjected=Reload.bDiscardLive?0:Reload.InitialLive;
         if(Time<EjectTime&&Chamber>=FirstEjected&&Chamber<Reload.InitialCases)
             OldCartridge.AddToTranslation(Seated.GetRotation().RotateVector(Reload.InsertTravel[Chamber])*
-                Ease(FMath::Max(Open,EjectTime-.20f),EjectTime,Time));
+                Ease(FMath::Max(OpenTime,EjectTime-.20f),EjectTime,Time));
         Pose[Reload.Cases[Chamber]]=OldCartridge;
         Pose[Reload.Rounds[Chamber]]=Reload.RoundInCase[Chamber]*FPSBodyRevolver::Rigid(OldCartridge);
         const int32 CasesVisible=Time<EjectTime?Reload.InitialCases:Loaded;
@@ -167,8 +178,8 @@ void UFPSPlayerBodyComponent::UpdateRevolverReload(FFPSBodyMotionBinding& Bindin
         auto* Part=Reload.IncomingRounds[Chamber].Get();
         const int32 LoadingIndex=Chamber-(Hand.bSpeedloaderReload?0:Hand.ReloadStart);
         if(LoadingIndex<0||LoadingIndex>=Hand.ReloadCount){Show(Part,false);continue;}
-        const float Contact=Hand.bSpeedloaderReload?LoaderSeatTime:SingleSeatTime(LoadingIndex,Hand.ReloadStart==0);
-        const float Appear=Hand.bSpeedloaderReload?RoundsVisible*LoaderScale:Contact-.48f;
+        const float Contact=Hand.bSpeedloaderReload?LoaderSeatTime:SingleSeatAt(LoadingIndex);
+        const float Appear=Hand.bSpeedloaderReload?(bMW19Dual?100.f/60.f:RoundsVisible*LoaderScale):(Contact-(bMW19Dual?.36f:.48f));
         if(Time<Appear||Time>=Contact){Show(Part,false);continue;}
         FTransform Incoming=FPSBodyRevolver::Rigid(Seated);
         Incoming.AddToTranslation(Incoming.GetRotation().RotateVector(Reload.InsertTravel[Chamber])*(1.f-Ease(Appear,Contact,Time)));
@@ -180,7 +191,9 @@ void UFPSPlayerBodyComponent::UpdateRevolverReload(FFPSBodyMotionBinding& Bindin
     }
     if(Hand.bSpeedloaderReload)
     {
-        const float Appear=RoundsVisible*LoaderScale,Withdraw=2.68f*LoaderScale,End=3.02f*LoaderScale;
+        const float Appear=bMW19Dual?100.f/60.f:RoundsVisible*LoaderScale;
+        const float Withdraw=bMW19Dual?148.f/60.f:2.68f*LoaderScale;
+        const float End=bMW19Dual?175.f/60.f:3.02f*LoaderScale;
         FTransform LoaderFrame=Reload.LoaderInCylinder*Cylinder;
         const FVector Extraction=(Reload.CaseInCylinder[0]*Cylinder).GetRotation().RotateVector(Reload.InsertTravel[0]);
         if(Time<LoaderSeatTime)LoaderFrame.AddToTranslation(Extraction*(1.f-Ease(Appear,LoaderSeatTime,Time)));

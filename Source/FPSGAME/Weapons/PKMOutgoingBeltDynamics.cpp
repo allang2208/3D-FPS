@@ -29,13 +29,15 @@ void FPKMOutgoingBeltDynamics::Configure(bool Enabled, bool Reloading, bool Empt
     bEnabled=Enabled;
     if (!Enabled) { bInitialized=false; OutletChain.Reset(); return; }
     Rounds=FMath::Max(0,Rounds);
+    const float ReloadShift=(SourceMesh.Get() && SourceMesh->GetPathName().StartsWith(TEXT("/Game/Weapons/PKMLowpoly20260922/")))
+        ? PKMLowpolyWeaponAssets::PKMHybridReloadShift : 0.f;
     if (!bInitialized)
     {
         FedLinks=FMath::Max(0,Capacity-Rounds);
         bInitialized=true;
     }
     else if (Rounds>PreviousRounds || (bReloading && !Reloading &&
-        ReloadTime>=PKMLowpolyWeaponAssets::ReloadEventTime(4.35f,Empty)))
+        ReloadTime>=ReloadShift+PKMLowpolyWeaponAssets::ReloadEventTime(4.35f,Empty)))
         FedLinks=0;
     else if (Rounds<PreviousRounds && !Reloading)
         FedLinks+=PreviousRounds-Rounds;

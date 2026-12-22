@@ -26,6 +26,7 @@
     {TEXT("ue_hk416"), TEXT("false"), TEXT("/Game/Weapons/HK416/Reworked20260930/SK_HK416_Manny.SK_HK416_Manny"), TEXT("HK416_1"), TEXT("HK416_2")},
     {TEXT("ue_super90"), TEXT("false"), TEXT("/Game/Weapons/Super90/Cransh20261006/SK_Super90_V7.SK_Super90_V7"), TEXT("SUPER90_1"), TEXT("")},
     {TEXT("ue_m870"), TEXT("false"), TEXT("/Game/Weapons/M870/Tactical20261015/SK_M870_V7.SK_M870_V7"), TEXT("M870_1"), TEXT("")},
+    {TEXT("ue_m870"), TEXT("false"), TEXT("/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny.SK_M870_MW19_Manny"), TEXT("M870_1"), TEXT("")},
     {TEXT("ue_svch"), TEXT("false"), TEXT("/Game/Weapons/SVCH/Replacement20261018/RealSights20261019/SK_SVCH_RealFoldingSights.SK_SVCH_RealFoldingSights"), TEXT("SVCH_1"), TEXT("SVCH_2")},
     {TEXT("ue_saiga12k"), TEXT("false"), TEXT("/Game/Weapons/Saiga12K/Detail20261018/SK_Saiga12K_Manny.SK_Saiga12K_Manny"), TEXT("SAIGA12K_1"), TEXT("SAIGA12K_2")},
     {TEXT("ue_m24"), TEXT("m24_advanced_action"), TEXT("/Game/Weapons/M24/MotionMagazine20261027/SK_M24_MotionV9.SK_M24_MotionV9"), TEXT("M24_advanced_action_1"), TEXT("")},

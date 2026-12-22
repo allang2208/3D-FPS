@@ -43,7 +43,8 @@ inline const FVector* Find(const FString& Mesh)
     // Installed M870 buttpad, measured by M870ThirdPersonAim20261018/read_geometry.py.
     // Its native root has scale 100, matching the units of the existing table.
     static const FVector StockM870(.0000000381,.0697706106,.5068294271);
-    if(Mesh==TEXT("/Game/Weapons/M870/Tactical20261015/SK_M870_V7.SK_M870_V7"))return &StockM870;
+    if(Mesh==TEXT("/Game/Weapons/M870/Tactical20261015/SK_M870_V7.SK_M870_V7")
+        ||Mesh==TEXT("/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny.SK_M870_MW19_Manny"))return &StockM870;
     // Super90 & M249 buttpads in WPN_root space (100x native scale), matching M870/M4 conventions.
     static const FVector StockSuper90(.00038,.06500,.51818);
     if(Mesh==TEXT("/Game/Weapons/Super90/Cransh20261006/SK_Super90_V7.SK_Super90_V7"))return &StockSuper90;

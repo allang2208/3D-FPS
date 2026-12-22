@@ -20,7 +20,7 @@ FFPSBodyRifleHold BuildFPSBodyRifleHold(USkeletalMeshComponent& Weapon,const FFP
     const FVector* StockRoot=FPSBodyRifleStock::Find(Asset->GetPathName());
     if((!StockRoot&&!Weapon.DoesSocketExist(TEXT("WPN_StockContact")))||!Weapon.DoesSocketExist(TEXT("WPN_root"))||!Weapon.DoesSocketExist(TEXT("WPN_FrontSight"))||!Weapon.DoesSocketExist(TEXT("WPN_RearSight")))return Hold;
     const FTransform Root=Weapon.GetSocketTransform(TEXT("WPN_root"),RTS_Component);
-    const bool M870=Asset->GetPathName()==M870WeaponAssets::MeshPath;
+    const bool M870=Asset->GetPathName()==M870WeaponAssets::MeshPath||Asset->GetPathName()==M870MW19Assets::MeshPath;
     const bool Saiga=Saiga12KWeaponAssets::Matches(&Weapon);
     FTransform Sight;
     if(!FPSBodyGunAim::SightFrame(Weapon,Sight))return Hold;

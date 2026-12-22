@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "RevolverCaseSubsystem.generated.h"
@@ -25,11 +25,12 @@ namespace RevolverCases
         const FString Name=FString::Printf(TEXT("S_%s_%s_%02d"),Heavy?TEXT("RSH12"):TEXT("DW715"),Surface,Variation);
         return TEXT("/Game/Weapons/DanWesson715/CaseImpactR4/")+Name+TEXT(".")+Name;
     }
-    // Transfer the native extraction at the end of the straight slide, before
-    // the old pre-baked flight. Inventory still uses its existing commit time.
+    // Transfer the native extraction right when spent casings emerge clear of the
+    // rear cylinder face (before skeletal scale-hide). Matches V5 SpeedCOD (0.7667 s)
+    // and V2 SingleCOD (0.80 s empty vertical dump / 0.68 s tactical partial gravity dump).
     inline float ReleaseTime(bool Loader,bool Empty)
     {
-        return Loader?1.03f*(3.85f/3.60f):Empty?1.03f:.48f;
+        return Loader ? .7667f : (Empty ? .80f : .68f);
     }
 }
 

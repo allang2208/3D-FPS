@@ -20,8 +20,19 @@ void FPKMCarryHandleDynamics::Apply(USkeletalMeshComponent& Mesh, TArray<FTransf
     }
     if (!Pose.IsValidIndex(BoneIndex) || !Pose.IsValidIndex(ParentIndex)) return;
 
-    // Existing clips have no handle track: reconstruct its mount from the
-    // parent every evaluation, including repeated evaluations in the same tick.
+    // Preserve authored carry-handle articulation (e.g. MW19 draw_first / draw / holster
+    // where the right hand physically lifts and grips the upright wood bar). Only apply
+    // inertial pendulum sway when the clip leaves the handle near its rest detent.
+    const FTransform AuthoredLocal = Pose[BoneIndex].GetRelativeTransform(Pose[ParentIndex]);
+    if (AuthoredLocal.GetRotation().AngularDistance(BindLocal.GetRotation()) > FMath::DegreesToRadians(3.f))
+    {
+        LastTime = -1.;
+        Angle = AngularSpeed = 0.f;
+        return;
+    }
+
+    // Rest clips have no handle swing: reconstruct its mount from the parent
+    // before layering the inertial pendulum offset.
     const FTransform Mount = BindLocal * Pose[ParentIndex];
     Pose[BoneIndex] = Mount;
     const auto* World = Mesh.GetWorld();

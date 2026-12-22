@@ -14,7 +14,7 @@ groups={
  'm4a1':('Native','m4a1',.90),'hk416':('Native','m4a1',.90),'qbz191':('Native','m4a1',.90),
  'akm':('Reference','akm',46/60),'a762':('Reference','akm',46/60),
  'm16a2':('Native','m16a2',46/60),'ash12':('Native','m16a2',46/60),
- 'pkm_lowpoly':('Feed','pkm_lowpoly',46/60),'m249':('Feed','pkm_lowpoly',46/60),
+ 'pkm_lowpoly':('Native','pkm_lowpoly',.90),'m249':('Native','m249',.90),
  'lmg201':('Reference','pkm_lowpoly',46/60),'super90':('Tube','super90',.35),
  'm870':('Pump','m870',.15),'saiga12k':('Native','akm',14/60),
  'svd':('Marksman','svd',.30),'svch':('Marksman','svd',.30),'m24':('Bolt','m24',.30)

@@ -134,7 +134,7 @@ void AShotgunWireAuditController::Tick(float Delta)
         {
             if(ShotgunWire::M870())if(const auto* Mesh=W.Mesh.Get())
             {
-                bool Clean=Mesh->GetPathName()==M870WeaponAssets::MeshPath;
+                bool Clean=Mesh->GetPathName()==M870WeaponAssets::MeshPath||Mesh->GetPathName()==M870MW19Assets::MeshPath;
                 for(int32 M=0;M<Mesh->GetMaterials().Num();++M)
                     if(WeaponPresentationMaterials::IsArmSection(Mesh->GetMaterials()[M])||Mesh->GetMaterials()[M].MaterialSlotName==TEXT("M870_FactoryTubeCap"))
                         Clean&=W.HiddenMaterials.Contains(M);

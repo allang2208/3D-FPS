@@ -2,6 +2,7 @@
 #include "../Weapons/AKMSovietCalibration.h"
 #include "../Weapons/Saiga12KWeaponAssets.h"
 #include "../Weapons/SVCHWeaponAssets.h"
+#include "../Weapons/M249WeaponAssets.h"
 #include "../Weapons/M24WeaponAssets.h"
 #include "../Weapons/M870WeaponAssets.h"
 #include "../Weapons/Super90WeaponAssets.h"
@@ -26,20 +27,22 @@ bool FPSBodyGunAim::SightFrame(const USkinnedMeshComponent& Weapon,FTransform& F
         !Weapon.DoesSocketExist(TEXT("WPN_FrontSight"))||!Weapon.DoesSocketExist(TEXT("WPN_RearSight")))return false;
     const FString Path=Asset->GetPathName();
     const bool SVCH=Path.StartsWith(TEXT("/Game/Weapons/SVCH/"));
+    const bool M249=Path==M249WeaponAssets::MeshPath;
     const bool Saiga=Path.StartsWith(TEXT("/Game/Weapons/Saiga12K/"));
     const bool AKM=AKMSoviet::MatchesPath(Path);
     const FTransform Root=Weapon.GetSocketTransform(TEXT("WPN_root"),RTS_Component);
     FVector AKMRear=AKMSoviet::Rear, AKMFront=AKMSoviet::Front;
     if(AKM)AKMBlackFalcon::RaisedIronPoints(Asset,AKMRear,AKMFront);
-    const FVector Front=SVCH?Root.TransformPosition(SVCHWeaponAssets::FrontSight):Saiga?Root.TransformPosition(Saiga12KWeaponAssets::Front):
+    const FVector Front=SVCH?Root.TransformPosition(SVCHWeaponAssets::FrontSight):M249?Root.TransformPosition(M249WeaponAssets::IronFrontSight):Saiga?Root.TransformPosition(Saiga12KWeaponAssets::Front):
         AKM?Root.TransformPosition(AKMFront):Weapon.GetSocketTransform(TEXT("WPN_FrontSight"),RTS_Component).GetLocation();
-    const FVector Rear=SVCH?Root.TransformPosition(SVCHWeaponAssets::RearSight):Saiga?Root.TransformPosition(Saiga12KWeaponAssets::Rear):
+    const FVector Rear=SVCH?Root.TransformPosition(SVCHWeaponAssets::RearSight):M249?Root.TransformPosition(M249WeaponAssets::IronRearSight):Saiga?Root.TransformPosition(Saiga12KWeaponAssets::Rear):
         AKM?Root.TransformPosition(AKMRear):Weapon.GetSocketTransform(TEXT("WPN_RearSight"),RTS_Component).GetLocation();
     const FVector Forward=(Front-Rear).GetSafeNormal();
     if(Forward.IsNearlyZero())return false;
     const FVector Up=Path==M24WeaponAssets::MeshPath?Root.TransformVectorNoScale(M24WeaponAssets::SightUp):
         SVCH?Root.TransformVectorNoScale(SVCHWeaponAssets::SightUp):
-        Path==M870WeaponAssets::MeshPath?Root.TransformVectorNoScale(FVector(0,-.9999901840,-.0044230472)):
+        M249?Root.TransformVectorNoScale(M249WeaponAssets::SightUp):
+        (Path==M870WeaponAssets::MeshPath||Path==M870MW19Assets::MeshPath)?Root.TransformVectorNoScale(FVector(0,-.9999901840,-.0044230472)):
         Path==Super90WeaponAssets::MeshPath?Root.TransformVectorNoScale(FVector(0,-.9997923,-.02038)):
         Root.GetRotation().GetUpVector();
     // Preserve the measured sight-line slope. Projecting it onto a guessed
