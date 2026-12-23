@@ -11,6 +11,7 @@
 #include "../Weapons/MeleeGuardComponent.h"
 #include "../Weapons/Kukri/KukriWeaponComponent.h"
 #include "../Weapons/Kukri/OffhandKukriComponent.h"
+#include "../Weapons/Bow/BowWeaponComponent.h"
 #include "../Production/ProductionToolComponent.h"
 #include "../Movement/PlayerGuardBreakComponent.h"
 #include "../Movement/PlayerKnockdownComponent.h"
@@ -133,6 +134,7 @@ void AColdSteelPlayerState::ClientQuickCombatRejected_Implementation(uint32 Sequ
     if(auto* Sword=Pawn->FindComponentByClass<URuneSwordComponent>();Sword&&Sword->IsQuickCombatActive())Sword->CancelAction();
     if(auto* Kukri=Pawn->FindComponentByClass<UKukriWeaponComponent>();Kukri&&Kukri->IsQuickCombatActive())Kukri->CancelAction();
     if(auto* Offhand=Pawn->FindComponentByClass<UOffhandKukriComponent>();Offhand&&Offhand->IsQuickCombatActive())Offhand->CancelQuickCombat();
+    if(auto* Bow=Pawn->FindComponentByClass<UBowWeaponComponent>();Bow&&Bow->GetStage()==EBowStage::QuickCombat)Bow->CancelAction(true);
     Model->FinishQuickCombatCast();
     Model->PostNotice(TEXT("快速近战未执行"),TEXT("服务器角色状态或体力尚未同步"));
 }

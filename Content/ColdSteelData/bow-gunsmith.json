@@ -483,15 +483,16 @@
     {
       "key": "sight",
       "name": "瞄具",
-      "default": "弧臂圆环木制瞄具",
-      "description": "弧形木臂从贴合弓体的水滴形木座延伸至圆环下缘，绑线嵌入浅槽，环内设竖向准星。",
+      "default": "猎林木铜开放环瞄",
+      "description": "猎手长弓出厂标配 1× 开放式木铜环瞄，宽口径古铜护环嵌胡桃木外圈，双束蜡麻固定，内设暖琥珀主点与两枚苍翠测距微点。",
       "factory_visual": {
-        "bow_part_sight_mesh": "/Game/Weapons/DarkBow20260925/WoodBracketV19/SM_Bow_WoodBracketSight.SM_Bow_WoodBracketSight",
+        "bow_part_sight_mesh": "/Game/Weapons/BowFactorySights_20261223/Dark/SM_DarkBow_HunterIronSight.SM_DarkBow_HunterIronSight",
         "bow_part_sight_rods": 0,
         "bow_part_sight_scale": 1.0,
         "bow_part_sight_location_cm": "0,0,0",
         "bow_part_sight_rotation_deg": "0,0,0",
-        "bow_ads_sight_cm": "-3.5,-10.1,16.5",
+        "bow_ads_sight_cm": "-3.5,-7.8,16.5",
+        "bow_ads_sight_distance_cm": 56,
         "bow_scope_magnification": 1,
         "bow_part_sight_material": ""
       },
@@ -678,7 +679,27 @@
           "icon": "mechanic",
           "text": "无声射击：拉弓、放箭与箭矢命中不会通过声音引起怪物警觉"
         }
-      ]
+      ],
+      "part_overrides": {
+        "sight": {
+          "false": {
+            "name": "猎林木铜开放环瞄",
+            "description": "猎手长弓出厂标配 1× 开放式木铜环瞄，宽口径古铜护环嵌胡桃木外圈，双束蜡麻固定，内设暖琥珀主点与两枚苍翠测距微点。",
+            "appearance": "深木水滴座 · 双束蜡麻 · 古铜宽环三针",
+            "visual": {
+              "bow_part_sight_mesh": "/Game/Weapons/BowFactorySights_20261223/Dark/SM_DarkBow_HunterIronSight.SM_DarkBow_HunterIronSight",
+              "bow_part_sight_material": "",
+              "bow_part_sight_scale": 1.0,
+              "bow_part_sight_rods": 0,
+              "bow_part_sight_location_cm": "0,0,0",
+              "bow_part_sight_rotation_deg": "0,0,0",
+              "bow_ads_sight_cm": "-3.5,-7.8,16.5",
+              "bow_ads_sight_distance_cm": 56,
+              "bow_scope_magnification": 1
+            }
+          }
+        }
+      }
     },
     {
       "id": "bow_woodsteel",
@@ -841,18 +862,20 @@
         },
         "sight": {
           "false": {
+            "name": "高地锻钢测距环瞄",
+            "description": "高地长弓出厂标配 1× 锻钢开放环瞄，贴合上弓根护钢片的曲面钢座配胡桃木嵌片与黄铜微调旋钮，宽口径拉丝银边护环内设翡翠绿主点、两枚远射琥珀点与底部水平泡。",
+            "appearance": "锻钢鞍座 · 银边宽环 · 绿主点三针水平泡",
             "visual": {
-              "bow_part_sight_mesh": "",
+              "bow_part_sight_mesh": "/Game/Weapons/BowFactorySights_20261223/WoodSteel/SM_WoodSteel_HighlandIronSight.SM_WoodSteel_HighlandIronSight",
               "bow_part_sight_material": "",
-              "bow_part_sight_scale": 1,
+              "bow_part_sight_scale": 1.0,
               "bow_part_sight_rods": 0,
-              "bow_ads_sight_cm": "",
-              "bow_ads_rest_cm": "63,10,-12",
+              "bow_part_sight_location_cm": "0,0,0",
+              "bow_part_sight_rotation_deg": "0,0,0",
+              "bow_ads_sight_cm": "-0.4,-7.5,17.6",
+              "bow_ads_sight_distance_cm": 56,
               "bow_scope_magnification": 1
-            },
-            "name": "不安装瞄具",
-            "description": "沿箭杆方向瞄准。",
-            "appearance": "保留弓身 · 无瞄圈底座"
+            }
           },
           "bow_clearfield_2x": {
             "visual": {
@@ -889,7 +912,7 @@
       },
       "factory_icon_sources": {
         "string": "bow_dark_string_false",
-        "sight": "bow_dark_sight_no_sight"
+        "sight": "bow_woodsteel_sight_false"
       }
     },
     {
@@ -908,7 +931,7 @@
         "grip": "bow_frontier_compound_grip_false_r3",
         "arrow_rest": "bow_frontier_compound_arrow_rest_false_r3",
         "string": "bow_frontier_compound_string_false_r3",
-        "sight": "bow_dark_sight_no_sight",
+        "sight": "bow_frontier_compound_sight_false_r4",
         "stabilizer": "bow_frontier_compound_stabilizer_false_r3"
       },
       "part_overrides": {
@@ -1121,15 +1144,21 @@
         },
         "sight": {
           "false": {
-            "name": "不安装瞄具",
-            "description": "通过箭台沿箭杆方向瞄准。",
+            "name": "原装开放机械瞄具",
+            "description": "边境复合弓出厂标配的 1× 侧装开放式机械环瞄，宽视场八角护环配青/琥珀三针测距点与底部水平泡，开镜居中且不遮挡双手与弓身。",
             "visual": {
-              "bow_part_sight_mesh": "",
-              "bow_ads_sight_cm": "",
+              "bow_part_sight_mesh": "/Game/Weapons/FrontierBow_Apex_20261222/Sight/SM_Frontier_ApexIronSight.SM_Frontier_ApexIronSight",
+              "bow_part_sight_material": "",
+              "bow_part_sight_location_cm": "0,0,0",
+              "bow_part_sight_rotation_deg": "0,0,0",
+              "bow_part_sight_scale": 1,
               "bow_part_sight_rods": 0,
+              "bow_ads_sight_cm": "-1.325,-6.486,16.179",
+              "bow_ads_sight_distance_cm": 56,
               "bow_scope_magnification": 1,
-              "bow_ads_rest_cm": "63,10,-12"
-            }
+              "bow_ads_rotation_deg": "0,0,0"
+            },
+            "appearance": "CNC 镂空侧臂 · 宽口八角护环 · 三针光纤瞄点"
           },
           "bow_clearfield_2x": {
             "visual": {

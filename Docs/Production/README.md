@@ -373,6 +373,7 @@ ASH-12 蚀日与蔷薇线的枪身、配件、空仓动作、联机效果及 C �
 ## 弓类联机修复与恢复
 
 - [边境复合弓、通用弓弦和联机回写](../Publication/FrontierBow20261124/README.md)收录正式工程的模块映射、GPU 采样和清理回执。
+- [三弓 Apex Bocek R6 动作升级、V11d 快速近战与 1× 原厂动态机械环瞄收尾发布（2026-12-23）](../Publication/BowApexUpgradeCloseout_20261223/README.md)收录三弓 81 条 60 Hz 动作与 93 骨 Manny 共享视模、原创 `V11d` 锁肩肘鞭快近、PCHIP 裁尾拉弓与全改造联动、三款出厂 1× 机械环瞄与全动态 ADS、收尾全景联机/专服/材质 P0 加固、172 份 / `324.27 MiB` 同盘 SHA-256 可逆归档及 5 处 SKILL 沉淀。
 
 丘陵村庄的风车、管理员、三层酒馆、城内地面和弱网复查已按本批范围归档。[源码发布与恢复](../Publication/VillageDelivery20261125/README.md)。
 - [声音与交互音效系统专项交付与整理发布（2026-11-26/27）](../Publication/AudioSession20261127/README.md)收录 Colab 音频管线、`ColdSteelUIAudio` 全界面音效、召唤马匹口哨、穿心箭联机 3D 播音、SVCh CC0 音效/左拉栓装备、SKILL 沉淀与冗余归档摘要。

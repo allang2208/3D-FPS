@@ -1,4 +1,5 @@
 #include "FPSPlayerBodyComponent.h"
+#include "FPSBodyEquipmentPrivate.h"
 #include "FPSPlayerBodyAnimInstance.h"
 #include "FPSBodyWeaponMeshComponent.h"
 #include "FPSPlayerBodyPoses.h"
@@ -11,6 +12,7 @@
 #include "../Weapons/Bow/BowArmsMeshComponent.h"
 #include "../Weapons/Bow/BowPartComponent.h"
 #include "../Weapons/Bow/BowFlexMeshComponent.h"
+#include "../Weapons/Bow/FrontierBowApexAssets.h"
 #include "../Skills/FPSFireballComponent.h"
 #include "../Skills/FPSQuickCombatComponent.h"
 #include "../Skills/BowHeldMagicVisual.h"
@@ -34,9 +36,10 @@ void UFPSPlayerBodyComponent::CaptureBow(const UBowWeaponComponent& Source,FFPSB
     for(const TCHAR* Bone:{TEXT("hand_r"),TEXT("hand_l"),TEXT("bow_grip"),TEXT("bow_nock")})
         Out.MotionBones.Add(Ref.FindBoneIndex(Bone));
     for(int32 I=0;I<Source.Viewmodel->GetSkeletalMeshAsset()->GetMaterials().Num();++I)Out.HiddenMaterials.Add(I);
-    for(const auto& Clip:Source.Animations)if(Clip.Value)
+    for(const auto& Clip:Source.Animations)if(Clip.Value&&!Clip.Key.ToString().StartsWith(TEXT("Ads")))
     {FFPSBodyBowClip Entry;Entry.Role=Clip.Key;Entry.Sequence=Clip.Value.Get();Out.MotionClips.Add(MoveTemp(Entry));}
     Out.Bow.UpperTip=Source.UpperTipCM;Out.Bow.LowerTip=Source.LowerTipCM;Out.Bow.Brace=Source.BraceNockCM;
+    Out.Bow.DrawAnchor=Source.DrawAnchorCM;
     Out.Bow.ArrowRest=Source.ArrowRestCM;Out.Bow.StringRadius=Source.StringRadiusCM;Out.Bow.ArrowRadius=Source.ArrowRadiusCM;
     Out.Bow.ArrowLength=Source.ArrowLengthCM;Out.Bow.FlexDistribution=Source.FlexDistribution;
     const auto Capture=[&](FName Slot)
@@ -107,13 +110,20 @@ void UFPSPlayerBodyComponent::SampleBowState(const UBowWeaponComponent& Bow,FFPS
     case EBowStage::Drawing:State.BowClipRate=Rate(Bow.DrawSeconds);break;
     case EBowStage::LetDown:
     {
-        const float T=FMath::Clamp(Bow.Elapsed/FMath::Max(.001f,Bow.StageSeconds),0.f,1.f);
-        State.BowClipRate=-Rate(Bow.StageSeconds)*Bow.LetDownPhase*6.f*T*(1.f-T);break;
+        if(Bow.UsesApexBocekMotion())
+            State.BowClipRate=Rate(Bow.StageSeconds)*Bow.LetDownPhase;
+        else
+        {
+            const float T=FMath::Clamp(Bow.Elapsed/FMath::Max(.001f,Bow.StageSeconds),0.f,1.f);
+            State.BowClipRate=-Rate(Bow.StageSeconds)*Bow.LetDownPhase*6.f*T*(1.f-T);
+        }
+        break;
     }
     case EBowStage::Release:case EBowStage::Recover:State.BowClipRate=Rate(Bow.ReleaseSeconds+Bow.RecoverSeconds);break;
     case EBowStage::Nocking:State.BowClipRate=Rate(Bow.NockSeconds);break;
     case EBowStage::DrawEntry:State.BowClipRate=State.BowClip==TEXT("Draw")?0.f:Rate(Bow.DrawEntrySeconds);break;
-    case EBowStage::Equip:State.BowClipRate=Rate(Bow.EquipSeconds);break;
+    case EBowStage::Equip:State.BowClipRate=Rate(Bow.StageSeconds>0.f?Bow.StageSeconds:Bow.EquipSeconds);break;
+    case EBowStage::Inspect:State.BowClipRate=Rate(Bow.StageSeconds);break;
     case EBowStage::QuickCombat:
         State.BowClipRate=Character.IsValid()&&Character->QuickCombatPistol
             ?Character->QuickCombatPistol->GetBowSourcePlaybackRate():0.f;
@@ -124,18 +134,25 @@ void UFPSPlayerBodyComponent::SampleBowState(const UBowWeaponComponent& Bow,FFPS
     State.BowScopeRingRoll=FRotator::NormalizeAxis(Bow.ScopeRingRotation.Roll+
         (Bow.DisplayedScopeMagnification()-Bow.OpticalMinimum)*Bow.ScopeRingDegreesPerPower);
     const bool Entry=Bow.Stage==EBowStage::DrawEntry&&Bow.bEntryNeedsArrow;
+    const bool EquipFirstArrow=Bow.Stage==EBowStage::Equip&&Bow.bFirstEquipActive&&Bow.bEquipFirstAutoNock
+        &&Bow.Elapsed>=FrontierBowApexAssets::EquipFirstArrowAppearSec;
     const float Phase=Entry?Bow.Elapsed/FMath::Max(.001f,Bow.DrawEntrySeconds):Bow.Elapsed/FMath::Max(.001f,Bow.NockSeconds);
-    State.bBowTakingArrow=(Bow.Stage==EBowStage::Nocking||Entry)&&Phase>=.34f;
-    State.bBowArrow=Bow.Stage!=EBowStage::QuickCombat&&(Bow.bArrowNocked||State.bBowTakingArrow);
+    State.bBowTakingArrow=((Bow.Stage==EBowStage::Nocking||Entry)&&Phase>=.34f)||EquipFirstArrow;
+    const bool bQuickCombatArrowHidden = Bow.Stage == EBowStage::QuickCombat
+        && !(Bow.UsesApexBocekMotion() && Bow.Elapsed >= FrontierBowApexAssets::QuickCombatArrowReappearSec);
+    State.bBowArrow = !bQuickCombatArrowHidden && (Bow.bArrowNocked || State.bBowTakingArrow);
     State.BowMagic=UBowHeldMagicVisual::KindFor(Character.Get());
     const float Seat=Entry?.9f:Bow.NockContactFraction;
-    State.BowSeat=FMath::SmoothStep(0.f,1.f,(Phase-Seat)/FMath::Max(.001f,1.f-Seat));
-    State.bBowCarryAxis=Entry?FName(Bow.DrawEntryClip())!=FName(TEXT("Draw")):Bow.bNockHasCarryAxis;
+    State.BowSeat=EquipFirstArrow
+        ?FMath::SmoothStep(FrontierBowApexAssets::EquipFirstArrowSeatSec-.20f,FrontierBowApexAssets::EquipFirstArrowSeatSec,Bow.Elapsed)
+        :FMath::SmoothStep(0.f,1.f,(Phase-Seat)/FMath::Max(.001f,1.f-Seat));
+    State.bBowCarryAxis=EquipFirstArrow?true:(Entry?FName(Bow.DrawEntryClip())!=FName(TEXT("Draw")):Bow.bNockHasCarryAxis);
     const bool Contacting=(Bow.Stage==EBowStage::Nocking||Entry)&&Phase>=Seat;
     const bool Releasing=Bow.Stage==EBowStage::Release
         ||(Entry&&Bow.ReleaseFeedbackAge>=0.f&&Bow.ReleaseFeedbackAge<Bow.RingSeconds);
+    const bool InspectString=Bow.Stage==EBowStage::Inspect&&Bow.UsesApexBocekMotion();
     State.BowStringContact=Releasing?0.f:Contacting?(Entry?1.f:State.BowSeat)
-        :(Bow.IsDrawing()||Bow.Stage==EBowStage::LetDown||(Bow.Stage==EBowStage::Ready&&Bow.bArrowNocked)?1.f:0.f);
+        :(Bow.IsDrawing()||Bow.Stage==EBowStage::LetDown||(Bow.Stage==EBowStage::Ready&&Bow.bArrowNocked)||InspectString?1.f:0.f);
     State.ActionVariant=Bow.CurrentClip;
     State.BowCastTransfer=Bow.CastTransfer();
     const auto* Magic=GetOwner()->FindComponentByClass<UFPSFireballComponent>();
@@ -148,6 +165,7 @@ void UFPSPlayerBodyComponent::SampleBowState(const UBowWeaponComponent& Bow,FFPS
     State.BowStowWeight=State.bBowTwoHandConsume?Use->OffhandLowerWeight():0.f;
     if(State.BowCastTransfer>0.f||State.bBowTwoHandConsume)State.BowStringContact=0.f;
     if(Bow.Stage==EBowStage::Equip)State.Action=EFPSBodyAction::Equip;
+    else if(Bow.Stage==EBowStage::Inspect)State.Action=EFPSBodyAction::Inspect;
     else if(Bow.Stage==EBowStage::QuickCombat)State.Action=EFPSBodyAction::GunBash;
 }
 
@@ -190,8 +208,12 @@ void UFPSPlayerBodyComponent::BuildBow(const FFPSBodyWeapon& Definition,USkeleta
         if(Spec.Slot==TEXT("string")){Part->AddRod(TEXT("Upper"));Part->AddRod(TEXT("Lower"));}
         if(Spec.Slot==TEXT("arrow"))Part->AddRod(TEXT("Arrow"));
         TArray<USceneComponent*> Children;Part->GetChildrenComponents(true,Children);
+        const bool bSubPart=Spec.Slot!=TEXT("riser")&&Spec.Slot!=TEXT("string")&&Spec.Slot!=TEXT("arrow");
         for(auto* Child:Children)if(auto* Mesh=Cast<UMeshComponent>(Child))
+        {
             for(int32 I=0;I<Spec.Materials.Num();++I)if(auto* Material=Spec.Materials[I].LoadSynchronous())Mesh->SetMaterial(I,Material);
+            if(bSubPart)Mesh->SetCachedMaxDrawDistance(5000.f);
+        }
         Part->SetPartVisible(Part->HasMesh()||Part->RodCount()>0);WorldBowParts.Add(Part);
     }
     UpdateBow();
@@ -282,7 +304,8 @@ void UFPSPlayerBodyComponent::UpdateBow()
         Nock=FMath::Lerp(BowSettings.Brace,RiserInRig.InverseTransformPosition(HandPoint),DisplayState.BowStringContact);
     }
     FVector Upper=BowSettings.UpperTip,Lower=BowSettings.LowerTip;
-    Riser->ApplyStringLoad(Nock,BowSettings.Brace,BowSettings.FlexDistribution);Riser->FlexTips(Upper,Lower);
+    const FVector* FullDraw=!BowSettings.DrawAnchor.IsNearlyZero()?&BowSettings.DrawAnchor:nullptr;
+    Riser->ApplyStringLoad(Nock,BowSettings.Brace,BowSettings.FlexDistribution,0.f,FullDraw);Riser->FlexTips(Upper,Lower);
     if(auto* String=Find(TEXT("string")))
     {
         String->SetPartVisible(true);
@@ -377,7 +400,8 @@ void UFPSPlayerBodyComponent::UpdateNativeBowContacts()
         }
     }
     FVector Upper=BowSettings.UpperTip,Lower=BowSettings.LowerTip;
-    Riser->ApplyStringLoad(Nock,BowSettings.Brace,BowSettings.FlexDistribution);Riser->FlexTips(Upper,Lower);
+    const FVector* FullDraw=!BowSettings.DrawAnchor.IsNearlyZero()?&BowSettings.DrawAnchor:nullptr;
+    Riser->ApplyStringLoad(Nock,BowSettings.Brace,BowSettings.FlexDistribution,0.f,FullDraw);Riser->FlexTips(Upper,Lower);
     if(auto* String=Find(TEXT("string")))
     {
         const auto* Echo=GetOwner()->FindComponentByClass<UBowMountainEchoComponent>();
@@ -406,10 +430,12 @@ void UFPSPlayerBodyComponent::UpdateBowVisibility(bool HideOwner)
     const bool Stowed=IsDeathViewActive()||FPSBodyPoses::Traversing(DisplayState.Motion)||ServerClock()<WorldWeaponsHiddenUntil
         ||(DisplayState.bBowTwoHandConsume&&DisplayState.BowStowWeight>=1.f-UE_KINDA_SMALL_NUMBER)
         ||DisplayState.Action==EFPSBodyAction::DoorPush||DisplayState.Family!=TEXT("Bow")||BowItemInstance!=DisplayState.WeaponInstance;
+    const bool bSkipSubShadow=HideOwner&&!bMirrorReflectionActive&&FPSBodyEquipment::FirstPersonShadowOptEnabled();
     for(auto Part:WorldBowParts)if(Part)
     {
         const bool Hidden=Stowed||IsWorldBodyPresentationHidden();
         if(Part->bHiddenInGame!=Hidden)Part->SetHiddenInGame(Hidden,true);
+        const bool bSubPart=Part->SlotName!=TEXT("riser")&&Part->SlotName!=TEXT("string")&&Part->SlotName!=TEXT("arrow");
         // Each slot owns its direct render pieces. The riser also parents the
         // other slots, whose arrow/string visibility must not be overridden here.
         TArray<USceneComponent*> Children;Part->GetChildrenComponents(false,Children);
@@ -419,7 +445,7 @@ void UFPSPlayerBodyComponent::UpdateBowVisibility(bool HideOwner)
             // A skeletal string hides its unused, unscaled fallback cylinders.
             // Hidden-shadow must only hide the world bow from the owner's view,
             // never restore shadow geometry disabled by the part itself.
-            const bool CastPartShadow=ShouldWorldBodyCastShadow()&&!Stowed&&Part->IsPartVisible()&&Primitive->IsVisible();
+            const bool CastPartShadow=ShouldWorldBodyCastShadow()&&!Stowed&&Part->IsPartVisible()&&Primitive->IsVisible()&&!(bSkipSubShadow&&bSubPart);
             FPSBodyEquipment::ApplyShadowFlags(Primitive,CastPartShadow);
         }
     }

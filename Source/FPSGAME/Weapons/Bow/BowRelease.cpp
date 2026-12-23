@@ -14,6 +14,7 @@
 #include "BowScopeOptics.h"
 #include "BowQuickCombatMotion.h"
 #include "BowStats.h"
+#include "FrontierBowApexAssets.h"
 #include "../../Skills/FPSQuickCombatComponent.h"
 #include "../../Skills/FPSFireballComponent.h"
 #include "../../Movement/FPSDoorPushComponent.h"
@@ -108,7 +109,10 @@ FVector UBowWeaponComponent::NockPoint(const FVector* SampledHandInMount) const
     const bool bEntryContact = Stage == EBowStage::DrawEntry && bEntryNeedsArrow && Elapsed >= DrawEntrySeconds * .90f;
     const bool bContacting = (Stage == EBowStage::Nocking && Elapsed >= NockSeconds * NockContactFraction) || bEntryContact;
     const bool bLoadedEntry = Stage == EBowStage::DrawEntry && !bEntryNeedsArrow && bArrowNocked && UsesCompoundOptic();
-    if (!IsDrawing() && Stage != EBowStage::LetDown && !(Stage == EBowStage::Ready && bArrowNocked) && !bContacting && !bLoadedEntry) return BraceNockCM;
+    const bool bInspectString = Stage == EBowStage::Inspect && UsesApexBocekMotion();
+    const bool bEquipFirstSeated = Stage == EBowStage::Equip && bFirstEquipActive && bEquipFirstAutoNock
+        && Elapsed >= FrontierBowApexAssets::EquipFirstArrowSeatSec;
+    if (!IsDrawing() && Stage != EBowStage::LetDown && !(Stage == EBowStage::Ready && bArrowNocked) && !bContacting && !bLoadedEntry && !bInspectString && !bEquipFirstSeated) return BraceNockCM;
     if (SampledHandInMount || (bUsesArms && bHasGripMarker && bHasNockMarker && Viewmodel && Viewmodel->IsVisible()))
     {
         const FVector LocalPoint = SampledHandInMount ? *SampledHandInMount :
@@ -205,7 +209,8 @@ bool UBowWeaponComponent::LooseArrow(float Ratio,bool bPerfect)
     if(Pawn->HasAuthority()&&Element&&!Element->BuildShot(ArrowElement,ElementCast,ElementReason))
     {ShowFeedback(ElementReason);return false;}
     const float Clamped = FMath::Clamp(Ratio, 0.f, 1.f);
-    const float Cost = FMath::Max(0.f, StaminaCost * FMath::Lerp(.4f, 1.f, Clamped))*Profile->ActionStaminaMultiplier();
+    const float Cost = FMath::Max(0.f, StaminaCost * FMath::Lerp(.4f, 1.f, Clamped))
+        * Profile->ActionStaminaMultiplier();
     if (!Profile->CanSpendStamina(Cost)) { ShowFeedback(TEXT("体力不足，已收弓")); return false; }
     const bool bAurora=ColdSteelBow::AuroraRiser(Profile,Profile->ActiveBow())!=nullptr;
     const float BeamMana=bAurora?Profile->AdjustedManaCost(Cost):0.f;
@@ -243,7 +248,8 @@ bool UBowWeaponComponent::LooseArrow(float Ratio,bool bPerfect)
     }
     FVector LaunchDirection;
     const bool bSightSettled = AimAlpha() >= 1.f - UE_SMALL_NUMBER;
-    if (bCompoundAim && (bSightSettled || UsesCompoundOptic()))
+    const bool bDirectShaftRelease = bCompoundAim && (UsesCompoundOptic() || (!UsesApexBocekMotion() && bSightSettled));
+    if (bDirectShaftRelease)
     {
         // A scoped release during the raise follows the shaft that is on
         // screen, even before it finishes converging on the reticle.
@@ -308,7 +314,7 @@ bool UBowWeaponComponent::LooseArrow(float Ratio,bool bPerfect)
             if(!Profile->CommitCampfireState(After,TEXT("Inventory"))){Arrow->Destroy();ShowFeedback(TEXT("箭支消耗未保存，未发射"));return false;}
         }
         else if (!ConsumeArrowFromPouch(Reason, bSpentOwnedArrow)) { Arrow->Destroy(); bArrowNocked = false; ShowFeedback(Reason); return false; }
-        // 射击瞬间的修炼／符文快照与弹道组件同源；弓自己的暴击与破韧只在配了值时覆盖。
+        // 箭矢只在命中弱点时暴击，暴伤与改造取自发射瞬间的快照。
         FColdSteelSkillShot Shot = ColdSteelSkills::Snapshot(Pawn, Profile ? Profile->ActiveBow() : nullptr, true);
         Shot.bAuroraBeam=bAurora;
         Shot.bPerfectBowRelease = bPerfect;
@@ -321,7 +327,6 @@ bool UBowWeaponComponent::LooseArrow(float Ratio,bool bPerfect)
         // (Tri-Elemental Fusion keeps 100% physical arrow damage on the single fused arrow and halves each of the 3 elements).
         const float Damage = BaseDamage * ChargeDamage * (bPiercing?Piercing.DamageMultiplier:1.f)
             * (Item ? Profile->AmmoDamageMultiplier(*Item) : 1.f);
-        if (CriticalChance >= 0.f) Shot.CriticalChance = FMath::Max(Shot.CriticalChance, CriticalChance);
         if (ToughnessMultiplier > 0.f) Shot.ToughnessDamageMultiplier = ToughnessMultiplier;
         const float RecoverySec = Item ? ColdSteelInventory::Number(*Item, TEXT("arrow_recovery_seconds"), 120.f) : 120.f;
         // 箭模取自 arrow 部件：已选箭种的弦上网格与飞行网格一致，箭台保持独立。
@@ -354,7 +359,8 @@ bool UBowWeaponComponent::LooseArrow(float Ratio,bool bPerfect)
             ShotSound = SkillSound;
             ShotPitch = 1.f; // Preserve the selected E+F+G mix; do not layer the normal release again.
         }
-    if (ShotSound) UGameplayStatics::PlaySound2D(this, ShotSound, bPiercing ? .95f : .6f, ShotPitch);
+    if (ShotSound && !IsRunningDedicatedServer() && (!GetWorld() || GetWorld()->GetNetMode() != NM_DedicatedServer))
+        UGameplayStatics::PlaySound2D(this, ShotSound, bPiercing ? .95f : .6f, ShotPitch);
     if(Pawn->GetNetMode()!=NM_Client&&!bAurora&&ArrowElement==EArrowElement::None&&!bIllumination)Profile->SpendStamina(Cost);
     if(Pawn->GetNetMode()==NM_Client&&bIllumination)Light->PredictRelease();
     if(Pawn->GetNetMode()==NM_Client&&Element&&ArrowElement!=EArrowElement::None)Element->PredictRelease();

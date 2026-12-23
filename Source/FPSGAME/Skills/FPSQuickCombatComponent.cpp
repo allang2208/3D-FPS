@@ -107,7 +107,7 @@ float UFPSQuickCombatComponent::ActionSourceDuration() const
     if(UsesWarhammerHeadThrust())
         return AttackEnd+(IsOccupyingLeftHand()&&ImpactStrength>0.f?WarhammerConicalThrust::HitStopSeconds:0.f);
     if(Style==EQuickCombatStyle::Bow)
-        return BowQuickCombatMotion::PlaybackSeconds(AttackEnd,ClipLength)
+        return (bBowAuthoredTiming?AttackEnd:BowQuickCombatMotion::PlaybackSeconds(AttackEnd,ClipLength))
             +(IsOccupyingLeftHand()&&ImpactStrength>0.f?BowQuickCombatMotion::HitStopSeconds:0.f);
     const auto* Player=Cast<AFPSGAMECharacter>(GetOwner());
     if(Player&&Player->bUseASH12&&IsRifleStyle())
@@ -126,8 +126,9 @@ float UFPSQuickCombatComponent::ActionSourceRemaining() const
         return FMath::Max(0.f,AttackEnd-ActionAge)
             +(ImpactStrength>0.f?FMath::Max(0.f,WarhammerConicalThrust::HitStopSeconds-ImpactAge):0.f);
     if(Style==EQuickCombatStyle::Bow)
-        return FMath::Max(0.f,BowQuickCombatMotion::PlaybackSeconds(AttackEnd,ClipLength)
-            -BowQuickCombatMotion::PlaybackSeconds(ActionAge,ClipLength))
+        return (bBowAuthoredTiming?FMath::Max(0.f,AttackEnd-ActionAge)
+            :FMath::Max(0.f,BowQuickCombatMotion::PlaybackSeconds(AttackEnd,ClipLength)
+                -BowQuickCombatMotion::PlaybackSeconds(ActionAge,ClipLength)))
             +(ImpactStrength>0.f?FMath::Max(0.f,BowQuickCombatMotion::HitStopSeconds-ImpactAge):0.f);
     const auto* Player=Cast<AFPSGAMECharacter>(GetOwner());
     if(Player&&Player->bUseASH12&&IsRifleStyle())
@@ -241,11 +242,15 @@ void UFPSQuickCombatComponent::AdvanceAction(float Delta)
         float Remaining=Delta;
         if(!bContactDone)
         {
-            const float UntilContact=FMath::Max(0.f,PlaybackSeconds(ContactTime,ClipLength)
-                -PlaybackSeconds(ActionAge,ClipLength));
+            const float UntilContact=bBowAuthoredTiming
+                ?FMath::Max(0.f,ContactTime-ActionAge)
+                :FMath::Max(0.f,PlaybackSeconds(ContactTime,ClipLength)
+                    -PlaybackSeconds(ActionAge,ClipLength));
             if(Remaining<UntilContact)
             {
-                ActionAge=SourceSeconds(PlaybackSeconds(ActionAge,ClipLength)+Remaining,ClipLength);
+                ActionAge=bBowAuthoredTiming
+                    ?(ActionAge+Remaining)
+                    :SourceSeconds(PlaybackSeconds(ActionAge,ClipLength)+Remaining,ClipLength);
                 Remaining=0.f;
             }
             else
@@ -264,7 +269,9 @@ void UFPSQuickCombatComponent::AdvanceAction(float Delta)
         else if(ImpactStrength>0.f)
             Remaining-=FMath::Clamp(HitStopSeconds-PreviousImpactAge,0.f,Remaining);
         if(Remaining>0.f)
-            ActionAge=SourceSeconds(PlaybackSeconds(ActionAge,ClipLength)+Remaining,ClipLength);
+            ActionAge=bBowAuthoredTiming
+                ?(ActionAge+Remaining)
+                :SourceSeconds(PlaybackSeconds(ActionAge,ClipLength)+Remaining,ClipLength);
         Phase=PhaseForAge(ActionAge);
     }
     else if(bASH12)

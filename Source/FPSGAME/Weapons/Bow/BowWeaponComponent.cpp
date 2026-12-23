@@ -281,8 +281,8 @@ void UBowWeaponComponent::AdvanceActionBeforeCamera(float Delta)
     const bool bFollowThrough = Stage == EBowStage::Release
         && Elapsed < (ReleaseSeconds + RecoverSeconds) * .15625f;
     const bool bAlignHip = Stage == EBowStage::DrawEntry || IsDrawing() || Stage == EBowStage::LetDown
-        || (Stage == EBowStage::Ready && bArrowNocked)
-        || (Stage == EBowStage::Nocking && Elapsed >= NockSeconds * NockContactFraction)
+        || (!UsesApexBocekMotion() && Stage == EBowStage::Ready && bArrowNocked)
+        || (!UsesApexBocekMotion() && Stage == EBowStage::Nocking && Elapsed >= NockSeconds * NockContactFraction)
         || bFollowThrough;
     AdvanceWeight(HipAimProgress, bUsable && bAlignHip, DrawEntrySeconds,
         (ReleaseSeconds + RecoverSeconds) * .84375f);
@@ -322,7 +322,10 @@ void UBowWeaponComponent::AdvanceActionBeforeCamera(float Delta)
         }
         VisualTime += Delta;
         if (!Bash || Bash->GetStyle() != EQuickCombatStyle::Bow || !Bash->IsOccupyingLeftHand())
+        {
+            StopHandlingAudio();
             SetStage(EBowStage::Ready, 0.f);
+        }
         return;
     }
     Elapsed += Delta*StageActionRate;
@@ -330,7 +333,21 @@ void UBowWeaponComponent::AdvanceActionBeforeCamera(float Delta)
     switch (Stage)
     {
     case EBowStage::Equip:
-        if (Elapsed >= StageSeconds) SetStage(EBowStage::Ready, 0.f);
+        if (Elapsed >= StageSeconds)
+        {
+            if (bFirstEquipActive && bEquipFirstAutoNock && (ArrowsInPouch() > 0 || (Character.IsValid() && Character->HasInfiniteReserveAmmoFor(ArrowId))))
+                bArrowNocked = true;
+            bFirstEquipActive = false;
+            bEquipFirstAutoNock = false;
+            SetStage(EBowStage::Ready, 0.f);
+        }
+        break;
+    case EBowStage::Inspect:
+        if (Elapsed >= StageSeconds)
+        {
+            StopHandlingAudio();
+            SetStage(EBowStage::Ready, 0.f);
+        }
         break;
     case EBowStage::DrawEntry:
         if (bEntryNeedsArrow && !bTakeArrowSoundPlayed && Elapsed >= DrawEntrySeconds * .30f)

@@ -146,8 +146,8 @@ void UBowPartComponent::SetSkeletalMesh(USkeletalMesh* Mesh, bool bFitBeamToCams
     }
 }
 bool UBowPartComponent::HasMesh() const{return PartMesh||(FlexVisual&&FlexVisual->GetSkinnedAsset());}
-void UBowPartComponent::ApplyStringLoad(const FVector& NockCM,const FVector& BraceCM,float Distribution,float RingDegrees)
-{if(FlexVisual)FlexVisual->ApplyStringLoad(NockCM,BraceCM,Distribution,RingDegrees);}
+void UBowPartComponent::ApplyStringLoad(const FVector& NockCM,const FVector& BraceCM,float Distribution,float RingDegrees,const FVector* FullDrawOverrideCM)
+{if(FlexVisual)FlexVisual->ApplyStringLoad(NockCM,BraceCM,Distribution,RingDegrees,FullDrawOverrideCM);}
 bool UBowPartComponent::FlexTips(FVector& Upper,FVector& Lower) const{return FlexVisual&&FlexVisual->Tips(Upper,Lower);}
 bool UBowPartComponent::PoseString(const FVector& Upper,const FVector& Nock,const FVector& Lower,int32 Charges)
 {

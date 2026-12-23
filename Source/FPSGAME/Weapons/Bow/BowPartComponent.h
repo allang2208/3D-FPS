@@ -46,7 +46,7 @@ public:
     void SetMesh(UStaticMesh* Mesh);
     void SetSkeletalMesh(USkeletalMesh* Mesh, bool bFitBeamToCams = false);
     bool HasMesh() const;
-    void ApplyStringLoad(const FVector& NockCM,const FVector& BraceCM,float Distribution,float RingDegrees=0.f);
+    void ApplyStringLoad(const FVector& NockCM,const FVector& BraceCM,float Distribution,float RingDegrees=0.f,const FVector* FullDrawOverrideCM=nullptr);
     bool FlexTips(FVector& Upper,FVector& Lower) const;
     bool PoseString(const FVector& Upper,const FVector& Nock,const FVector& Lower,int32 Charges=0);
     UStaticMesh* GetMesh() const { return PartMesh; }

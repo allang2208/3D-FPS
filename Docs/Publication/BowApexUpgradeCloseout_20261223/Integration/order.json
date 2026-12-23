@@ -1,0 +1,57 @@
+{
+  "batch": "BowApexUpgradeCloseout_20261223",
+  "base_origin_main": "fb609de76",
+  "direct_published_summary": {
+    "new_source_files": [
+      "Source/FPSGAME/Weapons/Bow/FrontierBowApexAssets.h",
+      "Source/FPSGAME/Weapons/Bow/FrontierBowApexCamera.inl"
+    ],
+    "modified_self_contained_source_files": [
+      "Source/FPSGAME/Weapons/Bow/BowWeaponComponent.h",
+      "Source/FPSGAME/Weapons/Bow/BowWeaponComponent.cpp",
+      "Source/FPSGAME/Weapons/Bow/BowActions.cpp",
+      "Source/FPSGAME/Weapons/Bow/BowEquipment.cpp",
+      "Source/FPSGAME/Weapons/Bow/BowPresentation.cpp",
+      "Source/FPSGAME/Weapons/Bow/BowRelease.cpp",
+      "Source/FPSGAME/Weapons/Bow/BowArmsMeshComponent.h",
+      "Source/FPSGAME/Weapons/Bow/BowArmsMeshComponent.cpp",
+      "Source/FPSGAME/Weapons/Bow/BowPartComponent.h",
+      "Source/FPSGAME/Weapons/Bow/BowPartComponent.cpp",
+      "Source/FPSGAME/Weapons/Bow/BowFlexMeshComponent.h",
+      "Source/FPSGAME/Weapons/Bow/BowFlexMeshComponent.cpp",
+      "Source/FPSGAME/Characters/FPSBodyBowMotion.h",
+      "Source/FPSGAME/Characters/FPSPlayerBodyBow.cpp",
+      "Source/FPSGAME/Multiplayer/ColdSteelQuickCombatAuthority.cpp"
+    ],
+    "surgically_patched_shared_files": [
+      "Source/FPSGAME/Skills/FPSQuickCombatComponent.h (only ConfigureForBow(..., bool bUseAuthoredTiming=false) and bBowAuthoredTiming)",
+      "Source/FPSGAME/Skills/FPSQuickCombatComponent.cpp (only the 4 bBowAuthoredTiming timing branches)",
+      "Source/FPSGAME/UI/ColdSteelBows.cpp (only the 3 factory iron sight paths in IsShippedDarkBowPartMesh)",
+      "Source/FPSGAME/UI/ColdSteelWeaponIconCatalogCommandlet.cpp (only bow_dark / bow_woodsteel catalog icon registration)",
+      "Config/DefaultGame.ini (only the 3 /Game/Weapons/{FrontierBow_Apex_20261222,BowApexRetarget_20261223,BowFactorySights_20261223} AlwaysCook entries)",
+      "Content/ColdSteelData/bows.json (only the 3-bow Apex motion, draw_curve, presentation revision & ADS sight distance deltas)",
+      "Content/ColdSteelData/bow-gunsmith.json (only the 3-bow factory 1x iron sight defaults, part_overrides & factory_icon_sources)",
+      "Content/ColdSteelData/modular_outfits.json (only the SK_FrontierBow_Apex_Manny entries for jason & kaitlin)",
+      "Docs/Production/README.md (only the 2026-12-22..23 3-bow Apex upgrade, factory sights, closeout audit & publication index entries)"
+    ],
+    "tool_directories": [
+      "Tools/FrontierBow_ApexBocek_20261222/",
+      "Tools/FrontierBow_Apex_Game_20261222/",
+      "Tools/BowApexRetarget_20261223/",
+      "Tools/BowFactorySights_20261223/"
+    ],
+    "skill_files": [
+      "skills/ue5-weapon-workflow/references/bow-apex-bocek-retarget-and-factory-sights.md",
+      "skills/ue5-weapon-workflow/SKILL.md",
+      "skills/ue5-gmod-workflow/SKILL.md",
+      "skills/ue5-fps-arms-animation/SKILL.md",
+      "skills/_shared/fpsgame-task-closeout-audit/references/closeout-audit-checklist.md"
+    ]
+  },
+  "local_host_only_hooks_excluded_to_prevent_concurrent_leak": [
+    "Source/FPSGAME/Skills/QuickCombatPresentation.cpp (unpushed concurrent-session split file not yet on origin/main; carries our ConfigureForBow(float Length, bool bUseAuthoredTiming), GetBowSourcePlaybackRate() bBowAuthoredTiming 1:1 branch, and GetCameraMotion() bBowAuthoredTiming single-camera dedup)",
+    "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp (unpushed concurrent-session split file not yet on origin/main; carries our FrontierBowApexAssets preload block for all 3 bows with !IsRunningDedicatedServer() audio guard)",
+    "Source/FPSGAME/Weapons/Bow/BowRelease.cpp single token '* Profile->FoodBowStaminaMultiplier()' (references concurrent-session FoodBowStaminaMultiplier() not yet published on origin/main; omitted from the origin/main publication copy of BowRelease.cpp to preserve symbol closure while active in local D:/FPS3D/FPSGAME)"
+  ],
+  "note": "All local-host-only hooks above are compiled and verified in local D:/FPS3D/FPSGAME (UnrealEditor-FPSGAME.dll 2026-12-23 18:58:36, BUILD_EXIT=0, STALE_COUNT=0, COLD_VERIFY_EXIT=0), omitted from direct push onto origin/main strictly to prevent leaking unpushed concurrent-session splits or breaking symbol closure on origin/main."
+}

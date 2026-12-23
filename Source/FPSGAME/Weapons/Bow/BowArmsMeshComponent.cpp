@@ -25,6 +25,50 @@ void UBowArmsMeshComponent::SetLocomotion(UAnimSequence* Walk, UAnimSequence* Ru
     BraceContact = Brace;
 }
 
+void UBowArmsMeshComponent::SetAdsPose(UAnimSequence* Sequence, float Position, bool bLoop, float Weight)
+{
+    AdsClip = Sequence;
+    AdsPosition = Position;
+    bAdsLooping = bLoop;
+    AdsWeight = FMath::Clamp(Weight, 0.f, 1.f);
+}
+
+void UBowArmsMeshComponent::BlendAdsPose()
+{
+    auto* Mesh = GetSkeletalMeshAsset();
+    if (!Mesh || !AdsClip || AdsWeight <= KINDA_SMALL_NUMBER || CastTransfer > 0.f) return;
+    auto* Skeleton = Mesh->GetSkeleton();
+    if (!Skeleton || AdsClip->GetSkeleton() != Skeleton) return;
+    const float Length = AdsClip->GetPlayLength();
+    if (Length <= KINDA_SMALL_NUMBER) return;
+    auto& Pose = GetEditableComponentSpaceTransforms();
+    const auto& Ref = Mesh->GetRefSkeleton();
+    if (LocomotionMesh.Get() != Mesh || LocomotionBoneMap.Num() != Pose.Num())
+    {
+        LocomotionMesh = Mesh;
+        LocomotionBoneMap.SetNum(Pose.Num());
+        for (int32 I = 0; I < Pose.Num(); ++I)
+            LocomotionBoneMap[I] = Skeleton->GetSkeletonBoneIndexFromMeshBoneIndex(Mesh, I);
+    }
+    const double SampleTime = double(bAdsLooping ? FMath::Fmod(FMath::Max(0.f, AdsPosition), Length) : FMath::Clamp(AdsPosition, 0.f, Length));
+    const FAnimExtractContext AdsCtx(SampleTime);
+    const TArray<FTransform> Incoming = Pose;
+    for (int32 I = 0; I < Pose.Num(); ++I)
+    {
+        const int32 Parent = Ref.GetParentIndex(I);
+        const FTransform Base = Parent == INDEX_NONE ? Incoming[I] : Incoming[I].GetRelativeTransform(Incoming[Parent]);
+        FTransform Result = Base;
+        if (LocomotionBoneMap[I] != INDEX_NONE)
+        {
+            const FSkeletonPoseBoneIndex Bone(LocomotionBoneMap[I]);
+            FTransform Target = Ref.GetRefBonePose()[I];
+            AdsClip->GetBoneTransform(Target, Bone, AdsCtx, false);
+            Result.Blend(Base, Target, AdsWeight);
+        }
+        Pose[I] = Parent == INDEX_NONE ? Result : Result * Pose[Parent];
+    }
+}
+
 void UBowArmsMeshComponent::BlendLocomotion()
 {
     auto* Mesh = GetSkeletalMeshAsset();
@@ -123,8 +167,9 @@ void UBowArmsMeshComponent::MoveRightContact(const FVector& RequestedOffset)
     auto* Mesh = GetSkeletalMeshAsset();
     if (!Mesh) return;
     const auto* Bow = PresentationOwner.Get();
-    const bool Scoped = Bow && Bow->UsesCompoundOptic();
-    const float SightFit = Bow && CastTransfer <= 0.f && (Scoped || Bow->CompoundAimDepthCM > 0.)
+    const bool Scoped = Bow && Bow->UsesCompoundOptic() && !Bow->UsesApexBocekMotion();
+    const bool bApplyCompoundSightFit = Scoped || (Bow && Bow->CompoundAimDepthCM > 0. && !Bow->UsesApexBocekMotion());
+    const float SightFit = Bow && CastTransfer <= 0.f && bApplyCompoundSightFit
         ? FMath::SmoothStep(0.f, .62f, Bow->AimAlpha()) * (bBraceContact ? 1.f : ContactFitWeight) : 0.f;
     const float Clearance = Scoped ? SightFit : 0.f;
     const auto& Ref=Mesh->GetRefSkeleton();auto& Pose=GetEditableComponentSpaceTransforms();
@@ -280,6 +325,7 @@ void UBowArmsMeshComponent::KeepSupportShoulderBelowView()
     auto& Pose = GetEditableComponentSpaceTransforms();
     static const FName ClavicleName(TEXT("clavicle_l")), ShoulderName(TEXT("upperarm_l")), WristName(TEXT("hand_l"));
     static const FName GripName(TEXT("bow_grip")), NockName(TEXT("bow_nock"));
+    const int32 Clavicle = Ref.FindBoneIndex(ClavicleName);
     const int32 Shoulder = Ref.FindBoneIndex(ShoulderName), Wrist = Ref.FindBoneIndex(WristName);
     const int32 Grip = Ref.FindBoneIndex(GripName), Nock = Ref.FindBoneIndex(NockName);
     if (Pose.Num() != Ref.GetNum() || !Pose.IsValidIndex(Shoulder) || !Pose.IsValidIndex(Wrist) ||
@@ -294,10 +340,9 @@ void UBowArmsMeshComponent::KeepSupportShoulderBelowView()
         ? Bow->ReleasedNockCM : Bow->NockPoint(&HandInMount);
     const FTransform MeshToCamera = GetRelativeTransform() * Bow->PoseLayerTransform(GripInPivot, Mount, Tail);
     const FVector RootInView = MeshToCamera.TransformPosition(Pose[Shoulder].GetLocation());
-    // The native V7 left opening extends 9.3 cm from upperarm_l. Include
-    // the sleeve thickness and a small clearance from the bottom of the view.
-    constexpr double RimClearanceCM = 13.;
-    if (RootInView.X < -RimClearanceCM) return;
+    // Smooth front entry gate (no binary -13 cm cliff that can snap ON/OFF mid-draw).
+    const double FrontWeight = FMath::SmoothStep(-16., -6., RootInView.X);
+    if (FrontWeight <= UE_SMALL_NUMBER) return;
 
     const auto* Pawn = Cast<APawn>(GetOwner());
     const auto* PC = Pawn ? Cast<APlayerController>(Pawn->GetController()) : nullptr;
@@ -316,24 +361,47 @@ void UBowArmsMeshComponent::KeepSupportShoulderBelowView()
         VerticalTangent = HalfTan / (FMath::Max(.001, ProjectionTan) * Projection.ProjectionMatrix.M[1][1]);
     }
     const FVector Normal = FVector(VerticalTangent, 0., 1.).GetSafeNormal();
-    if (FVector::DotProduct(RootInView, Normal) <= -RimClearanceCM) return;
+    // Native V7 shoulder opening extends 9.3 cm from upperarm_l; include bulky
+    // sleeve/plate margin plus a C^2 soft-ramp warning band (zero slope at entry)
+    // so DrawMotionWeight sway can never pop or flicker across the frustum edge.
+    constexpr double RimClearanceCM = 14.5;
+    constexpr double ClavClearanceCM = 12.0;
+    constexpr double SoftWarnCM = 2.0;
+    constexpr double SoftKneeCM = 1.5;
+    const double ShoulderDot = FVector::DotProduct(RootInView, Normal);
+    double PeakExcess = FMath::Max(0., ShoulderDot + RimClearanceCM + SoftWarnCM);
+    if (Pose.IsValidIndex(Clavicle))
+    {
+        const FVector ClavInView = MeshToCamera.TransformPosition(Pose[Clavicle].GetLocation());
+        const double ClavFront = FMath::SmoothStep(-14., -4., ClavInView.X);
+        const double ClavExcess = FMath::Max(0., FVector::DotProduct(ClavInView, Normal) + ClavClearanceCM + SoftWarnCM) * ClavFront;
+        PeakExcess = FMath::Max(PeakExcess, ClavExcess);
+    }
+    const double Excess = PeakExcess * FrontWeight;
+    if (Excess <= 1e-4) return;
+    const double Retreat = (Excess * Excess) / (Excess + SoftKneeCM);
+    if (Retreat <= 1e-4) return;
 
-    // Rotate the complete bent arm around its fixed wrist. Moving the root
-    // alone stretches the elbow and separates a sleeve from the hand.
+    // Rotate the complete bent arm smoothly around its fixed wrist (capped at 22 deg
+    // to prevent extreme wrist/cuff shear).
     const FVector WristInView = MeshToCamera.TransformPosition(Pose[Wrist].GetLocation());
     const FVector Reach = RootInView - WristInView;
     const double Length = Reach.Size();
     if (Length < UE_SMALL_NUMBER) return;
-    const double Height = FMath::Clamp(-RimClearanceCM - FVector::DotProduct(WristInView, Normal), -Length, Length);
+    const double TargetDot = ShoulderDot - Retreat;
+    const double Height = FMath::Clamp(TargetDot - FVector::DotProduct(WristInView, Normal), -Length * .99, Length * .99);
     const FVector Tangent = FVector::VectorPlaneProject(Reach, Normal).GetSafeNormal(UE_SMALL_NUMBER, -FVector::RightVector);
     const FVector Target = Normal * Height + Tangent * FMath::Sqrt(FMath::Max(0., Length * Length - Height * Height));
-    const FQuat ViewDelta = FQuat::FindBetweenNormals(Reach / Length, Target / Length);
+    FQuat ViewDelta = FQuat::FindBetweenNormals(Reach / Length, Target / Length);
+    constexpr double MaxRetreatRad = FMath::DegreesToRadians(22.);
+    const double Angle = ViewDelta.GetAngle();
+    if (Angle > MaxRetreatRad && Angle > UE_SMALL_NUMBER)
+        ViewDelta = FQuat(ViewDelta.GetRotationAxis(), MaxRetreatRad);
     const FQuat Delta = (MeshToCamera.GetRotation().Inverse() * ViewDelta * MeshToCamera.GetRotation()).GetNormalized();
     if (SupportArmMesh.Get() != Mesh)
     {
         SupportArmMesh = Mesh;
         SupportArmBones.Reset();
-        const int32 Clavicle = Ref.FindBoneIndex(ClavicleName);
         if (Clavicle != INDEX_NONE)
             for (int32 I = Clavicle; I < Ref.GetNum(); ++I)
                 if ((I == Clavicle || Ref.BoneIsChildOf(I, Clavicle)) && I != Wrist && !Ref.BoneIsChildOf(I, Wrist))
@@ -350,6 +418,7 @@ void UBowArmsMeshComponent::KeepSupportShoulderBelowView()
 void UBowArmsMeshComponent::FinalizeBoneTransform()
 {
     BlendLocomotion();
+    BlendAdsPose();
     FitSharedContact();
     // Correct only the incoming carry pose. The existing handoff must retain
     // a cancelled full draw while it eases back to brace, rather than snapping.

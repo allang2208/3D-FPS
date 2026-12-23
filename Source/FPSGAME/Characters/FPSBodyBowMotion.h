@@ -10,7 +10,7 @@ inline FName Clip(const FFPSBodyState& State)
         ||State.Action==EFPSBodyAction::Traverse||State.Action==EFPSBodyAction::GunBash
         ||State.Motion==EFPSBodyMotion::Vault||State.Motion==EFPSBodyMotion::Mantle)return NAME_None;
     if(State.BowCastTransfer>0.f||State.bBowTwoHandConsume||State.Action==EFPSBodyAction::Cast||State.Action==EFPSBodyAction::Consume)return TEXT("Bow.Sparrow.Carry");
-    if(State.BowClip==TEXT("Draw"))return TEXT("Bow.Sparrow.Draw");
+    if(State.BowClip==TEXT("Draw")||State.BowClip==TEXT("LetDown"))return TEXT("Bow.Sparrow.Draw");
     if(State.BowClip==TEXT("Hold"))return TEXT("Bow.Sparrow.Hold");
     if(State.BowClip==TEXT("Release"))return TEXT("Bow.Sparrow.Release");
     if(State.BowClip==TEXT("Ready")||State.BowClip==TEXT("LoadedIdle"))return TEXT("Bow.Sparrow.Ready");
@@ -18,7 +18,10 @@ inline FName Clip(const FFPSBodyState& State)
     return NAME_None;
 }
 inline float Phase(const FFPSBodyState& State)
-{return FMath::Clamp(State.BowClipTime/FMath::Max(.001f,State.BowClipLength),0.f,1.f);}
+{
+    const float T=FMath::Clamp(State.BowClipTime/FMath::Max(.001f,State.BowClipLength),0.f,1.f);
+    return State.BowClip==TEXT("LetDown")?1.f-T:T;
+}
 inline bool Loops(FName Key)
 {return Key==TEXT("Bow.Sparrow.Carry")||Key==TEXT("Bow.Sparrow.Hold");}
 inline const FName WeightCurve(TEXT("SparrowBowWeight"));

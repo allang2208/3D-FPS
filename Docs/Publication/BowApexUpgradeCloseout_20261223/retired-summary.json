@@ -1,0 +1,75 @@
+{
+  "batch": "BowApexUpgradeCloseout_20261223",
+  "timestamp": "2026-12-23T19:08:18.251321",
+  "space_released_bytes": 0,
+  "space_released_note": "Same-drive moves to trash/ do not release disk space (earlier closeout deletion of 327 superseded intermediate frames freed 150.95 MiB separately).",
+  "total_moved_files": 172,
+  "total_moved_bytes": 340024209,
+  "total_moved_mib": 324.27,
+  "by_drive": {
+    "D": {
+      "count": 145,
+      "bytes": 126420613,
+      "mib": 120.56
+    },
+    "F": {
+      "count": 27,
+      "bytes": 213603596,
+      "mib": 203.71
+    }
+  },
+  "by_category": {
+    "pycache": {
+      "count": 10,
+      "bytes": 447290,
+      "mib": 0.43
+    },
+    "stage1_review_scripts": {
+      "count": 11,
+      "bytes": 133292,
+      "mib": 0.13
+    },
+    "oneoff_diag_scripts": {
+      "count": 10,
+      "bytes": 131019,
+      "mib": 0.12
+    },
+    "work_stage1_cache": {
+      "count": 53,
+      "bytes": 96101310,
+      "mib": 91.65
+    },
+    "qa_screenshots_gifs": {
+      "count": 57,
+      "bytes": 28051867,
+      "mib": 26.75
+    },
+    "oneoff_logs": {
+      "count": 4,
+      "bytes": 1555835,
+      "mib": 1.48
+    },
+    "f_stage1_review_master": {
+      "count": 7,
+      "bytes": 145888336,
+      "mib": 139.13
+    },
+    "f_blend1_backups": {
+      "count": 3,
+      "bytes": 846536,
+      "mib": 0.81
+    },
+    "f_art_reviews": {
+      "count": 17,
+      "bytes": 66868724,
+      "mib": 63.77
+    }
+  },
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\BowApexUpgradeCloseout_20261223",
+    "F": "F:\\FPSGAMEData\\trash\\BowApexUpgradeCloseout_20261223"
+  },
+  "full_manifest_path": "F:\\FPSGAMEData\\ArtProduction\\BowApexUpgradeCloseout_20261223\\retired.json",
+  "skipped_count": 0,
+  "skipped": []
+}

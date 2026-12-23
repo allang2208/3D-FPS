@@ -27,6 +27,8 @@ public:
     /** Speed-driven loops share one phase; the action pose remains the base. */
     void SetLocomotion(UAnimSequence* Walk, UAnimSequence* Run, float Phase,
         float Weight, float Sprint, bool bKeepBraceContact, const FVector& Brace);
+    /** Smooth Hip <-> upright ADS pose layer for Frontier Compound Bow Apex R6. */
+    void SetAdsPose(UAnimSequence* Sequence, float Position, bool bLoop, float Weight);
     /** Fit the shared draw to a bow's physical brace/anchor without copying clips. */
     void SetContactFit(bool bEnabled, const FVector& ReferenceBrace, const FVector& ReferenceDraw,
         const FVector& TargetBrace, const FVector& TargetDraw);
@@ -51,12 +53,16 @@ private:
     bool bCarryHandoff = false;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> WalkCycle;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> RunCycle;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> AdsClip;
+    float AdsPosition = 0.f, AdsWeight = 0.f;
+    bool bAdsLooping = false;
     TWeakObjectPtr<USkeletalMesh> LocomotionMesh;
     TArray<int32> LocomotionBoneMap;
     float GaitPhase = 0.f, GaitWeight = 0.f, SprintWeight = 0.f;
     bool bBraceContact = false;
     FVector BraceContact = FVector::ZeroVector;
     void BlendLocomotion();
+    void BlendAdsPose();
     void PreserveBraceContact();
     void FitSharedContact();
     void MoveRightContact(const FVector& Offset);

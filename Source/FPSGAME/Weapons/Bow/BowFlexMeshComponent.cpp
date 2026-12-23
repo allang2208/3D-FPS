@@ -50,6 +50,7 @@ void UBowFlexMeshComponent::SetFlexMesh(USkeletalMesh* Mesh)
 {
     SetSkeletalMesh(Mesh);SetComponentTickEnabled(false);SetBoundsScale(1.8f);
     bFlexReady=false;bStringReady=false;ReferenceCS.Reset();LastDistribution=-1.f;
+    LastNock=FVector(BIG_NUMBER);LastBrace=FVector(BIG_NUMBER);LastFullDraw=FVector(BIG_NUMBER);LastRing=BIG_NUMBER;
     for(auto& Position:LastString)Position=FVector(BIG_NUMBER);
     if(!Mesh)return;
     const auto& Ref=Mesh->GetRefSkeleton();ReferenceCS=Ref.GetRefBonePose();BoneSpaceTransforms=ReferenceCS;
@@ -102,16 +103,19 @@ FVector UBowFlexMeshComponent::TipPosition(int32 Side,float Angle,float Distribu
     }
     return Position;
 }
-void UBowFlexMeshComponent::ApplyStringLoad(const FVector& NockCM,const FVector& BraceCM,float Distribution,float RingDegrees)
+void UBowFlexMeshComponent::ApplyStringLoad(const FVector& NockCM,const FVector& BraceCM,float Distribution,float RingDegrees,const FVector* FullDrawOverrideCM)
 {
     if(!bFlexReady)return;
     Distribution=FMath::Clamp(Distribution,.5f,2.f);
-    if(NockCM.Equals(LastNock,.0001)&&BraceCM.Equals(LastBrace,.0001)&&FMath::IsNearlyEqual(Distribution,LastDistribution)&&FMath::IsNearlyEqual(RingDegrees,LastRing))return;
-    LastNock=NockCM;LastBrace=BraceCM;LastDistribution=Distribution;LastRing=RingDegrees;
+    const FVector FullDrawKey=FullDrawOverrideCM?*FullDrawOverrideCM:FVector::ZeroVector;
+    if(NockCM.Equals(LastNock,.0001)&&BraceCM.Equals(LastBrace,.0001)&&FullDrawKey.Equals(LastFullDraw,.0001)&&FMath::IsNearlyEqual(Distribution,LastDistribution)&&FMath::IsNearlyEqual(RingDegrees,LastRing))return;
+    LastNock=NockCM;LastBrace=BraceCM;LastFullDraw=FullDrawKey;LastDistribution=Distribution;LastRing=RingDegrees;
     const auto& Ref=GetSkinnedAsset()->GetRefSkeleton();
     if(const int32 End=Ref.FindBoneIndex(CompoundDrawEnd);End!=INDEX_NONE)
     {
-        const FVector Travel=ReferenceCS[End].GetLocation()-BraceCM;
+        const FVector EndCM=(FullDrawOverrideCM&&!FullDrawOverrideCM->Equals(BraceCM,1.f))
+            ?*FullDrawOverrideCM:ReferenceCS[End].GetLocation();
+        const FVector Travel=EndCM-BraceCM;
         const double Draw=FVector::DotProduct(NockCM-BraceCM,Travel)/FMath::Max(Travel.SizeSquared(),UE_DOUBLE_SMALL_NUMBER);
         const float Phase=FMath::Clamp(float(Draw)+RingDegrees*.008f,-.06f,1.f);
         const auto& Rest=Ref.GetRefBonePose();

@@ -15,6 +15,7 @@
 #include "BowQuickCombatMotion.h"
 #include "BowStats.h"
 #include "AuroraBeamVisual.h"
+#include "FrontierBowApexAssets.h"
 #include "../../Skills/FPSQuickCombatComponent.h"
 #include "../../Skills/FPSFireballComponent.h"
 #include "../../Movement/FPSDoorPushComponent.h"
@@ -104,15 +105,17 @@ void UBowWeaponComponent::InitializePresentation()
     Viewmodel->SetAffectDynamicIndirectLighting(false);
     Viewmodel->SetAffectDistanceFieldLighting(false);
     Viewmodel->bReceivesDecals = false;
+    Viewmodel->SetBoundsScale(5.f);
     Viewmodel->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
     // 没有 AnimBP：手臂序列由本组件按动作时钟单节点播放（与采集工具一致）。
     Viewmodel->PrimaryComponentTick.bStartWithTickEnabled = false;
     Viewmodel->RegisterComponent();
     Viewmodel->SetComponentTickEnabled(false);
     Viewmodel->SetVisibility(false);
-    // 与采集工具同一发放口径：目录里配了弓就补进背包（幂等，不覆盖玩家已有摆放）。
+    // Only the isolated authoring fixture needs free gear. A missing bow in
+    // gameplay can mean a new character, a transfer, a sale or a dropped item.
     if(Pawn->IsLocallyControlled())
-        if(auto* Profile=GameInstance->GetSubsystem<UColdSteelStatusModel>())Profile->GrantBow();
+        if(auto* Profile=GameInstance->GetSubsystem<UColdSteelStatusModel>();Profile&&Profile->IsAudit())Profile->GrantBow();
 }
 
 void UBowWeaponComponent::RefreshEquipment(UColdSteelStatusModel* Profile)
@@ -192,9 +195,13 @@ void UBowWeaponComponent::RefreshEquipment(UColdSteelStatusModel* Profile)
     Animations.Reset();
     ArrowHeadMesh = nullptr;
     DrawSound = ReleaseSound = NockSound = TakeArrowSound = nullptr;
+    EquipFirstSound = EquipSound = InspectSound = MeleeSound = nullptr;
     CurrentClip = NAME_None;
     bCurrentClipLoops=false;
     bUsesArms = false;
+    bApexMotion = false;
+    bFirstEquipActive = false;
+    bEquipFirstAutoNock = false;
     bPresentationReady = false;
     bHasGripMarker = bHasNockMarker = false;
     bHasRightHandBone = false;
@@ -206,6 +213,7 @@ void UBowWeaponComponent::RefreshEquipment(UColdSteelStatusModel* Profile)
     CarryRotation = FRotator::ZeroRotator;
     bHaveViewYaw = false;
     Viewmodel->SetLocomotion(nullptr, nullptr, 0.f, 0.f, 0.f, false, BraceNockCM);
+    Viewmodel->SetAdsPose(nullptr, 0.f, false, 0.f);
     AimProgress = CrouchProgress = 0.f;
     AimVelocity = AimSegmentStart = AimSegmentVelocity = 0.f;
     AimSegmentElapsed = AimSegmentDuration = 0.f;
@@ -245,6 +253,10 @@ void UBowWeaponComponent::RefreshEquipment(UColdSteelStatusModel* Profile)
     const FString QuickClip = ColdSteelInventory::Text(*Item, TEXT("bow_quick_combat_animation"));
     const FSoftObjectPath QuickPath(QuickClip.IsEmpty() ? FString(BowQuickCombatMotion::Asset) : QuickClip);
     bUsesArms = !ArmsPath.IsNull();
+    const bool bWantApex = bUsesArms && FrontierBowApexAssets::SupportsDefinition(EquippedDefinition)
+        && ArmsPath.ToString().Contains(TEXT("SK_FrontierBow_Apex_Manny"));
+    const bool bDedicatedServer = (GetWorld() && GetWorld()->GetNetMode() == NM_DedicatedServer) || IsRunningDedicatedServer();
+    const bool bLocalViewmodel = !bDedicatedServer && Character.IsValid() && Character->IsLocallyControlled();
     TArray<FSoftObjectPath> Paths;
     if(ColdSteelBow::AuroraRiser(Profile,Item))
     {
@@ -270,17 +282,33 @@ void UBowWeaponComponent::RefreshEquipment(UColdSteelStatusModel* Profile)
         }
         if (!GaitPrefix.IsEmpty())
             for (const TCHAR* Role : GaitRoles) Paths.AddUnique(BowAssetPath(GaitPrefix, Role));
+        if (bWantApex)
+        {
+            for (const TCHAR* ExtraRole : FrontierBowApexAssets::AllClipRoles())
+            {
+                if (!bLocalViewmodel && FCString::Strncmp(ExtraRole, TEXT("Ads"), 3) == 0) continue;
+                Paths.AddUnique(FSoftObjectPath(FrontierBowApexAssets::AnimationPathFor(EquippedDefinition, ExtraRole)));
+            }
+            if (!bDedicatedServer)
+            {
+                for (const TCHAR* SKey : { TEXT("EquipFirst"), TEXT("Equip"), TEXT("Inspect"), TEXT("Melee") })
+                    Paths.AddUnique(FSoftObjectPath(FrontierBowApexAssets::SoundPath(SKey)));
+            }
+        }
     }
     if (!HeadPath.IsNull()) Paths.Add(HeadPath);
-    for (const TCHAR* Key : { TEXT("bow_draw_sound"), TEXT("bow_release_sound"), TEXT("bow_nock_sound"), TEXT("bow_take_arrow_sound") })
+    if (!bDedicatedServer)
     {
-        const FSoftObjectPath Sound(ColdSteelInventory::Text(*Item, Key));
-        if (!Sound.IsNull()) Paths.Add(Sound);
+        for (const TCHAR* Key : { TEXT("bow_draw_sound"), TEXT("bow_release_sound"), TEXT("bow_nock_sound"), TEXT("bow_take_arrow_sound") })
+        {
+            const FSoftObjectPath Sound(ColdSteelInventory::Text(*Item, Key));
+            if (!Sound.IsNull()) Paths.Add(Sound);
+        }
+        // This handle retains the selected skill sound until unequip; never load on release.
+        Paths.AddUnique(PiercingReleaseSoundPath());
     }
-    // This handle retains the selected skill sound until unequip; never load on release.
-    Paths.AddUnique(PiercingReleaseSoundPath());
     LoadHandle = UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths,
-        FStreamableDelegate::CreateWeakLambda(this, [this, Prefix, GaitPrefix, ArmsPath, HeadPath, QuickPath, NewId, NewSignature, Resolved, OwnerProfile=TWeakObjectPtr<UColdSteelStatusModel>(Profile)]()
+        FStreamableDelegate::CreateWeakLambda(this, [this, Prefix, GaitPrefix, ArmsPath, HeadPath, QuickPath, bWantApex, bDedicatedServer, bLocalViewmodel, NewId, NewSignature, Resolved, OwnerProfile=TWeakObjectPtr<UColdSteelStatusModel>(Profile)]()
         {
             auto* LiveProfile = OwnerProfile.Get();
             const auto* LiveItem = LiveProfile ? LiveProfile->ActiveBow() : nullptr;
@@ -324,22 +352,55 @@ void UBowWeaponComponent::RefreshEquipment(UColdSteelStatusModel* Profile)
                     for (const TCHAR* Role : GaitRoles)
                         if (auto* Clip = Cast<UAnimSequence>(BowAssetPath(GaitPrefix, Role).ResolveObject()))
                             Animations.Add(Role, Clip);
+                if (bWantApex)
+                {
+                    for (const TCHAR* ExtraRole : FrontierBowApexAssets::AllClipRoles())
+                    {
+                        if (!bLocalViewmodel && FCString::Strncmp(ExtraRole, TEXT("Ads"), 3) == 0) continue;
+                        if (auto* Clip = Cast<UAnimSequence>(FSoftObjectPath(FrontierBowApexAssets::AnimationPathFor(EquippedDefinition, ExtraRole)).ResolveObject()))
+                            Animations.Add(FName(ExtraRole), Clip);
+                    }
+                }
             }
-            DrawSound = Cast<USoundBase>(FSoftObjectPath(ColdSteelInventory::Text(*Item, TEXT("bow_draw_sound"))).ResolveObject());
-            ReleaseSound = Cast<USoundBase>(FSoftObjectPath(ColdSteelInventory::Text(*Item, TEXT("bow_release_sound"))).ResolveObject());
-            NockSound = Cast<USoundBase>(FSoftObjectPath(ColdSteelInventory::Text(*Item, TEXT("bow_nock_sound"))).ResolveObject());
-            TakeArrowSound = Cast<USoundBase>(FSoftObjectPath(ColdSteelInventory::Text(*Item, TEXT("bow_take_arrow_sound"))).ResolveObject());
+            if (!bDedicatedServer)
+            {
+                DrawSound = Cast<USoundBase>(FSoftObjectPath(ColdSteelInventory::Text(*Item, TEXT("bow_draw_sound"))).ResolveObject());
+                ReleaseSound = Cast<USoundBase>(FSoftObjectPath(ColdSteelInventory::Text(*Item, TEXT("bow_release_sound"))).ResolveObject());
+                NockSound = Cast<USoundBase>(FSoftObjectPath(ColdSteelInventory::Text(*Item, TEXT("bow_nock_sound"))).ResolveObject());
+                TakeArrowSound = Cast<USoundBase>(FSoftObjectPath(ColdSteelInventory::Text(*Item, TEXT("bow_take_arrow_sound"))).ResolveObject());
+                if (bWantApex)
+                {
+                    EquipFirstSound = Cast<USoundBase>(FSoftObjectPath(FrontierBowApexAssets::SoundPath(TEXT("EquipFirst"))).ResolveObject());
+                    EquipSound = Cast<USoundBase>(FSoftObjectPath(FrontierBowApexAssets::SoundPath(TEXT("Equip"))).ResolveObject());
+                    InspectSound = Cast<USoundBase>(FSoftObjectPath(FrontierBowApexAssets::SoundPath(TEXT("Inspect"))).ResolveObject());
+                    MeleeSound = Cast<USoundBase>(FSoftObjectPath(FrontierBowApexAssets::SoundPath(TEXT("Melee"))).ResolveObject());
+                }
+            }
             auto* Riser = Part(SlotRiser);
             const bool bReady = Riser && Riser->HasMesh() && (!bUsesArms ||
                 (Viewmodel->GetSkeletalMeshAsset() && Animations.FindRef(ClipIdle) && Animations.FindRef(ClipDraw)
                  && Animations.FindRef(ClipNock) && Animations.FindRef(ClipRelease)));
+            bApexMotion = bReady && bWantApex && Animations.FindRef(TEXT("EquipFirst")) != nullptr;
             bPresentationReady = bReady;
             Feedback = bReady ? FString()
                               : TEXT("弓模型未加载完成，重新装备试试");
             FeedbackSeconds = bReady ? 0.f : 3.f;
             if(bReady)
             {
-                if(Character->IsLocallyControlled())SetStage(EBowStage::Equip,EquipSeconds);
+                if(Character->IsLocallyControlled())
+                {
+                    bool bPlayFirst = false;
+                    if (bApexMotion && !NewId.IsEmpty() && !Character->MW19FirstEquippedInstances.Contains(NewId))
+                    {
+                        Character->MW19FirstEquippedInstances.Add(NewId);
+                        bPlayFirst = true;
+                    }
+                    bFirstEquipActive = bPlayFirst;
+                    bEquipFirstAutoNock = bPlayFirst && (ArrowsInPouch() > 0 || Character->HasInfiniteReserveAmmoFor(ArrowId));
+                    SetStage(EBowStage::Equip, bPlayFirst ? FrontierBowApexAssets::EquipFirstSeconds : EquipSeconds);
+                    if (bApexMotion && !bDedicatedServer)
+                        PlayHandlingSound(bPlayFirst ? EquipFirstSound : EquipSound, 0.72f);
+                }
                 else {Stage=EBowStage::Ready;Elapsed=0.f;PlayClip(ClipIdle,0.f,true);}
                 if(auto* Body=Character->FindComponentByClass<UFPSPlayerBodyComponent>())Body->RefreshEquipment();
             }
@@ -381,7 +442,6 @@ void UBowWeaponComponent::ApplyNumbers(const FColdSteelItem* Item)
     GravityCM = Number(TEXT("arrow_gravity_cm"), 980.f);
     RangeCM = Number(TEXT("range_cm"), 28000.f);
     StaminaCost = Number(TEXT("stamina_cost"), 3.f);
-    CriticalChance = Number(TEXT("critical_chance"), -1.f);
     ToughnessMultiplier = Number(TEXT("toughness_multiplier"), 0.f);
     LengthCM = Number(TEXT("bow_length_cm"), LengthCM);
     DepthCM = Number(TEXT("bow_depth_cm"), DepthCM);
@@ -613,7 +673,11 @@ void UBowWeaponComponent::ApplyParts(const FColdSteelItem* Item)
     // 细杆粗细同样两键并存：新键优先，旧平铺键兜底。
     StringRadiusCM = Number(*PartKey(SlotString, TEXT("radius_cm")), StringRadiusCM);
     ArrowRadiusCM = Number(*PartKey(SlotArrow, TEXT("radius_cm")), ArrowRadiusCM);
-    BowScale = Number(*PartKey(SlotRiser, TEXT("scale")), BowScale);
+    const float RiserPartScale = Number(*PartKey(SlotRiser, TEXT("scale")), 1.f);
+    const bool bApexScale = FrontierBowApexAssets::SupportsDefinition(EquippedDefinition)
+        && ColdSteelInventory::Text(*Item, TEXT("bow_viewmodel")).Contains(TEXT("SK_FrontierBow_Apex_Manny"));
+    const float DefaultApexScale = EquippedDefinition == TEXT("bow_frontier_compound") ? 0.96f : 1.f;
+    BowScale = bApexScale ? Number(TEXT("bow_scale"), DefaultApexScale) * RiserPartScale : Number(*PartKey(SlotRiser, TEXT("scale")), BowScale);
     if (Riser) Riser->SetRelativeScale3D(FVector(BowScale));
     for (auto& Pair : Parts) if (!SlotOrder.Contains(Pair.Key) && Pair.Value) Pair.Value->SetPartVisible(false);
     CollectPartAssets(Item);

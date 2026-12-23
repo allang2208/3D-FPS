@@ -45,7 +45,7 @@ public:
     void ConfigureForClipLength(float Length, bool bDualPistol=false);
     /** 切换为步枪枪托砸击，并按实际 clip 长度推导时间轴。 */
     void ConfigureForRifle(float Length,bool bM4Reference=false);
-    void ConfigureForBow(float Length);
+    void ConfigureForBow(float Length, bool bUseAuthoredTiming=false);
     void ConfigureForStaffPunch();
     void ConfigureForTorchStrike();
     void ConfirmTorchContact(const FVector& Point);
@@ -78,6 +78,7 @@ private:
     bool IsRifleStyle() const { return Style==EQuickCombatStyle::Rifle || Style==EQuickCombatStyle::M4ReferenceRifle; }
     EQuickCombatStyle Style=EQuickCombatStyle::Pistol;
     bool bWarhammerHeadThrust=false;
+    bool bBowAuthoredTiming=false;
     EQuickCombatBashPhase Phase=EQuickCombatBashPhase::None;
     float ActionAge=0.f;
     // 运行时时间轴（由 clip 长度换算）

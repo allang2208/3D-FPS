@@ -14,6 +14,8 @@
 #include "BowScopeOptics.h"
 #include "BowQuickCombatMotion.h"
 #include "BowStats.h"
+#include "FrontierBowApexAssets.h"
+#include "FrontierBowApexCamera.inl"
 #include "../../Skills/FPSQuickCombatComponent.h"
 #include "../../Skills/FPSFireballComponent.h"
 #include "../../Movement/FPSDoorPushComponent.h"
@@ -56,8 +58,10 @@ bool UBowWeaponComponent::UsesCompoundOptic() const
 
 float UBowWeaponComponent::AimZoomAlpha() const
 {
-    // Finish the scoped wrist adjustment before increasing magnification.
-    return UsesCompoundOptic() ? FMath::SmoothStep(.62f, 1.f, AimAlpha()) : AimAlpha();
+    // Legacy compound optics finish a scoped wrist bend before zooming; Apex Manny ADS is already lens-clear.
+    return UsesCompoundOptic()
+        ? FMath::SmoothStep(UsesApexBocekMotion() ? .20f : .62f, 1.f, AimAlpha())
+        : AimAlpha();
 }
 
 float UBowWeaponComponent::PickupSeatAlpha() const
@@ -217,6 +221,49 @@ void UBowWeaponComponent::GetCameraMotion(FVector& Location, FRotator& Rotation)
     Rotation = FRotator::ZeroRotator;
     if (!IsEquipped() || Elapsed < 0.f) return;
     const float Scale = (1.f - AimAlpha()) * FMath::Max(0.f, CVarBowSway.GetValueOnGameThread());
+    const bool bApexDynamicAds = UsesApexBocekMotion() && !(bHasAimSight && OpticalMinimum > 1.f);
+    const float ApexCamScale = (bApexDynamicAds ? FMath::Lerp(1.f, .45f, AimAlpha()) : (1.f - AimAlpha()))
+        * FMath::Max(0.f, CVarBowSway.GetValueOnGameThread());
+    const float RoleCamScale = Stage == EBowStage::QuickCombat
+        ? FMath::Max(0.f, CVarBowSway.GetValueOnGameThread()) : ApexCamScale;
+    if (UsesApexBocekMotion() && RoleCamScale > KINDA_SMALL_NUMBER)
+    {
+        FName CamRole = NAME_None;
+        float CamTime = Elapsed;
+        const bool bUseAdsCam = AimAlpha() > .5f;
+        switch (Stage)
+        {
+        case EBowStage::Equip:
+            CamRole = bFirstEquipActive ? FName(TEXT("EquipFirst")) : FName(TEXT("Equip"));
+            CamTime = Elapsed / FMath::Max(.001f, StageSeconds) * ClipLength(*CamRole.ToString());
+            break;
+        case EBowStage::Drawing:
+            CamRole = bUseAdsCam ? FName(TEXT("AdsDraw")) : FName(TEXT("Draw"));
+            CamTime = Elapsed / FMath::Max(.001f, DrawSeconds) * ClipLength(*CamRole.ToString());
+            break;
+        case EBowStage::Release:
+        case EBowStage::Recover:
+            CamRole = bUseAdsCam ? FName(TEXT("AdsRelease")) : FName(TEXT("Release"));
+            CamTime = ((Stage == EBowStage::Release ? Elapsed : ReleaseSeconds + Elapsed)
+                / FMath::Max(.001f, ReleaseSeconds + RecoverSeconds)) * ClipLength(*CamRole.ToString());
+            break;
+        case EBowStage::QuickCombat:
+            CamRole = FName(TEXT("QuickCombat"));
+            break;
+        case EBowStage::Inspect:
+            CamRole = FName(TEXT("Inspect"));
+            break;
+        default:
+            break;
+        }
+        FVector ApexLoc = FVector::ZeroVector;
+        FRotator ApexRot = FRotator::ZeroRotator;
+        if (!CamRole.IsNone() && FrontierBowApexCamera::Sample(CamRole, CamTime, ApexLoc, ApexRot))
+        {
+            Location += ApexLoc * RoleCamScale;
+            Rotation += ApexRot * RoleCamScale;
+        }
+    }
     float Ratio = DrawFraction();
     if (ReleaseFeedbackAge >= 0.f && ReleaseFeedbackAge < .14f)
         Ratio = FMath::Max(Ratio, ReleaseRatio * (1.f - FMath::SmoothStep(0.f, 1.f, ReleaseFeedbackAge / .14f)));
@@ -274,11 +321,15 @@ FTransform UBowWeaponComponent::PoseLayerTransform(const FTransform& Grip, const
 {
     const FVector GripLocation = Grip.GetLocation();
     const float Low = FMath::SmoothStep(0.f, 1.f, CrouchProgress);
+    const bool bApexQuick = Stage == EBowStage::QuickCombat && UsesApexBocekMotion();
     const float PushTime = Stage == EBowStage::QuickCombat
-        ? Elapsed / FMath::Max(.001f, StageSeconds) * BowQuickCombatMotion::Length : 0.f;
+        ? (bApexQuick ? Elapsed : Elapsed / FMath::Max(.001f, StageSeconds) * BowQuickCombatMotion::Length) : 0.f;
     const float PushWeight = Stage == EBowStage::QuickCombat
-        ? FMath::SmoothStep(0.f, BowQuickCombatMotion::Grip, PushTime)
-            * (1.f - FMath::SmoothStep(BowQuickCombatMotion::LetGo, BowQuickCombatMotion::Length, PushTime)) : 0.f;
+        ? (bApexQuick
+            ? FMath::SmoothStep(0.f, FrontierBowApexAssets::QuickCombatRelease, PushTime)
+                * (1.f - FMath::SmoothStep(FrontierBowApexAssets::QuickCombatFollow, FMath::Max(.05f, StageSeconds), PushTime))
+            : FMath::SmoothStep(0.f, BowQuickCombatMotion::Grip, PushTime)
+                * (1.f - FMath::SmoothStep(BowQuickCombatMotion::LetGo, BowQuickCombatMotion::Length, PushTime))) : 0.f;
     // The authored push is horizontal even when entered from a crouched or
     // nocked hold. Fade the holding cant/alignment out and restore on recovery.
     FQuat HipRotation(FVector::ForwardVector,
@@ -318,43 +369,65 @@ FTransform UBowWeaponComponent::PoseLayerTransform(const FTransform& Grip, const
     // actual arrow axis back to the reticle instead of putting its near nock
     // directly in front of the eye. All contacts share the same rigid delta.
     const float Aim = AimAlpha();
-    const float SightMotion = 1.f - Aim;
-    const float Kick = ReleasePulse() * .4f * SightMotion;
-    const FVector AimAnchor = bHasAimSight ? AimSightPointCM : ArrowRestCM;
-    const FVector TargetAnchor = (bHasAimSight ? FVector(AimSightDistanceCM, 0.f, 0.f) : AimRestLocationCM)
-        + FVector(-.45f * Kick, 0.f, -.1f * Kick);
     const bool CompoundOptic = UsesCompoundOptic();
-    FVector AimTail = Nock;
-    if (CompoundOptic && (Stage == EBowStage::Nocking || (Stage == EBowStage::DrawEntry && bEntryNeedsArrow)))
+    const bool bOpticalMagnified = bHasAimSight && OpticalMinimum > 1.f;
+    const bool bApexDynamicIronAds = UsesApexBocekMotion() && !bOpticalMagnified;
+    const float SightMotion = bApexDynamicIronAds ? FMath::Lerp(1.f, .32f, Aim) : (1.f - Aim);
+    const float Kick = ReleasePulse() * .4f * SightMotion;
+    FQuat AimRotation = FQuat::Identity;
+    FVector AimLocation = FVector::ZeroVector;
+    if (bApexDynamicIronAds)
     {
-        // The hand carries the loose arrow below the glass. Keep the mounted
-        // sight on its reference axis until the fingers have seated the nock.
-        AimTail = FMath::Lerp(CompoundSightNock(Nock), Nock, PickupSeatAlpha());
+        // Preserve 100% of Apex Bocek's authored ADS rotation, 20.6->0 deg cant-to-vertical draw,
+        // overdraw surge, organic breathing, ADS release kick, and ADS arrow nock across all 3 bows.
+        // Translate rigidly from AdsHold[0] so 1x sights (Frontier iron / Dark wood ring) or bare-bow
+        // arrow-line (WoodSteel factory / Dark no_sight) land cleanly on screen center without locking rotation.
+        const FVector LocalAnchor = bHasAimSight ? AimSightPointCM : (ArrowRestCM + FVector(0.f, 0.f, 2.2f));
+        const float TargetDist = bHasAimSight ? AimSightDistanceCM : 56.f;
+        const FVector AnchorBase = FrontierBowApexAssets::AdsHoldAnchorBaseCM(EquippedDefinition, LocalAnchor, BowScale);
+        const FVector DynamicOffset = FVector(TargetDist, 0.f, 0.f) - AnchorBase;
+        const float AdsKick = ReleasePulse() * .35f;
+        AimRotation = FRotator(.35f * AdsKick, .08f * AdsKick, 0.f).Quaternion();
+        const FVector AimGripPos = GripLocation + DynamicOffset + FVector(-.55f * AdsKick, 0.f, -.12f * AdsKick);
+        AimLocation = AimGripPos - AimRotation.RotateVector(GripLocation);
     }
-    const FVector ArrowAxis = (ArrowRestCM - AimTail).GetSafeNormal();
-    FQuat TargetRotation = AimBowRotation.Quaternion();
-    const FVector Axis = TargetRotation.RotateVector(ArrowAxis);
-    const FVector RestFromAnchor = TargetRotation.RotateVector((ArrowRestCM - AimAnchor) * BowScale);
-    const double AimDepth = CompoundAimDepthCM > 0. ? CompoundAimDepthCM : FMath::Max(200.f, RangeCM);
-    const FVector TargetFromAnchor = FVector(AimDepth, 0., 0.) - TargetAnchor;
-    const double Along = FVector::DotProduct(RestFromAnchor, Axis);
-    const double Discriminant = FMath::Square(Along) + TargetFromAnchor.SizeSquared() - RestFromAnchor.SizeSquared();
-    // The compound's drawing hand is fitted first. Correct any remainder about
-    // the glass centre, including blends where the arm could not reach its contact.
-    if ((!HasOpticalSight() || (CompoundOptic && CompoundAimDepthCM > 0.)) && !Axis.IsNearlyZero() && Discriminant > 0.)
+    else
     {
-        // Keep the physical pin on screen centre while the real arrow axis
-        // converges on the same aiming ray. Moving only a HUD dot is insufficient.
-        const FVector RayPoint = RestFromAnchor + Axis * (-Along + FMath::Sqrt(Discriminant));
-        TargetRotation = (FQuat::FindBetweenNormals(RayPoint.GetSafeNormal(), TargetFromAnchor.GetSafeNormal())
-            * TargetRotation).GetNormalized();
+        const FVector AimAnchor = bHasAimSight ? AimSightPointCM : ArrowRestCM;
+        const FVector TargetAnchor = (bHasAimSight ? FVector(AimSightDistanceCM, 0.f, 0.f) : AimRestLocationCM)
+            + FVector(-.45f * Kick, 0.f, -.1f * Kick);
+        FVector AimTail = Nock;
+        if (CompoundOptic && (Stage == EBowStage::Nocking || (Stage == EBowStage::DrawEntry && bEntryNeedsArrow)))
+        {
+            // The hand carries the loose arrow below the glass. Keep the mounted
+            // sight on its reference axis until the fingers have seated the nock.
+            AimTail = FMath::Lerp(CompoundSightNock(Nock), Nock, PickupSeatAlpha());
+        }
+        const FVector ArrowAxis = (ArrowRestCM - AimTail).GetSafeNormal();
+        FQuat TargetRotation = AimBowRotation.Quaternion();
+        const FVector Axis = TargetRotation.RotateVector(ArrowAxis);
+        const FVector RestFromAnchor = TargetRotation.RotateVector((ArrowRestCM - AimAnchor) * BowScale);
+        const double AimDepth = CompoundAimDepthCM > 0. ? CompoundAimDepthCM : FMath::Max(200.f, RangeCM);
+        const FVector TargetFromAnchor = FVector(AimDepth, 0., 0.) - TargetAnchor;
+        const double Along = FVector::DotProduct(RestFromAnchor, Axis);
+        const double Discriminant = FMath::Square(Along) + TargetFromAnchor.SizeSquared() - RestFromAnchor.SizeSquared();
+        // The compound's drawing hand is fitted first. Correct any remainder about
+        // the glass centre, including blends where the arm could not reach its contact.
+        if ((!HasOpticalSight() || (CompoundOptic && CompoundAimDepthCM > 0.)) && !Axis.IsNearlyZero() && Discriminant > 0.)
+        {
+            // Keep the physical pin on screen centre while the real arrow axis
+            // converges on the same aiming ray. Moving only a HUD dot is insufficient.
+            const FVector RayPoint = RestFromAnchor + Axis * (-Along + FMath::Sqrt(Discriminant));
+            TargetRotation = (FQuat::FindBetweenNormals(RayPoint.GetSafeNormal(), TargetFromAnchor.GetSafeNormal())
+                * TargetRotation).GetNormalized();
+        }
+        // Keep the short release kick after the aiming correction.
+        TargetRotation = (FRotator(.3f * Kick, .06f * Kick, 0.f).Quaternion() * TargetRotation).GetNormalized();
+        AimRotation = (TargetRotation * Mount.GetRotation().Inverse()).GetNormalized();
+        const FVector TargetGrip = TargetAnchor - TargetRotation.RotateVector(AimAnchor * BowScale);
+        AimLocation = TargetGrip - AimRotation.RotateVector(Mount.GetLocation());
     }
-    // Keep the short release kick after the aiming correction.
-    TargetRotation = (FRotator(.3f * Kick, .06f * Kick, 0.f).Quaternion() * TargetRotation).GetNormalized();
-    const FQuat AimRotation = (TargetRotation * Mount.GetRotation().Inverse()).GetNormalized();
-    const FVector TargetGrip = TargetAnchor - TargetRotation.RotateVector(AimAnchor * BowScale);
-    const FVector AimLocation = TargetGrip - AimRotation.RotateVector(Mount.GetLocation());
-    const float PoseAim = CompoundOptic ? FMath::SmoothStep(0.f, .82f, Aim) : Aim;
+    const float PoseAim = (CompoundOptic ? FMath::SmoothStep(0.f, .82f, Aim) : Aim) * (1.f - PushWeight);
     FQuat Rotation = FQuat::Slerp(HipRotation, AimRotation, PoseAim).GetNormalized();
     // Interpolate the grip position as well as orientation, so the transition
     // rotates around the held bow instead of swinging it around the camera.
@@ -450,8 +523,9 @@ void UBowWeaponComponent::UpdateBowGeometry()
     if (Riser)
     {
         const bool Loaded = IsDrawing() || Stage == EBowStage::LetDown || Stage == EBowStage::Release || Stage == EBowStage::Recover
-            || (Stage == EBowStage::DrawEntry && bEntryNeedsArrow && ReleaseFeedbackAge >= 0.f && ReleaseFeedbackAge < RingSeconds);
-        Riser->ApplyStringLoad(Loaded ? Nock : BraceNockCM, BraceNockCM, FlexDistribution, -1.45f * ReleaseRing());
+            || (Stage == EBowStage::DrawEntry && bEntryNeedsArrow && ReleaseFeedbackAge >= 0.f && ReleaseFeedbackAge < RingSeconds)
+            || (UsesApexBocekMotion() && ((Stage == EBowStage::Ready && bArrowNocked && AimAlpha() > KINDA_SMALL_NUMBER) || Stage == EBowStage::Inspect));
+        Riser->ApplyStringLoad(Loaded ? Nock : BraceNockCM, BraceNockCM, FlexDistribution, -1.45f * ReleaseRing(), &DrawAnchorCM);
         Riser->FlexTips(Upper, Lower);
     }
     if (auto* BowString = Part(SlotString))
@@ -469,9 +543,13 @@ void UBowWeaponComponent::UpdateBowGeometry()
     if (auto* ArrowRest = Part(SlotArrow))
     {
         const bool bEntryNock = Stage == EBowStage::DrawEntry && bEntryNeedsArrow;
+        const bool bEquipFirstArrow = Stage == EBowStage::Equip && bFirstEquipActive && bEquipFirstAutoNock
+            && Elapsed >= FrontierBowApexAssets::EquipFirstArrowAppearSec;
         const float TakePhase = bEntryNock ? Elapsed / DrawEntrySeconds : Elapsed / NockSeconds;
-        const bool bTakingArrow = (Stage == EBowStage::Nocking || bEntryNock) && TakePhase >= .34f;
-        const bool bVisibleArrow = Stage != EBowStage::QuickCombat && (bArrowNocked || bTakingArrow);
+        const bool bTakingArrow = ((Stage == EBowStage::Nocking || bEntryNock) && TakePhase >= .34f) || bEquipFirstArrow;
+        const bool bQuickCombatArrowHidden = Stage == EBowStage::QuickCombat
+            && !(UsesApexBocekMotion() && Elapsed >= FrontierBowApexAssets::QuickCombatArrowReappearSec);
+        const bool bVisibleArrow = !bQuickCombatArrowHidden && (bArrowNocked || bTakingArrow);
         ArrowRest->SetPartVisible(bVisibleArrow);
         if (bVisibleArrow)
         {
@@ -482,12 +560,15 @@ void UBowWeaponComponent::UpdateBowGeometry()
                 const FTransform Hand = Viewmodel->GetSocketTransform(TEXT("bow_nock"), RTS_Component) * Viewmodel->GetRelativeTransform();
                 const FTransform Mount = AnimatedRiserMount();
                 const FVector CarryTail = Mount.InverseTransformPosition(Hand.GetLocation());
-                const bool bOrientedMarker = bEntryNock ? DrawEntryClip() != ClipDraw : bNockHasCarryAxis;
+                const bool bOrientedMarker = bEquipFirstArrow ? true : (bEntryNock ? DrawEntryClip() != ClipDraw : bNockHasCarryAxis);
                 const FVector CarryAxis = bOrientedMarker
                     ? Mount.InverseTransformVectorNoScale(Hand.GetRotation().GetForwardVector()).GetSafeNormal()
                     : (ArrowRestCM - CarryTail).GetSafeNormal();
-                const float Seat = PickupSeatAlpha();
-                const float AimedCarry = (CompoundAimDepthCM > 0. || UsesCompoundOptic()) ? AimAlpha() : 0.f;
+                const float Seat = bEquipFirstArrow
+                    ? FMath::SmoothStep(FrontierBowApexAssets::EquipFirstArrowSeatSec - .20f,
+                        FrontierBowApexAssets::EquipFirstArrowSeatSec, Elapsed)
+                    : PickupSeatAlpha();
+                const float AimedCarry = (!bEquipFirstArrow && !UsesApexBocekMotion() && (CompoundAimDepthCM > 0. || UsesCompoundOptic())) ? AimAlpha() : 0.f;
                 Tail = FMath::Lerp(CarryTail, Nock, Seat * (1.f - AimedCarry));
                 const FVector RestAxis = (ArrowRestCM - Tail).GetSafeNormal();
                 Axis = FMath::Lerp(CarryAxis, RestAxis, Seat).GetSafeNormal();
@@ -525,10 +606,71 @@ void UBowWeaponComponent::PlayClip(const TCHAR* Name, float Position, bool bLoop
     const bool bCarry = Stage == EBowStage::Ready;
     const float CarryWeight = bCarry ? GaitWeight * FMath::Lerp(1.f, .48f, CrouchProgress)
         * FMath::Lerp(1.f, .12f, AimAlpha()) * AimShakeScale() : 0.f;
+    const bool bKeepBrace = bCarry && bLoadedCarry && (!UsesApexBocekMotion() || AimAlpha() <= KINDA_SMALL_NUMBER);
     Viewmodel->SetLocomotion(
         Animations.FindRef(bLoadedCarry ? TEXT("LoadedWalk") : TEXT("Walk")),
         Animations.FindRef(bLoadedCarry ? TEXT("LoadedRun") : TEXT("Run")),
-        GaitPhase, CarryWeight, SprintBlend, bCarry && bLoadedCarry, BraceNockCM);
+        GaitPhase, CarryWeight, SprintBlend, bKeepBrace, BraceNockCM);
+    if (UsesApexBocekMotion() && AimAlpha() > KINDA_SMALL_NUMBER && CastTransferAlpha <= 0.f)
+    {
+        UAnimSequence* AdsSeq = nullptr;
+        float AdsPos = 0.f;
+        bool bAdsLoop = false;
+        if (Stage == EBowStage::Ready)
+        {
+            AdsSeq = Animations.FindRef(bArrowNocked ? TEXT("AdsIdle") : TEXT("AdsIdleEmpty"));
+            AdsPos = VisualTime;
+            bAdsLoop = true;
+        }
+        else if (Stage == EBowStage::Drawing)
+        {
+            AdsSeq = Animations.FindRef(TEXT("AdsDraw"));
+            AdsPos = FMath::Clamp(Elapsed / FMath::Max(.001f, DrawSeconds), 0.f, 1.f) * ClipLength(TEXT("AdsDraw"));
+        }
+        else if (Stage == EBowStage::Holding)
+        {
+            AdsSeq = Animations.FindRef(TEXT("AdsHold"));
+            AdsPos = HoldElapsed;
+            bAdsLoop = true;
+        }
+        else if (Stage == EBowStage::LetDown)
+        {
+            AdsSeq = Animations.FindRef(TEXT("AdsLetDown"));
+            const float T = FMath::Clamp(Elapsed / FMath::Max(.001f, StageSeconds), 0.f, 1.f);
+            AdsPos = FMath::Lerp(1.f - LetDownPhase, 1.f, T) * ClipLength(TEXT("AdsLetDown"));
+        }
+        else if (Stage == EBowStage::Release || Stage == EBowStage::Recover)
+        {
+            AdsSeq = Animations.FindRef(TEXT("AdsRelease"));
+            const float RelT = (Stage == EBowStage::Release ? Elapsed : ReleaseSeconds + Elapsed)
+                / FMath::Max(.001f, ReleaseSeconds + RecoverSeconds);
+            AdsPos = FMath::Clamp(RelT, 0.f, 1.f) * ClipLength(TEXT("AdsRelease"));
+        }
+        else if (Stage == EBowStage::Nocking)
+        {
+            AdsSeq = Animations.FindRef(TEXT("AdsNock"));
+            AdsPos = FMath::Clamp(Elapsed / FMath::Max(.001f, NockSeconds), 0.f, 1.f) * ClipLength(TEXT("AdsNock"));
+        }
+        else if (Stage == EBowStage::DrawEntry)
+        {
+            if (bEntryNeedsArrow)
+            {
+                const TCHAR* AdsEntry = bChainEntry ? TEXT("AdsChainNock") : TEXT("AdsQuickNock");
+                AdsSeq = Animations.FindRef(AdsEntry);
+                AdsPos = FMath::Clamp(Elapsed / FMath::Max(.001f, DrawEntrySeconds), 0.f, 1.f) * ClipLength(AdsEntry);
+            }
+            else
+            {
+                AdsSeq = Animations.FindRef(TEXT("AdsDraw"));
+                AdsPos = 0.f;
+            }
+        }
+        Viewmodel->SetAdsPose(AdsSeq, AdsPos, bAdsLoop, AdsSeq ? AimAlpha() : 0.f);
+    }
+    else
+    {
+        Viewmodel->SetAdsPose(nullptr, 0.f, false, 0.f);
+    }
     float ContactWeight=0.f;
     if(CastTransferAlpha<=0.f)
     {
@@ -557,6 +699,8 @@ void UBowWeaponComponent::PlayClip(const TCHAR* Name, float Position, bool bLoop
             }
             else if (Stage == EBowStage::Drawing && CurrentClip == TEXT("LoadedIdle"))
                 Viewmodel->CaptureCarry(.10f);
+            else if (UsesApexBocekMotion() && CurrentClip == TEXT("QuickCombat") && Stage == EBowStage::Ready && FName(Name) == FName(TEXT("LoadedIdle")))
+                Viewmodel->CaptureEntry(.075f);
             else Viewmodel->CaptureEntry(.12f);
         }
         Viewmodel->PlayAnimation(Sequence, false);
@@ -595,8 +739,14 @@ void UBowWeaponComponent::SampleArms()
     {
     case EBowStage::QuickCombat:
         PlayClip(TEXT("QuickCombat"), Elapsed, false); break;
+    case EBowStage::Inspect:
+        PlayClip(TEXT("Inspect"), Elapsed, false); break;
     case EBowStage::Equip:
-        Phase(TEXT("Equip"), Elapsed / EquipSeconds); break;
+        if (bFirstEquipActive && ClipLength(TEXT("EquipFirst")) > 0.f)
+            Phase(TEXT("EquipFirst"), Elapsed / FMath::Max(.001f, StageSeconds));
+        else
+            Phase(TEXT("Equip"), Elapsed / FMath::Max(.001f, EquipSeconds));
+        break;
     case EBowStage::Nocking:
         Phase(ClipNock, Elapsed / NockSeconds); break;
     case EBowStage::DrawEntry:
@@ -606,7 +756,11 @@ void UBowWeaponComponent::SampleArms()
     case EBowStage::Drawing:
         Phase(ClipDraw, Elapsed / DrawSeconds); break;
     case EBowStage::LetDown:
-        Phase(ClipDraw, LetDownPhase * (1.f - FMath::SmoothStep(0.f, 1.f, Elapsed / StageSeconds))); break;
+        if (UsesApexBocekMotion() && ClipLength(TEXT("LetDown")) > 0.f)
+            Phase(TEXT("LetDown"), FMath::Lerp(1.f - LetDownPhase, 1.f, FMath::Clamp(Elapsed / FMath::Max(.001f, StageSeconds), 0.f, 1.f)));
+        else
+            Phase(ClipDraw, LetDownPhase * (1.f - FMath::SmoothStep(0.f, 1.f, Elapsed / StageSeconds)));
+        break;
     case EBowStage::Holding:
         if (ClipLength(ClipHold) > 0.f) PlayClip(ClipHold, HoldElapsed, true);
         else Phase(ClipDraw, 1.f);

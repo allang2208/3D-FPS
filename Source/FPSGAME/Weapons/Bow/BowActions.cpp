@@ -15,6 +15,7 @@
 #include "BowScopeOptics.h"
 #include "BowQuickCombatMotion.h"
 #include "BowStats.h"
+#include "FrontierBowApexAssets.h"
 #include "../../Skills/FPSQuickCombatComponent.h"
 #include "../../Skills/FPSFireballComponent.h"
 #include "../../Movement/FPSDoorPushComponent.h"
@@ -217,11 +218,43 @@ void UBowWeaponComponent::StopHandlingAudio()
 void UBowWeaponComponent::PlayHandlingSound(USoundBase* Sound, float Volume, float FitSeconds)
 {
     StopHandlingAudio();
-    if (!Sound) return;
+    if (!Sound || IsRunningDedicatedServer() || (GetWorld() && GetWorld()->GetNetMode() == NM_DedicatedServer)) return;
     // Only speed up a short handling sample when the quick-entry window is
     // smaller. R nocking retains the original texture and pitch.
     const float Pitch = FitSeconds > 0.f ? FMath::Max(1.f, Sound->GetDuration() / FitSeconds) : 1.f;
     HandlingAudio = UGameplayStatics::SpawnSound2D(this, Sound, Volume, Pitch);
+}
+
+void UBowWeaponComponent::SetSteadyHeld(bool bHeld)
+{
+    if (bHeld && Stage == EBowStage::Inspect) CancelInspect();
+    bSteadyHeld = bHeld && Stage != EBowStage::QuickCombat;
+}
+
+bool UBowWeaponComponent::BeginInspect()
+{
+    if (!IsEquipped() || !bPresentationReady || !UsesApexBocekMotion() || !CanUse()) return false;
+    if (Stage != EBowStage::Ready) return false;
+    if (!Animations.FindRef(TEXT("Inspect"))) return false;
+    bTriggerHeld = bSteadyHeld = false;
+    const float InspectDur = FMath::Max(0.1f, ClipLength(TEXT("Inspect")));
+    SetStage(EBowStage::Inspect, InspectDur);
+    if (bUsesArms && Viewmodel)
+    {
+        Viewmodel->CaptureEntry(.12f);
+        PlayClip(TEXT("Inspect"), 0.f, false);
+    }
+    PlayHandlingSound(InspectSound, 0.78f);
+    return true;
+}
+
+void UBowWeaponComponent::CancelInspect()
+{
+    if (Stage != EBowStage::Inspect) return;
+    StopHandlingAudio();
+    Stage = EBowStage::Ready;
+    Elapsed = 0.f;
+    StageSeconds = 0.f;
 }
 
 void UBowWeaponComponent::SetStage(EBowStage Next, float Seconds, float StartSeconds)
@@ -257,7 +290,7 @@ void UBowWeaponComponent::SetStage(EBowStage Next, float Seconds, float StartSec
                 bNetworkDrawActive = true;
             }
     }
-    StageActionRate=(Next==EBowStage::Drawing||Next==EBowStage::Holding||Next==EBowStage::Ready||Next==EBowStage::QuickCombat)?1.f:LightningHaste::ActionSpeed(GetOwner());
+    StageActionRate=(Next==EBowStage::Drawing||Next==EBowStage::Holding||Next==EBowStage::Ready||Next==EBowStage::QuickCombat||Next==EBowStage::Inspect||(Next==EBowStage::Equip&&bApexMotion))?1.f:LightningHaste::ActionSpeed(GetOwner());
     Stage = Next;
     StageSeconds = Seconds;
     Elapsed = FMath::Max(0.f, StartSeconds);
@@ -268,9 +301,24 @@ void UBowWeaponComponent::SetStage(EBowStage Next, float Seconds, float StartSec
     // cues retain their native speed/pitch and may end before the draw motion;
     // do not stretch or loop the recording to fill the skill-adjusted clock.
     // Early release, cancellation and unequip still stop this voice.
-    if (Next == EBowStage::Drawing && DrawSound && Elapsed < DrawSeconds)
+    if (Next == EBowStage::Drawing && DrawSound && Elapsed < DrawSeconds
+        && !IsRunningDedicatedServer() && (!GetWorld() || GetWorld()->GetNetMode() != NM_DedicatedServer))
     {
-        const float Pitch = bOriginalAudioSpeed ? 1.f : FMath::Max(.01f, DrawSound->GetDuration() / DrawSeconds);
+        float Pitch = 1.f;
+        if (UsesApexBocekMotion())
+        {
+            // Keep draw audio synced with mod/skill-adjusted DrawSeconds within a natural timbre window
+            // (Frontier Bocek lock-in ~0.86s; wooden longbows scale gently against native clip length).
+            const float RefDur = EquippedDefinition == TEXT("bow_frontier_compound")
+                ? FrontierBowApexAssets::DrawAudioRefSeconds
+                : FMath::Min(DrawSound->GetDuration(), 1.15f);
+            Pitch = FMath::Clamp(RefDur / FMath::Max(.15f, DrawSeconds),
+                FrontierBowApexAssets::DrawAudioMinPitch, FrontierBowApexAssets::DrawAudioMaxPitch);
+        }
+        else if (!bOriginalAudioSpeed)
+        {
+            Pitch = FMath::Max(.01f, DrawSound->GetDuration() / DrawSeconds);
+        }
         const float StartTime = Elapsed * Pitch;
         if (StartTime < DrawSound->GetDuration())
             DrawAudio = UGameplayStatics::SpawnSound2D(this, DrawSound, bOriginalAudioSpeed ? .6f : .42f, Pitch, StartTime);
@@ -281,6 +329,7 @@ void UBowWeaponComponent::BeginNock()
 {
     if (!IsEquipped() || !CanUse()) return;
     if (Character.IsValid() && Character->IsChoosingAmmo()) return;
+    if (Stage == EBowStage::Inspect) CancelInspect();
     if (Stage != EBowStage::Ready || bArrowNocked) return;
     if (Character.IsValid() && Character->IsCastBlockingLeftHandAction()) return;
     const auto* Pawn = Character.Get();
@@ -306,6 +355,7 @@ void UBowWeaponComponent::BeginNock()
 
 bool UBowWeaponComponent::SwitchArrow(const FString& Target)
 {
+    if (Stage == EBowStage::Inspect) CancelInspect();
     if (!IsEquipped() || !CanUse() || Stage != EBowStage::Ready) return false;
     auto* Profile = GetWorld()->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
     const FString BowId = InstanceId;
@@ -327,6 +377,7 @@ void UBowWeaponComponent::BeginPrimaryAttack()
     if (!IsEquipped() || !CanUse()) return;
     if (Character.IsValid() && Character->IsChoosingAmmo()) return;
     if (Character.IsValid() && Character->IsCastBlockingLeftHandAction()) return;
+    if (Stage == EBowStage::Inspect) CancelInspect();
     switch (Stage)
     {
     case EBowStage::Ready:
@@ -370,7 +421,15 @@ void UBowWeaponComponent::BeginDrawEntry()
     }
     // A second press may arrive before the release pose's first visible tick.
     if (bChainEntry) SampleArms();
-    DrawEntrySeconds = BaseDrawEntrySeconds / (bEntryNeedsArrow ? ColdSteelBow::NockSpeedMultiplier(DrawProfile) : 1.f);
+    float EntryModNock = 1.f;
+    if (bEntryNeedsArrow && DrawProfile)
+    {
+        if (const auto* Item = DrawProfile->ActiveBow())
+            if (const auto* G = GetWorld()->GetGameInstance()->GetSubsystem<UGunsmithSystem>())
+                EntryModNock = float(G->Calculate(Item->Definition, G->Installed(*Item)).Bow.Nock);
+    }
+    DrawEntrySeconds = FMath::Max(.08f, BaseDrawEntrySeconds * EntryModNock
+        / (bEntryNeedsArrow ? float(ColdSteelBow::NockSpeedMultiplier(DrawProfile)) : 1.f));
     SetStage(EBowStage::DrawEntry, DrawEntrySeconds);
     // Scale the authored quick/chain take only when fetching another arrow.
     // Already nocked arrows retain the original hand-to-string entry.
@@ -452,15 +511,26 @@ bool UBowWeaponComponent::BeginQuickCombat()
         return false;
     }
     const FString StartingInstance = InstanceId;
+    const EBowStage PrevStage = Stage;
+    const float PrevAim = AimProgress;
     Pawn->InterruptActionsForPriority(false);
     if (InstanceId != StartingInstance || !CanUse()) return false;
     Pawn->ExitSprintForWeapon();
-    Bash->ConfigureForBow(ClipLength(TEXT("QuickCombat")));
+    Bash->ConfigureForBow(ClipLength(TEXT("QuickCombat")), UsesApexBocekMotion());
     if (!Bash->BeginAction()) return false;
+    if (Stage == EBowStage::Inspect) CancelInspect();
     bTriggerHeld = bSteadyHeld = false;
     SetStage(EBowStage::QuickCombat, Bash->GetSourceLength());
-    Viewmodel->CaptureEntry(.06f);
+    const bool bFromNeutralHip = PrevStage == EBowStage::Ready && bArrowNocked && PrevAim < .15f && GaitWeight < .25f;
+    Viewmodel->CaptureEntry(UsesApexBocekMotion() ? (bFromNeutralHip ? .045f : .085f) : .06f);
     PlayClip(TEXT("QuickCombat"), 0.f, false);
+    if (UsesApexBocekMotion() && MeleeSound)
+    {
+        StopHandlingAudio();
+        if (!IsRunningDedicatedServer() && (!GetWorld() || GetWorld()->GetNetMode() != NM_DedicatedServer))
+            HandlingAudio = UGameplayStatics::SpawnSound2D(this, MeleeSound, 0.82f, 1.f,
+                FrontierBowApexAssets::QuickCombatAudioStartSec);
+    }
     return true;
 }
 
@@ -491,11 +561,16 @@ void UBowWeaponComponent::CancelAction(bool bImmediate)
         LetDownRatio = DrawFraction();
         bTriggerHeld = false;
         StopHandlingAudio();
-        SetStage(EBowStage::LetDown, FMath::Lerp(.14f, .22f, LetDownRatio));
+        const float LetDownDur = UsesApexBocekMotion()
+            ? FrontierBowApexAssets::LetDownSeconds * FMath::Clamp(LetDownRatio, .35f, 1.f)
+            : FMath::Lerp(.14f, .22f, LetDownRatio);
+        SetStage(EBowStage::LetDown, LetDownDur);
         Viewmodel->CaptureEntry(.035f);
         ShowFeedback(TEXT("缓收弓：箭仍在弦上"));
         return;
     }
+    bFirstEquipActive = false;
+    bEquipFirstAutoNock = false;
     if (Stage == EBowStage::QuickCombat && Character.IsValid())
         if (auto* Bash = Character->QuickCombatPistol.Get(); Bash && Bash->GetStyle() == EQuickCombatStyle::Bow)
             Bash->Cancel();
@@ -504,7 +579,7 @@ void UBowWeaponComponent::CancelAction(bool bImmediate)
     bTriggerHeld = bSteadyHeld = false;
     EndDrawMotionWeight = ReleaseRatio = LetDownRatio = 0.f;
     ReleaseFeedbackAge = -1.f;
-    if (auto* Riser = Part(SlotRiser)) Riser->ApplyStringLoad(BraceNockCM, BraceNockCM, FlexDistribution);
+    if (auto* Riser = Part(SlotRiser)) Riser->ApplyStringLoad(BraceNockCM, BraceNockCM, FlexDistribution, 0.f, &DrawAnchorCM);
     if (Stage == EBowStage::Stowed) return;
     if ((Stage == EBowStage::Drawing || Stage == EBowStage::Holding) && bArrowNocked)
         ShowFeedback(TEXT("收弓：箭仍在弦上"));

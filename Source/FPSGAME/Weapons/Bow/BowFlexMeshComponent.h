@@ -9,7 +9,7 @@ class FPSGAME_API UBowFlexMeshComponent : public UPoseableMeshComponent
     GENERATED_BODY()
 public:
     void SetFlexMesh(USkeletalMesh* Mesh);
-    void ApplyStringLoad(const FVector& NockCM,const FVector& BraceCM,float Distribution,float RingDegrees=0.f);
+    void ApplyStringLoad(const FVector& NockCM,const FVector& BraceCM,float Distribution,float RingDegrees=0.f,const FVector* FullDrawOverrideCM=nullptr);
     bool Tips(FVector& Upper,FVector& Lower) const;
     bool PoseString(const FVector& Upper,const FVector& Nock,const FVector& Lower,
         const FVector* FittingAxes = nullptr);
@@ -20,7 +20,7 @@ private:
     int32 StringBones[3]={INDEX_NONE,INDEX_NONE,INDEX_NONE};
     bool bStringReady=false;
     FVector LastString[3]={FVector(BIG_NUMBER),FVector(BIG_NUMBER),FVector(BIG_NUMBER)};
-    FVector LastNock=FVector(BIG_NUMBER),LastBrace=FVector(BIG_NUMBER);
+    FVector LastNock=FVector(BIG_NUMBER),LastBrace=FVector(BIG_NUMBER),LastFullDraw=FVector(BIG_NUMBER);
     float LastDistribution=-1.f,LastRing=BIG_NUMBER;
     FVector TipPosition(int32 Side,float Angle,float Distribution) const;
 };

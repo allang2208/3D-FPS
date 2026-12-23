@@ -42,6 +42,7 @@ enum class EBowStage : uint8
     DrawEntry,
     QuickCombat,
     LetDown,
+    Inspect,
 };
 
 struct FBowDrawRhythm
@@ -90,9 +91,13 @@ public:
 
     UFUNCTION(BlueprintPure, Category="Bow") bool IsEquipped() const { return !InstanceId.IsEmpty(); }
     const FString& EquippedInstance() const { return InstanceId; }
-    UFUNCTION(BlueprintPure, Category="Bow") bool IsBusy() const { return Stage != EBowStage::Ready||CastTransferAlpha>0.f; }
+    UFUNCTION(BlueprintPure, Category="Bow") bool IsBusy() const { return (Stage != EBowStage::Ready && Stage != EBowStage::Inspect) || CastTransferAlpha > 0.f; }
     UFUNCTION(BlueprintPure, Category="Bow") bool IsDrawing() const
     { return Stage == EBowStage::Drawing || Stage == EBowStage::Holding; }
+    UFUNCTION(BlueprintPure, Category="Bow") bool IsInspecting() const { return Stage == EBowStage::Inspect; }
+    bool UsesApexBocekMotion() const { return bApexMotion; }
+    bool BeginInspect();
+    void CancelInspect();
     UFUNCTION(BlueprintPure, Category="Bow") bool HasArrowNocked() const { return bArrowNocked; }
     /** 0 = 未拉，1 = 拉满；节拍奖励另按同一动作时钟判定。 */
     UFUNCTION(BlueprintPure, Category="Bow") float DrawFraction() const;
@@ -121,7 +126,7 @@ public:
     void ReleasePrimaryAttack();
     void CancelDrawForExhaustion(bool bMana=false);
     /** 右键：连续 ADS 对位与轻度变焦，不重启当前拉弓动作。 */
-    void SetSteadyHeld(bool bHeld) { bSteadyHeld = bHeld && Stage != EBowStage::QuickCombat; }
+    void SetSteadyHeld(bool bHeld);
     bool IsAimHeld() const { return IsEquipped() && bSteadyHeld; }
     float AimAlpha() const { return AimProgress; }
     float AimShakeScale() const { return FMath::Lerp(1.f, .5f, AimAlpha()); }
@@ -211,9 +216,9 @@ private:
     float PerfectWindowSeconds=.20f;
     float NockSeconds = .68f, DrawSeconds = 1.4f, ReleaseSeconds = .3f,
           RecoverSeconds = .34f;
-    // 数值。`critical_chance` / `toughness_multiplier` 缺省即不覆盖射击瞬间的修炼快照。
+    // 直击暴击由命中结果判定，破韧倍率缺省时沿用发射快照。
     float FullDamage = 69.f, FullSpeedCM = 10000.f, MinSpeedRatio = .35f,
-          GravityCM = 980.f, RangeCM = 28000.f, StaminaCost = 3.f, CriticalChance = -1.f,
+          GravityCM = 980.f, RangeCM = 28000.f, StaminaCost = 3.f,
           ToughnessMultiplier = 0.f;
     // 当前暗纹猎弓的几何回落（cm / 度）；新弓体必须提供自己的锚点，不能由包络猜弦侧。
     float LengthCM = 140.f, DepthCM = 38.2f, BowScale = 1.f;
@@ -295,8 +300,15 @@ private:
 
     /** Short, separately authored handling and draw voices; owned by this bow. */
     UPROPERTY(Transient) TObjectPtr<USoundBase> TakeArrowSound;
+    UPROPERTY(Transient) TObjectPtr<USoundBase> EquipFirstSound;
+    UPROPERTY(Transient) TObjectPtr<USoundBase> EquipSound;
+    UPROPERTY(Transient) TObjectPtr<USoundBase> InspectSound;
+    UPROPERTY(Transient) TObjectPtr<USoundBase> MeleeSound;
     UPROPERTY(Transient) TObjectPtr<UAudioComponent> DrawAudio;
     UPROPERTY(Transient) TObjectPtr<UAudioComponent> HandlingAudio;
+    bool bApexMotion = false;
+    bool bFirstEquipActive = false;
+    bool bEquipFirstAutoNock = false;
     float TakeArrowContactFraction = .28f;
     bool bTakeArrowSoundPlayed = false;
     void StopDrawAudio();
