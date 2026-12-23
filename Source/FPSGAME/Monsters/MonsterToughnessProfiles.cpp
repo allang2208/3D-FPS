@@ -71,6 +71,7 @@ const TCHAR* SpeciesOf(const AActor* Monster)
     if(Cast<ACandleHuskMonster>(Monster)||Monster->ActorHasTag(TEXT("CandleHusk")))return TEXT("candle_husk");
     if(Cast<AChainWatcherMonster>(Monster)||Monster->ActorHasTag(TEXT("ChainWatcher")))return TEXT("chain_watcher");
     if(Cast<ALanternHuskMonster>(Monster)||Monster->ActorHasTag(TEXT("LanternHusk")))return TEXT("lantern_husk");
+    if(Monster->ActorHasTag(TEXT("Loadbearer")))return TEXT("loadbearer");
     if(Cast<ABlindSupplicantMonster>(Monster))return TEXT("blind_supplicant_m07");
     if(Cast<AMantisM27Monster>(Monster))return TEXT("mantis_m27");
     if(Cast<AForemanZombie>(Monster)||Monster->ActorHasTag(TEXT("ForemanZombie")))return TEXT("foreman_zombie");

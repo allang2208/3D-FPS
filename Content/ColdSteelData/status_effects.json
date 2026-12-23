@@ -1369,6 +1369,15 @@
       "group": "combat"
     },
     {
+      "type": "loadbearerStoneGuard",
+      "icon": "🛡️",
+      "name": "震碑护体",
+      "color": "#50deca",
+      "description": "负碑刑徒震碑期间受到的伤害降低50%，免疫控制。击碎石碑可立即解除护体并打断震碑。",
+      "kind": "buff",
+      "group": "triggered"
+    },
+    {
       "type": "leapControlImmune",
       "icon": "🛡️",
       "name": "跃击·免控",

@@ -9,6 +9,8 @@ description: 制作与接入 UE5 怪物，支持 Meshy 已蒙皮绑骨的人形�
 
 怪物服装使用[写实成衣流程](../_shared/ue5-clothing-workflow/references/garmentlab-production.md)，覆盖制版、实缝、多层落布、分件烘焙、重拓扑和湿旧。保持战斗骨架、衣物显示面、单层模拟面和受击碰撞相互独立。角色死亡交接时保留布料输出。水盾拦截、独立流血、动作时钟和专服边界见[双怪物收尾记录](../../SourceAssets/DrownedNun/Closeout_R15.md)。
 
+涉及链式刚体、独立可破坏武器、持续攻击减伤或破韧免控时，先读[负碑刑徒的物理武器、攻击时钟和状态同步](../_shared/ue5-monster-workflow/references/loadbearer-physics-and-channel.md)。
+
 涉及伪装领主、蛇身跟随与长袍施法时，参阅[伪装领主、蛇身跟随与长袍施法](../_shared/ue5-monster-workflow/references/lords-encounter-lessons.md)。
 
 共用流程读取仓库发布快照：[ue5-monster-workflow](../_shared/ue5-monster-workflow/SKILL.md)，不要叠加旧镜像流程。 为什么：共用流程只维护一个来源，避免工程镜像与个人版本给出相互冲突的步骤。

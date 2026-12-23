@@ -1,0 +1,10 @@
+--- a/Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.cpp
++++ b/Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.cpp
+@@ -694,3 +694,6 @@
+     }
+-	const FVector SpawnPos = BoundGenerator->GetStageBossSpawnWorld();
++	FVector SpawnPos = BoundGenerator->GetStageBossSpawnWorld();
++	// Both current court routes spawn the bearer. The generator anchor
++	// includes 105 cm above the floor. Preserve the zero sentinel.
++	if (!SpawnPos.IsZero()) SpawnPos.Z += ALoadbearerLord::SpawnOffset - 105.0;
+     if (SpawnPos.IsZero())

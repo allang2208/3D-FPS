@@ -3,6 +3,9 @@
 #include "NurseZombie.h"
 #include "ChestSerpentElite.h"
 #include "SerpentTrail.h"
+#include "LoadbearerLord.h"
+#include "LoadbearerChain.h"
+#include "LoadbearerStrideBlend.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterReactionTiming.h"
 #include "MonsterRecoveryGroundNode.h"
@@ -19,6 +22,7 @@
 /** Landing support must not inherit a floating air pose during its crossfade. */
 struct FMonsterGroundedTransition : FAnimNode_TwoWayBlend
 {
+    ALoadbearerLord::FLoadbearerStepTransition Step;
     FBoneReference UpperBodyRoot;
     bool bGroundLowerBody = false;
 
@@ -46,6 +50,14 @@ struct FMonsterGroundedTransition : FAnimNode_TwoWayBlend
     virtual void Evaluate_AnyThread(FPoseContext& Output) override
     {
         const auto& Bones = Output.Pose.GetBoneContainer();
+        if (Step.Progress>=0.f && !FAnimWeight::IsFullWeight(InternalBlendAlpha))
+        {
+            B.Evaluate(Output);
+            FPoseContext Source(Output);
+            A.Evaluate(Source);
+            LoadbearerStride::Blend(Output.Pose,Source.Pose,InternalBlendAlpha,Step);
+            return;
+        }
         if (!bGroundLowerBody || !UpperBodyRoot.IsValidToEvaluate(Bones))
         {
             FAnimNode_TwoWayBlend::Evaluate_AnyThread(Output);
@@ -99,6 +111,17 @@ struct FFacelessStaffCurvePoseSnapshot : FAnimNode_PoseSnapshot
     }
 };
 
+// Only Loadbearer owns the free hanging chain. Keep the other species' pose path unchanged.
+struct FMonsterChainSpaceConversion : FSerpentSpaceConversion
+{
+    TUniquePtr<FLoadbearerChain> Iron;
+    virtual void EvaluateComponentSpace_AnyThread(FComponentSpacePoseContext& Output) override
+    {
+        FSerpentSpaceConversion::EvaluateComponentSpace_AnyThread(Output);
+        if(Iron)Iron->Apply(Output);
+    }
+};
+
 struct FFatZombieAnimProxy : FAnimInstanceProxy
 {
     FFacelessStaffCurvePoseSnapshot Previous;
@@ -106,7 +129,7 @@ struct FFatZombieAnimProxy : FAnimInstanceProxy
     FAnimNode_TwoWayBlend Source;
     FAnimNode_SequenceEvaluator_Standalone Current;
     FMonsterGroundedTransition Transition;
-    FSerpentSpaceConversion ToComponent;
+    FMonsterChainSpaceConversion ToComponent;
     FAnimNode_ModifyBone LowerRecoil;
     FAnimNode_ModifyBone UpperRecoil;
     FMonsterSurfaceGroundingNode SurfaceGround;
@@ -157,6 +180,14 @@ struct FFatZombieAnimProxy : FAnimInstanceProxy
             ToComponent.Trail->Prepare(*Snake, Snake->State==ENurseState::Chase && Data->ActiveClip==Snake->WalkClip, TransitionAlpha, DeltaSeconds);
         }
         else ToComponent.Trail.Reset();
+        auto* Bearer=Cast<ALoadbearerLord>(Instance->TryGetPawnOwner());
+        Transition.Step=Bearer ? Bearer->GetStepTransition() : ALoadbearerLord::FLoadbearerStepTransition{};
+        if(Bearer && Bearer->GetNetMode()!=NM_DedicatedServer)
+        {
+            if(!ToComponent.Iron)ToComponent.Iron=MakeUnique<FLoadbearerChain>();
+            ToComponent.Iron->Prepare(*Bearer,DeltaSeconds);
+        }
+        else ToComponent.Iron.Reset();
         const bool bUsesPreviousPose = !FAnimWeight::IsFullWeight(TransitionAlpha);
         if (!bUsesPreviousPose)
             // This branch is no longer evaluated. A new transition captures the
@@ -183,7 +214,7 @@ struct FFatZombieAnimProxy : FAnimInstanceProxy
         Transition.bGroundLowerBody = Data->bGroundLowerBody;
         // Grounded transitions evaluate destination legs even at alpha zero.
         // Ordinary/completed blends use the engine's normal relevance pruning.
-        Transition.SetAlwaysUpdateChildren(Data->bGroundLowerBody && bUsesPreviousPose);
+        Transition.SetAlwaysUpdateChildren((Data->bGroundLowerBody || Transition.Step.Progress>=0.f) && bUsesPreviousPose);
         const float Angle = Data->HitRotationVector.Size();
         const FVector Axis = Angle > SMALL_NUMBER ? Data->HitRotationVector / Angle : FVector::RightVector;
         LowerRecoil.Rotation = FQuat(Axis, Angle * .65f).Rotator();

@@ -1,4 +1,5 @@
 #include "MonsterCombatComponent.h"
+#include "LoadbearerLord.h"
 #include "MonsterCoreStats.h"
 #include "MonsterObstacleCollision.h"
 #include "MonsterAIController.h"
@@ -19,6 +20,7 @@ bool UMonsterCombatComponent::StartFormationPull(APawn* Attacker,const FVector& 
     auto* Pawn=Cast<ACharacter>(GetOwner());
     if(bReactionLocked||!Pawn||!Pawn->HasAuthority()||IsDead()||MaximumDistanceCM<=0.f)return false;
     AdvanceToughnessBar();
+    if(const auto* Bearer=Cast<ALoadbearerLord>(Pawn);Bearer && Bearer->ResistsStagger())return false;
     FMonsterCoreStats Stats;
     const bool bOrdinary=MonsterCoreStats::Get(Pawn,Stats)
         &&(Stats.Rank==EMonsterRank::Normal||Stats.Rank==EMonsterRank::Minor);
@@ -73,6 +75,8 @@ void UMonsterCombatComponent::TickFalconLean(float Delta)
 void UMonsterCombatComponent::TickFormationPull(float Delta)
 {
     if(FormationPullDistance<=0.f||Delta<=0.f)return;
+    if(const auto* Bearer=Cast<ALoadbearerLord>(GetOwner());Bearer && Bearer->HasStoneGuard())
+    {FormationPullDistance=0.f;return;}
     auto* Pawn=Cast<ACharacter>(GetOwner());
     auto* Move=Pawn?Pawn->GetCharacterMovement():nullptr;
     if(!Move||!Move->UpdatedComponent){FormationPullDistance=0.f;return;}

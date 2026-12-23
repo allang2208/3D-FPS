@@ -1,4 +1,5 @@
 #include "HeQueMonster.h"
+#include "LoadbearerLord.h"
 #include "DrownedNunLord.h"
 #include "MonsterCombatComponent.h"
 #include "UnknownHumanoid.h"
@@ -24,6 +25,7 @@
 #include "MonsterCoreStats.h"
 #include "MonsterAIContract.h"
 #include "../Combat/CombatStatusFormula.h"
+#include "../Combat/CombatControlImmunity.h"
 #include "../FPSGAMECharacter.h"
 #include "../Weapons/Shield/ShieldImpactFXSubsystem.h"
 #include "Components/CapsuleComponent.h"
@@ -63,6 +65,7 @@ void UMonsterCombatComponent::ReceiveDirectedPull(APawn* Attacker,const FVector&
     if(!Pawn||!Pawn->HasAuthority()||IsDead()||IsKnockedDown()||MaximumDistanceCM<=0.f
         ||Pawn->ActorHasTag(TEXT("KnockbackImmune"))||Pawn->ActorHasTag(TEXT("ControlImmune"))||Pawn->ActorHasTag(TEXT("Boss")))return;
     if(const auto* Status=Pawn->FindComponentByClass<UCombatStatusFormula>();Status&&Status->IsImmune())return;
+    if(const auto* Bearer=Cast<ALoadbearerLord>(Pawn);Bearer && Bearer->ResistsStagger())return;
     FMonsterCoreStats Stats;MonsterCoreStats::Get(Pawn,Stats);
     if(Stats.Rank==EMonsterRank::Boss)return;
     if(Stats.Rank==EMonsterRank::Elite||Stats.Rank==EMonsterRank::Lord)
@@ -92,6 +95,7 @@ void UMonsterCombatComponent::ReceiveDirectedKnockback(APawn* Attacker,const FVe
 {
     if(!GetOwner()||!GetOwner()->HasAuthority()||IsDead()||DistanceCM<=0.f||GetOwner()->ActorHasTag(TEXT("KnockbackImmune")))return;
     if(IsKnockedDown())return;
+    if(const auto* Bearer=Cast<ALoadbearerLord>(GetOwner());Bearer && Bearer->ResistsStagger())return;
     FVector Dir = PushDirection.GetSafeNormal2D();
     if(Dir.IsNearlyZero())
         Dir = IsValid(Attacker) ? (GetOwner()->GetActorLocation() - Attacker->GetActorLocation()).GetSafeNormal2D() : -GetOwner()->GetActorForwardVector().GetSafeNormal2D();
@@ -148,6 +152,7 @@ void UMonsterCombatComponent::ReceiveDirectedStun(APawn* Attacker,float Seconds,
 {
     // Explicit skill stun, independent of toughness stagger and its duration.
     if(bReactionLocked||!GetOwner()||!GetOwner()->HasAuthority()||IsDead())return;
+    if(const auto* Bearer=Cast<ALoadbearerLord>(GetOwner());Bearer && Bearer->ResistsStagger())return;
     if(Seconds<=0.f){ReceiveDirectedKnockback(Attacker,PushDirection,KnockbackCM);return;}
     if(auto* HeQue=Cast<AHeQueMonster>(GetOwner());HeQue&&HeQue->IsKnockedDown())
     {RegisterExplicitStun(Seconds);HeQue->ExtendControl(Seconds);return;}
@@ -196,10 +201,12 @@ void UMonsterCombatComponent::MulticastKnockbackFeedback_Implementation(FVector_
 {
     if (bReactionLocked) return;
     // Server invocation precedes cosmetic filtering. Remote peers get the durable motion clock.
+    auto* Bearer=Cast<ALoadbearerLord>(GetOwner());
     auto* Nun=Cast<ADrownedNunLord>(GetOwner());
     // Keep the lord's full-body 1.4 s stagger for the same strong pushes that stop AI.
     // Small fallback nudges still slide and lean, without restarting the whole cast.
     if(Nun&&Nun->HasAuthority()&&DistanceCM>=75.f)Nun->GroundedPush();
+    if(Bearer && Bearer->HasAuthority() && DistanceCM>0.f) Bearer->GroundedPush();
     UWorld* World = GetWorld();
     if(!World || World->GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer()) return;
     if(IsDead() || IsKnockedDown()) return;
@@ -207,7 +214,7 @@ void UMonsterCombatComponent::MulticastKnockbackFeedback_Implementation(FVector_
     if(Dir.IsNearlyZero()) return;
 
     // 1. Universal grounded recoil lean (works on every monster rig without new anim assets).
-    if(!Nun||DistanceCM<75.f) StartKnockbackLean(Dir, FMath::GetMappedRangeValueClamped(FVector2D(40.f, 340.f), FVector2D(0.40f, 1.15f), DistanceCM));
+    if(!Bearer&&(!Nun||DistanceCM<75.f)) StartKnockbackLean(Dir, FMath::GetMappedRangeValueClamped(FVector2D(40.f, 340.f), FVector2D(0.40f, 1.15f), DistanceCM));
 
     // 2. Pooled ground-skidding boot dust for strong knockbacks & wall-slam dust/debris bursts (zero draw-call growth).
     if(auto* FX = World->GetSubsystem<UShieldImpactFXSubsystem>())
@@ -885,6 +892,7 @@ void UMonsterCombatComponent::FlushPendingUnifiedKnockback()
 
     // ── STRICT SKIP RULE: attack already applied its own knockback, knockdown, stun-push, parry-push, launch, or pull! ──
     if (ExplicitKnockbackSerial != Req.PreExplicitSerial) return;
+    if (const auto* Lord=Cast<ALoadbearerLord>(OwnerActor); Lord && Lord->BracedAgainstLightPush()) return;
     if (IsKnockedDown() || CombatControl::IsImmune(OwnerActor) || OwnerActor->ActorHasTag(TEXT("KnockbackImmune"))) return;
     if (MeleePushDistance > 0.f || ParryPushDistance > 0.f || FormationPullDistance > 0.f || SuspendedLaunchRemaining > 0.f) return;
 

@@ -1,0 +1,54 @@
+{
+  "docs": {
+    "files": 45,
+    "bytes": 210302
+  },
+  "game": {
+    "files": 90,
+    "bytes": 57629305
+  },
+  "review": {
+    "files": 331,
+    "bytes": 2582329391
+  },
+  "source": {
+    "files": 843,
+    "bytes": 2823465843
+  },
+  "stage": {
+    "files": 7215,
+    "bytes": 7126238675
+  },
+  "tools": {
+    "files": 157,
+    "bytes": 1204398
+  },
+  "work": {
+    "files": 14056,
+    "bytes": 24834100806
+  },
+  "total": {
+    "files": 22737,
+    "bytes": 37425178720
+  },
+  "extensions": {
+    ".png": 10639,
+    ".h": 2840,
+    ".bgra": 2464,
+    ".cpp": 2104,
+    ".uasset": 965,
+    ".log": 436,
+    ".jpg": 366,
+    ".json": 264,
+    ".py": 210,
+    ".gif": 206,
+    ".npz": 198,
+    ".txt": 154,
+    ".wav": 134,
+    ".rsp": 109,
+    ".fbx": 108,
+    ".ini": 103,
+    ".npy": 102,
+    ".blend": 100
+  }
+}

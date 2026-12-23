@@ -1,5 +1,6 @@
 #include "HeQueMonster.h"
 #include "MonsterCombatComponent.h"
+#include "LoadbearerLord.h"
 #include "MonsterAIContract.h"
 #include "RootCrownRigPreview.h"
 #include "M66IncineratorMonster.h"
@@ -27,6 +28,7 @@ void UMonsterCombatComponent::InterruptOwnerAttack(float Seconds,bool bAllowHand
 {
     AActor* Owner=GetOwner();
     if(!Owner||bReactionLocked)return;
+    if(const auto* Bearer=Cast<ALoadbearerLord>(Owner);Bearer && Bearer->ResistsStagger())return;
     if(CustomInterruptHandler){CustomInterruptHandler(Seconds);return;}
     // Unified synchronous interrupt dispatch shared by ReceiveParry, ReceiveStun, ReceiveHit and ApplyToughnessReaction.
     if(auto* Unknown=Cast<AUnknownHumanoid>(Owner))Unknown->Interrupt(Seconds);
@@ -52,6 +54,7 @@ void UMonsterCombatComponent::InterruptOwnerAttack(float Seconds,bool bAllowHand
 void UMonsterCombatComponent::ReceiveParry(APawn* Defender,float Seconds,float KnockbackCM)
 {
     if(bReactionLocked || !GetOwner()->HasAuthority() || IsDead() || GetOwner()->ActorHasTag(TEXT("ParryImmune")))return;
+    if(const auto* Bearer=Cast<ALoadbearerLord>(GetOwner());Bearer && Bearer->ResistsStagger())return;
     const FVector Before=GetOwner()->GetActorLocation();
     const auto* Nurse=Cast<ANurseZombie>(GetOwner());
     if(IsKnockedDown())return;

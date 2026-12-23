@@ -1,5 +1,7 @@
 # 恢复完整 UE5 内容
 
+[负碑刑徒 V47](Publication/LoadbearerFinal20261223/README.md) 保留 155 个正式包、双持与十连震碑动作、72 个声音及制作源。UE 二进制与原始模型只在本机和备份中管理。
+
 溺亡修女和枯枝兜帽的 117 个正式包、成衣与动画母版、五工具配方、工作站增量补丁及同盘隔离清单见[写实衣物与双怪物交付](Publication/GarmentLabFinal20261222/README.md)。原模型、音源、纹理和 UE 包保留在本机，NAS 待备份。
 
 森林狼（`AForestWolfMonster`）终版 46 个 `.uasset` 包（`/Game/Monsters/ForestWolf/`）、Rigify 主母版/FBX/PBR 可编辑源、软体尸体笼体数据、全游玩家↔怪物防穿模与统一兜底击退及圣鹿草饰重构收尾见[收尾发布记录](Publication/ForestWolfAndContactCloseout_20261222/README.md)与[森林狼跨盘源与终版交付索引](../SourceAssets/ForestWolf/README.md)（271 文件可逆清退恢复清单留存本机 F 盘，NAS 待备份）。

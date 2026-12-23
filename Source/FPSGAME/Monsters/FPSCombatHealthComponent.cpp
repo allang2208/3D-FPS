@@ -28,6 +28,7 @@
 #include "../Development/DevelopmentTuningSubsystem.h"
 #include "HandBrainMonster.h"
 #include "M10HowlDamage.h"
+#include "LoadbearerPulseDamage.h"
 #include "RootCrownMineDamage.h"
 #include "MantisM27AttackDamage.h"
 #include "M09ResonanceDamage.h"
@@ -400,7 +401,13 @@ void UFPSCombatHealthComponent::OnDamage(AActor* Actor, float Damage, const UDam
         // and the cripple HUD label; no RPC on the short-lived mine is needed.
         if(auto* Status=UCombatStatusFormula::GetOrAdd(Actor))Status->AddCripple(URootCrownMineDamage::CrippleSeconds);
     }
-    if(Type&&Type->IsA<UM10HowlDamage>())
+    if(Type&&Type->IsA<ULoadbearerPulseDamage>())
+    {
+        if(AcceptedDamage>0.f)
+            if(auto* Survival=Actor->FindComponentByClass<UFPSSurvivalComponent>())
+                Survival->ApplySanityDamage(ULoadbearerPulseDamage::SanityLoss);
+    }
+    else if(Type&&Type->IsA<UM10HowlDamage>())
     {
         // Exactly five SAN per accepted pulse; replaces the attacker's generic
         // SAN loss, and cannot fire on a dodged/immune hit rejected above.

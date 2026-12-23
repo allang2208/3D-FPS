@@ -1,4 +1,5 @@
 #include "MonsterCombatComponent.h"
+#include "LoadbearerLord.h"
 #include "../Movement/EntityBodyContact.h"
 #include "DrownedNunLord.h"
 #include "MonsterAIContract.h"
@@ -664,6 +665,7 @@ void UMonsterCombatComponent::ApplyToughnessReaction(float Seconds)
 void UMonsterCombatComponent::BeginReaction(float Duration)
 {
  if(bReactionLocked)return;
+ if(const auto* Bearer=Cast<ALoadbearerLord>(GetOwner());Bearer && Bearer->ResistsStagger())return;
  if(!bApplyingToughnessReaction)ToughnessReactionUntil=0.;
  ++HitReactions;ReactionTime=0;ReactionDuration=Duration;
  bStunned=StunSecondsRemaining()>0.f;

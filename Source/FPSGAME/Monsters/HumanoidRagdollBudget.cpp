@@ -4,6 +4,7 @@
 #include "GantryWinchJuggernautBoss.h"
 #include "ChainWatcherMonster.h"
 #include "ForestWolfMonster.h"
+#include "LoadbearerLord.h"
 #include "HumanoidKnockdownComponent.h"
 #include "LanternHuskMonster.h"
 #include "MonsterCorpseMeshComponent.h"
@@ -25,7 +26,7 @@ bool UHumanoidRagdollBudget::Acquire(UObject* Candidate, int32 BodyCount, bool b
         !Cast<UMonsterCorpseRagdollComponent>(Candidate) && !Cast<AHundredEyedSlagMonster>(Candidate) &&
         !Cast<UM14SoftBodyDeathComponent>(Candidate) && !Cast<ABlueCrystalResearcher>(Candidate) && !Cast<ABlueCrystalKnight>(Candidate) &&
         !Cast<AGantryWinchJuggernautBoss>(Candidate) && !Cast<ALanternHuskMonster>(Candidate) && !Cast<AChainWatcherMonster>(Candidate) &&
-        !Cast<AForestWolfMonster>(Candidate))) return false;
+        !Cast<ALoadbearerLord>(Candidate) && !Cast<AForestWolfMonster>(Candidate))) return false;
     Active.RemoveAll([](const auto& Entry){ return !Entry.IsValid(); });
     if (Active.Contains(Candidate)) return true;
     auto Fits = [&]()
@@ -51,6 +52,8 @@ bool UHumanoidRagdollBudget::Acquire(UObject* Candidate, int32 BodyCount, bool b
             { Bodies+=Husk->SimulatedBodyCount(); ++Corpses; }
             else if (const auto* Watcher=Cast<AChainWatcherMonster>(Entry.Get()))
             { Bodies+=Watcher->SimulatedBodyCount(); ++Corpses; }
+            else if (const auto* Bearer=Cast<ALoadbearerLord>(Entry.Get()))
+            { Bodies+=Bearer->SimulatedBodyCount(); ++Corpses; }
             else if (const auto* Wolf=Cast<AForestWolfMonster>(Entry.Get()))
             { Bodies+=Wolf->SimulatedBodyCount(); ++Corpses; }
         }
@@ -82,6 +85,8 @@ bool UHumanoidRagdollBudget::Acquire(UObject* Candidate, int32 BodyCount, bool b
             { if (Husk->CanReleaseCorpseBudget()) Husk->FreezeForBudget(); }
             else if (auto* Watcher=Cast<AChainWatcherMonster>(Entry.Get()))
             { if (Watcher->CanReleaseCorpseBudget()) Watcher->FreezeForBudget(); }
+            else if (auto* Bearer=Cast<ALoadbearerLord>(Entry.Get()))
+            { if (Bearer->CanReleaseCorpseBudget()) Bearer->FreezeForBudget(); }
             else if (auto* Wolf=Cast<AForestWolfMonster>(Entry.Get()))
             { if (Wolf->CanReleaseCorpseBudget()) Wolf->FreezeForBudget(); }
             if (Fits()) break;

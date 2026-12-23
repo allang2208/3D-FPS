@@ -46,6 +46,7 @@ void UFPSStatusReplicationComponent::BindWorldTargetEffects(UStatusEffectsCompon
 
 void UFPSStatusReplicationComponent::PublishWorldTargetEffects()
 {
+    if(!GetOwner() || !GetOwner()->HasAuthority() || GetOwner()->IsActorBeingDestroyed())return;
     GetOwner()->FlushNetDormancy();
     CaptureAuthorityState();
     GetOwner()->ForceNetUpdate();

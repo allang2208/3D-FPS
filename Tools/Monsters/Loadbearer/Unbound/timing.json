@@ -1,0 +1,18 @@
+{
+  "purpose": "phase_two_authoring_only",
+  "threshold": {"health_fraction":0.60,"one_shot":true,"authority":"server","dead_wins":true,"while_airborne":"queue_until_grounded"},
+  "fps":60,"first":0,"last":306,
+  "tracks":[
+    [0,"拖斧起手"],[32,"换正手"],[45,"左手迎柄"],[53,"双握交斧"],[61,"右手松开"],
+    [64,"沉髋吸气"],[78,"展臂仰头"],[84,"怒吼发力"],[111,"余颤回收"],
+    [125,"左肩后拉"],[142,"左手高举"],[149,"锁定投掷方向"],[158,"战斧离手"],
+    [169,"躯干随投"],[187,"右手探链"],[205,"锁定链柄"],[216,"沉胯蓄力"],
+    [232,"链条绷紧"],[235,"碑根脱座"],[242,"向右上扯出"],[264,"压腕引摆"],
+    [282,"重碑回荡"],[306,"持链待机入口"]
+  ],
+  "events":{"axe_handoff":53,"release_right":61,"roar":[78,112],"aim_commit":149,
+    "axe_release":158,"chain_grip":205,"taut":232,"stone_release":235,"recover":306},
+  "projectile_study":{"target_cm":[0,-750,115],"flight_seconds":0.47,"hide_at_frame":187},
+  "chain":{"mass_kg":89,"links":8,"substeps_per_frame":3,"iterations":24,"gravity_cm_s2":980,"angular_damping":3.15},
+  "gameplay_installed":false
+}

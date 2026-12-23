@@ -160,6 +160,9 @@ public:
     UFPSStatusReplicationComponent();
     /** Dormant village pieces publish effect changes, with the same deadlines used by NPCs. */
     static void BindWorldTargetEffects(class UStatusEffectsComponent& Effects);
+    // Commit a server-driven status transition before the next replication
+    // bunch rather than waiting up to one status sampling interval.
+    void PublishWorldTargetEffects();
     /** Cosmetic pulse only; DoT damage remains server-owned by CombatStatusFormula. */
     UFUNCTION(NetMulticast,Unreliable) void MulticastBleedingBurst(FVector_NetQuantize Position,FVector_NetQuantizeNormal Normal,int32 Stacks);
     virtual void TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Tick) override;
@@ -171,7 +174,6 @@ private:
     UFUNCTION() void OnRep_State();
     void ApplyState(bool bPublishDisplay);
     void CaptureAuthorityState();
-    void PublishWorldTargetEffects();
     double ServerTime() const;
 
 };

@@ -1,0 +1,1166 @@
+{
+  "version": 47,
+  "packages": [
+    {
+      "package": "/Game/Monsters/Loadbearer/ArmsV4/Animations/A_LBR_Death",
+      "asset_class": "AnimSequence",
+      "bytes": 818374,
+      "sha256": "a714b8343286f4b5d9c5cae1bef0026635254842b3af574d1aedf61e8273d3f6"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ArmsV4/Animations/A_LBR_Hit",
+      "asset_class": "AnimSequence",
+      "bytes": 142423,
+      "sha256": "1419ca4dd2f0b35773aee03627537e4e0045e6d4f7410b36f5b9de22c0391925"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ArmsV4/Animations/A_LBR_Idle",
+      "asset_class": "AnimSequence",
+      "bytes": 745120,
+      "sha256": "bfe9742e21776848c30f11c5a6f7d70949f5172e869f73d6cc1f3e89bb7a205f"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ArmsV4/Animations/A_LBR_Push",
+      "asset_class": "AnimSequence",
+      "bytes": 258077,
+      "sha256": "c495404495443b301cbf122aaf98a29d485141882a963cd293482f59ffba81d2"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ArmsV4/Animations/A_LBR_Stun",
+      "asset_class": "AnimSequence",
+      "bytes": 426976,
+      "sha256": "b865bacaa44c8ca6febf334f718704fa91d3709a0754a3c9e2ed927ec08164b7"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/ATT_LB_Action",
+      "asset_class": "SoundAttenuation",
+      "bytes": 1397,
+      "sha256": "69712c5a1f0a0a63cc5b4ea8f28c0678113936696e5b2777ed508f7cf060785d"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/ATT_LB_Contact",
+      "asset_class": "SoundAttenuation",
+      "bytes": 1401,
+      "sha256": "2da021db69c2eeef12d0770eee677078aceb008bd164bf90e80e78801e901019"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/ATT_LB_Impact",
+      "asset_class": "SoundAttenuation",
+      "bytes": 1397,
+      "sha256": "844dbc02e1a90b3aac3ccc0fa4b9fb399d52a014b471d89268d9070a44957005"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/ATT_LB_Movement",
+      "asset_class": "SoundAttenuation",
+      "bytes": 1405,
+      "sha256": "f2ae815fe68744d6e73df24e6e2eae675ccd9e23f146791ce3a3e6a7ad895b3e"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/ATT_LB_Power",
+      "asset_class": "SoundAttenuation",
+      "bytes": 1393,
+      "sha256": "164d9cb7628c2f8760e2e4ceff5c2e72b108f4c5db8cbcf3fac55b4e81bc1539"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/ATT_LB_Wave",
+      "asset_class": "SoundAttenuation",
+      "bytes": 1389,
+      "sha256": "7b7f78e3ff30e9306b7556dc7a3328838d901b1cf35630ee28055b299fdaa118"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/CON_LB_Action",
+      "asset_class": "SoundConcurrency",
+      "bytes": 1540,
+      "sha256": "785211d9358436fddaa05bc24e90685e5e26fc3dd569f0949696ced2f92a7076"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/CON_LB_Contact",
+      "asset_class": "SoundConcurrency",
+      "bytes": 1544,
+      "sha256": "ee0a35533eac5a13d1cfe679af2927734a3eb998d490e7cd828df95746d1c7b1"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/CON_LB_Impact",
+      "asset_class": "SoundConcurrency",
+      "bytes": 1540,
+      "sha256": "bc46c9572af71eca89f1fc004afe32a1b90b90abe8a8ebf70a77bf78aeaca415"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/CON_LB_Movement",
+      "asset_class": "SoundConcurrency",
+      "bytes": 1548,
+      "sha256": "6f9fdaba85f76966a7882d27b2d332fe52fc997c755b9e986033ba968a9b9039"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/CON_LB_Power",
+      "asset_class": "SoundConcurrency",
+      "bytes": 1536,
+      "sha256": "bf58d2f48cdb4e9c694cf095ec2da906d3e8d8bfcd26466899610f1be658d1e5"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/CON_LB_Wave",
+      "asset_class": "SoundConcurrency",
+      "bytes": 1532,
+      "sha256": "c34c4f6d37cd73dd7b7a1fe7ef63c7d9b7953e3892040bd1f651184b1be86f9d"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_AxeDrag",
+      "asset_class": "SoundWave",
+      "bytes": 111447,
+      "sha256": "1bc6e5903a78cdf3a1bd35fe2771b051a92ce94b4c16cd46d7f3ee7302eff660"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_BodyFall",
+      "asset_class": "SoundWave",
+      "bytes": 116218,
+      "sha256": "4731a250aefd6be82124c15f697979b1aedb9f159c171d5cacbf72fd96a31cd4"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Breath",
+      "asset_class": "SoundWave",
+      "bytes": 215853,
+      "sha256": "e3e1dda34b303629fd137d681e1545b4f892f357d77cace2964ec0d17b1428d4"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Chain0",
+      "asset_class": "SoundWave",
+      "bytes": 63812,
+      "sha256": "1d91cd9ffc799aebbb212832a10e1f8812307c2857f0c8faa6d3641a3a947e71"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Chain1",
+      "asset_class": "SoundWave",
+      "bytes": 66746,
+      "sha256": "8e842cab924ce4a3bffe263963060642bb64d61b3a4df2c54095b1b019425aa0"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Chain2",
+      "asset_class": "SoundWave",
+      "bytes": 64018,
+      "sha256": "da462138a59a5c1100f7d61d97a166a810405364b8955df6820c0b0321c00c9e"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Chain3",
+      "asset_class": "SoundWave",
+      "bytes": 66188,
+      "sha256": "0ddb7273fb2d6df9e26ce2e8e608e698000bc65b5bd712a069fd6ffd7ef8fa9b"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Chop",
+      "asset_class": "SoundWave",
+      "bytes": 55039,
+      "sha256": "1d766f8481f30b2dcd9427823e2f14933138d495105c706d10a455562adcf86e"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_ChopLand",
+      "asset_class": "SoundWave",
+      "bytes": 102576,
+      "sha256": "6e549515240cd7447010139c1d4bc529d4d41ffabc9f757a1d8a0b87c2f0c7f0"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Exhale0",
+      "asset_class": "SoundWave",
+      "bytes": 59536,
+      "sha256": "867cb167b5289784bb907936a6f6d45864c5253117d6e3e952afa01ee86bfb57"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Exhale1",
+      "asset_class": "SoundWave",
+      "bytes": 57249,
+      "sha256": "660a351a36e21424f46f6b3c476f3e36b17d67bedb3d268545566743a87e9eb0"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Exhale2",
+      "asset_class": "SoundWave",
+      "bytes": 53002,
+      "sha256": "af5db0383434adf77554cd83e59cdedcd1f3f016cf1a1f9b20f67d5659ce8d7a"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Exhale3",
+      "asset_class": "SoundWave",
+      "bytes": 58279,
+      "sha256": "7d75b23816fe15af81face46c19ce12106c879754604bb9e440efe22b34e0671"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_FarRock",
+      "asset_class": "SoundWave",
+      "bytes": 120270,
+      "sha256": "8678d4853908f0a6b177282a9928cde827e0347e3447afaabbda89db09480ff2"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Flesh0",
+      "asset_class": "SoundWave",
+      "bytes": 39335,
+      "sha256": "7000026a88f25c7c1a058e5e846f8fe8103f60ca35ef25bc83362a8828c23e9e"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Flesh1",
+      "asset_class": "SoundWave",
+      "bytes": 38875,
+      "sha256": "c8c9fa21bb8a7e9a53f1dca3d7191027a225d7d06ca72c527258d24f0234ee4c"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Flesh2",
+      "asset_class": "SoundWave",
+      "bytes": 39425,
+      "sha256": "520fbc678cb305e328b71825ec7c36281a2d627a8fab591e19dac70a99e5b471"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Flesh3",
+      "asset_class": "SoundWave",
+      "bytes": 39845,
+      "sha256": "c69d1069685ca12fdc5af4a9b5436a4481fac17f1cc1c403398ce7f683c53c24"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_FreeBreath",
+      "asset_class": "SoundWave",
+      "bytes": 183459,
+      "sha256": "88b4db987df5863ccfecdb4d6818f7ad6ec8c1a60361d469db959ee3a3bc8d89"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Hurt",
+      "asset_class": "SoundWave",
+      "bytes": 77083,
+      "sha256": "7d5dd076de7893d937cd88bc225baa706393d8c7d4d757699acfe2b223612eb5"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Jump",
+      "asset_class": "SoundWave",
+      "bytes": 65683,
+      "sha256": "396cefb4cd898866ecaf8ab6ab334f8956b8408e38320a92bb0211f00dd5cc7c"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_LastBreath",
+      "asset_class": "SoundWave",
+      "bytes": 129853,
+      "sha256": "c7acc8c8656f1d6fbd18f6cb585c6acc6607d4f5a80e1a5246efb9b29db716fa"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_LeapCut",
+      "asset_class": "SoundWave",
+      "bytes": 54854,
+      "sha256": "b9f90ce5ba53cef13a3a3b2e5d0938d1aa464efba0739cbc5bfce432d863d5ad"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_LeapLand",
+      "asset_class": "SoundWave",
+      "bytes": 110516,
+      "sha256": "95d3d92df9ede9452af72bcfd52b1be52bd8bc817f6583016a384c6ba77a73d3"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_LeftReverse",
+      "asset_class": "SoundWave",
+      "bytes": 50238,
+      "sha256": "dc529d41faaef98b9c448212147f7625a88f70784af9d8becec593b522024a1e"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_LeftSlash",
+      "asset_class": "SoundWave",
+      "bytes": 48359,
+      "sha256": "d79d6d5d84a3ebeb06c6f97292649ad1d2e11e2fed49dc3dac4ca3f8f8f124ad"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_LiftAxe",
+      "asset_class": "SoundWave",
+      "bytes": 85447,
+      "sha256": "d286b1683c8e27416f8c7a360dda29f0b0b656c34013ede52607cdcca0d9d672"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_NearRock",
+      "asset_class": "SoundWave",
+      "bytes": 104986,
+      "sha256": "984fa382802599e60e717ea82af342bae603884d05e3d6d59209bfd8a8bbd277"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Palm0",
+      "asset_class": "SoundWave",
+      "bytes": 57011,
+      "sha256": "a790e89d1472032044ae0511a7180f218f22d41798e40711cc7e8e37a62d2388"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Palm1",
+      "asset_class": "SoundWave",
+      "bytes": 57771,
+      "sha256": "48c7f250690502c2e286a29dcb82fee29b5f541b23aca5905222b566bc28efbe"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Palm2",
+      "asset_class": "SoundWave",
+      "bytes": 54501,
+      "sha256": "a3c85d9d4cd4dcd67020274ad554ddeb71ec887ceaf321f927063da79a595884"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Palm3",
+      "asset_class": "SoundWave",
+      "bytes": 55944,
+      "sha256": "230251ce31d98ca334699a20a13d7df4f561f7859e254cc3335a96dcd1894cfc"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Pickup",
+      "asset_class": "SoundWave",
+      "bytes": 71893,
+      "sha256": "5e7831e5ca4019378bb8e9c32da12689f25c273e6dff80e6042a518c9b3a458e"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Prop",
+      "asset_class": "SoundWave",
+      "bytes": 93590,
+      "sha256": "0a380a6609f0ea584bf815ccddc0810202555b49da17f9079c6a881fe0839375"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Pull",
+      "asset_class": "SoundWave",
+      "bytes": 61799,
+      "sha256": "aef2abf2d43c7e4e5c177603f0bf96c1b645282907d33e80398e1630387e52cf"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Push",
+      "asset_class": "SoundWave",
+      "bytes": 83520,
+      "sha256": "80bd451b035a82efdf9d65ca461ad614239353cedd87525f9647f0f215efe345"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Reach",
+      "asset_class": "SoundWave",
+      "bytes": 54883,
+      "sha256": "1eaceae98a2b61fa4a0b18cb8cd9b993ce590928a0c1234fc20de4c88327872c"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_ReachLand",
+      "asset_class": "SoundWave",
+      "bytes": 111620,
+      "sha256": "712bb84a948cc77fb6795a106fd88cf70fee1e68fe245606003c469212cab6e6"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Recover",
+      "asset_class": "SoundWave",
+      "bytes": 84193,
+      "sha256": "1cb143996aab299af54ee63e36ae44e282ffd5db2e36b3e468c5d51b31717a9a"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Release",
+      "asset_class": "SoundWave",
+      "bytes": 87507,
+      "sha256": "96de6b7821109db10ada6127c3fa8d0a4c9a98a0aacd635c6debff01b792a848"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_ResonanceWind",
+      "asset_class": "SoundWave",
+      "bytes": 65728,
+      "sha256": "aed136ee55698f088614b8021c735dfa2738823dc54e511462f0d1fdb0ed91d1"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Reverse",
+      "asset_class": "SoundWave",
+      "bytes": 50916,
+      "sha256": "51a979521fff940cd9c47c97e9af99390d462f5b484bcb10a7620fcdde7adadf"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_RitualLiftAxe",
+      "asset_class": "SoundWave",
+      "bytes": 90618,
+      "sha256": "f92f99e03c3c711e33edf4dc27a1d02ae2c7a64448c22954a0dbe75a6f92bedb"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_RitualNearRock",
+      "asset_class": "SoundWave",
+      "bytes": 126924,
+      "sha256": "d53a7a5a003c7b1703836d1b698e1d9ade272c3d7b65c32739c0c5332794de56"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_RitualProp",
+      "asset_class": "SoundWave",
+      "bytes": 105315,
+      "sha256": "3b5012472a9ca6df8d1baa9d5435240bd84674520e4fb5d437dd5e6b8ea773f2"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_RitualRecover",
+      "asset_class": "SoundWave",
+      "bytes": 89863,
+      "sha256": "a2c7ac688b5e0c957b91edc037c3068c78a0a17d41dabe8346ed1b56fcd5c51e"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_RitualRockDrag",
+      "asset_class": "SoundWave",
+      "bytes": 91912,
+      "sha256": "0292af4876969bc4144527f84d2a5a2970dfe83e3bcbc26ccb19c6e663dbe626"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_RitualYank",
+      "asset_class": "SoundWave",
+      "bytes": 81686,
+      "sha256": "8fb578b4730214151e05b47178c7e8e56101d17ddd2f1aaaa48e8f01766fc1e8"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Roar",
+      "asset_class": "SoundWave",
+      "bytes": 132742,
+      "sha256": "00981a6ff1fc5763f9e725748d4b8a877e36e5bb3c77b4641b32080dd65fc867"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_RockDrag",
+      "asset_class": "SoundWave",
+      "bytes": 91315,
+      "sha256": "ddb8a68317dfa90f6e851e9281b37145f54fdf745d3c9af4004ba936f90a0b6c"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_SealBreak",
+      "asset_class": "SoundWave",
+      "bytes": 150102,
+      "sha256": "3bbabbf3f70d74e9d24ca7b5185f90c8e167c6a0ed6a23b5e436108a32230ff1"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_SealHit",
+      "asset_class": "SoundWave",
+      "bytes": 41098,
+      "sha256": "1ab364cacbb95a47b48c17d4d8307ca4a311eac091c160679fc4839056ebae8e"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Slash",
+      "asset_class": "SoundWave",
+      "bytes": 47792,
+      "sha256": "db9276ecc18f1c9ba7676e18b89711fdf59bdf49a3c5f5e1c47f3d43f83b49fa"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Sling",
+      "asset_class": "SoundWave",
+      "bytes": 91401,
+      "sha256": "d5ecb6135afd9b47ab6b41c978a03230b3fd65bc6db2560d65c7ded12dc7810e"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Spin",
+      "asset_class": "SoundWave",
+      "bytes": 36324,
+      "sha256": "028afb332b5e0ae2e74926dd50b205d07cc3ba2660862e1ae16d50801d7700f9"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Step0",
+      "asset_class": "SoundWave",
+      "bytes": 35254,
+      "sha256": "9e5479c0f3e88ec4025f01d23cac7e15b836e7818ac8cdbaab83edd128a6e55b"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Step1",
+      "asset_class": "SoundWave",
+      "bytes": 34336,
+      "sha256": "bb85ca9edc4232e4118712ac4befb1690c0c9ad4cb32577f9158873115d85687"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Step2",
+      "asset_class": "SoundWave",
+      "bytes": 34122,
+      "sha256": "cc66b065c76efa7b768b3958b6896709e6a185872a8ab4aa2e017b0209d01d0e"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Step3",
+      "asset_class": "SoundWave",
+      "bytes": 34347,
+      "sha256": "c15ac2bc4a379bd1a71fc4bd7751f18ebcffcc17eb6f3393faa2901a7ae345c2"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_StoneFar",
+      "asset_class": "SoundWave",
+      "bytes": 89145,
+      "sha256": "2d9e0798ec73047c4f49abf9ce56b1a1f13e1dd0a962ae00b81be7293d5a22c2"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_StoneNear",
+      "asset_class": "SoundWave",
+      "bytes": 89274,
+      "sha256": "766d778e91ace96e48e4a903068f687390fb9cde8d5630d82ca848fb5bcb64b6"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Stun",
+      "asset_class": "SoundWave",
+      "bytes": 123219,
+      "sha256": "4692d4d4438226291627000062e916b0851745680b23ad9bcb62244552cd5fc0"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Sweep",
+      "asset_class": "SoundWave",
+      "bytes": 89095,
+      "sha256": "a30209cb1a1a8e1c91c2444195b1edba223118c4de2257d902739e03d4d1b6e9"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_SweepBack",
+      "asset_class": "SoundWave",
+      "bytes": 91776,
+      "sha256": "1a5eab9b0547c7054a4e961019388eea6f7d9d2411fbdcbe126f12e54510e39e"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Tear",
+      "asset_class": "SoundWave",
+      "bytes": 125537,
+      "sha256": "ac917246a7d29719cf768d99ac1c25def5bd65e6a56c6493b33bbe19452bc3ff"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Throw",
+      "asset_class": "SoundWave",
+      "bytes": 56629,
+      "sha256": "c23f3265de31aa254ad66cbb8ee0fd1a204190645f1626f4b92b7c7bc4e516e0"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_ThrowLand",
+      "asset_class": "SoundWave",
+      "bytes": 134535,
+      "sha256": "44906166c1d3b6836b8f5b00bc8af119c705b61ccee65a68d6ba3249d621f6dc"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Wave0",
+      "asset_class": "SoundWave",
+      "bytes": 81389,
+      "sha256": "cad4e5bef77bd25252e5999e76ae353f6973aa9632a111841d3f17eb5d83091d"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Wave1",
+      "asset_class": "SoundWave",
+      "bytes": 82738,
+      "sha256": "0c68806732f8bfb84b4be23ef0a7506db5e0c25424d83c1095b66d61ce63e5a6"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Wave2",
+      "asset_class": "SoundWave",
+      "bytes": 81740,
+      "sha256": "3edab0666048f9a83fa5c71e09d2b1a49ab9a60e39f80be837a0d354a127ce66"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Wave3",
+      "asset_class": "SoundWave",
+      "bytes": 81420,
+      "sha256": "2b035918e7063c8f3e2cc69a77a0684257d3a7c42fddd0387211483645f943f5"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AudioV43/SW_LB_Yank",
+      "asset_class": "SoundWave",
+      "bytes": 81324,
+      "sha256": "b0e938b4943d9b759146efdf041a12a95e0891a37c6de61f01bc2817eaff2342"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AxeV2/M_LB_DoubleAxe",
+      "asset_class": "Material",
+      "bytes": 6608,
+      "sha256": "6a81e57ef7310b71cc602a4f943c9f71613e6401e019043b8d7acbe1a5b8a209"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AxeV2/SM_LB_DoubleAxe",
+      "asset_class": "StaticMesh",
+      "bytes": 501356,
+      "sha256": "06f93763de72372a105692b6ce32496f47f6b86a7e46ee39c4254cbdee3046a3"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AxeV2/T_Axe_BC",
+      "asset_class": "Texture2D",
+      "bytes": 24611215,
+      "sha256": "78175958e8a073a333e32dd6f46bdaf7709340a239b2695d9777196ccc2fa30e"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AxeV2/T_Axe_MR",
+      "asset_class": "Texture2D",
+      "bytes": 3938479,
+      "sha256": "c8a08165503d8dc01b75b0771db20818e430570342fb3282a542b3cdc9b8014e"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/AxeV2/T_Axe_N",
+      "asset_class": "Texture2D",
+      "bytes": 23536353,
+      "sha256": "da440bcb00738fa0826a5203c0a358cd3aced7606be8b58a65721536a1d73833"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/BackswingV10/Animations/A_LBP_Backswing",
+      "asset_class": "AnimSequence",
+      "bytes": 481043,
+      "sha256": "ae32013a9d486ce62e051c7ce9e783a7bb31d9c320287409ce0d78f904ca8215"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ChopV8/Animations/A_LBC_Chop",
+      "asset_class": "AnimSequence",
+      "bytes": 1189088,
+      "sha256": "bbc153667d2af5ae3509f174f2520b82ca7de5f00ab9fc34efef5b286a6ed67c"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ClothCatchV26/Animations/A_LB_Cast",
+      "asset_class": "AnimSequence",
+      "bytes": 1872694,
+      "sha256": "9aa51c8a6321e181f44bd9738949d195ae34708ca59d9d1f29af99ec00141d8f"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ClothCatchV26/Animations/A_LB_CastNear",
+      "asset_class": "AnimSequence",
+      "bytes": 1872718,
+      "sha256": "d405dc8efe801c6207fe76d9ad27d068d997491900636a90c05b77594482f349"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ClothCatchV26/LOD_Loadbearer",
+      "asset_class": "SkeletalMeshLODSettings",
+      "bytes": 8077,
+      "sha256": "b541156ec4962854f6e14ac0fdca719f49857f4b423846863186ad2597394904"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ClothCatchV26/SK_LB_Unbound",
+      "asset_class": "SkeletalMesh",
+      "bytes": 33218053,
+      "sha256": "9ac8fc9ae4783d8f650edf2f7595c284b121d69b19c774b2a20d21615bebddf8"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/DragV3/M_LBD_Score",
+      "asset_class": "Material",
+      "bytes": 11102,
+      "sha256": "3e040f9f24d6d173a8154bc1075a491deab647fa802cfcee4ad1604958bef5d5"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/FlailV29/Animations/A_LB_StoneCast",
+      "asset_class": "AnimSequence",
+      "bytes": 708160,
+      "sha256": "3d76a422c30f436e253c903bb74f6db238bcaf435f2feca398c83f9ac72970aa"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/FlailV29/Animations/A_LB_StoneCheck",
+      "asset_class": "AnimSequence",
+      "bytes": 698119,
+      "sha256": "cfd46e35fe9e2da6acf2ac6edf1405c0168f0cb4231b6fa33e3c250a60b9725b"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/FlailV29/SM_LB_BridledStone",
+      "asset_class": "StaticMesh",
+      "bytes": 525891,
+      "sha256": "95582aa32c0782a9c9e8c952ecfe499cac05e2d40be82471f77a31429fb73347"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftBackswing",
+      "asset_class": "AnimSequence",
+      "bytes": 269986,
+      "sha256": "c875307c90a007930e53f799685ebcf70a1d77345a8a7a3379ee2228a33ee69b"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftChop",
+      "asset_class": "AnimSequence",
+      "bytes": 497414,
+      "sha256": "eca5eb601641389814e63349ca125ff5c9a0f73a2122330e7e67eb54748571f8"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftDeath",
+      "asset_class": "AnimSequence",
+      "bytes": 626892,
+      "sha256": "7de6a5a2e2ffec836738eef0cf799cff63ad49f61b760820c0ec0e1c46467edc"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftHit",
+      "asset_class": "AnimSequence",
+      "bytes": 144445,
+      "sha256": "ab11cdb025bff13ee8ff7b33d6a2388299bb1f7cae2f51a9209a902f7998de05"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftHold",
+      "asset_class": "AnimSequence",
+      "bytes": 728966,
+      "sha256": "cbce1d8670bfe6fa9d23357a5989f7ea75d2b52fdcdf16f85c5fe03d4844e58b"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftPullback",
+      "asset_class": "AnimSequence",
+      "bytes": 282718,
+      "sha256": "1b4c624073b00eae16973e6cdbb34f79e378a6be5f5dda2ebd1d927acdaaab4c"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftPush",
+      "asset_class": "AnimSequence",
+      "bytes": 194883,
+      "sha256": "7593eca5783aece62293b4024bed09a0a75dbd7a348b663232ae44668eae1099"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftReach",
+      "asset_class": "AnimSequence",
+      "bytes": 485068,
+      "sha256": "8a06e5ca03778f7bbd48d80b83fe697ea514f46a5da288a63674a769d7ce6931"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftRetrieve",
+      "asset_class": "AnimSequence",
+      "bytes": 339035,
+      "sha256": "d875b2a65b04291080bcd6ce04fd0a3d0793d37631d75b83b9b83e65b0fecb02"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftSlash",
+      "asset_class": "AnimSequence",
+      "bytes": 411757,
+      "sha256": "7fcd256d4cddac665f99d2c54c0696451aa337150b401c039d3b53dd46153973"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftSling",
+      "asset_class": "AnimSequence",
+      "bytes": 398988,
+      "sha256": "081f09f5f2e4db187effea3c59968c985f93e16e2992e0e3c349aadaa5e2cae6"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftStoneCast",
+      "asset_class": "AnimSequence",
+      "bytes": 482117,
+      "sha256": "5201f51fb5baefbb55e2b97e559b68b1341afb5614b68aef4ff821d3b38650a0"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftStoneCheck",
+      "asset_class": "AnimSequence",
+      "bytes": 477098,
+      "sha256": "d0dc14435926a469a5b9ba8a9eb31c0d1a7c8ebbeb87eb34df35d802e1167410"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftStoneReturn",
+      "asset_class": "AnimSequence",
+      "bytes": 295536,
+      "sha256": "a22c374852f022d851a00aa2d31717905b5c89791431d8690c01dffebcc9cd36"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftStoneSweep",
+      "asset_class": "AnimSequence",
+      "bytes": 406186,
+      "sha256": "76ca6083bed785091cb10304b5b864e6e0722c2263f2261ea870278afca40d6f"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftStun",
+      "asset_class": "AnimSequence",
+      "bytes": 436295,
+      "sha256": "2ec38083f55102a91f06f594f3595f1441dfe41c3ec3a4c795df049abb80dbc7"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/IronV15/M_LB_LooseIron",
+      "asset_class": "Material",
+      "bytes": 11221,
+      "sha256": "0f0acaa905bf3d35dabc720a321d972d43223e98ec51c34198f06c0488e0a722"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/LOD_Loadbearer",
+      "asset_class": "SkeletalMeshLODSettings",
+      "bytes": 8049,
+      "sha256": "67ca45ec693b5b290265f2bd58ef1298d66b85f33327ee75dfb2e9d6741c101b"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/M_Loadbearer",
+      "asset_class": "Material",
+      "bytes": 13551,
+      "sha256": "0a45fa68ebfd3f9c8c20195b7657cc2a9a705eb9a4ef16e296d4e21f603fee0c"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/Phase2V19/LOD_Loadbearer",
+      "asset_class": "SkeletalMeshLODSettings",
+      "bytes": 8069,
+      "sha256": "de7aab11a6df92122069bf79c77af95f81a73c11e4da02788fa7470d16282517"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/Phase2V19/PA_LB_Unbound",
+      "asset_class": "PhysicsAsset",
+      "bytes": 36776,
+      "sha256": "0d816077f44e8a69c60c7d4f52ae8350b9ab18e78a3aabfe555e020486488a2b"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/Phase2V19/SK_LB_Unbound",
+      "asset_class": "SkeletalMesh",
+      "bytes": 32923776,
+      "sha256": "a3635eb53c061b5b40229680d03caa09f2c2e1b134ae762861ce3eb04aaef72f"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/PullbackV12/Animations/A_LBC_Pullback",
+      "asset_class": "AnimSequence",
+      "bytes": 637900,
+      "sha256": "a5935e4108efb6f160d2fc28d853da8f2320619db9b8917bb7bd86e89bc546f1"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/PursuitV46/Animations/A_LB_Leap",
+      "asset_class": "AnimSequence",
+      "bytes": 1337706,
+      "sha256": "88baedef4dff28b6ecbcdc6707f837244473584fee450b4e998e6f52fd263d3b"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/PursuitV46/Animations/A_LB_LeftStride",
+      "asset_class": "AnimSequence",
+      "bytes": 225259,
+      "sha256": "ac01422ff8c0eb8e4d5d0d6eee6fbfb2e806a8804681d1ceceaa9ce9d2b0c7f2"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/PursuitV46/Animations/A_LB_Move",
+      "asset_class": "AnimSequence",
+      "bytes": 316168,
+      "sha256": "59335ad1eb331ad3b0f3f07a584733a6dcac888c98a99b8fdd1a31230212a63c"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/PursuitV46/Animations/A_LB_Stride",
+      "asset_class": "AnimSequence",
+      "bytes": 210675,
+      "sha256": "42a503ad912af91d975fcbe1c4ba5ad87e2ab696d66530ac6885d5a1c5ae482f"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ReachV9/Animations/A_LBC_Reach",
+      "asset_class": "AnimSequence",
+      "bytes": 1164395,
+      "sha256": "76a25768270eb8bd1f930f0c9ed7f0da0ce5c7778b4c65ab1f46c4c53f677b7e"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ReliefV21/Animations/A_LB_Hold",
+      "asset_class": "AnimSequence",
+      "bytes": 1101350,
+      "sha256": "ae04cd320a17f892a32bc4ff25675b99a78c74b953d4835d7f305a4722af37db"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ReliefV21/Animations/A_LB_Sling",
+      "asset_class": "AnimSequence",
+      "bytes": 541036,
+      "sha256": "209d06e23be68a99278eae1b05cc6a383a455c0687e671f10d784914bd1a506e"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ReversalV35/Animations/A_LB_StoneReturn",
+      "asset_class": "AnimSequence",
+      "bytes": 276311,
+      "sha256": "1abb7d6a8e7cf3da50a6e4d64ccc06d4925ad308b27bba5616a83499465d8bc6"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/ReversalV35/Animations/A_LB_StoneSweep",
+      "asset_class": "AnimSequence",
+      "bytes": 373458,
+      "sha256": "1715c560421a6f54699c7f1dcf2fbd50f19069818c1bd89b3a9a85b76c3b9355"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/RightCastV20/SM_LB_ChainHaft",
+      "asset_class": "StaticMesh",
+      "bytes": 278096,
+      "sha256": "bf668315e52a520ef3f9728c288ecaf579cbff2213515fad4d3835b3c7fcb76f"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/RightCastV20/SM_LB_ForgedLink",
+      "asset_class": "StaticMesh",
+      "bytes": 49270,
+      "sha256": "679ef667693cf5206ab8ed6b3d09b40b4cb75fc02ff7ddab6231f3a5bb341781"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/SK_Loadbearer",
+      "asset_class": "SkeletalMesh",
+      "bytes": 33954219,
+      "sha256": "274e05fbbb69231a9251490a9e8d3267664fb61e4a849a608d99ae976c6140cc"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/SK_Loadbearer_PhysicsAsset",
+      "asset_class": "PhysicsAsset",
+      "bytes": 39720,
+      "sha256": "f65075ef987ec27f730870da4aa654ba7d2007c0dcffefb86690c7624e40cbff"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/SK_Loadbearer_Skeleton",
+      "asset_class": "Skeleton",
+      "bytes": 14208,
+      "sha256": "366b08f0812b81a3237c1139742b4dfe47efda92b4b4e24490f680a09132282d"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/StoneDragV25/Animations/A_LB_Hold",
+      "asset_class": "AnimSequence",
+      "bytes": 1068978,
+      "sha256": "dfe14f5f06eef65399f7159397e96e523f300994fa326a74b36e82c65d44edb8"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/SweepV5/LOD_Loadbearer",
+      "asset_class": "SkeletalMeshLODSettings",
+      "bytes": 8065,
+      "sha256": "2f4c87eb551a694c0a253bd759669697206cf7425e4e9123a7d9c05e0b98f252"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/SweepV5/M_LB_LooseHem",
+      "asset_class": "Material",
+      "bytes": 6691,
+      "sha256": "b4fb82f4b329c8de7ff48474ef78e92408b91341b84dfaae8ad88b45de116401"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/SweepV5/SK_LB_Draped",
+      "asset_class": "SkeletalMesh",
+      "bytes": 34702529,
+      "sha256": "a45a6a0e9b3fae8a0b4771ebcf9c98b75bfdee9c25399c2cff99ca08d37daef6"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/SweepV6/Animations/A_LBP_Slash",
+      "asset_class": "AnimSequence",
+      "bytes": 718199,
+      "sha256": "dfa74e36eec10cf79a8b9bfb3ceb42a4d5d2e05de8d5938f3c64b43ccc61e63e"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/T_LB_BC",
+      "asset_class": "Texture2D",
+      "bytes": 21559586,
+      "sha256": "a3839162e694b6b44c548dcd136bc384e9c29c8498faa10173f042a24aa51797"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/T_LB_N",
+      "asset_class": "Texture2D",
+      "bytes": 28165514,
+      "sha256": "5867c9ae3c5112e17c256aeff99bb37ae1e9b50c973276bfa0d0b9479c73bfa9"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/T_LB_ORM",
+      "asset_class": "Texture2D",
+      "bytes": 8512722,
+      "sha256": "34a1c35dc979d3a3cb069df18c60458b694b825cfcf442300727933bcad91bde"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/TenBeatsV41/Animations/A_LB_LeftStoneBreak",
+      "asset_class": "AnimSequence",
+      "bytes": 731210,
+      "sha256": "03d5daed94c2ce74373720899c38fe6b61459a134206ac63c0cdee6d70247c8e"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/TenBeatsV41/Animations/A_LB_StoneBreak",
+      "asset_class": "AnimSequence",
+      "bytes": 713810,
+      "sha256": "df34ca04109992113a3c2245ddb83a5a86f3222bbb0a8f4a184f78ff7160fa7f"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/TenBeatsV41/M_LB_StoneIntegrity",
+      "asset_class": "Material",
+      "bytes": 12157,
+      "sha256": "bce2f63bd12a8afa7e7eb9d8ac5ee79d1aee20fe6e0f2daed8b1b73709e26688"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/TombSlamV45/Animations/A_LB_LeftResonance",
+      "asset_class": "AnimSequence",
+      "bytes": 3240741,
+      "sha256": "987a7bcfc591cf0fefaa837e098cef5335a12d7c29f89bcdca00f10ede147c93"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/TombSlamV45/Animations/A_LB_Resonance",
+      "asset_class": "AnimSequence",
+      "bytes": 3240717,
+      "sha256": "e5fd5e5b029b7cdeea797e57b79f9cd6058fd66b7965f45506c2464801a718ed"
+    },
+    {
+      "package": "/Game/Monsters/Loadbearer/TombSlamV45/M_LB_PressureFilm",
+      "asset_class": "Material",
+      "bytes": 14924,
+      "sha256": "5710982e8f1a75e2b77bfc65f4bd864b538f5ce6c3a2e9b35bc555737b5e386f"
+    }
+  ],
+  "poses": {
+    "Idle": "ArmsV4/Animations/A_LBR_Idle",
+    "Move": "PursuitV46/Animations/A_LB_Move",
+    "Hit": "ArmsV4/Animations/A_LBR_Hit",
+    "Stun": "ArmsV4/Animations/A_LBR_Stun",
+    "Push": "ArmsV4/Animations/A_LBR_Push",
+    "Death": "ArmsV4/Animations/A_LBR_Death",
+    "Slash": "SweepV6/Animations/A_LBP_Slash",
+    "Chop": "ChopV8/Animations/A_LBC_Chop",
+    "Reach": "ReachV9/Animations/A_LBC_Reach",
+    "Backswing": "BackswingV10/Animations/A_LBP_Backswing",
+    "Pullback": "PullbackV12/Animations/A_LBC_Pullback",
+    "Leap": "PursuitV46/Animations/A_LB_Leap",
+    "Cast": "ClothCatchV26/Animations/A_LB_Cast",
+    "Sling": "ReliefV21/Animations/A_LB_Sling",
+    "Hold": "StoneDragV25/Animations/A_LB_Hold",
+    "Stride": "PursuitV46/Animations/A_LB_Stride",
+    "CastNear": "ClothCatchV26/Animations/A_LB_CastNear",
+    "StoneCast": "FlailV29/Animations/A_LB_StoneCast",
+    "StoneCheck": "FlailV29/Animations/A_LB_StoneCheck",
+    "StoneSweep": "ReversalV35/Animations/A_LB_StoneSweep",
+    "StoneReturn": "ReversalV35/Animations/A_LB_StoneReturn",
+    "Retrieve": "ForehandV38/Animations/A_LB_LeftRetrieve",
+    "Resonance": "TombSlamV45/Animations/A_LB_Resonance",
+    "StoneBreak": "TenBeatsV41/Animations/A_LB_StoneBreak",
+    "LeftHold": "ForehandV38/Animations/A_LB_LeftHold",
+    "LeftStride": "PursuitV46/Animations/A_LB_LeftStride",
+    "LeftHit": "ForehandV38/Animations/A_LB_LeftHit",
+    "LeftStun": "ForehandV38/Animations/A_LB_LeftStun",
+    "LeftPush": "ForehandV38/Animations/A_LB_LeftPush",
+    "LeftDeath": "ForehandV38/Animations/A_LB_LeftDeath",
+    "LeftSling": "ForehandV38/Animations/A_LB_LeftSling",
+    "LeftStoneCast": "ForehandV38/Animations/A_LB_LeftStoneCast",
+    "LeftStoneCheck": "ForehandV38/Animations/A_LB_LeftStoneCheck",
+    "LeftStoneSweep": "ForehandV38/Animations/A_LB_LeftStoneSweep",
+    "LeftStoneReturn": "ForehandV38/Animations/A_LB_LeftStoneReturn",
+    "LeftSlash": "ForehandV38/Animations/A_LB_LeftSlash",
+    "LeftChop": "ForehandV38/Animations/A_LB_LeftChop",
+    "LeftReach": "ForehandV38/Animations/A_LB_LeftReach",
+    "LeftBackswing": "ForehandV38/Animations/A_LB_LeftBackswing",
+    "LeftPullback": "ForehandV38/Animations/A_LB_LeftPullback",
+    "LeftResonance": "TombSlamV45/Animations/A_LB_LeftResonance",
+    "LeftStoneBreak": "TenBeatsV41/Animations/A_LB_LeftStoneBreak"
+  },
+  "animation_exports": {
+    "/Game/Monsters/Loadbearer/ArmsV4/Animations/A_LBR_Death": {
+      "input": "Arms_V4_20261221/Export/A_LBR_Death.fbx",
+      "sha256": "b77416557616c380d797b5524b7d392f11644a2af5077fba9eace031574f6048"
+    },
+    "/Game/Monsters/Loadbearer/ArmsV4/Animations/A_LBR_Hit": {
+      "input": "Arms_V4_20261221/Export/A_LBR_Hit.fbx",
+      "sha256": "98b2494306d1a98e6e0b672f88b4eb6c87e17666d0619e2423e3a71cc641a282"
+    },
+    "/Game/Monsters/Loadbearer/ArmsV4/Animations/A_LBR_Idle": {
+      "input": "Arms_V4_20261221/Export/A_LBR_Idle.fbx",
+      "sha256": "c58f76857fb22086c5e0d79a7502f6830e90f03e54fc1317938d862c26103abc"
+    },
+    "/Game/Monsters/Loadbearer/ArmsV4/Animations/A_LBR_Push": {
+      "input": "Arms_V4_20261221/Export/A_LBR_Push.fbx",
+      "sha256": "9ed1deb775004cf37be57bb81b20fc7f8f76c5eaffa020921f19a4999e781a08"
+    },
+    "/Game/Monsters/Loadbearer/ArmsV4/Animations/A_LBR_Stun": {
+      "input": "Arms_V4_20261221/Export/A_LBR_Stun.fbx",
+      "sha256": "26fc3b9a3ffb5d8a6696aebc6efde06a07e4e875efcbf7393e17faa705be07c3"
+    },
+    "/Game/Monsters/Loadbearer/BackswingV10/Animations/A_LBP_Backswing": {
+      "input": "Backswing_V10_20261221/Export/A_LBP_Backswing.fbx",
+      "sha256": "a5ea16db06e4d20c60261aee4ef267d9eea121472309b57013db1282a521f06a"
+    },
+    "/Game/Monsters/Loadbearer/ChopV8/Animations/A_LBC_Chop": {
+      "input": "Chop_V8_20261221/Export/A_LBC_Chop.fbx",
+      "sha256": "183d90e94fdeec8c7594bb1290b7f48d06955941e7eb44a7536e03532355adbd"
+    },
+    "/Game/Monsters/Loadbearer/ClothCatchV26/Animations/A_LB_Cast": {
+      "input": "ClothCatch_V26_20261222/Export/A_LB_Cast.fbx",
+      "sha256": "dc59b3a70714ffc50c2c31e7fa9e3a61e6f5dc5d13fa104fae348feac87ca9bb"
+    },
+    "/Game/Monsters/Loadbearer/ClothCatchV26/Animations/A_LB_CastNear": {
+      "input": "ClothCatch_V26_20261222/Export/A_LB_CastNear.fbx",
+      "sha256": "1788bd8a8002337d5455196ac6d6fb9d0ef2e5fc664cca6b98ddd6b6e0000b2c"
+    },
+    "/Game/Monsters/Loadbearer/FlailV29/Animations/A_LB_StoneCast": {
+      "input": "Flail_V29_20261222/Export/A_LB_StoneCast.fbx",
+      "sha256": "4ebc2c6bc979b9061b155c5cf193c09b2437d32684541e0ceb94feb44261a7d9"
+    },
+    "/Game/Monsters/Loadbearer/FlailV29/Animations/A_LB_StoneCheck": {
+      "input": "Flail_V29_20261222/Export/A_LB_StoneCheck.fbx",
+      "sha256": "17db99aaa2eb583d15baba0cc4031fcaee0ea44a23542848d8184ed199e946ff"
+    },
+    "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftBackswing": {
+      "input": "Forehand_V38_20261222/Export/A_LB_LeftBackswing.fbx",
+      "sha256": "7f3a569a161580a37425dca264158e6da60b87410aa2be9dd80a15e1d75035b0"
+    },
+    "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftChop": {
+      "input": "Forehand_V38_20261222/Export/A_LB_LeftChop.fbx",
+      "sha256": "404eab72bbdf3f227310f79bbf15576bc0e7c05808284e8c2e5e59606578acf3"
+    },
+    "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftDeath": {
+      "input": "Forehand_V38_20261222/Export/A_LB_LeftDeath.fbx",
+      "sha256": "37ea9e3c6d4a7df3def825ba57f6b4659c12fead4a50ab5e5a51d1b8a557b57b"
+    },
+    "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftHit": {
+      "input": "Forehand_V38_20261222/Export/A_LB_LeftHit.fbx",
+      "sha256": "dd7b669c36178bfda015aeb1144ba83dd0fdf63b53839fe8f6642713e9a2b2ae"
+    },
+    "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftHold": {
+      "input": "Forehand_V38_20261222/Export/A_LB_LeftHold.fbx",
+      "sha256": "cdece990346c8dabade7575300f7185594ba9df257b945724c3ab1a7ff4249d3"
+    },
+    "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftPullback": {
+      "input": "Forehand_V38_20261222/Export/A_LB_LeftPullback.fbx",
+      "sha256": "b42467e584516ee552f6c3adc54a576282cf3c813d35a93485d14a08d97cf7f5"
+    },
+    "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftPush": {
+      "input": "Forehand_V38_20261222/Export/A_LB_LeftPush.fbx",
+      "sha256": "3582afbf7e82d514e30981a71557ad5165ae58dcacea2eb6d06a4f1f9bd08d05"
+    },
+    "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftReach": {
+      "input": "Forehand_V38_20261222/Export/A_LB_LeftReach.fbx",
+      "sha256": "1ea4289ebe168fddcd492d7575820529ad7b284a667c1fe134716204019e3961"
+    },
+    "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftRetrieve": {
+      "input": "Forehand_V38_20261222/Export/A_LB_LeftRetrieve.fbx",
+      "sha256": "b22ceb1f1030d6ae2b193d610040dcfe39671b9b705a14a0bb3377c4e36ae046"
+    },
+    "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftSlash": {
+      "input": "Forehand_V38_20261222/Export/A_LB_LeftSlash.fbx",
+      "sha256": "f34ab35ad5bb54b21d38aa0711379cf4e76ef0432489ee5ee036c03bfd9a0686"
+    },
+    "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftSling": {
+      "input": "Forehand_V38_20261222/Export/A_LB_LeftSling.fbx",
+      "sha256": "e758ca3f7786f46072f8f32b7055c0b2e5418ea812edb7ab3949de76830158cc"
+    },
+    "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftStoneCast": {
+      "input": "Forehand_V38_20261222/Export/A_LB_LeftStoneCast.fbx",
+      "sha256": "fbf0db9177a4551ae734de4cf263f84ce0e2524d2776966d5a7347c1e1dda4d9"
+    },
+    "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftStoneCheck": {
+      "input": "Forehand_V38_20261222/Export/A_LB_LeftStoneCheck.fbx",
+      "sha256": "8eae43e8f8cfa77ed0121d0b870f0e283680e29c7e88e82f374283ac4c8ac2bf"
+    },
+    "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftStoneReturn": {
+      "input": "Forehand_V38_20261222/Export/A_LB_LeftStoneReturn.fbx",
+      "sha256": "e74ab98b3b411369e1e74f3a1ff6c9a2d05779ad41dddb7bb4b5ed3eb15bb2dc"
+    },
+    "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftStoneSweep": {
+      "input": "Forehand_V38_20261222/Export/A_LB_LeftStoneSweep.fbx",
+      "sha256": "22dd6374854189e443ef68615d7d62140b3af7bd08332702b118e13c16714c93"
+    },
+    "/Game/Monsters/Loadbearer/ForehandV38/Animations/A_LB_LeftStun": {
+      "input": "Forehand_V38_20261222/Export/A_LB_LeftStun.fbx",
+      "sha256": "740372ee609bedead64477e22e2fe558b57d525bf4ccae46c588d8a53795ba49"
+    },
+    "/Game/Monsters/Loadbearer/PullbackV12/Animations/A_LBC_Pullback": {
+      "input": "Pullback_V12_20261221/Export/A_LBC_Pullback.fbx",
+      "sha256": "52f189c6314a3fbc3edca39d032230f2b6cebe10136e71fa5e3c3cc584e0f521"
+    },
+    "/Game/Monsters/Loadbearer/PursuitV46/Animations/A_LB_Leap": {
+      "input": "Pursuit_V46_20261222/Export/A_LB_Leap.fbx",
+      "sha256": "92b501e9774091feb4e49d1fc30dcf2c6a5f2d09dea03b34fb186bc27963fc8b"
+    },
+    "/Game/Monsters/Loadbearer/PursuitV46/Animations/A_LB_LeftStride": {
+      "input": "Pursuit_V46_20261222/Export/A_LB_LeftStride.fbx",
+      "sha256": "aeb4a2e7366835921ea1822deb570cd499fec06451608e4d1a85a2f87f0d6492"
+    },
+    "/Game/Monsters/Loadbearer/PursuitV46/Animations/A_LB_Move": {
+      "input": "Pursuit_V46_20261222/Export/A_LB_Move.fbx",
+      "sha256": "09624e51d31ea2b2d5faa429fb8c898bfa0e577f50ba839ef548339a6e400440"
+    },
+    "/Game/Monsters/Loadbearer/PursuitV46/Animations/A_LB_Stride": {
+      "input": "Pursuit_V46_20261222/Export/A_LB_Stride.fbx",
+      "sha256": "aa99f7460795cee1845d5990b3955d7aca190cc9f314e27fc726e7e5d303d555"
+    },
+    "/Game/Monsters/Loadbearer/ReachV9/Animations/A_LBC_Reach": {
+      "input": "Reach_V9_20261221/Export/A_LBC_Reach.fbx",
+      "sha256": "1ded0e810071b103e3662d93a6aeb6ececb12e89c0e527ea265e32dbf64ab3a7"
+    },
+    "/Game/Monsters/Loadbearer/ReliefV21/Animations/A_LB_Hold": {
+      "input": "Relief_V21_20261221/Export/A_LB_Hold.fbx",
+      "sha256": "2bf438606426936b9f786ee7838a793a17cb618e55222974a0480f168aa1eb32"
+    },
+    "/Game/Monsters/Loadbearer/ReliefV21/Animations/A_LB_Sling": {
+      "input": "Relief_V21_20261221/Export/A_LB_Sling.fbx",
+      "sha256": "793fec3234c70bff196ed8519bedf2a69726980335d6ad200ccca981950af25b"
+    },
+    "/Game/Monsters/Loadbearer/ReversalV35/Animations/A_LB_StoneReturn": {
+      "input": "Reversal_V35_20261222/Export/A_LB_StoneReturn.fbx",
+      "sha256": "ef00e10016b93af92d9a12546d5f138289c1127036afad8d2b276507ac0a1f5c"
+    },
+    "/Game/Monsters/Loadbearer/ReversalV35/Animations/A_LB_StoneSweep": {
+      "input": "Reversal_V35_20261222/Export/A_LB_StoneSweep.fbx",
+      "sha256": "253de0582f3c71528717a64c99bbdd7fa4dded725a5ccb9c0a60c0db7105d47d"
+    },
+    "/Game/Monsters/Loadbearer/StoneDragV25/Animations/A_LB_Hold": {
+      "input": "StoneDrag_V25_20261222/Export/A_LB_Hold.fbx",
+      "sha256": "1b7d76f7737da2987e62a5047113f53bc8eb5ef4e6219c833b665146155e26ee"
+    },
+    "/Game/Monsters/Loadbearer/SweepV6/Animations/A_LBP_Slash": {
+      "input": "Sweep_V6_20261221/Final/Export/A_LBP_Slash.fbx",
+      "sha256": "2dd0c5c2da00e7c77d14f4a4a2314b4f58a274ac08a7bea4dae83483ec05c46e"
+    },
+    "/Game/Monsters/Loadbearer/TenBeatsV41/Animations/A_LB_LeftStoneBreak": {
+      "input": "TenBeats_V41_20261222/Export/A_LB_LeftStoneBreak.fbx",
+      "sha256": "d13a915530c9199386bfd4cea9110b6c76ca027aaf09116c438a56f81e261bb1"
+    },
+    "/Game/Monsters/Loadbearer/TenBeatsV41/Animations/A_LB_StoneBreak": {
+      "input": "TenBeats_V41_20261222/Export/A_LB_StoneBreak.fbx",
+      "sha256": "42f8f11ddd26968b8172500c2fde80fd4313146ac638845f98b5a98f7a249917"
+    },
+    "/Game/Monsters/Loadbearer/TombSlamV45/Animations/A_LB_LeftResonance": {
+      "input": "TombSlam_V45_20261222/Export/A_LB_LeftResonance.fbx",
+      "sha256": "a361ee932392af85637639095367302ee1073654b06d6c84b7fb48a6761ffcce"
+    },
+    "/Game/Monsters/Loadbearer/TombSlamV45/Animations/A_LB_Resonance": {
+      "input": "TombSlam_V45_20261222/Export/A_LB_Resonance.fbx",
+      "sha256": "1df7bdb2c77a0f6df9704b0e98e30c8f198affbd9cc3bc86c0e403818a081317"
+    }
+  },
+  "classes": {
+    "AnimSequence": 43,
+    "SoundAttenuation": 6,
+    "SoundConcurrency": 6,
+    "SoundWave": 72,
+    "Material": 7,
+    "StaticMesh": 4,
+    "Texture2D": 6,
+    "SkeletalMeshLODSettings": 4,
+    "SkeletalMesh": 4,
+    "PhysicsAsset": 2,
+    "Skeleton": 1
+  }
+}

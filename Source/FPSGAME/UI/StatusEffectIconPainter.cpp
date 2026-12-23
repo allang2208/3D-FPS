@@ -48,6 +48,7 @@ FIcon ResolveIcon(const FStatusEffectView& V)
         {TEXT("electrified"),{EGlyph::Lightning,0}}, {TEXT("haste"),{EGlyph::Stride,0}},
         {TEXT("inspire"),{EGlyph::Sun,2}}, {TEXT("statusImmune"),{EGlyph::Shield,2}},
         {TEXT("leapControlImmune"),{EGlyph::Shield,1}},
+        {TEXT("loadbearerStoneGuard"),{EGlyph::Shield,2}},
         {TEXT("bind"),{EGlyph::Chain,1}}, {TEXT("marked"),{EGlyph::Reticle,1}},
         {TEXT("camelFright"),{EGlyph::Fang,2}}, {TEXT("weakness"),{EGlyph::Fang,3}}, {TEXT("magicResistanceShred"),{EGlyph::Diamond,1}},
         {TEXT("ginsengHeal"),{EGlyph::Root,0}}, {TEXT("foremanDebtMark"),{EGlyph::Ledger,1}},

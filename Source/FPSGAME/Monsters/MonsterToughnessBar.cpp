@@ -22,6 +22,8 @@ void UMonsterCombatComponent::ConfigureToughnessBar(const FMonsterToughnessBarTu
 
 bool UMonsterCombatComponent::CanReceiveLaunchOrKnockdown()
 {
+    // This lord rejects even forced launches after a break. Other monsters keep their forced-hit rules.
+    if(!GetOwner() || GetOwner()->ActorHasTag(TEXT("Loadbearer")))return false;
     if(GetOwner()->HasAuthority())AdvanceToughnessBar();
     if(ToughnessThreshold<=0.f||IsToughnessBroken())return true;
     if(bBypassNormalKnockdownGate)

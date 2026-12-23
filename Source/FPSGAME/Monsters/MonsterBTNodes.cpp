@@ -392,7 +392,10 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
    }
    else
    {
-    const bool bMoved=AI->NavigateTo(LiveDest,DefaultStop,0.22f,Dt,Victim);
+    // A close-sight veto means the visible blackboard entry is insufficient
+    // for melee. Reuse the obstructed pursuit path, or AlreadyAtGoal can
+    // immediately accept the exact combat stop the contract just rejected.
+    const bool bMoved=AI->NavigateTo(LiveDest,SightOK?DefaultStop:40.f,0.22f,Dt,SightOK?Victim:nullptr);
     C->SetLocomotion(bMoved,Returning);
     if(!bMoved&&!Returning&&IsValid(Victim))Contract->FaceMonsterCombatTarget(Victim,Dt);
    }

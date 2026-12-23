@@ -1,0 +1,28 @@
+--- a/Source/FPSGAME/Monsters/MonsterPreloadRegistry.cpp
++++ b/Source/FPSGAME/Monsters/MonsterPreloadRegistry.cpp
+@@ -45,2 +45,3 @@
+ #include "ForestWolfMonster.h"
++#include "LoadbearerLord.h"
+ #include "Animation/AnimSequence.h"
+@@ -361,2 +362,6 @@
+     }
++    else if (MonsterClass->IsChildOf(ALoadbearerLord::StaticClass()))
++    {
++        ALoadbearerLord::GatherAssetPaths(Out,bIncludeVisuals);
++    }
+     else if (MonsterClass->IsChildOf(AAshenHornbearerLord::StaticClass()))
+@@ -514,2 +519,6 @@
+         ARootseerLordMonster::GatherAssetPaths(Out, bIncludeVisuals);
++    }
++    else if (S.Contains(TEXT("Loadbearer")))
++    {
++        ALoadbearerLord::GatherAssetPaths(Out,bIncludeVisuals);
+     }
+@@ -595,2 +604,7 @@
+         return ResolveMeshPath(TEXT("/Game/Monsters/RootseerLord/Meshes/SK_RootseerLord.SK_RootseerLord"));
++    if (Defaults->IsA(ALoadbearerLord::StaticClass()))
++    {
++        if(auto* Draped=ResolveMeshPath(TEXT("/Game/Monsters/Loadbearer/SweepV5/SK_LB_Draped.SK_LB_Draped"))) return Draped;
++        return ResolveMeshPath(TEXT("/Game/Monsters/Loadbearer/SK_Loadbearer.SK_Loadbearer"));
++    }
+     if (Defaults->IsA(AAshenHornbearerLord::StaticClass()))

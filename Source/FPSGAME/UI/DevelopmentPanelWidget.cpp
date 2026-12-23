@@ -1,5 +1,6 @@
 #include "DevelopmentPanelWidget.h"
 #include "../Monsters/ChestSerpentElite.h"
+#include "../Monsters/LoadbearerLord.h"
 #include "Engine/AssetManager.h"
 #include "Engine/StreamableManager.h"
 #include "../Skills/ColdSteelSkillTree.h"
@@ -418,6 +419,11 @@ namespace
 {
 void GatherLordPreview(FName Id,TArray<FSoftObjectPath>& Out)
 {
+    if(Id==TEXT("Loadbearer"))
+    {
+        ALoadbearerLord::GatherAssetPaths(Out,true);
+        return;
+    }
     if(Id==TEXT("ChestSerpent"))
     {
         AChestSerpentElite::GatherAssetPaths(Out,true);
@@ -569,7 +575,7 @@ void UDevelopmentPanelWidget::RefreshSpawnSelection()
         UnknownLevelChoice->GetParent()->SetVisibility(LevelChoiceVisibility);
         if(bUnknown) Selected=FName(*FString::Printf(TEXT("%s%d"),*Selected.ToString(),10*(1+UnknownLevelChoice->GetSelectedIndex())));
     }
-    const FName WarmId=IsPanelOpen()&&!bEnvironmentForm&&(Selected==TEXT("ChestSerpent")||Selected==TEXT("ShadowWidow"))
+    const FName WarmId=IsPanelOpen()&&!bEnvironmentForm&&(Selected==TEXT("ChestSerpent")||Selected==TEXT("ShadowWidow")||Selected==TEXT("Loadbearer"))
         ?Selected:NAME_None;
     if(WarmId!=LordPreviewId)
     {

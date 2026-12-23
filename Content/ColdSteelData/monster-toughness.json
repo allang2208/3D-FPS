@@ -62,6 +62,7 @@
       "lord": 400,
       "boss": 600
     },
+    "loadbearer": {"elite": 400, "lord": 600, "boss": 1000},
     "blind_supplicant_m07": {
       "elite": 200,
       "lord": 400,
