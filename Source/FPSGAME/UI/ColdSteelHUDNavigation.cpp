@@ -11,6 +11,7 @@
 #include "../Monsters/MonsterCombatComponent.h"
 #include "../Monsters/ChestSerpentElite.h"
 #include "../Monsters/MonsterCoreStats.h"
+#include "../Monsters/LoadbearerResonator.h"
 #include "../Movement/HorseRiderComponent.h"
 #include "../Movement/StableRidingHorse.h"
 #include "../NPC/VillageResidentStatus.h"
@@ -95,8 +96,12 @@ void UColdSteelHUDWidget::UpdateAimPreviewTarget(const AFPSGAMECharacter& Player
     if (RangedAttackQuery::LineTraceSingle(World, &Player, TraceHit, Eye, Eye + View.Vector() * RangeCM, ECC_Visibility, Query))
     {
         AActor* HitActor = TraceHit.GetActor();
-        const UMonsterCombatComponent* Combat = HitActor ? HitActor->FindComponentByClass<UMonsterCombatComponent>() : nullptr;
-        if (!Combat && HitActor && HitActor->GetOwner())
+        if (const auto* Resonator = Cast<ALoadbearerResonator>(HitActor); Resonator && Resonator->IsActiveResonator())
+        {
+            Candidate = HitActor;
+        }
+        const UMonsterCombatComponent* Combat = (!Candidate && HitActor) ? HitActor->FindComponentByClass<UMonsterCombatComponent>() : nullptr;
+        if (!Candidate && !Combat && HitActor && HitActor->GetOwner())
         {
             HitActor = HitActor->GetOwner();
             Combat = HitActor->FindComponentByClass<UMonsterCombatComponent>();
@@ -155,6 +160,20 @@ bool UColdSteelHUDWidget::ReadHUDTarget(const AFPSGAMECharacter& Player,FMonster
         if (!PreviewActor) return false;
         const double Age = FPlatformTime::Seconds() - HUDAimPreviewSeenAt;
         if (Age >= AimPreviewTotalSeconds) return false;
+        if (const auto* Resonator = Cast<ALoadbearerResonator>(PreviewActor))
+        {
+            if (!Resonator->IsActiveResonator()) return false;
+            PreviewOut = FMonsterHitFeedback{};
+            if (!Resonator->GetResonatorVitals(PreviewOut.Health, PreviewOut.MaxHealth, PreviewOut.Name) || PreviewOut.MaxHealth <= 0.f)
+                return false;
+            PreviewOut.Target = PreviewActor;
+            PreviewOut.bAimPreview = true;
+            PreviewOut.DistanceMeters = HUDAimPreviewDistanceM;
+            PreviewOut.Opacity = Age <= AimPreviewHoldSeconds
+                ? 1.f
+                : FMath::Clamp(1.f - float((Age - AimPreviewHoldSeconds) / AimPreviewFadeSeconds), 0.f, 1.f);
+            return PreviewOut.Opacity > 0.01f;
+        }
         const auto* Combat = PreviewActor->FindComponentByClass<UMonsterCombatComponent>();
         if (!Combat || Combat->IsDead()) return false;
         PreviewOut = FMonsterHitFeedback{};
@@ -178,9 +197,10 @@ bool UColdSteelHUDWidget::ReadHUDTarget(const AFPSGAMECharacter& Player,FMonster
     FMonsterHitFeedback CombatHit;
     if (Player.GetMonsterHitFeedback(CombatHit))
     {
-        // If the previous hit target is dead or already fading out and the player aims squarely at a different living monster, promote aim-preview immediately.
+        // If the previous hit target is dead or already fading out — or the player aims directly at an active
+        // Loadbearer Resonator monolith — promote aim-preview immediately on the top target HUD bar.
         if (HUDAimPreviewTarget.IsValid() && HUDAimPreviewTarget != CombatHit.Target
-            && (CombatHit.bKilled || CombatHit.Opacity < 0.85f))
+            && (CombatHit.bKilled || CombatHit.Opacity < 0.85f || HUDAimPreviewTarget->IsA<ALoadbearerResonator>()))
         {
             if (ReadAimPreview(Out)) return true;
         }

@@ -7,6 +7,7 @@
 #include "../Combat/CombatFormulaRuntime.h"
 #include "../Combat/FPSAttackQuery.h"
 #include "../Monsters/MonsterCombatComponent.h"
+#include "../Monsters/LoadbearerResonator.h"
 #include "../Monsters/UnknownHumanoid.h"
 #include "../Monsters/WildlifeAnimal.h"
 #include "../Combat/RangedAttackQuery.h"
@@ -295,8 +296,9 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
                         if(Shooter->HasAuthority()&&!Shooter->IsLocallyControlled())
                             if(auto* PS=Shooter->GetPlayerState<AColdSteelPlayerState>())
                             {
+                                const auto* HitResonator=Cast<ALoadbearerResonator>(Hit.GetActor());
                                 FColdSteelNetHitReceipt Receipt;Receipt.bFirearm=true;Receipt.Target=Hit.GetActor();Receipt.Applied=Applied;Receipt.MagicApplied=DamageResult.Applied.MagicPortion(Applied);
-                                Receipt.bCritical=DamageResult.bCritical;Receipt.bKilled=DamageResult.bKilled;
+                                Receipt.bCritical=DamageResult.bCritical;Receipt.bKilled=DamageResult.bKilled||(HitResonator&&HitResonator->IsBroken());
                                 PS->ClientConfirmHit(Receipt);
                             }
                     }

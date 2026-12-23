@@ -1,0 +1,71 @@
+{
+  "batch": "ArcaneShieldAndLoadbearerCloseout_20261223",
+  "base_origin_main": "54294a817",
+  "direct_published_summary": {
+    "new_source_tool_skill_doc_files": [
+      "Source/FPSGAME/Combat/ArcaneGlassShieldComponent.h",
+      "Source/FPSGAME/Combat/ArcaneGlassShieldComponent.cpp",
+      "Tools/VFX/ArcaneGlassShield/arcane_glass_shield.ush",
+      "Tools/VFX/ArcaneGlassShield/drowned_nun_ward_v2.ush",
+      "Tools/VFX/ArcaneGlassShield/author_arcane_glass_shield_ue5.py",
+      "Tools/VFX/ArcaneGlassShield/author_pavel_and_nun_shields_ue5.py",
+      "Tools/VFX/ArcaneGlassShield/run_author_shield.ps1",
+      "Tools/Monsters/BelltailSerpent/TODO_PAUSE_20261223.md",
+      "Tools/Monsters/BelltailSerpent/build_belltail_rig.py",
+      "Tools/Monsters/BelltailSerpent/author_belltail_anims.py",
+      "skills/ue5-fluid-vfx-workflow/references/arcane-glass-shield-and-hydro-ward.md",
+      "Docs/Publication/ArcaneShieldAndLoadbearerCloseout_20261223/README.md",
+      "Docs/Publication/ArcaneShieldAndLoadbearerCloseout_20261223/retired-summary.json",
+      "Docs/Publication/ArcaneShieldAndLoadbearerCloseout_20261223/Integration/order.json"
+    ],
+    "modified_self_contained_files": [
+      "Source/FPSGAME/Monsters/DrownedNunLord.h",
+      "Source/FPSGAME/Monsters/DrownedNunLord.cpp",
+      "Source/FPSGAME/Monsters/DrownedNunShield.cpp",
+      "Source/FPSGAME/Monsters/DrownedNunBurst.cpp",
+      "Source/FPSGAME/Monsters/DrownedNunTuning.h",
+      "Source/FPSGAME/Monsters/DrownedNunWater.h",
+      "Source/FPSGAME/Monsters/DrownedNunWater.cpp",
+      "Source/FPSGAME/Monsters/LoadbearerLord.h",
+      "Source/FPSGAME/Monsters/LoadbearerResonator.h",
+      "Source/FPSGAME/Monsters/LoadbearerResonator.cpp",
+      "Source/FPSGAME/Development/LoadbearerAIAuditCommandlet.cpp",
+      "Source/FPSGAME/FPSGAMECharacterCombatFeedback.cpp",
+      "Source/FPSGAME/UI/ColdSteelHUDTargetBar.cpp",
+      "skills/ue5-fluid-vfx-workflow/SKILL.md",
+      "skills/_shared/ue5-monster-workflow/references/loadbearer-physics-and-channel.md",
+      "skills/_shared/fpsgame-task-closeout-audit/references/closeout-audit-checklist.md"
+    ],
+    "surgically_replayed_shared_files": [
+      "Source/FPSGAME/Monsters/BlueCrystalKnight.h",
+      "Source/FPSGAME/Monsters/BlueCrystalKnight.cpp",
+      "Source/FPSGAME/Monsters/ScorchedFireMage.h",
+      "Source/FPSGAME/Monsters/ScorchedFireMage.cpp",
+      "Source/FPSGAME/Weapons/FPSBallisticsComponent.cpp",
+      "Source/FPSGAME/UI/ColdSteelHUDNavigation.cpp",
+      "Docs/Production/README.md"
+    ]
+  },
+  "deferred_parallel_host_hooks": [
+    {
+      "path": "Source/FPSGAME/Monsters/ScorchedFireMageBook.cpp",
+      "prerequisite": "Unpushed Pavel Book Trial / Ally quest refactor in ScorchedFireMage.h/.cpp + ScorchedFireMageBook.cpp",
+      "local_status": "Compiled and present in local D:/FPS3D/FPSGAME",
+      "hooks": [
+        "Include ../Combat/ArcaneGlassShieldComponent.h",
+        "Call PassiveShieldFX->ClearImmediately() on BookKneel and dissolve completion",
+        "Call PassiveShieldFX->SetArcaneFadeAlpha(Fade) during dissolve",
+        "Skip PassiveShieldFX->OwnsMeshComponent(Part) when gathering book fade materials"
+      ]
+    },
+    {
+      "path": "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp",
+      "prerequisite": "Unpushed hit-settlement extraction into ColdSteelPlayerHitSettlement.cpp",
+      "local_status": "Compiled and present in local D:/FPS3D/FPSGAME",
+      "hooks": [
+        "Include ../Monsters/LoadbearerResonator.h",
+        "Set Out.bKilled = Receipt.bKilled || (HitResonator && HitResonator->IsBroken()) for non-pawn resonator breaks"
+      ]
+    }
+  ]
+}

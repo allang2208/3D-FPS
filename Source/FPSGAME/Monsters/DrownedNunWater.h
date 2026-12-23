@@ -25,6 +25,10 @@ public:
     UFUNCTION(BlueprintCallable,Category="DrownedNun|Authoring")
     int32 AuthorFrame(int32 Clip,float Seconds,bool bSimulate);
     UFUNCTION(BlueprintCallable,Category="DrownedNun|Authoring")
+    void AuthorBurstFrame(float Age);
+    UFUNCTION(BlueprintCallable,Category="DrownedNun|Authoring")
+    static void AuthorPoseSkeletal(class USkeletalMeshComponent* Mesh,class UAnimSequence* Clip,float Seconds);
+    UFUNCTION(BlueprintCallable,Category="DrownedNun|Authoring")
     static FString NunAuditLODs(USkeletalMesh* Mesh);
 #endif
     virtual FPrimitiveSceneProxy* CreateSceneProxy() override;

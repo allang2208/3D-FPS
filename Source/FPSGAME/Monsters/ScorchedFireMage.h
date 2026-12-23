@@ -7,6 +7,7 @@
 #include "ScorchedFireMage.generated.h"
 
 class USkeletalMeshComponent;
+class UArcaneGlassShieldComponent;
 class UInstancedStaticMeshComponent;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
@@ -108,7 +109,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ScorchedFireMage|Shield")
 	float MaxShield = 840.f;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Replicated, Category="ScorchedFireMage|Shield")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, ReplicatedUsing=OnRep_CurrentShield, Category="ScorchedFireMage|Shield")
 	float CurrentShield = 840.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ScorchedFireMage|Shield", meta=(Units="s"))
@@ -241,14 +242,23 @@ private:
 	void StartLeftPunchChargeVFXLocal();
 	void UpdateLeftPunchChargeVFX();
 
+	UFUNCTION()
+	void OnRep_CurrentShield();
+
 	UFUNCTION(NetMulticast, Unreliable)
-	void MulticastShieldBreakFX(FVector_NetQuantize Origin);
+	void MulticastShieldHitFX(FVector_NetQuantizeNormal LocalImpactDir, float Intensity);
+
+	UFUNCTION(NetMulticast, Reliable)
+	void MulticastShieldBreakFX(FVector_NetQuantize Origin, FVector_NetQuantizeNormal BreakDir);
 
 	UFUNCTION(NetMulticast, Unreliable)
 	void MulticastLeftPunchImpactFX(FVector_NetQuantize FistLocation, bool bHit, FVector_NetQuantize HitLocation);
 
 	UFUNCTION(NetMulticast, Unreliable)
 	void MulticastCrystalDomainCue(FVector_NetQuantize Location, bool bRelease);
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="ScorchedFireMage|VFX", meta=(AllowPrivateAccess="true"))
+	TObjectPtr<UArcaneGlassShieldComponent> PassiveShieldFX;
 
 	UPROPERTY(Transient)
 	TObjectPtr<USkeletalMeshComponent> CustomHeadMesh;
@@ -293,6 +303,8 @@ private:
 	float LastStaffChargeVisual = -1.f;
 	double LastShieldDamagedTime = -100.0;
 	float ShieldBreakCooldownRemaining = 0.f;
+	double LastShieldHitRpcTime = -10.0;
+	FVector LastShieldHitLocalDir = FVector::ForwardVector;
 	double NextCrystalDomainAt = 0.0;
 	double NextSpellAt = 0.0;
 	double NextLeftPunchAt = 0.0;

@@ -288,7 +288,7 @@ int32 ULoadbearerAIAuditCommandlet::Main(const FString& Params)
             auto* OldStone=Lord->Resonator.Get();
             Expect(OldStone->TakeDamage(80.f,Point,nullptr,Player)==80.f,TEXT("Stone uses independent unhalved damage"));
             Lord->Pulse.Stamp=Lord->Clock();
-            OldStone->TakeDamage(Lord->StoneMaxHealth,Point,nullptr,Player);
+            OldStone->TakeDamage(Lord->ComputeStoneMaxHealth(),Point,nullptr,Player);
             Expect(Lord->Motion.Pose==P::StoneBreak && !Lord->HasStoneGuard() &&
                 !Lord->ActorHasTag(TEXT("ControlImmune")) && !HasWard(Lord) &&
                 !Lord->Resonator && Lord->Pulse.Stamp<0. && !OldStone->GetActorEnableCollision(),

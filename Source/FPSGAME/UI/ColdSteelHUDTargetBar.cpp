@@ -2,6 +2,7 @@
 #include "ColdSteelHUDLayout.h"
 #include "ColdSteelUIStyle.h"
 #include "../Monsters/MonsterCoreStats.h"
+#include "../Monsters/LoadbearerResonator.h"
 #include "../WorldGeneration/VillageDefenseSection.h"
 #include "Fonts/FontMeasure.h"
 #include "Framework/Application/SlateApplication.h"
@@ -306,6 +307,7 @@ int32 UColdSteelHUDWidget::PaintTargetHUD(const FGeometry& Geometry, FSlateWindo
 
     const bool bMatchingTarget = HUDDisplayTarget == Feedback.Target;
     const bool bMatchingMeters = HUDMeterTarget == Feedback.Target;
+    const bool bResonator = Feedback.Target.IsValid() && Feedback.Target->IsA<ALoadbearerResonator>();
     const bool bFriendly = Feedback.bFriendly;
     const bool bPreview = Feedback.bAimPreview;
     const bool bHasRank = !bFriendly && bMatchingTarget && bHUDTargetHasRank;
@@ -377,8 +379,9 @@ int32 UColdSteelHUDWidget::PaintTargetHUD(const FGeometry& Geometry, FSlateWindo
         ? FLinearColor::FromSRGBColor(FColor(24, 26, 30, 210))
         : ColdSteelUI::GlassTint;
     const FLinearColor PanelBorder = bPreview
-        ? FLinearColor::FromSRGBColor(FColor(159, 197, 216, 74))
+        ? (bResonator ? FLinearColor::FromSRGBColor(FColor(96, 226, 206, 132)) : FLinearColor::FromSRGBColor(FColor(159, 197, 216, 74)))
         : bFriendly ? FLinearColor::FromSRGBColor(FColor(104, 213, 173, 94))
+        : bResonator ? FLinearColor::FromSRGBColor(FColor(78, 232, 208, 165))
         : bBroken ? FLinearColor::FromSRGBColor(FColor(232, 211, 154, 152))
         : bBoss ? FLinearColor::FromSRGBColor(FColor(199, 170, 112, 136))
         : bLord ? FLinearColor::FromSRGBColor(FColor(199, 170, 112, 112))
@@ -418,10 +421,10 @@ int32 UColdSteelHUDWidget::PaintTargetHUD(const FGeometry& Geometry, FSlateWindo
     }
     else if (Feedback.bKilled)
     {
-        const FString KillText = TEXT("✦ 击杀");
+        const FString KillText = bResonator ? TEXT("✦ 已击碎打断") : TEXT("✦ 击杀");
         const float TextW = float(Measure->Measure(KillText, DamageFont).X) / S;
         PaintText(Layer + 5, KillText, FVector2D(CardWidth - PadX - TextW, TopPad + 1.f), TextW + 4.f,
-            DamageFont, ColdSteelUI::Success);
+            DamageFont, bResonator ? FLinearColor::FromSRGBColor(FColor(114, 245, 224, 255)) : ColdSteelUI::Success);
         RightUsedW = TextW + 8.f;
     }
     else if (Feedback.Damage > 0.f)
@@ -467,6 +470,10 @@ int32 UColdSteelHUDWidget::PaintTargetHUD(const FGeometry& Geometry, FSlateWindo
     if (bFriendly)
     {
         DrawBadge(TEXT("友方"), SRGBHex(TEXT("182D27FF")), FLinearColor::FromSRGBColor(FColor(104, 213, 173, 155)), ColdSteelUI::Success);
+    }
+    else if (bResonator)
+    {
+        DrawBadge(TEXT("◈ 击碎打断"), SRGBHex(TEXT("133032FF")), FLinearColor::FromSRGBColor(FColor(86, 236, 212, 195)), SRGBHex(TEXT("96FFF0FF")));
     }
     else if (bBoss)
     {
@@ -551,6 +558,12 @@ int32 UColdSteelHUDWidget::PaintTargetHUD(const FGeometry& Geometry, FSlateWindo
             HpSpec.FillDeep = SRGBHex(TEXT("2B5E4FFF"));
             HpSpec.FillLight = ColdSteelUI::Success;
             HpSpec.BorderColor = FLinearColor::FromSRGBColor(FColor(104, 213, 173, 92));
+        }
+        else if (bResonator)
+        {
+            HpSpec.FillDeep = SRGBHex(TEXT("185F5CFF"));
+            HpSpec.FillLight = SRGBHex(TEXT("45F0D6FF"));
+            HpSpec.BorderColor = FLinearColor::FromSRGBColor(FColor(92, 232, 210, 130));
         }
         else if (bPreview)
         {
@@ -680,8 +693,9 @@ int32 UColdSteelHUDWidget::PaintTargetHUD(const FGeometry& Geometry, FSlateWindo
 
     // ── 5. Main Card Rounded Corner Arcs ────────────────────────────────────────────
     const FLinearColor CornerColor = bPreview
-        ? FLinearColor::FromSRGBColor(FColor(159, 197, 216, 145))
+        ? (bResonator ? FLinearColor::FromSRGBColor(FColor(96, 226, 206, 175)) : FLinearColor::FromSRGBColor(FColor(159, 197, 216, 145)))
         : bFriendly ? ColdSteelUI::Success
+        : bResonator ? FLinearColor::FromSRGBColor(FColor(78, 236, 212, 220))
         : (bBoss || bBroken) ? ColdSteelUI::HUDGoldLight
         : ColdSteelUI::HUDGold;
     PaintCornerArcs(Geometry, Elements, Layer + 10, At, CardWidth, CardHeight, S,

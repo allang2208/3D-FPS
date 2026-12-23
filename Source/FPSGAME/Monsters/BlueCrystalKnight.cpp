@@ -12,6 +12,7 @@
 #include "MonsterSpellAim.h"
 #include "MagicCrystalConstructBoss.h"
 #include "MonsterTargeting.h"
+#include "../Combat/ArcaneGlassShieldComponent.h"
 #include "../Combat/CombatFormulaRuntime.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "../Movement/EntityBodyContact.h"
@@ -77,6 +78,7 @@ namespace BlueCrystalKnightAssets
         TEXT("/Game/Monsters/MineZombies/BlueCrystalKnight/Props/SM_Anna_CrystalChunk_03.SM_Anna_CrystalChunk_03"),
     };
     const TCHAR* CrystalMatPath = TEXT("/Game/Monsters/MineZombies/BlueCrystalKnight/Materials/M_BlueCrystalKnight_Crystal.M_BlueCrystalKnight_Crystal");
+    const TCHAR* PassiveShieldMatPath = TEXT("/Game/Monsters/MineZombies/BlueCrystalKnight/Materials/MI_BlueCrystalKnight_PassiveShield.MI_BlueCrystalKnight_PassiveShield");
     const TCHAR* AuraMoteMatPath = TEXT("/Game/Monsters/MineZombies/BlueCrystalKnight/Materials/M_BlueCrystalKnight_AuraMote.M_BlueCrystalKnight_AuraMote");
     const TCHAR* HiddenMaskMatPath = TEXT("/Game/Monsters/MineZombies/BlueCrystalKnight/Materials/M_BlueCrystalKnight_HiddenMask.M_BlueCrystalKnight_HiddenMask");
     const TCHAR* BeiweiGoldTrailMatPath = TEXT("/Game/Weapons/Zhanmadao20261018/BeiweiRuneV1/Materials/M_BeiweiSwordTrail.M_BeiweiSwordTrail");
@@ -126,6 +128,21 @@ static TAutoConsoleVariable<int32> CVarKnightCrystalAuraVFX(
     1,
     TEXT("Enable ethereal blue crystal glow PointLight + rising arcane crystal motes on Boss Anna & Severed Hand (1=On, 0=Off)."),
     ECVF_Default);
+
+static FArcaneGlassShieldConfig MakeKnightPassiveShieldConfig()
+{
+    FArcaneGlassShieldConfig Cfg;
+    // Sized for Anna's 1.40x towering armored silhouette (~235 cm tall, capsule R=55 / HH=102 cm).
+    Cfg.EllipsoidAxesCM = FVector(108.f, 108.f, 134.f);
+    Cfg.RelativeOffsetCM = FVector(0.f, 0.f, 14.f);
+    Cfg.ShieldMaterialPath = FSoftObjectPath(BlueCrystalKnightAssets::PassiveShieldMatPath);
+    Cfg.ShardMeshPath = FSoftObjectPath(BlueCrystalKnightAssets::ShardMeshPath);
+    Cfg.ShardMaterialPath = FSoftObjectPath(BlueCrystalKnightAssets::CrystalMatPath);
+    Cfg.ImpactSoundPath = FSoftObjectPath(BlueCrystalKnightAssets::IceImpactSoundPath);
+    Cfg.CullDistanceCM = 4800.f;
+    Cfg.TranslucentSortPriority = 2;
+    return Cfg;
+}
 
 ABlueCrystalKnight::ABlueCrystalKnight(const FObjectInitializer& ObjectInitializer)
     : Super(ObjectInitializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
@@ -256,6 +273,10 @@ ABlueCrystalKnight::ABlueCrystalKnight(const FObjectInitializer& ObjectInitializ
     CrystalMotesISM->bAffectDistanceFieldLighting = false;
     CrystalMotesISM->bReceivesDecals = false;
     CrystalMotesISM->SetCullDistances(2400, 3400);
+
+    // Reusable Arcane Glass Shield pilot VFX (zero Dedicated Server cost)
+    PassiveShieldFX = CreateDefaultSubobject<UArcaneGlassShieldComponent>(TEXT("PassiveShieldFX"));
+    PassiveShieldFX->Configure(MakeKnightPassiveShieldConfig());
 }
 
 void ABlueCrystalKnight::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIncludeVisuals)
@@ -286,6 +307,7 @@ void ABlueCrystalKnight::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIn
         Out.AddUnique(FSoftObjectPath(BlueCrystalKnightAssets::LeftArmStumpPath));
         Out.AddUnique(FSoftObjectPath(BlueCrystalKnightAssets::CrystalMatPath));
         Out.AddUnique(FSoftObjectPath(BlueCrystalKnightAssets::AuraMoteMatPath));
+        UArcaneGlassShieldComponent::GatherAssetPaths(Out, MakeKnightPassiveShieldConfig());
         Out.AddUnique(FSoftObjectPath(BlueCrystalKnightAssets::BeiweiGoldTrailMatPath));
         Out.AddUnique(FSoftObjectPath(BlueCrystalKnightAssets::HiddenMaskMatPath));
         Out.AddUnique(FSoftObjectPath(BlueCrystalKnightAssets::OathLightMatPath));
@@ -622,6 +644,7 @@ void ABlueCrystalKnight::EnterTrialKneelSurrender()
     }
     ClearWhirlwindTrailsLocal();
     if (OathJudgmentFX) OathJudgmentFX->Hide(true);
+    if (PassiveShieldFX) PassiveShieldFX->ClearImmediately();
 
     // Face the nearest living player so her kneeling silhouette & visor look directly at the hero!
     if (UWorld* World = GetWorld())
@@ -888,6 +911,10 @@ void ABlueCrystalKnight::TickArcaneFadeVisuals(float DeltaSeconds)
     {
         CrystalAuraLight->SetIntensity(1.65f * (1.f - Alpha));
     }
+    if (PassiveShieldFX)
+    {
+        PassiveShieldFX->SetArcaneFadeAlpha(Alpha);
+    }
     if (ArcaneFadeLight)
     {
         const float Pulse = FMath::Sin(Alpha * PI);
@@ -901,6 +928,7 @@ void ABlueCrystalKnight::TickArcaneFadeVisuals(float DeltaSeconds)
         if (CrystalMotesISM) CrystalMotesISM->SetVisibility(false, true);
         if (CrystalAuraLight) CrystalAuraLight->SetVisibility(false, true);
         if (ArcaneFadeLight) ArcaneFadeLight->SetVisibility(false, true);
+        if (PassiveShieldFX) PassiveShieldFX->ClearImmediately();
     }
 }
 
@@ -949,6 +977,7 @@ void ABlueCrystalKnight::ReconcileReplicatedStateOnBeginPlay()
         if (CarriedSeveredArmMesh) { CarriedSeveredArmMesh->SetVisibility(false, true); }
         if (SwordTrail) SwordTrail->Clear();
         if (OathJudgmentFX) OathJudgmentFX->Hide(true);
+        if (PassiveShieldFX) PassiveShieldFX->ClearImmediately();
         if (GetNetMode() != NM_DedicatedServer && !bDeathPresentationStarted)
         {
             BeginDeathPresentationLocal();
@@ -961,6 +990,7 @@ void ABlueCrystalKnight::ReconcileReplicatedStateOnBeginPlay()
     else if (State == EBlueCrystalKnightState::KneelSurrender)
     {
         Tags.AddUnique(TEXT("Friendly"));
+        if (PassiveShieldFX) PassiveShieldFX->ClearImmediately();
         if (auto* Move = GetCharacterMovement())
         {
             Move->StopMovementImmediately();
@@ -1035,6 +1065,11 @@ void ABlueCrystalKnight::BeginPlay()
         Combat->RegisterInterruptHandler([this](float Seconds) { InterruptCurrentAttack(Seconds); });
     }
     ReconcileReplicatedStateOnBeginPlay();
+    if (PassiveShieldFX)
+    {
+        const bool bShieldOwnerActive = !IsDead() && State != EBlueCrystalKnightState::KneelSurrender && !bArcaneFadingOut;
+        PassiveShieldFX->SetShieldState(CurrentShield, MaxShield, bShieldOwnerActive);
+    }
     UpdateMovementSpeed();
 }
 
@@ -1540,6 +1575,46 @@ float ABlueCrystalKnight::TakeDamage(float Damage, const FDamageEvent& Event, AC
         Remaining -= Absorbed;
         TotalAccepted += Absorbed;
 
+        // Resolve directional hit point for refractive shield ripple & localized glass fracture bloom
+        if (Absorbed > 0.f && PassiveShieldFX)
+        {
+            FVector HitWorld = PassiveShieldFX->GetShieldWorldCenter() + GetActorForwardVector() * 100.f;
+            if (Event.IsOfType(FPointDamageEvent::ClassID))
+            {
+                const FPointDamageEvent& PtEv = static_cast<const FPointDamageEvent&>(Event);
+                if (!PtEv.HitInfo.ImpactPoint.IsNearlyZero())
+                {
+                    HitWorld = PtEv.HitInfo.ImpactPoint;
+                }
+                else if (!PtEv.ShotDirection.IsNearlyZero())
+                {
+                    HitWorld = PassiveShieldFX->GetShieldWorldCenter() - PtEv.ShotDirection.GetSafeNormal() * 110.f;
+                }
+            }
+            else if (Event.IsOfType(FRadialDamageEvent::ClassID))
+            {
+                HitWorld = static_cast<const FRadialDamageEvent&>(Event).Origin;
+            }
+            else if (IsValid(Attacker))
+            {
+                HitWorld = Attacker->GetActorLocation() + FVector(0.f, 0.f, 55.f);
+            }
+            else if (IsValid(Causer))
+            {
+                HitWorld = Causer->GetActorLocation();
+            }
+
+            LastShieldHitLocalDir = PassiveShieldFX->ComputeImpactLocalUnitDir(HitWorld);
+            const double NowRpc = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+            const bool bWillBreak = (CurrentShield <= 0.01f);
+            if (bWillBreak || (NowRpc - LastShieldHitRpcTime >= 0.045))
+            {
+                LastShieldHitRpcTime = NowRpc;
+                const float HitIntensity = FMath::Clamp(Absorbed / FMath::Max(1.f, MaxShield * 0.12f), 0.55f, 1.45f);
+                MulticastShieldHitFX(LastShieldHitLocalDir, bWillBreak ? 1.45f : HitIntensity);
+            }
+        }
+
         if (CurrentShield <= 0.01f)
         {
             CurrentShield = 0.f;
@@ -1635,12 +1710,27 @@ void ABlueCrystalKnight::TriggerShieldBreakExplosion()
         }
     }
 
-    MulticastShieldBreakFX(Origin);
+    MulticastShieldBreakFX(Origin, LastShieldHitLocalDir);
 }
 
-void ABlueCrystalKnight::MulticastShieldBreakFX_Implementation(FVector_NetQuantize Origin)
+void ABlueCrystalKnight::MulticastShieldHitFX_Implementation(FVector_NetQuantizeNormal LocalImpactDir, float Intensity)
 {
-    if (GetNetMode() == NM_DedicatedServer) return;
+    if (GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer() || IsDead()) return;
+    LastShieldHitLocalDir = FVector(LocalImpactDir);
+    if (PassiveShieldFX)
+    {
+        PassiveShieldFX->NotifyShieldImpact(LastShieldHitLocalDir, Intensity);
+    }
+}
+
+void ABlueCrystalKnight::MulticastShieldBreakFX_Implementation(FVector_NetQuantize Origin, FVector_NetQuantizeNormal BreakDir)
+{
+    if (GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer()) return;
+    LastShieldHitLocalDir = FVector(BreakDir).GetSafeNormal(UE_SMALL_NUMBER, LastShieldHitLocalDir);
+    if (PassiveShieldFX)
+    {
+        PassiveShieldFX->NotifyShieldBreak(LastShieldHitLocalDir);
+    }
     UWorld* World = GetWorld();
     if (!World) return;
     // Reuse Researcher's exact ResonancePulse 360° flying-shard crystal burst VFX!
@@ -1650,7 +1740,7 @@ void ABlueCrystalKnight::MulticastShieldBreakFX_Implementation(FVector_NetQuanti
     }
     if (ShieldBreakSound)
     {
-        UGameplayStatics::PlaySoundAtLocation(this, ShieldBreakSound, Origin, 1.05f, 0.94f);
+        UGameplayStatics::PlaySoundAtLocation(this, ShieldBreakSound, Origin, 1.05f, 0.94f, 0.f, GetSwordAttenuation());
     }
 }
 
@@ -2609,6 +2699,14 @@ void ABlueCrystalKnight::TickPresentation(float DeltaSeconds)
     }
 
     TickCrystalAuraVFXLocal(DeltaSeconds);
+    if (PassiveShieldFX)
+    {
+        const bool bShieldOwnerActive = (State != EBlueCrystalKnightState::Dead)
+            && (State != EBlueCrystalKnightState::KneelSurrender)
+            && !bArcaneFadingOut;
+        PassiveShieldFX->SetPhaseBoost(bPhase2 ? 1.15f : 1.0f);
+        PassiveShieldFX->SetShieldState(CurrentShield, MaxShield, bShieldOwnerActive);
+    }
     UpdateSkirtClothBudget(DeltaSeconds, false);
 }
 
@@ -2920,6 +3018,7 @@ void ABlueCrystalKnight::EnterDeath()
     if (CarriedSeveredArmMesh) { CarriedSeveredArmMesh->SetVisibility(false, true); }
     ClearWhirlwindTrailsLocal();
     if (OathJudgmentFX) OathJudgmentFX->Hide(true);
+    if (PassiveShieldFX) PassiveShieldFX->ClearImmediately();
 
     GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     if (auto* Move = GetCharacterMovement())
@@ -3031,6 +3130,7 @@ void ABlueCrystalKnight::StartHybridDeathRagdollLocal()
 
     if (CrystalAuraLight) { CrystalAuraLight->SetIntensity(0.f); CrystalAuraLight->SetVisibility(false, true); }
     if (CrystalMotesISM) { CrystalMotesISM->SetVisibility(false, true); }
+    if (PassiveShieldFX) { PassiveShieldFX->ClearImmediately(); }
 
     auto* M = GetMesh();
     const UPhysicsAsset* Physics = M ? M->GetPhysicsAsset() : nullptr;
@@ -3460,7 +3560,7 @@ void ABlueCrystalKnight::SpawnRigidCrystalDeathShardsLocal()
     }
     if (IceImpactSound)
     {
-        UGameplayStatics::PlaySoundAtLocation(this, IceImpactSound, ActorCenter + FVector(0.f, 0.f, 45.f), 1.0f, 0.80f);
+        UGameplayStatics::PlaySoundAtLocation(this, IceImpactSound, ActorCenter + FVector(0.f, 0.f, 45.f), 1.0f, 0.80f, 0.f, GetSwordAttenuation());
     }
 }
 
@@ -3552,6 +3652,7 @@ void ABlueCrystalKnight::OnRep_State()
         if (CarriedSeveredArmMesh) { CarriedSeveredArmMesh->SetVisibility(false, true); }
         if (SwordTrail) SwordTrail->Clear();
         if (OathJudgmentFX) OathJudgmentFX->Hide(true);
+        if (PassiveShieldFX) PassiveShieldFX->ClearImmediately();
         if (GetNetMode() != NM_DedicatedServer && bAssetsLoaded)
         {
             BeginDeathPresentationLocal();
@@ -3574,6 +3675,7 @@ void ABlueCrystalKnight::OnRep_State()
         }
         if (SwordTrail) SwordTrail->Clear();
         if (OathJudgmentFX) OathJudgmentFX->Hide(true);
+        if (PassiveShieldFX) PassiveShieldFX->ClearImmediately();
         if (bAssetsLoaded) PlantSwordBesideKneel(true);
     }
     else if (State == EBlueCrystalKnightState::Phase2ArmRip)
@@ -3595,7 +3697,14 @@ void ABlueCrystalKnight::OnRep_State()
     UpdateMovementSpeed();
 }
 
-void ABlueCrystalKnight::OnRep_Vitals() {}
+void ABlueCrystalKnight::OnRep_Vitals()
+{
+    if (PassiveShieldFX)
+    {
+        const bool bShieldOwnerActive = !IsDead() && State != EBlueCrystalKnightState::KneelSurrender && !bArcaneFadingOut;
+        PassiveShieldFX->SetShieldState(CurrentShield, MaxShield, bShieldOwnerActive);
+    }
+}
 
 void ABlueCrystalKnight::OnRep_Phase2()
 {

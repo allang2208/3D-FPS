@@ -192,6 +192,7 @@ public:
     void GroundedPush();
     bool ResistsStagger() const;
     bool HasStoneGuard() const;
+    float ComputeStoneMaxHealth() const;
     bool HasLocalPresentation() const {return bLocalPresentation;}
     bool InTransformation() const { return bChanging || Motion.Pose==ELoadbearerPose::Cast; }
     int32 SimulatedBodyCount() const;
@@ -367,8 +368,9 @@ private:
     void BreakResonance();
     void StepBack(double Now);
     friend class ALoadbearerResonator;
-    UPROPERTY(EditDefaultsOnly,Category="Loadbearer|Resonance",meta=(ClampMin="1"))
-    float StoneMaxHealth=600.f;
+    // Resonator monolith HP scales proportionally to the lord's live MaxHealth (handles base HP, HealthMultiplier & ScaleSpawnHealth).
+    UPROPERTY(EditDefaultsOnly,Category="Loadbearer|Resonance",meta=(ClampMin="0.01",ClampMax="1.0"))
+    float StoneHealthRatio=0.22f;
     UFUNCTION() void OnRep_Resonator(ALoadbearerResonator* Previous);
     UPROPERTY(ReplicatedUsing=OnRep_Resonator) TObjectPtr<ALoadbearerResonator> Resonator;
     double BreakUntil=0.;

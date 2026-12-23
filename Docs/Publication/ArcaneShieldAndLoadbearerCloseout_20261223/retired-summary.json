@@ -1,0 +1,83 @@
+{
+  "batch": "ArcaneShieldAndLoadbearerCloseout_20261223",
+  "timestamp": "2026-12-24T00:04:42.911866",
+  "space_released_bytes": 0,
+  "space_released_note": "Same-drive reversible moves to trash/ do not release disk space.",
+  "total_moved_files": 417,
+  "total_moved_bytes": 455030643,
+  "total_moved_mib": 433.95,
+  "sha256_verified": true,
+  "sha256_mismatches": 0,
+  "by_drive": {
+    "D": {
+      "count": 317,
+      "bytes": 174208347,
+      "mib": 166.14
+    },
+    "F": {
+      "count": 100,
+      "bytes": 280822296,
+      "mib": 267.81
+    }
+  },
+  "by_category": {
+    "d_oneoff_qa_and_render_scripts": {
+      "count": 14,
+      "bytes": 190156,
+      "mib": 0.18
+    },
+    "d_abandoned_flow_scripts": {
+      "count": 1,
+      "bytes": 14430,
+      "mib": 0.01
+    },
+    "d_pycache": {
+      "count": 1,
+      "bytes": 68797,
+      "mib": 0.07
+    },
+    "d_work_raw_capture_frames": {
+      "count": 287,
+      "bytes": 172884049,
+      "mib": 164.88
+    },
+    "d_session_build_logs": {
+      "count": 14,
+      "bytes": 1050915,
+      "mib": 1.0
+    },
+    "f_shield_review_gifs_and_logs": {
+      "count": 12,
+      "bytes": 70906082,
+      "mib": 67.62
+    },
+    "f_shield_intermediate_author_logs": {
+      "count": 18,
+      "bytes": 3358686,
+      "mib": 3.2
+    },
+    "f_abandoned_flow_plates": {
+      "count": 15,
+      "bytes": 18954704,
+      "mib": 18.08
+    },
+    "f_belltail_stage_reviews_and_gifs": {
+      "count": 53,
+      "bytes": 70209241,
+      "mib": 66.96
+    },
+    "f_belltail_redundant_blends": {
+      "count": 2,
+      "bytes": 117393583,
+      "mib": 111.96
+    }
+  },
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\ArcaneShieldAndLoadbearerCloseout_20261223",
+    "F": "F:\\FPSGAMEData\\trash\\ArcaneShieldAndLoadbearerCloseout_20261223"
+  },
+  "full_manifest_path": "F:\\FPSGAMEData\\ArtProduction\\ArcaneShieldAndLoadbearerCloseout_20261223\\retired.json",
+  "pruned_empty_dirs_count": 29,
+  "skipped_count": 0,
+  "skipped": []
+}

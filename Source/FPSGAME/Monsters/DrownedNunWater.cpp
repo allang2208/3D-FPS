@@ -91,8 +91,9 @@ FPrimitiveSceneProxy* UDNWaterSurface::CreateSceneProxy()
 }
 FBoxSphereBounds UDNWaterSurface::CalcBounds(const FTransform& Transform) const
 {
-    // The independent break wave is centred on its own fixed world transform.
-    if(!Cache)return FBoxSphereBounds(FBox(FVector(-565,-565,-180),FVector(565,565,230))).TransformBy(Transform);
+    // The independent break wave is centred on its own fixed world transform (sized to 2x BurstRange=1100 cm!).
+    if(!Cache)return FBoxSphereBounds(FBox(FVector(-(DNBalance::BurstRange+35.f),-(DNBalance::BurstRange+35.f),-220.f),
+        FVector(DNBalance::BurstRange+35.f,DNBalance::BurstRange+35.f,260.f))).TransformBy(Transform);
     return FBoxSphereBounds(FBox(FVector(-230,-480,-180),FVector(1240,480,490))).TransformBy(Transform);
 }
 void UDNWaterSurface::SendRenderDynamicData_Concurrent()
@@ -194,9 +195,9 @@ void UDNWaterSurface::ShowBurst(float Age,const TArray<uint16>& Limits,const TAr
         const float Edge=FMath::Lerp(float(Beds[2*J+1]),float(Beds[2*K+1]),W);
         const float Swirl=FMath::Sin(11.f*A-10.f*Age)+.44f*FMath::Cos(23.f*A+17.f*Age);
         const float Spray=FMath::Square(FMath::Max(0.f,FMath::Sin(31.f*A+13.f*Age+.7f*Swirl)));
-        const float Front=Reach+5.5f*Swirl;
-        const float Height=(62.f-27.f*U+9.f*Swirl+31.f*Spray)*Fade*Lift;
-        const float Depth=FMath::Min(Reach*.9f,52.f+68.f*U);
+        const float Front=Reach+7.5f*Swirl;
+        const float Height=(74.f-28.f*U+11.f*Swirl+36.f*Spray)*Fade*Lift;
+        const float Depth=FMath::Min(Reach*.9f,62.f+118.f*U);
         for(int32 L=0;L<Rows;++L)
         {
             const int32 Id=I*Rows+L;
@@ -209,8 +210,12 @@ void UDNWaterSurface::ShowBurst(float Age,const TArray<uint16>& Limits,const TAr
             const float Z=Bed-1.3f+Height*(.86f*Crest+.14f*Fall)+Fall*Fade*3.f*FMath::Sin(P*26.f+A*16.f-Age*19.f);
             const float Slope=Height*Crest*(P-.77f)*64.f/FMath::Max(1.f,Depth);
             const float Inv=1.f/(1.f+FMath::Abs(C*Slope)+FMath::Abs(S*Slope));
-            const FDNKnot Knot{int16(FMath::RoundToInt(X*C*20.f)),int16(FMath::RoundToInt(X*S*20.f)),
-                int16(FMath::RoundToInt(Z*20.f)),int8(FMath::RoundToInt(C*Slope*Inv*127.f)),int8(FMath::RoundToInt(S*Slope*Inv*127.f))};
+            const FDNKnot Knot{
+                int16(FMath::Clamp(FMath::RoundToInt(X*C*20.f),-32760,32760)),
+                int16(FMath::Clamp(FMath::RoundToInt(X*S*20.f),-32760,32760)),
+                int16(FMath::Clamp(FMath::RoundToInt(Z*20.f),-32760,32760)),
+                int8(FMath::RoundToInt(C*Slope*Inv*127.f)),
+                int8(FMath::RoundToInt(S*Slope*Inv*127.f))};
             V[Id]=FDNPoint{Knot,Knot,uint16(Crest>.85f?2:0),uint16(230)};
             if(L+1<Rows)
             {
@@ -245,6 +250,7 @@ UDNWaterData* ADrownedNunLord::PrepareNunWater(const FString& FileName)
 
 #if WITH_EDITOR
 #include "Components/SkeletalMeshComponent.h"
+#include "Animation/AnimSequence.h"
 #include "Engine/SkeletalMesh.h"
 #include "Rendering/SkeletalMeshModel.h"
 #include "Rendering/SkeletalMeshLODModel.h"
@@ -371,5 +377,43 @@ int32 UDNWaterSurface::AuthorFrame(int32 Clip,float Seconds,bool bSimulate)
         return M->GetCurrentClothingData_AnyThread().Num();
     }
     return 0;
+}
+void UDNWaterSurface::AuthorBurstFrame(float Age)
+{
+    if(!IsRunningCommandlet()||!GetWorld()||GetWorld()->IsGameWorld())return;
+    if(!GetMaterial(0))
+    {
+        SetMaterial(0,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Monsters/DrownedNun/Materials/M_DN_Flow.M_DN_Flow")));
+    }
+    if(Age<0.f||Age>=DNBalance::BurstLead+DNBalance::BurstTravel+DNBalance::BurstFade)
+    {
+        ClearSurface();
+        return;
+    }
+    TArray<uint16> Limits;
+    Limits.Init(uint16(FMath::RoundToInt(DNBalance::BurstRange)),DNBalance::BurstSectors);
+    TArray<int16> Beds;
+    Beds.Init(0,DNBalance::BurstSectors*2);
+    ShowBurst(Age,Limits,Beds);
+}
+void UDNWaterSurface::AuthorPoseSkeletal(USkeletalMeshComponent* Mesh,UAnimSequence* Clip,float Seconds)
+{
+    if(!IsRunningCommandlet()||!Mesh)return;
+    if(Clip)
+    {
+        Mesh->SetUpdateAnimationInEditor(true);
+        Mesh->bEnableUpdateRateOptimizations=false;
+        Mesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+        if(Mesh->AnimationData.AnimToPlay!=Clip)
+        {
+            Mesh->OverrideAnimationData(Clip,true,true,Seconds,0.f);
+        }
+        Mesh->SetPlayRate(0.f);
+        Mesh->SetPosition(Seconds,false);
+        Mesh->TickAnimation(1.f/60.f,false);
+    }
+    Mesh->RefreshBoneTransforms();
+    Mesh->UpdateComponentToWorld();
+    Mesh->MarkRenderDynamicDataDirty();
 }
 #endif

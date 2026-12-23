@@ -1,0 +1,358 @@
+// =============================================================================
+// Drowned Nun Hydro-Glass Ward Shader V2 (UE 5.8 SM6, 3D Unit-Sphere Procedural)
+// Fuses:
+//   - Original M_DN_Ward (Clearwater deep sea-teal/pearl palette, cascading water
+//     film/fall/veins, bottom-to-top activation rise, 4-slot radial bullet ripples,
+//     and clean time-expiry recede)
+//   - V3 ArcaneGlassShield language (L liquid-water refraction + O 3D underwater
+//     caustic web + G cascading & impact-swept water curtain + #2/#3/#4 razor-fine
+//     hydro-pressure cracks, Snell water-thickness offset, selective gleaming liquid
+//     facets, center-view Boss readability window, and shatter facet separation).
+// Zero UV seams, zero texture VRAM overhead (+0 MB).
+// =============================================================================
+
+struct FDNWardKernel
+{
+    float3 Hash33(float3 p3)
+    {
+        p3 = frac(p3 * float3(0.1031, 0.1030, 0.0973));
+        p3 += dot(p3, p3.yxz + 33.33);
+        return frac((p3.xxy + p3.yxx) * p3.zyx);
+    }
+
+    // Exact perpendicular-bisector 3D Voronoi for crisp polygonal hydro-glass fractures
+    float4 VoronoiSharp3D(float3 x)
+    {
+        float3 n = floor(x);
+        float3 f = frac(x);
+        float3 bestG = float3(0.0, 0.0, 0.0);
+        float3 bestR = float3(0.0, 0.0, 0.0);
+        float3 bestH = float3(0.5, 0.5, 0.5);
+        float minD2 = 8.0;
+
+        [unroll] for (int k = -1; k <= 1; ++k)
+        {
+            [unroll] for (int j = -1; j <= 1; ++j)
+            {
+                [unroll] for (int i = -1; i <= 1; ++i)
+                {
+                    float3 g = float3((float)i, (float)j, (float)k);
+                    float3 h = Hash33(n + g);
+                    float3 r = g + (0.12 + 0.76 * h) - f;
+                    float d2 = dot(r, r);
+                    if (d2 < minD2)
+                    {
+                        minD2 = d2;
+                        bestG = g;
+                        bestR = r;
+                        bestH = h;
+                    }
+                }
+            }
+        }
+
+        float edgeD = 8.0;
+        [unroll] for (int k2 = -1; k2 <= 1; ++k2)
+        {
+            [unroll] for (int j2 = -1; j2 <= 1; ++j2)
+            {
+                [unroll] for (int i2 = -1; i2 <= 1; ++i2)
+                {
+                    float3 g2 = bestG + float3((float)i2, (float)j2, (float)k2);
+                    float3 h2 = Hash33(n + g2);
+                    float3 r2 = g2 + (0.12 + 0.76 * h2) - f;
+                    float3 diff = r2 - bestR;
+                    float diffLen2 = dot(diff, diff);
+                    if (diffLen2 > 1e-5)
+                    {
+                        float dPlane = dot(0.5 * (bestR + r2), diff * rsqrt(diffLen2));
+                        edgeD = min(edgeD, dPlane);
+                    }
+                }
+            }
+        }
+        return float4(max(0.0, edgeD), sqrt(max(1e-6, minD2)), bestH.x, bestH.y);
+    }
+
+    float3 VoronoiFast3D(float3 x)
+    {
+        float3 n = floor(x);
+        float3 f = frac(x);
+        float d1 = 8.0;
+        float d2 = 8.0;
+        float hBest = 0.5;
+        [unroll] for (int k = -1; k <= 1; ++k)
+        {
+            [unroll] for (int j = -1; j <= 1; ++j)
+            {
+                [unroll] for (int i = -1; i <= 1; ++i)
+                {
+                    float3 g = float3((float)i, (float)j, (float)k);
+                    float3 h = Hash33(n + g);
+                    float3 r = g + (0.12 + 0.76 * h) - f;
+                    float d = dot(r, r);
+                    if (d < d1) { d2 = d1; d1 = d; hBest = h.x; }
+                    else if (d < d2) { d2 = d; }
+                }
+            }
+        }
+        return float3(max(0.0, sqrt(max(1e-6, d2)) - sqrt(max(1e-6, d1))), sqrt(max(1e-6, d1)), hBest);
+    }
+};
+
+FDNWardKernel K;
+
+float3 P = normalize(LocalPoint.xyz + float3(1e-6, 0.0, 0.0));
+float3 N = normalize(NormalWS.xyz);
+float3 V = normalize(Camera.xyz);
+float t = max(0.0, Age);
+float life = max(1.0, WardLifeSec);
+float ratio = saturate(WardRatio);
+float dmg = saturate(DamageRatio);
+float brk = saturate(BreakFlash);
+
+// Original M_DN_Ward rise-from-bottom & clean time-expiry recede (overridden cleanly during BreakFlash)
+float front = 1.0 - smoothstep(0.0, 0.14, abs(P.z - lerp(-1.18, 1.24, saturate(t / 0.32))));
+float riseMask = smoothstep(-0.08, 0.22, lerp(-1.18, 1.35, saturate(t / 0.34)) - P.z);
+float recede = 1.0 - smoothstep(life - 0.20, life, t);
+float clarity = max(riseMask * (0.45 + 0.55 * smoothstep(0.0, 0.22, t)) * recede * smoothstep(0.0, 0.04, ratio), brk);
+
+float NdotV0 = saturate(abs(dot(N, V)));
+float rim = pow(1.0 - NdotV0, 2.55);
+float rimSharp = pow(1.0 - NdotV0, 5.20);
+float lift = smoothstep(-1.0, 1.0, P.z);
+
+float3 upRef = abs(N.z) < 0.92 ? float3(0.0, 0.0, 1.0) : float3(1.0, 0.0, 0.0);
+float3 T_ws = normalize(cross(upRef, N));
+float3 B_ws = normalize(cross(N, T_ws));
+
+// -----------------------------------------------------------------------------
+// 1) Original Clearwater / DrownedNun Cascading Water Film + Liquid Glass (L)
+// -----------------------------------------------------------------------------
+float film = sin(dot(P, float3(14.5, 11.2, 17.5)) - 3.45 * t + 1.15 * sin(P.z * 10.0 + P.x * 7.2 + t * 1.65));
+float fall = sin(P.z * 32.0 + 4.10 * t + 1.45 * film + 1.95 * sin(dot(P.xy, float2(18.5, -10.5)) + 0.85 * t));
+float veins = sin(dot(P, float3(-42.0, 28.5, 4.8)) + fall * 2.10 + film * 2.80 + 2.85 * t);
+float fleck = smoothstep(0.75, 0.996, 0.52 * veins + 0.30 * film + 0.22 * fall);
+float3 waterPerturb = (T_ws * film + B_ws * fall) * (0.022 + 0.028 * rim);
+
+// -----------------------------------------------------------------------------
+// 2) V3 "O" — 3D Spherical Underwater Caustic Light Web (Clearwater signature!)
+// -----------------------------------------------------------------------------
+float3 qC = P * 3.70 + float3(0.0, 0.0, t * 0.42); // gentle downward cascading underwater caustics
+float3 warpA = sin(qC.yzx * 1.60 + float3(t * 0.78, -t * 0.60, t * 0.68));
+float3 qC2 = qC + 0.58 * warpA;
+float3 warpB = cos(qC2.zxy * 2.15 - float3(t * 0.92, t * 0.70, -t * 0.82));
+float cFieldA = abs(dot(sin(qC2 * 1.85 + warpB * 0.80), float3(0.36, 0.34, 0.30)));
+float cFieldB = abs(dot(cos(qC2 * 2.60 - warpA * 1.05 + float3(1.37, -0.91, 2.15)), float3(0.34, 0.36, 0.30)));
+float causticWeb = saturate(pow(1.0 - saturate(cFieldA), 7.2) * 0.92 + pow(1.0 - saturate(cFieldB), 8.2) * 0.75);
+float causticSoft = saturate(pow(1.0 - saturate(cFieldA), 2.8) * 0.36);
+
+// -----------------------------------------------------------------------------
+// 3) Original 4-Slot Concentric Bullet Ripples + V3 "G" Sweeping Water Curtain
+// -----------------------------------------------------------------------------
+float4 strikes[4] = { Hit0, Hit1, Hit2, Hit3 };
+float wave = 0.0;
+float trough = 0.0;
+float splashFlash = 0.0;
+float curtainSweep = 0.0;
+float hitCrackZone = 0.0;
+float hitCrackEpicenter = 0.0;
+float radialSpike = 0.0;
+float3 hitPerturb = float3(0.0, 0.0, 0.0);
+
+[unroll] for (int i = 0; i < 4; ++i)
+{
+    float hitT = strikes[i].w;
+    float age = t - hitT;
+    float valid = step(0.25, dot(strikes[i].xyz, strikes[i].xyz)) * step(0.0, age) * step(age, 2.80);
+    if (valid > 0.5)
+    {
+        float3 r = normalize(strikes[i].xyz);
+        float cosAng = clamp(dot(P, r), -1.0, 1.0);
+        float arc = length(P - r);
+
+        // Original crisp multi-ring concentric water ripple expanding fast from bullet hit!
+        float ringDamp = 1.0 - smoothstep(0.04, 0.78, age);
+        float phase = arc - (0.02 + 1.24 * age - 0.42 * age * age);
+        float env = exp2(-phase * phase * 82.0) * ringDamp;
+        float osc = phase * 64.0 + 0.45 * film;
+        float band = pow(saturate(0.5 + 0.5 * cos(osc)), 3.5);
+        float3 tang = dot(N, r) * N - r;
+        float3 tangN = tang * rsqrt(max(1e-5, dot(tang, tang)));
+        hitPerturb += tangN * (env * sin(osc) * 0.27);
+        wave += env * band;
+        trough += env * (1.0 - band);
+        // Tight pearl-foam splash flash right at bullet contact (keeps Boss torso clear!)
+        splashFlash += exp2(-arc * arc * 96.0) * (1.0 - smoothstep(0.015, 0.17, age));
+
+        // V3 "G" Sweeping water veil rushing from impact pole toward rear rim
+        float sweepCenter = lerp(0.95, -0.95, saturate(age / 0.92));
+        float sweepEnv = exp2(-(cosAng - sweepCenter) * (cosAng - sweepCenter) * 4.8) * (1.0 - smoothstep(0.14, 1.05, age));
+        float3 sRef = abs(r.z) < 0.9 ? float3(0.0, 0.0, 1.0) : float3(1.0, 0.0, 0.0);
+        float3 sU = normalize(cross(sRef, r));
+        float3 sV = normalize(cross(r, sU));
+        float azim = atan2(dot(P, sV), dot(P, sU));
+        float veilFold = pow(saturate(0.5 + 0.5 * sin(azim * 5.0 + cosAng * 4.5 - age * 5.6 + fall * 0.55)), 2.3);
+        curtainSweep += sweepEnv * (0.34 + 0.66 * veilFold);
+
+        // Localized tension fracture web around impact spot (fades/persists with DamageRatio)
+        float crackExpand = smoothstep(0.0, 0.11, age);
+        float crackRad = lerp(0.18, 0.52 + 0.30 * dmg, crackExpand);
+        float starMod = 0.80 + 0.20 * sin(azim * 7.0 + (float)i * 2.1);
+        float radialMask = 1.0 - smoothstep(crackRad * 0.28 * starMod, crackRad * starMod, arc);
+        float holdFade = lerp(1.0 - smoothstep(0.65, 1.85, age), 1.0 - smoothstep(1.50, 2.70, age), dmg);
+        float burstSnap = smoothstep(0.0, 0.05, age) * holdFade;
+        hitCrackZone = max(hitCrackZone, radialMask * burstSnap);
+        hitCrackEpicenter = max(hitCrackEpicenter, (1.0 - smoothstep(0.03, 0.30, arc)) * burstSnap);
+
+        float spokeAng = abs(sin(azim * 4.5 + (float)i * 1.7 + 0.35 * sin(azim * 9.0)));
+        float spokeWidth = lerp(0.036, 0.009, saturate(arc / max(0.18, crackRad)));
+        float spokeLine = (1.0 - smoothstep(0.0, spokeWidth, spokeAng)) * radialMask * burstSnap * smoothstep(0.02, 0.07, arc);
+        radialSpike = max(radialSpike, spokeLine);
+    }
+}
+
+// Idle cascading spring-water veil flowing gently downward along the sphere
+float idleAz = atan2(P.y, P.x);
+float cascadeBand = exp2(-(P.z - (1.25 - frac(t * 0.28) * 2.5)) * (P.z - (1.25 - frac(t * 0.28) * 2.5)) * 2.6);
+float idleCurtain = (0.18 + 0.38 * cascadeBand) * pow(saturate(0.5 + 0.5 * sin(idleAz * 4.0 - P.z * 5.2 - t * 1.9 + film * 0.55)), 2.0);
+float totalCurtain = saturate(idleCurtain + curtainSweep * 0.95 + front * 0.55);
+
+// -----------------------------------------------------------------------------
+// 4) V3 Hydro-Pressure Cracks (#2/#3/#4) + Break Shatter Cell Separation
+// -----------------------------------------------------------------------------
+float wearTrigger = smoothstep(0.28, 0.96, dmg);
+float wearPattern = 0.5 + 0.5 * sin(dot(P, float3(2.9, -3.4, 2.4)) + 0.45 * cos(dot(P, float3(-4.0, 2.3, 3.6))));
+float wearZone = saturate(wearTrigger * smoothstep(0.68 - 0.54 * wearTrigger, 0.98 - 0.44 * wearTrigger, wearPattern) * (0.48 + 0.52 * rim));
+float crackZone = saturate(max(hitCrackZone, max(wearZone, brk * 1.15)));
+
+float primaryCrack = 0.0;
+float innerCrack = 0.0;
+float fineCrack = 0.0;
+float shardGleam = 0.0;
+float shardEdgeBevel = 0.0;
+float breakCellAlpha = 1.0;
+float3 shardNormalOffset = float3(0.0, 0.0, 0.0);
+
+[branch] if (crackZone > 0.015)
+{
+    float crackScale = 3.9;
+    float4 vMacro = K.VoronoiSharp3D(P * crackScale);
+    float edge1 = vMacro.x;
+    float cellA = vMacro.z;
+    float cellB = vMacro.w;
+
+    float widthTaper = lerp(0.56, 1.55, saturate(hitCrackEpicenter + brk * 0.90)) * (0.74 + 0.52 * cellA);
+    float wPrimary = (0.0070 + 0.0090 * crackZone) * widthTaper;
+    primaryCrack = (1.0 - smoothstep(wPrimary * 0.22, wPrimary, edge1)) * smoothstep(0.03, 0.20, crackZone);
+    primaryCrack = max(primaryCrack, radialSpike * 0.85);
+
+    // (#3) Snell water-film thickness refraction offset (IOR 1.333 -> 1.42 pressurized water shell)
+    float3 R_in = refract(-V, N, 1.0 / 1.38);
+    float3 tangIn = R_in - dot(R_in, P) * P;
+    float3 pInner = normalize(P + tangIn * 0.048);
+    float3 vInner = K.VoronoiFast3D(pInner * crackScale);
+    float wInner = wPrimary * 1.05;
+    innerCrack = (1.0 - smoothstep(wInner * 0.22, wInner * 1.25, vInner.x)) * smoothstep(0.12, 0.40, crackZone) * (1.0 - primaryCrack * 0.70);
+
+    // (#2) Secondary forked branches & fine tension hairlines
+    float3 vFork = K.VoronoiFast3D(P * (crackScale * 2.35) + float3(3.17, -1.93, 2.41));
+    float nearMain = 1.0 - smoothstep(0.012, 0.18, edge1);
+    float fineMask = saturate(nearMain * 0.85 + hitCrackEpicenter * 0.80 + smoothstep(0.55, 0.96, dmg) * 0.55 + brk * 0.85);
+    float wFine = (0.0045 + 0.0055 * crackZone) * (0.65 + 0.50 * vFork.z);
+    fineCrack = (1.0 - smoothstep(wFine * 0.18, wFine, vFork.x)) * fineMask * smoothstep(0.10, 0.34, crackZone);
+
+    // (#4) Selective gleaming liquid-prism broken facets
+    float cellC = frac(cellA * 17.31 + cellB * 31.17);
+    float3 tiltDir = normalize(float3(cellA * 2.0 - 1.0, cellB * 2.0 - 1.0, cellC * 2.0 - 1.0) + float3(1e-4, 0.0, 0.0));
+    float3 tangTilt = tiltDir - dot(tiltDir, N) * N;
+    float facetZone = saturate((crackZone * 0.78 + hitCrackEpicenter * 0.30 + brk * 0.95) * step(0.24, crackZone + cellA * 0.24));
+
+    shardNormalOffset = tangTilt * (0.34 * facetZone);
+    float3 N_shard = normalize(N + shardNormalOffset);
+    float3 reflShard = reflect(-V, N_shard);
+
+    float specS1 = pow(saturate(dot(reflShard, normalize(float3(0.42, -0.51, 0.75)))), 26.0);
+    float specS2 = pow(saturate(dot(reflShard, normalize(float3(-0.62, 0.35, 0.70)))), 18.0);
+    float fresShard = pow(1.0 - saturate(abs(dot(N_shard, V))), 3.0);
+    float shardSelect = smoothstep(0.56, 0.94, frac(cellA * 4.37 + cellB * 2.13));
+    float shardPulse = 0.72 + 0.28 * sin(t * 2.8 + cellA * 6.28318);
+    shardGleam = facetZone * (specS1 * 1.12 + specS2 * 0.54 + fresShard * (0.08 + 0.42 * shardSelect)) * shardPulse;
+    shardEdgeBevel = (1.0 - smoothstep(wPrimary * 0.8, wPrimary * 2.8, edge1)) * facetZone * (0.20 + 0.55 * fresShard);
+
+    // Break shatter separation: pressurized water shell splits into distinct bursting plates!
+    float shatterOrder = frac(cellA * 1.73 + cellB * 2.91);
+    breakCellAlpha = lerp(1.0, smoothstep(brk * 0.75 - 0.15, brk * 0.75 + 0.20, shatterOrder), smoothstep(0.25, 0.95, brk));
+}
+
+float totalCracks = saturate(primaryCrack + fineCrack * 0.70 + innerCrack * 0.55);
+
+// -----------------------------------------------------------------------------
+// 5) Final Clearwater / Abyssal Hydro-Glass Optics, Opacity & Emissive
+// -----------------------------------------------------------------------------
+float3 finalN = normalize(N + waterPerturb + hitPerturb + shardNormalOffset);
+float NdotV = saturate(abs(dot(finalN, V)));
+float fresFinal = pow(1.0 - NdotV, 2.55);
+float rimGlint = pow(1.0 - NdotV, 5.20);
+float3 reflV = reflect(-V, finalN);
+
+float specMain = pow(saturate(dot(reflV, normalize(float3(0.423, -0.514, 0.746)))), 62.0);
+float specBack = pow(saturate(dot(reflV, normalize(float3(-0.55, 0.42, 0.72)))), 24.0) * 0.42;
+float envStrip = pow(saturate(1.0 - abs(reflV.z - 0.28) * 4.5), 3.0) * 0.42;
+
+float causticDrive = 0.28 + 0.85 * saturate(wave + curtainSweep * 0.55 + front * 0.70 + brk * 0.45);
+float causticLum = causticWeb * causticDrive + causticSoft * 0.14 + fleck * 0.16;
+
+// Combat-readability center window so Drowned Nun's robes, chalice & attacks stay 100% readable!
+float centerRead = lerp(0.44, 1.00, smoothstep(0.06, 0.68, fresFinal));
+float facetRead  = lerp(0.32, 1.00, smoothstep(0.08, 0.72, fresFinal));
+
+float refractAmount = (0.018 + 0.020 * fresFinal) * (0.68 + 0.32 * fall)
+                    + 0.062 * saturate(wave + trough + splashFlash)
+                    + 0.048 * saturate(innerCrack + primaryCrack * 0.75);
+RefractOut = 1.0 + refractAmount * clarity * breakCellAlpha;
+
+RoughOut = clamp(0.068 + 0.055 * fleck + 0.048 * (1.0 - lift) - 0.038 * saturate(specMain + shardGleam + wave), 0.030, 0.20);
+NormalOut = finalN;
+
+float idleShellOp = 0.042 + 0.30 * fresFinal + 0.20 * rimGlint + 0.025 * saturate(film);
+float dynamicOp = (0.16 * totalCurtain
+                + 0.25 * causticLum
+                + 0.28 * wave
+                + 0.10 * trough
+                + 0.26 * splashFlash
+                + 0.22 * front) * lerp(0.58, 1.0, fresFinal)
+                + (0.42 * primaryCrack + 0.20 * innerCrack + 0.24 * fineCrack) * centerRead
+                + (0.16 * shardGleam) * facetRead;
+float breakOp = saturate(primaryCrack * 0.88 + fineCrack * 0.58 + shardGleam * 0.68 + rimGlint * 0.55) * brk;
+float combinedOp = lerp(clamp(idleShellOp + dynamicOp, 0.028, 0.56), breakOp + idleShellOp * 0.32, brk * 0.82);
+OpacityOut = clarity * breakCellAlpha * clamp(combinedOp, 0.024, 0.84);
+
+// Clearwater / Abyssal Sea-Teal -> Aqua -> Pearl-Seafoam Palette (honors original M_DN_Ward + Clearwater!)
+float3 deepTeal   = float3(0.015, 0.148, 0.175);
+float3 aquaRim    = float3(0.240, 0.820, 0.880);
+float3 causticCol = float3(0.660, 0.945, 0.970);
+float3 curtainCol = float3(0.140, 0.620, 0.720);
+float3 pearlFoam  = float3(0.840, 0.965, 0.985);
+float3 facetAqua  = float3(0.440, 0.880, 0.940);
+
+float3 baseCol = lerp(deepTeal, aquaRim, saturate(0.26 * fresFinal + 0.42 * totalCurtain + 0.55 * wave));
+baseCol = lerp(baseCol, pearlFoam, saturate(primaryCrack * 0.72 + splashFlash * 0.55 + shardGleam * 0.30));
+
+float3 emLiquid = aquaRim * (0.13 * fresFinal + 0.52 * rimGlint + 0.64 * specMain + 0.22 * specBack + 0.15 * envStrip)
+                + float3(0.008, 0.075, 0.090) * (0.42 + 0.58 * lift);
+float3 emCaustic = causticCol * (causticLum * 0.92);
+float3 emCurtain = curtainCol * (totalCurtain * 0.44 + wave * 0.58 + splashFlash * 0.72 + front * 0.55) * lerp(0.58, 1.0, fresFinal);
+float3 emInnerCrack = aquaRim * (innerCrack * 0.44) * centerRead;
+float3 emOuterCrack = pearlFoam * (primaryCrack * 1.38 + fineCrack * 0.62 + shardEdgeBevel * 0.48) * centerRead;
+float3 emFacet = facetAqua * (shardGleam * 0.88) * facetRead;
+float3 emBreak = pearlFoam * (brk * (2.45 * primaryCrack + 1.20 * fineCrack + 1.55 * shardGleam + 0.82 * rimGlint))
+               + aquaRim * (brk * 0.24 * fresFinal);
+
+float dangerPulse = smoothstep(0.65, 0.98, dmg) * (0.5 + 0.5 * sin(t * 7.5)) * 0.20;
+float3 emDanger = facetAqua * dangerPulse * (0.28 * fresFinal + 0.65 * totalCracks * centerRead + 0.40 * shardGleam * facetRead);
+
+GlowOut = (emLiquid + emCaustic + emCurtain + emInnerCrack + emOuterCrack + emFacet + emBreak + emDanger)
+        * clarity * lerp(1.0, breakCellAlpha, 0.65);
+
+return saturate(baseCol);

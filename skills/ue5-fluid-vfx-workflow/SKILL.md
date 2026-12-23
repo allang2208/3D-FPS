@@ -32,3 +32,7 @@ description: 为 FPSGAME 制作和优化 UE5 流体特效，包括枪口烟、�
 焚化炉短时黑烟、燃烧声、晚加入时钟与登记／音效预算，读取 [炉体烟火与声音](references/furnace-forge-presentation.md#焚化炉短时烟火与声音)。 为什么：「炉体烟火与声音」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
 
 陨星式爆燃、火环或火焰高度整齐、碎石抢主体时，读取 [地面火场与撞击层次](references/meteor-ground-impact.md)，保留当前制作供体与服务器阶段时钟。 为什么：「地面火场与撞击层次」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
+
+## 折射玻璃能量盾与清泉水盾
+
+制作或扩展零贴图（`+0 MB VRAM`）液态玻璃×水下焦散×流幕×碎裂独立发光护盾（`M_ArcaneGlassShield` V3 / `UArcaneGlassShieldComponent`）或融合水体与翻倍扩散波的清泉水盾（`M_DN_Ward` / `WardSplashISM`），读取 [液态玻璃与清泉水盾规范](references/arcane-glass-shield-and-hydro-ward.md)（中心视野可读窗、`DepthFade 18–20 cm`、`[0.45, 1.75]` 逆曝光钳位、40 槽 ISM 池、专服零开销、Reliable 破盾 `BreakDir` 定向与 `attenuation=null` 3D 衰减门禁）。 为什么：无中心可读窗的折射护盾会糊住怪物出招轮廓，未携带 `BreakDir` 与衰减设置的破盾多播会导致客机碎晶朝向失真与全图 2D 爆音。

@@ -13,6 +13,7 @@ void ADrownedNunLord::BeginBurst()
     Burst=FDNWardBurst();
     Burst.At=Clock();
     Burst.Origin=GetActorLocation()-FVector(0,0,GetCapsuleComponent()->GetScaledCapsuleHalfHeight()+2.15);
+    Burst.BreakDir=LastWardHitRadial.GetSafeNormal(UE_SMALL_NUMBER,GetActorForwardVector());
     // Capture the floor and cover once. This ring is independent of any attack in progress.
     const FVector Base=Burst.Origin;
     FCollisionQueryParams Q(SCENE_QUERY_STAT(DNWardBed),false,this);
@@ -40,10 +41,10 @@ void ADrownedNunLord::BeginBurst()
             if(Reach>=R)
             {
                 FHitResult Ground;
-                if(GetWorld()->LineTraceSingleByObjectType(Ground,P+FVector(0,0,62),P-FVector(0,0,86),
+                if(GetWorld()->LineTraceSingleByObjectType(Ground,P+FVector(0,0,75),P-FVector(0,0,120),
                     FCollisionObjectQueryParams(ECC_WorldStatic),Q)&&Ground.ImpactNormal.Z>=.55)
                     Floor=float(Ground.ImpactPoint.Z-Base.Z);
-                else Reach=R-84.f;
+                else Reach=FMath::Max(0.f,R-84.f);
             }
             Burst.Beds.Add(int16(FMath::RoundToInt(Floor)));
         }
@@ -59,10 +60,12 @@ void ADrownedNunLord::OnRep_Burst()
         Burst.Beds.Num()==DNBalance::BurstSectors*2;
     if(!bWaveLive){BurstWater->ClearSurface();return;}
     BurstWater->SetWorldLocation(Burst.Origin);
-    if(GetNetMode()!=NM_DedicatedServer&&bLoaded&&Clock()-Burst.At<.4)
+    if(GetNetMode()!=NM_DedicatedServer&&!IsRunningDedicatedServer()&&bLoaded&&Clock()-Burst.At<.4)
     {
+        LastWardHitRadial=FVector(Burst.BreakDir).GetSafeNormal(UE_SMALL_NUMBER,LastWardHitRadial);
         PlayCue(TEXT("FontDeep"),FVector(Burst.Origin)+FVector(0,0,52),.92f,0,false);
         PlayCue(TEXT("Splash"),FVector(Burst.Origin)+FVector(0,0,68),.61f,0,false);
+        TriggerWardBreakVisualLocal();
     }
 }
 void ADrownedNunLord::AdvanceBurst()
@@ -107,6 +110,6 @@ void ADrownedNunLord::AdvanceBurst()
         BurstWater->ClearSurface();bWaveLive=false;BurstVictims.Reset();
         return;
     }
-    if(GetNetMode()!=NM_DedicatedServer&&Age>=0.f)
+    if(GetNetMode()!=NM_DedicatedServer&&!IsRunningDedicatedServer()&&Age>=0.f)
         BurstWater->ShowBurst(Age,Burst.Limits,Burst.Beds);
 }

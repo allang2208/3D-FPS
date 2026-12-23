@@ -1,6 +1,7 @@
 #include "FPSGAMECharacter.h"
 #include "Weapons/JingangRuneComponent.h"
 #include "Monsters/MonsterCombatComponent.h"
+#include "Monsters/LoadbearerResonator.h"
 #include "UI/ColdSteelDamageNumberSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -10,37 +11,52 @@
 
 void AFPSGAMECharacter::NotifyConfirmedWeaponHit(AActor* Target, float AppliedDamage,const FWeaponDamageResult* DamageResult,bool bFirearmHit,bool bForwardToOwner)
 {
-    if (Target == this || !Cast<APawn>(Target) || AppliedDamage <= 0.f || !GetWorld()) return;
+    const auto* Resonator = Cast<ALoadbearerResonator>(Target);
+    if (Target == this || (!Cast<APawn>(Target) && !Resonator) || AppliedDamage <= 0.f || !GetWorld()) return;
     const float MagicApplied=DamageResult?DamageResult->Applied.MagicPortion(AppliedDamage):0.f;
-    if(auto* Rune=FindComponentByClass<UJingangRuneComponent>())Rune->ConfirmAttack(Target,AppliedDamage);
+    if(Cast<APawn>(Target))
+        if(auto* Rune=FindComponentByClass<UJingangRuneComponent>())Rune->ConfirmAttack(Target,AppliedDamage);
     if(HasAuthority()&&!IsLocallyControlled())
     {
         const auto* Combat=Target->FindComponentByClass<UMonsterCombatComponent>();
-        const bool bKilled=(DamageResult&&DamageResult->bKilled)||(Combat&&Combat->IsDead());
+        const bool bKilled=(DamageResult&&DamageResult->bKilled)||(Combat&&Combat->IsDead())||(Resonator&&Resonator->IsBroken());
         if(bForwardToOwner)ClientWeaponHitFeedback(Target,AppliedDamage,DamageResult&&DamageResult->bCritical,
             bKilled,bFirearmHit,MagicApplied);
         return;
     }
     LastConfirmedWeaponHitTime = GetWorld()->GetTimeSeconds();
     LastMonsterHit = FMonsterHitFeedback();
-    const auto* Combat = Target->FindComponentByClass<UMonsterCombatComponent>();
-    if (!Combat || !Combat->GetVitals(LastMonsterHit.Health, LastMonsterHit.MaxHealth, LastMonsterHit.Name)) return;
-    Combat->GetShield(LastMonsterHit.Shield, LastMonsterHit.MaxShield);
-    LastMonsterHit.Toughness = Combat->DisplayToughness();
-    LastMonsterHit.ToughnessThreshold = Combat->ToughnessThreshold;
-    LastMonsterHit.ToughnessPhase = Combat->GetToughnessPhase();
-    LastMonsterHit.ToughnessPhaseRemaining = Combat->ToughnessPhaseSecondsRemaining();
-    LastMonsterHit.ToughnessPhaseDuration = Combat->ToughnessPhaseDuration();
-    LastMonsterHit.Target = Target;
-    LastMonsterHit.Damage = AppliedDamage;
-    if(DamageResult)LastMonsterHit.DamageResult=*DamageResult;
-    LastMonsterHit.bKilled = (DamageResult&&DamageResult->bKilled)||Combat->IsDead();
+    if (Resonator)
+    {
+        if (!Resonator->GetResonatorVitals(LastMonsterHit.Health, LastMonsterHit.MaxHealth, LastMonsterHit.Name)) return;
+        LastMonsterHit.Target = Target;
+        LastMonsterHit.Damage = AppliedDamage;
+        if (DamageResult) LastMonsterHit.DamageResult = *DamageResult;
+        LastMonsterHit.bKilled = (DamageResult && DamageResult->bKilled) || Resonator->IsBroken();
+    }
+    else
+    {
+        const auto* Combat = Target->FindComponentByClass<UMonsterCombatComponent>();
+        if (!Combat || !Combat->GetVitals(LastMonsterHit.Health, LastMonsterHit.MaxHealth, LastMonsterHit.Name)) return;
+        Combat->GetShield(LastMonsterHit.Shield, LastMonsterHit.MaxShield);
+        LastMonsterHit.Toughness = Combat->DisplayToughness();
+        LastMonsterHit.ToughnessThreshold = Combat->ToughnessThreshold;
+        LastMonsterHit.ToughnessPhase = Combat->GetToughnessPhase();
+        LastMonsterHit.ToughnessPhaseRemaining = Combat->ToughnessPhaseSecondsRemaining();
+        LastMonsterHit.ToughnessPhaseDuration = Combat->ToughnessPhaseDuration();
+        LastMonsterHit.Target = Target;
+        LastMonsterHit.Damage = AppliedDamage;
+        if(DamageResult)LastMonsterHit.DamageResult=*DamageResult;
+        LastMonsterHit.bKilled = (DamageResult&&DamageResult->bKilled)||Combat->IsDead();
+    }
     if(auto* GI=GetGameInstance())
         if(auto* Numbers=GI->GetSubsystem<UColdSteelDamageNumberSubsystem>())
         {
             // Follow the visible mesh top so a moving/ragdolling monster keeps the
             // number directly above its body instead of leaving it at the old impact.
-            const FVector Anchor=UColdSteelDamageNumberSubsystem::TargetTopAnchor(Target);
+            const FVector Anchor = Resonator
+                ? Resonator->GetOverheadAnchorWorld()
+                : UColdSteelDamageNumberSubsystem::TargetTopAnchor(Target);
             const bool bBig=AppliedDamage>=80.f||(LastMonsterHit.MaxHealth>0.f&&AppliedDamage>=LastMonsterHit.MaxHealth*.10f);
             if(auto* PC=Cast<APlayerController>(GetController()))
                 Numbers->PushDamageNumber(Target,PC,Anchor,AppliedDamage,
@@ -91,7 +107,13 @@ bool AFPSGAMECharacter::GetMonsterHitFeedback(FMonsterHitFeedback& Out) const
     Out = LastMonsterHit;
     Out.Opacity = FMath::Clamp(static_cast<float>((4. - Age) / .5), 0.f, 1.f);
     if (const auto* Target = Out.Target.Get())
-        if (const auto* Combat = Target->FindComponentByClass<UMonsterCombatComponent>())
+    {
+        if (const auto* Resonator = Cast<ALoadbearerResonator>(Target))
+        {
+            Resonator->GetResonatorVitals(Out.Health, Out.MaxHealth, Out.Name);
+            Out.bKilled = Out.bKilled || Resonator->IsBroken();
+        }
+        else if (const auto* Combat = Target->FindComponentByClass<UMonsterCombatComponent>())
         {
             Combat->GetVitals(Out.Health, Out.MaxHealth, Out.Name);
             Combat->GetShield(Out.Shield, Out.MaxShield);
@@ -103,6 +125,7 @@ bool AFPSGAMECharacter::GetMonsterHitFeedback(FMonsterHitFeedback& Out) const
             // Keep the authoritative receipt kill through replicated-health lag.
             Out.bKilled = Out.bKilled || Combat->IsDead();
         }
+    }
     // Keep the current target visible through its timed break/refill window.
     const bool ActivePoisePhase=Out.Target.IsValid()&&!Out.bKilled&&Out.ToughnessPhaseRemaining>0.f&&
         (Out.ToughnessPhase==EMonsterToughnessPhase::Broken||Out.ToughnessPhase==EMonsterToughnessPhase::Recovering);

@@ -16,6 +16,7 @@
 #include "../Characters/FPSModularOutfitComponent.h"
 #include "../Movement/EntityBodyContact.h"
 #include "../Characters/FPSPlayerBodyGrip.h"
+#include "../Combat/ArcaneGlassShieldComponent.h"
 #include "../Combat/CombatFormulaRuntime.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "../Combat/CombatControlImmunity.h"
@@ -88,6 +89,12 @@ constexpr TCHAR EnergyLineMeshPath[] =
 	TEXT("/Game/Monsters/ScorchedFireMage/Meshes/SM_Pavel_EnergyLine.SM_Pavel_EnergyLine");
 constexpr TCHAR EnergyLineMatPath[] =
 	TEXT("/Game/Monsters/ScorchedFireMage/Materials/M_Pavel_LeftPunchLine.M_Pavel_LeftPunchLine");
+constexpr TCHAR PassiveShieldMatPath[] =
+	TEXT("/Game/Monsters/ScorchedFireMage/Materials/MI_ScorchedFireMage_PassiveShield.MI_ScorchedFireMage_PassiveShield");
+constexpr TCHAR ShieldShardMeshPath[] =
+	TEXT("/Game/Skills/IceSpike/SM_IceShard.SM_IceShard");
+constexpr TCHAR ShieldShardMatPath[] =
+	TEXT("/Game/Monsters/MineZombies/BlueCrystalKnight/Materials/M_BlueCrystalKnight_Crystal.M_BlueCrystalKnight_Crystal");
 
 // Audio (reusing permanent-Cook Crystal Knight / Researcher / Severed Hand SFX)
 constexpr TCHAR ShieldBreakSoundPath[] =
@@ -255,6 +262,21 @@ AScorchedFireMage::AScorchedFireMage(const FObjectInitializer& ObjectInitializer
 	FireMagicComp->SetIsReplicated(true);
 	FireTornadoComp = CreateDefaultSubobject<UFPSFireTornadoComponent>(TEXT("ScorchedFireTornado"));
 	FireTornadoComp->SetIsReplicated(true);
+
+	PassiveShieldFX = CreateDefaultSubobject<UArcaneGlassShieldComponent>(TEXT("PassiveShieldFX"));
+	{
+		FArcaneGlassShieldConfig ShieldCfg;
+		// Sized for Pavel's 1.25x Jason male silhouette (~226 cm tall, capsule R=44 / HH=102 cm).
+		ShieldCfg.EllipsoidAxesCM = FVector(98.f, 98.f, 128.f);
+		ShieldCfg.RelativeOffsetCM = FVector(0.f, 0.f, 12.f);
+		ShieldCfg.ShieldMaterialPath = FSoftObjectPath(ScorchedFireMageAssets::PassiveShieldMatPath);
+		ShieldCfg.ShardMeshPath = FSoftObjectPath(ScorchedFireMageAssets::ShieldShardMeshPath);
+		ShieldCfg.ShardMaterialPath = FSoftObjectPath(ScorchedFireMageAssets::ShieldShardMatPath);
+		ShieldCfg.ImpactSoundPath = FSoftObjectPath(ScorchedFireMageAssets::LeftPunchImpactSoundPath);
+		ShieldCfg.CullDistanceCM = 4800.f;
+		ShieldCfg.TranslucentSortPriority = 2;
+		PassiveShieldFX->Configure(ShieldCfg);
+	}
 }
 
 void AScorchedFireMage::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -277,6 +299,14 @@ void AScorchedFireMage::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bInc
 		Out.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::StaffGripRigPath));
 		Out.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::EnergyLineMeshPath));
 		Out.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::EnergyLineMatPath));
+		{
+			FArcaneGlassShieldConfig ShieldCfg;
+			ShieldCfg.ShieldMaterialPath = FSoftObjectPath(ScorchedFireMageAssets::PassiveShieldMatPath);
+			ShieldCfg.ShardMeshPath = FSoftObjectPath(ScorchedFireMageAssets::ShieldShardMeshPath);
+			ShieldCfg.ShardMaterialPath = FSoftObjectPath(ScorchedFireMageAssets::ShieldShardMatPath);
+			ShieldCfg.ImpactSoundPath = FSoftObjectPath(ScorchedFireMageAssets::LeftPunchImpactSoundPath);
+			UArcaneGlassShieldComponent::GatherAssetPaths(Out, ShieldCfg);
+		}
 		UPavelCrystalNovaFX::GatherAssetPaths(Out);
 		Out.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::ShieldBreakSoundPath));
 		Out.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::CrystalCastSoundPath));
@@ -332,6 +362,7 @@ void AScorchedFireMage::BeginPlay()
 	}
 
 	Super::BeginPlay();
+	OnRep_CurrentShield();
 }
 
 bool AScorchedFireMage::ConfigureScorchedMageAuthority()
@@ -741,6 +772,7 @@ float AScorchedFireMage::TakeDamage(float Amount, const FDamageEvent& Event, ACo
 	if (UDevelopmentTuningSubsystem::ShouldOneHitKill(this, InstigatorController, Causer))
 	{
 		CurrentShield = 0.f;
+		OnRep_CurrentShield();
 		return Super::TakeDamage(Amount, Event, InstigatorController, Causer);
 	}
 
@@ -754,12 +786,53 @@ float AScorchedFireMage::TakeDamage(float Amount, const FDamageEvent& Event, ACo
 		const float Absorbed = FMath::Min(CurrentShield, Mitigated);
 		CurrentShield = FMath::Max(0.f, CurrentShield - Absorbed);
 		const bool bShattered = (CurrentShield <= 0.01f);
+
+		if (Absorbed > 0.f && PassiveShieldFX)
+		{
+			APawn* AttackerPawn = InstigatorController ? InstigatorController->GetPawn().Get() : Cast<APawn>(Causer);
+			FVector HitWorld = PassiveShieldFX->GetShieldWorldCenter() + GetActorForwardVector() * 95.f;
+			if (Event.IsOfType(FPointDamageEvent::ClassID))
+			{
+				const FPointDamageEvent& PtEv = static_cast<const FPointDamageEvent&>(Event);
+				if (!PtEv.HitInfo.ImpactPoint.IsNearlyZero())
+				{
+					HitWorld = PtEv.HitInfo.ImpactPoint;
+				}
+				else if (!PtEv.ShotDirection.IsNearlyZero())
+				{
+					HitWorld = PassiveShieldFX->GetShieldWorldCenter() - PtEv.ShotDirection.GetSafeNormal() * 100.f;
+				}
+			}
+			else if (Event.IsOfType(FRadialDamageEvent::ClassID))
+			{
+				HitWorld = static_cast<const FRadialDamageEvent&>(Event).Origin;
+			}
+			else if (IsValid(AttackerPawn))
+			{
+				HitWorld = AttackerPawn->GetActorLocation() + FVector(0.f, 0.f, 55.f);
+			}
+			else if (IsValid(Causer))
+			{
+				HitWorld = Causer->GetActorLocation();
+			}
+
+			LastShieldHitLocalDir = PassiveShieldFX->ComputeImpactLocalUnitDir(HitWorld);
+			const double NowRpc = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+			if (bShattered || (NowRpc - LastShieldHitRpcTime >= 0.045))
+			{
+				LastShieldHitRpcTime = NowRpc;
+				const float HitIntensity = FMath::Clamp(Absorbed / FMath::Max(1.f, MaxShield * 0.12f), 0.55f, 1.45f);
+				MulticastShieldHitFX(LastShieldHitLocalDir, bShattered ? 1.45f : HitIntensity);
+			}
+		}
+
 		if (bShattered)
 		{
 			CurrentShield = 0.f;
 			ShieldBreakCooldownRemaining = ShieldBreakRebuildDelay;
 			TriggerShieldBreakExplosion();
 		}
+		OnRep_CurrentShield();
 		ForceNetUpdate();
 
 		const float OverflowMitigated = Mitigated - Absorbed;
@@ -846,12 +919,35 @@ void AScorchedFireMage::TriggerShieldBreakExplosion()
 		}
 	}
 
-	MulticastShieldBreakFX(Origin);
+	MulticastShieldBreakFX(Origin, LastShieldHitLocalDir);
 }
 
-void AScorchedFireMage::MulticastShieldBreakFX_Implementation(FVector_NetQuantize Origin)
+void AScorchedFireMage::OnRep_CurrentShield()
 {
-	if (GetNetMode() == NM_DedicatedServer) return;
+	if (PassiveShieldFX)
+	{
+		PassiveShieldFX->SetShieldState(CurrentShield, MaxShield, !Dead());
+	}
+}
+
+void AScorchedFireMage::MulticastShieldHitFX_Implementation(FVector_NetQuantizeNormal LocalImpactDir, float Intensity)
+{
+	if (GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer() || Dead()) return;
+	LastShieldHitLocalDir = FVector(LocalImpactDir);
+	if (PassiveShieldFX)
+	{
+		PassiveShieldFX->NotifyShieldImpact(LastShieldHitLocalDir, Intensity);
+	}
+}
+
+void AScorchedFireMage::MulticastShieldBreakFX_Implementation(FVector_NetQuantize Origin, FVector_NetQuantizeNormal BreakDir)
+{
+	if (GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer()) return;
+	LastShieldHitLocalDir = FVector(BreakDir).GetSafeNormal(UE_SMALL_NUMBER, LastShieldHitLocalDir);
+	if (PassiveShieldFX)
+	{
+		PassiveShieldFX->NotifyShieldBreak(LastShieldHitLocalDir);
+	}
 	UWorld* World = GetWorld();
 	if (!World) return;
 
@@ -1150,11 +1246,16 @@ void AScorchedFireMage::Tick(float DeltaSeconds)
 		}
 	}
 
-	// Client-only visuals: converging blue energy lines on Left Punch + molten staff charge glow (zero Dedicated Server cost!)
+	// Client-only visuals: converging blue energy lines on Left Punch + molten staff charge glow + passive shield VFX (zero Dedicated Server cost!)
 	if (GetNetMode() != NM_DedicatedServer)
 	{
 		UpdateLeftPunchChargeVFX();
 		UpdateCrystalNovaFX();
+		if (PassiveShieldFX)
+		{
+			PassiveShieldFX->SetPhaseBoost(bNovaProtected ? 1.22f : 1.0f);
+			PassiveShieldFX->SetShieldState(CurrentShield, MaxShield, !Dead());
+		}
 
 		if (bVisualReady && IsValid(HeldWeapon))
 		{
@@ -1213,6 +1314,14 @@ void AScorchedFireMage::RefreshCustomPresentation()
 		LoadPaths.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::StaffGripRigPath));
 		LoadPaths.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::EnergyLineMeshPath));
 		LoadPaths.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::EnergyLineMatPath));
+		{
+			FArcaneGlassShieldConfig ShieldCfg;
+			ShieldCfg.ShieldMaterialPath = FSoftObjectPath(ScorchedFireMageAssets::PassiveShieldMatPath);
+			ShieldCfg.ShardMeshPath = FSoftObjectPath(ScorchedFireMageAssets::ShieldShardMeshPath);
+			ShieldCfg.ShardMaterialPath = FSoftObjectPath(ScorchedFireMageAssets::ShieldShardMatPath);
+			ShieldCfg.ImpactSoundPath = FSoftObjectPath(ScorchedFireMageAssets::LeftPunchImpactSoundPath);
+			UArcaneGlassShieldComponent::GatherAssetPaths(LoadPaths, ShieldCfg);
+		}
 		UPavelCrystalNovaFX::GatherAssetPaths(LoadPaths);
 		LoadPaths.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::ShieldBreakSoundPath));
 		LoadPaths.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::CrystalCastSoundPath));

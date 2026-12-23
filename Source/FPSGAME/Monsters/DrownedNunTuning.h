@@ -12,10 +12,11 @@ namespace DNBalance
     inline double SpringX(double X){return X<=Inlet?X:Inlet+(X-Inlet)*RiseStretch;}
     constexpr float WardLife=5.f;
     constexpr float WardCooldown=10.f;
-    constexpr float BurstRange=550.f;
+    constexpr float WardBreakShatterSec=.26f;
+    constexpr float BurstRange=1100.f;
     constexpr float BurstLead=.13f;
-    constexpr float BurstTravel=.69f;
-    constexpr float BurstFade=.23f;
+    constexpr float BurstTravel=1.05f;
+    constexpr float BurstFade=.28f;
     constexpr int32 BurstSectors=48;
     inline float WaveProgress(float Age){return FMath::Clamp((Age-BurstLead)/BurstTravel,0.f,1.f);}
     constexpr float PressureRange=300.f;

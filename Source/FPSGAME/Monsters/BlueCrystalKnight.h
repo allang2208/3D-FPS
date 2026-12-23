@@ -11,6 +11,7 @@ class ABlueCrystalSeveredHand;
 class ABlueCrystalVolleyAttack;
 class ADungeonRandomEventNode;
 class UAnimSequence;
+class UArcaneGlassShieldComponent;
 class UBeiweiSwordTrailComponent;
 class UBlueCrystalKnightAnimInstance;
 class UBoxComponent;
@@ -217,6 +218,7 @@ public:
     UPROPERTY(Transient) TObjectPtr<UOathJudgmentVisualComponent> OathJudgmentFX;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="BlueCrystalKnight|VFX") TObjectPtr<UPointLightComponent> CrystalAuraLight;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="BlueCrystalKnight|VFX") TObjectPtr<UInstancedStaticMeshComponent> CrystalMotesISM;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="BlueCrystalKnight|VFX") TObjectPtr<UArcaneGlassShieldComponent> PassiveShieldFX;
 
     // ── Animation Assets (Native SK_Kaitlin_Base_Skeleton!) ──────────────────
     UPROPERTY(EditDefaultsOnly, Category="BlueCrystalKnight|Assets") TObjectPtr<USkeletalMesh> KnightMeshAsset;
@@ -296,7 +298,8 @@ private:
     UFUNCTION() void OnRep_ActionCue();
     UFUNCTION() void OnRep_PlayerAlly();
     UFUNCTION() void OnRep_ArcaneFadingOut();
-    UFUNCTION(NetMulticast, Reliable) void MulticastShieldBreakFX(FVector_NetQuantize Origin);
+    UFUNCTION(NetMulticast, Unreliable) void MulticastShieldHitFX(FVector_NetQuantizeNormal LocalImpactDir, float Intensity);
+    UFUNCTION(NetMulticast, Reliable) void MulticastShieldBreakFX(FVector_NetQuantize Origin, FVector_NetQuantizeNormal BreakDir);
     UFUNCTION(NetMulticast, Reliable) void MulticastPhase2ArmRipFX(FVector_NetQuantize TearPos);
     UFUNCTION(NetMulticast, Unreliable) void MulticastArmThrowReleaseFX(FVector_NetQuantize ReleasePos, FVector_NetQuantizeNormal TossDir);
     UFUNCTION(NetMulticast, Unreliable) void MulticastSwordPullOutFX(FVector_NetQuantize GroundPos);
@@ -336,6 +339,8 @@ private:
     float HitReactionRemaining = 0.f;
     float TimeSinceLastDamaged = 100.f;
     float ShieldBreakCooldownRemaining = 0.f;
+    double LastShieldHitRpcTime = -10.0;
+    FVector LastShieldHitLocalDir = FVector::ForwardVector;
     float GaleSwiftUntil = -10.f; // Highland Gale Wing passive (+25% speed for 3s on kill!)
     float WhirlwindBaseYaw = 0.f;
     bool bHadWhirlwindTrailSample = false;

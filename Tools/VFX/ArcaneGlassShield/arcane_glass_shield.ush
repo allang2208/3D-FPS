@@ -1,0 +1,393 @@
+// =============================================================================
+// Reusable Arcane Glass Shield Shader V2 (UE 5.8 SM6, 3D Unit-Sphere Procedural)
+// Fuses X reference Video 1 "R (L+O+G)" (Liquid Glass + Underwater Caustic Web
+// + Sweeping Back Curtain) with Video 2 "#4" (Razor-Sharp Angular Multi-Thickness
+// Branching & Hairline Cracks + Snell Glass-Thickness Parallax Offset + High-
+// Contrast Individually Glowing Fractured Facets + Shatter Facet Separation).
+// Zero UV seams, zero texture VRAM overhead (+0 MB), rigid non-wiggling cracks.
+// =============================================================================
+
+struct FShieldKernel
+{
+    float3 Hash33(float3 p3)
+    {
+        p3 = frac(p3 * float3(0.1031, 0.1030, 0.0973));
+        p3 += dot(p3, p3.yxz + 33.33);
+        return frac((p3.xxy + p3.yxx) * p3.zyx);
+    }
+
+    // 3D Voronoi returning: x = sharp bisector edge distance, y = F1, z = CellHashA, w = CellHashB
+    // Uses true perpendicular-bisector distance for razor-straight crystalline glass fracture edges!
+    float4 VoronoiSharp3D(float3 x)
+    {
+        float3 n = floor(x);
+        float3 f = frac(x);
+
+        float3 bestG = float3(0.0, 0.0, 0.0);
+        float3 bestR = float3(0.0, 0.0, 0.0);
+        float3 bestH = float3(0.5, 0.5, 0.5);
+        float minD2 = 8.0;
+
+        [unroll] for (int k = -1; k <= 1; ++k)
+        {
+            [unroll] for (int j = -1; j <= 1; ++j)
+            {
+                [unroll] for (int i = -1; i <= 1; ++i)
+                {
+                    float3 g = float3((float)i, (float)j, (float)k);
+                    float3 h = Hash33(n + g);
+                    float3 r = g + (0.12 + 0.76 * h) - f;
+                    float d2 = dot(r, r);
+                    if (d2 < minD2)
+                    {
+                        minD2 = d2;
+                        bestG = g;
+                        bestR = r;
+                        bestH = h;
+                    }
+                }
+            }
+        }
+
+        // Exact Euclidean distance to the nearest Voronoi polygon bisector plane
+        float edgeD = 8.0;
+        [unroll] for (int k2 = -1; k2 <= 1; ++k2)
+        {
+            [unroll] for (int j2 = -1; j2 <= 1; ++j2)
+            {
+                [unroll] for (int i2 = -1; i2 <= 1; ++i2)
+                {
+                    float3 g2 = bestG + float3((float)i2, (float)j2, (float)k2);
+                    float3 h2 = Hash33(n + g2);
+                    float3 r2 = g2 + (0.12 + 0.76 * h2) - f;
+                    float3 diff = r2 - bestR;
+                    float diffLen2 = dot(diff, diff);
+                    if (diffLen2 > 1e-5)
+                    {
+                        float dPlane = dot(0.5 * (bestR + r2), diff * rsqrt(diffLen2));
+                        edgeD = min(edgeD, dPlane);
+                    }
+                }
+            }
+        }
+
+        return float4(max(0.0, edgeD), sqrt(max(1e-6, minD2)), bestH.x, bestH.y);
+    }
+
+    // Fast single-pass 3D Voronoi (F2 - F1) for secondary forked & hairline cracks
+    float3 VoronoiFast3D(float3 x)
+    {
+        float3 n = floor(x);
+        float3 f = frac(x);
+        float d1 = 8.0;
+        float d2 = 8.0;
+        float hBest = 0.5;
+
+        [unroll] for (int k = -1; k <= 1; ++k)
+        {
+            [unroll] for (int j = -1; j <= 1; ++j)
+            {
+                [unroll] for (int i = -1; i <= 1; ++i)
+                {
+                    float3 g = float3((float)i, (float)j, (float)k);
+                    float3 h = Hash33(n + g);
+                    float3 r = g + (0.12 + 0.76 * h) - f;
+                    float d = dot(r, r);
+                    if (d < d1)
+                    {
+                        d2 = d1;
+                        d1 = d;
+                        hBest = h.x;
+                    }
+                    else if (d < d2)
+                    {
+                        d2 = d;
+                    }
+                }
+            }
+        }
+        return float3(max(0.0, sqrt(max(1e-6, d2)) - sqrt(max(1e-6, d1))), sqrt(max(1e-6, d1)), hBest);
+    }
+};
+
+FShieldKernel K;
+
+float3 P = normalize(LocalPoint.xyz + float3(1e-6, 0.0, 0.0));
+float3 N = normalize(NormalWS.xyz);
+float3 V = normalize(Camera.xyz);
+float t = ShieldTime;
+
+float ratio = saturate(ShieldRatio);
+float dmg = saturate(DamageRatio);
+float regen = saturate(RegenPulse);
+float brk = saturate(BreakFlash);
+float fadeOut = saturate(FadeAlpha);
+float visMask = (1.0 - fadeOut) * saturate(max(smoothstep(0.0, 0.05, ratio), brk));
+
+// Base optical angles
+float NdotV0 = saturate(abs(dot(N, V)));
+float fresSoft = pow(1.0 - NdotV0, 2.45);
+float fresSharp = pow(1.0 - NdotV0, 5.40);
+
+// Orthonormal tangent basis on the sphere
+float3 upRef = abs(N.z) < 0.92 ? float3(0.0, 0.0, 1.0) : float3(1.0, 0.0, 0.0);
+float3 T_ws = normalize(cross(upRef, N));
+float3 B_ws = normalize(cross(N, T_ws));
+
+// -----------------------------------------------------------------------------
+// 1) VIDEO 1 "L" — Liquid Glass (smooth 3D spherical flow + sleek specular)
+// -----------------------------------------------------------------------------
+float flow1 = sin(dot(P, float3(6.8, -5.4, 8.6)) - t * 1.40 + 0.80 * sin(P.z * 6.0 + t * 0.88));
+float flow2 = cos(dot(P, float3(-5.9, 8.1, 5.1)) + t * 1.15 + 0.65 * flow1);
+float3 liquidPerturb = (T_ws * flow1 + B_ws * flow2) * (0.020 + 0.032 * fresSoft) * WeightLiquid;
+
+// -----------------------------------------------------------------------------
+// 2) VIDEO 1 "O" — Underwater Light Web (crisp sinuous caustic silk ribbons)
+// -----------------------------------------------------------------------------
+float3 qC = P * 3.60 + float3(0.0, 0.0, -t * 0.36);
+float3 warpA = sin(qC.yzx * 1.60 + float3(t * 0.72, -t * 0.56, t * 0.64));
+float3 qC2 = qC + 0.58 * warpA;
+float3 warpB = cos(qC2.zxy * 2.15 - float3(t * 0.85, t * 0.64, -t * 0.76));
+float cFieldA = abs(dot(sin(qC2 * 1.80 + warpB * 0.78), float3(0.36, 0.34, 0.30)));
+float cFieldB = abs(dot(cos(qC2 * 2.55 - warpA * 1.02 + float3(1.37, -0.91, 2.15)), float3(0.34, 0.36, 0.30)));
+float causticWeb = saturate(pow(1.0 - saturate(cFieldA), 7.5) * 0.90 + pow(1.0 - saturate(cFieldB), 8.5) * 0.75);
+float causticSoft = saturate(pow(1.0 - saturate(cFieldA), 2.8) * 0.38);
+
+// -----------------------------------------------------------------------------
+// 3) VIDEO 1 "G" (Sweeping Back Curtain) + 4-Slot Impact Ripple & Crack Drivers
+// -----------------------------------------------------------------------------
+float4 strikes[4] = { Hit0, Hit1, Hit2, Hit3 };
+float impactWave = 0.0;
+float impactFlash = 0.0;
+float curtainSweep = 0.0;
+float hitCrackZone = 0.0;
+float hitCrackEpicenter = 0.0;
+float radialSpike = 0.0;
+float3 hitPerturb = float3(0.0, 0.0, 0.0);
+
+[unroll] for (int i = 0; i < 4; ++i)
+{
+    float hitT = strikes[i].w;
+    float age = t - hitT;
+    float valid = step(0.25, dot(strikes[i].xyz, strikes[i].xyz)) * step(0.0, age) * step(age, 3.60);
+    if (valid > 0.5)
+    {
+        float3 r = normalize(strikes[i].xyz);
+        float cosAng = clamp(dot(P, r), -1.0, 1.0);
+        float arc = length(P - r); // 0 at hit pole, 2 at opposite pole
+
+        // Fast liquid-glass refractive impact ring expanding across the dome (0..1.05s)
+        float waveDamp = (1.0 - smoothstep(0.05, 1.05, age));
+        float waveFront = 0.03 + 1.48 * age - 0.36 * age * age;
+        float phase = arc - waveFront;
+        float env = exp2(-phase * phase * 68.0) * waveDamp;
+        float osc = phase * 38.0 + 0.55 * flow1;
+        float crest = pow(saturate(0.5 + 0.5 * cos(osc)), 3.4);
+
+        float3 tang = dot(N, r) * N - r;
+        float3 tangN = tang * rsqrt(max(1e-5, dot(tang, tang)));
+        hitPerturb += tangN * (env * sin(osc) * 0.19);
+        impactWave += env * (0.38 + 0.62 * crest);
+        // Tighter, crisper impact spark so gunfire hits read sharply without blinding Boss telegraphs
+        impactFlash += exp2(-arc * arc * 86.0) * (1.0 - smoothstep(0.015, 0.19, age));
+
+        // Video 1 "G" Sweeping Back Curtain: streams from hit pole toward back silhouette rim
+        float sweepCenter = lerp(0.95, -0.95, saturate(age / 1.08));
+        float sweepEnv = exp2(-(cosAng - sweepCenter) * (cosAng - sweepCenter) * 4.8) * (1.0 - smoothstep(0.14, 1.20, age));
+        float3 sRef = abs(r.z) < 0.9 ? float3(0.0, 0.0, 1.0) : float3(1.0, 0.0, 0.0);
+        float3 sU = normalize(cross(sRef, r));
+        float3 sV = normalize(cross(r, sU));
+        float azim = atan2(dot(P, sV), dot(P, sU));
+        float veilFold = pow(saturate(0.5 + 0.5 * sin(azim * 5.0 + cosAng * 4.2 - age * 5.0 + flow2 * 0.9)), 2.4);
+        curtainSweep += sweepEnv * (0.32 + 0.68 * veilFold);
+
+        // Video 2 Impact Fracture Bloom: localized crisp spiderweb around the exact strike point
+        float crackExpand = smoothstep(0.0, 0.12, age);
+        float crackRad = lerp(0.18, 0.54 + 0.30 * dmg, crackExpand);
+        float starMod = 0.80 + 0.20 * sin(azim * 7.0 + (float)i * 2.1) + 0.10 * cos(azim * 13.0 - (float)i * 1.3);
+        float radialMask = 1.0 - smoothstep(crackRad * 0.28 * starMod, crackRad * starMod, arc);
+        float holdFade = lerp(1.0 - smoothstep(0.85, 2.25, age), 1.0 - smoothstep(1.85, 3.25, age), dmg);
+        float burstSnap = smoothstep(0.0, 0.05, age) * holdFade;
+        hitCrackZone = max(hitCrackZone, radialMask * burstSnap);
+
+        float epi = (1.0 - smoothstep(0.03, 0.32, arc)) * burstSnap;
+        hitCrackEpicenter = max(hitCrackEpicenter, epi);
+
+        // Delicate radial fracture spokes shooting straight out of the impact point
+        float spokeAng = abs(sin(azim * 4.5 + (float)i * 1.7 + 0.35 * sin(azim * 9.0)));
+        float spokeWidth = lerp(0.038, 0.009, saturate(arc / max(0.18, crackRad)));
+        float spokeLine = (1.0 - smoothstep(0.0, spokeWidth, spokeAng)) * radialMask * burstSnap * smoothstep(0.02, 0.07, arc);
+        radialSpike = max(radialSpike, spokeLine);
+    }
+}
+
+// Idle graceful living sweeping curtain + caustic shimmer (visible like Video 1 R: L+O+G, still super clean!)
+float idleAz = atan2(P.y, P.x);
+float idleSweepPos = frac(t * 0.22) * 2.5 - 1.25;
+float idleSweepBand = exp2(-(P.z - idleSweepPos) * (P.z - idleSweepPos) * 2.4);
+float idleCurtain = (0.20 + 0.42 * idleSweepBand) * pow(saturate(0.5 + 0.5 * sin(idleAz * 3.0 + P.z * 4.8 - t * 1.45 + flow1 * 0.65)), 1.9);
+
+// Regeneration upward-sweeping curtain band (G + O healing weave)
+float regenSweepZ = lerp(-1.15, 1.15, frac(t * 0.72));
+float regenBand = exp2(-(P.z - regenSweepZ) * (P.z - regenSweepZ) * 14.0) * regen;
+float regenCurtain = regen * (0.30 + 0.70 * regenBand) * (0.55 + 0.45 * causticWeb);
+
+float totalCurtain = saturate((idleCurtain + curtainSweep * 0.95 + regenCurtain) * WeightCurtain);
+
+// Optional Video 1 "P" Aurora Curtain preset (off by default, live-tunable via CVar)
+float auroraWave = pow(saturate(0.5 + 0.5 * sin(idleAz * 4.0 + P.z * 7.0 - t * 2.1 + flow1 * 2.2)), 1.6);
+float auroraCurtain = auroraWave * (0.35 + 0.65 * fresSoft + 0.40 * impactWave) * WeightAurora;
+
+// -----------------------------------------------------------------------------
+// 4) VIDEO 2 "#4" — RIGID, RAZOR-SHARP ANGULAR GLASS FRACTURE:
+//    (#2) Thickness-varied straight/angular branching + hairline spiderweb cracks
+//    (#3) Snell-refracted glass-thickness double-layer crack parallax offset
+//    (#4) High-contrast individually glowing broken polygonal facets
+//    (Break) Shattering facet separation opening dark gaps (never a white blob!)
+// -----------------------------------------------------------------------------
+// Static-in-space damage mask biased gracefully toward rim & stress pockets so Boss torso stays clear!
+float wearTrigger = smoothstep(0.30, 0.96, dmg);
+float wearPattern = 0.5 + 0.5 * sin(dot(P, float3(2.8, -3.5, 2.4)) + 0.45 * cos(dot(P, float3(-4.1, 2.2, 3.7))));
+float wearZone = saturate(wearTrigger * smoothstep(0.68 - 0.54 * wearTrigger, 0.98 - 0.44 * wearTrigger, wearPattern) * (0.48 + 0.52 * fresSoft));
+float crackZone = saturate(max(hitCrackZone, max(wearZone, brk * 1.10))) * WeightCrack;
+
+float primaryCrack = 0.0;
+float innerCrack = 0.0;
+float fineCrack = 0.0;
+float shardGleam = 0.0;
+float shardEdgeBevel = 0.0;
+float breakCellAlpha = 1.0;
+float3 shardNormalOffset = float3(0.0, 0.0, 0.0);
+
+[branch] if (crackZone > 0.015)
+{
+    // RIGID crystal coordinates (NO time-animated sine warp -> razor-straight angular glass shards!)
+    float3 pCrack = P;
+
+    // Exact bisector Macro Voronoi: razor-straight angular polygon cracks + per-shard cell ID
+    float4 vMacro = K.VoronoiSharp3D(pCrack * CrackScale);
+    float edge1 = vMacro.x;
+    float cellA = vMacro.z;
+    float cellB = vMacro.w;
+
+    // (#2) Razor-fine etched primary fracture lines (delicate & crisp, never thick obscuring bars!)
+    float widthTaper = lerp(0.50, 1.45, saturate(hitCrackEpicenter + brk * 0.90)) * (0.72 + 0.52 * cellA);
+    float wPrimary = (0.0058 + 0.0072 * crackZone) * widthTaper;
+    primaryCrack = (1.0 - smoothstep(wPrimary * 0.22, wPrimary, edge1)) * smoothstep(0.04, 0.24, crackZone);
+    primaryCrack = max(primaryCrack, radialSpike * 0.78);
+
+    // (#3) Glass Thickness & Offset: subtle Snell-refracted inner wall crack echo
+    float3 R_in = refract(-V, N, 1.0 / 1.50);
+    float3 tangIn = R_in - dot(R_in, P) * P;
+    float3 pInner = normalize(pCrack + tangIn * GlassThickness);
+    float3 vInner = K.VoronoiFast3D(pInner * CrackScale);
+    float wInner = wPrimary * 1.05;
+    float rawInner = (1.0 - smoothstep(wInner * 0.22, wInner * 1.25, vInner.x)) * smoothstep(0.12, 0.40, crackZone);
+    innerCrack = rawInner * (1.0 - primaryCrack * 0.70);
+
+    // (#2) Forked secondary branches & delicate hairline cracks tightly hugging main cracks
+    float3 vFork = K.VoronoiFast3D(pCrack * (CrackScale * 2.35) + float3(3.17, -1.93, 2.41));
+    float nearMain = 1.0 - smoothstep(0.012, 0.18, edge1);
+    float fineMask = saturate(nearMain * 0.85 + hitCrackEpicenter * 0.80 + smoothstep(0.58, 0.96, dmg) * 0.55 + brk * 0.85);
+    float wFine = (0.0045 + 0.0055 * crackZone) * (0.65 + 0.50 * vFork.z);
+    fineCrack = (1.0 - smoothstep(wFine * 0.18, wFine, vFork.x)) * fineMask * smoothstep(0.10, 0.34, crackZone);
+
+    // (#4) Selective, High-Readability Broken Facets:
+    // Only well-angled broken crystal polygons catch a clean specular glint; 75%+ stay crystal-clear
+    // dark glass so the monster's body, weapon, and attack windups remain 100% readable!
+    float cellC = frac(cellA * 17.31 + cellB * 31.17);
+    float3 tiltDir = normalize(float3(cellA * 2.0 - 1.0, cellB * 2.0 - 1.0, cellC * 2.0 - 1.0) + float3(1e-4, 0.0, 0.0));
+    float3 tangTilt = tiltDir - dot(tiltDir, N) * N;
+    float facetZone = saturate((crackZone * 0.78 + hitCrackEpicenter * 0.30 + brk * 0.95) * step(0.24, crackZone + cellA * 0.24)) * WeightFacetGlow;
+
+    shardNormalOffset = tangTilt * (0.34 * facetZone);
+    float3 N_shard = normalize(N + shardNormalOffset);
+    float3 reflShard = reflect(-V, N_shard);
+
+    float specS1 = pow(saturate(dot(reflShard, normalize(float3(0.45, -0.52, 0.72)))), 28.0);
+    float specS2 = pow(saturate(dot(reflShard, normalize(float3(-0.62, 0.35, 0.70)))), 20.0);
+    float fresShard = pow(1.0 - saturate(abs(dot(N_shard, V))), 3.0);
+    float shardSelect = smoothstep(0.56, 0.94, frac(cellA * 4.37 + cellB * 2.13));
+    float shardPulse = 0.72 + 0.28 * sin(t * 2.6 + cellA * 6.28318);
+    shardGleam = facetZone * (specS1 * 1.10 + specS2 * 0.52 + fresShard * (0.08 + 0.42 * shardSelect)) * shardPulse;
+    shardEdgeBevel = (1.0 - smoothstep(wPrimary * 0.8, wPrimary * 2.8, edge1)) * facetZone * (0.20 + 0.55 * fresShard);
+
+    // Break Shatter Separation: as BreakFlash rises, polygonal shards peel apart with dark gaps!
+    float shatterOrder = frac(cellA * 1.73 + cellB * 2.91);
+    breakCellAlpha = lerp(1.0, smoothstep(brk * 0.75 - 0.15, brk * 0.75 + 0.20, shatterOrder), smoothstep(0.25, 0.95, brk));
+}
+
+float totalCracks = saturate(primaryCrack + fineCrack * 0.70 + innerCrack * 0.55);
+
+// -----------------------------------------------------------------------------
+// 5) Final Surface Normal, Optics, Specular, Refraction, Opacity & Emissive
+// -----------------------------------------------------------------------------
+float3 finalN = normalize(N + liquidPerturb + hitPerturb + shardNormalOffset);
+float NdotV = saturate(abs(dot(finalN, V)));
+float fresFinal = pow(1.0 - NdotV, 2.55);
+float rimGlint = pow(1.0 - NdotV, 5.40);
+float3 reflV = reflect(-V, finalN);
+
+// Sleek liquid glass specular reflections (Video 1 L)
+float specMain = pow(saturate(dot(reflV, normalize(float3(0.38, -0.48, 0.78)))), 58.0) * WeightLiquid;
+float specBack = pow(saturate(dot(reflV, normalize(float3(-0.55, 0.42, 0.72)))), 24.0) * 0.45 * WeightLiquid;
+float envStrip = pow(saturate(1.0 - abs(reflV.z - 0.26) * 4.2), 3.0) * 0.40 * WeightLiquid;
+
+// Active caustic web: gracefully visible at idle (Video 1 R: L+O+G), surging brightly on hit/regen
+float causticDrive = (0.26 + 0.85 * saturate(impactWave + curtainSweep * 0.55 + regen * 0.80 + brk * 0.45)) * WeightCaustic;
+float causticLum = causticWeb * causticDrive + causticSoft * 0.14 * WeightCaustic;
+
+// Clean glass refraction: gentle at idle, stronger on liquid waves & thick-glass offset cracks
+float refractAmount = (0.016 + 0.020 * fresFinal) * WeightLiquid
+                    + 0.055 * saturate(impactWave + impactFlash)
+                    + 0.052 * saturate(innerCrack + primaryCrack * 0.75)
+                    + 0.025 * auroraCurtain;
+RefractOut = 1.0 + refractAmount * visMask * breakCellAlpha;
+
+// Roughness: glossy glass body, mirror-crisp on broken crystal facets
+RoughOut = clamp(0.080 + 0.070 * (1.0 - fresFinal) - 0.048 * saturate(specMain + shardGleam + causticWeb * 0.4), 0.030, 0.22);
+NormalOut = finalN;
+
+// Combat-readability center window: attenuates hit flash, cracks & facets over the Boss's center
+// silhouette (NdotV -> 1) while preserving crisp glass detail along curved flanks & Fresnel rim!
+float centerRead = lerp(0.44, 1.00, smoothstep(0.06, 0.68, fresFinal));
+float facetRead  = lerp(0.32, 1.00, smoothstep(0.08, 0.72, fresFinal));
+
+// Opacity: strictly bounded so Boss attack telegraphs stay 100% readable even at critical shield!
+float idleShellOp = (0.032 + 0.28 * fresFinal + 0.20 * rimGlint) * IdleOpacityScale;
+float dynamicOp = (0.16 * totalCurtain
+                + 0.24 * causticLum
+                + 0.22 * impactWave
+                + 0.24 * impactFlash
+                + 0.38 * auroraCurtain) * lerp(0.60, 1.0, fresFinal)
+                + (0.42 * primaryCrack + 0.20 * innerCrack + 0.24 * fineCrack) * centerRead
+                + (0.16 * shardGleam) * facetRead;
+float breakOp = saturate(primaryCrack * 0.88 + fineCrack * 0.58 + shardGleam * 0.65 + rimGlint * 0.52) * brk;
+float combinedOp = lerp(clamp(idleShellOp + dynamicOp, 0.022 * IdleOpacityScale, 0.56), breakOp + idleShellOp * 0.32, brk * 0.82);
+OpacityOut = visMask * breakCellAlpha * clamp(combinedOp, 0.020 * IdleOpacityScale, 0.84);
+
+// Base Color (deep translucent sapphire body shifting to diamond-white strictly along cracks & facets)
+float3 baseCol = lerp(BaseTint.rgb, RimTint.rgb, saturate(0.28 * fresFinal + 0.40 * totalCurtain + 0.45 * impactWave));
+baseCol = lerp(baseCol, CrackTint.rgb, saturate(primaryCrack * 0.72 + shardGleam * 0.30));
+
+// Emissive Color (refined combat readability: subtle etched cracks & selective facet glints,
+// keeping Boss armor & weapon telegraphs crystal clear; full dramatic burst preserved on Break!)
+float3 auroraCol = float3(0.54, 0.40, 0.98) * auroraCurtain * 0.58;
+float3 emLiquid = RimTint.rgb * (0.13 * fresFinal + 0.54 * rimGlint + 0.64 * specMain + 0.22 * specBack + 0.15 * envStrip);
+float3 emCaustic = CausticTint.rgb * (causticLum * 0.92);
+float3 emCurtain = CurtainTint.rgb * (totalCurtain * 0.44 + impactWave * 0.48 + impactFlash * 0.62 + regenBand * 0.80) * lerp(0.58, 1.0, fresFinal);
+float3 emInnerCrack = RimTint.rgb * (innerCrack * 0.32) * centerRead;
+float3 emOuterCrack = CrackTint.rgb * (primaryCrack * 0.94 + fineCrack * 0.44 + shardEdgeBevel * 0.34) * centerRead;
+float3 emFacet = FacetTint.rgb * (shardGleam * 0.64) * facetRead;
+// Shatter glare stays dramatic & crisp during the brief 0.28s break burst!
+float3 emBreak = CrackTint.rgb * (brk * (2.50 * primaryCrack + 1.20 * fineCrack + 1.55 * shardGleam + 0.82 * rimGlint))
+               + RimTint.rgb * (brk * 0.20 * fresFinal);
+
+// Subtle urgent pulse along rim & cracks when below 30% shield durability
+float dangerPulse = smoothstep(0.68, 0.98, dmg) * (0.5 + 0.5 * sin(t * 7.2)) * 0.20;
+float3 emDanger = FacetTint.rgb * dangerPulse * (0.28 * fresFinal + 0.65 * totalCracks * centerRead + 0.40 * shardGleam * facetRead);
+
+GlowOut = (emLiquid + emCaustic + emCurtain + auroraCol + emInnerCrack + emOuterCrack + emFacet + emBreak + emDanger)
+        * EmissiveScale * visMask * lerp(1.0, breakCellAlpha, 0.65);
+
+return saturate(baseCol);

@@ -8,6 +8,7 @@
 class UMonsterCombatComponent;
 class UMonsterCorpseRagdollComponent;
 class UDNWaterSurface;
+class UInstancedStaticMeshComponent;
 class UMaterialInstanceDynamic;
 class UDNWaterData;
 class UAnimSequence;
@@ -54,6 +55,7 @@ struct FDNWardBurst
     GENERATED_BODY()
     UPROPERTY() double At=-100.;
     UPROPERTY() FVector_NetQuantize10 Origin=FVector::ZeroVector;
+    UPROPERTY() FVector_NetQuantizeNormal BreakDir=FVector::ForwardVector;
     UPROPERTY() TArray<uint16> Limits;
     UPROPERTY() TArray<int16> Beds;
 };
@@ -102,6 +104,7 @@ public:
     void GroundedPush();
     float CurrentAttackPush() const { return AuthoredPush; }
     void ObserveGunContact(APawn* Shooter,uint32 Sequence,double At);
+    bool IsWardActive() const;
     bool ClipWard(FHitResult& Hit,const FVector& Start,const FVector& End,double Stamp,bool bRewind);
     bool IsWardSurface(const FHitResult& Hit) const;
     void AbsorbBullet(APawn* Shooter,const FHitResult& Hit,float Damage);
@@ -163,7 +166,20 @@ private:
     void AdvanceBurst();
     UFUNCTION(NetMulticast,Unreliable) void MulticastWardContact(APawn* Shooter,FVector_NetQuantize10 Point,FVector_NetQuantizeNormal Radial,double At,float Absorbed);
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Ward;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> WardSplashISM;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> WardOptics;
+    struct FWardDroplet
+    {
+        FVector WorldPos=FVector::ZeroVector;
+        FVector Vel=FVector::ZeroVector;
+        FRotator Rot=FRotator::ZeroRotator;
+        FRotator AngVel=FRotator::ZeroRotator;
+        FVector BaseScale=FVector::OneVector;
+        float Age=0.f;
+        float Life=.75f;
+        bool bBounced=false;
+        bool bActive=false;
+    };
     struct FPressure
     {
         double Previous=-100.,Last=-100.;
@@ -172,12 +188,26 @@ private:
     struct FWardSample { double At; FVector Center; };
     TMap<TWeakObjectPtr<APawn>,FPressure> Pressure;
     TArray<FWardSample> WardHistory;
+    TArray<FWardDroplet> WardDroplets;
     float AuthoredPush=0.f;
+    float WardBreakBurstRemaining=0.f;
+    float LastWardScaleMult=-1.f;
+    float LastWardRatio=-1.f;
+    float LastWardDamageRatio=-1.f;
+    float LastWardBreakFlash=-1.f;
+    FVector LastWardHitRadial=FVector::ForwardVector;
     int32 RippleSlot=0;
+    int32 NextDropletSlot=0;
+    int32 ActiveDropletCount=0;
     double LastSplash=-100.;
+    double LastWardNonBulletRpc=-100.;
     bool bWardRegistered=false;
-    void UpdateWard();
+    void UpdateWard(float Dt=0.f);
     void ResetWard();
+    void TriggerWardBreakVisualLocal();
+    void SpawnWardDropletsLocal(const FVector& RadialDir,bool bFullBreak);
+    void TickWardDropletsLocal(float Dt);
+    void ClearWardDropletsLocal();
     float DriveReach(APawn* Enemy) const;
     uint16 Presented=0;
     bool bLoaded=false,bPresented=false,bDrape=false,bContact=false;

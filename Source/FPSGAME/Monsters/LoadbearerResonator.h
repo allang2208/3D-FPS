@@ -16,6 +16,11 @@ public:
     ALoadbearerResonator();
     virtual float TakeDamage(float Damage,const FDamageEvent& Event,AController* Source,AActor* Causer) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+    bool IsActiveResonator() const;
+    bool IsBroken() const { return Health <= 0.f; }
+    bool GetResonatorVitals(float& OutHealth, float& OutMax, FText& OutName) const;
+    FVector GetOverheadAnchorWorld() const;
 private:
     friend class ALoadbearerLord;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Surface;

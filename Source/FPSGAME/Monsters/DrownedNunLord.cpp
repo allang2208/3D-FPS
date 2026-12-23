@@ -18,6 +18,7 @@
 #include "Animation/AnimSequence.h"
 #include "Components/AudioComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/AssetManager.h"
 #include "Engine/DamageEvents.h"
@@ -37,6 +38,8 @@ namespace DNAssets
     constexpr const TCHAR* Cache=TEXT("/Game/Monsters/DrownedNun/Water/DA_DN_Flow.DA_DN_Flow");
     constexpr const TCHAR* Flow=TEXT("/Game/Monsters/DrownedNun/Materials/M_DN_Flow.M_DN_Flow");
     constexpr const TCHAR* WardMaterial=TEXT("/Game/Monsters/DrownedNun/Materials/M_DN_Ward.M_DN_Ward");
+    constexpr const TCHAR* WardDropletMaterial=TEXT("/Game/Monsters/DrownedNun/Materials/M_DN_WardDroplet.M_DN_WardDroplet");
+    constexpr const TCHAR* WardDropletMesh=TEXT("/Game/Skills/IceSpike/SM_IceShard.SM_IceShard");
     constexpr const TCHAR* Sphere=TEXT("/Engine/BasicShapes/Sphere.Sphere");
     constexpr const TCHAR* Names[]={TEXT("Idle"),TEXT("Move"),TEXT("Hit"),TEXT("Stun"),TEXT("Push"),TEXT("Death"),
         TEXT("Drive"),TEXT("Crescent"),TEXT("Votive"),TEXT("Volley")};
@@ -92,11 +95,20 @@ ADrownedNunLord::ADrownedNunLord(const FObjectInitializer& Init)
     Ward->SetCanEverAffectNavigation(false);Ward->SetGenerateOverlapEvents(false);
     Ward->SetCastShadow(false);Ward->SetVisibility(false);Ward->bReceivesDecals=false;
     Ward->SetTranslucentSortPriority(2);
-    for(UPrimitiveComponent* Surface:{static_cast<UPrimitiveComponent*>(Ward.Get()),static_cast<UPrimitiveComponent*>(Water.Get()),static_cast<UPrimitiveComponent*>(BurstWater.Get())})
+    WardSplashISM=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("DNWaterWardSplashISM"));
+    WardSplashISM->SetupAttachment(GetRootComponent());
+    WardSplashISM->SetAbsolute(true,true,true);
+    WardSplashISM->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    WardSplashISM->SetCollisionResponseToAllChannels(ECR_Ignore);
+    WardSplashISM->SetCanEverAffectNavigation(false);WardSplashISM->SetGenerateOverlapEvents(false);
+    WardSplashISM->SetCastShadow(false);WardSplashISM->SetVisibility(false);
+    WardSplashISM->SetCullDistances(2600,3800);
+    for(UPrimitiveComponent* Surface:{static_cast<UPrimitiveComponent*>(Ward.Get()),static_cast<UPrimitiveComponent*>(WardSplashISM.Get()),static_cast<UPrimitiveComponent*>(Water.Get()),static_cast<UPrimitiveComponent*>(BurstWater.Get())})
     {
         Surface->bVisibleInRayTracing=false;Surface->bAffectDistanceFieldLighting=false;
         Surface->bReceivesDecals=false;Surface->SetCullDistance(4600.f);
     }
+    BurstWater->SetCullDistance(5600.f);
     for(int32 I=0;I<3;++I)
     {
         auto* Bolt=CreateDefaultSubobject<UStaticMeshComponent>(FName(*FString::Printf(TEXT("Lance%d"),I)));
@@ -112,7 +124,7 @@ void ADrownedNunLord::GatherAssetPaths(TArray<FSoftObjectPath>& Out,bool bVisual
     for(const TCHAR* N:DNAssets::Names)Out.AddUnique(DNAssets::Path(N,false));
     if(!bVisual)return;
     for(const TCHAR* N:DNAssets::Sounds)Out.AddUnique(DNAssets::Path(N,true));
-    for(const TCHAR* P:{DNAssets::Flow,DNAssets::Cache,DNAssets::Lance,DNAssets::WardMaterial,DNAssets::Sphere})Out.AddUnique(FSoftObjectPath(P));
+    for(const TCHAR* P:{DNAssets::Flow,DNAssets::Cache,DNAssets::Lance,DNAssets::WardMaterial,DNAssets::WardDropletMaterial,DNAssets::WardDropletMesh,DNAssets::Sphere})Out.AddUnique(FSoftObjectPath(P));
 }
 void ADrownedNunLord::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -143,7 +155,7 @@ void ADrownedNunLord::BeginPlay()
     Super::BeginPlay();
     GetMesh()->AddTickPrerequisiteActor(this);
     TArray<FSoftObjectPath> Paths;
-    GatherAssetPaths(Paths,GetNetMode()!=NM_DedicatedServer);
+    GatherAssetPaths(Paths,GetNetMode()!=NM_DedicatedServer&&!IsRunningDedicatedServer());
     Loading=UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths,FStreamableDelegate::CreateUObject(this,&ADrownedNunLord::AssetsReady));
 }
 void ADrownedNunLord::EndPlay(const EEndPlayReason::Type Reason)
@@ -161,7 +173,7 @@ void ADrownedNunLord::AssetsReady()
     auto* Skin=Cast<USkeletalMesh>(FSoftObjectPath(DNAssets::Mesh).ResolveObject());
     if(!Skin){UE_LOG(LogTemp,Error,TEXT("DrownedNun: missing /Game/Monsters/DrownedNun/SK_DrownedNun"));return;}
     for(const TCHAR* Name:DNAssets::Names)Clips.Add(Cast<UAnimSequence>(DNAssets::Path(Name,false).ResolveObject()));
-    if(GetNetMode()!=NM_DedicatedServer)
+    if(GetNetMode()!=NM_DedicatedServer&&!IsRunningDedicatedServer())
     {
         for(const TCHAR* Name:DNAssets::Sounds)Waves.Add(FName(Name),Cast<USoundBase>(DNAssets::Path(Name,true).ResolveObject()));
         Attenuation=NewObject<USoundAttenuation>(this);
@@ -181,6 +193,19 @@ void ADrownedNunLord::AssetsReady()
             WardOptics=Ward->CreateDynamicMaterialInstance(0,Optics);
         }
         else UE_LOG(LogTemp,Error,TEXT("DrownedNun: missing ward mesh or material"));
+        if(WardSplashISM)
+        {
+            if(auto* DropSM=Cast<UStaticMesh>(FSoftObjectPath(DNAssets::WardDropletMesh).ResolveObject()))
+            {
+                WardSplashISM->SetStaticMesh(DropSM);
+                if(auto* DropMat=Cast<UMaterialInterface>(FSoftObjectPath(DNAssets::WardDropletMaterial).ResolveObject()))
+                    WardSplashISM->SetMaterial(0,DropMat);
+                WardDroplets.SetNum(40);
+                WardSplashISM->ClearInstances();
+                for(int32 I=0;I<40;++I)
+                    WardSplashISM->AddInstance(FTransform(FRotator::ZeroRotator,FVector::ZeroVector,FVector::ZeroVector),true);
+            }
+        }
     }
     // Derive forward from the actual imported feet, independent of FBX axis conversion.
     const auto& Ref=Skin->GetRefSkeleton();
@@ -263,6 +288,8 @@ void ADrownedNunLord::InterruptMonsterAttack(float Seconds)
     if(!HasAuthority()||IsMonsterDead())return;
     const auto* S=Combat->ResolveStatusComponent();
     bool bStun=Combat->StunSecondsRemaining()>0.f||(S&&S->IsStunned());
+    // While her water ward holds, light flinches never interrupt attacks or movement (only hard stun/CC does).
+    if(!bStun&&IsWardActive())return;
     UnlockAt=FMath::Max(UnlockAt,Clock()+FMath::Max(.18f,Seconds));
     if(bStun&&Motion.Action==EDNAction::Stun)return;
     if(!bStun&&Motion.Action==EDNAction::Push)return;
@@ -275,7 +302,7 @@ void ADrownedNunLord::FinishMonsterHitReaction()
 }
 bool ADrownedNunLord::TryStartMonsterKnockdown(APawn* Attacker,const FVector& V,float)
 {
-    if(!HasAuthority()||IsMonsterDead())return false;
+    if(!HasAuthority()||IsMonsterDead()||IsWardActive())return false;
     Combat->ReceiveDirectedKnockback(Attacker,V.GetSafeNormal2D(),FMath::Clamp(float(V.Size2D())*.17f,84.f,220.f));
     return true;
 }
@@ -285,7 +312,7 @@ void ADrownedNunLord::LaunchCharacter(FVector V,bool,bool)
 }
 void ADrownedNunLord::GroundedPush()
 {
-    if(!HasAuthority()||IsMonsterDead()||Motion.Action==EDNAction::Stun)return;
+    if(!HasAuthority()||IsMonsterDead()||Motion.Action==EDNAction::Stun||IsWardActive())return;
     UnlockAt=FMath::Max(UnlockAt,Clock()+1.4);
     Enter(EDNAction::Push);
 }
@@ -294,7 +321,7 @@ void ADrownedNunLord::Tick(float Dt)
     Super::Tick(Dt);
     if(!bLoaded)return;
     const double Now=Clock();
-    if(bWardRegistered)UpdateWard();
+    if(bWardRegistered||WardBreakBurstRemaining>0.f||ActiveDropletCount>0)UpdateWard(Dt);
     if(bWaveLive)AdvanceBurst();
     const float Age=FMath::Max(0.f,float(Now-Motion.Start));
     if(HasAuthority()&&GetNetMode()!=NM_Standalone&&Age*1000.f>=Motion.ElapsedMs+230&&
@@ -336,10 +363,70 @@ void ADrownedNunLord::Tick(float Dt)
 float ADrownedNunLord::TakeDamage(float Damage,const FDamageEvent& Event,AController* EventInstigator,AActor* Causer)
 {
     if(!HasAuthority()||IsMonsterDead()||Damage<=0.f||!CanBeDamaged())return 0.f;
-    if(UDevelopmentTuningSubsystem::ShouldOneHitKill(this,EventInstigator,Causer))Damage=Health;
-    else Damage=CombatFormulaRuntime::MitigateMonster(this,Damage,
-        Event.DamageTypeClass?Event.DamageTypeClass->GetDefaultObject<UDamageType>():nullptr,Causer);
+    const bool bOneHit=UDevelopmentTuningSubsystem::ShouldOneHitKill(this,EventInstigator,Causer);
+    if(bOneHit)
+    {
+        WardHealth=0.f;
+        Damage=Health;
+    }
+    else
+    {
+        Damage=CombatFormulaRuntime::MitigateMonster(this,Damage,
+            Event.DamageTypeClass?Event.DamageTypeClass->GetDefaultObject<UDamageType>():nullptr,Causer);
+    }
     if(Damage<=0.f)return 0.f;
+
+    float AbsorbedByWard=0.f;
+    if(!bOneHit&&IsWardActive())
+    {
+        AbsorbedByWard=FMath::Min(WardHealth,Damage);
+        WardHealth=FMath::Max(0.f,WardHealth-AbsorbedByWard);
+        Damage-=AbsorbedByWard;
+
+        APawn* Attacker=EventInstigator?EventInstigator->GetPawn().Get():Cast<APawn>(Causer);
+        if(IsValid(Attacker)&&!Target.IsValid())Target=Attacker;
+        FVector HitPos=GetActorLocation()+GetActorForwardVector()*DNBalance::WardRadius;
+        if(Event.IsOfType(FPointDamageEvent::ClassID))
+        {
+            const auto& Pt=static_cast<const FPointDamageEvent&>(Event);
+            if(!Pt.HitInfo.ImpactPoint.IsNearlyZero())HitPos=Pt.HitInfo.ImpactPoint;
+            else if(!Pt.ShotDirection.IsNearlyZero())HitPos=GetActorLocation()-Pt.ShotDirection.GetSafeNormal()*DNBalance::WardRadius;
+        }
+        else if(Event.IsOfType(FRadialDamageEvent::ClassID))
+        {
+            HitPos=static_cast<const FRadialDamageEvent&>(Event).Origin;
+        }
+        else if(IsValid(Attacker))
+        {
+            HitPos=Attacker->GetActorLocation()+FVector(0,0,50.f);
+        }
+        else if(IsValid(Causer))
+        {
+            HitPos=Causer->GetActorLocation();
+        }
+        const FVector Axis=DNBalance::WardAxes();
+        const FVector Radial=((HitPos-GetActorLocation())/Axis).GetSafeNormal(UE_SMALL_NUMBER,GetActorForwardVector());
+        LastWardHitRadial=Radial;
+        const double Now=Clock();
+        const bool bBroke=(WardHealth<=0.01f);
+        if(bBroke||(Now-LastWardNonBulletRpc>=.045))
+        {
+            LastWardNonBulletRpc=Now;
+            // Pass 0.f for Absorbed so MulticastWardContact drives visual/audio feedback without duplicating
+            // the damage number already emitted by TakeDamage's caller.
+            MulticastWardContact(Attacker,GetActorLocation()+Axis*Radial,Radial,Now,0.f);
+        }
+        if(bBroke)
+        {
+            WardHealth=0.f;
+            UpdateWard();
+            BeginBurst();
+        }
+        ForceNetUpdate();
+        // Fully absorbed by Ward: keep moving and attacking normally without flinching!
+        if(Damage<=0.01f)return AbsorbedByWard;
+    }
+
     const float Applied=FMath::Min(Health,Damage);
     Health-=Applied;
     Super::TakeDamage(Applied,Event,EventInstigator,Causer);
@@ -354,5 +441,5 @@ float ADrownedNunLord::TakeDamage(float Damage,const FDamageEvent& Event,AContro
     }
     else Combat->ReceiveHit(Applied,EventInstigator?EventInstigator->GetPawn().Get():Cast<APawn>(Causer),
         MonsterToughness::FormOf(Event.DamageTypeClass));
-    return Applied;
+    return AbsorbedByWard+Applied;
 }

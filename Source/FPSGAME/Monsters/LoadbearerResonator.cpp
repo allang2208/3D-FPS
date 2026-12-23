@@ -34,6 +34,38 @@ ALoadbearerResonator::ALoadbearerResonator()
     SetCanBeDamaged(true);
 }
 
+bool ALoadbearerResonator::IsActiveResonator() const
+{
+    if(IsActorBeingDestroyed() || Health<=0.f || Maximum<=0.f)return false;
+    const auto* Lord=Cast<ALoadbearerLord>(GetOwner());
+    if(!IsValid(Lord) || Lord->IsMonsterDead() || Lord->Motion.Pose!=ELoadbearerPose::Resonance)return false;
+    if(CastId!=Lord->Motion.Serial)return false;
+    return Lord->Clock()-Lord->Motion.Started<LoadbearerBeat::WindowEnd;
+}
+
+bool ALoadbearerResonator::GetResonatorVitals(float& OutHealth,float& OutMax,FText& OutName) const
+{
+    OutHealth=FMath::Max(0.f,Health);
+    OutMax=FMath::Max(0.f,Maximum);
+    OutName=NSLOCTEXT("Monsters","LoadbearerResonator","共鸣石碑");
+    return OutMax>0.f;
+}
+
+FVector ALoadbearerResonator::GetOverheadAnchorWorld() const
+{
+    if(const auto* Lord=Cast<ALoadbearerLord>(GetOwner()); IsValid(Lord) && Lord->Stone && Lord->Stone->GetStaticMesh())
+    {
+        const FBox Box=Lord->Stone->Bounds.GetBox();
+        if(Box.IsValid)return FVector(Box.GetCenter().X,Box.GetCenter().Y,Box.Max.Z+26.f);
+    }
+    if(Surface && Surface->GetStaticMesh())
+    {
+        const FBox Box=Surface->Bounds.GetBox();
+        if(Box.IsValid)return FVector(Box.GetCenter().X,Box.GetCenter().Y,Box.Max.Z+26.f);
+    }
+    return GetActorLocation()+FVector(0.f,0.f,240.f);
+}
+
 void ALoadbearerResonator::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
@@ -65,7 +97,7 @@ float ALoadbearerResonator::TakeDamage(float Damage,const FDamageEvent& Event,AC
         }
     }
     const float Applied=FMath::Min(Damage,Health);
-    Health-=Applied;
+    Health=FMath::Max(0.f,Health-Applied);
     HitTime=Lord->Clock();
     ForceNetUpdate();
     if(Health<=0.f)
@@ -76,6 +108,11 @@ float ALoadbearerResonator::TakeDamage(float Damage,const FDamageEvent& Event,AC
     }
     else Super::TakeDamage(Applied,Event,Source,Causer);
     return Applied;
+}
+
+float ALoadbearerLord::ComputeStoneMaxHealth() const
+{
+    return FMath::Max(1.f,FMath::RoundToFloat(MaxHealth*FMath::Clamp(StoneHealthRatio,0.01f,1.f)));
 }
 
 bool ALoadbearerLord::HasStoneGuard() const
@@ -137,7 +174,7 @@ void ALoadbearerLord::StartResonance()
         return;
     }
     Resonator->CastId=Motion.Serial;
-    Resonator->Health=Resonator->Maximum=FMath::Max(1.f,StoneMaxHealth);
+    Resonator->Health=Resonator->Maximum=ComputeStoneMaxHealth();
     // Backstop if a world transition destroys the owner first.
     Resonator->SetLifeSpan(float(WindowEnd+2.));
     NextResonanceAt=Motion.Started+WindowEnd+14.;
