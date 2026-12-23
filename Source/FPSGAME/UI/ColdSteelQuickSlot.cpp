@@ -16,6 +16,7 @@
 #include "../Weapons/Staff/StaffWeaponComponent.h"
 #include "ColdSteelHUDWidget.h"
 #include "ColdSteelStatusModel.h"
+#include "ColdSteelDataIconCache.h"
 #include "ColdSteelUIAudio.h"
 #include "../Skills/FPSMagicArrowRainComponent.h"
 #include "../Skills/FPSElementalArrowComponent.h"
@@ -258,7 +259,14 @@ void UColdSteelQuickSlot::Refresh()
         if(!Path.IsEmpty())
         {
             if(auto* Found=Textures.Find(Path))Texture=*Found;
-            else {Texture=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Path);Textures.Add(Path,Texture);}
+            else
+            {
+                if(auto* IconCache=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelDataIconCache>():nullptr)
+                    Texture=IconCache->GetTexture(Path);
+                else
+                    Texture=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Path);
+                Textures.Add(Path,Texture);
+            }
         }
         Icon->SetBrushFromTexture(Texture,true);Icon->SetVisibility(Texture?ESlateVisibility::HitTestInvisible:ESlateVisibility::Hidden);
         const float Pixels=Binding.Skill.IsNone()?40.f:48.f;

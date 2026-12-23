@@ -1,0 +1,546 @@
+{
+  "batch": "ColdSteelUISkillTreeCloseout_20261223",
+  "date": "2026-12-23",
+  "total_archived_files": 58,
+  "total_archived_bytes": 35474017,
+  "sha256_mismatches": 0,
+  "note": "Same-drive trash isolation is reversible archiving, not counted as freed disk space. Originals of the 59 normalized skill PNGs remain backed up under F:/FPSGAMEData/ArtProduction/SkillIconsNormalize_20261223/Before/.",
+  "by_group": {
+    "F_same_drive_trash_bytes": 6111325,
+    "D_same_drive_trash_bytes": 3453090,
+    "C_to_D_trash_bytes": 25909602
+  },
+  "retained_final_references": [
+    "F:/FPSGAMEData/ArtReviews/ColdSteelUI/ItemTooltipOverhaul20261223/SchemeB_V2_BarStandard_And_Layout.png",
+    "F:/FPSGAMEData/ArtReviews/ColdSteelUI/ItemTooltipOverhaul20261223/SchemeB_V2_Firearm_Melee.png",
+    "F:/FPSGAMEData/ArtReviews/ColdSteelUI/ItemTooltipOverhaul20261223/SchemeB_V2_Shield_Bow.png",
+    "F:/FPSGAMEData/ArtReviews/ColdSteelUI/ItemTooltipOverhaul20261223/SchemeB_V2_Staff_Spellbook.png",
+    "F:/FPSGAMEData/ArtReviews/ColdSteelUI/WeaponSlotBadge20261223/WeaponGroupBadge_ColorProposals.png",
+    "F:/FPSGAMEData/ArtProduction/SkillIconsNormalize_20261223/backup_sha256.json",
+    "F:/FPSGAMEData/ArtProduction/SkillIconsNormalize_20261223/restore_original_skill_icons.ps1"
+  ],
+  "files": [
+    {
+      "drive_group": "F_same_drive_trash",
+      "original_path": "F:/FPSGAMEData/ArtReviews/ColdSteelUI/ItemTooltipOverhaul20261223/Overview_All3_Compare.png",
+      "trash_path": "F:/FPSGAMEData/trash/ColdSteelUISkillTreeCloseout_20261223/ArtReviews/ItemTooltipOverhaul20261223/Overview_All3_Compare.png",
+      "bytes": 1405544,
+      "sha256": "bb0070c08e677dd9307d02a4fe35d0a3ae0355d6f349605c6ae28432aa2e1402",
+      "reason": "R1 3-scheme overview superseded by accepted Scheme B V2",
+      "retained_replacement": "F:/FPSGAMEData/ArtReviews/ColdSteelUI/ItemTooltipOverhaul20261223/SchemeB_V2_BarStandard_And_Layout.png"
+    },
+    {
+      "drive_group": "F_same_drive_trash",
+      "original_path": "F:/FPSGAMEData/ArtReviews/ColdSteelUI/ItemTooltipOverhaul20261223/SchemeA_ColdSteelObsidian.png",
+      "trash_path": "F:/FPSGAMEData/trash/ColdSteelUISkillTreeCloseout_20261223/ArtReviews/ItemTooltipOverhaul20261223/SchemeA_ColdSteelObsidian.png",
+      "bytes": 1553713,
+      "sha256": "b691ea3ef235477b70a35d9327bec9f218736d577ad3beaa093ee3aa76a833ad",
+      "reason": "Rejected R1 tooltip proposal Scheme A",
+      "retained_replacement": "F:/FPSGAMEData/ArtReviews/ColdSteelUI/ItemTooltipOverhaul20261223/SchemeB_V2_BarStandard_And_Layout.png"
+    },
+    {
+      "drive_group": "F_same_drive_trash",
+      "original_path": "F:/FPSGAMEData/ArtReviews/ColdSteelUI/ItemTooltipOverhaul20261223/SchemeC_ArchivalIvory.png",
+      "trash_path": "F:/FPSGAMEData/trash/ColdSteelUISkillTreeCloseout_20261223/ArtReviews/ItemTooltipOverhaul20261223/SchemeC_ArchivalIvory.png",
+      "bytes": 1565400,
+      "sha256": "75b54416dddb6a4e27ee1fee4621aec4f5abc6b3216af8bf970fef7dd1e5910c",
+      "reason": "Rejected R1 tooltip proposal Scheme C",
+      "retained_replacement": "F:/FPSGAMEData/ArtReviews/ColdSteelUI/ItemTooltipOverhaul20261223/SchemeB_V2_BarStandard_And_Layout.png"
+    },
+    {
+      "drive_group": "F_same_drive_trash",
+      "original_path": "F:/FPSGAMEData/ArtReviews/ColdSteelUI/ItemTooltipOverhaul20261223/SchemeB_TacticalDossier.png",
+      "trash_path": "F:/FPSGAMEData/trash/ColdSteelUISkillTreeCloseout_20261223/ArtReviews/ItemTooltipOverhaul20261223/SchemeB_TacticalDossier.png",
+      "bytes": 1586668,
+      "sha256": "7a3b9f45cc18343119fe9be2a2cbfd50fa2d68a3b6d87884db2278b8a8f9227f",
+      "reason": "R1 Scheme B draft superseded by accepted Scheme B V2",
+      "retained_replacement": "F:/FPSGAMEData/ArtReviews/ColdSteelUI/ItemTooltipOverhaul20261223/SchemeB_V2_BarStandard_And_Layout.png"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/BagUIOverhaulAndThrowableTooltip_20261223.json",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/BagUIOverhaulAndThrowableTooltip_20261223.json",
+      "bytes": 281148,
+      "sha256": "7afc4625c38722dcfb5e1a0a21f660dd7ba45bd2e07e9d6b0e09582581b9f16a",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/BagUIOverhaulAndThrowableTooltip_20261223.log",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/BagUIOverhaulAndThrowableTooltip_20261223.log",
+      "bytes": 114971,
+      "sha256": "0985b87440871f7373274bccc80c0816657eab6b75ccc0450f305bccacccf64e",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/BagUIOverhaulAndThrowableTooltip_Final_20261223.json",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/BagUIOverhaulAndThrowableTooltip_Final_20261223.json",
+      "bytes": 18389,
+      "sha256": "c0f0a96c39c68b78e60ef566160da5be7bd171e928a02ad18e1c6fac211bfb01",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/BagUIOverhaulAndThrowableTooltip_Final_20261223.log",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/BagUIOverhaulAndThrowableTooltip_Final_20261223.log",
+      "bytes": 5773,
+      "sha256": "46cef76c16307ea65f0f5c17c1d08f4941acdc0a4efbab3a358792b664966915",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/BagUIOverhaulAndThrowableTooltip_R2_20261223.json",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/BagUIOverhaulAndThrowableTooltip_R2_20261223.json",
+      "bytes": 137490,
+      "sha256": "169e59f5852b6bcdc2e31c9b27b4a1b583bb2529f9cbfecaf75b5bcff41376d2",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/BagUIOverhaulAndThrowableTooltip_R2_20261223.log",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/BagUIOverhaulAndThrowableTooltip_R2_20261223.log",
+      "bytes": 63129,
+      "sha256": "d1deb7bb78e9a38a21427527c254f6411d54680c73ab48927e0e1d3ef494b3d2",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/ModStandardEnchantDetails_20261223.log",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/ModStandardEnchantDetails_20261223.log",
+      "bytes": 2202,
+      "sha256": "3febf7805635b9fe8c1b8a896f27a06d651d2ecaf3da18f1975ba00371275be5",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/ShopTownWarehouse_20261223-backup-2026.12.23-06.26.26.json",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/ShopTownWarehouse_20261223-backup-2026.12.23-06.26.26.json",
+      "bytes": 22022,
+      "sha256": "22cc252e9342303a83ce5cde6807a0480611eac7c20d51955e47109311963304",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/ShopTownWarehouse_20261223-backup-2026.12.23-06.26.26.log",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/ShopTownWarehouse_20261223-backup-2026.12.23-06.26.26.log",
+      "bytes": 6132,
+      "sha256": "20ae651d88e44ba589ac15328125d9dffcf005d5e0828d802538dd4ba5597d2a",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/ShopTownWarehouse_20261223.json",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/ShopTownWarehouse_20261223.json",
+      "bytes": 132233,
+      "sha256": "e2765361ffaffe24e842c67ff4e6bb762f04b1c60212f1b89e7f12da341aad1c",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/ShopTownWarehouse_20261223.log",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/ShopTownWarehouse_20261223.log",
+      "bytes": 61764,
+      "sha256": "369e9818f21a68a6cd6de8fd14e73f54dc5264d9c59843755fcc89eb128ba002",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/TooltipHeaderHighlightFix_20261223.json",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/TooltipHeaderHighlightFix_20261223.json",
+      "bytes": 572799,
+      "sha256": "77e76e342050b870a1d2e6f16e3fba19dd347e9d9288661e9d2f2859b4d5472e",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/TooltipHeaderHighlightFix_20261223.log",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/TooltipHeaderHighlightFix_20261223.log",
+      "bytes": 192502,
+      "sha256": "f65b8b205b03b86efacbc850320e6cb416b65c30e294421e534d1747fa8be1dd",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/TooltipHeaderHighlightFix_R2_20261223.json",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/TooltipHeaderHighlightFix_R2_20261223.json",
+      "bytes": 478406,
+      "sha256": "bd9d307b836f4333448e09ff007171d29883704ce7c3e3c61fa2304a99f0e0fe",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/TooltipHeaderHighlightFix_R2_20261223.log",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/TooltipHeaderHighlightFix_R2_20261223.log",
+      "bytes": 164167,
+      "sha256": "50f05d7f57fc8e51678327e381dfaf8801d145fc8412711fb03c2657dcc62b3f",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/TooltipHeaderHighlightFix_R3_20261223.json",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/TooltipHeaderHighlightFix_R3_20261223.json",
+      "bytes": 136464,
+      "sha256": "13ba14165da200ff3a04de05bc988c17ff9b77bfb88de6859d12bf28922cef98",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/TooltipHeaderHighlightFix_R3_20261223.log",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/TooltipHeaderHighlightFix_R3_20261223.log",
+      "bytes": 63628,
+      "sha256": "baac3cdf22ec0c91987cc0634fea32728ad4187afc6c349e74518ee03a6f3d68",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/TooltipSchemeBV2_20261223.json",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/TooltipSchemeBV2_20261223.json",
+      "bytes": 193225,
+      "sha256": "017355051bc7a8d3425cf3ed5e1118d32187e07d92596e6f96f4a3b82af97f61",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/TooltipSchemeBV2_20261223.log",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/TooltipSchemeBV2_20261223.log",
+      "bytes": 80337,
+      "sha256": "a6ecba394cb6030b11c6a45f9931911062f03c630c9be9dd662c98704bfc52f1",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/TooltipSchemeBV2_Final_20261223.json",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/TooltipSchemeBV2_Final_20261223.json",
+      "bytes": 153534,
+      "sha256": "b0e942f69a27822f91d1953e5eb1f1f3d56235e02c05df073edddfd6314252c2",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/TooltipSchemeBV2_Final_20261223.log",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/TooltipSchemeBV2_Final_20261223.log",
+      "bytes": 68461,
+      "sha256": "cb9f8202fc34310e7d39cbf99bce8dfc19791515c0f9ab3cf3910d728d1b9412",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/TooltipSchemeBV2_R2_20261223.json",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/TooltipSchemeBV2_R2_20261223.json",
+      "bytes": 140992,
+      "sha256": "1dd99a237b1e92145b7995285698d03f6e13c5b3180a4c1e2175468cb2b68417",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/TooltipSchemeBV2_R2_20261223.log",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/TooltipSchemeBV2_R2_20261223.log",
+      "bytes": 64262,
+      "sha256": "05b6593a8419946705c567a0fcd90b4ec4b9705787a6934b830ca24cd98719c9",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/TooltipVisualPolish_20261223.json",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/TooltipVisualPolish_20261223.json",
+      "bytes": 17408,
+      "sha256": "03a6e25740418d035a15dab5fff47852770a5a86d96eb61ffb52a3d723e3965a",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/TooltipVisualPolish_20261223.log",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/TooltipVisualPolish_20261223.log",
+      "bytes": 5515,
+      "sha256": "e02cfe7f50f0ba6ca868716f2e9ac129fdb22b75a48604d7dd9343664f3e7aa9",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/WarehouseUI_20261223.json",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/WarehouseUI_20261223.json",
+      "bytes": 195425,
+      "sha256": "4db6c807ccfe601e3caef1affee255d3d10c1ea9d40d3b2e2d27de7f585f9259",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "D_same_drive_trash",
+      "original_path": "D:/FPS3D/FPSGAME/Saved/BuildEditor/WarehouseUI_20261223.log",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/Saved/BuildEditor/WarehouseUI_20261223.log",
+      "bytes": 80712,
+      "sha256": "cdcb5066585a9c3b7a34a4986eaeb13ae06c3df15940ef3c1c06109bd4063f7f",
+      "reason": "Superseded intermediate FPSGAMEEditor build log/json from 2026-12-23 UI session",
+      "retained_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll (2026-12-23 21:45:30)"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/SchemeB_V2_BarStandard_And_Layout.html",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/SchemeB_V2_BarStandard_And_Layout.html",
+      "bytes": 759629,
+      "sha256": "b7e27850b3255edb98c21190b393b8e6d2d5b5775139ecff0692371fc014b8f3",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/SchemeB_V2_Firearm_Melee.html",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/SchemeB_V2_Firearm_Melee.html",
+      "bytes": 1374044,
+      "sha256": "5337eca054a215776256502e7f805db6de067cdbe777d253b9d1ad84f8a6fa93",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/SchemeB_V2_Shield_Bow.html",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/SchemeB_V2_Shield_Bow.html",
+      "bytes": 1380335,
+      "sha256": "627388259414f56076fd09cdce6be7aa12152a133a2da926fd54c4cbb59f51ba",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/SchemeB_V2_Staff_Spellbook.html",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/SchemeB_V2_Staff_Spellbook.html",
+      "bytes": 1405533,
+      "sha256": "12657c81930ac5bdd546cd9c5d4e4e2cb902485fcbb5b8c1c8aa0cb1b92ab606",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/audit_mods.py",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/audit_mods.py",
+      "bytes": 3414,
+      "sha256": "48a683a26d7eeed3120c177afe773377e3df5d6868d52b4ae638dc4649ce8681",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/audit_parts.py",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/audit_parts.py",
+      "bytes": 1607,
+      "sha256": "1f52420c30ff5945df187fba74b4cfd94b978e3ee64755832e85d5ca6b3d6b0a",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/audit_ranges.py",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/audit_ranges.py",
+      "bytes": 2594,
+      "sha256": "3a2c927dade3dccf48ab1d0c0e76991ba8aeb4947d6ea9dae19018ba5795f94c",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/audit_weapons.py",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/audit_weapons.py",
+      "bytes": 2471,
+      "sha256": "c9f25823160cc6b2d7e25f12c8bd67b6028019ebd439cce7d7e2b7b4102f9277",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/build_scheme_b_v2.py",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/build_scheme_b_v2.py",
+      "bytes": 116162,
+      "sha256": "27db30a4f506371fdf0437c43d05e8017f1e13e5b196bb612c27dd45dcad0d83",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/build_tooltip_concepts.py",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/build_tooltip_concepts.py",
+      "bytes": 94925,
+      "sha256": "9412e34efaac4df4c9eb34ae6a198bc4e3de28917ee401f4197d204b976cfa18",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/gen_weapon_badge_proposals.py",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/gen_weapon_badge_proposals.py",
+      "bytes": 8255,
+      "sha256": "4e83d34e5002f5e09365f5335ce0479f0dd7cdcaeee97679a238c22b2dee91b2",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/normalize_skill_icons.py",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/normalize_skill_icons.py",
+      "bytes": 3769,
+      "sha256": "b049f1a2f3ce9ff9334547c722a47884d69c784665785cd5d19d36b0bf83c4a8",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/standardize_catalogs.py",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/standardize_catalogs.py",
+      "bytes": 19308,
+      "sha256": "8083a314e975d5f3dbce2857c85082d555ffb6e28255a2af3c065ba5ec351ac0",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/sync_enchant_items.py",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/sync_enchant_items.py",
+      "bytes": 1563,
+      "sha256": "ec860ef917d12a8594377922e7f35f3b6c6ab7da38502ddf197bd5e8e6200484",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/validate_catalogs.py",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/validate_catalogs.py",
+      "bytes": 3643,
+      "sha256": "b2bdeac9c2657d54ccd471d5832df68983c0801c7e176bb892c96251da0e45dc",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/msvc_check/ColdSteelEnhancementWidget.cpp.obj",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/msvc_check/ColdSteelEnhancementWidget.cpp.obj",
+      "bytes": 6372287,
+      "sha256": "2455f2c0cc8067eb8e2c2a6cd6417450ce2450e5c710a562cc113672bbcc44c9",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/msvc_check/ColdSteelEnhancementWidget.cpp.rsp",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/msvc_check/ColdSteelEnhancementWidget.cpp.rsp",
+      "bytes": 878,
+      "sha256": "518310800c965543a2da33584f692d8b3d4c73c3282e4a5309d124b4bcc8cfb4",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/msvc_check/ColdSteelInventoryPresentation.cpp.obj",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/msvc_check/ColdSteelInventoryPresentation.cpp.obj",
+      "bytes": 5623610,
+      "sha256": "9f9c837e1d37a175728d6835a97f8eaaa95489f36d2b538152389091d23f50c4",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/msvc_check/ColdSteelInventoryPresentation.cpp.rsp",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/msvc_check/ColdSteelInventoryPresentation.cpp.rsp",
+      "bytes": 886,
+      "sha256": "e96a596c7194a1fe4e079ca411765506fe1612e4048ae7536906a0cf43f97f98",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/msvc_check/ColdSteelWarehouseRules.cpp.obj",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/msvc_check/ColdSteelWarehouseRules.cpp.obj",
+      "bytes": 2057463,
+      "sha256": "88a87c9312ff269fc6492ccf6ed04dfdaf7f893924d5b71ebfd531f6b62ab140",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/msvc_check/ColdSteelWarehouseRules.cpp.rsp",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/msvc_check/ColdSteelWarehouseRules.cpp.rsp",
+      "bytes": 872,
+      "sha256": "318c3a82f874ccff2fb9003209fb5620a87a8ef1233e5aca5553776b5f8d3bec",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/msvc_check/SColdSteelArcaneSeal.cpp.obj",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/msvc_check/SColdSteelArcaneSeal.cpp.obj",
+      "bytes": 810319,
+      "sha256": "98005e8668b8f891ce4ff6a527996d5000e35b42f153f525ecdaa8a6d5bed0e5",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/msvc_check/SColdSteelArcaneSeal.cpp.rsp",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/msvc_check/SColdSteelArcaneSeal.cpp.rsp",
+      "bytes": 866,
+      "sha256": "44bb691e12ec42f805bfd89c29248e9892ff9c09abf6698cff9d275a1b9e1143",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/tooltip_concepts/Overview_All3_Compare.html",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/tooltip_concepts/Overview_All3_Compare.html",
+      "bytes": 774560,
+      "sha256": "995587ba17343675a76d4c45fe03666021426cecedf70eddc384d2756133f955",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/tooltip_concepts/SchemeA_ColdSteelObsidian.html",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/tooltip_concepts/SchemeA_ColdSteelObsidian.html",
+      "bytes": 1697028,
+      "sha256": "06adb9b3c1a1de3daacfdc38d146eaec27019dc8a5059409cf0cf8224db1cb52",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/tooltip_concepts/SchemeB_TacticalDossier.html",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/tooltip_concepts/SchemeB_TacticalDossier.html",
+      "bytes": 1697843,
+      "sha256": "7ddbaddb2888181486ecf3fc1fe48f80abeb8a6b20b5e0d7fc53f3fbd05d5fa3",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    },
+    {
+      "drive_group": "C_to_D_trash",
+      "original_path": "C:/Users/allan/.gemini/antigravity/brain/94c03f74-4af7-48ab-b971-7af826c7dabb/scratch/tooltip_concepts/SchemeC_ArchivalIvory.html",
+      "trash_path": "D:/FPS3D/FPSGAME/trash/ColdSteelUISkillTreeCloseout_20261223/scratch/tooltip_concepts/SchemeC_ArchivalIvory.html",
+      "bytes": 1695738,
+      "sha256": "804e0324a16fe7d0863881877169853a8b9b4fac296ba2c087022672c36951c7",
+      "reason": "One-off conversation scratch generator/audit/HTML render",
+      "retained_replacement": "Tools/UI/validate_modification_copy_standard.py & final C++/JSON deliverables"
+    }
+  ]
+}

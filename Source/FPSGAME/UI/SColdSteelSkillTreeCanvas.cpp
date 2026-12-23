@@ -87,7 +87,121 @@ void SColdSteelSkillTreeCanvas::Construct(const FArguments& Args)
 void SColdSteelSkillTreeCanvas::SetLayout(ColdSteelSkillTreeLayout::FResult InLayout)
 { using namespace ColdSteelSkillTreeLayout;
     Layout = MoveTemp(InLayout); bFitted = false; Hovered = NAME_None;
+    RebuildSnapshot();
     Invalidate(EInvalidateWidgetReason::Paint);
+}
+void SColdSteelSkillTreeCanvas::RebuildSnapshot()
+{ using namespace ColdSteelSkillTreeLayout;
+    CachedCards.Reset();
+    CachedEntries.Reset();
+    CachedEntryLabels.Reset();
+    CachedGates.Reset();
+    CachedGateLabels.Reset();
+    CachedGateOnPath.Reset();
+    CachedGateBounds.Reset();
+    CachedBandNotes.Reset();
+    CachedBusEdges.Reset();
+    CachedBusOnPath.Reset();
+    CachedBusBounds.Reset();
+    CachedLinkOnPath.Reset();
+    CachedLinkBounds.Reset();
+    CachedJunctionEdges.Reset();
+    CachedJunctionOnPath.Reset();
+    bHasAnimatedFlow = false;
+    bHasAnimatedGlow = false;
+    if(!Source.Card) return;
+
+    const auto OnPath = [&](FName A, FName B) { return Source.Path.Contains(A) && Source.Path.Contains(B); };
+    auto BoundsOf = [](const TArray<FVector2D>& Pts)
+    {
+        FBox2D B(ForceInit);
+        for(const FVector2D& P : Pts) B += P;
+        return B;
+    };
+
+    CachedBandNotes.Reserve(Layout.Bands.Num());
+    for(const FBand& B : Layout.Bands)
+        CachedBandNotes.Add(Source.BandNote ? Source.BandNote(B) : B.Note);
+
+    CachedEntries.Reserve(Layout.Entries.Num());
+    CachedEntryLabels.Reserve(Layout.Entries.Num());
+    for(int32 I = 0; I < Layout.Entries.Num(); ++I)
+    {
+        CachedEntries.Add(Source.Edge ? Source.Edge(I) : EEdge::Unmet);
+        CachedEntryLabels.Add(Source.EdgeLabel ? Source.EdgeLabel(I) : FString());
+    }
+
+    auto Strongest = [&](const TArray<int32>& Entries)
+    {
+        EEdge Best = EEdge::Unmet;
+        for(int32 E : Entries) if(CachedEntries.IsValidIndex(E)) Best = FMath::Max(Best, CachedEntries[E]);
+        return Best;
+    };
+
+    CachedBusEdges.Reserve(Layout.Buses.Num());
+    CachedBusOnPath.Reserve(Layout.Buses.Num());
+    CachedBusBounds.Reserve(Layout.Buses.Num());
+    for(const FBus& B : Layout.Buses)
+    {
+        bool bOn = false;
+        for(int32 E : B.Entries) bOn |= OnPath(Layout.Entries[E].From, Layout.Entries[E].To);
+        CachedBusEdges.Add(Strongest(B.Entries));
+        CachedBusOnPath.Add(bOn);
+        FBox2D Box = BoundsOf(B.Stub);
+        Box += BoundsOf(B.Trunk);
+        CachedBusBounds.Add(Box);
+    }
+
+    CachedLinkOnPath.Reserve(Layout.Links.Num());
+    CachedLinkBounds.Reserve(Layout.Links.Num());
+    for(const FLink& L : Layout.Links)
+    {
+        const FEntry& E = Layout.Entries[L.Entry];
+        const bool bOn = OnPath(E.From, E.To);
+        CachedLinkOnPath.Add(bOn);
+        FBox2D Box = BoundsOf(L.Points);
+        if(L.bHasLabel) Box += L.Label;
+        if(bOn && Source.Path.Num() > 1) { Box += BoundsOf(L.FullPoints); bHasAnimatedFlow = true; }
+        CachedLinkBounds.Add(Box);
+    }
+
+    CachedJunctionEdges.Reserve(Layout.Junctions.Num());
+    CachedJunctionOnPath.Reserve(Layout.Junctions.Num());
+    for(const FJunction& J : Layout.Junctions)
+    {
+        bool bOn = false;
+        for(int32 E : J.Entries) bOn |= OnPath(Layout.Entries[E].From, Layout.Entries[E].To);
+        CachedJunctionEdges.Add(Strongest(J.Entries));
+        CachedJunctionOnPath.Add(bOn);
+    }
+
+    CachedGates.Reserve(Layout.Gates.Num());
+    CachedGateLabels.Reserve(Layout.Gates.Num());
+    CachedGateOnPath.Reserve(Layout.Gates.Num());
+    CachedGateBounds.Reserve(Layout.Gates.Num());
+    for(int32 I = 0; I < Layout.Gates.Num(); ++I)
+    {
+        const FGate& Gt = Layout.Gates[I];
+        CachedGates.Add(Source.Gate ? Source.Gate(I) : EEdge::Unmet);
+        CachedGateLabels.Add(Source.GateLabel ? Source.GateLabel(I) : FString());
+        bool bAny = false;
+        for(int32 E : Gt.Inputs) bAny |= Source.Path.Contains(Layout.Entries[E].From);
+        const bool bOn = bAny && Source.Path.Contains(Gt.To);
+        CachedGateOnPath.Add(bOn);
+        if(bOn && Source.Path.Num() > 1) bHasAnimatedFlow = true;
+        FBox2D Box = BoundsOf(Gt.Output);
+        Box += Gt.Center - FVector2D(26, 26);
+        Box += Gt.Center + FVector2D(26, 16);
+        CachedGateBounds.Add(Box);
+    }
+
+    CachedCards.Reserve(Layout.Cards.Num());
+    for(const FCard& Card : Layout.Cards)
+    {
+        FCardView V = Source.Card(Card.Id);
+        if(!V.bDim && (V.Status == EStatus::Available || V.bStateGold)) bHasAnimatedGlow = true;
+        CachedCards.Add(MoveTemp(V));
+    }
 }
 FVector2D SColdSteelSkillTreeCanvas::ComputeDesiredSize(float) const
 { using namespace ColdSteelSkillTreeLayout; return bPannable ? FVector2D(200, 200) : Layout.Size * Zoom; }
@@ -117,19 +231,29 @@ void SColdSteelSkillTreeCanvas::Clamp()
 void SColdSteelSkillTreeCanvas::Tick(const FGeometry& Geometry, const double Time, const float Delta)
 { using namespace ColdSteelSkillTreeLayout;
     SLeafWidget::Tick(Geometry, Time, Delta);
+    bool bNeedsPaint = false;
     const FVector2D Size = Geometry.GetLocalSize();
-    if(!Size.Equals(ViewSize, .5)) { ViewSize = Size; if(!bFitted) Fit(); else Clamp(); }
-    if(!bFitted) Fit();
+    if(!Size.Equals(ViewSize, .5)) { ViewSize = Size; if(!bFitted) Fit(); else Clamp(); bNeedsPaint = true; }
+    if(!bFitted) { Fit(); bNeedsPaint = true; }
     if(!PendingReveal.IsNone())
         if(const FCard* C = Layout.Card(PendingReveal))
         {
             const FVector2D A = Offset + C->Pos * Zoom, B = A + FVector2D(Layout.Config.W, Layout.Config.H) * Zoom; const float M = 40;
             if(A.X < M || B.X > ViewSize.X - M) Offset.X += ViewSize.X / 2 - (A.X + B.X) / 2;
             if(A.Y < M || B.Y > ViewSize.Y - M) Offset.Y += ViewSize.Y / 2 - (A.Y + B.Y) / 2;
-            Clamp(); PendingReveal = NAME_None;
+            Clamp(); PendingReveal = NAME_None; bNeedsPaint = true;
         }
-    FlowTime += Delta;
-    Invalidate(EInvalidateWidgetReason::Paint); // flow line + available breathing
+    if(bHasAnimatedFlow || bHasAnimatedGlow)
+    {
+        FlowTime += Delta;
+        AnimInvalidateAccum += Delta;
+        if(AnimInvalidateAccum >= (1.f / 30.f))
+        {
+            AnimInvalidateAccum = 0.f;
+            bNeedsPaint = true;
+        }
+    }
+    if(bNeedsPaint) Invalidate(EInvalidateWidgetReason::Paint);
 }
 
 FVector2D SColdSteelSkillTreeCanvas::ToContent(const FGeometry& Geometry, const FVector2D& Screen) const
@@ -153,10 +277,10 @@ FReply SColdSteelSkillTreeCanvas::OnMouseMove(const FGeometry& Geometry, const F
     {
         const FVector2D Delta = Geometry.AbsoluteToLocal(Event.GetScreenSpacePosition()) - Geometry.AbsoluteToLocal(PressAt);
         if(!bPanning && Delta.Size() > 6) bPanning = true;
-        if(bPanning) { Offset = PressOffset + Delta; Clamp(); return FReply::Handled(); }
+        if(bPanning) { Offset = PressOffset + Delta; Clamp(); Invalidate(EInvalidateWidgetReason::Paint); return FReply::Handled(); }
     }
     const FName Hit = HitCard(Geometry, Event.GetScreenSpacePosition());
-    if(Hit != Hovered) Hovered = Hit;
+    if(Hit != Hovered) { Hovered = Hit; Invalidate(EInvalidateWidgetReason::Paint); }
     return FReply::Unhandled();
 }
 FReply SColdSteelSkillTreeCanvas::OnMouseButtonUp(const FGeometry& Geometry, const FPointerEvent& Event)
@@ -177,22 +301,40 @@ FReply SColdSteelSkillTreeCanvas::OnMouseWheel(const FGeometry& Geometry, const 
     }
     else if(Event.IsShiftDown()) Offset.X += Event.GetWheelDelta() * 80;
     else Offset.Y += Event.GetWheelDelta() * 80;
-    Clamp(); return FReply::Handled();
+    Clamp(); Invalidate(EInvalidateWidgetReason::Paint); return FReply::Handled();
 }
-void SColdSteelSkillTreeCanvas::OnMouseLeave(const FPointerEvent& Event) { using namespace ColdSteelSkillTreeLayout; SLeafWidget::OnMouseLeave(Event); Hovered = NAME_None; }
+void SColdSteelSkillTreeCanvas::OnMouseLeave(const FPointerEvent& Event) { using namespace ColdSteelSkillTreeLayout; SLeafWidget::OnMouseLeave(Event); if(!Hovered.IsNone()) { Hovered = NAME_None; Invalidate(EInvalidateWidgetReason::Paint); } }
 FCursorReply SColdSteelSkillTreeCanvas::OnCursorQuery(const FGeometry&, const FPointerEvent&) const
 { using namespace ColdSteelSkillTreeLayout; return FCursorReply::Cursor(bPanning ? EMouseCursor::GrabHandClosed : !Hovered.IsNone() ? EMouseCursor::Hand : bPannable ? EMouseCursor::GrabHand : EMouseCursor::Default); }
 
 int32 SColdSteelSkillTreeCanvas::OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FSlateRect& Culling, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const
 { using namespace ColdSteelSkillTreeLayout;
     using namespace ColdSteelUI;
-    if(!Source.Card) return Layer;
+    if(!Source.Card || CachedCards.Num() != Layout.Cards.Num()) return Layer;
     const FGeometry G = Geometry.MakeChild(Layout.Size, FSlateLayoutTransform(Zoom, Offset));
     const FConfig& C = Layout.Config;
     const bool bFocus = Source.Path.Num() > 1;
-    const auto OnPath = [&](FName A, FName B) { return Source.Path.Contains(A) && Source.Path.Contains(B); };
     const auto Muted = [&](bool bOn) { return bFocus && !bOn ? .28f : 1.f; };
     const FSlateFontInfo F11 = NumberFont(11 * .75f), F12 = TextFont(12 * .75f), F13 = TextFont(13 * .75f, true), F16 = TextFont(16 * .75f, true);
+
+    // Viewport AABB culling in content space: skip off-screen bands, links and cards completely.
+    const float SafeZoom = FMath::Max(.05f, Zoom);
+    const FVector2D LocalSize = Geometry.GetLocalSize();
+    const bool bCull = bPannable && LocalSize.X > 1.0 && LocalSize.Y > 1.0;
+    const FVector2D VisMin = (-Offset) / SafeZoom - FVector2D(56.0, 56.0);
+    const FVector2D VisMax = (LocalSize - Offset) / SafeZoom + FVector2D(56.0, 56.0);
+    auto RectVisible = [&](FVector2D MinP, FVector2D MaxP)
+    {
+        return !bCull || (MaxP.X >= VisMin.X && MinP.X <= VisMax.X && MaxP.Y >= VisMin.Y && MinP.Y <= VisMax.Y);
+    };
+    auto BoxVisible = [&](const FBox2D& B)
+    {
+        return !bCull || !B.bIsValid || (B.Max.X >= VisMin.X && B.Min.X <= VisMax.X && B.Max.Y >= VisMin.Y && B.Min.Y <= VisMax.Y);
+    };
+    auto PointVisible = [&](FVector2D P, float Pad = 12.f)
+    {
+        return !bCull || (P.X + Pad >= VisMin.X && P.X - Pad <= VisMax.X && P.Y + Pad >= VisMin.Y && P.Y - Pad <= VisMax.Y);
+    };
 
     // ---- bands (系别行) and column heads (等阶) ----
     FString LastGroup;
@@ -201,20 +343,23 @@ int32 SColdSteelSkillTreeCanvas::OnPaint(const FPaintArgs&, const FGeometry& Geo
         const FBand& B = Layout.Bands[I];
         const float Top = C.OY + B.Lane * (C.H + C.LaneGap) - C.LaneGap / 2, Height = B.Span * (C.H + C.LaneGap);
         const bool bGroupStart = !B.Group.IsEmpty() && B.Group != LastGroup;
+        LastGroup = B.Group;
+        if(!RectVisible(FVector2D(0.0, Top - 4.0), FVector2D(Layout.Size.X, Top + Height + 4.0))) continue;
         if(I > 0) Line(Out, Layer, G, { FVector2D(8, Top), FVector2D(Layout.Size.X - 8, Top) }, bGroupStart ? WithAlpha(HUDGold, .22f) : Gray(222, 20), 1);
         Line(Out, Layer, G, { FVector2D(20, Top + 10), FVector2D(20, Top + Height - 10) }, WithAlpha(HUDGold, .35f), 2);
         float Y = Top + Height / 2 - (bGroupStart ? 24 : 16);
         if(bGroupStart) { Text(Out, Layer, G, B.Group, TextFont(11 * .75f), HUDGoldDim, FVector2D(32, Y)); Y += 16; }
         Text(Out, Layer, G, B.Name, F16, HUDGold, FVector2D(32, Y)); Y += 22;
-        Text(Out, Layer, G, Source.BandNote ? Source.BandNote(B) : B.Note, F11, TextTertiary, FVector2D(32, Y));
-        LastGroup = B.Group;
+        if(CachedBandNotes.IsValidIndex(I)) Text(Out, Layer, G, CachedBandNotes[I], F11, TextTertiary, FVector2D(32, Y));
     }
-    for(int32 I = 0; I < Source.Columns.Num(); ++I)
-    {
-        const float X = C.OX + I * (C.W + C.Gap);
-        Text(Out, Layer, G, Source.Columns[I], F13, TextSecondary, FVector2D(X + C.W / 2, C.OY - 30), .5f, .5f);
-        Line(Out, Layer, G, { FVector2D(X, C.OY - 16), FVector2D(X + C.W, C.OY - 16) }, Gray(222, 46), 1);
-    }
+    if(RectVisible(FVector2D(0.0, C.OY - 46.0), FVector2D(Layout.Size.X, C.OY)))
+        for(int32 I = 0; I < Source.Columns.Num(); ++I)
+        {
+            const float X = C.OX + I * (C.W + C.Gap);
+            if(!RectVisible(FVector2D(X, C.OY - 46.0), FVector2D(X + C.W, C.OY))) continue;
+            Text(Out, Layer, G, Source.Columns[I], F13, TextSecondary, FVector2D(X + C.W / 2, C.OY - 30), .5f, .5f);
+            Line(Out, Layer, G, { FVector2D(X, C.OY - 16), FVector2D(X + C.W, C.OY - 16) }, Gray(222, 46), 1);
+        }
     ++Layer;
 
     // ---- links: buses, branches, junctions, ports, gates (game-dev technology-link family) ----
@@ -226,45 +371,57 @@ int32 SColdSteelSkillTreeCanvas::OnPaint(const FPaintArgs&, const FGeometry& Geo
         else { if(E == EEdge::Lit && Alpha > .5f) Line(Out, Layer, G, P, WithAlpha(HUDGold, .13f), 7); Line(Out, Layer, G, P, Col, Width); }
         if(bArrow) Arrow(Out, Layer + 1, G, P, Col, Width);
     };
-    auto Strongest = [&](const TArray<int32>& Entries) { EEdge Best = EEdge::Unmet; for(int32 E : Entries) Best = FMath::Max(Best, Source.Edge(E)); return Best; };
-    for(const FBus& B : Layout.Buses)
+    for(int32 I = 0; I < Layout.Buses.Num(); ++I)
     {
-        bool bOn = false; for(int32 E : B.Entries) bOn |= OnPath(Layout.Entries[E].From, Layout.Entries[E].To);
-        const EEdge E = Strongest(B.Entries);
-        Stroke(B.Stub, E, 3.4f, Muted(bOn), false); Stroke(B.Trunk, E, 3.4f, Muted(bOn), false);
+        if(!BoxVisible(CachedBusBounds[I])) continue;
+        const FBus& B = Layout.Buses[I];
+        const EEdge E = CachedBusEdges[I];
+        const float A = Muted(CachedBusOnPath[I]);
+        Stroke(B.Stub, E, 3.4f, A, false); Stroke(B.Trunk, E, 3.4f, A, false);
     }
-    for(const FLink& L : Layout.Links)
+    for(int32 I = 0; I < Layout.Links.Num(); ++I)
     {
-        const FEntry& E = Layout.Entries[L.Entry];
-        Stroke(L.Points, Source.Edge(L.Entry), 2.2f, Muted(OnPath(E.From, E.To)), L.bArrow);
+        if(!BoxVisible(CachedLinkBounds[I])) continue;
+        const FLink& L = Layout.Links[I];
+        Stroke(L.Points, CachedEntries[L.Entry], 2.2f, Muted(CachedLinkOnPath[I]), L.bArrow);
     }
-    for(const FJunction& J : Layout.Junctions)
+    for(int32 I = 0; I < Layout.Junctions.Num(); ++I)
     {
-        bool bOn = false; for(int32 E : J.Entries) bOn |= OnPath(Layout.Entries[E].From, Layout.Entries[E].To);
-        Box(Out, Layer + 1, G, BadgeBrush, J.At - FVector2D(3), FVector2D(6), WithAlpha(Strongest(J.Entries) == EEdge::Unmet ? Gray(106) : EdgeColor(Strongest(J.Entries)), Muted(bOn)));
+        const FJunction& J = Layout.Junctions[I];
+        if(!PointVisible(J.At)) continue;
+        const EEdge E = CachedJunctionEdges[I];
+        Box(Out, Layer + 1, G, BadgeBrush, J.At - FVector2D(3), FVector2D(6), WithAlpha(E == EEdge::Unmet ? Gray(106) : EdgeColor(E), Muted(CachedJunctionOnPath[I])));
     }
-    for(const FPort& P : Layout.Ports) Box(Out, Layer + 1, G, BadgeBrush, P.At - FVector2D(3.5f), FVector2D(7), Source.Edge(P.Entry) == EEdge::Unmet ? Gray(106) : EdgeColor(Source.Edge(P.Entry)));
+    for(const FPort& P : Layout.Ports)
+    {
+        if(!PointVisible(P.At)) continue;
+        const EEdge E = CachedEntries[P.Entry];
+        Box(Out, Layer + 1, G, BadgeBrush, P.At - FVector2D(3.5f), FVector2D(7), E == EEdge::Unmet ? Gray(106) : EdgeColor(E));
+    }
     for(int32 I = 0; I < Layout.Gates.Num(); ++I)
     {
-        const FGate& Gt = Layout.Gates[I]; const EEdge State = Source.Gate ? Source.Gate(I) : EEdge::Unmet;
-        bool bOn = Source.Path.Contains(Gt.To); bool bAny = false; for(int32 E : Gt.Inputs) bAny |= Source.Path.Contains(Layout.Entries[E].From); bOn &= bAny;
-        const float A = Muted(bOn);
+        if(!BoxVisible(CachedGateBounds[I])) continue;
+        const FGate& Gt = Layout.Gates[I]; const EEdge State = CachedGates[I];
+        const float A = Muted(CachedGateOnPath[I]);
         Stroke(Gt.Output, State, 2.6f, A, true);
         const FSlateBrush& GateBox = State == EEdge::Unmet ? GateUnmet : GateMet;
         Box(Out, Layer + 1, G, GateBox, Gt.Center - FVector2D(22, 12), FVector2D(44, 24), Fill(GateBox, A));
         Text(Out, Layer + 2, G, TEXT("任一"), TextFont(12 * .75f, true), WithAlpha(State == EEdge::Unmet ? TextSecondary : HUDGoldLight, A), Gt.Center, .5f, .5f);
-        if(Source.GateLabel) Text(Out, Layer + 2, G, Source.GateLabel(I), F11, WithAlpha(State == EEdge::Unmet ? TextTertiary : HUDGold, A), Gt.Center - FVector2D(0, 20), .5f, .5f);
+        if(!CachedGateLabels[I].IsEmpty()) Text(Out, Layer + 2, G, CachedGateLabels[I], F11, WithAlpha(State == EEdge::Unmet ? TextTertiary : HUDGold, A), Gt.Center - FVector2D(0, 20), .5f, .5f);
     }
     // Labels last on the link layer so lines never cover them.
     if(Source.EdgeLabel)
-        for(const FLink& L : Layout.Links)
+    {
+        FSlateFontInfo OutlineFont = F11; OutlineFont.OutlineSettings.OutlineSize = 3; OutlineFont.OutlineSettings.OutlineColor = Gray(16);
+        for(int32 I = 0; I < Layout.Links.Num(); ++I)
         {
-            if(!L.bHasLabel || !Layout.Entries[L.Entry].Gate.IsNone()) continue;
-            const FString S = Source.EdgeLabel(L.Entry); if(S.IsEmpty()) continue;
-            const FEntry& E = Layout.Entries[L.Entry]; const EEdge State = Source.Edge(L.Entry);
-            FSlateFontInfo Font = F11; Font.OutlineSettings.OutlineSize = 3; Font.OutlineSettings.OutlineColor = Gray(16);
-            Text(Out, Layer + 2, G, S, Font, WithAlpha(State == EEdge::Unmet ? TextTertiary : HUDGold, Muted(OnPath(E.From, E.To))), L.Label, .5f, .5f);
+            const FLink& L = Layout.Links[I];
+            if(!L.bHasLabel || !Layout.Entries[L.Entry].Gate.IsNone() || !PointVisible(L.Label, 48.f)) continue;
+            const FString& S = CachedEntryLabels[L.Entry]; if(S.IsEmpty()) continue;
+            const EEdge State = CachedEntries[L.Entry];
+            Text(Out, Layer + 2, G, S, OutlineFont, WithAlpha(State == EEdge::Unmet ? TextTertiary : HUDGold, Muted(CachedLinkOnPath[I])), L.Label, .5f, .5f);
         }
+    }
     // Focus route: halo + flowing dashes from the centre-side start to the selected card.
     if(bFocus)
     {
@@ -274,11 +431,13 @@ int32 SColdSteelSkillTreeCanvas::OnPaint(const FPaintArgs&, const FGeometry& Geo
             Dashed(Out, Layer + 4, G, P, Flow, 2.6f, 12, 7, -FlowTime * 18.f);
             if(bArrow) Arrow(Out, Layer + 4, G, P, Flow, 2.4f);
         };
-        for(const FLink& L : Layout.Links) { const FEntry& E = Layout.Entries[L.Entry]; if(OnPath(E.From, E.To)) Focus(L.FullPoints, L.bArrow); }
-        for(const FGate& Gt : Layout.Gates)
+        for(int32 I = 0; I < Layout.Links.Num(); ++I)
         {
-            bool bAny = false; for(int32 E : Gt.Inputs) bAny |= Source.Path.Contains(Layout.Entries[E].From);
-            if(bAny && Source.Path.Contains(Gt.To)) Focus(Gt.Output, true);
+            if(CachedLinkOnPath[I] && BoxVisible(CachedLinkBounds[I])) Focus(Layout.Links[I].FullPoints, Layout.Links[I].bArrow);
+        }
+        for(int32 I = 0; I < Layout.Gates.Num(); ++I)
+        {
+            if(CachedGateOnPath[I] && BoxVisible(CachedGateBounds[I])) Focus(Layout.Gates[I].Output, true);
         }
     }
     Layer += 5;
@@ -287,11 +446,13 @@ int32 SColdSteelSkillTreeCanvas::OnPaint(const FPaintArgs&, const FGeometry& Geo
     // Layers: +0 available glow, +1 card fill, +2 icon / glyph frame / bar track, +3 text / bar fill,
     // +4 frames, brackets and tabs (outline-only frames use a transparent tint), +5 tab text.
     const float Breath = .5f + .5f * FMath::Sin(FlowTime * 2.6f);
-    for(const FCard& Card : Layout.Cards)
+    for(int32 I = 0; I < Layout.Cards.Num(); ++I)
     {
-        const FCardView V = Source.Card(Card.Id);
-        const int32 S = int32(V.Status); const float A = V.bDim ? .2f : 1.f;
+        const FCard& Card = Layout.Cards[I];
         const FVector2D P = Card.Pos, Size(C.W, C.H);
+        if(!RectVisible(P - FVector2D(10.0, 24.0), P + Size + FVector2D(10.0, 10.0))) continue;
+        const FCardView& V = CachedCards[I];
+        const int32 S = int32(V.Status); const float A = V.bDim ? .2f : 1.f;
         if(V.Status == EStatus::Available && !V.bDim) Box(Out, Layer, G, Glow, P - FVector2D(3), Size + FVector2D(6), WithAlpha(Accent, .10f + .32f * Breath));
         else if(V.bStateGold && !V.bDim) Box(Out, Layer, G, Glow, P - FVector2D(3), Size + FVector2D(6), WithAlpha(HUDGoldLight, .10f + .30f * Breath));
         const FSlateBrush& Surface = V.bDim ? CardDim : CardBrush[S];

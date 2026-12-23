@@ -183,7 +183,7 @@ bool UColdSteelSharedInventorySubsystem::ContainerOperation(UColdSteelStatusMode
     if(!Success)return false;
     const auto PreviousItems=Container.Items;
     Container.Items.Reset();
-    for(auto Item:Working.Items)if(Item.Container==ViewKey){Item.Container=Key;Container.Items.Add(MoveTemp(Item));}
+    for(auto Item:Working.Items)if(Item.Container==ViewKey){Item.Container=Key;Item.bLocked=false;Container.Items.Add(MoveTemp(Item));}
     if(!Open&&Search&&!Search->ValidateChange(PC,PreviousItems,Container.Items,Reason))return false;
     const auto UpdatedItems=Container.Items;
     UColdSteelStatusModel::StripNetworkContainerView(Working);

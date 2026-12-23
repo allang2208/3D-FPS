@@ -1,4 +1,5 @@
 #include "ColdSteelSkillTreeScreen.h"
+#include "ColdSteelDataIconCache.h"
 #include "ColdSteelSkillPage.h"
 #include "ColdSteelQuickDrag.h"
 #include "ColdSteelQuickBarTypes.h"
@@ -46,13 +47,21 @@ TSharedRef<SWidget> UColdSteelSkillTreeScreen::RebuildWidget()
     SpecBadgeBrush = RoundedBrush(FLinearColor::White, 5.f, FLinearColor::Transparent, 0);
     SAssignNew(TreeCanvas, SColdSteelSkillTreeCanvas).OnCardClicked_Lambda([this](FName Id) { Select(Id); });
     SAssignNew(SpecCanvas, SColdSteelSkillTreeCanvas).bFitWidth(false).bPannable(false).OnCardClicked_Lambda([this](FName Id) { SelectSpecNode(Id); });
-    Relayout();
+    SpecCanvas->SetCanTick(false);
+    Relayout(false);
     if(!Notices) Notices = CreateWidget<UColdSteelProgressNotification>(GetOwningPlayer());
     if(StripSlots.IsEmpty() && HUD.IsValid())
         for(int32 I = ColdSteelQuickBar::ItemOffset; I < ColdSteelQuickBar::Count; ++I)   // number keys 1-0 only
         { auto* QuickSlot = CreateWidget<UColdSteelQuickSlot>(GetOwningPlayer()); QuickSlot->Configure(HUD.Get(), I); StripSlots.Add(QuickSlot); }
-    if(!DetailPage) { DetailPage = CreateWidget<UColdSteelSkillPage>(GetOwningPlayer()); if(DetailPage && HUD.IsValid()) DetailPage->SetHUD(HUD.Get()); }
-    if(!WheelConfig && HUD.IsValid()) { WheelConfig = CreateWidget<UColdSteelMagicWheel>(GetOwningPlayer()); WheelConfig->Configure(HUD.Get()); }
+    if(!DetailPage)
+    {
+        DetailPage = CreateWidget<UColdSteelSkillPage>(GetOwningPlayer());
+        if(DetailPage)
+        {
+            DetailPage->SetEmbeddedMode();
+            if(HUD.IsValid()) DetailPage->SetHUD(HUD.Get());
+        }
+    }
     WheelPanel.Reset();
     auto Main = SNew(SVerticalBox)
         + SVerticalBox::Slot().FillHeight(1)[SNew(SOverlay)
@@ -71,17 +80,18 @@ TSharedRef<SWidget> UColdSteelSkillTreeScreen::RebuildWidget()
 void UColdSteelSkillTreeScreen::NativeConstruct()
 { using namespace ColdSteelUI;
     Super::NativeConstruct();
-    if(Model) ChangedHandle = Model->OnChanged.AddUObject(this, &ThisClass::RefreshAll);
-    RefreshAll();
+    if(!bScreenOpen) SetScreenOpen(true);
 }
 void UColdSteelSkillTreeScreen::NativeDestruct()
 { using namespace ColdSteelUI;
-    if(Model) Model->OnChanged.Remove(ChangedHandle);
+    if(Model && ChangedHandle.IsValid()) { Model->OnChanged.Remove(ChangedHandle); ChangedHandle.Reset(); }
+    bScreenOpen = false;
     Super::NativeDestruct();
 }
 void UColdSteelSkillTreeScreen::NativeTick(const FGeometry& Geometry, float Delta)
 { using namespace ColdSteelUI;
     Super::NativeTick(Geometry, Delta);
+    if(!bScreenOpen) return;
     SpecPulseTime += Delta;
     // Text wrap widths and the embedded skill page are built for one column width; rebuild after a resize.
     if(DetailHost && !bWheelOpen && !FMath::IsNearlyEqual(DetailWidth(), BuiltDetailWidth, .5f)) ShowDetail();
@@ -132,6 +142,59 @@ FReply UColdSteelSkillTreeScreen::NativeOnKeyDown(const FGeometry& Geometry, con
     return Super::NativeOnKeyDown(Geometry, Event);
 }
 void UColdSteelSkillTreeScreen::SetHUD(UColdSteelHUDWidget* Owner) { using namespace ColdSteelUI; HUD = Owner; }
+void UColdSteelSkillTreeScreen::SetInitialSelection(FName Skill)
+{
+    if(!Skill.IsNone() && ColdSteelSkillTree::InTree(Skill)) Selected = Skill;
+}
+void UColdSteelSkillTreeScreen::SetScreenOpen(bool bOpen, FName InitialSkill)
+{
+    if(!bOpen)
+    {
+        bScreenOpen = false;
+        PendingDrag = NAME_None;
+        ActionError.Reset();
+        if(Model && ChangedHandle.IsValid()) { Model->OnChanged.Remove(ChangedHandle); ChangedHandle.Reset(); }
+        if(bWheelOpen)
+        {
+            bWheelOpen = false;
+            LastDetailSignature = 0;
+        }
+        if(WheelConfig) WheelConfig->SetActiveListening(false);
+        if(bSpec)
+        {
+            bSpec = false;
+            if(TreePage) TreePage->SetVisibility(EVisibility::Visible);
+            if(SpecPage) SpecPage->SetVisibility(EVisibility::Collapsed);
+            LastDetailSignature = 0;
+        }
+        if(TreeCanvas) TreeCanvas->SetCanTick(false);
+        if(SpecCanvas) SpecCanvas->SetCanTick(false);
+        if(Notices) Notices->SetVisibility(ESlateVisibility::Collapsed);
+        SetVisibility(ESlateVisibility::Collapsed);
+        return;
+    }
+
+    bScreenOpen = true;
+    SetVisibility(ESlateVisibility::Visible);
+    if(Notices) Notices->SetVisibility(ESlateVisibility::HitTestInvisible);
+    if(Model && !ChangedHandle.IsValid()) ChangedHandle = Model->OnChanged.AddUObject(this, &ThisClass::OnModelChanged);
+    if(TreeCanvas) TreeCanvas->SetCanTick(!bSpec);
+    if(SpecCanvas) SpecCanvas->SetCanTick(bSpec);
+
+    if(!InitialSkill.IsNone() && ColdSteelSkillTree::InTree(InitialSkill))
+    {
+        if(Selected != InitialSkill) ActionError.Reset();
+        Selected = InitialSkill;
+        if(TreeCanvas && !TreeCanvas->GetLayout().Card(InitialSkill)) { Group = NAME_None; Relayout(false); }
+        if(TreeCanvas) TreeCanvas->Reveal(InitialSkill);
+        RefreshAll(true);
+    }
+    else
+    {
+        if(TreeCanvas && !Selected.IsNone()) TreeCanvas->Reveal(Selected);
+        RefreshAll(false);
+    }
+}
 void UColdSteelSkillTreeScreen::Close() { using namespace ColdSteelUI; if(auto* Owner = HUD.Get()) Owner->CloseSkillTree(); else RemoveFromParent(); }
 
 void UColdSteelSkillTreeScreen::Select(FName Skill)
@@ -139,24 +202,118 @@ void UColdSteelSkillTreeScreen::Select(FName Skill)
     if(!ColdSteelSkillTree::InTree(Skill)) return;
     if(Selected != Skill) ActionError.Reset();
     Selected = Skill;
-    if(TreeCanvas && !TreeCanvas->GetLayout().Card(Skill)) { Group = NAME_None; Relayout(); }
+    if(TreeCanvas && !TreeCanvas->GetLayout().Card(Skill)) { Group = NAME_None; Relayout(false); }
     if(TreeCanvas) TreeCanvas->Reveal(Skill);
-    RefreshAll();
+    RefreshAll(true);
 }
-void UColdSteelSkillTreeScreen::Relayout()
+void UColdSteelSkillTreeScreen::Relayout(bool bRefresh)
 { using namespace ColdSteelUI;
     if(!TreeCanvas) return;
     ColdSteelSkillTreeLayout::FConfig Config;
     TreeCanvas->SetLayout(ColdSteelSkillTreeLayout::Build(TreeRows(), Config));
-    RefreshAll();
+    LastTreeSignature = 0;
+    if(bRefresh) RefreshAll(true);
 }
-void UColdSteelSkillTreeScreen::RefreshAll()
+void UColdSteelSkillTreeScreen::OnModelChanged()
+{
+    if(!bScreenOpen) return;
+    RefreshAll(false);
+}
+void UColdSteelSkillTreeScreen::UpdateHeaderSummary()
+{
+    int32 CombatLearned = 0, CombatTotal = 0, LifeLearned = 0, LifeTotal = 0, Ready = 0;
+    if(Model) for(const auto& N : ColdSteelSkillTree::Get().Nodes)
+    {
+        const bool bLife = (N.Kind == TEXT("life"));
+        if(bLife) { ++LifeTotal; if(Model->IsSkillLearned(N.Id)) ++LifeLearned; else if(Model->CanLearnSkill(N.Id)) ++Ready; }
+        else { ++CombatTotal; if(Model->IsSkillLearned(N.Id)) ++CombatLearned; else if(Model->CanLearnSkill(N.Id)) ++Ready; }
+    }
+    HeaderSummaryText = FText::FromString(Ready > 0
+        ? FString::Printf(TEXT("角色等级 %d　·　战斗 %d / %d　·　生活 %d / %d　·　可习得 %d"), Model ? Model->ProfileView().Level : 1, CombatLearned, CombatTotal, LifeLearned, LifeTotal, Ready)
+        : FString::Printf(TEXT("角色等级 %d　·　战斗 %d / %d　·　生活 %d / %d"), Model ? Model->ProfileView().Level : 1, CombatLearned, CombatTotal, LifeLearned, LifeTotal));
+}
+uint64 UColdSteelSkillTreeScreen::ComputeTreeSignature() const
+{
+    uint64 H = 14695981039346656037ull;
+    auto Mix = [&H](uint64 V) { H ^= V; H *= 1099511628211ull; };
+    Mix(GetTypeHash(Group));
+    Mix(GetTypeHash(Selected));
+    Mix(GetTypeHash(Query));
+    Mix(bSpec ? 1ull : 0ull);
+    Mix(GetTypeHash(SpecSkill));
+    Mix(GetTypeHash(SpecNode));
+    if(Model)
+    {
+        const auto& P = Model->ProfileView();
+        Mix(uint64(P.Level));
+        Mix(uint64(P.LearnedSkills.Num()));
+        for(const FName& Id : P.LearnedSkills) Mix(GetTypeHash(Id));
+        Mix(uint64(P.Skills.Num()));
+        for(const auto& Pair : P.Skills)
+        {
+            Mix(GetTypeHash(Pair.Key));
+            Mix(uint64(Pair.Value.Level));
+            Mix(uint64(Pair.Value.Experience));
+        }
+        Mix(uint64(P.SkillSpecs.Num()));
+        for(const auto& SpecPair : P.SkillSpecs)
+        {
+            Mix(GetTypeHash(SpecPair.Key));
+            for(const auto& NodePair : SpecPair.Value.Ranks)
+            {
+                Mix(GetTypeHash(NodePair.Key));
+                Mix(uint64(NodePair.Value));
+            }
+        }
+    }
+    return H ? H : 1ull;
+}
+uint64 UColdSteelSkillTreeScreen::ComputeDetailSignature() const
+{
+    uint64 H = ComputeTreeSignature();
+    auto Mix = [&H](uint64 V) { H ^= V; H *= 1099511628211ull; };
+    Mix(uint64(FMath::RoundToInt(DetailWidth())));
+    Mix(GetTypeHash(ActionError));
+    Mix(bWheelOpen ? 1ull : 0ull);
+    if(Model)
+    {
+        const auto& P = Model->ProfileView();
+        Mix(uint64(P.Points));
+        Mix(uint64(P.ActiveWeaponSlot));
+        Mix(uint64(P.Attributes.Num()));
+        for(const auto& Attr : P.Attributes)
+        {
+            Mix(GetTypeHash(Attr.Key));
+            Mix(uint64(Attr.Value));
+        }
+        Mix(uint64(FMath::RoundToInt(Model->Derived(TEXT("atk")) * 10.f)));
+        Mix(uint64(FMath::RoundToInt(Model->Derived(TEXT("matk")) * 10.f)));
+        Mix(uint64(FMath::RoundToInt(Model->Derived(TEXT("crit")) * 100.f)));
+        Mix(uint64(FMath::RoundToInt(Model->Derived(TEXT("cdr")) * 100.f)));
+    }
+    return H ? H : 1ull;
+}
+void UColdSteelSkillTreeScreen::RefreshAll(bool bForce)
 { using namespace ColdSteelUI;
-    if(TreeCanvas) TreeCanvas->SetSource(TreeSource());
-    if(SpecCanvas && bSpec) SpecCanvas->SetSource(SpecSource());
-    if(SpecPreview && bSpec) SpecPreview->SetContent(BuildSpecPreview());
+    const uint64 TreeSig = ComputeTreeSignature();
+    const uint64 DetailSig = ComputeDetailSignature();
+    const bool bTreeDirty = bForce || TreeSig != LastTreeSignature;
+    const bool bDetailDirty = bForce || DetailSig != LastDetailSignature;
+
+    if(bTreeDirty)
+    {
+        LastTreeSignature = TreeSig;
+        UpdateHeaderSummary();
+        if(TreeCanvas) TreeCanvas->SetSource(TreeSource());
+        if(SpecCanvas && bSpec) SpecCanvas->SetSource(SpecSource());
+        if(SpecPreview && bSpec) SpecPreview->SetContent(BuildSpecPreview());
+    }
     // The wheel panel is built once; its UMG wheel repaints itself from the model.
-    if(DetailHost && !bWheelOpen) ShowDetail();
+    if(DetailHost && !bWheelOpen && bDetailDirty)
+    {
+        LastDetailSignature = DetailSig;
+        ShowDetail();
+    }
     for(const auto& QuickSlot : StripSlots) if(QuickSlot) QuickSlot->Refresh();
 }
 void UColdSteelSkillTreeScreen::OpenSpec(FName Skill)
@@ -169,27 +326,27 @@ void UColdSteelSkillTreeScreen::OpenSpec(FName Skill)
     SpecCanvas->SetLayout(Layout);
     if(TreePage) TreePage->SetVisibility(EVisibility::Collapsed);
     if(SpecPage) SpecPage->SetVisibility(EVisibility::Visible);
-    RefreshAll();
+    if(TreeCanvas) TreeCanvas->SetCanTick(false);
+    if(SpecCanvas) SpecCanvas->SetCanTick(bScreenOpen);
+    RefreshAll(true);
 }
 void UColdSteelSkillTreeScreen::CloseSpec()
 { using namespace ColdSteelUI;
     bSpec = false; ActionError.Reset();
     if(TreePage) TreePage->SetVisibility(EVisibility::Visible);
     if(SpecPage) SpecPage->SetVisibility(EVisibility::Collapsed);
-    RefreshAll();
+    if(TreeCanvas) TreeCanvas->SetCanTick(bScreenOpen);
+    if(SpecCanvas) SpecCanvas->SetCanTick(false);
+    RefreshAll(true);
 }
-void UColdSteelSkillTreeScreen::SelectSpecNode(FName Node) { using namespace ColdSteelUI; if(SpecNode != Node) ActionError.Reset(); SpecNode = Node; RefreshAll(); }
+void UColdSteelSkillTreeScreen::SelectSpecNode(FName Node) { using namespace ColdSteelUI; if(SpecNode != Node) ActionError.Reset(); SpecNode = Node; RefreshAll(true); }
 
 const FSlateBrush* UColdSteelSkillTreeScreen::Icon(const FString& Path)
 { using namespace ColdSteelUI;
     if(Path.IsEmpty()) return nullptr;
-    if(const TSharedPtr<FSlateBrush>* Found = IconBrushes.Find(Path)) return Found->Get();
-    UTexture2D* Texture = FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir() / TEXT("ColdSteelData") / Path);
-    TSharedPtr<FSlateBrush> Brush = MakeShared<FSlateBrush>();
-    if(Texture) { IconTextures.Add(Path, Texture); Brush->SetResourceObject(Texture); Brush->DrawAs = ESlateBrushDrawType::Image; Brush->ImageSize = FVector2D(64); }
-    else Brush->DrawAs = ESlateBrushDrawType::NoDrawType;
-    IconBrushes.Add(Path, Brush);
-    return Brush.Get();
+    if(auto* Cache = GetGameInstance() ? GetGameInstance()->GetSubsystem<UColdSteelDataIconCache>() : nullptr)
+        return Cache->GetBrush(Path, FVector2D(64.0, 64.0));
+    return nullptr;
 }
 
 TSharedRef<SWidget> UColdSteelSkillTreeScreen::BuildHeader()
@@ -203,20 +360,8 @@ TSharedRef<SWidget> UColdSteelSkillTreeScreen::BuildHeader()
     ColdSteelTreePanel::FHeader Header;
     Header.Title = TEXT("技能"); Header.SearchHint = TEXT("搜索技能"); Header.CloseKey = TEXT("Esc / T");
     Header.Breadcrumb = TAttribute<FText>::CreateLambda([this] { return FText::FromString(bSpec ? TEXT("技能树  /  ") + SkillName(SpecSkill) + TEXT("专精") : TEXT("技能树")); });
-    Header.Summary = TAttribute<FText>::CreateLambda([this]
-    {
-        int32 CombatLearned = 0, CombatTotal = 0, LifeLearned = 0, LifeTotal = 0, Ready = 0;
-        if(Model) for(const auto& N : ColdSteelSkillTree::Get().Nodes)
-        {
-            const bool bLife = (N.Kind == TEXT("life"));
-            if(bLife) { ++LifeTotal; if(Model->IsSkillLearned(N.Id)) ++LifeLearned; else if(Model->CanLearnSkill(N.Id)) ++Ready; }
-            else { ++CombatTotal; if(Model->IsSkillLearned(N.Id)) ++CombatLearned; else if(Model->CanLearnSkill(N.Id)) ++Ready; }
-        }
-        return FText::FromString(Ready > 0
-            ? FString::Printf(TEXT("角色等级 %d　·　战斗 %d / %d　·　生活 %d / %d　·　可习得 %d"), Model ? Model->ProfileView().Level : 1, CombatLearned, CombatTotal, LifeLearned, LifeTotal, Ready)
-            : FString::Printf(TEXT("角色等级 %d　·　战斗 %d / %d　·　生活 %d / %d"), Model ? Model->ProfileView().Level : 1, CombatLearned, CombatTotal, LifeLearned, LifeTotal));
-    });
-    Header.OnSearch = [this](const FText& T) { Query = T.ToString().TrimStartAndEnd(); RefreshAll(); };
+    Header.Summary = TAttribute<FText>::CreateLambda([this] { return HeaderSummaryText; });
+    Header.OnSearch = [this](const FText& T) { Query = T.ToString().TrimStartAndEnd(); RefreshAll(true); };
     Header.OnClose = [this] { Close(); };
     auto Wheel = SNew(SButton).ButtonStyle(&TreeStyle.Muted).ContentPadding(FMargin(12, 0)).OnClicked_Lambda([this] { ToggleWheel(!bWheelOpen); return FReply::Handled(); })
         [SNew(SBox).HeightOverride(ActionHeight).VAlign(VAlign_Center)[SNew(STextBlock).Text(FText::FromString(TEXT("魔法轮盘")))
@@ -344,10 +489,21 @@ void UColdSteelSkillTreeScreen::ToggleWheel(bool bOpen)
     if(!DetailHost) return;
     if(bOpen)
     {
+        if(!WheelConfig && HUD.IsValid())
+        {
+            WheelConfig = CreateWidget<UColdSteelMagicWheel>(GetOwningPlayer());
+            if(WheelConfig) WheelConfig->Configure(HUD.Get());
+        }
+        if(WheelConfig) WheelConfig->SetActiveListening(true);
         if(!WheelPanel) WheelPanel = BuildWheelPanel();
         DetailHost->SetContent(WheelPanel.ToSharedRef());
     }
-    else ShowDetail();
+    else
+    {
+        if(WheelConfig) WheelConfig->SetActiveListening(false);
+        LastDetailSignature = 0;
+        ShowDetail();
+    }
 }
 
 // Learned active cards drag to the quickbar strip or the wheel through the HUD's quick drag (same

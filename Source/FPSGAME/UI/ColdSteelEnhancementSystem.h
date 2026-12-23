@@ -29,14 +29,15 @@ public:
     bool Supports(const FColdSteelItem&) const;
     static void PreserveAuthoritative(TArray<FColdSteelItem>& Incoming,const TArray<FColdSteelItem>& Authority);
     bool CanEnchant(const FColdSteelItem&,const FColdSteelEnchantOption&) const;
+    bool CanEverEnchant(const FColdSteelItem&) const;
     int32 MaxLevel(const FColdSteelItem&) const;
-    FColdSteelEnhanceQuote Quote(const FString& ItemId,const FString& ScrollId=TEXT("")) const;
+    FColdSteelEnhanceQuote Quote(const FString& ItemId,const FString& ScrollId=TEXT(""),const AActor* Station=nullptr) const;
     const FColdSteelItem* BenchItem() const;
     bool Transfer(const FString& ItemId,FString& Message);
     bool TransferAuthority(const FString& ItemId,const FString& ExpectedBenchId,FString& Message);
     bool Apply(const FColdSteelEnhanceQuote& Quote,FString& Message);
     /** Called only inside the validated workstation authority transaction. */
-    bool ApplyAuthority(const FColdSteelEnhanceQuote& Quote,FString& Message);
+    bool ApplyAuthority(const FColdSteelEnhanceQuote& Quote,FString& Message,const AActor* Station=nullptr);
     FColdSteelEnhancementNetworkResult OnNetworkResult;
     bool Pending() const;
     void NetworkFinished(bool Success,const FString& Message);
@@ -53,12 +54,16 @@ public:
     const TArray<FColdSteelEnchantOption>& Scrolls()const{return Options;}
     const FColdSteelEnchantOption* Scroll(const FString&)const;
     int64 BackpackScrollCount(const FString& Definition)const;
+    bool CanUseWarehouseScrolls(const AActor* Station=nullptr)const;
+    int64 ScrollCount(const FString& Definition,const AActor* Station=nullptr)const;
+    /** 强化到目标等级 TargetLevel 所需的强化石数量：stoneBase + stonePerLevel * TargetLevel（默认 2 + 2n）。 */
+    int64 StoneCostForLevel(int32 TargetLevel) const;
     double IncreasePerLevel()const{return Increase;}
 private:
     TSharedPtr<FJsonObject> WeaponFormulas;
     TArray<FColdSteelEnchantOption> Options;
     int32 WeaponMax=15,ArmorMax=10;
-    int64 BaseSouls=100,Stones=1;
+    int64 BaseSouls=100,Stones=1,StoneBase=2,StonePerLevel=2;
     double Growth=1.5,Increase=.05;
     bool Ready=false;
     bool bNetworkPending=false,bLastNetworkSuccess=false;

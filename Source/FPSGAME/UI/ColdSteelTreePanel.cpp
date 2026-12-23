@@ -59,19 +59,20 @@ TSharedRef<SWidget> Section(const FString& Title, const FString& Count, TSharedR
 TSharedRef<SWidget> Frame(UUserWidget* Owner, const FStyle& Style, TSharedRef<SWidget> Header, TSharedRef<SWidget> Main, TSharedRef<SWidget> Detail)
 {
     const TWeakObjectPtr<UUserWidget> WeakOwner(Owner);
+    // 2026-12-23: GlassTint is 97.3% opaque over an 84% dark scrim, so a full-screen Radius=21 SBackgroundBlur
+    // paid heavy post-process GPU cost every frame for <0.6% visible bleed. Use crisp dark glass directly.
     return SNew(SDPIScaler).DPIScale_Lambda([WeakOwner] { return 1.f / FMath::Max(.1f, PixelScale(WeakOwner.Get())); })
     [SNew(SOverlay)
-        + SOverlay::Slot()[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Gray(8, 200))]
+        + SOverlay::Slot()[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Gray(8, 215))]
         + SOverlay::Slot().Padding(12)
-        [SNew(SBackgroundBlur).BlurStrength(GlassBlurStrength).BlurRadius(GlassBlurRadius).CornerRadius(FVector4(PanelRadius)).LowQualityFallbackBrush(&Style.FallbackBrush)
-            [SNew(SBorder).BorderImage(&Style.GlassBrush).Padding(0)
-                [SNew(SVerticalBox)
-                    + SVerticalBox::Slot().AutoHeight()[Header]
-                    + SVerticalBox::Slot().FillHeight(1)[SNew(SHorizontalBox)
-                        + SHorizontalBox::Slot().FillWidth(1)[Main]
-                        + SHorizontalBox::Slot().AutoWidth()
-                        [SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Gray(22, 250)).Padding(FMargin(1, 0, 0, 0))
-                            [SNew(SBox).WidthOverride_Lambda([WeakOwner] { return FOptionalSize(DetailWidth(WeakOwner.Get())); })[Detail]]]]]]]];
+        [SNew(SBorder).BorderImage(&Style.GlassBrush).Padding(0)
+            [SNew(SVerticalBox)
+                + SVerticalBox::Slot().AutoHeight()[Header]
+                + SVerticalBox::Slot().FillHeight(1)[SNew(SHorizontalBox)
+                    + SHorizontalBox::Slot().FillWidth(1)[Main]
+                    + SHorizontalBox::Slot().AutoWidth()
+                    [SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Gray(22, 250)).Padding(FMargin(1, 0, 0, 0))
+                        [SNew(SBox).WidthOverride_Lambda([WeakOwner] { return FOptionalSize(DetailWidth(WeakOwner.Get())); })[Detail]]]]]]];
 }
 TSharedRef<SWidget> Tabs(const FStyle& Style, const TArray<FTab>& Items, TAttribute<FName> Selected, TAttribute<bool> ShowLine, TFunction<void(FName)> OnSelect)
 {

@@ -43,8 +43,8 @@ public:
 
     void Construct(const FArguments& Args);
     void SetLayout(ColdSteelSkillTreeLayout::FResult InLayout);
-    void SetSource(FSource InSource) { Source = MoveTemp(InSource); Invalidate(EInvalidateWidgetReason::Paint); }
-    void Refresh() { Invalidate(EInvalidateWidgetReason::Paint); }
+    void SetSource(FSource InSource) { Source = MoveTemp(InSource); RebuildSnapshot(); Invalidate(EInvalidateWidgetReason::Paint); }
+    void Refresh() { RebuildSnapshot(); Invalidate(EInvalidateWidgetReason::Paint); }
     void Reveal(FName Id);
     void ZoomBy(float Factor);
     void Fit();
@@ -67,12 +67,30 @@ private:
     FSource Source;
     FOnCard OnCardClicked;
     bool bFitWidth = true, bPannable = true, bFitted = false, bPressed = false, bPanning = false;
-    float Zoom = 1.f, FlowTime = 0.f;
+    bool bHasAnimatedFlow = false, bHasAnimatedGlow = false;
+    float Zoom = 1.f, FlowTime = 0.f, AnimInvalidateAccum = 0.f;
     FVector2D Offset = FVector2D::ZeroVector, ViewSize = FVector2D::ZeroVector, PressAt = FVector2D::ZeroVector, PressOffset = FVector2D::ZeroVector;
     FName Hovered, PendingReveal;
+    // Cached per-SetSource/SetLayout snapshot so OnPaint performs zero gameplay/string queries per frame.
+    TArray<FCardView> CachedCards;
+    TArray<EEdge> CachedEntries;
+    TArray<FString> CachedEntryLabels;
+    TArray<EEdge> CachedGates;
+    TArray<FString> CachedGateLabels;
+    TArray<bool> CachedGateOnPath;
+    TArray<FBox2D> CachedGateBounds;
+    TArray<FString> CachedBandNotes;
+    TArray<EEdge> CachedBusEdges;
+    TArray<bool> CachedBusOnPath;
+    TArray<FBox2D> CachedBusBounds;
+    TArray<bool> CachedLinkOnPath;
+    TArray<FBox2D> CachedLinkBounds;
+    TArray<EEdge> CachedJunctionEdges;
+    TArray<bool> CachedJunctionOnPath;
     // MakeBox uses the tint as the rounded-box FILL and the brush outline colour as-is (DrawElementTypes.cpp),
     // so fills are drawn with Fill(Brush) and every outline colour has its own outline-only brush.
     FSlateBrush CardBrush[4], CardDim, Glow, SelectFrame, PathFrame, HoverFrame, TabBrush, GateUnmet, GateMet, BadgeBrush, GlyphFrame, BarTrack, BarFill;
+    void RebuildSnapshot();
     void Clamp();
     FName HitCard(const FGeometry& Geometry, const FVector2D& Screen) const;
     FVector2D ToContent(const FGeometry& Geometry, const FVector2D& Screen) const;

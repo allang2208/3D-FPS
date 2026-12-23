@@ -11,12 +11,14 @@ TConstArrayView<const FField*> FieldList()
         &Ammo, &Rounds, &Reload, &EmptyReload,
         &DrawTime, &NockTime, &BowChargeStamina, &RhythmWindow,
         &AttackDistance, &BlockStaminaCost, &BlockReduction, &SlashReach,
-        &EquipmentMagicAttack, &ManaCost, &CastSpeed,
+        &EquipmentMagicAttack, &ManaCost, &CastSpeed, &FocusCastSpeed, &FocusManaCost, &FocusMoveSpeed, &FocusInterruptPenalty,
         &Defense, &MagicDefense, &ShieldBlockReduction, &ShieldBlockStamina, &ShieldParrySeconds, &ShieldGuardMoveSpeed, &ShieldGuardStamina, &ShieldParryWindow, &ShieldGuardRaiseSpeed, &ShieldParryStunSeconds,
         &BasePhysical, &AddedPhysical, &AddedMagic, &AmmoAdjustedDamage, &Rate, &BurstRate, &ProjectileSpeed, &CriticalBonus, &AmmoEffect,
         &RecoilIndex, &Stability, &FirstJump, &FollowJump, &ADSFirst, &ADSLimit, &HipSpreadMultiplier, &Recovery, &PelletSpreadMultiplier, &SpreadGrowth, &MobileRecoil,
         &EnhancementLimit, &BasePhysicalDefense, &BaseMagicDefense, &DefenseGrowth, &MagicDefenseGrowth,
         &AttackFormula, &EnhancedAttackFormula, &MagicAttackFormula, &EnhancedMagicFormula, &PhysicalDefenseFormula, &MagicDefenseFormula,
+        &ThrowDamage, &ThrowBurstDamage, &ThrowBurnDps, &ThrowFullBurn, &ThrowRadius, &ThrowFuse, &ThrowDuration, &ThrowKnockback, &ThrowToughness, &ThrowStun, &ThrowHumanoidStun,
+        &ThrowFormula, &ThrowFormulaSecondary, &ThrowFormulaTertiary,
         &Damage, &AttackInterval, &BurstInterval, &Capacity, &Fuel, &ItemType, &WeaponType, &EquipSlot, &Affix, &Special,
     };
     return MakeArrayView(Items);
@@ -85,16 +87,20 @@ int32 ComparisonRank(EKind Kind,FName Id)
         TEXT("shield_opt:firearm_recoil"),TEXT("shield_opt:firearm_stability"),TEXT("shield_opt:firearm_reload")
     };
     static const FName Tool[]={TEXT("harvest_damage"),TEXT("harvest_yield"),TEXT("harvest_reach"),TEXT("bonus_harvest"),TEXT("melee_stamina"),Fields::Damage.Id};
+    static const FName Throwable[]={Fields::ThrowDamage.Id,Fields::ThrowBurstDamage.Id,Fields::ThrowBurnDps.Id,Fields::ThrowFullBurn.Id,Fields::ThrowStun.Id,Fields::ThrowHumanoidStun.Id,Fields::ThrowRadius.Id,Fields::ThrowFuse.Id,Fields::ThrowDuration.Id,Fields::ThrowToughness.Id,Fields::ThrowKnockback.Id};
     TConstArrayView<FName> Order;
     switch(Kind)
     {
         case EKind::Firearm:Order=Gun;break;
         case EKind::Bow:Order=Bow;break;
         case EKind::Melee:Order=Melee;break;
-        case EKind::Magic:Order=Magic;break;
+        case EKind::Magic:
+        case EKind::Staff:
+        case EKind::Spellbook:Order=Magic;break;
         case EKind::Armor:Order=Armor;break;
         case EKind::Shield:Order=Shield;break;
         case EKind::Tool:Order=Tool;break;
+        case EKind::Throwable:Order=Throwable;break;
         default:break;
     }
     const int32 Index=Order.IndexOfByKey(Id);

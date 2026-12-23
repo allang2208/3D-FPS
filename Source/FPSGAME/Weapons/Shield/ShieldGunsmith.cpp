@@ -1,4 +1,5 @@
 #include "../GunsmithSystem.h"
+#include "../GunsmithOptionText.h"
 #include "ModularShieldVisual.h"
 #include "../../UI/ColdSteelStatusModel.h"
 #include "Engine/GameInstance.h"
@@ -9,7 +10,7 @@
 /**
  * 副手盾牌改造目录（Content/ColdSteelData/shield-gunsmith.json）。
  *
- * 在铁匠改造台进行改装，
+ * 在铁匠改造台（EGunsmithWorkbenchMode::Blacksmith）进行改装，
  * 当前小圆盾开放四个独立拆模槽位：盾芯（boss）、盾牌包边（rim）、绑带护手（grip_strap）、木面材质（wood_material）。
  * 存档与联机复用统一的 gunsmith_parts / gunsmith_unlocked 结构。
  */
@@ -122,6 +123,7 @@ void UGunsmithSystem::LoadShieldCatalog()
                     (*Stats)->TryGetBoolField(TEXT("notched_rim_ads_cradle"), Part.Shield.bNotchedRim);
                 }
 
+                ColdSteelGunsmithText::NormalizeOption(Part, ColdSteelGunsmithText::EOptionDomain::Shield);
                 FactoryOptions.FindChecked(Key).Add(MoveTemp(Part));
             }
         }

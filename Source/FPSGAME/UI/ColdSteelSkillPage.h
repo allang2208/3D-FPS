@@ -20,6 +20,7 @@ public:
     void SetHUD(class UColdSteelHUDWidget* Owner);
     void SetLayoutWidth(float Pixels);
     /** Skill tree right column (2026-11-17): one skill's detail without list, back button or header row. */
+    void SetEmbeddedMode() { bEmbedded = true; bDetail = true; }
     void ShowEmbeddedDetail(FName Id,float Width);
 protected:
     virtual TSharedRef<SWidget> RebuildWidget() override;

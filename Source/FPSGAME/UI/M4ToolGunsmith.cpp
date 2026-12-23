@@ -40,12 +40,12 @@ void UM4GunsmithWidget::AppendToolOverview(const FColdSteelItem& Item)
             Same?TEXT("—"):FString::Printf(TEXT("%+.*f%s"),Digits,Delta,Unit),Same?0:((Delta>0)!=Lower?1:-1)});
     };
     Overview.Add({TEXT("采集"),TEXT(""),TEXT(""),TEXT(""),0});
-    Row(TEXT("采集产出倍率"),Before.HarvestYield,After.HarvestYield,2,TEXT("×"));
-    Row(TEXT("采集伤害"),ProductionTreeHealth::StrikeDamage(Before),
+    Row(ColdSteelWeaponText::HarvestYieldMultiplier,Before.HarvestYield,After.HarvestYield,2,TEXT("×"));
+    Row(ColdSteelWeaponText::HarvestDamage,ProductionTreeHealth::StrikeDamage(Before),
         ProductionTreeHealth::StrikeDamage(After),1,TEXT(" / 挥"));
-    Row(TEXT("采集距离"),Before.HarvestReachCM/100,After.HarvestReachCM/100,2,TEXT(" m"));
-    Row(TEXT("命中宽容半径"),Before.HarvestRadiusCM,After.HarvestRadiusCM,0,TEXT(" cm"));
-    Row(TEXT("额外产出几率"),Before.BonusHarvestChance*100,After.BonusHarvestChance*100,0,TEXT(" %"));
+    Row(ColdSteelWeaponText::HarvestDistance,Before.HarvestReachCM/100,After.HarvestReachCM/100,2,TEXT(" m"));
+    Row(ColdSteelWeaponText::HarvestRadius,Before.HarvestRadiusCM,After.HarvestRadiusCM,0,TEXT(" cm"));
+    Row(ColdSteelWeaponText::BonusHarvestChance,Before.BonusHarvestChance*100,After.BonusHarvestChance*100,0,TEXT("%"));
     // 每次挥动只扣一次体力，采集与自卫共用，因此只列一行。
     Row(ColdSteelWeaponText::StaminaCost,Before.StaminaCost,After.StaminaCost,2,TEXT(""),true);
     Overview.Add({TEXT("战斗"),TEXT(""),TEXT(""),TEXT(""),0});
@@ -53,8 +53,8 @@ void UM4GunsmithWidget::AppendToolOverview(const FColdSteelItem& Item)
     Row(ColdSteelWeaponText::BasePhysical,Before.Damage.BasePhysical,After.Damage.BasePhysical,2,TEXT(""));
     Row(ColdSteelWeaponText::AddedPhysical,Before.Damage.AddedPhysical,After.Damage.AddedPhysical,2,TEXT(""));
     Row(ColdSteelWeaponText::AddedMagic,Before.Damage.AddedMagic,After.Damage.AddedMagic,2,TEXT(""));
-    Row(TEXT("暴击率"),Before.CriticalChanceAdd,After.CriticalChanceAdd,0,TEXT(" %"));
-    Row(TEXT("韧性伤害倍率"),Before.ToughnessDamage,After.ToughnessDamage,2,TEXT("×"));
+    Row(ColdSteelWeaponText::CriticalChance,Before.CriticalChanceAdd,After.CriticalChanceAdd,0,TEXT("%"));
+    Row(ColdSteelWeaponText::ToughnessMultiplier,Before.ToughnessDamage,After.ToughnessDamage,2,TEXT("×"));
     Row(ColdSteelWeaponText::AttackInterval,Before.SwingSeconds*1000,After.SwingSeconds*1000,0,TEXT(" ms"),true);
     Row(TEXT("接触时刻"),Before.ContactSeconds,After.ContactSeconds,2,TEXT(" s"),true);
     Row(ColdSteelWeaponText::AttackDistance,Before.CombatReachCM/100,After.CombatReachCM/100,2,TEXT(" m"));

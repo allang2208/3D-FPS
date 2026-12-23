@@ -1,4 +1,5 @@
 #include "GunsmithSystem.h"
+#include "GunsmithOptionText.h"
 #include "M16WeaponAssets.h"
 #include "HK416SilentHunter.h"
 #include "HK416HeavyHydraulic.h"
@@ -232,6 +233,7 @@ void UGunsmithSystem::Initialize(FSubsystemCollectionBase& Collection)
                 for(const auto& E:P->GetArrayField(TEXT("effects")))A.Effects.Emplace(E->AsObject()->GetStringField(TEXT("text")),Num(E->AsObject(),TEXT("benefit")));
                 P->TryGetStringField(TEXT("appearance"),A.Appearance);
                 A.ReadSpecialEffects(P);
+                ColdSteelGunsmithText::NormalizeOption(A,ColdSteelGunsmithText::EOptionDomain::Firearm);
                 const auto T=P->GetObjectField(TEXT("stats"));A.ADS=Num(T,TEXT("ads_percent"));A.Recoil=Num(T,TEXT("recoil_mult"),1);A.Shake=Num(T,TEXT("shake_mult"),1);A.Stability=Num(T,TEXT("stability_mult"),1);
                 A.EquipSpeedBonus=Num(T,TEXT("equip_speed_bonus"));
                 A.FirearmShotDamageMultiplier=Num(T,TEXT("shot_damage_mult"),1.);

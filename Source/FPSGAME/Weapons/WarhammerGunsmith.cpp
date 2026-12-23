@@ -1,4 +1,5 @@
 #include "GunsmithSystem.h"
+#include "GunsmithOptionText.h"
 #include "M249WeaponAssets.h"
 #include "FrostSwordRunes.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -106,7 +107,7 @@ void UGunsmithSystem::LoadWarhammerCatalog()
             if(Key==TEXT("blade_material"))
             {
                 Part.Description=Part.Description.Replace(TEXT("刃面"),TEXT("锤面")).Replace(TEXT("剑面"),TEXT("锤面")).Replace(TEXT("刃口"),TEXT("锤缘"));
-                Part.Appearance=Part.Description;
+                if(Part.Appearance.IsEmpty())Part.Appearance=Part.Description;
             }
             Part.ReadSpecialEffects(Data);
             const TArray<TSharedPtr<FJsonValue>>* Effects=nullptr;
@@ -158,9 +159,11 @@ void UGunsmithSystem::LoadWarhammerCatalog()
                         .Replace(TEXT("沿刃面"),TEXT("沿锤面"));
                 };
                 Part.Description=Adapt(Part.Description);
+                Part.Appearance=Adapt(Part.Appearance);
                 for(auto& Effect:Part.Effects)Effect.Key=Adapt(Effect.Key);
                 for(auto& Effect:Part.SpecialEffects)Effect=Adapt(Effect);
             }
+            ColdSteelGunsmithText::NormalizeOption(Part,ColdSteelGunsmithText::EOptionDomain::Melee);
             Weapon.Options.FindChecked(Key).Add(MoveTemp(Part));
         }
     }

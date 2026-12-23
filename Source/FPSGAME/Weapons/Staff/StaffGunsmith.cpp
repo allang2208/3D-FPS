@@ -1,4 +1,5 @@
 #include "../GunsmithSystem.h"
+#include "../GunsmithOptionText.h"
 #include "StaffCatalog.h"
 #include "../../UI/ColdSteelStaffModificationUI.h"
 #include "../../UI/ColdSteelStatusModel.h"
@@ -15,8 +16,10 @@ void AppendStaffOptionEffects(FGunsmithOption& Opt, const TSharedPtr<FJsonObject
         if (!EffectsObj->TryGetNumberField(Field.Key, Raw) || FMath::IsNearlyZero(Raw, 1e-6)) continue;
         const double Val = Raw * Field.Scale;
         const int32 Benefit = ((Val > 0.0) != Field.bLowerBetter) ? 1 : -1;
-        Opt.Effects.Emplace(FString::Printf(TEXT("%s %+.*f%s"), Field.Label, Field.Digits, Val, Field.Unit), Benefit);
+        const TCHAR* Sign = Val > 0.0 ? TEXT("+") : TEXT("-");
+        Opt.Effects.Emplace(FString::Printf(TEXT("%s %s%s%s"), Field.Label, Sign, *ColdSteelGunsmithText::FormatCompactNumber(FMath::Abs(Val), Field.Digits), Field.Unit), Benefit);
     }
+    ColdSteelGunsmithText::NormalizeOption(Opt, ColdSteelGunsmithText::EOptionDomain::Staff);
 }
 }
 

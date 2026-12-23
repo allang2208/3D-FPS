@@ -101,8 +101,9 @@ private:
     TSharedPtr<class SVerticalBox> Rail,Inspector,ProjectSummary,Costs;
     TSharedPtr<class SHorizontalBox> Options;
     TSharedPtr<class STextBlock> ItemTitle,ItemLevel,Footer,ConfirmText;
-    TSharedPtr<class STextBlock> LevelBadge,LevelMax,SoulChip,StoneChip,DustChip;
+    TSharedPtr<class STextBlock> LevelBadge,LevelMax,SoulChip,StoneChip,DustChip,ToolMaterialTrack;
     TSharedPtr<class SHorizontalBox> LevelTrack,AffixRow;
+    TSharedPtr<class SWidget> LevelTrackHost,ToolMaterialHost,AffixRowHost;
     TSharedPtr<class SBorder> FlashOverlay;
     TSharedPtr<class SBox> BodyHost;
     TSharedPtr<class SWidget> RailContent,CenterContent,InspectorContent;

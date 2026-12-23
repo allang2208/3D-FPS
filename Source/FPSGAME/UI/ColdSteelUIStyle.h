@@ -108,32 +108,40 @@ inline constexpr float NavigationDrawerInset=0.f;
     inline const FLinearColor NavigationSelected = HUDGold;
     inline const FLinearColor NavigationKey = HUDGoldLight;
     inline constexpr float InventoryItemRadius=5.f,ProcessingCornerUnderlap=.5f;
-    // Item inspection cards: source white tooltip, explicitly requested 2026-09-09.
-    inline const FLinearColor ItemTooltipSurface = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("EEF0F2FF")));
-    inline const FLinearColor ItemTooltipHeader = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("E2E6E9FF")));
-    inline const FLinearColor ItemTooltipText = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("252A2EFF")));
-    inline const FLinearColor ItemTooltipSecondary = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("697278FF")));
-    inline const FLinearColor ItemTooltipBorder = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("00000033")));
-    inline const FLinearColor ItemTooltipPositive = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("247124FF")));
-    inline const FLinearColor ItemTooltipNegative = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("B82020FF")));
-    // 浮窗暗金融合（2026-09-28）：金只上身份层——区块/卡片标题、元信息行、分隔线；
-    // 正文与数值保持中性灰阶，正负语义色不变。浅底文字金取 HUDGoldDim（对卡面 5.0:1、
-    // 对头带 4.6:1；HUDGold 原值在浅底仅 1.95:1，只作分隔线基底降透明使用，不作文字）。
-    // 2026-10-19 装备缩略摘要例外：增益分区/属性名/数值用 ItemTooltipGold，减益用
-    // ItemTooltipText（卡片墨黑）；详细卡片与对比仍用 Positive/Negative。见设计系统 2.23。
-    // 旧 ItemTooltipRule（CDD2D5 灰线）由 GoldRule 取代后退役。
-    inline const FLinearColor ItemTooltipGold = HUDGoldDim;
-    inline const FLinearColor ItemTooltipGoldRule = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("C7AA7059")));
-    inline const FLinearColor ItemTooltipDisclosure = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("176C86FF")));
-    inline const FLinearColor ItemTooltipDisclosureFlash = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("57BCD5FF")));
-    inline const FLinearColor ItemTooltipDisclosureOutline = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("123D4BFF")));
-    // 工具提示「特殊性质」段：按性质类别上色，而不是按正负。
-    // 与上面的正/负/中性三色分开，避免影响现有参数行配色。
-    inline const FLinearColor ItemTraitSpecial  = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("176C86FF"))); // 特殊攻击模式
-    inline const FLinearColor ItemTraitMagic    = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("6B4FA8FF"))); // 魔法伤害与冷却
-    inline const FLinearColor ItemTraitMechanic = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("0F7B6CFF"))); // 供弹、后坐、开镜
-    inline const FLinearColor ItemTraitDrawback = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("B82020FF"))); // 代价
-    inline const FLinearColor ItemTraitNeutral  = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("697278FF"))); // 其余
+    // Item inspection cards — Scheme B V2 Tactical Dossier (2026-12-23):
+    // Dark gunsteel surfaces with smooth rounded corners everywhere (no sharp 90° edges),
+    // high-contrast semantic gains/drawbacks, and shared tokens for Expedition reward tips & HUD traits.
+    inline const FLinearColor ItemTooltipSurface = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("11161FF8")));
+    inline const FLinearColor ItemTooltipHeader = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("192334FA")));
+    inline const FLinearColor ItemTooltipSubCard = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("151E2DE6")));
+    inline const FLinearColor ItemTooltipRightWing = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("0B1018D4")));
+    inline const FLinearColor ItemTooltipShowcase = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("0C121CF2")));
+    inline const FLinearColor ItemTooltipFooter = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("090D15F2")));
+    inline const FLinearColor ItemTooltipText = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("F2F6FCFF")));
+    inline const FLinearColor ItemTooltipSecondary = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("99AAC4FF")));
+    inline const FLinearColor ItemTooltipMuted = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("6E809CFF")));
+    inline const FLinearColor ItemTooltipBorder = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("90AACB47")));
+    inline const FLinearColor ItemTooltipRule = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("8CA4C626")));
+    inline const FLinearColor ItemTooltipPositive = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("3EE0A0FF")));
+    inline const FLinearColor ItemTooltipNegative = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF6B78FF")));
+    inline const FLinearColor ItemTooltipMagic = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("9FB8FFFF")));
+    inline const FLinearColor ItemTooltipFocus = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("C3A6FFFF")));
+    inline const FLinearColor ItemTooltipGold = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("D8BC82FF")));
+    inline const FLinearColor ItemTooltipGoldRule = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("C7AA7066")));
+    inline const FLinearColor ItemTooltipDisclosure = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("68C4F5FF")));
+    inline const FLinearColor ItemTooltipDisclosureFlash = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("9BE0FFFF")));
+    inline const FLinearColor ItemTooltipDisclosureOutline = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("1B3B50FF")));
+    inline constexpr float ItemTooltipOuterRadius = 12.f;
+    inline constexpr float ItemTooltipCardRadius = 8.f;
+    inline constexpr float ItemTooltipStripRadius = 6.f;
+    inline constexpr float ItemTooltipPillRadius = 5.f;
+    inline constexpr float ItemTooltipBarRadius = 3.5f;
+    // 工具提示「特殊性质」段：暗底高对比五色语义（同步用于 HUD EquipmentTooltip）。
+    inline const FLinearColor ItemTraitSpecial  = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("5CC4FFFF"))); // 特殊攻击模式
+    inline const FLinearColor ItemTraitMagic    = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("BEA0FFFF"))); // 魔法伤害与冷却
+    inline const FLinearColor ItemTraitMechanic = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("4BE4B0FF"))); // 供弹、后坐、开镜
+    inline const FLinearColor ItemTraitDrawback = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF7480FF"))); // 代价
+    inline const FLinearColor ItemTraitNeutral  = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("C5D3E6FF"))); // 其余
 
     FPSGAME_API FSlateBrush RoundedBrush(const FLinearColor& Fill, float Radius, const FLinearColor& Outline = Border, float OutlineWidth = 1.0f);
     /** 逐角半径版（X=左上 Y=右上 Z=右下 W=左下）：贴缝凸舌只圆外侧两角，圆接缝侧会咬出背景缺口。 */
@@ -159,6 +167,11 @@ inline constexpr float NavigationDrawerInset=0.f;
     inline const FLinearColor Enhanced = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("E9BF63FF")));
     inline const FLinearColor Crafted = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("54D9DCFF")));
     inline const FLinearColor Enchanted = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("6FA7DEFF")));
+    // Inventory/equipment processing corner badges (2026-12-23: enchanted corner adjusted to vivid azure blue).
+    // Kept separate from Enhanced/Crafted/Enchanted above so world clock & map portal tints stay untouched.
+    inline const FLinearColor CornerEnhanced  = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("F2B84BFF")));
+    inline const FLinearColor CornerCrafted   = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("38E0A0FF")));
+    inline const FLinearColor CornerEnchanted = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("479CFFFF")));
     // Six RPG attribute semantic colors for Random Event checks (2026-12-11, min pairwise CIELAB dE = 51.1, WCAG >= 5.95:1 on glass).
     inline const FLinearColor AttrStrength     = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF6262FF"))); // 力量 · 炽绯红
     inline const FLinearColor AttrAgility      = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("56E068FF"))); // 敏捷 · 翠林绿

@@ -4,6 +4,7 @@
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelWeaponIcons.h"
 #include "ColdSteelUIStyle.h"
+#include "SColdSteelDossierWidgets.h"
 #include "../Weapons/GunsmithSystem.h"
 #include "../Weapons/M249WeaponAssets.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
@@ -14,6 +15,7 @@
 #include "Components/ExpandableArea.h"
 #include "Components/HorizontalBox.h"
 #include "Components/Image.h"
+#include "Components/NativeWidgetHost.h"
 #include "Components/Overlay.h"
 #include "Components/OverlaySlot.h"
 #include "Components/ScrollBox.h"
@@ -41,10 +43,13 @@ void UColdSteelItemTooltip::NativeOnInitialized()
     WeaponIcons=GetGameInstance()->GetSubsystem<UColdSteelWeaponIcons>();
     Frame=WidgetTree->ConstructWidget<USizeBox>();WidgetTree->RootWidget=Frame;
     auto* Layers=WidgetTree->ConstructWidget<UOverlay>();Frame->SetContent(Layers);
-    Shadow=WidgetTree->ConstructWidget<UBorder>();Shadow->SetVisibility(ESlateVisibility::HitTestInvisible);auto* ShadowSlot=Layers->AddChildToOverlay(Shadow);ShadowSlot->SetHorizontalAlignment(HAlign_Fill);ShadowSlot->SetVerticalAlignment(VAlign_Fill);
-    Surface=WidgetTree->ConstructWidget<UBorder>();auto* SurfaceSlot=Layers->AddChildToOverlay(Surface);SurfaceSlot->SetHorizontalAlignment(HAlign_Fill);SurfaceSlot->SetVerticalAlignment(VAlign_Fill);
+    Shadow=WidgetTree->ConstructWidget<UBorder>();Shadow->SetVisibility(ESlateVisibility::HitTestInvisible);
+    auto* ShadowSlot=Layers->AddChildToOverlay(Shadow);ShadowSlot->SetHorizontalAlignment(HAlign_Fill);ShadowSlot->SetVerticalAlignment(VAlign_Fill);
+    Surface=WidgetTree->ConstructWidget<UBorder>();
+    auto* SurfaceSlot=Layers->AddChildToOverlay(Surface);SurfaceSlot->SetHorizontalAlignment(HAlign_Fill);SurfaceSlot->SetVerticalAlignment(VAlign_Fill);
     Surface->SetHorizontalAlignment(HAlign_Fill);Surface->SetVerticalAlignment(VAlign_Fill);
     RootColumn=WidgetTree->ConstructWidget<UVerticalBox>();Surface->SetContent(RootColumn);
+
     SetVisibility(ESlateVisibility::Collapsed);
 }
 void UColdSteelItemTooltip::NativeConstruct()
@@ -59,21 +64,61 @@ void UColdSteelItemTooltip::NativeDestruct()
     if(WeaponIcons)WeaponIcons->OnReady.Remove(IconHandle);IconHandle.Reset();
     Super::NativeDestruct();
 }
+float UColdSteelItemTooltip::DesiredTooltipWidth(float ViewportPixelsX) const
+{
+    const float MaxSafe = FMath::Max(1.f, ViewportPixelsX - 24.f);
+    if (!bPinned) return FMath::Min(ColdSteelDetail::Layout::HoverWidth, MaxSafe);
+    if (Presentation.bDualWingEquipment && ViewportPixelsX >= ColdSteelDetail::Layout::DualWingMinViewport)
+        return FMath::Min(ColdSteelDetail::Layout::Width, MaxSafe);
+    if (Presentation.bEquipment)
+        return FMath::Min(ColdSteelDetail::Layout::SingleWingWidth, MaxSafe);
+    return FMath::Min(ColdSteelDetail::Layout::NonEquipPinnedWidth, MaxSafe);
+}
+bool UColdSteelItemTooltip::UsesSplitWingLayout() const
+{
+    return bPinned && Presentation.bDualWingEquipment && WidthPixels >= 680.f;
+}
+FLinearColor UColdSteelItemTooltip::SpineColor() const
+{
+    if (Presentation.DetailKind == ColdSteelDetail::EKind::Throwable)
+    {
+        return FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("EB933CFF"))); // Tactical ordnance amber
+    }
+    if (!Presentation.bEquipment)
+    {
+        return Presentation.Rarity.IsEmpty() ? ColdSteelUI::HUDGold : ColdSteelUI::RarityColor(Presentation.Rarity);
+    }
+    if (Presentation.DetailKind == ColdSteelDetail::EKind::Staff || Presentation.DetailKind == ColdSteelDetail::EKind::Spellbook)
+    {
+        return Presentation.EnhancementLevel >= 10
+            ? ColdSteelUI::CornerEnhanced
+            : FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("9E82FFFF")));
+    }
+    if (Presentation.EnhancementLevel >= 10) return ColdSteelUI::CornerEnhanced; // Gold
+    if (Presentation.DetailKind == ColdSteelDetail::EKind::Shield) return ColdSteelUI::CornerCrafted; // Emerald
+    if (Presentation.DetailKind == ColdSteelDetail::EKind::Bow) return FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("E89B43FF"))); // Amber
+    if (Presentation.EnhancementLevel >= 7) return ColdSteelUI::CornerEnchanted; // Azure
+    if (Presentation.EnhancementLevel >= 4) return ColdSteelUI::CornerCrafted;   // Emerald
+    if (Presentation.bHasEnchantment) return ColdSteelUI::CornerEnchanted;
+    return FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("7E9CC6FF"))); // Tactical steel
+}
 FString UColdSteelItemTooltip::StructureSignature()const
 {
-    // Equipment pages refresh their own rows. Only the header shape requires a new frame.
-    if(bPinned && Presentation.bEquipment)
-        return FString::Printf(TEXT("equipment-tabs:%d:%d"),Presentation.bWideIcon,Presentation.EnhancementLevel>0);
-    FString Result=bPinned?TEXT("detail"):TEXT("summary");
-    if(Presentation.bEquipment)Result+=TEXT("|equipment");
-    if(Presentation.EnhancementLevel>0)Result+=TEXT("|enhanced");
+    FString Result=bPinned?TEXT("dossier-pinned"):TEXT("dossier-hover");
+    Result+=FString::Printf(TEXT("|w:%d|split:%d|kind:%d|eq:%d|wide:%d|enh:%d|mod:%d/%d|enc:%d|encexp:%d|crown:%d:%d"),
+        FMath::RoundToInt(WidthPixels), UsesSplitWingLayout()?1:0, int32(Presentation.DetailKind),
+        Presentation.bEquipment?1:0, Presentation.bWideIcon?1:0, Presentation.EnhancementLevel>0?1:0,
+        Presentation.ModInstalledCount, Presentation.ModTotalSlots, Presentation.bHasEnchantment?1:0,
+        bEnchantDetailsExpanded?1:0, Presentation.bCrownInstalled?1:0, Presentation.bCrownActive?1:0);
+    if(!Presentation.BenchmarkLabel.IsEmpty())Result+=TEXT("|bm:")+Presentation.BenchmarkLabel+TEXT(":")+Presentation.BenchmarkRefLabel;
     if(!Presentation.ValueScope.IsEmpty())Result+=TEXT("|scope");
-    Result+=Presentation.bWideIcon?TEXT("|wide"):TEXT("|square");
     Result+=Presentation.HasLifetimeBar()?TEXT("|lifetime-bar"):TEXT("|no-lifetime-bar");
+    for(const FString& Tag:Presentation.HeaderTags)Result+=TEXT("|ht:")+Tag;
+    for(const auto& H:Presentation.HoverHighlights)Result+=FString::Printf(TEXT("|hl:%d:%s:%s:%d"),H.Style,*H.Title,*H.Badge,H.SecondaryBody.IsEmpty()?0:1);
     auto Rows=[&](const TArray<FColdSteelTooltipRow>& Values)
     {for(const auto& R:Values)
         {
-            Result+=FString::Printf(TEXT("|%d:%d:%d:%d:%d:%d:%s"),R.bSection,R.bContinuation,R.bStacked,R.bDashedAfter,R.bPreview,R.Tone,*R.Label);
+            Result+=FString::Printf(TEXT("|%d:%d:%d:%d:%d:%d:%d:%d:%s"),R.bSection,R.bContinuation,R.bStacked,R.bDashedAfter,R.bPreview,R.Tone,R.bHasBar?1:0,R.BarStyle,*R.Label);
             if(Presentation.bEquipment && R.ShowsEffectArrow())Result+=TEXT("|arrow");
             if(R.Label==TEXT("当前词缀"))Result+=R.Value;
         }
@@ -84,8 +129,6 @@ FString UColdSteelItemTooltip::StructureSignature()const
         Result+=TEXT("|summary-preview");
         Rows(Presentation.SummaryPreview);
     }
-    // 套装块只在缩略与详情共用的摘要区出现；件数变化必须触发重建，
-    // 否则穿上/脱下套装后浮窗还停在旧进度。
     if(Presentation.bHasSet)
         Result+=FString::Printf(TEXT("|set:%s:%d:%d:%d:%d"),*Presentation.Set.Name,
             Presentation.Set.Equipped,Presentation.Set.Total,Presentation.Set.bComplete,
@@ -104,6 +147,7 @@ FString UColdSteelItemTooltip::StructureSignature()const
     {
         Result+=Presentation.ComparisonTitle.IsEmpty()?TEXT("|no-compare"):TEXT("|compare");Rows(Presentation.Comparison);
         for(const auto& C:Presentation.Cards){Result+=TEXT("|")+C.Title;Rows(C.Rows);}
+        Result+=FString::Printf(TEXT("|traits:%d"),Presentation.Traits.Num());
         Result+=TEXT("|")+Presentation.Description;
     }
     return Result;
@@ -116,23 +160,21 @@ void UColdSteelItemTooltip::ShowItem(const FString& Id,FVector2D Anchor,bool Pin
     const bool Opening=Changed||ModeChanged||!IsVisible();
     if(Pin && ReadingItemId!=Id)
     {
-        ReadingItemId=Id;ReadingDrawerKey.Reset();
+        ReadingItemId=Id;ReadingDrawerKey.Reset();bEnchantDetailsExpanded=false;
         for(float& Offset:PageScrollPixels)Offset=0.f;
     }
     if(Opening){bPlacementLocked=false;bStartDisclosureIntro=Pin;}
     InstanceId=Id;ReturnFocus=Source;bPinned=Pin;
     if(Changed||ModeChanged||!IsVisible())At=Anchor;
     if(Changed || (Pin && (ModeChanged || !IsVisible())))DetailPage=EDetailPage::Overview;
-    if(Changed){Expanded.Reset();Signature.Empty();IconKey.Empty();}
+    if(Changed){Expanded.Reset();bEnchantDetailsExpanded=false;Signature.Empty();IconKey.Empty();}
     if(ModeChanged)Signature.Empty();
     const float NewScale=ColdSteelUI::PixelScale(this);
-    const float Width=FMath::Min(Pin?ColdSteelDetail::Layout::Width:400.f,FMath::Max(1.f,float(UWidgetLayoutLibrary::GetViewportSize(this).X)-24.f));
-    if(!FMath::IsNearlyEqual(NewScale,Scale)||!FMath::IsNearlyEqual(Width,WidthPixels))Signature.Empty();
-    Scale=NewScale;WidthPixels=Width;
+    if(!FMath::IsNearlyEqual(NewScale,Scale))Signature.Empty();
+    Scale=NewScale;
     SetVisibility(Pin?ESlateVisibility::SelfHitTestInvisible:ESlateVisibility::HitTestInvisible);
     Refresh();
-    if(Opening && DetailBody)Vertical->SetScrollOffset(PageScrollPixels[int32(DetailPage)]/Scale);
-    else if(Changed&&Vertical)Vertical->SetScrollOffset(0);
+    if(Opening && Vertical)Vertical->SetScrollOffset(0.f);
     FitAndPlace(Changed);
     if(Pin && (Opening || (!HasKeyboardFocus() && !HasFocusedDescendants())))SetKeyboardFocus();
 }
@@ -143,7 +185,6 @@ const FColdSteelItem* UColdSteelItemTooltip::DisplayedItem() const
 }
 void UColdSteelItemTooltip::ProfileChanged()
 {
-    // A preview's owner supplies the updated instance when it refreshes its list.
     if(!PreviewInstance.IsSet())Refresh();
 }
 void UColdSteelItemTooltip::Refresh()
@@ -152,16 +193,27 @@ void UColdSteelItemTooltip::Refresh()
     const auto* Item=DisplayedItem();
     if(!Item||Item->Place==2){Hide(true);return;}
     auto NextContent=BuildColdSteelItemTooltip(*Item,Model,GetGameInstance()->GetSubsystem<UGunsmithSystem>(),PreviewInstance.IsSet()?PreviewInstance->Location:FString());
-    const bool HadDetail=DetailBody && bPinned && NextContent.bEquipment;
-    const bool RefreshPage=HadDetail && !(NextContent==Presentation) && !CanPatchDetailValues(NextContent);
+    const bool HadDetail=DetailBody && bPinned && (NextContent.bEquipment || NextContent.bDualWingEquipment);
+    const bool CanPatch=HadDetail && CanPatchDetailValues(NextContent);
     auto Previous=MoveTemp(Presentation);
     Presentation=MoveTemp(NextContent);
     FoodRefreshSeconds=0;
+
+    // Resolve responsive width AFTER NextContent is known so 780px split-wing opens cleanly on frame 1.
+    const float ViewportX = float(UWidgetLayoutLibrary::GetViewportSize(this).X);
+    const float TargetWidth = DesiredTooltipWidth(ViewportX);
+    if (!FMath::IsNearlyEqual(TargetWidth, WidthPixels))
+    {
+        WidthPixels = TargetWidth;
+        Signature.Empty();
+    }
+
     const FString Next=StructureSignature();
     const bool NewFrame=Next!=Signature;
     if(NewFrame){Signature=Next;BuildCards();}
-    else if(RefreshPage)BuildDetailPage();
-    UpdateRows(HadDetail && !NewFrame && !RefreshPage?&Previous:nullptr);RefreshIcon();SettleSeconds=.15f;
+    UpdateRows(CanPatch && !NewFrame ? &Previous : nullptr);
+    RefreshIcon();
+    SettleSeconds=.15f;
 }
 void UColdSteelItemTooltip::OnWeaponIconReady(const FString& Recipe)
 {
@@ -171,15 +223,53 @@ void UColdSteelItemTooltip::OnWeaponIconReady(const FString& Recipe)
 }
 void UColdSteelItemTooltip::RefreshIcon()
 {
-    if(!IsVisible()||!Icon||!Model)return;
+    if(!IsVisible()||(!ShowcaseIcon.IsValid()&&!Icon)||!Model)return;
     const auto* Item=DisplayedItem();if(!Item)return;
     const bool Live=WeaponIcons&&WeaponIcons->Supports(*Item);
     const FString Key=Live?WeaponIcons->Key(*Item):Presentation.Icon;
     if(IconKey!=Key){IconKey=Key;if(Live)WeaponIcons->Request(*Item);}
+
+    auto ApplyBrush = [&](const FSlateBrush* Brush, UTexture2D* Tex)
+    {
+        const bool bValid = (Brush && Brush->GetResourceObject()) || Tex != nullptr;
+        if (ShowcaseIcon.IsValid())
+        {
+            const bool bAutoRot = Presentation.bWideIcon;
+            const float Angle = (Presentation.DetailKind == ColdSteelDetail::EKind::Melee) ? -90.f : 90.f;
+            ShowcaseIcon->SetAutoRotate(bAutoRot, Angle);
+            if (Brush && Brush->GetResourceObject())
+            {
+                if (ShowcaseIcon->GetResourceObject() != Brush->GetResourceObject()) ShowcaseIcon->SetBrush(*Brush);
+            }
+            else
+            {
+                if (ShowcaseIcon->GetResourceObject() != Tex) ShowcaseIcon->SetTexture(Tex);
+            }
+        }
+        if (Icon)
+        {
+            if (Brush && Brush->GetResourceObject())
+            {
+                if (Icon->GetBrush().GetResourceObject() != Brush->GetResourceObject()) Icon->SetBrush(*Brush);
+            }
+            else if (Icon->GetBrush().GetResourceObject() != Tex)
+            {
+                Icon->SetBrushFromTexture(Tex, true);
+            }
+            Icon->SetVisibility(bValid ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden);
+        }
+        if (MissingIcon)
+        {
+            const FString Glyph = ColdSteelInventory::Text(*Item, TEXT("icon_fallback"));
+            MissingIcon->SetText(FText::FromString(Glyph.IsEmpty() ? TEXT("?") : Glyph));
+            MissingIcon->SetVisibility(bValid ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+        }
+    };
+
     if(Live)if(const auto* Brush=WeaponIcons->Find(*Item))
     {
-        if(Icon->GetBrush().GetResourceObject()!=Brush->GetResourceObject())Icon->SetBrush(*Brush);
-        Icon->SetVisibility(ESlateVisibility::HitTestInvisible);MissingIcon->SetVisibility(ESlateVisibility::Collapsed);return;
+        ApplyBrush(Brush, nullptr);
+        return;
     }
     FString CatalogName=Item->Definition;
     if(Live)
@@ -195,20 +285,15 @@ void UColdSteelItemTooltip::RefreshIcon()
     if(!Path.IsEmpty()&&!TextureCache.Contains(Path))
         TextureCache.Add(Path,FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Path));
     UTexture2D* Texture=TextureCache.FindRef(Path);
-    if(Icon->GetBrush().GetResourceObject()!=Texture)Icon->SetBrushFromTexture(Texture,true);
-    Icon->SetVisibility(Texture?ESlateVisibility::HitTestInvisible:ESlateVisibility::Hidden);
-    // 缺正式图时按目录字形兜底（弹药 ▥、背包 包等）；连字形都没有才显示 ?。
-    const FString Glyph=ColdSteelInventory::Text(*Item,TEXT("icon_fallback"));
-    MissingIcon->SetText(FText::FromString(Glyph.IsEmpty()?TEXT("?"):Glyph));
-    MissingIcon->SetVisibility(Texture?ESlateVisibility::Collapsed:ESlateVisibility::HitTestInvisible);
+    ApplyBrush(nullptr, Texture);
 }
 void UColdSteelItemTooltip::FitAndPlace(bool)
 {
     if(!Cards||!Header)return;
     const FVector2D View=UWidgetLayoutLibrary::GetViewportSize(this)/Scale;LastViewport=View;
-    Frame->SetWidthOverride(WidthPixels/Scale);RootColumn->ForceLayoutPrepass();
+    Frame->SetWidthOverride(WidthPixels/Scale);Frame->ForceLayoutPrepass();
     const FMargin BodyPadding=CastChecked<UVerticalBoxSlot>(BodyHeight->Slot)->GetPadding();
-    const float Fixed=Header->GetDesiredSize().Y+(FooterFrame->GetVisibility()==ESlateVisibility::Collapsed?0.f:FooterFrame->GetDesiredSize().Y)+BodyPadding.Top+BodyPadding.Bottom;
+    const float Fixed=Header->GetDesiredSize().Y+(FooterFrame->GetVisibility()==ESlateVisibility::Collapsed?0.f:FooterFrame->GetDesiredSize().Y+1.f/Scale)+BodyPadding.Top+BodyPadding.Bottom;
     const bool Locked=bPinned&&bPlacementLocked;
     FVector2D Point=PlacedAt;
     if(Locked)
@@ -218,10 +303,12 @@ void UColdSteelItemTooltip::FitAndPlace(bool)
         Point.Y=FMath::Clamp(Point.Y,12/Scale,FMath::Max(12.f/Scale,float(View.Y-Fixed-MinBody-12/Scale)));
     }
     const float Available=FMath::Max(1.f,float(View.Y)-(Locked?float(Point.Y)+12/Scale:24/Scale));
-    const float Natural=Cards->GetDesiredSize().Y;
+    const float RawNatural=Cards->GetDesiredSize().Y;
+    // Keep 6px bottom breathing room so rounded 1px outlines on the last card are never clipped by ScrollBox bounds.
+    const float Natural=RawNatural+6.f/Scale;
     const float Body=FMath::Max(1.f,FMath::Min(Natural,Available-Fixed));
     BodyHeight->SetHeightOverride(Body);
-    bHorizontalOverflow=false;bVerticalOverflow=Natural>Body+.5f;
+    bHorizontalOverflow=false;bVerticalOverflow=RawNatural>Body+.5f;
     Vertical->SetScrollBarVisibility(bVerticalOverflow?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
     Size=FVector2D(WidthPixels/Scale,FMath::Min(Available,Fixed+Body));Frame->SetHeightOverride(Size.Y);
     if(!Locked)
@@ -253,12 +340,13 @@ void UColdSteelItemTooltip::NativeTick(const FGeometry& Geometry,float Delta)
     }
     const float NewScale=ColdSteelUI::PixelScale(this);
     const FVector2D Pixels=UWidgetLayoutLibrary::GetViewportSize(this);
-    const float Width=FMath::Min(bPinned?ColdSteelDetail::Layout::Width:400.f,FMath::Max(1.f,float(Pixels.X)-24.f));
+    const float Width=DesiredTooltipWidth(float(Pixels.X));
     if(!FMath::IsNearlyEqual(NewScale,Scale)||!FMath::IsNearlyEqual(Width,WidthPixels))
     {
-        const float ScrollPixels=DetailBody && Vertical?Vertical->GetScrollOffset()*Scale:0.f;
-        At*=Scale/NewScale;PlacedAt*=Scale/NewScale;Scale=NewScale;WidthPixels=Width;BuildCards();UpdateRows();RefreshIcon();SettleSeconds=.15f;
-        if(DetailBody)Vertical->SetScrollOffset(ScrollPixels/Scale);
+        const float ScrollPixels=Vertical?Vertical->GetScrollOffset()*Scale:0.f;
+        At*=Scale/NewScale;PlacedAt*=Scale/NewScale;Scale=NewScale;WidthPixels=Width;Signature=StructureSignature();
+        BuildCards();UpdateRows();RefreshIcon();SettleSeconds=.15f;
+        if(Vertical)Vertical->SetScrollOffset(ScrollPixels/Scale);
     }
     if(SettleSeconds>0||!LastViewport.Equals(Pixels/Scale))
     {SettleSeconds=FMath::Max(0.f,SettleSeconds-Delta);FitAndPlace(false);}
@@ -266,26 +354,26 @@ void UColdSteelItemTooltip::NativeTick(const FGeometry& Geometry,float Delta)
 void UColdSteelItemTooltip::Hide(bool Force)
 {
     if(IsPinned()&&!Force)return;
-    if(bPinned && DetailBody && Vertical)PageScrollPixels[int32(DetailPage)]=Vertical->GetScrollOffset()*Scale;
     const bool Restore=HasKeyboardFocus()||HasFocusedDescendants();bPinned=false;
     PreviewInstance.Reset();
     SetVisibility(ESlateVisibility::Collapsed);
     if(Restore&&ReturnFocus.IsValid())ReturnFocus->SetKeyboardFocus();
 }
 void UColdSteelItemTooltip::CloseClicked(){Hide(true);if(ReturnFocus.IsValid())ReturnFocus->SetKeyboardFocus();}
+void UColdSteelItemTooltip::OpenCombatParameters()
+{
+    if(Vertical && ParamsAnchor)
+    {
+        Vertical->ScrollWidgetIntoView(ParamsAnchor,false,EDescendantScrollDestination::TopOrLeft);
+        SettleSeconds=.2f;
+    }
+}
 void UColdSteelItemTooltip::ShowEnhancementDetails()
 {
-    if(DetailBody)
+    if(Vertical && FormulaAnchor)
     {
-        OpenCombatParameters();
-        UExpandableArea* Target=Sections.FindRef(TEXT("damage-formula"));
-        if(!Target)Target=Sections.FindRef(TEXT("enhancement"));
-        if(Target)
-        {
-            Target->SetIsExpanded(true);
-            Vertical->ScrollWidgetIntoView(Target,false,EDescendantScrollDestination::TopOrLeft);
-            SettleSeconds=.3f;
-        }
+        Vertical->ScrollWidgetIntoView(FormulaAnchor,false,EDescendantScrollDestination::TopOrLeft);
+        SettleSeconds=.2f;
         return;
     }
     if(UExpandableArea* Details=Sections.FindRef(TEXT("main:details")))
@@ -295,26 +383,26 @@ void UColdSteelItemTooltip::ShowEnhancementDetails()
         SettleSeconds=.3f;
     }
 }
+void UColdSteelItemTooltip::ToggleEnchantDetails()
+{
+    bEnchantDetailsExpanded=!bEnchantDetailsExpanded;
+    Signature.Empty();
+    Refresh();
+    FitAndPlace(false);
+}
 void UColdSteelItemTooltip::ExpansionChanged(UExpandableArea* Area,bool Open)
 {
     for(const auto& Pair:Sections)if(Pair.Value==Area)
     {
-        if(DetailBody)
-        {
-            if(Open)ReadingDrawerKey=Pair.Key;
-            else if(ReadingDrawerKey==Pair.Key)ReadingDrawerKey.Reset();
-        }
-        else Expanded.Add(Pair.Key,Open);
+        Expanded.Add(Pair.Key,Open);
         if(auto Arrow=Disclosures.FindRef(Pair.Key))Arrow->SetExpanded(Open);
         break;
     }
-    if(DetailBody && Open)for(const auto& Pair:Sections)
-        if(Pair.Value!=Area && Pair.Value->GetIsExpanded())Pair.Value->SetIsExpanded(false);
     SettleSeconds=.3f;
 }
 void UColdSteelItemTooltip::ScrollToSideCards()
 {
-    if(DetailBody){OpenEquipmentOverview();Vertical->ScrollToEnd();return;}
+    if(DetailBody && Vertical){Vertical->ScrollToEnd();return;}
     UExpandableArea* First=nullptr;
     for(const auto& Pair:Sections)if(Pair.Key.StartsWith(TEXT("extra:")))
     {Pair.Value->SetIsExpanded(true);Expanded.Add(Pair.Key,true);if(!First)First=Pair.Value;}
@@ -322,19 +410,6 @@ void UColdSteelItemTooltip::ScrollToSideCards()
 }
 FReply UColdSteelItemTooltip::NativeOnPreviewKeyDown(const FGeometry& G,const FKeyEvent& E)
 {
-    if(DetailBody && (HasKeyboardFocus() || DetailTabs.ContainsByPredicate([](const auto& Tab){return Tab->HasKeyboardFocus();})))
-    {
-        int32 Next=INDEX_NONE;
-        if(E.GetKey()==EKeys::Left || E.GetKey()==EKeys::Right)Next=(int32(DetailPage)+(E.GetKey()==EKeys::Right?1:2))%3;
-        else if(!HasKeyboardFocus() && E.GetKey()==EKeys::Home)Next=0;
-        else if(!HasKeyboardFocus() && E.GetKey()==EKeys::End)Next=2;
-        if(Next!=INDEX_NONE)
-        {
-            SelectDetailPage(static_cast<EDetailPage>(Next));
-            DetailTabs[Next]->SetKeyboardFocus();
-            return FReply::Handled();
-        }
-    }
     return Super::NativeOnPreviewKeyDown(G,E);
 }
 FReply UColdSteelItemTooltip::NativeOnKeyDown(const FGeometry& G,const FKeyEvent& E)

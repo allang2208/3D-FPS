@@ -44,4 +44,6 @@ struct FColdSteelItem
     UPROPERTY() FGuid FoodClockId;
     // Spent fuel travels with this instance. Old and newly crafted torches start full.
     UPROPERTY() double TorchBurnedSeconds=0.;
+    // Append-only (2026-12-23): Player lock flag preventing accidental auto-store, shop sale, or drop.
+    UPROPERTY() bool bLocked = false;
 };

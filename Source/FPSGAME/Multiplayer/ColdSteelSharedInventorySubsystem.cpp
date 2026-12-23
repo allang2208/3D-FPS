@@ -361,6 +361,7 @@ bool UColdSteelSharedInventorySubsystem::Drop(UColdSteelStatusModel* Model,ACold
     const int32 Index=Profile.Items.IndexOfByPredicate([&](const auto& I){return I.InstanceId==Id;});
     if(Index<0)return false;
     auto Item=Profile.Items[Index];
+    if(Item.bLocked){Reason=TEXT("物品已锁定，请先解除锁定再丢弃");return false;}
     const bool bInMountBag=Item.Place==ColdSteelWarehouse::Place&&StableHorseAffixes::IsBagContainer(Item.Container);
     if(Item.Place!=0&&Item.Place!=1&&Item.Place!=ColdSteelCompartment::Place&&!bInMountBag)
     {Reason=TEXT("请先将物品取入背包");return false;}

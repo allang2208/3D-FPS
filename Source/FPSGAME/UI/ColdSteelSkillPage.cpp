@@ -1,4 +1,5 @@
 #include "ColdSteelSkillPage.h"
+#include "ColdSteelDataIconCache.h"
 #include "ColdSteelHUDWidget.h"
 #include "ColdSteelQuickDrag.h"
 #include "ColdSteelStatusModel.h"
@@ -62,31 +63,43 @@ void UColdSteelSkillPage::NativeOnDragDetected(const FGeometry&,const FPointerEv
 TSharedRef<SWidget> UColdSteelSkillPage::RebuildWidget()
 {
     Model=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr;
-    if (Model && !IconTexture)
+    auto* IconCache=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelDataIconCache>():nullptr;
+    auto LoadCached=[IconCache](const FString& Path)->UTexture2D*
     {
-        TArray<uint8> Bytes;
-        if (FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->RifleDefinition().Icon)))
-            IconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if (IconTexture) { IconBrush.SetResourceObject(IconTexture); IconBrush.DrawAs=ESlateBrushDrawType::Image; }
-    }
-    if(Model)for(FName Id:{FName(TEXT("leapStrike")),FName(TEXT("chainSlash")),FName(TEXT("shadowStepSlash")),FName(TEXT("shieldSlam")),FName(TEXT("shieldCharge")),FName(TEXT("shieldThrow")),FName(TEXT("twoHandedMastery")),FName(TEXT("oneHandedMastery")),FName(TEXT("swordMastery")),FName(TEXT("bluntMastery")),FName(TEXT("shieldMastery")),FName(TEXT("machineGunMastery")),FName(TEXT("shotgunMastery")),FName(TEXT("bowMastery")),FName(TEXT("heartPiercingArrow")),FName(TEXT("magicArrowRain")),FName(TEXT("elementalArrow")),FName(TEXT("illuminationArrow")),FName(TEXT("cooking"))})
+        if(Path.IsEmpty())return nullptr;
+        if(IconCache)return IconCache->GetTexture(Path);
+        return FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Path);
+    };
+    // 技能树右栏嵌入模式仅展示当前单技能纯数值（元素箭时才按需取 3 张元素图标），跳过旧列表全量 48 张图解码。
+    if (!bEmbedded)
     {
-        if(MasteryIconBrushes.Contains(Id))continue;
-        auto& Brush=MasteryIconBrushes.Add(Id);
-        const FString& Path=Model->MasteryDefinition(Id).Icon;
-        TArray<uint8> Bytes;
-        if(!Path.IsEmpty()&&FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Path)))
+        if (Model && !IconTexture)
         {
-            auto* Texture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-            if(Texture){MasteryIconTextures.Add(Id,Texture);Brush.SetResourceObject(Texture);Brush.DrawAs=ESlateBrushDrawType::Image;}
+            IconTexture=LoadCached(Model->RifleDefinition().Icon);
+            if (IconTexture) { IconBrush.SetResourceObject(IconTexture); IconBrush.DrawAs=ESlateBrushDrawType::Image; }
+        }
+        if(Model)for(FName Id:{FName(TEXT("leapStrike")),FName(TEXT("chainSlash")),FName(TEXT("shadowStepSlash")),FName(TEXT("shieldSlam")),FName(TEXT("shieldCharge")),FName(TEXT("shieldThrow")),FName(TEXT("twoHandedMastery")),FName(TEXT("oneHandedMastery")),FName(TEXT("swordMastery")),FName(TEXT("bluntMastery")),FName(TEXT("shieldMastery")),FName(TEXT("machineGunMastery")),FName(TEXT("shotgunMastery")),FName(TEXT("bowMastery")),FName(TEXT("heartPiercingArrow")),FName(TEXT("magicArrowRain")),FName(TEXT("elementalArrow")),FName(TEXT("illuminationArrow")),FName(TEXT("cooking"))})
+        {
+            if(MasteryIconBrushes.Contains(Id))continue;
+            auto& Brush=MasteryIconBrushes.Add(Id);
+            const FString& Path=Model->MasteryDefinition(Id).Icon;
+            if(auto* Texture=LoadCached(Path))
+            {
+                MasteryIconTextures.Add(Id,Texture);Brush.SetResourceObject(Texture);Brush.DrawAs=ESlateBrushDrawType::Image;
+            }
         }
     }
-    for(int32 I=1;I<=3;++I)
+    if (!bEmbedded || SelectedSkill == TEXT("elementalArrow"))
     {
-        const FName Key(*FString::Printf(TEXT("elementArrowIcon%d"),I));
-        if(MasteryIconBrushes.Contains(Key))continue;
-        auto* Texture=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/ElementalArrow::Icon(EArrowElement(I)));
-        if(Texture){MasteryIconTextures.Add(Key,Texture);auto& B=MasteryIconBrushes.Add(Key);B.SetResourceObject(Texture);B.DrawAs=ESlateBrushDrawType::Image;}
+        for(int32 I=1;I<=3;++I)
+        {
+            const FName Key(*FString::Printf(TEXT("elementArrowIcon%d"),I));
+            if(MasteryIconBrushes.Contains(Key))continue;
+            if(auto* Texture=LoadCached(ElementalArrow::Icon(EArrowElement(I))))
+            {
+                MasteryIconTextures.Add(Key,Texture);auto& B=MasteryIconBrushes.Add(Key);B.SetResourceObject(Texture);B.DrawAs=ESlateBrushDrawType::Image;
+            }
+        }
     }
     SAssignNew(Root,SBox); RefreshLayout(); return Root.ToSharedRef();
 }
@@ -111,6 +124,34 @@ void UColdSteelSkillPage::RefreshLayout()
     const float Offset=Scroll?Scroll->GetScrollOffset():0;
     Scale=ColdSteelUI::PixelScale(this); ActionStyle=ColdSteelUI::ButtonStyle(Scale);
     CardBrush=ColdSteelUI::RoundedBrush(ColdSteelUI::StatusCard,ColdSteelUI::CardRadius/Scale,ColdSteelUI::Border,1/Scale);
+    auto* IconCache=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelDataIconCache>():nullptr;
+    auto LoadCached=[IconCache](const FString& Path)->UTexture2D*
+    {
+        if(Path.IsEmpty())return nullptr;
+        if(IconCache)return IconCache->GetTexture(Path);
+        return FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Path);
+    };
+    if (bEmbedded)
+    {
+        // 技能树右栏嵌入态仅在选中元素箭时按需加载 3 张元素图标，彻底跳过全部旧技能总览图标。
+        if (SelectedSkill == TEXT("elementalArrow"))
+        {
+            for(int32 I=1;I<=3;++I)
+            {
+                const FName Key(*FString::Printf(TEXT("elementArrowIcon%d"),I));
+                if(!MasteryIconBrushes.Contains(Key))
+                {
+                    if(auto* Texture=LoadCached(ElementalArrow::Icon(EArrowElement(I))))
+                    {
+                        MasteryIconTextures.Add(Key,Texture);auto& B=MasteryIconBrushes.Add(Key);B.SetResourceObject(Texture);B.DrawAs=ESlateBrushDrawType::Image;
+                    }
+                }
+                if(auto* B=MasteryIconBrushes.Find(Key))B->ImageSize=FVector2D(48/Scale);
+            }
+        }
+        if (Root) { Root->SetWidthOverride(PageWidth/Scale);Root->SetHAlign(HAlign_Fill);Root->SetContent(BuildPage()); if(Scroll) Scroll->SetScrollOffset(Offset); }
+        return;
+    }
     IconBrush.ImageSize=FVector2D(48/Scale);
     for(auto& Pair:MasteryIconBrushes)Pair.Value.ImageSize=FVector2D(48/Scale);
     DodgeIconBrush.ImageSize=FVector2D(48/Scale);
@@ -119,178 +160,63 @@ void UColdSteelSkillPage::RefreshLayout()
     CriticalIconBrush.ImageSize=FVector2D(48/Scale);
     HeavyIconBrush.ImageSize=FVector2D(48/Scale);
     UppercutIconBrush.ImageSize=FVector2D(48/Scale);
-    if(Model&&!UppercutIconTexture)
+    auto EnsureIcon=[&](TObjectPtr<UTexture2D>& Tex,FSlateBrush& Brush,const FString& Path)
     {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Definition(TEXT("swordUppercut")).Icon)))UppercutIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(UppercutIconTexture){UppercutIconBrush.SetResourceObject(UppercutIconTexture);UppercutIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
-    if(Model&&!HeavyIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->MasteryDefinition(TEXT("heavyStrike")).Icon)))HeavyIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(HeavyIconTexture){HeavyIconBrush.SetResourceObject(HeavyIconTexture);HeavyIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
+        if(!Model||Tex)return;
+        Tex=LoadCached(Path);
+        if(Tex){Brush.SetResourceObject(Tex);Brush.DrawAs=ESlateBrushDrawType::Image;}
+    };
+    EnsureIcon(UppercutIconTexture,UppercutIconBrush,Model?Definition(TEXT("swordUppercut")).Icon:FString());
+    EnsureIcon(HeavyIconTexture,HeavyIconBrush,Model?Model->MasteryDefinition(TEXT("heavyStrike")).Icon:FString());
     FireballIconBrush.ImageSize=FVector2D(48/Scale);
     IceSpikeIconBrush.ImageSize=FVector2D(48/Scale);
     IceArmorIconBrush.ImageSize=FVector2D(48/Scale);
     LightningHasteIconBrush.ImageSize=FVector2D(48/Scale);
-    if(Model&&!LightningHasteIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->LightningHasteDefinition().Icon)))LightningHasteIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(LightningHasteIconTexture){LightningHasteIconBrush.SetResourceObject(LightningHasteIconTexture);LightningHasteIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
-    if(Model&&!IceArmorIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->IceArmorDefinition().Icon)))IceArmorIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(IceArmorIconTexture){IceArmorIconBrush.SetResourceObject(IceArmorIconTexture);IceArmorIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
+    EnsureIcon(LightningHasteIconTexture,LightningHasteIconBrush,Model?Model->LightningHasteDefinition().Icon:FString());
+    EnsureIcon(IceArmorIconTexture,IceArmorIconBrush,Model?Model->IceArmorDefinition().Icon:FString());
     for(const FName Id:{FName(TEXT("stormDomain")),FName(TEXT("thunderLance"))})
     {
         auto& Brush=ElectricIconBrushes.FindOrAdd(Id);Brush.ImageSize=FVector2D(48/Scale);
         if(Model&&!ElectricIconTextures.FindRef(Id))
         {
-            TArray<uint8> Bytes;if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Definition(Id).Icon)))
-                ElectricIconTextures.Add(Id,FImageUtils::ImportBufferAsTexture2D(Bytes));
+            if(auto* Tex=LoadCached(Definition(Id).Icon))ElectricIconTextures.Add(Id,Tex);
         }
         Brush.SetResourceObject(ElectricIconTextures.FindRef(Id));Brush.DrawAs=ESlateBrushDrawType::Image;
     }
     BlizzardIconBrush.ImageSize=FVector2D(48/Scale);
-    if(Model&&!BlizzardIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->BlizzardDefinition().Icon)))BlizzardIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(BlizzardIconTexture){BlizzardIconBrush.SetResourceObject(BlizzardIconTexture);BlizzardIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
+    EnsureIcon(BlizzardIconTexture,BlizzardIconBrush,Model?Model->BlizzardDefinition().Icon:FString());
     AbsoluteZeroIconBrush.ImageSize=FVector2D(48/Scale);
-    if(Model&&!AbsoluteZeroIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->AbsoluteZeroDefinition().Icon)))AbsoluteZeroIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(AbsoluteZeroIconTexture){AbsoluteZeroIconBrush.SetResourceObject(AbsoluteZeroIconTexture);AbsoluteZeroIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
+    EnsureIcon(AbsoluteZeroIconTexture,AbsoluteZeroIconBrush,Model?Model->AbsoluteZeroDefinition().Icon:FString());
     FireTornadoIconBrush.ImageSize=FVector2D(48/Scale);
-    if(Model&&!FireTornadoIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->FireTornadoDefinition().Icon)))FireTornadoIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(FireTornadoIconTexture){FireTornadoIconBrush.SetResourceObject(FireTornadoIconTexture);FireTornadoIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
+    EnsureIcon(FireTornadoIconTexture,FireTornadoIconBrush,Model?Model->FireTornadoDefinition().Icon:FString());
     ThunderJudgmentIconBrush.ImageSize=FVector2D(48/Scale);
-    if(Model&&!ThunderJudgmentIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->ThunderJudgmentDefinition().Icon)))ThunderJudgmentIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(ThunderJudgmentIconTexture){ThunderJudgmentIconBrush.SetResourceObject(ThunderJudgmentIconTexture);ThunderJudgmentIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
+    EnsureIcon(ThunderJudgmentIconTexture,ThunderJudgmentIconBrush,Model?Model->ThunderJudgmentDefinition().Icon:FString());
     IceWallIconBrush.ImageSize=FVector2D(48/Scale);
-    if(Model&&!IceWallIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->IceWallDefinition().Icon)))IceWallIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(IceWallIconTexture){IceWallIconBrush.SetResourceObject(IceWallIconTexture);IceWallIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
+    EnsureIcon(IceWallIconTexture,IceWallIconBrush,Model?Model->IceWallDefinition().Icon:FString());
     LightningIconBrush.ImageSize=FVector2D(48/Scale);
-    if(Model&&!LightningIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->LightningDefinition().Icon)))LightningIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(LightningIconTexture){LightningIconBrush.SetResourceObject(LightningIconTexture);LightningIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
+    EnsureIcon(LightningIconTexture,LightningIconBrush,Model?Model->LightningDefinition().Icon:FString());
     MeteorIconBrush.ImageSize=FVector2D(48/Scale);
-    if(Model&&!MeteorIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->FireMagicDefinition(TEXT("meteor")).Icon)))MeteorIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(MeteorIconTexture){MeteorIconBrush.SetResourceObject(MeteorIconTexture);MeteorIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
+    EnsureIcon(MeteorIconTexture,MeteorIconBrush,Model?Model->FireMagicDefinition(TEXT("meteor")).Icon:FString());
     FlameArmorIconBrush.ImageSize=FVector2D(48/Scale);
     DragonBreathIconBrush.ImageSize=FVector2D(48/Scale);
-    if(Model&&!DragonBreathIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->FireMagicDefinition(TEXT("dragonBreath")).Icon)))DragonBreathIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(DragonBreathIconTexture){DragonBreathIconBrush.SetResourceObject(DragonBreathIconTexture);DragonBreathIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
-    if(Model&&!FlameArmorIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->FireMagicDefinition(TEXT("flameArmor")).Icon)))FlameArmorIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(FlameArmorIconTexture){FlameArmorIconBrush.SetResourceObject(FlameArmorIconTexture);FlameArmorIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
+    EnsureIcon(DragonBreathIconTexture,DragonBreathIconBrush,Model?Model->FireMagicDefinition(TEXT("dragonBreath")).Icon:FString());
+    EnsureIcon(FlameArmorIconTexture,FlameArmorIconBrush,Model?Model->FireMagicDefinition(TEXT("flameArmor")).Icon:FString());
     HolyLightIconBrush.ImageSize=FVector2D(48/Scale);
-    if(Model&&!HolyLightIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->HolyLightDefinition().Icon)))HolyLightIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(HolyLightIconTexture){HolyLightIconBrush.SetResourceObject(HolyLightIconTexture);HolyLightIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
+    EnsureIcon(HolyLightIconTexture,HolyLightIconBrush,Model?Model->HolyLightDefinition().Icon:FString());
     SanctuaryDomainIconBrush.ImageSize=FVector2D(48/Scale);
-    if(Model&&!SanctuaryDomainIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->SanctuaryDomainDefinition().Icon)))SanctuaryDomainIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(SanctuaryDomainIconTexture){SanctuaryDomainIconBrush.SetResourceObject(SanctuaryDomainIconTexture);SanctuaryDomainIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
+    EnsureIcon(SanctuaryDomainIconTexture,SanctuaryDomainIconBrush,Model?Model->SanctuaryDomainDefinition().Icon:FString());
     DashAttackIconBrush.ImageSize=FVector2D(48/Scale);
-    if(Model&&!DashAttackIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->MasteryDefinition(TEXT("dashAttack")).Icon)))DashAttackIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(DashAttackIconTexture){DashAttackIconBrush.SetResourceObject(DashAttackIconTexture);DashAttackIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
+    EnsureIcon(DashAttackIconTexture,DashAttackIconBrush,Model?Model->MasteryDefinition(TEXT("dashAttack")).Icon:FString());
     WhirlwindIconBrush.ImageSize=FVector2D(48/Scale);
-    if(Model&&!WhirlwindIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->MasteryDefinition(TEXT("whirlwind")).Icon)))WhirlwindIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(WhirlwindIconTexture){WhirlwindIconBrush.SetResourceObject(WhirlwindIconTexture);WhirlwindIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
+    EnsureIcon(WhirlwindIconTexture,WhirlwindIconBrush,Model?Model->MasteryDefinition(TEXT("whirlwind")).Icon:FString());
     QuickCombatIconBrush.ImageSize=FVector2D(48/Scale);
-    if(Model&&!QuickCombatIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->QuickCombatDefinition().Icon)))QuickCombatIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(QuickCombatIconTexture){QuickCombatIconBrush.SetResourceObject(QuickCombatIconTexture);QuickCombatIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
-    if(Model&&!IceSpikeIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->IceSpikeDefinition().Icon)))IceSpikeIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(IceSpikeIconTexture){IceSpikeIconBrush.SetResourceObject(IceSpikeIconTexture);IceSpikeIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
-    if(Model&&!FireballIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->FireballDefinition().Icon)))FireballIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(FireballIconTexture){FireballIconBrush.SetResourceObject(FireballIconTexture);FireballIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
-    if(Model&&!CriticalIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->CriticalStrikeDefinition().Icon)))CriticalIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(CriticalIconTexture){CriticalIconBrush.SetResourceObject(CriticalIconTexture);CriticalIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
-    if(Model&&!PistolIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->PistolDefinition().Icon)))PistolIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(PistolIconTexture){PistolIconBrush.SetResourceObject(PistolIconTexture);PistolIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
-    if(Model&&!DodgeIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->DodgeDefinition().Icon)))DodgeIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(DodgeIconTexture){DodgeIconBrush.SetResourceObject(DodgeIconTexture);DodgeIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
-    if(Model&&!DexterousHandsIconTexture)
-    {
-        TArray<uint8> Bytes;
-        if(FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Model->DexterousHandsDefinition().Icon)))DexterousHandsIconTexture=FImageUtils::ImportBufferAsTexture2D(Bytes);
-        if(DexterousHandsIconTexture){DexterousHandsIconBrush.SetResourceObject(DexterousHandsIconTexture);DexterousHandsIconBrush.DrawAs=ESlateBrushDrawType::Image;}
-    }
+    EnsureIcon(QuickCombatIconTexture,QuickCombatIconBrush,Model?Model->QuickCombatDefinition().Icon:FString());
+    EnsureIcon(IceSpikeIconTexture,IceSpikeIconBrush,Model?Model->IceSpikeDefinition().Icon:FString());
+    EnsureIcon(FireballIconTexture,FireballIconBrush,Model?Model->FireballDefinition().Icon:FString());
+    EnsureIcon(CriticalIconTexture,CriticalIconBrush,Model?Model->CriticalStrikeDefinition().Icon:FString());
+    EnsureIcon(PistolIconTexture,PistolIconBrush,Model?Model->PistolDefinition().Icon:FString());
+    EnsureIcon(DodgeIconTexture,DodgeIconBrush,Model?Model->DodgeDefinition().Icon:FString());
+    EnsureIcon(DexterousHandsIconTexture,DexterousHandsIconBrush,Model?Model->DexterousHandsDefinition().Icon:FString());
     if (Root) { Root->SetWidthOverride(PageWidth/Scale);Root->SetHAlign(HAlign_Fill);Root->SetContent(BuildPage()); if(Scroll) Scroll->SetScrollOffset(Offset); }
 }
 TSharedRef<SWidget> UColdSteelSkillPage::Label(const FString& Value,float Pixels,const FLinearColor& Color,bool bNumeric) const

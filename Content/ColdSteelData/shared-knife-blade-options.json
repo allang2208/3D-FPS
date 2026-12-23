@@ -9,27 +9,27 @@
       "appearance": "窄弧刀身 · 连续浅槽 · 石墨灰刀面",
       "effects": [
         {
-          "text": "攻击速度+15%",
+          "text": "攻击速度 +14%",
           "benefit": 1
         },
         {
-          "text": "削韧倍率-15%",
+          "text": "体力消耗 -12%",
+          "benefit": 1
+        },
+        {
+          "text": "物理伤害 -10%",
           "benefit": -1
         },
         {
-          "text": "体力消耗-15%",
-          "benefit": 1
-        },
-        {
-          "text": "物理伤害-5%",
+          "text": "韧性伤害 -20%",
           "benefit": -1
         }
       ],
       "stats": {
-        "physical_damage_mult": 0.95,
-        "attack_speed_mult": 1.15,
-        "stamina_mult": 0.85,
-        "toughness_damage_mult": 0.85
+        "physical_damage_mult": 0.9,
+        "attack_speed_mult": 1.14,
+        "stamina_mult": 0.88,
+        "toughness_damage_mult": 0.8
       },
       "special_effects": []
     },
@@ -40,26 +40,26 @@
       "appearance": "宽腹刀身 · 厚实脊面 · 宽银刃口",
       "effects": [
         {
-          "text": "攻击速度-10%",
-          "benefit": -1
-        },
-        {
-          "text": "削韧倍率+25%",
+          "text": "物理伤害 +15%",
           "benefit": 1
         },
         {
-          "text": "体力消耗+10%",
+          "text": "韧性伤害 +25%",
+          "benefit": 1
+        },
+        {
+          "text": "攻击速度 -10%",
           "benefit": -1
         },
         {
-          "text": "物理伤害+10%",
-          "benefit": 1
+          "text": "体力消耗 +12%",
+          "benefit": -1
         }
       ],
       "stats": {
-        "physical_damage_mult": 1.1,
+        "physical_damage_mult": 1.15,
         "attack_speed_mult": 0.9,
-        "stamina_mult": 1.1,
+        "stamina_mult": 1.12,
         "toughness_damage_mult": 1.25
       },
       "special_effects": []
@@ -71,23 +71,27 @@
       "appearance": "平顺弧腹 · 银灰百炼纹 · 素面刃口",
       "effects": [
         {
-          "text": "攻击速度-3%",
+          "text": "物理伤害 +5%",
+          "benefit": 1
+        },
+        {
+          "text": "暴击率 +5%",
+          "benefit": 1
+        },
+        {
+          "text": "物理护甲穿透 +8%",
+          "benefit": 1
+        },
+        {
+          "text": "体力消耗 +4%",
           "benefit": -1
-        },
-        {
-          "text": "削韧倍率+10%",
-          "benefit": 1
-        },
-        {
-          "text": "物理伤害+6%",
-          "benefit": 1
         }
       ],
       "stats": {
-        "physical_damage_mult": 1.06,
-        "attack_speed_mult": 0.97,
-        "stamina_mult": 1.0,
-        "toughness_damage_mult": 1.1
+        "physical_damage_mult": 1.05,
+        "melee_critical_chance_add": 5,
+        "physical_armor_penetration": 0.08,
+        "stamina_mult": 1.04
       },
       "special_effects": []
     }

@@ -120,11 +120,30 @@ int32 UColdSteelInventoryWidget::NativePaint(const FPaintArgs& A,const FGeometry
         Color.A*=Opacity;FSlateDrawElement::MakeText(Out,Layer+4,G.ToPaintGeometry(FVector2D(MaxWidth,Size+4)/Scale,FSlateLayoutTransform(FVector2D(X,Y)/Scale)),Text,Font,ESlateDrawEffect::None,Color);
     };
     const FString HoverId=IdAt(HoverPlace,PointerCell);
+    const int32 ActiveGroupSlot=Model->ProfileView().ActiveWeaponSlot;
+    // 方案 A · 冷钢白银（备用组）× 鎏金实心（当前激活组）：空槽与已装备武器组共用同一高对比口径。
+    const FLinearColor WepActiveFill=FLinearColor::FromSRGBColor(FColor(38,33,23,224));
+    const FLinearColor WepActiveFillHover=FLinearColor::FromSRGBColor(FColor(56,48,32,238));
+    const FLinearColor WepActiveEdge=FLinearColor::FromSRGBColor(FColor(224,192,118,255));
+    const FLinearColor WepActiveEdgeHover=FLinearColor::FromSRGBColor(FColor(244,216,148,255));
+    const FLinearColor WepActiveBadgeFill=FLinearColor::FromSRGBColor(FColor(220,186,108,255));
+    const FLinearColor WepActiveBadgeEdge=FLinearColor::FromSRGBColor(FColor(244,218,152,255));
+    const FLinearColor WepActiveBadgeText=FLinearColor::FromSRGBColor(FColor(22,18,12,255));
+    const FLinearColor WepStandbyFill=FLinearColor::FromSRGBColor(FColor(27,32,40,224));
+    const FLinearColor WepStandbyFillHover=FLinearColor::FromSRGBColor(FColor(42,50,62,238));
+    const FLinearColor WepStandbyEdge=FLinearColor::FromSRGBColor(FColor(102,114,132,235));
+    const FLinearColor WepStandbyEdgeHover=FLinearColor::FromSRGBColor(FColor(148,162,182,255));
+    const FLinearColor WepStandbyPlus=FLinearColor::FromSRGBColor(FColor(186,198,214,235));
+    const FLinearColor WepStandbyBadgeFill=FLinearColor::FromSRGBColor(FColor(50,58,70,245));
+    const FLinearColor WepStandbyBadgeEdge=FLinearColor::FromSRGBColor(FColor(152,166,186,255));
+    const FLinearColor WepStandbyBadgeText=FLinearColor::FromSRGBColor(FColor(236,242,250,255));
     auto Item=[&](const FColdSteelItem& I,float X,float Y,float W,float H,bool Name,bool Hotbar=false,int32 GearSlot=-1){
+        const int32 ItemWeaponGroup=(GearSlot==6||GearSlot==8)?1:(GearSlot==9||GearSlot==11)?2:0;
+        const bool bItemActiveWeaponGroup=(ItemWeaponGroup==1&&ActiveGroupSlot==6)||(ItemWeaponGroup==2&&ActiveGroupSlot==9);
         Opacity=I.InstanceId==DraggedItem?.3f:1.f;const auto* P=Presentation.Find(I.InstanceId);
         const bool SelectedItem=I.InstanceId==Selected,Hovered=I.InstanceId==HoverId;
         const FVector2f CardMin(X+1,Y+1),CardMax(X+W-1,Y+H-1);
-        const float Stroke=SelectedItem?2.f:1.f;
+        const float Stroke=SelectedItem?2.f:(ItemWeaponGroup>0?(bItemActiveWeaponGroup?1.6f:1.25f):(I.bLocked?1.5f:1.f));
         const float CardRadius=FMath::Min(ColdSteelUI::InventoryItemRadius,FMath::Min(W-2,H-2)*.5f);
         // Fractional gear columns and custom vertices must use the same unsnapped geometry.
         auto DrawCard=[&](FLinearColor Fill,FLinearColor Edge,int32 Z){
@@ -134,8 +153,13 @@ int32 UColdSteelInventoryWidget::NativePaint(const FPaintArgs& A,const FGeometry
             FSlateDrawElement::MakeBox(Out,Layer+Z,G.ToPaintGeometry((CardMax-CardMin)/Scale,FSlateLayoutTransform(CardMin/Scale)),&Brush,ESlateDrawEffect::NoPixelSnapping,Fill);
         };
         FLinearColor CardFill=Hovered?GunsmithUI::Gray(80,175):GunsmithUI::Gray(55,128);
-        if(!bWarehouse&&Name&&P&&!P->Rarity.IsEmpty()){
-            // Reuse the cached, equipment-filtered rarity. A pale translucent wash keeps the art readable.
+        if(ItemWeaponGroup>0){
+            CardFill=bItemActiveWeaponGroup
+                ?(Hovered?WepActiveFillHover:WepActiveFill)
+                :(Hovered?WepStandbyFillHover:WepStandbyFill);
+        }
+        else if(Name&&P&&!P->Rarity.IsEmpty()){
+            // Reuse the cached, equipment-filtered rarity in both backpack and warehouse.
             CardFill=FMath::Lerp(ColdSteelUI::RarityColor(P->Rarity),FLinearColor::White,.30f);
             CardFill.A=Hovered?.24f:.18f;
         }
@@ -195,9 +219,9 @@ int32 UColdSteelInventoryWidget::NativePaint(const FPaintArgs& A,const FGeometry
             const float Time=GlintSeconds+float(GetTypeHash(I.InstanceId)%1000)/1000.f;
             // 工具强化复用右上加工光晕：只在 ≥2 级点亮，色统一走 ColdSteelUI::Enhanced。
             // 不按档位分色——稀有度已有 6 档语义色，挪用会混淆两套口径。
-            if(P->Enhancement>0||P->ToolEnhanceLevel>=2)DrawProcessingCorner(Out,Layer+4,G,Scale,FVector2f(CardMax.X-CornerInset,CardMin.Y+CornerInset),FVector2f(-1,0),FVector2f(0,1),CornerSize,CornerRadius,ColdSteelUI::Enhanced,Time,Opacity);
-            if(P->Crafted)DrawProcessingCorner(Out,Layer+4,G,Scale,FVector2f(CardMax.X-CornerInset,CardMax.Y-CornerInset),FVector2f(-1,0),FVector2f(0,-1),CornerSize,CornerRadius,ColdSteelUI::Crafted,Time+.7f,Opacity);
-            if(P->Enchanted)DrawProcessingCorner(Out,Layer+4,G,Scale,FVector2f(CardMin.X+CornerInset,CardMax.Y-CornerInset),FVector2f(1,0),FVector2f(0,-1),CornerSize,CornerRadius,ColdSteelUI::Enchanted,Time+1.4f,Opacity);
+            if(P->Enhancement>0||P->ToolEnhanceLevel>=2)DrawProcessingCorner(Out,Layer+4,G,Scale,FVector2f(CardMax.X-CornerInset,CardMin.Y+CornerInset),FVector2f(-1,0),FVector2f(0,1),CornerSize,CornerRadius,ColdSteelUI::CornerEnhanced,Time,Opacity);
+            if(P->Crafted)DrawProcessingCorner(Out,Layer+4,G,Scale,FVector2f(CardMax.X-CornerInset,CardMax.Y-CornerInset),FVector2f(-1,0),FVector2f(0,-1),CornerSize,CornerRadius,ColdSteelUI::CornerCrafted,Time+.7f,Opacity);
+            if(P->Enchanted)DrawProcessingCorner(Out,Layer+4,G,Scale,FVector2f(CardMin.X+CornerInset,CardMax.Y-CornerInset),FVector2f(1,0),FVector2f(0,-1),CornerSize,CornerRadius,ColdSteelUI::CornerEnchanted,Time+1.4f,Opacity);
             // 左下角等级芯片：出厂 1 级也显示 Lv.1（石头与青铜外观差别大，背包里要能分辨）。
             // 工具不可堆叠（Count 恒 1），与右下数量芯片不会重叠。
             if(P->ToolEnhanceLevel>0){
@@ -207,7 +231,18 @@ int32 UColdSteelInventoryWidget::NativePaint(const FPaintArgs& A,const FGeometry
                 Label(LevelText,X+4,Y+H-FontSize-4,FontSize,GunsmithUI::Text,Width-2);
             }
         }
-        DrawCard(FLinearColor::Transparent,SelectedItem?GunsmithUI::Silver:GunsmithUI::Edge,5);
+        if(I.bLocked&&!Hotbar)
+        {
+            const float LockSz=FMath::Clamp(FMath::Min(W,H)*0.22f,11.f,15.f);
+            const float BaseLockPad=(P&&P->Enhancement>0)?(CornerSize+2.f):3.f;
+            const float LockPadX=ItemWeaponGroup>0?FMath::Max(BaseLockPad,30.f):BaseLockPad;
+            const float LockX=X+W-LockSz-LockPadX,LockY=Y+3.f;
+            Box(LockX,LockY,LockSz,LockSz,FLinearColor(0.06f,0.08f,0.12f,0.88f),ColdSteelUI::HUDGold.CopyWithNewOpacity(0.85f),3.f,1.f,5);
+            Label(TEXT("锁"),LockX+1.5f,LockY+0.5f,FMath::Max(8.5f,LockSz-4.5f),ColdSteelUI::HUDGoldLight,LockSz,ETextWeight::SemiBold);
+        }
+        const FLinearColor WeaponGroupEdge=bItemActiveWeaponGroup?(Hovered?WepActiveEdgeHover:WepActiveEdge):(Hovered?WepStandbyEdgeHover:WepStandbyEdge);
+        const FLinearColor OutlineEdge=SelectedItem?GunsmithUI::Silver:(ItemWeaponGroup>0?WeaponGroupEdge:(I.bLocked?ColdSteelUI::HUDGold.CopyWithNewOpacity(0.75f):GunsmithUI::Edge));
+        DrawCard(FLinearColor::Transparent,OutlineEdge,5);
         Opacity=1;
     };
     // One blurred drawer behind translucent groups; sharp content stays above the glass.
@@ -218,12 +253,37 @@ int32 UColdSteelInventoryWidget::NativePaint(const FPaintArgs& A,const FGeometry
     int32 Equipped=0;for(const auto& I:Model->Items())if(I.Place==1)++Equipped;
     Label(FString::Printf(TEXT("%d / %d"),Equipped,SlotNames().Num()),L.Width-92,12,12,GunsmithUI::Secondary,80);
     for(int32 N=0;N<SlotNames().Num();++N){const int32 DisplayCell=ColdSteelEquipmentLayout::CellForSlot(N);const float X=12+(DisplayCell%3)*(L.GearWidth+6),Y=L.GearY+(DisplayCell/3)*L.GearPitch;const int32 Index=Owner(Model->Items(),1,N);
+        const int32 WeaponGroup=(N==6||N==8)?1:(N==9||N==11)?2:0;
+        const bool bActiveWeaponGroup=(WeaponGroup==1&&ActiveGroupSlot==6)||(WeaponGroup==2&&ActiveGroupSlot==9);
         if(Index>=0)Item(Model->Items()[Index],X,Y,L.GearWidth,L.GearHeight,false,false,N);
         else {const bool Lock=Locked(Model->Items(),N),Hover=HoverPlace==1&&PointerCell==N;
-            Box(X,Y,L.GearWidth,L.GearHeight,GunsmithUI::Gray(Hover?65:18,Hover?120:90),Hover?GunsmithUI::Gray(230,95):GunsmithUI::Gray(220,28),ColdSteelUI::InventoryItemRadius);
+            const FLinearColor SlotFill=WeaponGroup>0
+                ?(bActiveWeaponGroup?(Hover?WepActiveFillHover:WepActiveFill):(Hover?WepStandbyFillHover:WepStandbyFill))
+                :GunsmithUI::Gray(Hover?65:18,Hover?120:90);
+            const FLinearColor SlotEdge=WeaponGroup>0
+                ?(bActiveWeaponGroup?(Hover?WepActiveEdgeHover:WepActiveEdge):(Hover?WepStandbyEdgeHover:WepStandbyEdge))
+                :(Hover?GunsmithUI::Gray(230,95):GunsmithUI::Gray(220,28));
+            const float SlotStroke=WeaponGroup>0?(bActiveWeaponGroup?1.6f:1.25f):1.f;
+            Box(X,Y,L.GearWidth,L.GearHeight,SlotFill,SlotEdge,ColdSteelUI::InventoryItemRadius,SlotStroke);
             Label(SlotNames()[N],X+12,Y+(L.GearHeight>=66?15:9),14,GunsmithUI::Secondary,L.GearWidth-40);
             Label(Lock?TEXT("双手占用"):TEXT("未装备"),X+12,Y+(L.GearHeight>=66?38:30),12,GunsmithUI::Muted,L.GearWidth-40);
-            Label(Lock?TEXT("—"):TEXT("+"),X+L.GearWidth-28,Y+(L.GearHeight-16)/2,16,GunsmithUI::Gray(Lock?100:145),18,ETextWeight::Bold);}
+            const FLinearColor PlusColor=WeaponGroup>0?(Lock?GunsmithUI::Gray(118):(bActiveWeaponGroup?WepActiveEdge:WepStandbyPlus)):GunsmithUI::Gray(Lock?100:145);
+            Label(Lock?TEXT("—"):TEXT("+"),X+L.GearWidth-28,Y+(L.GearHeight-16)/2,16,PlusColor,18,ETextWeight::Bold);}
+        if(WeaponGroup>0)
+        {
+            const FLinearColor PillFill=bActiveWeaponGroup?WepActiveBadgeFill:WepStandbyBadgeFill;
+            const FLinearColor PillEdge=bActiveWeaponGroup?WepActiveBadgeEdge:WepStandbyBadgeEdge;
+            const FLinearColor PillTxt=bActiveWeaponGroup?WepActiveBadgeText:WepStandbyBadgeText;
+            const float PillW=22.f,PillH=16.f;
+            const float PillX=X+L.GearWidth-PillW-5.f,PillY=Y+5.f;
+            Box(PillX,PillY,PillW,PillH,PillFill,PillEdge,3.5f,1.f,6);
+            const FString GroupGlyph=WeaponGroup==1?TEXT("Ⅰ"):TEXT("Ⅱ");
+            const auto BadgeFont=LabelFont(10.5f,ETextWeight::Bold);
+            const FVector2D GlyphSize=Measure->Measure(GroupGlyph,BadgeFont)*Scale;
+            const float GlyphX=PillX+(PillW-float(GlyphSize.X))*0.5f;
+            const float GlyphY=PillY+(PillH-float(GlyphSize.Y))*0.5f;
+            FSlateDrawElement::MakeText(Out,Layer+7,G.ToPaintGeometry(FVector2D(PillW,PillH)/Scale,FSlateLayoutTransform(FVector2D(GlyphX,GlyphY)/Scale)),GroupGlyph,BadgeFont,ESlateDrawEffect::None,PillTxt);
+        }
     }
     }
     int32 Cells=0,Count=0;for(const auto& I:Model->Items())if(I.Place==Container&&(!bWarehouse||I.Container==Model->ActiveContainer)&&I.Cell>=Start&&I.Cell<Start+Rows*18){Cells+=I.Width*I.Height;++Count;}
@@ -270,7 +330,7 @@ int32 UColdSteelInventoryWidget::NativePaint(const FPaintArgs& A,const FGeometry
             X+=PreviewCell%18*L.Cell;Y=L.BagY+(PreviewCell-Start)/18*L.Cell;W=FMath::Min(PreviewSpan.X*L.Cell,L.Width-X-12);H=FMath::Min(PreviewSpan.Y*L.Cell,L.BagY+Rows*L.Cell-Y);}
         else if(PreviewPlace==1){const int32 DisplayCell=ColdSteelEquipmentLayout::CellForSlot(PreviewCell);X+=DisplayCell%3*(L.GearWidth+6);Y=L.GearY+DisplayCell/3*L.GearPitch;W=L.GearWidth;}
         else if(PreviewPlace==ColdSteelCompartment::Place){X+=PreviewCell%L.CompGrid.X*L.Cell;Y=L.CompY+PreviewCell/L.CompGrid.X*L.Cell;W=PreviewCells.X*L.Cell;H=PreviewCells.Y*L.Cell;}
-        const auto Color=I?(bPreviewValid?ColdSteelUI::Success:ColdSteelUI::Danger):ColdSteelUI::Accent;Box(X,Y,W,H,Fade(Color,.12f),Color,2,2,5);
+        const auto Color=I?(bPreviewValid?ColdSteelUI::Success:ColdSteelUI::Danger):ColdSteelUI::Accent;Box(X,Y,W,H,Fade(Color,.12f),Color,2,2,8);
     }
     FString Message;FLinearColor Tone=GunsmithUI::Secondary;
     if(PreviewPlace>=0&&!PreviewReason.IsEmpty()){Message=PreviewReason;Tone=bPreviewValid?ColdSteelUI::Success:ColdSteelUI::Danger;}
@@ -278,5 +338,5 @@ int32 UColdSteelInventoryWidget::NativePaint(const FPaintArgs& A,const FGeometry
     else if(const auto* P=Presentation.Find(Selected)){Message=TEXT("已选中 · ")+P->Name;Tone=ColdSteelUI::TextPrimary;}
     if(!Message.IsEmpty())Label(Message,12,L.HotY+14,12,Tone,L.Width-24);
     if(bWarehouse)Label(TEXT("单击查看 · 右键取出 · Shift+单击拆分"),12,L.HotY+33,12,ColdSteelUI::TextTertiary,L.Width-24);
-    return Layer+6;
+    return Layer+9;
 }

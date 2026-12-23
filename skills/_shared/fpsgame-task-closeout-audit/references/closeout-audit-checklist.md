@@ -14,7 +14,7 @@
 - **逐条核销对话需求**：核对用户本段对话中的每条要求与中途返工修正（数值、音效复用、改名、交互手感、特效细节），确认没有某一条只改了一半（例如主攻击改了音效复用但冲刺/技能分支漏改）。
 - **跨系统注册与 Tag 分支**：
   - 新增子类或移除父类 Tag（如移除 `MinerZombie` 改加 `HammerMinerZombie`）时，全仓搜索旧 Tag 的 `ActorHasTag(...)` 与 `Cast<...>`，检查名称显示、韧性/防御核心表、图鉴/刷怪菜单、尸体/倒地接地、伤害类型/克制判定（如圣光亡灵）、共享音频白名单等是否全部覆盖。
-  - 若有静态数据校验工具（如 `Tools/Monsters/check_monster_core_stats.py`），必须运行并确认 `PROBLEMS (0)`；同时核查 `MonsterCoreStats.cpp` 等类型分发链中**具体派生子类（如 `AForestWolfMonster`）必须排在父类兜底（如 `AWolfMonster`）之前**，严禁子类属性被父类分支静默覆盖。
+  - 若有静态数据校验工具（如 `Tools/Monsters/check_monster_core_stats.py`、`Tools/UI/validate_modification_copy_standard.py`），必须运行并确认 `0` 违规（改造件三层分离、零术语漂移、零缺 `｜` 特殊效果、零弓/近战缺数值）；同时核查 `MonsterCoreStats.cpp` 等类型分发链中**具体派生子类（如 `AForestWolfMonster`）必须排在父类兜底（如 `AWolfMonster`）之前**，严禁子类属性被父类分支静默覆盖。
   - **UE 5.8 Python 材质构建与 Masked 骨骼植被材质暗坑**：调用 `MaterialEditingLibrary.connect_material_expressions` 时须显式断言返回值 `== True`（`VertexColor` RGB 输出引脚为空串 `""`，`Desaturation` 输入引脚为 `""`，误写 `"RGB"`/`"Input"` 会静默断线导致默认灰白棋盘格）；骨骼附着 Masked 植被材质严禁手写带 LWC/WPO 循环依赖的 Custom HLSL，应使用纯原生 UE 5.8 SM6 节点并无头确认 `0 warnings`。
 - **预加载与打包目录**：
   - 新增怪物/武器/技能/召唤物路径是否纳入 `GatherAssetPaths`、`MonsterPreloadRegistry` 或对应子系统预载？召唤技能是否顺带预载了召唤物资产？

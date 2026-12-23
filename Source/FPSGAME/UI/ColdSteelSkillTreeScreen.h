@@ -20,6 +20,10 @@ class FPSGAME_API UColdSteelSkillTreeScreen : public UUserWidget
     GENERATED_BODY()
 public:
     void SetHUD(UColdSteelHUDWidget* Owner);
+    /** Set initial skill before AddToPlayerScreen() so first open only builds once. */
+    void SetInitialSelection(FName Skill);
+    /** Show/hide the cached full-screen tree (detaches Model->OnChanged and pauses canvas ticks while closed). */
+    void SetScreenOpen(bool bOpen, FName InitialSkill = NAME_None);
     void Select(FName Skill);
     /** Unwinds sub-views (magic wheel / specialization page) first, then closes the screen. */
     bool HandleEscapeKey();
@@ -41,7 +45,6 @@ private:
     UPROPERTY(Transient) TObjectPtr<UColdSteelStatusModel> Model;
     /** Top notices (learn / unlock / spec) drawn above this screen; the HUD copy is collapsed meanwhile. */
     UPROPERTY(Transient) TObjectPtr<class UColdSteelProgressNotification> Notices;
-    UPROPERTY(Transient) TMap<FString, TObjectPtr<UTexture2D>> IconTextures;
     /** Quickbar strip (same UColdSteelQuickSlot as the HUD hotbar) and the staff magic-wheel configuration. */
     UPROPERTY(Transient) TArray<TObjectPtr<class UColdSteelQuickSlot>> StripSlots;
     UPROPERTY(Transient) TObjectPtr<class UColdSteelMagicWheel> WheelConfig;
@@ -50,7 +53,7 @@ private:
     TSharedPtr<SWidget> WheelPanel;
     FName PendingDrag;
     bool bWheelOpen = false;
-    TMap<FString, TSharedPtr<FSlateBrush>> IconBrushes;
+    bool bScreenOpen = false;
     TSharedPtr<SColdSteelSkillTreeCanvas> TreeCanvas, SpecCanvas;
     TSharedPtr<SBox> TreePage, SpecPage, DetailHost, SpecPreview;
     FName Group = NAME_None, Selected = TEXT("fireball"), SpecSkill, SpecNode;
@@ -58,9 +61,13 @@ private:
     bool bSpec = false;
     /** Why the last 免费习得 / 投入 click failed (model message); shown in the footer until the selection changes. */
     FString ActionError;
+    /** Cached header summary updated only on RefreshAll() instead of traversing 46 nodes every Slate frame. */
+    FText HeaderSummaryText;
     /** DetailWidth() the current detail column was built for. */
     float BuiltDetailWidth = 0.f;
     float SpecPulseTime = 0.f;
+    uint64 LastTreeSignature = 0;
+    uint64 LastDetailSignature = 0;
     FDelegateHandle ChangedHandle;
     ColdSteelTreePanel::FStyle TreeStyle;
     FSlateBrush SlotBrush, KeyChip, KeyChipOn, KeyChipEmpty, GoldDot;
@@ -96,8 +103,12 @@ private:
     TSharedRef<SWidget> BuildQuickStrip();
     TSharedRef<SWidget> BuildWheelPanel();
     void ToggleWheel(bool bOpen);
-    void Relayout();
-    void RefreshAll();
+    void Relayout(bool bRefresh = true);
+    void RefreshAll(bool bForce = false);
+    void OnModelChanged();
+    void UpdateHeaderSummary();
+    uint64 ComputeTreeSignature() const;
+    uint64 ComputeDetailSignature() const;
     void OpenSpec(FName Skill);
     void CloseSpec();
     void SelectSpecNode(FName Node);

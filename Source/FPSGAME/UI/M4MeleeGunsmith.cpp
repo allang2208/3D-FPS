@@ -43,14 +43,14 @@ void UM4GunsmithWidget::AppendMeleeOverview(const FColdSteelItem& Item)
         const auto After=ColdSteelMelee::Evaluate(Item,Profile,&Model()->Draft());
         Row(ColdSteelWeaponText::TotalDamage,Before.Damage,After.Damage,2,TEXT(""));
         Row(ColdSteelWeaponText::AttackInterval,Before.AttackSeconds*1000.,After.AttackSeconds*1000.,0,TEXT(" ms"),true);
-        Row(TEXT("攻击距离"),Before.BaseReach/100.,After.BaseReach/100.,2,TEXT(" m"));
-        Row(TEXT("普通攻击体力消耗"),Before.AttackStamina,After.AttackStamina,1,TEXT(""),true);
+        Row(ColdSteelWeaponText::AttackDistance,Before.BaseReach/100.,After.BaseReach/100.,2,TEXT(" m"));
+        Row(ColdSteelWeaponText::StaminaCost,Before.AttackStamina,After.AttackStamina,1,TEXT(""),true);
         if(Before.Modifiers.CriticalChanceAdd!=0.||After.Modifiers.CriticalChanceAdd!=0.)
             Row(ColdSteelWeaponText::CriticalChance,Before.Modifiers.CriticalChanceAdd,After.Modifiers.CriticalChanceAdd,0,TEXT("%"));
         if(Before.Modifiers.MeleeCriticalDamageBonus!=0.||After.Modifiers.MeleeCriticalDamageBonus!=0.)
-            Row(TEXT("暴击伤害"),Before.Modifiers.MeleeCriticalDamageBonus*100.,After.Modifiers.MeleeCriticalDamageBonus*100.,0,TEXT("%"));
+            Row(ColdSteelWeaponText::CriticalBonus,Before.Modifiers.MeleeCriticalDamageBonus*100.,After.Modifiers.MeleeCriticalDamageBonus*100.,0,TEXT("%"));
         Row(ColdSteelWeaponText::ToughnessMultiplier,Before.Modifiers.ToughnessDamage,After.Modifiers.ToughnessDamage,2,TEXT("×"));
-        Row(TEXT("重击蓄力速度加成"),Before.HeavyChargeSpeedBonus*100.,After.HeavyChargeSpeedBonus*100.,0,TEXT("%"));
+        Row(ColdSteelWeaponText::HeavyChargeSpeed,Before.HeavyChargeSpeedBonus*100.,After.HeavyChargeSpeedBonus*100.,0,TEXT("%"));
         if(Before.Modifiers.MartialDamage!=1.||After.Modifiers.MartialDamage!=1.)
             Row(TEXT("武技伤害倍率"),Before.Modifiers.MartialDamage,After.Modifiers.MartialDamage,2,TEXT("×"));
         if(Before.Modifiers.HeavyToughness!=1.||After.Modifiers.HeavyToughness!=1.)
@@ -98,11 +98,11 @@ void UM4GunsmithWidget::AppendMeleeOverview(const FColdSteelItem& Item)
         Row(ColdSteelWeaponText::AttackDistance,Factory.CombatReachCM/100,Draft.CombatReachCM/100,2,TEXT(" m"));
         Row(ColdSteelWeaponText::StaminaCost,Factory.StaminaCost,Draft.StaminaCost,2,TEXT(""),true);
         if(!FMath::IsNearlyEqual(Factory.HeavyReleaseStaminaCost,Factory.StaminaCost)||!FMath::IsNearlyEqual(Draft.HeavyReleaseStaminaCost,Draft.StaminaCost))
-            Row(TEXT("重击出手体力消耗"),Factory.HeavyReleaseStaminaCost,Draft.HeavyReleaseStaminaCost,2,TEXT(""),true);
-        Row(TEXT("韧性伤害倍率"),Factory.ToughnessDamage,Draft.ToughnessDamage,2,TEXT("×"));
+            Row(ColdSteelWeaponText::HeavyStaminaCost,Factory.HeavyReleaseStaminaCost,Draft.HeavyReleaseStaminaCost,2,TEXT(""),true);
+        Row(ColdSteelWeaponText::ToughnessMultiplier,Factory.ToughnessDamage,Draft.ToughnessDamage,2,TEXT("×"));
         if(!FMath::IsNearlyEqual(Factory.HeavyDamageMultiplier,1.)||!FMath::IsNearlyEqual(Draft.HeavyDamageMultiplier,1.))
             Row(TEXT("重击伤害倍率"),Factory.HeavyDamageMultiplier,Draft.HeavyDamageMultiplier,2,TEXT("×"));
-        Row(TEXT("重击蓄力速度加成"),Factory.HeavyChargeSpeedBonus*100.,Draft.HeavyChargeSpeedBonus*100.,0,TEXT("%"));
+        Row(ColdSteelWeaponText::HeavyChargeSpeed,Factory.HeavyChargeSpeedBonus*100.,Draft.HeavyChargeSpeedBonus*100.,0,TEXT("%"));
         const auto BeforeRunes=Model()->Calculate(Item.Definition,Parts).Melee;
         const auto AfterRunes=Model()->Calculate(Item.Definition,Model()->Draft()).Melee;
         if(!FMath::IsNearlyEqual(BeforeRunes.BlockStamina,1.)||!FMath::IsNearlyEqual(AfterRunes.BlockStamina,1.))
@@ -110,11 +110,11 @@ void UM4GunsmithWidget::AppendMeleeOverview(const FColdSteelItem& Item)
         if(BeforeRunes.MeleeCriticalChanceAdd!=0.||AfterRunes.MeleeCriticalChanceAdd!=0.)
             Row(ColdSteelWeaponText::CriticalChance,BeforeRunes.MeleeCriticalChanceAdd,AfterRunes.MeleeCriticalChanceAdd,0,TEXT("%"));
         if(BeforeRunes.MeleeCriticalDamageBonus!=0.||AfterRunes.MeleeCriticalDamageBonus!=0.)
-            Row(TEXT("暴击伤害"),BeforeRunes.MeleeCriticalDamageBonus*100.,AfterRunes.MeleeCriticalDamageBonus*100.,0,TEXT("%"));
+            Row(ColdSteelWeaponText::CriticalBonus,BeforeRunes.MeleeCriticalDamageBonus*100.,AfterRunes.MeleeCriticalDamageBonus*100.,0,TEXT("%"));
         if(!FMath::IsNearlyZero(BeforeRunes.PhysicalAttackAdd)||!FMath::IsNearlyZero(AfterRunes.PhysicalAttackAdd))
-            Row(TEXT("物理攻击力"),Factory.PhysicalAttack,Draft.PhysicalAttack,0,TEXT(""));
+            Row(ColdSteelWeaponText::PhysicalAttack,Factory.PhysicalAttack,Draft.PhysicalAttack,0,TEXT(""));
         if(BeforeRunes.PhysicalArmorPenetration>0.||AfterRunes.PhysicalArmorPenetration>0.)
-            Row(TEXT("改造物理防御穿透"),BeforeRunes.PhysicalArmorPenetration*100.,AfterRunes.PhysicalArmorPenetration*100.,0,TEXT("%"));
+            Row(ColdSteelWeaponText::ArmorPenetration,BeforeRunes.PhysicalArmorPenetration*100.,AfterRunes.PhysicalArmorPenetration*100.,0,TEXT("%"));
         Row(TEXT("所有技能冷却倍率"),BeforeRunes.SkillCooldown,AfterRunes.SkillCooldown,2,TEXT("×"),true);
         Row(TEXT("武技冷却倍率"),BeforeRunes.MartialCooldown,AfterRunes.MartialCooldown,2,TEXT("×"),true);
         Row(TEXT("魔法技能冷却倍率"),BeforeRunes.MagicCooldown,AfterRunes.MagicCooldown,2,TEXT("×"),true);
@@ -152,7 +152,7 @@ void UM4GunsmithWidget::AppendMeleeOverview(const FColdSteelItem& Item)
     if(ColdSteelInventory::Number(Item,TEXT("innate_erosion_intelligence"))>0||ColdSteelInventory::Number(Item,TEXT("innate_erosion_wisdom"))>0)
         Row(TEXT("自带侵蚀伤害倍率"),Before.Modifiers.InnateErosionMultiplier,After.Modifiers.InnateErosionMultiplier,2,TEXT("×"));
     Row(TEXT("重击伤害倍率"),Before.HeavyMultiplier,After.HeavyMultiplier,2,TEXT("×"));
-    Row(TEXT("重击蓄力速度加成"),Before.HeavyChargeSpeedBonus*100.,After.HeavyChargeSpeedBonus*100.,0,TEXT("%"));
+    Row(ColdSteelWeaponText::HeavyChargeSpeed,Before.HeavyChargeSpeedBonus*100.,After.HeavyChargeSpeedBonus*100.,0,TEXT("%"));
     Row(TEXT("重击韧性伤害倍率"),Before.Modifiers.HeavyToughnessMultiplier(),After.Modifiers.HeavyToughnessMultiplier(),2,TEXT("×"));
     Row(TEXT("攻击击退距离"),Before.KnockbackCM,After.KnockbackCM,1,TEXT(" cm"));
     if(Before.Modifiers.AllAttackKnockback!=1.||After.Modifiers.AllAttackKnockback!=1.)
@@ -195,9 +195,9 @@ void UM4GunsmithWidget::AppendMeleeOverview(const FColdSteelItem& Item)
         (CompareSwing?Before.SlashReach:Before.ThrustReach)/100,(CompareSwing?After.SlashReach:After.ThrustReach)/100,2,TEXT(" m"));
     Row(ColdSteelWeaponText::StaminaCost,Before.AttackStamina,After.AttackStamina,2,TEXT(""),true);
     Row(TEXT("命中硬直时间倍率"),Before.Modifiers.HitReaction,After.Modifiers.HitReaction,2,TEXT("×"));
-    Row(TEXT("韧性伤害倍率"),Before.Modifiers.ToughnessDamage,After.Modifiers.ToughnessDamage,2,TEXT("×"));
-    Row(TEXT("改造物理防御穿透"),Before.Modifiers.PhysicalArmorPenetration*100,After.Modifiers.PhysicalArmorPenetration*100,0,TEXT("%"));
-    Row(TEXT("格挡伤害减免"),Before.BlockReduction*100,After.BlockReduction*100,0,TEXT("%"));
+    Row(ColdSteelWeaponText::ToughnessMultiplier,Before.Modifiers.ToughnessDamage,After.Modifiers.ToughnessDamage,2,TEXT("×"));
+    Row(ColdSteelWeaponText::ArmorPenetration,Before.Modifiers.PhysicalArmorPenetration*100,After.Modifiers.PhysicalArmorPenetration*100,0,TEXT("%"));
+    Row(ColdSteelWeaponText::BlockDamageReduction,Before.BlockReduction*100,After.BlockReduction*100,0,TEXT("%"));
     if(Item.Definition==TEXT("ue_tang_dao"))
     {
         Row(TEXT("所受伤害倍率（乘法叠加）"),Before.Modifiers.DamageTaken,After.Modifiers.DamageTaken,2,TEXT("×"),true);

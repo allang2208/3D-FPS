@@ -1,7 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "ColdSteelInventoryTypes.h"
-namespace ColdSteelDetail { enum class EKind : uint8 { Other, Firearm, Bow, Melee, Magic, Armor, Shield, Tool }; }
+namespace ColdSteelDetail { enum class EKind : uint8 { Other, Firearm, Bow, Melee, Magic, Staff, Spellbook, Armor, Shield, Tool, Throwable }; }
 class UColdSteelStatusModel;
 class UGunsmithSystem;
 /** A read-only instance supplied by a view which owns its own item list. */
@@ -24,6 +24,15 @@ struct FColdSteelTooltipRow
     bool bPreview=false;
     bool bInlineStatModifier=false;
     FName FieldId=NAME_None; // Unregistered catalogue rows retain their authored section.
+    // Scheme B V2 normalized dual-segment bar metadata (12-subclass benchmark engine).
+    bool bHasBar=false;
+    bool bBarLowerBetter=false;
+    float BarBase01=0.f;
+    float BarCurrent01=0.f;
+    float BarTick01=-1.f;
+    uint8 BarStyle=0; // 0=Steel, 1=Magic, 2=Gold
+    FString BarDeltaText;
+    int32 BarDeltaTone=0; // 1=gain, -1=drawback, 0=neutral
     static FColdSteelTooltipRow Metric(FName Id,const FString& Name,const FString& Text,int32 SemanticTone=0)
     {
         FColdSteelTooltipRow R{Name,Text,SemanticTone};R.FieldId=Id;return R;
@@ -64,19 +73,45 @@ struct FColdSteelTooltipSetInfo
     TArray<FColdSteelTooltipRow> Bonuses;
     bool operator==(const FColdSteelTooltipSetInfo&) const = default;
 };
+/**
+ * 缩略浮窗底部的高亮摘要条（附魔蓝 / 改造绿 / 特性金 / 专注警示红）。
+ */
+struct FColdSteelTooltipHighlight
+{
+    FString Title, Badge, Body;
+    uint8 Style=0; // 0=Enchant(blue), 1=Mod(green), 2=Trait(gold), 3=Warn(red)
+    FString SecondaryBody;
+    bool operator==(const FColdSteelTooltipHighlight&) const = default;
+};
+/**
+ * 附魔详情展开面板的单条词缀完整规则（数据源：enhancement.json）。
+ */
+struct FColdSteelTooltipEnchantDetail
+{
+    FString Name, SlotLabel, RestrictionLabel, Description;
+    bool operator==(const FColdSteelTooltipEnchantDetail&) const = default;
+};
 struct FColdSteelTooltipContent
 {
     FString Name,Type,Rarity,Description,Icon,Enhancement;
     FString Location,ValueScope,ComparisonTitle;
+    FString BenchmarkLabel,BenchmarkRefLabel;
+    FString EnchantAffixName,StaffSpecialtyLabel;
     int32 Level=0;
     int32 EnhancementLevel=0;
+    int32 ModInstalledCount=0,ModTotalSlots=0;
+    bool bHasEnchantment=false;
+    bool bCrownInstalled=false,bCrownActive=false;
     bool bEquipment=false;
+    bool bDualWingEquipment=false;
     ColdSteelDetail::EKind DetailKind=ColdSteelDetail::EKind::Other;
     double FoodLifetimeDays=0;
     float FoodProgress=0;
     bool bTorchFuel=false;
     bool HasLifetimeBar() const { return bTorchFuel || FoodLifetimeDays>0.; }
     bool bWideIcon=false;
+    TArray<FString> HeaderTags;
+    TArray<FColdSteelTooltipHighlight> HoverHighlights;
     TArray<FColdSteelTooltipRow> Summary,SummaryPreview,Comparison;
     TArray<FColdSteelTooltipCard> Cards; // enchant, craft, main
     /** 武器特殊性质；为空时工具提示不渲染该段。 */
@@ -84,6 +119,8 @@ struct FColdSteelTooltipContent
     /** 装备所属套装；不是套装件时用 bHasSet=false，浮窗不渲染该段。 */
     FColdSteelTooltipSetInfo Set;
     bool bHasSet=false;
+    /** 固定详情附魔卡点击「附魔详情」后展开的完整规则列表。 */
+    TArray<FColdSteelTooltipEnchantDetail> EnchantDetails;
     bool operator==(const FColdSteelTooltipContent&) const = default;
 };
 FPSGAME_API FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& Item,UColdSteelStatusModel* Model,UGunsmithSystem* Gunsmith,const FString& Location = FString());

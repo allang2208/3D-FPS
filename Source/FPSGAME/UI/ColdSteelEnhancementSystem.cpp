@@ -1,4 +1,5 @@
 #include "ColdSteelEnhancementSystem.h"
+#include "../FPSGAMECharacter.h"
 #include "../FPSGAMEPlayerController.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
@@ -6,6 +7,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "../Weapons/Kukri/KukriEnchantment.h"
 #include "../Skills/ColdSteelSkillRules.h"
+#include "../Building/CookingSystem.h"
 #include "../Building/ForgingQuality.h"
 #include "../Building/GunAssemblyQuality.h"
 #include "ColdSteelStatusModel.h"
@@ -209,12 +211,32 @@ int64 UColdSteelEnhancementSystem::BackpackScrollCount(const FString& Definition
         if((Item.Place==0||Item.Place==ColdSteelInventory::ColdSteelCompartment::Place)&&Item.Definition==Definition&&Item.Count>0)Count+=Item.Count;
     return Count;
 }
+bool UColdSteelEnhancementSystem::CanUseWarehouseScrolls(const AActor* Station)const
+{
+    const AActor* Ref=Station;
+    if(!Ref)
+    {
+        if(const auto* P=ColdSteelAuthority::Model(this))Ref=P->RuntimePawn();
+        if(!Ref)
+            if(const auto* PC=Cast<AFPSGAMEPlayerController>(UGameplayStatics::GetPlayerController(this,0)))
+                Ref=PC->GetEnhancementStation()?PC->GetEnhancementStation():static_cast<const AActor*>(PC->GetPawn());
+    }
+    const UWorld* World=Ref?Ref->GetWorld():GetWorld();
+    if(!World||!Ref)return false;
+    return UColdSteelCookingSystem::IsLocationInTownSupplyZone(World,Ref->GetActorLocation(),Ref);
+}
+int64 UColdSteelEnhancementSystem::ScrollCount(const FString& Definition,const AActor* Station)const
+{
+    if(CanUseWarehouseScrolls(Station))
+        if(const auto* P=ColdSteelAuthority::Model(this))return P->CountMaterial(Definition);
+    return BackpackScrollCount(Definition);
+}
 int64 UColdSteelEnhancementSystem::StoneCostForLevel(int32 TargetLevel)const
 {
     const int64 LevelN=FMath::Max<int64>(1,int64(TargetLevel));
     return FMath::Max<int64>(1,StoneBase+StonePerLevel*LevelN);
 }
-FColdSteelEnhanceQuote UColdSteelEnhancementSystem::Quote(const FString& Id,const FString& ScrollId)const
+FColdSteelEnhanceQuote UColdSteelEnhancementSystem::Quote(const FString& Id,const FString& ScrollId,const AActor* Station)const
 {
     auto* P=ColdSteelAuthority::Model(this);FColdSteelEnhanceQuote Q;Q.ItemId=Id;Q.ScrollId=ScrollId;Q.Revision=P->Snapshot().Generation;
     Q.Reason=TEXT("请先将装备放入工作台");const auto* I=BenchItem();if(!I||I->InstanceId!=Id||!Supports(*I))return Q;
@@ -236,7 +258,7 @@ FColdSteelEnhanceQuote UColdSteelEnhancementSystem::Quote(const FString& Id,cons
         const auto* O=Scroll(ScrollId);if(!O||!CanEnchant(*I,*O)){Q.Reason=TEXT("卷轴与该装备不兼容");return Q;}
         auto Enchant=Obj(Data,TEXT("_enchantData"));if(!Enchant)Enchant=MakeShared<FJsonObject>();
         if(Str(Obj(Enchant,*O->Slot),TEXT("id"))==O->Id){Q.Reason=TEXT("已拥有相同词缀");return Q;}
-        Cost(O->Item,1,true);Cost(TEXT("magic_dust"),O->Dust);
+        Cost(O->Item,1,!CanUseWarehouseScrolls(Station));Cost(TEXT("magic_dust"),O->Dust);
         auto AffixData=MakeShared<FJsonObject>();AffixData->SetStringField(TEXT("id"),O->Id);AffixData->SetStringField(TEXT("name"),O->Name);AffixData->SetObjectField(TEXT("effects"),O->Effects);
         Enchant->SetObjectField(O->Slot,AffixData);Data->SetObjectField(TEXT("_enchantData"),Enchant);
         // Rebuild from the two surviving slots. Replacing a suffix removes its previous effects.
@@ -273,14 +295,14 @@ bool UColdSteelEnhancementSystem::Apply(const FColdSteelEnhanceQuote& Expected,F
         Message=!Sent?TEXT("背包正在同步，请稍后重试"):bNetworkPending?TEXT("已提交，等待服务器确认"):LastNetworkMessage;
         return Sent&&(bNetworkPending||bLastNetworkSuccess);
     }
-    return ApplyAuthority(Expected,Message);
+    return ApplyAuthority(Expected,Message,PC->GetEnhancementStation());
 }
-bool UColdSteelEnhancementSystem::ApplyAuthority(const FColdSteelEnhanceQuote& Expected,FString& Message)
+bool UColdSteelEnhancementSystem::ApplyAuthority(const FColdSteelEnhanceQuote& Expected,FString& Message,const AActor* Station)
 {
     if(!GetWorld()||GetWorld()->GetNetMode()==NM_Client){Message=TEXT("等待服务器确认");return false;}
     auto* P=ColdSteelAuthority::Model(this);
     if(Expected.Revision!=P->Snapshot().Generation){Message=TEXT("物品或材料已变化，请重新确认");return false;}
-    P->SyncRuntime();const auto Q=Quote(Expected.ItemId,Expected.ScrollId);if(!Q.Valid){Message=Q.Reason;return false;}
+    P->SyncRuntime();const auto Q=Quote(Expected.ItemId,Expected.ScrollId,Station);if(!Q.Valid){Message=Q.Reason;return false;}
     auto Next=P->Snapshot();auto* I=&Next.EnhancementItem;if(I->InstanceId!=Q.ItemId)return false;
     // Only processing JSON changes: identity, cells, ammo, cooldown, attachments stay intact.
     I->Data=Q.After.Data;

@@ -1,4 +1,5 @@
 #include "ColdSteelMagicWheel.h"
+#include "ColdSteelDataIconCache.h"
 #include "ColdSteelMagicQuickCast.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelHUDWidget.h"
@@ -35,6 +36,20 @@ void UColdSteelMagicWheel::Configure(UColdSteelHUDWidget* OwnerHUD)
     SetVisibility(bConfiguration?ESlateVisibility::Visible:ESlateVisibility::HitTestInvisible);
     RefreshBindings();
 }
+void UColdSteelMagicWheel::SetActiveListening(bool bActive)
+{
+    if(!Model)return;
+    if(bActive)
+    {
+        if(!ChangedHandle.IsValid())ChangedHandle=Model->OnChanged.AddUObject(this,&ThisClass::RefreshBindings);
+        RefreshBindings();
+    }
+    else
+    {
+        if(ChangedHandle.IsValid()){Model->OnChanged.Remove(ChangedHandle);ChangedHandle.Reset();}
+        ClearHover();
+    }
+}
 void UColdSteelMagicWheel::NativeConstruct()
 {
     Super::NativeConstruct();
@@ -60,26 +75,40 @@ void UColdSteelMagicWheel::RefreshBindings()
 void UColdSteelMagicWheel::RequestIcons()
 {
     if(!Model)return;
+    auto* IconCache=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelDataIconCache>():nullptr;
     TArray<FSoftObjectPath> Pending;
+    bool bResolvedAny=false;
     for(FName Skill:Skills)
     {
         if(Skill.IsNone()||Textures.Contains(Skill))continue;
         const auto* Definition=Model->QuickSkillDefinition(Skill);
         if(!Definition||Definition->Icon.IsEmpty())continue;
+        if(IconCache)
+        {
+            if(UTexture2D* Cached=IconCache->GetTexture(Definition->Icon))
+            {
+                Textures.Add(Skill,Cached);FSlateBrush Brush;Brush.SetResourceObject(Cached);
+                Brush.ImageSize=FVector2D(64);Brush.DrawAs=ESlateBrushDrawType::Image;Brushes.Add(Skill,Brush);
+                bResolvedAny=true;
+                continue;
+            }
+        }
         const FString Package=TEXT("/Game/ColdSteelData/")+FPaths::GetPath(Definition->Icon)/FPaths::GetBaseFilename(Definition->Icon);
         const FSoftObjectPath Path(Package+TEXT(".")+FPaths::GetBaseFilename(Package));
         IconPaths.Add(Skill,Path);Pending.AddUnique(Path);
     }
+    if(bResolvedAny)Repaint();
     if(Pending.IsEmpty())return;
     if(IconLoad)IconLoad->CancelHandle();
     IconLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(Pending,FStreamableDelegate::CreateWeakLambda(this,[this]()
     {
+        auto* Cache=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelDataIconCache>():nullptr;
         for(const auto& Entry:IconPaths)
         {
             auto* Texture=Cast<UTexture2D>(Entry.Value.ResolveObject());
             if(!Texture&&Model)
                 if(const auto* Def=Model->QuickSkillDefinition(Entry.Key);Def&&!Def->Icon.IsEmpty())
-                    Texture=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Def->Icon);
+                    Texture=Cache?Cache->GetTexture(Def->Icon):FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Def->Icon);
             if(Texture)
             {
                 Textures.Add(Entry.Key,Texture);FSlateBrush Brush;Brush.SetResourceObject(Texture);

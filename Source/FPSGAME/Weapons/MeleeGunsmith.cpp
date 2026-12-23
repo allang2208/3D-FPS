@@ -1,4 +1,5 @@
 #include "GunsmithSystem.h"
+#include "GunsmithOptionText.h"
 #include "ModularSwordVisual.h"
 #include "RuneSwordRhythm.h"
 #include "FrostSwordRunes.h"
@@ -48,7 +49,8 @@ void UGunsmithSystem::LoadMeleeCatalog()
             const auto Data=Entry->AsObject();FGunsmithOption Part;
             Part.Id=Data->GetStringField(TEXT("id"));Part.Name=Data->GetStringField(TEXT("name"));
             Part.Description=Data->GetStringField(TEXT("description"));
-            if(Key==TEXT("blade_material"))Part.Appearance=Part.Description;
+            Data->TryGetStringField(TEXT("appearance"),Part.Appearance);
+            if(Key==TEXT("blade_material")&&Part.Appearance.IsEmpty())Part.Appearance=Part.Description;
             Part.ReadSpecialEffects(Data);
             const TArray<TSharedPtr<FJsonValue>>* Compatible=nullptr;
             if(Data->TryGetArrayField(TEXT("weapons"),Compatible))for(const auto& Id:*Compatible)Part.CompatibleWeapons.Add(Id->AsString());
@@ -160,6 +162,7 @@ void UGunsmithSystem::LoadMeleeCatalog()
             Stats->TryGetNumberField(TEXT("panchi_angle_degrees"),Part.Melee.PanChiAngleDegrees);
             Stats->TryGetNumberField(TEXT("panchi_pull_cm"),Part.Melee.PanChiPullCM);
             Stats->TryGetNumberField(TEXT("panchi_magic_damage_scale"),Part.Melee.PanChiMagicDamageScale);
+            ColdSteelGunsmithText::NormalizeOption(Part,ColdSteelGunsmithText::EOptionDomain::Melee);
             FactoryOptions.FindChecked(Key).Add(MoveTemp(Part));
         }
     }

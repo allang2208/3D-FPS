@@ -7,6 +7,8 @@
 #include "ColdSteelScrollBar.h"
 #include "ColdSteelSkillPage.h"
 #include "ColdSteelSkillTreeScreen.h"
+#include "ColdSteelDataIconCache.h"
+#include "../Skills/ColdSteelSkillTree.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelUIStyle.h"
 #include "ColdSteelVitalsSlate.h"
@@ -63,6 +65,22 @@ void UColdSteelHUDWidget::NativeConstruct()
     if (StatusModel && !StaminaHandle.IsValid())
         StaminaHandle = StatusModel->OnStaminaChanged.AddUObject(this, &ThisClass::RefreshStamina);
     RefreshStamina();
+    // 进入关卡后后台分帧预热技能树主图标（<=2张/<=2ms每帧），让首次按 T 打开同样零卡顿。
+    if (StatusModel)
+    {
+        if (auto* IconCache = GetGameInstance() ? GetGameInstance()->GetSubsystem<UColdSteelDataIconCache>() : nullptr)
+        {
+            TArray<FString> SkillIcons;
+            const auto& Tree = ColdSteelSkillTree::Get();
+            SkillIcons.Reserve(Tree.Nodes.Num());
+            for (const auto& Node : Tree.Nodes)
+            {
+                const FString& Path = StatusModel->DevelopmentSkillDefinition(Node.Id).Icon;
+                if (!Path.IsEmpty()) SkillIcons.Add(Path);
+            }
+            IconCache->EnqueuePrewarm(SkillIcons);
+        }
+    }
 }
 
 void UColdSteelHUDWidget::NativeDestruct()

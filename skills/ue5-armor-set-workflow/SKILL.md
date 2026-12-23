@@ -30,7 +30,7 @@ description: FPSGAME 新增护甲、防具、可穿戴五件套及其衍生单�
 
 ## 4. 设置背包浮窗
 
-同步 `UI/ColdSteelItemTooltipData.cpp`、`ColdSteelItemTooltipSummary.cpp`、`ColdSteelTooltipCraftQuality.cpp`。完整和简略浮窗均以实际角色和装备实例显示部位、品质、物防／魔防、强化前后、正负词条、已穿件数、总件数和整套效果。工艺显示实付材质、保底和裁剪加成。百分比不重复换算，长中文优先横排。套装显示名须与图册一致。
+同步 `UI/ColdSteelItemTooltipData.cpp`、`ColdSteelItemTooltipSummary.cpp`、`ColdSteelTooltipCraftQuality.cpp`。完整和简略浮窗均遵循 [冷钢 UI 正式规则](../../Docs/UI/ui-cold-steel-design-system.md)（Scheme B V2 圆角暗枪钢架构）与 [统一词缀规范](../../Docs/UI/modification-part-copy-standard-20261223.md)（唯一词源 `ColdSteelWeaponText.h`、`<规范术语> <±数值><单位>` 单空格 + ASCII `+`/`-`），以实际角色和装备实例显示部位、品质、物防／魔防、强化前后、正负词条、已穿件数、总件数和整套效果。工艺显示实付材质、保底和裁剪加成。百分比不重复换算，长中文优先横排。套装显示名须与图册一致。
 
 ## 5. 制作配方、图纸与解锁
 

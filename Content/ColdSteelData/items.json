@@ -2322,7 +2322,8 @@
     "scroll_id": "convergence",
     "stack_max": 99,
     "type": "附魔卷轴",
-    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll"
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "description": ""
   },
   "enchant_scroll_heavy": {
     "rarity": "common",
@@ -2339,7 +2340,8 @@
     "scroll_id": "heavy",
     "stack_max": 99,
     "type": "附魔卷轴",
-    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll"
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "description": ""
   },
   "enchant_scroll_sharp": {
     "rarity": "common",
@@ -2356,7 +2358,8 @@
     "scroll_id": "sharp",
     "stack_max": 99,
     "type": "附魔卷轴",
-    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll"
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "description": ""
   },
   "enchant_scroll_calm": {
     "rarity": "epic",
@@ -2373,7 +2376,8 @@
     "scroll_id": "calmFirearm",
     "stack_max": 99,
     "type": "附魔卷轴",
-    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll"
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "description": ""
   },
   "enchant_scroll_boundless_strength": {
     "rarity": "epic",
@@ -2390,7 +2394,8 @@
     "scroll_id": "boundlessStrength",
     "stack_max": 99,
     "type": "附魔卷轴",
-    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll"
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "description": ""
   },
   "enchant_scroll_blood_wolf": {
     "rarity": "legendary",
@@ -2407,7 +2412,8 @@
     "scroll_id": "bloodWolf",
     "stack_max": 99,
     "type": "附魔卷轴",
-    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll"
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "description": ""
   },
   "enchant_scroll_frost_hawk": {
     "rarity": "legendary",
@@ -2424,7 +2430,8 @@
     "scroll_id": "frostHawk",
     "stack_max": 99,
     "type": "附魔卷轴",
-    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll"
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "description": ""
   },
   "enchant_scroll_azure_dragon": {
     "rarity": "legendary",
@@ -2441,7 +2448,8 @@
     "scroll_id": "azureDragon",
     "stack_max": 99,
     "type": "附魔卷轴",
-    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll"
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "description": ""
   },
   "enchant_scroll_dealer": {
     "rarity": "legendary",
@@ -2458,7 +2466,8 @@
     "scroll_id": "dealer",
     "stack_max": 99,
     "type": "附魔卷轴",
-    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll"
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "description": ""
   },
   "enchant_scroll_big_blind": {
     "rarity": "mythic",
@@ -2475,7 +2484,8 @@
     "scroll_id": "bigBlind",
     "stack_max": 99,
     "type": "附魔卷轴",
-    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll"
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "description": ""
   },
   "enchant_scroll_berserk": {
     "rarity": "mythic",
@@ -2492,7 +2502,8 @@
     "scroll_id": "berserkMelee",
     "stack_max": 99,
     "type": "附魔卷轴",
-    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll"
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "description": ""
   },
   "enchant_scroll_cowboy": {
     "rarity": "epic",
@@ -2509,7 +2520,8 @@
     "scroll_id": "cowboy",
     "stack_max": 99,
     "type": "附魔卷轴",
-    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll"
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "description": ""
   },
   "enchant_scroll_rift_slash": {
     "rarity": "epic",
@@ -2526,7 +2538,8 @@
     "scroll_id": "riftSlash",
     "stack_max": 99,
     "type": "附魔卷轴",
-    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll"
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "description": ""
   },
   "enchant_scroll_electrified": {
     "rarity": "epic",
@@ -2543,7 +2556,8 @@
     "scroll_id": "electrifiedMelee",
     "stack_max": 99,
     "type": "附魔卷轴",
-    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll"
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "description": ""
   },
   "enchant_scroll_shatter_bullet": {
     "rarity": "epic",
@@ -2560,7 +2574,8 @@
     "scroll_id": "shatterBullet",
     "stack_max": 99,
     "type": "附魔卷轴",
-    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll"
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "description": ""
   },
   "enchant_scroll_skeleton": {
     "rarity": "rare",
@@ -2577,7 +2592,8 @@
     "scroll_id": "skeletonArcher",
     "stack_max": 99,
     "type": "附魔卷轴",
-    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll"
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "description": ""
   },
   "enchant_scroll_tarantula": {
     "rarity": "uncommon",
@@ -2594,7 +2610,8 @@
     "scroll_id": "tarantula",
     "stack_max": 99,
     "type": "附魔卷轴",
-    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll"
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "description": ""
   },
   "enchant_scroll_turbocharger": {
     "rarity": "rare",
@@ -2611,7 +2628,8 @@
     "scroll_id": "turbocharger",
     "stack_max": 99,
     "type": "附魔卷轴",
-    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll"
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "description": ""
   },
   "enhancement_stone": {
     "category": "enhancement",

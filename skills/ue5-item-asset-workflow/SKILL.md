@@ -17,6 +17,8 @@ description: 为 FPSGAME 制作非枪械物品：写实图标、按形态分流�
 
 护甲/手套/鞋靴/裤装的 `bonusStats`、套装、百分比语义与联机目标取值，读取 [装备属性词条、套装与联机取值](references/equipment-stat-effects.md)。 为什么：统一显示单位可避免将倍率、百分比加成和百分点误读为不同的实际数值。
 
+- **2026-12-23 装备/改造件/附魔卷轴/投掷物统一文案与仓储规则**：① 任何装备、生产工具、盾牌、弓、法杖的改造件词缀均遵守 [改造件统一规范与术语标准](../../Docs/UI/modification-part-copy-standard-20261223.md)（`ColdSteelWeaponText.h` 单一词源、`<规范术语> <±数值><单位>`、`special_effects` 强制 `标题｜说明` 分列，改表后跑 `python Tools/UI/validate_modification_copy_standard.py`）；② 新增附魔卷轴须在 `Content/ColdSteelData/enhancement.json` 写全 `restriction` 与玩家可读的完整 `description`（支持 `标题｜说明` 自动分段），固定详情浮窗「完整规则 + / 收起规则 -」按钮直接读取该字段（上半区常驻实算数值、下方追加展开完整规则，禁易缺字 `▴`/`▾`）；③ 投掷物沿用非装备稀有度规则并接入 Scheme B V2 武器级标尺与公式浮窗；④ 全部背包/商店/仓库及 15 类城镇工作台统一遵循「主背包 `Place 0` 优先 + 夹层 `Place 5` 兜底 + `bLocked` 锁定保护 + 城镇主仓全局调用」。 为什么：确保新装备、新卷轴、新投掷物接入即符合统一词缀、浮窗展开与城镇仓储契约。
+
 - 头部装备、第一人称视野层与背包图标完整接入：[头部装备、第一人称视野层与背包图标完整接入](references/head-equipment-and-inventory-icons.md)。按问题读取，历史证据不授权自动重测。 为什么：「头部装备、第一人称视野层与背包图标完整接入」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
 
 - 背包新增、容量、重力与背带动态及联机，读取[背包工作流](references/backpack-equipment.md)；该引用随仓库发布，可在维护源不可用时使用。 为什么：「背包工作流」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。

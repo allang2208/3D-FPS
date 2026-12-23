@@ -34,6 +34,10 @@ namespace Fields
     inline constexpr FField EquipmentMagicAttack{TEXT("equipment_magic_attack"),ColdSteelWeaponText::EquipmentMagicAttack,TEXT(""),EGroup::Casting};
     inline constexpr FField ManaCost{TEXT("mana_cost"),ColdSteelWeaponText::ManaCost,TEXT("%"),EGroup::Casting};
     inline constexpr FField CastSpeed{TEXT("cast_speed"),ColdSteelWeaponText::CastSpeed,TEXT("%"),EGroup::Casting};
+    inline constexpr FField FocusCastSpeed{TEXT("focus_cast_speed"),TEXT("专注施法速度"),TEXT("%"),EGroup::Casting};
+    inline constexpr FField FocusManaCost{TEXT("focus_mana_cost"),TEXT("专注法术耗蓝"),TEXT("%"),EGroup::Casting};
+    inline constexpr FField FocusMoveSpeed{TEXT("focus_move_speed"),TEXT("专注移动速度"),TEXT("%"),EGroup::Casting};
+    inline constexpr FField FocusInterruptPenalty{TEXT("focus_interrupt_penalty"),TEXT("打断扣蓝惩罚"),TEXT("%"),EGroup::Casting};
     inline constexpr FField Defense{TEXT("defense"),TEXT("防御力"),TEXT(""),EGroup::Defense};
     inline constexpr FField MagicDefense{TEXT("magic_defense"),TEXT("魔法防御力"),TEXT(""),EGroup::Defense};
     inline constexpr FField ShieldBlockReduction{TEXT("shield_block_reduction"),ColdSteelWeaponText::ShieldBlockReduction,TEXT("%"),EGroup::Defense};
@@ -75,6 +79,20 @@ namespace Fields
     inline constexpr FField EnhancedMagicFormula{TEXT("formula_magic_enhanced"),ColdSteelWeaponText::EnhancedMagicAttackFormula,TEXT(""),EGroup::Formula,TEXT("强化后魔攻")};
     inline constexpr FField PhysicalDefenseFormula{TEXT("formula_defense"),ColdSteelWeaponText::PhysicalDefenseFormula,TEXT(""),EGroup::Formula,TEXT("物理防御公式")};
     inline constexpr FField MagicDefenseFormula{TEXT("formula_magic_defense"),ColdSteelWeaponText::MagicDefenseFormula,TEXT(""),EGroup::Formula,TEXT("魔法防御公式")};
+    inline constexpr FField ThrowDamage{TEXT("throw_damage"),TEXT("中心魔伤"),TEXT(""),EGroup::Ballistics};
+    inline constexpr FField ThrowBurstDamage{TEXT("throw_burst_damage"),TEXT("引爆魔伤"),TEXT(""),EGroup::Ballistics};
+    inline constexpr FField ThrowBurnDps{TEXT("throw_burn_dps"),TEXT("每秒燃烧"),TEXT(" /s"),EGroup::Ballistics};
+    inline constexpr FField ThrowFullBurn{TEXT("throw_full_burn"),TEXT("理论满烧"),TEXT(""),EGroup::Ballistics};
+    inline constexpr FField ThrowRadius{TEXT("throw_radius"),TEXT("作用半径"),TEXT(" m"),EGroup::Handling};
+    inline constexpr FField ThrowFuse{TEXT("throw_fuse"),TEXT("引信时间"),TEXT(" s"),EGroup::Handling};
+    inline constexpr FField ThrowDuration{TEXT("throw_duration"),TEXT("燃烧持续"),TEXT(" s"),EGroup::Handling};
+    inline constexpr FField ThrowKnockback{TEXT("throw_knockback"),TEXT("爆炸击退"),TEXT(" m/s"),EGroup::Ballistics};
+    inline constexpr FField ThrowToughness{TEXT("throw_toughness"),TEXT("削韧冲击"),TEXT(""),EGroup::Ballistics};
+    inline constexpr FField ThrowStun{TEXT("throw_stun"),TEXT("基础眩晕"),TEXT(" s"),EGroup::Handling};
+    inline constexpr FField ThrowHumanoidStun{TEXT("throw_humanoid_stun"),TEXT("类人眩晕"),TEXT(" s"),EGroup::Handling};
+    inline constexpr FField ThrowFormula{TEXT("formula_throw_primary"),TEXT("主效果计算公式"),TEXT(""),EGroup::Formula};
+    inline constexpr FField ThrowFormulaSecondary{TEXT("formula_throw_secondary"),TEXT("次级效果公式"),TEXT(""),EGroup::Formula};
+    inline constexpr FField ThrowFormulaTertiary{TEXT("formula_throw_tertiary"),TEXT("波及与判定公式"),TEXT(""),EGroup::Formula};
     inline constexpr FField Damage{TEXT("damage"),ColdSteelWeaponText::TotalDamage,TEXT(""),EGroup::Other};
     inline constexpr FField AttackInterval{TEXT("attack_interval"),ColdSteelWeaponText::AttackInterval,TEXT(" ms"),EGroup::Other};
     inline constexpr FField BurstInterval{TEXT("burst_interval"),TEXT("组内射击间隔"),TEXT(" ms"),EGroup::Other};
@@ -102,7 +120,7 @@ namespace Layout
     inline constexpr float RowPadding=2.f, GroupBottom=8.f, DrawerPadding=6.f;
     inline constexpr float HeaderIcon=98.f, NarrowHeaderIcon=62.f;
     inline constexpr float OverviewValue=23.f, OverviewText=16.f;
-    inline constexpr float Width=520.f;
+    inline constexpr float HoverWidth=424.f, Width=832.f, SingleWingWidth=540.f, NonEquipPinnedWidth=448.f, DualWingMinViewport=1280.f;
     inline bool Wide(float W){return W>WideThreshold;}
     inline float GroupRail(float W,float Scale){return Wide(W)?(TitleWidth+GroupGap)/Scale:0.f;}
     inline float ValueRail(float W,float Content,float Scale){return FMath::Min(Content*.46f,((W<=NarrowThreshold?NarrowLabelWidth:LabelWidth)+ValueGap)/Scale);}

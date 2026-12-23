@@ -30,6 +30,24 @@
           },
           "special_effects": [
             "穿心蓄势｜学会穿心箭后满拉蓄力至就绪，穿心箭伤害+30%。"
+          ],
+          "effects": [
+            {
+              "text": "物理伤害 +5%",
+              "benefit": 1
+            },
+            {
+              "text": "穿心箭伤害 +30%",
+              "benefit": 1
+            },
+            {
+              "text": "体力消耗 +50%",
+              "benefit": -1
+            },
+            {
+              "text": "持续拉弓耗体 +50%",
+              "benefit": -1
+            }
           ]
         },
         {
@@ -54,7 +72,33 @@
             "shot_damage_mult": 0.95,
             "range_mult": 0.68
           },
-          "special_effects": []
+          "special_effects": [],
+          "effects": [
+            {
+              "text": "单箭伤害 -5%",
+              "benefit": -1
+            },
+            {
+              "text": "有效射程 -32%",
+              "benefit": -1
+            },
+            {
+              "text": "拉弓速度 +40%",
+              "benefit": 1
+            },
+            {
+              "text": "体力消耗 -30%",
+              "benefit": 1
+            },
+            {
+              "text": "持续拉弓耗体 -30%",
+              "benefit": 1
+            },
+            {
+              "text": "腰射散布 -25%",
+              "benefit": 1
+            }
+          ]
         },
         {
           "id": "heavy_limb",
@@ -80,7 +124,41 @@
             "stamina_mult": 1.4,
             "charge_stamina_mult": 1.4
           },
-          "special_effects": []
+          "special_effects": [],
+          "effects": [
+            {
+              "text": "单箭伤害 +22%",
+              "benefit": 1
+            },
+            {
+              "text": "暴击伤害 +25%",
+              "benefit": 1
+            },
+            {
+              "text": "有效射程 +25%",
+              "benefit": 1
+            },
+            {
+              "text": "子弹速度 +20%",
+              "benefit": 1
+            },
+            {
+              "text": "拉弓速度 -25%",
+              "benefit": -1
+            },
+            {
+              "text": "体力消耗 +40%",
+              "benefit": -1
+            },
+            {
+              "text": "持续拉弓耗体 +40%",
+              "benefit": -1
+            },
+            {
+              "text": "腰射散布 +20%",
+              "benefit": -1
+            }
+          ]
         },
         {
           "id": "steady_limb",
@@ -105,7 +183,37 @@
             "stamina_mult": 0.9,
             "charge_stamina_mult": 0.9
           },
-          "special_effects": []
+          "special_effects": [],
+          "effects": [
+            {
+              "text": "单箭伤害 -4%",
+              "benefit": -1
+            },
+            {
+              "text": "有效射程 -28%",
+              "benefit": -1
+            },
+            {
+              "text": "拉弓速度 +25%",
+              "benefit": 1
+            },
+            {
+              "text": "搭箭耗时 -22%",
+              "benefit": 1
+            },
+            {
+              "text": "体力消耗 -10%",
+              "benefit": 1
+            },
+            {
+              "text": "持续拉弓耗体 -10%",
+              "benefit": 1
+            },
+            {
+              "text": "腰射散布 -42%",
+              "benefit": 1
+            }
+          ]
         },
         {
           "id": "highland_far_peak",
@@ -134,7 +242,41 @@
             "stamina_mult": 1.4,
             "charge_stamina_mult": 1.4
           },
-          "special_effects": []
+          "special_effects": [],
+          "effects": [
+            {
+              "text": "单箭伤害 +28%",
+              "benefit": 1
+            },
+            {
+              "text": "暴击伤害 +35%",
+              "benefit": 1
+            },
+            {
+              "text": "有效射程 +35%",
+              "benefit": 1
+            },
+            {
+              "text": "子弹速度 +20%",
+              "benefit": 1
+            },
+            {
+              "text": "拉弓速度 -25%",
+              "benefit": -1
+            },
+            {
+              "text": "体力消耗 +40%",
+              "benefit": -1
+            },
+            {
+              "text": "持续拉弓耗体 +40%",
+              "benefit": -1
+            },
+            {
+              "text": "腰射散布 +25%",
+              "benefit": -1
+            }
+          ]
         },
         {
           "id": "highland_cloudpiercer",
@@ -163,7 +305,41 @@
             "stamina_mult": 1.5,
             "charge_stamina_mult": 1.5
           },
-          "special_effects": []
+          "special_effects": [],
+          "effects": [
+            {
+              "text": "物理伤害 +18%",
+              "benefit": 1
+            },
+            {
+              "text": "暴击伤害 +55%",
+              "benefit": 1
+            },
+            {
+              "text": "有效射程 +45%",
+              "benefit": 1
+            },
+            {
+              "text": "子弹速度 +25%",
+              "benefit": 1
+            },
+            {
+              "text": "拉弓速度 -35%",
+              "benefit": -1
+            },
+            {
+              "text": "体力消耗 +50%",
+              "benefit": -1
+            },
+            {
+              "text": "持续拉弓耗体 +50%",
+              "benefit": -1
+            },
+            {
+              "text": "腰射散布 +30%",
+              "benefit": -1
+            }
+          ]
         },
         {
           "id": "frontier_eclipse",
@@ -186,6 +362,20 @@
           "special_effects": [
             "食相｜弓系攻击与技能命中叠1层，每层令目标受伤+3%，最多10层；命中刷新10秒，到期整组消失。",
             "扩散｜目标死亡时把现有层数扩散给10米内目标，并刷新其持续时间。"
+          ],
+          "effects": [
+            {
+              "text": "拉弓速度 +25%",
+              "benefit": 1
+            },
+            {
+              "text": "体力消耗 -15%",
+              "benefit": 1
+            },
+            {
+              "text": "持续拉弓耗体 -15%",
+              "benefit": 1
+            }
           ]
         },
         {
@@ -211,6 +401,28 @@
           "special_effects": [
             "极光束｜箭化为蓝色光束，箭伤转为魔法伤害。",
             "魔耗｜射击、持续拉弓与弓系技能每耗1点体力，额外生1点基础魔耗（享魔耗减免）；技能原有魔耗照常结算。"
+          ],
+          "effects": [
+            {
+              "text": "魔法伤害 +20%",
+              "benefit": 1
+            },
+            {
+              "text": "暴击伤害 +20%",
+              "benefit": 1
+            },
+            {
+              "text": "有效射程 +15%",
+              "benefit": 1
+            },
+            {
+              "text": "子弹速度 +15%",
+              "benefit": 1
+            },
+            {
+              "text": "魔法消耗 -12%",
+              "benefit": 1
+            }
           ]
         }
       ]
@@ -240,7 +452,21 @@
             "ads_mult": 0.85,
             "charge_stamina_mult": 0.9
           },
-          "special_effects": []
+          "special_effects": [],
+          "effects": [
+            {
+              "text": "拉弓速度 +10%",
+              "benefit": 1
+            },
+            {
+              "text": "持续拉弓耗体 -10%",
+              "benefit": 1
+            },
+            {
+              "text": "开镜耗时 -15%",
+              "benefit": 1
+            }
+          ]
         },
         {
           "id": "woven_linen_grip",
@@ -258,7 +484,21 @@
             "spread_mult": 0.8,
             "ads_mult": 1.08
           },
-          "special_effects": []
+          "special_effects": [],
+          "effects": [
+            {
+              "text": "拉弓速度 +12%",
+              "benefit": 1
+            },
+            {
+              "text": "腰射散布 -20%",
+              "benefit": 1
+            },
+            {
+              "text": "开镜耗时 +8%",
+              "benefit": -1
+            }
+          ]
         },
         {
           "id": "slim_leather_grip",
@@ -276,7 +516,21 @@
             "nock_mult": 0.92,
             "charge_stamina_mult": 1.12
           },
-          "special_effects": []
+          "special_effects": [],
+          "effects": [
+            {
+              "text": "拉弓速度 +22%",
+              "benefit": 1
+            },
+            {
+              "text": "搭箭耗时 -8%",
+              "benefit": 1
+            },
+            {
+              "text": "持续拉弓耗体 +12%",
+              "benefit": -1
+            }
+          ]
         },
         {
           "id": "padded_leather_grip",
@@ -296,7 +550,29 @@
             "spread_mult": 1.15,
             "ads_mult": 1.1
           },
-          "special_effects": []
+          "special_effects": [],
+          "effects": [
+            {
+              "text": "暴击伤害 +12%",
+              "benefit": 1
+            },
+            {
+              "text": "有效射程 +15%",
+              "benefit": 1
+            },
+            {
+              "text": "瞄准晃动强度 -18%",
+              "benefit": 1
+            },
+            {
+              "text": "腰射散布 +15%",
+              "benefit": -1
+            },
+            {
+              "text": "开镜耗时 +10%",
+              "benefit": -1
+            }
+          ]
         }
       ]
     },
@@ -327,7 +603,21 @@
             "speed_mult": 1.05,
             "charge_stamina_mult": 1.12
           },
-          "special_effects": []
+          "special_effects": [],
+          "effects": [
+            {
+              "text": "子弹速度 +5%",
+              "benefit": 1
+            },
+            {
+              "text": "拉弓耗时 -12%",
+              "benefit": 1
+            },
+            {
+              "text": "持续拉弓耗体 +12%",
+              "benefit": -1
+            }
+          ]
         },
         {
           "id": "steady_twist_string",
@@ -345,7 +635,29 @@
             "speed_mult": 1.1,
             "draw_mult": 1.15
           },
-          "special_effects": []
+          "special_effects": [],
+          "effects": [
+            {
+              "text": "基础伤害 +12%",
+              "benefit": 1
+            },
+            {
+              "text": "暴击伤害 +15%",
+              "benefit": 1
+            },
+            {
+              "text": "子弹速度 +10%",
+              "benefit": 1
+            },
+            {
+              "text": "拉弓耗时 +15%",
+              "benefit": -1
+            },
+            {
+              "text": "瞄准晃动强度 -18%",
+              "benefit": 1
+            }
+          ]
         },
         {
           "id": "softcore_hold_string",
@@ -361,7 +673,21 @@
             "stamina_mult": 0.9,
             "speed_mult": 0.95
           },
-          "special_effects": []
+          "special_effects": [],
+          "effects": [
+            {
+              "text": "子弹速度 -5%",
+              "benefit": -1
+            },
+            {
+              "text": "拉弓耗时 -10%",
+              "benefit": 1
+            },
+            {
+              "text": "体力消耗 -10%",
+              "benefit": 1
+            }
+          ]
         },
         {
           "id": "highland_mountain_echo",
@@ -387,7 +713,25 @@
             "bow_part_string_location_cm": "0,0,0",
             "bow_part_string_rotation_deg": "0,0,0",
             "bow_part_string_hide_slot": ""
-          }
+          },
+          "effects": [
+            {
+              "text": "子弹速度 +20%",
+              "benefit": 1
+            },
+            {
+              "text": "拉弓速度 +15%",
+              "benefit": 1
+            },
+            {
+              "text": "体力消耗 +25%",
+              "benefit": -1
+            },
+            {
+              "text": "持续拉弓耗体 +25%",
+              "benefit": -1
+            }
+          ]
         },
         {
           "id": "highland_cadence",
@@ -410,7 +754,13 @@
             "bow_part_string_location_cm": "0,0,0",
             "bow_part_string_rotation_deg": "0,0,0",
             "bow_part_string_hide_slot": ""
-          }
+          },
+          "effects": [
+            {
+              "text": "节拍判定窗口 +100%",
+              "benefit": 1
+            }
+          ]
         }
       ]
     },
@@ -438,7 +788,17 @@
             "nock_mult": 0.93,
             "spread_mult": 0.9
           },
-          "special_effects": []
+          "special_effects": [],
+          "effects": [
+            {
+              "text": "搭箭耗时 -7%",
+              "benefit": 1
+            },
+            {
+              "text": "腰射散布 -10%",
+              "benefit": 1
+            }
+          ]
         },
         {
           "id": "open_quick_rest",
@@ -457,7 +817,25 @@
             "spread_mult": 0.88,
             "range_mult": 0.88
           },
-          "special_effects": []
+          "special_effects": [],
+          "effects": [
+            {
+              "text": "有效射程 -12%",
+              "benefit": -1
+            },
+            {
+              "text": "拉弓耗时 -8%",
+              "benefit": 1
+            },
+            {
+              "text": "搭箭耗时 -35%",
+              "benefit": 1
+            },
+            {
+              "text": "腰射散布 -12%",
+              "benefit": 1
+            }
+          ]
         },
         {
           "id": "fork_guide_rest",
@@ -476,7 +854,25 @@
             "range_mult": 1.1,
             "nock_mult": 1.12
           },
-          "special_effects": []
+          "special_effects": [],
+          "effects": [
+            {
+              "text": "暴击伤害 +15%",
+              "benefit": 1
+            },
+            {
+              "text": "有效射程 +10%",
+              "benefit": 1
+            },
+            {
+              "text": "搭箭耗时 +12%",
+              "benefit": -1
+            },
+            {
+              "text": "瞄准晃动强度 -15%",
+              "benefit": 1
+            }
+          ]
         }
       ]
     },
@@ -535,7 +931,13 @@
           "stats": {
             "ads_mult": 1.1
           },
-          "special_effects": []
+          "special_effects": [],
+          "effects": [
+            {
+              "text": "开镜耗时 +10%",
+              "benefit": -1
+            }
+          ]
         },
         {
           "id": "bow_farwatch_4x",
@@ -559,7 +961,25 @@
             "sway_mult": 0.88,
             "spread_mult": 1.12
           },
-          "special_effects": []
+          "special_effects": [],
+          "effects": [
+            {
+              "text": "暴击伤害 +15%",
+              "benefit": 1
+            },
+            {
+              "text": "瞄准晃动强度 -12%",
+              "benefit": 1
+            },
+            {
+              "text": "腰射散布 +12%",
+              "benefit": -1
+            },
+            {
+              "text": "开镜耗时 +25%",
+              "benefit": -1
+            }
+          ]
         },
         {
           "id": "highland_peakwatch_3_6x",
@@ -598,7 +1018,25 @@
             "crit_damage_bonus": 0.22,
             "sway_mult": 0.82,
             "spread_mult": 1.15
-          }
+          },
+          "effects": [
+            {
+              "text": "暴击伤害 +22%",
+              "benefit": 1
+            },
+            {
+              "text": "瞄准晃动强度 -18%",
+              "benefit": 1
+            },
+            {
+              "text": "腰射散布 +15%",
+              "benefit": -1
+            },
+            {
+              "text": "开镜耗时 +25%",
+              "benefit": -1
+            }
+          ]
         }
       ]
     },
@@ -631,6 +1069,24 @@
           },
           "special_effects": [
             "弓技减耗｜弓类技能持续拉弓时也享受这项体力减免。"
+          ],
+          "effects": [
+            {
+              "text": "有效射程 -12%",
+              "benefit": -1
+            },
+            {
+              "text": "持续拉弓耗体 -15%",
+              "benefit": 1
+            },
+            {
+              "text": "腰射散布 -20%",
+              "benefit": 1
+            },
+            {
+              "text": "开镜耗时 -15%",
+              "benefit": 1
+            }
           ]
         },
         {
@@ -654,7 +1110,29 @@
             "ads_mult": 1.12,
             "spread_mult": 1.15
           },
-          "special_effects": []
+          "special_effects": [],
+          "effects": [
+            {
+              "text": "暴击伤害 +15%",
+              "benefit": 1
+            },
+            {
+              "text": "有效射程 +18%",
+              "benefit": 1
+            },
+            {
+              "text": "瞄准晃动强度 -28%",
+              "benefit": 1
+            },
+            {
+              "text": "腰射散布 +15%",
+              "benefit": -1
+            },
+            {
+              "text": "开镜耗时 +12%",
+              "benefit": -1
+            }
+          ]
         }
       ]
     }

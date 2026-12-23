@@ -1,4 +1,5 @@
 #include "GunsmithSystem.h"
+#include "GunsmithOptionText.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "Engine/GameInstance.h"
 #include "Misc/FileHelper.h"
@@ -56,6 +57,7 @@ void UGunsmithSystem::LoadToolCatalog()
             Stats->TryGetNumberField(TEXT("bonus_harvest_chance"),Part.Tool.BonusHarvestChance);
             Stats->TryGetNumberField(TEXT("crit_chance_add"),Part.Tool.CriticalChanceAdd);
             int32 Hits=0;if(Stats->TryGetNumberField(TEXT("harvest_hits_add"),Hits))Part.Tool.HarvestHitsAdd=Hits;
+            ColdSteelGunsmithText::NormalizeOption(Part,ColdSteelGunsmithText::EOptionDomain::Tool);
             FactoryOptions.FindChecked(Key).Add(MoveTemp(Part));
         }
     }

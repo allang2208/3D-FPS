@@ -104,3 +104,9 @@
 - **技能文案标准化与 DSH 合入 L2 核查**：
   - 魔法简介（`skills.json`）、专精文案（`skill-tree.json`）、状态词条（`status_effects.json`）与 C++ UI 细则（`ColdSteelSkillPageLayout.cpp`）遵循 [魔法文案标准](../../../Docs/Skills/skill-copy-standard-20261205.md)，经 `Tools/DshDelegate/{extract,validate,apply}_magic_copy*.py` 抽取事实、L0 校验并安全合入。
   - DSH 补丁改写 C++ `FString::Printf` 文案模板后，必须逐条做 L2 实参语义核对（如将火球冷却底线由旧常数更新为 `T.MinimumCooldown * 0.2f` 对齐统一 `20%` 底线），禁止仅凭格式占位符数量通过即放行。
+
+## 技能树秒开与画布性能红线（2026-12-23）
+
+- **技能图标尺寸与共享缓存**：`Content/ColdSteelData/Skills/` 下的所有主技能与专精图标严格统一为 **`256×256` PNG**（严禁放入 `1254×1254` 原图导致主线程硬解阻塞）。一切运行期 PNG 图标加载必须走 `GameInstance` 级共享子系统 `UColdSteelDataIconCache`（`ColdSteelDataIconCache.h/.cpp`，专服返回空指针、负缓存防重试、HUD 初始化时分帧 `≤2张/≤2ms` 预热），严禁在独立 Widget 内自行循环调 `FImageUtils::ImportFileAsTexture2D` / `ImportBufferAsTexture2D`。
+- **常驻复用与嵌入态禁加载**：`UColdSteelSkillTreeScreen` 随 HUD 生命周期常驻，关闭时走 `SetScreenOpen(false)`（`Collapsed` + 断订 `OnChanged` + 停 `TreeCanvas`/`SpecCanvas`/`Notices` Tick）而非销毁重建；检查技能树开启态必须使用 `IsSkillTreeOpen()` 而非判空 `SkillTreeScreen`。`UColdSteelSkillPage` 嵌入右栏前须先调 `SetEmbeddedMode()`，严禁在嵌入态加载旧列表图标。
+- **画布快照缓存与视口裁剪**：`SColdSteelSkillTreeCanvas` 仅在 `SetLayout`/`SetSource`/`Refresh` 时通过 `RebuildSnapshot()` 计算卡片视图、连线状态与 AABB 边界，`OnPaint()` 严禁执行 `RequirementMet`/`FString::Printf` 等业务查询，且对屏外行/卡/连线做 AABB 裁剪、动画重绘限频 30 Hz；`ColdSteelTreePanel::Frame` 禁止在 `97%` 不透明 `GlassTint` 下叠加全屏 `SBackgroundBlur`。

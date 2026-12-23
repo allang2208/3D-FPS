@@ -16,6 +16,8 @@ class FPSGAME_API UColdSteelMagicWheel : public UUserWidget
     GENERATED_BODY()
 public:
     void Configure(UColdSteelHUDWidget* OwnerHUD);
+    /** Pause/resume Model->OnChanged subscription when host screen is cached in Collapsed state. */
+    void SetActiveListening(bool bActive);
     void MovePointer(FVector2D ScreenDelta);
     int32 SelectedSlot() const;
     bool ClearsSelection() const;

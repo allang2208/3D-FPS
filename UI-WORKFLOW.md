@@ -2,7 +2,7 @@
 
 新增任务、目标或任务追踪显示先读 [任务与目标工作流](TASK-WORKFLOW.md)，通过统一来源接口接入左侧栏；不要在 HUD 写任务专属完成条件。 原因：任务来源拥有完成条件，HUD 只显示快照才能避免第二套玩法逻辑。
 
-**详情与介绍标准（用户确定，2026-10-09）**：后续编写或修改武器／改造配件介绍，先读 [统一标准](skills/ue5-weapon-workflow/references/attachment-detail-presentation.md)。仅列直接属性；二段／三段攻击、附加伤害拆分和派生数值默认不列，总览也不保留，只有用户明确要求时例外；独立机制用简短特效段，外观不重复数值；改造台、物品浮窗和武器背景各用对应格式。 原因：同一个数值在不同区域重复或换口径展示会产生歧义，详情需要保留明确的数据来源。
+**详情与介绍标准（用户确定，2026-10-09；2026-12-23 全品类统一升级）**：后续编写或修改武器／改造配件／附魔介绍，先读 [改造件统一规范与术语标准](Docs/UI/modification-part-copy-standard-20261223.md) 与 [配件详情编写标准](skills/ue5-weapon-workflow/references/attachment-detail-presentation.md)。三层严格分离（`effects` 仅放 `<规范术语> <±数值><单位>` 常驻数值、`special_effects` 强制 `效果标题｜规则说明` 独立分节分列、`description` 仅写外观不冒充数值）；唯一词源 `ColdSteelWeaponText.h` + 格式化引擎 `GunsmithOptionText.h/.cpp`；固定详情 `附魔效果` 卡上半区始终显示常驻数值与实时技能参数，右上角 `完整规则 + / 收起规则 -`（禁易缺字 `▴`/`▾`）在下方追加展开 `enhancement.json` 完整规则（全 18 条均采用 `短标题｜标准说明`）；改表后跑 `python Tools/UI/validate_modification_copy_standard.py` 过门禁。 原因：三层分离、单一词汇与自动化门禁可消除跨品类术语分裂、弓件无数值及特效与数值混排问题。
 
 **改造图标标准（2026-09-30）**：枪械、弓、法杖、近战与工具统一使用精致金属方框、四角铆钉、银色内环和部件主体。原厂件不加禁止标识；无配件使用中性减号。成图包含边框，UI 不重复套框。详见 [制作与接入规范](skills/ue5-weapon-workflow/references/attachment-icons.md)。 原因：图标显示取决于可见轮廓和容器比例，重复边框或留白会缩小有效识别区域。
 

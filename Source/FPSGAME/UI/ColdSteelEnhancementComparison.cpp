@@ -192,15 +192,15 @@ void UColdSteelEnhancementWidget::BuildStatComparison(const FColdSteelItem& Befo
         const double Old=E->Effect(Comparison,Key)*Scale,Final=E->Effect(After,Key)*Scale;
         if(Old!=0||Final!=0)Row(Name,Old,Final,Digits,false,Unit);
     };
-    Affix(TEXT("附魔伤害"),TEXT("damagePercent"),100.,1,TEXT("%"));
-    Affix(TEXT("附魔物理伤害"),TEXT("bloodWolfPhysicalBonus"),100.,1,TEXT("%"));
+    Affix(TEXT("武器伤害"),TEXT("damagePercent"),100.,1,TEXT("%"));
+    Affix(ColdSteelWeaponText::PhysicalDamage,TEXT("bloodWolfPhysicalBonus"),100.,1,TEXT("%"));
     const double OldCrit=E->Effect(Comparison,TEXT("critRate"))*100.+E->Effect(Comparison,TEXT("frostHawkCriticalChanceAdd"));
     const double FinalCrit=E->Effect(After,TEXT("critRate"))*100.+E->Effect(After,TEXT("frostHawkCriticalChanceAdd"));
-    if(OldCrit!=0||FinalCrit!=0)Row(TEXT("附魔暴击率"),OldCrit,FinalCrit,1,false,TEXT("%"));
-    Affix(TEXT("附魔力量"),TEXT("str"));
-    Affix(TEXT("附魔精神"),TEXT("wis"));
-    Affix(TEXT("拉弓速度加成"),TEXT("bowDrawSpeedBonus"),100.,1,TEXT("%"));
-    Affix(TEXT("重击蓄力加成"),TEXT("heavyChargeSpeedBonus"),100.,1,TEXT("%"));
-    Affix(TEXT("额外穿透目标"),TEXT("piercingBonus"));
-    Affix(TEXT("命中叠毒层数"),TEXT("poisonStacks"));
+    if(OldCrit!=0||FinalCrit!=0)Row(ColdSteelWeaponText::CriticalChance,OldCrit,FinalCrit,1,false,TEXT("%"));
+    Affix(TEXT("力量"),TEXT("str"));
+    Affix(TEXT("精神"),TEXT("wis"));
+    Affix(ColdSteelWeaponText::DrawSpeed,TEXT("bowDrawSpeedBonus"),100.,1,TEXT("%"));
+    Affix(ColdSteelWeaponText::HeavyChargeSpeed,TEXT("heavyChargeSpeedBonus"),100.,1,TEXT("%"));
+    Affix(TEXT("穿透目标"),TEXT("piercingBonus"));
+    Affix(TEXT("命中中毒层数"),TEXT("poisonStacks"));
 }

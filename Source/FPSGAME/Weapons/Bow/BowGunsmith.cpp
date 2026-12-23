@@ -1,4 +1,5 @@
 #include "../GunsmithSystem.h"
+#include "../GunsmithOptionText.h"
 #include "BowWeaponPrivate.h"
 #include "../../UI/ColdSteelStatusModel.h"
 #include "Engine/GameInstance.h"
@@ -29,6 +30,10 @@ void UGunsmithSystem::LoadBowCatalog()
             O->TryGetStringField(TEXT("required_item"),Part.RequiredItem);
             if(!Part.RequiredItem.IsEmpty()){double Count=1;O->TryGetNumberField(TEXT("required_count"),Count);Part.RequiredCount=FMath::Clamp(FMath::RoundToInt(Count),1,99);}
             O->TryGetStringField(TEXT("appearance"),Part.Appearance);Part.BowVisual=O->GetObjectField(TEXT("visual"));
+            const TArray<TSharedPtr<FJsonValue>>* Effects=nullptr;
+            if(O->TryGetArrayField(TEXT("effects"),Effects))
+                for(const auto& Effect:*Effects)
+                    Part.Effects.Emplace(Effect->AsObject()->GetStringField(TEXT("text")),int32(Effect->AsObject()->GetNumberField(TEXT("benefit"))));
             const auto S=O->GetObjectField(TEXT("stats"));
             S->TryGetNumberField(TEXT("damage_mult"),Part.Bow.Damage);S->TryGetNumberField(TEXT("draw_mult"),Part.Bow.Draw);
             S->TryGetNumberField(TEXT("draw_speed_bonus"),Part.Bow.DrawSpeedBonus);
@@ -43,6 +48,7 @@ void UGunsmithSystem::LoadBowCatalog()
             S->TryGetNumberField(TEXT("mana_cost_mult"),Part.Bow.ManaCost);
             S->TryGetNumberField(TEXT("piercing_damage_mult"),Part.Bow.PiercingDamage);
             S->TryGetNumberField(TEXT("sway_mult"),Part.Bow.Sway);S->TryGetNumberField(TEXT("spread_mult"),Part.Bow.Spread);S->TryGetNumberField(TEXT("ads_mult"),Part.Bow.ADS);
+            ColdSteelGunsmithText::NormalizeOption(Part,ColdSteelGunsmithText::EOptionDomain::Bow);
             Options.FindChecked(Key).Add(MoveTemp(Part));
         }
     }

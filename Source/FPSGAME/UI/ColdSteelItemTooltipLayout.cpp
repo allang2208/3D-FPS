@@ -4,10 +4,12 @@
 #include "ColdSteelUIStyle.h"
 #include "ColdSteelFoodPresentation.h"
 #include "ColdSteelDisclosureIndicator.h"
+#include "SColdSteelDossierWidgets.h"
 #include "SColdSteelEffectArrow.h"
 #include "ColdSteelWeaponText.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
+#include "Components/BorderSlot.h"
 #include "Components/Button.h"
 #include "Components/ButtonSlot.h"
 #include "Components/ExpandableArea.h"
@@ -19,6 +21,7 @@
 #include "Components/OverlaySlot.h"
 #include "Components/ScaleBox.h"
 #include "Components/ScrollBox.h"
+#include "ColdSteelScrollBar.h"
 #include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
 #include "Components/UniformGridPanel.h"
@@ -26,6 +29,8 @@
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
 #include "Components/NativeWidgetHost.h"
+#include "Components/WrapBox.h"
+#include "Components/WrapBoxSlot.h"
 #include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/SLeafWidget.h"
@@ -36,15 +41,15 @@ class SItemTooltipCloseIcon final : public SLeafWidget
 {
 public:
     SLATE_BEGIN_ARGS(SItemTooltipCloseIcon){} SLATE_ARGUMENT(float,PixelScale) SLATE_END_ARGS()
-    void Construct(const FArguments& Args){IconScale=Args._PixelScale;}
+    void Construct(const FArguments& Args){IconScale=Args._PixelScale; SetCanTick(false);}
     virtual FVector2D ComputeDesiredSize(float)const override{return FVector2D(24/IconScale,24/IconScale);}
     virtual int32 OnPaint(const FPaintArgs&,const FGeometry& Geometry,const FSlateRect&,FSlateWindowElementList& Out,int32 Layer,const FWidgetStyle& Style,bool)const override
     {
         const FVector2f Center=FVector2f(Geometry.GetLocalSize())*.5f;
         const float Half=4.5f/IconScale;
         const FLinearColor Color=ColdSteelUI::ItemTooltipSecondary*Style.GetColorAndOpacityTint();
-        FSlateDrawElement::MakeLines(Out,Layer,Geometry.ToPaintGeometry(),TArray<FVector2f>{Center+FVector2f(-Half,-Half),Center+FVector2f(Half,Half)},ESlateDrawEffect::None,Color,true,1.5f/IconScale);
-        FSlateDrawElement::MakeLines(Out,Layer,Geometry.ToPaintGeometry(),TArray<FVector2f>{Center+FVector2f(-Half,Half),Center+FVector2f(Half,-Half)},ESlateDrawEffect::None,Color,true,1.5f/IconScale);
+        FSlateDrawElement::MakeLines(Out,Layer,Geometry.ToPaintGeometry(),TArray<FVector2f>{Center+FVector2f(-Half,-Half),Center+FVector2f(Half,Half)},ESlateDrawEffect::None,Color,true,1.6f/IconScale);
+        FSlateDrawElement::MakeLines(Out,Layer,Geometry.ToPaintGeometry(),TArray<FVector2f>{Center+FVector2f(-Half,Half),Center+FVector2f(Half,-Half)},ESlateDrawEffect::None,Color,true,1.6f/IconScale);
         return Layer;
     }
 private:
@@ -54,7 +59,7 @@ class SItemTooltipDashedRule final : public SLeafWidget
 {
 public:
     SLATE_BEGIN_ARGS(SItemTooltipDashedRule){} SLATE_ARGUMENT(float,PixelScale) SLATE_END_ARGS()
-    void Construct(const FArguments& Args){RuleScale=Args._PixelScale;}
+    void Construct(const FArguments& Args){RuleScale=Args._PixelScale; SetCanTick(false);}
     virtual FVector2D ComputeDesiredSize(float)const override{return FVector2D(1,1/RuleScale);}
     virtual int32 OnPaint(const FPaintArgs&,const FGeometry& Geometry,const FSlateRect&,FSlateWindowElementList& Out,int32 Layer,const FWidgetStyle& Style,bool)const override
     {
@@ -86,16 +91,28 @@ FSlateFontInfo ItemCardFont(float Pixels, float Scale, bool bHeading = false)
 {
     using ColdSteelUI::ETextWeight;
     ETextWeight Weight = ETextWeight::Regular;
-    if (Pixels >= 20.f) Weight = ETextWeight::Bold;
-    else if (bHeading || Pixels >= 16.f) Weight = ETextWeight::SemiBold;
+    if (Pixels >= 18.f) Weight = ETextWeight::Bold;
+    else if (bHeading || Pixels >= 15.f) Weight = ETextWeight::SemiBold;
     return ColdSteelUI::TextFont(Pixels * .75f / Scale, Weight);
 }
-FString TooltipLabel(const FString& Label)
-{return Label;}
-/**
- * 「特殊性质」段按类别上色。Icon 是目录里的语义标签，未知标签落到中性色，
- * 这样将来新增武器类型不需要改这里。
- */
+FString TooltipLabel(const FString& Label) { return Label; }
+FString ConciseBarLabel(const FColdSteelTooltipRow& Row)
+{
+    FString Text = Row.Label;
+    if (Text == TEXT("防御时伤害减免")) Text = TEXT("格挡减伤");
+    else if (Text == TEXT("格挡体力消耗")) Text = TEXT("格挡耗体");
+    else if (Text == TEXT("弹反判定时间")) Text = TEXT("弹反窗口");
+    else if (Text == TEXT("防御时移动速度")) Text = TEXT("举盾移速");
+    else if (Text == TEXT("装备魔法攻击")) Text = TEXT("装备魔攻");
+    else if (Text == TEXT("专注施法速度")) Text = TEXT("专注施速");
+    else if (Text == TEXT("专注法术耗蓝")) Text = TEXT("专注耗蓝");
+    else if (Text == TEXT("专注移动速度")) Text = TEXT("专注移速");
+    else if (Text == TEXT("打断扣蓝惩罚")) Text = TEXT("打断扣蓝");
+    else if (Text == TEXT("武器总伤害")) Text = TEXT("武器伤害");
+    else if (Text == TEXT("最大攻击距离")) Text = TEXT("攻击距离");
+    else if (Text == TEXT("单次攻击体力")) Text = TEXT("攻击耗体");
+    return Row.bBarLowerBetter ? (Text + TEXT(" ↓")) : Text;
+}
 const FLinearColor& TraitColor(const FString& Icon)
 {
     if(Icon==TEXT("special")) return ColdSteelUI::ItemTraitSpecial;
@@ -106,7 +123,8 @@ const FLinearColor& TraitColor(const FString& Icon)
 }
 }
 
-float UColdSteelItemTooltip::InnerWidth()const{return FMath::Max(1.f,(WidthPixels-42)/Scale);}
+float UColdSteelItemTooltip::InnerWidth()const{return FMath::Max(1.f,(WidthPixels-36)/Scale);}
+
 bool FColdSteelTooltipRow::ShowsEffectArrow() const
 {
     if(!Tone || bSection || bStacked || Value.IsEmpty())return false;
@@ -129,11 +147,12 @@ UWidget* UColdSteelItemTooltip::WithEffectArrow(UTextBlock* Value,const FColdSte
     Arrow->SetContent(SNew(SColdSteelEffectArrow).Atlas(EffectArrowAtlas).Gain(Row.Tone>0).PixelScale(Scale));
     auto* IconSlot=Pair->AddChildToHorizontalBox(Arrow);
     IconSlot->SetVerticalAlignment(VAlign_Center);
-    IconSlot->SetPadding(FMargin(0,0,6/Scale,0));
-    Value->SetWrapTextAt(FMath::Max(1.f,AvailableWidth-24/Scale));
+    IconSlot->SetPadding(FMargin(0,0,5/Scale,0));
+    Value->SetWrapTextAt(FMath::Max(1.f,AvailableWidth-22/Scale));
     Pair->AddChildToHorizontalBox(Value)->SetVerticalAlignment(VAlign_Center);
     return Pair;
 }
+
 UTextBlock* UColdSteelItemTooltip::Text(const FString& Value,float Pixels,const FLinearColor& Color,bool bHeading)
 {
     auto* Result=WidgetTree->ConstructWidget<UTextBlock>();Result->SetText(FText::FromString(Value));
@@ -141,6 +160,260 @@ UTextBlock* UColdSteelItemTooltip::Text(const FString& Value,float Pixels,const 
     Result->SetColorAndOpacity(Color);Result->SetWrapTextAt(InnerWidth());
     Result->SetVisibility(ESlateVisibility::HitTestInvisible);return Result;
 }
+
+UTextBlock* UColdSteelItemTooltip::MonoText(const FString& Value,float Pixels,const FLinearColor& Color,bool bBold)
+{
+    auto* Result=WidgetTree->ConstructWidget<UTextBlock>();Result->SetText(FText::FromString(Value));
+    Result->SetFont(ColdSteelUI::NumberFont(Pixels*.75f/Scale,bBold));
+    Result->SetColorAndOpacity(Color);Result->SetWrapTextAt(InnerWidth());
+    Result->SetVisibility(ESlateVisibility::HitTestInvisible);return Result;
+}
+
+UWidget* UColdSteelItemTooltip::MakePill(const FString& Label,const FLinearColor& Bg,const FLinearColor& Outline,const FLinearColor& TextCol,float FontPx)
+{
+    auto* Pill=WidgetTree->ConstructWidget<UBorder>();
+    Pill->SetBrush(ColdSteelUI::RoundedBrush(Bg,ColdSteelUI::ItemTooltipPillRadius/Scale,Outline,1.f/Scale));
+    Pill->SetPadding(FMargin(8/Scale,3/Scale));
+    Pill->SetHorizontalAlignment(HAlign_Center);
+    Pill->SetVerticalAlignment(VAlign_Center);
+    Pill->SetVisibility(ESlateVisibility::HitTestInvisible);
+    auto* Txt=Text(Label,FontPx,TextCol,true);
+    Txt->SetAutoWrapText(false);
+    Txt->SetWrapTextAt(0.f);
+    Pill->SetContent(Txt);
+    if(auto* BSlot=Cast<UBorderSlot>(Txt->Slot))
+    {
+        BSlot->SetHorizontalAlignment(HAlign_Center);
+        BSlot->SetVerticalAlignment(VAlign_Center);
+    }
+    return Pill;
+}
+
+UWidget* UColdSteelItemTooltip::MakeSectionBadge(int32 Number,const FString& Title,const FString& RightNote)
+{
+    auto* Row=WidgetTree->ConstructWidget<UHorizontalBox>();
+    if(Number>0)
+    {
+        auto* NumBox=WidgetTree->ConstructWidget<UBorder>();
+        NumBox->SetBrush(ColdSteelUI::RoundedBrush(
+            ColdSteelUI::HUDGold.CopyWithNewOpacity(0.18f), 4.f/Scale,
+            ColdSteelUI::HUDGold.CopyWithNewOpacity(0.52f), 1.f/Scale));
+        NumBox->SetPadding(FMargin(5/Scale,1/Scale));
+        auto* NumTxt=MonoText(FString::FromInt(Number),11,ColdSteelUI::HUDGoldLight,true);
+        NumTxt->SetWrapTextAt(0.f);
+        NumBox->SetContent(NumTxt);
+        auto* NumSlot=Row->AddChildToHorizontalBox(NumBox);
+        NumSlot->SetVerticalAlignment(VAlign_Center);
+        NumSlot->SetPadding(FMargin(0,0,6/Scale,0));
+    }
+    auto* T=Text(Title,13,ColdSteelUI::ItemTooltipGold,true);
+    T->SetWrapTextAt(0.f);
+    auto* TSlot=Row->AddChildToHorizontalBox(T);
+    TSlot->SetVerticalAlignment(VAlign_Center);
+    TSlot->SetSize(TooltipFill());
+    if(!RightNote.IsEmpty())
+    {
+        auto* Note=Text(RightNote,11,ColdSteelUI::ItemTooltipMuted);
+        Note->SetWrapTextAt(0.f);
+        Note->SetJustification(ETextJustify::Right);
+        auto* NSlot=Row->AddChildToHorizontalBox(Note);
+        NSlot->SetVerticalAlignment(VAlign_Center);
+        NSlot->SetPadding(FMargin(8/Scale,0,0,0));
+    }
+    return Row;
+}
+
+UWidget* UColdSteelItemTooltip::AddStatBarRow(UVerticalBox* Parent,const FColdSteelTooltipRow& Row,int32 CardIdx,int32 RowIdx,float AvailWidth,bool bNarrow)
+{
+    auto* Line=WidgetTree->ConstructWidget<UHorizontalBox>();
+    Parent->AddChildToVerticalBox(Line)->SetPadding(FMargin(0,3.5f/Scale));
+
+    const float LabelPx = bNarrow ? 84.f : 92.f;
+    const float ValPx = bNarrow ? 62.f : 68.f;
+    const float DeltaPx = bNarrow ? 50.f : 56.f;
+
+    const FString RowLabel = ConciseBarLabel(Row);
+    auto* LabelBox=WidgetTree->ConstructWidget<USizeBox>();LabelBox->SetWidthOverride(LabelPx/Scale);
+    auto* LabelTxt=Text(RowLabel,12.f,ColdSteelUI::ItemTooltipSecondary);
+    LabelTxt->SetAutoWrapText(false);
+    LabelTxt->SetWrapTextAt(0.f);
+    LabelTxt->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
+    LabelBox->SetContent(LabelTxt);
+    auto* LSlot=Line->AddChildToHorizontalBox(LabelBox);
+    LSlot->SetVerticalAlignment(VAlign_Center);
+    LSlot->SetPadding(FMargin(0,0,8/Scale,0));
+
+    // Dual-segment Slate bar with reference tick
+    auto* BarHost=WidgetTree->ConstructWidget<UNativeWidgetHost>();
+    BarHost->SetVisibility(ESlateVisibility::HitTestInvisible);
+    TSharedRef<SColdSteelStatBar> BarWidget = SNew(SColdSteelStatBar)
+        .Base01(Row.BarBase01)
+        .Current01(Row.BarCurrent01)
+        .Tick01(Row.BarTick01)
+        .BarStyle(Row.BarStyle)
+        .DeltaTone(Row.BarDeltaTone)
+        .PixelScale(Scale);
+    BarHost->SetContent(BarWidget);
+    auto* BSlot=Line->AddChildToHorizontalBox(BarHost);
+    BSlot->SetSize(TooltipFill());
+    BSlot->SetVerticalAlignment(VAlign_Center);
+    BSlot->SetPadding(FMargin(0,0,10/Scale,0));
+
+    // Value column
+    const FLinearColor ValCol =
+        Row.BarStyle == 1 && (Row.FieldId == ColdSteelDetail::Fields::EquipmentMagicAttack.Id || Row.FieldId == ColdSteelDetail::Fields::ThrowDamage.Id || Row.FieldId == ColdSteelDetail::Fields::ThrowBurstDamage.Id || Row.FieldId == ColdSteelDetail::Fields::ThrowBurnDps.Id) ? ColdSteelUI::ItemTooltipMagic :
+        Row.Tone > 0 && Row.FieldId.ToString().StartsWith(TEXT("staff_fx:")) ? ColdSteelUI::ItemTooltipPositive :
+        Row.Tone < 0 ? ColdSteelUI::ItemTooltipNegative :
+        ColdSteelUI::ItemTooltipText;
+    auto* ValBox=WidgetTree->ConstructWidget<USizeBox>();ValBox->SetWidthOverride(ValPx/Scale);
+    auto* ValTxt=MonoText(Row.Value,12.5f,ValCol,true);
+    ValTxt->SetAutoWrapText(false);
+    ValTxt->SetJustification(ETextJustify::Right);
+    ValTxt->SetWrapTextAt(0.f);
+    ValBox->SetContent(ValTxt);
+    auto* VSlot=Line->AddChildToHorizontalBox(ValBox);
+    VSlot->SetVerticalAlignment(VAlign_Center);
+
+    // Delta column
+    UTextBlock* DeltaTxt=nullptr;
+    if(!Row.BarDeltaText.IsEmpty() || !Presentation.BenchmarkRefLabel.IsEmpty())
+    {
+        const FLinearColor DeltaCol =
+            Row.BarDeltaTone > 0 ? ColdSteelUI::ItemTooltipPositive :
+            Row.BarDeltaTone < 0 ? ColdSteelUI::ItemTooltipNegative :
+            ColdSteelUI::ItemTooltipMuted;
+        auto* DeltaBox=WidgetTree->ConstructWidget<USizeBox>();DeltaBox->SetWidthOverride(DeltaPx/Scale);
+        DeltaTxt=MonoText(Row.BarDeltaText,11.5f,DeltaCol,Row.BarDeltaTone!=0);
+        DeltaTxt->SetAutoWrapText(false);
+        DeltaTxt->SetJustification(ETextJustify::Right);
+        DeltaTxt->SetWrapTextAt(0.f);
+        DeltaBox->SetContent(DeltaTxt);
+        auto* DSlot=Line->AddChildToHorizontalBox(DeltaBox);
+        DSlot->SetVerticalAlignment(VAlign_Center);
+        DSlot->SetPadding(FMargin(6/Scale,0,0,0));
+    }
+
+    FRowView View;
+    View.Card=CardIdx;View.Row=RowIdx;View.Tone=Row.Tone;
+    View.Label=LabelTxt;View.Value=ValTxt;View.DeltaText=DeltaTxt;
+    View.StatBar=BarWidget;
+    View.Pixels=12.5f;View.bMetric=false;
+    RowViews.Add(View);
+    return Line;
+}
+
+void UColdSteelItemTooltip::AddHighlightStrip(UVerticalBox* Parent,const FColdSteelTooltipHighlight& Highlight,float AvailWidth)
+{
+    FLinearColor Accent = ColdSteelUI::CornerEnchanted;
+    FLinearColor Bg = FLinearColor::FromSRGBColor(FColor(71, 156, 255, 24));
+    FLinearColor BodyCol = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("CDE2FFFF")));
+    if(Highlight.Style==1)
+    {
+        Accent=ColdSteelUI::CornerCrafted;
+        Bg=FLinearColor::FromSRGBColor(FColor(56, 224, 160, 22));
+        BodyCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("C6F5E3FF")));
+    }
+    else if(Highlight.Style==2)
+    {
+        Accent=ColdSteelUI::ItemTooltipGold;
+        Bg=FLinearColor::FromSRGBColor(FColor(199, 170, 112, 24));
+        BodyCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("ECE0C6FF")));
+    }
+    else if(Highlight.Style==3)
+    {
+        Accent=ColdSteelUI::ItemTooltipNegative;
+        Bg=FLinearColor::FromSRGBColor(FColor(240, 86, 98, 26));
+        BodyCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FFD0D5FF")));
+    }
+
+    auto* Card=WidgetTree->ConstructWidget<UBorder>();
+    Card->SetBrush(ColdSteelUI::RoundedBrush(Bg, ColdSteelUI::ItemTooltipStripRadius/Scale, Accent.CopyWithNewOpacity(0.45f), 1.f/Scale));
+    Card->SetPadding(FMargin(11/Scale,8/Scale,11/Scale,9/Scale));
+    Parent->AddChildToVerticalBox(Card)->SetPadding(FMargin(0,7/Scale,0,4/Scale));
+
+    auto* Stack=WidgetTree->ConstructWidget<UVerticalBox>();
+    Card->SetContent(Stack);
+    const float InnerWrap = FMath::Max(1.f, AvailWidth - 26/Scale);
+    auto* Head=WidgetTree->ConstructWidget<UHorizontalBox>();
+    Stack->AddChildToVerticalBox(Head);
+    auto* T=Text(Highlight.Title,11.5f,Accent,true);
+    T->SetAutoWrapText(false);
+    T->SetWrapTextAt(0.f);
+    T->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
+    Head->AddChildToHorizontalBox(T)->SetSize(TooltipFill());
+    if(!Highlight.Badge.IsEmpty())
+    {
+        auto* B=Text(Highlight.Badge,10.5f,Accent.CopyWithNewOpacity(0.90f),true);
+        B->SetAutoWrapText(false);
+        B->SetWrapTextAt(0.f);B->SetJustification(ETextJustify::Right);
+        auto* BSlot=Head->AddChildToHorizontalBox(B);
+        BSlot->SetVerticalAlignment(VAlign_Center);
+        BSlot->SetPadding(FMargin(8/Scale,0,0,0));
+    }
+    if(!Highlight.Body.IsEmpty())
+    {
+        auto* BodyTxt=Text(Highlight.Body,11.5f,BodyCol);
+        BodyTxt->SetAutoWrapText(true);
+        BodyTxt->SetWrapTextAt(InnerWrap);
+        BodyTxt->SetLineHeightPercentage(1.28f);
+        Stack->AddChildToVerticalBox(BodyTxt)->SetPadding(FMargin(0,4/Scale,0,0));
+    }
+    if(!Highlight.SecondaryBody.IsEmpty())
+    {
+        auto* CostTxt=Text(Highlight.SecondaryBody,11.5f,FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF949EFF"))));
+        CostTxt->SetAutoWrapText(true);
+        CostTxt->SetWrapTextAt(InnerWrap);
+        CostTxt->SetLineHeightPercentage(1.26f);
+        Stack->AddChildToVerticalBox(CostTxt)->SetPadding(FMargin(0,3/Scale,0,0));
+    }
+}
+
+void UColdSteelItemTooltip::AddShieldPreviewCard(UVerticalBox* Parent,float AvailWidth)
+{
+    if(Presentation.SummaryPreview.IsEmpty())return;
+    auto* Card=WidgetTree->ConstructWidget<UBorder>();
+    Card->SetBrush(ColdSteelUI::RoundedBrush(
+        FLinearColor::FromSRGBColor(FColor(56, 224, 160, 20)),
+        ColdSteelUI::ItemTooltipCardRadius/Scale,
+        ColdSteelUI::CornerCrafted.CopyWithNewOpacity(0.42f), 1.f/Scale));
+    Card->SetPadding(FMargin(10/Scale,7/Scale));
+    Parent->AddChildToVerticalBox(Card)->SetPadding(FMargin(0,7/Scale,0,0));
+
+    auto* Stack=WidgetTree->ConstructWidget<UVerticalBox>();
+    Card->SetContent(Stack);
+    const float Inner = FMath::Max(1.f, AvailWidth - 22/Scale);
+    for(int32 Index=0;Index<Presentation.SummaryPreview.Num();++Index)
+    {
+        const auto& Row=Presentation.SummaryPreview[Index];
+        if(Row.bSection)
+        {
+            auto* Head=WidgetTree->ConstructWidget<UHorizontalBox>();
+            Stack->AddChildToVerticalBox(Head)->SetPadding(FMargin(0,0,0,4/Scale));
+            auto* H=Text(Row.Label,11.5f,ColdSteelUI::CornerCrafted,true);
+            H->SetWrapTextAt(Inner*.65f);
+            Head->AddChildToHorizontalBox(H)->SetSize(TooltipFill());
+            auto* Cap=Text(TEXT("代价绝不截断"),10.5f,ColdSteelUI::ItemTooltipMuted);
+            Cap->SetWrapTextAt(0.f);Cap->SetJustification(ETextJustify::Right);
+            Head->AddChildToHorizontalBox(Cap);
+            continue;
+        }
+        auto* Line=WidgetTree->ConstructWidget<UHorizontalBox>();
+        Stack->AddChildToVerticalBox(Line)->SetPadding(FMargin(0,2/Scale));
+        auto* Lbl=Text(Row.Label,12,ColdSteelUI::ItemTooltipSecondary);
+        Lbl->SetWrapTextAt(Inner*.44f);
+        Line->AddChildToHorizontalBox(Lbl)->SetSize(TooltipFill(.44f));
+        const FLinearColor ValCol =
+            Row.Tone > 0 ? ColdSteelUI::ItemTooltipPositive :
+            Row.Tone < 0 ? ColdSteelUI::ItemTooltipNegative :
+            ColdSteelUI::ItemTooltipMuted;
+        auto* Val=Text(Row.Value,12,ValCol,Row.Tone!=0);
+        Val->SetWrapTextAt(Inner*.56f);Val->SetJustification(ETextJustify::Right);
+        auto* VSlot=Line->AddChildToHorizontalBox(Val);
+        VSlot->SetSize(TooltipFill(.56f));VSlot->SetHorizontalAlignment(HAlign_Right);
+        RowViews.Add({-4,Index,Row.Tone,Lbl,Val,nullptr,nullptr,12.f,false,false});
+    }
+}
+
 const FColdSteelTooltipRow& UColdSteelItemTooltip::RowData(const FRowView& View,const FColdSteelTooltipContent& Content)
 {
     if(View.Card==-4)return Content.SummaryPreview[View.Row];
@@ -149,6 +422,7 @@ const FColdSteelTooltipRow& UColdSteelItemTooltip::RowData(const FRowView& View,
     if(View.Card==-2)return Content.Comparison[View.Row];
     return Content.Cards[View.Card].Rows[View.Row];
 }
+
 void UColdSteelItemTooltip::AddRule(UVerticalBox* Column,float Top,float Bottom,bool Dashed,bool Dark)
 {
     auto* Height=WidgetTree->ConstructWidget<USizeBox>();Height->SetHeightOverride(1/Scale);
@@ -159,412 +433,704 @@ void UColdSteelItemTooltip::AddRule(UVerticalBox* Column,float Top,float Bottom,
     }
     else
     {
-        auto* Rule=WidgetTree->ConstructWidget<UBorder>();Rule->SetPadding(FMargin(0));Rule->SetBrush(ColdSteelUI::RoundedBrush(Dark?ColdSteelUI::ItemTooltipBorder:ColdSteelUI::ItemTooltipGoldRule,0,FLinearColor::Transparent,0));Height->SetContent(Rule);
+        auto* Rule=WidgetTree->ConstructWidget<UBorder>();Rule->SetPadding(FMargin(0));
+        Rule->SetBrush(ColdSteelUI::RoundedBrush(Dark?ColdSteelUI::ItemTooltipRule:ColdSteelUI::ItemTooltipGoldRule,0,FLinearColor::Transparent,0));
+        Height->SetContent(Rule);
     }
     Column->AddChildToVerticalBox(Height)->SetPadding(FMargin(0,Top/Scale,0,Bottom/Scale));
 }
-UWidget* UColdSteelItemTooltip::AddRow(UVerticalBox* Column,const FColdSteelTooltipRow& Row,int32 CardIndex,int32 RowIndex,bool Compact)
+
+UWidget* UColdSteelItemTooltip::AddRow(UVerticalBox* Column,const FColdSteelTooltipRow& Row,int32 CardIndex,int32 RowIndex,bool Compact,float CustomWidth)
 {
+    const float Avail = CustomWidth > 0.f ? CustomWidth : InnerWidth();
     if(Row.bSection)
     {
-        auto* Heading=Text(Row.Label,14,Row.Tone<0?ColdSteelUI::ItemTooltipText:ColdSteelUI::ItemTooltipGold,true);
-        Column->AddChildToVerticalBox(Heading)->SetPadding(FMargin(0,12/Scale,0,4/Scale));
-        if(Row.bDashedAfter)AddRule(Column,9,5,true);
+        auto* Heading=Text(Row.Label,13,Row.Tone<0?ColdSteelUI::ItemTooltipNegative:ColdSteelUI::ItemTooltipGold,true);
+        Heading->SetWrapTextAt(Avail);
+        Column->AddChildToVerticalBox(Heading)->SetPadding(FMargin(0,8/Scale,0,3/Scale));
+        if(Row.bDashedAfter)AddRule(Column,6,4,true);
         return Heading;
     }
     if(Row.bStacked)
     {
-        auto* Group=WidgetTree->ConstructWidget<UVerticalBox>();Column->AddChildToVerticalBox(Group)->SetPadding(FMargin(0,6/Scale,0,4/Scale));
-        auto* Label=Text(Row.Label,12,ColdSteelUI::ItemTooltipSecondary);Group->AddChildToVerticalBox(Label);
-        auto* Value=Text(Row.Value,14,ColdSteelUI::ItemTooltipText);Value->SetLineHeightPercentage(1.15f);Value->SetJustification(ETextJustify::Left);
-        Group->AddChildToVerticalBox(Value)->SetPadding(FMargin(0,3/Scale,0,0));RowViews.Add({CardIndex,RowIndex,Row.Tone,Label,Value});
-        if(Row.bDashedAfter)AddRule(Column,9,5,true);
+        auto* Group=WidgetTree->ConstructWidget<UVerticalBox>();Column->AddChildToVerticalBox(Group)->SetPadding(FMargin(0,4/Scale,0,3/Scale));
+        auto* Label=Text(Row.Label,11.5f,ColdSteelUI::ItemTooltipSecondary);Label->SetWrapTextAt(Avail);Group->AddChildToVerticalBox(Label);
+        auto* Value=Text(Row.Value,13,ColdSteelUI::ItemTooltipText);Value->SetWrapTextAt(Avail);Value->SetLineHeightPercentage(1.18f);Value->SetJustification(ETextJustify::Left);
+        Group->AddChildToVerticalBox(Value)->SetPadding(FMargin(0,2/Scale,0,0));
+        RowViews.Add({CardIndex,RowIndex,Row.Tone,Label,Value,nullptr,nullptr,13.f});
+        if(Row.bDashedAfter)AddRule(Column,6,4,true);
         return Group;
     }
     auto* Line=WidgetTree->ConstructWidget<UHorizontalBox>();
-    Column->AddChildToVerticalBox(Line)->SetPadding(FMargin(0,5/Scale));
+    Column->AddChildToVerticalBox(Line)->SetPadding(FMargin(0,3/Scale));
     const bool Paired=!Row.Label.IsEmpty()||Row.bContinuation;
     UTextBlock* Label=nullptr;
     if(Paired)
     {
-        Label=Text(TooltipLabel(Row.Label),14,ColdSteelUI::ItemTooltipSecondary);Label->SetWrapTextAt(FMath::Max(1.f,InnerWidth()*.4f-12/Scale));
-        auto* LabelSlot=Line->AddChildToHorizontalBox(Label);LabelSlot->SetSize(TooltipFill(.4f));LabelSlot->SetPadding(FMargin(0,0,12/Scale,0));
+        Label=Text(TooltipLabel(Row.Label),12.5f,ColdSteelUI::ItemTooltipSecondary);Label->SetWrapTextAt(FMath::Max(1.f,Avail*.42f-8/Scale));
+        auto* LabelSlot=Line->AddChildToHorizontalBox(Label);LabelSlot->SetSize(TooltipFill(.42f));LabelSlot->SetPadding(FMargin(0,0,8/Scale,0));
     }
     const FString& Display=Compact&&!Row.CompactValue.IsEmpty()?Row.CompactValue:Row.Value;
-    auto* Value=Text(Display,14,Presentation.bEquipment?ColdSteelUI::ItemTooltipText:
-        Row.Tone>0?ColdSteelUI::ItemTooltipPositive:Row.Tone<0?ColdSteelUI::ItemTooltipNegative:ColdSteelUI::ItemTooltipText);
-    Value->SetWrapTextAt(InnerWidth()*(Paired?.6f:1.f));Value->SetJustification(Paired?ETextJustify::Right:ETextJustify::Left);
-    auto* ValueSlot=Line->AddChildToHorizontalBox(WithEffectArrow(Value,Row,InnerWidth()*(Paired?.6f:1.f)));
-    ValueSlot->SetSize(TooltipFill(Paired?.6f:1.f));
+    const FLinearColor ValCol =
+        Row.Tone > 0 ? ColdSteelUI::ItemTooltipPositive :
+        Row.Tone < 0 ? ColdSteelUI::ItemTooltipNegative :
+        ColdSteelUI::ItemTooltipText;
+    auto* Value=Text(Display,12.5f,ValCol,Row.Tone!=0||TooltipNumeric(Display));
+    Value->SetWrapTextAt(Avail*(Paired?.58f:1.f));Value->SetJustification(Paired?ETextJustify::Right:ETextJustify::Left);
+    auto* ValueSlot=Line->AddChildToHorizontalBox(Value);
+    ValueSlot->SetSize(TooltipFill(Paired?.58f:1.f));
     ValueSlot->SetHorizontalAlignment(Paired?HAlign_Right:HAlign_Left);
-    RowViews.Add({CardIndex,RowIndex,Row.Tone,Label,Value,14.f,Compact,false});
-    if(Row.bDashedAfter)AddRule(Column,9,5,true);
+    RowViews.Add({CardIndex,RowIndex,Row.Tone,Label,Value,nullptr,nullptr,12.5f,Compact,false});
+    if(Row.bDashedAfter)AddRule(Column,6,4,true);
     return Line;
 }
-void UColdSteelItemTooltip::AddCoreGrid(UVerticalBox* Body)
+
+void UColdSteelItemTooltip::AddCoreGrid(UVerticalBox* Body,float CustomWidth,bool bShowHeader)
 {
+    const float Avail = CustomWidth > 0.f ? CustomWidth : InnerWidth();
+    const bool bHasBars = Presentation.Summary.ContainsByPredicate([](const auto& R){return R.bHasBar;});
+    if(bHasBars)
+    {
+        if(bShowHeader)
+        {
+            const FString CoreTitle = Presentation.DetailKind == ColdSteelDetail::EKind::Bow ? TEXT("核心指标（满弓单箭）") : TEXT("核心指标");
+            FString ScaleRight;
+            if(!Presentation.BenchmarkLabel.IsEmpty())
+            {
+                ScaleRight = TEXT("标尺：") + Presentation.BenchmarkLabel;
+                if(!Presentation.BenchmarkRefLabel.IsEmpty())ScaleRight += TEXT(" · 基准线：") + Presentation.BenchmarkRefLabel;
+            }
+            Body->AddChildToVerticalBox(MakeSectionBadge(0, CoreTitle, ScaleRight))->SetPadding(FMargin(0,0,0,6/Scale));
+        }
+        auto* BarTray=WidgetTree->ConstructWidget<UBorder>();
+        BarTray->SetBrush(ColdSteelUI::RoundedBrush(
+            FLinearColor::FromSRGBColor(FColor(17, 24, 36, 178)),
+            ColdSteelUI::ItemTooltipCardRadius/Scale,
+            ColdSteelUI::ItemTooltipRule, 1.f/Scale));
+        BarTray->SetPadding(FMargin(11/Scale,7/Scale));
+        Body->AddChildToVerticalBox(BarTray);
+        auto* BarStack=WidgetTree->ConstructWidget<UVerticalBox>();
+        BarTray->SetContent(BarStack);
+        const float TrayInner = FMath::Max(1.f, Avail - 22/Scale);
+        const bool bNarrow = TrayInner * Scale < 380.f;
+        for(int32 Index=0;Index<Presentation.Summary.Num();++Index)
+        {
+            const auto& Row=Presentation.Summary[Index];
+            if(Row.bSection)continue;
+            if(Row.bHasBar)AddStatBarRow(BarStack,Row,-1,Index,TrayInner,bNarrow);
+            else AddRow(BarStack,Row,-1,Index,false,TrayInner);
+        }
+        AddSetBlock(Body,Avail);
+        return;
+    }
+
     const bool bGrouped=Presentation.Summary.ContainsByPredicate([](const auto& R){return R.bSection&&(R.Label==TEXT("增益")||R.Label==TEXT("减益"));});
-    if(!bGrouped)
-        Body->AddChildToVerticalBox(Text(TEXT("核心属性"),16,ColdSteelUI::ItemTooltipGold))->SetPadding(FMargin(0,0,0,6/Scale));
+    if(!bGrouped && bShowHeader)
+        Body->AddChildToVerticalBox(MakeSectionBadge(0,TEXT("核心属性")))->SetPadding(FMargin(0,0,0,6/Scale));
     if(bGrouped)
     {
         for(int32 Index=0;Index<Presentation.Summary.Num();++Index)
         {
             const auto& Row=Presentation.Summary[Index];
-            const FLinearColor Tone=Row.Tone>0?ColdSteelUI::ItemTooltipGold:ColdSteelUI::ItemTooltipText;
+            const FLinearColor Tone=Row.Tone>0?ColdSteelUI::ItemTooltipPositive:Row.Tone<0?ColdSteelUI::ItemTooltipNegative:ColdSteelUI::ItemTooltipText;
             if(Row.bSection)
             {
-                // One neutral hairline between the gain and loss blocks; the
-                // colored headings and values carry the gain/loss semantics.
-                if(Index>0)AddRule(Body,8,6,false,true);
-                auto* Heading=Text(Row.Label,14,Tone,true);
-                Body->AddChildToVerticalBox(Heading)->SetPadding(FMargin(0,0,0,4/Scale));
+                if(Index>0)AddRule(Body,6,5,false,true);
+                auto* Heading=Text(Row.Label,12.5f,Row.Tone>0?ColdSteelUI::ItemTooltipGold:ColdSteelUI::ItemTooltipNegative,true);
+                Body->AddChildToVerticalBox(Heading)->SetPadding(FMargin(0,0,0,3/Scale));
                 continue;
             }
             auto* Line=WidgetTree->ConstructWidget<UHorizontalBox>();
-            Body->AddChildToVerticalBox(Line)->SetPadding(FMargin(0,5/Scale));
-            auto* Label=Text(TooltipLabel(Row.Label),14,Presentation.bEquipment?ColdSteelUI::ItemTooltipSecondary:Tone);Label->SetWrapTextAt(FMath::Max(1.f,InnerWidth()*.44f));
-            Line->AddChildToHorizontalBox(Label)->SetSize(TooltipFill(.46f));
-            auto* Value=Text(Row.Value,16,Presentation.bEquipment?ColdSteelUI::ItemTooltipText:Tone);Value->SetWrapTextAt(FMath::Max(1.f,InnerWidth()*.54f));Value->SetJustification(ETextJustify::Right);
-            auto* ValueSlot=Line->AddChildToHorizontalBox(WithEffectArrow(Value,Row,InnerWidth()*.54f));
-            ValueSlot->SetSize(TooltipFill(.54f));ValueSlot->SetHorizontalAlignment(HAlign_Right);
-            RowViews.Add({-1,Index,Row.Tone,Label,Value,16.f,false,false,true});
+            Body->AddChildToVerticalBox(Line)->SetPadding(FMargin(0,3/Scale));
+            auto* Label=Text(TooltipLabel(Row.Label),13,ColdSteelUI::ItemTooltipSecondary);Label->SetWrapTextAt(FMath::Max(1.f,Avail*.48f));
+            Line->AddChildToHorizontalBox(Label)->SetSize(TooltipFill(.48f));
+            auto* Value=MonoText(Row.Value,13.5f,Tone,true);Value->SetWrapTextAt(FMath::Max(1.f,Avail*.52f));Value->SetJustification(ETextJustify::Right);
+            auto* ValueSlot=Line->AddChildToHorizontalBox(Value);
+            ValueSlot->SetSize(TooltipFill(.52f));ValueSlot->SetHorizontalAlignment(HAlign_Right);
+            RowViews.Add({-1,Index,Row.Tone,Label,Value,nullptr,nullptr,13.5f,false,false,true});
         }
-        // 护甲正是走分组摘要的那一类，套装块必须在这条返回之前渲染，
-        // 否则「锁子甲套装（4/5）」永远不出现。
-        AddSetBlock(Body);
+        AddSetBlock(Body,Avail);
         return;
     }
-    const int32 Columns=Presentation.bEquipment && bPinned && WidthPixels>=480?3:WidthPixels>=340?2:1;
-    const float CellGap=Columns>1?12.f/Scale:0.f;
-    const float CellWidth=InnerWidth()/Columns-CellGap;
+
+    const int32 Columns=Avail*Scale>=320.f?2:1;
+    const float CellGap=Columns>1?8.f/Scale:0.f;
+    const float CellWidth=Avail/Columns-CellGap;
     auto* Grid=WidgetTree->ConstructWidget<UUniformGridPanel>();Body->AddChildToVerticalBox(Grid);
     for(int32 Index=0;Index<Presentation.Summary.Num();++Index)
     {
         const auto& Row=Presentation.Summary[Index];
-        int32 CellIndex=Index;
-        if(Columns==3 && Presentation.Summary.Num()==6 && Presentation.Summary[2].Label==ColdSteelWeaponText::Capacity &&
-            Presentation.Summary[3].Label==ColdSteelWeaponText::EffectiveRange && (Index==2 || Index==3))
-            CellIndex=5-Index;
-        const int32 X=CellIndex%Columns,Y=CellIndex/Columns;
-        auto* Width=WidgetTree->ConstructWidget<USizeBox>();Width->SetWidthOverride(CellWidth);
-        auto* Cell=WidgetTree->ConstructWidget<UVerticalBox>();Width->SetContent(Cell);
-        auto* Label=Text(TooltipLabel(Row.Label),14,ColdSteelUI::ItemTooltipSecondary);Label->SetWrapTextAt(CellWidth);Cell->AddChildToVerticalBox(Label);
-        const float Pixels=TooltipNumeric(Row.Value)?24.f:16.f;
-        auto* Value=Text(Row.Value,Pixels,Presentation.bEquipment?ColdSteelUI::ItemTooltipText:
-            Row.Tone>0?ColdSteelUI::ItemTooltipPositive:Row.Tone<0?ColdSteelUI::ItemTooltipNegative:ColdSteelUI::ItemTooltipText);
-        Value->SetWrapTextAt(CellWidth);Cell->AddChildToVerticalBox(WithEffectArrow(Value,Row,CellWidth))->SetPadding(FMargin(0,3/Scale,0,0));
-        if(Columns!=3 || Y<(Presentation.Summary.Num()-1)/Columns)AddRule(Cell,7,0);
-        auto* Spaced=WidgetTree->ConstructWidget<UBorder>();Spaced->SetPadding(FMargin(0,5/Scale,X<Columns-1?CellGap:0,5/Scale));Spaced->SetBrush(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,0,FLinearColor::Transparent,0));
-        Spaced->SetContent(Width);auto* GridSlot=Grid->AddChildToUniformGrid(Spaced,Y,X);GridSlot->SetHorizontalAlignment(HAlign_Fill);GridSlot->SetVerticalAlignment(VAlign_Top);
-        RowViews.Add({-1,Index,Row.Tone,Label,Value,Pixels,false,true});
+        const int32 X=Index%Columns,Y=Index/Columns;
+        auto* Box=WidgetTree->ConstructWidget<UBorder>();
+        Box->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::ItemTooltipSubCard,ColdSteelUI::ItemTooltipStripRadius/Scale,ColdSteelUI::ItemTooltipRule,1.f/Scale));
+        Box->SetPadding(FMargin(10/Scale,6/Scale));
+        auto* Cell=WidgetTree->ConstructWidget<UVerticalBox>();Box->SetContent(Cell);
+        auto* Label=Text(TooltipLabel(Row.Label),11.5f,ColdSteelUI::ItemTooltipSecondary);Label->SetWrapTextAt(CellWidth-20/Scale);
+        Cell->AddChildToVerticalBox(Label);
+        const float Pixels=TooltipNumeric(Row.Value)?18.f:14.f;
+        const FLinearColor ValCol=Row.Tone>0?ColdSteelUI::ItemTooltipPositive:Row.Tone<0?ColdSteelUI::ItemTooltipNegative:ColdSteelUI::ItemTooltipText;
+        auto* Value=TooltipNumeric(Row.Value)?MonoText(Row.Value,Pixels,ValCol,true):Text(Row.Value,Pixels,ValCol,true);
+        Value->SetWrapTextAt(CellWidth-20/Scale);
+        Cell->AddChildToVerticalBox(Value)->SetPadding(FMargin(0,2/Scale,0,0));
+        auto* Spaced=WidgetTree->ConstructWidget<UBorder>();
+        Spaced->SetPadding(FMargin(0,3/Scale,X<Columns-1?CellGap:0,3/Scale));
+        Spaced->SetBrush(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,0,FLinearColor::Transparent,0));
+        Spaced->SetContent(Box);
+        auto* GridSlot=Grid->AddChildToUniformGrid(Spaced,Y,X);
+        GridSlot->SetHorizontalAlignment(HAlign_Fill);GridSlot->SetVerticalAlignment(VAlign_Fill);
+        RowViews.Add({-1,Index,Row.Tone,Label,Value,nullptr,nullptr,Pixels,false,true});
     }
-    // 套装进度接在数值下面（用户 2026-10-22 要求）：先报「锁子甲套装（4/5）」，
-    // 再列出凑齐后才生效的属性。未凑齐也用同样版式，让玩家自己判断差的那件值不值。
-    AddSetBlock(Body);
+    AddSetBlock(Body,Avail);
 }
-void UColdSteelItemTooltip::AddSetBlock(UVerticalBox* Body)
+
+void UColdSteelItemTooltip::AddSetBlock(UVerticalBox* Body,float CustomWidth)
 {
     if(!Presentation.bHasSet||Presentation.Set.Name.IsEmpty())return;
+    const float Avail = CustomWidth > 0.f ? CustomWidth : InnerWidth();
     const auto& Set=Presentation.Set;
-    // 与 2.23 分组摘要同一条中性暗线分隔，不再叠背景色块或第二套配色。
-    AddRule(Body,10,8,false,true);
+    auto* Card=WidgetTree->ConstructWidget<UBorder>();
+    Card->SetBrush(ColdSteelUI::RoundedBrush(
+        FLinearColor::FromSRGBColor(FColor(199, 170, 112, Set.bComplete ? 28 : 14)),
+        ColdSteelUI::ItemTooltipCardRadius/Scale,
+        ColdSteelUI::HUDGold.CopyWithNewOpacity(Set.bComplete ? 0.55f : 0.28f), 1.f/Scale));
+    Card->SetPadding(FMargin(10/Scale,7/Scale));
+    Body->AddChildToVerticalBox(Card)->SetPadding(FMargin(0,8/Scale,0,0));
+
+    auto* Stack=WidgetTree->ConstructWidget<UVerticalBox>();
+    Card->SetContent(Stack);
+    const float Inner=FMath::Max(1.f,Avail-22/Scale);
     auto* Line=WidgetTree->ConstructWidget<UHorizontalBox>();
-    Body->AddChildToVerticalBox(Line)->SetPadding(FMargin(0,0,0,4/Scale));
-    auto* Name=Text(Set.Name,14,ColdSteelUI::ItemTooltipGold,true);
-    Name->SetWrapTextAt(FMath::Max(1.f,InnerWidth()*.62f));
-    auto* NameSlot=Line->AddChildToHorizontalBox(Name);NameSlot->SetSize(TooltipFill(.62f));NameSlot->SetVerticalAlignment(VAlign_Center);
-    // 件数用等宽数字右对齐，凑齐与否只靠这一处颜色区分，不加图标。
-    const FString Count=FString::Printf(TEXT("（%d/%d）"),Set.Equipped,Set.Total);
-    auto* Progress=Text(Count,14,Set.bComplete?ColdSteelUI::ItemTooltipGold:ColdSteelUI::ItemTooltipSecondary);
+    Stack->AddChildToVerticalBox(Line)->SetPadding(FMargin(0,0,0,4/Scale));
+    auto* Name=Text(Set.Name,12.5f,ColdSteelUI::ItemTooltipGold,true);
+    Name->SetWrapTextAt(Inner*.65f);
+    Line->AddChildToHorizontalBox(Name)->SetSize(TooltipFill(.65f));
+    const FString Count=FString::Printf(TEXT("(%d/%d) %s"),Set.Equipped,Set.Total,Set.bComplete?TEXT("已激活"):TEXT("未激活"));
+    auto* Progress=MonoText(Count,11.5f,Set.bComplete?ColdSteelUI::ItemTooltipPositive:ColdSteelUI::ItemTooltipMuted,Set.bComplete);
     Progress->SetJustification(ETextJustify::Right);
-    Line->AddChildToHorizontalBox(Progress)->SetSize(TooltipFill(.38f));
+    Line->AddChildToHorizontalBox(Progress)->SetSize(TooltipFill(.35f));
+    DetailSetProgress=Progress;
     for(int32 Index=0;Index<Set.Bonuses.Num();++Index)
     {
         const auto& Bonus=Set.Bonuses[Index];
         auto* Row=WidgetTree->ConstructWidget<UHorizontalBox>();
-        Body->AddChildToVerticalBox(Row)->SetPadding(FMargin(0,2/Scale,0,2/Scale));
-        // 未凑齐时属性整体降为次要色，读起来是「还没生效」而不是「已经给了」。
-        const FLinearColor Tone=Set.bComplete?ColdSteelUI::ItemTooltipText:ColdSteelUI::ItemTooltipSecondary;
-        auto* Label=Text(Bonus.Label,14,Tone);Label->SetWrapTextAt(FMath::Max(1.f,InnerWidth()*.46f));
-        Row->AddChildToHorizontalBox(Label)->SetSize(TooltipFill(.46f));
-        auto* Value=Text(Bonus.Value,14,Tone);
-        Value->SetWrapTextAt(FMath::Max(1.f,InnerWidth()*.54f));Value->SetJustification(ETextJustify::Right);
+        Stack->AddChildToVerticalBox(Row)->SetPadding(FMargin(0,1.5f/Scale));
+        const FLinearColor LblCol=Set.bComplete?ColdSteelUI::ItemTooltipSecondary:ColdSteelUI::ItemTooltipMuted;
+        const FLinearColor ValCol=Set.bComplete?ColdSteelUI::ItemTooltipPositive:ColdSteelUI::ItemTooltipMuted;
+        auto* Label=Text(Bonus.Label,12,LblCol);Label->SetWrapTextAt(Inner*.52f);
+        Row->AddChildToHorizontalBox(Label)->SetSize(TooltipFill(.52f));
+        auto* Value=MonoText(Bonus.Value,12,ValCol,Set.bComplete);
+        Value->SetWrapTextAt(Inner*.48f);Value->SetJustification(ETextJustify::Right);
         auto* ValueSlot=Row->AddChildToHorizontalBox(Value);
-        ValueSlot->SetSize(TooltipFill(.54f));ValueSlot->SetHorizontalAlignment(HAlign_Right);
-        // 套装行不进 RowViews：UpdateRows 会按索引回查 Presentation.Summary，
-        // 套装数据不在那张表里，登记进去会越界。这些行内容本身是静态的。
+        ValueSlot->SetSize(TooltipFill(.48f));ValueSlot->SetHorizontalAlignment(HAlign_Right);
     }
 }
+
 UExpandableArea* UColdSteelItemTooltip::AddSection(UVerticalBox* Column,const FString& Key,const FString& Title,bool Open,const FString& Note)
 {
     auto* Area=WidgetTree->ConstructWidget<UExpandableArea>();
     auto SectionStyle=Area->GetStyle();SectionStyle.CollapsedImage.DrawAs=ESlateBrushDrawType::NoDrawType;SectionStyle.CollapsedImage.ImageSize=FVector2D::ZeroVector;SectionStyle.ExpandedImage=SectionStyle.CollapsedImage;Area->SetStyle(SectionStyle);
     Area->SetBorderBrush(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,0,FLinearColor::Transparent,0));
-    Area->SetHeaderPadding(FMargin(0,7/Scale));Area->SetAreaPadding(FMargin(0,0,0,6/Scale));
+    Area->SetHeaderPadding(FMargin(0,6/Scale));Area->SetAreaPadding(FMargin(0,0,0,5/Scale));
     const bool IsOpen=Expanded.Contains(Key)?Expanded[Key]:Open;
     const bool Intro=bStartDisclosureIntro&&!IsOpen;if(Intro)bStartDisclosureIntro=false;
     auto* HeadingRow=WidgetTree->ConstructWidget<UHorizontalBox>();
     auto* Arrow=WidgetTree->ConstructWidget<UColdSteelDisclosureIndicator>();Arrow->Configure(Scale,IsOpen,Area,Intro);Disclosures.Add(Key,Arrow);
     auto* ArrowSlot=HeadingRow->AddChildToHorizontalBox(Arrow);ArrowSlot->SetPadding(FMargin(0,0,6/Scale,0));ArrowSlot->SetVerticalAlignment(VAlign_Center);
-    auto* Heading=Text(Title,14,ColdSteelUI::ItemTooltipGold,true);Heading->SetWrapTextAt(FMath::Max(1.f,InnerWidth()-40/Scale));
+    auto* Heading=Text(Title,13,ColdSteelUI::ItemTooltipGold,true);Heading->SetWrapTextAt(FMath::Max(1.f,InnerWidth()-40/Scale));
     auto* HeadingSlot=HeadingRow->AddChildToHorizontalBox(Heading);HeadingSlot->SetSize(TooltipFill());HeadingSlot->SetVerticalAlignment(VAlign_Center);
     if(!Note.IsEmpty())
     {
-        auto* Caption=Text(Note,14,ColdSteelUI::ItemTooltipSecondary);
-        Caption->SetWrapTextAt(FMath::Max(1.f,InnerWidth()*.58f));Caption->SetJustification(ETextJustify::Right);
+        auto* Caption=Text(Note,12,ColdSteelUI::ItemTooltipSecondary);
+        Caption->SetWrapTextAt(FMath::Max(1.f,InnerWidth()*.55f));Caption->SetJustification(ETextJustify::Right);
         HeadingRow->AddChildToHorizontalBox(Caption)->SetVerticalAlignment(VAlign_Center);
     }
     Area->SetContentForSlot(TEXT("Header"),HeadingRow);
     Area->SetContentForSlot(TEXT("Body"),WidgetTree->ConstructWidget<UVerticalBox>());
     Area->SetIsExpanded(IsOpen);
     Area->OnExpansionChanged.AddDynamic(this,&ThisClass::ExpansionChanged);Sections.Add(Key,Area);
-    Column->AddChildToVerticalBox(Area);AddRule(Column,0,0);return Area;
+    Column->AddChildToVerticalBox(Area);AddRule(Column,0,0,false,true);return Area;
 }
+
 void UColdSteelItemTooltip::AddDetails(UVerticalBox* Body)
 {
-    for(int32 Index=0;Index+1<Presentation.Cards.Num();++Index)
+    // Non-equipment pinned detail: smooth rounded dark gunsteel sub-cards
+    if(!Presentation.Cards.IsEmpty())
     {
-        const auto& Card=Presentation.Cards[Index];
-        const bool Enchantment=Card.Title==TEXT("附魔效果");
-        const bool Modification=Card.Title==TEXT("改造项目");
-        const auto* Affix=Enchantment?Card.Rows.FindByPredicate([](const auto& R){return R.Label==TEXT("当前词缀");}):nullptr;
-        const FString Note=Affix?TEXT("词缀：")+Affix->Value:FString();
-        const FString Key=TEXT("extra:")+Card.Title;
-        auto* Section=AddSection(Body,Key,Enchantment?TEXT("附魔"):Modification?TEXT("改造"):Card.Title,
-            Presentation.bEquipment && (Enchantment||Modification),Note);
-        auto* Rows=CastChecked<UVerticalBox>(Section->GetContentForSlot(TEXT("Body")));
-        for(int32 Row=0;Row<Card.Rows.Num();++Row)
+        const int32 CardIndex=Presentation.Cards.Num()-1;const auto& Main=Presentation.Cards[CardIndex];
+        auto* Card=WidgetTree->ConstructWidget<UBorder>();
+        Card->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::ItemTooltipSubCard,ColdSteelUI::ItemTooltipCardRadius/Scale,ColdSteelUI::ItemTooltipRule,1.f/Scale));
+        Card->SetPadding(FMargin(12/Scale,8/Scale));
+        auto* Rows=WidgetTree->ConstructWidget<UVerticalBox>();
+        Card->SetContent(Rows);
+        const float CardW=FMath::Max(1.f,InnerWidth()-26/Scale);
+        bool bHasAny=false;
+        FString PendingHeading;
+        for(int32 Index=0;Index<Main.Rows.Num();++Index)
         {
-            const auto& Entry=Card.Rows[Row];
-            if(&Entry==Affix || (Row==0 && Modification && Entry.bSection && Entry.Label==TEXT("合计改造数值")))continue;
-            AddRow(Rows,Entry,Index,Row);
+            const auto& Row=Main.Rows[Index];
+            if(Row.bPreview){if(Row.bSection)PendingHeading.Empty();continue;}
+            if(Row.bSection){PendingHeading=Row.Label;continue;}
+            if(Presentation.Summary.ContainsByPredicate([&](const auto& Core){return Core.Label==Row.Label&&Core.Value==Row.Value;}))continue;
+            if(!PendingHeading.IsEmpty()){AddRow(Rows,{PendingHeading,TEXT(""),0,true},CardIndex,Index,false,CardW);PendingHeading.Empty();}
+            AddRow(Rows,Row,CardIndex,Index,false,CardW);
+            bHasAny=true;
         }
-    }
-    if(!Presentation.ComparisonTitle.IsEmpty())
-    {
-        auto* Line=WidgetTree->ConstructWidget<UHorizontalBox>();
-        Body->AddChildToVerticalBox(Line)->SetPadding(FMargin(0,10/Scale,0,6/Scale));
-        Line->AddChildToHorizontalBox(Text(TEXT("装备对比"),16,ColdSteelUI::ItemTooltipGold))->SetVerticalAlignment(VAlign_Center);
-        ComparisonText=Text(Presentation.ComparisonTitle,14,ColdSteelUI::ItemTooltipSecondary);
-        ComparisonText->SetWrapTextAt(FMath::Max(1.f,InnerWidth()-88/Scale));
-        auto* CaptionSlot=Line->AddChildToHorizontalBox(ComparisonText);CaptionSlot->SetSize(TooltipFill());
-        CaptionSlot->SetPadding(FMargin(12/Scale,0,0,0));CaptionSlot->SetVerticalAlignment(VAlign_Center);
-        for(int32 Index=0;Index<FMath::Min(3,Presentation.Comparison.Num());++Index)
-        {AddRow(Body,Presentation.Comparison[Index],-2,Index,true);AddRule(Body,2,2);}
-    }
-    if(!Presentation.bEquipment)
-        Body->AddChildToVerticalBox(Text(TEXT("进阶详情"),16,ColdSteelUI::ItemTooltipGold))->SetPadding(FMargin(0,8/Scale,0,6/Scale));
-    if(!Presentation.Cards.IsEmpty()||!Presentation.Comparison.IsEmpty())
-    {
-        auto* Area=AddSection(Body,TEXT("main:details"),TEXT("详细参数"),false);auto* Rows=Cast<UVerticalBox>(Area->GetContentForSlot(TEXT("Body")));
-        if(!Presentation.bEquipment&&!Presentation.Summary.IsEmpty()&&!Presentation.Summary.ContainsByPredicate([](const auto& R){return R.bSection&&(R.Label==TEXT("增益")||R.Label==TEXT("减益"));}))
-        {
-            AddRow(Rows,{TEXT("核心参数"),TEXT(""),0,true},-1,0);
-            for(int32 Index=0;Index<Presentation.Summary.Num();++Index)AddRow(Rows,Presentation.Summary[Index],-1,Index);
-            AddRule(Rows,8,2);
-        }
-        if(!Presentation.Cards.IsEmpty())
-        {
-            const int32 CardIndex=Presentation.Cards.Num()-1;const auto& Main=Presentation.Cards[CardIndex];
-            FString PendingHeading;
-            for(int32 Index=0;Index<Main.Rows.Num();++Index)
-            {
-                const auto& Row=Main.Rows[Index];
-                // Preview mechanisms are already visible above the details, once per view.
-                if(Row.bPreview){if(Row.bSection)PendingHeading.Empty();continue;}
-                if(Row.bSection){PendingHeading=Row.Label;continue;}
-                if(Presentation.Summary.ContainsByPredicate([&](const auto& Core){return Core.Label==Row.Label&&Core.Value==Row.Value;}))continue;
-                if(!PendingHeading.IsEmpty()){AddRow(Rows,{PendingHeading,TEXT(""),0,true},CardIndex,Index);PendingHeading.Empty();}
-                UWidget* Detail=AddRow(Rows,Row,CardIndex,Index);
-                if(Row.Label.StartsWith(TEXT("强化后")) || (!EnhancementTarget && Row.Label.Contains(TEXT("强化"))))
-                    EnhancementTarget=Detail;
-            }
-        }
-        if(!Presentation.Comparison.IsEmpty())
-        {
-            AddRule(Rows,12,8);Rows->AddChildToVerticalBox(Text(TEXT("完整装备对比"),14,ColdSteelUI::ItemTooltipGold,true));
-            Rows->AddChildToVerticalBox(Text(TEXT("差值（已装备 → 当前查看）"),12,ColdSteelUI::ItemTooltipSecondary));
-            for(int32 Index=0;Index<Presentation.Comparison.Num();++Index)AddRow(Rows,Presentation.Comparison[Index],-2,Index);
-        }
+        if(bHasAny)Body->AddChildToVerticalBox(Card)->SetPadding(FMargin(0,8/Scale,0,0));
     }
     if(!Presentation.Description.IsEmpty())
     {
-        auto* Area=AddSection(Body,TEXT("description"),TEXT("物品说明"),!Presentation.bEquipment);
-        auto* Description=Text(Presentation.Description,14,ColdSteelUI::ItemTooltipSecondary);Description->SetWrapTextAt(FMath::Max(1.f,InnerWidth()-30/Scale));
-        Cast<UVerticalBox>(Area->GetContentForSlot(TEXT("Body")))->AddChildToVerticalBox(Description)->SetPadding(FMargin(30/Scale,0,0,0));
-    }
-    if(!Presentation.Traits.IsEmpty())
-    {
-        // Placed directly under 物品说明 so the mechanical character of a weapon is
-        // read straight after its background text. Only weapons carry traits, so
-        // other categories simply never render this section.
-        auto* Area=AddSection(Body,TEXT("traits"),TEXT("特殊性质"),!Presentation.bEquipment);
-        auto* Rows=Cast<UVerticalBox>(Area->GetContentForSlot(TEXT("Body")));
-        for(int32 Index=0;Index<Presentation.Traits.Num();++Index)
-        {
-            const auto& Trait=Presentation.Traits[Index];
-            auto* Line=Text(Trait.Text,14,TraitColor(Trait.Icon));
-            Line->SetWrapTextAt(FMath::Max(1.f,InnerWidth()-30/Scale));
-            Rows->AddChildToVerticalBox(Line)->SetPadding(FMargin(30/Scale,Index>0?6/Scale:0,0,0));
-        }
+        auto* LoreCard=WidgetTree->ConstructWidget<UBorder>();
+        LoreCard->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::ItemTooltipSubCard,ColdSteelUI::ItemTooltipCardRadius/Scale,ColdSteelUI::ItemTooltipRule,1.f/Scale));
+        LoreCard->SetPadding(FMargin(12/Scale,8/Scale));
+        auto* Stack=WidgetTree->ConstructWidget<UVerticalBox>();
+        LoreCard->SetContent(Stack);
+        Stack->AddChildToVerticalBox(Text(TEXT("简介"),12.5f,ColdSteelUI::ItemTooltipGold,true))->SetPadding(FMargin(0,0,0,4/Scale));
+        auto* Description=Text(Presentation.Description,12.5f,ColdSteelUI::ItemTooltipSecondary);
+        Description->SetWrapTextAt(FMath::Max(1.f,InnerWidth()-26/Scale));
+        Description->SetLineHeightPercentage(1.32f);
+        Stack->AddChildToVerticalBox(Description);
+        Body->AddChildToVerticalBox(LoreCard)->SetPadding(FMargin(0,8/Scale,0,0));
     }
 }
+
 void UColdSteelItemTooltip::BuildCards()
 {
     const float OldScroll=Vertical?Vertical->GetScrollOffset():0;const bool HadFocus=HasFocusedDescendants();
     RootColumn->ClearChildren();RowViews.Reset();Sections.Reset();Disclosures.Reset();ComparisonText=nullptr;FoodProgressBar=nullptr;
-    EnhancementText=nullptr;EnhancementTarget=nullptr;ScopeText=nullptr;DetailBody=nullptr;
+    EnhancementText=nullptr;EnhancementTarget=nullptr;FormulaAnchor=nullptr;ParamsAnchor=nullptr;ScopeText=nullptr;DetailBody=nullptr;
+    FooterRightText=nullptr;ShowcaseIcon.Reset();Icon=nullptr;
     DetailTabs.Reset();TabTitles.Reset();TabUnderlines.Reset();
-    const bool Tabbed=bPinned && Presentation.bEquipment;
-    Shadow->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(0,35),10/Scale,FLinearColor::Transparent,0));Shadow->SetRenderTranslation(FVector2D(2/Scale,4/Scale));
-    Surface->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::ItemTooltipSurface,8/Scale,ColdSteelUI::ItemTooltipBorder,1/Scale));Surface->SetPadding(FMargin(0));
+
+    const bool bDossierPinned = bPinned && (Presentation.bEquipment || Presentation.bDualWingEquipment);
+    const float OuterR = ColdSteelUI::ItemTooltipOuterRadius / Scale;
+    const float CardR = ColdSteelUI::ItemTooltipCardRadius / Scale;
+
+    // Smooth rounded outer shell & soft drop shadow (clean 4-side rim, zero left vertical strip)
+    Shadow->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(0,130),(ColdSteelUI::ItemTooltipOuterRadius+2.f)/Scale,FLinearColor::Transparent,0));
+    Shadow->SetRenderTranslation(FVector2D(3/Scale,7/Scale));
+    const FLinearColor ShellOutline = (!Presentation.bEquipment && !Presentation.Rarity.IsEmpty())
+        ? ColdSteelUI::RarityColor(Presentation.Rarity).CopyWithNewOpacity(0.55f)
+        : ColdSteelUI::ItemTooltipBorder;
+    Surface->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::ItemTooltipSurface,OuterR,ShellOutline,1.f/Scale));
+    Surface->SetPadding(FMargin(0));
+
+    // ---- HEADER (top corners rounded to match outer shell) ----
     Header=WidgetTree->ConstructWidget<UVerticalBox>();RootColumn->AddChildToVerticalBox(Header);
-    auto* HeaderPanel=WidgetTree->ConstructWidget<UBorder>();HeaderPanel->SetPadding(FMargin(16/Scale));HeaderPanel->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::ItemTooltipHeader,8/Scale,FLinearColor::Transparent,0));Header->AddChildToVerticalBox(HeaderPanel);
-    auto* Heading=WidgetTree->ConstructWidget<UHorizontalBox>();HeaderPanel->SetContent(Heading);
-    const bool HasBadge=Tabbed && Presentation.EnhancementLevel>0;
-    const float IconWidth=Tabbed?FMath::Min(ColdSteelDetail::Layout::Wide(WidthPixels)?ColdSteelDetail::Layout::HeaderIcon:ColdSteelDetail::Layout::NarrowHeaderIcon,WidthPixels*.20f):Presentation.bWideIcon?FMath::Min(bPinned?150.f:128.f,WidthPixels*.34f):64.f;
-    const float IconHeight=Tabbed?46.f:64.f;
-    auto* IconFrame=WidgetTree->ConstructWidget<USizeBox>();IconFrame->SetWidthOverride(IconWidth/Scale);IconFrame->SetHeightOverride(IconHeight/Scale);
-    auto* PictureSlot=Heading->AddChildToHorizontalBox(IconFrame);PictureSlot->SetPadding(FMargin(0,0,16/Scale,0));PictureSlot->SetVerticalAlignment(VAlign_Center);
-    auto* IconLayers=WidgetTree->ConstructWidget<UOverlay>();IconFrame->SetContent(IconLayers);
-    auto* FitIcon=WidgetTree->ConstructWidget<UScaleBox>();FitIcon->SetStretch(EStretch::ScaleToFit);
-    auto* FitSlot=IconLayers->AddChildToOverlay(FitIcon);FitSlot->SetHorizontalAlignment(HAlign_Fill);FitSlot->SetVerticalAlignment(VAlign_Fill);
-    Icon=WidgetTree->ConstructWidget<UImage>();FitIcon->SetContent(Icon);
-    MissingIcon=Text(TEXT("?"),24,ColdSteelUI::ItemTooltipSecondary);auto* MissingSlot=IconLayers->AddChildToOverlay(MissingIcon);MissingSlot->SetHorizontalAlignment(HAlign_Center);MissingSlot->SetVerticalAlignment(VAlign_Center);
-    auto* Identity=WidgetTree->ConstructWidget<UVerticalBox>();auto* IdentitySlot=Heading->AddChildToHorizontalBox(Identity);IdentitySlot->SetSize(TooltipFill());IdentitySlot->SetVerticalAlignment(VAlign_Center);
-    const float IdentityWidth=FMath::Max(1.f,(WidthPixels-32-IconWidth-16-(bPinned?32:0)-(HasBadge?78:0))/Scale);
-    TitleText=Text(TEXT(""),20,ColdSteelUI::ItemTooltipText);TitleText->SetWrapTextAt(IdentityWidth);Identity->AddChildToVerticalBox(TitleText);
-    MetaText=Text(TEXT(""),Tabbed?13:12,Tabbed?ColdSteelUI::ItemTooltipSecondary:ColdSteelUI::ItemTooltipGold);MetaText->SetWrapTextAt(IdentityWidth);Identity->AddChildToVerticalBox(MetaText)->SetPadding(FMargin(0,5/Scale,0,0));
-    LocationText=Text(TEXT(""),12,ColdSteelUI::ItemTooltipSecondary);LocationText->SetWrapTextAt(IdentityWidth);Identity->AddChildToVerticalBox(LocationText)->SetPadding(FMargin(0,5/Scale,0,0));
-    if(HasBadge)
+    auto* HeaderPanel=WidgetTree->ConstructWidget<UBorder>();
+    HeaderPanel->SetBrush(ColdSteelUI::RoundedBrushCorners(ColdSteelUI::ItemTooltipHeader,FVector4(OuterR,OuterR,0.f,0.f),FLinearColor::Transparent,0.f));
+    HeaderPanel->SetPadding(FMargin(18/Scale,13/Scale,16/Scale,12/Scale));
+    Header->AddChildToVerticalBox(HeaderPanel);
+
+    auto MakeIconSlot = [&](float W, float H, bool bWideRack, bool bExhibitPedestal) -> UWidget*
     {
-        auto* Badge=WidgetTree->ConstructWidget<UButton>();
-        FButtonStyle Style=ColdSteelUI::ButtonStyle(Scale);
-        Style.SetNormal(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,4/Scale,ColdSteelUI::ItemTooltipGold,1/Scale));
-        Style.SetHovered(ColdSteelUI::RoundedBrush(ColdSteelUI::ItemTooltipGoldRule,4/Scale,ColdSteelUI::ItemTooltipGold,1/Scale));
-        Style.SetPressed(Style.Hovered);Style.SetNormalPadding(FMargin(0));Style.SetPressedPadding(FMargin(0));Badge->SetStyle(Style);
-        EnhancementText=Text(TEXT(""),14,ColdSteelUI::ItemTooltipGold,true);Badge->SetContent(EnhancementText);
-        CastChecked<UButtonSlot>(EnhancementText->Slot)->SetPadding(FMargin(6/Scale,2/Scale));
-        Badge->OnClicked.AddDynamic(this,&ThisClass::ShowEnhancementDetails);
-        const bool HasDefenseFormula=!Presentation.Cards.IsEmpty() && Presentation.Cards.Last().Rows.ContainsByPredicate(
-            [](const FColdSteelTooltipRow& R){return R.FieldId==ColdSteelDetail::Fields::PhysicalDefenseFormula.Id || R.FieldId==ColdSteelDetail::Fields::MagicDefenseFormula.Id;});
-        const bool HasFormula=!Presentation.Cards.IsEmpty() && Presentation.Cards.Last().Rows.ContainsByPredicate(
-            [](const FColdSteelTooltipRow& R){const auto* F=ColdSteelDetail::Find(R.FieldId);return F && F->Group==ColdSteelDetail::EGroup::Formula;});
-        ColdSteelToolTip::Set(*Badge,FText::FromString(HasDefenseFormula?TEXT("查看防御公式"):HasFormula?TEXT("查看伤害公式"):TEXT("查看强化相关参数")));
-        Heading->AddChildToHorizontalBox(Badge)->SetVerticalAlignment(VAlign_Center);
-    }
-    Close=WidgetTree->ConstructWidget<UButton>();FButtonStyle CloseStyle=ColdSteelUI::ButtonStyle(Scale);
-    CloseStyle.SetNormal(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,4/Scale,FLinearColor::Transparent,0));
-    CloseStyle.SetHovered(ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(204),4/Scale,FLinearColor::Transparent,0));
-    CloseStyle.SetPressed(ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(204),4/Scale,FLinearColor::Transparent,0));
+        auto* FrameBox=WidgetTree->ConstructWidget<USizeBox>();
+        FrameBox->SetWidthOverride(W/Scale);FrameBox->SetHeightOverride(H/Scale);
+
+        const FLinearColor PedestalOutline = bExhibitPedestal
+            ? SpineColor().CopyWithNewOpacity(0.48f)
+            : ColdSteelUI::ItemTooltipBorder;
+        auto* RackBg=WidgetTree->ConstructWidget<UBorder>();
+        RackBg->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::ItemTooltipShowcase,CardR,PedestalOutline,1.f/Scale));
+        RackBg->SetPadding(FMargin(bWideRack?8/Scale:6/Scale,4/Scale));
+        FrameBox->SetContent(RackBg);
+
+        auto* IconLayers=WidgetTree->ConstructWidget<UOverlay>();
+        RackBg->SetContent(IconLayers);
+
+        auto* IconHost=WidgetTree->ConstructWidget<UNativeWidgetHost>();
+        IconHost->SetVisibility(ESlateVisibility::HitTestInvisible);
+        ShowcaseIcon=SNew(SColdSteelShowcaseIcon).bAutoRotatePortrait(bWideRack);
+        IconHost->SetContent(ShowcaseIcon.ToSharedRef());
+        auto* HostSlot=IconLayers->AddChildToOverlay(IconHost);
+        HostSlot->SetHorizontalAlignment(HAlign_Fill);HostSlot->SetVerticalAlignment(VAlign_Fill);
+
+        MissingIcon=Text(TEXT("?"),22,ColdSteelUI::ItemTooltipMuted,true);
+        MissingIcon->SetWrapTextAt(0.f);
+        auto* MissSlot=IconLayers->AddChildToOverlay(MissingIcon);
+        MissSlot->SetHorizontalAlignment(HAlign_Center);MissSlot->SetVerticalAlignment(VAlign_Center);
+
+        // Corner micro-tags inside hover wide showcase rack
+        if(bWideRack && !bPinned && !Presentation.HeaderTags.IsEmpty())
+        {
+            auto* LeftTag=MakePill(Presentation.HeaderTags[0],
+                FLinearColor::FromSRGBColor(FColor(12,16,24,210)),
+                ColdSteelUI::ItemTooltipBorder, ColdSteelUI::ItemTooltipSecondary, 10.f);
+            auto* LT=IconLayers->AddChildToOverlay(LeftTag);
+            LT->SetHorizontalAlignment(HAlign_Left);LT->SetVerticalAlignment(VAlign_Top);
+            LT->SetPadding(FMargin(2/Scale,2/Scale,0,0));
+            if(Presentation.HeaderTags.Num()>1)
+            {
+                const FLinearColor TagAccent = Presentation.DetailKind==ColdSteelDetail::EKind::Staff
+                    ? ColdSteelUI::ItemTooltipMagic : ColdSteelUI::ItemTooltipGold;
+                auto* RightTag=MakePill(Presentation.HeaderTags[1],
+                    FLinearColor::FromSRGBColor(FColor(12,16,24,215)),
+                    TagAccent.CopyWithNewOpacity(0.50f), TagAccent, 10.f);
+                auto* RT=IconLayers->AddChildToOverlay(RightTag);
+                RT->SetHorizontalAlignment(HAlign_Right);RT->SetVerticalAlignment(VAlign_Top);
+                RT->SetPadding(FMargin(0,2/Scale,2/Scale,0));
+            }
+        }
+        return FrameBox;
+    };
+
+    auto BuildTitleAndBadges = [&](UVerticalBox* ParentBox, float MaxW, bool bInteractiveEnh)
+    {
+        auto* TitleLine=WidgetTree->ConstructWidget<UWrapBox>();
+        TitleLine->SetExplicitWrapSize(true);
+        TitleLine->SetWrapSize(MaxW);
+        TitleLine->SetInnerSlotPadding(FVector2D(7/Scale,4/Scale));
+        ParentBox->AddChildToVerticalBox(TitleLine);
+
+        auto AddTitleItem = [&](UWidget* Child)
+        {
+            if(auto* WSlot = TitleLine->AddChildToWrapBox(Child))
+            {
+                WSlot->SetVerticalAlignment(VAlign_Center);
+                WSlot->SetHorizontalAlignment(HAlign_Left);
+                WSlot->SetFillEmptySpace(false);
+            }
+        };
+
+        TitleText=Text(TEXT(""),18,ColdSteelUI::ItemTooltipText,true);
+        TitleText->SetWrapTextAt(MaxW);
+        AddTitleItem(TitleText);
+
+        // 3-Color Rounded Processing Pills: Gold (+N) / Green (改 X/Y) / Blue (附魔) / Violet (杖冠/专注)
+        if(Presentation.EnhancementLevel>0)
+        {
+            const FString EnhCap = bDossierPinned
+                ? FString::Printf(TEXT("已强化 +%d"),Presentation.EnhancementLevel)
+                : FString::Printf(TEXT("+%d"),Presentation.EnhancementLevel);
+            if(bInteractiveEnh)
+            {
+                auto* EnhBtn=WidgetTree->ConstructWidget<UButton>();
+                FButtonStyle Style=ColdSteelUI::ButtonStyle(Scale);
+                Style.SetNormal(ColdSteelUI::RoundedBrush(ColdSteelUI::CornerEnhanced.CopyWithNewOpacity(0.16f),ColdSteelUI::ItemTooltipPillRadius/Scale,ColdSteelUI::CornerEnhanced.CopyWithNewOpacity(0.62f),1.f/Scale));
+                Style.SetHovered(ColdSteelUI::RoundedBrush(ColdSteelUI::CornerEnhanced.CopyWithNewOpacity(0.28f),ColdSteelUI::ItemTooltipPillRadius/Scale,ColdSteelUI::CornerEnhanced,1.f/Scale));
+                Style.SetPressed(Style.Hovered);Style.SetNormalPadding(FMargin(0));Style.SetPressedPadding(FMargin(0));
+                EnhBtn->SetStyle(Style);
+                EnhancementText=MonoText(EnhCap,11.f,ColdSteelUI::CornerEnhanced,true);
+                EnhancementText->SetAutoWrapText(false);
+                EnhancementText->SetWrapTextAt(0.f);
+                EnhBtn->SetContent(EnhancementText);
+                auto* EnhBtnSlot=CastChecked<UButtonSlot>(EnhancementText->Slot);
+                EnhBtnSlot->SetPadding(FMargin(8/Scale,3/Scale));
+                EnhBtnSlot->SetHorizontalAlignment(HAlign_Center);
+                EnhBtnSlot->SetVerticalAlignment(VAlign_Center);
+                EnhBtn->OnClicked.AddDynamic(this,&ThisClass::ShowEnhancementDetails);
+                ColdSteelToolTip::Set(*EnhBtn,FText::FromString(TEXT("定位到下方计算公式")));
+                AddTitleItem(EnhBtn);
+            }
+            else
+            {
+                AddTitleItem(MakePill(EnhCap,ColdSteelUI::CornerEnhanced.CopyWithNewOpacity(0.16f),ColdSteelUI::CornerEnhanced.CopyWithNewOpacity(0.62f),ColdSteelUI::CornerEnhanced,11.f));
+            }
+        }
+        if(Presentation.ModInstalledCount>0 && Presentation.ModTotalSlots>0)
+        {
+            const FString ModCap = bDossierPinned
+                ? FString::Printf(TEXT("已改 %d/%d 槽"),Presentation.ModInstalledCount,Presentation.ModTotalSlots)
+                : FString::Printf(TEXT("改 %d/%d"),Presentation.ModInstalledCount,Presentation.ModTotalSlots);
+            AddTitleItem(MakePill(ModCap,ColdSteelUI::CornerCrafted.CopyWithNewOpacity(0.15f),ColdSteelUI::CornerCrafted.CopyWithNewOpacity(0.58f),ColdSteelUI::CornerCrafted,11.f));
+        }
+        if(Presentation.bHasEnchantment)
+        {
+            const FString EncCap = (bDossierPinned && !Presentation.EnchantAffixName.IsEmpty())
+                ? (TEXT("附魔 · ") + Presentation.EnchantAffixName) : TEXT("附魔");
+            AddTitleItem(MakePill(EncCap,ColdSteelUI::CornerEnchanted.CopyWithNewOpacity(0.16f),ColdSteelUI::CornerEnchanted.CopyWithNewOpacity(0.62f),ColdSteelUI::CornerEnchanted,11.f));
+        }
+        if(Presentation.DetailKind==ColdSteelDetail::EKind::Staff && Presentation.bCrownInstalled)
+        {
+            const FString CrownCap = Presentation.bCrownActive ? TEXT("杖冠已激活") : TEXT("杖冠未激活");
+            const FLinearColor Col = Presentation.bCrownActive ? ColdSteelUI::ItemTooltipFocus : ColdSteelUI::ItemTooltipMuted;
+            AddTitleItem(MakePill(CrownCap,Col.CopyWithNewOpacity(0.18f),Col.CopyWithNewOpacity(0.55f),Col,11.f));
+        }
+        else if(Presentation.DetailKind==ColdSteelDetail::EKind::Spellbook)
+        {
+            AddTitleItem(MakePill(TEXT("专注典籍"),ColdSteelUI::ItemTooltipFocus.CopyWithNewOpacity(0.18f),ColdSteelUI::ItemTooltipFocus.CopyWithNewOpacity(0.55f),ColdSteelUI::ItemTooltipFocus,11.f));
+        }
+        if(!Presentation.bEquipment && !Presentation.Rarity.IsEmpty())
+        {
+            const FString RarityLbl = ColdSteelUI::RarityLabel(Presentation.Rarity);
+            if(!RarityLbl.IsEmpty())
+            {
+                const FLinearColor RC = ColdSteelUI::RarityColor(Presentation.Rarity);
+                AddTitleItem(MakePill(RarityLbl,RC.CopyWithNewOpacity(0.16f),RC.CopyWithNewOpacity(0.55f),RC,10.5f));
+            }
+        }
+        if((bDossierPinned || Presentation.DetailKind==ColdSteelDetail::EKind::Throwable) && !Presentation.HeaderTags.IsEmpty())
+        {
+            const FString Joined = FString::Join(Presentation.HeaderTags, TEXT(" · "));
+            AddTitleItem(MakePill(Joined,FLinearColor::FromSRGBColor(FColor(148,166,196,28)),ColdSteelUI::ItemTooltipBorder,ColdSteelUI::ItemTooltipSecondary,10.5f));
+        }
+
+        MetaText=Text(TEXT(""),12,ColdSteelUI::ItemTooltipSecondary);
+        MetaText->SetWrapTextAt(MaxW);
+        ParentBox->AddChildToVerticalBox(MetaText)->SetPadding(FMargin(0,4/Scale,0,0));
+
+        LocationText=Text(TEXT(""),11.5f,ColdSteelUI::ItemTooltipMuted);
+        LocationText->SetWrapTextAt(MaxW);
+        ParentBox->AddChildToVerticalBox(LocationText)->SetPadding(FMargin(0,2/Scale,0,0));
+    };
+
+    // Close button (smooth rounded)
+    Close=WidgetTree->ConstructWidget<UButton>();
+    FButtonStyle CloseStyle=ColdSteelUI::ButtonStyle(Scale);
+    CloseStyle.SetNormal(ColdSteelUI::RoundedBrush(FLinearColor::FromSRGBColor(FColor(255,255,255,14)),6/Scale,ColdSteelUI::ItemTooltipRule,1/Scale));
+    CloseStyle.SetHovered(ColdSteelUI::RoundedBrush(ColdSteelUI::TooltipCloseHover,6/Scale,FLinearColor::Transparent,0));
+    CloseStyle.SetPressed(ColdSteelUI::RoundedBrush(ColdSteelUI::TooltipCloseNormal,6/Scale,FLinearColor::Transparent,0));
     CloseStyle.SetNormalPadding(FMargin(0));CloseStyle.SetPressedPadding(FMargin(0));Close->SetStyle(CloseStyle);
-    auto* CloseIcon=WidgetTree->ConstructWidget<UNativeWidgetHost>();CloseIcon->SetVisibility(ESlateVisibility::HitTestInvisible);CloseIcon->SetContent(SNew(SItemTooltipCloseIcon).PixelScale(Scale));Close->SetContent(CloseIcon);
+    auto* CloseIcon=WidgetTree->ConstructWidget<UNativeWidgetHost>();CloseIcon->SetVisibility(ESlateVisibility::HitTestInvisible);
+    CloseIcon->SetContent(SNew(SItemTooltipCloseIcon).PixelScale(Scale));Close->SetContent(CloseIcon);
     auto* CloseContent=CastChecked<UButtonSlot>(CloseIcon->Slot);CloseContent->SetPadding(FMargin(0));CloseContent->SetHorizontalAlignment(HAlign_Fill);CloseContent->SetVerticalAlignment(VAlign_Fill);
-    Close->OnClicked.AddDynamic(this,&ThisClass::CloseClicked);ColdSteelToolTip::Set(*Close, FText::FromString(TEXT("关闭详情（Esc）")));
-    auto* CloseFrame=WidgetTree->ConstructWidget<USizeBox>();CloseFrame->SetWidthOverride(24/Scale);CloseFrame->SetHeightOverride(24/Scale);CloseFrame->SetContent(Close);CloseFrame->SetVisibility(bPinned?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
-    auto* CloseSlot=Heading->AddChildToHorizontalBox(CloseFrame);CloseSlot->SetPadding(FMargin(8/Scale,0,0,0));CloseSlot->SetVerticalAlignment(VAlign_Top);
+    Close->OnClicked.AddDynamic(this,&ThisClass::CloseClicked);
+    ColdSteelToolTip::Set(*Close, FText::FromString(TEXT("关闭详情（Esc）")));
+    auto* CloseFrame=WidgetTree->ConstructWidget<USizeBox>();
+    CloseFrame->SetWidthOverride(26/Scale);CloseFrame->SetHeightOverride(26/Scale);CloseFrame->SetContent(Close);
+    CloseFrame->SetVisibility(bPinned?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
+
+    const bool bWideHoverShowcase = !bPinned && Presentation.bWideIcon;
+    const bool bExhibitSquare = Presentation.DetailKind==ColdSteelDetail::EKind::Shield || Presentation.DetailKind==ColdSteelDetail::EKind::Spellbook || Presentation.DetailKind==ColdSteelDetail::EKind::Throwable;
+
+    if(bWideHoverShowcase)
+    {
+        // Wide top showcase rack for Firearms, Melee, Staff, Bow, Tool on Hover
+        auto* HeaderStack=WidgetTree->ConstructWidget<UVerticalBox>();
+        HeaderPanel->SetContent(HeaderStack);
+        const float RackW = FMath::Max(1.f, WidthPixels - 32.f);
+        HeaderStack->AddChildToVerticalBox(MakeIconSlot(RackW, 74.f, true, false))->SetPadding(FMargin(0,0,0,8/Scale));
+        BuildTitleAndBadges(HeaderStack, RackW/Scale, false);
+    }
+    else
+    {
+        // Horizontal Header (Pinned Dossier OR Hover Square Exhibit for Shield/Spellbook/Armor/Non-Equip)
+        auto* Heading=WidgetTree->ConstructWidget<UHorizontalBox>();
+        HeaderPanel->SetContent(Heading);
+
+        const float IconW = bDossierPinned ? (Presentation.bWideIcon ? 152.f : 64.f) : (bExhibitSquare ? 74.f : 60.f);
+        const float IconH = bDossierPinned ? (Presentation.bWideIcon ? 58.f : 64.f) : (bExhibitSquare ? 74.f : 60.f);
+        auto* IconSlot=Heading->AddChildToHorizontalBox(MakeIconSlot(IconW, IconH, Presentation.bWideIcon, bExhibitSquare));
+        IconSlot->SetPadding(FMargin(0,0,12/Scale,0));IconSlot->SetVerticalAlignment(VAlign_Center);
+
+        auto* Identity=WidgetTree->ConstructWidget<UVerticalBox>();
+        auto* IdentitySlot=Heading->AddChildToHorizontalBox(Identity);
+        IdentitySlot->SetSize(TooltipFill());IdentitySlot->SetVerticalAlignment(VAlign_Center);
+        const float IdentityW = FMath::Max(1.f, (WidthPixels - 32.f - IconW - 12.f - (bPinned ? 34.f : 0.f)) / Scale);
+        BuildTitleAndBadges(Identity, IdentityW, bDossierPinned);
+
+        auto* CloseSlot=Heading->AddChildToHorizontalBox(CloseFrame);
+        CloseSlot->SetPadding(FMargin(8/Scale,0,0,0));CloseSlot->SetVerticalAlignment(VAlign_Top);
+    }
+
+    AddRule(Header, 0, 0, false, false);
+
+    // ---- BODY ----
     BodyHeight=WidgetTree->ConstructWidget<USizeBox>();
-    const float BodyInset=ColdSteelDetail::Layout::BodyInset/Scale;
-    RootColumn->AddChildToVerticalBox(BodyHeight)->SetPadding(FMargin(ColdSteelDetail::Layout::SideInset/Scale,BodyInset,ColdSteelDetail::Layout::SideInset/Scale,Tabbed?BodyInset:0.f));
-    Vertical=WidgetTree->ConstructWidget<UScrollBox>();Vertical->SetAllowOverscroll(false);Vertical->SetScrollbarThickness(FVector2D(6/Scale,6/Scale));Vertical->SetConsumeMouseWheel(EConsumeMouseWheel::WhenScrollingPossible);BodyHeight->SetContent(Vertical);
-    Cards=WidgetTree->ConstructWidget<UHorizontalBox>();Vertical->AddChild(Cards);auto* Body=WidgetTree->ConstructWidget<UVerticalBox>();Cards->AddChildToHorizontalBox(Body)->SetSize(TooltipFill());
-    if(Tabbed)
+    const float SidePad = bDossierPinned ? 0.f : 16.f/Scale;
+    const float RightPad = bDossierPinned ? 0.f : 16.f/Scale;
+    const float TopPad = bDossierPinned ? 0.f : 10.f/Scale;
+    const float BotPad = bDossierPinned ? 0.f : 10.f/Scale;
+    RootColumn->AddChildToVerticalBox(BodyHeight)->SetPadding(FMargin(SidePad, TopPad, RightPad, BotPad));
+
+    Vertical=WidgetTree->ConstructWidget<UColdSteelScrollBox>();
+    Vertical->SetAllowOverscroll(false);
+    ColdSteelUI::ConfigureGoldScrollBox(Vertical,6/Scale);
+    Vertical->SetConsumeMouseWheel(EConsumeMouseWheel::WhenScrollingPossible);
+    BodyHeight->SetContent(Vertical);
+
+    Cards=WidgetTree->ConstructWidget<UHorizontalBox>();
+    Vertical->AddChild(Cards);
+    auto* Body=WidgetTree->ConstructWidget<UVerticalBox>();
+    Cards->AddChildToHorizontalBox(Body)->SetSize(TooltipFill());
+
+    if(bDossierPinned)
     {
         DetailBody=Body;
-        BuildDetailTabs();
-        BuildDetailPage();
+        BuildPinnedDossier(Body);
     }
-    else BuildStandardBody(Body);
-    FooterFrame=WidgetTree->ConstructWidget<UBorder>();FooterFrame->SetBrush(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,0,FLinearColor::Transparent,0));FooterFrame->SetPadding(FMargin(16/Scale,10/Scale,16/Scale,12/Scale));RootColumn->AddChildToVerticalBox(FooterFrame);
-    auto* Footer=WidgetTree->ConstructWidget<UVerticalBox>();FooterFrame->SetContent(Footer);AddRule(Footer,0,9);
-    FooterText=Text(TEXT(""),12,ColdSteelUI::ItemTooltipSecondary);FooterText->SetJustification(ETextJustify::Center);Footer->AddChildToVerticalBox(FooterText);
-    Vertical->SetScrollOffset(OldScroll);if(HadFocus)SetKeyboardFocus();
+    else
+    {
+        BuildStandardBody(Body);
+    }
+
+    // ---- FOOTER (bottom corners rounded to match outer shell) ----
+    AddRule(RootColumn, 0, 0, false, true);
+    FooterFrame=WidgetTree->ConstructWidget<UBorder>();
+    FooterFrame->SetBrush(ColdSteelUI::RoundedBrushCorners(ColdSteelUI::ItemTooltipFooter,FVector4(0.f,0.f,OuterR,OuterR),FLinearColor::Transparent,0.f));
+    FooterFrame->SetPadding(FMargin(18/Scale,8/Scale,16/Scale,9/Scale));
+    RootColumn->AddChildToVerticalBox(FooterFrame);
+
+    auto* FooterRow=WidgetTree->ConstructWidget<UHorizontalBox>();
+    FooterFrame->SetContent(FooterRow);
+    FooterText=Text(TEXT(""),11,ColdSteelUI::ItemTooltipMuted);
+    FooterText->SetLineHeightPercentage(1.24f);
+    FooterText->SetWrapTextAt(FMath::Max(1.f, (WidthPixels - 156.f)/Scale));
+    auto* FL=FooterRow->AddChildToHorizontalBox(FooterText);
+    FL->SetSize(TooltipFill());FL->SetVerticalAlignment(VAlign_Center);
+
+    FooterRightText=Text(TEXT(""),11,ColdSteelUI::ItemTooltipGold,true);
+    FooterRightText->SetWrapTextAt(0.f);
+    FooterRightText->SetJustification(ETextJustify::Right);
+    auto* FR=FooterRow->AddChildToHorizontalBox(FooterRightText);
+    FR->SetVerticalAlignment(VAlign_Center);FR->SetPadding(FMargin(12/Scale,0,0,0));
+
+    Vertical->SetScrollOffset(OldScroll);
+    if(HadFocus)SetKeyboardFocus();
 }
+
 void UColdSteelItemTooltip::BuildStandardBody(UVerticalBox* Body)
 {
-    AddCoreGrid(Body);
-    ScopeText=Text(TEXT(""),12,ColdSteelUI::ItemTooltipSecondary);
-    Body->AddChildToVerticalBox(ScopeText)->SetPadding(FMargin(0,7/Scale,0,0));
+    const float Avail = InnerWidth();
+    AddCoreGrid(Body, Avail, true);
+
+    // Suppress verbose 65-char ValueScope disclaimer on Hover for the 6 weapon categories (shown in Pinned Footer instead).
+    const bool bShowHoverScope = !Presentation.bDualWingEquipment && !Presentation.ValueScope.IsEmpty();
+    ScopeText=Text(TEXT(""),11.5f,ColdSteelUI::ItemTooltipMuted);
+    ScopeText->SetWrapTextAt(Avail);
+    Body->AddChildToVerticalBox(ScopeText)->SetPadding(FMargin(0,bShowHoverScope?6/Scale:0,0,0));
+    ScopeText->SetVisibility(bShowHoverScope?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
+
+    // Shield dedicated 6-row preview card (gains on top, drawbacks never truncated)
     if(!Presentation.SummaryPreview.IsEmpty())
     {
-        AddRule(Body,10,0,false,true);
-        for(int32 Index=0;Index<Presentation.SummaryPreview.Num();++Index)
-            AddRow(Body,Presentation.SummaryPreview[Index],-4,Index);
+        AddShieldPreviewCard(Body, Avail);
     }
+
+    // Hover highlight strips (Enchant blue / Mod green / Bow-Staff trait gold / Spellbook focus red)
+    for(const auto& H : Presentation.HoverHighlights)
+    {
+        AddHighlightStrip(Body, H, Avail);
+    }
+
+    // Legacy preview rows (e.g. non-weapon items with bPreview)
     if(!Presentation.Cards.IsEmpty())
     {
         const int32 CardIndex=Presentation.Cards.Num()-1;const auto& Main=Presentation.Cards[CardIndex];
         for(int32 Index=0;Index<Main.Rows.Num();++Index)
-            if(Main.Rows[Index].bPreview)AddRow(Body,Main.Rows[Index],CardIndex,Index);
+            if(Main.Rows[Index].bPreview)AddRow(Body,Main.Rows[Index],CardIndex,Index,false,Avail);
     }
     AddLifetimeBar(Body);
     if(bPinned)AddDetails(Body);
 }
+
 void UColdSteelItemTooltip::AddLifetimeBar(UVerticalBox* Body)
 {
     if(Presentation.HasLifetimeBar())
     {
         FoodProgressBar=WidgetTree->ConstructWidget<UProgressBar>();
         FProgressBarStyle Style;
-        Style.SetBackgroundImage(ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(205),2/Scale,FLinearColor::Transparent,0));
-        Style.SetFillImage(ColdSteelUI::RoundedBrush(FLinearColor::White,2/Scale,FLinearColor::Transparent,0));
+        Style.SetBackgroundImage(ColdSteelUI::RoundedBrush(FLinearColor::FromSRGBColor(FColor(255,255,255,26)),3/Scale,FLinearColor::Transparent,0));
+        Style.SetFillImage(ColdSteelUI::RoundedBrush(FLinearColor::White,3/Scale,FLinearColor::Transparent,0));
         FoodProgressBar->SetWidgetStyle(Style);FoodProgressBar->SetBarFillType(EProgressBarFillType::LeftToRight);
         FoodProgressBar->SetBarFillStyle(EProgressBarFillStyle::Scale);
         FoodProgressBar->SetVisibility(ESlateVisibility::HitTestInvisible);
-        auto* BarFrame=WidgetTree->ConstructWidget<USizeBox>();BarFrame->SetHeightOverride(4/Scale);BarFrame->SetContent(FoodProgressBar);
-        Body->AddChildToVerticalBox(BarFrame)->SetPadding(FMargin(0,9/Scale,0,4/Scale));
+        auto* BarFrame=WidgetTree->ConstructWidget<USizeBox>();BarFrame->SetHeightOverride(5/Scale);BarFrame->SetContent(FoodProgressBar);
+        Body->AddChildToVerticalBox(BarFrame)->SetPadding(FMargin(0,8/Scale,0,3/Scale));
     }
 }
+
 void UColdSteelItemTooltip::UpdateRows(const FColdSteelTooltipContent* Previous)
 {
     auto Set=[](UTextBlock* Block,const FString& Value){if(Block&&Block->GetText().ToString()!=Value)Block->SetText(FText::FromString(Value));};
     Set(TitleText,Presentation.Name);
-    if(DetailBody && DetailSetProgress.IsValid())
-        Set(DetailSetProgress.Get(),FString::Printf(TEXT("%s（%d/%d）"),*Presentation.Set.Name,Presentation.Set.Equipped,Presentation.Set.Total));
-    FooterFrame->SetVisibility(DetailBody && (!PreviewInstance.IsSet() || PreviewInstance->ActionHint.IsEmpty()) ? ESlateVisibility::Collapsed : ESlateVisibility::SelfHitTestInvisible);
-    if(PreviewInstance.IsSet())Set(FooterText,PreviewInstance->ActionHint);
-    else Set(FooterText,bPinned?TEXT("已固定 · 滚轮浏览 · Esc 关闭"):TEXT("点击物品或按 F1 查看完整详情"));
-    FString Meta=Presentation.Type;
-    if(DetailBody && !Presentation.Cards.IsEmpty())
-        if(const auto* Kind=Presentation.Cards.Last().Rows.FindByPredicate([](const auto& R){return R.FieldId==ColdSteelDetail::Fields::WeaponType.Id;}))
-            if(!Kind->Value.IsEmpty())Meta=Kind->Value;
-    const FString RarityLabel=ColdSteelUI::RarityLabel(Presentation.Rarity);
-    if(!RarityLabel.IsEmpty())Meta+=(Meta.IsEmpty()?FString():TEXT(" · "))+RarityLabel;
-    if(Presentation.Level>0)Meta+=FString::Printf(TEXT(" · Lv.%d"),Presentation.Level);
-    if(EnhancementText)Set(EnhancementText,FString::Printf(TEXT("强化 +%d"),Presentation.EnhancementLevel));
-    else if(!Presentation.Enhancement.IsEmpty())Meta+=TEXT(" · ")+Presentation.Enhancement;
-    const bool JoinLocation=bPinned && Presentation.bEquipment;
-    if(JoinLocation)
+    if(DetailSetProgress.IsValid() && Presentation.bHasSet)
     {
-        FString Location=Presentation.Location;
-        if(DetailBody && !PreviewInstance.IsSet())
-        {
-            if(Location==TEXT("背包"))Location.Empty();
-            else Location.RemoveFromStart(TEXT("背包 · "));
-        }
-        if(!Location.IsEmpty())Meta+=TEXT(" · ")+Location;
+        Set(DetailSetProgress.Get(),FString::Printf(TEXT("(%d/%d) %s"),
+            Presentation.Set.Equipped,Presentation.Set.Total,
+            Presentation.Set.bComplete?TEXT("已激活"):TEXT("未激活")));
     }
-    Set(MetaText,Meta);Set(LocationText,Presentation.Location);Set(ScopeText,Presentation.ValueScope);Set(ComparisonText,Presentation.ComparisonTitle);
-    LocationText->SetVisibility(JoinLocation?ESlateVisibility::Collapsed:ESlateVisibility::HitTestInvisible);
+
+    // Footer text
+    if(FooterFrame)
+    {
+        FooterFrame->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+        if(PreviewInstance.IsSet() && !PreviewInstance->ActionHint.IsEmpty())
+        {
+            Set(FooterText,PreviewInstance->ActionHint);
+            Set(FooterRightText,bPinned?TEXT("Esc 关闭"):TEXT(""));
+        }
+        else if(bPinned && (Presentation.bEquipment || Presentation.bDualWingEquipment))
+        {
+            Set(FooterText,Presentation.ValueScope.IsEmpty()?TEXT("已固定 · 滚轮浏览"):(TEXT("口径：")+Presentation.ValueScope));
+            Set(FooterRightText,TEXT("ESC / 右键关闭"));
+        }
+        else if(bPinned)
+        {
+            Set(FooterText,TEXT("已固定 · 滚轮浏览"));
+            Set(FooterRightText,TEXT("ESC 关闭"));
+        }
+        else
+        {
+            Set(FooterText,Presentation.bDualWingEquipment?TEXT("右键 / F1 展开完整双翼档案"):TEXT("点击物品或按 F1 查看完整详情"));
+            if(Presentation.DetailKind==ColdSteelDetail::EKind::Shield)Set(FooterRightText,TEXT("主手双手武器不可并用"));
+            else if(Presentation.DetailKind==ColdSteelDetail::EKind::Staff)Set(FooterRightText,TEXT("左键挥杖 · 快捷键施法"));
+            else if(Presentation.DetailKind==ColdSteelDetail::EKind::Bow)Set(FooterRightText,TEXT("按住左键拉弓 · R 缓收"));
+            else if(Presentation.DetailKind==ColdSteelDetail::EKind::Throwable)Set(FooterRightText,TEXT("快捷栏速投 · 右键手持"));
+            else Set(FooterRightText,!Presentation.ComparisonTitle.IsEmpty()?Presentation.ComparisonTitle:TEXT(""));
+        }
+    }
+
+    // Meta line (category + level + location)
+    FString Meta=Presentation.Type;
+    if(!Presentation.Cards.IsEmpty())
+        if(const auto* Kind=Presentation.Cards.Last().Rows.FindByPredicate([](const auto& R){return R.FieldId==ColdSteelDetail::Fields::WeaponType.Id;}))
+            if(!Kind->Value.IsEmpty() && Presentation.bEquipment)Meta=Kind->Value;
+    if(Presentation.Level>0)Meta+=FString::Printf(TEXT(" · Lv.%d"),Presentation.Level);
+    if(!Presentation.Location.IsEmpty())
+    {
+        FString Loc=Presentation.Location;
+        if(bPinned && !PreviewInstance.IsSet())
+        {
+            if(Loc==TEXT("背包"))Loc.Empty();
+            else Loc.RemoveFromStart(TEXT("背包 · "));
+        }
+        if(!Loc.IsEmpty())Meta+=TEXT(" · ")+Loc;
+    }
+    Set(MetaText,Meta);
+    if(LocationText)LocationText->SetVisibility(ESlateVisibility::Collapsed);
+    if(EnhancementText)Set(EnhancementText,FString::Printf(TEXT("已强化 +%d"),Presentation.EnhancementLevel));
+    if(ScopeText)Set(ScopeText,Presentation.ValueScope);
+    if(ComparisonText)Set(ComparisonText,Presentation.ComparisonTitle);
+
     if(FoodProgressBar)
     {
-        // Card and tooltip share the same direction: full green while fresh and
-        // shrinking as lifetime is consumed; keep a 2px visible minimum.
         const float Remaining=ColdSteelFoodUI::Remaining(Presentation.FoodProgress);
-        FoodProgressBar->SetPercent(FMath::Max(Remaining,2.f/FMath::Max(1.f,WidthPixels-32.f)));
+        FoodProgressBar->SetPercent(FMath::Max(Remaining,2.f/FMath::Max(1.f,WidthPixels-36.f)));
         FoodProgressBar->SetFillColorAndOpacity(ColdSteelFoodUI::Color(Presentation.FoodProgress));
     }
-    if(ScopeText)ScopeText->SetVisibility(Presentation.ValueScope.IsEmpty()?ESlateVisibility::Collapsed:ESlateVisibility::HitTestInvisible);
+
     for(auto& View:RowViews)
     {
+        auto ValidRow=[&](const FColdSteelTooltipContent& C)
+        {
+            if(View.Card==-4)return C.SummaryPreview.IsValidIndex(View.Row);
+            if(View.Card==-3)return C.Set.Bonuses.IsValidIndex(View.Row);
+            if(View.Card==-2)return C.Comparison.IsValidIndex(View.Row);
+            if(View.Card==-1)return C.Summary.IsValidIndex(View.Row);
+            return C.Cards.IsValidIndex(View.Card) && C.Cards[View.Card].Rows.IsValidIndex(View.Row);
+        };
+        if(!ValidRow(Presentation))continue;
         const auto& Row=RowData(View,Presentation);
-        if(Previous)
+        if(auto Bar=View.StatBar.Pin())
+        {
+            Bar->UpdateValues(Row.BarBase01,Row.BarCurrent01,Row.BarTick01,Row.BarStyle,Row.BarDeltaTone);
+        }
+        if(auto* DText=View.DeltaText.Get())
+        {
+            Set(DText,Row.BarDeltaText);
+            const FLinearColor DCol = Row.BarDeltaTone>0?ColdSteelUI::ItemTooltipPositive:Row.BarDeltaTone<0?ColdSteelUI::ItemTooltipNegative:ColdSteelUI::ItemTooltipMuted;
+            DText->SetColorAndOpacity(DCol);
+        }
+        if(Previous && ValidRow(*Previous))
         {
             const auto& Old=RowData(View,*Previous);
-            if(Old.Value==Row.Value && Old.CompactValue==Row.CompactValue)continue;
+            if(Old.Value==Row.Value && Old.CompactValue==Row.CompactValue && Old.Tone==Row.Tone)continue;
         }
-        Set(View.Label.Get(),TooltipLabel(Row.Label));
+        if(auto* Lbl=View.Label.Get())
+        {
+            const FString ExpectedLbl = View.StatBar.IsValid() ? ConciseBarLabel(Row) : TooltipLabel(Row.Label);
+            Set(Lbl,ExpectedLbl);
+        }
         if(auto* Value=View.Value.Get())
         {
             const FString Formatted=View.Format==EValueFormat::Plain?FString():DetailDisplay(Row,View.Format);
@@ -572,24 +1138,12 @@ void UColdSteelItemTooltip::UpdateRows(const FColdSteelTooltipContent* Previous)
             if(Value->GetText().ToString()!=Display)
             {
                 Value->SetText(FText::FromString(Display));
-                if(View.bMetric)
-                {
-                    const float Pixels=TooltipNumeric(Display)?24.f:16.f;
-                    if(View.Pixels!=Pixels)
-                    {
-                        View.Pixels=Pixels;
-                        Value->SetFont(ItemCardFont(Pixels,Scale));
-                    }
-                }
             }
-            if(!Presentation.bEquipment && View.Tone!=Row.Tone)
+            if(View.Tone!=Row.Tone && !View.StatBar.IsValid())
             {
                 View.Tone=Row.Tone;
-                const FLinearColor Color=View.bSummaryTone
-                    ?(Row.Tone>0?ColdSteelUI::ItemTooltipGold:ColdSteelUI::ItemTooltipText)
-                    :(Row.Tone>0?ColdSteelUI::ItemTooltipPositive:Row.Tone<0?ColdSteelUI::ItemTooltipNegative:ColdSteelUI::ItemTooltipText);
+                const FLinearColor Color=Row.Tone>0?ColdSteelUI::ItemTooltipPositive:Row.Tone<0?ColdSteelUI::ItemTooltipNegative:ColdSteelUI::ItemTooltipText;
                 Value->SetColorAndOpacity(Color);
-                if(View.bSummaryTone)if(auto* Label=View.Label.Get())Label->SetColorAndOpacity(Color);
             }
         }
     }
