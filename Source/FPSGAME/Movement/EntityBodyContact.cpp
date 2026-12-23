@@ -3,6 +3,7 @@
 #include "../FPSGAMECharacter.h"
 #include "../Monsters/AbyssalChoirMatriarch.h"
 #include "../Monsters/AshenHornbearerLord.h"
+#include "../Monsters/PriestessGuardLord.h"
 #include "../Monsters/BellowSacLobber.h"
 #include "../Monsters/BlueCrystalOreSpider.h"
 #include "../Monsters/BlueCrystalSeveredHand.h"
@@ -184,6 +185,18 @@ FEntityBodyProfile UEntityContactSubsystem::BuildDefaultProfile(const ACharacter
         Profile.Nodes.Add({ +56.f, 0.f, 36.f, -RootHH, +76.f });
         Profile.Nodes.Add({   0.f, 0.f, FMath::Max(42.f, RootR), -RootHH, +80.f });
         Profile.Nodes.Add({ -54.f, 0.f, 36.f, -RootHH, +72.f });
+        Profile.RecomputeBroadphase();
+        return Profile;
+    }
+
+    // Guard: keep the humanoid navigation capsule slim. Armor participates in player separation
+    // and camera blocking, while the long pole is exclusively a timed damage volume.
+    if (Scope >= 2 && Character->IsA<APriestessGuardLord>())
+    {
+        Profile.bEnabled = true;
+        Profile.bHasCameraShield = true;
+        Profile.Weight = EEntityContactWeight::Heavy;
+        Profile.Nodes.Add({ 0.f, 0.f, FMath::Max(RootR, 40.f), -RootHH, RootHH });
         Profile.RecomputeBroadphase();
         return Profile;
     }

@@ -26,6 +26,7 @@
 #include "MagicCrystalConstructBoss.h"
 #include "RootseerLordMonster.h"
 #include "AshenHornbearerLord.h"
+#include "PriestessGuardLord.h"
 #include "LoadbearerLord.h"
 #include "MagicCrystalObelisk.h"
 #include "MantisM27Monster.h"
@@ -200,6 +201,11 @@ namespace
 		if (Cast<ALoadbearerLord>(Target))
 		{
 			OutTraits = EMonsterTrait::Humanoid | EMonsterTrait::LargeBody;
+			return true;
+		}
+		if (Cast<APriestessGuardLord>(Target))
+		{
+			OutTraits = EMonsterTrait::Humanoid;
 			return true;
 		}
 		if (Cast<AAshenHornbearerLord>(Target))

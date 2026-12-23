@@ -1,5 +1,7 @@
 # 恢复完整 UE5 内容
 
+[秘陵祭卫重铠与祭师守卫](Publication/PriestessGuardLord20261223/README.md) 使用 Jason 骨架。正式角色的 69 个包由本地 R9 宿主恢复，分件与独立长戟保留在制作源。
+
 [负碑刑徒 V47](Publication/LoadbearerFinal20261223/README.md) 保留 155 个正式包、双持与十连震碑动作、72 个声音及制作源。UE 二进制与原始模型只在本机和备份中管理。
 
 溺亡修女和枯枝兜帽的 117 个正式包、成衣与动画母版、五工具配方、工作站增量补丁及同盘隔离清单见[写实衣物与双怪物交付](Publication/GarmentLabFinal20261222/README.md)。原模型、音源、纹理和 UE 包保留在本机，NAS 待备份。

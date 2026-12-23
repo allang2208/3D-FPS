@@ -1,0 +1,48 @@
+{
+  "batch": "PriestessGuardLord20261223",
+  "skipped": 0,
+  "permanently_removed_bytes": 0,
+  "links_not_traversed": 530,
+  "total": {
+    "files": 7088,
+    "bytes": 20258304263,
+    "gifs": 76
+  },
+  "categories": {
+    "Art": {
+      "files": 1182,
+      "bytes": 9613515439,
+      "gifs": 5
+    },
+    "Runs": {
+      "files": 1797,
+      "bytes": 8389176394,
+      "gifs": 0
+    },
+    "Review": {
+      "files": 129,
+      "bytes": 235906236,
+      "gifs": 71
+    },
+    "Work": {
+      "files": 3765,
+      "bytes": 2017879899,
+      "gifs": 0
+    },
+    "Tools": {
+      "files": 206,
+      "bytes": 1313744,
+      "gifs": 0
+    },
+    "Notes": {
+      "files": 2,
+      "bytes": 109471,
+      "gifs": 0
+    },
+    "Logs": {
+      "files": 7,
+      "bytes": 403080,
+      "gifs": 0
+    }
+  }
+}

@@ -1,0 +1,449 @@
+--- a/Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.h
++++ b/Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.h
+@@ -938,4 +938,5 @@
+ 	void RevealStoryClueRoomsOnLocalMap();
+ 	void BuildLeafVortexVaultFromLayout(const FSolvedLayout& Layout);
++	TSharedPtr<struct FStreamableHandle> LeafGuardAssets;
+ 	void RefreshLeafVaultVisuals();
+ 	void BuildPlannedTransitionEventsFromLayout(const FSolvedLayout& Layout);
+--- a/Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.cpp
++++ b/Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.cpp
+@@ -15,4 +15,7 @@
+ #include "HedgeMazeUnderstory.h"
+ #include "HedgeMazeProgressionSubsystem.h"
++#include "../Monsters/PriestessGuardLord.h"
++#include "Engine/AssetManager.h"
++#include "Engine/StreamableManager.h"
+ #include "../FPSWeatherManager.h"
+ #include "../WorldGeneration/VillageInteriorLighting.h"
+@@ -6231,4 +6234,6 @@
+ {
+ 	const bool bCleared = (RepLeafVaultState == 2);
++	// The corpse still owns its bound clips. Retire the room's extra references on all peers.
++	if (RepLeafVaultState >= 2) LeafGuardAssets.Reset();
+ 	if (IsValid(LeafVaultSkeletonMesh))
+ 	{
+@@ -6251,4 +6256,12 @@
+ 		|| IsRunningDedicatedServer()
+ 		|| (GetWorld() && GetWorld()->GetGameInstance() && GetWorld()->GetGameInstance()->IsDedicatedServerInstance());
++
++	// The hidden room is not a MapRoom. Warm its actor independently on each visual peer.
++	if (!bIsDedicatedServer && GetWorld() && GetWorld()->IsGameWorld() && !LeafGuardAssets.IsValid() && RepLeafVaultState < 2)
++	{
++		FStreamableAsyncLoadParams Params;
++		APriestessGuardLord::GatherAssetPaths(Params.TargetsToStream, true);
++		LeafGuardAssets = UAssetManager::GetStreamableManager().RequestAsyncLoad(MoveTemp(Params), TEXT("HedgeMaze.LeafGuard"));
++	}
+ 
+ 	// Compute deterministic, completely isolated subterranean vault coordinates far outside main maze & HiddenPassage!
+@@ -6494,4 +6507,5 @@
+ void AHedgeMazeDungeonGenerator::ClearGenerated()
+ {
++	LeafGuardAssets.Reset();
+ 	HedgeConfluenceSilk::Release(this);
+ 	for (auto& Arch : ThornBells)
+--- a/Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.h
++++ b/Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.h
+@@ -9,5 +9,5 @@
+ class ADungeonRandomEventNode;
+ class AHedgeMazeDungeonGenerator;
+-class AChainWatcherMonster;
++class APriestessGuardLord;
+ class ALoadbearerLord;
+ class APawn;
+@@ -147,4 +147,5 @@
+ 
+ private:
++	friend class UPriestessGuardAuditCommandlet;
+ 	void EnsureLocalTaskSelected();
+ 	void PollAuthorityHiddenBossEncounter();
+@@ -167,10 +168,13 @@
+ 	void ScheduleTrueEndingAllyFarewellAuthority();
+ 	void GrantLeafVaultRemainsToSurvivorsAuthority();
++	APriestessGuardLord* SpawnLeafGuardAuthority();
++	int32 CollectLeafSurvivors(APawn*& Preferred) const;
++	double LeafGuardRetryAt = 0.0;
+ 	int32 ResolveRoomNodeAtPosition(const FVector& Pos, int32 FallbackNodeId) const;
+ 
+ 	TWeakObjectPtr<AHedgeMazeDungeonGenerator> BoundGenerator;
+ 	TWeakObjectPtr<ARootseerLordMonster> HiddenBossActor;
+-	/** PHASE 3 SWAP SLOT: placeholder Guardian inside HM_LeafVortex_Vault (swap to 祭师守卫 when authored). */
+-	TWeakObjectPtr<AChainWatcherMonster> LeafVaultGuardianActor;
++	/** Active 祭师守卫 in HM_LeafVortex_Vault, shared by all entrants. */
++	TWeakObjectPtr<APriestessGuardLord> LeafVaultGuardianActor;
+ 	TWeakObjectPtr<ADungeonRandomEventNode> LeafVaultSourceNode;
+ 	double LeafVaultActivatedWorldTime = 0.0;
+--- a/Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.cpp
++++ b/Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.cpp
+@@ -9,5 +9,6 @@
+ #include "../FPSGAMECharacter.h"
+ #include "../FPSGAMEPlayerController.h"
+-#include "../Monsters/ChainWatcherMonster.h"
++#include "../Monsters/PriestessGuardLord.h"
++#include "../Movement/EntityBodyContact.h"
+ #include "../Monsters/FPSCombatHealthComponent.h"
+ #include "../Monsters/ForemanSkillVFX.h"
+@@ -200,5 +201,5 @@
+ void UHedgeMazeProgressionSubsystem::CleanupLeafVaultGuardian()
+ {
+-	if (AChainWatcherMonster* Guard = LeafVaultGuardianActor.Get())
++	if (APriestessGuardLord* Guard = LeafVaultGuardianActor.Get())
+ 	{
+ 		if (IsValid(Guard))
+@@ -208,4 +209,5 @@
+ 	}
+ 	LeafVaultGuardianActor.Reset();
++	LeafGuardRetryAt = 0.;
+ }
+ 
+@@ -980,4 +982,12 @@
+ int32 UHedgeMazeProgressionSubsystem::CountLivingPlayersInLeafVault() const
+ {
++	APawn* Any = nullptr;
++	return CollectLeafSurvivors(Any);
++}
++
++int32 UHedgeMazeProgressionSubsystem::CollectLeafSurvivors(APawn*& Preferred) const
++{
++	APawn* Previous = Preferred;
++	Preferred = nullptr;
+ 	UWorld* World = GetWorld();
+ 	if (!World || !BoundGenerator.IsValid())
+@@ -1010,8 +1020,57 @@
+ 		if (LV.InteriorWorldBounds.IsInsideOrOn(Pawn->GetActorLocation()))
+ 		{
++			if (!Preferred || Pawn == Previous) Preferred = Pawn;
+ 			++Count;
+ 		}
+ 	}
+ 	return Count;
++}
++
++namespace
++{
++bool MoveLeafVaultPlayer(APawn* Pawn, const FVector& Requested, const FRotator& Facing)
++{
++	FVector Dest = Requested;
++	if (ACharacter* Char = Cast<ACharacter>(Pawn))
++	{
++		if (const auto* Contacts = Pawn->GetWorld()->GetSubsystem<UEntityContactSubsystem>())
++			Dest = Contacts->FindSafeNonOverlappingSpot(Char, Requested);
++	}
++	// Honour a failed landing instead of activating an encounter without a participant.
++	if (!Pawn->TeleportTo(Dest, Facing, false, false)) return false;
++	if (auto* Char = Cast<ACharacter>(Pawn))
++		if (auto* Move = Char->GetCharacterMovement()) Move->StopMovementImmediately();
++	if (auto* PC = Cast<APlayerController>(Pawn->GetController()))
++	{
++		PC->SetControlRotation(Facing);
++		PC->ClientSetRotation(Facing, false);
++	}
++	Pawn->ForceNetUpdate();
++	return true;
++}
++}
++
++APriestessGuardLord* UHedgeMazeProgressionSubsystem::SpawnLeafGuardAuthority()
++{
++	if (!GetWorld() || !BoundGenerator.IsValid() || !BoundGenerator->HasAuthority()) return nullptr;
++	const auto& LV = BoundGenerator->GetActiveLeafVault();
++	const FVector Site = LV.GuardianSpawnWorld - FVector(0,0,7.8);
++	FActorSpawnParameters SP;
++	SP.OverrideLevel = BoundGenerator->GetLevel();
++	SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
++	auto* Guard = GetWorld()->SpawnActor<APriestessGuardLord>(APriestessGuardLord::StaticClass(), Site, FRotator(0,180,0), SP);
++	if (!IsValid(Guard)) return nullptr;
++	Guard->AggroRange = 3600.f;
++	Guard->LeashRange = 4800.f;
++	Guard->Tags.AddUnique(TEXT("HedgeMaze.LeafVaultGuardian"));
++	if (!Guard->GetController()) Guard->SpawnDefaultController();
++	if (!Cast<AMonsterAIController>(Guard->GetController()))
++	{
++		Guard->Destroy();
++		return nullptr;
++	}
++	LeafVaultGuardianActor = Guard;
++	LeafGuardRetryAt = 0.;
++	return Guard;
+ }
+ 
+@@ -1051,20 +1110,10 @@
+ 	}
+ 
+-	auto WarpPawnIntoVault = [&](APawn* Pawn)
+-	{
+-		if (ACharacter* Char = Cast<ACharacter>(Pawn))
+-		{
+-			if (UCharacterMovementComponent* Move = Char->GetCharacterMovement())
+-			{
+-				Move->StopMovementImmediately();
+-			}
+-		}
+-		const FRotator FaceEast(0.0, 0.0, 0.0);
+-		Pawn->TeleportTo(LV.PlayerDropSpawnWorld, FaceEast, false, true);
+-		if (APlayerController* PC = Cast<APlayerController>(Pawn->GetController()))
+-		{
+-			PC->SetControlRotation(FaceEast);
+-			PC->ClientSetRotation(FaceEast, false);
+-		}
++	auto WarpPawnIntoVault = [&]()
++	{
++		if (MoveLeafVaultPlayer(EnteringPawn, LV.PlayerDropSpawnWorld, FRotator::ZeroRotator)) return true;
++		OutNarrative = TEXT("叶穴下方的落脚处被挡住了，请稍后再试。");
++		OutBadge = TEXT("暂不可进入");
++		return false;
+ 	};
+ 
+@@ -1086,16 +1135,16 @@
+ 			return false;
+ 		}
+-		if (IsValid(SourceNode))
+-		{
+-			LeafVaultSourceNode = SourceNode;
+-		}
+-		WarpPawnIntoVault(EnteringPawn);
+-		if (AChainWatcherMonster* Guard = LeafVaultGuardianActor.Get(); IsValid(Guard) && !Guard->IsMonsterDead())
+-		{
+-			if (AMonsterAIController* AI = Cast<AMonsterAIController>(Guard->GetController()))
+-			{
+-				AI->UpdateKnowledge();
+-			}
+-		}
++		// The server polls this room every 120 ms. Do not admit an extra reward recipient
++		// between the killing blow and the next poll, or during a missing-actor retry.
++		APriestessGuardLord* Guard = LeafVaultGuardianActor.Get();
++		if (!IsValid(Guard) || Guard->IsMonsterDead())
++		{
++			OutNarrative = TEXT("叶穴下方的战局正在改变，暂时无法增援。");
++			OutBadge = TEXT("暂不可进入");
++			return false;
++		}
++		if (!WarpPawnIntoVault()) return false;
++		if (IsValid(SourceNode)) LeafVaultSourceNode = SourceNode;
++		if (AMonsterAIController* AI = Cast<AMonsterAIController>(Guard->GetController())) AI->UpdateKnowledge();
+ 		OutNarrative = TEXT("你深吸一口气，顺着尚未闭合的漆黑叶穴纵身跃下！失重感转瞬即逝，你重重落在潮湿冰冷的青黑石砖之上，及时赶入幽闭石室增援仍在苦战的同伴！");
+ 		OutBadge = TEXT("队友增援 · 已跃入叶穴幽闭石室");
+@@ -1103,9 +1152,21 @@
+ 	}
+ 
+-	// State == 0 (Dormant): activate vault encounter, teleport player in, and spawn placeholder Guardian!
++	// Spawn first. A failed spawn or teleport leaves the entrance available and grants no loot.
++	APriestessGuardLord* Guard = SpawnLeafGuardAuthority();
++	if (!Guard)
++	{
++		OutNarrative = TEXT("祭师守卫尚未就位，请稍后再试。");
++		OutBadge = TEXT("密室未就绪");
++		return false;
++	}
++	if (!WarpPawnIntoVault())
++	{
++		CleanupLeafVaultGuardian();
++		return false;
++	}
+ 	LeafVaultSourceNode = SourceNode;
+ 	LeafVaultActivatedWorldTime = World->GetTimeSeconds();
+ 	BoundGenerator->SetLeafVaultStateAuthority(1);
+-	WarpPawnIntoVault(EnteringPawn);
++	if (auto* AI = Cast<AMonsterAIController>(Guard->GetController())) AI->SetEncounterTarget(EnteringPawn);
+ 
+ 	FMineCavernSpawnSmokePoint SmokePt;
+@@ -1119,40 +1180,4 @@
+ 	DungeonSpawnAudio::BroadcastMonsterSpawn(World, LV.GuardianSpawnWorld);
+ 
+-	// PHASE 3 SWAP SLOT: replace AChainWatcherMonster with dedicated 「祭师守卫」 once Phase 3 monster is authored.
+-	FActorSpawnParameters SP;
+-	SP.OverrideLevel = BoundGenerator->GetLevel();
+-	SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+-	AChainWatcherMonster* Guard = World->SpawnActor<AChainWatcherMonster>(
+-		AChainWatcherMonster::StaticClass(),
+-		LV.GuardianSpawnWorld + FVector(0.0, 0.0, 18.0),
+-		FRotator(0.0, 180.0, 0.0),
+-		SP);
+-	if (Guard)
+-	{
+-		Guard->AggroRange = 3600.0f;
+-		Guard->LeashRange = 4800.0f;
+-		Guard->Tags.AddUnique(TEXT("HedgeMaze.LeafVaultGuardian"));
+-		if (!Guard->GetController())
+-		{
+-			Guard->SpawnDefaultController();
+-		}
+-		if (AMonsterAIController* AI = Cast<AMonsterAIController>(Guard->GetController()))
+-		{
+-			AI->SetEncounterTarget(EnteringPawn);
+-			AI->UpdateKnowledge();
+-		}
+-		LeafVaultGuardianActor = Guard;
+-	}
+-	else
+-	{
+-		UE_LOG(LogTemp, Error, TEXT("[HedgeMazeProgression] Failed to spawn LeafVaultGuardian inside HM_LeafVortex_Vault!"));
+-		BoundGenerator->SetLeafVaultStateAuthority(2);
+-		GrantLeafVaultRemainsToSurvivorsAuthority();
+-		if (ADungeonRandomEventNode* Src = LeafVaultSourceNode.Get(); IsValid(Src))
+-		{
+-			Src->ForceConsumeFromVaultClearedAuthority();
+-		}
+-	}
+-
+ 	BroadcastHedgeMazeNotice(
+ 		TEXT("跃入叶穴幽闭石室"),
+@@ -1239,6 +1264,9 @@
+ 	if (VaultState == 1)
+ 	{
+-		AChainWatcherMonster* Guard = LeafVaultGuardianActor.Get();
+-		if (!IsValid(Guard) || Guard->IsMonsterDead())
++		APriestessGuardLord* Guard = LeafVaultGuardianActor.Get();
++		auto* GuardAI = IsValid(Guard) ? Cast<AMonsterAIController>(Guard->GetController()) : nullptr;
++		APawn* Survivor = GuardAI ? GuardAI->GetEncounterTarget() : nullptr;
++		const int32 Alive = CollectLeafSurvivors(Survivor);
++		if (Alive > 0 && IsValid(Guard) && Guard->IsMonsterDead())
+ 		{
+ 			BoundGenerator->SetLeafVaultStateAuthority(2);
+@@ -1255,20 +1283,35 @@
+ 		}
+ 
++		if (Survivor)
++		{
++			// A destroyed actor without an observed death is not a victory. Keep one shared encounter.
++			if (!IsValid(Guard) && World->GetTimeSeconds() >= LeafGuardRetryAt)
++			{
++				Guard = SpawnLeafGuardAuthority();
++				GuardAI = Guard ? Cast<AMonsterAIController>(Guard->GetController()) : nullptr;
++				LeafGuardRetryAt = World->GetTimeSeconds() + 2.;
++			}
++			if (IsValid(Guard) && !GuardAI && !Guard->GetController())
++			{
++				Guard->SpawnDefaultController();
++				GuardAI = Cast<AMonsterAIController>(Guard->GetController());
++			}
++			if (GuardAI && GuardAI->GetEncounterTarget() != Survivor) GuardAI->SetEncounterTarget(Survivor);
++			return;
++		}
++
+ 		// Co-op wipe check (after 1.5s entry grace): if 0 living players remain inside the vault, clean up Guardian & seal for this run!
+-		if ((World->GetTimeSeconds() - LeafVaultActivatedWorldTime) >= 1.5)
+-		{
+-			if (CountLivingPlayersInLeafVault() <= 0)
+-			{
+-				CleanupLeafVaultGuardian();
+-				BoundGenerator->SetLeafVaultStateAuthority(3);
+-				if (ADungeonRandomEventNode* Src = LeafVaultSourceNode.Get(); IsValid(Src))
+-				{
+-					Src->ForceSealFromVaultWipeAuthority();
+-				}
+-				BroadcastHedgeMazeNotice(
+-					TEXT("叶穴密室全员阵亡 · 通道封合"),
+-					TEXT("密室内已无生还者，旋涡叶穴已被枯黑荆棘彻底封合，本局探索中无法再次进入。"));
+-				UE_LOG(LogTemp, Display, TEXT("[HedgeMazeProgression] HM_LeafVortex_Vault full wipe -> sealed for current run."));
+-			}
++		if (Alive <= 0 && (World->GetTimeSeconds() - LeafVaultActivatedWorldTime) >= 1.5)
++		{
++			CleanupLeafVaultGuardian();
++			BoundGenerator->SetLeafVaultStateAuthority(3);
++			if (ADungeonRandomEventNode* Src = LeafVaultSourceNode.Get(); IsValid(Src))
++			{
++				Src->ForceSealFromVaultWipeAuthority();
++			}
++			BroadcastHedgeMazeNotice(
++				TEXT("叶穴密室全员阵亡 · 通道封合"),
++				TEXT("密室内已无生还者，旋涡叶穴已被枯黑荆棘彻底封合，本局探索中无法再次进入。"));
++			UE_LOG(LogTemp, Display, TEXT("[HedgeMazeProgression] HM_LeafVortex_Vault full wipe -> sealed for current run."));
+ 		}
+ 		return;
+@@ -1304,17 +1347,5 @@
+ 			if (LV.InteriorWorldBounds.IsInsideOrOn(Pos) && FVector::Dist2D(Pos, LV.ReturnPortalWorld) <= 155.0)
+ 			{
+-				if (ACharacter* Char = Cast<ACharacter>(Pawn))
+-				{
+-					if (UCharacterMovementComponent* Move = Char->GetCharacterMovement())
+-					{
+-						Move->StopMovementImmediately();
+-					}
+-				}
+-				Pawn->TeleportTo(ReturnLoc, ReturnRot, false, true);
+-				if (PC)
+-				{
+-					PC->SetControlRotation(ReturnRot);
+-					PC->ClientSetRotation(ReturnRot, false);
+-				}
++				if (!MoveLeafVaultPlayer(Pawn, ReturnLoc, ReturnRot)) continue;
+ 				UE_LOG(LogTemp, Display, TEXT("[HedgeMazeProgression] Returned %s from HM_LeafVortex_Vault back to strangeLeafPile courtyard."), *Pawn->GetName());
+ 			}
+--- a/Source/FPSGAME/Monsters/PriestessGuardAuditCommandlet.cpp
++++ b/Source/FPSGAME/Monsters/PriestessGuardAuditCommandlet.cpp
+@@ -7,4 +7,7 @@
+ #include "MonsterTargeting.h"
+ #include "../Movement/EntityBodyContact.h"
++#include "../Dungeons/HedgeMazeDungeonGenerator.h"
++#include "../Dungeons/HedgeMazeProgressionSubsystem.h"
++#include "GameFramework/PlayerController.h"
+ #include "Animation/AnimSequence.h"
+ #include "Components/BoxComponent.h"
+@@ -286,8 +289,64 @@
+         && Proxy->GetCapsuleComponent()->GetCollisionEnabled()==ECollisionEnabled::NoCollision,TEXT("late corpse without stale wake or contact"));
+     Proxy->SwapRoles();
++    // Use the actual vault code, with two disposable controllers and no player profiles.
++    // Do not BeginPlay the maze generator: this fixture supplies a single bounded room.
+     if (FParse::Param(*Params,TEXT("Vault")))
+     {
+-        UE_LOG(LogTemp, Error, TEXT("Vault requires the leaf vault integration described in Docs/Publication/PriestessGuardLord20261223"));
+-        return 5;
++        auto* Progress=World->GetSubsystem<UHedgeMazeProgressionSubsystem>();
++        auto* Maze=World->SpawnActor<AHedgeMazeDungeonGenerator>();
++        auto* First=World->SpawnActor<APlayerController>();
++        auto* Second=World->SpawnActor<APlayerController>();
++        if (!Progress || !Maze || !First || !Second) return 5;
++        Target->Tags.Remove(TEXT("PlayerAlly"));
++        Ally->Tags.Remove(TEXT("PlayerAlly"));
++        First->Possess(Target);
++        Second->Possess(Ally);
++        const FVector Room(0,-2400,0);
++        auto& Vault=Maze->ActiveLeafVault;
++        Vault.bValid=true;
++        Vault.InteriorWorldBounds=FBox(Room-FVector(1080,840,80),Room+FVector(1080,840,720));
++        Vault.PlayerDropSpawnWorld=Room+FVector(-720,0,102);
++        Vault.GuardianSpawnWorld=Room+FVector(260,0,102);
++        Progress->BoundGenerator=Maze;
++        FString Narrative,Badge;
++        const auto EnterVault=[&](ACharacter* C){return Progress->EnterLeafVortexVaultAuthority(C,nullptr,Narrative,Badge);};
++        Check(EnterVault(Target) && Maze->GetLeafVaultState()==1 && Progress->CountLivingPlayersInLeafVault()==1,
++            TEXT("vault open for first controller"));
++        auto* One=Progress->LeafVaultGuardianActor.Get();
++        if (One && !One->HasActorBegunPlay()) One->DispatchBeginPlay();
++        Check(EnterVault(Ally) && Progress->CountLivingPlayersInLeafVault()==2 && One && Progress->LeafVaultGuardianActor.Get()==One
++            && FVector::Dist2D(Target->GetActorLocation(),Ally->GetActorLocation())>=84.,
++            TEXT("reinforcement has safe landing and shares the guard"));
++        Target->SetActorLocation(FVector(1200,0,94.2),false,nullptr,ETeleportType::TeleportPhysics);
++        auto* InitialAI=IsValid(One)?Cast<AMonsterAIController>(One->GetController()):nullptr;
++        APawn* Remaining=InitialAI?InitialAI->GetEncounterTarget():nullptr;
++        Check(Remaining==Target && MonsterTargeting::IsLivingOpponent(Ally),TEXT("initial focus and both player identities ready"));
++        const int32 Living=Progress->CollectLeafSurvivors(Remaining);
++        UE_LOG(LogTemp, Display, TEXT("PG_VAULT initial=%s first=%s second=%s count=%d wanted=%s legal=%d controlled=%d possessed=%d begun=%d"),
++            *GetNameSafe(InitialAI ? InitialAI->GetEncounterTarget():nullptr),*Target->GetActorLocation().ToString(),*Ally->GetActorLocation().ToString(),
++            Living,*GetNameSafe(Remaining),int32(MonsterTargeting::IsLivingOpponent(Ally)),int32(Ally->IsPlayerControlled()),
++            int32(Second->GetPawn()==Ally),int32(Ally->HasActorBegunPlay()));
++        Progress->PollAuthorityLeafVaultEncounter();
++        auto* CurrentAI=IsValid(One)?Cast<AMonsterAIController>(One->GetController()):nullptr;
++        Check(CurrentAI && CurrentAI->GetEncounterTarget()==Ally && Living==1 && Remaining==Ally,
++            FString::Printf(TEXT("focus transfers when original target leaves AI=%s actual=%s expected=%s"),*GetNameSafe(CurrentAI),
++                *GetNameSafe(CurrentAI?CurrentAI->GetEncounterTarget():nullptr),*Ally->GetName()));
++        if (IsValid(One)) One->Destroy();
++        Progress->PollAuthorityLeafVaultEncounter();
++        auto* Replacement=Progress->LeafVaultGuardianActor.Get();
++        Check(Maze->GetLeafVaultState()==1 && IsValid(Replacement) && Replacement!=One,
++            TEXT("lost actor replaced with no clear"));
++        if (IsValid(Replacement)) Replacement->Enter(M::Dead);
++        Check(!EnterVault(Target) && !Vault.InteriorWorldBounds.IsInsideOrOn(Target->GetActorLocation()),
++            TEXT("no reinforcement after death before settlement"));
++        Progress->PollAuthorityLeafVaultEncounter();
++        Check(Maze->GetLeafVaultState()==2 && !EnterVault(Target),TEXT("observed death clears room once"));
++        Progress->CleanupLeafVaultGuardian();
++        Maze->SetLeafVaultStateAuthority(1);
++        Progress->LeafVaultActivatedWorldTime=World->GetTimeSeconds()-2.;
++        Ally->SetActorLocation(FVector(1500,0,94.2));
++        Progress->PollAuthorityLeafVaultEncounter();
++        Check(Maze->GetLeafVaultState()==3 && !EnterVault(Ally),TEXT("empty room seals without reward"));
++        Progress->UnbindGenerator(Maze);
+     }
+     UE_LOG(LogTemp,Display,TEXT("PG_RESULT passed=%d failed=%d"),Passed,Failed);

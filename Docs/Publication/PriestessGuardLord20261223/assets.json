@@ -1,0 +1,432 @@
+{
+  "base": "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222",
+  "issues": [],
+  "files": [
+    {
+      "name": "Guard/Mesh/SK_PG_Guard_Halberd.uasset",
+      "bytes": 71852752,
+      "sha256": "3b3af5bbe7e16fc90cf63eabc236122422a18e911a8fcbd4c76613aedd570619"
+    },
+    {
+      "name": "Guard/Animations/A_PG_ChargeThrust.uasset",
+      "bytes": 622039,
+      "sha256": "b7e2b3ea3e130f46f7100a6b73f333da81f6c04756402485bd7c0abd623115c8"
+    },
+    {
+      "name": "Guard/Animations/A_PG_Chop.uasset",
+      "bytes": 434695,
+      "sha256": "cd93b236fb0c578663758bc7a194aefb81ae80a26dc4d6cc97adc5cb7aef3115"
+    },
+    {
+      "name": "Guard/Animations/A_PG_GetUp.uasset",
+      "bytes": 695459,
+      "sha256": "727294c0a3fa0a8b83d9a5a23589c3d51482ee3098d9f16e4c0ce271f415cf57"
+    },
+    {
+      "name": "Guard/Animations/A_PG_Hit.uasset",
+      "bytes": 395743,
+      "sha256": "0d24daa5d17e0d8caa3941d5b39cc0e39e22da633809d332d937418064712414"
+    },
+    {
+      "name": "Guard/Animations/A_PG_HitToStun.uasset",
+      "bytes": 204805,
+      "sha256": "4fe1a73e02ede5edd6ee7ce672798f174b2dcdcc5b8a2df67bf6fc3898597e3d"
+    },
+    {
+      "name": "Guard/Animations/A_PG_Idle.uasset",
+      "bytes": 769279,
+      "sha256": "4cd7e233d06a4bbaac815c6949c785284c6957d457a6e0251add80133585d85e"
+    },
+    {
+      "name": "Guard/Animations/A_PG_IdleToWalk.uasset",
+      "bytes": 233604,
+      "sha256": "9296e267f08f3c81b06400bf41064f018aa1f757e3b7bb084aa3082cde8f1ecf"
+    },
+    {
+      "name": "Guard/Animations/A_PG_Knockdown.uasset",
+      "bytes": 563096,
+      "sha256": "855a75d62746eb57345a75fc7a9e5aa85ad35b38aa7a2820e0c525117f73360c"
+    },
+    {
+      "name": "Guard/Animations/A_PG_Run.uasset",
+      "bytes": 496893,
+      "sha256": "910ce94c71241bf2e1d3328044e04342e638d35da41f5cb9b90c7016ac1f78d3"
+    },
+    {
+      "name": "Guard/Animations/A_PG_RunToWalk.uasset",
+      "bytes": 243982,
+      "sha256": "e0dfec10189f72895d5c4ceb90645f9a73cfae4c294a6dbff921f60e4bfc49e4"
+    },
+    {
+      "name": "Guard/Animations/A_PG_Stun.uasset",
+      "bytes": 561919,
+      "sha256": "a59e33ac84a674058771ed90e68bf787dec9563e5ae4110d52a804c56985d332"
+    },
+    {
+      "name": "Guard/Animations/A_PG_StunIn.uasset",
+      "bytes": 187504,
+      "sha256": "be66980989b80af824bf20d66336a5234e1017871e0d4ae6692c9a9a3505ba74"
+    },
+    {
+      "name": "Guard/Animations/A_PG_StunOut.uasset",
+      "bytes": 210549,
+      "sha256": "b64331f6340069d1ac2e9c0af39e6a03e475063c1896af68753a9bcb49d945a9"
+    },
+    {
+      "name": "Guard/Animations/A_PG_StunToDown.uasset",
+      "bytes": 187536,
+      "sha256": "1b6be4e1655f260fce888fff3ce405a6a0043a2c12594424a4313f9a8705e5e7"
+    },
+    {
+      "name": "Guard/Animations/A_PG_Sweep.uasset",
+      "bytes": 392798,
+      "sha256": "f63eb2a4b79366d4c100e8bda1332a81ee1cc4267690d42062bbc191f072b65c"
+    },
+    {
+      "name": "Guard/Animations/A_PG_Thrust.uasset",
+      "bytes": 344856,
+      "sha256": "b446009750857a93b29a7a902aede4da9df0ad340a3c427aa1f9efd8ad4cd463"
+    },
+    {
+      "name": "Guard/Animations/A_PG_Walk.uasset",
+      "bytes": 352927,
+      "sha256": "f937ebc2c944d078b5e6540c6a8d4dea80fb8693aaee64af9724e535375b9cb6"
+    },
+    {
+      "name": "Guard/Animations/A_PG_WalkToIdle.uasset",
+      "bytes": 233604,
+      "sha256": "e18063476a8948dc79de02575951ebccb55de792508043133581ef6a7fb6a5ee"
+    },
+    {
+      "name": "Guard/Animations/A_PG_WalkToRun.uasset",
+      "bytes": 243982,
+      "sha256": "e705384c9dd4e74828edd34466fd36983ef5239b4ff85dd1e216af8aa798ac31"
+    },
+    {
+      "name": "Guard/Animations/A_PG_Whirlwind.uasset",
+      "bytes": 650409,
+      "sha256": "cc83de92dea121ce49c60ec014062ee9f521586621a0e8366c586116f373fab1"
+    },
+    {
+      "name": "Textures/T_PG_Bronze_BaseColor.uasset",
+      "bytes": 1496257,
+      "sha256": "08ee3a6aa9cee22bf48ac628a380959fffdc9d9493f403a73276578bd3e6d16b"
+    },
+    {
+      "name": "Textures/T_PG_Bronze_NormalDX.uasset",
+      "bytes": 791568,
+      "sha256": "5fe395fc89425e31ed40a546638db2b562bea8198f96fcc7df0d6de4284e49b9"
+    },
+    {
+      "name": "Textures/T_PG_Bronze_ORM.uasset",
+      "bytes": 953276,
+      "sha256": "1df641aaaabba02e02e332678ec2e93c20b7564f87224f52ed4ad8c405a94a97"
+    },
+    {
+      "name": "Textures/T_PG_Cloth_BaseColor.uasset",
+      "bytes": 4962453,
+      "sha256": "ef1cb182577c51278c43d8301fb2007680de9592096fbae70557cef4f4873976"
+    },
+    {
+      "name": "Textures/T_PG_Cloth_NormalDX.uasset",
+      "bytes": 3563274,
+      "sha256": "d6e212f755a11e8c3b24649203a379d5c5a564f12bd59c2500ed036fa1fa8862"
+    },
+    {
+      "name": "Textures/T_PG_Cloth_ORM.uasset",
+      "bytes": 3220850,
+      "sha256": "4435d1b9c80f1076d1f972602cc46b7246ffca1d871bee45d6e3aa7146267170"
+    },
+    {
+      "name": "Textures/T_PG_Halberd_BaseColor.uasset",
+      "bytes": 5438889,
+      "sha256": "327cc48c7d4ab8cdfee13618a66b030da230c2bf926c232a71dce3826a543dcc"
+    },
+    {
+      "name": "Textures/T_PG_Halberd_NormalDX.uasset",
+      "bytes": 6098268,
+      "sha256": "7dfd5acc9545cc047aeae0db5b8cbff33405815864f3087af68403c90b0017d7"
+    },
+    {
+      "name": "Textures/T_PG_Halberd_ORM.uasset",
+      "bytes": 4939912,
+      "sha256": "5e2a1dab166c1cd5a59282dcdb67b28fd0b0d953b102c0fac376ba9a281dd7a7"
+    },
+    {
+      "name": "Textures/T_PG_HelmMail_BaseColor.uasset",
+      "bytes": 1740679,
+      "sha256": "1e0611f4055249257edc06e78375be41ab4a2c0d5564d39ae4e01ba2bf06c9f0"
+    },
+    {
+      "name": "Textures/T_PG_HelmMail_NormalDX.uasset",
+      "bytes": 5394674,
+      "sha256": "2ce71fcbdbfcb90dac64ee6eefa83af9f8a8493894674d64ad49725426fc4a73"
+    },
+    {
+      "name": "Textures/T_PG_HelmMail_ORM.uasset",
+      "bytes": 4217275,
+      "sha256": "fb2281815602c0ae6a31803f30653173d70ef94ed328a17721639770a93fa5c8"
+    },
+    {
+      "name": "Textures/T_PG_HelmPlate_BaseColor.uasset",
+      "bytes": 13793287,
+      "sha256": "a9ec636ca678e6062383e1e549a2adbf9aef3d23d78e6729d45e97289361f11f"
+    },
+    {
+      "name": "Textures/T_PG_HelmPlate_NormalDX.uasset",
+      "bytes": 15578288,
+      "sha256": "4c58e6a31f74f237da79ea9b24facccc140a5afd3bd59e78e64e523ee3b63233"
+    },
+    {
+      "name": "Textures/T_PG_HelmPlate_ORM.uasset",
+      "bytes": 11026220,
+      "sha256": "42cd7ffbc3b772cf36ef450371bef11fae981a9b7c9ecc03aa115e91648b7683"
+    },
+    {
+      "name": "Textures/T_PG_HelmPlume_BaseColor.uasset",
+      "bytes": 1052788,
+      "sha256": "dd1f717038d99344ccf44764598d0f3ce4bf99486b5037d7a24f1011def6cc2f"
+    },
+    {
+      "name": "Textures/T_PG_HelmPlume_NormalDX.uasset",
+      "bytes": 419549,
+      "sha256": "990cb0bfb1444dac0f8244c32fc3e82df29ac2b3b2bbd654c762bb794d3c698f"
+    },
+    {
+      "name": "Textures/T_PG_HelmPlume_ORM.uasset",
+      "bytes": 512809,
+      "sha256": "8e7ffdde1a3cf29c89edbf1657e1c753a50f2b29b4b619b88064653a27708eed"
+    },
+    {
+      "name": "Textures/T_PG_Leather_BaseColor.uasset",
+      "bytes": 5335095,
+      "sha256": "d8d9976ce0bdc009f5eee461e569d4d39ad0355e4b746a72d28f9504109a91c9"
+    },
+    {
+      "name": "Textures/T_PG_Leather_NormalDX.uasset",
+      "bytes": 3509934,
+      "sha256": "80ccfd68d84c3eca60fe74d56c24a5e14c0521d038dcaea453713bac915993df"
+    },
+    {
+      "name": "Textures/T_PG_Leather_ORM.uasset",
+      "bytes": 4017429,
+      "sha256": "ecb059cd69abc1dea2a6d9292baf79c433d789cb46a4fbf134be6fb3a41ae6ca"
+    },
+    {
+      "name": "Textures/T_PG_Mail_BaseColor.uasset",
+      "bytes": 6408292,
+      "sha256": "f7ef76c321c8638cb4f5e6e9a5dd789f7d897f183de71c5358f156fb91205d23"
+    },
+    {
+      "name": "Textures/T_PG_Mail_NormalDX.uasset",
+      "bytes": 29062415,
+      "sha256": "d344081353bf6d66f53e569c69bc5528bd9902a596bdf5e18360c12a39afb56c"
+    },
+    {
+      "name": "Textures/T_PG_Mail_ORM.uasset",
+      "bytes": 17786653,
+      "sha256": "4a46a899fe454d36c0f17cd9279bcd6f74b9e4a2dc76b9e178cfa8344aa67621"
+    },
+    {
+      "name": "Textures/T_PG_Plate_BaseColor.uasset",
+      "bytes": 13901729,
+      "sha256": "c6abf82d569869ba2d2279a272e65d89a7513d173066061d17d12e6c572183d5"
+    },
+    {
+      "name": "Textures/T_PG_Plate_NormalDX.uasset",
+      "bytes": 16013320,
+      "sha256": "973acf9573847c422505e42041084c6ee6a09155a63b50aa124a62b3e33a2537"
+    },
+    {
+      "name": "Textures/T_PG_Plate_ORM.uasset",
+      "bytes": 11363161,
+      "sha256": "aebdf60f0655e8f5787e9c215182a2bbbea833ac7aa595308074ddeda0222d80"
+    },
+    {
+      "name": "Textures/T_PG_Wool_BaseColor.uasset",
+      "bytes": 15259252,
+      "sha256": "1c4ba3a2d5b1c4f16ea75aad581f8d193ed7f8732c99f7c384524cb939d343f6"
+    },
+    {
+      "name": "Textures/T_PG_Wool_NormalDX.uasset",
+      "bytes": 15289708,
+      "sha256": "4ec1b94565816651b5e1f121332f8a8b8f13b2409b788646926342c6b67c9d36"
+    },
+    {
+      "name": "Textures/T_PG_Wool_ORM.uasset",
+      "bytes": 13864701,
+      "sha256": "8d23ef23952c6b333622ba33812e1db66d5ef3cfda91d5a0a7c5d310ff511094"
+    },
+    {
+      "name": "Textures/T_PG_Wool_Weather.uasset",
+      "bytes": 10825517,
+      "sha256": "36f671796575964c01a3d432750021303fcb7ec4724d94663b0e2798047d50ca"
+    },
+    {
+      "name": "Materials/M_PG_Bronze.uasset",
+      "bytes": 8162,
+      "sha256": "39dfa4e87b48032b3c54ce6e180fd645ddb643fe3d90624d3a0d9bc7e34f002f"
+    },
+    {
+      "name": "Materials/M_PG_Cloth.uasset",
+      "bytes": 9547,
+      "sha256": "34f783f00221103c3291928125d3bc65628255048fe51baec55ea0ad437f3fa8"
+    },
+    {
+      "name": "Materials/M_PG_Core.uasset",
+      "bytes": 6923,
+      "sha256": "aca5c2b6ca12f16a0d373236161bd99f1e21509b352b02f3d8655f0234cd6f1c"
+    },
+    {
+      "name": "Materials/M_PG_Glass.uasset",
+      "bytes": 7501,
+      "sha256": "8b34bac38a05a5e1df0a69e6be6d340e5fdb1435893ca700424d1c10e7419d3f"
+    },
+    {
+      "name": "Materials/M_PG_Halberd.uasset",
+      "bytes": 8173,
+      "sha256": "05c367936da64dcc3a433ba2f513977ecd4b6474e8783d0d16d33b7b2a97d924"
+    },
+    {
+      "name": "Materials/M_PG_HelmMail.uasset",
+      "bytes": 8226,
+      "sha256": "2fdbb50809bc6e064063699b44e7c34f0a6f9d4354d7676d3bd2d36c08b71f05"
+    },
+    {
+      "name": "Materials/M_PG_HelmPlate.uasset",
+      "bytes": 8195,
+      "sha256": "a50f14d431f8d4301b820779b93652bde2581c35bd483a90db284e3724a89641"
+    },
+    {
+      "name": "Materials/M_PG_HelmPlume.uasset",
+      "bytes": 8237,
+      "sha256": "75d786d9e93e10dfc66e08469d1e93d66121b00267571fab50a4c9ba53fb7bbb"
+    },
+    {
+      "name": "Materials/M_PG_Interior.uasset",
+      "bytes": 6516,
+      "sha256": "a5e40293ec9b8ca0966e7fbfa77b9b290df752b225f341c573e982fd37e380c9"
+    },
+    {
+      "name": "Materials/M_PG_Iron.uasset",
+      "bytes": 6525,
+      "sha256": "8941e6f8e956916ee5d09cd168ca0726fe46525993e79792fd7de3d22eb583f4"
+    },
+    {
+      "name": "Materials/M_PG_Leather.uasset",
+      "bytes": 8173,
+      "sha256": "31611b846d1a0ea437eccb703f5c2ddfc359f4ad48c43d8d602bf0bf11176813"
+    },
+    {
+      "name": "Materials/M_PG_Mail.uasset",
+      "bytes": 8182,
+      "sha256": "480ce7974a5d9db20d1bbf69fd6e2e3c3f937fd79b415fc482d55cf34624b3e2"
+    },
+    {
+      "name": "Materials/M_PG_Plate.uasset",
+      "bytes": 8151,
+      "sha256": "1ba4646c3a1dc0326a26889427d3b9645a0f342556f09c3c22f2442fe0f0d67e"
+    },
+    {
+      "name": "Materials/M_PG_Wool.uasset",
+      "bytes": 13482,
+      "sha256": "81250c71875a1b0e8b971956adc63bbc09b5159cc407da2ae8cbe37a23843a40"
+    },
+    {
+      "name": "DA_PG_Armor_LOD.uasset",
+      "bytes": 6925,
+      "sha256": "99ad345a9ed9434d6b57f3c30d4bf9d6dd866966c4ff3770a0439af4a0fc1460"
+    },
+    {
+      "name": "Guard/FX/SM_PG_WhirlwindWake.uasset",
+      "bytes": 252904,
+      "sha256": "2db382bf45860979bb70061d552de565ecfafee8c39791f4ddda93dff505d2a1"
+    },
+    {
+      "name": "Guard/FX/M_PG_Whirlwind.uasset",
+      "bytes": 9913,
+      "sha256": "6fd81987cae34e19c8ebafe2196cbe4150a2bf50519b98a8303d2132298ca472"
+    }
+  ],
+  "bytes": 328101688,
+  "counts": {
+    "SkeletalMesh": 1,
+    "AnimSequence": 20,
+    "Texture2D": 31,
+    "Material": 15,
+    "SkeletalMeshLODSettings": 1,
+    "StaticMesh": 1
+  },
+  "strikes": {
+    "Thrust": {
+      "start": {
+        "shared": 61,
+        "max_cm": 0.0,
+        "max_degrees": 0.0
+      },
+      "finish": {
+        "shared": 61,
+        "max_cm": 0.0,
+        "max_degrees": 0.0
+      },
+      "travel_cm": 0.0
+    },
+    "Sweep": {
+      "start": {
+        "shared": 61,
+        "max_cm": 0.0,
+        "max_degrees": 0.0
+      },
+      "finish": {
+        "shared": 61,
+        "max_cm": 0.0,
+        "max_degrees": 0.0
+      },
+      "travel_cm": 0.0
+    },
+    "Chop": {
+      "start": {
+        "shared": 61,
+        "max_cm": 0.0,
+        "max_degrees": 0.0
+      },
+      "finish": {
+        "shared": 61,
+        "max_cm": 0.0,
+        "max_degrees": 0.0
+      },
+      "travel_cm": 0.0
+    },
+    "ChargeThrust": {
+      "start": {
+        "shared": 63,
+        "max_cm": 7.888384114204846e-10,
+        "max_degrees": 2.4148365394514667e-06
+      },
+      "finish": {
+        "shared": 61,
+        "max_cm": 0.0,
+        "max_degrees": 0.0
+      },
+      "travel_cm": 590.886232
+    },
+    "Whirlwind": {
+      "start": {
+        "shared": 61,
+        "max_cm": 0.0,
+        "max_degrees": 0.0
+      },
+      "finish": {
+        "shared": 61,
+        "max_cm": 0.0,
+        "max_degrees": 0.0
+      },
+      "travel_cm": 401.443538
+    }
+  },
+  "texture_sizes": {
+    "1024": 6,
+    "2048": 12,
+    "4096": 13
+  }
+}

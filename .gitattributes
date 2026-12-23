@@ -83,3 +83,4 @@ Docs/Publication/VillageDefense20261126/Integration/**/*.patch text eol=lf white
 Docs/Publication/TooltipBowCloseout20261201/Integration/*.patch text eol=lf whitespace=-blank-at-eol,-blank-at-eof
 Content/UI/GunsmithWorkbench/Fonts/NotoSansSymbols-OFL.txt text whitespace=-blank-at-eol
 Content/UI/GunsmithWorkbench/Fonts/NotoSansSymbols2-OFL.txt text whitespace=-blank-at-eol
+Docs/Publication/PriestessGuardLord20261223/Integration/*.patch text eol=lf whitespace=-blank-at-eol,-space-before-tab

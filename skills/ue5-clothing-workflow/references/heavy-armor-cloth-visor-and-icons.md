@@ -6,16 +6,18 @@
 
 ---
 
-## 1. 重甲长袍下摆零穿模 Chaos Cloth 规范（方案 A）
+## 1. 重甲与开叉罩袍的分层防穿插
+
+先区分静态叠层、骨骼运动与布料求解。以实际穿用的锁甲、胯甲和腿甲外轮廓拟合碰撞。以下数值取自特定套装，换身体、动作或比例时重新取样。
 
 1. **廓形与碰撞体优先**：
-   - 严禁用线性斜率外推把裙摆撑成梨形/宽帐篷；采用**椭圆内切双胶囊**精确贴合大腿前后护甲深度（横向零鼓包）+ **重力累积单调微张包络**，保证自然修身轮廓与静息正净空（`+0.14–0.35 cm`，杜绝首帧弹飞）。
+   - 对照正、侧、背三视图确定腰、胯、膝、踝的截面，局部留出甲片厚度和内衬活动量。可用双胶囊逼近椭圆截面。静息净空要结合碰撞厚度和人体尺度确定，避免为解决前后穿插同时撑宽两侧。
    - 碰撞配方落盘 JSON（`at_robe_collision_{jason,kaitlin}.json`），覆盖跨膝桥接、瘦身后臀、加厚下胫/踝与 `foot`/`ball` 球体，并经 `FPSMageRobeAuthoring.cpp` 数据驱动注入。
 2. **开叉双翼强腿部跟随 + 胯甲投影区同权锁定**：
-   - 钢制胯甲覆盖区内的布料与代理网格必须匹配钢甲同骨权重（防止布料穿出刚性胯甲）；胯甲下方利用前开/后叉双翼平滑过渡至单腿跟随（摆尾约 `50% thigh + 26% calf + 24% pelvis`），上臀闭合缝（`v ≤ 0.28`）保持 `pelvis` 封口防步态开裂。
+   - 受压区的布面和代理随覆盖甲片的局部参考系移动，向自由端平滑放开。前后开叉分别按同侧大腿、小腿和骨盆分配，后中缝保持闭合。先在无模拟的步幅和弓步中处理跨腿误绑、裆部锁甲露出及前摆扫膝，再按需求加入 Chaos。
 3. **C++ `cloth_profile` 真参数 + 原生 Backstop 止回护盾**：
    - 避免仅通过 Python 零散改属性（历史排查发现多数参数静默失效）；由 `FPSMageRobeAuthoring.cpp` 读取 `cloth_profile` 按实测钢甲弧线写 37 方位角分段 `MaxDistance`（胯甲区 `0 cm` 锁死，下摆快脱逃 `p=0.55` 至 `15–16 cm`），启用原生 `BackstopRadius=9 cm`、`BackstopDistance=0.25–0.45 cm`（`bUseLegacyBackstop=false`），写入前**强制核验代理顶点法线全朝外 `inward_normals == 0`**（防止 Backstop 球反向顶飞布料）。
-   - 重磅丝绒/绒呢推荐基线：`AnimDriveStiffness=0.15`、`AnimDriveDamping=0.25`、`Bending=0.16`、`CollisionThickness≈0.90–0.95 cm`、`SubdivisionCount=4`、`IterationCount=8`、`bUseCCD=true`。
+   - 丝绒旧配方用过 4 次子步、8 次迭代和 CCD。优先核对厚度单位、代理法线、锚点和最大位移，只有高速接触仍遗漏时才增加求解成本。
 4. **运行时联机与性能铁律**：
    - 专用服早退（`FPSModularOutfitComponent.cpp: GetNetMode()==NM_DedicatedServer`）；1P 隐藏世界胸铠投影时按身体的隐藏投影 LOD 复制骨骼姿态；房间镜面激活时恢复近处世界袍摆模拟；3P 与联机远端玩家采用 **`18–22 m` 滞回启停**（超距平滑归零并释放 LOD1/LOD2）；开叉显腿甲的重甲袍**不纳入** `WantsRobeStairSupport()` 遮腿逻辑。
 
@@ -45,9 +47,11 @@
    - 套装抗暴（`critRes`）、负面状态减时（`debuffDuration`）与动作体耗（`actionStaminaCost`）统一经 `ColdSteelAuthority::ForPawn(Pawn)` 读取（兼容单机/主机与监听服/专用服客机 `ShadowModel`），`ScaleDebuffSeconds` / `DebuffDurationMultiplier` 严格只缩 Debuff、不触碰任何增益 Buff。
    - 重甲移动拟音（`FPSFootstepAudioComponent.cpp`）：专用服三重铁墙跳过；**本机 1P 2D 播音不共享全局 `CON_ArmorFoley`（传 `nullptr`）**防附近重甲队友抢占截断，依赖本机 `ActiveArmorVoice` 单声道淡出防自叠；远端 3P 播音在 `SpawnSoundAttached` 前做 `> 2350 cm` 距离早筛。
 4. **AlwaysCook 与包体意识**：
-   - 重甲资产、头盔遮罩材质（`/Game/Characters/ModularOutfit20260924/HelmetVisor20261203`）与重甲拟音目录必须全部登记于 `Config/DefaultGame.ini` `DirectoriesToAlwaysCook`。多武器独立骨架 1P 护手共 26 套，单套 LOD0 保持高细节可保证 1P 帧率与近景质感，但需留意打包总磁盘体积，后续封版前可按需对 3P 高模与远距 LOD 统一减面瘦身。
+   - 从实际引用与 `Config/DefaultGame.ini` 的烘焙范围确认角色、遮罩和拟音能随包交付。已有父目录覆盖时无需重复登记，演示序列留在制作宿主。第一人称护手按各自武器骨架保留指节细节，近景几何、材质分段、蒙皮和同屏数量分别计费。帧耗结论要有目标场景的采样依据。
 
 ## 刚性甲片、蒙皮与制作源
+
+重甲搭配长柄武器，参见[三视图、肩肘与握持联动](../../_shared/ue5-clothing-workflow/references/articulated-plate.md)。
 
 - 胸背板、臂甲、护膝和护颈按实际甲片选取整片共用的骨骼权重。屈曲处把搭接的上下甲片分别绑定到对应肢段，硬包边和铆钉跟随所属甲片，锁甲领与软内衬保留自身变形。排查拉伸时，在同一体型的静止、跑步、蹲行和挥砍姿势中追踪同一条钢片边，同时观察与相邻头盔、袖口或下腿的间距。
 - 苍穹胸铠的世界前臂、衬里和饰边定型输入在 `SourceAssets/ArcaneTemplarSet20261202/Cuirass/Components/`。按身体与 world/owner 配对保存，回放前核对顶点布局、面和材质槽；拓扑变化时把定型编辑转到新布局。布料优化从当前胸铠读取，改动限制在布料权重。普通重建沿用已批准的碰撞配方，新体型或明确重拟合时才生成碰撞输入。
@@ -62,6 +66,6 @@
 
 ## 重铠/Boss 精简 578p Chaos Cloth 裙摆与断肢遮罩防误切（2026-12-09）
 
-- **精简 V8Final 求解器取代重型代理（约 6× 提速且摆荡更灵动）**：重铠开叉裙摆（如玩家 `ArcaneTemplarSet20261202` V26 与 1.40× Boss `SK_BlueCrystalKnight` V7）优先采用 `17×17×2 = 578` 粒子双面代理、`SubdivisionCount=2 / IterationCount=6 / SelfCollision=False`、`flipNrm=0` 朝外法线、胯甲下方 C2 净空微扩、`0.88` 强单侧腿跟随（保持上臀后缝 `pelvis` 闭合）及双股椭圆内切大腿+跨膝碰撞胶囊，可彻底根治高幅度冲刺/弓步/蹲走大腿穿模同时保持钢甲顶点零变动。
-- **带体表晶刺/硬饰 Boss 的选择性碰撞与全生命周期预算**：Boss 裙摆碰撞配方仅收录躯干/双腿/未断右臂，刻意不为体表晶刺建碰撞体（允许裙摆自然穿入装饰晶刺、严禁穿大腿）；运行时必须同时检查 `NM_DedicatedServer || IsRunningDedicatedServer() || IsDedicatedServerInstance()`（含 PIE 多进程专服）彻底跳过布料，本地按 `IsLocalController()` 相机实施 `1800 / 2200 cm` 滞回裁剪；进入死亡布娃娃或消散时立即 `ClothBlendWeight=0`、`SuspendClothingSimulation()` 并释放 `SetForcedLOD(0)` 与恢复 `URO=true`，禁止让尸体常驻 LOD0。
+- 苍穹秘典重铠和侵蚀骑士使用过 578 粒子、2 次子步、6 次迭代的双片代理。数字描述该代理的拓扑与设置。复用时依据开叉位置、步幅、跨膝碰撞和后缝连续性取舍。没有同机同场景的对照数据，不给固定提速倍数或全动作无穿插保证。
+- 侵蚀骑士的晶刺没有加入布料碰撞，该取舍只适用于允许裙摆进入装饰的造型。专服跳过纯表现，客户端按观察距离启停。接布娃娃或消散时按角色方案释放强制 LOD。复用击倒停帧的角色，先处理末帧的裙摆与地面，再决定是否暂停仿真。
 - **全身合模可断肢体遮罩必须加高度下限（Z-Guard）**：在基于玩家铠甲改造带可断手臂的 Boss 网格时，按 X 坐标与臂轴投影筛选待剥离/侵蚀手臂顶点必须附带高度约束（如 `Z > 94 cm`），否则会误切同侧低垂裙摆下沿导致局部缺面（`author_knight_master.py` 曾因此误切 2,541 面）。参考实现：`Tools/ArcaneTemplarSet/at_robe_cloth_optimize.py`、`Tools/Monsters/BlueCrystalKnight/author_knight_master.py`。

@@ -147,13 +147,17 @@ void UMonsterCombatComponent::InitializeNetworkHitHistory()
 void UMonsterCombatComponent::CaptureNetworkHitPose(){if(NetworkHitHistory)NetworkHitHistory->Capture();}
 void UMonsterCombatComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
-    if(auto* OwnerChar=Cast<ACharacter>(GetOwner()))
-        if(auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
-            ContactSub->UnregisterEntity(OwnerChar);
-    if(auto* Village=GetWorld()->GetSubsystem<UVillageThreatOutlines>())Village->UnregisterMonster(this);
-    if(auto* Budget=GetWorld()->GetSubsystem<UMonsterPresentationBudget>())Budget->Unregister(this);
-    if(NetworkHitPoseHandle.IsValid())if(auto* Character=Cast<ACharacter>(GetOwner()))
-        Character->GetMesh()->UnregisterOnBoneTransformsFinalizedDelegate(NetworkHitPoseHandle);
+    // Deferred teardown can detach the actor from its world before the component ends play.
+    auto* OwnerChar=Cast<ACharacter>(GetOwner());
+    if(UWorld* World=GetWorld(); IsValid(World))
+    {
+        if(OwnerChar)
+            if(auto* Contacts=World->GetSubsystem<UEntityContactSubsystem>())Contacts->UnregisterEntity(OwnerChar);
+        if(auto* Village=World->GetSubsystem<UVillageThreatOutlines>())Village->UnregisterMonster(this);
+        if(auto* Budget=World->GetSubsystem<UMonsterPresentationBudget>())Budget->Unregister(this);
+    }
+    if(NetworkHitPoseHandle.IsValid() && OwnerChar && IsValid(OwnerChar->GetMesh()))
+        OwnerChar->GetMesh()->UnregisterOnBoneTransformsFinalizedDelegate(NetworkHitPoseHandle);
     NetworkHitPoseHandle.Reset();NetworkHitHistory.Reset();Super::EndPlay(Reason);
 }
 bool UMonsterCombatComponent::ResolveNetworkHit(FHitResult& Hit,double At) const

@@ -13,6 +13,8 @@ description: FPSGAME 新增护甲、防具、可穿戴五件套及其衍生单�
 
 ## 1. 建模、材质与穿戴
 
+分层重铠先按[活动板甲与武器配合](../_shared/ue5-clothing-workflow/references/articulated-plate.md)明确上臂叠甲、肘杯、掌背、锁甲和罩袍的驱动。怪物合模、玩家分件和拾取件分别交接。
+
 - 读取[服装工作流](../ue5-clothing-workflow/SKILL.md)、[衣物母版](../../Docs/Characters/garment-production-pipeline.md)和[腰部衔接](../../Docs/Characters/garment-waist-workflow.md)。沿用男女原生骨架，制作各自权重、内外层、实体厚度、缝线和分区 PBR，保留可编辑源与授权。闭面盔、长袍、手套、靴裤、腰带和背包各按专项流程处理。更新上身或裤腰时同步受影响的配对。
 - 在 `Content/ColdSteelData/modular_outfits.json` 同步身体与本人低头网格、远端外观、投影和遮盖。第一人称手臂单独处理。涉及 `player_body.json` 时先读专属工作流，按字段合并。单独保存拾取模型、材质和对应体型的穿戴包，不复用另一体型的整体缩放。
 - 按 [Nanite 决策表](../_shared/fpsgame-task-closeout-audit/references/nanite-decision-rules.md) 分别处理。蒙皮、形变、布料走显式骨骼 LOD。静态掉落件按三角数、物理用途、材质与回退要求决定。记录碰撞、光追和距离场策略。专服跳过纯展示开销。

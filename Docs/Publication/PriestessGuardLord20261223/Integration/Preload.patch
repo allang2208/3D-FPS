@@ -1,0 +1,33 @@
+--- a/Source/FPSGAME/Monsters/MonsterPreloadRegistry.cpp
++++ b/Source/FPSGAME/Monsters/MonsterPreloadRegistry.cpp
+@@ -43,4 +43,5 @@
+ #include "RootseerLordMonster.h"
+ #include "AshenHornbearerLord.h"
++#include "PriestessGuardLord.h"
+ #include "ForestWolfMonster.h"
+ #include "LoadbearerLord.h"
+@@ -365,4 +366,8 @@
+         ALoadbearerLord::GatherAssetPaths(Out,bIncludeVisuals);
+     }
++    else if (MonsterClass->IsChildOf(APriestessGuardLord::StaticClass()))
++    {
++        APriestessGuardLord::GatherAssetPaths(Out, bIncludeVisuals);
++    }
+     else if (MonsterClass->IsChildOf(AAshenHornbearerLord::StaticClass()))
+     {
+@@ -522,4 +527,8 @@
+     {
+         ALoadbearerLord::GatherAssetPaths(Out,bIncludeVisuals);
++    }
++    else if (S.Contains(TEXT("PriestessGuard")))
++    {
++        APriestessGuardLord::GatherAssetPaths(Out, bIncludeVisuals);
+     }
+     else if (S.Contains(TEXT("AshenHornbearer")))
+@@ -608,4 +617,6 @@
+         return ResolveMeshPath(TEXT("/Game/Monsters/Loadbearer/SK_Loadbearer.SK_Loadbearer"));
+     }
++    if (Defaults->IsA(APriestessGuardLord::StaticClass()))
++        return ResolveMeshPath(APriestessGuardLord::MeshPath());
+     if (Defaults->IsA(AAshenHornbearerLord::StaticClass()))
+         return ResolveMeshPath(TEXT("/Game/Monsters/AshenHornbearer/SK_AshenHornbearer.SK_AshenHornbearer"));
