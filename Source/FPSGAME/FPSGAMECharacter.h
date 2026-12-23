@@ -837,6 +837,8 @@ private:
     UPROPERTY(Transient) TObjectPtr<USkeletalMesh> Super90LoaderPropMesh;
     UPROPERTY(Transient) TObjectPtr<USkeletalMeshComponent> Super90LoaderProps;
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Super90LoaderGuide;
+    UPROPERTY(Transient) TObjectPtr<UStaticMesh> M870SpeedloaderDropMesh;
+    bool bM870SpeedloaderDroppedThisReload = false;
     int32 Super90ReloadCount = 0;
     int32 Super90ReloadCommitted = 0;
     float Super90ReloadRate = 1.f;

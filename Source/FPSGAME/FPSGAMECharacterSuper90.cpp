@@ -1,5 +1,6 @@
 #include "FPSGAMECharacter.h"
 #include "Weapons/Super90WeaponAssets.h"
+#include "Weapons/Super90MW22Assets.h"
 #include "Weapons/M870WeaponAssets.h"
 #include "Weapons/M870MW19Assets.h"
 #include "Weapons/FPSWeaponFXComponent.h"
@@ -54,13 +55,14 @@ void AFPSGAMECharacter::BeginSuper90Reload()
         Clip=Super90LoaderEmpty.IsValidIndex(0)?Super90LoaderEmpty[0].Get():nullptr;
     }
     const bool bM870=IsM870Weapon();
-    const float SingleRef=bM870?M870MW19Assets::SingleReload:SingleReload;
-    const float FullRef=bM870?M870MW19Assets::FullReload:FullReload;
-    const float TailStart=bM870?M870MW19Assets::TailBegin:TailBegin;
+    const float SingleRef=bM870?M870MW19Assets::SingleReload:Super90MW22Assets::SingleReload;
+    const float FullRef=bM870?M870MW19Assets::FullReload:Super90MW22Assets::FullReload;
+    const float TailStart=bM870?M870MW19Assets::TailBegin:Super90MW22Assets::TailBeginFor(bPendingEmptyReload);
     Super90SingleLength=Clip?Clip->GetPlayLength():SingleRef;
     if(!Clip){bSuper90SpeedReload=false;return;}
     Super90ReloadCommitted=0;
     bSuper90CancelReload=false;
+    bM870SpeedloaderDroppedThisReload=false;
     bReloadCycleOnly=CycleOnly;
     bReloadAmmoCommitted=CycleOnly;
     bReloadAfterCasting=false;
@@ -74,18 +76,14 @@ void AFPSGAMECharacter::BeginSuper90Reload()
     if(bSuper90SpeedReload)Super90ReloadRate=bPendingEmptyReload
         ?Super90SpeedloaderAssets::EmptyPacedReferenceFor(bM870)/FMath::Max(.01f,EmptyReloadDuration)
         :Super90SpeedloaderAssets::NormalPacedReferenceFor(bM870)/FMath::Max(.01f,ReloadDuration);
-    // Native shell loops use a tail boundary; loader presentation retains its
-    // original contact clock while ammo commits once at the end of the push.
     Super90ReloadTail=bSuper90SpeedReload
         ?Super90SpeedloaderAssets::FirstContact(Super90ReloadCount,bM870)
-        :(bM870?M870MW19Assets::TailForCount(Super90ReloadCount):TailForCount(Super90ReloadCount));
+        :(bM870?M870MW19Assets::TailForCount(Super90ReloadCount):Super90MW22Assets::TailForCount(Super90ReloadCount,bPendingEmptyReload));
     WeaponState=bPendingEmptyReload?EAKMWeaponState::ReloadingEmpty:EAKMWeaponState::Reloading;
     WeaponActionStartedAt=GetWorld()->GetTimeSeconds();
     WeaponStateElapsed=0.f;
     WeaponStateDuration=(Super90ReloadTail+Super90SingleLength-TailStart)/Super90ReloadRate;
     if(bSuper90SpeedReload||CycleOnly)WeaponStateDuration=Super90SingleLength/Super90ReloadRate;
-    if(bSuper90SpeedReload && Super90ReloadCount>0 && !bM870)
-        WeaponStateDuration=(Super90SingleLength+Super90LoaderPushTiming::ExtraDuration)/Super90ReloadRate;
     PlayWeaponAnimation(Clip,false,Super90ReloadRate);
     ActionDuration=WeaponStateDuration;
     if(GetNetMode()==NM_Client)PS->RequestSuper90Reload(ActiveInventoryWeapon,PendingAmmoType);
@@ -149,25 +147,48 @@ void AFPSGAMECharacter::SetSuper90ReloadCues()
             ++NextMechanicalCue;
         return;
     }
-    ReloadStages={Insert,TailBegin,bReloadCycleOnly?CycleBoltReady:BoltRelease};
+    namespace S90 = Super90MW22Assets;
+    ReloadStages={S90::ShellContact(0,bPendingEmptyReload),S90::TailBeginFor(bPendingEmptyReload),
+        bReloadCycleOnly?S90::CycleClosed:S90::EmptyBoltClosed};
     MechanicalCueTimes.Reset();MechanicalCueSounds.Reset();MechanicalCueGains.Reset();NextMechanicalCue=0;
-    for(int32 I=0;I<Super90ReloadCount;++I)
+    auto AddS90=[this](float At,const TCHAR* Key,float Gain)
     {
-        MechanicalCueTimes.Add(Insert+I*LoopStep);
-        MechanicalCueSounds.Add(MagInsertSound);
+        MechanicalCueTimes.Add(At);
+        MechanicalCueSounds.Add(GetCachedMechanicalSound(S90::SoundPath(Key)));
+        MechanicalCueGains.Add(Gain);
+    };
+    static const TCHAR* LoopKeys[5]={
+        TEXT("reload_loop_01"),TEXT("reload_loop_02"),TEXT("reload_loop_03"),TEXT("reload_loop_04"),TEXT("reload_loop_05")
+    };
+    if(bReloadCycleOnly)
+    {
+        AddS90(S90::CycleBoltReleaseCue,TEXT("bolt_release"),1.04f);
     }
-    if(bPendingEmptyReload)
+    else if(bPendingEmptyReload)
     {
-        if(bReloadCycleOnly)
+        // John Wick MatchSaverZ chamber-first -> crisp bolt-release slap -> bottom violin tube!
+        AddS90(0.033f,TEXT("empty_rotate"),0.92f);
+        if(Super90ReloadCount>0)
         {
-            MechanicalCueTimes.Add(CycleBoltReleaseCue);
-            MechanicalCueSounds.Add(ChargeReleaseSound);
+            AddS90(S90::EmptyInsert-0.067f,TEXT("empty_loadshell"),1.00f);
+            AddS90(S90::EmptyBoltCue,TEXT("bolt_release"),1.06f);
         }
-        else
+        if(Super90ReloadCount>=2)
         {
-            MechanicalCueTimes.Add(Super90ReloadTail+NativeBoltReleaseCue-TailBegin);
-            MechanicalCueSounds.Add(ChargeReleaseSound);
+            AddS90(S90::EmptyChamberFrames+0.033f,TEXT("empty_start_rotate"),0.88f);
+            AddS90(S90::EmptySecondInsert-0.050f,TEXT("empty_start_load"),0.98f);
         }
+        for(int32 I=2;I<Super90ReloadCount;++I)
+            AddS90(S90::ShellContact(I,true)-0.050f,LoopKeys[(I-2)%5],0.98f);
+        AddS90(Super90ReloadTail+0.033f,TEXT("reload_end"),0.92f);
+    }
+    else
+    {
+        AddS90(0.033f,TEXT("reload_start_rotate"),0.90f);
+        if(Super90ReloadCount>0)AddS90(S90::TacInsert-0.050f,TEXT("reload_start_load"),0.98f);
+        for(int32 I=1;I<Super90ReloadCount;++I)
+            AddS90(S90::ShellContact(I,false)-0.050f,LoopKeys[(I-1)%5],0.98f);
+        AddS90(Super90ReloadTail+0.033f,TEXT("reload_end"),0.92f);
     }
     const float SourceTime=bReloadCycleOnly?Super90ReloadSourceTime(WeaponStateElapsed):WeaponStateElapsed*Super90ReloadRate;
     while(NextMechanicalCue<MechanicalCueTimes.Num()&&MechanicalCueTimes[NextMechanicalCue]<SourceTime)
@@ -194,24 +215,21 @@ void AFPSGAMECharacter::ReconcileSuper90Reload(const FSuper90NetAmmoState& Recei
     }
     if(!Clip)return;
     const bool bM870=IsM870Weapon();
-    const float TailStart=bM870?M870MW19Assets::TailBegin:TailBegin;
-    // Preserve the in-progress feed clock; never restart the accepted gesture
-    // or re-consume ammunition when a count/rate correction arrives.
     const float FeedTime=WeaponStateElapsed*Super90ReloadRate;
     Super90ReloadCount=Receipt.ReloadCount;
     Super90ReloadCommitted=FMath::Min(Super90ReloadCommitted,Super90ReloadCount);
     bPendingEmptyReload=Receipt.ReloadEmpty;bSuper90SpeedReload=Receipt.ReloadLoader;
     bReloadCycleOnly=Receipt.ReloadCycleOnly;
+    const float TailStart=bM870?M870MW19Assets::TailBegin:Super90MW22Assets::TailBeginFor(bPendingEmptyReload);
     Super90ReloadRate=Receipt.ReloadRate;Super90SingleLength=Clip->GetPlayLength();
     Super90ReloadTail=bSuper90SpeedReload
         ?Super90SpeedloaderAssets::FirstContact(Super90ReloadCount,bM870)
-        :(bM870?M870MW19Assets::TailForCount(Super90ReloadCount):TailForCount(Super90ReloadCount));
+        :(bM870?M870MW19Assets::TailForCount(Super90ReloadCount):Super90MW22Assets::TailForCount(Super90ReloadCount,bPendingEmptyReload));
     WeaponState=bPendingEmptyReload?EAKMWeaponState::ReloadingEmpty:EAKMWeaponState::Reloading;
     WeaponStateElapsed=FeedTime/Super90ReloadRate;
     WeaponActionStartedAt=GetWorld()->GetTimeSeconds()-WeaponStateElapsed;
     WeaponStateDuration=(Super90ReloadTail+Super90SingleLength-TailStart)/Super90ReloadRate;
-    if(bSuper90SpeedReload||bReloadCycleOnly)
-        WeaponStateDuration=(Super90SingleLength+(bSuper90SpeedReload&&Super90ReloadCount>0&&!bM870?Super90LoaderPushTiming::ExtraDuration:0.f))/Super90ReloadRate;
+    if(bSuper90SpeedReload||bReloadCycleOnly)WeaponStateDuration=Super90SingleLength/Super90ReloadRate;
     PlayWeaponAnimation(Clip,false,Super90ReloadRate);
     ActionElapsed=WeaponStateElapsed;ActionDuration=WeaponStateDuration;
     SetSuper90ReloadCues();UpdateSuper90SpeedloaderVisual();
@@ -219,30 +237,28 @@ void AFPSGAMECharacter::ReconcileSuper90Reload(const FSuper90NetAmmoState& Recei
 
 float AFPSGAMECharacter::Super90ReloadSourceTime(float RuntimeTime) const
 {
-    using namespace Super90WeaponAssets;
     const float Time=FMath::Max(0.f,RuntimeTime)*Super90ReloadRate;
     const bool bM870=IsM870Weapon();
-    if(bSuper90SpeedReload)
-        return FMath::Min((Super90ReloadCount>0&&!bM870)?Super90LoaderPushTiming::SourceTime(Time):Time,Super90SingleLength);
-    if(bReloadCycleOnly)
+    if(bSuper90SpeedReload||bReloadCycleOnly)
         return FMath::Min(Time,Super90SingleLength);
-    // Skip unused feed loops only once, after the last shell. Both variants
-    // stay canted until this boundary; only the empty variant closes the bolt.
+    // Skip unused feed loops only once, after the last shell.
     return bM870
         ?M870MW19Assets::FeedClipTime(Time,Super90ReloadTail,Super90SingleLength)
-        :FeedClipTime(Time,Super90ReloadTail,Super90SingleLength);
+        :Super90MW22Assets::FeedClipTime(Time,Super90ReloadTail,Super90SingleLength,bPendingEmptyReload);
 }
 
 bool AFPSGAMECharacter::AdvanceSuper90Reload()
 {
-    using namespace Super90WeaponAssets;
     auto* Profile=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
     if(!Profile||!ActiveActionAnimation){InterruptReload();return false;}
     const bool bM870=IsM870Weapon();
-    const float InsertAt=bM870?M870MW19Assets::Insert:Insert;
-    const float StepLen=bM870?M870MW19Assets::LoopStep:LoopStep;
-    const float TailStart=bM870?M870MW19Assets::TailBegin:TailBegin;
-    auto CalcTail=[bM870](int32 C){return bM870?M870MW19Assets::TailForCount(C):TailForCount(C);};
+    const float TailStart=bM870?M870MW19Assets::TailBegin:Super90MW22Assets::TailBeginFor(bPendingEmptyReload);
+    auto CalcTail=[bM870,bEmpty=bPendingEmptyReload](int32 C){
+        return bM870?M870MW19Assets::TailForCount(C):Super90MW22Assets::TailForCount(C,bEmpty);
+    };
+    auto ShellAt=[bM870,bEmpty=bPendingEmptyReload](int32 Idx){
+        return bM870?(M870MW19Assets::Insert+Idx*M870MW19Assets::LoopStep):Super90MW22Assets::ShellContact(Idx,bEmpty);
+    };
     // Contacts use the uncut clock. Jumping to the animation tail must never
     // commit shells whose source frames were skipped.
     const float FeedTime=WeaponStateElapsed*Super90ReloadRate;
@@ -264,15 +280,11 @@ bool AFPSGAMECharacter::AdvanceSuper90Reload()
             {Super90ReloadCommitted=Super90ReloadCount;bReloadAmmoCommitted=true;PendingAmmoType.Reset();PendingAmmoWeapon.Reset();}
             UpdateSuper90SpeedloaderVisual();return true;
         }
-        // Fire/aim requests must not turn a full loader stroke into a one-shell
-        // reload. Commit the entire prepared fill atomically when seated, using
-        // the inventory transaction for reserves, training and pending bolt state.
         if(!bReloadAmmoCommitted && Super90ReloadCount>0 && LoaderSourceTime+1.e-6f>=LastContact(Super90ReloadCount,bM870))
         {
             int32 Loaded=0;
             if(!PendingAmmoType.IsEmpty())
             {
-                // Refund the previous tube only when the new loader seats.
                 if(Profile->CommitAmmoSwitch(PendingAmmoWeapon,PendingAmmoType,MagazineCapacity,1,Super90ReloadCount))
                 {
                     if(const auto* Gun=Profile->FindItem(ActiveInventoryWeapon))Loaded=Gun->Magazine;
@@ -289,8 +301,6 @@ bool AFPSGAMECharacter::AdvanceSuper90Reload()
     }
     if(bSuper90CancelReload && Super90ReloadCount>0)
     {
-        // Seat the shell already in hand, then leave the loop. A request in
-        // the short post-insert window can return without fetching another.
         const int32 StopAfter=FMath::Clamp(Super90ReloadCommitted+
             (FeedTime>CalcTail(Super90ReloadCommitted)+1.e-6f?1:0),1,Super90ReloadCount);
         if(StopAfter<Super90ReloadCount)
@@ -301,33 +311,35 @@ bool AFPSGAMECharacter::AdvanceSuper90Reload()
             SetSuper90ReloadCues();
         }
     }
-    while(Super90ReloadCommitted<Super90ReloadCount && FeedTime+1.e-6f>=InsertAt+Super90ReloadCommitted*StepLen)
+    while(Super90ReloadCommitted<Super90ReloadCount && FeedTime+1.e-6f>=ShellAt(Super90ReloadCommitted))
     {
         const bool Final=Super90ReloadCommitted+1==Super90ReloadCount;
-        // The first seated shell changes the whole tube type atomically; later
-        // shell contacts use the ordinary per-shell path and can be interrupted.
         const bool Switching=!PendingAmmoType.IsEmpty();
         if(NetworkOwner)
         {
-            // Animation contacts only. The server receipt owns pouch, magazine,
-            // selected ammunition and bolt-ready state.
             ++Super90ReloadCommitted;bReloadAmmoCommitted=true;
             PendingAmmoType.Reset();PendingAmmoWeapon.Reset();continue;
         }
+        // On Super90 MW22 MatchSaverZ empty reload, shell #1 chambers into the open port (NeedsCycle=1)
+        // and the bolt slaps closed at EmptyBoltClosed (1.100s) BEFORE shells #2..#7 enter the bottom tube;
+        // subsequent shells pass NeedsCycle=0 so they never re-arm NeedsCycle after the bolt closed!
+        const int32 ShellNeedsCycle=(bPendingEmptyReload && (bM870 || Super90ReloadCommitted==0)) ? 1 : 0;
         const bool Loaded=Switching
-            ?Profile->CommitAmmoSwitch(PendingAmmoWeapon,PendingAmmoType,MagazineCapacity,1,1,Final)
-            :Profile->ConsumeAmmo(1,Final,true,bPendingEmptyReload?1:0)==1;
+            ?Profile->CommitAmmoSwitch(PendingAmmoWeapon,PendingAmmoType,MagazineCapacity,ShellNeedsCycle,1,Final)
+            :Profile->ConsumeAmmo(1,Final,true,ShellNeedsCycle)==1;
         if(!Loaded){InterruptReload();return false;}
         if(Switching){PendingAmmoType.Reset();PendingAmmoWeapon.Reset();}
         ++Super90ReloadCommitted;bReloadAmmoCommitted=true;
     }
-    const float Ready=bM870?(bReloadCycleOnly?M870MW19Assets::CycleClosed:M870MW19Assets::ReloadClosed):(bReloadCycleOnly?CycleBoltReady:BoltRelease);
-    // A casing paused by priority melee/switch (or retained from fire_last) leaves at this pump's ejection.
+    const float Ready=bM870
+        ?(bReloadCycleOnly?M870MW19Assets::CycleClosed:M870MW19Assets::ReloadClosed)
+        :(bReloadCycleOnly?Super90MW22Assets::CycleClosed:Super90MW22Assets::EmptyBoltClosed);
+    const float ReadyClock=(!bM870 && !bReloadCycleOnly) ? FeedTime : Super90ReloadSourceTime(WeaponStateElapsed);
     const float PumpEjectAt=bReloadCycleOnly?M870MW19Assets::CycleEject:M870MW19Assets::ReloadEject;
     if(bM870&&bPendingEmptyReload&&Super90ReloadSourceTime(WeaponStateElapsed)+1.e-6f>=PumpEjectAt
         &&M870PendingCasingWeapons.Remove(ActiveInventoryWeapon)>0&&WeaponFX)
         WeaponFX->EjectPumpCasing();
-    if(!NetworkOwner&&bPendingEmptyReload && Super90ReloadSourceTime(WeaponStateElapsed)+1.e-6f>=Ready && NeedsReloadCycle())
+    if(!NetworkOwner&&bPendingEmptyReload && ReadyClock+1.e-6f>=Ready && NeedsReloadCycle())
         if(!Profile->CompleteWeaponReloadCycle(ActiveInventoryWeapon)){InterruptReload();return false;}
     UpdateSuper90SpeedloaderVisual();
     return true;

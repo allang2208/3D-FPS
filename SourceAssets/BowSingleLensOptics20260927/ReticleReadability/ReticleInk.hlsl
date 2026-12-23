@@ -21,20 +21,28 @@ struct GlassInk
         }
         else if (family == 6)
         {
-            centreLight = float3(1.38,.028,.018);
-            guide = float3(.67,.024,.017);
-            rim = float3(.017,.006,.006);
+            centreLight = float3(1.65,.024,.016);
+            guide = float3(.90,.026,.018);
+            rim = float3(.014,.004,.004);
         }
         else if (family == 0)
         {
             centreLight = float3(1.30,1.37,1.40);
             guide = lerp(centreLight,float3(.23,.25,.255),smoothstep(.038,.48,etch.w));
         }
-        else if (family == 1 || family == 2)
+        else if (family == 1)
         {
-            centreLight = float3(1.55,.020,.012);
-            guide = float3(1.22,.014,.009) * lerp(1.,.77,smoothstep(.12,.218,etch.w));
-            rim = float3(.041,.006,.005);
+            // VX-16 1-6x24 SFP CQB-BDC: daylight-bright ruby dot/horseshoe/300-400m hold dots over crisp dark-etched BDC & windage posts.
+            centreLight = float3(1.68,.018,.010);
+            guide = float3(.026,.030,.036);
+            rim = float3(.011,.013,.015);
+        }
+        else if (family == 2)
+        {
+            // PX-20 2x24 CQB-BDC: blazing illuminated ruby horseshoe/dot/BDC dots over crisp dark-etched stadia.
+            centreLight = float3(1.65,.018,.010);
+            guide = float3(.028,.032,.038);
+            rim = float3(.012,.014,.016);
         }
         else if (family == 3)
         {
@@ -46,15 +54,12 @@ struct GlassInk
             centreLight = float3(.66,1.0,.84);
             guide = float3(.27,.40,.33);
         }
-        else if (family == 4)
+        else if (family == 4 || family == 9)
         {
-            centreLight = float3(1.00,.105,.046);
-            guide = float3(.49,.122,.068);
-        }
-        else if (family == 9)
-        {
-            centreLight = float3(.98,.51,.18);
-            guide = float3(.37,.26,.15);
+            // Authentic Soviet PSO-1M2 4x24: glowing warm amber-red chevrons & 1.7m rangefinder over crisp dark-etched mil scale.
+            centreLight = float3(1.55,.145,.025);
+            guide = float3(.024,.028,.032);
+            rim = float3(.010,.012,.014);
         }
         else // DW715
         {

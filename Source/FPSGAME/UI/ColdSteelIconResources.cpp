@@ -14,9 +14,14 @@
 #include "../Weapons/SniperSkeletonStock.h"
 #include "../Weapons/CommonHK416Parts.h"
 #include "../Weapons/ThermalScopeAssets.h"
+#include "../Weapons/EOTech552Assets.h"
+#include "../Weapons/LPVO1to6XAssets.h"
 #include "../Weapons/KVScopeAssets.h"
 #include "ColdSteelWeaponIcons.h"
 #include "../Weapons/Super90WeaponAssets.h"
+#include "../Weapons/Super90MW22Assets.h"
+#include "../Weapons/PrismScope2XAssets.h"
+#include "../Weapons/HolographicOpticAssets.h"
 #include "../Weapons/M870OpticAssets.h"
 #include "../Weapons/TubeShotgunAssets.h"
 #include "../Weapons/Super90SpeedloaderAssets.h"
@@ -195,7 +200,7 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
     }
     else
     {
-        if(D==TEXT("ue_super90")){Add(Super90WeaponAssets::MeshPath,true);Add(Super90WeaponAssets::AnimationPath(TEXT("idle")),true);}
+        if(D==TEXT("ue_super90")){Add(Super90MW22Assets::MeshPath,true);Add(Super90MW22Assets::AnimationPath(TEXT("idle")),true);}
         else if(D==M870WeaponAssets::Definition){Add(M870WeaponAssets::MeshPath,true);Add(M870WeaponAssets::AnimationPath(TEXT("idle")),true);}
         else if(D==TEXT("ue_svd")){Add(SVDWeaponAssets::MeshPath,true);Add(SVDWeaponAssets::AnimationPath(TEXT("idle")),true);}
         // The SVCh renders its icon from the same shared-Manny idle the SVD uses,
@@ -258,6 +263,17 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
         {
             const FString R2Path=ResonanceGrip::MeshPath(D,Parts.FindRef(TEXT("body")));
             if(!R2Path.IsEmpty())Add(R2Path,true);
+        }
+        if(Parts.FindRef(TEXT("optic"))==TEXT("prism_scope_2x"))
+        {
+            const FString PxPath=PrismScope2XAssets::MeshPath(D);
+            if(!PxPath.IsEmpty())Add(PxPath,true);
+        }
+        if(Parts.FindRef(TEXT("optic"))==TEXT("holographic"))
+        {
+            const bool bRedRidge=Parts.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id;
+            const FString HxPath=HolographicOpticAssets::MeshPath(D,bRedRidge);
+            if(!HxPath.IsEmpty())Add(HxPath,true);
         }
         if(D==ASH12Eclipse::Weapon)
         {
@@ -514,8 +530,8 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
             if(Part.Key==TEXT("optic")&&Key==KVScopeAssets::Id)
             {
                 Add(KVScopeAssets::MeshPath(D),true);Add(KVScopeAssets::SeatPath(D),true);
-                // Native installation first configures the host LPVO interface.
-                Key=TEXT("lpvo_1_6x");
+                // Native installation first configures the host LPVO (or 2x prism on RSH-12) interface.
+                Key=D==RSH12WeaponAssets::Definition?TEXT("prism_scope_2x"):TEXT("lpvo_1_6x");
             }
             if(D==TEXT("ue_saiga12k"))
             {
@@ -536,7 +552,7 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                 else if(Part.Key!=TEXT("magazine"))Add(Saiga12KAttachments::MeshPath(Key),true);
                 if(Part.Key==TEXT("optic")&&Saiga12KAttachments::SupportsOptic(Key))
                 {
-                    Add(Saiga12KAttachments::MeshPath(TEXT("OpticSeat_")+Key),true);
+                    if(Key!=TEXT("eoth_holographic"))Add(Saiga12KAttachments::MeshPath(TEXT("OpticSeat_")+Key),true);
                     if(Key==TEXT("lpvo_1_6x"))Add(Saiga12KAttachments::MeshPath(TEXT("lpvo_ring")),true);
                     if(Key==TEXT("thermal_scope"))Add(Saiga12KAttachments::MeshPath(TEXT("thermal_selector")),true);
                 }
@@ -663,12 +679,12 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
             if(D==TEXT("ue_m870") && Part.Key==TEXT("optic") && M870OpticAssets::Supports(Key))
             {
                 Add(M870OpticAssets::MeshPath(Key),true);
-                Add(M870OpticAssets::SeatPath(Key),true);
+                if(Key!=TEXT("thermal_scope") && Key!=TEXT("eoth_holographic") && Key!=TEXT("lpvo_1_6x"))Add(M870OpticAssets::SeatPath(Key),true);
                 if(Key==TEXT("lpvo_1_6x"))Add(M870OpticAssets::MeshPath(TEXT("lpvo_ring")),true);
                 if(Key==TEXT("thermal_scope"))Add(M870OpticAssets::MeshPath(TEXT("thermal_selector")),true);
                 continue;
             }
-            if(Part.Key==TEXT("optic")&&Key==TEXT("thermal_scope"))
+            if(Part.Key==TEXT("optic")&&Key==TEXT("thermal_scope")&&ThermalScopeAssets::SupportsWeapon(D))
             {
                 Add(ThermalScopeAssets::MeshPath(D),true);Add(ThermalScopeAssets::SelectorPath(D),true);
                 Key=CommonHK416Parts::OpticInterface(D);
@@ -693,11 +709,10 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
             if (D == RSH12WeaponAssets::Definition && Part.Key == TEXT("optic") && RSH12OpticAssets::Supports(Key))
             {
                 Add(RSH12OpticAssets::MeshPath(Key), true);
-                Add(RSH12OpticAssets::RailPath(Key), true);
-                if (Key == TEXT("lpvo_1_6x")) Add(RSH12OpticAssets::MeshPath(TEXT("lpvo_ring")), true);
+                if (RSH12OpticAssets::NeedsRail(Key)) Add(RSH12OpticAssets::RailPath(Key), true);
                 continue;
             }
-            if (Part.Key == TEXT("optic") && Key == CommonHK416Parts::Optic)
+            if (Part.Key == TEXT("optic") && Key == CommonHK416Parts::Optic && EOTech552Assets::SupportsWeapon(D))
             {
                 Add(CommonHK416Parts::MeshPath(D, Key), true);
                 // Native interface setup also needs its donor and any bridge.
@@ -753,9 +768,13 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                     Add(SVDAttachments::MeshPath(Key));
                 else if(Part.Key==TEXT("optic"))
                 {
-                    const FString Root=TEXT("/Game/Weapons/AttachmentFinish20260913/M4/Meshes/");
-                    const FString Name=Key==TEXT("lpvo_1_6x")?TEXT("SM_LPVO1to6X"):Key==TEXT("prism_scope_2x")?TEXT("SM_PrismScope2X"):Key==TEXT("panoramic_red_dot")?TEXT("SM_PanoramicRedDot"):TEXT("SM_M4_Holographic");
-                    Add(Root+Name);if(Key==TEXT("lpvo_1_6x"))Add(Root+TEXT("SM_LPVORing"));
+                    if(Key==TEXT("lpvo_1_6x")){Add(LPVO1to6XAssets::MeshPath(D),true);Add(LPVO1to6XAssets::RingPath(),true);}
+                    else
+                    {
+                        const FString Root=TEXT("/Game/Weapons/AttachmentFinish20260913/M4/Meshes/");
+                        const FString Name=Key==TEXT("prism_scope_2x")?TEXT("SM_PrismScope2X"):Key==TEXT("panoramic_red_dot")?TEXT("SM_PanoramicRedDot"):TEXT("SM_M4_Holographic");
+                        Add(Root+Name);
+                    }
                 }
                 else if(Part.Key==TEXT("muzzle"))
                 {
@@ -808,9 +827,13 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
             {
                 if(Part.Key==TEXT("optic"))
                 {
-                    const FString Root=D==TEXT("ue_akm")?TEXT("/Game/Weapons/AKMIntegration/SovietFab/OpticSteel/"):TEXT("/Game/Weapons/AttachmentFinish20260913/M4/Meshes/");
-                    const FString Name=Key==TEXT("lpvo_1_6x")?TEXT("SM_LPVO1to6X"):Key==TEXT("prism_scope_2x")?TEXT("SM_PrismScope2X"):Key==TEXT("panoramic_red_dot")?TEXT("SM_PanoramicRedDot"):D==TEXT("ue_akm")?TEXT("SM_AKM_optic"):TEXT("SM_M4_Holographic");
-                    Add(Root+Name);if(Key==TEXT("lpvo_1_6x"))Add(Root+TEXT("SM_LPVORing"));
+                    if(Key==TEXT("lpvo_1_6x")){Add(LPVO1to6XAssets::MeshPath(D),true);Add(LPVO1to6XAssets::RingPath(),true);}
+                    else
+                    {
+                        const FString Root=D==TEXT("ue_akm")?TEXT("/Game/Weapons/AKMIntegration/SovietFab/OpticSteel/"):TEXT("/Game/Weapons/AttachmentFinish20260913/M4/Meshes/");
+                        const FString Name=Key==TEXT("prism_scope_2x")?TEXT("SM_PrismScope2X"):Key==TEXT("panoramic_red_dot")?TEXT("SM_PanoramicRedDot"):D==TEXT("ue_akm")?TEXT("SM_AKM_optic"):TEXT("SM_M4_Holographic");
+                        Add(Root+Name);
+                    }
                     if(D==TEXT("ue_akm"))Add(TEXT("/Game/Weapons/AKMIntegration/SovietFab/Optics/SM_AKM_Mount_")+Key);
                 }
                 if(Part.Key==TEXT("underbarrel")||Part.Key==TEXT("muzzle"))

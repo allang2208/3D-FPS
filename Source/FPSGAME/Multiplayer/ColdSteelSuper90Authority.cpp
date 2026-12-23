@@ -6,6 +6,7 @@
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "../Weapons/FPSBallisticsComponent.h"
 #include "../Weapons/Super90WeaponAssets.h"
+#include "../Weapons/Super90MW22Assets.h"
 #include "../Weapons/M870MW19Assets.h"
 #include "../Weapons/TubeShotgunAssets.h"
 #include "../Weapons/Super90SpeedloaderAssets.h"
@@ -209,16 +210,16 @@ void AColdSteelPlayerState::ServerSuper90Reload_Implementation(uint32 Sequence,c
     else if(R.CycleOnly)Clip=Pawn->Super90LoaderEmpty.IsValidIndex(0)?Pawn->Super90LoaderEmpty[0].Get():nullptr;
     if(!Clip){SendSuper90Ammo(true);return;}
     const bool bM870=Pawn->IsM870Weapon();
-    const float SingleRef=bM870?M870MW19Assets::SingleReload:SingleReload;
-    const float FullRef=bM870?M870MW19Assets::FullReload:FullReload;
-    const float TailStart=bM870?M870MW19Assets::TailBegin:TailBegin;
+    const float SingleRef=bM870?M870MW19Assets::SingleReload:Super90MW22Assets::SingleReload;
+    const float FullRef=bM870?M870MW19Assets::FullReload:Super90MW22Assets::FullReload;
+    const float TailStart=bM870?M870MW19Assets::TailBegin:Super90MW22Assets::TailBeginFor(R.Empty);
     R.Length=Clip->GetPlayLength();
     R.Rate=R.Empty?FullRef/FMath::Max(.01f,Pawn->EmptyReloadDuration):SingleRef/FMath::Max(.01f,Pawn->ReloadDuration);
     if(R.Loader)R.Rate=R.Empty?Super90SpeedloaderAssets::EmptyPacedReferenceFor(bM870)/FMath::Max(.01f,Pawn->EmptyReloadDuration):
         Super90SpeedloaderAssets::NormalPacedReferenceFor(bM870)/FMath::Max(.01f,Pawn->ReloadDuration);
-    R.Tail=bM870?M870MW19Assets::TailForCount(R.Count):TailForCount(R.Count);
+    R.Tail=bM870?M870MW19Assets::TailForCount(R.Count):Super90MW22Assets::TailForCount(R.Count,R.Empty);
     R.Duration=(R.Tail+R.Length-TailStart)/R.Rate;
-    if(R.Loader||R.CycleOnly)R.Duration=(R.Length+(R.Loader&&R.Count>0&&!bM870?Super90LoaderPushTiming::ExtraDuration:0.f))/R.Rate;
+    if(R.Loader||R.CycleOnly)R.Duration=R.Length/R.Rate;
     R.Active=true;Super90Reload=R;SendSuper90Ammo();
 }
 
@@ -255,36 +256,39 @@ void AColdSteelPlayerState::TickSuper90Authority(float Delta)
     {FinishSuper90AuthorityReload();return;}
     using namespace Super90WeaponAssets;
     const bool bM870=Pawn->IsM870Weapon();
-    const float InsertAt=bM870?M870MW19Assets::Insert:Insert;
-    const float StepLen=bM870?M870MW19Assets::LoopStep:LoopStep;
-    const float TailStart=bM870?M870MW19Assets::TailBegin:TailBegin;
-    auto CalcTail=[bM870](int32 C){return bM870?M870MW19Assets::TailForCount(C):TailForCount(C);};
+    const float TailStart=bM870?M870MW19Assets::TailBegin:Super90MW22Assets::TailBeginFor(R.Empty);
+    auto CalcTail=[bM870,bEmpty=R.Empty](int32 C){return bM870?M870MW19Assets::TailForCount(C):Super90MW22Assets::TailForCount(C,bEmpty);};
+    auto ShellAt=[bM870,bEmpty=R.Empty](int32 Idx){return bM870?(M870MW19Assets::Insert+Idx*M870MW19Assets::LoopStep):Super90MW22Assets::ShellContact(Idx,bEmpty);};
     const float Time=float(GetWorld()->GetTimeSeconds()-R.Started)*R.Rate;
     if(R.StopRequested&&!R.Loader&&R.Count>0)
     {
         const int32 Stop=FMath::Clamp(R.Committed+(Time>CalcTail(R.Committed)+1.e-6f?1:0),1,R.Count);
         if(Stop<R.Count){R.Count=Stop;R.Tail=CalcTail(Stop);R.Duration=(R.Tail+R.Length-TailStart)/R.Rate;SendSuper90Ammo();}
     }
-    const float Source=R.Loader?((R.Count&&!bM870)?Super90LoaderPushTiming::SourceTime(Time):Time):
-        R.CycleOnly?Time:(bM870?M870MW19Assets::FeedClipTime(Time,R.Tail,R.Length):FeedClipTime(Time,R.Tail,R.Length));
+    const float Source=(R.Loader||R.CycleOnly)?Time
+        :(bM870?M870MW19Assets::FeedClipTime(Time,R.Tail,R.Length):Super90MW22Assets::FeedClipTime(Time,R.Tail,R.Length,R.Empty));
     const bool LoaderContact=R.Loader&&R.Count>0&&R.Committed==0&&Source+1.e-6f>=Super90SpeedloaderAssets::LastContact(R.Count,bM870);
-    while(R.Committed<R.Count&&(LoaderContact||(!R.Loader&&Time+1.e-6f>=InsertAt+R.Committed*StepLen)))
+    while(R.Committed<R.Count&&(LoaderContact||(!R.Loader&&Time+1.e-6f>=ShellAt(R.Committed))))
     {
         const auto Before=ShadowModel->Snapshot();
         const int32 Want=R.Loader?R.Count:1;
+        const int32 ShellNeedsCycle=(R.Empty && (R.Loader || bM870 || R.Committed==0)) ? 1 : 0;
         int32 Loaded=0;
         if(!R.Ammo.IsEmpty())
         {
-            if(ShadowModel->CommitAmmoSwitch(R.Weapon,R.Ammo,Pawn->MagazineCapacity,1,Want,R.Loader||R.Committed+1==R.Count))
+            if(ShadowModel->CommitAmmoSwitch(R.Weapon,R.Ammo,Pawn->MagazineCapacity,ShellNeedsCycle,Want,R.Loader||R.Committed+1==R.Count))
             {if(const auto* Current=ShadowModel->FindItem(R.Weapon))Loaded=Current->Magazine;R.Ammo.Reset();}
         }
-        else Loaded=ShadowModel->ConsumeAmmo(Want,R.Loader||R.Committed+1==R.Count,!R.Loader,R.Empty?1:0);
+        else Loaded=ShadowModel->ConsumeAmmo(Want,R.Loader||R.Committed+1==R.Count,!R.Loader,ShellNeedsCycle);
         if(Loaded<=0){FinishSuper90AuthorityReload();SendSuper90Ammo(true);return;}
         R.Committed+=Loaded;RecordSuper90PouchChange(Before,ShadowModel->Snapshot());SendSuper90Ammo();
         if(R.Loader)break;
     }
-    const float Ready=R.Loader?Super90SpeedloaderAssets::Release(R.Count,bM870):bM870?(R.CycleOnly?M870MW19Assets::CycleClosed:M870MW19Assets::ReloadClosed):(R.CycleOnly?CycleBoltReady:BoltRelease);
-    if(R.Empty&&Source+1.e-6f>=Ready)
+    const float Ready=R.Loader?Super90SpeedloaderAssets::Release(R.Count,bM870)
+        :bM870?(R.CycleOnly?M870MW19Assets::CycleClosed:M870MW19Assets::ReloadClosed)
+        :(R.CycleOnly?Super90MW22Assets::CycleClosed:Super90MW22Assets::EmptyBoltClosed);
+    const float ReadyClock=(!bM870 && !R.Loader && !R.CycleOnly) ? Time : Source;
+    if(R.Empty&&ReadyClock+1.e-6f>=Ready)
     {
         const auto* Current=ShadowModel->FindItem(R.Weapon);
         if(Current&&WeaponReloadStages::NeedsCycle(*Current))

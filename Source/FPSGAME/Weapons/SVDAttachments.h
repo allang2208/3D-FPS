@@ -2,6 +2,7 @@
 #include "SVDWeaponAssets.h"
 #include "MuzzleBrakeAssets.h"
 #include "SuppressorAssets.h"
+#include "LPVO1to6XAssets.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Rendering/SkeletalMeshRenderData.h"
@@ -12,6 +13,8 @@ inline constexpr const TCHAR* Root=TEXT("/Game/Weapons/SVDDragunov20260922/Acces
 inline constexpr const TCHAR* WetMaterialsPath=TEXT("/Game/Weapons/SVDDragunov20260922/Accessories20260923/DA_SVD_AttachmentWetMaterials");
 inline FString MeshPath(const FString& Key)
 {
+    if(Key==TEXT("lpvo_1_6x"))return LPVO1to6XAssets::MeshPath(TEXT("ue_svd"));
+    if(Key==TEXT("lpvo_ring"))return LPVO1to6XAssets::RingPath();
     if(MuzzleBrakeAssets::IsUpgradedKey(Key))return MuzzleBrakeAssets::MeshPathForFamily(TEXT("Rifle"),Key);
     if(SuppressorAssets::IsUpgradedKey(Key))return SuppressorAssets::MeshPathForFamily(TEXT("Rifle"),Key);
     if(Key==TEXT("ext_mag"))return TEXT("/Game/Weapons/SVDDragunov20260922/ExtendedMagazine20260927/SM_SVD_ext_mag");

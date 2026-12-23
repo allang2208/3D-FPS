@@ -34,7 +34,10 @@ void FSuper90SupportArmNode::Configure(const USkeletalMeshComponent& Mesh)
     USkeletalMesh* Asset=Mesh.GetSkeletalMeshAsset();
     if(CachedMesh.Get()==Asset)return;
     CachedMesh=Asset;
-    bEnabled=Asset && TubeShotgunAssets::MatchesMesh(Asset->GetPathName());
+    const FString Path=Asset?Asset->GetPathName():FString();
+    // Retired on 103-bone Manny shotguns (SK_M870_MW19_Manny & SK_Super90_MW19_Manny), which use FGripPoseLayer Manny mode.
+    bEnabled=Asset && TubeShotgunAssets::MatchesMesh(Path)
+        && Path!=M870MW19Assets::MeshPath && Path!=Super90MW22Assets::MeshPath;
 }
 
 void FSuper90SupportArmNode::CacheBones_AnyThread(const FAnimationCacheBonesContext& Context)

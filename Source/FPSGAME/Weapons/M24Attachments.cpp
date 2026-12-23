@@ -2,6 +2,9 @@
 #include "MuzzleBrakeAssets.h"
 #include "SuppressorAssets.h"
 #include "SniperSuppressorAssets.h"
+#include "ThermalScopeAssets.h"
+#include "EOTech552Assets.h"
+#include "LPVO1to6XAssets.h"
 #include "M24AttachmentCoordinates.h"
 #include "M24OpticCoordinates.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -42,6 +45,11 @@ FString MovingOpticPart(const FString& Key)
 {return Key==TEXT("lpvo_1_6x")?TEXT("lpvo_ring"):Key==TEXT("thermal_scope")?TEXT("thermal_selector"):FString();}
 FString MeshPath(const FString& Key)
 {
+    if(Key==TEXT("thermal_scope"))return ThermalScopeAssets::MeshPath(TEXT("ue_m24"));
+    if(Key==TEXT("thermal_selector"))return ThermalScopeAssets::SelectorPath(TEXT("ue_m24"));
+    if(Key==TEXT("eoth_holographic"))return EOTech552Assets::MeshPath(TEXT("ue_m24"));
+    if(Key==TEXT("lpvo_1_6x"))return LPVO1to6XAssets::MeshPath(TEXT("ue_m24"));
+    if(Key==TEXT("lpvo_ring"))return LPVO1to6XAssets::RingPath();
     if(MuzzleBrakeAssets::IsUpgradedKey(Key))return MuzzleBrakeAssets::MeshPathForFamily(TEXT("M24"),Key);
     if(SuppressorAssets::IsUpgradedKey(Key))return SuppressorAssets::MeshPathForFamily(TEXT("M24"),Key);
     if(Key==SniperSuppressorAssets::Zhiming)return SniperSuppressorAssets::ZhimingMesh;
@@ -136,6 +144,7 @@ UStaticMeshComponent* Configure(AActor* Owner,USkeletalMeshComponent* Host,
         Existing->SetupAttachment(Host,TEXT("WPN_root"));
         Existing->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Existing->SetCastShadow(false);Existing->bReceivesDecals=false;
+        Existing->SetVisibleInRayTracing(false);Existing->SetAffectDistanceFieldLighting(false);Existing->SetAffectDynamicIndirectLighting(false);
         Existing->SetVisibility(Host->IsVisible());
         Existing->SetHiddenInGame(Host->bHiddenInGame);
         Existing->RegisterComponent();
@@ -147,7 +156,11 @@ UStaticMeshComponent* Configure(AActor* Owner,USkeletalMeshComponent* Host,
     // Native M24 assemblies are already baked into the source -Y-forward frame.
     FTransform Mounted=Mount(Host);
     if(IsSharedOptic(Key))Mounted=M24OpticCoordinates::InSource(Key)*Mounted;
-    else if(Key==SniperSuppressorAssets::Zhiming||MuzzleBrakeAssets::IsUpgradedKey(Key)||SuppressorAssets::IsUpgradedKey(Key))
+    else if(Key==SniperSuppressorAssets::Zhiming)
+        // Recess 9.2 mm over M24's 15.76 mm Ø30.51 mm factory muzzle boss (combined with ZM-762S's -7.0 mm rear sleeve = -16.2 mm)
+        // so the tapered collar encloses the boss cleanly and seats flush onto M24's Ø26.94 mm heavy barrel.
+        Mounted=FTransform(FRotator(0,-90,0),M24AttachmentCoordinates::BareMuzzle+FVector(0.f,0.92f,0.f))*Mounted;
+    else if(MuzzleBrakeAssets::IsUpgradedKey(Key)||SuppressorAssets::IsUpgradedKey(Key))
         Mounted=FTransform(FRotator(0,-90,0),M24AttachmentCoordinates::BareMuzzle)*Mounted;
     const FTransform Relative=Magazine?(Mounted*Reference(Host,TEXT("WPN_root"))).GetRelativeTransform(Reference(Host,TEXT("WPN_Magazine"))):Mounted;
     Existing->SetStaticMesh(Asset);Existing->SetRelativeTransform(Relative);

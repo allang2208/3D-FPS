@@ -280,17 +280,17 @@ class Builder:
         self._bool(sbolt, self._cyl('__sb_h', Y, -10.5, -11.0, 1.85, -16.6, -14.8, 6))
         self.reg(sbolt, 'VGR_StbdBolt', S, MAT_STEEL_HW, bevel=0.06, segs=2, low_bevel=False)
 
-        # B) Octagonal Turret Neck & Ordnance Bronze Collar Ring
+        # B) Octagonal Turret Neck & Ordnance Bronze Collar Ring (closed manifold solids for Exact Boolean!)
         oct8 = circle_pts(0, 0, 11.20, 8, pi / 8.0)
         oct16 = []
         for i in range(8):
             a, b = oct8[i], oct8[(i + 1) % 8]
             oct16.extend([a, ((a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5)])
         neck = self._sweep('VGR_NeckTurret', Z, [
-            (-15.2, circle_pts(0, 0, 11.30, 16, pi / 8.0)),
-            (-17.5, oct16), (-26.8, oct16),
             (-28.0, circle_pts(0, 0, 11.15, 16, pi / 8.0)),
-        ], cap_ends=False)
+            (-26.8, oct16), (-17.5, oct16),
+            (-15.2, circle_pts(0, 0, 11.30, 16, pi / 8.0)),
+        ], cap_ends=True)
         for k in range(4):
             a = k * tau / 4.0 + pi / 4.0
             self._bool(neck, self._cyl(f'__vnf_{k}', Z, 11.9 * cos(a), 11.9 * sin(a), 1.65, -26.2, -18.0, 12 if H else 8))
@@ -298,11 +298,11 @@ class Builder:
 
         n_br = 36 if H else 24
         b_ring = self._sweep('VGR_BronzeCollar', Z, [
-            (-27.8, circle_pts(0, 0, 11.15, n_br)),
-            (-28.6, circle_pts(0, 0, 11.55, n_br)),
-            (-32.8, circle_pts(0, 0, 11.75, n_br)),
             (-33.6, circle_pts(0, 0, 11.35, n_br)),
-        ], cap_ends=False)
+            (-32.8, circle_pts(0, 0, 11.75, n_br)),
+            (-28.6, circle_pts(0, 0, 11.55, n_br)),
+            (-27.8, circle_pts(0, 0, 11.15, n_br)),
+        ], cap_ends=True)
         if H:
             for k in range(12):
                 a = k * tau / 12.0
@@ -310,8 +310,8 @@ class Builder:
         self.reg(b_ring, 'VGR_BronzeCollar', S, MAT_BRONZE, cyl=[Z, 0.0, 0.0], bevel=0.06, segs=2, low_bevel=False)
 
         # C) Inner Core, Front/Rear Billet Guard Spines, 3D Waffle Rubber Sleeve (Baked!), 4 Ordnance Rings
-        core_zs = [-33.0, -40.0, -52.0, -66.0, -80.0, -90.5]
-        core = self._sweep('VGR_AlumCore', Z, [(z, circle_pts(0, 0, r_vg(z) - 0.65, 32 if H else 20)) for z in core_zs], cap_ends=False)
+        core_zs = [-90.5, -80.0, -66.0, -52.0, -40.0, -33.0]
+        core = self._sweep('VGR_AlumCore', Z, [(z, circle_pts(0, 0, r_vg(z) - 0.65, 32 if H else 20)) for z in core_zs], cap_ends=True)
         self.reg(core, 'VGR_AlumCore', S, MAT_ALUM_PARK, cyl=[Z, 0.0, 0.0], bevel=0.05, segs=1, low_bevel=False)
 
         for sx, tag, mat_use in ((1, 'Front', MAT_ALUM_GUNM), (-1, 'Rear', MAT_ALUM_PARK)):
@@ -357,7 +357,7 @@ class Builder:
             self.reg(waffle, 'VGR_WafflePolymer', S, MAT_POLY_PEAK, cyl=[Z, 0.0, 0.0], bevel=-1.0, flat=True)
         else:
             w_st = [(z, circle_pts(0, 0, r_vg(z) - 0.22, 32)) for z in np.linspace(z0, z1, 7)]
-            waffle = self._sweep('VGR_WafflePolymer', Z, w_st, cap_ends=False)
+            waffle = self._sweep('VGR_WafflePolymer', Z, w_st, cap_ends=True)
             self.reg(waffle, 'VGR_WafflePolymer', S, MAT_POLY_PEAK, cyl=[Z, 0.0, 0.0], bevel=0.0, segs=1, low_bevel=False)
 
         rpts = [(-88.0, r_vg(-88.0) - 0.68)]
@@ -366,7 +366,7 @@ class Builder:
             rm = r_vg(za + 2.0) - 0.18
             rpts.extend([(za, rm - 0.85), (za + 0.55, rm), (za + 3.25, rm), (za + 3.80, rm - 0.85)])
         rpts.append((-66.0, r_vg(-66.0) - 0.68))
-        rings = self._sweep('VGR_LowerRings', Z, [(z, circle_pts(0, 0, r, n_cyl)) for z, r in rpts], cap_ends=False)
+        rings = self._sweep('VGR_LowerRings', Z, [(z, circle_pts(0, 0, r, n_cyl)) for z, r in rpts], cap_ends=True)
         for sy in (-1, 1):
             self._bool(rings, self._slab(f'__vrf_{sy}', Y, 0.0, -76.8, 5.2, 23.0, 0.8 if H else 0.0, sy * 12.3, sy * 16.0))
         self.reg(rings, 'VGR_LowerRings', S, MAT_DLC_DARK, cyl=[Z, 0.0, 0.0], bevel=0.07, segs=2, low_bevel=False)
@@ -390,7 +390,7 @@ class Builder:
             (-94.3, circle_pts(0, 0, 9.7, n_sml)),
             (-93.8, circle_pts(0, 0, 10.45, n_sml)),
             (-93.3, circle_pts(0, 0, 9.7, n_sml)),
-        ], cap_ends=False)
+        ], cap_ends=True)
         self.reg(oring, 'VGR_ORing', S, MAT_ORING, cyl=[Z, 0.0, 0.0], bevel=0.0, segs=1, low_bevel=False)
 
         nf = 24

@@ -22,8 +22,7 @@ FTransform Super90OpticAssets::OpticMount(const USkeletalMeshComponent* Host,con
     // adapter. The original holographic foot is 0.03195 cm below its origin.
     FVector Offset=FVector::ZeroVector;
     if(Variant==TEXT("holographic"))Offset=FVector(2.260f,0,.03195f);
-    else if(Variant==TEXT("lpvo_1_6x"))Offset.X=1.4f;
-    else if(Variant==TEXT("eoth_holographic"))Offset.X=-2.6f;
+    else if(Variant==TEXT("eoth_holographic"))Offset.X=-2.284f;
     return FTransform(Offset)*RailMount(Host);
 }
 void Super90OpticAssets::FactorySights(USkeletalMeshComponent* Host,bool Visible)
@@ -66,6 +65,7 @@ void AFPSGAMECharacter::SetSuper90Optic(const FString& Variant)
         if(!Part)Part=NewObject<UStaticMeshComponent>(this);
         Part->EmptyOverrideMaterials();Part->SetStaticMesh(PartMesh);
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetCastShadow(false);Part->bReceivesDecals=false;
+        Part->SetVisibleInRayTracing(false);Part->SetAffectDistanceFieldLighting(false);Part->SetAffectDynamicIndirectLighting(false);
         Part->SetOnlyOwnerSee(AKMViewmodel->bOnlyOwnerSee);Part->SetFirstPersonPrimitiveType(AKMViewmodel->FirstPersonPrimitiveType);
         if(!Part->IsRegistered()){Part->SetupAttachment(Parent,Socket);Part->RegisterComponent();}
         else Part->AttachToComponent(Parent,FAttachmentTransformRules::KeepRelativeTransform,Socket);

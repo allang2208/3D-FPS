@@ -233,7 +233,9 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
         MuzzleAttachment->SetFirstPersonPrimitiveType(AKMViewmodel->FirstPersonPrimitiveType);
         const bool bSVCH=SVCHWeaponAssets::Matches(AKMViewmodel);
         const FVector Forward=FVector::RightVector;
-        const FVector Up=bSVCH?SVCHWeaponAssets::SightUp:FVector::UpVector;
+        // Both SK_SVD_ModularStock and SK_SVCH_RealFoldingSights share the same 5.00° rolled WPN_root;
+        // SVCHWeaponAssets::SightUp zeroes that roll so ZM-762S's side relief plaques sit 0.00° upright on both rifles.
+        const FVector Up=(bSVCH||Zhiming)?SVCHWeaponAssets::SightUp:FVector::UpVector;
         // SVD replaces its separate factory muzzle. SVCH's integrated tip is
         // retained inside the exterior collar; neither gun/arm mesh is changed.
         const FVector Seat=bSVCH?SVCHWeaponAssets::MuzzlePoint-Forward*(Zhiming?0.f:.012f):SVDAttachments::MuzzleMount;
@@ -241,7 +243,7 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
         MuzzleAttachment->SetVisibility(true);
         SVDAttachments::FactorySections(AKMViewmodel,TEXT("FactoryMuzzle"),false);
         MuzzleLocalAxis=FVector::ForwardVector;
-        MuzzleLocalTip=Zhiming?FVector::ZeroVector:FVector(SniperSuppressorAssets::TipCM,0,0);
+        MuzzleLocalTip=FVector(Zhiming?SniperSuppressorAssets::ZhimingTipCM:SniperSuppressorAssets::TipCM,0,0);
         if(const auto* Tip=Part->FindSocket(TEXT("Muzzle")))MuzzleLocalTip=Tip->RelativeLocation;
         MuzzleVariant=Variant;
         return;

@@ -3,6 +3,7 @@
 #include "M16DirectFit.h"
 #include "MuzzleBrakeAssets.h"
 #include "SuppressorAssets.h"
+#include "LPVO1to6XAssets.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -14,6 +15,8 @@ namespace M16Attachments
 {
 inline FString MeshPath(const FString& Key)
 {
+    if(Key==TEXT("lpvo_1_6x"))return LPVO1to6XAssets::MeshPath(TEXT("ue_m16a2"));
+    if(Key==TEXT("lpvo_ring"))return LPVO1to6XAssets::RingPath();
     if(MuzzleBrakeAssets::IsUpgradedKey(Key))return MuzzleBrakeAssets::MeshPathForFamily(TEXT("Rifle"),Key);
     if(SuppressorAssets::IsUpgradedKey(Key))return SuppressorAssets::MeshPathForFamily(TEXT("Rifle"),Key);
     return FString::Printf(TEXT("/Game/Weapons/M16A2/UniversalAttachments20260920/Meshes/SM_M16_%s.SM_M16_%s"),*Key,*Key);

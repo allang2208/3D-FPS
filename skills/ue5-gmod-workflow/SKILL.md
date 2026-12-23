@@ -89,6 +89,8 @@ python Tools/GModMotion/study.py --gma "E:/SteamLibrary/steamapps/workshop/conte
 
 **三弓 Apex Bocek R6 重定向、93 骨 Manny 跨弓复用与 1× 动态机械环瞄基线（2026-12-23）**　涵盖 GMA `2813902415` Bocek R6 重定向至边境复合弓并跨复用至猎手/高地长弓（81 条 60 Hz 动作）、无箭袋检视/无拉栓首持 $C^2$ 裁接、PCHIP 裁去 20% 拉弓死区并与专服 `draw_curve` 对齐、`V11d` 锁肩纯铰链快近、常量平移 9 轨动态 ADS 与原生 `grasp_native.json` 替代 V9 握拳 SDF 精修，见 [三弓 Apex Bocek R6 重定向、93 骨 Manny 抓握精修与 1× 动态原厂环瞄契约](../ue5-weapon-workflow/references/bow-apex-bocek-retarget-and-factory-sights.md)。
 
+**M870 方案 B 单手冲刺与 Super90 MW22 Expedite 12 整臂移植基线（2026-12-23）**　涵盖 M870 与 Super90（103 骨 `M4` Manny 换臂 + 48 kHz 现代机械 Foley）统一单手高位战术冲刺（`FGripPoseLayer` $C^2$ 离握摆臂 + 零裸护木直回当前前握把）、MatchSaverZ 侧挂红弹空仓拨弹交接、`f=74` 物理快装空管 `SM_M870_Speedloader_Dropped` 客户端抛落及全枪统一阻手器右拇指握姿，见 [瞄具直锁导轨、止鸣消音器与霰弹枪方案 B 升级工程契约](../ue5-weapon-workflow/references/optics-zhiming-and-shotgun-upgrade-contracts.md)。
+
 [DE-50X R7 正式动作选择](../../Tools/DE50X_Set_R7_20261217/README.md) 使用首次装备、动态待机、普通检视和沿用的 R6 标准换弹。以下 R5 系列仅供历史回溯。
 
 [DE-50X 单动作适配 R5.2](../../Tools/DE50XHero_R52_20261217/README.md) 示范如何在同一个输入位上比较双手移动、镜头转动的速度峰值和各阶段活动量。源腕骨与目标手部权重中心口径不同，分别记录，不能用峰值时间接近推断整条动画一致。用户指定只打磨一个分支时，保留其他分支原样。

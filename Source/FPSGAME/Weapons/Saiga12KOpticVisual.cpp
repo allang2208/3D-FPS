@@ -16,17 +16,19 @@ void AFPSGAMECharacter::SetSaiga12KOptic(const FString& Variant)
     if(!AKMViewmodel || !AKMViewmodel->GetSkeletalMeshAsset())return;
     const bool IsLPVO=Variant==TEXT("lpvo_1_6x");
     const bool IsThermal=Variant==TEXT("thermal_scope");
+    const bool NeedsSeat=Variant!=TEXT("eoth_holographic");
     const bool NeedsRing=IsLPVO||IsThermal;
-    if(bHolographicOptic && OpticVariant==Variant && HolographicOptic && AKMOpticBridge && (!NeedsRing||LPVORing))
+    if(bHolographicOptic && OpticVariant==Variant && HolographicOptic && (!NeedsSeat||AKMOpticBridge) && (!NeedsRing||LPVORing))
     {
-        HolographicOptic->SetVisibility(true);AKMOpticBridge->SetVisibility(true);
+        HolographicOptic->SetVisibility(true);
+        if(AKMOpticBridge)AKMOpticBridge->SetVisibility(NeedsSeat);
         if(LPVORing)LPVORing->SetVisibility(NeedsRing);
         return;
     }
     auto* Body=LoadObject<UStaticMesh>(nullptr,*Saiga12KAttachments::MeshPath(Variant));
-    auto* Seat=LoadObject<UStaticMesh>(nullptr,*Saiga12KAttachments::MeshPath(TEXT("OpticSeat_")+Variant));
+    auto* Seat=NeedsSeat?LoadObject<UStaticMesh>(nullptr,*Saiga12KAttachments::MeshPath(TEXT("OpticSeat_")+Variant)):nullptr;
     auto* Ring=NeedsRing?LoadObject<UStaticMesh>(nullptr,*Saiga12KAttachments::MeshPath(IsThermal?TEXT("thermal_selector"):TEXT("lpvo_ring"))):nullptr;
-    if(!Body || !Seat || (NeedsRing&&!Ring))
+    if(!Body || (NeedsSeat&&!Seat) || (NeedsRing&&!Ring))
     { UE_LOG(LogTemp,Error,TEXT("Saiga12K missing fitted optic assembly %s"),*Variant);return; }
     auto Configure=[&](TObjectPtr<UStaticMeshComponent>& Part,UStaticMesh* PartMesh,USceneComponent* Parent,FName Socket,const FTransform& Local)
     {
@@ -40,7 +42,8 @@ void AFPSGAMECharacter::SetSaiga12KOptic(const FString& Variant)
         Part->SetRelativeTransform(Local);Part->SetVisibility(true);
     };
     HolographicMount=Saiga12KAttachments::OpticMount(Variant);
-    Configure(AKMOpticBridge,Seat,AKMViewmodel,TEXT("WPN_root"),Saiga12KAttachments::RailMount());
+    if(NeedsSeat)Configure(AKMOpticBridge,Seat,AKMViewmodel,TEXT("WPN_root"),Saiga12KAttachments::RailMount());
+    else Remove(AKMOpticBridge);
     Configure(HolographicOptic,Body,AKMViewmodel,TEXT("WPN_root"),HolographicMount);
     if(OpticVariant!=Variant)
     {

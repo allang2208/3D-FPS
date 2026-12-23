@@ -96,7 +96,33 @@ def check_winding(ob):
     f = np.empty(np_ * 3, dtype='i'); me.polygons.foreach_get('vertices', f); f = f.reshape(-1, 3)
     n = np.empty(np_ * 9, dtype='f'); me.corner_normals.foreach_get('vector', n); n = n.reshape(-1, 3, 3)
     gn = np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]])
-    return float((np.sum(gn * n.mean(axis=1), axis=1) > 0).mean())
+    al = float((np.sum(gn * n.mean(axis=1), axis=1) > 0).mean())
+    # Also verify NO connected shell has inverted outward normals (e.g. open-cylinder Exact Boolean flip)!
+    bm = bmesh.new(); bm.from_mesh(me)
+    bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
+    vis = set()
+    for v in bm.verts:
+        if v.index in vis: continue
+        st = [v]; comp = []; vis.add(v.index)
+        while st:
+            cur = st.pop(); comp.append(cur)
+            for e in cur.link_edges:
+                nb = e.other_vert(cur)
+                if nb.index not in vis: vis.add(nb.index); st.append(nb)
+        if len(comp) < 20: continue
+        cset = {x.index for x in comp}
+        xs = [x.co.x for x in comp]; ys = [x.co.y for x in comp]; zs = [x.co.z for x in comp]
+        cx, cy, cz = sum(xs)/len(xs), sum(ys)/len(ys), sum(zs)/len(zs)
+        out_n = 0; tot_f = 0
+        for fc in bm.faces:
+            if fc.verts[0].index in cset:
+                tot_f += 1; c = fc.calc_center_median()
+                if (c.x-cx)*fc.normal.x + (c.y-cy)*fc.normal.y + (c.z-cz)*fc.normal.z > 0: out_n += 1
+        if out_n / max(1, tot_f) < 0.45:
+            bm.free()
+            raise RuntimeError(f'Inside-out shell on {ob.name}: verts={len(comp)} Z=[{min(zs):.1f},{max(zs):.1f}] out={out_n}/{tot_f}')
+    bm.free()
+    return al
 
 def export_ue_fbx(ob, mesh_name, mat, fbx_path, main_sc):
     me = ob.data; me.update()

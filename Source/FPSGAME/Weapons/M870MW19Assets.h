@@ -6,6 +6,9 @@ namespace M870MW19Assets
 {
     inline constexpr const TCHAR* Root = TEXT("/Game/Weapons/M870_MW19_20261222");
     inline constexpr const TCHAR* MeshPath = TEXT("/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny.SK_M870_MW19_Manny");
+    inline constexpr const TCHAR* SpeedloaderPropsPath    = TEXT("/Game/Weapons/M870_MW19_20261222/Speedloader/SK_M870_Speedloader_Hero.SK_M870_Speedloader_Hero");
+    inline constexpr const TCHAR* SpeedloaderGuidePath    = TEXT("/Game/Weapons/M870_MW19_20261222/Speedloader/SM_M870_LoaderGuide_Hero.SM_M870_LoaderGuide_Hero");
+    inline constexpr const TCHAR* SpeedloaderDropMeshPath = TEXT("/Game/Weapons/M870_MW19_20261222/Speedloader/SM_M870_Speedloader_Dropped.SM_M870_Speedloader_Dropped");
 
     inline bool SupportsDefinition(const FString& Definition)
     {
@@ -75,32 +78,33 @@ namespace M870MW19Assets
     }
 
     // -------------------------------------------------------------------------
-    // 3. Tubular Speedloader R5 (Crisp R27-Fused 60 Hz monotone accelerating drive)
+    // 3. Tubular Speedloader R6 (COD MW19 Kinetic Punch + Hero 4K PBR Physical Drop)
     //    loader_normal (108f = 1.8000s), loader_empty (131f = 2.1833s).
-    //    Deliberate 8f coaxial align/preload (0.717->0.850s) -> 15f monotone-accelerating
-    //    drive (0.850->1.100s) -> hard steel bottom-out CLUNK -> brisk unseat/toss.
-    //    Tube/plunger appear & disappear 100% below camera bottom edge (0.233..1.533s).
+    //    Aggressive snap-cant overshoot -> oblique seek & snap-dock recoil (f=43) ->
+    //    5f palm-brace preload -> explosive 15f ram (f=48..63) -> 3f hard-steel CLUNK
+    //    hit-stop -> coaxial unseat -> decisive wrist-flick physical drop at exact f=74!
     // -------------------------------------------------------------------------
     inline constexpr float LoaderNormalReference   = 108.f / 60.f;  // 1.800000s
     inline constexpr float LoaderEmptyReference    = 131.f / 60.f;  // 2.183333s
     inline constexpr float LoaderPropsVisibleBegin = 14.f / 60.f;   // 0.233333s
-    inline constexpr float LoaderPropsVisibleEnd   = 92.f / 60.f;   // 1.533333s
+    inline constexpr float LoaderDropRelease       = 74.f / 60.f;   // 1.233333s Handover to SM_M870_Speedloader_Dropped
+    inline constexpr float LoaderPropsVisibleEnd   = LoaderDropRelease;
     inline constexpr float LoaderDrawCue           = 16.f / 60.f;   // 0.266667s
     inline constexpr float LoaderDock              = 43.f / 60.f;   // 0.716667s
-    inline constexpr float LoaderDockCue           = 41.f / 60.f;   // 0.683333s
-    inline constexpr float LoaderDriveCue          = 51.f / 60.f;   // 0.850000s
-    inline constexpr float LoaderSeatCue           = 65.f / 60.f;   // 1.083333s
-    inline constexpr float LoaderLastContact       = 66.f / 60.f;   // 1.100000s Atomic 7-shell commit at bottom-out CLUNK
-    inline constexpr float LoaderDetachCue         = 70.f / 60.f;   // 1.166667s
+    inline constexpr float LoaderDockCue           = 42.f / 60.f;   // 0.700000s
+    inline constexpr float LoaderDriveCue          = 48.f / 60.f;   // 0.800000s
+    inline constexpr float LoaderSeatCue           = 62.f / 60.f;   // 1.033333s
+    inline constexpr float LoaderLastContact       = 63.f / 60.f;   // 1.050000s Atomic 7-shell commit at 3f hard-steel CLUNK
+    inline constexpr float LoaderDetachCue         = 66.f / 60.f;   // 1.100000s
     inline constexpr float LoaderTurnoverCue       = 76.f / 60.f;   // 1.266667s
-    inline constexpr float LoaderTacShoulderCue    = 1.506667f;
+    inline constexpr float LoaderTacShoulderCue    = 1.466667f;
     inline constexpr float LoaderEmptyPullCue      = 1.483333f;
     inline constexpr float LoaderEmptyEject        = 1.583333f;
     inline constexpr float LoaderEmptyPushCue      = 1.716667f;
     inline constexpr float LoaderEmptyClosed       = 1.716667f;
     inline constexpr float LoaderEmptyEndCue       = 1.766667f;
     inline constexpr float LoaderContacts[] = {
-        0.8635f, 0.9286f, 0.9735f, 1.0091f, 1.0391f, 1.0655f, 1.0989f
+        0.8569f, 0.9069f, 0.9436f, 0.9746f, 1.0020f, 1.0269f, 1.0500f
     };
 
     inline float LoaderFirstContact(int32 Count)

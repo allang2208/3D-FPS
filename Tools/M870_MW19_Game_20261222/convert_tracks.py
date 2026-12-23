@@ -685,9 +685,10 @@ def build_foregrip_ref_clip(grip_fam, idle_L_ue0, skel_info):
     return L_pair, pack_local_mat4(L_pair, f"grip_{grip_fam}")
 
 
-def simulate_grip_pose_layer_manny(L_clip, L_base0, L_fam0, skel_info):
+def simulate_grip_pose_layer_manny(L_clip, L_base0, L_fam0, skel_info, approach_mode="MW19Action"):
     """Exact bit-for-bit Python mirror of GripPoseLayer.cpp (Manny mode: bV7ForearmTwist == false,
-    AnchorBoneName = WPN_bolt, PronationShare = {1/3, 2/3}, CreaseRoll = 20 deg, ForearmCap = 110 deg)."""
+    AnchorBoneName = WPN_bolt, PronationShare = {1/3, 2/3}, CreaseRoll = 20 deg, ForearmCap = 110 deg,
+    plus two-handed high-carry tactical sprint pitch-ramped swivel/girdle & reach-safe shoulder)."""
     names, idx, parents, L_ref, G_ref = skel_info
     bc = idx["clavicle_l"]; bu = idx["upperarm_l"]; bu1 = idx["upperarm_twist_01_l"]; bu2 = idx["upperarm_twist_02_l"]
     bl = idx["lowerarm_l"]; bl2 = idx["lowerarm_twist_02_l"]; bl1 = idx["lowerarm_twist_01_l"]; bh = idx["hand_l"]
@@ -733,6 +734,7 @@ def simulate_grip_pose_layer_manny(L_clip, L_base0, L_fam0, skel_info):
 
     BaseGripR = bg_R.T @ bh_R; BaseGripP = bg_R.T @ (bh_p - bg_p)
     FamGripR = fg_R.T @ fh_R; FamGripP = fg_R.T @ (fh_p - fg_p)
+    GunLocalFwd = bg_R.T @ np.array([0.0, -1.0, 0.0], dtype="d")
     GripOffR = BaseGripR.T @ FamGripR
     GripOffPGun = FamGripP - BaseGripP
     ClavDelta = fc_R @ bc_R.T
@@ -749,22 +751,75 @@ def simulate_grip_pose_layer_manny(L_clip, L_base0, L_fam0, skel_info):
         G = G_seq[t].copy()
         gp, gR = g_unit(G, ba); hp, hR = g_unit(G, bh); cp, cR = g_unit(G, bc)
         up, _ = g_unit(G, bu); lp, _ = g_unit(G, bl)
-        # Weight gate (exact GripPoseLayer.cpp WeightDistanceCm(3.5,5.5), WeightAngleDeg(32,48))
         h_in_g = gR.T @ (hp - gp)
         dist = float(np.linalg.norm(h_in_g - BaseGripP))
         ang_d = math.degrees(np.linalg.norm(Rotation.from_matrix((gR.T @ hR).T @ BaseGripR).as_rotvec()))
-        w = (1.0 - float(smoothstep(3.5, 5.5, dist))) * (1.0 - float(smoothstep(32.0, 48.0, ang_d)))
+        if approach_mode == "MW19Sprint":
+            w = 1.0 - float(smoothstep(4.5, 26.0, dist))
+        else:
+            w = (1.0 - float(smoothstep(3.5, 6.8, dist))) * (1.0 - float(smoothstep(28.0, 48.0, ang_d)))
         if w < 1e-4:
             continue
-        # Clavicle delta + hand goal
-        cR_new = slerp_R(np.eye(3), ClavDelta, w) @ cR
-        cp_new = cp + ClavShift * w
+        swivel_alpha = 0.0
+        girdle_fade = 0.0
+        if approach_mode == "MW19Sprint":
+            gun_fwd_now = gR @ GunLocalFwd
+            pitch_deg = math.degrees(math.asin(max(-1.0, min(1.0, float(gun_fwd_now[2])))))
+            swivel_alpha = float(smoothstep(6.0, 26.0, pitch_deg))
+            girdle_fade = float(smoothstep(6.0, 48.0, pitch_deg))
+        girdle_w = w * (1.0 - girdle_fade)
+        cR_new = slerp_R(np.eye(3), ClavDelta, girdle_w) @ cR
+        cp_new = cp + ClavShift * girdle_w
         dC = cR_new @ cR.T
         A_new = cp_new + dC @ (up - cp)
         E_car = cp_new + dC @ (lp - cp)
         GoalR = gR @ (gR.T @ hR @ slerp_R(np.eye(3), GripOffR, w))
         GoalP = gp + gR @ (h_in_g + GripOffPGun * w)
-        E_new, H_new = elbow_at(A_new, GoalP, SwivelShift * w, E_car - A_new)
+        max_safe = (L1 + L2) * 0.955
+        d_raw = float(np.linalg.norm(GoalP - A_new))
+        if d_raw > max_safe:
+            a_cand = A_new + (GoalP - A_new) * (1.0 - max_safe / d_raw)
+            z_ceil = -TAN_V * max(0.0, -a_cand[1]) - 11.5
+            if a_cand[2] > z_ceil:
+                a_cand[2] = z_ceil
+                dv = GoalP - a_cand; dv_n = float(np.linalg.norm(dv))
+                if dv_n > max_safe and dv_n > 1e-6:
+                    a_cand = GoalP - dv * (max_safe / dv_n)
+                    a_cand[2] = min(a_cand[2], z_ceil)
+            sh_shift = a_cand - A_new
+            cp_new = cp_new + sh_shift; A_new = A_new + sh_shift; E_car = E_car + sh_shift
+        if swivel_alpha <= 1e-6:
+            E_new, H_new = elbow_at(A_new, GoalP, SwivelShift * w, E_car - A_new)
+        else:
+            d_g = float(np.linalg.norm(GoalP - A_new))
+            reach = max(abs(L1 - L2) + 1e-3, min(L1 + L2 - 1e-3, d_g))
+            ax = (GoalP - A_new) / max(d_g, 1e-9)
+            along = (L1 * L1 - L2 * L2 + reach * reach) / (2.0 * reach)
+            rad = math.sqrt(max(L1 * L1 - along * along, 0.0))
+            side_b = (E_car - A_new) - ax * float(np.dot(E_car - A_new, ax))
+            side_b /= max(float(np.linalg.norm(side_b)), 1e-9)
+            dir_leg = Rotation.from_rotvec(ax * (SwivelShift * w)).as_matrix() @ side_b
+            down_v = np.array([-0.12, 0.0, -1.0], dtype="d"); down_v /= np.linalg.norm(down_v)
+            d_perp = down_v - ax * float(np.dot(down_v, ax))
+            d_u = d_perp / np.linalg.norm(d_perp) if np.linalg.norm(d_perp) > 1e-6 else side_b
+            want_w = -(GoalR @ pn_loc)
+            w_perp = want_w - ax * float(np.dot(want_w, ax))
+            dir_anat = d_u
+            if np.linalg.norm(w_perp) > 1e-4:
+                w_u = w_perp / np.linalg.norm(w_perp)
+                ang_d_w = math.atan2(float(np.dot(ax, np.cross(d_u, w_u))), float(np.dot(d_u, w_u)))
+                max_a = math.radians(28.0)
+                dir_anat = Rotation.from_rotvec(ax * (max_a * math.tanh(ang_d_w / max_a))).as_matrix() @ d_u
+            d_psi = math.atan2(float(np.dot(ax, np.cross(dir_leg, dir_anat))), float(np.dot(dir_leg, dir_anat)))
+            dir_fin = Rotation.from_rotvec(ax * (d_psi * swivel_alpha)).as_matrix() @ dir_leg
+            ang_chk = math.atan2(float(np.dot(ax, np.cross(d_u, dir_fin))), float(np.dot(d_u, dir_fin)))
+            lim_g = math.radians(74.0)
+            if abs(ang_chk) > lim_g:
+                g_ang = math.copysign(lim_g, ang_chk)
+                ang_bl = ang_chk + (g_ang - ang_chk) * float(smoothstep(0.0, 0.45, swivel_alpha))
+                dir_fin = Rotation.from_rotvec(ax * ang_bl).as_matrix() @ d_u
+            E_new = A_new + ax * along + dir_fin * rad
+            H_new = A_new + ax * reach
 
         U = E_new - A_new; F = H_new - E_new; Fa = F / max(np.linalg.norm(F), 1e-9)
         bend_deg = math.degrees(math.atan2(float(np.linalg.norm(np.cross(U, F))), float(np.dot(U, F))))
@@ -930,12 +985,14 @@ def main():
         ue_path = f"/Game/Weapons/M870_MW19_20261222/Grips/A_M870_MW19_grip_{fam}"
         manifest["weapon"]["grips"].append(dict(family=fam, ue_path=ue_path, file=str(out_npz)))
 
-    # Full FGripPoseLayer Manny simulation audit across key clips x all 4 foregrips!
+    # Full FGripPoseLayer Manny simulation audit across key clips (including two-handed super_sprint_*) x all 4 foregrips!
     print("\n=== FGripPoseLayer MANNY RUNTIME SIMULATION (WPN_bolt anchor, PronationShare=1/3,2/3) ===", flush=True)
     for fam in ("angled", "vertical", "canted", "prism"):
         rows = []
-        for cname in ("idle", "aim_idle", "jog_loop", "sprint_in", "sprint_loop", "sprint_out", "fire", "pump_cycle"):
-            res = simulate_grip_pose_layer_manny(saved_L[cname], L_idle[0], grip_L[fam], skel_info)
+        for cname in ("idle", "aim_idle", "jog_loop", "sprint_in", "sprint_loop", "sprint_out",
+                      "super_sprint_in", "super_sprint_loop", "super_sprint_out", "fire", "pump_cycle"):
+            amode = "MW19Sprint" if ("sprint" in cname or cname == "jog_loop") else "MW19Action"
+            res = simulate_grip_pose_layer_manny(saved_L[cname], L_idle[0], grip_L[fam], skel_info, approach_mode=amode)
             rows.append(f"{cname}:wd={res['max_wdev']:.1f}/f={res['max_fore']:.0f}/u={res['max_uproll']:.0f}/iz={res['min_iz']:.2f}")
             if cname == "sprint_loop":
                 # Save 3-frame eval clip [f=6, f=36, f=20] for UE 5.8 D3D12 visual verification!
@@ -947,7 +1004,8 @@ def main():
                 p_e, r_e, s_e = pack_local_mat4(L_sub, f"eval_aim_{fam}")
                 np.savez_compressed(EVAL_OUT / f"eval_aim_grip_{fam}.npz", pos=p_e, rot=r_e, scl=s_e, fps=np.array([60], dtype="i4"))
         print(f"  [{fam:8s}] " + " | ".join(rows[:4]), flush=True)
-        print(f"             " + " | ".join(rows[4:]), flush=True)
+        print(f"             " + " | ".join(rows[4:8]), flush=True)
+        print(f"             " + " | ".join(rows[8:]), flush=True)
 
     assert max_len_err_all < 0.05, f"Arm bone length error too large: {max_len_err_all:.4f}%"
     (OUT_WORK / "tracks_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf8")

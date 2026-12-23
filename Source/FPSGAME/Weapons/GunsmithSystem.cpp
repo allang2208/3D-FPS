@@ -29,7 +29,11 @@
 #include "RSH12WeaponAssets.h"
 #include "RSH12OpticAssets.h"
 #include "Super90WeaponAssets.h"
+#include "Super90MW22Assets.h"
 #include "Super90SpeedloaderAssets.h"
+#include "ThermalScopeAssets.h"
+#include "EOTech552Assets.h"
+#include "LPVO1to6XAssets.h"
 #include "Animation/AnimSequence.h"
 #include "NightjarAssets.h"
 #include "DesertEagleAssets.h"
@@ -134,6 +138,9 @@ void UGunsmithSystem::Initialize(FSubsystemCollectionBase& Collection)
                 for(const auto& Entry:Slot.Value->AsArray())
                 {
                     const FString Id=Entry->AsObject()->GetStringField(TEXT("id"));
+                    if(Slot.Key==TEXT("optic")&&Id==ThermalScopeAssets::Id&&!ThermalScopeAssets::SupportsWeapon(W.Id))continue;
+                    if(Slot.Key==TEXT("optic")&&Id==EOTech552Assets::Id&&!EOTech552Assets::SupportsWeapon(W.Id))continue;
+                    if(Slot.Key==TEXT("optic")&&Id==LPVO1to6XAssets::Id&&!LPVO1to6XAssets::SupportsWeapon(W.Id))continue;
                     if(!Merged.ContainsByPredicate([&](const auto& V){return V->AsObject()->GetStringField(TEXT("id"))==Id;}))Merged.Add(Entry);
                 }
                 Options->SetArrayField(Slot.Key,Merged);
@@ -154,6 +161,9 @@ void UGunsmithSystem::Initialize(FSubsystemCollectionBase& Collection)
                 for(const auto& Entry:Slot.Value->AsArray())
                 {
                     const FString Id=Entry->AsObject()->GetStringField(TEXT("id"));
+                    if(Slot.Key==TEXT("optic")&&Id==ThermalScopeAssets::Id&&!ThermalScopeAssets::SupportsWeapon(W.Id))continue;
+                    if(Slot.Key==TEXT("optic")&&Id==EOTech552Assets::Id&&!EOTech552Assets::SupportsWeapon(W.Id))continue;
+                    if(Slot.Key==TEXT("optic")&&Id==LPVO1to6XAssets::Id&&!LPVO1to6XAssets::SupportsWeapon(W.Id))continue;
                     if(!Merged.ContainsByPredicate([&](const auto& V){return V->AsObject()->GetStringField(TEXT("id"))==Id;}))Merged.Add(Entry);
                 }
                 Options->SetArrayField(Slot.Key,Merged);
@@ -214,7 +224,11 @@ void UGunsmithSystem::Initialize(FSubsystemCollectionBase& Collection)
         W.Base.Spread=Num(B,TEXT("spread_mult"),1);
         W.Base.Damage=Num(B,TEXT("damage"),25);W.Base.Speed=Num(B,TEXT("bullet_speed"),90);W.Base.Range=Num(B,TEXT("effective_range"),40);
         for(const auto& S:O->GetObjectField(TEXT("options"))->Values){TArray<FGunsmithOption> Options;
-            for(const auto& Entry:S.Value->AsArray()){const auto P=Entry->AsObject();FGunsmithOption A;A.Id=P->GetStringField(TEXT("id"));A.Name=P->GetStringField(TEXT("name"));A.Description=P->GetStringField(TEXT("description"));
+            for(const auto& Entry:S.Value->AsArray()){const auto P=Entry->AsObject();FGunsmithOption A;A.Id=P->GetStringField(TEXT("id"));
+                if(S.Key==TEXT("optic")&&A.Id==ThermalScopeAssets::Id&&!ThermalScopeAssets::SupportsWeapon(W.Id))continue;
+                if(S.Key==TEXT("optic")&&A.Id==EOTech552Assets::Id&&!EOTech552Assets::SupportsWeapon(W.Id))continue;
+                if(S.Key==TEXT("optic")&&A.Id==LPVO1to6XAssets::Id&&!LPVO1to6XAssets::SupportsWeapon(W.Id))continue;
+                A.Name=P->GetStringField(TEXT("name"));A.Description=P->GetStringField(TEXT("description"));
                 for(const auto& E:P->GetArrayField(TEXT("effects")))A.Effects.Emplace(E->AsObject()->GetStringField(TEXT("text")),Num(E->AsObject(),TEXT("benefit")));
                 P->TryGetStringField(TEXT("appearance"),A.Appearance);
                 A.ReadSpecialEffects(P);
@@ -567,9 +581,11 @@ FGunsmithStats UGunsmithSystem::Calculate(const FString& D,const FGunsmithParts&
     {
         // Catalog seconds describe the complete loader operation in this mode.
         // Keep the existing base speed increase and all later skill multipliers.
-        // M870 shares the base feed references; only its pump-cycle empty tail differs.
-        R.Reload*=Super90SpeedloaderAssets::NormalPacedReference/Super90WeaponAssets::SingleReload;
-        R.EmptyReload*=Super90SpeedloaderAssets::EmptyPacedReferenceFor(D==M870WeaponAssets::Definition)/Super90WeaponAssets::FullReload;
+        const bool bM870=D==M870WeaponAssets::Definition;
+        const float SingleRef=bM870?M870MW19Assets::SingleReload:Super90MW22Assets::SingleReload;
+        const float FullRef=bM870?M870MW19Assets::FullReload:Super90MW22Assets::FullReload;
+        R.Reload*=Super90SpeedloaderAssets::NormalPacedReferenceFor(bM870)/SingleRef;
+        R.EmptyReload*=Super90SpeedloaderAssets::EmptyPacedReferenceFor(bM870)/FullRef;
     }
     auto NormalizedParts=Normalize(D,P);
     // A signature stock or magazine is automatically inserted by Normalize.

@@ -56,7 +56,9 @@ bool ComputeLiveScopeRelief(const APlayerController* PC,const AFPSGAMECharacter*
                     Optic.Mesh->FirstPersonPrimitiveType==EFirstPersonPrimitiveType::FirstPerson
                     ?POV->CalculateFirstPersonFOVCorrectionFactor():1.;
                 const bool bPaintedEyepiece=Optic.Style==EPhysicalScopeStyle::PSO||Optic.Style==EPhysicalScopeStyle::SVDFactory;
-                const FVector GlassOffset=bPaintedEyepiece?-Optic.Forward*(2.4*Optic.Radius.X/1.56):FVector::ZeroVector;
+                const float PSORadialScale=bPaintedEyepiece?1.266f:1.f;
+                const FVector2D VisibleRadius=Optic.Radius*PSORadialScale;
+                const FVector GlassOffset=bPaintedEyepiece?-Optic.Forward*(3.69*Optic.Radius.X/1.56):FVector::ZeroVector;
                 const FVector CenterWorld=Optic.Center+GlassOffset;
 
                 auto ProjectUV=[&](const FVector& WorldPt,FVector2D& UV) -> bool
@@ -71,8 +73,8 @@ bool ComputeLiveScopeRelief(const APlayerController* PC,const AFPSGAMECharacter*
 
                 FVector2D CenterUV,RightUV,UpUV;
                 if(ProjectUV(CenterWorld,CenterUV)&&
-                   ProjectUV(CenterWorld+Optic.Right*Optic.Radius.X,RightUV)&&
-                   ProjectUV(CenterWorld+Optic.Up*Optic.Radius.Y,UpUV))
+                   ProjectUV(CenterWorld+Optic.Right*VisibleRadius.X,RightUV)&&
+                   ProjectUV(CenterWorld+Optic.Up*VisibleRadius.Y,UpUV))
                 {
                     const float Rx=float(FVector2D((RightUV.X-CenterUV.X)*Aspect,RightUV.Y-CenterUV.Y).Size());
                     const float Ry=float(FVector2D((UpUV.X-CenterUV.X)*Aspect,UpUV.Y-CenterUV.Y).Size());
@@ -89,7 +91,7 @@ bool ComputeLiveScopeRelief(const APlayerController* PC,const AFPSGAMECharacter*
     const float ApertureFrac=Character->HasBowScope()?.80f
         :Character->IsM24Weapon()?.68f
         :Character->HasThermalScope()?.54f
-        :Character->HasPSO1Scope()?.48f
+        :Character->HasPSO1Scope()?.58f
         :.54f;
     const float R=ApertureFrac*.46f;
     OutCenterUV=FVector2D(.5,.5);

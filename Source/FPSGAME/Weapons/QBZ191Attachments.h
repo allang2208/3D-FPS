@@ -9,12 +9,15 @@
 #include "QBZ191Obsidian.h"
 #include "MuzzleBrakeAssets.h"
 #include "SuppressorAssets.h"
+#include "LPVO1to6XAssets.h"
 
 namespace QBZ191Attachments
 {
 inline constexpr const TCHAR* SkeletonMesh=TEXT("/Game/Weapons/QBZ191/Skeleton20261218/SM_QBZ191_Skeleton_R2.SM_QBZ191_Skeleton_R2");
 inline FString MeshPath(const FString& Key)
 {
+    if(Key==TEXT("lpvo_1_6x"))return LPVO1to6XAssets::MeshPath(TEXT("ue_qbz191"));
+    if(Key==TEXT("lpvo_ring"))return LPVO1to6XAssets::RingPath();
     if(Key==TEXT("skeleton"))return SkeletonMesh;
     if(Key==QBZ191Argent::Stock||Key==QBZ191Argent::Grip)return QBZ191Argent::PartPath(Key,false);
     if(QBZ191Obsidian::IsStock(Key)||Key==QBZ191Obsidian::Magazine)

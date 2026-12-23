@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "LPVO1to6XAssets.h"
 
 // ASH-12 (12.7x55 mm bullpup). The viewmodel rides the shared Manny arms, so
 // this header only carries the rifle's own paths and measured fit numbers.
@@ -38,11 +39,14 @@ namespace ASH12WeaponAssets
     inline constexpr float ChargeRelease = 2.60f;
     inline FString OpticMeshPath(const FString& Variant)
     {
+        if (Variant == TEXT("lpvo_1_6x")) return LPVO1to6XAssets::MeshPath(TEXT("ue_ash12"));
+        if (Variant == TEXT("lpvo_ring")) return LPVO1to6XAssets::RingPath();
         return FString::Printf(TEXT("/Game/Weapons/ASH12/UniversalAttachments20260919/Meshes/SM_ASH12_%s.SM_ASH12_%s"), *Variant, *Variant);
     }
     inline float OpticAlongCM(const FString& Variant)
     {
-        return Variant == TEXT("holographic") || Variant == TEXT("lpvo_1_6x") ? 11.f : 10.f;
+        if (Variant == TEXT("lpvo_1_6x")) return 9.7f;
+        return Variant == TEXT("holographic") ? 11.f : 10.f;
     }
     inline FString GripAnimationPath(const TCHAR* Family, const TCHAR* Clip)
     {

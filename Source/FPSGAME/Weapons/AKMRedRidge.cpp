@@ -69,8 +69,7 @@ FTransform AKMRedRidge::OpticMount(const UStaticMeshComponent* Exterior, const F
     // The existing optical assets use different origins relative to their visible feet.
     FVector FootOffset = FVector::ZeroVector;
     if (Variant == TEXT("holographic")) FootOffset = FVector(2.26, 0., -.010648);
-    else if (Variant == TEXT("lpvo_1_6x")) FootOffset.X = 1.4;
-    else if (Variant == TEXT("eoth_holographic")) FootOffset = FVector(-2.6, 0., .389772);
+    else if (Variant == TEXT("eoth_holographic")) FootOffset = FVector(-2.284, 0., 0.);
     else if (Variant == TEXT("kv_scope_4x")) FootOffset = FVector(-2.975, 0., .682355);
     else if (Variant == TEXT("thermal_scope")) FootOffset.Z = .217320;
     const FQuat OpticalFrame(FVector::UpVector, UE_HALF_PI);

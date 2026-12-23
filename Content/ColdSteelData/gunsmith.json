@@ -3494,21 +3494,6 @@
             "effects": [],
             "stats": {},
             "special_effects": []
-          },
-          {
-            "id": "eoth_holographic",
-            "name": "EOTH全息瞄准镜",
-            "description": "封闭护罩内设环形分划与透光镜片。",
-            "effects": [
-              {
-                "text": "开镜耗时-5%",
-                "benefit": 1
-              }
-            ],
-            "stats": {
-              "ads_percent": -0.05
-            },
-            "special_effects": []
           }
         ],
         "muzzle": [
@@ -3837,21 +3822,6 @@
             "description": "通用 1×宽视窗薄框红点，搭配手枪套筒安装座。",
             "effects": [],
             "stats": {},
-            "special_effects": []
-          },
-          {
-            "id": "eoth_holographic",
-            "name": "EOTH全息瞄准镜",
-            "description": "封闭护罩内设环形分划与透光镜片。",
-            "effects": [
-              {
-                "text": "开镜耗时-5%",
-                "benefit": 1
-              }
-            ],
-            "stats": {
-              "ads_percent": -0.05
-            },
             "special_effects": []
           }
         ],
@@ -4514,21 +4484,6 @@
             "effects": [],
             "stats": {},
             "special_effects": []
-          },
-          {
-            "id": "eoth_holographic",
-            "name": "EOTH全息瞄准镜",
-            "description": "封闭护罩内设环形分划与透光镜片。",
-            "effects": [
-              {
-                "text": "开镜耗时-5%",
-                "benefit": 1
-              }
-            ],
-            "stats": {
-              "ads_percent": -0.05
-            },
-            "special_effects": []
           }
         ],
         "muzzle": [
@@ -4941,21 +4896,6 @@
             "stats": {
               "ads_percent": 0.15,
               "crit_damage_bonus": 0.08
-            },
-            "special_effects": []
-          },
-          {
-            "id": "eoth_holographic",
-            "name": "EOTH全息瞄准镜",
-            "description": "封闭护罩内设环形分划与透光镜片。",
-            "effects": [
-              {
-                "text": "开镜耗时-5%",
-                "benefit": 1
-              }
-            ],
-            "stats": {
-              "ads_percent": -0.05
             },
             "special_effects": []
           }
@@ -5385,28 +5325,6 @@
               "ads_percent": 0.05
             },
             "special_effects": []
-          },
-          {
-            "id": "lpvo_1_6x",
-            "name": "1–6× 低倍可变瞄准镜",
-            "description": "长镜筒、双环悬臂座与倍率拨杆。",
-            "effects": [
-              {
-                "text": "开镜耗时+10%",
-                "benefit": -1
-              },
-              {
-                "text": "暴击伤害+8%",
-                "benefit": 1
-              }
-            ],
-            "stats": {
-              "ads_percent": 0.1,
-              "crit_damage_bonus": 0.08
-            },
-            "special_effects": [
-              "变倍瞄准｜瞄准时使用鼠标滚轮调节1–6×倍率，每格0.5×。"
-            ]
           },
           {
             "id": "rsh12_tactical_square_sight",
@@ -9247,7 +9165,7 @@
           {
             "id": "sniper_zhiming",
             "name": "止鸣",
-            "description": "哑黑筒身饰宽环带，暗金声纹收于紫芯菱标。",
+            "description": "ZM-762S 哑黑 DLC 钛合金狙击消音器，双侧 CNC 沉雕玑镂饰板嵌金铜反相干涉声纹与四爪镶 32 切面紫晶菱标，配 36 齿快拆棘轮尾座与旋流膛口。",
             "effects": [
               {
                 "text": "物理伤害+12%",
@@ -15325,7 +15243,7 @@
           {
             "id": "sniper_zhiming",
             "name": "止鸣",
-            "description": "哑黑筒身饰宽环带，暗金声纹收于紫芯菱标。",
+            "description": "ZM-762S 哑黑 DLC 钛合金狙击消音器，双侧 CNC 沉雕玑镂饰板嵌金铜反相干涉声纹与四爪镶 32 切面紫晶菱标，配 36 齿快拆棘轮尾座与旋流膛口。",
             "effects": [
               {
                 "text": "物理伤害+12%",
@@ -16971,7 +16889,7 @@
           {
             "id": "sniper_zhiming",
             "name": "止鸣",
-            "description": "哑黑筒身饰宽环带，暗金声纹收于紫芯菱标。",
+            "description": "ZM-762S 哑黑 DLC 钛合金狙击消音器，双侧 CNC 沉雕玑镂饰板嵌金铜反相干涉声纹与四爪镶 32 切面紫晶菱标，配 36 齿快拆棘轮尾座与旋流膛口。",
             "effects": [
               {
                 "text": "物理伤害+12%",

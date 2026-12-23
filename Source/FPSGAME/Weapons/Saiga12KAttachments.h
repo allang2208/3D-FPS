@@ -5,6 +5,9 @@
 #include "Saiga12KSpecialStockAssets.h"
 #include "MuzzleBrakeAssets.h"
 #include "SuppressorAssets.h"
+#include "ThermalScopeAssets.h"
+#include "EOTech552Assets.h"
+#include "LPVO1to6XAssets.h"
 
 class AActor;
 class UStaticMeshComponent;
@@ -13,6 +16,11 @@ namespace Saiga12KAttachments
 {
 inline FString MeshPath(const FString& Key)
 {
+ if(Key==TEXT("thermal_scope"))return ThermalScopeAssets::MeshPath(TEXT("ue_saiga12k"));
+ if(Key==TEXT("thermal_selector"))return ThermalScopeAssets::SelectorPath(TEXT("ue_saiga12k"));
+ if(Key==TEXT("eoth_holographic"))return EOTech552Assets::MeshPath(TEXT("ue_saiga12k"));
+ if(Key==TEXT("lpvo_1_6x"))return LPVO1to6XAssets::MeshPath(TEXT("ue_saiga12k"));
+ if(Key==TEXT("lpvo_ring"))return LPVO1to6XAssets::RingPath();
  if(MuzzleBrakeAssets::IsUpgradedKey(Key))return MuzzleBrakeAssets::MeshPathForFamily(TEXT("S12K"),Key);
  if(SuppressorAssets::IsUpgradedKey(Key))return SuppressorAssets::MeshPathForFamily(TEXT("S12K"),Key);
  if(Key==Saiga12KSpecialStockAssets::Part)return Saiga12KSpecialStockAssets::MeshPath;
@@ -37,8 +45,7 @@ inline FTransform OpticMount(const FString& V)
 {
  FVector Offset(0,0,.15f);
  if(V==TEXT("holographic"))Offset.X=1.386495f;
- else if(V==TEXT("eoth_holographic"))Offset=FVector(-.315245f,0,.55f);
- else if(V==TEXT("lpvo_1_6x"))Offset.X=1.4f;
+ else if(V==TEXT("eoth_holographic"))Offset=FVector::ZeroVector;
  else if(V==TEXT("thermal_scope"))Offset.Z=.35f;
  return FTransform(Offset)*RailMount();
 }

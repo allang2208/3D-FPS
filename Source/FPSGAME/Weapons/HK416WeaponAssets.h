@@ -4,6 +4,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "MuzzleBrakeAssets.h"
 #include "SuppressorAssets.h"
+#include "LPVO1to6XAssets.h"
 
 namespace HK416WeaponAssets
 {
@@ -26,6 +27,10 @@ inline FString AnimationPath(const TCHAR* Clip, const TCHAR* Family = TEXT("base
 }
 inline FString AttachmentPath(const FString& Part)
 {
+    if (Part == TEXT("lpvo_1_6x"))
+        return LPVO1to6XAssets::MeshPath(TEXT("ue_hk416"));
+    if (Part == TEXT("lpvo_ring"))
+        return LPVO1to6XAssets::RingPath();
     if (MuzzleBrakeAssets::IsUpgradedKey(Part))
         return MuzzleBrakeAssets::MeshPathForFamily(TEXT("HK416"), Part);
     if (SuppressorAssets::IsUpgradedKey(Part))

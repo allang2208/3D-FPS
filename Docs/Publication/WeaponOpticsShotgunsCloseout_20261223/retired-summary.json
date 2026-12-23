@@ -1,0 +1,65 @@
+{
+  "batch": "WeaponOpticsShotgunsCloseout_20261223",
+  "timestamp": "2026-12-23T21:39:17.297012",
+  "space_released_bytes": 0,
+  "space_released_note": "Same-drive moves to trash/ do not release disk space (earlier closeout deletion of 10 retired ThermalScope R2 .uasset files after Y-drive SHA-256 backup released 18,357,794 B / 17.51 MiB separately).",
+  "total_moved_files": 1494,
+  "total_moved_bytes": 1531013172,
+  "total_moved_mib": 1460.09,
+  "by_drive": {
+    "D": {
+      "count": 1240,
+      "bytes": 854598621,
+      "mib": 815.01
+    },
+    "F": {
+      "count": 254,
+      "bytes": 676414551,
+      "mib": 645.08
+    }
+  },
+  "by_category": {
+    "d_work_cache_and_logs": {
+      "count": 1174,
+      "bytes": 853032607,
+      "mib": 813.52
+    },
+    "d_oneoff_qa_scripts": {
+      "count": 36,
+      "bytes": 399905,
+      "mib": 0.38
+    },
+    "d_concept_and_r2_scripts": {
+      "count": 19,
+      "bytes": 597712,
+      "mib": 0.57
+    },
+    "d_pycache": {
+      "count": 11,
+      "bytes": 568397,
+      "mib": 0.54
+    },
+    "f_art_reviews_screenshots_gifs": {
+      "count": 171,
+      "bytes": 497643062,
+      "mib": 474.59
+    },
+    "f_superseded_concept_and_r2_sources": {
+      "count": 78,
+      "bytes": 127494590,
+      "mib": 121.59
+    },
+    "f_blend1_backups": {
+      "count": 5,
+      "bytes": 51276899,
+      "mib": 48.9
+    }
+  },
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\WeaponOpticsShotgunsCloseout_20261223",
+    "F": "F:\\FPSGAMEData\\trash\\WeaponOpticsShotgunsCloseout_20261223"
+  },
+  "full_manifest_path": "F:\\FPSGAMEData\\ArtProduction\\WeaponOpticsShotgunsCloseout_20261223\\retired.json",
+  "skipped_count": 0,
+  "skipped": []
+}

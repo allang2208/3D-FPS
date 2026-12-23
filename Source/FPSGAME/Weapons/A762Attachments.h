@@ -2,6 +2,7 @@
 #include "A762WeaponAssets.h"
 #include "MuzzleBrakeAssets.h"
 #include "SuppressorAssets.h"
+#include "LPVO1to6XAssets.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 
@@ -10,6 +11,8 @@ namespace A762Attachments
 {
 inline FString MeshPath(const FString& Key)
 {
+    if(Key==TEXT("lpvo_1_6x"))return LPVO1to6XAssets::MeshPath(TEXT("ue_a762"));
+    if(Key==TEXT("lpvo_ring"))return LPVO1to6XAssets::RingPath();
     if(MuzzleBrakeAssets::IsUpgradedKey(Key))return MuzzleBrakeAssets::MeshPathForFamily(TEXT("Rifle"),Key);
     if(SuppressorAssets::IsUpgradedKey(Key))return SuppressorAssets::MeshPathForFamily(TEXT("Rifle"),Key);
     return TEXT("/Game/Weapons/A762/Accessories05/Meshes/SM_A762_")+Key;

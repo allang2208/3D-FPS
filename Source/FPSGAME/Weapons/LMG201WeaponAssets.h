@@ -3,6 +3,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Rendering/SkeletalMeshRenderData.h"
+#include "LPVO1to6XAssets.h"
 
 namespace LMG201WeaponAssets
 {
@@ -87,6 +88,10 @@ inline FString PartPath(const TCHAR* Part)
 inline FString SightPath(int32 Index){return PartPath(Index==0?TEXT("RearSight"):TEXT("FrontSight"));}
 inline FString AttachmentPath(const FString& Key)
 {
+    if(Key==TEXT("lpvo_1_6x"))
+        return LPVO1to6XAssets::MeshPath(TEXT("ue_lmg201"));
+    if(Key==TEXT("lpvo_ring"))
+        return LPVO1to6XAssets::RingPath();
     return TEXT("/Game/Weapons/LMG201/Production20260927/Attachments/SM_LMG201_")+Key;
 }
 // Bone-local metres, matching Blender FIT with FBX's reflected Y.

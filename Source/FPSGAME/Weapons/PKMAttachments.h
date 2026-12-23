@@ -2,11 +2,14 @@
 #include "PKMLowpolyWeaponAssets.h"
 #include "MuzzleBrakeAssets.h"
 #include "SuppressorAssets.h"
+#include "LPVO1to6XAssets.h"
 
 namespace PKMAttachments
 {
 inline FString MeshPath(const FString& Key)
 {
+    if(Key==TEXT("lpvo_1_6x"))return LPVO1to6XAssets::MeshPath(TEXT("ue_pkm_lowpoly"));
+    if(Key==TEXT("lpvo_ring"))return LPVO1to6XAssets::RingPath();
     if(Key==TEXT("optic_rail"))
         return TEXT("/Game/Weapons/PKMLowpoly20260922/OpticMount23/SM_PKM_optic_rail");
     if(MuzzleBrakeAssets::IsUpgradedKey(Key))

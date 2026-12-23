@@ -25,6 +25,7 @@
     {TEXT("ue_lmg201"), TEXT("false"), TEXT("/Game/Weapons/LMG201/Cover10/SK_LMG201_Cover10.SK_LMG201_Cover10"), TEXT("LMG201_1"), TEXT("LMG201_2")},
     {TEXT("ue_hk416"), TEXT("false"), TEXT("/Game/Weapons/HK416/Reworked20260930/SK_HK416_Manny.SK_HK416_Manny"), TEXT("HK416_1"), TEXT("HK416_2")},
     {TEXT("ue_super90"), TEXT("false"), TEXT("/Game/Weapons/Super90/Cransh20261006/SK_Super90_V7.SK_Super90_V7"), TEXT("SUPER90_1"), TEXT("")},
+    {TEXT("ue_super90"), TEXT("false"), TEXT("/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny.SK_Super90_MW19_Manny"), TEXT("SUPER90_1"), TEXT("")},
     {TEXT("ue_m870"), TEXT("false"), TEXT("/Game/Weapons/M870/Tactical20261015/SK_M870_V7.SK_M870_V7"), TEXT("M870_1"), TEXT("")},
     {TEXT("ue_m870"), TEXT("false"), TEXT("/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny.SK_M870_MW19_Manny"), TEXT("M870_1"), TEXT("")},
     {TEXT("ue_svch"), TEXT("false"), TEXT("/Game/Weapons/SVCH/Replacement20261018/RealSights20261019/SK_SVCH_RealFoldingSights.SK_SVCH_RealFoldingSights"), TEXT("SVCH_1"), TEXT("SVCH_2")},

@@ -23,18 +23,19 @@ void AFPSGAMECharacter::SetRSH12Optic(const FString& InputVariant)
         return;
     }
     if (!AKMViewmodel || !AKMViewmodel->GetSkeletalMeshAsset()) return;
-    if (bHolographicOptic && OpticVariant == Variant && HolographicOptic && AKMOpticBridge)
+    const bool NeedsRail = RSH12OpticAssets::NeedsRail(Variant);
+    if (bHolographicOptic && OpticVariant == Variant && HolographicOptic && (!NeedsRail || AKMOpticBridge))
     {
         HolographicOptic->SetVisibility(true);
-        AKMOpticBridge->SetVisibility(true);
+        if (AKMOpticBridge) AKMOpticBridge->SetVisibility(NeedsRail);
         if (LPVORing) LPVORing->SetVisibility(Variant == TEXT("lpvo_1_6x"));
         return;
     }
     const bool IsLPVO = Variant == TEXT("lpvo_1_6x");
     auto* OpticMesh = LoadObject<UStaticMesh>(nullptr, *RSH12OpticAssets::MeshPath(Variant));
-    auto* RailMesh = LoadObject<UStaticMesh>(nullptr, *RSH12OpticAssets::RailPath(Variant));
+    auto* RailMesh = NeedsRail ? LoadObject<UStaticMesh>(nullptr, *RSH12OpticAssets::RailPath(Variant)) : nullptr;
     auto* RingMesh = IsLPVO ? LoadObject<UStaticMesh>(nullptr, *RSH12OpticAssets::MeshPath(TEXT("lpvo_ring"))) : nullptr;
-    if (!OpticMesh || !RailMesh || (IsLPVO && !RingMesh))
+    if (!OpticMesh || (NeedsRail && !RailMesh) || (IsLPVO && !RingMesh))
     {
         UE_LOG(LogTemp, Error, TEXT("RSH12 missing fitted optic assembly %s"), *Variant);
         return;
@@ -48,6 +49,9 @@ void AFPSGAMECharacter::SetRSH12Optic(const FString& InputVariant)
         Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Component->SetCastShadow(false);
         Component->bReceivesDecals = false;
+        Component->SetVisibleInRayTracing(false);
+        Component->SetAffectDistanceFieldLighting(false);
+        Component->SetAffectDynamicIndirectLighting(false);
         Component->SetOnlyOwnerSee(AKMViewmodel->bOnlyOwnerSee);
         Component->SetFirstPersonPrimitiveType(AKMViewmodel->FirstPersonPrimitiveType);
         if (!Component->IsRegistered())
@@ -59,8 +63,9 @@ void AFPSGAMECharacter::SetRSH12Optic(const FString& InputVariant)
         Component->SetRelativeTransform(Local);
         Component->SetVisibility(true);
     };
-    // Both pieces follow the fixed receiver. The animated cylinder remains independent.
-    Configure(AKMOpticBridge, RailMesh, AKMViewmodel, TEXT("WPN_root"), RSH12OpticAssets::RailMount());
+    // Both pieces follow the fixed receiver. Merged SM_EOTH_RSH12 skips AKMOpticBridge cleanly.
+    if (NeedsRail) Configure(AKMOpticBridge, RailMesh, AKMViewmodel, TEXT("WPN_root"), RSH12OpticAssets::RailMount());
+    else Remove(AKMOpticBridge);
     HolographicMount = RSH12OpticAssets::OpticMount(Variant);
     Configure(HolographicOptic, OpticMesh, AKMViewmodel, TEXT("WPN_root"), HolographicMount);
     if (OpticVariant != Variant) LPVOMagnification = DisplayedLPVOMagnification = 1.f;

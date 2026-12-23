@@ -47,7 +47,8 @@ inline const FVector* Find(const FString& Mesh)
         ||Mesh==TEXT("/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny.SK_M870_MW19_Manny"))return &StockM870;
     // Super90 & M249 buttpads in WPN_root space (100x native scale), matching M870/M4 conventions.
     static const FVector StockSuper90(.00038,.06500,.51818);
-    if(Mesh==TEXT("/Game/Weapons/Super90/Cransh20261006/SK_Super90_V7.SK_Super90_V7"))return &StockSuper90;
+    if(Mesh==TEXT("/Game/Weapons/Super90/Cransh20261006/SK_Super90_V7.SK_Super90_V7")
+        ||Mesh==TEXT("/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny.SK_Super90_MW19_Manny"))return &StockSuper90;
     static const FVector StockM249(.00000,-.31025,.03500);
     if(Mesh==TEXT("/Game/Weapons/M249/SK_M249_V7.SK_M249_V7"))return &StockM249;
     // 12K rubber buttpad from the current authored root-space surface, in metres.

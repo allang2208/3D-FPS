@@ -29,6 +29,9 @@
 #include "QBZ191Attachments.h"
 #include "M1911WeaponAssets.h"
 #include "PanoramicRedDotAssets.h"
+#include "PrismScope2XAssets.h"
+#include "HolographicOpticAssets.h"
+#include "LPVO1to6XAssets.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -59,6 +62,10 @@ void AFPSGAMECharacter::SetGunsmithOpticVariant(const FString& Variant)
     {
         if (bHolographicOptic && OpticVariant == TEXT("panoramic_red_dot"))
             PanoramicRedDotAssets::Seat(HolographicOptic.Get(), ActiveInventoryWeaponDefinition);
+        else if (bHolographicOptic && OpticVariant == TEXT("prism_scope_2x"))
+            PrismScope2XAssets::Seat(HolographicOptic.Get(), ActiveInventoryWeaponDefinition);
+        else if (bHolographicOptic && OpticVariant == TEXT("holographic"))
+            HolographicOpticAssets::Seat(HolographicOptic.Get(), ActiveInventoryWeaponDefinition, RidgeRail != nullptr);
         if (ActiveInventoryWeaponDefinition != AKMRedRidge::Weapon) return;
         if (RidgeRail) AKMRedRidge::SetIronSightPose(RidgeRail, bHolographicOptic);
         if (AKMBlackFalcon::InstalledOn(AKMViewmodel) && AKMBlackFalcon::SetFactorySightPose(AKMViewmodel,!bHolographicOptic))
@@ -101,8 +108,9 @@ void AFPSGAMECharacter::SetGunsmithOpticVariant(const FString& Variant)
         {UE_LOG(LogTemp,Error,TEXT("KV scope missing fitted assets for %s"),*ActiveInventoryWeaponDefinition);return;}
         // Keep the host's rail parent, factory-sight visibility and side bridge.
         // This includes PKM_Cover and the SVD/AKM bridge lifecycles.
-        SetGunsmithOpticVariant(TEXT("lpvo_1_6x"));
-        if(!bHolographicOptic||OpticVariant!=TEXT("lpvo_1_6x")||!HolographicOptic)return;
+        const TCHAR* HostOptic = IsRSH12Weapon() ? TEXT("prism_scope_2x") : TEXT("lpvo_1_6x");
+        SetGunsmithOpticVariant(HostOptic);
+        if(!bHolographicOptic||OpticVariant!=HostOptic||!HolographicOptic)return;
         if(LPVORing){LPVORing->DestroyComponent();LPVORing=nullptr;}
         HolographicOptic->EmptyOverrideMaterials();HolographicOptic->SetStaticMesh(Body);
         if(Seat)
@@ -132,6 +140,7 @@ void AFPSGAMECharacter::SetGunsmithOpticVariant(const FString& Variant)
         return;
     }
     if(Variant==TEXT("thermal_scope")){SetThermalOptic();return;}
+    if(Variant==LPVO1to6XAssets::Id&&!LPVO1to6XAssets::SupportsWeapon(ActiveInventoryWeaponDefinition)){SetGunsmithOpticVariant(TEXT("false"));return;}
     if(HasThermalScope()&&LPVORing){LPVORing->DestroyComponent();LPVORing=nullptr;}
     if (IsSaiga12KWeapon()) { SetSaiga12KOptic(Variant); return; }
     if (IsM870Weapon()) { SetM870Optic(Variant); return; }
@@ -139,7 +148,7 @@ void AFPSGAMECharacter::SetGunsmithOpticVariant(const FString& Variant)
     if (IsRSH12Weapon()) { SetRSH12Optic(Variant); return; }
     if (Variant == CommonHK416Parts::Optic)
     {
-        if (!bInventoryWeaponReady) { SetGunsmithOpticVariant(TEXT("false")); return; }
+        if (!bInventoryWeaponReady || !EOTech552Assets::SupportsWeapon(ActiveInventoryWeaponDefinition)) { SetGunsmithOpticVariant(TEXT("false")); return; }
         if (OpticVariant == Variant && bHolographicOptic && HolographicOptic && HolographicOptic->GetStaticMesh())
         {
             HolographicOptic->SetVisibility(true);
@@ -282,8 +291,8 @@ void AFPSGAMECharacter::SetGunsmithOpticVariant(const FString& Variant)
         bHolographic=bHolographic&&bInventoryWeaponReady;
         const bool Modern=bHolographic&&(Panoramic||Scope2X||LPVO||RidgeRail);
         if(Modern){
-            const TCHAR* Path=LPVO?TEXT("/Game/Weapons/AKMIntegration/SovietFab/OpticSteel/SM_LPVO1to6X"):Scope2X?TEXT("/Game/Weapons/AKMIntegration/SovietFab/OpticSteel/SM_PrismScope2X"):Panoramic?TEXT("/Game/Weapons/AKMIntegration/SovietFab/OpticSteel/SM_PanoramicRedDot"):AKMRedRidge::RailHolographicPath;
-            auto* AKMOpticMesh=LoadObject<UStaticMesh>(nullptr,Path);
+            const FString PathStr=LPVO?LPVO1to6XAssets::MeshPath(TEXT("ue_akm")):FString(Scope2X?TEXT("/Game/Weapons/AKMIntegration/SovietFab/OpticSteel/SM_PrismScope2X"):Panoramic?TEXT("/Game/Weapons/AKMIntegration/SovietFab/OpticSteel/SM_PanoramicRedDot"):AKMRedRidge::RailHolographicPath);
+            auto* AKMOpticMesh=LoadObject<UStaticMesh>(nullptr,*PathStr);
             auto* Bridge=RidgeRail?nullptr:LoadObject<UStaticMesh>(nullptr,*(TEXT("/Game/Weapons/AKMIntegration/SovietFab/Optics/SM_AKM_Mount_")+Variant));
             if(!AKMOpticMesh||(!RidgeRail&&!Bridge)){UE_LOG(LogTemp,Error,TEXT("AKM_OPTIC missing model or bridge for %s"),*Variant);return;}
             auto MakePart=[&](UStaticMeshComponent* Part){if(!Part){Part=NewObject<UStaticMeshComponent>(this);Part->SetupAttachment(AKMViewmodel,TEXT("WPN_root"));Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetCastShadow(false);Part->bReceivesDecals=false;Part->SetVisibleInRayTracing(false);Part->SetAffectDistanceFieldLighting(false);Part->SetAffectDynamicIndirectLighting(false);Part->RegisterComponent();}return Part;};
@@ -300,7 +309,7 @@ void AFPSGAMECharacter::SetGunsmithOpticVariant(const FString& Variant)
         if(OpticVariant!=Variant)LPVOMagnification=1.f;
         bHolographicOptic=bHolographic;OpticVariant=bHolographic?Variant:FString();
         if(LPVO&&bHolographic&&(!LPVORing||!LPVORing->GetStaticMesh())){
-            auto* RingMesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Weapons/AKMIntegration/SovietFab/OpticSteel/SM_LPVORing"));
+            auto* RingMesh=LoadObject<UStaticMesh>(nullptr,*LPVO1to6XAssets::RingPath());
             if(RingMesh){
                 if(!LPVORing){LPVORing=NewObject<UStaticMeshComponent>(this);LPVORing->SetCollisionEnabled(ECollisionEnabled::NoCollision);LPVORing->SetCastShadow(false);LPVORing->bReceivesDecals=false;LPVORing->SetVisibleInRayTracing(false);LPVORing->SetAffectDistanceFieldLighting(false);LPVORing->SetAffectDynamicIndirectLighting(false);LPVORing->SetupAttachment(HolographicOptic);LPVORing->RegisterComponent();LPVORing->SetRelativeLocation(FVector(-7.1f,0,4.f));}
                 LPVORing->SetStaticMesh(RingMesh);
@@ -313,9 +322,9 @@ void AFPSGAMECharacter::SetGunsmithOpticVariant(const FString& Variant)
     bHolographic = bHolographic && bUsingM4Infima && bInventoryWeaponReady;
     if(bHolographic && (!HolographicOptic || OpticVariant!=Variant || bUseQBZ191))
     {
-        const TCHAR* MeshPath=LPVO?TEXT("/Game/Weapons/AttachmentFinish20260913/M4/Meshes/SM_LPVO1to6X"):Scope2X?TEXT("/Game/Weapons/AttachmentFinish20260913/M4/Meshes/SM_PrismScope2X"):(Panoramic?TEXT("/Game/Weapons/AttachmentFinish20260913/M4/Meshes/SM_PanoramicRedDot"):TEXT("/Game/Weapons/AttachmentFinish20260913/M4/Meshes/SM_M4_Holographic"));
+        const FString MeshPath=LPVO?LPVO1to6XAssets::MeshPath(ActiveInventoryWeaponDefinition):FString(Scope2X?TEXT("/Game/Weapons/AttachmentFinish20260913/M4/Meshes/SM_PrismScope2X"):(Panoramic?TEXT("/Game/Weapons/AttachmentFinish20260913/M4/Meshes/SM_PanoramicRedDot"):TEXT("/Game/Weapons/AttachmentFinish20260913/M4/Meshes/SM_M4_Holographic")));
         const FString SelectedMeshPath = bUseM16 ? M16Attachments::MeshPath(Variant) : bUseASH12 ? ASH12WeaponAssets::OpticMeshPath(Variant)
-            : bUseQBZ191 ? QBZ191Attachments::MeshPath(Variant) : FString(MeshPath);
+            : bUseQBZ191 ? QBZ191Attachments::MeshPath(Variant) : MeshPath;
         auto* OpticMesh=LoadObject<UStaticMesh>(nullptr,*SelectedMeshPath);
         if(!OpticMesh){UE_LOG(LogTemp,Error,TEXT("M4_HOLO: missing optic mesh"));return;}
         if(!HolographicOptic){
@@ -356,8 +365,7 @@ void AFPSGAMECharacter::SetGunsmithOpticVariant(const FString& Variant)
     OpticVariant=bHolographic?Variant:FString();
     UpdateFoldingSights(0.f);
     if(LPVO&&bHolographic&&!LPVORing){
-        const FString RingMeshPath = bUseM16 ? M16Attachments::MeshPath(TEXT("lpvo_ring")) : bUseASH12 ? ASH12WeaponAssets::OpticMeshPath(TEXT("lpvo_ring"))
-            : bUseQBZ191 ? QBZ191Attachments::MeshPath(TEXT("lpvo_ring")) : FString(TEXT("/Game/Weapons/AttachmentFinish20260913/M4/Meshes/SM_LPVORing"));
+        const FString RingMeshPath = LPVO1to6XAssets::RingPath();
         auto* RingMesh=LoadObject<UStaticMesh>(nullptr,*RingMeshPath);
         if(RingMesh){LPVORing=NewObject<UStaticMeshComponent>(this,TEXT("LPVOMagnificationRing"));LPVORing->SetStaticMesh(RingMesh);LPVORing->SetCollisionEnabled(ECollisionEnabled::NoCollision);LPVORing->SetCastShadow(false);LPVORing->bReceivesDecals=false;LPVORing->SetVisibleInRayTracing(false);LPVORing->SetAffectDistanceFieldLighting(false);LPVORing->SetAffectDynamicIndirectLighting(false);LPVORing->SetupAttachment(HolographicOptic);LPVORing->RegisterComponent();LPVORing->SetRelativeLocation(FVector(-7.1f,0,4.f));}
     }
@@ -377,7 +385,8 @@ FVector AFPSGAMECharacter::OpticLocalAimPoint() const
         const auto* Upper=OpticMesh->FindSocket(TEXT("TopSightRear"));
         if(Main&&Upper)return FMath::Lerp(Main->RelativeLocation,Upper->RelativeLocation,GetM24UpperSightAlpha());
     }
-    if (OpticVariant == TEXT("panoramic_red_dot") && HolographicOptic && HolographicOptic->GetStaticMesh())
+    if ((OpticVariant == TEXT("panoramic_red_dot") || OpticVariant == TEXT("prism_scope_2x") || OpticVariant == TEXT("holographic") || OpticVariant == TEXT("lpvo_1_6x"))
+        && HolographicOptic && HolographicOptic->GetStaticMesh())
         if (const auto* Center = HolographicOptic->GetStaticMesh()->FindSocket(TEXT("SightRear")))
             return Center->RelativeLocation;
     if ((IsM24Weapon()||M249WeaponAssets::Matches(AKMViewmodel)||HasThermalScope()||OpticVariant==KVScopeAssets::Id)&&HolographicOptic&&HolographicOptic->GetStaticMesh())
@@ -385,7 +394,7 @@ FVector AFPSGAMECharacter::OpticLocalAimPoint() const
     if (IsPitViperWeapon() && HolographicOptic && HolographicOptic->GetStaticMesh())
         if (const auto* Center = HolographicOptic->GetStaticMesh()->FindSocket(TEXT("AimCenter")))
             return Center->RelativeLocation;
-    if ((IsSaiga12KWeapon() || IsM870Weapon() || IsSuper90Weapon() || IsHK416Weapon() || OpticVariant == CommonHK416Parts::Optic) && HolographicOptic && HolographicOptic->GetStaticMesh())
+    if ((IsSaiga12KWeapon() || IsM870Weapon() || IsSuper90Weapon() || IsHK416Weapon() || IsRSH12Weapon() || OpticVariant == CommonHK416Parts::Optic) && HolographicOptic && HolographicOptic->GetStaticMesh())
         if (const auto* Center = HolographicOptic->GetStaticMesh()->FindSocket(TEXT("SightRear")))
             return Center->RelativeLocation;
     if ((bUseDanWesson715 || OpticVariant==PSO1AttachmentAssets::Variant) && HolographicOptic && HolographicOptic->GetStaticMesh())

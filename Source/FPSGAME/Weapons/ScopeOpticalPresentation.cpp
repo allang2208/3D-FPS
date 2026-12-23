@@ -3,6 +3,8 @@
 #include "RSH12OpticAssets.h"
 #include "ThermalScopeAssets.h"
 #include "KVScopeAssets.h"
+#include "PrismScope2XAssets.h"
+#include "LPVO1to6XAssets.h"
 #include "ThermalTargetSubsystem.h"
 #include "Camera/CameraComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -367,17 +369,23 @@ bool AFPSGAMECharacter::GetPhysicalScopeView(FPhysicalScopeView& Out) const
             Out.Style==EPhysicalScopeStyle::LPVO?24.25f:Out.Style==EPhysicalScopeStyle::Prism?12.25f:
             Out.Style==EPhysicalScopeStyle::KV?22.65478f:Out.Style==EPhysicalScopeStyle::PSO?30.04649f:9.9f;
         const float AuthoredScale=Rear&&Front?FVector::Distance(Rear->RelativeLocation,Front->RelativeLocation)/NominalLength:1.f;
-        const float Radius=Out.Style==EPhysicalScopeStyle::M24?2.472f:Out.Style==EPhysicalScopeStyle::LPVO?1.79f:
-            Out.Style==EPhysicalScopeStyle::Prism?1.585f:Out.Style==EPhysicalScopeStyle::KV?1.98f:
-            Out.Style==EPhysicalScopeStyle::PSO?1.56f:Out.Style==EPhysicalScopeStyle::Handgun?1.35f:1.72f;
+        const float PrismRadius=PrismScope2XAssets::IsUpgradedMesh(OpticalStaticMesh)?1.80f:1.585f;
+        const float LpvoRadius=LPVO1to6XAssets::IsUpgradedMesh(OpticalStaticMesh)?1.97f:1.79f;
+        const bool IsUpgradedThermal=Out.Style==EPhysicalScopeStyle::Thermal&&ThermalScopeAssets::IsUpgradedMesh(OpticalStaticMesh);
+        const float ThermalRadiusX=IsUpgradedThermal?2.10f:1.72f;
+        const float ThermalRadiusY=IsUpgradedThermal?1.62f:1.40f;
+        const float Radius=Out.Style==EPhysicalScopeStyle::M24?2.472f:Out.Style==EPhysicalScopeStyle::LPVO?LpvoRadius:
+            Out.Style==EPhysicalScopeStyle::Prism?PrismRadius:Out.Style==EPhysicalScopeStyle::KV?1.98f:
+            Out.Style==EPhysicalScopeStyle::PSO?1.56f:Out.Style==EPhysicalScopeStyle::Handgun?1.35f:ThermalRadiusX;
         // The thermal screen and PSO glass sit inside their original eyecups.
-        if(Out.Style==EPhysicalScopeStyle::Thermal)R+=F*(2.6f*AuthoredScale);
+        // Upgraded TX-800R shifts the widescreen OLED to a 5.4 mm shallow anti-glare recess (vs 26 mm legacy tunnel).
+        if(Out.Style==EPhysicalScopeStyle::Thermal)R+=F*((IsUpgradedThermal?0.54f:2.6f)*AuthoredScale);
         if(Out.Style==EPhysicalScopeStyle::PSO)R+=F*3.182f;
         const FTransform& T=Mounted->GetComponentTransform();
         Out.Center=T.TransformPosition(R);Out.Forward=T.TransformVectorNoScale(F).GetSafeNormal();
         const FVector X=T.TransformVector(Side*AuthoredScale),Y=T.TransformVector(Top*AuthoredScale);
         Out.Right=X.GetSafeNormal();Out.Up=Y.GetSafeNormal();
-        Out.Radius=FVector2D(Radius*X.Size(),(Out.Style==EPhysicalScopeStyle::Thermal?1.4f:Radius)*Y.Size());
+        Out.Radius=FVector2D(Radius*X.Size(),(Out.Style==EPhysicalScopeStyle::Thermal?ThermalRadiusY:Radius)*Y.Size());
         Out.RearDepth=FMath::Max(.2f,T.TransformVector(F*AuthoredScale).Size());
         if(Out.Style==EPhysicalScopeStyle::LPVO||Out.Style==EPhysicalScopeStyle::Prism)
             ScopeOpticalPresentation::ResolveFittedGlass(*Mounted,Out);

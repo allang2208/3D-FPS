@@ -160,17 +160,21 @@ struct FPhysicalScopeScene
         const FMinimalViewInfo* POV=CameraManager?&CameraManager->GetCameraCacheView():nullptr;
         const double FPCorrection=POV&&POV->bUseFirstPersonParameters&&Optic.Mesh->FirstPersonPrimitiveType==EFirstPersonPrimitiveType::FirstPerson
             ?POV->CalculateFirstPersonFOVCorrectionFactor():1.;
-        // Both PSO meshes retain a painted, opaque eyepiece 2.234 cm in front
-        // of the original glass. Seat the active disk just ahead of that face;
-        // the raised rubber cup still masks the edge by depth. Keep its etching
-        // in the authored local plane and project the capture at the visible disk.
+        // Upgraded 72-segment PSO ocular eyecup has a smooth rolled velvet matte rubber lip
+        // (outer R=2.153 cm, inner R=1.975 cm / Ø39.5 mm, peak at -3.822 cm) with a wide-bore
+        // recessed retaining groove (R=2.045 cm) behind the lip. Seat the 72-segment rear glass
+        // 1.32 mm inside the rolled mouth (-3.69 cm) and expand to R=1.997 cm (PSORadialScale=1.280)
+        // so its rim tucks light-tight behind the 1.78 mm circular rubber lip with >2.7 mm open
+        // clearance behind every pixel (DepthFade=1.000 everywhere, zero facets, zero poke-out!).
         const bool PaintedEyepiece=Optic.Style==EPhysicalScopeStyle::PSO||Optic.Style==EPhysicalScopeStyle::SVDFactory;
-        const FVector GlassOffset=PaintedEyepiece?-Optic.Forward*(2.4*Optic.Radius.X/1.56):FVector::ZeroVector;
+        const float PSORadialScale=PaintedEyepiece?1.280f:1.f;
+        const FVector2D VisibleRadius=Optic.Radius*(PaintedEyepiece?1.266f:1.f);
+        const FVector GlassOffset=PaintedEyepiece?-Optic.Forward*(3.69*Optic.Radius.X/1.56):FVector::ZeroVector;
         double Radius=16.;
         for(int X:{-1,1})for(int Y:{-1,1})
         {
             FVector2D Pixel;
-            const FVector Edge=Optic.Center+GlassOffset+(Optic.Right*(X*Optic.Radius.X)+Optic.Up*(Y*Optic.Radius.Y))*Optic.CaptureRadiusScale;
+            const FVector Edge=Optic.Center+GlassOffset+(Optic.Right*(X*VisibleRadius.X)+Optic.Up*(Y*VisibleRadius.Y))*Optic.CaptureRadiusScale;
             if(!FSceneView::ProjectWorldToScreen(Edge,View,VP,Pixel)){RestoreGlass();return;}
             const FVector2D Offset=(Pixel-ScreenCenter)*FPCorrection;
             Radius=FMath::Max(Radius,FMath::Max(FMath::Abs(Offset.X),FMath::Abs(Offset.Y)));
@@ -183,8 +187,8 @@ struct FPhysicalScopeScene
             FVector2D CenterPx,PxR,PxU;
             bool bApValid=!Peakwatch
                 && FSceneView::ProjectWorldToScreen(GlassCenter,View,VP,CenterPx)
-                && FSceneView::ProjectWorldToScreen(GlassCenter+Optic.Right*Optic.Radius.X,View,VP,PxR)
-                && FSceneView::ProjectWorldToScreen(GlassCenter+Optic.Up*Optic.Radius.Y,View,VP,PxU);
+                && FSceneView::ProjectWorldToScreen(GlassCenter+Optic.Right*VisibleRadius.X,View,VP,PxR)
+                && FSceneView::ProjectWorldToScreen(GlassCenter+Optic.Up*VisibleRadius.Y,View,VP,PxU);
             if(bApValid)
             {
                 const FVector2D CenteredPx=ScreenCenter+(CenterPx-ScreenCenter)*FPCorrection;
@@ -222,8 +226,10 @@ struct FPhysicalScopeScene
         const float ResScale=FMath::Clamp(PhysicalScopeScene::ResolutionScale.GetValueOnGameThread(),.40f,1.50f);
         const float ApertureFrac=Peakwatch?.80f
             :Optic.Style==EPhysicalScopeStyle::M24?.68f
+            :Optic.Style==EPhysicalScopeStyle::Thermal?.62f
+            :PaintedEyepiece?.58f
             :(Optic.Style==EPhysicalScopeStyle::LPVO||Optic.Style==EPhysicalScopeStyle::KV
-                ||Optic.Style==EPhysicalScopeStyle::SVChKV||Optic.Style==EPhysicalScopeStyle::Thermal)?.54f
+                ||Optic.Style==EPhysicalScopeStyle::SVChKV)?.54f
             :.48f;
         const int32 BaseSize=FMath::Clamp(PhysicalScopeScene::Resolution.GetValueOnGameThread(),256,1536);
         const int32 MaxSize=Peakwatch?FMath::Min(1024,BaseSize+128):BaseSize;
@@ -378,7 +384,7 @@ struct FPhysicalScopeScene
         Lens->SetVectorParameterValue(TEXT("LensCenter"),FLinearColor(Optic.Center.X,Optic.Center.Y,Optic.Center.Z));
         Lens->SetVectorParameterValue(TEXT("LensForward"),FLinearColor(Optic.Forward.X,Optic.Forward.Y,Optic.Forward.Z));
         if(!Peakwatch)
-            Lens->SetVectorParameterValue(TEXT("EyepieceOffset"),FLinearColor(GlassOffset.X,GlassOffset.Y,GlassOffset.Z));
+            Lens->SetVectorParameterValue(TEXT("EyepieceOffset"),FLinearColor(GlassOffset.X,GlassOffset.Y,GlassOffset.Z,PaintedEyepiece?(PSORadialScale-1.f):0.f));
         Lens->SetScalarParameterValue(TEXT("RearDepth"),Optic.RearDepth);
         Lens->SetScalarParameterValue(TEXT("ReticleStyle"),static_cast<float>(Optic.Style));
         Lens->SetVectorParameterValue(TEXT("BowDrawState"),Optic.BowDrawState);

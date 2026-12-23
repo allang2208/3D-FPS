@@ -9,8 +9,9 @@
 
 void AFPSGAMECharacter::SetThermalOptic()
 {
-    if(!bInventoryWeaponReady){SetGunsmithOpticVariant(TEXT("false"));return;}
+    if(!bInventoryWeaponReady||!ThermalScopeAssets::SupportsWeapon(ActiveInventoryWeaponDefinition)){SetGunsmithOpticVariant(TEXT("false"));return;}
     if(IsM870Weapon()){SetM870Optic(ThermalScopeAssets::Id);return;}
+    if(IsSaiga12KWeapon()){SetSaiga12KOptic(ThermalScopeAssets::Id);return;}
     if(HasThermalScope()&&HolographicOptic&&HolographicOptic->GetStaticMesh())
     {
         HolographicOptic->SetVisibility(true);if(LPVORing)LPVORing->SetVisibility(true);
@@ -34,6 +35,7 @@ void AFPSGAMECharacter::SetThermalOptic()
     LPVORing=NewObject<UStaticMeshComponent>(this);
     LPVORing->SetStaticMesh(Selector);LPVORing->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     LPVORing->SetCastShadow(false);LPVORing->bReceivesDecals=false;
+    LPVORing->SetVisibleInRayTracing(false);LPVORing->SetAffectDistanceFieldLighting(false);LPVORing->SetAffectDynamicIndirectLighting(false);
     LPVORing->SetOnlyOwnerSee(AKMViewmodel->bOnlyOwnerSee);
     LPVORing->SetFirstPersonPrimitiveType(AKMViewmodel->FirstPersonPrimitiveType);
     LPVORing->SetupAttachment(HolographicOptic,TEXT("ZoomPivot"));LPVORing->RegisterComponent();
