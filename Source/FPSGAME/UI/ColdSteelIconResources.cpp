@@ -55,6 +55,9 @@
 #include "../Weapons/M4EnergyAccelerator.h"
 #include "../Weapons/M4A1MW19Assets.h"
 #include "../Weapons/AKMMW19Assets.h"
+#include "../Weapons/PKMMW19Assets.h"
+#include "../Weapons/M249MW19Assets.h"
+#include "../Weapons/LMG201MW19Assets.h"
 #include "../Weapons/HK416SilentHunter.h"
 #include "../Weapons/QBZ191Obsidian.h"
 #include "../Weapons/SkeletonFamily.h"
@@ -214,13 +217,13 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
         else if(D==TEXT("ue_saiga12k")){Add(Saiga12KWeaponAssets::MeshPath,true);Add(Saiga12KWeaponAssets::AnimationPath(TEXT("idle")),true);}
         else if(D==TEXT("ue_lmg201"))
         {
-            Add(LMG201WeaponAssets::MeshPath,true);Add(LMG201WeaponAssets::AnimationPath(TEXT("idle")),true);
+            Add(LMG201WeaponAssets::MeshPath,true);Add(LMG201MW19Assets::AnimationPath(TEXT("idle")),true);
             for(int32 I=0;I<2;++I)Add(LMG201WeaponAssets::SightPath(I),true);
             for(const TCHAR* Name:{TEXT("BipodBase"),TEXT("BipodLegA"),TEXT("BipodLegB")})Add(LMG201WeaponAssets::PartPath(Name),true);
         }
         else if(D==TEXT("ue_a762")){Add(A762WeaponAssets::MeshPath,true);Add(AKMMW19Assets::AnimationPath(D,TEXT("idle")),true);for(int32 I=0;I<2;++I)Add(A762WeaponAssets::SightPath(I));}
-        else if(D==M249WeaponAssets::Definition){Add(M249WeaponAssets::MeshPath,true);Add(M249WeaponAssets::AnimationPath(TEXT("idle")),true);Add(LMGStabilityGrip::HandguardProfile,true);Add(M249Attachments::ProfilePath(TEXT("base")),true);}
-        else if(D==TEXT("ue_pkm_lowpoly")){Add(PKMLowpolyWeaponAssets::MeshPath,true);Add(PKMLowpolyWeaponAssets::AnimationPath(TEXT("idle")),true);}
+        else if(D==M249WeaponAssets::Definition){Add(M249WeaponAssets::MeshPath,true);Add(M249MW19Assets::AnimationPath(TEXT("idle")),true);}
+        else if(D==TEXT("ue_pkm_lowpoly")){Add(PKMLowpolyWeaponAssets::MeshPath,true);Add(PKMMW19Assets::AnimationPath(TEXT("idle")),true);}
         else if(D==TEXT("ue_m16a2")){Add(M16WeaponAssets::MeshPath,true);Add(M16WeaponAssets::AnimationPath(TEXT("idle")),true);}
         else if(D==TEXT("ue_ash12")){Add(ASH12WeaponAssets::MeshPath,true);Add(ASH12WeaponAssets::AnimationPath(TEXT("idle")),true);}
         else if(D==PitViper2011WeaponAssets::Definition){Add(PitViper2011WeaponAssets::MeshPath,true);Add(PitViper2011WeaponAssets::AnimationPath(TEXT("idle")),true);}
@@ -296,8 +299,7 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
             if(TacticalDeviceVariants::IsDevice(Key)&&TacticalDeviceVariants::IsSlot(Part.Key))
             {
                 const FString BodyKey=Parts.FindRef(TEXT("body"));
-                if((D==AKMRedRidge::Weapon&&!AKMBlackFalcon::TacticalUnlocked(Parts))
-                    ||(D==M24WeaponAssets::Definition&&!M24Attachments::AdvancedInterfacesUnlocked(Parts))
+                if((D==M24WeaponAssets::Definition&&!M24Attachments::AdvancedInterfacesUnlocked(Parts))
                     ||(Part.Key==TacticalDeviceVariants::SecondarySlot &&
                         (HK416SilentHunter::IsInstalledParts(D,Parts)||HK416HeavyHydraulic::IsInstalledParts(D,Parts))))continue;
                 const FString Device=RedLaserAssets::ForParts(D,BodyKey,Part.Key==TacticalDeviceVariants::SecondarySlot,Key);
@@ -439,7 +441,9 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
             }
             if(D==AKMRedRidge::Weapon && Part.Key==AKMRedRidge::Slot && Key==AKMRedRidge::Id)
             {
+                Add(AKMRedRidge::TrimmedBaseMeshPath,true);
                 Add(AKMRedRidge::MeshPath,true);
+                Add(AKMRedRidge::RotorMeshPath,true);
                 const FString Optic=Parts.FindRef(TEXT("optic"));
                 if(!Optic.IsEmpty() && Optic!=TEXT("false") && Optic!=TEXT("none"))
                 {

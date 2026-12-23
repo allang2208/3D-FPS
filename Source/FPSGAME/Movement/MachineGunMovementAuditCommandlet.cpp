@@ -45,7 +45,7 @@ int32 UMachineGunMovementAuditCommandlet::Main(const FString& Params)
     const auto* Defaults=Pawn->GetClass()->GetDefaultObject<AFPSGAMECharacter>();
     Check(Pawn->HasAuthority()&&!Pawn->IsLocallyControlled(),TEXT("remote authority pawn uses a guest model"));
     const auto Near=[](float A,float B){return FMath::IsNearlyEqual(A,B,.01f);};
-    const FString TraitText=TEXT("持握机枪时，移动速度−33%；收起武器或切换至非机枪武器后恢复。");
+    const FString TraitText=TEXT("持握机枪时，移动速度−15%；收起武器或切换至非机枪武器后恢复。");
     for(const TCHAR* Definition:{TEXT("ue_m249"),TEXT("ue_pkm_lowpoly"),TEXT("ue_lmg201")})
     {
         const FString Prefix=FString(Definition)+TEXT(" ");
@@ -62,38 +62,38 @@ int32 UMachineGunMovementAuditCommandlet::Main(const FString& Params)
         auto* Joined=Host->CreateShadowModel(Seed);
         if(!Joined){UE_LOG(LogTemp,Error,TEXT("MACHINE_GUN_MOVEMENT fixture rejected: %s"),*Host->ResultMessage());return 2;}
         Check(ColdSteelInventory::Text(*Joined->Equipped(),TEXT("weaponType"))==TEXT("machineGun")
-            &&Near(Joined->MachineGunMovementMultiplier(),.67f),Prefix+TEXT("join migrates stale rifle classification"));
-        Check(Near(Joined->MasteryEffect(TEXT("machineGunMastery"),0).MovementMultiplier,.67f),
+            &&Near(Joined->MachineGunMovementMultiplier(),.85f),Prefix+TEXT("join migrates stale rifle classification"));
+        Check(Near(Joined->MasteryEffect(TEXT("machineGunMastery"),0).MovementMultiplier,.85f),
             Prefix+TEXT("movement penalty is independent of mastery level"));
         Host->AdoptNetMirror(Seed);Shadow->AdoptNetMirror(Seed);
-        Check(Near(Host->MachineGunMovementMultiplier(),.67f)&&Near(Shadow->MachineGunMovementMultiplier(),.67f),
+        Check(Near(Host->MachineGunMovementMultiplier(),.85f)&&Near(Shadow->MachineGunMovementMultiplier(),.85f),
             Prefix+TEXT("owner and guest mirror agree"));
         Check(Shadow->Equipped()->InstanceId==Item.InstanceId
             &&ColdSteelInventory::Text(*Shadow->Equipped(),TEXT("movement_audit_marker"))==TEXT("preserve-instance"),
             Prefix+TEXT("migration preserves instance state"));
         Pawn->ApplyColdSteelProfile(Shadow);
         Move->UpdateFromCompressedFlags(0);
-        Check(Near(Move->MaxWalkSpeed,Defaults->WalkSpeed*.67f)&&Near(Move->MaxWalkSpeedCrouched,Defaults->CrouchSpeed*.67f),
+        Check(Near(Move->MaxWalkSpeed,Defaults->WalkSpeed*.85f)&&Near(Move->MaxWalkSpeedCrouched,Defaults->CrouchSpeed*.85f),
             Prefix+TEXT("walking and crouch apply once"));
         Move->UpdateFromCompressedFlags(FSavedMove_Character::FLAG_Custom_0);
-        Check(Near(Move->MaxWalkSpeed,Defaults->SprintSpeed*.67f),Prefix+TEXT("server sprint move applies once"));
+        Check(Near(Move->MaxWalkSpeed,Defaults->SprintSpeed*.85f),Prefix+TEXT("server sprint move applies once"));
         Move->UpdateFromCompressedFlags(FSavedMove_Character::FLAG_Custom_1);
-        Check(Near(Move->MaxWalkSpeed,Defaults->ADSWalkSpeed*.67f)&&Near(Move->MaxWalkSpeedCrouched,220.f*.67f),
+        Check(Near(Move->MaxWalkSpeed,Defaults->ADSWalkSpeed*.85f)&&Near(Move->MaxWalkSpeedCrouched,220.f*.85f),
             Prefix+TEXT("server ADS move updates standing and crouch immediately"));
         FSavedMove_FPSCharacter Saved;
         Saved.SetMoveFor(Pawn,1.f/60.f,FVector::ZeroVector,*static_cast<FNetworkPredictionData_Client_Character*>(Move->GetPredictionData_Client()));
         Move->UpdateFromCompressedFlags(0);Saved.PrepMoveFor(Pawn);
-        Check(Near(Move->MaxWalkSpeed,Defaults->ADSWalkSpeed*.67f)&&Near(Move->MaxWalkSpeedCrouched,220.f*.67f),
+        Check(Near(Move->MaxWalkSpeed,Defaults->ADSWalkSpeed*.85f)&&Near(Move->MaxWalkSpeedCrouched,220.f*.85f),
             Prefix+TEXT("saved ADS move replay restores both limits"));
         for(int32 N=0;N<4;++N){Pawn->ApplyColdSteelProfile(Shadow);Move->RefreshSpeedLimits();}
-        Check(Near(Move->MaxWalkSpeed,Defaults->ADSWalkSpeed*.67f)&&Near(Move->MaxWalkSpeedCrouched,220.f*.67f),
+        Check(Near(Move->MaxWalkSpeed,Defaults->ADSWalkSpeed*.85f)&&Near(Move->MaxWalkSpeedCrouched,220.f*.85f),
             Prefix+TEXT("repeated profile application does not stack slowdown"));
         Data->RemoveField(TEXT("weaponType"));Item.Data.Reset();
         FJsonSerializer::Serialize(Data.ToSharedRef(),TJsonWriterFactory<>::Create(&Item.Data));Seed.Items={Item};
         Shadow->AdoptNetMirror(Seed);
-        Check(Near(Shadow->MachineGunMovementMultiplier(),.67f),Prefix+TEXT("missing classification is restored on mirror"));
+        Check(Near(Shadow->MachineGunMovementMultiplier(),.85f),Prefix+TEXT("missing classification is restored on mirror"));
         Seed.Skills.FindOrAdd(TEXT("machineGunMastery")).Level=1;
-        Check(Shadow->CommitState(Seed)&&Near(Shadow->MachineGunMovementMultiplier(),.67f),Prefix+TEXT("equipment transaction also migrates classification"));
+        Check(Shadow->CommitState(Seed)&&Near(Shadow->MachineGunMovementMultiplier(),.85f),Prefix+TEXT("equipment transaction also migrates classification"));
         Shadow->AdoptNetMirror(Base);Pawn->ApplyColdSteelProfile(Shadow);Move->UpdateFromCompressedFlags(0);
         Check(Near(Move->MaxWalkSpeed,Defaults->WalkSpeed)&&Near(Move->MaxWalkSpeedCrouched,Defaults->CrouchSpeed),
             Prefix+TEXT("stowing restores normal speed"));

@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "../Weapons/SVCHWeaponAssets.h"
 #include "../Weapons/AKMBodyExterior.h"
+#include "../Weapons/AKMRedRidge.h"
 #include "../Weapons/A762EMRail.h"
 #include "../Weapons/A762Amethyst.h"
 #include "../Weapons/M4FrostArcane.h"
@@ -21,7 +22,7 @@ inline const FVector* Find(const FString& Mesh)
 {
     if(Mesh==SVCHWeaponAssets::MeshPath)return &SVCHWeaponAssets::StockContact;
     static const FVector Stock0(0.0008034199,-0.2941002867,-0.0117000861);
-    if(Mesh==AKMBlackFalcon::FactoryMeshPath || Mesh==AKMBlackFalcon::RaisedMeshPath)return &Stock0;
+    if(Mesh==AKMBlackFalcon::FactoryMeshPath || Mesh==AKMBlackFalcon::RaisedMeshPath || Mesh==AKMRedRidge::TrimmedBaseMeshPath)return &Stock0;
     static const FVector Stock1(-0.0000327822,-0.2410488809,0.0241449107);
     if(Mesh==M4FrostArcane::FactoryMeshPath||Mesh==M4FrostArcane::MeshPath||Mesh==M4EnergyAccelerator::MeshPath)return &Stock1;
     static const FVector Stock2(0.0005566303,-0.2134929431,0.0290855213);

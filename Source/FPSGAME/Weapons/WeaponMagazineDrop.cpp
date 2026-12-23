@@ -2,6 +2,7 @@
 #include "AKMMW19Assets.h"
 #include "PKMMW19Assets.h"
 #include "M249MW19Assets.h"
+#include "LMG201MW19Assets.h"
 #include "DesertEagleAssets.h"
 #include "DualAkimboMW19Assets.h"
 #include "G18WeaponAssets.h"
@@ -70,7 +71,7 @@ const TCHAR* FactoryDropMeshPath(const FString& Definition, bool bLMG201ClothBox
     {
         return bLMG201ClothBox
             ? TEXT("/Game/Weapons/DroppedMagazines_20261218/SM_DropMag_lmg201_cloth.SM_DropMag_lmg201_cloth")
-            : TEXT("/Game/Weapons/DroppedMagazines_20261218/SM_DropMag_lmg201.SM_DropMag_lmg201");
+            : LMG201MW19Assets::Mag40MeshPath;
     }
     if (Definition == TEXT("ue_m1911") || Definition == TEXT("ue_nightjar_n9"))
         return TEXT("/Game/Weapons/DroppedMagazines_20261218/SM_DropMag_m1911.SM_DropMag_m1911");
@@ -186,6 +187,28 @@ FDropProfile ResolveProfile(
             // Tactical hand pull clear & release
             P.CameraLinearVel = FVector(20.f, -55.f, -110.f);
             P.CameraAngularDeg = FVector(-150.f, 95.f, -45.f);
+        }
+        return P;
+    }
+
+    // Unified R5 large-drum physical drop timing across ALL 8 large-drum long guns:
+    //   - Tactical reload_drum (181f): retained two-phase swap, residual offscreen drop at f56 (0.933s)
+    //   - Empty reload_empty_drum: under-drum knockout strike releases spent drum at f44 (0.733s)
+    if (bDrum && (AKMMW19Assets::SupportsDefinition(Definition) || Definition == TEXT("ue_saiga12k")
+        || M4A1MW19Assets::SupportsDefinition(Definition) || Definition == TEXT("ue_m16a2")
+        || LMG201MW19Assets::SupportsDefinition(Definition)))
+    {
+        P.ReleaseSourceSeconds = bEmpty ? (44.f / 60.f) : (56.f / 60.f);
+        P.MassKg = 2.4f;
+        if (bEmpty)
+        {
+            P.CameraLinearVel = FVector(175.f, -30.f, 95.f);
+            P.CameraAngularDeg = FVector(-320.f, -480.f, 160.f);
+        }
+        else
+        {
+            P.CameraLinearVel = FVector(20.f, -75.f, -95.f);
+            P.CameraAngularDeg = FVector(-110.f, 75.f, -40.f);
         }
         return P;
     }

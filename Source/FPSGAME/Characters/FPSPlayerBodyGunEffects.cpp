@@ -3,6 +3,7 @@
 #include "../FPSGAMECharacter.h"
 #include "../Weapons/FPSWeaponFXComponent.h"
 #include "../Weapons/AKMRedRidge.h"
+#include "../Weapons/AKMFireLanceRotorComponent.h"
 #include "../Weapons/WeaponTracerStyle.h"
 #include "../Weapons/A762EMRail.h"
 #include "../Weapons/A762Amethyst.h"
@@ -389,6 +390,8 @@ bool UFPSPlayerBodyComponent::PresentGunEvent(const FFPSGunEvent& E,float Age)
                 if(auto* Dawn=Character->FindComponentByClass<UM16DawnVerdictComponent>())Dawn->NotifyShot();
             if(M16AstralOrrery::InstalledOn(Mesh))
                 if(auto* Astral=Character->FindComponentByClass<UM16AstralOrreryComponent>())Astral->NotifyShot();
+            if(AKMRedRidge::InstalledOn(Mesh))
+                if(auto* FLRotor=Character->FindComponentByClass<UAKMFireLanceRotorComponent>())FLRotor->NotifyShot();
             if(M4EnergyAccelerator::InstalledOn(Mesh))
                 if(auto* Energy=Character->FindComponentByClass<UM4EnergyAcceleratorComponent>())
                 {

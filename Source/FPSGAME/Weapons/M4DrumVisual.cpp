@@ -23,6 +23,7 @@
 #include "M4EnergyAccelerator.h"
 #include "M4A1MW19Assets.h"
 #include "AKMMW19Assets.h"
+#include "LMG201MW19Assets.h"
 #include "Saiga12KMagazineAssets.h"
 #include "Saiga12KAttachments.h"
 #include "Saiga12KWeaponAssets.h"
@@ -85,7 +86,8 @@ void AFPSGAMECharacter::SetGunsmithMagazineAttachment(const FString& Id)
         MagazineAttachmentId=LargeDrum?Id:FString();
         bDrumVisual=bDrumReleasedDuringReload=bDrumMagazineHidden=false;
         if(LargeDrum)DrumMount=LargeDrum->GetRelativeTransform();
-        PKMLowpolyWeaponAssets::SetSections(AKMViewmodel,false,false,0.f,MagazineAmmo,!HasM249SideMagazine());
+        PKMLowpolyWeaponAssets::SetSections(AKMViewmodel,IsReloading(),bPendingEmptyReload,
+            IsReloading()?ReloadSourceTime(WeaponStateElapsed):0.f,MagazineAmmo,!HasM249SideMagazine());
         return;
     }
     M249SideMagazine::RemovePort(this);
@@ -197,8 +199,14 @@ void AFPSGAMECharacter::SetGunsmithMagazineAttachment(const FString& Id)
                 {
                     LargeDrum=NewObject<UStaticMeshComponent>(this,TEXT("LMG201LargeDrum"));
                     LargeDrum->SetupAttachment(AKMViewmodel,TEXT("WPN_SOCKET_Magazine"));
-                    LargeDrum->SetCollisionEnabled(ECollisionEnabled::NoCollision);LargeDrum->SetCastShadow(false);
-                    LargeDrum->bReceivesDecals=false;LargeDrum->RegisterComponent();
+                    LargeDrum->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                    LargeDrum->SetCastShadow(false);
+                    LargeDrum->bReceivesDecals=false;
+                    LargeDrum->SetCanEverAffectNavigation(false);
+                    LargeDrum->bVisibleInRayTracing=false;
+                    LargeDrum->bAffectDistanceFieldLighting=false;
+                    LargeDrum->bAffectDynamicIndirectLighting=false;
+                    LargeDrum->RegisterComponent();
                 }
                 else LargeDrum->AttachToComponent(AKMViewmodel,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_SOCKET_Magazine"));
                 if(LargeDrum->GetStaticMesh()!=Asset)LargeDrum->EmptyOverrideMaterials();
@@ -206,7 +214,12 @@ void AFPSGAMECharacter::SetGunsmithMagazineAttachment(const FString& Id)
                 // The authoring source already contains the factory neck's
                 // exact position in this magazine bone's reference frame.
                 DrumMount=FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f));
-                LargeDrum->SetRelativeTransform(DrumMount);bDrumVisual=true;
+                LargeDrum->SetRelativeTransform(DrumMount);
+                LargeDrum->SetFirstPersonPrimitiveType(AKMViewmodel->FirstPersonPrimitiveType);
+                LargeDrum->SetOnlyOwnerSee(AKMViewmodel->bOnlyOwnerSee);
+                LargeDrum->SetOwnerNoSee(AKMViewmodel->bOwnerNoSee);
+                LargeDrum->SetBoundsScale(5.0f);
+                bDrumVisual=true;
             }
             else UE_LOG(LogTemp,Error,TEXT("LMG201_DRUM: missing mesh"));
         }
@@ -420,10 +433,13 @@ void AFPSGAMECharacter::UpdateUniversalMagazineDrop()
             return;
         }
     }
-    // Standard drums (M4/HK416/QBZ191/M16/Saiga20/LMG201 & AKM/A762 empty drum) are released in UpdateDrumDropVisual().
-    // MW19 AKM/A762/S12K tactical drum keeps LargeDrum visible in hand and drops its residual drum here at f56!
-    const bool bAKMTacticalDrum = bDrumVisual && UsesMW19AKMMotion() && !bPendingEmptyReload;
-    if (bDrumVisual && !bAKMTacticalDrum)
+    // All 8 R5 large-drum weapons (LMG201, AKM, A762, Saiga-12K, M4A1, HK416, QBZ-191, M16A2):
+    //   - Empty drum reload drops knocked-out spent drum at f44 in UpdateDrumDropVisual() with KnockoutDrum on hand_l.
+    //   - Tactical drum reload retains LargeDrum in hand and drops its residual drum offscreen here at f56!
+    const bool bR5TacticalDrum = bDrumVisual && !bPendingEmptyReload && (UsesMW19AKMMotion()
+        || LMG201MW19Assets::SupportsDefinition(ActiveInventoryWeaponDefinition) || UsesM16Motion()
+        || M4A1MW19Assets::SupportsDefinition(ActiveInventoryWeaponDefinition));
+    if (bDrumVisual && !bR5TacticalDrum)
     {
         return;
     }
@@ -460,7 +476,7 @@ void AFPSGAMECharacter::UpdateUniversalMagazineDrop()
     bool bCopyBySlotName = false;
 
     const bool bUseAttachedLargeDrum = LargeDrum && LargeDrum->GetStaticMesh() && !HasLMG201ClothBox()
-        && (bAKMTacticalDrum
+        && (bR5TacticalDrum
             || HasM249SideMagazine()
             || (SVCHWeaponAssets::Matches(AKMViewmodel) && SVCHMagazineAssets::IsFitted(LargeDrum))
             || (!MagazineAttachmentId.IsEmpty() && LargeDrum->IsVisible()));
@@ -582,7 +598,7 @@ void AFPSGAMECharacter::UpdateDrumDropVisual()
 {
     // The original skeleton has one magazine socket. Carry the incoming mesh in
     // hand_l until the same full pose is reached on that socket.
-    auto ShowIncoming=[this](UStaticMesh* IncomingMesh, UMeshComponent* MaterialOwner, bool bBySlot, const FTransform& Mount)
+    auto ShowIncoming=[this](UStaticMesh* IncomingMesh, UMeshComponent* MaterialOwner, bool bBySlot, const FTransform& Mount, FName SocketName = TEXT("hand_l"))
     {
         if (!IncomingMesh || !MaterialOwner) return;
         if(!KnockoutDrum)
@@ -591,14 +607,16 @@ void AFPSGAMECharacter::UpdateDrumDropVisual()
             KnockoutDrum->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             KnockoutDrum->SetCastShadow(false);
             KnockoutDrum->bReceivesDecals=false;
+            KnockoutDrum->SetVisibleInRayTracing(false);
+            KnockoutDrum->bAffectDistanceFieldLighting=false;
             KnockoutDrum->ComponentTags.AddUnique(TEXT("WeaponReloadProp"));
             KnockoutDrum->ComponentTags.AddUnique(TEXT("WeaponTransientFX"));
-            KnockoutDrum->SetupAttachment(AKMViewmodel,TEXT("hand_l"));
+            KnockoutDrum->SetupAttachment(AKMViewmodel,SocketName);
             KnockoutDrum->RegisterComponent();
         }
-        else if(KnockoutDrum->GetAttachParent()!=AKMViewmodel||KnockoutDrum->GetAttachSocketName()!=TEXT("hand_l"))
+        else if(KnockoutDrum->GetAttachParent()!=AKMViewmodel||KnockoutDrum->GetAttachSocketName()!=SocketName)
         {
-            KnockoutDrum->AttachToComponent(AKMViewmodel,FAttachmentTransformRules::KeepRelativeTransform,TEXT("hand_l"));
+            KnockoutDrum->AttachToComponent(AKMViewmodel,FAttachmentTransformRules::KeepRelativeTransform,SocketName);
         }
         if(KnockoutDrum->GetStaticMesh()!=IncomingMesh)
         {

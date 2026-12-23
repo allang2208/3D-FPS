@@ -22,6 +22,8 @@
 #include "../Weapons/TubeShotgunAssets.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
+#include "../Weapons/PKMLowpolyWeaponAssets.h"
+#include "../Weapons/LMG201WeaponAssets.h"
 #include "Animation/AnimSequence.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Engine/World.h"
@@ -355,8 +357,43 @@ void UFPSPlayerBodyComponent::CaptureMotion(FFPSBodyState& State)
             Rig.VisibleParts.Add(Drawn(Part)?1:0);
         }
         Rig.Sections=0;
+        const bool bDSPrimarySource=GetNetMode()==NM_DedicatedServer&&Pawn&&Source==Pawn->AKMViewmodel;
+        const bool bDSFeed=bDSPrimarySource&&PKMLowpolyWeaponAssets::SharesFeedMotion(Source);
+        const bool bDSLMG201Feed=bDSPrimarySource&&LMG201WeaponAssets::Matches(Source);
+        const auto* SourceAsset=(bDSFeed||bDSLMG201Feed)?Source->GetSkeletalMeshAsset():nullptr;
+        const bool bDSReloading=(bDSFeed||bDSLMG201Feed)&&Pawn->IsReloading();
+        const float DSSourceTime=bDSReloading?Pawn->ReloadSourceTime(Pawn->WeaponStateElapsed):0.f;
+        const bool bDSFeedEnabled=bDSFeed&&!Pawn->HasM249SideMagazine();
+        const bool bDSCloth=bDSLMG201Feed&&Pawn->HasLMG201ClothBox();
+        const bool bDSDrum=bDSLMG201Feed&&Pawn->bDrumInstalled;
+        const bool bDSClothOldBox=bDSCloth&&(!bDSReloading||DSSourceTime<LMG201WeaponAssets::ClothEventTime(LMG201WeaponAssets::ClothOldHidden,Pawn->bPendingEmptyReload));
+        const bool bDSClothNewBox=bDSCloth&&bDSReloading&&DSSourceTime>=LMG201WeaponAssets::ClothEventTime(LMG201WeaponAssets::ClothNewVisible,Pawn->bPendingEmptyReload);
+        const bool bDSClothOldBelt=bDSClothOldBox&&Pawn->MagazineAmmo>0&&(!bDSReloading||!Pawn->bPendingEmptyReload);
         for(int32 M=0;M<FMath::Min(32,Source->GetNumMaterials());++M)
-            if(Source->IsMaterialSectionShown(M,0))Rig.Sections|=1u<<M;
+        {
+            bool bShown=Source->IsMaterialSectionShown(M,0);
+            if(SourceAsset&&SourceAsset->GetMaterials().IsValidIndex(M))
+            {
+                const FString SlotName=SourceAsset->GetMaterials()[M].MaterialSlotName.ToString();
+                if(bDSFeed)
+                {
+                    bool bFeedVisible=false;
+                    if(PKMLowpolyWeaponAssets::EvaluateFeedSectionVisibility(Source,
+                        SlotName,bDSReloading,Pawn->bPendingEmptyReload,DSSourceTime,Pawn->MagazineAmmo,bDSFeedEnabled,bFeedVisible))
+                        bShown=bFeedVisible;
+                }
+                else if(bDSLMG201Feed)
+                {
+                    if(SlotName.StartsWith(TEXT("M_LMG201_Magazine")))bShown=!bDSCloth&&!bDSDrum;
+                    else if(SlotName.StartsWith(TEXT("M_LMG201_Cloth33__OldBox")))bShown=bDSClothOldBox;
+                    else if(SlotName.StartsWith(TEXT("M_LMG201_Cloth33__NewBox")))bShown=bDSClothNewBox;
+                    else if(SlotName.StartsWith(TEXT("M_LMG201_Cloth33__OldBelt")))bShown=bDSClothOldBelt;
+                    else if(SlotName.StartsWith(TEXT("M_LMG201_Cloth33__NewBelt")))bShown=bDSClothNewBox;
+                    else if(SlotName.StartsWith(TEXT("M_LMG201_Feed__")))bShown=false;
+                }
+            }
+            if(bShown)Rig.Sections|=1u<<M;
+        }
     }
     // The cached FPS unarmed fist owns ordinary staff carry/run. Sample the
     // live left hand only when its actual action takes over that free hand.

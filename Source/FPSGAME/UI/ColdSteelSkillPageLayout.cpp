@@ -486,7 +486,7 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
             else if(SelectedSkill==TEXT("swordMastery"))
                 Explanation=TEXT("专精双手刀剑。每级固定伤害+1、普通攻击间隔−0.6%（20级固定伤害+20、间隔−12%）；与双手武器精通叠满后共+10%双手伤害、+20固定伤害、−20%普攻间隔（等效攻速+25%）。武技按自身公式继承武器伤害。");
             else if(SelectedSkill==TEXT("machineGunMastery"))
-                Explanation=TEXT("属性被动常驻；使用对应武器修炼。伤害、强化、改造和附魔共用当前计算结果。精通加的力量计入角色属性；武器面板按原始分配与装备属性结算。持机枪类武器时移动速度 ×0.67（减速 33%），收起武器或改持其他武器即恢复。");
+                Explanation=TEXT("属性被动常驻；使用对应武器修炼。伤害、强化、改造和附魔共用当前计算结果。精通加的力量计入角色属性；武器面板按原始分配与装备属性结算。持机枪类武器时移动速度 ×0.85（减速 15%），收起武器或改持其他武器即恢复。");
             else Explanation=TEXT("属性被动常驻；使用对应武器修炼。伤害、强化、改造和附魔共用当前计算结果。精通加的属性计入角色属性；武器面板按原始分配与装备属性结算。");
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(Explanation,12,ColdSteelUI::TextTertiary,PageWidth-44)];
         }

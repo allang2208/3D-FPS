@@ -369,7 +369,7 @@
   },
   "machineGunMastery": {
     "name": "机枪精通",
-    "description": "精通机枪的操控艺术，每次射击都更加致命。持机枪时移动速度降低 33%。",
+    "description": "精通机枪的操控艺术，每次射击都更加致命。持机枪时移动速度降低 15%。",
     "icon": "Skills/machine_gun_mastery_cold_steel.png",
     "experiencePerLevel": 300,
     "killExperience": 10,
@@ -381,7 +381,7 @@
     "strengthPerLevel": 1,
     "constitutionPerLevel": 0,
     "dexterityPerLevel": 0,
-    "movementMultiplier": 0.67,
+    "movementMultiplier": 0.85,
     "source": "gamedev/data/skills.json:machineGunMastery"
   },
   "shotgunMastery": {

@@ -35,9 +35,9 @@ inline FString AnimationPath(const TCHAR* Clip,const FString& Family=TEXT("base"
     const FString Stem=FString::Printf(TEXT("A_S12K_%s_%s"),*Family,Clip);
     return FString::Printf(TEXT("%s%s/%s.%s"),MotionRoot,*Family,*Stem,*Stem);
 }
-// Local to hand_l at the first frame carrying the replacement 20-round drum (45/60).
+// Local to hand_l at the first frame carrying the replacement 20-round drum (45/60, R5 zero-twist knockout).
 inline FTransform IncomingDrum()
 {
-    return FTransform(FQuat(0.67276653,0.73836164,0.02469298,-0.03996935),FVector(0.11100711,-0.11448446,-0.08963085),FVector(.01));
+    return FTransform(FQuat(0.318212,0.644859,-0.314135,0.619852),FVector(0.159158,-0.134213,0.039954),FVector(.01));
 }
 }

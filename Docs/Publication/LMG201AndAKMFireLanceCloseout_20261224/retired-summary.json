@@ -1,0 +1,70 @@
+{
+  "batch": "LMG201AndAKMFireLanceCloseout_20261224",
+  "timestamp": "2026-12-24T01:44:05.193983",
+  "space_released_bytes": 0,
+  "space_released_note": "Same-drive moves to trash/ are reversible archives and do not release disk space.",
+  "total_moved_files": 1652,
+  "total_moved_bytes": 6459609563,
+  "total_moved_mib": 6160.36,
+  "by_drive": {
+    "D": {
+      "count": 1150,
+      "bytes": 557008222,
+      "mib": 531.2
+    },
+    "F": {
+      "count": 502,
+      "bytes": 5902601341,
+      "mib": 5629.16
+    }
+  },
+  "by_category": {
+    "d_oneoff_qa_diag_scripts": {
+      "count": 30,
+      "bytes": 272177,
+      "mib": 0.26
+    },
+    "d_pycache": {
+      "count": 20,
+      "bytes": 781263,
+      "mib": 0.75
+    },
+    "d_superseded_concept_scripts": {
+      "count": 4,
+      "bytes": 68949,
+      "mib": 0.07
+    },
+    "d_superseded_draft_scripts": {
+      "count": 26,
+      "bytes": 556439,
+      "mib": 0.53
+    },
+    "d_work_cache_and_logs": {
+      "count": 1070,
+      "bytes": 555329394,
+      "mib": 529.6
+    },
+    "f_art_reviews_media": {
+      "count": 233,
+      "bytes": 507705526,
+      "mib": 484.19
+    },
+    "f_blend1_backups": {
+      "count": 5,
+      "bytes": 109687036,
+      "mib": 104.61
+    },
+    "f_superseded_stage_sources": {
+      "count": 264,
+      "bytes": 5285208779,
+      "mib": 5040.37
+    }
+  },
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\LMG201AndAKMFireLanceCloseout_20261224",
+    "F": "F:\\FPSGAMEData\\trash\\LMG201AndAKMFireLanceCloseout_20261224"
+  },
+  "full_manifest_path": "F:\\FPSGAMEData\\ArtProduction\\LMG201AndAKMFireLanceCloseout_20261224\\retired.json",
+  "skipped_count": 0,
+  "skipped": []
+}

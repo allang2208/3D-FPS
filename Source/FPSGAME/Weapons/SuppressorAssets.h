@@ -6,8 +6,8 @@
 //   - KESTREL-9K    (`tactical_suppressor`)          replaces legacy tactical_suppressor
 //   - VEX-30M Heavy (`vex_30m_heavy`)                NEW Legendary universal suppressor
 // Legacy `multi_caliber_suppressor` remains untouched.
-// Covers all 16 target weapons: Assault Rifles (7), LMGs (PKM/M249), Pistols (3), Snipers/DMRs (3), Saiga-12K (1).
-// Remaining LMG (LMG201), Shotguns (Super90/M870), and Revolvers/Deagle retain legacy assets.
+// Covers all 17 target weapons: Assault Rifles (7), LMGs (PKM/M249/LMG201), Pistols (3), Snipers/DMRs (3), Saiga-12K (1).
+// Remaining Shotguns (Super90/M870) and Revolvers/Deagle retain legacy assets.
 namespace SuppressorAssets
 {
 inline constexpr const TCHAR* Root = TEXT("/Game/Weapons/Suppressors_20261220");
@@ -42,6 +42,7 @@ inline const TCHAR* FamilyForWeapon(const FString& Definition)
     if (Definition == TEXT("ue_pit_viper2011")) return TEXT("PitViper2011");
     if (Definition == TEXT("ue_pkm_lowpoly"))   return TEXT("PKM");
     if (Definition == TEXT("ue_m249"))          return TEXT("M249");
+    if (Definition == TEXT("ue_lmg201"))        return TEXT("LMG201");
     return nullptr;
 }
 
@@ -80,12 +81,13 @@ inline float TipLengthCM(const FString& Definition, const FString& Key)
         return bVex ? 14.40f : (bTac ? 13.034f : 13.02f);
     if (Definition == TEXT("ue_pkm_lowpoly"))   return bVex ? 20.70f : (bTac ? 19.2924f : 19.272f);
     if (Definition == TEXT("ue_m249"))          return bVex ? 20.40f : (bTac ? 18.62f : 18.60f);
+    if (Definition == TEXT("ue_lmg201"))        return bVex ? 20.15f : (bTac ? 18.72f : 18.70f);
     return bVex ? 20.00f : (bTac ? 18.62f : 18.60f);
 }
 
 inline const TCHAR* AllFamilies[] = {
     TEXT("Rifle"), TEXT("AKM"), TEXT("QBZ191"), TEXT("HK416"), TEXT("ASH12"),
     TEXT("M24"), TEXT("S12K"), TEXT("M1911"), TEXT("G18"), TEXT("PitViper2011"),
-    TEXT("PKM"), TEXT("M249"),
+    TEXT("PKM"), TEXT("M249"), TEXT("LMG201"),
 };
 }

@@ -507,17 +507,32 @@ def convert_mw19_clip(clip_name, bones_r2, actors_r2, t_arr, skel_info):
     # 5. Apply EXACT rigid similarity transforms for EVERY mechanical WPN_root child bone!
     #    D_wpn(t) @ L_ref[b] preserves exact physical hinge pivots (Cover, Tray, Trigger) AND
     #    exact translation/rotation (Charge, Bolt, Box, NewBox, Belt00..08, SideMag)!
-    direct_map = [
-        ('PKM_Cover',           'M249_Cover'),
-        ('PKM_Tray',            'M249_Tray'),
-        ('PKM_Charge',          'M249_Charge'),
-        ('PKM_InnerCarrier',    'M249_Charge'),
-        ('WPN_bolt',            'M249_Charge'),
-        ('PKM_Trigger',         'M249_Trigger'),
-        ('WPN_Trigger',         'M249_Trigger'),
-        ('PKM_Box',             'M249_Box'),
-        ('New_PKM_Box',         'New_M249_Box'),
-    ]
+    #    Non-reload clips keep the rigid SAW ammo box, cover, tray (and non-charging / non-firing
+    #    mechanisms) strictly locked to L_ref so Source-MDL secondary jitter or single-frame spikes
+    #    (sprint_loop 2.8 cm bounce, melee f13 11.75 cm/41.5 deg spike, fire 1.86 deg rattle,
+    #    holster 2.51 cm drop) can never detach or flicker the ammo box.
+    is_box_reload = clip_name in ('reload', 'reload_empty')
+    is_charge_clip = clip_name in ('draw_first', 'reload_empty', 'reload_smag_empty')
+    is_fire_clip = clip_name in ('fire', 'fire_ads')
+    direct_map = []
+    if is_box_reload:
+        direct_map.extend([
+            ('PKM_Cover',    'M249_Cover'),
+            ('PKM_Tray',     'M249_Tray'),
+            ('PKM_Box',      'M249_Box'),
+            ('New_PKM_Box',  'New_M249_Box'),
+        ])
+    if is_charge_clip:
+        direct_map.extend([
+            ('PKM_Charge',       'M249_Charge'),
+            ('PKM_InnerCarrier', 'M249_Charge'),
+            ('WPN_bolt',         'M249_Charge'),
+        ])
+    if is_fire_clip:
+        direct_map.extend([
+            ('PKM_Trigger', 'M249_Trigger'),
+            ('WPN_Trigger', 'M249_Trigger'),
+        ])
     if clip_name in ('reload_smag', 'reload_smag_empty'):
         direct_map.append(('WPN_SOCKET_Magazine', 'M249_SideMag'))
 
@@ -527,21 +542,30 @@ def convert_mw19_clip(clip_name, bones_r2, actors_r2, t_arr, skel_info):
         L_ue[:, bi] = np.einsum('tij,jk->tik', D_w, L_ref[bi])
 
     # 6. Articulated 9-station 5.56 NATO Belt + 8 M27 links (Old & New, children of PKM_BeltRoot / New_PKM_BeltRoot)
-    for prefix_ue, prefix_r2, root_bn in [
-        ('PKM_Belt',     'M249_Belt',     'PKM_BeltRoot'),
-        ('New_PKM_Belt', 'New_M249_Belt', 'New_PKM_BeltRoot'),
-    ]:
-        L_br = L_ref[idx[root_bn]]
-        inv_L_br = np.linalg.inv(L_br)
-        for i in range(9):
-            D_w = actor_delta_to_wpn_ue(inv_body, actors_r2[:, motion.PART_IDX[f'{prefix_r2}_{i:02d}']])
-            # Cartridges (00..08)
-            bi_c = idx[f'{prefix_ue}_{i:02d}']
-            L_ue[:, bi_c] = inv_L_br @ np.einsum('tij,jk->tik', D_w, L_br @ L_ref[bi_c])
-            # M27 Links (00..07) paired with station i (matches prep_m249_model.py!)
-            if i < 8:
-                bi_l = idx[f'{prefix_ue}_Link_{i:02d}']
-                L_ue[:, bi_l] = inv_L_br @ np.einsum('tij,jk->tik', D_w, L_br @ L_ref[bi_l])
+    #    Preserve baked articulated belt tracks on reloads, fire, idle/walk/jog/draw/inspect; lock
+    #    sprint/holster/melee/super_sprint/jog_out to L_ref so runtime M249BeltDynamics anchors cleanly.
+    lock_belt_clips = {
+        'melee_hit_01', 'melee_miss_01',
+        'sprint_in', 'sprint_loop', 'sprint_out',
+        'jog_out', 'holster',
+        'super_sprint_in', 'super_sprint_loop', 'super_sprint_out',
+    }
+    if clip_name not in lock_belt_clips:
+        for prefix_ue, prefix_r2, root_bn in [
+            ('PKM_Belt',     'M249_Belt',     'PKM_BeltRoot'),
+            ('New_PKM_Belt', 'New_M249_Belt', 'New_PKM_BeltRoot'),
+        ]:
+            L_br = L_ref[idx[root_bn]]
+            inv_L_br = np.linalg.inv(L_br)
+            for i in range(9):
+                D_w = actor_delta_to_wpn_ue(inv_body, actors_r2[:, motion.PART_IDX[f'{prefix_r2}_{i:02d}']])
+                # Cartridges (00..08)
+                bi_c = idx[f'{prefix_ue}_{i:02d}']
+                L_ue[:, bi_c] = inv_L_br @ np.einsum('tij,jk->tik', D_w, L_br @ L_ref[bi_c])
+                # M27 Links (00..07) paired with station i (matches prep_m249_model.py!)
+                if i < 8:
+                    bi_l = idx[f'{prefix_ue}_Link_{i:02d}']
+                    L_ue[:, bi_l] = inv_L_br @ np.einsum('tij,jk->tik', D_w, L_br @ L_ref[bi_l])
 
     return L_ue
 

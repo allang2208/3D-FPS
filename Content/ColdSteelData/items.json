@@ -4236,7 +4236,7 @@
     "ue_icon": "Icons/ue_pkm_lowpoly.png",
     "icon_fallback": "PKM",
     "id": "ue_pkm_lowpoly",
-    "fire_sound": "/Game/Weapons/PKMLowpoly20260922/Audio/S_PKM_Fire.S_PKM_Fire",
+    "fire_sound": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_Fire_01.S_PKM_MW19_Fire_01",
     "isTwoHanded": true,
     "name": "PKM",
     "stack_max": 1,

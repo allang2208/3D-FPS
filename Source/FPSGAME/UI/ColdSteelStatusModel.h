@@ -249,7 +249,7 @@ public:
     FColdSteelSkillEffect PistolEffect(int32 AtLevel=-1) const;
     float PistolWeaponDamage(const FColdSteelItem& Item,float WeaponDamage) const;
     UFUNCTION(BlueprintPure, Category="Skills") float PistolMovementMultiplier() const;
-    /** 机枪类持械减速倍率（0.67 = 减速 33%）；非机枪或不持械时为 1。 */
+    /** 机枪类持械减速倍率（0.85 = 减速 15%）；非机枪或不持械时为 1。 */
     UFUNCTION(BlueprintPure, Category="Skills") float MachineGunMovementMultiplier() const;
     const FColdSteelSkillDefinition& CriticalStrikeDefinition() const { return CriticalStrikeSkill; }
     UFUNCTION(BlueprintPure, Category="Skills") FColdSteelSkillProgress CriticalStrikeProgress() const;

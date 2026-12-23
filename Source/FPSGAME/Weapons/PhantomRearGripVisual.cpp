@@ -165,13 +165,10 @@ void AFPSGAMECharacter::SetGunsmithRearGrip(const FString& Variant, const FGunsm
             }
             if(RearGripAttachment->GetStaticMesh()!=GripMesh)RearGripAttachment->EmptyOverrideMaterials();
             RearGripAttachment->SetStaticMesh(GripMesh);
-            if(Falcon)
-            {
-                RearGripAttachment->AttachToComponent(Rifle,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));
-                RearGripAttachment->SetFirstPersonPrimitiveType(Rifle->FirstPersonPrimitiveType);
-                RearGripAttachment->SetOnlyOwnerSee(Rifle->bOnlyOwnerSee);
-                RearGripAttachment->SetOwnerNoSee(Rifle->bOwnerNoSee);
-            }
+            RearGripAttachment->AttachToComponent(Rifle,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));
+            RearGripAttachment->SetFirstPersonPrimitiveType(Rifle->FirstPersonPrimitiveType);
+            RearGripAttachment->SetOnlyOwnerSee(Rifle->bOnlyOwnerSee);
+            RearGripAttachment->SetOwnerNoSee(Rifle->bOwnerNoSee);
             // Each fitted FBX is authored in its rifle's root frame. Bone scale is 100x.
             RearGripAttachment->SetRelativeTransform(FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f)));
         }

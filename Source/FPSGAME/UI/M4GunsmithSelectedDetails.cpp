@@ -3,6 +3,8 @@
 #include "../Weapons/HK416SilentHunter.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/A762Amethyst.h"
+#include "../Weapons/AKMBodyExterior.h"
+#include "../Weapons/AKMRedRidge.h"
 #include "../Weapons/M249WeaponAssets.h"
 #include "M4GunsmithWidget.h"
 #include "../Weapons/TacticalDeviceVariants.h"
@@ -48,7 +50,8 @@ bool UM4GunsmithWidget::IsCategoryAvailable(const FString& SlotKey) const
     if (HK416HeavyHydraulic::BlocksSlot(SlotKey) && HK416HeavyHydraulic::IsInstalledParts(Model()->Definition(), Model()->Draft()))
         return false;
     if (SlotKey==TacticalDeviceVariants::SecondarySlot && (QBZ191Argent::SingleTactical(Model()->Definition(), Model()->Draft())
-        || A762Amethyst::SingleTactical(Model()->Definition(), Model()->Draft())))
+        || A762Amethyst::SingleTactical(Model()->Definition(), Model()->Draft())
+        || AKMBlackFalcon::SingleTactical(Model()->Definition(), Model()->Draft())))
         return false;
     const auto* Options = Weapon ? Weapon->Options.Find(SlotKey) : nullptr;
     // M249 exposes its separated factory modules before common upgrades exist.
@@ -177,6 +180,13 @@ void UM4GunsmithWidget::RefreshSelectedOption()
     if(TacticalDeviceVariants::IsSlot(SelectedCategory)&&(QBZ191Argent::SingleTactical(Gunsmith->Definition(),Gunsmith->Draft())
         ||A762Amethyst::SingleTactical(Gunsmith->Definition(),Gunsmith->Draft())))
         AddEffect(TEXT("战术挂件｜前握把安装在底轨后段，前段可选装一件镭射或手电。"));
+    else if(TacticalDeviceVariants::IsSlot(SelectedCategory)&&AKMBlackFalcon::SingleTactical(Gunsmith->Definition(),Gunsmith->Draft()))
+    {
+        const bool bFireLance=Gunsmith->Draft().FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id;
+        AddEffect(bFireLance
+            ?TEXT("战术挂件｜矛首前段底部 CNC 短轨可安装一件镭射或手电，前握把安装在底轨中段，互不干涉。")
+            :TEXT("战术挂件｜枪管右侧双管抱箍短轨可安装一件镭射或手电，与全部前握把及裸手握持兼容。"));
+    }
     else if(TacticalDeviceVariants::IsSlot(SelectedCategory)&&HK416SilentHunter::IsInstalledParts(Gunsmith->Definition(),Gunsmith->Draft()))
         AddEffect(TEXT("战术挂件｜护木右侧可安装一件镭射或手电，底轨留给前握把。"));
     else if(TacticalDeviceVariants::IsSlot(SelectedCategory)&&HK416HeavyHydraulic::IsInstalledParts(Gunsmith->Definition(),Gunsmith->Draft()))

@@ -3,6 +3,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "AKMBodyExterior.h"
+#include "AKMRedRidge.h"
 
 // Measured on the authored Soviet rifle after the uniform fit in build.py.
 // WPN_root inherits the FBX 100x scale; these coordinates remain in metres.
@@ -14,7 +15,9 @@ inline const FVector Rear(.0007595263, .1704100072, .1019900516);
 inline const FVector Muzzle(.0008, .5802467465, .0508882552);
 inline bool MatchesPath(const FString& Path)
 {
-    return Path.Contains(TEXT("/AKMIntegration/SovietFab/")) || Path==AKMBlackFalcon::RaisedMeshPath;
+    return Path.Contains(TEXT("/AKMIntegration/SovietFab/"))
+        || Path == AKMBlackFalcon::RaisedMeshPath
+        || Path == AKMRedRidge::TrimmedBaseMeshPath;
 }
 inline bool Matches(const USkeletalMeshComponent* Mesh)
 {

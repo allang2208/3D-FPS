@@ -3,6 +3,8 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Rendering/SkeletalMeshRenderData.h"
+#include "MuzzleBrakeAssets.h"
+#include "SuppressorAssets.h"
 #include "LPVO1to6XAssets.h"
 
 namespace LMG201WeaponAssets
@@ -17,20 +19,13 @@ inline FString DrumAnimationPath(const TCHAR* Family,const TCHAR* Clip)
 {
     return FString::Printf(TEXT("/Game/Weapons/LMG201/Drum46/Animations/%s/A_LMG201_%s_drum_%s"),Family,Family,Clip);
 }
-// ClothReload44 source-time contacts (reference video phases; see SourceAssets ClothReload44).
-inline constexpr float ClothCoverOpen=1.12f,ClothBoxOut=2.10f,ClothOldHidden=2.45f,ClothNewVisible=2.80f;
-inline constexpr float ClothBoxSeat=3.35f,ClothBeltSeat=4.78f,ClothCoverClose=5.22f;
-inline constexpr float ClothDuration=6.2f,ClothReturnStart=5.45f,ClothTrayPull=1.74f;
-// The empty reload has no spent belt in the tray: the hand leaves the lid for the
-// pouch directly and the remaining actions spread over the same 6.2 s clip. Map a
-// normal-clip source time onto the empty clip (ClothReload44 author_motion.py EMPTY_KNOTS).
-inline float ClothEventTime(float NormalSeconds,bool Empty)
+// Wave 2 R5 60 Hz cloth pouch/belt source-time contacts (identical 0..5.2s timing on both tac & empty;
+// reload_cloth_empty appends the 82-deg right-hand folding charging handle rack at 6.08..6.56s).
+inline constexpr float ClothCoverOpen=0.85f,ClothBoxOut=1.95f,ClothOldHidden=2.30f,ClothNewVisible=2.50f;
+inline constexpr float ClothBoxSeat=3.15f,ClothBeltSeat=4.25f,ClothCoverClose=5.20f;
+inline constexpr float ClothDuration=6.233f,ClothReturnStart=5.45f,ClothTrayPull=1.40f;
+inline float ClothEventTime(float NormalSeconds,bool /*Empty*/)
 {
-    constexpr float From[]={1.46f,2.f,ClothReturnStart,ClothDuration},To[]={1.46f,1.8f,5.46f,ClothDuration};
-    if(!Empty||NormalSeconds<=From[0])return NormalSeconds;
-    for(int32 I=1;I<UE_ARRAY_COUNT(From);++I)
-        if(NormalSeconds<=From[I])
-            return FMath::Lerp(To[I-1],To[I],(NormalSeconds-From[I-1])/(From[I]-From[I-1]));
     return NormalSeconds;
 }
 inline FString ClothAnimationPath(const TCHAR* Family,const TCHAR* Clip)
@@ -92,12 +87,17 @@ inline FString AttachmentPath(const FString& Key)
         return LPVO1to6XAssets::MeshPath(TEXT("ue_lmg201"));
     if(Key==TEXT("lpvo_ring"))
         return LPVO1to6XAssets::RingPath();
+    if(MuzzleBrakeAssets::IsUpgradedKey(Key))
+        return MuzzleBrakeAssets::MeshPathForFamily(TEXT("LMG201"),Key);
+    if(SuppressorAssets::IsUpgradedKey(Key))
+        return SuppressorAssets::MeshPathForFamily(TEXT("LMG201"),Key);
     return TEXT("/Game/Weapons/LMG201/Production20260927/Attachments/SM_LMG201_")+Key;
 }
 // Bone-local metres, matching Blender FIT with FBX's reflected Y.
 // Reference02 saddles place the folded leaves above the rail/barrel crown.
+// MuzzleMount Z=+0.04650 matches the exact V7 6-flute heavy barrel centerline (+46.50 mm).
 inline const FVector SightHinges[]={FVector(.0008,-.04252,.0855),FVector(.0008,.54212,.0648)};
-inline const FVector MuzzleMount(.0008,.6877,.04866);
+inline const FVector MuzzleMount(.0008,.6877,.04650);
 inline FTransform OpticMount(const FString& Variant)
 {
     // WPN_root space: the fixed rear rail is separate from LMG201_Cover.

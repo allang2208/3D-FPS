@@ -16,9 +16,9 @@ inline FString Path(const FString& Definition,const FString& Body=FString())
     }
     else if(Definition==TEXT("ue_akm"))
     {
-        const bool Red=Body==TEXT("iron_sturgeon_red_ridge");
-        Family=Red?TEXT("RedRidge"):Body==TEXT("black_falcon_chassis")?TEXT("BlackFalcon"):TEXT("AKM");
-        Name=Red?TEXT("SM_AKM_RR_SkeletonStock"):TEXT("SM_SkeletonStock");
+        // Fire Lance R25 seats cleanly on the native AKM steel receiver trunnion (same height as factory AKM).
+        Family=Body==TEXT("black_falcon_chassis")?TEXT("BlackFalcon"):TEXT("AKM");
+        Name=TEXT("SM_SkeletonStock");
     }
     else if(Definition==TEXT("ue_a762"))
     {

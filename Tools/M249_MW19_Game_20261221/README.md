@@ -20,4 +20,24 @@ Built from approved `M249_MW19_GMod_20261221` R2 (`arc9_cod2019_lm_bruenmk9` / G
 3. `python extract_audio.py`
 4. `python convert_tracks.py`
 5. `UnrealEditor-Cmd.exe ... -run=pythonscript -script=import_to_ue.py`
-6. `Build.bat FPSGAMEEditor Win64 Development "-Project=d:/FPS3D/FPSGAME/FPSGAME.uproject" -NoHotReload`
+6. `UnrealEditor-Cmd.exe ... -run=pythonscript -script=fix_m249_box_flicker_ue.py`
+7. `Build.bat FPSGAMEEditor Win64 Development "-Project=d:/FPS3D/FPSGAME/FPSGAME.uproject" -NoHotReload`
+
+## 2026-12-22 Ammo Box Flicker & Z-Fighting Fix (`fix_m249_box_flicker_ue.py`)
+- **Backup & Rollback**: `F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/M249_MW19_GMod_20261221/Game_R1/Before_BoxFlickerFix/` (24 `.uasset` SHA-256 manifest + `restore_before.ps1`).
+- **Animation Fixes (20 clips patched, `after_box=0.0000 cm / 0.000°`, `guard_drift=0.0000 cm`)**:
+  - Locked `PKM_Box`, `New_PKM_Box`, `PKM_Cover`, `PKM_Tray` (plus non-charging `PKM_Charge`/`PKM_InnerCarrier`/`WPN_bolt`, non-firing `PKM_Trigger`/`WPN_Trigger`, and detached locomotion/melee/holster belt tracks) to exact `idle[0]` `L_ref` across all non-reload clips (`convert_tracks.py` synced).
+  - Eliminated `melee_{hit,miss}_01` `11.75 cm / 41.53°` box & `15.68 cm / 42.39°` belt/cover teleport spikes, `sprint_loop` `2.80 cm` (`4.13 cm` p2p) bouncing box & `9.51 cm` detached belt, `holster` `2.51 cm` drop, `fire` `1.86° / 0.29 cm` hipfire rattle, and `sprint_{in,out}`/`jog_out` seam drift; preserved `draw_first` (`11.53 cm`) / `reload_smag_empty` (`11.46 cm`) charging travel and `reload`/`reload_empty` untouched.
+- **C++ Z-Fighting & Overlap Fixes**:
+  - `PKMLowpolyWeaponAssets.h` + `FPSPlayerBodyMotion.cpp` + `FPSPlayerBodyEquipment.cpp`: shared `EvaluateFeedSectionVisibility()` eliminates Dedicated Server `-NullRHI` `OldBox`+`NewBox` (`1,030` coplanar faces) simultaneous Z-fighting during remote reloads and hides `OldBox`/`OldBelt` on DS when SideMag is fitted.
+  - `M4GunsmithPreview.cpp` + `ColdSteelWeaponIcons.cpp` + `ColdSteelPickupWeapon.cpp`: explicitly exclude `__New` sections so Gunsmith, Icons, and Pickups can never double-render `OldBox + NewBox`.
+  - `M249MW19Assets.h`: tightened `BoxReloadDrop` (`1.48s -> 1.55s`) and `BoxReloadEmptyDrop` (`3.92s -> 4.017s`) to 1 frame before `BoxReloadSwap`/`BoxReloadEmptySwap` to eliminate 5–7 frame `SM_DropMag_m249` double-box overlap.
+- **Receipt & D3D12 Proof**: `F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/M249_MW19_GMod_20261221/Game_R1/ue_box_flicker_fix_receipt.json` · `F:/FPSGAMEData/ArtReviews/Weapons/M249_MW19_GMod_20261221/Game_R1_QA/UE58_D3D12_QA_M249_BoxFlicker_BeforeAfter.png`
+
+## 2026-12-23 PIE Persistent Ammo Box Flicker Root-Cause Fix (`modular_outfits.json` + C++ Guard)
+- **Root Cause**: After the 2026-12-21 26-slot clean reimport of `/Game/Weapons/M249/SK_M249_V7`, `M249_Bipod` / `M249_Surface__OldBox` / `M249_Surface__NewBox` moved to material slots `[7, 8, 9]` while arm slots moved to `[21, 22, 23]` (`Skin_UpperArm`, `Skin_Forearm`, `Skin_Hand`). Both Jason and Kaitlin entries in `Content/ColdSteelData/modular_outfits.json` still had stale `"hide_source_materials": [7, 8, 9]`, causing `UFPSModularOutfitComponent::TickComponent` (`TG_PostUpdateWork`) to fight `PKMLowpolyWeaponAssets::SetSections` (`TG_PrePhysics`) every frame (simultaneous coplanar `OldBox`+`NewBox` Z-fighting in bare-arm mode; every-frame `OldBox` hiding/strobing in clothed mode).
+- **Fixes**:
+  - Updated `/Game/Weapons/M249/SK_M249_V7.SK_M249_V7` `hide_source_materials` to `[21, 22, 23]` for both Jason and Kaitlin in `Content/ColdSteelData/modular_outfits.json` (audited all `498` 1P weapon arm slots across both body variants: `498/498` PASS, `0` other mismatches).
+  - Added `FPSModularOutfit::SourceArmMaterials()` in `Source/FPSGAME/Characters/FPSModularOutfitComponent.cpp` validating 1P weapon slots with `WeaponPresentationMaterials::IsArmSection()` and falling back to name-based arm resolution on stale indices.
+  - Updated `Source/FPSGAME/Weapons/M4DrumVisual.cpp` (`SetGunsmithMagazineAttachment`) to pass live reload state (`IsReloading()`, `bPendingEmptyReload`, `ReloadSourceTime(WeaponStateElapsed)`) into `PKMLowpolyWeaponAssets::SetSections`.
+- **Verification**: `FPSGAMEEditor Win64 Development` `BUILD_EXIT=0` (`UnrealEditor-FPSGAME.dll` `2026-12-23 01:28:22`); headless UE 5.8 check confirmed `Bipod(7)=False, OldBox(8)=True, NewBox(9)=False` in both bare-arm and clothed states (`runtime_tested=false`).

@@ -91,6 +91,8 @@ python Tools/GModMotion/study.py --gma "E:/SteamLibrary/steamapps/workshop/conte
 
 **M870 方案 B 单手冲刺与 Super90 MW22 Expedite 12 整臂移植基线（2026-12-23）**　涵盖 M870 与 Super90（103 骨 `M4` Manny 换臂 + 48 kHz 现代机械 Foley）统一单手高位战术冲刺（`FGripPoseLayer` $C^2$ 离握摆臂 + 零裸护木直回当前前握把）、MatchSaverZ 侧挂红弹空仓拨弹交接、`f=74` 物理快装空管 `SM_M870_Speedloader_Dropped` 客户端抛落及全枪统一阻手器右拇指握姿，见 [瞄具直锁导轨、止鸣消音器与霰弹枪方案 B 升级工程契约](../ue5-weapon-workflow/references/optics-zhiming-and-shotgun-upgrade-contracts.md)。
 
+**QJB-201 MW19 三供弹动作/75 发大弹鼓跨枪推广与 PKM 方案 B 上臂避镜基线（2026-12-24）**　涵盖 QJB-201 软弹链/40 发弯匣/75 发大弹鼓三供弹零扭腕 2-Bone IK、右侧独立拉机柄分体联动、大弹鼓定稿握姿全步枪家族推广、PKM 原包开火/消音开火声替换及方案 B 运行时锁骨/上臂避镜（不改动已定稿左手抓握关键帧）与 M249 弹箱消闪，见 [AKM 火长矛 V4、全 3 枪身 Direct R3 战术件与三挺机枪动画契约](../ue5-weapon-workflow/references/firelance-tactical-lmg201-and-grip-contracts.md)。
+
 [DE-50X R7 正式动作选择](../../Tools/DE50X_Set_R7_20261217/README.md) 使用首次装备、动态待机、普通检视和沿用的 R6 标准换弹。以下 R5 系列仅供历史回溯。
 
 [DE-50X 单动作适配 R5.2](../../Tools/DE50XHero_R52_20261217/README.md) 示范如何在同一个输入位上比较双手移动、镜头转动的速度峰值和各阶段活动量。源腕骨与目标手部权重中心口径不同，分别记录，不能用峰值时间接近推断整条动画一致。用户指定只打磨一个分支时，保留其他分支原样。

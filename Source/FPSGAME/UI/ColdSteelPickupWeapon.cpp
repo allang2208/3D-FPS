@@ -112,7 +112,7 @@ bool AColdSteelPickup::AssembleWorldGun(const FColdSteelItem& Item,UGameInstance
         const int32 M=Render->LODRenderData[L].RenderSections[S].MaterialIndex;const FString Name=Asset->GetMaterials()[M].MaterialSlotName.ToString().ToLower();
         // Match inventory icons: named weapon handles are not first-person hands.
         const bool HandMaterial=Name.Contains(TEXT("hand"))&&!Name.Contains(TEXT("handguard"))&&!Name.Contains(TEXT("charginghandle"))&&!Name.Contains(TEXT("carryhandle"))&&!Name.EndsWith(TEXT("_handle"));
-        const bool Visible=(Asset->GetMaterials()[M].MaterialSlotName!=TEXT("M_DE50_ReserveMagazine") && Asset->GetMaterials()[M].MaterialSlotName!=TEXT("M_N9_ReserveMagazine"))&&Source->IsMaterialSectionShown(M,L)&&!HandMaterial&&!WeaponPresentationMaterials::IsArmSection(Asset->GetMaterials()[M]);
+        const bool Visible=(Asset->GetMaterials()[M].MaterialSlotName!=TEXT("M_DE50_ReserveMagazine") && Asset->GetMaterials()[M].MaterialSlotName!=TEXT("M_N9_ReserveMagazine"))&&!Name.Contains(TEXT("__new"))&&Source->IsMaterialSectionShown(M,L)&&!HandMaterial&&!WeaponPresentationMaterials::IsArmSection(Asset->GetMaterials()[M]);
         Source->ShowMaterialSection(M,S,Visible,L);GunMesh.ShowMaterialSection(M,S,Visible,L);
     }
     TArray<USceneComponent*> Attachments;

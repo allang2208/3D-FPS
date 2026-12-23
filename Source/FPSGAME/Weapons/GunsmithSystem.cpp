@@ -59,7 +59,8 @@ bool SingleByReceiver(const FString& D,const FString& Body)
 {
     return (D==HK416SilentHunter::Weapon&&(Body==HK416SilentHunter::Id||Body==HK416HeavyHydraulic::Id))
         ||(D==QBZ191Obsidian::Weapon&&Body==QBZ191Argent::Id)
-        ||(D==A762Amethyst::Weapon&&Body==A762Amethyst::Id);
+        ||(D==A762Amethyst::Weapon&&Body==A762Amethyst::Id)
+        ||(D==AKMRedRidge::Weapon&&Body!=AKMBlackFalcon::Id);
 }
 bool SingleByReceiver(const FString& D,const FGunsmithParts& Parts)
 {
@@ -74,11 +75,6 @@ bool RequiresM24AdvancedAction(const FString& Slot,const FString& Id)
     if(Id.IsEmpty()||Id==TEXT("false"))return false;
     if(Slot==TEXT("stock"))return Id!=M24Attachments::CheekRest;
     return Slot==TEXT("reargrip")||Slot==TacticalDeviceVariants::PrimarySlot;
-}
-// AKM tactical devices mount only on the modern chassis rails (lower + right).
-bool RequiresAKMModernChassis(const FString& D,const FString& Slot,const FString& Id)
-{
-    return D==AKMRedRidge::Weapon&&TacticalDeviceVariants::IsSlot(Slot)&&!Id.IsEmpty()&&Id!=TEXT("false");
 }
 bool HasRetiredHandmadeBowBody(const FColdSteelItem& Item)
 {
@@ -312,9 +308,6 @@ FGunsmithParts UGunsmithSystem::Normalize(const FString& D,const FGunsmithParts&
         for(auto It=Result.CreateIterator();It;++It)
             if(RequiresM24AdvancedAction(It.Key(),It.Value()))It.RemoveCurrent();
     }
-    if(D==AKMRedRidge::Weapon&&!AKMBlackFalcon::TacticalUnlocked(Result))
-        for(auto It=Result.CreateIterator();It;++It)
-            if(RequiresAKMModernChassis(D,It.Key(),It.Value()))It.RemoveCurrent();
     if(D==ASH12Eclipse::Weapon)
     {
         const FString Body=Result.FindRef(ASH12Eclipse::Slot);
@@ -663,8 +656,6 @@ FString UGunsmithSystem::OptionLockReason(const FString& Slot,const FString& Id)
         return TEXT("当前枪身仅支持一件战术挂件");
     if(DefinitionId==TEXT("ue_m24")&&RequiresM24AdvancedAction(Slot,Id)
         &&!M24Attachments::AdvancedInterfacesUnlocked(Preview))return TEXT("需先安装先进枪机系统");
-    if(RequiresAKMModernChassis(DefinitionId,Slot,Id)&&!AKMBlackFalcon::TacticalUnlocked(Preview))
-        return TEXT("需先安装魔晶护盾系统");
     return FString();
 }
 bool UGunsmithSystem::Select(const FString& Slot,const FString& Id)
@@ -685,11 +676,6 @@ bool UGunsmithSystem::Select(const FString& Slot,const FString& Id)
     }
     const bool LeavesModernChassis=DefinitionId==AKMRedRidge::Weapon&&Slot==AKMRedRidge::Slot
         &&Id!=AKMBlackFalcon::Id&&AKMBlackFalcon::TacticalUnlocked(Preview);
-    if(LeavesModernChassis)
-        for(const TCHAR* Key:{TacticalDeviceVariants::PrimarySlot,TacticalDeviceVariants::SecondarySlot})
-            if(const FString* Value=Preview.Find(Key);Value&&RequiresAKMModernChassis(DefinitionId,Key,*Value))
-                if(const auto* Removed=Option(DefinitionId,Key,*Value))
-                    RemovedParts.Add(CategoryLabel(DefinitionId,Key)+TEXT("·")+Removed->Name);
     const bool EntersEclipse=DefinitionId==ASH12Eclipse::Weapon && Slot==ASH12Eclipse::Slot && Id==ASH12Eclipse::Id;
     const bool LeavesEclipse=Slot==ASH12Eclipse::Slot && Id!=ASH12Eclipse::Id && ASH12Eclipse::IsSelected(DefinitionId,Preview);
     if(DefinitionId==ASH12Eclipse::Weapon && Slot==ASH12Eclipse::Slot && Id!=Preview.FindRef(Slot))
@@ -791,6 +777,11 @@ bool UGunsmithSystem::CanApply(FString& Reason)const
     if(A762Amethyst::SingleTactical(DefinitionId,Preview)&&Preview.Contains(TacticalDeviceVariants::SecondarySlot))
     {
         Reason=TEXT("魔力紫水晶仅支持一个战术挂件");
+        return false;
+    }
+    if(AKMBlackFalcon::SingleTactical(DefinitionId,Preview)&&Preview.Contains(TacticalDeviceVariants::SecondarySlot))
+    {
+        Reason=TEXT("当前 AKM 枪身仅支持一个战术挂件");
         return false;
     }
     if(DefinitionId==ASH12Eclipse::Weapon && !Normalize(DefinitionId,Preview).OrderIndependentCompareEqual(Preview))

@@ -1,9 +1,9 @@
 #pragma once
 #include "CoreMinimal.h"
 
-// Upgraded 4K PBR M7-3B (brake) & KRS-42 (titanium_brake) muzzle brakes (Model R2 / Game R3 + LMG R1).
-// Covers all 16 active target weapons: Assault Rifles (7), LMGs (PKM/M249), Pistols (3), Snipers/DMRs (3), Saiga-12K (1).
-// Remaining LMG (LMG201) and Shotguns (Super90/M870) retain their legacy assets until rebuilt.
+// Upgraded 4K PBR M7-3B (brake) & KRS-42 (titanium_brake) muzzle brakes (Model R2 / Game R3 + LMG R1/R2).
+// Covers all 17 active target weapons: Assault Rifles (7), LMGs (PKM/M249/LMG201), Pistols (3), Snipers/DMRs (3), Saiga-12K (1).
+// Remaining Shotguns (Super90/M870) retain their legacy assets until rebuilt.
 namespace MuzzleBrakeAssets
 {
 inline constexpr const TCHAR* Root = TEXT("/Game/Weapons/MuzzleBrakes_20261220");
@@ -29,6 +29,7 @@ inline const TCHAR* FamilyForWeapon(const FString& Definition)
     if (Definition == TEXT("ue_pit_viper2011")) return TEXT("PitViper2011");
     if (Definition == TEXT("ue_pkm_lowpoly"))   return TEXT("PKM");
     if (Definition == TEXT("ue_m249"))          return TEXT("M249");
+    if (Definition == TEXT("ue_lmg201"))        return TEXT("LMG201");
     return nullptr;
 }
 
@@ -54,12 +55,13 @@ inline float TipLengthCM(const FString& Definition, const FString& Key)
     if (Definition == TEXT("ue_m1911") || Definition == TEXT("ue_pit_viper2011"))
         return bComp ? 3.6975f : 3.40f;
     if (Definition == TEXT("ue_pkm_lowpoly"))   return bComp ? 7.55f : 7.10f;
+    if (Definition == TEXT("ue_lmg201"))        return bComp ? 7.35f : 6.90f;
     return bComp ? 7.25f : 6.80f;
 }
 
 inline const TCHAR* AllFamilies[] = {
     TEXT("Rifle"), TEXT("AKM"), TEXT("QBZ191"), TEXT("HK416"), TEXT("ASH12"),
     TEXT("M24"), TEXT("S12K"), TEXT("M1911"), TEXT("G18"), TEXT("PitViper2011"),
-    TEXT("PKM"), TEXT("M249"),
+    TEXT("PKM"), TEXT("M249"), TEXT("LMG201"),
 };
 }

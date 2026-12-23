@@ -23,11 +23,15 @@ namespace AKMBlackFalcon
     {
         return Option.IsEmpty() || Option == TEXT("false") || Option == TEXT("none");
     }
-    // Both tactical slots exist only on this chassis' rails; every gunsmith,
-    // authority and presentation path gates on the normalized body part.
+    // Black Falcon chassis unlocks dual tactical stations (forward lower + right side rail);
+    // Factory AKM (CNC barrel clamp right rail) and Fire Lance V4 (forward lower rail) each have 1 tactical mount.
     inline bool TacticalUnlocked(const TMap<FString, FString>& Parts)
     {
         return Parts.FindRef(TEXT("body")) == Id;
+    }
+    inline bool SingleTactical(const FString& Definition, const TMap<FString, FString>& Parts)
+    {
+        return Definition == TEXT("ue_akm") && Parts.FindRef(TEXT("body")) != Id;
     }
     // R5 rail tooth faces in the WPN_root art frame (cm): lower rail faces -Z,
     // right rail (-X, selector side) faces -X. Devices and lowered grips seat here.

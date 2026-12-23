@@ -1,5 +1,7 @@
 #include "../Weapons/QBZ191HeatComponent.h"
 #include "../Weapons/AKMRedRidge.h"
+#include "../Weapons/AKMFireLanceRotorComponent.h"
+#include "../Weapons/LMG201WeaponAssets.h"
 #include "../Weapons/FPSMeleeLightningComponent.h"
 #include "../Weapons/A762AmethystComponent.h"
 #include "../Weapons/ASH12EclipseComponent.h"
@@ -186,9 +188,33 @@ FFPSBodyWeapon UFPSPlayerBodyComponent::CaptureWeapon(USkeletalMeshComponent* So
         Result.Materials.Add(EquippedMaterial(Source,I));
         const auto& NativeMaterial=Asset->GetMaterials()[I];
         const FName Slot=NativeMaterial.MaterialSlotName;
-        if((Slot==TEXT("M_AKM_FactoryStock") || Slot==TEXT("M_AKM_FactoryRearGrip")) && !Source->IsMaterialSectionShown(I,0)
-            && (AKMBlackFalcon::InstalledOn(Source) || (Slot==TEXT("M_AKM_FactoryStock") && AKMRedRidge::InstalledOn(Source))))
+        const bool bDSPrimary=GetNetMode()==NM_DedicatedServer&&Character.IsValid()&&Source==Character->AKMViewmodel;
+        const bool bDSCustomStock=bDSPrimary&&Character->HasSkeletonStock();
+        const bool bDSCustomRearGrip=bDSPrimary&&Character->RearGripAttachment&&Character->RearGripAttachment->IsVisible()&&Character->RearGripAttachment->GetStaticMesh()!=nullptr;
+        const bool bDSCustomMuzzle=bDSPrimary&&!Character->MuzzleVariant.IsEmpty()&&Character->MuzzleAttachment&&Character->MuzzleAttachment->IsVisible()&&Character->MuzzleAttachment->GetStaticMesh()!=nullptr;
+        const bool bDSLMG201ReplacedMag=bDSPrimary&&(Character->HasLMG201ClothBox()||(!Character->MagazineAttachmentId.IsEmpty()&&Character->MagazineAttachmentId!=TEXT("false")));
+        if((Slot==TEXT("M_AKM_FactoryStock") || Slot==TEXT("M_AKM_FactoryRearGrip"))
+            && ((!Source->IsMaterialSectionShown(I,0) && AKMSoviet::Matches(Source))
+            || (bDSPrimary && AKMSoviet::Matches(Source)
+                && ((Slot==TEXT("M_AKM_FactoryStock") && bDSCustomStock)
+                    || (Slot==TEXT("M_AKM_FactoryRearGrip") && bDSCustomRearGrip)))))
             Result.HiddenMaterials.AddUnique(I);
+        if(LMG201WeaponAssets::Matches(Source))
+        {
+            const FString SlotStr=Slot.ToString();
+            if(SlotStr.StartsWith(TEXT("M_LMG201_Feed__")))
+                Result.HiddenMaterials.AddUnique(I);
+            else if(SlotStr.StartsWith(TEXT("M_LMG201_Magazine"))&&(bDSLMG201ReplacedMag||!Source->IsMaterialSectionShown(I,0)))
+                Result.HiddenMaterials.AddUnique(I);
+            else if(SlotStr.StartsWith(TEXT("M_LMG201_Cloth33__"))&&Character.IsValid()&&Source==Character->AKMViewmodel&&!Character->HasLMG201ClothBox())
+                Result.HiddenMaterials.AddUnique(I);
+            else if(SlotStr.StartsWith(TEXT("M_LMG201_FactoryMuzzle"))&&(bDSCustomMuzzle||!Source->IsMaterialSectionShown(I,0)))
+                Result.HiddenMaterials.AddUnique(I);
+            else if(SlotStr.Contains(TEXT("FactoryStock"))&&(bDSCustomStock||!Source->IsMaterialSectionShown(I,0)))
+                Result.HiddenMaterials.AddUnique(I);
+            else if(SlotStr.Contains(TEXT("FactoryRearGrip"))&&(bDSCustomRearGrip||!Source->IsMaterialSectionShown(I,0)))
+                Result.HiddenMaterials.AddUnique(I);
+        }
         if((ASH12Eclipse::CustomOn(Source)) && !Source->IsMaterialSectionShown(I,0))
             Result.HiddenMaterials.AddUnique(I);
         // Reload cartridge visibility is carried by the motion section mask.
@@ -216,7 +242,8 @@ FFPSBodyWeapon UFPSPlayerBodyComponent::CaptureWeapon(USkeletalMeshComponent* So
     const bool bFittedRail=bPrimarySource&&(Character->ActiveInventoryWeaponDefinition==TEXT("ue_m4a1")
         ||Character->IsHK416Weapon()||Character->ActiveInventoryWeaponDefinition==TEXT("ue_qbz191")
         ||Character->ActiveInventoryWeaponDefinition==TEXT("ue_a762")||Character->ActiveInventoryWeaponDefinition==TEXT("ue_ash12")
-        ||Character->ActiveInventoryWeaponDefinition==TEXT("ue_m16a2"));
+        ||Character->ActiveInventoryWeaponDefinition==TEXT("ue_m16a2")||Character->ActiveInventoryWeaponDefinition==TEXT("ue_lmg201")
+        ||Character->ActiveInventoryWeaponDefinition==TEXT("ue_akm"));
     if(bFittedRail || (bPrimarySource&&(SVCHWeaponAssets::Matches(Source)||AKMSoviet::Matches(Source))))
     {
         // The server may receive only the final loadout. Build the same part list
@@ -270,7 +297,7 @@ FFPSBodyWeapon UFPSPlayerBodyComponent::CaptureWeapon(USkeletalMeshComponent* So
     {
         bool bTransientFX=false;
         for(const USceneComponent* Walk=Part;Walk&&Walk!=Source;Walk=Walk->GetAttachParent())
-            if(Walk->ComponentHasTag(TEXT("WeaponTransientFX"))){bTransientFX=true;break;}
+            if(Walk->ComponentHasTag(TEXT("WeaponTransientFX"))||Walk->ComponentHasTag(AKMRedRidge::RotorTag)){bTransientFX=true;break;}
         if(bTransientFX)continue;
         FFPSBodyAttachment Entry;Entry.Mesh=Part->GetStaticMesh();
         // A hidden first-person carrier still owns installed warhammer modules.
@@ -941,6 +968,8 @@ void UFPSPlayerBodyComponent::UpdateWorldWeaponPresentation()
         Solar->RefreshLight();
     if(auto* Heat=GetOwner()?GetOwner()->FindComponentByClass<UQBZ191HeatComponent>():nullptr)
         Heat->RefreshArt();
+    if(auto* FLRotor=GetOwner()?GetOwner()->FindComponentByClass<UAKMFireLanceRotorComponent>():nullptr)
+        FLRotor->NotifyWorldWeaponChanged();
     if(auto* GS=GetOwner()?GetOwner()->FindComponentByClass<UAKMGunShieldComponent>():nullptr)
         GS->NotifyWorldWeaponChanged();
 }

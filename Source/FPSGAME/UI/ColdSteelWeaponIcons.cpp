@@ -148,7 +148,8 @@ TMap<FString,FString> UColdSteelWeaponIcons::CatalogExportParts(const FColdSteel
         Result.Remove(TacticalDeviceVariants::SecondarySlot);
     }
     if(HK416SilentHunter::IsInstalledParts(I.Definition,Result)||HK416HeavyHydraulic::IsInstalledParts(I.Definition,Result)
-        ||QBZ191Argent::SingleTactical(I.Definition,Result)||A762Amethyst::SingleTactical(I.Definition,Result))
+        ||QBZ191Argent::SingleTactical(I.Definition,Result)||A762Amethyst::SingleTactical(I.Definition,Result)
+        ||AKMBlackFalcon::SingleTactical(I.Definition,Result))
     {
         const FString Secondary=Result.FindRef(TacticalDeviceVariants::SecondarySlot);
         if(!TacticalDeviceVariants::IsDevice(Result.FindRef(TacticalDeviceVariants::PrimarySlot))&&TacticalDeviceVariants::IsDevice(Secondary))
@@ -190,10 +191,11 @@ FString UColdSteelWeaponIcons::Key(const FColdSteelItem& I) const
     if(!bCatalogExport && I.Definition==TEXT("ue_ash12"))Result+=TEXT("|ash12_direct=3");
     if(I.Definition==TEXT("ue_m16a2"))Result+=TEXT("|m16_direct=3");
     if(Parts.FindRef(TEXT("underbarrel"))==TEXT("angled_foregrip"))Result+=TEXT("|resonance=2");
-    if((bLive191||bLiveM4||bLive416||(!bCatalogExport&&I.Definition==A762Amethyst::Weapon))&&
+    if((bLive191||bLiveM4||bLive416||(!bCatalogExport&&I.Definition==A762Amethyst::Weapon)||(!bCatalogExport&&I.Definition==AKMRedRidge::Weapon))&&
         (Parts.Contains(TacticalDeviceVariants::PrimarySlot)||Parts.Contains(TacticalDeviceVariants::SecondarySlot)))
         Result+=TEXT("|rail_lock=3");
     if(!bCatalogExport && I.Definition==A762Amethyst::Weapon)Result+=TEXT("|a762_mounts=1");
+    if(!bCatalogExport && I.Definition==AKMRedRidge::Weapon)Result+=TEXT("|akm_r3=1");
     if(bLiveM4)Result+=TEXT("|m4a1_studio=2");
     if(bLive416)Result+=TEXT("|hk416_studio=2");
     if(bLiveLongGunStudio)Result+=TEXT("|longgun_studio=2");
@@ -201,11 +203,11 @@ FString UColdSteelWeaponIcons::Key(const FColdSteelItem& I) const
         Result+=TEXT("|frame_skin=3");
     if(I.Definition==M870WeaponAssets::Definition)Result+=TEXT("|gun_only=2");
     if(I.Definition==TEXT("ue_rsh12"))Result+=TEXT("|barrel_frame=2|mechanism=1");
-    if(I.Definition==TEXT("ue_m249"))Result+=TEXT("|icon_studio=5");
+    if(I.Definition==TEXT("ue_m249"))Result+=TEXT("|icon_studio=6");
     if(I.Definition==AKMRedRidge::Weapon && Parts.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id)
-        Result+=TEXT("|red_ridge_mounts=23");
+        Result+=TEXT("|red_ridge_mounts=32");
     if(I.Definition==AKMRedRidge::Weapon && Parts.FindRef(AKMRedRidge::Slot)==AKMBlackFalcon::Id)
-        Result+=TEXT("|black_falcon=1");
+        Result+=TEXT("|black_falcon=2");
     if(I.Definition==A762EMRail::Weapon && Parts.FindRef(A762EMRail::Slot)==A762EMRail::Id)
         Result+=TEXT("|em_rail=1");
     if(I.Definition==A762Amethyst::Weapon && Parts.FindRef(A762Amethyst::Slot)==A762Amethyst::Id)
@@ -453,33 +455,25 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
         Capture->bCaptureEveryFrame=false;Capture->bCaptureOnMovement=false;Capture->ShowFlags.SetAtmosphere(false);Capture->ShowFlags.SetFog(false);Capture->ShowFlags.SetVolumetricFog(false);Capture->ShowFlags.SetMotionBlur(false);Capture->ShowFlags.SetBloom(false);
         Capture->PostProcessSettings.bOverride_AutoExposureMethod=true;Capture->PostProcessSettings.AutoExposureMethod=AEM_Manual;Studio->AddComponent(Capture,FTransform::Identity);
     }
-    // Dark regional steel (M249, Knight Heavy Plate) needs a brighter studio cubemap
+    // Dark regional steel (Knight Heavy Plate) needs a brighter studio cubemap
     // for readable small icons. Keep actual materials and restore defaults for the next subject.
-    const bool M249Icon=I.Definition==TEXT("ue_m249");
     const bool bKnightPlateIcon=I.Definition.StartsWith(TEXT("ue_knight_plate_"))||I.Definition.StartsWith(TEXT("ue_arcane_templar_"))||I.Definition.StartsWith(TEXT("ue_heavy_tactical_"));
     const auto LightParts=bCatalogExport?CatalogExportParts(I):(GetGameInstance()&&GetGameInstance()->GetSubsystem<UGunsmithSystem>()?GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Installed(I):TMap<FString,FString>());
     const bool bFrostM4=I.Definition==M4FrostArcane::Weapon&&LightParts.FindRef(M4FrostArcane::Slot)==M4FrostArcane::Id;
     const bool bEnergyM4=I.Definition==M4EnergyAccelerator::Weapon&&LightParts.FindRef(M4EnergyAccelerator::Slot)==M4EnergyAccelerator::Id;
-    // Unify all 15 non-M249 long guns (rifles, LMGs, shotguns, snipers) onto the approved M4/HK416 studio lighting
+    // Unify all 16 long guns (rifles, LMGs including upgraded matte M249, shotguns, snipers) onto the approved M4/HK416 studio lighting
     // so live backpack icons and static catalog PNGs match across every weapon family.
     const bool bStandardLongGun=
         I.Definition==M4FrostArcane::Weapon || I.Definition==HK416SilentHunter::Weapon || I.Definition==QBZ191Obsidian::Weapon ||
         I.Definition==TEXT("ue_akm") || I.Definition==TEXT("ue_a762") || I.Definition==TEXT("ue_m16a2") || I.Definition==TEXT("ue_ash12") ||
-        I.Definition==TEXT("ue_lmg201") || I.Definition==TEXT("ue_pkm_lowpoly") ||
+        I.Definition==TEXT("ue_lmg201") || I.Definition==TEXT("ue_pkm_lowpoly") || I.Definition==TEXT("ue_m249") ||
         I.Definition==TEXT("ue_saiga12k") || I.Definition==TEXT("ue_super90") || I.Definition==TEXT("ue_m870") ||
         I.Definition==TEXT("ue_svd") || I.Definition==TEXT("ue_svch") || I.Definition==TEXT("ue_m24");
-    const bool bM249BareNoBipod=M249Icon && !M249WeaponAssets::HasFactoryBipod(LightParts.FindRef(TEXT("bipod"))) && LightParts.Num()==1;
-    Studio->DirectionalLight->SetWorldRotation(M249Icon?(bM249BareNoBipod?FRotator(-32.f,-31.f,0.f):FRotator(-18,0,0)):(bKnightPlateIcon?FRotator(-20,-15,0):FRotator(-35,-35,0)));
+    Studio->DirectionalLight->SetWorldRotation(bKnightPlateIcon?FRotator(-20,-15,0):FRotator(-35,-35,0));
     const bool bCompound=I.Definition==TEXT("bow_frontier_compound");
-    Studio->DirectionalLight->SetIntensity(M249Icon?(bM249BareNoBipod?7.5f:12.f):(bKnightPlateIcon?12.f:(bCompound?8.5f:((bFrostM4||bEnergyM4||bStandardLongGun)?7.5f:6.f))));
+    Studio->DirectionalLight->SetIntensity(bKnightPlateIcon?12.f:(bCompound?8.5f:((bFrostM4||bEnergyM4||bStandardLongGun)?7.5f:6.f)));
     if(Studio->SkyLight)
-        Studio->SkyLight->SetIntensity(M249Icon?(bM249BareNoBipod?2.0f:6.f):(bKnightPlateIcon?6.5f:(bCompound?2.5f:((bFrostM4||bEnergyM4)?2.4f:(bStandardLongGun?2.0f:1.f)))));
-    if(M249Icon && LightParts.FindRef(TEXT("stock"))==TEXT("skeleton"))
-    {
-        Studio->DirectionalLight->SetWorldRotation(FRotator(-32.f,-31.f,0.f));
-        Studio->DirectionalLight->SetIntensity(9.f);
-        if(Studio->SkyLight)Studio->SkyLight->SetIntensity(3.4f);
-    }
+        Studio->SkyLight->SetIntensity(bKnightPlateIcon?6.5f:(bCompound?2.5f:((bFrostM4||bEnergyM4)?2.4f:(bStandardLongGun?2.0f:1.f))));
     PrepareStep=1;return true;
     }
     if(ColdSteelInventory::IsBow(I)){const bool Ready=PrepareBow(I);PrepareStep=7;return Ready;}

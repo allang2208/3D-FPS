@@ -3,6 +3,7 @@
 #include "AKMMW19Assets.h"
 #include "PKMMW19Assets.h"
 #include "M249MW19Assets.h"
+#include "LMG201MW19Assets.h"
 #include "DesertEagleAssets.h"
 #include "NightjarAssets.h"
 #include "G18WeaponAssets.h"
@@ -76,6 +77,18 @@ FWeaponReloadStages WeaponReloadStages::ForWeapon(const FString& Definition, boo
         if (Empty)
             return {AKMMW19Assets::ReloadEmptyInsert, AKMMW19Assets::ReloadEmptyCycleBegin, AKMMW19Assets::ReloadEmptyReady};
         return {AKMMW19Assets::ReloadInsert, AKMMW19Assets::ReloadInsert, AKMMW19Assets::ReloadInsert};
+    }
+    if (LMG201MW19Assets::SupportsDefinition(Definition))
+    {
+        if (Drum)
+        {
+            if (Empty)
+                return {LMG201MW19Assets::DrumReloadEmptyInsert, LMG201MW19Assets::DrumReloadEmptyCycle, LMG201MW19Assets::DrumReloadEmptyReady};
+            return {LMG201MW19Assets::DrumReloadInsert, LMG201MW19Assets::DrumReloadInsert, LMG201MW19Assets::DrumReloadInsert};
+        }
+        if (Empty)
+            return {LMG201MW19Assets::MagReloadEmptyInsert, LMG201MW19Assets::MagReloadEmptyCycle, LMG201MW19Assets::MagReloadEmptyReady};
+        return {LMG201MW19Assets::MagReloadInsert, LMG201MW19Assets::MagReloadInsert, LMG201MW19Assets::MagReloadInsert};
     }
     if (Definition == TEXT("ue_akm") || Definition == TEXT("ue_a762") || Definition == TEXT("ue_lmg201"))
         return {220.f/120.f, 270.f/120.f, Empty ? 350.f/120.f : 220.f/120.f};

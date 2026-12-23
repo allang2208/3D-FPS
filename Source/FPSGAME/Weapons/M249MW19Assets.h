@@ -43,8 +43,9 @@ namespace M249MW19Assets
     //   reload_empty (8.367s): bolt rack 0.85..1.22s, cover open 2.35s, box out 3.70s, swap 4.033s, box seated 5.267s, belt 6.10s, cover close 7.217s
     inline constexpr float BoxReloadSwap        = 1.566667f;
     inline constexpr float BoxReloadEmptySwap   = 4.033333f;
-    inline constexpr float BoxReloadDrop        = 1.480000f;
-    inline constexpr float BoxReloadEmptyDrop   = 3.920000f;
+    // Release 1 frame (16.7 ms) before __OldBox hides offscreen so physical SM_DropMag_m249 never double-flashes over OldBox.
+    inline constexpr float BoxReloadDrop        = 1.550000f;
+    inline constexpr float BoxReloadEmptyDrop   = 4.016667f;
     inline constexpr float ReloadInsert         = 2.666667f;
     inline constexpr float ReloadCycleBegin     = 3.566667f;
     inline constexpr float ReloadReady          = 4.616667f;

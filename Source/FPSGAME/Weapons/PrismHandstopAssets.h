@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "AKMBodyExterior.h"
+#include "AKMRedRidge.h"
 #include "ASH12DirectFit.h"
 #include "M16DirectFit.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -28,7 +29,7 @@ namespace PrismHandstopAssets
     inline const TCHAR* KeyForDefinitionAndBody(const FString& Definition, const FString& Body)
     {
         if (Definition == TEXT("ue_m4a1") || Definition == TEXT("ue_qbz191")) return TEXT("M4");
-        if (Definition == TEXT("ue_akm")) return Body == AKMBlackFalcon::Id ? TEXT("AKM_BF") : TEXT("AKM");
+        if (Definition == TEXT("ue_akm")) return (Body == AKMBlackFalcon::Id || Body == AKMRedRidge::Id) ? TEXT("AKM_BF") : TEXT("AKM");
         if (Definition == TEXT("ue_hk416")) return TEXT("HK416");
         if (Definition == TEXT("ue_a762")) return TEXT("A762");
         if (Definition == TEXT("ue_ash12"))
@@ -55,7 +56,7 @@ namespace PrismHandstopAssets
     inline const TCHAR* KeyForDefinitionAndHost(const FString& Definition, const USkeletalMeshComponent* Host)
     {
         if (Definition == TEXT("ue_akm"))
-            return AKMBlackFalcon::InstalledOn(Host) ? TEXT("AKM_BF") : TEXT("AKM");
+            return (AKMBlackFalcon::InstalledOn(Host) || AKMRedRidge::InstalledOn(Host)) ? TEXT("AKM_BF") : TEXT("AKM");
         if (Definition == TEXT("ue_ash12"))
         {
             const int32 Idx = ASH12DirectFit::BodyIndex(Host);

@@ -81,6 +81,9 @@ void AFPSGAMECharacter::SetGunsmithHandstop(const FString& Variant)
             VerticalGripAssets::Seat(VerticalForegrip.Get(),Variant,ActiveInventoryWeaponDefinition,AKMViewmodel.Get());
         if(Variant==TEXT("prism_handstop") && bInventoryWeaponReady && !IsM24Weapon())
             PrismHandstopAssets::Seat(PrismHandstop.Get(),ActiveInventoryWeaponDefinition,AKMViewmodel.Get());
+        if(bInventoryWeaponReady && AKMSoviet::Matches(AKMViewmodel))
+            for (auto* Grip : {AngledForegrip.Get(), CantedForegrip.Get(), VerticalForegrip.Get(), PrismHandstop.Get()})
+                AKMRedRidge::FitForegrip(AKMViewmodel, Grip);
     };
     const bool Stable=Variant==LMGStabilityGrip::Id&&LMGStabilityGrip::Supports(ActiveInventoryWeaponDefinition);
     if(M249WeaponAssets::Matches(AKMViewmodel))

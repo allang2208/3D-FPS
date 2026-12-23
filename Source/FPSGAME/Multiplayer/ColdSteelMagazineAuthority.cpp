@@ -5,6 +5,7 @@
 #include "../Weapons/GunsmithSystem.h"
 #include "../Weapons/WeaponReloadStages.h"
 #include "../Weapons/LMG201WeaponAssets.h"
+#include "../Weapons/LMG201MW19Assets.h"
 #include "../Weapons/M249SideMagazine.h"
 #include "../Weapons/M249MW19Assets.h"
 #include "../Weapons/M249ReloadTiming.h"
@@ -174,15 +175,16 @@ void AColdSteelPlayerState::BeginGenericReload(FPistolServerReload& R,AFPSGAMECh
     R.Count=R.CycleOnly?0:Room;
     const bool Cloth=Pawn->HasLMG201ClothBox(), Side=Pawn->HasM249SideMagazine();
     const bool M249=Gun->Definition==TEXT("ue_m249");
-    R.PendingCycle=Cloth?2:R.Empty?1:((M249&&!Side)||Gun->Definition==TEXT("ue_pkm_lowpoly"))?2:0;
+    R.PendingCycle=Cloth?(R.Empty?1:2):R.Empty?1:((M249&&!Side)||Gun->Definition==TEXT("ue_pkm_lowpoly"))?2:0;
     auto Stages=WeaponReloadStages::ForWeapon(Gun->Definition,R.Empty,Pawn->bDrumInstalled);
     const UAnimSequence* Clip=R.Empty?Pawn->ReloadEmptyAnimation.Get():Pawn->ReloadAnimation.Get();
     if(Pawn->bDrumInstalled)Clip=R.Empty?Pawn->DrumReloadEmptyAnimation.Get():Pawn->DrumReloadAnimation.Get();
     if(Cloth)
     {
         Clip=R.Empty?Pawn->LMG201ClothReloadEmptyAnimation.Get():Pawn->LMG201ClothReloadAnimation.Get();
-        const float Seat=LMG201WeaponAssets::ClothEventTime(LMG201WeaponAssets::ClothBoxSeat,R.Empty);
-        Stages={Seat,Seat,LMG201WeaponAssets::ClothEventTime(LMG201WeaponAssets::ClothCoverClose,R.Empty)};
+        Stages=R.Empty
+            ? FWeaponReloadStages{LMG201MW19Assets::ClothReloadInsert, LMG201MW19Assets::ClothEmptyCycleBegin, LMG201MW19Assets::ClothEmptyReady}
+            : FWeaponReloadStages{LMG201MW19Assets::ClothReloadInsert, LMG201MW19Assets::ClothReloadCycleBegin, LMG201MW19Assets::ClothReloadReady};
     }
     if(Side)
     {

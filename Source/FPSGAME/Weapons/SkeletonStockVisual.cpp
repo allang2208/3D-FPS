@@ -65,6 +65,18 @@ void FitRedRidgeStock(const USkeletalMeshComponent* Rifle, const FString& Varian
     }
 }
 
+bool HasRedRidgeStockRoof(const USkeletalMeshComponent* Rifle)
+{
+    if (!Rifle) return false;
+    static const FName RoofSocket(TEXT("RR_VisualStockRoof"));
+    for (const USceneComponent* Child : Rifle->GetAttachChildren())
+    {
+        const auto* Exterior = Cast<UStaticMeshComponent>(Child);
+        if (IsValid(Exterior) && Exterior->DoesSocketExist(RoofSocket)) return true;
+    }
+    return false;
+}
+
 bool IsFactoryStock(FString Name)
 {
     Name.ReplaceInline(TEXT(" "),TEXT("_"));
@@ -236,7 +248,7 @@ void AFPSGAMECharacter::SetGunsmithStock(const FString& Variant)
     const bool EnergyStock=Variant==M4EnergyAccelerator::StockId&&bUsingM4Infima;
     const bool Enabled=((bUseQBZ191&&(Variant==QBZ191Argent::Stock||QBZ191Obsidian::IsStock(Variant)))||Stock416||EnergyStock||CheekRest||(!bUseASH12&&(Variant==TEXT("skeleton")||QR||Core||Tactical)&&(bUsingM4Infima||AKM||bUseQBZ191||A762||PKM||SVD||LMG201)))&&bInventoryWeaponReady;
     const bool RedRidge=AKM&&bInventoryWeaponReady&&AKMRedRidge::InstalledOn(Rifle);
-    const bool ShiftFactoryWood=RedRidge&&!Enabled;
+    const bool ShiftFactoryWood=RedRidge&&!Enabled&&HasRedRidgeStockRoof(Rifle);
     const bool ReplaceFactory=(Enabled&&!CheekRest)||ShiftFactoryWood;
     bool HasSection=false;
     for(const auto& Material:Asset->GetMaterials())HasSection|=IsFactoryStock(Material.MaterialSlotName.ToString());

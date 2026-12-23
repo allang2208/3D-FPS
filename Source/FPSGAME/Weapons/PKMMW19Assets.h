@@ -6,6 +6,8 @@
 namespace PKMMW19Assets
 {
     inline constexpr const TCHAR* Root = TEXT("/Game/Weapons/PKM_MW19_R2");
+    inline constexpr int32 FireVariantCount = 4;
+    inline constexpr int32 SuppressedVariantCount = 4;
 
     inline bool SupportsDefinition(const FString& Definition)
     {
@@ -25,6 +27,16 @@ namespace PKMMW19Assets
     inline FString SoundPath(const TCHAR* Key)
     {
         return FString::Printf(TEXT("%s/Audio/S_PKM_MW19_%s.S_PKM_MW19_%s"), Root, Key, Key);
+    }
+
+    inline FString FireSoundPath(int32 Index)
+    {
+        return FString::Printf(TEXT("%s/Audio/S_PKM_MW19_Fire_%02d.S_PKM_MW19_Fire_%02d"), Root, Index, Index);
+    }
+
+    inline FString SuppressedSoundPath(int32 Index)
+    {
+        return FString::Printf(TEXT("%s/Audio/S_PKM_MW19_Suppressed_%02d.S_PKM_MW19_Suppressed_%02d"), Root, Index, Index);
     }
 
     // Hybrid PKM reload timeline (source seconds @ 60 Hz):

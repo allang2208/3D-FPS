@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "Styling/SlateTypes.h"
 #include "ColdSteelInventoryPopup.generated.h"
 class UColdSteelInventoryWidget;
 class UColdSteelStatusModel;
@@ -24,6 +25,8 @@ private:
     UPROPERTY() TObjectPtr<UColdSteelStatusModel> Model;
     UPROPERTY() TObjectPtr<UVerticalBox> Stack;
     UPROPERTY() TObjectPtr<UEditableTextBox> Quantity;
+    /** UE 5.8 UEditableTextBox::SetWidgetStyle 会直接传递 &InStyle 给 SEditableTextBox，需持久成员保活。 */
+    UPROPERTY(Transient) FEditableTextBoxStyle QuantityStyle;
     UPROPERTY() TObjectPtr<UTextBlock> Message;
     UPROPERTY() TObjectPtr<UTextBlock> DropCaption;
     FString ItemId;

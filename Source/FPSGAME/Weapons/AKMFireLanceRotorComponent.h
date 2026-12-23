@@ -1,0 +1,77 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "AKMFireLanceRotorComponent.generated.h"
+
+class UColdSteelStatusModel;
+class UMaterialInstanceDynamic;
+class UStaticMeshComponent;
+
+USTRUCT()
+struct FAKMFireLanceRotorRig
+{
+    GENERATED_BODY()
+
+    TWeakObjectPtr<UStaticMeshComponent> Exterior;
+    TWeakObjectPtr<UStaticMeshComponent> Rotor;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> RotorMID;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> BodyMID;
+    bool bOwnsRotorComponent = false;
+    float LastCoreHeat = -1.f;
+
+    void DestroyOwnedRotor();
+};
+
+/** Client-only high-speed coaxial turbine rotor + incandescent crimson overdrive driver
+ *  for AKM Legendary Body "火长矛枪身系统" (iron_sturgeon_red_ridge, V4 Ember Railgun):
+ *
+ *  - Continuous coaxial idle spin (~320 deg/s around barrel Y axis) + breathing crimson core glow.
+ *  - On every local 1P or remote 3P shot (`NotifyShot()`): electromagnetic spin surges up to
+ *    2160 deg/s (6 rev/s) while `CoreHeat` drives blazing scarlet-crimson overdrive across the
+ *    independent rotor core & railgun barrel heat slits, spooling down smoothly over ~1.35 s.
+ *  - Supports 1P viewmodel, 3P world weapon (distance/occlusion gated, 3000 cm cull), and
+ *    Gunsmith 3D workbench live preview (`AdvancePreviewSpin`).
+ *  - Dedicated Server Safe: ZERO tick, ZERO MIDs, ZERO cosmetic components, ZERO net bandwidth. */
+UCLASS(ClassGroup=(Weapons), meta=(BlueprintSpawnableComponent))
+class FPSGAME_API UAKMFireLanceRotorComponent : public UActorComponent
+{
+    GENERATED_BODY()
+
+public:
+    UAKMFireLanceRotorComponent();
+
+    void Configure(const UColdSteelStatusModel* InProfile, bool bWeaponSwitched = false);
+    void NotifyShot();
+    void NotifyWorldWeaponChanged();
+    void HandleOwnerDeath();
+
+    /** Advance smooth crimson rotor spin inside the Gunsmith / Artisan Refit 3D workbench preview. */
+    void AdvancePreviewSpin(float DeltaTime);
+
+    /** Fast check for whether this actor currently carries a Fire Lance exterior on 1P or 3P meshes. */
+    static bool HasFireLanceOnActor(const AActor* Actor);
+
+protected:
+    virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+private:
+    bool ShouldRunPresentation() const;
+    void RefreshWorldRigs();
+    void EnsureRigMIDs(FAKMFireLanceRotorRig& Rig);
+    void PushRigPresentation(FAKMFireLanceRotorRig& Rig, float AngleDeg, float CoreHeat, bool bSyncVisibilityFromExterior);
+    void DestroyWorldRigs();
+
+    float SpinAngleDeg = 0.f;
+    float OverdriveAlpha = 0.f;
+    float OverdriveHold = 0.f;
+    float PulseClock = 0.f;
+    float NextWorldScanTime = 0.f;
+    bool bLocalEquipped = false;
+    bool bWorldDirty = true;
+
+    UPROPERTY(Transient) FAKMFireLanceRotorRig FirstPersonRig;
+    UPROPERTY(Transient) TArray<FAKMFireLanceRotorRig> WorldRigs;
+    TWeakObjectPtr<class UFPSCombatHealthComponent> CachedHealth;
+};

@@ -17,14 +17,17 @@ struct FFPSOutfitArmClearance
 private:
     struct FArm
     {
-        int32 Upper = INDEX_NONE, Lower = INDEX_NONE, Hand = INDEX_NONE;
+        int32 Clavicle = INDEX_NONE, Upper = INDEX_NONE, UpperTwist1 = INDEX_NONE, UpperTwist2 = INDEX_NONE, Lower = INDEX_NONE, Hand = INDEX_NONE;
         TArray<int32> UpperBones, LowerBones;
     };
     FArm Arms[2];
     TSharedPtr<FASH12SupportArm> Oden;
     TSharedPtr<FResonanceSupport> Resonance;
+    FQuat PKMCamRetreat = FQuat::Identity;
+    double PKMLastTime = -1.;
     TWeakObjectPtr<USkeletalMesh> CachedMesh;
     TWeakObjectPtr<UCameraComponent> Camera;
     TWeakObjectPtr<UFPSModularOutfitComponent> Outfit;
     void Cache(USkeletalMeshComponent& Mesh);
+    void ResetPKM() { PKMCamRetreat = FQuat::Identity; PKMLastTime = -1.; }
 };

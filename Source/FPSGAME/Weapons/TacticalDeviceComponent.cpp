@@ -32,6 +32,8 @@
 #include "M16AstralOrrery.h"
 #include "M24Attachments.h"
 #include "AKMSovietCalibration.h"
+#include "AKMRedRidge.h"
+#include "AKMBodyExterior.h"
 #include "GunsmithSystem.h"
 #include "DanWesson715WeaponAssets.h"
 #include "RSH12TacticalAssets.h"
@@ -184,6 +186,32 @@ FTransform QBZ191TacticalMount(const USkeletalMeshComponent* Rifle,const FString
     const FDeviceSeatOffsets& Row=bBridge?Argent:bCarbon?(Secondary?Carbon2:Carbon1):(Secondary?Factory2:Factory1);
     const double Roll=bBridge?UE_DOUBLE_HALF_PI:Secondary?UE_DOUBLE_PI:0.;
     return FTransform(FQuat(FVector::RightVector,Roll),Row.ForKind(Kind)*.001,FVector(.01));
+}
+
+// QJB-201 Contact R1 Dual-Side 5-Slot CNC MIL-STD-1913 Rails on V7 Forward Nose Shroud.
+// Pure 180-deg roll about rail axis (0.80, 420.50, 36.50) mm keeps lens & emitter handedness intact.
+FTransform LMG201TacticalMount(bool Secondary)
+{
+    return FTransform(FQuat(FVector::RightVector,Secondary?UE_DOUBLE_PI:0.),FVector(.0008,.4205,.0365),FVector(.01));
+}
+
+// AKM 3-body Direct R3 tactical stations (WPN_root art mm -> WPN_root 100x m, positive 0.01 scale):
+// Body 0 (Factory AKM) : Right 3 o'clock CNC Figure-8 Barrel+Gas Clamp (-18.0, 402.0, 63.0) mm, roll=PI
+// Body 1 (Fire Lance)  : Forward Lower CNC 5-slot rail (0.8, 432.0, -1.0) mm, roll=+PI/2
+// Body 2 (Black Falcon): Slot 1 Lower rail (0.8, 430.0, 7.6) mm roll=+PI/2; Slot 2 Right rail (-30.9, 420.0, 41.0) mm roll=PI
+FTransform AKMTacticalMount(const USkeletalMeshComponent* Rifle, bool Secondary)
+{
+    const bool bFalcon = AKMBlackFalcon::InstalledOn(Rifle);
+    const bool bFireLance = !bFalcon && AKMRedRidge::InstalledOn(Rifle);
+    if (bFalcon)
+    {
+        return Secondary
+            ? FTransform(FQuat(FVector::RightVector, UE_DOUBLE_PI),      FVector(-.0309, .4200, .0410), FVector(.01))
+            : FTransform(FQuat(FVector::RightVector, UE_DOUBLE_HALF_PI), FVector( .0008, .4300, .0076), FVector(.01));
+    }
+    if (bFireLance)
+        return FTransform(FQuat(FVector::RightVector, UE_DOUBLE_HALF_PI), FVector(.0008, .4320, -.0010), FVector(.01));
+    return FTransform(FQuat(FVector::RightVector, UE_DOUBLE_PI), FVector(-.0180, .4020, .0630), FVector(.01));
 }
 
 FTransform HK416TacticalMount(const USkeletalMeshComponent* Rifle,const FString& Kind,bool Secondary)
@@ -340,7 +368,10 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
     const bool bM4SingleRail=M4FrostArcane::Matches(Rifle);
     const bool bQBZ=Family==TEXT("QBZ191");
     const bool bA762=Family==TEXT("A762");
-    const bool bSingle=bM4SingleRail||bHKSingle||Family==TEXT("M16")||(bQBZ&&QBZ191Argent::On(Rifle))||(bA762&&A762Amethyst::InstalledOn(Rifle));
+    const bool bLMG201=Family==TEXT("LMG201");
+    const bool bAKM=Family==TEXT("AKM");
+    const bool bAKMSingle=bAKM&&!AKMBlackFalcon::InstalledOn(Rifle);
+    const bool bSingle=bM4SingleRail||bHKSingle||bAKMSingle||Family==TEXT("M16")||(bQBZ&&QBZ191Argent::On(Rifle))||(bA762&&A762Amethyst::InstalledOn(Rifle));
     const bool Active=!(bSingle&&OppositeSide)&&Enabled&&Rifle&&Rifle->GetSkeletalMeshAsset()&&(Variant==TEXT("laser")||Variant==TEXT("flashlight"));
     SetComponentTickEnabled(Active&&GetNetMode()!=NM_DedicatedServer);
     if(!Active)
@@ -401,6 +432,19 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
         DirectPath=RailLockAssets::Mesh(TEXT("A762"),Index,OppositeSide,Kind);
         DirectPivotName=RailLockAssets::PivotKey(TEXT("A762"),Index,OppositeSide,Kind);
         StationFrame=A762TacticalMount(Rifle,TEXT("laser"),OppositeSide);
+    }
+    else if(bLMG201)
+    {
+        DirectPath=RailLockAssets::Mesh(TEXT("LMG201"),0,OppositeSide,Kind);
+        DirectPivotName=RailLockAssets::PivotKey(TEXT("LMG201"),0,OppositeSide,Kind);
+        StationFrame=LMG201TacticalMount(OppositeSide);
+    }
+    else if(bAKM)
+    {
+        const int32 AkmIdx=AKMBlackFalcon::InstalledOn(Rifle)?2:AKMRedRidge::InstalledOn(Rifle)?1:0;
+        DirectPath=RailLockAssets::Mesh(TEXT("AKM"),AkmIdx,OppositeSide,Kind);
+        DirectPivotName=RailLockAssets::PivotKey(TEXT("AKM"),AkmIdx,OppositeSide,Kind);
+        StationFrame=AKMTacticalMount(Rifle,OppositeSide);
     }
     else if(ASH)
     {
@@ -469,6 +513,8 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
         Mount=A762TacticalMount(Rifle,Kind,OppositeSide);
     else if(bQBZ)
         Mount=QBZ191TacticalMount(Rifle,Kind,OppositeSide);
+    else if(bLMG201)
+        Mount=LMG201TacticalMount(OppositeSide);
     else if(OppositeSide&&!bHK416&&!AKMModern&&!M16BottomRail&&!M24&&!ASH&&!Pistol&&!Super90&&!M870&&!Saiga)
     {
         // SVCh has its own mesh, but retains the SVD skeleton's side-rail pivot.
@@ -739,7 +785,8 @@ void AFPSGAMECharacter::SetGunsmithTactical(const FString& Variant,const FString
 {
     const FString Secondary=TacticalDeviceVariants::SupportsSecondary(ActiveInventoryWeaponDefinition)?SecondaryVariant:FString();
     const bool bBridge=(bUseQBZ191&&QBZ191Argent::On(AKMViewmodel))||A762Amethyst::InstalledOn(AKMViewmodel)
-        ||HK416SilentHunter::InstalledOn(AKMViewmodel)||HK416HeavyHydraulic::InstalledOn(AKMViewmodel);
+        ||HK416SilentHunter::InstalledOn(AKMViewmodel)||HK416HeavyHydraulic::InstalledOn(AKMViewmodel)
+        ||(AKMSoviet::Matches(AKMViewmodel)&&!AKMBlackFalcon::InstalledOn(AKMViewmodel));
     const FString Family=IsM24Weapon()?TEXT("M24"):IsSaiga12KWeapon()?TEXT("Saiga12K"):IsM870Weapon()?TEXT("M870"):IsSuper90Weapon()?TEXT("Super90"):IsRSH12Weapon()?TEXT("RSH12"):IsHK416Weapon()?TEXT("HK416"):IsPitViperWeapon()?TEXT("PitViper2011"):IsG18Weapon()?TEXT("G18"):LMG201WeaponAssets::Matches(AKMViewmodel)?TEXT("LMG201"):SVDWeaponAssets::Matches(AKMViewmodel)?TEXT("SVD"):PKMLowpolyWeaponAssets::Matches(AKMViewmodel)?TEXT("PKM"):A762WeaponAssets::Matches(AKMViewmodel)?TEXT("A762"):bUseM16?TEXT("M16"):bUseASH12?TEXT("ASH12"):bUseDanWesson715?TEXT("DanWesson715"):bUseM1911?TEXT("M1911"):bUseQBZ191?TEXT("QBZ191"):AKMSoviet::Matches(AKMViewmodel)?TEXT("AKM"):TEXT("M4");
     auto ConfigureSlot=[&](TObjectPtr<UTacticalDeviceComponent>& Device,const FString& Id,bool Opposite)
     {
@@ -752,7 +799,6 @@ void AFPSGAMECharacter::SetGunsmithTactical(const FString& Variant,const FString
         // Each installed device emits independently. Laser priority only affects
         // the numeric modifiers resolved by UGunsmithSystem::Calculate.
         const bool MountReady=(!IsM24Weapon()||(PrismHandstop&&PrismHandstop->GetStaticMesh()))
-            &&(!AKMSoviet::Matches(AKMViewmodel)||AKMBlackFalcon::InstalledOn(AKMViewmodel))
             &&(!Opposite||(!HK416SilentHunter::InstalledOn(AKMViewmodel)&&!HK416HeavyHydraulic::InstalledOn(AKMViewmodel)));
         Device->Configure(Family,Id,AKMViewmodel,bInventoryWeaponReady&&MountReady,Opposite);
     };

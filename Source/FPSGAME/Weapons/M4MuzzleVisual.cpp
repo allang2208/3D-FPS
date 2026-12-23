@@ -350,7 +350,7 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
     const bool bPKM=PKMLowpolyWeaponAssets::Matches(AKMViewmodel);
     const bool bSVD=SVDWeaponAssets::Matches(AKMViewmodel);
     const bool bLMG201=LMG201WeaponAssets::Matches(AKMViewmodel);
-    const bool bVexSupported=!bLMG201&&SuppressorAssets::IsVexHeavy(Variant);
+    const bool bVexSupported=SuppressorAssets::IsVexHeavy(Variant);
     const bool Valid=(bUseQBZ191&&(Variant==QBZ191Obsidian::Crown||Variant==QBZ191Argent::Crown))||bASH12Tactical||bASH12Brake||bVexSupported||Variant==TEXT("true")||Variant==TEXT("tactical_suppressor")||Variant==TEXT("brake")||Variant==TEXT("titanium_brake");
     if (bSVD || A762WeaponAssets::Matches(AKMViewmodel) || bPKM || bLMG201)
     {

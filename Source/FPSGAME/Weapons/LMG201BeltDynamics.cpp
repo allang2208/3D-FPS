@@ -83,44 +83,27 @@ void FLMG201BeltDynamics::Apply(USkeletalMeshComponent& Mesh,TArray<FTransform>&
     const auto* World=Mesh.GetWorld();
     const bool Active=bEnabled && !bInspection && World && World->IsGameWorld() && Mesh.IsVisible() && !Mesh.bHiddenInGame;
     if(bLastReloading!=bReloading){Chains[0].Reset();Chains[1].Reset();bLastReloading=bReloading;}
-    // Reload clips own the complete chain, including the pouch reservoir and
-    // the turn into the receiver. Do not replace those tracks with a rigid tail.
-    // The additional return cell never participates in the authored hand-off.
+    if(bReloading)
+    {
+        // Wave 2 R5 cloth reloads carry full 480 Hz-simulated 60 Hz articulated tracks directly on
+        // LMG201_Belt_00..13, LMG201_Belt_Link_00..13, New_LMG201_Belt_00..13, New_LMG201_Belt_Link_00..13!
+        // Preserve every authored cartridge & interlocking bridge untouched during reload (matches M249BeltDynamics).
+        Chains[0].Reset();Chains[1].Reset();
+        for(int32 Side=0;Side<2;++Side)
+        {
+            LastOutput[Side].Reset();for(int32 Index:Bones[Side])LastOutput[Side].Add(Pose[Index]);
+        }
+        bHadOutput=true;
+        return;
+    }
+    // Outside reload, hide only the wrap-return cell (10) while the live belt indexes smoothly along Guide[].
     Pose[Bones[0][10]].SetScale3D(FVector::ZeroVector);
     Pose[Bones[1][10]].SetScale3D(FVector::ZeroVector);
     if(!Active){Chains[0].Reset();Chains[1].Reset();}
-    else if(bReloading)
-    {
-        for(int32 Side=0;Side<2;++Side)
-        {
-            const int32 Section=Side?NewSection:OldSection;
-            const bool Visible=Section!=INDEX_NONE && Mesh.IsMaterialSectionShown(Section,0) && (Side || !bEmpty);
-            // Normal-clip seconds; the empty clip's pacing maps through ClothEventTime.
-            const auto At=[this](float T){return LMG201WeaponAssets::ClothEventTime(T,bEmpty);};
-            const float Strength=Side
-                ? Belt49Ramp((ReloadTime-At(4.10f))/(At(4.30f)-At(4.10f)))*(1.f-Belt49Ramp((ReloadTime-At(4.55f))/(At(4.78f)-At(4.55f))))
-                : Belt49Ramp((ReloadTime-1.60f)/.18f);
-            if(!Visible || Strength<.001f){Chains[Side].Reset();continue;}
-            TArray<FVector> Guide,Solved;
-            for(int32 I=0;I<LMG201BeltLayout::ReloadContactCount;++I)Guide.Add(Pose[Bones[Side][I]].TransformPosition(Side?LMG201BeltLayout::NewCenters[I]:LMG201BeltLayout::Centers[I]));
-            Chains[Side].Solve(Guide,Mesh.GetComponentTransform(),World->GetTimeSeconds(),World->GetGravityZ(),1,true,
-                Strength,PKMBeltProfiles::IncomingCorridor,Solved,PKMBeltProfiles::Incoming);
-            // Keep both exact animated hand/pouch contacts. Only free cells move.
-            for(int32 I=1;I<5;++I)
-            {
-                auto& Bone=Pose[Bones[Side][I]];
-                const FQuat Turn=FQuat::FindBetweenNormals((Guide[I+1]-Guide[I-1]).GetSafeNormal(),(Solved[I+1]-Solved[I-1]).GetSafeNormal());
-                Bone.SetLocation(Solved[I]+Turn.RotateVector(Bone.GetLocation()-Guide[I]));
-                Bone.SetRotation((Turn*Bone.GetRotation()).GetNormalized());
-            }
-        }
-    }
     else if(OldSection!=INDEX_NONE && Mesh.IsMaterialSectionShown(OldSection,0))
     {
         const FTransform Gun=Pose[Root];TArray<FVector> Guide,Solved;
         for(const FVector& P:LMG201BeltLayout::Guide)Guide.Add(Gun.TransformPosition(P));
-        // PKM Feed13: one 0.1 s tug, gated by feed progress, with 0.65/0.45 mm
-        // amplitudes and .33 rad per-cell phase. No 201-only ringing tail.
         if(FireRippleTime>=0.f)
         {
             const float U=Belt49Ramp((FireRippleTime-Belt49FeedBegin)/Belt49FeedDuration);
@@ -131,8 +114,10 @@ void FLMG201BeltDynamics::Apply(USkeletalMeshComponent& Mesh,TArray<FTransform>&
                 Guide[I]+=Gun.GetRotation().RotateVector(FVector(0.,.065*Pulse,.045*Pulse));
             }
         }
+        // Adopt M249's smooth damped seated soft-chain profile (zero ringing, natural locomotion sway).
+        const FPKMSoftChainSettings Seated{9.,420.,.65};
         Chains[0].Solve(Guide,Mesh.GetComponentTransform(),World->GetTimeSeconds(),World->GetGravityZ(),1,true,
-            1.,PKMBeltProfiles::IncomingCorridor,Solved,PKMBeltProfiles::Incoming);
+            1.,0.25,Solved,Seated);
         Chains[1].Reset();
         for(int32 I=0;I<LMG201BeltLayout::CellCount;++I)
         {

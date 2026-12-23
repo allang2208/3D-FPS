@@ -49,15 +49,16 @@ UBorder* ShopSurface(UWidgetTree* Tree)
     auto* B=Tree->ConstructWidget<UBorder>();B->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::Content,8,ColdSteelUI::Border,1));
     B->SetPadding(FMargin(12));return B;
 }
-UEditableTextBox* QuantityBox(UWidgetTree* Tree)
+UEditableTextBox* QuantityBox(UWidgetTree* Tree, FEditableTextBoxStyle& PersistentStyle)
 {
     auto* Q=Tree->ConstructWidget<UEditableTextBox>();Q->SetText(FText::FromString(TEXT("1")));
-    auto Edit=Q->GetWidgetStyle();Edit.TextStyle.SetFont(ColdSteelUI::NumberFont(10.5f));
+    FEditableTextBoxStyle Edit=Q->GetWidgetStyle();Edit.SetFont(ColdSteelUI::NumberFont(10.5f));
+    Edit.TextStyle.SetColorAndOpacity(ColdSteelUI::TextPrimary);Edit.SetBackgroundColor(FLinearColor::White);
     Edit.SetForegroundColor(ColdSteelUI::TextPrimary);Edit.SetFocusedForegroundColor(ColdSteelUI::TextPrimary);
     Edit.SetBackgroundImageNormal(ColdSteelUI::RoundedBrush(ColdSteelUI::Content,5,ColdSteelUI::Border,1));
     Edit.SetBackgroundImageHovered(ColdSteelUI::RoundedBrush(ColdSteelUI::Content,5,ColdSteelUI::HUDGold,1));
     Edit.SetBackgroundImageFocused(ColdSteelUI::RoundedBrush(ColdSteelUI::Content,5,ColdSteelUI::HUDGold,1));
-    Q->SetWidgetStyle(Edit);Q->SetSelectAllTextWhenFocused(true);return Q;
+    PersistentStyle=Edit;Q->SetWidgetStyle(PersistentStyle);Q->SetSelectAllTextWhenFocused(true);return Q;
 }
 int64 ReadQuantity(const UEditableTextBox* Box)
 {
@@ -150,7 +151,7 @@ void UColdSteelShopWidget::NativeOnInitialized()
         auto* Info=ShopText(WidgetTree,TEXT(""),12);Info->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
         auto* InfoSlot=Actions->AddChildToHorizontalBox(Info);InfoSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));InfoSlot->SetVerticalAlignment(VAlign_Center);
         auto* QuantityLabel=Actions->AddChildToHorizontalBox(ShopText(WidgetTree,TEXT("数量"),12));QuantityLabel->SetPadding(FMargin(6,0));QuantityLabel->SetVerticalAlignment(VAlign_Center);
-        auto* Quantity=QuantityBox(WidgetTree);auto* QuantitySize=WidgetTree->ConstructWidget<USizeBox>();
+        auto* Quantity=QuantityBox(WidgetTree, QuantityStyle);auto* QuantitySize=WidgetTree->ConstructWidget<USizeBox>();
         QuantitySize->SetWidthOverride(58);QuantitySize->SetHeightOverride(32);QuantitySize->SetContent(Quantity);
         Actions->AddChildToHorizontalBox(QuantitySize)->SetPadding(FMargin(0,0,8,0));
         auto* Action=ShopButton(WidgetTree,Sale?TEXT("移出"):TEXT("购买"));Actions->AddChildToHorizontalBox(Action);

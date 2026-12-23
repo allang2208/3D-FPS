@@ -14,9 +14,10 @@ namespace PKMLowpolyWeaponAssets
 inline constexpr const TCHAR* Definition = TEXT("ue_pkm_lowpoly");
 inline constexpr const TCHAR* MeshPath = TEXT("/Game/Weapons/PKMLowpoly20260922/Accessories14/SK_PKM_Manny_Modular.SK_PKM_Manny_Modular");
 inline constexpr const TCHAR* WetMaterialsPath = TEXT("/Game/Weapons/PKMLowpoly20260922/Finish20/DA_PKM_WetMaterials.DA_PKM_WetMaterials");
-// PKM keeps its own fire one-shot. It replaces the AKM voice the family fallback
-// used to borrow; source and level record: SourceAssets/PKMLowpolyAudio20260922.
-inline constexpr const TCHAR* FireSoundPath = TEXT("/Game/Weapons/PKMLowpoly20260922/Audio/S_PKM_Fire.S_PKM_Fire");
+// PKM uses the mastered MW19 4-variant firing & 4-variant suppressed bank under
+// /Game/Weapons/PKM_MW19_R2/Audio/ (legacy /Game/Weapons/PKMLowpoly20260922/Audio/S_PKM_Fire
+// remains intact on disk for rollback).
+inline constexpr const TCHAR* FireSoundPath = TEXT("/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_Fire_01.S_PKM_MW19_Fire_01");
 inline FString ReloadSoundPath(const TCHAR* Contact)
 {
     return FString::Printf(TEXT("/Game/Weapons/PKMLowpoly20260922/ReloadAudio22/S_PKM_%s.S_PKM_%s"),Contact,Contact);
@@ -63,6 +64,23 @@ inline void RemoveBipod(AActor* Owner)
     if (auto* Part=FindBipod(Owner)) Part->DestroyComponent();
 }
 void ConfigureBipod(AActor* Owner, USkeletalMeshComponent* Weapon, bool Enabled);
+// Shared logical visibility predicate for PKM/M249 dual-box & dual-belt feed sections.
+// Used by both 1P SetSections and Dedicated Server (-NullRHI) motion section capture so
+// coplanar __OldBox and __NewBox (1,030 identical faces) can never render simultaneously.
+inline bool EvaluateFeedSectionVisibility(const USkeletalMeshComponent* Mesh, const FString& Name,
+    bool Reloading, bool Empty, float SourceTime, int32 Rounds, bool FeedEnabled, bool& OutVisible)
+{
+    const bool bM249 = M249WeaponAssets::Matches(Mesh);
+    const float Shift = Matches(Mesh) ? PKMHybridReloadShift : 0.f;
+    const float M249Swap = Empty ? M249MW19Assets::BoxReloadEmptySwap : M249MW19Assets::BoxReloadSwap;
+    bool Visible = true;
+    if (Name.Contains(TEXT("__New"))) Visible = Reloading && SourceTime >= (bM249 ? M249Swap : Shift + ReloadEventTime(3.55f, Empty));
+    else if (Name.Contains(TEXT("__OldBox"))) Visible = !Reloading || SourceTime < (bM249 ? M249Swap : Shift + ReloadEventTime(3.2f, Empty));
+    else if (Name.Contains(TEXT("__OldBelt"))) Visible = Rounds > 0 && (!Reloading || (!Empty && SourceTime < (bM249 ? M249Swap : Shift + ReloadEventTime(3.2f, Empty))));
+    else return false;
+    OutVisible = Visible && FeedEnabled;
+    return true;
+}
 // Animated props move at their authored size. Hidden parked duplicates never
 // participate in item framing or appear during the action-to-idle handoff.
 inline void SetSections(USkeletalMeshComponent* Mesh, bool Reloading, bool Empty, float SourceTime, int32 Rounds, bool FeedEnabled=true)
@@ -71,20 +89,14 @@ inline void SetSections(USkeletalMeshComponent* Mesh, bool Reloading, bool Empty
     const auto* Asset=Mesh->GetSkeletalMeshAsset();
     const auto* Render=Asset->GetResourceForRendering();
     if (!Render) return;
-    const bool bM249 = M249WeaponAssets::Matches(Mesh);
-    const float Shift = Matches(Mesh) ? PKMHybridReloadShift : 0.f;
-    const float M249Swap = Empty ? M249MW19Assets::BoxReloadEmptySwap : M249MW19Assets::BoxReloadSwap;
     for (int32 L=0; L<Render->LODRenderData.Num(); ++L)
         for (int32 S=0; S<Render->LODRenderData[L].RenderSections.Num(); ++S)
         {
             const int32 M=Render->LODRenderData[L].RenderSections[S].MaterialIndex;
             const FString Name=Asset->GetMaterials()[M].MaterialSlotName.ToString();
             bool Visible=true;
-            if (Name.Contains(TEXT("__New"))) Visible=Reloading && SourceTime>=(bM249 ? M249Swap : Shift+ReloadEventTime(3.55f,Empty));
-            else if (Name.Contains(TEXT("__OldBox"))) Visible=!Reloading || SourceTime<(bM249 ? M249Swap : Shift+ReloadEventTime(3.2f,Empty));
-            else if (Name.Contains(TEXT("__OldBelt"))) Visible=Rounds>0 && (!Reloading || (!Empty && SourceTime<(bM249 ? M249Swap : Shift+ReloadEventTime(3.2f,Empty))));
-            else continue;
-            Visible=Visible&&FeedEnabled;
+            if (!EvaluateFeedSectionVisibility(Mesh, Name, Reloading, Empty, SourceTime, Rounds, FeedEnabled, Visible))
+                continue;
             if (Mesh->IsMaterialSectionShown(M,L)!=Visible) Mesh->ShowMaterialSection(M,S,Visible,L);
         }
 }

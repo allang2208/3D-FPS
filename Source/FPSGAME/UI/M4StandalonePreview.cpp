@@ -5,6 +5,7 @@
 #include "../FPSGAMECharacter.h"
 #include "../Weapons/GunsmithSystem.h"
 #include "../Weapons/AKMRedRidge.h"
+#include "../Weapons/AKMFireLanceRotorComponent.h"
 #include "../Weapons/AKMBodyExterior.h"
 #include "../Weapons/A762EMRail.h"
 #include "../Weapons/M4FrostArcane.h"
@@ -83,8 +84,12 @@ void UM4GunsmithWidget::TickStandalonePreview(float Delta,TSharedPtr<SWidget> Su
 {
     PreviewSurface=Surface;
     if(StandaloneRig)
+    {
         if(auto* Astral=StandaloneRig->FindComponentByClass<UM16AstralOrreryComponent>())
             Astral->AdvancePreviewSpin(Delta);
+        if(auto* FLRotor=StandaloneRig->FindComponentByClass<UAKMFireLanceRotorComponent>())
+            FLRotor->AdvancePreviewSpin(Delta);
+    }
     TickCapture(Delta);
 }
 void UM4GunsmithWidget::CloseStandalonePreview(){StandaloneRig=nullptr;StandaloneKey.Reset();StandaloneParts.Empty();ReleasePreview(false);}

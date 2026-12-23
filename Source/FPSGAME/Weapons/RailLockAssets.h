@@ -19,6 +19,8 @@ namespace RailLockAssets
         if(!Family||!Device)return {};
         if(Kind==TEXT("flashlight"))
         {
+            if(FCString::Strcmp(Family,TEXT("AKM"))==0&&Body==0&&!Secondary)
+                return TEXT("/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_AKM_0_1_FL");
             if(FCString::Strcmp(Family,TEXT("ASH12"))==0&&Body==2&&Secondary)
                 return TEXT("/Game/Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_ASH12Under");
             if(FCString::Strcmp(Family,TEXT("A762"))==0&&Body==1)
@@ -27,6 +29,9 @@ namespace RailLockAssets
                     :TEXT("/Game/Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_A762EM_1");
             return TEXT("/Game/Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std");
         }
+        if(FCString::Strcmp(Family,TEXT("LMG201"))==0)
+            return FString::Printf(TEXT("/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_%d_1_%s"),
+                Body,Device);
         if(FCString::Strcmp(Family,TEXT("ASH12"))==0)
             return FString::Printf(TEXT("/Game/Weapons/TacticalDevices20260913/DirectFit20261219/ASH12/SM_Direct_ASH12_%d_%d_%s"),
                 Body,Secondary?2:1,Device);
@@ -54,6 +59,13 @@ namespace RailLockAssets
             const int32 Index=Body==TEXT("a762_amethyst_energy_system")?2:Body==TEXT("a762_em_rail_system")?1:0;
             return Index==2&&Secondary?FString():Mesh(TEXT("A762"),Index,Secondary,Kind);
         }
+        if(Definition==TEXT("ue_akm"))
+        {
+            const int32 Index=Body==TEXT("black_falcon_chassis")?2:Body==TEXT("iron_sturgeon_red_ridge")?1:0;
+            return Index!=2&&Secondary?FString():Mesh(TEXT("AKM"),Index,Secondary,Kind);
+        }
+        if(Definition==TEXT("ue_lmg201"))
+            return Mesh(TEXT("LMG201"),0,Secondary,Kind);
         return {};
     }
 }

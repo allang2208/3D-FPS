@@ -3,6 +3,7 @@
 #include "Blueprint/UserWidget.h"
 #include "Components/Button.h"
 #include "Styling/SlateBrush.h"
+#include "Styling/SlateTypes.h"
 #include "ColdSteelShopModel.h"
 #include "ColdSteelShopWidget.generated.h"
 class UColdSteelHUDWidget;
@@ -135,6 +136,8 @@ private:
     UPROPERTY(Transient) TObjectPtr<UTextBlock> SalePage;
     UPROPERTY(Transient) TObjectPtr<UEditableTextBox> BuyQuantity;
     UPROPERTY(Transient) TObjectPtr<UEditableTextBox> SaleQuantity;
+    /** UE 5.8 UEditableTextBox::SetWidgetStyle 会直接传递 &InStyle 给 SEditableTextBox，需持久成员保活。 */
+    UPROPERTY(Transient) FEditableTextBoxStyle QuantityStyle;
     UPROPERTY(Transient) TObjectPtr<UButton> BuyAction;
     UPROPERTY(Transient) TObjectPtr<UButton> SaleAction;
     UPROPERTY(Transient) TObjectPtr<UButton> BuyPrevious;
