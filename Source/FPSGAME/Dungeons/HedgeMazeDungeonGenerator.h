@@ -303,6 +303,7 @@ public:
 	bool IsMapLayoutReady() const { return bLayoutReady && MapRooms.Num() > 0; }
 	const FString& GetMapRunId() const { return MapRunId; }
 	const TArray<FMineCavernMapRoom>& GetMapRooms() const { return MapRooms; }
+	const TArray<TWeakObjectPtr<class AHedgeWhisperStele>>& GetWhisperSteles() const { return WhisperSteles; }
 	const TArray<FMineCavernMapTunnel>& GetMapTunnels() const { return MapCorridors; }
 
 protected:

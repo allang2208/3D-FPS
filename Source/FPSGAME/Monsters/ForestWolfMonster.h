@@ -34,13 +34,13 @@ public:
     virtual void StartHitPresentation() override;
     virtual void SetHitPresentationTime(float Elapsed, float Remaining) override;
 
-    /** First-person readable melee stand-off clearance beyond capsule-sum (prevents wolf snout/paws clipping into player camera). */
+    /** First-person readable melee stand-off clearance beyond capsule-sum (keeps jaws readable without an artificial 2m glass wall). */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ForestWolf|Combat", meta=(ClampMin="20", Units="cm"))
-    float MeleeCameraClearance = 88.f;
+    float MeleeCameraClearance = 56.f;
 
     /** Target overshoot distance behind victim for pass-through parabolic pounce (falls back cleanly if a wall is behind target). */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ForestWolf|Pounce", meta=(ClampMin="60", Units="cm"))
-    float PounceOvershootDistance = 175.f;
+    float PounceOvershootDistance = 125.f;
 
     /** Combat stopping distance, camera-safe stand-off, tactical backstep when crowded, and smooth target tracking. */
     float CombatStoppingRange() const;
@@ -80,9 +80,13 @@ protected:
     virtual void OnPrepareMeleeAttack(APawn* Victim, float Distance2D) override;
     virtual FName ResolveMeleeActionName() const override;
     virtual void AdvanceMeleeLunge(float PreviousSeconds, float CurrentSeconds) override;
+    virtual void AdvancePounceWindup(float PreviousSeconds, float CurrentSeconds) override;
+    virtual void AdjustPounceAirSteering(const FVector& Origin, float Alpha, float DeltaSourceSeconds, FVector& InOutDirection, FVector& InOutEndPoint) override;
+    virtual void AdvancePounceLandingSkid(float PreviousSeconds, float CurrentSeconds) override;
     virtual float ActiveMeleeContactAngle() const override;
     virtual bool IsMeleeContactTimeAllowed(float SourceSeconds) const override;
     virtual bool ShouldResetComboContact(float PreviousSeconds, float CurrentSeconds) const override;
+    virtual bool ShouldAllowComboReAimTracking(float SourceSeconds) const override;
     virtual float ActiveMeleeDamageScale() const override;
     virtual void OnAttackLanded(APawn* Victim) override;
     virtual bool CanAttack(APawn* Victim) const override;
@@ -95,6 +99,7 @@ protected:
     virtual void FinishPounceMovement() override;
     virtual bool ShouldPlaySoftDeathLeadIn() const override;
     virtual bool UsesCustomSchemeCDeath() const override;
+    virtual bool ShouldBrakeSmoothlyToIdle() const override { return true; }
     virtual void OnDeathPresentationStarted() override;
 
 private:
@@ -113,13 +118,16 @@ private:
     void FreezeDeathRagdollLocal(bool bFromPhysics);
     void ReleaseDeathRagdollBudget();
 
-    /** Replicated close-combat variant (0=AttackBite, 1=AttackRunBite, 2=AttackClaw). */
+    /** Replicated close-combat variant (0=ER_DoubleSnapBite, 1=ER_DashCarveBite, 2=AttackClaw, 3=AttackQuickBite). */
     UPROPERTY(ReplicatedUsing=OnRep_ActiveMeleeVariant)
     uint8 ActiveMeleeVariant = 0;
 
-    /** Replicated ceiling-adaptive parabolic jump height (cm) chosen for the current pounce (98 / 62 / 34 cm). */
+    /** Replicated ceiling-adaptive parabolic jump height (cm) chosen for the current pounce (76 / 54 / 32 cm). */
     UPROPERTY(Replicated)
-    float ActivePounceArcHeight = 98.f;
+    float ActivePounceArcHeight = 76.f;
+
+    /** Initial horizontal direction captured at pounce takeoff (bounds mid-air fair homing to +/-16 deg). */
+    FVector PounceLaunchDirection = FVector::ForwardVector;
 
     /** Replicated pass-through state: while airborne in pounce, ignore ECC_Pawn (preserving all hard-surface walls/floors!). */
     UPROPERTY(ReplicatedUsing=OnRep_PouncePassThrough)

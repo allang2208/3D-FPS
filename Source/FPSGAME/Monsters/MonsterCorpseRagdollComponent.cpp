@@ -29,7 +29,7 @@ FName UMonsterCorpseRagdollComponent::SelectAnchor(USkeletalMeshComponent* Mesh)
 {
     if (!Mesh || !Mesh->GetSkeletalMeshAsset() || !Mesh->GetPhysicsAsset()) return NAME_None;
     if (Rig == EMonsterCorpseRig::M66 && Mesh->GetBodyInstance(TEXT("Bone_001"))) return TEXT("Bone_001");
-    if (Rig == EMonsterCorpseRig::GantryJuggernaut && Mesh->GetBodyInstance(TEXT("pelvis"))) return TEXT("pelvis");
+    if ((Rig == EMonsterCorpseRig::GantryJuggernaut || Rig == EMonsterCorpseRig::Humanoid) && Mesh->GetBodyInstance(TEXT("pelvis"))) return TEXT("pelvis");
     if (Rig == EMonsterCorpseRig::SpiralPillar && Mesh->GetBodyInstance(TEXT("base"))) return TEXT("base");
     if (Rig == EMonsterCorpseRig::HangingBell && Mesh->GetBodyInstance(TEXT("spine_01"))) return TEXT("spine_01");
     if (Rig == EMonsterCorpseRig::Maggot && Mesh->GetBodyInstance(TEXT("body_04"))) return TEXT("body_04");
@@ -78,10 +78,32 @@ bool UMonsterCorpseRagdollComponent::HasSoftDeath() const
     return SoftDeath&&SoftDeath->IsActive();
 }
 
+bool UMonsterCorpseRagdollComponent::ShouldUseSoftBodyDeath(const USkeletalMeshComponent* Mesh) const
+{
+    if (!Mesh || !Mesh->GetSkeletalMeshAsset()) return false;
+    const auto* Binding = Cast<UMonsterSoftCorpseBinding>(
+        Mesh->GetSkeletalMeshAsset()->GetAssetUserDataOfClass(UMonsterSoftCorpseBinding::StaticClass()));
+    if (!Binding || !Binding->Data) return false;
+    // Boneless / flesh rigs retain XPBD soft-body collapse.
+    if (Rig == EMonsterCorpseRig::Maggot || Rig == EMonsterCorpseRig::HandBrain ||
+        Rig == EMonsterCorpseRig::FleshHand || Rig == EMonsterCorpseRig::SpiralPillar)
+    {
+        return true;
+    }
+    // Articulated skeletal rigs with a full jointed PhysicsAsset (>= 8 bodies & >= 8 constraints)
+    // ALWAYS use Powered Ragdoll V3 instead of soft-body balloon collapse!
+    const UPhysicsAsset* PA = Mesh->GetPhysicsAsset();
+    if (PA && PA->SkeletalBodySetups.Num() >= 8 && PA->ConstraintSetup.Num() >= 8)
+    {
+        return false;
+    }
+    return true;
+}
+
 bool UMonsterCorpseRagdollComponent::TryStartSoftDeath(USkeletalMeshComponent* Mesh)
 {
     if(HasSoftDeath())return true;
-    if(!Mesh||!Mesh->GetSkeletalMeshAsset())return false;
+    if(!ShouldUseSoftBodyDeath(Mesh))return false;
     const auto* Binding=Cast<UMonsterSoftCorpseBinding>(Mesh->GetSkeletalMeshAsset()->GetAssetUserDataOfClass(UMonsterSoftCorpseBinding::StaticClass()));
     if(!Binding||!Binding->Data)return false;
     if(!SoftDeath)
@@ -178,8 +200,7 @@ bool UMonsterCorpseRagdollComponent::Start(USkeletalMeshComponent* Mesh, const F
         MonsterRagdollPhysics::CaptureHandoffDriveTargets(Mesh, MuscleDecay);
     }
     Mesh->SetEnableGravity(true);
-    Mesh->bPauseAnims = true;
-    Mesh->bUpdateJointsFromAnimation = false;
+    MonsterRagdollPhysics::EnablePoweredRagdollDrive(Mesh, MuscleDecay);
     Mesh->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipAllBones;
     Mesh->SetAllBodiesSimulatePhysics(true);
     Mesh->SetSimulatePhysics(true);
@@ -191,10 +212,34 @@ bool UMonsterCorpseRagdollComponent::Start(USkeletalMeshComponent* Mesh, const F
 
     FVector Velocity = (PoseVelocity + InheritedVelocity * .4f + ImpactVelocity).GetClampedToMaxSize(450.f);
     Velocity.Z = FMath::Clamp(Velocity.Z, -350., 0.);
-    MonsterRagdollPhysics::BeginHandoff(Mesh, AnchorBone, Velocity,
-        PoseAngularVelocity.GetClampedToMaxSize(3.f), Handoff);
+    FVector AngVel = PoseAngularVelocity.GetClampedToMaxSize(3.f);
+    // Canine quadrupeds need longitudinal spine flank-roll torque toward the bullet's exit side so frontal hits
+    // topple cleanly onto the left/right flank instead of pitching nose-down over the skull!
+    if (Rig == EMonsterCorpseRig::Canine && GetOwner())
+    {
+        const FVector RightDir = GetOwner()->GetActorRightVector().GetSafeNormal2D();
+        FVector ImpulseDir = ImpactVelocity.GetSafeNormal2D();
+        if (ImpulseDir.IsNearlyZero()) ImpulseDir = Velocity.GetSafeNormal2D();
+        if (ImpulseDir.IsNearlyZero()) ImpulseDir = RightDir;
+        const float SideDot = FVector::DotProduct(ImpulseDir, RightDir);
+        const float LateralSign = (SideDot >= -0.02f) ? 1.f : -1.f;
+        const FVector RollDir = (RightDir * LateralSign * 0.92f + ImpulseDir * 0.22f).GetSafeNormal2D();
+        const FVector RollAxis = FVector::CrossProduct(FVector::UpVector, RollDir).GetSafeNormal();
+        const float RollSpin = (FMath::Abs(SideDot) >= 0.45f) ? 1.60f : 1.35f;
+        AngVel = (AngVel * 0.45f + RollAxis * RollSpin).GetClampedToMaxSize(2.6f);
+    }
+    if (MuscleDecay.bEnabled)
+    {
+        MonsterRagdollPhysics::BeginPerBoneHandoff(Mesh, AnchorBone, nullptr, 0.f,
+            Velocity, AngVel, PendingHitZone, Handoff);
+    }
+    else
+    {
+        MonsterRagdollPhysics::BeginHandoff(Mesh, AnchorBone, Velocity, AngVel, Handoff);
+    }
     bSimulating = true;
     PhysicsAge = ProbeAge = StableAge = 0.f;
+    CaptureFloorGuard();
     AddTickPrerequisiteComponent(Mesh);
     SetComponentTickEnabled(true);
     // The active component owns corpse updates; the actor's attack clock is finished.
@@ -259,9 +304,23 @@ void UMonsterCorpseRagdollComponent::AlignRootAndTune()
         Body->SetPositionSolverIterationCount(FMath::Max<uint8>(8, Body->PositionSolverIterationCount));
         Body->SetVelocitySolverIterationCount(FMath::Max<uint8>(2, Body->VelocitySolverIterationCount));
     }
-    if (bEnableMuscleDecay && MonsterRagdollPhysics::IsMuscleDecayEnabled())
+    if (bEnableMuscleDecay && Rig != EMonsterCorpseRig::M66 && MonsterRagdollPhysics::IsMuscleDecayEnabled())
     {
-        const FMonsterRagdollTuningProfile Profile = MonsterRagdollPhysics::MakeHumanoidCorpseProfile(85.f, false);
+        const float HumanoidMassKg = (OverrideMassKg > 1.f) ? OverrideMassKg : 85.f;
+        FMonsterRagdollTuningProfile Profile = (Rig == EMonsterCorpseRig::Canine)
+            ? MonsterRagdollPhysics::MakeCanineCorpseProfile(52.f)
+            : (Rig == EMonsterCorpseRig::GantryJuggernaut)
+                ? MonsterRagdollPhysics::MakeJuggernautCorpseProfile()
+                : MonsterRagdollPhysics::MakeHumanoidCorpseProfile(HumanoidMassKg, false);
+        if (Rig == EMonsterCorpseRig::HangingBell || Rig == EMonsterCorpseRig::Mawcrawler)
+        {
+            // Multi-limbed non-humanoid rigs keep soft angular projection so limbs drape flush to any floor/slope.
+            Profile.AngularProjectionAlpha = 0.0f;
+            Profile.AngularProjectionToleranceDeg = 180.f;
+            Profile.MuscleDecaySeconds = 0.36f;
+        }
+        MuscleDecay = FMonsterMuscleDecayState{};
+        MuscleDecay.HitZone = PendingHitZone;
         MonsterRagdollPhysics::ApplyCorpsePhysicsTuning(BodyMesh, AnchorBone, Profile, MuscleDecay);
         return;
     }
@@ -283,19 +342,26 @@ void UMonsterCorpseRagdollComponent::TickComponent(float DeltaSeconds, ELevelTic
     }
     if (!bSimulating || !BodyMesh) return;
     PhysicsAge += DeltaSeconds;
+    EnforceFloorAntiTunnelGuard();
+    MonsterRagdollPhysics::AdvancePoweredDeathAnim(BodyMesh, MuscleDecay, DeltaSeconds);
     MonsterRagdollPhysics::LimitHandoffSpeed(BodyMesh, Handoff, DeltaSeconds);
     if (MuscleDecay.bEnabled)
     {
-        MonsterRagdollPhysics::UpdateMuscleDecay(BodyMesh, MuscleDecay, DeltaSeconds);
+        const float GroundClearance = (Rig == EMonsterCorpseRig::Canine) ? 22.f : 30.f;
+        const bool bTorsoOnFloor = MonsterRagdollPhysics::IsTorsoGroundedForDecay(BodyMesh, AnchorBone, MuscleDecay, GroundClearance);
+        MonsterRagdollPhysics::UpdateMuscleDecay(BodyMesh, MuscleDecay, DeltaSeconds, bTorsoOnFloor);
     }
     ProbeAge += DeltaSeconds;
     if (ProbeAge < .1f) return;
     const float ProbeDelta = ProbeAge;
     ProbeAge = 0.f;
+    CaptureFloorGuard();
     bGrounded = false;
     FHitResult Ground;
     bGrounded = MonsterRagdollPhysics::FindSupport(BodyMesh, Ground);
-    const bool bSlow=MonsterRagdollPhysics::IsSettled(BodyMesh,10.f,.3f);
+    const float SettleLin = (Rig == EMonsterCorpseRig::Canine) ? 14.f : 11.f;
+    const float SettleAng = (Rig == EMonsterCorpseRig::Canine) ? 0.45f : 0.35f;
+    const bool bSlow = MonsterRagdollPhysics::IsSettled(BodyMesh, SettleLin, SettleAng);
     if(!bGrounded&&bSlow&&(Rig==EMonsterCorpseRig::M66||Rig==EMonsterCorpseRig::GantryJuggernaut))
         bGrounded=M66CorpseSurface::FindPhysicalSupport(BodyMesh,Ground);
     const bool bStable = bGrounded && bSlow;
@@ -342,6 +408,7 @@ void UMonsterCorpseRagdollComponent::FreezePose(bool bFromPhysics)
         BodyMesh->SetAllBodiesPhysicsBlendWeight(0.f);
     }
     BodyMesh->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipSimulatingBones;
+    BodyMesh->bUpdateJointsFromAnimation = false;
     BodyMesh->bPauseAnims = false;
     BodyMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
     BodyMesh->SetAnimInstanceClass(UMonsterCorpsePoseAnimInstance::StaticClass());
@@ -358,6 +425,75 @@ void UMonsterCorpseRagdollComponent::FreezePose(bool bFromPhysics)
     SetComponentTickEnabled(false);
     if(auto* Nun=Cast<ADrownedNunLord>(GetOwner());Nun&&Nun->SettleDeathDrape())return;
     MonsterRagdollPhysics::RetireCorpseTicks(BodyMesh);
+}
+
+void UMonsterCorpseRagdollComponent::CaptureFloorGuard()
+{
+    if (!BodyMesh || !BodyMesh->GetWorld()) return;
+    const FVector AnchorLoc = MonsterRagdollPhysics::BoneWorldTransform(BodyMesh, AnchorBone).GetLocation();
+    const double TraceTopZ = bHasFloorGuard ? FMath::Max(AnchorLoc.Z + 120.0, double(GuardFloorZ) + 120.0) : (AnchorLoc.Z + 120.0);
+    FHitResult FloorHit;
+    if (MonsterRagdollPhysics::TraceBlockingFloor(
+        BodyMesh->GetWorld(),
+        FVector(AnchorLoc.X, AnchorLoc.Y, TraceTopZ),
+        FVector(AnchorLoc.X, AnchorLoc.Y, AnchorLoc.Z - 360.0),
+        GetOwner(), FloorHit, 0.5f))
+    {
+        GuardFloorZ = float(FloorHit.ImpactPoint.Z);
+        bHasFloorGuard = true;
+    }
+}
+
+void UMonsterCorpseRagdollComponent::EnforceFloorAntiTunnelGuard()
+{
+    if (!bHasFloorGuard || !BodyMesh || !BodyMesh->GetWorld() || PhysicsAge > 5.0f) return;
+    const FName Container = MuscleDecay.ContainerBone.IsNone()
+        ? MonsterRagdollPhysics::ContainerRoot(BodyMesh, AnchorBone)
+        : MuscleDecay.ContainerBone;
+
+    for (FBodyInstance* Body : BodyMesh->Bodies)
+    {
+        if (!Body || !Body->IsValidBodyInstance() || !Body->IsInstanceSimulatingPhysics()) continue;
+        if (Body->BodySetup.IsValid())
+        {
+            const FName Bone = Body->BodySetup->BoneName;
+            if (Bone == Container) continue;
+            const FString Lower = Bone.ToString().ToLower();
+            if (Lower == TEXT("root") || Lower.EndsWith(TEXT("root")) || Lower.StartsWith(TEXT("root_")) || Lower == TEXT("armature")) continue;
+        }
+        const FTransform BodyXform = Body->GetUnrealWorldTransform(false, true);
+        const FVector Pos = BodyXform.GetLocation();
+        // Fast path (0 traces on normal grounded frames): only trace if body center actually penetrated below floor!
+        if (Pos.Z >= double(GuardFloorZ) - 3.0) continue;
+
+        FHitResult Surface;
+        if (!MonsterRagdollPhysics::TraceBlockingFloor(
+            BodyMesh->GetWorld(),
+            FVector(Pos.X, Pos.Y, double(GuardFloorZ) + 120.0),
+            FVector(Pos.X, Pos.Y, double(GuardFloorZ) - 30.0),
+            GetOwner(), Surface, 0.5f))
+        {
+            // No floor directly overhead -> body legitimately tumbled off a ledge/cliff; do not interfere!
+            continue;
+        }
+        const double SurfaceZ = Surface.ImpactPoint.Z;
+        if (Pos.Z >= SurfaceZ - 2.0) continue;
+
+        float SafeRadius = 10.f;
+        if (const FBox Bounds = Body->GetBodyBounds(); Bounds.IsValid)
+        {
+            SafeRadius = FMath::Clamp(float(Bounds.GetExtent().Z) * 0.55f, 6.f, 22.f);
+        }
+        FTransform Rescued = BodyXform;
+        Rescued.SetLocation(FVector(Pos.X, Pos.Y, SurfaceZ + double(SafeRadius)));
+        Body->SetBodyTransform(Rescued, ETeleportType::TeleportPhysics);
+        FVector Vel = Body->GetUnrealWorldVelocity();
+        if (Vel.Z < 0.f)
+        {
+            Vel.Z = 0.f;
+            Body->SetLinearVelocity(Vel, false);
+        }
+    }
 }
 
 void UMonsterCorpseRagdollComponent::ReleaseBudget()

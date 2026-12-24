@@ -3298,7 +3298,6 @@ void ABlueCrystalKnight::StartHybridDeathRagdollLocal()
         }
     }
 
-    if (MonsterRagdollPhysics::IsMuscleDecayEnabled())
     {
         const FMonsterRagdollTuningProfile KnightProfile = MonsterRagdollPhysics::MakeKnightCorpseProfile();
         MonsterRagdollPhysics::ApplyJointMuscleDecayOnly(M, TEXT("pelvis"), KnightProfile, HybridMuscleDecay,
@@ -3309,22 +3308,14 @@ void ABlueCrystalKnight::StartHybridDeathRagdollLocal()
                     return false;
                 return true;
             });
-        MonsterRagdollPhysics::CaptureHandoffDriveTargets(M, HybridMuscleDecay);
-    }
-    else
-    {
-        HybridMuscleDecay = FMonsterMuscleDecayState{};
-        for (FConstraintInstance* Joint : M->Constraints)
+        if (HybridMuscleDecay.bEnabled)
         {
-            if (!Joint) continue;
-            Joint->DisableProjection();
-            Joint->SetShockPropagationParams(false, 0.f);
+            MonsterRagdollPhysics::CaptureHandoffDriveTargets(M, HybridMuscleDecay);
         }
     }
 
     M->SetEnableGravity(true);
-    M->bPauseAnims = true;
-    M->bUpdateJointsFromAnimation = false;
+    MonsterRagdollPhysics::EnablePoweredRagdollDrive(M, HybridMuscleDecay);
     M->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipAllBones;
     M->SetAllBodiesBelowSimulatePhysics(TEXT("pelvis"), true, true);
     M->SetAllBodiesBelowPhysicsBlendWeight(TEXT("pelvis"), 1.0f, false, true);
@@ -3775,10 +3766,12 @@ void ABlueCrystalKnight::Tick(float DeltaSeconds)
             {
                 const float Dt = FMath::Max(0.f, DeltaSeconds);
                 DeathRagdollElapsed += Dt;
+                MonsterRagdollPhysics::AdvancePoweredDeathAnim(GetMesh(), HybridMuscleDecay, Dt);
                 MonsterRagdollPhysics::LimitHandoffSpeed(GetMesh(), HybridHandoff, DeltaSeconds);
                 if (HybridMuscleDecay.bEnabled)
                 {
-                    MonsterRagdollPhysics::UpdateMuscleDecay(GetMesh(), HybridMuscleDecay, Dt);
+                    const bool bTorsoOnFloor = MonsterRagdollPhysics::IsTorsoGroundedForDecay(GetMesh(), TEXT("pelvis"), HybridMuscleDecay, 36.f);
+                    MonsterRagdollPhysics::UpdateMuscleDecay(GetMesh(), HybridMuscleDecay, Dt, bTorsoOnFloor);
                 }
 
                 float PelvisAbove = 0.f, HeadAbove = 0.f;

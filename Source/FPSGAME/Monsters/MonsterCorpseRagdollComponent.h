@@ -11,7 +11,7 @@ class UM14SoftBodyDeathComponent;
 DECLARE_MULTICAST_DELEGATE_TwoParams(FMonsterSoftBodyImpact, const FVector&, float);
 
 UENUM(BlueprintType)
-enum class EMonsterCorpseRig : uint8 { Canine, Maggot, HandBrain, FleshHand, Mawcrawler, HangingBell, SpiralPillar, M66, GantryJuggernaut };
+enum class EMonsterCorpseRig : uint8 { Canine, Maggot, HandBrain, FleshHand, Mawcrawler, HangingBell, SpiralPillar, M66, GantryJuggernaut, Humanoid };
 
 /** Death-only physics; no living knockdown/get-up behavior and no idle tick. */
 UCLASS(ClassGroup=AI)
@@ -24,12 +24,17 @@ public:
     virtual void TickComponent(float DeltaSeconds, ELevelTick TickType, FActorComponentTickFunction* TickFunction) override;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Corpse") EMonsterCorpseRig Rig = EMonsterCorpseRig::Canine;
-    /** Opt-in Scheme C decaying SLERP muscle-tone ragdoll for custom non-humanoid rigs. */
-    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category="Corpse") bool bEnableMuscleDecay = false;
+    /** Powered Ragdoll V3 active animation-driven SLERP muscle decay (enabled by default for all articulated rigs). */
+    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category="Corpse") bool bEnableMuscleDecay = true;
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Corpse", meta=(ClampMin="0", Units="s")) float MinimumPhysicsSeconds = .75f;
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Corpse", meta=(ClampMin=".1", Units="s")) float StableSeconds = .35f;
+    /** Optional mass override (kg) for giant humanoid bosses (e.g. 165 kg SteleCantor); 0 uses rig default (85 kg). */
+    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category="Corpse", meta=(ClampMin="0")) float OverrideMassKg = 0.f;
 
     void PrepareDeath(USkeletalMeshComponent* Mesh);
+    void SetDeathHitZone(EMonsterRagdollHitZone InHitZone) { PendingHitZone = InHitZone; }
+    /** True ONLY for boneless/flesh rigs or hit-surface-only meshes (<8 constraints); articulated rigs use Powered Ragdoll V3. */
+    bool ShouldUseSoftBodyDeath(const USkeletalMeshComponent* Mesh) const;
     bool TryStartSoftDeath(USkeletalMeshComponent* Mesh);
     bool HasSoftDeath() const;
     FMonsterSoftBodyImpact OnSoftBodyImpact;
@@ -46,6 +51,8 @@ public:
 private:
     FName SelectAnchor(USkeletalMeshComponent* Mesh) const;
     void AlignRootAndTune();
+    void CaptureFloorGuard();
+    void EnforceFloorAntiTunnelGuard();
     void FreezePose(bool bFromPhysics);
     void ReleaseBudget();
 
@@ -58,8 +65,11 @@ private:
     FVector PoseAngularVelocity = FVector::ZeroVector;
     FMonsterRagdollHandoff Handoff;
     FMonsterMuscleDecayState MuscleDecay;
+    EMonsterRagdollHitZone PendingHitZone = EMonsterRagdollHitZone::Default;
     int32 PhysicsBodyCount = 0;
     float PhysicsAge = 0.f, ProbeAge = 0.f, StableAge = 0.f;
+    float GuardFloorZ = 0.f;
+    bool bHasFloorGuard = false;
     bool bHavePreviousPose = false, bAttempted = false, bSimulating = false;
     bool bFrozen = false, bGrounded = false, bBudgetOwned = false;
     UPROPERTY(Transient) TObjectPtr<UM14SoftBodyDeathComponent> SoftDeath;

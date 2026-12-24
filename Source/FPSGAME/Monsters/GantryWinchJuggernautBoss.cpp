@@ -1791,38 +1791,19 @@ void AGantryWinchJuggernautBoss::StartDeathRagdollLocal()
 		}
 	}
 
-	if (MonsterRagdollPhysics::IsMuscleDecayEnabled())
 	{
 		const FMonsterRagdollTuningProfile JugProfile = MonsterRagdollPhysics::MakeJuggernautCorpseProfile();
 		MonsterRagdollPhysics::ApplyJointMuscleDecayOnly(M, TEXT("pelvis"), JugProfile, DeathMuscleDecay,
 			/*bDisableLegLinearProjection=*/true,
 			[](FName) { return true; });
-		MonsterRagdollPhysics::CaptureHandoffDriveTargets(M, DeathMuscleDecay);
-	}
-	else
-	{
-		DeathMuscleDecay = FMonsterMuscleDecayState{};
-		for (FConstraintInstance* Joint : M->Constraints)
+		if (DeathMuscleDecay.bEnabled)
 		{
-			if (!Joint) continue;
-			const FString JN = Joint->JointName.ToString();
-			const bool bLegJoint = JN.StartsWith(TEXT("thigh_")) || JN.StartsWith(TEXT("calf_")) || JN.StartsWith(TEXT("foot_"));
-			if (bLegJoint)
-			{
-				Joint->DisableProjection();
-			}
-			else
-			{
-				Joint->EnableProjection();
-				Joint->SetLinearBreakable(false, 0.f);
-			}
-			Joint->SetShockPropagationParams(false, 0.f);
+			MonsterRagdollPhysics::CaptureHandoffDriveTargets(M, DeathMuscleDecay);
 		}
 	}
 
 	M->SetEnableGravity(true);
-	M->bPauseAnims = true;
-	M->bUpdateJointsFromAnimation = false;
+	MonsterRagdollPhysics::EnablePoweredRagdollDrive(M, DeathMuscleDecay);
 	M->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipAllBones;
 	M->PhysicsTransformUpdateMode = EPhysicsTransformUpdateMode::SimulationUpatesComponentTransform;
 	// Pelvis IS SkeletalBodySetups[0] (Bodies[0]) with ZERO kinematic root helper -> full Chaos component simulation!
@@ -2036,10 +2017,12 @@ void AGantryWinchJuggernautBoss::TickDeathRagdollLocal(float DeltaSeconds)
 
 	// Stage 2: Live Heavy-Iron Chaos Ragdoll — handoff speed clamp + Scheme C decaying SLERP + anti-vertical-lock + settle ramp!
 	DeathRagdollElapsed += DeltaSeconds;
+	MonsterRagdollPhysics::AdvancePoweredDeathAnim(M, DeathMuscleDecay, DeltaSeconds);
 	MonsterRagdollPhysics::LimitHandoffSpeed(M, DeathHandoff, DeltaSeconds);
 	if (DeathMuscleDecay.bEnabled)
 	{
-		MonsterRagdollPhysics::UpdateMuscleDecay(M, DeathMuscleDecay, DeltaSeconds);
+		const bool bTorsoOnFloor = MonsterRagdollPhysics::IsTorsoGroundedForDecay(M, TEXT("pelvis"), DeathMuscleDecay, 72.f);
+		MonsterRagdollPhysics::UpdateMuscleDecay(M, DeathMuscleDecay, DeltaSeconds, bTorsoOnFloor);
 	}
 
 	float PelvisAbove = 0.f;

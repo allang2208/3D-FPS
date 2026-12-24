@@ -454,10 +454,12 @@ void ABlueCrystalResearcher::Tick(float DeltaSeconds)
             const float SafeDt = FMath::Clamp(DeltaSeconds, 0.f, 0.05f);
             HybridPhysicsAge += SafeDt;
             auto* BodyMesh = GetMesh();
+            MonsterRagdollPhysics::AdvancePoweredDeathAnim(BodyMesh, HybridMuscleDecay, SafeDt);
             MonsterRagdollPhysics::LimitHandoffSpeed(BodyMesh, HybridHandoff, SafeDt);
             if (HybridMuscleDecay.bEnabled)
             {
-                MonsterRagdollPhysics::UpdateMuscleDecay(BodyMesh, HybridMuscleDecay, SafeDt);
+                const bool bTorsoOnFloor = MonsterRagdollPhysics::IsTorsoGroundedForDecay(BodyMesh, TEXT("pelvis"), HybridMuscleDecay, 34.f);
+                MonsterRagdollPhysics::UpdateMuscleDecay(BodyMesh, HybridMuscleDecay, SafeDt, bTorsoOnFloor);
             }
 
             float PelvisAboveFloor = 0.f;
@@ -1891,7 +1893,6 @@ void ABlueCrystalResearcher::StartHybridDeathRagdoll()
         }
     }
 
-    if (MonsterRagdollPhysics::IsMuscleDecayEnabled())
     {
         const FMonsterRagdollTuningProfile ResProfile = MonsterRagdollPhysics::MakeResearcherCorpseProfile();
         MonsterRagdollPhysics::ApplyJointMuscleDecayOnly(BodyMesh, TEXT("pelvis"), ResProfile, HybridMuscleDecay,
@@ -1900,22 +1901,14 @@ void ABlueCrystalResearcher::StartHybridDeathRagdoll()
             {
                 return !IsSoftCoatBone(ChildBone) && !IsBodyRigidCrystalBone(ChildBone);
             });
-        MonsterRagdollPhysics::CaptureHandoffDriveTargets(BodyMesh, HybridMuscleDecay);
-    }
-    else
-    {
-        HybridMuscleDecay = FMonsterMuscleDecayState{};
-        for (FConstraintInstance* Joint : BodyMesh->Constraints)
+        if (HybridMuscleDecay.bEnabled)
         {
-            if (!Joint) continue;
-            Joint->DisableProjection();
-            Joint->SetShockPropagationParams(false, 0.f);
+            MonsterRagdollPhysics::CaptureHandoffDriveTargets(BodyMesh, HybridMuscleDecay);
         }
     }
 
     BodyMesh->SetEnableGravity(true);
-    BodyMesh->bPauseAnims = true;
-    BodyMesh->bUpdateJointsFromAnimation = false;
+    MonsterRagdollPhysics::EnablePoweredRagdollDrive(BodyMesh, HybridMuscleDecay);
     BodyMesh->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipAllBones;
     // Simulate pelvis + all 40 descendants (22 humanoid/coat + 19 rigid crystals) while leaving kinematic root out of the solver!
     BodyMesh->SetAllBodiesBelowSimulatePhysics(TEXT("pelvis"), true, true);

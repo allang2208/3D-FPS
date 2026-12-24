@@ -465,7 +465,8 @@ void UOffhandShieldComponent::TriggerShieldSlamContact()
     FHitResult WallHit;
     FCollisionQueryParams WallQuery(SCENE_QUERY_STAT(ShieldSlamWall), false, Pawn);
     if (World->LineTraceSingleByChannel(WallHit, Origin, Origin + Forward * FMath::Min(170.f, SlamCast.RangeCM * 0.55f), ECC_Visibility, WallQuery)
-        && WallHit.bBlockingHit && WallHit.GetActor() && !Cast<APawn>(WallHit.GetActor()))
+        && WallHit.bBlockingHit && WallHit.GetActor() && !Cast<APawn>(WallHit.GetActor())
+        && !WallHit.GetActor()->FindComponentByClass<UMonsterCombatComponent>())
     {
         SlamImpactAge = 0.f;
         SlamImpactStrength = 0.82f;

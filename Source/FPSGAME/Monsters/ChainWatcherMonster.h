@@ -120,6 +120,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "ChainWatcher|Authoring")
 	static bool RunHeadlessLanternEyelessSuiteQA(const FString& OutDir);
 
+	/** Editor headless D3D12 visual & numeric QA: runs LIVE UChainWatcherAnimInstance + FMonsterSurfaceGroundingNode during AttackEyeBeam on flat & sloped floors. */
+	UFUNCTION(BlueprintCallable, Category = "ChainWatcher|Authoring")
+	static bool RunHeadlessEyeLaserFootGroundQA(const FString& OutDir);
+
 	/** Giant eyeball head / eyeball_core weakspot check (called by ColdSteelSkills::IsCriticalHit). */
 	virtual bool IsWeakpointHit(const FHitResult& Hit) const;
 

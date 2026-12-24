@@ -657,12 +657,17 @@ void AAbyssalChoirMatriarch::StartDeathPresentation()
         if (bHavePose)
         {
             if (!HasAuthority()) Corpse->PrepareDeath(GetMesh());
-            bCorpseStarted=Corpse->TryStartSoftDeath(GetMesh());
+            Corpse->Rig = EMonsterCorpseRig::Humanoid;
+            Corpse->bAllowClientPresentation = true;
+            bCorpseStarted = Corpse->Start(GetMesh(), FVector::ZeroVector, true);
         }
     }
     GetCharacterMovement()->DisableMovement();
     GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    if (!bCorpseStarted)
+    {
+        GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    }
     if (auto* AI=Cast<AMonsterAIController>(GetController())) AI->SetDecisionEnabled(false);
 }
 

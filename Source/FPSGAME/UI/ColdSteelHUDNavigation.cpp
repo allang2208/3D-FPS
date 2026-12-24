@@ -12,6 +12,7 @@
 #include "../Monsters/ChestSerpentElite.h"
 #include "../Monsters/MonsterCoreStats.h"
 #include "../Monsters/LoadbearerResonator.h"
+#include "../Dungeons/HedgeWhisperStele.h"
 #include "../Movement/HorseRiderComponent.h"
 #include "../Movement/StableRidingHorse.h"
 #include "../NPC/VillageResidentStatus.h"
@@ -198,9 +199,11 @@ bool UColdSteelHUDWidget::ReadHUDTarget(const AFPSGAMECharacter& Player,FMonster
     if (Player.GetMonsterHitFeedback(CombatHit))
     {
         // If the previous hit target is dead or already fading out — or the player aims directly at an active
-        // Loadbearer Resonator monolith — promote aim-preview immediately on the top target HUD bar.
+        // Loadbearer Resonator monolith or WhisperGarden mist stele — promote aim-preview immediately on the top target HUD bar.
         if (HUDAimPreviewTarget.IsValid() && HUDAimPreviewTarget != CombatHit.Target
-            && (CombatHit.bKilled || CombatHit.Opacity < 0.85f || HUDAimPreviewTarget->IsA<ALoadbearerResonator>()))
+            && (CombatHit.bKilled || CombatHit.Opacity < 0.85f
+                || HUDAimPreviewTarget->IsA<ALoadbearerResonator>()
+                || HUDAimPreviewTarget->IsA<AHedgeWhisperStele>()))
         {
             if (ReadAimPreview(Out)) return true;
         }

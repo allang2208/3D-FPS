@@ -5,9 +5,11 @@
 #include "BlueCrystalResearcher.h"
 #include "BlueCrystalSeveredHand.h"
 #include "BlindSupplicantMonster.h"
+#include "BriarHoodMonster.h"
 #include "CandleHuskMonster.h"
 #include "CrystalCorruptedMiner.h"
 #include "DemolisherMinerZombie.h"
+#include "DrownedNunLord.h"
 #include "FatZombie.h"
 #include "FatZombieAnimInstance.h"
 #include "ForemanZombie.h"
@@ -15,6 +17,7 @@
 #include "FreshlyCorruptedResearcher.h"
 #include "GantryWinchJuggernautBoss.h"
 #include "HammerMinerZombie.h"
+#include "HangingBellM09.h"
 #include "HumanoidKnockdownComponent.h"
 #include "HundredEyedSlagMonster.h"
 #include "LanternHuskMonster.h"
@@ -28,20 +31,28 @@
 #include "MonsterRagdollPhysics.h"
 #include "Mutant3.h"
 #include "NurseZombie.h"
+#include "SteleCantorLord.h"
 #include "SupportBeamBrute.h"
 #include "WitchRebuiltMonster.h"
+#include "../Dungeons/HedgeMazeDungeonGenerator.h"
 #include "Animation/AnimInstance.h"
 #if WITH_EDITOR
 #include "AssetCompilingManager.h"
+#include "StaticMeshCompiler.h"
 #endif
+#include "Async/TaskGraphInterfaces.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/DirectionalLightComponent.h"
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SceneCaptureComponent2D.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Containers/Ticker.h"
+#include "ContentStreaming.h"
+#include "Engine/AssetManager.h"
 #include "Engine/DamageEvents.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
@@ -50,12 +61,14 @@
 #include "Engine/TextureCube.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "Engine/World.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/WorldSettings.h"
 #include "HAL/FileManager.h"
 #include "HAL/IConsoleManager.h"
 #include "ImageUtils.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/App.h"
+#include "Misc/CoreDelegates.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
 #include "PhysicsEngine/BodyInstance.h"
@@ -64,6 +77,8 @@
 #include "PhysicsEngine/PhysicsConstraintTemplate.h"
 #include "PhysicsEngine/SkeletalBodySetup.h"
 #include "RenderingThread.h"
+#include "Tickable.h"
+#include "UObject/UObjectGlobals.h"
 
 namespace
 {
@@ -371,16 +386,30 @@ FString RunD3D12RagdollShowcase(const FRagdollShowcaseSpec& Spec, const FString&
     }
 
     USkeletalMeshComponent* M = Mob ? Mob->GetMesh() : nullptr;
-    // Flush async shader & material compilation so D3D12 showcase frames render real PBR materials (not WorldGrid).
+    // Flush async shader & material compilation + stream full-res mips so D3D12 showcase frames render crisp PBR materials.
     FAssetCompilingManager::Get().FinishAllCompilation();
+    if (M) M->PrestreamTextures(30.f, true);
+    IStreamingManager::Get().StreamAllResources(2.0f);
     const float HalfH = (Mob && Mob->GetCapsuleComponent()) ? Mob->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 92.f;
     if (Mob) Mob->SetActorLocation(FVector(0.f, 0.f, HalfH + 2.f), false, nullptr, ETeleportType::TeleportPhysics);
 
     constexpr float Dt = 1.f / 60.f;
-    for (int32 F = 0; F < 12; ++F)
+    for (int32 F = 0; F < 24; ++F)
     {
         ++GFrameCounter;
+        FlushAsyncLoading();
+        FTaskGraphInterface::Get().ProcessThreadUntilIdle(ENamedThreads::GameThread);
+        FTSTicker::GetCoreTicker().Tick(Dt);
+        FTickableGameObject::TickObjects(World, LEVELTICK_All, false, Dt);
+        if (GWorld && GWorld != World) GWorld->GetTimerManager().Tick(Dt);
         World->Tick(LEVELTICK_All, Dt);
+        FCoreDelegates::OnEndFrame.Broadcast();
+    }
+    if (M)
+    {
+        FAssetCompilingManager::Get().FinishAllCompilation();
+        M->PrestreamTextures(30.f, true);
+        IStreamingManager::Get().StreamAllResources(2.0f);
     }
 
     if (Mob)
@@ -501,7 +530,7 @@ FString RunD3D12RagdollShowcase(const FRagdollShowcaseSpec& Spec, const FString&
         }
         PrevPelvis = PelvisLoc; PrevHead = HeadLoc; bPrevSim = bNowSim;
 
-        if (bEverFroze && ++PostFreezeFrames == 20)
+        if (bEverFroze && ++PostFreezeFrames == 55)
         {
             const FVector Center = (bUsedSoftBody && SoftDisp)
                 ? SoftDisp->Bounds.Origin
@@ -558,15 +587,15 @@ FString RunD3D12RagdollShowcase(const FRagdollShowcaseSpec& Spec, const FString&
         MaxFreezeJumpCM, RP.Z, RH.Z, (bActorTick || bMeshTick || bRagTick) ? 1 : 0);
     UE_LOG(LogTemp, Warning, TEXT("[DeathAudit][SHOWCASE] %s"), *Summary);
 
+    FlushRenderingCommands();
     if (IsValid(Mob)) Mob->Destroy();
     if (IsValid(Stage)) Stage->Destroy();
     if (World->HasBegunPlay()) World->EndPlay(EEndPlayReason::Quit);
-    GI->Shutdown();
+    FlushRenderingCommands();
     GEngine->DestroyWorldContext(World);
     World->DestroyWorld(false);
+    GI->Shutdown();
     GI.Reset();
-    CollectGarbage(RF_NoFlags, true);
-    FlushRenderingCommands();
     return Summary;
 }
 #endif
@@ -651,10 +680,22 @@ bool RunLiveDeathCase(
     }
 
     constexpr float Dt = 1.f / 60.f;
-    for (int32 F = 0; F < 12; ++F)
+    for (int32 F = 0; F < 24; ++F)
     {
         ++GFrameCounter;
+        FlushAsyncLoading();
+        FTaskGraphInterface::Get().ProcessThreadUntilIdle(ENamedThreads::GameThread);
+        FTSTicker::GetCoreTicker().Tick(Dt);
+        FTickableGameObject::TickObjects(World, LEVELTICK_All, false, Dt);
+        if (GWorld && GWorld != World) GWorld->GetTimerManager().Tick(Dt);
         World->Tick(LEVELTICK_All, Dt);
+        FCoreDelegates::OnEndFrame.Broadcast();
+    }
+    if (M)
+    {
+        FAssetCompilingManager::Get().FinishAllCompilation();
+        M->PrestreamTextures(30.f, true);
+        IStreamingManager::Get().StreamAllResources(2.0f);
     }
 
     if (auto* Knight = Cast<ABlueCrystalKnight>(Mob))
@@ -863,8 +904,9 @@ int32 UMineMonsterDeathAuditCommandlet::Main(const FString& Params)
         IFileManager::Get().MakeDirectory(*CaptureWolfDir, true);
         DumpPhysicsAssetForensics(TEXT("ForestWolf"), TEXT("/Game/Monsters/ForestWolf/SK_ForestWolf.SK_ForestWolf"));
         const FRagdollShowcaseSpec WolfSpecs[] = {
-            { TEXT("01_ForestWolf_SoftBody_Body"),     AForestWolfMonster::StaticClass(), 1, NAME_None,          FVector(0.f,  1.f, 0.f),    false, true  },
-            { TEXT("02_ForestWolf_SoftBody_Headshot"), AForestWolfMonster::StaticClass(), 1, TEXT("head"),       FVector(-0.7f, 0.7f, 0.f),  false, true  },
+            { TEXT("01_ForestWolf_PoweredV3_BodyShot"),  AForestWolfMonster::StaticClass(), 1, TEXT("chest"),      FVector(-0.95f, 0.31f, 0.f), false, true  },
+            { TEXT("02_ForestWolf_PoweredV3_Headshot"),  AForestWolfMonster::StaticClass(), 1, TEXT("head"),       FVector(-0.82f, 0.57f, 0.f), false, true  },
+            { TEXT("03_ForestWolf_PoweredV3_FlankShot"), AForestWolfMonster::StaticClass(), 1, TEXT("upperarm_l"), FVector(0.15f, -0.98f, 0.f), false, true  },
         };
         TArray<FString> JsonRows;
         for (const FRagdollShowcaseSpec& Spec : WolfSpecs)
@@ -879,7 +921,325 @@ int32 UMineMonsterDeathAuditCommandlet::Main(const FString& Params)
         UE_LOG(LogTemp, Warning, TEXT("[DeathAudit] ForestWolf D3D12 Showcase complete: %d scenarios -> %s"), JsonRows.Num(), *CaptureWolfDir);
         return (JsonRows.Num() == UE_ARRAY_COUNT(WolfSpecs)) ? 0 : 1;
     }
+    FString CaptureAllDir;
+    if (FParse::Value(*Params, TEXT("CapturePoweredV3AllDir="), CaptureAllDir) && !CaptureAllDir.IsEmpty())
+    {
+        if (!FApp::CanEverRender())
+        {
+            UE_LOG(LogTemp, Error, TEXT("[DeathAudit] CapturePoweredV3AllDir requires -d3d12 -RenderOffScreen"));
+            return 2;
+        }
+        IFileManager::Get().MakeDirectory(*CaptureAllDir, true);
+        const FRagdollShowcaseSpec AllSpecs[] = {
+            { TEXT("01_Miner_PoweredV3_Headshot"),   AMinerZombie::StaticClass(),       1, TEXT("Head"),  FVector(-0.95f, 0.25f, 0.f), true,  false },
+            { TEXT("02_Foreman_PoweredV3_BodyShot"), AForemanZombie::StaticClass(),     1, NAME_None,     FVector(-1.f, 0.f, 0.f),     false, false },
+            { TEXT("03_CandleHusk_PoweredV3"),       ACandleHuskMonster::StaticClass(), 1, TEXT("head"),  FVector(-0.9f, 0.3f, 0.f),   false, false },
+            { TEXT("04_BriarHood_PoweredV3"),        ABriarHoodMonster::StaticClass(),  1, NAME_None,     FVector(-1.f, 0.f, 0.f),     false, false },
+            { TEXT("05_ForestWolf_PoweredV3_Head"),  AForestWolfMonster::StaticClass(), 1, TEXT("head"),  FVector(-0.82f, 0.57f, 0.f), false, false },
+            { TEXT("06_HangingBellM09_PoweredV3"),   AHangingBellM09::StaticClass(),    1, NAME_None,     FVector(-1.f, 0.f, 0.f),     false, false },
+        };
+        TArray<FString> JsonRows;
+        for (const FRagdollShowcaseSpec& Spec : AllSpecs)
+        {
+            const FString Row = RunD3D12RagdollShowcase(Spec, CaptureAllDir);
+            if (!Row.IsEmpty()) JsonRows.Add(Row);
+        }
+        const FString JsonDoc = TEXT("[\n  ") + FString::Join(JsonRows, TEXT(",\n  ")) + TEXT("\n]\n");
+        FFileHelper::SaveStringToFile(JsonDoc, *(CaptureAllDir / TEXT("metrics.json")));
+        UE_LOG(LogTemp, Warning, TEXT("[DeathAudit] PoweredV3All D3D12 Showcase complete: %d scenarios -> %s"), JsonRows.Num(), *CaptureAllDir);
+        return (JsonRows.Num() == UE_ARRAY_COUNT(AllSpecs)) ? 0 : 1;
+    }
+    FString CaptureSCDir;
+    if (FParse::Value(*Params, TEXT("CaptureSteleCantorDir="), CaptureSCDir) && !CaptureSCDir.IsEmpty())
+    {
+        if (!FApp::CanEverRender())
+        {
+            UE_LOG(LogTemp, Error, TEXT("[DeathAudit] CaptureSteleCantorDir requires -d3d12 -RenderOffScreen"));
+            return 2;
+        }
+        IFileManager::Get().MakeDirectory(*CaptureSCDir, true);
+        TArray<FSoftObjectPath> SCPaths;
+        ASteleCantorLord::GatherAssetPaths(SCPaths, true);
+        TSharedPtr<FStreamableHandle> SCPreload = UAssetManager::GetStreamableManager().RequestSyncLoad(SCPaths);
+        const FRagdollShowcaseSpec SCSpecs[] = {
+            { TEXT("01_SteleCantor_BodyShot"), ASteleCantorLord::StaticClass(), 1, TEXT("spine_02"), FVector(-0.95f, 0.2f, -0.2f), false, true },
+            { TEXT("02_SteleCantor_Headshot"), ASteleCantorLord::StaticClass(), 1, TEXT("head"),     FVector(-0.90f, 0.3f, -0.25f), false, true },
+        };
+        TArray<FString> JsonRows;
+        for (const FRagdollShowcaseSpec& Spec : SCSpecs)
+        {
+            const FString Row = RunD3D12RagdollShowcase(Spec, CaptureSCDir);
+            if (!Row.IsEmpty()) JsonRows.Add(Row);
+        }
+        const FString JsonDoc = TEXT("[\n  ") + FString::Join(JsonRows, TEXT(",\n  ")) + TEXT("\n]\n");
+        FFileHelper::SaveStringToFile(JsonDoc, *(CaptureSCDir / TEXT("metrics.json")));
+        UE_LOG(LogTemp, Warning, TEXT("[DeathAudit] SteleCantor D3D12 Showcase complete -> %s"), *CaptureSCDir);
+        return (JsonRows.Num() == UE_ARRAY_COUNT(SCSpecs)) ? 0 : 1;
+    }
+    FString CaptureNunDir;
+    if (FParse::Value(*Params, TEXT("CaptureDrownedNunDir="), CaptureNunDir) && !CaptureNunDir.IsEmpty())
+    {
+        if (!FApp::CanEverRender())
+        {
+            UE_LOG(LogTemp, Error, TEXT("[DeathAudit] CaptureDrownedNunDir requires -d3d12 -RenderOffScreen"));
+            return 2;
+        }
+        IFileManager::Get().MakeDirectory(*CaptureNunDir, true);
+        // Synchronously preload DrownedNun assets so BeginPlay's RequestAsyncLoad completes immediately in headless mode.
+        TArray<FSoftObjectPath> NunPaths;
+        ADrownedNunLord::GatherAssetPaths(NunPaths, true);
+        TSharedPtr<FStreamableHandle> PreloadHandle = UAssetManager::GetStreamableManager().RequestSyncLoad(NunPaths);
+        const FRagdollShowcaseSpec NunSpec = {
+            TEXT("01_DrownedNun_PoweredV3_ClothSafe"), ADrownedNunLord::StaticClass(), 1, NAME_None, FVector(-1.f, 0.f, 0.f), false, true
+        };
+        const FString Row = RunD3D12RagdollShowcase(NunSpec, CaptureNunDir);
+        FFileHelper::SaveStringToFile(TEXT("[\n  ") + Row + TEXT("\n]\n"), *(CaptureNunDir / TEXT("metrics.json")));
+        UE_LOG(LogTemp, Warning, TEXT("[DeathAudit] DrownedNun D3D12 Showcase complete -> %s"), *CaptureNunDir);
+        return Row.IsEmpty() ? 1 : 0;
+    }
 #endif
+    const bool bSteleCantorOnly = FParse::Param(*Params, TEXT("SteleCantorOnly"));
+    if (bSteleCantorOnly)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("================ STELECANTOR LIVE DEATH + RAGDOLL FORENSIC AUDIT ================"));
+        DumpPhysicsAssetForensics(TEXT("SteleCantor"), TEXT("/Game/Monsters/SteleCantor/SK_SteleCantor.SK_SteleCantor"));
+        TArray<FSoftObjectPath> SCPaths;
+        ASteleCantorLord::GatherAssetPaths(SCPaths, true);
+        TSharedPtr<FStreamableHandle> SCPreload = UAssetManager::GetStreamableManager().RequestSyncLoad(SCPaths);
+
+        auto RunSCCase = [&](const TCHAR* Name, int32 FloorMode, FName HitBone, FVector ShotDir, bool bSpamClientOnRep, bool bStartAirborne) -> bool
+        {
+            const auto Settings = UWorld::InitializationValues()
+                .AllowAudioPlayback(false).CreatePhysicsScene(true).RequiresHitProxies(false)
+                .CreateNavigation(false).CreateAISystem(false).ShouldSimulatePhysics(true).SetTransactional(false);
+            UWorld* World = UWorld::CreateWorld(EWorldType::Game, false, FName(Name), nullptr, true, ERHIFeatureLevel::Num, &Settings);
+            if (!World) return false;
+            FWorldContext& Ctx = GEngine->CreateNewWorldContext(EWorldType::Game);
+            TStrongObjectPtr<UGameInstance> GI(NewObject<UGameInstance>(GEngine));
+            Ctx.OwningGameInstance = GI.Get();
+            World->SetGameInstance(GI.Get());
+            Ctx.SetCurrentWorld(World);
+            World->InitializeActorsForPlay(FURL());
+            World->GetWorldSettings()->NotifyBeginPlay();
+            World->BeginPlay();
+
+            AActor* Floor = nullptr;
+            FVector SpawnXY(0.0, 0.0, 0.0);
+            float FloorExpectedZ = 0.f;
+
+            if (FloorMode == 3 || FloorMode == 4)
+            {
+                // Real AHedgeMazeDungeonGenerator -> real T5 WhisperGarden room (3=Center Flagstone, 4=Perimeter Nursery Soil Bed!)
+                FActorSpawnParameters GenSP;
+                GenSP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+                AHedgeMazeDungeonGenerator* Gen = World->SpawnActor<AHedgeMazeDungeonGenerator>(
+                    AHedgeMazeDungeonGenerator::StaticClass(), FVector(4660.0, 0.0, 0.0), FRotator::ZeroRotator, GenSP);
+                Floor = Gen;
+                if (!Gen || !Gen->GenerateWithSeed(20261224))
+                {
+                    UE_LOG(LogTemp, Error, TEXT("[SC_DEATH][%s] Failed to generate HedgeMaze!"), Name);
+                    if (World->HasBegunPlay()) World->EndPlay(EEndPlayReason::Quit);
+                    GEngine->DestroyWorldContext(World);
+                    World->DestroyWorld(false);
+                    return false;
+                }
+                const FMineCavernMapRoom* T5 = Gen->GetMapRooms().FindByPredicate(
+                    [](const FMineCavernMapRoom& R) { return R.Code == TEXT("T5"); });
+                if (!T5 || !T5->WorldBounds.IsValid)
+                {
+                    UE_LOG(LogTemp, Error, TEXT("[SC_DEATH][%s] T5 WhisperGarden not found in generated maze!"), Name);
+                    if (World->HasBegunPlay()) World->EndPlay(EEndPlayReason::Quit);
+                    GEngine->DestroyWorldContext(World);
+                    World->DestroyWorld(false);
+                    return false;
+                }
+                if (FloorMode == 3)
+                {
+                    SpawnXY = T5->InteriorCenter;
+                }
+                else
+                {
+                    // Place strictly on outer perimeter Nursery Soil Bed ring of T5 (just inside room bounds, away from portals)
+                    SpawnXY = FVector(T5->WorldBounds.Min.X + 160.0, T5->WorldBounds.Min.Y + 480.0, 0.0);
+                }
+                FHitResult Probe;
+                if (MonsterRagdollPhysics::TraceBlockingFloor(World, SpawnXY + FVector(0, 0, 200), SpawnXY - FVector(0, 0, 200), nullptr, Probe, 0.5f))
+                {
+                    FloorExpectedZ = float(Probe.ImpactPoint.Z);
+                }
+                UE_LOG(LogTemp, Warning, TEXT("[SC_DEATH][%s] Real T5 room spawnXY=(%.1f,%.1f) probedFloorZ=%.1f hitComp=%s"),
+                    Name, SpawnXY.X, SpawnXY.Y, FloorExpectedZ, *GetNameSafe(Probe.GetComponent()));
+            }
+            else
+            {
+                Floor = World->SpawnActor<AActor>(AActor::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator);
+                if (FloorMode == 1 || FloorMode == 2)
+                {
+                    USceneComponent* Root = NewObject<USceneComponent>(Floor);
+                    Floor->SetRootComponent(Root);
+                    Floor->AddInstanceComponent(Root);
+                    Root->RegisterComponent();
+                    const TCHAR* MeshPath = (FloorMode == 2)
+                        ? TEXT("/Game/Dungeons/HedgeMaze/PlanA24/Meshes/SM_HM_A24_Nursery_A.SM_HM_A24_Nursery_A")
+                        : TEXT("/Game/Dungeons/HedgeMaze/MeshesV13/SM_HM_V13_FloorTile_Flagstone_320.SM_HM_V13_FloorTile_Flagstone_320");
+                    UStaticMesh* TileMesh = LoadObject<UStaticMesh>(nullptr, MeshPath);
+                    UStaticMesh* SubMesh = (FloorMode == 2)
+                        ? LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Dungeons/HedgeMaze/MeshesV13/SM_HM_V13_FloorTile_GardenMud_320.SM_HM_V13_FloorTile_GardenMud_320"))
+                        : nullptr;
+#if WITH_EDITOR
+                    if (TileMesh && TileMesh->IsCompiling()) FStaticMeshCompilingManager::Get().FinishCompilation({ TileMesh });
+                    if (SubMesh && SubMesh->IsCompiling()) FStaticMeshCompilingManager::Get().FinishCompilation({ SubMesh });
+#endif
+                    auto* Hism = NewObject<UHierarchicalInstancedStaticMeshComponent>(Floor, TEXT("HISM_FloorTest"));
+                    Floor->AddInstanceComponent(Hism);
+                    Hism->SetupAttachment(Root);
+                    Hism->SetStaticMesh(TileMesh);
+                    Hism->SetMobility(EComponentMobility::Movable);
+                    Hism->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+                    Hism->RegisterComponent();
+                    for (int32 gx = -2; gx <= 2; ++gx)
+                        for (int32 gy = -2; gy <= 2; ++gy)
+                            Hism->AddInstance(FTransform(FVector(gx * 320.0, gy * 320.0, 0.0)), true);
+                    Hism->BuildTreeIfOutdated(false, true);
+
+                    if (SubMesh)
+                    {
+                        auto* Sub = NewObject<UHierarchicalInstancedStaticMeshComponent>(Floor, TEXT("HISM_GardenSoilSubSlab"));
+                        Floor->AddInstanceComponent(Sub);
+                        Sub->SetupAttachment(Root);
+                        Sub->SetStaticMesh(SubMesh);
+                        Sub->SetMobility(EComponentMobility::Movable);
+                        Sub->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+                        Sub->SetHiddenInGame(true);
+                        Sub->SetVisibility(false);
+                        Sub->RegisterComponent();
+                        for (int32 gx = -2; gx <= 2; ++gx)
+                            for (int32 gy = -2; gy <= 2; ++gy)
+                                Sub->AddInstance(FTransform(FVector(gx * 320.0, gy * 320.0, 0.0)), true);
+                        Sub->BuildTreeIfOutdated(false, true);
+                    }
+                }
+                else
+                {
+                    UBoxComponent* FloorBox = NewObject<UBoxComponent>(Floor);
+                    Floor->SetRootComponent(FloorBox);
+                    Floor->AddInstanceComponent(FloorBox);
+                    FloorBox->SetMobility(EComponentMobility::Static);
+                    FloorBox->SetBoxExtent(FVector(3000.f, 3000.f, 50.f));
+                    FloorBox->SetCollisionProfileName(TEXT("BlockAll"));
+                    FloorBox->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+                    FloorBox->SetWorldLocation(FVector(0.f, 0.f, -50.f));
+                    FloorBox->RegisterComponent();
+                }
+            }
+
+            FActorSpawnParameters SP;
+            SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+            const double SpawnZ = double(FloorExpectedZ) + (bStartAirborne ? 280.0 : 132.0);
+            ASteleCantorLord* Mob = World->SpawnActor<ASteleCantorLord>(ASteleCantorLord::StaticClass(), FVector(SpawnXY.X, SpawnXY.Y, SpawnZ), FRotator::ZeroRotator, SP);
+            if (Mob && !Mob->HasActorBegunPlay()) Mob->DispatchBeginPlay();
+            USkeletalMeshComponent* M = Mob ? Mob->GetMesh() : nullptr;
+
+            constexpr float Dt = 1.f / 60.f;
+            for (int32 F = 0; F < 30; ++F)
+            {
+                ++GFrameCounter;
+                FCoreDelegates::OnBeginFrame.Broadcast();
+                FlushAsyncLoading();
+                FTaskGraphInterface::Get().ProcessThreadUntilIdle(ENamedThreads::GameThread);
+                FTSTicker::GetCoreTicker().Tick(Dt);
+                FTickableGameObject::TickObjects(World, LEVELTICK_All, false, Dt);
+                if (GWorld && GWorld != World) GWorld->GetTimerManager().Tick(Dt);
+                World->Tick(LEVELTICK_All, Dt);
+                FCoreDelegates::OnEndFrame.Broadcast();
+                if (M && M->GetSkeletalMeshAsset()) break;
+            }
+            if (bStartAirborne && Mob && Mob->GetCharacterMovement())
+            {
+                // Simulate killed mid-PounceFlight (falling rapidly toward floor!)
+                Mob->GetCharacterMovement()->SetMovementMode(MOVE_Falling);
+                Mob->GetCharacterMovement()->Velocity = FVector(450.f, 0.f, -380.f);
+            }
+            if (M)
+            {
+                UE_LOG(LogTemp, Warning, TEXT("[SC_DEATH][%s] PreKill SkelMesh=%s Bodies=%d ActorZ=%.1f"),
+                    Name, *GetNameSafe(M->GetSkeletalMeshAsset()), M->Bodies.Num(), Mob->GetActorLocation().Z);
+            }
+
+            if (!HitBone.IsNone())
+            {
+                FHitResult Hit;
+                Hit.BoneName = HitBone;
+                Hit.ImpactPoint = M ? M->GetSocketLocation(HitBone) : Mob->GetActorLocation();
+                Hit.bBlockingHit = true;
+                UGameplayStatics::ApplyPointDamage(Mob, 999999.f, ShotDir.GetSafeNormal(), Hit, nullptr, nullptr, nullptr);
+            }
+            else
+            {
+                UGameplayStatics::ApplyDamage(Mob, 999999.f, nullptr, nullptr, nullptr);
+            }
+            const FBoneProbe P = ResolveProbe(M);
+            float MinPelvisZ = 1e9f, MinSpineZ = 1e9f, MinHeadZ = 1e9f, MinFootZ = 1e9f;
+            bool bEverSim = false, bEverFroze = false;
+            bool bPrevSim = false;
+            const int32 MaxFrames = bStartAirborne ? 480 : 360;
+            for (int32 F = 1; F <= MaxFrames; ++F)
+            {
+                ++GFrameCounter;
+                // Simulate multiplayer client receiving Motion.ElapsedMs replication every 220ms (~13 frames)!
+                if (bSpamClientOnRep && Mob && F <= 200 && (F % 13) == 0)
+                {
+                    Mob->Motion.ElapsedMs = uint32(F * Dt * 1000.f);
+                    Mob->OnRep_Motion();
+                }
+                World->Tick(LEVELTICK_All, Dt);
+                if (!IsValid(Mob) || !IsValid(M)) break;
+                int32 SimBodies = 0;
+                for (const FBodyInstance* B : M->Bodies)
+                    if (B && B->IsValidBodyInstance() && B->IsInstanceSimulatingPhysics()) ++SimBodies;
+                const bool bSim = (SimBodies > 0);
+                if (bSim) bEverSim = true;
+                if (bPrevSim && !bSim) bEverFroze = true;
+                const FVector Pel = bSim ? MonsterRagdollPhysics::BoneWorldTransform(M, P.Pelvis).GetLocation() : M->GetSocketLocation(P.Pelvis);
+                const FVector Spi = bSim ? MonsterRagdollPhysics::BoneWorldTransform(M, P.SpineTop).GetLocation() : M->GetSocketLocation(P.SpineTop);
+                const FVector Hd  = bSim ? MonsterRagdollPhysics::BoneWorldTransform(M, P.Head).GetLocation() : M->GetSocketLocation(P.Head);
+                const FVector FL  = bSim ? MonsterRagdollPhysics::BoneWorldTransform(M, P.FootL).GetLocation() : M->GetSocketLocation(P.FootL);
+                const FVector FR  = bSim ? MonsterRagdollPhysics::BoneWorldTransform(M, P.FootR).GetLocation() : M->GetSocketLocation(P.FootR);
+                const FVector Rt  = bSim ? MonsterRagdollPhysics::BoneWorldTransform(M, TEXT("root")).GetLocation() : M->GetSocketLocation(TEXT("root"));
+                MinPelvisZ = FMath::Min(MinPelvisZ, float(Pel.Z) - FloorExpectedZ);
+                MinSpineZ  = FMath::Min(MinSpineZ,  float(Spi.Z) - FloorExpectedZ);
+                MinHeadZ   = FMath::Min(MinHeadZ,   float(Hd.Z)  - FloorExpectedZ);
+                MinFootZ   = FMath::Min(MinFootZ,   float(FMath::Min(FL.Z, FR.Z)) - FloorExpectedZ);
+                if (F == 1 || (F % 30) == 0 || (bSim != bPrevSim))
+                {
+                    UE_LOG(LogTemp, Warning, TEXT("[SC_DEATH][%s] t=%.2fs sim=%d/%d PelZ=%.1f SpiZ=%.1f HdZ=%.1f FootMinZ=%.1f Col=%d"),
+                        Name, F * Dt, SimBodies, M->Bodies.Num(),
+                        Pel.Z - FloorExpectedZ, Spi.Z - FloorExpectedZ, Hd.Z - FloorExpectedZ,
+                        FMath::Min(FL.Z, FR.Z) - FloorExpectedZ, int32(M->GetCollisionEnabled()));
+                }
+                bPrevSim = bSim;
+            }
+            const bool bOk = bEverSim && bEverFroze && MinPelvisZ > -5.f && MinSpineZ > -5.f && MinHeadZ > -5.f && MinFootZ > -10.f;
+            UE_LOG(LogTemp, Warning, TEXT("[SC_DEATH][SUMMARY] %s -> %s | everSim=%d everFroze=%d MinPelvisZ=%.1f MinSpineZ=%.1f MinHeadZ=%.1f MinFootZ=%.1f"),
+                Name, bOk ? TEXT("PASS") : TEXT("FAIL"), bEverSim ? 1 : 0, bEverFroze ? 1 : 0, MinPelvisZ, MinSpineZ, MinHeadZ, MinFootZ);
+            if (IsValid(Mob)) Mob->Destroy();
+            if (IsValid(Floor)) Floor->Destroy();
+            if (World->HasBegunPlay()) World->EndPlay(EEndPlayReason::Quit);
+            GEngine->DestroyWorldContext(World);
+            World->DestroyWorld(false);
+            GI.Reset();
+            return bOk;
+        };
+
+        const bool b1 = RunSCCase(TEXT("SC_Flagstone_Headshot"),        1, TEXT("head"),     FVector(-0.7f, 0.2f, -0.7f), false, false);
+        const bool b2 = RunSCCase(TEXT("SC_NurseryBed_SubSlab_Drop"),   2, TEXT("spine_02"), FVector(-0.6f, 0.1f, -0.8f), false, false);
+        const bool b3 = RunSCCase(TEXT("SC_Client_OnRep_Motion_Spam"),  1, TEXT("head"),     FVector(-0.9f, 0.2f, -0.3f), true,  false);
+        const bool b4 = RunSCCase(TEXT("SC_Airborne_PounceFlight_Kill"),2, TEXT("spine_02"), FVector(-0.8f, 0.0f, -0.6f), true,  true);
+        const bool b5 = RunSCCase(TEXT("SC_RealT5_Flagstone"),          3, TEXT("head"),     FVector(-0.7f, 0.2f, -0.7f), true,  false);
+        const bool b6 = RunSCCase(TEXT("SC_RealT5_NurseryPerimeter"),   4, TEXT("spine_02"), FVector(-0.7f, 0.2f, -0.7f), true,  true);
+        return (b1 && b2 && b3 && b4 && b5 && b6) ? 0 : 1;
+    }
+
     const bool bHuskOnly = FParse::Param(*Params, TEXT("HuskOnly"));
     if (bHuskOnly)
     {

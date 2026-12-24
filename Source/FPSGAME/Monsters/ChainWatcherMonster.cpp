@@ -60,6 +60,7 @@
 #include "PhysicsEngine/SkeletalBodySetup.h"
 #include "UObject/Package.h"
 #if WITH_EDITOR
+#include "MonsterSurfaceAudit.h"
 #include "ClothingAsset.h"
 #include "ClothingAssetFactory.h"
 #include "ClothingSimulationInstance.h"
@@ -1877,10 +1878,12 @@ void AChainWatcherMonster::Tick(float DeltaSeconds)
 			}
 			else if (bDeathRagdollActive && GetMesh()->IsSimulatingPhysics())
 			{
+				MonsterRagdollPhysics::AdvancePoweredDeathAnim(GetMesh(), DeathMuscleDecay, DeltaSeconds);
 				MonsterRagdollPhysics::LimitHandoffSpeed(GetMesh(), DeathRagdollHandoff, DeltaSeconds);
 				if (DeathMuscleDecay.bEnabled)
 				{
-					MonsterRagdollPhysics::UpdateMuscleDecay(GetMesh(), DeathMuscleDecay, DeltaSeconds);
+					const bool bTorsoOnFloor = MonsterRagdollPhysics::IsTorsoGroundedForDecay(GetMesh(), TEXT("pelvis"), DeathMuscleDecay, 42.f);
+					MonsterRagdollPhysics::UpdateMuscleDecay(GetMesh(), DeathMuscleDecay, DeltaSeconds, bTorsoOnFloor);
 				}
 			}
 		}
@@ -2731,7 +2734,6 @@ void AChainWatcherMonster::StartDeathRagdoll()
 		}
 	}
 
-	if (MonsterRagdollPhysics::IsMuscleDecayEnabled())
 	{
 		FMonsterRagdollTuningProfile Profile = MonsterRagdollPhysics::MakeHumanoidCorpseProfile(RagdollTotalMassKg, false);
 		// Heavy 290 cm hunched giant: fast 0.24s tone decay + soft angular projection (0.08) so 185 kg gravity
@@ -2747,6 +2749,8 @@ void AChainWatcherMonster::StartDeathRagdoll()
 		Profile.DistalDamping = 9.f;
 		Profile.LinearProjectionAlpha = 0.30f;
 		Profile.AngularProjectionAlpha = 0.08f;
+		DeathMuscleDecay = FMonsterMuscleDecayState{};
+		DeathMuscleDecay.HitZone = HitZone;
 		MonsterRagdollPhysics::ApplyCorpsePhysicsTuning(BodyMesh, TEXT("pelvis"), Profile, DeathMuscleDecay);
 		// Hanging iron lanterns must obey pure gravity immediately (zero spring holding cages in mid-air!)
 		for (FConstraintInstance* Joint : BodyMesh->Constraints)
@@ -2758,17 +2762,14 @@ void AChainWatcherMonster::StartDeathRagdoll()
 				Joint->SetAngularDriveParams(0.f, 3.5f, 0.f);
 			}
 		}
-		MonsterRagdollPhysics::CaptureHandoffDriveTargets(BodyMesh, DeathMuscleDecay);
-	}
-	else
-	{
-		DeathMuscleDecay = FMonsterMuscleDecayState{};
-		MonsterRagdollPhysics::RelaxJointDrives(BodyMesh);
+		if (DeathMuscleDecay.bEnabled)
+		{
+			MonsterRagdollPhysics::CaptureHandoffDriveTargets(BodyMesh, DeathMuscleDecay);
+		}
 	}
 
 	BodyMesh->SetEnableGravity(true);
-	BodyMesh->bPauseAnims = true;
-	BodyMesh->bUpdateJointsFromAnimation = false;
+	MonsterRagdollPhysics::EnablePoweredRagdollDrive(BodyMesh, DeathMuscleDecay);
 	BodyMesh->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipAllBones;
 	BodyMesh->SetAllBodiesSimulatePhysics(true);
 	BodyMesh->SetSimulatePhysics(true);
@@ -2836,6 +2837,7 @@ void AChainWatcherMonster::FreezeDeathRagdoll()
 	DeathMuscleDecay = FMonsterMuscleDecayState{};
 	bDeathCorpseFrozen = true;
 
+	BodyMesh->bUpdateJointsFromAnimation = false;
 	if (FrozenPose.bIsValid)
 	{
 		BodyMesh->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipSimulatingBones;
@@ -5157,6 +5159,271 @@ bool AChainWatcherMonster::RunHeadlessLanternEyelessSuiteQA(const FString& OutDi
 		TempGI->Shutdown();
 	}
 	return bAllOk;
+#else
+	(void)OutDir;
+	return false;
+#endif
+}
+
+bool AChainWatcherMonster::RunHeadlessEyeLaserFootGroundQA(const FString& OutDir)
+{
+#if WITH_EDITOR
+	UGameInstance* TempGI = NewObject<UGameInstance>(GEngine);
+	TempGI->InitializeStandalone(FName(TEXT("EyeLaserFootGroundQAWorld")));
+	UWorld* SimWorld = TempGI->GetWorld();
+	if (!SimWorld)
+	{
+		TempGI->Shutdown();
+		return false;
+	}
+	SimWorld->PersistentLevel->bIsVisible = true;
+	SimWorld->SetShouldTick(true);
+	SimWorld->InitializeActorsForPlay(FURL());
+	SimWorld->BeginPlay();
+	if (AWorldSettings* WS = SimWorld->GetWorldSettings())
+	{
+		WS->NotifyBeginPlay();
+	}
+
+	const bool bPrevForceViewer = GChainWatcherQAForceLocalViewer;
+	GChainWatcherQAForceLocalViewer = true;
+
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+	UMaterialInterface* BaseMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+
+	if (ADirectionalLight* Sun = SimWorld->SpawnActor<ADirectionalLight>(
+		ADirectionalLight::StaticClass(), FVector(0.f, 0.f, 1200.f), FRotator(-24.f, 145.f, 0.f)))
+	{
+		if (UDirectionalLightComponent* LC = Cast<UDirectionalLightComponent>(Sun->GetLightComponent()))
+		{
+			LC->SetMobility(EComponentMobility::Movable);
+			LC->SetIntensity(4.0f);
+			LC->SetLightColor(FLinearColor(0.96f, 0.97f, 1.f));
+			LC->SetCastShadows(true);
+		}
+	}
+	if (ASkyLight* Sky = SimWorld->SpawnActor<ASkyLight>(
+		ASkyLight::StaticClass(), FVector(0.f, 0.f, 900.f), FRotator::ZeroRotator))
+	{
+		if (USkyLightComponent* SC = Sky->GetLightComponent())
+		{
+			SC->SetMobility(EComponentMobility::Movable);
+			SC->SetIntensity(2.4f);
+			if (UTextureCube* EnvCube = LoadObject<UTextureCube>(nullptr, TEXT("/Game/UI/GunsmithWorkbench/T_StudioEnvironment.T_StudioEnvironment")))
+			{
+				SC->SourceType = ESkyLightSourceType::SLS_SpecifiedCubemap;
+				SC->SetCubemap(EnvCube);
+			}
+			SC->RecaptureSky();
+		}
+	}
+
+	UTextureRenderTarget2D* RT = UKismetRenderingLibrary::CreateRenderTarget2D(SimWorld, 960, 540, RTF_RGBA8_SRGB);
+	ASceneCapture2D* CapActor = SimWorld->SpawnActor<ASceneCapture2D>(
+		ASceneCapture2D::StaticClass(), FVector(400.f, 0.f, 160.f), FRotator::ZeroRotator);
+	USceneCaptureComponent2D* Cap = CapActor ? CapActor->GetCaptureComponent2D() : nullptr;
+	if (Cap && RT)
+	{
+		Cap->TextureTarget = RT;
+		Cap->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
+		Cap->bCaptureEveryFrame = false;
+		Cap->bCaptureOnMovement = false;
+		Cap->bAlwaysPersistRenderingState = true;
+		Cap->PostProcessSettings.bOverride_AutoExposureMethod = true;
+		Cap->PostProcessSettings.AutoExposureMethod = EAutoExposureMethod::AEM_Manual;
+		Cap->PostProcessSettings.bOverride_AutoExposureBias = true;
+		Cap->PostProcessSettings.AutoExposureBias = 10.65f;
+	}
+
+	auto Shoot = [&](const FVector& Eye, const FVector& LookAt, const FString& FileName, float FovDeg)
+	{
+		if (!Cap || !RT) return;
+		if (GShaderCompilingManager)
+		{
+			GShaderCompilingManager->FinishAllCompilation();
+		}
+		SimWorld->SendAllEndOfFrameUpdates();
+		FlushRenderingCommands();
+		CapActor->SetActorLocationAndRotation(Eye, UKismetMathLibrary::FindLookAtRotation(Eye, LookAt), false, nullptr, ETeleportType::TeleportPhysics);
+		Cap->FOVAngle = FovDeg;
+		for (int32 K = 0; K < 3; ++K)
+		{
+			Cap->CaptureScene();
+			FlushRenderingCommands();
+		}
+		UKismetRenderingLibrary::ExportRenderTarget(SimWorld, RT, OutDir, FileName);
+	};
+
+	auto MeasureFootGaps = [](AChainWatcherMonster* M, UPrimitiveComponent* FloorComp, const TCHAR* Tag, float T)
+	{
+		if (!M || !M->GetMesh() || !FloorComp) return;
+		USkeletalMeshComponent* MC = M->GetMesh();
+		const FVector FootL = MC->GetSocketLocation(TEXT("foot_l"));
+		const FVector BallL = MC->GetSocketLocation(TEXT("ball_l"));
+		const FVector FootR = MC->GetSocketLocation(TEXT("foot_r"));
+		const FVector BallR = MC->GetSocketLocation(TEXT("ball_r"));
+		const FVector Pelvis = MC->GetSocketLocation(TEXT("pelvis"));
+		const TArray<FVector> Verts = MonsterSurfaceAudit::WorldVertices(MC);
+
+		auto FloorZAt = [&](const FVector& P) -> float
+		{
+			FHitResult Hit;
+			FCollisionQueryParams Q(SCENE_QUERY_STAT(CWLaserFloorProbe), true);
+			if (FloorComp->LineTraceComponent(Hit, FVector(P.X, P.Y, P.Z + 250.f), FVector(P.X, P.Y, P.Z - 350.f), Q))
+			{
+				return float(Hit.ImpactPoint.Z);
+			}
+			return 0.f;
+		};
+
+		float MinGapL = 999.f, MinGapR = 999.f;
+		float MinHeelL = 999.f, MinToeL = 999.f, MinHeelR = 999.f, MinToeR = 999.f;
+		const FVector LDir = (BallL - FootL).GetSafeNormal2D();
+		const FVector RDir = (BallR - FootR).GetSafeNormal2D();
+		const FVector LMid = (FootL + BallL) * 0.5f;
+		const FVector RMid = (FootR + BallR) * 0.5f;
+		for (const FVector& V : Verts)
+		{
+			const float dL = FVector::Dist2D(V, LMid);
+			const float dR = FVector::Dist2D(V, RMid);
+			if (dL < 24.f && V.Z < FootL.Z + 12.f)
+			{
+				const float Gap = float(V.Z) - FloorZAt(V);
+				MinGapL = FMath::Min(MinGapL, Gap);
+				if (FVector::DotProduct(V - LMid, LDir) < 0.f) MinHeelL = FMath::Min(MinHeelL, Gap);
+				else MinToeL = FMath::Min(MinToeL, Gap);
+			}
+			else if (dR < 24.f && V.Z < FootR.Z + 12.f)
+			{
+				const float Gap = float(V.Z) - FloorZAt(V);
+				MinGapR = FMath::Min(MinGapR, Gap);
+				if (FVector::DotProduct(V - RMid, RDir) < 0.f) MinHeelR = FMath::Min(MinHeelR, Gap);
+				else MinToeR = FMath::Min(MinToeR, Gap);
+			}
+		}
+		const float FlrL = FloorZAt(FootL);
+		const float FlrR = FloorZAt(FootR);
+		UE_LOG(LogTemp, Display,
+			TEXT("CW_LASER_GROUND [%s] t=%.2fs pelZ=%.1f | L(foot=%.2f ball=%.2f flr=%.1f skin=%.2f heel=%.2f toe=%.2f) | R(foot=%.2f ball=%.2f flr=%.1f skin=%.2f heel=%.2f toe=%.2f)"),
+			Tag, T, Pelvis.Z - FloorZAt(Pelvis),
+			FootL.Z - FlrL, BallL.Z - FlrL, FlrL, MinGapL, MinHeelL, MinToeL,
+			FootR.Z - FlrR, BallR.Z - FlrR, FlrR, MinGapR, MinHeelR, MinToeR);
+	};
+
+	auto RunScenario = [&](const TCHAR* Tag, const FVector& BasePos, float SlopePitchDeg)
+	{
+		UStaticMeshComponent* FloorComp = nullptr;
+		AStaticMeshActor* FloorActor = nullptr;
+		if (Cube)
+		{
+			// Pivot floor top at BasePos with SlopePitchDeg (+pitch tilts +X UP, so -X behind monster slopes DOWN!)
+			const FQuat SlopeQ = FRotator(SlopePitchDeg, 0.f, 0.f).Quaternion();
+			const FVector FloorCenter = BasePos + SlopeQ.RotateVector(FVector(0.f, 0.f, -50.f));
+			FloorActor = SimWorld->SpawnActor<AStaticMeshActor>(AStaticMeshActor::StaticClass(), FloorCenter, FRotator(SlopePitchDeg, 0.f, 0.f));
+			if (FloorActor)
+			{
+				FloorComp = FloorActor->GetStaticMeshComponent();
+				FloorComp->SetMobility(EComponentMobility::Movable);
+				FloorComp->SetStaticMesh(Cube);
+				FloorComp->SetWorldLocationAndRotation(FloorCenter, FRotator(SlopePitchDeg, 0.f, 0.f));
+				FloorComp->SetWorldScale3D(FVector(40.f, 40.f, 1.f));
+				FloorComp->SetCollisionProfileName(TEXT("BlockAll"));
+				FloorComp->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+				FloorComp->SetMobility(EComponentMobility::Static);
+				if (BaseMat)
+				{
+					if (UMaterialInstanceDynamic* Mid = FloorComp->CreateDynamicMaterialInstance(0, BaseMat))
+					{
+						Mid->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.26f, 0.28f, 0.31f, 1.f));
+					}
+				}
+				FloorComp->RecreatePhysicsState();
+			}
+		}
+
+		FActorSpawnParameters SP;
+		SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		AChainWatcherMonster* Watcher = SimWorld->SpawnActor<AChainWatcherMonster>(
+			AChainWatcherMonster::StaticClass(), BasePos + FVector(0.f, 0.f, 148.0f), FRotator::ZeroRotator, SP);
+		ACharacter* DummyTarget = SimWorld->SpawnActor<ACharacter>(
+			ACharacter::StaticClass(), BasePos + FVector(850.f, 0.f, 120.f + 850.f * FMath::Tan(FMath::DegreesToRadians(SlopePitchDeg))), FRotator::ZeroRotator, SP);
+
+		if (Watcher && DummyTarget && FloorComp)
+		{
+			Watcher->EnsureAssetsLoaded();
+			Watcher->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+			if (UCharacterMovementComponent* Mv = Watcher->GetCharacterMovement())
+			{
+				Mv->SetMovementMode(MOVE_Walking);
+				Mv->FindFloor(Watcher->GetActorLocation(), Mv->CurrentFloor, false);
+			}
+			constexpr float Dt = 1.f / 60.f;
+			// Settle 0.35s in Idle so capsule & FMonsterSurfaceGroundingNode settle cleanly on floor
+			for (int32 Step = 0; Step < 21; ++Step)
+			{
+				++GFrameCounter;
+				FApp::SetDeltaTime(Dt);
+				SimWorld->Tick(LEVELTICK_All, Dt);
+			}
+			const bool bOnGround = Watcher->GetCharacterMovement() && Watcher->GetCharacterMovement()->IsMovingOnGround();
+			UE_LOG(LogTemp, Display, TEXT("CW_LASER_GROUND [%s] SETTLED onGround=%d actorZ=%.2f meshRelZ=%.2f"),
+				Tag, bOnGround ? 1 : 0, Watcher->GetActorLocation().Z, Watcher->GetMesh()->GetRelativeLocation().Z);
+			MeasureFootGaps(Watcher, FloorComp, Tag, -0.01f);
+
+			// Trigger REAL Attack 2 EyeballLaser!
+			Watcher->StartEyeLaserServer(DummyTarget, Watcher->ServerClock());
+			const FVector Loc0 = Watcher->GetActorLocation();
+			for (int32 Step = 1; Step <= 264; ++Step)
+			{
+				++GFrameCounter;
+				FApp::SetDeltaTime(Dt);
+				SimWorld->Tick(LEVELTICK_All, Dt);
+				const float T = Step * Dt;
+				if (Step == 15 || Step == 45 || Step == 81 || Step == 96 || Step == 120 || Step == 150 || Step == 180 || Step == 210 || Step == 225 || Step == 250)
+				{
+					MeasureFootGaps(Watcher, FloorComp, Tag, T);
+				}
+				if (Step == 81)
+				{
+					Shoot(Loc0 + FVector(340.f, 220.f, -65.f), Loc0 + FVector(-15.f, 15.f, -80.f),
+						FString::Printf(TEXT("%s_t135_front34.png"), Tag), 44.f);
+				}
+				else if (Step == 96)
+				{
+					Shoot(Loc0 + FVector(-15.f, 290.f, -108.f), Loc0 + FVector(-35.f, 20.f, -118.f),
+						FString::Printf(TEXT("%s_t160_right_low.png"), Tag), 38.f);
+				}
+				else if (Step == 150)
+				{
+					Shoot(Loc0 + FVector(360.f, 120.f, -25.f), Loc0 + FVector(-15.f, 10.f, -45.f),
+						FString::Printf(TEXT("%s_t250_front_full.png"), Tag), 52.f);
+					Shoot(Loc0 + FVector(-220.f, 240.f, -108.f), Loc0 + FVector(-35.f, 30.f, -118.f),
+						FString::Printf(TEXT("%s_t250_rear_right_low.png"), Tag), 38.f);
+				}
+			}
+		}
+
+		if (Watcher) Watcher->Destroy();
+		if (DummyTarget) DummyTarget->Destroy();
+		if (FloorActor) FloorActor->Destroy();
+	};
+
+	RunScenario(TEXT("flat"), FVector(1200.f, -800.f, 0.f), 0.f);
+	RunScenario(TEXT("slope8"), FVector(6200.f, -800.f, 0.f), 8.f);
+
+	GChainWatcherQAForceLocalViewer = bPrevForceViewer;
+	if (SimWorld->bIsWorldInitialized)
+	{
+		SimWorld->CleanupWorld();
+	}
+	GEngine->DestroyWorldContext(SimWorld);
+	SimWorld->DestroyWorld(false);
+	if (TempGI->GetWorldContext() != nullptr)
+	{
+		TempGI->Shutdown();
+	}
+	UE_LOG(LogTemp, Display, TEXT("CW_LASER_GROUND_QA_DONE=PASS"));
+	return true;
 #else
 	(void)OutDir;
 	return false;

@@ -1,0 +1,82 @@
+{
+  "batch": "SteleCantorAndHedgeMazeMonstersCloseout_20261224",
+  "timestamp": "2026-12-24T21:02:17",
+  "same_drive_archive_only": true,
+  "space_released_bytes": 0,
+  "total_files_archived": 1215,
+  "total_bytes_archived": 483052670,
+  "total_mib_archived": 460.67,
+  "skipped_count": 0,
+  "by_drive": {
+    "D": {
+      "trash_root": "D:/FPS3D/FPSGAME/trash/SteleCantorAndHedgeMazeMonstersCloseout_20261224",
+      "files": 988,
+      "bytes": 84465549,
+      "mib": 80.55
+    },
+    "F": {
+      "trash_root": "F:/FPSGAMEData/trash/SteleCantorAndHedgeMazeMonstersCloseout_20261224",
+      "files": 227,
+      "bytes": 398587121,
+      "mib": 380.12
+    }
+  },
+  "by_reason": {
+    "blender_autosave_backup": {
+      "files": 5,
+      "bytes": 69222184,
+      "mib": 66.02
+    },
+    "intermediate_work_cache": {
+      "files": 940,
+      "bytes": 82642082,
+      "mib": 78.81
+    },
+    "oneoff_diag_script": {
+      "files": 3,
+      "bytes": 32665,
+      "mib": 0.03
+    },
+    "oneoff_import_log": {
+      "files": 5,
+      "bytes": 1334257,
+      "mib": 1.27
+    },
+    "oneoff_qa_script": {
+      "files": 4,
+      "bytes": 50217,
+      "mib": 0.05
+    },
+    "oneoff_review_script": {
+      "files": 8,
+      "bytes": 54254,
+      "mib": 0.05
+    },
+    "python_bytecode_cache": {
+      "files": 23,
+      "bytes": 1470394,
+      "mib": 1.4
+    },
+    "review_screenshots_media": {
+      "files": 198,
+      "bytes": 225676750,
+      "mib": 215.22
+    },
+    "superseded_rig_script": {
+      "files": 3,
+      "bytes": 64503,
+      "mib": 0.06
+    },
+    "superseded_stage_iteration": {
+      "files": 19,
+      "bytes": 102353930,
+      "mib": 97.61
+    },
+    "superseded_stage_script": {
+      "files": 7,
+      "bytes": 151434,
+      "mib": 0.14
+    }
+  },
+  "full_ledger_path": "F:/FPSGAMEData/ArtProduction/SteleCantorAndHedgeMazeMonstersCloseout_20261224/retired.json"
+}

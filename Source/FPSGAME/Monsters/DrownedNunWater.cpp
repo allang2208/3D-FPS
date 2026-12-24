@@ -91,6 +91,10 @@ FPrimitiveSceneProxy* UDNWaterSurface::CreateSceneProxy()
 }
 FBoxSphereBounds UDNWaterSurface::CalcBounds(const FTransform& Transform) const
 {
+    if (bUseCustomLocalBounds && CustomLocalBounds.IsValid)
+    {
+        return FBoxSphereBounds(CustomLocalBounds).TransformBy(Transform);
+    }
     // The independent break wave is centred on its own fixed world transform (sized to 2x BurstRange=1100 cm!).
     if(!Cache)return FBoxSphereBounds(FBox(FVector(-(DNBalance::BurstRange+35.f),-(DNBalance::BurstRange+35.f),-220.f),
         FVector(DNBalance::BurstRange+35.f,DNBalance::BurstRange+35.f,260.f))).TransformBy(Transform);
@@ -116,7 +120,8 @@ void UDNWaterSurface::Show(int32 Clip,float Age,const TArray<uint16>& Limits,con
     if(FMemory::Memcmp(Buffer.GetData(),"DNW2",4)!=0){ClearSurface();return;}
     const uint32* Counts=reinterpret_cast<const uint32*>(Buffer.GetData()+4);
     const int32 Count=Counts[Clip];if(Count<1||Count>512){ClearSurface();return;}
-    const float Sample=FMath::Clamp(Age*(Clip==9?30.f:20.f),0.f,float(Count-1));
+    const float SampleRate=(CustomSampleRateHz>0.f)?CustomSampleRateHz:(Clip==9?30.f:20.f);
+    const float Sample=FMath::Clamp(Age*SampleRate,0.f,float(Count-1));
     const int32 Key=FMath::FloorToInt(Sample);
     Alpha=Sample-Key;Phase=Age;
     int32 Index=10+Key;

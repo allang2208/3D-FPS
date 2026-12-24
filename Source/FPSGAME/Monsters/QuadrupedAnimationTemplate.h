@@ -68,6 +68,8 @@ public:
     UFUNCTION(BlueprintCallable, Category="Quadruped") void SetActionTime(float SourceSeconds);
     /** Synchronize externally sampled contact poses after a skipped blend interval. */
     void FinishPoseTransition();
+    /** Advance pose transition smoothly along an external source clock without 1-frame blend snaps. */
+    void SyncPoseTransition(float ElapsedSeconds);
     UFUNCTION(BlueprintCallable, Category="Quadruped") bool ResumeLocomotion(float BlendSeconds = 0.15f);
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Quadruped") bool bUseOwnerVelocity = true;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Quadruped", meta=(ClampMin="0", Units="cm/s")) float ManualSpeed = 0.f;

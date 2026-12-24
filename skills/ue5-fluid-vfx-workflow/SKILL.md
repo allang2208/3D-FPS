@@ -36,3 +36,7 @@ description: 为 FPSGAME 制作和优化 UE5 流体特效，包括枪口烟、�
 ## 折射玻璃能量盾与清泉水盾
 
 制作或扩展零贴图（`+0 MB VRAM`）液态玻璃×水下焦散×流幕×碎裂独立发光护盾（`M_ArcaneGlassShield` V3 / `UArcaneGlassShieldComponent`）或融合水体与翻倍扩散波的清泉水盾（`M_DN_Ward` / `WardSplashISM`），读取 [液态玻璃与清泉水盾规范](references/arcane-glass-shield-and-hydro-ward.md)（中心视野可读窗、`DepthFade 18–20 cm`、`[0.45, 1.75]` 逆曝光钳位、40 槽 ISM 池、专服零开销、Reliable 破盾 `BreakDir` 定向与 `attenuation=null` 3D 衰减门禁）。 为什么：无中心可读窗的折射护盾会糊住怪物出招轮廓，未携带 `BreakDir` 与衰减设置的破盾多播会导致客机碎晶朝向失真与全图 2D 爆音。
+
+## 60 Hz 恒定拓扑 `DNW2` 液柱喷流与四象限 3D 贴地体积雾
+
+制作或升级怪物高速喷流 `UDNWaterSurface`（如 `DA_SC_AbyssFlow` / `M_SC_AbyssFluid`）或分区分色贴地房间烟雾（`M_WhisperQuadrantVolumeFog`，`MD_Volume` 复用丘陵 3D 贴图 `+0 MB VRAM`），读取 [60 Hz DNW2 流体招式与四象限 3D 体积雾规范](../ue5-monster-workflow/references/powered-ragdoll-v3-and-stelecantor-patterns.md#2-中轴裂颅绑定零跳变-60-hz-动作与-dnw2-液柱规范)（`CustomSampleRateHz=60`、`frozen_A_eq_B=0` 亚帧插值与速度拉丝、比尔-朗伯厚度吸收、局部坐标抗远距 `CurlNoise` 拉伸、内侧衔接边 `+220 cm` 单位分解互侵与稳态 MID/Niagara 脏缓存）。 为什么：20 Hz 换帧液柱易呈固体卡顿感，世界坐标 `CurlNoise` 在 `X≈300 m` 地牢会产生条纹拉伸，无单位分解柔边的多区体积盒会在中心留下空缝或硬盒亮脊。

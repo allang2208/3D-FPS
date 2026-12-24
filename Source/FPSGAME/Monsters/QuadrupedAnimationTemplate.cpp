@@ -209,6 +209,19 @@ void UQuadrupedTemplateAnimInstance::FinishPoseTransition()
     TransitionAlpha = 1.f;
 }
 
+void UQuadrupedTemplateAnimInstance::SyncPoseTransition(float ElapsedSeconds)
+{
+    if (TransitionDuration <= SMALL_NUMBER)
+    {
+        TransitionTime = 0.f;
+        TransitionAlpha = 1.f;
+        return;
+    }
+    TransitionTime = FMath::Max(TransitionTime, FMath::Max(0.f, ElapsedSeconds));
+    const float T = FMath::Clamp(TransitionTime / TransitionDuration, 0.f, 1.f);
+    TransitionAlpha = T * T * (3.f - 2.f * T);
+}
+
 bool UQuadrupedTemplateAnimInstance::ResumeLocomotion(float BlendSeconds)
 {
     if (bTerminalPose) return false;
@@ -285,7 +298,10 @@ void UQuadrupedTemplateAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
         TurnInPlaceAlpha = FMath::FInterpTo(TurnInPlaceAlpha, TargetTurnPlace, Dt, 10.f);
         if (bStationaryTurn)
         {
-            TurnInPlaceSideAlpha = YawRate >= 0.f ? 1.f : 0.f;
+            const float TargetSide = YawRate >= 0.f ? 1.f : 0.f;
+            TurnInPlaceSideAlpha = TurnInPlaceAlpha > 0.05f
+                ? FMath::FInterpTo(TurnInPlaceSideAlpha, TargetSide, Dt, 14.f)
+                : TargetSide;
         }
         if (TurnInPlaceAlpha > 0.01f)
         {

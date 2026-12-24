@@ -321,6 +321,13 @@ void UM14SoftBodyData::BindToLivingMesh(USkeletalMesh* Mesh,UM14SoftBodyData* In
 #if WITH_EDITOR
     if(!Mesh||!InData||!InData->CorpseMesh)return;
     Mesh->Modify();
+    if(auto* Existing=Cast<UMonsterSoftCorpseBinding>(Mesh->GetAssetUserDataOfClass(UMonsterSoftCorpseBinding::StaticClass())))
+    {
+        Existing->Modify();
+        Existing->Data=InData;
+        Mesh->MarkPackageDirty();
+        return;
+    }
     auto* Binding=NewObject<UMonsterSoftCorpseBinding>(Mesh,NAME_None,RF_Transactional);
     Binding->Data=InData;Mesh->AddAssetUserData(Binding);Mesh->MarkPackageDirty();
 #endif

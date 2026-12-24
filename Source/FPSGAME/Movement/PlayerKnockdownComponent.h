@@ -34,7 +34,7 @@ public:
     static bool IsKnockedDownOrPending(const AActor* Owner)
     {
         const auto* Found = Find(Owner);
-        return Found && (Found->bActive || Found->bPendingLanding || Found->bBuckOffAirborne);
+        return Found && (Found->bActive || Found->bPendingLanding || Found->bBuckOffAirborne || Found->bPinnedActive);
     }
     /** Reference frame for camera-space first-person arm solvers: ViewmodelDropRoot while reparented, else FallbackCamera. */
     static const USceneComponent* ViewmodelFrame(const AActor* Owner,const USceneComponent* FallbackCamera,const USceneComponent* Component=nullptr);
@@ -49,12 +49,24 @@ public:
     /** Authority only. Ignored while a knockdown runs or waits, while dead, in water, flying or resting. The body
      *  clip falls on the back, away from the current facing; a hit from another side needs its own clip first. */
     bool Apply();
-    /** Authority: starts airborne buck-off / knockback back-fall immediately, seamlessly continuing into ground impact on touchdown. */
+    /** Authority: starts airborne buck-off / throw back-fall immediately, seamlessly continuing into ground impact & 1P/3P get-up on touchdown.
+     *  @param bAutoCommitLandingOnAuthority  When true (e.g. Boss grab throw with no HorseRiderComponent), authority automatically
+     *         commits landing impact & full 0.58s->2.60s get-up animation the tick the pawn lands on the ground! */
     bool BeginBuckOff(const FVector& FallDirection, bool bAutoCommitLandingOnAuthority = false);
     /** Authority: commits ground impact timing (0.58s -> 0.62s back slam) and wall clearance when a bucked rider touches down. */
     void CommitBuckOffLanding();
     /** Local/remote immediate airborne visual lead-in driven from replicated ThrowVelocity before/alongside component replication. */
     void StartBuckOffAirborneLocal(const FVector& FallDirection, float InitialAirAge = 0.f);
+    /** Authority: knocks player down and holds them pinned on their back under full control lock for up to HoldSeconds
+     *  (e.g. Boss MimicSprite 3s pounce stab pin). While pinned, 1P/3P camera smoothly locks straight onto InCaptor's
+     *  steady Actor-space aim point (modeled after USymbioticHeartGrabVictimComponent). Calling EndPinnedKnockdown
+     *  (or automatic timeout) seamlessly chains into the native 1P+3P player stand-up animation (1.05s -> 2.60s). */
+    bool BeginPinnedKnockdown(AActor* InCaptor, float HoldSeconds = 3.0f, const FVector& InCaptorAimOffsetLocal = FVector(12.f, 0.f, 92.f));
+    /** Authority: releases an active pinned knockdown (matching InCaptor, or any captor if nullptr) and seamlessly plays the native stand-up animation. */
+    void EndPinnedKnockdown(AActor* InCaptor = nullptr);
+    bool IsPinned() const { return bPinnedActive; }
+    static bool IsPinned(const AActor* Owner);
+    AActor* GetPinCaptor() const { return PinCaptor.Get(); }
     bool IsRunning() const { return bActive; }
     /** Seconds since the knockdown started, on the shared clock. */
     float Age() const;
@@ -88,17 +100,44 @@ private:
     TArray<TWeakObjectPtr<USceneComponent>> DroppedViewmodels;
     UFUNCTION() void OnRep_StartedAt();
     UFUNCTION() void OnRep_BuckOffStartedAt();
+    UFUNCTION() void OnRep_PinState();
+    void BeginPinLocal(float InitialElapsed);
+    void ClearPinCollisionIgnore();
+    FVector ComputeSteadyPinCaptorAimWorld() const;
+    void OnPinFailsafeExpired();
     void PushClearOfBackWall();
     /** Server world time of the last knockdown start; < 0 before the first one. */
     UPROPERTY(ReplicatedUsing=OnRep_StartedAt) double StartedAt=-1.;
     UPROPERTY(ReplicatedUsing=OnRep_BuckOffStartedAt) double BuckOffStartedAt=-1.;
     UPROPERTY(Replicated) FVector_NetQuantizeNormal BuckOffDirection=FVector::ZeroVector;
+    UPROPERTY(ReplicatedUsing=OnRep_PinState) double PinStartedAt=-1.;
+    UPROPERTY(ReplicatedUsing=OnRep_PinState) double PinEndsAt=-1.;
+    UPROPERTY(Replicated) TWeakObjectPtr<AActor> PinCaptor;
+    UPROPERTY(Replicated) FVector_NetQuantize10 PinAimOffsetLocal=FVector(8.f,0.f,84.f);
+    UPROPERTY(Replicated) float PinBodyYaw=0.f;
     double LocalStartedAt=0.;
+    double LocalPinStartedAt=0.;
     double BuckOffAirLocalStart=0.;
     float BuckOffStartYaw=0.f, BuckOffTargetYaw=0.f;
     bool bActive=false;
+    bool bPinnedActive=false;
     bool bBuckOffAirborne=false;
     bool bBuckOffAutoCommitAuthority=false;
+    bool bPinIgnoredCaptor=false;
+    bool bPinOverrodePawnCollision=false;
+    bool bPinSavedControllerYaw=false;
+    bool bPinOrigControllerYaw=true;
+    bool bPinLockedMovement=false;
+    bool bHasPinnedCameraBlend=false;
+    bool bPinLatchedTorsoZ=false;
+    ECollisionResponse SavedPinPawnCollision=ECR_Block;
+    float PinLockedBodyYaw=0.f;
+    float PinInitialPitch=0.f;
+    float PinLatchedTorsoMaxZ=-1e9f;
+    FRotator LastPinnedCameraRot=FRotator::ZeroRotator;
+    double PinEndedLocalAt=-10.;
+    TWeakObjectPtr<AActor> IgnoredPinCaptor;
+    FTimerHandle PinFailsafeTimer;
     /** Server: knocked down in the air; starts on landing (or gives up after PlayerKnockdownMotion::LandingWait). */
     bool bPendingLanding=false;
     double PendingSince=0.;

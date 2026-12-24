@@ -42,6 +42,7 @@ AM10Mawcrawler::AM10Mawcrawler(const FObjectInitializer& Initializer)
     Combat=CreateDefaultSubobject<UMonsterCombatComponent>(TEXT("CombatExecution"));CreateDefaultSubobject<UFPSStatusReplicationComponent>(TEXT("NetworkCombatStatus"));
     CorpseRagdoll=CreateDefaultSubobject<UMonsterCorpseRagdollComponent>(TEXT("CorpseRagdoll"));
     CorpseRagdoll->Rig=EMonsterCorpseRig::Mawcrawler;
+    CorpseRagdoll->bAllowClientPresentation=true;
     HowlVoice=CreateDefaultSubobject<UAudioComponent>(TEXT("HowlVoice"));
     HowlVoice->SetupAttachment(GetMesh(),TEXT("mouth_socket"));HowlVoice->bAutoActivate=false;
     HowlVoice->bOverrideAttenuation=true;HowlVoice->AttenuationOverrides.bAttenuate=true;
@@ -160,8 +161,12 @@ void AM10Mawcrawler::PresentState()
     const bool Moving=State==EM10State::Crawl||State==EM10State::Returning;
     GetCharacterMovement()->bOrientRotationToMovement=Moving;
     UpdateLoopAudio();
-    if((State==EM10State::Dying||State==EM10State::Corpse)&&CorpseRagdoll->TryStartSoftDeath(GetMesh()))return;
-    if(State==EM10State::Corpse)return;
+    if(State==EM10State::Corpse)
+    {
+        if(!HasAuthority()&&!CorpseRagdoll->WasAttempted()&&!CorpseRagdoll->IsFrozen())
+            CorpseRagdoll->Start(GetMesh());
+        return;
+    }
     if(State==EM10State::Bite){PresentBite();return;}
     // State-driven one-shots play on every client from the replicated state.
     if(GetNetMode()!=NM_DedicatedServer)

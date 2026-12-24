@@ -3,6 +3,7 @@
 #include "../FPSGAMECharacter.h"
 #include "../Monsters/AbyssalChoirMatriarch.h"
 #include "../Monsters/AshenHornbearerLord.h"
+#include "../Monsters/SteleCantorLord.h"
 #include "../Monsters/PriestessGuardLord.h"
 #include "../Monsters/BellowSacLobber.h"
 #include "../Monsters/BlueCrystalOreSpider.h"
@@ -239,7 +240,7 @@ FEntityBodyProfile UEntityContactSubsystem::BuildDefaultProfile(const ACharacter
         return Profile;
     }
 
-    // 3) Family 2B: Giant Quadruped Boss (AshenHornbearerLord)
+    // 3) Family 2B: Giant Quadruped Boss (AshenHornbearerLord) & Colossal Monolith Lord (SteleCantorLord)
     if (Character->IsA<AAshenHornbearerLord>())
     {
         Profile.bEnabled = true;
@@ -248,6 +249,18 @@ FEntityBodyProfile UEntityContactSubsystem::BuildDefaultProfile(const ACharacter
         Profile.Nodes.Add({ +68.f, 0.f, 64.f, -RootHH, +145.f });
         Profile.Nodes.Add({   0.f, 0.f, 68.f, -RootHH, +135.f });
         Profile.Nodes.Add({ -66.f, 0.f, 60.f, -RootHH, +125.f });
+        Profile.RecomputeBroadphase();
+        return Profile;
+    }
+    if (Character->IsA<ASteleCantorLord>())
+    {
+        Profile.bEnabled = true;
+        Profile.bHasCameraShield = true;
+        Profile.Weight = EEntityContactWeight::Immovable;
+        // Decoupled 2-bead monolith hull covering the 340 cm veiled marble torso & flared ribcage
+        // while keeping the slim 46x124 cm NavMesh root capsule unobstructed in HedgeMaze corridors!
+        Profile.Nodes.Add({  +8.f, 0.f, 58.f, -RootHH, +185.f });
+        Profile.Nodes.Add({ +32.f, 0.f, 44.f, -RootHH + 40.f, +175.f });
         Profile.RecomputeBroadphase();
         return Profile;
     }
@@ -637,6 +650,13 @@ void UEntityContactSubsystem::EnsureCameraShields(FRegisteredContactEntity& Entr
                 MakeShieldCapsule(TEXT("HeadCamShield"), Mesh, TEXT("Head"), 26.f, 26.f, FVector::ZeroVector, FQuat::Identity);
             if (Mesh->GetBoneIndex(TEXT("Body_Core")) != INDEX_NONE)
                 MakeShieldCapsule(TEXT("CoreCamShield"), Mesh, TEXT("Body_Core"), 36.f, 36.f, FVector::ZeroVector, FQuat::Identity);
+        }
+        else if (Char->IsA<ASteleCantorLord>())
+        {
+            if (Mesh->GetBoneIndex(TEXT("head")) != INDEX_NONE)
+                MakeShieldCapsule(TEXT("HeadCamShield"), Mesh, TEXT("head"), 28.f, 28.f, FVector::ZeroVector, FQuat::Identity);
+            if (Mesh->GetBoneIndex(TEXT("spine_03")) != INDEX_NONE)
+                MakeShieldCapsule(TEXT("TorsoCamShield"), Mesh, TEXT("spine_03"), 42.f, 42.f, FVector::ZeroVector, FQuat::Identity);
         }
     }
 }

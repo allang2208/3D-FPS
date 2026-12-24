@@ -99,6 +99,9 @@ def author_cage(surface_bin: Path, out_dir: Path, source_asset_path: str, max_no
         np.array(records.shape, dtype="<i4").tofile(stream)
         records.tofile(stream)
 
+    # Keep full 3D tissue volume on all 4 legs & tail so horizontal resting legs stay round & muscular
+    # (never pancake-flatten onto the floor!). Natural collapse is driven by mid-fall flank handoff (0.42-0.48)
+    # + gravity XPBD with ceiling-safe underground recovery & zero-strain rigid lift.
     cage = dict(
         coordinates="mesh_m",
         spacing_m=spacing,
@@ -106,6 +109,7 @@ def author_cage(surface_bin: Path, out_dir: Path, source_asset_path: str, max_no
         soft_node_count=len(nodes),
         tetrahedra=tets,
         hardware=[],
+        collapse_in_place=True,
         source=source_asset_path,
         embedding="continuous positive tetrahedral field",
     )

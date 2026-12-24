@@ -1,0 +1,93 @@
+{
+  "batch": "SteleCantorAndHedgeMazeMonstersCloseout_20261224",
+  "base_origin_main": "6652b622c",
+  "direct_published_summary": {
+    "new_source_files": [
+      "Source/FPSGAME/Monsters/SteleCantorLord.h",
+      "Source/FPSGAME/Monsters/SteleCantorLord.cpp",
+      "Source/FPSGAME/Monsters/SteleCantorAttacks.cpp (replaces unpushed VillageDefenseCombat::IsRaidTarget with Victim->ActorHasTag(TEXT(\"VillageDefense\")) for origin/main symbol closure)",
+      "Source/FPSGAME/Monsters/SteleCantorPhysics.cpp"
+    ],
+    "modified_self_contained_source_files": [
+      "Source/FPSGAME/Dungeons/HedgeWhisperStele.h",
+      "Source/FPSGAME/Dungeons/HedgeWhisperStele.cpp",
+      "Source/FPSGAME/Movement/PlayerKnockdownComponent.h",
+      "Source/FPSGAME/Movement/PlayerKnockdownComponent.cpp",
+      "Source/FPSGAME/Monsters/MonsterCorpseRagdollComponent.h",
+      "Source/FPSGAME/Monsters/MonsterCorpseRagdollComponent.cpp",
+      "Source/FPSGAME/Monsters/MonsterRagdollPhysics.h",
+      "Source/FPSGAME/Monsters/MonsterRagdollPhysics.cpp",
+      "Source/FPSGAME/Monsters/HumanoidKnockdownComponent.cpp",
+      "Source/FPSGAME/Monsters/AbyssalChoirMatriarch.cpp",
+      "Source/FPSGAME/Monsters/AshenHornbearerLord.cpp",
+      "Source/FPSGAME/Monsters/ChainWatcherMonster.h",
+      "Source/FPSGAME/Monsters/ChainWatcherMonster.cpp",
+      "Source/FPSGAME/Monsters/DrownedNunLord.cpp",
+      "Source/FPSGAME/Monsters/DrownedNunPresentation.cpp",
+      "Source/FPSGAME/Monsters/DrownedNunWater.h",
+      "Source/FPSGAME/Monsters/DrownedNunWater.cpp",
+      "Source/FPSGAME/Monsters/ForestWolfMonster.h",
+      "Source/FPSGAME/Monsters/ForestWolfMonster.cpp",
+      "Source/FPSGAME/Monsters/LanternHuskMonster.cpp",
+      "Source/FPSGAME/Monsters/LoadbearerCorpse.cpp",
+      "Source/FPSGAME/Monsters/M14SoftBodyAuthoring.cpp",
+      "Source/FPSGAME/Monsters/M14SoftBodyDeath.h",
+      "Source/FPSGAME/Monsters/M14SoftBodyDeath.cpp",
+      "Source/FPSGAME/Monsters/MonsterSurfaceGroundingNode.h",
+      "Source/FPSGAME/Monsters/MonsterSurfaceGroundingNode.cpp",
+      "Source/FPSGAME/Monsters/QuadrupedAnimationTemplate.h",
+      "Source/FPSGAME/Monsters/QuadrupedAnimationTemplate.cpp",
+      "Source/FPSGAME/Movement/EntityBodyContact.cpp",
+      "Source/FPSGAME/FPSGAMECharacterCombatFeedback.cpp",
+      "Source/FPSGAME/UI/ColdSteelDamageNumberSubsystem.cpp",
+      "Source/FPSGAME/Weapons/MeleeSmallTargetQuery.cpp",
+      "Source/FPSGAME/Weapons/RuneSwordHitQuery.cpp",
+      "Source/FPSGAME/Weapons/Shield/OffhandShieldSlam.cpp",
+      "Source/FPSGAME/Production/WarhammerShockwave.cpp",
+      "Source/FPSGAME/Skills/MagicOcclusion.cpp",
+      "SourceAssets/ChainWatcher/README.md",
+      "SourceAssets/ForestWolf/README.md"
+    ],
+    "surgically_patched_shared_files": [
+      "Source/FPSGAME/Monsters/MineMonsterDeathAuditCommandlet.cpp (all 6 -SteleCantorOnly cases; replaces unpushed GetRoomMonsterSpawnAnchors with T5->InteriorCenter for origin/main symbol closure)",
+      "Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.h (only GetWhisperSteles() inline getter)",
+      "Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.cpp (only HISM_GardenSoilSubSlab invisible 40cm floor backing & RollFourQuadrantRandomColors + ConfigureWhisperSteleAuthority)",
+      "Source/FPSGAME/Development/DevelopmentSpawnComponent.cpp (only SteleCantor in Add() and OnRegister() migration list; omits unpushed BelltailSerpent/MimicSprite)",
+      "Source/FPSGAME/Monsters/MonsterCoreStats.cpp (only SteleCantorLord and HedgeWhisperStele branches; preserves origin/main RollKillGold and omits unpushed BelltailSerpent/MimicSprite)",
+      "Source/FPSGAME/Monsters/MonsterToughnessProfiles.cpp (only SteleCantorLord branch; omits unpushed species)",
+      "Source/FPSGAME/Monsters/MonsterTraits.cpp (only SteleCantorLord and HedgeWhisperStele branches; omits unpushed BelltailSerpent/MimicSprite)",
+      "Source/FPSGAME/Skills/ColdSteelSkillCombat.cpp (only SteleCantorLord IsWeakpointHit; omits unpushed Vex/M4Energy/Belltail hunks)",
+      "Source/FPSGAME/UI/ColdSteelHUDNavigation.cpp (only HedgeWhisperStele aim-preview promotion; omits unpushed Friendly/stackingVulnerability hunks)",
+      "Source/FPSGAME/Monsters/WolfMonster.h & WolfMonster.cpp (only ForestWolf V2/V4 combat/smooth-brake/Powered Ragdoll V3 hunks; omits concurrent VillageDefenseCombat hunks)",
+      "Source/FPSGAME/Monsters/MonsterBTNodes.cpp (only ForestWolf StopGrace=70.f hunk; omits concurrent VillageDefenseCombat/Knight hunks)",
+      "Source/FPSGAME/Monsters/BlueCrystalKnight.cpp (only Powered Ragdoll V3 hunks; omits concurrent AI/trial hunks)",
+      "Source/FPSGAME/Monsters/BlueCrystalResearcher.cpp (only Powered Ragdoll V3 hunks; omits concurrent HP/range hunks)",
+      "Source/FPSGAME/Monsters/GantryWinchJuggernautBoss.cpp (only Powered Ragdoll V3 hunks; omits concurrent AI/CD hunks)",
+      "Source/FPSGAME/Monsters/HangingBellM09.cpp (only Powered Ragdoll V3 Corpse->bAllowClientPresentation & Start hunks; omits concurrent GatherAssetPaths refactor)",
+      "Source/FPSGAME/Monsters/M10Mawcrawler.cpp (only Powered Ragdoll V3 Corpse->bAllowClientPresentation & Start hunks; omits concurrent VillageDefenseCombat hunks)",
+      "Source/FPSGAME/Monsters/MinerZombie.cpp (only Powered Ragdoll V3 client decay hunks; omits concurrent damage/emerge hunks)",
+      "Content/ColdSteelData/monster-toughness.json (only stele_cantor species entry)",
+      "Config/DefaultGame.ini (only +DirectoriesToAlwaysCook=(Path=\"/Game/Monsters/SteleCantor\"))",
+      "Docs/Production/README.md (only this batch's SteleCantor + WhisperGarden + Closeout publication entry)",
+      "skills/ue5-monster-workflow/SKILL.md (only pointer to powered-ragdoll-v3-and-stelecantor-patterns.md)",
+      "skills/ue5-fluid-vfx-workflow/SKILL.md (only 60Hz DNW2 fluid & 4-quadrant 3D volumetric mist section)",
+      "skills/ue5-multiplayer-netcode/SKILL.md (only Rule #50)",
+      "skills/_shared/fpsgame-task-closeout-audit/references/closeout-audit-checklist.md (only ragdoll anti-sink / QueryOnly floor-trace / stele DS hibernate / DNW2 60Hz bullet)"
+    ],
+    "new_skill_files": [
+      "skills/ue5-monster-workflow/references/powered-ragdoll-v3-and-stelecantor-patterns.md"
+    ],
+    "tool_directories": [
+      "Tools/Monsters/SteleCantor/ (21 kept final production/rebuild/import/audit scripts)",
+      "Tools/Monsters/ForestWolf/ (8 modified/new kept final production scripts)",
+      "Tools/Monsters/ChainWatcher/step12_polish_eye_beam_blender.py",
+      "Tools/WorldGeneration/HedgeMaze/build_whisper_quadrant_mist_assets.py"
+    ]
+  },
+  "local_host_only_hooks_excluded_to_prevent_concurrent_leak": [
+    "Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.h & HedgeMazeProgressionSubsystem.cpp (local host carries T5 WhisperGarden ASteleCantorLord spawning & 1 Hz 4-quadrant mist PollWhisperGardenMistEffects alongside 1,750+ lines of unpushed parallel HedgeMaze T1-T8 encounters & FMineCavernSpawnSmokePoint/GetRoomMonsterSpawnAnchors)",
+    "Source/FPSGAME/Monsters/MonsterPreloadRegistry.cpp (unpushed concurrent-session preload split file carrying ASteleCantorLord::GatherAssetPaths registration on local host)",
+    "Source/FPSGAME/Weapons/Kukri/ShadowStepHitQuery.h (unpushed concurrent-session split file carrying non-APawn UMonsterCombatComponent stele query hook on local host)"
+  ],
+  "note": "All local-host-only hooks above are compiled and verified in local D:/FPS3D/FPSGAME (UnrealEditor-FPSGAME.dll 2026-12-24 20:53:16, BUILD_EXIT=0, OUR_STALE=0, -NullRHI MineMonsterDeathAudit -SteleCantorOnly 6/6 PASS), omitted from direct push onto origin/main strictly to prevent leaking unpushed concurrent-session splits or breaking symbol closure on origin/main."
+}

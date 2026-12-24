@@ -272,7 +272,10 @@ void ADrownedNunLord::Enter(EDNAction Next)
     if(Next==EDNAction::Death)
     {
         Target.Reset();Flights.Reset();Move->DisableMovement();GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        if(GetNetMode()==NM_DedicatedServer||IsRunningDedicatedServer())
+            GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        else
+            GetMesh()->SetCollisionResponseToChannel(ECC_Visibility,ECR_Ignore);
         if(auto* AI=Cast<AMonsterAIController>(GetController()))AI->UpdateKnowledge();
         SetLifeSpan(FMath::Max(4.f,CorpseSeconds));
     }

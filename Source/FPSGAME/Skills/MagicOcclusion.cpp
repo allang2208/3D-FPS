@@ -20,6 +20,7 @@ void MagicOcclusion::BodySamples(const AActor* Target,const FVector& From,FBodyS
 {
     Out.Reset();
     const auto* Body=Cast<UPrimitiveComponent>(Target->GetRootComponent());
+    if(!Body)Body=Target->FindComponentByClass<UCapsuleComponent>();
     if(!Body){Out.Add(Target->GetActorLocation());return;}
     FVector Center=Body->Bounds.Origin,Up=FVector::UpVector;
     float Height=Body->Bounds.BoxExtent.Z,Radius=FMath::Min(Body->Bounds.BoxExtent.X,Body->Bounds.BoxExtent.Y);

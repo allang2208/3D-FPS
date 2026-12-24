@@ -47,8 +47,8 @@ TArray<FHitResult> MeleeSmallTargets::QueryLowSector(UWorld* World,ACharacter* O
     FFPSAttackQuery Cover(SCENE_QUERY_STAT(MeleeLowCover),false,Owner);
     for(const auto& Overlap:Overlaps)
     {
-        // Cleaving ignores nearby bodies once, without per-target retry traces.
-        if(bCleave&&Cast<APawn>(Overlap.GetActor()))Cover.AddIgnoredActor(Overlap.GetActor());
+        // Cleaving ignores nearby combat bodies (Pawns and non-Pawn combat targets) once.
+        if(bCleave&&Overlap.GetActor()&&(Cast<APawn>(Overlap.GetActor())||Overlap.GetActor()->FindComponentByClass<UMonsterCombatComponent>()))Cover.AddIgnoredActor(Overlap.GetActor());
         auto* Hand=LivingSmallHand(Overlap.GetActor());
         if(!Hand||AlreadyHit.Contains(Hand)||Overlap.GetComponent()!=Hand->GetCapsuleComponent())continue;
         const FVector Center=Hand->GetCapsuleComponent()->GetComponentLocation();
@@ -167,10 +167,11 @@ TArray<FHitResult> MeleeSmallTargets::QueryQuickAreaContacts(UWorld* World,AChar
     World->SweepMultiByObjectType(Contacts,Start,End,FQuat::Identity,Objects,Shape,Params);
     Contacts.Sort([](const FHitResult& A,const FHitResult& B){return A.Time<B.Time;});
 
-    // Ignore bodies, not scenery: the original sphere still stops at the first world blocker.
+    // Ignore combat bodies (Pawns and non-Pawn combat targets like steles), not scenery:
+    // the original sphere still stops at the first world blocker.
     FCollisionQueryParams Cover=Params;
     for(const auto& Hit:Contacts)
-        if(Cast<APawn>(Hit.GetActor()))Cover.AddIgnoredActor(Hit.GetActor());
+        if(AActor* ContactActor=Hit.GetActor();ContactActor&&(Cast<APawn>(ContactActor)||ContactActor->FindComponentByClass<UMonsterCombatComponent>()))Cover.AddIgnoredActor(ContactActor);
     FHitResult Blocker;
     const bool bBlocked=World->SweepSingleByChannel(Blocker,Start,End,FQuat::Identity,ECC_Pawn,Shape,Cover);
     if(bBlocked && (Cast<UWardBreakableGlass>(Blocker.GetComponent())||Cast<AFPSIceWall>(Blocker.GetActor())))Result.Add(Blocker);

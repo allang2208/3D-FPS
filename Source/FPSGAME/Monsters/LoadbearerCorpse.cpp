@@ -54,13 +54,15 @@ void ALoadbearerLord::StartCorpse(UAnimSequence* Clip,float At)
     }
     auto Tuning=MonsterRagdollPhysics::MakeHumanoidCorpseProfile(260.f);
     Tuning.TotalMassKg=Motion.bUnbound ? 271.f : 360.f;
-    Tuning.MuscleDecaySeconds=.21f;
+    Tuning.MuscleDecaySeconds=.24f;
     Tuning.CoreStiffness=49.f;
     Tuning.TorsoAngularDamping=2.35f;
     Tuning.LimbAngularDamping=1.85f;
     Tuning.ResidualFloorDamping=2.5f;
+    Decay = FMonsterMuscleDecayState{};
+    Decay.HitZone = static_cast<EMonsterRagdollHitZone>(Motion.DeathZone);
     MonsterRagdollPhysics::ApplyCorpsePhysicsTuning(M,TEXT("pelvis"),Tuning,Decay);
-    M->bUpdateJointsFromAnimation=false;
+    MonsterRagdollPhysics::EnablePoweredRagdollDrive(M,Decay);
     M->KinematicBonesUpdateType=EKinematicBonesUpdateToPhysics::SkipSimulatingBones;
     M->SetEnableGravity(true);
     M->SetAllBodiesSimulatePhysics(true);
@@ -89,8 +91,10 @@ void ALoadbearerLord::UpdateCorpse(float Dt)
     auto* M=GetMesh();
     SimSeconds+=Dt;
     if(Audio)CorpseAudio(Dt);
+    MonsterRagdollPhysics::AdvancePoweredDeathAnim(M,Decay,Dt);
     MonsterRagdollPhysics::LimitHandoffSpeed(M,Handoff,Dt);
-    MonsterRagdollPhysics::UpdateMuscleDecay(M,Decay,Dt);
+    const bool bTorsoOnFloor = MonsterRagdollPhysics::IsTorsoGroundedForDecay(M,TEXT("pelvis"),Decay,44.f);
+    MonsterRagdollPhysics::UpdateMuscleDecay(M,Decay,Dt,bTorsoOnFloor);
     if(SimSeconds<.7f)return;
     if(!Decay.bDecayComplete && SimSeconds>1.6f)
     {
@@ -118,6 +122,7 @@ void ALoadbearerLord::FreezeCorpse()
     M->SetSimulatePhysics(false);
     M->SetAllBodiesSimulatePhysics(false);
     M->SetAllBodiesPhysicsBlendWeight(0.f);
+    M->bUpdateJointsFromAnimation = false;
     M->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     M->SetAnimInstanceClass(UMonsterCorpsePoseAnimInstance::StaticClass());
     if(auto* Frozen=Cast<UMonsterCorpsePoseAnimInstance>(M->GetAnimInstance()))Frozen->HoldPose(Pose);

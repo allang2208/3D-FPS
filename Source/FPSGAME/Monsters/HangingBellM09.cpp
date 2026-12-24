@@ -72,6 +72,7 @@ AHangingBellM09::AHangingBellM09(const FObjectInitializer& Initializer)
  Combat=CreateDefaultSubobject<UMonsterCombatComponent>(TEXT("CombatExecution"));CreateDefaultSubobject<UFPSStatusReplicationComponent>(TEXT("NetworkCombatStatus"));
  Corpse=CreateDefaultSubobject<UMonsterCorpseRagdollComponent>(TEXT("CorpseRagdoll"));
  Corpse->Rig=EMonsterCorpseRig::HangingBell;
+ Corpse->bAllowClientPresentation=true;
  Voice=CreateDefaultSubobject<UAudioComponent>(TEXT("OrganVoice"));Voice->SetupAttachment(GetMesh());Voice->bAutoActivate=false;
  Voice->bOverrideAttenuation=true;Voice->AttenuationOverrides.bAttenuate=true;
  Voice->AttenuationOverrides.bSpatialize=true;Voice->AttenuationOverrides.FalloffDistance=2600.f;
@@ -215,8 +216,12 @@ void AHangingBellM09::Sample(float T){if(auto* A=Cast<UFatZombieAnimInstance>(Ge
 void AHangingBellM09::PresentState()
 {
  Voice->Stop();ClearGazeFX();for(const auto& W:Waves)W->SetVisibility(false);
- if((State==EM09State::Dying||State==EM09State::Corpse)&&Corpse->TryStartSoftDeath(GetMesh()))return;
- if(State==EM09State::Corpse)return;
+ if(State==EM09State::Corpse)
+ {
+  if(!HasAuthority()&&!Corpse->WasAttempted()&&!Corpse->IsFrozen())
+   Corpse->Start(GetMesh(),FVector(0,0,-110));
+  return;
+ }
  const bool Loop=State==EM09State::Idle||State==EM09State::Travel||State==EM09State::Returning;
  if(auto* A=Cast<UFatZombieAnimInstance>(GetMesh()->GetAnimInstance()))
  {

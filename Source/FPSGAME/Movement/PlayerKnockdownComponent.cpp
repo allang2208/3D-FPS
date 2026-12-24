@@ -6,6 +6,9 @@
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "../Weapons/RuneSwordComponent.h"
 #include "FPSFurnitureRestComponent.h"
+#include "EntityBodyContact.h"
+#include "FPSCharacterMovementComponent.h"
+#include "FPSTraversalComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/PrimitiveComponent.h"
@@ -82,6 +85,12 @@ bool UPlayerKnockdownComponent::IsKnockedDown(const AActor* Owner)
     return Found&&Found->IsRunning();
 }
 
+bool UPlayerKnockdownComponent::IsPinned(const AActor* Owner)
+{
+    const auto* Found=Find(Owner);
+    return Found&&Found->IsPinned();
+}
+
 const USceneComponent* UPlayerKnockdownComponent::ViewmodelFrame(const AActor* Owner,const USceneComponent* FallbackCamera,const USceneComponent* Component)
 {
     if(const auto* Found=Find(Owner);Found&&Found->bActive&&Found->ViewmodelDropRoot
@@ -116,6 +125,11 @@ void UPlayerKnockdownComponent::GetLifetimeReplicatedProps(TArray<FLifetimePrope
     DOREPLIFETIME(UPlayerKnockdownComponent,StartedAt);
     DOREPLIFETIME(UPlayerKnockdownComponent,BuckOffStartedAt);
     DOREPLIFETIME(UPlayerKnockdownComponent,BuckOffDirection);
+    DOREPLIFETIME(UPlayerKnockdownComponent,PinStartedAt);
+    DOREPLIFETIME(UPlayerKnockdownComponent,PinEndsAt);
+    DOREPLIFETIME(UPlayerKnockdownComponent,PinCaptor);
+    DOREPLIFETIME(UPlayerKnockdownComponent,PinAimOffsetLocal);
+    DOREPLIFETIME(UPlayerKnockdownComponent,PinBodyYaw);
 }
 
 void UPlayerKnockdownComponent::PushClearOfBackWall()
@@ -241,6 +255,243 @@ void UPlayerKnockdownComponent::CommitBuckOffLanding()
     SetComponentTickEnabled(false);
 }
 
+bool UPlayerKnockdownComponent::BeginPinnedKnockdown(AActor* InCaptor, float HoldSeconds, const FVector& InCaptorAimOffsetLocal)
+{
+    auto* Pawn=Cast<ACharacter>(GetOwner());
+    UWorld* World=GetWorld();
+    if(!Pawn||!World||!Pawn->HasAuthority()||IsOwnerDead()||UFPSFurnitureRestComponent::IsResting(Pawn))return false;
+    const auto* Move=Pawn->GetCharacterMovement();
+    if(Move&&(Move->IsSwimming()||Move->IsFlying()))return false;
+    if(bPinnedActive&&PinCaptor.IsValid()&&PinCaptor.Get()!=InCaptor)return false;
+
+    bPendingLanding=false;
+    bBuckOffAirborne=false;
+    bBuckOffAutoCommitAuthority=false;
+    SetComponentTickEnabled(false);
+    PushClearOfBackWall();
+
+    const float SafeHold=FMath::Max(0.65f,HoldSeconds);
+    const double Now=PlayerKnockdownRuntime::ServerNow(World);
+    PinCaptor=InCaptor;
+    PinAimOffsetLocal=InCaptorAimOffsetLocal;
+    PinBodyYaw=Pawn->GetActorRotation().Yaw;
+    StartedAt=-1.;
+    BuckOffStartedAt=-1.;
+    PinStartedAt=Now;
+    PinEndsAt=Now+SafeHold;
+    Pawn->ForceNetUpdate();
+    BeginPinLocal(0.f);
+    World->GetTimerManager().SetTimer(PinFailsafeTimer,this,&UPlayerKnockdownComponent::OnPinFailsafeExpired,SafeHold+0.25f,false);
+    return true;
+}
+
+void UPlayerKnockdownComponent::ClearPinCollisionIgnore()
+{
+    auto* Pawn=Cast<ACharacter>(GetOwner());
+    if(bPinIgnoredCaptor)
+    {
+        if(IsValid(Pawn)&&IgnoredPinCaptor.IsValid())
+        {
+            Pawn->MoveIgnoreActorRemove(IgnoredPinCaptor.Get());
+            if(auto* BossChar=Cast<ACharacter>(IgnoredPinCaptor.Get()))BossChar->MoveIgnoreActorRemove(Pawn);
+        }
+        IgnoredPinCaptor.Reset();
+        bPinIgnoredCaptor=false;
+    }
+    if(bPinOverrodePawnCollision)
+    {
+        if(IsValid(Pawn))
+        {
+            if(auto* ContactSub=Pawn->GetWorld()?Pawn->GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+                ContactSub->ReleasePassthroughLease(Pawn,TEXT("PlayerPinKnockdown"));
+            else if(auto* Cap=Pawn->GetCapsuleComponent())
+                Cap->SetCollisionResponseToChannel(ECC_Pawn,SavedPinPawnCollision);
+        }
+        bPinOverrodePawnCollision=false;
+    }
+    if(bPinLockedMovement)
+    {
+        if(IsValid(Pawn))if(auto* Move=Pawn->GetCharacterMovement())
+        {
+            if(Move->MovementMode==MOVE_None)
+                Move->SetMovementMode(MOVE_Walking);
+        }
+        bPinLockedMovement=false;
+    }
+}
+
+FVector UPlayerKnockdownComponent::ComputeSteadyPinCaptorAimWorld() const
+{
+    // Rock-steady Actor-space head/chest target on the crouched Boss (learned from USymbioticHeartGrabVictimComponent:
+    // never chases an oscillating animated bone so the player's camera stays dead-centered & jitter-free!).
+    const AActor* Boss=PinCaptor.Get();
+    if(!IsValid(Boss))return FVector::ZeroVector;
+    const ACharacter* BossChar=Cast<ACharacter>(Boss);
+    const float BossHalfH=(BossChar&&BossChar->GetCapsuleComponent())?BossChar->GetCapsuleComponent()->GetScaledCapsuleHalfHeight():82.f;
+    const FVector BossFloor=Boss->GetActorLocation()-FVector(0.f,0.f,BossHalfH);
+    const FVector BossFwd=Boss->GetActorForwardVector().GetSafeNormal2D();
+    return BossFloor+BossFwd*PinAimOffsetLocal.X+FVector(0.f,0.f,PinAimOffsetLocal.Z);
+}
+
+void UPlayerKnockdownComponent::EndPinnedKnockdown(AActor* InCaptor)
+{
+    auto* Pawn=Cast<ACharacter>(GetOwner());
+    UWorld* World=GetWorld();
+    if(!Pawn||!World||!Pawn->HasAuthority()||!bPinnedActive)return;
+    if(InCaptor&&PinCaptor.IsValid()&&PinCaptor.Get()!=InCaptor)return;
+
+    World->GetTimerManager().ClearTimer(PinFailsafeTimer);
+    ClearPinCollisionIgnore();
+    PinCaptor.Reset();
+    bPinnedActive=false;
+    PinEndedLocalAt=World->GetTimeSeconds();
+    PinStartedAt=-1.;
+    PinEndsAt=-1.;
+    if(Pawn->IsLocallyControlled())
+    {
+        if(auto* PC=Cast<APlayerController>(Pawn->GetController()))
+            PC->SetControlRotation(FRotator(0.f,PinLockedBodyYaw,0.f));
+    }
+
+    if(IsOwnerDead())
+    {
+        // Keep lying death hold latched cleanly via existing UpdateDeathLatch()/DeathHoldTime().
+        Release();
+        Pawn->ForceNetUpdate();
+        return;
+    }
+
+    // Seamlessly transition from the pinned back-lying pose (1.05s) directly into the native
+    // 1P+3P player stand-up animation (1.05s -> 2.60s: sit up -> kneel -> stand -> settle)!
+    constexpr float StandUpStartClipTime=1.05f;
+    StartedAt=PlayerKnockdownRuntime::ServerNow(World)-StandUpStartClipTime;
+    Pawn->ForceNetUpdate();
+    Begin(StandUpStartClipTime);
+}
+
+void UPlayerKnockdownComponent::OnPinFailsafeExpired()
+{
+    if(bPinnedActive&&GetOwner()&&GetOwner()->HasAuthority())
+        EndPinnedKnockdown(nullptr);
+}
+
+void UPlayerKnockdownComponent::BeginPinLocal(float InitialElapsed)
+{
+    auto* Pawn=Cast<AFPSGAMECharacter>(GetOwner());
+    UWorld* World=GetWorld();
+    if(!Pawn||!World)return;
+    const bool bWasAlreadyActive=bActive;
+    CachedHealth=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
+    CachedBody=Pawn->FindComponentByClass<UFPSPlayerBodyComponent>();
+    bBuckOffAirborne=false;
+    bPinnedActive=true;
+    bActive=true;
+    bDeathLatched=false;
+    LocalPinStartedAt=World->GetTimeSeconds()-FMath::Max(0.f,InitialElapsed);
+    World->GetTimerManager().ClearTimer(Timer);
+
+    // Learned from USymbioticHeartGrabVictimComponent::ApplyRestraint: cleanly cancel traversal/dodge/crouch &
+    // suppress Boss<->Victim capsule depenetration jitter on BOTH host & remote client!
+    if(auto* Traversal=Pawn->FindComponentByClass<UFPSTraversalComponent>())Traversal->Cancel();
+    if(auto* FPSMove=Cast<UFPSCharacterMovementComponent>(Pawn->GetCharacterMovement()))FPSMove->CancelDodge();
+    if((Pawn->HasAuthority()||Pawn->IsLocallyControlled())&&Pawn->bIsCrouched)Pawn->UnCrouch();
+    // Learned from USymbioticHeartGrabVictimComponent::ApplyRestraint:
+    // 1) Freeze MovementMode = MOVE_None so CharacterMovement floor-snap / network correction NEVER jitters the capsule!
+    // 2) Freeze bUseControllerRotationYaw = false & capture PinLockedBodyYaw once so the lying body NEVER twists on the floor!
+    if(auto* Move=Pawn->GetCharacterMovement())
+    {
+        Move->StopMovementImmediately();
+        Move->SetMovementMode(MOVE_None);
+        bPinLockedMovement=true;
+    }
+    if(!bPinSavedControllerYaw)
+    {
+        bPinOrigControllerYaw=Pawn->bUseControllerRotationYaw;
+        bPinSavedControllerYaw=true;
+    }
+    Pawn->bUseControllerRotationYaw=false;
+    PinLockedBodyYaw=PinBodyYaw;
+    Pawn->SetActorRotation(FRotator(0.f,PinLockedBodyYaw,0.f));
+    PinInitialPitch=0.f;
+    if(auto* PC=Cast<APlayerController>(Pawn->GetController()))
+        PinInitialPitch=FRotator::NormalizeAxis(PC->GetControlRotation().Pitch);
+    bHasPinnedCameraBlend=false;
+    bPinLatchedTorsoZ=false;
+    PinLatchedTorsoMaxZ=-1e9f;
+
+    if(AActor* Boss=PinCaptor.Get();IsValid(Boss))
+    {
+        ClearPinCollisionIgnore();
+        IgnoredPinCaptor=Boss;
+        Pawn->MoveIgnoreActorAdd(Boss);
+        if(auto* BossChar=Cast<ACharacter>(Boss))BossChar->MoveIgnoreActorAdd(Pawn);
+        bPinIgnoredCaptor=true;
+    }
+    if(auto* Cap=Pawn->GetCapsuleComponent();Cap&&!bPinOverrodePawnCollision)
+    {
+        SavedPinPawnCollision=Cap->GetCollisionResponseToChannel(ECC_Pawn);
+        if(auto* ContactSub=World->GetSubsystem<UEntityContactSubsystem>())
+            ContactSub->AcquirePassthroughLease(Pawn,TEXT("PlayerPinKnockdown"),10.0f,/*bIgnoreAllPawns=*/true);
+        else
+            Cap->SetCollisionResponseToChannel(ECC_Pawn,ECR_Ignore);
+        bPinOverrodePawnCollision=true;
+    }
+
+    if(auto* PC=Cast<APlayerController>(Pawn->GetController()))
+    {
+        if(!bWasAlreadyActive)
+        {
+            if(Pawn->IsLocallyControlled())
+            {
+                Pawn->InterruptActionsForPriority(false);
+                Pawn->SuspendWeaponForMenu();
+            }
+            else Pawn->InterruptActionsForPriority(true);
+        }
+        Pawn->StopJumping();Pawn->ConsumeMovementInputVector();
+        if(auto* Move=Pawn->GetCharacterMovement();Move && !Move->IsFalling())Move->StopMovementImmediately();
+        if(!LockedController.IsValid())
+        {
+            LockedController=PC;PC->SetIgnoreMoveInput(true);PC->SetIgnoreLookInput(true);Pawn->DisableInput(PC);
+        }
+    }
+    if(Pawn->IsLocallyControlled())
+    {
+        if(auto* Sword=Pawn->FindComponentByClass<URuneSwordComponent>())Sword->PresentKnockdown(FMath::Min(InitialElapsed,0.95f));
+        BeginViewmodelDrop();
+    }
+}
+
+void UPlayerKnockdownComponent::OnRep_PinState()
+{
+    if(!GetOwner()||GetOwner()->HasAuthority())return;
+    UWorld* World=GetWorld();
+    if(!World)return;
+    if(PinStartedAt>=0.&&PinEndsAt>PinStartedAt)
+    {
+        const double Now=PlayerKnockdownRuntime::ServerNow(World);
+        if(Now<PinEndsAt+0.15)
+        {
+            const float Elapsed=FMath::Max(0.f,float(Now-PinStartedAt));
+            BeginPinLocal(Elapsed);
+        }
+    }
+    else if(bPinnedActive)
+    {
+        ClearPinCollisionIgnore();
+        bPinnedActive=false;
+        PinEndedLocalAt=World->GetTimeSeconds();
+        if(auto* Pawn=Cast<ACharacter>(GetOwner());Pawn&&Pawn->IsLocallyControlled())
+        {
+            if(auto* PC=Cast<APlayerController>(Pawn->GetController()))
+                PC->SetControlRotation(FRotator(0.f,PinLockedBodyYaw,0.f));
+        }
+        // If StartedAt replicated simultaneously for stand-up transition, OnRep_StartedAt will take over;
+        // otherwise release cleanly if stand-up wasn't triggered (e.g. victim died).
+        if(StartedAt<0.)Release();
+    }
+}
+
 void UPlayerKnockdownComponent::TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Tick)
 {
     Super::TickComponent(Delta,Type,Tick);
@@ -268,8 +519,9 @@ void UPlayerKnockdownComponent::TickComponent(float Delta,ELevelTick Type,FActor
                 Look.Yaw=CurYaw;
                 PC->SetControlRotation(Look);
             }
-        // Non-authority peers commit immediately on local ground contact; authority commits via HorseRiderComponent or auto-commits for monster knockdowns.
-        if(Move->IsMovingOnGround() && AirAge>.05f && (!Pawn->HasAuthority() || bBuckOffAutoCommitAuthority))
+        // On non-authority peers, transition immediately on local ground contact;
+        // on authority, commit automatically when launched by a non-horse source (e.g. Boss grab throw) so 1P & 3P get-up ALWAYS plays!
+        if(Move->IsMovingOnGround() && AirAge>.06f && (!Pawn->HasAuthority() || bBuckOffAutoCommitAuthority))
             CommitBuckOffLanding();
         return;
     }
@@ -300,6 +552,7 @@ void UPlayerKnockdownComponent::OnRep_StartedAt()
     if(Seconds<PlayerKnockdownMotion::Duration-.05f)
     {
         bBuckOffAirborne=false;
+        bPinnedActive=false;
         SetComponentTickEnabled(false);
         Begin(FMath::Max(0.f,Seconds));
     }
@@ -308,6 +561,14 @@ void UPlayerKnockdownComponent::OnRep_StartedAt()
 float UPlayerKnockdownComponent::Age() const
 {
     if(!bActive)return PlayerKnockdownMotion::Duration;
+    if(bPinnedActive)
+    {
+        const float Elapsed=FMath::Max(0.f,float(GetWorld()->GetTimeSeconds()-LocalPinStartedAt));
+        if(Elapsed<=PlayerKnockdownMotion::Impact)return Elapsed;
+        // Settle cleanly onto the back and hold rock-steady (0.000 oscillation!) until EndPinnedKnockdown chains into 1.05..2.60s stand-up!
+        const float Settle=FMath::SmoothStep(PlayerKnockdownMotion::Impact,0.88f,Elapsed);
+        return FMath::Lerp(PlayerKnockdownMotion::Impact,0.88f,Settle);
+    }
     if(bBuckOffAirborne)
         return PlayerKnockdownRuntime::BuckOffAirSampleTime(float(GetWorld()->GetTimeSeconds()-BuckOffAirLocalStart));
     return FMath::Clamp(float(GetWorld()->GetTimeSeconds()-LocalStartedAt),0.f,PlayerKnockdownMotion::Duration);
@@ -419,11 +680,27 @@ void UPlayerKnockdownComponent::Release()
 {
     // A death during the knockdown must be latched before the running flag drops (it decides the death hold).
     UpdateDeathLatch();
-    if(UWorld* World=GetWorld())World->GetTimerManager().ClearTimer(Timer);
+    if(UWorld* World=GetWorld())
+    {
+        World->GetTimerManager().ClearTimer(Timer);
+        World->GetTimerManager().ClearTimer(PinFailsafeTimer);
+    }
     bActive=false;
+    bPinnedActive=false;
+    bHasPinnedCameraBlend=false;
+    bPinLatchedTorsoZ=false;
+    PinLatchedTorsoMaxZ=-1e9f;
+    ClearPinCollisionIgnore();
+    PinCaptor.Reset();
     bBuckOffAirborne=false;
+    bBuckOffAutoCommitAuthority=false;
     EndViewmodelDrop();
     auto* Pawn=Cast<AFPSGAMECharacter>(GetOwner());
+    if(bPinSavedControllerYaw)
+    {
+        if(IsValid(Pawn))Pawn->bUseControllerRotationYaw=bPinOrigControllerYaw;
+        bPinSavedControllerYaw=false;
+    }
     if(auto* PC=LockedController.Get())
     {
         // Move/look ignores are counted; the key bindings are not. A guard-break stun that is still running owns
@@ -439,7 +716,6 @@ void UPlayerKnockdownComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
     bPendingLanding=false;
     bBuckOffAirborne=false;
-    bBuckOffAutoCommitAuthority=false;
     Release();Super::EndPlay(Reason);
 }
 
@@ -465,8 +741,111 @@ void UPlayerKnockdownComponent::ApplyCamera(UCameraComponent& Camera)
     // A death stops the character's tick (and this call); the death camera continues from these.
     LastEye=Base;LastBaseEyeCm=Base.Z-FloorZ;LastBasePitch=FRotator::NormalizeAxis(View.Pitch);
     LastYaw=View.Yaw;LastRoll=View.Roll;bHasLastView=true;
-    // The observation camera keeps its own view of the falling body; only the first-person eye falls.
-    if(Body&&Body->IsThirdPersonViewEnabled())return;
+    // The observation camera keeps its own view of the falling body; in 3rd-person aim control rotation cleanly
+    // from behind the lying victim's head across their body straight onto the Boss!
+    if(Body&&Body->IsThirdPersonViewEnabled())
+    {
+        if(bPinnedActive&&PinCaptor.IsValid())
+        {
+            const FVector SteadyCaptor=ComputeSteadyPinCaptorAimWorld();
+            const FVector VictimFwd=FRotator(0.f,PinLockedBodyYaw,0.f).Vector();
+            const FVector LyingHeadRef=Pawn->GetActorLocation()-VictimFwd*90.f+FVector(0.f,0.f,32.f);
+            const FVector ToCaptor=(SteadyCaptor-LyingHeadRef).GetSafeNormal();
+            if(!ToCaptor.IsNearlyZero())
+            {
+                if(auto* PC=Cast<APlayerController>(Pawn->GetController()))
+                {
+                    FRotator TargetCtrl=ToCaptor.Rotation();
+                    TargetCtrl.Pitch=FMath::Clamp(FRotator::NormalizeAxis(TargetCtrl.Pitch),-25.f,35.f);
+                    TargetCtrl.Roll=0.f;
+                    const float Dt=GetWorld()?FMath::Clamp(GetWorld()->GetDeltaSeconds(),0.f,0.05f):0.016f;
+                    const FRotator SmoothCtrl=FMath::RInterpTo(PC->GetControlRotation(),TargetCtrl,Dt,10.5f);
+                    PC->SetControlRotation(FRotator(SmoothCtrl.Pitch,SmoothCtrl.Yaw,0.f));
+                }
+            }
+        }
+        return;
+    }
+
+    UWorld* World=GetWorld();
+    // ── ROCK-STEADY PINNED CAMERA PATH (SymbioticHeart zero-jitter + Approved 1P Lower-Body torso clearance!) ──
+    // 1) Reuses FPSGAME's approved 1P Lower-Body clearance contract (CalculateAnatomicalCameraOffset):
+    //    - Positions lying 1P eye forward past the neckline/collar (-72 cm instead of -90 cm) AND strictly
+    //      above the settled upper-torso/jacket envelope (>= MaxTorsoBoneZ + 22 cm, >= FloorZ + 46 cm)!
+    //    - Latches MaxTorsoBoneZ ONCE when settled (0.000 cm oscillation!), keeping lower torso/legs naturally
+    //      visible at bottom of frame with ZERO shirt/collar/jacket clipping into the lens!
+    //    - Backed by FPSPlayerBodyCamera's approved bRideEyeOccluded proximity guard in cramped wall corners!
+    // 2) ZERO skeletal eye-bone 1-frame lag, ZERO ECC_Camera dynamic bounce, ZERO ControlRotation feedback loop!
+    if(bPinnedActive&&PinCaptor.IsValid())
+    {
+        const float PinElapsed=World?FMath::Max(0.f,float(World->GetTimeSeconds()-LocalPinStartedAt)):0.5f;
+        // Once the body has settled flat on its back (T >= 0.62s, MOVE_None), latch the highest chest/collar bone Z ONCE
+        // so bulky jackets/coats never clip the lens AND camera Z never oscillates!
+        if(!bPinLatchedTorsoZ&&PinElapsed>=0.62f&&Body&&Body->GetBodyMesh())
+        {
+            const USkeletalMeshComponent* Mesh=Body->GetBodyMesh();
+            float MaxZ=FloorZ+22.f;
+            static const FName TorsoBones[]={TEXT("spine_01"),TEXT("spine_03"),TEXT("spine_05"),TEXT("neck_01"),TEXT("head")};
+            for(const FName Bone:TorsoBones)
+            {
+                if(Mesh->GetBoneIndex(Bone)!=INDEX_NONE)
+                {
+                    MaxZ=FMath::Max(MaxZ,float(Mesh->GetSocketLocation(Bone).Z));
+                }
+            }
+            PinLatchedTorsoMaxZ=FMath::Clamp(MaxZ,FloorZ+16.f,FloorZ+44.f);
+            bPinLatchedTorsoZ=true;
+        }
+
+        const FVector VictimFwd=FRotator(0.f,PinLockedBodyYaw,0.f).Vector();
+        const float PinEyeZ=FMath::Max(FloorZ+46.f,bPinLatchedTorsoZ?(PinLatchedTorsoMaxZ+22.f):(FloorZ+46.f));
+        const FVector LyingEye(
+            Pawn->GetActorLocation().X-VictimFwd.X*72.f,
+            Pawn->GetActorLocation().Y-VictimFwd.Y*72.f,
+            PinEyeZ);
+        const float FallAlpha=FMath::SmoothStep(0.05f,0.56f,PinElapsed);
+        FVector Desired=FMath::Lerp(Base,LyingEye,FallAlpha);
+
+        FCollisionQueryParams WallQuery(SCENE_QUERY_STAT(PlayerKnockdownPinCamStatic),false,Pawn);
+        WallQuery.AddIgnoredActor(PinCaptor.Get());
+        if(World)
+        {
+            FHitResult FloorHit;
+            if(World->LineTraceSingleByChannel(FloorHit,Desired+FVector(0.f,0.f,30.f),Desired-FVector(0.f,0.f,70.f),ECC_WorldStatic,WallQuery)
+                &&FloorHit.ImpactNormal.Z>.3f)
+            {
+                Desired.Z=FMath::Max(Desired.Z,FloorHit.ImpactPoint.Z+32.f);
+            }
+            const FVector Pivot=Pawn->GetActorLocation();
+            FHitResult WallHit;
+            if(World->SweepSingleByChannel(WallHit,Pivot,Desired,FQuat::Identity,ECC_WorldStatic,FCollisionShape::MakeSphere(10.f),WallQuery))
+            {
+                Desired=WallHit.bStartPenetrating?Pivot:WallHit.Location;
+            }
+        }
+
+        const FVector SteadyCaptor=ComputeSteadyPinCaptorAimWorld();
+        const FVector EyeToBoss=(SteadyCaptor-Desired).GetSafeNormal();
+        FRotator FinalRot(PinInitialPitch,PinLockedBodyYaw,0.f);
+        if(!EyeToBoss.IsNearlyZero())
+        {
+            FRotator LookAtBoss=EyeToBoss.Rotation();
+            LookAtBoss.Pitch=FMath::Clamp(FRotator::NormalizeAxis(LookAtBoss.Pitch),-35.f,70.f);
+            LookAtBoss.Roll=0.f;
+            const float LockAlpha=FMath::SmoothStep(0.05f,0.38f,PinElapsed);
+            FinalRot=FQuat::Slerp(FinalRot.Quaternion(),LookAtBoss.Quaternion(),LockAlpha).Rotator();
+            FinalRot.Roll=0.f;
+        }
+
+        CameraBaseRelative=Camera.GetRelativeLocation();bCameraApplied=true;
+        Camera.SetWorldLocation(Desired);
+        Camera.SetWorldRotation(FinalRot);
+        LastPinnedCameraRot=FinalRot;
+        bHasPinnedCameraBlend=true;
+        LastEye=Desired;
+        return;
+    }
+
     const auto S=PlayerKnockdownMotion::Camera(T,Base.Z-FloorZ,FRotator::NormalizeAxis(View.Pitch));
     FVector Desired=Base;
     FVector EyeInMesh;
@@ -483,8 +862,8 @@ void UPlayerKnockdownComponent::ApplyCamera(UCameraComponent& Camera)
         Desired=Base+FRotator(0.f,View.Yaw,0.f).RotateVector(FVector(S.BackCm,S.SideCm,0.f));
         Desired.Z=FloorZ+S.EyeHeightCm;
     }
-    UWorld* World=GetWorld();
     FCollisionQueryParams Query(SCENE_QUERY_STAT(PlayerKnockdownCamera),false,Pawn);
+    if(PinCaptor.IsValid())Query.AddIgnoredActor(PinCaptor.Get());
     if(!bBuckOffAirborne)
     {
         FHitResult Floor;
@@ -498,7 +877,23 @@ void UPlayerKnockdownComponent::ApplyCamera(UCameraComponent& Camera)
         Desired=Hit.bStartPenetrating?Pivot:Hit.Location;
     CameraBaseRelative=Camera.GetRelativeLocation();bCameraApplied=true;
     Camera.SetWorldLocation(Desired);
-    Camera.SetWorldRotation(FRotator(S.Pitch,View.Yaw+S.YawAdd,View.Roll+S.Roll));
+
+    FRotator FinalRot(S.Pitch,View.Yaw+S.YawAdd,View.Roll+S.Roll);
+    if(bHasPinnedCameraBlend&&World)
+    {
+        // Smooth 0.40s handoff from pinned Boss lock into the native stand-up camera pitch (zero 1-frame snap!).
+        const float PostPinElapsed=float(World->GetTimeSeconds()-PinEndedLocalAt);
+        if(PostPinElapsed>=0.f&&PostPinElapsed<0.40f)
+        {
+            const float KeepAlpha=1.f-FMath::SmoothStep(0.f,0.40f,PostPinElapsed);
+            FinalRot=FQuat::Slerp(FinalRot.Quaternion(),LastPinnedCameraRot.Quaternion(),KeepAlpha).Rotator();
+        }
+        else
+        {
+            bHasPinnedCameraBlend=false;
+        }
+    }
+    Camera.SetWorldRotation(FinalRot);
     LastEye=Desired;
 }
 
@@ -530,14 +925,17 @@ void UPlayerKnockdownComponent::SyncViewmodelDrop()
     for(USceneComponent* Child:Camera->GetAttachChildren())
     {
         if(!Child||Child==ViewmodelDropRoot||Child==Keep)continue;
-        // Only first-person presentation: owner-only primitives somewhere below this child.
-        bool bViewmodel=false;
-        if(const auto* RootPrim=Cast<UPrimitiveComponent>(Child);RootPrim&&RootPrim->bOnlyOwnerSee)bViewmodel=true;
-        else
+        // Only first-person presentation: owner-only primitives somewhere below this child (plus the mirror container).
+        bool bViewmodel=(Child==Pawn->ViewmodelMirror.Get());
+        if(!bViewmodel)
         {
-            TArray<USceneComponent*> Subtree;Child->GetChildrenComponents(true,Subtree);
-            for(const USceneComponent* Node:Subtree)
-                if(const auto* SubPrim=Cast<UPrimitiveComponent>(Node);SubPrim&&SubPrim->bOnlyOwnerSee){bViewmodel=true;break;}
+            if(const auto* RootPrim=Cast<UPrimitiveComponent>(Child);RootPrim&&RootPrim->bOnlyOwnerSee)bViewmodel=true;
+            else
+            {
+                TArray<USceneComponent*> Subtree;Child->GetChildrenComponents(true,Subtree);
+                for(const USceneComponent* Node:Subtree)
+                    if(const auto* SubPrim=Cast<UPrimitiveComponent>(Node);SubPrim&&SubPrim->bOnlyOwnerSee){bViewmodel=true;break;}
+            }
         }
         if(bViewmodel)ToDrop.Add(Child);
     }

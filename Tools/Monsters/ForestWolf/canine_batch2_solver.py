@@ -177,6 +177,7 @@ def solve_canine_limb_v2(
     z_floor: float = 0.0040,
     sub_factor: int = 1,
     max_nfev: int = 230,
+    smooth_boost: float = 1.0,
 ) -> tuple[dict[str, R], np.ndarray, dict]:
     """V5 open-stifle / free-hock canine limb solver extended for turns, lunges, pounces, hits & stuns."""
     info = rig.limb_info[pk]
@@ -203,7 +204,8 @@ def solve_canine_limb_v2(
     def bend_bounds(j: int, bmin: float, bmax: float) -> tuple[float, float]:
         return math.radians(rest_bends[j] - bmax), math.radians(rest_bends[j] - bmin)
 
-    s_acc = float(sub_factor) ** 1.35
+    s_acc = (float(sub_factor) ** 1.35) * float(smooth_boost)
+    s_vel = math.sqrt(max(0.25, float(smooth_boost)))
     if front:
         if mode == "idle":
             lo0, hi0 = math.radians(-22.0), math.radians(+22.0)
@@ -371,9 +373,10 @@ def solve_canine_limb_v2(
 
     x0 = np.zeros((n, k), dtype=float)
     solver_fn = periodic_solve if periodic else aperiodic_solve
-    d_sol = solver_fn(n, k, local_residual, lower, upper, w_acc=w_acc, w_vel=w_vel, x0=x0, max_nfev=max_nfev)
+    d_sol = solver_fn(n, k, local_residual, lower, upper, w_acc=w_acc, w_vel=w_vel * s_vel, x0=x0, max_nfev=max_nfev)
     g_mode = "wrap" if periodic else "nearest"
-    d_sol = np.clip(gaussian_filter1d(d_sol, 0.38 * sub_factor, axis=0, mode=g_mode), lower[None, :], upper[None, :])
+    post_sigma = 0.38 * sub_factor * (1.0 + 0.18 * max(0.0, float(smooth_boost) - 1.0))
+    d_sol = np.clip(gaussian_filter1d(d_sol, post_sigma, axis=0, mode=g_mode), lower[None, :], upper[None, :])
 
     eps_rad = math.radians(0.15)
     clamped_frames = int(np.sum((d_sol <= lower[None, :] + eps_rad) | (d_sol >= upper[None, :] - eps_rad)))

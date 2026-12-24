@@ -242,8 +242,9 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
     :((IsValid(Victim)&&!Cast<AVillageDefenseSection>(Victim))
       ?(VertReachable?FMath::Max(95.f,C->StopRange()):95.f)
       :Stop);
-   // Hold hysteresis ONLY while on melee cooldown; 0 cm grace when ready so attacks never stall outside reach!
-   const float StopGrace=(ForestWolf->State!=EWolfState::Chase && !ForestWolf->IsBiteCooldownReady())?28.f:0.f;
+   // Hold hysteresis ONLY while on melee cooldown (70 cm stalking band eliminates Chase<->Idle stutter on tiny backsteps);
+   // 0 cm grace when ready so attacks never stall outside reach!
+   const float StopGrace=(ForestWolf->State!=EWolfState::Chase && !ForestWolf->IsBiteCooldownReady())?70.f:0.f;
    const bool WithinGoal=VertReachable&&FVector::Dist2D(LiveDest,Feet)<=(WolfStop+StopGrace);
    const bool SightOK=!WithinGoal||Returning||!IsValid(Victim)||ForestWolf->CanBiteFrom(Victim,ForestWolf->GetActorLocation(),WolfStop+StopGrace+30.f);
    const bool AtGoal=WithinGoal&&SightOK;

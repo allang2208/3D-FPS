@@ -45,6 +45,7 @@ MASTER_BLEND = SRC_ROOT / "ChainWatcher_Master_V2_3.blend"
 EYE_NPZ      = SRC_ROOT / "MotionBricks_EyeBeam_20261216" / "Candidates" / "cw_atk_eye_beam_v01.npz"
 EYE_ARCH_DIR = SRC_ROOT / "MotionBricks_EyeBeam_20261216" / "Masters"
 MASTERS_DIR  = SRC_ROOT / "ColabMotion_20261216" / "Masters"
+ANCHOR_FALLBACK = SRC_ROOT / "MotionBricks_FullSuite_20261216" / "Masters" / "cw_idle0_anchor.json"
 REV_DIR      = Path(r"F:\FPSGAMEData\ArtReviews\ChainWatcher\MotionBricks_EyeBeam_20261216")
 TILES_DIR    = REV_DIR / "_mesh_qa_tiles"
 GIF_DIR      = REV_DIR / "_mesh_gif_tiles"
@@ -252,10 +253,334 @@ def stitch_eyebeam_sheet_and_gif(manifest_path: Path):
         print(f"[REAL-TIME LIVE MESH GIF] {out_gif} ({len(imgs)} frames @ 10fps = 4.40s)", flush=True)
 
 
+def plant_eyebeam_feet_grounded_ik(
+    arm,
+    body_obj,
+    rest_pos: Dict[str, Vector],
+    rest_rot: Dict[str, Matrix],
+    bone_rest_len: Dict[str, float],
+    pose_loc: Dict[str, List[Vector]],
+    pose_quat: Dict[str, List[Quaternion]],
+    out_T: int,
+    floor_z: float = 0.0,
+    tag: str = "AttackEyeBeam",
+):
+    """Precision 2-stage grounded laser-brace foot planting for ChainWatcher AttackEyeBeam:
+    1) Pulls the over-extended rear right stance foot (-54, +69 cm / 98.9% locked straight) smoothly into a
+       deeply rooted, balanced wide combat brace (~(-38, +38 cm) / <=94.5% bent-knee reach) so the right leg
+       keeps >6.5 cm of downward IK slack on slopes & curbs without changing upper-body/arm/lantern choreography.
+    2) Applies 100% flat-sole roll leveling + closed-loop evaluated-mesh heel & toe Z calibration so BOTH
+       heel and forefoot/toes of BOTH feet sit flush at Z = floor_z (eliminating the +2.1 cm right heel float!).
+    """
+    vg_l = {body_obj.vertex_groups[n].index for n in ("foot_l", "ball_l") if n in body_obj.vertex_groups}
+    vg_r = {body_obj.vertex_groups[n].index for n in ("foot_r", "ball_r") if n in body_obj.vertex_groups}
+    l_foot_ids, r_foot_ids = [], []
+    for v in body_obj.data.vertices:
+        if v.co.z >= 0.25:
+            continue
+        wl = sum(g.weight for g in v.groups if g.group in vg_l)
+        wr = sum(g.weight for g in v.groups if g.group in vg_r)
+        if wl > wr and wl > 0.2:
+            l_foot_ids.append(v.index)
+        elif wr > wl and wr > 0.2:
+            r_foot_ids.append(v.index)
+
+    def split_heel_toe(ids: List[int]) -> Tuple[List[int], List[int]]:
+        ys = sorted(body_obj.data.vertices[i].co.y for i in ids)
+        y0, y1 = ys[0], ys[-1]
+        # Blender rest space: -Y is forward (toes), +Y is backward (heel)
+        toe = [i for i in ids if body_obj.data.vertices[i].co.y < y0 + (y1 - y0) * 0.40]
+        heel = [i for i in ids if body_obj.data.vertices[i].co.y > y0 + (y1 - y0) * 0.60]
+        return heel, toe
+
+    foot_ids = {"l": l_foot_ids, "r": r_foot_ids}
+    heel_ids = {}
+    toe_ids = {}
+    heel_ids["l"], toe_ids["l"] = split_heel_toe(l_foot_ids)
+    heel_ids["r"], toe_ids["r"] = split_heel_toe(r_foot_ids)
+
+    all_bones = [pb.name for pb in arm.pose.bones]
+    m_pel_inv = (arm.matrix_world @ arm.data.bones["pelvis"].matrix_local).to_3x3().inverted()
+    arm_rot3_inv = arm.matrix_world.to_3x3().normalized().inverted()
+
+    def set_wrot_only(bn: str, target_m3: Matrix):
+        pb = arm.pose.bones[bn]
+        cur_pos = pb.matrix.translation.copy()
+        mat_local = (arm_rot3_inv @ target_m3).to_4x4()
+        mat_local.translation = cur_pos
+        pb.matrix = mat_local
+        pb.scale = Vector((1.0, 1.0, 1.0))
+        bpy.context.view_layer.update()
+
+    rest_foot_fwd_local = {
+        s: rest_rot[f"foot_{s}"].transposed() @ Vector((0.0, -1.0, 0.0))
+        for s in ("l", "r")
+    }
+    L1 = {s: bone_rest_len[f"thigh_{s}"] for s in ("l", "r")}
+    L2 = {s: bone_rest_len[f"calf_{s}"] for s in ("l", "r")}
+    rest_ankle_z = {s: float(rest_pos[f"foot_{s}"].z) for s in ("l", "r")}
+
+    deps = bpy.context.evaluated_depsgraph_get()
+
+    # Pass 1: Collect raw per-frame hip/ankle XY, foot yaw, and compute grounded stance XY targets
+    # (retracts over-extended right back foot from (-54,+69) cm into a rooted wide laser brace ~(-38,+38) cm!)
+    raw_ank_xy = {"l": np.zeros((out_T, 2), dtype=np.float64), "r": np.zeros((out_T, 2), dtype=np.float64)}
+    raw_hip_xyz = {"l": np.zeros((out_T, 3), dtype=np.float64), "r": np.zeros((out_T, 3), dtype=np.float64)}
+    raw_yaw = {"l": np.zeros(out_T, dtype=np.float64), "r": np.zeros(out_T, dtype=np.float64)}
+    pel_dz_raw = np.zeros(out_T, dtype=np.float64)
+
+    for f in range(out_T):
+        for bn in all_bones:
+            pb = arm.pose.bones[bn]
+            pb.location = pose_loc[bn][f]
+            pb.rotation_quaternion = pose_quat[bn][f]
+        deps.update()
+        ev = body_obj.evaluated_get(deps)
+        me = ev.to_mesh()
+        mw = ev.matrix_world
+        zl = min((mw @ me.vertices[vi].co).z for vi in l_foot_ids)
+        zr = min((mw @ me.vertices[vi].co).z for vi in r_foot_ids)
+        ev.to_mesh_clear()
+
+        pel_w = (arm.matrix_world @ arm.pose.bones["pelvis"].matrix).translation.copy()
+        pel_m3 = (arm.matrix_world @ arm.pose.bones["pelvis"].matrix).to_3x3().normalized()
+        pel_fwd = pel_m3 @ rest_rot["pelvis"].transposed() @ Vector((0.0, -1.0, 0.0))
+        pel_fwd.z = 0.0
+        pel_fwd = pel_fwd.normalized() if pel_fwd.length > 1e-4 else Vector((0.0, -1.0, 0.0))
+
+        base_dz = floor_z - min(zl, zr)
+        extra_pel_drop = 0.0
+
+        # Smooth stance envelope: 0 at f=0 and f=out_T-1 (exact Idle[0] anchor!), 1 across laser charge/fire
+        u_in = min(1.0, f / 14.0)
+        u_out = min(1.0, (out_T - 1 - f) / 22.0)
+        w_stance = (u_in * u_in * (3.0 - 2.0 * u_in)) * (u_out * u_out * (3.0 - 2.0 * u_out))
+
+        for s in ("l", "r"):
+            hip_w = (arm.matrix_world @ arm.pose.bones[f"thigh_{s}"].matrix).translation.copy()
+            ank_w = (arm.matrix_world @ arm.pose.bones[f"foot_{s}"].matrix).translation.copy()
+            ft_m3 = (arm.matrix_world @ arm.pose.bones[f"foot_{s}"].matrix).to_3x3().normalized()
+
+            cur_fwd = ft_m3 @ rest_foot_fwd_local[s]
+            cur_fwd_xy = Vector((cur_fwd.x, cur_fwd.y, 0.0))
+            if cur_fwd_xy.length > 1e-4:
+                cur_fwd_xy.normalize()
+                fyaw = math.atan2(cur_fwd_xy.x, -cur_fwd_xy.y)
+            else:
+                fyaw = math.atan2(pel_fwd.x, -pel_fwd.y)
+            raw_yaw[s][f] = fyaw
+
+            tx, ty = float(ank_w.x), float(ank_w.y)
+            if s == "r":
+                # Retract over-extended rear right foot smoothly into a strong grounded brace:
+                # Blender coords: -X is char RIGHT, +Y is char BACK.
+                # Keep outward right brace <= 0.42 m and backward offset behind hip_r <= 0.34 m!
+                dx = tx - float(hip_w.x)
+                dy = ty - float(hip_w.y)
+                # Compress excessive backward stretch (dy > 0.24 m) & outward sprawl (dx < -0.20 m)
+                dy_clamped = min(dy, 0.30) if dy > 0.0 else max(dy, -0.22)
+                dx_clamped = max(dx, -0.20)
+                # Also cap total horizontal hip->ankle offset at 0.36 m (gives athletic bent knee ~93% reach!)
+                h_len = math.hypot(dx_clamped, dy_clamped)
+                max_h = 0.36
+                if h_len > max_h:
+                    sc = max_h / h_len
+                    dx_clamped *= sc
+                    dy_clamped *= sc
+                tx_new = float(hip_w.x) + dx_clamped
+                ty_new = float(hip_w.y) + dy_clamped
+                tx = tx * (1.0 - w_stance) + tx_new * w_stance
+                ty = ty * (1.0 - w_stance) + ty_new * w_stance
+
+            raw_ank_xy[s][f] = [tx, ty]
+            raw_hip_xyz[s][f] = [hip_w.x, hip_w.y, hip_w.z + base_dz]
+
+            # Ensure athletic bent-knee reach <= 93.8% (leaves >7.5 cm downward terrain IK reserve!)
+            tgt = Vector((tx, ty, floor_z + rest_ankle_z[s] - 0.008))
+            hip_after = Vector((hip_w.x, hip_w.y, hip_w.z + base_dz))
+            reach_lim = (L1[s] + L2[s]) * (0.938 * w_stance + 0.982 * (1.0 - w_stance))
+            h_xy = Vector((tgt.x - hip_after.x, tgt.y - hip_after.y, 0.0)).length
+            if reach_lim > h_xy + 0.02:
+                max_dz_allowed = math.sqrt(max(0.0, reach_lim * reach_lim - h_xy * h_xy))
+                needed_hip_z = tgt.z + max_dz_allowed
+                extra_pel_drop = max(extra_pel_drop, max(0.0, hip_after.z - needed_hip_z))
+
+        pel_dz_raw[f] = base_dz - min(extra_pel_drop, 0.22)
+
+    # Smooth pelvis drop & ankle XY targets temporally (zero sliding or knee pops!)
+    pel_dz_sm = s4.gauss_smooth(pel_dz_raw, 7, cyclic=False)
+    pel_dz_sm[0] = pel_dz_raw[0]
+    pel_dz_sm[-1] = pel_dz_raw[-1]
+
+    ank_xy_sm = {}
+    yaw_sm = {}
+    for s in ("l", "r"):
+        xy = s4.gauss_smooth(raw_ank_xy[s], 7, cyclic=False)
+        xy[0] = raw_ank_xy[s][0]
+        xy[-1] = raw_ank_xy[s][-1]
+        ank_xy_sm[s] = xy
+        # Unwrap yaw before smoothing
+        yw = np.unwrap(raw_yaw[s])
+        yw_s = s4.gauss_smooth(yw, 7, cyclic=False)
+        yw_s[0] = yw[0]
+        yw_s[-1] = yw[-1]
+        yaw_sm[s] = yw_s
+
+    # Apply smoothed pelvis height drop once
+    for f in range(out_T):
+        pose_loc["pelvis"][f] = pose_loc["pelvis"][f] + (m_pel_inv @ Vector((0.0, 0.0, float(pel_dz_sm[f]))))
+
+    # Closed-loop 3-iteration evaluated-mesh heel+toe calibration!
+    # Iteratively adjusts per-foot ankle Z offset & subtle pitch angle so BOTH heel and toe kiss floor_z == 0.00 cm!
+    ank_z_off = {"l": np.zeros(out_T, dtype=np.float64), "r": np.zeros(out_T, dtype=np.float64)}
+    pitch_deg = {"l": np.zeros(out_T, dtype=np.float64), "r": np.zeros(out_T, dtype=np.float64)}
+
+    def solve_legs_pass():
+        for f in range(out_T):
+            for bn in all_bones:
+                pb = arm.pose.bones[bn]
+                pb.location = pose_loc[bn][f]
+                pb.rotation_quaternion = pose_quat[bn][f]
+            bpy.context.view_layer.update()
+
+            pel_w_mat = (arm.matrix_world @ arm.pose.bones["pelvis"].matrix).to_3x3().normalized()
+            pel_fwd = pel_w_mat @ rest_rot["pelvis"].transposed() @ Vector((0.0, -1.0, 0.0))
+            pel_fwd.z = 0.0
+            pel_fwd = pel_fwd.normalized() if pel_fwd.length > 1e-4 else Vector((0.0, -1.0, 0.0))
+
+            for s in ("l", "r"):
+                bn_th, bn_ca, bn_ft, bn_ba = f"thigh_{s}", f"calf_{s}", f"foot_{s}", f"ball_{s}"
+                hip_w = (arm.matrix_world @ arm.pose.bones[bn_th].matrix).translation.copy()
+                kn_w  = (arm.matrix_world @ arm.pose.bones[bn_ca].matrix).translation.copy()
+                ank_w = (arm.matrix_world @ arm.pose.bones[bn_ft].matrix).translation.copy()
+
+                tgt_ank = Vector((
+                    float(ank_xy_sm[s][f, 0]),
+                    float(ank_xy_sm[s][f, 1]),
+                    floor_z + rest_ankle_z[s] + float(ank_z_off[s][f]),
+                ))
+
+                # Stable anatomical forward knee pole vector
+                cur_axis = (tgt_ank - hip_w).normalized()
+                cur_kn_off = (kn_w - hip_w) - cur_axis * (kn_w - hip_w).dot(cur_axis)
+                foot_fwd = Vector((math.sin(float(yaw_sm[s][f])), -math.cos(float(yaw_sm[s][f])), 0.0))
+                pole = (cur_kn_off.normalized() * 0.45 + foot_fwd * 0.35 + pel_fwd * 0.20) if cur_kn_off.length > 0.02 else (foot_fwd * 0.65 + pel_fwd * 0.35)
+                if pole.dot(foot_fwd) < 0.20:
+                    pole = foot_fwd * 0.70 + pel_fwd * 0.30
+                pole.normalize()
+
+                new_kn, new_ank = s4.solve_two_bone_leg_ik(hip_w, tgt_ank, L1[s], L2[s], pole)
+
+                old_th_dir = (kn_w - hip_w).normalized()
+                new_th_dir = (new_kn - hip_w).normalized()
+                th_m3 = (arm.matrix_world @ arm.pose.bones[bn_th].matrix).to_3x3().normalized()
+                set_wrot_only(bn_th, old_th_dir.rotation_difference(new_th_dir).to_matrix() @ th_m3)
+
+                kn_w2 = (arm.matrix_world @ arm.pose.bones[bn_ca].matrix).translation.copy()
+                ank_w2 = (arm.matrix_world @ arm.pose.bones[bn_ft].matrix).translation.copy()
+                old_ca_dir = (ank_w2 - kn_w2).normalized()
+                new_ca_dir = (new_ank - kn_w2).normalized()
+                ca_m3 = (arm.matrix_world @ arm.pose.bones[bn_ca].matrix).to_3x3().normalized()
+                set_wrot_only(bn_ca, old_ca_dir.rotation_difference(new_ca_dir).to_matrix() @ ca_m3)
+
+                # 100% flat-sole roll leveling + calibrated pitch around foot's horizontal right axis!
+                # Foot forward = (sin(yaw), -cos(yaw), 0); Foot left = (cos(yaw), sin(yaw), 0).
+                # Positive rotation around Foot left tilts front (-Y) UP and heel (+Y) DOWN!
+                fy = float(yaw_sm[s][f])
+                foot_left_ax = Vector((math.cos(fy), math.sin(fy), 0.0))
+                q_pitch = Quaternion(foot_left_ax, math.radians(float(pitch_deg[s][f])))
+                flat_ft_m3 = q_pitch.to_matrix() @ Euler((0.0, 0.0, fy), "XYZ").to_matrix() @ rest_rot[bn_ft]
+                set_wrot_only(bn_ft, flat_ft_m3)
+
+                # Keep toe ball bone 100% flat on ground (zero toe curl lift!)
+                arm.pose.bones[bn_ba].rotation_quaternion = Quaternion((1.0, 0.0, 0.0, 0.0))
+                bpy.context.view_layer.update()
+
+                for bn in (bn_th, bn_ca, bn_ft, bn_ba):
+                    pose_quat[bn][f] = arm.pose.bones[bn].rotation_quaternion.copy()
+
+    # Run 3 closed-loop skin-measurement iterations to drive heel & toe of BOTH feet dead-flush to 0.00 cm!
+    for it in range(3):
+        solve_legs_pass()
+        dh_err = {"l": np.zeros(out_T, dtype=np.float64), "r": np.zeros(out_T, dtype=np.float64)}
+        dt_err = {"l": np.zeros(out_T, dtype=np.float64), "r": np.zeros(out_T, dtype=np.float64)}
+        for f in range(out_T):
+            for bn in all_bones:
+                pb = arm.pose.bones[bn]
+                pb.location = pose_loc[bn][f]
+                pb.rotation_quaternion = pose_quat[bn][f]
+            deps.update()
+            ev = body_obj.evaluated_get(deps)
+            me = ev.to_mesh()
+            mw = ev.matrix_world
+            for s in ("l", "r"):
+                dh_err[s][f] = min((mw @ me.vertices[vi].co).z for vi in heel_ids[s]) - floor_z
+                dt_err[s][f] = min((mw @ me.vertices[vi].co).z for vi in toe_ids[s]) - floor_z
+            ev.to_mesh_clear()
+
+        for s in ("l", "r"):
+            # Right-hand rule around foot_left_ax (+X when yaw=0):
+            #   +angle tilts forward (-Y) DOWN (-Z) and heel (+Y) UP (+Z)!
+            #   -angle tilts forward (-Y) UP (+Z) and heel (+Y) DOWN (-Z)!
+            # So when heel > toe (dh_err > dt_err), apply NEGATIVE pitch to lower heel onto floor!
+            d_pitch = -np.degrees(np.arctan2(dh_err[s] - dt_err[s], 0.22)) * 0.85
+            pitch_deg[s] = np.clip(s4.gauss_smooth(pitch_deg[s] + d_pitch, 5, cyclic=False), -5.0, 5.0)
+            # Lower ankle by average of heel & toe residual (drives both simultaneously to 0.00 cm!)
+            d_z = -0.5 * (dh_err[s] + dt_err[s]) * 0.90
+            ank_z_off[s] = np.clip(s4.gauss_smooth(ank_z_off[s] + d_z, 5, cyclic=False), -0.05, 0.05)
+
+        print(
+            f"  [GROUND_LOOP:{tag} iter={it}] "
+            f"L_heel=[{dh_err['l'].min()*100:+.2f},{dh_err['l'].max()*100:+.2f}] "
+            f"L_toe=[{dt_err['l'].min()*100:+.2f},{dt_err['l'].max()*100:+.2f}] | "
+            f"R_heel=[{dh_err['r'].min()*100:+.2f},{dh_err['r'].max()*100:+.2f}] "
+            f"R_toe=[{dt_err['r'].min()*100:+.2f},{dt_err['r'].max()*100:+.2f}] cm",
+            flush=True,
+        )
+
+    solve_legs_pass()
+
+    # Final verification across all frames (every 4th frame + endpoints)
+    stats = {k: [999.0, -999.0] for k in ("lh", "lt", "rh", "rt", "rch_l", "rch_r", "dist_r")}
+    for f in sorted(set(list(range(0, out_T, 4)) + [out_T - 1])):
+        for bn in all_bones:
+            pb = arm.pose.bones[bn]
+            pb.location = pose_loc[bn][f]
+            pb.rotation_quaternion = pose_quat[bn][f]
+        deps.update()
+        ev = body_obj.evaluated_get(deps)
+        me = ev.to_mesh()
+        mw = ev.matrix_world
+        vals = {
+            "lh": (min((mw @ me.vertices[vi].co).z for vi in heel_ids["l"]) - floor_z) * 100.0,
+            "lt": (min((mw @ me.vertices[vi].co).z for vi in toe_ids["l"]) - floor_z) * 100.0,
+            "rh": (min((mw @ me.vertices[vi].co).z for vi in heel_ids["r"]) - floor_z) * 100.0,
+            "rt": (min((mw @ me.vertices[vi].co).z for vi in toe_ids["r"]) - floor_z) * 100.0,
+        }
+        ev.to_mesh_clear()
+        for s in ("l", "r"):
+            th = (arm.matrix_world @ arm.pose.bones[f"thigh_{s}"].matrix).translation
+            ca = (arm.matrix_world @ arm.pose.bones[f"calf_{s}"].matrix).translation
+            ft = (arm.matrix_world @ arm.pose.bones[f"foot_{s}"].matrix).translation
+            vals[f"rch_{s}"] = 100.0 * (ft - th).length / max(1e-5, (ca - th).length + (ft - ca).length)
+            if s == "r":
+                vals["dist_r"] = math.hypot(ft.x, ft.y) * 100.0
+        for k, v in vals.items():
+            stats[k][0] = min(stats[k][0], v)
+            stats[k][1] = max(stats[k][1], v)
+    print(
+        f"  [GROUND_FINAL:{tag}] "
+        f"L(heel=[{stats['lh'][0]:+.2f},{stats['lh'][1]:+.2f}] toe=[{stats['lt'][0]:+.2f},{stats['lt'][1]:+.2f}] rch={stats['rch_l'][1]:.1f}%) | "
+        f"R(heel=[{stats['rh'][0]:+.2f},{stats['rh'][1]:+.2f}] toe=[{stats['rt'][0]:+.2f},{stats['rt'][1]:+.2f}] rch={stats['rch_r'][1]:.1f}% dist={stats['dist_r'][1]:.1f}cm)",
+        flush=True,
+    )
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
     ap = argparse.ArgumentParser()
     ap.add_argument("--stitch", action="store_true")
+    ap.add_argument("--skip-gif", action="store_true")
     args = ap.parse_args(argv)
 
     REV_DIR.mkdir(parents=True, exist_ok=True)
@@ -280,6 +605,10 @@ def main():
     tpose_rot, rest_pos, scale_ratio = s4.compute_tpose_calibration(arm)
     rest_rot = {b.name: (arm.matrix_world @ arm.pose.bones[b.name].matrix).to_3x3().normalized() for b in arm.pose.bones}
     anchor_pose = s4.load_anchor()
+    if anchor_pose is None and ANCHOR_FALLBACK.exists():
+        raw_anc = json.loads(ANCHOR_FALLBACK.read_text(encoding="utf-8"))
+        anchor_pose = {bn: (Vector(v["loc"]), Quaternion(v["quat"])) for bn, v in raw_anc.items()}
+        print(f"[Anchor] Loaded fallback Idle[0] anchor -> {ANCHOR_FALLBACK}", flush=True)
 
     bone_rest_dir: Dict[str, Vector] = {}
     bone_rest_len: Dict[str, float] = {}
@@ -502,10 +831,11 @@ def main():
                 if aquat.dot(qt) < 0.0: qt = -qt
                 pose_quat[bn][idx] = aquat.slerp(qt, w)
 
-    # Plant BOTH stance feet dead-flush onto floor via 2-Bone Analytical Leg IK (fixes right foot +5.8cm hover!)
+    # Plant BOTH stance feet dead-flush onto floor via closed-loop heel+toe 2-Bone Leg IK
+    # (retracts over-extended right back foot into grounded wide brace + eliminates +2.1 cm right heel float!)
     for m in disabled_mods:
         m.show_viewport = True
-    s10.plant_both_stance_feet_ik(
+    plant_eyebeam_feet_grounded_ik(
         arm, body_obj, rest_pos, rest_rot, bone_rest_len,
         pose_loc, pose_quat, OUT_FRAMES, floor_z=FLOOR_Z, tag="AttackEyeBeam",
     )
@@ -540,21 +870,8 @@ def main():
             pb.keyframe_insert(data_path="location", frame=f + 1)
             pb.keyframe_insert(data_path="rotation_quaternion", frame=f + 1)
 
-    # Ground evaluated mesh cleanly BEFORE solving 6-chain floor collision!
-    sample_idx = sorted(set(list(range(0, OUT_FRAMES, 2)) + [OUT_FRAMES - 1]))
-    dz_samp = np.zeros(len(sample_idx), dtype=np.float64)
+    # Preserve exact closed-loop dual-foot grounding (no global pelvis override that re-lifts one foot!)
     deps = bpy.context.evaluated_depsgraph_get()
-    for si, f in enumerate(sample_idx):
-        scene.frame_set(f + 1)
-        deps.update()
-        dz_samp[si] = FLOOR_Z - s4.measure_foot_min_z(body_obj, deps, foot_vert_indices, all_verts=False)
-    dz_all = s4.gauss_smooth(np.interp(np.arange(OUT_FRAMES, dtype=np.float64), np.array(sample_idx, dtype=np.float64), dz_samp), 3, cyclic=False)
-    pb_pel = arm.pose.bones["pelvis"]
-    for f in range(OUT_FRAMES):
-        scene.frame_set(f + 1)
-        pose_loc["pelvis"][f] = pose_loc["pelvis"][f] + (m_pel_inv @ Vector((0.0, 0.0, float(dz_all[f]))))
-        pb_pel.location = pose_loc["pelvis"][f]
-        pb_pel.keyframe_insert(data_path="location", frame=f + 1)
 
     # Solve & bake V3.4 Overdamped 170 kg 480Hz 3D 6-chain + wrist-chain Verlet physics!
     for m in disabled_mods:
@@ -686,11 +1003,9 @@ def main():
         deps.update()
         check_zs.append(round((s4.measure_foot_min_z(body_obj, deps, foot_vert_indices, all_verts=False) - FLOOR_Z) * 100.0, 2))
 
-    MASTERS_DIR.mkdir(parents=True, exist_ok=True)
     EYE_ARCH_DIR.mkdir(parents=True, exist_ok=True)
-    out_fbx = MASTERS_DIR / "A_ChainWatcher_AttackEyeBeam.fbx"
+    out_fbx = EYE_ARCH_DIR / "A_ChainWatcher_AttackEyeBeam.fbx"
     s10.export_armature_fbx(arm, out_fbx)
-    shutil.copy2(str(out_fbx), str(EYE_ARCH_DIR / out_fbx.name))
     print(f"[EXPORTED+V3.4-480Hz] {out_fbx.name}: {OUT_FRAMES}f ({(OUT_FRAMES-1)/FPS:.3f}s), reach={max_reach_m*100:.1f}cm, ground_err={check_zs}", flush=True)
 
     # Render 12-tile Cycles OptiX Real-Mesh Showcase Sheet + 44-frame 1:1 Real-Time GIF!
@@ -727,17 +1042,18 @@ def main():
         tiles_out.append({"frame": fn0, "label": lbl, "path": str(p)})
 
     gif_out = []
-    # Use crisp 10-sample OptiX preview quality for GIF frames (2x faster!) while keeping full quality on 12 QA tiles
-    scene.cycles.samples = 10
-    for gi in range(44):
-        t_s = gi * 0.10
-        fn = max(1, min(OUT_FRAMES, int(round(t_s * FPS)) + 1))
-        phase = "蓄能虹吸" if t_s < 1.35 else ("★ 激光发射" if t_s < 3.75 else "力竭收势")
-        p = GIF_DIR / f"eyebeam_rt_{gi:02d}.png"
-        scene.frame_set(fn)
-        scene.render.filepath = str(p)
-        bpy.ops.render.render(write_still=True)
-        gif_out.append({"frame": fn - 1, "label": f"EyeBeam ({t_s:.2f}s / 4.40s · {phase})", "path": str(p)})
+    if not args.skip_gif:
+        # Use crisp 10-sample OptiX preview quality for GIF frames (2x faster!) while keeping full quality on 12 QA tiles
+        scene.cycles.samples = 10
+        for gi in range(44):
+            t_s = gi * 0.10
+            fn = max(1, min(OUT_FRAMES, int(round(t_s * FPS)) + 1))
+            phase = "蓄能虹吸" if t_s < 1.35 else ("★ 激光发射" if t_s < 3.75 else "力竭收势")
+            p = GIF_DIR / f"eyebeam_rt_{gi:02d}.png"
+            scene.frame_set(fn)
+            scene.render.filepath = str(p)
+            bpy.ops.render.render(write_still=True)
+            gif_out.append({"frame": fn - 1, "label": f"EyeBeam ({t_s:.2f}s / 4.40s · {phase})", "path": str(p)})
 
     manifest = {
         "asset_name": "A_ChainWatcher_AttackEyeBeam",

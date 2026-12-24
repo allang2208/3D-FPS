@@ -36,7 +36,7 @@ private:
     FTransform Frame=FTransform::Identity;
     FVector PivotCS=FVector::ZeroVector, ForwardCS=FVector::ForwardVector;
     FQuat Tilt=FQuat::Identity, WantedTilt=FQuat::Identity;
-    float Height=0.f, WantedHeight=0.f, MinimumHeight=-70.f, QueryAge=1.f, Dt=0.f;
+    float Height=0.f, WantedHeight=0.f, MinimumHeight=-70.f, QueryAge=1.f, Dt=0.f, SoleClearance=0.5f;
     bool Enabled=false, ReferenceReady=false, ResetPose=true;
     uint64 PreparedFrame=0, EvaluatedFrame=MAX_uint64;
     void Configure(const ACharacter* Owner);

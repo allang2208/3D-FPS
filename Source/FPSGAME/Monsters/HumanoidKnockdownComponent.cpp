@@ -333,6 +333,7 @@ bool UHumanoidKnockdownComponent::StartPhysics(const FVector& Velocity, const FV
         MonsterRagdollPhysics::AlignContainerRoot(Mesh,PelvisBone);
     }
     // Configure filters and constraints before their first simulation step.
+    MuscleDecay.HitZone = PendingDeathHitZone;
     TunePhysics();
     // Capture exact handoff joint orientation targets while SpaceBases holds the evaluated death pose.
     if (bCorpse && MuscleDecay.bEnabled)
@@ -340,8 +341,15 @@ bool UHumanoidKnockdownComponent::StartPhysics(const FVector& Velocity, const FV
         MonsterRagdollPhysics::CaptureHandoffDriveTargets(Mesh, MuscleDecay);
     }
     Mesh->SetEnableGravity(true);
-    Mesh->bPauseAnims=true;
-    Mesh->bUpdateJointsFromAnimation=false;
+    if (bCorpse)
+    {
+        MonsterRagdollPhysics::EnablePoweredRagdollDrive(Mesh, MuscleDecay);
+    }
+    else
+    {
+        Mesh->bPauseAnims=true;
+        Mesh->bUpdateJointsFromAnimation=false;
+    }
     Mesh->KinematicBonesUpdateType=EKinematicBonesUpdateToPhysics::SkipAllBones;
     Mesh->SetAllBodiesSimulatePhysics(true); Mesh->SetSimulatePhysics(true);
     Mesh->SetAllBodiesPhysicsBlendWeight(1.f);
@@ -378,9 +386,8 @@ void UHumanoidKnockdownComponent::TunePhysics()
     const float Mass=Humanoid()->ActorHasTag(TEXT("FatZombie"))?200.f:Humanoid()->ActorHasTag(TEXT("ForemanZombie"))?185.f:Humanoid()->ActorHasTag(TEXT("SupportBeamBrute"))?170.f:Humanoid()->ActorHasTag(TEXT("Mutant3"))?100.f:IsMinerCorpseOwner()?72.f:65.f;
     const bool bMinerCorpse = IsMinerCorpseOwner();
 
-    // Scheme C (Native Chaos Decaying SLERP Muscle-Tone Ragdoll): enabled by default for all humanoid corpses;
-    // flip CVar `fps.Monster.RagdollMuscleDecay 0` at runtime for exact Before/After A/B comparison.
-    if (bCorpse && MonsterRagdollPhysics::IsMuscleDecayEnabled())
+    // Powered Ragdoll V3: single unified corpse physics path for all humanoids & miners (no legacy limp conflict!).
+    if (bCorpse)
     {
         const FMonsterRagdollTuningProfile Profile = bMinerCorpse
             ? MonsterRagdollPhysics::MakeMinerCorpseProfile(Mass)
@@ -389,6 +396,7 @@ void UHumanoidKnockdownComponent::TunePhysics()
         return;
     }
 
+    // Living knockdown (non-corpse) only below this line.
     MuscleDecay = FMonsterMuscleDecayState{};
     auto Weight=[](FName Bone)
     {
@@ -411,101 +419,29 @@ void UHumanoidKnockdownComponent::TunePhysics()
     {
         if (!Body || !Body->BodySetup.IsValid()) continue;
         const FName Bone=Body->BodySetup->BoneName;
-        // AlignContainerRoot disables the helper's shapes without rebuilding
-        // the body array. SetCollisionEnabled here would invalidate this loop.
         const FString Name=Bone.ToString().ToLower();
         const bool bTorso=Bone==PelvisBone || Name.Contains(TEXT("spine"));
         Body->SetMassOverride(Mass*Weight(Bone)/FMath::Max(1.f,Sum),true);
-        const bool bRelaxWitchCorpse=bCorpse && bGroundCorpseFeet;
-        // Limp gravity-driven corpse damping for all miners (Miner/Lantern/Demolisher/Foreman):
-        // prevents stiff hovering elbows/knees on slopes and kneeling detonation handoffs.
-        Body->LinearDamping=bMinerCorpse?.22f:.25f;
-        Body->AngularDamping=bMinerCorpse?(bTorso?1.05f:.80f):
-            bGroundCorpseFeet?(bRelaxWitchCorpse?(bTorso?1.f:.8f):(bTorso?4.f:2.6f)):(bTorso?1.2f:1.f);
+        Body->LinearDamping=.25f;
+        Body->AngularDamping=bGroundCorpseFeet?(bTorso?4.f:2.6f):(bTorso?1.2f:1.f);
         Body->UpdateDampingProperties();
-        Body->SetMaxAngularVelocityInRadians(bMinerCorpse?10.f:10.f,false);
-        Body->SetMaxDepenetrationVelocity(bMinerCorpse?140.f:80.f);
-        const bool bConnectedWitchCorpse=bCorpse && bGroundCorpseFeet;
-        Body->SetPositionSolverIterationCount(bMinerCorpse?24:(bCorpse?16:8));
-        Body->SetVelocitySolverIterationCount(bMinerCorpse?12:(bConnectedWitchCorpse?8:bCorpse?4:2));
-        // Fast hands/feet can cross a thin wall or a column edge even when the
-        // pelvis remains outside. Include every simulated anatomical body.
+        Body->SetMaxAngularVelocityInRadians(10.f,false);
+        Body->SetMaxDepenetrationVelocity(80.f);
+        Body->SetPositionSolverIterationCount(8);
+        Body->SetVelocitySolverIterationCount(2);
         Body->SetUseCCD(Bone!=Container);
     }
     for (FConstraintInstance* Joint:Mesh->Constraints)
     {
         if (!Joint) continue;
-        // Keep the anatomical frames and limits authored in the Physics Asset.
-        // UE scales their anchor positions during instantiation; rewriting live
-        // frames from the imported ref pose discards that scale and pulls limbs in.
-        // Dissipate joint rotation without pulling a corpse toward a T pose.
         Joint->SetAngularDriveMode(EAngularDriveMode::TwistAndSwing);
         Joint->SetOrientationDriveTwistAndSwing(false,false);
-        const FString ChildName=Joint->ConstraintBone1.ToString().ToLower();
-        // A robe is not a reason to retain an upright torso: let gravity settle
-        // the entire dead body, instead of damping only its legs less strongly.
-        const bool bRelaxWitchCorpse=bCorpse && bGroundCorpseFeet;
-        Joint->SetAngularVelocityDriveTwistAndSwing(bGroundCorpseFeet && !bCorpse,bGroundCorpseFeet && !bCorpse);
+        Joint->SetAngularVelocityDriveTwistAndSwing(bGroundCorpseFeet,bGroundCorpseFeet);
         Joint->SetAngularVelocityDriveSLERP(false);
         Joint->SetOrientationDriveSLERP(false);
-        if (bRelaxWitchCorpse && ChildName.StartsWith(TEXT("spine")))
-        {
-            Joint->SetAngularSwing1Limit(ACM_Limited,40.f);
-            Joint->SetAngularSwing2Limit(ACM_Limited,35.f);
-            Joint->SetAngularTwistLimit(ACM_Limited,25.f);
-        }
-        else if (bRelaxWitchCorpse && ChildName.StartsWith(TEXT("upperarm")))
-        {
-            // The live casting envelope is too narrow for a relaxed dead arm.
-            // Retain joint anchors and let gravity choose the rest orientation.
-            Joint->SetAngularSwing1Limit(ACM_Limited,95.f);
-            Joint->SetAngularSwing2Limit(ACM_Limited,75.f);
-            Joint->SetAngularTwistLimit(ACM_Limited,60.f);
-        }
-        else if (bRelaxWitchCorpse && ChildName.StartsWith(TEXT("lowerarm")))
-        {
-            Joint->SetAngularSwing1Limit(ACM_Limited,105.f);
-            Joint->SetAngularSwing2Limit(ACM_Limited,12.f);
-            Joint->SetAngularTwistLimit(ACM_Limited,20.f);
-        }
-        else if (bRelaxWitchCorpse && ChildName.StartsWith(TEXT("hand")))
-        {
-            Joint->SetAngularSwing1Limit(ACM_Limited,35.f);
-            Joint->SetAngularSwing2Limit(ACM_Limited,30.f);
-            Joint->SetAngularTwistLimit(ACM_Limited,25.f);
-        }
-        else if (bMinerCorpse)
-        {
-            // Relax live combat spine/shoulder/hip envelopes on death so corpses drape completely limp
-            // onto slopes/curbs and never prop upright on stiff arms or kneeling thighs.
-            if (ChildName.StartsWith(TEXT("spine")))
-            {
-                Joint->SetAngularSwing1Limit(ACM_Limited,32.f);
-                Joint->SetAngularSwing2Limit(ACM_Limited,24.f);
-                Joint->SetAngularTwistLimit(ACM_Limited,18.f);
-            }
-            else if (ChildName == TEXT("leftarm") || ChildName == TEXT("rightarm"))
-            {
-                Joint->SetAngularSwing1Limit(ACM_Limited,85.f);
-                Joint->SetAngularSwing2Limit(ACM_Limited,65.f);
-                Joint->SetAngularTwistLimit(ACM_Limited,45.f);
-            }
-            else if (ChildName.Contains(TEXT("upleg")))
-            {
-                Joint->SetAngularSwing1Limit(ACM_Limited,68.f);
-                Joint->SetAngularSwing2Limit(ACM_Limited,34.f);
-                Joint->SetAngularTwistLimit(ACM_Limited,24.f);
-            }
-        }
         Joint->SetAngularVelocityTarget(FVector::ZeroVector);
         Joint->SetAngularDriveParams(0.f,12.f,500.f);
-        // Bounded linear-only projection keeps joints sewn together without fighting gravity
-        // or locking limb rotations into an upright/kneeling reference pose!
-        const bool bConnectedWitchCorpse=bCorpse && bGroundCorpseFeet;
-        const bool bProjectCorpse=bConnectedWitchCorpse || bMinerCorpse;
-        Joint->SetProjectionParams(bProjectCorpse,bMinerCorpse?.30f:(bConnectedWitchCorpse?.35f:0.f),
-            0.f,
-            bProjectCorpse?2.f:8.f,bProjectCorpse?180.f:30.f);
+        Joint->SetProjectionParams(false,0.f,0.f,8.f,30.f);
         Joint->SetShockPropagationParams(false,0.f);
     }
 }
@@ -616,6 +552,7 @@ void UHumanoidKnockdownComponent::StopPhysicsWithPose()
     MuscleDecay = FMonsterMuscleDecayState{};
     if (bBudgetOwned) { GetWorld()->GetSubsystem<UHumanoidRagdollBudget>()->Release(this); bBudgetOwned=false; }
     Mesh->KinematicBonesUpdateType=EKinematicBonesUpdateToPhysics::SkipSimulatingBones;
+    Mesh->bUpdateJointsFromAnimation=false;
     Mesh->bPauseAnims=false;
     PosePlayer()->HoldSnapshot(FrozenPose);
     Mesh->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
@@ -729,10 +666,15 @@ void UHumanoidKnockdownComponent::TickComponent(float Dt,ELevelTick Type,FActorC
     PhaseAge+=Dt; ProbeAge+=Dt;
     if (Phase==EHumanoidKnockdownPhase::Physics)
     {
+        if (bCorpse && MuscleDecay.bEnabled)
+        {
+            MonsterRagdollPhysics::AdvancePoweredDeathAnim(Mesh, MuscleDecay, Dt);
+        }
         MonsterRagdollPhysics::LimitHandoffSpeed(Mesh,PhysicsHandoff,Dt);
         if (bCorpse && MuscleDecay.bEnabled)
         {
-            MonsterRagdollPhysics::UpdateMuscleDecay(Mesh, MuscleDecay, Dt);
+            const bool bTorsoOnFloor = MonsterRagdollPhysics::IsTorsoGroundedForDecay(Mesh, PelvisBone, MuscleDecay, 32.f);
+            MonsterRagdollPhysics::UpdateMuscleDecay(Mesh, MuscleDecay, Dt, bTorsoOnFloor);
         }
         // The detached physical mesh stays in place while targeting follows the
         // actual pelvis every frame, even when its animation pose is not refreshed.

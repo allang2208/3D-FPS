@@ -42,6 +42,8 @@ M66 焚骸的不对称绑定、侧倒/起身地形支撑、缩放根骨和权威
 - 玩家↔怪物四层防穿模体系（`UEntityContactSubsystem` 多珠包络 + `O(1)` 索引表 + CMC `bClientUpdating` 回放隔离 + 蹲伏高度 + 冲刺包络截断 + 客户端独占 `HeadCamShield` + 1P 快收慢回镜头 + `FPawnPassthroughLease` 穿透租约）、包络感知近战攻距与全攻击双端次帧统一兜底击退：读取 [玩家↔怪物防穿模包络、镜头护盾与全攻击统一兜底击退规范](references/player-monster-contact-and-unified-knockback.md)。 为什么：盲目放大根胶囊会破坏 NavMesh 寻路，缺少包络感知攻距与穿透租约会导致宽体怪空挥、冲刺穿身和穿墙，未去重的击退叠加会破坏既有击倒/抓举/弹反手感。
 - 四足犬科 Rigify `animals.wolf` 模板（禁弧形弯折、口腔重建、去尾白片、非匀速发力与 Scheme X→`M14SoftBodyDeath` 软体交接）、+25% 1P 可读攻距、艾尔登法环三招近战与穿身弧线飞扑，以及 `AWolfMonster` 派生类 6 项避坑清单：读取 [四足犬科 Rigify 模板、法环式战斗与 AWolfMonster 子类避坑规范](references/canine-rigify-and-eldenring-combat.md)。 为什么：长骨弧形权重、近距贴脸出招和 `MonsterCoreStats` 父类提前匹配会造成橡胶关节、穿模进镜、客机变招失同步与面板数值被旧狼覆盖。
 
+- Powered Ragdoll V3 五层防沉地体系（衰减 SLERP 肌张力、阻断客机 220 ms `OnRep_Motion` 剥离碰撞、`TraceBlockingFloor` 过滤全局 `QueryOnly` 体积、花坛隐形实体底板与 `EnforceFloorAntiTunnelGuard`）、中轴裂颅与 60 Hz 恒定拓扑 `DNW2` 流体招式（`frozen_A_eq_B=0` + `CustomSampleRateHz=60`）、以及非 `APawn` 可攻击界碑与四象限单位分解 3D 体积雾：读取 [Powered Ragdoll V3 防沉地体系、60 Hz DNW2 流体招式与四象限 3D 体积雾规范](references/powered-ragdoll-v3-and-stelecantor-patterns.md)。 为什么：普通单射线会被地牢全局后处理体拦截、20 Hz 离散水体易显卡顿固体感，且缺脏缓存与专服休眠的多柱体积雾会白耗渲染线程与服务端 Tick。
+
 ## 玩家装备驱动的人形敌人
 
 未知的随机装备、等级伤害、移动战术、弓／双刀切换及共享动作时序，读取 [未知人形战斗合同](references/unknown-player-derived-combat.md)。 为什么：「未知人形战斗合同」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。

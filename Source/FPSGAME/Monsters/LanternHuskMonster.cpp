@@ -1158,11 +1158,13 @@ void ALanternHuskMonster::Tick(float DeltaSeconds)
 			}
 			else if (bDeathRagdollActive && GetMesh()->IsSimulatingPhysics())
 			{
-				// Miner-Standard Scheme C V2: speed limiter + decaying SLERP muscle tone (0.00ms once frozen!)
+				// Powered Ragdoll V3: live death-clip motor tracking + staged decay + ground impact cut (0.00ms once frozen!)
+				MonsterRagdollPhysics::AdvancePoweredDeathAnim(GetMesh(), DeathMuscleDecay, DeltaSeconds);
 				MonsterRagdollPhysics::LimitHandoffSpeed(GetMesh(), DeathRagdollHandoff, DeltaSeconds);
 				if (DeathMuscleDecay.bEnabled)
 				{
-					MonsterRagdollPhysics::UpdateMuscleDecay(GetMesh(), DeathMuscleDecay, DeltaSeconds);
+					const bool bTorsoOnFloor = MonsterRagdollPhysics::IsTorsoGroundedForDecay(GetMesh(), TEXT("pelvis"), DeathMuscleDecay, 34.f);
+					MonsterRagdollPhysics::UpdateMuscleDecay(GetMesh(), DeathMuscleDecay, DeltaSeconds, bTorsoOnFloor);
 				}
 			}
 		}
@@ -1683,33 +1685,17 @@ void ALanternHuskMonster::StartDeathRagdoll()
 		EAllowKinematicDeferral::DisallowDeferral);
 	MonsterRagdollPhysics::AlignContainerRoot(BodyMesh, TEXT("pelvis"));
 
-	if (MonsterRagdollPhysics::IsMuscleDecayEnabled())
+	const FMonsterRagdollTuningProfile Profile = MonsterRagdollPhysics::MakeHumanoidCorpseProfile(RagdollTotalMassKg, false);
+	DeathMuscleDecay = FMonsterMuscleDecayState{};
+	DeathMuscleDecay.HitZone = HitZone;
+	MonsterRagdollPhysics::ApplyCorpsePhysicsTuning(BodyMesh, TEXT("pelvis"), Profile, DeathMuscleDecay);
+	if (DeathMuscleDecay.bEnabled)
 	{
-		// Preserve our tight Miner-standard PA_LanternHusk one-way hinge limits while activating
-		// Scheme C V2 acceleration-mode decaying SLERP muscle tone + ClampExact + bidirectional projection!
-		const FMonsterRagdollTuningProfile Profile = MonsterRagdollPhysics::MakeHumanoidCorpseProfile(RagdollTotalMassKg, false);
-		MonsterRagdollPhysics::ApplyCorpsePhysicsTuning(BodyMesh, TEXT("pelvis"), Profile, DeathMuscleDecay);
 		MonsterRagdollPhysics::CaptureHandoffDriveTargets(BodyMesh, DeathMuscleDecay);
-	}
-	else
-	{
-		DeathMuscleDecay = FMonsterMuscleDecayState{};
-		MonsterRagdollPhysics::RelaxJointDrives(BodyMesh);
-		for (FBodyInstance* Body : BodyMesh->Bodies)
-		{
-			if (!Body || !Body->BodySetup.IsValid()) continue;
-			const FString Name = Body->BodySetup->BoneName.ToString().ToLower();
-			const bool bTorso = (Name == TEXT("pelvis")) || Name.Contains(TEXT("spine"));
-			Body->LinearDamping = 0.25f;
-			Body->AngularDamping = bTorso ? 1.05f : 0.80f;
-			Body->UpdateDampingProperties();
-			Body->SetMaxDepenetrationVelocity(120.f);
-		}
 	}
 
 	BodyMesh->SetEnableGravity(true);
-	BodyMesh->bPauseAnims = true;
-	BodyMesh->bUpdateJointsFromAnimation = false;
+	MonsterRagdollPhysics::EnablePoweredRagdollDrive(BodyMesh, DeathMuscleDecay);
 	BodyMesh->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipAllBones;
 	BodyMesh->SetAllBodiesSimulatePhysics(true);
 	BodyMesh->SetSimulatePhysics(true);
@@ -1777,6 +1763,7 @@ void ALanternHuskMonster::FreezeDeathRagdoll()
 	DeathMuscleDecay = FMonsterMuscleDecayState{};
 	bDeathCorpseFrozen = true;
 
+	BodyMesh->bUpdateJointsFromAnimation = false;
 	if (FrozenPose.bIsValid)
 	{
 		BodyMesh->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipSimulatingBones;

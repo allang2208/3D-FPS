@@ -12,7 +12,8 @@
 void AFPSGAMECharacter::NotifyConfirmedWeaponHit(AActor* Target, float AppliedDamage,const FWeaponDamageResult* DamageResult,bool bFirearmHit,bool bForwardToOwner)
 {
     const auto* Resonator = Cast<ALoadbearerResonator>(Target);
-    if (Target == this || (!Cast<APawn>(Target) && !Resonator) || AppliedDamage <= 0.f || !GetWorld()) return;
+    const bool bCombatActor = IsValid(Target) && Target->FindComponentByClass<UMonsterCombatComponent>() != nullptr;
+    if (Target == this || (!Cast<APawn>(Target) && !Resonator && !bCombatActor) || AppliedDamage <= 0.f || !GetWorld()) return;
     const float MagicApplied=DamageResult?DamageResult->Applied.MagicPortion(AppliedDamage):0.f;
     if(Cast<APawn>(Target))
         if(auto* Rune=FindComponentByClass<UJingangRuneComponent>())Rune->ConfirmAttack(Target,AppliedDamage);

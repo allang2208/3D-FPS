@@ -65,8 +65,58 @@ bool UM14SoftBodyDeathComponent::Start(USkeletalMeshComponent* LivingMesh,UM14So
     EdgeLambda.Init(0.f,Lengths.Num());VolumeLambda.Init(0.f,Volumes.Num());BarrierLambda.Init(0.f,Volumes.Num());
     for(const auto& H:Data->Hardware)
         HardwareRotation.Add(Pose[H.SourceBone].GetRotation()*Data->SourceRefFrames[H.SourceBone].GetRotation().Inverse()*MeshToWorld.GetRotation().Inverse());
-    for(int32 I=0;I<Count;++I)RefreshContact(I);
+    // Compute a ceiling-safe trace height inside the room so nodes starting below a hollow
+    // bTraceComplex floor mesh or single-sided Landscape heightfield still resolve true floor
+    // support without ever crossing an overhead ceiling (preserving hanging corpses).
+    {
+        FCollisionQueryParams SeedParams(SCENE_QUERY_STAT(M14SoftDeathSeed),true,GetOwner());
+        FCollisionObjectQueryParams SeedObjects;
+        SeedObjects.AddObjectTypesToQuery(ECC_WorldStatic);
+        SeedObjects.AddObjectTypesToQuery(ECC_WorldDynamic);
+        const FBoxSphereBounds LiveBounds=LivingMesh->Bounds;
+        const FVector RoomSeed(LiveBounds.Origin.X,LiveBounds.Origin.Y,
+            FMath::Max(Origin.Z+30.,LiveBounds.Origin.Z+FMath::Min(35.,LiveBounds.BoxExtent.Z*0.45)));
+        FHitResult CeilHit;
+        bHasCeiling=false;
+        CeilingZ=0.;
+        SafeTraceTopZ=RoomSeed.Z+55.;
+        if(GetWorld()->LineTraceSingleByObjectType(CeilHit,RoomSeed,RoomSeed+FVector(0,0,120.),SeedObjects,SeedParams)
+            &&!CeilHit.bStartPenetrating&&CeilHit.ImpactNormal.Z<-.15)
+        {
+            bHasCeiling=true;
+            CeilingZ=CeilHit.ImpactPoint.Z;
+            SafeTraceTopZ=FMath::Max(RoomSeed.Z,FMath::Min(SafeTraceTopZ,CeilingZ-6.));
+        }
+        FHitResult FloorHit;
+        bHasReferenceFloor=false;
+        ReferenceFloorZ=Origin.Z;
+        if(GetWorld()->LineTraceSingleByObjectType(FloorHit,FVector(RoomSeed.X,RoomSeed.Y,SafeTraceTopZ),
+            FVector(RoomSeed.X,RoomSeed.Y,SafeTraceTopZ-650.),SeedObjects,SeedParams)
+            &&!FloorHit.bStartPenetrating&&FloorHit.ImpactNormal.Z>.15)
+        {
+            bHasReferenceFloor=true;
+            ReferenceFloorZ=FloorHit.ImpactPoint.Z;
+        }
+    }
+    for(int32 I=0;I<Count;++I)RefreshContact(I,true);
+    // Rigid zero-strain lift if handoff pose started penetrating the floor (e.g. flank-fall lead-in
+    // or sloped terrain), eliminating initial tetrahedron squashing & elastic rebound jitter!
+    {
+        double MaxSink=0.;
+        for(int32 I=0;I<Count;++I)
+        {
+            if(GroundNormal[I].IsNearlyZero())continue;
+            const double D=(Positions[I]-GroundPoint[I]).Dot(GroundNormal[I]);
+            if(D<.016)MaxSink=FMath::Max(MaxSink,(.016-D)/FMath::Max(.5,GroundNormal[I].Z));
+        }
+        if(MaxSink>.001&&MaxSink<=.24)
+        {
+            for(int32 I=0;I<Count;++I)Positions[I].Z+=MaxSink;
+            Initial=Positions;Previous=Positions;TracePosition=Positions;
+        }
+    }
     ProjectContacts();ProjectHardware();
+    Previous=Positions;TracePosition=Positions;
     if(GetWorld()->GetNetMode()!=NM_DedicatedServer)
     {
         Display=NewObject<UMonsterCorpsePoseableMeshComponent>(GetOwner(),TEXT("M14SoftCorpseDisplay"));
@@ -98,18 +148,55 @@ bool UM14SoftBodyDeathComponent::Start(USkeletalMeshComponent* LivingMesh,UM14So
     return true;
 }
 
-void UM14SoftBodyDeathComponent::RefreshContact(int32 I)
+void UM14SoftBodyDeathComponent::RefreshContact(int32 I,bool bInitialRecovery)
 {
     FCollisionQueryParams Params(SCENE_QUERY_STAT(M14SoftDeathContact),true,GetOwner());
     FCollisionObjectQueryParams Objects;Objects.AddObjectTypesToQuery(ECC_WorldStatic);Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
     const FVector World=ToWorld(Positions[I]);FHitResult Hit;
-    // Begin at the node, not above it: a hanging corpse's old +35 cm start
-    // can cross a thin ceiling and mistake its upper face for floor support.
-    // Initial overlap recovery belongs to the sphere sweep below.
-    if(GetWorld()->LineTraceSingleByObjectType(Hit,World,World-FVector(0,0,650),Objects,Params)
-        &&!Hit.bStartPenetrating&&Hit.ImpactNormal.Z>.15&&Hit.ImpactPoint.Z<=World.Z)
-    {GroundPoint[I]=ToSimulation(Hit.ImpactPoint);GroundNormal[I]=Hit.ImpactNormal;}
-    else GroundNormal[I]=FVector::ZeroVector;
+    const bool bHadGround=!GroundNormal[I].IsNearlyZero();
+    const double PrevGroundZ=bHadGround?ToWorld(GroundPoint[I]).Z:ReferenceFloorZ;
+
+    auto TraceFloorDown=[&](double StartZ,bool bAllowAboveNode)->bool
+    {
+        FHitResult DownHit;
+        const FVector Start(World.X,World.Y,StartZ);
+        if(GetWorld()->LineTraceSingleByObjectType(DownHit,Start,FVector(World.X,World.Y,FMath::Min(World.Z,StartZ)-650.),Objects,Params)
+            &&!DownHit.bStartPenetrating&&DownHit.ImpactNormal.Z>.15
+            &&(bAllowAboveNode||DownHit.ImpactPoint.Z<=World.Z+0.5))
+        {
+            GroundPoint[I]=ToSimulation(DownHit.ImpactPoint);
+            GroundNormal[I]=DownHit.ImpactNormal;
+            return true;
+        }
+        return false;
+    };
+
+    bool bFoundGround=false;
+    if(bInitialRecovery)
+    {
+        // Initial seeding starts from ceiling-safe room height so nodes below a single-sided
+        // Landscape or hollow bTraceComplex floor shell always find true top-face floor support.
+        const double SeedZ=bHasCeiling
+            ?FMath::Min(CeilingZ-4.,FMath::Max(World.Z,SafeTraceTopZ))
+            :FMath::Max(World.Z+8.,SafeTraceTopZ);
+        bFoundGround=TraceFloorDown(SeedZ,true);
+    }
+    else
+    {
+        // Ordinary step begins at the node so hanging corpses never snap to a ceiling above.
+        bFoundGround=TraceFloorDown(World.Z,false);
+        if(!bFoundGround&&(bHadGround||(bHasReferenceFloor&&World.Z<ReferenceFloorZ+35.)))
+        {
+            // Node slipped beneath a single-sided Landscape / thin floor triangle: recover top face
+            // strictly below SafeTraceTopZ without crossing any overhead ceiling!
+            const double RecZ=FMath::Min(SafeTraceTopZ,FMath::Max(World.Z+22.,PrevGroundZ+28.));
+            if(RecZ>World.Z+1.)
+            {
+                bFoundGround=TraceFloorDown(RecZ,true);
+            }
+        }
+    }
+    if(!bFoundGround)GroundNormal[I]=FVector::ZeroVector;
     WallNormal[I]=FVector::ZeroVector;
     if(GetWorld()->SweepSingleByObjectType(Hit,ToWorld(TracePosition[I]),World,FQuat::Identity,Objects,FCollisionShape::MakeSphere(1.5f),Params))
     {
@@ -118,7 +205,8 @@ void UM14SoftBodyDeathComponent::RefreshContact(int32 I)
         const FVector Point=Hit.bStartPenetrating?
             ToWorld(TracePosition[I])+Hit.Normal*(Hit.PenetrationDepth-1.5):Hit.ImpactPoint;
         if(Hit.Normal.Z>=.5){GroundPoint[I]=ToSimulation(Point);GroundNormal[I]=Hit.Normal;}
-        else {WallPoint[I]=ToSimulation(Point);WallNormal[I]=Hit.Normal;}
+        // Never treat a floor-slab underside (Normal.Z <= -0.35) as a wall that shoves nodes underground!
+        else if(Hit.Normal.Z>-.35){WallPoint[I]=ToSimulation(Point);WallNormal[I]=Hit.Normal;}
     }
     TracePosition[I]=Positions[I];
 }
@@ -266,7 +354,13 @@ void UM14SoftBodyDeathComponent::Substep(float Dt)
             const FVector Tangent=Velocities[I]-NormalSpeed*GroundNormal[I];
             // Zero restitution: depenetration cannot become a new upward kick.
             const double AllowedOutward=FMath::Max(0.,PredictedVelocities[I].Dot(GroundNormal[I]));
-            Velocities[I]=GroundNormal[I]*FMath::Clamp(NormalSpeed,0.,AllowedOutward)+Tangent*FMath::Exp(-18.f*Dt);
+            const float ExtraSettle=Elapsed>1.4f?FMath::Clamp((Elapsed-1.4f)*7.f,0.f,18.f):0.f;
+            Velocities[I]=GroundNormal[I]*FMath::Clamp(NormalSpeed,0.,AllowedOutward)+Tangent*FMath::Exp(-(18.f+ExtraSettle)*Dt);
+            if(ExtraSettle>0.f)
+            {
+                Velocities[I]*=FMath::Exp(-ExtraSettle*0.5f*Dt);
+                if(Elapsed>2.0f&&Velocities[I].SquaredLength()<.0009)Velocities[I]*=.25;
+            }
         }
         if(!WallNormal[I].IsNearlyZero()&&(Positions[I]-WallPoint[I]).Dot(WallNormal[I])<.025)
         {
@@ -360,8 +454,9 @@ bool UM14SoftBodyDeathComponent::Advance(float Dt)
         if(!bBudget)return false; // Keep the captured pose; never fall back to the broken morph collapse.
     }
     // Ground support is cached for every point. Refresh a bounded moving subset
-    // and sweep its path for walls; no full-resolution collision or vertex readback.
-    for(int32 J=0;J<FMath::Min(64,Positions.Num());++J)
+    // and sweep its path for walls; refresh faster during active impact collapse.
+    const int32 Batch=Elapsed<1.5f?128:64;
+    for(int32 J=0;J<FMath::Min(Batch,Positions.Num());++J)
     {RefreshContact(ContactCursor);ContactCursor=(ContactCursor+1)%Positions.Num();}
     Accumulator=FMath::Min(Accumulator+Dt,.05f);
     constexpr float Step=1.f/120.f;
@@ -370,9 +465,12 @@ bool UM14SoftBodyDeathComponent::Advance(float Dt)
     if(Advanced)UpdateMesh();
     double Energy=0.;int32 Contacts=0;
     for(int32 I=0;I<Velocities.Num();++I){Energy+=Velocities[I].SquaredLength();Contacts+=Grounded[I]?1:0;}
-    const bool Quiet=Elapsed>2.f&&Contacts>FMath::Max(6,Data->SoftNodeCount/12)&&Energy/Velocities.Num()<.0016;
+    const bool Quiet=Elapsed>1.6f&&Contacts>FMath::Max(6,Data->SoftNodeCount/12)&&Energy/Velocities.Num()<.0025;
     QuietSeconds=Quiet?QuietSeconds+Dt:0.f;
-    if(QuietSeconds>.7f || (!Data->bRequireGroundedSleep && Elapsed>10.f))
+    const bool HardTimeout=Data->bRequireGroundedSleep
+        ?((Contacts>0&&Elapsed>5.0f)||Elapsed>9.0f)
+        :(Elapsed>10.f);
+    if(QuietSeconds>.55f || HardTimeout)
     {bSettled=true;ReleaseBudget();if(Display)Display->BeginFrozenShadowCaching();}
     return bSettled;
 }

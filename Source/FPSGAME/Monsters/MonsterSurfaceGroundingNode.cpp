@@ -1,5 +1,6 @@
 #include "MonsterSurfaceGroundingNode.h"
 #include "ChainWatcherMonster.h"
+#include "FatZombie.h"
 #include "HeQueMonster.h"
 #include "MinerZombie.h"
 #include "MonsterGroundSupport.h"
@@ -29,7 +30,7 @@ void FMonsterSurfaceGroundingNode::Configure(const ACharacter* Owner)
     else if (Owner->IsA<AVortexCofferM25>()) Rig=ERig::Tendrils;
     else if (Owner->IsA<ASpiralPillarM14>()) Rig=ERig::RootFan;
     else if (Owner->IsA<AHeQueMonster>() || Owner->IsA<AM66IncineratorMonster>() || Owner->IsA<ABlindSupplicantMonster>() || Owner->IsA<AMantisM27Monster>() ||
-        Owner->IsA<AChainWatcherMonster>() || Owner->IsA<AMinerZombie>() ||
+        Owner->IsA<AChainWatcherMonster>() || Owner->IsA<AMinerZombie>() || Owner->IsA<AFatZombie>() ||
         Owner->ActorHasTag(TEXT("FacelessReceptionist")) || Owner->ActorHasTag(TEXT("FacelessSecurity")) ||
         Owner->ActorHasTag(TEXT("FacelessResearcher")) || Owner->ActorHasTag(TEXT("CargoPorter")) ||
         Owner->ActorHasTag(TEXT("CargoTechnician"))) Rig=ERig::Biped;
@@ -64,7 +65,7 @@ void FMonsterSurfaceGroundingNode::Configure(const ACharacter* Owner)
                 L.Upper.BoneName=Names[I][0];L.Lower.BoneName=Names[I][1];L.Foot.BoneName=Names[I][2];
                 continue;
             }
-            if(Owner->IsA<AMinerZombie>())
+            if(Owner->IsA<AMinerZombie>() || Owner->IsA<AFatZombie>())
             {
                 static const TCHAR* Names[2][3]={{TEXT("LeftUpLeg"),TEXT("LeftLeg"),TEXT("LeftFoot")},
                     {TEXT("RightUpLeg"),TEXT("RightLeg"),TEXT("RightFoot")}};
@@ -131,9 +132,12 @@ void FMonsterSurfaceGroundingNode::CacheReference(const ACharacter* Owner)
     const float Scale=FMath::Max(.01f,float(Mesh->GetComponentScale().GetAbsMax()));
     ForwardCS=Mesh->GetComponentTransform().InverseTransformVectorNoScale(Owner->GetActorForwardVector()).GetSafeNormal();
     const float Floor=Asset->GetBounds().Origin.Z-Asset->GetBounds().BoxExtent.Z;
+    const bool bChainWatcher=Owner->IsA<AChainWatcherMonster>();
+    SoleClearance=bChainWatcher?0.f:0.5f;
     PivotCS=FVector::ZeroVector;
-    for (auto& L:Limbs)
+    for (int32 LimbIdx=0; LimbIdx<Limbs.Num(); ++LimbIdx)
     {
+        auto& L=Limbs[LimbIdx];
         const int32 U=Ref.FindBoneIndex(L.Upper.BoneName), K=Ref.FindBoneIndex(L.Lower.BoneName);
         L.EndMeshIndex=Ref.FindBoneIndex(L.VirtualEnd?L.Lower.BoneName:L.Foot.BoneName);
         if (U==INDEX_NONE || K==INDEX_NONE || L.EndMeshIndex==INDEX_NONE) return;
@@ -151,11 +155,26 @@ void FMonsterSurfaceGroundingNode::CacheReference(const ACharacter* Owner)
         L.ReferencePole=(Knee-Axis*FVector::DotProduct(Knee,Axis)).GetSafeNormal();
         const float Length=FVector::Distance(Bind[U].GetLocation(),Bind[K].GetLocation())+FVector::Distance(Bind[K].GetLocation(),End);
         const float HalfSole=Rig==ERig::Tripod?6.f/Scale:Rig==ERig::Biped?FMath::Min(Length*.08f,10.f/Scale):Rig==ERig::RootFan?4.f/Scale:0.f;
-        for (int32 J=0; J<2; ++J)
+        if (bChainWatcher && Rig==ERig::Biped)
         {
-            FVector P=End+ForwardCS*(J==0?-HalfSole:HalfSole);
-            P.Z=Floor;
-            L.Sole[J]=EndFrame.InverseTransformPosition(P);
+            // Exact SK_ChainWatcher / SK_EyelessWatcher bare-foot sculpted heel & ball-pad sole points in RefPose CS
+            // (avoids phantom -0.8 cm heel probe beneath right foot that previously lifted foot_r ~2 cm during AttackEyeBeam).
+            const bool bRight=(LimbIdx==1);
+            FVector PHeel=End+ForwardCS*((bRight?-4.80f:-5.87f)/Scale);
+            PHeel.Z=bRight?0.46f:0.47f;
+            FVector PBall=End+ForwardCS*(20.0f/Scale);
+            PBall.Z=bRight?0.15f:-0.02f;
+            L.Sole[0]=EndFrame.InverseTransformPosition(PHeel);
+            L.Sole[1]=EndFrame.InverseTransformPosition(PBall);
+        }
+        else
+        {
+            for (int32 J=0; J<2; ++J)
+            {
+                FVector P=End+ForwardCS*(J==0?-HalfSole:HalfSole);
+                P.Z=Floor;
+                L.Sole[J]=EndFrame.InverseTransformPosition(P);
+            }
         }
         PivotCS+=FVector(End.X,End.Y,Floor)/Limbs.Num();
         L.Valid=false; L.Correction=0.f; L.SmoothNormal=FVector::UpVector;
@@ -169,7 +188,7 @@ void FMonsterSurfaceGroundingNode::Prepare(const ACharacter* Owner, float DeltaS
     Alpha=1.f;
     Enabled=false;
     if (!Owner) return;
-    if (Owner->IsA<AChainWatcherMonster>() && Owner->GetNetMode() == NM_DedicatedServer) return;
+    if ((Owner->IsA<AFatZombie>() || Owner->IsA<AChainWatcherMonster>()) && Owner->GetNetMode() == NM_DedicatedServer) return;
     Configure(Owner);
     if (Rig==ERig::None) return;
     const auto* Mesh=Owner->GetMesh();
@@ -307,7 +326,7 @@ void FMonsterSurfaceGroundingNode::EvaluateSkeletalControl_AnyThread(FComponentS
         }
         // Preserve the authored swing, root sweep and M07's deliberate spell hover.
         G.Lift=FMath::Max(0.f,float(Bottom-BaseZ));
-        const float Target=L.Valid?float((.5-Gap)/Normal.Z)+G.Lift:0.f;
+        const float Target=L.Valid?float((SoleClearance-Gap)/Normal.Z)+G.Lift:0.f;
         if (NewFrame) L.Correction=ResetPose?Target:FMath::FInterpConstantTo(L.Correction,Target,Dt,200.f);
         Goal.Z+=L.Correction;
         G.Position=Frame.InverseTransformPosition(Goal);

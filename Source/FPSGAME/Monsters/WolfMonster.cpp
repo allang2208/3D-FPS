@@ -50,6 +50,7 @@ AWolfMonster::AWolfMonster(const FObjectInitializer& ObjectInitializer)
     WoundAppearance = CreateDefaultSubobject<UZombieDogAppearanceComponent>(TEXT("WoundAppearance"));
     CorpseRagdoll = CreateDefaultSubobject<UMonsterCorpseRagdollComponent>(TEXT("CorpseRagdoll"));
     CorpseRagdoll->Rig = EMonsterCorpseRig::Canine;
+    CorpseRagdoll->bAllowClientPresentation = true;
     Combat->StaggerDuration = .45f;
     DeathAnimationFraction = MonsterCombatTuning::DeathAnimationFraction;
     GetCapsuleComponent()->InitCapsuleSize(34.f, 60.f);
@@ -217,12 +218,14 @@ bool AWolfMonster::StartAttack(APawn* Victim)
     }
     else if (AttackWall || (bUsePredictiveHunting ? CanBiteFrom(Victim, GetActorLocation(), BiteTriggerRange) : Distance <= BiteTriggerRange))
     {
+        if (BiteWindup > SMALL_NUMBER || !bUsePredictiveHunting) FaceAttackDirection(AttackDirection);
         bHasAlerted = true; BiteCooldownLeft = BiteCooldown;
         OnPrepareMeleeAttack(Victim, Distance);
         EnterState(EWolfState::Bite);
     }
     else
     {
+        if (PounceWindup > SMALL_NUMBER || !bUsePredictiveHunting) FaceAttackDirection(AttackDirection);
         bHasAlerted = true; PounceCooldownLeft = PounceCooldown;
         PounceOrigin = GetActorLocation();
         PounceHeightDelta = 0.f;
@@ -270,37 +273,48 @@ void AWolfMonster::EnterState(EWolfState NewState)
         OnDeathPresentationStarted();
     }
     if (Dead() && UsesCustomSchemeCDeath()) return;
-    // A replicated handoff may arrive before the client's last lead-in frame.
-    // Capture the same authored pose before hiding the live mesh.
-    if (State == EWolfState::Ragdoll && SoftDeathLeadSeconds > 0.f && !CorpseRagdoll->HasSoftDeath())
-        SampleAction(TEXT("Death"), SoftDeathLeadSeconds);
-    if ((State == EWolfState::Ragdoll || (State == EWolfState::Dying && SoftDeathLeadSeconds <= 0.f))
-        && CorpseRagdoll->TryStartSoftDeath(GetMesh())) return;
-    // Wildlife can fall back to the authored physics asset when no soft-body
-    // binding is present. Remote corpses must also complete that presentation.
-    if (!HasAuthority() && bWildlifeWolf && State == EWolfState::Ragdoll)
+    // Remote clients play the exact same Powered Ragdoll V3 (or boneless soft-body for InfectedDog/BellowSac)
+    // when State transitions to Ragdoll!
+    if (!HasAuthority() && State == EWolfState::Ragdoll)
     {
         if (!CorpseRagdoll->WasAttempted() && !CorpseRagdoll->IsFrozen())
         {
-            SampleAction(TEXT("Death"), ClipLength(TEXT("Death")) * (bUseRagdoll ? DeathAnimationFraction : 1.f));
-            if (!bUseRagdoll || !CorpseRagdoll->Start(GetMesh())) CorpseRagdoll->FreezeAnimatedPose(GetMesh());
+            const bool bSoft = CorpseRagdoll->ShouldUseSoftBodyDeath(GetMesh());
+            const float LeadAt = bSoft
+                ? (SoftDeathLeadSeconds > 0.f ? SoftDeathLeadSeconds : ClipLength(TEXT("Death")) * DeathAnimationFraction)
+                : FMath::Min(0.12f, ClipLength(TEXT("Death")) * (bUseRagdoll ? DeathAnimationFraction : 1.f));
+            SampleAction(TEXT("Death"), LeadAt);
+            if (!bUseRagdoll || !CorpseRagdoll->Start(GetMesh(), IncomingHitDirection.GetSafeNormal2D() * 115.f))
+                CorpseRagdoll->FreezeAnimatedPose(GetMesh());
         }
         return;
     }
+    if (State == EWolfState::Dying && SoftDeathLeadSeconds <= 0.f && CorpseRagdoll->TryStartSoftDeath(GetMesh())) return;
     const bool Moving = State == EWolfState::Chase || State == EWolfState::Returning || State == EWolfState::Flee;
+    const bool bSmoothStop = ShouldBrakeSmoothlyToIdle() && (State == EWolfState::Idle || State == EWolfState::Recovery);
     GetCharacterMovement()->bOrientRotationToMovement = Moving;
     GetCharacterMovement()->MaxWalkSpeed = State == EWolfState::Returning ? WalkSpeed : ChaseSpeed;
-    if (!Moving) GetCharacterMovement()->StopMovementImmediately();
+    if (!Moving && !bSmoothStop) GetCharacterMovement()->StopMovementImmediately();
     if (auto* Anim = Animation())
     {
         if (State == EWolfState::Bite || State == EWolfState::Pounce)
         {
             bAttackConsumed = false; bAttackAnimationStarted = false;
-            Anim->PlayTemplateAction(TEXT("IdleAlert"), false);
+            const float Windup = State == EWolfState::Pounce ? PounceWindup : BiteWindup;
+            if (Windup <= SMALL_NUMBER)
+            {
+                bAttackAnimationStarted = true;
+                const FName Action = State == EWolfState::Pounce ? TEXT("AttackPounce") : ResolveMeleeActionName();
+                Anim->PlayTemplateAction(Action, true);
+            }
+            else
+            {
+                Anim->PlayTemplateAction(TEXT("IdleAlert"), false);
+            }
         }
         else if (State == EWolfState::Howl) Anim->PlayTemplateAction(TEXT("Howl"), true);
         else if (State == EWolfState::Dying) Anim->PlayTemplateAction(TEXT("Death"), true);
-        else if (State != EWolfState::Stagger && State != EWolfState::Ragdoll) Anim->ResumeLocomotion(.15f);
+        else if (State != EWolfState::Stagger && State != EWolfState::Ragdoll) Anim->ResumeLocomotion(ShouldBrakeSmoothlyToIdle() ? .22f : .18f);
     }
 }
 void AWolfMonster::SetLocomotion(bool bMoving, bool bReturning)
@@ -320,7 +334,7 @@ void AWolfMonster::SampleAction(FName Action, float SourceSeconds)
     {
         if (Anim->ActiveAction != Action) Anim->PlayTemplateAction(Action, true);
         Anim->SetActionTime(SourceSeconds);
-        if (SourceSeconds >= Anim->ActiveDefinition.BlendSeconds) Anim->FinishPoseTransition();
+        Anim->SyncPoseTransition(SourceSeconds);
         // Evaluate the source contact pose before querying its mouth position.
         GetMesh()->TickAnimation(0.f, false);
         GetMesh()->RefreshBoneTransforms();
@@ -397,9 +411,18 @@ void AWolfMonster::AdvancePounce(float SourceSeconds)
     float Time = FMath::Max(LastPounceSourceTime, PounceTravelStart);
     while (Time < End - SMALL_NUMBER)
     {
+        const float PrevStep = Time;
         Time = FMath::Min(End, Time + 1.f / 60.f);
         const float Alpha = (Time - PounceTravelStart) / (PounceTravelEnd - PounceTravelStart);
-        const FVector EndPoint = PounceOrigin + AttackDirection * PounceDistance + FVector(0, 0, PounceHeightDelta);
+        FVector EndPoint = PounceOrigin + AttackDirection * PounceDistance + FVector(0, 0, PounceHeightDelta);
+        const FVector DirBefore = AttackDirection;
+        AdjustPounceAirSteering(PounceOrigin, Alpha, Time - PrevStep, AttackDirection, EndPoint);
+        if (!AttackDirection.Equals(DirBefore, 1e-4f))
+        {
+            PounceDistance = FVector::Dist2D(PounceOrigin, EndPoint);
+            PounceHeightDelta = EndPoint.Z - PounceOrigin.Z;
+            FaceAttackDirection(AttackDirection);
+        }
         const FVector Desired = PouncePathPoint(PounceOrigin, EndPoint, Alpha);
         FHitResult Hit;
         Move->SafeMoveUpdatedComponent(Desired - GetActorLocation(), GetActorQuat(), true, Hit);
@@ -436,7 +459,11 @@ void AWolfMonster::AdvanceAttack(float PreviousSeconds)
         bAttackAnimationStarted = true;
         if (auto* Anim = Animation()) Anim->PlayTemplateAction(Action, true);
     }
-    FaceAttackDirection(AttackDirection);
+    if (State == EWolfState::Pounce && ActivePounceFlightSeconds <= 0.f && !bPounceBlocked && ElapsedBefore < PounceTravelStart)
+    {
+        AdvancePounceWindup(ElapsedBefore, FMath::Min(ElapsedNow, PounceTravelStart));
+        if (State != AttackState) return;
+    }
     // Lock duration against the actual takeoff plan before mapping this frame.
     // Movement, contact sampling and animation still consume one source clock.
     if (State == EWolfState::Pounce && ActivePounceFlightSeconds <= 0.f &&
@@ -454,11 +481,26 @@ void AWolfMonster::AdvanceAttack(float PreviousSeconds)
         return PounceTravelEnd + Flight - ActivePounceFlightSeconds;
     };
     const float Now = SourceTime(ElapsedNow), Before = SourceTime(ElapsedBefore);
-    // Support authentic multi-hit melee combos (e.g. Elden Ring two-beat carving bite): reset contact & slightly re-aim between strikes!
+    const float CommitLockTime = State == EWolfState::Pounce ? PounceTravelStart
+        : (AnimationSet && AnimationSet->FindAction(Action) ? AnimationSet->FindAction(Action)->ContactStartSeconds : 0.f);
+    const bool bSmoothReAim = ShouldAllowComboReAimTracking(Now);
+    if (bSmoothReAim && Target.IsValid())
+    {
+        const FVector ToLive = (MonsterTargeting::ContactBody(Target.Get())->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
+        if (!ToLive.IsNearlyZero())
+        {
+            FaceAttackDirection(ToLive, FMath::Max(0.f, ElapsedNow - ElapsedBefore));
+            AttackDirection = GetActorForwardVector().GetSafeNormal2D();
+        }
+    }
+    else if (Windup > SMALL_NUMBER || !bUsePredictiveHunting || ElapsedNow >= CommitLockTime)
+    {
+        FaceAttackDirection(AttackDirection);
+    }
     if (State == EWolfState::Bite && ShouldResetComboContact(Before, Now))
     {
         bAttackConsumed = false;
-        if (Target.IsValid())
+        if (!bSmoothReAim && Target.IsValid())
         {
             const FVector ToLive = (MonsterTargeting::ContactBody(Target.Get())->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
             if (!ToLive.IsNearlyZero())
@@ -496,7 +538,14 @@ void AWolfMonster::AdvanceAttack(float PreviousSeconds)
             if (bAttackConsumed || Start == End) break;
         }
     }
-    if (State == EWolfState::Pounce) AdvancePounce(Now);
+    if (State == EWolfState::Pounce)
+    {
+        AdvancePounce(Now);
+        if (State == AttackState && !bPounceMovement && Now > PounceTravelEnd)
+        {
+            AdvancePounceLandingSkid(FMath::Max(Before, PounceTravelEnd), Now);
+        }
+    }
     else if (State == EWolfState::Bite) AdvanceMeleeLunge(Before, Now);
     if (State != AttackState) return;
     SampleAction(Action, FMath::Min(Now, ClipLength(Action)));
@@ -563,8 +612,10 @@ void AWolfMonster::Tick(float DeltaSeconds)
     {
         if (UsesCustomSchemeCDeath()) return;
         const float End = ClipLength(TEXT("Death"));
-        const float Handoff = SoftDeathLeadSeconds > 0.f ? SoftDeathLeadSeconds
-            : End * FMath::Clamp(DeathAnimationFraction, 0.f, 1.f);
+        const bool bSoft = CorpseRagdoll->ShouldUseSoftBodyDeath(GetMesh());
+        const float Handoff = bSoft
+            ? (SoftDeathLeadSeconds > 0.f ? SoftDeathLeadSeconds : End * FMath::Clamp(DeathAnimationFraction, 0.f, 1.f))
+            : FMath::Min(0.12f, End * FMath::Clamp(DeathAnimationFraction, 0.f, 1.f));
         const bool bTryPhysics = bUseRagdoll && !CorpseRagdoll->WasAttempted();
         SampleAction(TEXT("Death"), FMath::Min(StateSeconds, bTryPhysics ? Handoff : End));
         CorpseRagdoll->RecordDeathPose(GetMesh(), DeltaSeconds, true);
@@ -687,7 +738,15 @@ float AWolfMonster::TakeDamage(float Damage, const FDamageEvent& Event, AControl
 {
     if (!HasAuthority() || Dead() || Damage <= 0.f) return 0.f;
     IncomingHitDirection = Causer ? GetActorLocation() - Causer->GetActorLocation() : -GetActorForwardVector();
-    if (Event.IsOfType(FPointDamageEvent::ClassID)) IncomingHitDirection = static_cast<const FPointDamageEvent&>(Event).ShotDirection;
+    if (Event.IsOfType(FPointDamageEvent::ClassID))
+    {
+        const auto& PtEv = static_cast<const FPointDamageEvent&>(Event);
+        IncomingHitDirection = PtEv.ShotDirection;
+        if (CorpseRagdoll)
+        {
+            CorpseRagdoll->SetDeathHitZone(MonsterRagdollPhysics::ClassifyHitZone(PtEv.HitInfo.BoneName));
+        }
+    }
     const float Requested = Damage;
     Damage = UDevelopmentTuningSubsystem::ShouldOneHitKill(this, EventInstigator, Causer) ? Health
         : CombatFormulaRuntime::MitigateMonster(this, Damage, Event.DamageTypeClass ? Event.DamageTypeClass->GetDefaultObject<UDamageType>() : nullptr, Causer);
@@ -776,7 +835,8 @@ void AWolfMonster::EnterRagdoll()
         return;
     }
     auto* Body = GetMesh();
-    if (CorpseRagdoll->Start(Body)) { State = EWolfState::Ragdoll; StateSeconds = 0.f; ForceNetUpdate(); }
+    const FVector ImpactPush = IncomingHitDirection.GetSafeNormal2D() * 115.f;
+    if (CorpseRagdoll->Start(Body, ImpactPush)) { State = EWolfState::Ragdoll; StateSeconds = 0.f; ForceNetUpdate(); }
 }
 void AWolfMonster::EndPlay(const EEndPlayReason::Type Reason)
 {

@@ -2664,6 +2664,8 @@ void AAshenHornbearerLord::StartDeathRagdollLocal()
 	}
 
 	const FMonsterRagdollTuningProfile Profile = MonsterRagdollPhysics::MakeQuadrupedLordCorpseProfile(240.f);
+	DeathMuscleDecay = FMonsterMuscleDecayState{};
+	DeathMuscleDecay.HitZone = static_cast<EMonsterRagdollHitZone>(ReplicatedDeathHitZone);
 	MonsterRagdollPhysics::ApplyCorpsePhysicsTuning(M, TEXT("pelvis"), Profile, DeathMuscleDecay);
 	if (DeathMuscleDecay.bEnabled)
 	{
@@ -2671,9 +2673,9 @@ void AAshenHornbearerLord::StartDeathRagdollLocal()
 	}
 
 	M->SetEnableGravity(true);
-	// Keep AnimInstance alive during active ragdoll so non-physics 30 ribbon bones flow dynamically over the falling antlers!
-	M->bPauseAnims = false;
-	M->bUpdateJointsFromAnimation = false;
+	// Keep AnimInstance alive during active ragdoll so non-physics 30 ribbon bones flow dynamically over the falling antlers
+	// AND Powered Ragdoll V3 drives SLERP motors from any active non-looping Death clip!
+	MonsterRagdollPhysics::EnablePoweredRagdollDrive(M, DeathMuscleDecay, /*bKeepAnimsUnpausedForAttachments=*/true);
 	M->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipSimulatingBones;
 	M->SetAllBodiesSimulatePhysics(true);
 	M->SetSimulatePhysics(true);
@@ -2756,12 +2758,14 @@ void AAshenHornbearerLord::TickDeathRagdollLocal(float DeltaSeconds)
 		return;
 	}
 
-	// Phase 2: Active Scheme C V2 Chaos SLERP Muscle-Decay simulation
+	// Phase 2: Active Powered Ragdoll V3 Chaos SLERP Muscle-Decay simulation
 	DeathRagdollAge += DeltaSeconds;
+	MonsterRagdollPhysics::AdvancePoweredDeathAnim(M, DeathMuscleDecay, DeltaSeconds);
 	MonsterRagdollPhysics::LimitHandoffSpeed(M, DeathRagdollHandoff, DeltaSeconds);
 	if (DeathMuscleDecay.bEnabled)
 	{
-		MonsterRagdollPhysics::UpdateMuscleDecay(M, DeathMuscleDecay, DeltaSeconds);
+		const bool bTorsoOnFloor = MonsterRagdollPhysics::IsTorsoGroundedForDecay(M, TEXT("pelvis"), DeathMuscleDecay, 42.f);
+		MonsterRagdollPhysics::UpdateMuscleDecay(M, DeathMuscleDecay, DeltaSeconds, bTorsoOnFloor);
 	}
 
 	// Keep ribbon floor clamp aligned with actual ground under the ragdolled stag!
@@ -2822,6 +2826,7 @@ void AAshenHornbearerLord::FreezeDeathRagdollLocal(bool bFromPhysics)
 	}
 
 	M->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipSimulatingBones;
+	M->bUpdateJointsFromAnimation = false;
 	M->bPauseAnims = false;
 	M->SetAnimationMode(EAnimationMode::AnimationBlueprint);
 	M->SetAnimInstanceClass(UMonsterCorpsePoseAnimInstance::StaticClass());

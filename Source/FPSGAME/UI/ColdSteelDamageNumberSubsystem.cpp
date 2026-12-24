@@ -1,4 +1,5 @@
 #include "ColdSteelDamageNumberSubsystem.h"
+#include "../Dungeons/HedgeWhisperStele.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 
@@ -35,6 +36,10 @@ void UColdSteelDamageNumberSubsystem::PushImmunity(AActor* Target,APlayerControl
 FVector UColdSteelDamageNumberSubsystem::TargetTopAnchor(const AActor* Target)
 {
     if(!Target)return FVector::ZeroVector;
+    if(const auto* Stele=Cast<AHedgeWhisperStele>(Target))
+    {
+        return Stele->GetOverheadAnchorWorld();
+    }
     if(const auto* Mesh=Target->FindComponentByClass<USkeletalMeshComponent>())
     {
         // A head/cranium bone follows animation and ragdolls exactly. Do not use

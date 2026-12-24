@@ -1,6 +1,8 @@
 # ChainWatcher / EyelessWatcher（提灯观者 · 首领 / 无眼观者 · 首领 / 恐怖的眼球 V2.2 / 游荡的观者红光事件）跨盘制作源与索引（`V4.2 收尾审计加固 × 无眼观者升阶首领 × 眼球高细荆棘触须 V2.2`）
 
-- **当前阶段（V4.2 · 2026-12-17）**：
+- **当前阶段（V4.6 · 2026-12-23）**：
+  - **V4.6 激光攻击右脚贴地与裸足探针校准**：`step12_polish_eye_beam_blender.py` 收拢 `A_ChainWatcher_AttackEyeBeam` 过伸右后脚（`87.5 → 63.6 cm`）并经评估网格 3 轮闭环将双足脚跟与脚尖校准至 `[-0.02, +0.16] cm` 后重导 UE 5.8（60fps / `4.40 s` / `force_root_lock=True`）；同步在 `MonsterSurfaceGroundingNode.{h,cpp}` 为 `AChainWatcherMonster`/`AEyelessWatcherMonster` 校准实模裸足脚跟/前掌探针并归零 `0.5 cm` 浮空余量。改前 SHA-256 备份见 `F:/FPSGAMEData/ArtProduction/ChainWatcher/EyeBeamFootGroundFix_20261223/Backup_BeforeFix/`，UE 5.8 D3D12 平地/8°斜坡对比审片见 `F:/FPSGAMEData/ArtReviews/ChainWatcher/EyeBeamFootGroundFix_20261223/`。
+- **既有阶段（V4.2 · 2026-12-17）**：
   - **提灯观者（`AChainWatcherMonster`）**：Lv8 首领（`EMonsterRank::Lord` / `2200 HP` / `620 EXP` / `800.0` 白韧性条）、权威击杀 100% 掉落 `horrific_eyeball ×1`；死亡首帧瞬切 0 布料 3-LOD `SK_ChainWatcher_CorpseFollow` 根治死后巨物。
   - **无眼观者（`AEyelessWatcherMonster`）**：升阶 Lv8 首领（`EMonsterRank::Lord` / `2000 HP` / `580 EXP` / `800.0` 白韧性条），F6 标签与桌面 Excel 同步更新；保留肩颈凹坑精修与统一写实材质，禁用激光与眼球弱点、保留甩灯 5s 减速与紫冲击波砸地 2s 眩晕。
   - **恐怖的眼球 V2.2（`SM_HM_HP_SocketedEyeball`）**：Blender 5.1 精雕 20 主荆棘神经须 + 40 次级细须 + 40 尖刺末梢 + 5 环蔓 + 8 股编织视神经根 + 24 射线 BVH AO，零赤道拉伸血丝巩膜 UV + SM6 `M_HM_HP_EyeballTendril`（`+0.00 MB` 显存）；UE 5.8 精确入库 `31.22×35.02×34.55 cm`、`29,604 / 13,321 / 5,329` 三级显式 LOD（`[1.0, 0.35, 0.14]`）、1 球体碰撞（`Non-Nanite`）。

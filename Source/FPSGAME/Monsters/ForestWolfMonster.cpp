@@ -31,10 +31,8 @@
 
 namespace
 {
-constexpr TCHAR ForestWolfAnimSetPath[]        = TEXT("/Game/Monsters/ForestWolf/DA_ForestWolf_AnimSet.DA_ForestWolf_AnimSet");
-constexpr TCHAR ForestWolfMeshPath[]           = TEXT("/Game/Monsters/ForestWolf/SK_ForestWolf.SK_ForestWolf");
-constexpr TCHAR ForestWolfSoftCorpseDataPath[] = TEXT("/Game/Monsters/ForestWolf/SoftCorpse/DA_ForestWolf_SoftCorpse.DA_ForestWolf_SoftCorpse");
-constexpr TCHAR ForestWolfSoftCorpseMeshPath[] = TEXT("/Game/Monsters/ForestWolf/SoftCorpse/SK_ForestWolf_SoftCorpse.SK_ForestWolf_SoftCorpse");
+constexpr TCHAR ForestWolfAnimSetPath[] = TEXT("/Game/Monsters/ForestWolf/DA_ForestWolf_AnimSet.DA_ForestWolf_AnimSet");
+constexpr TCHAR ForestWolfMeshPath[]    = TEXT("/Game/Monsters/ForestWolf/SK_ForestWolf.SK_ForestWolf");
 
 constexpr const TCHAR* ForestWolfAnimPaths[] = {
     TEXT("/Game/Monsters/ForestWolf/Animations/A_ForestWolf_Idle.A_ForestWolf_Idle"),
@@ -66,17 +64,12 @@ constexpr const TCHAR* ForestWolfAnimPaths[] = {
 // UE CharacterMovement MIN_FLOOR_DIST (~2.15 cm) compensation so all 4 paws sit flush on terrain.
 constexpr float ForestWolfFloorFlushBiasCm = 2.15f;
 
-// Opening mortal shock recoil & balance-loss lead-in (0.24s) for optional legacy Scheme C rigid ragdoll mode.
-constexpr float ForestWolfDeathRagdollLeadSeconds = 0.24f;
-
-TAutoConsoleVariable<int32> CVarForestWolfDeathMode(
-    TEXT("fps.ForestWolf.DeathMode"), 0,
-    TEXT("ForestWolf death physics mode: 0 = Scheme X (Rhythmic AVP Fox Lead-In -> M14SoftBodyDeath XPBD, default), 1 = Legacy Scheme C Chaos rigid ragdoll."),
-    ECVF_Default);
+// Crisp 0.10s (6-frame) mortal shock recoil before Powered Ragdoll V3 takes over with live animation motor tracking!
+constexpr float ForestWolfDeathRagdollLeadSeconds = 0.10f;
 
 TAutoConsoleVariable<int32> CVarForestWolfDeathRagdoll(
     TEXT("fps.ForestWolf.DeathRagdoll"), 1,
-    TEXT("Toggle Chaos rigid ragdoll when fps.ForestWolf.DeathMode=1 (1=Ragdoll, 0=Animated fallback)."),
+    TEXT("Toggle Powered Ragdoll V3 on ForestWolf (1=Powered Ragdoll V3, 0=Animated fallback)."),
     ECVF_Default);
 
 bool IsForestWolfDedicatedServer(const AActor* Actor)
@@ -109,8 +102,8 @@ AForestWolfMonster::AForestWolfMonster(const FObjectInitializer& ObjectInitializ
     MagicDefense = 10.f;
     CriticalResistance = 12.f;
 
-    WalkSpeed = 100.f;
-    ChaseSpeed = 450.f; // Matches authored 2.22 Hz rotary gallop speed (450 cm/s)
+    WalkSpeed = 125.f;  // +25% base movement speed (100 -> 125 cm/s)
+    ChaseSpeed = 565.f; // +25% hunting pursuit gallop (450 -> 565 cm/s; matches Run V9 28f / 2.64m stride!)
     AggroRadius = 1800.f;  // Miner standard aggro/leash radii
     LeashRadius = 3600.f;
     bUsePredictiveHunting = true;
@@ -120,37 +113,36 @@ AForestWolfMonster::AForestWolfMonster(const FObjectInitializer& ObjectInitializ
     ArcPathing.ArcMidPoints = 0;
     ArcPathing.LaneOffset = 0.f;
 
-    // First-Person Readable Quadruped Combat Spacing (+25% ForestWolf Pilot Standard):
-    // Wolf snout & extended paw reach ~82..120 cm ahead of capsule center; engaging at 280 + TargetR (~314-322 cm)
-    // and holding at 255 cm (min stand-off 194-202 cm) frames the entire wolf & every telegraph with ZERO camera clipping!
-    BiteTriggerRange = 280.f;
+    // First-Person Readable Canine Combat Spacing (V2.1 Wide-Jaw Zero-Foot-Drift Kit):
+    BiteTriggerRange = 250.f;
     BiteContactSlack = 55.f;
     BiteContactAngle = 145.f;
     ContactRadius = 38.f;
-    BiteWindup = 0.f;      // Authored Bite/RunBite/Claw clips contain full anticipation -> zero IdleAlert freeze!
-    BiteRecovery = 0.08f;  // Authored clips already finish in smooth recovery -> zero post-bite zone-out!
-    BiteCooldown = 1.05f;
-    MeleeCameraClearance = 126.f; // SelfR(34) + TargetR(34..42) + 126 = 194..202 cm min center-to-center stand-off (+25%)!
+    BiteWindup = 0.f;      // Authored combat clips contain full anticipation -> zero IdleAlert freeze!
+    BiteRecovery = 0.14f;  // Natural post-attack settle before resuming combat stalk
+    BiteCooldown = 1.65f;  // -40% melee attack frequency (0.93s -> 1.65s full cycle = ~0.60..0.83s breather between attacks!)
+    MeleeCameraClearance = 56.f; // SelfR(34) + TargetR(34..42) + 56 = 124..132 cm min center-to-center stand-off!
 
-    // High-Arc Pass-Through Predator Pounce (78f / 1.30s: 0.00..0.28s coiled load, 0.28..0.76s soaring pass-through jump):
-    // Ignores target pawn collision mid-air to arc OVER/THROUGH target and land ~1.75 m behind them, while blocking all walls/floors!
-    PounceMinRange = 365.f;
-    PounceMaxRange = 760.f;
-    PounceWindup = 0.f;    // Zero IdleAlert pause; launches directly into 0.28s deep crouch!
-    PounceRecovery = 0.12f;
-    PounceCooldown = 3.2f;
-    PounceTravelStart = 0.28f;
-    PounceTravelEnd = 0.76f;
-    PounceArcHeight = 98.f; // ~1.22 m total apex (with +25 cm local pelvis surge) + indoor ceiling-adaptive fallback!
-    PounceStandOff = 185.f; // Wall-backed fallback stand-off if no walkable space exists behind victim!
-    PounceOvershootDistance = 175.f;
+    // High-Pressure 1P Throat-Lock Pass-Through Pounce V4 (64f / 1.050s):
+    // 0.00..0.16s sprint-carry gather (+54 cm) -> 0.16..0.60s explosive ballistic arc (76 cm, +/-16 deg fair homing,
+    // 70-deg jaws locked straight at 1P face!) -> 0.60..0.78s +45 cm dirt-skid brake -> smooth pivot back!
+    PounceMinRange = 320.f;
+    PounceMaxRange = 620.f;
+    PounceWindup = 0.f;    // Zero IdleAlert pause; launches seamlessly out of sprint!
+    PounceRecovery = 0.18f;
+    PounceCooldown = 5.3f; // -40% pounce frequency (3.2s -> 5.3s) for balanced combat pacing!
+    PounceTravelStart = 0.16f;
+    PounceTravelEnd = 0.60f;
+    PounceArcHeight = 76.f; // ~93.5 cm total apex (with +17.5 cm local pelvis surge) -> jaws rush straight at 1P chest/eyes!
+    PounceStandOff = 145.f; // Wall-backed fallback stand-off if no walkable space exists behind victim!
+    PounceOvershootDistance = 125.f;
+    PounceLeadStrength = 0.90f;
     PounceContactReach = 175.f;
     PounceContactAngle = 150.f;
     HuntingHeightTolerance = 145.f; // Matches Miner ramp/stair vertical reach parity!
 
-    // Scheme X: play 50% (~0.99s) of rhythmic AVP Fox death (fast hit snap -> pain yelp -> stagger hang -> gravity flank slam)
-    // before handing off to continuous M14SoftBodyDeath tetrahedral XPBD flesh collapse onto any floor/slope/stairs!
-    DeathAnimationFraction = 0.50f;
+    // ForestWolf uses Powered Ragdoll V3 exclusively (0.10s shock recoil -> 25 rigid bodies + 24 canine hinges).
+    DeathAnimationFraction = 0.10f;
     WoundAppearance->bEnabled = false;
 
     Tags.Add(TEXT("ForestWolf"));
@@ -158,7 +150,8 @@ AForestWolfMonster::AForestWolfMonster(const FObjectInitializer& ObjectInitializ
     // Reuse Nurse navigation clearance profile so no NavMesh rebuild is required.
     auto* Move = GetCharacterMovement();
     Move->MaxWalkSpeed = ChaseSpeed;
-    Move->RotationRate = FRotator(0.f, 280.f, 0.f);
+    Move->BrakingDecelerationWalking = 2400.f; // Smooth ~0.24s Run->Trot->Walk->Idle settle without 1-frame brake snap
+    Move->RotationRate = FRotator(0.f, 340.f, 0.f);
     auto& Agent = Move->GetNavAgentPropertiesRef();
     Agent.AgentRadius = 34.f;
     Agent.AgentHeight = 184.f;
@@ -217,30 +210,26 @@ void AForestWolfMonster::BeginPlay()
     }
     if (USkeletalMeshComponent* M = GetMesh())
     {
-        // URO + visibility-gated animation ticking matches AshenHornbearer budget on clients & dedicated servers
-        // while keeping analytical HuntingContact() & Mouth() snout coordinates 100% accurate!
-        M->bEnableUpdateRateOptimizations = true;
+        // Disable UE default URO (which drops a 90 cm wolf to 15-30 fps stop-motion past ~2.5 m without interpolation!).
+        // Instead, UMonsterPresentationBudget gives 100% native 60-120+ fps within 22 m combat range and auto-throttles
+        // distant wolves (30 fps @ 22-52 m, 15 fps @ >52 m), while OnlyTickPoseWhenRendered keeps off-screen & server cost 0 ms!
+        M->bEnableUpdateRateOptimizations = false;
         M->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
     }
     if (CorpseRagdoll)
     {
-        // Always present Scheme X M14SoftBodyDeath (or animated fallback) on remote multiplayer clients too.
         CorpseRagdoll->bAllowClientPresentation = true;
     }
 }
 
 bool AForestWolfMonster::ShouldPlaySoftDeathLeadIn() const
 {
-    if (UsesCustomSchemeCDeath()) return false;
-    // Grounded wolves play the 0.99s rhythmic shock->stagger->crash lead-in before XPBD;
-    // airborne pounce kills drop straight into XPBD gravity!
-    const UCharacterMovementComponent* Move = GetCharacterMovement();
-    return !Move || (!Move->IsFalling() && !Move->IsFlying());
+    return false;
 }
 
 bool AForestWolfMonster::UsesCustomSchemeCDeath() const
 {
-    return CVarForestWolfDeathMode.GetValueOnGameThread() == 1;
+    return true;
 }
 
 void AForestWolfMonster::EndPlay(const EEndPlayReason::Type Reason)
@@ -297,9 +286,15 @@ void AForestWolfMonster::OnDeathPresentationStarted()
     if (!UsesCustomSchemeCDeath()) return;
     if (bDeathPresentationStarted) return;
     bDeathPresentationStarted = true;
-    DeathPresentationElapsed = 0.f;
+    // Capture airborne state AND live sprint / pounce velocity BEFORE StopMovementImmediately()/DisableMovement()
+    // zeroes them so wolves shot mid-charge or mid-pounce launch immediately into Powered Ragdoll V3 with true momentum!
+    UCharacterMovementComponent* Move = GetCharacterMovement();
+    const bool bAirborneAtDeath = Move && (Move->IsFalling() || Move->IsFlying());
+    DeathPresentationElapsed = bAirborneAtDeath ? ForestWolfDeathRagdollLeadSeconds : 0.f;
+    RecordedDeathPelvisVel = GetVelocity().GetClampedToMaxSize(360.f);
+    RecordedDeathPelvisAngVel = FVector::ZeroVector;
 
-    if (UCharacterMovementComponent* Move = GetCharacterMovement())
+    if (Move)
     {
         Move->StopMovementImmediately();
         Move->DisableMovement();
@@ -334,8 +329,6 @@ void AForestWolfMonster::OnDeathPresentationStarted()
             bHavePrevDeathPelvis = true;
         }
     }
-    RecordedDeathPelvisVel = GetVelocity().GetClampedToMaxSize(320.f);
-    RecordedDeathPelvisAngVel = FVector::ZeroVector;
 
     if (auto* Anim = Animation())
     {
@@ -428,6 +421,8 @@ void AForestWolfMonster::StartDeathRagdollLocal()
     }
 
     const FMonsterRagdollTuningProfile Profile = MonsterRagdollPhysics::MakeCanineCorpseProfile(52.f);
+    DeathMuscleDecay = FMonsterMuscleDecayState{};
+    DeathMuscleDecay.HitZone = static_cast<EMonsterRagdollHitZone>(ReplicatedDeathHitZone);
     MonsterRagdollPhysics::ApplyCorpsePhysicsTuning(M, TEXT("pelvis"), Profile, DeathMuscleDecay);
     if (DeathMuscleDecay.bEnabled)
     {
@@ -435,8 +430,11 @@ void AForestWolfMonster::StartDeathRagdollLocal()
     }
 
     M->SetEnableGravity(true);
-    M->bPauseAnims = true;
-    M->bUpdateJointsFromAnimation = false;
+    // Powered Ragdoll V3: keep A_ForestWolf_Death playing live while SLERP orientation drive is active
+    // so Chaos motors continuously track the wolf's dying struggle/collapse against real bullets & terrain!
+    const bool bPowered = DeathMuscleDecay.bEnabled && DeathMuscleDecay.bPoweredAnimationDrive;
+    M->bPauseAnims = !bPowered;
+    M->bUpdateJointsFromAnimation = bPowered;
     M->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipAllBones;
     M->SetAllBodiesSimulatePhysics(true);
     M->SetSimulatePhysics(true);
@@ -446,24 +444,28 @@ void AForestWolfMonster::StartDeathRagdollLocal()
         MonsterRagdollPhysics::CaptureHandoffDriveTargets(M, DeathMuscleDecay);
     }
 
-    // Align handoff momentum + roll torque (`Up x ToppleDir`) with the opening right-side collapse!
+    // True directional ballistic kill momentum:
+    //   - Linear velocity carries true shot knockback + sprint/pounce momentum
+    //   - Roll torque acts around the canine longitudinal spine axis toward the shot's lateral exit side
+    //     so frontal chest/head shots collapse naturally onto the left or right flank instead of pitching
+    //     nose-down / somersaulting backward over the head!
     const FVector RightDir = GetActorRightVector().GetSafeNormal2D();
     FVector ImpulseDir = FVector(ReplicatedDeathImpulseDir).GetSafeNormal2D();
-    if (ImpulseDir.IsNearlyZero() || FVector::DotProduct(ImpulseDir, RightDir) < 0.15f)
-    {
-        ImpulseDir = (RightDir * 0.85f + ImpulseDir * 0.35f).GetSafeNormal2D();
-        if (ImpulseDir.IsNearlyZero()) ImpulseDir = RightDir;
-    }
-    const FVector LaunchVel = (RecordedDeathPelvisVel * 0.72f + ImpulseDir * 68.f + FVector(0.f, 0.f, -50.f)).GetClampedToMaxSize(260.f);
-    const FVector RollAxis = FVector::CrossProduct(FVector::UpVector, ImpulseDir).GetSafeNormal();
-    const FVector LaunchAngVel = (RecordedDeathPelvisAngVel * 0.50f + RollAxis * 0.55f).GetClampedToMaxSize(1.85f);
+    if (ImpulseDir.IsNearlyZero()) ImpulseDir = RightDir;
+    const float SideDot = FVector::DotProduct(ImpulseDir, RightDir);
+    const float LateralSign = (SideDot >= -0.02f) ? 1.f : -1.f;
+    const FVector RollDir = (RightDir * LateralSign * 0.92f + ImpulseDir * 0.22f).GetSafeNormal2D();
+    const FVector LaunchVel = (RecordedDeathPelvisVel * 0.68f + ImpulseDir * 105.f + FVector(0.f, 0.f, -20.f)).GetClampedToMaxSize(320.f);
+    const FVector RollAxis = FVector::CrossProduct(FVector::UpVector, RollDir).GetSafeNormal();
+    const float RollSpin = (FMath::Abs(SideDot) >= 0.45f) ? 1.65f : 1.45f;
+    const FVector LaunchAngVel = (RecordedDeathPelvisAngVel * 0.45f + RollAxis * RollSpin).GetClampedToMaxSize(2.6f);
 
     UAnimSequence* DeathClipObj = AnimationSet ? AnimationSet->FindSequence(TEXT("Death")) : nullptr;
     MonsterRagdollPhysics::BeginPerBoneHandoff(
         M,
         TEXT("pelvis"),
         DeathClipObj,
-        ForestWolfDeathRagdollLeadSeconds,
+        DeathPresentationElapsed,
         LaunchVel,
         LaunchAngVel,
         static_cast<EMonsterRagdollHitZone>(ReplicatedDeathHitZone),
@@ -500,7 +502,16 @@ void AForestWolfMonster::TickDeathRagdollLocal(float DeltaSeconds)
             const FTransform CurPelvis = M->GetSocketTransform(TEXT("pelvis"));
             if (bHavePrevDeathPelvis && DeltaSeconds > KINDA_SMALL_NUMBER)
             {
-                RecordedDeathPelvisVel = (CurPelvis.GetLocation() - PrevDeathPelvisWorld.GetLocation()) / DeltaSeconds;
+                const FVector AnimPelvisVel = (CurPelvis.GetLocation() - PrevDeathPelvisWorld.GetLocation()) / DeltaSeconds;
+                // Preserve captured sprint/pounce horizontal momentum instead of overwriting it with in-place anim delta!
+                if (RecordedDeathPelvisVel.SizeSquared2D() < 400.f)
+                {
+                    RecordedDeathPelvisVel = AnimPelvisVel;
+                }
+                else
+                {
+                    RecordedDeathPelvisVel.Z = FMath::Min(RecordedDeathPelvisVel.Z, AnimPelvisVel.Z);
+                }
                 FQuat DeltaQ = CurPelvis.GetRotation() * PrevDeathPelvisWorld.GetRotation().Inverse();
                 DeltaQ.Normalize();
                 if (DeltaQ.W < 0.f) DeltaQ = FQuat(-DeltaQ.X, -DeltaQ.Y, -DeltaQ.Z, -DeltaQ.W);
@@ -536,12 +547,32 @@ void AForestWolfMonster::TickDeathRagdollLocal(float DeltaSeconds)
         return;
     }
 
-    // Phase 2: Active Scheme C V2 Chaos SLERP Muscle-Decay simulation
+    // Phase 2: Active Powered Ragdoll V3 (live A_ForestWolf_Death SLERP drive -> impact muscle cut -> passive dead-weight drape!)
     DeathRagdollAge += DeltaSeconds;
+    if (DeathMuscleDecay.bEnabled && DeathMuscleDecay.bPoweredAnimationDrive && !DeathMuscleDecay.bOrientationDisabled)
+    {
+        const float ClipLen = FMath::Max(0.1f, ClipLength(TEXT("Death")));
+        if (auto* Anim = Animation())
+        {
+            if (Anim->ActiveAction != TEXT("Death")) Anim->PlayTemplateAction(TEXT("Death"), true);
+            Anim->SetActionTime(FMath::Min(DeathPresentationElapsed, ClipLen));
+            Anim->SyncPoseTransition(DeathPresentationElapsed);
+        }
+    }
     MonsterRagdollPhysics::LimitHandoffSpeed(M, DeathRagdollHandoff, DeltaSeconds);
     if (DeathMuscleDecay.bEnabled)
     {
-        MonsterRagdollPhysics::UpdateMuscleDecay(M, DeathMuscleDecay, DeltaSeconds);
+        bool bPelvisOnGround = DeathMuscleDecay.bTorsoGrounded;
+        if (!bPelvisOnGround && DeathMuscleDecay.ElapsedSeconds >= 0.24f)
+        {
+            FHitResult ImpactFloor;
+            if (MonsterRagdollPhysics::FindGround(M, TEXT("pelvis"), ImpactFloor))
+            {
+                const FVector PelLoc = MonsterRagdollPhysics::BoneWorldTransform(M, TEXT("pelvis")).GetLocation();
+                bPelvisOnGround = (PelLoc.Z - ImpactFloor.ImpactPoint.Z) <= 22.f;
+            }
+        }
+        MonsterRagdollPhysics::UpdateMuscleDecay(M, DeathMuscleDecay, DeltaSeconds, bPelvisOnGround);
     }
 
     DeathRagdollProbeAccum += DeltaSeconds;
@@ -554,10 +585,10 @@ void AForestWolfMonster::TickDeathRagdollLocal(float DeltaSeconds)
     const bool bAnySupport = MonsterRagdollPhysics::FindSupport(M, Ground);
     const bool bTorsoGrounded = MonsterRagdollPhysics::FindGround(M, TEXT("pelvis"), PelvisGround);
     const bool bGrounded = bAnySupport && bTorsoGrounded;
-    const bool bSlow = MonsterRagdollPhysics::IsSettled(M, 10.f, 0.30f);
+    const bool bSlow = MonsterRagdollPhysics::IsSettled(M, 14.f, 0.45f);
     DeathRagdollStableAge = (bGrounded && bSlow) ? (DeathRagdollStableAge + ProbeDt) : 0.f;
 
-    if ((DeathRagdollAge >= 1.15f && DeathRagdollStableAge >= 0.40f) || DeathRagdollAge >= 7.0f)
+    if ((DeathRagdollAge >= 1.25f && DeathRagdollStableAge >= 0.40f) || DeathRagdollAge >= 5.5f)
     {
         FreezeDeathRagdollLocal(true);
     }
@@ -587,6 +618,7 @@ void AForestWolfMonster::FreezeDeathRagdollLocal(bool bFromPhysics)
     }
 
     M->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipSimulatingBones;
+    M->bUpdateJointsFromAnimation = false;
     M->bPauseAnims = false;
     M->SetAnimationMode(EAnimationMode::AnimationBlueprint);
     M->SetAnimInstanceClass(UMonsterCorpsePoseAnimInstance::StaticClass());
@@ -612,23 +644,53 @@ void AForestWolfMonster::OnPrepareMeleeAttack(APawn* Victim, float Distance2D)
 {
     if (!HasAuthority()) return;
     const float CurSpeed = GetVelocity().Size2D();
-    const bool bHasRunBite = AnimationSet && AnimationSet->FindAction(TEXT("AttackRunBite")) != nullptr;
-    const bool bHasClaw    = AnimationSet && AnimationSet->FindAction(TEXT("AttackClaw")) != nullptr;
+    const bool bHasRunBite   = AnimationSet && AnimationSet->FindAction(TEXT("AttackRunBite")) != nullptr;
+    const bool bHasClaw      = AnimationSet && AnimationSet->FindAction(TEXT("AttackClaw")) != nullptr;
+    const bool bHasQuickBite = AnimationSet && AnimationSet->FindAction(TEXT("AttackQuickBite")) != nullptr;
 
-    // Balance Elden Ring melee rotation at +25% camera-safe spacing (255..322 cm):
-    // open with airborne ER_DashCarveBite when charging at speed (never twice in a row),
-    // then alternate ER_DoubleSnapBite (2-hit combo) and ER_RearSlamStrike (towering slam)!
-    if (bHasRunBite && CurSpeed >= 260.f && Distance2D >= 275.f && ActiveMeleeVariant != 1)
+    // Natural distance & speed-driven 4-move canine melee routing (zero mechanical back-to-back repeats):
+    //   1 = ER_DashCarveBite  (running or mid-far 210..380 cm: +96 cm momentum-preserving lunge-bite)
+    //   3 = AttackQuickBite   (point-blank <= 185 cm: 0.75s fast bite, 0 cm slide, zero foot drift!)
+    //   2 = AttackClaw        (single right-forepaw cleave, 0.92s, +26 cm ground-locked stride)
+    //   0 = ER_DoubleSnapBite (fast 0.98s serpentine 2-hit carving bite, +24/+26 cm alternating steps)
+    if (bHasRunBite && ((CurSpeed >= 220.f && Distance2D >= 220.f) || Distance2D >= 250.f) && ActiveMeleeVariant != 1)
     {
-        ActiveMeleeVariant = 1; // ER_DashCarveBite (135 cm airborne torpedo streak down to camera-safe stand-off!)
+        ActiveMeleeVariant = 1;
     }
-    else if (bHasClaw && (MeleeCycleCounter % 2 == 1))
+    else if (Distance2D <= 185.f)
     {
-        ActiveMeleeVariant = 2; // ER_RearSlamStrike (towering direwolf double-paw earth slam, wide 165-deg cone!)
+        if (bHasQuickBite && ActiveMeleeVariant != 3 && (MeleeCycleCounter % 3 != 2 || !bHasClaw))
+        {
+            ActiveMeleeVariant = 3;
+        }
+        else if (bHasClaw && ActiveMeleeVariant != 2)
+        {
+            ActiveMeleeVariant = 2;
+        }
+        else
+        {
+            ActiveMeleeVariant = bHasQuickBite ? 3 : 0;
+        }
     }
     else
     {
-        ActiveMeleeVariant = 0; // ER_DoubleSnapBite (2-hit carving snap-bite combo with mid-combo re-aim!)
+        const uint8 Slot = static_cast<uint8>(MeleeCycleCounter % 4);
+        if ((Slot == 1) && bHasClaw && ActiveMeleeVariant != 2)
+        {
+            ActiveMeleeVariant = 2;
+        }
+        else if ((Slot == 3) && bHasQuickBite && ActiveMeleeVariant != 3)
+        {
+            ActiveMeleeVariant = 3;
+        }
+        else if (ActiveMeleeVariant == 0 && bHasClaw)
+        {
+            ActiveMeleeVariant = 2;
+        }
+        else
+        {
+            ActiveMeleeVariant = 0;
+        }
     }
     ++MeleeCycleCounter;
     ForceNetUpdate();
@@ -636,7 +698,7 @@ void AForestWolfMonster::OnPrepareMeleeAttack(APawn* Victim, float Distance2D)
 
 float AForestWolfMonster::ActiveMeleeContactAngle() const
 {
-    // ER_RearSlamStrike (2) sweeps a wide 165-deg crushing cone; ER_DoubleSnapBite (0) sweeps 155-deg carving arc!
+    // AttackClaw (2) sweeps a wide 165-deg cleave cone; ER_DoubleSnapBite (0) sweeps 155-deg carving arc!
     if (ActiveMeleeVariant == 2) return 165.f;
     if (ActiveMeleeVariant == 0) return 155.f;
     return BiteContactAngle;
@@ -644,30 +706,44 @@ float AForestWolfMonster::ActiveMeleeContactAngle() const
 
 bool AForestWolfMonster::IsMeleeContactTimeAllowed(float SourceSeconds) const
 {
-    // ER_DoubleSnapBite (0) has 2 distinct live bite windows separated by the 0.56..0.70s cat-arch recoil!
+    // ER_DoubleSnapBite V2.1 (0) has 2 wide-jaw bite windows separated by the 0.36..0.50s smooth recoil turn!
     if (ActiveMeleeVariant == 0)
     {
-        return (SourceSeconds >= 0.40f && SourceSeconds <= 0.56f)
-            || (SourceSeconds >= 0.70f && SourceSeconds <= 0.88f);
+        return (SourceSeconds >= 0.22f && SourceSeconds <= 0.36f)
+            || (SourceSeconds >= 0.50f && SourceSeconds <= 0.66f);
     }
     return true;
 }
 
 bool AForestWolfMonster::ShouldResetComboContact(float PreviousSeconds, float CurrentSeconds) const
 {
-    // Re-arm damage & allow slight re-tracking right as ER_DoubleSnapBite transitions into Hit 2 (t=0.68s)!
-    return ActiveMeleeVariant == 0 && PreviousSeconds < 0.68f && CurrentSeconds >= 0.68f;
+    // Re-arm damage right as ER_DoubleSnapBite V2.1 transitions out of recoil into Hit 2 (t=0.44s)!
+    return ActiveMeleeVariant == 0 && PreviousSeconds < 0.44f && CurrentSeconds >= 0.44f;
+}
+
+bool AForestWolfMonster::ShouldAllowComboReAimTracking(float SourceSeconds) const
+{
+    // Smooth rate-limited yaw tracking (ZERO 0-frame teleport snap!):
+    //   - ER_DoubleSnapBite V2.1 mid-combo recoil (0.35..0.48s)
+    //   - AttackPounce V3.1 post-touchdown landing recovery (0.72..1.05s) so wolf pivots right back onto player!
+    if (State == EWolfState::Bite && ActiveMeleeVariant == 0)
+    {
+        return SourceSeconds >= 0.35f && SourceSeconds <= 0.48f;
+    }
+    if (State == EWolfState::Pounce)
+    {
+        return SourceSeconds >= 0.72f;
+    }
+    return false;
 }
 
 float AForestWolfMonster::ActiveMeleeDamageScale() const
 {
-    if (ActiveMeleeVariant == 2) return 1.25f; // ER_RearSlamStrike heavy towering double-paw crush!
-    if (ActiveMeleeVariant == 0)
-    {
-        // ER_DoubleSnapBite two-beat combo: Hit 1 = 0.65x carving bite, Hit 2 = 0.85x finisher chomp!
-        return (StateSeconds >= 0.66f) ? 0.85f : 0.65f;
-    }
-    return 1.0f; // ER_DashCarveBite
+    if (ActiveMeleeVariant == 2) return 1.10f; // AttackClaw V3.2 heavy single-paw cleave
+    if (ActiveMeleeVariant == 1) return 1.05f; // ER_DashCarveBite V2.1 charging lunge-bite
+    if (ActiveMeleeVariant == 3) return 0.90f; // AttackQuickBite V3.1 fast point-blank snap
+    // ER_DoubleSnapBite V2.1 two-beat combo: Hit 1 = 0.65x carving bite, Hit 2 = 0.80x finisher chomp!
+    return (StateSeconds - BiteWindup >= 0.44f) ? 0.80f : 0.65f;
 }
 
 float AForestWolfMonster::MeleeMinStandOff(const APawn* Victim) const
@@ -690,47 +766,12 @@ void AForestWolfMonster::AdvanceMeleeLunge(float PreviousSeconds, float CurrentS
     const FVector Dir = ActiveAttackDirection().GetSafeNormal2D();
     if (Dir.IsNearlyZero()) return;
 
-    // 1) Anticipation micro-coil backstep (0.00..0.34s of DoubleSnapBite / RearSlam): if the player shoved right into
-    //    the wolf's snout before the attack began, gently ease back along the authored crouch/rear coil so the wolf
-    //    frames cleanly outside the first-person camera lens before unleashing its strike!
-    APawn* Victim = ActiveAttackTarget();
-    if (IsValid(Victim) && ActiveMeleeVariant != 1 && CurrentSeconds <= 0.34f)
-    {
-        const float MinStandOff = MeleeMinStandOff(Victim);
-        const FVector ToVictim = MonsterTargeting::ContactBody(Victim)->GetActorLocation() - GetActorLocation();
-        const float ProjDist = FVector::DotProduct(FVector(ToVictim.X, ToVictim.Y, 0.f), Dir);
-        const float Deficit = (MinStandOff - 10.f) - ProjDist;
-        if (Deficit > 2.f)
-        {
-            const float Dt = FMath::Max(0.f, CurrentSeconds - PreviousSeconds);
-            const float BackStep = FMath::Min(Deficit, 185.f * Dt);
-            if (BackStep > 0.1f)
-            {
-                const FVector BackDelta = -Dir * BackStep;
-                FHitResult FloorCheck;
-                const FVector ProbeStart = GetActorLocation() + BackDelta + FVector(0.f, 0.f, 35.f);
-                FCollisionQueryParams FloorParams(SCENE_QUERY_STAT(ForestWolfCoilBack), false, this);
-                FloorParams.AddIgnoredActor(Victim);
-                FCollisionObjectQueryParams FloorObjs;
-                FloorObjs.AddObjectTypesToQuery(ECC_WorldStatic);
-                FloorObjs.AddObjectTypesToQuery(ECC_WorldDynamic);
-                const float HalfH = GetCapsuleComponent() ? GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 60.f;
-                if (GetWorld()->LineTraceSingleByObjectType(FloorCheck, ProbeStart, ProbeStart - FVector(0.f, 0.f, HalfH + 70.f), FloorObjs, FloorParams)
-                    && Move->IsWalkable(FloorCheck))
-                {
-                    FHitResult BackHit;
-                    Move->SafeMoveUpdatedComponent(BackDelta, GetActorQuat(), true, BackHit);
-                    Move->bForceNextFloorCheck = true;
-                }
-            }
-        }
-    }
-
-    // 2) Non-linear smoothstep lunge momentum matched to each Elden Ring combat kit strike window:
-    //   - ER_DashCarveBite  (1): 135 cm airborne torpedo dash across 0.10..0.40s
-    //   - ER_RearSlamStrike (2):  55 cm towering crash plunge across 0.42..0.60s
-    //   - ER_DoubleSnapBite (0): TWO-BEAT lunge — Hit 1 (+44 cm @ 0.36..0.52s) + Hit 2 (+52 cm @ 0.66..0.82s)!
-    auto EvalLungeDelta = [&](float StartT, float EndT, float TotalDist) -> float
+    // Exact 1:1 ground-locked capsule displacement curves matching canine_combat_v2_attacks.py CAPSULE_PROFILES_CM:
+    //   - AttackQuickBite   (3):   0 cm (point-blank stationary anchor + real lifted front lunge step!)
+    //   - AttackClaw        (2): +26 cm smoothstep across 0.16..0.34s
+    //   - ER_DoubleSnapBite (0): +24 cm @ 0.14..0.28s + +26 cm @ 0.42..0.56s (total +50 cm alternating steps!)
+    //   - ER_DashCarveBite  (1): +96 cm carry_in (1.5a - 0.5a^3) across 0.00..0.38s (preserves 379 cm/s sprint entry!)
+    auto EvalSmoothstep = [&](float StartT, float EndT, float TotalDist) -> float
     {
         const float A0 = FMath::Clamp((PreviousSeconds - StartT) / FMath::Max(0.01f, EndT - StartT), 0.f, 1.f);
         const float A1 = FMath::Clamp((CurrentSeconds  - StartT) / FMath::Max(0.01f, EndT - StartT), 0.f, 1.f);
@@ -738,24 +779,36 @@ void AForestWolfMonster::AdvanceMeleeLunge(float PreviousSeconds, float CurrentS
         const float S1 = A1 * A1 * (3.f - 2.f * A1);
         return TotalDist * (S1 - S0);
     };
+    auto EvalCarryIn = [&](float StartT, float EndT, float TotalDist) -> float
+    {
+        const float A0 = FMath::Clamp((PreviousSeconds - StartT) / FMath::Max(0.01f, EndT - StartT), 0.f, 1.f);
+        const float A1 = FMath::Clamp((CurrentSeconds  - StartT) / FMath::Max(0.01f, EndT - StartT), 0.f, 1.f);
+        const float S0 = 1.5f * A0 - 0.5f * A0 * A0 * A0;
+        const float S1 = 1.5f * A1 - 0.5f * A1 * A1 * A1;
+        return TotalDist * (S1 - S0);
+    };
 
     float DeltaDist = 0.f;
-    if (ActiveMeleeVariant == 1)
+    if (ActiveMeleeVariant == 3)
     {
-        DeltaDist = EvalLungeDelta(0.10f, 0.40f, 135.f);
+        return; // Point-blank quick bite: zero capsule slide!
+    }
+    else if (ActiveMeleeVariant == 1)
+    {
+        DeltaDist = EvalCarryIn(0.00f, 0.38f, 116.f);
     }
     else if (ActiveMeleeVariant == 2)
     {
-        DeltaDist = EvalLungeDelta(0.42f, 0.60f, 55.f);
+        DeltaDist = EvalSmoothstep(0.16f, 0.34f, 26.f);
     }
     else
     {
-        DeltaDist = EvalLungeDelta(0.36f, 0.52f, 44.f) + EvalLungeDelta(0.66f, 0.82f, 52.f);
+        DeltaDist = EvalSmoothstep(0.15f, 0.29f, 24.f) + EvalSmoothstep(0.44f, 0.58f, 26.f);
     }
     if (DeltaDist <= 0.05f) return;
 
-    // Enforce camera-safe minimum stand-off (~194-202 cm center-to-center) so jaws & claws slash cleanly in front
-    // of the player's eyes without EVER piercing the first-person camera!
+    // Enforce realistic minimum stand-off (~124-132 cm center-to-center) without an artificial 2 m air-wall!
+    APawn* Victim = ActiveAttackTarget();
     if (IsValid(Victim))
     {
         const float StandOff = MeleeMinStandOff(Victim);
@@ -785,6 +838,124 @@ void AForestWolfMonster::AdvanceMeleeLunge(float PreviousSeconds, float CurrentS
     Move->bForceNextFloorCheck = true;
 }
 
+void AForestWolfMonster::AdvancePounceWindup(float PreviousSeconds, float CurrentSeconds)
+{
+    if (!HasAuthority() || State != EWolfState::Pounce || CurrentSeconds <= PreviousSeconds) return;
+    UCharacterMovementComponent* Move = GetCharacterMovement();
+    if (!Move || !Move->IsMovingOnGround()) return;
+
+    const FVector Dir = ActiveAttackDirection().GetSafeNormal2D();
+    if (Dir.IsNearlyZero()) return;
+
+    // Seamless sprint-to-leap gather carry-in (+54 cm across 0.00..0.16s, v0=506 cm/s -> 0) matching AttackPounce V4!
+    const float A0 = FMath::Clamp(PreviousSeconds / FMath::Max(0.01f, PounceTravelStart), 0.f, 1.f);
+    const float A1 = FMath::Clamp(CurrentSeconds  / FMath::Max(0.01f, PounceTravelStart), 0.f, 1.f);
+    const float S0 = 1.5f * A0 - 0.5f * A0 * A0 * A0;
+    const float S1 = 1.5f * A1 - 0.5f * A1 * A1 * A1;
+    float DeltaDist = 54.f * (S1 - S0);
+    if (DeltaDist <= 0.05f) return;
+
+    // Never slide past victim capsule during pre-takeoff gather or off a ledge
+    if (APawn* Victim = ActiveAttackTarget(); IsValid(Victim))
+    {
+        const FVector ToVictim = MonsterTargeting::ContactBody(Victim)->GetActorLocation() - GetActorLocation();
+        const float ProjDist = FVector::DotProduct(FVector(ToVictim.X, ToVictim.Y, 0.f), Dir);
+        if (ProjDist > 0.f)
+        {
+            DeltaDist = FMath::Min(DeltaDist, FMath::Max(0.f, ProjDist - 115.f));
+        }
+    }
+    if (DeltaDist <= 0.05f) return;
+
+    const FVector MoveDelta = Dir * DeltaDist;
+    const float HalfH = GetCapsuleComponent() ? GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 60.f;
+    FHitResult Floor;
+    FCollisionQueryParams FloorParams(SCENE_QUERY_STAT(ForestWolfPounceCarryFloor), false, this);
+    FCollisionObjectQueryParams FloorObjs;
+    FloorObjs.AddObjectTypesToQuery(ECC_WorldStatic);
+    FloorObjs.AddObjectTypesToQuery(ECC_WorldDynamic);
+    const FVector Probe = GetActorLocation() + MoveDelta + FVector(0.f, 0.f, 35.f);
+    if (!GetWorld()->LineTraceSingleByObjectType(Floor, Probe, Probe - FVector(0.f, 0.f, HalfH + 70.f), FloorObjs, FloorParams)
+        || !Move->IsWalkable(Floor))
+    {
+        return;
+    }
+
+    FHitResult Hit;
+    Move->SafeMoveUpdatedComponent(MoveDelta, GetActorQuat(), true, Hit);
+    Move->bForceNextFloorCheck = true;
+}
+
+void AForestWolfMonster::AdjustPounceAirSteering(const FVector& Origin, float Alpha, float DeltaSourceSeconds, FVector& InOutDirection, FVector& InOutEndPoint)
+{
+    // Fair dodgeable mid-air predatory lock-on: smoothly curves heading around launch Origin during first 55% of flight
+    // at <= 55 deg/s, strictly clamped within +/-16 deg of launch heading (0.000 cm discontinuity; timely sidesteps dodge cleanly!).
+    if (!HasAuthority() || Alpha > 0.55f || DeltaSourceSeconds <= SMALL_NUMBER) return;
+    APawn* Victim = ActiveAttackTarget();
+    if (!IsValid(Victim)) return;
+    if (const auto* Vitals = Victim->FindComponentByClass<UFPSCombatHealthComponent>(); Vitals && Vitals->IsDead()) return;
+
+    const float RemainFlight = FMath::Max(0.f, (1.f - Alpha) * (PounceTravelEnd - PounceTravelStart));
+    const FVector LiveAim = PredictHuntingTarget(Victim, RemainFlight * 0.65f, 160.f);
+    const FVector ToAim = (LiveAim - Origin).GetSafeNormal2D();
+    if (ToAim.IsNearlyZero()) return;
+
+    const float LaunchYaw = PounceLaunchDirection.Rotation().Yaw;
+    const float CurYaw = InOutDirection.Rotation().Yaw;
+    const float DesiredYaw = ToAim.Rotation().Yaw;
+    const float ClampedTargetYaw = LaunchYaw + FMath::Clamp(FMath::FindDeltaAngleDegrees(LaunchYaw, DesiredYaw), -16.f, 16.f);
+    const float MaxStep = 55.f * DeltaSourceSeconds;
+    const float DeltaYaw = FMath::Clamp(FMath::FindDeltaAngleDegrees(CurYaw, ClampedTargetYaw), -MaxStep, MaxStep);
+    if (FMath::Abs(DeltaYaw) < 0.05f) return;
+
+    const float TotalDist = FVector::Dist2D(Origin, InOutEndPoint);
+    const FVector NewDir = FRotator(0.f, CurYaw + DeltaYaw, 0.f).Vector().GetSafeNormal2D();
+    InOutDirection = NewDir;
+    InOutEndPoint.X = Origin.X + NewDir.X * TotalDist;
+    InOutEndPoint.Y = Origin.Y + NewDir.Y * TotalDist;
+}
+
+void AForestWolfMonster::AdvancePounceLandingSkid(float PreviousSeconds, float CurrentSeconds)
+{
+    // Inertial 4-paw dirt-skid brake (+45 cm decaying across 0.60..0.78s) eliminating rigid glass-wall landing stop!
+    constexpr float SkidDuration = 0.18f;
+    if (!HasAuthority() || State != EWolfState::Pounce || CurrentSeconds <= PreviousSeconds) return;
+    const float StartT = PounceTravelEnd;
+    const float EndT = PounceTravelEnd + SkidDuration;
+    if (PreviousSeconds >= EndT) return;
+
+    UCharacterMovementComponent* Move = GetCharacterMovement();
+    if (!Move || Move->IsFlying()) return;
+
+    const FVector Dir = ActiveAttackDirection().GetSafeNormal2D();
+    if (Dir.IsNearlyZero()) return;
+
+    const float A0 = FMath::Clamp((PreviousSeconds - StartT) / SkidDuration, 0.f, 1.f);
+    const float A1 = FMath::Clamp((CurrentSeconds  - StartT) / SkidDuration, 0.f, 1.f);
+    const float S0 = 1.5f * A0 - 0.5f * A0 * A0 * A0;
+    const float S1 = 1.5f * A1 - 0.5f * A1 * A1 * A1;
+    const float DeltaDist = 45.f * (S1 - S0);
+    if (DeltaDist <= 0.05f) return;
+
+    const FVector MoveDelta = Dir * DeltaDist;
+    const float HalfH = GetCapsuleComponent() ? GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 60.f;
+    FHitResult Floor;
+    FCollisionQueryParams FloorParams(SCENE_QUERY_STAT(ForestWolfPounceSkidFloor), false, this);
+    FCollisionObjectQueryParams FloorObjs;
+    FloorObjs.AddObjectTypesToQuery(ECC_WorldStatic);
+    FloorObjs.AddObjectTypesToQuery(ECC_WorldDynamic);
+    const FVector Probe = GetActorLocation() + MoveDelta + FVector(0.f, 0.f, 35.f);
+    if (!GetWorld()->LineTraceSingleByObjectType(Floor, Probe, Probe - FVector(0.f, 0.f, HalfH + 75.f), FloorObjs, FloorParams)
+        || !Move->IsWalkable(Floor))
+    {
+        return; // Edge/cliff guard: stop cleanly instead of skidding off!
+    }
+
+    FHitResult Hit;
+    Move->SafeMoveUpdatedComponent(MoveDelta, GetActorQuat(), true, Hit);
+    Move->bForceNextFloorCheck = true;
+}
+
 void AForestWolfMonster::OnAttackLanded(APawn* Victim)
 {
     if (!HasAuthority() || !IsValid(Victim)) return;
@@ -797,10 +968,11 @@ void AForestWolfMonster::OnAttackLanded(APawn* Victim)
         : (Victim->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
     if (Dir.IsNearlyZero()) return;
     float PushSpeed = 160.f, LiftSpeed = 40.f, EstDistCm = 75.f;
-    if (State == EWolfState::Pounce)       { PushSpeed = 360.f; LiftSpeed = 120.f; EstDistCm = 140.f; }
-    else if (ActiveMeleeVariant == 2)      { PushSpeed = 310.f; LiftSpeed =  90.f; EstDistCm = 115.f; } // ER_RearSlamStrike crushing slam!
-    else if (ActiveMeleeVariant == 1)      { PushSpeed = 250.f; LiftSpeed =  60.f; EstDistCm =  95.f; } // ER_DashCarveBite torpedo dash!
-    else if (StateSeconds >= 0.66f)        { PushSpeed = 260.f; LiftSpeed =  65.f; EstDistCm =  98.f; } // ER_DoubleSnapBite Hit 2 finisher!
+    if (State == EWolfState::Pounce)       { PushSpeed = 340.f; LiftSpeed = 110.f; EstDistCm = 135.f; }
+    else if (ActiveMeleeVariant == 2)      { PushSpeed = 240.f; LiftSpeed =  60.f; EstDistCm =  90.f; } // AttackClaw V3.2 single-paw cleave!
+    else if (ActiveMeleeVariant == 1)      { PushSpeed = 250.f; LiftSpeed =  60.f; EstDistCm =  95.f; } // ER_DashCarveBite V2 torpedo dash!
+    else if (ActiveMeleeVariant == 3)      { PushSpeed = 155.f; LiftSpeed =  35.f; EstDistCm =  70.f; } // AttackQuickBite V3 snappy bite!
+    else if (StateSeconds - BiteWindup >= 0.44f) { PushSpeed = 250.f; LiftSpeed =  60.f; EstDistCm =  95.f; } // ER_DoubleSnapBite V2.1 Hit 2 finisher!
 
     if (UMonsterCombatComponent* VictimCombat = Victim->FindComponentByClass<UMonsterCombatComponent>())
     {
@@ -818,9 +990,9 @@ void AForestWolfMonster::OnAttackLanded(APawn* Victim)
 
 float AForestWolfMonster::CombatStoppingRange() const
 {
-    // First-person readable melee stop range: 255 cm center-to-center (+25%, strictly inside 280+34=314 cm trigger,
-    // keeping snout ~173 cm clear of player camera so attacks & telegraphs read cleanly without face-clipping!).
-    return FMath::Max(205.f, BiteTriggerRange - 25.f);
+    // Natural close-mid wolf engagement stop range: 215 cm center-to-center (strictly inside 250+34=284 cm trigger,
+    // giving full runway for +26/+50 cm ground-locked lunges while keeping point-blank QuickBite crisp!).
+    return FMath::Max(185.f, BiteTriggerRange - 35.f);
 }
 
 bool AForestWolfMonster::MaintainCombatSpacing(const APawn* Victim, float DeltaSeconds)
@@ -833,11 +1005,16 @@ bool AForestWolfMonster::MaintainCombatSpacing(const APawn* Victim, float DeltaS
     const FVector Away = (GetActorLocation() - VictimLoc).GetSafeNormal2D();
     if (Away.IsNearlyZero()) return false;
 
+    // Only apply gentle emergency anti-overlap nudge if player literally jams inside wolf's snout (< ~92 cm),
+    // NEVER moonwalk backward at 180 cm while playing stationary Idle!
+    float TargetR = 34.f, TargetHH = 88.f;
+    MonsterTargeting::ContactBody(Victim)->GetSimpleCollisionCylinder(TargetR, TargetHH);
+    const float SelfR = GetCapsuleComponent() ? GetCapsuleComponent()->GetScaledCapsuleRadius() : 34.f;
     const float Dist2D = FVector::Dist2D(GetActorLocation(), VictimLoc);
-    const float DesiredMin = MeleeMinStandOff(Victim) - 14.f; // ~180-188 cm crowd threshold (+25% spacing)
-    if (Dist2D >= DesiredMin) return false;
+    const float EmergencyMin = SelfR + TargetR + 22.f;
+    if (Dist2D >= EmergencyMin) return false;
 
-    const float Step = FMath::Min(DesiredMin + 14.f - Dist2D, 165.f * DeltaSeconds);
+    const float Step = FMath::Min(EmergencyMin - Dist2D, 110.f * DeltaSeconds);
     if (Step <= 0.1f) return false;
 
     const FVector Delta = Away * Step;
@@ -932,7 +1109,7 @@ bool AForestWolfMonster::BuildHuntingPounce(APawn* Victim, FVector& Landing) con
     const float FrontFallback = FMath::Max(PounceStandOff, SelfR + TargetR + 70.f);
     // Priority: overshoot behind target (full unobstructed arc!) -> shorter behind -> front fallback when target's back is against a wall!
     const float SignedOffsets[] = { +PrimaryOver, +FMath::Max(MinBehindClearance, PrimaryOver * 0.78f), +MinBehindClearance, -FrontFallback };
-    const float TryHeights[]    = { PounceArcHeight, 62.f, 34.f };
+    const float TryHeights[]    = { PounceArcHeight, 54.f, 32.f };
     const int32 LeadCandidates  = Lead.IsNearlyZero(1.f) ? 1 : 3;
     const float MaxFlightDist   = PounceMaxRange + PrimaryOver + 60.f;
 
@@ -976,13 +1153,15 @@ bool AForestWolfMonster::BuildHuntingPounce(APawn* Victim, FVector& Landing) con
                     continue;
                 }
 
-                // 16-segment continuous parabolic hard-surface sweep (zero wall/pillar/ceiling clipping!)
+                // 16-segment continuous non-linear parabolic hard-surface sweep (matches PouncePathPoint 1:1!)
                 bool bClear = true;
                 FVector Prev = Start;
                 for (int32 Step = 1; Step <= 16; ++Step)
                 {
                     const float Alpha = Step / 16.f;
-                    const FVector Next = FMath::Lerp(Start, End, Alpha) + FVector(0.f, 0.f, FMath::Sin(Alpha * PI) * TryHeight);
+                    const float H = FMath::Pow(Alpha, 0.86f);
+                    const float ZAlpha = FMath::Pow(Alpha, 0.92f);
+                    const FVector Next = FMath::Lerp(Start, End, H) + FVector(0.f, 0.f, FMath::Sin(ZAlpha * PI) * TryHeight);
                     FHitResult SweepHit;
                     if (GetWorld()->SweepSingleByChannel(SweepHit, Prev, Next, FQuat::Identity,
                         Capsule->GetCollisionObjectType(), Shape, Params, HardResponse))
@@ -1055,20 +1234,25 @@ bool AForestWolfMonster::HuntingContact(const APawn* Victim, bool bPounce) const
 FVector AForestWolfMonster::PouncePathPoint(const FVector& Start, const FVector& End, float Alpha) const
 {
     const float Height = ActivePounceArcHeight > 1.f ? ActivePounceArcHeight : PounceArcHeight;
-    return FMath::Lerp(Start, End, Alpha) + FVector(0.f, 0.f, FMath::Sin(Alpha * PI) * Height);
+    const float ClampedA = FMath::Clamp(Alpha, 0.f, 1.f);
+    // Explosive launch horizontal acceleration (Alpha^0.86) + crisp front-weighted ballistic arc (Alpha^0.92)!
+    const float H = FMath::Pow(ClampedA, 0.86f);
+    const float ZAlpha = FMath::Pow(ClampedA, 0.92f);
+    return FMath::Lerp(Start, End, H) + FVector(0.f, 0.f, FMath::Sin(ZAlpha * PI) * Height);
 }
 
 float AForestWolfMonster::PounceFlightDuration(const FVector& Start, const FVector& End) const
 {
-    // Scale flight duration smoothly with overshoot distance (~920 cm/s soaring speed, clamped 0.44..0.72s)
-    // so long behind-target leaps keep natural athletic hang-time & stay synced with airborne animation!
+    // High-pressure predatory missile speed (~1280 cm/s, clamped 0.34..0.48s — zero slow-mo floatiness!)
     const float Dist2D = FVector::Dist2D(Start, End);
-    return FMath::Clamp(Dist2D / 920.f, 0.44f, 0.72f);
+    return FMath::Clamp(Dist2D / 1280.f, 0.34f, 0.48f);
 }
 
 void AForestWolfMonster::OnPounceFlightStarted()
 {
     if (!HasAuthority()) return;
+    PounceLaunchDirection = ActiveAttackDirection().GetSafeNormal2D();
+    if (PounceLaunchDirection.IsNearlyZero()) PounceLaunchDirection = GetActorForwardVector().GetSafeNormal2D();
     bPendingRestorePouncePawnCollision = false;
     PounceRestoreWaitSeconds = 0.f;
     SetPouncePassThrough(true);
@@ -1202,6 +1386,10 @@ FName AForestWolfMonster::ResolveMeleeActionName() const
     {
         return TEXT("AttackClaw");
     }
+    if (ActiveMeleeVariant == 3 && AnimationSet && AnimationSet->FindAction(TEXT("AttackQuickBite")))
+    {
+        return TEXT("AttackQuickBite");
+    }
     return TEXT("AttackBite");
 }
 
@@ -1256,8 +1444,6 @@ void AForestWolfMonster::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIn
     if (bIncludeVisuals)
     {
         AddPath(ForestWolfMeshPath);
-        AddPath(ForestWolfSoftCorpseDataPath);
-        AddPath(ForestWolfSoftCorpseMeshPath);
         for (const TCHAR* AnimPath : ForestWolfAnimPaths)
         {
             AddPath(AnimPath);
@@ -1419,15 +1605,15 @@ bool AForestWolfMonster::PrepareForestWolfPhysics(USkeletalMesh* InMesh)
     auto LimitsFor = [](const FString& S) -> FQuadJointLim
     {
         if (S.StartsWith(TEXT("spine_")) || S == TEXT("chest")) return { 12.f, 15.f, 10.f,  0.f };
-        if (S.StartsWith(TEXT("neck_")))                        return { 38.f, 40.f, 30.f,  0.f };
-        if (S == TEXT("head"))                                  return { 42.f, 42.f, 32.f,  0.f };
+        if (S.StartsWith(TEXT("neck_")))                        return { 22.f, 22.f, 18.f,  0.f };
+        if (S == TEXT("head"))                                  return { 26.f, 24.f, 20.f,  0.f };
         if (S.StartsWith(TEXT("tail_")))                        return { 52.f, 52.f, 28.f,  0.f };
-        if (S.StartsWith(TEXT("upperarm_")))                    return { 52.f, 68.f, 28.f,  8.f }; // Wide lateral splay onto earth!
-        if (S.StartsWith(TEXT("forearm_")))                     return { 44.f, 10.f, 12.f, 42.f }; // Canine Elbow: bends strictly FORWARD!
-        if (S.StartsWith(TEXT("hand_")))                        return { 56.f, 10.f, 12.f, 54.f }; // Canine Carpus: folds strictly BACKWARD!
-        if (S.StartsWith(TEXT("thigh_")))                       return { 54.f, 68.f, 28.f, 16.f }; // Wide lateral splay onto earth!
-        if (S.StartsWith(TEXT("calf_")))                        return { 46.f, 10.f, 12.f, 44.f }; // Canine Stifle: bends strictly BACKWARD!
-        if (S.StartsWith(TEXT("hock_")))                        return { 48.f, 10.f, 12.f, 46.f }; // Canine Hock: folds strictly FORWARD!
+        if (S.StartsWith(TEXT("upperarm_")))                    return { 48.f, 22.f, 16.f,  8.f }; // Natural canine shoulder flexion without inward belly clip
+        if (S.StartsWith(TEXT("forearm_")))                     return { 44.f, 10.f, 10.f, 42.f }; // Canine Elbow: bends strictly FORWARD!
+        if (S.StartsWith(TEXT("hand_")))                        return { 56.f, 10.f, 10.f, 54.f }; // Canine Carpus: folds strictly BACKWARD!
+        if (S.StartsWith(TEXT("thigh_")))                       return { 44.f, 18.f, 14.f, 16.f }; // Natural canine hip flexion without inward belly clip
+        if (S.StartsWith(TEXT("calf_")))                        return { 46.f, 10.f, 10.f, 44.f }; // Canine Stifle: bends strictly BACKWARD!
+        if (S.StartsWith(TEXT("hock_")))                        return { 48.f, 10.f, 10.f, 46.f }; // Canine Hock: folds strictly FORWARD!
         return { 22.f, 16.f, 12.f, 0.f };
     };
 
@@ -1564,9 +1750,9 @@ bool AForestWolfMonster::ConfigureForestWolfAnimSet(
     if (!AnimSet || !ReferenceMesh || !IdleSeq || !WalkSeq || !TrotSeq || !RunSeq) return false;
     AnimSet->Modify();
     AnimSet->ReferenceMesh = ReferenceMesh;
-    AnimSet->WalkSpeed = 100.f;
-    AnimSet->TrotSpeed = 240.f;
-    AnimSet->RunSpeed = 450.f;
+    AnimSet->WalkSpeed = 125.f;
+    AnimSet->TrotSpeed = 300.f;
+    AnimSet->RunSpeed = 565.f;
     AnimSet->WalkPhaseOffset = 0.f;
     AnimSet->TrotPhaseOffset = 0.f;
     AnimSet->RunPhaseOffset = 0.f;
@@ -1580,7 +1766,7 @@ bool AForestWolfMonster::ConfigureForestWolfAnimSet(
         Entry.bHoldLastPose = false;
         Entry.bTerminal = false;
         Entry.NextAction = NAME_None;
-        Entry.BlendSeconds = 0.15f;
+        Entry.BlendSeconds = 0.18f;
         Entry.PlayRate = 1.f;
         Entry.ContactStartSeconds = -1.f;
         Entry.ContactEndSeconds = -1.f;
@@ -1628,10 +1814,11 @@ bool AForestWolfMonster::ConfigureForestWolfBatch2Actions(
     SetAction(TEXT("TurnInPlaceRight"), true,  false, false, 0.12f);
     SetAction(TEXT("IdleAlert"),        true,  false, false, 0.15f);
     SetAction(TEXT("Howl"),             false, false, false, 0.18f);
-    SetAction(TEXT("AttackBite"),       false, false, false, 0.09f, 0.40f, 0.88f); // ER_DoubleSnapBite (2-hit: 0.40..0.56 & 0.70..0.88)
-    SetAction(TEXT("AttackRunBite"),    false, false, false, 0.08f, 0.22f, 0.44f); // ER_DashCarveBite
-    SetAction(TEXT("AttackPounce"),     false, false, false, 0.10f, 0.48f, 0.80f); // AttackPounce V2.1 pass-through
-    SetAction(TEXT("AttackClaw"),       false, false, false, 0.09f, 0.45f, 0.66f); // ER_RearSlamStrike
+    SetAction(TEXT("AttackBite"),       false, false, false, 0.15f, 0.22f, 0.66f); // ER_DoubleSnapBite V2.3 (2-hit: 0.22..0.36 & 0.50..0.66)
+    SetAction(TEXT("AttackRunBite"),    false, false, false, 0.12f, 0.18f, 0.38f); // ER_DashCarveBite V2.3 (+116 cm 565cm/s momentum lunge-bite)
+    SetAction(TEXT("AttackPounce"),     false, false, false, 0.11f, 0.30f, 0.60f); // AttackPounce V4.1 (0.16..0.60s 1P throat-lock + +45cm dirt-skid)
+    SetAction(TEXT("AttackClaw"),       false, false, false, 0.15f, 0.22f, 0.42f); // AttackClaw V3.3 (single right-paw cleave, +26 cm stride)
+    SetAction(TEXT("AttackQuickBite"),  false, false, false, 0.14f, 0.20f, 0.36f); // AttackBite V3.2 (point-blank fast bite, 0 cm slide)
     SetAction(TEXT("HitFront"),         false, false, false, 0.07f);
     SetAction(TEXT("HitLeft"),          false, false, false, 0.07f);
     SetAction(TEXT("HitRight"),         false, false, false, 0.07f);

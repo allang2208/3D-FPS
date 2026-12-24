@@ -34,7 +34,12 @@ void ADrownedNunLord::OnRep_Motion()
         if(auto* Contacts=GetWorld()->GetSubsystem<UEntityContactSubsystem>())Contacts->UnregisterEntity(this);
         GetCharacterMovement()->DisableMovement();
         GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        // Never wipe ragdoll floor collision when Motion.ElapsedMs replicates every 230ms on clients!
+        if(Corpse&&(Corpse->WasAttempted()||Corpse->IsFrozen()))return;
+        if(GetNetMode()==NM_DedicatedServer||IsRunningDedicatedServer())
+            GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        else
+            GetMesh()->SetCollisionResponseToChannel(ECC_Visibility,ECR_Ignore);
     }
     if(bLoaded)Present(0.f);
 }

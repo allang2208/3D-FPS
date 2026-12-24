@@ -101,7 +101,7 @@ public:
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 private:
     void Substep(float Dt);
-    void RefreshContact(int32 Index);
+    void RefreshContact(int32 Index,bool bInitialRecovery=false);
     void ProjectContacts();
     void LimitSurfaceStrain();
     void DampInternalVelocity(float Dt);
@@ -128,5 +128,10 @@ private:
     bool bSettled=false,bBudget=false;
     bool bHasSubmittedPose=false;
     bool bGroundImpactSent=false;
+    bool bHasReferenceFloor=false;
+    bool bHasCeiling=false;
     float WorldSpacingCm=24.f;
+    double SafeTraceTopZ=0.;
+    double CeilingZ=0.;
+    double ReferenceFloorZ=0.;
 };

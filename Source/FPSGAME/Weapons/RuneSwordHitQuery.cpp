@@ -12,6 +12,11 @@
 
 namespace
 {
+bool IsCleavableBody(const AActor* Actor)
+{
+    return Actor && (Actor->IsA<APawn>() || Actor->FindComponentByClass<UMonsterCombatComponent>() != nullptr);
+}
+
 bool InNormalSlashRange(const FVector& Delta,const FVector& Forward,float Reach)
 {
     return Delta.SizeSquared()<=FMath::Square(Reach)&&FVector::DotProduct(Delta,Forward)>=0.;
@@ -30,8 +35,8 @@ bool RuneSwordWorldOccludes(UWorld* World,AActor* Owner,AActor* Target,const FVe
     FHitResult Cover;
     if(!Trace(Cover,FirstQuery))return false;
     if(Cover.GetActor()==Target)return false;
-    if(!bCleavePawns||!Cover.GetActor()||!Cover.GetActor()->IsA<APawn>())return true;
-    // Only an extra Pawn outside the broad-phase set needs a private retry list.
+    if(!bCleavePawns||!IsCleavableBody(Cover.GetActor()))return true;
+    // Only an extra combat body outside the broad-phase set needs a private retry list.
     // The common sector path reuses one immutable ignore list for every target.
     FCollisionQueryParams Q=FirstQuery;
     do
@@ -39,7 +44,7 @@ bool RuneSwordWorldOccludes(UWorld* World,AActor* Owner,AActor* Target,const FVe
         AActor* Blocker=Cover.GetActor();
         if(Blocker==Target)return false;
         // A cleave can reach another body; walls and other solid cover still stop it.
-        if(!bCleavePawns || !Blocker || !Blocker->IsA<APawn>())return true;
+        if(!bCleavePawns || !IsCleavableBody(Blocker))return true;
         Q.AddIgnoredActor(Blocker);
     }while(Trace(Cover,Q));
     return false;
@@ -71,7 +76,7 @@ TArray<FHitResult> RuneSwordCombat::QuerySector(UWorld* World,AActor* Owner,cons
     // 遮挡射线都从第一只怪物起逐只重试（密集目标时接近N平方条射线）。
     TSet<AActor*> PawnSet;
     for(const auto& Overlap:Overlaps)
-        if(auto* Pawn=Cast<APawn>(Overlap.GetActor()))PawnSet.Add(Pawn);
+        if(AActor* Body=Overlap.GetActor();IsCleavableBody(Body))PawnSet.Add(Body);
     const TArray<AActor*> SectorPawns=PawnSet.Array();
     FFPSAttackQuery SectorCover(SCENE_QUERY_STAT(DashAttackCover),false,Owner);
     SectorCover.AddIgnoredActors(SectorPawns);
@@ -119,7 +124,7 @@ TArray<FHitResult> RuneSwordCombat::QueryRectangle(UWorld* World,AActor* Owner,c
     // Bodies can be cleaved together; solid cover still owns the line of sight.
     TSet<AActor*> Pawns;
     for(const auto& Overlap:Overlaps)
-        if(auto* Pawn=Cast<APawn>(Overlap.GetActor()))Pawns.Add(Pawn);
+        if(AActor* Body=Overlap.GetActor();IsCleavableBody(Body))Pawns.Add(Body);
     FFPSAttackQuery Cover(SCENE_QUERY_STAT(YanlingRectangleCover),false,Owner);
     Cover.AddIgnoredActors(Pawns.Array());
     TSet<TWeakObjectPtr<AActor>> Found;
@@ -179,7 +184,7 @@ TArray<FHitResult> RuneSwordCombat::Query(UWorld* World,AActor* Owner,const FRun
     FFPSAttackQuery Initial(SCENE_QUERY_STAT(RuneSwordBlade),false,Owner);
     Initial.bTraceComplex=Settings.bAreaDamage;
     if(Settings.bCleavePawns)
-        for(const auto& Weak:AlreadyHit)if(auto* Actor=Weak.Get();Actor && Actor->IsA<APawn>())Initial.AddIgnoredActor(Actor);
+        for(const auto& Weak:AlreadyHit)if(auto* Actor=Weak.Get();IsCleavableBody(Actor))Initial.AddIgnoredActor(Actor);
     // Overlapping lanes cover the complete blade, including short tip/root contacts.
     const int32 Lanes=FMath::Max(1,FMath::CeilToInt(FMath::Max((From.Tip-From.Base).Length(),(To.Tip-To.Base).Length())/Settings.Radius));
     for(int32 I=0;I<=Lanes;++I)
@@ -202,7 +207,7 @@ TArray<FHitResult> RuneSwordCombat::Query(UWorld* World,AActor* Owner,const FRun
                     ContinuePastBlocker|=Hit.bBlockingHit;
                     continue;
                 }
-                if(Settings.bCleavePawns && Target->IsA<APawn>())
+                if(Settings.bCleavePawns && IsCleavableBody(Target))
                 {
                     Q.AddIgnoredActor(Target);
                     ContinuePastBlocker|=Hit.bBlockingHit;

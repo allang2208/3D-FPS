@@ -37,6 +37,7 @@ struct FMonsterRagdollTuningProfile
     bool bEnableMuscleDecay = true;
     bool bMinerAnatomicalLimits = false;
     bool bWitchRobeLimits = false;
+    bool bCanineAnatomicalLimits = false;
     float TotalMassKg = 72.f;
     float LinearDamping = 0.72f;
     float TorsoAngularDamping = 2.6f;
@@ -61,6 +62,13 @@ struct FMonsterRagdollTuningProfile
     float AngularProjectionAlpha = 0.22f;
     float LinearProjectionToleranceCm = 1.8f;
     float AngularProjectionToleranceDeg = 10.f;
+    // Powered Ragdoll V3 (Active Animation-Driven SLERP + Staged Biological Decay + Hit-Zone Trauma):
+    bool bPoweredAnimationDrive = false;
+    float CoreFadeStartRatio = 0.42f;
+    float ProximalDecayRatio = 0.84f;
+    float DistalDecayRatio = 0.60f;
+    float HitZoneTraumaScale = 0.18f;
+    float GroundedDecayBoost = 2.4f;
 };
 
 /** Lightweight per-corpse state ticking SLERP muscle decay -> passive tendon friction -> 0 cost at freeze. */
@@ -78,8 +86,16 @@ struct FMonsterMuscleDecayState
     float DistalDamping = 12.f;
     float PassiveTendonDamping = 6.5f;
     float ResidualFloorDamping = 2.2f;
+    float CoreFadeStartRatio = 0.f;
+    float ProximalDecayRatio = 1.f;
+    float DistalDecayRatio = 1.f;
+    float HitZoneTraumaScale = 1.f;
+    float GroundedDecayBoost = 1.f;
+    EMonsterRagdollHitZone HitZone = EMonsterRagdollHitZone::Default;
     FName ContainerBone = NAME_None;
     bool bEnabled = false;
+    bool bPoweredAnimationDrive = false;
+    bool bTorsoGrounded = false;
     bool bOrientationDisabled = false;
     bool bDecayComplete = false;
 };
@@ -123,7 +139,17 @@ namespace MonsterRagdollPhysics
         const FMonsterRagdollTuningProfile& Profile, FMonsterMuscleDecayState& OutDecayState,
         bool bDisableLegLinearProjection, TFunctionRef<bool(FName)> ShouldDriveChildBone);
     void CaptureHandoffDriveTargets(USkeletalMeshComponent* Mesh, const FMonsterMuscleDecayState& DecayState);
-    void UpdateMuscleDecay(USkeletalMeshComponent* Mesh, FMonsterMuscleDecayState& DecayState, float DeltaSeconds);
+    /** Returns true when Mesh's AnimInstance is actively driving a non-looping Death animation (never an Idle loop!). */
+    bool HasLiveDeathAnimation(const USkeletalMeshComponent* Mesh);
+    /** Configures live animation-driven Chaos SLERP motors when a non-looping death clip is active; safe fallback otherwise. */
+    bool EnablePoweredRagdollDrive(USkeletalMeshComponent* Mesh, const FMonsterMuscleDecayState& DecayState,
+        bool bKeepAnimsUnpausedForAttachments = false);
+    /** Advances manual-clock death AnimInstances (Quadruped / FatZombie) while Powered Ragdoll V3 orientation drive is active. */
+    void AdvancePoweredDeathAnim(USkeletalMeshComponent* Mesh, const FMonsterMuscleDecayState& DecayState, float DeltaSeconds);
+    /** Lightweight torso ground-impact probe triggering Powered V3 2.4x GroundedDecayBoost on floor contact. */
+    bool IsTorsoGroundedForDecay(const USkeletalMeshComponent* Mesh, FName AnchorBone,
+        const FMonsterMuscleDecayState& DecayState, float MaxClearanceCm = 28.f);
+    void UpdateMuscleDecay(USkeletalMeshComponent* Mesh, FMonsterMuscleDecayState& DecayState, float DeltaSeconds, bool bTorsoGrounded = false);
     void BeginHandoff(USkeletalMeshComponent* Mesh, FName AnchorBone, const FVector& LinearVelocity,
         const FVector& AngularVelocity, FMonsterRagdollHandoff& Handoff);
     void BeginPerBoneHandoff(USkeletalMeshComponent* Mesh, FName AnchorBone, UAnimSequence* Clip, float ClipTime,
@@ -131,6 +157,13 @@ namespace MonsterRagdollPhysics
         EMonsterRagdollHitZone HitZone, FMonsterRagdollHandoff& Handoff);
     void LimitHandoffSpeed(USkeletalMeshComponent* Mesh, FMonsterRagdollHandoff& Handoff, float DeltaSeconds);
     bool IsSettled(const USkeletalMeshComponent* Mesh, float LinearSpeed, float AngularSpeed);
+    /**
+     * Traces for a genuine physical blocking floor surface (WorldStatic / WorldDynamic),
+     * skipping QueryOnly PostProcess/trigger volumes (such as HedgeMaze GardenGrade BoxComponent)
+     * and rejecting start-penetrating hits.
+     */
+    bool TraceBlockingFloor(const UWorld* World, const FVector& Start, const FVector& End,
+        const AActor* IgnoreActor, FHitResult& Out, float MinNormalZ = 0.35f);
     bool FindGround(const USkeletalMeshComponent* Mesh, FName AnchorBone, FHitResult& Out);
     // Physical support requires contact at an anatomical collision volume,
     // rather than merely finding a floor below a bone pivot.

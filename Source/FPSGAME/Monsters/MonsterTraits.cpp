@@ -21,6 +21,8 @@
 #include "CandleHuskMonster.h"
 #include "BriarHoodMonster.h"
 #include "DrownedNunLord.h"
+#include "SteleCantorLord.h"
+#include "../Dungeons/HedgeWhisperStele.h"
 #include "ChainWatcherMonster.h"
 #include "LanternHuskMonster.h"
 #include "MagicCrystalConstructBoss.h"
@@ -201,6 +203,16 @@ namespace
 		if (Cast<ALoadbearerLord>(Target))
 		{
 			OutTraits = EMonsterTrait::Humanoid | EMonsterTrait::LargeBody;
+			return true;
+		}
+		if (Cast<ASteleCantorLord>(Target))
+		{
+			OutTraits = EMonsterTrait::Humanoid | EMonsterTrait::LargeBody;
+			return true;
+		}
+		if (Cast<AHedgeWhisperStele>(Target))
+		{
+			OutTraits = EMonsterTrait::Construct;
 			return true;
 		}
 		if (Cast<APriestessGuardLord>(Target))

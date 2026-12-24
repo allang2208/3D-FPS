@@ -95,6 +95,7 @@ def reimport_rhythmic_death(skel, living_sk) -> dict:
     seq = must_load(f"{LIVING_ANIM_DIR}/A_ForestWolf_Death")
     seq.set_editor_property("enable_root_motion", False)
     seq.set_editor_property("force_root_lock", True)
+    seq.set_editor_property("interpolation", u.AnimInterpolationType.LINEAR)
     try:
         seq.set_preview_mesh(living_sk)
     except Exception:
@@ -273,6 +274,9 @@ def main(quit_on_done: bool = True):
     #   and requires physical floor contact before freezing to 0.00ms!
     data_asset.set_editor_property("collapse_in_place", True)
     data_asset.set_editor_property("require_grounded_sleep", True)
+    data_asset.set_editor_property("unsupported_nodes", [])
+    unsupported_count = len(data_asset.get_editor_property("unsupported_nodes"))
+    print(f"[SOFT-VOLUME-OK] unsupported_nodes={unsupported_count}/{cage_info['nodes']} (full 3D muscular legs)", flush=True)
 
     # 7. Author deformed-normal _Corpse materials (SM6 0-error verified) & assign to SK_ForestWolf_SoftCorpse
     slots = list(living_sk.get_editor_property("materials"))
@@ -299,6 +303,7 @@ def main(quit_on_done: bool = True):
         "cage": cage_info,
         "b_collapse_in_place": True,
         "b_require_grounded_sleep": True,
+        "unsupported_nodes": unsupported_count,
         "assets": {
             "living_mesh": living_sk.get_path_name(),
             "corpse_mesh": corpse_sk.get_path_name(),

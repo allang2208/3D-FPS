@@ -137,14 +137,19 @@ public:
     virtual void FinishPounceMovement();
     virtual bool ShouldPlaySoftDeathLeadIn() const { return false; }
     virtual bool UsesCustomSchemeCDeath() const { return false; }
+    virtual bool ShouldBrakeSmoothlyToIdle() const { return false; }
     virtual void OnDeathPresentationStarted() {}
     virtual void AlignVisual();
     virtual void OnPrepareMeleeAttack(APawn* Victim, float Distance2D) {}
     virtual FName ResolveMeleeActionName() const { return TEXT("AttackBite"); }
     virtual void AdvanceMeleeLunge(float PreviousSeconds, float CurrentSeconds) {}
+    virtual void AdvancePounceWindup(float PreviousSeconds, float CurrentSeconds) {}
+    virtual void AdjustPounceAirSteering(const FVector& Origin, float Alpha, float DeltaSourceSeconds, FVector& InOutDirection, FVector& InOutEndPoint) {}
+    virtual void AdvancePounceLandingSkid(float PreviousSeconds, float CurrentSeconds) {}
     virtual float ActiveMeleeContactAngle() const { return BiteContactAngle; }
     virtual bool IsMeleeContactTimeAllowed(float SourceSeconds) const { return true; }
     virtual bool ShouldResetComboContact(float PreviousSeconds, float CurrentSeconds) const { return false; }
+    virtual bool ShouldAllowComboReAimTracking(float SourceSeconds) const { return false; }
     virtual float ActiveMeleeDamageScale() const { return 1.f; }
     APawn* ActiveAttackTarget() const { return Target.Get(); }
     FVector ActiveAttackDirection() const { return AttackDirection; }

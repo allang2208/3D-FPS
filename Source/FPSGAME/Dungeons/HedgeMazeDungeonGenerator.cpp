@@ -1822,6 +1822,16 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 		return SpringSteps && SpringFont && Room.ThemeId == TEXT("HM_Theme_SunkenFountain");
 	};
 	auto* HFloorMud   = GetOrCreateHism(TEXT("HISM_FloorGardenMud"),  TEXT("floor_garden_mud_320"), true,  false, false, 16000.f);
+	// Solid 40 cm thick invisible Box sub-slab backing every CTF_UseComplexAsSimple Nursery Soil Bed (0 draw calls, 0 visual change)
+	// so heavy ragdoll corpses and projectiles NEVER tunnel through thin open perimeter soil sheets!
+	auto* HFloorSoilSubSlab = GetOrCreateHism(TEXT("HISM_GardenSoilSubSlab"), TEXT("floor_garden_mud_320"), true, false, false, 16000.f);
+	if (HFloorSoilSubSlab)
+	{
+		HFloorSoilSubSlab->SetHiddenInGame(true);
+		HFloorSoilSubSlab->SetVisibility(false);
+		HFloorSoilSubSlab->SetCastShadow(false);
+		HFloorSoilSubSlab->SetCanEverAffectNavigation(false);
+	}
 	UHierarchicalInstancedStaticMeshComponent* HFloorSoil[3] = {
 		GetOrCreateHism(TEXT("HISM_GardenSoilBedA"), TEXT("garden_soil_bed_a"), true, false, false, 16000.f),
 		GetOrCreateHism(TEXT("HISM_GardenSoilBedB"), TEXT("garden_soil_bed_b"), true, false, false, 16000.f),
@@ -2193,6 +2203,10 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 			const int32 SoilVarIdx = int32(CellHash % 3u);
 			const double SoilYaw = FHedgeNurseryGrid::Rotation(CellHash);
 			AddInst(HFloorSoil[SoilVarIdx], Center, SoilYaw);
+			if (HFloorSoilSubSlab && HFloorSoil[SoilVarIdx] != HFloorMud)
+			{
+				AddInst(HFloorSoilSubSlab, Center, 0.0);
+			}
 
 			const bool bOssuarySarcCell = (CellOwnerId >= 0 && Layout.Rooms[CellOwnerId].Centerpiece == TEXT("ossuary_pavilion")
 				&& (C.X == Layout.Rooms[CellOwnerId].Rect.X0 || C.X == Layout.Rooms[CellOwnerId].Rect.X1 - 1));
@@ -3406,6 +3420,13 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 					const bool bGame = GetWorld()->IsGameWorld();
 					auto* Preview = bGame ? nullptr : GetOrCreateHism(TEXT("HISM_WhisperPreview"),TEXT("wg_oracle"),false,true,true,16000.f);
 					FRandomStream Fringe(int32(uint32(Layout.Seed)^0x57ee110u));
+					FRandomStream MistRng(int32(uint32(Layout.Seed) ^ uint32(FMath::Rand()) ^ 0x4d157a3bu));
+					EWhisperSteleMistColor InitialSteleColors[4];
+					AHedgeWhisperStele::RollFourQuadrantRandomColors(MistRng, InitialSteleColors);
+					const FVector2D RoomHalfExtent(
+						0.5f * float(R.Rect.X1 - R.Rect.X0) * float(GridUnitCm),
+						0.5f * float(R.Rect.Y1 - R.Rect.Y0) * float(GridUnitCm));
+					int32 SteleIdx = 0;
 					for (double X : {-1.,1.})
 					for (double Y : {-1.,1.})
 					{
@@ -3420,8 +3441,12 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 							Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 							if (auto* Pillar=GetWorld()->SpawnActor<AHedgeWhisperStele>(
 								AHedgeWhisperStele::StaticClass(),Base,FRotator(0.,Facing,0.),Params))
+							{
+								Pillar->ConfigureWhisperSteleAuthority(SteleIdx, InitialSteleColors[SteleIdx & 3], RoomCenter, RoomHalfExtent);
 								WhisperSteles.Add(Pillar);
+							}
 						}
+						++SteleIdx;
 						if (bIsDedicatedServer) continue;
 						AddInst(Preview,Base+FVector(0.,0.,1.),Facing);
 						AddInst(Beds,Base,Fringe.FRandRange(0.f,360.f));

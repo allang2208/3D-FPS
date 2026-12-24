@@ -8,7 +8,7 @@
   - `/Game/Monsters/ForestWolf/` 共 **46 个 `.uasset`**（`73.06 MiB`）：
     - 骨骼网格与骨架：`SK_ForestWolf`（3 档 Non-Nanite 显式 LOD：`25,784 / 13,983 / 7,199` UE verts，`2` 纯净材质槽 `Body` + `OralTeeth`，无尾部白片）、`SK_ForestWolf_Skeleton`（Rigify `animals.wolf` / `SKEL_CanineMaster` 完整犬科解剖链）、软体尸体网格与笼体资产（`M14SoftBodyDeath` 连续 XPBD 软体交接）。
     - 材质与贴图：`M_ForestWolf_{Body,OralTeeth}` + `T_ForestWolf_{Body,OralTeeth}_{BC,N,ORM}`（`NeverStream=False`）。
-    - 动画（24 条 60fps `AnimSequence`）：基础步态与转向（`Idle`、`IdleAlert`、`Walk`、`WalkTurnLeft/Right`、`Trot`、`Run`〔ApexWolfV8〕、`RunTurnLeft/Right`、`TurnInPlaceLeft/Right`）、交互与受控（`Howl`、`HitFront/Left/Right`、`StunLoop`）、艾尔登法环风格三招主近战（`ER_DoubleSnapBite`、`ER_RearSlamStrike`、`ER_DashCarveBite`）、穿身弧线飞扑（`AttackPounce`）、方案 X 节奏重力倒地起手（`Death`），并按用户要求保留原近战剪辑（`AttackBite`、`AttackClaw`、`AttackRunBite`）作兼容/回滚资产。
+    - 动画（24 条 60fps `AnimSequence`，全量确认 `AnimInterpolationType::LINEAR`）：基础步态与转向（`Idle`、`IdleAlert`、`Walk`、`WalkTurnLeft/Right`、`Trot`、`Run`〔ApexWolfV9.1 `30f/0.500s` `565 cm/s` `2.825 m` 步幅〕、`RunTurnLeft/Right`、`TurnInPlaceLeft/Right`）、交互与受控（`Howl`、`HitFront/Left/Right`、`StunLoop`）、**Combat V2.3 / Pounce V4.1 丝滑精修 4+1 套件**（`AttackQuickBite`→`A_ForestWolf_AttackBite` `0.817s`/`68°`、`AttackClaw`→`A_ForestWolf_AttackClaw` `0.917s`/`62°`、`AttackBite`→`A_ForestWolf_ER_DoubleSnapBite` `1.050s`/`68°·70°`、`AttackRunBite`→`A_ForestWolf_ER_DashCarveBite` `0.850s`/`68°`/`+116 cm`、`AttackPounce`→`A_ForestWolf_AttackPounce` V4.1 `1.050s`/`70°`），方案 X 节奏重力倒地起手（`Death`），并按用户要求保留原资产（`A_ForestWolf_ER_RearSlamStrike`、`A_ForestWolf_AttackRunBite`）作兼容/回滚资产。
 - **F 盘最终可编辑源根目录**：`F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/ForestWolf/`（41 文件，`206.24 MiB`）
   - `Source/Meshy_ForestWolf_Raw.glb` — 原始 Meshy GLB（SHA-256: `F9CDB7686CD2F6BC60A17D9769C540DBF70E0E59BAFFAE472F7B9ABA6306CAA0`）
   - `References/` — 四视角母版参考图（`01_front_oblique.png` ~ `04_front_straight.png`、`manifest.json`、`prompts.md`）
@@ -18,16 +18,32 @@
   - `Animations/A_ForestWolf_*.fbx` — 24 条终版 60fps 动作 FBX
 - **F 盘终版生产回执与求解器数据**：`F:/FPSGAMEData/ArtProduction/ForestWolf/`（30 文件，`5.15 MiB`）
   - `Stage2_Master/`：`step2_master_manifest.json`、`step2b_clean_tail_report.json`、`wolf_landmarks_cm.json`
-  - `Stage3_Anims/`：`canine_solved_batch{1,2}.npz`、各终版审计 JSON、`wolf_rig_geom.json` 及终版运行/死亡脚本所依赖的 `AvpDeathRefs/AVP_Fox_*.fbx`、`AvpRunRefs/AVP_Fox_Run*.fbx`
-  - `Stage4_UE5/`：`ue5_import_receipt.json`、`stage4d_polish_receipt.json`、`stage4g_er_combat_kit_receipt.json`、`SoftCorpse/`（XPBD 笼体/表面/蒙皮嵌入数据）
+  - `Stage3_Anims/`：`canine_solved_batch{1,2}.npz`、各终版审计 JSON（含 `combat_v2_audit.json`、`run_v9_audit.json`）、旧版 FBX 回滚备份 `Backups_20261222/`、`wolf_rig_geom.json` 及终版运行/死亡脚本所依赖的 `AvpDeathRefs/AVP_Fox_*.fbx`、`AvpRunRefs/AVP_Fox_Run*.fbx`
+  - `Stage4_UE5/`：`ue5_import_receipt.json`、`stage4d_polish_receipt.json`、`stage4g_er_combat_kit_receipt.json`、`stage4g_combat_v2_receipt.json`、`stage4h_run_v9_pounce_v4_receipt.json`、`stage4i_smooth_polish_receipt.json`、`SoftCorpse/`（XPBD 笼体/表面/蒙皮嵌入数据）
+  - **F 盘审片目录**：`F:/FPSGAMEData/ArtReviews/ForestWolf/20261222-CombatV2/`、`F:/FPSGAMEData/ArtReviews/ForestWolf/20261222-RunV9-PounceV4/`、`F:/FPSGAMEData/ArtReviews/ForestWolf/20261222-PolishSmooth/`、`F:/FPSGAMEData/ArtReviews/ForestWolf/20261223-DeathFix/`（软体兜底修复实拍）、`F:/FPSGAMEData/ArtReviews/ForestWolf/20261223-PoweredRagdollV3/`（Powered Ragdoll V3 三场景 D3D12 实拍验收）
 - **D 盘终版核心脚本与 C++ 运行时**：
-  - 核心生产/导入脚本（`Tools/Monsters/ForestWolf/`，精简保留 19 份终版脚本）：`canine_quadruped_solver.py`、`canine_batch2_solver.py`、`canine_eldenring_attacks.py`、`step1d_reconstruct_aaa_wolf_mouth.py`、`step2_furcards_rigify_and_lods.py`、`step2b_clean_tail_furcards_and_lods.py`、`step3b_bake_forest_wolf_batch{1,2}_blender.py`、`step3f_bake_rhythmic_fox_death_blender.py`、`step3j_bake_apex_wolf_run_v7.py`、`step3j_solve_front_ik_helper.py`、`step3k_bake_pounce_v2_blender.py`、`step3o_bake_er_combat_kit_blender.py`、`step4_import_forest_wolf_ue5.py`、`step4b_author_forest_wolf_soft_corpse.py`、`step4b_author_soft_cage.py`、`step4d_update_clean_tail_and_pounce_ue5.py`、`step4f_import_er_combat_kit_ue5.py`、`run_build_and_import.ps1`
-  - 运行时源码：`Source/FPSGAME/Monsters/ForestWolfMonster.{h,cpp}`、`WolfMonster.cpp`、`MonsterCoreStats.cpp`、`MonsterPreloadRegistry.cpp`、`DevelopmentSpawnComponent.cpp`（F6 刷怪接入）
+  - 核心生产/导入脚本（`Tools/Monsters/ForestWolf/`）：保留原 19 份并新增 `canine_combat_v2_attacks.py`、`canine_run_v9_solver.py`、`step3p_bake_combat_v2_blender.py`、`step3q_bake_run_v9_pounce_v4_blender.py`、`step3r_bake_smooth_polish_blender.py`、`step4g_import_combat_v2_ue5.py`、`step4h_import_run_v9_pounce_v4_ue5.py`、`step4i_import_smooth_polish_ue5.py`
+  - 运行时源码：`Source/FPSGAME/Monsters/ForestWolfMonster.{h,cpp}`、`MonsterRagdollPhysics.{h,cpp}`、`MineMonsterDeathAuditCommandlet.cpp`、`WolfMonster.{h,cpp}`、`QuadrupedAnimationTemplate.{h,cpp}`、`MonsterBTNodes.cpp`、`MonsterCoreStats.cpp`、`MonsterPreloadRegistry.cpp`、`DevelopmentSpawnComponent.cpp`（F6 刷怪接入）
 
 ## 2. 关键定稿规格摘要
 
 - **模型与动作标准**：严格平面关节弯折（零弧形橡胶腿）、口腔重建可张颌、2 槽洁净材质、待机/受击/眩晕足底零漂移、非匀速爆发节奏、Scheme X 重力倒地衔接 `M14SoftBodyDeath` 连续软体尸体。
-- **战斗与联机收尾**：+25% 第一人称可读近战间距（`255 / 280 cm`）、艾尔登法环三招近战（`ActiveMeleeVariant` 绑定 `ReplicatedUsing=OnRep_ActiveMeleeVariant`）、经 `FPawnPassthroughLease` 穿人越后落地且禁穿硬表面的高弧飞扑、防卡死寻路、`MonsterCoreStats` 独立词条（优先于父类 `AWolfMonster` 匹配）、`AWolfMonster::Mouth()` 适配 Rigify `head` 骨与专服解析兜底、主客时钟对齐与 `NetworkStateStarted > 0` 晚进守卫、URO 与专服纯视觉预载拆离。
+- **Combat V2.1 宽张口零滑步 4+1 战斗升级（2026-12-22）**：
+  - 剔除熊立拍地 `ER_RearSlamStrike` 与重复旧 `AttackRunBite`（均原位保留在盘上供回滚），启用 4 近战 + 1 飞扑自然距离/速度路由（`ActiveMeleeVariant = 0..3`，联机 `OnRep_ActiveMeleeVariant` 同步），并将全招大张口提至 `62°–70°`（保持 `12–23` 帧 + 轻微扬吻突出獠牙）及攻击频率降低约 40%（`BiteCooldown` `0.85→1.65s`、`BiteRecovery` `0.05→0.14s`、`PounceCooldown` `3.2→5.3s`、`PounceRecovery` `0.06→0.18s`）：
+    1. `AttackQuickBite`（`A_ForestWolf_AttackBite` `0.817s`，`68°` 宽张口 `12f` + `0 cm` 胶囊滑步 + 真实前爪抬步，0 夹逼，漂移 `≤0.83 cm`）
+    2. `AttackClaw`（`A_ForestWolf_AttackClaw` V3.2.1 `0.917s`，`62°` 咆哮单右爪前劈 + `+26 cm` 锁地跟步，0 后腿夹逼，漂移 `≤1.01 cm`）
+    3. `AttackBite`（`A_ForestWolf_ER_DoubleSnapBite` V2.1 `1.050s`，`68°/70°` 双段大口 `22f`、命中 `0.22..0.36s`/`0.50..0.66s` + `+24/+26 cm` 交替迈步，中段 `0.35..0.48s` 连续平滑转向无 55° 瞬转，漂移 `≤1.29 cm`）
+    4. `AttackRunBite`（`A_ForestWolf_ER_DashCarveBite` V2.2 `0.850s`，`68°` 凌空大口 `14f` + `+116 cm` 顺势冲刺 `1.5a-0.5a³` 适配 `565 cm/s` 疾跑，漂移 `≤1.17 cm`）
+    5. `AttackPounce`（`A_ForestWolf_AttackPounce` V4 `1.050s`，起跳距 `320–620 cm`、`+54 cm` 疾跑顺势压身起跳 `0.00..0.16s` + `76 cm` 爆发抛物线 `Alpha^0.86` `1280 cm/s` + 空中前 55% 公平微追瞄 `±16°` + 全程 `70°` 宽口扬吻直扑面门 `29f` + 贴脸合颚 + `+45 cm` 落地四爪铲地滑刹 `0.60..0.78s` + `0.72s` 平滑回转，夹逼 `42→3`）
+  - **+25% 提速与丝滑精修 Run V9.1 + Combat V2.3 / Pounce V4.1（2026-12-22 终版）**：
+    - 根除 UE 默认 URO 跳帧（关闭 `bEnableUpdateRateOptimizations`，改由 `UMonsterPresentationBudget` 22m 内原生满帧 + 远距 30/15fps + `OnlyTickPoseWhenRendered` 专服/屏外 0ms）、新增 `UQuadrupedTemplateAnimInstance::SyncPoseTransition()` 消除攻击混合 0→1 瞬跳、修复 `TurnInPlaceSideAlpha` 左右反转 1 帧跳变、`Chase→Idle` 改用 `BrakingDecelerationWalking=2400` 柔和减速并放宽冷却滞回 `StopGrace` `28→70 cm`。
+    - 全部 5 招战斗动作采用五次 C2 抬落步曲线与 `smooth_boost=2.2` 求解 + 全骨四元数同半球连续烘焙 + 舌/耳微随动，最大关节角加速度由 `20.6–25.9°/f²` 骤降至 `8.5–11.1°/f²`（降幅 2.3–2.9×），全招 `minZ ≥ +0.28 cm`、`AttackBite/AttackPounce` 0 夹逼；`Run / RunTurnL / RunTurnR` 升级为 `30f / 0.500s`（`2.00 Hz`、`2.825 m` 自然步幅、`565 cm/s`）+ 躯干微扭 + 耳尖随动，全部 8 条动画与既有步态确认 `AnimInterpolationType::LINEAR`。
+  - 根除滑步：移除攻击前摇倒退滑步与 180 cm 处 `Idle` 太空步（`MaintainCombatSpacing` 仅在 `< ~90 cm` 贴脸防穿模微退），`MeleeCameraClearance` `126→56 cm` 消除 2m 空气墙，`BlendSeconds` 提至 `0.11–0.13s`。
+  - **2026-12-23 软体死亡陷地与抽动修复（作为 `fps.ForestWolf.DeathMode=0` 回滚兜底保留）**：修复 `M14SoftBodyDeath` 在 `bTraceComplex=true` 单面地形/空心地板下射线漏检与底面法线误判问题，新增 `SafeTraceTopZ` 地面找回、零应变抬离与 `5.0s` 强制静置兜底（实拍见 `20261223-DeathFix/`）。
+  - **2026-12-23 死亡系统全面升级 — Powered Ragdoll V3（已剔除旧软体切换与预载冲突，并推广至全工程骨骼怪）**：
+    - 已彻底移除森林狼旧 `fps.ForestWolf.DeathMode` 软体切换分支与 `DA/SK_ForestWolf_SoftCorpse` 运行时预载，100% 独占 `SK_ForestWolf_PhysicsAsset` 25 根刚体 + 24 处单向铰链 Powered Ragdoll V3（保留活体 4K 顺滑毛发 PBR 法线与硬朗骨骼体积，彻底告别四面体软体“泄气气球”塌陷）。
+    - **全工程统一推广**：已将 Powered Ragdoll V3（活跃非循环死亡动画驱动 Chaos SLERP 电机 `bUpdateJointsFromAnimation` + 末端→近端→核心三阶段生理衰减 + 躯干触地 `2.4×` 加速泄力 + 命中部位创伤弱化 `0.18×` + 四足防轴向脊椎屈曲）统一推广覆盖全工程 35+ 种关节骨骼怪，并清除旧松垮 `else` 分支与 `UMonsterCorpseRagdollComponent` 的旧 SoftCorpse 劫持冲突（仅无骨肉体/无关节碰撞体怪保留 `M14SoftBodyDeath`）。
+    - **UE 5.8 回归与 D3D12 实拍验收**（DLL `2026-12-23 13:38:50`，`BUILD_EXIT=0 / OUR_STALE=0`）：`MineMonsterDeathAudit` **`23/23 PASS`** + `-HuskOnly` **`4/4 PASS`**（合计 **`27/27 PASS`**），全家族 D3D12 实拍目录 `F:/FPSGAMEData/ArtReviews/Monsters/20261223-PoweredRagdollV3-Rollout/` 与森林狼三场景目录 `F:/FPSGAMEData/ArtReviews/ForestWolf/20261223-PoweredRagdollV3/` 全部 `freezeJump=0.00 cm`、`postFreezeTick=0`。
 
 ## 3. 可逆收尾清退归档（`ForestWolfAndContactCloseout_20261222`）
 

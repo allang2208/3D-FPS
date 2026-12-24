@@ -144,7 +144,7 @@ void AWarhammerShockwave::ApplyWave(float Radius)
     GetWorld()->OverlapMultiByObjectType(Overlaps,Origin+FVector(0,0,65),FQuat::Identity,
         FCollisionObjectQueryParams::AllDynamicObjects,FCollisionShape::MakeBox(FVector(Radius,Radius,185)),Q);
     for(const auto& Overlap:Overlaps)
-        if(auto* Body=Cast<APawn>(Overlap.GetActor());Body&&!Body->ActorHasTag(TEXT("VillageDefense")))
+        if(AActor* Body=Overlap.GetActor();Body&&((Body->IsA<APawn>()&&!Body->ActorHasTag(TEXT("VillageDefense")))||Body->FindComponentByClass<UMonsterCombatComponent>()))
             Q.AddIgnoredActor(Body);
     const FVector PlaneNormal=GetActorUpVector().GetSafeNormal();
     for(const auto& Overlap:Overlaps)

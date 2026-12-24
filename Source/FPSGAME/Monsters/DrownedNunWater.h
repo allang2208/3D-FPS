@@ -18,6 +18,11 @@ class FPSGAME_API UDNWaterSurface : public UMeshComponent
     GENERATED_BODY()
 public:
     UPROPERTY(Transient) TObjectPtr<UDNWaterData> Cache;
+    /** Optional custom local bounds for wide sweeping fluid caches (e.g. SteleCantor 820 cm wide deluge). */
+    FBox CustomLocalBounds = FBox(ForceInit);
+    bool bUseCustomLocalBounds = false;
+    /** Optional sample-rate override (Hz) for DNW2 caches authored at 60 Hz (0 = default DrownedNun 20/30 Hz). */
+    float CustomSampleRateHz = 0.f;
     void Show(int32 Clip,float Age,const TArray<uint16>& Limits,const TArray<int16>& Bed);
     void ClearSurface();
     void ShowBurst(float Age,const TArray<uint16>& Limits,const TArray<int16>& Beds);

@@ -625,12 +625,16 @@ void AMinerZombie::Tick(float DeltaSeconds)
         if (GetNetMode() != NM_DedicatedServer) UpdateEquipmentVisuals(DeltaSeconds);
         return;
     }
-    // Non-authority client Scheme C muscle-decay & handoff speed limiter (retired to 0.00ms upon FreezeDeathRagdoll).
+    // Non-authority client Powered Ragdoll V3 decay & handoff speed limiter (retired to 0.00ms upon FreezeDeathRagdoll).
     if (State == ENurseState::Dead && bRagdollActive && !HasAuthority() && GetMesh() && GetMesh()->IsSimulatingPhysics())
     {
+        MonsterRagdollPhysics::AdvancePoweredDeathAnim(GetMesh(), ClientMuscleDecay, DeltaSeconds);
         MonsterRagdollPhysics::LimitHandoffSpeed(GetMesh(), ClientRagdollHandoff, DeltaSeconds);
         if (ClientMuscleDecay.bEnabled)
-            MonsterRagdollPhysics::UpdateMuscleDecay(GetMesh(), ClientMuscleDecay, DeltaSeconds);
+        {
+            const bool bTorsoOnFloor = MonsterRagdollPhysics::IsTorsoGroundedForDecay(GetMesh(), TEXT("Hips"), ClientMuscleDecay, 32.f);
+            MonsterRagdollPhysics::UpdateMuscleDecay(GetMesh(), ClientMuscleDecay, DeltaSeconds, bTorsoOnFloor);
+        }
         return;
     }
     if (bEmerging && State != ENurseState::Dead)
@@ -1417,42 +1421,16 @@ void AMinerZombie::StartDeathRagdoll()
     BodyMesh->UpdateKinematicBonesToAnim(BodyMesh->GetComponentSpaceTransforms(), ETeleportType::TeleportPhysics, false, EAllowKinematicDeferral::DisallowDeferral);
     MonsterRagdollPhysics::AlignContainerRoot(BodyMesh, TEXT("Hips"));
     const float ClientMass = ActorHasTag(TEXT("ForemanZombie")) ? 185.f : ActorHasTag(TEXT("SupportBeamBrute")) ? 170.f : 72.f;
-    if (MonsterRagdollPhysics::IsMuscleDecayEnabled())
+    const FMonsterRagdollTuningProfile Profile = MonsterRagdollPhysics::MakeMinerCorpseProfile(ClientMass);
+    ClientMuscleDecay = FMonsterMuscleDecayState{};
+    ClientMuscleDecay.HitZone = HitZone;
+    MonsterRagdollPhysics::ApplyCorpsePhysicsTuning(BodyMesh, TEXT("Hips"), Profile, ClientMuscleDecay);
+    if (ClientMuscleDecay.bEnabled)
     {
-        const FMonsterRagdollTuningProfile Profile = MonsterRagdollPhysics::MakeMinerCorpseProfile(ClientMass);
-        MonsterRagdollPhysics::ApplyCorpsePhysicsTuning(BodyMesh, TEXT("Hips"), Profile, ClientMuscleDecay);
         MonsterRagdollPhysics::CaptureHandoffDriveTargets(BodyMesh, ClientMuscleDecay);
     }
-    for (FConstraintInstance* Joint : BodyMesh->Constraints)
-    {
-        ClientMuscleDecay = FMonsterMuscleDecayState{};
-        MonsterRagdollPhysics::RelaxJointDrives(BodyMesh);
-        for (FBodyInstance* Body : BodyMesh->Bodies)
-        {
-            if (!Body || !Body->BodySetup.IsValid()) continue;
-            const FString Name = Body->BodySetup->BoneName.ToString().ToLower();
-            const bool bTorso = Name == TEXT("hips") || Name.Contains(TEXT("spine"));
-            Body->LinearDamping = 0.22f;
-            Body->AngularDamping = bTorso ? 1.05f : 0.80f;
-            Body->UpdateDampingProperties();
-            Body->SetMaxDepenetrationVelocity(140.f);
-        }
-        else if (ChildName == TEXT("leftarm") || ChildName == TEXT("rightarm"))
-        {
-            Joint->SetAngularSwing1Limit(ACM_Limited, 85.f);
-            Joint->SetAngularSwing2Limit(ACM_Limited, 65.f);
-            Joint->SetAngularTwistLimit(ACM_Limited, 45.f);
-        }
-        else if (ChildName.Contains(TEXT("upleg")))
-        {
-            Joint->SetAngularSwing1Limit(ACM_Limited, 68.f);
-            Joint->SetAngularSwing2Limit(ACM_Limited, 34.f);
-            Joint->SetAngularTwistLimit(ACM_Limited, 24.f);
-        }
-        Joint->SetProjectionParams(true, 0.30f, 0.f, 2.f, 180.f);
-    }
     BodyMesh->SetEnableGravity(true);
-    BodyMesh->bPauseAnims = true;
+    MonsterRagdollPhysics::EnablePoweredRagdollDrive(BodyMesh, ClientMuscleDecay);
     BodyMesh->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipAllBones;
     BodyMesh->SetAllBodiesSimulatePhysics(true);
     BodyMesh->SetSimulatePhysics(true);
@@ -1512,9 +1490,10 @@ void AMinerZombie::FreezeDeathRagdoll()
     BodyMesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
     ClientRagdollHandoff.FramesRemaining = 0;
     ClientMuscleDecay = FMonsterMuscleDecayState{};
+    BodyMesh->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipSimulatingBones;
+    BodyMesh->bUpdateJointsFromAnimation = false;
     if (FrozenPose.bIsValid)
     {
-        BodyMesh->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipSimulatingBones;
         if (auto* Animation = GetBlendedAnimation())
             Animation->HoldSnapshot(FrozenPose);
         MonsterRagdollPhysics::ForceEvaluatePose(BodyMesh);
