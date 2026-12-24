@@ -1,0 +1,83 @@
+{
+  "batch": "SniperMW19AndStocksCloseout_20261224",
+  "timestamp": "2026-12-24T14:04:11",
+  "same_drive_archive_only": true,
+  "space_released_bytes": 0,
+  "total_files_archived": 1756,
+  "total_bytes_archived": 1969524884,
+  "total_mib_archived": 1878.29,
+  "skipped_count": 0,
+  "by_drive": {
+    "D": {
+      "trash_root": "D:/FPS3D/FPSGAME/trash/SniperMW19AndStocksCloseout_20261224",
+      "files": 1493,
+      "bytes": 797659555,
+      "mib": 760.71
+    },
+    "F": {
+      "trash_root": "F:/FPSGAMEData/trash/SniperMW19AndStocksCloseout_20261224",
+      "files": 263,
+      "bytes": 1171865329,
+      "mib": 1117.58
+    }
+  },
+  "by_reason": {
+    "intermediate_work_cache": {
+      "files": 1423,
+      "bytes": 795783328,
+      "mib": 758.92
+    },
+    "oneoff_diag_script": {
+      "files": 8,
+      "bytes": 54408,
+      "mib": 0.05
+    },
+    "oneoff_qa_script": {
+      "files": 9,
+      "bytes": 145368,
+      "mib": 0.14
+    },
+    "oneoff_review_script": {
+      "files": 11,
+      "bytes": 106054,
+      "mib": 0.1
+    },
+    "oneoff_review_viewer": {
+      "files": 3,
+      "bytes": 31650,
+      "mib": 0.03
+    },
+    "python_bytecode_cache": {
+      "files": 32,
+      "bytes": 1405182,
+      "mib": 1.34
+    },
+    "review_screenshots_media": {
+      "files": 169,
+      "bytes": 619681193,
+      "mib": 590.97
+    },
+    "superseded_r1_solver": {
+      "files": 2,
+      "bytes": 33589,
+      "mib": 0.03
+    },
+    "superseded_r2_solver": {
+      "files": 5,
+      "bytes": 99976,
+      "mib": 0.1
+    },
+    "superseded_stage_iteration": {
+      "files": 12,
+      "bytes": 399558677,
+      "mib": 381.05
+    },
+    "temp_ue_staging_host": {
+      "files": 82,
+      "bytes": 152625459,
+      "mib": 145.55
+    }
+  },
+  "preserved_final_masters_count": 22,
+  "full_ledger_path": "F:/FPSGAMEData/ArtProduction/SniperMW19AndStocksCloseout_20261224/retired.json"
+}

@@ -236,12 +236,14 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
         // Both SK_SVD_ModularStock and SK_SVCH_RealFoldingSights share the same 5.00° rolled WPN_root;
         // SVCHWeaponAssets::SightUp zeroes that roll so ZM-762S's side relief plaques sit 0.00° upright on both rifles.
         const FVector Up=(bSVCH||Zhiming)?SVCHWeaponAssets::SightUp:FVector::UpVector;
-        // SVD replaces its separate factory muzzle. SVCH's integrated tip is
-        // retained inside the exterior collar; neither gun/arm mesh is changed.
-        const FVector Seat=bSVCH?SVCHWeaponAssets::MuzzlePoint-Forward*(Zhiming?0.f:.012f):SVDAttachments::MuzzleMount;
+        // Both SVD and SVCh hide their split factory muzzle section and seat onto the bare barrel crown.
+        // Upgraded ZM-762S has an integrated 7 mm over-barrel tapered sleeve starting at X=-0.7 cm;
+        // legacy heavy sniper can starts at X=0 cm and overlaps 0.40 cm onto SVCh's bare barrel crown.
+        const FVector Seat=bSVCH?(Zhiming?SVCHWeaponAssets::MuzzleMount:SVCHWeaponAssets::MuzzleMount-Forward*.004f):SVDAttachments::MuzzleMount;
         MuzzleAttachment->SetRelativeTransform(FTransform(FRotationMatrix::MakeFromXZ(Forward,Up).ToQuat(),Seat,FVector(.01f)));
         MuzzleAttachment->SetVisibility(true);
         SVDAttachments::FactorySections(AKMViewmodel,TEXT("FactoryMuzzle"),false);
+        SVCHWeaponAssets::FactoryMuzzle(AKMViewmodel,false);
         MuzzleLocalAxis=FVector::ForwardVector;
         MuzzleLocalTip=FVector(Zhiming?SniperSuppressorAssets::ZhimingTipCM:SniperSuppressorAssets::TipCM,0,0);
         if(const auto* Tip=Part->FindSocket(TEXT("Muzzle")))MuzzleLocalTip=Tip->RelativeLocation;
@@ -293,7 +295,7 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
         if (!bInventoryWeaponReady || bSilentHunterActive)
         { ConfigureMuzzleAttachment(TEXT("false")); return; }
         if (!IsHK416Weapon() && !bUseQBZ191 && MuzzleVariant == Variant && MuzzleAttachment && MuzzleAttachment->GetStaticMesh())
-        { MuzzleAttachment->SetVisibility(true); return; }
+        { MuzzleAttachment->SetVisibility(true); SVCHWeaponAssets::FactoryMuzzle(AKMViewmodel, false); return; }
         auto* SuppressorMesh = LoadObject<UStaticMesh>(nullptr, *CommonHK416Parts::MeshPath(ActiveInventoryWeaponDefinition, Variant));
         if (!SuppressorMesh) { UE_LOG(LogTemp, Error, TEXT("Multi-caliber suppressor: missing fitted part for %s"), *ActiveInventoryWeaponDefinition); return; }
         // The 715 uses its measured +X-forward muzzle interface. Other hosts
@@ -411,6 +413,7 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
     }
     const FString Desired=Valid&&bUsingM4Infima&&bInventoryWeaponReady?Variant:TEXT("");
     auto* Rifle=AKMViewmodel->GetSkeletalMeshAsset();if(!Rifle)return;
+    const bool bSVCH=SVCHWeaponAssets::Matches(AKMViewmodel);
     if(!Desired.IsEmpty())
     {
         const FString Key=Desired==TEXT("true")?TEXT("suppressor"):Desired;
@@ -439,7 +442,6 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
         const auto& Ref=Rifle->GetRefSkeleton();
         auto Bone=[&](const TCHAR* Name){FTransform T=FTransform::Identity;for(int32 I=Ref.FindBoneIndex(Name);I!=INDEX_NONE;I=Ref.GetParentIndex(I))T=T*Ref.GetRefBonePose()[I];return T;};
         const auto Root=Bone(TEXT("WPN_root")),Rear=Bone(TEXT("WPN_RearSight")),Front=Bone(TEXT("WPN_FrontSight")),Muzzle=Bone(TEXT("WPN_SOCKET_Muzzle"));
-        const bool bSVCH=SVCHWeaponAssets::Matches(AKMViewmodel);
         const FVector Forward=bSVCH?Root.TransformVectorNoScale(SVCHWeaponAssets::FrontSight-SVCHWeaponAssets::RearSight).GetSafeNormal():bUseM16?Root.GetRotation().GetAxisY():(Front.GetLocation()-Rear.GetLocation()).GetSafeNormal();
         const FVector Up=bSVCH?Root.TransformVectorNoScale(SVCHWeaponAssets::SightUp).GetSafeNormal():bUseM16?Root.GetRotation().GetAxisZ():Rear.GetRotation().GetAxisZ();
         const FQuat SourceFrame=FRotationMatrix::MakeFromXZ(MuzzleLocalAxis,FVector::UpVector).ToQuat();
@@ -450,7 +452,7 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
         // centre. Astral Orrery's compensator-free square crown sits 3.70 cm ahead.
         const FVector M16MuzzleBase = Bone(M16WeaponAssets::MuzzleMountBone).GetLocation()
             + (M16AstralOrrery::InstalledOn(AKMViewmodel) ? Forward * M16AstralOrrery::MuzzleForwardOffsetCM : FVector::ZeroVector);
-        const FVector MountLocation=bSVCH?Root.TransformPosition(SVCHWeaponAssets::MuzzlePoint):bUseM16?M16MuzzleBase:Muzzle.GetLocation()-Forward*BackOffset;
+        const FVector MountLocation=bSVCH?Root.TransformPosition(SVCHWeaponAssets::MuzzleMount):bUseM16?M16MuzzleBase:Muzzle.GetLocation()-Forward*BackOffset;
         const FTransform Mount(TargetFrame*SourceFrame.Inverse(),MountLocation,FVector::OneVector);
         MuzzleAttachment->SetRelativeTransform(Mount.GetRelativeTransform(Root));
     }
@@ -461,7 +463,7 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
         if(Rifle->GetMaterials().IsValidIndex(M))
         {
             const FString Slot=Rifle->GetMaterials()[M].MaterialSlotName.ToString();
-            const bool FactoryMuzzle=bUseM16?Slot==M16WeaponAssets::MuzzleMaterialSlot:Slot.Contains(TEXT("Flash_Hider"));
+            const bool FactoryMuzzle=bSVCH?Slot==TEXT("SVCH_FactoryMuzzle"):bUseM16?Slot==M16WeaponAssets::MuzzleMaterialSlot:Slot.Contains(TEXT("Flash_Hider"));
             if(FactoryMuzzle)AKMViewmodel->ShowMaterialSection(M,S,Desired.IsEmpty(),L);
         }
     }

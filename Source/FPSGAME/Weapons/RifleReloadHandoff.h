@@ -16,6 +16,7 @@ namespace RifleReloadHandoff
             || Definition == TEXT("ue_akm") || Definition == TEXT("ue_a762")
             || Definition == TEXT("ue_ash12") || Definition == TEXT("ue_svd")
             || Definition == TEXT("ue_svch")
+            || Definition == TEXT("ue_m24")
             || Definition == TEXT("ue_saiga12k");
     }
 
@@ -46,9 +47,9 @@ namespace RifleReloadHandoff
         float FramingStart;
         float PoseWindow = .12f;
         if (Definition == TEXT("ue_m4a1") || Definition == TEXT("ue_hk416") || Definition == TEXT("ue_qbz191") || Definition == TEXT("ue_m16a2")
-            || Definition == TEXT("ue_saiga12k"))
+            || Definition == TEXT("ue_saiga12k") || Definition == TEXT("ue_svd") || Definition == TEXT("ue_svch") || Definition == TEXT("ue_m24"))
         {
-            // MW19 R8 clips start and end directly at exact camera-space idle.
+            // MW19 clips start and end directly at exact camera-space idle.
             FramingStart = FMath::Max(0.f, SourceEnd - .14f);
             PoseWindow = .10f;
         }
@@ -63,13 +64,6 @@ namespace RifleReloadHandoff
         {
             // Oden returns to the same locked carry after the right-hand recatch.
             FramingStart = FMath::Max(0.f, SourceEnd - .14f);
-            PoseWindow = .10f;
-        }
-        else if (Definition == TEXT("ue_svd") || Definition == TEXT("ue_svch"))
-        {
-            // These rifles share the same source regrip. Recover the component
-            // anchor before FinishWeaponAction clears it, including SVCH.
-            FramingStart = SourceEnd - RifleReloadRecovery::ReturnSeconds(false, bEmpty);
             PoseWindow = .10f;
         }
         else

@@ -199,6 +199,11 @@ bool FPlayer::BeginLong(const FString& Definition,UAnimSequence* Clip,const FWea
                 if (Path.EndsWith(TEXT("_fire_ads"))) Path=P.ADS->Path;
                 else if (Path.EndsWith(TEXT("_fire"))) Path=P.Hip->Path;
             }
+            if (Definition==TEXT("ue_m24") && Path.StartsWith(TEXT("/Game/Weapons/M24_MW19_20261223/")))
+            {
+                if (Path.EndsWith(TEXT("_fire_ads_light"))) Path=P.ADS->Path;
+                else if (Path.EndsWith(TEXT("_fire_light"))) Path=P.Hip->Path;
+            }
             for(const FTrack* T:{P.Hip,P.ADS,P.Last})
             {
                 if(!T||!Path.Equals(T->Path,ESearchCase::IgnoreCase))continue;

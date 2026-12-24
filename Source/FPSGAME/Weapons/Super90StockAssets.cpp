@@ -29,6 +29,7 @@ UStaticMeshComponent* Super90StockAssets::Configure(AActor* Owner,USkeletalMeshC
                 Existing->SetupAttachment(Host,TEXT("WPN_root"));
                 Existing->SetCollisionEnabled(ECollisionEnabled::NoCollision);
                 Existing->SetCastShadow(false);Existing->bReceivesDecals=false;
+                Existing->SetVisibleInRayTracing(false);Existing->SetAffectDistanceFieldLighting(false);Existing->SetAffectDynamicIndirectLighting(false);
                 Existing->RegisterComponent();
             }
             Existing->AttachToComponent(Host,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));

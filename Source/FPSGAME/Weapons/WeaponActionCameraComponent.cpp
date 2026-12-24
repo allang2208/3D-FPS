@@ -227,6 +227,39 @@ void ReloadPKM(float Time, float End, TConstArrayView<float> Contacts,
     }
 }
 
+void EquipRSH12ForegripDraw(float Time, float End, FPose& Follow, FPose& Impacts)
+{
+    // Non-linear COD-style low-ready draw for foregrip-equipped RSh-12 (0.6667 s source clock).
+    // Note: UWeaponActionCameraComponent::Apply scales equip Follow/Impacts by Strength*FollowScale (~5.6x),
+    // so source keys are authored in pre-gain units to deliver ~1.1-1.5 deg crisp tactile punch!
+    const float Scale = End > 0.01f ? (End / (120.f / 180.f)) : 1.f;
+    const float Catch = 0.215f * Scale;
+    const FKey Keys[] = {
+        {0.f, {}, {}},
+        {0.065f * Scale, {.06f, -.03f, -.09f}, {-.03f, -.02f, -.03f}},
+        {0.165f * Scale, {.16f, -.06f, -.14f}, {-.07f, -.02f, .05f}},
+        {Catch, {-.18f, .09f, .22f}, {.06f, .04f, -.07f}},
+        {0.345f * Scale, {-.09f, .04f, .07f}, {.03f, .01f, -.03f}},
+        {0.490f * Scale, {.03f, -.01f, -.03f}, {0.f, 0.f, .01f}},
+        {0.600f * Scale, {}, {}},
+        {End, {}, {}}
+    };
+    Follow = Curve(Keys, Time);
+    // Crisp 13.5 Hz damped mechanical catch shiver locked to foregrip palm impact at t = 0.215 s.
+    const float Dt = Time - Catch;
+    if (Dt > 0.f && Dt < 0.26f)
+    {
+        const float Rise = FMath::SmoothStep(0.f, 0.010f, Dt);
+        const float Taper = 1.f - FMath::SmoothStep(0.17f, 0.26f, Dt);
+        const float Wave = Rise * Taper * FMath::Exp(-21.f * Dt) * FMath::Sin(2.f * PI * 13.5f * Dt);
+        Follow.Angles.X += -0.075f * Wave;
+        Follow.Angles.Z += 0.105f * Wave;
+        Follow.Position.Z += -0.018f * Wave;
+    }
+    Impact(Impacts, Time, Catch, FMath::Min(0.20f * Scale, FMath::Max(0.01f, End - Catch)),
+        {-.09f, .045f, .11f}, {.04f, .02f, -.04f});
+}
+
 void EquipPKM(float Time, float End, FPose& Follow, FPose& Impacts)
 {
     // EquipCharge31: open left hand catches at .39 s; the .90 s clip lowers
@@ -532,6 +565,8 @@ void Authored(EM4CameraAction Action,float Time,float End,TConstArrayView<float>
         ReloadRevolverSpeedCOD(Time,End,Contacts,Follow,Impacts);
     else if(Action==EM4CameraAction::RSH12SingleCOD)
         ReloadRevolverSingleCOD(Time,End,Contacts,Follow,Impacts);
+    else if(Action==EM4CameraAction::RSH12ForegripDraw)
+        EquipRSH12ForegripDraw(Time,End,Follow,Impacts);
     else if(Action==EM4CameraAction::RSH12Reload||Action==EM4CameraAction::RSH12ReloadEmpty)
         ReloadRSH12(Time,End,Contacts,Action==EM4CameraAction::RSH12ReloadEmpty,Follow,Impacts);
     else if(Action==EM4CameraAction::M249SideReload||Action==EM4CameraAction::M249SideReloadEmpty)
@@ -667,7 +702,8 @@ void UWeaponActionCameraComponent::Apply(UCameraComponent& Camera, EM4CameraActi
     const float ImpactScale = FMath::Clamp(ImpactStrength, 0.f, 2.f);
     FVector Angles = (Follow.Angles * FollowScale + Impacts.Angles * ImpactScale) * Weight;
     FVector Position = (Follow.Position * FollowScale + Impacts.Position * ImpactScale) * Weight;
-    const bool bEquip = Action == EM4CameraAction::PKMEquip || Action == EM4CameraAction::EquipCharge;
+    const bool bEquip = Action == EM4CameraAction::PKMEquip || Action == EM4CameraAction::EquipCharge
+        || Action == EM4CameraAction::RSH12ForegripDraw;
     const bool bEquipHandoff = bEquipTransitionPending || (bEquipWasActive && (!bEquip || SourceSeconds < PreviousEquipSource));
     if (bEquipHandoff)
     {

@@ -4,6 +4,7 @@
 #include "Animation/BoneReference.h"
 #include "BonePose.h"
 #include "M24WeaponAssets.h"
+#include "M24MW19Assets.h"
 #include "PKMLowpolyWeaponAssets.h"
 #include "LMG201WeaponAssets.h"
 #include "M249ReloadTiming.h"
@@ -391,41 +392,38 @@ struct FM24BipodBoltStabilizeNode : FAnimNode_Base
         {
         case EBipodStabilizeMode::M24Bolt:
         {
-            // Shot recoil window (0.00..0.33 s) -> tight bolt-cycle window (0.42..1.83 s).
-            const float BoltPhase = FMath::SmoothStep(.26f, .42f, SourceTime);
+            // MW19 SP-R 208 shot recoil window (0.00..0.38 s) -> tight bolt-cycle window (0.45..1.77 s).
+            const float BoltPhase = FMath::SmoothStep(.34f, .46f, SourceTime);
             KeepPos = FMath::Lerp(.28f, .035f, BoltPhase);
             KeepRot = FMath::Lerp(.28f, .045f, BoltPhase);
-            AddImpulse(M24WeaponAssets::BoltLift, .15f, 28.f, 0.f, .03f, .05f, .10f, -.22f);
-            AddImpulse(M24WeaponAssets::BoltPull, .16f, 26.f, -.14f, 0.f, 0.f, .14f, .12f);
-            AddImpulse(M24WeaponAssets::BoltEject, .14f, 30.f, -.08f, 0.f, 0.f, .08f, 0.f);
-            AddImpulse(M24WeaponAssets::BoltPush, .14f, 24.f, .10f, 0.f, 0.f, -.08f, -.08f);
-            AddImpulse(M24WeaponAssets::BoltClosed, .18f, 32.f, .04f, -.04f, -.08f, -.18f, .26f);
+            AddImpulse(M24MW19Assets::FireBoltLift, .15f, 28.f, 0.f, .03f, .05f, .10f, -.22f);
+            AddImpulse(M24MW19Assets::FireBoltPull, .16f, 26.f, -.14f, 0.f, 0.f, .14f, .12f);
+            AddImpulse(M24MW19Assets::FireBoltEject, .14f, 30.f, -.08f, 0.f, 0.f, .08f, 0.f);
+            AddImpulse(M24MW19Assets::FireBoltPush, .14f, 24.f, .10f, 0.f, 0.f, -.08f, -.08f);
+            AddImpulse(M24MW19Assets::FireBoltClosed, .18f, 32.f, .04f, -.04f, -.08f, -.18f, .26f);
             break;
         }
         case EBipodStabilizeMode::M24Reload:
         {
             KeepPos = .06f;
             KeepRot = .15f;
-            AddImpulse(M24WeaponAssets::MagazineOut, .16f, 22.f, 0.f, 0.f, -.06f, -.14f, .12f);
-            AddImpulse(M24WeaponAssets::MagazineInsert, .14f, 24.f, .04f, 0.f, .08f, .16f, -.10f);
-            AddImpulse(M24WeaponAssets::MagazineSeat, .18f, 28.f, .04f, 0.f, .12f, .24f, -.14f);
+            AddImpulse(0.65f, .16f, 22.f, 0.f, 0.f, -.06f, -.14f, .12f);
+            AddImpulse(M24MW19Assets::ReloadInsert - .12f, .14f, 24.f, .04f, 0.f, .08f, .16f, -.10f);
+            AddImpulse(M24MW19Assets::ReloadInsert, .18f, 28.f, .04f, 0.f, .12f, .24f, -.14f);
             break;
         }
         case EBipodStabilizeMode::M24ReloadEmpty:
         {
-            // Phase 1 (0..1.70 s): gentle mounted mag exchange.
-            // Phase 2 (1.95..3.67 s): tighten to exact M24 bolt-cycle stability, eliminating the 69.7 deg freehand flip.
-            const float BoltPhase = FMath::SmoothStep(1.70f, 1.98f, SourceTime);
+            // Phase 1 (0..2.65 s): gentle mounted open-bolt & mag exchange.
+            // Phase 2 (2.80..3.93 s): tighten to exact M24 bolt-close stability.
+            const float BoltPhase = FMath::SmoothStep(2.65f, 2.95f, SourceTime);
             KeepPos = FMath::Lerp(.05f, .015f, BoltPhase);
             KeepRot = FMath::Lerp(.15f, .045f, BoltPhase);
-            AddImpulse(M24WeaponAssets::MagazineOut, .16f, 22.f, 0.f, 0.f, -.06f, -.14f, .12f);
-            AddImpulse(M24WeaponAssets::MagazineInsert, .14f, 24.f, .04f, 0.f, .08f, .16f, -.10f);
-            AddImpulse(M24WeaponAssets::MagazineSeat, .18f, 28.f, .04f, 0.f, .12f, .24f, -.14f);
-            AddImpulse(M24WeaponAssets::ChargeLift, .15f, 28.f, 0.f, .03f, .05f, .10f, -.22f);
-            AddImpulse(M24WeaponAssets::ChargePull, .16f, 26.f, -.14f, 0.f, 0.f, .14f, .12f);
-            AddImpulse(M24WeaponAssets::ChargeEject, .14f, 30.f, -.08f, 0.f, 0.f, .08f, 0.f);
-            AddImpulse(M24WeaponAssets::ChargePush, .14f, 24.f, .10f, 0.f, 0.f, -.08f, -.08f);
-            AddImpulse(M24WeaponAssets::ChargeRelease, .18f, 32.f, .04f, -.04f, -.08f, -.18f, .26f);
+            AddImpulse(M24MW19Assets::ReloadEmptyOpenEject, .16f, 26.f, -.12f, 0.f, 0.f, .12f, .12f);
+            AddImpulse(1.20f, .16f, 22.f, 0.f, 0.f, -.06f, -.14f, .12f);
+            AddImpulse(M24MW19Assets::ReloadEmptyInsert, .18f, 28.f, .04f, 0.f, .12f, .24f, -.14f);
+            AddImpulse(M24MW19Assets::ReloadEmptyReady - .14f, .14f, 24.f, .10f, 0.f, 0.f, -.08f, -.08f);
+            AddImpulse(M24MW19Assets::ReloadEmptyReady, .18f, 32.f, .04f, -.04f, -.08f, -.18f, .26f);
             break;
         }
         case EBipodStabilizeMode::PKMReload:

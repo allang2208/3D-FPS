@@ -1,0 +1,64 @@
+{
+  "batch": "SniperMW19AndStocksCloseout_20261224",
+  "base_origin_main": "809ef6967",
+  "direct_published_summary": {
+    "new_source_files": [
+      "Source/FPSGAME/Weapons/SVDMW19Assets.h",
+      "Source/FPSGAME/Weapons/SVDMW19Camera.inl",
+      "Source/FPSGAME/Weapons/SVCHMW19Assets.h",
+      "Source/FPSGAME/Weapons/SVCHMW19Camera.inl",
+      "Source/FPSGAME/Weapons/M24MW19Assets.h",
+      "Source/FPSGAME/Weapons/M24MW19Camera.inl"
+    ],
+    "modified_self_contained_source_files": [
+      "Source/FPSGAME/Weapons/RSH12WeaponAssets.h",
+      "Source/FPSGAME/Weapons/RevolverBasiliskFit.h",
+      "Source/FPSGAME/Weapons/SVCHWeaponAssets.h",
+      "Source/FPSGAME/Weapons/M870FurnitureAssets.cpp",
+      "Source/FPSGAME/Weapons/Super90StockAssets.cpp",
+      "Source/FPSGAME/Weapons/M4MuzzleVisual.cpp",
+      "Source/FPSGAME/Weapons/WeaponReloadStages.cpp",
+      "Source/FPSGAME/Weapons/GunplayRecoilMotion.cpp",
+      "Source/FPSGAME/Weapons/RifleReloadHandoff.h",
+      "Source/FPSGAME/Weapons/RifleHipFraming.cpp",
+      "Source/FPSGAME/Weapons/M24BipodBoltStabilizeNode.h",
+      "Source/FPSGAME/Weapons/WeaponActionCameraComponent.h",
+      "Source/FPSGAME/Weapons/WeaponActionCameraComponent.cpp",
+      "Source/FPSGAME/Multiplayer/ColdSteelQuickCombatAuthority.cpp"
+    ],
+    "surgically_patched_shared_files": [
+      "Source/FPSGAME/Weapons/LegendaryTacticalStock.h (only ue_m870, ue_super90, ue_saiga12k, ue_svch families)",
+      "Source/FPSGAME/Weapons/WeaponMagazineDrop.cpp (only SVDMW19/SVCHMW19/M24MW19 headers & drop-mag timing blocks; preserves origin/main LMG201 block)",
+      "Source/FPSGAME/Weapons/ResonanceData.inl (only Route8 svd_0 & Route13 svch_0 grip pose keys and Slots[] idle/aim seats; preserves origin/main other routes)",
+      "Source/FPSGAME/Weapons/ResonanceWindows.inl (only Route8 SVD MW19 55 windows & Route13 SVCh MW19 42 windows with recomputed WindowOffsets[]; omits unpushed LMG201 MW19 windows)",
+      "Source/FPSGAME/FPSGAMECharacterActionPriority.cpp (only bMW19MeleeHitSwitched=false; in ResetActionsForPriority)",
+      "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp (only SVCHMagazineAssets/SVDWeaponAssets/M24Attachments/SniperSkeletonStock includes, P0-2 -NullRHI DS hidden-section fallbacks for SVCh/SVD/M24[with m24_cheekrest exemption]/Saiga12K & SVDWeaponAssets::Matches deterministic 3P sort)",
+      "Config/DefaultGame.ini (only +DirectoriesToAlwaysCook for RSH12/ForegripDraw20261222, SVD_MW19_20261223, SVCH_MW19_20261223, M24_MW19_20261223)",
+      "Docs/Production/README.md (only this batch's 2026-12-24 closeout audit, M24 MW19, SVCh MuzzleRefit, SVCh MW19, SVD MW19 and RSH-12 Foregrip Draw entries)",
+      "skills/ue5-weapon-workflow/SKILL.md (only pointer to sniper-mw19-gmod-contacts-and-ds-contracts.md)",
+      "skills/ue5-gmod-workflow/SKILL.md (only pointer to sniper-mw19-gmod-contacts-and-ds-contracts.md)",
+      "skills/_shared/fpsgame-task-closeout-audit/references/closeout-audit-checklist.md (only sniper DS non-replacing stock exemption, W.GunSounds path normalization & QuickCombat rejection rollback bullet)"
+    ],
+    "new_skill_files": [
+      "skills/ue5-weapon-workflow/references/sniper-mw19-gmod-contacts-and-ds-contracts.md"
+    ],
+    "tool_directories": [
+      "Tools/RSH12ForegripDraw_20261222/ (7 kept final production scripts)",
+      "Tools/Weapons/LegendaryStockV5Upgrade_20261222/ (4 kept final production scripts)",
+      "Tools/SVD_MW19_GMod_20261222/ (16 kept final production scripts)",
+      "Tools/SVD_MW19_Game_20261223/ (8 kept final production scripts)",
+      "Tools/SVCH_MW19_GMod_20261223/ (16 kept final production scripts)",
+      "Tools/SVCH_MW19_Game_20261223/ (5 kept final production scripts)",
+      "Tools/Weapons/SVCH_MuzzleRefit_20261223/ (4 kept final production scripts)",
+      "Tools/M24_MW19_GMod_20261223/ (15 kept final production scripts)",
+      "Tools/M24_MW19_Game_20261223/ (5 kept final production scripts)"
+    ]
+  },
+  "local_host_only_hooks_excluded_to_prevent_concurrent_leak": [
+    "Source/FPSGAME/FPSGAMECharacter.h (UsesMW19{SVD,SVCH,M24}Motion(), RSH12ForegripDrawAnimation, MW19SVDMelee* fields) & unpushed concurrent-session split files FPSGAMECharacter{Initialization,WeaponState,ActionPose,Camera,AssetsAudio,Firing}.cpp",
+    "Source/FPSGAME/Weapons/LongGunAudio.cpp, LongGunReloadAudio.cpp, WeaponOwnershipPreloadSubsystem.cpp & Source/FPSGAME/Skills/QuickCombatPresentation.cpp (unpushed concurrent-session split files carrying our SVD/SVCh/M24 audio banks, DS-safe RSH-12/sniper preloads & MW19 melee presentation guards)",
+    "Source/FPSGAME/Characters/FPSPlayerBodyGunEffects.cpp (depends on LongGunAudio/FittedGunReports split not yet on origin/main; carries our P0-1 ue_svch/ue_m24 FittedGunReports & RSH-12 ForegripDrawSounds whitelist)",
+    "Source/FPSGAME/Weapons/{FPSGunplayAnimInstance,M4TacticalSprintComponent,M4DrumVisual,FPSWeaponEmission,WeaponBipodDeploymentComponent,SkeletonStockVisual}.cpp, Source/FPSGAME/Skills/{FPSQuickCombatComponent,QuickCombatContact}.cpp, Source/FPSGAME/FPSGAMECharacter{M24,Reload}.cpp, Source/FPSGAME/UI/ColdSteelIconResources.cpp & Source/FPSGAME/Weapons/LongGunCalibration.inl (consumer hooks referencing UsesMW19{SVD,SVCH,M24}Motion() or concurrent split definitions; all compiled and verified on local host)"
+  ],
+  "note": "All local-host-only hooks above are compiled and verified in local D:/FPS3D/FPSGAME (UnrealEditor-FPSGAME.dll 2026-12-24 13:02:59, BUILD_EXIT=0, OUR_STALE=0, -NullRHI asset audit 0 errors), omitted from direct push onto origin/main strictly to prevent leaking unpushed concurrent-session splits or breaking symbol closure on origin/main."
+}

@@ -17,6 +17,10 @@ inline FString Family(const FString& Definition)
     if(Definition==TEXT("ue_pkm_lowpoly"))return TEXT("PKM");
     if(Definition==TEXT("ue_lmg201"))return TEXT("LMG201");
     if(Definition==TEXT("ue_hk416"))return TEXT("HK416");
+    if(Definition==TEXT("ue_m870"))return TEXT("M870");
+    if(Definition==TEXT("ue_super90"))return TEXT("Super90");
+    if(Definition==TEXT("ue_saiga12k"))return TEXT("Saiga12K");
+    if(Definition==TEXT("ue_svch"))return TEXT("SVCH");
     return FString();
 }
 inline bool Supports(const FString& Definition){return !Family(Definition).IsEmpty();}

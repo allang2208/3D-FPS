@@ -130,6 +130,7 @@ void AFPSGAMECharacter::InterruptActionsForPriority(bool bWeaponSwitch)
         PendingAmmoType.Reset();PendingAmmoWeapon.Reset();
         StopMechanicalAudio();
         WeaponState=EAKMWeaponState::Idle;
+        bMW19MeleeHitSwitched=false;
         WeaponStateElapsed=WeaponStateDuration=ActionElapsed=ActionDuration=0.f;
         ActiveActionAnimation=nullptr;M4ActionFramingAlpha=0.f;
         if(GunplayAnimation)GunplayAnimation->ActionAlpha=0.f;

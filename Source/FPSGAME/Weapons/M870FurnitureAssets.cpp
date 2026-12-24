@@ -1,4 +1,5 @@
 #include "M870FurnitureAssets.h"
+#include "LegendaryTacticalStock.h"
 #include "SkeletonFamily.h"
 #include "Super90StockAssets.h"
 #include "Super90ForegripAssets.h"
@@ -19,7 +20,7 @@ FString M870FurnitureAssets::MeshPath(const FString& Part)
     if(Part==TEXT("core_stock"))return TEXT("/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_core_stock");
     if(Part==TEXT("qr_performance"))return TEXT("/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_qr_performance");
     if(Part==TEXT("tactical_telescopic"))return TEXT("/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_tactical_telescopic");
-    if(Part==TEXT("legendary_adjustable_tactical_stock"))return TEXT("/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_legendary_adjustable_tactical_stock");
+    if(Part==LegendaryTacticalStock::Part)return LegendaryTacticalStock::MeshPath(TEXT("ue_m870"));
     if(Part==TEXT("vertical"))return TEXT("/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_vertical");
     if(Part==TEXT("tactical_vertical"))return TEXT("/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_tactical_vertical");
     if(Part==TEXT("canted"))return TEXT("/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_canted");
@@ -39,6 +40,7 @@ FString M870FurnitureAssets::InstalledPart(const UStaticMeshComponent* Component
 {
     const UStaticMesh* Mesh=Component?Component->GetStaticMesh().Get():nullptr;
     if(Mesh&&Mesh->GetPathName()==SkeletonFamily::Path(TEXT("ue_m870")))return TEXT("skeleton");
+    if(Mesh&&Mesh->GetPathName().StartsWith(LegendaryTacticalStock::MeshPath(TEXT("ue_m870"))))return LegendaryTacticalStock::Part;
     if(!Mesh||!Mesh->GetPathName().StartsWith(TEXT("/Game/Weapons/M870/CommonFurniture20261016/")))return FString();
     return Mesh->GetName().RightChop(8);
 }
@@ -56,7 +58,7 @@ UStaticMeshComponent* Part(AActor* Owner,USkeletalMeshComponent* Host,UStaticMes
         Existing=NewObject<UStaticMeshComponent>(Owner);Owner->AddInstanceComponent(Existing);
         Existing->SetupAttachment(Host,Bone);Existing->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Existing->SetCastShadow(false);Existing->bReceivesDecals=false;
-        Existing->SetVisibleInRayTracing(false);Existing->bAffectDistanceFieldLighting=false;Existing->RegisterComponent();
+        Existing->SetVisibleInRayTracing(false);Existing->bAffectDistanceFieldLighting=false;Existing->bAffectDynamicIndirectLighting=false;Existing->RegisterComponent();
     }
     Existing->AttachToComponent(Host,FAttachmentTransformRules::KeepRelativeTransform,Bone);
     Existing->SetOnlyOwnerSee(Host->bOnlyOwnerSee);Existing->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);

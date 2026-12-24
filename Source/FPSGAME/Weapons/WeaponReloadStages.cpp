@@ -11,8 +11,11 @@
 #include "RSH12WeaponAssets.h"
 #include "ASH12WeaponAssets.h"
 #include "SVDWeaponAssets.h"
+#include "SVDMW19Assets.h"
 #include "SVCHWeaponAssets.h"
+#include "SVCHMW19Assets.h"
 #include "M24WeaponAssets.h"
+#include "M24MW19Assets.h"
 #include "M16WeaponAssets.h"
 #include "PKMLowpolyWeaponAssets.h"
 #include "M249WeaponAssets.h"
@@ -36,11 +39,23 @@ FWeaponReloadStages WeaponReloadStages::ForWeapon(const FString& Definition, boo
         return {Seat * Scale, 2.68f * Scale, Close * Scale};
     }
     if (Definition == M24WeaponAssets::Definition)
-        return {M24WeaponAssets::MagazineSeat,M24WeaponAssets::ChargeStart,Empty?M24WeaponAssets::ChargeRelease:M24WeaponAssets::MagazineSeat};
+    {
+        if (Empty)
+            return {M24MW19Assets::ReloadEmptyInsert, M24MW19Assets::ReloadEmptyCycleBegin, M24MW19Assets::ReloadEmptyReady};
+        return {M24MW19Assets::ReloadInsert, M24MW19Assets::ReloadInsert, M24MW19Assets::ReloadInsert};
+    }
     if (Definition == SVDWeaponAssets::Definition)
-        return {SVDWeaponAssets::MagazineInsert,SVDWeaponAssets::ChargeStart,Empty?SVDWeaponAssets::ChargeRelease:SVDWeaponAssets::MagazineInsert};
+    {
+        if (Empty)
+            return {SVDMW19Assets::ReloadEmptyInsert, SVDMW19Assets::ReloadEmptyCycleBegin, SVDMW19Assets::ReloadEmptyReady};
+        return {SVDMW19Assets::ReloadInsert, SVDMW19Assets::ReloadInsert, SVDMW19Assets::ReloadInsert};
+    }
     if (Definition == SVCHWeaponAssets::Definition)
-        return {SVCHWeaponAssets::MagazineInsert,SVCHWeaponAssets::ChargeStart,Empty?SVCHWeaponAssets::ChargeRelease:SVCHWeaponAssets::MagazineInsert};
+    {
+        if (Empty)
+            return {SVCHMW19Assets::ReloadEmptyInsert, SVCHMW19Assets::ReloadEmptyCycleBegin, SVCHMW19Assets::ReloadEmptyReady};
+        return {SVCHMW19Assets::ReloadInsert, SVCHMW19Assets::ReloadInsert, SVCHMW19Assets::ReloadInsert};
+    }
     if (PistolFamilyR3::UsesN9(*Definition))
     {
         // R5 60 Hz. Commit after the incoming magazine is seated, retain the cycle on interruption.

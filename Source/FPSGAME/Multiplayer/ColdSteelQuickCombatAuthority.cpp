@@ -131,6 +131,7 @@ void AColdSteelPlayerState::ClientQuickCombatRejected_Implementation(uint32 Sequ
     // cancel a quick cast; ordinary punches and sword attacks are newer actions.
     if(auto* Quick=Pawn->FindComponentByClass<UFPSQuickCombatComponent>();
         Quick&&Quick->IsOccupyingLeftHand()&&Quick->GetStyle()!=EQuickCombatStyle::UnarmedPunch)Quick->Cancel();
+    if(Pawn->GetWeaponState()==EAKMWeaponState::QuickCombat)Pawn->InterruptActionsForPriority(false);
     if(auto* Sword=Pawn->FindComponentByClass<URuneSwordComponent>();Sword&&Sword->IsQuickCombatActive())Sword->CancelAction();
     if(auto* Kukri=Pawn->FindComponentByClass<UKukriWeaponComponent>();Kukri&&Kukri->IsQuickCombatActive())Kukri->CancelAction();
     if(auto* Offhand=Pawn->FindComponentByClass<UOffhandKukriComponent>();Offhand&&Offhand->IsQuickCombatActive())Offhand->CancelQuickCombat();

@@ -10,6 +10,9 @@
 #include "M249SideMagazine.h"
 #include "M249WeaponAssets.h"
 #include "M4A1MW19Assets.h"
+#include "SVDMW19Assets.h"
+#include "SVCHMW19Assets.h"
+#include "M24MW19Assets.h"
 #include "PolymerMagazine.h"
 #include "PKMLowpolyWeaponAssets.h"
 #include "Saiga12KMagazineAssets.h"
@@ -265,6 +268,63 @@ FDropProfile ResolveProfile(
         P.CameraAngularDeg = bDrum ? FVector(620.,-80.,-25.) : FVector(940.,145.,165.);
         return P;
     }
+    // --- MW19 SVD Dragunov (strictly isolated from SVCh!) ---
+    // Must appear BEFORE the generic bMW19Rifle fallback below.
+    // Standard tactical reload (3.567s) retains the magazine in hand (no floor drop);
+    // empty reload (4.567s) drops the spent mag at f55 (0.917s);
+    // Sleight-of-Hand dual-mag fast reloads (2.200s / 2.800s) knock out the old mag at f48 (0.800s).
+    if (Definition == TEXT("ue_svd"))
+    {
+        const bool bFastClip = SourceClipLength > 0.1f && SourceClipLength < 3.1f;
+        if (!bEmpty && !bFastClip)
+        {
+            P.bSupported = false;
+            return P;
+        }
+        P.MassKg = bExt ? 0.65f : 0.45f;
+        if (bFastClip)
+        {
+            P.ReleaseSourceSeconds = SVDMW19Assets::ReloadFastMagDrop;
+            P.CameraLinearVel = FVector(145.f, -35.f, 55.f);
+            P.CameraAngularDeg = FVector(-260.f, -380.f, 125.f);
+        }
+        else
+        {
+            P.ReleaseSourceSeconds = SVDMW19Assets::ReloadEmptyMagDrop;
+            P.CameraLinearVel = FVector(35.f, -55.f, -110.f);
+            P.CameraAngularDeg = FVector(-145.f, 95.f, -45.f);
+        }
+        return P;
+    }
+
+    // --- MW19 SVCh (strictly isolated from SVD!) ---
+    // Standard tactical reload (2.567s) retains the magazine in hand via dual-mag L-grip (no floor drop);
+    // empty reload (2.967s) drops the spent mag at f45 (0.750s);
+    // Sleight-of-Hand fast reloads (1.800s / 2.167s) speed-drop the mag at f26 (0.433s).
+    if (Definition == TEXT("ue_svch"))
+    {
+        const bool bFastClip = SourceClipLength > 0.1f && SourceClipLength < 2.35f;
+        if (!bEmpty && !bFastClip)
+        {
+            P.bSupported = false;
+            return P;
+        }
+        P.MassKg = bExt ? 0.65f : 0.45f;
+        if (bFastClip)
+        {
+            P.ReleaseSourceSeconds = SVCHMW19Assets::ReloadFastMagDrop;
+            P.CameraLinearVel = FVector(45.f, -55.f, -125.f);
+            P.CameraAngularDeg = FVector(-185.f, 120.f, -55.f);
+        }
+        else
+        {
+            P.ReleaseSourceSeconds = SVCHMW19Assets::ReloadEmptyMagDrop;
+            P.CameraLinearVel = FVector(30.f, -55.f, -110.f);
+            P.CameraAngularDeg = FVector(-145.f, 95.f, -45.f);
+        }
+        return P;
+    }
+
     // --- MW19 M4A1 / HK416 / QBZ191 ---
     if (bMW19Rifle || Definition == TEXT("ue_m4a1") || Definition == TEXT("ue_hk416") || Definition == TEXT("ue_qbz191"))
     {
@@ -296,23 +356,31 @@ FDropProfile ResolveProfile(
         return P;
     }
 
-    // --- SVD & SVCH ---
-    if (Definition == TEXT("ue_svd") || Definition == TEXT("ue_svch"))
-    {
-        P.MassKg = bExt ? 0.65f : 0.45f;
-        P.ReleaseSourceSeconds = 0.78f;
-        P.CameraLinearVel = FVector(30.f, -55.f, -100.f);
-        P.CameraAngularDeg = FVector(-145.f, 95.f, -45.f);
-        return P;
-    }
-
-    // --- M24 ---
+    // --- MW19 M24 (SP-R 208 R2b) ---
+    // Standard tactical reloads (2.967s / 3.133s) retain the magazine in pocket (no floor drop);
+    // empty reloads (3.933s / 4.067s) drop the spent mag at f86 (1.433s);
+    // Sleight-of-Hand dual-mag fast reloads (2.100s..3.233s) speed-drop the old mag at f41/f43 (0.683s / 0.717s).
     if (Definition == TEXT("ue_m24"))
     {
+        const bool bFastClip = SourceClipLength > 0.1f && (bEmpty ? (SourceClipLength < 3.55f) : (SourceClipLength < 2.55f));
+        if (!bEmpty && !bFastClip)
+        {
+            P.bSupported = false;
+            return P;
+        }
         P.MassKg = bExt ? 0.55f : 0.35f;
-        P.ReleaseSourceSeconds = 0.82f;
-        P.CameraLinearVel = FVector(20.f, -42.f, -95.f);
-        P.CameraAngularDeg = FVector(-130.f, 90.f, -40.f);
+        if (bFastClip)
+        {
+            P.ReleaseSourceSeconds = bExt ? M24MW19Assets::ReloadXMagFastMagDrop : M24MW19Assets::ReloadFastMagDrop;
+            P.CameraLinearVel = FVector(35.f, -45.f, -115.f);
+            P.CameraAngularDeg = FVector(-175.f, 110.f, -50.f);
+        }
+        else
+        {
+            P.ReleaseSourceSeconds = bExt ? M24MW19Assets::ReloadXMagEmptyMagDrop : M24MW19Assets::ReloadEmptyMagDrop;
+            P.CameraLinearVel = FVector(20.f, -42.f, -95.f);
+            P.CameraAngularDeg = FVector(-130.f, 90.f, -40.f);
+        }
         return P;
     }
 

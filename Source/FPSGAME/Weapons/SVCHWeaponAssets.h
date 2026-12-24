@@ -40,6 +40,9 @@ namespace SVCHWeaponAssets
     inline const FVector RearSight(-0.014102353522f, 0.015072240813f, 0.126623457005f);
     inline const FVector FrontSight(-0.014103224794f, 0.476702295842f, 0.126623986066f);
     inline const FVector MuzzlePoint(-0.008399854f, 0.672519303f, 0.061431614f);
+    // Bare barrel crown (Y_bl = 75.359 cm) exposed when SVCH_FactoryMuzzle is hidden;
+    // aftermarket muzzles seat here while bare gun VFX/shots keep MuzzlePoint.
+    inline const FVector MuzzleMount(-0.008399698f, 0.609842476f, 0.061431048f);
     inline const FVector EjectPort(-0.023118249f, 0.152813100f, 0.063992882f);
     inline const FVector SightUp(-0.087155794f, -0.000001406f, 0.996194694f);
     // Current replacement stock's rear 2.5 cm surface band, in saved root units.
@@ -62,6 +65,20 @@ namespace SVCHWeaponAssets
             {
                 const int32 M = Render->LODRenderData[L].RenderSections[S].MaterialIndex;
                 if (Asset->GetMaterials().IsValidIndex(M) && Asset->GetMaterials()[M].MaterialSlotName == TEXT("SVCH_New_FactorySights"))
+                    Mesh->ShowMaterialSection(M, S, Visible, L);
+            }
+    }
+    inline void FactoryMuzzle(USkeletalMeshComponent* Mesh, bool Visible)
+    {
+        if (!Matches(Mesh)) return;
+        const auto* Asset = Mesh->GetSkeletalMeshAsset();
+        const auto* Render = Asset->GetResourceForRendering();
+        if (!Render) return;
+        for (int32 L = 0; L < Render->LODRenderData.Num(); ++L)
+            for (int32 S = 0; S < Render->LODRenderData[L].RenderSections.Num(); ++S)
+            {
+                const int32 M = Render->LODRenderData[L].RenderSections[S].MaterialIndex;
+                if (Asset->GetMaterials().IsValidIndex(M) && Asset->GetMaterials()[M].MaterialSlotName == TEXT("SVCH_FactoryMuzzle"))
                     Mesh->ShowMaterialSection(M, S, Visible, L);
             }
     }

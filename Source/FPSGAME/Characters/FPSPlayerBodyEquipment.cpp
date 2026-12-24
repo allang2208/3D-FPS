@@ -30,6 +30,10 @@
 #include "../Weapons/WeaponGripProfile.h"
 #include "../Weapons/Super90WeaponAssets.h"
 #include "../Weapons/SVCHWeaponAssets.h"
+#include "../Weapons/SVCHMagazineAssets.h"
+#include "../Weapons/SVDWeaponAssets.h"
+#include "../Weapons/M24Attachments.h"
+#include "../Weapons/SniperSkeletonStock.h"
 #include "../Weapons/TubeShotgunAssets.h"
 #include "../Weapons/WeaponPresentationMaterials.h"
 #include "../Weapons/TacticalDeviceComponent.h"
@@ -192,7 +196,13 @@ FFPSBodyWeapon UFPSPlayerBodyComponent::CaptureWeapon(USkeletalMeshComponent* So
         const bool bDSCustomStock=bDSPrimary&&Character->HasSkeletonStock();
         const bool bDSCustomRearGrip=bDSPrimary&&Character->RearGripAttachment&&Character->RearGripAttachment->IsVisible()&&Character->RearGripAttachment->GetStaticMesh()!=nullptr;
         const bool bDSCustomMuzzle=bDSPrimary&&!Character->MuzzleVariant.IsEmpty()&&Character->MuzzleAttachment&&Character->MuzzleAttachment->IsVisible()&&Character->MuzzleAttachment->GetStaticMesh()!=nullptr;
+        const bool bDSCustomOptic=bDSPrimary&&Character->HasHolographicOptic();
         const bool bDSLMG201ReplacedMag=bDSPrimary&&(Character->HasLMG201ClothBox()||(!Character->MagazineAttachmentId.IsEmpty()&&Character->MagazineAttachmentId!=TEXT("false")));
+        const bool bDSM24DirectStock=bDSPrimary&&Character->IsM24Weapon()&&SniperSkeletonStock::UsesM24DirectStock(Character->StockAttachment);
+        const bool bDSM24Advanced=bDSPrimary&&Character->IsM24Weapon()&&Character->PrismHandstop&&Character->PrismHandstop->IsVisible();
+        const bool bDSM24ExtendedMag=bDSPrimary&&Character->IsM24Weapon()&&Character->MagazineAttachmentId==M24Attachments::ExtendedMagazine;
+        const bool bDSSVCHCustomMag=bDSPrimary&&SVCHWeaponAssets::Matches(Source)&&SVCHMagazineAssets::IsFitted(Character->LargeDrum);
+        const bool bDSSVDExtMag=bDSPrimary&&SVDWeaponAssets::Matches(Source)&&Character->MagazineAttachmentId==TEXT("ext_mag")&&Character->LargeDrum&&Character->LargeDrum->GetStaticMesh()!=nullptr;
         if((Slot==TEXT("M_AKM_FactoryStock") || Slot==TEXT("M_AKM_FactoryRearGrip"))
             && ((!Source->IsMaterialSectionShown(I,0) && AKMSoviet::Matches(Source))
             || (bDSPrimary && AKMSoviet::Matches(Source)
@@ -226,10 +236,33 @@ FFPSBodyWeapon UFPSPlayerBodyComponent::CaptureWeapon(USkeletalMeshComponent* So
             Result.HiddenMaterials.Add(I);
         if((Slot==TEXT("M870_FactoryFurniture")||Slot==TEXT("M870_FactoryTubeCap"))
             &&!Source->IsMaterialSectionShown(I,0))Result.HiddenMaterials.AddUnique(I);
-        if(SVCHWeaponAssets::Matches(Source)&&(Slot==TEXT("KVInhibitor_mag")||Slot==TEXT("bullet_338lp")||Slot==TEXT("SVCH_New_FactorySights"))
-            &&!Source->IsMaterialSectionShown(I,0))Result.HiddenMaterials.AddUnique(I);
-        if(Asset->GetPathName().StartsWith(TEXT("/Game/Weapons/SVDDragunov20260922/"))
-            &&Slot.ToString().Contains(TEXT("FactoryMuzzle"))&&!Source->IsMaterialSectionShown(I,0))Result.HiddenMaterials.AddUnique(I);
+        if(SniperSkeletonStock::IsFactorySlot(Slot)
+            &&(!Source->IsMaterialSectionShown(I,0)
+                ||(bDSPrimary
+                    &&(((Slot==TEXT("M24_FactoryStock")||Slot==TEXT("M24_FactoryChassis"))&&bDSM24DirectStock)
+                        ||(Slot==TEXT("M24_FactoryRearSeat")&&(bDSM24DirectStock||bDSM24Advanced))
+                        ||((Slot==TEXT("SVD_FactoryStock")||Slot==TEXT("KVInhibitor_stock"))&&bDSCustomStock)))))
+            Result.HiddenMaterials.AddUnique(I);
+        if(Asset->GetPathName().StartsWith(TEXT("/Game/Weapons/M24/"))
+            &&((Slot==TEXT("M24_FactoryFront")&&(bDSM24Advanced||!Source->IsMaterialSectionShown(I,0)))
+                ||(Slot==TEXT("M24_Magazine5")&&(bDSM24ExtendedMag||!Source->IsMaterialSectionShown(I,0)))))
+            Result.HiddenMaterials.AddUnique(I);
+        if((Slot==TEXT("Saiga12K_Stock")||Slot==TEXT("Saiga12K_StockPad")||Slot==TEXT("Saiga12K_RearGrip")||Slot==TEXT("Saiga12K_Magazine"))
+            &&((bDSPrimary&&Character->IsSaiga12KWeapon()
+                &&(((Slot==TEXT("Saiga12K_Stock")||Slot==TEXT("Saiga12K_StockPad"))&&bDSCustomStock)
+                    ||(Slot==TEXT("Saiga12K_RearGrip")&&bDSCustomRearGrip)
+                    ||(Slot==TEXT("Saiga12K_Magazine")&&!Character->MagazineAttachmentId.IsEmpty()&&Character->LargeDrum&&Character->LargeDrum->GetStaticMesh()!=nullptr)))
+                ||!Source->IsMaterialSectionShown(I,0)))
+            Result.HiddenMaterials.AddUnique(I);
+        if(SVCHWeaponAssets::Matches(Source)
+            &&(((Slot==TEXT("KVInhibitor_mag")||Slot==TEXT("bullet_338lp"))&&(bDSSVCHCustomMag||!Source->IsMaterialSectionShown(I,0)))
+                ||(Slot==TEXT("SVCH_New_FactorySights")&&((bDSPrimary&&bDSCustomOptic)||!Source->IsMaterialSectionShown(I,0)))
+                ||(Slot==TEXT("SVCH_FactoryMuzzle")&&(bDSCustomMuzzle||!Source->IsMaterialSectionShown(I,0)))))
+            Result.HiddenMaterials.AddUnique(I);
+        if(SVDWeaponAssets::Matches(Source)
+            &&((Slot.ToString().Contains(TEXT("FactoryMuzzle"))&&(bDSCustomMuzzle||!Source->IsMaterialSectionShown(I,0)))
+                ||((Slot.ToString().Contains(TEXT("Magazine"))||Slot==TEXT("SVD_InterfaceSteel"))&&(bDSSVDExtMag||!Source->IsMaterialSectionShown(I,0)))))
+            Result.HiddenMaterials.AddUnique(I);
         if(bSuper90&&(Slot==TEXT("S90_FactoryRearGrip")||Slot.ToString().StartsWith(TEXT("S90_FactoryStock_"))
             ||Slot.ToString().StartsWith(TEXT("S90_FactoryTubeCap_")))&&!Source->IsMaterialSectionShown(I,0))
             Result.HiddenMaterials.AddUnique(I);
@@ -244,7 +277,7 @@ FFPSBodyWeapon UFPSPlayerBodyComponent::CaptureWeapon(USkeletalMeshComponent* So
         ||Character->ActiveInventoryWeaponDefinition==TEXT("ue_a762")||Character->ActiveInventoryWeaponDefinition==TEXT("ue_ash12")
         ||Character->ActiveInventoryWeaponDefinition==TEXT("ue_m16a2")||Character->ActiveInventoryWeaponDefinition==TEXT("ue_lmg201")
         ||Character->ActiveInventoryWeaponDefinition==TEXT("ue_akm"));
-    if(bFittedRail || (bPrimarySource&&(SVCHWeaponAssets::Matches(Source)||AKMSoviet::Matches(Source))))
+    if(bFittedRail || (bPrimarySource&&(SVDWeaponAssets::Matches(Source)||SVCHWeaponAssets::Matches(Source)||AKMSoviet::Matches(Source))))
     {
         // The server may receive only the final loadout. Build the same part list
         // regardless of attachment creation order or discarded grip components.

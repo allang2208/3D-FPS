@@ -93,6 +93,8 @@ python Tools/GModMotion/study.py --gma "E:/SteamLibrary/steamapps/workshop/conte
 
 **QJB-201 MW19 三供弹动作/75 发大弹鼓跨枪推广与 PKM 方案 B 上臂避镜基线（2026-12-24）**　涵盖 QJB-201 软弹链/40 发弯匣/75 发大弹鼓三供弹零扭腕 2-Bone IK、右侧独立拉机柄分体联动、大弹鼓定稿握姿全步枪家族推广、PKM 原包开火/消音开火声替换及方案 B 运行时锁骨/上臂避镜（不改动已定稿左手抓握关键帧）与 M249 弹箱消闪，见 [AKM 火长矛 V4、全 3 枪身 Direct R3 战术件与三挺机枪动画契约](../ue5-weapon-workflow/references/firelance-tactical-lmg201-and-grip-contracts.md)。
 
+**SVD / SVCh / M24 狙击步枪 MW19 动作与音频库、多后托 BVH 落位与 SVCh 枪口拆分基线（2026-12-24）**　涵盖 Blender↔UE 1:1 零篡改导出（禁 UE 端二次扭臂）、未缩指尖 V9 × UE 实时 LOD0 3D `BVHTree` 接触求解与 SVD 6 款改装后托纯平移 `0.00°` 保手势落位、SVD/SVCh/M24 近战空挥↔命中定格 `f0..f14` 101 骨逐位对齐与 `!UsesMW19*Motion()` 防闪回、M24/SVCh 两档冲刺双臂 IK 重构及专服 3P 音画兜底，见 [MW19 狙击枪 GMod 移植、Blender↔UE 1:1 蒙皮红线、多后托 BVH 落位与专服 3P 契约](../ue5-weapon-workflow/references/sniper-mw19-gmod-contacts-and-ds-contracts.md)。
+
 [DE-50X R7 正式动作选择](../../Tools/DE50X_Set_R7_20261217/README.md) 使用首次装备、动态待机、普通检视和沿用的 R6 标准换弹。以下 R5 系列仅供历史回溯。
 
 [DE-50X 单动作适配 R5.2](../../Tools/DE50XHero_R52_20261217/README.md) 示范如何在同一个输入位上比较双手移动、镜头转动的速度峰值和各阶段活动量。源腕骨与目标手部权重中心口径不同，分别记录，不能用峰值时间接近推断整条动画一致。用户指定只打磨一个分支时，保留其他分支原样。
