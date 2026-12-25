@@ -306,6 +306,7 @@ void AFPSGAMECharacter::SetGunsmithMagazineAttachment(const FString& Id)
         {
             LargeDrum=NewObject<UStaticMeshComponent>(this,TEXT("GunsmithExtMag"));
             LargeDrum->SetCollisionEnabled(ECollisionEnabled::NoCollision);LargeDrum->SetCastShadow(false);LargeDrum->bReceivesDecals=false;
+            LargeDrum->SetVisibleInRayTracing(false);LargeDrum->SetAffectDistanceFieldLighting(false);LargeDrum->SetAffectDynamicIndirectLighting(false);
             LargeDrum->SetupAttachment(AKMViewmodel,TEXT("WPN_SOCKET_Magazine"));LargeDrum->RegisterComponent();
         }
         if(LargeDrum->GetStaticMesh()!=Asset)LargeDrum->EmptyOverrideMaterials();

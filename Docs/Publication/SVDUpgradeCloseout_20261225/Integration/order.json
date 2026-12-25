@@ -1,0 +1,43 @@
+{
+  "batch": "SVDUpgradeCloseout_20261225",
+  "base_origin_main": "7a099a2c2",
+  "direct_published_summary": {
+    "modified_self_contained_source_files": [
+      "Source/FPSGAME/Weapons/SVDAttachments.h (1P attachment spawn disables VisibleInRayTracing, AffectDistanceFieldLighting, AffectDynamicIndirectLighting)"
+    ],
+    "surgically_patched_shared_files": [
+      "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp (adds SVD Scope hidden-material fallback for DedicatedServer -NullRHI and 3P RebuildWeapons)",
+      "Source/FPSGAME/Weapons/M4DrumVisual.cpp (disables VisibleInRayTracing, AffectDistanceFieldLighting, AffectDynamicIndirectLighting on 1P GunsmithExtMag spawn)",
+      "Source/FPSGAME/Weapons/WeaponSurfaceStandard.h (registers /Game/Weapons/SVDUpgrade_20261225/ in SelfWetSource())",
+      "Config/DefaultGame.ini (adds +DirectoriesToAlwaysCook=(Path=\"/Game/Weapons/SVDUpgrade_20261225\"))",
+      "Docs/Production/README.md (inserts SVDUpgradeCloseout_20261225 finalized production index entry)",
+      "skills/ue5-weapon-workflow/SKILL.md (adds pointer to svd-4k-pbr-cad-monobloc-and-contact-contracts.md)",
+      "skills/_shared/fpsgame-task-closeout-audit/references/closeout-audit-checklist.md (adds 4-item in-place firearm upgrade closeout audit bullet)"
+    ],
+    "new_skill_files": [
+      "skills/ue5-weapon-workflow/references/svd-4k-pbr-cad-monobloc-and-contact-contracts.md"
+    ],
+    "tool_directories": [
+      "Tools/Weapons/SVDUpgrade_20261225/ (10 kept final production scripts & README)"
+    ],
+    "publication_files": [
+      "Docs/Publication/SVDUpgradeCloseout_20261225/README.md",
+      "Docs/Publication/SVDUpgradeCloseout_20261225/retired-summary.json",
+      "Docs/Publication/SVDUpgradeCloseout_20261225/Integration/order.json"
+    ]
+  },
+  "local_host_only_hooks_excluded_to_prevent_concurrent_leak": [
+    "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp (not yet on origin/main; local host carries #include \"SVDAttachments.h\", fitted ue_svd optic_bridge/ext_mag preload & !IsRunningDedicatedServer() guard around WeaponMagazineDrop::AppendPreloadPaths)"
+  ],
+  "local_binary_dependencies_not_committed": [
+    "/Game/Weapons/SVDUpgrade_20261225/{Textures,Materials} (16 .uasset, 138.03 MB)",
+    "/Game/Weapons/SVDDragunov20260922/StockAdapter20260923/SK_SVD_ModularStock (29.45 MB, 4 LODs DA_FactoryWeapon_LOD)",
+    "/Game/Weapons/SVDDragunov20260922/ExtendedMagazine20260927/SM_SVD_ext_mag (186.7 KB, 4 LODs)",
+    "/Game/Weapons/DroppedMagazines_20261218/SM_DropMag_svd (156.5 KB, 4 LODs)",
+    "/Game/Weapons/SVDDragunov20260922/Accessories20260923/Meshes/SM_SVD_optic_bridge (302.0 KB, 4 LODs)",
+    "Content/ColdSteelData/Icons/ue_svd.{png,uasset} (60.8 KB + 80.5 KB)",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/SVDUpgrade_20261225/Model_R1/ (52 final master/FBX/4K PBR/receipt files)",
+    "F:/FPSGAMEData/ArtProduction/SVDUpgrade_20261225/Backup_BeforeReplace/ (8 pre-upgrade SHA-256 backups + manifest + restore_legacy_svd.ps1)"
+  ],
+  "note": "All local-host-only hooks and binary assets are compiled and verified in local D:/FPS3D/FPSGAME (UnrealEditor-FPSGAME.dll 2026-12-25 13:21:56, STALE=0/5, D3D12 coldstart audit COLDSTART_AUDIT_OK=True / ERRORS=0)."
+}

@@ -261,7 +261,8 @@ FFPSBodyWeapon UFPSPlayerBodyComponent::CaptureWeapon(USkeletalMeshComponent* So
             Result.HiddenMaterials.AddUnique(I);
         if(SVDWeaponAssets::Matches(Source)
             &&((Slot.ToString().Contains(TEXT("FactoryMuzzle"))&&(bDSCustomMuzzle||!Source->IsMaterialSectionShown(I,0)))
-                ||((Slot.ToString().Contains(TEXT("Magazine"))||Slot==TEXT("SVD_InterfaceSteel"))&&(bDSSVDExtMag||!Source->IsMaterialSectionShown(I,0)))))
+                ||((Slot.ToString().Contains(TEXT("Magazine"))||Slot==TEXT("SVD_InterfaceSteel"))&&(bDSSVDExtMag||!Source->IsMaterialSectionShown(I,0)))
+                ||(Slot.ToString().Contains(TEXT("Scope"))&&(bDSCustomOptic||!Source->IsMaterialSectionShown(I,0)))))
             Result.HiddenMaterials.AddUnique(I);
         if(bSuper90&&(Slot==TEXT("S90_FactoryRearGrip")||Slot.ToString().StartsWith(TEXT("S90_FactoryStock_"))
             ||Slot.ToString().StartsWith(TEXT("S90_FactoryTubeCap_")))&&!Source->IsMaterialSectionShown(I,0))

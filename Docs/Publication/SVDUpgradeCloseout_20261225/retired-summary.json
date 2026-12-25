@@ -1,0 +1,57 @@
+{
+  "batch": "SVDUpgradeCloseout_20261225",
+  "timestamp": "2026-12-25T13:43:09",
+  "same_drive_archive_only": true,
+  "space_released_bytes": 0,
+  "total_files_archived": 44,
+  "total_bytes_archived": 59210761,
+  "total_mib_archived": 56.47,
+  "skipped_count": 0,
+  "by_drive": {
+    "D": {
+      "trash_root": "D:/FPS3D/FPSGAME/trash/SVDUpgradeCloseout_20261225",
+      "files": 16,
+      "bytes": 324929,
+      "mib": 0.31
+    },
+    "F": {
+      "trash_root": "F:/FPSGAMEData/trash/SVDUpgradeCloseout_20261225",
+      "files": 28,
+      "bytes": 58885832,
+      "mib": 56.16
+    }
+  },
+  "by_reason": {
+    "oneoff_diag_script": {
+      "files": 3,
+      "bytes": 25665,
+      "mib": 0.02
+    },
+    "superseded_concept_script": {
+      "files": 6,
+      "bytes": 74976,
+      "mib": 0.07
+    },
+    "oneoff_qa_script": {
+      "files": 3,
+      "bytes": 32173,
+      "mib": 0.03
+    },
+    "python_bytecode_cache": {
+      "files": 4,
+      "bytes": 192115,
+      "mib": 0.18
+    },
+    "superseded_concept_stage": {
+      "files": 6,
+      "bytes": 11064680,
+      "mib": 10.55
+    },
+    "review_qa_screenshots": {
+      "files": 22,
+      "bytes": 47821152,
+      "mib": 45.61
+    }
+  },
+  "full_manifest_local": "F:/FPSGAMEData/ArtProduction/SVDUpgrade_20261225/retired.json"
+}
