@@ -239,6 +239,8 @@ float AFPSGAMECharacter::Super90ReloadSourceTime(float RuntimeTime) const
 {
     const float Time=FMath::Max(0.f,RuntimeTime)*Super90ReloadRate;
     const bool bM870=IsM870Weapon();
+    if(bSuper90SpeedReload && Super90ReloadCount>0)
+        return FMath::Min(Super90SpeedloaderAssets::PaceToSourceTime(Time),Super90SingleLength);
     if(bSuper90SpeedReload||bReloadCycleOnly)
         return FMath::Min(Time,Super90SingleLength);
     // Skip unused feed loops only once, after the last shell.

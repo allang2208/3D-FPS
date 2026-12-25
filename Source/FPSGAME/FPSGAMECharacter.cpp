@@ -14,6 +14,7 @@
 #include "Weapons/ShotgunSuppressorAssets.h"
 #include "Weapons/Super90Spread.h"
 #include "Weapons/Super90SpeedloaderAssets.h"
+#include "WorldGeneration/RiverPilotFXSubsystem.h"
 #include "Weapons/JingangRuneComponent.h"
 #include "Weapons/ASH12EclipseComponent.h"
 #include "Weapons/ASH12MotionAudio.h"
@@ -3487,7 +3488,10 @@ void AFPSGAMECharacter::FireShot()
         else
         {
             bHit=DNWard::Trace(GetWorld(),this,Hit,Muzzle,AimTarget+PelletDirection*2.f,ECC_Visibility,Params);
-            if(!bBeamShot)WeaponFX->OnTracerSegment(Muzzle,bHit?Hit.ImpactPoint:AimTarget,ConvergenceParams.Enabled);
+            const FVector HitEnd=bHit?Hit.ImpactPoint:AimTarget;
+            if(auto* RiverFX=GetWorld()?GetWorld()->GetSubsystem<URiverPilotFXSubsystem>():nullptr)
+                RiverFX->TryBulletCrossing(Muzzle,HitEnd,35000.f);
+            if(!bBeamShot)WeaponFX->OnTracerSegment(Muzzle,HitEnd,ConvergenceParams.Enabled);
         }
     }
     if(Pellet==0)

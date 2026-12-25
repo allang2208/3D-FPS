@@ -618,23 +618,27 @@ def main():
             sc_y = sc_idle[:1].repeat(len(p_y), axis=0)
             save_role("yield", p_y, sc_y)
 
-            # 9. QuickCombat (ALL 6 variants, EXACT 49f @ 60Hz = 0.8000s matching all 4 semi-auto pistols!)
+            # 9. QuickCombat (ALL 6 variants, EXACT 1:1 MW19 79f @ 60Hz = 1.3000s matching all 4 semi-auto pistols!)
             for lead in ("r", "l"):
                 is_striker = (lead == side)
                 w_qc = src_w[f"qc_{lead}"]
                 for prof_suf, prof_out, prof_cant in (("", 0.0, 0.0), ("_fitted", 1.5, 2.5), ("_long", 3.2, 5.5)):
                     role_q = "quickcombat" + ("_left" if lead == "l" else "") + prof_suf
                     n_q = len(w_qc)
-                    env_q = smooth(0.0, 8.0, np.arange(n_q, dtype="d")) * (1.0 - smooth(36.0, 48.0, np.arange(n_q, dtype="d")))
+                    t_q = np.arange(n_q, dtype="d")
+                    env_q = smooth(0.0, 10.0, t_q) * (1.0 - smooth(54.0, 74.0, t_q))
+                    env_g = smooth(0.0, 2.5, t_q) * (1.0 - smooth(54.0, 74.0, t_q))
+                    sh_q = None
                     rot_q = None
                     if is_striker:
-                        sh_q = np.stack([s_sign * (prof_out + 1.8) * env_q, 1.8 * env_q, 1.0 * env_q], axis=-1)
-                        rot_q = np.stack([np.zeros(n_q), s_sign * prof_cant * env_q, np.zeros(n_q)], axis=-1)
+                        if prof_out > 0.0 or prof_cant > 0.0:
+                            sh_q = np.stack([s_sign * prof_out * env_q, np.zeros(n_q), np.zeros(n_q)], axis=-1)
+                            rot_q = np.stack([np.zeros(n_q), s_sign * prof_cant * env_q, np.zeros(n_q)], axis=-1)
                     else:
-                        sh_q = np.stack([s_sign * 4.6 * env_q, -2.0 * env_q, -4.2 * env_q], axis=-1)
+                        sh_q = np.stack([s_sign * 3.5 * env_g, -1.2 * env_g, -2.8 * env_g], axis=-1)
                     p_q, sc_q = retarget_revolver_side(spec, w_qc, side, role_q, extra_shift=sh_q, extra_rot_deg=rot_q,
                                                        lock_wrist=True, lock_fingers=True)
-                    p_q = R4.blend_edges_to_pose(p_q, target_start=idle0, k_start=3, target_end=idle0, k_end=6, spec=spec, side=side)
+                    p_q = R4.blend_edges_to_pose(p_q, target_start=idle0, k_start=2, target_end=idle0, k_end=6, spec=spec, side=side)
                     save_role(role_q, p_q, sc_q, cache_world=(prof_suf == ""))
 
             print(f"  {tag}/{side}: wrote {len(manifest[tag][side])} verified 60 Hz clips!")

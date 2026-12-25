@@ -514,13 +514,40 @@ void UFPSWeaponFXComponent::SpawnSmoke(bool bImmediate, float InitialAge, const 
 
 void UFPSWeaponFXComponent::OnImpact(const FHitResult& Hit)
 {
-    if (!GetWorld() || !Hit.bBlockingHit || !IsValid(Camera)) return;
-    if (const auto* Pawn=Cast<APawn>(GetOwner()); Pawn && !Pawn->IsLocallyControlled()) return;
-    if (auto* Impacts=GetWorld()->GetSubsystem<UFPSImpactFXSubsystem>())
+    UWorld* World = GetWorld();
+    if (!World || !Hit.bBlockingHit || World->GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer()) return;
+    UCameraComponent* ViewCamera = Camera;
+    if (!IsValid(ViewCamera))
     {
-        Impacts->SpawnImpact(Hit,Camera);
-        if (A762Amethyst::InstalledOn(WeaponMesh))
-            Impacts->SpawnAmethystImpactSparks(Hit.ImpactPoint,Hit.ImpactNormal,Camera);
+        // Smart turrets & replicated 3P world guns have no owned 1P camera; resolve the local
+        // viewer's active camera so nearby allied/turret bullets spark on hard surfaces too.
+        if (!bWorldGun) return;
+        const APlayerController* LocalPC = nullptr;
+        for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+            if (const APlayerController* PC = It->Get(); PC && PC->IsLocalController()) { LocalPC = PC; break; }
+        if (LocalPC)
+        {
+            if (const AActor* ViewTarget = LocalPC->GetViewTarget())
+            {
+                TInlineComponentArray<UCameraComponent*> Views(ViewTarget);
+                for (UCameraComponent* View : Views)
+                    if (View && View->IsActive()) { ViewCamera = View; break; }
+            }
+        }
+    }
+    else if (const auto* Pawn = Cast<APawn>(GetOwner()); Pawn && !Pawn->IsLocallyControlled())
+    {
+        return;
+    }
+    if (!IsValid(ViewCamera)) return;
+    if (auto* Impacts = World->GetSubsystem<UFPSImpactFXSubsystem>())
+    {
+        // Strict water isolation: SpawnImpact forwards unregistered water hits to RiverPilotFXSubsystem
+        // (zero sparks/dry dust/decals) while suppressing A762 Amethyst crystal sparks on water.
+        const bool bWaterHit = Impacts->IsWaterImpact(Hit);
+        Impacts->SpawnImpact(Hit, ViewCamera);
+        if (!bWaterHit && A762Amethyst::InstalledOn(WeaponMesh))
+            Impacts->SpawnAmethystImpactSparks(Hit.ImpactPoint, Hit.ImpactNormal, ViewCamera);
     }
 }
 

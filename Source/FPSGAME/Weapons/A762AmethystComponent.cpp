@@ -90,10 +90,12 @@ void UA762AmethystComponent::Configure(const UColdSteelStatusModel* InProfile)
         }
         else if (!State.Instance.IsEmpty())
         {
-            // Preserve 600s stacks across weapon/tool swaps as long as the tracked rifle still
-            // stays in inventory with the Amethyst body installed and hasn't expired!
+            // Preserve 600s stacks across weapon/tool swaps ONLY while the tracked rifle remains
+            // equipped in an equipment slot (Place == 1) with the Amethyst body installed;
+            // unequipping the weapon (backpack/compartment/warehouse/drop) clears stacks immediately.
             const FColdSteelItem* Owned = InProfile ? InProfile->FindItem(State.Instance) : nullptr;
-            const bool bStillValid = Owned && A762Amethyst::InstalledOnItem(*Owned, Gunsmith) && RemainingSeconds() > 0.f;
+            const bool bStillValid = Owned && Owned->Place == 1
+                && A762Amethyst::InstalledOnItem(*Owned, Gunsmith) && RemainingSeconds() > 0.f;
             if (!bStillValid)
             {
                 State.Instance.Reset();
@@ -111,6 +113,19 @@ void UA762AmethystComponent::Configure(const UColdSteelStatusModel* InProfile)
         {
             ++State.Revision;
             GetOwner()->ForceNetUpdate();
+        }
+    }
+    else if (const APawn* P = Cast<APawn>(GetOwner()); P && P->IsLocallyControlled())
+    {
+        // Close the 2s client-profile upload window: if the locally controlled client unequips the
+        // tracked A762 (Place != 1 or Amethyst body removed), notify the server immediately so a
+        // quick unequip -> re-equip cannot keep stale server stacks.
+        if (State.Stacks > 0 && !State.Instance.IsEmpty() && !HasEquippedTrackedWeapon()
+            && (LastUnequipReportedInstance != State.Instance || LastUnequipReportedRevision != State.Revision))
+        {
+            LastUnequipReportedInstance = State.Instance;
+            LastUnequipReportedRevision = State.Revision;
+            ServerClearStacksOnUnequip(State.Instance);
         }
     }
 
@@ -164,10 +179,27 @@ float UA762AmethystComponent::RemainingSeconds() const
     return static_cast<float>(FMath::Max(0., State.EndServerTime - ServerClock()));
 }
 
+bool UA762AmethystComponent::HasEquippedTrackedWeapon() const
+{
+    if (State.Instance.IsEmpty())
+        return false;
+    // Remote simulated proxies hold no local profile; trust server-replicated State.
+    if (!Profile.IsValid())
+        return true;
+    const FColdSteelItem* Owned = Profile->FindItem(State.Instance);
+    if (!Owned || Owned->Place != 1)
+        return false;
+    const UGunsmithSystem* Gunsmith = Profile->GetGameInstance()
+        ? Profile->GetGameInstance()->GetSubsystem<UGunsmithSystem>() : nullptr;
+    return A762Amethyst::InstalledOnItem(*Owned, Gunsmith);
+}
+
 int32 UA762AmethystComponent::StoredStacks() const
 {
     const auto* Health = GetOwner() ? GetOwner()->FindComponentByClass<UFPSCombatHealthComponent>() : nullptr;
     if (Health && Health->IsDead())
+        return 0;
+    if (Profile.IsValid() && !HasEquippedTrackedWeapon())
         return 0;
     return RemainingSeconds() > 0.f ? FMath::Clamp(State.Stacks, 0, A762Amethyst::MaxStacks) : 0;
 }
@@ -319,6 +351,22 @@ void UA762AmethystComponent::ServerReportReloadEvent_Implementation(bool bMagDim
     ++State.Revision;
     if (GetOwner())
         GetOwner()->ForceNetUpdate();
+}
+
+void UA762AmethystComponent::ServerClearStacksOnUnequip_Implementation(const FString& UnequippedInstance)
+{
+    if (!GetOwner() || !GetOwner()->HasAuthority() || UnequippedInstance.IsEmpty())
+        return;
+    if (State.Instance != UnequippedInstance || (State.Stacks <= 0 && State.EndServerTime <= 0.))
+        return;
+    State.Instance.Reset();
+    State.Stacks = 0;
+    State.EndServerTime = 0.;
+    State.bMagDimmed = false;
+    ++State.Revision;
+    GetOwner()->ForceNetUpdate();
+    SyncStatusTile();
+    RefreshCharacterStats();
 }
 
 void UA762AmethystComponent::NotifyWorldWeaponChanged()
@@ -484,11 +532,12 @@ void UA762AmethystComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 {
     Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-    // 1) Server-authoritative expiration, death clearing & interrupted-reload mag-dim recovery
+    // 1) Server-authoritative expiration, death/unequip clearing & interrupted-reload mag-dim recovery
     if (GetOwner() && GetOwner()->HasAuthority())
     {
         const auto* Health = GetOwner()->FindComponentByClass<UFPSCombatHealthComponent>();
-        if (State.Stacks > 0 && ((Health && Health->IsDead()) || RemainingSeconds() <= 0.f))
+        if (State.Stacks > 0 && ((Health && Health->IsDead()) || RemainingSeconds() <= 0.f
+            || (Profile.IsValid() && !HasEquippedTrackedWeapon())))
             ClearStacks(true);
         if (State.bMagDimmed)
         {

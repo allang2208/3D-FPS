@@ -75,12 +75,14 @@ struct FFPSWeaponFXTracer
     /** Centimetres travelled since launch: the dash may never reach behind the muzzle. */
     float TraveledCM = 0.0f;
     float Length = 0.0f;
+    float LastVisibleLength = 0.0f;
     float FlashAge = 0.0f;
     /** Age since the owning round ended: the streak then holds still and fades out. */
     float LingerAge = 0.0f;
     // A remote world effect interpolates its local visual segment without spawning a gameplay round.
     float ReplayRemainingCM = 0.f;
     float ReplaySpeedCM = 0.f;
+    bool bReplayWaterChecked = false;
     bool bFlash = false;
     bool bRedRidgeBeam = false;
     bool bEMRailBeam = false;
@@ -206,18 +208,20 @@ private:
     bool bTracersOnly=false;
     bool bMountedTracers=false;
     bool UsesFineTracer(const FFPSWeaponFXTracer& T) const;
+    bool UsesCapsuleTracer(const FFPSWeaponFXTracer& T) const;
     float TracerFadeTime(const FFPSWeaponFXTracer& T) const;
     /** 汇聚段第一次用到时创建螺旋管组件，并在几何参数变化时重建（几何只生成，不在逐帧里重建）。 */
     void EnsureSpiral(FFPSWeaponFXTracer& Tracer,float Turns,float CoilRadiusCM,float ThicknessCM);
     /** 汇聚段第一次用到光柱拖尾时创建它的组件；普通曳光从不创建。 */
     void EnsureTrail(FFPSWeaponFXTracer& Tracer);
-    float TracerBaseLengthCM() const;
-    float TracerMaxLengthCM() const;
+    float TracerBaseLengthCM(bool bCapsule = false) const;
+    float TracerMaxLengthCM(bool bCapsule = false) const;
     UPROPERTY(Transient) TObjectPtr<USkeletalMeshComponent> WeaponMesh;
     UPROPERTY(Transient) TObjectPtr<UCameraComponent> Camera;
     UPROPERTY(Transient) TObjectPtr<UPointLightComponent> FlashLight;
     UPROPERTY(EditDefaultsOnly, Category="Weapon FX|Assets") TObjectPtr<UStaticMesh> CardMesh;
     UPROPERTY(EditDefaultsOnly, Category="Weapon FX|Assets") TObjectPtr<UStaticMesh> CylinderMesh;
+    UPROPERTY(EditDefaultsOnly, Category="Weapon FX|Assets") TObjectPtr<UStaticMesh> CapsuleTracerMesh;
     UPROPERTY(Transient) TObjectPtr<UStaticMesh> Super90CasingMesh;
     UPROPERTY(Transient) TObjectPtr<UMaterialInterface> Super90CasingMaterial;
     UPROPERTY(EditDefaultsOnly, Category="Weapon FX|Assets") TObjectPtr<UStaticMesh> RifleCasingMesh;
@@ -227,6 +231,8 @@ private:
     UPROPERTY(EditDefaultsOnly, Category="Weapon FX|Assets") TObjectPtr<UMaterialInterface> BrassMaterial;
     UPROPERTY(EditDefaultsOnly, Category="Weapon FX|Assets") TObjectPtr<UMaterialInterface> TracerMaterial;
     UPROPERTY(Transient) TObjectPtr<UMaterialInterface> FineTracerMaterial;
+    UPROPERTY(EditDefaultsOnly, Category="Weapon FX|Assets") TObjectPtr<UMaterialInterface> CapsuleTracerMaterial;
+    UPROPERTY(EditDefaultsOnly, Category="Weapon FX|Assets") TObjectPtr<UMaterialInterface> CapsuleHaloMaterial;
     UPROPERTY(EditDefaultsOnly, Category="Weapon FX|Assets") TObjectPtr<UMaterialInterface> ConvergedMaterial;
     UPROPERTY(Transient) TArray<FFPSWeaponFXParticle> Particles;
     static constexpr int32 MaxParticles = 64;

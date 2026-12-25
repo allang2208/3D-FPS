@@ -13,6 +13,8 @@ class UMaterialInstanceDynamic;
 class UNiagaraSystem;
 class UNiagaraComponent;
 class UStaticMeshComponent;
+class UAudioComponent;
+class USoundBase;
 class ULevel;
 class UDirectionalLightComponent;
 class UPostProcessComponent;
@@ -53,6 +55,8 @@ public:
     UMaterialInterface* GetForestWaterMaterial() const;
     void BindForestRiverLake(ATemperateHillsWorld* River,AForestVillageRegion* Region,UMaterialInterface* Material,UNiagaraSystem* Splash);
     bool TryBulletCrossing(const FVector& Start,const FVector& End,float SpeedCM);
+    /** Fallback photorealistic bullet water splash + audio for unregistered SingleLayerWater/tagged water meshes. */
+    void EmitBulletSplashFallback(const FVector& Position,const FVector& Normal,const FVector& Incoming,float SpeedCM=35000.f);
     bool FindWaterCrossing(const FVector& Start,const FVector& End,FFluidWaterContact& Contact) const;
     bool SampleWater(const FVector& Feet,float MaxDepth,FFluidWaterContact& Contact) const;
     void CharacterWater(const FFluidWaterContact& Contact,const FVector& Velocity,float LandingSpeed,bool bPlayer);
@@ -75,12 +79,29 @@ public:
 protected:
     virtual bool DoesSupportWorldType(EWorldType::Type Type) const override;
 private:
-    static constexpr int32 SplashSlots=12;
+    static constexpr int32 SplashSlots=16;
+    static constexpr int32 SplashVoiceSlots=4;
     static constexpr int32 RippleSlots=8;
+    struct FRecentWaterHit { FVector Position=FVector::ZeroVector; double Time=-10.; };
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> WaterMID;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> ForestWaterMID;
     TemperateForestWater::FPlanPtr ForestWaterPlan;
     UPROPERTY(Transient) TArray<TObjectPtr<UNiagaraComponent>> SplashPool;
+    UPROPERTY(Transient) TArray<TObjectPtr<UAudioComponent>> SplashVoices;
+    UPROPERTY(Transient) TArray<TObjectPtr<USoundBase>> SplashSounds;
+    UPROPERTY() TSoftObjectPtr<USoundBase> SplashSoundTemplates[SplashVoiceSlots] = {
+        TSoftObjectPtr<USoundBase>(FSoftObjectPath(TEXT("/Game/Audio/FreeFootsteps/S_splash1.S_splash1"))),
+        TSoftObjectPtr<USoundBase>(FSoftObjectPath(TEXT("/Game/Audio/FreeFootsteps/S_splash2.S_splash2"))),
+        TSoftObjectPtr<USoundBase>(FSoftObjectPath(TEXT("/Game/Audio/FreeFootsteps/S_splash1_deep.S_splash1_deep"))),
+        TSoftObjectPtr<USoundBase>(FSoftObjectPath(TEXT("/Game/Audio/FreeFootsteps/S_splash2_deep.S_splash2_deep"))),
+    };
+    TSharedPtr<FStreamableHandle> SplashAudioLoad;
+    double SplashVoiceUntil[SplashVoiceSlots]={};
+    double LastSplashSoundTime=-10.;
+    int32 LastSplashSoundVariant=-1;
+    int32 SplashCursor=0;
+    FRecentWaterHit RecentWaterHits[12];
+    int32 RecentWaterCursor=0;
     UPROPERTY(Transient) TArray<TObjectPtr<UNiagaraComponent>> SteamPool;
     UPROPERTY() TSoftObjectPtr<UNiagaraSystem> SteamTemplate=TSoftObjectPtr<UNiagaraSystem>(
         FSoftObjectPath(TEXT("/Game/Fluids/FluidInteractions20260924/NS_WaterImpactSteam.NS_WaterImpactSteam")));
@@ -99,8 +120,10 @@ private:
     void RegisterLevelWater(ULevel* Level,UWorld* World);
     void UnregisterLevelWater(ULevel* Level,UWorld* World);
     void PrepareSplashPool(UNiagaraSystem* Splash);
+    void PrepareSplashAudio();
+    void PlayBulletWaterSound(const FVector& Position,float Strength,float Scale,double Now);
     void PrepareSteamPool();
-    void EmitWater(const FFluidWaterContact& Contact,float Strength,const FVector& Flow,bool bImportant,float Spread=1.f);
+    void EmitWater(const FFluidWaterContact& Contact,float Strength,const FVector& Flow,bool bImportant,float Spread=1.f,bool bBallistic=false);
     bool FindStaticCrossing(const FVector& Start,const FVector& End,FVector& Position,
         FVector& Normal,UMaterialInstanceDynamic*& Material,float& Scale) const;
     double LastBudgetTime=0;

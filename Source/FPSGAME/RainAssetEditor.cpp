@@ -1,5 +1,8 @@
 #include "RainAssetEditor.h"
+#include "Engine/World.h"
+#include "FXSystem.h"
 #include "NiagaraSystem.h"
+#include "SceneInterface.h"
 #if WITH_EDITOR
 #include "NiagaraExternalSystemEditorUtilities.h"
 #include "NiagaraDataInterfaceSpline.h"
@@ -152,6 +155,23 @@ bool URainAssetEditor::ConfigureFluidInputs(UNiagaraSystem* System,const FString
     }
     System->MarkPackageDirty();
     return true;
+#else
+    return false;
+#endif
+}
+bool URainAssetEditor::EnsureCommandletFXSystem(UWorld* World)
+{
+#if WITH_EDITOR
+    if(!World||!World->Scene)return false;
+    if(!World->FXSystem.IsValid())
+    {
+        World->FXSystem=FFXSystemInterface::Create(World->GetFeatureLevel(),World->Scene);
+    }
+    if(World->FXSystem.IsValid()&&World->Scene->GetFXSystem()!=World->FXSystem.Get())
+    {
+        World->Scene->SetFXSystem(World->FXSystem.Get());
+    }
+    return World->FXSystem.IsValid();
 #else
     return false;
 #endif

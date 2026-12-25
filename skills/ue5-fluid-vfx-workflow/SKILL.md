@@ -40,3 +40,7 @@ description: 为 FPSGAME 制作和优化 UE5 流体特效，包括枪口烟、�
 ## 60 Hz 恒定拓扑 `DNW2` 液柱喷流与四象限 3D 贴地体积雾
 
 制作或升级怪物高速喷流 `UDNWaterSurface`（如 `DA_SC_AbyssFlow` / `M_SC_AbyssFluid`）或分区分色贴地房间烟雾（`M_WhisperQuadrantVolumeFog`，`MD_Volume` 复用丘陵 3D 贴图 `+0 MB VRAM`），读取 [60 Hz DNW2 流体招式与四象限 3D 体积雾规范](../ue5-monster-workflow/references/powered-ragdoll-v3-and-stelecantor-patterns.md#2-中轴裂颅绑定零跳变-60-hz-动作与-dnw2-液柱规范)（`CustomSampleRateHz=60`、`frozen_A_eq_B=0` 亚帧插值与速度拉丝、比尔-朗伯厚度吸收、局部坐标抗远距 `CurlNoise` 拉伸、内侧衔接边 `+220 cm` 单位分解互侵与稳态 MID/Niagara 脏缓存）。 为什么：20 Hz 换帧液柱易呈固体卡顿感，世界坐标 `CurlNoise` 在 `X≈300 m` 地牢会产生条纹拉伸，无单位分解柔边的多区体积盒会在中心留下空缝或硬盒亮脊。
+
+## 写实子弹击水特效（WaterImpactV2）与无头 Niagara 验收
+
+制作或升级子弹击中水面的五层写实水花（`+0 MB VRAM`、`TLM_SURFACE` 防远距/无光照体积黑环、双阶桥接水柱、`User.Ballistic` 脚步分流、5 层水体零火花隔离、4 声道空间水花音与客机复播水花）或在 UE 5.8 无头命令列验证 Niagara 仿真与实拍，读取 [写实子弹击水特效（WaterImpactV2）与 UE 5.8 无头 Niagara 验收避坑规范](references/water-bullet-impact-v2-and-headless-niagara.md)。 为什么：`TLM_VOLUMETRIC_*` 在 50m 外或无光照体积场景会渲染纯黑，命令列缺 `World->FXSystem`、漏强编 `CompileRain(true)` 或 BC7 图集未驻留会导致无头验证出现假阴性与冷加载丢发射器。

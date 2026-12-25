@@ -265,6 +265,22 @@ FTransform PistolTacticalMount(const USkeletalMeshComponent* Mesh, bool Canonica
     return Mount.GetRelativeTransform(Root);
 }
 
+// Resolve pistol definitions from the configured Family rather than the owner's
+// main-hand ActiveInventoryWeaponDefinition: dual-wield and offhand left meshes
+// (SK_Dual_*_l, Left/SK_*_Manny, Mixed20261218/SK_Dual_PitViper2011_l) are not
+// listed in RedLaserSeats.inl, so falling back to the main-hand weapon would
+// mount the right gun's fitted device on the left pistol (90 deg off-axis and
+// misaligned in mixed pairs, or legacy/missing with DE50/staff/melee).
+FString DefinitionForTacticalFamily(const FString& Family, const AFPSGAMECharacter* Player)
+{
+    if (Family == TEXT("M1911"))        return TEXT("ue_m1911");
+    if (Family == TEXT("PitViper2011")) return TEXT("ue_pit_viper2011");
+    if (Family == TEXT("G18"))          return TEXT("ue_g18");
+    if (Family == TEXT("DanWesson715")) return TEXT("ue_dan_wesson715");
+    if (Family == TEXT("RSH12"))        return TEXT("ue_rsh12");
+    return Player ? Player->ActiveInventoryWeaponDefinition : FString();
+}
+
 // Legacy lights and devices with non-axial sockets use the weapon's local sight axis.
 // It is a physical direction, never a ray from the player's camera to the reticle.
 bool WeaponForwardAxis(const USkeletalMeshComponent* Mesh,FVector& OutRootForward)
@@ -459,10 +475,11 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
     // Use the unmodified option ID: MeshVariant normalizes blessed_laser to laser
     // for shared behaviour, but the fitted BL-01 uses its own shoe and sockets.
     const AFPSGAMECharacter* Player=Cast<AFPSGAMECharacter>(GetOwner());
+    const FString FallbackDefinition=DefinitionForTacticalFamily(Family,Player);
     const FString FittedLaser=!DirectPath.IsEmpty()?FString():AKMModern
         ?RedLaserAssets::ForParts(TEXT("ue_akm"),AKMBlackFalcon::Id,OppositeSide,Kind)
         :Family==TEXT("HK416")?RedLaserAssets::ForParts(HK416SilentHunter::Weapon,TEXT("false"),OppositeSide,Kind)
-        :RedLaserAssets::ForMesh(Rifle,Player?Player->ActiveInventoryWeaponDefinition:FString(),OppositeSide,Kind);
+        :RedLaserAssets::ForMesh(Rifle,FallbackDefinition,OppositeSide,Kind);
     bUseAuthoredEmitterAxis|=!FittedLaser.IsEmpty()||!DirectPath.IsEmpty();
     const FString Path=!DirectPath.IsEmpty()?DirectPath:!FittedLaser.IsEmpty()?FittedLaser
         :!Pistol?TacticalDeviceVariants::FittedMeshPath(MeshFamily,Kind,M16BottomRail?false:OppositeSide)

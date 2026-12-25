@@ -9,6 +9,11 @@ namespace Super90WeaponAssets
 inline constexpr const TCHAR* Definition=TEXT("ue_super90");
 inline constexpr const TCHAR* MeshPath=TEXT("/Game/Weapons/Super90/Cransh20261006/SK_Super90_V7.SK_Super90_V7");
 inline constexpr const TCHAR* LooseShellMaterial=TEXT("12gauge");
+inline constexpr const TCHAR* M870LooseShellMaterial=TEXT("M_S90_12gauge");
+inline bool IsLooseShellMaterial(FName SlotName)
+{
+    return SlotName==LooseShellMaterial || SlotName==M870LooseShellMaterial;
+}
 // The source rig parks its reload cartridge below the gun outside feed clips.
 void SetLooseShellVisible(USkeletalMeshComponent* Mesh,bool bVisible);
 // Super90 MW22 MatchSaverZ side shell hides when flicked into the open chamber during empty reload.

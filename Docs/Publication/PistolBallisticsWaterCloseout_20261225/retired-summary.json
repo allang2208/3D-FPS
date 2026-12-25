@@ -1,0 +1,47 @@
+{
+  "batch": "PistolBallisticsWaterCloseout_20261225",
+  "timestamp": "2026-12-25T16:34:08",
+  "same_drive_archive_only": true,
+  "space_released_bytes": 0,
+  "total_files_archived": 24,
+  "total_bytes_archived": 157058208,
+  "total_mib_archived": 149.78,
+  "skipped_count": 0,
+  "by_drive": {
+    "D": {
+      "trash_root": "D:/FPS3D/FPSGAME/trash/PistolBallisticsWaterCloseout_20261225",
+      "files": 5,
+      "bytes": 45893,
+      "mib": 0.04
+    },
+    "F": {
+      "trash_root": "F:/FPSGAMEData/trash/PistolBallisticsWaterCloseout_20261225",
+      "files": 19,
+      "bytes": 157012315,
+      "mib": 149.74
+    }
+  },
+  "by_reason": {
+    "oneoff_qa_script": {
+      "files": 5,
+      "bytes": 45893,
+      "mib": 0.04
+    },
+    "review_qa_media": {
+      "files": 10,
+      "bytes": 47328587,
+      "mib": 45.14
+    },
+    "superseded_v15_early_stage_gif": {
+      "files": 3,
+      "bytes": 31465979,
+      "mib": 30.01
+    },
+    "review_qa_and_superseded_stages": {
+      "files": 6,
+      "bytes": 78217749,
+      "mib": 74.59
+    }
+  },
+  "full_manifest_local": "F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/BallisticTracerCapsule_20261225/retired.json"
+}

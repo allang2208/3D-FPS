@@ -265,7 +265,8 @@ void AColdSteelPlayerState::TickSuper90Authority(float Delta)
         const int32 Stop=FMath::Clamp(R.Committed+(Time>CalcTail(R.Committed)+1.e-6f?1:0),1,R.Count);
         if(Stop<R.Count){R.Count=Stop;R.Tail=CalcTail(Stop);R.Duration=(R.Tail+R.Length-TailStart)/R.Rate;SendSuper90Ammo();}
     }
-    const float Source=(R.Loader||R.CycleOnly)?Time
+    const float Source=(R.Loader&&R.Count>0)?FMath::Min(Super90SpeedloaderAssets::PaceToSourceTime(Time),R.Length)
+        :(R.Loader||R.CycleOnly)?FMath::Min(Time,R.Length)
         :(bM870?M870MW19Assets::FeedClipTime(Time,R.Tail,R.Length):Super90MW22Assets::FeedClipTime(Time,R.Tail,R.Length,R.Empty));
     const bool LoaderContact=R.Loader&&R.Count>0&&R.Committed==0&&Source+1.e-6f>=Super90SpeedloaderAssets::LastContact(R.Count,bM870);
     while(R.Committed<R.Count&&(LoaderContact||(!R.Loader&&Time+1.e-6f>=ShellAt(R.Committed))))

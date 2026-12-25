@@ -643,7 +643,7 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
         const int32 M=Render->LODRenderData[L].RenderSections[S].MaterialIndex;const FString Name=Asset->GetMaterials()[M].MaterialSlotName.ToString().ToLower();
         // Named weapon handles are not hands; keep names such as HandLeft eligible.
         const bool HandMaterial=Name.Contains(TEXT("hand"))&&!Name.Contains(TEXT("handguard"))&&!Name.Contains(TEXT("charginghandle"))&&!Name.Contains(TEXT("carryhandle"))&&!Name.EndsWith(TEXT("_handle"));
-        if(HandMaterial||WeaponPresentationMaterials::IsArmSection(Asset->GetMaterials()[M]))Mesh->ShowMaterialSection(M,S,false,L);
+        if(Super90WeaponAssets::IsLooseShellMaterial(Asset->GetMaterials()[M].MaterialSlotName)||HandMaterial||WeaponPresentationMaterials::IsArmSection(Asset->GetMaterials()[M]))Mesh->ShowMaterialSection(M,S,false,L);
     }
     const FVector Pivot=Mesh->GetSocketLocation(TEXT("WPN_SOCKET_Magazine"));
     FVector Barrel=(Mesh->GetSocketLocation(TEXT("WPN_FrontSight"))-Mesh->GetSocketLocation(TEXT("WPN_RearSight"))).GetSafeNormal();
@@ -689,7 +689,7 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
         if(auto* Weights=Mesh->GetSkinWeightBuffer(0)){
             while(BoundsSection<LOD.RenderSections.Num()){
                 const auto& Section=LOD.RenderSections[BoundsSection];
-                if(!Mesh->IsMaterialSectionShown(Section.MaterialIndex,0)){++BoundsSection;BoundsVertex=0;continue;}
+                if(!Mesh->IsMaterialSectionShown(Section.MaterialIndex,0) || (Asset->GetMaterials().IsValidIndex(Section.MaterialIndex) && Super90WeaponAssets::IsLooseShellMaterial(Asset->GetMaterials()[Section.MaterialIndex].MaterialSlotName))){++BoundsSection;BoundsVertex=0;continue;}
                 const uint32 End=FMath::Min(BoundsVertex+512,Section.NumVertices);
                 for(;BoundsVertex<End;++BoundsVertex){
                     const FVector Vertex(USkinnedMeshComponent::GetSkinnedVertexPosition(Mesh,Section.BaseVertexIndex+BoundsVertex,LOD,*Weights,BoundsBoneMatrices));

@@ -20,12 +20,16 @@
 #include "HAL/IConsoleManager.h"
 #include "UObject/ConstructorHelpers.h"
 #include "../Building/VoxelBuildWorld.h"
+#include "../WorldGeneration/RiverPilotFXSubsystem.h"
+#include "../Water/ClearwaterWater.h"
+#include "../Monsters/DrownedNunWater.h"
 
 namespace FPSImpact
 {
     static TAutoConsoleVariable<float> MaxDistance(TEXT("fps.Impact.MaxDistance"), 12000.f, TEXT("Impact FX cull distance in cm, adjusted for optics."));
     static TAutoConsoleVariable<float> DetailDistance(TEXT("fps.Impact.DetailDistance"), 2500.f, TEXT("Full impact detail distance in cm."));
     static TAutoConsoleVariable<float> BurstsPerSecond(TEXT("fps.Impact.BurstsPerSecond"), 40.f, TEXT("World-wide cosmetic impact rate; no effect on damage."));
+    static TAutoConsoleVariable<float> HardSurfaceSparks(TEXT("fps.Impact.Sparks"), 1.f, TEXT("Hard-surface (metal/stone) bullet impact spark intensity multiplier (0-2; water bodies never spark)."));
     constexpr int32 TorchGroup=9;
     constexpr int32 Starts[] = {0,48,72,104,128,224,228,232,264,424};
     constexpr int32 Counts[] = {48,24,32,24,96,4,4,32,160,192};
@@ -33,12 +37,38 @@ namespace FPSImpact
     EFPSImpactSurface FromName(const FString& Name)
     {
         const FString S = Name.ToLower();
-        if (S.Contains(TEXT("metal")) || S.Contains(TEXT("steel")) || S.Contains(TEXT("iron"))) return EFPSImpactSurface::Metal;
-        if (S.Contains(TEXT("wood")) || S.Contains(TEXT("timber")) || S.Contains(TEXT("plank")) || S.Contains(TEXT("bark"))) return EFPSImpactSurface::Wood;
-        if (S.Contains(TEXT("glass"))) return EFPSImpactSurface::Glass;
-        if (S.Contains(TEXT("flesh")) || S.Contains(TEXT("skin"))) return EFPSImpactSurface::Flesh;
-        if (S.Contains(TEXT("dirt")) || S.Contains(TEXT("soil")) || S.Contains(TEXT("mud")) || S.Contains(TEXT("grass")) || S.Contains(TEXT("sand"))) return EFPSImpactSurface::Dirt;
-        if (S.Contains(TEXT("stone")) || S.Contains(TEXT("concrete")) || S.Contains(TEXT("rock")) || S.Contains(TEXT("brick")) || S.Contains(TEXT("gravel")) || S.Contains(TEXT("marble"))) return EFPSImpactSurface::Stone;
+        // Explicit water-surface identifiers take top priority so water bodies never spark.
+        if (S.Contains(TEXT("clearwater")) || S.Contains(TEXT("stillwater")) || S.Contains(TEXT("singlelayerwater"))
+            || S.Contains(TEXT("watersurface")) || S.Contains(TEXT("waterplane")) || S.Contains(TEXT("waterpool"))
+            || S.Contains(TEXT("waterbody")) || S.Contains(TEXT("puddle")) || S.Contains(TEXT("abyssfluid"))
+            || S.Contains(TEXT("abysswater")) || S.Contains(TEXT("liquid")) || S.Contains(TEXT("riverwater"))
+            || S.Contains(TEXT("lakewater")) || S.Contains(TEXT("pondwater")) || S.Contains(TEXT("oceanwater"))
+            || S.Contains(TEXT("fountainwater")) || S.Contains(TEXT("springwater")))
+            return EFPSImpactSurface::Water;
+        if (S.Contains(TEXT("metal")) || S.Contains(TEXT("steel")) || S.Contains(TEXT("iron"))
+            || S.Contains(TEXT("armor")) || S.Contains(TEXT("brass")) || S.Contains(TEXT("copper"))
+            || S.Contains(TEXT("alloy")) || S.Contains(TEXT("titanium")) || S.Contains(TEXT("grate"))
+            || S.Contains(TEXT("rail")) || S.Contains(TEXT("rebar")) || S.Contains(TEXT("pipe")))
+            return EFPSImpactSurface::Metal;
+        if (S.Contains(TEXT("wood")) || S.Contains(TEXT("timber")) || S.Contains(TEXT("plank")) || S.Contains(TEXT("bark")))
+            return EFPSImpactSurface::Wood;
+        if (S.Contains(TEXT("glass")))
+            return EFPSImpactSurface::Glass;
+        if (S.Contains(TEXT("flesh")) || S.Contains(TEXT("skin")))
+            return EFPSImpactSurface::Flesh;
+        if (S.Contains(TEXT("dirt")) || S.Contains(TEXT("soil")) || S.Contains(TEXT("mud")) || S.Contains(TEXT("grass")) || S.Contains(TEXT("sand")))
+            return EFPSImpactSurface::Dirt;
+        if (S.Contains(TEXT("stone")) || S.Contains(TEXT("concrete")) || S.Contains(TEXT("rock"))
+            || S.Contains(TEXT("brick")) || S.Contains(TEXT("gravel")) || S.Contains(TEXT("marble"))
+            || S.Contains(TEXT("masonry")) || S.Contains(TEXT("slate")) || S.Contains(TEXT("cobble"))
+            || S.Contains(TEXT("asphalt")) || S.Contains(TEXT("pavement")) || S.Contains(TEXT("tile"))
+            || S.Contains(TEXT("cliff")) || S.Contains(TEXT("granite")))
+            return EFPSImpactSurface::Stone;
+        // Generic water keywords (checked after solid materials so dry riverside rocks/bridges/tanks still spark cleanly).
+        if ((S.Contains(TEXT("water")) && !S.Contains(TEXT("tower")) && !S.Contains(TEXT("tank")) && !S.Contains(TEXT("proof")))
+            || S.Contains(TEXT("river")) || S.Contains(TEXT("lake")) || S.Contains(TEXT("pond"))
+            || S.Contains(TEXT("ocean")) || S.Contains(TEXT("stream")) || S.Contains(TEXT("seabed")))
+            return EFPSImpactSurface::Water;
         return EFPSImpactSurface::Unknown;
     }
     const FLinearColor DustColors[] = {
@@ -51,7 +81,12 @@ UFPSImpactFXSubsystem::UFPSImpactFXSubsystem()
     ConstructorHelpers::FObjectFinder<UStaticMesh> Plane(TEXT("/Engine/BasicShapes/Plane.Plane"));
     ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
     PlaneMesh = Plane.Object; ChipMesh = Cube.Object;
-    for (const TCHAR* Name : {TEXT("M_ImpactSparkV1"), TEXT("M_ImpactDustV1"), TEXT("M_ImpactChipV1")})
+    {
+        ConstructorHelpers::FObjectFinder<UMaterialInterface> SparkV2(TEXT("/Game/Weapons/GunplayFX/Impacts/M_ImpactSparkV2.M_ImpactSparkV2"));
+        ConstructorHelpers::FObjectFinder<UMaterialInterface> SparkV1(TEXT("/Game/Weapons/GunplayFX/Impacts/M_ImpactSparkV1.M_ImpactSparkV1"));
+        ParticleMaterials.Add(SparkV2.Object ? SparkV2.Object : SparkV1.Object);
+    }
+    for (const TCHAR* Name : {TEXT("M_ImpactDustV1"), TEXT("M_ImpactChipV1")})
     {
         const FString Path = FString::Printf(TEXT("/Game/Weapons/GunplayFX/Impacts/%s.%s"), Name, Name);
         ConstructorHelpers::FObjectFinder<UMaterialInterface> Asset(*Path);
@@ -231,8 +266,44 @@ EFPSImpactSurface UFPSImpactFXSubsystem::SurfaceForObject(const UObject* Object)
     return Result;
 }
 
+bool UFPSImpactFXSubsystem::IsWaterImpact(const FHitResult& Hit)
+{
+    return ResolveSurface(Hit, false) == EFPSImpactSurface::Water;
+}
+
+bool UFPSImpactFXSubsystem::IsWaterHit(const FHitResult& Hit) const
+{
+    const UPrimitiveComponent* Component = Hit.GetComponent();
+    const AActor* Actor = Hit.GetActor();
+    // Layer 1: Registered water surfaces & submerged riverbeds/lakes/fountains/puddles.
+    if (const UWorld* World = GetWorld())
+        if (const auto* RiverFX = World->GetSubsystem<URiverPilotFXSubsystem>())
+            if (RiverFX->IsSubmergedRiverbed(Hit))
+                return true;
+    // Layer 2: Native water actor & fluid surface component classes.
+    if (Cast<AClearwaterWater>(Actor) || Cast<UDNWaterSurface>(Component))
+        return true;
+    // Layer 3: Explicit water/fluid tags.
+    static const FName WaterTags[] = {TEXT("Impact.Water"), TEXT("Water"), TEXT("Fluid")};
+    for (const FName& Tag : WaterTags)
+        if ((Component && Component->ComponentHasTag(Tag)) || (Actor && Actor->ActorHasTag(Tag)))
+            return true;
+    // Layer 4: UE5 SingleLayerWater shading model on the struck material.
+    if (Component)
+    {
+        int32 Section = INDEX_NONE;
+        const UMaterialInterface* Material = Hit.FaceIndex != INDEX_NONE ? Component->GetMaterialFromCollisionFaceIndex(Hit.FaceIndex, Section) : nullptr;
+        if (!Material && Component->GetNumMaterials() == 1) Material = Component->GetMaterial(0);
+        if (Material && Material->GetShadingModels().HasShadingModel(MSM_SingleLayerWater))
+            return true;
+    }
+    return false;
+}
+
 EFPSImpactSurface UFPSImpactFXSubsystem::ResolveSurface(const FHitResult& Hit,bool bBodyContact)
 {
+    if (!bBodyContact && IsWaterHit(Hit))
+        return EFPSImpactSurface::Water;
     const UPrimitiveComponent* Component = Hit.GetComponent();
     const AActor* Actor = Hit.GetActor();
     // Explicit tags allow armor/props to override a pawn or a generic physmat.
@@ -271,6 +342,16 @@ EFPSImpactSurface UFPSImpactFXSubsystem::ResolveSurface(const FHitResult& Hit,bo
             if (Physical != EFPSImpactSurface::Unknown) return Physical;
             const auto Surface = SurfaceForObject(Material);
             if (Surface != EFPSImpactSurface::Unknown) return Surface;
+        }
+        // StaticMeshActor components are generically named "StaticMeshComponent0": inspect
+        // the underlying StaticMesh asset name (cached O(1)) before falling back to Stone.
+        if (const auto* SMC = Cast<UStaticMeshComponent>(Component))
+        {
+            if (const UStaticMesh* MeshAsset = SMC->GetStaticMesh())
+            {
+                const auto MeshSurface = SurfaceForObject(MeshAsset);
+                if (MeshSurface != EFPSImpactSurface::Unknown) return MeshSurface;
+            }
         }
         const auto Surface = SurfaceForObject(Component);
         if (Surface != EFPSImpactSurface::Unknown) return Surface;
@@ -352,6 +433,23 @@ void UFPSImpactFXSubsystem::RenderContact(const FHitResult& Hit,UCameraComponent
         return;
     }
     const auto Surface=ResolveSurface(Hit,Kind==EContactKind::BladeBody);
+    // Water bodies and submerged beds own their own splash/ripple FX via URiverPilotFXSubsystem.
+    // Strictly suppress dry sparks, dust, rock chips, bullet decals, and dry impact audio.
+    if (Surface==EFPSImpactSurface::Water)
+    {
+        // Registered rivers/Clearwater/fountains already emit in TryBulletCrossing; unregistered
+        // SingleLayerWater / tagged water meshes fall back cleanly here (deduplicated in RiverFX).
+        if (Kind==EContactKind::Standard)
+        {
+            if (auto* RiverFX=GetWorld()?GetWorld()->GetSubsystem<URiverPilotFXSubsystem>():nullptr)
+            {
+                const FVector Normal=Hit.ImpactNormal.GetSafeNormal(SMALL_NUMBER,FVector::UpVector);
+                const FVector Incoming=(Hit.TraceEnd-Hit.TraceStart).GetSafeNormal(SMALL_NUMBER,-Normal);
+                RiverFX->EmitBulletSplashFallback(Hit.ImpactPoint,Normal,Incoming,35000.f);
+            }
+        }
+        return;
+    }
     static const bool TraceLegend=FParse::Param(FCommandLine::Get(),TEXT("KukriCombatWireAudit"));
     if(TraceLegend&&Kind!=EContactKind::Standard)
         UE_LOG(LogTemp,Display,TEXT("HATCHET_WIRE_SURFACE body=%d surface=%d actor=%s near_actor=%d"),Kind==EContactKind::BladeBody,int32(Surface),*GetNameSafe(Hit.GetActor()),
@@ -402,18 +500,168 @@ void UFPSImpactFXSubsystem::RenderContact(const FHitResult& Hit,UCameraComponent
         return;
     }
     const FVector Position=Hit.ImpactPoint+Normal*1.2f;
-    int32 SparkCount=Surface==EFPSImpactSurface::Metal?(Full?5:Far?1:2):0;
-    if(Kind!=EContactKind::Standard)
-    {
-        if(Surface==EFPSImpactSurface::Metal)SparkCount=Full?8:Far?1:3;
-        else if(Surface==EFPSImpactSurface::Stone)SparkCount=Full?3:1;
-    }
-    const int32 ChipCount=Surface==EFPSImpactSurface::Flesh?0:(Full?2:Far?0:1);
-    for(int32 I=0;I<SparkCount;++I)AddParticle(0,Position,Normal,Surface,1.f);
+    const FVector Incoming=(Hit.TraceEnd-Hit.TraceStart).GetSafeNormal(SMALL_NUMBER,-Normal);
+    if(Surface==EFPSImpactSurface::Metal || Surface==EFPSImpactSurface::Stone)
+        AddHardSurfaceSparks(Position,Normal,Incoming,Surface,Full,Far,Kind!=EContactKind::Standard);
+    const int32 ChipCount=(Surface==EFPSImpactSurface::Flesh||Surface==EFPSImpactSurface::Water)?0:(Full?2:Far?0:1);
     AddParticle(1,Position,Normal,Surface,Far?1.25f:1.f);
     for(int32 I=0;I<ChipCount;++I)AddParticle(2,Position,Normal,Surface,1.f);
     if (bDecal && ApparentDistance<3000.f) AddDecal(Hit,Surface,Now);
     if (bPlaySound) PlayImpactSound(Hit.ImpactPoint,Surface,Distance,Now);
+}
+
+void UFPSImpactFXSubsystem::AddHardSurfaceSparks(const FVector& Position,const FVector& Normal,const FVector& Incoming,
+    EFPSImpactSurface Surface,bool bFull,bool bFar,bool bMelee)
+{
+    float SparkScale=FMath::Clamp(FPSImpact::HardSurfaceSparks.GetValueOnGameThread(),0.f,2.f);
+    if(SparkScale<=.01f || ActiveParticles>=MaxActiveParticles-4)return;
+    const bool bMetal=Surface==EFPSImpactSurface::Metal;
+    const bool bStone=Surface==EFPSImpactSurface::Stone;
+    if(!bMetal && !bStone)return;
+
+    // Smart multi-pellet shotgun & heavy-volley throttling: full density on the first hit this
+    // frame, tapering cleanly on simultaneous pellets/high occupancy so Group 9 (192 slots) never starves.
+    const float VolleyScale=FrameBursts>=4 ? .45f : (FrameBursts>=2 ? .72f : 1.f);
+    const float LoadScale=(ActiveParticles>(MaxActiveParticles*72)/100) ? .55f : 1.f;
+    SparkScale*=VolleyScale*LoadScale;
+
+    const double Now=GetWorld()->GetTimeSeconds();
+    const FVector Reflected=(Incoming-2.f*FVector::DotProduct(Incoming,Normal)*Normal).GetSafeNormal(SMALL_NUMBER,Normal);
+    const FVector SprayAxis=(Reflected*.58f+Normal*.42f).GetSafeNormal(SMALL_NUMBER,Normal);
+    const int32 GroupStart=FPSImpact::Starts[FPSImpact::TorchGroup];
+    const int32 GroupCount=FPSImpact::Counts[FPSImpact::TorchGroup];
+
+    auto AcquireSparkSlot=[&]() -> int32
+    {
+        if(ActiveParticles>=MaxActiveParticles)return INDEX_NONE;
+        for(int32 I=0;I<GroupCount;++I)
+        {
+            const int32 Idx=(TorchSparkCursor+I)%GroupCount;
+            if(Particles[GroupStart+Idx].Life<=0.f)
+            {
+                TorchSparkCursor=(Idx+1)%GroupCount;
+                return GroupStart+Idx;
+            }
+        }
+        return INDEX_NONE;
+    };
+
+    // Tier 1: Instantaneous incandescent star-core flash right at the contact point (Group 0).
+    if(!bFar)
+    {
+        const int32 CoreCount=bMetal?(bFull && FrameBursts<=2 ? 2 : 1):1;
+        const int32 Start=FPSImpact::Starts[0],End=Start+FPSImpact::Counts[0];
+        int32 Spawned=0;
+        for(int32 I=Start;I<End&&Spawned<CoreCount&&ActiveParticles<MaxActiveParticles;++I)
+        {
+            if(Particles[I].Life>0.f)continue;
+            auto& P=Particles[I];P=FParticle();
+            P.Born=Now;
+            P.Position=Position+Normal*.4f;
+            const FVector Side=FVector::VectorPlaneProject(FMath::VRand(),Normal);
+            P.Velocity=Normal*FMath::FRandRange(18.f,44.f)+Side*FMath::FRandRange(10.f,28.f);
+            P.Gravity=0.f;
+            P.Life=bMetal?FMath::FRandRange(.044f,.068f):FMath::FRandRange(.036f,.056f);
+            const float CoreScale=bMetal?FMath::FRandRange(5.2f,7.8f):FMath::FRandRange(3.2f,4.8f);
+            P.Size=FVector(CoreScale,CoreScale*FMath::FRandRange(1.25f,1.75f),1.f);
+            P.Color=bMetal?FLinearColor(1.f,.82f,.38f):FLinearColor(1.f,.56f,.14f);
+            P.Opacity=bMetal?1.f:.92f;
+            ++ActiveParticles;
+            ++Spawned;
+        }
+    }
+
+    // Tier 2 (Metal Full/Mid): 2-3 dramatic fast long "ricochet runner" hero streaks that race outward!
+    const int32 HeroCount=bMetal ? FMath::Clamp(FMath::RoundToInt((bFull?3:bFar?0:1)*SparkScale),0,4) : 0;
+    for(int32 H=0;H<HeroCount;++H)
+    {
+        const int32 Slot=AcquireSparkSlot();
+        if(Slot==INDEX_NONE)break;
+        auto& P=Particles[Slot];P=FParticle();
+        P.Born=Now;
+        P.Position=Position+Normal*FMath::FRandRange(.4f,1.4f);
+        FVector Dir=FMath::VRandCone(Reflected,.42f);
+        if(FVector::DotProduct(Dir,Normal)<.14f)
+            Dir=(Dir+Normal*(.26f-FVector::DotProduct(Dir,Normal))).GetSafeNormal(SMALL_NUMBER,Normal);
+        P.Velocity=Dir*FMath::FRandRange(540.f,840.f);
+        P.EmberDrag=FMath::FRandRange(1.75f,2.35f);
+        P.Gravity=-520.f;
+        P.Life=FMath::FRandRange(.22f,.38f);
+        const float W=FMath::FRandRange(1.05f,1.55f);
+        const float L=FMath::FRandRange(11.0f,18.0f);
+        P.Size=FVector(W,L,1.f);
+        P.Color=FLinearColor(1.f,FMath::FRandRange(.70f,.90f),FMath::FRandRange(.22f,.46f));
+        P.Opacity=1.f;
+        P.Variation=FMath::FRand();
+        P.bHasLandingPlane=true;
+        P.LandingPoint=Position-Normal*2.2f;
+        P.LandingNormal=Normal;
+        P.bVelocityStretch=true;
+        ++ActiveParticles;
+    }
+
+    // Tier 3: Dense velocity-stretched ricochet / flint spark spray along physical reflection cone (Group 9).
+    const int32 BaseStreaks=bMetal?(bFull?(bMelee?10:9):bFar?2:5):(bFull?(bMelee?5:5):bFar?1:2);
+    const int32 StreakCount=FMath::Clamp(FMath::RoundToInt(BaseStreaks*SparkScale),1,15);
+    for(int32 S=0;S<StreakCount;++S)
+    {
+        const int32 Slot=AcquireSparkSlot();
+        if(Slot==INDEX_NONE)break;
+        auto& P=Particles[Slot];P=FParticle();
+        P.Born=Now;
+        P.Position=Position+Normal*FMath::FRandRange(0.2f,1.2f);
+        const bool bGrazing=(S%3==0);
+        FVector Dir=FMath::VRandCone(bGrazing?Reflected:SprayAxis,bMetal?(bGrazing?.78f:.50f):.68f);
+        if(FVector::DotProduct(Dir,Normal)<.12f)
+            Dir=(Dir+Normal*(.24f-FVector::DotProduct(Dir,Normal))).GetSafeNormal(SMALL_NUMBER,Normal);
+        const float Speed=bMetal?FMath::FRandRange(280.f,560.f):FMath::FRandRange(210.f,440.f);
+        P.Velocity=Dir*Speed;
+        P.EmberDrag=bMetal?FMath::FRandRange(2.8f,3.8f):FMath::FRandRange(3.0f,4.0f);
+        P.Gravity=bMetal?-580.f:-640.f;
+        P.Life=bMetal?FMath::FRandRange(.15f,.32f):FMath::FRandRange(.12f,.26f);
+        const float W=bMetal?FMath::FRandRange(.90f,1.42f):FMath::FRandRange(.72f,1.12f);
+        const float L=bMetal?FMath::FRandRange(6.4f,12.2f):FMath::FRandRange(4.6f,8.4f);
+        P.Size=FVector(W,L,1.f);
+        P.Color=bMetal
+            ?FLinearColor(1.f,FMath::FRandRange(.48f,.78f),FMath::FRandRange(.08f,.26f))
+            :FLinearColor(1.f,FMath::FRandRange(.36f,.54f),FMath::FRandRange(.04f,.10f));
+        P.Opacity=bMetal?1.f:.96f;
+        P.Variation=FMath::FRand();
+        P.bHasLandingPlane=true;
+        P.LandingPoint=Position-Normal*2.2f;
+        P.LandingNormal=Normal;
+        P.bVelocityStretch=true;
+        ++ActiveParticles;
+    }
+
+    // Tier 4: Slower gravity-curling cooling embers cascading downward (Group 9).
+    const int32 BaseEmbers=bMetal?(bFull?5:bFar?0:2):(bFull?2:0);
+    const int32 EmberCount=FMath::Clamp(FMath::RoundToInt(BaseEmbers*SparkScale),0,7);
+    for(int32 E=0;E<EmberCount;++E)
+    {
+        const int32 Slot=AcquireSparkSlot();
+        if(Slot==INDEX_NONE)break;
+        auto& P=Particles[Slot];P=FParticle();
+        P.Born=Now;
+        P.Position=Position+Normal*.6f;
+        FVector Dir=FMath::VRandCone((Normal*.72f+FVector::UpVector*.28f).GetSafeNormal(SMALL_NUMBER,Normal),.88f);
+        if(FVector::DotProduct(Dir,Normal)<.15f)
+            Dir=(Dir+Normal*.35f).GetSafeNormal(SMALL_NUMBER,Normal);
+        P.Velocity=Dir*FMath::FRandRange(95.f,225.f)+FVector(0,0,FMath::FRandRange(20.f,60.f));
+        P.EmberDrag=FMath::FRandRange(2.0f,2.8f);
+        P.Gravity=-720.f;
+        P.Life=FMath::FRandRange(.28f,.54f);
+        const float W=FMath::FRandRange(.95f,1.45f);
+        P.Size=FVector(W,W*FMath::FRandRange(2.0f,3.6f),1.f);
+        P.Color=FLinearColor(1.f,FMath::FRandRange(.38f,.62f),.05f);
+        P.Opacity=.95f;
+        P.Variation=FMath::FRand();
+        P.bHasLandingPlane=true;
+        P.LandingPoint=Position-Normal*2.2f;
+        P.LandingNormal=Normal;
+        P.bVelocityStretch=true;
+        ++ActiveParticles;
+    }
 }
 
 void UFPSImpactFXSubsystem::SpawnAmethystImpactSparks(const FVector& Point,const FVector& Normal,UCameraComponent* ViewCamera)
@@ -538,7 +786,8 @@ void UFPSImpactFXSubsystem::AddParticle(int32 Group,const FVector& Position,cons
     P.Position=Position;P.Born=Now;
     FVector Side=FMath::VRand();Side=FVector::VectorPlaneProject(Side,Normal);
 
-    P.Color=FPSImpact::DustColors[static_cast<uint8>(Surface)];
+    const int32 SurfaceIdx=static_cast<int32>(Surface);
+    P.Color=(SurfaceIdx>=0&&SurfaceIdx<UE_ARRAY_COUNT(FPSImpact::DustColors))?FPSImpact::DustColors[SurfaceIdx]:FLinearColor(.5f,.5f,.5f,1.f);
     P.Velocity=Normal*FMath::FRandRange(Group==0?180.f:35.f,Group==0?420.f:100.f)+Side*(Group==0?115.f:45.f);
     P.Rotation=FRotator(FMath::FRandRange(-180.f,180.f),FMath::FRandRange(-180.f,180.f),FMath::FRandRange(-180.f,180.f));
     if(Group==0){P.Life=FMath::FRandRange(.12f,.24f);P.Gravity=-450.f;P.Size=FVector(.65f,FMath::FRandRange(3.f,6.f),1.f);P.Color=FLinearColor(1.f,.56f,.12f);P.Opacity=.95f;}
@@ -733,9 +982,12 @@ void UFPSImpactFXSubsystem::AddDecal(const FHitResult& Hit,EFPSImpactSurface Sur
     // No projected bullet holes on deforming flesh or loose dirt. No decals on
     // merged destructible buildings: a removed cell would leave a floating mark.
     if(Surface==EFPSImpactSurface::Flesh || Surface==EFPSImpactSurface::Dirt || Surface==EFPSImpactSurface::Glass
+        || Surface==EFPSImpactSurface::Water || Surface==EFPSImpactSurface::Unknown
         || Cast<AVoxelBuildWorld>(Hit.GetActor()) || !Hit.GetComponent() || !Hit.GetComponent()->bReceivesDecals)return;
     if(Hit.GetComponent()->ComponentHasTag(TEXT("Glass.Broken")))return;
-    UMaterialInterface* Material=DecalMaterials[static_cast<uint8>(Surface)];
+    const int32 DecalIdx=static_cast<int32>(Surface);
+    if(!DecalMaterials.IsValidIndex(DecalIdx))return;
+    UMaterialInterface* Material=DecalMaterials[DecalIdx];
     if(!Material)return;
     for(int32 I=0;I<DecalSlots;++I)
         if(DecalUntil[I]>Now && Decals[I]->GetAttachParent()==Hit.GetComponent() && FVector::DistSquared(Decals[I]->GetComponentLocation(),Hit.ImpactPoint)<16.f)return;
@@ -761,7 +1013,8 @@ void UFPSImpactFXSubsystem::PlayImpactSound(const FVector& Position,EFPSImpactSu
     int32 Slot=INDEX_NONE;
     for(int32 I=0;I<VoiceSlots;++I)if(VoiceUntil[I]<=Now && !Voices[I]->IsPlaying()){Slot=I;break;}
     if(Slot==INDEX_NONE)return; // Preserve playing tails; skip extra impacts.
-    const int32 Bank=static_cast<uint8>(Surface);
+    const int32 Bank=static_cast<int32>(Surface);
+    if(Bank<0 || Bank>=6)return;
     int32 Variant=FMath::RandRange(0,2);if(Variant==LastSoundVariant[Bank])Variant=(Variant+1)%3;
     const bool bTarget=Surface==EFPSImpactSurface::Flesh;
     USoundBase* Sound=bTarget&&GunHitSound?GunHitSound:Sounds[Bank*3+Variant];if(!Sound)return;
@@ -820,7 +1073,19 @@ void UFPSImpactFXSubsystem::Tick(float DeltaTime)
             if(P.EmberDrag>0.f)
             {
                 Size*=1.f-.78f*FMath::SmoothStep(.42f,1.f,Life);
-                if(Group==FPSImpact::TorchGroup)Size.Y*=FMath::Lerp(1.f,.62f,Life);
+                if(Group==FPSImpact::TorchGroup)
+                {
+                    if(P.bVelocityStretch)
+                    {
+                        const float Stretch=FMath::Clamp(float(Velocity.Size())/340.f,.30f,1.75f);
+                        Size.Y*=Stretch;
+                        Size.X*=FMath::Lerp(1.f,FMath::InvSqrt(FMath::Max(.35f,Stretch)),.45f);
+                    }
+                    else
+                    {
+                        Size.Y*=FMath::Lerp(1.f,.62f,Life);
+                    }
+                }
             }
             if(bDrop)
             {

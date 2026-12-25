@@ -311,7 +311,11 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
                     Solar->Contact(R.Training.FireSequence,R.Training.ItemInstance,Hit,false);
             }
             if(!Unknown&&!R.bCosmeticOnly && (!bRoseChild || bRoseArrival))ColdSteelCombat::OnHit(Hit,GetOwner(),R.Poison);
-            if(!bRoseArrival&&!Unknown&&RoundFX&&(!RiverFX||!RiverFX->IsSubmergedRiverbed(Hit)))RoundFX->OnImpact(Hit);
+            const bool bSubmergedImpact = RiverFX && RiverFX->IsSubmergedRiverbed(Hit);
+            if(!R.bRiverEntryPlayed && RiverFX && RiverFX->TryBulletCrossing(Start, Hit.ImpactPoint, R.Speed))
+                R.bRiverEntryPlayed = true;
+            if(!bRoseArrival && !Unknown && RoundFX && !bSubmergedImpact)
+                RoundFX->OnImpact(Hit);
             if(R.Training.bRicochet&&!bRoseChild&&ShatterFX)
                 ShatterFX->Burst(Hit.ImpactPoint,Hit.ImpactNormal,EShatterBurst::Arrival);
             if(!R.bCosmeticOnly&&!R.Training.bRicochet&&HeadshotSound&&ColdSteelSkills::IsCriticalHit(Hit))UGameplayStatics::PlaySound2D(this,HeadshotSound,.630957f);

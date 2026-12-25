@@ -67,16 +67,16 @@ TAutoConsoleVariable<float> TracerLengthScale(TEXT("fps.Tracer.LengthScale"),1.f
     TEXT("Multiplier on the tracer streak window (1 = built-in 600/1400 cm rifle window)."));
 // Fast rounds cross a room in a few frames, so a streak that vanishes the instant the round
 // lands is hard to see at all. It now holds its last position and fades out instead.
-TAutoConsoleVariable<float> TracerLingerSeconds(TEXT("fps.Tracer.LingerSeconds"),.12f,
-    TEXT("Base fade in seconds. Player and mounted standard streaks use 50% (0 = vanish at once)."));
+TAutoConsoleVariable<float> TracerLingerSeconds(TEXT("fps.Tracer.LingerSeconds"),.10f,
+    TEXT("Base fade in seconds (short capsule uses 68%, legacy fine uses 50%; 0 = vanish at once)."));
 // Width and colour are the two knobs behind "too thin / not vivid"; both apply live, including
 // to streaks already in flight (ApplyTracerTransform re-applies them every frame).
-TAutoConsoleVariable<float> TracerWidthPixels(TEXT("fps.Tracer.PixelWidth"),4.f,
-    TEXT("Base screen width in pixels. Player and mounted standard streaks use 45% (1.8 px by default)."));
-TAutoConsoleVariable<float> TracerEmissionScale(TEXT("fps.Tracer.Emission"),2.6f,
-    TEXT("Additive emission of the tracer. Very high values clip every channel and read white."));
-TAutoConsoleVariable<FString> TracerTintSetting(TEXT("fps.Tracer.Tint"),TEXT("1.0,0.30,0.03"),
-    TEXT("Tracer colour as R,G,B (linear, 0-1). Saturated red/orange stays vivid at low emission."));
+TAutoConsoleVariable<float> TracerWidthPixels(TEXT("fps.Tracer.PixelWidth"),6.8f,
+    TEXT("Base screen width in pixels (short capsule uses 100% hip / 64% ADS; legacy fine uses 45%)."));
+TAutoConsoleVariable<float> TracerEmissionScale(TEXT("fps.Tracer.Emission"),4.2f,
+    TEXT("Emissive strength of the glowing capsule / tracer core."));
+TAutoConsoleVariable<FString> TracerTintSetting(TEXT("fps.Tracer.Tint"),TEXT("1.0,0.32,0.025"),
+    TEXT("Tracer colour as R,G,B (linear, 0-1). Saturated amber-orange stays vivid against sky and darkness."));
 bool ParseTracerTint(const FString& Text,FLinearColor& Out)
 {
     TArray<FString> Parts;Text.ParseIntoArray(Parts,TEXT(","),true);
@@ -112,14 +112,20 @@ FLinearColor CachedTracerTint(bool bConverged)
 }
 // "Strengthen the streak" tier: a wider dim halo pass around the core, and a real light that
 // travels with the newest rounds so the beam spills onto the world around it.
-TAutoConsoleVariable<float> TracerHaloWidth(TEXT("fps.Tracer.HaloWidth"),2.8f,
-    TEXT("Base halo/core ratio. Standard player and mounted streaks take 68% (<=1 hides the halo)."));
-TAutoConsoleVariable<float> TracerHaloEmission(TEXT("fps.Tracer.HaloEmission"),.55f,
-    TEXT("Additive emission of the halo pass; keep well below fps.Tracer.Emission."));
-TAutoConsoleVariable<float> TracerLightLumens(TEXT("fps.Tracer.LightLumens"),220.f,
+TAutoConsoleVariable<float> TracerHaloWidth(TEXT("fps.Tracer.HaloWidth"),2.10f,
+    TEXT("Halo/core width ratio for the glowing outer aura (<=1 hides the halo)."));
+TAutoConsoleVariable<float> TracerHaloEmission(TEXT("fps.Tracer.HaloEmission"),1.35f,
+    TEXT("Additive emission of the outer glowing halo pass."));
+TAutoConsoleVariable<float> TracerLightLumens(TEXT("fps.Tracer.LightLumens"),320.f,
     TEXT("Lumens of the travelling tracer light; 0 disables world lighting."));
-TAutoConsoleVariable<float> TracerLightRadiusCM(TEXT("fps.Tracer.LightRadiusCM"),220.f,
+TAutoConsoleVariable<float> TracerLightRadiusCM(TEXT("fps.Tracer.LightRadiusCM"),280.f,
     TEXT("Attenuation radius of the travelling tracer light in centimetres."));
+TAutoConsoleVariable<int32> TracerCapsuleEnabled(TEXT("fps.Tracer.Capsule"),1,
+    TEXT("Render standard firearm tracers as high-visibility short 3D glowing capsules (1 = V15 short capsule, 0 = legacy fine cylinder)."));
+TAutoConsoleVariable<float> TracerCapsuleCapStretch(TEXT("fps.Tracer.CapsuleCapStretch"),1.12f,
+    TEXT("Rounded dome length-to-radius ratio on both ends of the glowing capsule (1.0 = exact hemisphere)."));
+TAutoConsoleVariable<float> TracerCapsuleAspect(TEXT("fps.Tracer.CapsuleAspect"),3.6f,
+    TEXT("Length-to-diameter aspect ratio of the short glowing rifle capsule (pistols use 82% of this)."));
 // 汇聚附魔（整匣聚合弹）的专属表现：加粗、纯白、螺旋环绕。只走 bConverged 的段，
 // 普通曳光一个字节都不变；全部参数实时可调，便于不改代码定观感。
 TAutoConsoleVariable<float> TracerConvergedWidth(TEXT("fps.Tracer.Converged.Width"),2.f,
@@ -201,6 +207,15 @@ UFPSWeaponFXComponent::UFPSWeaponFXComponent()
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> FineTracer(
         TEXT("/Game/Weapons/GunplayFX/M_BallisticTracerFineV14.M_BallisticTracerFineV14"));
     FineTracerMaterial=FineTracer.Object;
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> CapsuleMesh(
+        TEXT("/Game/Weapons/GunplayFX/SM_BallisticTracerCapsule.SM_BallisticTracerCapsule"));
+    CapsuleTracerMesh = CapsuleMesh.Object;
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> CapsuleCore(
+        TEXT("/Game/Weapons/GunplayFX/M_BallisticTracerCapsuleV15.M_BallisticTracerCapsuleV15"));
+    CapsuleTracerMaterial = CapsuleCore.Object;
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> CapsuleHalo(
+        TEXT("/Game/Weapons/GunplayFX/M_BallisticTracerCapsuleHaloV15.M_BallisticTracerCapsuleHaloV15"));
+    CapsuleHaloMaterial = CapsuleHalo.Object;
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> Convergence(
         TEXT("/Game/Weapons/GunplayFX/M_ConvergenceBeamV2.M_ConvergenceBeamV2"));
     ConvergedMaterial = Convergence.Object;

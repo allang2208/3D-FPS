@@ -14,7 +14,7 @@ class USoundBase;
 class UPrimitiveComponent;
 struct FStreamableHandle;
 
-enum class EFPSImpactSurface : uint8 { Metal, Wood, Stone, Dirt, Glass, Flesh, Unknown };
+enum class EFPSImpactSurface : uint8 { Metal, Wood, Stone, Dirt, Glass, Flesh, Water, Unknown };
 
 /** One cosmetic budget per world; hits/damage never depend on FX availability. */
 UCLASS()
@@ -23,6 +23,8 @@ class FPSGAME_API UFPSImpactFXSubsystem : public UTickableWorldSubsystem
     GENERATED_BODY()
 public:
     UFPSImpactFXSubsystem();
+    /** True when Hit strikes a water surface or submerged riverbed/basin/puddle (all 5 water layers). */
+    bool IsWaterImpact(const FHitResult& Hit);
     /** bPlaySound/bDecal: melee contacts (kukri stab) bring their own hit cue and leave no bullet-hole decal. */
     void SpawnImpact(const FHitResult& Hit, UCameraComponent* ViewCamera, bool bPlaySound = true, bool bDecal = true);
     void SpawnBladeContact(const FHitResult& Hit,UCameraComponent* ViewCamera,bool bWorld);
@@ -70,7 +72,7 @@ private:
     static constexpr int32 PressureWaveSlots = 4;
     static constexpr int32 BleedMistSlots = 32;
     static constexpr int32 BleedDropSlots = 160;
-    static constexpr int32 MaxActiveParticles = 384;
+    static constexpr int32 MaxActiveParticles = 480;
     static constexpr int32 TorchSparkSlots=192;
     static constexpr int32 ParticleSlots = SparkSlots + DustSlots + ChipSlots + BloodMistSlots + BloodDropSlots + GroundWaveSlots + PressureWaveSlots + BleedMistSlots + BleedDropSlots + TorchSparkSlots;
     static constexpr int32 ParticleGroups = 10;
@@ -89,6 +91,7 @@ private:
         FVector EmberDrift=FVector::ZeroVector;
         FVector LandingPoint = FVector::ZeroVector, LandingNormal = FVector::UpVector;
         bool bHasLandingPlane = false;
+        bool bVelocityStretch = false;
     };
     struct FRecentHit
     {
@@ -98,10 +101,13 @@ private:
     };
     enum class EContactKind : uint8 { Standard, BladeBody, BladeScenery, Torch };
     void RenderContact(const FHitResult& Hit,UCameraComponent* ViewCamera,bool bPlaySound,bool bDecal,EContactKind Kind);
+    bool IsWaterHit(const FHitResult& Hit) const;
     EFPSImpactSurface ResolveSurface(const FHitResult& Hit,bool bBodyContact);
     EFPSImpactSurface SurfaceForObject(const UObject* Object);
     void AddParticle(int32 Group, const FVector& Position, const FVector& Normal,
         EFPSImpactSurface Surface, float DetailScale);
+    void AddHardSurfaceSparks(const FVector& Position, const FVector& Normal, const FVector& Incoming,
+        EFPSImpactSurface Surface, bool bFull, bool bFar, bool bMelee);
     enum class ETorchDebris : uint8 { Spark, Streak, Char };
     bool AddTorchDebris(ETorchDebris Type,const FVector& Point,const FVector& Axis,const FVector& Drift,const FVector& SurfaceNormal);
     int32 TorchSparkCursor=0;

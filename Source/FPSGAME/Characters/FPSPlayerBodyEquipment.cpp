@@ -865,7 +865,7 @@ void UFPSPlayerBodyComponent::RebuildWeapons(const TArray<FFPSBodyWeapon>& Weapo
             {
                 const int32 Material=Render->LODRenderData[L].RenderSections[S].MaterialIndex;
                 const bool ParkedShell=TubeShotgunAssets::MatchesMesh(Asset->GetPathName())
-                    &&Asset->GetMaterials()[Material].MaterialSlotName==Super90WeaponAssets::LooseShellMaterial;
+                    &&Super90WeaponAssets::IsLooseShellMaterial(Asset->GetMaterials()[Material].MaterialSlotName);
                 Weapon->ShowMaterialSection(Material,S,!Definition.HiddenMaterials.Contains(Material)&&!ParkedShell,L);
             }
         ASH12Eclipse::CopyFit(Definition.Source.Get(),Weapon);

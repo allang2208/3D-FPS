@@ -9,6 +9,7 @@
 #include "WaterImpactFootprints.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/AudioComponent.h"
 #include "Engine/AssetManager.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/Level.h"
@@ -16,9 +17,22 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
+#include "Sound/SoundBase.h"
+#include "Sound/SoundAttenuation.h"
+#include "HAL/IConsoleManager.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "../Water/ClearwaterWaterlines.inl"
+
+namespace RiverBulletSplashFX
+{
+    static TAutoConsoleVariable<float> BulletSplashScale(TEXT("fps.Water.BulletSplash"),1.f,
+        TEXT("Photorealistic bullet-on-water splash intensity multiplier (0-2; zero overhead on dedicated server)."));
+    static bool IsDedicatedServer(const UWorld* World)
+    {
+        return !World || World->GetNetMode()==NM_DedicatedServer || IsRunningDedicatedServer();
+    }
+}
 
 bool URiverPilotFXSubsystem::DoesSupportWorldType(EWorldType::Type Type) const
 {return Type==EWorldType::Game||Type==EWorldType::PIE;}
@@ -26,7 +40,7 @@ bool URiverPilotFXSubsystem::DoesSupportWorldType(EWorldType::Type Type) const
 void URiverPilotFXSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
     Super::OnWorldBeginPlay(InWorld);
-    if(InWorld.GetNetMode()==NM_DedicatedServer)return;
+    if(RiverBulletSplashFX::IsDedicatedServer(&InWorld))return;
     BeginNativeOptics();
     LastBudgetTime=InWorld.GetTimeSeconds();
     SteamLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(SteamTemplate.ToSoftObjectPath(),
@@ -36,11 +50,15 @@ void URiverPilotFXSubsystem::OnWorldBeginPlay(UWorld& InWorld)
     FWorldDelegates::LevelRemovedFromWorld.AddUObject(this,&URiverPilotFXSubsystem::UnregisterLevelWater);
     SplashLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(ImpactTemplate.ToSoftObjectPath(),
         FStreamableDelegate::CreateWeakLambda(this,[this](){PrepareSplashPool(ImpactTemplate.Get());SplashLoad.Reset();}));
+    TArray<FSoftObjectPath> AudioPaths;
+    for(int32 I=0;I<SplashVoiceSlots;++I)AudioPaths.Add(SplashSoundTemplates[I].ToSoftObjectPath());
+    SplashAudioLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(AudioPaths,
+        FStreamableDelegate::CreateWeakLambda(this,[this](){PrepareSplashAudio();SplashAudioLoad.Reset();}));
 }
 
 void URiverPilotFXSubsystem::RegisterLevelWater(ULevel* Level,UWorld* World)
 {
-    if(World!=GetWorld()||!Level||World->GetNetMode()==NM_DedicatedServer)return;
+    if(World!=GetWorld()||!Level||RiverBulletSplashFX::IsDedicatedServer(World))return;
     const bool bGarden=GardenWeather::IsMaze(World)&&GardenWeather::Enabled(World);
     // Once at level arrival, never a world scan on fire or Tick.
     for(AActor* Actor:Level->Actors)if(IsValid(Actor))
@@ -173,7 +191,7 @@ bool URiverPilotFXSubsystem::IsWaterSurfaceRegistered(const UStaticMeshComponent
 
 void URiverPilotFXSubsystem::PrepareSplashPool(UNiagaraSystem* Splash)
 {
-    if(!Splash||!SplashPool.IsEmpty()||GetWorld()->GetNetMode()==NM_DedicatedServer)return;
+    if(!Splash||!SplashPool.IsEmpty()||RiverBulletSplashFX::IsDedicatedServer(GetWorld()))return;
     // World-owned: removing a river/fountain must not destroy another water body's active hit.
     auto* Owner=GetWorld()->GetWorldSettings();
     for(int32 I=0;I<SplashSlots;++I)
@@ -182,6 +200,8 @@ void URiverPilotFXSubsystem::PrepareSplashPool(UNiagaraSystem* Splash)
         Owner->AddInstanceComponent(FX);
         FX->SetAutoActivate(false);FX->SetAutoDestroy(false);FX->SetAsset(Splash);
         FX->SetCastShadow(false);FX->SetCanEverAffectNavigation(false);
+        FX->bReceivesDecals=false;FX->bVisibleInRayTracing=false;
+        FX->bAffectDynamicIndirectLighting=false;FX->bAffectDistanceFieldLighting=false;
         FX->RegisterComponent();SplashPool.Add(FX);
     }
 }
@@ -310,42 +330,160 @@ bool URiverPilotFXSubsystem::SampleWater(const FVector& Feet,float MaxDepth,FFlu
     return true;
 }
 
+void URiverPilotFXSubsystem::PrepareSplashAudio()
+{
+    UWorld* World=GetWorld();
+    if(RiverBulletSplashFX::IsDedicatedServer(World))return;
+    if(SplashSounds.IsEmpty())
+    {
+        for(int32 I=0;I<SplashVoiceSlots;++I)
+            if(USoundBase* S=SplashSoundTemplates[I].Get())SplashSounds.Add(S);
+    }
+    if(!SplashVoices.IsEmpty()||SplashSounds.IsEmpty())return;
+    auto* Owner=World->GetWorldSettings();
+    if(!Owner)return;
+    FSoundAttenuationSettings Attenuation;
+    Attenuation.bAttenuate=true;
+    Attenuation.bSpatialize=true;
+    Attenuation.AttenuationShapeExtents=FVector(140.f);
+    Attenuation.FalloffDistance=4200.f;
+    Attenuation.bEnableOcclusion=false;
+    for(int32 I=0;I<SplashVoiceSlots;++I)
+    {
+        auto* Voice=NewObject<UAudioComponent>(Owner,NAME_None,RF_Transient);
+        Owner->AddInstanceComponent(Voice);
+        Voice->bAutoDestroy=false;
+        Voice->SetAutoActivate(false);
+        Voice->bOverrideAttenuation=true;
+        Voice->SetAttenuationOverrides(Attenuation);
+        Voice->RegisterComponent();
+        SplashVoices.Add(Voice);
+    }
+}
+
+void URiverPilotFXSubsystem::PlayBulletWaterSound(const FVector& Position,float Strength,float Scale,double Now)
+{
+    if(SplashSounds.IsEmpty()||SplashVoices.IsEmpty()||Now-LastSplashSoundTime<.045)return;
+    int32 Slot=INDEX_NONE;
+    for(int32 I=0;I<SplashVoiceSlots;++I)
+        if(SplashVoiceUntil[I]<=Now&&SplashVoices[I]&&!SplashVoices[I]->IsPlaying()){Slot=I;break;}
+    if(Slot==INDEX_NONE)return;
+    const bool bDeep=(Strength*Scale)>=.65f&&SplashSounds.Num()>=4;
+    const int32 Base=bDeep?2:0;
+    const int32 Span=FMath::Min(2,SplashSounds.Num()-Base);
+    int32 Variant=Base+(Span>1?FMath::RandRange(0,Span-1):0);
+    if(Variant==LastSplashSoundVariant&&Span>1)Variant=Base+((Variant-Base+1)%Span);
+    USoundBase* Sound=SplashSounds.IsValidIndex(Variant)?SplashSounds[Variant].Get():SplashSounds[0].Get();
+    if(!Sound)return;
+    auto* Voice=SplashVoices[Slot].Get();
+    Voice->SetSound(Sound);
+    Voice->SetWorldLocation(Position);
+    Voice->SetVolumeMultiplier(FMath::Clamp(.36f+Strength*Scale*.32f,.25f,.76f));
+    // Crisp, snappy ballistic entry crack/plop pitch (higher & lighter on shallow puddles).
+    Voice->SetPitchMultiplier(bDeep?FMath::FRandRange(1.14f,1.34f):FMath::FRandRange(1.30f,1.52f));
+    Voice->Play();
+    SplashVoiceUntil[Slot]=Now+.42;
+    LastSplashSoundVariant=Variant;
+    LastSplashSoundTime=Now;
+}
+
 bool URiverPilotFXSubsystem::TryBulletCrossing(const FVector& Start,const FVector& End,float SpeedCM)
 {
     FFluidWaterContact Contact;if(!FindWaterCrossing(Start,End,Contact))return false;
+    const float UserScale=FMath::Clamp(RiverBulletSplashFX::BulletSplashScale.GetValueOnGameThread(),0.f,2.f);
     const FVector Direction=(End-Start).GetSafeNormal();
     const float Incidence=FMath::Clamp(float(-FVector::DotProduct(Direction,Contact.Normal)),0.f,1.f);
-    const float Strength=FMath::Clamp(SpeedCM/35000.f,.75f,1.25f)*FMath::Lerp(.7f,1.f,Incidence);
-    EmitWater(Contact,FMath::Max(.85f,Strength),Direction*45.f+FVector(0,0,15),true);
+    const FVector Horiz=FVector::VectorPlaneProject(Direction,Contact.Normal).GetSafeNormal();
+    // Shallow grazing bullets kick a realistic forward rooster-tail spray; steep shots rise into a tall Worthington jet.
+    const FVector ObliqueFlow=Horiz*FMath::Lerp(165.f,32.f,Incidence)+Contact.Normal*18.f;
+    const float Strength=FMath::Clamp(SpeedCM/35000.f,.82f,1.30f)*FMath::Lerp(.88f,1.16f,Incidence)*UserScale;
+    EmitWater(Contact,UserScale>.01f?FMath::Max(.82f,Strength):.18f,ObliqueFlow,true,1.f,UserScale>.01f);
     return true;
 }
 
-void URiverPilotFXSubsystem::EmitWater(const FFluidWaterContact& Contact,float Strength,const FVector& Flow,bool bImportant,float Spread)
+void URiverPilotFXSubsystem::EmitBulletSplashFallback(const FVector& Position,const FVector& Normal,const FVector& Incoming,float SpeedCM)
 {
-    auto* Material=Contact.Material.Get();if(!Material)return;
-    const double Now=GetWorld()->GetTimeSeconds();
-    Tokens=FMath::Min(6.f,Tokens+float(FMath::Max(0.,Now-LastBudgetTime))*30.f);LastBudgetTime=Now;
+    UWorld* World=GetWorld();
+    if(RiverBulletSplashFX::IsDedicatedServer(World))return;
+    const float UserScale=FMath::Clamp(RiverBulletSplashFX::BulletSplashScale.GetValueOnGameThread(),0.f,2.f);
+    if(UserScale<=.01f)return;
+    const double Now=World->GetTimeSeconds();
+    // Deduplicate against registered water crossings so rivers/Clearwater/fountains never double-spawn.
+    for(const auto& Recent:RecentWaterHits)
+        if(Now-Recent.Time<.065&&FVector::DistSquared(Recent.Position,Position)<1024.f)return;
+    FFluidWaterContact Contact;
+    Contact.Position=Position;
+    Contact.Normal=Normal.GetSafeNormal(SMALL_NUMBER,FVector::UpVector);
+    Contact.Scale=.85f;
+    Contact.Static=true;
+    const FVector Dir=Incoming.GetSafeNormal(SMALL_NUMBER,-Contact.Normal);
+    const float Incidence=FMath::Clamp(float(-FVector::DotProduct(Dir,Contact.Normal)),0.f,1.f);
+    const FVector Horiz=FVector::VectorPlaneProject(Dir,Contact.Normal).GetSafeNormal();
+    const FVector ObliqueFlow=Horiz*FMath::Lerp(155.f,30.f,Incidence)+Contact.Normal*16.f;
+    const float Strength=FMath::Clamp(SpeedCM/35000.f,.82f,1.25f)*FMath::Lerp(.88f,1.14f,Incidence)*UserScale;
+    EmitWater(Contact,FMath::Max(.82f,Strength),ObliqueFlow,true,1.f,true);
+}
+
+void URiverPilotFXSubsystem::EmitWater(const FFluidWaterContact& Contact,float Strength,const FVector& Flow,bool bImportant,float Spread,bool bBallistic)
+{
+    UWorld* World=GetWorld();
+    if(RiverBulletSplashFX::IsDedicatedServer(World))return;
+    auto* Material=Contact.Material.Get();
+    if(!Material&&!bBallistic)return;
+    const double Now=World->GetTimeSeconds();
+    const FVector& Position=Contact.Position;
+    const float Scale=Contact.Scale;
+    if(bBallistic)
+    {
+        // Coalesce overlapping shotgun pellets / high-RPM water impacts within 16 cm & 45 ms to keep GPU fill-rate silky.
+        for(const auto& Recent:RecentWaterHits)
+            if(Now-Recent.Time<.045&&FVector::DistSquared(Recent.Position,Position)<256.f)return;
+        RecentWaterHits[RecentWaterCursor]={Position,Now};
+        RecentWaterCursor=(RecentWaterCursor+1)%UE_ARRAY_COUNT(RecentWaterHits);
+    }
+    Tokens=FMath::Min(8.f,Tokens+float(FMath::Max(0.,Now-LastBudgetTime))*34.f);LastBudgetTime=Now;
     if(Tokens<(bImportant?1.f:3.f))return;
     --Tokens;
-    ExcitePatch(Contact,Strength,Spread*13.f);
-    const FVector& Position=Contact.Position;const float Scale=Contact.Scale;
-    const FName HitName(*FString::Printf(TEXT("WaterHit%d"),RippleCursor));
-    if(auto* Previous=RippleOwners[RippleCursor].Get())
-        Previous->SetVectorParameterValue(HitName,FLinearColor(0,0,-10000,0));
-    Material->SetVectorParameterValue(HitName,FLinearColor(Position.X,Position.Y,Now,Strength*Scale));
-    Material->SetVectorParameterValue(FName(*FString::Printf(TEXT("WaterHitMeta%d"),RippleCursor)),
-        FLinearColor(Position.Z,Strength*Scale,Scale*Spread,Contact.Static?12.f:0.f));
-    RippleOwners[RippleCursor]=Material;RippleCursor=(RippleCursor+1)%RippleSlots;
-    auto* Budget=GetWorld()->GetSubsystem<UFluidPresentationSubsystem>();
-    const int32 Granted=Budget?Budget->AllocateDetail(Position,8,bImportant):8;
-    if(Granted==0)return; // Low-cost surface rings survive when splash detail is exhausted.
-    for(auto& FX:SplashPool)if(FX&&!FX->IsActive())
+    if(Material)
     {
-        FX->SetWorldLocationAndRotation(Position+Contact.Normal*1.5,FRotator::ZeroRotator);
-        FX->SetVariableFloat(TEXT("User.Strength"),Strength*Scale);
-        FX->SetVariableVec3(TEXT("User.Flow"),Flow*Scale);
-        FX->SetVariableFloat(TEXT("User.DetailReduction"),1.f-float(Granted)/8.f);
-        FX->Activate(true);break;
+        ExcitePatch(Contact,Strength,Spread*13.f);
+        const FName HitName(*FString::Printf(TEXT("WaterHit%d"),RippleCursor));
+        if(auto* Previous=RippleOwners[RippleCursor].Get())
+            Previous->SetVectorParameterValue(HitName,FLinearColor(0,0,-10000,0));
+        Material->SetVectorParameterValue(HitName,FLinearColor(Position.X,Position.Y,Now,Strength*Scale));
+        Material->SetVectorParameterValue(FName(*FString::Printf(TEXT("WaterHitMeta%d"),RippleCursor)),
+            FLinearColor(Position.Z,Strength*Scale,Scale*Spread,Contact.Static?12.f:0.f));
+        RippleOwners[RippleCursor]=Material;RippleCursor=(RippleCursor+1)%RippleSlots;
+    }
+    if(bBallistic)PlayBulletWaterSound(Position,Strength,Scale,Now);
+    auto* Budget=World->GetSubsystem<UFluidPresentationSubsystem>();
+    const int32 Granted=Budget?Budget->AllocateDetail(Position,8,bImportant):8;
+    if(Granted==0||SplashPool.IsEmpty())return; // Low-cost surface rings & audio survive when splash detail is exhausted.
+    UNiagaraComponent* Picked=nullptr;
+    for(int32 I=0;I<SplashPool.Num();++I)
+    {
+        const int32 Idx=(SplashCursor+I)%SplashPool.Num();
+        if(SplashPool[Idx]&&!SplashPool[Idx]->IsActive())
+        {
+            Picked=SplashPool[Idx].Get();
+            SplashCursor=(Idx+1)%SplashPool.Num();
+            break;
+        }
+    }
+    if(!Picked&&bBallistic&&SplashPool[SplashCursor])
+    {
+        // Under intense automatic fire, recycle the oldest slot so the newest shot right in view stays responsive.
+        Picked=SplashPool[SplashCursor].Get();
+        SplashCursor=(SplashCursor+1)%SplashPool.Num();
+    }
+    if(Picked)
+    {
+        Picked->SetWorldLocationAndRotation(Position+Contact.Normal*1.5,FRotator::ZeroRotator);
+        Picked->SetVariableFloat(TEXT("User.Strength"),Strength*Scale);
+        Picked->SetVariableVec3(TEXT("User.Flow"),Flow*Scale);
+        Picked->SetVariableFloat(TEXT("User.DetailReduction"),1.f-float(Granted)/8.f);
+        Picked->SetVariableFloat(TEXT("User.Ballistic"),bBallistic?1.f:0.f);
+        Picked->Activate(true);
     }
 }
 
@@ -360,13 +498,16 @@ void URiverPilotFXSubsystem::CharacterWater(const FFluidWaterContact& Contact,co
 
 void URiverPilotFXSubsystem::PrepareSteamPool()
 {
-    auto* Asset=SteamTemplate.Get();if(!Asset||!SteamPool.IsEmpty())return;
+    auto* Asset=SteamTemplate.Get();if(!Asset||!SteamPool.IsEmpty()||RiverBulletSplashFX::IsDedicatedServer(GetWorld()))return;
     auto* Owner=GetWorld()->GetWorldSettings();
     for(int32 I=0;I<6;++I)
     {
         auto* FX=NewObject<UNiagaraComponent>(Owner,NAME_None,RF_Transient);Owner->AddInstanceComponent(FX);
         FX->SetAutoActivate(false);FX->SetAutoDestroy(false);FX->SetAsset(Asset);FX->SetCastShadow(false);
-        FX->SetCanEverAffectNavigation(false);FX->RegisterComponent();SteamPool.Add(FX);
+        FX->SetCanEverAffectNavigation(false);
+        FX->bReceivesDecals=false;FX->bVisibleInRayTracing=false;
+        FX->bAffectDynamicIndirectLighting=false;FX->bAffectDistanceFieldLighting=false;
+        FX->RegisterComponent();SteamPool.Add(FX);
     }
 }
 
@@ -391,19 +532,58 @@ bool URiverPilotFXSubsystem::TryFireCrossing(const FVector& Start,const FVector&
 
 bool URiverPilotFXSubsystem::IsSubmergedRiverbed(const FHitResult& Hit) const
 {
-    if(RiverPlan&&OwnerRiver.IsValid()&&Hit.GetActor()==OwnerRiver.Get())
+    if(const auto* StaticComp=Cast<UStaticMeshComponent>(Hit.GetComponent()))
+        if(IsWaterSurfaceRegistered(StaticComp))return true;
+    if(RiverPlan&&OwnerRiver.IsValid())
     {
         const auto Sample=RiverPlan->Sample(Hit.ImpactPoint.X,Hit.ImpactPoint.Y);
-        if(Sample.Distance<Sample.HalfWidth&&Hit.ImpactPoint.Z<Sample.WaterZ-1.)return true;
+        if(Sample.Distance<Sample.HalfWidth&&Hit.ImpactPoint.Z<Sample.WaterZ-0.5)return true;
     }
     if(const auto* Region=ForestRiverLakeRegion.Get())
     {
         FForestRiverLakeSample S;
-        if(Region->SampleRiverLake(Hit.ImpactPoint.X,Hit.ImpactPoint.Y,S)&&Hit.ImpactPoint.Z<S.WaterZCm-1.)return true;
+        if(Region->SampleRiverLake(Hit.ImpactPoint.X,Hit.ImpactPoint.Y,S)&&Hit.ImpactPoint.Z<S.WaterZCm-0.5f)return true;
     }
-    // Only the thin wet floor directly below a registered surface suppresses dry dust.
-    FVector Position,Normal;UMaterialInstanceDynamic* Material=nullptr;float Scale=1.f;
-    return FindStaticCrossing(Hit.ImpactPoint+FVector(0,0,3),Hit.ImpactPoint,Position,Normal,Material,Scale);
+    if(ForestWaterPlan&&OwnerRiver.IsValid())
+    {
+        FVector PoolPoint;
+        if(ForestWaterPlan->IntersectSegment(Hit.ImpactPoint+FVector(0,0,220.),Hit.ImpactPoint-FVector(0,0,2.),PoolPoint)
+            &&Hit.ImpactPoint.Z<=PoolPoint.Z+1.0)
+            return true;
+    }
+    // Check registered static water surfaces (Clearwater lakes, fountains, dungeon puddles, pools)
+    // directly above the impact point using each surface's actual immersion depth so submerged
+    // basin floors and rocks never emit dry sparks, dust, or bullet-hole decals.
+    for(const auto& Surface:StaticSurfaces)
+    {
+        const auto* Component=Surface.Component.Get();
+        if(!Component||!Surface.Footprint||!Component->IsRegistered()||!Component->IsVisible()
+            ||(Component->GetOwner()&&Component->GetOwner()->IsHidden()))continue;
+        const double CheckHeight=FMath::Max(Surface.ImmersionDepthCm>0.f?double(Surface.ImmersionDepthCm)+12.:350.,12.);
+        const FBox CompBox=Component->Bounds.GetBox();
+        if(Hit.ImpactPoint.X<CompBox.Min.X-4.||Hit.ImpactPoint.X>CompBox.Max.X+4.
+            ||Hit.ImpactPoint.Y<CompBox.Min.Y-4.||Hit.ImpactPoint.Y>CompBox.Max.Y+4.)continue;
+        if(Hit.ImpactPoint.Z>CompBox.Max.Z+4.||Hit.ImpactPoint.Z<CompBox.Min.Z-CheckHeight)continue;
+        const FTransform& Transform=Component->GetComponentTransform();
+        const FVector A=Transform.InverseTransformPosition(Hit.ImpactPoint+FVector(0,0,CheckHeight));
+        const FVector B=Transform.InverseTransformPosition(Hit.ImpactPoint-FVector(0,0,2.));
+        if(B.Z>=A.Z-KINDA_SMALL_NUMBER)continue;
+        for(const auto& Patch:Surface.Footprint->Patches)
+        {
+            const double T=(Patch.Z-A.Z)/(B.Z-A.Z);
+            if(T<0.||T>1.)continue;
+            const FVector2D P(FMath::Lerp(A,B,T));
+            if(!Patch.Bounds.IsInsideOrOn(P))continue;
+            bool Inside=false;
+            for(int32 I=0,J=Patch.Polygon.Num()-1;I<Patch.Polygon.Num();J=I++)
+            {
+                const FVector2D& V=Patch.Polygon[I];const FVector2D& W=Patch.Polygon[J];
+                if((V.Y>P.Y)!=(W.Y>P.Y)&&P.X<(W.X-V.X)*(P.Y-V.Y)/(W.Y-V.Y)+V.X)Inside=!Inside;
+            }
+            if(Inside)return true;
+        }
+    }
+    return false;
 }
 
 void URiverPilotFXSubsystem::UnbindRiver(ATemperateHillsWorld* River)
@@ -421,7 +601,16 @@ void URiverPilotFXSubsystem::Deinitialize()
     FWorldDelegates::LevelAddedToWorld.Remove(LevelAddedHandle);
     FWorldDelegates::LevelRemovedFromWorld.RemoveAll(this);
     if(SplashLoad){SplashLoad->CancelHandle();SplashLoad.Reset();}
+    if(SplashAudioLoad){SplashAudioLoad->CancelHandle();SplashAudioLoad.Reset();}
     if(SteamLoad){SteamLoad->CancelHandle();SteamLoad.Reset();}
+    for(auto& Voice:SplashVoices)if(Voice)
+    {
+        Voice->Stop();
+        if(auto* Owner=Voice->GetOwner())Owner->RemoveInstanceComponent(Voice);
+        Voice->DestroyComponent();
+    }
+    SplashVoices.Reset();
+    SplashSounds.Reset();
     for(auto& FX:SteamPool)if(FX)
     {
         FX->DeactivateImmediate();

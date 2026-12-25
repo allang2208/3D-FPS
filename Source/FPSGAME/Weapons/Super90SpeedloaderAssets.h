@@ -5,8 +5,9 @@
 #include "Super90MW22Assets.h"
 #include "M870WeaponAssets.h"
 
-// Both M870 MW19 and Super90 MW22 R6 speedloaders use native 60 Hz authored timelines directly (zero push warp)
-// and share the 4K PBR physical dropped empty tube (SM_M870_Speedloader_Dropped, +0 MB VRAM).
+// Both M870 MW19 and Super90 MW22 R6 speedloaders preserve their native 60 Hz authored animations on disk,
+// apply Super90LoaderPushTiming's C1 non-linear pacing (deliberate slow port align -> accelerating shell push,
+// exact total duration preserved), and share the 4K PBR physical dropped empty tube (SM_M870_Speedloader_Dropped).
 namespace M870LoaderTiming
 {
 inline constexpr float CycleStart=M870MW19Assets::LoaderTurnoverCue;
@@ -65,6 +66,14 @@ inline float Release(int32 Count,bool M870=false)
 inline const TCHAR* GuideFor(bool M870){return M870?M870LoaderTiming::Guide:Guide;}
 inline const TCHAR* PropsFor(bool M870){return M870?M870LoaderTiming::Props:Props;}
 inline const TCHAR* DropMeshFor(bool M870){return M870?M870LoaderTiming::DropMesh:DropMesh;}
+inline float PaceToSourceTime(float PaceSeconds)
+{
+    return Super90LoaderPushTiming::PaceToSourceTime(PaceSeconds);
+}
+inline float SourceToPaceTime(float SourceSeconds)
+{
+    return Super90LoaderPushTiming::SourceToPaceTime(SourceSeconds);
+}
 inline float NormalPacedReferenceFor(bool M870)
 {
     return M870?M870MW19Assets::LoaderNormalReference:Super90MW22Assets::LoaderNormalReference;

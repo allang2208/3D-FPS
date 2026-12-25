@@ -3,6 +3,7 @@
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "RainAssetEditor.generated.h"
 class UNiagaraSystem;
+class UWorld;
 UCLASS()
 class FPSGAME_API URainAssetEditor : public UBlueprintFunctionLibrary
 {
@@ -19,4 +20,7 @@ public:
     static FString ReadInput(UNiagaraSystem* System,const FString& Emitter,const FString& Script,const FString& Module,const FString& Input);
     UFUNCTION(BlueprintCallable,Category="VFX|Editor")
     static bool ConfigureFluidInputs(UNiagaraSystem* System,const FString& ChangesJson);
+    /** Ensure UWorld::FXSystem & FSceneInterface::FXSystem exist in headless commandlets for Niagara QA/SimCache. */
+    UFUNCTION(BlueprintCallable,Category="VFX|Editor")
+    static bool EnsureCommandletFXSystem(UWorld* World);
 };

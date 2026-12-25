@@ -24,6 +24,19 @@ namespace WeaponFX
     inline constexpr float TracerRifleMaxCM = 1800.f;
     inline constexpr float TracerPistolLengthCM = 400.f;
     inline constexpr float TracerPistolMaxCM = 1300.f;  // 30 fps 下 420 m/s 手枪仍差 100 cm 覆盖
+    // Short glowing capsule bolt (V15): true pill/capsule silhouette (length coupled to
+    // diameter via CapsuleAspect, zero trajectory line/streak look).
+    inline constexpr float CapsuleRifleLengthCM = 42.f;
+    inline constexpr float CapsuleRifleMaxCM = 120.f;
+    inline constexpr float CapsulePistolLengthCM = 30.f;
+    inline constexpr float CapsulePistolMaxCM = 90.f;
+    inline constexpr float CapsuleMinDiameterCM = 2.8f;
+    inline constexpr float CapsuleScopedMinDiameterCM = 1.4f;
+    inline constexpr float CapsuleMaxDiameterCM = 30.f;
+    inline constexpr float CapsuleScopedMaxDiameterCM = 13.f;
+    inline constexpr float CapsuleCapStretch = 1.12f;
+    inline constexpr float CapsuleAspectRifle = 3.6f;
+    inline constexpr float CapsuleAspectPistol = 3.0f;
     inline constexpr float TracerMinDiameterCM = 1.6f;
     // World-space caps: they only bind far away (screen width is constant), where the old
     // 5 cm cap crushed a 60 m streak down to under one pixel.
@@ -32,9 +45,9 @@ namespace WeaponFX
     // Emission multiplies an additive colour and the shader pushes the core towards white,
     // so a high value clipped every channel and read as pale: 7.5 is why the streak was not
     // vivid. Lower emission with a saturated tint keeps red high and green/blue low.
-    inline constexpr float TracerEmission = 2.6f;
-    inline constexpr FLinearColor TracerTint = FLinearColor(1.f,.30f,.03f);
-    inline constexpr float TracerFlashSeconds = 0.05f; // 瞬时段（无弹丸飞行）只做短暂淡出
+    inline constexpr float TracerEmission = 4.2f;
+    inline constexpr FLinearColor TracerTint = FLinearColor(1.f,.32f,.025f);
+    inline constexpr float TracerFlashSeconds = 0.065f; // 瞬时段（无弹丸飞行）只做短暂淡出
 
     // Author the helix in centimetres, head at zero. The material reveals only
     // the travelled portion; neither pitch nor cross section stretches per frame.
@@ -59,6 +72,9 @@ extern TAutoConsoleVariable<float> TracerHaloWidth;
 extern TAutoConsoleVariable<float> TracerHaloEmission;
 extern TAutoConsoleVariable<float> TracerLightLumens;
 extern TAutoConsoleVariable<float> TracerLightRadiusCM;
+extern TAutoConsoleVariable<int32> TracerCapsuleEnabled;
+extern TAutoConsoleVariable<float> TracerCapsuleCapStretch;
+extern TAutoConsoleVariable<float> TracerCapsuleAspect;
 extern TAutoConsoleVariable<float> TracerConvergedWidth;
 extern TAutoConsoleVariable<FString> TracerConvergedTint;
 extern TAutoConsoleVariable<float> TracerConvergedEmission;

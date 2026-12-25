@@ -239,18 +239,10 @@ def build_source_world_clips():
     # 6. Inspect (281f = 4.667s)
     add("inspect", *load_src_anim(52), 30.0)
 
-    # 7. QuickCombat (EXACT 49f @ 60Hz = 0.8000s matching Revolver/R3 contract! Contact peak dead-on at f11 = 0.183s!)
-    # Use smooth gentle mapping & calm extreme offscreen whip displacement (maxDp <= 10 cm/frame, zero teleport!)
-    f_out = np.arange(49, dtype="d")
-    u_hit = f_out[:12] / 11.0
-    t_hit = 8.0 * (0.50 * u_hit + 0.50 * (u_hit * u_hit * (3.0 - 2.0 * u_hit)))
-    u_rec = (f_out[12:] - 11.0) / 37.0
-    t_rec = 8.0 + 31.0 * (0.55 * u_rec + 0.45 * (u_rec * u_rec * (3.0 - 2.0 * u_rec)))
-    qc_map = np.concatenate([t_hit, t_rec])
-    add("qc_r", *load_src_anim(53), 30.0, time_map=qc_map)
-    add("qc_l", *load_src_anim(54), 30.0, time_map=qc_map)
-    clips["qc_r"] = _smooth_world_clip(clips["qc_r"], sigma_pos=1.6, sigma_rot=1.4, periodic=False, scale_swing=0.68, ref_frame=clips["idle"][0])
-    clips["qc_l"] = _smooth_world_clip(clips["qc_l"], sigma_pos=1.6, sigma_rot=1.4, periodic=False, scale_swing=0.68, ref_frame=clips["idle"][0])
+    # 7. QuickCombat (EXACT 1:1 native MW19 79f @ 60Hz = 1.3000s, matching Dual1911_MW19_V9_R2.blend reference!)
+    # Preserves full 100% MW19 whip amplitude (~62cm/1507cm/s R, ~46cm/1722cm/s L) and exact f12->f16 strike snap!
+    add("qc_r", *load_src_anim(53), 30.0)
+    add("qc_l", *load_src_anim(54), 30.0)
 
     return clips
 
@@ -1308,7 +1300,7 @@ def main():
                 sc_y = sc_idle_e[:1].repeat(len(p_y), axis=0) if dry else sc_idle[:1].repeat(len(p_y), axis=0)
                 save_role("yield" + suf_e, p_y, sc_y)
 
-            # 7. QuickCombat (ALL 12 variants, EXACT 49f @ 60Hz = 0.8000s matching Revolver/R3 contract!)
+            # 7. QuickCombat (ALL 12 variants, EXACT 1:1 MW19 79f @ 60Hz = 1.3000s matching Blender reference & Revolvers!)
             for lead in ("r", "l"):
                 is_striker = (lead == side)
                 w_qc = src_w[f"qc_{lead}"]
@@ -1316,20 +1308,23 @@ def main():
                     for dry in (False, True):
                         role = "quickcombat" + ("_left" if lead == "l" else "") + prof_suf + ("_empty" if dry else "")
                         n_q = len(w_qc)
-                        env = smooth(0.0, 8.0, np.arange(n_q, dtype="d")) * (1.0 - smooth(36.0, 48.0, np.arange(n_q, dtype="d")))
+                        t_q = np.arange(n_q, dtype="d")
+                        env = smooth(0.0, 10.0, t_q) * (1.0 - smooth(54.0, 74.0, t_q))
+                        env_g = smooth(0.0, 2.5, t_q) * (1.0 - smooth(54.0, 74.0, t_q))
                         sh_q = None
                         rot_q = None
                         if is_striker:
-                            # Keep strike forward & clear of peer hand even on mixed DE50 + G18 Drum50 + suppressor!
-                            sh_q = np.stack([s_sign * (prof_out + 1.5) * env, 1.5 * env, 1.0 * env], axis=-1)
-                            rot_q = np.stack([np.zeros(n_q), s_sign * prof_cant * env, np.zeros(n_q)], axis=-1)
+                            # Base strike preserves 100% authentic MW19 arc (zero distortion!); _fitted/_long add attachment clearance only.
+                            if prof_out > 0.0 or prof_cant > 0.0:
+                                sh_q = np.stack([s_sign * prof_out * env, np.zeros(n_q), np.zeros(n_q)], axis=-1)
+                                rot_q = np.stack([np.zeros(n_q), s_sign * prof_cant * env, np.zeros(n_q)], axis=-1)
                         else:
-                            # Guard hand pulls cleanly outward & down so ANY peer gun strike clears with wide air gap!
-                            sh_q = np.stack([s_sign * 4.0 * env, -2.0 * env, -4.0 * env], axis=-1)
+                            # Fast early guard yield clears f2..f4 backswing across all 36 pairs (even G18 Drum50 + RSh-12) without touching striker!
+                            sh_q = np.stack([s_sign * 3.2 * env_g, -1.2 * env_g, -2.5 * env_g], axis=-1)
                         p_q, sc_q = retarget_pistol_side(spec, w_qc, side, role, empty=dry,
                                                          extra_shift=sh_q, extra_rot_deg=rot_q,
                                                          lock_wrist=True, lock_fingers=True)
-                        p_q = blend_edges_to_pose(p_q, target_start=idle0[dry], k_start=3, target_end=idle0[dry], k_end=6, spec=spec, side=side)
+                        p_q = blend_edges_to_pose(p_q, target_start=idle0[dry], k_start=2, target_end=idle0[dry], k_end=6, spec=spec, side=side)
                         save_role(role, p_q, sc_q, cache_world=(not dry and prof_suf == ""))
 
             print(f"  {tag}/{side}: wrote {len(manifest[tag][side])} clips (all FK verified!)")

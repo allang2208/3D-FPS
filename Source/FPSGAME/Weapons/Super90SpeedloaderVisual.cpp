@@ -27,7 +27,7 @@ void SetLooseShellVisible(USkeletalMeshComponent* Mesh,bool Show)
             // M870 carries the same WPN_Shell cartridge under its imported slot
             // name; the loader tube reuses that bone, so it must hide there too.
             if(Asset->GetMaterials().IsValidIndex(M)
-                &&(Asset->GetMaterials()[M].MaterialSlotName==LooseShellMaterial||Asset->GetMaterials()[M].MaterialSlotName==TEXT("M_S90_12gauge"))
+                &&IsLooseShellMaterial(Asset->GetMaterials()[M].MaterialSlotName)
                 &&Mesh->IsMaterialSectionShown(M,L)!=Show)
                 Mesh->ShowMaterialSection(M,S,Show,L);
         }

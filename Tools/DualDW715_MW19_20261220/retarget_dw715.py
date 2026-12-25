@@ -247,17 +247,34 @@ def build_source_world_clips():
     # 6. Inspect (141f -> 281f = 4.667s)
     add("inspect", *load_src_anim(48), 30.0)
 
-    # 7. QuickCombat (EXACT 49f @ 60Hz = 0.8000s contract, contact peak at f11 = 0.183s!)
-    f_out = np.arange(49, dtype="d")
-    u_hit = f_out[:12] / 11.0
-    t_hit = 8.0 * (0.50 * u_hit + 0.50 * (u_hit * u_hit * (3.0 - 2.0 * u_hit)))
-    u_rec = (f_out[12:] - 11.0) / 37.0
-    t_rec = 8.0 + 31.0 * (0.55 * u_rec + 0.45 * (u_rec * u_rec * (3.0 - 2.0 * u_rec)))
-    qc_map = np.concatenate([t_hit, t_rec])
-    add("qc_r", *load_src_anim(49), 30.0, time_map=qc_map)
-    add("qc_l", *load_src_anim(50), 30.0, time_map=qc_map)
-    clips["qc_r"] = _smooth_world_clip(clips["qc_r"], sigma_pos=1.5, sigma_rot=1.3, periodic=False, scale_swing=0.70, ref_frame=clips["idle"][0])
-    clips["qc_l"] = _smooth_world_clip(clips["qc_l"], sigma_pos=1.5, sigma_rot=1.3, periodic=False, scale_swing=0.70, ref_frame=clips["idle"][0])
+    # 7. QuickCombat (EXACT 1:1 native MW19 79f @ 60Hz = 1.3000s, matching Semi-Auto Akimbo & Blender reference!)
+    # Note: c_akimbo_357 anim 49 is Right-hand strike; anim 50 is ALSO a Right-hand strike combo (L drops to guard).
+    # For Left-hand strike (qc_l), mirror anim 49 cleanly across YZ symmetry plane (swapping R<->L bones)
+    # so the Left revolver strikes forward at 100% MW19 amplitude (+28.9cm @ f16) matching C++ middle_01_l contact!
+    add("qc_r", *load_src_anim(49), 30.0)
+    w_qcr = clips["qc_r"]
+    w_qcl = w_qcr.copy()
+    M_yz = np.diag([-1.0, 1.0, 1.0, 1.0])
+    # Swap and mirror paired right/left bones (tag_pistol_offset <-> tag_pistol_offset_l, *_ri <-> *_le)
+    # Conjugation by M_yz keeps proper det=+1 rotations while mirroring position X and opposite-hand chirality.
+    paired_swaps = [
+        ("tag_pistol_offset", "tag_pistol_offset_l"),
+        ("j_shoulder_ri", "j_shoulder_le"),
+        ("j_elbow_ri", "j_elbow_le"),
+        ("j_wrist_ri", "j_wrist_le"),
+    ]
+    for bn_r, bn_l in paired_swaps:
+        if bn_r in IDSRC and bn_l in IDSRC:
+            ir, il = IDSRC[bn_r], IDSRC[bn_l]
+            # Mirror transform relative to neutral W_IDLE_SRC so rest bone axes stay 100% valid!
+            w0_r = clips["idle"][0, ir]
+            w0_l = clips["idle"][0, il]
+            # Delta in world space from idle[0]: T_delta = M(f) @ inv(M(0)), mirrored across YZ -> M_yz @ T_delta @ M_yz
+            dr_w = w_qcr[:, ir] @ inv(w0_r)[None]
+            dl_w = w_qcr[:, il] @ inv(w0_l)[None]
+            w_qcl[:, il] = (M_yz @ dr_w @ M_yz) @ w0_l[None]
+            w_qcl[:, ir] = (M_yz @ dl_w @ M_yz) @ w0_r[None]
+    clips["qc_l"] = w_qcl
 
     return clips
 

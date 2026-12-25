@@ -496,6 +496,8 @@ void UPistolDualWieldComponent::CopyLeftAttachments(const FColdSteelItem& Item,c
         Hands[1].Tactical=NewObject<UTacticalDeviceComponent>(Player);Player->AddInstanceComponent(Hands[1].Tactical);Hands[1].Tactical->RegisterComponent();
     }
     Hands[1].Tactical->Configure(Hands[1].Item.Definition==RSH12WeaponAssets::Definition?TEXT("RSH12"):Hands[1].Item.Definition==PitViper2011WeaponAssets::Definition?TEXT("PitViper2011"):Hands[1].Item.Definition==G18WeaponAssets::Definition?TEXT("G18"):Hands[1].Revolver?TEXT("DanWesson715"):TEXT("M1911"),Parts.FindRef(TEXT("tactical")),Hands[1].Mesh,true);
+    if(Player->HasActorBegunPlay())
+        if(auto* BodyComp=Player->FindComponentByClass<UFPSPlayerBodyComponent>())BodyComp->RefreshEquipment();
     Hands[1].Sounds.Add(TEXT("Suppressed"),Rig->SuppressedFireSound);
     Hands[0].Sounds.Add(TEXT("Suppressed"),Player->SuppressedFireSound);
 }

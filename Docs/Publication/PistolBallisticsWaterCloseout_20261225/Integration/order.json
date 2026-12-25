@@ -1,0 +1,91 @@
+{
+  "batch": "PistolBallisticsWaterCloseout_20261225",
+  "base_origin_main": "120bccef1",
+  "direct_published_summary": {
+    "modified_self_contained_source_files": [
+      "Source/FPSGAME/FPSGAMECharacterSuper90.cpp (routes speedloader pose clock through Super90LoaderPushTiming)",
+      "Source/FPSGAME/Multiplayer/ColdSteelSuper90Authority.cpp (aligns Dedicated Server speedloader ammo commit with Super90LoaderPushTiming)",
+      "Source/FPSGAME/RainAssetEditor.h & Source/FPSGAME/RainAssetEditor.cpp (adds EnsureCommandletFXSystem(UWorld*) for headless D3D12 Niagara capture & CompileRain)",
+      "Source/FPSGAME/Weapons/A762AmethystComponent.h & Source/FPSGAME/Weapons/A762AmethystComponent.cpp (clears stacks only on unequip Place!=1, preserves on switch, adds reliable ServerClearStacksOnUnequip RPC)",
+      "Source/FPSGAME/Weapons/DualPistolQuickCombatMotion.h (adds MW19 79f @ 60Hz 1:1 timing constants, IdleHandoffFor(), and 40-sample 30Hz tag_camera curves)",
+      "Source/FPSGAME/Weapons/FPSWeaponFXComponent.h & Source/FPSGAME/Weapons/FPSWeaponFXComponent.cpp (capsule V15.6 materials/mesh, CVar bindings, 3P/world gun coverage)",
+      "Source/FPSGAME/Weapons/FPSWeaponTracers.cpp (V15.6 short glowing capsule scaling, linger tail contraction, light lock at 0.48*length, PlayWorldTracer bReplayWaterChecked)",
+      "Source/FPSGAME/Weapons/Super90LoaderPushTiming.h (C1 monotonic align-slow / push-fast speedloader timing curve shared across 1P/3P/audio/DS)",
+      "Source/FPSGAME/Weapons/Super90SpeedloaderAssets.h (adds SourceToPaceTime inverse mapping helper)",
+      "Source/FPSGAME/Weapons/Super90SpeedloaderVisual.cpp (applies IsLooseShellMaterial() filter)",
+      "Source/FPSGAME/Weapons/Super90WeaponAssets.h (adds IsLooseShellMaterial() matching both 12gauge and M_S90_12gauge)",
+      "Source/FPSGAME/Weapons/TacticalDeviceComponent.cpp (adds DefinitionForTacticalFamily() fixing dual left-hand 90-deg twist & 12-15cm offset)",
+      "Source/FPSGAME/Weapons/WeaponFXPrivate.h (V15.6 capsule geometry/aspect/emission constants & CVars)",
+      "Source/FPSGAME/WorldGeneration/RiverPilotFXSubsystem.h & Source/FPSGAME/WorldGeneration/RiverPilotFXSubsystem.cpp (WaterImpactV2 16-slot pool, 4-voice CDO TSoftObjectPtr spatial water audio, EmitBulletSplashFallback, fps.Water.BulletSplash CVar, IsRunningDedicatedServer guards, HWRT/DF/GI/Decal disabled on splash & steam pools)",
+      "Tools/DualAkimboMW19_20261220/retarget_all.py, Tools/DualDW715_MW19_20261220/retarget_dw715.py, Tools/DualRevolversMW19_20261220/retarget_revolvers.py (updated upstream MW19 dual quick-melee retarget recipes)"
+    ],
+    "surgically_patched_shared_files": [
+      "Content/ColdSteelData/gunsmith.json (updates A762 Amethyst mod copy: unequip clears, weapon switch retains; validate_modification_copy_standard violations=0)",
+      "Content/ColdSteelData/status_effects.json (updates A762 Amethyst status effect description to match unequip-clear / switch-retain behavior)",
+      "Docs/Production/README.md (inserts the 5 finalized 2026-12-25 production index entries for PistolFixes, WeaponModAdjustments, DualLeftTacticalFix, BallisticTracerCapsule V15.6, and WaterImpactV2)",
+      "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp (unsplit origin/main counterpart of local FPSPlayerBodyWeaponAssembly.cpp: switches ParkedShell check to Super90WeaponAssets::IsLooseShellMaterial())",
+      "Source/FPSGAME/FPSGAMECharacter.cpp (unsplit origin/main counterpart of local FPSGAMECharacterFiring.cpp: includes RiverPilotFXSubsystem.h and invokes TryBulletCrossing on hitscan branch)",
+      "Source/FPSGAME/UI/ColdSteelPickupWeapon.cpp (filters loose 12G shell sections via IsLooseShellMaterial())",
+      "Source/FPSGAME/UI/ColdSteelWeaponIcons.cpp (hides loose 12G shell sections & excludes from icon bounds via IsLooseShellMaterial())",
+      "Source/FPSGAME/UI/M4GunsmithPreview.cpp (filters loose 12G shell sections in gunsmith preview via IsLooseShellMaterial())",
+      "Source/FPSGAME/Weapons/FPSBallisticsComponent.cpp (adds bSubmergedImpact check & water-crossing guard)",
+      "Source/FPSGAME/Weapons/FPSImpactFXSubsystem.h & Source/FPSGAME/Weapons/FPSImpactFXSubsystem.cpp (4-tier Metal/Stone sparks with hue-preserving M_ImpactSparkV2, 5-layer water isolation IsWaterImpact, EmitBulletSplashFallback, IsLocalController() camera lookup)",
+      "Source/FPSGAME/Weapons/FPSWeaponEmission.cpp (3P/smart-turret OnImpact camera lookup via IsLocalController(), IsWaterImpact gating for normal & Amethyst sparks, IsRunningDedicatedServer guard)",
+      "Source/FPSGAME/Weapons/PistolDualEquipment.cpp (triggers RefreshEquipment() after CopyLeftAttachments() tactical configuration for 3P sync)",
+      "Source/FPSGAME/Weapons/PistolDualWieldComponent.cpp (switches quick-melee recovery handoff to DualPistolQuickCombatMotion::IdleHandoffFor())",
+      "skills/ue5-weapon-workflow/SKILL.md (adds pointer to ballistic-capsule-sparks-and-pistol-fixes.md)",
+      "skills/ue5-fluid-vfx-workflow/SKILL.md (adds pointer to water-bullet-impact-v2-and-headless-niagara.md)",
+      "skills/_shared/fpsgame-task-closeout-audit/references/closeout-audit-checklist.md (adds bullet for client unequip RPC, PlayWorldTracer water crossing, IsLocalController(), Niagara HWRT/DF/Decal disable, CDO TSoftObjectPtr audio cook & CompileRain(true) cold-load NiagaraSimCache)"
+    ],
+    "new_shader_files": [
+      "SourceAssets/GunplayVFX20260914/TracerCapsuleWPO_V15.hlsl",
+      "SourceAssets/GunplayVFX20260914/TracerCapsuleV15.hlsl",
+      "SourceAssets/GunplayVFX20260914/TracerCapsuleHaloV15.hlsl",
+      "SourceAssets/SurfaceImpacts20260914/SparkCoreV2.hlsl",
+      "SourceAssets/RiverSplashNatural20260924/SplashSampleV2.hlsl",
+      "SourceAssets/RiverSplashNatural20260924/DropShapeV2.hlsl",
+      "SourceAssets/RiverSplashNatural20260924/SprayMistV2.hlsl",
+      "SourceAssets/RiverSplashNatural20260924/FoamRingV2.hlsl"
+    ],
+    "new_skill_files": [
+      "skills/ue5-weapon-workflow/references/ballistic-capsule-sparks-and-pistol-fixes.md",
+      "skills/ue5-fluid-vfx-workflow/references/water-bullet-impact-v2-and-headless-niagara.md"
+    ],
+    "new_tool_scripts": [
+      "Tools/PistolFixes_20261225/README.md",
+      "Tools/PistolFixes_20261225/backup_and_stage.ps1",
+      "Tools/PistolFixes_20261225/g18_bake.py",
+      "Tools/PistolFixes_20261225/g18_export_fbx.py",
+      "Tools/PistolFixes_20261225/viper_build.py",
+      "Tools/PistolFixes_20261225/dual_melee_rebuild.py",
+      "Tools/PistolFixes_20261225/dual_melee_export_fbx.py",
+      "Tools/PistolFixes_20261225/import_ue.py",
+      "Tools/AssetPipeline/build_tracer_capsule_v15_mesh.py",
+      "Tools/AssetPipeline/build_tracer_capsule_v15.py",
+      "Tools/AssetPipeline/build_impact_spark_v2.py",
+      "Tools/Fluids/author_water_bullet_splash_v2.py"
+    ],
+    "publication_files": [
+      "Docs/Publication/PistolBallisticsWaterCloseout_20261225/README.md",
+      "Docs/Publication/PistolBallisticsWaterCloseout_20261225/retired-summary.json",
+      "Docs/Publication/PistolBallisticsWaterCloseout_20261225/Integration/order.json"
+    ]
+  },
+  "local_host_only_hooks_excluded_to_prevent_concurrent_leak": [
+    "Source/FPSGAME/Skills/QuickCombatPresentation.cpp (not yet on origin/main; local host carries 2 hunks: MW19ReleaseFraction/MW19CockFraction/MW19ContactFraction/MW19FollowFraction dispatch via DualPistolQuickCombatMotion::IsMW19Clip(ClipLength) and native 30Hz camera sampling via DualPistolQuickCombatMotion::SampleMW19Camera)",
+    "Source/FPSGAME/Weapons/LongGunReloadAudio.cpp (not yet on origin/main; local host carries 2 hunks remapping 3P Super90/M870 speedloader LoaderTimes[I] through Super90SpeedloaderAssets::SourceToPaceTime(LoaderTimes[I]))",
+    "Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp (local split of origin/main FPSPlayerBodyEquipment.cpp; equivalent IsLooseShellMaterial patch applied directly to origin/main FPSPlayerBodyEquipment.cpp)",
+    "Source/FPSGAME/FPSGAMECharacterFiring.cpp (local split of origin/main FPSGAMECharacter.cpp; equivalent RiverPilotFXSubsystem::TryBulletCrossing hitscan patch applied directly to origin/main FPSGAMECharacter.cpp)"
+  ],
+  "local_binary_dependencies_not_committed": [
+    "/Game/Weapons/G18*/ (182 re-baked grip & idle breath-sync animations)",
+    "/Game/Weapons/PitViper2011*/SK_PitViper2011_Manny (4 LODs 82,511->12,811 tris, 51 morphs, 14 slots, N9_DisplayRound) + A_PitViper_inspect{,_empty}",
+    "/Game/Weapons/DualAkimboMW19_20261220/ & DualDW715/DualRevolvers (120 dual-pistol quick melee animations 79f @ 60Hz)",
+    "/Game/Weapons/GunplayFX/{SM_BallisticTracerCapsule,M_BallisticTracerCapsuleV15,M_BallisticTracerCapsuleHaloV15} (Non-Nanite 1,176 tris 0-collision capsule + dual-layer SM6 materials)",
+    "/Game/Weapons/GunplayFX/Impacts/M_ImpactSparkV2 (hue-preserving additive ISM SM6 spark material)",
+    "/Game/Fluids/RiverPilot20260923/{M_RiverCrownV2,M_RiverDropV2,M_RiverSprayMistV2,M_RiverFoamRingV2,NS_RiverBulletSplash} (5-layer WaterImpactV2 system + 4 TLM_SURFACE materials, +0.0 MB VRAM)",
+    "Tools/PistolFixes_20261225/g18_grip_opt.npz (29 KB local numeric cache generated by g18_bake.py)",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/{PistolFixes_20261225,BallisticTracerCapsule_20261225}/ (master .blend/FBX, pre-replace SHA-256 backups, UE import receipts & retired.json)"
+  ],
+  "note": "All 5 workstreams passed headless UE 5.8 D3D12 visual QA, NiagaraSimCache cold-load verification, and validate_modification_copy_standard.py (violations=0). All 7 C++ files modified in the final closeout P0 hardening compiled with 0 errors in Saved/BuildEditor/build-closeout-20261225-162629.log (final DLL link was blocked only by another parallel session's unfinished UI/ColdSteelWorkbench*.cpp edits). runtime_tested=false."
+}

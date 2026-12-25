@@ -157,7 +157,7 @@ void UM4GunsmithWidget::SyncStudioPreview()
                 TArray<bool,TInlineAllocator<32>> ExcludedMaterials;
                 for(const auto& Material:Asset->GetMaterials())
                     ExcludedMaterials.Add((!bAimPreview&&WeaponPresentationMaterials::IsArmSection(Material))
-                        ||(bSuper90&&Material.MaterialSlotName==TEXT("12gauge")));
+                        ||(bSuper90&&Super90WeaponAssets::IsLooseShellMaterial(Material.MaterialSlotName)));
                 for(int32 L=0;L<Render->LODRenderData.Num();++L)
                     for(int32 S=0;S<Render->LODRenderData[L].RenderSections.Num();++S)
                     {

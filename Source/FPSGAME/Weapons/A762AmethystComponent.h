@@ -69,7 +69,7 @@ public:
     bool IsEquipped() const;
     bool IsEquippedFor(const FString& Instance) const;
     int32 ActiveStacks() const;
-    /** Stacks currently stored on the player's A762 Amethyst (preserved for 600s even while briefly holstered). */
+    /** Stacks currently stored on the player's equipped A762 Amethyst (preserved across weapon swaps while equipped; cleared immediately on unequip). */
     int32 StoredStacks() const;
     float RemainingSeconds() const;
     bool ShouldDrainMana() const;
@@ -108,8 +108,10 @@ private:
     UFUNCTION() void OnRep_State();
 
     UFUNCTION(Server, Unreliable) void ServerReportReloadEvent(bool bMagDimmed, bool bTriggerPulse);
+    UFUNCTION(Server, Reliable) void ServerClearStacksOnUnequip(const FString& UnequippedInstance);
 
     double ServerClock() const;
+    bool HasEquippedTrackedWeapon() const;
     void SyncStatusTile();
     void RefreshCharacterStats();
     void StartLocalConductionWave(bool bPlayAudio);
@@ -133,6 +135,8 @@ private:
     float MistSpawnAccum = 0.f;
     int32 LastPublishedTileStacks = -1;
     uint32 PresentedReloadPulseRevision = 0;
+    uint32 LastUnequipReportedRevision = 0;
+    FString LastUnequipReportedInstance;
     int32 PresentedStacks = 0;
     bool bWorldMeshesDirty = true;
     float NextWorldMeshScanTime = 0.f;

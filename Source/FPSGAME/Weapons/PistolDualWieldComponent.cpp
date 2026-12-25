@@ -506,7 +506,8 @@ void UPistolDualWieldComponent::Pose(int32 Index,float Delta)
     const bool QuickAction=IsQuickCombatClip(Index);
     if(QuickAction)H.Anim->ActionAlpha=FMath::Min(FMath::Clamp(H.ActionTime/.025f,0.f,1.f),
         bTwoHandedLone?FMath::Clamp((H.Action->GetPlayLength()-H.ActionTime)/.025f,0.f,1.f):
-        QuickCombatRecovery::RemainingWeight(H.ActionTime,H.Action->GetPlayLength(),DualPistolQuickCombatMotion::IdleHandoffStart));
+        QuickCombatRecovery::RemainingWeight(H.ActionTime,H.Action->GetPlayLength(),
+            DualPistolQuickCombatMotion::IdleHandoffFor(H.Action->GetPlayLength())));
     ApplyMeleeReleasePose(Index);
     H.Anim->bDualPistolAim=true;H.Anim->DualPistolSide=Index;
     H.Anim->DualPistolAimTargetWorld=AimTargetWorld;
