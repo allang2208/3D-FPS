@@ -3,13 +3,13 @@
   "same_drive_archive_only": true,
   "space_released_bytes": 0,
   "sha256_mismatches": 0,
-  "files": 449,
-  "bytes": 949253351,
+  "files": 453,
+  "bytes": 949675372,
   "by_drive": {
     "D": {
       "trash_root": "D:/FPS3D/FPSGAME/trash/BelltailSerpentCloseout_20261227",
-      "files": 343,
-      "bytes": 430805829,
+      "files": 344,
+      "bytes": 430869016,
       "by_reason": {
         "obsolete_pause_ledger": {
           "files": 1,
@@ -58,13 +58,17 @@
         "oneoff_build_or_install_log": {
           "files": 13,
           "bytes": 7801485
+        },
+        "superseded_earlier_build_log": {
+          "files": 1,
+          "bytes": 63187
         }
       }
     },
     "F": {
-      "trash_root": "F:\\FPSGAMEData\\trash\\BelltailSerpentCloseout_20261227",
-      "files": 106,
-      "bytes": 518447522,
+      "trash_root": "F:/FPSGAMEData/trash/BelltailSerpentCloseout_20261227",
+      "files": 109,
+      "bytes": 518806356,
       "by_reason": {
         "old_stage_review_media": {
           "files": 19,
@@ -85,13 +89,25 @@
         "intermediate_audit_or_old_backup": {
           "files": 17,
           "bytes": 30116337
+        },
+        "superseded_earlier_build_log": {
+          "files": 1,
+          "bytes": 63187
+        },
+        "build_tool_trace_duplicate": {
+          "files": 1,
+          "bytes": 165599
+        },
+        "build_stdout_duplicate": {
+          "files": 1,
+          "bytes": 130048
         }
       }
     }
   },
   "detached_directory_junctions": 167,
   "full_manifest": "F:/FPSGAMEData/ArtProduction/BelltailSerpent/Closeout_V4_J_20261226/retired.json",
-  "full_manifest_sha256": "23776d08d8c983f97d8920c5b684f2bb9b86b7cd023ba2b3b12a0efc8d94ac68",
+  "full_manifest_sha256": "1d11bd3423e86af143ae4bd70a3af410bc901d5d2cab1d58955cfbe79b6ec2e0",
   "trash_roots": {
     "D": "D:/FPS3D/FPSGAME/trash/BelltailSerpentCloseout_20261227",
     "F": "F:/FPSGAMEData/trash/BelltailSerpentCloseout_20261227"
