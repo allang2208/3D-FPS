@@ -1,0 +1,45 @@
+// Macro hand silhouette, individual curling digits, palm lines and fixed danger rim.
+// The radius always matches the 2.2 m diameter of the projected plane.
+struct HBPrint
+{
+    float capsule(float2 p, float2 a, float2 b, float r, float taper)
+    {
+        float2 d=b-a;
+        float t=saturate(dot(p-a,d)/max(dot(d,d),.00001));
+        return length(p-(a+t*d))-r*(1-t*taper);
+    }
+    float digit(float2 p, float2 root, float2 direction, float radius, float fold, float lag)
+    {
+        // Project the proximal, middle and distal arcs into the telegraph.
+        float a=smoothstep(.00+lag,.62+lag,fold);
+        float b=smoothstep(.13+lag,.76+lag,fold);
+        float c=smoothstep(.24+lag,.88+lag,fold);
+        float2 m=root+direction*float2(.45-.19*a,.46-.30*a)-float2(.10*root.x*a,0);
+        float2 n=m+direction*float2(.32-.20*b,.32-.44*b)-float2(.12*root.x*b,0);
+        float2 tip=n+direction*float2(.23-.24*c,.22-.44*c)-float2(.15*root.x*c,0);
+        return min(capsule(p,root,m,radius,.05),min(capsule(p,m,n,.96*radius,.12),capsule(p,n,tip,radius*.88,.16)));
+    }
+};
+HBPrint hand;
+float2 p=(Tex.xy-.5)*2;
+p.x*=HandSide;
+float r=length(p);
+float aa=max(fwidth(r),.006);
+float k=saturate(Curl);
+float2 palm=(p-float2(.0,-.18))/float2(.374,.408);
+float d=(length(palm)-1)*.37;
+d=min(d,hand.capsule(p,float2(-.03,-.43),float2(-.055,-.68),.195,.18));
+d=min(d,hand.digit(p,float2(-.268,-.23),float2(-.402,.295),.112,k,.12));
+d=min(d,hand.digit(p,float2(-.253,.02),float2(-.147,.64),.086,k,.084));
+d=min(d,hand.digit(p,float2(-.073,.11),float2(-.035,.70),.089,k,.056));
+d=min(d,hand.digit(p,float2(.118,.099),float2(.088,.623),.081,k,.028));
+d=min(d,hand.digit(p,float2(.278,.012),float2(.184,.50),.067,k,.0));
+float pad=1-smoothstep(-aa,aa,d);
+float edge=1-smoothstep(.012,.012+aa,abs(d));
+float crease=abs(length((p-float2(-.36,-.32))*float2(1,.77))-.31);
+float lifeLine=abs(p.y+.102+.49*p.x*p.x+.16*p.x);
+float veins=1-smoothstep(.008,.008+aa,min(crease,lifeLine));
+float ring=1-smoothstep(.018,.018+aa,abs(r-.974));
+float wave=1-smoothstep(.014,.014+aa,abs(r-lerp(.92,.13,k)));
+float interior=saturate(1.-r*r);
+return saturate((.69*ring+.37*wave+.20*interior+.63*edge+pad*(.55-.42*veins)+.35*k*interior)*Visibility);

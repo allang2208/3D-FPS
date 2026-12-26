@@ -1,4 +1,6 @@
 #include "HandBrainMonster.h"
+#include "HandBrainContact.h"
+#include "HandBrainEffects.h"
 #include "MonsterTargeting.h"
 #include "MonsterDamageBalance.h"
 #include "../Combat/RangedAttackQuery.h"
@@ -25,6 +27,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/AudioComponent.h"
+#include "Sound/SoundBase.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
@@ -81,7 +84,13 @@ void AHandBrainMonster::BeginPlay()
  Super::BeginPlay();if(HasAuthority()){MaxHealth*=static_cast<float>(MonsterCoreStats::HealthMultiplier());Health=MaxHealth;}else{GetMesh()->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;}Home=GetActorLocation();if(VisualMesh)GetMesh()->SetSkeletalMeshAsset(VisualMesh);
  GetCharacterMovement()->MaxWalkSpeed=WalkSpeed*FMath::Max(.05f,MoveSpeedMultiplier);
  if(!VisualMesh||!IdleClip||!MoveClip||!SlamClip||!HowlClip||!DeathClip||!GetMesh()->GetPhysicsAsset()){UE_LOG(LogTemp,Error,TEXT("HANDBRAIN_ASSET_MISSING %s"),*GetName());SetActorTickEnabled(false);return;}
- if(GroundRingMaterial){SlamMaterial=UMaterialInstanceDynamic::Create(GroundRingMaterial,this);HowlMaterial=UMaterialInstanceDynamic::Create(GroundRingMaterial,this);SlamRing->SetMaterial(0,SlamMaterial);HowlRing->SetMaterial(0,HowlMaterial);}
+ for(auto* Ring:{SlamRing.Get(),HowlRing.Get()})
+ {
+  Ring->SetVisibleInRayTracing(false);Ring->bAffectDistanceFieldLighting=false;Ring->bReceivesDecals=false;
+  Ring->SetGenerateOverlapEvents(false);Ring->SetCanEverAffectNavigation(false);
+ }
+ if(GetNetMode()!=NM_DedicatedServer&&GroundRingMaterial){SlamMaterial=UMaterialInstanceDynamic::Create(GroundRingMaterial,this);HowlMaterial=UMaterialInstanceDynamic::Create(GroundRingMaterial,this);SlamRing->SetMaterial(0,SlamMaterial);HowlRing->SetMaterial(0,HowlMaterial);}
+ if(PalmMaterial&&GetNetMode()!=NM_DedicatedServer){FirstPalm=UMaterialInstanceDynamic::Create(PalmMaterial,this);SecondPalm=UMaterialInstanceDynamic::Create(PalmMaterial,this);}
  SetState(HasAuthority()?EHandBrainState::Idle:State);UE_LOG(LogTemp,Display,TEXT("HANDBRAIN_READY hp=%.0f home=%s physics=%s"),Health,*Home.ToString(),*GetMesh()->GetPhysicsAsset()->GetName());
 }
 void AHandBrainMonster::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -89,29 +98,102 @@ void AHandBrainMonster::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);DOREPLIFETIME(AHandBrainMonster,NetworkStateStarted);
     DOREPLIFETIME(AHandBrainMonster,Health);DOREPLIFETIME(AHandBrainMonster,MaxHealth);
     DOREPLIFETIME(AHandBrainMonster, State);DOREPLIFETIME(AHandBrainMonster,SlamCenter);
+    DOREPLIFETIME(AHandBrainMonster,AttackCast);
+    DOREPLIFETIME(AHandBrainMonster,AttackAgeMs);
+}
+float AHandBrainMonster::RemoteAttackTime()
+{
+ const double Local=GetWorld()->GetTimeSeconds();
+ if(SeenAttackAge!=AttackAgeMs){SeenAttackAge=AttackAgeMs;SampleReceivedAt=Local;}
+ const double Anchor=SeenAttackAge*.001+FMath::Max(0.,Local-SampleReceivedAt);
+ const auto* GS=GetWorld()->GetGameState();
+ const double Global=GS?GS->GetServerWorldTimeSeconds()-NetworkStateStarted:Anchor;
+ // Suppress rewinds and stale historical contacts after a clock correction.
+ return FMath::Max(StateSeconds,float(Global>=Anchor&&Global<=Anchor+.20?Global:Anchor));
 }
 void AHandBrainMonster::OnRep_State()
 {
     // 远端副本：SetState 本身是表现内聚的（动画/语音/移动标志），直接重放。
-    if(!HasAuthority())SetState(State);
+    if(!HasAuthority()&&HasActorBegunPlay())SetState(State);
 }
 void AHandBrainMonster::SetState(EHandBrainState New)
 {
- if(HasAuthority())NetworkStateStarted=GetWorld()->GetTimeSeconds();
- State=New;StateSeconds=0;if(!HasAuthority()&&New==EHandBrainState::Slam)bSlamConsumed=false;
- if(!HasAuthority()&&New==EHandBrainState::Howl){Voice->SetSound(HowlSound);Voice->Play();}SlamRing->SetVisibility(false);HowlRing->SetVisibility(false);
+ if(SpectralFX)SpectralFX->ResetEffects();
+ if(HasAuthority())
+ {
+  NetworkStateStarted=GetWorld()->GetTimeSeconds();
+  AttackAgeMs=0;
+  if(New==EHandBrainState::SweepLeft||New==EHandBrainState::SweepRight||New==EHandBrainState::Grasp)
+  {
+   AttackCast=FHandBrainCast();
+   AttackCast.Started=NetworkStateStarted;
+   AttackCast.Yaw=GetActorRotation().Yaw;
+  }
+  else {CastTarget.Reset();AttackCast=FHandBrainCast();}
+  ForceNetUpdate();
+ }
+ PalmEvents=SoundEvents=0;LastSweep=-1.f;SpecialVictims.Reset();
+ State=New;StateSeconds=0;
+ if(!HasAuthority())
+ {
+  SeenAttackAge=AttackAgeMs;SampleReceivedAt=GetWorld()->GetTimeSeconds();
+  StateSeconds=RemoteAttackTime();
+  if(New==EHandBrainState::Slam)bSlamConsumed=StateSeconds>1.14f;
+  if(New==EHandBrainState::Howl&&HowlSound&&StateSeconds<HowlSound->GetDuration())
+  {Voice->SetSound(HowlSound);Voice->Play(StateSeconds);}
+ }
+ SlamRing->SetVisibility(false);HowlRing->SetVisibility(false);
  if(New!=EHandBrainState::Howl)Voice->Stop();
+ if(FirstPalm&&SecondPalm)
+ {
+  SlamRing->SetMaterial(0,New==EHandBrainState::Grasp?FirstPalm.Get():SlamMaterial.Get());
+  HowlRing->SetMaterial(0,New==EHandBrainState::Grasp?SecondPalm.Get():HowlMaterial.Get());
+ }
+ if(GetMesh()->bEnableUpdateRateOptimizations&&IsSpecialAttack())
+ {
+  bSpecialOwnsUpdateRate=true;
+  GetMesh()->bEnableUpdateRateOptimizations=false;
+ }
+ else if(bSpecialOwnsUpdateRate&&!IsSpecialAttack())
+ {
+  bSpecialOwnsUpdateRate=false;
+  GetMesh()->bEnableUpdateRateOptimizations=true;
+ }
+ SetGraspCrown(New==EHandBrainState::Grasp);
+ UpdateOrgans(New);
+ if(IsSpecialAttack())BeginSpectralEffects();
+ if(Dead()&&GetNetMode()==NM_DedicatedServer)
+ {
+  // This rig has no gameplay impact delegate or blocking corpse. Clients
+  // collapse the soft mesh from their last displayed pose on state receipt.
+  GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+  GetMesh()->SetComponentTickEnabled(false);
+  GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+  GetCharacterMovement()->StopMovementImmediately();GetCharacterMovement()->DisableMovement();
+  GetCharacterMovement()->SetComponentTickEnabled(false);Combat->SetComponentTickEnabled(false);
+  SetActorTickEnabled(false);
+  return;
+ }
  if((New==EHandBrainState::Dying||New==EHandBrainState::Ragdoll)&&CorpseRagdoll->TryStartSoftDeath(GetMesh()))return;
  UAnimSequence* Clip=New==EHandBrainState::Slam?SlamClip:New==EHandBrainState::Howl?HowlClip:New==EHandBrainState::Dying?DeathClip:(New==EHandBrainState::Chase||New==EHandBrainState::Returning)?MoveClip:IdleClip;
+ if(New==EHandBrainState::SweepLeft)Clip=SweepLeftClip;
+ if(New==EHandBrainState::SweepRight)Clip=SweepRightClip;
+ if(New==EHandBrainState::Grasp)Clip=GraspClip;
  const bool Loop=New==EHandBrainState::Idle||New==EHandBrainState::Chase||New==EHandBrainState::Returning||New==EHandBrainState::Stagger;
- if(Clip&&New!=EHandBrainState::Ragdoll&&New!=EHandBrainState::Stagger){GetMesh()->PlayAnimation(Clip,Loop);GetMesh()->SetPlayRate(Loop?1.f:0.f);}
+ if(Clip&&New!=EHandBrainState::Ragdoll){GetMesh()->PlayAnimation(Clip,Loop);GetMesh()->SetPlayRate(Loop?1.f:0.f);}
  if(New!=EHandBrainState::Chase&&New!=EHandBrainState::Returning)GetCharacterMovement()->StopMovementImmediately();
  UE_LOG(LogTemp,Display,TEXT("HANDBRAIN_STATE %s %d"),*GetName(),int32(State));
 }
 FVector AHandBrainMonster::GroundPoint(FVector P) const
 {
- FHitResult Hit;FCollisionQueryParams Q(SCENE_QUERY_STAT(HandBrainGround),false,this);
- if(GetWorld()->LineTraceSingleByChannel(Hit,P+FVector(0,0,160),P-FVector(0,0,500),ECC_WorldStatic,Q))return Hit.ImpactPoint+FVector(0,0,3);
+ // ECC_WorldStatic as a trace channel also hits pawn capsules that block
+ // world geometry. The telegraph must rest on the supporting surface.
+ FCollisionQueryParams Q(SCENE_QUERY_STAT(HandBrainGround),false,this);
+ FCollisionObjectQueryParams Floors(ECC_WorldStatic);
+ Floors.AddObjectTypesToQuery(ECC_WorldDynamic);
+ FHitResult Hit;
+ if(GetWorld()->LineTraceSingleByObjectType(Hit,P+FVector(0,0,160),P-FVector(0,0,500),Floors,Q))
+     return Hit.ImpactPoint+FVector(0,0,3);
  return P-FVector(0,0,99);
 }
 bool AHandBrainMonster::CanSee(const AActor* A,FVector From) const
@@ -136,21 +218,38 @@ bool AHandBrainMonster::CanHowlTarget(const APawn* P) const
 }
 bool AHandBrainMonster::IsWeakpointHit(const FHitResult& Hit) const
 {
- // 弱点只在释放吼叫（Howl，3 秒吟唱）时存在：张开的是口部；其余时间全身无要害，
- // 头部命中不再必暴，只保留各武器/近战共用的随机暴击概率判定。
- if(State!=EHandBrainState::Howl||Dead())return false;
- const FString Bone=Hit.BoneName.ToString();
- for(const auto& Token:WeakpointBones)if(!Token.IsEmpty()&&Bone.Contains(Token,ESearchCase::IgnoreCase))return true;
- return false;
+ // The fitted outer hull can return neck/cranium before the ray reaches the
+ // teeth. Use the open lip contour baked from the Howl skin at this phase.
+ if(State!=EHandBrainState::Howl||Health<=0||!GetMesh()||Hit.GetActor()!=this)return false;
+ const FTransform& Frame=GetMesh()->GetComponentTransform();
+ const FVector Impact=Frame.InverseTransformPosition(Hit.ImpactPoint);
+ if(Impact.X<20.||Impact.X>94.||FMath::Abs(Impact.Y)>46.)return false;
+ const float Sample=FMath::Clamp(StateSeconds*10.f,0.f,30.f);
+ const int32 I=FMath::Min(29,FMath::FloorToInt(Sample));
+ const FVector Aperture=FMath::Lerp(HandBrainContact::Mouth[I],HandBrainContact::Mouth[I+1],double(Sample-I));
+ if(Aperture.Z<4.)return false;
+ FVector Contact=Impact;
+ const FVector Start=Frame.InverseTransformPosition(Hit.TraceStart);
+ const FVector Ray=(Impact-Start).GetSafeNormal();
+ if(!Hit.TraceStart.IsZero()&&!Ray.IsNearlyZero())
+ {
+  if(Ray.X>-.35||Start.X<Aperture.X-3.)return false;
+  const double Along=(Aperture.X-Impact.X)/Ray.X;
+  if(Along>37.||Along< -48.)return false;
+  Contact+=Ray*Along;
+ }
+ else if(FMath::Abs(Impact.X-Aperture.X)>14.||Frame.InverseTransformVectorNoScale(Hit.ImpactNormal).X<.35)return false;
+ return FMath::Square(Contact.Y/19.5)+FMath::Square((Contact.Z-Aperture.Y)/Aperture.Z)<=1.;
 }
 void AHandBrainMonster::ShowRing(UStaticMeshComponent* Ring,FVector P,float Radius,FLinearColor Color,float Opacity)
 {
+ if(GetNetMode()==NM_DedicatedServer)return;
  Ring->SetWorldLocation(P);Ring->SetWorldRotation(FRotator::ZeroRotator);Ring->SetWorldScale3D(FVector(Radius*.02f,Radius*.02f,1));Ring->SetVisibility(true);
  if(auto* M=Cast<UMaterialInstanceDynamic>(Ring->GetMaterial(0))){M->SetVectorParameterValue(TEXT("Tint"),Color);M->SetScalarParameterValue(TEXT("Opacity"),Opacity);}
 }
 bool AHandBrainMonster::StartAttack(bool bHowl)
 {
- if(!HasAuthority()||Dead()||State==EHandBrainState::Slam||State==EHandBrainState::Howl||State==EHandBrainState::Stagger)return false;
+ if(!HasAuthority()||Dead()||IsSpecialAttack()||State==EHandBrainState::Slam||State==EHandBrainState::Howl||State==EHandBrainState::Stagger)return false;
  if((bHowl?HowlLeft:SlamLeft)>0)return false;
  if(!Target.IsValid())Target=UGameplayStatics::GetPlayerPawn(this,0);
  if(Target.IsValid())SetActorRotation(FRotator(0,(Target->GetActorLocation()-GetActorLocation()).Rotation().Yaw,0));
@@ -161,7 +260,7 @@ bool AHandBrainMonster::StartAttack(bool bHowl)
 void AHandBrainMonster::DealSlam()
 {
  if(bSlamConsumed||Dead())return;bSlamConsumed=true;
- if(SlamSound)UGameplayStatics::PlaySoundAtLocation(this,SlamSound,SlamCenter,.9f);
+ if(GetNetMode()!=NM_DedicatedServer&&SlamSound)UGameplayStatics::PlaySoundAtLocation(this,SlamSound,SlamCenter,.9f);
  if(IceWallCombat::ApplyMelee(this,Target.Get(),SlamTriggerRange,PhysicalAttack*2))return;
  TArray<APawn*> Victims;
  MonsterTargeting::GatherAreaOpponents(GetWorld(),SlamCenter,SlamRadius+170.f,Victims);
@@ -187,6 +286,7 @@ void AHandBrainMonster::DealHowl()
   if(Delta.Size2D()>HowlRadius||FMath::Abs(Delta.Z)>170||!CanSee(P,GetActorLocation()+FVector(0,0,30)))continue;
   const float Applied=UGameplayStatics::ApplyDamage(P,MagicAttack*.5f,GetController(),this,UHandBrainMagicDamage::StaticClass());++HowlHits;
   if(Applied>0.f&&P->IsPlayerControlled()&&(!H||!H->IsDead())){auto* Fear=P->FindComponentByClass<UHandBrainFearComponent>();if(!Fear){Fear=NewObject<UHandBrainFearComponent>(P);P->AddInstanceComponent(Fear);Fear->RegisterComponent();}Fear->Apply(this);}
+  if(State!=EHandBrainState::Howl)return;
  }
  UE_LOG(LogTemp,Display,TEXT("HANDBRAIN_HOWL time=%.3f hits=%d"),StateSeconds,HowlHits);
 }
@@ -194,12 +294,13 @@ void AHandBrainMonster::Tick(float Dt)
 {
  Super::Tick(Dt);if(!HasAuthority())
  {
-  const auto* GS=GetWorld()->GetGameState();const double Now=GS?GS->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds(); StateSeconds=FMath::Max(0.,Now-NetworkStateStarted);
+  StateSeconds=RemoteAttackTime();
+  if(IsSpecialAttack()){TickSpecialAttack();return;}
   if(State==EHandBrainState::Slam)
   {
    if(SlamClip)GetMesh()->SetPosition(FMath::Min(StateSeconds,2.f),false);
    ShowRing(SlamRing,SlamCenter,SlamRadius,StateSeconds<1?FLinearColor(1,.12f,.015f):FLinearColor(1,.75f,.2f),StateSeconds<1?.8f:FMath::Max(0.f,1-(StateSeconds-1)*3));
-   if(!bSlamConsumed&&StateSeconds>=1.f){bSlamConsumed=true;if(SlamSound)UGameplayStatics::PlaySoundAtLocation(this,SlamSound,SlamCenter,.9f);}
+   if(!bSlamConsumed&&StateSeconds>=1.f){bSlamConsumed=true;if(SlamSound&&StateSeconds<=1.14f)UGameplayStatics::PlaySoundAtLocation(this,SlamSound,SlamCenter,.9f);}
   }
   else if(State==EHandBrainState::Howl)
   {
@@ -208,6 +309,10 @@ void AHandBrainMonster::Tick(float Dt)
   }
   return;
  }StateSeconds+=Dt;SlamLeft=FMath::Max(0.f,SlamLeft-Dt);HowlLeft=FMath::Max(0.f,HowlLeft-Dt);
+ SweepLeftSeconds=FMath::Max(0.f,SweepLeftSeconds-Dt);GraspLeftSeconds=FMath::Max(0.f,GraspLeftSeconds-Dt);
+ if((IsSpecialAttack()||State==EHandBrainState::Slam||State==EHandBrainState::Howl)&&StateSeconds<=3.2f
+    &&StateSeconds*1000.f>=AttackAgeMs+150)AttackAgeMs=uint16(FMath::RoundToInt(StateSeconds*1000.f));
+ if(IsSpecialAttack()){TickSpecialAttack();return;}
  if(State==EHandBrainState::Ragdoll)return;
  if(State==EHandBrainState::Dying)
  {
@@ -231,14 +336,19 @@ void AHandBrainMonster::Tick(float Dt)
   // hit further targets or finish the old attack after that interruption.
   if(State!=EHandBrainState::Slam)return;
   ShowRing(SlamRing,SlamCenter,SlamRadius,StateSeconds<1?FLinearColor(1,.12f,.015f):FLinearColor(1,.75f,.2f),StateSeconds<1?.8f:FMath::Max(0.f,1-(StateSeconds-1)*3));
-  if(StateSeconds>=2){State=EHandBrainState::Recovery;StateSeconds=0;SlamRing->SetVisibility(false);}return;
+  if(StateSeconds>=2)SetState(EHandBrainState::Recovery);
+  return;
  }
  if(State==EHandBrainState::Howl)
  {
   GetMesh()->SetPosition(FMath::Min(StateSeconds,3.f),false);
-  while(NextHowlTick<3.f&&StateSeconds>=NextHowlTick){DealHowl();NextHowlTick+=.5f;}
-  const float Pulse=FMath::Fmod(StateSeconds,.5f)/.5f;ShowRing(HowlRing,GroundPoint(GetActorLocation()),HowlRadius*FMath::Max(.02f,Pulse),FLinearColor(.65f,.05f,1),1-Pulse);
-  if(StateSeconds>=3){State=EHandBrainState::Recovery;StateSeconds=0;HowlRing->SetVisibility(false);Voice->Stop();}return;
+  while(NextHowlTick<3.f&&StateSeconds>=NextHowlTick){NextHowlTick+=.5f;DealHowl();if(State!=EHandBrainState::Howl)return;}
+  if(GetNetMode()!=NM_DedicatedServer)
+  {
+   const float Pulse=FMath::Fmod(StateSeconds,.5f)/.5f;ShowRing(HowlRing,GroundPoint(GetActorLocation()),HowlRadius*FMath::Max(.02f,Pulse),FLinearColor(.65f,.05f,1),1-Pulse);
+  }
+  if(StateSeconds>=3)SetState(EHandBrainState::Recovery);
+  return;
  }
  if(State==EHandBrainState::Stagger){if(StateSeconds>=StaggerSeconds)Combat->FinishReaction();return;}
  if(State==EHandBrainState::Chase||State==EHandBrainState::Returning){const float Ratio=FMath::Clamp(GetVelocity().Size2D()/WalkSpeed,.2f,1.5f);GetMesh()->SetPlayRate(Ratio);StepClock+=Dt*Ratio;if(StepClock>=.5f&&GetVelocity().Size2D()>10){StepClock=0;if(MoveSound)UGameplayStatics::PlaySoundAtLocation(this,MoveSound,GetActorLocation(),.35f);}}
@@ -252,7 +362,13 @@ float AHandBrainMonster::TakeDamage(float Damage,const FDamageEvent& Event,ACont
  if(Causer)LastImpulse=(GetActorLocation()-Causer->GetActorLocation()).GetSafeNormal2D()*60;
  if(Health<=0)
  {
-  CorpseRagdoll->PrepareDeath(GetMesh());SetState(EHandBrainState::Dying);if(auto* AI=Cast<AMonsterAIController>(GetController()))AI->UpdateKnowledge();Target.Reset();bSlamConsumed=true;GetCharacterMovement()->DisableMovement();GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);if(!CorpseRagdoll->HasSoftDeath())GetMesh()->SetCollisionEnabled(ECollisionEnabled::QueryOnly);SetLifeSpan(CorpseSeconds);
+  if(GetNetMode()!=NM_DedicatedServer)CorpseRagdoll->PrepareDeath(GetMesh());
+  SetState(EHandBrainState::Dying);
+  if(auto* AI=Cast<AMonsterAIController>(GetController()))AI->UpdateKnowledge();
+  Target.Reset();bSlamConsumed=true;GetCharacterMovement()->DisableMovement();
+  GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+  if(GetNetMode()!=NM_DedicatedServer&&!CorpseRagdoll->HasSoftDeath())GetMesh()->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+  SetLifeSpan(CorpseSeconds);
   ColdSteelSkills::NotifyKillByOwner(GetGameInstance(),DamageInstigator,this);
   ColdSteelSkills::AwardKillByOwner(GetGameInstance(),DamageInstigator,this,ExperienceReward);
   UE_LOG(LogTemp,Display,TEXT("HANDBRAIN_KILLED %s"),*GetName());

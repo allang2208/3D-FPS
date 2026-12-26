@@ -40,6 +40,8 @@
 #include "HumanoidKnockdownComponent.h"
 #include "Mutant3.h"
 #include "HandBrainMonster.h"
+#include "TimerManager.h"
+#include "UObject/StrongObjectPtr.h"
 #include "FleshHandMonster.h"
 #include "FleshHandKnockdownComponent.h"
 #include "PoisonMaggotMonster.h"
@@ -151,6 +153,17 @@ void UMonsterCombatComponent::EndPlay(const EEndPlayReason::Type Reason)
     auto* OwnerChar=Cast<ACharacter>(GetOwner());
     if(UWorld* World=GetWorld(); IsValid(World))
     {
+        // A channel close can unload the BP before a nearby HandBrain
+        // re-enters relevance. Retain only its class for one short window,
+        // never the old pawn, collision, pose, target or camera component.
+        if(OwnerChar&&OwnerChar->IsA<AHandBrainMonster>()&&!World->bIsTearingDown
+            &&World->GetNetMode()==NM_Client&&Reason==EEndPlayReason::Destroyed)
+        {
+            FTimerHandle Grace;
+            World->GetTimerManager().SetTimer(Grace,
+                FTimerDelegate::CreateLambda([Pin=TStrongObjectPtr<UClass>(OwnerChar->GetClass())]() mutable {Pin.Reset();}),
+                5.f,false);
+        }
         if(OwnerChar)
             if(auto* Contacts=World->GetSubsystem<UEntityContactSubsystem>())Contacts->UnregisterEntity(OwnerChar);
         if(auto* Village=World->GetSubsystem<UVillageThreatOutlines>())Village->UnregisterMonster(this);
@@ -334,7 +347,7 @@ bool UMonsterCombatComponent::IsBusy() const
  if(const auto* SB=Cast<ASupportBeamBrute>(GetOwner()))if(SB->IsBeamBreaking()||SB->IsCharging())return true;
  if(const auto* MZ=Cast<AMinerZombie>(GetOwner()))if(MZ->IsEmerging())return true;
  if(auto* N=Cast<ANurseZombie>(GetOwner()))return N->State==ENurseState::Attack;
- if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->State==EHandBrainState::Slam||H->State==EHandBrainState::Howl;
+ if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->State==EHandBrainState::Slam||H->State==EHandBrainState::Howl||H->IsSpecialAttack();
  if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return M->State==EPoisonMaggotState::Spitting;
  if(const auto* Contract=Cast<IMonsterAIContract>(GetOwner()))return Contract->IsMonsterBusy();
  return false;
@@ -396,7 +409,7 @@ bool UMonsterCombatComponent::CanAttack(APawn* P) const
  if(auto* N=Cast<ANurseZombie>(GetOwner()))return N->Cooldown<=0&&
   (IceWallCombat::BlockingWall(N,P,MonsterCombatTuning::AttackDistance(N->AttackRange)-15)||
    (D<=MonsterCombatTuning::AttackDistance(N->AttackRange)-15&&N->CanSee(P)&&FMath::Abs(Aim.Z-N->GetActorLocation().Z)<90));
- if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->CanSlamTarget(P)||H->CanHowlTarget(P);
+ if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->ChooseAttack(P)!=EHandBrainState::Idle;
  if(const auto* Contract=Cast<IMonsterAIContract>(GetOwner()))return Contract->CanMonsterAttack(P);
  return false;
 }
@@ -455,7 +468,7 @@ bool UMonsterCombatComponent::TryAttack(APawn* P)
   if(Cast<ABlindSupplicantMonster>(N))if(auto* AI=Cast<AMonsterAIController>(N->GetController()))AI->UpdateKnowledge();
   return true;
  }
- if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->StartAttack(!H->CanSlamTarget(P));
+ if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->StartChosenAttack(P);
  if(auto* Contract=Cast<IMonsterAIContract>(GetOwner()))return Contract->TryStartMonsterAttack(P);
  return false;
 }

@@ -555,6 +555,9 @@ void UFPSCombatHealthComponent::QueueUnifiedFallbackKnockback(AActor* Attacker, 
     // Strictly exclude DoT / ground hazards / survival / poison ticks (never knock players around on passive ticks!).
     if (Type)
     {
+        // A seal holds its victim in place. The hand sweep supplies a separate,
+        // tangential impact source, including client prediction and wall clipping.
+        if (Type->IsA<UHandBrainSealDamage>() || Type->IsA<UHandBrainSweepDamage>()) return;
         if (Type->IsA<UFPSSurvivalDamage>()
             || Type->IsA<UMaggotPoisonDamage>()
             || Type->IsA<UStatusMagicDamage>()

@@ -39,6 +39,7 @@ void UHandBrainFearComponent::TickComponent(float Dt,ELevelTick T,FActorComponen
 }
 void UHandBrainFearComponent::Release()
 {
+ if(Stacks>0||LockedController.IsValid()||IsComponentTickEnabled())LastRelease=GetWorld()->GetTimeSeconds();
  StopPsychicFeedback();
  if(LockedController.IsValid())LockedController->SetIgnoreMoveInput(false);LockedController.Reset();
  if(auto* C=Cast<ACharacter>(GetOwner())){if(RestoreSpeed>0)C->GetCharacterMovement()->MaxWalkSpeed=RestoreSpeed;C->GetCharacterMovement()->RemoveTickPrerequisiteComponent(this);}

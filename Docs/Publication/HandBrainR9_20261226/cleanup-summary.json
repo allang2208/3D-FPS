@@ -1,0 +1,44 @@
+{
+  "batch": "HandBrainR9-Publish-20261226",
+  "files": 9219,
+  "verified_bytes": 23773953134,
+  "freed_bytes": 0,
+  "directory_junctions_detached": 326,
+  "links_followed": 0,
+  "files_by_drive": {
+    "D": {
+      "count": 6362,
+      "bytes": 17327978691
+    },
+    "F": {
+      "count": 2857,
+      "bytes": 6445974443
+    }
+  },
+  "manifest_sha256": {
+    "media.jsonl": "63568fc7a449a3e897c1f3eb7ccd7aafb17268af3eadbd5d11e6ff8d8a6cac9f",
+    "final.jsonl": "35dae1b7ce13e6e58bb66bc442aeeec274c1f5fb5f8c0dcb739e29aa959e7b08",
+    "media-links.json": "387d7469b66e584a5dee140740d8efc9b7d7dadf47300391d45c399123539347",
+    "dependencies.txt": "2913db3f5ed22c7a4fe9aa15aaf7abf4a0632c4817b13f3ca840fbe4ce4617d2"
+  },
+  "package_review": {
+    "scanned": 74332,
+    "in_scope": 21,
+    "live": 16,
+    "retired": 5
+  },
+  "previously_archived_excluded_from_totals": {
+    "handbrain-r9-live-20261226": {
+      "files": 10,
+      "bytes": 103289276
+    },
+    "handbrain-closeout-20261226": {
+      "files": 22,
+      "bytes": 216137540
+    },
+    "handbrain-r9-crown-hand-20261226": {
+      "files": 287,
+      "bytes": 481114612
+    }
+  }
+}

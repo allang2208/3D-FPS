@@ -17,6 +17,7 @@ public:
  virtual void EndPlay(const EEndPlayReason::Type Reason) override;
  UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Fear") int32 Stacks=0;
  float GetRemainingSeconds() const;
+ bool ProtectsAgainstGrasp(double Now) const {return Stacks>0||Now-LastRelease<1.;}
  float GetDurationSeconds() const { return LastDuration; }
  /** 净化通道（旧 SUPPORT_CLEANSE_TYPES 含 fear）：有层数才结算释放。 */
  void Cleanse(){if(Stacks>0)Release();}
@@ -35,4 +36,5 @@ private:
  TArray<double> Expirations;
  float RestoreSpeed=0;
  float LastDuration=3.f;
+ double LastRelease=-10.;
 };

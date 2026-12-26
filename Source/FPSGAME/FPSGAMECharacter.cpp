@@ -9,6 +9,7 @@
 #include "Weapons/HK416HeavyHydraulic.h"
 #include "Weapons/HK416SilentHunterPulseComponent.h"
 #include "FPSGAMECharacter.h"
+#include "Monsters/HandBrainEffects.h"
 #include "Movement/FPSFurnitureRestComponent.h"
 #include "Movement/HorseRiderComponent.h"
 #include "Weapons/StarMarrowComponent.h"
@@ -1360,6 +1361,7 @@ void AFPSGAMECharacter::SlidePressed()
 
 void AFPSGAMECharacter::JumpPressed()
 {
+    if(UHandBrainGripLease::Restrains(this))return;
     if(auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&Fish->HandleJumpPressed())return;
     if(BipodDeployment&&BipodDeployment->BlocksMovement())return; // 架枪锁定：跳跃/翻越键无效
     if (IsMeleeSkillMovementLocked() || IsDodging()) return;
@@ -2644,6 +2646,8 @@ float AFPSGAMECharacter::GetMountedFirstPersonADSAimWeight() const
 
 void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
 {
+    auto* GripView=FindComponentByClass<UHandBrainEyeView>();
+    if(GripView)GripView->Restore();
     if(BipodDeployment)BipodDeployment->RestoreCameraOffset();
     auto* RideCam = FindComponentByClass<UHorseRiderComponent>();
     if(RideCam)RideCam->RestoreFirstPersonCameraOffset(*FirstPersonCamera);
@@ -2979,6 +2983,11 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
         const float ActionCameraWeight = CameraMotionScale * (1.f - CameraADSFactor);
         ActionCamera->Apply(*FirstPersonCamera, CameraAction, SourceTime, SourceEnd,
             CameraContacts, ActionCameraWeight, ReloadTracks, DeltaSeconds);
+    }
+    if(GripView)
+    {
+        const float ZoomAlpha = Bow && Bow->IsEquipped() ? Bow->AimZoomAlpha() : CameraADSFactor;
+        GripView->Mount(*FirstPersonCamera,CameraMotionScale*CameraShakeScale.GetValueOnGameThread(),ZoomAlpha);
     }
 }
 

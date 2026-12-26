@@ -5,6 +5,7 @@
 #include "../Skills/FPSAbsoluteZeroComponent.h"
 #include "../Skills/FPSFireMagicComponent.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
+#include "../Monsters/HandBrainEffects.h"
 #include "Engine/World.h"
 #include "Camera/CameraTypes.h"
 #include "HAL/IConsoleManager.h"
@@ -16,6 +17,8 @@ void UFPSPlayerBodyComponent::ApplyReactionCamera(float Delta,FMinimalViewInfo& 
     const float Scale=Character->CameraMotionScale*(Shake?FMath::Max(0.f,Shake->GetFloat()):1.f);
     const bool Enabled=!IsThirdPersonViewEnabled()&&DisplayState.Action!=EFPSBodyAction::Dead&&!bDeathCameraStarted;
     ReactionCamera.Apply(Reactions,ServerClock(),Delta,Scale,Enabled,View);
+    if(Enabled)
+        if(auto* Grip=Character->FindComponentByClass<UHandBrainEyeView>())Grip->Overlay(View);
 }
 
 void UFPSPlayerBodyComponent::RecordAcceptedHit(AActor* Attacker,float Damage,float MaxHealth)

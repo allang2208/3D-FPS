@@ -1,0 +1,276 @@
+{
+  "blueprint": "/Game/Monsters/HandBrain/BP_HandBrain.Default__BP_HandBrain_C",
+  "effect": "/Game/Monsters/HandBrain/SealR5/DA_HB5_ThousandHands.DA_HB5_ThousandHands",
+  "required_packages_sha256": {
+    "/Game/Monsters/HandBrain/SealR5/DA_HB5_ThousandHands": "c0842d79f19d63adcbc37f8bf5383208cafccd46edd1ced43448d94413a1bf97",
+    "/Game/Monsters/HandBrain/BP_HandBrain": "66b5e39ca999da2828840bb1b25944f342f9b5a57d17f222c6d7858fa65af0b5",
+    "/Game/Monsters/HandBrain/Audio/S_HandBrain_slam": "8eaf62647fc6384f688044d8a8ea64deeebec78bac1cb01e6536798d66e73bec",
+    "/Game/Monsters/HandBrain/Audio/S_HandBrain_howl": "e40b832ab206fc699e86aef69862e457f120b759f577227a790830481d15987e",
+    "/Game/Monsters/HandBrain/Audio/S_HandBrain_move": "6433710f4ecef82899702b6eeebd35fd5eab56439615a608ef388977091e8f70",
+    "/Game/Monsters/HandBrain/SealR5/M_HB5_BloodPalm": "7090534e695225d79f731866070a7d6e9ff111013d50863b54b0afee6797d191",
+    "/Game/Monsters/HandBrain/GripR9/M_HB9_ViewGrip": "021f6ce5bf411039f21524853ee7d1a30ce165580235c98e6e7b9cacedf17233",
+    "/Game/Monsters/HandBrain/SealR5/M_HB5_BloodThread": "4750cfdfda0ce1f76fb65005fa1b54f246bc44951f06a6f9f9bdd438869093a2",
+    "/Game/Monsters/HandBrain/SealR5/M_HB5_ArmWake": "c37f5982bd06c1e06089d15f3a8d8f06e1fac7695d791e25f84a951c030cb6f5",
+    "/Game/Monsters/FleshHand/ChargeVisual20260927/M_HandChargeDust": "00977e491e62f265e74e8d6d44fc1ca3be9447f7889c2da0539366f011aed4eb",
+    "/Game/Monsters/FleshHand/ChargeVisual20260927/M_HandChargeChip": "f38956cbe6c88d7782eaee7ae5b8f5c5dd065fc05345b3ab1dc7498745754aa1",
+    "/Game/Monsters/HandBrain/CombatR3/M_HandBrain_Grasp_R3": "f8e108e7a1845b1a507562aafed9bb6cc1f75068744c443eb211a928291adb82",
+    "/Game/Monsters/HandBrain/Materials/M_HandBrain_GroundRing": "4ec7ba3abc04dc6bcf6f7336d2982d0fa3378bb2147f9e83b8f5b37f91e15c29",
+    "/Game/Monsters/HandBrain/CombatR2/SK_HandBrain_R2": "818bf432e4d5bcc9441fb79998f72b4806c68128df76ebc25358cf1253e54e20",
+    "/Game/Monsters/HandBrain/CombatR3/SK_HB_Crown_R3": "dcd06dd36d7267d8b926cb87eb639353a3ffb46db19c4ab70c88ce00921b01ab",
+    "/Game/Monsters/SoftCorpseV1/HandBrain/SK_HandBrain_SoftCorpse": "b19fbd4390115e8ea2063b5b34d25628feeb9503fd530e589091a76e10990d73",
+    "/Game/Monsters/FleshHand/SK_FleshHand_Green": "26439efe47314be263d61d2b95dde59c8b056be86ea83cbf716a4e5a5087798a",
+    "/Game/Monsters/HandBrain/A_HandBrain_Idle": "1f3391eddbe71f8f4baa24e7d227b48c9b3556275c5b13194221079cbda584f9",
+    "/Game/Monsters/HandBrain/A_HandBrain_Move": "140a1860bdef24826b0e5dfe6e81c18db087280a68f544175ecd69704eaf8c4f",
+    "/Game/Monsters/HandBrain/CombatR2/A_HB_Slam": "396ed678e2753ba5fe2a5a380bb47d256ed285d90b580ade5e5f3561bd3454a9",
+    "/Game/Monsters/HandBrain/SurfaceV07/A_HandBrain_Howl_Surface": "dc9c01fff56fc9d4575a7c8e6232af143284cc86aee4c7e514653d3d3f6f2e18",
+    "/Game/Monsters/HandBrain/CombatR3/A_HB_Sweep_Positive_R3": "58deaf9e376f4d1a9b0fc3ca740c42f57082861059f1fa5e86755630f3512047",
+    "/Game/Monsters/HandBrain/CombatR3/A_HB_Sweep_Negative_R3": "df738ab59fe047bf03e9e977739791c8f7b8550de0cb4c1c89f00b91d488adb2",
+    "/Game/Monsters/HandBrain/CombatR3/A_HB_Grasp_R3": "994e51f5dbb66e943f53c2eb0c0b586b2cdf8d9103765be2f6b9e98f58ed8f3e",
+    "/Game/Monsters/HandBrain/CombatR3/A_HB_FingerCurl_R3": "a0298fa83792b33280a9b961518f140e5bcce6e996086c3ef104328363a1472a",
+    "/Game/Monsters/HandBrain/A_HandBrain_Death": "72048be0101b44ee10d293d96db0da91bd8d779b416fdf0b3fcb540b888140e2",
+    "/Game/Monsters/FleshHand/Animations/A_FleshHand_ChargeWindup": "8e6c6e593a32361acbdcdd7cb346c4013f0b65f2aeb16fcb9d9b9dc0fed5e55f",
+    "/Game/Monsters/HandBrain/GripR9/A_HB9_ViewGrip": "515baaa815a6135b845473b4870065d2bf9cfd8fbdfff8a85671a97e1e33ec84",
+    "/Game/Monsters/SupportBeamBrute/VFX/SM_SupportBeam_RockChunk": "6a2a78868dac453cdbe257c12de25c8ca9a967240f801927c730cf8ca3b62b08"
+  },
+  "nas_batch": "FPSGAME_AssetClean_20261226/HandBrainR9",
+  "restore_sets": {
+    "Retired": [
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\CombatR2\\A_HB_Grasp.uasset",
+        "bytes": 418858,
+        "sha256": "3a28d6014d1eb41eaef471c9df5a4cc83481d8a1a368825560370517e6302231"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\CombatR2\\A_HB_Negative.uasset",
+        "bytes": 418964,
+        "sha256": "7860e65afef48ce4a225e244d8be87154140f377538c418c8496a7a0d1a823fe"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\CombatR2\\A_HB_Positive.uasset",
+        "bytes": 418964,
+        "sha256": "d684347c28246aa6f81392e33875c32cc286548d4026931430f1eb2d9ba243c7"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\CombatR2\\M_HandBrain_Grasp.uasset",
+        "bytes": 11899,
+        "sha256": "902d8fa6c2d203b225bf89509d5c670db659b6f7f6989e37ff530a87e198825c"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\SealR5\\M_HB5_GrippingFingers.uasset",
+        "bytes": 12169,
+        "sha256": "5bbe504cea0d5b31ab3338f031c418333bed8624fc59fb293ce159f7f12ebf42"
+      }
+    ],
+    "Approved": [
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\BP_HandBrain.uasset",
+        "bytes": 31080,
+        "sha256": "66b5e39ca999da2828840bb1b25944f342f9b5a57d17f222c6d7858fa65af0b5"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\SK_HandBrain.uasset",
+        "bytes": 30292743,
+        "sha256": "dd36e1b4d2fcbb6a0c453b81dd03cca1ad22e08680daed733e86741b799bde79"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\CombatR2\\A_HB_Slam.uasset",
+        "bytes": 374555,
+        "sha256": "396ed678e2753ba5fe2a5a380bb47d256ed285d90b580ade5e5f3561bd3454a9"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\CombatR2\\SK_HandBrain_R2.uasset",
+        "bytes": 66622714,
+        "sha256": "818bf432e4d5bcc9441fb79998f72b4806c68128df76ebc25358cf1253e54e20"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\CombatR3\\A_HB_FingerCurl_R3.uasset",
+        "bytes": 2801571,
+        "sha256": "a0298fa83792b33280a9b961518f140e5bcce6e996086c3ef104328363a1472a"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\CombatR3\\A_HB_Grasp_R3.uasset",
+        "bytes": 281013,
+        "sha256": "994e51f5dbb66e943f53c2eb0c0b586b2cdf8d9103765be2f6b9e98f58ed8f3e"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\CombatR3\\A_HB_Sweep_Negative_R3.uasset",
+        "bytes": 274730,
+        "sha256": "df738ab59fe047bf03e9e977739791c8f7b8550de0cb4c1c89f00b91d488adb2"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\CombatR3\\A_HB_Sweep_Positive_R3.uasset",
+        "bytes": 274730,
+        "sha256": "58deaf9e376f4d1a9b0fc3ca740c42f57082861059f1fa5e86755630f3512047"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\CombatR3\\MI_HB_ArticulatedSkin_R3.uasset",
+        "bytes": 4851,
+        "sha256": "4190bd9a95fbd4b370fdfc98ee407f2592d268682b3e8134d04836346429e8cb"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\CombatR3\\M_HandBrain_Grasp_R3.uasset",
+        "bytes": 11887,
+        "sha256": "f8e108e7a1845b1a507562aafed9bb6cc1f75068744c443eb211a928291adb82"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\CombatR3\\SK_HB_Crown_R3.uasset",
+        "bytes": 17364641,
+        "sha256": "dcd06dd36d7267d8b926cb87eb639353a3ffb46db19c4ab70c88ce00921b01ab"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\CombatR3\\SK_HB_Crown_R3_Skeleton.uasset",
+        "bytes": 37264,
+        "sha256": "b102935d04ced5d44659ef8262edffab8bfe199deba0bf8c7bf0297e7b7e8ad9"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\SealR5\\DA_HB5_ThousandHands.uasset",
+        "bytes": 426038,
+        "sha256": "c0842d79f19d63adcbc37f8bf5383208cafccd46edd1ced43448d94413a1bf97"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\SealR5\\M_HB5_ArmWake.uasset",
+        "bytes": 9617,
+        "sha256": "c37f5982bd06c1e06089d15f3a8d8f06e1fac7695d791e25f84a951c030cb6f5"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\SealR5\\M_HB5_BloodPalm.uasset",
+        "bytes": 12076,
+        "sha256": "7090534e695225d79f731866070a7d6e9ff111013d50863b54b0afee6797d191"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\SealR5\\M_HB5_BloodThread.uasset",
+        "bytes": 8912,
+        "sha256": "4750cfdfda0ce1f76fb65005fa1b54f246bc44951f06a6f9f9bdd438869093a2"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\GripR9\\A_HB9_ViewGrip.uasset",
+        "bytes": 238278,
+        "sha256": "515baaa815a6135b845473b4870065d2bf9cfd8fbdfff8a85671a97e1e33ec84"
+      },
+      {
+        "nas_rel": "Content\\Monsters\\HandBrain\\GripR9\\M_HB9_ViewGrip.uasset",
+        "bytes": 17104,
+        "sha256": "021f6ce5bf411039f21524853ee7d1a30ce165580235c98e6e7b9cacedf17233"
+      },
+      {
+        "nas_rel": "SourceAssets\\HandBrain20260910\\CombatR2\\A_HB_Slam.fbx",
+        "bytes": 10096988,
+        "sha256": "82ef2d7b14133ac824495571e5c5c2a767af7a22bda14daa8b94d05d87f07d99"
+      },
+      {
+        "nas_rel": "SourceAssets\\HandBrain20260910\\CombatR2\\HandBrain_CombatR2.blend",
+        "bytes": 274209876,
+        "sha256": "1ca6afe4ba571901f5419dd5472686dc3927eec6650e2b71174741cf8345e988"
+      },
+      {
+        "nas_rel": "SourceAssets\\HandBrain20260910\\CombatR2\\production.json",
+        "bytes": 2848,
+        "sha256": "f6f8ac1cc1711968c19a57949649bc51373c1f7655413c4dc543ba8ee3b3819e"
+      },
+      {
+        "nas_rel": "SourceAssets\\HandBrain20260910\\CombatR2\\SK_HandBrain_R2.fbx",
+        "bytes": 9635868,
+        "sha256": "0bc2d80b18652776935549fb91adaa3111768189eecd14c0d79af5ef65089745"
+      },
+      {
+        "nas_rel": "SourceAssets\\HandBrain20260910\\CombatR3\\A_HB_FingerCurl_R3.fbx",
+        "bytes": 5565932,
+        "sha256": "39eab33f86ca06fdc787802fef23cabfbee9be10fe7633a82bf4df9dcf6c7c61"
+      },
+      {
+        "nas_rel": "SourceAssets\\HandBrain20260910\\CombatR3\\A_HB_Grasp_R3.fbx",
+        "bytes": 641116,
+        "sha256": "bd4fefbd0947e6ada40784bb6d71f88ddf83eb7e703319aafb8355f71c2cd6e8"
+      },
+      {
+        "nas_rel": "SourceAssets\\HandBrain20260910\\CombatR3\\A_HB_Sweep_Negative_R3.fbx",
+        "bytes": 536780,
+        "sha256": "db3b30f6a6fc09e5effb20401651ba9f4fcb64814105d111891161284177e956"
+      },
+      {
+        "nas_rel": "SourceAssets\\HandBrain20260910\\CombatR3\\A_HB_Sweep_Positive_R3.fbx",
+        "bytes": 536748,
+        "sha256": "bf4baef328cd020dcbfdacb625233d98bc3c55e009efc9d66f46f4475f87d124"
+      },
+      {
+        "nas_rel": "SourceAssets\\HandBrain20260910\\CombatR3\\HandBrain_CombatR3.blend",
+        "bytes": 305143524,
+        "sha256": "c26ee49bb3becd9d4e64aa0ba0117eb48bca80c871a77e39befdb90a53b6f31d"
+      },
+      {
+        "nas_rel": "SourceAssets\\HandBrain20260910\\CombatR3\\rig.json",
+        "bytes": 2674,
+        "sha256": "3960c64e7e414823ab300b289ef12c3f136ee2d1a877a5d44760f264f77209be"
+      },
+      {
+        "nas_rel": "SourceAssets\\HandBrain20260910\\CombatR3\\SK_HB_Crown_R3.fbx",
+        "bytes": 2870540,
+        "sha256": "78b212dabf9621d28ea045e1ab6b4e65f3d9311f2c7c666a342c88b29802cf53"
+      },
+      {
+        "nas_rel": "ArtProduction\\HandBrain\\ThroatR8_20261226\\finger-tracks.json",
+        "bytes": 226630,
+        "sha256": "8320d4c86a79dfbf489297d0689f933d928d34a1306261c95af08f1c60aed4dd"
+      },
+      {
+        "nas_rel": "ArtProduction\\HandBrain\\R9Live_20261226\\frames.json",
+        "bytes": 235526,
+        "sha256": "0c1d60b352bcfc04f11f46bc88f60c61d5cb00c98376dc9a6a6e9adafd334c23"
+      }
+    ],
+    "Recovery": [
+      {
+        "nas_rel": "Content\\Monsters\\SoftCorpseV1\\HandBrain\\SK_HandBrain_SoftCorpse.uasset",
+        "bytes": 53167930,
+        "sha256": "b19fbd4390115e8ea2063b5b34d25628feeb9503fd530e589091a76e10990d73"
+      },
+      {
+        "nas_rel": "ArtProduction\\HandBrain\\ThroatR8_20261226\\bind.json",
+        "bytes": 17581,
+        "sha256": "55668389034f00a1d8896ad8bd8db3ce93635d3cb7d610ad732acb590fa24e35"
+      },
+      {
+        "nas_rel": "ArtProduction\\HandBrain\\CombatR2_20261226\\Before\\Monsters\\HandBrain\\BP_HandBrain.uasset",
+        "bytes": 29226,
+        "sha256": "ed625f09c158c5f5934ef2c6a4b94c8aa9765a47dcf34cd9e70417ae7f11251a"
+      },
+      {
+        "nas_rel": "ArtProduction\\HandBrain\\CombatR2_20261226\\Before\\Monsters\\SoftCorpseV1\\HandBrain\\SK_HandBrain_SoftCorpse.uasset",
+        "bytes": 34267156,
+        "sha256": "4246dc49d80004a78380180ba4ca023c1be2ecf0b30b730df5f265a0b0d07555"
+      },
+      {
+        "nas_rel": "ArtProduction\\HandBrain\\CombatR3_20261226\\Before\\Monsters\\HandBrain\\BP_HandBrain.uasset",
+        "bytes": 30351,
+        "sha256": "540c0a3b378dc8f70609ecf1015eaeb3d35978769696be643ca15ae22a1019d8"
+      },
+      {
+        "nas_rel": "ArtProduction\\HandBrain\\CombatR3_20261226\\Before\\SK_HB_Crown_R3_PreTone.uasset",
+        "bytes": 17364615,
+        "sha256": "e6e4dec5ea6c3353128920d704c665bda612794a71f2a6384e02162678d0bb16"
+      },
+      {
+        "nas_rel": "ArtProduction\\HandBrain\\R9Live_20261226\\Before\\Content\\Monsters\\HandBrain\\BP_HandBrain.uasset",
+        "bytes": 31080,
+        "sha256": "66b5e39ca999da2828840bb1b25944f342f9b5a57d17f222c6d7858fa65af0b5"
+      },
+      {
+        "nas_rel": "ArtProduction\\HandBrain\\R9Live_20261226\\Before\\Content\\Monsters\\HandBrain\\SealR5\\DA_HB5_ThousandHands.uasset",
+        "bytes": 3377,
+        "sha256": "358f61759f560fad551f863c448d74c45dafb1d83780976d52599dfec81271da"
+      },
+      {
+        "nas_rel": "ArtProduction\\HandBrain\\SealR5_20261226\\Before\\BP_HandBrain.uasset",
+        "bytes": 30831,
+        "sha256": "c19abd31a72d29d6665f7349a9c9992c136b67a8a8918c05b785e68e661b98c5"
+      }
+    ]
+  },
+  "production_script_roots": [
+    "Tools/HandBrain/R2",
+    "Tools/HandBrain/R3",
+    "Tools/HandBrain/R5",
+    "Tools/HandBrain/R9Live",
+    "Tools/HandBrain/Closeout"
+  ]
+}

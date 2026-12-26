@@ -1,0 +1,53 @@
+--- a/Source/FPSGAME/FPSGAMECharacterInput.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterInput.cpp
+@@ -121,4 +121,5 @@
+ #include "Movement/FPSExhaustionComponent.h"
+ #include "Combat/CombatStatusFormula.h"
++#include "Monsters/HandBrainEffects.h"
+ #include "Movement/FPSCharacterMovementComponent.h"
+ #include "Movement/FPSStairAudit.h"
+@@ -425,4 +426,5 @@
+ void AFPSGAMECharacter::JumpPressed()
+ {
++    if(UHandBrainGripLease::Restrains(this))return;
+     if(auto* Ride=FindComponentByClass<UHorseRiderComponent>();Ride&&Ride->Active())
+     {
+--- a/Source/FPSGAME/FPSGAMECharacterCamera.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterCamera.cpp
+@@ -56,4 +56,5 @@
+ #include "Movement/FPSFurnitureRestComponent.h"
+ #include "Movement/PlayerKnockdownComponent.h"
++#include "Monsters/HandBrainEffects.h"
+ #include "Building/FPSForgeWorkComponent.h"
+ #include "WeaponWeatherStateComponent.h"
+@@ -403,4 +404,6 @@
+     auto* Knockdown=CamCache.Knockdown.Get();
+     if(Knockdown)Knockdown->RestoreCamera(*FirstPersonCamera);
++    auto* GripView=FindComponentByClass<UHandBrainEyeView>();
++    if(GripView)GripView->Restore();
+     auto* Body=CamCache.Body.Get();
+     if(Body)Body->RestoreCloseCameraClearance();
+@@ -1343,4 +1346,5 @@
+     }
+     if(Body)Body->UpdateCloseCameraClearance(DeltaSeconds);
++    if(GripView)GripView->Mount(*FirstPersonCamera,CameraMotionScale*CameraShakeScale.GetValueOnGameThread(),ZoomAlpha);
+     // Knockdown falls last, on top of every layer above; the viewmodel rides the same camera.
+     if(Knockdown)Knockdown->ApplyCamera(*FirstPersonCamera);
+--- a/Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp
++++ b/Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp
+@@ -8908,8 +8908,11 @@
+ 	{
+ 		// Kind 2: 手脑 (BP_HandBrain_C / AHandBrainMonster) ×1
+-		UClass* HandBrainCls = LoadClass<APawn>(nullptr, TEXT("/Game/Monsters/HandBrain/BP_HandBrain.BP_HandBrain_C"));
+-		if (!HandBrainCls)
+-		{
+-			HandBrainCls = AHandBrainMonster::StaticClass();
++		UClass* HandBrainCls = LoadClass<AHandBrainMonster>(nullptr, TEXT("/Game/Monsters/HandBrain/BP_HandBrain.BP_HandBrain_C"));
++		// The native base has no authored rig. Return zero so the caller
++		// discards the wave and keeps the event available for a retry.
++		if (!HandBrainCls || !HandBrainCls->GetDefaultObject<AHandBrainMonster>()->VisualMesh)
++		{
++			UE_LOG(LogTemp, Warning, TEXT("HandBrain ambush missing its authored blueprint or mesh"));
++			return 0;
+ 		}
+ 		const FVector FloorPos = ResolveFloorSpot(/*bPreferBack=*/true, 62.f, 102.f, FVector(310.f, 0.f, 0.f));

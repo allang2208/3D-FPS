@@ -41,6 +41,7 @@
 #include "Engine/GameInstance.h"
 #include "../Monsters/PoisonMaggotProjectile.h"
 #include "../Monsters/HandBrainFearComponent.h"
+#include "../Monsters/HandBrainEffects.h"
 #include "../Monsters/SlagMistViewComponent.h"
 #include "../Monsters/ForemanSkillVFX.h"
 UCombatStatusFormula::UCombatStatusFormula(){PrimaryComponentTick.bCanEverTick=true;}
@@ -854,6 +855,7 @@ void UCombatStatusFormula::AddBind(float Seconds)
 {
     if(CombatControl::IsImmune(GetOwner())||Seconds<=0)return;
     Seconds=ScaleDebuffSeconds(Seconds);
+    UHandBrainGripLease::RememberOther(GetOwner(),Seconds);
     BindTime=FMath::Max(BindTime,Seconds);
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("bind"),Seconds);
 }
@@ -1133,7 +1135,9 @@ void UCombatStatusFormula::TickComponent(float Delta,ELevelTick Type,FActorCompo
     auto ExpireT=[&](float& Time,FName Name){if(Time<=0)return;Time=FMath::Max(0.f,Time-Delta);if(Time==0)UStatusEffectsComponent::GetOrCreate(GetOwner())->Remove(Name);};
     Expire(ChillTime,ChillStacks,TEXT("chill"));Expire(HasteTime,HasteStacks,TEXT("haste"));Expire(ChainTime,ChainStacks,TEXT("chainSpell"));
     Expire(ElectrifiedTime,ElectrifiedStacks,TEXT("electrified"));
-    ExpireT(StunTime,TEXT("stun"));ExpireT(BindTime,TEXT("bind"));
+    ExpireT(StunTime,TEXT("stun"));
+    if(BindTime>0.f)UHandBrainGripLease::Advance(GetOwner(),BindTime,Delta);
+    ExpireT(BindTime,TEXT("bind"));
     ExpireT(PetrifyTime,TEXT("petrified"));ExpireT(InspireTime,TEXT("inspire"));
     ExpireT(SlowTime,TEXT("slow"));ExpireT(WaxTime,TEXT("waxSealSlow"));
     ExpireT(MagicInspirationTime,TEXT("magicInspiration"));
@@ -1602,6 +1606,7 @@ void UCombatStatusFormula::PurgeTransient()
     if(auto* Seal=GetOwner()->FindComponentByClass<UAncientBreakingSealComponent>())Seal->Clear();
     if(auto* Astral=GetOwner()->FindComponentByClass<UAstralCrystalMarkComponent>())Astral->Clear();
     ChillTime=HasteTime=ChainTime=ElectrifiedTime=CorrosionTime=VulnerabilityTime=BleedTime=BurnTick=0;
+    if(auto* Lease=GetOwner()->FindComponentByClass<UHandBrainGripLease>())Lease->Release();
     FrozenTime=StunTime=BindTime=SlowTime=WaxTime=WeaponHasteTime=PetrifyTime=MarkedTime=InspireTime=0;
     ExhaustionTime=MagicInspirationTime=0.f;
     CamelTime=ImmuneTime=MineTime=MineTick=RuneVulnerabilityTime=RiposteTime=ShredTime=WardTime=0;
@@ -1635,7 +1640,11 @@ int32 UCombatStatusFormula::CleanseDebuffs(int32 Count)
     if(Take())if(SlowTime>0){SlowTime=0;SlowPct=0;Clear(TEXT("slow"));++Cleansed;}
     if(Take())if(ExhaustionTime>0.f){ExhaustionTime=0.f;Clear(TEXT("exhaustion"));++Cleansed;}
     if(Take())if(WaxTime>0){WaxTime=0;WaxPct=0;Clear(TEXT("waxSealSlow"));++Cleansed;}
-    if(Take())if(BindTime>0){BindTime=0;Clear(TEXT("bind"));++Cleansed;}
+    if(Take())if(BindTime>0)
+    {
+        BindTime=0;Clear(TEXT("bind"));++Cleansed;
+        if(auto* Lease=Owner->FindComponentByClass<UHandBrainGripLease>())Lease->Release();
+    }
     if(Take())if(VulnerabilityStacks>0){VulnerabilityStacks=0;VulnerabilityTime=0;Clear(TEXT("magicVulnerability"));++Cleansed;}
     if(Take())if(!Drones.IsEmpty()){Drones.Empty();Clear(TEXT("droneVulnerability"));++Cleansed;}
     if(Take())if(ElectrifiedStacks>0||ElectrifiedTime>0){ElectrifiedStacks=0;ElectrifiedTime=0;Clear(TEXT("electrified"));++Cleansed;} // 旧口径：净化感电须硬置层数归零

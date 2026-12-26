@@ -1,5 +1,7 @@
 # 恢复完整 UE5 内容
 
+手脑双手锁喉、回身横抡与正式资产的 [发布范围和三组恢复集](Publication/HandBrainR9_20261226/README.md) · [终版散列](Publication/HandBrainR9_20261226/assets.json)。
+
 [秘陵祭卫重铠与祭师守卫](Publication/PriestessGuardLord20261223/README.md) 使用 Jason 骨架。正式角色的 69 个包由本地 R9 宿主恢复，分件与独立长戟保留在制作源。
 
 [负碑刑徒 V47](Publication/LoadbearerFinal20261223/README.md) 保留 155 个正式包、双持与十连震碑动作、72 个声音及制作源。UE 二进制与原始模型只在本机和备份中管理。

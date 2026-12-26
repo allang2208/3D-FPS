@@ -4,6 +4,7 @@
 #include "../Monsters/BoundCongregateCaptureComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "../Combat/CombatStatusFormula.h"
+#include "../Monsters/HandBrainEffects.h"
 #include "../Monsters/MonsterCombatComponent.h"
 #include "../Monsters/MonsterCoreStats.h"
 #include "Components/CapsuleComponent.h"
@@ -15,6 +16,8 @@
 
 bool UFPSCharacterMovementComponent::BeginMeleeDashMomentum(const FVector& IncomingVelocity,uint32 HammerAttackId)
 {
+    if(const auto* Status=CharacterOwner?CharacterOwner->FindComponentByClass<UCombatStatusFormula>():nullptr;
+        Status&&Status->BlocksMovement()&&UHandBrainGripLease::Restrains(CharacterOwner))return false;
     if(UBoundCongregateCaptureComponent::IsCaptured(CharacterOwner))return false;
     if(!CharacterOwner || !UpdatedComponent || (!CharacterOwner->HasAuthority()&&!CharacterOwner->IsLocallyControlled()) ||
         (!IsMovingOnGround() && !IsFalling()) || IncomingVelocity.ContainsNaN() ||
@@ -33,6 +36,14 @@ bool UFPSCharacterMovementComponent::BeginMeleeDashMomentum(const FVector& Incom
 
 void UFPSCharacterMovementComponent::CalcVelocity(float DeltaTime,float Friction,bool bFluid,float BrakingDeceleration)
 {
+    if(const auto* Lock=CharacterOwner?CharacterOwner->FindComponentByClass<UCombatStatusFormula>():nullptr;
+        Lock&&Lock->BlocksMovement()&&UHandBrainGripLease::Restrains(CharacterOwner)&&!HasImpactPush()&&(IsMovingOnGround()||IsFalling()))
+    {
+        bMeleeDashMomentum=false;
+        Velocity.X=Velocity.Y=0.f;
+        Acceleration.X=Acceleration.Y=0.f;
+        return;
+    }
     if(IsBipodMovementLocked()&&IsMovingOnGround())
     {bMeleeDashMomentum=false;Velocity=FVector::ZeroVector;Acceleration=FVector::ZeroVector;return;}
     if(bMeleeDashMomentum)
@@ -79,6 +90,8 @@ void UFPSCharacterMovementComponent::StopMovementImmediately()
 
 FVector UFPSCharacterMovementComponent::ApplyMeleeLungeStep(const FVector& Direction,float DistanceCM)
 {
+    if(const auto* Lock=CharacterOwner?CharacterOwner->FindComponentByClass<UCombatStatusFormula>():nullptr;
+        Lock&&Lock->BlocksMovement()&&UHandBrainGripLease::Restrains(CharacterOwner))return FVector::ZeroVector;
     if(!CharacterOwner || !UpdatedComponent || (!CharacterOwner->HasAuthority()&&!CharacterOwner->IsLocallyControlled()) ||
         !IsMovingOnGround() || IsDodging() || !CurrentFloor.IsWalkableFloor() || DistanceCM<=0.f)
         return FVector::ZeroVector;
@@ -123,6 +136,8 @@ FVector UFPSCharacterMovementComponent::ApplyMeleeLungeStep(const FVector& Direc
 
 FVector UFPSCharacterMovementComponent::ApplyShadowStepDashStep(const FVector& Direction,float DistanceCM,bool bFinishDepenetrate)
 {
+    if(const auto* Lock=CharacterOwner?CharacterOwner->FindComponentByClass<UCombatStatusFormula>():nullptr;
+        Lock&&Lock->BlocksMovement()&&UHandBrainGripLease::Restrains(CharacterOwner))return FVector::ZeroVector;
     if(!CharacterOwner || !UpdatedComponent || (!CharacterOwner->HasAuthority()&&!CharacterOwner->IsLocallyControlled()) ||
         !IsMovingOnGround() || IsDodging() || !CurrentFloor.IsWalkableFloor())
         return FVector::ZeroVector;
@@ -216,6 +231,8 @@ FVector UFPSCharacterMovementComponent::ApplyShadowStepDashStep(const FVector& D
 
 FVector UFPSCharacterMovementComponent::ApplyShieldChargeStep(const FVector& Direction,float DistanceCM,bool bFinishDepenetrate,bool bKeepAirMomentum)
 {
+    if(const auto* Lock=CharacterOwner?CharacterOwner->FindComponentByClass<UCombatStatusFormula>():nullptr;
+        Lock&&Lock->BlocksMovement()&&UHandBrainGripLease::Restrains(CharacterOwner))return FVector::ZeroVector;
     if(!CharacterOwner || !UpdatedComponent || (!CharacterOwner->HasAuthority()&&!CharacterOwner->IsLocallyControlled()) ||
         (!IsMovingOnGround() && !IsFalling()) || IsDodging())
         return FVector::ZeroVector;

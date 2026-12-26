@@ -3,6 +3,7 @@
 #include "EntityBodyContact.h"
 #include "../FPSGAMEPlayerController.h"
 #include "../Monsters/HandBrainFearComponent.h"
+#include "../Monsters/HandBrainEffects.h"
 #include "../Monsters/BoundCongregateCaptureComponent.h"
 #include "../Monsters/MonsterCombatComponent.h"
 #include "../FPSGAMECharacter.h"
@@ -213,6 +214,8 @@ void UFPSCharacterMovementComponent::PerformMovement(float DeltaSeconds)
 
 bool UFPSCharacterMovementComponent::DoJump(bool bReplayingMoves, float DeltaTime)
 {
+    if(const auto* Status=CharacterOwner?CharacterOwner->FindComponentByClass<UCombatStatusFormula>():nullptr;
+        Status&&Status->BlocksMovement()&&UHandBrainGripLease::Restrains(CharacterOwner))return false;
     if(UBoundCongregateCaptureComponent::IsCaptured(CharacterOwner))return false;
     if(IsBipodMovementLocked())return false;
     if (const auto* Player = Cast<AFPSGAMECharacter>(CharacterOwner); Player && Player->IsMeleeSkillMovementLocked()) return false;

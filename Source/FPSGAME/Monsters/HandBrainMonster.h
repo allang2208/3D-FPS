@@ -8,8 +8,30 @@
 class UAnimSequence; class USoundBase; class UAudioComponent; class UStaticMeshComponent; class UMaterialInterface; class UMaterialInstanceDynamic; class USkeletalMesh; class UPhysicsAsset;
 UCLASS()
 class FPSGAME_API UHandBrainMagicDamage : public UEnemyRangedDamage { GENERATED_BODY() };
+UCLASS()
+class FPSGAME_API UHandBrainSealDamage : public UHandBrainMagicDamage { GENERATED_BODY() };
+UCLASS()
+class FPSGAME_API UHandBrainSweepDamage : public UEnemyMeleeDamage { GENERATED_BODY() };
 UENUM(BlueprintType)
-enum class EHandBrainState : uint8 { Idle, Chase, Returning, Slam, Howl, Stagger, Dying, Ragdoll, Recovery };
+enum class EHandBrainState : uint8 { Idle, Chase, Returning, Slam, Howl, Stagger, Dying, Ragdoll, Recovery, SweepLeft, SweepRight, Grasp };
+
+USTRUCT()
+struct FHandBrainCast
+{
+ GENERATED_BODY()
+ UPROPERTY() double Started = -1.;
+ UPROPERTY() float Yaw = 0.f;
+ UPROPERTY() uint8 Marks = 0;
+ UPROPERTY() uint8 Resolved = 0;
+ UPROPERTY() uint8 Connected = 0;
+ UPROPERTY() TArray<TObjectPtr<APawn>> Consumed;
+ UPROPERTY() TArray<TObjectPtr<APawn>> CaughtFirst;
+ UPROPERTY() TArray<TObjectPtr<APawn>> CaughtSecond;
+ UPROPERTY() FVector First = FVector::ZeroVector;
+ UPROPERTY() FVector Second = FVector::ZeroVector;
+ UPROPERTY() FVector FirstUp = FVector::UpVector;
+ UPROPERTY() FVector SecondUp = FVector::UpVector;
+};
 /** Standalone village boss. Combat clock owns one-shot animations and damage events. */
 UCLASS(Blueprintable)
 class FPSGAME_API AHandBrainMonster : public ACharacter
@@ -18,6 +40,16 @@ class FPSGAME_API AHandBrainMonster : public ACharacter
 public:
  AHandBrainMonster(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
  friend class UMonsterCombatComponent;
+ friend class UHandBrainEffects;
+ friend class UHandBrainGripLease;
+ friend class UHandBrainSealAuditCommandlet;
+ friend class AHandBrainWireMode;
+ friend class AHandBrainWireController;
+ UPROPERTY(EditAnywhere,Category="HandBrain|Assets") TObjectPtr<class UHandBrainEffectSet> SpectralAssets;
+ UPROPERTY(Transient) TObjectPtr<class UHandBrainEffects> SpectralFX;
+ /** Editor-only sampling of the real attack curves and effect components. No gameplay events. */
+ UFUNCTION(BlueprintCallable,Category="HandBrain|Authoring")
+ void ReviewHandBrainAttack(int32 Mode,float Seconds,FVector Eye,FRotator Aim,float VerticalFOV,FVector First,FVector Second,int32 Marks,int32 HitMask,bool LocalTarget);
  UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="HandBrain|Combat") TObjectPtr<class UMonsterCombatComponent> Combat;
  virtual void OnConstruction(const FTransform& Transform) override;
  virtual void BeginPlay() override;
@@ -28,6 +60,12 @@ public:
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Assets") TObjectPtr<UAnimSequence> MoveClip;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Assets") TObjectPtr<UAnimSequence> SlamClip;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Assets") TObjectPtr<UAnimSequence> HowlClip;
+ UPROPERTY(EditAnywhere,Category="HandBrain|Assets") TObjectPtr<UAnimSequence> SweepLeftClip;
+ UPROPERTY(EditAnywhere,Category="HandBrain|Assets") TObjectPtr<UAnimSequence> SweepRightClip;
+ UPROPERTY(EditAnywhere,Category="HandBrain|Assets") TObjectPtr<UAnimSequence> GraspClip;
+ UPROPERTY(EditAnywhere,Category="HandBrain|Assets") TObjectPtr<USkeletalMesh> GraspCrownMesh;
+ UPROPERTY(EditAnywhere,Category="HandBrain|Assets") TObjectPtr<UAnimSequence> GraspCrownClip;
+ UPROPERTY(EditAnywhere,Category="HandBrain|Assets") TObjectPtr<UMaterialInterface> PalmMaterial;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Assets") TObjectPtr<UAnimSequence> DeathClip;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Assets") TObjectPtr<USoundBase> SlamSound;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Assets") TObjectPtr<USoundBase> HowlSound;
@@ -52,7 +90,7 @@ public:
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Combat") float SlamCooldown=6.f;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Combat") float HowlRadius=900.f;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Combat") float HowlCooldown=30.f;
- // 弱点只存在于 Howl 吟唱窗口：命中这些骨骼（大小写不敏感的包含匹配）才算要害。
+ // Kept for existing Blueprint serialization. Active mouth hits use the animated aperture.
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Combat") TArray<FString> WeakpointBones;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Death",meta=(ToolTip="Fallback without a death clip; configured death clips hand off at 60%.")) float RagdollStartSeconds=1.15f;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Death") float CorpseSeconds=15.f;
@@ -66,19 +104,48 @@ public:
  UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="HandBrain|Runtime") FVector Home;
  UFUNCTION(BlueprintCallable,Category="HandBrain|Combat") void InterruptAttack(float Seconds=.6f);
  UFUNCTION(BlueprintCallable,Category="HandBrain|Combat") bool StartAttack(bool bHowl);
- /** 要害判定入口（ColdSteelSkills::IsCriticalHit 调用）：仅 Howl 期间的口部骨骼为弱点，其余时间无要害；随机暴击不受影响。 */
+ /** Only the exposed mouth during Howl is a weak point. */
  UFUNCTION(BlueprintPure,Category="HandBrain|Combat") bool IsWeakpointHit(const FHitResult& Hit) const;
  UFUNCTION(BlueprintCallable,Category="HandBrain|Physics") static bool BuildPhysicsAsset(USkeletalMesh* InMesh,UPhysicsAsset* Asset);
  UFUNCTION(BlueprintCallable,Category="HandBrain|Physics") static UPhysicsAsset* CreatePhysicsAsset(USkeletalMesh* InMesh);
+ UFUNCTION(BlueprintCallable,Category="HandBrain|Authoring") static bool ConfigureHandBrainLODs(USkeletalMesh* SourceMesh);
+ UFUNCTION(BlueprintCallable,Category="HandBrain|Authoring") static bool PositiveSweepIsRight(USkeletalMesh* SourceMesh);
  UFUNCTION(BlueprintCallable,Category="HandBrain|Placement",meta=(WorldContext="WorldContextObject")) static bool FindVillageSpawn(UObject* WorldContextObject,FVector Origin,FRotator Facing,FVector& Location);
 private:
  void SetState(EHandBrainState NewState); void DealSlam(); void DealHowl(); void EnterRagdoll();
  virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
  UPROPERTY(Replicated) double NetworkStateStarted=0.;
+ // Sparse cue age for initial relevance or a temporarily unsynchronised clock.
+ UPROPERTY(Replicated) uint16 AttackAgeMs=0;
+ uint16 SeenAttackAge=0;
+ double SampleReceivedAt=0.;
+ float RemoteAttackTime();
  UFUNCTION() void OnRep_State();
  bool CanSee(const AActor* Actor,FVector Origin) const; FVector GroundPoint(FVector Point) const;
  bool CanSlamTarget(const APawn* Pawn) const;
  bool CanHowlTarget(const APawn* Pawn) const;
+ bool IsSpecialAttack() const;
+ EHandBrainState ChooseAttack(APawn* Victim) const;
+ bool StartChosenAttack(APawn* Victim);
+ void TickSpecialAttack();
+ void SweepContacts(float Phase);
+ bool PalmPoint(const APawn* Victim,FVector& Point,FVector& Up) const;
+ void StampPalm(int32 Index);
+ void ClosePalm(int32 Index,const FVector& Point);
+ void PoseSpecialAttack();
+ void BeginSpectralEffects();
+ void UpdateOrgans(EHandBrainState NewState);
+ void SetGraspCrown(bool bActive);
+ UPROPERTY(Transient) TObjectPtr<USkeletalMeshComponent> GraspCrown;
+ bool bSpecialOwnsUpdateRate=false;
+ void PresentPalms();
+ UPROPERTY(Replicated) FHandBrainCast AttackCast;
+ UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> FirstPalm;
+ UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> SecondPalm;
+ TWeakObjectPtr<APawn> CastTarget;
+ TSet<TWeakObjectPtr<APawn>> SpecialVictims;
+ float SweepLeftSeconds=0.f,GraspLeftSeconds=0.f,LastSweep=-1.f;
+ uint8 PalmEvents=0,SoundEvents=0,OrganMask=255;
  void ShowRing(UStaticMeshComponent* Ring,FVector Point,float Radius,FLinearColor Color,float Opacity);
  bool Dead() const { return State==EHandBrainState::Dying||State==EHandBrainState::Ragdoll; }
  UPROPERTY() TObjectPtr<UStaticMeshComponent> SlamRing;
