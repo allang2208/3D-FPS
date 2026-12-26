@@ -1,6 +1,31 @@
-# RSh-12 前握把低位 COD 风格切枪与装备动作 · R1 (`RSH12ForegripDraw_20261222`)
+# RSh-12 前握把装备动作 · R2 收枪倒放升级（2026-12-24）与 R1 归档 (`RSH12ForegripDraw_20261222`)
 
-## 1. 功能定位与作用域
+## R2 升级摘要（2026-12-24 · 收枪倒放 + 全 5 款前握把坐标无关相对轨迹精修）
+- **核心变更**：应用户要求，将单持 RSh-12 装配任意前握把时的**全部装备动作（含首次装备与常规切枪）**由 R1 合成曲线升级为 **MW19 Basilisk 收枪动作（`holster.npz`）倒放并做细节匹配**：
+  1. **去死尾裁切 + 重铁节拍（`180 Hz · 91 keys / 90 frames · 0.5000 s`）**：裁去收枪末段 `f_hol=66→44` 的 `210 ms` 屏外空窗，自 `f_hol=44→0` 倒放并在 `0.000–0.350 s` 平顺上举（`1.43×` 沉重感，峰值速度 `184.29 cm/s`）；首帧铁瞄 `maxH = -12.28 cm`、高倍镜顶 `maxH = -6.94 cm`（完全在 1P 视锥下方，0 闪入，`~45 ms` 破屏入镜）；`0.350–0.500 s`（`0.150 s`）叠加克制重铁微沉回稳尾段（`≤0.32 cm / ≤0.85°`），精准覆盖 `FPSGAMECharacterActionPose.cpp` 末段 `0.135 s` 的 `ActionAlpha` 交接窗。
+  2. **坐标无关 `ik_hand_l` 相对轨迹（零扭臂适配全 5 款前握把 / 4 姿态族）**：在基础动画未蒙皮通道 `ik_hand_l` 中写入 DW715 裸枪左手预期世界位姿（`ExpectedDonorL`），供 `FRevolverBasiliskFit::ETake::ForegripDraw` 实时提取倒放收枪左手相对位移 `PosOffW` 与柔化 `0.42×` 旋转增量 `RotDeltaW`，叠加 `+2.2 cm` 向左外绕避让弧线、`0.345 s` 拍锁微震、`0.265–0.355 s` 左手张指包握与 `0.285–0.430 s` 右手食指护圈纪律回扣；彻底消除斜握把/穿孔前握把（HRX-8M）`-153°` 腕部拧折（实测全 4 姿态族 `bone_len_err = 0.00002%`，`twL ∈ [-34.7°, +0.23°]`，`maxStep ≤ 3.91°`，末帧接缝 `0.00017 cm / 0.0000°`）。
+  3. **音画与 1P 镜头同步**：`Lift`（`0.000 s` 触发，峰 `+0.045 s` 对齐破屏）、`Catch`（`0.305 s` 触发，峰 `+0.040 s` 精准锁定 `0.345 s` 拍锁）与 `EquipRSH12ForegripDraw` 1P 镜头同步对齐至 `0.500 s / 0.345 s`，自动按源时钟联动快速抽拔握把（`2.0×`）与雷电迅捷加速。
+- **修改的 C++ 与正式资产**：
+  - C++（3 文件）：`Source/FPSGAME/Weapons/RSH12WeaponAssets.h`（`ForegripDrawDuration = 90/180`、`ForegripDrawCatchContact = 0.345f`、`ForegripDrawCatchCue = 0.305f`）、`Source/FPSGAME/Weapons/RevolverBasiliskFit.h`（新增 `IKLeft("ik_hand_l")` 并重构 `ETake::ForegripDraw` 相对映射）、`Source/FPSGAME/Weapons/WeaponActionCameraComponent.cpp`（同步 `EquipRSH12ForegripDraw` 至 `0.500 s / 0.345 s` + 11 Hz 重铁回稳）。
+  - UE 5.8 资产：原位覆盖 `/Game/Weapons/RSH12/ForegripDraw20261222/Animations/A_RSH12_foregrip_draw`（`180 Hz`，`0.5000 s`，`90` frames / `91` keys，`BC_M4Viewmodel`，`enable_root_motion=false`，含 3 条 `DW715_Index_*` 曲线，`WPN_Loader` 缩放 `0.0001`）；`Lift/Catch` 音效路径与 `AlwaysCook` 零变动；裸枪 RSh-12、DW715、双持左轮零改动。
+- **R2 脚本、制作母本、审片与回滚**：
+  - D 盘脚本：`Tools/RSH12ForegripDraw_20261222/{author_reverse_holster_r2.py,export_and_audit_r2.py,compose_sheets_r2.py,import_r2_ue5.py,verify_r2_ue5.py}`
+  - D 盘核验回执：`Work/RSH12ForegripDraw_20261222/R2/{author_metrics.json,foregrip_audit_r2.json,ue_import_receipt.json,verify_ue_r2.json}`
+  - F 盘母本 / FBX / 回执：`F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/RSH12ForegripDraw_20261222/R2/{RSH12_ForegripDraw_R2.blend,FBX/Animations/A_RSH12_foregrip_draw.fbx,Timeline.json,ue_import_receipt.json,verify_ue_r2.json}`
+  - F 盘审片图：`F:/FPSGAMEData/ArtReviews/Weapons/RSH12ForegripDraw_20261222/R2/{RSH12_ForegripDraw_R2_1P_Sequence.png,RSH12_ForegripDraw_R2_All4Grips_Audit.png}`
+  - **R1 一键回滚备份**：`F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/RSH12ForegripDraw_20261222/Backup_R1/A_RSH12_foregrip_draw.uasset`（`559,595 B`），回滚时覆盖回 `Content/Weapons/RSH12/ForegripDraw20261222/Animations/` 并还原上述 3 个 C++ 文件。
+- **编译与冷启核验**：
+  - `FPSGAMEEditor Win64 Development` 编链通过（`BUILD_EXIT=0 / OUR_STALE=0`，`UnrealEditor-FPSGAME.dll` `2026-12-24 14:43:06`，`93,252,608 B`）。
+  - UE 5.8 `-NullRHI` 独立冷启双轨（Raw + Compressed `BC_M4Viewmodel`）回读全通（`VERIFY_EXIT=0`，`ok=true`，`errors=[]`，`duration_s=0.5`，`num_frames=90 / sampled_keys=91`，`wp_end_seam=0.00001 cm / 0.00002°`，`comp_end_seam=0.00001 cm / 0.00002°`，`mid_hand_l_ik_sep=27.254 cm`，`end_hand_l_ik_diff=0.0 cm`，3 条 `DW715_Index_*` 与 `Lift/Catch` `FORCE_INLINE` 全通）；`runtime_tested=false`，NAS 待备份。
+- **2026-12-25 实机切枪瞬出排查与修复**：
+  - **根因**：① PIE 切枪帧同步初始化视模/服装/ADS 校准实测耗时 `175–263 ms`（冷切最高 `1,016 ms`），而 `UpdateWeaponState` 仅保护换弹/星陨换核，未保护 `Equipping` 且首帧跳过（`PrevStateElapsed == 0`），导致切枪后第 1 帧直接跳过整段 `0.25–0.35 s` 抬枪（快拔握把 `2.0×` 下甚至第 1 帧直接 `FinishWeaponAction() -> Idle`、`raising_frames = 0`）；② `SetGunsmithHandstop` 未预载 `DA_RSH12_{vertical,angled,canted,prism}`，致 `StartEquipCharge -> UpdateActionPose(0.f)` 第 0 帧 `GripProfile = nullptr` 跳过 `FRevolverBasiliskFit`；③ `WeaponOwnershipPreloadSubsystem` 未预载 RSh-12 前握把网格与姿态配置，且初始化阶段对手枪做了无效 `DA_drum` 磁盘探测。
+  - **修复与核验**：已在 `FPSGAMECharacter.{h,WeaponState,ActionPose,Initialization}.cpp`、`M4HandstopVisual.cpp`、`WeaponOwnershipPreloadSubsystem.cpp`、`PistolDualWieldComponent.cpp` 与 `WeaponEquipCameraAuditCommandlet.cpp` 修复并编链通过（`BUILD_EXIT=0 / OUR_STALE=0`，`UnrealEditor-FPSGAME.dll` `2026-12-25 07:44:33`，`93,499,904 B`）；`-run=WeaponEquipCameraAudit -RSH12EquipAudit` 全 10 组用例（含 180 ms / 260 ms 切枪卡顿帧、快拔/非快拔、全 5 款前握把与裸枪）`failures=0` 全通，既有 51/51 装备镜头回归用例 `0` 失败；`runtime_tested=false`。
+
+---
+
+## R1 原始基线归档（2026-12-22）
+
+### 1. 功能定位与作用域
 - **严格作用域**：仅对**单持 RSh-12（`ue_rsh12`、`!HasOffhandPistol()`）且装配任意前握把（5 款配件 / 4 套姿态族）**生效：
   - `angled_foregrip`（HRX-8M 穿孔前握把 → `DA_RSH12_angled`）
   - `vertical_foregrip`（VGR-90S 垂直握把 → `DA_RSH12_vertical`）

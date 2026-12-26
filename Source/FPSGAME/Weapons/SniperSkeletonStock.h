@@ -65,9 +65,9 @@ inline FName M24CarbonMeleeSlot(bool Extended)
 inline const FVector M24PresentationHand(.037195854,.080805898,.026502814);
 inline FName M24GripFamily(FName MeshName,bool Extended)
 {
-    if(MeshName==TEXT("SM_M24_PistolGrip_balanced"))return Extended?TEXT("skeleton_mag10_balanced"):TEXT("skeleton_base_balanced");
-    if(MeshName==TEXT("SM_M24_PistolGrip_phantom"))return Extended?TEXT("skeleton_mag10_phantom"):TEXT("skeleton_base_phantom");
-    if(MeshName==TEXT("SM_M24_PistolGrip_stable"))return Extended?TEXT("skeleton_mag10_stable"):TEXT("skeleton_base_stable");
+    if(MeshName==TEXT("SM_M24_PistolGrip_balanced")||MeshName==TEXT("SM_UGR2_Balanced"))return Extended?TEXT("skeleton_mag10_balanced"):TEXT("skeleton_base_balanced");
+    if(MeshName==TEXT("SM_M24_PistolGrip_phantom")||MeshName==TEXT("SM_UGR2_PhantomSL")||MeshName==TEXT("SM_SRGI1_PhantomSL"))return Extended?TEXT("skeleton_mag10_phantom"):TEXT("skeleton_base_phantom");
+    if(MeshName==TEXT("SM_M24_PistolGrip_stable")||MeshName==TEXT("SM_UGR2_StableAntiSlip"))return Extended?TEXT("skeleton_mag10_stable"):TEXT("skeleton_base_stable");
     return Extended?TEXT("skeleton_mag10"):TEXT("skeleton_base");
 }
 inline FName M24GripFamily(const UStaticMeshComponent* Part,bool Extended)
@@ -77,6 +77,10 @@ inline FName M24GripFamilyForVariant(const FString& Variant,bool Extended)
 inline FString M24GripVariant(const UStaticMeshComponent* Part)
 {
     if(!Part||!Part->IsVisible())return FString();
+    const FName MeshName=Part->GetStaticMesh()?Part->GetStaticMesh()->GetFName():NAME_None;
+    if(MeshName==TEXT("SM_UGR2_PhantomSL")||MeshName==TEXT("SM_SRGI1_PhantomSL"))return TEXT("phantom_reargrip");
+    if(MeshName==TEXT("SM_UGR2_StableAntiSlip"))return TEXT("stable_antislip_reargrip");
+    if(MeshName==TEXT("SM_UGR2_Balanced"))return TEXT("balanced_reargrip");
     const FString Mesh=Part->GetStaticMesh()?Part->GetStaticMesh()->GetPathName():FString();
     auto* Surface=Part->GetMaterial(0);
     if(auto* Dynamic=Cast<UMaterialInstanceDynamic>(Surface))Surface=Dynamic->Parent;

@@ -1,0 +1,117 @@
+{
+  "batch": "M24AegisUGR2Closeout_20261226",
+  "timestamp": "2026-12-26T13:32:08",
+  "same_drive_archive_only": true,
+  "space_released_bytes": 0,
+  "total_files_archived": 1136,
+  "total_bytes_archived": 1507618436,
+  "total_mib_archived": 1437.78,
+  "skipped_count": 0,
+  "by_drive": {
+    "D": {
+      "trash_root": "D:/FPS3D/FPSGAME/trash/M24AegisUGR2Closeout_20261226",
+      "files": 414,
+      "bytes": 88512125,
+      "mib": 84.41
+    },
+    "F": {
+      "trash_root": "F:/FPSGAMEData/trash/M24AegisUGR2Closeout_20261226",
+      "files": 722,
+      "bytes": 1419106311,
+      "mib": 1353.37
+    }
+  },
+  "by_reason": {
+    "superseded_concept_script": {
+      "files": 19,
+      "bytes": 581292,
+      "mib": 0.55
+    },
+    "oneoff_diag_script": {
+      "files": 40,
+      "bytes": 175875,
+      "mib": 0.17
+    },
+    "oneoff_qa_script": {
+      "files": 23,
+      "bytes": 252240,
+      "mib": 0.24
+    },
+    "python_bytecode_cache": {
+      "files": 15,
+      "bytes": 740607,
+      "mib": 0.71
+    },
+    "retired_prototype_toolchain": {
+      "files": 30,
+      "bytes": 484937,
+      "mib": 0.46
+    },
+    "superseded_stage_script": {
+      "files": 5,
+      "bytes": 86782,
+      "mib": 0.08
+    },
+    "superseded_skill_draft": {
+      "files": 1,
+      "bytes": 4858,
+      "mib": 0.0
+    },
+    "work_intermediate_and_qa": {
+      "files": 224,
+      "bytes": 67102633,
+      "mib": 63.99
+    },
+    "superseded_stage_output": {
+      "files": 5,
+      "bytes": 60176,
+      "mib": 0.06
+    },
+    "oneoff_diag_output": {
+      "files": 6,
+      "bytes": 150136,
+      "mib": 0.14
+    },
+    "duplicate_of_f_drive_source": {
+      "files": 6,
+      "bytes": 5417621,
+      "mib": 5.17
+    },
+    "review_qa_screenshots_and_gifs": {
+      "files": 511,
+      "bytes": 519249330,
+      "mib": 495.19
+    },
+    "retired_prototype_reviews": {
+      "files": 94,
+      "bytes": 107464271,
+      "mib": 102.49
+    },
+    "superseded_concept_stage": {
+      "files": 20,
+      "bytes": 411799383,
+      "mib": 392.72
+    },
+    "retired_prototype_source": {
+      "files": 22,
+      "bytes": 101723382,
+      "mib": 97.01
+    },
+    "superseded_pilot_backup": {
+      "files": 4,
+      "bytes": 76306623,
+      "mib": 72.77
+    },
+    "superseded_stage_textures": {
+      "files": 75,
+      "bytes": 204207869,
+      "mib": 194.75
+    },
+    "oneoff_run_log": {
+      "files": 36,
+      "bytes": 11810421,
+      "mib": 11.26
+    }
+  },
+  "full_manifest_local": "F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/RearGripUnifiedStandard_20261225/retired.json"
+}

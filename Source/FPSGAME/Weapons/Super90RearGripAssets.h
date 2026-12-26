@@ -7,13 +7,14 @@ class UStaticMeshComponent;
 
 namespace Super90RearGripAssets
 {
-inline bool Supports(const FString& Variant)
+// Super90 retired independent rear grip replacements (aligned with M870 factory integral grip/stock neck).
+inline bool Supports(const FString&)
 {
-    return Variant==TEXT("phantom_reargrip")||Variant==TEXT("stable_antislip_reargrip")||Variant==TEXT("balanced_reargrip");
+    return false;
 }
-inline FString MeshPath(const FString& Variant)
+inline FString MeshPath(const FString&)
 {
-    return Supports(Variant)?TEXT("/Game/Weapons/Super90/RearGrips20261012/Meshes/SM_Super90_")+Variant:FString();
+    return FString();
 }
 UStaticMeshComponent* Configure(AActor* Owner,USkeletalMeshComponent* Host,
     UStaticMeshComponent* Existing,const FString& Variant,bool Enabled);

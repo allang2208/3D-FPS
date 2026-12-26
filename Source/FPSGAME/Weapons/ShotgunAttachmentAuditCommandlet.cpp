@@ -134,6 +134,13 @@ int32 UShotgunAttachmentAuditCommandlet::Main(const FString& Params)
             G->CalculateItem(KitRestore->Profile.Items[0],G->Installed(KitRestore->Profile.Items[0])).Capacity==10,TEXT("M870 trigger and tube survive profile serialization"));
         Model->Current=Base;Pawn->ApplyColdSteelProfile(Model);
     }
+    else
+    {
+        Check(!G->ModifiableWeapon(Item.Definition)->Allowed.Contains(TEXT("reargrip")),TEXT("retired Super90 reargrip is not exposed"));
+        FGunsmithParts LegacyParts;LegacyParts.Add(TEXT("reargrip"),TEXT("phantom_reargrip"));
+        const FGunsmithParts Normalized=G->Normalize(Item.Definition,LegacyParts);
+        Check(!Normalized.Contains(TEXT("reargrip")),TEXT("retired Super90 reargrip strips cleanly on legacy normalize"));
+    }
     Check(ColdSteelModification::Tier(Item.Definition,TEXT("muzzle"),ShotgunDuckbillAssets::Part)==EGunsmithModificationTier::Special,TEXT("duckbill special modification tier"));
     for(const TCHAR* Muzzle:M870?TArray<const TCHAR*>{TEXT("false")}:TArray<const TCHAR*>{TEXT("false"),ShotgunChokeAssets::Part,ShotgunBirdcageAssets::Part,ShotgunSuppressorAssets::Part,ShotgunDuckbillAssets::Part})
         for(bool Tube:{false,true})

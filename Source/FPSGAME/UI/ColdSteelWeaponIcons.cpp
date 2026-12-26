@@ -27,6 +27,7 @@
 #include "../Weapons/A762Amethyst.h"
 #include "../Weapons/M4FrostArcane.h"
 #include "../Weapons/M4EnergyAccelerator.h"
+#include "../Weapons/RearGripStandardSRGI1.h"
 #include "../Weapons/HK416SilentHunter.h"
 #include "../Weapons/QBZ191Obsidian.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
@@ -566,6 +567,7 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
                 if(Mesh->GetSkeletalMeshAsset()!=PrevMesh)
                 {
                     Rig->OpticVariant.Reset();Rig->MuzzleVariant.Reset();
+                    RearGripStandardSRGI1::ClearAdapter(Mesh);
                     M4EnergyAccelerator::ConfigureRearGripExtension(Rig,Mesh,Rig->RearGripAttachment,FString(),false);
                     Rig->InitializeFoldingSights();
                     if(!Rig->SampleRSH12Presentation(Rig->IdleAnimation)){Mesh->PlayAnimation(Rig->IdleAnimation,false);Mesh->SetPosition(0.f,false);}

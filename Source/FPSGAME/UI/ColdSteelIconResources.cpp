@@ -87,6 +87,7 @@
 #include "../Weapons/Super90OpticAssets.h"
 #include "../Weapons/Super90ForegripAssets.h"
 #include "../Weapons/Super90RearGripAssets.h"
+#include "../Weapons/RearGripStandardSRGI1.h"
 #include "../Weapons/Super90StockAssets.h"
 #include "../Weapons/M870FurnitureAssets.h"
 #include "../Weapons/ShotgunChokeAssets.h"
@@ -329,7 +330,7 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                     Add(QBZ191Argent::Path(TEXT("Rear")));Add(QBZ191Argent::Path(TEXT("Front")));
                     continue;
                 }
-                if(QBZ191Argent::IsPiece(Part.Key,Key))
+                if(Part.Key!=TEXT("reargrip")&&QBZ191Argent::IsPiece(Part.Key,Key))
                 {
                     Add(QBZ191Argent::PartPath(Key,Parts.FindRef(TEXT("body"))==QBZ191Argent::Id),true);
                     continue;
@@ -340,7 +341,7 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                     Add(QBZ191Obsidian::Path(TEXT("Rear")));Add(QBZ191Obsidian::Path(TEXT("Front")));
                     Add(QBZ191Obsidian::Path(TEXT("WideTrim")));continue;
                 }
-                if(QBZ191Obsidian::IsPiece(Part.Key,Key))
+                if(Part.Key!=TEXT("reargrip")&&QBZ191Obsidian::IsPiece(Part.Key,Key))
                 {
                     Add(QBZ191Obsidian::PartPath(Key,Parts.FindRef(TEXT("body"))==QBZ191Obsidian::Id),true);
                     continue;
@@ -378,8 +379,8 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                 Add(M4EnergyAccelerator::DischargeFireSoundPath,false);
                 Add(M4EnergyAccelerator::DischargeFire3DSoundPath,false);
                 const FString RearGrip=Parts.FindRef(TEXT("reargrip"));
-                if(RearGrip==TEXT("balanced_reargrip"))
-                    Add(M4EnergyAccelerator::BalancedRearGripMeshPath,true);
+                if(const TCHAR* Gp=RearGripStandardSRGI1::UniversalGripMeshPathForDefinition(D,RearGrip))
+                    Add(Gp,true);
                 else if(const TCHAR* ExtPath=M4EnergyAccelerator::ResolveRearGripExtensionPath(RearGrip))
                     Add(ExtPath,true);
                 const FString EnergyMag=Parts.FindRef(TEXT("magazine"));
@@ -497,7 +498,12 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                 }
                 else if(M249Attachments::Supports(Part.Key,Key))
                 {
-                    Add(M249Attachments::MeshPath(Key),true);
+                    if(Part.Key==TEXT("reargrip"))
+                    {
+                        if(const TCHAR* Gp=RearGripStandardSRGI1::UniversalGripMeshPathForDefinition(D,Key))Add(Gp,true);
+                        else Add(M249Attachments::MeshPath(Key),true);
+                    }
+                    else Add(M249Attachments::MeshPath(Key),true);
                     if(Part.Key==TEXT("underbarrel"))Add(M249Attachments::ProfilePath(FName(*M249Attachments::ForegripFamily(Key))),true);
                 }
                 continue;
@@ -507,12 +513,14 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                 Add(SniperSkeletonStock::MeshPath(D,Parts.FindRef(TEXT("body"))==M24Attachments::AdvancedAction,Key),true);
                 if(D==TEXT("ue_m24"))
                 {
-                    Add(SniperSkeletonStock::M24GripMeshPath(Parts.FindRef(TEXT("reargrip"))),true);
-                    Add(SniperSkeletonStock::M24ProfilePath(SniperSkeletonStock::M24GripFamilyForVariant(Parts.FindRef(TEXT("reargrip")),false)),true);
-                    Add(SniperSkeletonStock::M24ProfilePath(SniperSkeletonStock::M24GripFamilyForVariant(Parts.FindRef(TEXT("reargrip")),true)),true);
+                    const FString RG=Parts.FindRef(TEXT("body"))==M24Attachments::AdvancedAction?Parts.FindRef(TEXT("reargrip")):FString();
+                    if(const TCHAR* Gp=RearGripStandardSRGI1::UniversalGripMeshPathForDefinition(D,RG))Add(Gp,true);
+                    else Add(SniperSkeletonStock::M24GripMeshPath(RG),true);
+                    Add(SniperSkeletonStock::M24ProfilePath(SniperSkeletonStock::M24GripFamilyForVariant(RG,false)),true);
+                    Add(SniperSkeletonStock::M24ProfilePath(SniperSkeletonStock::M24GripFamilyForVariant(RG,true)),true);
                     if (Key == SniperSkeletonStock::M24CarbonId)
                         for (const bool Extended : {false, true})
-                            Add(SniperSkeletonStock::M24CarbonMeleePath(SniperSkeletonStock::M24GripFamilyForVariant(Parts.FindRef(TEXT("reargrip")),Extended)),true);
+                            Add(SniperSkeletonStock::M24CarbonMeleePath(SniperSkeletonStock::M24GripFamilyForVariant(RG,Extended)),true);
                     if(Parts.FindRef(TEXT("body"))==M24Attachments::AdvancedAction)Add(SniperSkeletonStock::M24FrontMeshPath(),true);
                 }
                 continue;
@@ -565,6 +573,11 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                 }
                 else if(Part.Key==TEXT("magazine")&&Key==Saiga12KMagazineAssets::Part)Add(Saiga12KMagazineAssets::MeshPath,true);
                 else if(Part.Key==TEXT("magazine")&&Key==Saiga12KMagazineAssets::DrumPart)Add(Saiga12KMagazineAssets::DrumMeshPath,true);
+                else if(Part.Key==TEXT("reargrip"))
+                {
+                    if(const TCHAR* Gp=RearGripStandardSRGI1::UniversalGripMeshPathForDefinition(D,Key))Add(Gp,true);
+                    else Add(Saiga12KAttachments::MeshPath(Key),true);
+                }
                 else if(Part.Key!=TEXT("magazine"))Add(Saiga12KAttachments::MeshPath(Key),true);
                 if(Part.Key==TEXT("optic")&&Saiga12KAttachments::SupportsOptic(Key))
                 {
@@ -677,7 +690,7 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                 Add(PitViper2011SICompensator::MeshPath,true);
                 continue;
             }
-            if(AR416Furniture::IsPart(Key)&&AR416Furniture::Supports(D))
+            if(Part.Key!=TEXT("reargrip")&&AR416Furniture::IsPart(Key)&&AR416Furniture::Supports(D))
             {
                 Add(AR416Furniture::MeshPath(D,Key),true);
                 continue;
@@ -717,9 +730,14 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                 if(!GripFamily.IsEmpty())Add(Super90ForegripAssets::MeshPath(GripFamily),true);
                 continue;
             }
+            if(Part.Key==TEXT("reargrip")&&RearGripStandardSRGI1::IsStandardizedForDefinition(D,Key))
+            {
+                if(const TCHAR* Gp=RearGripStandardSRGI1::UniversalGripMeshPathForDefinition(D,Key))Add(Gp,true);
+                if(const TCHAR* Ap=RearGripStandardSRGI1::AdapterMeshPathForDefinition(D,Parts.FindRef(TEXT("body"))))Add(Ap,true);
+                continue;
+            }
             if(D==TEXT("ue_super90")&&Part.Key==TEXT("reargrip"))
             {
-                if(Super90RearGripAssets::Supports(Key))Add(Super90RearGripAssets::MeshPath(Key),true);
                 continue;
             }
             if (D == RSH12WeaponAssets::Definition && Part.Key == TEXT("optic") && RSH12OpticAssets::Supports(Key))

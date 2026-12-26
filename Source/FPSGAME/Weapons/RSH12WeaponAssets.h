@@ -30,11 +30,11 @@ namespace RSH12WeaponAssets
         return DanWesson715WeaponAssets::AnimationPath(Clip);
     }
 
-    // Dedicated single-wield RSh-12 foregrip low-ready COD draw (180 Hz + 48 kHz Lift/Catch Foley).
+    // Dedicated single-wield RSh-12 foregrip reversed-holster draw (180 Hz, 0.500 s + 48 kHz Lift/Catch Foley).
     // Adapts dynamically to all 5 installed RSh-12 foregrips via FRevolverBasiliskFit::ETake::ForegripDraw.
-    inline constexpr float ForegripDrawDuration = 120.f / 180.f;
-    inline constexpr float ForegripDrawCatchContact = 0.215f;
-    inline constexpr float ForegripDrawCatchCue = 0.175f;
+    inline constexpr float ForegripDrawDuration = 90.f / 180.f;
+    inline constexpr float ForegripDrawCatchContact = 0.345f;
+    inline constexpr float ForegripDrawCatchCue = 0.305f;
     inline FString ForegripDrawAnimationPath()
     {
         return TEXT("/Game/Weapons/RSH12/ForegripDraw20261222/Animations/A_RSH12_foregrip_draw");

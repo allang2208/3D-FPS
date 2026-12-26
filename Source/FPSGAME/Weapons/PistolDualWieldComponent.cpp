@@ -399,6 +399,19 @@ void UPistolDualWieldComponent::Advance(float Delta)
         else if(H.Action)
         {
             const float Previous=H.ActionTime/FMath::Max(.001f,H.Action->GetPlayLength())*H.SourceLength;
+            // Absorb swap-frame CPU hitch on the first advancing frame of a local dual/lone-left pistol equip
+            // so fast quickdraw draws never teleport straight to idle.
+            const bool bEquipClip = (H.Action == H.Clips.FindRef(TEXT("equip"))
+                || H.Action == H.Clips.FindRef(TEXT("equip_empty")));
+            if (Player && Player->IsLocallyControlled() && bEquipClip && H.ActionTime <= UE_SMALL_NUMBER)
+            {
+                const double NowSec = GetWorld()->GetTimeSeconds();
+                const double RawFirst = NowSec - H.ActionStarted;
+                if (RawFirst > 0.035)
+                {
+                    H.ActionStarted += (RawFirst - (1.0 / 60.0));
+                }
+            }
             H.ActionTime=SampleActionTime(Side);
             if(H.Reloading)AdvanceReload(Side,Previous);
             if(H.Action && H.ActionTime>=H.Action->GetPlayLength())

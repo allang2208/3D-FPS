@@ -17,6 +17,7 @@
 #include "WeaponGripProfileNode.h"
 #include "WeaponArmIdleHandoffNode.h"
 #include "M24BipodBoltStabilizeNode.h"
+#include "M24ModStockRightHandNode.h"
 #include "Super90SupportArmNode.h"
 #include "ASH12EclipseHandFit.h"
 #include "ASH12RoseLineHandFit.h"
@@ -299,6 +300,7 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
     FSuper90SupportArmNode Super90SupportArm;
     FEclipseHandFitNode EclipseHands;
     FRoseLineHandFitNode RoseLineHands;
+    FM24ModStockRightHandNode M24ModStockRightHand;
     FLoneLeftHandMirrorNode LoneLeftHandMirror;
     // GripLayer56: one layer per channel, before the channels are blended.
     FGripPoseLayerNode IdleGrip, SprintGrip, AimGrip, AdsTransGrip, ActionGrip;
@@ -339,14 +341,15 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
         Super90SupportArm.Source.SetLinkNode(&RifleFireSelector);
         EclipseHands.Source.SetLinkNode(&Super90SupportArm);
         RoseLineHands.Source.SetLinkNode(&EclipseHands);
-        LoneLeftHandMirror.Source.SetLinkNode(&RoseLineHands);
+        M24ModStockRightHand.Source.SetLinkNode(&RoseLineHands);
+        LoneLeftHandMirror.Source.SetLinkNode(&M24ModStockRightHand);
     }
 
     virtual FAnimNode_Base* GetCustomRootNode() override { return &LoneLeftHandMirror; }
     virtual void GetCustomNodes(TArray<FAnimNode_Base*>& Nodes) override
     {
         Nodes.Append({&Idle, &Sprint, &SprintLoop, &SprintMotionBlend, &SprintBlend, &Aim, &AdsTrans, &AdsTransGrip, &AdsTransBlend, &Action, &AimBlend, &ActionBlend, &M24BipodBoltStabilize, &CartridgePose, &DualAimReference, &DualAimReferenceProfile, &DualAim, &SteelGauntletPose, &RifleFireSelector, &Super90SupportArm, &LoneLeftHandMirror,
-            &EclipseHands, &RoseLineHands, &ArmIdleHandoff, &IdleGrip, &SprintGrip, &AimGrip, &ActionGrip,
+            &EclipseHands, &RoseLineHands, &M24ModStockRightHand, &ArmIdleHandoff, &IdleGrip, &SprintGrip, &AimGrip, &ActionGrip,
             &IdleProfile, &AimProfile, &ActionProfile, &SprintProfile, &SprintLoopProfile});
     }
     virtual void PreUpdate(UAnimInstance* Instance, float DeltaSeconds) override
@@ -459,6 +462,7 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
         if(Data->ActionGripProfile)ActionProfile.Profile=Data->ActionGripProfile;
         Profile(SprintProfile,Data->SprintClip?Data->SprintClip:Data->IdleClip,Data->SprintTime);
         Profile(SprintLoopProfile,Data->SprintLoopClip?Data->SprintLoopClip:Data->IdleClip,Data->SprintLoopTime);
+        M24ModStockRightHand.bEnabled = Data->bM24ModularStock;
         SteelGauntletPose.Configure(*Data);
         Super90SupportArm.Configure(*GetSkelMeshComponent());
         EclipseHands.Configure(*GetSkelMeshComponent());
@@ -468,3 +472,18 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
 
 FAnimInstanceProxy* UFPSGunplayAnimInstance::CreateAnimInstanceProxy() { return new FFPSGunplayAnimProxy(this); }
 void UFPSGunplayAnimInstance::DestroyAnimInstanceProxy(FAnimInstanceProxy* Proxy) { delete Proxy; }
+void UFPSGunplayAnimInstance::ConfigurePreviewPose(UAnimSequence* InIdle, UAnimSequence* InAction, float InActionTime, float InActionAlpha, bool bInM24ModularStock)
+{
+    IdleClip = InIdle;
+    ActionClip = InAction;
+    ActionTime = InActionTime;
+    ActionAlpha = InActionAlpha;
+    bM24ModularStock = bInM24ModularStock;
+    if (USkeletalMeshComponent* Sk = GetSkelMeshComponent())
+    {
+        Sk->TickAnimation(0.016f, false);
+        Sk->RefreshBoneTransforms();
+        Sk->FinalizeBoneTransform();
+        Sk->UpdateChildTransforms();
+    }
+}

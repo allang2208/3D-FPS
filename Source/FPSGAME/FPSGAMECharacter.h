@@ -1225,4 +1225,7 @@ private:
     TArray<TWeakObjectPtr<AActor>> DroppedMagazines;
     bool bMagazineDroppedThisReload = false;
     void UpdateUniversalMagazineDrop();
+    // Client-local equip swap-frame & mid-draw hitch guard (never affects dedicated server authority).
+    bool bEquipFirstFramePending = false;
+    float EquipHitchCreditSeconds = 0.f;
 };

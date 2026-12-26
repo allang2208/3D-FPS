@@ -17,6 +17,7 @@
 #include "AKMSovietCalibration.h"
 #include "AKMBodyExterior.h"
 #include "M4EnergyAccelerator.h"
+#include "RearGripStandardSRGI1.h"
 #include "DanWesson715FittedParts.h"
 #include "PistolGripSurface.h"
 #include "RSH12HeavyGrip.h"
@@ -44,24 +45,33 @@ UWeaponGripProfile* AFPSGAMECharacter::M24MeleeHandProfile(UWeaponGripProfile* S
 
 void AFPSGAMECharacter::SetGunsmithRearGrip(const FString& Variant, const FGunsmithWeapon* Weapon, const FString& GripBody)
 {
+    RearGripStandardSRGI1::ClearAdapter(AKMViewmodel);
     if (!M4EnergyAccelerator::InstalledOn(AKMViewmodel))
         M4EnergyAccelerator::ConfigureRearGripExtension(this, AKMViewmodel, RearGripAttachment, Variant, false);
     if(M249WeaponAssets::Matches(AKMViewmodel))
     {
-        RearGripAttachment=M249Attachments::Configure(this,AKMViewmodel,RearGripAttachment,Variant,bInventoryWeaponReady&&M249Attachments::IsRearGrip(Variant));
-        M249Attachments::FactorySection(AKMViewmodel,TEXT("M249_Factory_RearGrip"),!RearGripAttachment);
+        const bool bUseM249Grip=bInventoryWeaponReady&&M249Attachments::IsRearGrip(Variant);
+        if(bUseM249Grip&&RearGripStandardSRGI1::IsStandardizedForHost(AKMViewmodel,StockAttachment,Variant))
+            RearGripAttachment=RearGripStandardSRGI1::Configure(this,AKMViewmodel,StockAttachment,RearGripAttachment,Variant,true);
+        else
+            RearGripAttachment=M249Attachments::Configure(this,AKMViewmodel,RearGripAttachment,Variant,bUseM249Grip);
+        M249Attachments::FactorySection(AKMViewmodel,TEXT("M249_Factory_RearGrip"),!(RearGripAttachment&&RearGripAttachment->IsVisible()));
         return;
     }
     if(IsM24Weapon())
     {
         // The body is assembled first for equipped, preview and pickup rigs.
-        // A direct skeleton stock still needs its default grip when locked.
+        // Only M24 Advanced Action (`PrismHandstop`) unlocks aftermarket rear grips.
+        // A direct skeleton/carbon stock still needs its default grip when locked.
         const FString GripVariant=PrismHandstop?Variant:FString();
         for (const bool Extended : {false, true})
             WeaponGripProfiles.Remove(SniperSkeletonStock::M24CarbonMeleeSlot(Extended));
         if(bInventoryWeaponReady&&SniperSkeletonStock::UsesM24DirectStock(StockAttachment))
         {
-            RearGripAttachment=SniperSkeletonStock::ConfigureM24Grip(this,AKMViewmodel,RearGripAttachment,GripVariant);
+            if(RearGripStandardSRGI1::IsStandardizedForHost(AKMViewmodel,StockAttachment,GripVariant))
+                RearGripAttachment=RearGripStandardSRGI1::Configure(this,AKMViewmodel,StockAttachment,RearGripAttachment,GripVariant,true);
+            else
+                RearGripAttachment=SniperSkeletonStock::ConfigureM24Grip(this,AKMViewmodel,RearGripAttachment,GripVariant);
             TMap<TObjectPtr<UAnimSequence>,TObjectPtr<UAnimSequence>> Unused;
             for(const bool Extended:{false,true})
             {
@@ -85,7 +95,11 @@ void AFPSGAMECharacter::SetGunsmithRearGrip(const FString& Variant, const FGunsm
     }
     if(IsSaiga12KWeapon())
     {
-        RearGripAttachment=Saiga12KAttachments::Configure(this,AKMViewmodel,RearGripAttachment,Variant,bInventoryWeaponReady&&Saiga12KAttachments::SupportsRearGrip(Variant));
+        const bool bUseSaigaGrip=bInventoryWeaponReady&&Saiga12KAttachments::SupportsRearGrip(Variant);
+        if(bUseSaigaGrip&&RearGripStandardSRGI1::IsStandardizedForHost(AKMViewmodel,StockAttachment,Variant))
+            RearGripAttachment=RearGripStandardSRGI1::Configure(this,AKMViewmodel,StockAttachment,RearGripAttachment,Variant,true);
+        else
+            RearGripAttachment=Saiga12KAttachments::Configure(this,AKMViewmodel,RearGripAttachment,Variant,bUseSaigaGrip);
         Saiga12KAttachments::FactorySection(AKMViewmodel,TEXT("Saiga12K_RearGrip"),!(RearGripAttachment&&RearGripAttachment->IsVisible()));
         return;
     }
@@ -105,7 +119,10 @@ void AFPSGAMECharacter::SetGunsmithRearGrip(const FString& Variant, const FGunsm
     if (IsHK416Weapon())
     {
         const bool Enabled=bInventoryWeaponReady&&(Variant==HK416WeaponAssets::RearGripPart||Variant==TEXT("phantom_reargrip")||Variant==TEXT("stable_antislip_reargrip")||Variant==TEXT("balanced_reargrip"));
-        RearGripAttachment=HK416Attachments::Configure(this,AKMViewmodel,RearGripAttachment,Variant,Enabled);
+        if(Enabled&&RearGripStandardSRGI1::IsStandardizedForHost(AKMViewmodel,StockAttachment,Variant))
+            RearGripAttachment=RearGripStandardSRGI1::Configure(this,AKMViewmodel,StockAttachment,RearGripAttachment,Variant,true);
+        else
+            RearGripAttachment=HK416Attachments::Configure(this,AKMViewmodel,RearGripAttachment,Variant,Enabled);
         HK416Attachments::FactorySections(AKMViewmodel,TEXT("FactoryRearGrip"),!(Enabled&&RearGripAttachment&&RearGripAttachment->IsVisible()));
         return;
     }
@@ -143,36 +160,45 @@ void AFPSGAMECharacter::SetGunsmithRearGrip(const FString& Variant, const FGunsm
     for(const auto& Material:Asset->GetMaterials())HasFactory|=IsFactoryRearGrip(Material.MaterialSlotName);
     if(Enabled&&HasFactory)
     {
-        const TCHAR* Family=bUseQBZ191?TEXT("QBZ191"):AKMSoviet::Matches(Rifle)?TEXT("AKM"):TEXT("M4");
-        const FString Path=Argent?QBZ191Argent::PartPath(Variant,false):Obsidian?QBZ191Obsidian::PartPath(Variant,false):Grip416?AR416Furniture::MeshPath(ActiveInventoryWeaponDefinition,Variant):LMG201WeaponAssets::Matches(Rifle)?LMG201Attachments::MeshPath(Variant):PKMLowpolyWeaponAssets::Matches(Rifle)?PKMAttachments::MeshPath(Variant):A762WeaponAssets::Matches(Rifle)?A762Attachments::MeshPath(Variant):bUseM16?M16Attachments::MeshPath(Variant):StableGrip
-            ?FString::Printf(TEXT("/Game/Weapons/StableRearGripV2_20261214/%s/SM_%s_StableAntiSlipRearGrip.SM_%s_StableAntiSlipRearGrip"),Family,Family,Family)
-            :BalancedGrip
-                ?(FCString::Strcmp(Family,TEXT("M4"))==0
-                    ?(M4EnergyAccelerator::InstalledOn(Rifle)
-                        ?FString(M4EnergyAccelerator::BalancedRearGripMeshPath)
-                        :FString(TEXT("/Game/Weapons/RearGripFinish20260913/M4/balanced/Seam20260914/SM_BalancedRearGrip.SM_BalancedRearGrip")))
-                    :FString::Printf(TEXT("/Game/Weapons/RearGripFinish20260913/%s/balanced/SM_BalancedRearGrip.SM_BalancedRearGrip"),Family))
-                :FString::Printf(TEXT("/Game/Weapons/RearGripFinish20260913/%s/phantom/SM_PhantomRearGrip.SM_PhantomRearGrip"),Family);
-        if(auto* GripMesh=LoadObject<UStaticMesh>(nullptr,*Path))
+        const FString EffectiveVariant = (StableGrip && Variant != TEXT("stable_antislip_reargrip")) ? FString(TEXT("stable_antislip_reargrip")) : Variant;
+        if(RearGripStandardSRGI1::IsStandardizedForHost(Rifle,StockAttachment,EffectiveVariant))
         {
-            if(!RearGripAttachment)
-            {
-                RearGripAttachment=NewObject<UStaticMeshComponent>(this,TEXT("PhantomRearGrip"));
-                RearGripAttachment->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-                RearGripAttachment->SetCastShadow(false);RearGripAttachment->bReceivesDecals=false;
-                RearGripAttachment->SetVisibleInRayTracing(false);RearGripAttachment->SetAffectDistanceFieldLighting(false);RearGripAttachment->SetAffectDynamicIndirectLighting(false);
-                RearGripAttachment->SetupAttachment(Rifle,TEXT("WPN_root"));RearGripAttachment->RegisterComponent();
-            }
-            if(RearGripAttachment->GetStaticMesh()!=GripMesh)RearGripAttachment->EmptyOverrideMaterials();
-            RearGripAttachment->SetStaticMesh(GripMesh);
-            RearGripAttachment->AttachToComponent(Rifle,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));
-            RearGripAttachment->SetFirstPersonPrimitiveType(Rifle->FirstPersonPrimitiveType);
-            RearGripAttachment->SetOnlyOwnerSee(Rifle->bOnlyOwnerSee);
-            RearGripAttachment->SetOwnerNoSee(Rifle->bOwnerNoSee);
-            // Each fitted FBX is authored in its rifle's root frame. Bone scale is 100x.
-            RearGripAttachment->SetRelativeTransform(FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f)));
+            RearGripAttachment=RearGripStandardSRGI1::Configure(this,Rifle,StockAttachment,RearGripAttachment,EffectiveVariant,true);
+            Enabled=RearGripAttachment&&RearGripAttachment->IsVisible()&&RearGripAttachment->GetStaticMesh()!=nullptr;
         }
-        else Enabled=false;
+        else
+        {
+            const TCHAR* Family=bUseQBZ191?TEXT("QBZ191"):AKMSoviet::Matches(Rifle)?TEXT("AKM"):TEXT("M4");
+            const FString Path=Argent?QBZ191Argent::PartPath(Variant,false):Obsidian?QBZ191Obsidian::PartPath(Variant,false):Grip416?AR416Furniture::MeshPath(ActiveInventoryWeaponDefinition,Variant):LMG201WeaponAssets::Matches(Rifle)?LMG201Attachments::MeshPath(Variant):PKMLowpolyWeaponAssets::Matches(Rifle)?PKMAttachments::MeshPath(Variant):A762WeaponAssets::Matches(Rifle)?A762Attachments::MeshPath(Variant):bUseM16?M16Attachments::MeshPath(Variant):StableGrip
+                ?FString::Printf(TEXT("/Game/Weapons/StableRearGripV2_20261214/%s/SM_%s_StableAntiSlipRearGrip.SM_%s_StableAntiSlipRearGrip"),Family,Family,Family)
+                :BalancedGrip
+                    ?(FCString::Strcmp(Family,TEXT("M4"))==0
+                        ?(M4EnergyAccelerator::InstalledOn(Rifle)
+                            ?FString(M4EnergyAccelerator::BalancedRearGripMeshPath)
+                            :FString(TEXT("/Game/Weapons/RearGripFinish20260913/M4/balanced/Seam20260914/SM_BalancedRearGrip.SM_BalancedRearGrip")))
+                        :FString::Printf(TEXT("/Game/Weapons/RearGripFinish20260913/%s/balanced/SM_BalancedRearGrip.SM_BalancedRearGrip"),Family))
+                    :FString::Printf(TEXT("/Game/Weapons/RearGripFinish20260913/%s/phantom/SM_PhantomRearGrip.SM_PhantomRearGrip"),Family);
+            if(auto* GripMesh=LoadObject<UStaticMesh>(nullptr,*Path))
+            {
+                if(!RearGripAttachment)
+                {
+                    RearGripAttachment=NewObject<UStaticMeshComponent>(this,TEXT("PhantomRearGrip"));
+                    RearGripAttachment->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                    RearGripAttachment->SetCastShadow(false);RearGripAttachment->bReceivesDecals=false;
+                    RearGripAttachment->SetVisibleInRayTracing(false);RearGripAttachment->SetAffectDistanceFieldLighting(false);RearGripAttachment->SetAffectDynamicIndirectLighting(false);
+                    RearGripAttachment->SetupAttachment(Rifle,TEXT("WPN_root"));RearGripAttachment->RegisterComponent();
+                }
+                if(RearGripAttachment->GetStaticMesh()!=GripMesh)RearGripAttachment->EmptyOverrideMaterials();
+                RearGripAttachment->SetStaticMesh(GripMesh);
+                RearGripAttachment->AttachToComponent(Rifle,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));
+                RearGripAttachment->SetFirstPersonPrimitiveType(Rifle->FirstPersonPrimitiveType);
+                RearGripAttachment->SetOnlyOwnerSee(Rifle->bOnlyOwnerSee);
+                RearGripAttachment->SetOwnerNoSee(Rifle->bOwnerNoSee);
+                // Each fitted FBX is authored in its rifle's root frame. Bone scale is 100x.
+                RearGripAttachment->SetRelativeTransform(FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f)));
+            }
+            else Enabled=false;
+        }
     }
     else Enabled=false;
     if(RearGripAttachment){RearGripAttachment->SetVisibility(Enabled);if(AKMSoviet::Matches(Rifle)&&!Enabled)RearGripAttachment->SetStaticMesh(nullptr);}

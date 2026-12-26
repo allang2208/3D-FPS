@@ -13487,7 +13487,6 @@
         "optic",
         "muzzle",
         "underbarrel",
-        "reargrip",
         "stock",
         "magazine",
         "reload_device",
@@ -14188,91 +14187,6 @@
               "照明｜持枪时提供前向照明，遮挡物会投下阴影；收起武器或卸下手电时关闭。"
             ]
           }
-        ],
-        "reargrip": [
-          {
-            "id": "false",
-            "name": "原厂后握把",
-            "description": "拆下改造后握把，恢复这把枪的原厂后握把。",
-            "effects": [],
-            "stats": {},
-            "special_effects": []
-          },
-          {
-            "id": "phantom_reargrip",
-            "name": "幻影后握把",
-            "description": "镂空框架后握把，带横向防滑纹理。",
-            "effects": [
-              {
-                "text": "后坐力 -4%",
-                "benefit": 1
-              },
-              {
-                "text": "腰射散布 +8%",
-                "benefit": -1
-              },
-              {
-                "text": "开镜耗时 -12%",
-                "benefit": 1
-              }
-            ],
-            "stats": {
-              "ads_percent": -0.12,
-              "recoil_mult": 0.96,
-              "hip_spread_mult": 1.08
-            },
-            "special_effects": []
-          },
-          {
-            "id": "stable_antislip_reargrip",
-            "name": "稳固防滑后握",
-            "description": "实心握把带指槽与橡胶防滑面。",
-            "effects": [
-              {
-                "text": "后坐力 -12%",
-                "benefit": 1
-              },
-              {
-                "text": "枪械稳定性 +15%",
-                "benefit": 1
-              },
-              {
-                "text": "开镜耗时 +10%",
-                "benefit": -1
-              }
-            ],
-            "stats": {
-              "recoil_mult": 0.88,
-              "stability_mult": 1.15,
-              "ads_percent": 0.1
-            },
-            "special_effects": []
-          },
-          {
-            "id": "balanced_reargrip",
-            "name": "均衡后握把",
-            "description": "实心聚合物后握把，带横向防滑纹理与对应枪型的连接件。",
-            "effects": [
-              {
-                "text": "后坐力 -8%",
-                "benefit": 1
-              },
-              {
-                "text": "枪械稳定性 +10%",
-                "benefit": 1
-              },
-              {
-                "text": "开镜耗时 +4%",
-                "benefit": -1
-              }
-            ],
-            "stats": {
-              "recoil_mult": 0.92,
-              "stability_mult": 1.1,
-              "ads_percent": 0.04
-            },
-            "special_effects": []
-          }
         ]
       },
       "traits": [
@@ -14294,7 +14208,7 @@
         },
         {
           "icon": "neutral",
-          "text": "瞄具、枪口、弹匣、后握把、枪托、战术挂件、前握把与装填装置全部可改造"
+          "text": "瞄具、枪口、弹匣、枪托、战术挂件、前握把与装填装置全部可改造"
         }
       ]
     },
@@ -17285,7 +17199,7 @@
           {
             "id": "m24_advanced_action",
             "name": "先进枪机系统",
-            "description": "重构机匣与上下护木的金属底盘，带散热槽导轨。",
+            "description": "ESR-24M 模块化 CNC 7075-T6 铝合金与氮化钢狙击底盘，配备齐平 1913 全长顶轨、圆弧过渡散热护木、哑光 G10 护片与曲面冬用护弓。",
             "special_effects": [
               "枪托与后握把接口｜可更换枪托和后握把。卸下先进枪机系统时，两者恢复原厂。",
               "战术挂件接口｜安装后解锁一个战术挂件槽，可安装通用镭射或手电；切回原厂枪身时自动撤下战术挂件。"

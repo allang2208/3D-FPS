@@ -23,7 +23,7 @@ struct FRevolverBasiliskFit final : FAnimNode_Base
     int32 SingleCount=1;
     bool bSingleEmpty=true;
     TWeakObjectPtr<UAnimSequence> Last;
-    FBoneReference Root, Right, Left, Cylinder, Crane, Trigger, Hammer, Extractor, Loader;
+    FBoneReference Root, Right, Left, IKLeft, Cylinder, Crane, Trigger, Hammer, Extractor, Loader;
     FBoneReference LowerTwistL[2], LowerTwistR[2], UpperTwistL[2], UpperTwistR[2];
     FBoneReference Cases[6], Rounds[6];
     FTransform FrozenTransportInGun = FTransform::Identity;
@@ -32,6 +32,7 @@ struct FRevolverBasiliskFit final : FAnimNode_Base
     FRevolverBasiliskFit()
     {
         Root.BoneName=TEXT("WPN_root");Right.BoneName=TEXT("hand_r");Left.BoneName=TEXT("hand_l");
+        IKLeft.BoneName=TEXT("ik_hand_l");
         Cylinder.BoneName=TEXT("WPN_Cylinder");Crane.BoneName=TEXT("WPN_Crane");
         Trigger.BoneName=TEXT("WPN_Trigger");Hammer.BoneName=TEXT("WPN_Hammer");
         Extractor.BoneName=TEXT("WPN_Extractor");Loader.BoneName=TEXT("WPN_Loader");
@@ -114,7 +115,7 @@ struct FRevolverBasiliskFit final : FAnimNode_Base
         Mechanism.Reset();GraspR.Reset();GraspL.Reset();IndexR.Reset();
         const auto& Bones=C.AnimInstanceProxy->GetRequiredBones();
         const auto& Ref=Bones.GetReferenceSkeleton();
-        for(auto* B:{&Root,&Right,&Left,&Cylinder,&Crane,&Trigger,&Hammer,&Extractor,&Loader,
+        for(auto* B:{&Root,&Right,&Left,&IKLeft,&Cylinder,&Crane,&Trigger,&Hammer,&Extractor,&Loader,
             &LowerTwistL[0],&LowerTwistL[1],&LowerTwistR[0],&LowerTwistR[1],
             &UpperTwistL[0],&UpperTwistL[1],&UpperTwistR[0],&UpperTwistR[1]})
             if(Ref.FindBoneIndex(B->BoneName)!=INDEX_NONE)B->Initialize(Bones);
@@ -645,45 +646,52 @@ struct FRevolverBasiliskFit final : FAnimNode_Base
             const FTransform HandRTarget = World(Neutral.Pose, RightId).GetRelativeTransform(IdleGun) * Gun;
             FitArmFromNeutral(Right, LowerTwistR, UpperTwistR, HandRTarget);
             for (const auto Id : GraspR) Output.Pose[Id] = Neutral.Pose[Id];
-            const float IdxCurl = FMath::SmoothStep(0.340f, 0.530f, Time);
+            const float IdxCurl = FMath::SmoothStep(0.285f, 0.430f, Time);
             for (const auto Id : IndexR)
             {
                 Output.Pose[Id].SetRotation(
                     FQuat::Slerp(Output.Pose[Id].GetRotation(), Neutral.Pose[Id].GetRotation(), IdxCurl).GetNormalized());
             }
 
-            // Left hand: staggered visible below-left-rear foregrip interception locking at t = 0.215 s.
+            // Left hand: coordinate-invariant relative reversed-holster trajectory transported onto whichever
+            // of the 5 RSh-12 foregrips is active (using unskinned ik_hand_l = ExpectedDonorL in base clip).
             const auto LeftId = Left.GetCompactPoseIndex(Bones);
             const FTransform SeatedL = World(Neutral.Pose, LeftId).GetRelativeTransform(IdleGun) * Gun;
-            constexpr float CatchT = 0.215f;
-            const float UApp = FMath::Clamp((Time - 0.075f) / (CatchT - 0.075f), 0.f, 1.f);
-            const float ApproachU = 1.f - FMath::SmoothStep(0.f, 1.f, FMath::Pow(UApp, 1.45f));
+            FVector PosOffW = FVector::ZeroVector;
+            FQuat RotSoftW = FQuat::Identity;
+            if (IKLeft.IsValidToEvaluate(Bones))
+            {
+                const FTransform RawL = World(Output.Pose, LeftId);
+                const FTransform ExpL = World(Output.Pose, IKLeft.GetCompactPoseIndex(Bones));
+                PosOffW = RawL.GetLocation() - ExpL.GetLocation();
+                FQuat RotDeltaW = (RawL.GetRotation() * ExpL.GetRotation().Inverse()).GetNormalized();
+                if (RotDeltaW.W < 0.0) RotDeltaW = RotDeltaW * -1.0;
+                RotSoftW = FQuat::Slerp(FQuat::Identity, RotDeltaW, 0.42f).GetNormalized();
+            }
+            constexpr float CatchT = 0.345f;
+            const float AppU = FMath::SmoothStep(0.160f, CatchT, Time);
+            const float BowOut = FMath::Sin(PI * AppU) * (1.f - 0.20f * AppU);
             float CatchPress = 0.f;
             const float DtCatch = Time - CatchT;
-            if (DtCatch > 0.f && DtCatch < 0.16f)
+            if (DtCatch > 0.f && DtCatch < 0.125f)
             {
                 const float Rise = FMath::SmoothStep(0.f, 0.010f, DtCatch);
-                const float Taper = 1.f - FMath::SmoothStep(0.104f, 0.160f, DtCatch);
-                CatchPress = 0.30f * Rise * Taper * FMath::Exp(-22.f * DtCatch) * FMath::Sin(2.f * PI * 15.f * DtCatch);
+                const float Taper = 1.f - FMath::SmoothStep(0.06875f, 0.125f, DtCatch);
+                CatchPress = 0.22f * Rise * Taper * FMath::Exp(-24.f * DtCatch) * FMath::Sin(2.f * PI * 14.f * DtCatch);
             }
             // UE component gun space (+X=left, +Y=forward/muzzle, +Z=up):
-            // approach cleanly from +7.2 cm LEFT, -4.0 cm REAR, -7.2 cm BELOW -> clears barrel, rail & HRX-8M aperture.
-            const FVector LocalOff = FVector(7.2, -4.0, -7.2) * ApproachU + FVector(-0.22, 0.14, 0.34) * CatchPress;
-            const FQuat LocalRot = (
-                FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(7.0 * ApproachU)) *
-                FQuat(FVector::YAxisVector, FMath::DegreesToRadians(-10.0 * ApproachU)) *
-                FQuat(FVector::XAxisVector, FMath::DegreesToRadians(-15.0 * ApproachU))).GetNormalized();
-            const FQuat GunQ = Gun.GetRotation();
-            const FVector TargetLPos = SeatedL.GetLocation() + GunQ.RotateVector(LocalOff);
-            const FQuat TargetLRot = (GunQ * LocalRot * GunQ.Inverse() * SeatedL.GetRotation()).GetNormalized();
+            // gentle +2.2 cm left outward bow during approach clears vertical/canted/prism/angled HRX-8M shafts.
+            const FVector LocalExtra = FVector(2.2, -0.4, -0.8) * BowOut + FVector(-0.18, 0.10, 0.24) * CatchPress;
+            const FVector TargetLPos = SeatedL.GetLocation() + PosOffW + Gun.GetRotation().RotateVector(LocalExtra);
+            const FQuat TargetLRot = (RotSoftW * SeatedL.GetRotation()).GetNormalized();
             FitArmFromNeutral(Left, LowerTwistL, UpperTwistL, FTransform(TargetLRot, TargetLPos, FVector::OneVector));
 
-            // Left fingers open 36% during approach, clamping sharply onto exact foregrip wrap across 0.150..0.228 s.
-            const float LClose = FMath::SmoothStep(0.150f, 0.228f, Time);
+            // Left fingers open 32% during reversed-holster sweep, wrapping cleanly onto active foregrip across 0.265..0.355 s.
+            const float LClose = FMath::SmoothStep(0.265f, 0.355f, Time);
             for (const auto Id : GraspL)
             {
                 const FQuat SeatQ = Neutral.Pose[Id].GetRotation();
-                const FQuat OpenQ = FQuat::Slerp(SeatQ, Bones.GetRefPoseTransform(Id).GetRotation(), 0.36f).GetNormalized();
+                const FQuat OpenQ = FQuat::Slerp(SeatQ, Bones.GetRefPoseTransform(Id).GetRotation(), 0.32f).GetNormalized();
                 Output.Pose[Id] = Neutral.Pose[Id];
                 Output.Pose[Id].SetRotation(FQuat::Slerp(OpenQ, SeatQ, LClose).GetNormalized());
             }

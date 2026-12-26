@@ -14,7 +14,7 @@ namespace AKMBlackFalcon
     inline constexpr const TCHAR* FrontSightSocket = TEXT("BF_VisualIronFront");
     inline constexpr const TCHAR* RearSightSocket = TEXT("BF_VisualIronRear");
     inline constexpr const TCHAR* StockPath = TEXT("/Game/Weapons/TacticalTelescopicStock20260914/AKM/SM_TacticalTelescopicStock.SM_TacticalTelescopicStock");
-    inline constexpr const TCHAR* RearGripPath = TEXT("/Game/Weapons/StableRearGripV2_20261214/AKM/SM_AKM_StableAntiSlipRearGrip.SM_AKM_StableAntiSlipRearGrip");
+    inline constexpr const TCHAR* RearGripPath = TEXT("/Game/Weapons/RearGripUGR2/Grips/SM_UGR2_StableAntiSlip.SM_UGR2_StableAntiSlip");
 
     bool InstalledOn(const USkeletalMeshComponent* Host);
     bool SetFactorySightPose(USkeletalMeshComponent* Host, bool bRaised);

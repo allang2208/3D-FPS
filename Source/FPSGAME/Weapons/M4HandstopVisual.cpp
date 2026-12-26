@@ -159,6 +159,20 @@ void AFPSGAMECharacter::SetGunsmithHandstop(const FString& Variant)
         const bool Tactical=Variant==TEXT("tactical_vertical_foregrip");
         VerticalForegrip=RSH12ForegripAssets::Configure(this,AKMViewmodel,VerticalForegrip,Tactical?TEXT("tactical_vertical"):TEXT("vertical"),bInventoryWeaponReady&&(Tactical||Variant==TEXT("vertical_foregrip")));
         PrismHandstop=RSH12ForegripAssets::Configure(this,AKMViewmodel,PrismHandstop,TEXT("prism"),bInventoryWeaponReady&&Variant==TEXT("prism_handstop"));
+        // Eagerly bind the active RSh-12 foregrip profile right after attaching the mesh so Frame 0 of
+        // StartEquipCharge() -> UpdateActionPose(0.f) already has a valid GripProfile for FRevolverBasiliskFit.
+        if (bInventoryWeaponReady && !WeaponGripProfiles.IsEmpty())
+        {
+            const FName RshFamily = Variant == TEXT("angled_foregrip") ? FName(TEXT("angled"))
+                : (Variant == TEXT("vertical_foregrip") || Tactical) ? FName(TEXT("vertical"))
+                : Variant == TEXT("canted_foregrip") ? FName(TEXT("canted"))
+                : Variant == TEXT("prism_handstop") ? FName(TEXT("prism")) : FName(NAME_None);
+            if (!RshFamily.IsNone() && !WeaponGripProfiles.Contains(RshFamily))
+            {
+                TMap<TObjectPtr<UAnimSequence>, TObjectPtr<UAnimSequence>> RshUnused;
+                InitializeWeaponGripFamily(RshFamily, RshUnused);
+            }
+        }
         return;
     }
     SetAngledForegrip(Variant==TEXT("angled_foregrip"));

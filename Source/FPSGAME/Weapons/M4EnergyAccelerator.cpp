@@ -100,15 +100,10 @@ void M4EnergyAccelerator::FitForegrip(const USkeletalMeshComponent* Host, UStati
 
 const TCHAR* M4EnergyAccelerator::ResolveRearGripExtensionPath(const FString& Variant)
 {
-    // Stable anti-slip grip (Silver Vanguard model) and balanced rear grip both carry tall swept beavertails natively.
-    if (Variant == TEXT("stable_antislip_reargrip") || Variant == TEXT("balanced_reargrip"))
-        return nullptr;
-    if (Variant == TEXT("phantom_reargrip"))
-        return GripExtPhantomMeshPath;
-    if (Variant == TEXT("hk416_reargrip"))
-        return GripExt416MeshPath;
-    // Factory Grip_Default_001 (empty or "false" or "default")
-    return GripExtFactoryMeshPath;
+    // UGR-2 Production Standard: SK_M4_EnergyAccelerator_HK416 carries an integral 5-axis CNC `倒 L` guard
+    // and UGR-2 converged stock grip natively, retiring all legacy rear-grip extension shims.
+    (void)Variant;
+    return nullptr;
 }
 
 void M4EnergyAccelerator::ConfigureRearGripExtension(AActor* Owner, USkeletalMeshComponent* Host, UStaticMeshComponent* RearGrip, const FString& Variant, bool bWeaponReady)

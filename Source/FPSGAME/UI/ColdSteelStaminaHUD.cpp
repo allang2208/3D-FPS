@@ -15,11 +15,14 @@
 #include "Components/GridSlot.h"
 #include "Components/NativeWidgetHost.h"
 #include "Components/SizeBox.h"
+#include "Components/SizeBoxSlot.h"
 #include "Components/ScaleBox.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
 #include "Components/TextBlock.h"
 #include "Components/ProgressBar.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Fonts/FontMeasure.h"
 #include "Engine/GameInstance.h"
 #include "GameFramework/Pawn.h"
 #include "../Weapons/RuneSwordComponent.h"
@@ -54,8 +57,8 @@ void UColdSteelHUDWidget::BuildStamina(UCanvasPanel* Root)
     StaminaSlot->SetAnchors(FAnchors(.5f,1));StaminaSlot->SetAlignment(FVector2D(.5f,1));StaminaSlot->SetZOrder(29);
 
     // Plate-less stamina tracks (user rule 2026-11-29: no background container).
-    // Column 0: shadowed vector glyph, Column 1: flexible sculpted meter, Column 2: numeric readout.
-    const auto AddTrack=[&](int32 Row,const TCHAR* GlyphName,EColdSteelVitalsGlyphKind GlyphKind,
+    // Column 0: shadowed vector glyph, Column 1: flexible sculpted meter, Column 2: width-synced numeric readout.
+    const auto AddTrack=[&](int32 Row,const TCHAR* GlyphName,const TCHAR* ValueBoxName,EColdSteelVitalsGlyphKind GlyphKind,
         TObjectPtr<USizeBox>& TrackSize,TObjectPtr<UColdSteelResourceMeter>& Meter,TObjectPtr<UTextBlock>& Value)
     {
         auto* GlyphSize=WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(),GlyphName);
@@ -73,19 +76,28 @@ void UColdSteelHUDWidget::BuildStamina(UCanvasPanel* Root)
         Meter=WidgetTree->ConstructWidget<UColdSteelResourceMeter>();
         TrackSize->SetContent(Meter);
 
+        auto* ValueSize=WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(),ValueBoxName);
         Value=WidgetTree->ConstructWidget<UTextBlock>();
         Value->SetJustification(ETextJustify::Right);
         Value->SetAutoWrapText(false);
         Value->SetShadowOffset(FVector2D(1,1));
         Value->SetShadowColorAndOpacity(FLinearColor(0,0,0,.85f));
-        auto* NumberSlot=Tracks->AddChildToGrid(Value,Row,2);
+        ValueSize->SetContent(Value);
+        if(auto* InnerSlot=Cast<USizeBoxSlot>(Value->Slot))
+        {
+            InnerSlot->SetHorizontalAlignment(HAlign_Right);
+            InnerSlot->SetVerticalAlignment(VAlign_Center);
+        }
+        auto* NumberSlot=Tracks->AddChildToGrid(ValueSize,Row,2);
         NumberSlot->SetHorizontalAlignment(HAlign_Right);
         NumberSlot->SetVerticalAlignment(VAlign_Center);
     };
-    AddTrack(0,TEXT("MountStaminaGlyphSize"),EColdSteelVitalsGlyphKind::MountStamina,MountStaminaMeterSize,MountStaminaMeter,MountStaminaText);
-    AddTrack(1,TEXT("PlayerStaminaGlyphSize"),EColdSteelVitalsGlyphKind::Stamina,StaminaMeterSize,StaminaMeter,StaminaValue);
+    AddTrack(0,TEXT("MountStaminaGlyphSize"),TEXT("MountStaminaValueSize"),EColdSteelVitalsGlyphKind::MountStamina,MountStaminaMeterSize,MountStaminaMeter,MountStaminaText);
+    AddTrack(1,TEXT("PlayerStaminaGlyphSize"),TEXT("PlayerStaminaValueSize"),EColdSteelVitalsGlyphKind::Stamina,StaminaMeterSize,StaminaMeter,StaminaValue);
     if(auto* MountGlyph=Cast<USizeBox>(WidgetTree->FindWidget(TEXT("MountStaminaGlyphSize"))))
         MountGlyph->SetVisibility(ESlateVisibility::Collapsed);
+    if(auto* MountValueBox=Cast<USizeBox>(WidgetTree->FindWidget(TEXT("MountStaminaValueSize"))))
+        MountValueBox->SetVisibility(ESlateVisibility::Collapsed);
     MountStaminaMeterSize->SetVisibility(ESlateVisibility::Collapsed);
     MountStaminaText->SetVisibility(ESlateVisibility::Collapsed);
     DisplayedStaminaMount.Reset();
@@ -117,12 +129,19 @@ void UColdSteelHUDWidget::BuildStamina(UCanvasPanel* Root)
         GunShieldMeter->SetShieldRatio(0.f);
         GunShieldMeterSize->SetContent(GunShieldMeter);
 
+        auto* ShieldValueSize=WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(),TEXT("GunShieldValueSize"));
         GunShieldValueText=WidgetTree->ConstructWidget<UTextBlock>();
         GunShieldValueText->SetJustification(ETextJustify::Right);
         GunShieldValueText->SetAutoWrapText(false);
         GunShieldValueText->SetShadowOffset(FVector2D(1,1));
         GunShieldValueText->SetShadowColorAndOpacity(FLinearColor(0,0,0,.85f));
-        auto* NSlot=GunShieldBarGrid->AddChildToGrid(GunShieldValueText,0,2);
+        ShieldValueSize->SetContent(GunShieldValueText);
+        if(auto* InnerSlot=Cast<USizeBoxSlot>(GunShieldValueText->Slot))
+        {
+            InnerSlot->SetHorizontalAlignment(HAlign_Right);
+            InnerSlot->SetVerticalAlignment(VAlign_Center);
+        }
+        auto* NSlot=GunShieldBarGrid->AddChildToGrid(ShieldValueSize,0,2);
         NSlot->SetHorizontalAlignment(HAlign_Right);NSlot->SetVerticalAlignment(VAlign_Center);
     }
     DisplayedGunShield=FIntPoint(-1,-1);
@@ -294,9 +313,11 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
         const auto MountRowVisibility=ShowMount?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed;
         if(auto* MountGlyph=Cast<USizeBox>(WidgetTree->FindWidget(TEXT("MountStaminaGlyphSize"))))
             MountGlyph->SetVisibility(MountRowVisibility);
+        if(auto* MountValueBox=Cast<USizeBox>(WidgetTree->FindWidget(TEXT("MountStaminaValueSize"))))
+            MountValueBox->SetVisibility(MountRowVisibility);
         MountStaminaMeterSize->SetVisibility(MountRowVisibility);
         MountStaminaText->SetVisibility(MountRowVisibility);
-        CastChecked<UGridPanel>(MountStaminaText->GetParent())->SetRowFill(0,ShowMount?1.f:0.f);
+        CastChecked<UGridPanel>(MountStaminaMeterSize->GetParent())->SetRowFill(0,ShowMount?1.f:0.f);
         DisplayedMountStamina=FIntPoint(-1,-1);
     }
     if(Mount)
@@ -668,33 +689,81 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
         const FVector2D HintsSize(FMath::Min(600.f/S,FMath::Max(1.f,View.X-24/S)),VisibleRows*28/S);
         if(!BottomHintsSlot->GetSize().Equals(HintsSize,.05f))BottomHintsSlot->SetSize(HintsSize);
     }
-    if(StaminaLayoutView.Equals(View,.1f)&&FMath::IsNearlyEqual(S,StaminaLayoutScale,.0001f))return;
-    StaminaLayoutView=View;StaminaLayoutScale=S;
-    const auto HintFont=ColdSteelUI::TextFont(16*.75f/S);
-    for(auto* HintText:{DashAttackReadyText.Get(),DecisiveMainHint.Get(),DecisiveOffhandHint.Get()})
-        if(HintText)HintText->SetFont(HintFont);
-    if(CaptureEscapeHint)CaptureEscapeHint->SetFont(ColdSteelUI::TextFont(18*.75f/S));
-    for(USizeBox* Row:BottomHintRows)
-        if(Row){Row->SetHeightOverride(22/S);Cast<UVerticalBoxSlot>(Row->Slot)->SetPadding(FMargin(0,0,0,6/S));}
     const auto NumberFont=ColdSteelUI::NumberFont(16*.75f/S);
-    for(auto* Value:{StaminaValue.Get(),MountStaminaText.Get(),GunShieldValueText.Get()})
+    if(!StaminaLayoutView.Equals(View,.1f)||!FMath::IsNearlyEqual(S,StaminaLayoutScale,.0001f))
     {
-        if(!Value)continue;
-        Value->SetFont(NumberFont);
-        CastChecked<UGridSlot>(Value->Slot)->SetPadding(FMargin(10/S,0,0,0));
-    }
-    for(const TCHAR* GlyphName:{TEXT("MountStaminaGlyphSize"),TEXT("PlayerStaminaGlyphSize"),TEXT("GunShieldGlyphSize")})
-    {
-        if(auto* GSize=Cast<USizeBox>(WidgetTree->FindWidget(GlyphName)))
+        StaminaLayoutView=View;StaminaLayoutScale=S;
+        const auto HintFont=ColdSteelUI::TextFont(16*.75f/S);
+        for(auto* HintText:{DashAttackReadyText.Get(),DecisiveMainHint.Get(),DecisiveOffhandHint.Get()})
+            if(HintText)HintText->SetFont(HintFont);
+        if(CaptureEscapeHint)CaptureEscapeHint->SetFont(ColdSteelUI::TextFont(18*.75f/S));
+        for(USizeBox* Row:BottomHintRows)
+            if(Row){Row->SetHeightOverride(22/S);Cast<UVerticalBoxSlot>(Row->Slot)->SetPadding(FMargin(0,0,0,6/S));}
+        for(auto* Value:{StaminaValue.Get(),MountStaminaText.Get(),GunShieldValueText.Get()})
+            if(Value)Value->SetFont(NumberFont);
+        for(const TCHAR* ValueBoxName:{TEXT("MountStaminaValueSize"),TEXT("PlayerStaminaValueSize"),TEXT("GunShieldValueSize")})
         {
-            GSize->SetWidthOverride(13.f/S);
-            GSize->SetHeightOverride(13.f/S);
-            if(auto* GSlot=Cast<UGridSlot>(GSize->Slot))GSlot->SetPadding(FMargin(0,0,7.f/S,0));
+            if(auto* VSize=Cast<USizeBox>(WidgetTree->FindWidget(ValueBoxName)))
+                if(auto* VSlot=Cast<UGridSlot>(VSize->Slot))VSlot->SetPadding(FMargin(10/S,0,0,0));
+        }
+        for(const TCHAR* GlyphName:{TEXT("MountStaminaGlyphSize"),TEXT("PlayerStaminaGlyphSize"),TEXT("GunShieldGlyphSize")})
+        {
+            if(auto* GSize=Cast<USizeBox>(WidgetTree->FindWidget(GlyphName)))
+            {
+                GSize->SetWidthOverride(13.f/S);
+                GSize->SetHeightOverride(13.f/S);
+                if(auto* GSlot=Cast<UGridSlot>(GSize->Slot))GSlot->SetPadding(FMargin(0,0,7.f/S,0));
+            }
+        }
+        if(StaminaMeterSize)StaminaMeterSize->SetHeightOverride(11/S);
+        if(MountStaminaMeterSize)MountStaminaMeterSize->SetHeightOverride(10/S);
+        if(GunShieldMeterSize)GunShieldMeterSize->SetHeightOverride(11/S);
+    }
+
+    // Lock Column 2 value-box width identically across Gun Shield, Mount Stamina, and Player Stamina
+    // so Column 1 progress bars always match exact pixel length regardless of numeric string length.
+    float SharedValueWidth=0.f;
+    if(FSlateApplication::IsInitialized()&&FSlateApplication::Get().GetRenderer())
+    {
+        const TSharedRef<FSlateFontMeasure> Measure=FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+        const auto IncludeTextWidth=[&](const FString& Sample)
+        {
+            if(!Sample.IsEmpty())
+                SharedValueWidth=FMath::Max(SharedValueWidth,float(Measure->Measure(Sample,NumberFont).X));
+        };
+        const float PlayerMaxStamina=StatusModel?FMath::Max(1.f,StatusModel->MaxStamina()):100.f;
+        IncludeTextWidth(FormatStamina(PlayerMaxStamina,PlayerMaxStamina));
+        if(StaminaValue)IncludeTextWidth(StaminaValue->GetText().ToString());
+        if(Mount)
+        {
+            const float MountMax=FMath::Max(1.f,Mount->GetMaximumStamina());
+            IncludeTextWidth(FormatStamina(MountMax,MountMax));
+            if(MountStaminaText)IncludeTextWidth(MountStaminaText->GetText().ToString());
+        }
+        if(ShowGunShield&&GunShield)
+        {
+            const int32 ShieldMaxInt=FMath::RoundToInt(FMath::Max(1.f,GunShield->GetMaxHP()));
+            IncludeTextWidth(FString::Printf(TEXT("%d / %d"),ShieldMaxInt,ShieldMaxInt));
+            if(GunShieldValueText)IncludeTextWidth(GunShieldValueText->GetText().ToString());
+        }
+        else if((ShowThermalBar||ShowLanceBar)&&GunShieldValueText)
+        {
+            IncludeTextWidth(TEXT("12.0m/s 临界"));
+            IncludeTextWidth(GunShieldValueText->GetText().ToString());
+        }
+        if(SharedValueWidth>0.f)SharedValueWidth=FMath::CeilToFloat(SharedValueWidth+1.f/S);
+    }
+    if(SharedValueWidth>0.f)
+    {
+        for(const TCHAR* ValueBoxName:{TEXT("MountStaminaValueSize"),TEXT("PlayerStaminaValueSize"),TEXT("GunShieldValueSize")})
+        {
+            if(auto* VSize=Cast<USizeBox>(WidgetTree->FindWidget(ValueBoxName)))
+            {
+                if(!FMath::IsNearlyEqual(VSize->GetMinDesiredWidth(),SharedValueWidth,0.25f))
+                    VSize->SetMinDesiredWidth(SharedValueWidth);
+            }
         }
     }
-    if(StaminaMeterSize)StaminaMeterSize->SetHeightOverride(11/S);
-    if(MountStaminaMeterSize)MountStaminaMeterSize->SetHeightOverride(10/S);
-    if(GunShieldMeterSize)GunShieldMeterSize->SetHeightOverride(11/S);
 }
 void UColdSteelHUDWidget::RefreshStamina()
 {

@@ -229,35 +229,34 @@ void ReloadPKM(float Time, float End, TConstArrayView<float> Contacts,
 
 void EquipRSH12ForegripDraw(float Time, float End, FPose& Follow, FPose& Impacts)
 {
-    // Non-linear COD-style low-ready draw for foregrip-equipped RSh-12 (0.6667 s source clock).
+    // Reversed Basilisk holster draw + heavy-iron settle for foregrip-equipped RSh-12 (0.5000 s source clock).
     // Note: UWeaponActionCameraComponent::Apply scales equip Follow/Impacts by Strength*FollowScale (~5.6x),
-    // so source keys are authored in pre-gain units to deliver ~1.1-1.5 deg crisp tactile punch!
-    const float Scale = End > 0.01f ? (End / (120.f / 180.f)) : 1.f;
-    const float Catch = 0.215f * Scale;
+    // so source keys are authored in pre-gain units for a natural, restrained 1P tactile settle!
+    const float Scale = End > 0.01f ? (End / (90.f / 180.f)) : 1.f;
+    const float Catch = 0.345f * Scale;
     const FKey Keys[] = {
         {0.f, {}, {}},
-        {0.065f * Scale, {.06f, -.03f, -.09f}, {-.03f, -.02f, -.03f}},
-        {0.165f * Scale, {.16f, -.06f, -.14f}, {-.07f, -.02f, .05f}},
-        {Catch, {-.18f, .09f, .22f}, {.06f, .04f, -.07f}},
-        {0.345f * Scale, {-.09f, .04f, .07f}, {.03f, .01f, -.03f}},
-        {0.490f * Scale, {.03f, -.01f, -.03f}, {0.f, 0.f, .01f}},
-        {0.600f * Scale, {}, {}},
+        {0.090f * Scale, {.05f, -.02f, -.07f}, {-.02f, -.015f, -.02f}},
+        {0.235f * Scale, {.11f, -.04f, -.11f}, {-.05f, -.015f, .035f}},
+        {Catch,          {-.11f, .055f, .13f}, {.04f, .025f, -.045f}},
+        {0.420f * Scale, {-.04f, .018f, .035f}, {.015f, .005f, -.015f}},
+        {0.475f * Scale, {}, {}},
         {End, {}, {}}
     };
     Follow = Curve(Keys, Time);
-    // Crisp 13.5 Hz damped mechanical catch shiver locked to foregrip palm impact at t = 0.215 s.
+    // Subtle 11 Hz heavy-iron catch settle locked to foregrip palm seat at t = 0.345 s.
     const float Dt = Time - Catch;
-    if (Dt > 0.f && Dt < 0.26f)
+    if (Dt > 0.f && Dt < 0.145f)
     {
         const float Rise = FMath::SmoothStep(0.f, 0.010f, Dt);
-        const float Taper = 1.f - FMath::SmoothStep(0.17f, 0.26f, Dt);
-        const float Wave = Rise * Taper * FMath::Exp(-21.f * Dt) * FMath::Sin(2.f * PI * 13.5f * Dt);
-        Follow.Angles.X += -0.075f * Wave;
-        Follow.Angles.Z += 0.105f * Wave;
-        Follow.Position.Z += -0.018f * Wave;
+        const float Taper = 1.f - FMath::SmoothStep(0.085f, 0.145f, Dt);
+        const float Wave = Rise * Taper * FMath::Exp(-24.f * Dt) * FMath::Sin(2.f * PI * 11.f * Dt);
+        Follow.Angles.X += -0.055f * Wave;
+        Follow.Angles.Z += 0.075f * Wave;
+        Follow.Position.Z += -0.012f * Wave;
     }
-    Impact(Impacts, Time, Catch, FMath::Min(0.20f * Scale, FMath::Max(0.01f, End - Catch)),
-        {-.09f, .045f, .11f}, {.04f, .02f, -.04f});
+    Impact(Impacts, Time, Catch, FMath::Min(0.14f * Scale, FMath::Max(0.01f, End - Catch)),
+        {-.065f, .030f, .080f}, {.030f, .015f, -.030f});
 }
 
 void EquipPKM(float Time, float End, FPose& Follow, FPose& Impacts)

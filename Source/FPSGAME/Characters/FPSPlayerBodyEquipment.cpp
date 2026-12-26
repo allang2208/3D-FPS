@@ -269,13 +269,23 @@ FFPSBodyWeapon UFPSPlayerBodyComponent::CaptureWeapon(USkeletalMeshComponent* So
                 ||((Slot.ToString().Contains(TEXT("Magazine"))||Slot==TEXT("SVD_InterfaceSteel"))&&(bDSSVDExtMag||!Source->IsMaterialSectionShown(I,0)))
                 ||(Slot.ToString().Contains(TEXT("Scope"))&&(bDSCustomOptic||!Source->IsMaterialSectionShown(I,0)))))
             Result.HiddenMaterials.AddUnique(I);
-        if(bSuper90&&(Slot==TEXT("S90_FactoryRearGrip")||Slot.ToString().StartsWith(TEXT("S90_FactoryStock_"))
+        if(bSuper90&&(Slot.ToString().StartsWith(TEXT("S90_FactoryStock_"))
             ||Slot.ToString().StartsWith(TEXT("S90_FactoryTubeCap_")))&&!Source->IsMaterialSectionShown(I,0))
             Result.HiddenMaterials.AddUnique(I);
         if(Slot==TEXT("M_SteelWarhammerSurface")&&(bHasModularToolChildren||!Source->IsMaterialSectionShown(I,0)))
             Result.HiddenMaterials.AddUnique(I);
         if((Slot==TEXT("Metal")||Slot==TEXT("Wood"))&&(Asset->GetPathName().Contains(TEXT("SK_RusticPickaxe"))||Asset->GetPathName().Contains(TEXT("SK_Harvest_Axe")))&&(bHasModularToolChildren||!Source->IsMaterialSectionShown(I,0)))
             Result.HiddenMaterials.AddUnique(I);
+        {
+            const FString SlotStr=Slot.ToString();
+            if(((SlotStr.Contains(TEXT("Classic_Stock"))||(SlotStr.Contains(TEXT("FactoryStock"))&&Slot!=TEXT("M24_FactoryStock"))||Slot==TEXT("M_M16_Stock"))
+                    && ((bDSPrimary && bDSCustomStock) || !Source->IsMaterialSectionShown(I,0)))
+                ||((SlotStr.Contains(TEXT("Grip_Default"))||SlotStr.Contains(TEXT("FactoryRearGrip"))||Slot==TEXT("M_M16_PistolGrip"))
+                    && ((bDSPrimary && bDSCustomRearGrip) || !Source->IsMaterialSectionShown(I,0)))
+                ||((SlotStr.Contains(TEXT("Flash_Hider"))||SlotStr.Contains(TEXT("FactoryMuzzle"))||Slot==TEXT("M_M16_Flash_Hider"))
+                    && ((bDSPrimary && bDSCustomMuzzle) || !Source->IsMaterialSectionShown(I,0))))
+                Result.HiddenMaterials.AddUnique(I);
+        }
     }
     const bool bPrimarySource=Character.IsValid()&&Source==Character->AKMViewmodel;
     const bool bFittedRail=bPrimarySource&&(Character->ActiveInventoryWeaponDefinition==TEXT("ue_m4a1")
@@ -924,6 +934,8 @@ void UFPSPlayerBodyComponent::RebuildWeapons(const TArray<FFPSBodyWeapon>& Weapo
             const bool bHidePartFromLocalOwner=Character.IsValid()&&Character->IsLocallyControlled()&&!IsThirdPersonViewEnabled()&&!IsDeathViewActive();
             Part->bVisibleInRayTracing=!bHidePartFromLocalOwner;
             Part->ComponentTags.AddUnique(TEXT("WorldSubAttachment"));
+            if(AssetPart->GetPathName()==AKMBlackFalcon::MeshPath)
+                Part->ComponentTags.AddUnique(TEXT("AKM.BlackFalcon"));
             for(int32 I=0;I<DefinitionPart.Materials.Num();++I)if(auto* Material=DefinitionPart.Materials[I].LoadSynchronous())Part->SetMaterial(I,Material);
             FPSBodyRuneVisual::Apply(Part,DefinitionPart);
             Part->RegisterComponent();WorldParts.Add(Part);

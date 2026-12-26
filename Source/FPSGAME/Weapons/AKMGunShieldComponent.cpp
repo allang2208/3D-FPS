@@ -40,7 +40,9 @@ namespace
 {
     const FName GunShieldArcTag(TEXT("AKMGunShieldArc"));
     const FName TransientFXTag(TEXT("WeaponTransientFX"));
-    const FName BlackFalconExteriorTag(TEXT("AKMBlackFalconExterior"));
+    // Match AKMRedRidge.cpp:19 (`BlackFalconTag = TEXT("AKM.BlackFalcon")`) so 1P/3P BF_Crystal
+    // dynamically pulses with ShieldCharge and turns crimson red on DangerRed in live gameplay!
+    const FName BlackFalconExteriorTag(TEXT("AKM.BlackFalcon"));
     const FName CrystalSlotName(TEXT("BF_Crystal"));
 
     USoundAttenuation* GetGunShieldAttenuation(float FalloffCM)
@@ -65,7 +67,9 @@ namespace
         if (!Host) return nullptr;
         for (USceneComponent* Child : Host->GetAttachChildren())
         {
-            if (auto* SM = Cast<UStaticMeshComponent>(Child); IsValid(SM) && SM->ComponentHasTag(BlackFalconExteriorTag))
+            if (auto* SM = Cast<UStaticMeshComponent>(Child); IsValid(SM)
+                && (SM->ComponentHasTag(BlackFalconExteriorTag)
+                    || (SM->GetStaticMesh() && SM->GetStaticMesh()->GetPathName() == AKMBlackFalcon::MeshPath)))
             {
                 return SM;
             }

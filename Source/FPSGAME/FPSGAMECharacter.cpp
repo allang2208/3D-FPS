@@ -780,7 +780,7 @@ void AFPSGAMECharacter::InitializeWeaponVisuals(bool bPresentationOnly)
         TMap<TObjectPtr<UAnimSequence>, TObjectPtr<UAnimSequence>> BaseSupport;
         InitializeWeaponGripFamily(TEXT("base"), BaseSupport);
     }
-    const bool bSharedDrum=InitializeWeaponGripFamily(TEXT("drum"),DrumSupportAnimations);
+    const bool bSharedDrum=(!IsPistolWeapon()||IsG18Weapon()) && InitializeWeaponGripFamily(TEXT("drum"),DrumSupportAnimations);
     if(!bSharedDrum && IsHK416Weapon())
     {
         const TPair<UAnimSequence*,const TCHAR*> Support[]={{IdleAnimation,TEXT("idle")},{AimAnimation,TEXT("aim")},{FireAnimation,TEXT("fire")},{AimFireAnimation,TEXT("aim_fire")},{EquipAnimation,TEXT("equip_charge")},{InspectAnimation,TEXT("inspect")}};
@@ -2397,7 +2397,41 @@ void AFPSGAMECharacter::UpdateWeaponState(float DeltaSeconds)
     }
     // Input can start an action immediately before Tick. Do not charge that new
     // action for the elapsed interval which preceded the input event.
-    WeaponStateElapsed = static_cast<float>(FMath::Max(0.0, GetWorld()->GetTimeSeconds() - WeaponActionStartedAt));
+    const float PrevStateElapsed = WeaponStateElapsed;
+    float RawStateElapsed = static_cast<float>(FMath::Max(0.0, GetWorld()->GetTimeSeconds() - WeaponActionStartedAt));
+    // Protect local equip presentation (especially fast foregrip/quickdraw raises) from the swap frame's
+    // synchronous setup/outfit/ADS-calibration hitch (often 150-300 ms) that would otherwise advance
+    // Frame 1 straight past the raise arc into Idle (visible as instant pop-in). Normal 30-240 fps ticks
+    // (<= 35 ms first frame / <= 50 ms subsequent) and dedicated server authority stay untouched.
+    if (IsLocallyControlled() && WeaponState == EAKMWeaponState::Equipping)
+    {
+        if (bEquipFirstFramePending && RawStateElapsed > UE_SMALL_NUMBER)
+        {
+            bEquipFirstFramePending = false;
+            constexpr float FirstFrameHitchThreshold = 0.035f;
+            constexpr float FirstFrameTargetStep = 1.0f / 60.0f;
+            if (RawStateElapsed > FirstFrameHitchThreshold)
+            {
+                const float SwapHitchExcess = RawStateElapsed - FirstFrameTargetStep;
+                WeaponActionStartedAt += static_cast<double>(SwapHitchExcess);
+                RawStateElapsed = FirstFrameTargetStep;
+            }
+        }
+        else if (PrevStateElapsed > 0.0f)
+        {
+            constexpr float MaxLocalEquipStepSeconds = 0.05f;
+            constexpr float MaxEquipMidHitchCredit = 0.30f;
+            const float Step = RawStateElapsed - PrevStateElapsed;
+            if (Step > MaxLocalEquipStepSeconds && EquipHitchCreditSeconds < MaxEquipMidHitchCredit)
+            {
+                const float Absorb = FMath::Min(Step - MaxLocalEquipStepSeconds, MaxEquipMidHitchCredit - EquipHitchCreditSeconds);
+                WeaponActionStartedAt += static_cast<double>(Absorb);
+                EquipHitchCreditSeconds += Absorb;
+                RawStateElapsed -= Absorb;
+            }
+        }
+    }
+    WeaponStateElapsed = RawStateElapsed;
     if(IsReloading() && !AdvanceReloadStages())return;
     const bool TubeFeedCues=IsTubeShotgunWeapon()&&IsReloading()&&!bSuper90SpeedReload&&!bReloadCycleOnly;
     const float CueClock=TubeFeedCues?WeaponStateElapsed*Super90ReloadRate:
@@ -4006,6 +4040,8 @@ void AFPSGAMECharacter::StartEquipCharge()
     }
     WeaponState = EAKMWeaponState::Equipping;
     WeaponActionStartedAt = GetWorld()->GetTimeSeconds();
+    bEquipFirstFramePending = true;
+    EquipHitchCreditSeconds = 0.0f;
     if (IsPistolWeapon()) NextAllowedShotTime = WeaponActionStartedAt;
     WeaponStateElapsed = 0.0f;
     bMW19MeleeHitSwitched = false;
@@ -5159,6 +5195,10 @@ void AFPSGAMECharacter::UpdateActionPose(float DeltaSeconds)
     GunplayAnimation->IdleClip = PistolEmpty ? PistolIdleEmptyAnimation.Get()
         : bMW19Empty ? MW19IdleEmptyAnimation.Get()
         : DrumPose(IdleAnimation);
+    // DrumPose lazily initializes foregrip animation profiles on first tick after a swap;
+    // ensure GripProfile reflects any profile loaded above before TickAnimation evaluates Frame 0.
+    if (!GunplayAnimation->GripProfile)
+        GunplayAnimation->GripProfile = WeaponGripProfileFor(ResolveRifleGripProfile());
     RifleHipFraming.SelectIdle(GunplayAnimation->IdleClip,GunplayAnimation->GripProfile);
     GunplayAnimation->AimClip=PistolEmpty ? PistolAimEmptyAnimation.Get() : DrumPose(AimAnimation);
     GunplayAnimation->BaseTime = FeedbackTime;
@@ -5328,6 +5368,7 @@ void AFPSGAMECharacter::UpdateActionPose(float DeltaSeconds)
         GunplayAnimation->bActionIsAimFire = ActionBase && (ActionBase == AimFireAnimation || ActionBase == PistolAimFireLastAnimation);
     }
     if(BipodDeployment)BipodDeployment->ApplyHandPose(*GunplayAnimation);
+    GunplayAnimation->bM24ModularStock = IsM24Weapon() && SniperSkeletonStock::UsesM24DirectStock(StockAttachment);
     GunplayAnimation->bRevolver = bUseDanWesson715;
     GunplayAnimation->RevolverLiveRounds = bPistolWorkbench ? MagazineCapacity : MagazineAmmo;
     GunplayAnimation->RevolverCartridges = bPistolWorkbench ? MagazineCapacity : RevolverCaseCount;

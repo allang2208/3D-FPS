@@ -1,0 +1,74 @@
+{
+  "batch": "M24AegisUGR2Closeout_20261226",
+  "base_origin_main": "11e072f8e",
+  "direct_published_summary": {
+    "new_self_contained_source_files": [
+      "Source/FPSGAME/Weapons/RearGripStandardSRGI1.h & Source/FPSGAME/Weapons/RearGripStandardSRGI1.cpp (zero-adapter UGR-2/V6.3 universal rear-grip mount registry across all 11 long-gun platforms, retiring legacy SRGI-1 adapters; idempotent NoCollision/CastShadow/HWRT/DF/GI/4500cm cull enforcement on reused components)",
+      "Source/FPSGAME/Weapons/M24ModStockRightHandNode.h (1P zero-stretch AnimationCore::SolveTwoBoneIK right-hand reposition + lowerarm_twist_02/01 distribution + 15-finger wrap for M24 Advanced Action independent-grip stocks with SmoothStep(0.8..4.5cm) release during bolt/reload/inspect/melee, 0 DS cost)"
+    ],
+    "modified_self_contained_source_files": [
+      "Source/FPSGAME/Weapons/AKMBodyExterior.h (routes AKMBodyExterior::RearGripPath to /Game/Weapons/RearGripUGR2/Grips/SM_UGR2_StableAntiSlip)",
+      "Source/FPSGAME/Weapons/AKMGunShieldComponent.cpp (aligns BlackFalconExteriorTag to AKM.BlackFalcon and adds AKMBlackFalcon::MeshPath fallback in FindBlackFalconExteriorChild for 1P/3P BF_Crystal ShieldCharge & DangerRed sync)",
+      "Source/FPSGAME/Weapons/M4EnergyAccelerator.cpp (retires legacy rear-grip extension shims now superseded by integral UGR-2 receiver seat)",
+      "Source/FPSGAME/Weapons/M4HandstopVisual.cpp (eagerly binds active RSh-12 foregrip profile right after mesh attachment so Frame 0 of equip has valid GripProfile)",
+      "Source/FPSGAME/Weapons/PhantomRearGripVisual.cpp (routes all 11 long-gun platforms through RearGripStandardSRGI1::IsStandardizedForHost/Configure while keeping M24 factory-stock thin wrap & Advanced Action gating)",
+      "Source/FPSGAME/Weapons/RSH12WeaponAssets.h (updates RSh-12 foregrip draw R2 duration 90/180s = 0.500s, CatchContact=0.345s, CatchCue=0.305s)",
+      "Source/FPSGAME/Weapons/RevolverBasiliskFit.h (adds coordinate-invariant ik_hand_l relative reversed-holster trajectory + 0.42x softened rotation delta + outward clearance arc across all 5 RSh-12 foregrips)",
+      "Source/FPSGAME/Weapons/SniperSkeletonStock.h (recognizes SM_UGR2_{PhantomSL,StableAntiSlip,Balanced} in M24 grip family & variant reverse-mapping)",
+      "Source/FPSGAME/Weapons/Super90RearGripAssets.h & Source/FPSGAME/Weapons/Super90RearGripAssets.cpp (Option B: retires independent Super90 rear-grip replacements, keeps S90_FactoryRearGrip always visible)",
+      "Source/FPSGAME/Weapons/WeaponActionCameraComponent.cpp (tunes EquipRSH12ForegripDraw camera settle curve to 0.500s / 0.345s R2 reversed-holster clock)",
+      "Source/FPSGAME/Weapons/WeaponEquipCameraAuditCommandlet.cpp (adds -RSH12EquipAudit headless regression harness verifying swap-frame hitch absorption & foregrip draw progression)",
+      "Source/FPSGAME/Weapons/WeaponSurfaceStandard.h (registers /Game/Weapons/AKMBlackFalcon/R7/, /Game/Weapons/M24/AdvancedAction20261224/, /Game/Weapons/PhantomRearGripV2_20261224/, and /Game/Weapons/RearGripUGR2/ in SelfWetSource())"
+    ],
+    "surgically_patched_shared_files": [
+      "Config/DefaultGame.ini (adds AlwaysCook entries for /Game/Weapons/M24/AdvancedAction20261224, /Game/Weapons/PhantomRearGripV2_20261224, and /Game/Weapons/RearGripUGR2)",
+      "Content/ColdSteelData/gunsmith.json (updates m24_advanced_action ESR-24M description; removes retired Super90 reargrip slot for Option B; validate_modification_copy_standard violations=0)",
+      "Docs/Production/README.md (registers ESR-24M, AEGIS-74MC R7, RSh-12 R2, UGR-2/V6.3 + 2026-12-26 closeout P0 hardening & publication summary)",
+      "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp (removes retired S90_FactoryRearGrip hiding, captures generic factory stock/reargrip/muzzle HiddenMaterials for both DS and non-DS via !IsMaterialSectionShown, and adds AKM.BlackFalcon tag on 3P SM_AKM_BlackFalcon_Exterior counterpart of local FPSPlayerBodyWeaponAssembly.cpp)",
+      "Source/FPSGAME/FPSGAMECharacter.h (adds client-local bEquipFirstFramePending and EquipHitchCreditSeconds for swap-frame hitch absorption)",
+      "Source/FPSGAME/FPSGAMECharacter.cpp (unsplit origin/main counterpart of local FPSGAMECharacter{ActionPose,Initialization,WeaponState}.cpp: adds swap-frame & mid-equip hitch guard, eager GripProfile fallback on Frame 0, bM24ModularStock propagation, and pistol drum-reload skip)",
+      "Source/FPSGAME/UI/ColdSteelIconResources.cpp (routes standardized reargrip icons through RearGripStandardSRGI1, prevents QBZ191/AR416 from intercepting reargrip, guards M24 default grip on m24_advanced_action, and skips retired Super90 reargrip)",
+      "Source/FPSGAME/UI/ColdSteelStaminaHUD.cpp (wraps Column 2 value readouts in USizeBox and locks MinDesiredWidth via FSlateFontMeasure so Gun Shield, Mount Stamina, and Player Stamina bars match exact pixel length)",
+      "Source/FPSGAME/UI/ColdSteelWeaponIcons.cpp (includes RearGripStandardSRGI1.h and invokes ClearAdapter(Mesh) during icon rig reset)",
+      "Source/FPSGAME/Weapons/FPSGunplayAnimInstance.h & Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp (wires FM24ModStockRightHandNode, bM24ModularStock flag, and ConfigurePreviewPose)",
+      "Source/FPSGAME/Weapons/PistolDualWieldComponent.cpp (adds client-local first-frame swap hitch guard for dual/lone-left pistol equip)",
+      "Source/FPSGAME/Weapons/ShotgunAttachmentAuditCommandlet.cpp (adds regression assertion confirming retired Super90 reargrip is unexposed and stripped by Normalize())",
+      "skills/ue5-weapon-workflow/SKILL.md (adds pointer to ugr2-reargrip-esr24m-aegis-and-rsh12-contracts.md)",
+      "skills/_shared/fpsgame-task-closeout-audit/references/closeout-audit-checklist.md (adds bullet for 3P exterior tag sync, non-DS CaptureWeapon generic slot capture, reused component render-flag idempotency, dual-side WeaponWetness, and <4 LOD SK auto-upgrade)"
+    ],
+    "new_skill_files": [
+      "skills/ue5-weapon-workflow/references/ugr2-reargrip-esr24m-aegis-and-rsh12-contracts.md"
+    ],
+    "final_approved_tool_scripts": [
+      "Tools/Weapons/M24AdvancedAction_20261224/{README.md,m24_aas_common.py,m24_aas_assemblies.py,m24_aas_decals.py,build_esr24m_hilo.py,bake_esr24m_pbr.py,export_esr24m_fbx.py,compose_esr24m_icons.py,import_esr24m_ue5.py,audit_esr24m_ue5.py}",
+      "Tools/Weapons/AKMCrystalShield_20261224/{README.md,akm_aegis_common.py,akm_aegis_assemblies.py,akm_aegis_decals.py,akm_aegis_receiver_r4.py,build_akm_aegis_hilo.py,bake_akm_aegis_pbr.py,export_akm_aegis_fbx.py,compose_akm_aegis_icons.py,import_akm_aegis_ue5.py}",
+      "Tools/RSH12ForegripDraw_20261222/{README.md,author_reverse_holster_r2.py,export_and_audit_r2.py,import_r2_ue5.py,verify_r2_ue5.py}",
+      "Tools/Weapons/PhantomRearGripV2_20261224/{README.md,phantom_grip_common_r2.py,build_phantom_concept_r2.py,build_phantom_model_r1_hilo.py,bake_phantom_model_r1_pbr.py,fit_phantom_all12_blender.py,import_phantom_all12_ue5.py,verify_fit_and_compose_icons.py}",
+      "Tools/Weapons/RearGripUGR2_CleanV4/build_phantom_v3_cad.py",
+      "Tools/Weapons/RearGripUGR2_Rifles/{step1_backup_and_export_rifles_ue5.py,step2_build_all18_rifles_blender.py,step3_import_rifles_production_ue5.py,ugr2_cnc_guard_builder_v2.py,ugr2_smooth_conformal.py}",
+      "Tools/Weapons/RearGripUGR2_Phase2/step1_backup_and_export_phase2_ue5.py",
+      "Tools/Weapons/RearGripUGR2_V63/{ugr2_v63_core.py,step1_build_v63_grips_and_18rifles.py,step2_build_v63_phase2_nonrifles.py,step3_import_all_v63_production_ue5.py}"
+    ],
+    "publication_files": [
+      "Docs/Publication/M24AegisUGR2Closeout_20261226/README.md",
+      "Docs/Publication/M24AegisUGR2Closeout_20261226/retired-summary.json",
+      "Docs/Publication/M24AegisUGR2Closeout_20261226/Integration/order.json"
+    ]
+  },
+  "local_host_only_hooks_excluded_to_prevent_concurrent_leak": [
+    "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp (not yet on origin/main; local host carries RSh-12 foregrip/profile preload, all-11-platform !IsRunningDedicatedServer() UGR-2 + M24 Advanced Action preload, and QBZ191 reargrip skip)",
+    "Source/FPSGAME/UI/ArtisanRefitAnchors.cpp (not yet on origin/main; local host removes retired Super90 reargrip refit anchor)",
+    "Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp (local split of origin/main FPSPlayerBodyEquipment.cpp; equivalent AKM.BlackFalcon tag patch applied directly to origin/main FPSPlayerBodyEquipment.cpp)",
+    "Source/FPSGAME/FPSGAMECharacter{ActionPose,Initialization,WeaponState}.cpp (local splits of origin/main FPSGAMECharacter.cpp; equivalent hitch guard, Frame-0 GripProfile fallback, bM24ModularStock, and pistol drum-reload skip applied directly to origin/main FPSGAMECharacter.cpp)"
+  ],
+  "local_binary_dependencies_not_committed": [
+    "/Game/Weapons/M24/AdvancedAction20261224/ (6x 4K PBR + 2x M_ESR24M_* self-wet SM6 materials) & 4x 4-LOD Non-Nanite M24 StaticMeshes + FramedFirearms ESR-24M icons",
+    "/Game/Weapons/AKMBlackFalcon/R7/ (6x 4K PBR + 2K crystal fracture + 3x M_AKM_Aegis_* self-wet SM6 materials) & SM_AKM_BlackFalcon_Exterior (4-LOD) + FramedFirearms AEGIS-74MC icon",
+    "/Game/Weapons/RSH12/ForegripDraw20261222/Animations/A_RSH12_foregrip_draw (R2 180Hz 0.500s reversed-holster draw)",
+    "/Game/Weapons/RearGripUGR2/ (6x 4-LOD SM_UGR2_* grips including pure CAD PHANTOM-SL V3.1, M_UGR2_Guard_Master with WeaponWetness, 22 guard MIs + 4 trigger MIs, 78 streaming textures)",
+    "22x 4-LOD upgraded long-gun SkeletalMeshes (including 3x AKM upgraded 1->4 LOD) + 2x 4-LOD AKM FireLance exteriors",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/{M24AdvancedAction_20261224,AKMCrystalShield_20261224,RSH12ForegripDraw_20261222,PhantomRearGripV2_20261224,RearGripUnifiedStandard_20261225}/ (final blends, FBXs, textures, rollback backups & retired.json)",
+    "Y:/备份/FPSGAME_AssetClean_20261226/RearGripUGR2_Preview/ (SHA-256 backup of 2 removed zero-reference AlwaysCook preview meshes)"
+  ],
+  "note": "All 5 deliverables passed UE 5.8 -NullRHI cold-reload asset/LOD/material verification (COLD_VERIFY_ALL_PASS) and validate_modification_copy_standard.py (violations=0). All 7 C++ files edited during closeout P0 hardening compiled to fresh .obj with 0 errors on local host (final DLL link temporarily blocked only by concurrent session's unrelated Dungeons/AuthoredDungeonGenerator.cpp(1124) C4458). runtime_tested=false."
+}

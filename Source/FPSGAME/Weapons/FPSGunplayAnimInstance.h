@@ -100,6 +100,11 @@ public:
     // Procedural right-thumb rifle fire-selector flick (0 deg wrist/hand twist).
     float FireSelectorThumbWeight = 0.0f;
     FQuat FireSelectorThumbDelta[3] = { FQuat::Identity, FQuat::Identity, FQuat::Identity };
+    // M24 Advanced Action with modular independent-grip stock (Skeleton/Carbon):
+    // repositions right hand onto vertical UGR-2 pistol grip via zero-stretch 2-Bone IK.
+    bool bM24ModularStock = false;
+    UFUNCTION(BlueprintCallable, Category="Gunplay")
+    void ConfigurePreviewPose(UAnimSequence* InIdle, UAnimSequence* InAction, float InActionTime, float InActionAlpha, bool bInM24ModularStock);
 protected:
     virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override;
     virtual void DestroyAnimInstanceProxy(FAnimInstanceProxy* Proxy) override;

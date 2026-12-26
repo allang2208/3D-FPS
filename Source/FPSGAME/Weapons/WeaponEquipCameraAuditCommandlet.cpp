@@ -1,5 +1,32 @@
 #include "WeaponEquipCameraAuditCommandlet.h"
 #include "WeaponActionCameraComponent.h"
+#include "RuneSwordComponent.h"
+#include "RuneSwordMeshComponent.h"
+#include "../Production/ProductionToolComponent.h"
+#include "../Production/ProductionToolMeshComponent.h"
+#include "FPSGunplayAnimInstance.h"
+#include "WeaponGripProfile.h"
+#include "RSH12WeaponAssets.h"
+#include "Kukri/OffhandKukriComponent.h"
+#include "Kukri/KukriWeaponComponent.h"
+#include "Kukri/KukriArmsMeshComponent.h"
+#include "ModularSwordVisual.h"
+#include "Kukri/OffhandBladeDraw.h"
+#include "Kukri/KukriRhythm.h"
+#include "Kukri/KukriDrawRhythm.h"
+#include "Kukri/HatchetPairRhythm.h"
+#include "Kukri/OffhandAxeQuickMotion.h"
+#include "Kukri/GhostScytheMistCaptureCommandlet.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Engine/AssetManager.h"
+#include "Engine/StreamableManager.h"
+#include "Engine/TextureCube.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "ImageUtils.h"
+#include "RenderingThread.h"
 #include "../FPSGAMECharacter.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "Animation/AnimSequence.h"
@@ -18,6 +45,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Containers/Ticker.h"
 #include "Serialization/JsonSerializer.h"
 #if WITH_EDITOR
 #include "AssetCompilingManager.h"
@@ -25,7 +53,173 @@
 
 int32 UWeaponEquipCameraAuditCommandlet::Main(const FString& Params)
 {
+    if(FParse::Param(*Params,TEXT("ChainSlashQA")))
+    {
+#include "ChainSlashAudit.inl"
+    }
+    if(FParse::Param(*Params,TEXT("WhirlwindRhythmQA")))
+    {
+#include "WhirlwindRhythmAudit.inl"
+    }
+    if(FParse::Param(*Params,TEXT("TwoHandedMeleeCombatQA")))
+    {
+#include "TwoHandedMeleeCombatAudit.inl"
+    }
+    if(FParse::Param(*Params,TEXT("OneHandedMeleeEquipQA")))
+    {
+#include "Kukri/OneHandedMeleeEquipAudit.inl"
+    }
+    if(FParse::Param(*Params,TEXT("PistolOffhandEquipQA")))
+    {
+#include "Kukri/PistolOffhandEquipAudit.inl"
+    }
+    if(FParse::Param(*Params,TEXT("RSH12EquipAudit")))
+    {
+        const FString OrigCmd=FCommandLine::Get(), AuditSlot=TEXT("RSH12EquipAudit_")+FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        FCommandLine::Set(*(TEXT("RSH12EquipAudit -ColdSteelProfile=")+AuditSlot));
+        auto* GI=NewObject<UGameInstance>(GEngine);GI->AddToRoot();GI->InitializeStandalone(TEXT("RSH12EquipAuditWorld"));
+        auto* World=GI->GetWorld();auto* Model=GI->GetSubsystem<UColdSteelStatusModel>();
+        if(!World||!Model){return 2;}
+        auto* Pawn=World->SpawnActor<AFPSGAMECharacter>();auto* PC=World->SpawnActor<APlayerController>();
+        PC->SetAsLocalPlayerController();PC->Possess(Pawn);
+        auto* Local=NewObject<ULocalPlayer>(GEngine);GI->AddLocalPlayer(Local,FPlatformUserId::CreateFromInternalId(0));PC->SetPlayer(Local);
+        Pawn->FirstPersonCamera->Activate(true);Pawn->GetCharacterMovement()->SetMovementMode(MOVE_None);
+        Pawn->bWasGrounded=false;Pawn->CameraMotionScale=.45f;
+        if(auto* C=IConsoleManager::Get().FindConsoleVariable(TEXT("fps.body.AsyncPreload")))C->Set(0,ECVF_SetByCode);
+        Pawn->DispatchBeginPlay();Model->AttachPawn(Pawn);
+        Pawn->SetActorTickEnabled(false);Pawn->GetCharacterMovement()->SetComponentTickEnabled(false);
+#if WITH_EDITOR
+        FAssetCompilingManager::Get().FinishAllCompilation();
+#endif
+        auto Step=[&](float Dt)
+        {
+            ++GFrameCounter;World->Tick(LEVELTICK_TimeOnly,Dt);
+            Pawn->UpdateWeaponState(Dt);Pawn->UpdateWeaponFeedback(Dt);Pawn->UpdateCamera(Dt);
+            Pawn->UpdateViewmodel(Dt);Pawn->UpdateActionPose(Dt);
+            if(Pawn->AKMViewmodel){Pawn->AKMViewmodel->TickAnimation(Dt,false);Pawn->AKMViewmodel->RefreshBoneTransforms();}
+        };
+        auto BoneCS=[&](const TCHAR* Name)->FVector
+        {
+            if(!Pawn->AKMViewmodel)return FVector::ZeroVector;
+            const int32 Idx=Pawn->AKMViewmodel->GetBoneIndex(FName(Name));
+            if(Idx==INDEX_NONE)return FVector::ZeroVector;
+            return Pawn->AKMViewmodel->GetBoneTransform(Idx,FTransform::Identity).GetLocation();
+        };
+        struct FCaseSpec{const TCHAR* Name;const TCHAR* Foregrip;bool bQuickdraw;float HitchDt;};
+        const FCaseSpec Specs[]={
+            {TEXT("user_tactvert_quickdraw_60fps"),TEXT("tactical_vertical_foregrip"),true,0.f},
+            {TEXT("user_tactvert_quickdraw_hitch180ms"),TEXT("tactical_vertical_foregrip"),true,0.180f},
+            {TEXT("user_tactvert_quickdraw_hitch260ms"),TEXT("tactical_vertical_foregrip"),true,0.260f},
+            {TEXT("tactvert_noquickdraw_60fps"),TEXT("tactical_vertical_foregrip"),false,0.f},
+            {TEXT("tactvert_noquickdraw_hitch260ms"),TEXT("tactical_vertical_foregrip"),false,0.260f},
+            {TEXT("vertical_60fps"),TEXT("vertical_foregrip"),false,0.f},
+            {TEXT("angled_60fps"),TEXT("angled_foregrip"),false,0.f},
+            {TEXT("canted_60fps"),TEXT("canted_foregrip"),false,0.f},
+            {TEXT("prism_60fps"),TEXT("prism_handstop"),false,0.f},
+            {TEXT("bare_no_foregrip_60fps"),TEXT("false"),false,0.f},
+        };
+        int32 FailCount=0;
+        for(const FCaseSpec& S : Specs)
+        {
+            auto Seed=Model->Snapshot();Seed.Items.Reset();Seed.ActiveWeaponSlot=6;Seed.ActiveProductionTool.Reset();
+            auto QBZ=Model->CreateItem(TEXT("ue_qbz191"));QBZ.Place=1;QBZ.Cell=6;QBZ.Magazine=30;Seed.Items.Add(QBZ);
+            auto RSH=Model->CreateItem(TEXT("ue_rsh12"));RSH.Place=1;RSH.Cell=9;RSH.Magazine=5;
+            {
+                TSharedPtr<FJsonObject> Data;
+                FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(RSH.Data),Data);
+                if(!Data)Data=MakeShared<FJsonObject>();
+                auto Parts=MakeShared<FJsonObject>();
+                if(FCString::Strcmp(S.Foregrip,TEXT("false"))!=0)Parts->SetStringField(TEXT("underbarrel"),S.Foregrip);
+                if(S.bQuickdraw)Parts->SetStringField(TEXT("grip_body"),TEXT("rsh12_quickdraw_grip"));
+                Parts->SetStringField(TEXT("optic"),TEXT("rsh12_tactical_square_sight"));
+                Parts->SetStringField(TEXT("reargrip"),TEXT("pistol_grip_quickdot"));
+                Parts->SetStringField(TEXT("reload_device"),TEXT("rsh12_speedloader_5"));
+                Parts->SetStringField(TEXT("tactical"),TEXT("blessed_laser"));
+                Data->SetObjectField(TEXT("gunsmith_parts"),Parts);
+                RSH.Data.Reset();
+                FJsonSerializer::Serialize(Data.ToSharedRef(),TJsonWriterFactory<>::Create(&RSH.Data));
+            }
+            Seed.Items.Add(RSH);
+            Model->CommitState(Seed);
+            for(int32 I=0;I<30;++I)Step(1.f/60.f);
+            // Perform weapon switch QBZ -> RSH-12 (exact gameplay path)
+            const double T0=FPlatformTime::Seconds();
+            const bool bCycled=Model->CycleWeapon();
+            const double SwapMs=(FPlatformTime::Seconds()-T0)*1000.0;
+            const FString F0Profile=Pawn->GunplayAnimation&&Pawn->GunplayAnimation->GripProfile?Pawn->GunplayAnimation->GripProfile->GetName():TEXT("NULL");
+            const FString F0Clip=Pawn->GunplayAnimation&&Pawn->GunplayAnimation->ActionClip?Pawn->GunplayAnimation->ActionClip->GetName():TEXT("NULL");
+            const float F0Alpha=Pawn->GunplayAnimation?Pawn->GunplayAnimation->ActionAlpha:-1.f;
+            const FVector F0Gun=BoneCS(TEXT("WPN_root"));
+            const FVector F0HL=BoneCS(TEXT("hand_l"));
+            const FVector F0IKL=BoneCS(TEXT("ik_hand_l"));
+            // Also check RequiredBones for ik_hand_l
+            bool bIKLeftValid=false;
+            if(Pawn->GunplayAnimation)
+            {
+                const auto& Req=Pawn->GunplayAnimation->GetRequiredBones();
+                bIKLeftValid=Req.GetCompactPoseIndexFromSkeletonIndex(Req.GetReferenceSkeleton().FindBoneIndex(TEXT("ik_hand_l"))).IsValid();
+            }
+            UE_LOG(LogTemp,Display,TEXT("RSH12_AUDIT_START case=%s cycled=%d swap_ms=%.1f has_fg=%d fg_clip=%s eq_clip=%s act_clip=%s rate=%.2f state_dur=%.4f act_dur=%.4f f0_prof=%s f0_clip=%s f0_alpha=%.3f f0_gunZ=%.2f f0_hlZ=%.2f f0_iklZ=%.2f ik_req=%d"),
+                S.Name,bCycled?1:0,SwapMs,Pawn->HasRSH12Foregrip()?1:0,
+                *GetNameSafe(Pawn->RSH12ForegripDrawAnimation),*GetNameSafe(Pawn->EquipAnimation),*GetNameSafe(Pawn->ActiveActionAnimation),
+                Pawn->FirearmEquipRate,Pawn->WeaponStateDuration,Pawn->ActionDuration,
+                *F0Profile,*F0Clip,F0Alpha,F0Gun.Z,F0HL.Z,F0IKL.Z,bIKLeftValid?1:0);
+            TArray<float> GunZHist;
+            TArray<float> HLZHist;
+            TArray<int32> StateHist;
+            TArray<float> ElapsedHist;
+            TArray<float> AlphaHist;
+            GunZHist.Add(F0Gun.Z);HLZHist.Add(F0HL.Z);StateHist.Add((int32)Pawn->WeaponState);ElapsedHist.Add(0.f);AlphaHist.Add(F0Alpha);
+            // Also simulate real gameplay path where Frame 0 Tick runs with dt=0 at T_swap before Frame 1's hitch dt!
+            Pawn->UpdateWeaponState(0.f);
+            for(int32 F=1;F<=55;++F)
+            {
+                const float Dt=(F==1 && S.HitchDt>0.f)?S.HitchDt:(1.f/60.f);
+                Step(Dt);
+                const FVector G=BoneCS(TEXT("WPN_root"));
+                const FVector HL=BoneCS(TEXT("hand_l"));
+                const FVector IKL=BoneCS(TEXT("ik_hand_l"));
+                GunZHist.Add(G.Z);HLZHist.Add(HL.Z);StateHist.Add((int32)Pawn->WeaponState);ElapsedHist.Add(Pawn->WeaponStateElapsed);
+                AlphaHist.Add(Pawn->GunplayAnimation?Pawn->GunplayAnimation->ActionAlpha:0.f);
+                if(F==1||F==2||F==4||F==8||F==12||F==18||F==24||F==35)
+                {
+                    const FString PName=Pawn->GunplayAnimation&&Pawn->GunplayAnimation->GripProfile?Pawn->GunplayAnimation->GripProfile->GetName():TEXT("NULL");
+                    UE_LOG(LogTemp,Display,TEXT("  frame=%02d dt=%.3f st=%d elap=%.4f actT=%.4f alpha=%.3f prof=%s gunZ=%.2f hlZ=%.2f iklZ=%.2f"),
+                        F,Dt,(int32)Pawn->WeaponState,Pawn->WeaponStateElapsed,
+                        Pawn->GunplayAnimation?Pawn->GunplayAnimation->ActionTime:0.f,
+                        Pawn->GunplayAnimation?Pawn->GunplayAnimation->ActionAlpha:0.f,
+                        *PName,G.Z,HL.Z,IKL.Z);
+                }
+            }
+            const float IdleZ=GunZHist.Last();
+            const float IdleHLZ=HLZHist.Last();
+            int32 RaisingFrames=0;float MinDZ=0.f;float MinHLDZ=0.f;
+            for(int32 F=1;F<GunZHist.Num();++F)
+            {
+                const float dZ=GunZHist[F]-IdleZ;
+                MinDZ=FMath::Min(MinDZ,dZ);
+                MinHLDZ=FMath::Min(MinHLDZ,HLZHist[F]-IdleHLZ);
+                if(dZ<-1.5f)++RaisingFrames;
+            }
+            const bool bForegripExpected=FCString::Strcmp(S.Foregrip,TEXT("false"))!=0;
+            const int32 MinExpectedFrames=S.bQuickdraw?6:11;
+            const bool bOk=bForegripExpected
+                ? (F0Profile!=TEXT("NULL") && RaisingFrames>=MinExpectedFrames && (GunZHist[1]-IdleZ)<-18.f && MinHLDZ<-30.f && StateHist.Last()==(int32)EAKMWeaponState::Idle)
+                : (F0Profile==TEXT("DA_RSH12_base") && RaisingFrames>=10);
+            if(!bOk)++FailCount;
+            UE_LOG(LogTemp,Display,TEXT("RSH12_AUDIT_SUMMARY case=%s ok=%d idleZ=%.2f f0_dZ=%.2f f1_dZ=%.2f min_postF0_dZ=%.2f min_hl_dZ=%.2f raising_frames=%d f0_prof=%s"),
+                S.Name,bOk?1:0,IdleZ,GunZHist[0]-IdleZ,GunZHist[1]-IdleZ,MinDZ,MinHLDZ,RaisingFrames,*F0Profile);
+        }
+        if(Pawn->HasActorBegunPlay())Pawn->EndPlay(EEndPlayReason::Quit);
+        GI->Shutdown();GEngine->DestroyWorldContext(World);World->DestroyWorld(false);GI->RemoveFromRoot();FCommandLine::Set(*OrigCmd);
+        UE_LOG(LogTemp,Display,TEXT("RSH12_AUDIT_DONE failures=%d"),FailCount);
+        return FailCount?1:0;
+    }
+#if WITH_EDITOR
+    if(FParse::Param(*Params,TEXT("HydraulicMotion")))return RunHydraulicMotion(Params);
+#endif
     if(FParse::Param(*Params,TEXT("M249Wrist")))return RunM249WristReview(Params);
+    if(FParse::Param(*Params,TEXT("BoltSlapQA")))return RunBoltSlapReview(Params);
     FString Out=FPaths::ProjectDir()/TEXT("SourceAssets/LMGEquipCamera20261110/Review.json");
     FParse::Value(*Params,TEXT("Out="),Out);
     auto Report=MakeShared<FJsonObject>();TArray<TSharedPtr<FJsonValue>> Cases;int32 Failures=0;
