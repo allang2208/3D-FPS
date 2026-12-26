@@ -189,6 +189,9 @@ void SSmartTurretDrawer::Construct(const FArguments& Args)
 			SNew(SBox).HeightOverride(24.f)
 			[
 				SAssignNew(FilterButtons[FIdx], SButton)
+				.IsFocusable(false)
+				.IsFocusable(false)
+				.IsFocusable(false)
 				.ButtonStyle(&FilterPillStyle(FIdx == 0))
 				.ContentPadding(FMargin(8, 2))
 				.OnClicked_Lambda([this, FIdx]()
@@ -249,7 +252,7 @@ void SSmartTurretDrawer::Construct(const FArguments& Args)
 							]
 							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 							[
-								SNew(SButton).ButtonStyle(&ColdSteelMarketCard::SecondaryActionStyle()).ContentPadding(FMargin(10, 5))
+								SNew(SButton).ButtonStyle(&ColdSteelMarketCard::SecondaryActionStyle()).IsFocusable(false).IsFocusable(false).ContentPadding(FMargin(10, 5))
 								.ToolTip(ColdSteelToolTip::Make(TText(TEXT("收起枪械挂载台"))))
 								.OnClicked_Lambda([this]() { RequestClose(); return FReply::Handled(); })
 								[
@@ -780,7 +783,7 @@ void SSmartTurretDrawer::RebuildMountedCard()
 			[
 				SNew(SBox).MinDesiredWidth(76.f).HeightOverride(28.f)
 				[
-					SNew(SButton).ButtonStyle(&ColdSteelMarketCard::SecondaryActionStyle())
+					SNew(SButton).ButtonStyle(&ColdSteelMarketCard::SecondaryActionStyle()).IsFocusable(false)
 					.HAlign(HAlign_Center).VAlign(VAlign_Center).ContentPadding(FMargin(10, 0))
 					.OnClicked_Lambda([this]() { OnUnmount.ExecuteIfBound(); return FReply::Handled(); })
 					[
@@ -930,7 +933,7 @@ void SSmartTurretDrawer::RebuildCandidateList()
 				[
 					SNew(SBox).MinDesiredWidth(72.f).HeightOverride(28.f)
 					[
-						SNew(SButton).ButtonStyle(&ColdSteelMarketCard::PurchaseStyle())
+						SNew(SButton).ButtonStyle(&ColdSteelMarketCard::PurchaseStyle()).IsFocusable(false).IsFocusable(false).IsFocusable(false)
 						.HAlign(HAlign_Center).VAlign(VAlign_Center).ContentPadding(FMargin(10, 0))
 						.OnClicked_Lambda([this, InstanceId]()
 						{

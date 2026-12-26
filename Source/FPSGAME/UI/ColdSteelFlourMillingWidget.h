@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "ColdSteelWorkbenchTheme.h"
 #include "ColdSteelFlourMillingWidget.generated.h"
 
 class AActor;
@@ -13,6 +14,7 @@ class UCanvasPanelSlot;
 class UGridPanel;
 class UGridSlot;
 class UHorizontalBox;
+class UHorizontalBoxSlot;
 class UImage;
 class UOverlay;
 class UProgressBar;
@@ -26,6 +28,7 @@ class UVerticalBoxSlot;
 class UColdSteelHUDWidget;
 class UColdSteelStatusModel;
 class UFlourMillingSystem;
+class UColdSteelWorkbenchChrome;
 
 /**
  * Windmill Flour Milling drawer (Cold-Steel Workbench template + Blast-Furnace Smelting progress bar & format).
@@ -85,10 +88,16 @@ private:
     const FSlateBrush* IconFor(const FString& Definition);
 
     UFUNCTION() void HandleClose();
+    UFUNCTION() void HandleRulesToggle();
     UFUNCTION() void HandleBatchMinus();
     UFUNCTION() void HandleBatchPlus();
+    UFUNCTION() void HandleBatch1();
+    UFUNCTION() void HandleBatch5();
+    UFUNCTION() void HandleBatch10();
+    UFUNCTION() void HandleBatchMax();
     UFUNCTION() void HandleStart();
     UFUNCTION() void HandleCollect();
+    void ApplyQuickBatch(int64 NewBatch);
 
     void HandleModelChanged();
     void HandleNetworkResult(const FString& Mode, bool bSuccess, const FString& Message);
@@ -102,6 +111,23 @@ private:
     UPROPERTY(Transient) TObjectPtr<UBorder> ShellOutline;
     UPROPERTY(Transient) TObjectPtr<UBackgroundBlur> Blur;
     UPROPERTY(Transient) TObjectPtr<UBorder> Shell;
+    UPROPERTY(Transient) TObjectPtr<UColdSteelWorkbenchChrome> Chrome;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> BadgeSize;
+    UPROPERTY(Transient) TObjectPtr<UBorder> BadgeBorder;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> BadgeGlyph;
+    UPROPERTY(Transient) TObjectPtr<UBorder> SupplyPill;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> SupplyPillLabel;
+    UPROPERTY(Transient) TObjectPtr<UButton> RulesButton;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> RulesButtonLabel;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> RulesSize;
+    UPROPERTY(Transient) TObjectPtr<UButton> CloseButton;
+    UPROPERTY(Transient) TObjectPtr<UBorder> InstructionsCard;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> MaterialSourceLabel;
+    UPROPERTY(Transient) TObjectPtr<UButton> BatchQuick1;
+    UPROPERTY(Transient) TObjectPtr<UButton> BatchQuick5;
+    UPROPERTY(Transient) TObjectPtr<UButton> BatchQuick10;
+    UPROPERTY(Transient) TObjectPtr<UButton> BatchQuickMax;
+    bool bRulesExpanded = false;
     UPROPERTY(Transient) TObjectPtr<UBorder> HeaderSurface;
     UPROPERTY(Transient) TObjectPtr<USizeBox> HeaderSize;
     UPROPERTY(Transient) TObjectPtr<USizeBox> CloseSize;
@@ -181,6 +207,9 @@ private:
     TArray<TWeakObjectPtr<USizeBox>> ButtonSizes;
     TArray<TWeakObjectPtr<UGridSlot>> MaterialCellSlots;
     TArray<TWeakObjectPtr<UGridSlot>> PreviewCellSlots;
+    TArray<ColdSteelWorkbenchTheme::FSectionDivider> Dividers;
+    TArray<ColdSteelWorkbenchTheme::FInsetFrame> InsetFrames;
+    TArray<TWeakObjectPtr<UHorizontalBoxSlot>> KpiCardSlots;
 
     // Icon cache
     UPROPERTY(Transient) TArray<TObjectPtr<UTexture2D>> IconTextures;

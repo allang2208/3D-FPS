@@ -2,6 +2,7 @@
 #include "ColdSteelTextToolTip.h"
 #include "ColdSteelScrollBar.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelWorkbenchTheme.h"
 #include "GunsmithUIStyle.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
 #include "Styling/CoreStyle.h"
@@ -42,12 +43,11 @@ void UDevelopmentItemPicker::SetPixelScale(float Scale)
     const float StyleScale=bPhysicalFontSizes?PixelScale:1.f/PixelScale;
     ComboStyle = FCoreStyle::Get().GetWidgetStyle<FComboButtonStyle>(TEXT("ComboButton"));
     ComboStyle.ButtonStyle = ColdSteelUI::ButtonStyle(StyleScale);
-    ComboStyle.DownArrowImage.TintColor = ColdSteelUI::TextSecondary;
+    ComboStyle.SetDownArrowImage(ColdSteelWorkbenchTheme::DownArrowBrush(PixelScale));
     ComboStyle.MenuBorderBrush = ColdSteelUI::RoundedBrush(ColdSteelUI::GlassFallback, ColdSteelUI::ButtonRadius / PixelScale);
     ComboStyle.MenuBorderPadding = FMargin(4.f / PixelScale);
     if (bCenteredCaption)
     {
-        ComboStyle.DownArrowImage.ImageSize = FVector2D(8.f, 8.f) / PixelScale;
         ComboStyle.DownArrowPadding = FMargin(4.f / PixelScale, 0.f, 0.f, 0.f);
     }
     RowStyle = ColdSteelUI::ButtonStyle(StyleScale);

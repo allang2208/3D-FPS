@@ -42,25 +42,25 @@ struct FGunsmithWorkOrder
 
 namespace ColdSteelRefitPricing
 {
-    // Pure soul pricing (2026-11-28 user decision; material costs reserved for future expansion).
+    // Pure soul pricing (2026-12-25 user decision: Common 500/100, Special 1000/200, Legendary 2000/500).
     inline int64 UnlockSouls(EGunsmithModificationTier Tier)
     {
         switch (Tier)
         {
-        case EGunsmithModificationTier::Legendary: return 1200;
-        case EGunsmithModificationTier::Special:   return 500;
-        default:                                   return 200;
+        case EGunsmithModificationTier::Legendary: return 2000;
+        case EGunsmithModificationTier::Special:   return 1000;
+        default:                                   return 500;
         }
     }
 
     inline int64 SwitchSouls(EGunsmithModificationTier Tier, bool bFactory)
     {
-        if (bFactory) return 30;
+        if (bFactory) return 100;
         switch (Tier)
         {
-        case EGunsmithModificationTier::Legendary: return 100;
-        case EGunsmithModificationTier::Special:   return 60;
-        default:                                   return 30;
+        case EGunsmithModificationTier::Legendary: return 500;
+        case EGunsmithModificationTier::Special:   return 200;
+        default:                                   return 100;
         }
     }
 

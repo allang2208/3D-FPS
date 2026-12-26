@@ -1284,7 +1284,20 @@ double AVoxelBuildWorld::FuelAt(FIntVector Cell) const
     return Fuel?Fuel->FuelSeconds:0.;
 }
 
-void AVoxelBuildWorld::SetFuel(FIntVector Cell,double Seconds)
+double AVoxelBuildWorld::LiveFuelAt(FIntVector Cell) const
+{
+    const FVoxelFurnaceFuel* Fuel=Fuels.FindByPredicate([Cell](const FVoxelFurnaceFuel& E){return E.Cell==Cell;});
+    if(!Fuel||Fuel->FuelSeconds<=0.)return 0.;
+    if(HasAuthority())return Fuel->FuelSeconds;
+    const int64 Fire=Fuel->FireStartTicks;
+    if(Fire<=0)return Fuel->FuelSeconds;
+    const int64 Now=FDateTime::UtcNow().GetTicks();
+    if(Now<=Fire)return Fuel->FuelSeconds;
+    const double Elapsed=static_cast<double>(Now-Fire)/static_cast<double>(ETimespan::TicksPerSecond);
+    return FMath::Max(0.,Fuel->FuelSeconds-Elapsed);
+}
+
+void AVoxelBuildWorld::SetFuel(FIntVector Cell,double Seconds,bool bMarkDirty)
 {
     if(auto* Piece=PrefabActorAt(Cell))if(auto* Campfire=Cast<AColdSteelCampfire>(Piece->Logic()))
         Campfire->SetFuelSeconds(Seconds);
@@ -1302,23 +1315,31 @@ void AVoxelBuildWorld::SetFuel(FIntVector Cell,double Seconds)
         }
         return;
     }
+    bool bBoundaryCrossed=false;
     if(Index!=INDEX_NONE)
     {
         if(FMath::IsNearlyEqual(Fuels[Index].FuelSeconds,Seconds))return;   // 值没变就不标脏
+        bBoundaryCrossed=(Fuels[Index].FuelSeconds<=0.&&Seconds>0.);
         Fuels[Index].FuelSeconds=Seconds;
     }
     else
     {
         FVoxelFurnaceFuel& Fuel=Fuels.AddDefaulted_GetRef();
         Fuel.Cell=Cell;Fuel.FuelSeconds=Seconds;
+        bBoundaryCrossed=true;
     }
-    MarkSaveDirty();
+    if(bMarkDirty||bBoundaryCrossed)MarkSaveDirty();
 }
 
-void AVoxelBuildWorld::SetFurnaceFireTicks(FIntVector Cell,int64 Ticks)
+void AVoxelBuildWorld::SetFurnaceFireTicks(FIntVector Cell,int64 Ticks,bool bMarkDirty)
 {
     if(FVoxelFurnaceFuel* Fuel=Fuels.FindByPredicate([Cell](const FVoxelFurnaceFuel& E){return E.Cell==Cell;}))
-        if(Fuel->FireStartTicks!=Ticks){Fuel->FireStartTicks=Ticks;MarkSaveDirty();}
+        if(Fuel->FireStartTicks!=Ticks)
+        {
+            const bool bBoundary=(Fuel->FireStartTicks==0)!=(Ticks==0);
+            Fuel->FireStartTicks=Ticks;
+            if(bMarkDirty||bBoundary)MarkSaveDirty();
+        }
 }
 
 int64 AVoxelBuildWorld::FurnaceFireTicks(FIntVector Cell) const

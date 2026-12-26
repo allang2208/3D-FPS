@@ -74,6 +74,15 @@ struct FColdSteelTooltipSetInfo
     bool operator==(const FColdSteelTooltipSetInfo&) const = default;
 };
 /**
+ * 缩略浮窗「已装改造」单条已安装改造件摘要（方案 B 双列槽卡用）。
+ */
+struct FColdSteelTooltipModItem
+{
+    FString SlotLabel, PartName;
+    uint8 Tier=0; // 0=Common(冷钢银), 1=Special(鎏金), 2=Legendary(绯红)
+    bool operator==(const FColdSteelTooltipModItem&) const = default;
+};
+/**
  * 缩略浮窗底部的高亮摘要条（附魔蓝 / 改造绿 / 特性金 / 专注警示红）。
  */
 struct FColdSteelTooltipHighlight
@@ -111,6 +120,7 @@ struct FColdSteelTooltipContent
     bool HasLifetimeBar() const { return bTorchFuel || FoodLifetimeDays>0.; }
     bool bWideIcon=false;
     TArray<FString> HeaderTags;
+    TArray<FColdSteelTooltipModItem> InstalledMods;
     TArray<FColdSteelTooltipHighlight> HoverHighlights;
     TArray<FColdSteelTooltipRow> Summary,SummaryPreview,Comparison;
     TArray<FColdSteelTooltipCard> Cards; // enchant, craft, main

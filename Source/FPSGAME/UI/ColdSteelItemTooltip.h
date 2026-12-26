@@ -121,6 +121,7 @@ private:
     UWidget* MakeSectionBadge(int32 Number,const FString& Title,const FString& RightNote=FString());
     UWidget* AddStatBarRow(UVerticalBox* Parent,const FColdSteelTooltipRow& Row,int32 CardIdx,int32 RowIdx,float AvailWidth,bool bNarrow);
     void AddHighlightStrip(UVerticalBox* Parent,const FColdSteelTooltipHighlight& Highlight,float AvailWidth);
+    void AddModificationSummaryCard(UVerticalBox* Parent,float AvailWidth);
     void AddShieldPreviewCard(UVerticalBox* Parent,float AvailWidth);
     void AddLifetimeBar(UVerticalBox* Body);
     void BindDetailValue(const FColdSteelTooltipRow& Row,UTextBlock* Text,EValueFormat Format=EValueFormat::Plain);

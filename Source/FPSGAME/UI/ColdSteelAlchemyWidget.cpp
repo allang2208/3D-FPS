@@ -6,6 +6,8 @@
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelItemTooltipData.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelWorkbenchTheme.h"
+#include "ColdSteelUIAudio.h"
 #include "GunsmithUIStyle.h"
 #include "ColdSteelHUDWidget.h"
 #include "../FPSGAMEPlayerController.h"
@@ -49,12 +51,12 @@ void UColdSteelAlchemyAction::Press(){if(Hold&&Widget.IsValid())Widget->Act(Acti
 void UColdSteelAlchemyAction::Release(){if(Hold&&Widget.IsValid())Widget->Act(Action,true);}
 UTextBlock* UColdSteelAlchemyWidget::Text(const FString& V,float Pixels,bool Wrap,bool Numeric,bool Medium)
 {
-    auto* T=WidgetTree->ConstructWidget<UTextBlock>();T->SetText(FText::FromString(V));T->SetFont(Numeric?GunsmithUI::NumberFont(Pixels/Scale,Medium):GunsmithUI::TextFont(Pixels/Scale,Medium));
+    auto* T=WidgetTree->ConstructWidget<UTextBlock>();T->SetText(FText::FromString(V));T->SetFont(ColdSteelWorkbenchTheme::WorkbenchFont(Pixels,Scale,Numeric,Medium));
     T->SetAutoWrapText(Wrap);T->SetColorAndOpacity(ColdSteelUI::TextPrimary);Labels.Add({T,Pixels,Numeric,Medium});return T;
 }
 UButton* UColdSteelAlchemyWidget::Button(const FString& V,int32 Id,bool Hold)
 {
-    auto* B=WidgetTree->ConstructWidget<UButton>();auto* L=Text(V,14,false,false,true);L->SetJustification(ETextJustify::Center);B->SetContent(L);
+    auto* B=WidgetTree->ConstructWidget<UButton>();ColdSteelWorkbenchTheme::DisableButtonFocus(B);auto* L=Text(V,13.5f,false,false,true);L->SetJustification(ETextJustify::Center);B->SetContent(L);
     auto* LabelSlot=Cast<UButtonSlot>(L->Slot);LabelSlot->SetPadding(FMargin(12/Scale,4/Scale));LabelSlot->SetHorizontalAlignment(HAlign_Fill);LabelSlot->SetVerticalAlignment(VAlign_Center);B->SetStyle(ColdSteelUI::ButtonStyle(Scale));
     auto* Bind=NewObject<UColdSteelAlchemyAction>(this);Bind->Widget=this;Bind->Action=Id;Bind->Hold=Hold;Bindings.Add(Bind);Actions.Add(Id,B);
     B->OnClicked.AddDynamic(Bind,&UColdSteelAlchemyAction::Click);B->OnPressed.AddDynamic(Bind,&UColdSteelAlchemyAction::Press);B->OnReleased.AddDynamic(Bind,&UColdSteelAlchemyAction::Release);return B;
@@ -209,7 +211,7 @@ void UColdSteelAlchemyWidget::Refresh()
     else if(System->Saving())State=TEXT("本炉保存尚未确认，请稍候。");
     Value(Status,State);
     Caption(Actions[10],System->Pending()||InventoryPending?TEXT("同步中…"):System->Saving()?TEXT("保存中…"):bPreparing?TEXT("准备中…"):J.bFinished?(J.bPassed?TEXT("领取成品"):TEXT("本炉失败")):System->HasJob()?TEXT("继续本炉"):TEXT("备料开炉"));
-    Actions[10]->SetIsEnabled(Can);ColdSteelToolTip::Set(*Actions[10], FText::FromString(Reason));Actions[12]->SetIsEnabled(System->HasJob()&&!System->Pending()&&!System->Saving()&&!InventoryPending&&!bPreparing&&!bReturn&&!bClose&&ActionReady);
+    Actions[10]->SetIsEnabled(Can);ColdSteelWorkbenchTheme::SyncPrimaryButtonInk(Actions[10]);ColdSteelToolTip::Set(*Actions[10], FText::FromString(Reason));Actions[12]->SetIsEnabled(System->HasJob()&&!System->Pending()&&!System->Saving()&&!InventoryPending&&!bPreparing&&!bReturn&&!bClose&&ActionReady);
     if(!Can&&!Reason.IsEmpty()&&LocalNotice.IsEmpty())Value(Status,Reason);
     Caption(Actions[12],bConfirmDiscard?TEXT("确认废弃"):J.bFinished?(J.bPassed?TEXT("废弃成品"):TEXT("废弃本炉")):TEXT("取消本炉"));ColdSteelToolTip::Set(*Actions[12], FText::FromString(RefundText));
     const int32 Current=System->StepIndex();
@@ -224,7 +226,7 @@ void UColdSteelAlchemyWidget::Layout(const FGeometry& G)
 {
     const float NewScale=ColdSteelUI::PixelScale(this);if(!FMath::IsNearlyEqual(Scale,NewScale))
     {
-        Scale=FMath::Max(.1f,NewScale);for(auto& L:Labels)if(L.Widget.IsValid())L.Widget->SetFont(L.Numeric?GunsmithUI::NumberFont(L.Pixels/Scale,L.Medium):GunsmithUI::TextFont(L.Pixels/Scale,L.Medium));
+        Scale=FMath::Max(.1f,NewScale);for(auto& L:Labels)if(L.Widget.IsValid())L.Widget->SetFont(ColdSteelWorkbenchTheme::WorkbenchFont(L.Pixels,Scale,L.Numeric,L.Medium));
     }
     if(HoverSize)HoverSize->SetWidthOverride(356/Scale);
     const FVector2D Size=G.GetLocalSize();LayoutEntry(Size);
@@ -283,6 +285,14 @@ void UColdSteelAlchemyWidget::Act(int32 Id,bool Released)
 {
     if(bEnded||!System)return;if(Released){if(Held==Id)Stop();return;}
     if(Id==1){RequestClose();return;}if(Id==11){Book(!bBook);return;}
+    if(Id==15)
+    {
+        bEntryRulesExpanded=!bEntryRulesExpanded;
+        if(EntryInstructionsCard)EntryInstructionsCard->SetVisibility(bEntryRulesExpanded?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
+        if(auto* RulesBtn=Actions.FindRef(15).Get())Caption(RulesBtn,ColdSteelWorkbenchTheme::RulesButtonCaption(bEntryRulesExpanded));
+        ColdSteelUIAudio::Play(this,ColdSteelUIAudio::ECue::Button);
+        return;
+    }
     if(Id==62){Book(false);return;}if(Id==60||Id==61)
     {if(bBook&&BookPage)BookPage->Flip(Id==60?-1:1);return;}
     if(System->Pending())return;

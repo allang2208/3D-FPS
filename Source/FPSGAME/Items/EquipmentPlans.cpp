@@ -46,8 +46,8 @@ int32 PickerRevision(const UColdSteelStatusModel* Model)
 
 bool WorkbenchVisible(const UColdSteelStatusModel* Model,FName Recipe,const FString& Output)
 {
-    // The ordinary workbench also makes plain cores and cloth, which stay public.
-    if(!Model)return false;
+    // The ordinary workbench makes plain cores and basic materials (excluding tailoring fabrics), which stay public.
+    if(!Model||Output.StartsWith(TEXT("tailor_fabric_"),ESearchCase::IgnoreCase))return false;
     const FString* Def=Model->ItemDefinitions().Find(Output);
     if(!Def)return false;
     auto Row=ColdSteelItemData::Read(*Def);
@@ -59,6 +59,41 @@ bool WorkbenchVisible(const UColdSteelStatusModel* Model,FName Recipe,const FStr
 void Notify(UColdSteelStatusModel* Model,const FString& Text)
 {
     if(Model)Model->PostBannerNotice(Text,FString(),ScrollIcon,3.8f);
+}
+
+void NotifyUnlocked(UColdSteelStatusModel* Model,const FString& PlanId,const FString& Text)
+{
+    if(!Model)return;
+    const auto* Group=TacticalPlans::Catalog().ForPlan(PlanId);
+    const FString& KeyId=Group?Group->Plan:PlanId;
+    const FString* Json=Model->ItemDefinitions().Find(KeyId);
+    const auto Row=Json?ColdSteelItemData::Read(*Json):nullptr;
+    FString Output,Station;
+    if(Row)
+    {
+        Row->TryGetStringField(TEXT("craft_output"),Output);
+        Row->TryGetStringField(TEXT("craft_station"),Station);
+    }
+    const bool bIsSet=Group&&Group->IsSet();
+    FString Name;
+    if(bIsSet) Name=Group->Name;
+    else if(!Output.IsEmpty()&&Model->ItemDefinitions().Contains(Output)) Name=ColdSteelInventory::Text(Model->CreateItem(Output),TEXT("name"));
+    if(Name.IsEmpty()&&Row) Row->TryGetStringField(TEXT("name"),Name);
+    if(Name.IsEmpty()) Name=Text;
+
+    FColdSteelToastCard Card;
+    Card.Category=EColdSteelToastCategory::RecipeUnlock;
+    Card.TagText=TEXT("解锁配方");
+    Card.MetaText=Station.IsEmpty()?TEXT("制作工作台"):Station;
+    Card.BadgeText=bIsSet?FString::Printf(TEXT("✦ 全套 %d 件"),Group->Pieces.Num()):TEXT("装备图纸");
+    Card.Title=Name;
+    Card.Highlight=bIsSet
+        ?FString::Printf(TEXT("裁缝工作台已解锁全套 %d 件"),Group->Pieces.Num())
+        :FString::Printf(TEXT("%s已解锁制作"),Station.IsEmpty()?TEXT("工作台"):*Station);
+    Card.Footer=TEXT("图册已收录 · 可随时前往工作台制作");
+    Card.IconPath=ScrollIcon;
+    Card.Duration=4.2f;
+    Model->PostToastCard(Card);
 }
 
 bool CanLearn(const UColdSteelStatusModel* Model,const FColdSteelItem& Scroll,FString& Reason)
@@ -154,7 +189,8 @@ bool Use(UColdSteelStatusModel* Model,const FString& Instance,FString& Reason)
     }
     FString Learned;
     const bool Ok=Execute(Model,PC,Instance,false,FString(),Reason,Learned);
-    Notify(Model,Reason);
+    if(Ok&&!Learned.IsEmpty())NotifyUnlocked(Model,Learned,Reason);
+    else Notify(Model,Reason);
     return Ok;
 }
 

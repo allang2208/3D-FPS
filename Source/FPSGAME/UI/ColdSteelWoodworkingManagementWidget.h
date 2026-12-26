@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "ColdSteelWorkbenchTheme.h"
 #include "Components/ComboBoxString.h"
 #include "ColdSteelWoodworkingManagementWidget.generated.h"
 class UColdSteelWoodworkingWidget;
@@ -24,6 +25,22 @@ class UHorizontalBox;
 class UGridPanel;
 class UGridSlot;
 class UScrollBox;
+class UImage;
+class UColdSteelWorkbenchChrome;
+class UColdSteelWorkbenchStatBar;
+class UColdSteelWoodworkingManagementWidget;
+struct FWoodworkingCore;
+
+UCLASS()
+class UColdSteelWoodChipProxy : public UObject
+{
+    GENERATED_BODY()
+public:
+    TWeakObjectPtr<UColdSteelWoodworkingManagementWidget> Panel;
+    int32 Index = 0;
+    bool bLeather = false;
+    UFUNCTION() void Clicked();
+};
 
 UCLASS()
 class FPSGAME_API UColdSteelWoodworkingManagementWidget : public UUserWidget
@@ -42,10 +59,15 @@ private:
     UFUNCTION() void HandleAction();
     UFUNCTION() void HandleDiscard();
     UFUNCTION() void HandleClose();
+    UFUNCTION() void HandleRulesToggle();
     UFUNCTION() void HandleCoreSelected(FString Option,ESelectInfo::Type SelectionType);
     UFUNCTION() void HandleLeatherSelected(FString Option,ESelectInfo::Type SelectionType);
     UFUNCTION() void HandleRecipeSelected(FString Option,ESelectInfo::Type SelectionType);
     UFUNCTION() UWidget* GenerateRecipeOption(FString Option);
+    void HandleChipClicked(int32 Index, bool bLeather);
+    friend class UColdSteelWoodChipProxy;
+    void RebuildMaterialChips(bool bMetal, bool bPaired);
+    void UpdateMaterialChipStates(bool bEnabled, bool bPaired);
     UTextBlock* Text(const FString& Caption,float Pixels,bool bNumeric=false,bool bMedium=false);
     UButton* Button(const FString& Caption,UTextBlock*& Label);
     UVerticalBox* Card(UVerticalBox* Parent);
@@ -139,4 +161,40 @@ private:
     TWeakObjectPtr<UGridPanel> MaterialGrid;
     TArray<TWeakObjectPtr<UGridSlot>> MaterialCellSlots;
     TWeakObjectPtr<UTextBlock> MaterialQuantityHeader,MaterialSource;
+    // Cold Steel V2 visual unification (2026-12-25): appended cleanly.
+    UPROPERTY(Transient) TObjectPtr<UColdSteelWorkbenchChrome> Chrome;
+    UPROPERTY(Transient) TObjectPtr<UBorder> TintSurface;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> BadgeSize;
+    UPROPERTY(Transient) TObjectPtr<UBorder> BadgeBorder;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> BadgeGlyph;
+    UPROPERTY(Transient) TObjectPtr<UBorder> SupplyPill;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> SupplyPillLabel;
+    UPROPERTY(Transient) TObjectPtr<UButton> RulesButton;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> RulesButtonLabel;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> RulesSize;
+    UPROPERTY(Transient) TObjectPtr<UButton> CloseButton;
+    UPROPERTY(Transient) TObjectPtr<UBorder> InstructionsCard;
+    UPROPERTY(Transient) TObjectPtr<UGridPanel> CoreChipsBox;
+    UPROPERTY(Transient) TObjectPtr<UGridPanel> LeatherChipsBox;
+    UPROPERTY(Transient) TObjectPtr<UColdSteelWorkbenchStatBar> MasteryBar;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> MasteryBarSize;
+    UPROPERTY(Transient) TArray<TObjectPtr<UColdSteelWoodChipProxy>> ChipProxies;
+    struct FWoodChip
+    {
+        TWeakObjectPtr<UButton> Button;
+        TWeakObjectPtr<USizeBox> BoxSize;
+        TWeakObjectPtr<UBorder> IconFrame;
+        TWeakObjectPtr<USizeBox> IconSize;
+        TWeakObjectPtr<UImage> Icon;
+        TWeakObjectPtr<UTextBlock> Name, Bonus, Stock;
+        FName ItemId;
+        double BonusVal = 0.0;
+    };
+    TArray<FWoodChip> CoreChips;
+    TArray<FWoodChip> LeatherChips;
+    TArray<ColdSteelWorkbenchTheme::FSectionDivider> Dividers;
+    TArray<ColdSteelWorkbenchTheme::FInsetFrame> InsetFrames;
+    bool bRulesExpanded = false;
+    bool bLastInTownSupply = false;
+    bool bSupplyInit = false;
 };

@@ -2359,21 +2359,40 @@ void UFishingComponent::ClientNotifyCatchCommitted_Implementation(
     bool bAddedToBackpack, uint8 SpeciesIndex, float LengthCm, float WeightKg, bool bPerfectStrikeBonus)
 {
     const FFishSpeciesSpec& Spec = FishingCatalog::GetSpecies(SpeciesIndex);
-    CatchCardTimer = 4.2f;
+    // Keep SFishingHUDWidget Section 6 active only during QA preview captures; live catches route through the unified bottom-right Notification Rail.
+    CatchCardTimer = bQAPreviewMode ? 4.2f : 0.f;
     HudState.bAddedToBackpack = bAddedToBackpack;
     HudState.CaughtName = Spec.DisplayName;
     HudState.CaughtLengthCm = LengthCm;
     HudState.CaughtWeightKg = WeightKg;
     HudState.bPerfectStrikeBonus = bPerfectStrikeBonus;
 
-    if (UGameInstance* GI = GetWorld() ? GetWorld()->GetGameInstance() : nullptr)
+    if (!bQAPreviewMode)
     {
-        if (auto* Model = GI->GetSubsystem<UColdSteelStatusModel>())
+        if (UGameInstance* GI = GetWorld() ? GetWorld()->GetGameInstance() : nullptr)
         {
-            const FString Banner = bAddedToBackpack
-                ? FString::Printf(TEXT("钓获 %s（%.1f cm · %.2f kg）已收入背包"), *Spec.DisplayName, LengthCm, WeightKg)
-                : FString::Printf(TEXT("钓获 %s（%.1f cm · %.2f kg），背包已满落于脚边"), *Spec.DisplayName, LengthCm, WeightKg);
-            Model->PostBannerNotice(Banner, FString(), Spec.IconRelPath, 3.6f);
+            if (auto* Model = GI->GetSubsystem<UColdSteelStatusModel>())
+            {
+                const FString RarityKey = (Spec.Rarity == EFishRarity::Trophy)
+                    ? TEXT("mythic")
+                    : ((Spec.Rarity == EFishRarity::Fine) ? TEXT("rare") : TEXT("common"));
+                FColdSteelToastCard Card;
+                Card.Category = EColdSteelToastCategory::Fishing;
+                Card.TagText = (Spec.Rarity == EFishRarity::Trophy)
+                    ? TEXT("鱼王")
+                    : ((Spec.Rarity == EFishRarity::Fine) ? TEXT("珍稀") : TEXT("普通"));
+                Card.MetaText = FString::Printf(TEXT("%d×%d"), FMath::Max(1, Spec.GridW), FMath::Max(1, Spec.GridH));
+                Card.BadgeText = bPerfectStrikeBonus ? TEXT("★ 完美刺鱼") : FString();
+                Card.Title = Spec.DisplayName;
+                Card.Highlight = FString::Printf(TEXT("%.1f cm  ·  %.2f kg"), LengthCm, WeightKg);
+                Card.Footer = FString::Printf(TEXT("%s  ·  %s"),
+                    *Spec.HabitatLabel, bAddedToBackpack ? TEXT("已收入背包") : TEXT("落于脚边"));
+                Card.IconPath = Spec.IconRelPath;
+                Card.IconAspect = FVector2D(FMath::Max(1, Spec.GridW), FMath::Max(1, Spec.GridH));
+                Card.AccentColor = ColdSteelUI::RarityColor(RarityKey);
+                Card.Duration = (Spec.Rarity == EFishRarity::Trophy) ? 5.0f : 4.2f;
+                Model->PostToastCard(Card);
+            }
         }
     }
 }

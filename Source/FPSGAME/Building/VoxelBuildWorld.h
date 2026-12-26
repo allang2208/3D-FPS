@@ -105,6 +105,11 @@ public:
     /** 点击冶炼用：立刻把当前快照写入建筑档，不走 2 秒合并。 */
     bool FlushPersistenceNow();
     bool FlushCampfirePersistence();
+    /** Queue an immediate non-blocking background save on ThreadPool (never calls SaveJob.Wait on Game Thread). */
+    bool QueueUrgentAsyncSave();
+    uint64 CurrentSaveMutationSerial() const;
+    uint64 PersistedSaveMutationSerial() const;
+    bool IsPrefabPersistedOnDisk(const FGuid& InstanceId) const;
     FGuid CampfireIdentity(FIntVector Cell) const;
     void WriteCampfireState(FIntVector Cell,const struct FCampfireSharedState& State);
     const FString& BuildingWorldKey() const { return WorldKey; }
@@ -209,12 +214,14 @@ public:
     void SetFurnaceUpgradeLevel(FIntVector Cell,int32 Axis,int32 Level);
     bool ClearSmelting(FIntVector Cell);
     double FuelAt(FIntVector Cell) const;
-    /** 写燃料（秒）；<=0 清除条目。标脏存档。 */
-    void SetFuel(FIntVector Cell,double Seconds);
+    /** Wall-clock extrapolated live fuel for display/clients without requiring 10 Hz world replication. */
+    double LiveFuelAt(FIntVector Cell) const;
+    /** 写燃料（秒）；<=0 清除条目。bMarkDirty=false 仅限连续燃烧内存结算（点火/熄火/删条仍强制标脏）。 */
+    void SetFuel(FIntVector Cell,double Seconds,bool bMarkDirty=true);
     /** 空闲火种段起点（VBX v8，存在燃料记录里）：无记录/火已熄＝0。 */
     int64 FurnaceFireTicks(FIntVector Cell) const;
-    /** 写火种段起点；仅记录存在时生效（火种随燃料同生共死，不单独标脏——料在烧自然会脏）。 */
-    void SetFurnaceFireTicks(FIntVector Cell,int64 Ticks);
+    /** 写火种段起点；bMarkDirty=false 仅限连续燃烧内存重钉（0↔非0 跃迁仍强制标脏）。 */
+    void SetFurnaceFireTicks(FIntVector Cell,int64 Ticks,bool bMarkDirty=true);
     /** 拆除前退回炉内矿料与存料（完成退产物、未完退原料，燃料折回木材）；
      *  false=背包放不下，状态保留、拒绝拆除。 */
     bool RefundSmeltingAt(FIntVector Cell,FString& Reason);

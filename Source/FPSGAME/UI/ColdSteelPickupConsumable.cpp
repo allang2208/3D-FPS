@@ -18,6 +18,39 @@
 bool AColdSteelPickup::BuildConsumable(const FColdSteelItem& Item)
 {
     const FString& Id=Item.Definition;
+    const bool bTailorFabric=Id.StartsWith(TEXT("tailor_fabric_"));
+    if(GetNetMode()==NM_DedicatedServer&&bTailorFabric)
+    {
+        // Measured bolt half-extents (27.4..34.4 x 15.5..17.4 x 6.9..11.4 cm); skip visual mesh/texture load on DS.
+        Body->SetBoxExtent(FVector(15.f,8.5f,5.5f));
+        Mesh->SetStaticMesh(nullptr);
+        return true;
+    }
+    if(bTailorFabric)
+    {
+        FString Path=ColdSteelInventory::Text(Item,TEXT("world_mesh"));
+        if(Path.IsEmpty()||Path.Contains(TEXT("SM_WoodCore_Plain")))
+        {
+            const TCHAR* MeshKey=Id==TEXT("tailor_fabric_linen")?TEXT("SM_TailorFabric_Linen"):
+                Id==TEXT("tailor_fabric_canvas")?TEXT("SM_TailorFabric_Canvas"):
+                Id==TEXT("tailor_fabric_leather")?TEXT("SM_TailorFabric_Leather"):
+                Id==TEXT("tailor_fabric_wool")?TEXT("SM_TailorFabric_Wool"):
+                Id==TEXT("tailor_fabric_runesilk")?TEXT("SM_TailorFabric_Runesilk"):
+                Id==TEXT("tailor_fabric_starweave")?TEXT("SM_TailorFabric_Starweave"):nullptr;
+            if(MeshKey)Path=FString::Printf(TEXT("/Game/Items/TailoringFabrics20261225/Meshes/%s.%s"),MeshKey,MeshKey);
+        }
+        if(auto* Asset=Path.IsEmpty()?nullptr:LoadObject<UStaticMesh>(nullptr,*Path))
+        {
+            const auto Bounds=Asset->GetBounds();
+            Mesh->EmptyOverrideMaterials();
+            Mesh->SetStaticMesh(Asset);
+            Mesh->SetRelativeScale3D(FVector::OneVector);
+            Mesh->SetRelativeLocation(-Bounds.Origin);
+            Body->SetBoxExtent(Bounds.BoxExtent.ComponentMax(FVector(1.5f)));
+            return true;
+        }
+        return false;
+    }
     static const TSet<FString> TieredLeathers = {
         TEXT("leather_t1"), TEXT("leather_t2"), TEXT("leather_t3"), TEXT("leather_t4")
     };

@@ -105,7 +105,7 @@ void UColdSteelAmmoPouchWidget::CollectPouchView(FString& Key,FColdSteelAmmoPouc
 
 void UColdSteelAmmoPouchWidget::Refresh()
 {
-    if(!Surface||!Model)return;
+    if(!Surface||!Model||GetVisibility()==ESlateVisibility::Collapsed)return;
     const float Scale=ColdSteelUI::PixelScale(this);const float U=1.f/Scale;
     Buttons=ColdSteelUI::ButtonStyle(Scale);
     const auto* Gun=Model->Equipped();const FString Group=Gun?Model->AmmoGroupFor(*Gun):FString();

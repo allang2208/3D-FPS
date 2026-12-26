@@ -179,3 +179,34 @@ int32 UColdSteelStatusModel::PickupNearby(float RadiusCm)
     if(Left>0)PostNotice(TEXT("背包已满"),FString::Printf(TEXT("已拾取 %d 件 · %d 件留在地面"),Moved,Left));
     return Moved;
 }
+
+void UColdSteelStatusModel::PostToastCard(const FColdSteelToastCard& Card)
+{
+    if (Card.Title.IsEmpty() || bNetShadowProfile || IsRunningDedicatedServer()) return;
+    if (!ToastCards.IsEmpty())
+    {
+        const FColdSteelToastCard& Last = ToastCards.Last();
+        if (Last.Category == Card.Category && Last.Title == Card.Title && Last.Highlight == Card.Highlight)
+        {
+            return;
+        }
+    }
+    if (ToastCards.Num() >= 32)
+    {
+        ToastCards.RemoveAt(0);
+    }
+    ToastCards.Add(Card);
+}
+
+bool UColdSteelStatusModel::PopToastCard(FColdSteelToastCard& Out)
+{
+    if (ToastCards.IsEmpty()) return false;
+    Out = MoveTemp(ToastCards[0]);
+    ToastCards.RemoveAt(0);
+    return true;
+}
+
+void UColdSteelStatusModel::ResetToastCards()
+{
+    ToastCards.Reset();
+}

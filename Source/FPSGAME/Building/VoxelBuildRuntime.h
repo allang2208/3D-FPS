@@ -80,6 +80,9 @@ struct FVoxelBuildRuntime
     TArray<FVoxelContactLoad> ContactLoads;
     int32 LoadRead=0;
     TFuture<bool> SaveJob;
+    /** Monotonic mutation serial bumped on MarkSaveDirty; tracks which changes have landed on disk. */
+    uint64 SaveMutationSerial=0,InFlightSaveSerial=0,PersistedSaveSerial=0;
+    TSet<FGuid> InFlightPrefabIds,PersistedPrefabIds;
     /** 求解观测：面板与验收用它报告"每次解算的耗时/规模"。 */
     double SolveStartedAt=0,LastFullSolveAt=0;
     float LastSolveSeconds=0;

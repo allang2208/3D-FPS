@@ -472,7 +472,7 @@ void SSiegeWorkshopMarket::Construct(const FArguments& Args)
                                 SNew(SBox).HeightOverride(28.f)
                                 [
                                     // Keep tooltip strictly on the close button for FSiegeDrawerReview::FindClose.
-                                    SNew(SButton).ButtonStyle(&ColdSteelMarketCard::SecondaryActionStyle()).VAlign(VAlign_Center).ContentPadding(FMargin(10, 0))
+                                    SNew(SButton).ButtonStyle(&ColdSteelMarketCard::SecondaryActionStyle()).IsFocusable(false).VAlign(VAlign_Center).ContentPadding(FMargin(10, 0))
                                     .ToolTip(ColdSteelToolTip::Make(Text(TEXT("收回边栏，返回工匠对话"))))
                                     .OnClicked_Lambda([this]{ RequestClose(); return FReply::Handled(); })
                                     [
@@ -596,7 +596,7 @@ TSharedRef<SWidget> SSiegeWorkshopMarket::MakeFacilityCard(int32 I)
     }
 
     const bool IsSel=(I==Selected);
-    SAssignNew(Tabs[I], SButton).ButtonStyle(&ColdSteelMarketCard::CardFrame(IsSel))
+    SAssignNew(Tabs[I], SButton).ButtonStyle(&ColdSteelMarketCard::CardFrame(IsSel)).IsFocusable(false)
         .ContentPadding(1).HAlign(HAlign_Fill).VAlign(VAlign_Fill)
         .OnClicked_Lambda([this, I]{
             if(!bClosing && Selected!=I){ Selected=I; OffersScroll->ScrollToStart(); if(FacilityScroll && Tabs.IsValidIndex(I) && Tabs[I]) FacilityScroll->ScrollDescendantIntoView(Tabs[I].ToSharedRef(), true); Refresh(); }
@@ -710,7 +710,7 @@ TSharedRef<SWidget> SSiegeWorkshopMarket::MakeCompactTab(int32 I)
          .SetNormalPadding(0).SetPressedPadding(0);
         return S;
     }();
-    return SNew(SButton).ButtonStyle(&TransparentBtn).ContentPadding(0)
+    return SNew(SButton).ButtonStyle(&TransparentBtn).IsFocusable(false).ContentPadding(0)
         .OnClicked_Lambda([this, I]{
             if(!bClosing && Selected!=I){ Selected=I; OffersScroll->ScrollToStart(); if(FacilityScroll && Tabs.IsValidIndex(I) && Tabs[I]) FacilityScroll->ScrollDescendantIntoView(Tabs[I].ToSharedRef(), true); Refresh(); }
             return FReply::Handled();
@@ -784,7 +784,7 @@ TSharedRef<SWidget> SSiegeWorkshopMarket::MakeOffer(int32 Stat)
                     SNew(SBox).MinDesiredWidth(84).HeightOverride_Lambda([this]{ return FOptionalSize(bCompactHeader ? 25.f : 28.f); })
                     .Visibility_Lambda([this, Stat]{ return Offers[Stat].Rank>=Offers[Stat].MaxRank ? EVisibility::Collapsed : EVisibility::Visible; })
                     [
-                        SAssignNew(O.Buy, SButton).ButtonStyle(&ColdSteelMarketCard::PurchaseStyle()).HAlign(HAlign_Center).VAlign(VAlign_Center)
+                        SAssignNew(O.Buy, SButton).ButtonStyle(&ColdSteelMarketCard::PurchaseStyle()).IsFocusable(false).HAlign(HAlign_Center).VAlign(VAlign_Center)
                         .ContentPadding(FMargin(10, 0)).OnClicked_Lambda([this, Stat]{
                             if(!bClosing && OpenFraction>=1.f && Facilities.IsValidIndex(Selected) && Facilities[Selected].UpgradeOffset!=INDEX_NONE)
                             {

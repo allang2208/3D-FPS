@@ -24,3 +24,5 @@ description: UE5.6-UE5.8 world interaction systems for pickups, spawners, overla
 - 地牢双池随机事件路由（30% 通用 / 70% 区域专属无重复洗牌袋）、`[10%, 99%]` 五档软边界属性判定、**随机事件对话框统一格式与文案写作标准（统一卡底 + 主标题同行六维色属性判定 + 事件进度条色带柔光脉冲成功率 + 纯事件叙事正文/下方精确汇总分层）**、随身探险道具真实支付（仅扣随身背包/夹层/已装备火把，严禁扣家中仓库 `Place==4`）、零新包 3D 活火与满房毒雾机关、以及 Meshy 100k 事件道具精修入库规范，读取 [地牢随机事件全链路制作、随身支付与可复用 3D 机关规范](references/dungeon-random-event-pipeline.md)。 为什么：统一洗牌袋契约、对话框格式/纯叙事分层、随身支付边界与可复用 3D 特效配方可避免仓库隔空扣货、事件池失衡、界面杂色错位及高模碰撞性能退化。
 
 城防交互、拆除返枪、工坊扣费或地表资源再生，按需读取[城防与采集的联机结算](references/defense-harvest-authority.md)。
+
+- **2026-12-26 宽容拾取 8 行滚轮扎堆卡与高炉异步持久化防卡顿**：① 地面掉落拾取采用宽容锥形筛选与最多 8 行可滚轮扎堆选项卡（`ColdSteelWorldInteraction.{h,cpp}` / `ColdSteelHUDInteractHint.cpp`），客户端提示与服务端拾取校验必须共用 `CanInteractWithPickup`（`GetReachViewPoint`）防止“看得到捡不起”；② 高炉等体素世界放置工坊在加燃料/投料热路径中**严禁同步落盘**（会导致从仓库添木料瞬间掉帧卡顿），统一改走 `VoxelBuildWorldSave` `QueueUrgentAsyncSave` 后台队列 + `SmeltIntents` 意图缓冲 + `OnWorldPersistenceConfirmed` 确认回调（详见 [提示栏、工作台与拾取堆叠规范](../ue5-ui-umg-slate/references/notification-rail-workbench-and-pickup-pile.md)）。 为什么：双端共享拾取口径可杜绝联机交互错位，异步落盘意图队列可在不丢存档的前提下根治体素世界加料同步 I/O 卡顿。

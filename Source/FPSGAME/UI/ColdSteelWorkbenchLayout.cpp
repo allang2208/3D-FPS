@@ -5,6 +5,7 @@
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelInventoryTypes.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelWorkbenchTheme.h"
 #include "ColdSteelItemTooltipData.h"
 #include "GunsmithUIStyle.h"
 #include "../Weapons/GunsmithSystem.h"
@@ -24,6 +25,8 @@
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
 #include "Components/Image.h"
+#include "Components/Overlay.h"
+#include "Components/OverlaySlot.h"
 #include "Components/ScaleBox.h"
 #include "Components/ScrollBox.h"
 #include "ColdSteelScrollBar.h"
@@ -55,36 +58,56 @@ void UColdSteelWorkbenchWidget::NativeOnInitialized()
     //（HitTestInvisible 会连子树屏蔽命中——冶炼 §7.8 已入档的根因）。
     SetVisibility(ESlateVisibility::SelfHitTestInvisible);
     RootCanvas->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
-    // 外壳三段式（与仓库/背包/冶炼同源）：描边 Border → 真实 UBackgroundBlur → 玻璃 Tint → 内容。
+    // 外壳三段式（Cold Steel V2）：外层 Border → Overlay(禁用多余 Blur + Gunsteel Shell + 曲面金属高光 Chrome)。
     auto* ShellOuter=WidgetTree->ConstructWidget<UBorder>();
     ShellOutline=ShellOuter;
-    ShellOuter->SetBrush(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,ColdSteelUI::PanelRadius/Scale,GunsmithUI::Edge,1/Scale));
-    ShellOuter->SetPadding(FMargin(1/Scale));
+    ShellOuter->SetBrush(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,0.f,FLinearColor::Transparent,0.f));
+    ShellOuter->SetPadding(FMargin(0));
     ShellSlot=RootCanvas->AddChildToCanvas(ShellOuter);
     ShellSlot->SetAnchors(FAnchors(0,0,1,1));ShellSlot->SetOffsets(FMargin(0));
+    auto* Layers=WidgetTree->ConstructWidget<UOverlay>();
+    ShellOuter->SetContent(Layers);
     Blur=WidgetTree->ConstructWidget<UBackgroundBlur>();
-    Blur->SetBlurStrength(ColdSteelUI::GlassBlurStrength);Blur->SetOverrideAutoRadiusCalculation(true);
-    Blur->SetBlurRadius(ColdSteelUI::GlassBlurRadius);Blur->SetCornerRadius(FVector4(10,10,10,10));
-    Blur->SetLowQualityFallbackBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::GlassFallback,ColdSteelUI::PanelRadius));
-    ShellOuter->SetContent(Blur);
+    ColdSteelWorkbenchTheme::DisableRedundantBlur(Blur);
+    if(auto* BS=Layers->AddChildToOverlay(Blur)){BS->SetHorizontalAlignment(HAlign_Fill);BS->SetVerticalAlignment(VAlign_Fill);}
     auto* Tint=WidgetTree->ConstructWidget<UBorder>();
-    Tint->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::GlassTint,ColdSteelUI::PanelRadius/Scale));
-    Tint->SetPadding(FMargin(0));Blur->SetContent(Tint);
+    Tint->SetBrush(ColdSteelWorkbenchTheme::ShellBrush(Scale));
+    Tint->SetPadding(FMargin(0));
+    if(auto* TS=Layers->AddChildToOverlay(Tint)){TS->SetHorizontalAlignment(HAlign_Fill);TS->SetVerticalAlignment(VAlign_Fill);}
     Shell=Tint;
+    Chrome=WidgetTree->ConstructWidget<UColdSteelWorkbenchChrome>();
+    Chrome->Configure(ColdSteelWorkbenchTheme::AccentGold,Scale);
+    if(auto* CS=Layers->AddChildToOverlay(Chrome)){CS->SetHorizontalAlignment(HAlign_Fill);CS->SetVerticalAlignment(VAlign_Fill);}
     auto* Stack=WidgetTree->ConstructWidget<UVerticalBox>();Tint->SetContent(Stack);
 
     HeaderSurface=WidgetTree->ConstructWidget<UBorder>();
-    HeaderSurface->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::HeaderTint,ColdSteelUI::PanelRadius/Scale));
+    HeaderSurface->SetBrush(ColdSteelWorkbenchTheme::HeaderBrush(Scale));
     Stack->AddChildToVerticalBox(HeaderSurface);
     HeaderSize=WidgetTree->ConstructWidget<USizeBox>();HeaderSurface->SetContent(HeaderSize);
     auto* Heading=WidgetTree->ConstructWidget<UHorizontalBox>();HeaderSize->SetContent(Heading);
-    // 顶栏＝标题（20px Medium 档）＋ × 关闭（36px 方钮，打铁同款）：面板独立于背包，自带出口（Esc 同效）。
-    PanelTitle=Text(TEXT("制作 · 工作台"),20,ColdSteelUI::TextPrimary,false,true);
-    auto* TitleSlot=Heading->AddChildToHorizontalBox(PanelTitle);
-    TitleSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));TitleSlot->SetVerticalAlignment(VAlign_Center);
-    UTextBlock* CloseLabel=nullptr;auto* PanelClose=Button(TEXT("×"),CloseLabel);
-    PanelClose->OnClicked.AddDynamic(this,&ThisClass::HandleClose);
-    CloseSize=WidgetTree->ConstructWidget<USizeBox>();CloseSize->SetContent(PanelClose);ButtonSizes.Add(CloseSize);
+    UBorder* OutBadgeBorder=nullptr;UTextBlock* OutBadgeGlyph=nullptr;
+    BadgeSize=ColdSteelWorkbenchTheme::BuildCraftBadge(WidgetTree,TEXT("造"),ColdSteelWorkbenchTheme::AccentGold,ColdSteelWorkbenchTheme::AccentGoldBg,ColdSteelWorkbenchTheme::AccentGoldBright,Scale,OutBadgeBorder,OutBadgeGlyph);
+    BadgeBorder=OutBadgeBorder;BadgeGlyph=OutBadgeGlyph;
+    if(auto* BS=Heading->AddChildToHorizontalBox(BadgeSize)){BS->SetVerticalAlignment(VAlign_Center);BS->SetPadding(FMargin(0,0,10/Scale,0));}
+    auto* TitleStack=WidgetTree->ConstructWidget<UVerticalBox>();
+    TitleStack->SetClipping(EWidgetClipping::ClipToBounds);
+    auto* TitleSlot=Heading->AddChildToHorizontalBox(TitleStack);
+    TitleSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));TitleSlot->SetVerticalAlignment(VAlign_Center);TitleSlot->SetPadding(FMargin(0,0,6/Scale,0));
+    PanelTitle=Text(TEXT("制作·工作台"),18,ColdSteelUI::TextPrimary,false,true);
+    PanelTitle->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
+    TitleStack->AddChildToVerticalBox(PanelTitle);
+    UTextBlock* OutSupplyLabel=nullptr;
+    SupplyPill=ColdSteelWorkbenchTheme::BuildPill(WidgetTree,ColdSteelWorkbenchTheme::SupplyBadgeText(false),ColdSteelWorkbenchTheme::SurfaceInset,ColdSteelWorkbenchTheme::CardBorder,ColdSteelUI::TextSecondary,Scale,OutSupplyLabel,10.5f,true);
+    SupplyPillLabel=OutSupplyLabel;
+    if(auto* SS=TitleStack->AddChildToVerticalBox(SupplyPill)){SS->SetHorizontalAlignment(HAlign_Left);SS->SetPadding(FMargin(0,3/Scale,0,0));}
+    UTextBlock* OutRulesLabel=nullptr;RulesButton=Button(ColdSteelWorkbenchTheme::RulesButtonCaption(false),OutRulesLabel);RulesButtonLabel=OutRulesLabel;
+    RulesButtonLabel->SetColorAndOpacity(ColdSteelWorkbenchTheme::AccentSteelBlue);
+    RulesButton->OnClicked.AddDynamic(this,&ThisClass::HandleRulesToggle);
+    RulesSize=WidgetTree->ConstructWidget<USizeBox>();RulesSize->SetContent(RulesButton);ButtonSizes.Add(RulesSize);
+    if(auto* RS=Heading->AddChildToHorizontalBox(RulesSize)){RS->SetVerticalAlignment(VAlign_Center);RS->SetPadding(FMargin(6/Scale,0,6/Scale,0));}
+    UTextBlock* CloseLabel=nullptr;CloseButton=Button(ColdSteelWorkbenchTheme::EscCloseCaption(),CloseLabel);
+    CloseButton->OnClicked.AddDynamic(this,&ThisClass::HandleClose);
+    CloseSize=WidgetTree->ConstructWidget<USizeBox>();CloseSize->SetContent(CloseButton);ButtonSizes.Add(CloseSize);
     Heading->AddChildToHorizontalBox(CloseSize)->SetVerticalAlignment(VAlign_Center);
 
     // —— 中段＝Scroll→Body→卡列（打铁/装配同款）：StatusCard 卡面 12px 内沿、卡距 8px、滚动条 6px。——
@@ -97,24 +120,38 @@ void UColdSteelWorkbenchWidget::NativeOnInitialized()
     auto* RecipeCard=Card(CardColumn);
     auto* RecipeCaption=Text(TEXT("配方 · 制作"),12,ColdSteelUI::TextTertiary);
     Space(RecipeCard->AddChildToVerticalBox(RecipeCaption),FMargin(0,0,0,4));
-    RecipeTitle=Text(TEXT("—"),16,ColdSteelUI::TextPrimary,false,true);Space(RecipeCard->AddChildToVerticalBox(RecipeTitle),FMargin(0,0,0,8));
+    RecipeTitle=Text(TEXT("—"),15,ColdSteelUI::TextPrimary,false,true);Space(RecipeCard->AddChildToVerticalBox(RecipeTitle),FMargin(0,0,0,8));
     RecipeChoice=WidgetTree->ConstructWidget<UComboBoxString>();
+    PRAGMA_DISABLE_DEPRECATION_WARNINGS
+    RecipeChoice->ForegroundColor=FSlateColor(ColdSteelUI::TextPrimary);
+    PRAGMA_ENABLE_DEPRECATION_WARNINGS
     RecipeChoice->OnGenerateWidgetEvent.BindDynamic(this,&ThisClass::GenerateRecipeOption);
-    if(Crafting)for(const FColdSteelCraftingRecipe& Recipe:Crafting->Catalog())
-        RecipeChoice->AddOption(FString::Printf(TEXT("%s ×%lld"),*DefinitionName(Recipe.Output),Recipe.OutputCount));
     RecipeChoice->OnSelectionChanged.AddDynamic(this,&ThisClass::HandleRecipeSelected);
     ColdSteelToolTip::Set(*RecipeChoice, FText::FromString(TEXT("选择制作配方；材料取自背包与主仓库，制作即时结算。")));
     RecipeChoiceSize=WidgetTree->ConstructWidget<USizeBox>();RecipeChoiceSize->SetContent(RecipeChoice);ButtonSizes.Add(RecipeChoiceSize);
-    Space(RecipeCard->AddChildToVerticalBox(RecipeChoiceSize),FMargin(0,0,0,8));
-    Materials=Text(TEXT("所需材料"),14,ColdSteelUI::TextPrimary,false,true);Space(RecipeCard->AddChildToVerticalBox(Materials),FMargin(0,0,0,4));
-    MaterialSource=Text(TEXT("材料来源 · 背包 + 主仓库"),12,ColdSteelUI::TextTertiary);Space(RecipeCard->AddChildToVerticalBox(MaterialSource),FMargin(0,0,0,4));
-    MaterialGrid=WidgetTree->ConstructWidget<UGridPanel>();MaterialGrid->SetColumnFill(0,1.f);RecipeCard->AddChildToVerticalBox(MaterialGrid);
+    Space(RecipeCard->AddChildToVerticalBox(RecipeChoiceSize),FMargin(0,0,0,10));
+    Space(RecipeCard->AddChildToVerticalBox(ColdSteelWorkbenchTheme::BuildDivider(WidgetTree,Scale,Dividers,0.72f)),FMargin(0,0,0,10));
+    auto* MatHeadRow=WidgetTree->ConstructWidget<UHorizontalBox>();
+    Space(RecipeCard->AddChildToVerticalBox(MatHeadRow),FMargin(0,0,0,6));
+    Materials=Text(TEXT("所需材料"),14,ColdSteelUI::TextPrimary,false,true);
+    if(auto* TS=MatHeadRow->AddChildToHorizontalBox(Materials)){TS->SetSize(FSlateChildSize(ESlateSizeRule::Fill));TS->SetVerticalAlignment(VAlign_Center);}
+    MaterialSource=Text(ColdSteelWorkbenchTheme::MaterialSourceCaption(false),11.5f,ColdSteelUI::TextTertiary);
+    MaterialSource->SetJustification(ETextJustify::Right);MaterialSource->SetAutoWrapText(false);
+    if(auto* SS=MatHeadRow->AddChildToHorizontalBox(MaterialSource)){SS->SetVerticalAlignment(VAlign_Center);SS->SetHorizontalAlignment(HAlign_Right);}
+    auto* MatFrame=ColdSteelWorkbenchTheme::BuildInsetFrame(WidgetTree,Scale,InsetFrames,FMargin(12.f,8.f),0.72f,1.f);
+    RecipeCard->AddChildToVerticalBox(MatFrame);
+    MaterialGrid=WidgetTree->ConstructWidget<UGridPanel>();MaterialGrid->SetColumnFill(0,1.f);MatFrame->SetContent(MaterialGrid);
     auto* NameHeader=Text(TEXT("材料"),12,ColdSteelUI::TextSecondary);
-    auto* QuantityHeader=Text(TEXT("持有 / 需要"),12,ColdSteelUI::TextSecondary);
+    auto* QuantityHeader=Text(TEXT("库存 / 需要"),12,ColdSteelUI::TextSecondary);
     auto* StateHeader=Text(TEXT("状态"),12,ColdSteelUI::TextSecondary);
     MaterialQuantityHeader=QuantityHeader;
     for(auto* Label:{NameHeader,QuantityHeader,StateHeader})Label->SetAutoWrapText(false);
     AddMaterialCell(NameHeader,0,0);AddMaterialCell(QuantityHeader,0,1);AddMaterialCell(StateHeader,0,2);
+    if(auto* TblDivSlot=MaterialGrid->AddChildToGrid(ColdSteelWorkbenchTheme::BuildDivider(WidgetTree,Scale,Dividers,0.55f),1,0))
+    {
+        TblDivSlot->SetColumnSpan(3);TblDivSlot->SetHorizontalAlignment(HAlign_Fill);TblDivSlot->SetVerticalAlignment(VAlign_Center);
+        TblDivSlot->SetPadding(FMargin(0.f,3.f/Scale,0.f,4.f/Scale));
+    }
     if(Crafting)
     {
         int32 MaterialRowCount=0;
@@ -122,23 +159,35 @@ void UColdSteelWorkbenchWidget::NativeOnInitialized()
         EnsureMaterialRows(MaterialRowCount);
     }
 
-    // The same status card hierarchy as forging, with values appropriate to instant crafting.
+    // The same status card hierarchy as forging, with equal-width inset KPI cards and a framed hint strip.
     auto* StateCard=Card(CardColumn);
-    Stage=Text(TEXT("工作台空闲"),16,ColdSteelUI::TextTertiary,false,true);Space(StateCard->AddChildToVerticalBox(Stage),FMargin(0,0,0,8));
+    Stage=Text(TEXT("工作台空闲"),15,ColdSteelUI::TextTertiary,false,true);Space(StateCard->AddChildToVerticalBox(Stage),FMargin(0,0,0,8));
+    Space(StateCard->AddChildToVerticalBox(ColdSteelWorkbenchTheme::BuildDivider(WidgetTree,Scale,Dividers,0.68f)),FMargin(0,0,0,10));
     auto* Summary=WidgetTree->ConstructWidget<UHorizontalBox>();
-    Space(StateCard->AddChildToVerticalBox(Summary),FMargin(0,0,0,8));
-    auto SummaryValue=[&](const TCHAR* Caption)
+    Space(StateCard->AddChildToVerticalBox(Summary),FMargin(0,0,0,10));
+    auto SummaryValue=[&](int32 ColIdx,const TCHAR* Caption,const FLinearColor& ValueTint)
     {
+        auto* Tile=ColdSteelWorkbenchTheme::BuildInsetFrame(WidgetTree,Scale,InsetFrames,FMargin(10.f,8.f),0.65f,0.94f);
+        if(auto* HS=Summary->AddChildToHorizontalBox(Tile))
+        {
+            HS->SetSize(FSlateChildSize(ESlateSizeRule::Fill));HS->SetVerticalAlignment(VAlign_Fill);
+            HS->SetPadding(FMargin(ColIdx==0?0.f:6.f/Scale,0.f,0.f,0.f));
+            KpiCardSlots.Add(HS);
+        }
         auto* Column=WidgetTree->ConstructWidget<UVerticalBox>();
-        Summary->AddChildToHorizontalBox(Column)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
-        auto* Value=Text(TEXT("0"),16,ColdSteelUI::TextPrimary,true);
-        Space(Column->AddChildToVerticalBox(Value),FMargin(0,0,0,4));
-        Column->AddChildToVerticalBox(Text(Caption,12,ColdSteelUI::TextSecondary,false,false,true));
+        Tile->SetContent(Column);
+        auto* Value=Text(TEXT("0"),17.5f,ValueTint,true,true);
+        Space(Column->AddChildToVerticalBox(Value),FMargin(0,0,0,3));
+        Column->AddChildToVerticalBox(Text(Caption,11.5f,ColdSteelUI::TextSecondary,false,false,true));
         return Value;
     };
-    Stats=SummaryValue(TEXT("材料可制作 / 份"));BatchStat=SummaryValue(TEXT("本次制作 / 份"));OutputStat=SummaryValue(TEXT("本次产出 / 件"));
-    StatLegend=Text(TEXT("材料可制作份数不含背包容量限制，单批最多 99 份。"),12,ColdSteelUI::TextTertiary,false,false,true);
-    StateCard->AddChildToVerticalBox(StatLegend);
+    Stats=SummaryValue(0,TEXT("材料可制作 / 份"),ColdSteelUI::TextPrimary);
+    BatchStat=SummaryValue(1,TEXT("本次制作 / 份"),ColdSteelWorkbenchTheme::AccentGoldBright);
+    OutputStat=SummaryValue(2,TEXT("本次产出 / 件"),ColdSteelUI::TextPrimary);
+    auto* NoteFrame=ColdSteelWorkbenchTheme::BuildInsetFrame(WidgetTree,Scale,InsetFrames,FMargin(10.f,7.f),0.45f,0.68f);
+    StateCard->AddChildToVerticalBox(NoteFrame);
+    StatLegend=Text(TEXT("材料可制作份数不含背包容量限制，单批最多 99 份。"),12,ColdSteelUI::TextSecondary,false,false,true);
+    NoteFrame->SetContent(StatLegend);
 
     // 成品预览：左产物图标（ScaleToFit 等比居中，不拉伸）｜右参数卡（浮窗摘要同口径两列表）。
     auto* PreviewCaption=Text(TEXT("成品预览 · 参数"),14,ColdSteelUI::TextPrimary,false,true);
@@ -163,22 +212,26 @@ void UColdSteelWorkbenchWidget::NativeOnInitialized()
     PreviewScroll=WidgetTree->ConstructWidget<UColdSteelScrollBox>();ColdSteelUI::ConfigureGoldScrollBox(PreviewScroll,6/Scale);PreviewParameterCard->SetContent(PreviewScroll);
     PreviewScroll->SetConsumeMouseWheel(EConsumeMouseWheel::WhenScrollingPossible);
     auto* ParameterContent=WidgetTree->ConstructWidget<UVerticalBox>();PreviewScroll->AddChild(ParameterContent);
-    PreviewName=Text(TEXT("—"),16,ColdSteelUI::TextPrimary,false,true,true);Space(ParameterContent->AddChildToVerticalBox(PreviewName),FMargin(0,0,0,8));
+    PreviewName=Text(TEXT("—"),15,ColdSteelUI::TextPrimary,false,true,true);Space(ParameterContent->AddChildToVerticalBox(PreviewName),FMargin(0,0,0,4));
     PreviewStage=Text(TEXT("全新成品 · 基础品质"),12,ColdSteelUI::TextSecondary,false,false,true);
-    Space(ParameterContent->AddChildToVerticalBox(PreviewStage),FMargin(0,0,0,12));
+    Space(ParameterContent->AddChildToVerticalBox(PreviewStage),FMargin(0,0,0,8));
+    Space(ParameterContent->AddChildToVerticalBox(ColdSteelWorkbenchTheme::BuildDivider(WidgetTree,Scale,Dividers,0.65f)),FMargin(0,0,0,8));
     PreviewParameterGrid=WidgetTree->ConstructWidget<UGridPanel>();PreviewParameterGrid->SetColumnFill(0,1.f);
     ParameterContent->AddChildToVerticalBox(PreviewParameterGrid);
-    PreviewScope=Text(TEXT(""),12,ColdSteelUI::TextTertiary,false,false,true);Space(ParameterContent->AddChildToVerticalBox(PreviewScope),FMargin(0,12,0,0));
+    Space(ParameterContent->AddChildToVerticalBox(ColdSteelWorkbenchTheme::BuildDivider(WidgetTree,Scale,Dividers,0.50f)),FMargin(0,8,0,8));
+    PreviewScope=Text(TEXT(""),12,ColdSteelUI::TextTertiary,false,false,true);ParameterContent->AddChildToVerticalBox(PreviewScope);
 
-    // 操作说明卡：说明 14＋规则 12＋附注 12（打铁"操作说明"卡同构）。
+    // 操作说明卡（默认收起，由顶栏「规则 ?」开关展开）
     auto* Instructions=Card(CardColumn);
-    Space(Instructions->AddChildToVerticalBox(Text(TEXT("操作说明"),16,ColdSteelUI::TextPrimary,false,true)),FMargin(0,0,0,8));
+    InstructionsCard=Cards.Last().Get();
+    if(InstructionsCard)InstructionsCard->SetVisibility(ESlateVisibility::Collapsed);
+    Space(Instructions->AddChildToVerticalBox(Text(TEXT("操作说明"),15,ColdSteelUI::TextPrimary,false,true)),FMargin(0,0,0,8));
     Space(Instructions->AddChildToVerticalBox(Text(TEXT("选择配方和制作份数，点击「直接制作」，成品立即放入背包。"),14,ColdSteelUI::TextPrimary,false,false,true)),FMargin(0,0,0,8));
     Space(Instructions->AddChildToVerticalBox(Text(TEXT("优先消耗背包材料，再使用主仓库。材料不足或背包放不下时不扣除材料。"),12,ColdSteelUI::TextSecondary,false,false,true)),FMargin(0,0,0,8));
-    Instructions->AddChildToVerticalBox(Text(TEXT("Esc 或 × 关闭 · 工作台升级尚未开放"),12,ColdSteelUI::TextTertiary,false,false,true));
+    Instructions->AddChildToVerticalBox(Text(TEXT("Esc 或关闭按钮退出面板"),12,ColdSteelUI::TextTertiary,false,false,true));
 
-    // 页脚带（HeaderTint，打铁同款）：状态行＋居中批量步进＋整宽主操作，固定底部不随内容滚动。
-    FooterBand=WidgetTree->ConstructWidget<UBorder>();FooterBand->SetBrushColor(ColdSteelUI::HeaderTint);
+    // 页脚带（Cold Steel V2 FooterBrush）：状态行＋居中批量步进与快捷档位＋整宽主操作
+    FooterBand=WidgetTree->ConstructWidget<UBorder>();FooterBand->SetBrush(ColdSteelWorkbenchTheme::FooterBrush(Scale));
     Stack->AddChildToVerticalBox(FooterBand);
     auto* Foot=WidgetTree->ConstructWidget<UVerticalBox>();FooterBand->SetContent(Foot);
     StatusLine=Text(TEXT(""),14,ColdSteelUI::TextSecondary,false,false,true);
@@ -189,21 +242,33 @@ void UColdSteelWorkbenchWidget::NativeOnInitialized()
     BatchRow=WidgetTree->ConstructWidget<UHorizontalBox>();
     BatchRowSlot=Foot->AddChildToVerticalBox(BatchRow);
     BatchRowSlot->SetPadding(FMargin(0,0,0,8/Scale));
-    BatchRowSlot->SetHorizontalAlignment(HAlign_Center);
-    auto Small=[&](const FString& Caption)->UButton*
+    BatchRowSlot->SetHorizontalAlignment(HAlign_Fill);
+    auto Small=[&](const FString& Caption,float WidthPx=36.f,float LeftPad=0.f,bool bFill=false)->UButton*
     {
         UTextBlock* Label=nullptr;auto* B=Button(Caption,Label);
-        auto* SZ=WidgetTree->ConstructWidget<USizeBox>();SZ->SetWidthOverride(ColdSteelUI::ActionHeight/Scale);ButtonSizes.Add(SZ);
+        auto* SZ=WidgetTree->ConstructWidget<USizeBox>();
+        if(!bFill)SZ->SetWidthOverride(WidthPx/Scale);
+        ButtonSizes.Add(SZ);
         SZ->SetContent(B);
-        BatchRow->AddChildToHorizontalBox(SZ)->SetVerticalAlignment(VAlign_Center);
+        if(auto* SlotH=BatchRow->AddChildToHorizontalBox(SZ))
+        {
+            SlotH->SetVerticalAlignment(VAlign_Center);
+            if(bFill)SlotH->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+            if(LeftPad>0.f)SlotH->SetPadding(FMargin(LeftPad/Scale,0,0,0));
+        }
         return B;
     };
-    BatchMinus=Small(TEXT("−"));BatchMinus->OnClicked.AddDynamic(this,&ThisClass::HandleBatchMinus);
-    BatchText=Text(TEXT("1 份"),14,ColdSteelUI::TextPrimary,true);
-    auto* BatchTextSlot=BatchRow->AddChildToHorizontalBox(BatchText);
-    BatchTextSlot->SetPadding(FMargin(8/Scale,0,8/Scale,0));
+    BatchMinus=Small(TEXT("−"),ColdSteelUI::ActionHeight);BatchMinus->OnClicked.AddDynamic(this,&ThisClass::HandleBatchMinus);
+    BatchText=Text(TEXT("1 份"),14,ColdSteelUI::TextPrimary,true);BatchText->SetJustification(ETextJustify::Center);
+    auto* BatchTextBox=WidgetTree->ConstructWidget<USizeBox>();BatchTextBox->SetMinDesiredWidth(56.f/Scale);BatchTextBox->SetContent(BatchText);
+    auto* BatchTextSlot=BatchRow->AddChildToHorizontalBox(BatchTextBox);
+    BatchTextSlot->SetPadding(FMargin(6/Scale,0,6/Scale,0));
     BatchTextSlot->SetHorizontalAlignment(HAlign_Center);BatchTextSlot->SetVerticalAlignment(VAlign_Center);
-    BatchPlus=Small(TEXT("+"));BatchPlus->OnClicked.AddDynamic(this,&ThisClass::HandleBatchPlus);
+    BatchPlus=Small(TEXT("+"),ColdSteelUI::ActionHeight);BatchPlus->OnClicked.AddDynamic(this,&ThisClass::HandleBatchPlus);
+    BatchQuick1=Small(TEXT("×1"),44.f,10.f,true);BatchQuick1->OnClicked.AddDynamic(this,&ThisClass::HandleBatch1);
+    BatchQuick5=Small(TEXT("×5"),44.f,4.f,true);BatchQuick5->OnClicked.AddDynamic(this,&ThisClass::HandleBatch5);
+    BatchQuick10=Small(TEXT("×10"),48.f,4.f,true);BatchQuick10->OnClicked.AddDynamic(this,&ThisClass::HandleBatch10);
+    BatchQuickMax=Small(TEXT("最大"),52.f,4.f,true);BatchQuickMax->OnClicked.AddDynamic(this,&ThisClass::HandleBatchMax);
     BatchRow->SetVisibility(ESlateVisibility::Collapsed);   // 有工作台上下文且目录非空时由 RefreshJob 打开
     StartSize=WidgetTree->ConstructWidget<USizeBox>();StartSize->SetHeightOverride(ColdSteelUI::ActionHeight/Scale);
     Foot->AddChildToVerticalBox(StartSize);
@@ -217,6 +282,7 @@ void UColdSteelWorkbenchWidget::NativeOnInitialized()
     UpgradeTab=WidgetTree->ConstructWidget<UBorder>();
     UpgradeTab->SetPadding(FMargin(0));   // v12：无描边并入主体，不再需要卡片内衬
     UpgradeTabBtn=WidgetTree->ConstructWidget<UButton>();
+    ColdSteelWorkbenchTheme::DisableButtonFocus(UpgradeTabBtn);
     UpgradeTabText=Text(TEXT("升级"),14,ColdSteelUI::TextPrimary,false,true);
     UpgradeTabText->SetJustification(ETextJustify::Center);   // 块内每行默认左对齐——居中修正（冶炼 v11c 根因）
     UpgradeTabText->SetAutoWrapText(false);UpgradeTabText->SetWrapTextAt(0); // 横向单行页签。
@@ -249,7 +315,7 @@ void UColdSteelWorkbenchWidget::NativeOnInitialized()
     FlyStack->AddChildToVerticalBox(FlyHeadSurf);
     FlyHeadSize=WidgetTree->ConstructWidget<USizeBox>();FlyHeadSize->SetHeightOverride(36/Scale);FlyHeadSurf->SetContent(FlyHeadSize);
     auto* FlyHead=WidgetTree->ConstructWidget<UHorizontalBox>();FlyHeadSize->SetContent(FlyHead);
-    if(auto* FTS=FlyHead->AddChildToHorizontalBox(Text(TEXT("工作台升级"),20,ColdSteelUI::TextPrimary,false,true)))
+    if(auto* FTS=FlyHead->AddChildToHorizontalBox(Text(TEXT("工作台升级"),17.5f,ColdSteelUI::TextPrimary,false,true)))
     {   FTS->SetSize(FSlateChildSize(ESlateSizeRule::Fill));FTS->SetVerticalAlignment(VAlign_Center);   }
     auto* FlyClose=Action(TEXT("×"));
     StyledButtons.Add(FlyClose);FlyClose->OnClicked.AddDynamic(this,&ThisClass::HandleUpgradeClose);
@@ -265,6 +331,7 @@ void UColdSteelWorkbenchWidget::NativeOnInitialized()
         Surf->SetPadding(FMargin(12/Scale,8/Scale));
         if(auto* KS=FlyBody->AddChildToVerticalBox(Surf))KS->SetPadding(FMargin(0,0,0,6/Scale));
         auto* Tab=WidgetTree->ConstructWidget<UButton>();
+        ColdSteelWorkbenchTheme::DisableButtonFocus(Tab);
         Tab->SetStyle(FButtonStyle()
             .SetNormal(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,0,FLinearColor::Transparent,0))
             .SetHovered(ColdSteelUI::RoundedBrush(ColdSteelUI::ButtonHover,ColdSteelUI::CardRadius/Scale,FLinearColor::Transparent,0))
@@ -308,18 +375,20 @@ void UColdSteelWorkbenchWidget::NativeOnInitialized()
     FlyMatRow=WidgetTree->ConstructWidget<UHorizontalBox>();
     if(auto* MS=DCol->AddChildToVerticalBox(FlyMatRow))MS->SetPadding(FMargin(0,2/Scale,0,0));
     FlyMatIconSize=WidgetTree->ConstructWidget<USizeBox>();
-    FlyMatIconSize->SetWidthOverride(28/Scale);FlyMatIconSize->SetHeightOverride(28/Scale);
-    FlyMatIcon=WidgetTree->ConstructWidget<UImage>();FlyMatIconSize->SetContent(FlyMatIcon);
+    FlyMatIconSize->SetWidthOverride(44/Scale);FlyMatIconSize->SetHeightOverride(26/Scale);
+    FlyMatIcon=WidgetTree->ConstructWidget<UImage>();
+    FlyMatIconSize->SetContent(ColdSteelWorkbenchTheme::WrapNaturalIcon(WidgetTree,FlyMatIcon));
     FlyMatIcon->SetVisibility(ESlateVisibility::Collapsed);
     FlyMatRow->AddChildToHorizontalBox(FlyMatIconSize)->SetVerticalAlignment(VAlign_Center);
-    if(auto* NS=FlyMatRow->AddChildToHorizontalBox(Text(TEXT("材料"),14,ColdSteelUI::TextPrimary)))
-        NS->SetPadding(FMargin(8/Scale,0,0,0));
-    FlyMatValue=Text(TEXT("×—"),16,ColdSteelUI::TextPrimary,true,false);
+    if(auto* NS=FlyMatRow->AddChildToHorizontalBox(Text(TEXT("材料"),14,ColdSteelUI::TextPrimary,false,true)))
+    {   NS->SetPadding(FMargin(8/Scale,0,0,0));NS->SetVerticalAlignment(VAlign_Center);   }
+    FlyMatValue=Text(TEXT("×—"),15,ColdSteelUI::TextPrimary,true,true);
     if(auto* VS=FlyMatRow->AddChildToHorizontalBox(FlyMatValue))
     {   VS->SetPadding(FMargin(8/Scale,0,0,0));VS->SetVerticalAlignment(VAlign_Center);   }
-    FlyMatOwned=Text(TEXT(""),12,ColdSteelUI::TextSecondary,false,false,true);
+    FlyMatOwned=Text(TEXT(""),12.5f,ColdSteelUI::TextSecondary,true,false,false);
+    FlyMatOwned->SetJustification(ETextJustify::Right);
     if(auto* OS=FlyMatRow->AddChildToHorizontalBox(FlyMatOwned))
-    {   OS->SetSize(FSlateChildSize(ESlateSizeRule::Fill));OS->SetPadding(FMargin(8/Scale,0,0,0));OS->SetVerticalAlignment(VAlign_Center);   }
+    {   OS->SetSize(FSlateChildSize(ESlateSizeRule::Fill));OS->SetHorizontalAlignment(HAlign_Fill);OS->SetPadding(FMargin(8/Scale,0,0,0));OS->SetVerticalAlignment(VAlign_Center);   }
     FlyMatRow->SetVisibility(ESlateVisibility::Collapsed);   // 占位期材料行不显——上线后随选中轴数据开
     FlyNoMat=Text(TEXT("升级内容与消耗后续设计"),12,ColdSteelUI::TextTertiary);
     DCol->AddChildToVerticalBox(FlyNoMat);

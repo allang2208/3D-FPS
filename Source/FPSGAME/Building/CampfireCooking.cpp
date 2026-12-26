@@ -230,15 +230,19 @@ bool UColdSteelSmeltingSystem::SettleCampfire(AVoxelBuildWorld* World,FIntVector
     const double Burn=FMath::Min(Stored,Elapsed);
     const double Remaining=FMath::Max(0.0,Stored-Burn);
     bool bDirty=Burn>0;
+    // Only persist/replicate world state on discrete transitions (burnout, cooking completion,
+    // spoilage/expiry, queue/recipe change, migration, clock rebind), never on 10 Hz continuous burn.
+    bool bPersistDirty=(Stored>0.&&Remaining<=0.);
     if(auto* StoredJob=World->FindSmeltingMutable(Cell);StoredJob&&!StoredJob->bCasting)
     {
         const auto Clock=ColdSteelFood::Clock(World);const auto* Status=Model();
         if(!Status||!Clock.Id.IsValid())return false;
         // Work on a proposal: a failed item conversion preserves the entire station.
         auto Job=*StoredJob;FString Reason;const bool Legacy=Job.FoodEscrowVersion==0;
-        bDirty|=MigrateLegacyCampfireJob(Job,Status);
+        const bool bLegacyMig=MigrateLegacyCampfireJob(Job,Status);
+        bDirty|=bLegacyMig;bPersistDirty|=bLegacyMig;
         if(!MigrateCampfireEscrow(Job,this,Status,Clock,Now))return false;
-        bDirty|=Legacy;
+        bDirty|=Legacy;bPersistDirty|=Legacy;
         // A building checkpoint can be newer than the restored host clock even
         // within the same domain. Materialize its already-earned age before
         // rebinding; otherwise restoring the older day would make food younger.
@@ -250,7 +254,7 @@ bool UColdSteelSmeltingSystem::SettleCampfire(AVoxelBuildWorld* World,FIntVector
             for(auto& Item:Job.Ingredients)Rebind(Item);
             for(auto& Order:Job.Queue)for(auto& Item:Order.Ingredients)Rebind(Item);
             for(auto& Product:Job.Products)Rebind(Product.Payload);
-            bDirty=true;
+            bDirty=true;bPersistDirty=true;
         }
         const double DayDelta=Job.FoodClockId==Clock.Id?FMath::Max(0.,Clock.Day-Job.FoodSampleDay):0.;
         const double UtcSpan=Job.FoodUtcTicks>0&&Now>Job.FoodUtcTicks?double(Now-Job.FoodUtcTicks):0.;
@@ -275,59 +279,71 @@ bool UColdSteelSmeltingSystem::SettleCampfire(AVoxelBuildWorld* World,FIntVector
                 auto Q=MoveTemp(Job.Queue[0]);Job.Queue.RemoveAt(0);
                 Job.Recipe=Q.Recipe;Job.BatchCount=Q.Batch;Job.Ingredients=MoveTemp(Q.Ingredients);
                 Job.bMaterialsWaived=Q.bMaterialsWaived;
-                Job.ProducedBatches=0;Job.ProgressSeconds=0;bDirty=true;
+                Job.ProducedBatches=0;Job.ProgressSeconds=0;bDirty=true;bPersistDirty=true;
             }
             const auto* R=Find(Job.Recipe);if(!R||!R->bCampfire)break;
-            int64 Pending=0;bool NextExpired=false;
-            if(!RefreshCampfireIngredients(Job.Ingredients,*R,Status,At(Cursor),Job.Products,Pending,NextExpired,bDirty,Reason)
-                ||!SettleCampfireProducts(Job,Status,At(Cursor),bDirty,Reason))return false;
+            int64 Pending=0;bool NextExpired=false;bool bFoodChanged=false;
+            if(!RefreshCampfireIngredients(Job.Ingredients,*R,Status,At(Cursor),Job.Products,Pending,NextExpired,bFoodChanged,Reason)
+                ||!SettleCampfireProducts(Job,Status,At(Cursor),bFoodChanged,Reason))return false;
+            bDirty|=bFoodChanged;bPersistDirty|=bFoodChanged;
             Job.BatchCount=Job.ProducedBatches+Pending;
-            if(NextExpired)Job.ProgressSeconds=0;
-            if(Pending==0){Job.Recipe=NAME_None;Job.ProgressSeconds=0;bDirty=true;continue;}
+            if(NextExpired){Job.ProgressSeconds=0;bPersistDirty=true;}
+            if(Pending==0){Job.Recipe=NAME_None;Job.ProgressSeconds=0;bDirty=true;bPersistDirty=true;continue;}
             if(CastingStored(Job)+R->OutputCount>CastingCapacity)break;
             const double Advance=FMath::Min(Budget,FMath::Max(0.0,R->Seconds-Job.ProgressSeconds));
             Job.ProgressSeconds+=Advance;Budget-=Advance;Cursor+=FMath::RoundToInt64(Advance*ETimespan::TicksPerSecond);bDirty|=Advance>0;
             if(Job.ProgressSeconds+1e-6<R->Seconds)break;
             const auto CompletedAt=At(Cursor);
             // Recheck at the completion boundary: stale paid meat cannot become fresh cooked food.
-            if(!RefreshCampfireIngredients(Job.Ingredients,*R,Status,CompletedAt,Job.Products,Pending,NextExpired,bDirty,Reason))return false;
+            bool bBoundaryFoodChanged=false;
+            if(!RefreshCampfireIngredients(Job.Ingredients,*R,Status,CompletedAt,Job.Products,Pending,NextExpired,bBoundaryFoodChanged,Reason))return false;
+            bDirty|=bBoundaryFoodChanged;bPersistDirty|=bBoundaryFoodChanged;
             Job.BatchCount=Job.ProducedBatches+Pending;
             if(NextExpired||Pending==0)
-            {Job.ProgressSeconds=0;if(Pending==0)Job.Recipe=NAME_None;bDirty=true;continue;}
+            {Job.ProgressSeconds=0;if(Pending==0)Job.Recipe=NAME_None;bDirty=true;bPersistDirty=true;continue;}
             if(!ConsumeCampfireIngredients(Job.Ingredients,R->Input,R->InputCount))return false;
             auto Cooked=Status->CreateItem(R->Output,R->OutputCount);if(Cooked.Data.IsEmpty())return false;
             ColdSteelFood::Stamp(Cooked,CompletedAt);
             AppendCampfireFood(Job.Products,MoveTemp(Cooked));
-            Job.ProgressSeconds=FMath::Max(0.0,Job.ProgressSeconds-R->Seconds);++Job.ProducedBatches;bDirty=true;
+            Job.ProgressSeconds=FMath::Max(0.0,Job.ProgressSeconds-R->Seconds);++Job.ProducedBatches;bDirty=true;bPersistDirty=true;
             if(Job.ProducedBatches>=Job.BatchCount){Job.Recipe=NAME_None;Job.ProgressSeconds=0;}
         }
         // Waiting/cold ingredients and unclaimed products age too, without fuel or panel access.
         if(const auto* R=Find(Job.Recipe);R&&R->bCampfire)
         {
-            int64 Pending=0;bool NextExpired=false;
-            if(!RefreshCampfireIngredients(Job.Ingredients,*R,Status,Clock,Job.Products,Pending,NextExpired,bDirty,Reason))return false;
+            int64 Pending=0;bool NextExpired=false;bool bFoodChanged=false;
+            if(!RefreshCampfireIngredients(Job.Ingredients,*R,Status,Clock,Job.Products,Pending,NextExpired,bFoodChanged,Reason))return false;
+            bDirty|=bFoodChanged;bPersistDirty|=bFoodChanged;
             Job.BatchCount=Job.ProducedBatches+Pending;
-            if(NextExpired)Job.ProgressSeconds=0;
-            if(Pending==0){Job.Recipe=NAME_None;Job.ProgressSeconds=0;bDirty=true;}
+            if(NextExpired){Job.ProgressSeconds=0;bPersistDirty=true;}
+            if(Pending==0){Job.Recipe=NAME_None;Job.ProgressSeconds=0;bDirty=true;bPersistDirty=true;}
         }
         for(auto& Order:Job.Queue)if(const auto* R=Find(Order.Recipe);R&&R->bCampfire)
         {
-            int64 Pending=0;bool NextExpired=false;
-            if(!RefreshCampfireIngredients(Order.Ingredients,*R,Status,Clock,Job.Products,Pending,NextExpired,bDirty,Reason))return false;
+            int64 Pending=0;bool NextExpired=false;bool bFoodChanged=false;
+            if(!RefreshCampfireIngredients(Order.Ingredients,*R,Status,Clock,Job.Products,Pending,NextExpired,bFoodChanged,Reason))return false;
+            bDirty|=bFoodChanged;bPersistDirty|=bFoodChanged;
             Order.Batch=Pending;
         }
-        bDirty|=Job.Queue.RemoveAll([](const auto& Order){return Order.Batch<=0&&Order.Ingredients.IsEmpty();})>0;
-        if(!SettleCampfireProducts(Job,Status,Clock,bDirty,Reason))return false;
+        const bool bQueuePruned=Job.Queue.RemoveAll([](const auto& Order){return Order.Batch<=0&&Order.Ingredients.IsEmpty();})>0;
+        bDirty|=bQueuePruned;bPersistDirty|=bQueuePruned;
+        bool bProdChanged=false;
+        if(!SettleCampfireProducts(Job,Status,Clock,bProdChanged,Reason))return false;
+        bDirty|=bProdChanged;bPersistDirty|=bProdChanged;
         const auto* R=Find(Job.Recipe);
         const int64 Next=Remaining>0&&R&&R->bCampfire&&CastingStored(Job)+R->OutputCount<=CastingCapacity?Now:0;
-        if(Job.BurnStartTicks!=Next){Job.BurnStartTicks=Next;bDirty=true;}
-        bDirty|=Job.FoodClockId!=Clock.Id;
+        if(Job.BurnStartTicks!=Next)
+        {
+            if((Job.BurnStartTicks==0)!=(Next==0))bPersistDirty=true;
+            Job.BurnStartTicks=Next;bDirty=true;
+        }
+        if(Job.FoodClockId!=Clock.Id){bDirty=true;bPersistDirty=true;}
         Job.FoodClockId=Clock.Id;Job.FoodSampleDay=Clock.Day;Job.FoodUtcTicks=Now;
         *StoredJob=MoveTemp(Job);
     }
-    World->SetFuel(Cell,Remaining);
-    World->SetFurnaceFireTicks(Cell,Remaining>0?Now:0);
-    if(bDirty)World->MarkSmeltingDirty();
+    World->SetFuel(Cell,Remaining,bPersistDirty);
+    World->SetFurnaceFireTicks(Cell,Remaining>0?Now:0,bPersistDirty);
+    if(bPersistDirty)World->MarkSmeltingDirty();
     Publish();
     return bDirty;
 }

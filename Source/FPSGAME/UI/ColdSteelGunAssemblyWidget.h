@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "ColdSteelWorkbenchTheme.h"
 #include "Components/ComboBoxString.h"
 #include "ColdSteelGunAssemblyWidget.generated.h"
 class UColdSteelHUDWidget;
@@ -26,6 +27,21 @@ class UScrollBox;
 class UWidgetSwitcher;
 class UWrapBox;
 
+class UColdSteelWorkbenchChrome;
+class UColdSteelWorkbenchStatBar;
+class UImage;
+class UColdSteelGunAssemblyWidget;
+
+UCLASS()
+class UColdSteelGunChipProxy : public UObject
+{
+    GENERATED_BODY()
+public:
+    TWeakObjectPtr<UColdSteelGunAssemblyWidget> Panel;
+    int32 Index = 0;
+    UFUNCTION() void Clicked();
+};
+
 /** Assembly preparation uses the same dimensions and presentation as forging. */
 UCLASS()
 class FPSGAME_API UColdSteelGunAssemblyWidget : public UUserWidget
@@ -45,9 +61,14 @@ private:
     UFUNCTION() void HandleAction();
     UFUNCTION() void HandleDiscard();
     UFUNCTION() void HandleClose();
+    UFUNCTION() void HandleRulesToggle();
     UFUNCTION() void HandleRecipeSelected(const FString& RecipeId);
     UFUNCTION() void HandleMetalSelected(FString Option,ESelectInfo::Type SelectionType);
     UFUNCTION() UWidget* GenerateRecipeOption(FString Option);
+    void HandleMetalChipClicked(int32 Index);
+    void RebuildMetalChips();
+    void UpdateMetalChipStates();
+    friend class UColdSteelGunChipProxy;
     UTextBlock* Text(const FString&,float,bool bNumeric=false,bool bMedium=false);
     UButton* Button(const FString&,UTextBlock*&);
     UVerticalBox* Card(UVerticalBox*);
@@ -71,6 +92,7 @@ private:
     float Scale=0,RefreshClock=0,BoardHeight=0;
     bool bInputReady=false,bMaterialsDirty=true,bCanDiscard=false;
     bool bAmmoPage=false;
+    bool bRulesExpanded=false;
     FString Notice,LoadedMold;
     struct FLabel {TWeakObjectPtr<UTextBlock> Widget;float Pixels;bool Numeric,Medium;};
     struct FRowSpacing {TWeakObjectPtr<UVerticalBoxSlot> Slot;FMargin Padding;};
@@ -94,6 +116,34 @@ private:
     UPROPERTY(Transient) TObjectPtr<UTexture2D> MoldTexture;
     UPROPERTY(Transient) TObjectPtr<UBackgroundBlur> Blur;
     UPROPERTY(Transient) TObjectPtr<UBorder> Shell;
+    UPROPERTY(Transient) TObjectPtr<UBorder> TintSurface;
+    UPROPERTY(Transient) TObjectPtr<UColdSteelWorkbenchChrome> Chrome;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> BadgeSize;
+    UPROPERTY(Transient) TObjectPtr<UBorder> BadgeBorder;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> BadgeGlyph;
+    UPROPERTY(Transient) TObjectPtr<UBorder> SupplyPill;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> SupplyPillLabel;
+    UPROPERTY(Transient) TObjectPtr<UButton> RulesButton;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> RulesButtonLabel;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> RulesSize;
+    UPROPERTY(Transient) TObjectPtr<UButton> CloseButton;
+    UPROPERTY(Transient) TObjectPtr<UBorder> InstructionsCard;
+    UPROPERTY(Transient) TObjectPtr<UColdSteelWorkbenchStatBar> MasteryBar;
+    UPROPERTY(Transient) TObjectPtr<UGridPanel> MetalChipsBox;
+    UPROPERTY(Transient) TArray<TObjectPtr<UColdSteelGunChipProxy>> ChipProxies;
+    struct FMetalChipView
+    {
+        TWeakObjectPtr<UButton> Button;
+        TWeakObjectPtr<USizeBox> BoxSize;
+        TWeakObjectPtr<USizeBox> IconSize;
+        TWeakObjectPtr<UImage> Icon;
+        TWeakObjectPtr<UTextBlock> NameText;
+        TWeakObjectPtr<UTextBlock> BonusText;
+        TWeakObjectPtr<UTextBlock> CountText;
+        int32 Index = 0;
+        FString ItemId;
+    };
+    TArray<FMetalChipView> MetalChips;
     UPROPERTY(Transient) TObjectPtr<UBorder> Header;
     UPROPERTY(Transient) TObjectPtr<UBorder> Body;
     UPROPERTY(Transient) TObjectPtr<UBorder> Footer;
@@ -143,6 +193,9 @@ private:
     UFUNCTION() void HandleAmmoMinus();
     UFUNCTION() void HandleAmmoPlus();
     UFUNCTION() void HandleAmmoMax();
+    UFUNCTION() void HandleAmmoBatch1();
+    UFUNCTION() void HandleAmmoBatch5();
+    UFUNCTION() void HandleAmmoBatch10();
     void SetAmmoBatch(int64 Batch);
     TArray<FName> AmmoRecipeIds;
     TMap<FString,FString> AmmoCompatibleWeapons;
@@ -162,8 +215,13 @@ private:
     UPROPERTY(Transient) TObjectPtr<UButton> AmmoMinus;
     UPROPERTY(Transient) TObjectPtr<UButton> AmmoPlus;
     UPROPERTY(Transient) TObjectPtr<UButton> AmmoMax;
+    UPROPERTY(Transient) TObjectPtr<UButton> AmmoBatch1;
+    UPROPERTY(Transient) TObjectPtr<UButton> AmmoBatch5;
+    UPROPERTY(Transient) TObjectPtr<UButton> AmmoBatch10;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> AmmoStock;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> AmmoStatus;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> AmmoActionLabel;
     UPROPERTY(Transient) TObjectPtr<UButton> AmmoAction;
+    TArray<ColdSteelWorkbenchTheme::FSectionDivider> Dividers;
+    TArray<ColdSteelWorkbenchTheme::FInsetFrame> InsetFrames;
 };

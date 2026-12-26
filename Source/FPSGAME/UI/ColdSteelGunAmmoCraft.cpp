@@ -4,9 +4,11 @@
 #include "ColdSteelHUDWidget.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelWorkbenchTheme.h"
 #include "../Building/CraftingSystem.h"
 #include "../Building/GunAssemblySystem.h"
 #include "Blueprint/WidgetTree.h"
+#include "Components/Border.h"
 #include "Components/Button.h"
 #include "Components/GridPanel.h"
 #include "Components/GridSlot.h"
@@ -20,7 +22,7 @@
 void UColdSteelGunAssemblyWidget::BuildAmmoCard(UVerticalBox* Parent,UVerticalBox* ActionParent)
 {
     auto* Column=Card(Parent);
-    Space(Column->AddChildToVerticalBox(Text(TEXT("弹药制造"),16,false,true)),FMargin(0,0,0,8));
+    Space(Column->AddChildToVerticalBox(Text(TEXT("弹药制造"),15,false,true)),FMargin(0,0,0,8));
     auto* Description=Text(TEXT("选择弹药后直接制作；常规弹药存入弹药袋，特殊核心弹药存入背包。"),12);
     Description->SetColorAndOpacity(ColdSteelUI::TextSecondary);Space(Column->AddChildToVerticalBox(Description),FMargin(0,0,0,8));
     AmmoChoice=WidgetTree->ConstructWidget<UDevelopmentItemPicker>();
@@ -54,13 +56,16 @@ void UColdSteelGunAssemblyWidget::BuildAmmoCard(UVerticalBox* Parent,UVerticalBo
     AmmoChoice->SetOptions(Options,SelectedAmmoRecipe.ToString(),true);
     AmmoChoice->OnSelectionChanged.AddDynamic(this,&ThisClass::HandleAmmoSelected);
     auto* ChoiceSize=WidgetTree->ConstructWidget<USizeBox>();ChoiceSize->SetContent(AmmoChoice);ButtonSizes.Add(ChoiceSize);
-    Space(Column->AddChildToVerticalBox(ChoiceSize),FMargin(0,0,0,8));
+    Space(Column->AddChildToVerticalBox(ChoiceSize),FMargin(0,0,0,10));
+    auto* InfoFrame=ColdSteelWorkbenchTheme::BuildInsetFrame(WidgetTree,1.f,InsetFrames,FMargin(10.f,8.f),0.60f,0.90f);
+    Space(Column->AddChildToVerticalBox(InfoFrame),FMargin(0,0,0,10));
+    auto* InfoCol=WidgetTree->ConstructWidget<UVerticalBox>();InfoFrame->SetContent(InfoCol);
     AmmoDescription=Text(TEXT(""),14);AmmoDescription->SetAutoWrapText(true);
-    Space(Column->AddChildToVerticalBox(AmmoDescription),FMargin(0,0,0,8));
+    Space(InfoCol->AddChildToVerticalBox(AmmoDescription),FMargin(0,0,0,6));
     AmmoEffects=Text(TEXT(""),14);AmmoEffects->SetAutoWrapText(true);AmmoEffects->SetColorAndOpacity(ColdSteelUI::Success);
-    Space(Column->AddChildToVerticalBox(AmmoEffects),FMargin(0,0,0,8));
+    Space(InfoCol->AddChildToVerticalBox(AmmoEffects),FMargin(0,0,0,6));
     AmmoCompatibility=Text(TEXT(""),12);AmmoCompatibility->SetAutoWrapText(true);AmmoCompatibility->SetColorAndOpacity(ColdSteelUI::TextSecondary);
-    Space(Column->AddChildToVerticalBox(AmmoCompatibility),FMargin(0,0,0,12));
+    InfoCol->AddChildToVerticalBox(AmmoCompatibility);
     // The assembly catalog and ammo compatibility map are immutable for this session.
     for(const auto& Recipe:System->Catalog())
     {
@@ -69,35 +74,63 @@ void UColdSteelGunAssemblyWidget::BuildAmmoCard(UVerticalBox* Parent,UVerticalBo
         FString& Names=AmmoCompatibleWeapons.FindOrAdd(Group);if(!Names.IsEmpty())Names+=TEXT("、");
         Names+=ColdSteelInventory::Text(Item,TEXT("name"));
     }
-    AmmoStock=Text(TEXT(""),16,true);Space(Column->AddChildToVerticalBox(AmmoStock),FMargin(0,0,0,8));
+    auto* StockFrame=ColdSteelWorkbenchTheme::BuildInsetFrame(WidgetTree,1.f,InsetFrames,FMargin(10.f,8.f),0.62f,0.92f);
+    Space(Column->AddChildToVerticalBox(StockFrame),FMargin(0,0,0,10));
+    auto* StockCol=WidgetTree->ConstructWidget<UVerticalBox>();StockFrame->SetContent(StockCol);
+    AmmoStock=Text(TEXT(""),16,true);Space(StockCol->AddChildToVerticalBox(AmmoStock),FMargin(0,0,0,4));
     AmmoStock->SetAutoWrapText(true);
     AmmoCapacity=Text(TEXT(""),12);AmmoCapacity->SetColorAndOpacity(ColdSteelUI::TextSecondary);
-    Space(Column->AddChildToVerticalBox(AmmoCapacity),FMargin(0,0,0,8));
+    StockCol->AddChildToVerticalBox(AmmoCapacity);
+    const float CurScale=FMath::Max(.1f,ColdSteelUI::PixelScale(this));
     auto* BatchRow=WidgetTree->ConstructWidget<UHorizontalBox>();
     Space(Column->AddChildToVerticalBox(BatchRow),FMargin(0,0,0,12));
-    auto AddBatchButton=[&](const TCHAR* Label)
+    auto AddStepButton=[&](const TCHAR* Label,float WidthPx)
+    {
+        UTextBlock* Caption=nullptr;auto* Entry=Button(Label,Caption);
+        auto* Size=WidgetTree->ConstructWidget<USizeBox>();Size->SetWidthOverride(WidthPx/CurScale);Size->SetContent(Entry);ButtonSizes.Add(Size);
+        auto* Slot=BatchRow->AddChildToHorizontalBox(Size);Slot->SetVerticalAlignment(VAlign_Center);
+        return Entry;
+    };
+    AmmoMinus=AddStepButton(TEXT("−"),36.f);AmmoMinus->OnClicked.AddDynamic(this,&ThisClass::HandleAmmoMinus);
+    auto* BatchTextBox=WidgetTree->ConstructWidget<USizeBox>();BatchTextBox->SetMinDesiredWidth(56.f/CurScale);
+    AmmoBatchText=Text(TEXT("1 份"),14,true);AmmoBatchText->SetJustification(ETextJustify::Center);BatchTextBox->SetContent(AmmoBatchText);
+    if(auto* BatchSlot=BatchRow->AddChildToHorizontalBox(BatchTextBox))
+    {   BatchSlot->SetVerticalAlignment(VAlign_Center);BatchSlot->SetPadding(FMargin(4.f/CurScale,0.f));   }
+    AmmoPlus=AddStepButton(TEXT("+"),36.f);AmmoPlus->OnClicked.AddDynamic(this,&ThisClass::HandleAmmoPlus);
+
+    auto AddQuickButton=[&](const TCHAR* Label,bool bFirst)
     {
         UTextBlock* Caption=nullptr;auto* Entry=Button(Label,Caption);
         auto* Size=WidgetTree->ConstructWidget<USizeBox>();Size->SetContent(Entry);ButtonSizes.Add(Size);
         auto* Slot=BatchRow->AddChildToHorizontalBox(Size);Slot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+        Slot->SetVerticalAlignment(VAlign_Center);
+        Slot->SetPadding(FMargin((bFirst?8.f:4.f)/CurScale,0.f,0.f,0.f));
         return Entry;
     };
-    AmmoMinus=AddBatchButton(TEXT("−"));AmmoMinus->OnClicked.AddDynamic(this,&ThisClass::HandleAmmoMinus);
-    AmmoBatchText=Text(TEXT("1 份"),14,true);AmmoBatchText->SetJustification(ETextJustify::Center);
-    auto* BatchSlot=BatchRow->AddChildToHorizontalBox(AmmoBatchText);BatchSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));BatchSlot->SetVerticalAlignment(VAlign_Center);
-    AmmoPlus=AddBatchButton(TEXT("+"));AmmoPlus->OnClicked.AddDynamic(this,&ThisClass::HandleAmmoPlus);
-    AmmoMax=AddBatchButton(TEXT("最大"));AmmoMax->OnClicked.AddDynamic(this,&ThisClass::HandleAmmoMax);
-    auto* Source=Text(TEXT("材料来源 · 背包 + 主仓库"),12);Source->SetColorAndOpacity(ColdSteelUI::TextTertiary);AmmoMaterialSource=Source;
-    Space(Column->AddChildToVerticalBox(Source),FMargin(0,0,0,4));
+    AmmoBatch1=AddQuickButton(TEXT("×1"),true);AmmoBatch1->OnClicked.AddDynamic(this,&ThisClass::HandleAmmoBatch1);
+    AmmoBatch5=AddQuickButton(TEXT("×5"),false);AmmoBatch5->OnClicked.AddDynamic(this,&ThisClass::HandleAmmoBatch5);
+    AmmoBatch10=AddQuickButton(TEXT("×10"),false);AmmoBatch10->OnClicked.AddDynamic(this,&ThisClass::HandleAmmoBatch10);
+    AmmoMax=AddQuickButton(TEXT("最大"),false);AmmoMax->OnClicked.AddDynamic(this,&ThisClass::HandleAmmoMax);
+    Space(Column->AddChildToVerticalBox(ColdSteelWorkbenchTheme::BuildDivider(WidgetTree,1.f,Dividers,0.72f)),FMargin(0,0,0,10));
+    auto* AmmoMatHead=WidgetTree->ConstructWidget<UHorizontalBox>();
+    Space(Column->AddChildToVerticalBox(AmmoMatHead),FMargin(0,0,0,6));
+    auto* AmmoMatTitle=Text(TEXT("所需材料"),14,false,true);
+    if(auto* TS=AmmoMatHead->AddChildToHorizontalBox(AmmoMatTitle)){TS->SetSize(FSlateChildSize(ESlateSizeRule::Fill));TS->SetVerticalAlignment(VAlign_Center);}
+    auto* Source=Text(ColdSteelWorkbenchTheme::MaterialSourceCaption(false),11.5f);Source->SetColorAndOpacity(ColdSteelUI::TextTertiary);Source->SetJustification(ETextJustify::Right);Source->SetAutoWrapText(false);AmmoMaterialSource=Source;
+    if(auto* SS=AmmoMatHead->AddChildToHorizontalBox(Source)){SS->SetVerticalAlignment(VAlign_Center);SS->SetHorizontalAlignment(HAlign_Right);}
+    auto* AmmoMatFrame=ColdSteelWorkbenchTheme::BuildInsetFrame(WidgetTree,1.f,InsetFrames,FMargin(12.f,8.f),0.72f,1.f);
+    Column->AddChildToVerticalBox(AmmoMatFrame);
     auto* Grid=WidgetTree->ConstructWidget<UGridPanel>();Grid->SetColumnFill(0,1.f);
-    Space(Column->AddChildToVerticalBox(Grid),FMargin(0,0,0,8));
+    AmmoMatFrame->SetContent(Grid);
     auto Cell=[&](UWidget* Widget,int32 Row,int32 Col)
     {
         auto* Slot=Grid->AddChildToGrid(Widget,Row,Col);Slot->SetHorizontalAlignment(Col==0?HAlign_Fill:HAlign_Right);Slot->SetVerticalAlignment(VAlign_Center);
         Slot->SetPadding(FMargin(Col==0?0.f:12.f/FMath::Max(.1f,Scale),4.f/FMath::Max(.1f,Scale),0,4.f/FMath::Max(.1f,Scale)));MaterialCellSlots.Add(Slot);
     };
-    const TCHAR* Headers[]={TEXT("材料"),TEXT("持有 / 需要"),TEXT("状态")};
+    const TCHAR* Headers[]={TEXT("材料"),TEXT("库存 / 需要"),TEXT("状态")};
     for(int32 I=0;I<3;++I){auto* Label=Text(Headers[I],12);Label->SetColorAndOpacity(ColdSteelUI::TextSecondary);Cell(Label,0,I);if(I==1)AmmoMaterialQuantityHeader=Label;}
+    if(auto* TblDivSlot=Grid->AddChildToGrid(ColdSteelWorkbenchTheme::BuildDivider(WidgetTree,1.f,Dividers,0.55f),1,0))
+    {TblDivSlot->SetColumnSpan(3);TblDivSlot->SetHorizontalAlignment(HAlign_Fill);TblDivSlot->SetVerticalAlignment(VAlign_Center);TblDivSlot->SetPadding(FMargin(0.f,3.f,0.f,4.f));}
     for(int32 I=0;I<MaxRows;++I)
     {
         FMaterialRow Row;auto* Name=Text(TEXT(""),14);Row.Name=Name;
@@ -108,7 +141,7 @@ void UColdSteelGunAssemblyWidget::BuildAmmoCard(UVerticalBox* Parent,UVerticalBo
         Separator->SetColorAndOpacity(ColdSteelUI::TextSecondary);Required->SetColorAndOpacity(ColdSteelUI::TextSecondary);
         for(auto* Number:{Owned,Separator,Required}){Number->SetAutoWrapText(false);Amount->AddChildToHorizontalBox(Number)->SetVerticalAlignment(VAlign_Center);}
         auto* State=Text(TEXT(""),14);Row.State=State;State->SetAutoWrapText(false);
-        Cell(Name,I+1,0);Cell(Amount,I+1,1);Cell(State,I+1,2);AmmoMaterialRows.Add(Row);
+        Cell(Name,I+2,0);Cell(Amount,I+2,1);Cell(State,I+2,2);AmmoMaterialRows.Add(Row);
     }
     UTextBlock* Caption=nullptr;AmmoAction=Button(TEXT("制作弹药"),Caption);AmmoActionLabel=Caption;
     AmmoAction->OnClicked.AddDynamic(this,&ThisClass::HandleAmmoCraft);
@@ -128,8 +161,13 @@ void UColdSteelGunAssemblyWidget::RefreshAmmoCard()
     const bool bNonPouchAmmo=R&&!Type&&!NonPouchItem.Data.IsEmpty();
     const bool Available=R&&((Type&&Type->Enabled)||bNonPouchAmmo);
     const bool Free=UDevelopmentTuningSubsystem::IsFreeCrafting(Model);
-    Set(AmmoMaterialQuantityHeader.Get(),Free?TEXT("持有 / 本次消耗"):TEXT("持有 / 需要"));
-    Set(AmmoMaterialSource.Get(),Free?TEXT("免材料制作 · 不扣背包或仓库材料"):TEXT("材料来源 · 背包 + 主仓库"));
+    const bool bInTown=ColdSteelWorkbenchTheme::IsInTownSupply(this);
+    if(SupplyPill&&SupplyPillLabel)
+    {
+        ColdSteelWorkbenchTheme::UpdateSupplyPill(SupplyPill,SupplyPillLabel,bInTown,FMath::Max(.1f,Scale));
+    }
+    Set(AmmoMaterialQuantityHeader.Get(),Free?TEXT("库存 / 本次消耗"):TEXT("库存 / 需要"));
+    Set(AmmoMaterialSource.Get(),Free?TEXT("免材料制作 · 不扣背包或仓库材料"):ColdSteelWorkbenchTheme::MaterialSourceCaption(bInTown));
     AmmoChoice->SetIsEnabled(CanInteract()&&!AmmoRecipeIds.IsEmpty());
     AmmoMaxBatch=Available?Crafting->MaxCraftable(Model,*R):0;
     AmmoBatch=FMath::Clamp<int64>(AmmoBatch,1,FMath::Max<int64>(1,AmmoMaxBatch));
@@ -137,6 +175,9 @@ void UColdSteelGunAssemblyWidget::RefreshAmmoCard()
     Set(AmmoCapacity,FString::Printf(TEXT("当前最多可制作 %lld 份 · 单次上限 99 份"),AmmoMaxBatch));
     AmmoMinus->SetIsEnabled(CanInteract()&&Available&&AmmoBatch>1);
     AmmoPlus->SetIsEnabled(CanInteract()&&Available&&AmmoBatch<AmmoMaxBatch);
+    if(AmmoBatch1)AmmoBatch1->SetIsEnabled(CanInteract()&&Available&&AmmoMaxBatch>=1);
+    if(AmmoBatch5)AmmoBatch5->SetIsEnabled(CanInteract()&&Available&&AmmoMaxBatch>=5);
+    if(AmmoBatch10)AmmoBatch10->SetIsEnabled(CanInteract()&&Available&&AmmoMaxBatch>=10);
     AmmoMax->SetIsEnabled(CanInteract()&&Available&&AmmoMaxBatch>0&&AmmoBatch!=AmmoMaxBatch);
     FString Reason;
     bool Can=Available;
@@ -193,6 +234,7 @@ void UColdSteelGunAssemblyWidget::RefreshAmmoCard()
     }
     else{Set(AmmoStock,TEXT("暂无可制作弹药"));Set(AmmoActionLabel,TEXT("制作弹药"));Set(AmmoDescription,TEXT(""));Set(AmmoEffects,TEXT(""));Set(AmmoCompatibility,TEXT(""));Reason=TEXT("弹药配方未就绪");}
     AmmoAction->SetIsEnabled(CanInteract()&&Can&&AmmoMaxBatch>0);
+    ColdSteelWorkbenchTheme::SyncPrimaryButtonInk(AmmoAction,AmmoActionLabel);
     Set(AmmoStatus,bTransactionPending?TEXT("等待服务器确认制作结果…"):!AmmoNotice.IsEmpty()?AmmoNotice:!Reason.IsEmpty()?Reason:Free?TEXT("免材料制作 · 点击即可制作"):TEXT("材料充足 · 点击即可制作"));
 }
 void UColdSteelGunAssemblyWidget::HandleAmmoSelected(const FString& RecipeId)
@@ -218,3 +260,6 @@ void UColdSteelGunAssemblyWidget::SetAmmoBatch(int64 Batch)
 void UColdSteelGunAssemblyWidget::HandleAmmoMinus(){SetAmmoBatch(AmmoBatch-1);}
 void UColdSteelGunAssemblyWidget::HandleAmmoPlus(){SetAmmoBatch(AmmoBatch+1);}
 void UColdSteelGunAssemblyWidget::HandleAmmoMax(){SetAmmoBatch(AmmoMaxBatch);}
+void UColdSteelGunAssemblyWidget::HandleAmmoBatch1(){SetAmmoBatch(1);}
+void UColdSteelGunAssemblyWidget::HandleAmmoBatch5(){SetAmmoBatch(5);}
+void UColdSteelGunAssemblyWidget::HandleAmmoBatch10(){SetAmmoBatch(10);}

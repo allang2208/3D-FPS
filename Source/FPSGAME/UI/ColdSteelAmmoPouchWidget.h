@@ -13,6 +13,7 @@ class FPSGAME_API UColdSteelAmmoPouchWidget : public UUserWidget
     GENERATED_BODY()
 public:
     void SetHUD(class UColdSteelHUDWidget* Owner);
+    void Refresh();
 protected:
     virtual TSharedRef<SWidget> RebuildWidget() override;
     virtual void ReleaseSlateResources(bool ReleaseChildren) override;
@@ -36,5 +37,4 @@ private:
     TMap<FString,TSharedPtr<FButtonStyle>> AmmoButtons;
     void CollectPouchView(FString& Key,FColdSteelAmmoPouchView& View) const;
     void BuildPage(const FColdSteelAmmoPouchView& View,float U);
-    void Refresh();
 };

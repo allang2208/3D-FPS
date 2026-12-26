@@ -34,3 +34,5 @@ description: 为 FPSGAME 制作非枪械物品：写实图标、按形态分流�
 制作鲜鱼、风干鱼或扩展鱼种时，沿用竖向图标与占格迁移约定。 见[鱼类背包图标与旧存档](references/fish-inventory-grid.md)。
 
 - 药品设计图体系（`AlchemyPlans` / 绿绳 `MI_AlchemyGreen` / `requiresUnlock` 锁态）、多效 SAN 药水与写实可采植物（`MSM_TWO_SIDED_FOLIAGE` + 3-LOD 描边与专服隔离），见 [药品设计图体系、配方锁态与多效 SAN 药水闭环](references/alchemy-blueprint-and-san-potion-workflow.md)。
+
+- **2026-12-26 新增 `world_mesh` 地面掉落模型必注册红线与 2:1 布匹面料管线**：凡在 `Content/ColdSteelData/items.json` 为非装备/材料类物品新增或替换 `world_mesh`（如 6 档裁缝面料 `tailor_fabric_*`），**必须在 `Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp` 的 `BuildConsumable()` 中显式放行并加载对应 3D 静态网格**（附专用服无网格物理盒早退与旧网格兜底），否则地面掉落会静默退化为 `/Engine/BasicShapes/Cube` 白色方块；2:1 占格布匹/材料采用 `768×384` AgX Base Contrast 无底影棚图 + Non-Nanite E 类 3-LOD（`1.00/0.22/0.08`）+ 单凸包 `CTF_USE_DEFAULT` + 1K `NeverStream=False` 共享母材管线，并按配置边界保持普通工作台禁直造面料、服装店仅售 Lv1–2 且回收全 6 阶（Lv3–6 走探索搜刮）。 为什么：`ColdSteelPickupConsumable` 采用品类白名单分发 3D 掉落网格，仅改 `items.json` 不补 C++ 白名单会在实机丢弃或探索掉落时出现白方块退化。

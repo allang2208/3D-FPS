@@ -221,7 +221,7 @@ void UColdSteelMountGearPanel::ShowHorse(UColdSteelStatusModel* InModel,const FS
                 [
                     SNew(SVerticalBox)
                     +SVerticalBox::Slot().AutoHeight()
-                    [SNew(STextBlock).Text(FText::FromString(DisplayTitle)).Font(TextFont(12.f,true)).ColorAndOpacity(TitleCol)]
+                    [SNew(STextBlock).Text(FText::FromString(DisplayTitle)).Font(TextFont(12.f,ETextWeight::SemiBold)).ColorAndOpacity(TitleCol)]
                     +SVerticalBox::Slot().AutoHeight().Padding(0,1,0,0)
                     [SNew(STextBlock).Text(FText::FromString(Def.ShortEffect)).Font(TextFont(10.f)).ColorAndOpacity(SubCol)]
                 ]
@@ -302,7 +302,7 @@ void UColdSteelMountGearPanel::UpdateCondition(const FStableMountRecord& Horse,c
         LevelText->SetText(FText::FromString(FString::Printf(TEXT("Lv.%d"),Horse.Level)));
         const int64 Required=Horse.ExperienceNeeded(Horse.Level);
         const bool Max=Horse.Level>=FStableHorseTraits::MaxLevel;
-        ExperienceText->SetFont(Max?ColdSteelUI::TextFont(10.5f,true):ColdSteelUI::NumberFont(10.5f));
+        ExperienceText->SetFont(Max?ColdSteelUI::TextFont(10.5f,ColdSteelUI::ETextWeight::SemiBold):ColdSteelUI::NumberFont(10.5f));
         ExperienceText->SetText(FText::FromString(Max?TEXT("已满级"):FString::Printf(TEXT("%lld / %lld XP"),Horse.Experience,Required)));
         ExperienceBar->SetPercent(Max?1.f:FMath::Clamp(float(Horse.Experience)/float(Required),0.f,1.f));
     }
@@ -344,7 +344,7 @@ TSharedRef<SWidget> UColdSteelMountGearPanel::Choices(int32 GearIndex)
     static const FButtonStyle Style=ColdSteelUI::ButtonStyle();
     const auto Add=[&](const FString& Text,const FString& Item,bool Equip)
     {
-        List->AddSlot().AutoHeight()[SNew(SButton).ButtonStyle(&Style).ContentPadding(FMargin(10,5))
+        List->AddSlot().AutoHeight()[SNew(SButton).ButtonStyle(&Style).IsFocusable(false).ContentPadding(FMargin(10,5))
           .OnClicked_UObject(this,&ThisClass::Change,HorseId,GearIndex,Item,Equip)
           [SNew(STextBlock).Font(ColdSteelUI::TextFont(12)).Text(FText::FromString(Text))]];
     };

@@ -433,6 +433,27 @@ bool UColdSteelStatusModel::CommitState(FColdSteelProfile State)
     if(Search)Search->ObserveChange(PC,Before,Current.Items);
     return true;
 }
+void UColdSteelStatusModel::DropSettledSmeltIntents(const TArray<FColdSteelSmeltIntent>& Confirmed)
+{
+    if(Confirmed.IsEmpty()||Current.SmeltIntents.IsEmpty())return;
+    bool bRemovedAny=false;
+    for(const FColdSteelSmeltIntent& Target:Confirmed)
+    {
+        const int32 Idx=Current.SmeltIntents.IndexOfByPredicate([&Target](const FColdSteelSmeltIntent& E)
+        {
+            return E.WorldKey==Target.WorldKey&&E.X==Target.X&&E.Y==Target.Y&&E.Z==Target.Z&&E.Kind==Target.Kind
+                &&E.Item==Target.Item&&E.Count==Target.Count&&E.Recipe==Target.Recipe&&E.Batch==Target.Batch
+                &&E.Axis==Target.Axis&&E.Level==Target.Level
+                &&FMath::IsNearlyEqual(E.FuelBefore,Target.FuelBefore,1e-4)
+                &&FMath::IsNearlyEqual(E.FuelAfter,Target.FuelAfter,1e-4);
+        });
+        if(Idx!=INDEX_NONE){Current.SmeltIntents.RemoveAt(Idx);bRemovedAny=true;}
+    }
+    if(bRemovedAny&&!bNetShadowProfile&&!bStagingNetworkContainer)
+    {
+        bTrainingDirty=true;
+    }
+}
 bool UColdSteelStatusModel::CommitWorkshopCheckpoint(FColdSteelProfile State,const FString& GuestSlot)
 {
     // Lesson acceptance and autonomous workpiece settlement share this path.

@@ -174,12 +174,9 @@ bool IsTailorSellableFabricOrApparel(const FColdSteelItem& Base)
 }
 
 constexpr FColdSteelMenuOffer TailorShopStock[] = {
+    // 2026-12-25: 服装店仅售卖 Lv1 粗亚麻布与 Lv2 加密帆布；Lv3~Lv6 高阶面料经探索搜刮获取（仍支持全部 6 阶回收）。
     {TEXT("tailor_fabric_linen"), 20},
     {TEXT("tailor_fabric_canvas"), 90},
-    {TEXT("tailor_fabric_leather"), 200},
-    {TEXT("tailor_fabric_wool"), 360},
-    {TEXT("tailor_fabric_runesilk"), 580},
-    {TEXT("tailor_fabric_starweave"), 850},
     {TEXT("ue_field_sweater"), 35},
     {TEXT("ue_field_sweater_charcoal"), 35},
     {TEXT("ue_work_jacket"), 55},
@@ -202,7 +199,7 @@ constexpr FColdSteelMenuOffer TailorShopStock[] = {
 
 const FColdSteelResidentMenu TailorShopMenu = {
     MakeArrayView(TailorShopStock), TEXT("tailor.buy"), TEXT("素妍高定服装店"),
-    TEXT("选购各阶缝纫布料与成衣鞋帽（成衣逐件购买，布料 1～99）；下方可回收多余布料与衣物装备。"),
+    TEXT("选购基础缝纫布料（粗亚麻布、加密帆布）与成衣鞋帽（成衣逐件购买，布料 1～99）；下方可回收各阶布料与衣物装备。"),
     TEXT("请回到服装店员身边再交易"),
     TEXT("请选择货架上的布料或成衣（成衣仅限逐件购买，布料 1～99）"),
     TEXT("tailor.sell"),
@@ -356,6 +353,7 @@ bool UColdSteelShopModel::IsTavernShop() const { return Menu == &TavernShopMenu;
 bool UColdSteelShopModel::IsChefShop() const { return Menu == &ChefShopMenu; }
 bool UColdSteelShopModel::IsHerbalistShop() const { return Menu == &HerbalistShopMenu; }
 bool UColdSteelShopModel::IsTailorShop() const { return Menu == &TailorShopMenu; }
+bool UColdSteelShopModel::IsTailorShopOffer(const FString& Definition) { return TailorShopMenu.FindOffer(Definition) != nullptr; }
 bool UColdSteelShopModel::IsPurchaseOnly() const { return Menu != nullptr && Menu->SellMode == nullptr; }
 
 FString UColdSteelShopModel::SaleSectionTitle() const

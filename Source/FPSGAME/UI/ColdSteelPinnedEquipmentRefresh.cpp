@@ -49,7 +49,8 @@ bool UColdSteelItemTooltip::CanPatchDetailValues(const FColdSteelTooltipContent&
        Old.ComparisonTitle!=Next.ComparisonTitle || Old.Description!=Next.Description ||
        Old.Traits!=Next.Traits || Old.HoverHighlights!=Next.HoverHighlights ||
        Old.BenchmarkLabel!=Next.BenchmarkLabel || Old.BenchmarkRefLabel!=Next.BenchmarkRefLabel ||
-       Old.ModInstalledCount!=Next.ModInstalledCount || Old.bHasEnchantment!=Next.bHasEnchantment ||
+       Old.ModInstalledCount!=Next.ModInstalledCount || Old.ModTotalSlots!=Next.ModTotalSlots ||
+       Old.InstalledMods!=Next.InstalledMods || Old.bHasEnchantment!=Next.bHasEnchantment ||
        Old.EnchantDetails!=Next.EnchantDetails ||
        !SameRows(Old.Set.Bonuses,Next.Set.Bonuses) ||
        !SameRows(Old.Summary,Next.Summary) ||

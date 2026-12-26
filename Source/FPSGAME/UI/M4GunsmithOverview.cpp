@@ -43,6 +43,7 @@ void UM4GunsmithWidget::AppendToolEnhanceOverview(const FColdSteelItem& Item)
 
 void UM4GunsmithWidget::RefreshPresentation()
 {
+    if(GetVisibility()==ESlateVisibility::Collapsed)return;
     PreviewMotion=1.f;
     auto* G=Model();auto* P=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
     const auto* I=P->FindItem(G->Instance());if(!I||!G->ModifiableWeapon(G->Definition()))return;

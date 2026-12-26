@@ -29,4 +29,5 @@ namespace EquipmentPlans
     bool Execute(UColdSteelStatusModel* Model,APlayerController* PC,const FString& Instance,
         bool Chest,const FString& GuestSlot,FString& Reason,FString& LearnedId);
     void Notify(UColdSteelStatusModel* Model,const FString& Text);
+    void NotifyUnlocked(UColdSteelStatusModel* Model,const FString& PlanId,const FString& Text);
 }

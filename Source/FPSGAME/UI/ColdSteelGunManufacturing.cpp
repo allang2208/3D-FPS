@@ -1,5 +1,6 @@
 #include "ColdSteelGunAssemblyWidget.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelWorkbenchTheme.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
 #include "Components/Button.h"
@@ -22,7 +23,7 @@ void UColdSteelGunAssemblyWidget::BuildManufacturingNavigation(UVerticalBox* Par
     auto* Row=WidgetTree->ConstructWidget<UHorizontalBox>();ManufacturingNavigation->SetContent(Row);
     auto AddCard=[&](const TCHAR* Title,const TCHAR* Description,USizeBox*& Size)
     {
-        auto* Entry=WidgetTree->ConstructWidget<UButton>();Entry->SetIsEnabled(bInputReady);
+        auto* Entry=WidgetTree->ConstructWidget<UButton>();ColdSteelWorkbenchTheme::DisableButtonFocus(Entry);Entry->SetIsEnabled(bInputReady);
         auto* Content=WidgetTree->ConstructWidget<UVerticalBox>();Entry->SetContent(Content);
         auto* Label=Text(Title,16,false,true);Label->SetJustification(ETextJustify::Center);
         Space(Content->AddChildToVerticalBox(Label),FMargin(0,0,0,4));
@@ -49,12 +50,9 @@ void UColdSteelGunAssemblyWidget::UpdateManufacturingNavigation()
     for(UButton* Entry:{AmmoPageButton.Get(),GunPageButton.Get()})
     {
         const bool Selected=(Entry==AmmoPageButton.Get())==bAmmoPage;
-        auto Style=ColdSteelUI::ButtonStyle(S);
-        Style.SetNormal(ColdSteelUI::RoundedBrush(Selected?ColdSteelUI::ButtonHover:ColdSteelUI::StatusCard,
-            ColdSteelUI::CardRadius/S,Selected?ColdSteelUI::Accent:ColdSteelUI::Border,(Selected?2.f:1.f)/S));
-        Style.SetHovered(ColdSteelUI::RoundedBrush(ColdSteelUI::ButtonHover,ColdSteelUI::CardRadius/S,ColdSteelUI::Accent,2/S));
-        Style.SetPressed(ColdSteelUI::RoundedBrush(ColdSteelUI::ButtonPressed,ColdSteelUI::CardRadius/S,ColdSteelUI::Accent,2/S));
-        Style.SetDisabled(ColdSteelUI::RoundedBrush(ColdSteelUI::ButtonDisabled,ColdSteelUI::CardRadius/S,ColdSteelUI::Border,1/S));
+        auto Style=ColdSteelWorkbenchTheme::MakeButtonStyle(S,
+            Selected?ColdSteelWorkbenchTheme::EButtonKind::ChipSelected:ColdSteelWorkbenchTheme::EButtonKind::ChipIdle,
+            ColdSteelWorkbenchTheme::AccentSteelBlue);
         Entry->SetStyle(Style);
         Cast<UButtonSlot>(Entry->GetContent()->Slot)->SetPadding(FMargin(12/S,10/S));
     }

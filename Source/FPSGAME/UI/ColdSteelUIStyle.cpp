@@ -92,7 +92,11 @@ FButtonStyle ColdSteelUI::ButtonStyle(float Scale)
     return FButtonStyle().SetNormal(RoundedBrush(ButtonNormal,ButtonRadius/Scale,Border,1/Scale))
         .SetHovered(RoundedBrush(ButtonHover,ButtonRadius/Scale,Accent,1/Scale))
         .SetPressed(RoundedBrush(ButtonPressed,ButtonRadius/Scale,Border,1/Scale))
-        .SetDisabled(RoundedBrush(ButtonDisabled,ButtonRadius/Scale,Border,1/Scale));
+        .SetDisabled(RoundedBrush(ButtonDisabled,ButtonRadius/Scale,Border,1/Scale))
+        .SetNormalForeground(TextPrimary)
+        .SetHoveredForeground(HUDGoldLight)
+        .SetPressedForeground(TextPrimary)
+        .SetDisabledForeground(TextTertiary);
 }
 
 FSlateFontInfo ColdSteelUI::TextFont(float Size, ETextWeight Weight)

@@ -12,6 +12,7 @@
 #include "ColdSteelScrollBar.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelWorkbenchTheme.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/Texture2D.h"
@@ -304,8 +305,7 @@ const FSlateBrush* UColdSteelCookingWidget::LoadItemIconBrush(const FString& Def
     const FString RelIcon = ColdSteelInventory::Text(Sample, TEXT("ue_icon"));
     if (RelIcon.IsEmpty()) return nullptr;
 
-    const FString FullPath = FPaths::ProjectContentDir() / TEXT("ColdSteelData") / RelIcon;
-    UTexture2D* Tex = FImageUtils::ImportFileAsTexture2D(FullPath);
+    UTexture2D* Tex = ColdSteelWorkbenchTheme::LoadIcon(this, RelIcon);
     if (!Tex) return nullptr;
 
     IconTextures.Add(Def, Tex);
@@ -697,14 +697,14 @@ TSharedRef<SWidget> UColdSteelCookingWidget::RebuildWidget()
     const float S = UiScale;
     DrawerWidthPx = 720.f;
 
-    // Authoritative Cold-Steel frosted glass tokens (Docs/UI/ui-cold-steel-design-system.md)
-    GlassPanelBrush    = ColdSteelUI::RoundedBrush(ColdSteelUI::GlassTint, ColdSteelUI::PanelRadius / S, ColdSteelUI::Border, 1.f / S);
+    // Authoritative Cold Steel V2 workbench tokens (unified with Blacksmith/Woodworking/Smelting)
+    GlassPanelBrush    = ColdSteelWorkbenchTheme::ShellBrush(S);
     TabletopHudBrush   = ColdSteelUI::RoundedBrush(ColdSteelUI::HUDGlassTint, ColdSteelUI::PanelRadius / S, ColdSteelUI::HUDGlassBorder, 1.f / S);
     GlassFallbackBrush = ColdSteelUI::RoundedBrush(ColdSteelUI::GlassFallback, ColdSteelUI::PanelRadius / S);
-    HeaderBarBrush     = ColdSteelUI::RoundedBrushCorners(ColdSteelUI::HeaderTint, FVector4(ColdSteelUI::PanelRadius / S, ColdSteelUI::PanelRadius / S, 0.f, 0.f));
-    FooterBarBrush     = ColdSteelUI::RoundedBrushCorners(ColdSteelUI::HeaderTint, FVector4(0.f, 0.f, ColdSteelUI::PanelRadius / S, ColdSteelUI::PanelRadius / S));
-    CardBrush          = ColdSteelUI::RoundedBrush(ColdSteelUI::StatusCard, ColdSteelUI::CardRadius / S, ColdSteelUI::Border, 1.f / S);
-    ChipBrush          = ColdSteelUI::RoundedBrush(ColdSteelUI::HUDChipFill, ColdSteelUI::ButtonRadius / S, ColdSteelUI::Border, 1.f / S);
+    HeaderBarBrush     = ColdSteelWorkbenchTheme::HeaderBrush(S);
+    FooterBarBrush     = ColdSteelWorkbenchTheme::FooterBrush(S);
+    CardBrush          = ColdSteelWorkbenchTheme::CardBrush(S, false, ColdSteelWorkbenchTheme::AccentFire);
+    ChipBrush          = ColdSteelWorkbenchTheme::InsetBrush(S, ColdSteelWorkbenchTheme::CardBorder);
     StepActiveBrush    = ColdSteelUI::RoundedBrush(ColdSteelUI::AttributeRow, 4.f / S, FLinearColor::Transparent, 0.f);
     HoverCardBrush     = ColdSteelUI::RoundedBrush(ColdSteelUI::TooltipGlass, ColdSteelUI::CardRadius / S, ColdSteelUI::HUDGoldRim, 1.f / S);
     BadgeStirBrush     = ColdSteelUI::RoundedBrush(ColdSteelUI::ExclusiveCard, 4.f / S, ColdSteelUI::HUDGold, 1.f / S);
@@ -712,6 +712,7 @@ TSharedRef<SWidget> UColdSteelCookingWidget::RebuildWidget()
     BadgeDangerBrush   = ColdSteelUI::RoundedBrush(FLinearColor(0.24f, 0.08f, 0.11f, 0.90f), 4.f / S, ColdSteelUI::Danger, 1.f / S);
     BadgeSuccessBrush  = ColdSteelUI::RoundedBrush(FLinearColor(0.08f, 0.22f, 0.16f, 0.90f), 4.f / S, ColdSteelUI::Success, 1.f / S);
     DividerGoldBrush   = ColdSteelUI::RoundedBrush(FLinearColor(ColdSteelUI::HUDGold.R, ColdSteelUI::HUDGold.G, ColdSteelUI::HUDGold.B, 0.34f), 0.f, FLinearColor::Transparent, 0.f);
+    CraftBadgeBrush    = ColdSteelWorkbenchTheme::PillBrush(S, ColdSteelWorkbenchTheme::AccentFireBg, ColdSteelWorkbenchTheme::AccentFire, 8.f);
 
     NormalBtnStyle     = ColdSteelUI::ButtonStyle(S);
     SelectedBtnStyle   = FButtonStyle()
@@ -725,24 +726,42 @@ TSharedRef<SWidget> UColdSteelCookingWidget::RebuildWidget()
         .SetHovered(ColdSteelUI::RoundedBrush(FLinearColor(0.15f, 0.34f, 0.26f, 0.96f), ColdSteelUI::ButtonRadius / S, ColdSteelUI::Success, 1.4f / S))
         .SetPressed(ColdSteelUI::RoundedBrush(FLinearColor(0.08f, 0.19f, 0.14f, 0.96f), ColdSteelUI::ButtonRadius / S, ColdSteelUI::Success, 1.2f / S))
         .SetDisabled(ColdSteelUI::RoundedBrush(ColdSteelUI::ButtonDisabled, ColdSteelUI::ButtonRadius / S, ColdSteelUI::Border, 1.f / S));
+    CloseEscBtnStyle   = ColdSteelWorkbenchTheme::MakeButtonStyle(S, ColdSteelWorkbenchTheme::EButtonKind::CloseEsc, ColdSteelWorkbenchTheme::AccentFire);
 
-    // Official Cold-Steel Noto Sans SC pixel tiers ONLY: 20 / 16 / 14 / 12 px (Section 4 of design system!)
-    const FSlateFontInfo DrawerTitleFont = ColdSteelUI::TextFont(20.f * 0.75f / S, ColdSteelUI::ETextWeight::Bold);
-    const FSlateFontInfo HeroNumFont     = GunsmithUI::NumberFont(20.f / S, true);
-    const FSlateFontInfo TitleFont       = GunsmithUI::TextFont(16.f / S, true);
-    const FSlateFontInfo BodyFont        = GunsmithUI::TextFont(14.f / S, false);
-    const FSlateFontInfo BtnFont         = GunsmithUI::TextFont(14.f / S, true);
-    const FSlateFontInfo SmallFont       = GunsmithUI::TextFont(12.f / S, false);
-    const FSlateFontInfo SmallSemiFont   = GunsmithUI::TextFont(12.f / S, true);
-    const FSlateFontInfo NumFont         = GunsmithUI::NumberFont(14.f / S, true);
+    // Unified Cold Steel V2 typography: Bold 700 ONLY for drawer title, SemiBold 600 for section/buttons/chips, Regular 400 for body.
+    const FSlateFontInfo DrawerTitleFont = ColdSteelWorkbenchTheme::WorkbenchFont(17.5f, S, false, true);
+    const FSlateFontInfo HeroNumFont     = ColdSteelWorkbenchTheme::WorkbenchFont(20.f, S, true, true);
+    const FSlateFontInfo TitleFont       = ColdSteelWorkbenchTheme::WorkbenchFont(15.f, S, false, true);
+    const FSlateFontInfo BodyFont        = ColdSteelWorkbenchTheme::WorkbenchFont(14.f, S, false, false);
+    const FSlateFontInfo BtnFont         = ColdSteelWorkbenchTheme::WorkbenchFont(13.5f, S, false, true);
+    const FSlateFontInfo SmallFont       = ColdSteelWorkbenchTheme::WorkbenchFont(12.f, S, false, false);
+    const FSlateFontInfo SmallSemiFont   = ColdSteelWorkbenchTheme::WorkbenchFont(12.f, S, false, true);
+    const FSlateFontInfo NumFont         = ColdSteelWorkbenchTheme::WorkbenchFont(14.f, S, true, true);
     const float BtnH = ColdSteelUI::ActionHeight / S;
 
-    // Exact Woodworking/Blacksmith non-blocking frosted glass card composition:
-    //   Layer 0: SBackgroundBlur (HitTestInvisible!)
-    //   Layer 1: SBorder with GlassTint + real interactive children
-    //   Layer 2: SColdSteelCookChrome (HitTestInvisible!) -> ZERO click interception on any button!!
+    // Cold Steel V2 surface composition:
+    //   - Opaque preview drawer (!bHudSurface): zero redundant GPU blur; machined gunsteel ShellBrush + SColdSteelWorkbenchChrome.
+    //   - Translucent 3D tabletop corner HUD cards (bHudSurface): subtle frosted blur + SColdSteelCookChrome.
     auto MakeGlassCard = [this, S](const TSharedRef<SWidget>& Inner, FMargin Pad, bool bHudSurface = false) -> TSharedRef<SWidget>
     {
+        if (!bHudSurface)
+        {
+            return SNew(SOverlay)
+            + SOverlay::Slot()
+            [
+                SNew(SBorder)
+                .BorderImage(&GlassPanelBrush)
+                .Padding(Pad)
+                [Inner]
+            ]
+            + SOverlay::Slot()
+            [
+                SNew(SColdSteelWorkbenchChrome)
+                .AccentColor(ColdSteelWorkbenchTheme::AccentFire)
+                .CornerRadiusPx(12.f)
+                .PixelScale(S)
+            ];
+        }
         return SNew(SOverlay)
         + SOverlay::Slot()
         [
@@ -756,7 +775,7 @@ TSharedRef<SWidget> UColdSteelCookingWidget::RebuildWidget()
         + SOverlay::Slot()
         [
             SNew(SBorder)
-            .BorderImage(bHudSurface ? &TabletopHudBrush : &GlassPanelBrush)
+            .BorderImage(&TabletopHudBrush)
             .Padding(Pad)
             [Inner]
         ]
@@ -778,6 +797,7 @@ TSharedRef<SWidget> UColdSteelCookingWidget::RebuildWidget()
             SNew(SBox).HeightOverride(BtnH)
             [
                 SAssignNew(FilterBtns[I], SButton)
+                .IsFocusable(false)
                 .ButtonStyle(I == MethodFilter ? &SelectedBtnStyle : &NormalBtnStyle)
                 .OnClicked(FOnClicked::CreateUObject(this, &UColdSteelCookingWidget::OnFilterMethod, I))
                 .HAlign(HAlign_Center).VAlign(VAlign_Center)
@@ -792,7 +812,7 @@ TSharedRef<SWidget> UColdSteelCookingWidget::RebuildWidget()
         ];
     }
 
-    // Heat control buttons (0..3) — standard 36px Cold-Steel buttons with 14px SemiBold text (no cramped 12px!)
+    // Heat control buttons (0..3) — standard 36px Cold-Steel buttons with 13.5px SemiBold text
     TSharedRef<SHorizontalBox> HeatRow = SNew(SHorizontalBox);
     static const TCHAR* HeatLabels[4] = {TEXT("0 关"), TEXT("1 文"), TEXT("2 中"), TEXT("3 旺")};
     for (int32 I = 0; I < 4; ++I)
@@ -802,6 +822,7 @@ TSharedRef<SWidget> UColdSteelCookingWidget::RebuildWidget()
             SNew(SBox).HeightOverride(BtnH)
             [
                 SAssignNew(HeatBtns[I], SButton)
+                .IsFocusable(false)
                 .ButtonStyle(&NormalBtnStyle)
                 .OnClicked(FOnClicked::CreateUObject(this, &UColdSteelCookingWidget::OnHeatClicked, I))
                 .HAlign(HAlign_Center).VAlign(VAlign_Center)
@@ -936,35 +957,52 @@ TSharedRef<SWidget> UColdSteelCookingWidget::RebuildWidget()
 
     // Right-Docked Blacksmith/Woodworking-Style Preview Drawer (Header + ScrollBody + Footer)
     TSharedRef<SWidget> PreviewDrawerInner = SNew(SVerticalBox)
-        // Top Header Band (exact Blacksmith/Woodworking header strip!)
+        // Top Header Band (unified Cold Steel V2 craft badge + title + manual + Esc 关闭)
         + SVerticalBox::Slot().AutoHeight()
         [
-            SNew(SBorder).BorderImage(&HeaderBarBrush).Padding(FMargin(16.f / S, 12.f / S))
+            SNew(SBorder).BorderImage(&HeaderBarBrush).Padding(FMargin(16.f / S, 10.f / S))
             [
                 SNew(SHorizontalBox)
-                + SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+                + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 10.f / S, 0)
+                [
+                    SNew(SBox).WidthOverride(34.f / S).HeightOverride(34.f / S)
+                    [
+                        SNew(SBorder).BorderImage(&CraftBadgeBrush).HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(0))
+                        [
+                            SNew(STextBlock)
+                            .Font(ColdSteelWorkbenchTheme::TextFont(16.f, S, ColdSteelUI::ETextWeight::SemiBold))
+                            .ColorAndOpacity(ColdSteelWorkbenchTheme::AccentFireBright)
+                            .AutoWrapText(false)
+                            .Text(FText::FromString(TEXT("厨")))
+                        ]
+                    ]
+                ]
+                + SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(0, 0, 8.f / S, 0)
                 [
                     SNew(SVerticalBox)
                     + SVerticalBox::Slot().AutoHeight()
                     [
                         SNew(STextBlock).Font(DrawerTitleFont).AutoWrapText(false)
-                        .ColorAndOpacity(ColdSteelUI::TextPrimary).Text(FText::FromString(TEXT("厨台 · 烹饪工作台")))
+                        .OverflowPolicy(ETextOverflowPolicy::Ellipsis)
+                        .ColorAndOpacity(ColdSteelUI::TextPrimary).Text(FText::FromString(TEXT("厨台·烹饪工作台")))
                     ]
                     + SVerticalBox::Slot().AutoHeight().Padding(0, 3.f / S, 0, 0)
                     [
                         SAssignNew(ChefHeaderText, STextBlock).Font(SmallFont).AutoWrapText(false)
+                        .OverflowPolicy(ETextOverflowPolicy::Ellipsis)
                         .ColorAndOpacity(ColdSteelUI::HUDGoldLight)
                     ]
                 ]
-                + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8.f / S, 0)
+                + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 6.f / S, 0)
                 [
-                    SNew(SBox).HeightOverride(BtnH)
+                    SNew(SBox).HeightOverride(32.f / S)
                     [
                         SNew(SButton)
+                        .IsFocusable(false)
                         .ButtonStyle(&SelectedBtnStyle)
                         .OnClicked(FOnClicked::CreateUObject(this, &UColdSteelCookingWidget::OnOpenManualClicked))
                         .HAlign(HAlign_Center).VAlign(VAlign_Center)
-                        .ContentPadding(FMargin(14.f / S, 0))
+                        .ContentPadding(FMargin(12.f / S, 0))
                         [
                             SNew(STextBlock).Font(BtnFont).AutoWrapText(false)
                             .ColorAndOpacity(ColdSteelUI::HUDGoldLight).Text(FText::FromString(TEXT("厨师手册")))
@@ -973,16 +1011,17 @@ TSharedRef<SWidget> UColdSteelCookingWidget::RebuildWidget()
                 ]
                 + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
                 [
-                    SNew(SBox).WidthOverride(BtnH).HeightOverride(BtnH)
+                    SNew(SBox).WidthOverride(78.f / S).HeightOverride(32.f / S)
                     [
                         SNew(SButton)
-                        .ButtonStyle(&NormalBtnStyle)
+                        .IsFocusable(false)
+                        .ButtonStyle(&CloseEscBtnStyle)
                         .OnClicked(FOnClicked::CreateUObject(this, &UColdSteelCookingWidget::OnCloseClicked))
                         .HAlign(HAlign_Center).VAlign(VAlign_Center)
-                        .ContentPadding(FMargin(0))
+                        .ContentPadding(FMargin(6.f / S, 0))
                         [
-                            SNew(STextBlock).Font(TitleFont).AutoWrapText(false)
-                            .ColorAndOpacity(ColdSteelUI::TextPrimary).Text(FText::FromString(TEXT("×")))
+                            SNew(STextBlock).Font(BtnFont).AutoWrapText(false)
+                            .ColorAndOpacity(ColdSteelUI::TextPrimary).Text(FText::FromString(ColdSteelWorkbenchTheme::EscCloseCaption()))
                         ]
                     ]
                 ]
@@ -1012,6 +1051,7 @@ TSharedRef<SWidget> UColdSteelCookingWidget::RebuildWidget()
                         SNew(SBox).HeightOverride(BtnH)
                         [
                             SAssignNew(StartCookBtn, SButton)
+                            .IsFocusable(false)
                             .ButtonStyle(&PrimaryBtnStyle)
                             .OnClicked(FOnClicked::CreateUObject(this, &UColdSteelCookingWidget::OnStartClicked, false))
                             .HAlign(HAlign_Center).VAlign(VAlign_Center)
@@ -1027,6 +1067,7 @@ TSharedRef<SWidget> UColdSteelCookingWidget::RebuildWidget()
                         SNew(SBox).HeightOverride(BtnH)
                         [
                             SAssignNew(PracticeBtn, SButton)
+                            .IsFocusable(false)
                             .ButtonStyle(&NormalBtnStyle)
                             .OnClicked(FOnClicked::CreateUObject(this, &UColdSteelCookingWidget::OnStartClicked, true))
                             .HAlign(HAlign_Center).VAlign(VAlign_Center)
@@ -1238,6 +1279,7 @@ TSharedRef<SWidget> UColdSteelCookingWidget::RebuildWidget()
                 SNew(SBox).HeightOverride(BtnH)
                 [
                     SAssignNew(ChopModeBtn, SButton)
+                    .IsFocusable(false)
                     .ButtonStyle(&NormalBtnStyle)
                     .OnClicked(FOnClicked::CreateUObject(this, &UColdSteelCookingWidget::OnEnterCuttingBoardClicked))
                     .HAlign(HAlign_Center).VAlign(VAlign_Center)
@@ -1253,6 +1295,7 @@ TSharedRef<SWidget> UColdSteelCookingWidget::RebuildWidget()
                 SNew(SBox).HeightOverride(BtnH)
                 [
                     SAssignNew(TossBtn, SButton)
+                    .IsFocusable(false)
                     .ButtonStyle(&PrimaryBtnStyle)
                     .OnClicked(FOnClicked::CreateUObject(this, &UColdSteelCookingWidget::OnTossOrStirClicked))
                     .HAlign(HAlign_Center).VAlign(VAlign_Center)
@@ -1268,6 +1311,7 @@ TSharedRef<SWidget> UColdSteelCookingWidget::RebuildWidget()
                 SNew(SBox).HeightOverride(BtnH)
                 [
                     SAssignNew(PlateBtn, SButton)
+                    .IsFocusable(false)
                     .ButtonStyle(&ReadyPlateBtnStyle)
                     .OnClicked(FOnClicked::CreateUObject(this, &UColdSteelCookingWidget::OnPlateClicked))
                     .HAlign(HAlign_Center).VAlign(VAlign_Center)
@@ -1283,6 +1327,7 @@ TSharedRef<SWidget> UColdSteelCookingWidget::RebuildWidget()
                 SNew(SBox).HeightOverride(BtnH)
                 [
                     SNew(SButton)
+                    .IsFocusable(false)
                     .ButtonStyle(&NormalBtnStyle)
                     .OnClicked(FOnClicked::CreateUObject(this, &UColdSteelCookingWidget::OnOpenManualClicked))
                     .HAlign(HAlign_Center).VAlign(VAlign_Center)
@@ -1298,6 +1343,7 @@ TSharedRef<SWidget> UColdSteelCookingWidget::RebuildWidget()
                 SNew(SBox).HeightOverride(BtnH)
                 [
                     SNew(SButton)
+                    .IsFocusable(false)
                     .ButtonStyle(&NormalBtnStyle)
                     .OnClicked(FOnClicked::CreateUObject(this, &UColdSteelCookingWidget::OnBackToPreviewClicked))
                     .HAlign(HAlign_Center).VAlign(VAlign_Center)
@@ -1325,6 +1371,7 @@ TSharedRef<SWidget> UColdSteelCookingWidget::RebuildWidget()
                 SNew(SBox).HeightOverride(BtnH)
                 [
                     SNew(SButton)
+                    .IsFocusable(false)
                     .ButtonStyle(&PrimaryBtnStyle)
                     .OnClicked(FOnClicked::CreateUObject(this, &UColdSteelCookingWidget::OnExitCuttingBoardClicked))
                     .HAlign(HAlign_Center).VAlign(VAlign_Center)
@@ -1357,6 +1404,7 @@ TSharedRef<SWidget> UColdSteelCookingWidget::RebuildWidget()
                 SNew(SBox).HeightOverride(BtnH)
                 [
                     SAssignNew(CookAgainBtn, SButton)
+                    .IsFocusable(false)
                     .ButtonStyle(&PrimaryBtnStyle)
                     .OnClicked(FOnClicked::CreateUObject(this, &UColdSteelCookingWidget::OnStartClicked, false))
                     .HAlign(HAlign_Center).VAlign(VAlign_Center)
@@ -1372,6 +1420,7 @@ TSharedRef<SWidget> UColdSteelCookingWidget::RebuildWidget()
                 SNew(SBox).HeightOverride(BtnH)
                 [
                     SNew(SButton)
+                    .IsFocusable(false)
                     .ButtonStyle(&NormalBtnStyle)
                     .OnClicked(FOnClicked::CreateUObject(this, &UColdSteelCookingWidget::OnBackToPreviewClicked))
                     .HAlign(HAlign_Center).VAlign(VAlign_Center)
@@ -1387,6 +1436,7 @@ TSharedRef<SWidget> UColdSteelCookingWidget::RebuildWidget()
                 SNew(SBox).HeightOverride(BtnH)
                 [
                     SNew(SButton)
+                    .IsFocusable(false)
                     .ButtonStyle(&NormalBtnStyle)
                     .OnClicked(FOnClicked::CreateUObject(this, &UColdSteelCookingWidget::OnCloseClicked))
                     .HAlign(HAlign_Center).VAlign(VAlign_Center)
@@ -1685,8 +1735,8 @@ void UColdSteelCookingWidget::RebuildRecipeList()
     RecipeListBox->ClearChildren();
 
     const float S = FMath::Max(0.5f, UiScale);
-    const FSlateFontInfo RowFont = GunsmithUI::TextFont(14.f / S, true);
-    const FSlateFontInfo SubFont = GunsmithUI::TextFont(12.f / S, false);
+    const FSlateFontInfo RowFont = ColdSteelWorkbenchTheme::WorkbenchFont(14.f, S, false, true);
+    const FSlateFontInfo SubFont = ColdSteelWorkbenchTheme::WorkbenchFont(12.f, S, false, false);
 
     for (int32 I = 0; I < 3; ++I)
     {
@@ -1741,6 +1791,7 @@ void UColdSteelCookingWidget::RebuildRecipeList()
             SNew(SBox).MinDesiredHeight(44.f / S)
             [
                 SNew(SButton)
+                .IsFocusable(false)
                 .ButtonStyle(bSel ? &SelectedBtnStyle : &NormalBtnStyle)
                 .OnClicked(FOnClicked::CreateUObject(this, &UColdSteelCookingWidget::OnSelectRecipe, R.Id))
                 .ContentPadding(FMargin(8.f / S, 4.f / S))
@@ -1760,10 +1811,10 @@ void UColdSteelCookingWidget::RebuildIngredientRows()
     LastIngredientsRecipeId = R->Id;
 
     const float S = FMath::Max(0.5f, UiScale);
-    const FSlateFontInfo NameFont  = GunsmithUI::TextFont(14.f / S, false);
-    const FSlateFontInfo CountFont = GunsmithUI::NumberFont(14.f / S, true);
-    const FSlateFontInfo StateFont = GunsmithUI::TextFont(12.f / S, true);
-    const FSlateFontInfo TagFont   = GunsmithUI::TextFont(11.f / S, false);
+    const FSlateFontInfo NameFont  = ColdSteelWorkbenchTheme::WorkbenchFont(14.f, S, false, false);
+    const FSlateFontInfo CountFont = ColdSteelWorkbenchTheme::WorkbenchFont(14.f, S, true, true);
+    const FSlateFontInfo StateFont = ColdSteelWorkbenchTheme::WorkbenchFont(12.f, S, false, true);
+    const FSlateFontInfo TagFont   = ColdSteelWorkbenchTheme::WorkbenchFont(11.f, S, false, false);
 
     const bool bUseWarehouse = Cooking->CanUseWarehouseSupply(Workbench.Get());
     if (IngredientsHeaderText)
@@ -1897,8 +1948,8 @@ void UColdSteelCookingWidget::UpdateStepChecklistInPlace()
     }
 
     const float S = FMath::Max(0.5f, UiScale);
-    const FSlateFontInfo ActiveFont = GunsmithUI::TextFont(14.f / S, true);
-    const FSlateFontInfo NormalFont = GunsmithUI::TextFont(12.f / S, false);
+    const FSlateFontInfo ActiveFont = ColdSteelWorkbenchTheme::WorkbenchFont(14.f, S, false, true);
+    const FSlateFontInfo NormalFont = ColdSteelWorkbenchTheme::WorkbenchFont(12.f, S, false, false);
     const int32 CurStep = Cooking->CurrentStepIndex();
     for (int32 I = 0; I < R->Steps.Num(); ++I)
     {
@@ -1909,7 +1960,7 @@ void UColdSteelCookingWidget::UpdateStepChecklistInPlace()
         const FLinearColor Col = bDone
             ? ColdSteelUI::Success
             : (bCur ? ColdSteelUI::HUDGoldLight : ColdSteelUI::TextSecondary);
-        const TCHAR* Mark = bDone ? TEXT("✓ ") : (bCur ? TEXT("▸ ") : TEXT("· "));
+        const TCHAR* Mark = bDone ? TEXT("✓ ") : (bCur ? TEXT("◆ ") : TEXT("· "));
         FString StepLabel = R->Steps[I].Label;
         if (R->Steps[I].Action == TEXT("chop"))
         {
@@ -1955,9 +2006,9 @@ void UColdSteelCookingWidget::RebuildCuttingRows()
     LastCuttingRecipeId = R->Id;
 
     const float S = FMath::Max(0.5f, UiScale);
-    const FSlateFontInfo NameFont  = GunsmithUI::TextFont(14.f / S, true);
-    const FSlateFontInfo CountFont = GunsmithUI::NumberFont(14.f / S, true);
-    const FSlateFontInfo StateFont = GunsmithUI::TextFont(12.f / S, true);
+    const FSlateFontInfo NameFont  = ColdSteelWorkbenchTheme::WorkbenchFont(14.f, S, false, true);
+    const FSlateFontInfo CountFont = ColdSteelWorkbenchTheme::WorkbenchFont(14.f, S, true, true);
+    const FSlateFontInfo StateFont = ColdSteelWorkbenchTheme::WorkbenchFont(12.f, S, false, true);
 
     for (int32 I = 0; I < R->Inputs.Num(); ++I)
     {

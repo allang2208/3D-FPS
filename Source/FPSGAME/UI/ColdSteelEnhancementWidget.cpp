@@ -7,6 +7,7 @@
 #include "ColdSteelWeaponText.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelWorkbenchTheme.h"
 #include "GunsmithUIStyle.h"
 #include "ColdSteelWeaponIcons.h"
 #include "M4GunsmithWidget.h"
@@ -47,7 +48,7 @@ void UColdSteelEnhancementWidget::ImportMaterialIcon(const FString& Definition)
     TSharedPtr<FSlateBrush> Brush;
     const auto Item=Profile()->CreateItem(Definition);FString File=Text(Item,TEXT("ue_icon"));
     if(File.IsEmpty())File=TEXT("Icons/")+Definition+TEXT(".png");
-    if(!File.IsEmpty())if(auto* Texture=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/File))
+    if(!File.IsEmpty())if(auto* Texture=ColdSteelWorkbenchTheme::LoadIcon(this,File))
     {
         Brush=MakeShared<FSlateBrush>();Brush->SetResourceObject(Texture);
         Brush->ImageSize=FVector2D(Texture->GetSizeX(),Texture->GetSizeY());Brush->DrawAs=ESlateBrushDrawType::Image;
@@ -203,7 +204,7 @@ FReply UColdSteelEnhancementWidget::NativeOnKeyDown(const FGeometry& G,const FKe
 
 void UColdSteelEnhancementWidget::Refresh()
 {
-    if(!Rail||!Inspector||!Options||!ProjectSummary||!Costs)return;
+    if(!Rail||!Inspector||!Options||!ProjectSummary||!Costs||GetVisibility()==ESlateVisibility::Collapsed)return;
     auto* P=Profile();auto* E=System();auto* G=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
     auto* Icons=GetGameInstance()->GetSubsystem<UColdSteelWeaponIcons>();
     ItemImages.Reset();Rail->ClearChildren();Inspector->ClearChildren();Options->ClearChildren();ProjectSummary->ClearChildren();Costs->ClearChildren();
@@ -246,13 +247,13 @@ void UColdSteelEnhancementWidget::Refresh()
         if(!MaterialBrushes.Contains(FallbackKey))PendingIconImages.FindOrAdd(FallbackKey).Add(ItemImage);
         const FString Location=Candidate.Place==1?TEXT("已装备"):TEXT("背包");
         Rail->AddSlot().AutoHeight().Padding(0,0,0,6)
-            [SNew(SBox).MinDesiredHeight(76)[SNew(SButton).ButtonStyle(Id==ItemId?&SelectedStyle:&Normal).ContentPadding(8)
+            [SNew(SBox).MinDesiredHeight(76)[SNew(SButton).ButtonStyle(Id==ItemId?&SelectedStyle:&Normal).IsFocusable(false).ContentPadding(8)
                 .ToolTip(ColdSteelToolTip::Make(FText::FromString(Name+TEXT(" · ")+Location))).OnClicked_Lambda([this,Id](){SelectItem(Id);return FReply::Handled();})
                 [SNew(SHorizontalBox)
                     +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(48).HeightOverride(48)[SNew(SScaleBox).Stretch(EStretch::ScaleToFit)[ItemImage]]]
                     +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center).Padding(8,0,0,0)
                         [SNew(SVerticalBox)
-                            +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(FText::FromString(Name)).Font(GunsmithUI::TextFont(14,true))
+                            +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(FText::FromString(Name)).Font(ColdSteelWorkbenchTheme::WorkbenchFont(14.f,1.f,false,true))
                                 .ColorAndOpacity(ColdSteelUI::TextPrimary).OverflowPolicy(ETextOverflowPolicy::Ellipsis)]
                             +SVerticalBox::Slot().AutoHeight().Padding(0,4,0,0)[Label(Location,12,ColdSteelUI::TextSecondary)]
                             +SVerticalBox::Slot().AutoHeight().Padding(0,4,0,0)[SNew(STextBlock)
@@ -362,7 +363,7 @@ void UColdSteelEnhancementWidget::Refresh()
     }
     auto Summary=[&](const FString& Text,int32 Size=14,FLinearColor Tone=ColdSteelUI::TextSecondary){
         ProjectSummary->AddSlot().AutoHeight().Padding(0,0,0,6)[SNew(STextBlock).Text(FText::FromString(Text))
-            .Font(GunsmithUI::TextFont(Size,Size>=16)).ColorAndOpacity(Tone).AutoWrapText(true)
+            .Font(ColdSteelWorkbenchTheme::WorkbenchFont(float(Size),1.f,false,Size>=15)).ColorAndOpacity(Tone).AutoWrapText(true)
             .ToolTip(ColdSteelToolTip::Make(FText::FromString(Text)))];
     };
     if(I)
@@ -462,8 +463,8 @@ void UColdSteelEnhancementWidget::Refresh()
     for(const auto& Cost:Preview.Costs)
     {
         const bool Enough=Cost.Have>=Cost.Need;
-        const FString Holding=Enough?FString::Printf(TEXT("持有 %lld"),Cost.Have):
-            FString::Printf(TEXT("持有 %lld · 缺 %lld"),Cost.Have,Cost.Need-Cost.Have);
+        const FString Holding=Enough?FString::Printf(TEXT("库存 %lld"),Cost.Have):
+            FString::Printf(TEXT("库存 %lld · 缺 %lld"),Cost.Have,Cost.Need-Cost.Have);
         Costs->AddSlot().AutoHeight().Padding(0,3)[SNew(SHorizontalBox)
             +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
                 [Label(Cost.Name+FString::Printf(TEXT(" × %lld"),Cost.Need),14,ColdSteelUI::TextPrimary)]
@@ -485,13 +486,13 @@ void UColdSteelEnhancementWidget::Refresh()
             const FString State=!Compatible?TEXT("不兼容"):Applied?TEXT("已铭刻"):DustHave<Option.Dust?TEXT("粉尘不足"):Selected?TEXT("已选 · 待铭刻"):TEXT("可选择");
             const FString Hint=Option.Name+TEXT("\n")+Option.Description+FString::Printf(TEXT("\n卷轴需要 1 / %s %lld\n魔法粉尘需要 %lld\n%s"),bWarehouseScrolls?TEXT("背包+仓库持有"):TEXT("背包持有"),Have,Option.Dust,*State);
             Options->AddSlot().AutoWidth().Padding(0,0,10,0)[SNew(SBox).WidthOverride(280).HeightOverride(154)
-                [SNew(SButton).ButtonStyle(Selected?&SelectedStyle:&Normal).ContentPadding(12).IsEnabled(Compatible)
+                [SNew(SButton).ButtonStyle(Selected?&SelectedStyle:&Normal).IsFocusable(false).ContentPadding(12).IsEnabled(Compatible)
                     .ToolTip(ColdSteelToolTip::Make(FText::FromString(Hint))).OnClicked_Lambda([this,Id](){SelectScroll(Id);return FReply::Handled();})
                     [SNew(SVerticalBox)
                         +SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
                             +SHorizontalBox::Slot().AutoWidth().Padding(0,0,10,0)[Image(Option.Item,48)]
                             +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[SNew(SVerticalBox)
-                                +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(FText::FromString(Option.Name)).Font(GunsmithUI::TextFont(14,true))
+                                +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(FText::FromString(Option.Name)).Font(ColdSteelWorkbenchTheme::WorkbenchFont(14.f,1.f,false,true))
                                     .ColorAndOpacity(ColdSteelUI::TextPrimary).OverflowPolicy(ETextOverflowPolicy::Ellipsis)]
                                 +SVerticalBox::Slot().AutoHeight().Padding(0,4,0,0)[Label(Option.Slot==TEXT("prefix")?TEXT("前缀卷轴"):TEXT("后缀卷轴"),12,ColdSteelUI::TextTertiary)]]]
                         +SVerticalBox::Slot().AutoHeight().Padding(0,6,0,0)[SNew(SBox).HeightOverride(44).Clipping(EWidgetClipping::ClipToBounds)
@@ -521,7 +522,7 @@ void UColdSteelEnhancementWidget::Refresh()
         if(!bEnchant)Outcome=bEnhanceMaxed?TEXT("已达到强化上限"):FString::Printf(TEXT("淬炼预览  +%d → +%d"),CurrentEnhanceLv,int32(Number(Preview.After,TEXT("enhanceLevel"))));
         else if(const auto* Scroll=E->Scroll(ScrollId))Outcome=(Scroll->Slot==TEXT("prefix")?TEXT("前缀铭刻 · "):TEXT("后缀铭刻 · "))+Scroll->Name;
     }
-    if(!Message.IsEmpty())Outcome=Message;
+    if(!Message.IsEmpty()&&(I||bLastApplySucceeded))Outcome=Message;
     OutcomeText->SetText(FText::FromString(Outcome));ColdSteelToolTip::Set(*OutcomeText, FText::FromString(Outcome));
     OutcomeText->SetColorAndOpacity(!Message.IsEmpty()&&bLastApplySucceeded?ColdSteelUI::Success:RitualTone);
     if(auto Slate=GetCachedWidget();Slate.IsValid())Slate->Invalidate(EInvalidateWidgetReason::Paint);

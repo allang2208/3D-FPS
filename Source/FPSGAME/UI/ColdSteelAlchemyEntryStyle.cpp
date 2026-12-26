@@ -1,7 +1,12 @@
 #include "ColdSteelAlchemyWidget.h"
+#include "../Building/AlchemySystem.h"
+#include "../Building/VoxelBuildPrefabActor.h"
 #include "ColdSteelForgeBoard.h"
 #include "ColdSteelGunRecipeOptionWidget.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelWorkbenchTheme.h"
+#include "GunsmithUIStyle.h"
+#include "Components/TextBlock.h"
 #include "Components/BackgroundBlur.h"
 #include "Components/Border.h"
 #include "Components/Button.h"
@@ -21,15 +26,38 @@ void UColdSteelAlchemyWidget::ScaleEntry()
     EntryOptions.RemoveAll([](const auto& Entry){return !Entry.IsValid();});
     for(const auto& Option:EntryOptions)if(auto* Widget=Option.Get())Widget->SetPixelScale(Scale);
     for(const auto& Pair:Actions)if(auto* B=Pair.Value.Get())
-    {B->SetStyle(ColdSteelUI::ButtonStyle(Scale));if(auto* ContentSlot=Cast<UButtonSlot>(B->GetContent()->Slot))ContentSlot->SetPadding(FMargin(12/Scale,4/Scale));}
+    {
+        using namespace ColdSteelWorkbenchTheme;
+        EButtonKind Kind=EButtonKind::Neutral;
+        if(Pair.Key==10)Kind=EButtonKind::PrimaryAccent;
+        else if(Pair.Key==1)Kind=EButtonKind::CloseEsc;
+        else if(Pair.Key==15)Kind=EButtonKind::RulesPill;
+        else if(Pair.Key==12)Kind=(bConfirmDiscard&&DiscardConfirmAction==12)?EButtonKind::Danger:EButtonKind::Secondary;
+        else if(Pair.Key==11||Pair.Key==13)Kind=EButtonKind::Secondary;
+        else if(Pair.Key==14)Kind=EButtonKind::ChipIdle;
+        StyleButton(B,Scale,Kind,AccentAlchemy);
+        if(auto* L=Cast<UTextBlock>(B->GetContent()))
+        {
+            if(Pair.Key==10)ColdSteelWorkbenchTheme::SyncPrimaryButtonInk(B,L);
+            else if(Pair.Key==15)L->SetColorAndOpacity(AccentSteelBlue);
+        }
+        if(auto* ContentSlot=Cast<UButtonSlot>(B->GetContent()->Slot))ContentSlot->SetPadding(FMargin(12/Scale,4/Scale));
+    }
     for(const auto& W:ButtonSizes)if(auto* Size=W.Get())Size->SetHeightOverride(ColdSteelUI::ActionHeight/Scale);
-    EntryCloseSize->SetWidthOverride(ColdSteelUI::ActionHeight/Scale);
+    if(EntryCloseSize){EntryCloseSize->SetWidthOverride(78/Scale);EntryCloseSize->SetHeightOverride(32/Scale);}
+    if(EntryRulesSize){EntryRulesSize->SetWidthOverride(64/Scale);EntryRulesSize->SetHeightOverride(32/Scale);}
+    ColdSteelWorkbenchTheme::UpdateCraftBadge(EntryBadgeSize,EntryBadgeBorder,EntryBadgeGlyph,ColdSteelWorkbenchTheme::AccentAlchemy,ColdSteelWorkbenchTheme::AccentAlchemyBg,ColdSteelWorkbenchTheme::AccentAlchemyBright,Scale);
+    if(EntrySupplyPill&&EntrySupplyPillLabel)
+    {
+        ColdSteelWorkbenchTheme::UpdateSupplyPill(EntrySupplyPill,EntrySupplyPillLabel,
+            ColdSteelWorkbenchTheme::IsInTownSupply(this,System?System->Workbench():nullptr),Scale);
+    }
     EntryDiscardSlot->SetPadding(FMargin(ColdSteelUI::ActionGap/Scale,0,0,0));EntryManualSlot->SetPadding(FMargin(0));
     EntryResultMetrics->SetInnerSlotPadding(FVector2D(12/Scale,4/Scale));
     auto ComboStyle=Choice->GetWidgetStyle();auto ComboButton=ComboStyle.ComboButtonStyle;
     ComboButton.SetButtonStyle(ColdSteelUI::ButtonStyle(Scale));
     ComboButton.SetMenuBorderBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(25,252),ColdSteelUI::CardRadius/Scale,ColdSteelUI::Border,1/Scale));
-    ComboButton.DownArrowImage.ImageSize=FVector2D(8/Scale,8/Scale);
+    ComboButton.SetDownArrowImage(ColdSteelWorkbenchTheme::DownArrowBrush(Scale));
     ComboButton.SetDownArrowPadding(FMargin(4/Scale,0,0,0));ComboButton.SetShadowOffset(FVector2D::ZeroVector);
     ComboStyle.SetComboButtonStyle(ComboButton);Choice->SetWidgetStyle(ComboStyle);
     Choice->SetContentPadding(FMargin(22/Scale,4/Scale,10/Scale,4/Scale));Choice->SetMaxListHeight(240/Scale);
@@ -44,17 +72,21 @@ void UColdSteelAlchemyWidget::ScaleEntry()
     EntryParameterSlot->SetPadding(FMargin(4/Scale,0,0,0));
     for(const auto& Cell:EntryParameterSlots)if(auto* CellSlot=Cell.Get())CellSlot->SetPadding(FMargin(CellSlot->GetColumn()==0?0.f:12.f/Scale,6.f/Scale,0,6.f/Scale));
     for(const auto& Card:EntryCards)if(auto* Border=Card.Get())
-    {Border->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::StatusCard,ColdSteelUI::CardRadius/Scale,ColdSteelUI::Border,1/Scale));Border->SetPadding(12/Scale);}
+    {Border->SetBrush(ColdSteelWorkbenchTheme::CardBrush(Scale,false,ColdSteelWorkbenchTheme::AccentAlchemy));Border->SetPadding(12/Scale);}
     for(const auto& Row:EntrySpacings)if(auto* RowSlot=Row.Slot.Get())RowSlot->SetPadding(Row.Padding*(1.f/Scale));
     for(const auto& Cell:EntryMaterialSlots)if(auto* CellSlot=Cell.Get())CellSlot->SetPadding(FMargin(CellSlot->GetColumn()==0?0.f:12.f/Scale,4.f/Scale,0,4.f/Scale));
+    ColdSteelWorkbenchTheme::UpdateDividers(EntryDividers,Scale);
+    ColdSteelWorkbenchTheme::UpdateInsetFrames(EntryInsetFrames,Scale);
     EntryScroll->SetScrollbarThickness(FVector2D(6/Scale,6/Scale));EntryScroll->SetScrollbarPadding(FMargin(4/Scale,0,0,0));
     EntryTimerSize->SetHeightOverride(3/Scale);
     FProgressBarStyle Progress;Progress.SetBackgroundImage(ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(45),1.5f/Scale,FLinearColor::Transparent,0));
     Progress.SetFillImage(ColdSteelUI::RoundedBrush(FLinearColor::White,1.5f/Scale,FLinearColor::Transparent,0));EntryTimer->SetWidgetStyle(Progress);
-    Management->SetBrush(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,ColdSteelUI::PanelRadius/Scale,ColdSteelUI::Border,1/Scale));Management->SetPadding(1/Scale);
-    EntryBlur->SetBlurStrength(ColdSteelUI::GlassBlurStrength);EntryBlur->SetBlurRadius(ColdSteelUI::GlassBlurRadius);EntryBlur->SetCornerRadius(FVector4(10,10,10,10)/Scale);
-    EntryBlur->SetLowQualityFallbackBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::GlassFallback,10/Scale));
-    EntryHeader->SetPadding(FMargin(18/Scale,12/Scale));EntryBody->SetPadding(12/Scale);EntryFooter->SetPadding(12/Scale);
+    Management->SetBrush(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,0.f,FLinearColor::Transparent,0.f));Management->SetPadding(0.f);
+    if(EntryTint)EntryTint->SetBrush(ColdSteelWorkbenchTheme::ShellBrush(Scale));
+    if(EntryChrome)EntryChrome->Configure(ColdSteelWorkbenchTheme::AccentAlchemy,Scale);
+    ColdSteelWorkbenchTheme::DisableRedundantBlur(EntryBlur);
+    EntryHeader->SetBrush(ColdSteelWorkbenchTheme::HeaderBrush(Scale));EntryHeader->SetPadding(FMargin(16/Scale,12/Scale));EntryBody->SetPadding(12/Scale);
+    EntryFooter->SetBrush(ColdSteelWorkbenchTheme::FooterBrush(Scale));EntryFooter->SetPadding(12/Scale);
 }
 void UColdSteelAlchemyWidget::LayoutEntry(FVector2D Size)
 {

@@ -5,6 +5,8 @@
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelInventoryTypes.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelWorkbenchTheme.h"
+#include "ColdSteelTextToolTip.h"
 #include "GunsmithUIStyle.h"
 #include "../Building/SmeltingSystem.h"
 #include "../Building/VoxelBuildWorld.h"
@@ -49,35 +51,53 @@ void UColdSteelSmeltingWidget::NativeOnInitialized()
     // 全宽命中区画布：本体必须 SelfHitTestInvisible——透明区放行世界点击、子控件照常命中。
     // （HitTestInvisible 会连整个子树一起屏蔽命中，2026-09-24 页签与全部按钮点不动的根因。）
     RootCanvas->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
-    // 外壳三段式（与仓库/背包同源）：描边 Border → 真实 UBackgroundBlur → 玻璃 Tint → 内容。
+    // 外壳三段式（Cold Steel V2）：外层 Border → Overlay(禁用多余 Blur + Gunsteel Shell + 曲面金属高光 Chrome)
     auto* Shell=WidgetTree->ConstructWidget<UBorder>();
-    Shell->SetBrush(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,ColdSteelUI::PanelRadius/Scale,GunsmithUI::Edge,1/Scale));
-    Shell->SetPadding(FMargin(1/Scale));
+    ShellOutline=Shell;
+    Shell->SetBrush(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,0.f,FLinearColor::Transparent,0.f));
+    Shell->SetPadding(FMargin(0));
     ShellSlot=RootCanvas->AddChildToCanvas(Shell);
     ShellSlot->SetAnchors(FAnchors(0,0,1,1));ShellSlot->SetOffsets(FMargin(0));
+    auto* Layers=WidgetTree->ConstructWidget<UOverlay>();
+    Shell->SetContent(Layers);
     Blur=WidgetTree->ConstructWidget<UBackgroundBlur>();
-    Blur->SetBlurStrength(ColdSteelUI::GlassBlurStrength);Blur->SetOverrideAutoRadiusCalculation(true);
-    Blur->SetBlurRadius(ColdSteelUI::GlassBlurRadius);Blur->SetCornerRadius(FVector4(10,10,10,10));
-    Blur->SetLowQualityFallbackBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::GlassFallback,ColdSteelUI::PanelRadius));
-    Shell->SetContent(Blur);
+    ColdSteelWorkbenchTheme::DisableRedundantBlur(Blur);
+    if(auto* BS=Layers->AddChildToOverlay(Blur)){BS->SetHorizontalAlignment(HAlign_Fill);BS->SetVerticalAlignment(VAlign_Fill);}
     auto* Tint=WidgetTree->ConstructWidget<UBorder>();
-    Tint->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::GlassTint,ColdSteelUI::PanelRadius/Scale));
-    Tint->SetPadding(FMargin(0));Blur->SetContent(Tint);
+    TintSurface=Tint;
+    Tint->SetBrush(ColdSteelWorkbenchTheme::ShellBrush(Scale));
+    Tint->SetPadding(FMargin(0));
+    if(auto* TS=Layers->AddChildToOverlay(Tint)){TS->SetHorizontalAlignment(HAlign_Fill);TS->SetVerticalAlignment(VAlign_Fill);}
+    Chrome=WidgetTree->ConstructWidget<UColdSteelWorkbenchChrome>();
+    Chrome->Configure(ColdSteelWorkbenchTheme::AccentFire,Scale);
+    if(auto* CS=Layers->AddChildToOverlay(Chrome)){CS->SetHorizontalAlignment(HAlign_Fill);CS->SetVerticalAlignment(VAlign_Fill);}
     StationPanels=WidgetTree->ConstructWidget<UWidgetSwitcher>();Tint->SetContent(StationPanels);
     auto* Stack=WidgetTree->ConstructWidget<UVerticalBox>();StationPanels->AddChild(Stack);
 
     HeaderSurface=WidgetTree->ConstructWidget<UBorder>();
-    HeaderSurface->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::HeaderTint,ColdSteelUI::PanelRadius/Scale));
+    HeaderSurface->SetBrush(ColdSteelWorkbenchTheme::HeaderBrush(Scale));
     Stack->AddChildToVerticalBox(HeaderSurface);
     HeaderSize=WidgetTree->ConstructWidget<USizeBox>();HeaderSurface->SetContent(HeaderSize);
     auto* Heading=WidgetTree->ConstructWidget<UHorizontalBox>();HeaderSize->SetContent(Heading);
-    // 顶栏＝标题（20px Medium 档）＋ × 关闭：面板独立于背包后需要自带出口（Esc 同效）。
-    StationTitle=Text(TEXT("冶炼"),20,ColdSteelUI::TextPrimary,false,true);
-    auto* TitleSlot=Heading->AddChildToHorizontalBox(StationTitle);
-    TitleSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));TitleSlot->SetVerticalAlignment(VAlign_Center);
-    auto* PanelClose=Action(TEXT("×"));
-    PanelClose->OnClicked.AddDynamic(this,&ThisClass::HandleClose);
-    Heading->AddChildToHorizontalBox(PanelClose)->SetVerticalAlignment(VAlign_Center);
+    UBorder* OutBadgeBorder=nullptr;UTextBlock* OutBadgeGlyph=nullptr;
+    BadgeSize=ColdSteelWorkbenchTheme::BuildCraftBadge(WidgetTree,TEXT("炼"),ColdSteelWorkbenchTheme::AccentFire,ColdSteelWorkbenchTheme::AccentFireBg,ColdSteelWorkbenchTheme::AccentFireBright,Scale,OutBadgeBorder,OutBadgeGlyph);
+    BadgeBorder=OutBadgeBorder;BadgeGlyph=OutBadgeGlyph;
+    if(auto* BS=Heading->AddChildToHorizontalBox(BadgeSize)){BS->SetVerticalAlignment(VAlign_Center);BS->SetPadding(FMargin(0,0,10/Scale,0));}
+    auto* TitleStack=WidgetTree->ConstructWidget<UVerticalBox>();
+    TitleStack->SetClipping(EWidgetClipping::ClipToBounds);
+    auto* TitleSlot=Heading->AddChildToHorizontalBox(TitleStack);
+    TitleSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));TitleSlot->SetVerticalAlignment(VAlign_Center);TitleSlot->SetPadding(FMargin(0,0,6/Scale,0));
+    StationTitle=Text(TEXT("冶炼·高炉"),17.5f,ColdSteelUI::TextPrimary,false,true);
+    StationTitle->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
+    TitleStack->AddChildToVerticalBox(StationTitle);
+    UTextBlock* OutSupplyLabel=nullptr;
+    SupplyPill=ColdSteelWorkbenchTheme::BuildPill(WidgetTree,ColdSteelWorkbenchTheme::SupplyBadgeText(false),ColdSteelWorkbenchTheme::SurfaceInset,ColdSteelWorkbenchTheme::CardBorder,ColdSteelUI::TextSecondary,Scale,OutSupplyLabel,10.5f,true);
+    SupplyPillLabel=OutSupplyLabel;
+    if(auto* SS=TitleStack->AddChildToVerticalBox(SupplyPill)){SS->SetHorizontalAlignment(HAlign_Left);SS->SetPadding(FMargin(0,3/Scale,0,0));}
+    CloseButton=Action(ColdSteelWorkbenchTheme::EscCloseCaption());
+    CloseButton->OnClicked.AddDynamic(this,&ThisClass::HandleClose);
+    CloseSize=WidgetTree->ConstructWidget<USizeBox>();CloseSize->SetWidthOverride(78/Scale);CloseSize->SetHeightOverride(32/Scale);CloseSize->SetContent(CloseButton);
+    if(auto* CS=Heading->AddChildToHorizontalBox(CloseSize)){CS->SetVerticalAlignment(VAlign_Center);CS->SetPadding(FMargin(4/Scale,0,0,0));}
 
     auto* LessonLabel=Text(TEXT(""),14,ColdSteelUI::HUDGoldLight,false,true,true);
     LessonLabel->SetVisibility(ESlateVisibility::Collapsed);
@@ -95,13 +115,14 @@ void UColdSteelSmeltingWidget::NativeOnInitialized()
     auto* JobHeader=WidgetTree->ConstructWidget<UHorizontalBox>();
     JobStack->AddChildToVerticalBox(JobHeader)->SetPadding(FMargin(0,0,0,6/Scale));
     JobIconSize=WidgetTree->ConstructWidget<USizeBox>();
-    JobIconSize->SetWidthOverride(28/Scale);JobIconSize->SetHeightOverride(28/Scale);
+    JobIconSize->SetWidthOverride(34/Scale);JobIconSize->SetHeightOverride(34/Scale);
+    JobIconSize->SetVisibility(ESlateVisibility::Collapsed);
     JobHeader->AddChildToHorizontalBox(JobIconSize)->SetVerticalAlignment(VAlign_Center);
     JobIcon=WidgetTree->ConstructWidget<UImage>();JobIcon->SetVisibility(ESlateVisibility::Collapsed);
-    JobIconSize->SetContent(JobIcon);
-    JobTitle=Text(TEXT("炉内空闲"),16,ColdSteelUI::TextTertiary,false,true);
-    auto* JobTitleSlot=JobHeader->AddChildToHorizontalBox(JobTitle);
-    JobTitleSlot->SetPadding(FMargin(10/Scale,0,0,0));JobTitleSlot->SetVerticalAlignment(VAlign_Center);
+    JobIconSize->SetContent(ColdSteelWorkbenchTheme::WrapNaturalIcon(WidgetTree,JobIcon));
+    JobTitle=Text(TEXT("炉内空闲"),15,ColdSteelUI::TextTertiary,false,true);
+    JobTitleSlot=JobHeader->AddChildToHorizontalBox(JobTitle);
+    JobTitleSlot->SetPadding(FMargin(0,0,0,0));JobTitleSlot->SetVerticalAlignment(VAlign_Center);
     JobDetail=Text(TEXT("从下方选择原料投料"),12,ColdSteelUI::TextTertiary,false,false,true);
     JobStack->AddChildToVerticalBox(JobDetail)->SetPadding(FMargin(0,0,0,8/Scale));
     // —— 上段·冶炼进度条（通栏）：燃烧时脉冲提亮＋前沿亮头。5px 版用户反馈"太细不明显"，加粗到 12px。
@@ -171,7 +192,7 @@ void UColdSteelSmeltingWidget::NativeOnInitialized()
     SmeltSection->SetVisibility(ESlateVisibility::Collapsed);   // 有高炉上下文时由 RefreshJob 打开
 
     // —— 可冶炼原料列表 ——
-    SectionTitle=Text(TEXT("可冶炼原料"),16,ColdSteelUI::TextPrimary,false,true);
+    SectionTitle=Text(TEXT("可冶炼原料"),14,ColdSteelUI::TextPrimary,false,true);
     Body->AddChildToVerticalBox(SectionTitle)->SetPadding(FMargin(0,0,0,8/Scale));
     RowsScroll=WidgetTree->ConstructWidget<UColdSteelScrollBox>();RowsScroll->SetAllowOverscroll(false);ColdSteelUI::ConfigureGoldScrollBox(RowsScroll,5.5f);
     Body->AddChildToVerticalBox(RowsScroll)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
@@ -188,9 +209,9 @@ void UColdSteelSmeltingWidget::NativeOnInitialized()
     auto* ShowRow=WidgetTree->ConstructWidget<UHorizontalBox>();
     Showcase->AddChildToVerticalBox(ShowRow)->SetHorizontalAlignment(HAlign_Center);
     ShowInSize=WidgetTree->ConstructWidget<USizeBox>();
-    ShowInSize->SetWidthOverride(48/Scale);ShowInSize->SetHeightOverride(48/Scale);
+    ShowInSize->SetWidthOverride(56/Scale);ShowInSize->SetHeightOverride(44/Scale);
     ShowRow->AddChildToHorizontalBox(ShowInSize)->SetVerticalAlignment(VAlign_Center);
-    ShowInIcon=WidgetTree->ConstructWidget<UImage>();ShowInSize->SetContent(ShowInIcon);
+    ShowInIcon=WidgetTree->ConstructWidget<UImage>();ShowInSize->SetContent(ColdSteelWorkbenchTheme::WrapNaturalIcon(WidgetTree,ShowInIcon));
     auto* ShowArrow=Text(TEXT("→"),16,ColdSteelUI::TextTertiary);
     auto* ArrowSlot=ShowRow->AddChildToHorizontalBox(ShowArrow);
     ArrowSlot->SetPadding(FMargin(14/Scale,0,14/Scale,0));ArrowSlot->SetVerticalAlignment(VAlign_Center);
@@ -199,9 +220,9 @@ void UColdSteelSmeltingWidget::NativeOnInitialized()
     ShowRing->SetBrush(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,12.f/Scale,ColdSteelUI::Border,1.5f/Scale));
     ShowRow->AddChildToHorizontalBox(ShowRing)->SetVerticalAlignment(VAlign_Center);
     ShowOutSize=WidgetTree->ConstructWidget<USizeBox>();
-    ShowOutSize->SetWidthOverride(48/Scale);ShowOutSize->SetHeightOverride(48/Scale);
+    ShowOutSize->SetWidthOverride(56/Scale);ShowOutSize->SetHeightOverride(44/Scale);
     ShowRing->SetContent(ShowOutSize);
-    ShowOutIcon=WidgetTree->ConstructWidget<UImage>();ShowOutSize->SetContent(ShowOutIcon);
+    ShowOutIcon=WidgetTree->ConstructWidget<UImage>();ShowOutSize->SetContent(ColdSteelWorkbenchTheme::WrapNaturalIcon(WidgetTree,ShowOutIcon));
     ShowCaption=Text(TEXT(""),12,ColdSteelUI::TextTertiary,false,false,true);
     ShowCaption->SetJustification(ETextJustify::Center);
     Showcase->AddChildToVerticalBox(ShowCaption)->SetPadding(FMargin(0,10/Scale,0,0));
@@ -217,7 +238,7 @@ void UColdSteelSmeltingWidget::NativeOnInitialized()
     BatchRowSlot->SetHorizontalAlignment(HAlign_Center);
     auto Small=[&](const FString& Caption)->UButton*
     {
-        auto* B=WidgetTree->ConstructWidget<UButton>();
+        auto* B=WidgetTree->ConstructWidget<UButton>();ColdSteelWorkbenchTheme::DisableButtonFocus(B);
         B->SetContent(Text(Caption,14,ColdSteelUI::TextPrimary,false,true));
         StyledButtons.Add(B);
         auto* SZ=WidgetTree->ConstructWidget<USizeBox>();SZ->SetWidthOverride(30/Scale);SZ->SetHeightOverride(30/Scale);
@@ -226,12 +247,32 @@ void UColdSteelSmeltingWidget::NativeOnInitialized()
         return B;
     };
     BatchMinus=Small(TEXT("−"));BatchMinus->OnClicked.AddDynamic(this,&ThisClass::HandleBatchMinus);
-    BatchText=Text(TEXT("批量 ×1"),12,ColdSteelUI::TextSecondary);
+    BatchText=Text(TEXT("批量 ×1"),13,ColdSteelUI::TextPrimary,false,true);
     auto* BatchTextSlot=BatchRow->AddChildToHorizontalBox(BatchText);
     BatchTextSlot->SetPadding(FMargin(8/Scale,0,8/Scale,0));   // 与两钮的间隔；不再 Fill（Fill 把钮顶到卡边）
     BatchTextSlot->SetHorizontalAlignment(HAlign_Center);BatchTextSlot->SetVerticalAlignment(VAlign_Center);
     BatchPlus=Small(TEXT("+"));BatchPlus->OnClicked.AddDynamic(this,&ThisClass::HandleBatchPlus);
     BatchRow->SetVisibility(ESlateVisibility::Collapsed);   // 空闲且有炉子上下文时由 RefreshJob 打开
+
+    BatchQuickRow=WidgetTree->ConstructWidget<UHorizontalBox>();
+    BatchQuickRowSlot=Stack->AddChildToVerticalBox(BatchQuickRow);
+    BatchQuickRowSlot->SetPadding(FMargin(16/Scale,0,16/Scale,6/Scale));
+    BatchQuickRowSlot->SetHorizontalAlignment(HAlign_Fill);
+    auto MakeQuick=[&](const FString& Caption,float LeftPad)->UButton*
+    {
+        auto* B=WidgetTree->ConstructWidget<UButton>();ColdSteelWorkbenchTheme::DisableButtonFocus(B);
+        auto* L=Text(Caption,12,ColdSteelUI::TextPrimary,true,true);L->SetJustification(ETextJustify::Center);
+        B->SetContent(L);StyledButtons.Add(B);
+        auto* SZ=WidgetTree->ConstructWidget<USizeBox>();SZ->SetHeightOverride(28/Scale);SZ->SetContent(B);
+        if(auto* HS=BatchQuickRow->AddChildToHorizontalBox(SZ))
+        {HS->SetSize(FSlateChildSize(ESlateSizeRule::Fill));HS->SetVerticalAlignment(VAlign_Center);if(LeftPad>0.f)HS->SetPadding(FMargin(LeftPad/Scale,0,0,0));}
+        return B;
+    };
+    BatchQuick1=MakeQuick(TEXT("×1"),0.f);BatchQuick1->OnClicked.AddDynamic(this,&ThisClass::HandleBatch1);
+    BatchQuick5=MakeQuick(TEXT("×5"),6.f);BatchQuick5->OnClicked.AddDynamic(this,&ThisClass::HandleBatch5);
+    BatchQuick10=MakeQuick(TEXT("×10"),6.f);BatchQuick10->OnClicked.AddDynamic(this,&ThisClass::HandleBatch10);
+    BatchQuickMax=MakeQuick(TEXT("最大"),6.f);BatchQuickMax->OnClicked.AddDynamic(this,&ThisClass::HandleBatchMax);
+    BatchQuickRow->SetVisibility(ESlateVisibility::Collapsed);
 
     // —— 底部操作与状态行 ——
     StartSize=WidgetTree->ConstructWidget<USizeBox>();StartSize->SetHeightOverride(ColdSteelUI::ActionHeight/Scale);
@@ -251,11 +292,11 @@ void UColdSteelSmeltingWidget::NativeOnInitialized()
     auto* FuelLabelRow=WidgetTree->ConstructWidget<UHorizontalBox>();
     FuelStack->AddChildToVerticalBox(FuelLabelRow);
     FuelIconSize=WidgetTree->ConstructWidget<USizeBox>();
-    FuelIconSize->SetWidthOverride(16/Scale);FuelIconSize->SetHeightOverride(16/Scale);
+    FuelIconSize->SetWidthOverride(20/Scale);FuelIconSize->SetHeightOverride(26/Scale);
     FuelLabelRow->AddChildToHorizontalBox(FuelIconSize)->SetVerticalAlignment(VAlign_Center);
     FuelIcon=WidgetTree->ConstructWidget<UImage>();FuelIcon->SetVisibility(ESlateVisibility::Collapsed);
-    FuelIconSize->SetContent(FuelIcon);
-    auto* FuelLabel=Text(TEXT("剩余燃料 · 木材"),12,ColdSteelUI::TextTertiary);
+    FuelIconSize->SetContent(ColdSteelWorkbenchTheme::WrapNaturalIcon(WidgetTree,FuelIcon));
+    auto* FuelLabel=Text(TEXT("剩余燃料 · 木材"),12.5f,ColdSteelUI::TextSecondary,false,true);
     auto* FuelLabelSlot=FuelLabelRow->AddChildToHorizontalBox(FuelLabel);
     FuelLabelSlot->SetPadding(FMargin(6/Scale,0,0,0));FuelLabelSlot->SetVerticalAlignment(VAlign_Center);
     FuelBarSize=WidgetTree->ConstructWidget<USizeBox>();FuelBarSize->SetHeightOverride(12/Scale);
@@ -291,64 +332,97 @@ void UColdSteelSmeltingWidget::NativeOnInitialized()
     FuelStack->AddChildToVerticalBox(FuelTime)->SetPadding(FMargin(0,6/Scale,0,0));
     AddFuelSize=WidgetTree->ConstructWidget<USizeBox>();AddFuelSize->SetHeightOverride(ColdSteelUI::ActionHeight/Scale);
     FuelStack->AddChildToVerticalBox(AddFuelSize)->SetPadding(FMargin(0,6/Scale,0,0));
-    AddFuelButton=Action(TEXT("添加燃料"));AddFuelSize->SetContent(AddFuelButton);
+    AddFuelRow=WidgetTree->ConstructWidget<UHorizontalBox>();
+    AddFuelSize->SetContent(AddFuelRow);
+    AddFuelButton=Action(TEXT("+1 分钟"));
     AddFuelButton->SetIsEnabled(false);
     AddFuelButton->OnClicked.AddDynamic(this,&ThisClass::HandleAddFuel);
+    if(auto* Slot1=AddFuelRow->AddChildToHorizontalBox(AddFuelButton))
+    {
+        FSlateChildSize Fill1(ESlateSizeRule::Fill);Fill1.Value=1.0f;
+        Slot1->SetSize(Fill1);Slot1->SetVerticalAlignment(VAlign_Fill);
+    }
+    AddFuel5Button=Action(TEXT("+5 分钟"));
+    AddFuel5Button->SetIsEnabled(false);
+    AddFuel5Button->OnClicked.AddDynamic(this,&ThisClass::HandleAddFuel5);
+    if(auto* Slot5=AddFuelRow->AddChildToHorizontalBox(AddFuel5Button))
+    {
+        FSlateChildSize Fill5(ESlateSizeRule::Fill);Fill5.Value=1.0f;
+        Slot5->SetSize(Fill5);Slot5->SetVerticalAlignment(VAlign_Fill);Slot5->SetPadding(FMargin(6/Scale,0,0,0));
+    }
+    AddFuelMaxButton=Action(TEXT("加满"));
+    AddFuelMaxButton->SetIsEnabled(false);
+    AddFuelMaxButton->OnClicked.AddDynamic(this,&ThisClass::HandleAddFuelMax);
+    if(auto* SlotMax=AddFuelRow->AddChildToHorizontalBox(AddFuelMaxButton))
+    {
+        FSlateChildSize FillMax(ESlateSizeRule::Fill);FillMax.Value=1.2f;
+        SlotMax->SetSize(FillMax);SlotMax->SetVerticalAlignment(VAlign_Fill);SlotMax->SetPadding(FMargin(6/Scale,0,0,0));
+    }
+    for(UButton* FuelBtn:{AddFuelButton.Get(),AddFuel5Button.Get(),AddFuelMaxButton.Get()})
+    {
+        if(auto* Cap=FuelBtn?Cast<UTextBlock>(FuelBtn->GetContent()):nullptr)
+            for(FLabel& L:Labels)if(L.Widget.Get()==Cap){L.Pixels=13.f;break;}
+    }
     FuelCard->SetVisibility(ESlateVisibility::Collapsed);   // 有高炉上下文时由 RefreshJob 打开
 
-    // 页脚快捷键/语义说明（12px 辅助档，可换行）——与背包页脚同一位置语义；燃料语义写明"没油不推进"。
-    StationFooter=Text(TEXT("Esc 或 × 关闭 · 存料持续燃烧（没矿也烧）· 有燃料才推进冶炼（关闭游戏也计入）"),12,ColdSteelUI::TextTertiary,false,false,true);
+    // 页脚快捷键/语义说明（11.5px 辅助档，简洁两行）
+    StationFooter=Text(TEXT("Esc 关闭 · 有燃料即持续燃烧（离线亦计时），投料后推进冶炼"),11.5f,ColdSteelUI::TextTertiary,false,false,true);
     FooterSlot=Stack->AddChildToVerticalBox(StationFooter);
 
-    // —— 升级页签（2026-09-24 用户"在冶炼栏的左边添加一个类似事件进度栏的扩大箭头小方块，
-    // 小箭头替换成升级二字，点击后左方弹出针对这个冶炼炉的升级界面"）：
-    // 挂在面板左缘外（根 Canvas 允许负坐标外溢），弹出面板再往左开，只对这座炉生效。——
-    UpgradeTab=WidgetTree->ConstructWidget<UBorder>();
-    UpgradeTab->SetPadding(FMargin(0));   // v12：无描边并入主体，不再需要卡片内衬
-    UpgradeTabBtn=WidgetTree->ConstructWidget<UButton>();
-    // 2026-10-12：升级／收回使用横排，页签扩为 64 × 36。
-    UpgradeTabText=Text(TEXT("升级"),14,ColdSteelUI::TextPrimary,false,true);
-    UpgradeTabText->SetJustification(ETextJustify::Center);
-    UpgradeTabText->SetAutoWrapText(false);UpgradeTabText->SetWrapTextAt(0); // 横向单行页签。
-    UpgradeTabBtn->SetContent(UpgradeTabText);
-    // v12：不进 StyledButtons（共享样式带描边），外观由 ApplyUpgradeTabVisual 统一给无描边样式。
-    UpgradeTabBtn->OnClicked.AddDynamic(this,&ThisClass::HandleUpgradeToggled);   // 收回态点击＝与关闭升级栏同一功能（互斥翻转）
-    UpgradeTab->SetContent(UpgradeTabBtn);
+    // —— 左缘竖排升级凸舌（Cold Steel V2 统一规格：38×88，收起态「« 升/级」，展开态「» 收/起」）——
+    const auto TabWidgets=ColdSteelWorkbenchTheme::BuildVerticalEdgeTab(
+        WidgetTree,Scale,ColdSteelWorkbenchTheme::AccentFire,ColdSteelWorkbenchTheme::AccentFireBright);
+    UpgradeTab=TabWidgets.Border;
+    UpgradeTabBtn=TabWidgets.Button;
+    UpgradeTabChrome=TabWidgets.Chrome;
+    UpgradeChevron=TabWidgets.Chevron;
+    UpgradeDividerSize=TabWidgets.DividerSize;
+    UpgradeDivider=TabWidgets.Divider;
+    UpgradeTabText=TabWidgets.TopChar;
+    UpgradeTabBottomText=TabWidgets.BottomChar;
+    UpgradeTabBtn->OnClicked.AddDynamic(this,&ThisClass::HandleUpgradeToggled);
     ApplyUpgradeTabVisual();
     UpgradeTabSlot=RootCanvas->AddChildToCanvas(UpgradeTab);
-    // 页签＝36×60 竖排方块（字由上至下），大小随字收，右缘紧贴面板左缘零缝、垂直居中
-    // 页签靠面板边缘，文字保持横向。
     UpgradeTabSlot->SetAnchors(FAnchors(0,.5f));UpgradeTabSlot->SetAlignment(FVector2D(0,.5f));
-    UpgradeTabSlot->SetSize(FVector2D(64/Scale,36/Scale));
+    UpgradeTabSlot->SetSize(FVector2D(ColdSteelWorkbenchTheme::EdgeTabWidthPx/Scale,ColdSteelWorkbenchTheme::EdgeTabHeightPx/Scale));
     UpgradeTabSlot->SetPosition(FVector2D(8/Scale,0.f));
     UpgradeTabSlot->SetZOrder(1);
-    UpgradeTab->SetVisibility(ESlateVisibility::Collapsed);   // 有高炉上下文时由 RefreshJob 打开
+    UpgradeTab->SetVisibility(ESlateVisibility::Collapsed);   // 有高炉上下文且面板滑出后显示
 
     UpgradeFlyout=WidgetTree->ConstructWidget<UBorder>();
-    UpgradeFlyout->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::Content,10.f/Scale,GunsmithUI::Edge,1/Scale));
-    UpgradeFlyout->SetPadding(FMargin(0));   // v9：版面结构照抄面板（头部底色＋卡列各自内边距）
+    UpgradeFlyout->SetBrush(ColdSteelWorkbenchTheme::ShellBrush(Scale));
+    UpgradeFlyout->SetPadding(FMargin(0));
     UpgradeFlySlot=RootCanvas->AddChildToCanvas(UpgradeFlyout);
-    // 弹层＝与冶炼面板同尺寸（2026-09-24 用户"直接复制尺寸和打开、收回的动画"）：槽铺满画布，
-    // 左右留白由 ApplyScreenLayout 裁出［面板左缘−宽, 面板左缘］×全高；动画在 NativeTick 的 FlyMotion。
-    // 独立页面动画的基准＝面板左缘那条边界线：右缘钉在缝上，横向缩放 0→1 向左展开/收回
-    //（渲染枢轴在右中；不再从磨砂玻璃面板背后滑出——半透明会把"藏"漏成穿帮）。
     UpgradeFlySlot->SetAnchors(FAnchors(0,0,1,1));UpgradeFlySlot->SetAlignment(FVector2D::ZeroVector);
     UpgradeFlySlot->SetOffsets(FMargin(8/Scale,0.f,0.f,0.f));
     UpgradeFlyout->SetRenderTransformPivot(FVector2D(1.f,.5f));
-    auto* FlyStack=WidgetTree->ConstructWidget<UVerticalBox>();UpgradeFlyout->SetContent(FlyStack);
-    // 头部＝面板 HeaderSurface 同款：HeaderTint 底＋20px 标题＋Action("×")
-    //（2026-09-24 用户"右上角的X就没有设计好"——旧版是裸文本小方块，现在与面板关闭钮同控件同规格）。
+    auto* FlyLayers=WidgetTree->ConstructWidget<UOverlay>();
+    UpgradeFlyout->SetContent(FlyLayers);
+    auto* FlyStack=WidgetTree->ConstructWidget<UVerticalBox>();
+    if(auto* FSS=FlyLayers->AddChildToOverlay(FlyStack)){FSS->SetHorizontalAlignment(HAlign_Fill);FSS->SetVerticalAlignment(VAlign_Fill);}
+    FlyChrome=WidgetTree->ConstructWidget<UColdSteelWorkbenchChrome>();
+    FlyChrome->Configure(ColdSteelWorkbenchTheme::AccentFire,Scale);
+    if(auto* FCS=FlyLayers->AddChildToOverlay(FlyChrome)){FCS->SetHorizontalAlignment(HAlign_Fill);FCS->SetVerticalAlignment(VAlign_Fill);}
+    // 升级弹层顶栏（与高炉主栏同款 Cold Steel V2：火焰徽标 + 17.5px Bold 标题 + 收起按钮）
     FlyHeadSurf=WidgetTree->ConstructWidget<UBorder>();
-    FlyHeadSurf->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::HeaderTint,ColdSteelUI::PanelRadius/Scale));
-    FlyHeadSurf->SetPadding(FMargin(18/Scale,12/Scale));
+    FlyHeadSurf->SetBrush(ColdSteelWorkbenchTheme::HeaderBrush(Scale));
+    FlyHeadSurf->SetPadding(FMargin(14/Scale,10/Scale));
     FlyStack->AddChildToVerticalBox(FlyHeadSurf);
-    auto* FlyHeadSize=WidgetTree->ConstructWidget<USizeBox>();FlyHeadSize->SetHeightOverride(36/Scale);FlyHeadSurf->SetContent(FlyHeadSize);
+    auto* FlyHeadSize=WidgetTree->ConstructWidget<USizeBox>();FlyHeadSize->SetMinDesiredHeight(38/Scale);FlyHeadSurf->SetContent(FlyHeadSize);
     auto* FlyHead=WidgetTree->ConstructWidget<UHorizontalBox>();FlyHeadSize->SetContent(FlyHead);
-    if(auto* TS=FlyHead->AddChildToHorizontalBox(Text(TEXT("高炉升级"),20,ColdSteelUI::TextPrimary,false,true)))
-    {   TS->SetSize(FSlateChildSize(ESlateSizeRule::Fill));TS->SetVerticalAlignment(VAlign_Center);   }
-    auto* FlyClose=Action(TEXT("×"));
-    StyledButtons.Add(FlyClose);FlyClose->OnClicked.AddDynamic(this,&ThisClass::HandleUpgradeClose);
-    if(auto* CS=FlyHead->AddChildToHorizontalBox(FlyClose))CS->SetVerticalAlignment(VAlign_Center);
+    UBorder* OutFlyBadgeBorder=nullptr;UTextBlock* OutFlyBadgeGlyph=nullptr;
+    FlyBadgeSize=ColdSteelWorkbenchTheme::BuildCraftBadge(WidgetTree,TEXT("升"),ColdSteelWorkbenchTheme::AccentFire,ColdSteelWorkbenchTheme::AccentFireBg,ColdSteelWorkbenchTheme::AccentFireBright,Scale,OutFlyBadgeBorder,OutFlyBadgeGlyph);
+    FlyBadgeBorder=OutFlyBadgeBorder;FlyBadgeGlyph=OutFlyBadgeGlyph;
+    if(auto* FBS=FlyHead->AddChildToHorizontalBox(FlyBadgeSize)){FBS->SetVerticalAlignment(VAlign_Center);FBS->SetPadding(FMargin(0,0,10/Scale,0));}
+    auto* FlyTitle=Text(TEXT("高炉升级"),17.5f,ColdSteelUI::TextPrimary,false,true);
+    FlyTitle->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
+    if(auto* TS=FlyHead->AddChildToHorizontalBox(FlyTitle))
+    {   TS->SetSize(FSlateChildSize(ESlateSizeRule::Fill));TS->SetVerticalAlignment(VAlign_Center);TS->SetPadding(FMargin(0,0,6/Scale,0));   }
+    FlyCloseButton=Action(TEXT("收起"));
+    FlyCloseButton->OnClicked.AddDynamic(this,&ThisClass::HandleUpgradeClose);
+    ColdSteelToolTip::Set(*FlyCloseButton,FText::FromString(TEXT("收起高炉升级面板 (Esc)")));
+    FlyCloseSize=WidgetTree->ConstructWidget<USizeBox>();FlyCloseSize->SetWidthOverride(58/Scale);FlyCloseSize->SetHeightOverride(32/Scale);FlyCloseSize->SetContent(FlyCloseButton);
+    if(auto* CS=FlyHead->AddChildToHorizontalBox(FlyCloseSize))CS->SetVerticalAlignment(VAlign_Center);
     // 三轴页签（v10，2026-09-24 用户"三卡压缩成页签，下方详情带显示效果与材料"）：行＝轴名 14（选中
     // Medium）＋Lv 12，整行可点；选中/悬停视觉与配方行同款（§3 明度＋细边）。数据由 RefreshJob 统一刷。
     auto* FlyBody=WidgetTree->ConstructWidget<UVerticalBox>();
@@ -361,6 +435,7 @@ void UColdSteelSmeltingWidget::NativeOnInitialized()
         Surf->SetPadding(FMargin(12/Scale,8/Scale));
         if(auto* KS=FlyBody->AddChildToVerticalBox(Surf))KS->SetPadding(FMargin(0,0,0,6/Scale));
         auto* Tab=WidgetTree->ConstructWidget<UButton>();
+        ColdSteelWorkbenchTheme::DisableButtonFocus(Tab);
         Tab->SetStyle(FButtonStyle()
             .SetNormal(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,0,FLinearColor::Transparent,0))
             .SetHovered(ColdSteelUI::RoundedBrush(ColdSteelUI::ButtonHover,ColdSteelUI::CardRadius/Scale,FLinearColor::Transparent,0))
@@ -391,7 +466,7 @@ void UColdSteelSmeltingWidget::NativeOnInitialized()
     if(auto* DS=FlyStack->AddChildToVerticalBox(FlyDetail))DS->SetPadding(FMargin(12/Scale,2/Scale,12/Scale,0));
     auto* DCol=WidgetTree->ConstructWidget<UVerticalBox>();FlyDetail->SetContent(DCol);
     auto* DHead=WidgetTree->ConstructWidget<UHorizontalBox>();DCol->AddChildToVerticalBox(DHead);
-    FlyDetailName=Text(AxisNames[0],16,ColdSteelUI::TextPrimary,false,true);
+    FlyDetailName=Text(AxisNames[0],15,ColdSteelUI::TextPrimary,false,true);
     DHead->AddChildToHorizontalBox(FlyDetailName)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
     FlyDetailLv=Text(TEXT("Lv.1 / 5"),12,ColdSteelUI::TextSecondary,false,true);
     DHead->AddChildToHorizontalBox(FlyDetailLv)->SetVerticalAlignment(VAlign_Center);
@@ -400,24 +475,26 @@ void UColdSteelSmeltingWidget::NativeOnInitialized()
     auto* Rule=WidgetTree->ConstructWidget<UImage>();
     Rule->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::Border,0.f));FlyRuleSize->SetContent(Rule);   // §"细线分区"
     DCol->AddChildToVerticalBox(Text(TEXT("升级效果"),12,ColdSteelUI::TextTertiary));
-    FlyFx=Text(TEXT(""),16,ColdSteelUI::Success,true,false);   // "30 分钟 → 40 分钟"：紧凑数值→JetBrains Mono
+    FlyFx=Text(TEXT(""),15,ColdSteelUI::Success,true,true);
     if(auto* XS=DCol->AddChildToVerticalBox(FlyFx))XS->SetPadding(FMargin(0,2/Scale,0,8/Scale));
     DCol->AddChildToVerticalBox(Text(TEXT("所需材料"),12,ColdSteelUI::TextTertiary));
     FlyMatRow=WidgetTree->ConstructWidget<UHorizontalBox>();
     if(auto* MS=DCol->AddChildToVerticalBox(FlyMatRow))MS->SetPadding(FMargin(0,2/Scale,0,0));
     FlyMatIconSize=WidgetTree->ConstructWidget<USizeBox>();
-    FlyMatIconSize->SetWidthOverride(28/Scale);FlyMatIconSize->SetHeightOverride(28/Scale);
-    FlyMatIcon=WidgetTree->ConstructWidget<UImage>();FlyMatIconSize->SetContent(FlyMatIcon);
+    FlyMatIconSize->SetWidthOverride(46/Scale);FlyMatIconSize->SetHeightOverride(24/Scale);
+    FlyMatIcon=WidgetTree->ConstructWidget<UImage>();
+    FlyMatIconSize->SetContent(ColdSteelWorkbenchTheme::WrapNaturalIcon(WidgetTree,FlyMatIcon));
     FlyMatIcon->SetVisibility(ESlateVisibility::Collapsed);
     FlyMatRow->AddChildToHorizontalBox(FlyMatIconSize)->SetVerticalAlignment(VAlign_Center);
-    if(auto* NS=FlyMatRow->AddChildToHorizontalBox(Text(TEXT("铁锭"),14,ColdSteelUI::TextPrimary)))
-        NS->SetPadding(FMargin(8/Scale,0,0,0));
-    FlyMatValue=Text(TEXT("×10"),16,ColdSteelUI::TextPrimary,true,false);
+    if(auto* NS=FlyMatRow->AddChildToHorizontalBox(Text(TEXT("铁锭"),14.f,ColdSteelUI::TextPrimary,false,true)))
+    {   NS->SetPadding(FMargin(8/Scale,0,0,0));NS->SetVerticalAlignment(VAlign_Center);   }
+    FlyMatValue=Text(TEXT("×10"),15,ColdSteelUI::TextPrimary,true,true);
     if(auto* VS=FlyMatRow->AddChildToHorizontalBox(FlyMatValue))
     {   VS->SetPadding(FMargin(8/Scale,0,0,0));VS->SetVerticalAlignment(VAlign_Center);   }
-    FlyMatOwned=Text(TEXT(""),12,ColdSteelUI::TextSecondary,false,false,true);
+    FlyMatOwned=Text(TEXT(""),12.5f,ColdSteelUI::TextSecondary,true,false,false);
+    FlyMatOwned->SetJustification(ETextJustify::Right);
     if(auto* OS=FlyMatRow->AddChildToHorizontalBox(FlyMatOwned))
-    {   OS->SetSize(FSlateChildSize(ESlateSizeRule::Fill));OS->SetPadding(FMargin(8/Scale,0,0,0));OS->SetVerticalAlignment(VAlign_Center);   }
+    {   OS->SetSize(FSlateChildSize(ESlateSizeRule::Fill));OS->SetHorizontalAlignment(HAlign_Fill);OS->SetPadding(FMargin(8/Scale,0,0,0));OS->SetVerticalAlignment(VAlign_Center);   }
     FlyNoMat=Text(TEXT("已满级，无需材料"),12,ColdSteelUI::TextTertiary);
     FlyNoMat->SetVisibility(ESlateVisibility::Collapsed);
     DCol->AddChildToVerticalBox(FlyNoMat);
@@ -426,7 +503,7 @@ void UColdSteelSmeltingWidget::NativeOnInitialized()
     FlyBtn=Action(TEXT("升级"));FlyBtn->OnClicked.AddDynamic(this,&ThisClass::HandleUpgradeClicked);
     FlyBtnText=Cast<UTextBlock>(FlyBtn->GetContent());
     FlyBtnSize->SetContent(FlyBtn);
-    if(auto* NS=FlyStack->AddChildToVerticalBox(Text(TEXT("升级只对这座炉生效 · 消耗铁锭"),12,ColdSteelUI::TextTertiary,false,false,true)))
+    if(auto* NS=FlyStack->AddChildToVerticalBox(Text(TEXT("仅对当前高炉生效 · 升级消耗铁锭"),12,ColdSteelUI::TextTertiary,false,false,true)))
         NS->SetPadding(FMargin(12/Scale,0,12/Scale,10/Scale));   // Body 占 Fill，说明行自然垫底＝面板页脚同一位置语义
     UpgradeFlyout->SetVisibility(ESlateVisibility::Collapsed);
     UpdateScale();
@@ -435,31 +512,50 @@ void UColdSteelSmeltingWidget::NativeOnInitialized()
 void UColdSteelSmeltingWidget::UpdateScale()
 {
     Scale=ColdSteelUI::PixelScale(this);
-    HeaderSurface->SetPadding(FMargin(18/Scale,12/Scale));HeaderSize->SetHeightOverride(36/Scale);
+    if(ShellOutline){ShellOutline->SetBrush(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,0.f,FLinearColor::Transparent,0.f));ShellOutline->SetPadding(FMargin(0));}
+    if(TintSurface)TintSurface->SetBrush(ColdSteelWorkbenchTheme::ShellBrush(Scale));
+    if(Chrome)Chrome->Configure(ColdSteelWorkbenchTheme::AccentFire,Scale);
+    ColdSteelWorkbenchTheme::DisableRedundantBlur(Blur);
+    HeaderSurface->SetBrush(ColdSteelWorkbenchTheme::HeaderBrush(Scale));
+    HeaderSurface->SetPadding(FMargin(14/Scale,10/Scale));HeaderSize->ClearHeightOverride();HeaderSize->SetMinDesiredHeight(44/Scale);
+    ColdSteelWorkbenchTheme::UpdateCraftBadge(BadgeSize,BadgeBorder,BadgeGlyph,
+        ColdSteelWorkbenchTheme::AccentFire,ColdSteelWorkbenchTheme::AccentFireBg,ColdSteelWorkbenchTheme::AccentFireBright,Scale,
+        bCampfire?TEXT("火"):TEXT("炼"));
+    if(CloseSize){CloseSize->SetWidthOverride(78/Scale);CloseSize->SetHeightOverride(32/Scale);}
+    if(SupplyPill&&SupplyPillLabel)ColdSteelWorkbenchTheme::UpdateSupplyPill(SupplyPill,SupplyPillLabel,bCachedInTown,Scale);
+    JobCard->SetBrush(ColdSteelWorkbenchTheme::CardBrush(Scale,false,ColdSteelWorkbenchTheme::AccentFire));
     JobCard->SetPadding(FMargin(12/Scale));
+    FuelCard->SetBrush(ColdSteelWorkbenchTheme::CardBrush(Scale,false,ColdSteelWorkbenchTheme::AccentFire));
     FuelCard->SetPadding(FMargin(12/Scale));
     BarSize->SetHeightOverride(12/Scale);   // 2026-09-23 用户反馈加粗：5px → 12px（燃料条同宽）
     FuelBarSize->SetHeightOverride(12/Scale);
-    JobIconSize->SetWidthOverride(28/Scale);JobIconSize->SetHeightOverride(28/Scale);
-    FuelIconSize->SetWidthOverride(16/Scale);FuelIconSize->SetHeightOverride(16/Scale);
-    ShowInSize->SetWidthOverride(48/Scale);ShowInSize->SetHeightOverride(48/Scale);
-    ShowOutSize->SetWidthOverride(48/Scale);ShowOutSize->SetHeightOverride(48/Scale);
+    JobIconSize->SetWidthOverride(34/Scale);JobIconSize->SetHeightOverride(34/Scale);
+    FuelIconSize->SetWidthOverride(20/Scale);FuelIconSize->SetHeightOverride(26/Scale);
+    ShowInSize->SetWidthOverride(56/Scale);ShowInSize->SetHeightOverride(44/Scale);
+    ShowOutSize->SetWidthOverride(56/Scale);ShowOutSize->SetHeightOverride(44/Scale);
     ShowRing->SetPadding(FMargin(6/Scale));
     // 批量/升级（2026-09-24）：页签、弹层与步进行的尺寸同样跟 Scale。
     // 2026-09-25：步进行居中归属槽位（HAlign_Center），读数间隔随 Scale 重算——与构建期同一口径。
-    if(BatchRowSlot){BatchRowSlot->SetPadding(FMargin(16/Scale,4/Scale,16/Scale,6/Scale));BatchRowSlot->SetHorizontalAlignment(HAlign_Center);}
+    if(BatchRowSlot){BatchRowSlot->SetPadding(FMargin(16/Scale,4/Scale,16/Scale,4/Scale));BatchRowSlot->SetHorizontalAlignment(HAlign_Center);}
+    if(BatchQuickRowSlot){BatchQuickRowSlot->SetPadding(FMargin(16/Scale,0,16/Scale,6/Scale));BatchQuickRowSlot->SetHorizontalAlignment(HAlign_Fill);}
     if(auto* TS=Cast<UHorizontalBoxSlot>(BatchText->Slot))TS->SetPadding(FMargin(8/Scale,0,8/Scale,0));
     for(auto* B:{BatchMinus.Get(),BatchPlus.Get()})if(B)if(auto* SZ=Cast<USizeBox>(B->GetParent()))
         {SZ->SetWidthOverride(30/Scale);SZ->SetHeightOverride(30/Scale);}
-    if(UpgradeTabSlot)UpgradeTabSlot->SetSize(FVector2D(64/Scale,36/Scale));
+    auto SizeQuick=[&](UButton* B){if(B)if(auto* SZ=Cast<USizeBox>(B->GetParent())){SZ->ClearWidthOverride();SZ->SetHeightOverride(28/Scale);}};
+    SizeQuick(BatchQuick1);SizeQuick(BatchQuick5);SizeQuick(BatchQuick10);SizeQuick(BatchQuickMax);
+    if(UpgradeTabSlot)UpgradeTabSlot->SetSize(FVector2D(ColdSteelWorkbenchTheme::EdgeTabWidthPx/Scale,ColdSteelWorkbenchTheme::EdgeTabHeightPx/Scale));
     ApplyScreenLayout();   // Shell/页签/弹层按新 Scale 重排（坐标源＝主题层推送的屏幕像素）
-    ApplyUpgradeTabVisual();   // v12：hover/pressed 圆角随 Scale 重建
-    UpgradeFlyout->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::Content,10.f/Scale,GunsmithUI::Edge,1/Scale));
-    UpgradeFlyout->SetPadding(FMargin(0));   // v9 版面：头部底色与卡列各自带内边距（旧固定 220 宽一并作废）
+    ApplyUpgradeTabVisual();   // 凸舌外观与矢量箭头随 Scale 重建
+    UpgradeFlyout->SetBrush(ColdSteelWorkbenchTheme::ShellBrush(Scale));
+    UpgradeFlyout->SetPadding(FMargin(0));
+    if(FlyChrome)FlyChrome->Configure(ColdSteelWorkbenchTheme::AccentFire,Scale);
     if(FlyHeadSurf)
-    {   FlyHeadSurf->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::HeaderTint,ColdSteelUI::PanelRadius/Scale));
-        FlyHeadSurf->SetPadding(FMargin(18/Scale,12/Scale));
-        if(auto* HS=Cast<USizeBox>(FlyHeadSurf->GetContent()))HS->SetHeightOverride(36/Scale);   }
+    {   FlyHeadSurf->SetBrush(ColdSteelWorkbenchTheme::HeaderBrush(Scale));
+        FlyHeadSurf->SetPadding(FMargin(14/Scale,10/Scale));
+        if(auto* HS=Cast<USizeBox>(FlyHeadSurf->GetContent())){HS->ClearHeightOverride();HS->SetMinDesiredHeight(38/Scale);}   }
+    ColdSteelWorkbenchTheme::UpdateCraftBadge(FlyBadgeSize,FlyBadgeBorder,FlyBadgeGlyph,
+        ColdSteelWorkbenchTheme::AccentFire,ColdSteelWorkbenchTheme::AccentFireBg,ColdSteelWorkbenchTheme::AccentFireBright,Scale,TEXT("升"));
+    if(FlyCloseSize){FlyCloseSize->SetWidthOverride(58/Scale);FlyCloseSize->SetHeightOverride(32/Scale);}
     for(int32 A=0;A<UpgTabSurfs.Num();++A)
     {   if(UpgTabSurfs[A])UpgTabSurfs[A]->SetPadding(FMargin(12/Scale,8/Scale));   // 卡面刷（含选中态）由 RefreshJob 随 Scale 刷
         if(UpgTabs.IsValidIndex(A)&&UpgTabs[A])UpgTabs[A]->SetStyle(FButtonStyle()
@@ -467,10 +563,10 @@ void UColdSteelSmeltingWidget::UpdateScale()
             .SetHovered(ColdSteelUI::RoundedBrush(ColdSteelUI::ButtonHover,ColdSteelUI::CardRadius/Scale,FLinearColor::Transparent,0))
             .SetPressed(ColdSteelUI::RoundedBrush(ColdSteelUI::ButtonPressed,ColdSteelUI::CardRadius/Scale,FLinearColor::Transparent,0)));   }
     if(FlyDetail)
-    {   FlyDetail->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::StatusCard,ColdSteelUI::CardRadius/Scale,ColdSteelUI::Border,1.f/Scale));
+    {   FlyDetail->SetBrush(ColdSteelWorkbenchTheme::CardBrush(Scale,false,ColdSteelWorkbenchTheme::AccentFire));
         FlyDetail->SetPadding(FMargin(12/Scale));   }
     if(FlyRuleSize)FlyRuleSize->SetHeightOverride(1.f/Scale);
-    if(FlyMatIconSize){FlyMatIconSize->SetWidthOverride(28/Scale);FlyMatIconSize->SetHeightOverride(28/Scale);}
+    if(FlyMatIconSize){FlyMatIconSize->SetWidthOverride(46/Scale);FlyMatIconSize->SetHeightOverride(24/Scale);}
     if(FlyBtnSize)FlyBtnSize->SetHeightOverride(ColdSteelUI::ActionHeight/Scale);
     {   // 条样式随 Scale 重建（圆角半径换算）；颜色/占比由 RefreshJob 复原。
         FProgressBarStyle Style;
@@ -479,6 +575,8 @@ void UColdSteelSmeltingWidget::UpdateScale()
         SmeltBar->SetWidgetStyle(Style);FuelBar->SetWidgetStyle(Style);
     }
     AddFuelSize->SetHeightOverride(ColdSteelUI::ActionHeight/Scale);
+    if(AddFuel5Button)if(auto* S5=Cast<UHorizontalBoxSlot>(AddFuel5Button->Slot))S5->SetPadding(FMargin(6/Scale,0,0,0));
+    if(AddFuelMaxButton)if(auto* SM=Cast<UHorizontalBoxSlot>(AddFuelMaxButton->Slot))SM->SetPadding(FMargin(6/Scale,0,0,0));
     StartSize->SetHeightOverride(ColdSteelUI::ActionHeight/Scale);
     RowsScroll->SetScrollbarThickness(FVector2D(6/Scale));   // 正式规则 §3：中性灰约 6px 滚动条
     // 分区留白（§3"明度、细边、留白建立层级"）：正文/按钮/状态行/页脚与玻璃边缘保持 16px，
@@ -488,13 +586,26 @@ void UColdSteelSmeltingWidget::UpdateScale()
     StatusSlot->SetPadding(FMargin(16/Scale,2/Scale,16/Scale,2/Scale));
     FuelSlot->SetPadding(FMargin(16/Scale,4/Scale,16/Scale,8/Scale));
     FooterSlot->SetPadding(FMargin(16/Scale,0,16/Scale,8/Scale));
+    Labels.RemoveAll([](const FLabel& Entry){return !Entry.Widget.IsValid();});
     for(const auto& L:Labels)if(auto* Label=L.Widget.Get())
-        Label->SetFont(L.Numeric?GunsmithUI::NumberFont(L.Pixels/Scale,L.Medium):GunsmithUI::TextFont(L.Pixels/Scale,L.Medium));
-    const FButtonStyle Style=ColdSteelUI::ButtonStyle(Scale);
+        Label->SetFont(ColdSteelWorkbenchTheme::WorkbenchFont(L.Pixels,Scale,L.Numeric,L.Medium));
     for(const auto& Weak:StyledButtons)if(auto* B=Weak.Get())
     {
-        B->SetStyle(Style);
-        if(auto* Content=B->GetContent())if(auto* ContentSlot=Cast<UButtonSlot>(Content->Slot))ContentSlot->SetPadding(FMargin(10/Scale,8/Scale));
+        using namespace ColdSteelWorkbenchTheme;
+        EButtonKind Kind=EButtonKind::Neutral;
+        if(B==StartButton||B==FlyBtn)Kind=EButtonKind::PrimaryAccent;
+        else if(B==CollectButton)Kind=EButtonKind::Positive;
+        else if(B==AddFuelButton)Kind=EButtonKind::Secondary;
+        else if(B==AddFuel5Button||B==AddFuelMaxButton)Kind=EButtonKind::ChipIdle;
+        else if(B==CloseButton||B==FlyCloseButton)Kind=EButtonKind::CloseEsc;
+        else if(B==BatchQuick1||B==BatchQuick5||B==BatchQuick10||B==BatchQuickMax)Kind=EButtonKind::ChipIdle;
+        StyleButton(B,Scale,Kind,AccentFire);
+        if(auto* Content=B->GetContent())
+        {
+            const bool bCompactBtn=(B==AddFuelButton||B==AddFuel5Button||B==AddFuelMaxButton||B==CloseButton||B==FlyCloseButton);
+            if(auto* ContentSlot=Cast<UButtonSlot>(Content->Slot))ContentSlot->SetPadding(FMargin((bCompactBtn?4:8)/Scale,4/Scale));
+            if(B==StartButton||B==FlyBtn)ColdSteelWorkbenchTheme::SyncPrimaryButtonInk(B,Cast<UTextBlock>(Content));
+        }
     }
     RefreshSelection();RefreshJob();
 }
@@ -505,27 +616,26 @@ void UColdSteelSmeltingWidget::ApplyScreenLayout()
     // 槽位原点＝屏幕 x=0（主题层把 widget 扩为全宽命中区），偏移×Scale 即屏幕像素，无需任何几何反推。
     const float P=PanelScreenPx/Scale;
     if(ShellSlot)ShellSlot->SetOffsets(FMargin(P,0.f,0.f,0.f));
-    if(UpgradeTabSlot)LayoutUpgradeTab();   // v11：摆位收敛到一个函数（收起贴缝/展开随弹层，见下）
     if(UpgradeFlySlot)
-    {   // 弹层＝冶炼面板的左右镜像：同宽（LayoutWidth）、同高（画布全高）、右缘＝面板左缘零缝。
-        // 画布宽＝面板左缘＋面板宽（主题层保证面板右缘＝画布右缘）——纯推送值，
-        // 不再依赖缓存几何（首帧未测量时回落成全画布宽，就是"大小完全错误"的根因，2026-09-24）。
+    {   // 弹层＝冶炼面板的左右镜像：尽量同宽（LayoutWidth），并在左侧为「收起 >」凸舌预留净空避免压边。
         const float W=FMath::Max(1.f,LayoutWidth)/Scale;
-        const float L=FMath::Max(8.f/Scale,P-W);
+        const float TabReserve=(ColdSteelWorkbenchTheme::EdgeTabWidthPx+4.f)/Scale;
+        const float MinLeft=(P-TabReserve>=260.f/Scale)?TabReserve:(8.f/Scale);
+        const float L=FMath::Max(MinLeft,P-W);
         UpgradeFlySlot->SetOffsets(FMargin(L,0.f,W,0.f));   // 右留白＝W：rect 右缘＝P 钉在缝上
     }
+    if(UpgradeTabSlot)LayoutUpgradeTab();
 }
 
 void UColdSteelSmeltingWidget::LayoutUpgradeTab()
 {
     if(!UpgradeTabSlot||PanelScreenPx<0.f||Scale<=0.f)return;
-    const float P=PanelScreenPx/Scale;                      // 面板左缘（单位系）
+    const float P=PanelScreenPx/Scale;
     const float W=FMath::Max(1.f,LayoutWidth)/Scale;
-    const float L=FMath::Max(8.f/Scale,P-W);                // 弹层全开左缘（与 ApplyScreenLayout 同式）
-    const float TabW=64.f/Scale;
-    // v12：方片已无自身描边（并入主体），右缘压线 1px 只为消掉抗锯齿发丝缝。
-    // 展开态跟随：EaseSmooth(FlyMotion) 与弹层 RenderScale 同曲线同拍，方片右缘钉在弹层左缘上推到最左；
-    // 屏幕边钳制：1280 宽下弹层左缘仅 8px，方片贴到 x=0 盖在弹层角上（ZOrder 1，可点收回）。
+    const float TabW=ColdSteelWorkbenchTheme::EdgeTabWidthPx/Scale;
+    const float TabReserve=(ColdSteelWorkbenchTheme::EdgeTabWidthPx+4.f)/Scale;
+    const float MinLeft=(P-TabReserve>=260.f/Scale)?TabReserve:(8.f/Scale);
+    const float L=FMath::Max(MinLeft,P-W);
     const float X=FMath::Max(0.f,FMath::Lerp(P-TabW,L-TabW,ColdSteelUI::EaseSmooth(FlyMotion))+1.f/Scale);
     UpgradeTabSlot->SetPosition(FVector2D(X,0.f));
 }
@@ -533,18 +643,11 @@ void UColdSteelSmeltingWidget::LayoutUpgradeTab()
 void UColdSteelSmeltingWidget::ApplyUpgradeTabVisual()
 {
     if(!UpgradeTab)return;
-    // v12（用户"取消边界、做成主体一部分，保留功能"）：无描边填充，颜色跟随所贴主体——
-    // 收起＝冶炼栏 GlassTint，展开＝升级栏 Content（ZOrder 1 盖在弹层缘上，同色即无缝）。
-    // v12b（用户"卡片还是圆边角处理"）：只圆左两角 8px、右两角直角——右侧是接缝，
-    // 圆接缝侧会在面板/弹层边线上咬出两个背景缺口（凸舌 tab 的标准做法）。
-    const FLinearColor Fill=bTabVisualOpen?ColdSteelUI::Content:ColdSteelUI::GlassTint;
-    const float R=8.f/Scale;
-    UpgradeTab->SetBrush(ColdSteelUI::RoundedBrushCorners(Fill,FVector4(R,0.f,0.f,R)));
-    if(UpgradeTabBtn)
-    {   FButtonStyle S;   // 钮面透明（卡片感来源就是它这层描边底），只留 hover/pressed 的轻反馈
-        S.SetNormal(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,0.f,FLinearColor::Transparent,0.f));
-        S.SetHovered(ColdSteelUI::RoundedBrush(ColdSteelUI::ButtonHover,6.f/Scale,FLinearColor::Transparent,0.f));
-        S.SetPressed(ColdSteelUI::RoundedBrush(ColdSteelUI::ButtonPressed,6.f/Scale,FLinearColor::Transparent,0.f));
-        S.SetDisabled(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,0.f,FLinearColor::Transparent,0.f));
-        UpgradeTabBtn->SetStyle(S);   }
+    ColdSteelWorkbenchTheme::UpdateVerticalEdgeTab(
+        UpgradeTab,UpgradeTabBtn,UpgradeTabChrome,UpgradeChevron,
+        UpgradeDividerSize,UpgradeDivider,UpgradeTabText,UpgradeTabBottomText,
+        Scale,bTabVisualOpen,
+        ColdSteelWorkbenchTheme::AccentFire,ColdSteelWorkbenchTheme::AccentFireBright,
+        TEXT("升"),TEXT("级"),
+        TEXT("展开高炉升级面板"),TEXT("收起高炉升级面板 (Esc)"));
 }

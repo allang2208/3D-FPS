@@ -261,6 +261,7 @@ private:
     void RecordStepMistake(int32 PenaltyPts, const FString& Reason);
     void TriggerCookingFailure(const FString& Reason);
     void FinalizeRun();
+    void NotifyRecipeUnlockedToast(UColdSteelStatusModel* Model, FName RecipeId) const;
     UColdSteelStatusModel* LocalModel() const;
 
     TArray<FCookingRecipe> RecipeCatalog;
@@ -312,5 +313,5 @@ private:
     bool bLastSuccess = true;
     FString LastMessage;
     uint32 PendingCookSerial = 0;
-    uint32 PendingUnlockSerial = 0;
+    TMap<uint32, FName> PendingUnlockRecipes;
 };

@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "VoxelBuildTypes.h"   // 三轴升级轴号常量（默认参数用）
+#include "../UI/ColdSteelInventoryTypes.h"
 #include "SmeltingSystem.generated.h"
 
 class AVoxelBuildWorld;
@@ -63,10 +64,14 @@ public:
      *  Batch=批量数（2026-09-24 用户"是否有批量冶炼功能，如果没有帮我添加"）：一次投 N 份、
      *  出 N 份产物，总时长＝配方秒×N÷炉等级速度；老调用方默认 1 行为不变。 */
     bool BeginSmelting(AVoxelBuildWorld* World,FIntVector Cell,FName Recipe,FString& Reason,int64 Batch=1);
-    /** 添一份燃料：扣 1 件木材、存料 +SecondsPerUnit（封顶 Capacity）；停炉中的任务随即续燃。 */
-    bool AddFuel(AVoxelBuildWorld* World,FIntVector Cell,FString& Reason);
+    /** 添燃料：扣 Units 件木材（默认 1）、存料 +Units×SecondsPerUnit（封顶 Capacity）；停炉中的任务随即续燃。 */
+    bool AddFuel(AVoxelBuildWorld* World,FIntVector Cell,FString& Reason,int64 Units=1);
+    /** 当前最多还能一次性添加的燃料件数（受炉仓剩余容量与背包+仓库持有量共同约束）。 */
+    int64 MaxAddableFuelUnits(const AVoxelBuildWorld* World,FIntVector Cell) const;
     /** 按钮可用性预览（不改状态）：有木材、炉子未满、目标是高炉。 */
     bool CanAddFuel(const AVoxelBuildWorld* World,FIntVector Cell) const;
+    /** 体素世界后台写盘确认回调：将已落盘序号之前的待核销冶炼意图静默从内存清除（零额外写盘）。 */
+    void OnWorldPersistenceConfirmed(AVoxelBuildWorld* World,uint64 PersistedSerial);
     /** 取出矿锭：必须先结算且已完成、背包放得下；失败原因写进 Reason，任务保留可重试。存料留下。 */
     bool CollectSmelting(AVoxelBuildWorld* World,FIntVector Cell,FString& Reason);
     /** 拆除/脱落退料：完成退产物、未完退原料、存料按整件折回木材；false=背包放不下（状态保留）。 */
@@ -106,6 +111,15 @@ public:
     /** Same usable inventory scope and freshness rule as authoritative cooking deduction. */
     static int64 FreshCampfireCount(const UColdSteelStatusModel* Operator,const FString& Definition);
 private:
+    struct FUnsettledSmeltIntent
+    {
+        TWeakObjectPtr<AVoxelBuildWorld> World;
+        TWeakObjectPtr<UColdSteelStatusModel> Model;
+        uint64 RequiredSaveSerial=0;
+        FColdSteelSmeltIntent Intent;
+    };
+    void TrackUnsettledIntent(AVoxelBuildWorld* World,UColdSteelStatusModel* Model,uint64 RequiredSerial,const FColdSteelSmeltIntent& Intent);
+    TArray<FUnsettledSmeltIntent> UnsettledIntents;
     TSet<TWeakObjectPtr<AVoxelBuildWorld>> CampfireBlockedWorlds;
     friend void RunCampfireFoodSpoilageAudit(UWorld* World,UColdSteelStatusModel* Model,TFunctionRef<void(bool,const FString&)> Check);
     void LoadCampfireRecipes();

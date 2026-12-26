@@ -295,6 +295,9 @@ bool AVoxelBuildWorld::Initialize(const FString& InWorldKey,UVoxelBuildPalette* 
             }
         }
         CellDamage=LoadedData->Damage;LegacyProtected=LoadedData->LegacyProtected;
+        Runtime->PersistedPrefabIds.Reset();
+        for(const FVoxelBuildPrefabInstance& Piece:Prefabs)
+            if(Piece.InstanceId.IsValid())Runtime->PersistedPrefabIds.Add(Piece.InstanceId);
         // 审计 C8：跳过的记录在这里汇总一行日志（材质名去重），并在状态行写明跳过了多少。
         if(Skips.Total()>0)
         {

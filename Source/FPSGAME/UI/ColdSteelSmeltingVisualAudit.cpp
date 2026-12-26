@@ -33,7 +33,7 @@ void UColdSteelHUDWidget::RunSmeltingVisualAudit()
     struct FRun{int32 Phase=0,Tries=0,Checks=0,Failures=0;bool bDone=false;FTimerHandle Timer;
         TWeakObjectPtr<AVoxelBuildWorld> W;TWeakObjectPtr<AVoxelBuildPrefabActor> Piece;
         FIntVector Cell;FName Recipe;double Fuel0=0.0;bool bFuelChecked=false;
-        FString FuelTxt0;bool bFuelMoved=false;double Idle0=0.0;};
+        FString FuelTxt0;bool bFuelMoved=false;double Idle0=0.0;uint64 NetRev0=0;};
     auto R=MakeShared<FRun>();
     auto Check=[R](bool Pass,const FString& Name)
     {   ++R->Checks;if(!Pass)++R->Failures;
@@ -215,15 +215,33 @@ void UColdSteelHUDWidget::RunSmeltingVisualAudit()
             auto* W=R->W.Get();FString Reason;
             System->AddFuel(W,R->Cell,Reason);System->AddFuel(W,R->Cell,Reason);
             R->Idle0=W->FuelAt(R->Cell);
+            R->NetRev0=W->NetworkRevision;
             return;
         }
         case 29:
             if(T==29){Shot(TEXT("idle-rows"));}return;
-        case 30:   // 0.6s 后：没矿也必须在烧——存料读数要真实下降
+        case 30:   // 0.6s 后：没矿也必须在烧——存料读数要真实下降，且燃烧期不触发 10Hz 标脏/联机风暴
         {
             auto* W=R->W.Get();
-            if(W)Check(W->FuelAt(R->Cell)<R->Idle0-0.2,
-                FString::Printf(TEXT("fuel burns while idle (%.1fs -> %.1fs)"),R->Idle0,W->FuelAt(R->Cell)));
+            if(W)
+            {
+                Check(W->FuelAt(R->Cell)<R->Idle0-0.2,
+                    FString::Printf(TEXT("fuel burns while idle (%.1fs -> %.1fs)"),R->Idle0,W->FuelAt(R->Cell)));
+                Check(W->NetworkRevision==R->NetRev0,
+                    FString::Printf(TEXT("no 10Hz NetworkRevision storm while burning (%llu -> %llu)"),R->NetRev0,W->NetworkRevision));
+                // Verify multi-unit AddFuel (+5) & measure wall-clock latency
+                const double FuelBeforeBatch=W->FuelAt(R->Cell);
+                const int64 WoodBefore=Model->CountMaterial(System->FuelConfig().Item);
+                FString BatchReason;
+                const double T0=FPlatformTime::Seconds();
+                const bool bBatchOk=System->AddFuel(W,R->Cell,BatchReason,5);
+                const double AddFuelMs=(FPlatformTime::Seconds()-T0)*1000.0;
+                const double FuelAfterBatch=W->FuelAt(R->Cell);
+                const int64 WoodAfter=Model->CountMaterial(System->FuelConfig().Item);
+                Check(bBatchOk&&WoodBefore-WoodAfter==5&&FuelAfterBatch-FuelBeforeBatch>295.0,
+                    FString::Printf(TEXT("multi-unit AddFuel x5 (+%.1fs wood %lld->%lld latency=%.2fms)"),
+                        FuelAfterBatch-FuelBeforeBatch,WoodBefore,WoodAfter,AddFuelMs));
+            }
             return;
         }
         case 31:   // 收场：关面板、拆炉（隔离档随之作废）、汇报并退出

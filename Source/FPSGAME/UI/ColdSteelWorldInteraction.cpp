@@ -107,6 +107,175 @@ bool ColdSteelWorldInteraction::IsFocused(const APawn* Pawn,const AActor* Target
 {
     return IsValid(Pawn)&&IsValid(Target)&&Pawn->GetWorld()==Target->GetWorld()&&TraceTarget(Cast<APlayerController>(Pawn->GetController()),Reach)==Target;
 }
+bool ColdSteelWorldInteraction::HasPickupLineOfSight(const UWorld* World,const APawn* Pawn,const FVector& Eye,const AActor* Target,const FVector& Position)
+{
+    if(!World||!Pawn)return false;
+    auto RayClear = [&](const FVector& Goal) -> bool
+    {
+        const double TotalDist=FVector::Dist(Eye,Goal);
+        if(TotalDist<=14.)return true;
+        FCollisionQueryParams Query(SCENE_QUERY_STAT(ColdSteelPickupLOS),false,Pawn);
+        if(Target)Query.AddIgnoredActor(Target);
+        TArray<FHitResult> Hits;
+        World->LineTraceMultiByChannel(Hits,Eye,Goal,ECC_Visibility,Query);
+        for(const FHitResult& Hit:Hits)
+        {
+            if(!Hit.bBlockingHit)continue;
+            AActor* HitActor=Hit.GetActor();
+            if(!HitActor||HitActor==Target||HitActor==Pawn)continue;
+            // Stacked pickups and lodged arrows must never occlude items underneath them in a loot pile.
+            if(HitActor->IsA<AColdSteelPickup>()||HitActor->IsA<ABowArrow>())continue;
+            // Ignore the immediate floor/table surface resting directly beneath the item.
+            if(double(Hit.Distance)>=TotalDist-12.)continue;
+            return false;
+        }
+        return true;
+    };
+    return RayClear(Position+FVector(0.,0.,8.)) || RayClear(Position+FVector(0.,0.,18.));
+}
+bool ColdSteelWorldInteraction::CanInteractWithPickup(const APawn* Pawn,const AActor* Target,const FVector& TargetPosition)
+{
+    if(!IsValid(Pawn)||!IsValid(Target))return false;
+    const UWorld* World=Pawn->GetWorld();
+    if(!World||World!=Target->GetWorld())return false;
+    const APlayerController* PC=Cast<APlayerController>(Pawn->GetController());
+    if(!IsValid(PC))return false;
+    if(FVector::DistSquared(Pawn->GetActorLocation(),TargetPosition)>FMath::Square(PickupMaxPawnReachCm))return false;
+    FVector Eye;FRotator View;GetReachViewPoint(PC,Eye,View);
+    const FVector Delta=TargetPosition-Eye;
+    const double EyeDist=Delta.Size();
+    if(EyeDist>PickupServerEyeReachCm)return false;
+    if(EyeDist>12.)
+    {
+        const FVector Dir=View.Vector();
+        const double Dot=FVector::DotProduct(Dir,Delta/EyeDist);
+        if(Dot<FMath::Cos(FMath::DegreesToRadians(PickupServerMaxAngleDeg)))return false;
+    }
+    return HasPickupLineOfSight(World,Pawn,Eye,Target,TargetPosition);
+}
+void ColdSteelWorldInteraction::FindPickupCandidates(const APlayerController* PC,TArray<FPickupCandidate>& OutCandidates,AActor* DirectHitPickup)
+{
+    OutCandidates.Reset();
+    if(!IsValid(PC)||!PC->GetPawn()||PC->bShowMouseCursor)return;
+    const APawn* Pawn=PC->GetPawn();
+    const UWorld* World=PC->GetWorld();
+    if(!World||UHorseRiderComponent::IsRiding(Pawn))return;
+
+    FVector Eye;FRotator View;GetReachViewPoint(PC,Eye,View);
+    const FVector Dir=View.Vector();
+    const FVector PawnPos=Pawn->GetActorLocation();
+    const double MaxPawnSq=FMath::Square(PickupMaxPawnReachCm);
+    const double MaxEyeSq=FMath::Square(PickupEyeReachCm);
+    const double CosStd=FMath::Cos(FMath::DegreesToRadians(PickupConeHalfAngleDeg));
+    const double CosClose=FMath::Cos(FMath::DegreesToRadians(PickupCloseHalfAngleDeg));
+    const double CosCluster=FMath::Cos(FMath::DegreesToRadians(PickupClusterMaxAngleDeg));
+
+    struct FPoolEntry
+    {
+        AActor* Actor=nullptr;
+        FVector Pos=FVector::ZeroVector;
+        float EyeDist=0.f;
+        float AngleDeg=0.f;
+        float PerpCm=0.f;
+        bool bDirect=false;
+        bool bInCone=false;
+    };
+    TArray<FPoolEntry> Nearby;
+
+    auto ConsiderActor = [&](AActor* Actor,const FVector& Pos)
+    {
+        if(!IsValid(Actor))return;
+        if(FVector::DistSquared(PawnPos,Pos)>MaxPawnSq)return;
+        const FVector Delta=Pos-Eye;
+        const double DistSq=Delta.SizeSquared();
+        if(DistSq>MaxEyeSq)return;
+        const double Dist=FMath::Sqrt(DistSq);
+        const bool bDirect=(Actor==DirectHitPickup);
+        double Dot=1.;
+        double Perp=0.;
+        if(Dist>1e-3)
+        {
+            const double Along=FVector::DotProduct(Delta,Dir);
+            if(!bDirect && Along<=0.)return;
+            Dot=FMath::Clamp(Along/Dist,-1.,1.);
+            if(!bDirect && Dot<CosCluster)return;
+            const FVector Closest=Dir*FMath::Max(0.,Along);
+            Perp=(Delta-Closest).Size();
+        }
+        const float AngleDeg=float(FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Dot,-1.,1.))));
+        const bool bStdCone=(Dot>=CosStd && Perp<=PickupConeMaxPerpCm);
+        const bool bCloseCone=(Dist<=PickupCloseReachCm && Dot>=CosClose && Perp<=PickupCloseMaxPerpCm);
+        Nearby.Add({Actor,Pos,float(Dist),AngleDeg,float(Perp),bDirect,bDirect||bStdCone||bCloseCone});
+    };
+
+    for(TActorIterator<AColdSteelPickup> It(World);It;++It)
+    {
+        AColdSteelPickup* P=*It;
+        if(P && P->IsCollectibleActor())ConsiderActor(P,P->GetActorLocation());
+    }
+    for(TActorIterator<ABowArrow> It(World);It;++It)
+    {
+        ABowArrow* A=*It;
+        if(A && A->CanRecover())ConsiderActor(A,A->GetActorLocation());
+    }
+    if(Nearby.IsEmpty())return;
+
+    // Phase 1: Keep all cone/direct candidates that have clear line-of-sight.
+    auto MakeCandidate = [](const FPoolEntry& E) -> FPickupCandidate
+    {
+        FPickupCandidate C;
+        C.Actor=E.Actor;
+        C.Position=E.Pos;
+        C.DistanceCm=E.EyeDist;
+        C.AngularDeg=E.AngleDeg;
+        C.RayDistCm=E.PerpCm;
+        C.bDirectHit=E.bDirect;
+        C.Score=E.PerpCm + E.AngleDeg*2.2f + E.EyeDist*0.08f;
+        return C;
+    };
+
+    TSet<AActor*> Added;
+    for(const FPoolEntry& E:Nearby)
+    {
+        if(!E.bInCone)continue;
+        if(!HasPickupLineOfSight(World,Pawn,Eye,E.Actor,E.Pos))continue;
+        OutCandidates.Add(MakeCandidate(E));
+        Added.Add(E.Actor);
+    }
+    if(OutCandidates.IsEmpty())return;
+
+    auto SortPredicate = [](const FPickupCandidate& A,const FPickupCandidate& B)
+    {
+        if(A.bDirectHit!=B.bDirectHit)return A.bDirectHit;
+        if(!FMath::IsNearlyEqual(A.Score,B.Score,0.25f))return A.Score<B.Score;
+        return A.Actor->GetUniqueID()<B.Actor->GetUniqueID();
+    };
+    OutCandidates.Sort(SortPredicate);
+
+    // Phase 2: Pull tight pile neighbors around the primary targeted item so clustered drops
+    // appear together stably in the wheel selector without flickering on small mouse movements.
+    const FVector AnchorPos=OutCandidates[0].Position;
+    const double ClusterSq=FMath::Square(PickupClusterRadiusCm);
+    bool bAddedCluster=false;
+    for(const FPoolEntry& E:Nearby)
+    {
+        if(Added.Contains(E.Actor))continue;
+        if(FVector::DistSquared(E.Pos,AnchorPos)>ClusterSq)continue;
+        if(!HasPickupLineOfSight(World,Pawn,Eye,E.Actor,E.Pos))continue;
+        OutCandidates.Add(MakeCandidate(E));
+        Added.Add(E.Actor);
+        bAddedCluster=true;
+    }
+    if(bAddedCluster)OutCandidates.Sort(SortPredicate);
+}
+AActor* ColdSteelWorldInteraction::ResolvePrimaryPickup(const APlayerController* PC)
+{
+    AActor* Direct=TraceTarget(PC);
+    if(Direct && !Direct->IsA<AColdSteelPickup>() && !Direct->IsA<ABowArrow>())Direct=nullptr;
+    TArray<FPickupCandidate> Candidates;
+    FindPickupCandidates(PC,Candidates,Direct);
+    return Candidates.IsEmpty()?nullptr:Candidates[0].Actor;
+}
 bool ColdSteelWorldInteraction::CanReachPickup(const UWorld* World,const APawn* Pawn,const AActor* Target,const FVector& Position)
 {
     if(!World||!Pawn)return false;

@@ -488,7 +488,7 @@ void UFluidPresentationSubsystem::UpdateFurnaceSmoke()
         // Casting must run even when the six smoke slots are full or smoke is not loaded.
         const bool bTapDone=Build&&Smelt&&Smelt->IsDone(Build,Cell);
         UpdateFurnaceTap(E,Build,Job,Body,Mouth,bTapDone,Now);
-        const double Fuel = Build ? Build->FuelAt(Cell) : 0.;
+        const double Fuel = Build ? Build->LiveFuelAt(Cell) : 0.;
         const bool bWorking = Body && Body->IsRegistered() && !Piece->IsFalling() && ((Job && !Job->Recipe.IsNone()) || Fuel > 0.);
         if (!bWorking && (!E.FX.IsValid() || (!E.FX->IsActive() && E.Rate == 0.f)))
         {

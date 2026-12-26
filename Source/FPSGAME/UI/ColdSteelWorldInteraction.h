@@ -12,6 +12,29 @@ enum class EHighGateUse : uint8;
 namespace ColdSteelWorldInteraction
 {
     inline constexpr float DefaultUseReach = 250.f;
+    // Forgiving pickup aim cone, pile cluster gathering & server-side reach authority (2026-12-25).
+    inline constexpr float PickupEyeReachCm = 285.f;
+    inline constexpr float PickupMaxPawnReachCm = 300.f;
+    inline constexpr float PickupServerEyeReachCm = 310.f;
+    inline constexpr float PickupConeHalfAngleDeg = 16.f;
+    inline constexpr float PickupConeMaxPerpCm = 42.f;
+    inline constexpr float PickupCloseReachCm = 195.f;
+    inline constexpr float PickupCloseHalfAngleDeg = 24.f;
+    inline constexpr float PickupCloseMaxPerpCm = 52.f;
+    inline constexpr float PickupClusterRadiusCm = 65.f;
+    inline constexpr float PickupClusterMaxAngleDeg = 28.f;
+    inline constexpr float PickupServerMaxAngleDeg = 35.f;
+    inline constexpr float PickupFocusGraceSeconds = 0.18f;
+    struct FPickupCandidate
+    {
+        AActor* Actor = nullptr;
+        FVector Position = FVector::ZeroVector;
+        float DistanceCm = 0.f;
+        float AngularDeg = 0.f;
+        float RayDistCm = 0.f;
+        float Score = 0.f;
+        bool bDirectHit = false;
+    };
     /** Interaction reach stays at the player's eyes when the development camera pulls back. */
     void GetReachViewPoint(const APlayerController* Controller,FVector& Eye,FRotator& View);
     struct FUseTargets
@@ -43,6 +66,10 @@ namespace ColdSteelWorldInteraction
     /** Display the native green focus outline on a single targeted ore vein (component or HISM instance), or clear. */
     void UpdateOreHighlight(const APlayerController* PC, const FOreFocusTarget& Target);
     bool IsFocused(const APawn* Pawn,const AActor* Target,float Reach=DefaultUseReach);
+    bool HasPickupLineOfSight(const UWorld* World,const APawn* Pawn,const FVector& Eye,const AActor* Target,const FVector& Position);
+    bool CanInteractWithPickup(const APawn* Pawn,const AActor* Target,const FVector& TargetPosition);
+    void FindPickupCandidates(const APlayerController* Controller,TArray<FPickupCandidate>& OutCandidates,AActor* DirectHitPickup=nullptr);
+    AActor* ResolvePrimaryPickup(const APlayerController* Controller);
     bool CanReachPickup(const UWorld* World,const APawn* Pawn,const AActor* Target,const FVector& Position);
     /** Authored hub altar; the same target predicate drives its prompt and E action. */
     bool IsExpeditionAltar(const AActor* Target);

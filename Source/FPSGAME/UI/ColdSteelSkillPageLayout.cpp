@@ -43,123 +43,123 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
         const TCHAR* Captions[]={TEXT("全部"),TEXT("被动"),TEXT("主动"),TEXT("魔法"),TEXT("生活")};
         FilterButtons.SetNum(5);
         for(int32 I=0;I<5;++I) Filters->AddSlot().FillWidth(1).Padding(I?4/Scale:0,0,0,0)
-            [SNew(SBox).HeightOverride(ColdSteelUI::ActionHeight/Scale)[SAssignNew(FilterButtons[I],SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Center).VAlign(VAlign_Center)
+            [SNew(SBox).HeightOverride(ColdSteelUI::ActionHeight/Scale)[SAssignNew(FilterButtons[I],SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Center).VAlign(VAlign_Center)
                 .OnClicked_UObject(this,&ThisClass::SelectCategory,I)[Label(Captions[I],14,Category==I?ColdSteelUI::TextPrimary:ColdSteelUI::TextTertiary)]]];
         Column->AddSlot().AutoHeight().Padding(16/Scale,12/Scale)[Filters];
         SAssignNew(Scroll,SScrollBox).AllowOverscroll(EAllowOverscroll::No);
         ColdSteelUI::ApplyGoldScroll(Scroll.ToSharedRef(),FVector2D(5.5f/Scale,5.5f/Scale),FMargin(4/Scale,0,0,0),true);
         if(Category<=1)for(FName Id:{FName(TEXT("twoHandedMastery")),FName(TEXT("oneHandedMastery")),FName(TEXT("swordMastery")),FName(TEXT("bluntMastery")),FName(TEXT("shieldMastery")),FName(TEXT("machineGunMastery")),FName(TEXT("shotgunMastery")),FName(TEXT("bowMastery")),FName(TEXT("heartPiercingArrow"))})
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[SNew(SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale).OnClicked_UObject(this,&ThisClass::OpenDetail,Id)[Overview(true,Id)]];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[SNew(SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale).OnClicked_UObject(this,&ThisClass::OpenDetail,Id)[Overview(true,Id)]];
         if(Category<=1) Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(DetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(DetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("rifleMastery")))[Overview(true,TEXT("rifleMastery"))]];
         if(Category<=1) Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(PistolDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(PistolDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("pistolMastery")))[Overview(true,TEXT("pistolMastery"))]];
         if(Category<=1) Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(CriticalDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(CriticalDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("criticalStrike")))[Overview(true,TEXT("criticalStrike"))]];
         if(Category<=1) Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(DexterousHandsDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(DexterousHandsDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("dexterousHands")))[Overview(true,TEXT("dexterousHands"))]];
         if(Category==0||Category==2)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(DodgeDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(DodgeDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("dodge")))[Overview(true,TEXT("dodge"))]];
         if(Category==0||Category==2)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(HeavyDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(HeavyDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("heavyStrike")))[Overview(true,TEXT("heavyStrike"))]];
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(IlluminationArrowDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(IlluminationArrowDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("illuminationArrow")))[Overview(true,TEXT("illuminationArrow"))]];
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(ElementalArrowDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(ElementalArrowDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("elementalArrow")))[Overview(true,TEXT("elementalArrow"))]];
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(MagicArrowRainDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(MagicArrowRainDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("magicArrowRain")))[Overview(true,TEXT("magicArrowRain"))]];
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(FireballDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(FireballDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("fireball")))[Overview(true,TEXT("fireball"))]];
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(FireTornadoDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(FireTornadoDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("fireTornado")))[Overview(true,TEXT("fireTornado"))]];
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(IceSpikeDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(IceSpikeDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("iceSpike")))[Overview(true,TEXT("iceSpike"))]];
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(LightningHasteDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(LightningHasteDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("lightningHaste")))[Overview(true,TEXT("lightningHaste"))]];
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(IceArmorDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(IceArmorDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("iceArmor")))[Overview(true,TEXT("iceArmor"))]];
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(IceWallDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(IceWallDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("iceWall")))[Overview(true,TEXT("iceWall"))]];
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(BlizzardDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(BlizzardDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("blizzard")))[Overview(true,TEXT("blizzard"))]];
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(AbsoluteZeroDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(AbsoluteZeroDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("absoluteZero")))[Overview(true,TEXT("absoluteZero"))]];
         if(Category==0||Category==2||Category==3)for(const FName Id:{FName(TEXT("stormDomain")),FName(TEXT("thunderLance"))})
         {
-            auto Button=SNew(SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            auto Button=SNew(SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,Id)[Overview(true,Id)];
             ElectricDetailButtons.Add(Id,Button);Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Button];
         }
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(ThunderJudgmentDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(ThunderJudgmentDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("thunderJudgment")))[Overview(true,TEXT("thunderJudgment"))]];
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(LightningDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(LightningDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("lightningStrike")))[Overview(true,TEXT("lightningStrike"))]];
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(MeteorDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(MeteorDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("meteor")))[Overview(true,TEXT("meteor"))]];
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(DragonBreathDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(DragonBreathDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("dragonBreath")))[Overview(true,TEXT("dragonBreath"))]];
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(FlameArmorDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(FlameArmorDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("flameArmor")))[Overview(true,TEXT("flameArmor"))]];
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(HolyLightDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(HolyLightDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("holyLight")))[Overview(true,TEXT("holyLight"))]];
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(SanctuaryDomainDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(SanctuaryDomainDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("sanctuaryDomain")))[Overview(true,TEXT("sanctuaryDomain"))]];
         if(Category==0||Category==2)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(QuickCombatDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(QuickCombatDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("quickCombat")))[Overview(true,TEXT("quickCombat"))]];
         if(Category<=1)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(DashAttackDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(DashAttackDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("dashAttack")))[Overview(true,TEXT("dashAttack"))]];
         if(Category==0||Category==2)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(WhirlwindDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(WhirlwindDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("whirlwind")))[Overview(true,TEXT("whirlwind"))]];
         if(Category==0||Category==2)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(UppercutDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(UppercutDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("swordUppercut")))[Overview(true,TEXT("swordUppercut"))]];
         if(Category==0||Category==2)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(ChainSlashDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(ChainSlashDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("chainSlash")))[Overview(true,TEXT("chainSlash"))]];
         if(Category==0||Category==2)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(LeapStrikeDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(LeapStrikeDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("leapStrike")))[Overview(true,TEXT("leapStrike"))]];
         if(Category==0||Category==2)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(ShadowStepDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(ShadowStepDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("shadowStepSlash")))[Overview(true,TEXT("shadowStepSlash"))]];
         if(Category==0||Category==2)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(ShieldSlamDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(ShieldSlamDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("shieldSlam")))[Overview(true,TEXT("shieldSlam"))]];
         if(Category==0||Category==2)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(ShieldChargeDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(ShieldChargeDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("shieldCharge")))[Overview(true,TEXT("shieldCharge"))]];
         if(Category==0||Category==2)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(ShieldThrowDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(ShieldThrowDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("shieldThrow")))[Overview(true,TEXT("shieldThrow"))]];
         if(Category==0||Category==4)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
-            [SAssignNew(CookingDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+            [SAssignNew(CookingDetailButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("cooking")))[Overview(true,TEXT("cooking"))]];
         Column->AddSlot().FillHeight(1)[Scroll.ToSharedRef()];
         Column->AddSlot().AutoHeight().Padding(16/Scale,8/Scale)[Paragraph(TEXT("拖动主动技能卡到 Q/E/X/1–0；空槽移动，占用槽交换，拖出解绑。F 为快速进战，G 为当前武器特殊功能，专属槽不可替换。E 优先交互；左 Shift 短按仍可闪避。"),12,ColdSteelUI::TextTertiary,PageWidth-32)];
@@ -167,7 +167,7 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
     else
     {
         if(!bEmbedded)Column->AddSlot().AutoHeight().Padding(16/Scale,12/Scale)[SNew(SBox).HeightOverride(ColdSteelUI::ActionHeight/Scale)
-            [SAssignNew(BackButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Center).VAlign(VAlign_Center)
+            [SAssignNew(BackButton,SButton).ButtonStyle(&ActionStyle).IsFocusable(false).HAlign(HAlign_Center).VAlign(VAlign_Center)
                 .OnClicked_Lambda([this]{GoBack();return FReply::Handled();})[Label(TEXT("返回技能列表"),14,ColdSteelUI::TextPrimary)]]];
         SAssignNew(Scroll,SScrollBox).AllowOverscroll(EAllowOverscroll::No).ScrollBarVisibility(bEmbedded?EVisibility::Collapsed:EVisibility::Visible);
         ColdSteelUI::ApplyGoldScroll(Scroll.ToSharedRef(),FVector2D(5.5f/Scale,5.5f/Scale),FMargin(4/Scale,0,0,0),false);
@@ -177,11 +177,11 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
         const float ValueWidth=(PageWidth>=640?140.f:100.f)/Scale;
         if(PageWidth>=480)Scroll->AddSlot().Padding(bEmbedded?FMargin(16/Scale,0,28/Scale,6/Scale):FMargin(28/Scale,4/Scale))[SNew(SHorizontalBox)
             +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Bottom)[bEmbedded?StaticCastSharedRef<SWidget>(SNew(STextBlock).Text(FText::FromString(TEXT("技能收益")))
-                .Font(ColdSteelUI::TextFont(12*.75f/Scale,true)).ColorAndOpacity(ColdSteelUI::HUDGold)):Label(TEXT("技能收益"),16,ColdSteelUI::TextPrimary)]
+                .Font(ColdSteelUI::TextFont(12*.75f/Scale,ColdSteelUI::ETextWeight::SemiBold)).ColorAndOpacity(ColdSteelUI::HUDGold)):Label(TEXT("技能收益"),16,ColdSteelUI::TextPrimary)]
             +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[SNew(SBox).WidthOverride(ValueWidth).HAlign(HAlign_Right)[Label(TEXT("当前等级"),12,ColdSteelUI::TextSecondary)]]
             +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[SNew(SBox).WidthOverride(ValueWidth).HAlign(HAlign_Right)[Label(TEXT("下一等级"),12,ColdSteelUI::Success)]]];
         else if(bEmbedded)Scroll->AddSlot().Padding(16/Scale,6/Scale,16/Scale,4/Scale)[SNew(STextBlock).Text(FText::FromString(TEXT("技能收益")))
-            .Font(ColdSteelUI::TextFont(12*.75f/Scale,true)).ColorAndOpacity(ColdSteelUI::HUDGold)];
+            .Font(ColdSteelUI::TextFont(12*.75f/Scale,ColdSteelUI::ETextWeight::SemiBold)).ColorAndOpacity(ColdSteelUI::HUDGold)];
         else Scroll->AddSlot().Padding(28/Scale,4/Scale)[Label(TEXT("技能收益"),16,ColdSteelUI::TextPrimary)];
         if(SelectedSkill==TEXT("leapStrike"))
         {

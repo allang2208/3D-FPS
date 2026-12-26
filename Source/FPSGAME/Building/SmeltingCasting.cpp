@@ -44,6 +44,7 @@ bool UColdSteelSmeltingSystem::SettleCasting(AVoxelBuildWorld* World,FIntVector 
     const double Burn=FMath::Min(Elapsed,FuelSeconds);
     double Work=Burn;
     bool Changed=false;
+    bool bPersistDirty=false;
     // Fuel still burns while the rack is full, matching the existing user-approved furnace rule.
     // Only actual work before the fuel runs out advances the queue; offline catch-up uses this same loop.
     for(int32 Iter=0;Iter<CastingCapacity+CastingQueueCapacity+2;++Iter)
@@ -53,7 +54,7 @@ bool UColdSteelSmeltingSystem::SettleCasting(AVoxelBuildWorld* World,FIntVector 
             if(Job->Queue.IsEmpty())break;
             const auto Next=Job->Queue[0];Job->Queue.RemoveAt(0);
             Job->Recipe=Next.Recipe;Job->BatchCount=Next.Batch;
-            Job->ProducedBatches=0;Job->ProgressSeconds=0;Changed=true;
+            Job->ProducedBatches=0;Job->ProgressSeconds=0;Changed=true;bPersistDirty=true;
         }
         const auto* Recipe=Find(Job->Recipe);
         if(!Recipe||CastingBlocked(World,*Job))break;
@@ -68,7 +69,7 @@ bool UColdSteelSmeltingSystem::SettleCasting(AVoxelBuildWorld* World,FIntVector 
         ++Job->ProducedBatches;++Job->CastSerial;
         Job->LastCastRecipe=Job->Recipe;
         Job->LastCastTicks=Fire>0?FMath::Min(Now,Fire+int64((Burn-Work)*ETimespan::TicksPerSecond)):Now;
-        Changed=true;
+        Changed=true;bPersistDirty=true;
         if(Job->ProducedBatches>=Job->BatchCount)
         {
             Job->Recipe=NAME_None;Job->BatchCount=0;
@@ -77,9 +78,15 @@ bool UColdSteelSmeltingSystem::SettleCasting(AVoxelBuildWorld* World,FIntVector 
         if(Work<=1e-6&&Job->ProgressSeconds<=0)break;
     }
     const int64 Start=FuelSeconds>Burn&&!Job->Recipe.IsNone()&&!CastingBlocked(World,*Job)?Now:0;
-    if(Job->BurnStartTicks!=Start){Job->BurnStartTicks=Start;Changed=true;}
-    World->SetFuel(Cell,FuelSeconds-Burn);
-    World->SetFurnaceFireTicks(Cell,FuelSeconds>Burn?Now:0);
-    if(Changed)World->MarkSmeltingDirty();
+    if(Job->BurnStartTicks!=Start)
+    {
+        if((Job->BurnStartTicks==0)!=(Start==0))bPersistDirty=true;
+        Job->BurnStartTicks=Start;Changed=true;
+    }
+    const double RemainingFuel=FMath::Max(0.,FuelSeconds-Burn);
+    if(FuelSeconds>0.&&RemainingFuel<=0.)bPersistDirty=true;
+    World->SetFuel(Cell,RemainingFuel,bPersistDirty);
+    World->SetFurnaceFireTicks(Cell,RemainingFuel>0.?Now:0,bPersistDirty);
+    if(bPersistDirty)World->MarkSmeltingDirty();
     return Changed||Burn>0;
 }

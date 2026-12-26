@@ -1,6 +1,7 @@
 #include "ColdSteelCookingBookWidget.h"
 #include "CookingManualLayout.h"
 #include "ColdSteelStatusModel.h"
+#include "ColdSteelWorkbenchTheme.h"
 #include "../Building/CookingManualArtwork.h"
 #include "../Building/CookingSystem.h"
 #include "Blueprint/WidgetTree.h"
@@ -256,8 +257,7 @@ UTexture2D* UColdSteelCookingBookWidget::LoadFallbackIcon(const FString& Def, UC
     }
     const FString Rel = ColdSteelInventory::Text(Model->CreateItem(Def, 1), TEXT("ue_icon"));
     if (Rel.IsEmpty()) return nullptr;
-    const FString FullPath = FPaths::ProjectContentDir() / TEXT("ColdSteelData") / Rel;
-    if (UTexture2D* Tex = FImageUtils::ImportFileAsTexture2D(FullPath))
+    if (UTexture2D* Tex = ColdSteelWorkbenchTheme::LoadIcon(this, Rel))
     {
         FallbackIconCache.Add(Def, Tex);
         return Tex;

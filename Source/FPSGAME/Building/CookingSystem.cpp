@@ -1620,6 +1620,37 @@ void UColdSteelCookingSystem::FinalizeRun()
     Phase = ECookingPhase::Complete;
 }
 
+void UColdSteelCookingSystem::NotifyRecipeUnlockedToast(UColdSteelStatusModel* Model, FName RecipeId) const
+{
+    const FCookingRecipe* R = FindRecipe(RecipeId);
+    if (!Model || !R) return;
+
+    FString DishIcon;
+    if (!R->Output.IsEmpty() && Model->ItemDefinitions().Contains(R->Output))
+    {
+        DishIcon = ColdSteelInventory::Text(Model->CreateItem(R->Output, 1), TEXT("icon"));
+    }
+    if (DishIcon.IsEmpty())
+    {
+        DishIcon = TEXT("Icons/cooking_manual.png");
+    }
+
+    FColdSteelToastCard Card;
+    Card.Category = EColdSteelToastCategory::RecipeUnlock;
+    Card.TagText = TEXT("解锁配方");
+    Card.MetaText = FString::Printf(TEXT("厨台 · %s"), *R->MethodLabel);
+    Card.BadgeText = FString::Printf(TEXT("厨艺 Lv.%d"), R->RequiredChefLevel);
+    Card.Title = R->Name;
+    Card.Highlight = TEXT("已收录至《主厨手记》与灶台菜谱");
+    Card.Footer = R->Buffs.IsEmpty()
+        ? TEXT("可随时在酒馆灶台开火烹饪")
+        : FString::Printf(TEXT("料理增益 · %s"), *FormatBuffEffectText(R->Buffs[0].StatKey, R->Buffs[0].Magnitude));
+    Card.IconPath = DishIcon;
+    Card.AccentColor = FLinearColor::FromSRGBColor(FColor(96, 214, 166, 255));
+    Card.Duration = 4.2f;
+    Model->PostToastCard(Card);
+}
+
 void UColdSteelCookingSystem::HandleNetworkCookingResult(uint32 Sequence, bool bSuccess, int32 QualityTier, int32 NewXp, const FString& Message)
 {
     if (PendingCookSerial != 0 && Sequence == PendingCookSerial)
@@ -1632,11 +1663,16 @@ void UColdSteelCookingSystem::HandleNetworkCookingResult(uint32 Sequence, bool b
             Phase = ECookingPhase::Complete;
         return;
     }
-    if (PendingUnlockSerial != 0 && Sequence == PendingUnlockSerial)
+    if (FName* QueuedRecipe = PendingUnlockRecipes.Find(Sequence))
     {
-        PendingUnlockSerial = 0;
+        const FName UnlockedId = *QueuedRecipe;
+        PendingUnlockRecipes.Remove(Sequence);
         bLastSuccess = bSuccess;
         LastMessage = Message;
+        if (bSuccess && !UnlockedId.IsNone())
+        {
+            NotifyRecipeUnlockedToast(LocalModel(), UnlockedId);
+        }
         return;
     }
     // Fallback for legacy/unmatched replies when idle/preview
@@ -1660,8 +1696,10 @@ bool UColdSteelCookingSystem::RequestUnlockRecipe(FName RecipeId, FString& OutRe
         {
             if (auto* PS = PC->GetPlayerState<AColdSteelPlayerState>())
             {
-                PendingUnlockSerial = ++PS->CookingInputSerial;
-                PS->ServerUnlockCookingRecipe(BoundStation.Get(), RecipeId, PendingUnlockSerial);
+                const uint32 UnlockSerial = ++PS->CookingInputSerial;
+                if (PendingUnlockRecipes.Num() >= 16) PendingUnlockRecipes.Empty();
+                PendingUnlockRecipes.Add(UnlockSerial, RecipeId);
+                PS->ServerUnlockCookingRecipe(BoundStation.Get(), RecipeId, UnlockSerial);
                 OutReason = TEXT("已向主机提交菜谱解锁请求…");
                 LastMessage = OutReason;
                 bLastSuccess = true;
@@ -1673,7 +1711,13 @@ bool UColdSteelCookingSystem::RequestUnlockRecipe(FName RecipeId, FString& OutRe
         bLastSuccess = false;
         return false;
     }
-    const bool bOk = ExecuteAuthoritativeUnlock(LocalModel(), RecipeId, OutReason);
+    UColdSteelStatusModel* Model = LocalModel();
+    const bool bWasAlreadyUnlocked = IsRecipeUnlocked(Model, RecipeId);
+    const bool bOk = ExecuteAuthoritativeUnlock(Model, RecipeId, OutReason);
+    if (bOk && !bWasAlreadyUnlocked)
+    {
+        NotifyRecipeUnlockedToast(Model, RecipeId);
+    }
     LastMessage = OutReason;
     bLastSuccess = bOk;
     return bOk;

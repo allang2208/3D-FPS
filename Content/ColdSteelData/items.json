@@ -8828,7 +8828,7 @@
     "icon": "Icons/tailor_fabric_linen.png",
     "ue_icon": "Icons/tailor_fabric_linen.png",
     "icon_fallback": "粗亚麻布",
-    "world_mesh": "/Game/Items/WoodCores20261026/SM_WoodCore_Plain.SM_WoodCore_Plain"
+    "world_mesh": "/Game/Items/TailoringFabrics20261225/Meshes/SM_TailorFabric_Linen.SM_TailorFabric_Linen"
   },
   "tailor_fabric_canvas": {
     "id": "tailor_fabric_canvas",
@@ -8848,7 +8848,7 @@
     "icon": "Icons/tailor_fabric_canvas.png",
     "ue_icon": "Icons/tailor_fabric_canvas.png",
     "icon_fallback": "加密帆布",
-    "world_mesh": "/Game/Items/WoodCores20261026/SM_WoodCore_Plain.SM_WoodCore_Plain"
+    "world_mesh": "/Game/Items/TailoringFabrics20261225/Meshes/SM_TailorFabric_Canvas.SM_TailorFabric_Canvas"
   },
   "tailor_fabric_leather": {
     "id": "tailor_fabric_leather",
@@ -8868,7 +8868,7 @@
     "icon": "Icons/tailor_fabric_leather.png",
     "ue_icon": "Icons/tailor_fabric_leather.png",
     "icon_fallback": "熟制柔革",
-    "world_mesh": "/Game/Items/WoodCores20261026/SM_WoodCore_Plain.SM_WoodCore_Plain"
+    "world_mesh": "/Game/Items/TailoringFabrics20261225/Meshes/SM_TailorFabric_Leather.SM_TailorFabric_Leather"
   },
   "tailor_fabric_wool": {
     "id": "tailor_fabric_wool",
@@ -8888,7 +8888,7 @@
     "icon": "Icons/tailor_fabric_wool.png",
     "ue_icon": "Icons/tailor_fabric_wool.png",
     "icon_fallback": "精纺呢绒",
-    "world_mesh": "/Game/Items/WoodCores20261026/SM_WoodCore_Plain.SM_WoodCore_Plain"
+    "world_mesh": "/Game/Items/TailoringFabrics20261225/Meshes/SM_TailorFabric_Wool.SM_TailorFabric_Wool"
   },
   "tailor_fabric_runesilk": {
     "id": "tailor_fabric_runesilk",
@@ -8908,7 +8908,7 @@
     "icon": "Icons/tailor_fabric_runesilk.png",
     "ue_icon": "Icons/tailor_fabric_runesilk.png",
     "icon_fallback": "符纹秘丝",
-    "world_mesh": "/Game/Items/WoodCores20261026/SM_WoodCore_Plain.SM_WoodCore_Plain"
+    "world_mesh": "/Game/Items/TailoringFabrics20261225/Meshes/SM_TailorFabric_Runesilk.SM_TailorFabric_Runesilk"
   },
   "tailor_fabric_starweave": {
     "id": "tailor_fabric_starweave",
@@ -8928,7 +8928,7 @@
     "icon": "Icons/tailor_fabric_starweave.png",
     "ue_icon": "Icons/tailor_fabric_starweave.png",
     "icon_fallback": "星银织锦",
-    "world_mesh": "/Game/Items/WoodCores20261026/SM_WoodCore_Plain.SM_WoodCore_Plain"
+    "world_mesh": "/Game/Items/TailoringFabrics20261225/Meshes/SM_TailorFabric_Starweave.SM_TailorFabric_Starweave"
   },
   "ue_archmage_robe": {
     "id": "ue_archmage_robe",

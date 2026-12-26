@@ -1,0 +1,53 @@
+{
+  "batch": "ColdSteelUIAndFabricsCloseout_20261226",
+  "timestamp": "2026-12-26T16:02:48",
+  "same_drive_archive_only": true,
+  "space_released_bytes": 0,
+  "total_files_archived": 216,
+  "total_bytes_archived": 46857772,
+  "total_mib_archived": 44.69,
+  "sha256_mismatches": 0,
+  "skipped_count": 0,
+  "by_drive": {
+    "D": {
+      "trash_root": "D:/FPS3D/FPSGAME/trash/ColdSteelUIAndFabricsCloseout_20261226",
+      "files": 3,
+      "bytes": 552898,
+      "mib": 0.53
+    },
+    "F": {
+      "trash_root": "F:/FPSGAMEData/trash/ColdSteelUIAndFabricsCloseout_20261226",
+      "files": 213,
+      "bytes": 46304874,
+      "mib": 44.16
+    }
+  },
+  "by_reason": {
+    "review_qa_screenshots_and_audit_saves": {
+      "files": 158,
+      "bytes": 28079325,
+      "mib": 26.78
+    },
+    "review_concept_previews_and_d3d12_qa": {
+      "files": 41,
+      "bytes": 8803168,
+      "mib": 8.4
+    },
+    "review_qa_screenshots": {
+      "files": 14,
+      "bytes": 9422381,
+      "mib": 8.99
+    },
+    "oneoff_qa_script": {
+      "files": 1,
+      "bytes": 8875,
+      "mib": 0.01
+    },
+    "oneoff_audit_logs": {
+      "files": 2,
+      "bytes": 544023,
+      "mib": 0.52
+    }
+  },
+  "full_manifest_local": "F:/FPSGAMEData/ArtProduction/StorageLayout/ColdSteelUIAndFabricsCloseout_20261226/retired.json"
+}

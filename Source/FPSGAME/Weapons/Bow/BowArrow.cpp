@@ -539,10 +539,10 @@ FString ABowArrow::RecoveryPrompt() const
 
 bool ABowArrow::TryRecover(APawn* Pawn)
 {
-    if(!Pawn||FVector::DistSquared(Pawn->GetActorLocation(),AutoRecovery->GetComponentLocation())>FMath::Square(250.f))return false;
+    if(!Pawn||FVector::DistSquared(Pawn->GetActorLocation(),AutoRecovery->GetComponentLocation())>FMath::Square(ColdSteelWorldInteraction::PickupMaxPawnReachCm))return false;
     const bool Near=FVector::DistSquared(Pawn->GetActorLocation(),AutoRecovery->GetComponentLocation())<=FMath::Square(125.f)
         &&ColdSteelWorldInteraction::CanReachPickup(GetWorld(),Pawn,this,AutoRecovery->GetComponentLocation());
-    if(!Near&&!ColdSteelWorldInteraction::IsFocused(Pawn,this))return false;
+    if(!Near&&!ColdSteelWorldInteraction::CanInteractWithPickup(Pawn,this,AutoRecovery->GetComponentLocation()))return false;
     if(GetNetMode()==NM_Client)
     {
         auto* PS=Pawn->GetPlayerState<AColdSteelPlayerState>();

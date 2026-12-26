@@ -3,6 +3,7 @@
 #include "ColdSteelHUDWidget.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelWorkbenchTheme.h"
 #include "ColdSteelUIAudio.h"
 #include "ColdSteelPlantingProgress.h"
 #include "Components/NativeWidgetHost.h"
@@ -68,10 +69,10 @@ void UColdSteelWorkbenchWidget::SetPlantingMode(bool Enabled)
     {
         if(!PlantingBodyContent)BuildPlantingBody();
         Body->SetContent(PlantingBodyContent);BatchRow->SetVisibility(ESlateVisibility::Collapsed);
-        PlantingLabel(PanelTitle,TEXT("种植 · 种植地"));
+        PlantingLabel(PanelTitle,TEXT("种植·种植地"));
     }
     else
-    {Body->SetContent(CraftingBodyContent);PlantingLabel(PanelTitle,TEXT("制作 · 工作台"));}
+    {Body->SetContent(CraftingBodyContent);PlantingLabel(PanelTitle,TEXT("制作·工作台"));}
     UpdateScale();
 }
 
@@ -80,8 +81,11 @@ void UColdSteelWorkbenchWidget::BuildPlantingBody()
     PlantingBodyContent=WidgetTree->ConstructWidget<UVerticalBox>();
     auto* System=GetGameInstance()->GetSubsystem<UColdSteelPlantingSystem>();
     auto* Selection=Card(PlantingBodyContent);
-    Space(Selection->AddChildToVerticalBox(Text(TEXT("播种作物"),16,ColdSteelUI::TextPrimary,false,true)),FMargin(0,0,0,8));
+    Space(Selection->AddChildToVerticalBox(Text(TEXT("播种作物"),15,ColdSteelUI::TextPrimary,false,true)),FMargin(0,0,0,8));
     PlantingChoice=WidgetTree->ConstructWidget<UComboBoxString>();
+    PRAGMA_DISABLE_DEPRECATION_WARNINGS
+    PlantingChoice->ForegroundColor=FSlateColor(ColdSteelUI::TextPrimary);
+    PRAGMA_ENABLE_DEPRECATION_WARNINGS
     PlantingChoice->OnGenerateWidgetEvent.BindDynamic(this,&ThisClass::GenerateRecipeOption);
     if(System)for(const auto& Rule:System->Catalog())
     {
@@ -101,7 +105,7 @@ void UColdSteelWorkbenchWidget::BuildPlantingBody()
     auto* PlotSlot=PlantingContentLayout->AddChildToGrid(PlotColumn,0,0);PlotSlot->SetVerticalAlignment(VAlign_Fill);
     auto* PlotCard=Card(PlotColumn);
     Cast<UVerticalBoxSlot>(PlotCard->GetParent()->Slot)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
-    Space(PlotCard->AddChildToVerticalBox(Text(TEXT("种植位置 · 2×2"),16,ColdSteelUI::TextPrimary,false,true)),FMargin(0,0,0,4));
+    Space(PlotCard->AddChildToVerticalBox(Text(TEXT("种植位置 · 2×2"),15,ColdSteelUI::TextPrimary,false,true)),FMargin(0,0,0,4));
     PlantingSummary=Text(TEXT(""),12,ColdSteelUI::TextSecondary,false,false,true);
     Space(PlotCard->AddChildToVerticalBox(PlantingSummary),FMargin(0,0,0,8));
     PlantingMapSize=WidgetTree->ConstructWidget<USizeBox>();
@@ -110,7 +114,7 @@ void UColdSteelWorkbenchWidget::BuildPlantingBody()
     for(int32 Index=0;Index<ColdSteelPlantingLayout::PlotCount;++Index)
     {
         // Render four planting positions; storage cells are never exposed as extra choices.
-        auto* B=WidgetTree->ConstructWidget<UButton>();Buttons.Add(B);PlantingSlotButtons.Add(B);
+        auto* B=WidgetTree->ConstructWidget<UButton>();ColdSteelWorkbenchTheme::DisableButtonFocus(B);Buttons.Add(B);PlantingSlotButtons.Add(B);
         FPlantingTile Tile;Tile.Slot=Map->AddChildToCanvas(B);
         auto* TileCanvas=WidgetTree->ConstructWidget<UCanvasPanel>();B->SetContent(TileCanvas);TileCanvas->SetClipping(EWidgetClipping::ClipToBoundsAlways);
         auto* ButtonSlot=Cast<UButtonSlot>(TileCanvas->Slot);ButtonSlot->SetHorizontalAlignment(HAlign_Fill);ButtonSlot->SetVerticalAlignment(VAlign_Fill);ButtonSlot->SetPadding(0);
@@ -139,7 +143,7 @@ void UColdSteelWorkbenchWidget::BuildPlantingBody()
     PlantingDetailsSlot=PlantingContentLayout->AddChildToGrid(DetailColumn,0,1);PlantingDetailsSlot->SetVerticalAlignment(VAlign_Fill);
     auto* Detail=Card(DetailColumn);
     Cast<UVerticalBoxSlot>(Detail->GetParent()->Slot)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
-    PlantingDetailTitle=Text(TEXT("选中详情"),16,ColdSteelUI::TextPrimary,false,true);
+    PlantingDetailTitle=Text(TEXT("选中详情"),15,ColdSteelUI::TextPrimary,false,true);
     Space(Detail->AddChildToVerticalBox(PlantingDetailTitle),FMargin(0,0,0,8));
     PlantingPlotText=Text(TEXT("请选择地块"),14,ColdSteelUI::TextPrimary,false,false,true);
     Space(Detail->AddChildToVerticalBox(PlantingPlotText),FMargin(0,0,0,12));
@@ -151,7 +155,7 @@ void UColdSteelWorkbenchWidget::BuildPlantingBody()
     Space(Detail->AddChildToVerticalBox(PlantingProductName),FMargin(0,4,0,12));
     PlantingRuleText=Text(TEXT(""),14,ColdSteelUI::TextSecondary,false,false,true);Detail->AddChildToVerticalBox(PlantingRuleText);
     auto* Notes=Card(PlantingBodyContent);
-    Space(Notes->AddChildToVerticalBox(Text(TEXT("种植概览"),16,ColdSteelUI::TextPrimary,false,true)),FMargin(0,0,0,8));
+    Space(Notes->AddChildToVerticalBox(Text(TEXT("种植概览"),15,ColdSteelUI::TextPrimary,false,true)),FMargin(0,0,0,8));
     PlantingOverview=Text(TEXT(""),14,ColdSteelUI::TextPrimary,false,false,true);
     Space(Notes->AddChildToVerticalBox(PlantingOverview),FMargin(0,0,0,10));
     PlantingCareNotice=Text(TEXT(""),12,ColdSteelUI::TextSecondary,false,false,true);
@@ -291,6 +295,11 @@ void UColdSteelWorkbenchWidget::RefreshPlanting()
             const int32 Removed=PlantingSelectedSlots.RemoveAll([Plot](int32 PhysicalSlot){return ColdSteelPlantingLayout::PlotForSlot(PhysicalSlot)==Plot;});
             if(Removed){PlantingSlot=PlantingSelectedSlots.IsEmpty()?INDEX_NONE:PlantingSelectedSlots[0];bDataDirty=true;}
         }
+    }
+    const bool bInTown=ColdSteelWorkbenchTheme::IsInTownSupply(this,Piece);
+    if(SupplyPill&&SupplyPillLabel)
+    {
+        ColdSteelWorkbenchTheme::UpdateSupplyPill(SupplyPill,SupplyPillLabel,bInTown,FMath::Max(.1f,Scale));
     }
     const bool Free=UDevelopmentTuningSubsystem::IsFreePlanting(Model);
     const auto* Rule=System->Find(PlantingCrop);

@@ -210,6 +210,7 @@ TSharedRef<SScrollBox> ColdSteelUI::ApplyGoldScroll(
     FMargin Padding,
     bool bEnsureVisible)
 {
+    ScrollBox->SetStyle(&GoldScrollBoxStyle());
     ScrollBox->SetScrollBarStyle(&GoldScrollBarStyle());
     ScrollBox->SetScrollBarThickness(Thickness);
     ScrollBox->SetScrollBarPadding(Padding);
@@ -228,6 +229,7 @@ void ColdSteelUI::ConfigureGoldScrollBox(
     bool bEnsureVisible)
 {
     if (!ScrollBox) return;
+    ScrollBox->SetWidgetStyle(GoldScrollBoxStyle());
     ScrollBox->SetWidgetBarStyle(GoldScrollBarStyle());
     ScrollBox->SetScrollbarThickness(FVector2D(Thickness, Thickness));
     ScrollBox->SetScrollbarPadding(Padding);
@@ -240,6 +242,7 @@ void ColdSteelUI::ConfigureGoldScrollBox(
         if (Cached->GetType() == TEXT("SScrollBox"))
         {
             const TSharedPtr<SScrollBox> SlateBox = StaticCastSharedPtr<SScrollBox>(Cached);
+            SlateBox->SetStyle(&GoldScrollBoxStyle());
             SlateBox->SetScrollBarStyle(&GoldScrollBarStyle());
             RegisterGoldScrollBox(SlateBox);
         }
@@ -249,6 +252,7 @@ void ColdSteelUI::ConfigureGoldScrollBox(
 UColdSteelScrollBox::UColdSteelScrollBox(const FObjectInitializer& ObjectInitializer)
     : Super(ObjectInitializer)
 {
+    SetWidgetStyle(ColdSteelUI::GoldScrollBoxStyle());
     SetWidgetBarStyle(ColdSteelUI::GoldScrollBarStyle());
     SetScrollbarThickness(FVector2D(5.5f, 5.5f));
     SetScrollbarPadding(FMargin(4.f, 0.f, 0.f, 0.f));
@@ -259,6 +263,7 @@ TSharedRef<SWidget> UColdSteelScrollBox::RebuildWidget()
     TSharedRef<SWidget> Widget = Super::RebuildWidget();
     if (MyScrollBox.IsValid())
     {
+        MyScrollBox->SetStyle(&ColdSteelUI::GoldScrollBoxStyle());
         MyScrollBox->SetScrollBarStyle(&ColdSteelUI::GoldScrollBarStyle());
         ColdSteelUI::RegisterGoldScrollBox(MyScrollBox);
     }
@@ -270,6 +275,7 @@ void UColdSteelScrollBox::SynchronizeProperties()
     Super::SynchronizeProperties();
     if (MyScrollBox.IsValid())
     {
+        MyScrollBox->SetStyle(&ColdSteelUI::GoldScrollBoxStyle());
         MyScrollBox->SetScrollBarStyle(&ColdSteelUI::GoldScrollBarStyle());
         ColdSteelUI::RegisterGoldScrollBox(MyScrollBox);
     }

@@ -15,6 +15,11 @@
 #include "../Weapons/ASH12Eclipse.h"
 #include "../Weapons/M16AstralOrrery.h"
 #include "../Weapons/M16AstralOrreryComponent.h"
+#include "../Weapons/M24Attachments.h"
+#include "../Weapons/M24WeaponAssets.h"
+#include "../Weapons/M870WeaponAssets.h"
+#include "../Weapons/Super90SpeedloaderAssets.h"
+#include "../Weapons/Super90WeaponAssets.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -51,6 +56,7 @@ void UM4GunsmithWidget::SetStandaloneItem(const FColdSteelItem& Item)
     }
     if(!StandaloneRig)return;
     auto* Rig=StandaloneRig.Get();Rig->SetActorTickEnabled(false);Rig->SetActorEnableCollision(false);
+    Rig->bInventoryWeaponReady=true;
     Rig->ActiveInventoryWeaponDefinition=Item.Definition;Rig->bUseM4Infima=(Item.Definition==TEXT("ue_m4a1")||Item.Definition==TEXT("ue_hk416"));Rig->bUseQBZ191=Item.Definition==TEXT("ue_qbz191");Rig->bUseASH12=Item.Definition==TEXT("ue_ash12");Rig->bUseM16=Item.Definition==TEXT("ue_m16a2");Rig->bUseM1911=(Item.Definition==TEXT("ue_m1911")||Item.Definition==TEXT("ue_g18")||Item.Definition==TEXT("ue_pit_viper2011")||Item.Definition==TEXT("ue_desert_eagle"));Rig->bUseDanWesson715=(Item.Definition==TEXT("ue_dan_wesson715")||Item.Definition==TEXT("ue_rsh12"));Rig->InitializeWeaponVisuals();
     AKMBodyExterior::Apply(Rig->AKMViewmodel,Parts.FindRef(AKMRedRidge::Slot));
     A762EMRail::Apply(Rig->AKMViewmodel,Parts.FindRef(A762EMRail::Slot));
@@ -65,6 +71,9 @@ void UM4GunsmithWidget::SetStandaloneItem(const FColdSteelItem& Item)
     Rig->SetGunsmithHandstop(Parts.FindRef(Item.Definition==TEXT("ue_m24")?TEXT("body"):TEXT("underbarrel")));
     Rig->SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));Rig->SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));Rig->SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));Rig->SetGunsmithStock(Parts.FindRef(TEXT("stock")));Rig->SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),G->Weapon(Item.Definition),Parts.FindRef(TEXT("grip_body")));Rig->SetGunsmithTactical(Parts.FindRef(TEXT("tactical")),Parts.FindRef(TEXT("tactical_secondary")));Rig->UpdateFoldingSights(1.f);
     Rig->SetGunsmithBipod(Parts.FindRef(TEXT("bipod")));
+    Rig->SetSuper90Speedloader((Item.Definition==Super90WeaponAssets::Definition||Item.Definition==M870WeaponAssets::Definition)
+        &&Parts.FindRef(TEXT("reload_device"))==Super90SpeedloaderAssets::Id);
+    if(Item.Definition==M24WeaponAssets::Definition)M24Attachments::SetBoltMaterial(Rig->AKMViewmodel,Parts.FindRef(TEXT("bolt")));
     PolymerMagazine::Show(Rig->LargeDrum,Item.Magazine);
     StandaloneKey=Key;StandaloneParts=Parts;PreviewBoundsCache.Empty();
     if(bSameWeapon){PoseStandalone();PreviewMotion=1.f;CaptureAccumulator=1.f;}

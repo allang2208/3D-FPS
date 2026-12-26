@@ -24,6 +24,12 @@ public:
     FString ItemId;
     /** 准星小浮窗统一读取（不再挂世界空间名牌）：形如"拾取 铁锭 ×12"。 */
     const FString& GetPromptText()const{return PromptCaption;}
+    const FString& GetDisplayName()const{return DisplayName;}
+    int64 GetDisplayCount()const{return DisplayCount;}
+    int32 GetDisplayEnhanceLevel()const{return DisplayEnhanceLevel;}
+    const FLinearColor& GetDisplayNameColor()const{return DisplayNameColor;}
+    bool IsDisplayEquipment()const{return bDisplayEquipment;}
+    bool IsCollectibleActor()const{return !bWorkbenchDisplay&&!ItemId.IsEmpty()&&!IsActorBeingDestroyed()&&!IsHidden();}
     void InitializeItem(const FColdSteelItem& Item);
     /** Cosmetic workstation copy. Never a collectible or an inventory owner. */
     bool InitializeWorkbenchDisplay(const FColdSteelItem& Item);
@@ -74,4 +80,9 @@ private:
     UPROPERTY() TObjectPtr<class UStaticMeshComponent> Mesh;
     /** 2026-09-24：世界空间名牌撤下，文本改由准星统一小浮窗呈现（ColdSteelHUDWidget::UpdateInteractHint）。 */
     FString PromptCaption;
+    FString DisplayName;
+    int64 DisplayCount=1;
+    int32 DisplayEnhanceLevel=0;
+    FLinearColor DisplayNameColor=FLinearColor::White;
+    bool bDisplayEquipment=false;
 };

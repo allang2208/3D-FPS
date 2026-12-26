@@ -12,6 +12,8 @@
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelEnhancementSystem.h"
 #include "../Weapons/GunsmithSystem.h"
+#include "../Weapons/GunsmithModificationTier.h"
+#include "../Weapons/IntegratedMuzzleRules.h"
 #include "../Weapons/MeleeWeaponStats.h"
 #include "../Weapons/ModularSwordVisual.h"
 #include "../Weapons/WeaponStatEvaluation.h"
@@ -427,145 +429,6 @@ TArray<FMetric> Metrics(const FColdSteelItem& Item,UColdSteelStatusModel* Model,
     return Result;
 }
 
-/**
- * 盾系列悬停缩略特性预览（见 Docs/UI/shield-tooltip-summary-standard-20261206.md）：
- * 只呈现核心 6 格之外的非默认特性；正向特性在上、减益代价在下且绝不截断；上限 6 行。
- */
-void BuildShieldSummaryPreview(const FColdSteelItem& Item,UColdSteelStatusModel* Model,UGunsmithSystem* G,const TArray<FMetric>& Values,TArray<FColdSteelTooltipRow>& Out)
-{
-    Out.Reset();
-    const FShieldStats Shield=ColdSteelShield::Evaluate(Item,Model);
-    const FShieldModifiers& M=Shield.Modifiers;
-    int32 InstalledSlots=0,TotalSlots=0;
-    if(G&&G->IsShield(Item.Definition))
-    {
-        const TArray<FString> Slots=G->Slots(Item.Definition);
-        TotalSlots=Slots.Num();
-        const FGunsmithParts Parts=G->Installed(Item);
-        for(const FString& Slot:Slots)
-            if(const FString* Id=Parts.Find(Slot);Id&&G->Option(Item.Definition,Slot,*Id))++InstalledSlots;
-    }
-
-    TArray<FColdSteelTooltipRow> Gains,Drawbacks;
-    auto Push=[&](const FString& Label,const FString& Value,int32 Tone,bool bInline=false)
-    {
-        FColdSteelTooltipRow Row{Label,Value,Tone,false};
-        Row.bInlineStatModifier=bInline;
-        (Tone<0?Drawbacks:Gains).Add(MoveTemp(Row));
-    };
-    auto PushSignedPct=[&](const TCHAR* Label,double Pct,bool LowerBetter)
-    {
-        if(FMath::Abs(Pct)<0.05)return;
-        const FString Text=(Pct>0.?TEXT("+"):TEXT(""))+Format(Pct,0)+TEXT("%");
-        const int32 Tone=(Pct>0.)!=LowerBetter?1:-1;
-        Push(Label,Text,Tone);
-    };
-
-    // 1. 常驻减伤
-    if(M.PhysicalDamageReduction>0.)PushSignedPct(TEXT("物理伤害减免"),M.PhysicalDamageReduction*100.,false);
-    if(M.MagicDamageReduction>0.)PushSignedPct(TEXT("魔法伤害减免"),M.MagicDamageReduction*100.,false);
-    if(M.RangedDamageReduction>0.)PushSignedPct(TEXT("远程伤害减免"),M.RangedDamageReduction*100.,false);
-
-    // 2. 签名反制与协同（主手枪械收益项合并为单行，负面项拆出绝不掩盖）
-    if(M.GuardMeleeReflectRatio>0.)Push(TEXT("防御时返还近战伤害"),Format(M.GuardMeleeReflectRatio*100.,0)+TEXT("%"),1,true);
-    {
-        TArray<FString> GunParts;
-        const double RecoilPct=(M.FirearmRecoil-1.)*100.;
-        if(RecoilPct<-0.05)GunParts.Add(TEXT("后坐")+Format(RecoilPct,0)+TEXT("%"));
-        else if(RecoilPct>0.05)PushSignedPct(TEXT("主手持枪后坐力"),RecoilPct,true);
-        const double StabPct=M.FirearmStabilityBonus*100.;
-        if(StabPct>0.05)GunParts.Add(TEXT("稳定+")+Format(StabPct,0)+TEXT("%"));
-        else if(StabPct<-0.05)PushSignedPct(TEXT("主手持枪稳定性"),StabPct,false);
-        const double ReloadPct=(M.FirearmReloadSpeed-1.)*100.;
-        if(ReloadPct>0.05)GunParts.Add(TEXT("换弹+")+Format(ReloadPct,0)+TEXT("%"));
-        else if(ReloadPct<-0.05)PushSignedPct(TEXT("主手持枪换弹速度"),ReloadPct,false);
-        if(M.bNotchedRim)GunParts.Add(TEXT("架枪"));
-        if(!GunParts.IsEmpty())
-            Push(TEXT("主手持枪协同"),FString::Join(GunParts,TEXT(" · ")),1,true);
-    }
-
-    // 2b. 流血触发（三连同参合并为单行「旋刃流血」，其余单独显示）
-    const bool bThrowBleed=M.ThrowBleedChance>0.&&M.ThrowBleedStacks>0;
-    const bool bSlamBleed=M.SlamBleedChance>0.&&M.SlamBleedStacks>0;
-    const bool bBashBleed=M.BashBleedChance>0.&&M.BashBleedStacks>0;
-    const double ThrowSec=M.ThrowBleedSeconds>0.?M.ThrowBleedSeconds:5.;
-    const double SlamSec=M.SlamBleedSeconds>0.?M.SlamBleedSeconds:5.;
-    const double BashSec=M.BashBleedSeconds>0.?M.BashBleedSeconds:5.;
-    if(bThrowBleed&&bSlamBleed&&bBashBleed&&
-       FMath::IsNearlyEqual(M.SlamBleedChance,M.BashBleedChance)&&
-       M.ThrowBleedStacks==M.SlamBleedStacks&&M.SlamBleedStacks==M.BashBleedStacks&&
-       FMath::IsNearlyEqual(ThrowSec,SlamSec)&&FMath::IsNearlyEqual(SlamSec,BashSec))
-    {
-        Push(TEXT("旋刃流血"),FString::Printf(TEXT("飞盾 %s%% · 猛击/盾击 %s%%（%d层/%ss）"),
-            *Format(M.ThrowBleedChance*100.,0),*Format(M.SlamBleedChance*100.,0),M.ThrowBleedStacks,*Format(ThrowSec,0)),1,true);
-    }
-    else
-    {
-        if(bThrowBleed)Push(TEXT("飞盾流血"),FString::Printf(TEXT("%s%% · %d层/%ss"),*Format(M.ThrowBleedChance*100.,0),M.ThrowBleedStacks,*Format(ThrowSec,0)),1,true);
-        if(bSlamBleed&&bBashBleed&&FMath::IsNearlyEqual(M.SlamBleedChance,M.BashBleedChance)&&M.SlamBleedStacks==M.BashBleedStacks&&FMath::IsNearlyEqual(SlamSec,BashSec))
-            Push(TEXT("猛击/盾击流血"),FString::Printf(TEXT("%s%% · %d层/%ss"),*Format(M.SlamBleedChance*100.,0),M.SlamBleedStacks,*Format(SlamSec,0)),1,true);
-        else
-        {
-            if(bSlamBleed)Push(TEXT("猛击流血"),FString::Printf(TEXT("%s%% · %d层/%ss"),*Format(M.SlamBleedChance*100.,0),M.SlamBleedStacks,*Format(SlamSec,0)),1,true);
-            if(bBashBleed)Push(TEXT("盾击流血"),FString::Printf(TEXT("%s%% · %d层/%ss"),*Format(M.BashBleedChance*100.,0),M.BashBleedStacks,*Format(BashSec,0)),1,true);
-        }
-    }
-
-    // 3. 持盾进阶
-    if(!FMath::IsNearlyEqual(M.GuardRangedStamina,1.))PushSignedPct(TEXT("防御远程体力消耗"),(M.GuardRangedStamina-1.)*100.,true);
-    if(!FMath::IsNearlyEqual(M.GuardMagicStamina,1.))PushSignedPct(TEXT("防御魔法体力消耗"),(M.GuardMagicStamina-1.)*100.,true);
-    if(!FMath::IsNearlyEqual(M.GuardRaiseSpeed,1.))PushSignedPct(ColdSteelWeaponText::ShieldGuardRaiseSpeed,(M.GuardRaiseSpeed-1.)*100.,false);
-    if(!FMath::IsNearlyEqual(Shield.ParryStunMultiplier,1.))PushSignedPct(ColdSteelWeaponText::ParryStunSeconds,Shield.ParryStunDeltaRatio()*100.,false);
-
-    // 4. 盾系技能与盾击
-    if(!FMath::IsNearlyEqual(M.SkillDamage,1.))PushSignedPct(TEXT("盾系武技伤害"),(M.SkillDamage-1.)*100.,false);
-    if(!FMath::IsNearlyEqual(M.NonThrowSkillDamage,1.))PushSignedPct(TEXT("非飞盾盾系武技伤害"),(M.NonThrowSkillDamage-1.)*100.,false);
-    if(!FMath::IsNearlyEqual(M.ThrowDamage,1.))PushSignedPct(TEXT("复仇飞盾伤害"),(M.ThrowDamage-1.)*100.,false);
-    if(!FMath::IsNearlyEqual(M.SlamDamage,1.))PushSignedPct(TEXT("盾牌猛击伤害"),(M.SlamDamage-1.)*100.,false);
-    if(!FMath::IsNearlyEqual(M.BashKnockback,1.))PushSignedPct(TEXT("盾击击退"),(M.BashKnockback-1.)*100.,false);
-
-    // 5. 动作体力与冷却周转
-    if(!FMath::IsNearlyEqual(M.ActionStamina,1.))PushSignedPct(TEXT("所有动作体力消耗"),(M.ActionStamina-1.)*100.,true);
-    if(!FMath::IsNearlyEqual(M.MartialCooldown,1.))PushSignedPct(TEXT("所有武技冷却时间"),(M.MartialCooldown-1.)*100.,true);
-    if(!FMath::IsNearlyEqual(M.ShieldThrowCooldown,1.))PushSignedPct(TEXT("复仇飞盾冷却时间"),(M.ShieldThrowCooldown-1.)*100.,true);
-    if(!FMath::IsNearlyEqual(M.SkillCooldown,1.))PushSignedPct(TEXT("盾系武技冷却时间"),(M.SkillCooldown-1.)*100.,true);
-
-    // 6. 词条 bonusStats 透传（兼容未来附带属性词条的魔导/神器盾）
-    for(const auto& V:Values)
-    {
-        if(!V.Key.ToString().StartsWith(TEXT("bonus:")))continue;
-        FString Val=Format(V.Value,V.Digits)+V.Unit;
-        if(!Val.StartsWith(TEXT("+"))&&!Val.StartsWith(TEXT("-")))Val=TEXT("+")+Val;
-        Push(V.Label,Val,V.Tone);
-    }
-
-    if(Gains.IsEmpty()&&Drawbacks.IsEmpty())
-    {
-        if(InstalledSlots>0)
-        {
-            Out.Add({TEXT("已装改造"),FString(),1,true});
-            const FString SlotNote=TotalSlots>0
-                ? FString::Printf(TEXT("已改 %d/%d 槽 · 点击或按 F1 查看明细"),InstalledSlots,TotalSlots)
-                : FString::Printf(TEXT("已改 %d 槽 · 点击或按 F1 查看明细"),InstalledSlots);
-            Out.Add({TEXT("改造进度"),SlotNote,0,false});
-        }
-        return;
-    }
-
-    const FString Heading=InstalledSlots>0
-        ? (TotalSlots>0?FString::Printf(TEXT("持盾特性 · 已改 %d/%d 槽"),InstalledSlots,TotalSlots):FString::Printf(TEXT("持盾特性 · 已改 %d 槽"),InstalledSlots))
-        : TEXT("持盾特性");
-    Out.Add({Heading,FString(),1,true});
-
-    constexpr int32 MaxPreviewRows=6;
-    const int32 KeptDrawbacks=FMath::Min(Drawbacks.Num(),MaxPreviewRows);
-    const int32 KeptGains=FMath::Min(Gains.Num(),MaxPreviewRows-KeptDrawbacks);
-    for(int32 I=0;I<KeptGains;++I)Out.Add(MoveTemp(Gains[I]));
-    for(int32 I=0;I<KeptDrawbacks;++I)Out.Add(MoveTemp(Drawbacks[I]));
-    const int32 Hidden=(Gains.Num()-KeptGains)+(Drawbacks.Num()-KeptDrawbacks);
-    if(Hidden>0)
-        Out.Add({TEXT("其余特性"),FString::Printf(TEXT("另 %d 项 · 点击或按 F1 查看详情"),Hidden),0,false});
-}
 }
 
 bool ResolveColdSteelTooltipSet(const FColdSteelItem& Item,UColdSteelStatusModel* Model,FColdSteelTooltipSetInfo& Out)
@@ -762,8 +625,7 @@ void CompleteColdSteelTooltipSummary(const FColdSteelItem& Item,UColdSteelStatus
     }
     else if(ColdSteelInventory::IsShield(Item))
     {
-        // 盾系列装备浮窗缩略标准（Docs/UI/shield-tooltip-summary-standard-20261206.md）：
-        // 顶部核心实值（双防 / 举盾承伤 / 弹反机动），其下按需展示上限 6 行的「持盾特性」预览。
+        // 盾系列顶部核心实值（双防 / 举盾承伤 / 弹反机动）；缩略态改造模块统一走「已装改造」双列槽卡（不再列优劣势）。
         for(const TCHAR* Key:{
             ColdSteelDetail::Fields::Defense.Id,
             ColdSteelDetail::Fields::MagicDefense.Id,
@@ -773,7 +635,6 @@ void CompleteColdSteelTooltipSummary(const FColdSteelItem& Item,UColdSteelStatus
             ColdSteelDetail::Fields::ShieldGuardMoveSpeed.Id})
             if(const auto* V=Values.FindByPredicate([&](const auto& Entry){return Entry.Key==Key;}))
                 Out.Summary.Add(FColdSteelTooltipRow::Metric(V->Key,V->Label,Format(V->Value,V->Digits)+V->Unit));
-        BuildShieldSummaryPreview(Item,Model,G,Values,Out.SummaryPreview);
     }
     else if(Out.DetailKind==EKind::Staff)
     {
@@ -933,15 +794,45 @@ void CompleteColdSteelTooltipSummary(const FColdSteelItem& Item,UColdSteelStatus
     // 避免同一个物品把装备五槽数两遍。
     if(!Out.bHasSet)Out.bHasSet=BuildSetInfo(Item,Model,Out.Set);
 
-    // Scheme B V2 头部加工徽章、展陈角标、悬停高亮条与补充机械特殊性质。
-    if(G&&G->ModifiableWeapon(Item.Definition))
+    // Scheme B V2 头部加工徽章、展陈角标、精确改造槽位计数与双列槽卡摘要。
+    if(const FGunsmithWeapon* ModWeapon = G ? G->ModifiableWeapon(Item.Definition) : nullptr)
     {
-        const TArray<FString> AllSlots=G->Slots(Item.Definition);
-        Out.ModTotalSlots=AllSlots.Num();
         const FGunsmithParts InstalledParts=G->Installed(Item);
-        for(const FString& SlotKey:AllSlots)
-            if(const FString* PartId=InstalledParts.Find(SlotKey);PartId&&G->Option(Item.Definition,SlotKey,*PartId))
-                ++Out.ModInstalledCount;
+        auto IsSlotActiveForItem = [&](const FString& SlotKey) -> bool
+        {
+            if(!ModWeapon->Allowed.Contains(SlotKey))return false;
+            if(SlotKey==TEXT("muzzle") && IntegratedMuzzleRules::LockReason(Item.Definition,InstalledParts))return false;
+            if(HK416SilentHunter::BlocksSlot(SlotKey) && HK416SilentHunter::IsInstalledParts(Item.Definition,InstalledParts))return false;
+            if(HK416HeavyHydraulic::BlocksSlot(SlotKey) && HK416HeavyHydraulic::IsInstalledParts(Item.Definition,InstalledParts))return false;
+            if(SlotKey==TacticalDeviceVariants::SecondarySlot &&
+                (QBZ191Argent::SingleTactical(Item.Definition,InstalledParts) ||
+                 A762Amethyst::SingleTactical(Item.Definition,InstalledParts) ||
+                 AKMBlackFalcon::SingleTactical(Item.Definition,InstalledParts)))
+                return false;
+            return true;
+        };
+        TArray<FString> ActiveSlots;
+        for(const FString& SlotKey:G->Slots(Item.Definition))
+            if(IsSlotActiveForItem(SlotKey))ActiveSlots.Add(SlotKey);
+        const bool bHasSecondaryTactical=ActiveSlots.Contains(TacticalDeviceVariants::SecondarySlot);
+        Out.ModTotalSlots=ActiveSlots.Num();
+        Out.ModInstalledCount=0;
+        Out.InstalledMods.Reset();
+        for(const FString& SlotKey:ActiveSlots)
+        {
+            const FString* PartId=InstalledParts.Find(SlotKey);
+            if(!PartId || G->IsFactoryDefaultOption(Item.Definition,SlotKey,*PartId))continue;
+            const FGunsmithOption* Opt=G->Option(Item.Definition,SlotKey,*PartId);
+            if(!Opt)continue;
+            ++Out.ModInstalledCount;
+            FString SlotLabel=G->CategoryLabel(Item.Definition,SlotKey);
+            if(SlotKey==TacticalDeviceVariants::PrimarySlot && !bHasSecondaryTactical)
+                SlotLabel=TEXT("战术挂件");
+            const EGunsmithModificationTier Tier=ColdSteelModification::Tier(Item.Definition,SlotKey,*PartId);
+            Out.InstalledMods.Add({MoveTemp(SlotLabel),Opt->Name,uint8(Tier)});
+        }
+        // 稀有度降序展示（传说红 → 特殊金 → 通用银），同阶保持槽位自然顺序。
+        Out.InstalledMods.StableSort([](const FColdSteelTooltipModItem& A,const FColdSteelTooltipModItem& B){return A.Tier>B.Tier;});
         if(Out.DetailKind==EKind::Staff)
         {
             const FString SpecKey=ColdSteelStaffUI::Specialty(InstalledParts);
@@ -1009,44 +900,7 @@ void CompleteColdSteelTooltipSummary(const FColdSteelItem& Item,UColdSteelStatus
         Out.HeaderTags.Add(TEXT("主 / 副手"));
         Out.HeaderTags.Add(TEXT("专注典籍"));
     }
-    // 非盾牌的可改造武器生成紧凑绿改造亮点条（盾牌已有专属 6 行 SummaryPreview）
-    if(Out.DetailKind!=EKind::Shield && Out.ModInstalledCount>0)
-    {
-        for(const auto& Card:Out.Cards)
-        {
-            if(Card.Role!=FColdSteelTooltipCard::ERole::Modification)continue;
-            TArray<FString> Gains,Costs;
-            bool bInTotal=false;
-            const TCHAR* NBSP=TEXT("\u00A0");
-            for(const auto& R:Card.Rows)
-            {
-                if(R.bSection){bInTotal=(R.FieldId==TEXT("section:mod_total"));continue;}
-                if(!bInTotal||R.Value.IsEmpty())continue;
-                const FString CleanVal=R.Value.Replace(TEXT(" "),NBSP);
-                const FString Piece=R.Label.IsEmpty()?CleanVal:(R.Label+FString(NBSP)+CleanVal);
-                if(R.Tone<0)Costs.Add(Piece);else Gains.Add(Piece);
-            }
-            TArray<FString> PickedGains,PickedCosts;
-            for(int32 I=0;I<FMath::Min(3,Gains.Num());++I)PickedGains.Add(Gains[I]);
-            for(int32 I=0;I<FMath::Min(2,Costs.Num());++I)PickedCosts.Add(Costs[I]);
-            if(!PickedGains.IsEmpty()||!PickedCosts.IsEmpty())
-            {
-                FColdSteelTooltipHighlight H;
-                H.Title=Out.DetailKind==EKind::Staff&&!Out.StaffSpecialtyLabel.IsEmpty()
-                    ?(TEXT("杖件构筑 · ")+Out.StaffSpecialtyLabel)
-                    :TEXT("改造亮点");
-                H.Badge=Out.DetailKind==EKind::Staff&&Out.bCrownInstalled
-                    ?(Out.bCrownActive?TEXT("杖冠已激活"):TEXT("杖冠未激活"))
-                    :FString::Printf(TEXT("已改 %d/%d 槽"),Out.ModInstalledCount,Out.ModTotalSlots);
-                H.Body=FString::Join(PickedGains,TEXT(" · "));
-                if(!PickedCosts.IsEmpty())
-                    H.SecondaryBody=TEXT("代价：")+FString::Join(PickedCosts,TEXT(" · "));
-                H.Style=1;
-                Out.HoverHighlights.Add(MoveTemp(H));
-            }
-            break;
-        }
-    }
+    // 缩略浮窗改造区已统一为方案 B 双列槽卡（见 AddModificationSummaryCard），不再生成旧版优劣势「改造亮点 / 代价」摘要条。
     // 品类专属悬停亮点：弓箭无声/被动、法杖晶辉照明、魔法书专注警示
     if(Out.DetailKind==EKind::Bow && !Out.Traits.IsEmpty())
     {

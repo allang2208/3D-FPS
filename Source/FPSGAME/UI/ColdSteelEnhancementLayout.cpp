@@ -2,6 +2,7 @@
 #include "ColdSteelScrollBar.h"
 #include "ColdSteelTextToolTip.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelWorkbenchTheme.h"
 #include "ColdSteelEnhancementLayoutMetrics.h"
 #include "GunsmithUIStyle.h"
 #include "M4GunsmithWidget.h"
@@ -29,20 +30,45 @@
 TSharedRef<SWidget> UColdSteelEnhancementWidget::Label(const FString& Text,int32 Size,FLinearColor Color,bool Numeric)const
 {
     return SNew(STextBlock).Text(FText::FromString(Text))
-        .Font(Numeric?GunsmithUI::NumberFont(Size):GunsmithUI::TextFont(Size,Size>=16))
+        .Font(ColdSteelWorkbenchTheme::WorkbenchFont(float(Size),1.f,Numeric,Size>=15))
         .ColorAndOpacity(Color).AutoWrapText(false).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
         .ToolTip(ColdSteelToolTip::Make(FText::FromString(Text))).Justification(Numeric?ETextJustify::Right:ETextJustify::Left);
 }
 
 TSharedRef<SButton> UColdSteelEnhancementWidget::Button(const FString& Text,TFunction<void()> Action,bool Primary,bool Selected,bool Enabled)
 {
-    return SNew(SButton).ButtonStyle(Primary?&PrimaryStyle:Selected?&SelectedStyle:&Normal)
+    return SNew(SButton).ButtonStyle(Primary?&PrimaryStyle:Selected?&SelectedStyle:&Normal).IsFocusable(false)
         .ContentPadding(FMargin(12,0)).HAlign(HAlign_Fill).VAlign(VAlign_Center).IsEnabled(Enabled)
         .OnClicked_Lambda([Action](){Action();return FReply::Handled();})
         [SNew(SBox).MinDesiredHeight(ColdSteelUI::ActionHeight).VAlign(VAlign_Center)
-            [SNew(STextBlock).Text(FText::FromString(Text)).Font(GunsmithUI::TextFont(14,true))
+            [SNew(STextBlock).Text(FText::FromString(Text)).Font(ColdSteelWorkbenchTheme::WorkbenchFont(13.5f,1.f,false,true))
                 .ColorAndOpacity(Primary?ColdSteelUI::Gray(22):ColdSteelUI::TextPrimary).AutoWrapText(false)
                 .OverflowPolicy(ETextOverflowPolicy::Ellipsis).Justification(ETextJustify::Center)]];
+}
+
+namespace
+{
+bool ParseEnhancementMetric(const FString& Raw, float& OutVal)
+{
+    FString Core = Raw.TrimStartAndEnd();
+    if (Core.IsEmpty()) return false;
+    // Strip leading '+' if present
+    if (Core.StartsWith(TEXT("+"))) Core.RightChopInline(1);
+    // Extract leading numeric token (digits, optional leading '-', at most one '.')
+    int32 End = 0;
+    bool bHasDot = false, bHasDigit = false;
+    for (; End < Core.Len(); ++End)
+    {
+        const TCHAR Ch = Core[End];
+        if (End == 0 && Ch == TEXT('-')) continue;
+        if (Ch >= TEXT('0') && Ch <= TEXT('9')) { bHasDigit = true; continue; }
+        if (Ch == TEXT('.') && !bHasDot) { bHasDot = true; continue; }
+        break;
+    }
+    if (!bHasDigit) return false;
+    Core = Core.Left(End);
+    return LexTryParseString(OutVal, *Core) && FMath::IsFinite(OutVal);
+}
 }
 
 TSharedRef<SWidget> UColdSteelEnhancementWidget::TableRow(const FString& Name,const FString& Before,const FString& After,const FString& Delta,int32 Benefit)const
@@ -52,46 +78,64 @@ TSharedRef<SWidget> UColdSteelEnhancementWidget::TableRow(const FString& Name,co
     const FString Values[]={Name,Before,After,Delta};
     const float Widths[]={1.55f,.94f,.94f,.83f};
     for(int32 N=0;N<4;++N)
-        Cells->AddSlot().FillWidth(Widths[N]).Padding(4,7).VAlign(VAlign_Center)
+        Cells->AddSlot().FillWidth(Widths[N]).Padding(4,6).VAlign(VAlign_Center)
             [Label(Values[N],14,N>=2?Tone:ColdSteelUI::TextSecondary,N>0)];
+
+    float ValBefore = 0.f, ValAfter = 0.f;
+    const bool bHasBar = Benefit != 0 && ParseEnhancementMetric(Before, ValBefore) && ParseEnhancementMetric(After, ValAfter)
+        && ValBefore > 0.f && ValAfter > 0.f && !FMath::IsNearlyEqual(ValBefore, ValAfter, 0.001f);
+    if (bHasBar)
+    {
+        const float MaxRef = FMath::Max(ValBefore, ValAfter) * 1.15f;
+        const float Base01 = FMath::Clamp(FMath::Min(ValBefore, ValAfter) / MaxRef, 0.08f, 0.90f);
+        const float Top01 = FMath::Clamp(FMath::Max(ValBefore, ValAfter) / MaxRef, Base01 + 0.04f, 1.0f);
+        const FLinearColor BarTone = Benefit > 0 ? ColdSteelUI::ItemTooltipPositive : ColdSteelWorkbenchTheme::AccentDanger;
+        auto Stack = SNew(SVerticalBox)
+            + SVerticalBox::Slot().AutoHeight()[Cells]
+            + SVerticalBox::Slot().AutoHeight().Padding(6, 0, 6, 5)
+                [SNew(SBox).HeightOverride(4.f)
+                    [SNew(SColdSteelWorkbenchStatBar)
+                        .Base01(Base01).Floor01(Top01).Ceiling01(Top01).PixelScale(1.f)
+                        .FloorColor(BarTone).CeilingColor(BarTone)]];
+        return SNew(SBorder).BorderImage(&RowBrush).Padding(0).ToolTip(ColdSteelToolTip::Make(FText::FromString(Name)))[Stack];
+    }
     return SNew(SBorder).BorderImage(&RowBrush).Padding(0).ToolTip(ColdSteelToolTip::Make(FText::FromString(Name)))[Cells];
 }
 
 TSharedRef<SWidget> UColdSteelEnhancementWidget::GlassPanel(TSharedRef<SWidget> Content)
 {
     return SNew(SOverlay)
-        +SOverlay::Slot()[SNew(SBackgroundBlur).BlurStrength(5.f).BlurRadius(13).Padding(0)
-            .CornerRadius(FVector4(10,10,10,10)).LowQualityFallbackBrush(&GlassFallback)
-            [SNew(SBorder).BorderImage(&PanelBrush).Padding(14)[Content]]]
-        +SOverlay::Slot().VAlign(VAlign_Top).Padding(12,0)
-            [SNew(SBox).HeightOverride(1)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush"))
-                .ColorAndOpacity(ColdSteelUI::Gray(255,42)).Visibility(EVisibility::HitTestInvisible)]];
+        +SOverlay::Slot()[SNew(SBorder).BorderImage(&PanelBrush).Padding(14)[Content]]
+        +SOverlay::Slot()[SNew(SColdSteelWorkbenchChrome)
+            .AccentColor(ColdSteelWorkbenchTheme::AccentArcane)
+            .CornerRadiusPx(12.f).PixelScale(1.f)];
 }
 
 TSharedRef<SWidget> UColdSteelEnhancementWidget::RebuildWidget()
 {
     SetIsFocusable(true);LayoutMode=-1;bClosing=false;
-    PanelBrush=ColdSteelUI::RoundedBrush(ColdSteelUI::GlassTint,ColdSteelUI::PanelRadius);
+    PanelBrush=ColdSteelWorkbenchTheme::ShellBrush(1.f);
     GlassFallback=ColdSteelUI::RoundedBrush(ColdSteelUI::GlassFallback,ColdSteelUI::PanelRadius);
-    RowBrush=ColdSteelUI::RoundedBrush(ColdSteelUI::AttributeRow,4,ColdSteelUI::Border,.5f);
-    TrackDone=ColdSteelUI::RoundedBrush(ColdSteelUI::Enhanced,2,FLinearColor::Transparent,0);
-    TrackNext=ColdSteelUI::RoundedBrush(ColdSteelUI::Accent,2,FLinearColor::Transparent,0);
+    RowBrush=ColdSteelWorkbenchTheme::InsetBrush(1.f,ColdSteelWorkbenchTheme::CardBorder);
+    TrackDone=ColdSteelUI::RoundedBrush(ColdSteelUI::CornerEnhanced,2,FLinearColor::Transparent,0);
+    TrackNext=ColdSteelUI::RoundedBrush(ColdSteelWorkbenchTheme::AccentArcane,2,FLinearColor::Transparent,0);
     TrackIdle=ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(64),2,FLinearColor::Transparent,0);
-    FlashBrush=ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(255,30),ColdSteelUI::PanelRadius,ColdSteelUI::Accent,1.5f);
-    Normal=ColdSteelUI::ButtonStyle();
+    FlashBrush=ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(255,30),ColdSteelUI::PanelRadius,ColdSteelWorkbenchTheme::AccentArcane,1.5f);
+    Normal=ColdSteelWorkbenchTheme::MakeButtonStyle(1.f,ColdSteelWorkbenchTheme::EButtonKind::Secondary,ColdSteelWorkbenchTheme::AccentArcane);
     Normal.SetNormalPadding(FMargin(0));Normal.SetPressedPadding(FMargin(0));
-    SelectedStyle=Normal;SelectedStyle.SetNormal(ColdSteelUI::RoundedBrush(ColdSteelUI::ButtonHover,ColdSteelUI::ButtonRadius,ColdSteelUI::Accent));
-    PrimaryStyle=Normal;PrimaryStyle.SetNormal(ColdSteelUI::RoundedBrush(ColdSteelUI::Accent,ColdSteelUI::ButtonRadius));
-    PrimaryStyle.SetHovered(ColdSteelUI::RoundedBrush(ColdSteelUI::TextPrimary,ColdSteelUI::ButtonRadius));
-    PrimaryStyle.SetPressed(ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(174),ColdSteelUI::ButtonRadius));
-    PrimaryStyle.SetDisabled(ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(85),ColdSteelUI::ButtonRadius));
+    SelectedStyle=ColdSteelWorkbenchTheme::MakeButtonStyle(1.f,ColdSteelWorkbenchTheme::EButtonKind::ChipSelected,ColdSteelWorkbenchTheme::AccentArcane);
+    SelectedStyle.SetNormalPadding(FMargin(0));SelectedStyle.SetPressedPadding(FMargin(0));
+    PrimaryStyle=ColdSteelWorkbenchTheme::MakeButtonStyle(1.f,ColdSteelWorkbenchTheme::EButtonKind::PrimaryAccent,ColdSteelWorkbenchTheme::AccentArcane);
+    PrimaryStyle.SetNormalPadding(FMargin(0));PrimaryStyle.SetPressedPadding(FMargin(0));
     EquipmentSearchStyle=FCoreStyle::Get().GetWidgetStyle<FSearchBoxStyle>("SearchBox");
-    EquipmentSearchStyle.TextBoxStyle.SetFont(GunsmithUI::TextFont(14));
+    EquipmentSearchStyle.TextBoxStyle.SetFont(ColdSteelWorkbenchTheme::WorkbenchFont(14.f,1.f));
     EquipmentSearchStyle.TextBoxStyle.SetForegroundColor(ColdSteelUI::TextPrimary);
     EquipmentSearchStyle.TextBoxStyle.SetBackgroundImageNormal(ColdSteelUI::RoundedBrush(ColdSteelUI::Content,6,ColdSteelUI::Border));
     EquipmentSearchStyle.TextBoxStyle.SetBackgroundImageHovered(ColdSteelUI::RoundedBrush(ColdSteelUI::ButtonHover,6,ColdSteelUI::Border));
     EquipmentSearchStyle.TextBoxStyle.SetBackgroundImageFocused(ColdSteelUI::RoundedBrush(ColdSteelUI::Content,6,ColdSteelUI::Accent));
-    EquipmentSearchStyle.SetActiveFont(GunsmithUI::TextFont(14));
+    EquipmentSearchStyle.SetActiveFont(ColdSteelWorkbenchTheme::WorkbenchFont(14.f,1.f));
+    EquipmentSearchStyle.SetGlassImage(ColdSteelWorkbenchTheme::SearchGlassBrush(1.f,14.f));
+    EquipmentSearchStyle.SetClearImage(ColdSteelWorkbenchTheme::ClearCrossBrush(1.f,12.f));
     Background.SetResourceObject(BackgroundTexture);Background.ImageSize=FVector2D(1672,941);
     Background.DrawAs=BackgroundTexture?ESlateBrushDrawType::Image:ESlateBrushDrawType::NoDrawType;
     if(!bWorldMode)LoadArcaneBackground();
@@ -112,21 +156,22 @@ TSharedRef<SWidget> UColdSteelEnhancementWidget::RebuildWidget()
                 +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6,0,0,0)[SAssignNew(Text,STextBlock)
                     .Font(GunsmithUI::NumberFont(12)).ColorAndOpacity(ColdSteelUI::TextSecondary)]];
     };
+    auto ResourceRow=SNew(SHorizontalBox)
+        +SHorizontalBox::Slot().AutoWidth().Padding(0,0,6,0)[ResourceChip(TEXT("souls"),TEXT("魂"),SoulChip)]
+        +SHorizontalBox::Slot().AutoWidth().Padding(0,0,6,0)[ResourceChip(TEXT("enhancement_stone"),TEXT("石"),StoneChip)]
+        +SHorizontalBox::Slot().AutoWidth()[ResourceChip(TEXT("magic_dust"),TEXT("尘"),DustChip)];
     auto Header=SNew(SHorizontalBox)
         +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center).Padding(0,0,12,0)
             [SNew(SVerticalBox)
                 +SVerticalBox::Slot().AutoHeight()[Label(TEXT("秘法工坊"),20,ColdSteelUI::TextPrimary)]
                 +SVerticalBox::Slot().AutoHeight().Padding(0,4,0,0)[Label(TEXT("灵魂淬炼 · 符文铭刻"),12,ColdSteelUI::TextSecondary)]]
-        +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0,0,14,0)[SNew(SHorizontalBox)
-            +SHorizontalBox::Slot().AutoWidth().Padding(0,0,6,0)[ResourceChip(TEXT("souls"),TEXT("魂"),SoulChip)]
-            +SHorizontalBox::Slot().AutoWidth().Padding(0,0,6,0)[ResourceChip(TEXT("enhancement_stone"),TEXT("石"),StoneChip)]
-            +SHorizontalBox::Slot().AutoWidth()[ResourceChip(TEXT("magic_dust"),TEXT("尘"),DustChip)]]
+        +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0,0,14,0)[bWorldMode?SNullWidget::NullWidget:ResourceRow]
         +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-            [SNew(SBox).WidthOverride(bWorldMode?112:128)[Button(bWorldMode?TEXT("Esc  返回"):TEXT("Esc / K  返回"),[this](){CastChecked<AFPSGAMEPlayerController>(GetOwningPlayer())->CloseEnhancement();})]];
+            [SNew(SBox).WidthOverride(bWorldMode?108:124)[Button(bWorldMode?TEXT("Esc 返回"):TEXT("Esc / K 返回"),[this](){CastChecked<AFPSGAMEPlayerController>(GetOwningPlayer())->CloseEnhancement();})]];
 
     RailContent=GlassPanel(SNew(SVerticalBox)
         +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,6)[SNew(SHorizontalBox)
-            +SHorizontalBox::Slot().FillWidth(1)[Label(TEXT("选择装备"),16,ColdSteelUI::TextPrimary)]
+            +SHorizontalBox::Slot().FillWidth(1)[Label(TEXT("选择装备"),15,ColdSteelUI::TextPrimary)]
             +SHorizontalBox::Slot().AutoWidth()[SAssignNew(DirectoryCount,STextBlock).Font(GunsmithUI::NumberFont(12)).ColorAndOpacity(ColdSteelUI::TextTertiary)]]
         +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,10)[Label(TEXT("装备与背包"),12,ColdSteelUI::TextTertiary)]
         +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,12)[SNew(SBox).HeightOverride(32)
@@ -140,22 +185,28 @@ TSharedRef<SWidget> UColdSteelEnhancementWidget::RebuildWidget()
     if(!WorkbenchPreview)WorkbenchPreview=CreateWidget<UM4GunsmithWidget>(GetOwningPlayer());
     ResetViewControl=Button(TEXT("水平复位"),[this](){WorkbenchPreview->SetSidePreview(true);});
     AimViewControl=Button(TEXT("瞄准预览"),[this](){WorkbenchPreview->SetAimPreview(true);});
+    LevelTrackHost=SNew(SBox).Padding(FMargin(0,10,0,0)).Visibility(EVisibility::Collapsed)[SAssignNew(LevelTrack,SHorizontalBox)];
+    ToolMaterialHost=SNew(SBox).Padding(FMargin(0,6,0,0)).Visibility(EVisibility::Collapsed)
+        [SAssignNew(ToolMaterialTrack,STextBlock).Font(ColdSteelWorkbenchTheme::WorkbenchFont(12.f,1.f,false,true))
+            .ColorAndOpacity(ColdSteelUI::TextSecondary).OverflowPolicy(ETextOverflowPolicy::Ellipsis)];
+    AffixRowHost=SNew(SBox).Padding(FMargin(0,10,0,0)).Visibility(EVisibility::Collapsed)[SAssignNew(AffixRow,SHorizontalBox)];
     auto StageHeader=SNew(SVerticalBox)
         +SVerticalBox::Slot().AutoHeight()[SAssignNew(OperationBadge,STextBlock)
-            .Font(GunsmithUI::TextFont(12,true)).ColorAndOpacity(ColdSteelUI::Enhanced)]
+            .Font(ColdSteelWorkbenchTheme::WorkbenchFont(12.f,1.f,false,true)).ColorAndOpacity(ColdSteelUI::CornerEnhanced)]
         +SVerticalBox::Slot().AutoHeight().Padding(0,8,0,0)[SNew(SHorizontalBox)
             +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center).Padding(0,0,12,0)[SNew(SVerticalBox)
                 +SVerticalBox::Slot().AutoHeight()[SAssignNew(ItemTitle,STextBlock).Font(GunsmithUI::TextFont(20,true))
                     .ColorAndOpacity(ColdSteelUI::TextPrimary).OverflowPolicy(ETextOverflowPolicy::Ellipsis)]
                 +SVerticalBox::Slot().AutoHeight().Padding(0,5,0,0)[SAssignNew(ItemLevel,STextBlock).Font(GunsmithUI::TextFont(12))
-                    .ColorAndOpacity(ColdSteelUI::TextSecondary).OverflowPolicy(ETextOverflowPolicy::Ellipsis)]]
+                    .ColorAndOpacity(ColdSteelUI::TextSecondary).AutoWrapText(true)]]
             +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SVerticalBox)
                 +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[SAssignNew(LevelBadge,STextBlock).Font(GunsmithUI::NumberFont(24,true))
-                    .ColorAndOpacity(ColdSteelUI::Enhanced)]
+                    .ColorAndOpacity(ColdSteelUI::CornerEnhanced)]
                 +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[SAssignNew(LevelMax,STextBlock)
                     .Font(GunsmithUI::TextFont(12)).ColorAndOpacity(ColdSteelUI::TextTertiary)]]]
-        +SVerticalBox::Slot().AutoHeight().Padding(0,10,0,0)[SAssignNew(LevelTrack,SHorizontalBox)]
-        +SVerticalBox::Slot().AutoHeight().Padding(0,10,0,0)[SAssignNew(AffixRow,SHorizontalBox)];
+        +SVerticalBox::Slot().AutoHeight()[LevelTrackHost.ToSharedRef()]
+        +SVerticalBox::Slot().AutoHeight()[ToolMaterialHost.ToSharedRef()]
+        +SVerticalBox::Slot().AutoHeight()[AffixRowHost.ToSharedRef()];
     auto Stage=SNew(SOverlay)
         +SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(&Background)]]
         +SOverlay::Slot()[SNew(SSimpleGradient).StartColor(ColdSteelUI::Gray(8,126)).EndColor(FLinearColor::Transparent).Orientation(Orient_Vertical)]
@@ -172,7 +223,7 @@ TSharedRef<SWidget> UColdSteelEnhancementWidget::RebuildWidget()
         +SOverlay::Slot().VAlign(VAlign_Top).Padding(18)[StageHeader]
         +SOverlay::Slot().VAlign(VAlign_Bottom).Padding(14)[SNew(SVerticalBox)
             +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)[SAssignNew(OutcomeText,STextBlock)
-                .Font(GunsmithUI::TextFont(14,true)).ColorAndOpacity(ColdSteelUI::TextPrimary).OverflowPolicy(ETextOverflowPolicy::Ellipsis)]
+                .Font(ColdSteelWorkbenchTheme::WorkbenchFont(14.f,1.f,false,true)).ColorAndOpacity(ColdSteelUI::TextPrimary).OverflowPolicy(ETextOverflowPolicy::Ellipsis)]
             +SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
                 +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center).Padding(0,0,8,0)
                     [Label(TEXT("拖动旋转 · 滚轮缩放"),12,ColdSteelUI::TextSecondary)]
@@ -201,7 +252,7 @@ TSharedRef<SWidget> UColdSteelEnhancementWidget::RebuildWidget()
     auto MaterialsBody=SNew(SVerticalBox)
         +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,6)[SNew(STextBlock)
             .Text_Lambda([this](){return FText::FromString(bEnchant?TEXT("选择卷轴"):TEXT("所需材料"));})
-            .Font(GunsmithUI::TextFont(16,true)).ColorAndOpacity(ColdSteelUI::TextPrimary)]
+            .Font(ColdSteelWorkbenchTheme::WorkbenchFont(15.f,1.f,false,true)).ColorAndOpacity(ColdSteelUI::TextPrimary)]
         +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)[SNew(STextBlock)
             .Text(FText::FromString(TEXT("仅显示背包持有的卷轴 · 横向滚动选择")))
             .Font(GunsmithUI::TextFont(12)).ColorAndOpacity(ColdSteelUI::TextTertiary).AutoWrapText(false)
@@ -216,7 +267,7 @@ TSharedRef<SWidget> UColdSteelEnhancementWidget::RebuildWidget()
                 .WheelScrollMultiplier(2.f).AnimateWheelScrolling(false)
                 +SScrollBox::Slot()[SAssignNew(Options,SHorizontalBox)],FVector2D(6,6),FMargin(0,4,0,0),true)]]
         +SVerticalBox::Slot().AutoHeight().Padding(0,10,0,6)[SNew(STextBlock)
-            .Text(FText::FromString(TEXT("本次消耗"))).Font(GunsmithUI::TextFont(14,true))
+            .Text(FText::FromString(TEXT("本次消耗"))).Font(ColdSteelWorkbenchTheme::WorkbenchFont(14.f,1.f,false,true))
             .ColorAndOpacity(ColdSteelUI::TextPrimary).AutoWrapText(false)
             .Visibility_Lambda([this](){return bEnchant?EVisibility::Visible:EVisibility::Collapsed;})]
         +SVerticalBox::Slot().AutoHeight()[SAssignNew(Costs,SVerticalBox)];
@@ -233,15 +284,15 @@ TSharedRef<SWidget> UColdSteelEnhancementWidget::RebuildWidget()
     for(int32 N=0;N<4;++N)
         TableHeader->AddSlot().FillWidth(Widths[N]).Padding(4,5)
             [SNew(STextBlock).Text_Lambda([this,N](){return FText::FromString(N==0?TEXT("项目"):N==1?(bCompareBase?TEXT("基础"):TEXT("当前")):N==2?(bEnchant?TEXT("附魔后"):TEXT("强化后")):TEXT("变化"));})
-                .Font(GunsmithUI::TextFont(12,true)).ColorAndOpacity(ColdSteelUI::TextSecondary).Justification(N?ETextJustify::Right:ETextJustify::Left)];
+                .Font(ColdSteelWorkbenchTheme::WorkbenchFont(12.f,1.f,false,true)).ColorAndOpacity(ColdSteelUI::TextSecondary).Justification(N?ETextJustify::Right:ETextJustify::Left)];
     InspectorContent=GlassPanel(SNew(SVerticalBox)
         +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
             [SNew(STextBlock).Text_Lambda([this](){return FText::FromString(bEnchant?TEXT("附魔项目"):TEXT("强化项目"));})
-                .Font(GunsmithUI::TextFont(16,true)).ColorAndOpacity(ColdSteelUI::TextPrimary)]
+                .Font(ColdSteelWorkbenchTheme::WorkbenchFont(15.f,1.f,false,true)).ColorAndOpacity(ColdSteelUI::TextPrimary)]
         +SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride_Lambda([this](){return bEnchant?144.f:76.f;})
             [ColdSteelUI::ApplyGoldScroll(SNew(SScrollBox).ConsumeMouseWheel(EConsumeMouseWheel::WhenScrollingPossible)
                 +SScrollBox::Slot()[SAssignNew(ProjectSummary,SVerticalBox)],FVector2D(6,6),FMargin(4,0,0,0),true)]]
-        +SVerticalBox::Slot().AutoHeight().Padding(0,12,0,8)[SNew(STextBlock).Text_Lambda([this](){return FText::FromString(bEnchant?TEXT("附魔后数值"):TEXT("强化后数值"));}).Font(GunsmithUI::TextFont(16,true)).ColorAndOpacity(ColdSteelUI::TextPrimary)]
+        +SVerticalBox::Slot().AutoHeight().Padding(0,12,0,8)[SNew(STextBlock).Text_Lambda([this](){return FText::FromString(bEnchant?TEXT("附魔后数值"):TEXT("强化后数值"));}).Font(ColdSteelWorkbenchTheme::WorkbenchFont(15.f,1.f,false,true)).ColorAndOpacity(ColdSteelUI::TextPrimary)]
         +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)[SNew(SHorizontalBox)
             +SHorizontalBox::Slot().FillWidth(1).Padding(0,0,2,0)[CurrentCompare.ToSharedRef()]
             +SHorizontalBox::Slot().FillWidth(1).Padding(2,0,0,0)[BaseCompare.ToSharedRef()]]
@@ -253,7 +304,11 @@ TSharedRef<SWidget> UColdSteelEnhancementWidget::RebuildWidget()
 
     ConfirmControl=Button(TEXT("确认强化"),[this](){Confirm();},true);
     ConfirmControl->SetContent(SNew(SBox).MinDesiredHeight(ColdSteelUI::ActionHeight).VAlign(VAlign_Center)
-        [SAssignNew(ConfirmText,STextBlock).Font(GunsmithUI::TextFont(14,true)).ColorAndOpacity(ColdSteelUI::Gray(22)).Justification(ETextJustify::Center)]);
+        [SAssignNew(ConfirmText,STextBlock).Font(ColdSteelWorkbenchTheme::WorkbenchFont(13.5f,1.f,false,true))
+            .ColorAndOpacity_Lambda([this](){return (ConfirmControl&&ConfirmControl->IsEnabled())
+                ?FSlateColor(FLinearColor::FromSRGBColor(FColor(14,18,26,255)))
+                :FSlateColor(FLinearColor::FromSRGBColor(FColor(138,150,170,225)));})
+            .Justification(ETextJustify::Center)]);
     if(bWorldMode)
     {
         // Real tabletop remains visible. One outer blur owns the entire panel;
@@ -269,9 +324,9 @@ TSharedRef<SWidget> UColdSteelEnhancementWidget::RebuildWidget()
         auto WorldDetails=Section(SNew(SVerticalBox)
             +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)[SNew(STextBlock)
                 .Text_Lambda([this](){return FText::FromString(bEnchant?TEXT("附魔项目"):TEXT("强化项目"));})
-                .Font(GunsmithUI::TextFont(16,true)).ColorAndOpacity(ColdSteelUI::TextPrimary)]
+                .Font(ColdSteelWorkbenchTheme::WorkbenchFont(15.f,1.f,false,true)).ColorAndOpacity(ColdSteelUI::TextPrimary)]
             +SVerticalBox::Slot().AutoHeight()[ProjectSummary.ToSharedRef()]
-            +SVerticalBox::Slot().AutoHeight().Padding(0,12,0,8)[SNew(STextBlock).Text_Lambda([this](){return FText::FromString(bEnchant?TEXT("附魔后数值"):TEXT("强化后数值"));}).Font(GunsmithUI::TextFont(16,true)).ColorAndOpacity(ColdSteelUI::TextPrimary)]
+            +SVerticalBox::Slot().AutoHeight().Padding(0,12,0,8)[SNew(STextBlock).Text_Lambda([this](){return FText::FromString(bEnchant?TEXT("附魔后数值"):TEXT("强化后数值"));}).Font(ColdSteelWorkbenchTheme::WorkbenchFont(15.f,1.f,false,true)).ColorAndOpacity(ColdSteelUI::TextPrimary)]
             +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)[SNew(SHorizontalBox)
                 +SHorizontalBox::Slot().FillWidth(1).Padding(0,0,2,0)[CurrentCompare.ToSharedRef()]
                 +SHorizontalBox::Slot().FillWidth(1).Padding(2,0,0,0)[BaseCompare.ToSharedRef()]]
@@ -284,24 +339,25 @@ TSharedRef<SWidget> UColdSteelEnhancementWidget::RebuildWidget()
         InspectorContent.Reset();RailContent.Reset();
         auto EscrowCard=Section(SNew(SVerticalBox)
             +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
-                [Label(TEXT("工作台暂存"),16,ColdSteelUI::TextPrimary)]
+                [Label(TEXT("工作台暂存"),15,ColdSteelUI::TextPrimary)]
             +SVerticalBox::Slot().AutoHeight()[StageHeader]
-            +SVerticalBox::Slot().AutoHeight().Padding(0,8,0,0)[SNew(STextBlock)
-                .Text_Lambda([this](){return FText::FromString(ItemId.IsEmpty()
-                    ?TEXT("从背包或装备栏放入武器，开始强化或附魔。")
-                    :TEXT("靠近台上装备即可选中；右键取回，或按住拖回背包。"));})
-                .Font(GunsmithUI::TextFont(12)).ColorAndOpacity(ColdSteelUI::TextSecondary).AutoWrapText(true)]);
+            +SVerticalBox::Slot().AutoHeight()[SNew(SBox).Padding(FMargin(0,8,0,0))
+                .Visibility_Lambda([this](){return ItemId.IsEmpty()?EVisibility::Collapsed:EVisibility::Visible;})
+                [SNew(STextBlock)
+                    .Text(FText::FromString(TEXT("靠近或悬停台上装备即可选中；右键取回，或按住拖回背包。")))
+                    .Font(GunsmithUI::TextFont(12)).ColorAndOpacity(ColdSteelUI::TextTertiary).AutoWrapText(true)]]);
         auto RetrieveControl=Button(TEXT("取回背包"),[this](){SelectItem(TEXT(""));});
         RetrieveControl->SetEnabled(TAttribute<bool>::CreateLambda([this](){return !ItemId.IsEmpty();}));
-        ColdSteelToolTip::Set(*RetrieveControl, FText::FromString(TEXT("将暂存武器取回背包；空间不足时仍保留在工作台。")));
+        ColdSteelToolTip::Set(*RetrieveControl, FText::FromString(TEXT("将暂存装备取回背包；空间不足时仍保留在工作台。")));
         auto WorldBody=SNew(SVerticalBox)
             +SVerticalBox::Slot().AutoHeight()[EscrowCard]
             +SVerticalBox::Slot().AutoHeight().Padding(0,12,0,0)[WorldMaterials]
             +SVerticalBox::Slot().AutoHeight().Padding(0,12,0,0)[WorldDetails];
         auto Controls=SNew(SVerticalBox)
-            +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,12)[SNew(SHorizontalBox)
+            +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)[SNew(SHorizontalBox)
                 +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[Label(TEXT("秘法工作台"),20,ColdSteelUI::TextPrimary)]
                 +SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Esc 返回"),[this](){CastChecked<AFPSGAMEPlayerController>(GetOwningPlayer())->CloseEnhancement();})]]
+            +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,10)[ResourceRow]
             +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,12)[OptionHeader]
             +SVerticalBox::Slot().FillHeight(1)[ColdSteelUI::ApplyGoldScroll(SAssignNew(BodyScroll,SScrollBox)
                 .AllowOverscroll(EAllowOverscroll::No).ConsumeMouseWheel(EConsumeMouseWheel::WhenScrollingPossible)
@@ -353,9 +409,7 @@ TSharedRef<SWidget> UColdSteelEnhancementWidget::RebuildWidget()
             [Button(TEXT("取消"),[this](){CastChecked<AFPSGAMEPlayerController>(GetOwningPlayer())->CloseEnhancement();})]]
         +SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(152)[ConfirmControl.ToSharedRef()]];
     auto Content=SNew(SVerticalBox)
-        +SVerticalBox::Slot().AutoHeight().Padding(22,18,22,16)[ColdSteelUI::ApplyGoldScroll(SNew(SScrollBox).Orientation(Orient_Horizontal)
-            .AllowOverscroll(EAllowOverscroll::No)
-            +SScrollBox::Slot()[SNew(SBox).MinDesiredWidth_Lambda([this](){return FMath::Max(640.f,float(BodyHost?BodyHost->GetCachedGeometry().GetLocalSize().X:0.f)-8.f);})[Header]],FVector2D(4,4),FMargin(0,4,0,0),true)]
+        +SVerticalBox::Slot().AutoHeight().Padding(22,18,22,14)[Header]
         +SVerticalBox::Slot().FillHeight(1).Padding(18,0)[SAssignNew(BodyHost,SBox)]
         +SVerticalBox::Slot().AutoHeight().Padding(22,14,22,18)[FooterContent];
     UpdateResponsiveLayout();
@@ -371,9 +425,11 @@ void UColdSteelEnhancementWidget::UpdateResponsiveLayout()
 {
     if(bWorldMode||!BodyHost||!RailContent||!CenterContent||!InspectorContent)return;
     FVector2D Size=BodyHost->GetCachedGeometry().GetLocalSize();if(Size.X<100)Size=FVector2D(1500,740);
-    const int32 Mode=Size.X<760?3:(Size.X<1240||Size.Y<650)?2:Size.X<1450?1:0;
+    const int32 Mode=Size.X<760?3:(Size.X<1020||Size.Y<520)?2:Size.X<1260?1:0;
     if(LayoutMode==Mode)return;
-    LayoutMode=Mode;const float RailWidth=Mode==0?220.f:196.f,InspectorWidth=Mode==0?440.f:410.f;
+    LayoutMode=Mode;
+    const float RailWidth=Mode==0?(Size.X>=1440?220.f:196.f):184.f;
+    const float InspectorWidth=Mode==0?(Size.X>=1440?440.f:400.f):360.f;
     BodyHost->SetContent(SNullWidget::NullWidget);BodyScroll.Reset();
     if(Mode<2)
         BodyHost->SetContent(SNew(SHorizontalBox)

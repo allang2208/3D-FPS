@@ -35,6 +35,40 @@ void Notify(UColdSteelStatusModel* Model, const FString& Text)
     }
 }
 
+void NotifyUnlocked(UColdSteelStatusModel* Model, const FString& PlanId, const FString& Text)
+{
+    if (!Model) return;
+    const FString* Json = Model->ItemDefinitions().Find(PlanId);
+    const auto Row = Json ? ColdSteelItemData::Read(*Json) : nullptr;
+    FString Output, OutputName, Station;
+    if (Row)
+    {
+        Row->TryGetStringField(TEXT("alchemy_output"), Output);
+        Row->TryGetStringField(TEXT("alchemy_output_name"), OutputName);
+        Row->TryGetStringField(TEXT("alchemy_station"), Station);
+    }
+    if (Station.IsEmpty()) Station = TEXT("制药台");
+    if (OutputName.IsEmpty() && !Output.IsEmpty() && Model->ItemDefinitions().Contains(Output))
+    {
+        OutputName = ColdSteelInventory::Text(Model->CreateItem(Output), TEXT("name"));
+    }
+    if (OutputName.IsEmpty() && Row) Row->TryGetStringField(TEXT("name"), OutputName);
+    if (OutputName.IsEmpty()) OutputName = Text;
+
+    FColdSteelToastCard Card;
+    Card.Category = EColdSteelToastCategory::RecipeUnlock;
+    Card.TagText = TEXT("解锁配方");
+    Card.MetaText = Station;
+    Card.BadgeText = TEXT("炼金配方");
+    Card.Title = OutputName;
+    Card.Highlight = FString::Printf(TEXT("%s已解锁调配"), *Station);
+    Card.Footer = TEXT("图册已收录 · 可前往制药台炼制");
+    Card.IconPath = ScrollIcon;
+    Card.AccentColor = FLinearColor::FromSRGBColor(FColor(96, 214, 166, 255));
+    Card.Duration = 4.2f;
+    Model->PostToastCard(Card);
+}
+
 bool CanLearn(const UColdSteelStatusModel* Model, const FColdSteelItem& Scroll, FString& Reason)
 {
     if (!Model || !IsPlan(Scroll.Definition) || Scroll.Count < 1 || Scroll.bIncineratorAmmo ||
@@ -148,7 +182,8 @@ bool Use(UColdSteelStatusModel* Model, const FString& Instance, FString& Reason)
     }
     FString Learned;
     const bool Ok = Execute(Model, PC, Instance, FString(), Reason, Learned);
-    Notify(Model, Reason);
+    if (Ok && !Learned.IsEmpty()) NotifyUnlocked(Model, Learned, Reason);
+    else Notify(Model, Reason);
     return Ok;
 }
 }

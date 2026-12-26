@@ -27,6 +27,10 @@ class AVoxelBuildWorld;
 class AColdSteelCampfire;
 class UWidgetSwitcher;
 class UColdSteelCampfirePanel;
+class UColdSteelWorkbenchChrome;
+class UColdSteelEdgeChevron;
+class UColdSteelEdgeTabChrome;
+class UHorizontalBoxSlot;
 
 /**
  * 冶炼面板（Docs/UI/smelting-panel-plan-20260923.md）：只由高炉 E 交互打开的独立右侧面板，
@@ -61,9 +65,17 @@ public:
      *  实现在 cpp：头文件里 UButton 只是前向声明，解引用需完整类型。 */
     void DebugClickUpgradeTab(int32 Axis);
     int32 DebugUpgradeSel() const{return UpgSel;}
+    bool IsUpgradeOpen() const{return bUpgradeOpen;}
+    void CloseUpgradeImmediately();
+    void SetPresentationMotion(float Motion01,bool bRidingClose);
+    bool ContainsScreenPoint(FVector2D ScreenPos) const;
     // 批量/升级交互入口（面板按钮与审计脚本共用；审计直接调用它们截图取证）。
     UFUNCTION() void HandleBatchMinus();
     UFUNCTION() void HandleBatchPlus();
+    UFUNCTION() void HandleBatch1();
+    UFUNCTION() void HandleBatch5();
+    UFUNCTION() void HandleBatch10();
+    UFUNCTION() void HandleBatchMax();
     UFUNCTION() void HandleUpgradeToggled();
     UFUNCTION() void HandleUpgradeClose();
     UFUNCTION() void HandleUpgradeClicked();          // 速度轴（旧名保留：审计与既有调用）
@@ -75,6 +87,7 @@ protected:
     virtual void NativeConstruct() override;
     virtual void NativeDestruct() override;
     virtual void NativeTick(const FGeometry& MyGeometry,float InDeltaTime) override;
+    virtual FReply NativeOnMouseButtonDown(const FGeometry& Geometry,const FPointerEvent& Event) override;
 
 private:
     struct FLabel {TWeakObjectPtr<UTextBlock> Widget;float Pixels;bool Numeric,Medium;};
@@ -88,8 +101,9 @@ private:
      *  收起态右缘压面板左缘线，展开态随 FlyMotion 同步贴到弹层左缘（左不过屏幕边）。 */
     void LayoutUpgradeTab();
     /** v12（2026-09-24 用户"取消方片与冶炼栏/升级栏的边界，做成其一部分，保留功能"）：
-     *  无描边直角填充，颜色跟随所贴主体（收起=冶炼栏 GlassTint，展开=升级栏 Content），钮只留 hover/pressed 反馈。 */
+     *  Cold Steel V2 统一左缘凸舌（< 升级 / 收起 > 矢量箭头 + 1px 金属边框，无焦点）。 */
     void ApplyUpgradeTabVisual();
+    void SyncUpgradeTabPresentation();
     void RefreshRows();
     void RefreshJob();
     void RefreshCampfireJob();
@@ -105,9 +119,13 @@ private:
     void RefreshSelection();
     void SetStatus(const FString& Line,bool bError=false);
     const FSlateBrush* IconFor(const FString& Definition);
+    void HandleModelChanged();
+    void AddFuelUnits(int64 WantUnits);
     UFUNCTION() void HandleStart();
     UFUNCTION() void HandleCollect();
     UFUNCTION() void HandleAddFuel();
+    UFUNCTION() void HandleAddFuel5();
+    UFUNCTION() void HandleAddFuelMax();
     UFUNCTION() void HandleClose();
     /** 每帧动画：冶炼条脉冲亮度＋前沿亮头，燃料条火星粒子（数据刷新仍是 0.1s 节流，动画独立）。 */
     void AnimateBars(float DeltaSeconds);
@@ -129,6 +147,16 @@ private:
     FDelegateHandle ChangedHandle;
 
     UPROPERTY(Transient) TObjectPtr<UBackgroundBlur> Blur;
+    UPROPERTY(Transient) TObjectPtr<UBorder> ShellOutline;
+    UPROPERTY(Transient) TObjectPtr<UBorder> TintSurface;
+    UPROPERTY(Transient) TObjectPtr<UColdSteelWorkbenchChrome> Chrome;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> BadgeSize;
+    UPROPERTY(Transient) TObjectPtr<UBorder> BadgeBorder;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> BadgeGlyph;
+    UPROPERTY(Transient) TObjectPtr<UBorder> SupplyPill;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> SupplyPillLabel;
+    UPROPERTY(Transient) TObjectPtr<UButton> CloseButton;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> CloseSize;
     UPROPERTY(Transient) TObjectPtr<UBorder> HeaderSurface;
     UPROPERTY(Transient) TObjectPtr<USizeBox> HeaderSize;
     UPROPERTY(Transient) TObjectPtr<UBorder> JobCard;
@@ -175,7 +203,10 @@ private:
     UPROPERTY(Transient) TArray<TObjectPtr<UImage>> EmberImages;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> JobTime;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> FuelTime;
+    UPROPERTY(Transient) TObjectPtr<UHorizontalBox> AddFuelRow;
     UPROPERTY(Transient) TObjectPtr<UButton> AddFuelButton;
+    UPROPERTY(Transient) TObjectPtr<UButton> AddFuel5Button;
+    UPROPERTY(Transient) TObjectPtr<UButton> AddFuelMaxButton;
     UPROPERTY(Transient) TObjectPtr<USizeBox> AddFuelSize;
     UPROPERTY(Transient) TObjectPtr<UButton> CollectButton;
     UPROPERTY(Transient) TObjectPtr<UScrollBox> RowsScroll;
@@ -198,6 +229,10 @@ private:
 
     FName SelectedRecipe;
     float Scale=1.f,LayoutWidth=0.f,RefreshAccum=0.f;
+    bool bJobDirty=false;
+    bool bCachedInTown=false;
+    double NextTownSupplyCheckAt=0.0;
+    bool bSuppressChangedRefresh=false;
     // —— 每帧动画缓存：数据侧 0.1s 节流写这里，AnimateBars 每帧读（刷新与动画解耦）。——
     float AnimTime=0.f;                                   // 动画秒表（面板打开期间单调递增）
     float AnimSmeltT=0.f,AnimFuelRatio=0.f;               // 0..1 进度/燃料占比
@@ -216,13 +251,34 @@ private:
     float PanelScreenPx=-1.f;                             // 面板左缘屏幕像素（主题层推送）
     UPROPERTY(Transient) TObjectPtr<UHorizontalBox> BatchRow;
     UPROPERTY(Transient) TObjectPtr<UVerticalBoxSlot> BatchRowSlot;   // 2026-09-25 居中修复：步进群整体 HAlign_Center
+    UPROPERTY(Transient) TObjectPtr<UHorizontalBox> BatchQuickRow;
+    UPROPERTY(Transient) TObjectPtr<UVerticalBoxSlot> BatchQuickRowSlot;
+    UPROPERTY(Transient) TObjectPtr<UButton> BatchQuick1;
+    UPROPERTY(Transient) TObjectPtr<UButton> BatchQuick5;
+    UPROPERTY(Transient) TObjectPtr<UButton> BatchQuick10;
+    UPROPERTY(Transient) TObjectPtr<UButton> BatchQuickMax;
+    void ApplyQuickBatch(int64 NewBatch);
     UPROPERTY(Transient) TObjectPtr<UTextBlock> BatchText;
     UPROPERTY(Transient) TObjectPtr<UButton> BatchMinus;
     UPROPERTY(Transient) TObjectPtr<UButton> BatchPlus;
-    UPROPERTY(Transient) TObjectPtr<UBorder> UpgradeTab;   // 左缘竖排页签（36×60，"升/级"）
-    UPROPERTY(Transient) TObjectPtr<UButton> UpgradeTabBtn;// v12：页签本体钮（无描边样式随状态/Scale 重建）
+    UPROPERTY(Transient) TObjectPtr<UBorder> UpgradeTab;   // 左缘竖排冷钢凸舌（38×88，「« 升/级」⇄「» 收/起」）
+    UPROPERTY(Transient) TObjectPtr<UButton> UpgradeTabBtn;
+    UPROPERTY(Transient) TObjectPtr<UColdSteelEdgeTabChrome> UpgradeTabChrome;
+    UPROPERTY(Transient) TObjectPtr<UColdSteelEdgeChevron> UpgradeChevron;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> UpgradeDividerSize;
+    UPROPERTY(Transient) TObjectPtr<UImage> UpgradeDivider;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> UpgradeTabBottomText;
     bool bTabVisualOpen=false;                             // 已应用外观的展开态（变化才重建画刷）
+    float PresentationMotion=1.f;                          // HUD 滑入进度门控（防止滑入/骑乘收回期悬空页签）
+    bool bPresentationRidingClose=false;
     UPROPERTY(Transient) TObjectPtr<UBorder> UpgradeFlyout;// 独立升级页（与冶炼栏同尺寸，右缘钉缝展开）
+    UPROPERTY(Transient) TObjectPtr<UColdSteelWorkbenchChrome> FlyChrome;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> FlyBadgeSize;
+    UPROPERTY(Transient) TObjectPtr<UBorder> FlyBadgeBorder;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> FlyBadgeGlyph;
+    UPROPERTY(Transient) TObjectPtr<UButton> FlyCloseButton;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> FlyCloseSize;
+    UPROPERTY(Transient) TObjectPtr<UHorizontalBoxSlot> JobTitleSlot;
     UPROPERTY(Transient) TObjectPtr<UBorder> FlyHeadSurf;  // 升级页头部底色（与面板 HeaderSurface 同款）
     // 三轴页签＋下方详情带（v10，下标＝VoxelFurnaceAxis*；2026-09-24 用户定案）：
     // 页签＝整行可选（名称 14，选中 Medium＋Accent 描边同款配方行），效果/材料移到卡列下方的详情带。

@@ -54,6 +54,7 @@ public:
     bool IsChefShop() const;
     bool IsHerbalistShop() const;
     bool IsTailorShop() const;
+    static bool IsTailorShopOffer(const FString& Definition);
     bool HasResidentMenu() const { return Menu != nullptr; }
     bool IsPurchaseOnly() const;
     bool PassesSaleFilter(const FColdSteelItem& Item) const;

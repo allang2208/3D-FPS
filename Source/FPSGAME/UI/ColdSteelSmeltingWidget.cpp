@@ -5,6 +5,8 @@
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelInventoryTypes.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelWorkbenchTheme.h"
+#include "ColdSteelUIAudio.h"
 #include "GunsmithUIStyle.h"
 #include "../Building/SmeltingSystem.h"
 #include "../Tasks/BlacksmithApprenticeship.h"
@@ -80,7 +82,7 @@ UTextBlock* UColdSteelSmeltingWidget::Text(const FString& Caption,float Pixels,c
 {
     auto* Label=WidgetTree->ConstructWidget<UTextBlock>();
     Label->SetText(FText::FromString(Caption));Label->SetColorAndOpacity(Color);
-    Label->SetFont(Numeric?GunsmithUI::NumberFont(Pixels/Scale,Medium):GunsmithUI::TextFont(Pixels/Scale,Medium));
+    Label->SetFont(ColdSteelWorkbenchTheme::WorkbenchFont(Pixels,Scale,Numeric,Medium));
     if(bWrap)Label->SetAutoWrapText(true);   // Slate 不裁剪不换行=文字画出玻璃框（正式规则 §3）。
     Label->SetVisibility(ESlateVisibility::HitTestInvisible);
     Labels.Add({Label,Pixels,Numeric,Medium});return Label;
@@ -88,8 +90,8 @@ UTextBlock* UColdSteelSmeltingWidget::Text(const FString& Caption,float Pixels,c
 
 UButton* UColdSteelSmeltingWidget::Action(const FString& Caption)
 {
-    auto* B=WidgetTree->ConstructWidget<UButton>();
-    B->SetContent(Text(Caption,14,ColdSteelUI::TextPrimary));
+    auto* B=WidgetTree->ConstructWidget<UButton>();ColdSteelWorkbenchTheme::DisableButtonFocus(B);
+    B->SetContent(Text(Caption,13.5f,ColdSteelUI::TextPrimary,false,true));
     StyledButtons.Add(B);return B;
 }
 
@@ -107,20 +109,28 @@ void UColdSteelSmeltingWidget::SetFurnace(AVoxelBuildWorld* InWorld,FIntVector I
     if(auto* Coach=SmithLessonHint.Get())Coach->SetVisibility(ESlateVisibility::Collapsed);
     bCampfire=InWorld&&InWorld->IsCampfireAt(Cell);
     RowsSignature.Reset();
-    StationTitle->SetText(FText::FromString(bCampfire?TEXT("篝火 · 烧烤"):TEXT("冶炼")));
+    StationTitle->SetText(FText::FromString(bCampfire?TEXT("篝火·烧烤"):TEXT("冶炼·高炉")));
+    if(BadgeGlyph)BadgeGlyph->SetText(FText::FromString(bCampfire?TEXT("火"):TEXT("炼")));
     ProgressTitle->SetText(FText::FromString(bCampfire?TEXT("烧烤进度"):TEXT("冶炼进度")));
     SectionTitle->SetText(FText::FromString(bCampfire?TEXT("可烧烤食材"):TEXT("可冶炼原料")));
     const bool bHasRecipes=System&&System->Catalog().ContainsByPredicate([](const auto& R){return R.bCampfire;});
     RowsEmpty->SetText(FText::FromString(bCampfire?(bHasRecipes?TEXT("背包与仓库中没有可烧烤的食材")
         :TEXT("暂无已接入的烧烤菜谱；仍可在下方添加木材取暖。")):TEXT("背包与仓库中没有可冶炼的原料")));
     StationFooter->SetText(FText::FromString(bCampfire
-        ?TEXT("Esc / × 关闭 · 木材持续燃烧，离线也计时 · 燃烧时 5 米内饥饿与缺水自然消耗各减缓 50%，不叠加")
-        :TEXT("Esc 或 × 关闭 · 存料持续燃烧（没矿也烧）· 有燃料才推进冶炼（关闭游戏也计入）")));
+        ?TEXT("Esc 关闭 · 木材离线亦计时 · 燃烧时 5 米内饥渴消耗减半（不叠加）")
+        :TEXT("Esc 关闭 · 有燃料即持续燃烧（离线亦计时），投料后推进冶炼")));
     bUpgradeOpen=false;   // 换炉上下文时收起升级弹层（等级是逐炉数据，别把上一座的弹层带过来）
+    bTabVisualOpen=false;
     UpgSel=VoxelFurnaceAxisSpeed;   // 页签选择同样归零：新炉从默认轴看起
     CdLastBranch=-1;CdLastFuelSec=CdLastNeedSec=-1;   // 换炉后燃料行强制重绘一次
     FlyMotion=0.f;   // 换炉上下文时弹层瞬关（不播收回动画，防残影随面板滑入）
+    NextTownSupplyCheckAt=0.0;
+    bJobDirty=false;
     if(UpgradeFlyout){UpgradeFlyout->SetVisibility(ESlateVisibility::Collapsed);UpgradeFlyout->SetRenderScale(FVector2D(1.f,1.f));}
+    ApplyUpgradeTabVisual();
+    SyncUpgradeTabPresentation();
+    if(AddFuel5Button)AddFuel5Button->SetVisibility(bCampfire?ESlateVisibility::Collapsed:ESlateVisibility::Visible);
+    if(AddFuelMaxButton)AddFuelMaxButton->SetVisibility(bCampfire?ESlateVisibility::Collapsed:ESlateVisibility::Visible);
     SetStatus(bCampfire&&InWorld->GetNetMode()!=NM_Standalone?TEXT("联机添柴与烧烤尚未接入"):FString());
     RefreshRows();RefreshJob();
 }
@@ -146,8 +156,16 @@ void UColdSteelSmeltingWidget::SelectRecipe(FName Recipe)
 void UColdSteelSmeltingWidget::NativeConstruct()
 {
     Super::NativeConstruct();
-    if(Model&&!ChangedHandle.IsValid())ChangedHandle=Model->OnChanged.AddUObject(this,&ThisClass::RefreshJob);
-    RefreshRows();RefreshJob();
+    if(Model&&!ChangedHandle.IsValid())ChangedHandle=Model->OnChanged.AddUObject(this,&ThisClass::HandleModelChanged);
+    if(GetVisibility()!=ESlateVisibility::Collapsed){RefreshRows();RefreshJob();}
+    else bJobDirty=true;
+}
+
+void UColdSteelSmeltingWidget::HandleModelChanged()
+{
+    if(bSuppressChangedRefresh)return;
+    if(GetVisibility()==ESlateVisibility::Collapsed){bJobDirty=true;return;}
+    RefreshJob();
 }
 
 void UColdSteelSmeltingWidget::NativeDestruct()
@@ -162,6 +180,7 @@ void UColdSteelSmeltingWidget::NativeTick(const FGeometry& MyGeometry,float InDe
     if(!FMath::IsNearlyEqual(Scale,ColdSteelUI::PixelScale(this),.001f)){UpdateScale();return;}
     if(GetVisibility()==ESlateVisibility::Collapsed)return;
     if(bCampfire&&Campfire.IsValid())return; // Dedicated child owns the campfire clock and scrolling content.
+    if(bJobDirty){bJobDirty=false;RefreshRows();RefreshJob();}
     AnimateBars(InDeltaTime);   // 每帧：脉冲与火星读缓存值，不触发数据刷新
     PaintFuelLine();            // 每帧：燃料行挂钟外推；整数秒没变即返回（零分配零写入）
     // 升级弹层动画（2026-09-24 用户"作为一个独立的页面，以冶炼栏左边线条边界为基准，弹出和收回"）：
@@ -196,6 +215,7 @@ void UColdSteelSmeltingWidget::RefreshRows()
     }
     RowsSignature=Signature;
     RowsBox->ClearChildren();Rows.Reset();RowProxies.Reset();
+    Labels.RemoveAll([](const FLabel& Entry){return !Entry.Widget.IsValid();});
     for(const FColdSteelSmeltingRecipe& R:System->Catalog())
     {
         if(R.bCampfire!=bCampfire)continue;
@@ -205,7 +225,7 @@ void UColdSteelSmeltingWidget::RefreshRows()
         Card->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::StatusCard,ColdSteelUI::CardRadius/Scale,ColdSteelUI::Border,1/Scale));
         Card->SetPadding(FMargin(12/Scale,10/Scale));   // 与炉内状态卡的 12px 内沿同一列
         RowsBox->AddChildToVerticalBox(Card)->SetPadding(FMargin(0,0,0,6/Scale));
-        auto* Row=WidgetTree->ConstructWidget<UButton>();
+        auto* Row=WidgetTree->ConstructWidget<UButton>();ColdSteelWorkbenchTheme::DisableButtonFocus(Row);
         // 行按钮透明常态 + 语义色悬停：卡片底色与选中描边由外层 Border 负责（建造抽屉行卡先例）。
         Row->SetStyle(FButtonStyle()
             .SetNormal(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,0,FLinearColor::Transparent,0))
@@ -222,9 +242,10 @@ void UColdSteelSmeltingWidget::RefreshRows()
         if(const FSlateBrush* Brush=IconFor(R.Input))
         {
             auto* IconSize=WidgetTree->ConstructWidget<USizeBox>();
-            IconSize->SetWidthOverride(28/Scale);IconSize->SetHeightOverride(28/Scale);
+            IconSize->SetWidthOverride(36/Scale);IconSize->SetHeightOverride(36/Scale);
             Content->AddChildToHorizontalBox(IconSize)->SetVerticalAlignment(VAlign_Center);
-            auto* Icon=WidgetTree->ConstructWidget<UImage>();Icon->SetBrush(*Brush);IconSize->SetContent(Icon);
+            auto* Icon=WidgetTree->ConstructWidget<UImage>();Icon->SetBrush(*Brush);
+            IconSize->SetContent(ColdSteelWorkbenchTheme::WrapNaturalIcon(WidgetTree,Icon));
         }
         // 行结构＝图标｜名称＋产出（Fill 撑开）｜持有数（右对齐卡边）。
         // 之前没有 Fill 列，整簇内容居中、"持有 N"悬在半空——不对称的主因。
@@ -232,9 +253,9 @@ void UColdSteelSmeltingWidget::RefreshRows()
         auto* NamesSlot=Content->AddChildToHorizontalBox(Names);
         NamesSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
         NamesSlot->SetPadding(FMargin(10/Scale,0,0,0));
-        Names->AddChildToVerticalBox(Text(FString::Printf(TEXT("%s ×%lld"),*InputName,R.InputCount),14,ColdSteelUI::TextPrimary,false,false,true));
+        Names->AddChildToVerticalBox(Text(FString::Printf(TEXT("%s ×%lld"),*InputName,R.InputCount),14.f,ColdSteelUI::TextPrimary,false,true,true));
         Names->AddChildToVerticalBox(Text(FString::Printf(TEXT("→ %s ×%lld · %g 秒"),*OutputName,R.OutputCount,R.Seconds),12,ColdSteelUI::TextSecondary,false,false,true));
-        auto* Held=Text(FString::Printf(TEXT("持有 %lld"),Have),12,ColdSteelUI::TextTertiary,true);
+        auto* Held=Text(FString::Printf(TEXT("库存 %lld"),Have),13.f,ColdSteelUI::TextSecondary,true);
         auto* HeldSlot=Content->AddChildToHorizontalBox(Held);
         HeldSlot->SetVerticalAlignment(VAlign_Center);
         HeldSlot->SetPadding(FMargin(8/Scale,0,0,0));
@@ -256,8 +277,7 @@ void UColdSteelSmeltingWidget::RefreshSelection()
     {
         auto* Card=Row.Card.Get();if(!Card)continue;
         const bool bSelected=Row.Recipe==SelectedRecipe;
-        Card->SetBrush(ColdSteelUI::RoundedBrush(bSelected?ColdSteelUI::ButtonHover:ColdSteelUI::StatusCard,
-            ColdSteelUI::CardRadius/Scale,bSelected?ColdSteelUI::Accent:ColdSteelUI::Border,bSelected?2.f/Scale:1.f/Scale));
+        Card->SetBrush(ColdSteelWorkbenchTheme::CardBrush(Scale,bSelected,ColdSteelWorkbenchTheme::AccentFire));
     }
 }
 
@@ -280,7 +300,19 @@ void UColdSteelSmeltingWidget::RefreshJob()
 
     // —— 批量步进行（2026-09-24 批量冶炼；v9 起上限受"每次投料"升级轴约束）：
     // 只在空闲选料态显示，上限＝min(持有÷单份投料, 批量轴×5)，兜底封顶 99。——
+    const double NowWall=FPlatformTime::Seconds();
+    if(NowWall>=NextTownSupplyCheckAt)
+    {
+        bCachedInTown=ColdSteelWorkbenchTheme::IsInTownSupply(this);
+        NextTownSupplyCheckAt=NowWall+1.0;
+    }
+    const bool bInTown=bCachedInTown;
+    if(SupplyPill&&SupplyPillLabel)
+    {
+        ColdSteelWorkbenchTheme::UpdateSupplyPill(SupplyPill,SupplyPillLabel,bInTown,FMath::Max(.1f,Scale));
+    }
     BatchRow->SetVisibility(bShowRows?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
+    if(BatchQuickRow)BatchQuickRow->SetVisibility(bShowRows?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
     int64 MaxBatch=1;
     if(bShowRows&&!SelectedRecipe.IsNone())
         if(const auto* R=System->Find(SelectedRecipe);R&&Model&&W)
@@ -289,32 +321,34 @@ void UColdSteelSmeltingWidget::RefreshJob()
     Batch=FMath::Clamp<int64>(Batch,1,FMath::Max<int64>(1,MaxBatch));
     BatchText->SetText(FText::FromString(FString::Printf(TEXT("批量 ×%lld（最多 %lld）"),Batch,MaxBatch)));
     BatchMinus->SetIsEnabled(Batch>1);BatchPlus->SetIsEnabled(Batch<MaxBatch);
+    if(BatchQuick1)BatchQuick1->SetIsEnabled(MaxBatch>=1);
+    if(BatchQuick5)BatchQuick5->SetIsEnabled(MaxBatch>=5);
+    if(BatchQuick10)BatchQuick10->SetIsEnabled(MaxBatch>=10);
+    if(BatchQuickMax)BatchQuickMax->SetIsEnabled(MaxBatch>0&&Batch!=MaxBatch);
     if(auto* Cap=Cast<UTextBlock>(StartButton->GetContent()))
         Cap->SetText(FText::FromString(bCampfire?FString::Printf(TEXT("开始烧烤 ×%lld"),Batch)
             :(Batch>1?FString::Printf(TEXT("开始冶炼 ×%lld"),Batch):TEXT("开始冶炼"))));
 
-    // —— 升级页签/弹层：有炉子上下文才存在；弹层打开时数字跟着数据走（复用 10Hz 节拍，不加定时器）。——
-    UpgradeTab->SetVisibility(bFurnace&&!bCampfire?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
-    if(!bFurnace||bCampfire)bUpgradeOpen=false;
-    if(UpgradeTabText)   // v11（用户"打开升级栏后替换为收回二字，点击收回＝关闭"）：收回态点页签走的就是 HandleUpgradeToggled 的关闭分支。
-    {   const FText Want=FText::FromString(bUpgradeOpen?TEXT("收回"):TEXT("升级"));   // 横排两字
-        if(!UpgradeTabText->GetText().EqualTo(Want))UpgradeTabText->SetText(Want);
-        if(bTabVisualOpen!=bUpgradeOpen){bTabVisualOpen=bUpgradeOpen;ApplyUpgradeTabVisual();}   // v12：换色跟随所贴主体
+    // —— 升级页签/弹层：有炉子上下文且面板非收起中才存在；弹层打开时数字跟着数据走（复用 10Hz 节拍，不加定时器）。——
+    if(!bFurnace||bCampfire)
+    {
+        bUpgradeOpen=false;
+        FlyMotion=0.f;
+        if(UpgradeFlyout){UpgradeFlyout->SetVisibility(ESlateVisibility::Collapsed);UpgradeFlyout->SetRenderScale(FVector2D(1.f,1.f));}
     }
+    if(bTabVisualOpen!=bUpgradeOpen){bTabVisualOpen=bUpgradeOpen;ApplyUpgradeTabVisual();}
+    SyncUpgradeTabPresentation();
     // 弹层可见性/滑位由 NativeTick 的 FlyMotion 统一驱动（复制冶炼面板的开合动画，2026-09-24）。
     if(bUpgradeOpen&&bFurnace&&W)
-    {   // v10：页签只刷"名称字重＋Lv"，选中样式走配方行同款（ButtonHover 底＋Accent 2px 细边）；
-        // 效果与材料集中在下方详情带，字号按 §4 分档，纯数值走 JetBrains Mono。
+    {   // v10：页签只刷"名称字重＋Lv"，选中样式走配方行同款（ButtonHover 底＋Accent 细边）；
         const int64 Held=Model?Model->CountMaterial(TEXT("ironIngot")):0;
         UpgSel=FMath::Clamp(UpgSel,0,2);
         for(int32 A=0;A<3;++A)
         {
             const bool bSel=A==UpgSel;
-            if(UpgTabSurfs.IsValidIndex(A)&&UpgTabSurfs[A])UpgTabSurfs[A]->SetBrush(ColdSteelUI::RoundedBrush(
-                bSel?ColdSteelUI::ButtonHover:ColdSteelUI::StatusCard,ColdSteelUI::CardRadius/Scale,
-                bSel?ColdSteelUI::Accent:ColdSteelUI::Border,bSel?2.f/Scale:1.f/Scale));
+            if(UpgTabSurfs.IsValidIndex(A)&&UpgTabSurfs[A])UpgTabSurfs[A]->SetBrush(ColdSteelWorkbenchTheme::CardBrush(Scale,bSel,ColdSteelWorkbenchTheme::AccentFire));
             if(UpgTabNames.IsValidIndex(A)&&UpgTabNames[A])
-                UpgTabNames[A]->SetFont(GunsmithUI::TextFont(14/Scale,bSel));   // §4：Medium＝选中项
+                UpgTabNames[A]->SetFont(ColdSteelWorkbenchTheme::WorkbenchFont(13.5f,Scale,false,bSel));
             if(UpgTabLv.IsValidIndex(A)&&UpgTabLv[A])UpgTabLv[A]->SetText(FText::FromString(
                 FString::Printf(TEXT("Lv.%d / %d"),W->FurnaceUpgradeLevel(Cell,A),VoxelFurnaceAxisMax(A))));
         }
@@ -338,14 +372,14 @@ void UColdSteelSmeltingWidget::RefreshJob()
             {   FlyMatValue->SetText(FText::FromString(FString::Printf(TEXT("×%lld"),Cost)));
                 FlyMatValue->SetColorAndOpacity(Held>=Cost?ColdSteelUI::TextPrimary:ColdSteelUI::Warning);   }
             if(FlyMatOwned)
-            {   FlyMatOwned->SetText(FText::FromString(Held>=Cost?FString::Printf(TEXT("持有 %lld"),Held)
-                    :FString::Printf(TEXT("持有 %lld · 还差 %lld"),Held,Cost-Held)));
+            {   FlyMatOwned->SetText(FText::FromString(Held>=Cost?FString::Printf(TEXT("库存 %lld"),Held)
+                    :FString::Printf(TEXT("库存 %lld · 缺 %lld"),Held,Cost-Held)));
                 FlyMatOwned->SetColorAndOpacity(Held>=Cost?ColdSteelUI::TextSecondary:ColdSteelUI::Warning);   }
             if(FlyMatIcon)
             {   if(const FSlateBrush* B=IconFor(TEXT("ironIngot"))){FlyMatIcon->SetBrush(*B);FlyMatIcon->SetVisibility(ESlateVisibility::HitTestInvisible);}
                 else FlyMatIcon->SetVisibility(ESlateVisibility::Collapsed);   }
         }
-        if(FlyBtn)FlyBtn->SetIsEnabled(!bMax&&Held>=Cost);
+        if(FlyBtn){FlyBtn->SetIsEnabled(!bMax&&Held>=Cost);ColdSteelWorkbenchTheme::SyncPrimaryButtonInk(FlyBtn,FlyBtnText);}
         if(FlyBtnText)FlyBtnText->SetText(FText::FromString(
             bMax?TEXT("已满级"):Held>=Cost?TEXT("升级"):TEXT("铁锭不足")));
     }
@@ -359,7 +393,7 @@ void UColdSteelSmeltingWidget::RefreshJob()
         if(const FSlateBrush* B=IconFor(FC.Item)){FuelIcon->SetBrush(*B);FuelIcon->SetVisibility(ESlateVisibility::HitTestInvisible);}
         else FuelIcon->SetVisibility(ESlateVisibility::Collapsed);
     }
-    const double Fuel=bFurnace?W->FuelAt(Cell):0.0;
+    const double Fuel=bFurnace?W->LiveFuelAt(Cell):0.0;
     const double Cap=bFurnace?System->FurnaceCapacity(W,Cell):FC.Capacity;   // v9：容量随燃料仓轴升级
     AnimFuelRatio=Cap>0?FMath::Clamp(static_cast<float>(Fuel/Cap),0.f,1.f):0.f;
     bFuelAlive=bFurnace&&Fuel>0;
@@ -375,9 +409,26 @@ void UColdSteelSmeltingWidget::RefreshJob()
     CdNeed=bJobRunning?System->RemainingSeconds(W,Cell):0.0;
     CdStamp=FPlatformTime::Seconds();
     PaintFuelLine();
-    AddFuelButton->SetIsEnabled(System->CanAddFuel(W,Cell));
+    const int64 MaxAdd=bFurnace?System->MaxAddableFuelUnits(W,Cell):0;
+    AddFuelButton->SetIsEnabled(MaxAdd>=1);
     if(auto* Caption=Cast<UTextBlock>(AddFuelButton->GetContent()))
-        Caption->SetText(FText::FromString(FString::Printf(TEXT("添加燃料 +%s"),*ReadableSeconds(FC.SecondsPerUnit))));
+        Caption->SetText(FText::FromString(bCampfire
+            ?FString::Printf(TEXT("添加燃料 +%s"),*ReadableSeconds(FC.SecondsPerUnit))
+            :FString::Printf(TEXT("+%s"),*ReadableSeconds(FC.SecondsPerUnit))));
+    if(AddFuel5Button)
+    {
+        AddFuel5Button->SetVisibility(bCampfire?ESlateVisibility::Collapsed:ESlateVisibility::Visible);
+        AddFuel5Button->SetIsEnabled(!bCampfire&&MaxAdd>=2);
+        if(auto* Cap5=Cast<UTextBlock>(AddFuel5Button->GetContent()))
+            Cap5->SetText(FText::FromString(FString::Printf(TEXT("+%s"),*ReadableSeconds(FC.SecondsPerUnit*5.0))));
+    }
+    if(AddFuelMaxButton)
+    {
+        AddFuelMaxButton->SetVisibility(bCampfire?ESlateVisibility::Collapsed:ESlateVisibility::Visible);
+        AddFuelMaxButton->SetIsEnabled(!bCampfire&&MaxAdd>=1);
+        if(auto* MaxCap=Cast<UTextBlock>(AddFuelMaxButton->GetContent()))
+            MaxCap->SetText(FText::FromString(MaxAdd>=1?FString::Printf(TEXT("加满 ×%lld"),MaxAdd):TEXT("加满")));
+    }
     if(!Job)
     {
         JobTitle->SetText(FText::FromString(bCampfire?(Fuel>0?TEXT("篝火燃烧中"):TEXT("篝火已熄灭")):TEXT("炉内空闲")));
@@ -400,10 +451,22 @@ void UColdSteelSmeltingWidget::RefreshJob()
         CollectGlow->SetVisibility(ESlateVisibility::Collapsed);
         StartButton->SetVisibility(ESlateVisibility::Visible);
         StartButton->SetIsEnabled(!SelectedRecipe.IsNone());
-        // 炉况卡图标＝选中配方的输入矿（C 锚点）；没选中就收起。
+        ColdSteelWorkbenchTheme::SyncPrimaryButtonInk(StartButton);
+        // 炉况卡图标＝选中配方的输入矿（C 锚点）；没选中就连槽一起收起，避免「炉内空闲」向右缩进。
         if(const auto* R=SelectedRecipe.IsNone()?nullptr:System->Find(SelectedRecipe);
-            R&&IconFor(R->Input)){JobIcon->SetBrush(*IconFor(R->Input));JobIcon->SetVisibility(ESlateVisibility::Visible);}
-        else JobIcon->SetVisibility(ESlateVisibility::Collapsed);
+            R&&IconFor(R->Input))
+        {
+            JobIcon->SetBrush(*IconFor(R->Input));
+            JobIcon->SetVisibility(ESlateVisibility::HitTestInvisible);
+            if(JobIconSize)JobIconSize->SetVisibility(ESlateVisibility::HitTestInvisible);
+            if(JobTitleSlot)JobTitleSlot->SetPadding(FMargin(10/Scale,0,0,0));
+        }
+        else
+        {
+            JobIcon->SetVisibility(ESlateVisibility::Collapsed);
+            if(JobIconSize)JobIconSize->SetVisibility(ESlateVisibility::Collapsed);
+            if(JobTitleSlot)JobTitleSlot->SetPadding(FMargin(0));
+        }
     }
     else
     {
@@ -431,8 +494,19 @@ void UColdSteelSmeltingWidget::RefreshJob()
         CollectGlow->SetVisibility(bDone?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
         StartButton->SetVisibility(ESlateVisibility::Collapsed);
         // 炉况卡图标＝在炼的原料（C 锚点）。
-        if(Recipe&&IconFor(Recipe->Input)){JobIcon->SetBrush(*IconFor(Recipe->Input));JobIcon->SetVisibility(ESlateVisibility::Visible);}
-        else JobIcon->SetVisibility(ESlateVisibility::Collapsed);
+        if(Recipe&&IconFor(Recipe->Input))
+        {
+            JobIcon->SetBrush(*IconFor(Recipe->Input));
+            JobIcon->SetVisibility(ESlateVisibility::HitTestInvisible);
+            if(JobIconSize)JobIconSize->SetVisibility(ESlateVisibility::HitTestInvisible);
+            if(JobTitleSlot)JobTitleSlot->SetPadding(FMargin(10/Scale,0,0,0));
+        }
+        else
+        {
+            JobIcon->SetVisibility(ESlateVisibility::Collapsed);
+            if(JobIconSize)JobIconSize->SetVisibility(ESlateVisibility::Collapsed);
+            if(JobTitleSlot)JobTitleSlot->SetPadding(FMargin(0));
+        }
         // A 视觉区：投料图标→产物图标＋状态光环＋小字（缺图只隐不塌，布局稳定）。
         if(Recipe)
         {
@@ -486,6 +560,7 @@ void UColdSteelSmeltingWidget::RefreshJob()
         if(auto* Caption=Cast<UTextBlock>(CollectButton->GetContent()))Caption->SetText(FText::FromString(TEXT("领取成品（按背包空间）")));
         StartButton->SetVisibility(ESlateVisibility::Visible);
         StartButton->SetIsEnabled(!SelectedRecipe.IsNone()&&Queued<System->CastingQueueCapacity&&Fuel>0);
+        ColdSteelWorkbenchTheme::SyncPrimaryButtonInk(StartButton);
         if(auto* Caption=Cast<UTextBlock>(StartButton->GetContent()))Caption->SetText(FText::FromString(
             Queued>=System->CastingQueueCapacity?TEXT("待冶炼队列已满"):FString::Printf(TEXT("加入队列 ×%lld"),Batch)));
     }
@@ -574,11 +649,11 @@ const FSlateBrush* UColdSteelSmeltingWidget::IconFor(const FString& Definition)
     if(FailedIcons.Contains(Definition))return nullptr;
     const FString File=ColdSteelInventory::Text(Model->CreateItem(Definition),TEXT("ue_icon"));
     if(File.IsEmpty()){FailedIcons.Add(Definition);return nullptr;}
-    auto* Texture=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/File);
+    auto* Texture=ColdSteelWorkbenchTheme::LoadIcon(this,File);
     if(!Texture){FailedIcons.Add(Definition);return nullptr;}   // 失败要记住：源文件缺失，别每次刷新都重试。
     IconTextures.Add(Texture);
     FSlateBrush Brush;Brush.SetResourceObject(Texture);
-    Brush.ImageSize=FVector2D(256,256);Brush.DrawAs=ESlateBrushDrawType::Image;
+    Brush.ImageSize=FVector2D(Texture->GetSizeX(),Texture->GetSizeY());Brush.DrawAs=ESlateBrushDrawType::Image;
     return &IconBrushes.Add(Definition,Brush);
 }
 
@@ -593,7 +668,12 @@ void UColdSteelSmeltingWidget::HandleStart()
     const double Seconds=R->Seconds*Batch/Mul;   // 与结算同一口径：批量÷等级速度
     const int64 SubmittedBatch=Batch;
     FString Reason;
-    if(System->BeginSmelting(World.Get(),Cell,SelectedRecipe,Reason,Batch))
+    bool bStarted=false;
+    {
+        TGuardValue<bool> Suppress(bSuppressChangedRefresh,true);
+        bStarted=System->BeginSmelting(World.Get(),Cell,SelectedRecipe,Reason,Batch);
+    }
+    if(bStarted)
     {
         SelectedRecipe=NAME_None;
         RefreshRows();RefreshJob();
@@ -603,6 +683,17 @@ void UColdSteelSmeltingWidget::HandleStart()
     }
     else SetStatus(Reason,true);
 }
+
+void UColdSteelSmeltingWidget::ApplyQuickBatch(int64 NewBatch)
+{
+    Batch=FMath::Clamp<int64>(NewBatch,1,99);
+    ColdSteelUIAudio::Play(this,ColdSteelUIAudio::ECue::Button);
+    RefreshJob();
+}
+void UColdSteelSmeltingWidget::HandleBatch1(){ApplyQuickBatch(1);}
+void UColdSteelSmeltingWidget::HandleBatch5(){ApplyQuickBatch(5);}
+void UColdSteelSmeltingWidget::HandleBatch10(){ApplyQuickBatch(10);}
+void UColdSteelSmeltingWidget::HandleBatchMax(){ApplyQuickBatch(99);}
 
 void UColdSteelSmeltingWidget::HandleBatchMinus()
 {
@@ -616,12 +707,79 @@ void UColdSteelSmeltingWidget::HandleBatchPlus()
 
 void UColdSteelSmeltingWidget::HandleUpgradeToggled()
 {
-    bUpgradeOpen=!bUpgradeOpen;RefreshJob();
+    bUpgradeOpen=!bUpgradeOpen;
+    ColdSteelUIAudio::Play(this,ColdSteelUIAudio::ECue::Button);
+    RefreshJob();
 }
 
 void UColdSteelSmeltingWidget::HandleUpgradeClose()
 {
-    bUpgradeOpen=false;RefreshJob();
+    if(!bUpgradeOpen)return;
+    bUpgradeOpen=false;
+    ColdSteelUIAudio::Play(this,ColdSteelUIAudio::ECue::Button);
+    RefreshJob();
+}
+
+void UColdSteelSmeltingWidget::CloseUpgradeImmediately()
+{
+    bUpgradeOpen=false;
+    FlyMotion=0.f;
+    if(UpgradeFlyout)
+    {
+        UpgradeFlyout->SetVisibility(ESlateVisibility::Collapsed);
+        UpgradeFlyout->SetRenderScale(FVector2D(1.f,1.f));
+    }
+    if(bTabVisualOpen)
+    {
+        bTabVisualOpen=false;
+        ApplyUpgradeTabVisual();
+    }
+    LayoutUpgradeTab();
+    SyncUpgradeTabPresentation();
+}
+
+void UColdSteelSmeltingWidget::SetPresentationMotion(float Motion01,bool bRidingClose)
+{
+    PresentationMotion=FMath::Clamp(Motion01,0.f,1.f);
+    bPresentationRidingClose=bRidingClose;
+    if(bRidingClose&&bUpgradeOpen)CloseUpgradeImmediately();
+    SyncUpgradeTabPresentation();
+}
+
+void UColdSteelSmeltingWidget::SyncUpgradeTabPresentation()
+{
+    if(!UpgradeTab)return;
+    AVoxelBuildWorld* W=World.Get();
+    const bool bFurnace=W&&W->IsFuelStationAt(Cell);
+    const bool bEligible=bFurnace&&!bCampfire&&!bPresentationRidingClose&&PresentationMotion>0.12f;
+    if(!bEligible)
+    {
+        if(UpgradeTab->GetVisibility()!=ESlateVisibility::Collapsed)
+            UpgradeTab->SetVisibility(ESlateVisibility::Collapsed);
+        return;
+    }
+    const float Opacity=ColdSteelUI::EaseSmooth(FMath::Clamp((PresentationMotion-0.12f)/0.88f,0.f,1.f));
+    if(!FMath::IsNearlyEqual(UpgradeTab->GetRenderOpacity(),Opacity,1e-3f))
+        UpgradeTab->SetRenderOpacity(Opacity);
+    const ESlateVisibility Vis=PresentationMotion>1.f-KINDA_SMALL_NUMBER
+        ?ESlateVisibility::Visible
+        :ESlateVisibility::HitTestInvisible;
+    if(UpgradeTab->GetVisibility()!=Vis)UpgradeTab->SetVisibility(Vis);
+}
+
+bool UColdSteelSmeltingWidget::ContainsScreenPoint(FVector2D ScreenPos) const
+{
+    for(const UWidget* Widget:{static_cast<const UWidget*>(ShellOutline.Get()),static_cast<const UWidget*>(UpgradeTab.Get()),static_cast<const UWidget*>(UpgradeFlyout.Get())})
+        if(Widget&&Widget->IsVisible()&&Widget->GetCachedGeometry().IsUnderLocation(ScreenPos))return true;
+    return false;
+}
+
+FReply UColdSteelSmeltingWidget::NativeOnMouseButtonDown(const FGeometry& Geometry,const FPointerEvent& Event)
+{
+    // The root canvas spans x=0..Dock to host the left-side UpgradeTab and UpgradeFlyout.
+    // Consume clicks strictly inside visible panel chrome and let empty-space clicks pass through.
+    if(ContainsScreenPoint(Event.GetScreenSpacePosition()))return FReply::Handled();
+    return Super::NativeOnMouseButtonDown(Geometry,Event);
 }
 
 void UColdSteelSmeltingWidget::HandleUpgradeClicked()        {UpgradeAxis(UpgSel);}   // 详情带升级钮：升当前选中轴
@@ -655,7 +813,12 @@ void UColdSteelSmeltingWidget::UpgradeAxis(int32 Axis)
 {
     if(!World.IsValid()||!System)return;
     FString Reason;
-    if(System->UpgradeFurnace(World.Get(),Cell,Reason,Axis))
+    bool bUpgraded=false;
+    {
+        TGuardValue<bool> Suppress(bSuppressChangedRefresh,true);
+        bUpgraded=System->UpgradeFurnace(World.Get(),Cell,Reason,Axis);
+    }
+    if(bUpgraded)
     {   static const TCHAR* const AxisDone[3]={TEXT("冶炼提速了"),TEXT("燃料仓扩容了"),TEXT("每次投料上限提高了")};
         SetStatus(FString::Printf(TEXT("升级成功 · %s"),Axis>=0&&Axis<3?AxisDone[Axis]:AxisDone[0]),false);RefreshJob();   }
     else SetStatus(Reason,true);
@@ -671,7 +834,12 @@ void UColdSteelSmeltingWidget::HandleCollect()
     const int64 OutputCount=R&&Job?R->OutputCount*FMath::Max<int64>(1,Job->BatchCount):0;
     const bool bCasting=Job&&Job->bCasting;
     FString Reason;
-    if(System->CollectSmelting(World.Get(),Cell,Reason))
+    bool bCollected=false;
+    {
+        TGuardValue<bool> Suppress(bSuppressChangedRefresh,true);
+        bCollected=System->CollectSmelting(World.Get(),Cell,Reason);
+    }
+    if(bCollected)
     {
         RefreshRows();RefreshJob();
         SetStatus(bCasting?Reason:FString::Printf(TEXT("已取出 %s ×%lld"),*OutputName,OutputCount));
@@ -679,17 +847,44 @@ void UColdSteelSmeltingWidget::HandleCollect()
     else SetStatus(Reason,true);
 }
 
-void UColdSteelSmeltingWidget::HandleAddFuel()
+void UColdSteelSmeltingWidget::AddFuelUnits(int64 WantUnits)
 {
     if(bCampfire){SubmitCampfire(0);return;}
     if(!World.IsValid()||!System)return;
+    const int64 MaxAdd=System->MaxAddableFuelUnits(World.Get(),Cell);
+    const int64 ActualUnits=MaxAdd>0?FMath::Clamp<int64>(WantUnits,1,MaxAdd):1;
     FString Reason;
-    if(System->AddFuel(World.Get(),Cell,Reason))
+    bool bAdded=false;
     {
+        TGuardValue<bool> Suppress(bSuppressChangedRefresh,true);
+        bAdded=System->AddFuel(World.Get(),Cell,Reason,ActualUnits);
+    }
+    if(bAdded)
+    {
+        ColdSteelUIAudio::Play(this,ColdSteelUIAudio::ECue::Button);
         RefreshJob();
-        SetStatus(FString::Printf(TEXT("已添加燃料 +%s"),*ReadableSeconds(System->FuelConfig().SecondsPerUnit)));
+        const double AddedSec=System->FuelConfig().SecondsPerUnit*static_cast<double>(ActualUnits);
+        SetStatus(ActualUnits>1
+            ?FString::Printf(TEXT("已添加燃料 ×%lld（+%s）"),ActualUnits,*ReadableSeconds(AddedSec))
+            :FString::Printf(TEXT("已添加燃料 +%s"),*ReadableSeconds(AddedSec)));
     }
     else SetStatus(Reason,true);
+}
+
+void UColdSteelSmeltingWidget::HandleAddFuel()
+{
+    AddFuelUnits(1);
+}
+
+void UColdSteelSmeltingWidget::HandleAddFuel5()
+{
+    AddFuelUnits(5);
+}
+
+void UColdSteelSmeltingWidget::HandleAddFuelMax()
+{
+    if(!World.IsValid()||!System)return;
+    AddFuelUnits(FMath::Max<int64>(1,System->MaxAddableFuelUnits(World.Get(),Cell)));
 }
 
 void UColdSteelSmeltingWidget::HandleClose()

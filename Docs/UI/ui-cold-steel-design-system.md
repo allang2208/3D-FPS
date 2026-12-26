@@ -1,5 +1,7 @@
 # 冷钢 UI 正式规则 · UE5
 
+**2026-12-25 仓库存入自动切页与 3 圈顺时针金色脉冲边框：** 玩家从背包/装备栏/夹层向仓库或储物容器放入物品（含右键直存、右键菜单「存入仓库」、拖拽/键盘放置、`全部存入`/`存入同类` 及联机共享容器，含堆叠与多段消耗品合并）提交成功后，仓库自动切换至新落位卡片所在页并在存在垂直滚动时将其滚入视口；该卡片边框沿圆角矩形外廓等速顺时针绘制 **3 圈金色脉冲流光**（`3 × 0.78 s = 2.34 s`，`Layer+6/7`，柔金外环 + 三层羽化流光 + 领头星芒，纯客户端 Slate 绘制零显存与专服开销）。短时间连续存入多件时以最新存入件为准，立即取消前件特效并仅在新件卡片重新起播；仓库内重排、取出、手动翻页、排序或关闭容器即刻清除，不驻留无效重绘。实现见 `ColdSteelWarehouseDepositPulse.h/.cpp`、`ColdSteelWarehouseWidget.cpp` 与 `ColdSteelInventoryPresentation.cpp`。
+
 **2026-12-23 全屏技能树秒开与零掉帧性能优化（P0–P2 全量落地）：**
 1. **主技能图标 `256×256` 规范化与共享缓存**：`Content/ColdSteelData/Skills/` 下全部 59 张 `1254×1254 / 1024×1024 / 512×512` 超大图标已规范化为 `256×256`（磁盘 **`111.36 MB → 5.93 MB`，-94.7%**；全部原图含 SHA-256 与一键回滚脚本备份于 `F:/FPSGAMEData/ArtProduction/SkillIconsNormalize_20261223/`）。新增 `GameInstance` 级共享图标子系统 `UColdSteelDataIconCache`（专服安全、负缓存、进入关卡后后台分帧 `≤2张/≤2ms` 预热），由技能树、`UColdSteelQuickSlot`、`UColdSteelMagicWheel` 与 `UColdSteelSkillPage` 共享，彻底消除重复同步硬解；`UColdSteelSkillPage` 嵌入态跳过全部 48 张旧总览图标与列表构建（仅元素箭按需取 3 张元素图标）。
 2. **技能树常驻复用与事件签名脏检查**：`UColdSteelHUDWidget::CloseSkillTree()` 改为 `SetScreenOpen(false)`（`Collapsed` 隐藏 + 摘除 `Model->OnChanged` + 暂停 `TreeCanvas`/`SpecCanvas`/`Notices` Tick）替代整屏销毁重建，二次打开即秒开；`WheelConfig` 改为首次点「魔法轮盘」懒创建；`Header.Summary` 改为事件缓存、`RefreshAll` 引入树/详情签名脏检查防止后台回血回蓝触发无关右栏重建。
@@ -904,3 +906,59 @@
   - 在城镇内正常打开背包页（`I` / `Tab` / 右侧「背包」入口）时自动同步展开个人主仓库（`Place 4, Container=""`），支持直接存取、整理、拖拽及右键快取快存，无需走到物理仓库箱旁，同时 100% 保留原有 `AColdSteelWarehouseChest` / `AVillageWarehouseActor` / 储物箱物理交互与开箱动画；
   - 仓库面板左缘对齐并贴合背包左侧展开，左缘中部（`ZOrder=43`）新增复刻高炉升级页签（`ColdSteelSmeltingLayout.cpp`）的 `64×36px` 无描边凸舌页签（左两角 `8px` 圆角、右两角直角 `+1px` 压线、`GlassTint` 底色、`14px` Medium 横排单行）：仓库展开态附着于仓库左缘显示「收回」（提示「收回仓库」），点击收回后平滑随动停靠至背包左缘并切换为「打开」（提示「打开仓库」），支持在不关闭背包的前提下独立反复开合仓库；切页、打开商店/各类工作台或离城自动让位收起，并豁免屏外点击关闭。
 - **城镇工作台全局仓库调用全量补齐**：全工程 15 类城镇工作台/建造制作系统逐项核查后，补齐**奥术强化/附魔台**（`ColdSteelEnhancementSystem.h/.cpp` / `ColdSteelEnhancementWidget.cpp` / `ColdSteelEnhancementStorage.cpp` / `ColdSteelStationNetwork.cpp`）的唯一缺口——城镇内附魔卷轴计数与扣除支持主背包 + 夹层 + 主仓库（`{0, 5, 4(main)}`，联机/专服按目标工作台位置权威一致判定），且工作台取回/替换装备支持主背包优先、满时夹层兜底。
+
+---
+
+## 20. 改造工作台全武器标点锚定与点位-导线脉冲特效（2026-12-25）
+
+- **全 42 把可改造武器与 15 套传说枪身模型空间锚定（`ArtisanRefitAnchors.h/.cpp` / `ArtisanRefitProjection.cpp`）**：
+  - 全部 22 把枪械与 15 套传说/底盘枪身统一采用与 `WPN_root` 对齐的去缩放厘米参考系（自动兼容 `+Y/+Z` 与 MW19 `-Z/-Y` 骨骼轴向，并保留角色视模缩放与实时已安装组件 `ESource::Component` 优先覆盖），消除原厂态与未装配件槽位因整体包围盒变化（如装消音器、大弹鼓、加长枪管）产生的标点漂移；
+  - 全部 20 把非枪械武器同步锚定实体几何部位：弓箭 `riser` 落于实体弓臂（避开空心 C 弧包围盒中心）、战锤 `hammer_heads`/`blade_material` 分落双侧锤头且 `rune` 落于锤柄、采集工具未装 `fitting` 落于斧/镐头楔眼、学徒长杖 5 槽贴合实装位、小圆盾 `wood_material` 锁木面且居中的 `grip_strap` 避让中心盾芯、单手刃未装 `lanyard` 落于柄尾挂孔；
+  - 卡片排布在保留 M16A2 既有 `4+4` 规则的同时，为全品类引入列内 `N!`（`≤ 720`）零交线最优行序求解器与 18 px 标点净空避让。
+- **三段式「点位起振 → 导线传导 → 端口收束」脉冲特效（`ArtisanRefitBench.cpp` / `M4GunsmithPreview.cpp`）**：
+  - 标点升级为精密光学准星（暗衬对比环 + 圆形细外圈 + 45° 四角微刻线 + 呼吸内菱芯），导线拐点升级为二次贝塞尔圆角并按真实弧长等速采样；
+  - 单周期 `2.40 s`（整除背景壁面 `12.0 s` 周期零跳变，槽位按黄金比例 `0.217` 错峰）：`0.00..0.36` 点位起振闪烁（十字星芒 + 双层谐波扩散光环）→ `0.10..0.78` 于闪点峰值无缝注入三层羽化流光（外晕/中束/白热细芯 + 切向领头星芒）沿线传出 → 抵达端口触发卡片接口微菱与竖条收束泛光；仅以 60 Hz 轻量重绘 Slate 线层，不增加 3D `SceneCapture` 与专服开销。
+
+---
+
+## 21. 物品缩略浮窗改造区重构：方案 B 双列槽卡 × 稀有度分色 × 0/N 精简行（2026-12-25，用户定稿）
+
+- **移除旧版缩略态优劣势汇总（覆盖全部 7 大可改造品类，含副手盾牌）**：悬停缩略浮窗（`Hover 424 px`）不再展示旧版「改造亮点 / 代价」及盾牌原 6 行「持盾特性」优劣势列表（最终属性变化已由顶部双段进度条呈现，固定双翼详情页右翼仍完整保留每件详细数值与 `特殊效果` 分列）。
+- **精确可改造槽位计数（`ColdSteelItemTooltipSummary.cpp`）**：同步工作台 `IsCategoryAvailable` 规则（按武器 `Allowed` 过滤并计入传说枪身一体枪口/单双战术轨封锁及 `IsFactoryDefaultOption` 排除），修复旧版以全局槽表导致手枪/短弓分母虚高的偏差。
+- **方案 B 双列槽位卡与 `0/N` 精简单行（`ColdSteelItemTooltipLayout.cpp` / `SColdSteelDossierWidgets.h`）**：
+  - 顶栏左侧为 `已装改造`（法杖已改态附加专精名），右侧并列展示零 Tick 纯客户端 Slate `SColdSteelModSlotPips`（按已装件稀有度着色的圆角进度格 + 暗灰空槽）与等宽 `X/Y`（满槽翠绿、部分亮白、`0/N` 静灰）。
+  - **已装改造（`X > 0`）**：自动按 **传说 → 特殊 → 通用** 稳定降序排列，以固定 2 列等宽槽卡呈现（奇数末行固定左半宽不拉满），单卡含左侧 3 px 稀有度竖条、顶行部位名 + 稀有度微标、底行单行件名：`传说` 绯红（`#FF4856 / #FFC4CE`）、`特殊` 鎏金（`#FFC648 / #FFE49C`）、`通用` 冷钢银（`#A2B8D6 / #E0EBF8`）。
+  - **未改造（`0/N`）**：保留单行精简 `已装改造 + 空槽进度格 + 0/N`，零展开空区。
+- **设计预览与 UE 5.8 D3D12 实拍归档**：[TooltipHoverMod_Preview.png](F:/FPSGAMEData/ArtReviews/ColdSteelUI/ItemTooltipModPreview20261225/TooltipHoverMod_Preview.png) / [UE58_D3D12_TooltipHoverMod_QA.png](F:/FPSGAMEData/ArtReviews/ColdSteelUI/ItemTooltipModPreview20261225/UE58_D3D12_TooltipHoverMod_QA.png)。
+
+---
+
+## 22. 世界拾取宽容瞄准与多物品扎堆滚轮选项卡（2026-12-25，用户定稿）
+
+- **宽容拾取探测与防抖动机制（`ColdSteelWorldInteraction.h/.cpp` / `ColdSteelPickup.h/.cpp`）**：
+  - **两阶段容错采集**：先按直击 + 宽容视锥（常规 `16° / 垂距 ≤42 cm / 眼距 ≤285 cm`，近身 `≤195 cm` 自动放宽至 `24° / 垂距 ≤52 cm`）捕获主目标，再以主目标为心采集 `65 cm` 聚类半径（且视角 `≤28°`）内的相邻可拾取物（含 `AColdSteelPickup` 与可回收 `ABowArrow`），按角距 + 距离 + `UniqueID` 稳定排序。
+  - **严格安全边界**：严守 180° 背后拒绝、`HasPickupLineOfSight` 防穿墙（仅忽略玩家与堆叠拾取物/箭矢及目标 12 cm 内直接支撑地面，墙体/门板完全阻断）、与非拾取交互物优先级（箱子/门/NPC/工作台/城防在直指准星时绝对优先）；新增基于世界时钟的 **`0.18 s` 聚焦防抖宽限期**，避免微抖闪烁。
+  - **单机/联机/专服唯一校验真源**：`AColdSteelPickup::CanInteract`、`UColdSteelSharedInventorySubsystem::Pickup`、`UColdSteelStatusModel::Pickup`（实时位置校验 `≤300 cm`）与 `ABowArrow::TryRecover` 统一复用 `ColdSteelWorldInteraction::CanInteractWithPickup`（远端以 `GetMeleeAimTransform + ControlRotation`、`≤310 cm / 35°` 校验），零新增 RPC 与存档字段，确保滚轮选中非首个扎堆物品在专服同样稳定拾取。
+- **城防同款多物品滚轮选项卡（`ColdSteelHUDInteractHint.cpp` / `FPSGAMEPlayerController.cpp`）**：
+  - 直接复用统一冷钢交互卡片（`InteractCardSpec` 冻结 `320 px` 宽度、`16/14/12 px` 字号、`20×20` 键帽、`56 px` 准星偏移、`0.000 px` 跨 DPI 漂移），共享行池扩至 **最多显示 8 项**，同步修复选中行左侧 `2.5 px` 金色焦点竖条内边距避免贴碰 `[E]` 键帽。
+  - **单物品零打扰**：仅检测到 1 个拾取物时维持标准单行 `[E] 拾取` 卡片，**绝不劫持鼠标滚轮**（滚轮正常切枪）。
+  - **多物品扎堆（`≥2`）与最多 8 行可滚轮下翻视口**：顶栏展示 `附近物品 · X/Total` 与右上 `⇅` 滚轮图标，单行内显示稀有度着色物品名（装备固定冷钢白 + 右侧金色 `+N` 强化等级；消耗品/材料按 `ColdSteelUI::RarityColor` 着色 + 右侧 `×N` 堆叠数；箭矢右侧 `回收`）；同屏最多显示 **8 行**，采用粘滞滑动视口（滚轮在 1–8 行内移动不抖动列表，继续下滚至第 9 项起逐行平滑下翻查看全部超量物品，到达末尾后循环回顶）；超过 8 项时卡片底部居中展示 `12 px` 动态滚动注释（顶部「**`下方还有 N 件物品 · 滚轮向下查看`**」、中段「**`上方 A 件 · 下方还有 B 件物品`**」、底部「**`已到底部 · 上方还有 N 件物品`**」），拾取任意项后保持原槽位顺位连拾、剩余项自动上补，降至 `≤8` 件时底部注释自动收起；滚轮路由遵循 `城防菜单 > LPVO 倍率 > 拾取多选 > 切枪`，`E` 键统一执行当前滚轮高亮项。
+- **UE 5.8 验收与实拍归档**：`ColdSteelInteractCardAudit` **`32/32 PASS`**、`PickupPileAudit` **`47/47 PASS`**；终验板 [UE58_D3D12_PickupPile_QA.png](F:/FPSGAMEData/ArtReviews/ColdSteelUI/PickupPileSelector20261225/UE58_D3D12_PickupPile_QA.png)。
+
+---
+
+## 23. 全 14 类工作台面板 Cold Steel V2 视觉、交互与性能统一规范（2026-12-25，用户定稿）
+
+- **公共主题层与自绘组件（`ColdSteelWorkbenchTheme.h/.cpp`）**：
+  - **统一冷钢 V2 表面与按工种点缀色**：所有工作台共享深冷钢壳层（`SurfaceShell #11161FF8` / `SurfaceHeader #171F2DFC` / `SurfaceCard #151C29EC` / `SurfaceInset #0E131DF2` / `SurfaceFooter #0D121BFA`）、按角圆角头尾带（`HeaderBrush (11,11,0,0)` / `FooterBrush (0,0,11,11)`，杜绝底角缺口）、`34×34` 工种徽标（`锻` 鎏金 / `木` 暖木金 / `裁` 冷钢蓝 / `枪` 枪钢蓝 / `炼` 炼金翡翠·高炉熔火橙 / `造` 鎏金 / `种` 翡翠 / `磨` 暖木金 / `火` 熔火橙 / `焚` 绯红 / `秘` 秘法紫），并挂载零 Tick 纯自绘 `SColdSteelWorkbenchChrome` / `UColdSteelWorkbenchChrome`（顶部 28 段连续 $cos^2$ 金属高光线 + 四角 12 段顺圆角贴合弧形金属包边）。
+  - **防重叠两行顶栏架构**：所有右侧抽屉工作台统一采用 `[工种徽标] | [标题 18px Medium 换行截断 + 城镇/随身供料状态胶囊] | [规则 ?] [Esc 关闭]` 两行左置 + 右置按钮排布，彻底消除窄屏下标题与供料胶囊碰撞，并将静态长段「操作说明」卡片默认折叠由顶栏 `规则 ? / 规则 -` 开关按需展开。
+  - **高对比主操作钮与禁用态可读性**：`StyleButton` 统一按 `PrimaryAccent / Secondary / CloseEsc / RulesPill / ChipIdle / ChipSelected / Positive / Danger` 分级并调用 `DisableButtonFocus`（消除全工作台按钮键盘焦点劫持），配套 `SyncPrimaryButtonInk` 确保主操作钮可用时呈现亮主题色底 + 深墨字、禁用时自动切换暗冷钢底 + 清晰冷银字（`#8A96AA`）。
+  - **三段式品质保底/上限预览条（`SColdSteelWorkbenchStatBar` / `UColdSteelWorkbenchStatBar`）**：统一装配于锻造、木工、裁缝、枪械制造状态卡（基底冷钢 + 选材保底翡翠 + 满工艺上限鎏金）及秘法工坊数值对比表（`Before → After` 双段直观条）。
+- **工种专属交互与缺陷根治**：
+  - **A 族工艺五台（锻造 / 木工 / 裁缝 / 枪械 / 炼药）**：锻造/木工/裁缝/枪械全部新增带缓存 PNG 图标、实时 `+N%` 增幅与库存数的横向可视材质芯片（Chip）点击即切并实时联动保底预览与三段条；枪械弹药页补充 `×1 / ×5 / ×10 / 最大` 快捷批量。
+  - **B/C/D 族七台（通用工作台 / 种植地 / 高炉冶炼 / 篝火 / 风车磨坊 / 焚化炉 / 秘法工坊）**：通用工作台隐藏未实现的占位「升级轴一/二/三」左缘页签与弹层并补齐 `×1 / ×5 / ×10 / 最大` 快捷批量（种植模式自动切换 `种` 翡翠徽标）；高炉冶炼完整保留真实三轴升级弹层并统一为熔火橙 V2 外观 + 快捷批量；风车磨坊与篝火同步补齐快捷批量；焚化炉与秘法工坊升级为 Slate `SColdSteelWorkbenchChrome` 外壳。
+  - **全工程滚动条白边根治与零冗余模糊/同步解码性能红线**：
+    - `ColdSteelScrollBar.cpp` 补齐 `ApplyGoldScroll` / `ConfigureGoldScrollBox` / `UColdSteelScrollBox` 遗漏的 `SetWidgetStyle(GoldScrollBoxStyle())` / `SetStyle(&GoldScrollBoxStyle())`，彻底根治全游戏所有可滚面板底部的默认白色滚动阴影条；
+    - 全 12 座工作台统一调用 `DisableRedundantBlur`（97% 不透明暗钢壳下禁用 `BlurRadius=21` 冗余全屏模糊与 GPU 回读），并将所有散落 `FImageUtils::ImportFileAsTexture2D`（含 `ColdSteelCookingWidget` / `ColdSteelCookingBookWidget` / 锻造 / 木工 / 枪械 / 工作台 / 冶炼 / 篝火 / 磨坊 / 强化）统一切换至 `GameInstance` 共享 `UColdSteelDataIconCache`；
+    - 同步修复 `ColdSteelCookingWidget.cpp` 缺失字形 `▸`（`U+25B8`）→ `◆`。
+- **UE 5.8 D3D12 实拍与审计归档**：`ColdSteelInteractCardAudit` **`32/32 PASS`**，`-WorkbenchV2Audit`（`WorkbenchV2Audit.inl`）**`58/58 PASS`**（0 冗余模糊、0 按钮焦点泄漏、0 顶栏重叠、0 滚动白边）；概念设计稿与真引擎 D3D12 终验板 [01_Workbench_Before_vs_After_Concept.png](F:/FPSGAMEData/ArtReviews/ColdSteelUI/WorkbenchPanelAudit20261225/01_Workbench_Before_vs_After_Concept.png) / [02_All_14_Workbenches_Unified_System_Blueprint.png](F:/FPSGAMEData/ArtReviews/ColdSteelUI/WorkbenchPanelAudit20261225/02_All_14_Workbenches_Unified_System_Blueprint.png) / [UE58_D3D12_WorkbenchV2_QA.png](F:/FPSGAMEData/ArtReviews/ColdSteelUI/WorkbenchPanelAudit20261225/UE58_D3D12_WorkbenchV2_QA.png)。

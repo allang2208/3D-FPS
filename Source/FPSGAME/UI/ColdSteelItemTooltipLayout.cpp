@@ -368,6 +368,203 @@ void UColdSteelItemTooltip::AddHighlightStrip(UVerticalBox* Parent,const FColdSt
     }
 }
 
+void UColdSteelItemTooltip::AddModificationSummaryCard(UVerticalBox* Parent,float AvailWidth)
+{
+    if(Presentation.ModTotalSlots<=0)return;
+    const bool bHasMods=!Presentation.InstalledMods.IsEmpty();
+
+    const FLinearColor CardBg = bHasMods
+        ? FLinearColor::FromSRGBColor(FColor(19, 28, 40, 226))
+        : FLinearColor::FromSRGBColor(FColor(17, 24, 36, 178));
+    const FLinearColor CardBorder = bHasMods
+        ? ColdSteelUI::CornerCrafted.CopyWithNewOpacity(0.38f)
+        : ColdSteelUI::CornerCrafted.CopyWithNewOpacity(0.24f);
+
+    auto* Card=WidgetTree->ConstructWidget<UBorder>();
+    Card->SetBrush(ColdSteelUI::RoundedBrush(CardBg, 7.f/Scale, CardBorder, 1.f/Scale));
+    Card->SetPadding(bHasMods ? FMargin(11/Scale, 9/Scale, 11/Scale, 9/Scale) : FMargin(11/Scale, 7/Scale, 11/Scale, 7/Scale));
+    Parent->AddChildToVerticalBox(Card)->SetPadding(FMargin(0, 8/Scale, 0, 0));
+
+    auto* Stack=WidgetTree->ConstructWidget<UVerticalBox>();
+    Card->SetContent(Stack);
+
+    // Header row: left "已装改造" (+ Staff specialty if any), right rarity-colored slot pips + "X/Y"
+    auto* Head=WidgetTree->ConstructWidget<UHorizontalBox>();
+    Stack->AddChildToVerticalBox(Head);
+
+    FString Heading = TEXT("已装改造");
+    if(bHasMods && Presentation.DetailKind==ColdSteelDetail::EKind::Staff && !Presentation.StaffSpecialtyLabel.IsEmpty())
+    {
+        Heading = TEXT("已装改造 · ") + Presentation.StaffSpecialtyLabel;
+    }
+    auto* Title=Text(Heading, 11.5f, bHasMods ? ColdSteelUI::CornerCrafted : ColdSteelUI::ItemTooltipSecondary, true);
+    Title->SetAutoWrapText(false);
+    Title->SetWrapTextAt(0.f);
+    Title->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
+    auto* TitleSlot=Head->AddChildToHorizontalBox(Title);
+    TitleSlot->SetSize(TooltipFill());
+    TitleSlot->SetVerticalAlignment(VAlign_Center);
+
+    TArray<uint8> FilledTiers;
+    FilledTiers.Reserve(Presentation.InstalledMods.Num());
+    for(const auto& M : Presentation.InstalledMods)FilledTiers.Add(M.Tier);
+
+    auto* PipsHost=WidgetTree->ConstructWidget<UNativeWidgetHost>();
+    PipsHost->SetVisibility(ESlateVisibility::HitTestInvisible);
+    PipsHost->SetContent(SNew(SColdSteelModSlotPips)
+        .FilledTiers(MoveTemp(FilledTiers))
+        .TotalSlots(Presentation.ModTotalSlots)
+        .PixelScale(Scale));
+    auto* PipsSlot=Head->AddChildToHorizontalBox(PipsHost);
+    PipsSlot->SetVerticalAlignment(VAlign_Center);
+    PipsSlot->SetPadding(FMargin(8/Scale, 0, 8/Scale, 0));
+
+    const FLinearColor CountCol = !bHasMods
+        ? ColdSteelUI::ItemTooltipMuted
+        : (Presentation.ModInstalledCount >= Presentation.ModTotalSlots
+            ? ColdSteelUI::ItemTooltipPositive
+            : ColdSteelUI::ItemTooltipText);
+    auto* CountTxt=MonoText(FString::Printf(TEXT("%d/%d"), Presentation.ModInstalledCount, Presentation.ModTotalSlots), 12.f, CountCol, true);
+    CountTxt->SetAutoWrapText(false);
+    CountTxt->SetWrapTextAt(0.f);
+    CountTxt->SetJustification(ETextJustify::Right);
+    auto* CountSlot=Head->AddChildToHorizontalBox(CountTxt);
+    CountSlot->SetVerticalAlignment(VAlign_Center);
+
+    // Unmodified weapon (0/N): stop here as a sleek single-line bar
+    if(!bHasMods)return;
+
+    // Subtle internal separator + Option B 2-column structured slot cards
+    AddRule(Stack, 6, 7, false, true);
+
+    const float CellGap = 6.f / Scale;
+    const float CellW = FMath::Max(1.f, (AvailWidth - 22.f / Scale - CellGap) * 0.5f);
+    const int32 ModCount = Presentation.InstalledMods.Num();
+    for(int32 RowStart = 0; RowStart < ModCount; RowStart += 2)
+    {
+        auto* Pair=WidgetTree->ConstructWidget<UHorizontalBox>();
+        Stack->AddChildToVerticalBox(Pair)->SetPadding(FMargin(0, RowStart > 0 ? 6/Scale : 0, 0, 0));
+
+        for(int32 Col = 0; Col < 2; ++Col)
+        {
+            const int32 Idx = RowStart + Col;
+            const FMargin ColPad(Col == 0 ? 0.f : CellGap * 0.5f, 0.f, Col == 0 ? CellGap * 0.5f : 0.f, 0.f);
+            auto* CellBox=WidgetTree->ConstructWidget<USizeBox>();
+            CellBox->SetWidthOverride(CellW);
+            CellBox->SetVisibility(ESlateVisibility::HitTestInvisible);
+            if(Idx >= ModCount)
+            {
+                auto* ESlot=Pair->AddChildToHorizontalBox(CellBox);
+                ESlot->SetPadding(ColPad);
+                continue;
+            }
+
+            const auto& Item = Presentation.InstalledMods[Idx];
+            const bool bLeg = Item.Tier >= 2;
+            const bool bSpec = Item.Tier == 1;
+
+            const FLinearColor FillCol =
+                bLeg  ? FLinearColor::FromSRGBColor(FColor(224, 52, 70, 46)) :
+                bSpec ? FLinearColor::FromSRGBColor(FColor(218, 174, 72, 40)) :
+                        FLinearColor::FromSRGBColor(FColor(142, 170, 208, 28));
+            const FLinearColor OutlineCol =
+                bLeg  ? FLinearColor::FromSRGBColor(FColor(245, 84, 100, 178)) :
+                bSpec ? FLinearColor::FromSRGBColor(FColor(238, 196, 94, 162)) :
+                        FLinearColor::FromSRGBColor(FColor(148, 176, 212, 92));
+            const FLinearColor AccentCol =
+                bLeg  ? FLinearColor::FromSRGBColor(FColor(255, 72, 86, 255)) :
+                bSpec ? FLinearColor::FromSRGBColor(FColor(255, 198, 72, 255)) :
+                        FLinearColor::FromSRGBColor(FColor(162, 184, 214, 255));
+            const FLinearColor SlotCol =
+                bLeg  ? FLinearColor::FromSRGBColor(FColor(232, 158, 168, 255)) :
+                bSpec ? FLinearColor::FromSRGBColor(FColor(204, 180, 126, 255)) :
+                        FLinearColor::FromSRGBColor(FColor(138, 158, 186, 255));
+            const FLinearColor NameCol =
+                bLeg  ? FLinearColor::FromSRGBColor(FColor(255, 196, 206, 255)) :
+                bSpec ? FLinearColor::FromSRGBColor(FColor(255, 228, 156, 255)) :
+                        FLinearColor::FromSRGBColor(FColor(224, 235, 248, 255));
+
+            auto* Cell=WidgetTree->ConstructWidget<UBorder>();
+            Cell->SetBrush(ColdSteelUI::RoundedBrush(FillCol, 5.f/Scale, OutlineCol, 1.f/Scale));
+            Cell->SetPadding(FMargin(4/Scale, 4/Scale, 7/Scale, 5/Scale));
+            Cell->SetVisibility(ESlateVisibility::HitTestInvisible);
+
+            auto* CellRow=WidgetTree->ConstructWidget<UHorizontalBox>();
+            Cell->SetContent(CellRow);
+
+            // Left 3px rarity accent bar
+            auto* BarSz=WidgetTree->ConstructWidget<USizeBox>();
+            BarSz->SetWidthOverride(3.f/Scale);
+            auto* BarFill=WidgetTree->ConstructWidget<UBorder>();
+            BarFill->SetBrush(ColdSteelUI::RoundedBrush(AccentCol, 1.5f/Scale, FLinearColor::Transparent, 0.f));
+            BarFill->SetPadding(FMargin(0));
+            BarSz->SetContent(BarFill);
+            auto* BarSlot=CellRow->AddChildToHorizontalBox(BarSz);
+            BarSlot->SetVerticalAlignment(VAlign_Fill);
+            BarSlot->SetPadding(FMargin(0, 1/Scale, 6/Scale, 1/Scale));
+
+            // Content column: top micro-row (slot label + rarity badge), bottom part name
+            auto* InfoCol=WidgetTree->ConstructWidget<UVerticalBox>();
+            auto* InfoSlot=CellRow->AddChildToHorizontalBox(InfoCol);
+            InfoSlot->SetSize(TooltipFill());
+            InfoSlot->SetVerticalAlignment(VAlign_Center);
+
+            auto* TopLine=WidgetTree->ConstructWidget<UHorizontalBox>();
+            InfoCol->AddChildToVerticalBox(TopLine);
+
+            auto* SlotTxt=Text(Item.SlotLabel, 10.f, SlotCol, false);
+            SlotTxt->SetAutoWrapText(false);
+            SlotTxt->SetWrapTextAt(0.f);
+            SlotTxt->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
+            auto* STSlot=TopLine->AddChildToHorizontalBox(SlotTxt);
+            STSlot->SetSize(TooltipFill());
+            STSlot->SetVerticalAlignment(VAlign_Center);
+
+            const FString TierStr = bLeg ? TEXT("传说") : bSpec ? TEXT("特殊") : TEXT("通用");
+            if(bLeg || bSpec)
+            {
+                const FLinearColor BadgeBg = bLeg
+                    ? FLinearColor::FromSRGBColor(FColor(245, 76, 92, 62))
+                    : FLinearColor::FromSRGBColor(FColor(238, 192, 82, 54));
+                auto* BadgeBox=WidgetTree->ConstructWidget<UBorder>();
+                BadgeBox->SetBrush(ColdSteelUI::RoundedBrush(BadgeBg, 3.f/Scale, FLinearColor::Transparent, 0.f));
+                BadgeBox->SetPadding(FMargin(4/Scale, 0.5f/Scale));
+                BadgeBox->SetHorizontalAlignment(HAlign_Center);
+                BadgeBox->SetVerticalAlignment(VAlign_Center);
+                auto* BadgeTxt=Text(TierStr, 9.5f, NameCol, true);
+                BadgeTxt->SetAutoWrapText(false);
+                BadgeTxt->SetWrapTextAt(0.f);
+                BadgeBox->SetContent(BadgeTxt);
+                auto* BSlot=TopLine->AddChildToHorizontalBox(BadgeBox);
+                BSlot->SetVerticalAlignment(VAlign_Center);
+                BSlot->SetPadding(FMargin(4/Scale, 0, 0, 0));
+            }
+            else
+            {
+                auto* CommonTxt=Text(TierStr, 9.5f, FLinearColor::FromSRGBColor(FColor(138, 158, 186, 178)), true);
+                CommonTxt->SetAutoWrapText(false);
+                CommonTxt->SetWrapTextAt(0.f);
+                CommonTxt->SetJustification(ETextJustify::Right);
+                auto* CSlot=TopLine->AddChildToHorizontalBox(CommonTxt);
+                CSlot->SetVerticalAlignment(VAlign_Center);
+                CSlot->SetPadding(FMargin(4/Scale, 0, 0, 0));
+            }
+
+            auto* NameTxt=Text(Item.PartName, 11.5f, NameCol, true);
+            NameTxt->SetAutoWrapText(false);
+            NameTxt->SetWrapTextAt(0.f);
+            NameTxt->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
+            InfoCol->AddChildToVerticalBox(NameTxt)->SetPadding(FMargin(0, 2/Scale, 0, 0));
+
+            CellBox->SetContent(Cell);
+            auto* CSlot=Pair->AddChildToHorizontalBox(CellBox);
+            CSlot->SetHorizontalAlignment(HAlign_Fill);
+            CSlot->SetVerticalAlignment(VAlign_Fill);
+            CSlot->SetPadding(ColPad);
+        }
+    }
+}
+
 void UColdSteelItemTooltip::AddShieldPreviewCard(UVerticalBox* Parent,float AvailWidth)
 {
     if(Presentation.SummaryPreview.IsEmpty())return;
@@ -990,16 +1187,28 @@ void UColdSteelItemTooltip::BuildStandardBody(UVerticalBox* Body)
     Body->AddChildToVerticalBox(ScopeText)->SetPadding(FMargin(0,bShowHoverScope?6/Scale:0,0,0));
     ScopeText->SetVisibility(bShowHoverScope?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
 
-    // Shield dedicated 6-row preview card (gains on top, drawbacks never truncated)
+    // Enchantment highlight strips first (Style == 0, blue)
+    for(const auto& H : Presentation.HoverHighlights)
+    {
+        if(H.Style==0)AddHighlightStrip(Body, H, Avail);
+    }
+
+    // Unified Option B modification summary card for all modifiable weapons & shields (shows 0/N compact row when unmodified)
+    if(!bPinned && Presentation.ModTotalSlots > 0)
+    {
+        AddModificationSummaryCard(Body, Avail);
+    }
+
+    // Remaining highlight strips (Bow/Staff innate traits gold, Spellbook/Throwable warnings red)
+    for(const auto& H : Presentation.HoverHighlights)
+    {
+        if(H.Style!=0)AddHighlightStrip(Body, H, Avail);
+    }
+
+    // Optional legacy preview card (only populated if a non-modifiable item sets SummaryPreview)
     if(!Presentation.SummaryPreview.IsEmpty())
     {
         AddShieldPreviewCard(Body, Avail);
-    }
-
-    // Hover highlight strips (Enchant blue / Mod green / Bow-Staff trait gold / Spellbook focus red)
-    for(const auto& H : Presentation.HoverHighlights)
-    {
-        AddHighlightStrip(Body, H, Avail);
     }
 
     // Legacy preview rows (e.g. non-weapon items with bPreview)

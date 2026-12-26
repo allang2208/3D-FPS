@@ -4,6 +4,7 @@
 #include "Engine/StreamableManager.h"
 #include "ColdSteelWorldInteraction.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelItemRarity.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -46,6 +47,22 @@ void AColdSteelPickup::InitializeItem(const FColdSteelItem& Item)
     Body->SetMassOverrideInKg(NAME_None,Gun?3.4f:bVoxelBlock?2.5f:bProductionMaterial?ProductionMassKg:.4f);Body->SetEnableGravity(true);Body->SetSimulatePhysics(HasAuthority()&&(!bProductionMaterial||bProductionMaterialReady));
     BuildLootGlow(Item);
     FString Name=ColdSteelInventory::Text(Item,TEXT("name"));if(Name.IsEmpty())Name=Item.Definition;
+    DisplayName=Name;
+    DisplayCount=FMath::Max<int64>(1,Item.Count);
+    bDisplayEquipment=ColdSteelItemRarity::IsEquipment(Item);
+    DisplayEnhanceLevel=bDisplayEquipment?FMath::Max(0,int32(ColdSteelInventory::Number(Item,TEXT("enhanceLevel")))):0;
+    if(bDisplayEquipment)
+    {
+        DisplayNameColor=FLinearColor::FromSRGBColor(FColor(238,238,238,255));
+    }
+    else
+    {
+        FString Rarity=ColdSteelInventory::Text(Item,TEXT("rarity"));
+        if(Rarity.IsEmpty())Rarity=ColdSteelInventory::Text(Item,TEXT("grade"));
+        DisplayNameColor=(Rarity.IsEmpty()||Rarity==TEXT("common"))
+            ? FLinearColor::FromSRGBColor(FColor(238,238,238,255))
+            : ColdSteelUI::RarityColor(Rarity);
+    }
     PromptCaption=FString::Printf(TEXT("拾取 %s ×%lld"),*Name,Item.Count); // 准星统一小浮窗读取；不再有模型上方名牌
 }
 void AColdSteelPickup::InitializeSharedItem(const FColdSteelItem& Item)
@@ -74,7 +91,10 @@ void AColdSteelPickup::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME_CONDITION(AColdSteelPickup,SharedItem,COND_InitialOnly);
 }
-bool AColdSteelPickup::CanInteract(const APawn* Pawn)const{return !bWorkbenchDisplay&&!ItemId.IsEmpty()&&IsValid(Pawn)&&FVector::DistSquared(Pawn->GetActorLocation(),GetActorLocation())<=FMath::Square(250.f)&&ColdSteelWorldInteraction::IsFocused(Pawn,this);}
+bool AColdSteelPickup::CanInteract(const APawn* Pawn)const
+{
+    return IsCollectibleActor()&&ColdSteelWorldInteraction::CanInteractWithPickup(Pawn,this,GetActorLocation());
+}
 void AColdSteelPickup::Tick(float Delta)
 {
     Super::Tick(Delta);

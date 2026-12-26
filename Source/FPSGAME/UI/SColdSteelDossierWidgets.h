@@ -319,3 +319,98 @@ private:
     bool bAutoRotatePortrait = false;
     float PortraitAngleDeg = 90.f;
 };
+
+/**
+ * Compact rarity-colored slot progress pips for Hover Tooltip modification summary:
+ * - Each installed slot renders as a rounded capsule in its tier accent (Legendary red / Special gold / Common steel)
+ * - Uninstalled slots render as recessed slate capsules so X/Y fill ratio reads at a glance
+ * - Zero Tick, pure client Slate paint, DPI-scaled via PixelScale
+ */
+class SColdSteelModSlotPips final : public SLeafWidget
+{
+public:
+    SLATE_BEGIN_ARGS(SColdSteelModSlotPips)
+        : _TotalSlots(0)
+        , _PixelScale(1.f)
+    {}
+        SLATE_ARGUMENT(TArray<uint8>, FilledTiers)
+        SLATE_ARGUMENT(int32, TotalSlots)
+        SLATE_ARGUMENT(float, PixelScale)
+    SLATE_END_ARGS()
+
+    void Construct(const FArguments& Args)
+    {
+        FilledTiers = Args._FilledTiers;
+        TotalSlots = FMath::Clamp(Args._TotalSlots, 0, 16);
+        PixelScale = FMath::Max(0.1f, Args._PixelScale);
+        SetCanTick(false);
+    }
+
+    virtual FVector2D ComputeDesiredSize(float) const override
+    {
+        if (TotalSlots <= 0) return FVector2D::ZeroVector;
+        const float PipW = (TotalSlots <= 6 ? 10.f : 8.f) / PixelScale;
+        const float Gap = 3.f / PixelScale;
+        const float H = 12.f / PixelScale;
+        const float W = TotalSlots * PipW + FMath::Max(0, TotalSlots - 1) * Gap + 2.f / PixelScale;
+        return FVector2D(W, H);
+    }
+
+    virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FSlateRect&,
+        FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool) const override
+    {
+        if (TotalSlots <= 0) return Layer;
+        const FVector2f Local = FVector2f(Geometry.GetLocalSize());
+        const FLinearColor StyleTint = Style.GetColorAndOpacityTint();
+
+        const float PipW = (TotalSlots <= 6 ? 10.f : 8.f) / PixelScale;
+        const float PipH = 5.f / PixelScale;
+        const float Gap = 3.f / PixelScale;
+        const float Radius = 2.f / PixelScale;
+        const float StartX = 1.f / PixelScale;
+        const float Y0 = (Local.Y - PipH) * 0.5f;
+
+        auto DrawBox = [&](int32 DrawLayer, FVector2f Pos, FVector2f Dim, float R,
+            const FLinearColor& Fill, const FLinearColor& Outline = FLinearColor::Transparent, float OutlineW = 0.f)
+        {
+            FSlateBrush B = ColdSteelUI::RoundedBrush(FLinearColor::White, R, Outline, OutlineW);
+            B.OutlineSettings.bUseBrushTransparency = false;
+            FSlateDrawElement::MakeBox(
+                Out, DrawLayer,
+                Geometry.ToPaintGeometry(Dim, FSlateLayoutTransform(Pos)),
+                &B, ESlateDrawEffect::None, Fill * StyleTint);
+        };
+
+        for (int32 I = 0; I < TotalSlots; ++I)
+        {
+            const float Px = StartX + I * (PipW + Gap);
+            if (I < FilledTiers.Num())
+            {
+                const uint8 Tier = FilledTiers[I];
+                const FLinearColor Accent =
+                    Tier >= 2 ? FLinearColor::FromSRGBColor(FColor(255, 72, 86, 255)) :
+                    Tier == 1 ? FLinearColor::FromSRGBColor(FColor(255, 198, 72, 255)) :
+                                FLinearColor::FromSRGBColor(FColor(162, 184, 214, 255));
+                if (Tier >= 1)
+                {
+                    const float Halo = 1.f / PixelScale;
+                    DrawBox(Layer, FVector2f(Px - Halo, Y0 - Halo), FVector2f(PipW + Halo * 2.f, PipH + Halo * 2.f),
+                        3.f / PixelScale, Accent.CopyWithNewOpacity(0.28f));
+                }
+                DrawBox(Layer + 1, FVector2f(Px, Y0), FVector2f(PipW, PipH), Radius, Accent);
+            }
+            else
+            {
+                DrawBox(Layer, FVector2f(Px, Y0), FVector2f(PipW, PipH), Radius,
+                    FLinearColor::FromSRGBColor(FColor(140, 164, 198, 34)),
+                    FLinearColor::FromSRGBColor(FColor(140, 164, 198, 66)), 1.f / PixelScale);
+            }
+        }
+        return Layer + 2;
+    }
+
+private:
+    TArray<uint8> FilledTiers;
+    int32 TotalSlots = 0;
+    float PixelScale = 1.f;
+};

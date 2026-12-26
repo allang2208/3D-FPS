@@ -9,6 +9,8 @@
 #include "ColdSteelHUDWidget.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelWorkbenchTheme.h"
+#include "ColdSteelUIAudio.h"
 #include "ColdSteelCraftingResultStyle.h"
 #include "ColdSteelItemTooltipData.h"
 #include "../Weapons/GunsmithSystem.h"
@@ -27,6 +29,7 @@
 #include "Components/GridSlot.h"
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
+#include "Components/Image.h"
 #include "Components/Overlay.h"
 #include "Components/OverlaySlot.h"
 #include "Components/ProgressBar.h"
@@ -47,17 +50,22 @@ namespace ColdSteelForgePresentation
 void SetText(UTextBlock* Widget,const FString& Value)
 {if(Widget&&Widget->GetText().ToString()!=Value)Widget->SetText(FText::FromString(Value));}
 }
+void UColdSteelForgeChipProxy::Clicked()
+{
+    if(auto* Owner=Panel.Get())Owner->HandleMetalChipClicked(Index);
+}
 void UColdSteelForgingWidget::Configure(UColdSteelHUDWidget* Owner){HUD=Owner;}
 UTextBlock* UColdSteelForgingWidget::Text(const FString& Caption,float Pixels,bool bNumeric,bool bMedium)
 {
     auto* T=WidgetTree->ConstructWidget<UTextBlock>();T->SetText(FText::FromString(Caption));T->SetAutoWrapText(false);
     const float FontScale=Scale>0?Scale:1.f;
-    T->SetFont(bNumeric?GunsmithUI::NumberFont(Pixels/FontScale,bMedium):GunsmithUI::TextFont(Pixels/FontScale,bMedium));
+    T->SetFont(ColdSteelWorkbenchTheme::WorkbenchFont(Pixels,FontScale,bNumeric,bMedium));
     T->SetColorAndOpacity(ColdSteelUI::TextPrimary);Labels.Add({T,Pixels,bNumeric,bMedium});return T;
 }
 UButton* UColdSteelForgingWidget::Button(const FString& Caption,UTextBlock*& Label)
 {
-    auto* B=WidgetTree->ConstructWidget<UButton>();Label=Text(Caption,14,false,true);Label->SetJustification(ETextJustify::Center);
+    auto* B=WidgetTree->ConstructWidget<UButton>();ColdSteelWorkbenchTheme::DisableButtonFocus(B);
+    Label=Text(Caption,13.5f,false,true);Label->SetJustification(ETextJustify::Center);
     Label->SetAutoWrapText(false);Label->SetWrapTextAt(0);
     B->SetContent(Label);
     auto* LabelSlot=Cast<UButtonSlot>(Label->Slot);LabelSlot->SetHorizontalAlignment(HAlign_Fill);LabelSlot->SetVerticalAlignment(VAlign_Center);
@@ -99,7 +107,7 @@ void UColdSteelForgingWidget::EnsureMaterialRows(int32 Count)
         }
         auto* State=Text(TEXT(""),14);Row.State=State;
         State->SetAutoWrapText(false);State->SetJustification(ETextJustify::Right);
-        const int32 GridRow=MaterialRows.Num()+1;
+        const int32 GridRow=MaterialRows.Num()+2;
         AddMaterialCell(Name,GridRow,0);AddMaterialCell(Amount,GridRow,1);AddMaterialCell(State,GridRow,2);
         Name->SetVisibility(ESlateVisibility::Collapsed);Amount->SetVisibility(ESlateVisibility::Collapsed);State->SetVisibility(ESlateVisibility::Collapsed);
         MaterialRows.Add(Row);
@@ -114,15 +122,35 @@ void UColdSteelForgingWidget::NativeOnInitialized()
     auto* Layers=WidgetTree->ConstructWidget<UOverlay>();Shell->SetContent(Layers);
     Blur=WidgetTree->ConstructWidget<UBackgroundBlur>();auto* BlurSlot=Layers->AddChildToOverlay(Blur);BlurSlot->SetHorizontalAlignment(HAlign_Fill);BlurSlot->SetVerticalAlignment(VAlign_Fill);
     Blur->SetVisibility(ESlateVisibility::HitTestInvisible);
-    auto* Tint=WidgetTree->ConstructWidget<UBorder>();Tint->SetBrushColor(ColdSteelUI::GlassTint);Tint->SetPadding(0);
+    auto* Tint=WidgetTree->ConstructWidget<UBorder>();TintSurface=Tint;Tint->SetBrush(ColdSteelWorkbenchTheme::ShellBrush(1.f));Tint->SetPadding(0);
     Tint->SetHorizontalAlignment(HAlign_Fill);Tint->SetVerticalAlignment(VAlign_Fill);
     auto* TintSlot=Layers->AddChildToOverlay(Tint);TintSlot->SetHorizontalAlignment(HAlign_Fill);TintSlot->SetVerticalAlignment(VAlign_Fill);
+    Chrome=WidgetTree->ConstructWidget<UColdSteelWorkbenchChrome>();
+    Chrome->Configure(ColdSteelWorkbenchTheme::AccentGold,1.f);
+    auto* ChromeSlot=Layers->AddChildToOverlay(Chrome);ChromeSlot->SetHorizontalAlignment(HAlign_Fill);ChromeSlot->SetVerticalAlignment(VAlign_Fill);
     auto* Stack=WidgetTree->ConstructWidget<UVerticalBox>();Tint->SetContent(Stack);
-    Header=WidgetTree->ConstructWidget<UBorder>();Header->SetBrushColor(ColdSteelUI::HeaderTint);Stack->AddChildToVerticalBox(Header);
+    Header=WidgetTree->ConstructWidget<UBorder>();Header->SetBrush(ColdSteelWorkbenchTheme::HeaderBrush(1.f));Stack->AddChildToVerticalBox(Header);
     auto* Head=WidgetTree->ConstructWidget<UHorizontalBox>();Header->SetContent(Head);
-    auto* Title=Text(TEXT("锻造 · 铸造台"),20,false,true);auto* TitleSlot=Head->AddChildToHorizontalBox(Title);TitleSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));TitleSlot->SetVerticalAlignment(VAlign_Center);
-    UTextBlock* CloseLabel=nullptr;auto* Close=Button(TEXT("×"),CloseLabel);Close->OnClicked.AddDynamic(this,&ThisClass::HandleClose);
-    CloseSize=WidgetTree->ConstructWidget<USizeBox>();CloseSize->SetContent(Close);ButtonSizes.Add(CloseSize);Head->AddChildToHorizontalBox(CloseSize)->SetVerticalAlignment(VAlign_Center);
+    UBorder* OutBadgeBorder=nullptr;UTextBlock* OutBadgeGlyph=nullptr;
+    BadgeSize=ColdSteelWorkbenchTheme::BuildCraftBadge(WidgetTree,TEXT("锻"),ColdSteelWorkbenchTheme::AccentGold,ColdSteelWorkbenchTheme::AccentGoldBg,ColdSteelWorkbenchTheme::AccentGoldBright,1.f,OutBadgeBorder,OutBadgeGlyph);
+    BadgeBorder=OutBadgeBorder;BadgeGlyph=OutBadgeGlyph;
+    if(auto* BS=Head->AddChildToHorizontalBox(BadgeSize)){BS->SetVerticalAlignment(VAlign_Center);BS->SetPadding(FMargin(0,0,10,0));}
+    auto* TitleStack=WidgetTree->ConstructWidget<UVerticalBox>();
+    TitleStack->SetClipping(EWidgetClipping::ClipToBounds);
+    auto* TitleSlot=Head->AddChildToHorizontalBox(TitleStack);TitleSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));TitleSlot->SetVerticalAlignment(VAlign_Center);TitleSlot->SetPadding(FMargin(0,0,6,0));
+    auto* Title=Text(TEXT("锻造·铸造台"),18,false,true);Title->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
+    TitleStack->AddChildToVerticalBox(Title);
+    UTextBlock* OutSupplyLabel=nullptr;
+    SupplyPill=ColdSteelWorkbenchTheme::BuildPill(WidgetTree,ColdSteelWorkbenchTheme::SupplyBadgeText(false),ColdSteelWorkbenchTheme::SurfaceInset,ColdSteelWorkbenchTheme::CardBorder,ColdSteelUI::TextSecondary,1.f,OutSupplyLabel,10.5f,true);
+    SupplyPillLabel=OutSupplyLabel;
+    if(auto* SS=TitleStack->AddChildToVerticalBox(SupplyPill)){SS->SetHorizontalAlignment(HAlign_Left);SS->SetPadding(FMargin(0,3,0,0));}
+    UTextBlock* OutRulesLabel=nullptr;RulesButton=Button(ColdSteelWorkbenchTheme::RulesButtonCaption(false),OutRulesLabel);RulesButtonLabel=OutRulesLabel;
+    RulesButtonLabel->SetColorAndOpacity(ColdSteelWorkbenchTheme::AccentSteelBlue);
+    RulesButton->OnClicked.AddDynamic(this,&ThisClass::HandleRulesToggle);
+    RulesSize=WidgetTree->ConstructWidget<USizeBox>();RulesSize->SetContent(RulesButton);ButtonSizes.Add(RulesSize);
+    if(auto* RS=Head->AddChildToHorizontalBox(RulesSize)){RS->SetVerticalAlignment(VAlign_Center);RS->SetPadding(FMargin(6,0,6,0));}
+    UTextBlock* CloseLabel=nullptr;CloseButton=Button(ColdSteelWorkbenchTheme::EscCloseCaption(),CloseLabel);CloseButton->OnClicked.AddDynamic(this,&ThisClass::HandleClose);
+    CloseSize=WidgetTree->ConstructWidget<USizeBox>();CloseSize->SetContent(CloseButton);ButtonSizes.Add(CloseSize);Head->AddChildToHorizontalBox(CloseSize)->SetVerticalAlignment(VAlign_Center);
     Scroll=WidgetTree->ConstructWidget<UColdSteelScrollBox>();Scroll->SetConsumeMouseWheel(EConsumeMouseWheel::Always);ColdSteelUI::ConfigureGoldScrollBox(Scroll,6/Scale);Stack->AddChildToVerticalBox(Scroll)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
     Body=WidgetTree->ConstructWidget<UBorder>();Body->SetBrushColor(FLinearColor::Transparent);Scroll->AddChild(Body);
     auto* Content=WidgetTree->ConstructWidget<UVerticalBox>();Body->SetContent(Content);
@@ -133,46 +161,68 @@ void UColdSteelForgingWidget::NativeOnInitialized()
     SmithLessonHint=LessonLabel;
     Space(Content->AddChildToVerticalBox(LessonLabel),FMargin(6,4,6,10));
     auto* RecipeCard=Card(Content);
-    auto* RecipeCaption=Text(TEXT("配方 · 工件"),12);RecipeCaption->SetColorAndOpacity(ColdSteelUI::TextTertiary);Space(RecipeCard->AddChildToVerticalBox(RecipeCaption),FMargin(0,0,0,4));
-    RecipeTitle=Text(TEXT("—"),16,false,true);Space(RecipeCard->AddChildToVerticalBox(RecipeTitle),FMargin(0,0,0,8));
+    auto* RecipeCaption=Text(TEXT("锻造配方"),12);RecipeCaption->SetColorAndOpacity(ColdSteelUI::TextTertiary);Space(RecipeCard->AddChildToVerticalBox(RecipeCaption),FMargin(0,0,0,4));
+    RecipeTitle=Text(TEXT("请选择锻造配方"),15,false,true);Space(RecipeCard->AddChildToVerticalBox(RecipeTitle),FMargin(0,0,0,8));
     RecipeChoice=WidgetTree->ConstructWidget<UDevelopmentItemPicker>();
     RecipeChoice->SetPhysicalFontSizes(true);
     RecipeChoice->OnSelectionChanged.AddDynamic(this,&ThisClass::HandleRecipeSelected);
     ColdSteelToolTip::Set(*RecipeChoice, FText::FromString(TEXT("选择锻造配方；当前工件需领取或废弃后才能更换。")));
     auto* ChoiceSize=WidgetTree->ConstructWidget<USizeBox>();ChoiceSize->SetContent(RecipeChoice);ButtonSizes.Add(ChoiceSize);
     Space(RecipeCard->AddChildToVerticalBox(ChoiceSize),FMargin(0,0,0,8));
-    MetalCaption=Text(TEXT("金属材质 · 决定伤害保底"),12);MetalCaption->SetColorAndOpacity(ColdSteelUI::TextTertiary);
-    Space(RecipeCard->AddChildToVerticalBox(MetalCaption),FMargin(0,0,0,4));
+    MetalCaption=Text(TEXT("金属胚料 · 选择主材决定伤害保底"),12.5f,false,true);MetalCaption->SetColorAndOpacity(ColdSteelWorkbenchTheme::AccentGold);
+    Space(RecipeCard->AddChildToVerticalBox(MetalCaption),FMargin(0,2,0,6));
+    MetalChipsBox=WidgetTree->ConstructWidget<UGridPanel>();
+    MetalChipsBox->SetColumnFill(0,1.f);
+    Space(RecipeCard->AddChildToVerticalBox(MetalChipsBox),FMargin(0,0,0,10));
     MetalChoice=WidgetTree->ConstructWidget<UComboBoxString>();
+    PRAGMA_DISABLE_DEPRECATION_WARNINGS
+    MetalChoice->ForegroundColor=FSlateColor(ColdSteelUI::TextPrimary);
+    PRAGMA_ENABLE_DEPRECATION_WARNINGS
     MetalChoice->OnGenerateWidgetEvent.BindDynamic(this,&ThisClass::GenerateRecipeOption);
     MetalChoice->OnSelectionChanged.AddDynamic(this,&ThisClass::HandleMetalSelected);
     auto* MetalSize=WidgetTree->ConstructWidget<USizeBox>();MetalSize->SetContent(MetalChoice);ButtonSizes.Add(MetalSize);
-    Space(RecipeCard->AddChildToVerticalBox(MetalSize),FMargin(0,0,0,8));
-    Materials=Text(TEXT("所需材料"),14,false,true);Space(RecipeCard->AddChildToVerticalBox(Materials),FMargin(0,0,0,4));
-    auto* Source=Text(TEXT("材料来源 · 背包 + 主仓库"),12);Source->SetColorAndOpacity(ColdSteelUI::TextTertiary);MaterialSource=Source;
-    Space(RecipeCard->AddChildToVerticalBox(Source),FMargin(0,0,0,4));
-    auto* Grid=WidgetTree->ConstructWidget<UGridPanel>();MaterialGrid=Grid;Grid->SetColumnFill(0,1.f);RecipeCard->AddChildToVerticalBox(Grid);
-    auto* NameHeader=Text(TEXT("材料"),12);auto* QuantityHeader=Text(TEXT("持有 / 需要"),12);auto* StateHeader=Text(TEXT("状态"),12);
+    MetalSize->SetVisibility(ESlateVisibility::Collapsed);
+    RecipeCard->AddChildToVerticalBox(MetalSize);
+    Space(RecipeCard->AddChildToVerticalBox(ColdSteelWorkbenchTheme::BuildDivider(WidgetTree,1.f,Dividers,0.72f)),FMargin(0,0,0,10));
+    auto* MatHeadRow=WidgetTree->ConstructWidget<UHorizontalBox>();
+    Space(RecipeCard->AddChildToVerticalBox(MatHeadRow),FMargin(0,0,0,6));
+    Materials=Text(TEXT("所需材料"),14,false,true);
+    if(auto* TS=MatHeadRow->AddChildToHorizontalBox(Materials)){TS->SetSize(FSlateChildSize(ESlateSizeRule::Fill));TS->SetVerticalAlignment(VAlign_Center);}
+    auto* Source=Text(ColdSteelWorkbenchTheme::MaterialSourceCaption(false),11.5f);Source->SetColorAndOpacity(ColdSteelUI::TextTertiary);Source->SetJustification(ETextJustify::Right);Source->SetAutoWrapText(false);MaterialSource=Source;
+    if(auto* SS=MatHeadRow->AddChildToHorizontalBox(Source)){SS->SetVerticalAlignment(VAlign_Center);SS->SetHorizontalAlignment(HAlign_Right);}
+    auto* MatFrame=ColdSteelWorkbenchTheme::BuildInsetFrame(WidgetTree,1.f,InsetFrames,FMargin(12.f,8.f),0.72f,1.f);
+    RecipeCard->AddChildToVerticalBox(MatFrame);
+    auto* Grid=WidgetTree->ConstructWidget<UGridPanel>();MaterialGrid=Grid;Grid->SetColumnFill(0,1.f);MatFrame->SetContent(Grid);
+    auto* NameHeader=Text(TEXT("材料"),12);auto* QuantityHeader=Text(TEXT("库存 / 需要"),12);auto* StateHeader=Text(TEXT("状态"),12);
     MaterialQuantityHeader=QuantityHeader;
     for(auto* Label:{NameHeader,QuantityHeader,StateHeader}){Label->SetColorAndOpacity(ColdSteelUI::TextSecondary);Label->SetAutoWrapText(false);}
     AddMaterialCell(NameHeader,0,0);AddMaterialCell(QuantityHeader,0,1);AddMaterialCell(StateHeader,0,2);
+    if(auto* TblDivSlot=Grid->AddChildToGrid(ColdSteelWorkbenchTheme::BuildDivider(WidgetTree,1.f,Dividers,0.55f),1,0))
+    {TblDivSlot->SetColumnSpan(3);TblDivSlot->SetHorizontalAlignment(HAlign_Fill);TblDivSlot->SetVerticalAlignment(VAlign_Center);TblDivSlot->SetPadding(FMargin(0.f,3.f,0.f,4.f));}
     int32 MaterialRowCount=0;
     for(const auto& Recipe:System->Catalog())MaterialRowCount=FMath::Max(MaterialRowCount,Recipe.Inputs.Num()+1);
     EnsureMaterialRows(MaterialRowCount);
     auto* StateCard=Card(Content);
-    Stage=Text(TEXT("准备锻造"),16,false,true);Space(StateCard->AddChildToVerticalBox(Stage),FMargin(0,0,0,8));
-    ResultMetrics=WidgetTree->ConstructWidget<UWrapBox>();Space(StateCard->AddChildToVerticalBox(ResultMetrics),FMargin(0,0,0,4));
+    Stage=Text(TEXT("准备锻造"),15,false,true);Space(StateCard->AddChildToVerticalBox(Stage),FMargin(0,0,0,8));
+    Space(StateCard->AddChildToVerticalBox(ColdSteelWorkbenchTheme::BuildDivider(WidgetTree,1.f,Dividers,0.68f)),FMargin(0,0,0,8));
+    auto* MetricsFrame=ColdSteelWorkbenchTheme::BuildInsetFrame(WidgetTree,1.f,InsetFrames,FMargin(10.f,8.f),0.62f,0.92f);
+    Space(StateCard->AddChildToVerticalBox(MetricsFrame),FMargin(0,0,0,8));
+    auto* MetricsCol=WidgetTree->ConstructWidget<UVerticalBox>();MetricsFrame->SetContent(MetricsCol);
+    ResultMetrics=WidgetTree->ConstructWidget<UWrapBox>();Space(MetricsCol->AddChildToVerticalBox(ResultMetrics),FMargin(0,0,0,4));
     Stats=Text(TEXT(""),16,true);ResultMetrics->AddChildToWrapBox(Stats);
     ScoreValue=Text(TEXT(""),16,true);ResultMetrics->AddChildToWrapBox(ScoreValue);
     ColdSteelToolTip::Set(*ScoreValue, FText::FromString(TEXT("工艺评分 = 有效命中 / 20 × 100；材质保底单独计算。")));
-    StatLegend=Text(TEXT("剩余时间   /   有效命中   /   工艺伤害"),12);StatLegend->SetColorAndOpacity(ColdSteelUI::TextTertiary);StateCard->AddChildToVerticalBox(StatLegend);
-    BonusBreakdown=Text(TEXT(""),12);BonusBreakdown->SetColorAndOpacity(ColdSteelUI::TextTertiary);StateCard->AddChildToVerticalBox(BonusBreakdown);
-    BonusBreakdownRow=WidgetTree->ConstructWidget<UWrapBox>();StateCard->AddChildToVerticalBox(BonusBreakdownRow);
+    StatLegend=Text(TEXT("剩余时间   /   有效命中   /   工艺伤害"),12);StatLegend->SetColorAndOpacity(ColdSteelUI::TextTertiary);MetricsCol->AddChildToVerticalBox(StatLegend);
+    BonusBreakdown=Text(TEXT(""),12);BonusBreakdown->SetColorAndOpacity(ColdSteelUI::TextTertiary);MetricsCol->AddChildToVerticalBox(BonusBreakdown);
+    BonusBreakdownRow=WidgetTree->ConstructWidget<UWrapBox>();MetricsCol->AddChildToVerticalBox(BonusBreakdownRow);
     DamageBonusValue=Text(TEXT(""),12);MaterialBonusValue=Text(TEXT(""),12);HitBonusValue=Text(TEXT(""),12);
     for(UTextBlock* Value:{DamageBonusValue.Get(),MaterialBonusValue.Get(),HitBonusValue.Get()})BonusBreakdownRow->AddChildToWrapBox(Value);
-    RefundPreview=Text(TEXT(""),12);RefundPreview->SetAutoWrapText(true);RefundPreview->SetColorAndOpacity(ColdSteelUI::TextSecondary);Space(StateCard->AddChildToVerticalBox(RefundPreview),FMargin(0,8,0,0));
-    Timer=WidgetTree->ConstructWidget<UProgressBar>();Timer->SetFillColorAndOpacity(ColdSteelUI::Accent);
+    RefundPreview=Text(TEXT(""),12);RefundPreview->SetAutoWrapText(true);RefundPreview->SetColorAndOpacity(ColdSteelUI::TextSecondary);Space(StateCard->AddChildToVerticalBox(RefundPreview),FMargin(0,0,0,0));
+    Timer=WidgetTree->ConstructWidget<UProgressBar>();Timer->SetFillColorAndOpacity(ColdSteelWorkbenchTheme::AccentGold);
     TimerSize=WidgetTree->ConstructWidget<USizeBox>();TimerSize->SetContent(Timer);Space(StateCard->AddChildToVerticalBox(TimerSize),FMargin(0,8,0,0));
+    MasteryBar=WidgetTree->ConstructWidget<UColdSteelWorkbenchStatBar>();
+    MasteryBarSize=WidgetTree->ConstructWidget<USizeBox>();MasteryBarSize->SetContent(MasteryBar);
+    Space(StateCard->AddChildToVerticalBox(MasteryBarSize),FMargin(0,6,0,0));
     auto* PreviewCaption=Text(TEXT("成品预览 · 按配方使用对应工胚"),14,false,true);Space(Content->AddChildToVerticalBox(PreviewCaption),FMargin(0,4,0,8));
     BoardSize=WidgetTree->ConstructWidget<USizeBox>();
     auto* PreviewColumns=WidgetTree->ConstructWidget<UHorizontalBox>();BoardSize->SetContent(PreviewColumns);
@@ -184,18 +234,22 @@ void UColdSteelForgingWidget::NativeOnInitialized()
     PreviewParameterSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
     auto* ParameterScroll=WidgetTree->ConstructWidget<UColdSteelScrollBox>();ColdSteelUI::ConfigureGoldScrollBox(ParameterScroll,6/Scale);Parameters->SetContent(ParameterScroll);
     auto* ParameterContent=WidgetTree->ConstructWidget<UVerticalBox>();ParameterScroll->AddChild(ParameterContent);
-    PreviewName=Text(TEXT("—"),16,false,true);Space(ParameterContent->AddChildToVerticalBox(PreviewName),FMargin(0,0,0,8));
+    PreviewName=Text(TEXT("—"),15,false,true);Space(ParameterContent->AddChildToVerticalBox(PreviewName),FMargin(0,0,0,4));
     PreviewStage=Text(TEXT("配方基础参数 · 未计锻造品质"),12);PreviewStage->SetColorAndOpacity(ColdSteelUI::TextSecondary);
-    Space(ParameterContent->AddChildToVerticalBox(PreviewStage),FMargin(0,0,0,12));
+    Space(ParameterContent->AddChildToVerticalBox(PreviewStage),FMargin(0,0,0,8));
+    Space(ParameterContent->AddChildToVerticalBox(ColdSteelWorkbenchTheme::BuildDivider(WidgetTree,1.f,Dividers,0.65f)),FMargin(0,0,0,8));
     PreviewParameterGrid=WidgetTree->ConstructWidget<UGridPanel>();PreviewParameterGrid->SetColumnFill(0,1.f);
     ParameterContent->AddChildToVerticalBox(PreviewParameterGrid);
     PreviewScope=Text(TEXT(""),12);PreviewScope->SetAutoWrapText(true);PreviewScope->SetColorAndOpacity(ColdSteelUI::TextTertiary);
     Space(ParameterContent->AddChildToVerticalBox(PreviewScope),FMargin(0,12,0,0));
-    auto* Instructions=Card(Content);Space(Instructions->AddChildToVerticalBox(Text(TEXT("操作说明"),16,false,true)),FMargin(0,0,0,8));
+    auto* Instructions=Card(Content);
+    InstructionsCard=Cards.Last().Get();
+    if(InstructionsCard)InstructionsCard->SetVisibility(ESlateVisibility::Collapsed);
+    Space(Instructions->AddChildToVerticalBox(Text(TEXT("操作说明与锻造规则"),16,false,true)),FMargin(0,0,0,8));
     auto* Help=Text(TEXT("光圈与命中范围随时间缩小，直到消失。移动鼠标对准后左键落锤，出锤时锁定大小，锤头接触时判定。"),14);Help->SetAutoWrapText(true);Space(Instructions->AddChildToVerticalBox(Help),FMargin(0,0,0,8));
     auto* Rule=Text(FString::Printf(TEXT("每轮 %d 处光圈 · 单处停留 %.1f～%.1f 秒，出锤时锁定大小\n回锤后间隔 %.2f～%.2f 秒 · 每次有效命中 +%.2f%%，命中最多 +%.0f%%\n材质保底与命中提升相加 · 最高档满命中最高 +%.0f%% · 失误不扣保底"),System->TargetCount,System->HitWindowMin,System->HitWindowMax,System->TargetGapMin,System->TargetGapMax,ColdSteelForgeQuality::BonusPerHit*100,ColdSteelForgeQuality::MaxHitBonus*100,(ColdSteelForgeQuality::MaxMaterialBonus+ColdSteelForgeQuality::MaxHitBonus)*100),12);Rule->SetAutoWrapText(true);Rule->SetColorAndOpacity(ColdSteelUI::TextSecondary);Space(Instructions->AddChildToVerticalBox(Rule),FMargin(0,0,0,8));
     auto* Exit=Text(TEXT("普通制作在开始时扣料；免材料制作不扣料、不返料。中途返回按当前命中数结算；成品可领取或废弃。实际投入材料按每种一半返还，零头向下取整。"),12);Exit->SetAutoWrapText(true);Exit->SetColorAndOpacity(ColdSteelUI::TextTertiary);Instructions->AddChildToVerticalBox(Exit);
-    Footer=WidgetTree->ConstructWidget<UBorder>();Footer->SetBrushColor(ColdSteelUI::HeaderTint);Stack->AddChildToVerticalBox(Footer);
+    Footer=WidgetTree->ConstructWidget<UBorder>();Footer->SetBrush(ColdSteelWorkbenchTheme::FooterBrush(1.f));Stack->AddChildToVerticalBox(Footer);
     auto* Foot=WidgetTree->ConstructWidget<UVerticalBox>();Footer->SetContent(Foot);
     Status=Text(TEXT(""),14);Status->SetAutoWrapText(true);Status->SetColorAndOpacity(ColdSteelUI::TextSecondary);Space(Foot->AddChildToVerticalBox(Status),FMargin(0,0,0,8));
     auto* Actions=WidgetTree->ConstructWidget<UHorizontalBox>();Foot->AddChildToVerticalBox(Actions);
@@ -240,7 +294,7 @@ void UColdSteelForgingWidget::SetInputReady(bool bReady)
 void UColdSteelForgingWidget::LoadMold()
 {
     const auto* Recipe=System?System->Find(SelectedRecipe):nullptr;if(!Recipe||LoadedMold==Recipe->Mold)return;
-    LoadedMold=Recipe->Mold;MoldTexture=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Recipe->Mold);
+    LoadedMold=Recipe->Mold;MoldTexture=ColdSteelWorkbenchTheme::LoadIcon(this,Recipe->Mold);
     if(Board)Board->Configure(nullptr,MoldTexture); // Recipe reference only; world contact owns scoring.
 }
 void UColdSteelForgingWidget::RefreshProductPreview()
@@ -288,31 +342,63 @@ void UColdSteelForgingWidget::RefreshProductPreview()
 void UColdSteelForgingWidget::UpdateScale()
 {
     const float NewScale=ColdSteelUI::PixelScale(this);if(FMath::IsNearlyEqual(Scale,NewScale,.001f))return;Scale=FMath::Max(.1f,NewScale);
-    for(const auto& L:Labels)if(auto* T=L.Widget.Get())T->SetFont(L.Numeric?GunsmithUI::NumberFont(L.Pixels/Scale,L.Medium):GunsmithUI::TextFont(L.Pixels/Scale,L.Medium));
+    for(const auto& L:Labels)if(auto* T=L.Widget.Get())T->SetFont(ColdSteelWorkbenchTheme::WorkbenchFont(L.Pixels,Scale,L.Numeric,L.Medium));
     RecipeOptionWidgets.RemoveAll([](const auto& Entry){return !Entry.IsValid();});
     for(const auto& Option:RecipeOptionWidgets)if(auto* Widget=Option.Get())Widget->SetPixelScale(Scale);
-    for(const auto& W:Buttons)if(auto* B=W.Get()){B->SetStyle(ColdSteelUI::ButtonStyle(Scale));if(auto* ButtonSlot=Cast<UButtonSlot>(B->GetContent()->Slot))ButtonSlot->SetPadding(FMargin(12/Scale,4/Scale));}
+    for(const auto& W:Buttons)if(auto* B=W.Get()){ColdSteelWorkbenchTheme::StyleButton(B,Scale,ColdSteelWorkbenchTheme::EButtonKind::Secondary,ColdSteelWorkbenchTheme::AccentGold);if(auto* ButtonSlot=Cast<UButtonSlot>(B->GetContent()->Slot))ButtonSlot->SetPadding(FMargin(10/Scale,4/Scale));}
+    ColdSteelWorkbenchTheme::StyleButton(ActionButton,Scale,ColdSteelWorkbenchTheme::EButtonKind::PrimaryAccent,ColdSteelWorkbenchTheme::AccentGold);
+    ColdSteelWorkbenchTheme::SyncPrimaryButtonInk(ActionButton,ActionLabel);
+    ColdSteelWorkbenchTheme::StyleButton(CloseButton,Scale,ColdSteelWorkbenchTheme::EButtonKind::CloseEsc,ColdSteelWorkbenchTheme::AccentGold);
+    ColdSteelWorkbenchTheme::StyleButton(RulesButton,Scale,ColdSteelWorkbenchTheme::EButtonKind::RulesPill,ColdSteelWorkbenchTheme::AccentGold);
+    if(CloseButton)if(auto* CS=Cast<UButtonSlot>(CloseButton->GetContent()->Slot))CS->SetPadding(FMargin(6/Scale,4/Scale));
+    if(RulesButton)if(auto* RS=Cast<UButtonSlot>(RulesButton->GetContent()->Slot))RS->SetPadding(FMargin(6/Scale,4/Scale));
     for(const auto& W:ButtonSizes)if(auto* S=W.Get())S->SetHeightOverride(ColdSteelUI::ActionHeight/Scale);
-    CloseSize->SetWidthOverride(ColdSteelUI::ActionHeight/Scale);SecondaryActionSlot->SetPadding(FMargin(0));
+    if(CloseSize){CloseSize->SetWidthOverride(78.f/Scale);CloseSize->SetHeightOverride(32.f/Scale);}
+    if(RulesSize){RulesSize->SetWidthOverride(64.f/Scale);RulesSize->SetHeightOverride(32.f/Scale);}
+    ColdSteelWorkbenchTheme::UpdateCraftBadge(BadgeSize,BadgeBorder,BadgeGlyph,ColdSteelWorkbenchTheme::AccentGold,ColdSteelWorkbenchTheme::AccentGoldBg,ColdSteelWorkbenchTheme::AccentGoldBright,Scale);
+    bLastInTownSupply=ColdSteelWorkbenchTheme::IsInTownSupply(this);
+    bSupplyInit=true;
+    if(SupplyPill&&SupplyPillLabel)ColdSteelWorkbenchTheme::UpdateSupplyPill(SupplyPill,SupplyPillLabel,bLastInTownSupply,Scale);
+    SecondaryActionSlot->SetPadding(FMargin(0));
     ResultMetrics->SetInnerSlotPadding(FVector2D(12/Scale,4/Scale));BonusBreakdownRow->SetInnerSlotPadding(FVector2D(12/Scale,4/Scale));
+    if(MetalChipsBox)
+    {
+        for(UWidget* Child:MetalChipsBox->GetAllChildren())
+        {
+            if(auto* GS=Cast<UGridSlot>(Child->Slot))
+            {
+                GS->SetPadding(FMargin(0.f,GS->GetRow()==0?0.f:6.f/Scale,0.f,0.f));
+            }
+        }
+    }
+    for(const auto& Chip:MetalChips)
+    {
+        if(auto* S=Chip.BoxSize.Get()){S->ClearMinDesiredWidth();S->SetMinDesiredHeight(54.f/Scale);}
+        if(auto* IS=Chip.IconSize.Get())
+        {
+            const UTexture2D* Tex=Chip.Icon.IsValid()?Cast<UTexture2D>(Chip.Icon->GetBrush().GetResourceObject()):nullptr;
+            ColdSteelWorkbenchTheme::ResizeNaturalIcon(IS,Tex,54.f,27.f,Scale,true);
+        }
+    }
+    if(MasteryBarSize)MasteryBarSize->SetHeightOverride(10.f/Scale);
     DiscardActionSlot->SetPadding(FMargin(ColdSteelUI::ActionGap/Scale,0,0,0));
     RecipeChoice->SetPixelScale(Scale);
     {
     auto* Choice=MetalChoice.Get();
     auto ComboStyle=Choice->GetWidgetStyle();auto ComboButton=ComboStyle.ComboButtonStyle;
-    ComboButton.SetButtonStyle(ColdSteelUI::ButtonStyle(Scale));
-    ComboButton.SetMenuBorderBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(25,252),ColdSteelUI::CardRadius/Scale,ColdSteelUI::Border,1/Scale));
-    ComboButton.DownArrowImage.ImageSize=FVector2D(8/Scale,8/Scale);
+    ComboButton.SetButtonStyle(ColdSteelWorkbenchTheme::MakeButtonStyle(Scale,ColdSteelWorkbenchTheme::EButtonKind::Neutral,ColdSteelWorkbenchTheme::AccentGold));
+    ComboButton.SetMenuBorderBrush(ColdSteelWorkbenchTheme::CardBrush(Scale));
+    ComboButton.SetDownArrowImage(ColdSteelWorkbenchTheme::DownArrowBrush(Scale));
     ComboButton.SetDownArrowPadding(FMargin(4/Scale,0,0,0));ComboButton.SetShadowOffset(FVector2D::ZeroVector);
     ComboStyle.SetComboButtonStyle(ComboButton);Choice->SetWidgetStyle(ComboStyle);
     Choice->SetContentPadding(FMargin(22/Scale,4/Scale,10/Scale,4/Scale));
     Choice->SetMaxListHeight(240/Scale);
     auto ItemStyle=Choice->GetItemStyle();
-    ItemStyle.SetEvenRowBackgroundBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::Content,ColdSteelUI::ButtonRadius/Scale));
+    ItemStyle.SetEvenRowBackgroundBrush(ColdSteelWorkbenchTheme::InsetBrush(Scale));
     ItemStyle.SetOddRowBackgroundBrush(ItemStyle.EvenRowBackgroundBrush);
-    ItemStyle.SetEvenRowBackgroundHoveredBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::ButtonHover,ColdSteelUI::ButtonRadius/Scale));
+    ItemStyle.SetEvenRowBackgroundHoveredBrush(ColdSteelWorkbenchTheme::CardBrush(Scale,true,ColdSteelWorkbenchTheme::AccentGold));
     ItemStyle.SetOddRowBackgroundHoveredBrush(ItemStyle.EvenRowBackgroundHoveredBrush);
-    ItemStyle.SetActiveBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::ButtonHover,ColdSteelUI::ButtonRadius/Scale,ColdSteelUI::Accent,1/Scale));
+    ItemStyle.SetActiveBrush(ColdSteelWorkbenchTheme::CardBrush(Scale,true,ColdSteelWorkbenchTheme::AccentGold));
     ItemStyle.SetInactiveBrush(ItemStyle.ActiveBrush);Choice->SetItemStyle(ItemStyle);
     }
     // Symmetric padding keeps the two visible halves equally wide.
@@ -320,18 +406,24 @@ void UColdSteelForgingWidget::UpdateScale()
     PreviewParameterSlot->SetPadding(FMargin(4/Scale,0,0,0));
     for(const auto& PreviewCell:PreviewCellSlots)if(auto* S=PreviewCell.Get())
         S->SetPadding(FMargin(S->GetColumn()==0?0.f:12.f/Scale,6.f/Scale,0,6.f/Scale));
-    for(const auto& C:Cards)if(auto* Border=C.Get()){Border->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::StatusCard,ColdSteelUI::CardRadius/Scale,ColdSteelUI::Border,1/Scale));Border->SetPadding(12/Scale);}
+    for(const auto& C:Cards)if(auto* Border=C.Get()){Border->SetBrush(ColdSteelWorkbenchTheme::CardBrush(Scale));Border->SetPadding(12/Scale);}
     for(const auto& Row:RowSpacings)if(auto* RowSlot=Row.Slot.Get())RowSlot->SetPadding(Row.Padding*(1.f/Scale));
     for(const auto& MaterialCell:MaterialCellSlots)if(auto* CellSlot=MaterialCell.Get())
         CellSlot->SetPadding(FMargin(CellSlot->GetColumn()==0?0.f:12.f/Scale,4.f/Scale,0,4.f/Scale));
+    ColdSteelWorkbenchTheme::UpdateDividers(Dividers,Scale);
+    ColdSteelWorkbenchTheme::UpdateInsetFrames(InsetFrames,Scale);
     Scroll->SetScrollbarThickness(FVector2D(6/Scale,6/Scale));Scroll->SetScrollbarPadding(FMargin(4/Scale,0,0,0));
-    TimerSize->SetHeightOverride(3/Scale);
-    FProgressBarStyle Progress;Progress.SetBackgroundImage(ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(45),1.5f/Scale,FLinearColor::Transparent,0));
-    Progress.SetFillImage(ColdSteelUI::RoundedBrush(FLinearColor::White,1.5f/Scale,FLinearColor::Transparent,0));Timer->SetWidgetStyle(Progress);
-    Shell->SetBrush(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,ColdSteelUI::PanelRadius/Scale,ColdSteelUI::Border,1/Scale));Shell->SetPadding(1/Scale);
-    Blur->SetBlurStrength(ColdSteelUI::GlassBlurStrength);Blur->SetBlurRadius(ColdSteelUI::GlassBlurRadius);Blur->SetCornerRadius(FVector4(10,10,10,10)/Scale);
-    Blur->SetLowQualityFallbackBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::GlassFallback,10/Scale));
-    Header->SetPadding(FMargin(18/Scale,12/Scale));Body->SetPadding(12/Scale);Footer->SetPadding(12/Scale);
+    TimerSize->SetHeightOverride(4/Scale);
+    FProgressBarStyle Progress;Progress.SetBackgroundImage(ColdSteelUI::RoundedBrush(ColdSteelWorkbenchTheme::SurfaceShowcase,2.f/Scale,ColdSteelWorkbenchTheme::SubtleBorder,0.5f/Scale));
+    Progress.SetFillImage(ColdSteelUI::RoundedBrush(FLinearColor::White,2.f/Scale,FLinearColor::Transparent,0));Timer->SetWidgetStyle(Progress);
+    Shell->SetBrush(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,12.f/Scale,FLinearColor::Transparent,0.f));Shell->SetPadding(0.f);
+    if(TintSurface)TintSurface->SetBrush(ColdSteelWorkbenchTheme::ShellBrush(Scale));
+    if(Chrome)Chrome->Configure(ColdSteelWorkbenchTheme::AccentGold,Scale,12.f);
+    ColdSteelWorkbenchTheme::DisableRedundantBlur(Blur);
+    Header->SetBrush(ColdSteelWorkbenchTheme::HeaderBrush(Scale));Header->SetPadding(FMargin(16/Scale,12/Scale));
+    Body->SetPadding(FMargin(14/Scale,12/Scale));
+    Footer->SetBrush(ColdSteelWorkbenchTheme::FooterBrush(Scale));Footer->SetPadding(FMargin(16/Scale,12/Scale));
+    bMaterialsDirty=true;
 }
 void UColdSteelForgingWidget::NativeTick(const FGeometry& Geometry,float DeltaTime)
 {
@@ -390,6 +482,16 @@ void UColdSteelForgingWidget::Refresh()
     const bool Quantities=Recipe&&!Recipe->QuantityTiers.IsEmpty()&&
         (!Pending||Job.Metal==Recipe->QuantityTiers[0].Item);
     const auto& Choices=Quantities?Recipe->QuantityTiers:System->Metals();
+    const bool bInTownNow=ColdSteelWorkbenchTheme::IsInTownSupply(this);
+    if(!bSupplyInit||bInTownNow!=bLastInTownSupply)
+    {
+        bSupplyInit=true;bLastInTownSupply=bInTownNow;
+        if(SupplyPill&&SupplyPillLabel)
+        {
+            ColdSteelWorkbenchTheme::UpdateSupplyPill(SupplyPill,SupplyPillLabel,bInTownNow,Scale);
+        }
+        bMaterialsDirty=true;
+    }
     if(!MetalChoice->GetOptionCount()||Quantities!=bShowingQuantities)
     {
         bShowingQuantities=Quantities;
@@ -401,7 +503,8 @@ void UColdSteelForgingWidget::Refresh()
                 FString::Printf(TEXT("%s ×%lld · 保底 +%.0f%%"),*Name,M.Units,M.Bonus*100):
                 FString::Printf(TEXT("%s · 保底 +%.0f%%"),*Name,M.Bonus*100));
         }
-        SetText(MetalCaption,Quantities?TEXT("魔晶锭用量 · 决定伤害保底"):TEXT("金属材质 · 决定伤害保底"));
+        RebuildMetalChips(Choices,Quantities);
+        SetText(MetalCaption,Quantities?TEXT("魔晶锭用量 · 选择投入决定伤害保底"):TEXT("金属胚料 · 选择主材决定伤害保底"));
         ColdSteelToolTip::Set(*MetalChoice,FText::FromString(Quantities?
             TEXT("仅用高密度魔晶锭。8 块起，每多投入 2 块，保底提高 2 个百分点，18 块封顶。"):
             TEXT("每轮选择一种金属锭，开始后锁定材质与保底加成。")));
@@ -438,8 +541,8 @@ void UColdSteelForgingWidget::Refresh()
         else if(Recipe)System->InputsFor(SelectedRecipe,SelectedMetal,DisplayInputs);
         SetText(Materials,Free?TEXT("免材料制作"):Pending?TEXT("本轮已投入材料"):TEXT("所需材料"));
         SetText(MaterialSource.Get(),Free?TEXT("本轮不扣材料 · 免费工件废弃不返料"):Pending?(bPaidAvailable?TEXT("本轮材料已扣除"):TEXT("投入材料记录不可用"))
-            :Recipe?TEXT("材料来源 · 背包 + 主仓库"):TEXT("暂无可用配方"));
-        SetText(MaterialQuantityHeader.Get(),Pending?TEXT("已投入数量"):Free?TEXT("持有 / 本次消耗"):TEXT("持有 / 需要"));
+            :Recipe?ColdSteelWorkbenchTheme::MaterialSourceCaption(bInTownNow):FString(TEXT("暂无可用配方")));
+        SetText(MaterialQuantityHeader.Get(),Pending?TEXT("已投入数量"):Free?TEXT("库存 / 本次消耗"):TEXT("库存 / 需要"));
         EnsureMaterialRows(DisplayInputs.Num());
         for(int32 MaterialIndex=0;MaterialIndex<MaterialRows.Num();++MaterialIndex)
         {
@@ -457,7 +560,7 @@ void UColdSteelForgingWidget::Refresh()
             const bool bEnough=Free||Owned>=Input.Count;
             const FLinearColor QuantityColor=Pending?ColdSteelUI::TextPrimary:bEnough?ColdSteelUI::Success:ColdSteelUI::Danger;
             Row.Owned->SetColorAndOpacity(QuantityColor);
-            SetText(Row.State.Get(),Free?TEXT("免消耗"):Pending?TEXT("已投入"):bEnough?TEXT("已满足"):FString::Printf(TEXT("缺 %lld"),Input.Count-Owned));
+            SetText(Row.State.Get(),Free?TEXT("免消耗"):Pending?TEXT("已投入"):bEnough?TEXT("充足"):FString::Printf(TEXT("缺 %lld"),Input.Count-Owned));
             Row.State->SetColorAndOpacity(Pending?ColdSteelUI::TextSecondary:QuantityColor);
         }
         bCanStart=System->CanStart(SelectedRecipe,StartReason,SelectedMetal);
@@ -508,17 +611,27 @@ void UColdSteelForgingWidget::Refresh()
     SetText(StatLegend,TEXT("材质保底 → 满命中上限 · 锻造伤害加成"));
     StatLegend->SetVisibility(Pending?ESlateVisibility::Collapsed:ESlateVisibility::HitTestInvisible);
     Stats->SetColorAndOpacity(Pending?ColdSteelUI::TextPrimary:ColdSteelUI::TextSecondary);
-    Timer->SetFillColorAndOpacity(Finished?QualityColor:ColdSteelUI::Accent);
+    Timer->SetFillColorAndOpacity(Finished?QualityColor:ColdSteelWorkbenchTheme::AccentGold);
+    if(MasteryBar)
+    {
+        const float BasePct=0.46f;
+        const float FloorPct=FMath::Clamp(BasePct+float(Base)*1.15f,BasePct,0.96f);
+        const float CeilPct=FMath::Clamp(BasePct+float(Base+(Pending?ColdSteelForgeQuality::HitBonus(Hits):ColdSteelForgeQuality::MaxHitBonus))*1.15f,FloorPct,0.98f);
+        MasteryBar->SetValues(BasePct,FloorPct,CeilPct,Scale);
+    }
     SetText(ActionLabel,Active?TEXT("锻打进行中"):Pending?(Job.bFinished?TEXT("领取成品"):TEXT("重试结算")):TEXT("开始锻造"));
     FString Reason;bool Can=false;
     if(!Active&&!Pending){Can=bCanStart;Reason=StartReason;FString ReadyReason;if(!HUD||!HUD->CanStartWorldForging(ReadyReason)){Can=false;Reason=ReadyReason;}}
     else if(Pending&&!Active){Can=true;Reason=Job.bFinished?(Free?TEXT("可领取成品或直接废弃；本轮免材料，废弃不返料。"):TEXT("领取成品，或废弃返还一半材料；背包需有足够空间。")):TEXT("工件尚未结算，请重试结算。");}
     else Reason=TEXT("锤头接触热区时计分；每次有效命中增加 0.75% 伤害加成。");
     ActionButton->SetIsEnabled(bInputReady&&Can);
+    ColdSteelWorkbenchTheme::SyncPrimaryButtonInk(ActionButton,ActionLabel);
     const bool bCanChoose=bInputReady&&!Active&&!Pending&&VisiblePlans.Num()>1;
     if(!bCanChoose&&RecipeChoice->GetIsEnabled())RecipeChoice->CloseMenu();
     RecipeChoice->SetIsEnabled(bCanChoose);
-    MetalChoice->SetIsEnabled(bInputReady&&!Active&&!Pending&&Recipe&&Choices.Num()>1);
+    const bool bCanChooseMetal=bInputReady&&!Active&&!Pending&&Recipe&&Choices.Num()>1;
+    MetalChoice->SetIsEnabled(bCanChooseMetal);
+    UpdateMetalChipStates(Choices,Quantities,bCanChooseMetal);
     DiscardButton->SetIsEnabled(bInputReady&&Pending&&Job.bFinished&&!Active&&bCanDiscard);
     FIntVector Furnace;const bool Linked=World.IsValid()&&World->FindCastingFurnace(Cell,Furnace);
     SmeltingButton->SetIsEnabled(bInputReady&&Linked&&!Active);
@@ -567,6 +680,94 @@ void UColdSteelForgingWidget::HandleAction()
     bMaterialsDirty=true;SetKeyboardFocus();Refresh();
 }
 void UColdSteelForgingWidget::HandleClose(){if(HUD)HUD->CloseForging();}
+void UColdSteelForgingWidget::HandleRulesToggle()
+{
+    bRulesExpanded=!bRulesExpanded;
+    if(InstructionsCard)InstructionsCard->SetVisibility(bRulesExpanded?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
+    if(RulesButtonLabel)RulesButtonLabel->SetText(FText::FromString(ColdSteelWorkbenchTheme::RulesButtonCaption(bRulesExpanded)));
+}
+void UColdSteelForgingWidget::HandleMetalChipClicked(int32 Index)
+{
+    if(!System)return;
+    const auto& Metals=System->OptionsFor(SelectedRecipe);
+    if(!bInputReady||System->Active()||!System->Job().Id.IsEmpty()||!Metals.IsValidIndex(Index))return;
+    if(SelectedMetal==Metals[Index].Key())return;
+    ColdSteelUIAudio::Play(this,ColdSteelUIAudio::ECue::Slot);
+    if(bShowingQuantities)LastQuantityChoice=Metals[Index].Key();
+    else LastOrdinaryMetal=Metals[Index].Key();
+    Notice.Reset();bEntryError=false;bMaterialsDirty=true;Refresh();
+}
+void UColdSteelForgingWidget::RebuildMetalChips(const TArray<FColdSteelForgeMetal>& Choices,bool bQuantities)
+{
+    if(!MetalChipsBox||!Model)return;
+    MetalChipsBox->ClearChildren();
+    MetalChipsBox->SetColumnFill(0,1.f);
+    MetalChips.Reset();
+    MetalChipProxies.Reset();
+    const float S=FMath::Max(0.1f,Scale);
+    const int32 Count=Choices.Num();
+    for(int32 I=0;I<Count;++I)
+    {
+        const auto& M=Choices[I];
+        auto* Btn=WidgetTree->ConstructWidget<UButton>();
+        ColdSteelWorkbenchTheme::DisableButtonFocus(Btn);
+        auto* BoxSz=WidgetTree->ConstructWidget<USizeBox>();
+        BoxSz->SetMinDesiredHeight(54.f/S);
+        BoxSz->SetContent(Btn);
+        auto* Row=WidgetTree->ConstructWidget<UHorizontalBox>();
+        Btn->SetContent(Row);
+        if(auto* BS=Cast<UButtonSlot>(Row->Slot)){BS->SetHorizontalAlignment(HAlign_Fill);BS->SetVerticalAlignment(VAlign_Center);BS->SetPadding(FMargin(14.f/S,8.f/S));}
+        const FString RelIcon=ColdSteelInventory::Text(Model->CreateItem(M.Item.ToString()),TEXT("ue_icon"));
+        UTexture2D* Tex=ColdSteelWorkbenchTheme::LoadIcon(this,RelIcon);
+        UImage* IconImg=nullptr;
+        USizeBox* IconSz=ColdSteelWorkbenchTheme::BuildNaturalIcon(WidgetTree,Tex,54.f,27.f,S,IconImg,true);
+        if(!Tex)IconSz->SetVisibility(ESlateVisibility::Collapsed);
+        if(auto* IS=Row->AddChildToHorizontalBox(IconSz)){IS->SetVerticalAlignment(VAlign_Center);IS->SetPadding(FMargin(0,0,14.f/S,0));}
+        auto* Col=WidgetTree->ConstructWidget<UVerticalBox>();
+        if(auto* CS=Row->AddChildToHorizontalBox(Col)){CS->SetSize(FSlateChildSize(ESlateSizeRule::Fill));CS->SetVerticalAlignment(VAlign_Center);CS->SetPadding(FMargin(0,0,12.f/S,0));}
+        const FString ItemName=ColdSteelInventory::Text(Model->CreateItem(M.Item.ToString()),TEXT("name"));
+        auto* NameLbl=Text(bQuantities?FString::Printf(TEXT("%s ×%lld"),*ItemName,M.Units):ItemName,14.f,false,true);
+        auto* BonusLbl=Text(FString::Printf(TEXT("伤害保底 +%.0f%%"),M.Bonus*100),12.5f,true,true);
+        Col->AddChildToVerticalBox(NameLbl);
+        Col->AddChildToVerticalBox(BonusLbl)->SetPadding(FMargin(0,2.f/S,0,0));
+        auto* StockLbl=Text(TEXT(""),13.f,true,false);StockLbl->SetJustification(ETextJustify::Right);
+        if(auto* StS=Row->AddChildToHorizontalBox(StockLbl)){StS->SetVerticalAlignment(VAlign_Center);StS->SetHorizontalAlignment(HAlign_Right);}
+        auto* Proxy=NewObject<UColdSteelForgeChipProxy>(this);Proxy->Panel=this;Proxy->Index=I;
+        Btn->OnClicked.AddDynamic(Proxy,&UColdSteelForgeChipProxy::Clicked);
+        MetalChipProxies.Add(Proxy);
+        if(auto* GS=MetalChipsBox->AddChildToGrid(BoxSz,I,0))
+        {
+            GS->SetHorizontalAlignment(HAlign_Fill);GS->SetVerticalAlignment(VAlign_Fill);
+            GS->SetPadding(FMargin(0.f,I==0?0.f:6.f/S,0.f,0.f));
+        }
+        MetalChips.Add({Btn,BoxSz,nullptr,IconSz,IconImg,NameLbl,BonusLbl,StockLbl});
+    }
+}
+void UColdSteelForgingWidget::UpdateMetalChipStates(const TArray<FColdSteelForgeMetal>& Choices,bool bQuantities,bool bEnabled)
+{
+    if(!Model)return;
+    const float S=FMath::Max(0.1f,Scale);
+    for(int32 I=0;I<MetalChips.Num()&&I<Choices.Num();++I)
+    {
+        const auto& M=Choices[I];
+        const auto& Chip=MetalChips[I];
+        const bool bSel=(M.Key()==SelectedMetal);
+        if(auto* B=Chip.Button.Get())
+        {
+            B->SetIsEnabled(bEnabled||bSel);
+            ColdSteelWorkbenchTheme::StyleButton(B,S,bSel?ColdSteelWorkbenchTheme::EButtonKind::ChipSelected:ColdSteelWorkbenchTheme::EButtonKind::ChipIdle,ColdSteelWorkbenchTheme::AccentGold);
+        }
+        if(auto* N=Chip.Name.Get())N->SetColorAndOpacity(bSel?ColdSteelWorkbenchTheme::AccentGoldBright:ColdSteelUI::TextPrimary);
+        if(auto* Bn=Chip.Bonus.Get())Bn->SetColorAndOpacity(M.Bonus>0.001?ColdSteelUI::ItemTooltipPositive:ColdSteelUI::TextTertiary);
+        if(auto* St=Chip.Stock.Get())
+        {
+            const int64 Owned=Model->CountMaterial(M.Item.ToString());
+            const FString StockStr=FString::Printf(TEXT("库存 %lld"),Owned);
+            if(St->GetText().ToString()!=StockStr)St->SetText(FText::FromString(StockStr));
+            St->SetColorAndOpacity(Owned>=(bQuantities?M.Units:int64(1))?ColdSteelUI::TextSecondary:ColdSteelUI::Danger);
+        }
+    }
+}
 void UColdSteelForgingWidget::HandleDiscard()
 {
     if(!bInputReady||!System||System->Active())return;

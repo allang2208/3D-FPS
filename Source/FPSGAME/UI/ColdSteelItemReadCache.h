@@ -18,7 +18,7 @@ public:
     {
         if(const auto* Found=Entries.Find(Key))return *Found;
         const auto Value=Parse();
-        constexpr int32 CacheCapacity=128;
+        constexpr int32 CacheCapacity=1024;
         if(Order.Num()<CacheCapacity)Order.Add(Key);
         else {Entries.Remove(Order[Next]);Order[Next]=Key;Next=(Next+1)%CacheCapacity;}
         Entries.Add(Key,Value);

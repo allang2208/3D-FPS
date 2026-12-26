@@ -45,6 +45,10 @@ namespace
         const FString Name=ColdSteelInventory::Text(Model->CreateItem(Definition),TEXT("name"));
         return Name.IsEmpty()?Definition:Name;
     }
+    bool CraftDisallowsWorkbenchOutput(const FString& Output)
+    {
+        return Output.StartsWith(TEXT("tailor_fabric_"),ESearchCase::IgnoreCase);
+    }
 }
 
 void UColdSteelCraftingSystem::Initialize(FSubsystemCollectionBase& Collection)
@@ -97,6 +101,8 @@ void UColdSteelCraftingSystem::LoadCatalog(const FString& File,TArray<FColdSteel
         if(R.Id.IsNone()||R.Inputs.Num()==0||R.Output.IsEmpty()
             ||Find(R.Id))
         {UE_LOG(LogTemp,Warning,TEXT("Crafting: skipped malformed/duplicate recipe row: %s"),*Id);continue;}
+        if(&Target==&Recipes&&CraftDisallowsWorkbenchOutput(R.Output))
+        {UE_LOG(LogTemp,Warning,TEXT("Crafting: skipped disallowed workbench fabric recipe: %s"),*Id);continue;}
         Target.Add(MoveTemp(R));
     }
     UE_LOG(LogTemp,Log,TEXT("Crafting: loaded %d recipe(s) from %s"),Target.Num(),*Path);
@@ -117,6 +123,7 @@ bool UColdSteelCraftingSystem::IsAmmoRecipe(FName Id) const
 int64 UColdSteelCraftingSystem::MaxCraftable(const UColdSteelStatusModel* Model,const FColdSteelCraftingRecipe& R) const
 {
     if(!Model||R.Inputs.Num()==0)return 0;
+    if(!IsAmmoRecipe(R.Id)&&CraftDisallowsWorkbenchOutput(R.Output))return 0;
     const bool Free=UDevelopmentTuningSubsystem::IsFreeCrafting(Model)&&
         AmmoRecipes.ContainsByPredicate([&R](const auto& Entry){return Entry.Id==R.Id;});
     int64 Cap=99;
@@ -171,6 +178,8 @@ bool UColdSteelCraftingSystem::PrepareCraft(const FColdSteelCraftingRecipe& R,in
     Reason.Reset();
     if(WoodworkingRecipes.ContainsByPredicate([&](const auto& Entry){return Entry.Id==R.Id;}))
     {Reason=TEXT("该装备需要在木工工作台完成加工后领取");return false;}
+    if(!IsAmmoRecipe(R.Id)&&CraftDisallowsWorkbenchOutput(R.Output))
+    {Reason=TEXT("面料不可在工作台直接制作");return false;}
     auto* M=Model();
     if(!M){Reason=TEXT("角色数据未就绪");return false;}
     if(R.Id.IsNone()||R.Inputs.Num()==0||R.Output.IsEmpty()){Reason=TEXT("该配方不存在");return false;}

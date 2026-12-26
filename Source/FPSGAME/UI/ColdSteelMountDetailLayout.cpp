@@ -23,7 +23,7 @@ using namespace ColdSteelUI;
 
 TSharedRef<STextBlock> Text(const TCHAR* Value,float Size,FLinearColor Color,bool Bold=false)
 {
-    return SNew(STextBlock).Text(FText::FromString(Value)).Font(TextFont(Size,Bold)).ColorAndOpacity(Color);
+    return SNew(STextBlock).Text(FText::FromString(Value)).Font(TextFont(Size,Bold?(Size>=15.f?ETextWeight::Bold:ETextWeight::SemiBold):ETextWeight::Regular)).ColorAndOpacity(Color);
 }
 
 TSharedRef<SWidget> Section(const TCHAR* Title,TSharedRef<SWidget> SectionBody,TSharedPtr<STextBlock>* Counter=nullptr,const TCHAR* RightHint=nullptr)
@@ -91,7 +91,7 @@ TSharedRef<SWidget> UColdSteelMountGearPanel::RebuildWidget()
             +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
             [
                 SAssignNew(StateBadge,SBorder).BorderImage(&PillDark).Padding(FMargin(8,3))
-                [SAssignNew(StateText,STextBlock).Font(TextFont(10.5f,true)).ColorAndOpacity(HUDGoldLight).AutoWrapText(false)]
+                [SAssignNew(StateText,STextBlock).Font(TextFont(10.5f,ETextWeight::SemiBold)).ColorAndOpacity(HUDGoldLight).AutoWrapText(false)]
             ]
             +SHorizontalBox::Slot().FillWidth(1)[SNew(SSpacer)]
             +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
@@ -185,7 +185,7 @@ TSharedRef<SWidget> UColdSteelMountGearPanel::RebuildWidget()
                             SNew(SVerticalBox)
                             +SVerticalBox::Slot().AutoHeight()[Text(StableHorseGear::Labels[I],10.f,TextTertiary)]
                             +SVerticalBox::Slot().AutoHeight().Padding(0,1,0,0)
-                            [SAssignNew(Captions[I],STextBlock).Font(TextFont(12.5f,true)).OverflowPolicy(ETextOverflowPolicy::Ellipsis)]
+                            [SAssignNew(Captions[I],STextBlock).Font(TextFont(12.5f,ETextWeight::SemiBold)).OverflowPolicy(ETextOverflowPolicy::Ellipsis)]
                             +SVerticalBox::Slot().AutoHeight().Padding(0,1,0,0)
                             [SAssignNew(GearSubLabels[I],STextBlock).Font(TextFont(9.5f)).ColorAndOpacity(TextSecondary).OverflowPolicy(ETextOverflowPolicy::Ellipsis)]
                         ]
@@ -230,7 +230,7 @@ TSharedRef<SWidget> UColdSteelMountGearPanel::RebuildWidget()
                 [
                     SNew(SHorizontalBox)
                     +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Bottom)[SAssignNew(Values[I],STextBlock).Font(NumberFont(16,true)).ColorAndOpacity(TextPrimary)]
-                    +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[SAssignNew(TraitRanks[I],STextBlock).Font(TextFont(9.5f,true)).ColorAndOpacity(TextTertiary)]
+                    +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[SAssignNew(TraitRanks[I],STextBlock).Font(TextFont(9.5f,ETextWeight::SemiBold)).ColorAndOpacity(TextTertiary)]
                 ]
                 +SVerticalBox::Slot().AutoHeight().Padding(0,5,0,0)[Meter(TraitBars[I],FLinearColor(.80f,.82f,.86f,.75f),3.f)]
             ]];

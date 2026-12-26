@@ -2,6 +2,7 @@
 #include "ColdSteelHUDWidget.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelWorkbenchTheme.h"
 #include "GunsmithUIStyle.h"
 #include "ColdSteelConsumablePresentation.h"
 #include "ColdSteelItemReadCache.h"
@@ -12,6 +13,7 @@
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
 #include "Components/Button.h"
+#include "Components/ButtonSlot.h"
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
 #include "Components/Image.h"
@@ -45,24 +47,28 @@ void UColdSteelCampfirePanel::NativeOnInitialized()
     System=GetGameInstance()->GetSubsystem<UColdSteelSmeltingSystem>();
     Build();
 }
-UTextBlock* UColdSteelCampfirePanel::Label(const FString& Text,float Size,bool Wrap)
+UTextBlock* UColdSteelCampfirePanel::Label(const FString& Text,float Size,bool Wrap,bool bEmphasized)
 {
     auto* T=WidgetTree->ConstructWidget<UTextBlock>();T->SetText(FText::FromString(Text));
-    T->SetFont(GunsmithUI::TextFont(Size/Scale,Size>=16));T->SetColorAndOpacity(ColdSteelUI::TextSecondary);
+    T->SetFont(ColdSteelWorkbenchTheme::WorkbenchFont(Size,Scale,false,bEmphasized));T->SetColorAndOpacity(ColdSteelUI::TextSecondary);
     T->SetAutoWrapText(Wrap);T->SetVisibility(ESlateVisibility::HitTestInvisible);return T;
 }
 UButton* UColdSteelCampfirePanel::Button(const FString& Text)
 {
-    auto* B=WidgetTree->ConstructWidget<UButton>();B->SetStyle(ColdSteelUI::ButtonStyle(Scale));
-    B->SetContent(Label(Text,14,false));return B;
+    auto* B=WidgetTree->ConstructWidget<UButton>();ColdSteelWorkbenchTheme::DisableButtonFocus(B);
+    ColdSteelWorkbenchTheme::StyleButton(B,Scale,ColdSteelWorkbenchTheme::EButtonKind::Neutral,ColdSteelWorkbenchTheme::AccentFire);
+    auto* L=Label(Text,13.5f,false,true);L->SetColorAndOpacity(ColdSteelUI::TextPrimary);L->SetJustification(ETextJustify::Center);
+    B->SetContent(L);
+    if(auto* LabelSlot=Cast<UButtonSlot>(L->Slot)){LabelSlot->SetPadding(FMargin(10/Scale,5/Scale));LabelSlot->SetHorizontalAlignment(HAlign_Fill);LabelSlot->SetVerticalAlignment(VAlign_Center);}
+    return B;
 }
 UVerticalBox* UColdSteelCampfirePanel::Section(UVerticalBox* Parent,const FString& Title)
 {
     auto* Card=WidgetTree->ConstructWidget<UBorder>();
-    Card->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::StatusCard,ColdSteelUI::CardRadius/Scale));
+    Card->SetBrush(ColdSteelWorkbenchTheme::CardBrush(Scale,false,ColdSteelWorkbenchTheme::AccentFire));
     Card->SetPadding(FMargin(10/Scale));Parent->AddChildToVerticalBox(Card)->SetPadding(FMargin(0,0,0,8/Scale));
     auto* Box=WidgetTree->ConstructWidget<UVerticalBox>();Card->SetContent(Box);
-    auto* TitleLabel=Label(Title,16);TitleLabel->SetColorAndOpacity(ColdSteelUI::TextPrimary);
+    auto* TitleLabel=Label(Title,15.f,false,true);TitleLabel->SetColorAndOpacity(ColdSteelUI::TextPrimary);
     Box->AddChildToVerticalBox(TitleLabel)->SetPadding(FMargin(0,0,0,8/Scale));return Box;
 }
 const FColdSteelItem& UColdSteelCampfirePanel::Item(const FString& Id)
@@ -79,43 +85,54 @@ void UColdSteelCampfirePanel::Build()
     Scale=ColdSteelUI::PixelScale(this);Rows.Reset();Proxies.Reset();Textures.Reset();ProductLabels.Reset();
     auto* Root=Cast<UVerticalBox>(WidgetTree->RootWidget);
     if(Root)Root->ClearChildren();else {Root=WidgetTree->ConstructWidget<UVerticalBox>();WidgetTree->RootWidget=Root;}
-    auto* Header=WidgetTree->ConstructWidget<UBorder>();Header->SetPadding(FMargin(12/Scale));
-    Header->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::HeaderTint,10/Scale));Root->AddChildToVerticalBox(Header);
+    auto* Header=WidgetTree->ConstructWidget<UBorder>();Header->SetPadding(FMargin(16/Scale,12/Scale));
+    Header->SetBrush(ColdSteelWorkbenchTheme::HeaderBrush(Scale));Root->AddChildToVerticalBox(Header);
     auto* Head=WidgetTree->ConstructWidget<UHorizontalBox>();Header->SetContent(Head);
-    auto* Title=Label(TEXT("篝火 · 共享烧烤"),20,false);Title->SetColorAndOpacity(ColdSteelUI::TextPrimary);
-    auto* TS=Head->AddChildToHorizontalBox(Title);TS->SetSize(FSlateChildSize(ESlateSizeRule::Fill));TS->SetVerticalAlignment(VAlign_Center);
-    auto* X=Button(TEXT("×"));X->OnClicked.AddDynamic(this,&ThisClass::Close);Head->AddChildToHorizontalBox(X);
+    UBorder* OutBadgeBorder=nullptr;UTextBlock* OutBadgeGlyph=nullptr;
+    auto* BadgeSize=ColdSteelWorkbenchTheme::BuildCraftBadge(WidgetTree,TEXT("火"),ColdSteelWorkbenchTheme::AccentFire,ColdSteelWorkbenchTheme::AccentFireBg,ColdSteelWorkbenchTheme::AccentFireBright,Scale,OutBadgeBorder,OutBadgeGlyph);
+    if(auto* BS=Head->AddChildToHorizontalBox(BadgeSize)){BS->SetVerticalAlignment(VAlign_Center);BS->SetPadding(FMargin(0,0,10/Scale,0));}
+    auto* Title=Label(TEXT("篝火·共享烧烤"),17.5f,false,true);Title->SetColorAndOpacity(ColdSteelUI::TextPrimary);Title->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
+    auto* TS=Head->AddChildToHorizontalBox(Title);TS->SetSize(FSlateChildSize(ESlateSizeRule::Fill));TS->SetVerticalAlignment(VAlign_Center);TS->SetPadding(FMargin(0,0,8/Scale,0));
+    auto* X=Button(ColdSteelWorkbenchTheme::EscCloseCaption());
+    ColdSteelWorkbenchTheme::StyleButton(X,Scale,ColdSteelWorkbenchTheme::EButtonKind::CloseEsc,ColdSteelWorkbenchTheme::AccentFire);
+    X->OnClicked.AddDynamic(this,&ThisClass::Close);
+    auto* XSize=WidgetTree->ConstructWidget<USizeBox>();XSize->SetWidthOverride(78/Scale);XSize->SetHeightOverride(32/Scale);XSize->SetContent(X);
+    Head->AddChildToHorizontalBox(XSize)->SetVerticalAlignment(VAlign_Center);
     auto* Scroll=WidgetTree->ConstructWidget<UColdSteelScrollBox>();Scroll->SetConsumeMouseWheel(EConsumeMouseWheel::Always);
     ColdSteelUI::ConfigureGoldScrollBox(Scroll,6/Scale);
     auto* SS=Root->AddChildToVerticalBox(Scroll);SS->SetSize(FSlateChildSize(ESlateSizeRule::Fill));SS->SetPadding(FMargin(12/Scale,8/Scale));
     auto* Body=WidgetTree->ConstructWidget<UVerticalBox>();Scroll->AddChild(Body);
-    auto* Current=Section(Body,TEXT("当前加工"));StateText=Label(TEXT("等待篝火同步"),16);Current->AddChildToVerticalBox(StateText);
-    TimeText=Label(TEXT(""),12);Current->AddChildToVerticalBox(TimeText)->SetPadding(FMargin(0,6/Scale));
+    auto* Current=Section(Body,TEXT("当前烧烤"));StateText=Label(TEXT("篝火待命"),15.f,false,true);Current->AddChildToVerticalBox(StateText);
+    TimeText=Label(TEXT("无加工任务"),12);Current->AddChildToVerticalBox(TimeText)->SetPadding(FMargin(0,6/Scale));
     auto* BarSize=WidgetTree->ConstructWidget<USizeBox>();BarSize->SetHeightOverride(5/Scale);
     CookingBar=WidgetTree->ConstructWidget<UProgressBar>();BarSize->SetContent(CookingBar);Current->AddChildToVerticalBox(BarSize);
     FProgressBarStyle BarStyle;
     BarStyle.SetBackgroundImage(ColdSteelUI::RoundedBrush(ColdSteelUI::Content,2/Scale,FLinearColor::Transparent,0));
     BarStyle.SetFillImage(ColdSteelUI::RoundedBrush(FLinearColor::White,2/Scale,FLinearColor::Transparent,0));CookingBar->SetWidgetStyle(BarStyle);
-    auto* Queue=Section(Body,TEXT("等待队列"));QueueText=Label(TEXT(""),14);Queue->AddChildToVerticalBox(QueueText);
-    auto* Products=Section(Body,TEXT("公共成品"));ProductsText=Label(TEXT(""),14);Products->AddChildToVerticalBox(ProductsText);
+    auto* Queue=Section(Body,TEXT("等待队列"));QueueText=Label(TEXT("0 / 8 项"),14);Queue->AddChildToVerticalBox(QueueText);
+    auto* Products=Section(Body,TEXT("公共成品"));ProductsText=Label(TEXT("0 / 60 份 · 按品类汇总"),14);Products->AddChildToVerticalBox(ProductsText);
     ProductRows=WidgetTree->ConstructWidget<UVerticalBox>();Products->AddChildToVerticalBox(ProductRows);
     auto* Recipes=Section(Body,TEXT("烧烤菜谱"));FilterButton=Button(bOnlyCraftable?TEXT("仅看可制作：开"):TEXT("仅看可制作：关"));
-    FilterButton->OnClicked.AddDynamic(this,&ThisClass::Filter);Recipes->AddChildToVerticalBox(FilterButton)->SetPadding(FMargin(0,0,0,6/Scale));
+    FilterButton->OnClicked.AddDynamic(this,&ThisClass::Filter);
+    auto* FilterSize=WidgetTree->ConstructWidget<USizeBox>();FilterSize->SetHeightOverride(32/Scale);FilterSize->SetContent(FilterButton);
+    Recipes->AddChildToVerticalBox(FilterSize)->SetPadding(FMargin(0,0,0,6/Scale));
     if(System)for(const auto& R:System->Catalog())if(R.bCampfire)
     {
         auto* Choice=Button(TEXT(""));auto* Row=WidgetTree->ConstructWidget<UHorizontalBox>();Choice->SetContent(Row);
-        const FString Path=ColdSteelInventory::Text(Item(R.Input),TEXT("ue_icon"));
-        if(!Path.IsEmpty())if(auto* Texture=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Path))
+        if(auto* ChoiceSlot=Cast<UButtonSlot>(Row->Slot)){ChoiceSlot->SetHorizontalAlignment(HAlign_Fill);ChoiceSlot->SetVerticalAlignment(VAlign_Center);ChoiceSlot->SetPadding(FMargin(10/Scale,6/Scale));}
+        FString Path=ColdSteelInventory::Text(Item(R.Output),TEXT("ue_icon"));
+        if(Path.IsEmpty())Path=ColdSteelInventory::Text(Item(R.Input),TEXT("ue_icon"));
+        if(!Path.IsEmpty())if(auto* Texture=ColdSteelWorkbenchTheme::LoadIcon(this,Path))
         {
-            Textures.Add(Texture);auto* Size=WidgetTree->ConstructWidget<USizeBox>();Size->SetWidthOverride(40/Scale);Size->SetHeightOverride(48/Scale);
+            Textures.Add(Texture);auto* Size=WidgetTree->ConstructWidget<USizeBox>();Size->SetWidthOverride(36/Scale);Size->SetHeightOverride(44/Scale);
             auto* Fit=WidgetTree->ConstructWidget<UScaleBox>();Fit->SetStretch(EStretch::ScaleToFit);Size->SetContent(Fit);
             auto* Icon=WidgetTree->ConstructWidget<UImage>();Icon->SetBrushFromTexture(Texture,true);Fit->SetContent(Icon);
-            Row->AddChildToHorizontalBox(Size)->SetPadding(FMargin(0,0,8/Scale,0));
+            Row->AddChildToHorizontalBox(Size)->SetPadding(FMargin(0,0,10/Scale,0));
         }
         auto* Copy=WidgetTree->ConstructWidget<UVerticalBox>();
         auto* CopySlot=Row->AddChildToHorizontalBox(Copy);CopySlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));CopySlot->SetVerticalAlignment(VAlign_Center);
-        auto* N=Label(Name(R.Output),14);N->SetColorAndOpacity(ColdSteelUI::TextPrimary);Copy->AddChildToVerticalBox(N);
-        auto* Stock=Label(TEXT(""),12);Copy->AddChildToVerticalBox(Stock);
+        auto* N=Label(Name(R.Output),14,false,true);N->SetColorAndOpacity(ColdSteelUI::TextPrimary);Copy->AddChildToVerticalBox(N);
+        auto* Stock=Label(FString::Printf(TEXT("每份需 %lld · %.0f 秒"),R.InputCount,R.Seconds),12);Copy->AddChildToVerticalBox(Stock);
         Recipes->AddChildToVerticalBox(Choice)->SetPadding(FMargin(0,2/Scale));
         auto* Proxy=NewObject<UColdSteelCampfireRecipeProxy>(this);Proxy->Panel=this;Proxy->Recipe=R.Id;Proxies.Add(Proxy);
         Choice->OnClicked.AddDynamic(Proxy,&UColdSteelCampfireRecipeProxy::Clicked);Rows.Add({R.Id,Choice,Stock});
@@ -124,24 +141,38 @@ void UColdSteelCampfirePanel::Build()
     EmptyText=Label(TEXT("没有符合筛选的菜谱"),12);Recipes->AddChildToVerticalBox(EmptyText);
     Details=Section(Body,TEXT("所选菜品"));ShowDetails();
     Body->AddChildToVerticalBox(Label(TEXT("燃烧时，5 米内饥饿与缺水的自然消耗各减缓 50%，不叠加。木材持续燃烧，离线也计时；食材和成品会随游戏内自然日腐败。"),12));
-    auto* Actions=WidgetTree->ConstructWidget<UBorder>();Actions->SetPadding(FMargin(12/Scale,8/Scale));
-    Actions->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::Content,8/Scale));Root->AddChildToVerticalBox(Actions);
+    auto* Actions=WidgetTree->ConstructWidget<UBorder>();Actions->SetPadding(FMargin(12/Scale,10/Scale));
+    Actions->SetBrush(ColdSteelWorkbenchTheme::FooterBrush(Scale));Root->AddChildToVerticalBox(Actions);
     auto* Controls=WidgetTree->ConstructWidget<UVerticalBox>();Actions->SetContent(Controls);
-    FuelText=Label(TEXT(""),12);Controls->AddChildToVerticalBox(FuelText);
-    FreeText=Label(TEXT(""),12);Controls->AddChildToVerticalBox(FreeText)->SetPadding(FMargin(0,4/Scale));
+    FuelText=Label(TEXT("木材 0 · 燃料 0 / 600 秒"),12);Controls->AddChildToVerticalBox(FuelText);
+    FreeText=Label(TEXT("扣除新鲜食材 · 无燃料也可排队"),12);FreeText->SetColorAndOpacity(ColdSteelUI::TextTertiary);Controls->AddChildToVerticalBox(FreeText)->SetPadding(FMargin(0,4/Scale));
     auto* BatchRow=WidgetTree->ConstructWidget<UHorizontalBox>();Controls->AddChildToVerticalBox(BatchRow)->SetPadding(FMargin(0,4/Scale));
-    MinusButton=Button(TEXT("−"));MinusButton->OnClicked.AddDynamic(this,&ThisClass::Minus);BatchRow->AddChildToHorizontalBox(MinusButton);
-    BatchText=Label(TEXT(""),14,false);BatchText->SetJustification(ETextJustify::Center);
-    auto* BS=BatchRow->AddChildToHorizontalBox(BatchText);BS->SetSize(FSlateChildSize(ESlateSizeRule::Fill));BS->SetVerticalAlignment(VAlign_Center);
-    PlusButton=Button(TEXT("＋"));PlusButton->OnClicked.AddDynamic(this,&ThisClass::Plus);BatchRow->AddChildToHorizontalBox(PlusButton);
-    auto* Buttons=WidgetTree->ConstructWidget<UHorizontalBox>();Controls->AddChildToVerticalBox(Buttons)->SetPadding(FMargin(0,4/Scale));
-    StartButton=Button(TEXT("加入队列"));StartButton->OnClicked.AddDynamic(this,&ThisClass::Start);
-    CollectButton=Button(TEXT("领取成品"));CollectButton->OnClicked.AddDynamic(this,&ThisClass::Collect);
-    FuelButton=Button(TEXT("添柴 ×1"));FuelButton->OnClicked.AddDynamic(this,&ThisClass::AddFuel);
-    for(UButton* B:{StartButton.Get(),CollectButton.Get(),FuelButton.Get()})
+    auto AddBatchControl=[&](UButton* Btn,float WidthPx,float LeftPadPx=0.f)
     {
-        auto* Size=WidgetTree->ConstructWidget<USizeBox>();Size->SetHeightOverride(ColdSteelUI::ActionHeight/Scale);Size->SetContent(B);
-        auto* ButtonSlot=Buttons->AddChildToHorizontalBox(Size);ButtonSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));ButtonSlot->SetPadding(FMargin(2/Scale,0));
+        auto* Sz=WidgetTree->ConstructWidget<USizeBox>();Sz->SetWidthOverride(WidthPx/Scale);Sz->SetHeightOverride(32/Scale);Sz->SetContent(Btn);
+        if(auto* BSlot=BatchRow->AddChildToHorizontalBox(Sz)){BSlot->SetVerticalAlignment(VAlign_Center);if(LeftPadPx>0.f)BSlot->SetPadding(FMargin(LeftPadPx/Scale,0,0,0));}
+    };
+    MinusButton=Button(TEXT("−"));MinusButton->OnClicked.AddDynamic(this,&ThisClass::Minus);AddBatchControl(MinusButton,36.f);
+    BatchText=Label(TEXT("烧烤 ×1 · 可做 0 份"),14,false,true);BatchText->SetColorAndOpacity(ColdSteelUI::TextPrimary);BatchText->SetJustification(ETextJustify::Center);
+    auto* BS=BatchRow->AddChildToHorizontalBox(BatchText);BS->SetSize(FSlateChildSize(ESlateSizeRule::Fill));BS->SetVerticalAlignment(VAlign_Center);
+    PlusButton=Button(TEXT("＋"));PlusButton->OnClicked.AddDynamic(this,&ThisClass::Plus);AddBatchControl(PlusButton,36.f);
+    MaxButton=Button(TEXT("最大"));ColdSteelWorkbenchTheme::StyleButton(MaxButton,Scale,ColdSteelWorkbenchTheme::EButtonKind::ChipIdle,ColdSteelWorkbenchTheme::AccentFire);
+    MaxButton->OnClicked.AddDynamic(this,&ThisClass::BatchMax);
+    AddBatchControl(MaxButton,64.f,6.f);
+    auto* Buttons=WidgetTree->ConstructWidget<UHorizontalBox>();Controls->AddChildToVerticalBox(Buttons)->SetPadding(FMargin(0,6/Scale,0,4/Scale));
+    StartButton=Button(TEXT("加入队列"));ColdSteelWorkbenchTheme::StyleButton(StartButton,Scale,ColdSteelWorkbenchTheme::EButtonKind::PrimaryAccent,ColdSteelWorkbenchTheme::AccentFire);
+    if(auto* L=Cast<UTextBlock>(StartButton->GetContent()))L->SetColorAndOpacity(FLinearColor::FromSRGBColor(FColor(14,18,26,255)));
+    StartButton->OnClicked.AddDynamic(this,&ThisClass::Start);
+    CollectButton=Button(TEXT("领取成品"));ColdSteelWorkbenchTheme::StyleButton(CollectButton,Scale,ColdSteelWorkbenchTheme::EButtonKind::Positive,ColdSteelWorkbenchTheme::AccentFire);
+    CollectButton->OnClicked.AddDynamic(this,&ThisClass::Collect);
+    FuelButton=Button(TEXT("添柴 ×1"));ColdSteelWorkbenchTheme::StyleButton(FuelButton,Scale,ColdSteelWorkbenchTheme::EButtonKind::Secondary,ColdSteelWorkbenchTheme::AccentFire);
+    FuelButton->OnClicked.AddDynamic(this,&ThisClass::AddFuel);
+    UButton* ActionBtns[]={StartButton.Get(),CollectButton.Get(),FuelButton.Get()};
+    for(int32 Idx=0;Idx<3;++Idx)
+    {
+        auto* Size=WidgetTree->ConstructWidget<USizeBox>();Size->SetHeightOverride(ColdSteelUI::ActionHeight/Scale);Size->SetContent(ActionBtns[Idx]);
+        auto* ButtonSlot=Buttons->AddChildToHorizontalBox(Size);ButtonSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+        ButtonSlot->SetPadding(FMargin(Idx==0?0.f:3/Scale,0,Idx==2?0.f:3/Scale,0));
     }
     StatusText=Label(TEXT("食材由操作者投入，队列与成品全员共享"),12);Controls->AddChildToVerticalBox(StatusText);
 }
@@ -229,9 +260,8 @@ void UColdSteelCampfirePanel::Refresh()
         if(auto* B=Row.Button.Get())
         {
             B->SetVisibility(!bOnlyCraftable||Can?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
-            B->SetIsEnabled(!Pending);auto Style=ColdSteelUI::ButtonStyle(Scale);
-            if(Selected==Row.Id)Style.Normal=ColdSteelUI::RoundedBrush(ColdSteelUI::ButtonHover,6/Scale,ColdSteelUI::Accent,1/Scale);
-            B->SetStyle(Style);
+            B->SetIsEnabled(!Pending);
+            ColdSteelWorkbenchTheme::StyleButton(B,Scale,Selected==Row.Id?ColdSteelWorkbenchTheme::EButtonKind::ChipSelected:ColdSteelWorkbenchTheme::EButtonKind::ChipIdle,ColdSteelWorkbenchTheme::AccentFire);
         }
         if(!bOnlyCraftable||Can)++Visible;
         if(auto* T=Row.Stock.Get())Put(T,FString::Printf(TEXT("新鲜 %lld / 每份需 %lld · %.0f 秒%s"),FreshCount,R->InputCount,R->Seconds,Free?TEXT(" · 免食材"):Can?TEXT(""):TEXT(" · 食材不足")),Can?ColdSteelUI::TextSecondary:ColdSteelUI::Danger);
@@ -240,9 +270,11 @@ void UColdSteelCampfirePanel::Refresh()
     const auto* R=System->Find(Selected);
     MaxBatch=R?(Free?5:FMath::Min<int64>(5,UColdSteelSmeltingSystem::FreshCampfireCount(Model,R->Input)/R->InputCount)):0;
     Batch=FMath::Clamp<int64>(Batch,1,FMath::Max<int64>(1,MaxBatch));
-    Put(BatchText,FString::Printf(TEXT("批量 ×%lld · 可做 %lld"),Batch,MaxBatch));
+    Put(BatchText,FString::Printf(TEXT("烧烤 ×%lld · 可做 %lld 份"),Batch,MaxBatch));
     MinusButton->SetIsEnabled(!Pending&&Batch>1);PlusButton->SetIsEnabled(!Pending&&Batch<MaxBatch);
+    if(MaxButton)MaxButton->SetIsEnabled(!Pending&&MaxBatch>0&&Batch!=MaxBatch);
     StartButton->SetIsEnabled(Ready&&R&&MaxBatch>=Batch&&S.Queue.Num()<8);
+    ColdSteelWorkbenchTheme::SyncPrimaryButtonInk(StartButton);
     CollectButton->SetIsEnabled(Ready&&Stored>0);
     FuelButton->SetIsEnabled(Ready&&Wood>0&&Fuel+FC.SecondsPerUnit<=FC.Capacity+1e-6);
     const FString Message=PS?PS->CampfireMessage():FString();
@@ -261,6 +293,7 @@ void UColdSteelCampfirePanel::Collect(){Submit(2);}
 void UColdSteelCampfirePanel::AddFuel(){Submit(0);}
 void UColdSteelCampfirePanel::Minus(){Batch=FMath::Max<int64>(1,Batch-1);Refresh();}
 void UColdSteelCampfirePanel::Plus(){Batch=FMath::Min(MaxBatch,Batch+1);Refresh();}
+void UColdSteelCampfirePanel::BatchMax(){Batch=FMath::Max<int64>(1,MaxBatch);Refresh();}
 void UColdSteelCampfirePanel::Filter()
 {
     bOnlyCraftable=!bOnlyCraftable;

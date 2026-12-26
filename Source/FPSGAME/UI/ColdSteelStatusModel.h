@@ -7,6 +7,7 @@ struct FKukriPairedHeavyHit;
 #include "ColdSteelWarehouseRules.h"
 #include "ColdSteelAmmoTypes.h"
 #include "ColdSteelAcquisitionNotice.h"
+#include "ColdSteelToastTypes.h"
 #include "ColdSteelMagicReadout.h"
 #include "../Movement/FPSStaminaTuning.h"
 #include "ColdSteelStatusModel.generated.h"
@@ -176,6 +177,10 @@ public:
     void SetAcquisitionFeedEnabled(bool Enabled);
     void ResetAcquisitionNotices();
     bool PopAcquisitionNotice(FColdSteelAcquisitionNotice& Out,const FString& MatchKey=FString());
+    void PostToastCard(const FColdSteelToastCard& Card);
+    bool PopToastCard(FColdSteelToastCard& Out);
+    void ResetToastCards();
+    int32 PendingToastCardCount() const { return ToastCards.Num(); }
     uint32 AcquisitionNoticeEpoch() const { return AcquisitionEpoch; }
     UFUNCTION(BlueprintPure, Category="Stamina") float Stamina() const { return Current.Stamina; }
     UFUNCTION(BlueprintPure, Category="Stamina") float MaxStamina() const;
@@ -744,6 +749,8 @@ public:
     bool CommitGuestCheckpoint(FColdSteelProfile State,const FString& GuestSlot);
     bool IsNetShadowProfile() const {return bNetShadowProfile;}
     bool CommitState(FColdSteelProfile State);
+    /** Quietly clear smelting intents whose world mutations are confirmed on disk (zero extra disk write / OnChanged). */
+    void DropSettledSmeltIntents(const TArray<FColdSteelSmeltIntent>& Confirmed);
     bool CommitMountRoster(FStableMountRoster Roster);
     bool ChangeMountGear(FGuid HorseId,int32 Slot,const FString& ItemId,bool Equip,FString& Reason);
     bool GiveMountPotion(FGuid HorseId,const FString& ItemId,FString& Reason);
@@ -851,6 +858,7 @@ private:
     double InteractionNoticeExpiresAt=0.;
     TArray<int64> ExperienceNotices;
     TArray<FColdSteelAcquisitionNotice> AcquisitionNotices;
+    TArray<FColdSteelToastCard> ToastCards;
     bool bAcquisitionFeedEnabled=false;
     uint32 AcquisitionEpoch=0;
     void QueueAcquisitionNotices(const FColdSteelProfile& Before,const FColdSteelProfile& After);

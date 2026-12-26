@@ -11,10 +11,15 @@ void UColdSteelSmeltingWidget::SetCampfire(AColdSteelCampfire* Fire)
     SetFurnace(nullptr,FIntVector::ZeroValue);Campfire=Fire;bCampfire=true;
     if(!CampfirePanel)
     {
-        CampfirePanel=CreateWidget<UColdSteelCampfirePanel>(GetOwningPlayer());
-        StationPanels->AddChild(CampfirePanel);
+        if(auto* PC=GetOwningPlayer())CampfirePanel=CreateWidget<UColdSteelCampfirePanel>(PC);
+        else if(auto* GI=GetGameInstance())CampfirePanel=CreateWidget<UColdSteelCampfirePanel>(GI);
+        if(CampfirePanel&&StationPanels)StationPanels->AddChild(CampfirePanel);
     }
-    CampfirePanel->Configure(HUD,Fire);StationPanels->SetActiveWidget(CampfirePanel);
+    if(CampfirePanel)
+    {
+        CampfirePanel->Configure(HUD,Fire);
+        if(StationPanels)StationPanels->SetActiveWidget(CampfirePanel);
+    }
     UpgradeTab->SetVisibility(ESlateVisibility::Collapsed);
     UpgradeFlyout->SetVisibility(ESlateVisibility::Collapsed);
 }

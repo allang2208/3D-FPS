@@ -66,9 +66,10 @@ void UColdSteelItemTooltip::NativeDestruct()
 }
 float UColdSteelItemTooltip::DesiredTooltipWidth(float ViewportPixelsX) const
 {
-    const float MaxSafe = FMath::Max(1.f, ViewportPixelsX - 24.f);
+    const float SafeViewportX = ViewportPixelsX >= 120.f ? ViewportPixelsX : 1920.f;
+    const float MaxSafe = FMath::Max(1.f, SafeViewportX - 24.f);
     if (!bPinned) return FMath::Min(ColdSteelDetail::Layout::HoverWidth, MaxSafe);
-    if (Presentation.bDualWingEquipment && ViewportPixelsX >= ColdSteelDetail::Layout::DualWingMinViewport)
+    if (Presentation.bDualWingEquipment && SafeViewportX >= ColdSteelDetail::Layout::DualWingMinViewport)
         return FMath::Min(ColdSteelDetail::Layout::Width, MaxSafe);
     if (Presentation.bEquipment)
         return FMath::Min(ColdSteelDetail::Layout::SingleWingWidth, MaxSafe);
@@ -114,6 +115,7 @@ FString UColdSteelItemTooltip::StructureSignature()const
     if(!Presentation.ValueScope.IsEmpty())Result+=TEXT("|scope");
     Result+=Presentation.HasLifetimeBar()?TEXT("|lifetime-bar"):TEXT("|no-lifetime-bar");
     for(const FString& Tag:Presentation.HeaderTags)Result+=TEXT("|ht:")+Tag;
+    for(const auto& M:Presentation.InstalledMods)Result+=FString::Printf(TEXT("|moditem:%d:%s:%s"),M.Tier,*M.SlotLabel,*M.PartName);
     for(const auto& H:Presentation.HoverHighlights)Result+=FString::Printf(TEXT("|hl:%d:%s:%s:%d"),H.Style,*H.Title,*H.Badge,H.SecondaryBody.IsEmpty()?0:1);
     auto Rows=[&](const TArray<FColdSteelTooltipRow>& Values)
     {for(const auto& R:Values)
@@ -290,7 +292,8 @@ void UColdSteelItemTooltip::RefreshIcon()
 void UColdSteelItemTooltip::FitAndPlace(bool)
 {
     if(!Cards||!Header)return;
-    const FVector2D View=UWidgetLayoutLibrary::GetViewportSize(this)/Scale;LastViewport=View;
+    const FVector2D RawView=UWidgetLayoutLibrary::GetViewportSize(this);
+    const FVector2D View=(RawView.X>=120.f&&RawView.Y>=120.f?RawView:FVector2D(1920.,1080.))/Scale;LastViewport=View;
     Frame->SetWidthOverride(WidthPixels/Scale);Frame->ForceLayoutPrepass();
     const FMargin BodyPadding=CastChecked<UVerticalBoxSlot>(BodyHeight->Slot)->GetPadding();
     const float Fixed=Header->GetDesiredSize().Y+(FooterFrame->GetVisibility()==ESlateVisibility::Collapsed?0.f:FooterFrame->GetDesiredSize().Y+1.f/Scale)+BodyPadding.Top+BodyPadding.Bottom;

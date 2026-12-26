@@ -131,10 +131,12 @@ private:
     FSlateBrush BadgeDangerBrush;
     FSlateBrush BadgeSuccessBrush;
     FSlateBrush DividerGoldBrush;
+    FSlateBrush CraftBadgeBrush;
     FButtonStyle NormalBtnStyle;
     FButtonStyle SelectedBtnStyle;
     FButtonStyle PrimaryBtnStyle;
     FButtonStyle ReadyPlateBtnStyle;
+    FButtonStyle CloseEscBtnStyle;
 
     // 1. Blacksmith/Woodworking-Style Backpack-Paired Preview Drawer (docked flush to Backpack left edge!)
     TSharedPtr<SBorder> PreviewDrawerHost;

@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "ColdSteelWorkbenchTheme.h"
 #include "Components/ComboBoxString.h"
 #include "../Building/AlchemyTypes.h"
 #include "../Building/AlchemyTabletop.h"
@@ -31,6 +32,7 @@ class UGridPanel;
 class UGridSlot;
 class UScrollBox;
 class UProgressBar;
+class UColdSteelWorkbenchChrome;
 
 UCLASS()
 class UColdSteelAlchemyAction : public UObject
@@ -153,6 +155,16 @@ private:
     float DragAngle=0,DragRadians=0;
     bool bHasStirAngle=false,bStoppingInput=false;
     UPROPERTY(Transient) TObjectPtr<UBackgroundBlur> EntryBlur;
+    UPROPERTY(Transient) TObjectPtr<UBorder> EntryTint;
+    UPROPERTY(Transient) TObjectPtr<UColdSteelWorkbenchChrome> EntryChrome;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> EntryBadgeSize;
+    UPROPERTY(Transient) TObjectPtr<UBorder> EntryBadgeBorder;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> EntryBadgeGlyph;
+    UPROPERTY(Transient) TObjectPtr<UBorder> EntrySupplyPill;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> EntrySupplyPillLabel;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> EntryRulesSize;
+    UPROPERTY(Transient) TObjectPtr<UBorder> EntryInstructionsCard;
+    bool bEntryRulesExpanded = false;
     UPROPERTY(Transient) TObjectPtr<UBorder> EntryHeader;
     UPROPERTY(Transient) TObjectPtr<UBorder> EntryBody;
     UPROPERTY(Transient) TObjectPtr<UBorder> EntryFooter;
@@ -189,4 +201,6 @@ private:
     TArray<FEntryParameterRow> EntryParameterRows;
     float EntryScale=0,EntryBoardHeight=0;
     bool bEntryDirty=true;
+    TArray<ColdSteelWorkbenchTheme::FSectionDivider> EntryDividers;
+    TArray<ColdSteelWorkbenchTheme::FInsetFrame> EntryInsetFrames;
 };

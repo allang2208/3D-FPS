@@ -466,6 +466,7 @@ TSharedRef<SWidget> UColdSteelCodexPage::BuildTabs()
         [
             SAssignNew(Button, SButton)
             .ButtonStyle(bActive ? &ActionActiveStyle : &ActionStyle)
+            .IsFocusable(false)
             .HAlign(HAlign_Center).VAlign(VAlign_Center)
             .OnClicked(FOnClicked::CreateLambda([this, Index]() { return SelectSection(Index); }))
             [ SNew(SBox).HeightOverride(Height).VAlign(VAlign_Center).HAlign(HAlign_Center)
@@ -487,6 +488,7 @@ TSharedRef<SWidget> UColdSteelCodexPage::BuildTabs()
         [
             SAssignNew(Button, SButton)
             .ButtonStyle(bActive ? &ActionActiveStyle : &ActionStyle)
+            .IsFocusable(false)
             .HAlign(HAlign_Center).VAlign(VAlign_Center)
             .ContentPadding(FMargin(Pad, 0.f))
             .OnClicked(FOnClicked::CreateLambda([this, Index]() { return SelectCategory(Index); }))
@@ -551,6 +553,7 @@ TSharedRef<SWidget> UColdSteelCodexPage::BuildGrid()
             [
                 SAssignNew(Button, SButton)
                 .ButtonStyle(Entry.Id == SelectedId ? &CardActiveStyle : &CardStyle)
+                .IsFocusable(false)
                 .HAlign(HAlign_Fill).VAlign(VAlign_Center)
                 .OnClicked(FOnClicked::CreateLambda([this, Id = Entry.Id]() { return SelectEntry(Id); }))
                 [ SNew(SBox).Padding(FMargin(Pad, Pad * .8f))[ Card ] ]
@@ -627,6 +630,7 @@ TSharedRef<SWidget> UColdSteelCodexPage::BuildDetail()
             SNew(SBox).HeightOverride(ColdSteelUI::ActionHeight / FMath::Max(Scale, .01f))
             [
                 SNew(SButton).ButtonStyle(&ActionStyle)
+                .IsFocusable(false)
                 .HAlign(HAlign_Center).VAlign(VAlign_Center)
                 .OnClicked(FOnClicked::CreateLambda([this]() { return CloseDetail(); }))
                 // 与页签同一原因：按钮标签必须单行，否则在窄列里会逐字竖排成「返／回」。

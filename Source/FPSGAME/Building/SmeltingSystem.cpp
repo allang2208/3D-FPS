@@ -182,32 +182,36 @@ bool UColdSteelSmeltingSystem::SettleFurnace(AVoxelBuildWorld* World,FIntVector 
     FVoxelSmeltingJob* Job=World->FindSmeltingMutable(Cell);
     if(Job&&Job->bCasting)return SettleCasting(World,Cell);
     const FColdSteelSmeltingRecipe* R=Job?Find(Job->Recipe):nullptr;
-    bool bDirty=false;
+    bool bRuntimeDirty=false;
+    bool bPersistDirty=false;
     double FuelSeconds=World->FuelAt(Cell);   // 局部名避开成员 Fuel（FColdSteelSmeltingFuel）
+    const double PrevFuel=FuelSeconds;
     const int64 Now=NowTicks();
     bool bJobBurning=false;
     if(Job&&R)
     {
         const double Total=JobTotalSeconds(World,*Job,*R);
+        const bool bWasDone=Job->ProgressSeconds>=Total-KINDA_SMALL_NUMBER;
         if(Job->BurnStartTicks>0)
         {
-            if(Job->BurnStartTicks>Now){Job->BurnStartTicks=0;bDirty=true;}   // UTC 回拨保护：冻结本段
+            if(Job->BurnStartTicks>Now){Job->BurnStartTicks=0;bRuntimeDirty=true;bPersistDirty=true;}   // UTC 回拨保护：冻结本段
             else
             {
                 const double Elapsed=static_cast<double>(Now-Job->BurnStartTicks)*TicksToSeconds;
                 const double Need=FMath::Max(0.0,Total-Job->ProgressSeconds);
                 const double Burn=FMath::Min(FMath::Min(Elapsed,Need),FuelSeconds);
-                if(Burn>0){Job->ProgressSeconds+=Burn;FuelSeconds-=Burn;bDirty=true;}
+                if(Burn>0){Job->ProgressSeconds+=Burn;FuelSeconds-=Burn;bRuntimeDirty=true;}
                 // 段被燃料或配方封顶 → 段终（停燃）。整段烧完则必须把段起点推到 Now：
                 // LiveProgress 是在 ProgressSeconds 之上再加 (Now-BurnStart)，落账后不推进
                 // 会把同一段挂钟计两次——20 秒配方 10 秒就"完成"（2026-09-24 用户实测）。
-                if(Burn<Elapsed){Job->BurnStartTicks=0;bDirty=true;}
-                else if(Burn>0){Job->BurnStartTicks=Now;bDirty=true;}
+                if(Burn<Elapsed){Job->BurnStartTicks=0;bRuntimeDirty=true;bPersistDirty=true;}
+                else if(Burn>0){Job->BurnStartTicks=Now;bRuntimeDirty=true;}
             }
         }
         // 有料未燃且配方未完（刚添燃料、刚起炉或读档续燃）：开新燃烧段。
         if(Job->BurnStartTicks==0&&FuelSeconds>0&&Job->ProgressSeconds<Total)
-        {Job->BurnStartTicks=Now;bDirty=true;}
+        {Job->BurnStartTicks=Now;bRuntimeDirty=true;bPersistDirty=true;}
+        if(!bWasDone&&Job->ProgressSeconds>=Total-KINDA_SMALL_NUMBER)bPersistDirty=true;
         bJobBurning=Job->BurnStartTicks>0;   // 本拍起任务段在烧料（进度与存料 1:1，上面已扣）
     }
     // —— 空闲火种（2026-09-24 用户截图定稿："存料 10 秒"挂机不动＝不对；炉内有料就随挂钟
@@ -216,19 +220,22 @@ bool UColdSteelSmeltingSystem::SettleFurnace(AVoxelBuildWorld* World,FIntVector 
     if(FuelSeconds>0)
     {
         const int64 Fire=World->FurnaceFireTicks(Cell);
-        if(bJobBurning){ if(Fire!=Now)World->SetFurnaceFireTicks(Cell,Now); }
-        else if(Fire<=0||Fire>Now){World->SetFurnaceFireTicks(Cell,Now);}   // 起燃/回拨重钉：本拍起算
+        if(bJobBurning){ if(Fire!=Now)World->SetFurnaceFireTicks(Cell,Now,Fire==0); }
+        else if(Fire<=0||Fire>Now){World->SetFurnaceFireTicks(Cell,Now,true);bPersistDirty=true;}   // 起燃/回拨重钉：本拍起算
         else
         {
             const double Burn=FMath::Min(static_cast<double>(Now-Fire)*TicksToSeconds,FuelSeconds);
-            if(Burn>0){FuelSeconds-=Burn;bDirty=true;}
-            World->SetFurnaceFireTicks(Cell,FuelSeconds>0?Now:0);           // 烧尽即熄
+            if(Burn>0){FuelSeconds-=Burn;bRuntimeDirty=true;}
+            const int64 NextFire=FuelSeconds>0?Now:0;
+            if(NextFire==0)bPersistDirty=true;
+            World->SetFurnaceFireTicks(Cell,NextFire,NextFire==0);           // 烧尽即熄
         }
     }
-    else if(World->FurnaceFireTicks(Cell)!=0)World->SetFurnaceFireTicks(Cell,0);
-    World->SetFuel(Cell,FuelSeconds);   // SetFuel 值未变自动跳过标脏；清零时随等级决定留档/删条
-    if(bDirty)World->MarkSmeltingDirty();
-    return bDirty;
+    else if(World->FurnaceFireTicks(Cell)!=0){World->SetFurnaceFireTicks(Cell,0,true);bPersistDirty=true;}
+    if(PrevFuel>0.0&&FuelSeconds<=0.0)bPersistDirty=true;
+    World->SetFuel(Cell,FuelSeconds,bPersistDirty);   // 连续燃烧不标脏存档；点火/熄火/状态跃迁才标脏
+    if(bPersistDirty)World->MarkSmeltingDirty();
+    return bRuntimeDirty;
 }
 
 double UColdSteelSmeltingSystem::LiveProgress(const AVoxelBuildWorld* World,FIntVector Cell,
@@ -250,7 +257,7 @@ double UColdSteelSmeltingSystem::LiveProgress(const AVoxelBuildWorld* World,FInt
         {
             const double Elapsed=static_cast<double>(Now-Job->BurnStartTicks)*TicksToSeconds;
             const double Need=FMath::Max(0.0,Total-P);
-            P+=FMath::Min(FMath::Min(Elapsed,Need),FMath::Max(0.0,World->FuelAt(Cell)));
+            P+=FMath::Min(FMath::Min(Elapsed,Need),FMath::Max(0.0,World->LiveFuelAt(Cell)));
         }
     }
     return P;
@@ -280,7 +287,7 @@ bool UColdSteelSmeltingSystem::IsBurning(const AVoxelBuildWorld* World,FIntVecto
 {
     if(!IsValid(World))return false;
     const FVoxelSmeltingJob* Job=World->FindSmelting(Cell);
-    return Job&&Job->BurnStartTicks>0&&World->FuelAt(Cell)>0&&!IsDone(World,Cell);
+    return Job&&Job->BurnStartTicks>0&&World->LiveFuelAt(Cell)>0&&!IsDone(World,Cell);
 }
 
 double UColdSteelSmeltingSystem::RemainingSeconds(const AVoxelBuildWorld* World,FIntVector Cell) const
@@ -348,13 +355,14 @@ bool UColdSteelSmeltingSystem::BeginSmelting(AVoxelBuildWorld* World,FIntVector 
             else {auto& Order=Casting->Queue.AddDefaulted_GetRef();Order.Recipe=Recipe;Order.Batch=Batch;}
         }
         World->MarkSmeltingDirty();
-        if(!World->FlushPersistenceNow())
+        const uint64 RequiredSerial=World->CurrentSaveMutationSerial();
+        if(!World->QueueUrgentAsyncSave())
         {
             if(bHadJob)*World->FindSmeltingMutable(Cell)=Before;else World->ClearSmelting(Cell);
             World->MarkSmeltingDirty();RefundIntent(Model,Intent);
             Reason=TEXT("队列保存失败，本次投料已退回");return false;
         }
-        DropIntent(Model,Intent);SettleCasting(World,Cell);
+        TrackUnsettledIntent(World,Model,RequiredSerial,Intent);SettleCasting(World,Cell);
         return true;
     }
     FColdSteelSmeltIntent Intent=MakeIntent(World,Cell,SmeltBegin);
@@ -367,57 +375,107 @@ bool UColdSteelSmeltingSystem::BeginSmelting(AVoxelBuildWorld* World,FIntVector 
         if(!RefundIntent(Model,Intent))UE_LOG(LogTemp,Error,TEXT("Smelting begin rollback kept an intent @格(%d,%d,%d)"),Cell.X,Cell.Y,Cell.Z);
         Reason=StartReason;return false;
     }
-    if(!World->FlushPersistenceNow())
+    const uint64 RequiredSerial=World->CurrentSaveMutationSerial();
+    if(!World->QueueUrgentAsyncSave())
     {
         World->ClearSmelting(Cell);
         if(!RefundIntent(Model,Intent))UE_LOG(LogTemp,Error,TEXT("Smelting begin flush failed and refund kept an intent @格(%d,%d,%d)"),Cell.X,Cell.Y,Cell.Z);
         Reason=TEXT("炉子存档失败，矿料已退回");return false;
     }
-    DropIntent(Model,Intent);
+    TrackUnsettledIntent(World,Model,RequiredSerial,Intent);
     SettleFurnace(World,Cell);
     return true;
 }
 
-bool UColdSteelSmeltingSystem::AddFuel(AVoxelBuildWorld* World,FIntVector Cell,FString& Reason)
+void UColdSteelSmeltingSystem::TrackUnsettledIntent(AVoxelBuildWorld* World,UColdSteelStatusModel* StatusModel,uint64 RequiredSerial,const FColdSteelSmeltIntent& Intent)
 {
-    if(ColdSteelStationNet::IsClient(this)){Reason=TEXT("等待服务器处理");return ColdSteelStationNet::Request(this,TEXT("smelt.fuel"),NAME_None,1,World,Cell);}
+    if(!IsValid(World)||!StatusModel)return;
+    if(World->bNetworkTransaction||World->PersistedSaveMutationSerial()>=RequiredSerial)
+    {
+        StatusModel->DropSettledSmeltIntents({Intent});
+        return;
+    }
+    UnsettledIntents.Add({World,StatusModel,RequiredSerial,Intent});
+}
+
+void UColdSteelSmeltingSystem::OnWorldPersistenceConfirmed(AVoxelBuildWorld* World,uint64 PersistedSerial)
+{
+    if(!World||UnsettledIntents.IsEmpty())return;
+    TMap<UColdSteelStatusModel*,TArray<FColdSteelSmeltIntent>> ConfirmedByModel;
+    for(int32 i=UnsettledIntents.Num()-1;i>=0;--i)
+    {
+        const FUnsettledSmeltIntent& Entry=UnsettledIntents[i];
+        if(!Entry.World.IsValid()||!Entry.Model.IsValid())
+        {
+            UnsettledIntents.RemoveAtSwap(i);
+            continue;
+        }
+        if(Entry.World.Get()==World&&Entry.RequiredSaveSerial<=PersistedSerial)
+        {
+            ConfirmedByModel.FindOrAdd(Entry.Model.Get()).Add(Entry.Intent);
+            UnsettledIntents.RemoveAtSwap(i);
+        }
+    }
+    for(auto& Pair:ConfirmedByModel)
+        if(Pair.Key)Pair.Key->DropSettledSmeltIntents(Pair.Value);
+}
+
+int64 UColdSteelSmeltingSystem::MaxAddableFuelUnits(const AVoxelBuildWorld* World,FIntVector Cell) const
+{
+    if(!IsValid(World)||!World->IsFuelStationAt(Cell)||Fuel.SecondsPerUnit<=0.0)return 0;
+    if(World->IsCampfireAt(Cell)&&World->GetNetMode()!=NM_Standalone)return 0;
+    const double Stored=World->LiveFuelAt(Cell);
+    const double Cap=FurnaceCapacity(World,Cell);
+    const int64 FitUnits=FMath::FloorToInt64((Cap-Stored+1e-6)/Fuel.SecondsPerUnit);
+    if(FitUnits<=0)return 0;
+    auto* StatusModel=this->Model();
+    if(!StatusModel)return 0;
+    return FMath::Clamp<int64>(FMath::Min<int64>(FitUnits,StatusModel->CountMaterial(Fuel.Item)),0,99);
+}
+
+bool UColdSteelSmeltingSystem::AddFuel(AVoxelBuildWorld* World,FIntVector Cell,FString& Reason,int64 Units)
+{
+    Units=FMath::Clamp<int64>(Units,1,99);
+    if(ColdSteelStationNet::IsClient(this)){Reason=TEXT("等待服务器处理");return ColdSteelStationNet::Request(this,TEXT("smelt.fuel"),NAME_None,Units,World,Cell);}
     if(!IsValid(World)){Reason=TEXT("建筑世界未就绪");return false;}
     if(!CanUseCampfireTransaction(World,Cell,Reason))return false;
     if(!World->IsFuelStationAt(Cell)){Reason=TEXT("目标不是已放置的燃料工作台");return false;}
     SettleFurnace(World,Cell);   // 先把挂钟落账，容量判定才准
     const double Stored=World->FuelAt(Cell);
     const double Cap=FurnaceCapacity(World,Cell);
-    if(Stored+Fuel.SecondsPerUnit>Cap+1e-6)
+    const int64 FitUnits=Fuel.SecondsPerUnit>0.0?FMath::FloorToInt64((Cap-Stored+1e-6)/Fuel.SecondsPerUnit):0;
+    if(FitUnits<1)
     {Reason=FString::Printf(TEXT("燃料仓剩余不足（上限 %d 分钟）"),FMath::RoundToInt32(Cap/60.0));return false;}
     auto* Model=ColdSteelAuthority::Model(this);
     if(!Model){Reason=TEXT("角色数据未就绪");return false;}
     if(Model->CreateItem(Fuel.Item).Data.IsEmpty()){Reason=TEXT("物品目录缺少该材料");return false;}
+    const int64 Owned=Model->CountMaterial(Fuel.Item);
+    const int64 ActualUnits=FMath::Min<int64>(Units,FMath::Min<int64>(FitUnits,Owned));
+    if(ActualUnits<1){Reason=TEXT("缺少 1 块（背包+仓库）");return false;}
     Model->SyncRuntime();auto P=Model->Snapshot();
-    if(!Deduct(P,Fuel.Item,1)){Reason=TEXT("缺少 1 块（背包+仓库）");return false;}
+    if(!Deduct(P,Fuel.Item,ActualUnits)){Reason=FString::Printf(TEXT("缺少 %lld 块（背包+仓库）"),ActualUnits);return false;}
+    const double AddedSeconds=Fuel.SecondsPerUnit*static_cast<double>(ActualUnits);
     FColdSteelSmeltIntent Intent=MakeIntent(World,Cell,SmeltFuel);
-    Intent.Item=Fuel.Item;Intent.Count=1;Intent.FuelBefore=Stored;Intent.FuelAfter=Stored+Fuel.SecondsPerUnit;
+    Intent.Item=Fuel.Item;Intent.Count=ActualUnits;Intent.FuelBefore=Stored;Intent.FuelAfter=Stored+AddedSeconds;
     P.SmeltIntents.Add(Intent);
     if(!Model->CommitState(MoveTemp(P))){Reason=TEXT("保存失败，材料未扣除");return false;}
-    World->SetFuel(Cell,Stored+Fuel.SecondsPerUnit);
-    if(World->IsCampfireAt(Cell))World->SetFurnaceFireTicks(Cell,NowTicks());
-    if(!World->FlushPersistenceNow())
+    World->SetFuel(Cell,Stored+AddedSeconds,true);
+    if(World->IsCampfireAt(Cell))World->SetFurnaceFireTicks(Cell,NowTicks(),true);
+    const uint64 RequiredSerial=World->CurrentSaveMutationSerial();
+    if(!World->QueueUrgentAsyncSave())
     {
-        World->SetFuel(Cell,Stored);
+        World->SetFuel(Cell,Stored,true);
         if(!RefundIntent(Model,Intent))UE_LOG(LogTemp,Error,TEXT("Smelting fuel flush failed and refund kept an intent @格(%d,%d,%d)"),Cell.X,Cell.Y,Cell.Z);
         Reason=TEXT("炉子存档失败，燃料已退回");return false;
     }
-    DropIntent(Model,Intent);
+    TrackUnsettledIntent(World,Model,RequiredSerial,Intent);
     SettleFurnace(World,Cell);
     return true;
 }
 
 bool UColdSteelSmeltingSystem::CanAddFuel(const AVoxelBuildWorld* World,FIntVector Cell) const
 {
-    if(!IsValid(World)||!World->IsFuelStationAt(Cell))return false;
-    if(World->IsCampfireAt(Cell)&&World->GetNetMode()!=NM_Standalone)return false;
-    if(World->FuelAt(Cell)+Fuel.SecondsPerUnit>FurnaceCapacity(World,Cell)+1e-6)return false;
-    auto* Model=this->Model();
-    return Model&&Model->CountMaterial(Fuel.Item)>=1;
+    return MaxAddableFuelUnits(World,Cell)>=1;
 }
 
 bool UColdSteelSmeltingSystem::CollectSmelting(AVoxelBuildWorld* World,FIntVector Cell,FString& Reason)
@@ -460,7 +518,8 @@ bool UColdSteelSmeltingSystem::CollectSmelting(AVoxelBuildWorld* World,FIntVecto
             if(auto* Product=Mutable->Products.FindByPredicate([&](const auto& E){return E.Item==Intent.Item;}))Product->Count-=Intent.Count;
         Mutable->Products.RemoveAll([](const auto& E){return E.Count<=0;});
         Mutable->ActionSerial=Serial;World->MarkSmeltingDirty();
-        if(World->FlushPersistenceNow())for(const auto& Intent:Intents)DropIntent(Status,Intent);
+        const uint64 RequiredSerial=World->CurrentSaveMutationSerial();
+        if(World->QueueUrgentAsyncSave())for(const auto& Intent:Intents)TrackUnsettledIntent(World,Status,RequiredSerial,Intent);
         SettleCasting(World,Cell);
         Reason=FString::Printf(TEXT("已领取 %lld 块金属锭；剩余成品保留在架上"),Total);
         return true;
@@ -480,7 +539,8 @@ bool UColdSteelSmeltingSystem::CollectSmelting(AVoxelBuildWorld* World,FIntVecto
     P.SmeltIntents.Add(Intent);
     if(!Model->CommitState(MoveTemp(P))){Reason=TEXT("保存失败，产物仍留在炉内");return false;}
     World->ClearSmelting(Cell);
-    if(World->FlushPersistenceNow())DropIntent(Model,Intent);
+    const uint64 RequiredSerial=World->CurrentSaveMutationSerial();
+    if(World->QueueUrgentAsyncSave())TrackUnsettledIntent(World,Model,RequiredSerial,Intent);
     else UE_LOG(LogTemp,Warning,TEXT("Smelting collect wrote the ingots; furnace file will reconcile @格(%d,%d,%d)"),Cell.X,Cell.Y,Cell.Z);
     return true;
 }
@@ -523,8 +583,9 @@ bool UColdSteelSmeltingSystem::RefundForTeardown(AVoxelBuildWorld* World,FIntVec
     P.SmeltIntents.Add(Intent);
     if(!Model->CommitState(MoveTemp(P))){Reason=TEXT("保存失败，炉子未拆除");return false;}
     World->ClearSmelting(Cell);
-    World->SetFuel(Cell,0);
-    if(World->FlushPersistenceNow())DropIntent(Model,Intent);
+    World->SetFuel(Cell,0,true);
+    const uint64 RequiredSerial=World->CurrentSaveMutationSerial();
+    if(World->QueueUrgentAsyncSave())TrackUnsettledIntent(World,Model,RequiredSerial,Intent);
     else UE_LOG(LogTemp,Warning,TEXT("Smelting teardown refunded items; furnace file will reconcile @格(%d,%d,%d)"),Cell.X,Cell.Y,Cell.Z);
     return true;
 }
@@ -547,13 +608,14 @@ bool UColdSteelSmeltingSystem::UpgradeFurnace(AVoxelBuildWorld* World,FIntVector
     P.SmeltIntents.Add(Intent);
     if(!Model->CommitState(MoveTemp(P))){Reason=TEXT("保存失败，材料未扣除");return false;}
     World->SetFurnaceUpgradeLevel(Cell,Axis,Level+1);
-    if(!World->FlushPersistenceNow())
+    const uint64 RequiredSerial=World->CurrentSaveMutationSerial();
+    if(!World->QueueUrgentAsyncSave())
     {
         World->SetFurnaceUpgradeLevel(Cell,Axis,Level);
         if(!RefundIntent(Model,Intent))UE_LOG(LogTemp,Error,TEXT("Smelting upgrade flush failed and refund kept an intent @格(%d,%d,%d)"),Cell.X,Cell.Y,Cell.Z);
         Reason=TEXT("炉子存档失败，铁锭已退回");return false;
     }
-    DropIntent(Model,Intent);
+    TrackUnsettledIntent(World,Model,RequiredSerial,Intent);
     SettleFurnace(World,Cell);
     return true;
 }
@@ -576,6 +638,7 @@ void UColdSteelSmeltingSystem::ReconcileIntents(AVoxelBuildWorld* World)
     TArray<FColdSteelSmeltIntent> Pending;
     for(const FColdSteelSmeltIntent& Intent:Model->Snapshot().SmeltIntents)
         if(Intent.WorldKey==Key)Pending.Add(Intent);
+    TSet<FIntVector> FuelMissedCells;
     for(const FColdSteelSmeltIntent& Intent:Pending)
     {
         const FIntVector Cell=IntentCell(Intent);
@@ -615,8 +678,14 @@ void UColdSteelSmeltingSystem::ReconcileIntents(AVoxelBuildWorld* World)
         else if(Intent.Kind==SmeltFuel)
         {
             const double Now=World->FuelAt(Cell);
-            if(Now+1e-3>=Intent.FuelAfter||!FMath::IsNearlyEqual(Now,Intent.FuelBefore,0.05))DropIntent(Model,Intent);
-            else if(!RefundIntent(Model,Intent))UE_LOG(LogTemp,Error,TEXT("Smelting reconcile could not refund fuel @格(%d,%d,%d)"),Cell.X,Cell.Y,Cell.Z);
+            const bool bApplied=(Now+1e-3>=Intent.FuelAfter);
+            const bool bMissed=!bApplied&&(FuelMissedCells.Contains(Cell)||FMath::IsNearlyEqual(Now,Intent.FuelBefore,0.05));
+            if(bMissed)
+            {
+                FuelMissedCells.Add(Cell);
+                if(!RefundIntent(Model,Intent))UE_LOG(LogTemp,Error,TEXT("Smelting reconcile could not refund fuel @格(%d,%d,%d)"),Cell.X,Cell.Y,Cell.Z);
+            }
+            else DropIntent(Model,Intent);
         }
         else if(Intent.Kind==SmeltUpgrade)
         {

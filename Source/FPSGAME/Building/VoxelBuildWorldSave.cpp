@@ -1,4 +1,6 @@
 #include "VoxelBuildWorld.h"
+#include "SmeltingSystem.h"
+#include "Engine/GameInstance.h"
 #include "VoxelBuildRuntime.h"
 #include "VoxelBuildPersistence.h"
 #include "VoxelBuildDebug.h"
@@ -27,6 +29,7 @@ void AVoxelBuildWorld::MarkSaveDirty()
 {
     if(!HasAuthority())return;
     ++NetworkRevision;
+    ++Runtime->SaveMutationSerial;
     // 注意顺序：先判 bSaveDirty 再置位。本函数在持续编辑时会被**反复调用**，
     // 若每次都重算截止时间，就会一直把 SaveAt 推到 Now 之后 —— TickPersistence 的
     // `Now >= SaveAt` 永远不成立，存档彻底停摆（我第一版就是这样，靠一次调度模拟才发现）。
@@ -61,6 +64,36 @@ bool AVoxelBuildWorld::FlushCampfirePersistence()
     if(!Runtime->bSaveFailed)Runtime->bSaveDirty=false;
     return !Runtime->bSaveFailed;
 }
+bool AVoxelBuildWorld::QueueUrgentAsyncSave()
+{
+    if(bNetworkTransaction)return true;
+    if(!bReady||!HasAuthority())return false;
+    Runtime->bSaveDirty=true;
+    Runtime->SaveAt=0.;
+    TickPersistence(false);
+    return true;
+}
+uint64 AVoxelBuildWorld::CurrentSaveMutationSerial() const
+{
+    return Runtime?Runtime->SaveMutationSerial:0;
+}
+uint64 AVoxelBuildWorld::PersistedSaveMutationSerial() const
+{
+    return Runtime?Runtime->PersistedSaveSerial:0;
+}
+bool AVoxelBuildWorld::IsPrefabPersistedOnDisk(const FGuid& InstanceId) const
+{
+    if(!InstanceId.IsValid()||!Runtime)return false;
+    if(Runtime->PersistedPrefabIds.Contains(InstanceId))return true;
+    for(const auto& Pair:SceneStations)
+    {
+        if(const auto* Station=Pair.Value.Get();Station&&Station->PrefabId()==TEXT("campfire")&&Station->IsSceneStationAvailable())
+        {
+            if(CampfireIdentity(Pair.Key)==InstanceId)return true;
+        }
+    }
+    return false;
+}
 
 UVoxelBuildSave* AVoxelBuildWorld::MakeSnapshot() const
 {
@@ -92,27 +125,57 @@ UVoxelBuildSave* AVoxelBuildWorld::MakeSnapshot() const
 void AVoxelBuildWorld::TickPersistence(bool bFlush)
 {
     if(!HasAuthority())return;
+    auto NotifyConfirmed=[this](uint64 Serial,const TSet<FGuid>& SavedIds)
+    {
+        Runtime->PersistedSaveSerial=FMath::Max(Runtime->PersistedSaveSerial,Serial);
+        Runtime->PersistedPrefabIds.Append(SavedIds);
+        if(UGameInstance* GI=GetGameInstance())
+            if(auto* Smelting=GI->GetSubsystem<UColdSteelSmeltingSystem>())
+                Smelting->OnWorldPersistenceConfirmed(this,Runtime->PersistedSaveSerial);
+    };
     if(Runtime->SaveJob.IsValid())
     {
         if(bFlush)Runtime->SaveJob.Wait();
         if(!Runtime->SaveJob.IsReady())return;
         Runtime->bSaveFailed=!Runtime->SaveJob.Get();Runtime->SaveJob=TFuture<bool>();
-        if(Runtime->bSaveFailed){Runtime->bSaveDirty=true;Runtime->SaveAt=GetWorld()->GetTimeSeconds()+5;}
-        else if(!Runtime->bSaveDirty)ForgetSavedDefenseRemovals();
+        if(Runtime->bSaveFailed)
+        {
+            Runtime->InFlightPrefabIds.Reset();
+            Runtime->bSaveDirty=true;Runtime->SaveAt=GetWorld()->GetTimeSeconds()+5;
+        }
+        else
+        {
+            NotifyConfirmed(Runtime->InFlightSaveSerial,Runtime->InFlightPrefabIds);
+            Runtime->InFlightPrefabIds.Reset();
+            if(!Runtime->bSaveDirty)ForgetSavedDefenseRemovals();
+        }
     }
     if(bFlush)
     {
+        const uint64 CapturedSerial=Runtime->SaveMutationSerial;
+        TSet<FGuid> CapturedIds;CapturedIds.Reserve(Prefabs.Num());
+        for(const FVoxelBuildPrefabInstance& Piece:Prefabs)
+            if(Piece.InstanceId.IsValid())CapturedIds.Add(Piece.InstanceId);
         Runtime->bSaveFailed=!VoxelPersistence::Write(SaveSlot,VoxelPersistence::Take(MakeSnapshot()));
         if(Runtime->bSaveFailed)
         {
             UE_LOG(LogTemp,Error,TEXT("Voxel structure save failed at world shutdown: %s"),*SaveSlot);
         }
-        else ForgetSavedDefenseRemovals();
+        else
+        {
+            NotifyConfirmed(CapturedSerial,CapturedIds);
+            ForgetSavedDefenseRemovals();
+        }
         return;
     }
     if(!Runtime->bSaveDirty||GetWorld()->GetTimeSeconds()<Runtime->SaveAt)return;
     // 记录本次存档的开始时刻，供 MarkSaveDirty 做"相邻两次存档至少间隔 N 秒"的降频判定。
     Runtime->LastSaveStartedSeconds=GetWorld()->GetTimeSeconds();
+    Runtime->InFlightSaveSerial=Runtime->SaveMutationSerial;
+    Runtime->InFlightPrefabIds.Reset();
+    Runtime->InFlightPrefabIds.Reserve(Prefabs.Num());
+    for(const FVoxelBuildPrefabInstance& Piece:Prefabs)
+        if(Piece.InstanceId.IsValid())Runtime->InFlightPrefabIds.Add(Piece.InstanceId);
     auto Payload=VoxelPersistence::Take(MakeSnapshot());Runtime->bSaveDirty=false;
     Runtime->SaveJob=Async(EAsyncExecution::ThreadPool,[Slot=SaveSlot,Payload=MoveTemp(Payload)]() mutable
     {return VoxelPersistence::Write(MoveTemp(Slot),MoveTemp(Payload));});

@@ -6,6 +6,7 @@
 #include "ColdSteelInventoryWidget.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelWorkbenchTheme.h"
 #include "ColdSteelUIAudio.h"
 #include "Blueprint/WidgetTree.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
@@ -34,14 +35,14 @@ namespace
 UTextBlock* ShopText(UWidgetTree* Tree,const FString& Caption,float Pixels=14,bool Bold=false)
 {
     auto* T=Tree->ConstructWidget<UTextBlock>();T->SetText(FText::FromString(Caption));
-    T->SetFont(ColdSteelUI::TextFont(Pixels*.75f,Bold));T->SetColorAndOpacity(ColdSteelUI::TextPrimary);
+    T->SetFont(ColdSteelWorkbenchTheme::WorkbenchFont(Pixels,1.f,false,Bold));T->SetColorAndOpacity(ColdSteelUI::TextPrimary);
     T->SetAutoWrapText(false);T->SetVisibility(ESlateVisibility::HitTestInvisible);return T;
 }
 void ShopSet(UTextBlock* Text,const FString& Value)
 {const auto T=FText::FromString(Value);if(!Text->GetText().EqualTo(T))Text->SetText(T);}
 UButton* ShopButton(UWidgetTree* Tree,const FString& Caption)
 {
-    auto* B=Tree->ConstructWidget<UButton>();B->SetStyle(ColdSteelUI::ButtonStyle());B->SetContent(ShopText(Tree,Caption));
+    auto* B=Tree->ConstructWidget<UButton>();ColdSteelWorkbenchTheme::DisableButtonFocus(B);B->SetStyle(ColdSteelUI::ButtonStyle());B->SetContent(ShopText(Tree,Caption,13.5f,true));
     Cast<UButtonSlot>(B->GetContent()->Slot)->SetPadding(FMargin(10,8));return B;
 }
 UBorder* ShopSurface(UWidgetTree* Tree)

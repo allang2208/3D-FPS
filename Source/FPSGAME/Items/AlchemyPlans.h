@@ -23,4 +23,5 @@ namespace AlchemyPlans
         const FString& GuestSlot, FString& Reason, FString& LearnedId);
     bool Use(UColdSteelStatusModel* Model, const FString& Instance, FString& Reason);
     void Notify(UColdSteelStatusModel* Model, const FString& Text);
+    void NotifyUnlocked(UColdSteelStatusModel* Model, const FString& PlanId, const FString& Text);
 }

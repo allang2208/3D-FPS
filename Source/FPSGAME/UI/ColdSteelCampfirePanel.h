@@ -31,7 +31,7 @@ private:
     void Build();
     void ShowDetails();
     void Submit(uint8 Action);
-    UTextBlock* Label(const FString& Text,float Size=14,bool Wrap=true);
+    UTextBlock* Label(const FString& Text,float Size=14,bool Wrap=true,bool bEmphasized=false);
     UButton* Button(const FString& Text);
     UVerticalBox* Section(UVerticalBox* Parent,const FString& Title);
     const FColdSteelItem& Item(const FString& Id);
@@ -42,6 +42,7 @@ private:
     UFUNCTION() void AddFuel();
     UFUNCTION() void Minus();
     UFUNCTION() void Plus();
+    UFUNCTION() void BatchMax();
     UFUNCTION() void Filter();
     TWeakObjectPtr<UColdSteelHUDWidget> HUD;
     TWeakObjectPtr<AColdSteelCampfire> Fire;
@@ -62,6 +63,7 @@ private:
     UPROPERTY(Transient) TObjectPtr<UButton> FuelButton;
     UPROPERTY(Transient) TObjectPtr<UButton> MinusButton;
     UPROPERTY(Transient) TObjectPtr<UButton> PlusButton;
+    UPROPERTY(Transient) TObjectPtr<UButton> MaxButton;
     UPROPERTY(Transient) TObjectPtr<UButton> FilterButton;
     UPROPERTY(Transient) TObjectPtr<UVerticalBox> Details;
     UPROPERTY(Transient) TObjectPtr<UVerticalBox> ProductRows;

@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "ColdSteelWorkbenchTheme.h"
 #include "Components/Button.h"
 #include "Styling/SlateBrush.h"
 #include "Styling/SlateTypes.h"
@@ -31,6 +32,7 @@ class UColdSteelStatusModel;
 class UColdSteelCraftingSystem;
 class UColdSteelWorkbenchRowProxy;
 class UColdSteelGunRecipeOptionWidget;
+class UColdSteelWorkbenchChrome;
 struct FColdSteelCraftingRecipe;
 class AVoxelBuildWorld;
 
@@ -60,6 +62,9 @@ public:
      *  继承冶炼 §7.7：Slate 缓存几何在本层级带固定偏移，不可反推）。 */
     void SetPanelScreenX(float Px);
     void SetInputReady(bool bReady);
+    bool IsUpgradeOpen() const { return bUpgradeOpen; }
+    void CloseUpgradeImmediately();
+    bool ContainsScreenPoint(FVector2D ScreenPos) const;
     /** 升级页签选择：同样走点击代理（UButton::OnClicked 动态委托带不了参数——工程先例）。
      *  公开供代理回调，与冶炼 SelectUpgradeAxis 同构。 */
     void SelectUpgradeAxis(int32 Axis);
@@ -69,6 +74,11 @@ public:
     // 批量/制作交互入口（面板按钮与审计脚本共用；审计直接调用它们截图取证）。
     UFUNCTION() void HandleBatchMinus();
     UFUNCTION() void HandleBatchPlus();
+    UFUNCTION() void HandleBatch1();
+    UFUNCTION() void HandleBatch5();
+    UFUNCTION() void HandleBatch10();
+    UFUNCTION() void HandleBatchMax();
+    UFUNCTION() void HandleRulesToggle();
     UFUNCTION() void HandleUpgradeToggled();
     UFUNCTION() void HandleUpgradeClose();
     UFUNCTION() void HandleUpgradeClicked();   // 详情带升级钮：占位（工作台升级事务后续设计）
@@ -316,6 +326,26 @@ private:
     bool bPlantingWasPending=false;
     void SelectPlantingCrop(int32 CropIndex);
     void UpdatePlantingLayout();
+    void ApplyQuickBatch(int64 NewBatch);
+    UPROPERTY(Transient) TObjectPtr<UColdSteelWorkbenchChrome> Chrome;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> BadgeSize;
+    UPROPERTY(Transient) TObjectPtr<UBorder> BadgeBorder;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> BadgeGlyph;
+    UPROPERTY(Transient) TObjectPtr<UBorder> SupplyPill;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> SupplyPillLabel;
+    UPROPERTY(Transient) TObjectPtr<UButton> RulesButton;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> RulesButtonLabel;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> RulesSize;
+    UPROPERTY(Transient) TObjectPtr<UButton> CloseButton;
+    UPROPERTY(Transient) TObjectPtr<UBorder> InstructionsCard;
+    UPROPERTY(Transient) TObjectPtr<UButton> BatchQuick1;
+    UPROPERTY(Transient) TObjectPtr<UButton> BatchQuick5;
+    UPROPERTY(Transient) TObjectPtr<UButton> BatchQuick10;
+    UPROPERTY(Transient) TObjectPtr<UButton> BatchQuickMax;
+    bool bRulesExpanded=false;
+    TArray<ColdSteelWorkbenchTheme::FSectionDivider> Dividers;
+    TArray<ColdSteelWorkbenchTheme::FInsetFrame> InsetFrames;
+    TArray<TWeakObjectPtr<UHorizontalBoxSlot>> KpiCardSlots;
 };
 
 /** 页签点击代理（冶炼 UColdSteelSmeltingRowProxy 同款小 UObject）：OnClicked 是动态无参委托，

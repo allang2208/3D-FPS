@@ -255,7 +255,8 @@ bool UColdSteelSmeltingSystem::ExecuteCampfire(AVoxelBuildWorld* W,FIntVector Ce
     J->WorldKey=W->BuildingWorldKey();J->Cell=Cell;J->InstanceId=W->CampfireIdentity(Cell);
     J->PlayerSlot=PlayerSlot;J->bGuest=Guest!=nullptr;J->InventoryRevision=P.CampfireInventoryRevision+1;J->After=After;
     // Persist a new station's anchor before debiting a player: recovery needs its identity.
-    if(!J->InstanceId.IsValid()||!W->FlushCampfirePersistence())
+    // Skip the redundant pre-flush once this campfire's anchor has already been saved to disk.
+    if(!J->InstanceId.IsValid()||(!W->IsPrefabPersistedOnDisk(J->InstanceId)&&!W->FlushCampfirePersistence()))
     {Reason=TEXT("篝火原状态未能保存，材料未转移");return false;}
     if(!UGameplayStatics::SaveGameToSlot(J,JournalSlot(W),0))
     {Reason=TEXT("交易日志保存失败，材料未转移");return false;}

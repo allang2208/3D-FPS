@@ -127,6 +127,7 @@ public:
     void AddStat(const struct FGunsmithOverviewRow& Row,const FString& Hint,int32 Index,int32 Changed);
     float Phase=0.f;
     double WallSeconds=0.;
+    float WireRepaintAccumulator=0.f;
     int32 NextTextureRequest=0;
     double BaseWidth=0;
     bool bLayoutDirty=true,bReverse=false;

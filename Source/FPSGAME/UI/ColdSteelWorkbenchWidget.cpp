@@ -6,6 +6,8 @@
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelInventoryTypes.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelWorkbenchTheme.h"
+#include "ColdSteelUIAudio.h"
 #include "ColdSteelItemTooltipData.h"
 #include "GunsmithUIStyle.h"
 #include "../Weapons/GunsmithSystem.h"
@@ -49,7 +51,7 @@ UTextBlock* UColdSteelWorkbenchWidget::Text(const FString& Caption,float Pixels,
 {
     auto* Label=WidgetTree->ConstructWidget<UTextBlock>();
     Label->SetText(FText::FromString(Caption));Label->SetColorAndOpacity(Color);
-    Label->SetFont(Numeric?GunsmithUI::NumberFont(Pixels/Scale,Medium):GunsmithUI::TextFont(Pixels/Scale,Medium));
+    Label->SetFont(ColdSteelWorkbenchTheme::WorkbenchFont(Pixels,Scale,Numeric,Medium));
     if(bWrap)Label->SetAutoWrapText(true);   // Slate 不裁剪不换位＝文字画出玻璃框（正式规则 §3）。
     Label->SetVisibility(ESlateVisibility::HitTestInvisible);
     Labels.Add({Label,Pixels,Numeric,Medium});
@@ -58,15 +60,15 @@ UTextBlock* UColdSteelWorkbenchWidget::Text(const FString& Caption,float Pixels,
 
 UButton* UColdSteelWorkbenchWidget::Action(const FString& Caption)
 {
-    auto* B=WidgetTree->ConstructWidget<UButton>();
-    B->SetContent(Text(Caption,14,ColdSteelUI::TextPrimary));
+    auto* B=WidgetTree->ConstructWidget<UButton>();ColdSteelWorkbenchTheme::DisableButtonFocus(B);
+    B->SetContent(Text(Caption,13.5f,ColdSteelUI::TextPrimary,false,true));
     StyledButtons.Add(B);return B;
 }
 
 // —— 打铁 ColdSteelForgingWidget 同款构件助手：按钮/卡片/行距/三列表，全部进缓存数组随 Scale 重排。——
 UButton* UColdSteelWorkbenchWidget::Button(const FString& Caption,UTextBlock*& Label)
 {
-    auto* B=WidgetTree->ConstructWidget<UButton>();Label=Text(Caption,14,ColdSteelUI::TextPrimary,false,true);
+    auto* B=WidgetTree->ConstructWidget<UButton>();ColdSteelWorkbenchTheme::DisableButtonFocus(B);Label=Text(Caption,13.5f,ColdSteelUI::TextPrimary,false,true);
     Label->SetJustification(ETextJustify::Center);Label->SetAutoWrapText(false);Label->SetWrapTextAt(0);
     B->SetContent(Label);
     auto* LabelSlot=Cast<UButtonSlot>(Label->Slot);LabelSlot->SetHorizontalAlignment(HAlign_Fill);LabelSlot->SetVerticalAlignment(VAlign_Center);
@@ -106,7 +108,7 @@ void UColdSteelWorkbenchWidget::EnsureMaterialRows(int32 Count)
         }
         auto* State=Text(TEXT(""),14,ColdSteelUI::TextPrimary);Row.State=State;
         State->SetAutoWrapText(false);State->SetJustification(ETextJustify::Right);
-        const int32 GridRow=MaterialRows.Num()+1;
+        const int32 GridRow=MaterialRows.Num()+2;
         AddMaterialCell(Name,GridRow,0);AddMaterialCell(Amount,GridRow,1);AddMaterialCell(State,GridRow,2);
         Name->SetVisibility(ESlateVisibility::Collapsed);Amount->SetVisibility(ESlateVisibility::Collapsed);State->SetVisibility(ESlateVisibility::Collapsed);
         MaterialRows.Add(Row);
@@ -122,20 +124,35 @@ void UColdSteelWorkbenchWidget::UpdateScale()
 {
     Scale=ColdSteelUI::PixelScale(this);
     if(bPlantingMode)bDataDirty=true;
-    ShellOutline->SetBrush(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,ColdSteelUI::PanelRadius/Scale,ColdSteelUI::Border,1/Scale));
-    ShellOutline->SetPadding(1/Scale);
-    Shell->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::GlassTint,ColdSteelUI::PanelRadius/Scale));
-    HeaderSurface->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::HeaderTint,ColdSteelUI::PanelRadius/Scale));
-    Blur->SetCornerRadius(FVector4(10,10,10,10)/Scale);
-    Blur->SetLowQualityFallbackBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::GlassFallback,ColdSteelUI::PanelRadius/Scale));
-    HeaderSurface->SetPadding(FMargin(18/Scale,12/Scale));HeaderSize->SetHeightOverride(36/Scale);
-    CloseSize->SetWidthOverride(ColdSteelUI::ActionHeight/Scale);
+    const FLinearColor Accent=bPlantingMode?ColdSteelWorkbenchTheme::AccentAlchemy:ColdSteelWorkbenchTheme::AccentGold;
+    const FLinearColor AccentBg=bPlantingMode?ColdSteelWorkbenchTheme::AccentAlchemyBg:ColdSteelWorkbenchTheme::AccentGoldBg;
+    const FLinearColor AccentBright=bPlantingMode?ColdSteelWorkbenchTheme::AccentAlchemyBright:ColdSteelWorkbenchTheme::AccentGoldBright;
+    ShellOutline->SetBrush(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,0.f,FLinearColor::Transparent,0.f));
+    ShellOutline->SetPadding(0.f);
+    Shell->SetBrush(ColdSteelWorkbenchTheme::ShellBrush(Scale));
+    if(Chrome)Chrome->Configure(Accent,Scale);
+    ColdSteelWorkbenchTheme::DisableRedundantBlur(Blur);
+    HeaderSurface->SetBrush(ColdSteelWorkbenchTheme::HeaderBrush(Scale));
+    HeaderSurface->SetPadding(FMargin(16/Scale,10/Scale));HeaderSize->ClearHeightOverride();HeaderSize->SetMinDesiredHeight(44/Scale);
+    ColdSteelWorkbenchTheme::UpdateCraftBadge(BadgeSize,BadgeBorder,BadgeGlyph,Accent,AccentBg,AccentBright,Scale,bPlantingMode?TEXT("种"):TEXT("造"));
+    if(CloseSize){CloseSize->SetWidthOverride(78/Scale);CloseSize->SetHeightOverride(32/Scale);}
+    if(RulesSize){RulesSize->SetWidthOverride(64/Scale);RulesSize->SetHeightOverride(32/Scale);RulesSize->SetVisibility(bPlantingMode?ESlateVisibility::Collapsed:ESlateVisibility::Visible);}
+    if(SupplyPill&&SupplyPillLabel)ColdSteelWorkbenchTheme::UpdateSupplyPill(SupplyPill,SupplyPillLabel,ColdSteelWorkbenchTheme::IsInTownSupply(this),Scale);
     StartSize->SetHeightOverride(ColdSteelUI::ActionHeight/Scale);
-    // 批量步进行（2026-09-25）：居中归属槽位、读数间隔与钮尺寸随 Scale 重算——与构建期同一口径。
-    if(BatchRowSlot){BatchRowSlot->SetPadding(FMargin(0,0,0,8/Scale));BatchRowSlot->SetHorizontalAlignment(HAlign_Center);}
-    if(auto* TS=Cast<UHorizontalBoxSlot>(BatchText->Slot))TS->SetPadding(FMargin(8/Scale,0,8/Scale,0));
-    for(auto* B:{BatchMinus.Get(),BatchPlus.Get()})if(B)if(auto* SZ=Cast<USizeBox>(B->GetParent()))
-        {SZ->SetWidthOverride(ColdSteelUI::ActionHeight/Scale);SZ->SetHeightOverride(ColdSteelUI::ActionHeight/Scale);}
+    // 批量步进行：左右通栏拉满对齐主按钮，步进控件居左、快捷档位四等分铺满右侧
+    if(BatchRowSlot){BatchRowSlot->SetPadding(FMargin(0,0,0,8/Scale));BatchRowSlot->SetHorizontalAlignment(HAlign_Fill);}
+    if(BatchText)if(auto* BBox=Cast<USizeBox>(BatchText->GetParent()))
+    {
+        BBox->SetMinDesiredWidth(56.f/Scale);
+        if(auto* TS=Cast<UHorizontalBoxSlot>(BBox->Slot))TS->SetPadding(FMargin(6/Scale,0,6/Scale,0));
+    }
+    auto SizeBatchBtn=[&](UButton* B,float W,bool bFill=false){if(B)if(auto* SZ=Cast<USizeBox>(B->GetParent())){if(bFill)SZ->ClearWidthOverride();else SZ->SetWidthOverride(W/Scale);SZ->SetHeightOverride(ColdSteelUI::ActionHeight/Scale);}};
+    SizeBatchBtn(BatchMinus,ColdSteelUI::ActionHeight);
+    SizeBatchBtn(BatchPlus,ColdSteelUI::ActionHeight);
+    SizeBatchBtn(BatchQuick1,44.f,true);
+    SizeBatchBtn(BatchQuick5,44.f,true);
+    SizeBatchBtn(BatchQuick10,48.f,true);
+    SizeBatchBtn(BatchQuickMax,52.f,true);
     if(auto* TS=Cast<UCanvasPanelSlot>(UpgradeTabSlot))TS->SetSize(FVector2D(64/Scale,36/Scale));
     ApplyScreenLayout();   // Shell/页签/弹层按新 Scale 重排（坐标源＝主题层推送的屏幕像素）
     ApplyUpgradeTabVisual();   // v12：hover/pressed 圆角随 Scale 重建
@@ -155,19 +172,32 @@ void UColdSteelWorkbenchWidget::UpdateScale()
     {   FlyDetail->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::StatusCard,ColdSteelUI::CardRadius/Scale,ColdSteelUI::Border,1.f/Scale));
         FlyDetail->SetPadding(FMargin(12/Scale));   }
     if(FlyRuleSize)FlyRuleSize->SetHeightOverride(1.f/Scale);
-    if(FlyMatIconSize){FlyMatIconSize->SetWidthOverride(28/Scale);FlyMatIconSize->SetHeightOverride(28/Scale);}
+    if(FlyMatIconSize){FlyMatIconSize->SetWidthOverride(44/Scale);FlyMatIconSize->SetHeightOverride(26/Scale);}
     if(FlyBtnSize)FlyBtnSize->SetHeightOverride(ColdSteelUI::ActionHeight/Scale);
     // —— 打铁/装配同款重排：滚动条、卡面 12px 内沿、行距、双列缝、三列/参数表内距。——
     Scroll->SetScrollbarThickness(FVector2D(6/Scale,6/Scale));Scroll->SetScrollbarPadding(FMargin(4/Scale,0,0,0));
     PreviewScroll->SetScrollbarThickness(FVector2D(6/Scale,6/Scale));PreviewScroll->SetScrollbarPadding(FMargin(4/Scale,0,0,0));
     Body->SetPadding(12/Scale);
+    FooterBand->SetBrush(ColdSteelWorkbenchTheme::FooterBrush(Scale));
     FooterBand->SetPadding(12/Scale);
     for(const auto& Weak:Buttons)if(auto* B=Weak.Get())
-    {   B->SetStyle(ColdSteelUI::ButtonStyle(Scale));
-        if(auto* Content=B->GetContent())if(auto* ContentSlot=Cast<UButtonSlot>(Content->Slot))ContentSlot->SetPadding(FMargin(12/Scale,4/Scale));   }
+    {
+        using namespace ColdSteelWorkbenchTheme;
+        EButtonKind Kind=EButtonKind::Neutral;
+        if(B==StartButton)Kind=EButtonKind::PrimaryAccent;
+        else if(B==CloseButton)Kind=EButtonKind::CloseEsc;
+        else if(B==RulesButton)Kind=EButtonKind::RulesPill;
+        else if(B==BatchQuick1||B==BatchQuick5||B==BatchQuick10||B==BatchQuickMax)Kind=EButtonKind::ChipIdle;
+        StyleButton(B,Scale,Kind,Accent);
+        if(auto* Content=B->GetContent())if(auto* ContentSlot=Cast<UButtonSlot>(Content->Slot))ContentSlot->SetPadding(FMargin(8/Scale,4/Scale));
+    }
+    ColdSteelWorkbenchTheme::SyncPrimaryButtonInk(StartButton);
+    if(RulesButtonLabel)RulesButtonLabel->SetColorAndOpacity(ColdSteelWorkbenchTheme::AccentSteelBlue);
     for(const auto& W:ButtonSizes)if(auto* S=W.Get())S->SetHeightOverride(ColdSteelUI::ActionHeight/Scale);
+    if(CloseSize){CloseSize->SetWidthOverride(78/Scale);CloseSize->SetHeightOverride(32/Scale);}
+    if(RulesSize){RulesSize->SetWidthOverride(64/Scale);RulesSize->SetHeightOverride(32/Scale);}
     for(const auto& C:Cards)if(auto* Border=C.Get())
-    {   Border->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::StatusCard,ColdSteelUI::CardRadius/Scale,ColdSteelUI::Border,1/Scale));
+    {   Border->SetBrush(ColdSteelWorkbenchTheme::CardBrush(Scale,false,Accent));
         Border->SetPadding(12/Scale);   }
     for(const auto& Row:RowSpacings)if(auto* RowSlot=Row.Slot.Get())RowSlot->SetPadding(Row.Padding*(1.f/Scale));
     UpdatePreviewLayout();
@@ -175,13 +205,17 @@ void UColdSteelWorkbenchWidget::UpdateScale()
         CellSlot->SetPadding(FMargin(CellSlot->GetColumn()==0?0.f:12.f/Scale,4.f/Scale,0,4.f/Scale));
     for(const auto& PreviewCell:PreviewCellSlots)if(auto* S=PreviewCell.Get())
         S->SetPadding(FMargin(S->GetColumn()==0?0.f:12.f/Scale,6.f/Scale,0,6.f/Scale));
+    ColdSteelWorkbenchTheme::UpdateDividers(Dividers,Scale);
+    ColdSteelWorkbenchTheme::UpdateInsetFrames(InsetFrames,Scale);
+    for(int32 I=0;I<KpiCardSlots.Num();++I)
+        if(auto* HS=KpiCardSlots[I].Get())HS->SetPadding(FMargin(I==0?0.f:6.f/Scale,0.f,0.f,0.f));
     for(const auto& L:Labels)if(auto* Label=L.Widget.Get())
-        Label->SetFont(L.Numeric?GunsmithUI::NumberFont(L.Pixels/Scale,L.Medium):GunsmithUI::TextFont(L.Pixels/Scale,L.Medium));
+        Label->SetFont(ColdSteelWorkbenchTheme::WorkbenchFont(L.Pixels,Scale,L.Numeric,L.Medium));
     for(const auto& Option:RecipeOptionWidgets)if(auto* Widget=Option.Get())Widget->SetPixelScale(Scale);
     auto ComboStyle=RecipeChoice->GetWidgetStyle();auto ComboButton=ComboStyle.ComboButtonStyle;
     ComboButton.SetButtonStyle(ColdSteelUI::ButtonStyle(Scale));
     ComboButton.SetMenuBorderBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(25,252),ColdSteelUI::CardRadius/Scale,ColdSteelUI::Border,1/Scale));
-    ComboButton.DownArrowImage.ImageSize=FVector2D(8/Scale,8/Scale);
+    ComboButton.SetDownArrowImage(ColdSteelWorkbenchTheme::DownArrowBrush(Scale));
     ComboButton.SetDownArrowPadding(FMargin(4/Scale,0,0,0));ComboButton.SetShadowOffset(FVector2D::ZeroVector);
     ComboStyle.SetComboButtonStyle(ComboButton);RecipeChoice->SetWidgetStyle(ComboStyle);
     RecipeChoice->SetContentPadding(FMargin(22/Scale,4/Scale,10/Scale,4/Scale));RecipeChoice->SetMaxListHeight(240/Scale);
@@ -269,7 +303,8 @@ void UColdSteelWorkbenchWidget::SetWorkbench(AVoxelBuildWorld* InWorld,FIntVecto
     UpgSel=0;             // 页签选择同样归零：新工作台从默认轴看起（冶炼换炉同款）
     FlyMotion=0.f;        // 瞬关不播收回动画（防残影随面板滑入，冶炼同款处理）
     if(UpgradeFlyout){UpgradeFlyout->SetVisibility(ESlateVisibility::Collapsed);UpgradeFlyout->SetRenderScale(FVector2D(1.f,1.f));}
-    if(UpgradeTab)UpgradeTab->SetVisibility(bPlantingMode?ESlateVisibility::Collapsed:ESlateVisibility::Visible);
+    // Cold Steel V2: hide unimplemented placeholder upgrade axes ("升级轴一/二/三") until workbench upgrades exist.
+    if(UpgradeTab)UpgradeTab->SetVisibility(ESlateVisibility::Collapsed);
     RefreshJob();RefreshUpgrade();
 }
 
@@ -337,12 +372,27 @@ void UColdSteelWorkbenchWidget::SetInputReady(bool bReady)
     if(bReady){bDataDirty=true;RefreshJob();}else RefreshActions();
 }
 
+void UColdSteelWorkbenchWidget::CloseUpgradeImmediately()
+{
+    bUpgradeOpen=false;
+    FlyMotion=0.f;
+    if(UpgradeFlyout){UpgradeFlyout->SetVisibility(ESlateVisibility::Collapsed);UpgradeFlyout->SetRenderScale(FVector2D(1.f,1.f));}
+    if(UpgradeTab)UpgradeTab->SetVisibility(ESlateVisibility::Collapsed);
+    bTabVisualOpen=false;
+    ApplyUpgradeTabVisual();
+}
+
+bool UColdSteelWorkbenchWidget::ContainsScreenPoint(FVector2D ScreenPos) const
+{
+    for(const UWidget* Widget:{static_cast<const UWidget*>(Shell.Get()),static_cast<const UWidget*>(UpgradeTab.Get()),static_cast<const UWidget*>(UpgradeFlyout.Get())})
+        if(Widget&&Widget->IsVisible()&&Widget->GetCachedGeometry().IsUnderLocation(ScreenPos))return true;
+    return false;
+}
+
 FReply UColdSteelWorkbenchWidget::NativeOnMouseButtonDown(const FGeometry& Geometry,const FPointerEvent& Event)
 {
     // The root canvas includes the empty area to the left of the panel for the upgrade flyout.
-    const FVector2D Position=Event.GetScreenSpacePosition();
-    for(UWidget* Widget:{static_cast<UWidget*>(Shell.Get()),static_cast<UWidget*>(UpgradeTab.Get()),static_cast<UWidget*>(UpgradeFlyout.Get())})
-        if(Widget&&Widget->IsVisible()&&Widget->GetCachedGeometry().IsUnderLocation(Position))return FReply::Handled();
+    if(ContainsScreenPoint(Event.GetScreenSpacePosition()))return FReply::Handled();
     return Super::NativeOnMouseButtonDown(Geometry,Event);
 }
 
@@ -411,6 +461,12 @@ void UColdSteelWorkbenchWidget::RefreshJob()
         const FString Want=Sel&&Batch>1?FString::Printf(TEXT("所需材料 · 按批量 ×%lld"),Batch):FString(TEXT("所需材料"));
         if(Materials->GetText().ToString()!=Want)Materials->SetText(FText::FromString(Want));
     }
+    const bool bInTown=ColdSteelWorkbenchTheme::IsInTownSupply(this);
+    if(SupplyPill&&SupplyPillLabel)
+    {
+        ColdSteelWorkbenchTheme::UpdateSupplyPill(SupplyPill,SupplyPillLabel,bInTown,FMath::Max(.1f,Scale));
+    }
+    if(MaterialSource)MaterialSource->SetText(FText::FromString(ColdSteelWorkbenchTheme::MaterialSourceCaption(bInTown)));
     // —— 批量步进与主操作（提交走 UColdSteelCraftingSystem 单事务）。——
     BatchRow->SetVisibility(Sel?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
     if(BatchText)
@@ -421,7 +477,7 @@ void UColdSteelWorkbenchWidget::RefreshJob()
     if(auto* Cap=Cast<UTextBlock>(StartButton->GetContent()))
         Cap->SetText(FText::FromString(Batch>1?FString::Printf(TEXT("直接制作 · %lld 份"),Batch):TEXT("直接制作")));
     bCanCraft=false;CraftReason.Reset();
-    if(!bCtx)CraftReason=TEXT("工作台不可用，请重新交互");
+    if(!bCtx)CraftReason=TEXT("请靠近工作台后操作");
     else if(!Sel)CraftReason=TEXT("暂无制作配方");
     else bCanCraft=Crafting->CanCraft(*Sel,Batch,CraftReason);
     ColdSteelToolTip::Set(*StartButton, FText::FromString(bCanCraft?FString::Printf(TEXT("消耗当前材料，制作 %s ×%lld 并放入背包"),*DefinitionName(Sel->Output),Sel->OutputCount*Batch):CraftReason));
@@ -449,10 +505,14 @@ void UColdSteelWorkbenchWidget::RefreshActions()
     if(bPlantingMode){RefreshPlanting();return;}
     const bool Ready=bInputReady&&World.IsValid()&&HUD&&HUD->IsWorkbenchOpen();
     if(RecipeChoice)RecipeChoice->SetIsEnabled(Ready&&Crafting&&VisiblePlans.Num()>1);
-    if(StartButton)StartButton->SetIsEnabled(Ready&&bCanCraft);
+    if(StartButton){StartButton->SetIsEnabled(Ready&&bCanCraft);ColdSteelWorkbenchTheme::SyncPrimaryButtonInk(StartButton);}
     if(BatchMinus)BatchMinus->SetIsEnabled(Ready&&Batch>1);
     if(BatchPlus)BatchPlus->SetIsEnabled(Ready&&Batch<MaxBatch);
-    if(UpgradeTabBtn)UpgradeTabBtn->SetIsEnabled(Ready);
+    if(BatchQuick1)BatchQuick1->SetIsEnabled(Ready&&MaxBatch>=1);
+    if(BatchQuick5)BatchQuick5->SetIsEnabled(Ready&&MaxBatch>=5);
+    if(BatchQuick10)BatchQuick10->SetIsEnabled(Ready&&MaxBatch>=10);
+    if(BatchQuickMax)BatchQuickMax->SetIsEnabled(Ready&&MaxBatch>0&&Batch!=MaxBatch);
+    if(UpgradeTabBtn)UpgradeTabBtn->SetIsEnabled(false);
 }
 
 void UColdSteelWorkbenchWidget::RefreshPreview(const FColdSteelCraftingRecipe* Recipe)
@@ -561,6 +621,24 @@ void UColdSteelWorkbenchWidget::HandleCraft()
     RefreshDataChanged();RefreshJob();SetKeyboardFocus();
 }
 
+void UColdSteelWorkbenchWidget::ApplyQuickBatch(int64 NewBatch)
+{
+    if(!bInputReady||bPlantingMode)return;
+    Batch=FMath::Clamp<int64>(NewBatch,1,FMath::Max<int64>(1,MaxBatch));
+    ColdSteelUIAudio::Play(this,ColdSteelUIAudio::ECue::Button);
+    SetStatus(FString());bDataDirty=true;RefreshJob();SetKeyboardFocus();
+}
+void UColdSteelWorkbenchWidget::HandleBatch1(){ApplyQuickBatch(1);}
+void UColdSteelWorkbenchWidget::HandleBatch5(){ApplyQuickBatch(5);}
+void UColdSteelWorkbenchWidget::HandleBatch10(){ApplyQuickBatch(10);}
+void UColdSteelWorkbenchWidget::HandleBatchMax(){ApplyQuickBatch(MaxBatch);}
+void UColdSteelWorkbenchWidget::HandleRulesToggle()
+{
+    bRulesExpanded=!bRulesExpanded;
+    if(InstructionsCard)InstructionsCard->SetVisibility(bRulesExpanded?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
+    if(RulesButtonLabel)RulesButtonLabel->SetText(FText::FromString(ColdSteelWorkbenchTheme::RulesButtonCaption(bRulesExpanded)));
+    ColdSteelUIAudio::Play(this,ColdSteelUIAudio::ECue::Button);
+}
 void UColdSteelWorkbenchWidget::HandleBatchMinus()
 {
     if(bInputReady&&Batch>1){--Batch;SetStatus(FString());bDataDirty=true;RefreshJob();SetKeyboardFocus();}
@@ -586,7 +664,7 @@ const FSlateBrush* UColdSteelWorkbenchWidget::IconFor(const FString& Definition)
     if(FailedIcons.Contains(Definition))return nullptr;
     const FString File=ColdSteelInventory::Text(Model->CreateItem(Definition),TEXT("ue_icon"));
     if(File.IsEmpty()){FailedIcons.Add(Definition);return nullptr;}
-    auto* Texture=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/File);
+    auto* Texture=ColdSteelWorkbenchTheme::LoadIcon(this,File);
     if(!Texture){FailedIcons.Add(Definition);return nullptr;}   // 失败要记住：源文件缺失，别每次刷新都重试。
     IconTextures.Add(Texture);
     FSlateBrush Brush;Brush.SetResourceObject(Texture);
@@ -617,7 +695,7 @@ void UColdSteelWorkbenchWidget::RefreshUpgrade()
             bSel?ColdSteelUI::ButtonHover:ColdSteelUI::StatusCard,ColdSteelUI::CardRadius/Scale,
             bSel?ColdSteelUI::Accent:ColdSteelUI::Border,bSel?2.f/Scale:1.f/Scale));
         if(UpgTabNames.IsValidIndex(A)&&UpgTabNames[A])
-            UpgTabNames[A]->SetFont(GunsmithUI::TextFont(14/Scale,bSel));   // §4：Medium＝选中页
+            UpgTabNames[A]->SetFont(ColdSteelWorkbenchTheme::WorkbenchFont(14.f,Scale,false,bSel));   // §4：SemiBold＝选中页
     }
     if(FlyDetailName&&UpgTabNames.IsValidIndex(UpgSel)&&UpgTabNames[UpgSel])
         FlyDetailName->SetText(UpgTabNames[UpgSel]->GetText());   // 详情带轴名随选中页签（占位名同步切换）
