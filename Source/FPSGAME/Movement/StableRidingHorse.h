@@ -130,6 +130,8 @@ public:
     float EffectiveStopDistanceTo(const FVector& TargetFeet, float ExtraMargin = 0.f) const;
     void Drive(float Forward, float Turn, bool bCanter);
     void Halt();
+    void ApplyFireLanceDragonSurge(float DurationSeconds, float SpeedScale = 1.35f);
+    bool IsFireLanceDragonSurgeActive() const;
     void PlayHoofstep(const UStableHoofstepNotify& Contact, const UAnimSequenceBase* Clip);
     UPROPERTY(EditAnywhere,Category="Horse") TObjectPtr<UAnimSequence> StallAnimation;
     UPROPERTY(EditAnywhere,Category="Horse") TObjectPtr<UAnimSequence> IdleAnimation;
@@ -160,6 +162,8 @@ private:
     float PivotWeight=0.f;
     FTimerHandle RestRecoveryTimer;
     UPROPERTY(Replicated) double RetreatStartedAt=-1.;
+    UPROPERTY(Replicated) double FireLanceDragonSurgeUntil=0.;
+    float FireLanceDragonSpeedScale=1.35f;
     UPROPERTY() TObjectPtr<UAnimSequence> RearAnimation;
     UPROPERTY() TObjectPtr<class UMaterialInterface> CoatMaterial;
     UPROPERTY() TObjectPtr<class UMaterialInterface> FadedCoatMaterial;

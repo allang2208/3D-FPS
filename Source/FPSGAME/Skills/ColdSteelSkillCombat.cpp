@@ -572,12 +572,8 @@ float ColdSteelSkills::ApplyHit(AActor* Shooter,const FHitResult& Hit,float Dama
                 if(auto* Flight=Shot.BulletSource.IsValid()?Shot.BulletSource.Get():Shooter->FindComponentByClass<UFPSBallisticsComponent>())
                     Flight->QueueRoseLine(Hit,Shot,Contact);
         }
-        if(RedRidgeShooter&&Contact.bCritical&&Contact.bKilled)
-        {
-            AActor* Victim=Hit.GetActor();
-            const FVector DeathLocation=IsValid(Victim)&&Victim->GetRootComponent()?Victim->GetActorLocation():LastVictimLocation;
-            RedRidgeFireball::ExplodeAtDeath(*RedRidgeShooter,DeathLocation,Victim);
-        }
+        // AKM FireLance V2 replaced legacy kill-fireball with Tier-4 4 m rear-exit molten breakthrough lance plume
+        // settled inside UAKMFireLanceKineticComponent::OnAuthoritativeWeaponHit.
         if(EMRailShooter&&(Contact.bKilled||(Contact.bCritical&&Applied>0.f)))
         {
             AActor* Victim=Hit.GetActor();

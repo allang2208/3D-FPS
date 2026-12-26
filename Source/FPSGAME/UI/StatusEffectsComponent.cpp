@@ -16,6 +16,8 @@
 #include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/QBZ191VentComponent.h"
+#include "../Weapons/QBZ191HeatComponent.h"
+#include "../Weapons/AKMFireLanceKineticComponent.h"
 #include "../Weapons/HK416HeavyHydraulicComponent.h"
 #include "../Weapons/M16DawnVerdict.h"
 #include "../Weapons/M16DawnVerdictComponent.h"
@@ -157,6 +159,44 @@ TArray<FStatusEffectView> UStatusEffectsComponent::Snapshot() const
    V.Duration=UQBZ191VentComponent::SecondsPerStack;
    V.Remaining=Remaining;
    V.Description=FString::Printf(TEXT("鳞甲过载 %d/5 层。当前额外射速+%d%%、物理攻击力+%d%%。击杀刷新 30 秒倒计时，到期减少 1 层。"),Count,Count*5,Count*5);
+   Result.Add(MoveTemp(V));
+  }
+ }
+ if(const auto* SpiralHeat=GetOwner()->FindComponentByClass<UQBZ191HeatComponent>())
+ {
+  if(const float QuenchRem=SpiralHeat->QuenchRemainingSeconds(); QuenchRem>0.f)
+  {
+   auto V=Definition(UQBZ191HeatComponent::StatusQuench);
+   V.Duration=UQBZ191HeatComponent::QuenchDuration;
+   V.Remaining=QuenchRem;
+   V.Stacks=-1;
+   Result.Add(MoveTemp(V));
+  }
+  if(const float LockRem=SpiralHeat->ForcedLockRemainingSeconds(); LockRem>0.f)
+  {
+   auto V=Definition(UQBZ191HeatComponent::StatusHeatLock);
+   V.Duration=UQBZ191HeatComponent::ForcedLockSeconds;
+   V.Remaining=LockRem;
+   V.Stacks=-1;
+   Result.Add(MoveTemp(V));
+  }
+ }
+ if(const auto* FireLance=GetOwner()->FindComponentByClass<UAKMFireLanceKineticComponent>())
+ {
+  if(const float CritRem=FireLance->CriticalRemainingSeconds(); CritRem>0.f && FireLance->LiveCriticalShots()>0)
+  {
+   auto V=Definition(UAKMFireLanceKineticComponent::StatusCriticalLance);
+   V.Duration=UAKMFireLanceKineticComponent::MountedCriticalWindow;
+   V.Remaining=CritRem;
+   V.Stacks=FireLance->LiveCriticalShots();
+   Result.Add(MoveTemp(V));
+  }
+  if(const float DragonRem=FireLance->DragonSurgeRemainingSeconds(); DragonRem>0.f)
+  {
+   auto V=Definition(UAKMFireLanceKineticComponent::StatusDragonSurge);
+   V.Duration=UAKMFireLanceKineticComponent::MountedDragonDuration;
+   V.Remaining=DragonRem;
+   V.Stacks=-1;
    Result.Add(MoveTemp(V));
   }
  }

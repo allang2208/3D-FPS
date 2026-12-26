@@ -1781,6 +1781,51 @@
       "description": "定神熏香油生效中：任何降低SAN值的效果减低25%（含地牢环境、怪物攻击/诅咒及随机事件扣SAN），持续5分钟（300秒）。重复饮用刷新持续时间，倍率不叠加；死亡重生后清除。",
       "kind": "buff",
       "group": "triggered"
+    },
+    {
+      "type": "qbz191Quench",
+      "name": "急冷淬火",
+      "icon": "淬",
+      "color": "#55c8ff",
+      "description": "QBZ-191「碳纤维螺旋过热系统」主动热旋泄压后进入 4 s 淬冷态：射速提升至标准的 130%，每发产热减半（+2 点/发），枪管螺旋槽泛起回火钢蓝微光。",
+      "kind": "buff",
+      "group": "weapon_passive"
+    },
+    {
+      "type": "qbz191HeatLock",
+      "name": "枪管过热",
+      "icon": "热",
+      "color": "#ff453a",
+      "description": "QBZ-191「碳纤维螺旋过热系统」满热打完 6 发超限熔芯弹未主动泄压，进入 2.2 s 强制排汽冷却，期间暂不可开火。",
+      "kind": "debuff",
+      "group": "weapon_passive"
+    },
+    {
+      "type": "qbz191ScorchShred",
+      "name": "焦熔蚀甲",
+      "icon": "熔",
+      "color": "#ff7a2e",
+      "description": "遭受 QBZ-191 高热螺旋弹灼蚀：每层物理防御 -3%（上限 10 层，最高 -30%），持续 5 s，重复命中刷新时长。",
+      "kind": "debuff",
+      "group": "combat"
+    },
+    {
+      "type": "akmFireLanceCrit",
+      "name": "临界骑枪",
+      "icon": "矛",
+      "color": "#ffd058",
+      "description": "AKM 火长矛枪膛已灌注临界骑枪弹：下一发射击强制按 4 档动能结算（伤害 +150%、物理护甲穿透 +60%、穿透 +4、必暴击并喷出 4 m 背后贯通熔焰）。",
+      "kind": "buff",
+      "group": "weapon_passive"
+    },
+    {
+      "type": "akmFireLanceDragon",
+      "name": "火龙冲锋",
+      "icon": "龙",
+      "color": "#ff7c2e",
+      "description": "AKM 火长矛熔炉尾焰驱动战马疾驰：骑乘最高移速 +35% 且不消耗马匹体力，期间红铜涡轮直达 4 档临界。",
+      "kind": "buff",
+      "group": "weapon_passive"
     }
   ]
 }

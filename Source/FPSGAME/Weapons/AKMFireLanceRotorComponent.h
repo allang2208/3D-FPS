@@ -6,6 +6,9 @@
 
 class UColdSteelStatusModel;
 class UMaterialInstanceDynamic;
+class UNiagaraComponent;
+class UNiagaraSystem;
+class UPointLightComponent;
 class UStaticMeshComponent;
 
 USTRUCT()
@@ -15,10 +18,22 @@ struct FAKMFireLanceRotorRig
 
     TWeakObjectPtr<UStaticMeshComponent> Exterior;
     TWeakObjectPtr<UStaticMeshComponent> Rotor;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> MachCone;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> RefractSheath;
+    UPROPERTY(Transient) TObjectPtr<UNiagaraComponent> LanceTipNiagara;
+    UPROPERTY(Transient) TObjectPtr<UPointLightComponent> GunRimLight;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> RotorMID;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> BodyMID;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> MachMID;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> RefractMID;
     bool bOwnsRotorComponent = false;
     float LastCoreHeat = -1.f;
+    float LastMachAlpha = -1.f;
+    float LastMachOverload = -1.f;
+    float LastMachAdsDim = -1.f;
+    float LastTipIntensity = -1.f;
+    float LastTipOverload = -1.f;
+    float LastRimLightIntensity = -1.f;
 
     void DestroyOwnedRotor();
 };
@@ -60,16 +75,25 @@ private:
     bool ShouldRunPresentation() const;
     void RefreshWorldRigs();
     void EnsureRigMIDs(FAKMFireLanceRotorRig& Rig);
-    void PushRigPresentation(FAKMFireLanceRotorRig& Rig, float AngleDeg, float CoreHeat, bool bSyncVisibilityFromExterior);
+    void PushRigPresentation(FAKMFireLanceRotorRig& Rig, float AngleDeg, float CoreHeat, float MachAlpha, float Overload01, float AdsDim, bool bSyncVisibilityFromExterior);
     void DestroyWorldRigs();
 
     float SpinAngleDeg = 0.f;
+    float SmoothedSpinRate = 320.f;
+    float SmoothedHeat = 0.25f;
     float OverdriveAlpha = 0.f;
     float OverdriveHold = 0.f;
     float PulseClock = 0.f;
     float NextWorldScanTime = 0.f;
     bool bLocalEquipped = false;
     bool bWorldDirty = true;
+
+    UPROPERTY(Transient) TObjectPtr<UStaticMesh> MachConeAsset;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInterface> MachConeMatAsset;
+    UPROPERTY(Transient) TObjectPtr<UStaticMesh> RefractSheathAsset;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInterface> RefractSheathMatAsset;
+    UPROPERTY(Transient) TObjectPtr<UNiagaraSystem> LanceTipNiagaraAsset;
+    bool bMachAssetsLoaded = false;
 
     UPROPERTY(Transient) FAKMFireLanceRotorRig FirstPersonRig;
     UPROPERTY(Transient) TArray<FAKMFireLanceRotorRig> WorldRigs;

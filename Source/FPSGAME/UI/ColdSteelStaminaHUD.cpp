@@ -29,6 +29,8 @@
 #include "../FPSGAMECharacter.h"
 #include "../Weapons/WeaponBipodDeploymentComponent.h"
 #include "../Weapons/AKMGunShieldComponent.h"
+#include "../Weapons/QBZ191HeatComponent.h"
+#include "../Weapons/AKMFireLanceKineticComponent.h"
 #include "../Skills/FPSElectricMagicComponent.h"
 #include "../Monsters/BoundCongregateCaptureComponent.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
@@ -331,22 +333,28 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
     const FVector2D TracksSize(FMath::Min(360.f/S,FMath::Max(1.f,View.X-24/S)),TrackHeight*(ShowMount?2.f:1.f));
     if(StaminaSlot->GetSize()!=TracksSize)StaminaSlot->SetSize(TracksSize);
 
-    // AKM Legendary Magic-Crystal Gun Shield bottom energy bar (sits cleanly above StaminaSlot)
+    // AKM Gun Shield / QBZ-191 Overheat / AKM FireLance Kinetic Flywheel bottom bar (mutually exclusive)
     const auto* GunShield=HintPawn?HintPawn->FindComponentByClass<UAKMGunShieldComponent>():nullptr;
+    const auto* SpiralHeat=HintPawn?HintPawn->FindComponentByClass<UQBZ191HeatComponent>():nullptr;
+    const auto* FireLance=HintPawn?HintPawn->FindComponentByClass<UAKMFireLanceKineticComponent>():nullptr;
     const bool ShowGunShield=ShowCombatHints&&!bMinigameHUDHidden&&GunShield&&GunShield->IsEquipped()&&GunShieldBarGrid&&GunShieldSlot;
+    const bool ShowThermalBar=!ShowGunShield&&ShowCombatHints&&!bMinigameHUDHidden&&SpiralHeat&&SpiralHeat->IsEquippedBarVisible()&&GunShieldBarGrid&&GunShieldSlot;
+    const bool ShowLanceBar=!ShowGunShield&&!ShowThermalBar&&ShowCombatHints&&!bMinigameHUDHidden&&FireLance&&FireLance->IsEquippedBarVisible()&&GunShieldBarGrid&&GunShieldSlot;
+    const bool ShowWeaponBar=ShowGunShield||ShowThermalBar||ShowLanceBar;
     float ExtraShieldStackHeight=0.f;
     if(GunShieldBarGrid&&GunShieldSlot)
     {
-        const ESlateVisibility ShieldVis=ShowGunShield?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed;
+        const ESlateVisibility ShieldVis=ShowWeaponBar?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed;
         if(GunShieldBarGrid->GetVisibility()!=ShieldVis)
         {
             GunShieldBarGrid->SetVisibility(ShieldVis);
-            if(ShowGunShield&&GunShieldMeter)GunShieldMeter->ResetAnimation();
+            if(ShowWeaponBar&&GunShieldMeter)GunShieldMeter->ResetAnimation();
             DisplayedGunShield=FIntPoint(-1,-1);
             DisplayedGunShieldMode=-1;
         }
         if(ShowGunShield&&GunShieldMeter&&GunShieldValueText)
         {
+            if(GunShieldGlyphWidget)GunShieldGlyphWidget->SetKind(EColdSteelVitalsGlyphKind::GunShield);
             // Match Stamina bar's exact sleek proportions (360px wide x 11px tall sculpted bar)
             const float ShieldHeight=22.f/S;
             const float ShieldGap=5.f/S;
@@ -444,6 +452,210 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
                 FString Label;
                 if(Mode==1)Label=FString::Printf(TEXT("充能 %.1fs"),LockoutRem);
                 else Label=FString::Printf(TEXT("%d / %d"),Key.X,Key.Y);
+                GunShieldValueText->SetText(FText::FromString(Label));
+            }
+        }
+        else if(ShowThermalBar&&GunShieldMeter&&GunShieldValueText)
+        {
+            if(GunShieldGlyphWidget)GunShieldGlyphWidget->SetKind(EColdSteelVitalsGlyphKind::ThermalHeat);
+            const float BarHeight=22.f/S;
+            const float BarGap=5.f/S;
+            ExtraShieldStackHeight=BarHeight+BarGap;
+            const FVector2D BarSize(TracksSize.X,BarHeight);
+            const FVector2D BarPos=StaminaSlot->GetPosition()-FVector2D(0,TracksSize.Y+BarGap);
+            if(!GunShieldSlot->GetPosition().Equals(BarPos,.05f))GunShieldSlot->SetPosition(BarPos);
+            if(!GunShieldSlot->GetSize().Equals(BarSize,.05f))GunShieldSlot->SetSize(BarSize);
+
+            const float HeatPts=SpiralHeat->LiveHeatPoints();
+            const int32 OverShots=SpiralHeat->LiveOverlimitShots();
+            const float QuenchRem=SpiralHeat->QuenchRemainingSeconds();
+            const float LockRem=SpiralHeat->ForcedLockRemainingSeconds();
+            const float Ratio=FMath::Clamp(HeatPts/UQBZ191HeatComponent::Full,0.f,1.f);
+
+            GunShieldMeter->SetMaxPoints(UQBZ191HeatComponent::Full);
+            GunShieldMeter->SetShieldRatio(0.f);
+            int32 Mode=10;
+            FLinearColor FillCol,DeepCol,TextCol,GlyphCol;
+            float TargetOpacity=0.84f;
+            float BarFrac=Ratio;
+            bool bAlert=false;
+
+            if(LockRem>0.02f)
+            {
+                Mode=11;
+                BarFrac=FMath::Clamp(LockRem/UQBZ191HeatComponent::ForcedLockSeconds,0.f,1.f);
+                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF3B3BFF")));
+                DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("7A1018FF")));
+                TextCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF7373FF")));
+                GlyphCol=FillCol;
+                bAlert=true; TargetOpacity=1.0f;
+            }
+            else if(QuenchRem>0.02f && HeatPts<UQBZ191HeatComponent::Warm)
+            {
+                Mode=12;
+                BarFrac=FMath::Clamp(QuenchRem/UQBZ191HeatComponent::QuenchDuration,0.f,1.f);
+                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("4ED0FFFF")));
+                DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("144C99FF")));
+                TextCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("B8ECFFFF")));
+                GlyphCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("6AD8FFFF")));
+                TargetOpacity=1.0f;
+            }
+            else if(OverShots>0)
+            {
+                Mode=13;
+                BarFrac=1.f;
+                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FFD25AFF")));
+                DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("CC4408FF")));
+                TextCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FFE89EFF")));
+                GlyphCol=FillCol;
+                bAlert=true; TargetOpacity=1.0f;
+            }
+            else if(HeatPts>=UQBZ191HeatComponent::Hot)
+            {
+                Mode=14;
+                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FFB838FF")));
+                DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("B33208FF")));
+                TextCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FFE08CFF")));
+                GlyphCol=FillCol;
+                TargetOpacity=1.0f;
+            }
+            else if(HeatPts>=UQBZ191HeatComponent::Warm)
+            {
+                Mode=15;
+                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF5232FF")));
+                DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("8C1814FF")));
+                TextCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF9E80FF")));
+                GlyphCol=FillCol;
+                TargetOpacity=1.0f;
+            }
+            else
+            {
+                Mode=16;
+                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("9AA6B8FF")));
+                DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("3A4352FF")));
+                TextCol=ColdSteelUI::TextPrimary;
+                GlyphCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("C88A52FF")));
+                TargetOpacity=HeatPts>0.5f?0.94f:0.78f;
+            }
+
+            GunShieldMeter->SetSemanticValue(BarFrac,FillCol,DeepCol,false);
+            GunShieldMeter->SetCriticalAlert(bAlert);
+            if(!FMath::IsNearlyEqual(GunShieldBarGrid->GetRenderOpacity(),TargetOpacity,0.01f))
+                GunShieldBarGrid->SetRenderOpacity(TargetOpacity);
+            if(GunShieldGlyphWidget)GunShieldGlyphWidget->SetTintColor(GlyphCol);
+            if(!GunShieldValueText->GetColorAndOpacity().GetSpecifiedColor().Equals(TextCol,0.004f))
+                GunShieldValueText->SetColorAndOpacity(TextCol);
+
+            const FIntPoint Key=(Mode==11)?FIntPoint(FMath::CeilToInt(LockRem*10.f),0)
+                :(Mode==12)?FIntPoint(FMath::CeilToInt(QuenchRem*10.f),0)
+                :(Mode==13)?FIntPoint(OverShots,UQBZ191HeatComponent::MaxOverlimitShots)
+                :FIntPoint(FMath::RoundToInt(HeatPts),100);
+            if(DisplayedGunShield!=Key||DisplayedGunShieldMode!=Mode)
+            {
+                DisplayedGunShield=Key;
+                DisplayedGunShieldMode=Mode;
+                FString Label;
+                if(Mode==11)Label=FString::Printf(TEXT("过热 %.1fs"),LockRem);
+                else if(Mode==12)Label=FString::Printf(TEXT("淬火 %.1fs"),QuenchRem);
+                else if(Mode==13)Label=FString::Printf(TEXT("超限 %d/%d"),OverShots,UQBZ191HeatComponent::MaxOverlimitShots);
+                else if(Mode==14)Label=FString::Printf(TEXT("熔融 %d"),Key.X);
+                else if(Mode==15)Label=FString::Printf(TEXT("炽红 %d"),Key.X);
+                else Label=FString::Printf(TEXT("%d / 100"),Key.X);
+                GunShieldValueText->SetText(FText::FromString(Label));
+            }
+        }
+        else if(ShowLanceBar&&GunShieldMeter&&GunShieldValueText)
+        {
+            if(GunShieldGlyphWidget)GunShieldGlyphWidget->SetKind(EColdSteelVitalsGlyphKind::KineticLance);
+            const float BarHeight=22.f/S;
+            const float BarGap=5.f/S;
+            ExtraShieldStackHeight=BarHeight+BarGap;
+            const FVector2D BarSize(TracksSize.X,BarHeight);
+            const FVector2D BarPos=StaminaSlot->GetPosition()-FVector2D(0,TracksSize.Y+BarGap);
+            if(!GunShieldSlot->GetPosition().Equals(BarPos,.05f))GunShieldSlot->SetPosition(BarPos);
+            if(!GunShieldSlot->GetSize().Equals(BarSize,.05f))GunShieldSlot->SetSize(BarSize);
+
+            const float SpeedCM=FireLance->LiveFlywheelSpeedCM();
+            const uint8 Tier=FireLance->LiveKineticTier();
+            const int32 CritShots=FireLance->LiveCriticalShots();
+            const float DragonRem=FireLance->DragonSurgeRemainingSeconds();
+            const float BarFrac=FMath::Clamp(SpeedCM/UAKMFireLanceKineticComponent::HudBarMaxSpeedCM,0.f,1.f);
+
+            GunShieldMeter->SetMaxPoints(UAKMFireLanceKineticComponent::HudBarMaxSpeedCM);
+            GunShieldMeter->SetShieldRatio(0.f);
+            int32 Mode=20+int32(Tier);
+            FLinearColor FillCol,DeepCol,TextCol,GlyphCol;
+            float TargetOpacity=0.82f;
+            bool bAlert=false;
+
+            if(DragonRem>0.02f)
+            {
+                Mode=26;
+                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FFD65CFF")));
+                DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("C42E08FF")));
+                TextCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FFEEA8FF")));
+                GlyphCol=FillCol; bAlert=true; TargetOpacity=1.0f;
+            }
+            else if(Tier>=4 || CritShots>0)
+            {
+                Mode=25;
+                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FFC64AFF")));
+                DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("B8260AFF")));
+                TextCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FFE89EFF")));
+                GlyphCol=FillCol; bAlert=true; TargetOpacity=1.0f;
+            }
+            else if(Tier==3)
+            {
+                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF7628FF")));
+                DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("9E220CFF")));
+                TextCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FFB678FF")));
+                GlyphCol=FillCol; TargetOpacity=1.0f;
+            }
+            else if(Tier==2)
+            {
+                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("E84834FF")));
+                DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("7A1816FF")));
+                TextCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF9A84FF")));
+                GlyphCol=FillCol; TargetOpacity=0.96f;
+            }
+            else if(Tier==1)
+            {
+                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("C97A4AFF")));
+                DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("5E321CFF")));
+                TextCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("E8C09EFF")));
+                GlyphCol=FillCol; TargetOpacity=0.90f;
+            }
+            else
+            {
+                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("8E9AAEFF")));
+                DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("343D4BFF")));
+                TextCol=ColdSteelUI::TextPrimary;
+                GlyphCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("C86E42FF")));
+                TargetOpacity=SpeedCM>30.f?0.88f:0.74f;
+            }
+
+            GunShieldMeter->SetSemanticValue(BarFrac,FillCol,DeepCol,false);
+            GunShieldMeter->SetCriticalAlert(bAlert);
+            if(!FMath::IsNearlyEqual(GunShieldBarGrid->GetRenderOpacity(),TargetOpacity,0.01f))
+                GunShieldBarGrid->SetRenderOpacity(TargetOpacity);
+            if(GunShieldGlyphWidget)GunShieldGlyphWidget->SetTintColor(GlyphCol);
+            if(!GunShieldValueText->GetColorAndOpacity().GetSpecifiedColor().Equals(TextCol,0.004f))
+                GunShieldValueText->SetColorAndOpacity(TextCol);
+
+            const int32 SpeedDeci=FMath::RoundToInt(SpeedCM/10.f);
+            const FIntPoint Key=(Mode==26)?FIntPoint(FMath::CeilToInt(DragonRem*10.f),CritShots)
+                :FIntPoint(SpeedDeci,CritShots);
+            if(DisplayedGunShield!=Key||DisplayedGunShieldMode!=Mode)
+            {
+                DisplayedGunShield=Key;
+                DisplayedGunShieldMode=Mode;
+                const float Mps=float(SpeedDeci)*0.1f;
+                FString Label;
+                if(Mode==26)Label=FString::Printf(TEXT("火龙 %.1fs"),DragonRem);
+                else if(CritShots>0)Label=FString::Printf(TEXT("临界 x%d"),CritShots);
+                else if(Tier>=4)Label=FString::Printf(TEXT("%.1fm/s 临界"),Mps);
+                else if(Tier>=1)Label=FString::Printf(TEXT("%.1fm/s %d档"),Mps,int32(Tier));
+                else Label=FString::Printf(TEXT("%.1f m/s"),Mps);
                 GunShieldValueText->SetText(FText::FromString(Label));
             }
         }

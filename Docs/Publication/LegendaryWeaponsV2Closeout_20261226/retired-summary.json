@@ -1,0 +1,73 @@
+{
+  "batch": "LegendaryWeaponsV2Closeout_20261226",
+  "timestamp": "2026-12-26T13:29:36",
+  "same_drive_archive_only": true,
+  "space_released_bytes": 0,
+  "total_files_archived": 303,
+  "total_bytes_archived": 175322557,
+  "total_mib_archived": 167.2,
+  "sha256_mismatches": 0,
+  "skipped_count": 0,
+  "by_drive": {
+    "D": {
+      "trash_root": "D:/FPS3D/FPSGAME/trash/LegendaryWeaponsV2Closeout_20261226",
+      "files": 267,
+      "bytes": 110820663,
+      "mib": 105.69
+    },
+    "F": {
+      "trash_root": "F:/FPSGAMEData/trash/LegendaryWeaponsV2Closeout_20261226",
+      "files": 36,
+      "bytes": 64501894,
+      "mib": 61.51
+    }
+  },
+  "by_reason": {
+    "oneoff_qa_script": {
+      "files": 20,
+      "bytes": 291707,
+      "mib": 0.28
+    },
+    "superseded_v2_pre_aaa_script": {
+      "files": 2,
+      "bytes": 21089,
+      "mib": 0.02
+    },
+    "oneoff_candidate_preview_script": {
+      "files": 2,
+      "bytes": 11974,
+      "mib": 0.01
+    },
+    "work_logs_and_raw_qa_frames": {
+      "files": 200,
+      "bytes": 98657039,
+      "mib": 94.09
+    },
+    "work_logs_telemetry_and_candidate_studies": {
+      "files": 43,
+      "bytes": 11838854,
+      "mib": 11.29
+    },
+    "review_qa_screenshots_and_gifs": {
+      "files": 29,
+      "bytes": 64041998,
+      "mib": 61.08
+    },
+    "superseded_pre_aaa_v2_fbx": {
+      "files": 3,
+      "bytes": 453828,
+      "mib": 0.43
+    },
+    "superseded_pre_aaa_v2_shaders": {
+      "files": 3,
+      "bytes": 5436,
+      "mib": 0.01
+    },
+    "superseded_pre_aaa_v2_receipt": {
+      "files": 1,
+      "bytes": 632,
+      "mib": 0.0
+    }
+  },
+  "full_manifest_local": "F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/AKMFireLanceKineticV2_20261225/retired.json"
+}

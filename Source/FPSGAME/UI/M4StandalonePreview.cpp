@@ -59,6 +59,7 @@ void UM4GunsmithWidget::SetStandaloneItem(const FColdSteelItem& Item)
     if(Item.Definition==QBZ191Obsidian::Weapon && QBZ191Obsidian::Apply(Rig->AKMViewmodel,Parts))Rig->InitializeFoldingSights();
     if(Item.Definition==ASH12Eclipse::Weapon)ASH12Eclipse::Apply(Rig->AKMViewmodel,Parts);
     M16DawnVerdict::Apply(Rig->AKMViewmodel,Parts.FindRef(M16DawnVerdict::Slot));
+    Rig->InitializeFoldingSights();
     if(auto* Astral=Rig->FindComponentByClass<UM16AstralOrreryComponent>())
         Astral->SyncPreviewRings(M16AstralOrrery::InstalledOn(Rig->AKMViewmodel));
     Rig->SetGunsmithHandstop(Parts.FindRef(Item.Definition==TEXT("ue_m24")?TEXT("body"):TEXT("underbarrel")));

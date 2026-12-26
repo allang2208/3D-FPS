@@ -202,6 +202,7 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
             if(R.bCosmeticOnly&&ShadowPlate::PredictStop(Hit)){Stopped=true;break;}
             const bool bRoseChild=R.Training.bRoseLine && R.Training.bRicochet;
             const bool bRoseArrival=bRoseChild && Hit.GetActor() && Hit.GetActor()==R.RicochetTarget.Get();
+            bool bEmpoweredCritHit=false;
             bRoseTargetHit=bRoseArrival;
             if(Hit.GetActor()&&!R.bCosmeticOnly && (!bRoseChild || bRoseArrival))
             {
@@ -286,6 +287,7 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
                     if(R.TurretWeakpointCritMultiplier>1.f && ColdSteelSkills::IsCriticalHit(Hit))
                         HitDamage*=R.TurretWeakpointCritMultiplier;
                     const float Applied = Unknown ? Unknown->HitWithRound(Hit,HitDamage,TravelDir,R.Training.CriticalRoll) : ColdSteelSkills::ApplyHit(GetOwner(),Hit,HitDamage,TravelDir,R.Training,&DamageResult);
+                    if((R.Training.bQBZ191Overlimit || R.Training.AKMFireLanceTier >= 3) && DamageResult.bCritical)bEmpoweredCritHit=true;
                     if(!Unknown)DNWard::Landed(Hit,GetOwner(),Applied,R.Training);
                     if(bRoseArrival && (Applied>0.f || DamageResult.bKilled ||
                         (DamageResult.bResolved && DamageResult.BeforeDefense.Total()>0.)))
@@ -318,7 +320,7 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
                 RoundFX->OnImpact(Hit);
             if(R.Training.bRicochet&&!bRoseChild&&ShatterFX)
                 ShatterFX->Burst(Hit.ImpactPoint,Hit.ImpactNormal,EShatterBurst::Arrival);
-            if(!R.bCosmeticOnly&&!R.Training.bRicochet&&HeadshotSound&&ColdSteelSkills::IsCriticalHit(Hit))UGameplayStatics::PlaySound2D(this,HeadshotSound,.630957f);
+            if(!R.bCosmeticOnly&&!R.Training.bRicochet&&HeadshotSound&&(ColdSteelSkills::IsCriticalHit(Hit)||bEmpoweredCritHit))UGameplayStatics::PlaySound2D(this,HeadshotSound,.630957f);
             // Penetrate targets, never walls. Each target takes damage once per round.
             if(R.Piercing>0&&Cast<APawn>(Hit.GetActor())){--R.Piercing;R.HitActors.Add(Hit.GetActor());Params.AddIgnoredActor(Hit.GetActor());R.Position=Hit.ImpactPoint;continue;}
             Stopped=true;break;

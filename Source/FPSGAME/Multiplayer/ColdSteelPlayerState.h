@@ -240,6 +240,11 @@ public:
     void RefreshGunReserveMode();
     void CreditRoseLineRounds(AFPSGAMECharacter* Shooter,const FString& Instance,int32 Rounds);
     UFUNCTION(Client,Reliable) void ClientRoseLineRounds(AFPSGAMECharacter* Shooter,const FString& Instance,int32 Rounds);
+    /** Authoritative QBZ-191 active thermal-vent reserve-to-magazine instant refill (40% warm / 75% molten). */
+    int32 RefillThermalVentFromReserve(AFPSGAMECharacter* Shooter,const FString& Instance,float CapacityFraction);
+    /** Authoritative AKM FireLance G-key Jet-Lance Charge instant 2-round reserve-to-magazine refill. */
+    int32 RefillFireLanceReserveRounds(AFPSGAMECharacter* Shooter,const FString& Instance,int32 Rounds);
+    UFUNCTION(Client,Reliable) void ClientThermalVentAmmo(AFPSGAMECharacter* Shooter,const FString& Instance,int32 Magazine,int32 Virtual,int64 ReservePouch);
     bool IsGenericFirearm(const FColdSteelItem& Item) const;
     double FastestAuthorityFireInterval(const AFPSGAMECharacter* Pawn) const;
     void RecordAuthorityShotRecovery(APawn* Pawn,double Seconds);
@@ -287,6 +292,9 @@ public:
         bool bEnergySemiDischarge=false;
         bool bHK416HeavyPierce=false;
         uint8 QBZ191Heat=0;
+        bool bQBZ191Overlimit=false;
+        uint8 AKMFireLanceTier=0;
+        bool bAKMFireLanceCrit=false;
         uint8 ArgentStacks=0;
         bool bArgentBody=false;
         // Authority-only, not replicated. Bound to the accepted shot, including piercing contacts.

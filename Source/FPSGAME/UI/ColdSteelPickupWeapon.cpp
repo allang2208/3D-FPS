@@ -67,6 +67,7 @@ bool AColdSteelPickup::AssembleWorldGun(const FColdSteelItem& Item,UGameInstance
     if(Item.Definition==QBZ191Obsidian::Weapon && QBZ191Obsidian::Apply(Source,Parts))Rig->InitializeFoldingSights();
     if(Item.Definition==ASH12Eclipse::Weapon)ASH12Eclipse::Apply(Source,Parts);
     M16DawnVerdict::Apply(Source,Parts.FindRef(M16DawnVerdict::Slot));
+    Rig->InitializeFoldingSights();
     if(auto* Astral=Rig->FindComponentByClass<UM16AstralOrreryComponent>())
         Astral->SyncPreviewRings(M16AstralOrrery::InstalledOn(Source));
     ApplyUnderbarrel(Rig,Parts.FindRef(Item.Definition==TEXT("ue_m24")?TEXT("body"):TEXT("underbarrel")));Rig->SetGunsmithBipod(Parts.FindRef(TEXT("bipod")));Rig->SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));Rig->SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));Rig->SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));Rig->SetGunsmithStock(Parts.FindRef(TEXT("stock")));Rig->SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),Context.GetSubsystem<UGunsmithSystem>()->Weapon(Item.Definition),Parts.FindRef(TEXT("grip_body")));Rig->SetGunsmithTactical(Parts.FindRef(TEXT("tactical")),Parts.FindRef(TEXT("tactical_secondary")));Rig->UpdateFoldingSights(1);

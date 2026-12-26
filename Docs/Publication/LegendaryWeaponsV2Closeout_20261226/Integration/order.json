@@ -1,0 +1,113 @@
+{
+  "batch": "LegendaryWeaponsV2Closeout_20261226",
+  "base_origin_main": "fd72f14bc",
+  "direct_published_summary": {
+    "new_source_files": [
+      "Source/FPSGAME/Weapons/LegendaryIronSightAssets.h",
+      "Source/FPSGAME/Weapons/AKMFireLanceKineticComponent.h",
+      "Source/FPSGAME/Weapons/AKMFireLanceKineticComponent.cpp"
+    ],
+    "auto_replayed_clean_source_and_config_files": [
+      "Config/DefaultGame.ini (+DirectoriesToAlwaysCook=(Path=\"/Game/Weapons/AKMIronSturgeon/KineticV2\"))",
+      "Source/FPSGAME/Characters/FPSBodyGunAim.cpp",
+      "Source/FPSGAME/Combat/CombatStatusFormula.h",
+      "Source/FPSGAME/Combat/CombatStatusFormula.cpp",
+      "Source/FPSGAME/Development/WeaponChainAudit.inl",
+      "Source/FPSGAME/FPSGAMECharacterActionPriority.cpp",
+      "Source/FPSGAME/Monsters/FPSCombatHealthComponent.cpp",
+      "Source/FPSGAME/Movement/FPSCharacterMovementComponent.cpp",
+      "Source/FPSGAME/Movement/FPSMeleeMoveRequest.h",
+      "Source/FPSGAME/Movement/FPSMeleeMovementNetwork.cpp",
+      "Source/FPSGAME/Movement/StableRidingHorse.h",
+      "Source/FPSGAME/Movement/StableRidingHorse.cpp",
+      "Source/FPSGAME/Multiplayer/ColdSteelGenericLaunch.cpp",
+      "Source/FPSGAME/Multiplayer/ColdSteelPlayerState.h",
+      "Source/FPSGAME/Skills/ColdSteelSkillCombat.cpp",
+      "Source/FPSGAME/Skills/ColdSteelSkillTypes.h",
+      "Source/FPSGAME/UI/ColdSteelFireballHUD.cpp",
+      "Source/FPSGAME/UI/ColdSteelHUDWidget.h",
+      "Source/FPSGAME/UI/ColdSteelIconResources.cpp",
+      "Source/FPSGAME/UI/ColdSteelPickupWeapon.cpp",
+      "Source/FPSGAME/UI/ColdSteelQuickBarModel.cpp",
+      "Source/FPSGAME/UI/ColdSteelStatusModel.h",
+      "Source/FPSGAME/UI/ColdSteelVitalsSlate.h",
+      "Source/FPSGAME/UI/M4StandalonePreview.cpp",
+      "Source/FPSGAME/UI/StatusEffectIconPainter.cpp",
+      "Source/FPSGAME/UI/StatusEffectsComponent.cpp",
+      "Source/FPSGAME/Weapons/A762WeaponAssets.h",
+      "Source/FPSGAME/Weapons/AKMFireLanceRotorComponent.h",
+      "Source/FPSGAME/Weapons/AKMFireLanceRotorComponent.cpp",
+      "Source/FPSGAME/Weapons/AKMMW19Assets.h",
+      "Source/FPSGAME/Weapons/AKMMW19Camera.inl",
+      "Source/FPSGAME/Weapons/AKMRedRidge.cpp",
+      "Source/FPSGAME/Weapons/M4FoldingSights.cpp",
+      "Source/FPSGAME/Weapons/M4GunsmithVisual.cpp",
+      "Source/FPSGAME/Weapons/QBZ191HeatComponent.h",
+      "Source/FPSGAME/Weapons/QBZ191HeatComponent.cpp"
+    ],
+    "surgically_patched_shared_files": [
+      "Content/ColdSteelData/gunsmith.json (updates ONLY ue_qbz191::qbz191_obsidian_system & ue_akm::iron_sturgeon_red_ridge; validate_modification_copy_standard violations=0)",
+      "Content/ColdSteelData/status_effects.json (adds ONLY qbz191Quench, qbz191HeatLock, qbz191ScorchShred, akmFireLanceCrit, akmFireLanceDragon inside effects[] with standard schema)",
+      "Docs/Production/README.md (prepends LegendaryWeaponsV2Closeout_20261226 summary and the 3 feature entries)",
+      "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp (adds DS -NullRHI MI_LegIron_M16Dawn custom-optic hidden-material guard)",
+      "Source/FPSGAME/Characters/FPSPlayerBodyGunEffects.cpp (adds QBZ191 molten RedRidge tracer style and restricts RedRidge rotor NotifyShot to AKM)",
+      "Source/FPSGAME/FPSGAMECharacter.h (appends MW19FireLanceMissAnimation & MW19FireLanceHitAnimation)",
+      "Source/FPSGAME/FPSGAMECharacter.cpp (integrates unsplit origin/main counterparts of Initialization, Input G-key, Firing, Camera FOV/Roles 13-14, Viewmodel ADS calibration, ActionPose 101-bone lance thrust, and WeaponState V-key bayonet hit/miss + spark burst)",
+      "Source/FPSGAME/FPSGAMECharacterProfile.cpp (adds InitializeFoldingSights() refresh for ASH12/M16/AKM, optic RefreshEquipment(), and AKMFireLanceKinetic Equip wiring)",
+      "Source/FPSGAME/Skills/ColdSteelSkillModel.cpp (adds QBZ191 Overlimit +20% body-crit roll, OnAuthoritativeWeaponHit, FireLance Tier 1-4 damage/penetration/toughness/crit/breakthrough & ABoundCongregate tentacle multiplier)",
+      "Source/FPSGAME/UI/ColdSteelProfilePawn.cpp (adds SpiralHeat/FireLance cooldown reduction hooks and ApplyThermalVentAmmoClient)",
+      "Source/FPSGAME/UI/ColdSteelQuickSlot.cpp (adds G-slot bindings, icons, tooltips, live state & cooldown flash for SkillThermalVent & SkillJetCharge)",
+      "Source/FPSGAME/UI/ColdSteelStaminaHUD.cpp (adds mutually exclusive bottom thermal heat bar & kinetic flywheel speed bar)",
+      "Source/FPSGAME/UI/ColdSteelWeaponIcons.cpp (adds Rig->InitializeFoldingSights() on AKM/ASH12/M16 body swaps)",
+      "Source/FPSGAME/Weapons/FPSBallisticsComponent.cpp (adds bEmpoweredCritHit audio parity for QBZ191 Overlimit & FireLance Tier >= 3)",
+      "Source/FPSGAME/WorldGeneration/VillageSmartTurret.cpp (adds SpiralHeat firing lockout, Overlimit flag propagation & molten RedRidge turret tracer style)"
+    ],
+    "new_and_updated_skill_files": [
+      "skills/ue5-weapon-workflow/references/legendary-irons-overheat-firelance-v2-aaa-vfx.md",
+      "skills/ue5-weapon-workflow/SKILL.md",
+      "skills/ue5-gmod-workflow/SKILL.md",
+      "skills/ue5-fluid-vfx-workflow/SKILL.md",
+      "skills/_shared/fpsgame-task-closeout-audit/references/closeout-audit-checklist.md"
+    ],
+    "kept_production_tool_scripts": [
+      "Tools/Weapons/LegendaryIronSightAudit_20261225/build_and_bake_cnc_irons_blender.py",
+      "Tools/Weapons/LegendaryIronSightAudit_20261225/upgrade_firelance_and_dawn_blender.py",
+      "Tools/Weapons/LegendaryIronSightAudit_20261225/export_sk_m16_dawn_v2_blender.py",
+      "Tools/Weapons/LegendaryIronSightAudit_20261225/polish_v2_blender.py",
+      "Tools/Weapons/LegendaryIronSightAudit_20261225/import_legendary_irons_ue5.py",
+      "Tools/Weapons/LegendaryIronSightAudit_20261225/import_polish_v2_ue5.py",
+      "Tools/Weapons/LegendaryIronSightAudit_20261225/sync_4_shared_with_ugr2_blender.py",
+      "Tools/Weapons/LegendaryIronSightAudit_20261225/sync_4_shared_with_ugr2_ue5.py",
+      "Tools/Weapons/QBZ191OverheatV2_20261225/build_vfx_meshes_and_icon.py",
+      "Tools/Weapons/QBZ191OverheatV2_20261225/import_qbz191_overheat_v2_ue5.py",
+      "Tools/Weapons/AKMFireLanceKineticV2_20261225/step1_build_aaa_vfx_meshes_and_tex.py",
+      "Tools/Weapons/AKMFireLanceKineticV2_20261225/step2_author_aaa_vfx_ue5.py",
+      "Tools/Weapons/AKMFireLanceKineticV2_20261225/convert_firelance_bayonet_tracks.py",
+      "Tools/Weapons/AKMFireLanceKineticV2_20261225/import_firelance_bayonet_ue.py",
+      "Tools/Weapons/AKMFireLanceKineticV2_20261225/probe_akm_skel_ue.py",
+      "Tools/Weapons/AKMFireLanceKineticV2_20261225/extract_akm_body_npz_blender.py"
+    ],
+    "publication_files": [
+      "Docs/Publication/LegendaryWeaponsV2Closeout_20261226/README.md",
+      "Docs/Publication/LegendaryWeaponsV2Closeout_20261226/retired-summary.json",
+      "Docs/Publication/LegendaryWeaponsV2Closeout_20261226/Integration/order.json"
+    ]
+  },
+  "local_host_only_hooks_excluded_to_prevent_concurrent_leak": [
+    "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp (not yet on origin/main; local host carries preload entries for LegendaryIronSights, QBZ191Heat V2 DS-guarded VFX/audio, AKMFireLance AAA VFX 19 assets & MW19 FireLance hit/miss clips)",
+    "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp (not yet on origin/main; local host carries 3 lines copying AcceptedGenericLaunch->{bQBZ191Overlimit,AKMFireLanceTier,bAKMFireLanceCrit} into Shot and including ue_akm in BodyLaunch)",
+    "Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp (OutgoingClip crossfade system not yet on origin/main; local host carries bFireLanceSyncCut/bFireLanceLateHit zero-pop cut guard between A_AKM_MW19_firelance_miss and A_AKM_MW19_firelance_hit)",
+    "Source/FPSGAME/FPSGAMECharacter{ActionPose,Camera,Firing,Initialization,Input,Viewmodel,WeaponState}.cpp (local host splits of origin/main FPSGAMECharacter.cpp; all equivalent hunks merged directly into origin/main Source/FPSGAME/FPSGAMECharacter.cpp)"
+  ],
+  "local_binary_dependencies_not_committed": [
+    "/Game/Weapons/LegendaryIronSights_20261225/ (14 CNC 4-LOD Non-Nanite iron sights + 32 2K PBR textures + 8 MI_LegIron_*)",
+    "UGR-2 dual-preservation merged bodies: SK_AKM_BlackFalcon_FactoryIrons, SK_M16_DawnVerdict_Manny, SM_AKM_RedRidge_{Exterior,OpticClear}",
+    "/Game/Weapons/QBZ191/Obsidian20261216/Heat/ (upgraded M_SpiralHeat/M_MoltenCrown + SM/M_QBZ191_{ThermalVortex,SlagBurst})",
+    "/Game/Weapons/AKMIronSturgeon/KineticV2/ (19 AAA VFX assets: 1K BC7 T_AKM_FireLance_MachMask, 4 Non-Nanite SMs, 9 SM6/TSR materials, 5 UNiagaraSystems)",
+    "/Game/Weapons/AKM_MW19_R1/AKM/Animations/A_AKM_MW19_firelance_{hit,miss} (101-bone 60Hz MW19 bayonet thrust animations)",
+    "Content/ColdSteelData/Skills/{qbz191_thermal_vent,akm_firelance_charge}.png (128x128 G-slot icons)",
+    "Work/AKMFireLanceKineticV2_20261225/{akm_skel_probe.json,firelance_hit.npz,firelance_miss.npz,firelance_camera_curves.json,import_bayonet_receipt.json} (223 KB local rebuild inputs)",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/{LegendaryIronSightAudit_20261225,QBZ191OverheatV2_20261225,AKMFireLanceKineticV2_20261225}/ (master .blend, 4-LOD FBXs, 2K PBR maps, AAAVFX sources, pre-replace SHA-256 backups, audit receipt & retired.json)"
+  ],
+  "note": "All 5 workstreams passed headless UE 5.8 D3D12 visual QA, -NullRHI asset/Nanite/LOD audit, NiagaraSimCache verification, and validate_modification_copy_standard.py (violations=0). All source edits compiled into UnrealEditor-FPSGAME.dll (2026-12-26 10:42:40, OUR_STALE_COUNT=0). runtime_tested=false."
+}

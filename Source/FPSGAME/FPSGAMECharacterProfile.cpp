@@ -16,6 +16,8 @@
 #include "Weapons/StarMarrowComponent.h"
 #include "Weapons/M24Attachments.h"
 #include "Weapons/AKMRedRidge.h"
+#include "Weapons/AKMFireLanceRotorComponent.h"
+#include "Weapons/AKMFireLanceKineticComponent.h"
 #include "Weapons/AKMBodyExterior.h"
 #include "Weapons/A762EMRail.h"
 #include "Weapons/A762Amethyst.h"
@@ -140,6 +142,8 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
     if(bASH)
     {
         ASH12Eclipse::Apply(AKMViewmodel,Parts);
+        if (bASHMountsChanged)
+            InitializeFoldingSights();
         if (UsesOdenMotion() && (bASHMountsChanged || Changed(TEXT("magazine"))))
         {
             BindOdenMotion(Parts.FindRef(TEXT("magazine")));
@@ -155,7 +159,10 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
         if(ActiveInventoryWeaponDefinition==M4FrostArcane::Weapon)
             M4FrostArcane::Apply(AKMViewmodel,Parts.FindRef(M4FrostArcane::Slot));
         if(ActiveInventoryWeaponDefinition==M16DawnVerdict::Weapon)
+        {
             M16DawnVerdict::Apply(AKMViewmodel,Parts.FindRef(M16DawnVerdict::Slot));
+            InitializeFoldingSights();
+        }
         if(bHK)HK416SilentHunter::Apply(AKMViewmodel,Parts.FindRef(HK416SilentHunter::Slot));
         if(!bASH)ASH12DirectFit::SetRail(AKMViewmodel,0);
         AKMBodyExterior::Apply(AKMViewmodel,Parts.FindRef(AKMRedRidge::Slot));
@@ -169,6 +176,7 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
         }
         if(ActiveInventoryWeaponDefinition==AKMRedRidge::Weapon)
         {
+            InitializeFoldingSights();
             if(auto* GS=FindComponentByClass<UAKMGunShieldComponent>())GS->NotifyWorldWeaponChanged();
         }
         OpticVariant.Reset();
@@ -211,7 +219,7 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
         }
     }
     if(bBodyChanged&&WeaponFX)WeaponFX->PrewarmShotFX();
-    if(bBodyChanged||Changed(TEXT("underbarrel"))||Changed(TEXT("tactical"))||Changed(TEXT("tactical_secondary")))
+    if(bBodyChanged||Changed(TEXT("optic"))||Changed(TEXT("underbarrel"))||Changed(TEXT("tactical"))||Changed(TEXT("tactical_secondary")))
         if(auto* BodyComp=FindComponentByClass<UFPSPlayerBodyComponent>())BodyComp->RefreshEquipment();
     const bool bM16=UsesM16Motion() && bInventoryWeaponReady;
     const bool bM16MountsChanged=bBodyChanged && ActiveInventoryWeaponDefinition==M16DawnVerdict::Weapon;
@@ -374,6 +382,7 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
     bool bEclipseBody=false;
     bool bSpiralBody=false;
     bool bArgentBody=false;
+    bool bFireLanceBody=false;
     const bool HadStabilityGrip = bStabilityGripInstalled;
     bStabilityGripInstalled = false;
     if(auto* Gunsmith=GetGameInstance()->GetSubsystem<UGunsmithSystem>())
@@ -382,6 +391,7 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
         bEclipseBody=I && ASH12Eclipse::IsSelected(I->Definition,Parts);
         bSpiralBody=I&&bInventoryWeaponReady&&UQBZ191HeatComponent::Selected(I->Definition,Parts);
         bArgentBody=I&&bInventoryWeaponReady&&UQBZ191VentComponent::Selected(I->Definition,Parts);
+        bFireLanceBody=I&&bInventoryWeaponReady&&UAKMFireLanceKineticComponent::Selected(I->Definition,Parts);
         bStabilityGripInstalled = I && LMGStabilityGrip::Supports(I->Definition)
             && Parts.FindRef(TEXT("underbarrel")) == LMGStabilityGrip::Id;
         // Ballistics use the committed equipment, never the local workbench's
@@ -435,6 +445,10 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
         SpiralHeat->Equip(bSpiralBody?I->InstanceId:FString());
     if(auto* Vent=FindComponentByClass<UQBZ191VentComponent>())
         Vent->Equip(bArgentBody?I->InstanceId:FString());
+    if(auto* FLRotor=FindComponentByClass<UAKMFireLanceRotorComponent>())
+        FLRotor->Configure(Profile,ChangedWeapon);
+    if(auto* FLKinetic=FindComponentByClass<UAKMFireLanceKineticComponent>())
+        FLKinetic->Equip(bFireLanceBody?I->InstanceId:FString());
     // Rebuild from weapon/attachment values on each publication; never compound
     // the passive bonus into the previous duration. Active action clocks stay fixed.
     ReloadDuration=ColdSteelWeaponStats::Reload(I,Profile,ReloadDuration);

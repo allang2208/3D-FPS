@@ -1,4 +1,7 @@
 #include "Weapons/QBZ191HeatComponent.h"
+#include "Weapons/AKMFireLanceRotorComponent.h"
+#include "Weapons/AKMFireLanceKineticComponent.h"
+#include "Weapons/LegendaryIronSightAssets.h"
 #include "Monsters/ShadowPlate.h"
 #include "Monsters/DrownedNunShield.h"
 #include "Weapons/QBZ191VentComponent.h"
@@ -306,6 +309,8 @@ AFPSGAMECharacter::AFPSGAMECharacter(const FObjectInitializer& ObjectInitializer
     CreateDefaultSubobject<UQBZ191HeatComponent>(TEXT("SpiralHeat"));
     CreateDefaultSubobject<UQBZ191VentComponent>(TEXT("ArgentVents"));
     CreateDefaultSubobject<UAKMGunShieldComponent>(TEXT("AKMGunShield"));
+    CreateDefaultSubobject<UAKMFireLanceRotorComponent>(TEXT("AKMFireLanceRotor"));
+    CreateDefaultSubobject<UAKMFireLanceKineticComponent>(TEXT("AKMFireLanceKinetic"));
     RuneOrbBlades=CreateDefaultSubobject<URuneOrbBladesComponent>(TEXT("RuneOrbBlades"));
     Bow=CreateDefaultSubobject<UBowWeaponComponent>(TEXT("Bow"));
     Staff=CreateDefaultSubobject<UStaffWeaponComponent>(TEXT("Staff"));
@@ -538,6 +543,7 @@ void AFPSGAMECharacter::InitializeWeaponVisuals(bool bPresentationOnly)
     MW19JumpAnimation=nullptr; MW19FreefallLoopAnimation=nullptr; MW19JumpLandAnimation=nullptr;
     MW19SemiOnAnimation=nullptr; MW19SemiOffAnimation=nullptr;
     MW19MeleeMissAnimation=nullptr; MW19MeleeHitAnimation=nullptr;
+    MW19FireLanceMissAnimation=nullptr; MW19FireLanceHitAnimation=nullptr;
     MW19GripRefAngled=nullptr; MW19GripRefVertical=nullptr; MW19GripRefCanted=nullptr; MW19GripRefPrism=nullptr;
     MW19FireLastVariants.Reset();
     MW19FireFirstSound=nullptr; MW19FireLastMechSound=nullptr; MW19FireDisconnectorSound=nullptr;
@@ -873,6 +879,11 @@ void AFPSGAMECharacter::InitializeWeaponVisuals(bool bPresentationOnly)
         MW19SemiOffAnimation = LoadMW19(TEXT("semi_off"));
         MW19MeleeMissAnimation = LoadMW19(TEXT("melee_miss_01"));
         MW19MeleeHitAnimation = LoadMW19(TEXT("melee_hit_01"));
+        if (bMW19AKM && ActiveInventoryWeaponDefinition == TEXT("ue_akm"))
+        {
+            MW19FireLanceMissAnimation = LoadObject<UAnimSequence>(nullptr, *AKMMW19Assets::FireLanceMissPath());
+            MW19FireLanceHitAnimation = LoadObject<UAnimSequence>(nullptr, *AKMMW19Assets::FireLanceHitPath());
+        }
         QuickCombatAnimation = MW19MeleeMissAnimation;
         MW19GripRefAngled = LoadMW19Grip(TEXT("angled"));
         MW19GripRefVertical = LoadMW19Grip(TEXT("vertical"));
@@ -2010,6 +2021,8 @@ void AFPSGAMECharacter::RuneBladesPressed()
     if(Staff&&Staff->IsEquipped()){Staff->ToggleIllumination();return;}
     if(RuneSword && RuneSword->IsInspecting())RuneSword->CancelAction();
     if(RuneSword && RuneSword->IsBusy())return;
+    if(auto* SpiralHeat=FindComponentByClass<UQBZ191HeatComponent>();SpiralHeat&&SpiralHeat->IsWeaponActiveForG()){SpiralHeat->Trigger();return;}
+    if(auto* FireLance=FindComponentByClass<UAKMFireLanceKineticComponent>();FireLance&&FireLance->IsWeaponActiveForG()){FireLance->Trigger();return;}
     if(auto* Core=FindComponentByClass<UStarMarrowComponent>();Core&&Core->IsEquipped()){Core->Trigger();return;}
     if(RuneOrbBlades)RuneOrbBlades->Trigger();
 }
@@ -2070,7 +2083,12 @@ EM4SprintGrip AFPSGAMECharacter::ResolveRifleGripProfile() const
 
 UAnimSequence* AFPSGAMECharacter::RifleQuickCombatClip(EM4SprintGrip Grip)
 {
-    if(UsesMW19RifleMotion())return MW19MeleeMissAnimation.Get();
+    if(UsesMW19RifleMotion())
+    {
+        if (UsesMW19AKMMotion() && AKMRedRidge::InstalledOn(AKMViewmodel) && MW19FireLanceMissAnimation)
+            return MW19FireLanceMissAnimation.Get();
+        return MW19MeleeMissAnimation.Get();
+    }
     if(IsTubeShotgunWeapon())return QuickCombatAnimation;
     if(const auto* Profile=WeaponGripProfileFor(Grip))
         if(const auto* Layer=Profile->FindAction(TEXT("quick_melee")))return Layer->Playback();
@@ -2177,7 +2195,7 @@ bool AFPSGAMECharacter::TriggerRifleStockMelee()
         bMW19MeleeHitSwitched=false;
         PlayWeaponAnimation(Clip,false,PlayRate);
         if(UsesMW19RifleMotion())
-            SetMW19Cues(TEXT("melee_miss_01"),PlayRate);
+            SetMW19Cues((UsesMW19AKMMotion() && AKMRedRidge::InstalledOn(AKMViewmodel) && MW19FireLanceMissAnimation) ? TEXT("firelance_miss") : TEXT("melee_miss_01"),PlayRate);
         if((bUseASH12||IsM870Weapon()||SVCHWeaponAssets::Matches(AKMViewmodel))&&GunplayAnimation)
         {
             // The contact sampler can run on the first update after a hitch.
@@ -2206,12 +2224,23 @@ bool AFPSGAMECharacter::TriggerRifleStockMelee()
 void AFPSGAMECharacter::NotifyMW19MeleeContact(bool bHit)
 {
     if (!UsesMW19RifleMotion() || WeaponState != EAKMWeaponState::QuickCombat) return;
-    if (bHit && !bMW19MeleeHitSwitched && MW19MeleeHitAnimation)
+    UAnimSequence* ResolvedHitAnim = MW19MeleeHitAnimation.Get();
+    if (UsesMW19AKMMotion() && AKMRedRidge::InstalledOn(AKMViewmodel) && MW19FireLanceHitAnimation)
+        ResolvedHitAnim = MW19FireLanceHitAnimation.Get();
+    if (bHit && !bMW19MeleeHitSwitched && ResolvedHitAnim)
     {
         bMW19MeleeHitSwitched = true;
-        ActiveActionAnimation = MW19MeleeHitAnimation;
-        ActionDuration = FMath::Max(WeaponStateElapsed + 0.05f, MW19MeleeHitAnimation->GetPlayLength() / FMath::Max(0.01f, ActionPlayRate));
+        ActiveActionAnimation = ResolvedHitAnim;
+        ActionDuration = FMath::Max(WeaponStateElapsed + 0.05f, ResolvedHitAnim->GetPlayLength() / FMath::Max(0.01f, ActionPlayRate));
         WeaponStateDuration = ActionDuration;
+        if (UsesMW19AKMMotion() && AKMRedRidge::InstalledOn(AKMViewmodel))
+        {
+            if (auto* FLKinetic = FindComponentByClass<UAKMFireLanceKineticComponent>(); FLKinetic && FirstPersonCamera)
+            {
+                const FVector Fwd = FirstPersonCamera->GetForwardVector();
+                FLKinetic->SpawnBayonetContactSparkBurst(FirstPersonCamera->GetComponentLocation() + Fwd * 105.f - FVector(0.f, 0.f, 8.f), -Fwd);
+            }
+        }
         const FString HitPath = UsesMW19AKMMotion()
             ? AKMMW19Assets::SoundPath(TEXT("MW_Melee_Flesh_Medium"))
             : M4A1MW19Assets::SoundPath(TEXT("MW_Melee_Flesh_Medium"));
@@ -2782,6 +2811,9 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
         && !IsTraversing() && !IsCastBlockingLeftHandAction())
     {
         int32 MW19Role = 0;
+        bool bFireLanceThrustCam = false;
+        float FireLanceCamTime = 0.f;
+        const auto* FLThrustCam = FindComponentByClass<UAKMFireLanceKineticComponent>();
         if (WeaponState == EAKMWeaponState::Equipping)
             MW19Role = (ActiveActionAnimation == MW19DrawFirstAnimation) ? 1 : (ActiveActionAnimation == MW19HolsterAnimation ? 3 : 2);
         else if (WeaponState == EAKMWeaponState::Inspecting)
@@ -2789,10 +2821,14 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
         else if (IsReloading())
             MW19Role = bDrumInstalled ? (bPendingEmptyReload ? 7 : 6) : (bPendingEmptyReload ? 5 : 4);
         else if (WeaponState == EAKMWeaponState::QuickCombat)
-            MW19Role = bMW19MeleeHitSwitched ? 12 : 11;
+            MW19Role = (UsesMW19AKMMotion() && AKMRedRidge::InstalledOn(AKMViewmodel)) ? (bMW19MeleeHitSwitched ? 14 : 13) : (bMW19MeleeHitSwitched ? 12 : 11);
         else if (bMW19ActiveSemiClip)
             MW19Role = (ActiveActionAnimation == MW19SemiOnAnimation) ? 9 : (ActiveActionAnimation == MW19SemiOffAnimation ? 10 : 0);
+        else if (!ActiveActionAnimation && UsesMW19AKMMotion() && AKMRedRidge::InstalledOn(AKMViewmodel)
+            && FLThrustCam && FLThrustCam->GetLanceThrustCameraState(MW19Role, FireLanceCamTime))
+            bFireLanceThrustCam = true;
         const float At = IsReloading() ? ReloadSourceTime(WeaponStateElapsed)
+            : bFireLanceThrustCam ? FireLanceCamTime
             : bMW19ActiveSemiClip ? MW19SemiClipElapsed
             : (ActionStartPosition + WeaponStateElapsed * ActionPlayRate);
         const float Gain = IsReloading() && ActionCamera ? ActionCamera->ReloadStrength : 1.f;
@@ -2822,8 +2858,10 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
 
     const float AimVerticalFOV = Bow && Bow->IsEquipped()
         ? Bow->AimVerticalFOV(BaseVerticalFieldOfView) : EffectiveADSVerticalFOV();
+    const auto* FireLanceFOVComp=FindComponentByClass<UAKMFireLanceKineticComponent>();
+    const float FireLanceFOV=FireLanceFOVComp?FireLanceFOVComp->ChargeFOVDelta():0.f;
     float TargetHorizontalFOV = VerticalToHorizontalFOV(FMath::Lerp(BaseVerticalFieldOfView, AimVerticalFOV, CameraADSFactor) + FOVPunch
-        + (KukriFOV+RoseBeat.FOV+DrumCamFOV)*CameraMotionScale*CameraShakeScale.GetValueOnGameThread());
+        + (KukriFOV+RoseBeat.FOV+DrumCamFOV+FireLanceFOV)*CameraMotionScale*CameraShakeScale.GetValueOnGameThread());
     TargetHorizontalFOV = FMath::Lerp(TargetHorizontalFOV, SprintFieldOfView, SprintCameraFactor * (1.0f - CameraADSFactor));
     FirstPersonCamera->SetFieldOfView(TargetHorizontalFOV);
     if (ActionCamera)
@@ -3244,6 +3282,9 @@ void AFPSGAMECharacter::ServiceHeldFire()
     }
     NextAllowedShotTime = FMath::Max(NextAllowedShotTime, SprintFireUnlockTime);
     if (Now < SprintFireUnlockTime) return;
+    if (bUseQBZ191)
+        if (const auto* LockHeat = FindComponentByClass<UQBZ191HeatComponent>(); LockHeat && LockHeat->IsFiringBlocked(ActiveInventoryWeapon))
+            return;
 
     // At 500 RPM, the world's default 0.4 s maximum delta has at most four due
     // shots. Process every eligible event, keeping the fractional cadence phase.
@@ -3309,7 +3350,11 @@ void AFPSGAMECharacter::FireShot()
     auto* Hydraulic=IsHK416Weapon()&&bHK416HeavyHydraulicInstalled?FindComponentByClass<UHK416HeavyHydraulicComponent>():nullptr;
     const bool HeavyShot=Hydraulic&&Hydraulic->IsHeavyPierceActive();
     auto* Heat=bUseQBZ191?FindComponentByClass<UQBZ191HeatComponent>():nullptr;
-    const uint8 SpiralPoints=Heat?Heat->Commit(ActiveInventoryWeapon,uint32(ShotsFired)+1u):0;
+    bool bSpiralOverlimit=false;
+    const uint8 SpiralPoints=Heat?Heat->Commit(ActiveInventoryWeapon,uint32(ShotsFired)+1u,&bSpiralOverlimit):0;
+    auto* FireLanceComp=AKMRedRidge::InstalledOn(AKMViewmodel)?FindComponentByClass<UAKMFireLanceKineticComponent>():nullptr;
+    bool bFireLanceCrit=false;
+    const uint8 FireLanceTier=FireLanceComp?FireLanceComp->CommitShot(ActiveInventoryWeapon,&bFireLanceCrit):0;
     MagazineAmmo -= ConvergenceRounds;
     LastShotConvergenceRounds = ConvergenceRounds; // 命中上报复核包络用（见 AColdSteelPlayerState::ForwardHit）
     if(ConvergenceParams.Enabled&&ConvergenceDiag.GetValueOnGameThread()!=0)
@@ -3352,12 +3397,13 @@ void AFPSGAMECharacter::FireShot()
     const FVector TraceStart = FirstPersonCamera->GetComponentLocation();
     FVector TraceDirection = ComputeShotDirection();
     const FTransform ShotMuzzle=GetEffectiveMuzzleTransform();
-    const EWeaponTracerStyle BeamStyle=HeavyShot?EWeaponTracerStyle::EMRail:WeaponTracerStyle::FromMesh(FName(*ActiveInventoryWeaponDefinition),AKMViewmodel);
-    const bool bRedRidgeShot=BeamStyle==EWeaponTracerStyle::RedRidge;
+    const bool bSpiralMoltenShot = bUseQBZ191 && SpiralPoints >= uint8(UQBZ191HeatComponent::Hot);
+    const EWeaponTracerStyle BeamStyle=HeavyShot?EWeaponTracerStyle::EMRail:(bSpiralMoltenShot?EWeaponTracerStyle::RedRidge:WeaponTracerStyle::FromMesh(FName(*ActiveInventoryWeaponDefinition),AKMViewmodel));
+    const bool bRedRidgeShot=!bSpiralMoltenShot && BeamStyle==EWeaponTracerStyle::RedRidge;
     const bool bBeamShot=WeaponTracerStyle::IsBeam(BeamStyle);
     if (BeamStyle==EWeaponTracerStyle::Amethyst)
         if (auto* Am = FindComponentByClass<UA762AmethystComponent>()) Am->NotifyShot();
-    const FTransform ShotVisualMuzzle=(bRedRidgeShot||HeavyShot)?GetEffectiveMuzzleTransform(true):ShotMuzzle;
+    const FTransform ShotVisualMuzzle=(bRedRidgeShot||bSpiralMoltenShot||HeavyShot)?GetEffectiveMuzzleTransform(true):ShotMuzzle;
     const FVector Muzzle=ShotMuzzle.GetLocation()+ShotMuzzle.GetRotation().GetAxisX()*2.f; // 2 cm clearance beyond the visible exit, before animation.
     FRandomStream Super90Random;
     const bool PreciseSuper90Aim=bIsAiming||WeaponADSFactor>.98f;
@@ -3452,13 +3498,16 @@ void AFPSGAMECharacter::FireShot()
     auto Training=ColdSteelSkills::Snapshot(this,ShotItem,true);
     Training.bHK416HeavyPierce=HeavyShot;
     Training.QBZ191Heat=SpiralPoints;
+    Training.bQBZ191Overlimit=bSpiralOverlimit;
+    Training.AKMFireLanceTier=FireLanceTier;
+    Training.bAKMFireLanceCrit=bFireLanceCrit;
     const float ShotDamage=(bHK416SilentHunterInstalled && ShotItem && Training.DamagePanel.Total()>0. ?
         float(Training.DamagePanel.Total())*ShotProfile->AmmoDamageMultiplier(*ShotItem) : DamagePerShot)*ConvergenceScale/PelletCount;
     Training.CriticalRoll=ShotCriticalRoll;
     if(HasAuthority() && Solar && Solar->Selected())Solar->Launch(uint32(ShotsFired),Training,DamagePerShot);
     Training.FireSequence=uint32(ShotsFired);
     Training.FiredRounds=ConvergenceRounds;
-    const int32 ExtraPierce=HeavyShot?HK416HeavyHydraulic::HeavyPiercePenetrationTargets:UQBZ191HeatComponent::ExtraTargets(SpiralPoints);
+    const int32 ExtraPierce=HeavyShot?HK416HeavyHydraulic::HeavyPiercePenetrationTargets:(UQBZ191HeatComponent::ExtraTargets(SpiralPoints)+UAKMFireLanceKineticComponent::ExtraTargets(FireLanceTier));
     const auto Effects=ColdSteelCombat::Snapshot(this);
     if(Training.bRoseLine)Training.RoseLinePoisonStacks=Effects.Poison;
     TArray<FVector_NetQuantizeNormal> ShotDirections;
@@ -3539,7 +3588,7 @@ void AFPSGAMECharacter::FireShot()
                 ColdSteelCombat::OnHit(NextHit,this,Effects.Poison);WeaponFX->OnImpact(NextHit);
             }
         }
-        if (ColdSteelSkills::IsCriticalHit(Hit))
+        if (ColdSteelSkills::IsCriticalHit(Hit) || ((Training.bQBZ191Overlimit || Training.AKMFireLanceTier >= 3) && DamageResult.bCritical))
             PlaySound2D(CriticalHitSound, AKMSource::ActionVolume);
     }
     if(bHit && !Hit.GetActor() && Solar && !PredictSuper90)
@@ -3719,6 +3768,8 @@ float AFPSGAMECharacter::GetHipSpread() const
     // bloom, averaged across both guns. Ballistics stay where they were - the dual
     // component still owns the shot direction and pattern.
     if(HasOffhandPistol())return DualPistols->SharedConeSpread();
+    if(const auto* FL=FindComponentByClass<UAKMFireLanceKineticComponent>(); FL && FL->IsWeaponActiveForG() && FL->LiveKineticTier()>=4)
+        return 0.f;
     return 2.f*(0.0175f+CurrentSpread+MoveSpread+AirSpread)*HipSpreadMultiplier
         *(BipodDeployment?BipodDeployment->SpreadMultiplier():1.f);
 }
@@ -3775,6 +3826,14 @@ FVector AFPSGAMECharacter::ComputeWeaponAimDirection() const
     // The shared skeleton's WPN_FrontSight still belongs to the donor weapon.
     if (bPreciseAim && SVCHWeaponAssets::Matches(AKMViewmodel))
         return (AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformPosition(SVCHWeaponAssets::FrontSight) - FirstPersonCamera->GetComponentLocation()).GetSafeNormal();
+    if (bPreciseAim && A762WeaponAssets::Matches(AKMViewmodel))
+        return (AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformPosition(A762WeaponAssets::IronFrontSight) - FirstPersonCamera->GetComponentLocation()).GetSafeNormal();
+    if (bPreciseAim)
+    {
+        FVector LegRear, LegFront;
+        if (LegendaryIronSights::ResolveADSPoints(AKMViewmodel, LegRear, LegFront))
+            return (AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformPosition(LegFront) - FirstPersonCamera->GetComponentLocation()).GetSafeNormal();
+    }
     if (bPreciseAim && AKMViewmodel->DoesSocketExist(TEXT("WPN_FrontSight")))
         return (AKMViewmodel->GetSocketLocation(TEXT("WPN_FrontSight")) - FirstPersonCamera->GetComponentLocation()).GetSafeNormal();
     return Forward;
@@ -3805,8 +3864,16 @@ FVector AFPSGAMECharacter::ComputeLaserAimDirection() const
         ADSSight = (VisibleAKMFront(AKMViewmodel) - Eye).GetSafeNormal();
     else if (SVCHWeaponAssets::Matches(AKMViewmodel))
         ADSSight = (AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformPosition(SVCHWeaponAssets::FrontSight) - Eye).GetSafeNormal();
-    else if (AKMViewmodel->DoesSocketExist(TEXT("WPN_FrontSight")))
-        ADSSight = (AKMViewmodel->GetSocketLocation(TEXT("WPN_FrontSight")) - Eye).GetSafeNormal();
+    else if (A762WeaponAssets::Matches(AKMViewmodel))
+        ADSSight = (AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformPosition(A762WeaponAssets::IronFrontSight) - Eye).GetSafeNormal();
+    else
+    {
+        FVector LegRear, LegFront;
+        if (LegendaryIronSights::ResolveADSPoints(AKMViewmodel, LegRear, LegFront))
+            ADSSight = (AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformPosition(LegFront) - Eye).GetSafeNormal();
+        else if (AKMViewmodel->DoesSocketExist(TEXT("WPN_FrontSight")))
+            ADSSight = (AKMViewmodel->GetSocketLocation(TEXT("WPN_FrontSight")) - Eye).GetSafeNormal();
+    }
     return FMath::Lerp(Forward, ADSSight, SightWeight).GetSafeNormal();
 }
 
@@ -4734,6 +4801,11 @@ float AFPSGAMECharacter::LookSensitivityScale() const
 
 void AFPSGAMECharacter::StartSprintToFireLock(double StartTime)
 {
+    if (UAKMFireLanceKineticComponent::AllowsSprintSlideFire(this))
+    {
+        SprintToFireLeft = 0.f;
+        return;
+    }
     SprintFireUnlockTime = FMath::Max(SprintFireUnlockTime, StartTime + FMath::Max(0.0f, SprintToFireDuration));
     NextAllowedShotTime = FMath::Max(NextAllowedShotTime, SprintFireUnlockTime);
     SprintToFireLeft = static_cast<float>(FMath::Max(0.0, SprintFireUnlockTime - GetWorld()->GetTimeSeconds()));
@@ -4777,6 +4849,7 @@ void AFPSGAMECharacter::UpdateADSPose()
     FVector Front = PositionAtRestAim(FrontIndex);
     FVector SightUp = FVector::UpVector;
     bool bRaisedAKMIrons=false;
+    bool bCustomIronOverride=false;
     if (AKMSoviet::Matches(AKMViewmodel))
     {
         FTransform Root = FTransform::Identity;
@@ -4848,6 +4921,33 @@ void AFPSGAMECharacter::UpdateADSPose()
         }
 
     }
+    if (!bHolographicOptic)
+    {
+        FVector LegRear = FVector::ZeroVector, LegFront = FVector::ZeroVector;
+        if (A762WeaponAssets::Matches(AKMViewmodel))
+        {
+            LegRear = A762WeaponAssets::IronRearSight;
+            LegFront = A762WeaponAssets::IronFrontSight;
+            bCustomIronOverride = true;
+        }
+        else if (!AKMSoviet::Matches(AKMViewmodel) && LegendaryIronSights::ResolveADSPoints(AKMViewmodel, LegRear, LegFront))
+        {
+            bCustomIronOverride = true;
+        }
+        if (bCustomIronOverride)
+        {
+            FTransform Root = FTransform::Identity;
+            for (int32 Index = Ref.FindBoneIndex(TEXT("WPN_root")); Index != INDEX_NONE; Index = Ref.GetParentIndex(Index))
+            {
+                FTransform Local;
+                AimAnimation->GetBoneTransform(Local, FSkeletonPoseBoneIndex(Index), FAnimExtractContext(0.0, false), false);
+                Root = Root * Local;
+            }
+            Rear = Root.TransformPosition(LegRear) * ViewmodelScale;
+            Front = Root.TransformPosition(LegFront) * ViewmodelScale;
+            SightUp = Root.GetRotation().RotateVector(FVector::UpVector);
+        }
+    }
     const FVector Axis = (Front - Rear).GetSafeNormal();
     if (Axis.IsNearlyZero() || Rear.ContainsNaN() || Front.ContainsNaN()) return;
     const FQuat Base = GetViewmodelBaseRotation().Quaternion();
@@ -4868,7 +4968,7 @@ void AFPSGAMECharacter::UpdateADSPose()
     // QBZ191's aim carries about 4.88 degrees of left roll. Its iron sights need
     // the gun-root up axis, just as hip framing does, while retaining their own
     // sight line and eye distance. The location below uses this corrected frame.
-    if(UsesMW19RifleMotion() || bRaisedAKMIrons || bHolographicOptic || IsTubeShotgunWeapon() || IsPistolWeapon() || IsHK416Weapon() || bUseQBZ191 || SVDWeaponAssets::Matches(AKMViewmodel) || SVCHWeaponAssets::Matches(AKMViewmodel))CalibratedADSRotation=FRotationMatrix::MakeFromXZ(Axis,SightUp).ToQuat().Inverse();
+    if(UsesMW19RifleMotion() || bRaisedAKMIrons || bCustomIronOverride || bHolographicOptic || IsTubeShotgunWeapon() || IsPistolWeapon() || IsHK416Weapon() || bUseQBZ191 || SVDWeaponAssets::Matches(AKMViewmodel) || SVCHWeaponAssets::Matches(AKMViewmodel))CalibratedADSRotation=FRotationMatrix::MakeFromXZ(Axis,SightUp).ToQuat().Inverse();
     // Keep the revolver at arm's length; its ocular is not a rifle eye box.
     const float EyeDistance = HasHandgunScope() ? 42.f : bHolographicOptic && !IsPistolWeapon() ? (OpticVariant==TEXT("lpvo_1_6x")?28.f:(GetOpticMagnification()>1.f?20.f:26.f)) : ADSRearEyeDistance;
     CalibratedADSLocation = FVector(EyeDistance, 0.0f, 0.0f) - CalibratedADSRotation.RotateVector(Rear);
@@ -5090,6 +5190,24 @@ void AFPSGAMECharacter::UpdateActionPose(float DeltaSeconds)
     if(Sprint && (!IsTubeShotgunWeapon() || bTacticalSprintActive))Sprint->Apply(*GunplayAnimation);
     if (UsesMW19RifleMotion() && !bGunsmithInspection && bInventoryWeaponReady)
         UpdateMW19LocomotionAndTransitions(DeltaSeconds);
+    if (const auto* FLKinetic = FindComponentByClass<UAKMFireLanceKineticComponent>(); FLKinetic && FLKinetic->IsLanceThrustPresenting())
+    {
+        GunplayAnimation->SprintAlpha = 0.f;
+        GunplayAnimation->SprintLoopAlpha = 0.f;
+    }
+    if (ActiveActionAnimation)
+    {
+        if (auto* FLKinetic = FindComponentByClass<UAKMFireLanceKineticComponent>(); FLKinetic && FLKinetic->IsLanceThrustPresenting())
+        {
+            const bool bOldFireTail = !IsWeaponBusy()
+                && (ActiveActionAnimation == FireAnimation || ActiveActionAnimation == AimFireAnimation || ActiveActionAnimation == MW19FireLastAnimation)
+                && LastShotWorldTime < FLKinetic->LanceThrustStartedAtWorldTime() - 0.005;
+            if (bOldFireTail)
+                ActiveActionAnimation = nullptr;
+            else
+                FLKinetic->CancelThrustPresentation();
+        }
+    }
     if (ActiveActionAnimation)
     {
         // A reload can start during input, before this frame's Tick. Adding
@@ -5168,12 +5286,34 @@ void AFPSGAMECharacter::UpdateActionPose(float DeltaSeconds)
             GunplayAnimation->ActionAlpha = 0.0f;
         }
     }
-    else GunplayAnimation->ActionAlpha = 0.0f;
+    else
+    {
+        GunplayAnimation->ActionClip = nullptr;
+        GunplayAnimation->ActionAlpha = 0.0f;
+        if (!bGunsmithInspection && bInventoryWeaponReady && !HasOffhandPistol() && !IsTraversing() && !IsCastBlockingLeftHandAction()
+            && AKMRedRidge::InstalledOn(AKMViewmodel))
+        {
+            if (const auto* FLKinetic = FindComponentByClass<UAKMFireLanceKineticComponent>(); FLKinetic && FLKinetic->IsLanceThrustPresenting())
+            {
+                UAnimSequence* LanceClip = nullptr;
+                float LanceTime = 0.f;
+                float LanceAlpha = 0.f;
+                bool bLanceHit = false;
+                if (FLKinetic->EvaluateLanceThrustPose(WeaponADSFactor, LanceClip, LanceTime, LanceAlpha, bLanceHit) && LanceClip)
+                {
+                    GunplayAnimation->ActionClip = LanceClip;
+                    GunplayAnimation->ActionTime = LanceTime;
+                    GunplayAnimation->ActionAlpha = LanceAlpha;
+                }
+            }
+        }
+    }
     if (bPistolWorkbench) GunplayAnimation->ActionAlpha = 0.0f;
     // GripLayer56 channels: each routed base channel is layered with its reference pair before
     // blending, so per-grip clips still in use (quick melee, mode-1 reloads) blend correctly.
     {
-        UAnimSequence* ActionBase = GunplayAnimation->ActionAlpha > 0.f ? ActiveActionAnimation.Get() : nullptr;
+        UAnimSequence* ActionBase = GunplayAnimation->ActionAlpha > 0.f
+            ? (ActiveActionAnimation ? ActiveActionAnimation.Get() : GunplayAnimation->ActionClip.Get()) : nullptr;
         UAnimSequence* AimRefBase = UsesMW19RifleMotion() ? IdleAnimation.Get() : AimAnimation.Get();
         GunplayAnimation->GripIdleBase = IdleAnimation;
         GunplayAnimation->GripIdleFamily = GripMode ? GripFamilyClip(IdleAnimation) : nullptr;

@@ -540,6 +540,7 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
             {
                 const USkeletalMesh* PrevMesh=Mesh->GetSkeletalMeshAsset();
                 AKMBodyExterior::Apply(Mesh,Parts.FindRef(AKMRedRidge::Slot));
+                Rig->InitializeFoldingSights();
                 if(Mesh->GetSkeletalMeshAsset()!=PrevMesh)
                 {
                     Rig->OpticVariant.Reset();Rig->MuzzleVariant.Reset();
@@ -599,6 +600,7 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
                 if(Prev!=Mesh->GetSkeletalMeshAsset())
                 {
                     Rig->OpticVariant.Reset();Rig->MuzzleVariant.Reset();
+                    Rig->InitializeFoldingSights();
                     Mesh->PlayAnimation(Rig->IdleAnimation,false);
                     Mesh->SetPosition(0.f,false);
                 }
@@ -613,6 +615,7 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
                 if(Mesh->GetSkeletalMeshAsset()!=PrevMesh)
                 {
                     Rig->OpticVariant.Reset();Rig->MuzzleVariant.Reset();
+                    Rig->InitializeFoldingSights();
                     if(!Rig->SampleRSH12Presentation(Rig->IdleAnimation)){Mesh->PlayAnimation(Rig->IdleAnimation,false);Mesh->SetPosition(0.f,false);}
                     Mesh->TickAnimation(0.f,false);Mesh->RefreshBoneTransforms();Mesh->UpdateComponentToWorld();
                 }

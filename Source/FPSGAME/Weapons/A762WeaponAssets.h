@@ -22,6 +22,14 @@ inline FString SightPath(int32 Index)
 }
 // Bone-local metres; FBX reflects Blender's Y and inherits the 100 cm root scale.
 inline const FVector SightHinges[] = {FVector(.00056f,-.05576f,.1065f),FVector(.00056f,.49144f,.0935f)};
+// Coaxial iron sight alignment points in WPN_root metres (Z=11.104 cm): MW19 AKM retarget overwrote
+// WPN_RearSight/FrontSight bones with M4 donor height (Z=13.28 cm), 2.18 cm above A762's CNC irons.
+inline const FVector IronRearSight(.00056f, -.05576f, .11104f);
+inline const FVector IronFrontSight(.00056f, .49048f, .11104f);
+// Coaxial iron sight alignment points in WPN_root metres (Z=11.104 cm): MW19 AKM retarget overwrote
+// WPN_RearSight/FrontSight bones with M4 donor height (Z=13.28 cm), 2.18 cm above A762's CNC irons.
+inline const FVector IronRearSight(.00056f, -.05576f, .11104f);
+inline const FVector IronFrontSight(.00056f, .49048f, .11104f);
 inline const FVector MuzzleMount(.00056f,.51736f,.05440f);
 inline const FVector OpticMount(.00056f,.12f,.0995f);
 }

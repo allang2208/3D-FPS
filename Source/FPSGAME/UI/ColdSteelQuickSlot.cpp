@@ -13,6 +13,8 @@
 #include "../Production/ProductionToolComponent.h"
 #include "../Weapons/RuneOrbBladesComponent.h"
 #include "../Weapons/StarMarrowComponent.h"
+#include "../Weapons/QBZ191HeatComponent.h"
+#include "../Weapons/AKMFireLanceKineticComponent.h"
 #include "../Weapons/Staff/StaffWeaponComponent.h"
 #include "ColdSteelHUDWidget.h"
 #include "ColdSteelStatusModel.h"
@@ -228,12 +230,16 @@ void UColdSteelQuickSlot::Refresh()
     // 专属槽不读混放绑定，恒显固定技能；其余数据（图标、冷却、变暗）走同一条显示路径。
     const auto* Staff=GetOwningPlayerPawn()?GetOwningPlayerPawn()->FindComponentByClass<UStaffWeaponComponent>():nullptr;
     const auto* StarCharge=GetOwningPlayerPawn()?GetOwningPlayerPawn()->FindComponentByClass<UStarMarrowComponent>():nullptr;
+    const auto* SpiralHeat=GetOwningPlayerPawn()?GetOwningPlayerPawn()->FindComponentByClass<UQBZ191HeatComponent>():nullptr;
+    const auto* FireLance=GetOwningPlayerPawn()?GetOwningPlayerPawn()->FindComponentByClass<UAKMFireLanceKineticComponent>():nullptr;
     const auto Binding=FixedSkill.IsNone()?Model->QuickBinding(Index):[&]
     {
         FColdSteelQuickBinding B;B.Skill=FixedSkill;
         if(FixedSkill==TEXT("runeBlades"))
         {
-            if(StarCharge&&StarCharge->IsEquipped())B.Skill=TEXT("starMarrowCharge");
+            if(SpiralHeat&&SpiralHeat->IsWeaponActiveForG())B.Skill=UQBZ191HeatComponent::SkillThermalVent;
+            else if(FireLance&&FireLance->IsWeaponActiveForG())B.Skill=UAKMFireLanceKineticComponent::SkillJetCharge;
+            else if(StarCharge&&StarCharge->IsEquipped())B.Skill=TEXT("starMarrowCharge");
             else if(Staff&&Staff->HasIlluminationSpecial())B.Skill=TEXT("staffLight");
         }
         return B;
@@ -256,6 +262,8 @@ void UColdSteelQuickSlot::Refresh()
         if(!ElementIcon.IsEmpty()){Path=ElementIcon;Name=FString(TEXT("元素箭 · "))+ElementalArrow::Name(SelectedElement);}
         Texture=ChargeIcon;
         if(ChargeSlot){Path.Reset();Name=TEXT("充能");}
+        if(Binding.Skill==UQBZ191HeatComponent::SkillThermalVent){Path=TEXT("Skills/qbz191_thermal_vent.png");Name=TEXT("热旋泄压");}
+        if(Binding.Skill==UAKMFireLanceKineticComponent::SkillJetCharge){Path=TEXT("Skills/akm_firelance_charge.png");Name=TEXT("喷气突进");}
         if(!Path.IsEmpty())
         {
             if(auto* Found=Textures.Find(Path))Texture=*Found;
@@ -272,7 +280,7 @@ void UColdSteelQuickSlot::Refresh()
         const float Pixels=Binding.Skill.IsNone()?40.f:48.f;
         IconFrame->SetWidthOverride(Pixels/ColdSteelUI::PixelScale(this));IconFrame->SetHeightOverride(Pixels/ColdSteelUI::PixelScale(this));
         FallbackIcon->SetVisibility(!Texture&&!Binding.IsEmpty()?ESlateVisibility::HitTestInvisible:ESlateVisibility::Hidden);
-        FallbackIcon->SetText(FText::FromString(ChargeSlot?TEXT("充"):TEXT("?")));
+        FallbackIcon->SetText(FText::FromString(ChargeSlot?TEXT("充"):Binding.Skill==UQBZ191HeatComponent::SkillThermalVent?TEXT("热"):Binding.Skill==UAKMFireLanceKineticComponent::SkillJetCharge?TEXT("矛"):TEXT("?")));
         const FString KeyText=FixedSkill.IsNone()?ColdSteelQuickBar::KeyLabel(Index):FixedKeyLabel;
         FString Hint;
         if(ChargeSlot)
@@ -285,6 +293,10 @@ void UColdSteelQuickSlot::Refresh()
                 FString::Printf(TEXT("%s · %s\n拖到空槽移动，拖到其他内容交换；拖出快捷栏解绑"),*Name,*KeyText);
         else if(Binding.Skill==TEXT("staffLight"))
             Hint=FString::Printf(TEXT("%s · %s\n按 G 开启／关闭照明；无冷却、无消耗"),*KeyText,*Name);
+        else if(Binding.Skill==UQBZ191HeatComponent::SkillThermalVent)
+            Hint=TEXT("G · 热旋急冷泄压\n热量达 50 点即可触发（冷却 6 s）\n向前方 5.5 m 锥形区域喷射热旋冲击波，造成火焰魔法伤害、击退、180 破韧与 4 s 火焰易伤 +20%，并按 150% 引爆区域内全部灼烧\n清零热量并从备弹瞬补 40%（90+ 临熔时 75%）弹匣容量\n获得 4 s「急冷淬火」（射速 130%、每发产热减半）");
+        else if(Binding.Skill==UAKMFireLanceKineticComponent::SkillJetCharge)
+            Hint=TEXT("G · 烈焰喷气突进\n冷却 7.5 s，发动瞬补 2 发弹匣（2 档以上击杀返还 2.0 s 冷却）\n步战 / 空中：向前喷气突进 9.5 m 撞飞路径敌人并造成 200 破韧，飞轮直拉 4 档并赋予 1 发「临界骑枪弹」（必暴击、穿 5 人、背后 4 m 贯通熔焰）\n骑马状态：触发 2.5 s「火龙冲锋」（马速 +35%、零马耐消耗）并赋予 2 发「临界骑枪弹」");
         else
             Hint=FString::Printf(TEXT("%s · %s\n按 %s 直接触发；冷却结束后可用"),*KeyText,*Name,*KeyText);
         ColdSteelToolTip::Set(*this,FText::FromString(Hint));
@@ -588,6 +600,40 @@ void UColdSteelQuickSlot::Refresh()
         Dim=!Staff||!Staff->HasIlluminationSpecial();
         if(Staff&&Staff->IsIlluminationOn()){Message=TEXT("已点亮");bGoldPrepared=true;}
     }
+    else if(Binding.Skill==UQBZ191HeatComponent::SkillThermalVent)
+    {
+        const bool bWeaponReady=SpiralHeat&&SpiralHeat->IsWeaponActiveForG();
+        const float HeatPts=SpiralHeat?SpiralHeat->LiveHeatPoints():0.f;
+        const int32 OverShots=SpiralHeat?SpiralHeat->LiveOverlimitShots():0;
+        const float QuenchRem=SpiralHeat?SpiralHeat->QuenchRemainingSeconds():0.f;
+        const float LockRem=SpiralHeat?SpiralHeat->ForcedLockRemainingSeconds():0.f;
+        Fraction=SpiralHeat?SpiralHeat->CooldownFraction():0.f;
+        Remaining=SpiralHeat?SpiralHeat->CooldownRemainingSeconds():0.f;
+        const bool bCanVent=SpiralHeat&&SpiralHeat->CanTriggerVent();
+        Dim=!bWeaponReady||(!bCanVent&&QuenchRem<=0.f);
+        bGoldPrepared=bCanVent||(QuenchRem>0.f);
+        if(!bWeaponReady)Message=TEXT("未持枪");
+        else if(LockRem>0.f){Message=TEXT("过热");Count->SetText(FText::FromString(FString::Printf(TEXT("%.1fs"),LockRem)));Count->SetColorAndOpacity(ColdSteelUI::Danger);}
+        else if(QuenchRem>0.f&&Remaining<=0.f){Message=TEXT("淬火");Count->SetText(FText::FromString(FString::Printf(TEXT("%.0fs"),FMath::CeilToFloat(QuenchRem))));Count->SetColorAndOpacity(FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("55C8FFFF"))));}
+        else if(OverShots>0){Count->SetText(FText::FromString(FString::Printf(TEXT("%d/%d"),OverShots,UQBZ191HeatComponent::MaxOverlimitShots)));Count->SetColorAndOpacity(ColdSteelUI::HUDGoldLight);if(Remaining<=0.f)Message=TEXT("超限");}
+        else{const int32 HeatInt=FMath::RoundToInt(HeatPts);Count->SetText(FText::FromString(FString::Printf(TEXT("%d%%"),HeatInt)));Count->SetColorAndOpacity(HeatPts>=UQBZ191HeatComponent::Hot?ColdSteelUI::HUDGoldLight:(HeatPts>=UQBZ191HeatComponent::Warm?ColdSteelUI::Success:ColdSteelUI::Danger));if(HeatPts>=UQBZ191HeatComponent::Hot&&Remaining<=0.f)Message=TEXT("临熔");}
+    }
+    else if(Binding.Skill==UAKMFireLanceKineticComponent::SkillJetCharge)
+    {
+        const bool bWeaponReady=FireLance&&FireLance->IsWeaponActiveForG();
+        const uint8 Tier=FireLance?FireLance->LiveKineticTier():0;
+        const int32 CritShots=FireLance?FireLance->LiveCriticalShots():0;
+        const float DragonRem=FireLance?FireLance->DragonSurgeRemainingSeconds():0.f;
+        Fraction=FireLance?FireLance->CooldownFraction():0.f;
+        Remaining=FireLance?FireLance->CooldownRemainingSeconds():0.f;
+        const bool bCanTrigger=FireLance&&FireLance->CanTriggerCharge();
+        Dim=!bWeaponReady||(!bCanTrigger&&CritShots<=0&&DragonRem<=0.f);
+        bGoldPrepared=(CritShots>0)||(DragonRem>0.f)||(Tier>=4);
+        if(!bWeaponReady)Message=TEXT("未持枪");
+        else if(DragonRem>0.f){Count->SetText(FText::FromString(FString::Printf(TEXT("%.1fs"),DragonRem)));Count->SetColorAndOpacity(ColdSteelUI::HUDGoldLight);if(Remaining<=0.f)Message=TEXT("火龙");}
+        else if(CritShots>0){Count->SetText(FText::FromString(FString::Printf(TEXT("x%d"),CritShots)));Count->SetColorAndOpacity(ColdSteelUI::HUDGoldLight);if(Remaining<=0.f)Message=TEXT("临界");}
+        else{Count->SetText(FText::FromString(FString::Printf(TEXT("T%d"),int32(Tier))));Count->SetColorAndOpacity(Tier>=4?ColdSteelUI::HUDGoldLight:(Tier>=2?ColdSteelUI::Success:ColdSteelUI::TextPrimary));}
+    }
     else if(ChargeSlot)
     {
         Remaining=StarCharge?StarCharge->Remaining():0.f;
@@ -637,6 +683,14 @@ void UColdSteelQuickSlot::Refresh()
         const auto* Player=GetOwningPlayerPawn();
         const auto* Blades=Player?Player->FindComponentByClass<URuneOrbBladesComponent>():nullptr;
         ReductionRevision=Blades?Blades->CooldownReductionRevision():0;
+    }
+    else if(Binding.Skill==UQBZ191HeatComponent::SkillThermalVent)
+    {
+        ReductionRevision=SpiralHeat?SpiralHeat->SlotFlashRevision():0;
+    }
+    else if(Binding.Skill==UAKMFireLanceKineticComponent::SkillJetCharge)
+    {
+        ReductionRevision=FireLance?FireLance->SlotFlashRevision():0;
     }
     const bool Reduced=!BindingChanged&&ReductionRevision!=LastCooldownReductionRevision;
     const bool Finished=!BindingChanged&&CooldownFraction>0.f&&Fraction<=0.f;

@@ -95,6 +95,8 @@ python Tools/GModMotion/study.py --gma "E:/SteamLibrary/steamapps/workshop/conte
 
 **SVD / SVCh / M24 狙击步枪 MW19 动作与音频库、多后托 BVH 落位与 SVCh 枪口拆分基线（2026-12-24）**　涵盖 Blender↔UE 1:1 零篡改导出（禁 UE 端二次扭臂）、未缩指尖 V9 × UE 实时 LOD0 3D `BVHTree` 接触求解与 SVD 6 款改装后托纯平移 `0.00°` 保手势落位、SVD/SVCh/M24 近战空挥↔命中定格 `f0..f14` 101 骨逐位对齐与 `!UsesMW19*Motion()` 防闪回、M24/SVCh 两档冲刺双臂 IK 重构及专服 3P 音画兜底，见 [MW19 狙击枪 GMod 移植、Blender↔UE 1:1 蒙皮红线、多后托 BVH 落位与专服 3P 契约](../ue5-weapon-workflow/references/sniper-mw19-gmod-contacts-and-ds-contracts.md)。
 
+**AKM 火长矛 V2 骑枪冲锋 1P 刺刀突刺（Hit D / Miss A）无缝分支基线（2026-12-26）**　涵盖纯 1:1 Blender `upperarm`/`lowerarm` 与连续解卷绕前臂扭转（`≤2.2°/f`，跳过 `enforce_ue_arm_twist` 防 `upperarm_l` 翻转 `101°`）、`melee_hit_01_bayonet`（D）与 `melee_miss_01_bayonet`（A）前 15 帧 `f0..f14` 101 骨 `0.00008° / 0.000 cm` 逐位对齐及原生 60 Hz 镜头轨道（`AKMMW19Camera.inl` Roles 13/14），见 [传说枪身机械瞄具精造、QBZ-191 过热 V2、AKM 火长矛 V2 骑枪冲锋与 UE 5.8 3A 武器特效工程契约](../ue5-weapon-workflow/references/legendary-irons-overheat-firelance-v2-aaa-vfx.md#3-akm-火长矛-v2-动能骑枪冲锋与-mw19-1p-刺刀突刺)。
+
 [DE-50X R7 正式动作选择](../../Tools/DE50X_Set_R7_20261217/README.md) 使用首次装备、动态待机、普通检视和沿用的 R6 标准换弹。以下 R5 系列仅供历史回溯。
 
 [DE-50X 单动作适配 R5.2](../../Tools/DE50XHero_R52_20261217/README.md) 示范如何在同一个输入位上比较双手移动、镜头转动的速度峰值和各阶段活动量。源腕骨与目标手部权重中心口径不同，分别记录，不能用峰值时间接近推断整条动画一致。用户指定只打磨一个分支时，保留其他分支原样。

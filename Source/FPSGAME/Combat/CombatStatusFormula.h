@@ -61,6 +61,12 @@ public:
     float ArmorCorrosionRemaining() const;
     static constexpr float ArmorCorrosionDuration=8.f;
     static constexpr int32 ArmorCorrosionMaxStacks=12;
+    /** 焦熔蚀甲（QBZ-191 螺旋过热 50+ 命中）：每层物理防御 -3%，上限 10 层（-30%），持续 5 s 刷新。 */
+    void AddScorchArmorShred(int32 Stacks=1,float Seconds=5.f);
+    int32 ScorchArmorShredCount() const;
+    float ScorchArmorShredRemaining() const;
+    static constexpr float ScorchArmorShredDuration=5.f;
+    static constexpr int32 ScorchArmorShredMaxStacks=10;
     UFUNCTION(BlueprintCallable) void AddMagicResistanceShred(float Ratio,float Seconds);
     UFUNCTION(BlueprintCallable) void AddHolyWard(float Multiplier,float Seconds);
     /** 光盾圣耀（圣光核心）：溢疗护盾吸收承伤，破盾或到期时引爆 4.5 m 圣爆。 */
@@ -175,6 +181,8 @@ public:
     void AddOilBurn(AActor* Source,float MagicAttack,int32 Stacks=1);
     int32 BurnCount() const { return Burns.Num(); }
     int32 ConsumeBurnStacks(int32 MaxConsume);
+    /** Detonate hook (QBZ-191 Thermal Vortex Vent): sums remaining DoT of all active burns, clears them, and returns count. */
+    int32 DetonateAllBurns(float& OutRemainingDamage);
     UFUNCTION(BlueprintCallable) void AddBurn(AActor* Source,float MagicAttack,int32 Stacks=1,float Seconds=3,float DamageMultiplier=.5f,float TickSeconds=.5f);
     UFUNCTION(BlueprintCallable) void SetStatusImmune(bool Immune);
     bool IsImmune()const{return bImmune||ImmuneTime>0;}
@@ -288,7 +296,7 @@ public:
     void MarkPendantAllyCleansed();
     float MovementMultiplier()const;
     float FrozenRemaining()const{return FrozenTime;}
-    double CorrosionMultiplier()const{return FMath::Max(0.f,1-CorrosionStacks*CorrosionReduction)*(100-5*ArmorCorrosionCount())/100.;}
+    double CorrosionMultiplier()const{return FMath::Max(0.f,1-CorrosionStacks*CorrosionReduction)*(100-5*ArmorCorrosionCount())/100.*(100-3*ScorchArmorShredCount())/100.;}
     float MagicShred()const{return ShredTime>0?Shred:0;}
     float FinalMultiplier()const{return WardTime>0?Ward:1;}
     /** 标记承伤乘区（所有伤害类型）。 */
@@ -324,6 +332,9 @@ private:
     void ClearArmorCorrosion();
     int32 ArmorCorrosionStacks=0;
     double ArmorCorrosionEndsAt=0.;
+    void ClearScorchArmorShred();
+    int32 ScorchArmorShredStacks=0;
+    double ScorchArmorShredEndsAt=0.;
     int32 CriticalVulnerabilityStacks=0;
     double CriticalVulnerabilityEndsAt=0.;
     float NetworkZhenmoMovement=1.f;

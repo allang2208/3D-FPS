@@ -83,17 +83,19 @@ static int32 Run()
         W->TimeSeconds=216.;
         Check(Vent->StacksFor(A)==0,TEXT("all five stacks decay on shared clock"));
         Heat->Equip(A);
-        for(uint32 I=1;I<=20;++I)
+        for(uint32 I=1;I<=25;++I)
         {
-            const uint8 Points=Heat->Commit(A,I);
-            Check(Points==I*5 && UQBZ191HeatComponent::ExtraTargets(Points)==(I>=15?1:0),
+            bool bOverlimit=false;
+            const uint8 Points=Heat->Commit(A,I,&bOverlimit);
+            Check(Points==I*4 && !bOverlimit && UQBZ191HeatComponent::ExtraTargets(Points)==(I>=13?1:0),
                   FString::Printf(TEXT("thermal sequence %u"),I));
         }
         Heat->Equip(B);
-        Check(Heat->Commit(A,21)==0 && Heat->Commit(B,22)==5,TEXT("no cross-weapon heat"));
+        Check(Heat->Commit(A,26)==0 && Heat->Commit(B,27)==4,TEXT("no cross-weapon heat"));
         W->TimeSeconds=221.;
         Heat->Equip(A);
-        Check(Heat->Commit(A,23)==85,TEXT("holstered clock cooling"));
+        // 5s holstered: 3s CoolAfter + 2s * 12/s cooling = 100 - 24 = 76; next shot +4 = 80
+        Check(Heat->Commit(A,28)==80,TEXT("holstered clock cooling"));
         FWeaponDamageParts Damage{100,20,40,10};
         UQBZ191VentComponent::ApplyPhysical(Damage,5);
         Check(Damage.BasePhysical==125 && Damage.AddedPhysical==50 && Damage.BaseMagic==20 && Damage.AddedMagic==10,

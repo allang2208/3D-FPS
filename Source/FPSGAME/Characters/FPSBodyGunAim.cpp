@@ -1,5 +1,7 @@
 #include "FPSBodyGunAim.h"
+#include "../Weapons/A762WeaponAssets.h"
 #include "../Weapons/AKMSovietCalibration.h"
+#include "../Weapons/LegendaryIronSightAssets.h"
 #include "../Weapons/Saiga12KWeaponAssets.h"
 #include "../Weapons/SVCHWeaponAssets.h"
 #include "../Weapons/M249WeaponAssets.h"
@@ -31,12 +33,29 @@ bool FPSBodyGunAim::SightFrame(const USkinnedMeshComponent& Weapon,FTransform& F
     const bool M249=Path==M249WeaponAssets::MeshPath;
     const bool Saiga=Path.StartsWith(TEXT("/Game/Weapons/Saiga12K/"));
     const bool AKM=AKMSoviet::MatchesPath(Path);
+    const bool A762=Path.StartsWith(TEXT("/Game/Weapons/A762/"));
     const FTransform Root=Weapon.GetSocketTransform(TEXT("WPN_root"),RTS_Component);
     FVector AKMRear=AKMSoviet::Rear, AKMFront=AKMSoviet::Front;
-    if(AKM)AKMBlackFalcon::RaisedIronPoints(Asset,AKMRear,AKMFront);
+    if(AKM)
+    {
+        if(const auto* SkelHost=Cast<USkeletalMeshComponent>(&Weapon))
+            AKMBodyExterior::RaisedIronPoints(SkelHost,AKMRear,AKMFront);
+        else
+            AKMBlackFalcon::RaisedIronPoints(Asset,AKMRear,AKMFront);
+    }
+    FVector LegRear=FVector::ZeroVector, LegFront=FVector::ZeroVector;
+    bool bLegIrons=false;
+    if(!AKM && !A762)
+    {
+        if(Path==ASH12Eclipse::MeshPath){LegRear=LegendaryIronSights::ASH12EclipseSpec.ADSRear;LegFront=LegendaryIronSights::ASH12EclipseSpec.ADSFront;bLegIrons=true;}
+        else if(Path==ASH12Eclipse::RosePath){LegRear=LegendaryIronSights::ASH12RoseLineSpec.ADSRear;LegFront=LegendaryIronSights::ASH12RoseLineSpec.ADSFront;bLegIrons=true;}
+        else if(Path==M16AstralOrrery::MeshPath){LegRear=LegendaryIronSights::M16AstralSpec.ADSRear;LegFront=LegendaryIronSights::M16AstralSpec.ADSFront;bLegIrons=true;}
+    }
     const FVector Front=SVCH?Root.TransformPosition(SVCHWeaponAssets::FrontSight):M249?Root.TransformPosition(M249WeaponAssets::IronFrontSight):Saiga?Root.TransformPosition(Saiga12KWeaponAssets::Front):
+        A762?Root.TransformPosition(A762WeaponAssets::IronFrontSight):bLegIrons?Root.TransformPosition(LegFront):
         AKM?Root.TransformPosition(AKMFront):Weapon.GetSocketTransform(TEXT("WPN_FrontSight"),RTS_Component).GetLocation();
     const FVector Rear=SVCH?Root.TransformPosition(SVCHWeaponAssets::RearSight):M249?Root.TransformPosition(M249WeaponAssets::IronRearSight):Saiga?Root.TransformPosition(Saiga12KWeaponAssets::Rear):
+        A762?Root.TransformPosition(A762WeaponAssets::IronRearSight):bLegIrons?Root.TransformPosition(LegRear):
         AKM?Root.TransformPosition(AKMRear):Weapon.GetSocketTransform(TEXT("WPN_RearSight"),RTS_Component).GetLocation();
     const FVector Forward=(Front-Rear).GetSafeNormal();
     if(Forward.IsNearlyZero())return false;

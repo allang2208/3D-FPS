@@ -227,6 +227,11 @@ FFPSBodyWeapon UFPSPlayerBodyComponent::CaptureWeapon(USkeletalMeshComponent* So
         }
         if((ASH12Eclipse::CustomOn(Source)) && !Source->IsMaterialSectionShown(I,0))
             Result.HiddenMaterials.AddUnique(I);
+        if((M16DawnVerdict::InstalledOn(Source)||M16AstralOrrery::InstalledOn(Source))
+            && Slot!=TEXT("M_M16Astral_StarCore")
+            && (!Source->IsMaterialSectionShown(I,0)
+                || (bDSPrimary && bDSCustomOptic && M16DawnVerdict::InstalledOn(Source) && Slot==TEXT("MI_LegIron_M16Dawn"))))
+            Result.HiddenMaterials.AddUnique(I);
         // Reload cartridge visibility is carried by the motion section mask.
         // Only arms and intentionally replaced factory parts stay hidden.
         // Use the authored material as well as the display slot: slot labels can

@@ -15,10 +15,12 @@
 #include "../Weapons/Spellbook/SpellbookComponent.h"
 #include "../Weapons/JingangRuneComponent.h"
 #include "../Weapons/AKMGunShieldComponent.h"
+#include "../Weapons/QBZ191HeatComponent.h"
 #include "../Weapons/A762AmethystComponent.h"
 #include "../Weapons/M16DawnVerdictComponent.h"
 #include "../Weapons/M16AstralOrreryComponent.h"
 #include "../Weapons/AKMFireLanceRotorComponent.h"
+#include "../Weapons/AKMFireLanceKineticComponent.h"
 #include "../Survival/FPSSurvivalComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "../Combat/CoreCombatFormula.h"
@@ -169,6 +171,8 @@ void UFPSCombatHealthComponent::ApplyPlayerDeath()
     if(auto* Dawn=Character->FindComponentByClass<UM16DawnVerdictComponent>())Dawn->HandleOwnerDeath();
     if(auto* Astral=Character->FindComponentByClass<UM16AstralOrreryComponent>())Astral->HandleOwnerDeath();
     if(auto* FLRotor=Character->FindComponentByClass<UAKMFireLanceRotorComponent>())FLRotor->HandleOwnerDeath();
+    if(auto* FLKinetic=Character->FindComponentByClass<UAKMFireLanceKineticComponent>())FLKinetic->HandleOwnerDeath();
+    if(auto* SpiralHeat=Character->FindComponentByClass<UQBZ191HeatComponent>())SpiralHeat->HandleOwnerDeath();
     // Use the existing priority cancellation path without reapplying a profile
     // snapshot: a stale health snapshot must not revive a confirmed death.
     if(auto* FPS=Cast<AFPSGAMECharacter>(Character))FPS->InterruptActionsForPriority(true);

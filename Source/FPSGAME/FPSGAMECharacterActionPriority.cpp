@@ -18,6 +18,7 @@
 #include "Weapons/Unarmed/FPSUnarmedIdleComponent.h"
 #include "Weapons/RuneOrbBladesComponent.h"
 #include "Weapons/M16AstralOrreryComponent.h"
+#include "Weapons/AKMFireLanceKineticComponent.h"
 #include "Production/ProductionToolComponent.h"
 #include "Fishing/FishingComponent.h"
 #include "Movement/FPSTraversalComponent.h"
@@ -120,6 +121,7 @@ void AFPSGAMECharacter::InterruptActionsForPriority(bool bWeaponSwitch)
         if(bIsSliding)StopSlide(false);
         InterruptReload();
         if(auto* Astral=FindComponentByClass<UM16AstralOrreryComponent>())Astral->CancelAllActions();
+        if(auto* FLKinetic=FindComponentByClass<UAKMFireLanceKineticComponent>())FLKinetic->CancelThrustPresentation();
         if(HasOffhandPistol())DualPistols->InterruptActions();
         CancelAmmoSelection();
         if(IsLocallyControlled()&&Profile)Profile->CancelSpellAimPreview();

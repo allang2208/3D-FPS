@@ -156,6 +156,29 @@ void UCombatStatusFormula::ClearArmorCorrosion()
     ArmorCorrosionEndsAt=0.;
     UStatusEffectsComponent::GetOrCreate(GetOwner())->Remove(TEXT("ghostArmorCorrosion"));
 }
+float UCombatStatusFormula::ScorchArmorShredRemaining() const
+{
+    if(!ScorchArmorShredStacks||!GetWorld())return 0.f;
+    return FMath::Max(0.f,float(ScorchArmorShredEndsAt-GetWorld()->GetTimeSeconds()));
+}
+int32 UCombatStatusFormula::ScorchArmorShredCount() const
+{
+    return ScorchArmorShredRemaining()>0.f?ScorchArmorShredStacks:0;
+}
+void UCombatStatusFormula::AddScorchArmorShred(int32 Stacks,float Seconds)
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority()||!GetWorld()||IsImmune()||Stacks<=0)return;
+    const float Duration=ScaleDebuffSeconds(Seconds>0.f?Seconds:ScorchArmorShredDuration);
+    ScorchArmorShredStacks=FMath::Min(ScorchArmorShredMaxStacks,ScorchArmorShredCount()+Stacks);
+    ScorchArmorShredEndsAt=GetWorld()->GetTimeSeconds()+Duration;
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("qbz191ScorchShred"),Duration,ScorchArmorShredStacks);
+}
+void UCombatStatusFormula::ClearScorchArmorShred()
+{
+    ScorchArmorShredStacks=0;
+    ScorchArmorShredEndsAt=0.;
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->Remove(TEXT("qbz191ScorchShred"));
+}
 void UCombatStatusFormula::AddCorrosion(int32 Stacks,float Seconds,float Reduction)
 {
     if(IsImmune()||Stacks<=0)return;
@@ -671,6 +694,23 @@ int32 UCombatStatusFormula::ConsumeBurnStacks(int32 MaxConsume)
     }
     return Take;
 }
+int32 UCombatStatusFormula::DetonateAllBurns(float& OutRemainingDamage)
+{
+    OutRemainingDamage=0.f;
+    if(!GetOwner()||!GetOwner()->HasAuthority()||Burns.IsEmpty())return 0;
+    const int32 Count=Burns.Num();
+    const float Step=FMath::Max(.1f,BurnInterval);
+    for(const auto& B:Burns)
+    {
+        if(B.Remaining<=0.f||B.Damage<=0.f)continue;
+        const float Ticks=FMath::Max(1.f,FMath::CeilToFloat(B.Remaining/Step));
+        OutRemainingDamage+=Ticks*B.Damage;
+    }
+    Burns.Empty();
+    BurnTick=0.f;
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->Remove(TEXT("burn"));
+    return Count;
+}
 void UCombatStatusFormula::AddBurn(AActor* Source,float Matk,int32 Stacks,float Seconds,float Multiplier,float TickSeconds)
 {
     if(IsImmune()||Stacks<=0||Seconds<=0||TickSeconds<=0)return;
@@ -1062,6 +1102,7 @@ void UCombatStatusFormula::TickComponent(float Delta,ELevelTick Type,FActorCompo
     if(WeaknessStacks>0&&WeaknessCount()==0)ClearWeakness();
     if(CriticalVulnerabilityStacks>0&&CriticalVulnerabilityCount()==0)ClearCriticalVulnerability();
     if(ArmorCorrosionStacks>0&&ArmorCorrosionCount()==0)ClearArmorCorrosion();
+    if(ScorchArmorShredStacks>0&&ScorchArmorShredCount()==0)ClearScorchArmorShred();
     if(CrownArcStrideStacks>0&&CrownArcStrideCount()==0)
     {
         CrownArcStrideStacks=0;CrownArcStrideEndsAt=0.;
@@ -1557,6 +1598,7 @@ void UCombatStatusFormula::PurgeTransient()
     LastPendantStaminaAt=LastPendantSelfCleanseAt=LastPendantAllyCleanseAt=-100.;
     ClearHolyAegis(false);
     if(ArmorCorrosionStacks>0)ClearArmorCorrosion();
+    if(ScorchArmorShredStacks>0)ClearScorchArmorShred();
     if(auto* Seal=GetOwner()->FindComponentByClass<UAncientBreakingSealComponent>())Seal->Clear();
     if(auto* Astral=GetOwner()->FindComponentByClass<UAstralCrystalMarkComponent>())Astral->Clear();
     ChillTime=HasteTime=ChainTime=ElectrifiedTime=CorrosionTime=VulnerabilityTime=BleedTime=BurnTick=0;
@@ -1603,6 +1645,7 @@ int32 UCombatStatusFormula::CleanseDebuffs(int32 Count)
     if(Take()&&WeaknessCount()>0){ClearWeakness();++Cleansed;}
     if(Take()&&CriticalVulnerabilityCount()>0){ClearCriticalVulnerability();++Cleansed;}
     if(Take()&&ArmorCorrosionCount()>0){ClearArmorCorrosion();++Cleansed;}
+    if(Take()&&ScorchArmorShredCount()>0){ClearScorchArmorShred();++Cleansed;}
     if(Take()&&PhysicalVulnerabilityRemaining()>0.f){PhysicalVulnerabilityBonus=0.f;PhysicalVulnerabilityEndsAt=0.;Clear(TEXT("physicalVulnerability"));++Cleansed;}
     if(Take()&&FireVulnerabilityRemaining()>0.f){FireVulnerabilityBonus=0.f;FireVulnerabilityEndsAt=0.;Clear(TEXT("fireVulnerability"));++Cleansed;}
     if(Take()&&BreakingSealRemaining()>0.f){if(auto* Seal=GetOwner()->FindComponentByClass<UAncientBreakingSealComponent>())Seal->Clear();++Cleansed;}

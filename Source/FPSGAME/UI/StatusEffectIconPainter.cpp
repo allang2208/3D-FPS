@@ -94,7 +94,12 @@ FIcon ResolveIcon(const FStatusEffectView& V)
         {TEXT("hk416HydraulicStabilize"),{EGlyph::Mountain,1}},
         {TEXT("hk416HeavyPierce"),{EGlyph::Arrow,0}},
         {TEXT("sacredCadence"),{EGlyph::Sun,0}},
-        {TEXT("sacredCadenceCooldown"),{EGlyph::Hourglass,0}}
+        {TEXT("sacredCadenceCooldown"),{EGlyph::Hourglass,0}},
+        {TEXT("qbz191Quench"),{EGlyph::Flame,2}},
+        {TEXT("qbz191HeatLock"),{EGlyph::Flame,1}},
+        {TEXT("qbz191ScorchShred"),{EGlyph::Flame,0}},
+        {TEXT("akmFireLanceCrit"),{EGlyph::Flame,2}},
+        {TEXT("akmFireLanceDragon"),{EGlyph::Dragon,1}}
     };
     if(V.Type==TEXT("slow") && (V.Name.Contains(TEXT("残")) || V.Icon==TEXT("🦴")))return {EGlyph::Bone,0};
     if(const auto* Icon=Icons.Find(V.Type))return *Icon;

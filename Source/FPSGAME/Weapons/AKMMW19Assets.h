@@ -24,6 +24,16 @@ namespace AKMMW19Assets
         return FString::Printf(TEXT("%s/%s/Animations/A_%s_MW19_%s.A_%s_MW19_%s"), Root, Fam, Fam, ClipName, Fam, ClipName);
     }
 
+    inline FString FireLanceMissPath()
+    {
+        return TEXT("/Game/Weapons/AKM_MW19_R1/AKM/Animations/A_AKM_MW19_firelance_miss.A_AKM_MW19_firelance_miss");
+    }
+
+    inline FString FireLanceHitPath()
+    {
+        return TEXT("/Game/Weapons/AKM_MW19_R1/AKM/Animations/A_AKM_MW19_firelance_hit.A_AKM_MW19_firelance_hit");
+    }
+
     inline FString GripRefPath(const FString& Definition, const TCHAR* GripFamily)
     {
         const TCHAR* Fam = FamilyFolder(Definition);
@@ -140,6 +150,8 @@ namespace AKMMW19Assets
         if (Role == TEXT("semi_off")) return {{0.100000f, TEXT("weap_akilo47_selector_off"), 0.940f}, {0.300000f, TEXT("Viewmodel_Small"), 0.420f}};
         if (Role == TEXT("melee_miss_01")) return {{0.000000f, TEXT("MW_Melee_Miss_Medium"), 0.940f}, {0.233333f, TEXT("Viewmodel_Large"), 0.420f}, {0.266667f, TEXT("Viewmodel_Medium"), 0.420f}, {1.033333f, TEXT("Viewmodel_Small"), 0.420f}};
         if (Role == TEXT("melee_hit_01")) return {{0.000000f, TEXT("MW_Melee_Flesh_Medium"), 0.940f}, {0.233333f, TEXT("Viewmodel_Large"), 0.420f}, {0.266667f, TEXT("Viewmodel_Medium"), 0.420f}, {1.033333f, TEXT("Viewmodel_Small"), 0.420f}};
+        if (Role == TEXT("firelance_miss")) return {{0.000000f, TEXT("MW_Melee_Miss_Medium"), 0.940f}, {0.233333f, TEXT("Viewmodel_Large"), 0.480f}, {0.266667f, TEXT("Viewmodel_Medium"), 0.420f}, {1.033333f, TEXT("Viewmodel_Small"), 0.420f}};
+        if (Role == TEXT("firelance_hit")) return {{0.000000f, TEXT("MW_Melee_Flesh_Medium"), 0.940f}, {0.233333f, TEXT("Viewmodel_Large"), 0.480f}, {0.266667f, TEXT("Viewmodel_Medium"), 0.420f}, {1.033333f, TEXT("Viewmodel_Small"), 0.420f}};
         return {};
     }
 

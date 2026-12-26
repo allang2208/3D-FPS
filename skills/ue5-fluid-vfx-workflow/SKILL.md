@@ -44,3 +44,7 @@ description: 为 FPSGAME 制作和优化 UE5 流体特效，包括枪口烟、�
 ## 写实子弹击水特效（WaterImpactV2）与无头 Niagara 验收
 
 制作或升级子弹击中水面的五层写实水花（`+0 MB VRAM`、`TLM_SURFACE` 防远距/无光照体积黑环、双阶桥接水柱、`User.Ballistic` 脚步分流、5 层水体零火花隔离、4 声道空间水花音与客机复播水花）或在 UE 5.8 无头命令列验证 Niagara 仿真与实拍，读取 [写实子弹击水特效（WaterImpactV2）与 UE 5.8 无头 Niagara 验收避坑规范](references/water-bullet-impact-v2-and-headless-niagara.md)。 为什么：`TLM_VOLUMETRIC_*` 在 50m 外或无光照体积场景会渲染纯黑，命令列缺 `World->FXSystem`、漏强编 `CompileRain(true)` 或 BC7 图集未驻留会导致无头验证出现假阴性与冷加载丢发射器。
+
+## UE 5.8 无头 3A 武器喷流/马赫锥/尾烟 VFX 规范
+
+制作或升级带马赫钻、折射气鞘、加力炭黑尾烟与多 Niagara 系统的 3A 级武器喷流特效时，读取 [UE 5.8 无头 3A 武器 VFX 制作、着色器与联机硬红线](../ue5-weapon-workflow/references/legendary-irons-overheat-firelance-v2-aaa-vfx.md#4-ue-58-无头-3a-武器-vfx-制作着色器与联机硬红线)（静态网格 VFX 禁 Custom 内 `Texture2DSample()` 防 HWRT ClosestHit 报错、`TemporalResponsivenessOutput` 须删资产重建、Niagara CPU VM 用 `smooth()` 并在批量删建间插 `collect_garbage()`、ACES 蓝白驻波低红高蓝配比、`BLEND_ALPHA_COMPOSITE` 炭黑浓烟与 `WeaponTransientFX` 1P→3P 隔离）。 为什么：SM6 硬件光追下 Custom 节点采贴图与未删资产重建 TSR 自定义输出会导致材质静默崩坏或退化棋盘格，无炭黑对比度的加色火焰会在夜间过曝发白。

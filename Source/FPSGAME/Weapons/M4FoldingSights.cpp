@@ -1,6 +1,7 @@
 #include "LMG201WeaponAssets.h"
 #include "../FPSGAMECharacter.h"
 #include "A762WeaponAssets.h"
+#include "LegendaryIronSightAssets.h"
 #include "M4FrostArcane.h"
 #include "QBZ191Obsidian.h"
 #include "Components/StaticMeshComponent.h"
@@ -12,7 +13,7 @@ namespace M4Sights
 {
     bool UsesLegacyM4Heads(const USkeletalMesh* Mesh)
     {
-        return M4FrostArcane::MatchesMesh(Mesh);
+        return Mesh && Mesh->GetPathName() == M4FrostArcane::FactoryMeshPath;
     }
     // Generated from the actual source mesh in folding-sights.json. Component-space cm.
     const FVector Hinges[]={{4.81653735,-17.89975911,1.09246466},{4.81410958,-49.31282997,1.17446287}};
@@ -26,6 +27,45 @@ void AFPSGAMECharacter::InitializeFoldingSights()
     const auto* WeaponMesh=AKMViewmodel->GetSkeletalMeshAsset();
     // Profile application can hide the retained rifle before its sights are created.
     const bool bShowSights=bInventoryWeaponReady&&AKMViewmodel->IsVisible()&&!AKMViewmodel->bHiddenInGame;
+    if (const LegendaryIronSights::FSpec* LegSpec = LegendaryIronSights::FindForHost(AKMViewmodel))
+    {
+        for (int32 I = 0; I < 2; ++I)
+        {
+            const TCHAR* MeshPath = (I == 0) ? LegSpec->RearMeshPath : LegSpec->FrontMeshPath;
+            auto* Part = LoadObject<UStaticMesh>(nullptr, MeshPath);
+            if (!Part)
+            {
+                UE_LOG(LogTemp, Error, TEXT("WEAPON_FOLDING: missing legendary iron sight %s"), MeshPath);
+                continue;
+            }
+            auto* Head = NewObject<UStaticMeshComponent>(this, NAME_None, RF_Transient);
+            Head->SetStaticMesh(Part);
+            Head->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Head->SetGenerateOverlapEvents(false);
+            Head->SetCanEverAffectNavigation(false);
+            Head->SetCastShadow(false);
+            Head->bCastDynamicShadow = false;
+            Head->bCastStaticShadow = false;
+            Head->bReceivesDecals = false;
+            Head->SetVisibleInRayTracing(false);
+            Head->bAffectDistanceFieldLighting = false;
+            Head->bAffectDynamicIndirectLighting = false;
+            Head->SetVisibility(bShowSights && (!LegSpec->bHideOnOptic || !bHolographicOptic));
+            Head->SetOnlyOwnerSee(AKMViewmodel->bOnlyOwnerSee);
+            Head->SetOwnerNoSee(AKMViewmodel->bOwnerNoSee);
+            Head->SetFirstPersonPrimitiveType(AKMViewmodel->FirstPersonPrimitiveType);
+            Head->SetupAttachment(AKMViewmodel, TEXT("WPN_root"));
+            Head->RegisterComponent();
+            const FTransform Mount(FQuat::Identity, LegSpec->Hinges[I], FVector(0.01f));
+            Head->SetRelativeTransform(Mount);
+            FoldingSightHeads.Add(Head);
+            FoldingSightMounts.Add(Mount);
+            FoldingSightAxes.Add(FVector::ForwardVector);
+            FoldingSightAngles.Add(LegSpec->FoldAngles[I]);
+        }
+        UpdateFoldingSights(0.f);
+        return;
+    }
     if (A762WeaponAssets::Matches(AKMViewmodel) || LMG201WeaponAssets::Matches(AKMViewmodel))
     {
         for (int32 I=0;I<2;++I)
@@ -78,8 +118,9 @@ void AFPSGAMECharacter::InitializeFoldingSights()
 void AFPSGAMECharacter::UpdateFoldingSights(float /*DeltaSeconds*/)
 {
     if(FoldingSightHeads.IsEmpty())return;
-    const bool bUsesIndependentHeads=bUseQBZ191||M4Sights::UsesLegacyM4Heads(AKMViewmodel->GetSkeletalMeshAsset())
-        ||A762WeaponAssets::Matches(AKMViewmodel)||LMG201WeaponAssets::Matches(AKMViewmodel);
+    const LegendaryIronSights::FSpec* LegSpec = LegendaryIronSights::FindForHost(AKMViewmodel);
+    const bool bUsesIndependentHeads = LegSpec != nullptr || bUseQBZ191 || M4Sights::UsesLegacyM4Heads(AKMViewmodel->GetSkeletalMeshAsset())
+        || A762WeaponAssets::Matches(AKMViewmodel) || LMG201WeaponAssets::Matches(AKMViewmodel);
     if(!bUsesIndependentHeads)
     {
         // Also remove heads already created on the retained SVCh instance.
@@ -89,15 +130,17 @@ void AFPSGAMECharacter::UpdateFoldingSights(float /*DeltaSeconds*/)
         return;
     }
     // Independent components must follow the rifle's current presentation state.
-    const bool bShowSights=bInventoryWeaponReady&&AKMViewmodel->IsVisible()&&!AKMViewmodel->bHiddenInGame;
+    const bool bHideForOptic = LegSpec && LegSpec->bHideOnOptic && bHolographicOptic;
+    const bool bShowSights = bInventoryWeaponReady && AKMViewmodel->IsVisible() && !AKMViewmodel->bHiddenInGame && !bHideForOptic;
     for(auto Head:FoldingSightHeads)Head->SetVisibility(bShowSights);
     if(FoldingSightHeads.Num()!=2)return;
     // Folding is an attachment state, including when rebuilding a switched weapon.
     SightFoldAlpha=bHolographicOptic?1.f:0.f;
+    const float AppliedAlpha = bHideForOptic ? 0.f : SightFoldAlpha;
     for(int32 I=0;I<2;++I)
     {
         FTransform Pose=FoldingSightMounts[I];
-        Pose.SetRotation(Pose.GetRotation()*FQuat(FoldingSightAxes[I],FMath::DegreesToRadians(FoldingSightAngles[I]*SightFoldAlpha)));
+        Pose.SetRotation(Pose.GetRotation()*FQuat(FoldingSightAxes[I],FMath::DegreesToRadians(FoldingSightAngles[I]*AppliedAlpha)));
         FoldingSightHeads[I]->SetRelativeTransform(Pose);
     }
 }

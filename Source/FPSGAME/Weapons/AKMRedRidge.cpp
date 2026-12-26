@@ -103,10 +103,10 @@ bool AKMRedRidge::RaisedIronPoints(const USkeletalMeshComponent* Host, FVector& 
     const auto* Exterior = FindExterior(Host);
     if (!Exterior || !Exterior->GetStaticMesh() || Exterior->GetStaticMesh()->GetPathName() != MeshPath)
         return false;
-    // R25 V4 Ember Railgun coaxial QJB-201 ghost-ring & dorsal hooded O-ring front post
-    // in WPN_root cm space (coaxial Z=10.95 cm, Y_rear=-3.35 cm, Y_front=38.50 cm).
+    // R25 V5 Ember Railgun coaxial CNC ghost-ring & dorsal hooded O-ring front post
+    // in WPN_root cm space (coaxial Z=10.95 cm, Y_rear=-2.90 cm flush on rail, Y_front=38.50 cm).
     const FTransform& ToRoot = Exterior->GetRelativeTransform();
-    Rear = ToRoot.TransformPosition(FVector(.08, -3.35, 10.95));
+    Rear = ToRoot.TransformPosition(FVector(.08, -2.90, 10.95));
     Front = ToRoot.TransformPosition(FVector(.08, 38.50, 10.95));
     return true;
 }
@@ -225,8 +225,18 @@ bool AKMBlackFalcon::RaisedIronPoints(const USkinnedAsset* Asset, FVector& Rear,
 
 bool AKMBodyExterior::RaisedIronPoints(const USkeletalMeshComponent* Host, FVector& Rear, FVector& Front)
 {
-    return Host && (AKMBlackFalcon::RaisedIronPoints(Host->GetSkinnedAsset(),Rear,Front)
-        || AKMRedRidge::RaisedIronPoints(Host,Rear,Front));
+    if (!Host)
+        return false;
+    // AEGIS-74MC (Black Falcon) R7 rail-clamped CNC iron sights (coaxial Z=12.05 cm, 48.3 cm radius).
+    if (const auto* Falcon = FindExterior(Host, BlackFalconTag))
+    {
+        const FTransform& ToRoot = Falcon->GetRelativeTransform();
+        Rear = ToRoot.TransformPosition(FVector(0.08, -3.80, 12.05));
+        Front = ToRoot.TransformPosition(FVector(0.08, 44.50, 12.05));
+        return true;
+    }
+    return AKMBlackFalcon::RaisedIronPoints(Host->GetSkinnedAsset(), Rear, Front)
+        || AKMRedRidge::RaisedIronPoints(Host, Rear, Front);
 }
 
 namespace
@@ -308,12 +318,13 @@ bool SwapAKMSkeletalBase(USkeletalMeshComponent* Host, const TCHAR* TargetPath)
 }
 }
 
-bool AKMBlackFalcon::SetFactorySightPose(USkeletalMeshComponent* Host, bool bRaised)
+bool AKMBlackFalcon::SetFactorySightPose(USkeletalMeshComponent* Host, bool /*bRaised*/)
 {
-    auto* Current = Host ? Host->GetSkeletalMeshAsset() : nullptr;
-    if (!Current || Current->GetPathName() != (bRaised ? FactoryMeshPath : RaisedMeshPath))
+    // AEGIS-74MC R7 uses the clean-rail skeletal base (RaisedMeshPath, old Soviet rear tangent leaf
+    // & front sight trimmed off) together with modular CNC Picatinny iron sights.
+    if (!Host || !InstalledOn(Host))
         return false;
-    return SwapAKMSkeletalBase(Host, bRaised ? RaisedMeshPath : FactoryMeshPath);
+    return SwapAKMSkeletalBase(Host, RaisedMeshPath);
 }
 
 void AKMBodyExterior::Apply(USkeletalMeshComponent* Host, const FString& Body)
@@ -323,13 +334,15 @@ void AKMBodyExterior::Apply(USkeletalMeshComponent* Host, const FString& Body)
 
     const bool RedRidge = Body == AKMRedRidge::Id;
     const bool BlackFalcon = Body == AKMBlackFalcon::Id;
-    if (!BlackFalcon)
-        AKMBlackFalcon::SetFactorySightPose(Host, false);
     if (AKMSoviet::Matches(Host))
     {
         if (RedRidge)
             SwapAKMSkeletalBase(Host, AKMRedRidge::TrimmedBaseMeshPath);
-        else if (Host->GetSkeletalMeshAsset() && Host->GetSkeletalMeshAsset()->GetPathName() == AKMRedRidge::TrimmedBaseMeshPath)
+        else if (BlackFalcon)
+            SwapAKMSkeletalBase(Host, AKMBlackFalcon::RaisedMeshPath);
+        else if (Host->GetSkeletalMeshAsset()
+            && (Host->GetSkeletalMeshAsset()->GetPathName() == AKMRedRidge::TrimmedBaseMeshPath
+                || Host->GetSkeletalMeshAsset()->GetPathName() == AKMBlackFalcon::RaisedMeshPath))
             SwapAKMSkeletalBase(Host, AKMBlackFalcon::FactoryMeshPath);
     }
     const FName WantedTag = RedRidge ? ExteriorTag : BlackFalcon ? BlackFalconTag : NAME_None;

@@ -26,6 +26,8 @@
 #include "../Weapons/RuneOrbBladesComponent.h"
 #include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "../Weapons/HK416HeavyHydraulicComponent.h"
+#include "../Weapons/QBZ191HeatComponent.h"
+#include "../Weapons/AKMFireLanceKineticComponent.h"
 #include "../Skills/ColdSteelSkillRules.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
 #include "../WeaponWeatherStateComponent.h"
@@ -202,6 +204,8 @@ void UColdSteelStatusModel::ReduceAllAbilityCooldowns(float Seconds)
         if(auto* Blades=CurrentPawn->FindComponentByClass<URuneOrbBladesComponent>())Blades->ReduceCooldown(Seconds);
         if(auto* SilentHunter=CurrentPawn->FindComponentByClass<UHK416SilentHunterPulseComponent>())SilentHunter->ReduceCooldown(Seconds,true);
         if(auto* HeavyHyd=CurrentPawn->FindComponentByClass<UHK416HeavyHydraulicComponent>())HeavyHyd->ReduceCooldown(Seconds,true);
+        if(auto* SpiralHeat=CurrentPawn->FindComponentByClass<UQBZ191HeatComponent>())SpiralHeat->ReduceCooldown(Seconds,true);
+        if(auto* FireLance=CurrentPawn->FindComponentByClass<UAKMFireLanceKineticComponent>())FireLance->ReduceCooldown(Seconds,true);
     }
 }
 
@@ -413,6 +417,21 @@ void UColdSteelStatusModel::AddRoseLineRounds(AFPSGAMECharacter* Shooter,const F
     if(Shooter->HasInfiniteReserveAmmo())Item->VirtualMagazineAmmo+=Gain;
     Item->Magazine=Loaded+Gain;
     if(!bNewPlayerTestMode && !bStagingNetworkContainer)bTrainingDirty=true;
+    Shooter->SyncAmmoCountersFromProfile(this);
+}
+
+void UColdSteelStatusModel::ApplyThermalVentAmmoClient(AFPSGAMECharacter* Shooter,const FString& Instance,int32 Magazine,int32 Virtual,int64 ReservePouch)
+{
+    if(!IsValid(Shooter) || Shooter!=CurrentPawn.Get() || !Shooter->IsLocallyControlled()
+        || !Shooter->HasInventoryWeapon() || Shooter->GetActiveWeaponInstance()!=Instance
+        || Instance.IsEmpty() || bNetShadowProfile)return;
+    auto* Item=Current.Items.FindByPredicate([&](const FColdSteelItem& I){return I.InstanceId==Instance;});
+    if(!Item)return;
+    Item->Magazine=FMath::Max(0,Magazine);
+    Item->VirtualMagazineAmmo=FMath::Clamp(Virtual,0,Item->Magazine);
+    const FString AmmoDef=AmmoDefinitionFor(*Item);
+    if(!AmmoDef.IsEmpty() && !Shooter->HasInfiniteReserveAmmoFor(AmmoDef))
+        Current.AmmoPouch.FindOrAdd(AmmoDef)=FMath::Max<int64>(0,ReservePouch);
     Shooter->SyncAmmoCountersFromProfile(this);
 }
 

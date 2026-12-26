@@ -1,5 +1,6 @@
 #include "../Weapons/Kukri/KukriRelentlessComponent.h"
 #include "../Weapons/QBZ191HeatComponent.h"
+#include "../Weapons/AKMFireLanceKineticComponent.h"
 #include "../Weapons/QBZ191VentComponent.h"
 #include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
@@ -303,10 +304,14 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
     // Both local projectiles and server-reconstructed contacts arrive here after
     // ammo, convergence and range. Preserve the unmodified base for stagger.
     const uint8 SpiralPoints=Shot.bMelee||Shot.bMeleeStrike||Shot.bRicochet?0:Shot.QBZ191Heat;
+    const uint8 FireLanceTier=Shot.bMelee||Shot.bMeleeStrike||Shot.bRicochet?0:Shot.AKMFireLanceTier;
     const uint8 ArgentStacks=Shot.bQBZ191Argent&&!Shot.bMelee&&!Shot.bMeleeStrike&&!Shot.bRicochet?Shot.ArgentStacks:0;
     const bool bHeavyPierceToughness=Shot.bHK416HeavyPierce&&!Shot.bMelee&&!Shot.bMeleeStrike&&!Shot.bRicochet;
+    const float FireLanceToughness=UAKMFireLanceKineticComponent::ToughnessBonusForTier(FireLanceTier);
+    const bool bFireLanceToughness=FireLanceToughness>0.f;
     const float HeavyPierceToughness=bHeavyPierceToughness
-        ? FMath::Max(0.f,Damage)*HK416HeavyHydraulic::HeavyPierceToughnessMultiplier : -1.f;
+        ? FMath::Max(0.f,Damage)*HK416HeavyHydraulic::HeavyPierceToughnessMultiplier
+        : (bFireLanceToughness ? FireLanceToughness : -1.f);
     if(bHeavyPierceToughness)
         Damage*=HK416HeavyHydraulic::HeavyPierceDamageMultiplier;
     if(auto* Bound=Cast<ABoundCongregate>(Hit.GetActor());Bound&&Bound->IsTentaclePart(Hit))
@@ -318,7 +323,8 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
         FWeaponDamageParts Impact=Shot.DamagePanel.Total()>0?Shot.DamagePanel.Scaled(Damage/Shot.DamagePanel.Total()):FWeaponDamageParts{Damage,0,0,0};
         UQBZ191HeatComponent::ApplyPhysical(Impact,SpiralPoints);
         UQBZ191VentComponent::ApplyPhysical(Impact,ArgentStacks);
-        const float Applied=Firearm&&Bound->IsTentacleHit(Hit)?Bound->ApplyTentacleShot((ArgentStacks||SpiralPoints>=UQBZ191HeatComponent::Warm)?float(Impact.Total()):Damage):0.f;
+        UAKMFireLanceKineticComponent::ApplyPhysical(Impact,FireLanceTier);
+        const float Applied=Firearm&&Bound->IsTentacleHit(Hit)?Bound->ApplyTentacleShot((ArgentStacks||SpiralPoints>=UQBZ191HeatComponent::Warm||FireLanceTier>=1)?float(Impact.Total()):Damage):0.f;
         if(Result)
         {
             *Result={};Result->bResolved=true;
@@ -388,8 +394,15 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
                     CriticalChance+=Raven->ContactBonus(Shot);
             }
         }
+        const bool bQBZOverlimit=Shot.bQBZ191Overlimit&&!Shot.bMelee&&!Shot.bMeleeStrike&&!Shot.bRicochet;
+        const bool bFireLanceTier4=FireLanceTier>=4;
+        const bool bFireLanceTier3=FireLanceTier==3;
+        if(bQBZOverlimit)
+            CriticalChance+=UQBZ191HeatComponent::OverlimitCritChanceBonus;
+        if(bFireLanceTier3)
+            CriticalChance+=UAKMFireLanceKineticComponent::Tier3CritChanceBonus;
         Prepared.Critical=Shot.bRicochet?Shot.bInheritedCritical:
-            (Weakpoint||((Combat||GuardOtherTarget)&&CriticalRoll*100.f<CoreCombatFormula::CriticalChance(CriticalChance,CombatFormulaRuntime::MonsterCriticalResistance(Victim))));
+            (Weakpoint||bFireLanceTier4||((Combat||GuardOtherTarget)&&CriticalRoll*100.f<CoreCombatFormula::CriticalChance(CriticalChance,CombatFormulaRuntime::MonsterCriticalResistance(Victim))));
         // 要害加成按数值生效：步枪精通与枪械自带（M1911「要害特化」）共用同一乘区，
         // 未声明要害加成的武器 WeakpointPercent 为 0，行为与旧版按 bRifle 判定完全一致。
         float Amount=Damage*(Weakpoint&&Shot.WeakpointPercent>0?1+Shot.WeakpointPercent:1);
@@ -426,7 +439,8 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
             ?HK416HeavyHydraulic::HeavyPierceBrokenCritDamageBonus:0.f;
         // The snapshot sums skill, innate and installed bonuses. Add conditional
         // effects to that same pool before scaling once (+175% = 2.75x).
-        const float CritBonus=Shot.CriticalDamageBonus+WagerBonus+HeavyPierceBrokenCrit;
+        const float FireLanceWeakpointCrit=(bFireLanceTier4 && Weakpoint)?UAKMFireLanceKineticComponent::Tier4WeakpointCritDmgBonus:0.f;
+        const float CritBonus=Shot.CriticalDamageBonus+WagerBonus+HeavyPierceBrokenCrit+FireLanceWeakpointCrit;
         if(!Shot.bRicochet&&Prepared.Critical&&CritBonus>0.f)Amount*=1.f+CritBonus;
         // The fifth valid enemy contact adds its card before scaling the entire damage panel.
         if(Shooter&&Shooter->HasAuthority()&&bAliveBefore&&Damage>0.f&&!Shot.bRicochet&&Shot.Dealer.Enabled
@@ -446,6 +460,7 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
         else
             WeaponHit.Incoming=Panel.Total()>0?Panel.Scaled(Amount/Panel.Total()):FWeaponDamageParts{Amount,0,0,0};
         UQBZ191HeatComponent::ApplyPhysical(WeaponHit.Incoming,SpiralPoints);
+        UAKMFireLanceKineticComponent::ApplyPhysical(WeaponHit.Incoming,FireLanceTier);
         UQBZ191VentComponent::ApplyPhysical(WeaponHit.Incoming,ArgentStacks);
         if(!Shot.bRicochet&&(Shot.AttackMeta==0x10||Shot.AttackMeta==0x15))
         {
@@ -470,7 +485,8 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
             WeaponHit.Incoming.AddedPhysical*=Shot.AzureDragonPhysicalMultiplier;
             Amount=WeaponHit.Incoming.Total();
         }
-        WeaponHit.PhysicalPenetration=UQBZ191HeatComponent::Penetration(Shot.ArmorPenetration,SpiralPoints);
+        WeaponHit.PhysicalPenetration=UAKMFireLanceKineticComponent::Penetration(
+            UQBZ191HeatComponent::Penetration(Shot.ArmorPenetration,SpiralPoints),FireLanceTier);
         WeaponHit.MagicPenetration=Shot.MagicPenetration;
         if(PairedDash)
         {
@@ -565,7 +581,7 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
         bBeyondToughnessRange=EffectiveRangeCM<=0.f
             ||FVector::Dist(Hit.TraceStart,Hit.ImpactPoint)>EffectiveRangeCM;
     }
-    const bool bToughnessBlocked=bFirearmContact&&!bHeavyPierceToughness&&(!bFirearmToughness||bBeyondToughnessRange);
+    const bool bToughnessBlocked=bFirearmContact&&!bHeavyPierceToughness&&!bFireLanceToughness&&(!bFirearmToughness||bBeyondToughnessRange);
     // Damage-derived toughness already contains the pendant damage multiplier;
     // cancel it before applying the independent toughness multiplier.
     const float PendantToughness=PendantBonus.Y/(FixedToughness>=0.f?1.f:PendantBonus.X);
@@ -737,6 +753,16 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
         &&AncientSealSeat::Supports(Shot.ItemDefinition)&&UFPSMeleeLightningComponent::IsEnemy(Victim,Shooter))
         if(auto* Status=UCombatStatusFormula::GetOrAdd(Victim);Status&&!Status->IsImmune())
             UAncientBreakingSealComponent::Apply(Victim,Shooter,Hit.ImpactPoint,AncientSealSeat::Seconds);
+    if(bAliveBefore&&Applied>0.f&&!Shot.bMelee&&!Shot.bMeleeStrike&&!Shot.bRicochet
+        &&SpiralPoints>=UQBZ191HeatComponent::Warm&&Shooter&&Shooter->HasAuthority()
+        &&IsValid(Victim)&&UFPSMeleeLightningComponent::IsEnemy(Victim,Shooter))
+        if(auto* Heat=Shooter->FindComponentByClass<UQBZ191HeatComponent>())
+            Heat->OnAuthoritativeWeaponHit(Victim,Hit,First.Amount,SpiralPoints,Shot.bQBZ191Overlimit);
+    if(bAliveBefore&&(Applied>0.f||(Combat&&Combat->IsDead()))&&!Shot.bMelee&&!Shot.bMeleeStrike&&!Shot.bRicochet
+        &&FireLanceTier>=2&&Shooter&&Shooter->HasAuthority()
+        &&IsValid(Victim)&&UFPSMeleeLightningComponent::IsEnemy(Victim,Shooter))
+        if(auto* FireLance=Shooter->FindComponentByClass<UAKMFireLanceKineticComponent>())
+            FireLance->OnAuthoritativeWeaponHit(Victim,Hit,Direction,First.Amount,FireLanceTier,Combat&&Combat->IsDead());
     // Armor can absorb damage and still leave a visible contact. Lethal hits
     // yield entirely to the existing death/ragdoll presentation.
     if(!Animal&&bFirearmContact&&bAliveBefore&&Amount>0.f&&IsValid(Victim)&&!Victim->IsActorBeingDestroyed()

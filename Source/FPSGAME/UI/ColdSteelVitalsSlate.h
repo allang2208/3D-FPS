@@ -18,7 +18,9 @@ enum class EColdSteelVitalsGlyphKind : uint8
     Stamina,
     MountStamina,
     Experience,
-    GunShield
+    GunShield,
+    ThermalHeat,
+    KineticLance
 };
 
 /** Compact 12px Cold Steel vector glyph for bottom-left player vitals & survival labels. */
@@ -40,6 +42,15 @@ public:
         {
             CustomTint = InColor;
             bHasCustomTint = true;
+            Invalidate(EInvalidateWidgetReason::Paint);
+        }
+    }
+
+    void SetKind(EColdSteelVitalsGlyphKind InKind)
+    {
+        if (Kind != InKind)
+        {
+            Kind = InKind;
             Invalidate(EInvalidateWidgetReason::Paint);
         }
     }
@@ -70,13 +81,17 @@ public:
             case EColdSteelVitalsGlyphKind::MountStamina: return FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("7DC0F2FF")));
             case EColdSteelVitalsGlyphKind::Experience:   return ColdSteelUI::HUDGoldLight;
             case EColdSteelVitalsGlyphKind::GunShield:    return FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("5CCBFF")));
+            case EColdSteelVitalsGlyphKind::ThermalHeat:  return FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF8A42FF")));
+            case EColdSteelVitalsGlyphKind::KineticLance: return FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF6A38FF")));
             default:                                      return FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("BAABD0FF")));
             }
         };
         const FLinearColor Col = (bHasCustomTint ? CustomTint : DefaultColor()) * StyleTint;
         const bool bShadowed = (Kind == EColdSteelVitalsGlyphKind::Stamina
             || Kind == EColdSteelVitalsGlyphKind::MountStamina
-            || Kind == EColdSteelVitalsGlyphKind::GunShield);
+            || Kind == EColdSteelVitalsGlyphKind::GunShield
+            || Kind == EColdSteelVitalsGlyphKind::ThermalHeat
+            || Kind == EColdSteelVitalsGlyphKind::KineticLance);
 
         auto DrawPoly = [&](std::initializer_list<FVector2D> Pts, float WScale = 1.f)
         {
@@ -150,6 +165,17 @@ public:
             // Sleek curved holographic visor shield crest with inner crystal core
             DrawPoly({{2.0,3.6},{4.8,2.2},{7.0,1.9},{9.2,2.2},{12.0,3.6},{11.5,8.2},{9.2,11.0},{7.0,12.5},{4.8,11.0},{2.5,8.2},{2.0,3.6}}, 1.05f);
             DrawPoly({{7.0,4.2},{9.0,6.8},{7.0,9.6},{5.0,6.8},{7.0,4.2}}, 0.85f);
+            break;
+        case EColdSteelVitalsGlyphKind::ThermalHeat:
+            // Sleek tactical twin-tongue thermal flame emblem for QBZ-191 Spiral Overheat bar
+            DrawPoly({{7.0,1.4},{10.2,5.6},{11.2,8.8},{9.4,11.8},{7.0,12.6},{4.6,11.8},{2.8,8.8},{3.8,5.6},{7.0,1.4}}, 1.05f);
+            DrawPoly({{7.0,5.2},{8.6,8.2},{7.0,10.6},{5.4,8.2},{7.0,5.2}}, 0.85f);
+            break;
+        case EColdSteelVitalsGlyphKind::KineticLance:
+            // Sharp knight-lance spearhead + swept Mach shock chevron for AKM FireLance Kinetic Speedometer
+            DrawPoly({{12.2,1.8},{9.2,7.2},{6.8,4.8},{12.2,1.8}}, 1.1f);
+            DrawPoly({{8.0,6.0},{2.0,12.0}}, 1.15f);
+            DrawPoly({{4.2,2.2},{8.2,3.4},{9.6,7.4}}, 0.85f);
             break;
         }
         return Layer + 2;

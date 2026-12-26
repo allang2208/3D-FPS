@@ -1,5 +1,6 @@
 #include "FPSCharacterMovementComponent.h"
 #include "../Weapons/PojunGrip.h"
+#include "../Weapons/AKMFireLanceKineticComponent.h"
 #include "../Skills/LightningHasteSpeed.h"
 #include "../Skills/SwordUppercutWeapon.h"
 #include "../Skills/ShadowStepWeapon.h"
@@ -67,6 +68,8 @@ bool UFPSCharacterMovementComponent::AuthorizeMeleeMove(const FFPSMeleeMoveReque
     if(bShadowStep)Item=ShadowGrip.Primary;
     const bool bShieldCharge=R.Kind==EFPSMeleeMove::ShieldCharge&&Profile&&!Tool&&Profile->ActiveShield()!=nullptr;
     if(bShieldCharge)Item=Profile->ActiveShield();
+    const bool bFireLanceCharge=R.Kind==EFPSMeleeMove::FireLanceJetCharge&&Player&&Player->FindComponentByClass<UAKMFireLanceKineticComponent>()!=nullptr;
+    if(bFireLanceCharge && Profile && !Tool)Item=Profile->ActiveFirearm();
     // The dual thrust uses the same active pair and authored clock as the owner.
     const auto* KukriOffhand=Item&&!Tool&&R.Kind==EFPSMeleeMove::Thrust&&ColdSteelInventory::IsOneHandedMelee(*Item)?
         ColdSteelMelee::PairedOneHandedWeapon(Item,Profile):nullptr;
@@ -78,8 +81,8 @@ bool UFPSCharacterMovementComponent::AuthorizeMeleeMove(const FFPSMeleeMoveReque
         if(!PS||!PS->GetKukriMovement(R.KukriAttackId,uint8(R.Kind),Direction,Limit,Recovery))return false;
         if(KukriDash&&R.Distance!=0.f)return false;
     }
-    if(!Player||!Item||(!HammerUppercut&&!HammerSprint&&!KukriUppercut&&!KukriDash&&!KukriThrust&&!bShadowStep&&!bShieldCharge&&(Tool||!ColdSteelInventory::IsTwoHandedSword(*Item)))
-        ||Player->IsTraversing()||Player->IsSliding()||IsDodging()||IsBipodMovementLocked())return false;
+    if(!Player||!Item||(!HammerUppercut&&!HammerSprint&&!KukriUppercut&&!KukriDash&&!KukriThrust&&!bShadowStep&&!bShieldCharge&&!bFireLanceCharge&&(Tool||!ColdSteelInventory::IsTwoHandedSword(*Item)))
+        ||Player->IsTraversing()||(Player->IsSliding()&&!bFireLanceCharge)||IsDodging()||IsBipodMovementLocked())return false;
     if(R.Direction.ContainsNaN()||R.Direction.GetSafeNormal2D().IsNearlyZero()||!FMath::IsFinite(R.Distance)
         ||R.Distance<0.f||R.Momentum.ContainsNaN())return false;
     if(HammerSprint)return R.Kind==EFPSMeleeMove::HammerAirMomentum?
@@ -147,6 +150,14 @@ bool UFPSCharacterMovementComponent::AuthorizeMeleeMove(const FFPSMeleeMoveReque
         const float ChargeDist=Profile->ShieldChargeStats().ChargeDistanceCM;
         Budget=ChargeDist+24.f;
         Recovery=(ShieldCharge::TotalDurationForDistance(ChargeDist)-ShieldCharge::BraceSeconds)/ActionRate;
+        break;
+    }
+    case EFPSMeleeMove::FireLanceJetCharge:
+    {
+        const auto* FL=Player->FindComponentByClass<UAKMFireLanceKineticComponent>();
+        if(!bFireLanceCharge||!FL||!FL->IsJetChargeDashOpen())return false;
+        Budget=UAKMFireLanceKineticComponent::FootChargeDistanceCM+40.f;
+        Recovery=UAKMFireLanceKineticComponent::FootChargeDuration;
         break;
     }
     default:return false;
@@ -219,6 +230,12 @@ void UFPSCharacterMovementComponent::ProcessMeleeNetworkMove(const FFPSNetworkMo
             // Retry on the next cumulative move instead of permanently rejecting & rubberbanding.
             if(!PS||!PS->IsShieldChargeDashOpen(Player))return;
         }
+        if(R.Kind==EFPSMeleeMove::FireLanceJetCharge)
+        {
+            const auto* FL=Player->FindComponentByClass<UAKMFireLanceKineticComponent>();
+            // Movement packet may arrive slightly ahead of reliable ServerTriggerJetCharge.
+            if(!FL||!FL->IsJetChargeDashOpen())return;
+        }
         if(IsHammerSprintMove(R.Kind))
         {
             const auto* Action=Player->FindComponentByClass<UProductionToolComponent>();
@@ -278,15 +295,26 @@ void UFPSCharacterMovementComponent::ProcessMeleeNetworkMove(const FFPSNetworkMo
     if(Distance<=0.f||Player->IsTraversing()||IsDodging())return;
     const FVector Before=UpdatedComponent->GetComponentLocation();
     if(R.Kind==EFPSMeleeMove::ShadowStep)ApplyShadowStepDashStep(Direction,Distance,false);
-    else if(R.Kind==EFPSMeleeMove::ShieldCharge)
+    else if(R.Kind==EFPSMeleeMove::ShieldCharge || R.Kind==EFPSMeleeMove::FireLanceJetCharge)
     {
-        ApplyShieldChargeStep(Direction,Distance,false,false);
-        if(Authority&&IsFalling()&&ServerMeleeDistance>=ServerMeleeBudget-26.f)
+        const bool bLance=(R.Kind==EFPSMeleeMove::FireLanceJetCharge);
+        ApplyShieldChargeStep(Direction,Distance,false,bLance);
+        if(Authority&&IsFalling())
         {
-            constexpr float AirCarrySpeed=360.f;
-            Velocity.X=Direction.X*AirCarrySpeed;
-            Velocity.Y=Direction.Y*AirCarrySpeed;
-            UpdateComponentVelocity();
+            if(bLance)
+            {
+                Velocity.X=Direction.X*680.f;
+                Velocity.Y=Direction.Y*680.f;
+                Velocity.Z=FMath::Max(Velocity.Z,-120.f);
+                UpdateComponentVelocity();
+            }
+            else if(ServerMeleeDistance>=ServerMeleeBudget-26.f)
+            {
+                constexpr float AirCarrySpeed=360.f;
+                Velocity.X=Direction.X*AirCarrySpeed;
+                Velocity.Y=Direction.Y*AirCarrySpeed;
+                UpdateComponentVelocity();
+            }
         }
     }
     else if((R.Kind==EFPSMeleeMove::Dash||R.Kind==EFPSMeleeMove::HammerDash||R.Kind==EFPSMeleeMove::Zhufeng)&&IsFalling())
@@ -298,7 +326,7 @@ void UFPSCharacterMovementComponent::ProcessMeleeNetworkMove(const FFPSNetworkMo
     const float ForwardMoved=FVector::DotProduct(UpdatedComponent->GetComponentLocation()-Before,Direction);
     if(Authority)
     {
-        if(R.Kind==EFPSMeleeMove::ShieldCharge)
+        if(R.Kind==EFPSMeleeMove::ShieldCharge || R.Kind==EFPSMeleeMove::FireLanceJetCharge)
         {
             // Only sever server replay on a true head-on wall/Boss arrest; slopes, stairs, and drops may vary sub-step projection slightly.
             if(Distance>=6.f&&ForwardMoved<Distance*0.25f)bServerMeleeBlocked=true;

@@ -20,6 +20,7 @@
 #include "../Weapons/M16DawnVerdictComponent.h"
 #include "../Weapons/M16AstralOrrery.h"
 #include "../Weapons/M16AstralOrreryComponent.h"
+#include "../Weapons/QBZ191HeatComponent.h"
 #include "../Weapons/GunsmithSystem.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -217,6 +218,9 @@ bool UFPSPlayerBodyComponent::AcceptGunEvent(FFPSGunEvent& E)
         if(Style==EWeaponTracerStyle::Standard && Item && HK416HeavyHydraulic::IsInstalledParts(Item->Definition,InstalledParts))
             if(const auto* HeavyHyd=Pawn?Pawn->FindComponentByClass<UHK416HeavyHydraulicComponent>():nullptr; HeavyHyd && HeavyHyd->IsHeavyPierceActive())
                 Style=EWeaponTracerStyle::EMRail;
+        if(Style==EWeaponTracerStyle::Standard && Item && UQBZ191HeatComponent::Selected(Item->Definition,InstalledParts))
+            if(const auto* SpiralHeat=Pawn?Pawn->FindComponentByClass<UQBZ191HeatComponent>():nullptr; SpiralHeat && SpiralHeat->LiveHeatPoints()>=UQBZ191HeatComponent::Hot)
+                Style=EWeaponTracerStyle::RedRidge;
         E.RedRidgeBeam.BeamStyle=static_cast<uint8>(Style);
         E.RedRidgeBeam.bPresent=E.Kind==EFPSGunEvent::Shot && E.Hand==0 && WeaponTracerStyle::IsBeam(Style)
             && !E.RedRidgeBeam.Position.ContainsNaN()
@@ -390,7 +394,7 @@ bool UFPSPlayerBodyComponent::PresentGunEvent(const FFPSGunEvent& E,float Age)
                 if(auto* Dawn=Character->FindComponentByClass<UM16DawnVerdictComponent>())Dawn->NotifyShot();
             if(M16AstralOrrery::InstalledOn(Mesh))
                 if(auto* Astral=Character->FindComponentByClass<UM16AstralOrreryComponent>())Astral->NotifyShot();
-            if(AKMRedRidge::InstalledOn(Mesh))
+            if((RepStyle==EWeaponTracerStyle::RedRidge && B.Definition.GunDefinition==AKMRedRidge::Weapon) || AKMRedRidge::InstalledOn(Mesh) || UAKMFireLanceRotorComponent::HasFireLanceOnActor(Character.Get()))
                 if(auto* FLRotor=Character->FindComponentByClass<UAKMFireLanceRotorComponent>())FLRotor->NotifyShot();
             if(M4EnergyAccelerator::InstalledOn(Mesh))
                 if(auto* Energy=Character->FindComponentByClass<UM4EnergyAcceleratorComponent>())

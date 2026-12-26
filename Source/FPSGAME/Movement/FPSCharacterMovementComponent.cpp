@@ -1,4 +1,5 @@
 #include "FPSCharacterMovementComponent.h"
+#include "../Weapons/AKMFireLanceKineticComponent.h"
 #include "EntityBodyContact.h"
 #include "../FPSGAMEPlayerController.h"
 #include "../Monsters/HandBrainFearComponent.h"
@@ -160,7 +161,16 @@ void UFPSCharacterMovementComponent::UpdateFromCompressedFlags(uint8 Flags)
     {
         MaxWalkSpeed = bWantsToSprint ? Player->SprintSpeed : (bWantsToAim ? Player->ADSWalkSpeed : Player->WalkSpeed);
         MaxWalkSpeedCrouched = bWantsToAim ? 220.f * Player->PistolMoveSpeedMultiplier : Player->CrouchSpeed;
-        if(const auto* Guard=UMeleeGuardComponent::Find(Player);Guard&&Guard->IsGuarding()&&!Guard->IsPistolShieldGuard())
+        if(const auto* FireLance=Player->FindComponentByClass<UAKMFireLanceKineticComponent>())
+    {
+        const float LanceMul=FireLance->MoveSpeedMultiplier();
+        if(LanceMul>1.f)
+        {
+            MaxWalkSpeed*=LanceMul;
+            MaxWalkSpeedCrouched*=LanceMul;
+        }
+    }
+    if(const auto* Guard=UMeleeGuardComponent::Find(Player);Guard&&Guard->IsGuarding()&&!Guard->IsPistolShieldGuard())
         {
             const float GuardMoveMul=Guard->GuardMoveSpeedMultiplier();
             MaxWalkSpeed*=GuardMoveMul;

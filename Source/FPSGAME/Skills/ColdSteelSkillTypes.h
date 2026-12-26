@@ -215,6 +215,9 @@ struct FColdSteelSkillShot
     bool bHK416HeavyPierce = false;
     // Captured at launch on this side of the network. Never supplied by a hit report.
     uint8 QBZ191Heat = 0;
+    bool bQBZ191Overlimit = false;
+    uint8 AKMFireLanceTier = 0;
+    bool bAKMFireLanceCrit = false;
     bool bM16DawnVerdict = false;
     float FirearmCriticalStunSeconds = 0.f;
     float WeakpointPercent = 0;

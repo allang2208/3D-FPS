@@ -223,6 +223,27 @@ void AStableRidingHorse::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
     DOREPLIFETIME(AStableRidingHorse,PivotDegreesPerSecond);
     DOREPLIFETIME(AStableRidingHorse,bWildernessQuestHorse);
     DOREPLIFETIME(AStableRidingHorse,bPerkinsMountedHorse);
+    DOREPLIFETIME(AStableRidingHorse,FireLanceDragonSurgeUntil);
+}
+
+void AStableRidingHorse::ApplyFireLanceDragonSurge(float DurationSeconds, float SpeedScale)
+{
+    if (!HasAuthority() || DurationSeconds <= 0.f) return;
+    const double ClockNow = (GetWorld() && GetWorld()->GetGameState())
+        ? GetWorld()->GetGameState()->GetServerWorldTimeSeconds()
+        : (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.);
+    FireLanceDragonSurgeUntil = FMath::Max(FireLanceDragonSurgeUntil, ClockNow + double(DurationSeconds));
+    FireLanceDragonSpeedScale = FMath::Clamp(SpeedScale, 1.0f, 1.6f);
+    bExhausted = false;
+    ForceNetUpdate();
+}
+
+bool AStableRidingHorse::IsFireLanceDragonSurgeActive() const
+{
+    const double ClockNow = (GetWorld() && GetWorld()->GetGameState())
+        ? GetWorld()->GetGameState()->GetServerWorldTimeSeconds()
+        : (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.);
+    return ClockNow < FireLanceDragonSurgeUntil;
 }
 
 void AStableRidingHorse::ConfigureWildernessQuestHorse(FGuid InHorseId, bool bInPerkinsMount)
@@ -717,8 +738,9 @@ void AStableRidingHorse::Tick(float Delta)
             if(auto* OwnerPawn=KeeperModel->RuntimePawn())
                 UpdateFollowFeedback(Now,FVector::Dist(GetActorLocation(),OwnerPawn->GetActorLocation()));
         }
+        const bool bDragonSurge = IsFireLanceDragonSurgeActive();
         const bool Running=Rider
-            ? (bRiddenCanter && GetVelocity().SizeSquared2D()>FMath::Square(325.f))
+            ? (!bDragonSurge && bRiddenCanter && GetVelocity().SizeSquared2D()>FMath::Square(325.f))
             : (bFollowing && !bExhausted && bUsingCanterGait && GetVelocity().SizeSquared2D()>FMath::Square(FMath::Max(260.f,ExpectedWalkSpeed()*1.25f)));
         UpdateStamina(Delta,Running);
         if(AffixBonuses.NaturalRegenPerSecondPct>0.f && !IsRetreating() && HasActiveKeeper() && Health>0.f && Health<MaxHealth)
@@ -746,11 +768,14 @@ void AStableRidingHorse::Tick(float Delta)
     {
         auto* Move=GetCharacterMovement();
         const auto Tack=TackBonuses();
-        const float BaseSpeed=Throttle<0.f?93.75f:(bRiddenCanter?870.f:165.f);
-        const float GaitTraitScale=bRiddenCanter?Traits.SpeedScale():WalkSpeedScale();
-        const float AffixSpeed=AffixBonuses.BaseMoveMultiplier*(bRiddenCanter?AffixBonuses.CanterSpeedMultiplier:1.f);
-        const float TackSpeed=bRiddenCanter?(1.f+Tack.SpeedBonus):1.f;
-        Move->MaxWalkSpeed=BaseSpeed*GaitTraitScale*AffixSpeed*TackSpeed*MovementScale;
+        const bool bDragonSurge=IsFireLanceDragonSurgeActive();
+        const bool bEffectiveCanter=bRiddenCanter || (bDragonSurge && Throttle>0.1f);
+        const float BaseSpeed=Throttle<0.f?93.75f:(bEffectiveCanter?870.f:165.f);
+        const float GaitTraitScale=bEffectiveCanter?Traits.SpeedScale():WalkSpeedScale();
+        const float AffixSpeed=AffixBonuses.BaseMoveMultiplier*(bEffectiveCanter?AffixBonuses.CanterSpeedMultiplier:1.f);
+        const float TackSpeed=bEffectiveCanter?(1.f+Tack.SpeedBonus):1.f;
+        const float DragonMul=bDragonSurge?FireLanceDragonSpeedScale:1.f;
+        Move->MaxWalkSpeed=BaseSpeed*GaitTraitScale*AffixSpeed*TackSpeed*MovementScale*DragonMul;
         SmoothedSteering=FMath::Lerp(SmoothedSteering,Steering,1.f-FMath::Exp(-13.f*Delta));
         if(FMath::Abs(SmoothedSteering)>.005f)
         {

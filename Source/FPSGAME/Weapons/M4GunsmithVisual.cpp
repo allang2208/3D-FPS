@@ -70,6 +70,7 @@ void AFPSGAMECharacter::SetGunsmithOpticVariant(const FString& Variant)
         if (RidgeRail) AKMRedRidge::SetIronSightPose(RidgeRail, bHolographicOptic);
         if (AKMBlackFalcon::InstalledOn(AKMViewmodel) && AKMBlackFalcon::SetFactorySightPose(AKMViewmodel,!bHolographicOptic))
             bSightCalibrated=false;
+        UpdateFoldingSights(0.f);
         if (!HolographicOptic) return;
         if (bHolographicOptic && RidgeRail)
         {
@@ -317,6 +318,7 @@ void AFPSGAMECharacter::SetGunsmithOpticVariant(const FString& Variant)
         }
         if(LPVORing){const bool bShowRing=LPVO&&bHolographic;LPVORing->SetVisibility(bShowRing);if(!bShowRing)LPVORing->SetStaticMesh(nullptr);LPVORing->SetRelativeRotation(FRotator(0,0,(LPVOMagnification-1.f)*24.f));}
         if(HolographicOptic)HolographicOptic->SetVisibility(bHolographic);
+        UpdateFoldingSights(0.f);
         return;
     }
     bHolographic = bHolographic && bUsingM4Infima && bInventoryWeaponReady;

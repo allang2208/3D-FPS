@@ -1191,6 +1191,9 @@ private:
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19SemiOffAnimation;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19MeleeMissAnimation;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19MeleeHitAnimation;
+    // AKM FireLance MW19 bayonet thrust clips (D = hit, A = miss).
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19FireLanceMissAnimation;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19FireLanceHitAnimation;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19GripRefAngled;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19GripRefVertical;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> MW19GripRefCanted;

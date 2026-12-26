@@ -67,6 +67,7 @@
 #include "../Weapons/ASH12DirectFit.h"
 #include "../Weapons/ResonanceGripR2.h"
 #include "../Weapons/M16AstralOrrery.h"
+#include "../Weapons/LegendaryIronSightAssets.h"
 #include "../Weapons/AKMBodyExterior.h"
 #include "../Weapons/M24Attachments.h"
 #include "../Weapons/M24Bipod.h"
@@ -362,6 +363,8 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
             if(D==M4FrostArcane::Weapon && Part.Key==M4FrostArcane::Slot && Key==M4EnergyAccelerator::Id)
             {
                 Add(M4EnergyAccelerator::MeshPath,true);
+                Add(LegendaryIronSights::M4EnergySpec.RearMeshPath,true);
+                Add(LegendaryIronSights::M4EnergySpec.FrontMeshPath,true);
                 Add(M4EnergyAccelerator::DischargeBurstMeshPath,false);
                 Add(M4EnergyAccelerator::DischargeBurstMatPath,false);
                 Add(M4EnergyAccelerator::RailTrailMeshPath,false);
@@ -387,6 +390,8 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
             if(D==M4FrostArcane::Weapon && Part.Key==M4FrostArcane::Slot && Key==M4FrostArcane::Id)
             {
                 Add(M4FrostArcane::MeshPath,true);
+                Add(LegendaryIronSights::M4FrostSpec.RearMeshPath,true);
+                Add(LegendaryIronSights::M4FrostSpec.FrontMeshPath,true);
                 Add(M4FrostArcane::CryoSmokeMaterialPath,false);
                 Add(M4FrostArcane::CryoSmokeStreamNiagaraPath,false);
                 Add(M4FrostArcane::VentMistMaterialPath,false);
@@ -413,6 +418,9 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
             if(D==ASH12Eclipse::Weapon && Part.Key==ASH12Eclipse::Slot && (Key==ASH12Eclipse::Id || Key==ASH12Eclipse::RoseId))
             {
                 Add(Key==ASH12Eclipse::RoseId?ASH12Eclipse::RosePath:ASH12Eclipse::MeshPath,true);
+                const auto& Spec = Key==ASH12Eclipse::RoseId ? LegendaryIronSights::ASH12RoseLineSpec : LegendaryIronSights::ASH12EclipseSpec;
+                Add(Spec.RearMeshPath,true);
+                Add(Spec.FrontMeshPath,true);
                 continue;
             }
             if(D==M16DawnVerdict::Weapon && Part.Key==M16DawnVerdict::Slot && Key==M16DawnVerdict::Id)
@@ -423,6 +431,8 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
             if(D==M16AstralOrrery::Weapon && Part.Key==M16AstralOrrery::Slot && Key==M16AstralOrrery::Id)
             {
                 Add(M16AstralOrrery::MeshPath,true);
+                Add(LegendaryIronSights::M16AstralSpec.RearMeshPath,true);
+                Add(LegendaryIronSights::M16AstralSpec.FrontMeshPath,true);
                 Add(M16AstralOrrery::OrbCoreMeshPath,false);
                 Add(M16AstralOrrery::Ring1MeshPath,false);
                 Add(M16AstralOrrery::Ring2MeshPath,false);
@@ -434,6 +444,8 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
             if(D==AKMRedRidge::Weapon && Part.Key==AKMRedRidge::Slot && Key==AKMBlackFalcon::Id)
             {
                 Add(AKMBlackFalcon::MeshPath,true);
+                Add(LegendaryIronSights::AKMAegisSpec.RearMeshPath,true);
+                Add(LegendaryIronSights::AKMAegisSpec.FrontMeshPath,true);
                 if(AKMBlackFalcon::IsFactoryOption(Parts.FindRef(TEXT("optic"))))Add(AKMBlackFalcon::RaisedMeshPath,true);
                 if(AKMBlackFalcon::IsFactoryOption(Parts.FindRef(TEXT("stock"))))Add(AKMBlackFalcon::StockPath,true);
                 if(AKMBlackFalcon::IsFactoryOption(Parts.FindRef(TEXT("reargrip"))))Add(AKMBlackFalcon::RearGripPath,true);

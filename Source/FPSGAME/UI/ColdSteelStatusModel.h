@@ -693,6 +693,7 @@ public:
     int32 ReloadCowboyPistol(const FString& InstanceId,int32 Capacity);
     bool EjectDualPistolCases(const FString& InstanceId,bool DiscardLive);
     void AddRoseLineRounds(AFPSGAMECharacter* Shooter,const FString& Instance,int32 Rounds);
+    void ApplyThermalVentAmmoClient(AFPSGAMECharacter* Shooter,const FString& Instance,int32 Magazine,int32 Virtual,int64 ReservePouch);
     int32 ConsumeAmmo(int32 Requested, bool bCompletedReload=false, bool bReloadStep=false, int32 NeedsCycle=0);
     bool ClearRevolverSpentCases(bool bDiscardLiveRounds = false);
     int32 AmmoCount() const;

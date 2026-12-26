@@ -675,4 +675,6 @@ private:
     int32 DisplayedGunShieldMode = -1;
     TWeakObjectPtr<const class UHK416SilentHunterPulseComponent> CachedQuickBarSilentHunter;
     TWeakObjectPtr<const class UHK416HeavyHydraulicComponent> CachedQuickBarHeavyHydraulic;
+    TWeakObjectPtr<const class UQBZ191HeatComponent> CachedQuickBarSpiralHeat;
+    TWeakObjectPtr<const class UAKMFireLanceKineticComponent> CachedQuickBarFireLance;
 };

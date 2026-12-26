@@ -1,6 +1,7 @@
 #include "ColdSteelPlayerState.h"
 #include "Misc/ScopeExit.h"
 #include "../Weapons/QBZ191HeatComponent.h"
+#include "../Weapons/AKMFireLanceKineticComponent.h"
 #include "../Weapons/QBZ191VentComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -83,17 +84,18 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
     ON_SCOPE_EXIT { SendGenericMagazine(Instance,Sequence); };
     const auto* Item=ShadowModel->Equipped();
     const auto* Health=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
+    const auto* G=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
+    const auto Installed=Item&&G?G->Installed(*Item):TMap<FString,FString>();
+    const bool bFireLanceBody=Item&&UAKMFireLanceKineticComponent::Selected(Item->Definition,Installed);
     const double Now=GetWorld()->GetTimeSeconds();
-    if(!Item||!IsGenericFirearm(*Item)||Item->InstanceId!=Instance||Instance!=Pawn->GetActiveWeaponInstance()
+    if(!Item||!G||!IsGenericFirearm(*Item)||Item->InstanceId!=Instance||Instance!=Pawn->GetActiveWeaponInstance()
         ||!Health||Health->IsDead()||HasAuthorityConsumableReservation(Pawn)||!PendingCastSkill.IsNone()
-        ||Pawn->IsCastBlockingLeftHandAction()||Pawn->IsTraversing()||Pawn->IsDodging()||Pawn->IsSliding()
+        ||Pawn->IsCastBlockingLeftHandAction()||Pawn->IsTraversing()||Pawn->IsDodging()||(Pawn->IsSliding()&&!bFireLanceBody)
         ||WeaponReloadStages::NeedsCycle(*Item)
         ||Rounds<1||Rounds>Pawn->GetMagazineCapacity())return;
     // The server magazine is the only source of live rounds. A clock expiring
     // or a hit receipt cannot reload it.
     if(const auto* Reload=PistolReloads.Find(Instance);Reload && Reload->Active)return;
-    const auto* G=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
-    const auto Installed=G->Installed(*Item);
     const int32 Capacity=FMath::Clamp(G->CalculateItem(*Item,Installed).Capacity,0,1000);
     const int32 Available=Item->Magazine;
     if(Available<=0||Available>Capacity)return;
@@ -120,6 +122,7 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
     const bool bThermalBody=UQBZ191HeatComponent::Selected(Item->Definition,Installed);
     auto* Heat=Pawn->bUseQBZ191?Pawn->FindComponentByClass<UQBZ191HeatComponent>():nullptr;
     if(Heat)Heat->Equip(bThermalBody?Instance:FString());
+    if(bThermalBody && Heat && Heat->IsFiringBlocked(Instance))return;
     const bool bArgent=UQBZ191VentComponent::Selected(Item->Definition,Installed);
     auto* Vent=Pawn->bUseQBZ191?Pawn->FindComponentByClass<UQBZ191VentComponent>():nullptr;
     if(Vent)Vent->Equip(bArgent?Instance:FString());
@@ -148,12 +151,15 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
     if(Installed.FindRef(TEXT("muzzle"))==SuppressorAssets::VexHeavyId)
         if(auto* Vex=Pawn->FindComponentByClass<UVexHeavySuppressorComponent>())
             Launch.bVexHeavyEmpowered=Vex->ConsumeEmpoweredShotAuthority(Instance);
-    Launch.QBZ191Heat=bThermalBody && Heat?Heat->Commit(Instance,Sequence):0;
+    auto* FireLance=bFireLanceBody?Pawn->FindComponentByClass<UAKMFireLanceKineticComponent>():nullptr;
+    if(FireLance)FireLance->Equip(Instance);
+    Launch.QBZ191Heat=bThermalBody && Heat?Heat->Commit(Instance,Sequence,&Launch.bQBZ191Overlimit):0;
+    Launch.AKMFireLanceTier=bFireLanceBody && FireLance?FireLance->CommitShot(Instance,&Launch.bAKMFireLanceCrit):0;
     Launch.bArgentBody=bArgent;
     Launch.ArgentStacks=Vent && bArgent ? Vent->StacksFor(Instance) : 0;
     // Hold the authoritative weapon modifiers across flight, even when the shooter
     // changes weapon, drops a stack or starts a new cloak before impact.
-    const bool bCaptureBody=bHeavyHydBody || bThermalBody || bArgent ||
+    const bool bCaptureBody=bHeavyHydBody || bThermalBody || bArgent || bFireLanceBody ||
         HK416SilentHunter::IsInstalledParts(Item->Definition,Installed);
     if (bCaptureBody)
         Launch.BodyShot=MakeShared<FColdSteelSkillShot>(ColdSteelSkills::Snapshot(Pawn,Item,true));
@@ -173,6 +179,7 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
         Launch.Trajectory=MakeShared<FGunTrajectory>();
         CaptureGunTrajectory(*Launch.Trajectory,Pawn,*Item,Interval);
         Launch.Trajectory->MaxTargets+=UQBZ191HeatComponent::ExtraTargets(Launch.QBZ191Heat);
+        Launch.Trajectory->MaxTargets+=UAKMFireLanceKineticComponent::ExtraTargets(Launch.AKMFireLanceTier);
         if(bHeavyPierceShot)Launch.Trajectory->MaxTargets+=HK416HeavyHydraulic::HeavyPiercePenetrationTargets;
     }
     static const auto* Scale=IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Ballistics.SpeedScale"));
@@ -211,6 +218,74 @@ void AColdSteelPlayerState::ClientRoseLineRounds_Implementation(AFPSGAMECharacte
     if(!IsValid(Shooter) || Shooter!=GetPawn() || !Shooter->IsLocallyControlled())return;
     if(auto* Profile=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())
         Profile->AddRoseLineRounds(Shooter,Instance,Rounds);
+}
+
+int32 AColdSteelPlayerState::RefillThermalVentFromReserve(AFPSGAMECharacter* Shooter,const FString& Instance,float CapacityFraction)
+{
+    if(!HasAuthority() || !IsValid(Shooter) || GetPawn()!=Shooter || !ShadowModel
+        || Shooter->GetActiveWeaponInstance()!=Instance || CapacityFraction<=0.f)return 0;
+    auto* Item=ShadowModel->Current.Items.FindByPredicate([&](const auto& I){return I.InstanceId==Instance;});
+    const auto* G=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
+    if(!G || !Item || Item->InstanceId!=Instance || !UQBZ191HeatComponent::Selected(Item->Definition,G->Installed(*Item)))return 0;
+    const int32 Capacity=FMath::Clamp(G->CalculateItem(*Item,G->Installed(*Item)).Capacity,1,1000);
+    const int32 Missing=FMath::Max(0,Capacity-Item->Magazine);
+    if(Missing<=0)return 0;
+    const int32 Wanted=FMath::Min(Missing,FMath::Max(1,FMath::RoundToInt(float(Capacity)*FMath::Clamp(CapacityFraction,0.f,1.f))));
+    const FString AmmoDef=ShadowModel->AmmoDefinitionFor(*Item);
+    const bool bInfinite=Shooter->HasInfiniteReserveAmmoFor(AmmoDef);
+    const int64 AvailableReserve=bInfinite?int64(Wanted):ShadowModel->Current.AmmoPouch.FindRef(AmmoDef);
+    const int32 Taken=int32(FMath::Min<int64>(Wanted,FMath::Max<int64>(0,AvailableReserve)));
+    if(Taken<=0)return 0;
+
+    const auto BeforePouch=ShadowModel->Current.AmmoPouch;
+    Item->Magazine+=Taken;
+    if(bInfinite)Item->VirtualMagazineAmmo+=Taken;
+    else ShadowModel->Current.AmmoPouch.FindOrAdd(AmmoDef)=FMath::Max<int64>(0,ShadowModel->Current.AmmoPouch.FindRef(AmmoDef)-Taken);
+    if(auto* Ledger=ServerGunLedgers.Find(Instance))Ledger->Magazine=Item->Magazine;
+    RecordPistolPouchChange(BeforePouch);
+    ApplyGenericCounters(Shooter,ShadowModel);
+    bServerDirty=true;
+    ServerSaveTimer=20.f;
+    // SendPistolAmmo delivers Magazine + AmmoPouch + PistolPouchDelta through the single ordered revision receipt.
+    SendPistolAmmo();
+    return Taken;
+}
+
+int32 AColdSteelPlayerState::RefillFireLanceReserveRounds(AFPSGAMECharacter* Shooter,const FString& Instance,int32 Rounds)
+{
+    if(!HasAuthority() || !IsValid(Shooter) || GetPawn()!=Shooter || !ShadowModel
+        || Shooter->GetActiveWeaponInstance()!=Instance || Rounds<=0)return 0;
+    auto* Item=ShadowModel->Current.Items.FindByPredicate([&](const auto& I){return I.InstanceId==Instance;});
+    const auto* G=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
+    if(!G || !Item || Item->InstanceId!=Instance || !UAKMFireLanceKineticComponent::Selected(Item->Definition,G->Installed(*Item)))return 0;
+    const int32 Capacity=FMath::Clamp(G->CalculateItem(*Item,G->Installed(*Item)).Capacity,1,1000);
+    const int32 Missing=FMath::Max(0,Capacity-Item->Magazine);
+    if(Missing<=0)return 0;
+    const int32 Wanted=FMath::Min(Missing,Rounds);
+    const FString AmmoDef=ShadowModel->AmmoDefinitionFor(*Item);
+    const bool bInfinite=Shooter->HasInfiniteReserveAmmoFor(AmmoDef);
+    const int64 AvailableReserve=bInfinite?int64(Wanted):ShadowModel->Current.AmmoPouch.FindRef(AmmoDef);
+    const int32 Taken=int32(FMath::Min<int64>(Wanted,FMath::Max<int64>(0,AvailableReserve)));
+    if(Taken<=0)return 0;
+
+    const auto BeforePouch=ShadowModel->Current.AmmoPouch;
+    Item->Magazine+=Taken;
+    if(bInfinite)Item->VirtualMagazineAmmo+=Taken;
+    else ShadowModel->Current.AmmoPouch.FindOrAdd(AmmoDef)=FMath::Max<int64>(0,ShadowModel->Current.AmmoPouch.FindRef(AmmoDef)-Taken);
+    if(auto* Ledger=ServerGunLedgers.Find(Instance))Ledger->Magazine=Item->Magazine;
+    RecordPistolPouchChange(BeforePouch);
+    ApplyGenericCounters(Shooter,ShadowModel);
+    bServerDirty=true;
+    ServerSaveTimer=20.f;
+    SendPistolAmmo();
+    return Taken;
+}
+
+void AColdSteelPlayerState::ClientThermalVentAmmo_Implementation(AFPSGAMECharacter* Shooter,const FString& Instance,int32 Magazine,int32 Virtual,int64 ReservePouch)
+{
+    if(!IsValid(Shooter) || Shooter!=GetPawn() || !Shooter->IsLocallyControlled())return;
+    if(auto* Profile=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())
+        Profile->ApplyThermalVentAmmoClient(Shooter,Instance,Magazine,Virtual,ReservePouch);
 }
 
 const AColdSteelPlayerState::FGenericLaunch* AColdSteelPlayerState::FindGenericLaunch(const FColdSteelNetHitReport& Report,const APawn* Pawn) const

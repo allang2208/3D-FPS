@@ -1079,9 +1079,11 @@ void AVillageSmartTurret::FireRound(const FSmartTurretWeaponStats& Stats, const 
 {
     if (!Ballistics || CurrentAmmo <= 0) return;
 
-    CurrentAmmo = FMath::Max(0, CurrentAmmo - 1);
     auto* Spiral=MountedWeapon.Definition==TEXT("ue_qbz191")?FindComponentByClass<UQBZ191HeatComponent>():nullptr;
-    const uint8 SpiralPoints=Spiral?Spiral->Commit(MountedWeapon.InstanceId):0;
+    if (Spiral && Spiral->IsFiringBlocked(MountedWeapon.InstanceId)) return;
+    CurrentAmmo = FMath::Max(0, CurrentAmmo - 1);
+    bool bSpiralOverlimit=false;
+    const uint8 SpiralPoints=Spiral?Spiral->Commit(MountedWeapon.InstanceId,0,&bSpiralOverlimit):0;
     const auto* Vent=MountedWeapon.Definition==TEXT("ue_qbz191")?FindComponentByClass<UQBZ191VentComponent>():nullptr;
     NextFireTime = Now + Stats.FireInterval*(Spiral?Spiral->IntervalScale(MountedWeapon.InstanceId):1.)
         *(Vent?Vent->IntervalScale(MountedWeapon.InstanceId):1.);
@@ -1112,6 +1114,7 @@ void AVillageSmartTurret::FireRound(const FSmartTurretWeaponStats& Stats, const 
     {
         HotRound.Emplace(ColdSteelSkills::Snapshot(this,&MountedWeapon,true));
         HotRound->QBZ191Heat=SpiralPoints;
+        HotRound->bQBZ191Overlimit=bSpiralOverlimit;
     }
 
     for (int32 P = 0; P < Pellets; ++P)
@@ -1137,7 +1140,10 @@ void AVillageSmartTurret::FireRound(const FSmartTurretWeaponStats& Stats, const 
             HotRound.IsSet()?&HotRound.GetValue():nullptr);
     }
 
-    MulticastShotFX(Start, AimDir, Stats.bSuppressed, static_cast<uint8>(Stats.TracerStyle));
+    const uint8 TurretVisualStyle = (SpiralPoints >= uint8(UQBZ191HeatComponent::Hot))
+        ? static_cast<uint8>(EWeaponTracerStyle::RedRidge)
+        : static_cast<uint8>(Stats.TracerStyle);
+    MulticastShotFX(Start, AimDir, Stats.bSuppressed, TurretVisualStyle);
 
     if (CurrentAmmo <= 0)
     {
