@@ -2,6 +2,14 @@
 
 2026-12-23。正式角色是 Jason 持长戟的重装人形领主。制作版本为 Stage2R8 高模、Stage2R9 分件、Stage4AttacksR9 持械整身及 Stage5Lord 游戏代码。[制作说明](../../../SourceAssets/PriestessGuardSet20261222/README.md) · [护甲经验](../../../skills/_shared/ue5-clothing-workflow/references/articulated-plate.md) · [包清单](assets.json)
 
+## 2026-12-26 · PursuitR7
+
+本次更新覆盖 ReachR2 至 PursuitR7。领主的受击体、动作混合与步态、普攻轮换、击退、击倒、直线追击及后退目标截击共用原先的 69 个正式包。主客端一起更新。重建受击体用 Stage5Lord 下的 pose_sample.py 和 pose_bake.py，详见[制作说明](../../../SourceAssets/PriestessGuardSet20261222/README.md)。
+
+完整工程已接入远端枪击判定。仓库基线缺少共享的 ColdSteelPlayerHitSettlement.cpp，补齐同版共享文件后按需应用[远端枪击补丁](Integration/GuardGunHit.patch)。已有 GuardTarget 判定的工作站跳过此补丁。叶穴与预载沿用下文的独立补丁。
+
+工作站已编译 FPSGAMEEditor，执行 `-run=PriestessGuardAudit -Backpedal -nullrhi`。20、30、60 Hz 单招共 150 场，自由交战 12 场。明细保存在本机 [PursuitR7](F:/FPSGAMEData/ArtProduction/PriestessGuardSet20261222/Stage5Lord/PursuitR7/backpedal.json)。该结果针对完整工作站的无界面场景，未覆盖独立仓库构建或真实网络传输。
+
 ## 恢复内容
 
 1. [角色](../../../Source/FPSGAME/Monsters/PriestessGuardLord.cpp)、[动画控制](../../../Source/FPSGAME/Monsters/PriestessGuardAnimInstance.cpp)、60 Hz 接触及位移采样、F6 入口、重装互斥、核心属性和韧性随源码提交。大旋风和冲刺突刺从起手分别计冷却 20 秒、10 秒。客户端按同一个动作序号、时间和过渡还原表现。联机各端需要同版代码。

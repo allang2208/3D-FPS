@@ -1,5 +1,6 @@
 #include "MonsterBTNodes.h"
 #include "MonsterAIContract.h"
+#include "PriestessGuardLord.h"
 #include "ChestSerpentElite.h"
 #include "AbyssalChoirMatriarch.h"
 #include "UnknownHumanoid.h"
@@ -399,6 +400,10 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
     const bool bMoved=AI->NavigateTo(LiveDest,SightOK?DefaultStop:40.f,0.22f,Dt,SightOK?Victim:nullptr);
     C->SetLocomotion(bMoved,Returning);
     if(!bMoved&&!Returning&&IsValid(Victim))Contract->FaceMonsterCombatTarget(Victim,Dt);
+    // Straight halberd pursuit feeds movement input every frame. Restarting the
+    // task every 250 ms drops a frame of input and brakes the guard at low Hz.
+    // Attack, hold, lost-target and return decorators still interrupt the task.
+    if(bMoved && IsValid(Victim) && AI->GetPawn()->IsA<APriestessGuardLord>())return;
    }
   }
   else if(SameLevel&&FVector::Dist2D(Dest,Feet)<=Stop)

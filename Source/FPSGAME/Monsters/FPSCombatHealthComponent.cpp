@@ -1,5 +1,6 @@
 #include "FPSCombatHealthComponent.h"
 #include "DrownedNunLord.h"
+#include "PriestessGuardLord.h"
 #include "../Movement/HorseRiderComponent.h"
 #include "../Movement/StableRidingHorse.h"
 #include "../Weapons/EagleTalonGuardComponent.h"
@@ -539,7 +540,8 @@ void UFPSCombatHealthComponent::ClientApplyM27HitStatus_Implementation(AActor* S
 void UFPSCombatHealthComponent::QueueUnifiedFallbackKnockback(AActor* Attacker, float AcceptedDamage, const UDamageType* Type)
 {
     const auto* Nun=IsValid(Attacker)?Cast<ADrownedNunLord>(Attacker):nullptr;
-    const float SpecifiedDistance=Nun?Nun->CurrentAttackPush():0.f;
+    const auto* Guard=IsValid(Attacker) && Type && Type->IsA<UEnemyMeleeDamage>() ? Cast<APriestessGuardLord>(Attacker) : nullptr;
+    const float SpecifiedDistance=Nun ? Nun->CurrentAttackPush() : Guard ? Guard->CurrentAttackPush() : 0.f;
     if (SpecifiedDistance<=0.f && UnifiedFallbackKnockbackTuning::CVarUnifiedFallbackKnockback.GetValueOnAnyThread() <= 0) return;
     ACharacter* OwnerChar = Cast<ACharacter>(GetOwner());
     UWorld* World = GetWorld();

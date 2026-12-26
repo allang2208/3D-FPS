@@ -10,6 +10,7 @@ class UPriestessGuardAuditCommandlet : public UCommandlet
 public:
     virtual int32 Main(const FString& Params) override;
 private:
+    int32 Backpedal(const FString& Params);
     UFUNCTION()
     void Received(AActor* Victim, float Damage, const UDamageType* Type, AController* By, AActor* Causer);
     TMap<AActor*,int32> Hits;

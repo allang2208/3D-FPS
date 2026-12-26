@@ -1,0 +1,22 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
+@@ -49,4 +49,5 @@
+ #include "../Monsters/FPSCombatHealthComponent.h"
+ #include "../Monsters/MonsterCombatComponent.h"
++#include "../Monsters/PriestessGuardLord.h"
+ #include "../Survival/FPSSurvivalComponent.h"
+ #include "../Skills/ColdSteelSkillTypes.h"
+@@ -438,4 +439,6 @@
+     {
+     const bool bCrownTarget=Report.Target&&Cast<ARootCrownRigPreview>(Report.Target.Get());
++    const auto* GuardTarget=Cast<APriestessGuardLord>(Report.Target.Get());
++    if(GuardTarget && Prepared.bGunContact && !GuardTarget->ResolveGunHit(Hit,Report.ClientFireTime))return false;
+     // Organ-pool actors require a bone for their history lookup. Derive it from
+     // the authority mesh at the reported impact; the client's bone is ignored.
+@@ -461,5 +464,5 @@
+         && Cast<AMagicCrystalConstructBoss>(Report.Target.Get())
+         && Cast<AMagicCrystalConstructBoss>(Report.Target.Get())->IsPhase1Immovable();
+-    if(Report.Target&&!bHistoryBone&&!bCrownTarget&&!bConstructPhase1&&Hit.BoneName.IsNone())
++    if(Report.Target&&!GuardTarget&&!bHistoryBone&&!bCrownTarget&&!bConstructPhase1&&Hit.BoneName.IsNone())
+     {
+         if(auto* Mesh=Report.Target->FindComponentByClass<USkeletalMeshComponent>())

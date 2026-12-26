@@ -11,13 +11,32 @@ class UAnimSequence;
 class UMaterialInstanceDynamic;
 class UMonsterCombatComponent;
 class UStaticMeshComponent;
+class UCapsuleComponent;
 
 UENUM()
 enum class EPriestessMotion : uint8
 {
     Idle, Walk, Run, IdleToWalk, WalkToIdle, WalkToRun, RunToWalk,
     Thrust, Sweep, Chop, ChargeThrust, Whirlwind,
-    Hit, HitToStun, StunIn, Stun, StunOut, StunToDown, Knockdown, GetUp, Dead
+    Hit, HitToStun, StunIn, Stun, StunOut, StunToDown, Knockdown, GetUp, Dead, StepBack
+};
+
+// Shared sampling state for visual animation and the lightweight server hit volumes.
+struct FPriestessPlayback
+{
+    EPriestessMotion Active = EPriestessMotion::Idle, From = EPriestessMotion::Idle, Gait = EPriestessMotion::Idle;
+    uint16 Serial = 0;
+    uint32 Revision = 0;
+    float Time = 0.f, FromTime = 0.f, Rate = 1.f, FromRate = 1.f;
+    float BlendTime = 0.f, BlendLength = 0.f, Alpha = 1.f;
+    uint8 StepCm = 0, FromStepCm = 0;
+    bool bSnapshot = false;
+};
+
+struct FPriestessShotPose
+{
+    FVector Point[5]{};
+    double At = 0.;
 };
 
 USTRUCT()
@@ -25,8 +44,11 @@ struct FPriestessAction
 {
     GENERATED_BODY()
     UPROPERTY() EPriestessMotion Motion = EPriestessMotion::Idle;
+    // Only used in free locomotion. Never advances the attack serial.
+    UPROPERTY() EPriestessMotion Gait = EPriestessMotion::Idle;
     UPROPERTY() double Started = 0.;
     UPROPERTY() uint16 Serial = 0;
+    UPROPERTY() uint8 StepCm = 0;
     UPROPERTY() bool bReactionBridge = false;
     UPROPERTY() float Heading = 0.f;
     UPROPERTY() FVector_NetQuantize10 WakeOrigin = FVector::ZeroVector;
@@ -68,6 +90,9 @@ public:
     UPROPERTY(EditAnywhere, Category="Guard") float LeashRange = 4200.f;
     UPROPERTY(EditAnywhere, Category="Guard", meta=(Units="s",ClampMin="0")) float WhirlwindCooldown = 20.f;
     UPROPERTY(EditAnywhere, Category="Guard", meta=(Units="s",ClampMin="0")) float ChargeCooldown = 10.f;
+    UPROPERTY(EditAnywhere, Category="Guard", meta=(Units="s",ClampMin="0")) float ThrustCooldown = 3.2f;
+    UPROPERTY(EditAnywhere, Category="Guard", meta=(Units="s",ClampMin="0")) float SweepCooldown = 2.4f;
+    UPROPERTY(EditAnywhere, Category="Guard", meta=(Units="s",ClampMin="0")) float ChopCooldown = 3.f;
 
     virtual bool IsMonsterDead() const override { return Health <= 0.f || Action.Motion == EPriestessMotion::Dead; }
     virtual bool IsMonsterBusy() const override;
@@ -82,7 +107,8 @@ public:
     virtual void SetMonsterLocomotion(bool bMoving, bool bReturning) override;
     virtual float GetMonsterAggroRange() const override { return AggroRange; }
     virtual float GetMonsterLeashRange() const override { return LeashRange; }
-    virtual float GetMonsterStopRange() const override { return 124.f; }
+    virtual float GetMonsterStopRange() const override;
+    virtual float GetMonsterStopHoldGrace() const override;
     virtual float GetMonsterVerticalTolerance() const override { return 115.f; }
     virtual FVector GetMonsterHome() const override { return Home; }
     virtual void OnMonsterReachedHome() override;
@@ -92,8 +118,13 @@ public:
     virtual void FaceMonsterCombatTarget(APawn* Target, float DeltaSeconds) override;
     virtual bool HasMonsterCloseSight(APawn* Target) const override;
     virtual bool KeepPathOnMonsterAttackHandoff() const override { return false; }
+    bool HasStraightApproach(APawn* Target, float StopDistance);
+    float CurrentAttackPush() const { return AuthoredPush; }
 
     const FPriestessAction& CurrentAction() const { return Action; }
+    const FPriestessPlayback& Playback() const { return MotionClock; }
+    bool IsHelmetHit(const FHitResult& Hit) const;
+    bool ResolveGunHit(FHitResult& Hit, double At) const;
     float ActionTime() const;
     UAnimSequence* Clip(EPriestessMotion Motion) const;
 
@@ -103,25 +134,52 @@ private:
     UPROPERTY(Transient) TArray<TObjectPtr<UAnimSequence>> Clips;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Wake;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> Wind;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UCapsuleComponent> HelmetQuery;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UCapsuleComponent> CuirassQuery;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UCapsuleComponent> LowerQuery;
     UFUNCTION() void OnRep_Action();
 
     FVector Home = FVector::ZeroVector;
     TWeakObjectPtr<APawn> PursuitTarget;
     TWeakObjectPtr<APawn> StrikeTarget;
     TSet<TWeakObjectPtr<APawn>> HitVictims;
+    TSet<TWeakObjectPtr<APawn>> WhirlwindDownVictims;
+    FVector StrikeOrigin = FVector::ZeroVector;
+    float PursuitAllowance = 0.f;
+    float AuthoredPush = 0.f;
     EPriestessMotion LastRegular = EPriestessMotion::Idle;
+    double ThrustReady = 0., SweepReady = 0., ChopReady = 0.;
     double SpinReady = 0., ChargeReady = 0., AttackReady = 0., ControlUntil = 0.;
     float LastFrame = 0.f;
     bool bStopped = false;
+    double StepReady = 0.;
+    bool bTravelRequested = false, bReturnTravel = false, bWalkingIn = false;
+    float MovingTime = 0.f, StoppedTime = 0.f, RunningTime = 0.f, SlowingTime = 0.f;
+    TWeakObjectPtr<APawn> ApproachTarget;
+    FVector ApproachFrom = FVector::ZeroVector, ApproachTo = FVector::ZeroVector;
+    double NextApproachProbe = 0.;
+    bool bStraightApproach = false;
+    void UpdateApproachSpeed();
+    void UpdateTravelGait(float Dt);
+    FPriestessPlayback MotionClock;
+    FPriestessShotPose CurrentShape, InterruptedShape;
+    FQuat Spine[9], InterruptedSpine[9];
+    TArray<FPriestessShotPose> ShotHistory;
+    void InitShotVolumes();
+    void UpdatePlayback(float Dt);
+    void UpdateShotVolumes();
+    void StepAway(float Dt);
 
     double Clock() const;
     void Enter(EPriestessMotion Motion, float OffsetSeconds = 0.f);
     void UpdateWake();
-    EPriestessMotion SelectStrike(APawn* Target) const;
+    EPriestessMotion SelectStrike(APawn* Target, bool bCommit) const;
     FVector Lead(APawn* Target, EPriestessMotion Motion, float Frame) const;
     void AimAt(const FVector& Location, float Degrees);
     void AdvanceStrike(float Frame);
     void ApplyBlade(int32 Frame, const FVector& Feet, const TArray<APawn*>& Victims);
+    void LandBlade(APawn* Victim, float Damage, const FVector& Direction, FHitResult& Hit);
+    uint8 PlanAttackStep(EPriestessMotion Motion) const;
     void MoveStrike(float Distance, const TArray<APawn*>& Close);
     bool HasHardControl() const;
 };

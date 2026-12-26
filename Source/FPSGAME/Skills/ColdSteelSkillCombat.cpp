@@ -37,6 +37,7 @@
 #include "IlluminationMarkComponent.h"
 #include "../Monsters/RootCrownRigPreview.h"
 #include "../Monsters/HeQueMonster.h"
+#include "../Monsters/PriestessGuardLord.h"
 #include "../Monsters/SymbioticHeartBoss.h"
 #include "../Monsters/AshenHornbearerLord.h"
 #include "../Monsters/SteleCantorLord.h"
@@ -97,6 +98,7 @@ bool ColdSteelSkills::IsPistol(const FColdSteelItem* I)
 { return I && ColdSteelInventory::Text(*I,TEXT("weaponType"))==TEXT("pistol"); }
 bool ColdSteelSkills::IsCriticalHit(const FHitResult& Hit)
 {
+    if(const auto* Guard=Cast<APriestessGuardLord>(Hit.GetActor()))return Guard->IsHelmetHit(Hit);
     if(const auto* Obelisk=Cast<AMagicCrystalObelisk>(Hit.GetActor()))return Obelisk->IsWeakpointHit(Hit);
     if(const auto* HeQue=Cast<AHeQueMonster>(Hit.GetActor()))return HeQue->IsWeakpointHit(Hit);
     if(const auto* Crown=Cast<ARootCrownRigPreview>(Hit.GetActor()))return Crown->IsWeakpointHit(Hit);

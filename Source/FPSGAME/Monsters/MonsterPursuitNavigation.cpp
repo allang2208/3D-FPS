@@ -2,6 +2,7 @@
 #include "MonsterContextSteering.h"
 #include "MonsterNavigationCache.h"
 #include "MinerZombie.h"
+#include "PriestessGuardLord.h"
 #include "MonsterCombatComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/Character.h"
@@ -127,6 +128,33 @@ bool AMonsterAIController::NavigateTo(FVector Destination, float Acceptance, flo
 
     const bool bFollowing = GetMoveStatus() == EPathFollowingStatus::Moving && PursuitRequest.IsValid()
         && PursuitRequest == GetCurrentMoveRequestID();
+
+    // A guard on clear ground should face the live target before advancing.
+    // Do this before reusing a cached detour or an alternate goal on the ring.
+    if (auto* Guard = Cast<APriestessGuardLord>(PawnCharacter);
+        Guard && IsValid(VisibleTarget) && Guard->HasStraightApproach(VisibleTarget,Acceptance))
+    {
+        RestoreLedgeOverride();
+        PursuitDirectSteerUntil = LocalBypassUntil = FailedPursuitUntil = 0.;
+        SteerMemory.Reset();
+        ApproachSearchOffset = 0;
+        bNavigationFailed = false;
+        if (GetMoveStatus() != EPathFollowingStatus::Idle)
+        {
+            PursuitRequest = FAIRequestID::InvalidRequest;
+            StopMovement();
+        }
+        const FVector Direction = (VisibleTarget->GetNavAgentLocation()-Feet).GetSafeNormal2D();
+        Guard->ConsumeMovementInputVector();
+        if ((Guard->GetActorForwardVector() | Direction) < .96)
+        {
+            // The BT's stationary branch turns toward the target this tick.
+            Move->StopMovementImmediately();
+            return false;
+        }
+        Guard->AddMovementInput(Direction,1.f);
+        return true;
+    }
 
     // Helper: Tier-4 Context Steering + ORCA-style ally separation + safe ledge-lip release!
     auto TryContextSteer = [&](const FVector& SteerGoal, bool bStartBurst) -> bool
