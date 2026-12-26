@@ -60,5 +60,7 @@ public:
 	virtual bool UsesMonsterOmniSight() const { return false; }
 	virtual bool UsesMonsterFriendTransparentSight() const { return true; }
 	virtual bool KeepPathOnMonsterAttackHandoff() const { return true; }
+	/** A scripted world objective is using NavigateTo while normal combat decisions are held. */
+	virtual bool OwnsMonsterObjectivePath() const { return false; }
 	virtual bool OwnsMonsterReactionPresentation() const { return true; }
 };

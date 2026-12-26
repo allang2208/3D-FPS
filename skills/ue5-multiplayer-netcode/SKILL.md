@@ -13,6 +13,8 @@ description: FPSGAME 联机源码入口、服务器权威、档案传输、动�
 
 怪物弱点与阶段施法的联机处理见[弱点、复制时钟和分批刷怪](../_shared/ue5-monster-workflow/references/mine-weakpoints-and-encounters.md)。关注无组件命中、同招跨序号重入和上一波与新蓄力并存。
 
+多段骨骼怪（如钟尾棘蟒）缺少通用生命组件或只验证要害时，普通身体命中也必须按历史物理体形状回放并拒绝死亡目标，保留蒙皮包络；见[钟尾棘蟒长身历史命中、巨钟共鸣与三档尸体 LOD](../ue5-monster-workflow/references/belltail-serpent-longbody-drum.md)。
+
 怪物弱点与阶段施法的联机处理见[弱点、复制时钟和分批刷怪](../_shared/ue5-monster-workflow/references/mine-weakpoints-and-encounters.md)。关注无组件命中、同招跨序号重入和上一波与新蓄力并存。
 
 1. 遵守工程 `AGENTS.md` 与 `WORKFLOW.md` 的后台开发、用户授权测试和禁止跨对话协调规则。为什么：联机历史取证命令不是每次开发都要执行的操作。

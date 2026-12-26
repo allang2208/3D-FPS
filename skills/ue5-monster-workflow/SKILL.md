@@ -58,3 +58,5 @@ M66 焚骸的不对称绑定、侧倒/起身地形支撑、缩放根骨和权威
 ## 矿洞试炼、协战和持续攻击
 
 试炼停战、指定首领索敌、友军禁招和召唤物晚加入见[怪物 AI](references/monster-ai.md)。持续攻击的起音、循环与尾音见[怪物音频](references/monster-audio.md)。光束、旋转门和扩散波共用服务器时钟的做法见[持续魔法联机](../ue5-skill-magic-workflow/references/persistent-magic-network.md)。
+
+多段长身领主的普通身体/要害历史命中、巨钟反击共鸣与软体尸体三档 LOD，读 [钟尾棘蟒历史命中、巨钟共鸣与尸体 LOD](references/belltail-serpent-longbody-drum.md)。

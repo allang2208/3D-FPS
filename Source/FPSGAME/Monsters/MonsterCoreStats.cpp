@@ -25,6 +25,7 @@
 #include "BriarHoodMonster.h"
 #include "DrownedNunLord.h"
 #include "SteleCantorLord.h"
+#include "BelltailSerpentLord.h"
 #include "CrimsonAntlerMoth.h"
 #include "../Dungeons/HedgeWhisperStele.h"
 #include "ChainWatcherMonster.h"
@@ -139,6 +140,7 @@ bool Get(const AActor* Target,FMonsterCoreStats& Out)
     else if(const auto* Nun=Cast<ADrownedNunLord>(Target)){Fill(44,68,26,14.5,Nun->Level,Nun->Rank,EMonsterToughnessClass::Caster);}
     else if(const auto* Moth=Cast<ACrimsonAntlerMoth>(Target)){Fill(Moth->PhysicalDefense,Moth->MagicDefense,Moth->CriticalResistance,11.40,Moth->Level>0?Moth->Level:6,Moth->Rank,EMonsterToughnessClass::Caster);}
     else if(const auto* SC=Cast<ASteleCantorLord>(Target)){Fill(SC->PhysicalDefense,SC->MagicDefense,SC->CriticalResistance,19.0,SC->Level>0?SC->Level:9,SC->Rank,EMonsterToughnessClass::Colossal);}
+    else if(const auto* Snake=Cast<ABelltailSerpentLord>(Target)){Fill(Snake->PhysicalDefense,Snake->MagicDefense,Snake->CriticalResistance,19.0,Snake->Level>0?Snake->Level:9,Snake->Rank,EMonsterToughnessClass::Colossal);}
     else if(const auto* WS=Cast<AHedgeWhisperStele>(Target)){Fill(WS->PhysicalDefense,WS->MagicDefense,100,12.0,WS->Level>0?WS->Level:9,EMonsterRank::Normal,EMonsterToughnessClass::Colossal);}
     else if(const auto* CH=Cast<ACandleHuskMonster>(Target)){Fill(CH->PhysicalDefense,CH->MagicDefense,CH->CriticalResistance,8.10,CH->Level>0?CH->Level:5,CH->Rank,EMonsterToughnessClass::Caster);}
     else if(const auto* CW=Cast<AChainWatcherMonster>(Target)){Fill(CW->PhysicalDefense,CW->MagicDefense,CW->CriticalResistance,13.80,CW->Level>0?CW->Level:8,CW->Rank,EMonsterToughnessClass::Colossal);}

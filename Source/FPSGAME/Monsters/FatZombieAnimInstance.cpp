@@ -3,6 +3,8 @@
 #include "NurseZombie.h"
 #include "ChestSerpentElite.h"
 #include "SerpentTrail.h"
+#include "BelltailSerpentLord.h"
+#include "BelltailTrail.h"
 #include "LoadbearerLord.h"
 #include "LoadbearerChain.h"
 #include "LoadbearerStrideBlend.h"
@@ -115,10 +117,12 @@ struct FFacelessStaffCurvePoseSnapshot : FAnimNode_PoseSnapshot
 struct FMonsterChainSpaceConversion : FSerpentSpaceConversion
 {
     TUniquePtr<FLoadbearerChain> Iron;
+    TUniquePtr<FBelltailTrail> Belltail;
     virtual void EvaluateComponentSpace_AnyThread(FComponentSpacePoseContext& Output) override
     {
         FSerpentSpaceConversion::EvaluateComponentSpace_AnyThread(Output);
         if(Iron)Iron->Apply(Output);
+        if(Belltail)Belltail->Apply(Output);
     }
 };
 
@@ -180,6 +184,12 @@ struct FFatZombieAnimProxy : FAnimInstanceProxy
             ToComponent.Trail->Prepare(*Snake, Snake->State==ENurseState::Chase && Data->ActiveClip==Snake->WalkClip, TransitionAlpha, DeltaSeconds);
         }
         else ToComponent.Trail.Reset();
+        if (auto* Serpent = Cast<ABelltailSerpentLord>(Instance->TryGetPawnOwner()))
+        {
+            if (!ToComponent.Belltail) ToComponent.Belltail = MakeUnique<FBelltailTrail>();
+            ToComponent.Belltail->Prepare(*Serpent, TransitionAlpha, DeltaSeconds);
+        }
+        else ToComponent.Belltail.Reset();
         auto* Bearer=Cast<ALoadbearerLord>(Instance->TryGetPawnOwner());
         Transition.Step=Bearer ? Bearer->GetStepTransition() : ALoadbearerLord::FLoadbearerStepTransition{};
         if(Bearer && Bearer->GetNetMode()!=NM_DedicatedServer)

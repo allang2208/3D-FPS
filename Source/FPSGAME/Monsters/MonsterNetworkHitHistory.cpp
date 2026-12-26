@@ -1,4 +1,5 @@
 #include "MonsterNetworkHitHistory.h"
+#include "BelltailSerpentLord.h"
 #include "BoundCongregate.h"
 #include "BoundCongregateTentacleGround.h"
 #include "HeQueMonster.h"
@@ -14,11 +15,12 @@
 bool FMonsterNetworkHitHistory::Supports(const AActor* Owner)
 {
     return Owner&&(Owner->IsA<AM10Mawcrawler>()||Owner->IsA<AM66IncineratorMonster>()||
-        Owner->IsA<AHeQueMonster>()||Owner->IsA<ABoundCongregate>());
+        Owner->IsA<AHeQueMonster>()||Owner->IsA<ABoundCongregate>()||Owner->IsA<ABelltailSerpentLord>());
 }
 FMonsterNetworkHitHistory::FMonsterNetworkHitHistory(ACharacter* Owner):Character(Owner),Mesh(Owner->GetMesh())
 {
     if(Owner->IsA<AM10Mawcrawler>())Bones.Add(TEXT("head"));
+    else if(Owner->IsA<ABelltailSerpentLord>())Bones={TEXT("head"),TEXT("throat_core"),TEXT("jaw")};
     else if(Owner->IsA<AM66IncineratorMonster>())Bones={TEXT("Bone_001"),TEXT("Bone_006")};
     else if(Owner->IsA<ABoundCongregate>())
         for(int32 I=7;I<=56;++I)Bones.Add(*FString::Printf(TEXT("attack_tentacle_%02d"),I));
@@ -41,10 +43,55 @@ double FMonsterNetworkHitHistory::Clock() const
     const auto* State=World?World->GetGameState():nullptr;
     return State?State->GetServerWorldTimeSeconds():World?World->GetTimeSeconds():0.;
 }
+void FMonsterNetworkHitHistory::BuildBelltailProbes()
+{
+    if(bBelltailProbesBuilt||!Mesh.IsValid())return;
+    const auto* Physics=Mesh->GetPhysicsAsset();
+    if(!Physics)return;
+    // Probes use the same per-bone sphyl/sphere shapes as the authored
+    // SK_BelltailSerpent physics asset. Build them before the first sample so
+    // every stored pose has the complete bone list.
+    for(const USkeletalBodySetup* Body:Physics->SkeletalBodySetups)
+    {
+        if(!Body)continue;
+        const int32 Frame=Bones.AddUnique(Body->BoneName);
+        for(const FKSphylElem& Elem:Body->AggGeom.SphylElems)
+        {
+            if(Elem.Radius<=0.f||Elem.Length<=0.f)continue;
+            BelltailProbes.Add({Frame,Elem.Center,Elem.Rotation.RotateVector(FVector::UpVector),Elem.Radius,Elem.Length*.5f});
+        }
+        for(const FKSphereElem& Elem:Body->AggGeom.SphereElems)
+        {
+            if(Elem.Radius<=0.f)continue;
+            BelltailProbes.Add({Frame,Elem.Center,FVector::UpVector,Elem.Radius,0.f});
+        }
+    }
+    bBelltailProbesBuilt=true;
+}
+bool FMonsterNetworkHitHistory::BelltailContact(const FPose& Pose,const FVector& Point) const
+{
+    if(BelltailProbes.IsEmpty())return true;
+    // The client hits the rendered skin; tolerate its thickness over the query bodies.
+    constexpr double Margin=60.;
+    for(const auto& Probe:BelltailProbes)
+    {
+        if(!Pose.Frames.IsValidIndex(Probe.Frame))continue;
+        const FTransform& Bone=Pose.Frames[Probe.Frame];
+        const FVector Center=Bone.TransformPosition(Probe.Center);
+        const FVector Reach=Probe.HalfLength>0.f?Bone.TransformVectorNoScale(Probe.Axis)*Probe.HalfLength:FVector::ZeroVector;
+        if(FMath::PointDistToSegment(Point,Center-Reach,Center+Reach)<=Probe.Radius+Margin)return true;
+    }
+    return false;
+}
 void FMonsterNetworkHitHistory::Capture()
 {
-    if(!Character.IsValid()||!Character->HasAuthority()||!Mesh.IsValid()||Bones.IsEmpty())return;
+    if(!Character.IsValid()||!Character->HasAuthority()||!Mesh.IsValid()||!Mesh->GetSkeletalMeshAsset()||Bones.IsEmpty())return;
     if(const auto* Combat=Character->FindComponentByClass<UMonsterCombatComponent>();Combat&&Combat->IsDead())return;
+    if(Character->IsA<ABelltailSerpentLord>())
+    {
+        if(!bBelltailProbesBuilt)BuildBelltailProbes();
+        if(!bBelltailProbesBuilt)return;
+    }
     const double Now=Clock();
     const auto* Bound=Cast<ABoundCongregate>(Character.Get());
     const bool Active=Bound&&Bound->TentacleActive()&&!Bound->TentacleRecovering();
@@ -65,7 +112,11 @@ bool FMonsterNetworkHitHistory::PoseAt(double At,FPose& Out) const
     const float Alpha=B.At>A.At?FMath::Clamp(float((At-A.At)/(B.At-A.At)),0.f,1.f):1.f;
     Out.At=At;Out.bTentacleActive=Alpha<1.f?A.bTentacleActive:B.bTentacleActive;
     Out.Frames.SetNum(Bones.Num());
-    for(int32 I=0;I<Bones.Num();++I)Out.Frames[I].Blend(A.Frames[I],B.Frames[I],Alpha);
+    for(int32 I=0;I<Bones.Num();++I)
+    {
+        if(!A.Frames.IsValidIndex(I)||!B.Frames.IsValidIndex(I))return false;
+        Out.Frames[I].Blend(A.Frames[I],B.Frames[I],Alpha);
+    }
     return true;
 }
 bool FMonsterNetworkHitHistory::HeartContact(const FHitResult& Hit,const FPose& Pose,FHitResult& Out) const
@@ -124,6 +175,40 @@ bool FMonsterNetworkHitHistory::Resolve(FHitResult& Hit,double At) const
     {
         for(double Offset:{0.,-.05,-.1}){FPose Pose;FHitResult Contact;if(PoseAt(At+Offset,Pose)&&HeartContact(Hit,Pose,Contact)){Hit=Contact;return true;}}
         Hit.BoneName=NAME_None;Hit.Component=Mesh;return true;
+    }
+    if(Character->IsA<ABelltailSerpentLord>())
+    {
+        // A lunge can move the whole body by metres. Rewind the reported
+        // contact against the same bones/shapes used for query collision, so
+        // both critical and ordinary body claims need a real historical hit.
+        if(const auto* Lord=Cast<ABelltailSerpentLord>(Character.Get());Lord&&Lord->IsMonsterDead())return false;
+        bool bPosed=false;
+        for(double Offset:{0.,-.05,-.1})
+        {
+            FPose Pose;if(!PoseAt(At+Offset,Pose))continue;
+            bPosed=true;
+            const FVector Head=Pose.Frames[0].GetLocation(),Throat=Pose.Frames[1].GetLocation();
+            const FVector Nose=Throat+(Throat-Head).GetSafeNormal()*52.;
+            if(FMath::PointDistToSegment(Hit.ImpactPoint,Head,Nose)<=42. ||
+                FVector::DistSquared(Hit.ImpactPoint,Pose.Frames[2].GetLocation())<=FMath::Square(36.))
+            {
+                Hit.BoneName=Bones[0];Hit.Component=Mesh;
+                return true;
+            }
+            if(BelltailContact(Pose,Hit.ImpactPoint))
+            {
+                Hit.BoneName=NAME_None;Hit.Component=Mesh;
+                return true;
+            }
+        }
+        if(bPosed)
+        {
+            Hit.BoneName=NAME_None;Hit.Component=Mesh;
+            return false;
+        }
+        // Preserve the old downgrade-only fallback until the first pose exists.
+        Hit.BoneName=NAME_None;Hit.Component=Mesh;
+        return true;
     }
     const int32 I=Bones.IndexOfByKey(Hit.BoneName);if(I<0)return true;
     const FTransform Current=Mesh->GetSocketTransform(Hit.BoneName);

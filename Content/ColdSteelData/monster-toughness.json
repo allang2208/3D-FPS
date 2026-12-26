@@ -243,6 +243,11 @@
       "lord": 600,
       "boss": 1000
     },
+    "belltail_serpent": {
+      "elite": 400,
+      "lord": 600,
+      "boss": 1000
+    },
     "stele_cantor": {
       "elite": 400,
       "lord": 600,

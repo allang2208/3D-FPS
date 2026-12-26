@@ -3,18 +3,31 @@
 #include "GameFramework/Actor.h"
 #include "HedgeThornBell.generated.h"
 
+class ABelltailSerpentLord;
+
 UCLASS()
 class AHedgeThornBell final : public AActor
 {
     GENERATED_BODY()
 public:
     AHedgeThornBell();
-    void Strike(const FHitResult& Hit, const FVector& Direction, float Damage);
+    void Strike(const FHitResult& Hit, const FVector& Direction, float Damage, APawn* Striker);
     virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+    FVector SwingDirection() const { return bAlongY ? -GetActorForwardVector() : GetActorRightVector(); }
+    static bool IsArenaPlayer(const APawn* Pawn, const FBox& Bounds);
+    bool StrikeWithTail(ABelltailSerpentLord* Source, const FVector& Contact, const FVector& Direction, float SlowSeconds);
     virtual void Tick(float DeltaSeconds) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
     virtual float TakeDamage(float Amount,const FDamageEvent& Event,AController* InstigatorController,AActor* Causer) override;
 private:
+    void PollEncounter();
+    void ApplyImpact(bool bShell, const FVector& Direction, double Power);
+    FTimerHandle EncounterTimer;
+    TWeakObjectPtr<ABelltailSerpentLord> Lord;
+    FBox Arena = FBox(ForceInit);
+    double RetryAt = 0., ResetAt = 0.;
+    bool bSealed = false, bCleared = false;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Frame;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Shell;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Tongue;

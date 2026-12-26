@@ -40,6 +40,7 @@
 #include "RootseerLordMonster.h"
 #include "AshenHornbearerLord.h"
 #include "SteleCantorLord.h"
+#include "BelltailSerpentLord.h"
 #include "CrimsonAntlerMoth.h"
 #include "PriestessGuardLord.h"
 #include "MagicCrystalConstructBoss.h"
@@ -93,6 +94,7 @@ const TCHAR* SpeciesOf(const AActor* Monster)
     if(Cast<APriestessGuardLord>(Monster)||Monster->ActorHasTag(TEXT("PriestessGuard")))return TEXT("priestess_guard");
     if(Cast<AAshenHornbearerLord>(Monster)||Monster->ActorHasTag(TEXT("AshenHornbearer")))return TEXT("ashen_hornbearer");
     if(Cast<ASteleCantorLord>(Monster)||Monster->ActorHasTag(TEXT("SteleCantor")))return TEXT("stele_cantor");
+    if(Cast<ABelltailSerpentLord>(Monster)||Monster->ActorHasTag(TEXT("BelltailSerpent")))return TEXT("belltail_serpent");
     if(Cast<ACrimsonAntlerMoth>(Monster)||Monster->ActorHasTag(TEXT("CrimsonAntlerMoth")))return TEXT("crimson_antler_moth");
     if(Cast<AMagicCrystalConstructBoss>(Monster)||Monster->ActorHasTag(TEXT("MagicCrystalConstructBoss")))return TEXT("magic_crystal_construct");
     if(Cast<ABlueCrystalSeveredHand>(Monster)||Monster->ActorHasTag(TEXT("BlueCrystalSeveredHand")))return TEXT("blue_crystal_severed_hand");

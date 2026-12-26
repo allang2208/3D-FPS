@@ -1,0 +1,100 @@
+{
+  "batch": "BelltailSerpentCloseout_20261227",
+  "same_drive_archive_only": true,
+  "space_released_bytes": 0,
+  "sha256_mismatches": 0,
+  "files": 449,
+  "bytes": 949253351,
+  "by_drive": {
+    "D": {
+      "trash_root": "D:/FPS3D/FPSGAME/trash/BelltailSerpentCloseout_20261227",
+      "files": 343,
+      "bytes": 430805829,
+      "by_reason": {
+        "obsolete_pause_ledger": {
+          "files": 1,
+          "bytes": 4666
+        },
+        "superseded_v1_tool": {
+          "files": 3,
+          "bytes": 157314
+        },
+        "old_stage_doc": {
+          "files": 12,
+          "bytes": 63175
+        },
+        "cache": {
+          "files": 36,
+          "bytes": 508963
+        },
+        "review_only_tool": {
+          "files": 4,
+          "bytes": 32752
+        },
+        "superseded_verify_tool": {
+          "files": 1,
+          "bytes": 6344
+        },
+        "superseded_audit_doc": {
+          "files": 1,
+          "bytes": 9488
+        },
+        "temporary_audit_tool": {
+          "files": 2,
+          "bytes": 8665
+        },
+        "review_only_shader": {
+          "files": 4,
+          "bytes": 6857
+        },
+        "temporary_private_staging_host": {
+          "files": 227,
+          "bytes": 419851070
+        },
+        "temporary_render_cache_and_review_frames": {
+          "files": 39,
+          "bytes": 2355050
+        },
+        "oneoff_build_or_install_log": {
+          "files": 13,
+          "bytes": 7801485
+        }
+      }
+    },
+    "F": {
+      "trash_root": "F:\\FPSGAMEData\\trash\\BelltailSerpentCloseout_20261227",
+      "files": 106,
+      "bytes": 518447522,
+      "by_reason": {
+        "old_stage_review_media": {
+          "files": 19,
+          "bytes": 395727803
+        },
+        "old_stage_batch": {
+          "files": 28,
+          "bytes": 2327563
+        },
+        "old_stage_batch_inputs_moved_to_Closeout_V4_J": {
+          "files": 23,
+          "bytes": 60603624
+        },
+        "superseded_v1_export": {
+          "files": 19,
+          "bytes": 29672195
+        },
+        "intermediate_audit_or_old_backup": {
+          "files": 17,
+          "bytes": 30116337
+        }
+      }
+    }
+  },
+  "detached_directory_junctions": 167,
+  "full_manifest": "F:/FPSGAMEData/ArtProduction/BelltailSerpent/Closeout_V4_J_20261226/retired.json",
+  "full_manifest_sha256": "23776d08d8c983f97d8920c5b684f2bb9b86b7cd023ba2b3b12a0efc8d94ac68",
+  "trash_roots": {
+    "D": "D:/FPS3D/FPSGAME/trash/BelltailSerpentCloseout_20261227",
+    "F": "F:/FPSGAMEData/trash/BelltailSerpentCloseout_20261227"
+  },
+  "restore": "按 retired.json 每条 source/trash/sha256 移回原相对路径；不要移动或删除其他会话的 trash 目录。"
+}

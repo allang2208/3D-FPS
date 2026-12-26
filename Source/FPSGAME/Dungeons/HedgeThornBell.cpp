@@ -1,4 +1,6 @@
 #include "HedgeThornBell.h"
+#include "../Monsters/BelltailSerpentLord.h"
+#include "GameFramework/Controller.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/DamageEvents.h"
@@ -7,6 +9,7 @@
 #include "Sound/SoundAttenuation.h"
 #include "Net/UnrealNetwork.h"
 #include "Kismet/GameplayStatics.h"
+#include "TimerManager.h"
 
 AHedgeThornBell::AHedgeThornBell()
 {
@@ -50,6 +53,8 @@ void AHedgeThornBell::BeginPlay()
     Shell->SetRelativeLocation(FVector(0,0,532.896));
     Display=Angles;
     Pose();
+    if(HasAuthority() && GetOwner() && GetWorld()->IsGameWorld())
+        GetWorldTimerManager().SetTimer(EncounterTimer,this,&AHedgeThornBell::PollEncounter,.2f,true);
     if(GetNetMode()!=NM_DedicatedServer)
     {
         Toll=LoadObject<USoundWave>(nullptr,TEXT("/Game/Dungeons/HedgeMaze/ThornBellR1/SW_ThornBell.SW_ThornBell"));
@@ -97,11 +102,10 @@ void AHedgeThornBell::Sound(float Strength)
     Ring(Strength);
 }
 
-void AHedgeThornBell::Strike(const FHitResult& Hit,const FVector& Direction,float Damage)
+void AHedgeThornBell::Strike(const FHitResult& Hit,const FVector& Direction,float Damage,APawn* Striker)
 {
     if(GetNetMode()==NM_Client||!HasAuthority()||!FMath::IsFinite(Damage)||Damage<=0||Hit.ImpactPoint.ContainsNaN()||Direction.ContainsNaN())return;
     const double Now=GetWorld()->GetTimeSeconds();
-    if(Now-LastHit<.09)return;
     const UPrimitiveComponent* Part=Hit.GetComponent();
     if(!Part)
     {
@@ -114,25 +118,32 @@ void AHedgeThornBell::Strike(const FHitResult& Hit,const FVector& Direction,floa
         Part=Contact.GetComponent();
     }
     if(Part!=Shell.Get()&&Part!=Tongue.Get())return;
-    LastHit=Now;
-    const FVector Push=bAlongY?-GetActorForwardVector():GetActorRightVector();
-    const double Sign=FVector::DotProduct(Direction,Push)>=0?1.:-1.;
-    const double Power=FMath::Clamp(.44+Damage*.004,.45,1.);
+    // Physical swing/sound debouncing must not eat a valid teammate's hit
+    // just inside the timing window. Only direct bronze contacts can counter.
+    const bool bCounter=bSealed&&!bCleared&&Lord.IsValid()&&Lord->CounterDrum(this,Striker);
+    if(Now-LastHit<.09&&!bCounter)return;
+    ApplyImpact(Part==Shell.Get(),Direction,FMath::Clamp(.44+Damage*.004,.45,1.));
+}
+
+void AHedgeThornBell::ApplyImpact(bool bShell,const FVector& Direction,double Power)
+{
+    LastHit=GetWorld()->GetTimeSeconds();
+    const double Sign=FVector::DotProduct(Direction,SwingDirection())>=0?1.:-1.;
     const double Kick=Sign*Power;
-    Speed=FMath::Clamp(Speed+Kick*(Part==Tongue.Get()?.42:.83),-1.05,1.05);
-    RelativeSpeed=FMath::Clamp(RelativeSpeed+Kick*(Part==Tongue.Get()?3.8:-2.6),-5.,5.);
-    if(Part==Shell.Get())Sound(Power);
+    Speed=FMath::Clamp(Speed+Kick*(bShell?.83:.42),-1.05,1.05);
+    RelativeSpeed=FMath::Clamp(RelativeSpeed+Kick*(bShell?-2.6:3.8),-5.,5.);
+    if(bShell)Sound(Power);
     else if(FMath::Abs(RelativeSpeed)<2.25)RelativeSpeed=Sign*2.25;
     SetActorTickEnabled(true);
     ForceNetUpdate();
 }
 
-float AHedgeThornBell::TakeDamage(float Amount,const FDamageEvent& Event,AController*,AActor*)
+float AHedgeThornBell::TakeDamage(float Amount,const FDamageEvent& Event,AController* Attacker,AActor* Causer)
 {
     if(Event.IsOfType(FPointDamageEvent::ClassID))
     {
         const auto& Point=static_cast<const FPointDamageEvent&>(Event);
-        Strike(Point.HitInfo,Point.ShotDirection,Amount);
+        Strike(Point.HitInfo,Point.ShotDirection,Amount,Attacker?Attacker->GetPawn().Get():Cast<APawn>(Causer));
     }
     return 0;
 }

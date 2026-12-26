@@ -67,7 +67,11 @@ EBTNodeResult::Type UBTTask_MonsterAction::ExecuteTask(UBehaviorTreeComponent& O
   if(!Cast<AMantisM27Monster>(AI->GetPawn()) && !Cast<AAbyssalChoirMatriarch>(AI->GetPawn()) && !(Unknown && !Unknown->IsRanged()) && !bKeepPathOnAttack)AI->StopMovement();
   return AI->Combat()->TryAttack(Cast<APawn>(Owner.GetBlackboardComponent()->GetValueAsObject(TEXT("Target"))))?EBTNodeResult::Succeeded:EBTNodeResult::Failed;
  }
- if(Action==EMonsterAction::Hold)AI->StopMovement();
+ if(Action==EMonsterAction::Hold)
+ {
+  const auto* Contract=Cast<IMonsterAIContract>(AI->GetPawn());
+  if(!Contract || !Contract->OwnsMonsterObjectivePath())AI->StopMovement();
+ }
  if(Action==EMonsterAction::Idle)AI->TickWander();
  return EBTNodeResult::InProgress;
 }

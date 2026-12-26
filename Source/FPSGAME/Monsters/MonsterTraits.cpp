@@ -22,6 +22,7 @@
 #include "BriarHoodMonster.h"
 #include "DrownedNunLord.h"
 #include "SteleCantorLord.h"
+#include "BelltailSerpentLord.h"
 #include "../Dungeons/HedgeWhisperStele.h"
 #include "ChainWatcherMonster.h"
 #include "LanternHuskMonster.h"
@@ -226,7 +227,7 @@ namespace
 			OutTraits = EMonsterTrait::Beast;
 			return true;
 		}
-		if (Cast<AAshenHornbearerLord>(Target))
+		if (Cast<AAshenHornbearerLord>(Target) || Cast<ABelltailSerpentLord>(Target))
 		{
 			OutTraits = EMonsterTrait::Beast | EMonsterTrait::LargeBody;
 			return true;
