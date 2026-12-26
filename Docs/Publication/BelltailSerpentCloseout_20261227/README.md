@@ -18,7 +18,7 @@
 
 ## 3. 清理归档与恢复
 
-- 同盘可逆移入两处垃圾区（未跨盘释放空间，`space_released_bytes=0`）：**452 文件 / 949,612,185 B（905.62 MiB）**，`sha256_mismatches=0`。
+- 同盘可逆移入两处垃圾区（未跨盘释放空间，`space_released_bytes=0`）：**453 文件 / 949,675,372 B（905.68 MiB）**，`sha256_mismatches=0`。
   - D 盘 `D:/FPS3D/FPSGAME/trash/BelltailSerpentCloseout_20261227/`：344 文件 / 430,869,016 B（临时隔离宿主 `Work/BelltailJHost` 的 167 个联接已先解挂并核验目标仍在，400.37 MiB；`Work/BelltailSerpent` 渲染缓存、14 份构建/安装日志、23 份旧文档、9 份旧工具/GLSL/缓存、旧暂停修补脚本与 pycache）。
   - F 盘 `F:/FPSGAMEData/trash/BelltailSerpentCloseout_20261227/`：109 文件 / 518,806,356 B（`ArtReviews/BelltailSerpent` 全部 19 份审片 MP4/JPG 377.47 MiB；旧 E/F/G/V2/V3/V4 A–D/UE_V3 批次 65.08 MiB；V1 FBX 19 份 28.30 MiB；Closeout 中 20 份中间日志和旧备份）。
 - 保留：正式 `Content/Monsters/BelltailSerpent/`、SourceAssets 顺序重建母版（V1/V2/V3/V4 A–D/I、尖啸、贴图与原模）、最终 `Motion_V4_I_20261224`/`Shriek_V4_H_20261224` 回执批次、`Closeout_V4_J_20261226/inputs` 与最终回执。
