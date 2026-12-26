@@ -3,6 +3,7 @@
 #include "../FPSGAMECharacter.h"
 #include "../Monsters/AbyssalChoirMatriarch.h"
 #include "../Monsters/AshenHornbearerLord.h"
+#include "../Monsters/CrimsonAntlerMoth.h"
 #include "../Monsters/SteleCantorLord.h"
 #include "../Monsters/PriestessGuardLord.h"
 #include "../Monsters/BellowSacLobber.h"
@@ -261,6 +262,19 @@ FEntityBodyProfile UEntityContactSubsystem::BuildDefaultProfile(const ACharacter
         // while keeping the slim 46x124 cm NavMesh root capsule unobstructed in HedgeMaze corridors!
         Profile.Nodes.Add({  +8.f, 0.f, 58.f, -RootHH, +185.f });
         Profile.Nodes.Add({ +32.f, 0.f, 44.f, -RootHH + 40.f, +175.f });
+        Profile.RecomputeBroadphase();
+        return Profile;
+    }
+
+    // 3B) Hovering Winged Moth Elite (CrimsonAntlerMoth: slim 38x88 NavMesh capsule + 3-bead thorax/wing-shoulder hull + HeadCamShield)
+    if (Scope >= 2 && Character->IsA<ACrimsonAntlerMoth>())
+    {
+        Profile.bEnabled = true;
+        Profile.bHasCameraShield = true;
+        Profile.Weight = EEntityContactWeight::Normal;
+        Profile.Nodes.Add({  +8.f,   0.f, 44.f, -RootHH, +56.f });
+        Profile.Nodes.Add({  -8.f, -34.f, 32.f, -62.f,   +48.f });
+        Profile.Nodes.Add({  -8.f, +34.f, 32.f, -62.f,   +48.f });
         Profile.RecomputeBroadphase();
         return Profile;
     }
@@ -657,6 +671,13 @@ void UEntityContactSubsystem::EnsureCameraShields(FRegisteredContactEntity& Entr
                 MakeShieldCapsule(TEXT("HeadCamShield"), Mesh, TEXT("head"), 28.f, 28.f, FVector::ZeroVector, FQuat::Identity);
             if (Mesh->GetBoneIndex(TEXT("spine_03")) != INDEX_NONE)
                 MakeShieldCapsule(TEXT("TorsoCamShield"), Mesh, TEXT("spine_03"), 42.f, 42.f, FVector::ZeroVector, FQuat::Identity);
+        }
+        else if (Char->IsA<ACrimsonAntlerMoth>())
+        {
+            if (Mesh->GetBoneIndex(TEXT("head")) != INDEX_NONE)
+                MakeShieldCapsule(TEXT("HeadCamShield"), Mesh, TEXT("head"), 24.f, 24.f, FVector::ZeroVector, FQuat::Identity);
+            if (Mesh->GetBoneIndex(TEXT("thorax")) != INDEX_NONE)
+                MakeShieldCapsule(TEXT("TorsoCamShield"), Mesh, TEXT("thorax"), 34.f, 34.f, FVector::ZeroVector, FQuat::Identity);
         }
     }
 }

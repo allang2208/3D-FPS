@@ -1,0 +1,84 @@
+{
+  "batch": "CrimsonAntlerMothCloseout_20261226",
+  "timestamp": "2026-12-26T15:58:34",
+  "same_drive_archive_only": true,
+  "space_released_bytes": 0,
+  "prior_raw_frame_cleanup_bytes_deleted": 668274772,
+  "total_files_archived": 254,
+  "total_bytes_archived": 692532402,
+  "total_mib_archived": 660.45,
+  "sha256_mismatches": 0,
+  "skipped_count": 0,
+  "by_drive": {
+    "D": {
+      "trash_root": "D:/FPS3D/FPSGAME/trash/CrimsonAntlerMothCloseout_20261226",
+      "files": 228,
+      "bytes": 670526975,
+      "mib": 639.46
+    },
+    "F": {
+      "trash_root": "F:/FPSGAMEData/trash/CrimsonAntlerMothCloseout_20261226",
+      "files": 26,
+      "bytes": 22005427,
+      "mib": 20.99
+    }
+  },
+  "by_reason": {
+    "oneoff_qa_script": {
+      "files": 2,
+      "bytes": 19126,
+      "mib": 0.02
+    },
+    "duplicate_of_f_drive_canonical_source": {
+      "files": 18,
+      "bytes": 132975674,
+      "mib": 126.82
+    },
+    "fbx_auto_extracted_sidecar": {
+      "files": 2,
+      "bytes": 44149676,
+      "mib": 42.1
+    },
+    "intermediate_stage_blend": {
+      "files": 2,
+      "bytes": 121784233,
+      "mib": 116.14
+    },
+    "oneoff_qa_stats_and_probes": {
+      "files": 21,
+      "bytes": 6059622,
+      "mib": 5.78
+    },
+    "superseded_v1_baseline": {
+      "files": 24,
+      "bytes": 103871309,
+      "mib": 99.06
+    },
+    "qa_screenshots_and_sheets": {
+      "files": 66,
+      "bytes": 63832185,
+      "mib": 60.88
+    },
+    "qa_preview_gifs": {
+      "files": 41,
+      "bytes": 197653179,
+      "mib": 188.5
+    },
+    "oneoff_probe_qa_and_superseded_scripts": {
+      "files": 52,
+      "bytes": 181971,
+      "mib": 0.17
+    },
+    "oneoff_ue_run_logs": {
+      "files": 6,
+      "bytes": 1600715,
+      "mib": 1.53
+    },
+    "review_qa_screenshots_and_logs": {
+      "files": 20,
+      "bytes": 20404712,
+      "mib": 19.46
+    }
+  },
+  "full_manifest_local": "F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/retired.json"
+}

@@ -40,6 +40,7 @@
 #include "../Monsters/PriestessGuardLord.h"
 #include "../Monsters/SymbioticHeartBoss.h"
 #include "../Monsters/AshenHornbearerLord.h"
+#include "../Monsters/CrimsonAntlerMoth.h"
 #include "../Monsters/SteleCantorLord.h"
 #include "../Monsters/ChainWatcherMonster.h"
 #include "../Monsters/GantryWinchJuggernautBoss.h"
@@ -113,6 +114,8 @@ bool ColdSteelSkills::IsCriticalHit(const FHitResult& Hit)
     if(const auto* SymbHeart=Cast<ASymbioticHeartBoss>(Hit.GetActor()))return SymbHeart->IsWeakpointHit(Hit);
     // 烬角圣鹿 LORD 要害自定义：白骨面具头颅（head / snout）与胸前琥珀圣徽（chest_medallion_01 / 02）触发要害必暴。
     if(const auto* Stag=Cast<AAshenHornbearerLord>(Hit.GetActor()))return Stag->IsWeakpointHit(Hit);
+    // 赤角飞蛾精英要害自定义：白骨头颅（head）常驻要害，释放「琥珀催眠礼赞」期间敞露胸口琥珀核（thorax）同样触发要害必暴并累计击落！
+    if(const auto* Moth=Cast<ACrimsonAntlerMoth>(Hit.GetActor()))return Moth->IsWeakpointHit(Hit);
     // 千唇聆渊者 LORD 要害自定义：裂颅中缝（head / head_split_l / head_split_r / neck_01）与暴露胸腔声渊（chasm_core）触发要害必暴。
     if(const auto* Stele=Cast<ASteleCantorLord>(Hit.GetActor()))return Stele->IsWeakpointHit(Hit);
     // 提灯观者首领要害自定义：巨大眼球头颅（head / eyeball_core）触发要害必暴。

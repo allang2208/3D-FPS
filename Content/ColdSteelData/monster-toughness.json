@@ -248,6 +248,11 @@
       "lord": 600,
       "boss": 1000
     },
+    "crimson_antler_moth": {
+      "elite": 200,
+      "lord": 400,
+      "boss": 600
+    },
     "magic_crystal_obelisk": {
       "elite": 400,
       "lord": 600,

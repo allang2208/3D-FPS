@@ -1,0 +1,49 @@
+{
+  "batch": "CrimsonAntlerMothCloseout_20261226",
+  "base_origin_main": "22f645a6b",
+  "direct_published_summary": {
+    "new_source_files": [
+      "Source/FPSGAME/Monsters/CrimsonAntlerMoth.h",
+      "Source/FPSGAME/Monsters/CrimsonAntlerMoth.cpp",
+      "Source/FPSGAME/Monsters/CrimsonAntlerMothAnimInstance.h",
+      "Source/FPSGAME/Monsters/CrimsonAntlerMothAnimInstance.cpp"
+    ],
+    "surgically_patched_shared_files": [
+      "Config/DefaultGame.ini (+DirectoriesToAlwaysCook=(Path=\"/Game/Monsters/CrimsonAntlerMoth\"))",
+      "Content/ColdSteelData/monster-toughness.json (adds ONLY crimson_antler_moth: {elite: 200, lord: 400, boss: 600})",
+      "Source/FPSGAME/Movement/EntityBodyContact.cpp (adds ONLY #include CrimsonAntlerMoth.h, 3-bead thorax/wing-shoulder profile & client HeadCamShield+TorsoCamShield)",
+      "Source/FPSGAME/Monsters/MonsterCoreStats.cpp (adds ONLY #include CrimsonAntlerMoth.h & ACrimsonAntlerMoth Lv6 Elite Caster core stats entry)",
+      "Source/FPSGAME/Monsters/MonsterTraits.cpp (adds ONLY #include CrimsonAntlerMoth.h & Beast trait classification)",
+      "Source/FPSGAME/Monsters/MonsterToughnessProfiles.cpp (adds ONLY #include CrimsonAntlerMoth.h & crimson_antler_moth key mapping)",
+      "Source/FPSGAME/Skills/ColdSteelSkillCombat.cpp (adds ONLY #include CrimsonAntlerMoth.h & Moth->IsWeakpointHit(Hit) head/amber-thorax weakpoint check)",
+      "Source/FPSGAME/Development/DevelopmentSpawnComponent.cpp (adds ONLY CrimsonAntlerMoth dev spawn entry and migration roster ID)",
+      "Docs/Production/README.md (prepends CrimsonAntlerMothCloseout_20261226 summary and CrimsonAntlerMoth feature entry)"
+    ],
+    "new_and_updated_skill_files": [
+      "skills/ue5-monster-workflow/references/flying-winged-monster-pipeline-and-combat-contracts.md",
+      "skills/ue5-monster-workflow/SKILL.md (appends 1 bullet for flying-winged-monster-pipeline-and-combat-contracts.md)",
+      "skills/_shared/fpsgame-task-closeout-audit/references/closeout-audit-checklist.md (appends 1 MP/DS bullet and 1 SkeletalMesh LOD/PhysicsAsset bullet)"
+    ],
+    "kept_production_tool_scripts": [
+      "Tools/Monsters/CrimsonAntlerMoth/step0_export_ue5_cm_fbx_blender.py",
+      "Tools/Monsters/CrimsonAntlerMoth/step1_import_moth_mesh_and_anims_ue5.py",
+      "Tools/Monsters/CrimsonAntlerMoth/step2_author_moth_vfx_ue5.py",
+      "Tools/Monsters/CrimsonAntlerMoth/step4_run_moth_gameplay_audit.py",
+      "Tools/Monsters/CrimsonAntlerMoth/step5_closeout_polish_moth_ue5.py"
+    ],
+    "publication_files": [
+      "Docs/Publication/CrimsonAntlerMothCloseout_20261226/README.md",
+      "Docs/Publication/CrimsonAntlerMothCloseout_20261226/retired-summary.json",
+      "Docs/Publication/CrimsonAntlerMothCloseout_20261226/Integration/order.json"
+    ]
+  },
+  "local_host_only_hooks_excluded_to_prevent_concurrent_leak": [
+    "Source/FPSGAME/Monsters/MonsterPreloadRegistry.cpp (not yet on origin/main; local host registers /Game/Monsters/CrimsonAntlerMoth/ SK, 13 AnimSequences, NS_Moth_WingGust, NS_Moth_Lullaby, and S_MeleeHit_Quick for async preloading)"
+  ],
+  "local_binary_dependencies_not_committed": [
+    "/Game/Monsters/CrimsonAntlerMoth/ (29 UE 5.8 .uasset packages: Non-Nanite D-class SK_CrimsonAntlerMoth with DA_Moth_LOD 3-LOD 1.00/0.35/0.14, 17-body CTF_UseSimpleAsComplex PhysicsAsset, 36-bone Skeleton, 2K BaseColor/2K BC5 Normal/1K ORM streaming textures, M/MI_CrimsonAntlerMoth, 13x 60fps AnimSequences, 5 SM6 VFX materials, NS_Moth_WingGust & NS_Moth_Lullaby)",
+    "Work/CrimsonAntlerMoth_20261223/src/CrimsonAntlerMoth.glb (sole original Meshy/5080 input GLB) & 7 canonical Blender authoring scripts",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/ (Master/Moth_RiggedAnim.blend, 14 FBX_UE5_CM/*.fbx, 3x 4K Textures/*.png, 4 permanent JSON receipts, and retired.json)"
+  ],
+  "note": "Passed FPSGAMEEditor Win64 Development build (BUILD_CLOSEOUT_EXIT=0, UnrealEditor-FPSGAME.dll 2026-12-26 15:00:03, STALE_COUNT=0), ACrimsonAntlerMoth::RunHeadlessGameplayAudit (46/46 PASS), EntityContactAudit (44/44 PASS), D3D12 9-panel visual QA & 4 NiagaraSimCache verifications. HandBrain paused at design proposal only (0 files modified). runtime_tested=false."
+}

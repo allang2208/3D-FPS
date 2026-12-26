@@ -43,6 +43,7 @@ M66 焚骸的不对称绑定、侧倒/起身地形支撑、缩放根骨和权威
 - 四足犬科 Rigify `animals.wolf` 模板（禁弧形弯折、口腔重建、去尾白片、非匀速发力与 Scheme X→`M14SoftBodyDeath` 软体交接）、+25% 1P 可读攻距、艾尔登法环三招近战与穿身弧线飞扑，以及 `AWolfMonster` 派生类 6 项避坑清单：读取 [四足犬科 Rigify 模板、法环式战斗与 AWolfMonster 子类避坑规范](references/canine-rigify-and-eldenring-combat.md)。 为什么：长骨弧形权重、近距贴脸出招和 `MonsterCoreStats` 父类提前匹配会造成橡胶关节、穿模进镜、客机变招失同步与面板数值被旧狼覆盖。
 
 - Powered Ragdoll V3 五层防沉地体系（衰减 SLERP 肌张力、阻断客机 220 ms `OnRep_Motion` 剥离碰撞、`TraceBlockingFloor` 过滤全局 `QueryOnly` 体积、花坛隐形实体底板与 `EnforceFloorAntiTunnelGuard`）、中轴裂颅与 60 Hz 恒定拓扑 `DNW2` 流体招式（`frozen_A_eq_B=0` + `CustomSampleRateHz=60`）、以及非 `APawn` 可攻击界碑与四象限单位分解 3D 体积雾：读取 [Powered Ragdoll V3 防沉地体系、60 Hz DNW2 流体招式与四象限 3D 体积雾规范](references/powered-ragdoll-v3-and-stelecantor-patterns.md)。 为什么：普通单射线会被地牢全局后处理体拦截、20 Hz 离散水体易显卡顿固体感，且缺脏缓存与专服休眠的多柱体积雾会白耗渲染线程与服务端 Tick。
+- 飞行/有翼精英怪全链路规范（Blender 米制母本内存换算 1.0 cm 零缩骨 FBX 导出、五段式落地击倒与 `NEUTRAL` 闭环、UE 5.8 `USkeletalMeshLODSettings` 3-LOD 持久化与 17 体 `CTF_UseSimpleAsComplex` 骨骼受击碰撞、扑袭零空挥/连段防自断/`MonsterSpellAim` 提前量躲避窗、以及原子 `State+Serial+StartServerTime` 晚进时钟、专服 `AlwaysTickPoseAndRefreshBones` 与 `!IsMonsterDead()` 冰冻击杀守卫）：读取 [飞行/有翼精英怪全链路与战斗联机规范](references/flying-winged-monster-pipeline-and-combat-contracts.md)。 为什么：常规 FBX 缩放会在播动画时缩骨 1/100，未绑定 LODSettings 与空 PhysicsAsset 会导致远景锁死 LOD0 与实弹穿身，而无时钟原子复制和未豁免死亡态的冰冻锁帧会引发晚进尸体复播及死后浮空卡死。
 
 ## 玩家装备驱动的人形敌人
 

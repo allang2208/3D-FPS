@@ -1,0 +1,2421 @@
+#include "CrimsonAntlerMoth.h"
+
+#include "CrimsonAntlerMothAnimInstance.h"
+#include "FPSCombatHealthComponent.h"
+#include "MonsterAIController.h"
+#include "MonsterCharacterMovementComponent.h"
+#include "MonsterCombatComponent.h"
+#include "MonsterDamageBalance.h"
+#include "MonsterSpellAim.h"
+#include "MonsterTargeting.h"
+#include "MonsterToughnessProfiles.h"
+#include "MonsterTraits.h"
+#include "../Combat/CombatControlImmunity.h"
+#include "../Combat/CombatFormulaRuntime.h"
+#include "../Combat/CombatStatusFormula.h"
+#include "../Development/DevelopmentTuningSubsystem.h"
+#include "../Movement/EntityBodyContact.h"
+#include "../Multiplayer/FPSStatusReplicationComponent.h"
+#include "../Skills/ColdSteelSkillRules.h"
+#include "../Skills/EnemyAttackDamage.h"
+#include "../Skills/IceWallCombat.h"
+#include "../Skills/MagicOcclusion.h"
+#include "../WorldGeneration/VillageDefenseCombat.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/DamageEvents.h"
+#include "Engine/GameInstance.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/World.h"
+#include "GameFramework/GameStateBase.h"
+#include "Kismet/GameplayStatics.h"
+#include "Net/UnrealNetwork.h"
+#include "NiagaraComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
+#include "PhysicsEngine/PhysicsAsset.h"
+#include "PhysicsEngine/SkeletalBodySetup.h"
+#include "Sound/SoundAttenuation.h"
+#include "Sound/SoundBase.h"
+#include "UObject/Package.h"
+#if WITH_EDITOR
+#include "../FPSGAMECharacter.h"
+#include "BrainComponent.h"
+#include "Components/BoxComponent.h"
+#include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
+#include "Engine/SkeletalMeshLODSettings.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/WorldSettings.h"
+#include "Misc/App.h"
+#include "Rendering/SkeletalMeshLODModel.h"
+#include "Rendering/SkeletalMeshModel.h"
+#endif
+
+namespace
+{
+constexpr TCHAR MothMeshPath[]        = TEXT("/Game/Monsters/CrimsonAntlerMoth/SK_CrimsonAntlerMoth.SK_CrimsonAntlerMoth");
+constexpr TCHAR MothWingGustVfxPath[] = TEXT("/Game/Monsters/CrimsonAntlerMoth/VFX/NS_Moth_WingGust.NS_Moth_WingGust");
+constexpr TCHAR MothLullabyVfxPath[]  = TEXT("/Game/Monsters/CrimsonAntlerMoth/VFX/NS_Moth_Lullaby.NS_Moth_Lullaby");
+constexpr TCHAR MothMeleeHitAudio[]   = TEXT("/Game/Audio/WeaponHit20260916/S_MeleeHit_Quick.S_MeleeHit_Quick");
+
+constexpr const TCHAR* MothAllAnimPaths[13] = {
+	TEXT("/Game/Monsters/CrimsonAntlerMoth/Animations/AS_CrimsonAntlerMoth_Idle.AS_CrimsonAntlerMoth_Idle"),
+	TEXT("/Game/Monsters/CrimsonAntlerMoth/Animations/AS_CrimsonAntlerMoth_FlyForward.AS_CrimsonAntlerMoth_FlyForward"),
+	TEXT("/Game/Monsters/CrimsonAntlerMoth/Animations/AS_CrimsonAntlerMoth_Hit.AS_CrimsonAntlerMoth_Hit"),
+	TEXT("/Game/Monsters/CrimsonAntlerMoth/Animations/AS_CrimsonAntlerMoth_Stun.AS_CrimsonAntlerMoth_Stun"),
+	TEXT("/Game/Monsters/CrimsonAntlerMoth/Animations/AS_CrimsonAntlerMoth_Death.AS_CrimsonAntlerMoth_Death"),
+	TEXT("/Game/Monsters/CrimsonAntlerMoth/Animations/AS_CrimsonAntlerMoth_Knockdown.AS_CrimsonAntlerMoth_Knockdown"),
+	TEXT("/Game/Monsters/CrimsonAntlerMoth/Animations/AS_CrimsonAntlerMoth_DownedLoop.AS_CrimsonAntlerMoth_DownedLoop"),
+	TEXT("/Game/Monsters/CrimsonAntlerMoth/Animations/AS_CrimsonAntlerMoth_KnockdownRecover.AS_CrimsonAntlerMoth_KnockdownRecover"),
+	TEXT("/Game/Monsters/CrimsonAntlerMoth/Animations/AS_CrimsonAntlerMoth_Attack_Dive.AS_CrimsonAntlerMoth_Attack_Dive"),
+	TEXT("/Game/Monsters/CrimsonAntlerMoth/Animations/AS_CrimsonAntlerMoth_Attack_WingGust.AS_CrimsonAntlerMoth_Attack_WingGust"),
+	TEXT("/Game/Monsters/CrimsonAntlerMoth/Animations/AS_CrimsonAntlerMoth_Skill_Lullaby.AS_CrimsonAntlerMoth_Skill_Lullaby"),
+	TEXT("/Game/Monsters/CrimsonAntlerMoth/Animations/AS_CrimsonAntlerMoth_Attack_AntlerRam.AS_CrimsonAntlerMoth_Attack_AntlerRam"),
+	TEXT("/Game/Monsters/CrimsonAntlerMoth/Animations/AS_CrimsonAntlerMoth_Attack_MeleeSweep.AS_CrimsonAntlerMoth_Attack_MeleeSweep"),
+};
+
+bool IsMothDedicatedServerRuntime(const AActor* Actor)
+{
+	if (!Actor) return IsRunningDedicatedServer();
+	if (Actor->GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer())
+	{
+		return true;
+	}
+	if (const UGameInstance* GI = Actor->GetGameInstance())
+	{
+		if (GI->IsDedicatedServerInstance())
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+template <typename TAsset>
+TAsset* TryLoadMothAsset(const TCHAR* AssetPath)
+{
+	const FString Pkg = FPackageName::ObjectPathToPackageName(FString(AssetPath));
+	if (!FPackageName::DoesPackageExist(Pkg))
+	{
+		return nullptr;
+	}
+	return LoadObject<TAsset>(nullptr, AssetPath);
+}
+
+ECrimsonAntlerMothAnimState ToMothAnimState(ECrimsonAntlerMothState S)
+{
+	switch (S)
+	{
+	case ECrimsonAntlerMothState::Idle:             return ECrimsonAntlerMothAnimState::Idle;
+	case ECrimsonAntlerMothState::Chase:
+	case ECrimsonAntlerMothState::Returning:        return ECrimsonAntlerMothAnimState::FlyForward;
+	case ECrimsonAntlerMothState::Hit:              return ECrimsonAntlerMothAnimState::Hit;
+	case ECrimsonAntlerMothState::Stun:             return ECrimsonAntlerMothAnimState::Stun;
+	case ECrimsonAntlerMothState::Knockdown:        return ECrimsonAntlerMothAnimState::Knockdown;
+	case ECrimsonAntlerMothState::DownedLoop:       return ECrimsonAntlerMothAnimState::DownedLoop;
+	case ECrimsonAntlerMothState::KnockdownRecover: return ECrimsonAntlerMothAnimState::KnockdownRecover;
+	case ECrimsonAntlerMothState::AttackAntlerRam:  return ECrimsonAntlerMothAnimState::AttackAntlerRam;
+	case ECrimsonAntlerMothState::AttackMeleeSweep: return ECrimsonAntlerMothAnimState::AttackMeleeSweep;
+	case ECrimsonAntlerMothState::AttackDive:       return ECrimsonAntlerMothAnimState::AttackDive;
+	case ECrimsonAntlerMothState::AttackWingGust:   return ECrimsonAntlerMothAnimState::AttackWingGust;
+	case ECrimsonAntlerMothState::SkillLullaby:     return ECrimsonAntlerMothAnimState::SkillLullaby;
+	case ECrimsonAntlerMothState::Dead:             return ECrimsonAntlerMothAnimState::Death;
+	default:                                        return ECrimsonAntlerMothAnimState::Idle;
+	}
+}
+} // namespace
+
+ACrimsonAntlerMoth::ACrimsonAntlerMoth(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
+{
+	PrimaryActorTick.bCanEverTick = true;
+	bReplicates = true;
+	SetReplicateMovement(true);
+	SetNetCullDistanceSquared(FMath::Square(9000.f));
+
+	Combat = CreateDefaultSubobject<UMonsterCombatComponent>(TEXT("CombatExecution"));
+	CreateDefaultSubobject<UFPSStatusReplicationComponent>(TEXT("NetworkCombatStatus"));
+
+	AIControllerClass = AMonsterAIController::StaticClass();
+	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
+
+	// Slim NavMesh-friendly capsule (38 x 88 = 176 cm) passes every doorway/corridor cleanly;
+	// 3-bead Moth thorax + wing-shoulder mutual exclusion is owned by UEntityContactSubsystem!
+	GetCapsuleComponent()->InitCapsuleSize(38.f, 88.f);
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
+	BaseEyeHeight = 42.f;
+
+	// SK_CrimsonAntlerMoth native orientation: +X forward, ±Y wingspan (190.1 cm), rest floor plane Z = -58.3 cm.
+	// Relative Z = -31.9 cm seats local Z=-58.3 at -90.2 cm (-88 half-height - 2.2 UE floor cushion) -> Knockdown/Death sit 100% flush!
+	GetMesh()->SetRelativeLocation(FVector(0.f, 0.f, -31.9f));
+	GetMesh()->SetRelativeRotation(FRotator::ZeroRotator);
+	GetMesh()->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	GetMesh()->SetCollisionObjectType(ECC_Pawn);
+	GetMesh()->SetCollisionResponseToAllChannels(ECR_Ignore);
+	GetMesh()->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+	GetMesh()->SetAnimInstanceClass(UCrimsonAntlerMothAnimInstance::StaticClass());
+	GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	GetMesh()->bEnableUpdateRateOptimizations = true;
+	GetMesh()->LDMaxDrawDistance = 12000.f;
+	GetMesh()->bReceivesDecals = false;
+	GetMesh()->bVisibleInRayTracing = false;
+	GetMesh()->bAffectDistanceFieldLighting = false;
+
+	bUseControllerRotationYaw = false;
+	if (UCharacterMovementComponent* Move = GetCharacterMovement())
+	{
+		Move->bOrientRotationToMovement = true;
+		Move->RotationRate = FRotator(0.f, 440.f, 0.f);
+		Move->MaxWalkSpeed = ChaseMoveSpeed;
+		Move->MaxAcceleration = 1650.f;
+		Move->BrakingDecelerationWalking = 1500.f;
+		Move->bRunPhysicsWithNoController = true;
+		Move->MaxStepHeight = 42.f;
+		Move->SetWalkableFloorAngle(48.f);
+		Move->bCanWalkOffLedges = false;
+	}
+
+	Tags.AddUnique(TEXT("CrimsonAntlerMoth"));
+}
+
+void ACrimsonAntlerMoth::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(ACrimsonAntlerMoth, MaxHealth);
+	DOREPLIFETIME(ACrimsonAntlerMoth, Health);
+	DOREPLIFETIME(ACrimsonAntlerMoth, StateRep);
+	DOREPLIFETIME(ACrimsonAntlerMoth, TrackedTarget);
+}
+
+void ACrimsonAntlerMoth::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIncludeVisuals)
+{
+	auto AddUnique = [&Out](const TCHAR* PathStr)
+	{
+		FSoftObjectPath P(PathStr);
+		if (P.IsValid()) Out.AddUnique(MoveTemp(P));
+	};
+	AddUnique(MothMeshPath);
+	for (const TCHAR* AnimPath : MothAllAnimPaths)
+	{
+		AddUnique(AnimPath);
+	}
+	if (bIncludeVisuals)
+	{
+		AddUnique(MothWingGustVfxPath);
+		AddUnique(MothLullabyVfxPath);
+		AddUnique(MothMeleeHitAudio);
+	}
+}
+
+void ACrimsonAntlerMoth::EnsureAssetsLoaded()
+{
+	if (bAssetsLoaded) return;
+	bAssetsLoaded = true;
+
+	if (!LoadedMesh)
+	{
+		LoadedMesh = TryLoadMothAsset<USkeletalMesh>(MothMeshPath);
+	}
+	if (LoadedMesh && GetMesh() && GetMesh()->GetSkeletalMeshAsset() != LoadedMesh)
+	{
+		GetMesh()->SetSkeletalMeshAsset(LoadedMesh);
+	}
+	if (!IsMothDedicatedServerRuntime(this))
+	{
+		if (!LoadedWingGustVfx) LoadedWingGustVfx = TryLoadMothAsset<UNiagaraSystem>(MothWingGustVfxPath);
+		if (!LoadedLullabyVfx)  LoadedLullabyVfx  = TryLoadMothAsset<UNiagaraSystem>(MothLullabyVfxPath);
+	}
+}
+
+void ACrimsonAntlerMoth::EnsureAudioLoadedLocal()
+{
+	if (bAudioLoaded || IsMothDedicatedServerRuntime(this)) return;
+	bAudioLoaded = true;
+	MeleeHitQuickSound = TryLoadMothAsset<USoundBase>(MothMeleeHitAudio);
+	CombatAudioAttenuation = NewObject<USoundAttenuation>(this, TEXT("MothCombatAudioAtten"));
+	if (CombatAudioAttenuation)
+	{
+		CombatAudioAttenuation->Attenuation.bAttenuate = true;
+		CombatAudioAttenuation->Attenuation.bSpatialize = true;
+		CombatAudioAttenuation->Attenuation.AttenuationShape = EAttenuationShape::Sphere;
+		CombatAudioAttenuation->Attenuation.AttenuationShapeExtents = FVector(340.f, 0.f, 0.f);
+		CombatAudioAttenuation->Attenuation.FalloffDistance = 2800.f;
+	}
+}
+
+UCrimsonAntlerMothAnimInstance* ACrimsonAntlerMoth::GetMothAnim() const
+{
+	return GetMesh() ? Cast<UCrimsonAntlerMothAnimInstance>(GetMesh()->GetAnimInstance()) : nullptr;
+}
+
+FVector ACrimsonAntlerMoth::GetPawnViewLocation() const
+{
+	if (GetMesh() && GetMesh()->GetNumComponentSpaceTransforms() > 0 && GetMesh()->DoesSocketExist(TEXT("head")))
+	{
+		return GetMesh()->GetSocketLocation(TEXT("head"));
+	}
+	return GetActorLocation() + GetActorForwardVector() * 18.f + FVector(0.f, 0.f, BaseEyeHeight);
+}
+
+bool ACrimsonAntlerMoth::IsLullabyChestExposed() const
+{
+	return State == ECrimsonAntlerMothState::SkillLullaby
+		&& StateElapsed >= LullabyVfxTime
+		&& StateElapsed < LullabyReleaseTime;
+}
+
+bool ACrimsonAntlerMoth::IsWeakpointHit(const FHitResult& Hit) const
+{
+	const FName Bone = Hit.BoneName;
+	if (Bone == TEXT("head") || Bone == TEXT("antenna_l_01") || Bone == TEXT("antenna_r_01"))
+	{
+		return true;
+	}
+	// Exposed glowing amber chest weakpoint during Skill_Lullaby channeling!
+	if (IsLullabyChestExposed() && (Bone == TEXT("thorax") || Bone == TEXT("root")))
+	{
+		return true;
+	}
+	// Fallback spatial head/thorax check if hit bone was collapsed (strictly guarded for valid bone transforms!)
+	if (Bone.IsNone() && GetMesh() && GetMesh()->GetNumComponentSpaceTransforms() > 0)
+	{
+		if (GetMesh()->DoesSocketExist(TEXT("head")))
+		{
+			const FVector HeadLoc = GetMesh()->GetSocketLocation(TEXT("head"));
+			if (FVector::DistSquared(Hit.ImpactPoint, HeadLoc) <= FMath::Square(26.f))
+			{
+				return true;
+			}
+		}
+		if (IsLullabyChestExposed() && GetMesh()->DoesSocketExist(TEXT("thorax")))
+		{
+			const FVector ThoraxLoc = GetMesh()->GetSocketLocation(TEXT("thorax"));
+			if (FVector::DistSquared(Hit.ImpactPoint, ThoraxLoc) <= FMath::Square(32.f))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+double ACrimsonAntlerMoth::CurrentSyncedServerTime() const
+{
+	const UWorld* World = GetWorld();
+	if (!World) return 0.0;
+	if (const AGameStateBase* GS = World->GetGameState())
+	{
+		const double ServerTime = GS->GetServerWorldTimeSeconds();
+		if (ServerTime > 0.0) return ServerTime;
+	}
+	return World->GetTimeSeconds();
+}
+
+void ACrimsonAntlerMoth::BeginPlay()
+{
+	EnsureAssetsLoaded();
+	Super::BeginPlay();
+
+	HomeLocation = GetActorLocation();
+	PrevYawDeg = float(GetActorRotation().Yaw);
+	bHasPrevYaw = true;
+
+	// Authority keeps bone hitboxes synchronized on Dedicated Server & off-screen Listen Server;
+	// non-authoritative clients tick poses strictly when rendered.
+	if (GetMesh())
+	{
+		GetMesh()->VisibilityBasedAnimTickOption = HasAuthority()
+			? EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones
+			: EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
+	}
+
+	if (HasAuthority())
+	{
+		MaxHealth = FMath::Max(1.f, MaxHealth * float(MonsterCoreStats::HealthMultiplier()));
+		Health = MaxHealth;
+		MonsterCoreStats::ApplyToughnessProfile(this);
+		if (AMonsterAIController* AI = Cast<AMonsterAIController>(GetController()))
+		{
+			AI->MemorySeconds = FMath::Max(AI->MemorySeconds, 18.f);
+			AI->WanderRadius = 560.f;
+			AI->GroupAlertRadius = 1400.f;
+		}
+		ApplyStatePresentation(true, 0.f);
+	}
+	else
+	{
+		MonsterTraits::ApplyActorTraitTags(this);
+		State = StateRep.State;
+		const float InitialAge = (StateRep.StartServerTime > 0.0)
+			? FMath::Clamp(float(CurrentSyncedServerTime() - StateRep.StartServerTime), 0.f, 15.f)
+			: 0.f;
+		StateElapsed = InitialAge;
+		ApplyStatePresentation(true, InitialAge);
+	}
+
+	if (Combat)
+	{
+		if (UCombatStatusFormula* StatusComp = FindComponentByClass<UCombatStatusFormula>())
+		{
+			Combat->CacheStatusComponent(StatusComp);
+		}
+	}
+}
+
+void ACrimsonAntlerMoth::EndPlay(const EEndPlayReason::Type Reason)
+{
+	StopActiveSkillVfxLocal();
+	if (UEntityContactSubsystem* ContactSub = GetWorld() ? GetWorld()->GetSubsystem<UEntityContactSubsystem>() : nullptr)
+	{
+		ContactSub->UnregisterEntity(this);
+	}
+	Super::EndPlay(Reason);
+}
+
+void ACrimsonAntlerMoth::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+	if (HasAuthority())
+	{
+		if (AMonsterAIController* AI = Cast<AMonsterAIController>(NewController))
+		{
+			AI->MemorySeconds = FMath::Max(AI->MemorySeconds, 18.f);
+			AI->WanderRadius = 560.f;
+			AI->GroupAlertRadius = 1400.f;
+		}
+	}
+}
+
+// ============================================================================
+// IMonsterAIContract & Target Sight
+// ============================================================================
+bool ACrimsonAntlerMoth::IsMonsterControlled() const
+{
+	if (State == ECrimsonAntlerMothState::Stun
+		|| State == ECrimsonAntlerMothState::Knockdown
+		|| State == ECrimsonAntlerMothState::DownedLoop
+		|| State == ECrimsonAntlerMothState::KnockdownRecover)
+	{
+		return true;
+	}
+	if (const UCombatStatusFormula* Status = Combat ? Combat->ResolveStatusComponent() : nullptr)
+	{
+		if (Status->IsFrozen() || Status->IsPetrified() || Status->IsStunned())
+		{
+			return true;
+		}
+	}
+	return Combat && (Combat->bStunned || Combat->IsImmobileReaction());
+}
+
+bool ACrimsonAntlerMoth::GetMonsterVitals(float& OutHealth, float& OutMaxHealth, FText& OutName) const
+{
+	OutHealth = Health;
+	OutMaxHealth = MaxHealth;
+	OutName = DisplayName;
+	return true;
+}
+
+void ACrimsonAntlerMoth::SetMonsterTarget(APawn* NewTarget)
+{
+	TrackedTarget = NewTarget;
+}
+
+void ACrimsonAntlerMoth::SetMonsterLocomotion(bool bMoving, bool bReturning)
+{
+	if (!HasAuthority() || IsMonsterDead() || IsMonsterBusy() || IsMonsterControlled()) return;
+	if (UCharacterMovementComponent* Move = GetCharacterMovement())
+	{
+		Move->bOrientRotationToMovement = true;
+		const float BaseSpeed = bReturning ? PatrolWalkSpeed : ChaseMoveSpeed;
+		const float MoveMul = [&]()
+		{
+			if (const UCombatStatusFormula* Status = Combat ? Combat->ResolveStatusComponent() : nullptr)
+			{
+				return FMath::Clamp(Status->MovementMultiplier(), 0.15f, 1.5f);
+			}
+			return 1.f;
+		}();
+		Move->MaxWalkSpeed = FMath::Max(60.f, BaseSpeed * MoveMul);
+	}
+
+	const ECrimsonAntlerMothState Desired = bReturning
+		? ECrimsonAntlerMothState::Returning
+		: (bMoving ? ECrimsonAntlerMothState::Chase : ECrimsonAntlerMothState::Idle);
+	if (State != Desired)
+	{
+		SetState(Desired, false);
+	}
+}
+
+float ACrimsonAntlerMoth::GetMonsterStopRange() const
+{
+	float BlockedStopCm = 106.f;
+	if (const UEntityContactSubsystem* ContactSub = GetWorld() ? GetWorld()->GetSubsystem<UEntityContactSubsystem>() : nullptr)
+	{
+		if (ContactSub->IsEntityRegistered(this))
+		{
+			BlockedStopCm = ContactSub->ComputeMinCombatStopRange(this, 10.f);
+		}
+	}
+	// Shrink safely to envelope floor when cover/pillar blocks LoS so Moth sidesteps cleanly!
+	if (APawn* TargetPawn = TrackedTarget.Get(); IsValid(TargetPawn) && !HasUnobstructedCombatSight(TargetPawn))
+	{
+		return BlockedStopCm;
+	}
+	const bool bCloseReady = (NormalAttackIntervalLeft <= 0.f)
+		&& (AntlerRamCooldownLeft <= 0.f || MeleeSweepCooldownLeft <= 0.f);
+	// Strictly inside AntlerRamTrigger (215 cm) when ready, holding pressure pocket during cooldown!
+	const float ReadyStop = FMath::Min(StopRange, FMath::Max(BlockedStopCm, AntlerRamTriggerRange - 35.f));
+	return FMath::Max(BlockedStopCm, bCloseReady ? ReadyStop : FMath::Max(BlockedStopCm + 12.f, ReadyStop - 12.f));
+}
+
+float ACrimsonAntlerMoth::GetMonsterStopHoldGrace() const
+{
+	const bool bCloseReady = (NormalAttackIntervalLeft <= 0.f)
+		&& (AntlerRamCooldownLeft <= 0.f || MeleeSweepCooldownLeft <= 0.f);
+	return bCloseReady ? 0.f : 20.f;
+}
+
+void ACrimsonAntlerMoth::OnMonsterReachedHome()
+{
+	if (!HasAuthority() || IsMonsterDead()) return;
+	Health = MaxHealth;
+	TrackedTarget.Reset();
+	if (Combat)
+	{
+		Combat->ResetToughnessOnReturnHome();
+	}
+	if (!IsMonsterBusy())
+	{
+		SetState(ECrimsonAntlerMothState::Idle, false);
+	}
+}
+
+void ACrimsonAntlerMoth::NotifyAIResumedFromActionAuthority()
+{
+	if (!HasAuthority()) return;
+	if (AMonsterAIController* AI = Cast<AMonsterAIController>(GetController()))
+	{
+		AI->UpdateKnowledge();
+	}
+}
+
+FVector ACrimsonAntlerMoth::ResolveAimPoint(const APawn* Target, float LeadSeconds, float MaxLeadCm, float LeadStrength) const
+{
+	if (!IsValid(Target)) return GetActorLocation() + GetActorForwardVector() * 200.f;
+	const FVector DirectAim = VillageDefenseCombat::Aim(Target, GetActorLocation());
+	if (LeadSeconds <= 0.005f || MaxLeadCm <= 1.f || LeadStrength <= 0.f)
+	{
+		return DirectAim;
+	}
+	const FVector TargetLoc = Target->GetActorLocation();
+	const FVector Predicted = MonsterSpellAim::PredictTargetPosition(this, Target, LeadSeconds, MaxLeadCm, LeadStrength);
+	return DirectAim + (Predicted - TargetLoc);
+}
+
+FVector ACrimsonAntlerMoth::ResolveInterceptAimPoint(const APawn* Target, float DashSpeed, float WindupRemaining, float MaxRange, float MaxLeadCm, float LeadStrength) const
+{
+	if (!IsValid(Target)) return GetActorLocation() + GetActorForwardVector() * 200.f;
+	const FVector DirectAim = VillageDefenseCombat::Aim(Target, GetActorLocation());
+	if (MaxLeadCm <= 1.f || LeadStrength <= 0.f)
+	{
+		return DirectAim;
+	}
+	const FVector TargetLoc = Target->GetActorLocation();
+	const FVector Intercept = MonsterSpellAim::InterceptPoint2D(
+		this, Target, GetActorLocation(), DashSpeed, FMath::Max(0.f, WindupRemaining), MaxRange, MaxLeadCm, LeadStrength);
+	return DirectAim + (Intercept - TargetLoc);
+}
+
+void ACrimsonAntlerMoth::FaceAimPoint2D(const FVector& AimPoint, float DeltaSeconds, float TurnRateDegPerSec)
+{
+	FVector Delta = AimPoint - GetActorLocation();
+	Delta.Z = 0.f;
+	if (Delta.SizeSquared() < 16.f) return;
+	const FRotator Cur = GetActorRotation();
+	SetActorRotation(FMath::RInterpConstantTo(Cur, FRotator(0.f, float(Delta.Rotation().Yaw), 0.f), DeltaSeconds, TurnRateDegPerSec));
+}
+
+bool ACrimsonAntlerMoth::HasUnobstructedCombatSight(const APawn* Target, const TArray<APawn*>* IgnoredOpponents) const
+{
+	UWorld* World = GetWorld();
+	if (!World || !IsValid(Target)) return false;
+
+	const APawn* Body = MonsterTargeting::ContactBody(Target);
+	const FVector BodyLoc = VillageDefenseCombat::Aim(Target, GetActorLocation());
+	const FVector SelfLoc = GetActorLocation();
+	const FVector TraceStart(SelfLoc.X, SelfLoc.Y, SelfLoc.Z + 22.f);
+	const FVector TraceEnd(BodyLoc.X, BodyLoc.Y, BodyLoc.Z + 24.f);
+
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(CrimsonAntlerMothSight), false, this);
+	Q.AddIgnoredActor(Target);
+	if (Body && Body != Target) Q.AddIgnoredActor(Body);
+	if (IgnoredOpponents)
+	{
+		for (APawn* Opp : *IgnoredOpponents)
+		{
+			if (!IsValid(Opp)) continue;
+			Q.AddIgnoredActor(Opp);
+			if (const APawn* OppBody = MonsterTargeting::ContactBody(Opp); OppBody && OppBody != Opp)
+			{
+				Q.AddIgnoredActor(OppBody);
+			}
+		}
+	}
+
+	FHitResult BlockHit;
+	return !MagicOcclusion::TraceBlocker(World, TraceStart, TraceEnd, Q, BlockHit, this);
+}
+
+bool ACrimsonAntlerMoth::HasDiveCorridorClearance(const APawn* Candidate) const
+{
+	const UWorld* World = GetWorld();
+	const UCapsuleComponent* Cap = GetCapsuleComponent();
+	if (!World || !Cap || !IsValid(Candidate)) return false;
+
+	const FVector SelfLoc = GetActorLocation();
+	const APawn* Body = MonsterTargeting::ContactBody(Candidate);
+	const FVector TargetLoc = Body ? Body->GetActorLocation() : Candidate->GetActorLocation();
+	FVector Dir = TargetLoc - SelfLoc;
+	Dir.Z = 0.f;
+	const float Dist = Dir.Size();
+	if (Dist < 60.f) return true;
+	Dir /= Dist;
+
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(MothDiveCorridor), false, this);
+	Params.AddIgnoredActor(Candidate);
+	if (Body && Body != Candidate) Params.AddIgnoredActor(Body);
+
+	FCollisionResponseParams Response(Cap->GetCollisionResponseToChannels());
+	Response.CollisionResponse.SetResponse(ECC_Pawn, ECR_Ignore);
+	const FCollisionShape Shape = FCollisionShape::MakeCapsule(
+		FMath::Max(16.f, Cap->GetScaledCapsuleRadius() - 6.f),
+		FMath::Max(24.f, Cap->GetScaledCapsuleHalfHeight() - 16.f));
+	FHitResult BlockHit;
+	return !World->SweepSingleByChannel(
+		BlockHit, SelfLoc, SelfLoc + Dir * FMath::Min(Dist - 50.f, 220.f),
+		FQuat::Identity, Cap->GetCollisionObjectType(), Shape, Params, Response);
+}
+
+bool ACrimsonAntlerMoth::CanAntlerRamTarget(APawn* Candidate) const
+{
+	if (!IsValid(Candidate) || IsMonsterDead() || IsMonsterBusy() || IsMonsterControlled()) return false;
+	if (AntlerRamCooldownLeft > 0.f || NormalAttackIntervalLeft > 0.f) return false;
+	if (!MonsterTargeting::IsLivingOpponent(Candidate)) return false;
+
+	if (IceWallCombat::BlockingWall(this, Candidate, AntlerRamTriggerRange, 0.35f)) return true;
+
+	const FVector SelfLoc = GetActorLocation();
+	const FVector TargetLoc = VillageDefenseCombat::Aim(Candidate, SelfLoc);
+	const float DistSq2D = float(FVector::DistSquared2D(SelfLoc, TargetLoc));
+	if (DistSq2D > FMath::Square(AntlerRamTriggerRange)) return false;
+	if (FMath::Abs(TargetLoc.Z - SelfLoc.Z) > GetMonsterVerticalTolerance()) return false;
+
+	// Require target loosely in front hemisphere when beyond point-blank (flankers trigger MeleeSweep instead!)
+	if (DistSq2D > FMath::Square(145.f))
+	{
+		const FVector ToTarget2D = (TargetLoc - SelfLoc).GetSafeNormal2D();
+		if (!ToTarget2D.IsNearlyZero() && FVector::DotProduct(GetActorForwardVector().GetSafeNormal2D(), ToTarget2D) < 0.30f)
+		{
+			return false;
+		}
+	}
+	return HasUnobstructedCombatSight(Candidate);
+}
+
+bool ACrimsonAntlerMoth::CanMeleeSweepTarget(APawn* Candidate) const
+{
+	if (!IsValid(Candidate) || IsMonsterDead() || IsMonsterBusy() || IsMonsterControlled()) return false;
+	if (MeleeSweepCooldownLeft > 0.f || NormalAttackIntervalLeft > 0.f) return false;
+	if (!MonsterTargeting::IsLivingOpponent(Candidate)) return false;
+
+	if (IceWallCombat::BlockingWall(this, Candidate, MeleeSweepTriggerRange, 0.35f)) return true;
+
+	const FVector SelfLoc = GetActorLocation();
+	const FVector TargetLoc = VillageDefenseCombat::Aim(Candidate, SelfLoc);
+	if (FVector::DistSquared2D(SelfLoc, TargetLoc) > FMath::Square(MeleeSweepTriggerRange)) return false;
+	if (FMath::Abs(TargetLoc.Z - SelfLoc.Z) > GetMonsterVerticalTolerance()) return false;
+	return HasUnobstructedCombatSight(Candidate);
+}
+
+bool ACrimsonAntlerMoth::CanDiveTarget(APawn* Candidate) const
+{
+	if (!IsValid(Candidate) || IsMonsterDead() || IsMonsterBusy() || IsMonsterControlled()) return false;
+	if (DiveCooldownLeft > 0.f || NormalAttackIntervalLeft > 0.f) return false;
+	if (!MonsterTargeting::IsLivingOpponent(Candidate)) return false;
+	if (const UCombatStatusFormula* Status = Combat ? Combat->ResolveStatusComponent() : nullptr)
+	{
+		if (Status->BlocksMovement()) return false;
+	}
+
+	const FVector SelfLoc = GetActorLocation();
+	const FVector TargetLoc = VillageDefenseCombat::Aim(Candidate, SelfLoc);
+	const float DistSq2D = float(FVector::DistSquared2D(SelfLoc, TargetLoc));
+	// Standard LongMelee fallback if close attacks are cooling down, or mid-close pounce (230..460 cm)
+	const bool bBothCloseCooling = (AntlerRamCooldownLeft > 0.f && MeleeSweepCooldownLeft > 0.f);
+	const float EffectiveMin = bBothCloseCooling ? 0.f : DiveMinRange;
+	if (DistSq2D < FMath::Square(EffectiveMin) || DistSq2D > FMath::Square(DiveMaxRange)) return false;
+	if (FMath::Abs(TargetLoc.Z - SelfLoc.Z) > GetMonsterVerticalTolerance()) return false;
+	return HasUnobstructedCombatSight(Candidate) && HasDiveCorridorClearance(Candidate);
+}
+
+bool ACrimsonAntlerMoth::CanWingGustTarget(APawn* Candidate) const
+{
+	if (!IsValid(Candidate) || IsMonsterDead() || IsMonsterBusy() || IsMonsterControlled()) return false;
+	if (WingGustCooldownLeft > 0.f || SkillGlobalCooldownLeft > 0.f) return false;
+	if (!MonsterTargeting::IsLivingOpponent(Candidate)) return false;
+
+	const FVector SelfLoc = GetActorLocation();
+	const FVector TargetLoc = VillageDefenseCombat::Aim(Candidate, SelfLoc);
+	const float DistSq2D = float(FVector::DistSquared2D(SelfLoc, TargetLoc));
+	if (DistSq2D < FMath::Square(WingGustMinRange) || DistSq2D > FMath::Square(WingGustMaxRange)) return false;
+	if (FMath::Abs(TargetLoc.Z - SelfLoc.Z) > GetMonsterVerticalTolerance() + 60.f) return false;
+	return HasUnobstructedCombatSight(Candidate);
+}
+
+bool ACrimsonAntlerMoth::CanLullabyTarget(APawn* Candidate) const
+{
+	if (!IsValid(Candidate) || IsMonsterDead() || IsMonsterBusy() || IsMonsterControlled()) return false;
+	if (LullabyCooldownLeft > 0.f || SkillGlobalCooldownLeft > 0.f) return false;
+	if (!MonsterTargeting::IsLivingOpponent(Candidate)) return false;
+
+	const FVector SelfLoc = GetActorLocation();
+	const FVector TargetLoc = VillageDefenseCombat::Aim(Candidate, SelfLoc);
+	const float DistSq2D = float(FVector::DistSquared2D(SelfLoc, TargetLoc));
+	if (DistSq2D < FMath::Square(LullabyMinRange) || DistSq2D > FMath::Square(LullabyMaxRange)) return false;
+	if (FMath::Abs(TargetLoc.Z - SelfLoc.Z) > 320.f) return false;
+	return HasUnobstructedCombatSight(Candidate);
+}
+
+bool ACrimsonAntlerMoth::CanMonsterAttack(APawn* Candidate) const
+{
+	const UWorld* World = GetWorld();
+	const double Now = World ? World->GetTimeSeconds() : 0.0;
+	const FVector SelfLoc = GetActorLocation();
+	const FVector CandLoc = IsValid(Candidate) ? Candidate->GetActorLocation() : FVector::ZeroVector;
+	if (World && CachedCanAttackCandidate.Get() == Candidate && (Now - CachedCanAttackTime) < 0.05
+		&& FVector::DistSquared2D(SelfLoc, CachedCanAttackSelfLoc) <= FMath::Square(25.f)
+		&& FVector::DistSquared2D(CandLoc, CachedCanAttackTargetLoc) <= FMath::Square(25.f))
+	{
+		return bCachedCanAttackResult;
+	}
+	const bool bRes = CanAntlerRamTarget(Candidate)
+		|| CanMeleeSweepTarget(Candidate)
+		|| CanDiveTarget(Candidate)
+		|| CanWingGustTarget(Candidate)
+		|| CanLullabyTarget(Candidate);
+	CachedCanAttackTime = Now;
+	CachedCanAttackCandidate = Candidate;
+	CachedCanAttackSelfLoc = SelfLoc;
+	CachedCanAttackTargetLoc = CandLoc;
+	bCachedCanAttackResult = bRes;
+	return bRes;
+}
+
+void ACrimsonAntlerMoth::BeginAttackCommonAuthority(APawn* Candidate, ECrimsonAntlerMothState AttackState)
+{
+	ActiveAttackTarget = Candidate;
+	TrackedTarget = Candidate;
+	bHit1Consumed = false;
+	bHit2Consumed = false;
+	bIceWallHitThisSwing = false;
+	bVfxTriggeredForState = false;
+	LullabyWeakpointDamageTaken = 0.f;
+	PendingMistZoneForwardDist = 320.f;
+	ActiveSwingHitSet.Reset();
+	CachedCanAttackTime = -10.0;
+
+	const FVector TargetAim = IsValid(Candidate) ? VillageDefenseCombat::Aim(Candidate, GetActorLocation()) : (GetActorLocation() + GetActorForwardVector() * 200.f);
+	FVector ToTarget = TargetAim - GetActorLocation();
+	ToTarget.Z = 0.f;
+	LockedAttackDir2D = ToTarget.IsNearlyZero() ? GetActorForwardVector().GetSafeNormal2D() : ToTarget.GetSafeNormal();
+	if (LockedAttackDir2D.IsNearlyZero()) LockedAttackDir2D = FVector::ForwardVector;
+
+	if (AMonsterAIController* AI = Cast<AMonsterAIController>(GetController()))
+	{
+		AI->StopMovement();
+	}
+	if (UCharacterMovementComponent* Move = GetCharacterMovement())
+	{
+		Move->StopMovementImmediately();
+		Move->bOrientRotationToMovement = false;
+	}
+	SetState(AttackState, true);
+	ForceNetUpdate();
+}
+
+void ACrimsonAntlerMoth::FinishAttackCommonAuthority(bool bWasNormalAttack)
+{
+	ActiveAttackTarget.Reset();
+	ActiveSwingHitSet.Reset();
+	CachedCanAttackTime = -10.0;
+	if (bWasNormalAttack)
+	{
+		NormalAttackIntervalLeft = FMath::Max(NormalAttackIntervalLeft, NormalAttackInterval);
+		// Brief 0.75s combat breather before chaining a special skill after normal melee
+		SkillGlobalCooldownLeft = FMath::Max(SkillGlobalCooldownLeft, 0.75f);
+	}
+	else
+	{
+		// Brief 0.65s recovery breather after casting a special skill before melee follow-up
+		NormalAttackIntervalLeft = FMath::Max(NormalAttackIntervalLeft, 0.65f);
+	}
+	if (UCharacterMovementComponent* Move = GetCharacterMovement())
+	{
+		Move->bOrientRotationToMovement = true;
+	}
+	SetState(TrackedTarget.IsValid() ? ECrimsonAntlerMothState::Chase : ECrimsonAntlerMothState::Idle, false);
+	ForceNetUpdate();
+	NotifyAIResumedFromActionAuthority();
+}
+
+bool ACrimsonAntlerMoth::TryStartMonsterAttack(APawn* Candidate)
+{
+	if (!HasAuthority() || !IsValid(Candidate) || IsMonsterDead() || IsMonsterBusy() || IsMonsterControlled())
+	{
+		return false;
+	}
+
+	// 1. Close melee priority (standard attack distances <= 260 cm):
+	//    AntlerRam (frontal heavy gore) vs MeleeSweep (wide ±82° anti-flank 2-hit combo)
+	const bool bCanRam   = CanAntlerRamTarget(Candidate);
+	const bool bCanSweep = CanMeleeSweepTarget(Candidate);
+	if (bCanRam || bCanSweep)
+	{
+		bool bFlanked = false;
+		const FVector ToTarget2D = (VillageDefenseCombat::Aim(Candidate, GetActorLocation()) - GetActorLocation()).GetSafeNormal2D();
+		if (!ToTarget2D.IsNearlyZero())
+		{
+			bFlanked = FVector::DotProduct(GetActorForwardVector().GetSafeNormal2D(), ToTarget2D) < 0.35f;
+		}
+		const bool bPickSweep = bCanSweep && (!bCanRam || bFlanked || bPreferSweepNext);
+		if (bPickSweep)
+		{
+			bPreferSweepNext = false;
+			// Commit CD + normal attack interval immediately ON START (zero-CD interrupt guard!)
+			MeleeSweepCooldownLeft = MeleeSweepCooldown;
+			NormalAttackIntervalLeft = NormalAttackInterval;
+			BeginAttackCommonAuthority(Candidate, ECrimsonAntlerMothState::AttackMeleeSweep);
+			return true;
+		}
+		bPreferSweepNext = true;
+		AntlerRamCooldownLeft = AntlerRamCooldown;
+		NormalAttackIntervalLeft = NormalAttackInterval;
+		BeginAttackCommonAuthority(Candidate, ECrimsonAntlerMothState::AttackAntlerRam);
+		return true;
+	}
+
+	// 2. Signature Skills (strict per-skill CD + shared SkillGlobalCooldown committed ON START):
+	//    Prefer WingGust at mid range (340..760 cm), Lullaby at mid-long range (460..1380 cm)!
+	const bool bCanGust    = CanWingGustTarget(Candidate);
+	const bool bCanLullaby = CanLullabyTarget(Candidate);
+	if (bCanGust || bCanLullaby)
+	{
+		const float Dist2D = float(FVector::Dist2D(GetActorLocation(), VillageDefenseCombat::Aim(Candidate, GetActorLocation())));
+		const bool bPickLullaby = bCanLullaby && (!bCanGust || Dist2D >= 680.f);
+		if (bPickLullaby)
+		{
+			LullabyCooldownLeft = LullabyCooldown;
+			SkillGlobalCooldownLeft = SkillGlobalCooldown;
+			BeginAttackCommonAuthority(Candidate, ECrimsonAntlerMothState::SkillLullaby);
+			return true;
+		}
+		WingGustCooldownLeft = WingGustCooldown;
+		SkillGlobalCooldownLeft = SkillGlobalCooldown;
+		BeginAttackCommonAuthority(Candidate, ECrimsonAntlerMothState::AttackWingGust);
+		return true;
+	}
+
+	// 3. Mid-close pounce normal attack: Attack_Dive (245..430 cm gap-closer & LongMelee fallback)
+	if (CanDiveTarget(Candidate))
+	{
+		DiveCooldownLeft = DiveCooldown;
+		NormalAttackIntervalLeft = NormalAttackInterval;
+		BeginAttackCommonAuthority(Candidate, ECrimsonAntlerMothState::AttackDive);
+		return true;
+	}
+
+	return false;
+}
+
+void ACrimsonAntlerMoth::FaceMonsterCombatTarget(APawn* Candidate, float DeltaSeconds)
+{
+	if (!HasAuthority() || !IsValid(Candidate) || IsMonsterDead() || IsMonsterControlled() || IsAttackingState()) return;
+	FaceAimPoint2D(VillageDefenseCombat::Aim(Candidate, GetActorLocation()), DeltaSeconds, 420.f);
+}
+
+void ACrimsonAntlerMoth::InterruptMonsterAttack(float Seconds)
+{
+	if (!HasAuthority() || IsMonsterDead()) return;
+	ActiveAttackTarget.Reset();
+	ActiveSwingHitSet.Reset();
+	CachedCanAttackTime = -10.0;
+	if (UCharacterMovementComponent* Move = GetCharacterMovement())
+	{
+		Move->StopMovementImmediately();
+		Move->bOrientRotationToMovement = false;
+	}
+	if (AMonsterAIController* AI = Cast<AMonsterAIController>(GetController()))
+	{
+		AI->StopMovement();
+	}
+
+	// Don't override an active Knockdown / DownedLoop with a shorter Hit/Stun
+	if (IsMonsterKnockedDown())
+	{
+		ExtendMonsterKnockdownControl(Seconds);
+		return;
+	}
+
+	const bool bStunReaction = (Seconds >= 0.85f)
+		|| (Combat && (Combat->bStunned || Combat->StunSecondsRemaining() > 0.f || Combat->IsToughnessBroken()));
+	ActiveControlDuration = FMath::Max(Seconds, bStunReaction ? 0.90f : HitReactDuration);
+	SetState(bStunReaction ? ECrimsonAntlerMothState::Stun : ECrimsonAntlerMothState::Hit, true);
+	ForceNetUpdate();
+}
+
+void ACrimsonAntlerMoth::CancelMonsterAttack()
+{
+	if (!HasAuthority() || IsMonsterDead()) return;
+	ActiveAttackTarget.Reset();
+	ActiveSwingHitSet.Reset();
+	CachedCanAttackTime = -10.0;
+	if (IsAttackingState())
+	{
+		if (UCharacterMovementComponent* Move = GetCharacterMovement())
+		{
+			Move->bOrientRotationToMovement = true;
+		}
+		SetState(TrackedTarget.IsValid() ? ECrimsonAntlerMothState::Chase : ECrimsonAntlerMothState::Idle, false);
+		ForceNetUpdate();
+	}
+}
+
+void ACrimsonAntlerMoth::FinishMonsterHitReaction()
+{
+	if (!HasAuthority() || IsMonsterDead()) return;
+	if (State == ECrimsonAntlerMothState::Hit || State == ECrimsonAntlerMothState::Stun)
+	{
+		if (UCharacterMovementComponent* Move = GetCharacterMovement())
+		{
+			Move->bOrientRotationToMovement = true;
+		}
+		SetState(TrackedTarget.IsValid() ? ECrimsonAntlerMothState::Chase : ECrimsonAntlerMothState::Idle, false);
+		ForceNetUpdate();
+		NotifyAIResumedFromActionAuthority();
+	}
+}
+
+bool ACrimsonAntlerMoth::TryStartMonsterKnockdown(APawn* Attacker, const FVector& LaunchVelocity, float DownSeconds)
+{
+	if (!HasAuthority() || IsMonsterDead()) return false;
+	// Already knocked down / downed: smoothly extend remaining floor time instead of popping back to frame 0!
+	if (IsMonsterKnockedDown())
+	{
+		ExtendMonsterKnockdownControl(DownSeconds > 0.f ? DownSeconds : DefaultDownLoopSeconds);
+		return true;
+	}
+	ActiveAttackTarget.Reset();
+	ActiveSwingHitSet.Reset();
+	CachedCanAttackTime = -10.0;
+	if (IsValid(Attacker)) TrackedTarget = Attacker;
+
+	if (UCharacterMovementComponent* Move = GetCharacterMovement())
+	{
+		Move->StopMovementImmediately();
+		Move->bOrientRotationToMovement = false;
+	}
+	if (AMonsterAIController* AI = Cast<AMonsterAIController>(GetController()))
+	{
+		AI->StopMovement();
+	}
+
+	const FVector HorizontalPush = FVector(LaunchVelocity.X, LaunchVelocity.Y, 0.f).GetClampedToMaxSize(280.f);
+	if (!HorizontalPush.IsNearlyZero())
+	{
+		LaunchCharacter(HorizontalPush, true, false);
+	}
+
+	PendingDownSeconds = FMath::Clamp(DownSeconds > 0.f ? DownSeconds : DefaultDownLoopSeconds, 0.80f, 6.0f);
+	ActiveControlDuration = KnockdownFallDuration;
+	SetState(ECrimsonAntlerMothState::Knockdown, true);
+	ForceNetUpdate();
+	return true;
+}
+
+void ACrimsonAntlerMoth::ExtendMonsterKnockdownControl(float Seconds)
+{
+	if (!HasAuthority() || IsMonsterDead() || Seconds <= 0.f) return;
+	if (State == ECrimsonAntlerMothState::Knockdown)
+	{
+		PendingDownSeconds = FMath::Max(PendingDownSeconds, Seconds);
+	}
+	else if (State == ECrimsonAntlerMothState::DownedLoop)
+	{
+		ActiveControlDuration = FMath::Max(ActiveControlDuration, StateElapsed + Seconds);
+	}
+}
+
+void ACrimsonAntlerMoth::TriggerStateForAudit(ECrimsonAntlerMothState DesiredState, APawn* InTarget, float DurationSeconds)
+{
+	if (!HasAuthority()) return;
+	if (IsValid(InTarget))
+	{
+		TrackedTarget = InTarget;
+		ActiveAttackTarget = InTarget;
+	}
+	if (DesiredState == ECrimsonAntlerMothState::Knockdown)
+	{
+		TryStartMonsterKnockdown(InTarget, FVector::ZeroVector, DurationSeconds);
+		return;
+	}
+	if (DesiredState == ECrimsonAntlerMothState::Dead)
+	{
+		Health = 0.f;
+		SetState(ECrimsonAntlerMothState::Dead, true);
+		ForceNetUpdate();
+		return;
+	}
+	if (DesiredState == ECrimsonAntlerMothState::AttackAntlerRam
+		|| DesiredState == ECrimsonAntlerMothState::AttackMeleeSweep
+		|| DesiredState == ECrimsonAntlerMothState::AttackDive
+		|| DesiredState == ECrimsonAntlerMothState::AttackWingGust
+		|| DesiredState == ECrimsonAntlerMothState::SkillLullaby)
+	{
+		BeginAttackCommonAuthority(InTarget ? InTarget : TrackedTarget.Get(), DesiredState);
+		return;
+	}
+	ActiveControlDuration = FMath::Clamp(DurationSeconds, 0.5f, 8.0f);
+	SetState(DesiredState, true);
+	ForceNetUpdate();
+}
+
+// ============================================================================
+// Combat Execution (Envelope-Aware Melee, Bounded Lunge, WingGust & Lullaby)
+// ============================================================================
+void ACrimsonAntlerMoth::StepBoundedMeleeLunge(const FVector& LungeDir2D, float SpeedCms, float DeltaSeconds)
+{
+	if (!HasAuthority() || LungeDir2D.IsNearlyZero() || SpeedCms <= 0.f || DeltaSeconds <= 0.f) return;
+	if (const UCombatStatusFormula* Status = Combat ? Combat->ResolveStatusComponent() : nullptr)
+	{
+		if (Status->BlocksMovement()) return;
+	}
+
+	float StepCm = SpeedCms * DeltaSeconds;
+	if (const UEntityContactSubsystem* ContactSub = GetWorld() ? GetWorld()->GetSubsystem<UEntityContactSubsystem>() : nullptr)
+	{
+		APawn* AimTarget = ActiveAttackTarget.IsValid() ? ActiveAttackTarget.Get() : TrackedTarget.Get();
+		StepCm = ContactSub->ClampMeleeLungeDelta(this, AimTarget, LungeDir2D, StepCm, 12.f);
+	}
+	if (StepCm > 0.25f)
+	{
+		AddActorWorldOffset(LungeDir2D * StepCm, true);
+	}
+}
+
+void ACrimsonAntlerMoth::ExecuteConeMeleeHit(
+	float BaseReachCm,
+	float MinSurfaceSwingCm,
+	float HalfArcDeg,
+	float DamageMultiplier,
+	float DamageCap,
+	float KnockbackSpeed,
+	float KnockbackLift,
+	bool bApplyBleed,
+	uint8 SoundKind,
+	TSet<TWeakObjectPtr<AActor>>& HitSet)
+{
+	UWorld* World = GetWorld();
+	if (!HasAuthority() || !World || IsMonsterDead()) return;
+
+	const ECrimsonAntlerMothState EntryState = State;
+	const FVector SelfLoc = GetActorLocation();
+	const FVector Fwd = GetActorForwardVector().GetSafeNormal2D();
+	const float CosHalfArc = FMath::Cos(FMath::DegreesToRadians(FMath::Clamp(HalfArcDeg, 15.f, 175.f)));
+	const UEntityContactSubsystem* ContactSub = World->GetSubsystem<UEntityContactSubsystem>();
+	const float RawDmg = MonsterDamageBalance::Limit(PhysicalAttack * DamageMultiplier, DamageCap);
+
+	// Smash blocking player Ice Walls cleanly (once per swing — never multi-tick delete on multi-frame windows!)
+	if (!bIceWallHitThisSwing)
+	{
+		if (APawn* Primary = ActiveAttackTarget.IsValid() ? ActiveAttackTarget.Get() : TrackedTarget.Get(); IsValid(Primary))
+		{
+			if (IceWallCombat::ApplyMelee(this, Primary, BaseReachCm, RawDmg, 0.35f))
+			{
+				bIceWallHitThisSwing = true;
+				return;
+			}
+		}
+	}
+
+	TArray<APawn*> Opponents;
+	MonsterTargeting::GatherAreaOpponents(World, SelfLoc, BaseReachCm + 90.f, Opponents);
+
+	for (APawn* Victim : Opponents)
+	{
+		if (!IsValid(Victim) || HitSet.Contains(Victim) || !MonsterTargeting::IsLivingOpponent(Victim)) continue;
+		const APawn* Body = MonsterTargeting::ContactBody(Victim);
+		float BodyRadius = 0.f, BodyHalfH = 0.f;
+		if (Body) Body->GetSimpleCollisionCylinder(BodyRadius, BodyHalfH);
+		const FVector BodyLoc = VillageDefenseCombat::Aim(Victim, SelfLoc);
+
+		const FVector ToV = BodyLoc - SelfLoc;
+		if (FMath::Abs(ToV.Z) > GetMonsterVerticalTolerance()) continue;
+
+		const float CenterDist2D = float(FVector::Dist2D(SelfLoc, BodyLoc));
+		const float EffectiveReach = ContactSub
+			? ContactSub->ComputeEnvelopeAwareHitReach(this, Victim, BaseReachCm, MinSurfaceSwingCm)
+			: BaseReachCm;
+		if (CenterDist2D > EffectiveReach) continue;
+
+		const float EnvelopeGap = ContactSub
+			? ContactSub->ComputeEnvelopeSurfaceGap(this, Victim)
+			: FMath::Max(0.f, CenterDist2D - BodyRadius - 50.f);
+		const FVector Dir2D = FVector(ToV.X, ToV.Y, 0.f).GetSafeNormal();
+		if (EnvelopeGap > 55.f && !Dir2D.IsNearlyZero() && FVector::DotProduct(Fwd, Dir2D) < CosHalfArc)
+		{
+			continue;
+		}
+		if (!HasUnobstructedCombatSight(Victim, &Opponents)) continue;
+
+		HitSet.Add(Victim);
+
+		const auto* Vitals = Victim->FindComponentByClass<UFPSCombatHealthComponent>();
+		const float HealthBefore = Vitals ? Vitals->Health : 0.f;
+		const FVector PushDir = Dir2D.IsNearlyZero() ? Fwd : Dir2D;
+		const FVector ContactPt = BodyLoc + FVector(0.f, 0.f, 24.f) - PushDir * FMath::Min(22.f, BodyRadius * 0.5f);
+		FHitResult Hit(Victim, Cast<UPrimitiveComponent>(Victim->GetRootComponent()), ContactPt, -PushDir);
+		Hit.TraceStart = SelfLoc + FVector(0.f, 0.f, 34.f);
+		Hit.TraceEnd = ContactPt;
+
+		const float Applied = UGameplayStatics::ApplyPointDamage(
+			Victim, RawDmg, PushDir, Hit, GetController(), this, UEnemyMeleeDamage::StaticClass());
+		// Synchronous parry, stun, or death may interrupt our attack inside ApplyPointDamage!
+		if (State != EntryState || IsMonsterDead()) return;
+
+		const bool bLanded = Vitals ? (!Vitals->IsDead() && Vitals->Health < HealthBefore) : (Applied > 0.f);
+		if (bLanded)
+		{
+			MulticastPlayHitSound(ContactPt, SoundKind);
+			if (IsValid(Victim) && !MonsterTargeting::IsDownedArtisan(Victim))
+			{
+				if (bApplyBleed && !CombatControl::IsImmune(Victim))
+				{
+					if (UCombatStatusFormula* VStatus = UCombatStatusFormula::GetOrAdd(Victim))
+					{
+						VStatus->AddBleeding(this, 1);
+					}
+				}
+				if (KnockbackSpeed > 0.f && !CombatControl::IsImmune(Victim))
+				{
+					if (ACharacter* VictimChar = Cast<ACharacter>(Victim))
+					{
+						VictimChar->LaunchCharacter(PushDir * KnockbackSpeed + FVector(0.f, 0.f, KnockbackLift), true, KnockbackLift > 10.f);
+					}
+				}
+			}
+		}
+	}
+}
+
+void ACrimsonAntlerMoth::ExecuteWingGustCone(float RangeCm, float HalfArcDeg, float DamageMultiplier, float KnockbackSpeed, bool bSpawnMistZone)
+{
+	UWorld* World = GetWorld();
+	if (!HasAuthority() || !World || IsMonsterDead()) return;
+
+	const FVector SelfLoc = GetActorLocation();
+	const FVector Fwd = GetActorForwardVector().GetSafeNormal2D();
+	const float CosHalfArc = FMath::Cos(FMath::DegreesToRadians(HalfArcDeg));
+	const float RawDmg = MonsterDamageBalance::Limit(MagicAttack * DamageMultiplier, 54.f);
+
+	if (bSpawnMistZone)
+	{
+		const float ClampedDist = FMath::Clamp(PendingMistZoneForwardDist, 240.f, FMath::Max(260.f, WingGustConeRange - 120.f));
+		MistZoneCenter = SelfLoc + Fwd * ClampedDist;
+		MistZoneRemaining = WingGustMistDuration;
+		MistZoneTickAccum = 0.f;
+	}
+
+	TArray<APawn*> Opponents;
+	MonsterTargeting::GatherAreaOpponents(World, SelfLoc, RangeCm + 70.f, Opponents);
+
+	for (APawn* Victim : Opponents)
+	{
+		if (!IsValid(Victim) || !MonsterTargeting::IsLivingOpponent(Victim)) continue;
+		const FVector BodyLoc = VillageDefenseCombat::Aim(Victim, SelfLoc);
+		const FVector ToV = BodyLoc - SelfLoc;
+		if (FMath::Abs(ToV.Z) > GetMonsterVerticalTolerance() + 65.f) continue;
+
+		const float Dist2D = float(FVector::Dist2D(SelfLoc, BodyLoc));
+		if (Dist2D > RangeCm) continue;
+		const FVector Dir2D = FVector(ToV.X, ToV.Y, 0.f).GetSafeNormal();
+		if (Dist2D > 95.f && !Dir2D.IsNearlyZero() && FVector::DotProduct(Fwd, Dir2D) < CosHalfArc) continue;
+		if (!HasUnobstructedCombatSight(Victim, &Opponents)) continue;
+
+		const auto* Vitals = Victim->FindComponentByClass<UFPSCombatHealthComponent>();
+		const float HealthBefore = Vitals ? Vitals->Health : 0.f;
+		const FVector PushDir = Dir2D.IsNearlyZero() ? Fwd : Dir2D;
+		const FVector ContactPt = BodyLoc + FVector(0.f, 0.f, 26.f);
+		FHitResult Hit(Victim, Cast<UPrimitiveComponent>(Victim->GetRootComponent()), ContactPt, -PushDir);
+
+		const float Applied = UGameplayStatics::ApplyPointDamage(
+			Victim, RawDmg, PushDir, Hit, GetController(), this, UEnemyRangedDamage::StaticClass());
+		if (IsMonsterDead()) return;
+
+		const bool bLanded = Vitals ? (!Vitals->IsDead() && Vitals->Health < HealthBefore) : (Applied > 0.f);
+		if (bLanded && IsValid(Victim) && !MonsterTargeting::IsDownedArtisan(Victim) && !CombatControl::IsImmune(Victim))
+		{
+			if (UCombatStatusFormula* VStatus = UCombatStatusFormula::GetOrAdd(Victim))
+			{
+				VStatus->AddSlow(WingGustSlowSeconds, WingGustSlowPercent);
+			}
+			if (ACharacter* VictimChar = Cast<ACharacter>(Victim))
+			{
+				VictimChar->LaunchCharacter(PushDir * KnockbackSpeed + FVector(0.f, 0.f, 110.f), true, true);
+			}
+		}
+	}
+}
+
+void ACrimsonAntlerMoth::ExecuteLullabyShockwave()
+{
+	UWorld* World = GetWorld();
+	if (!HasAuthority() || !World || IsMonsterDead()) return;
+
+	const FVector SelfLoc = GetActorLocation();
+	const FVector Fwd = GetActorForwardVector().GetSafeNormal2D();
+	const float CosHalfArc = FMath::Cos(FMath::DegreesToRadians(LullabyHalfArcDeg));
+	const float RawDmg = MonsterDamageBalance::Limit(MagicAttack * LullabyDamageMultiplier, 68.f);
+
+	TArray<APawn*> Opponents;
+	MonsterTargeting::GatherAreaOpponents(World, SelfLoc, LullabyWaveRange + 70.f, Opponents);
+
+	for (APawn* Victim : Opponents)
+	{
+		if (!IsValid(Victim) || !MonsterTargeting::IsLivingOpponent(Victim)) continue;
+		const FVector BodyLoc = VillageDefenseCombat::Aim(Victim, SelfLoc);
+		const FVector ToV = BodyLoc - SelfLoc;
+		if (FMath::Abs(ToV.Z) > 320.f) continue;
+
+		const float Dist2D = float(FVector::Dist2D(SelfLoc, BodyLoc));
+		if (Dist2D > LullabyWaveRange) continue;
+		const FVector Dir2D = FVector(ToV.X, ToV.Y, 0.f).GetSafeNormal();
+		if (Dist2D > 110.f && !Dir2D.IsNearlyZero() && FVector::DotProduct(Fwd, Dir2D) < CosHalfArc) continue;
+		if (!HasUnobstructedCombatSight(Victim, &Opponents)) continue;
+
+		const auto* Vitals = Victim->FindComponentByClass<UFPSCombatHealthComponent>();
+		const float HealthBefore = Vitals ? Vitals->Health : 0.f;
+		const FVector PushDir = Dir2D.IsNearlyZero() ? Fwd : Dir2D;
+		const FVector ContactPt = BodyLoc + FVector(0.f, 0.f, 28.f);
+		FHitResult Hit(Victim, Cast<UPrimitiveComponent>(Victim->GetRootComponent()), ContactPt, -PushDir);
+
+		const float Applied = UGameplayStatics::ApplyPointDamage(
+			Victim, RawDmg, PushDir, Hit, GetController(), this, UEnemyRangedDamage::StaticClass());
+		if (IsMonsterDead()) return;
+
+		const bool bLanded = Vitals ? (!Vitals->IsDead() && Vitals->Health < HealthBefore) : (Applied > 0.f);
+		if (bLanded && IsValid(Victim) && !MonsterTargeting::IsDownedArtisan(Victim) && !CombatControl::IsImmune(Victim))
+		{
+			if (UCombatStatusFormula* VStatus = UCombatStatusFormula::GetOrAdd(Victim))
+			{
+				VStatus->AddStun(LullabyStunSeconds);
+				VStatus->AddSlow(LullabySlowSeconds, LullabySlowPercent);
+				VStatus->AddWeakness(2);
+			}
+			if (ACharacter* VictimChar = Cast<ACharacter>(Victim))
+			{
+				VictimChar->LaunchCharacter(PushDir * 290.f + FVector(0.f, 0.f, 80.f), true, false);
+			}
+		}
+	}
+}
+
+void ACrimsonAntlerMoth::TickMistZoneAuthority(float DeltaSeconds)
+{
+	if (!HasAuthority() || MistZoneRemaining <= 0.f) return;
+	MistZoneRemaining = FMath::Max(0.f, MistZoneRemaining - DeltaSeconds);
+	MistZoneTickAccum += DeltaSeconds;
+	if (MistZoneTickAccum < WingGustMistTickInterval) return;
+	MistZoneTickAccum -= WingGustMistTickInterval;
+
+	UWorld* World = GetWorld();
+	if (!World) return;
+	TArray<APawn*> Opponents;
+	MonsterTargeting::GatherAreaOpponents(World, MistZoneCenter, WingGustMistRadius, Opponents);
+	for (APawn* Victim : Opponents)
+	{
+		if (!IsValid(Victim) || !MonsterTargeting::IsLivingOpponent(Victim)) continue;
+		const FVector BodyLoc = VillageDefenseCombat::Aim(Victim, MistZoneCenter);
+		if (FMath::Abs(BodyLoc.Z - MistZoneCenter.Z) > 190.f) continue;
+		if (FVector::DistSquared2D(BodyLoc, MistZoneCenter) > FMath::Square(WingGustMistRadius)) continue;
+		if (MonsterTargeting::IsDownedArtisan(Victim) || CombatControl::IsImmune(Victim)) continue;
+
+		if (UCombatStatusFormula* VStatus = UCombatStatusFormula::GetOrAdd(Victim))
+		{
+			VStatus->AddSlow(1.8f, 0.30f);
+			VStatus->AddWeakness(1);
+		}
+		if (WingGustMistTickDamage > 0.f)
+		{
+			UGameplayStatics::ApplyDamage(Victim, WingGustMistTickDamage, GetController(), this, UStatusMagicDamage::StaticClass());
+		}
+	}
+}
+
+void ACrimsonAntlerMoth::TickAttackAntlerRam(float DeltaSeconds)
+{
+	APawn* AimTarget = ActiveAttackTarget.IsValid() ? ActiveAttackTarget.Get() : TrackedTarget.Get();
+	// Predictive 2D intercept lead up to t=0.36s, then lock direction 0.04s before lunge for fair dodge timing!
+	if (StateElapsed < 0.36f && IsValid(AimTarget))
+	{
+		const float WindupLeft = FMath::Max(0.04f, 0.42f - StateElapsed);
+		const FVector InterceptPt = ResolveInterceptAimPoint(AimTarget, AntlerRamLungeSpeed, WindupLeft, AntlerRamHitRange, 150.f, 0.72f);
+		FaceAimPoint2D(InterceptPt, DeltaSeconds, 360.f);
+		LockedAttackDir2D = GetActorForwardVector().GetSafeNormal2D();
+	}
+	if (StateElapsed >= 0.40f && StateElapsed <= 0.56f)
+	{
+		StepBoundedMeleeLunge(LockedAttackDir2D, AntlerRamLungeSpeed, DeltaSeconds);
+	}
+	if (StateElapsed >= AntlerRamHitStart && StateElapsed <= AntlerRamHitEnd)
+	{
+		ExecuteConeMeleeHit(
+			AntlerRamHitRange, 155.f, AntlerRamHalfArcDeg,
+			AntlerRamDamageMultiplier, 54.f,
+			AntlerRamKnockbackSpeed, AntlerRamKnockbackLift,
+			false, 0, ActiveSwingHitSet);
+		if (State != ECrimsonAntlerMothState::AttackAntlerRam) return;
+	}
+	if (StateElapsed >= AntlerRamDuration)
+	{
+		FinishAttackCommonAuthority(true);
+	}
+}
+
+void ACrimsonAntlerMoth::TickAttackMeleeSweep(float DeltaSeconds)
+{
+	APawn* AimTarget = ActiveAttackTarget.IsValid() ? ActiveAttackTarget.Get() : TrackedTarget.Get();
+	if (StateElapsed < 0.30f && IsValid(AimTarget))
+	{
+		const FVector PredAim = ResolveAimPoint(AimTarget, 0.14f, 95.f, 0.65f);
+		FaceAimPoint2D(PredAim, DeltaSeconds, 420.f);
+		LockedAttackDir2D = GetActorForwardVector().GetSafeNormal2D();
+	}
+	else if (StateElapsed >= 0.52f && StateElapsed < 0.70f && IsValid(AimTarget))
+	{
+		// Re-track with short velocity lead between sweep 1 and sweep 2
+		const FVector PredAim = ResolveAimPoint(AimTarget, 0.14f, 105.f, 0.68f);
+		FaceAimPoint2D(PredAim, DeltaSeconds, 380.f);
+		LockedAttackDir2D = GetActorForwardVector().GetSafeNormal2D();
+	}
+
+	// Mild forward glide into Hit 1 (~18 cm) and bounded follow-up step before Hit 2 (~36 cm) so Hit 1 never breaks combo reach!
+	if (StateElapsed >= 0.28f && StateElapsed < 0.38f)
+	{
+		StepBoundedMeleeLunge(LockedAttackDir2D, 180.f, DeltaSeconds);
+	}
+	else if (StateElapsed >= 0.62f && StateElapsed < 0.76f)
+	{
+		StepBoundedMeleeLunge(LockedAttackDir2D, 260.f, DeltaSeconds);
+	}
+
+	if (!bHit1Consumed && StateElapsed >= MeleeSweepHit1Time)
+	{
+		bHit1Consumed = true;
+		bIceWallHitThisSwing = false;
+		ActiveSwingHitSet.Reset();
+		// Gentle Hit 1 stagger push (120 cm/s) keeps victim inside Hit 2 finisher range!
+		ExecuteConeMeleeHit(
+			MeleeSweepHitRange, 165.f, MeleeSweepHalfArcDeg,
+			MeleeSweepHit1DamageMultiplier, 44.f,
+			120.f, 45.f, false, 1, ActiveSwingHitSet);
+		if (State != ECrimsonAntlerMothState::AttackMeleeSweep) return;
+	}
+	if (!bHit2Consumed && StateElapsed >= MeleeSweepHit2Time)
+	{
+		bHit2Consumed = true;
+		bIceWallHitThisSwing = false;
+		ActiveSwingHitSet.Reset();
+		ExecuteConeMeleeHit(
+			MeleeSweepHitRange + 13.f, 175.f, MeleeSweepHalfArcDeg,
+			MeleeSweepHit2DamageMultiplier, 52.f,
+			380.f, 120.f, false, 2, ActiveSwingHitSet);
+		if (State != ECrimsonAntlerMothState::AttackMeleeSweep) return;
+	}
+	if (StateElapsed >= MeleeSweepDuration)
+	{
+		FinishAttackCommonAuthority(true);
+	}
+}
+
+void ACrimsonAntlerMoth::TickAttackDive(float DeltaSeconds)
+{
+	APawn* AimTarget = ActiveAttackTarget.IsValid() ? ActiveAttackTarget.Get() : TrackedTarget.Get();
+	// Wall-clamped 2D intercept lead up to t=0.40s, locking lunge heading 0.02s before takeoff
+	if (StateElapsed < 0.40f && IsValid(AimTarget))
+	{
+		const float WindupLeft = FMath::Max(0.04f, 0.42f - StateElapsed);
+		const FVector InterceptPt = ResolveInterceptAimPoint(AimTarget, DiveLungeSpeed, WindupLeft, DiveMaxRange, 220.f, 0.80f);
+		FaceAimPoint2D(InterceptPt, DeltaSeconds, 360.f);
+		LockedAttackDir2D = GetActorForwardVector().GetSafeNormal2D();
+	}
+	if (StateElapsed >= 0.42f && StateElapsed <= 0.70f)
+	{
+		StepBoundedMeleeLunge(LockedAttackDir2D, DiveLungeSpeed, DeltaSeconds);
+	}
+	if (StateElapsed >= DiveHitStart && StateElapsed <= DiveHitEnd)
+	{
+		ExecuteConeMeleeHit(
+			DiveHitRange, 175.f, DiveHalfArcDeg,
+			DiveDamageMultiplier, 56.f,
+			320.f, 110.f, true, 0, ActiveSwingHitSet);
+		if (State != ECrimsonAntlerMothState::AttackDive) return;
+	}
+	if (StateElapsed >= DiveDuration)
+	{
+		FinishAttackCommonAuthority(true);
+	}
+}
+
+void ACrimsonAntlerMoth::TickAttackWingGust(float DeltaSeconds)
+{
+	APawn* AimTarget = ActiveAttackTarget.IsValid() ? ActiveAttackTarget.Get() : TrackedTarget.Get();
+	// Lead-track strafing targets until t=0.44s (VFX wind-release lock) and place lingering MistZone over predicted target distance!
+	if (StateElapsed < (WingGustVfxTime - 0.01f) && IsValid(AimTarget))
+	{
+		const float LeadSec = FMath::Clamp(WingGustPrimaryHitTime - StateElapsed, 0.10f, 0.55f);
+		const FVector PredAim = ResolveAimPoint(AimTarget, LeadSec, 240.f, 0.80f);
+		FaceAimPoint2D(PredAim, DeltaSeconds, 320.f);
+		PendingMistZoneForwardDist = FMath::Clamp(
+			float(FVector::Dist2D(GetActorLocation(), PredAim)),
+			240.f,
+			FMath::Max(260.f, WingGustConeRange - 120.f));
+	}
+	if (!bHit1Consumed && StateElapsed >= WingGustPrimaryHitTime)
+	{
+		bHit1Consumed = true;
+		ExecuteWingGustCone(WingGustConeRange, WingGustHalfArcDeg, WingGustPrimaryDamageMultiplier, WingGustKnockbackSpeed, true);
+		if (State != ECrimsonAntlerMothState::AttackWingGust) return;
+	}
+	if (!bHit2Consumed && StateElapsed >= WingGustFollowupHitTime)
+	{
+		bHit2Consumed = true;
+		ExecuteWingGustCone(WingGustConeRange * 0.90f, WingGustHalfArcDeg * 0.92f, WingGustFollowupDamageMultiplier, WingGustKnockbackSpeed * 0.50f, false);
+		if (State != ECrimsonAntlerMothState::AttackWingGust) return;
+	}
+	if (StateElapsed >= WingGustDuration)
+	{
+		FinishAttackCommonAuthority(false);
+	}
+}
+
+void ACrimsonAntlerMoth::TickSkillLullaby(float DeltaSeconds)
+{
+	APawn* AimTarget = ActiveAttackTarget.IsValid() ? ActiveAttackTarget.Get() : TrackedTarget.Get();
+	// Smooth velocity-lead tracking during channel, locking direction 0.21s before shockwave release for fair player sidestepping!
+	if (StateElapsed < (LullabyReleaseTime - 0.21f) && IsValid(AimTarget))
+	{
+		const float LeadSec = FMath::Clamp(LullabyReleaseTime - StateElapsed, 0.18f, 0.50f);
+		const FVector PredAim = ResolveAimPoint(AimTarget, LeadSec, 280.f, 0.72f);
+		FaceAimPoint2D(PredAim, DeltaSeconds, 220.f);
+	}
+	if (!bHit1Consumed && StateElapsed >= LullabyReleaseTime)
+	{
+		bHit1Consumed = true;
+		ExecuteLullabyShockwave();
+		if (State != ECrimsonAntlerMothState::SkillLullaby) return;
+	}
+	if (StateElapsed >= LullabyDuration)
+	{
+		FinishAttackCommonAuthority(false);
+	}
+}
+
+void ACrimsonAntlerMoth::TickAuthorityState(float DeltaSeconds)
+{
+	// Decrement all per-attack CDs & global cadence intervals; invalidate CanMonsterAttack cache on any CD expiry!
+	auto TickCD = [&](float& CD)
+	{
+		if (CD > 0.f)
+		{
+			CD = FMath::Max(0.f, CD - DeltaSeconds);
+			if (CD <= 0.f) CachedCanAttackTime = -10.0;
+		}
+	};
+	TickCD(NormalAttackIntervalLeft);
+	TickCD(SkillGlobalCooldownLeft);
+	TickCD(AntlerRamCooldownLeft);
+	TickCD(MeleeSweepCooldownLeft);
+	TickCD(DiveCooldownLeft);
+	TickCD(WingGustCooldownLeft);
+	TickCD(LullabyCooldownLeft);
+
+	TickMistZoneAuthority(DeltaSeconds);
+
+	if (IsMonsterDead()) return;
+
+	// Pause state timers cleanly while Frozen or Petrified so attack clocks never skip frames
+	const UCombatStatusFormula* Status = Combat ? Combat->ResolveStatusComponent() : nullptr;
+	if (Status && (Status->IsFrozen() || Status->IsPetrified()))
+	{
+		return;
+	}
+
+	switch (State)
+	{
+	case ECrimsonAntlerMothState::AttackAntlerRam:  TickAttackAntlerRam(DeltaSeconds);  break;
+	case ECrimsonAntlerMothState::AttackMeleeSweep: TickAttackMeleeSweep(DeltaSeconds); break;
+	case ECrimsonAntlerMothState::AttackDive:       TickAttackDive(DeltaSeconds);       break;
+	case ECrimsonAntlerMothState::AttackWingGust:   TickAttackWingGust(DeltaSeconds);   break;
+	case ECrimsonAntlerMothState::SkillLullaby:     TickSkillLullaby(DeltaSeconds);     break;
+	case ECrimsonAntlerMothState::Hit:
+	case ECrimsonAntlerMothState::Stun:
+		{
+			const bool bStillControlled = (Combat && (Combat->StunSecondsRemaining() > 0.f || Combat->IsImmobileReaction()))
+				|| (Status && Status->IsStunned());
+			if (StateElapsed >= ActiveControlDuration && !bStillControlled)
+			{
+				FinishMonsterHitReaction();
+			}
+		}
+		break;
+	case ECrimsonAntlerMothState::Knockdown:
+		if (StateElapsed >= KnockdownFallDuration)
+		{
+			ActiveControlDuration = PendingDownSeconds;
+			SetState(ECrimsonAntlerMothState::DownedLoop, true);
+			ForceNetUpdate();
+		}
+		break;
+	case ECrimsonAntlerMothState::DownedLoop:
+		if (StateElapsed >= ActiveControlDuration)
+		{
+			ActiveControlDuration = KnockdownRecoverDuration;
+			SetState(ECrimsonAntlerMothState::KnockdownRecover, true);
+			ForceNetUpdate();
+		}
+		break;
+	case ECrimsonAntlerMothState::KnockdownRecover:
+		if (StateElapsed >= KnockdownRecoverDuration)
+		{
+			if (UCharacterMovementComponent* Move = GetCharacterMovement())
+			{
+				Move->bOrientRotationToMovement = true;
+			}
+			SetState(TrackedTarget.IsValid() ? ECrimsonAntlerMothState::Chase : ECrimsonAntlerMothState::Idle, false);
+			ForceNetUpdate();
+			NotifyAIResumedFromActionAuthority();
+		}
+		break;
+	default:
+		break;
+	}
+}
+
+// ============================================================================
+// State Replication, Client VFX & Tick
+// ============================================================================
+void ACrimsonAntlerMoth::SetState(ECrimsonAntlerMothState NewState, bool bForceRestart)
+{
+	if (State == NewState && !bForceRestart) return;
+	State = NewState;
+	StateRep.State = NewState;
+	++StateRep.Serial;
+	StateRep.StartServerTime = CurrentSyncedServerTime();
+	StateElapsed = 0.f;
+	bVfxTriggeredForState = false;
+	ApplyStatePresentation(bForceRestart, 0.f);
+}
+
+void ACrimsonAntlerMoth::OnRep_StateRep()
+{
+	if (StateRep.Serial != LastAppliedStateSerial || State != StateRep.State)
+	{
+		State = StateRep.State;
+		const float InitialAge = (StateRep.StartServerTime > 0.0)
+			? FMath::Clamp(float(CurrentSyncedServerTime() - StateRep.StartServerTime), 0.f, 15.f)
+			: 0.f;
+		StateElapsed = InitialAge;
+		bVfxTriggeredForState = false;
+		ApplyStatePresentation(true, InitialAge);
+	}
+}
+
+void ACrimsonAntlerMoth::MulticastPlayHitSound_Implementation(FVector_NetQuantize HitLocation, uint8 SoundKind)
+{
+	if (IsMothDedicatedServerRuntime(this) || !GetWorld()) return;
+	EnsureAudioLoadedLocal();
+	if (!MeleeHitQuickSound) return;
+	const float Vol   = (SoundKind == 2) ? 1.12f : 1.00f;
+	const float Pitch = (SoundKind == 2) ? FMath::FRandRange(0.90f, 0.96f) : FMath::FRandRange(0.98f, 1.06f);
+	UGameplayStatics::PlaySoundAtLocation(this, MeleeHitQuickSound.Get(), FVector(HitLocation), Vol, Pitch, 0.f, CombatAudioAttenuation.Get());
+}
+
+void ACrimsonAntlerMoth::SpawnSkillVfxLocal(UNiagaraSystem* SystemAsset, bool bAttachToRootBone)
+{
+	if (IsMothDedicatedServerRuntime(this) || !SystemAsset || !GetMesh() || !GetWorld()) return;
+
+	UNiagaraComponent* Comp = nullptr;
+	if (bAttachToRootBone)
+	{
+		StopActiveSkillVfxLocal();
+		Comp = UNiagaraFunctionLibrary::SpawnSystemAttached(
+			SystemAsset,
+			GetMesh(),
+			TEXT("root"),
+			FVector::ZeroVector,
+			FRotator::ZeroRotator,
+			EAttachLocation::SnapToTarget,
+			true,  // bAutoDestroy
+			true,  // bAutoActivate
+			ENCPoolMethod::None,
+			true); // bPreCullCheck
+		ActiveSkillVfxComp = Comp;
+	}
+	else
+	{
+		// Spawn in world space at current root bone location + actor facing yaw so released wind crescents
+		// and 2.8s lingering sleep-pollen mist stay naturally in the arena even as the moth turns/chases!
+		const FVector SpawnLoc = GetMesh()->DoesSocketExist(TEXT("root"))
+			? GetMesh()->GetSocketLocation(TEXT("root"))
+			: GetActorLocation();
+		const FRotator SpawnRot(0.f, GetActorRotation().Yaw, 0.f);
+		Comp = UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+			GetWorld(),
+			SystemAsset,
+			SpawnLoc,
+			SpawnRot,
+			FVector::OneVector,
+			true,  // bAutoDestroy
+			true,  // bAutoActivate
+			ENCPoolMethod::None,
+			true); // bPreCullCheck
+	}
+
+	if (Comp)
+	{
+		Comp->SetCastShadow(false);
+		Comp->SetVisibleInRayTracing(false);
+		Comp->bAffectDistanceFieldLighting = false;
+		Comp->bReceivesDecals = false;
+		Comp->SetCullDistance(9500.f);
+		Comp->SetAllowScalability(true);
+		Comp->SetVariableFloat(TEXT("User.Scale"), 1.0f);
+		Comp->SetVariableFloat(TEXT("User.Intensity"), 1.0f);
+	}
+}
+
+void ACrimsonAntlerMoth::StopActiveSkillVfxLocal()
+{
+	if (UNiagaraComponent* Comp = ActiveSkillVfxComp.Get(); IsValid(Comp))
+	{
+		Comp->DeactivateImmediate();
+		Comp->DestroyComponent();
+	}
+	ActiveSkillVfxComp = nullptr;
+}
+
+void ACrimsonAntlerMoth::UpdateActiveSkillVfxLocal()
+{
+	if (IsMothDedicatedServerRuntime(this) || bVfxTriggeredForState) return;
+	EnsureAssetsLoaded();
+
+	if (State == ECrimsonAntlerMothState::AttackWingGust && StateElapsed >= WingGustVfxTime)
+	{
+		bVfxTriggeredForState = true;
+		// World-space release so lingering 2.8s pollen fog stays anchored over MistZoneCenter
+		SpawnSkillVfxLocal(LoadedWingGustVfx.Get(), false);
+	}
+	else if (State == ECrimsonAntlerMothState::SkillLullaby && StateElapsed >= LullabyVfxTime)
+	{
+		bVfxTriggeredForState = true;
+		// Attached to root bone so glowing amber weakpoint core tracks chest ascent & cancels on interrupt!
+		SpawnSkillVfxLocal(LoadedLullabyVfx.Get(), true);
+	}
+}
+
+void ACrimsonAntlerMoth::ApplyStatePresentation(bool bForceRestart, float InitialAgeSeconds)
+{
+	LastAppliedStateSerial = StateRep.Serial;
+
+	// Suppress late-join / relevancy-reentry ghost VFX when client arrives past the VFX release window!
+	if (State == ECrimsonAntlerMothState::AttackWingGust && InitialAgeSeconds > (WingGustVfxTime + 0.18f))
+	{
+		bVfxTriggeredForState = true;
+	}
+	else if (State == ECrimsonAntlerMothState::SkillLullaby && InitialAgeSeconds > LullabyReleaseTime)
+	{
+		bVfxTriggeredForState = true;
+	}
+
+	// Interrupting SkillLullaby (or dying/getting stunned/knocked down) immediately kills attached channel VFX;
+	// if Lullaby already released its shockwave, let the burst rings auto-destroy cleanly!
+	if (State != ECrimsonAntlerMothState::SkillLullaby)
+	{
+		if (State == ECrimsonAntlerMothState::Dead
+			|| State == ECrimsonAntlerMothState::Stun
+			|| State == ECrimsonAntlerMothState::Knockdown
+			|| State == ECrimsonAntlerMothState::Hit)
+		{
+			StopActiveSkillVfxLocal();
+		}
+		else
+		{
+			ActiveSkillVfxComp = nullptr;
+		}
+	}
+
+	if (State == ECrimsonAntlerMothState::Dead)
+	{
+		StartDeathPresentation(InitialAgeSeconds);
+		return;
+	}
+
+	// Drive AnimInstance on BOTH clients and Authority (so Dedicated Server PhysicsAsset hitboxes track Knockdown / Lullaby!)
+	if (UCrimsonAntlerMothAnimInstance* Anim = GetMothAnim())
+	{
+		const float BlendSec = (InitialAgeSeconds > 0.25f)
+			? 0.f
+			: ((State == ECrimsonAntlerMothState::Hit || State == ECrimsonAntlerMothState::Knockdown) ? 0.08f : 0.14f);
+		Anim->TransitionToState(ToMothAnimState(State), BlendSec, InitialAgeSeconds);
+	}
+}
+
+void ACrimsonAntlerMoth::StartDeathPresentation(float InitialAgeSeconds)
+{
+	if (bDeathPresentationStarted) return;
+	bDeathPresentationStarted = true;
+	StopActiveSkillVfxLocal();
+	MistZoneRemaining = 0.f;
+
+	if (UCharacterMovementComponent* Move = GetCharacterMovement())
+	{
+		Move->StopMovementImmediately();
+		Move->DisableMovement();
+		Move->SetComponentTickEnabled(false);
+	}
+	if (UCapsuleComponent* Cap = GetCapsuleComponent())
+	{
+		Cap->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
+	if (UEntityContactSubsystem* ContactSub = GetWorld() ? GetWorld()->GetSubsystem<UEntityContactSubsystem>() : nullptr)
+	{
+		ContactSub->UnregisterEntity(this);
+	}
+
+	if (IsMothDedicatedServerRuntime(this))
+	{
+		if (GetMesh())
+		{
+			GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			GetMesh()->SetComponentTickEnabled(false);
+		}
+		SetActorTickEnabled(false);
+		return;
+	}
+
+	if (GetMesh())
+	{
+		GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
+	if (UCrimsonAntlerMothAnimInstance* Anim = GetMothAnim())
+	{
+		Anim->SetControlFrozen(false);
+		const bool bLateSettledCorpse = InitialAgeSeconds >= 2.15f;
+		const float DeathLen = Anim->GetStateClipLength(ECrimsonAntlerMothAnimState::Death);
+		Anim->TransitionToState(
+			ECrimsonAntlerMothAnimState::Death,
+			bLateSettledCorpse ? 0.f : 0.10f,
+			bLateSettledCorpse ? FMath::Max(0.f, DeathLen - 0.002f) : InitialAgeSeconds);
+		if (bLateSettledCorpse && GetMesh())
+		{
+			// Late-join settled corpse: evaluate final floor pose once then freeze tick immediately!
+			GetMesh()->TickAnimation(0.f, false);
+			GetMesh()->RefreshBoneTransforms();
+			GetMesh()->bPauseAnims = true;
+			GetMesh()->SetComponentTickEnabled(false);
+			SetActorTickEnabled(false);
+		}
+	}
+}
+
+void ACrimsonAntlerMoth::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	const float Dt = FMath::Clamp(DeltaSeconds, 0.f, 0.1f);
+
+	const UCombatStatusFormula* Status = Combat ? Combat->ResolveStatusComponent() : nullptr;
+	// Never freeze a dead Moth mid-air if killed while Frozen / Petrified!
+	const bool bFrozenControl = !IsMonsterDead() && Status && (Status->IsFrozen() || Status->IsPetrified());
+
+	if (!bFrozenControl)
+	{
+		StateElapsed += Dt;
+	}
+
+	if (HasAuthority())
+	{
+		TickAuthorityState(Dt);
+	}
+
+	if (IsMothDedicatedServerRuntime(this))
+	{
+		// Keep Freeze/Petrify pause synchronized on Dedicated Server hitboxes without running client VFX/procedural overlays
+		if (UCrimsonAntlerMothAnimInstance* Anim = GetMothAnim())
+		{
+			Anim->SetControlFrozen(bFrozenControl);
+		}
+		return;
+	}
+
+	if (!bFrozenControl)
+	{
+		UpdateActiveSkillVfxLocal();
+	}
+
+	// Freeze / Petrify presentation sync (always restores seamlessly once control expires — never sticks at play rate 0!)
+	if (UCrimsonAntlerMothAnimInstance* Anim = GetMothAnim())
+	{
+		Anim->SetControlFrozen(bFrozenControl);
+
+		const float Speed2D = float(GetVelocity().Size2D());
+		SmoothedSpeed2D = FMath::FInterpTo(SmoothedSpeed2D, Speed2D, Dt, 10.f);
+		const float CurYaw = float(GetActorRotation().Yaw);
+		const float YawRate = (bHasPrevYaw && Dt > KINDA_SMALL_NUMBER)
+			? (FMath::FindDeltaAngleDegrees(PrevYawDeg, CurYaw) / Dt)
+			: 0.f;
+		PrevYawDeg = CurYaw;
+		bHasPrevYaw = true;
+
+		Anim->UpdateLocomotionMetrics(SmoothedSpeed2D, YawRate, State == ECrimsonAntlerMothState::Chase, Dt);
+		if (TrackedTarget.IsValid() && !IsMonsterDead())
+		{
+			Anim->SetGazeTargetWorld(true, TrackedTarget->GetActorLocation() + FVector(0.f, 0.f, 55.f));
+		}
+		else
+		{
+			Anim->SetGazeTargetWorld(false, FVector::ZeroVector);
+		}
+	}
+
+	// Freeze animation tick cleanly after Death clip completes (zero post-death animation CPU!)
+	if (State == ECrimsonAntlerMothState::Dead && StateElapsed >= 2.15f)
+	{
+		if (GetMesh())
+		{
+			GetMesh()->bPauseAnims = true;
+			GetMesh()->SetComponentTickEnabled(false);
+		}
+		SetActorTickEnabled(false);
+	}
+}
+
+float ACrimsonAntlerMoth::TakeDamage(float Damage, const FDamageEvent& Event, AController* EventInstigator, AActor* Causer)
+{
+	if (!HasAuthority() || IsMonsterDead() || Damage <= 0.f) return 0.f;
+
+	if (UDevelopmentTuningSubsystem::ShouldOneHitKill(this, EventInstigator, Causer))
+	{
+		Damage = Health;
+	}
+	else
+	{
+		const UDamageType* DmgTypeObj = Event.DamageTypeClass ? Event.DamageTypeClass->GetDefaultObject<UDamageType>() : nullptr;
+		Damage = CombatFormulaRuntime::MitigateMonster(this, Damage, DmgTypeObj, Causer);
+	}
+	if (Damage <= 0.f) return 0.f;
+
+	const float Before = Health;
+	Health = FMath::Max(0.f, Health - Damage);
+	const float Applied = Before - Health;
+	Super::TakeDamage(Applied, Event, EventInstigator, Causer);
+
+	APawn* AttackerPawn = EventInstigator ? EventInstigator->GetPawn().Get() : Cast<APawn>(Causer);
+
+	if (Health > 0.f)
+	{
+		// Tactical FPS counterplay: landing weakpoint shots on the exposed amber chest / skull during Skill_Lullaby
+		// shatters the channel and slams the moth flush to the floor into Knockdown!
+		bool bTriggeredLullabyKnockdown = false;
+		if (IsLullabyChestExposed() && Event.IsOfType(FPointDamageEvent::ClassID))
+		{
+			const auto& PtEv = static_cast<const FPointDamageEvent&>(Event);
+			if (IsWeakpointHit(PtEv.HitInfo))
+			{
+				LullabyWeakpointDamageTaken += Applied;
+				if (LullabyWeakpointDamageTaken >= LullabyInterruptDamageThreshold)
+				{
+					bTriggeredLullabyKnockdown = TryStartMonsterKnockdown(AttackerPawn, PtEv.ShotDirection * 180.f, LullabyInterruptDownSeconds);
+				}
+			}
+		}
+
+		if (!bTriggeredLullabyKnockdown && Combat)
+		{
+			Combat->ReceiveHit(Applied, AttackerPawn, MonsterToughness::FormOf(Event.DamageTypeClass));
+		}
+	}
+	else
+	{
+		SetState(ECrimsonAntlerMothState::Dead, true);
+		TrackedTarget.Reset();
+		if (AMonsterAIController* AI = Cast<AMonsterAIController>(GetController()))
+		{
+			AI->UpdateKnowledge();
+		}
+		SetLifeSpan(CorpseSeconds);
+		ForceNetUpdate();
+
+		if (!bDeathAwarded)
+		{
+			bDeathAwarded = true;
+			ColdSteelSkills::NotifyKillByOwner(GetGameInstance(), EventInstigator, this);
+			ColdSteelSkills::AwardKillByOwner(GetGameInstance(), EventInstigator, this, ExperienceReward);
+		}
+	}
+
+	return Applied;
+}
+
+bool ACrimsonAntlerMoth::PrepareMothPhysics(USkeletalMesh* InMesh)
+{
+#if WITH_EDITOR
+	if (!InMesh) return false;
+	UPhysicsAsset* Asset = InMesh->GetPhysicsAsset();
+	if (!Asset)
+	{
+		Asset = LoadObject<UPhysicsAsset>(nullptr, TEXT("/Game/Monsters/CrimsonAntlerMoth/SK_CrimsonAntlerMoth_PhysicsAsset.SK_CrimsonAntlerMoth_PhysicsAsset"));
+		if (Asset) InMesh->SetPhysicsAsset(Asset);
+	}
+	if (!Asset) return false;
+
+	const FReferenceSkeleton& Ref = InMesh->GetRefSkeleton();
+	const int32 NumBones = Ref.GetNum();
+	if (NumBones <= 0) return false;
+
+	TArray<FTransform> RestCS = Ref.GetRefBonePose();
+	for (int32 i = 1; i < NumBones; ++i)
+	{
+		const int32 P = Ref.GetParentIndex(i);
+		if (P >= 0) RestCS[i] = RestCS[i] * RestCS[P];
+	}
+
+	// Map each LOD0 vertex to its dominant bone (rolling minor leg tips into thorax/abdomen or keeping core/wing/head/antenna bones)
+	static const TArray<FName> HitBones = {
+		TEXT("head"),
+		TEXT("thorax"),
+		TEXT("abdomen_01"), TEXT("abdomen_02"), TEXT("abdomen_03"),
+		TEXT("antenna_l_01"), TEXT("antenna_l_02"),
+		TEXT("antenna_r_01"), TEXT("antenna_r_02"),
+		TEXT("wing_l_01"), TEXT("wing_l_02"), TEXT("wing_l_03"), TEXT("wing_l_04"),
+		TEXT("wing_r_01"), TEXT("wing_r_02"), TEXT("wing_r_03"), TEXT("wing_r_04"),
+	};
+	TMap<FName, FBox> BoneLocalBounds;
+	for (const FName BN : HitBones) BoneLocalBounds.Add(BN, FBox(ForceInit));
+
+	auto ResolveHitBone = [&](int32 BoneIdx) -> FName
+	{
+		while (BoneIdx != INDEX_NONE)
+		{
+			const FName N = Ref.GetBoneName(BoneIdx);
+			if (BoneLocalBounds.Contains(N)) return N;
+			BoneIdx = Ref.GetParentIndex(BoneIdx);
+		}
+		return TEXT("thorax");
+	};
+
+	if (const FSkeletalMeshModel* Imported = InMesh->GetImportedModel(); Imported && Imported->LODModels.Num() > 0)
+	{
+		const FSkeletalMeshLODModel& LOD0 = Imported->LODModels[0];
+		for (const FSkelMeshSection& Sec : LOD0.Sections)
+		{
+			for (const FSoftSkinVertex& V : Sec.SoftVertices)
+			{
+				int32 BestSlot = 0;
+				for (int32 k = 1; k < MAX_TOTAL_INFLUENCES; ++k)
+				{
+					if (V.InfluenceWeights[k] > V.InfluenceWeights[BestSlot]) BestSlot = k;
+				}
+				const int32 RawBone = Sec.BoneMap[V.InfluenceBones[BestSlot]];
+				const FName HitBone = ResolveHitBone(RawBone);
+				const int32 HitBoneIdx = Ref.FindBoneIndex(HitBone);
+				if (HitBoneIdx != INDEX_NONE)
+				{
+					const FVector LocalPt = RestCS[HitBoneIdx].InverseTransformPosition(FVector(V.Position));
+					BoneLocalBounds[HitBone] += LocalPt;
+				}
+			}
+		}
+	}
+
+	Asset->Modify();
+	Asset->SkeletalBodySetups.Reset();
+	Asset->ConstraintSetup.Reset();
+	Asset->CollisionDisableTable.Reset();
+
+	int32 AuthoredCount = 0;
+	for (const FName BN : HitBones)
+	{
+		const int32 BIdx = Ref.FindBoneIndex(BN);
+		if (BIdx == INDEX_NONE) continue;
+		const FBox& LocalBox = BoneLocalBounds[BN];
+		const bool bIsWing = BN.ToString().StartsWith(TEXT("wing_"));
+		const bool bIsHead = (BN == TEXT("head"));
+		const bool bIsThorax = (BN == TEXT("thorax"));
+
+		USkeletalBodySetup* Body = NewObject<USkeletalBodySetup>(Asset, NAME_None, RF_Transactional);
+		Body->BoneName = BN;
+		Body->bConsiderForBounds = true;
+		Body->CollisionTraceFlag = CTF_UseSimpleAsComplex;
+		Body->PhysicsType = PhysType_Kinematic;
+
+		if (LocalBox.IsValid)
+		{
+			const FVector Center = LocalBox.GetCenter();
+			const FVector Extent = LocalBox.GetExtent();
+			if (bIsHead)
+			{
+				// Crisp headshot weakpoint sphere/capsule padded by +2.5 cm for fair FPS aim feel
+				FKSphereElem Sph;
+				Sph.Center = Center;
+				Sph.Radius = FMath::Clamp(float(Extent.GetMax()) + 2.5f, 13.f, 22.f);
+				Body->AggGeom.SphereElems.Add(Sph);
+			}
+			else if (bIsWing)
+			{
+				// Tight wing slab box (min thickness 5.5 cm so thin wings never suffer grazing complex-ray misses!)
+				FKBoxElem Box;
+				Box.Center = Center;
+				Box.Rotation = FRotator::ZeroRotator;
+				Box.X = FMath::Max(11.f, float(Extent.X) * 2.f + 3.f);
+				Box.Y = FMath::Max(11.f, float(Extent.Y) * 2.f + 3.f);
+				Box.Z = FMath::Max(11.f, float(Extent.Z) * 2.f + 3.f);
+				Body->AggGeom.BoxElems.Add(Box);
+			}
+			else
+			{
+				// Thorax / Abdomen / Antennae: tight box/capsule fitted to skinned vertices
+				FKBoxElem Box;
+				Box.Center = Center;
+				Box.Rotation = FRotator::ZeroRotator;
+				const float Pad = bIsThorax ? 4.0f : 3.0f;
+				Box.X = FMath::Max(12.f, float(Extent.X) * 2.f + Pad);
+				Box.Y = FMath::Max(12.f, float(Extent.Y) * 2.f + Pad);
+				Box.Z = FMath::Max(12.f, float(Extent.Z) * 2.f + Pad);
+				Body->AggGeom.BoxElems.Add(Box);
+			}
+		}
+		else
+		{
+			FKSphereElem Fallback;
+			Fallback.Center = FVector::ZeroVector;
+			Fallback.Radius = bIsHead ? 16.f : (bIsThorax ? 24.f : 12.f);
+			Body->AggGeom.SphereElems.Add(Fallback);
+		}
+
+		Body->DefaultInstance.SetCollisionProfileName(TEXT("Ragdoll"));
+		Body->DefaultInstance.SetResponseToChannel(ECC_Pawn, ECR_Ignore);
+		Body->DefaultInstance.SetResponseToChannel(ECC_Visibility, ECR_Block);
+		Body->DefaultInstance.SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+		Body->InvalidatePhysicsData();
+		Body->CreatePhysicsMeshes();
+		Asset->SkeletalBodySetups.Add(Body);
+		++AuthoredCount;
+	}
+
+	Asset->UpdateBodySetupIndexMap();
+	Asset->UpdateBoundsBodiesArray();
+	Asset->PostEditChange();
+	Asset->MarkPackageDirty();
+
+	// Ensure 3-LOD screen sizes are explicitly non-zero & strictly decreasing (1.0 / 0.35 / 0.14).
+	// NOTE: Never call InMesh->PostEditChange() AFTER setting ScreenSize.Default (matches FleshHandMonster/WitchRebuilt),
+	// because USkeletalMesh::PostEditChange() resets manual per-LOD ScreenSize back to 0.000!
+	InMesh->Modify();
+	InMesh->SetPhysicsAsset(Asset);
+	const float TargetSS[3] = { 1.0f, 0.35f, 0.14f };
+	for (int32 i = 0; i < InMesh->GetLODNum() && i < 3; ++i)
+	{
+		if (FSkeletalMeshLODInfo* Info = InMesh->GetLODInfo(i))
+		{
+			Info->ScreenSize.Default = TargetSS[i];
+			Info->LODHysteresis = 0.02f;
+			UE_LOG(LogTemp, Display, TEXT("[MOTH-PHYSICS] LOD%d ScreenSize=%.3f"), i, Info->ScreenSize.Default);
+		}
+	}
+	InMesh->MarkPackageDirty();
+
+	UE_LOG(LogTemp, Display, TEXT("[MOTH-PHYSICS] Authored %d CTF_UseSimpleAsComplex gunfire/weakpoint bodies on %s (LODs=%d)"),
+		AuthoredCount, *Asset->GetName(), InMesh->GetLODNum());
+	return AuthoredCount >= 12;
+#else
+	return false;
+#endif
+}
+
+bool ACrimsonAntlerMoth::RunHeadlessGameplayAudit()
+{
+#if WITH_EDITOR
+	TStrongObjectPtr<UGameInstance> GI(NewObject<UGameInstance>(GEngine));
+	GI->InitializeStandalone(TEXT("CrimsonAntlerMothAudit"));
+	UWorld* World = GI->GetWorld();
+	if (!World)
+	{
+		GI->Shutdown();
+		return false;
+	}
+
+	FURL EmptyURL;
+	World->SetGameMode(EmptyURL);
+	World->InitializeActorsForPlay(EmptyURL);
+	if (AWorldSettings* WS = World->GetWorldSettings())
+	{
+		WS->NotifyBeginPlay();
+		WS->NotifyMatchStarted();
+	}
+	World->BeginPlay();
+
+	bool bAllPassed = true;
+	auto Check = [&](bool bCond, const TCHAR* Label)
+	{
+		UE_LOG(LogTemp, Display, TEXT("[MOTH-AUDIT] %s : %s"), bCond ? TEXT("PASS") : TEXT("FAIL"), Label);
+		if (!bCond) bAllPassed = false;
+	};
+
+	// Flat walkable collision floor (top at Z = 0)
+	AActor* Arena = World->SpawnActor<AActor>(AActor::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator);
+	if (Arena)
+	{
+		UBoxComponent* FloorCol = NewObject<UBoxComponent>(Arena, TEXT("AuditFloor"));
+		Arena->SetRootComponent(FloorCol);
+		Arena->AddInstanceComponent(FloorCol);
+		FloorCol->SetMobility(EComponentMobility::Static);
+		FloorCol->SetBoxExtent(FVector(4000.f, 4000.f, 50.f));
+		FloorCol->SetCollisionProfileName(TEXT("BlockAll"));
+		FloorCol->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+		FloorCol->SetWorldLocation(FVector(0.f, 0.f, -50.f));
+		FloorCol->RegisterComponent();
+	}
+
+	FActorSpawnParameters SP;
+	SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	constexpr float MothZ = 90.5f;
+	constexpr float PlayerZ = 98.5f; // AFPSGAMECharacter capsule half-height is 96 cm (+2.5 cm UE floor cushion)
+	ACrimsonAntlerMoth* Moth = World->SpawnActor<ACrimsonAntlerMoth>(FVector(0.f, 0.f, MothZ), FRotator::ZeroRotator, SP);
+	AFPSGAMECharacter* Player = World->SpawnActor<AFPSGAMECharacter>(FVector(190.f, 0.f, PlayerZ), FRotator(0.f, 180.f, 0.f), SP);
+	if (Moth && Moth->GetCharacterMovement())
+	{
+		Moth->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+		Moth->GetCharacterMovement()->bForceNextFloorCheck = true;
+	}
+	if (Player && Player->GetCharacterMovement())
+	{
+		Player->GetCharacterMovement()->bRunPhysicsWithNoController = true;
+		Player->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+		Player->GetCharacterMovement()->bForceNextFloorCheck = true;
+	}
+	// Mark player as living opponent target (spawn a transient PlayerController so MonsterTargeting::IsLivingOpponent sees a real living player!)
+	APlayerController* FakePC = World->SpawnActor<APlayerController>(FVector::ZeroVector, FRotator::ZeroRotator, SP);
+	if (FakePC && Player)
+	{
+		FakePC->Possess(Player);
+	}
+
+	auto StepWorld = [&](float TotalSec, float Dt = 1.f / 30.f)
+	{
+		const int32 Steps = FMath::Max(1, FMath::RoundToInt(TotalSec / Dt));
+		for (int32 i = 0; i < Steps; ++i)
+		{
+			++GFrameCounter;
+			FApp::SetDeltaTime(Dt);
+			World->Tick(LEVELTICK_All, Dt);
+		}
+	};
+
+	StepWorld(0.20f);
+
+	Check(IsValid(Moth) && IsValid(Player), TEXT("Spawned ACrimsonAntlerMoth & AFPSGAMECharacter"));
+	if (Moth && Player)
+	{
+		// 1. Components, AIController + BT_Monster, AnimInstance (13 clips), CoreStats, Traits, Toughness
+		AMonsterAIController* AI = Cast<AMonsterAIController>(Moth->GetController());
+		Check(AI != nullptr && AI->Behavior != nullptr, TEXT("Possessed by AMonsterAIController with BT_Monster"));
+		Check(Cast<UMonsterCharacterMovementComponent>(Moth->GetCharacterMovement()) != nullptr, TEXT("Uses UMonsterCharacterMovementComponent"));
+
+		// Pause autonomous BT ticks during deterministic per-skill/CD assertions (after confirming BT_Monster initialized!)
+		if (AI && AI->GetBrainComponent())
+		{
+			AI->GetBrainComponent()->StopLogic(TEXT("DeterministicAudit"));
+		}
+
+		auto ResetPlayerVitals = [&]()
+		{
+			if (UFPSCombatHealthComponent* PH = Player->FindComponentByClass<UFPSCombatHealthComponent>())
+			{
+				PH->Health = PH->MaxHealth;
+			}
+			if (UCombatStatusFormula* PS = Player->FindComponentByClass<UCombatStatusFormula>())
+			{
+				PS->ClearAllDebuffs();
+			}
+			if (UCharacterMovementComponent* PM = Player->GetCharacterMovement())
+			{
+				PM->StopMovementImmediately();
+			}
+		};
+
+		UCrimsonAntlerMothAnimInstance* Anim = Moth->GetMothAnim();
+		const bool bAll13Clips = Anim && Anim->IdleClip && Anim->FlyForwardClip && Anim->HitClip && Anim->StunClip
+			&& Anim->KnockdownClip && Anim->DownedLoopClip && Anim->KnockdownRecoverClip
+			&& Anim->AttackDiveClip && Anim->AttackWingGustClip && Anim->SkillLullabyClip
+			&& Anim->AttackAntlerRamClip && Anim->AttackMeleeSweepClip && Anim->DeathClip;
+		Check(bAll13Clips, TEXT("UCrimsonAntlerMothAnimInstance loaded all 13x60fps AnimSequences"));
+
+		FMonsterCoreStats Stats;
+		Check(MonsterCoreStats::Get(Moth, Stats) && Stats.Level == 6 && Stats.Rank == EMonsterRank::Elite, TEXT("MonsterCoreStats registered Lv6 Elite"));
+		Check(EnumHasAnyFlags(MonsterTraits::GetTraits(Moth), EMonsterTrait::Beast), TEXT("MonsterTraits registered Beast"));
+		Check(Moth->Combat && Moth->Combat->DisplayToughness() >= 199.f, TEXT("MonsterToughnessProfiles applied 200 Elite toughness bar"));
+
+		// 1B. Verify Authority AlwaysTickPoseAndRefreshBones + 3-LOD screen sizes + PhysicsAsset CTF_UseSimpleAsComplex gunfire hitscan!
+		Check(Moth->GetMesh() && Moth->GetMesh()->VisibilityBasedAnimTickOption == EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones,
+			TEXT("Authority keeps AlwaysTickPoseAndRefreshBones so DS/offscreen hitboxes stay accurate"));
+		USkeletalMesh* MothSK = Moth->GetMesh() ? Moth->GetMesh()->GetSkeletalMeshAsset() : nullptr;
+		const int32 NumLODs = MothSK ? MothSK->GetLODNum() : 0;
+		const USkeletalMeshLODSettings* LODPolicy = MothSK ? MothSK->GetLODSettings() : nullptr;
+		const float SS0 = (MothSK && NumLODs >= 1 && MothSK->GetLODInfo(0)) ? MothSK->GetLODInfo(0)->ScreenSize.Default : -1.f;
+		const float SS1 = (MothSK && NumLODs >= 2 && MothSK->GetLODInfo(1)) ? MothSK->GetLODInfo(1)->ScreenSize.Default : -1.f;
+		const float SS2 = (MothSK && NumLODs >= 3 && MothSK->GetLODInfo(2)) ? MothSK->GetLODInfo(2)->ScreenSize.Default : -1.f;
+		const float PS0 = LODPolicy ? LODPolicy->GetSettingsForLODLevel(0).ScreenSize.Default : -1.f;
+		const float PS1 = LODPolicy ? LODPolicy->GetSettingsForLODLevel(1).ScreenSize.Default : -1.f;
+		const float PS2 = LODPolicy ? LODPolicy->GetSettingsForLODLevel(2).ScreenSize.Default : -1.f;
+		const float Eff0 = (SS0 > 0.01f) ? SS0 : PS0;
+		const float Eff1 = (SS1 > 0.01f) ? SS1 : PS1;
+		const float Eff2 = (SS2 > 0.01f) ? SS2 : PS2;
+		const bool bValidLODScreenSizes = (NumLODs == 3) && (Eff0 > Eff1) && (Eff1 > Eff2) && (Eff2 > 0.01f);
+		UE_LOG(LogTemp, Display, TEXT("[MOTH-AUDIT] LODScreenSizes: NumLODs=%d Info=(%.3f,%.3f,%.3f) Policy=%s(%.3f,%.3f,%.3f)"),
+			NumLODs, SS0, SS1, SS2, *GetNameSafe(LODPolicy), PS0, PS1, PS2);
+		Check(bValidLODScreenSizes, TEXT("SK_CrimsonAntlerMoth has 3 strictly decreasing non-zero LOD screen sizes"));
+
+		UPhysicsAsset* MothPA = Moth->GetMesh() ? Moth->GetMesh()->GetPhysicsAsset() : nullptr;
+		int32 SimpleAsComplexBodies = 0;
+		bool bHasHeadBody = false, bHasThoraxBody = false;
+		if (MothPA)
+		{
+			for (const USkeletalBodySetup* BS : MothPA->SkeletalBodySetups)
+			{
+				if (!BS) continue;
+				if (BS->CollisionTraceFlag == CTF_UseSimpleAsComplex) ++SimpleAsComplexBodies;
+				if (BS->BoneName == TEXT("head"))   bHasHeadBody = true;
+				if (BS->BoneName == TEXT("thorax")) bHasThoraxBody = true;
+			}
+		}
+		UE_LOG(LogTemp, Display, TEXT("[MOTH-AUDIT] PhysicsAsset: total=%d simpleAsComplex=%d head=%d thorax=%d"),
+			MothPA ? MothPA->SkeletalBodySetups.Num() : 0, SimpleAsComplexBodies, bHasHeadBody ? 1 : 0, bHasThoraxBody ? 1 : 0);
+		Check(SimpleAsComplexBodies >= 12 && bHasHeadBody && bHasThoraxBody,
+			TEXT("SK_CrimsonAntlerMoth_PhysicsAsset has >=12 CTF_UseSimpleAsComplex bodies incl. head & thorax"));
+
+		// Real complex gunfire raycast against Moth head & wing!
+		Moth->GetMesh()->TickAnimation(0.016f, false);
+		Moth->GetMesh()->RefreshBoneTransforms();
+		Moth->GetMesh()->UpdateKinematicBonesToAnim(Moth->GetMesh()->GetComponentSpaceTransforms(), ETeleportType::TeleportPhysics, false, EAllowKinematicDeferral::DisallowDeferral);
+		{
+			const FVector HeadLoc = Moth->GetMesh()->GetSocketLocation(TEXT("head"));
+			FCollisionQueryParams GunQ(SCENE_QUERY_STAT(MothGunAudit), true, Player);
+			FHitResult GunHit;
+			const bool bHitHead = World->LineTraceSingleByChannel(GunHit, HeadLoc + FVector(220.f, 0.f, 0.f), HeadLoc - FVector(80.f, 0.f, 0.f), ECC_Visibility, GunQ);
+			UE_LOG(LogTemp, Display, TEXT("[MOTH-AUDIT] RealGunHeadTrace: hit=%d actor=%s bone=%s weak=%d"),
+				bHitHead ? 1 : 0, *GetNameSafe(GunHit.GetActor()), *GunHit.BoneName.ToString(),
+				(bHitHead && GunHit.GetActor() == Moth && Moth->IsWeakpointHit(GunHit)) ? 1 : 0);
+			Check(bHitHead && GunHit.GetActor() == Moth && Moth->IsWeakpointHit(GunHit),
+				TEXT("Real complex ECC_Visibility gunfire trace hits Moth head & triggers weakpoint critical"));
+
+			const FVector WingLoc = Moth->GetMesh()->GetSocketLocation(TEXT("wing_l_02"));
+			FHitResult WingHit;
+			const bool bHitWing = World->LineTraceSingleByChannel(WingHit, WingLoc + FVector(180.f, 0.f, 0.f), WingLoc - FVector(180.f, 0.f, 0.f), ECC_Visibility, GunQ);
+			Check(bHitWing && WingHit.GetActor() == Moth, TEXT("Real complex ECC_Visibility gunfire trace hits Moth wing_l_02"));
+		}
+
+		// 2. Player <-> Monster Volume Mutual Exclusion (UEntityContactSubsystem) + Bone Camera Shields
+		UEntityContactSubsystem* ContactSub = World->GetSubsystem<UEntityContactSubsystem>();
+		Check(ContactSub && ContactSub->IsEntityRegistered(Moth) && ContactSub->IsEntityRegistered(Player),
+			TEXT("UEntityContactSubsystem registered both Moth (3-bead) & Player"));
+		bool bHasHeadCamShield = false, bHasTorsoCamShield = false;
+		for (UActorComponent* Comp : Moth->GetComponents())
+		{
+			if (Comp && Comp->GetName().Contains(TEXT("HeadCamShield")))  bHasHeadCamShield = true;
+			if (Comp && Comp->GetName().Contains(TEXT("TorsoCamShield"))) bHasTorsoCamShield = true;
+		}
+		Check(bHasHeadCamShield && bHasTorsoCamShield, TEXT("EntityContactSubsystem spawned HeadCamShield & TorsoCamShield on Moth"));
+		const float MinStop = ContactSub ? ContactSub->ComputeMinCombatStopRange(Moth, 10.f) : 0.f;
+		const float StopRng = Moth->GetMonsterStopRange();
+		const float EnvReach = ContactSub ? ContactSub->ComputeEnvelopeAwareHitReach(Moth, Player, Moth->AntlerRamHitRange, 155.f) : 0.f;
+		const float ClampedLunge = ContactSub ? ContactSub->ClampMeleeLungeDelta(Moth, Player, FVector::ForwardVector, 180.f, 12.f) : 999.f;
+		UE_LOG(LogTemp, Display, TEXT("[MOTH-AUDIT] ContactMetrics: MinStop=%.1f StopRange=%.1f EnvReach=%.1f ClampedLunge(180)=%.1f"),
+			MinStop, StopRng, EnvReach, ClampedLunge);
+		Check(MinStop > 80.f && StopRng >= MinStop && StopRng < Moth->AntlerRamTriggerRange, TEXT("Standard StopRange outside envelope & inside AntlerRam trigger"));
+		Check(EnvReach >= Moth->AntlerRamHitRange && ClampedLunge < 140.f, TEXT("Envelope-aware hit reach & ClampMeleeLungeDelta prevent player clipping"));
+
+		// Verify strict mathematical reach invariants across all 5 attacks (no trigger > reach bugs!)
+		const float DiveMaxLungeCm = Moth->DiveLungeSpeed * 0.28f;
+		Check(Moth->DiveMaxRange - DiveMaxLungeCm < Moth->DiveHitRange - 30.f,
+			TEXT("Math invariant: Dive max trigger minus physical lunge strictly inside DiveHitRange"));
+		Check(Moth->WingGustMaxRange < Moth->WingGustConeRange - 40.f,
+			TEXT("Math invariant: WingGustMaxRange strictly inside WingGustConeRange (zero air-whiff band)"));
+		Check(Moth->LullabyMaxRange < Moth->LullabyWaveRange - 80.f,
+			TEXT("Math invariant: LullabyMaxRange strictly inside LullabyWaveRange"));
+
+		// 3. Close Normal Attack 1 (AntlerRam) -> CD & NormalAttackInterval committed AT START!
+		Player->SetActorLocation(FVector(190.f, 0.f, PlayerZ));
+		Moth->SetActorLocationAndRotation(FVector(0.f, 0.f, MothZ), FRotator::ZeroRotator);
+		Check(Moth->CanMonsterAttack(Player), TEXT("CanMonsterAttack true at standard close range (190 cm)"));
+		const bool bStartedRam = Moth->TryStartMonsterAttack(Player);
+		Check(bStartedRam && Moth->State == ECrimsonAntlerMothState::AttackAntlerRam, TEXT("TryStartMonsterAttack started AttackAntlerRam"));
+		Check(Moth->GetNormalAttackIntervalLeft() > 1.0f, TEXT("NormalAttackInterval committed immediately on attack START"));
+
+		// Step through AntlerRam completion (1.30s) -> re-seat Player at 190 cm & verify NormalAttackInterval blocks immediate spam!
+		StepWorld(1.30f);
+		ResetPlayerVitals();
+		Player->SetActorLocation(FVector(190.f, 0.f, PlayerZ));
+		Moth->SetActorLocationAndRotation(FVector(0.f, 0.f, MothZ), FRotator::ZeroRotator);
+		Check(Moth->State != ECrimsonAntlerMothState::AttackAntlerRam && Moth->GetNormalAttackIntervalLeft() > 0.5f,
+			TEXT("NormalAttackInterval active right after AntlerRam finishes"));
+		Check(!Moth->CanMonsterAttack(Player), TEXT("NormalAttackInterval blocks zero-gap basic attack spam"));
+
+		// Wait out normal attack interval + flank behind Moth -> verify MeleeSweep anti-flank trigger!
+		StepWorld(1.80f);
+		ResetPlayerVitals();
+		Player->SetActorLocation(FVector(-185.f, 60.f, PlayerZ));
+		Moth->SetActorLocationAndRotation(FVector(0.f, 0.f, MothZ), FRotator::ZeroRotator);
+		const bool bStartedSweep = Moth->TryStartMonsterAttack(Player);
+		Check(bStartedSweep && Moth->State == ECrimsonAntlerMothState::AttackMeleeSweep, TEXT("Flanked target prioritizes AttackMeleeSweep (+-82 deg anti-flank)"));
+		StepWorld(1.50f);
+
+		// Wait out 0.75s post-normal-attack skill breather -> test Mid-Range Skill 1 (WingGust) at 600 cm with lateral strafe lead!
+		StepWorld(0.90f);
+		ResetPlayerVitals();
+		Player->SetActorLocation(FVector(600.f, 0.f, PlayerZ));
+		Moth->SetActorLocationAndRotation(FVector(0.f, 0.f, MothZ), FRotator::ZeroRotator);
+		const bool bStartedGust = Moth->TryStartMonsterAttack(Player);
+		Check(bStartedGust && Moth->State == ECrimsonAntlerMothState::AttackWingGust, TEXT("Mid range (600 cm) triggers Skill WingGust"));
+		Check(Moth->GetWingGustCooldownLeft() > 8.5f && Moth->GetSkillGlobalCooldownLeft() > 2.5f,
+			TEXT("WingGust CD (9.5s) & SkillGlobalCooldown (3.0s) committed ON START"));
+		// Simulate lateral strafing player (+Y 400 cm/s) during windup -> verify MonsterSpellAim lead rotates Moth yaw > +4 deg!
+		for (int32 s = 0; s < 12; ++s)
+		{
+			Player->SetActorLocation(FVector(600.f, 0.f, PlayerZ));
+			if (UCharacterMovementComponent* PM = Player->GetCharacterMovement())
+			{
+				PM->Velocity = FVector(0.f, 400.f, 0.f);
+			}
+			StepWorld(1.f / 30.f);
+		}
+		const float GustLeadYaw = float(Moth->GetActorRotation().Yaw);
+		UE_LOG(LogTemp, Display, TEXT("[MOTH-AUDIT] WingGustLead: Yaw=%.1f deg (strafing +Y 400 cm/s)"), GustLeadYaw);
+		Check(GustLeadYaw > 4.0f, TEXT("WingGust applies MonsterSpellAim velocity lead against strafing target"));
+		StepWorld(0.25f);
+		const float MistDistFromMoth = float(FVector::Dist2D(Moth->GetActorLocation(), Moth->GetMistZoneCenter()));
+		UE_LOG(LogTemp, Display, TEXT("[MOTH-AUDIT] WingGustMistDist=%.1f cm"), MistDistFromMoth);
+		Check(Moth->HasActiveMistZone() && MistDistFromMoth > 450.f,
+			TEXT("WingGust primary blast spawned Sleep-Pollen MistZone dynamically over predicted target distance"));
+		StepWorld(0.85f);
+		// Right after WingGust ends (~1.50s total), SkillGlobalCooldownLeft still > 1.0s -> Lullaby must wait!
+		ResetPlayerVitals();
+		Player->SetActorLocation(FVector(1200.f, 0.f, PlayerZ));
+		Check(Moth->GetSkillGlobalCooldownLeft() > 0.5f && !Moth->CanMonsterAttack(Player),
+			TEXT("SkillGlobalCooldown prevents instant back-to-back WingGust -> Lullaby spam"));
+
+		// 4. Mid-Close Normal Attack 3 (AttackDive) at MAX trigger edge (420 cm): verify pounce physically closes inside DiveHitRange & never clips!
+		StepWorld(0.75f);
+		ResetPlayerVitals();
+		Player->SetActorLocation(FVector(420.f, 0.f, PlayerZ));
+		Moth->SetActorLocationAndRotation(FVector(0.f, 0.f, MothZ), FRotator::ZeroRotator);
+		const bool bStartedDive = Moth->TryStartMonsterAttack(Player);
+		Check(bStartedDive && Moth->State == ECrimsonAntlerMothState::AttackDive, TEXT("Max mid-close range (420 cm, skills cooling) triggers AttackDive pounce"));
+		StepWorld(0.75f); // Right after lunge phase completes (0.42..0.70s)
+		const float DiveMothX = float(Moth->GetActorLocation().X);
+		const float PostDiveDist2D = float(FVector::Dist2D(Moth->GetActorLocation(), Player->GetActorLocation()));
+		UE_LOG(LogTemp, Display, TEXT("[MOTH-AUDIT] DiveLunge(420cm): MothX=%.1f PostDiveDist2D=%.1f DiveHitRange=%.1f"), DiveMothX, PostDiveDist2D, Moth->DiveHitRange);
+		Check(DiveMothX > 120.f && PostDiveDist2D <= Moth->DiveHitRange && PostDiveDist2D >= 80.f,
+			TEXT("AttackDive from 420 cm reaches inside DiveHitRange (315 cm) without clipping Player"));
+		StepWorld(0.65f); // Complete Dive (1.30s total)
+
+		// 5. Mid-Long Skill 2 (Lullaby) at 1280 cm -> verify velocity lead + chest weakpoint exposure + >=120 dmg Knockdown + re-knockdown extend!
+		StepWorld(1.20f);
+		ResetPlayerVitals();
+		Player->SetActorLocation(FVector(1280.f, 0.f, PlayerZ));
+		Moth->SetActorLocationAndRotation(FVector(0.f, 0.f, MothZ), FRotator::ZeroRotator);
+		const bool bStartedLullaby = Moth->TryStartMonsterAttack(Player);
+		Check(bStartedLullaby && Moth->State == ECrimsonAntlerMothState::SkillLullaby, TEXT("Long-mid range (1280 cm) triggers SkillLullaby"));
+		Check(Moth->GetLullabyCooldownLeft() > 13.5f, TEXT("Lullaby CD (14.5s) committed ON START"));
+		for (int32 s = 0; s < 14; ++s)
+		{
+			Player->SetActorLocation(FVector(1280.f, 0.f, PlayerZ));
+			if (UCharacterMovementComponent* PM = Player->GetCharacterMovement())
+			{
+				PM->Velocity = FVector(0.f, 400.f, 0.f);
+			}
+			StepWorld(1.f / 30.f);
+		}
+		const float LullabyLeadYaw = float(Moth->GetActorRotation().Yaw);
+		UE_LOG(LogTemp, Display, TEXT("[MOTH-AUDIT] LullabyLead: Yaw=%.1f deg (strafing +Y 400 cm/s)"), LullabyLeadYaw);
+		Check(LullabyLeadYaw > 3.0f, TEXT("SkillLullaby applies MonsterSpellAim velocity lead during channel"));
+		Check(Moth->IsLullabyChestExposed(), TEXT("SkillLullaby exposes glowing amber thorax weakpoint"));
+
+		FHitResult ChestHit;
+		ChestHit.BoneName = TEXT("thorax");
+		ChestHit.HitObjectHandle = FActorInstanceHandle(Moth);
+		Check(Moth->IsWeakpointHit(ChestHit), TEXT("IsWeakpointHit returns TRUE on thorax during Lullaby channel"));
+
+		FPointDamageEvent WeakpointDmg(260.f, ChestHit, FVector(-1.f, 0.f, 0.f), UCombatDirectDamage::StaticClass());
+		Moth->TakeDamage(260.f, WeakpointDmg, FakePC, Player);
+		Check(Moth->State == ECrimsonAntlerMothState::Knockdown && Moth->IsMonsterKnockedDown(),
+			TEXT("Weakpoint damage during Lullaby shatters channel & triggers Knockdown!"));
+
+		// Step into DownedLoop -> verify repeated TryStartMonsterKnockdown extends cleanly without popping back to Knockdown!
+		StepWorld(1.30f);
+		Check(Moth->State == ECrimsonAntlerMothState::DownedLoop, TEXT("Knockdown transitions cleanly into DownedLoop"));
+		const bool bExtended = Moth->TryStartMonsterKnockdown(Player, FVector::ZeroVector, 1.0f);
+		Check(bExtended && Moth->State == ECrimsonAntlerMothState::DownedLoop,
+			TEXT("Repeated Knockdown while downed extends DownedLoop cleanly without animation pop"));
+		StepWorld(2.55f);
+		Check(Moth->State == ECrimsonAntlerMothState::KnockdownRecover, TEXT("DownedLoop transitions cleanly into KnockdownRecover"));
+		StepWorld(1.50f);
+		Check(!Moth->IsMonsterKnockedDown() && !Moth->IsMonsterBusy(), TEXT("KnockdownRecover returns cleanly to combat ready state"));
+
+		// 6. Frozen + Lethal Damage -> Dead state must NOT stay frozen mid-air + EntityContact unregistration
+		if (UCombatStatusFormula* MStatus = UCombatStatusFormula::GetOrAdd(Moth))
+		{
+			MStatus->AddFreeze(4.0f);
+		}
+		FHitResult HeadHit;
+		HeadHit.BoneName = TEXT("head");
+		HeadHit.HitObjectHandle = FActorInstanceHandle(Moth);
+		Check(Moth->IsWeakpointHit(HeadHit), TEXT("Head bone always counts as weakpoint"));
+		FPointDamageEvent LethalDmg(9999.f, HeadHit, FVector(-1.f, 0.f, 0.f), UCombatDirectDamage::StaticClass());
+		Moth->TakeDamage(9999.f, LethalDmg, FakePC, Player);
+		Check(Moth->IsMonsterDead() && Moth->State == ECrimsonAntlerMothState::Dead, TEXT("Lethal damage enters Dead state cleanly"));
+		Check(ContactSub && !ContactSub->IsEntityRegistered(Moth), TEXT("Death immediately unregisters Moth from UEntityContactSubsystem"));
+		StepWorld(2.30f);
+		Check(Moth->GetMesh() && Moth->GetMesh()->bPauseAnims && !Moth->IsActorTickEnabled(),
+			TEXT("Killed while Frozen still completes Death clip & freezes corpse tick (zero mid-air freeze)"));
+	}
+
+	if (IsValid(FakePC)) FakePC->UnPossess();
+	if (IsValid(Moth)) Moth->Destroy();
+	if (IsValid(Player)) Player->Destroy();
+	if (IsValid(FakePC)) FakePC->Destroy();
+	if (IsValid(Arena)) Arena->Destroy();
+	if (World->HasBegunPlay()) World->EndPlay(EEndPlayReason::Quit);
+	GI->Shutdown();
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
+	GI.Reset();
+	CollectGarbage(RF_NoFlags, true);
+	UE_LOG(LogTemp, Display, TEXT("[MOTH-AUDIT] FINAL_RESULT=%s"), bAllPassed ? TEXT("ALL_PASS") : TEXT("FAILED"));
+	return bAllPassed;
+#else
+	return false;
+#endif
+}
