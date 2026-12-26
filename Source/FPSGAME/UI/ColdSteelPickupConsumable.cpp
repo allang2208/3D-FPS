@@ -26,6 +26,13 @@ bool AColdSteelPickup::BuildConsumable(const FColdSteelItem& Item)
         Mesh->SetStaticMesh(nullptr);
         return true;
     }
+    if(GetNetMode()==NM_DedicatedServer&&Id==TEXT("ghost_rose"))
+    {
+        // Measured SM_HM_GRS_GhostRose_Pickup half-extents (20.44 x 9.63 x 5.59 cm); skip visual mesh/texture load on DS.
+        Body->SetBoxExtent(FVector(20.5f,9.6f,5.6f));
+        Mesh->SetStaticMesh(nullptr);
+        return true;
+    }
     if(bTailorFabric)
     {
         FString Path=ColdSteelInventory::Text(Item,TEXT("world_mesh"));
@@ -202,7 +209,7 @@ bool AColdSteelPickup::BuildConsumable(const FColdSteelItem& Item)
     const bool bLivingCollectible=Id==TEXT("search_private_perfume")||Id==TEXT("search_business_laptop")||
         Id==TEXT("search_portable_music_player")||Id==TEXT("search_compact_camera");
     const bool bWoodCore=Id.StartsWith(TEXT("wood_core_"));
-    const bool bCavernForageMushroom=Id==TEXT("bolete_mushroom")||Id==TEXT("white_button_mushroom");
+    const bool bCavernForageMushroom=Id==TEXT("bolete_mushroom")||Id==TEXT("white_button_mushroom")||Id==TEXT("ghost_rose");
     if(Id==TEXT("astral_orrery_core")||Id==TEXT("golden_high_energy_crystal_block")||
         Id==TEXT("ue_xm108_frag_grenade")||Id==TEXT("ue_m440_incendiary_grenade")||Id==TEXT("ue_m84x_stun_grenade")||
         Id==TEXT("baguette_bread")||Id==TEXT("bread")||Id==TEXT("soda_can")||Id==TEXT("beer_dalishi")||CampfireFood::Contains(Id)||bDocumentCollectible||bMaintenanceCollectible||bServerCollectible||bAlchemyMaterial||bIncinerationCollectible||bLivingCollectible||bWoodCore||bCavernForageMushroom)

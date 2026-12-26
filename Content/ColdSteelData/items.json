@@ -12584,5 +12584,49 @@
         "value": "离开地牢自动掉落至地面（重置销毁）"
       }
     ]
+  },
+  "ghost_rose": {
+    "id": "ghost_rose",
+    "name": "幽灵蔷薇",
+    "category": "material",
+    "type": "药剂材料",
+    "loot_group": "alchemy",
+    "rarity": "epic",
+    "grade": "epic",
+    "level": 1,
+    "price": 180,
+    "sell_souls": 180,
+    "spoilDays": 7,
+    "weightedFreshnessMerge": true,
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 10,
+    "maxStack": 10,
+    "inventory_unit": "株",
+    "icon": "Icons/Forageables/ghost_rose.png",
+    "ue_icon": "Icons/Forageables/ghost_rose.png",
+    "icon_fallback": "幽灵蔷薇",
+    "world_mesh": "/Game/Dungeons/HedgeMaze/GhostRose/Meshes/SM_HM_GRS_GhostRose_Pickup.SM_HM_GRS_GhostRose_Pickup",
+    "desc": "采自树篱迷宫深处的苍白幽光蔷薇。盘绕棘藤间绽放的霜白花瓣泛着微凉青辉，离土后仅能维持7天活性，是极具价值的珍稀炼金草药（默认竖直占1×2格，最多堆叠10株）。",
+    "description": "采自树篱迷宫深处的苍白幽光蔷薇。盘绕棘藤间绽放的霜白花瓣泛着微凉青辉，离土后仅能维持7天活性，是极具价值的珍稀炼金草药（默认竖直占1×2格，最多堆叠10株）。",
+    "stats": [
+      {
+        "name": "原料分类",
+        "value": "史诗迷宫炼金草药"
+      },
+      {
+        "name": "保质期",
+        "value": "7 天"
+      },
+      {
+        "name": "单格堆叠上限",
+        "value": "10 株"
+      },
+      {
+        "name": "背包占格",
+        "value": "1×2（竖直）"
+      }
+    ]
   }
 }

@@ -1,0 +1,110 @@
+{
+  "batch": "HedgeMazeCloseout_20261226",
+  "base_origin_main": "116958b4b",
+  "workstation_build_verified": {
+    "target": "FPSGAMEEditor Win64 Development",
+    "build_exit": 0,
+    "dll_path": "Binaries/Win64/UnrealEditor-FPSGAME.dll",
+    "dll_time": "2026-12-26 21:51:17",
+    "dll_bytes": 96945664,
+    "our_stale": 0,
+    "headless_cold_reload_ok": true,
+    "crimson_lock_audit_ok": true,
+    "runtime_tested": false
+  },
+  "direct_published_summary": {
+    "new_tool_skill_and_publication_files": [
+      "Tools/WorldGeneration/HedgeMaze/CursedBridge/build_hedgemaze_cursed_bridge_blender.py",
+      "Tools/WorldGeneration/HedgeMaze/CursedBridge/import_hedgemaze_cursed_bridge_ue5.py",
+      "Tools/WorldGeneration/HedgeMaze/CursedBridge/sync_hedgemaze_cursed_bridge_excel.py",
+      "Tools/WorldGeneration/HedgeMaze/EntryCampUpgrade/build_entry_camp_v2_blender.py",
+      "Tools/WorldGeneration/HedgeMaze/EntryCampUpgrade/generate_entry_camp_v3_textures.py",
+      "Tools/WorldGeneration/HedgeMaze/EntryCampUpgrade/import_and_upgrade_entry_camp_ue5.py",
+      "Tools/WorldGeneration/HedgeMaze/GhostRose/build_ghost_rose_pickup_blender.py",
+      "Tools/WorldGeneration/HedgeMaze/GhostRose/import_ghost_rose_pickup_ue5.py",
+      "Tools/WorldGeneration/HedgeMaze/PhantomTeaParty/build_phantom_tea_party_v3_blender.py",
+      "Tools/WorldGeneration/HedgeMaze/PhantomTeaParty/build_phantom_tea_party_v4_blender.py",
+      "Tools/WorldGeneration/HedgeMaze/PhantomTeaParty/generate_ptp_pbr_textures_v4.py",
+      "Tools/WorldGeneration/HedgeMaze/PhantomTeaParty/import_phantom_tea_party_v3_ue5.py",
+      "Tools/WorldGeneration/HedgeMaze/PhantomTeaParty/import_phantom_tea_party_v4_ue5.py",
+      "Tools/WorldGeneration/HedgeMaze/PhantomTeaParty/sync_phantom_tea_party_excel.py",
+      "skills/_shared/ue5-dungeon-random-event-workflow/references/crimson-lock-multistage-and-tabletop-craft.md",
+      "Docs/Publication/HedgeMazeCloseout_20261226/README.md",
+      "Docs/Publication/HedgeMazeCloseout_20261226/retired-summary.json",
+      "Docs/Publication/HedgeMazeCloseout_20261226/Integration/order.json"
+    ],
+    "pure_modified_source_tool_and_skill_files": [
+      "Source/FPSGAME/Dungeons/HedgeMazeTransitionTemplates.h",
+      "Source/FPSGAME/Dungeons/HedgeMazeTransitionTemplates.cpp",
+      "Source/FPSGAME/Dungeons/MineCavernPortcullisGate.h",
+      "Tools/WorldGeneration/HedgeMaze/LeafVortexVault/import_leaf_vortex_vault_ue5.py",
+      "skills/_shared/ue5-dungeon-random-event-workflow/SKILL.md",
+      "skills/ue5-dungeon-random-event-workflow/SKILL.md",
+      "skills/_shared/fpsgame-task-closeout-audit/references/nanite-decision-rules.md",
+      "skills/_shared/fpsgame-task-closeout-audit/references/closeout-audit-checklist.md"
+    ],
+    "surgically_spliced_shared_files": [
+      "Config/DefaultGame.ini (+DirectoriesToAlwaysCook & +DirectoriesToAlwaysStageAsUFS for ColdSteelData/Icons/Forageables)",
+      "Content/ColdSteelData/items.json (adds ONLY ghost_rose 1x2 pickup item entry)",
+      "Content/ColdSteelData/status_effects.json (adds ONLY the 9 HedgeMaze/PhantomTeaParty status effects: thornboundPenitentBlessing, ghostRoseBlessing, ghostRoseCurse, clockworkNightmare, harpSerenity, hourglassCountdown, phantomTeaInsight, phantomTeaGrace, midnightTeaGuest)",
+      "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp (adds ONLY ghost_rose DS measured box early-out & bCavernForageMushroom whitelist)",
+      "Source/FPSGAME/UI/ColdSteelNpcDialogueTheme.cpp (adds ONLY HedgeMaze enemy highlight tokens including 千唇聆渊者/祭师守卫/提灯观者/无眼观者/锁链观者/提灯畸偶/持烛魔偶)",
+      "Source/FPSGAME/UI/StatusEffectsComponent.cpp (adds ONLY our 8 timed HedgeMaze/PhantomTeaParty status IDs to FStatusEffectView::TimeText)",
+      "Source/FPSGAME/UI/StatusEffectIconPainter.cpp (adds ONLY our 9 HedgeMaze/PhantomTeaParty status icon entries)",
+      "Docs/Production/README.md (prepends ONLY HedgeMazeCloseout_20261226 summary entry)"
+    ]
+  },
+  "deferred_shared_hosts_pending_unpushed_baselines": [
+    {
+      "prerequisite_layers": [
+        "HedgeMazeStoryCloseout_20261222_WorkstationDungeonsBaseline",
+        "MineCavernRewardChest",
+        "ModificationPlans",
+        "PortableJournal",
+        "ColdSteelDungeonEventDialogue_MultiStageBaseline",
+        "ColdSteelInventoryRules_ForageableGridBaseline"
+      ],
+      "reason": "Local working tree sits atop earlier unpublished dungeon/event host baselines (previously documented in HedgeMazeStoryCloseout_20261222/Integration/order.json & ColdSteelUIAndFabricsCloseout_20261226/Integration/order.json). Per WORKFLOW.md §7/§8, these host files remain compiled and verified (BUILD_EXIT=0, STALE=0, cold-reload OK=True, 10/10 crimson lock audit OK) in D:/FPS3D/FPSGAME without pulling unpublished parallel-session symbols into origin/main.",
+      "files": [
+        "Source/FPSGAME/Dungeons/DungeonEventPoolRouter.cpp",
+        "Source/FPSGAME/Dungeons/DungeonRandomEventNode.h",
+        "Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp",
+        "Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.h",
+        "Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.cpp",
+        "Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.h",
+        "Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.cpp",
+        "Source/FPSGAME/Dungeons/DungeonRoomSubsystem.h",
+        "Source/FPSGAME/Dungeons/DungeonRoomSubsystem.cpp",
+        "Source/FPSGAME/Dungeons/MineCavernRewardChest.cpp",
+        "Source/FPSGAME/UI/ColdSteelDungeonEventDialogue.h",
+        "Source/FPSGAME/UI/ColdSteelDungeonEventDialogue.cpp",
+        "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp",
+        "Source/FPSGAME/UI/ColdSteelConsumablePresentation.cpp",
+        "Source/FPSGAME/UI/ColdSteelStatusModel.h",
+        "Source/FPSGAME/UI/ColdSteelProfilePawn.cpp",
+        "Source/FPSGAME/UI/ColdSteelDungeonRewards.cpp",
+        "Source/FPSGAME/FPSGAMEPlayerController.h",
+        "Source/FPSGAME/FPSGAMEPlayerController.cpp",
+        "Source/FPSGAME/Items/EquipmentPlans.h",
+        "Source/FPSGAME/Items/EquipmentPlans.cpp",
+        "Source/FPSGAME/Items/ModificationPlans.h",
+        "Source/FPSGAME/Items/ModificationPlans.cpp",
+        "Source/FPSGAME/Skills/ColdSteelSkillModel.cpp",
+        "Source/FPSGAME/Weapons/WeaponStatEvaluation.cpp",
+        "Source/FPSGAME/Monsters/FPSCombatHealthComponent.h",
+        "Source/FPSGAME/Monsters/FPSCombatHealthComponent.cpp"
+      ]
+    }
+  ],
+  "local_binary_dependencies_not_committed": [
+    "/Game/Dungeons/HedgeMaze/GhostRose/Meshes/SM_HM_GRS_GhostRose_Pickup (Non-Nanite 3-LOD pickup sprig)",
+    "/Game/Dungeons/HedgeMaze/CursedBridge/ (V2.2 stone-slab broken bridge, repair span, abyss shafts & mist)",
+    "/Game/Dungeons/HedgeMaze/EntryCampV2/ (10 meshes: 7 Nanite + 3 3-LOD tabletop props; 13 2K textures)",
+    "/Game/Dungeons/HedgeMaze/PhantomTeaParty/ (V4.3 furniture, conformal tea service, 2K heightmap patisserie, matte pewter cake stand, ClearwaterV2Rain ruby-amber tea water, 3 Nanite Meshy guest dolls & heads)",
+    "/Game/GameMaps/Design/L_HedgeMaze_Subject.umap (upgraded entry camp; pre-edit backup in F:/FPSGAMEData/ArtProduction/HedgeMaze/20261225-EntryCampUpgrade/Before/)",
+    "Content/ColdSteelData/Icons/Forageables/ghost_rose.{png,uasset} (512x1024 1x2 RGBA icon)",
+    "C:/Users/allan/Desktop/矿洞随机事件_判定与奖励模型_20261211.xlsx (sheet: 08 树篱迷宫; pre-edit backups on F:)",
+    "F:/FPSGAMEData/ArtProduction/HedgeMaze/20261226-CloseoutAudit/cleanup-manifest.json (full SHA-256 recovery manifest for 274 archived files)",
+    "Y:/备份/FPSGAME_AssetClean_20261226/PhantomTeaParty_Orphans/ (5 retired V1 orphan .uasset backups, 208,738 B removed from AlwaysCook)"
+  ]
+}

@@ -133,6 +133,15 @@ namespace HedgeMazeTransitionTemplates
 			FRandomStream& Rng,
 			FDrawState& DrawState) const;
 
+		/** Finds an exact un-mirrored/un-rotated variant by VariantKey (e.g. HM_TR_BroadRect_5x4 / HM_TR_CloisterBay_6x4) if compatible. */
+		const FVariant* FindExactVariant(
+			const FString& ExactVariantKey,
+			int32 ReqW,
+			int32 ReqH,
+			bool bNeedsEvent,
+			bool bNeedsHiddenPassage,
+			const TArray<FFaceDoorConstraint>& Constraints) const;
+
 		/** Builds an exact solid-rectangle fallback variant for any WxH so generation can never stall. */
 		static FVariant MakeSolidRectFallback(int32 W, int32 H, double GridUnitCm);
 

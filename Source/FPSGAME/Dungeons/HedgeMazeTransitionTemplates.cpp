@@ -729,6 +729,25 @@ bool FTemplatePool::DoesVariantFit(
 	return true;
 }
 
+const FVariant* FTemplatePool::FindExactVariant(
+	const FString& ExactVariantKey,
+	int32 ReqW,
+	int32 ReqH,
+	bool bNeedsEvent,
+	bool bNeedsHiddenPassage,
+	const TArray<FFaceDoorConstraint>& Constraints) const
+{
+	for (const FVariant& V : Variants)
+	{
+		if (V.VariantKey == ExactVariantKey
+			&& DoesVariantFit(V, ReqW, ReqH, bNeedsEvent, bNeedsHiddenPassage, Constraints))
+		{
+			return &V;
+		}
+	}
+	return nullptr;
+}
+
 const FVariant* FTemplatePool::PickVariantForRoom(
 	int32 ReqW,
 	int32 ReqH,

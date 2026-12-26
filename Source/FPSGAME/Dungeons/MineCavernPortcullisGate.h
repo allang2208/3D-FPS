@@ -79,6 +79,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "MineCavern|Gate")
 	EMineCavernGateMode GetGateMode() const { return NetGateMode; }
 
+	UFUNCTION(BlueprintPure, Category = "MineCavern|Gate")
+	bool IsEntryOnlyGate() const { return bNetEntryOnly; }
+
 	/** True when Pawn's collision capsule currently overlaps the gate drop zone (avoids slamming onto a player). */
 	bool IsSweepOccupied(const APawn* Pawn) const;
 

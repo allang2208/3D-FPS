@@ -47,6 +47,7 @@ description: FPSGAME 地牢随机事件（通用池 / 矿洞专属 / 树篱迷�
    - 顶部石拱/门套/柱头须用闭合外向法线 3D 实体构件（严禁单面/翻转绕序致 `TwoSided=False` 漏空）+ 1:1 等比石纹 UV + 16 射线 BVH 接触 AO + 拱背深嵌拱顶防缝；
    - AI/Meshy 扫描件悬空碎片清理、零 CPU 顶点色局部幽光、`UDungeonHangingSwayComponent` 悬挂摆动与离线 3 级 LOD、以及底部自然泥土覆盖（含全网络端一致碰撞）详见 **[meshy-prop-vfx-sway-and-soil.md](references/meshy-prop-vfx-sway-and-soil.md)**；
    - 多结局剧情支线 2-Pass 强联动、游离封闭密室联机增援/传送朝向、Boss 零显存转友军助战与多槽水体 LOD 覆写详见 **[dungeon-quest-vault-and-ally-boss-patterns.md](references/dungeon-quest-vault-and-ally-boss-patterns.md)**；
+   - 红标事件预锁 Exit 门闸、多阶段防逃逸与共游模态同步、局部克隆 `ClearwaterV2Rain` 桌面流体、曲面零拉伸等弧长 UV、2K 高度图糕点与 BVH 暗面哑光金属工艺详见 **[crimson-lock-multistage-and-tabletop-craft.md](references/crimson-lock-multistage-and-tabletop-craft.md)**；
    - 复用项目已认可材质/贴图做到低显存或 `+0 MB VRAM`，所有新建贴图 `NeverStream=False`、`VT=False`、禁用 `TC_GRAYSCALE`。
 3. **Nanite / LOD / 碰撞决策（严格执行 `nanite-decision-rules.md`）**：
    - 大中型不透明静态建筑/岩壳/门框/围墙（`≥ 5,000` 面）→ **开启 Nanite**（`explicit_tangents=True`，所有引用/覆写材质 `used_with_nanite=True`，碰撞用解析 `KBoxElem` / `CTF_USE_SIMPLE_AS_COMPLEX`，严禁百万面复杂三角网格碰撞）；
@@ -133,7 +134,7 @@ description: FPSGAME 地牢随机事件（通用池 / 矿洞专属 / 树篱迷�
 1. **严格服务端权威**：属性掷骰、道具扣除、图纸/战利品发放、扣血/扣 SAN/加醉酒或 Buff、开关门、锁铁栅门、刷 Boss 与开宝箱全部在 `HasAuthority()` 执行。
 2. **客机背包/档案防 2s `TickUpload` 覆写**：服务端扣除客机随身关键道具（`Offering`）、发放战利品或解锁改造图纸时，必须确保档案路径递增 `CampfireInventoryRevision++` 并立刻通知宿主镜像同步（`NotifyWarehouseUpgradeCommitted()` / `CommitWorkshopCheckpoint` + `ForceNetUpdate()`），严禁只改内存不推版本导致 2 秒后客机心跳把物品刷回或把新图纸冲掉。
 3. **只查随身背包，不穿透家库**：地牢事件所需消耗品/钥匙（如 `horrific_eyeball`、`tool_pickaxe`）严格按随身背包（`Place 0/5`，视需求设 `bAllowEquipped`）统计，绝不读取家园仓库。
-4. **节点共享与并发防双领**：单次节点在提交瞬间置 `bConsumedOnServer = true` 并 `ForceNetUpdate()`；多名玩家同开对话框时，先提交者结算，其余客机由 `UColdSteelDungeonEventDialogue::NativeTick` 自动安全关闭；已提交选项等待回包（`bPendingResponse`）的客户端不受复制提前到达误关。
+4. **节点共享、红标预锁与多阶段并发防卡死**：单次节点在提交瞬间置 `bConsumedOnServer = true` 并 `ForceNetUpdate()`；过渡房红标事件（`IsHighRiskCrimsonEvent() && !IsMimicCaller()`）预锁仅锁 Exit 铁闸（放行入口/跨路门），`OnEventResolved` 须守卫 `!LockedEncounterRooms.Contains(RoomCode)`，可重复红事件清怪后若仍未消耗须保持出口封门；多名玩家同开对话框时，先提交者结算，其余客机由 `UColdSteelDungeonEventDialogue::NativeTick` 自动安全关闭（含多阶段 `bShowingResult && !SubStageChoices.IsEmpty()` 场景防卡模态与死亡自动关窗），无信标多阶段事件 `HasPendingSubStageChoices()` 严禁门控 `!bBeaconSuppressed`；已提交选项等待回包（`bPendingResponse`）的客户端不受复制提前到达误关（细则见 [crimson-lock-multistage-and-tabletop-craft.md](references/crimson-lock-multistage-and-tabletop-craft.md)）。
 5. **机关/门禁/Boss 遭遇晚进还原**：
    - 石门开启态、铁栅门开闭态、事件消耗态、遭遇战阶段、宝箱开启态全部走 `ReplicatedUsing=OnRep_*`；
    - 晚加入客户端（Late-Join）在 `OnRep_*` / `BeginPlay` 即刻同步门体角度、隐藏信标光效与碰撞开关，并用 `bReceivedInitialState` 抑制历史开启音效幽灵重播。

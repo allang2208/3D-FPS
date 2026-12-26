@@ -293,8 +293,8 @@ def capture_d3d12_vault_and_icon(shell_sm, floor_sm):
     skel_min_z = (sb.origin.z - sb.box_extent.z) * skel_scale
     spawn_sm(skel_sm, (895.0, 0.0, 86.0 - skel_min_z), (0.0, 0.0, +90.0), (skel_scale, skel_scale, skel_scale))
 
-    # Shadowless ue5-lighting-workflow point lights (k=6.5-6.8, 0 shadow casters) matching HM_HiddenPassage
-    def add_pt(loc, intensity, radius, rgb, exp=6.6):
+    # Shadowless ue5-lighting-workflow point lights (k=5.8-7.2, InvExp=0.76-0.78, 0 shadow casters) matching runtime C++
+    def add_pt(loc, intensity, radius, rgb, exp=6.8, src_r=22.0, soft_r=40.0, spec_s=0.20, inv_exp=0.76):
         a = actor_sub.spawn_actor_from_class(u.PointLight, u.Vector(*loc), u.Rotator(0, 0, 0))
         lc = a.point_light_component
         lc.set_mobility(u.ComponentMobility.MOVABLE)
@@ -304,20 +304,25 @@ def capture_d3d12_vault_and_icon(shell_sm, floor_sm):
         lc.set_editor_property("intensity", float(intensity))
         lc.set_editor_property("attenuation_radius", float(radius))
         lc.set_editor_property("light_color", u.Color(rgb[0], rgb[1], rgb[2], 255))
+        set_prop_safe(lc, "source_radius", float(src_r))
+        set_prop_safe(lc, "soft_source_radius", float(soft_r))
+        set_prop_safe(lc, "specular_scale", float(spec_s))
+        set_prop_safe(lc, "inverse_exposure_blend", float(inv_exp))
         lc.set_editor_property("cast_shadows", False)
         set_prop_safe(lc, "volumetric_scattering_intensity", 0.0)
 
-    # Cool subterranean vault fills (matching HM_HiddenPassage cool-slate tone!)
-    add_pt((-520.0, 0.0, 420.0), 10.0, 1950.0, (148, 192, 224), 5.8)
-    add_pt((+460.0, 0.0, 420.0), 10.5, 1950.0, (148, 188, 226), 5.8)
-    # Subtle cyan-green spore shaft beam under West Drop-In Ceiling Collar!
-    add_pt((-720.0, 0.0, 520.0), 11.0, 920.0, (118, 232, 196), 6.2)
-    # Warm torch/brazier pools along North & South walls
+    # Restrained cool subterranean canopy fills (capped <= 3.2 per ue5-lighting-workflow!)
+    add_pt((-480.0, 0.0, 440.0), 2.65, 1350.0, (142, 182, 224), 5.8, 90.0, 130.0, 0.14, 0.78)
+    add_pt((+440.0, 0.0, 440.0), 2.65, 1350.0, (142, 182, 224), 5.8, 90.0, 130.0, 0.14, 0.78)
+    # Subtle cyan-green spore shaft beam under West Drop-In Ceiling Collar
+    add_pt((-720.0, 0.0, 500.0), 3.20,  820.0, (118, 228, 192), 6.8, 32.0,  56.0, 0.18, 0.76)
+    # Tight warm amber brazier pools along North & South walls
     for lx in (-420.0, 540.0):
+        by = 550.0 if lx < 0.0 else 485.0
         for sy in (-1.0, 1.0):
-            add_pt((lx, sy * 530.0, 210.0), 11.2, 1280.0, (255, 194, 128), 6.6)
-    # Soft warm-silver reliquary highlight over the East Reliquary Stone Bier & Skeleton
-    add_pt((820.0, 0.0, 215.0), 10.5, 860.0, (212, 236, 255), 6.5)
+            add_pt((lx, sy * by, 205.0), 3.65, 960.0, (255, 178, 102), 7.2, 20.0, 36.0, 0.20, 0.76)
+    # Solemn moon-silver reliquary highlight over East Reliquary Stone Bier & Skeleton
+    add_pt((835.0, 0.0, 235.0), 3.45, 760.0, (218, 234, 252), 7.0, 26.0, 46.0, 0.18, 0.76)
 
     cap_a, cap, rt = make_capture(1280, 720, bias=0.35)
     # Warm up SM6 POM shaders on frame 0 so Shot 01 never catches uncompiled checkerboard materials!

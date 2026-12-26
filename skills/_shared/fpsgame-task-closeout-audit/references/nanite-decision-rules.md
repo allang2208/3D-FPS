@@ -59,3 +59,8 @@ Nanite 在 UE 5.8 中以 **128 三角面簇（Cluster）** 和 **流送页池（
 - 按绘制分件判断。高面、只做刚体变换的不透明底座和晶体可以采用 Nanite。半透明眼部、光幕单独保留普通 LOD；微型实例碎屑无需强开 Nanite。物理交给原有玩法胶囊时，不再加一层高面碰撞。运行时换色或发光用的母材质同样要启用 Nanite 用量。
 - 保留已有手工 LOD 时，首次打开 Nanite 后应另起进程读回每一级三角面数。若生成的回退 LOD0 少于手工 LOD1，距离拉远会反向增加面数。提高回退比例或协调手工链，在必须保持接缝的面上保留完整回退首级。重导配方要同步处理。报告分别列出启用前源面数、回退面数和是否有实际 GPU 数据。
 - 案例与重导入口见 [矿洞收尾](../../../../Docs/Production/MineCloseout_20261212.md)。
+
+## UE 5.8 Python 无头开启 Nanite 防卡死与手工 LOD 回退倒挂（2026-12-26）
+
+- **禁止双调异步构建**：在 UE 5.8 `-NullRHI` Python 脚本中，严禁对同一 `StaticMesh` 连续执行 `sm.set_editor_property("nanite_settings", ns)` 后紧接 `StaticMeshEditorSubsystem.set_nanite_settings(sm, ns, apply_changes=True)`——二次触发异步网格构建可能导致无头进程死锁挂起；统一仅用 `sm.set_editor_property("nanite_settings", ns)` + `save_loaded_asset` 落盘，再另起独立进程冷重载回读核验。
+- **已有手工 LOD1/LOD2 资产必须显式锁 `PERCENT_TRIANGLES=1.0`**：为自带手工 LOD1/LOD2 的高模不透明静态件（如 Meshy 人偶头模 `SM_HM_PTP_GuestHead_*`）开启 Nanite 时，若只写 `fallback_percent_triangles = 1.0` 而漏设 `fallback_target = unreal.NaniteFallbackTarget.PERCENT_TRIANGLES`，UE 5.8 默认 `AUTO` 会把回退 LOD0 压低到小于手工 LOD1，引发远距三角面数反向暴增；必须双字段同时写入并在重导脚本中同步固化。

@@ -1,0 +1,38 @@
+{
+  "batch": "HedgeMazeCloseout_20261226",
+  "date": "2026-12-26",
+  "policy": "WORKFLOW.md §4 & §4.1 reversible same-drive quarantine to trash/; same-drive archival does NOT count as freed disk space",
+  "summary": {
+    "d_drive_files": 16,
+    "d_drive_bytes": 387476,
+    "f_drive_files": 258,
+    "f_drive_bytes": 564102322,
+    "total_archived_files": 274,
+    "total_archived_bytes": 564489798,
+    "total_archived_mib": 538.34,
+    "space_released_bytes": 0,
+    "prior_y_backed_orphan_deleted_files": 5,
+    "prior_y_backed_orphan_deleted_bytes": 208738,
+    "prior_y_backed_orphan_backup": "Y:/备份/FPSGAME_AssetClean_20261226/PhantomTeaParty_Orphans/",
+    "sha256_mismatches": 0,
+    "skipped_count": 0,
+    "empty_dirs_removed": 33
+  },
+  "trash_roots": {
+    "D": "D:/FPS3D/FPSGAME/trash/HedgeMazeCloseout_20261226",
+    "F": "F:/FPSGAMEData/trash/HedgeMazeCloseout_20261226"
+  },
+  "full_recovery_manifest_outside_trash": "F:/FPSGAMEData/ArtProduction/HedgeMaze/20261226-CloseoutAudit/cleanup-manifest.json",
+  "categories_archived": [
+    "9 conversation-era ArtReviews/HedgeMaze D3D12 inspection & contact-sheet folders (162 files)",
+    "Superseded CursedBridge V1, PhantomTeaParty V1, PhantomTeaParty Concepts, V3 furniture/tea-service FBX & procedural textures, V3 RawExtracted PNG dumps, GhostRose Icon_V1 & inspection renders",
+    "Blender .blend1 auto-backups, one-off UE5/build/import logs, intermediate Excel backups & pre-fix raw closeout dumps",
+    "16 D-drive superseded V1 scripts, one-off D3D12 QA/audit scripts & __pycache__"
+  ],
+  "retained_approved_artifacts": [
+    "All final UE 5.8 assets under /Game/Dungeons/HedgeMaze/{GhostRose,CursedBridge,EntryCampV2,PhantomTeaParty} & /Game/GameMaps/Design/L_HedgeMaze_Subject",
+    "14 final reusable Python production/import/sync scripts under Tools/WorldGeneration/HedgeMaze/{CursedBridge,EntryCampUpgrade,GhostRose,PhantomTeaParty} + updated LeafVortexVault/import_leaf_vortex_vault_ue5.py",
+    "F-drive editable sources: CursedBridge/V2, EntryCampUpgrade_20261225 (blend/FBX/TexturesV3), GhostRose/Pickup_V1, PhantomTeaParty/{RawMeshy, V3 dolls+heads+Master_V3.blend, V4 final furniture/tea/patisserie/SourcePlates/Textures}",
+    "Rollback backups & final receipts: 20261225-EntryCampUpgrade/Before/L_HedgeMaze_Subject.umap, pre-edit Excel backups, and final UE5 import/audit/cold-reload receipts"
+  ]
+}

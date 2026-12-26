@@ -1826,6 +1826,87 @@
       "description": "AKM 火长矛熔炉尾焰驱动战马疾驰：骑乘最高移速 +35% 且不消耗马匹体力，期间红铜涡轮直达 4 档临界。",
       "kind": "buff",
       "group": "weapon_passive"
+    },
+    {
+      "type": "thornboundPenitentBlessing",
+      "name": "荆棘苦修者祝福",
+      "icon": "祈",
+      "color": "#c8d98a",
+      "description": "响应荆棘苦修者石像静默祈祷获得的庇护：物理攻击+10%、魔法攻击+10%、移动速度+5%，持续10分钟（600秒）。",
+      "kind": "buff",
+      "group": "dungeon_event"
+    },
+    {
+      "type": "ghostRoseBlessing",
+      "name": "幽灵蔷薇",
+      "icon": "薇",
+      "color": "#5ef0e0",
+      "description": "吞食幽灵蔷薇后凝结于血脉中的幽微灵韵：魔法防御+30%；受到魔法伤害时立即恢复最大生命值的5%（内置冷却15秒），持续10分钟（600秒）。",
+      "kind": "buff",
+      "group": "dungeon_event"
+    },
+    {
+      "type": "ghostRoseCurse",
+      "name": "幽灵蔷薇诅咒",
+      "icon": "诅",
+      "color": "#8b4cb8",
+      "description": "采摘或误食幽灵蔷薇遭受的阴寒反噬：魔法防御-50%，持续10分钟（600秒）。",
+      "kind": "debuff",
+      "group": "dungeon_event"
+    },
+    {
+      "type": "clockworkNightmare",
+      "name": "噩梦",
+      "icon": "魇",
+      "color": "#9c3a5c",
+      "description": "受发条八音盒诡异旋律拖入噩梦留下的寒意：物理攻击-15%、魔法攻击-15%，持续10分钟（600秒）。",
+      "kind": "debuff",
+      "group": "dungeon_event"
+    },
+    {
+      "type": "harpSerenity",
+      "name": "宁静",
+      "icon": "琴",
+      "color": "#72d6ff",
+      "description": "奏响藤缠竖琴后萦绕心神的澄澈余韵：魔法恢复速度+100%、体力恢复速度+100%、换弹速度+25%、拉弓速度+25%，持续10分钟（600秒）。",
+      "kind": "buff",
+      "group": "dungeon_event"
+    },
+    {
+      "type": "hourglassCountdown",
+      "name": "倒计时",
+      "icon": "沙",
+      "color": "#e85a4f",
+      "description": "逆流骨灰沙漏已翻转计时：必须在倒计时归零前完成并离开树篱迷宫，否则将被强制逐出地牢；若在限时内击败最终首领并开启领主宝箱，将额外获得一张传说品质改造件设计图（优先当前装备未解锁）。离开地牢或到期后自动清除。",
+      "kind": "debuff",
+      "group": "dungeon_event"
+    },
+    {
+      "type": "phantomTeaInsight",
+      "name": "午夜洞察",
+      "icon": "表",
+      "color": "#72d6ff",
+      "description": "在午夜无人茶会洞察停滞怀表或饮尽残茶凝结的锐利直觉：后续地牢随机事件属性判定成功率 +10%（按次消耗）。",
+      "kind": "buff",
+      "group": "dungeon_event"
+    },
+    {
+      "type": "phantomTeaGrace",
+      "name": "夜宴礼赞",
+      "icon": "杯",
+      "color": "#f2b866",
+      "description": "赢得午夜无人茶会面纱女主人颔首回礼获得的赐福：物理攻击+15%、魔法攻击+15%，持续10分钟（600秒）。",
+      "kind": "buff",
+      "group": "dungeon_event"
+    },
+    {
+      "type": "midnightTeaGuest",
+      "name": "午夜贵客",
+      "icon": "钟",
+      "color": "#e87a90",
+      "description": "亲手拨动零点怀表打破午夜茶会僵局赢得的至高嘉赏：物理攻击+20%、魔法攻击+20%、体力恢复速度+25%、魔法恢复速度+25%，持续10分钟（600秒）。",
+      "kind": "buff",
+      "group": "dungeon_event"
     }
   ]
 }

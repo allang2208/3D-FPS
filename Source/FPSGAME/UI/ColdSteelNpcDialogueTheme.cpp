@@ -840,9 +840,18 @@ FString FormatDialogueSpeechMarkup(
     static constexpr FEntityToken EntityTokens[] = {
         // Enemy monster names (Crimson Red)
         { TEXT("刚被侵蚀的研究员"), 8, TEXT("EnemyName"), false },
+        { TEXT("发狂的提灯观者"),   7, TEXT("EnemyName"), false },
+        { TEXT("枯枝兜帽剪刀怪"),   7, TEXT("EnemyName"), false },
         { TEXT("侵蚀魔法师·帕维尔"), 9, TEXT("EnemyName"), false },
         { TEXT("侵蚀骑士·安娜"),    7, TEXT("EnemyName"), false },
         { TEXT("魔眼菌丝树精"),     6, TEXT("EnemyName"), false },
+        { TEXT("千唇聆渊者"),       5, TEXT("EnemyName"), false },
+        { TEXT("祭师守卫"),         4, TEXT("EnemyName"), false },
+        { TEXT("提灯观者"),         4, TEXT("EnemyName"), false },
+        { TEXT("无眼观者"),         4, TEXT("EnemyName"), false },
+        { TEXT("锁链观者"),         4, TEXT("EnemyName"), false },
+        { TEXT("提灯畸偶"),         4, TEXT("EnemyName"), false },
+        { TEXT("持烛魔偶"),         4, TEXT("EnemyName"), false },
         { TEXT("魔晶构造体"),       5, TEXT("EnemyName"), false },
         { TEXT("结晶构造体"),       5, TEXT("EnemyName"), false },
         { TEXT("魔晶方尖碑"),       5, TEXT("EnemyName"), false },
