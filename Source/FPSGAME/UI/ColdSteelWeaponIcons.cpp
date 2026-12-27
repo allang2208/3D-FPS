@@ -458,7 +458,7 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
     }
     // Dark regional steel (Knight Heavy Plate) needs a brighter studio cubemap
     // for readable small icons. Keep actual materials and restore defaults for the next subject.
-    const bool bKnightPlateIcon=I.Definition.StartsWith(TEXT("ue_knight_plate_"))||I.Definition.StartsWith(TEXT("ue_arcane_templar_"))||I.Definition.StartsWith(TEXT("ue_heavy_tactical_"));
+    const bool bKnightPlateIcon=I.Definition.StartsWith(TEXT("ue_knight_plate_"))||I.Definition.StartsWith(TEXT("ue_arcane_templar_"))||I.Definition.StartsWith(TEXT("ue_priestess_guard_"))||I.Definition.StartsWith(TEXT("ue_heavy_tactical_"));
     const auto LightParts=bCatalogExport?CatalogExportParts(I):(GetGameInstance()&&GetGameInstance()->GetSubsystem<UGunsmithSystem>()?GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Installed(I):TMap<FString,FString>());
     const bool bFrostM4=I.Definition==M4FrostArcane::Weapon&&LightParts.FindRef(M4FrostArcane::Slot)==M4FrostArcane::Id;
     const bool bEnergyM4=I.Definition==M4EnergyAccelerator::Weapon&&LightParts.FindRef(M4EnergyAccelerator::Slot)==M4EnergyAccelerator::Id;

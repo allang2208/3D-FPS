@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>腰带与背包 · 穿戴对照</title>
+<style>
+:root{color-scheme:dark;--paper:#131719;--line:#333a3c;--text:#efefea;--muted:#afbab7;--gold:#edc487;--mint:#acf1d9}*{box-sizing:border-box}body{margin:0 auto;padding:24px 3vw 40px;background:var(--paper);font:14px/1.55 "Microsoft YaHei",system-ui;color:var(--text);max-width:2080px}
+header,nav,footer,.choices,.tabs{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header,footer{justify-content:space-between}header{border-bottom:1px solid var(--line);margin-bottom:15px;padding-bottom:15px}
+h1{font-size:clamp(20px,2.2vw,34px);margin:3px 0;font-weight:600}small,.kicker{font-size:12px;color:var(--muted)}.kicker{color:var(--gold);letter-spacing:.16em}a{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}button,select{font:inherit;color:var(--text);background:#232a2c;border:1px solid #48504f;border-radius:5px;padding:8px 12px;max-width:100%;min-height:40px;cursor:pointer}button:hover,select:hover,button.on{border-color:var(--gold);color:var(--gold);background:#302c25}nav{justify-content:space-between}.choices{margin:14px 0;min-height:42px}#byId{max-width:min(100%,780px)}.stage{display:flex;gap:10px;position:relative;justify-content:center;align-items:center;isolation:isolate}.stage>div{width:calc(50% - 5px);position:relative;background:#202526}.stage img{display:block;width:100%;aspect-ratio:1.25;object-fit:contain}.stage strong{position:absolute;top:12px;left:12px;background:#131719ed;border-radius:4px;padding:5px 12px;color:var(--gold);z-index:1;font-weight:500}.stage div+div strong{left:auto;right:12px;color:var(--mint)}
+.stage.wipe{max-width:min(100%,88vh);margin:auto;overflow:hidden}.wipe>div{width:100%}.wipe .right{position:absolute;inset:0;clip-path:inset(0 0 0 var(--w))}.stage #edge{display:none}.wipe #edge{display:block;position:absolute;left:var(--w);width:2px;background:white;top:0;bottom:0}.scrub{display:flex;align-items:center;justify-content:center}#fader{width:min(720px,100%);margin:16px auto 4px;accent-color:var(--gold)}#count{min-width:80px;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
+footer{margin:16px 0;color:var(--muted)}.links{display:flex;gap:20px}#head{font-size:17px;margin:14px 0 10px;font-weight:500;color:#fff1da}.details{background:#1b2022;border:1px solid var(--line);border-radius:6px;padding:12px;overflow-wrap:anywhere}.details>div+div{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}code{font:12px/1.6 Consolas,monospace;color:#c5d0d5;overflow-wrap:anywhere}.after{color:var(--mint)}[hidden]{display:none!important}
+@media(max-width:760px){body{padding:14px 12px}.stage:not(.wipe){flex-direction:column}.stage>div{width:100%}.choices select{flex:auto}.stage strong{top:5px;padding:3px 7px}}
+</style>
+<header><div><div class="kicker">FPSGAME　 /　装备工坊　 /　2026.12.27</div><h1>腰带与背包　穿戴复查</h1><small>13 套装备 · 男女体型 · 4 款腰带 · 7 款背包</small></div><div class="links"><a href="./资产清单.csv">151 份清单</a><a href="./穿戴采样.csv">逐项采样</a><a href="./Carrier.jpg" target="_blank">暗影重装复修</a><a href="./report.json">复查数据</a><a href="../../Compare/index.html">上一轮图册</a></div></header>
+<nav><div class="tabs"><button id="extra">重点复查</button><button id="worn">单件穿戴</button><button id="both">同时穿戴</button><button id="files">按原资产查找</button><button id="retained">沿用款档案</button></div><div class="tabs"><button id="back" aria-label="上一组">←</button><span id="count"></span><button id="next" aria-label="下一组">→</button><button id="style">滑动对照</button></div></nav>
+<div class="choices"><select id="byId" aria-label="原资产"></select><select id="set" aria-label="装备"></select><select id="sex" aria-label="角色"></select><select id="gear" aria-label="配件"></select><select id="view" aria-label="机位"></select></div>
+<div id="head"></div>
+<section class="stage" id="stage"><div><strong id="lb">修前</strong><img id="pre" alt="修前 UE 截图"></div><div class="right"><strong id="la">修后</strong><img id="post" alt="修后 UE 截图"></div><div id="edge"></div></section>
+<div class="scrub"><input id="fader" type="range" min="0" max="100" aria-label="分界位置" value="50" hidden></div>
+<footer><span id="description"></span><div class="links"><a target="_blank" id="a0">修前原图 ↗</a><a target="_blank" id="a1">修后原图 ↗</a></div></footer>
+<p id="scores" class="after"></p><div class="details" id="details"></div>
+<p><small>UE 离屏拍摄，原图可单独放大。单件页只列本轮变更。按原资产查找时，沿用款标注为上轮对照。左右键切换组别，空格切换滑动对照。静态穿戴姿势采用已保存的动作帧和组件稳定后的受力数据。远景强制使用已有的较低模型层级。</small></p>
+<script>
+const d=__DATA__, $=id=>document.getElementById(id), tabs=['worn','both','files','extra','retained'];
+let mode='worn',row,arr,pos=0;
+function options(id,list,initial){
+ const sel=$(id);let old=initial??sel.value;sel.replaceChildren(...list.map(([value,label])=>new Option(label,value)));
+ if(list.some(x=>String(x[0])===String(old)))sel.value=old;
+}
+function go(n,reset=false){
+ pos=(n+arr.length)%arr.length;
+ let keys=arr[pos];row=d.cases[keys[0]];
+ if(mode==='extra'||mode==='files'||mode==='retained')$('byId').value=String(pos);
+ if(mode==='files')options('set',keys.map(k=>[k,d.cases[k].name]),keys[0]);
+ if(mode==='both'||mode==='worn'){
+  $('set').value=row.group;
+  const inGroup=arr.map(([id])=>d.cases[id]).filter(r=>r.group===row.group);
+  options('sex',[['Jason','男 · Jason'],['Kaitlin','女 · Kaitlin']].filter(([s])=>inGroup.some(r=>r.rig===s)),row.rig);
+  if(mode==='worn')options('gear',d.items.filter(([i])=>inGroup.some(r=>r.rig===row.rig&&r.item===i)),row.item)
+ }
+ show(reset)
+}
+function show(reset){
+ if(mode==='files')row=d.cases[$('set').value];
+ options('view',row.views.map((x,i)=>[i,x]),reset?0:null);
+ const j=Number($('view').value),name=row.pics[j],historic=!!row.historic;
+ const src=(row.diag?'../Diagnosis/':historic?'../../Before/':'../../After/')+name+'.png';
+ const dst=(row.diag?'../Profiles/':historic?'../../After/':'../')+name+'.png';
+ $('pre').src=$('a0').href=src;$('post').src=$('a1').href=dst;
+ $('lb').textContent=historic?'上轮修前':'本轮修前';$('la').textContent=historic?'上轮修后 · 本轮沿用':'本轮修后';
+ $('scores').textContent=row.stats?'近景模型投影穿入超过 2 毫米的采样占比　'+row.stats[j]:'';
+ $('head').textContent=row.name+'　·　'+row.views[j];
+ $('count').textContent=(pos+1)+' / '+arr.length;
+ $('description').textContent=historic?'该搭配本轮沿用，展示 12 月 26 日对照。':'12 月 26 日修订版 与 12 月 27 日修订版　·　机位、焦距和动作帧一致';
+ $('details').replaceChildren(...row.records.map(k=>{const rec=d.assets[k],box=document.createElement('div');
+ const title=document.createElement('div');
+ title.textContent=(rec.i?'原清单 '+String(rec.i).padStart(3,'0')+'　':'关联模型　')+rec.role+'　 ·　各级三角面 '+rec.prior.join(' / ')+' → '+rec.after.join(' / ');box.append(title);
+ for(let p of [rec.src,rec.dst]){let c=document.createElement('code');c.className=p===rec.dst?'after':'';c.textContent=p;box.append(c,document.createElement('br'))}return box}))
+}
+function choose(which,start=0){
+ mode=which;arr=mode==='files'?d.originals.map(r=>r.keys):d[which].map(k=>[k]);tabs.forEach(t=>$(t).classList.toggle('on',t===mode));
+ $('byId').hidden=mode==='both'||mode==='worn';$('gear').hidden=mode!=='worn';$('set').hidden=mode==='extra'||mode==='retained';$('sex').hidden=!$('byId').hidden;
+ if(mode==='files')options('byId',d.originals.map((q,i)=>[i,String(q.index).padStart(3,'0')+' · '+q.name]));
+ if(mode==='extra'||mode==='retained')options('byId',d[mode].map((k,i)=>[i,d.cases[k].name]));
+ if(mode==='both'||mode==='worn')options('set',d.sets.filter(([s])=>arr.some(([id])=>d.cases[id].group===s)));
+ go(start,true)
+}
+tabs.forEach(t=>$(t).onclick=()=>choose(t));
+for(const key of ['set','sex','gear'])$(key).onchange=()=>{
+ if(mode==='files')return show(false);
+ const match=(id,rig,item)=>{const q=d.cases[id];return q.group===$('set').value&&(!rig||q.rig===$('sex').value)&&(!item||mode==='both'||q.item===$('gear').value)};
+ for(const [rig,item]of [[true,true],[true,false],[false,false]]){
+  const j=arr.findIndex(([id])=>match(id,rig,item));if(j>=0)return go(j)
+ }
+};
+$('byId').onchange=()=>go(Number($('byId').value));$('view').onchange=()=>show(false);$('back').onclick=()=>go(pos-1);$('next').onclick=()=>go(pos+1);
+$('fader').oninput=()=>$('stage').style.setProperty('--w',$('fader').value+'%');
+$('style').onclick=()=>{let wipe=$('stage').classList.toggle('wipe');$('fader').hidden=!wipe;$('style').textContent=wipe?'并排对照':'滑动对照';$('fader').oninput()};
+document.addEventListener('keydown',ev=>{if(['SELECT','INPUT'].includes(ev.target.tagName))return;
+ if(ev.key==='ArrowLeft')go(pos-1);if(ev.key==='ArrowRight')go(pos+1);if(ev.code==='Space'){ev.preventDefault();$('style').click()}});
+choose('extra');
+</script></html>

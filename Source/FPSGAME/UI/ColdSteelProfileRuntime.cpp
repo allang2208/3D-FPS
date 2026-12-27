@@ -137,7 +137,7 @@ void RefreshHeavyArmorPresentation(FColdSteelProfile& State,const TMap<FString,F
     for(auto& Item:State.Items)
     {
         const bool bHeavySetPresentation=Item.Definition.StartsWith(TEXT("ue_knight_plate_"))
-            ||Item.Definition.StartsWith(TEXT("ue_arcane_templar_"))
+            ||Item.Definition.StartsWith(TEXT("ue_arcane_templar_"))||Item.Definition.StartsWith(TEXT("ue_priestess_guard_"))
             ||Item.Definition.StartsWith(TEXT("ue_heavy_tactical_"));
         const auto* Definition=Definitions.Find(Item.Definition);if(!Definition)continue;
         if(!bHeavySetPresentation&&!Definition->Contains(TEXT("\"equipSlot\"")))continue;

@@ -27,7 +27,8 @@ namespace BackpackWire
 {
 bool Enabled(){return FParse::Param(FCommandLine::Get(),TEXT("BackpackWireAudit"));}
 bool WantsObserver(){return FParse::Param(FCommandLine::Get(),TEXT("BackpackWireObserverCheck"));}
-const int32 Slots[]={14,14,7,7};
+bool WithGuard(){return FParse::Param(FCommandLine::Get(),TEXT("WardrobeGuardAudit"));}
+const int32 Slots[]={14,14,7,7,10};
 // The second body pass begins with the same equipment IDs as the first ends.
 const int32 Masks[]={5,10,4,9,6,0,9, 9,10,4,5,6,0,9};
 const int32 HostMasks[]={10,5,9,6,0,10,5, 5,10,9,6,0,10,9};
@@ -35,6 +36,8 @@ FString Target(){FString V;FParse::Value(FCommandLine::Get(),TEXT("BackpackWireP
 FString Definition(int32 I)
 {
     if(I==0)return Target();if(I==1)return Target()==TEXT("ue_expedition_backpack")?TEXT("ue_portable_backpack"):TEXT("ue_expedition_backpack");
+    if(I==4)return TEXT("ue_melee_combat_belt");
+    if(I==2&&WithGuard())return TEXT("ue_priestess_guard_cuirass");
     return I==2?TEXT("ue_work_jacket"):TEXT("ue_blue_mage_robe");
 }
 FString Id(int32 I){return FString::Printf(TEXT("BackpackAudit_Item%d"),I);}
@@ -64,10 +67,20 @@ bool Seed(UColdSteelStatusModel* Model,AFPSGAMECharacter* Pawn)
     if(!Model->FindItem(Id(0)))
     {
         auto State=Model->Snapshot();State.Items.Reset();State.ActiveWeaponSlot=6;State.ActiveProductionTool.Reset();State.DungeonRun={};
-        for(int32 I=0;I<4;++I)
+        if(WithGuard())
+        {
+            // Respawning normally grants a missing starter bow. Reserve its 4x2
+            // footprint now so a new local-only bow cannot take a return slot.
+            auto Starter=Model->CreateItem(TEXT("bow_dark"));
+            Starter.InstanceId=TEXT("BackpackAudit_StarterBow");
+            if(!ColdSteelInventory::Insert(State.Items,Starter,13))return false;
+        }
+        for(int32 I=0;I<(WithGuard()?5:4);++I)
         {
             auto Item=Model->CreateItem(Definition(I));Item.InstanceId=Id(I);Item.Place=0;Item.Cell=INDEX_NONE;
-            for(int32 Cell=0;Cell<72;++Cell)if(ColdSteelInventory::Fits(State.Items,Item,Cell)){Item.Cell=Cell;break;}
+            // The 3x2 belt and bow fit one above the other in the four base rows.
+            if(I==4&&ColdSteelInventory::Fits(State.Items,Item,49))Item.Cell=49;
+            for(int32 Cell=0;Item.Cell==INDEX_NONE&&Cell<72;++Cell)if(ColdSteelInventory::Fits(State.Items,Item,Cell)){Item.Cell=Cell;break;}
             if(Item.Cell==INDEX_NONE){UE_LOG(LogTemp,Error,TEXT("BACKPACK_WIRE_SEED_SPACE %s %dx%d"),*Item.Definition,Item.Width,Item.Height);return false;}State.Items.Add(Item);
         }
         FString Reason;if(!ColdSteelInventory::Validate(State,Reason)){UE_LOG(LogTemp,Error,TEXT("BACKPACK_WIRE_SEED_REJECTED %s"),*Reason);return false;}
@@ -79,6 +92,11 @@ int32 InventoryMask(UColdSteelStatusModel* Model)
 {
     if(!Model)return -1;int32 Mask=0;
     for(int32 I=0;I<4;++I)if(const auto* Item=Model->Equipped(Slots[I]);Item&&Item->Definition==Definition(I))Mask|=1<<I;
+    if(WithGuard())
+    {
+        const auto* Belt=Model->Equipped(Slots[4]);
+        if(Mask?(!Belt||Belt->Definition!=Definition(4)):Belt!=nullptr)return -1;
+    }
     int32 Rows=4;FIntPoint Grid=FIntPoint::ZeroValue;
     if(Mask&3)
     {
@@ -90,15 +108,33 @@ int32 InventoryMask(UColdSteelStatusModel* Model)
 bool Wear(UColdSteelStatusModel* Model,int32 Mask)
 {
     bool OK=true;
-    for(int32 I=0;I<4;++I)if(!(Mask&(1<<I)))if(const auto* Item=Model->FindItem(Id(I));Item&&Item->Place==1)OK=Model->MoveItem(Id(I),0,-1)&&OK;
-    for(int32 I=0;I<4;++I)if(Mask&(1<<I))if(const auto* Item=Model->FindItem(Id(I));Item&&Item->Place!=1)OK=Model->MoveItem(Id(I),1,Slots[I])&&OK;
+    const auto Move=[Model,Mask](int32 Index,bool Equip)
+    {
+        const bool Moved=Model->MoveItem(Id(Index),Equip?1:0,Equip?Slots[Index]:-1);
+        if(!Moved)UE_LOG(LogTemp,Warning,TEXT("BACKPACK_WIRE_MOVE_FAILED mask=%d item=%d equip=%d reason=%s"),Mask,Index,Equip,*Model->ResultMessage());
+        return Moved;
+    };
+    if(WithGuard())
+    {
+        const auto* Belt=Model->FindItem(Id(4));
+        if(!Belt)return false;
+        if((Belt->Place==1)!=(Mask!=0))OK=Move(4,Mask!=0);
+    }
+    for(int32 I=0;I<4;++I)if(!(Mask&(1<<I)))if(const auto* Item=Model->FindItem(Id(I));Item&&Item->Place==1)OK=Move(I,false)&&OK;
+    for(int32 I=0;I<4;++I)if(Mask&(1<<I))if(const auto* Item=Model->FindItem(Id(I));Item&&Item->Place!=1)OK=Move(I,true)&&OK;
     return OK;
 }
 int32 ReplicatedMask(UFPSPlayerBodyComponent* Body)
 {
     const auto* Property=FindFProperty<FArrayProperty>(UFPSPlayerBodyComponent::StaticClass(),TEXT("ReplicatedOutfit"));if(!Body||!Property)return -1;
     const auto& Values=*Property->ContainerPtrToValuePtr<TArray<FFPSBodyOutfitSlot>>(Body);int32 Mask=0;
-    for(const auto& V:Values)for(int32 I=0;I<4;++I)if(V.Slot==Slots[I]&&V.Definition==FName(*Definition(I)))Mask|=1<<I;return Mask;
+    for(const auto& V:Values)for(int32 I=0;I<4;++I)if(V.Slot==Slots[I]&&V.Definition==FName(*Definition(I)))Mask|=1<<I;
+    if(WithGuard())
+    {
+        const auto* Belt=Values.FindByPredicate([](const auto& Slot){return Slot.Slot==Slots[4];});
+        if(Mask?(!Belt||Belt->Definition!=FName(*Definition(4))):Belt!=nullptr)return -1;
+    }
+    return Mask;
 }
 bool PackPath(const FString& Path){return Path.Contains(TEXT("Backpack"))||Path.Contains(TEXT("SimpleSling"))||Path.Contains(TEXT("simple_sling"));}
 bool NativeRigSafe(AFPSGAMECharacter* Pawn)
@@ -154,7 +190,11 @@ bool HangingSupported(USkeletalMeshComponent* Source,USkeletalMeshComponent* Str
 bool Presentation(AFPSGAMECharacter* Pawn,int32 Mask,FName DesiredRig,FString& Details)
 {
     auto* Body=Pawn?Pawn->FindComponentByClass<UFPSPlayerBodyComponent>():nullptr;auto* Source=Body?Body->GetBodyMesh():nullptr;
-    if(!Source||!Source->GetSkeletalMeshAsset()||Body->GetBodyType()!=DesiredRig)return false;
+    if(!Source||!Source->GetSkeletalMeshAsset()||Body->GetBodyType()!=DesiredRig)
+    {
+        Details=FString::Printf(TEXT("source=%d rig=%s expected=%s"),Source!=nullptr,Body?*Body->GetBodyType().ToString():TEXT("none"),*DesiredRig.ToString());
+        return false;
+    }
     const bool HasPack=(Mask&3)!=0;bool Split=false;FString Expected,ExpectedRigid;FVector RigidReference=FVector::ZeroVector;TSharedPtr<FJsonObject> HangingRecipe;
     if(HasPack)
     {
@@ -175,6 +215,25 @@ bool Presentation(AFPSGAMECharacter* Pawn,int32 Mask,FName DesiredRig,FString& D
     }
     int32 Skinned=0,Rigids=0;bool Binding=true,CorrectAsset=true;USkeletalMeshComponent* Strap=nullptr;UStaticMeshComponent* Rigid=nullptr;
     TArray<USkeletalMeshComponent*> Meshes;Pawn->GetComponents(Meshes);
+    if(WithGuard())
+    {
+        static const auto Modular=Read(TEXT("modular_outfits.json"));
+        const auto Rig=DesiredRig==TEXT("jason")?Modular:Modular->GetObjectField(TEXT("body_variants"))->GetObjectField(TEXT("kaitlin"));
+        const auto Belt=Rig->GetObjectField(TEXT("items"))->GetObjectField(Definition(4));
+        const FString ExpectedBelt=Mask?Belt->GetObjectField(TEXT("shirt_fit_meshes"))->GetObjectField(Definition(Mask&4?2:3))
+            ->GetObjectField(TEXT("rig_meshes"))->GetStringField(DesiredRig==TEXT("jason")?TEXT("Jason"):TEXT("Kaitlin")):FString();
+        int32 VisibleBelts=0;
+        for(auto* Part:Meshes)
+        {
+            if(!Part->IsRegistered()||!Part->GetSkeletalMeshAsset()||Part->GetAttachParent()!=Source)continue;
+            const FString Path=Part->GetSkeletalMeshAsset()->GetPathName();
+            if(!Path.Contains(TEXT("/BeltAtelier20261216/")))continue;
+            ++VisibleBelts;
+            CorrectAsset&=Path==ExpectedBelt;
+            Binding&=Part->LeaderPoseComponent.Get()==Source&&!Part->bOnlyOwnerSee;
+        }
+        CorrectAsset&=VisibleBelts==(Mask?1:0);
+    }
     for(auto* Part:Meshes)if(Part!=Source&&Part->IsRegistered()&&Part->GetSkeletalMeshAsset()&&PackPath(Part->GetSkeletalMeshAsset()->GetPathName()))
     {++Skinned;Strap=Part;CorrectAsset&=Part->GetSkeletalMeshAsset()->GetPathName()==Expected;Binding&=Part->LeaderPoseComponent.Get()==Source&&Part->IsVisible()&&!Part->bHiddenInGame&&!Part->bOnlyOwnerSee;}
     TArray<UStaticMeshComponent*> Statics;Pawn->GetComponents(Statics);
@@ -200,6 +259,7 @@ bool Presentation(AFPSGAMECharacter* Pawn,int32 Mask,FName DesiredRig,FString& D
 void Save(const TArray<TSharedPtr<FJsonValue>>& Rows,bool Pass,const TCHAR* Role)
 {
     auto Root=MakeShared<FJsonObject>();Root->SetBoolField(TEXT("passed"),Pass);Root->SetStringField(TEXT("role"),Role);Root->SetStringField(TEXT("target_pack"),Target());Root->SetArrayField(TEXT("cases"),Rows);Root->SetBoolField(TEXT("rendered"),false);
+    Root->SetBoolField(TEXT("guard_robe_and_belt"),WithGuard());
     Root->SetStringField(TEXT("scope"),TEXT("Real UDP; normal async preload and gravity; native-body swaps, clothing/pack swaps, pawn recreation and same-profile reconnect; optional late observing client"));
     FString Json,Path;FJsonSerializer::Serialize(Root,TJsonWriterFactory<>::Create(&Json));
     if(FParse::Value(FCommandLine::Get(),TEXT("BackpackWireOutput="),Path)){IFileManager::Get().MakeDirectory(*FPaths::GetPath(Path),true);FFileHelper::SaveStringToFile(Json,*Path);}
@@ -235,21 +295,31 @@ void ABackpackWireAuditController::Tick(float Delta)
     // while waiting for that reference. Backpack world gravity stays enabled.
     BackpackWire::Freeze(PlayerPawn,false);
     TransientSafe&=BackpackWire::NativeRigSafe(Host)&&BackpackWire::NativeRigSafe(IsObserver?ObservedGuest.Get():PlayerPawn);
-    if(Current<0)return;if(!IsObserver)BackpackWire::RequestBody(PlayerPawn,BackpackWire::Rig(Current,false));
+    if(Current<0||(IsObserver&&!IsValid(ObservedGuest.Get())))return;
+    if(!IsObserver)BackpackWire::RequestBody(PlayerPawn,BackpackWire::Rig(Current,false));
     if(Now-Started<3||Now-LastSent<1)return;
     FString Local,Remote;const bool A=BackpackWire::Presentation(IsObserver?ObservedGuest.Get():PlayerPawn,BackpackWire::Masks[Current],BackpackWire::Rig(Current,false),Local);
     const bool B=BackpackWire::Presentation(Host,BackpackWire::HostMasks[Current],BackpackWire::Rig(Current,true),Remote);
     auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();const bool OK=A&&B&&TransientSafe&&(IsObserver||BackpackWire::InventoryMask(Model)==BackpackWire::Masks[Current]);
+    if(!OK&&BackpackWire::WithGuard()&&Now-Started>8.&&Now-LastSent>5.)
+    {
+        UE_LOG(LogTemp,Display,TEXT("BACKPACK_WIRE_WAIT phase=%d ownerMask=%d moves=%d transient=%d %s host=%s"),Current,BackpackWire::InventoryMask(Model),MovesOK,TransientSafe,*Local,*Remote);
+        LastSent=Now;
+    }
     if(OK||Now-Started>60.)
     {
         const FString Details=Local+TEXT(" | host: ")+Remote+FString::Printf(TEXT(" | transient_rig_safe=%d"),TransientSafe);
-        if(IsObserver)ServerObservation(Current,OK,Details);else ServerResult(Current,OK&&MovesOK&&ReconnectRestored,Details+FString::Printf(TEXT(" | reconnect_restored=%d"),ReconnectRestored));
+        if(IsObserver)ServerObservation(Current,ObservedGuest.Get(),OK,Details);else ServerResult(Current,OK&&MovesOK&&ReconnectRestored,Details+FString::Printf(TEXT(" | reconnect_restored=%d"),ReconnectRestored));
         LastSent=Now;
         UE_LOG(LogTemp,Display,TEXT("BACKPACK_WIRE_CLIENT_RESULT phase=%d ok=%d moves=%d %s"),Current,OK,MovesOK,*Details);
     }
 }
-void ABackpackWireAuditController::ServerObservation_Implementation(int32 Phase,bool Pass,const FString& Details)
-{if(BackpackWire::Enabled()&&IsObserver){ObservedPhase=Phase;ObservationPassed=Pass;ObservationDetails=Details;}}
+void ABackpackWireAuditController::ServerObservation_Implementation(int32 Phase,AFPSGAMECharacter* Subject,bool Pass,const FString& Details)
+{
+    if(!BackpackWire::Enabled()||!IsObserver||!IsValid(Subject))return;
+    ObservationSubject=Subject;
+    ObservedPhase=Phase;ObservationPassed=Pass;ObservationDetails=Details;
+}
 void ABackpackWireAuditController::ServerResult_Implementation(int32 Phase,bool ClientPassed,const FString& Details)
 {
     if(!BackpackWire::Enabled()||Phase!=Finished||Phase>=UE_ARRAY_COUNT(BackpackWire::Masks))return;
@@ -286,7 +356,8 @@ void ABackpackWireAuditGameMode::PostLogin(APlayerController* Player)
 bool ABackpackWireAuditGameMode::ObserverReady(int32 Phase,bool& Pass,FString& Details) const
 {
     Pass=true;if(!BackpackWire::WantsObserver()||Phase<3)return true;
-    if(!Observer||Observer->ObservedPhase!=Phase)return false;Pass=Observer->ObservationPassed;Details=Observer->ObservationDetails;return true;
+    if(!Observer||Observer->ObservedPhase!=Phase||!Guest||!Guest->GetPawn()||Observer->ObservationSubject.Get()!=Guest->GetPawn())return false;
+    Pass=Observer->ObservationPassed;Details=Observer->ObservationDetails;return true;
 }
 void ABackpackWireAuditGameMode::Tick(float Delta)
 {
@@ -305,6 +376,9 @@ void ABackpackWireAuditGameMode::Tick(float Delta)
     BackpackWire::RequestBody(Host,BackpackWire::Rig(Guest->Finished,true));
     if(Prepared!=Guest->Finished)
     {
+        // A cold observer process can spend most of the original ten-minute
+        // connection deadline in asset discovery. Bound inactivity per case.
+        if(BackpackWire::WithGuard())Joined=Now;
         if(Guest->Finished==3||Guest->Finished==10)
         {
             APawn* Previous=Guest->GetPawn();Guest->UnPossess();if(Previous)Previous->Destroy();RestartPlayer(Guest);

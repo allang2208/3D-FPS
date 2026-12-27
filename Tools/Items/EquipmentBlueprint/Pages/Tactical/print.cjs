@@ -166,7 +166,7 @@ function detail(p){
     const id=p.id,r=recipes[id],v={...items[id],...combat[id]};
     const tabs=p.belt?'<div class="statbar">独立图纸　·　单独收录</div>':
       '<div class="tabs">'+slots.map((s,j)=>'<a href="#p'+(p.start+j+1)+'" class="'+(p.part===j?'current':'')+'">'+s+'</a>').join('')+'</div>';
-    const sub=p.belt?'独立图稿 04　·　腰带':p.group.name+'　·　'+pad(p.part+1)+' / 05';
+    const sub=p.belt?'独立图稿 '+pad(p.order)+'　·　腰带':p.group.name+'　·　'+pad(p.part+1)+' / 05';
     const left=title(v.name,sub)+'<div class="bigart '+(p.belt?'beltart':'')+'">'+axes()+icon(id)+'</div>'+tabs+
        '<div class="introbox"><h3>'+seal+'基础介绍</h3><p>'+copy[id]+'</p></div>'+foot(p,0);
     const right=head('图稿详录　·　'+v.name,'概览')+'<div class="facts"><div>装备部位<b>'+(p.belt?'腰带':slots[p.part])+
@@ -190,7 +190,10 @@ async function main(){
     const out=path.join(src,'Spreads');fs.mkdirSync(out,{recursive:true});fs.mkdirSync(review,{recursive:true});
     const book=path.join(src,bookName+'.html');
     const proofsOnly=process.argv.includes('--proofs-only');
-    if(!proofsOnly)fs.writeFileSync(book,html(css,pages.map(render).join('')));
+    const selected=process.argv.find(v=>v.startsWith('--production-set='))?.split('=')[1];
+    const run=selected?pages.filter(p=>p.group?.id===selected):pages;
+    if(selected&&(proofsOnly||run.length!==6))throw Error('Expected one complete production set');
+    if(!proofsOnly)fs.writeFileSync(book,html(css,run.map(render).join('')));
     const browser=await chromium.launch({executablePath:edge,headless:true,args:['--disable-gpu','--no-first-run','--disable-background-networking']});
     try{
         if(proofsOnly){
@@ -201,16 +204,22 @@ async function main(){
         const page=await browser.newPage({viewport:{width:2048,height:1536},deviceScaleFactor:1.5});
         await ready(page,book);
         const plates=[];
-        for(const p of pages){
+        for(const p of run){
             const name='T_Workshop_'+p.id,proof=pad(p.idx+1)+'_'+p.id.replace(/^ue_/,'')+'.jpg';
             const node=page.locator('#p'+p.idx);
             await node.screenshot({path:path.join(out,name+'.png')});
+            if(selected){
+                plates.push({name,output:p.id,title:p.name});
+                console.log('PRINT',name);
+                continue;
+            }
             await node.evaluate(el=>el.classList.add('proof'));
             await node.screenshot({path:path.join(review,proof),type:'jpeg',scale:'css',quality:96});
             plates.push({name,output:p.id,proof,title:p.name});
             console.log('PRINT',name);
         }
         fs.writeFileSync(path.join(src,'plates.json'),JSON.stringify(plates,null,2));
+        if(selected)return;
         await page.pdf({path:path.join(review,bookName+'Folio.pdf'),printBackground:true,preferCSSPageSize:true,displayHeaderFooter:false});
         await require('./proofs.cjs')({browser,plates,pages,collections,src,review,html,url,files,ready,pad,bookName,family});
     }finally{await browser.close();}

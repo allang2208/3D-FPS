@@ -1,4 +1,5 @@
 #include "../UI/ColdSteelStatusModel.h"
+#include "PriestessGuardArmor.h"
 #include "../Skills/LightningHasteSpeed.h"
 #include "../UI/ColdSteelEnhancementSystem.h"
 #include "../Building/WoodworkingQuality.h"
@@ -142,6 +143,11 @@ bool UColdSteelStatusModel::St6TacticalSetComplete()const
 double UColdSteelStatusModel::SetEffect(FName Key)const
 {
     const FString S=ArmorSet();
+    if(S==TEXT("priestess_guard") && PriestessGuardArmor::Pieces(*this)==5)
+    {
+        if(Key==TEXT("defense"))return PriestessGuardArmor::DefensePercent / 100.;
+        if(Key==TEXT("debuffDuration"))return 1. - PriestessGuardArmor::DebuffReductionPercent / 100.;
+    }
     if(S==TEXT("modern_tactical")&&ModernTacticalComplete(*this))
     {
         if(Key==TEXT("defense"))return .12;

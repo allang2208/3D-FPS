@@ -17,4 +17,6 @@ description: 为 FPSGAME 玩家、NPC 和怪物制作写实服装，处理五工
 
 玩家上衣、腰部、下装、手套、背包和护甲的适配，按[身体与搭配规则](../_shared/ue5-clothing-workflow/SKILL.md)执行。怪物行动、受击与死亡还需结合[怪物工作流](../ue5-monster-workflow/SKILL.md)。[制作配方与安装](../../Tools/GarmentLab/README.md)按工序提供入口。
 
+背带的局部贴合、分级布线和同机位对照见[背带与分级修形](../_shared/ue5-clothing-workflow/SKILL.md#背带与分级修形)。
+
 默认后台制作、保存和必要构建。按用户指定范围检查。收尾按[任务落盘与收尾清理](../../WORKFLOW.md#任务落盘与收尾清理)保护原件、授权依赖和最终版本。

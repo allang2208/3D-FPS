@@ -34,9 +34,11 @@
 
 [射手篇 12 张 UE 图版回执](F:/FPSGAMEData/ArtProduction/EquipmentBlueprint/20261216-Marksman/import.json) · [FPSGAMEEditor 增量构建](../../Saved/BuildEditor/build-20261216-210319.log)。首次链接占用的模块已释放，重试显示目标为最新。
 
-## 重甲防具 · 20261216-Heavy
+## 重甲防具 · 20261216-Heavy / 20261226-PriestessGuard
 
-卷四「防具 → 重甲」依次排列灰钢锁子甲、骑士重甲、苍穹秘典重铠、破阵近战腰带。常规目录只收录已学习图纸，套装占一个条目，总览可跳转头部、上身、下身、手套、鞋靴。各部位可以切页和返回总览。腰带有独立条目和跨页。采用盾形轮廓、铆钉和连环纹底图，单件页展示选材档位、强化曲线和独立加成。审图展示本批全部条目，游戏依收录情况动态排页。
+[密陵守卫总览及五件原稿](F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261226-PriestessGuard/Spreads/) · [20261226 装备收录回执](../../SourceAssets/Wardrobe20261226/README.md)
+
+卷四「防具 → 重甲」依次排列灰钢锁子甲、骑士重甲、苍穹秘典重铠、密陵守卫重铠、破阵近战腰带。常规目录只收录已学习图纸，套装占一个条目，总览可跳转头部、上身、下身、手套、鞋靴。各部位可以切页和返回总览。腰带有独立条目和跨页。采用盾形轮廓、铆钉和连环纹底图，单件页展示选材档位、强化曲线和独立加成。审图展示本批全部条目，游戏依收录情况动态排页。
 
 [共用排版](../../Tools/Items/EquipmentBlueprint/Pages/Tactical/print.cjs) 依次传入制作目录、审图目录、Edge 路径及 `Heavy`。[重甲文案和纹样](../../Tools/Items/EquipmentBlueprint/Pages/Heavy/) · [3K 原稿](F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261216-Heavy/) · [可点击离线版](F:/FPSGAMEData/ArtReviews/EquipmentBlueprint/20261216-Heavy/HeavyFolio.html) · [审图 PDF](F:/FPSGAMEData/ArtReviews/EquipmentBlueprint/20261216-Heavy/HeavyFolio.pdf) · [四组总览](F:/FPSGAMEData/ArtReviews/EquipmentBlueprint/20261216-Heavy/Overview.jpg)。
 
@@ -108,9 +110,11 @@
 - [图稿顺序与介绍](../../Tools/Items/EquipmentBlueprint/Pages/Bows/pages.json) · [阅读器](../../Source/FPSGAME/UI/DesignFolioReader.cpp) · [3K 制作源](F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261215-Bows/) · [图版合览](F:/FPSGAMEData/trash/EquipmentFolio20261216/files/ArtReviews/EquipmentBlueprint/20261215-Bows/Overview.jpg) · [合订 PDF](F:/FPSGAMEData/trash/EquipmentFolio20261216/files/ArtReviews/EquipmentBlueprint/20261215-Bows/BowFolio.pdf)。
 - [共用工具](../../Tools/Items/EquipmentBlueprint/Pages/Rifles/) 的 `print.cjs` 与 `review.cjs` 参数依次为制作源、审图目录、Edge 路径和 `--bows`。首发使用 `publish.ps1 -Bows`，正式包为 `/Game/Items/EquipmentBlueprint/Pages/Bows/T_Workshop_bow_{dark,woodsteel,frontier_compound}`。[保存回执](F:/FPSGAMEData/ArtProduction/EquipmentBlueprint/20261215-Bows/import.json) · [编辑器构建](../../Saved/BuildEditor/build-20261215-220500.log)。图册单独退回 20261215-Pistols 时移除阅读器的 Bows 版组，保留原图纸及学习记录。未实机测试，NAS 待备份。
 
-## 手枪 · 20261215-Pistols
+## 手枪 · 20261215-Pistols / 20261226-Complete
 
-卷二「手枪」依装配台顺序收录 01 M1911、02 G18、03 Pit Viper 2011、04 Dan-Wesson 715、05 RSH-12。前三款标为手枪，后两款标为左轮手枪。每款沿用原图纸，学习后才收录并按图号排序。未学习的图纸不占页。目录按英文标题长度调节字号，保留型号末尾的数字。
+[06 独立跨页](F:/FPSGAMEData/ArtReviews/Wardrobe20261226/Folio/06_desert_eagle.jpg) · [印刷源和独立图纸图标](F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261226-Complete/)
+
+卷二「手枪」依装配台顺序收录 01 M1911、02 G18、03 Pit Viper 2011、04 Dan-Wesson 715、05 RSH-12、06 沙漠之鹰。04、05 标为左轮手枪，其他标为手枪。每款对应独立图纸，学习后才收录并按图号排序。未学习的图纸不占页。目录按英文标题长度调节字号，保留型号末尾的数字。
 
 - [图稿顺序和文案](../../Tools/Items/EquipmentBlueprint/Pages/Pistols/pages.json) · [阅读器](../../Source/FPSGAME/UI/DesignFolioReader.cpp) · [3K 制作源](F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261215-Pistols/) · [五幅总览](F:/FPSGAMEData/ArtReviews/EquipmentBlueprint/20261215-Pistols/Overview.jpg) · [合订 PDF](F:/FPSGAMEData/ArtReviews/EquipmentBlueprint/20261215-Pistols/PistolFolio.pdf)。审图示例页码 05–14，游戏内页码随收录情况变化。
 - [共用排版工具](../../Tools/Items/EquipmentBlueprint/Pages/Rifles/) 的 `print.cjs` 和 `review.cjs` 依次接收制作源、审图目录、Edge 路径和 `--pistols`。首发使用 `publish.ps1 -Pistols`，输出至 `/Game/Items/EquipmentBlueprint/Pages/Pistols/T_Workshop_ue_{m1911,g18,pit_viper2011,dan_wesson715,rsh12}`。[UE 保存回执](F:/FPSGAMEData/ArtProduction/EquipmentBlueprint/20261215-Pistols/import.json) · [编辑器构建](../../Saved/BuildEditor/build-20261215-214538.log)。回退到 20261215-Shotguns 时移除阅读器中的 Pistols 版组，保留图纸和学习记录。未实机测试，NAS 待备份。

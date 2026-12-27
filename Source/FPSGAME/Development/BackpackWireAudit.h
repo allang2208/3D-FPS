@@ -16,7 +16,8 @@ public:
     UFUNCTION(Server,Reliable) void ServerResult(int32 Phase,bool Passed,const FString& Details);
     UFUNCTION(Client,Reliable) void ClientFinish(bool Passed);
     UFUNCTION(Client,Reliable) void ClientObserveCase(int32 Phase,AFPSGAMECharacter* HostPawn,AFPSGAMECharacter* GuestPawn);
-    UFUNCTION(Server,Reliable) void ServerObservation(int32 Phase,bool Passed,const FString& Details);
+    UFUNCTION(Server,Reliable) void ServerObservation(int32 Phase,AFPSGAMECharacter* Subject,bool Passed,const FString& Details);
+    TWeakObjectPtr<AFPSGAMECharacter> ObservationSubject;
     int32 Finished=0;
     bool AllPassed=true;
     bool IsObserver=false,TransientSafe=true;

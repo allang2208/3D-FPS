@@ -39,10 +39,17 @@ int32 UArmorSetAuditCommandlet::Main(const FString& Params)
         return Good;
     };
     const auto& Cat=TacticalPlans::Catalog();
-    Test(Cat.Groups.Num()==16 && Host->ItemDefinitions().Contains(TEXT("craft_plan_tailor_set_priestess_guard")),
-        TEXT("13 sets including the guard scroll and 3 independent belt records"));
+    TArray<FString> OrderOutputs;
+    TSet<FString> SetPlans;
+    for (const auto& Pair : Host->ItemDefinitions())
+        if (Pair.Key.StartsWith(TEXT("craft_plan_tailor_set_"))) SetPlans.Add(Pair.Key);
+    int32 BeltCount = 0;
+    Test(SetPlans.Contains(TEXT("craft_plan_tailor_set_priestess_guard")),TEXT("guard scroll registered"));
     for(const auto& Group:Cat.Groups)
     {
+        if(Group.IsSet())
+            Test(SetPlans.Remove(Group.Plan)==1 && Group.Pieces.Num()==5,Group.Plan+TEXT(" single five-piece group"));
+        else ++BeltCount;
         FColdSteelProfile P;
         const auto Single=TEXT("craft_plan_tailor_")+Group.Pieces[0];
         P.DesignFolioEntries.Add(Single);P.DesignFolioEntries.AddUnique(Group.Plan);
@@ -52,7 +59,9 @@ int32 UArmorSetAuditCommandlet::Main(const FString& Params)
         {
             const FName Recipe(*(TEXT("tailor_")+Part));
             const auto* R=T->FindRecipe(Recipe);
-            Test(R&&Cat.ForRecipe(Recipe)==&Group&&R->Outline.Num()>=3&&
+            Test(!OrderOutputs.Contains(Part),Part+TEXT(" unique output"));
+            OrderOutputs.Add(Part);
+            Test(R&&Cat.ForRecipe(Recipe)==&Group&&R->Output==Part&&R->Outline.Num()>=3&&
                 FMath::IsNearlyEqual(R->Weights.Fabric()+R->Weights.Metal+R->Weights.Leather,1.),Part+TEXT(" recipe, silhouette and weights"));
         }
         P.DesignFolioEntries.Reset();
@@ -62,6 +71,7 @@ int32 UArmorSetAuditCommandlet::Main(const FString& Params)
         TacticalPlans::Migrate(P,Host->ItemDefinitions());
         Test(P.DesignFolioEntries.IsEmpty()&&P.Items[0].Definition==Group.Plan&&P.Items[0].Count==2&&P.Items[0].InstanceId==Old.InstanceId,Group.Plan+TEXT(" scroll only"));
     }
+    Test(SetPlans.IsEmpty() && BeltCount==3,TEXT("all set scrolls and independent belts registered"));
     FColdSteelProfile Trusted,Stale;
     Trusted.DesignFolioEntries={TEXT("craft_plan_tailor_set_workwear"),TEXT("craft_plan_woodwork_staff")};
     Stale.DesignFolioEntries={TEXT("craft_plan_tailor_set_archmage"),TEXT("mod_plan_invalid"),TEXT("recipe_local")};
@@ -107,9 +117,8 @@ int32 UArmorSetAuditCommandlet::Main(const FString& Params)
         const FName Id(*(FString(TEXT("tailor_"))+Key));
         Test(!T->FindRecipe(Id)&&!EquipmentPlans::Knows(Guest,Id),FString(Key)+TEXT(" deferred"));
     }
-    for(const TCHAR* Key:{TEXT("ue_boots"),TEXT("ue_arcane_templar_cuirass"),TEXT("ue_bandit_tunic"),TEXT("ue_blue_mage_hat"),TEXT("ue_tactical_magazine_belt")})
+    for(const FString& Label:OrderOutputs)
     {
-        const FString Label=Key;
         FColdSteelInventoryRequest R;
         R.Action=EColdSteelInventoryAction::Workstation;
         R.Target=Pawn; // ExecuteOrder is below StationReach, which is tested separately by real-world sessions.

@@ -58,7 +58,7 @@ ESection Classify(const FString& Product, const FJsonObject& Item)
     if (Slot == TEXT("backpack")) return ESection::Backpacks;
     // Set membership takes precedence over individual pieces' appearance.
     if (Set == TEXT("workwear")) return ESection::Work;
-    if (Set == TEXT("arcane_templar") || Set == TEXT("knight_plate") || Set == TEXT("steel_chainmail")
+    if (Set == TEXT("priestess_guard") || Set == TEXT("arcane_templar") || Set == TEXT("knight_plate") || Set == TEXT("steel_chainmail")
         || Product == TEXT("ue_melee_combat_belt")) return ESection::Heavy;
     if (Set == TEXT("archmage") || Set == TEXT("observatory_scholar") ||
         Product.StartsWith(TEXT("ue_blue_mage_")) || Product == TEXT("ue_arcane_conduit_belt")) return ESection::Magic;

@@ -1,12 +1,10 @@
 #include "FPSBackpackMotionComponent.h"
-#include "Camera/PlayerCameraManager.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "GameFramework/PlayerController.h"
 #include "Dom/JsonObject.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/CommandLine.h"
@@ -188,9 +186,14 @@ void UFPSBackpackMotionComponent::TickComponent(float Delta,ELevelTick Type,FAct
     if(bRemoteProxy&&!GUsingNullRHI)
     {
         static const bool bWireAudit=FParse::Param(FCommandLine::Get(),TEXT("BackpackWireAudit"));
-        if(!bWireAudit)if(const UWorld* W=GetWorld())if(const APlayerController* PC=W->GetFirstPlayerController())if(const APlayerCameraManager* Cam=PC->PlayerCameraManager)
+        // A listen server can have remote controllers in its controller list.
+        // Use the closest rendered view, and keep full updates before the first view.
+        const UWorld* W=GetWorld();
+        if(!bWireAudit&&W&&!W->ViewLocationsRenderedLastFrame.IsEmpty())
         {
-            const double DistSq=FVector::DistSquared(Cam->GetCameraLocation(),Position);
+            double DistSq=TNumericLimits<double>::Max();
+            for(const FVector& Eye:W->ViewLocationsRenderedLastFrame)
+                DistSq=FMath::Min(DistSq,FVector::DistSquared(Eye,Position));
             if(!Leader->WasRecentlyRendered(.35f)||DistSq>FMath::Square(3800.))bRemoteSleep=true;
             else if(DistSq>FMath::Square(1800.))bLowDetail=true;
         }

@@ -10,6 +10,7 @@
 #include "ColdSteelTooltipBenchmarks.h"
 #include "ColdSteelStaffModificationUI.h"
 #include "ColdSteelStatusModel.h"
+#include "../Combat/PriestessGuardArmor.h"
 #include "ColdSteelEnhancementSystem.h"
 #include "../Weapons/GunsmithSystem.h"
 #include "../Weapons/GunsmithModificationTier.h"
@@ -83,6 +84,9 @@ const FSetBonusDef* SetBonusList(const FString& Set,int32& OutCount)
                                           {TEXT("survivalConsumption"),TEXT("饥饿／口渴下降速度"),25.,true,true}};
     if(Set==TEXT("ranger_field")){OutCount=UE_ARRAY_COUNT(Ranger);return Ranger;}
     if(Set==TEXT("steel_chainmail")){OutCount=UE_ARRAY_COUNT(Steel);return Steel;}
+    static const FSetBonusDef PriestessGuard[]={{TEXT("def"),TEXT("物理防御"),PriestessGuardArmor::DefensePercent,true,false},
+                                               {TEXT("debuffDuration"),TEXT("负面状态持续时间"),PriestessGuardArmor::DebuffReductionPercent,true,true}};
+    if(Set==TEXT("priestess_guard")){OutCount=UE_ARRAY_COUNT(PriestessGuard);return PriestessGuard;}
     if(Set==TEXT("knight_plate")){OutCount=UE_ARRAY_COUNT(KnightPlate);return KnightPlate;}
     if(Set==TEXT("arcane_templar")){OutCount=UE_ARRAY_COUNT(ArcaneTemplar);return ArcaneTemplar;}
     if(Set==TEXT("blue_mage")){OutCount=UE_ARRAY_COUNT(BlueMage);return BlueMage;}
@@ -97,6 +101,7 @@ FString SetDisplayName(const FString& Set)
 {
     if(Set==TEXT("ranger_field"))return TEXT("野行套装");
     if(Set==TEXT("steel_chainmail"))return TEXT("锁子甲套装");
+    if(Set==TEXT("priestess_guard"))return TEXT("密陵守卫重铠套装");
     if(Set==TEXT("knight_plate"))return TEXT("骑士重板甲套装");
     if(Set==TEXT("arcane_templar"))return TEXT("苍穹秘典重铠套装");
     if(Set==TEXT("blue_mage"))return TEXT("法师套装");
@@ -160,6 +165,7 @@ bool BuildSetInfo(const FColdSteelItem& Item,UColdSteelStatusModel* Model,FColdS
             for(const auto& Horse:Roster.Horses)
                 Owned=FMath::Max(Owned,StableHorseGear::Bonuses(Horse).EquippedCount);
     }
+    else if(Model && Set==TEXT("priestess_guard")) Owned=PriestessGuardArmor::Pieces(*Model);
     else if(Model)for(const int32 Slot:{1,3,7,13,15})
     {
         const auto* Worn=Model->Equipped(Slot);

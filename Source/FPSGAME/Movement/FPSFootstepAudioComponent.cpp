@@ -63,10 +63,15 @@ float HeavyArmorPieceWeight(int32 Slot, FName Definition)
     static const FName KnightHelmet(TEXT("ue_knight_plate_helmet"));
     static const FName KnightGauntlets(TEXT("ue_knight_plate_gauntlets"));
     static const FName ArcaneCuirass(TEXT("ue_arcane_templar_cuirass"));
+    static const FName GuardCuirass(TEXT("ue_priestess_guard_cuirass"));
     static const FName ArcaneLegs(TEXT("ue_arcane_templar_legs"));
+    static const FName GuardLegs(TEXT("ue_priestess_guard_legs"));
     static const FName ArcaneBoots(TEXT("ue_arcane_templar_boots"));
+    static const FName GuardBoots(TEXT("ue_priestess_guard_boots"));
     static const FName ArcaneHelmet(TEXT("ue_arcane_templar_helmet"));
+    static const FName GuardHelmet(TEXT("ue_priestess_guard_helmet"));
     static const FName ArcaneGauntlets(TEXT("ue_arcane_templar_gauntlets"));
+    static const FName GuardGauntlets(TEXT("ue_priestess_guard_gauntlets"));
     static const FName ChainmailShirt(TEXT("ue_chainmail_shirt"));
     static const FName ChainmailPants(TEXT("ue_chainmail_pants"));
     static const FName ArmoredBoots(TEXT("ue_armored_boots"));
@@ -76,23 +81,23 @@ float HeavyArmorPieceWeight(int32 Slot, FName Definition)
     switch (Slot)
     {
     case 7: // 铠甲
-        if (Definition == KnightCuirass || Definition == ArcaneCuirass) return 0.42f;
+        if (Definition == KnightCuirass || Definition == ArcaneCuirass || Definition == GuardCuirass) return 0.42f;
         if (Definition == ChainmailShirt) return 0.32f;
         return 0.f;
     case 15: // 裤子
-        if (Definition == KnightLegs || Definition == ArcaneLegs) return 0.28f;
+        if (Definition == KnightLegs || Definition == ArcaneLegs || Definition == GuardLegs) return 0.28f;
         if (Definition == ChainmailPants) return 0.22f;
         return 0.f;
     case 13: // 鞋靴
-        if (Definition == KnightBoots || Definition == ArcaneBoots) return 0.18f;
+        if (Definition == KnightBoots || Definition == ArcaneBoots || Definition == GuardBoots) return 0.18f;
         if (Definition == ArmoredBoots)   return 0.14f;
         return 0.f;
     case 1: // 头部
-        if (Definition == KnightHelmet || Definition == ArcaneHelmet) return 0.08f;
+        if (Definition == KnightHelmet || Definition == ArcaneHelmet || Definition == GuardHelmet) return 0.08f;
         if (Definition == SteelArmet)     return 0.08f;
         return 0.f;
     case 3: // 手套
-        if (Definition == KnightGauntlets || Definition == ArcaneGauntlets) return 0.06f;
+        if (Definition == KnightGauntlets || Definition == ArcaneGauntlets || Definition == GuardGauntlets) return 0.06f;
         if (Definition == SteelGauntlets)  return 0.05f;
         return 0.f;
     default:

@@ -1,8 +1,11 @@
-param([switch]$SkipBuild,[string[]]$Packs=@('ue_simple_sling_bag','ue_portable_backpack','ue_mountain_backpack','ue_expedition_backpack','ue_pathfinder_backpack','ue_farreach_backpack','ue_special_duty_backpack'))
+param([switch]$SkipBuild,[switch]$WardrobeGuardAudit,[string[]]$Packs=@('ue_simple_sling_bag','ue_portable_backpack','ue_mountain_backpack','ue_expedition_backpack','ue_pathfinder_backpack','ue_farreach_backpack','ue_special_duty_backpack'))
 $ErrorActionPreference='Stop'
 $packProject='D:/FPS3D/FPSGAME'
 $packStamp=Get-Date -Format 'yyyyMMdd-HHmmss'
 $packRoot=Join-Path $packProject ('SourceAssets/BackpackFit20261024/NetworkReview/Run_'+$packStamp)
+if($WardrobeGuardAudit){
+    $packRoot=Join-Path $env:FPS_ART_PRODUCTION ("Wardrobe20261226/Carry/Close27/Network/"+$packStamp)
+}
 New-Item -ItemType Directory -Path $packRoot -Force | Out-Null
 if(-not $SkipBuild){
     & (Join-Path $packProject 'Tools/WorkwearSet/build.ps1') -ReceiptRoot ('SourceAssets/BackpackFit20261024/NetworkReview/Build_'+$packStamp)
@@ -18,6 +21,9 @@ function Start-PackPeer([string]$Role,[string]$Map){
       '-ini:Engine:[/Script/PythonScriptPlugin.PythonScriptPluginSettings]:bRemoteExecution=False',
       '-ExecCmds="fps.body.AsyncPreload 1,t.MaxFPS 30,NetEmulation.PktLag 60,NetEmulation.PktLoss 3"')
     if($script:packObserve){$packArgs+='-BackpackWireObserverCheck'}
+    if($WardrobeGuardAudit){
+        $packArgs+=@('-WardrobeGuardAudit','-multihome=127.0.0.1','-NoSteam','-NoLiveCoding','-NoShaderCompile','-NoCrashDialog','-NoPythonPipInstall')
+    }
     if($Role -eq 'rejoin'){$packArgs+='-BackpackWireReconnect'}
     $packPeer=Start-Process -FilePath 'E:/Program Files (x86)/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' -ArgumentList $packArgs -WindowStyle Hidden -PassThru
     $packOwned.Add($packPeer);Write-Output "BACKPACK_PEER $script:packTarget $Role PID=$($packPeer.Id)";return $packPeer
@@ -33,21 +39,42 @@ function Wait-PackMarker([string]$Marker,[Diagnostics.Process]$HostPeer,[int]$Se
 function Close-PackPeers {
     $packMemory=@()
     foreach($packPeer in $packOwned){
-        if(-not $packPeer.HasExited){$packPeer.Refresh();$packMemory+=@{pid=$packPeer.Id;peak_working_set_gib=[Math]::Round($packPeer.PeakWorkingSet64/1GB,3);private_gib=[Math]::Round($packPeer.PrivateMemorySize64/1GB,3)}}
-        if(-not $packPeer.HasExited){[void]$packPeer.WaitForExit(5000)}
+        if($packPeer.HasExited){continue}
+        try{
+            $packPeer.Refresh()
+            $packMemory+=@{pid=$packPeer.Id;peak_working_set_gib=[Math]::Round($packPeer.PeakWorkingSet64/1GB,3);private_gib=[Math]::Round($packPeer.PrivateMemorySize64/1GB,3)}
+        }catch{
+            if($packPeer.HasExited){continue}
+            Write-Warning 'Peer memory counters unavailable during shutdown'
+        }
+        if(-not $packPeer.HasExited){[void]$packPeer.WaitForExit($(if($WardrobeGuardAudit){90000}else{5000}))}
         if(-not $packPeer.HasExited){
             $packLive=Get-CimInstance Win32_Process -Filter "ProcessId=$($packPeer.Id)"
-            if($packLive.Name -eq 'UnrealEditor-Cmd.exe' -and $packLive.CommandLine -like '*-BackpackWireAudit*' -and $packLive.CommandLine -like ('*'+$packStamp+'*')){Stop-Process -Id $packPeer.Id;if(-not $packPeer.WaitForExit(30000)){throw 'Owned peer did not release its process after termination'}}
+            if($packLive.Name -eq 'UnrealEditor-Cmd.exe' -and $packLive.CommandLine -like '*-BackpackWireAudit*' -and $packLive.CommandLine -like ('*'+$packStamp+'*')){
+                try{if(!$packPeer.HasExited){Stop-Process -InputObject $packPeer -ErrorAction Stop}}catch{if(!$packPeer.HasExited){throw}}
+                if(-not $packPeer.WaitForExit(90000)){throw 'Owned peer did not release its process after termination'}
+            }
         }
     }
     if($packMemory.Count){$packMemory | ConvertTo-Json | Set-Content -LiteralPath "$script:packCaseOut/peer-memory.json" -Encoding utf8}
     $packOwned.Clear()
 }
 try {
-    try{$packHeld=$packGate.WaitOne()}catch [Threading.AbandonedMutexException]{$packHeld=$true}
+    $admissionDeadline=[DateTime]::UtcNow.AddMinutes(40)
+    do {
+        try{$packHeld=$packGate.WaitOne()}catch [Threading.AbandonedMutexException]{$packHeld=$true}
+        if(!$WardrobeGuardAudit){break}
+        # Another batch may have used most of the free memory while we waited.
+        # Retry outside the shared UE gate. Do not lower the existing peer limits.
+        $admissionMemory=Get-CimInstance Win32_OperatingSystem
+        if($admissionMemory.FreePhysicalMemory/1MB -ge 12 -and $admissionMemory.FreeVirtualMemory/1MB -ge 28){break}
+        $packGate.ReleaseMutex();$packHeld=$false
+        if([DateTime]::UtcNow -ge $admissionDeadline){throw 'Insufficient memory for Wardrobe peers'}
+        Start-Sleep -Seconds 25
+    } while(!$packHeld)
     while($true){
         $packBusy=@(Get-CimInstance Win32_Process | Where-Object {
-            ($_.Name -in @('UnrealEditor.exe','UnrealEditor-Cmd.exe') -and $_.CommandLine -match 'D:[\/]FPS3D[\/]FPSGAME[\/]FPSGAME\.uproject') -or
+            ($_.Name -in @('UnrealEditor.exe','UnrealEditor-Cmd.exe') -and $_.CommandLine -match 'D:[\\/]FPS3D[\\/]FPSGAME[\\/]FPSGAME\.uproject') -or
             $_.Name -in @('cl.exe','link.exe','UnrealBuildTool.exe') -or ($_.Name -eq 'dotnet.exe' -and $_.CommandLine -match 'UnrealBuildTool')})
         if(@($packBusy | Where-Object {$_.Name -eq 'UnrealEditor.exe'}).Count){throw 'Preserve the open editor; no peers started'}
         if(-not $packBusy.Count){break}
@@ -77,8 +104,8 @@ try {
                 Wait-PackMarker 'BACKPACK_WIRE_OBSERVER_READY' $packHost
                 $packStarted=Start-PackPeer 'observer' ('127.0.0.1:'+$packPort+'?BackpackObserver=1');$packStarted | Where-Object {$_ -is [string]} | Write-Output
             }
-            Wait-PackMarker 'BACKPACK_WIRE_REJOIN_READY' $packHost
-            if(-not $packClient.WaitForExit(30000)){throw 'Initial client did not exit'}
+            Wait-PackMarker 'BACKPACK_WIRE_REJOIN_READY' $packHost $(if($WardrobeGuardAudit){1500}else{720})
+            if(-not $packClient.WaitForExit($(if($WardrobeGuardAudit){120000}else{30000}))){throw 'Initial client did not exit'}
             $packStarted=Start-PackPeer 'rejoin' ('127.0.0.1:'+$packPort);$packStarted | Where-Object {$_ -is [string]} | Write-Output
             Wait-PackMarker 'BACKPACK_WIRE_RESULT' $packHost
             Close-PackPeers

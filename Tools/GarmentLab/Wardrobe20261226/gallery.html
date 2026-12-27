@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>装备工坊 · 穿戴复查</title>
+<style>
+:root{color-scheme:dark;--ink:#f1ebdb;--gold:#eac78a;--mut:#adbcc3;--rule:#39454a;--paper:#192126;--bg:#10171a}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;margin:0}
+header,main{max-width:1610px;margin:auto;padding:18px 3vw}
+header,.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--rule)}h1,h2,h3{margin:0;font-weight:600}h1{font-size:22px;letter-spacing:2px}h2{font:600 28px/1.5 "SimSun",serif;letter-spacing:1px}
+button,select,a{font:inherit;color:var(--mut);border:1px solid var(--rule);background:transparent;padding:6px 11px;cursor:pointer;border-radius:3px;text-decoration:none}
+button:hover,a:hover,select:hover{border-color:var(--gold);color:var(--ink)}
+button[aria-pressed=true]{background:var(--gold);color:#1e262b;border-color:var(--gold)}
+p{margin:8px 0}a{display:inline-block}small,.muted{font-size:13px;color:var(--mut)}
+nav{display:flex;gap:5px;flex-direction:column}nav button{text-align:left;border:0;padding:8px}
+nav small{display:inline-block;width:26px;color:#a3885c;font-variant-numeric:tabular-nums}
+nav button[aria-pressed=true] small{color:#413625}
+aside{width:204px;flex:none}aside>div{position:sticky;top:16px}
+main{display:flex;gap:28px}article{min-width:0;flex:1}
+.controls{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.plate{position:relative;background:#14191d;overflow:hidden;touch-action:pan-y;max-height:75vh;border:1px solid var(--rule)}
+.plate img{display:block;width:100%;max-height:74vh;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.plate .compare{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x))}
+.line{position:absolute;top:0;bottom:0;width:1px;left:var(--x);background:#f3d69a;pointer-events:none}
+.line:after{content:'‹ ›';position:absolute;top:50%;left:0;background:#eaca90;color:#131c20;border-radius:24px;transform:translate(-50%,-50%);min-width:36px;text-align:center;font-size:20px;padding:3px}
+.flex{display:flex;align-items:center;gap:12px}
+input[type=range]{accent-color:var(--gold);flex:1;min-width:70px;cursor:ew-resize}
+.eyebrow{color:var(--gold);font-size:12px;letter-spacing:2px;margin:0 0 8px}
+section{margin-top:23px;border-top:1px solid var(--rule);padding-top:15px}h3{font-size:17px;color:var(--gold)}
+table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse}th,td{text-align:left;white-space:nowrap;padding:9px 12px;border-bottom:1px solid var(--rule)}
+td:first-child{padding-left:0}th{font-weight:500;color:var(--mut);padding-left:12px}th:first-child{padding-left:0}.scroll{overflow:auto;margin-top:8px}
+details{margin-top:16px}summary{cursor:pointer;color:var(--gold)}.notice{padding:14px;background:#222d32;color:var(--mut)}
+@media(max-width:840px){main{display:block}aside{width:auto}aside>div{position:static}nav{flex-direction:row;overflow:auto;padding-bottom:8px}nav button{flex:none}nav small{display:none}h2{font-size:24px}.controls button{font-size:14px;padding:5px 8px}article{margin-top:16px}}
+</style></head>
+<body>
+<header><h1>装备工坊 <span style="color:var(--gold)"> / </span> 穿戴复查</h1>
+<div class="controls"><a href="Folio/Cutting.png">守卫裁剪图</a><a href="Folio/Guard.jpg">图册六页</a><a href="Orders/tailor.txt">工单记录</a><a href="__VERSION__/arms.csv">手臂明细</a></div></header>
+<main><aside><div><p class="eyebrow">装备套装</p><nav id="sets"></nav></div></aside>
+<article>
+<div class="bar"><h2 id="title"></h2><small id="status"></small></div>
+<div class="bar"><div class="controls" id="modes"></div><div class="controls" id="tools"></div></div>
+<div class="controls" id="shots"></div>
+<div class="plate" id="plate" style="--x:50%"><img id="old" alt="修前"><div class="compare"><img id="updated" alt="修后"></div><div class="line"></div></div>
+<div class="flex" style="margin-top:10px"><a id="oldFull" target="_blank">修前原图</a><input id="range" aria-label="对比滑块" type="range" min="0" max="100" value="50"><a id="updatedFull" target="_blank">修后原图</a></div>
+<p class="muted" id="caption"></p>
+<section><h3>实际穿戴网格</h3><p class="muted">按近、中、远三档列出渲染三角面数。本人低头网格单列。头饰按骨骼挂接或随身体同步。</p><div class="scroll"><table id="rows"></table></div></section>
+<section id="arm"><h3>第一人称</h3><p id="armText"></p>
+<details><summary>展开全部骨架</summary><div class="scroll"><table id="rigs"></table></div></details></section>
+<section class="muted"><p>使用 UE 5.8 后台离屏渲染。每对图采用相同姿势、机位和灯光。远景选项在同一机位强制衣物使用第三级网格。动作和毛发以离屏定格为准，不包含实时布料、发型压帽、联机或帧耗结论。</p>
+<div class="controls"><a href="__VERSION__/fittings.json">穿搭组合</a><a href="__VERSION__/metrics.json">各级网格数据</a><a href="__VERSION__/Studio/cameras.json">机位参数</a><a href="__VERSION__/changes.json">变更与保留项</a></div>
+</section></article></main>
+<script>
+const info=__DATA__,ver="__VERSION__",el=id=>document.getElementById(id)
+let pick=0,mode='Jason',shot=0,view='滑动对比',body='Jason'
+const kinds={Jason:"男角色",Kaitlin:"女角色",FP:"第一人称",Horse:"战马"}
+function buttons(id,options,value,click){
+ const node=el(id);node.replaceChildren()
+ options.forEach(([v,txt])=>{let b=document.createElement('button');b.innerHTML=txt;b.setAttribute('aria-pressed',v===value);b.onclick=()=>click(v);node.append(b)})
+}
+function render(){
+ const g=info[pick],horse=g.horse
+ buttons("sets",info.map((s,i)=>[i,'<small>'+String(i+1).padStart(2,'0')+'</small>'+s.title]),pick,v=>{pick=v;if(info[v].horse){mode='Horse';shot=0}else if(mode==='Horse'){mode=body;shot=0}render()})
+ buttons("modes",(horse?['Horse']:['Jason','Kaitlin','FP']).map(k=>[k,kinds[k]]),mode,v=>{if((v==='FP')!==(mode==='FP'))shot=0;mode=v;if(['Jason','Kaitlin'].includes(mode))body=mode;render()})
+ const list=g.views[mode]
+ shot=Math.min(shot,list.length-1)
+ buttons("shots",list.map(([id,label],i)=>[i,label]),shot,v=>{shot=v;render()})
+ buttons("tools",['只看修前','滑动对比','只看修后'].map(a=>[a,a]),view,v=>{view=v;el('range').value=v==='只看修前'?100:v==='只看修后'?0:50;render()})
+ const [file,label]=list[shot]
+ el("title").textContent=g.title
+ el("status").textContent=list.length+' 个机位   /   '+kinds[mode]
+ el('old').src=el("oldFull").href="Before/Studio/"+file+".png"
+ el('updated').src=el("updatedFull").href=ver+"/Studio/"+file+".png"
+ el('caption').textContent=kinds[mode]+' · '+label+'　|　左侧为修前，右侧为修后。拖动滑块或点击画面调整分界。'
+ split()
+ const header='<tr><th>部件</th><th>修前</th><th>修后</th><th>修订内容</th></tr>'
+ el("rows").innerHTML=header+g.stats[horse?'Horse':mode].map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
+ el("arm").hidden=horse
+ if(!horse){
+  const caption=g.short?'短袖露肘使用原生裸臂。屈肘时部分射线偏离皮肤，肘部 10 厘米范围另做开边检查。':'覆盖区按腕口、前臂和上臂三个区域分别测量。'
+  el('armText').textContent='24 组骨架，共 '+g.samples+' 个单侧样本。'+caption+' 表中为各区射线漏点数。'
+  el('rigs').innerHTML='<tr><th>骨架</th><th>单侧样本</th><th>修前</th><th>修后 · 男</th><th>修后 · 女</th></tr>'+g.rigs.map(q=>'<tr>'+q.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
+ }
+}
+function split(){const x=el('range').value;el('plate').style.setProperty('--x',x+'%');el('plate').querySelector('.line').hidden=x==0||x==100}
+function slide(e){const r=el('plate').getBoundingClientRect();el('range').value=(e.clientX-r.left)*100/r.width;split()}
+el('plate').onpointerdown=e=>{el('plate').setPointerCapture(e.pointerId);slide(e)}
+el('plate').onpointermove=e=>{if(el('plate').hasPointerCapture(e.pointerId))slide(e)}
+el('range').oninput=split
+document.onkeydown=e=>{if(e.target.type==='range')return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){shot=(shot+(e.key==='ArrowRight'?1:-1)+info[pick].views[mode].length)%info[pick].views[mode].length;render()}}
+render()
+</script></body></html>

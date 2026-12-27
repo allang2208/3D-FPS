@@ -47,8 +47,20 @@ int32 RunBackpackContactDiagnostic(const FString& Params)
     auto* World=UWorld::CreateWorld(EWorldType::Game,false,TEXT("BackpackContactDiagnostic"),nullptr,true,ERHIFeatureLevel::Num,&Init);
     if(!World)return 2;
     TArray<TSharedPtr<FJsonValue>> Rows;bool Passed=true;int32 FallbackCases=0;
+    Passed&=FPSBodyOutfitResources::PreloadRig(Config,NAME_None)==Config;
+    Passed&=FPSBodyOutfitResources::PreloadRig(Config,TEXT("__unknown_head__"))==Config;
+    // A static-only legacy recipe still needs its visible component.
+    auto Legacy=MakeShared<FJsonObject>();
+    const FString StaticPath=TEXT("/Engine/BasicShapes/Cube.Cube");
+    Legacy->SetStringField(TEXT("world_static_mesh"),StaticPath);
+    Legacy->SetStringField(TEXT("inventory_static_mesh"),TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    TSet<FSoftObjectPath> LegacyPaths;
+    FPSBodyOutfitResources::GatherOutfit(MakeShared<FJsonValueObject>(Legacy),NAME_None,LegacyPaths);
+    Passed&=LegacyPaths.Num()==1&&LegacyPaths.Contains(FSoftObjectPath(StaticPath));
     for(const auto& Rig:Rigs)
     {
+        for(const auto& Head:Rig.Value->GetObjectField(TEXT("heads"))->Values)
+            Passed&=FPSBodyOutfitResources::PreloadRig(Config,FName(*Head.Key))==Rig.Value;
         auto* BodyAsset=LoadObject<USkeletalMesh>(nullptr,*Rig.Value->GetStringField(TEXT("body_mesh")));
         if(!BodyAsset){World->DestroyWorld(false);return 2;}
         const auto Outfits=Rig.Value->GetObjectField(TEXT("outfits"));
@@ -97,6 +109,12 @@ int32 RunBackpackContactDiagnostic(const FString& Params)
                 }
                 TSet<FSoftObjectPath> Needed;FPSBodyOutfitResources::GatherOutfit(Pair.Value,FName(*Shirt),Needed);
                 Passed&=Needed.Contains(FSoftObjectPath(Path));if(!RigidPath.IsEmpty())Passed&=Needed.Contains(FSoftObjectPath(RigidPath));
+                for(const TCHAR* Key:{TEXT("inventory_static_mesh"),TEXT("world_static_mesh")})
+                {
+                    FString Display;
+                    if(Outfit->TryGetStringField(Key,Display)&&!Display.IsEmpty()&&Display!=Path&&Display!=RigidPath)
+                        Passed&=!Needed.Contains(FSoftObjectPath(Display));
+                }
                 Row->SetNumberField(TEXT("selected_resource_count"),Needed.Num());
                 if(FParse::Param(*Params,TEXT("GravityCheck")))
                 {

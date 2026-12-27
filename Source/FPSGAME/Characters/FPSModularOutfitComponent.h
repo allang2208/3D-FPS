@@ -28,6 +28,8 @@ struct FFPSOutfitPresentation
     TArray<int32> HiddenMaterials;
     FString Key;
     bool bWorld = false;
+    int32 BeltPartIndex=INDEX_NONE;
+    int32 BeltDistanceLOD=0;
     TSharedPtr<FFPSOutfitSecondaryMotion> SecondaryMotion;
     TSharedPtr<FFPSQuiverMotion> QuiverMotion;
     TArray<FFPSRobeStairSections> StairSections;

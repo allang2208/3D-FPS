@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>背带拓扑对照</title><style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{background:#11181d;color:#e8e8dd;font:15px/1.55 "Microsoft YaHei",system-ui,sans-serif;margin:0 auto;max-width:1900px;padding:26px 3vw}
+header,nav,aside{display:flex;flex-wrap:wrap;align-items:center;gap:12px}header,aside{justify-content:space-between}small,span{color:#b4c4d0}h1{font-weight:500;margin:2px 0;font-size:clamp(23px,2vw,36px)}
+nav{border-top:1px solid #374049;margin:18px 0;padding-top:20px}
+a{color:#85dbca;text-decoration:none}select,button{font:inherit;color:inherit;max-width:100%;border:1px solid #47515c;padding:8px 11px;border-radius:6px;background:#222d36}select{cursor:pointer}button{cursor:pointer}
+label{display:flex;gap:9px;align-items:center}input{accent-color:#99d8ca}main{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px auto}
+figure{position:relative;margin:0;border-radius:8px;overflow:hidden;background:#192128;min-width:0}canvas{width:100%;display:block;aspect-ratio:1.1;cursor:grab;touch-action:none}
+figcaption{position:absolute;top:12px;left:14px;font-size:16px;background:#11191fd9;padding:5px 9px;color:#f7ca84;pointer-events:none;border-radius:4px}figure+figure figcaption{color:#8cebd5}
+#percent{color:#86e1cd}p{border-left:2px solid #cba977;padding-left:12px}
+@media(max-width:750px){body{padding:13px}main{grid-template-columns:1fr}select{width:100%}figcaption{font-size:13px}}
+</style><header><div><small>FPSGAME　 /　装备工坊　 /　14 份背带</small><h1>原始网格与手工减面</h1></div><a href="./index.html">返回穿戴对照 ↗</a></header>
+<nav><select id="piece" aria-label="选择背带"></select><select id="level" aria-label="层级"><option value="0">近景 · LOD0</option><option value="1">中景 · LOD1</option><option value="2" selected>远景 · LOD2</option></select>
+<label>缩放<input type="range" id="zoom" min="75" max="235" value="111"></label><label><input id="edges" type="checkbox" checked>显示布线</label><button id="reset">复位</button></nav>
+<aside><small>拖动任一网格旋转，两边使用同一视角。金色为扣件，蓝灰色为织带。</small><b id="percent"></b></aside>
+<main><figure><canvas id="old"></canvas><figcaption id="a"></figcaption></figure><figure><canvas id="fresh"></canvas><figcaption id="b"></figcaption></figure></main>
+<p id="text"></p><small>从 UE 正式模型读取的参考姿势顶点和三角面，独立查看背带截面与连线。已保留 UV 接缝的重合顶点。穿戴图册展示真实材质和受力后的外观。</small>
+<script>
+const db=__MESHES__,$=id=>document.getElementById(id);
+let rot=-.36,elev=.24,focus=0,drag=null;
+const decode=(s,t)=>new t(Uint8Array.from(atob(s),x=>x.charCodeAt(0)).buffer);
+function mesh(a){if(!a.xyz){a.xyz=decode(a.p,Float32Array);a.faces=decode(a.t,Uint16Array);a.slots=decode(a.s,Uint8Array)}return a}
+for(const d of db){$('piece').append(new Option(d.name,d.id))}
+function draw(canvas,r,a){
+ const ctx=canvas.getContext('2d'),w=canvas.width=Math.max(400,Math.round(canvas.clientWidth*Math.min(2,devicePixelRatio))),h=canvas.height=Math.round(w/1.1);
+ const cr=Math.cos(rot),sr=Math.sin(rot),ce=Math.cos(elev),se=Math.sin(elev),scale=Number($('zoom').value)*.00435*h/r.radius;
+ const v=a.xyz,t=a.faces,xy=new Float32Array(v.length),rows=[];
+ for(let i=0;i<v.length;i+=3){
+   const x=v[i]-r.center[0],y=v[i+1]-r.center[1],z=v[i+2]-r.center[2],p=x*sr+y*cr;
+   xy[i]=w*.5+scale*(x*cr-y*sr);xy[i+1]=h*.52-scale*(z*ce-p*se);xy[i+2]=z*se+p*ce
+ }
+ for(let i=0;i<t.length;i+=3){let u=3*t[i],b=3*t[i+1],c=3*t[i+2];if((xy[b]-xy[u])*(xy[c+1]-xy[u+1])-(xy[c]-xy[u])*(xy[b+1]-xy[u+1])<0)continue;
+   const f=(xy[u+2]+xy[b+2]+xy[c+2])/3;rows.push([f,u,b,c,a.slots[i/3]])}
+ rows.sort((a,b)=>a[0]-b[0]);ctx.lineWidth=w*.00077;ctx.lineJoin="round";
+ for(const [d,i,j,k,m] of rows){
+   let light=Math.max(16,Math.min(56,Math.round(33+24*d/r.radius)));
+   ctx.fillStyle=m===1?'hsl(37,54%,'+(light+6)+'%)':'hsl(199,24%,'+light+'%)';
+   ctx.strokeStyle=$('edges').checked?(m===1?'#f4cd88':'#b7dcdf'):ctx.fillStyle;
+   ctx.beginPath();ctx.moveTo(xy[i],xy[i+1]);ctx.lineTo(xy[j],xy[j+1]);ctx.lineTo(xy[k],xy[k+1]);ctx.closePath();ctx.fill();ctx.stroke()
+ }
+}
+function refresh(){
+ const r=db.find(x=>x.id===$('piece').value),j=Number($('level').value),orig=mesh(r.layers[0]),next=mesh(r.layers[1+j]);draw($('old'),r,orig);draw($('fresh'),r,next);
+ $('a').textContent='修前　'+(orig.faces.length/3).toLocaleString()+' 面';$('b').textContent='LOD'+j+'　'+(next.faces.length/3).toLocaleString()+' 面';
+ $('percent').textContent='减少 '+(100*(1-next.faces.length/orig.faces.length)).toFixed(1)+'%';$('text').textContent=r.note
+}
+function redraw(){if(!focus)focus=requestAnimationFrame(()=>{focus=0;refresh()})}
+for(const c of [$('old'),$('fresh')]){
+ c.onpointerdown=e=>{drag=[e.clientX,e.clientY,rot,elev];c.setPointerCapture(e.pointerId)};
+ c.onpointermove=e=>{if(!drag)return;rot=drag[2]+(e.clientX-drag[0])*.008;elev=Math.max(-1.44,Math.min(1.44,drag[3]+(e.clientY-drag[1])*.008));redraw()};
+ c.onpointerup=c.onlostpointercapture=c.onpointercancel=()=>{drag=null}
+}
+$('reset').onclick=()=>{rot=-.36;elev=.24;$('zoom').value=111;redraw()};
+for(const id of ['piece','level','edges','zoom'])$(id).oninput=redraw;
+window.onresize=redraw;refresh();
+</script></html>

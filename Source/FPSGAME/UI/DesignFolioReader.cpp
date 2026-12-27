@@ -9,6 +9,7 @@
 #include "DesignFolioCollection.h"
 #include "../FPSGAMEPlayerController.h"
 #include "ColdSteelHUDWidget.h"
+#include "Engine/GameInstance.h"
 #include "Engine/Texture2D.h"
 #include "GameFramework/PlayerController.h"
 #include "Framework/Application/SlateApplication.h"
@@ -22,7 +23,9 @@ namespace DesignFolio
 {
     // All hit targets and page content use the same virtual page coordinates as the printed spreads.
     constexpr float Width=2.f*CookingManualLayout::PageWidth, Height=CookingManualLayout::PageHeight;
-    enum ESurface { IndexArt, SteelArt, CrystalArt, SupplementArt, Marks, Equipment, TwoHandedIcons, OneHandedIcons, CrystalIndex, ExpandedAtlas };
+    constexpr int32 GuardPlate = 123; // The legacy grid ends at 119. Weapon sheets own 120..122.
+    constexpr int32 DesertEaglePlate = 124;
+    enum ESurface { IndexArt, SteelArt, CrystalArt, SupplementArt, Marks, Equipment, TwoHandedIcons, OneHandedIcons, GuardIcon, DesertEagleIcon, CrystalIndex, ExpandedAtlas };
     static const FSoftObjectPath Plates[]={
         FSoftObjectPath(TEXT("/Game/Items/EquipmentBlueprint/Pages/Learning/T_Workshop_Start.T_Workshop_Start")),
         FSoftObjectPath(TEXT("/Game/Items/EquipmentBlueprint/Pages/Silhouettes/T_Workshop_Steel.T_Workshop_Steel")),
@@ -32,6 +35,8 @@ namespace DesignFolio
         FSoftObjectPath(TEXT("/Game/Items/EquipmentBlueprint/Pages/Learning/T_Workshop_Equipment.T_Workshop_Equipment")),
         FSoftObjectPath(TEXT("/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_TwoHandedIcons.T_Workshop_TwoHandedIcons")),
         FSoftObjectPath(TEXT("/Game/Items/EquipmentBlueprint/Pages/OneHanded/T_Workshop_OneHandedIcons.T_Workshop_OneHandedIcons")),
+        FSoftObjectPath(TEXT("/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Icons/T_PG_Cuirass.T_PG_Cuirass")),
+        FSoftObjectPath(TEXT("/Game/Items/EquipmentBlueprint/Pages/Pistols/T_Workshop_DE50Icon.T_Workshop_DE50Icon")),
         FSoftObjectPath(TEXT("/Game/Items/EquipmentBlueprint/Pages/Learning/T_Workshop_CrystalKnown.T_Workshop_CrystalKnown")),
         FSoftObjectPath(TEXT("/Game/Items/EquipmentBlueprint/Pages/Snipers/T_Workshop_Equipment120.T_Workshop_Equipment120"))
     };
@@ -59,8 +64,8 @@ namespace DesignFolio
         { ESection::Sniper, TEXT("Snipers"),
             { TEXT("ue_svd"), TEXT("ue_svch"), TEXT("ue_m24") } },
         { ESection::Pistol, TEXT("Pistols"),
-            { TEXT("ue_m1911"), TEXT("ue_g18"), TEXT("ue_pit_viper2011"), TEXT("ue_desert_eagle"),
-              TEXT("ue_dan_wesson715"), TEXT("ue_rsh12") } },
+            { TEXT("ue_m1911"), TEXT("ue_g18"), TEXT("ue_pit_viper2011"),
+              TEXT("ue_dan_wesson715"), TEXT("ue_rsh12"), TEXT("ue_desert_eagle") } },
         { ESection::Shotgun, TEXT("Shotguns"),
             { TEXT("ue_super90"), TEXT("ue_m870"), TEXT("ue_saiga12k") } },
         { ESection::MachineGun, TEXT("MachineGuns"),
@@ -214,9 +219,11 @@ void UDesignFolioReader::LoadBook(UColdSteelStatusModel& Status)
         {
             FString Recipe;
             double Plate=0;
+            const bool bGuard = Outfit->Art==TEXT("set_priestess_guard");
             if(!Obj->TryGetStringField(TEXT("craft_recipe"),Recipe)||EquipmentPlans::Key(FName(*Recipe))!=Key||
                !EquipmentPlans::Knows(&Status,FName(*Recipe))||!Obj->TryGetNumberField(TEXT("craft_plate"),Plate)||
-               Plate<0||Plate>=120||!Obj->TryGetStringField(TEXT("craft_station"),Entry.Station))continue;
+               (bGuard ? Plate!=DesignFolio::GuardPlate : Plate<0||Plate>=120)||
+               !Obj->TryGetStringField(TEXT("craft_station"),Entry.Station))continue;
             const FString* Product=Catalog.Find(Outfit->Pieces[0]);
             if(!Product)continue;
             Entry.bTemporary=bPreview&&!TacticalPlans::Learned(Status.ProfileView(),*Outfit);
@@ -253,7 +260,7 @@ void UDesignFolioReader::LoadBook(UColdSteelStatusModel& Status)
                 }
             }
             Seen.Add(Key);
-            bWithEquipment=true;
+            bWithEquipment|=!bGuard;
             continue;
         }
         if(EquipmentPlans::IsPlan(Key))
@@ -271,13 +278,15 @@ void UDesignFolioReader::LoadBook(UColdSteelStatusModel& Status)
             double Plate=0;
             const bool DedicatedIcons=Edition&&(Edition->Section==DesignFolio::ESection::TwoHanded ||
                                                  Edition->Section==DesignFolio::ESection::OneHanded);
-            if(!Obj->TryGetNumberField(TEXT("craft_plate"),Plate)||Plate<0||(!DedicatedIcons&&Plate>=120))continue;
+            const bool bDesertEagle=Edition&&Output==TEXT("ue_desert_eagle");
+            if(!Obj->TryGetNumberField(TEXT("craft_plate"),Plate)||Plate<0||
+                (bDesertEagle ? Plate!=DesignFolio::DesertEaglePlate : !DedicatedIcons&&Plate>=120))continue;
             const FString* Product=Catalog.Find(Output);
             if(!Product||!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(*Product),Obj)||!Obj)continue;
             Subject = DesignFolio::Classify(Output,*Obj);
             if(DedicatedIcons&&Subject!=Edition->Section)continue;
             Entry.Plate=DedicatedIcons?INDEX_NONE:int32(Plate);
-            bWithEquipment|=!DedicatedIcons;
+            bWithEquipment|=!DedicatedIcons&&!bDesertEagle;
             if (Edition && Subject==Edition->Section)
             {
                 // The illustrated spread already carries the formula and the bill of materials.
@@ -374,7 +383,7 @@ void UDesignFolioReader::LoadBook(UColdSteelStatusModel& Status)
     auto Book = MakeShared<FPrintedManual>();
     Book->Title = TEXT("设计图册");
     Book->OpenBinding = FSoftObjectPath(TEXT("/Game/Items/EquipmentBlueprint/Reader/SM_EquipmentDraft_Open.SM_EquipmentDraft_Open"));
-    Surfaces.SetNum(OneHandedIcons + 1);
+    Surfaces.SetNum(DesertEagleIcon + 1);
     for(const auto Category:{ESection::Tactical,ESection::Magic,ESection::Heavy,ESection::Marksman,ESection::Work})
     {
         Directory.Sections[int32(Category)].Documents.StableSort([this](int32 A,int32 B)
@@ -430,6 +439,10 @@ void UDesignFolioReader::LoadBook(UColdSteelStatusModel& Status)
         AddPlate(OneHandedIcons,OneHandedIcons);
     AddPlate(SupplementArt, SupplementArt);
     if (!Directory.Sections[Appendix].Documents.IsEmpty()) AddPlate(Marks, Marks);
+    if (Records.ContainsByPredicate([](const FRecord& Doc){ return Doc.Plate==GuardPlate; }))
+        AddPlate(GuardIcon, GuardIcon);
+    if (Records.ContainsByPredicate([](const FRecord& Doc){ return Doc.Plate==DesertEaglePlate; }))
+        AddPlate(DesertEagleIcon, DesertEagleIcon);
     if (bWithEquipment)
     {
         const bool bLastCell = Records.ContainsByPredicate([](const FRecord& Doc){ return Doc.Plate==119; });
@@ -497,6 +510,16 @@ int32 UDesignFolioReader::PaintSpread(int32 Spread, const FGeometry& G,
             const float SourceY = FirstRow + 8 + Document.SampleRow * RowHeight;
             Image(IndexArt, X, Y-22, D, 156, FVector2f(Right/Width,SourceY/Height),
                 FVector2f((Right+112)/Width,(SourceY+156)/Height),1);
+            return;
+        }
+        if(Document.Plate==DesertEaglePlate)
+        {
+            Image(DesertEagleIcon,X,Y+D/6,D,D*2.f/3.f,FVector2f(0,0),FVector2f(1,1),1);
+            return;
+        }
+        if(Document.Plate==GuardPlate)
+        {
+            Image(GuardIcon,X,Y,D,D,FVector2f(0,0),FVector2f(1,1),1);
             return;
         }
         if(Document.Plate!=INDEX_NONE)

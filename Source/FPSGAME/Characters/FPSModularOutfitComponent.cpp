@@ -214,7 +214,13 @@ void UFPSModularOutfitComponent::FollowVisibility(FFPSOutfitPresentation& P)
         if(Part->CastShadow!=bCast)Part->SetCastShadow(bCast);
         if(Part->bCastHiddenShadow!=bCastHidden)Part->SetCastHiddenShadow(bCastHidden);
         if(Part->FirstPersonPrimitiveType!=Source->FirstPersonPrimitiveType)Part->SetFirstPersonPrimitiveType(Source->FirstPersonPrimitiveType);
-        if(Part->bVisibleInRayTracing!=bSourceRT)Part->SetVisibleInRayTracing(bSourceRT);
+        // Mirror BodyMesh's HWRT visibility (off in 1P when 3P body is hidden) so high-poly 3P outfit parts
+        // never rebuild dynamic HWRT BLAS every frame while invisible in 1P; stays off on 1P viewmodels/lower-body.
+        // The belt alone can exceed 290k triangles. Keep its normal shadow but skip the animated BLAS.
+        const bool IsBelt=P.Parts.IsValidIndex(P.BeltPartIndex)&&P.Parts[P.BeltPartIndex]==Part;
+        const bool PartRT=bSourceRT&&!IsBelt;
+        if(Part->bVisibleInRayTracing!=PartRT)Part->SetVisibleInRayTracing(PartRT);
+        // Follow BodyMesh's 1P hidden-shadow LOD2 override so invisible 1P shadow casters drop from LOD0 to LOD2.
         if(P.bWorld&&!(Part->ComponentHasTag(TEXT("OutfitRobeDrape"))&&!Part->IsClothingSimulationSuspended()))
         {
             const int32 DesiredLOD=SourceForcedLOD>0?FMath::Min(SourceForcedLOD,FMath::Max(1,Part->GetNumLODs())):0;
@@ -244,7 +250,26 @@ void UFPSModularOutfitComponent::TickComponent(float Delta,ELevelTick Type,FActo
 {
     Super::TickComponent(Delta,Type,Tick);
     DiscoverCountdown-=Delta;
-    if(bDirty||DiscoverCountdown<=0.f){bDirty=false;DiscoverCountdown=.1f;DiscoverSources();}
+    if(bDirty||DiscoverCountdown<=0.f)
+    {
+        bDirty=false;DiscoverCountdown=.1f;DiscoverSources();
+        // The parent bound is character-sized. Limit only the small waist accessory on distant bodies.
+        const auto* World=GetWorld();
+        if(World&&!World->ViewLocationsRenderedLastFrame.IsEmpty())
+        for(auto& P:Presentations)
+        {
+            if(!P.bWorld||!P.Parts.IsValidIndex(P.BeltPartIndex))continue;
+            auto* BeltPart=P.Parts[P.BeltPartIndex].Get();
+            if(!IsValid(BeltPart))continue;
+            double D2=TNumericLimits<double>::Max();
+            for(const auto& Eye:World->ViewLocationsRenderedLastFrame)
+                D2=FMath::Min(D2,FVector::DistSquared(Eye,BeltPart->GetComponentLocation()));
+            const double Far=P.BeltDistanceLOD==2?1250.:1450.;
+            const double Mid=P.BeltDistanceLOD>0?520.:620.;
+            const int32 Floor=FMath::Min(FMath::Max(0,BeltPart->GetNumLODs()-1),D2>Far*Far?2:D2>Mid*Mid?1:0);
+            if(Floor!=P.BeltDistanceLOD){BeltPart->OverrideMinLOD(Floor);P.BeltDistanceLOD=Floor;}
+        }
+    }
     UpdateRobeStairVisibility();
     // Visibility changes (scope, casting, dual hand and third-person camera) are
     // followed every frame, without rebuilding meshes or parsing inventory JSON.
@@ -710,7 +735,7 @@ void UFPSModularOutfitComponent::UpdatePresentation(USkeletalMeshComponent* Sour
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetGenerateOverlapEvents(false);
         Part->SetReceivesDecals(false);
         Part->bAffectDynamicIndirectLighting=false;Part->bAffectDistanceFieldLighting=false;
-        Part->SetVisibleInRayTracing(bWorld&&!bLowerBody&&Source->bVisibleInRayTracing);
+        Part->SetVisibleInRayTracing(I!=BeltIndex&&bWorld&&!bLowerBody&&Source->bVisibleInRayTracing);
         Part->SetOnlyOwnerSee(Source->bOnlyOwnerSee);Part->SetOwnerNoSee(Source->bOwnerNoSee);
         Part->SetCastShadow(Source->CastShadow);Part->bCastHiddenShadow=Source->bCastHiddenShadow;
         Part->SetFirstPersonPrimitiveType(Source->FirstPersonPrimitiveType);
@@ -792,6 +817,8 @@ void UFPSModularOutfitComponent::UpdatePresentation(USkeletalMeshComponent* Sour
     else Existing=&Presentations.AddDefaulted_GetRef();
     Existing->Source=Source;Existing->SourceAsset=Source->GetSkeletalMeshAsset();Existing->Key=Key;Existing->bWorld=bWorld;
     Existing->Parts=MoveTemp(NewParts);Existing->HiddenMaterials=Numbers(Profile,TEXT("hide_source_materials"));
+    Existing->BeltPartIndex=BeltIndex;
+    Existing->BeltDistanceLOD=0;
     if(QuiverSettings&&Existing->Parts.IsValidIndex(BeltIndex))
     {
         Existing->QuiverMotion=MakeShared<FFPSQuiverMotion>();

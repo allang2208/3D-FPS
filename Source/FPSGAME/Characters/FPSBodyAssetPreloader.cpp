@@ -350,7 +350,8 @@ namespace FPSBodyPreloadPrivate
             TEXT("tool_mesh"), TEXT("mesh"), TEXT("preview_mesh"),
         };
         const TSharedPtr<FJsonObject>* Outfits = nullptr;
-        if (Config) Config->TryGetObjectField(TEXT("outfits"), Outfits);
+        const auto Rig = FPSBodyOutfitResources::PreloadRig(Config, Model->PlayerHeadId());
+        if (Rig) Rig->TryGetObjectField(TEXT("outfits"), Outfits);
         const auto* Shirt=Model->Items().FindByPredicate([](const FColdSteelItem& Item){return Item.Place==1&&Item.Cell==7;});
         const FName ShirtDefinition=Shirt?FName(*Shirt->Definition):NAME_None;
         TSet<FString> Definitions;
@@ -358,6 +359,15 @@ namespace FPSBodyPreloadPrivate
         {
             // Warehouse/world records share this array but are not carried gear.
             if (Item.Place != 0 && Item.Place != 1 && Item.Place != 5) continue;
+            // A spare backpack only needs an inventory icon. Its fitted mesh
+            // and separate cargo are requested on equip, never for every spare.
+            const auto Recipe = Outfits ? (*Outfits)->TryGetField(Item.Definition) : nullptr;
+            if (Recipe && Recipe->Type == EJson::Object && Recipe->AsObject()->HasField(TEXT("backpack_motion")))
+            {
+                if (Item.Place == 1)
+                    FPSBodyOutfitResources::GatherOutfit(Recipe, ShirtDefinition, Out);
+                continue;
+            }
             for (const TCHAR* Key : AssetKeys)
             {
                 const FString Value = ColdSteelInventory::Text(Item, Key);
@@ -369,7 +379,7 @@ namespace FPSBodyPreloadPrivate
             if (Outfits && !Definitions.Contains(Item.Definition))
             {
                 Definitions.Add(Item.Definition);
-                if (const auto Recipe = (*Outfits)->TryGetField(Item.Definition))
+                if (Recipe)
                     FPSBodyOutfitResources::GatherOutfit(Recipe, ShirtDefinition, Out);
             }
         }
@@ -379,6 +389,7 @@ namespace FPSBodyPreloadPrivate
 void UFPSBodyAssetPreloader::Initialize(FSubsystemCollectionBase& Collection)
 {
     Super::Initialize(Collection);
+    if (IsRunningDedicatedServer() || GetGameInstance()->IsDedicatedServerInstance()) return;
     RecordResourceState(TEXT("Body.Initialize"));
     TickHandle = FTSTicker::GetCoreTicker().AddTicker(
         FTickerDelegate::CreateWeakLambda(this, [this](float DeltaTime)
@@ -428,6 +439,7 @@ void UFPSBodyAssetPreloader::RecordResourceState(const TCHAR* Phase) const
 
 void UFPSBodyAssetPreloader::OnTick(float /*DeltaTime*/)
 {
+    if (const auto* World = GetGameInstance()->GetWorld(); World && World->GetNetMode() == NM_DedicatedServer) return;
     // Keeps ticking until a game world exists; KickoffOnce sets the flag itself.
     if (!bKickedOff && FPSBodyPreloadPrivate::GAsyncPreload != 0)
     {
@@ -449,7 +461,7 @@ void UFPSBodyAssetPreloader::KickoffOnce()
 {
     UWorld* World = GetGameInstance() ? GetGameInstance()->GetWorld() : nullptr;
     // Editor preview and inactive worlds would warm assets from the wrong context.
-    if (!World || !World->IsGameWorld())
+    if (!World || !World->IsGameWorld() || World->GetNetMode() == NM_DedicatedServer)
     {
         return;
     }

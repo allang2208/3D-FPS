@@ -747,6 +747,11 @@ bool MigrateAuthoredItemFootprint(FColdSteelItem& Item,bool& Changed,FString& Re
         {nullptr,TEXT("ue_casual_sneakers"),2,3},
         {nullptr,TEXT("ue_blue_mage_robe"),3,3},
         {nullptr,TEXT("ue_arcane_templar_cuirass"),3,3},
+        {nullptr,TEXT("ue_priestess_guard_helmet"),2,2},
+        {nullptr,TEXT("ue_priestess_guard_cuirass"),3,3},
+        {nullptr,TEXT("ue_priestess_guard_legs"),2,3},
+        {nullptr,TEXT("ue_priestess_guard_gauntlets"),2,2},
+        {nullptr,TEXT("ue_priestess_guard_boots"),2,3},
     };
     int32 W=0,H=0;
     for(const auto& Rule:Rules)

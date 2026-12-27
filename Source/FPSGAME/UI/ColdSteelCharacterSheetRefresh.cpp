@@ -9,6 +9,7 @@
 #include "ColdSteelSkillPage.h"
 #include "ColdSteelSkillTreeScreen.h"
 #include "ColdSteelStatusModel.h"
+#include "../Combat/PriestessGuardArmor.h"
 #include "ColdSteelUIStyle.h"
 #include "ColdSteelVitalsSlate.h"
 #include "ColdSteelWorldInteraction.h"
@@ -75,6 +76,7 @@ namespace
         if (SetId == TEXT("ranger_field")) return TEXT("野行套装");
         if (SetId == TEXT("bandit_marksman")) return TEXT("荒原盗贼射手套");
         if (SetId == TEXT("steel_chainmail")) return TEXT("锁子甲套装");
+        if (SetId == TEXT("priestess_guard")) return TEXT("密陵守卫重铠");
         if (SetId == TEXT("knight_plate")) return TEXT("骑士重板甲");
         if (SetId == TEXT("arcane_templar")) return TEXT("苍穹秘典重铠");
         if (SetId == TEXT("blue_mage")) return TEXT("法师套装");
@@ -109,9 +111,11 @@ namespace
             FString SetId;
             if (Data->TryGetStringField(TEXT("armorSet"), SetId) && !SetId.IsEmpty())
             {
-                ++EquippedPerSet.FindOrAdd(SetId);
+                if (SetId != TEXT("priestess_guard")) ++EquippedPerSet.FindOrAdd(SetId);
             }
         }
+        if (const int32 GuardPieces = PriestessGuardArmor::Pieces(*Model))
+            EquippedPerSet.Add(TEXT("priestess_guard"), GuardPieces);
         if (EquippedPerSet.IsEmpty()) return Out;
 
         const FString ActiveFull = Model->ArmorSet();

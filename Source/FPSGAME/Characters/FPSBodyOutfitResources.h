@@ -10,6 +10,25 @@
 
 namespace FPSBodyOutfitResources
 {
+// Select the same authored rig as ConfigurationForHead, even during the first
+// inventory refresh when the new character mesh may still be streaming.
+inline TSharedPtr<FJsonObject> PreloadRig(const TSharedPtr<FJsonObject>& Root,FName Head)
+{
+    const TSharedPtr<FJsonObject>* Variants=nullptr;
+    if(!Root||Head.IsNone()||!Root->TryGetObjectField(TEXT("body_variants"),Variants))return Root;
+    const FString Id=Head.ToString();
+    for(const auto& Pair:(*Variants)->Values)
+    {
+        const TSharedPtr<FJsonObject>* Rig=nullptr;
+        const TSharedPtr<FJsonObject>* Heads=nullptr;
+        bool Ready=false;
+        if(Pair.Value->TryGetObject(Rig)&&(*Rig)->TryGetBoolField(TEXT("ready"),Ready)&&Ready
+           &&(*Rig)->HasTypedField<EJson::Object>(TEXT("clips"))
+           &&(*Rig)->TryGetObjectField(TEXT("heads"),Heads)&&(*Heads)->HasField(Id))
+            return *Rig;
+    }
+    return Root;
+}
 #if WITH_EDITOR
 // Uncooked meshes can be loaded UObjects while their skinning buffers are still building.
 template <typename PathRange>
@@ -51,15 +70,19 @@ inline void Gather(const TSharedPtr<FJsonValue>& Value, TSet<FSoftObjectPath>& O
     else if (Value->Type == EJson::Array)
         for (const auto& Element : Value->AsArray()) Gather(Element, Out);
 }
-inline void GatherSelected(const TSharedPtr<FJsonValue>& Value,FName Shirt,TSet<FSoftObjectPath>& Out)
+inline void GatherSelected(const TSharedPtr<FJsonValue>& Value,FName Shirt,TSet<FSoftObjectPath>& Out,bool bRecipeRoot=false)
 {
     if(!Value)return;
     if(Value->Type!=EJson::Object){Gather(Value,Out);return;}
     const auto Object=Value->AsObject();
+    const bool bWornMesh=bRecipeRoot&&!StringForShirt(Object,TEXT("world_mesh"),Shirt).IsEmpty();
     for(const auto& Pair:Object->Values)
     {
         const FString Key(*Pair.Key);
         if(Key.EndsWith(TEXT("_by_shirt")))continue;
+        // The icon studio streams its own source. The legacy static attachment
+        // is needed only for recipes without a skeletal world presentation.
+        if(bRecipeRoot&&(Key==TEXT("inventory_static_mesh")||(bWornMesh&&Key==TEXT("world_static_mesh"))))continue;
         auto Selected=Pair.Value;const TSharedPtr<FJsonObject>* Variants=nullptr;
         if(!Shirt.IsNone()&&Object->TryGetObjectField(Key+TEXT("_by_shirt"),Variants))
             if(auto Variant=(*Variants)->TryGetField(Shirt.ToString()))Selected=Variant;
@@ -69,6 +92,6 @@ inline void GatherSelected(const TSharedPtr<FJsonValue>& Value,FName Shirt,TSet<
 inline void GatherOutfit(const TSharedPtr<FJsonValue>& Recipe,FName Requested,TSet<FSoftObjectPath>& Out)
 {
     const FName Shirt=Recipe&&Recipe->Type==EJson::Object?FittedShirt(Recipe->AsObject(),Requested):NAME_None;
-    GatherSelected(Recipe,Shirt,Out);
+    GatherSelected(Recipe,Shirt,Out,true);
 }
 }

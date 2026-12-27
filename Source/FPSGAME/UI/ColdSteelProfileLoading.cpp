@@ -304,7 +304,7 @@ bool UColdSteelStatusModel::ReloadProfile()
             I.Definition==TEXT("ue_st6_tactical_boots")||I.Definition==TEXT("ue_field_hat")||
             I.Definition==TEXT("ue_work_jacket")||I.Definition==TEXT("ue_cargo_pants")||
             I.Definition==TEXT("ue_boots")||I.Definition==TEXT("ue_original_gloves")||
-            I.Definition.StartsWith(TEXT("ue_knight_plate_"))||I.Definition.StartsWith(TEXT("ue_arcane_templar_"))||
+            I.Definition.StartsWith(TEXT("ue_knight_plate_"))||I.Definition.StartsWith(TEXT("ue_arcane_templar_"))||I.Definition.StartsWith(TEXT("ue_priestess_guard_"))||
             I.Definition.StartsWith(TEXT("ue_heavy_tactical_")))
         {
             // Refresh definition-owned presentation and balance fields; retain instance enhancement.
