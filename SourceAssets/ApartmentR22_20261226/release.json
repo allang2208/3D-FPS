@@ -1,0 +1,184 @@
+{
+ "map": "Content/GameMaps/L_CyberpunkApartment.umap",
+ "sha256": "f28e6a453ff74823b015f7c6fb83924f33757e08361a76810682430b9dd84b58",
+ "baseline": "5c9a649cb5aba94876c73e72ed0af40f980e90a61998f9273f4795adab72f230",
+ "packages_written": 331,
+ "new_bytes": 124393686,
+ "verified": {
+  "map_sha256": "f28e6a453ff74823b015f7c6fb83924f33757e08361a76810682430b9dd84b58",
+  "components": 364,
+  "cables": 44,
+  "meshes": 249,
+  "bay": 5,
+  "facade_slots": 33,
+  "containers": 45,
+  "lights": 29,
+  "seats": {
+   "AP_Living_Sofa": "/Game/Props/ApartmentR22/Rooms/SM_R22_AP14_Sofa_9b96ec",
+   "AP_Bed2_Bed": "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_BedRefined_66d11a",
+   "AP_Bed3_Bed": "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_BedRefined_66d11a",
+   "AP_Bed2_Chair": "/Game/Props/ApartmentR22/Rooms/SM_R22_MedOffice_ErgonomicChair_80cbb3",
+   "AP_Bed3_Chair": "/Game/Props/ApartmentR22/Rooms/SM_R22_MedOffice_ErgonomicChair_80cbb3",
+   "AP_Dining_Chair0": "/Game/Props/ApartmentR22/Rooms/SM_R22_Staff_Chair_322e9a",
+   "AP_Dining_Chair1": "/Game/Props/ApartmentR22/Rooms/SM_R22_Staff_Chair_322e9a",
+   "AP_Dining_Chair2": "/Game/Props/ApartmentR22/Rooms/SM_R22_Staff_Chair_322e9a",
+   "AP_Dining_Chair3": "/Game/Props/ApartmentR22/Rooms/SM_R22_Staff_Chair_322e9a",
+   "AP_Balcony_Chair0": "/Game/Props/ApartmentR22/Rooms/SM_R22_Staff_Chair_322e9a",
+   "AP_Balcony_Chair1": "/Game/Props/ApartmentR22/Rooms/SM_R22_Staff_Chair_322e9a",
+   "AP_Office_Chair": "/Game/Props/ApartmentR22/Rooms/SM_R22_MedOffice_ErgonomicChair_80cbb3",
+   "AP_Gym_Bench": "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_TrainingBench_004e10"
+  },
+  "materials": {
+   "Walnut": {
+    "BASE_COLOR": true,
+    "NORMAL": true,
+    "ROUGHNESS": true,
+    "METALLIC": true,
+    "FRONT_MATERIAL": true
+   },
+   "Basalt": {
+    "BASE_COLOR": true,
+    "NORMAL": true,
+    "ROUGHNESS": true,
+    "METALLIC": true,
+    "FRONT_MATERIAL": true
+   },
+   "Plaster": {
+    "BASE_COLOR": true,
+    "NORMAL": true,
+    "ROUGHNESS": true,
+    "METALLIC": true,
+    "FRONT_MATERIAL": true
+   },
+   "Ceiling": {
+    "BASE_COLOR": true,
+    "NORMAL": true,
+    "ROUGHNESS": true,
+    "METALLIC": true,
+    "FRONT_MATERIAL": true
+   },
+   "Porcelain": {
+    "BASE_COLOR": true,
+    "NORMAL": true,
+    "ROUGHNESS": true,
+    "METALLIC": true,
+    "FRONT_MATERIAL": true
+   },
+   "Graphite": {
+    "BASE_COLOR": true,
+    "NORMAL": true,
+    "ROUGHNESS": true,
+    "METALLIC": true,
+    "FRONT_MATERIAL": true
+   },
+   "Titanium": {
+    "BASE_COLOR": true,
+    "NORMAL": true,
+    "ROUGHNESS": true,
+    "METALLIC": true,
+    "FRONT_MATERIAL": true
+   },
+   "Brass": {
+    "BASE_COLOR": true,
+    "NORMAL": true,
+    "ROUGHNESS": true,
+    "METALLIC": true,
+    "FRONT_MATERIAL": true
+   },
+   "Rubber": {
+    "BASE_COLOR": true,
+    "NORMAL": true,
+    "ROUGHNESS": true,
+    "METALLIC": true,
+    "FRONT_MATERIAL": true
+   },
+   "Granule": {
+    "BASE_COLOR": true,
+    "NORMAL": true,
+    "ROUGHNESS": true,
+    "METALLIC": true,
+    "FRONT_MATERIAL": true
+   },
+   "Wool": {
+    "BASE_COLOR": true,
+    "NORMAL": true,
+    "ROUGHNESS": true,
+    "METALLIC": true,
+    "FRONT_MATERIAL": true
+   },
+   "Piping": {
+    "BASE_COLOR": true,
+    "NORMAL": true,
+    "ROUGHNESS": true,
+    "METALLIC": true,
+    "FRONT_MATERIAL": true
+   },
+   "Quilt": {
+    "BASE_COLOR": true,
+    "NORMAL": true,
+    "ROUGHNESS": true,
+    "METALLIC": true,
+    "FRONT_MATERIAL": true
+   },
+   "Linen": {
+    "BASE_COLOR": true,
+    "NORMAL": true,
+    "ROUGHNESS": true,
+    "METALLIC": true,
+    "FRONT_MATERIAL": true
+   },
+   "Rug": {
+    "BASE_COLOR": true,
+    "NORMAL": true,
+    "ROUGHNESS": true,
+    "METALLIC": true,
+    "FRONT_MATERIAL": true
+   },
+   "Felt": {
+    "BASE_COLOR": true,
+    "NORMAL": true,
+    "ROUGHNESS": true,
+    "METALLIC": true,
+    "FRONT_MATERIAL": true
+   },
+   "Resin": {
+    "BASE_COLOR": true,
+    "NORMAL": true,
+    "ROUGHNESS": true,
+    "METALLIC": true,
+    "FRONT_MATERIAL": true
+   },
+   "Joint": {
+    "BASE_COLOR": true,
+    "NORMAL": true,
+    "ROUGHNESS": true,
+    "METALLIC": true,
+    "FRONT_MATERIAL": true
+   }
+  },
+  "clips": 12,
+  "packages": 6266,
+  "missing": [],
+  "errors": [],
+  "game_run": false,
+  "complete": true
+ },
+ "applied_profiles": 5,
+ "materials": 18,
+ "original_export_tris": 1788958,
+ "original_ue_lod0": 1757424,
+ "ue_lod0": 1553129,
+ "last_lod": 332650,
+ "lod_counts": {
+  "4": 75,
+  "3": 137,
+  "1": 37
+ },
+ "proxies": 9,
+ "instance_proxy_count": 9,
+ "bay_triangles": 12124,
+ "cube": "/Game/Props/ApartmentR22/Textures/T_AP22_Harbor",
+ "authoring": "F:\\FPSGAMEData\\ArtProduction\\Apartment\\ApartmentR22_20261226",
+ "game_run": false,
+ "performance_measured": false
+}

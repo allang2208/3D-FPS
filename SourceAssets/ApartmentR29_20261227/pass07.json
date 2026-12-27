@@ -1,0 +1,15 @@
+{
+ "shots": [
+  "fronts",
+  "plaza",
+  "terminal",
+  "west_walk",
+  "roofline",
+  "skyline",
+  "day_fronts",
+  "day_terminal",
+  "day_west_walk",
+  "day_plaza"
+ ],
+ "close": false
+}

@@ -24,7 +24,22 @@ bool USceneSpawnValidation::FindSafeSpawn(UObject* WorldContextObject, FVector N
     for (TActorIterator<APlayerStart> It(World); It; ++It) Query.AddIgnoredActor(*It);
     // Original FPS character capsule: radius 42 cm, half height 96 cm.
     const FCollisionShape Capsule = FCollisionShape::MakeCapsule(44.f, 98.f);
-    for (int32 Ring = 0; Ring <= 4; ++Ring)
+    // The apartment's single start is under a solid ceiling. Probe from inside
+    // the foyer and reject countertops, the roof and floors below this storey.
+    const bool bApartment = UGameplayStatics::GetCurrentLevelName(World, true) == TEXT("L_CyberpunkApartment");
+    const double Above = bApartment ? 0. : 500.;
+    const double Below = bApartment ? 124. : 2000.;
+    const int32 LastRing = bApartment ? 2 : 4;
+    TArray<FVector, TInlineAllocator<4>> Occupied;
+    if (bApartment)
+    {
+        for (auto It = World->GetPlayerControllerIterator(); It; ++It)
+        {
+            const APlayerController* PC = It->Get();
+            if (PC && IsValid(PC->GetPawn())) Occupied.Add(PC->GetPawn()->GetActorLocation());
+        }
+    }
+    for (int32 Ring = 0; Ring <= LastRing; ++Ring)
     {
         const int32 Samples = Ring ? 8 : 1;
         for (int32 Sample = 0; Sample < Samples; ++Sample)
@@ -32,12 +47,19 @@ bool USceneSpawnValidation::FindSafeSpawn(UObject* WorldContextObject, FVector N
             const float Angle = Sample * 2.f * PI / Samples;
             const FVector Probe = NearLocation + FVector(FMath::Cos(Angle), FMath::Sin(Angle), 0) * (Ring * 100.f);
             FHitResult Hit;
-            if (!World->LineTraceSingleByChannel(Hit, Probe + FVector(0,0,500), Probe - FVector(0,0,2000), ECC_Pawn, Query)) continue;
+            if (!World->LineTraceSingleByChannel(Hit, Probe + FVector(0,0,Above), Probe - FVector(0,0,Below), ECC_Pawn, Query)) continue;
             if (Hit.bStartPenetrating || Hit.ImpactNormal.Z < .71f) continue;
             // An occupied start must search the next ring, not spawn on a pawn's head.
             // Keep pawns in the clearance query so the new capsule cannot overlap them.
             if (Cast<APawn>(Hit.GetActor())) continue;
             const FVector Candidate = Hit.ImpactPoint + FVector(0,0,102);
+            if (bApartment)
+            {
+                if (FMath::Abs(Candidate.Z - NearLocation.Z) > 12.) continue;
+                // Reserve space even if a teammate temporarily ignores Pawn collision.
+                if (Occupied.ContainsByPredicate([&Candidate](const FVector& P)
+                    { return FMath::Abs(P.Z - Candidate.Z) < 196. && FVector::DistSquared2D(P, Candidate) < 96. * 96.; })) continue;
+            }
             if (World->OverlapBlockingTestByChannel(Candidate, FQuat::Identity, ECC_Pawn, Capsule, Query)) continue;
             SafeLocation = Candidate;
             UE_LOG(LogTemp, Display, TEXT("SceneSpawn: Validated %s on %s"), *SafeLocation.ToString(), *GetNameSafe(Hit.GetActor()));

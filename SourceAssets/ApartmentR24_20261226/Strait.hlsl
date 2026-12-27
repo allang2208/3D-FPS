@@ -1,0 +1,56 @@
+// Coordinates in metres, matching the 2048 px harbour cube capture.
+// Three samples of filtered city radiance replace a single, unstable, mirror-like lobe.
+float3 pos=P*.01;
+float3 toEye=normalize(Cam-P);
+float2 axis=normalize(-toEye.xy+float2(0.000001,0.));
+float2 perp=float2(-axis.y,axis.x);
+float2 dc=pos.xy-float2(12.5,250.);
+float2 range=pos.xy-Cam.xy*.01;
+float dist=length(range);
+float3 nn=normalize(N);
+float2 wind=nn.xy;
+float pitch=saturate(toEye.z);
+float slope=dot(wind,axis);
+float side=dot(wind,perp);
+float projected=max(0., (842.-pos.x*.207-pos.y)/max(.24,axis.y+.207*axis.x));
+float2 shore=dc+projected*axis;
+float back=clamp(160.+.23*projected,185.,360.);
+float y=max(1.,length(shore));
+float2 dH=normalize(shore);
+float2 dT=normalize(shore+axis*back);
+// Horizontal ripples use world space frequencies. Dampen sub-pixel crests.
+float2 st=pos.xy;
+float2 z=pos.xy;
+float w=dot(z,float2(.103,1.94));
+float ph=dot(z,float2(.054,-.433));
+float chop=sin(.67*ph-.142*z.x+.25*T)+.43*cos(1.817*ph+.42*z.x+.38*T);
+float g=sin(.354*z.x+.238*z.y-.31*T)+.44*sin(.982*z.x-.15*T);
+float p1=sin(w+.7*T+1.56*g+.49*chop);
+float p2=cos(1.674*w-.77*ph-1.07*T-1.48*chop+.62*g);
+float p3=sin(.651*w+.168*z.x+.68*T+1.38*chop);
+float ripple=(.67*p1+.29*p2)*(1.-smoothstep(1.62,4.47,fwidth(w)))+.65*p3+.24*chop;
+float offset=clamp(.67*side+.0026*ripple,-.07,.07);
+float v=abs(slope+.01*ripple);
+float spread=saturate(.29+v*12.);
+float lod=clamp(2.65+.38*spread+.4*smoothstep(335.,784.,dist),2.,4.);
+float down=clamp(pitch*.66+slope*.82+.013*ripple,.028,.61);
+float3 raysA=TextureCubeSampleLevel(Bay,BaySampler,float3(dH+offset*perp,clamp(.035+.34*slope+.004*ripple,.011,.097)),lod+.38).rgb;
+float3 raysB=TextureCubeSampleLevel(Bay,BaySampler,float3(dT+offset*perp,down),lod).rgb;
+float3 raysC=TextureCubeSampleLevel(Bay,BaySampler,float3(dT+(offset+.007*side)*perp,clamp(.126+1.21*slope+.028*ripple,.014,.4)),lod+.63).rgb;
+float3 band=max(0.,raysA*.52+raysB*.29+raysC*.19);
+float energy=dot(band,float3(.27,.64,.09));
+float3 hue=lerp(float3(.78,.878,1.),band/(energy+.00024),.72);
+float intensity=saturate((energy-.0016)/(.061+energy));
+float glint=clamp(.56+10.5*slope+.35*ripple+.13*chop,.07,2.4);
+float extinction=smoothstep(.1,.45,axis.y)*(1.-smoothstep(.52,.91,pitch));
+float fresnel=.02037+.97963*pow(1.-saturate(dot(nn,toEye)),5.);
+// Fresnel streaks from the lit edges of the two towers and the three ferry landings.
+float u=axis.x/max(.24,axis.y)+1.4*offset;
+float2 skyline=exp2(-min(float2(18.,18.),pow(abs((u-float2(.834,-.385))*float2(27.,23.)),2.)));
+float3 wharf=exp2(-min(19.,pow(abs((u-float3(1.74,.546,-.35))*float3(18.,38.,31.)),2.)));
+float3 beacon=float3(.08,.67,.98)*skyline.x+float3(.93,.4,.16)*skyline.y;
+beacon+=float3(.995,.516,.202)*dot(wharf,float3(.69,.95,.8));
+float3 bandColor=hue*intensity*float3(.79,.8,.887);
+float3 highlight=(bandColor*(.22+fresnel)+beacon*(.18+.48*fresnel))*glint*extinction;
+float3 scattering=float3(.43,.686,1.)*clamp(.73+.54*fresnel+.18*ripple+3.7*slope,.24,1.68);
+return scattering*SkyEnergy+highlight*QuayEnergy;

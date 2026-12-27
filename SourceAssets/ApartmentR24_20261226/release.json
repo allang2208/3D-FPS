@@ -1,0 +1,47 @@
+{
+ "phase": "pass09",
+ "map": "/Game/GameMaps/L_CyberpunkApartment",
+ "original": "64f8aa3e8fe1275816a7561d818df3369049a13b42b6e8667434cb389c58f4b0",
+ "final": "6cbd191c3bbf1f944019f65e4a1aa3572590609303ab53ecb4bdfc1b012a9d95",
+ "seat_data": "0cb12e44bf45ef1581d22cc17b3f39c2709b2ddaed3af6d32aef2055af034aa4",
+ "packaged_files": 57,
+ "packages_by_group": {
+  "Household": 1,
+  "Materials": 24,
+  "Unified": 31,
+  "Textures": 1
+ },
+ "bytes": 38239627,
+ "saved_world": {
+  "sha": "6cbd191c3bbf1f944019f65e4a1aa3572590609303ab53ecb4bdfc1b012a9d95",
+  "seat_table": "0cb12e44bf45ef1581d22cc17b3f39c2709b2ddaed3af6d32aef2055af034aa4",
+  "original": 431,
+  "seats": 14,
+  "containers": 45,
+  "doors_and_controls": 13,
+  "cables": 44,
+  "lights": 58,
+  "new_lights": [
+   "A24_ReadingPool",
+   "A24_BedsidePool"
+  ],
+  "mesh_count": 32,
+  "triangles": {
+   "bay": 51760,
+   "home": 32396
+  },
+  "sections": 77,
+  "lods": 9,
+  "water": "/Game/Props/ApartmentR24/Materials/MI_A24_Sea_G",
+  "cube": "/Game/Props/ApartmentR24/Textures/T_A24_Inlet_G",
+  "issues": [],
+  "game_run": false,
+  "missing": [],
+  "dependencies": 6802
+ },
+ "camera_positions": 57,
+ "final_exposures": 111,
+ "rounds": 9,
+ "photos": 331,
+ "album": "F:\\FPSGAMEData\\ArtReviews\\Apartment\\ApartmentR24_20261226\\index.html"
+}

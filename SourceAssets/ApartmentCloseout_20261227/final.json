@@ -1,0 +1,5064 @@
+{
+ "map": "/Game/GameMaps/L_CyberpunkApartment",
+ "sha256": "967111b718ab96d52b5189a9e5d1363f1ef76aa38e4eb1c60418c535dc191a2c",
+ "release": "R29/pass08+ApartmentCloseout_20261227",
+ "dependencies": 6932,
+ "archive": "cf98a384f51659cc4b275f8d8e6ef29520e7b22e96e6d260294f6bb749bcc0dd",
+ "schema": [
+  "class",
+  "use",
+  "sha256"
+ ],
+ "packages": {
+  "/Game/Props/ApartmentR22/Bay/SM_AP22_Arcade0": [
+   "StaticMesh",
+   "scene",
+   "3d4dee0ce4ee19458402b8e7e5e0b2fe9b643479f626dad3ef8d381052f8a793"
+  ],
+  "/Game/Props/ApartmentR22/Bay/SM_AP22_Arcade1": [
+   "StaticMesh",
+   "scene",
+   "83aaa65e6cdca4483802c30a73353e34fe78dc1ebbfaed7dc6127dabe5c0e7f3"
+  ],
+  "/Game/Props/ApartmentR22/Bay/SM_AP22_Arcade2": [
+   "StaticMesh",
+   "scene",
+   "6591290f5b0882d0526132676e1ecb4be23f28f274eaf1fa4a533d5eaa7264f5"
+  ],
+  "/Game/Props/ApartmentR22/Bay/SM_AP22_Helix": [
+   "StaticMesh",
+   "scene",
+   "7960945dbaa6307360bc1f3a33a635e006fce235c9b02904d677df0b05c5d707"
+  ],
+  "/Game/Props/ApartmentR22/Bay/SM_AP22_SkyLink": [
+   "StaticMesh",
+   "scene",
+   "28136d2063cfde85172632e86bf1f7077b58b9614385a9bad59c9b7a8950b7e0"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_Ceiling_Scale150": [
+   "MaterialInstanceConstant",
+   "scene",
+   "815b5f23c2556ddd910cc252d848e47212176d30b147f88eb166e6da08618a38"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_Felt_Scale150": [
+   "MaterialInstanceConstant",
+   "scene",
+   "eb2e341fcb5bdf96549c9637340c5ddd55b157d627851cd3ad54c217d4e009d8"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_Graphite_Scale140": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b31879ed1e794f17378c05d9b0fef5fcca3477ce6f0fb4630e726d3e7cb48bd0"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_Graphite_Scale150": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2b71d421506641cc8435ae055179ff38ae6bd76cab9d70167690b6b9b66a9297"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_Graphite_Scale55": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a0adc061ab82ad63359dd5a86a79858291381fc2c5cf78a81ce79fbb1a0b1701"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_Graphite_Scale62": [
+   "MaterialInstanceConstant",
+   "scene",
+   "53a81ebda1e15b8dc77594266c4bda33a8119e8f99a3d617bf6ed5825dad074e"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_Graphite_Scale65": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a974cec9aa86f13160c78eaa5a650af5d481a6cd7c78541cd50756fa0d25609a"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_Graphite_Scale75": [
+   "MaterialInstanceConstant",
+   "scene",
+   "9f0bd7b9c91d8d411768a2bffecf91ecf733444476cb96126b0b5cf74a2faeb4"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_Joint_Scale150": [
+   "MaterialInstanceConstant",
+   "scene",
+   "5934c264ef0f26222267f9aa55294728f57714eb810a58dc48be1228a8764bc5"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_Porcelain_Scale150": [
+   "MaterialInstanceConstant",
+   "scene",
+   "943769620331eb385ca278683947d585a1ec9acacfe7698155d89c7926c3a0a0"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_Rubber_Scale140": [
+   "MaterialInstanceConstant",
+   "scene",
+   "299f8cf87d3efce4eea5e0fb7dda135c05f061d82c5db236fffdd2718fc7277f"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_Rubber_Scale150": [
+   "MaterialInstanceConstant",
+   "scene",
+   "25f3fa2583f678738ffd5fcd8d2cc96b2374ac9187657ad2db8214eec078c40c"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_Rubber_Scale55": [
+   "MaterialInstanceConstant",
+   "scene",
+   "86c857b60ca6445bd5ba74befa842e42e5ac07bc5cdaa283e1917c041aa46bf5"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_Rubber_Scale65": [
+   "MaterialInstanceConstant",
+   "scene",
+   "24d2f2698bf6f91234b43f46fa036cfe28f6a57294a2e75f52dd8e145db946a9"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_Rubber_Scale75": [
+   "MaterialInstanceConstant",
+   "scene",
+   "3ef8020f49128fb54a3fc2545ec231bed7a49c42f5b7bbeb0c219ad34f76dad2"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_SheathedCable": [
+   "MaterialInstanceConstant",
+   "scene",
+   "032d087d0137450100298b7d0bcd4bb0f3ae8d3e0dbf476b89369dc5cb2252a8"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_Titanium_Scale140": [
+   "MaterialInstanceConstant",
+   "scene",
+   "7ace17f8d1fb55ee9eb9c2bf6abf4edf4a9ce5f298671917778971452efb37ba"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_Titanium_Scale150": [
+   "MaterialInstanceConstant",
+   "scene",
+   "48210f8e1d314f1829568cf64eadbf6904f161ebc311c2c23672b3e978091ee3"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_Titanium_Scale55": [
+   "MaterialInstanceConstant",
+   "scene",
+   "52941181dedd072456e4342ad549c6b21fe47be1f14dd1e4d06cf59db1fdb9b5"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_Titanium_Scale65": [
+   "MaterialInstanceConstant",
+   "scene",
+   "3e8ccf3c28e63df4ad74ab41807fe68d3308a3b3edb89d51cf5b4103ccbea8f4"
+  ],
+  "/Game/Props/ApartmentR22/Density/MI_AP22_Titanium_Scale75": [
+   "MaterialInstanceConstant",
+   "scene",
+   "cb77cb45dfd5598188729b66b80ac4ed38c5c01b9629a011c0fff05d6bd7e29a"
+  ],
+  "/Game/Props/ApartmentR22/District/MI_AP22_MI_AP21_MI_AP19_FarQuietGlass_2c2480f8_27": [
+   "MaterialInstanceConstant",
+   "scene",
+   "24d30aa3e60aa80f917e1e47cb7f226382c6a76a18b56ee66c3c955b2fa49e1b"
+  ],
+  "/Game/Props/ApartmentR22/District/MI_AP22_M_AP19_CopperArcade_57": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2f2df742a77d51511e38846deeece63c166607d4a846d95b8ca9aa672979f33e"
+  ],
+  "/Game/Props/ApartmentR22/District/MI_AP22_M_AP19_CopperArcade_78": [
+   "MaterialInstanceConstant",
+   "scene",
+   "4d2361c84813efb04fd4c3701fb2af3ecb57d724b510fc57f4b5a3515c7f91d0"
+  ],
+  "/Game/Props/ApartmentR22/District/MI_AP22_M_AP19_CopperArcade_95": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b7588d44cee9c6a1c92f8261ce2eb752802f6db3ab8280f36771134cb4b56a7b"
+  ],
+  "/Game/Props/ApartmentR22/District/MI_AP22_M_AP19_PearlVertical_81": [
+   "MaterialInstanceConstant",
+   "scene",
+   "c3409626506595914ff5215f88afd4c8f48a4eef4bd2ca5ea02df27276c44807"
+  ],
+  "/Game/Props/ApartmentR22/District/MI_AP22_M_AP19_QuietGlass_78": [
+   "MaterialInstanceConstant",
+   "scene",
+   "97726a9e978364ac43f8def14024266637d8839991ff42502ad63964818e2c37"
+  ],
+  "/Game/Props/ApartmentR22/District/MI_AP22_M_AP19_QuietGlass_81": [
+   "MaterialInstanceConstant",
+   "scene",
+   "9b87d2a25681bfa7d66f7337520d83d1229dead39fb820229555607d0643be0f"
+  ],
+  "/Game/Props/ApartmentR22/District/MI_AP22_M_AP19_WarmBands_78": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2049be3678f521814adeba02e4f2ca28ec88d32434d1e594c09357889bb2c739"
+  ],
+  "/Game/Props/ApartmentR22/District/MI_AP22_M_AP19_WarmBands_95": [
+   "MaterialInstanceConstant",
+   "scene",
+   "75d0c44f2532f0bdc8f2985a0a877327acc044f64aa527c17bdcd7a38e8fbee1"
+  ],
+  "/Game/Props/ApartmentR22/District/MI_AP22_M_AP21_M_AP19_AmberTerrace_beb0bc3c_78": [
+   "MaterialInstanceConstant",
+   "scene",
+   "87fb58cd0cf385a71edbe87a1e0eaa238fe346945e1fd795ff7871a5778c4705"
+  ],
+  "/Game/Props/ApartmentR22/District/MI_AP22_M_AP21_M_AP19_BlueFrame_0d8f3659_78": [
+   "MaterialInstanceConstant",
+   "scene",
+   "dda58e39ad9276d44145945e8076c9fa9cb8d63f624b7da6bd60c1df7fcbb1cb"
+  ],
+  "/Game/Props/ApartmentR22/District/MI_AP22_M_AP21_M_AP19_CopperArcade_a217d61d_78": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f6046605373a7d5dfd2c15fd94663bbb7c91c14018622deeca129a1b42db5e01"
+  ],
+  "/Game/Props/ApartmentR22/District/MI_AP22_M_AP21_M_AP19_CopperArcade_a217d61d_89": [
+   "MaterialInstanceConstant",
+   "scene",
+   "9f7b7bb9acaed00f6256be510e03709eb391f5428b2bb7d7cf2879b97fc46420"
+  ],
+  "/Game/Props/ApartmentR22/District/MI_AP22_M_AP21_M_AP19_PearlVertical_01d1cb43_78": [
+   "MaterialInstanceConstant",
+   "scene",
+   "8cc6143c1d54c97f067891852be47cca688e36b1cf8d09f4a702e6b60bfb73fc"
+  ],
+  "/Game/Props/ApartmentR22/District/MI_AP22_M_AP21_M_AP19_QuietGlass_3e8c8b17_78": [
+   "MaterialInstanceConstant",
+   "scene",
+   "01010b55a05f1c82da174f591fa5e6856ad60d8861b9158d55548391d9e25094"
+  ],
+  "/Game/Props/ApartmentR22/District/MI_AP22_M_AP21_M_AP19_WarmBands_2ccb076b_78": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ef1128e87cd628819b06f11d905282c795f63d16d3adf749fc39fb97ebef931b"
+  ],
+  "/Game/Props/ApartmentR22/Materials/MI_AP22_Signal": [
+   "MaterialInstanceConstant",
+   "scene",
+   "99888d8601450d3c9281a6c094cdc499efc6c3b251950f8ed715c07f01df8333"
+  ],
+  "/Game/Props/ApartmentR22/Materials/M_AP22_Basalt": [
+   "Material",
+   "scene",
+   "15456570acc3699f6fe75dca4a8b374c006546a9d04c56868fa6f840d07f7659"
+  ],
+  "/Game/Props/ApartmentR22/Materials/M_AP22_Brass": [
+   "Material",
+   "scene",
+   "4a58f62afd4e90695afe70e25a37e4f6cb3e32aacd404349ea616c24d639d17c"
+  ],
+  "/Game/Props/ApartmentR22/Materials/M_AP22_Ceiling": [
+   "Material",
+   "scene",
+   "9096b9a5d9841ba53c61a2c68dd2c4e9f26fe8077aa8d5703ce9b1cb158d99a0"
+  ],
+  "/Game/Props/ApartmentR22/Materials/M_AP22_Felt": [
+   "Material",
+   "scene",
+   "33aede185cbb6d11955036550ed53b4d4b8695a2159a0744bbaa1902d176d411"
+  ],
+  "/Game/Props/ApartmentR22/Materials/M_AP22_Granule": [
+   "Material",
+   "scene",
+   "d51c262d0846e425e3dc067da21f8b26097cb78d97f2cd9674537828eb18691e"
+  ],
+  "/Game/Props/ApartmentR22/Materials/M_AP22_Graphite": [
+   "Material",
+   "scene",
+   "1440c8ba16a7e06741f18889f576bd04ec583f9cef96dbb6d78929eecf9248ca"
+  ],
+  "/Game/Props/ApartmentR22/Materials/M_AP22_Joint": [
+   "Material",
+   "scene",
+   "2b1059092f23bea92416abc8e369b0ffb3233f8cee0cf64094e361ae76f578c6"
+  ],
+  "/Game/Props/ApartmentR22/Materials/M_AP22_Linen": [
+   "Material",
+   "scene",
+   "2545d7e081ee766856aa33ad2eb593ac89bc905348be17387c359b9f458da4ac"
+  ],
+  "/Game/Props/ApartmentR22/Materials/M_AP22_Piping": [
+   "Material",
+   "scene",
+   "7751016713e3aa094cf25c60d4f8c592fcc9c5476cf8118501ba3610a7eced1f"
+  ],
+  "/Game/Props/ApartmentR22/Materials/M_AP22_Plaster": [
+   "Material",
+   "scene",
+   "2ab7601496337117ce01c70ebe80e537b649c57c706d22cf5ea7c595990fa6fd"
+  ],
+  "/Game/Props/ApartmentR22/Materials/M_AP22_Porcelain": [
+   "Material",
+   "scene",
+   "8b9fe1ef63a1ef09b752d1d0c33fa65cd18ac1de5257d0f8a7f2dd9224e9ae89"
+  ],
+  "/Game/Props/ApartmentR22/Materials/M_AP22_Quilt": [
+   "Material",
+   "scene",
+   "0fc0903b7b6264f0969f6a2f0076371c9596b52eff4ca7e29c5b3b5e23b36925"
+  ],
+  "/Game/Props/ApartmentR22/Materials/M_AP22_Resin": [
+   "Material",
+   "scene",
+   "136f0094d478f7b297216c354edd583758f9b70f11b0380ed36ce8b656b60030"
+  ],
+  "/Game/Props/ApartmentR22/Materials/M_AP22_Rubber": [
+   "Material",
+   "scene",
+   "b74f05991cd81a7d0a2479e393e09edbcc9205f45559c29954467fbb9dfa2f7e"
+  ],
+  "/Game/Props/ApartmentR22/Materials/M_AP22_Rug": [
+   "Material",
+   "scene",
+   "08c5e5e44bbdeaf354056853fd3e74154c53ae821b5aa956ed281956ab78fc24"
+  ],
+  "/Game/Props/ApartmentR22/Materials/M_AP22_Titanium": [
+   "Material",
+   "scene",
+   "183d72b809eb59982406fd8e69ac140be5b5183d4f809206849b66cd7333a153"
+  ],
+  "/Game/Props/ApartmentR22/Materials/M_AP22_Walnut": [
+   "Material",
+   "scene",
+   "82de1c0a2d786cecc6fbc9addf5fd96ad5ade23b4d9307467a38dc1de622673b"
+  ],
+  "/Game/Props/ApartmentR22/Materials/M_AP22_Wool": [
+   "Material",
+   "scene",
+   "74da5939618b4aa8a04ef0d58c409726d005bed9136e77bda14ede29730eda9c"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_Bed2DeskRouting_19051a": [
+   "StaticMesh",
+   "scene",
+   "fcb2a9731e599c01f7f463d6878c68adc0c7c8374803d07f5dd24844f65c619a"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_Bed3DeskRouting_482c6c": [
+   "StaticMesh",
+   "scene",
+   "438f3b5b352529db7a607f47e36f7af7b66bf499bdb961e3db18875b58c30cf7"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_DeskCableTray_586674": [
+   "StaticMesh",
+   "scene",
+   "f34ca58716d8166f4bd8cfabb379a0854bfb4b9187c1320e89285f297c94597d"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_FridgeSocket_42fe74": [
+   "StaticMesh",
+   "scene",
+   "ff0c275bf5cb900a256902dfe884e3f0a1f5d25dac7f61946b640cd70a513888"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_GymRouting_313970": [
+   "StaticMesh",
+   "scene",
+   "eb1ffc5e3f57f97c222a54f7d34e460c6633bb7ba3f8031490412ed31a86b792"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_HeadphoneSocket_a45985": [
+   "StaticMesh",
+   "scene",
+   "fcb866ac47606783d545b2e6ee3de20011252400b808134fe750edbb3598abcb"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_Headphones_ab9a12": [
+   "StaticMesh",
+   "scene",
+   "d3d636d4e6e2a700ca9220b95cb9af44543cb11cdf073344ac8d890ed18e58b4"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_OfficeDeskRouting_d0b2c8": [
+   "StaticMesh",
+   "scene",
+   "4547ca92f44c1b40bb51155f7003c63f9061b86f51b83ed7fd0c90abca85c509"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_PCPorts_7f9151": [
+   "StaticMesh",
+   "scene",
+   "a8579b30df9aa19bf885a500392dedf7d324bbc07d863fe87b76a82c62ded8e5"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_PracticalLights_df80a1": [
+   "StaticMesh",
+   "scene",
+   "a80439b7c6d1851b62d3f28eada94f43a77cb9d80b4a1e1cff510ae9f9dda847"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_Treadmill_9f431a": [
+   "StaticMesh",
+   "scene",
+   "371d5d00965e1dd7f25040169866b895d841d0ed71682c512dd2c2490f088f4a"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_WasherSocket_9426ab": [
+   "StaticMesh",
+   "scene",
+   "09a03e529e91e11c00b0640cb0fa6bfd47f928b0519cc4631cf7590788d7b4e5"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_WorldTerminals_49b123": [
+   "StaticMesh",
+   "scene",
+   "5112153ded208eb66a1f32f11ff7bd35c6340b32b59d0535a8ae7b9af73274df"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_WritingDesk_023101": [
+   "StaticMesh",
+   "scene",
+   "fc42b527b5c7a9a7591149983bd297471059bbf773e4358f11dd8f50cd0a36bd"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Balcony_ee8b5e": [
+   "StaticMesh",
+   "scene",
+   "1f0e2e1bfc96f5b34839799431db03608a606c5c7804eda44e687195c75e96b2"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Bath2_94ef2d": [
+   "StaticMesh",
+   "scene",
+   "f623559267270447cd91170c94188c4a4ae6d7978147ee989df5e5010ab104eb"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_BathV5_11p65_efd41b": [
+   "StaticMesh",
+   "scene",
+   "4f3ed81dacef1e678aa3d769e2d2a60e66317214b249f0ef40d2f852285ffe9b"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_BathV5_14p35_0f0ecf": [
+   "StaticMesh",
+   "scene",
+   "6e9369959765e5433d38400f1c6d8c925296f1636f9612af67fe0d934f9fc3dc"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Bed2_30e07d": [
+   "StaticMesh",
+   "scene",
+   "7d0c131dec88240cb9f24a2ec08aba615f036c6acc3a8c945d2c672f445900bf"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Bed3_f1ddf8": [
+   "StaticMesh",
+   "scene",
+   "eae90728fa6db849858807768beeae5ec70145657e8a11aab2fdd151925cb037"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Corridor_36517e": [
+   "StaticMesh",
+   "scene",
+   "2d27a5f1f2b2cdc72cff40817c994eb041ad357a619e906bc4325368abf1167f"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Corridor_East_fd4de2": [
+   "StaticMesh",
+   "scene",
+   "d9e0ae848dc381120a25273d80b3a864e45914afff8c9b53d4b3d72b552f88e4"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Corridor_West_101144": [
+   "StaticMesh",
+   "scene",
+   "4557245a0959bd3d4f5d278ce87ee04a907d363257138cfcce30adc786971f63"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Foyer_e4c4b2": [
+   "StaticMesh",
+   "scene",
+   "849c82221f1b330567c15cec2097ce294aafd14e26c2fc62a35ddb3807e0f2b0"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Gym_1p65_14p25_60d6c9": [
+   "StaticMesh",
+   "scene",
+   "ca9dc1bed4abf6a29ede8afd565d13e8628d55e62cf47d5babfc8af5825921d7"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Gym_m1p8_11p55_48b7a4": [
+   "StaticMesh",
+   "scene",
+   "6eada4ddbddaf00d454b3dadf0e2e36b4d8782fb727ac974609bdf5c35923aae"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Gym_m1p8_14p15_bb53f0": [
+   "StaticMesh",
+   "scene",
+   "017a68b708eabbda88bd858bae98291dad970f55af09dfe4d71d26106b90f702"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Kitchen_b00e39": [
+   "StaticMesh",
+   "scene",
+   "91542070f5ff5ac917c3281945163f32fdc2ad9e39e5dbdb651891c499899098"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Landing_ab9af6": [
+   "StaticMesh",
+   "scene",
+   "b1e2cefb8b159cd5af6a5418ec37764c73501d62b4b62ae3aa8ce44e82f0c541"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Laundry_756a75": [
+   "StaticMesh",
+   "scene",
+   "5e1b33b5acf279c15baac519504123b3ee6b84d5d35d4b5676efa975fa7137bd"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Living_e32678": [
+   "StaticMesh",
+   "scene",
+   "6e19838bf4175df8e49884e4d67eda62a454b8236908356c0f860a3aca67d75e"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Master_e89f52": [
+   "StaticMesh",
+   "scene",
+   "8f6895302087631b4f50f79ed74167c2d12952294019f0360f660623b64217c6"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Service_dfa0ca": [
+   "StaticMesh",
+   "scene",
+   "0d9b79789ed8d24fa6e28ad3c7290c9665f96dbbab4114d35f2b02d0db672e93"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP13_LivingCeiling_e06b6c": [
+   "StaticMesh",
+   "scene",
+   "fc9fcdcae0a0f7def2c3f3a68a0374d37d43913c659517dc719f36c4feb0c551"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP13_OfficeCeiling_ccdc2a": [
+   "StaticMesh",
+   "scene",
+   "dfa605b4f1c79338cabd0b1aab84f1e78dece4ea9bc78917d3e7bb0b06a023b2"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP13_PowerControl_490376": [
+   "StaticMesh",
+   "scene",
+   "afe0eddc9da5c93000c3c88bce5c8cc08bbf042aac06626543f0e9d7a078be20"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP13_Soundbar_7fc044": [
+   "StaticMesh",
+   "scene",
+   "5e0f4f1b0976d95e30cf6e062b55f02abf8dc0b9b788ee43bbca3b2155ce523c"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP13_TVBackdrop_b0551b": [
+   "StaticMesh",
+   "scene",
+   "7b5507764e10771b14c15b0d23a56cadc51694417e2e873a83b4dbfc0c645fd6"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP13_TVBody_c8f6ed": [
+   "StaticMesh",
+   "scene",
+   "f690b081ff184941c3016db4a5a1370c444ff6f32582fbff7b7a302083cdb51b"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP13_TVDisplay_40eff2": [
+   "StaticMesh",
+   "scene",
+   "ba608f7b8284760a906c999318e02352c3b99406b93e71effa18e6713023e47e"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP13_WallBands_1a3925": [
+   "StaticMesh",
+   "scene",
+   "e3ee2c2d1f817a669ae0020b533ba53bc0aeaf562484c54435b9fb635817bc24"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP13_WindowHead_092aad": [
+   "StaticMesh",
+   "scene",
+   "7c025cb5c390e1810e065efe82f4f3d18e6e5ae33643c150f06a6e73d4531d3e"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP14_Sofa_9b96ec": [
+   "StaticMesh",
+   "seat-profile",
+   "a3d78395f1a5aed300d6cce9e8ddef2140fad29418337b8e1a71246a6c1a7382"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP20_FrontRail_552ed2": [
+   "StaticMesh",
+   "scene",
+   "96595e547ae501355cf700babc665c81e7659ccbfcf2fe6af0d1372da9dafbb3"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP20_SideCollision_afc242": [
+   "StaticMesh",
+   "scene",
+   "09ae4498519100645153073bb90af2d56b0ab2b6db40b6b2665147bba2a27f73"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP20_SideFrames_fbaa52": [
+   "StaticMesh",
+   "scene",
+   "0c326e65a76262a10ee0735548ed6ebec10b56786dc85655f03505363cf62aab"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP20_SideGlass_5c9f01": [
+   "StaticMesh",
+   "scene",
+   "5cd7a85044a544e64ca2a111ef1abdcf3c4ccbe4ea3b7605ae6f87c7596832c3"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_BathCeiling_a31ac4": [
+   "StaticMesh",
+   "scene",
+   "aa0d59b6241fd69808ae1ccfdcac8083d503b8fed5e9c4557668315a67d3c9de"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_BathExtensionSlab_6e1fc6": [
+   "StaticMesh",
+   "scene",
+   "4c531fcba149918cc6b982e241369e4e7d0ebf03cbc2e4aed438f183ce9d9254"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_BathFloorCollision_bd07ba": [
+   "StaticMesh",
+   "scene",
+   "00fef69eabe6d30c5e813f62ac8b3b456053407da8b9df264fa81b7a826577e8"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_BathLighting_10e7dd": [
+   "StaticMesh",
+   "scene",
+   "81904f620ec45f24d520f06705f424c599c140b7a8ec6b4947b06a696a3b5c18"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_BathMirror_0dbed1": [
+   "StaticMesh",
+   "scene",
+   "09864e9654deb425a14d386b814a88d5903907af577b52d147858d1d416307f0"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_BathNorthWall_f533ba": [
+   "StaticMesh",
+   "scene",
+   "d23f78a53b22e5de8b3ab3e9e3086fd321ab82e660e1976050c738de68aaa3a4"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_BathShowerBase_37ca69": [
+   "StaticMesh",
+   "scene",
+   "86e453a00ed6b2cb56b9f20e67046fa96cef5edfe173880c1815190e60a9d2e3"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_BathShowerDetails_5721cb": [
+   "StaticMesh",
+   "scene",
+   "8e552a6b8de16a0ef1edcc470cf8361915a901a7c2eea7b1a0936c193c56201b"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_BathShowerFrame_d511aa": [
+   "StaticMesh",
+   "scene",
+   "9fd8aee2d45ce4804b6160cff939683a03d0ed5d0742b69ed5ee0ea564d4eefa"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_BathShowerGlass_0616a6": [
+   "StaticMesh",
+   "scene",
+   "271704d969d026343832a17454c825e614c6b40d63e71c6be75684277100e381"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_Door_Balcony_Frame_97827a": [
+   "StaticMesh",
+   "scene",
+   "065e2692d46dd398a78c706ee289704d7e2acb241a827721fde0be63796574b2"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_Door_Balcony_Leaf_088a60": [
+   "StaticMesh",
+   "scene",
+   "38b8a450d2d6b84665c9cf1725802e2fc32a8d4754fc1834e8751c9f3c47f8cd"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_Door_Bath1_Frame_1285ad": [
+   "StaticMesh",
+   "scene",
+   "909459c11b891e01aa991136d24d9c1757b01da22d95498d190863d9e6384cb6"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_Door_Bath1_Leaf_21d2ac": [
+   "StaticMesh",
+   "scene",
+   "061dacf460c4d14c8dcb0d86b2c189574149c597379657e23c6af3ce19254e27"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_Door_Bath2_Frame_9045fe": [
+   "StaticMesh",
+   "scene",
+   "7790145783c40fb6f2e91f090f90be5abec747ec9322a16ba980bd5892b3471e"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_Door_Bath2_Leaf_411957": [
+   "StaticMesh",
+   "scene",
+   "418f92d13655d5a4289f7c1e2bab09690304c58389e7a4996648c60de6425e48"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_Door_Bed2_Frame_fb1bd9": [
+   "StaticMesh",
+   "scene",
+   "12868f45d28989a310591466d33d77fe039c18cd31d5478444d85dd3bff35139"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_Door_Bed2_Leaf_18b342": [
+   "StaticMesh",
+   "scene",
+   "a4a490b193ab7ae878355860ba18cc1a4bcbd456ea73477e82c28e96a27cc360"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_Door_Bed3_Frame_f4c328": [
+   "StaticMesh",
+   "scene",
+   "1a37288ff5a315d373bfa5ef666b3821f2a05175b1fae78722bc8605dc499a50"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_Door_Bed3_Leaf_388854": [
+   "StaticMesh",
+   "scene",
+   "94d72470494514f29e2c79278c0ecde0362a2734e5ae720130a93defe2e6ff3f"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_Door_Entry_Frame_42161f": [
+   "StaticMesh",
+   "scene",
+   "cf531d7e9a4ffe569213de57c17e6b88072b48d8729c847d3a54965a42c56b2d"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_Door_Entry_Leaf_753f41": [
+   "StaticMesh",
+   "scene",
+   "5ed91aaee2db0065ce42c677cbbbeda5a457ebf51529396e1e717c9cf5f1f49b"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_Door_Master_Frame_bac0c5": [
+   "StaticMesh",
+   "scene",
+   "8cd2f1b811f468ca881b7e59dab04e6bf94ca82bd7014d3e38375430423a4486"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_Door_Master_Leaf_bdc08d": [
+   "StaticMesh",
+   "scene",
+   "331ef2c0441607cf2433919fb8350259e4169771192d79e6e46cd6b1f115c01e"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_Gym_CornerReturns_d6ed19": [
+   "StaticMesh",
+   "scene",
+   "91b6cfdd01133b7fb2f17ab824f9d477d8a28b1dc1ae2994ccd7bedc800b8b0d"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_Wall_Bath1_98e84c": [
+   "StaticMesh",
+   "scene",
+   "3e49f2e737c560c778734210a168245320ca3fb1bc583ec5647f65f2d639a252"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_WindowPaneCollision_0ff425": [
+   "StaticMesh",
+   "scene",
+   "eded51dc678c76aed4ff64ff83d662805bca6b2fc07fac97028535cdb4d9b3d2"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP7_ComputerChassis_6ecde6": [
+   "StaticMesh",
+   "scene",
+   "b63192a38a8c8eafa94738de907326a29deb9b0425cd49741006ad5309168b08"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP7_ComputerDetail_3b54e2": [
+   "StaticMesh",
+   "scene",
+   "59c67715e3cd82812875327eb635cd59f1b9dd297688d3f95a35f968e2b1a716"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP7_ComputerRotor_3f5e84": [
+   "StaticMesh",
+   "scene",
+   "e17b4a80066ec68fca6ccd394362d0a50629a3bf0157e2322d9d94fd6bbf897d"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP7_DeskSeams_ed1611": [
+   "StaticMesh",
+   "scene",
+   "bb49a1a906e89e3af2bff1d04ae9b9e055874e28c39765d2fd5f779ec89219ec"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP7_GymWeightMarks_2916b6": [
+   "StaticMesh",
+   "scene",
+   "60ad0cf498f144630fc63d4a1239d7380822df3d7b02635adac55b7302df06e7"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP7_KeyboardLegends_400c63": [
+   "StaticMesh",
+   "scene",
+   "f268933e8d6a18caf01fc26494bb62502d738bddfa916be79f750c47c2c46a7c"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP7_OfficeSeams_10e67e": [
+   "StaticMesh",
+   "scene",
+   "9980bd6bd5943b33b626ed1ca8e0cbbdce4234514b3627b987e33aa696b555f7"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP7_TreadmillBelt_dca324": [
+   "StaticMesh",
+   "scene",
+   "5067cf8bd0e365e8cf75e191116a0739c9171f76d0241ab119acf99ffa1a759b"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP7_WindowGlass_e03945": [
+   "StaticMesh",
+   "scene",
+   "0653b87e6e18b52c3f485a19e27246bd6364a144cd57de2cb5fecf20d3be1203"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_BalconyCollision_0a5474": [
+   "StaticMesh",
+   "scene",
+   "278a0ab4d9de16c4db540ad5e6ca64fa09a719a05693304695d4212bf76d837c"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_BalconySlab_49b08d": [
+   "StaticMesh",
+   "scene",
+   "8417f50b563d2597f6bfca97645cff5580c9c4509fc0ba54df9676c89cf59c68"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_CeilingTrim_Bed2_368e25": [
+   "StaticMesh",
+   "scene",
+   "d145fe3f7818a58269849e295f1cb13740e6e5bbebd0e0eab8588de744678e0e"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_CeilingTrim_Bed3_cc188f": [
+   "StaticMesh",
+   "scene",
+   "bee8441bfda0eed58f29efb2330536576663a502d32bab7c1685454c8925e27a"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_CeilingTrim_Corridor_d9db47": [
+   "StaticMesh",
+   "scene",
+   "2abe4c47946d883f695b0085c4bc7cfafc438e11fd8b159e5c98be02ebefb9ef"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_CeilingTrim_Foyer_2a6c3f": [
+   "StaticMesh",
+   "scene",
+   "7485875f8af3ce860a17e6732958f595c84ee76ae8c7b9559c9ea89461d8633b"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_CeilingTrim_Kitchen_601960": [
+   "StaticMesh",
+   "scene",
+   "798859137ad1c9320a178e550730a49dfb6fb70dc00d338da40c33b52db54b41"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_CeilingTrim_Laundry_ecd2dc": [
+   "StaticMesh",
+   "scene",
+   "aab1e1ebf0d676da551b76f53f66ba9dc1afe531e81b91d6639d69bc12ab8fe0"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_CeilingTrim_Living_46f88d": [
+   "StaticMesh",
+   "scene",
+   "6463ba2b3a2c60fe973b3f804a15d028eb4c5036a605b6e02d61027da9cbc014"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_CeilingTrim_Master_64d771": [
+   "StaticMesh",
+   "scene",
+   "bef267c09ccb294c50b80114b00f915d38ac924357b986cfb329c339c8b06832"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_CeilingTrim_Service_6c65df": [
+   "StaticMesh",
+   "scene",
+   "f229fd76d0efad5237a42df2341fcbd71592e29359c04645a907e260aae2fc7b"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Ceiling_Bed2_6741fe": [
+   "StaticMesh",
+   "scene",
+   "e1e63f8b139b0e926cf5b00d8d55a8922059c00063d8fbd8fc92f3c0076b3ef1"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Ceiling_Bed3_cac8de": [
+   "StaticMesh",
+   "scene",
+   "085102ca6b384c480fa2d21ad2af47f5ae29632d24967b91bb17b6e4f147c666"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Ceiling_Corridor_8f13b5": [
+   "StaticMesh",
+   "scene",
+   "c2d497048e7d7464323f82894ec29f53ef2a91a9e298d692e47412e213dcc7ef"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Ceiling_Foyer_36382e": [
+   "StaticMesh",
+   "scene",
+   "e25a40c7271270a5ab37e7c563b2707ce7567e34232aee00fd5ad7113b1de12a"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Ceiling_Kitchen_7f9739": [
+   "StaticMesh",
+   "scene",
+   "07fe2007323268e33a960b5c7a0892c8b47dc44a5d771c2beded224a93c83170"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Ceiling_Laundry_a81ef0": [
+   "StaticMesh",
+   "scene",
+   "4d0175af87cd51cb131bbde6adeb7045be3059560d7f2ce6f37337811787dac3"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Ceiling_Living_be61ca": [
+   "StaticMesh",
+   "scene",
+   "667ad6dc2bc4b5abe32300025c023d4465bedd0b8cabdab91d7082c9bac55d5b"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Ceiling_Master_24645f": [
+   "StaticMesh",
+   "scene",
+   "dd57d55a2bb59546507d9b120886e7978fef1bd748fdd664d888193ca4490b26"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Ceiling_Service_fdfd0c": [
+   "StaticMesh",
+   "scene",
+   "734b65ec4d2fee62ac3ae2b71b948966d0780d9b3c6ce2e92dceaad8462268d3"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_ComputerGlass_8e80ce": [
+   "StaticMesh",
+   "scene",
+   "af43a712c9c66af137157071c17c2c02de587a6eeeb7129eea89e0dc1dcb2625"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_DeskDrawerBody_974bb0": [
+   "StaticMesh",
+   "scene",
+   "8a8db62ea9b16f3a48c7e089aa036e628683c134449f5357dff1b48f057d3b31"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_FloorCollision_b9bd79": [
+   "StaticMesh",
+   "scene",
+   "45f6405fb18ec5f339dadf1f08e0f1d0d6aa0beca8630111c084f44240041869"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Floor_Living_de4afa": [
+   "StaticMesh",
+   "scene",
+   "e310811b8159fcef39a84235929d3e8491471e1b19b4d67f610bfcb29388ff7e"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Foundation_fe8ede": [
+   "StaticMesh",
+   "scene",
+   "e369ca0bc85379068c5a2e9b3f134fae967b197cc5a2e50afdf661cac6699e1f"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Gym_Ceiling_e1c027": [
+   "StaticMesh",
+   "scene",
+   "c1afdbcac1b5f96554d2a2f5f9f66dc0712762e2125dd8319cb38ba13a09230c"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Gym_ExtensionFloorCollision_85da89": [
+   "StaticMesh",
+   "scene",
+   "8562f409b3cfa3796ddeaa11ee9101f636993c8da383894f36c078a205be9acf"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Gym_ExtensionSlab_6b8f26": [
+   "StaticMesh",
+   "scene",
+   "1d9117d42343b6b68a2585dc24657e7e881db041022756b99cca82c52052ed3b"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Gym_MatCollision_8d0271": [
+   "StaticMesh",
+   "scene",
+   "04ad34120e8e1cdd437efe54d38d82d3b7ca0d9c7b0ac2cc53839b82a1207438"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Gym_OuterSouth_5815e0": [
+   "StaticMesh",
+   "scene",
+   "f14bfcfab5670073d5703c3ac0bb2204ab50a10fb9205366fe2655b9d79e95e2"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_LandingCollision_9425fa": [
+   "StaticMesh",
+   "scene",
+   "cf0df562889020d2b71667b7588beda21fcdc06f9ce2c02f49800531bd2412fe"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Landing_End_ceebcd": [
+   "StaticMesh",
+   "scene",
+   "536437bcb7f6df8a9a880f79912485d97eb72196f6be6f17b7d7e7e558e98e1d"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Lighting_Bath2_9fffc9": [
+   "StaticMesh",
+   "scene",
+   "9ae4891064e94dfc32d7adf45d5b401abcefbb70dee1ed8c1145db9e5210c160"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Lighting_Corridor_619af3": [
+   "StaticMesh",
+   "scene",
+   "5a98ccc6aa4f79839b5f6db3c185029c30734f23ce8d2e3cf710007840a1ae9d"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Lighting_Foyer_99f30b": [
+   "StaticMesh",
+   "scene",
+   "a71bbd34b32d4419b5a462f6dbc9182de27b9e738025cf2b2ef7428f4d2a308f"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Lighting_Kitchen_135376": [
+   "StaticMesh",
+   "scene",
+   "864246fc0fdaeb8c3757486ddc8d3212a9e2450f57841212f3fad6c3b8ba9143"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Lighting_Laundry_f3fb39": [
+   "StaticMesh",
+   "scene",
+   "d19461f2e47aa5ed96d86a9bc899db990c447503f984f920b18c570d602a8307"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Lighting_Service_1d7618": [
+   "StaticMesh",
+   "scene",
+   "7c9932c232f8ca6be3c04571642431b7860e2ad5836b7e3d483e99da03b013de"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_LivingRug_a8404a": [
+   "StaticMesh",
+   "scene",
+   "869debe3d8e9aaf3e43f9039e909f6b5bed034cd93d52a624705069a7e3837fd"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Magazines_934a0c": [
+   "StaticMesh",
+   "scene",
+   "f87023161eb155ccdcf3b7e10939893326f9656caf186fee0b607a73b115bfc5"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_MediaConsoleCellBody_6eec06": [
+   "StaticMesh",
+   "scene",
+   "66ee6e71bac1b20677a363d00176492dd6d65f173f3cccd54ec981714d521de7"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_NightstandCellBody_2792ab": [
+   "StaticMesh",
+   "scene",
+   "4ff1211d47e03698e6fb740c5f02355a7d6f2253ad03819949f6874284b72dc3"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_RailCollision_7a5882": [
+   "StaticMesh",
+   "scene",
+   "70c0bfc8fb999cb4427772a27c6bee9947fe8c1852d031809ae03455545f2cfb"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_RowingMachine_7a1ef0": [
+   "StaticMesh",
+   "scene",
+   "8f4b19f203cef9685c7cb000adea8c369f8b983bbf20df44ee888e5966e5f734"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_ServiceWallBody_d8d90c": [
+   "StaticMesh",
+   "scene",
+   "43d83c972b650c0daf829e2029c3bbe737b02847209dffacc72a05e148fd98e4"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_TrainingBench_004e10": [
+   "StaticMesh",
+   "scene",
+   "d0a4f00c8da696ee88cec8b566c8d52909e8b1705f8cb159f2f8cc29e132127f"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_VanityBayBody_49386b": [
+   "StaticMesh",
+   "scene",
+   "c988dbe8ba2b3f9f0210dca90652bcc5885e9ee755070987d9b7989442367dfc"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Washer_4e6d8f": [
+   "StaticMesh",
+   "scene",
+   "4078e63e527244836c8d87f58d924238c1e7cc965aa98c69bcec61b0f30b4af8"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_BedRefined_66d11a": [
+   "StaticMesh",
+   "scene",
+   "6a37f0b765c86d33a570c55093aff0c041ed3cb5fc2b5b498286566c7c46c5ef"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_BedRug_2e172c": [
+   "StaticMesh",
+   "scene",
+   "a60057371952c9ae0fc3987ec793c0fc08ad6b5ce189dbe19b1660f9d4bd5089"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_BedsideBooks_098627": [
+   "StaticMesh",
+   "scene",
+   "c2182b17cc34036ecf95a3643f265f3afff69a76eba2f45f3eb8e453becb1638"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_BedsideTray_2a4366": [
+   "StaticMesh",
+   "scene",
+   "2752462feb1f32b9de524dd6cd5538a930bec7094ded6795274ba7baf0abc96d"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_BenchFoldedLinen_35c624": [
+   "StaticMesh",
+   "scene",
+   "f4386bd73997816fcc0986026dcee2b5b9f5cff3b10d8cdc5a1c44a460cd0cb8"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_DeskLife_69dee6": [
+   "StaticMesh",
+   "scene",
+   "7f9bfd180208b085a744e60910ff56923529267eca913ce2831e5166a011f6b0"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_Headwall_3e1532": [
+   "StaticMesh",
+   "scene",
+   "8554ae192b865c340f27bed250f974629695de2ff9e3987b27fce4a9adc10764"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_ReadingFixture_a2a560": [
+   "StaticMesh",
+   "scene",
+   "b16779886812d14a6c1092e97289c6db48af175f74647755d1ef1914e4f6233b"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_ServiceSpine_24c043": [
+   "StaticMesh",
+   "scene",
+   "7022802e4839e2282282babd3d721a5c3e04720cf8c2902a07e182d6644f4434"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_Slippers_8c6339": [
+   "StaticMesh",
+   "scene",
+   "551f110e2134ad019ba2a8fdb2e51cc2afee2f62773ae26b85c6aa99df8153aa"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_WallShelf_e15a13": [
+   "StaticMesh",
+   "scene",
+   "0e4625a4c1267dd44d0fc16afe37286115c9040c8542b0df4134b95d22129a84"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_WindowBench_3a82b6": [
+   "StaticMesh",
+   "scene",
+   "40afe4865473009c188e9e62677cf8daabb58e519947a035cfda92e3408ca69f"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_KP_BaseBody_099880": [
+   "StaticMesh",
+   "scene",
+   "e741d6157cf45554ffa65137ab0d6d049b57950199c6c70da516fe00a9f679ed"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_KP_Dishes_c6598a": [
+   "StaticMesh",
+   "scene",
+   "dee641fb4cf985ec6940f3d6377b99fe66da33e4f778fbf972bd43a86c9aa21c"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_KP_FridgeLowerBody_baa1ff": [
+   "StaticMesh",
+   "scene",
+   "ab3b31dbd20d709ce208299d9522681424749d25772551c7ff9c306b2f63f2dd"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_KP_FridgeLowerDoor_8a1d16": [
+   "StaticMesh",
+   "scene",
+   "06ba3931c80ef0db4d34f3d29069357243c45811a63c1a881a0ac41b1ff622ca"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_KP_FridgeUpperBody_29247c": [
+   "StaticMesh",
+   "scene",
+   "1a734a721866352aaa3cd2ed6a1632fd6778c160edea28078f45730af35bf8a6"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_KP_FridgeUpperDoor_9f93cf": [
+   "StaticMesh",
+   "scene",
+   "2c77ef30e0024ed245391d317323e7d9ff521c0872b327f5714a4678c90a8925"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_KP_Prep_a6d961": [
+   "StaticMesh",
+   "scene",
+   "21da6847d75416065860042cc7b77737542a9794193a8550126b188921be05d4"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_KP_UpperBody_73fe49": [
+   "StaticMesh",
+   "scene",
+   "4d98a324f134d79fcf89ba25fd6cf902a5a930d91a669497167acf39577b4740"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_KP_UtilityRail_2c3de3": [
+   "StaticMesh",
+   "scene",
+   "95320529703323398da825409689af5d855dc77256f45773d3999b80e3e8e7bb"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_KR_CoffeeEdgeBend_f2932a": [
+   "StaticMesh",
+   "scene",
+   "3be89a771c7d473d9b3b582649324bed660025a1601bf6e20830d2b61e3ec99b"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_KR_CounterContact_068518": [
+   "StaticMesh",
+   "scene",
+   "b31c5eae6938c129080eba26213957a4695a27979c2aaba492be24eee802f74e"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_KR_KettleCollision_2866aa": [
+   "StaticMesh",
+   "scene",
+   "ba57af2c3dda456014deff1f91dd81490f894f301df181ef51009cd605790bb9"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_KR_Oven_0bef43": [
+   "StaticMesh",
+   "scene",
+   "525d2cb000c73da4befa35086d7b45e66b640360070b407599564383174a0355"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_KR_PowerHardware_86d66f": [
+   "StaticMesh",
+   "scene",
+   "503e23eb59eff2a5b240f5745f701606ff72b4d884747c29c657cc45b6a69c2f"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_KR_SinkBody0_a40a25": [
+   "StaticMesh",
+   "scene",
+   "cfdd7e87ecac7cd81cc84fec148d25c8e7de4e3eb64fc8a6b306b65d3a917b92"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_KR_SinkBody1_00aaef": [
+   "StaticMesh",
+   "scene",
+   "48d108f047b1eda74241ab84ae960a45fece78bdb842cd8236c92592bcf4f4f4"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_MedOffice_ErgonomicChair_80cbb3": [
+   "StaticMesh",
+   "scene",
+   "9176f459c712a49628dc530d51fb185f084f042663d4d7e416ab4c914cbf7906"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_Staff_Chair_322e9a": [
+   "StaticMesh",
+   "seat-profile",
+   "a12143c2c417379c7a6203d6b0bb40e82375f97075f71e0b94bd7ccc392bd682"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_Staff_CoffeeTable_032e87": [
+   "StaticMesh",
+   "scene",
+   "73d1926e15a54629139b30d0aa5bc9e58a09cdfa98dc687ab6cb18d276d45dd2"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_Staff_FridgeLowerBody_V5_b96fd0": [
+   "StaticMesh",
+   "scene",
+   "5d38b723644551a51ac0f7c7013afc0a8a481813c09f838cd29b957b75f1bd24"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_Staff_FridgeLowerDoor_V5_adf284": [
+   "StaticMesh",
+   "scene",
+   "9f1df7751366b24f9de800ea5b7dc1c476548aa61237f74abe8fed2cf9b0f1c3"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_Staff_FridgeUpperBody_V5_f6b361": [
+   "StaticMesh",
+   "scene",
+   "c632113372c310673cfb38af3fde341289205f13d740eba20d38f5254352f1ec"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_Staff_FridgeUpperDoor_V5_2b548f": [
+   "StaticMesh",
+   "scene",
+   "2c002f32e79860a10dab2bbc2a265ac476dfe5ebb9c1ba38cb876fd2799a4617"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_Staff_ShowerFittings_V3_378dce": [
+   "StaticMesh",
+   "scene",
+   "75e71974b686827f4378a762e459274eaa1974043b6d102d0b29ba669660abcb"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_Staff_Toilet_V5_a69673": [
+   "StaticMesh",
+   "scene",
+   "b766d23095eb276db90255318f0684898f91ff50e965c215a5fd858317e1aa01"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_tropicalPlant_01_01_82dade": [
+   "StaticMesh",
+   "scene",
+   "67859baedcbc3fe0c1749541fbfdd5e9251deeeb1d6d37060d5d57f0281eb2d4"
+  ],
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_tropicalPlant_02_01_b4b1ba": [
+   "StaticMesh",
+   "scene",
+   "c2bcdc1e8715a553d8b126958796c8698bd01176bcd49367a266aea955b0dc60"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AC_CyberWorkstation_7634e3": [
+   "StaticMesh",
+   "scene",
+   "b17434c6a67ac4fe39cca1a4bfc3b8391af46410228b94065acb13dbbe0a610c"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP13_GymCeiling_216ead": [
+   "StaticMesh",
+   "scene",
+   "9845dabbc59c2b63b2b7cb8a3c7054656453e411097ef61f272caab9d15f6238"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP5_BathFinish_ffbb7a": [
+   "StaticMesh",
+   "scene",
+   "08f573734685ed0cbc6e6c4361fc2dddce4c81044ddeb5a9cea32329896381b2"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP5_Wall_Back_5c6bf1": [
+   "StaticMesh",
+   "scene",
+   "e56747705249dbabbd0afadf49d132277a3191bb9660c9ad6b858052605c7c7a"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP5_Wall_Bath2_6b5302": [
+   "StaticMesh",
+   "scene",
+   "124fd33c14ed446da26a150446fd783342d7bf1f1621d2c43e234649294a90cf"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP5_Wall_BathDivider_a0642a": [
+   "StaticMesh",
+   "scene",
+   "83c8c2195cd4a2e383d3f0faac571494a4a03fdc6adc707e942548ae6646a1e6"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP5_Wall_Service_64359e": [
+   "StaticMesh",
+   "scene",
+   "c2cf744556f35b10800eec70d0d63b00471061113795f1a4751ef1cd10162aab"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_BalconyRailGlass_d06382": [
+   "StaticMesh",
+   "scene",
+   "8704166e67ccd3dd5312a35c42c954eeb1682dc865b6e1ff1c2e03671b9c8abf"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_BedArchiveBody_a575fa": [
+   "StaticMesh",
+   "scene",
+   "308a880efa0330d75a6250b40411e1751183f2695ad1d13e4a9bd85462a50e2b"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_BedArchiveFront_3c91ff": [
+   "StaticMesh",
+   "scene",
+   "d5077503bcc7415da9885f6c46959825a22db53fe8a27f94323995312ad81e7b"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_CableTrainer_2a91ef": [
+   "StaticMesh",
+   "scene",
+   "37dc67fbbfd522fcc82cf4e092bb5e90d440083eccff4a34b3863bc429c8b5f1"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_CyberArchiveBody_3bc795": [
+   "StaticMesh",
+   "scene",
+   "528285f4122815d7d7129095290af52567258a988cf78c2636e260ec8b9eacca"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_CyberArchiveFront_6ce668": [
+   "StaticMesh",
+   "scene",
+   "a2bd4cb6951b2986546c027c0a88c7aa7d6ef298fce4fa33d3969549d1e291e9"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_DeskDrawerFront_378b84": [
+   "StaticMesh",
+   "scene",
+   "a80fb2514a54bb121c33b913dfed0aa69eb0ceaea3b8553ff658a89ebcf5b8df"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_EntryCabinetCellBody_63ed4b": [
+   "StaticMesh",
+   "scene",
+   "6f8c3abfb1f1ba48ca022ac3f48b845ca0614a5d78f2ff1c987759435c135e8d"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_EntryCabinetCellFront_483332": [
+   "StaticMesh",
+   "scene",
+   "31a89aea62ded5bac681c8fb1429ef39f1b8311a47cf99f462c26fce685b9ea3"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Floor_Balcony_a2fb97": [
+   "StaticMesh",
+   "scene",
+   "84d20c2531465101ece8e0632636ff88f1678018d2c5bb1d7881fc0ed2ebb638"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Floor_Bed2_5e3415": [
+   "StaticMesh",
+   "scene",
+   "bff3033453ccf4298c961ce222776d28edf888b290e4519cd36be7db37542087"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Floor_Bed3_ceabb9": [
+   "StaticMesh",
+   "scene",
+   "3d27445e84527aaea2bcf55979da18ed79071cf34c070378c847230ca70149fa"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Floor_Corridor_06474e": [
+   "StaticMesh",
+   "scene",
+   "6a1b03dce7807af41489e1ee42344c30670a05a1275b0cca82168974d16c28a8"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Floor_Foyer_2827ba": [
+   "StaticMesh",
+   "scene",
+   "66b3cfcbfb0d3715685fa1b0a86dc35e541fdc9e12b78daf9c1de27a4a8fce16"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Floor_Kitchen_8989a8": [
+   "StaticMesh",
+   "scene",
+   "5735ff7ebc32caf9a6ad29aaf6d6b6772249badda7d01104d0bd141599fdf924"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Floor_Laundry_c9ac26": [
+   "StaticMesh",
+   "scene",
+   "d5be54f12d754e95149ac19ab7b08ed1f887b4520d3c832da79f1cb71cc681b8"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Floor_Master_20f72b": [
+   "StaticMesh",
+   "scene",
+   "b0276c38d0461f2f8e7ca1b8c5cc44874e21b1b39b0bcb338af822cd64353d6d"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Floor_Service_845e49": [
+   "StaticMesh",
+   "scene",
+   "d5f36ac6a935df2ee736568991173ddf3d4c46333532a8fc2142236d61aed88a"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_GymLockerBody_c9a16d": [
+   "StaticMesh",
+   "scene",
+   "bf8efbbca61e42858dea5e7e796ba5f83e55535661aa16b90eb2e4a0898cf8ac"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_GymLockerFront_8d8a70": [
+   "StaticMesh",
+   "scene",
+   "2c40f4e3c0e27bcf327ac46e60330d85d66b1fc2daf9f2c0bfa5cf2a81407dc5"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Gym_Fixtures_6a0a09": [
+   "StaticMesh",
+   "scene",
+   "8e9ef47c3e5c3a7823aa24dcb15320b542e311764d9d5835c6b859af25735a62"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Gym_Floor_b22357": [
+   "StaticMesh",
+   "scene",
+   "960542c37ac7ef8603aca4d3a98d89b18d62c4f487289e935a97ed5539d43cae"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Gym_OuterNorth_f64c7a": [
+   "StaticMesh",
+   "scene",
+   "eccb9dfda62ec3cbd462d8b92fa6165fb14e27bce5f82014ee41351a542d3f23"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Gym_OuterWest_f938c1": [
+   "StaticMesh",
+   "scene",
+   "db37fe9abe7398534d3fe93845012fe61d0d1ae1a7bd210443a75c319aeacc95"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Landing_East_923435": [
+   "StaticMesh",
+   "scene",
+   "d4690bca90cc5412962bfc9fb17c8e034ed4e09c530a3f838fe786bc4a7845e6"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Landing_West_b8f8b7": [
+   "StaticMesh",
+   "scene",
+   "7208698969704e35b9fd8e57826f7058955dbdcc6e64694ea7d3ae24aa7752a6"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Lighting_Bed2_ff0746": [
+   "StaticMesh",
+   "scene",
+   "6dce3d9d311bd7949964495ef4b39f9dea3ff48c69d83910d7eb8eaa0b57200f"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Lighting_Bed3_be701e": [
+   "StaticMesh",
+   "scene",
+   "c05edca2ecf42fea21d51c7fb659eadee20deeceb85c91a6ca5d4f95d0e81631"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Lighting_Living_421002": [
+   "StaticMesh",
+   "scene",
+   "4b97b78ad34a5f15a0e35cbf75531e025821eda54ba410ec7d5f0480926af6fe"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Lighting_Master_0597ce": [
+   "StaticMesh",
+   "scene",
+   "716d7986f42e79059261b58d005f2649154f43d127b725234296218996063552"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_MediaConsoleCellFront_ff8ad1": [
+   "StaticMesh",
+   "scene",
+   "445ab6b0974ec865e02c314dc564b872ed0c24d14aaa30a729cfa69e1dd36950"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_NightstandCellFront_295557": [
+   "StaticMesh",
+   "scene",
+   "b81d53d5681d09faeccc23a3e43b43615d01c3026f2a4ab9e2617e8f8d575fe9"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_OfficeWallPanel_365419": [
+   "StaticMesh",
+   "scene",
+   "76964b2ef9641c68c39702dea3c4838998700fc296aba27d55ea64c1988a6942"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_ServiceWallFront_62b17c": [
+   "StaticMesh",
+   "scene",
+   "39beef6c2047afe324f4baa15b692b0318a4aaafe153079a101589337b2ae41c"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_VanityBayFront_11d96b": [
+   "StaticMesh",
+   "scene",
+   "cf12308ea0734bde107877631905e192a4a02bdbaf718c3f1c8098e46f06b19a"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_VanityTop_b713ae": [
+   "StaticMesh",
+   "scene",
+   "70b4fe7adf9cca71fdc0f8832d09357383c91cb94c8188da137514f6ca8c0187"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Wall_Bedrooms_640f08": [
+   "StaticMesh",
+   "scene",
+   "15972661e6fd4e75cf5033dc2c4615f05a95ec90cd15a845fff5b75771ad4e03"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Wall_Kitchen_9a3054": [
+   "StaticMesh",
+   "scene",
+   "c248d1cdc391e74d94b6d8877e1239673c94b8813a4dde5105becc5cba8d0aa7"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Wall_Master_0c421c": [
+   "StaticMesh",
+   "scene",
+   "86b45c7248738838228a558870502a0d793456ad6d442c4429afd64f547230b3"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_WardrobeCellBody_51f133": [
+   "StaticMesh",
+   "scene",
+   "256ed27eacd0e1d8a5a3d3dde2e65bec88b0bc0881785b26a2acb8ec94c0074f"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_WardrobeCellFront_fbd521": [
+   "StaticMesh",
+   "scene",
+   "44b7e34a43508bbdd9b4fc5886df2c8e129ae1b7c199b6cf986ca422ac0bcd7f"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_BP_DeskRail_4150ed": [
+   "StaticMesh",
+   "scene",
+   "64a1181d291002547d415fe9c7727d6061c175b61456e2fed9571e37120f7cce"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_BP_LaundryBasket_23d311": [
+   "StaticMesh",
+   "scene",
+   "94d9637258a3d1e5d438b3437798f0f3cbc0d3489589168dc87c10bfb175a78b"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_KP_BackSplash_ece593": [
+   "StaticMesh",
+   "scene",
+   "11320a60468364f63f7d6d5c7b372a2941f69adf4473b59501f9bc6b6d14e8d6"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_KP_BaseFront_4c786e": [
+   "StaticMesh",
+   "scene",
+   "1c517ce8db8538caf4f6c1cc9d3d3a1f00cac636c1b5f6049bbc49507f987c82"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_KP_UpperFront_872d54": [
+   "StaticMesh",
+   "scene",
+   "493faa463e8abe2910e5f8fa8367f287d855b63070084add1251b6df2792714c"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_KR_CoffeeCollision_d8679c": [
+   "StaticMesh",
+   "scene",
+   "b63cdb554acf1b535dd4e537291d33eb591679159e211ce231b2ce1688eca2a0"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_KR_Sink_584831": [
+   "StaticMesh",
+   "scene",
+   "a135b28b9ec7103ac50319cb73957168e310727d79a4dd627813233f1cfc91e6"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_Staff_LaundryBasket_V5_496430": [
+   "StaticMesh",
+   "scene",
+   "79d54e157a5cc7c863ed18fb5f122ba3a7ee4e5d78cf61a487ca58a9252ad353"
+  ],
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_Staff_TowelRack_V3_c751d7": [
+   "StaticMesh",
+   "scene",
+   "48c9db8c1e8339b8de6d60141a241f7e065f71f96a3cf22c7b40e49830c9336e"
+  ],
+  "/Game/Props/ApartmentR23/Detail/SM_A23_EntryMillwork": [
+   "StaticMesh",
+   "scene",
+   "0ece6a6f40c3089fe2be34cda4ea542a2bd11f3606f6a28f82f02a9de7791eb4"
+  ],
+  "/Game/Props/ApartmentR23/Detail/SM_A23_KitchenBands": [
+   "StaticMesh",
+   "scene",
+   "04f98ec34cad6a40fc7e83841dc02d09cee7689b02135ae4ecb3a707b88c8571"
+  ],
+  "/Game/Props/ApartmentR23/Detail/SM_A23_LobbyTrim": [
+   "StaticMesh",
+   "scene",
+   "0a5b4e7e181b5ee5f4644e74d63e37f91235dc363ca21017b17078bd20a6225f"
+  ],
+  "/Game/Props/ApartmentR23/Detail/SM_A23_OfficeHead": [
+   "StaticMesh",
+   "scene",
+   "992290a950bb970c7db187dfb5bb0a956f9b8937da89d7e3189ce4dbe1c3132a"
+  ],
+  "/Game/Props/ApartmentR23/Detail/SM_A23_PocketTracks": [
+   "StaticMesh",
+   "scene",
+   "3dd8e41e80a4d4743f37dd86d28270688dac5559fd5cdf0ecb29227c5045d1ba"
+  ],
+  "/Game/Props/ApartmentR23/Detail/SM_A23_WardrobeSuite": [
+   "StaticMesh",
+   "scene",
+   "c0302776eec72c832e5b624b1daaab6f6d676faf4875d1988cb2df65767e48f3"
+  ],
+  "/Game/Props/ApartmentR23/Fixtures/SM_A23_InsetKitchen": [
+   "StaticMesh",
+   "scene",
+   "364b28536224668eeddef3f648a65ffaadef56dd5cc33dcff4509d84db4a5e01"
+  ],
+  "/Game/Props/ApartmentR23/Fixtures/SM_A23_InsetOffice": [
+   "StaticMesh",
+   "scene",
+   "3a0ebf98bf8d45bada7653ef405092d9e93f3571ead24f9c7cecbcbc941f8325"
+  ],
+  "/Game/Props/ApartmentR23/Fixtures/SM_A23_InsetRetreat": [
+   "StaticMesh",
+   "scene",
+   "052c8d328269d7a6c222b134f25e222c14e0e802a5a6e0ecb91d2979f82294cb"
+  ],
+  "/Game/Props/ApartmentR23/Fixtures/SM_A23_InsetSalon": [
+   "StaticMesh",
+   "scene",
+   "c01b00be2622c480dca6b50eee82e656296db2631213d436e5278a45c23735d7"
+  ],
+  "/Game/Props/ApartmentR23/Fixtures/SM_A23_InsetSecond": [
+   "StaticMesh",
+   "scene",
+   "7ef3eaee12f759fe6a3eadb0dc2c90453cd854bbabbefae86b0689beaf0853b5"
+  ],
+  "/Game/Props/ApartmentR23/Fixtures/SM_A23_KitchenBridge": [
+   "StaticMesh",
+   "scene",
+   "ae418bf4daf5f66030256810d89f080bbf6181181cb34030535e4dbff6bde9b5"
+  ],
+  "/Game/Props/ApartmentR23/Fixtures/SM_A23_ServiceStack": [
+   "StaticMesh",
+   "scene",
+   "1a97f56b1648a1d2e02f00d5644c8999f6bafeef2c1d689b1464bf029f167442"
+  ],
+  "/Game/Props/ApartmentR23/Fixtures/SM_A23_StoneBase": [
+   "StaticMesh",
+   "scene",
+   "7d67b13f6016540dde9563d432511e1b6df106bedbd0122ca7bd417ac5a158af"
+  ],
+  "/Game/Props/ApartmentR23/Fixtures/SM_A23_TransitAccents": [
+   "StaticMesh",
+   "scene",
+   "f461d8200df0e12b215278fcc6a778eb946faab2b3c28767f0cc77b9ab102f79"
+  ],
+  "/Game/Props/ApartmentR23/Inlet/SM_A23_Crescent0": [
+   "StaticMesh",
+   "scene",
+   "0c5af4c2eb1ca26a7ef6e15591f114e9c37af27ac16405591d0f156a0e91be5c"
+  ],
+  "/Game/Props/ApartmentR23/Inlet/SM_A23_Crescent1": [
+   "StaticMesh",
+   "scene",
+   "74422f55ebfbd47001becb003a059784f06532cb68b547a1f5efd4753119b3b1"
+  ],
+  "/Game/Props/ApartmentR23/Inlet/SM_A23_QuayEdge": [
+   "StaticMesh",
+   "scene",
+   "0fc7415e1db27e29e1e10220a489c840f0e1416046b7715c9f85817ab1b4058f"
+  ],
+  "/Game/Props/ApartmentR23/Inlet/SM_A23_Ridge0": [
+   "StaticMesh",
+   "scene",
+   "4d0b0447d4c38582527285fd3fe43b7cb6fcdd7ea12871a8c3ced6d6ae963e75"
+  ],
+  "/Game/Props/ApartmentR23/Inlet/SM_A23_Ridge1": [
+   "StaticMesh",
+   "scene",
+   "6ccc6a44441ad1e7ee21ec8370a03eeb0bad1767ba4ae0105b30f9ff50344b52"
+  ],
+  "/Game/Props/ApartmentR23/Inlet/SM_A23_WharfEdge": [
+   "StaticMesh",
+   "scene",
+   "2acd9fd874be9ec0cd3394248200e5e5e52d7bc969655b1cce8b20346eb5f9fe"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Amber": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ad53237e6ef8e4a7302c0cdd24ac7771886de4cb6c742924f5c81779d01287a7"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Azure": [
+   "MaterialInstanceConstant",
+   "scene",
+   "1fce5a718b019f05b478e1f576cd0eaa46d63ff33a7667c38955c05b175e3dda"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Baltic": [
+   "MaterialInstanceConstant",
+   "scene",
+   "95f628ff09e96878f41d51c907ea299871751f9308cb5243daec4e5d5a1d3cfa"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Black": [
+   "MaterialInstanceConstant",
+   "scene",
+   "36109aae165c785d1e9236e7abee7f036aed39d520c42576d33cba9b78ac7b6a"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Bronze": [
+   "MaterialInstanceConstant",
+   "scene",
+   "cefb11acdf3b101e588fe8b1b354ab7e9a38be808dac057a33b18ef56fd85064"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Bronze_140": [
+   "MaterialInstanceConstant",
+   "scene",
+   "1170cfb2ee11099592be73bbcda13c10877859072d792d4c1db0fe5ab621a4f5"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Bronze_150": [
+   "MaterialInstanceConstant",
+   "scene",
+   "10c9b16e362e09b97a9acb2f038df23d9dd6646472fc6aa2743c2dcf82eda497"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Canvas": [
+   "MaterialInstanceConstant",
+   "scene",
+   "67734b42ae18e3e438fb4f9e70b8b9a3908b68f77018f5329b662ce3045be56a"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Charcoal": [
+   "MaterialInstanceConstant",
+   "scene",
+   "74176f3ed8d927fb26cd8dc87ee0e0ed61fd337397c112eebcf9e972f6339751"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Cord": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ab95d35cb62716790fdb55bdbeefcd653c2dd303090b0fd18be6cee373bc924a"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_0029b2de041b": [
+   "MaterialInstanceConstant",
+   "scene",
+   "e3d009ad9ebaf55d9a7979f29d3759d15a1d11a0e9962daede495c73b0308ec1"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_0069ccb3532d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "53a6ff2c4756a4cbfcd0806460e4e9102d2408bd1571b54afa0490cd50219188"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_008f946b8cb1": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a1ecc6d80a4ae788c8edec6d36dd107d5c2dfc62cde4314ff1866731252d0524"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_02eda73b9b8b": [
+   "MaterialInstanceConstant",
+   "scene",
+   "7afefdcf79d4255772afe2f485375ab53dafbc2657c88a5df1a3c9d76c47a4ed"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_04019584be95": [
+   "MaterialInstanceConstant",
+   "scene",
+   "dc6dcb88c22275038d7bbdc6eb3bbfe370eff67c83fc71194cd5a3a25c6f181f"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_0445b698625f": [
+   "MaterialInstanceConstant",
+   "scene",
+   "0da2d25df33f4dacaed2721fdd8e05f5a3d092e9ca7a47ed18b9d507f92682ed"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_04f18746f520": [
+   "MaterialInstanceConstant",
+   "scene",
+   "28471a73cc3f7ae2c365b801dc03bb9621d4c9c84d08fe56588584c9ff327fea"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_0508580caed4": [
+   "MaterialInstanceConstant",
+   "scene",
+   "18091301f2a564178d4023be7a1063c2f229c396c88856ec88b8e69cbb74d689"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_05109a140c67": [
+   "MaterialInstanceConstant",
+   "scene",
+   "9dc106440b5af770fd15d14a7758f7d741f047d4b44be19ddb4347910311e1c3"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_05bd5ab4c42b": [
+   "MaterialInstanceConstant",
+   "scene",
+   "071eb383979044ee4a93338983ccaee435d9c4294ff2052804176a521f0f0d94"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_05c60795947c": [
+   "MaterialInstanceConstant",
+   "scene",
+   "3ca2118b344bd1ff2ab35ca791bf401d41b7d0262d62f2a42b6ab9746901d4a7"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_068fbb31f9aa": [
+   "MaterialInstanceConstant",
+   "scene",
+   "dedcb5652eaad22732f17763377c53f5ebba9f7b51ea6cc3691918c75b64947f"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_0739f80fc29a": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ccb657f4ae4efe36d858a9dbbcca019fa628c697dd782635c69b7ea1548e792a"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_09a88160814c": [
+   "MaterialInstanceConstant",
+   "scene",
+   "d0128e353ab950225236a7eb5789bd4b0475b28423f3b77ec9105a574a1edf9c"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_0a07efb91732": [
+   "MaterialInstanceConstant",
+   "scene",
+   "c56dbded088136d1a944b81e4cc06f29cd5b9bc8c6d99733d6ff785ce9127d16"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_0a277d43e727": [
+   "MaterialInstanceConstant",
+   "scene",
+   "6f523431eaf1cc3fca0907b01f8d43d8aed8a5def14e0d743463445d5632e5a8"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_0b2508a5509d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f13bfc530f4dc450ab6ae58cf5e7a77f364ea7a7c8b94b0bec72b58dec466269"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_0ba2ed257553": [
+   "MaterialInstanceConstant",
+   "scene",
+   "4cc32cee8c816da753fb19bff782252a51912f234426cb564fd3c28e698579c1"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_0bdbd928ed7c": [
+   "MaterialInstanceConstant",
+   "scene",
+   "7fda4d415d2482acbebcbc717149bbf44127acacf40083976224158cb18de3ac"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_0e6e6be46670": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b54a25c89300bd65932f6784cc065945591fb9273c7cb5aeb3b67769a73b11fa"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_0edf55609c1b": [
+   "MaterialInstanceConstant",
+   "scene",
+   "e7d5fa300b2eeeb7c8a4405e50e3c9bf0adfce4bc8f12bfbec9d0978f34aadf8"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_10b69f9cf9ba": [
+   "MaterialInstanceConstant",
+   "scene",
+   "35cce45e75a3e7a01a2d16b990ef2f076b9beda66d06a67dda1d97d087026ea7"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_10fb7f18d72f": [
+   "MaterialInstanceConstant",
+   "scene",
+   "09b3c498f605130591a13c2f631ec938af68e345e1d012c7962acd31febfe089"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_11600e17909e": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ada4a89e2e586275ed72e95d44db43f811f9ab5691e94ad23479e9da7f2ef393"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_13c94f921e78": [
+   "MaterialInstanceConstant",
+   "scene",
+   "328e7442bb1d52a249322d8f1fd86a9dc9daf59713f29438a85779cfb3c3c11f"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_1600a0419852": [
+   "MaterialInstanceConstant",
+   "scene",
+   "30c2679b291012477f5f57db42249440ff8fc14367c5af6c7b07f6dfacb29f72"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_168403b15332": [
+   "MaterialInstanceConstant",
+   "scene",
+   "bb896140c42b668e0fb7c65036b2975e02351f4ad3f28333dd20ad99d131e6de"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_17f5e4e2d672": [
+   "MaterialInstanceConstant",
+   "scene",
+   "dea8c4be93eb64bb5102652d001f86731d6e2f75458a729bfb8fe84e5324e1a5"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_183afab9405d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "63db825c7a59784df587552d5124279bc8bae14d5785dd081abc18b92487db67"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_190b477efd8f": [
+   "MaterialInstanceConstant",
+   "scene",
+   "944bcd6b051d1042cfdc2dc587fe4d29b02cf4dc10f13082e3d12b61099603ba"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_193e65e66748": [
+   "MaterialInstanceConstant",
+   "scene",
+   "3e110df1853fac440fe86f5658ba9ecce2fa850e4a127e873f57841f8404ef2c"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_19e8a72f640d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "92137ed6ec978b3eb335d3d8df067be6078f836f35dabb316d502e20618b95ef"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_1afbf3be325d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "459031b12820d542ba0b889903fc52c2a5dd0a438c4dc4d9dcd1b0ea59840ad7"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_1b3bb1186382": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2db49c1ffc1cf488bc15361de69032a7679eb2375ae8902440b6ab8c3e4654d3"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_1bc0ad5adf18": [
+   "MaterialInstanceConstant",
+   "scene",
+   "32718bdf4cc6f0d07f55d59ab58b0676f00823341c6c48977a5911017d637026"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_1dfbd4356aa2": [
+   "MaterialInstanceConstant",
+   "scene",
+   "4d5a3fa372ee5cee7d23c3e00769dfa2da63e9c5bfe301aa6a6f387511996127"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_1ed2166aafd6": [
+   "MaterialInstanceConstant",
+   "scene",
+   "8aa5e9e586c634d1208bba79524c9fa2229e0463b3185400b126d2158bd633ec"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_1f04e551fbaa": [
+   "MaterialInstanceConstant",
+   "scene",
+   "cdfd5f8a6c4a034295c9dd89fbba17ae56cb982d072c2c983b27df9aa950e995"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_208f6d9fac13": [
+   "MaterialInstanceConstant",
+   "scene",
+   "be451b515aa89ba1e4b4810092c63469f7d4d051c5dec8627a4db382113aecf2"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_2368e7b824cf": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a99397e22d9280feb5610283200d402d193d25e7c6b140fb38bca7a7795bfe7a"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_2372a6a9b952": [
+   "MaterialInstanceConstant",
+   "scene",
+   "42c04b777d16539c0a083b0b8414f615be9a84a4f2db04555548b274a37f05f4"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_257d325b5717": [
+   "MaterialInstanceConstant",
+   "scene",
+   "df8b9aa230a5e1d379ad9945eab42e23555a95e82cb2b7f5117952bac63c2db9"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_2ab980db10db": [
+   "MaterialInstanceConstant",
+   "scene",
+   "16aa5520efd0c9e88011430a85a5c85e8465cdc3c260791ad86fa742a01863c0"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_2acda7727480": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2e91f4bf0c3cc989d0f0ae7e30ae488d1d7e9e507a1d6322b507bc1ba709b43e"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_2afd92820df3": [
+   "MaterialInstanceConstant",
+   "scene",
+   "81e92fb0339ebafb6096b9900cec384c2ac996467f87ef132a9c07c659fc4196"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_2b5dcc09db8c": [
+   "MaterialInstanceConstant",
+   "scene",
+   "57571607094ee3b7dcd2ca4f3e7423b4810f5d9faeb55e16e3f213a1293651ad"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_2cd152796bf5": [
+   "MaterialInstanceConstant",
+   "scene",
+   "7936e797e0da78adc4898305d4f7c7836d11669911ced56f1fac5305890f2d7e"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_2e70f6e96b0d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f7b25d885a63fd1fc15c2d6cac7c5fe3268511ca96c548d99497691d5a84d911"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_2f02e5d135ae": [
+   "MaterialInstanceConstant",
+   "scene",
+   "459a3049edb2da64eef286120a2903a143983a2d88eb69170a170bc2e40bc20f"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_2f1131bdc51f": [
+   "MaterialInstanceConstant",
+   "scene",
+   "d4879c3eec898563ddf387c2b0f4e2122e3c722f1a8afe0fef8ad607b34f2271"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_2ffb175b6800": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a02403b4ac31313884db1219b4d0d183db85107fce2de355f5901fa67848efbc"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_30cf66f8d57a": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b0e31e6a83b843d88657aa47bbb8b55ca144aeaf1cf3aa90574e77e75fe4fa15"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_30f57e94ed1b": [
+   "MaterialInstanceConstant",
+   "scene",
+   "d762517f85787c87bda5e4c5df873b597a42e9c7d3f696898ee6fafb09f06c08"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_30f7b407d6cb": [
+   "MaterialInstanceConstant",
+   "scene",
+   "456b2b31d766c2a024aa5ca1638a0af3d5280086adec1a5f61f71e600c13f545"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_31c96bf3381e": [
+   "MaterialInstanceConstant",
+   "scene",
+   "dcc82912b2750bfc70c7ea10f80208818b34ccfef52c113cc45b3132b3d66e84"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_327e9a050d4a": [
+   "MaterialInstanceConstant",
+   "scene",
+   "5e6f476c3e720df87d9f9db3eca0b0b5458b6e6d13ce6dc7696dc145bd371306"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_3284247bf72a": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a766045e8df5d7d23dc6b12de5ad2bdd9889a64050f5204e3cbf03813a5564af"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_32f3312c525f": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b778e1b9db3a358c3961a24d940ad6337236708bc08d57f5656bfe361c927c19"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_34ea86d012fc": [
+   "MaterialInstanceConstant",
+   "scene",
+   "1f87bd028498c0c7c32ac5d5710e8254e4c850a2fd58847bb2ff823f5b269237"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_3584d673b497": [
+   "MaterialInstanceConstant",
+   "scene",
+   "929a4a6a71bff2abb041ce6c4ff0fcae16e213c6ff3e4016ab68a56212c4700d"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_35f9bfbc5eb3": [
+   "MaterialInstanceConstant",
+   "scene",
+   "56e26880b3d8ae6a62083daf8c5f9501e03d32da6511463b32a55f0fa68b1c9a"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_3843e16b5b61": [
+   "MaterialInstanceConstant",
+   "scene",
+   "c06925518681e9e085d32acfe4c7c96351a529073ff365ac61a43d6ff19d471d"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_3a4944f74d1e": [
+   "MaterialInstanceConstant",
+   "scene",
+   "32608fe6b01f3c9874ba6b4e2178f21f7a3af97a3917e7e61c57c072a27602dc"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_3ac753130142": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f68e4612daaeeb4d74b697f93e079a667a3eca3cebfe333ef0d98a191b752465"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_3b77ca7a9abc": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ebc2b161f6c476ea8bed10de2ea8e962b5818917760a39936ee56399557359c9"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_3c676357539d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "786eedf6896d9d1dba4e67488acb4ebf74439865b069ed302a7e5b0ac22b1f73"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_3c7ec556fd1b": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a4fc3af93a7475416753ebbbd28e5b468f2646fcd871868a19650cf3f9bdc431"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_3d5e0e6caf4e": [
+   "MaterialInstanceConstant",
+   "scene",
+   "93f05ba1c0050138944a7b22b706b52760c8d9b846e8814ad38fada7f3dc5a6b"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_3da2cff7deea": [
+   "MaterialInstanceConstant",
+   "scene",
+   "347df9926bfdae69e5ffac4ce254f713c6c010256461b3079900a3b1846d55e7"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_3e02c349d801": [
+   "MaterialInstanceConstant",
+   "scene",
+   "e6f51eec56e445a40bdf8450c74d020370470adb152f0a53a79dd8ac5e611eca"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_3e3129f90014": [
+   "MaterialInstanceConstant",
+   "scene",
+   "7b085aa470c5378bd25c943e8e66857e6292ffda67e78a669cde2b863a9ade46"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_3e71a78d4f12": [
+   "MaterialInstanceConstant",
+   "scene",
+   "9089e1d933207cd492a5d58b2e43c9e1247198274171e343b386128e80936f28"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_3ec1a72dc2e5": [
+   "MaterialInstanceConstant",
+   "scene",
+   "c6b2c9ff0f4ed9fbce0df17eadc7dc42eabea5bbbcaf0d9e73864e350a4a2e54"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_3f35269952d9": [
+   "MaterialInstanceConstant",
+   "scene",
+   "6221b91577368bb7d609a41160434d36f390fb7a0b40685a1a98c0e5766b2bad"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_3f7619fe7c4d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "e7a1d53866e8ff26920dc15be63314fa68cb674dcaf702e6c753dfbbf69be2b3"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_410eb13bc2a8": [
+   "MaterialInstanceConstant",
+   "scene",
+   "d52475f5d758d2f9d6948a7b63277d990a9cc7a1372e87914d63a1754f965622"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_4146c36b61f3": [
+   "MaterialInstanceConstant",
+   "scene",
+   "01844df0a0f6703ea7eb539ca7554445902633d8b490615c989f3723b6633b7c"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_41693011fbb0": [
+   "MaterialInstanceConstant",
+   "scene",
+   "fd9bc7ca8187ed8122e38d80b4b66126b481c248a9b3d54f17eda3be1e1b91a4"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_41e05e9e10c2": [
+   "MaterialInstanceConstant",
+   "scene",
+   "4a268d4a5564e9bfc284290b088fea57633c331782f6204618fde6d361e39baf"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_425f602a5a79": [
+   "MaterialInstanceConstant",
+   "scene",
+   "d2c0d56230b377d07e66e69d3ee81866994382256db71d241a714c7ac59ea8c9"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_42a24f9cc792": [
+   "MaterialInstanceConstant",
+   "scene",
+   "85ddda7fe3f2c57ce0f0e865cea77a5325707c1ac3720dcef9a71001563ab9ad"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_43b829ec50cc": [
+   "MaterialInstanceConstant",
+   "scene",
+   "fc078970fa1d6e22dd828b48c0cb58a53a334bb0f0a2677638378e3aac9834e2"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_470eaa6e2342": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2e3288088545376b2e9888c598e951392b3d0ae0f078ebe20f32548edca1aded"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_4c3f0b4f322d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "635bfedda4d78da6d84653989ecd70a0aa66e991eab8d9f122682dc61449bfbd"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_4c4cff313f53": [
+   "MaterialInstanceConstant",
+   "scene",
+   "e72534efa5e35b39b2897f33fe50374720bbf5fd70b30ead1313f9a534137180"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_4d10818368cd": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ed4fd30132784a39e08756cb14e0e254eac0408f82df323676666eb94897de70"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_4db01e638e80": [
+   "MaterialInstanceConstant",
+   "scene",
+   "1a2134202a85e65a587719053e719dc1709a41d4cc8faef85645dba0854b5b63"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_4dd45a3e025d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "493e9df3dcc1cd6342a00772d4a649dcdf28502792c2eea0918a3bc3585de34c"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_4e2a34f59d01": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2f828ec9c76ef87fc95bb775c9a6f77b2c5b0e156c84ab44197efdcc25d9709e"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_4e36af6227bf": [
+   "MaterialInstanceConstant",
+   "scene",
+   "e8191e3c898c3b42eb2bccafba0360a09a2474290b18b804e96df0e5f9eb4233"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_4e6c8abff165": [
+   "MaterialInstanceConstant",
+   "scene",
+   "591933854f89bf7fac2a364c349a081edb3a0ccaf398141bd1f4cc36c66df12e"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_4f076f5b5b60": [
+   "MaterialInstanceConstant",
+   "scene",
+   "318d8ab17f19716b78db71b2045d935ce820515a0cdfa89003c9c43d9acd245d"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_4f6387dc1830": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b6df5abd93b3347b171ec28a259f4efc9f93b7f29e5f16b246276fe3b1bdb17a"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_4f7f9dd5aadf": [
+   "MaterialInstanceConstant",
+   "scene",
+   "82a354f2a01197c16abd0ee6ba253be93fb191d6822d2ff955d2a7edfa9a5d82"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_508156267c6c": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b577e5dc341ef677da087cab182ccbf9cea3c55fcac9ad6996c3b9198388babe"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_50884af32316": [
+   "MaterialInstanceConstant",
+   "scene",
+   "4cb5783d593018fabea8b449c2dfd292dbc9d444a991da11ef6222f88c062303"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_51d3953d80b8": [
+   "MaterialInstanceConstant",
+   "scene",
+   "957d1d186dfc378b3c8832bb780935f195326790a507698c38934e54570e706f"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_52a91ebf043c": [
+   "MaterialInstanceConstant",
+   "scene",
+   "20d7c407e07150f62c4cf1802fe49502b611c899e77e6b45885b61b6184cef2b"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_55d3463713b6": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2dc4cb24887dc54f6286a24829693cbb7d70dd122d59a19e0c0d7998d980f090"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_56d10f9fc8c7": [
+   "MaterialInstanceConstant",
+   "scene",
+   "3c9e01b2405311984ed56261b74b42f5005adbb3596e42f372e976bfd46d7d2d"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_56d98a0f2edc": [
+   "MaterialInstanceConstant",
+   "scene",
+   "5b58f4722187842d66e369fa913367e0ca5cb4826c2fd74ff336af68d2032d46"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_56ea94b4ac2b": [
+   "MaterialInstanceConstant",
+   "scene",
+   "dbf85427dcca5c74e01f69bb1b0c899a61614e39153ec652652ceaf5258ea47c"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_56fb0a00700e": [
+   "MaterialInstanceConstant",
+   "scene",
+   "7446e01d4581a9830373a36bd17d904cacfc9deb55957c2a10bdb456a104969a"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_5807aef8b7de": [
+   "MaterialInstanceConstant",
+   "scene",
+   "96d7cea02c75f20e7190e1c09407e8dd9f3e48beec2952814a5675f7a789e31c"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_581d0c492075": [
+   "MaterialInstanceConstant",
+   "scene",
+   "fc822eade0573578e44ca4491b5b77a3ab100c468d8a551dcc4f217de7caeeec"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_5821b2976d2c": [
+   "MaterialInstanceConstant",
+   "scene",
+   "6a12cdc5f827cc610373d0dabbd687f67591da7f7e5c0d06eee9c1cef5aaa3e9"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_5827aa7e7fa0": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a58ee1473c42944be46fbd03eff83d8e41ad924e681adc4d69977dd3730ae403"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_5aaaf603d866": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f9824cb770485e12a6f8b26f2f2fdb7a1b82316631d7d77291bc8078b4b18907"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_5c212d6531ad": [
+   "MaterialInstanceConstant",
+   "scene",
+   "55ba6a4859b6518c2b5c63282d4e4d0f5e52a603eb07eac60fe7057f16489732"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_5cdf663ee109": [
+   "MaterialInstanceConstant",
+   "scene",
+   "fe437166f08e834f94257c4495daaba2c0a535d9da453b3a9c6d5f614219dae3"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_5d5ea9d1b485": [
+   "MaterialInstanceConstant",
+   "scene",
+   "1a68e9e47fe1c137351a3794b4ebf71082e814a39df4d67af435559094da5815"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_5fb439fbc6ab": [
+   "MaterialInstanceConstant",
+   "scene",
+   "3d5374975bde0a470f6ef7673faa085dd670ab7c397ef3edfb36e032a84e569d"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_5fbf7bb2da6f": [
+   "MaterialInstanceConstant",
+   "scene",
+   "9a5311176d2c0e0b524b859b8b514e2a79c2cd80586a871986457b4cab67be52"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_608c6fa5bfab": [
+   "MaterialInstanceConstant",
+   "scene",
+   "27d0de98924cf5550ebf9c87a3a72b8c0e393981eb3128187446d4edaa952392"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_6173515a8029": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f1b06d0747f7524d5d0030adb8c2330563cb7b6ce1ce44d32186a5eb17502dfe"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_61a3aba6eecd": [
+   "MaterialInstanceConstant",
+   "scene",
+   "8b02082f23e6eb1d1f4afda10c7115bfabbc7923ef59bacdce8324ed9d511600"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_62f12e10283e": [
+   "MaterialInstanceConstant",
+   "scene",
+   "d97b0737df1cb69f3774e7afe02f3b2fc8ea3c4844aedf4dcee8b8e2770b9c56"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_632b8caacba2": [
+   "MaterialInstanceConstant",
+   "scene",
+   "c75a0fc543b2a590b80370443281b5ec0e5a9426fbfdd5972aabb9d77669c731"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_6568af03f5fb": [
+   "MaterialInstanceConstant",
+   "scene",
+   "943174a9f2dd1b8f2810f6fc04d4e2c6aacc33de370398168b9257d8dec660ab"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_65caf350175e": [
+   "MaterialInstanceConstant",
+   "scene",
+   "9401a5e3947bd4d139805806fb50a642261bb7dba1dbc42d41de4363c65e9f59"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_663b3e9b7bf5": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b01837a2416173a699f8350ec131bd24b91ba9c90c752d0941db1a175ee561d0"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_66a5a88659d0": [
+   "MaterialInstanceConstant",
+   "scene",
+   "8bfd74ba4bfbe10a6c42a7c58c837ba3dede7dfa8cec7a0b0d3ae10c34a83fe0"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_68c5755a27a3": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b0fc85c8b49e007b1849bb823f235a01f6316421ba7207fc5b3892e32f42e0e0"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_68e641b13645": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f1c26893a8e986a48b09531107cb5d839a9310a37f47f9168ed4cda16d565c4f"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_6907be9917a0": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a968f5c889abbcc78a935e1320bd20481385ab8aba549cac92bbdf7bfbff13b2"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_69094d93d6c3": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2759efc5680491b5faf90507c7c770ccecd410bbc66011da22c7a46962066534"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_6964c97ee99d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "cf20c6b1bd71b0b943240b7e56a70b32c994f3b2e0090ec61ee15faf6d7cf369"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_69d2c2b7562d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "48de19c9c40e7eae31ad52ac177a0e4b9c47949ea6f8418733421377e1a2fd53"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_6a81183c8b56": [
+   "MaterialInstanceConstant",
+   "scene",
+   "c956acd5796c1703efb5469ac5e38774c001a06bdeadfa525c15d153031f7a44"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_6a9df34e53cb": [
+   "MaterialInstanceConstant",
+   "scene",
+   "44fea3a53658202e35ea3afadaf2637070a063b9cb9c086055c8169c3e7fe8ab"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_6aaba4734f53": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ec44600a05f4a81e255c21812ef4854bff41201820318f63fcda9671f331647c"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_6ad6fd783cfb": [
+   "MaterialInstanceConstant",
+   "scene",
+   "98d8ba6d47cc7f92798a3dec7c22d9d6e70f355c098470dfc463156be042da2b"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_6be8965e8fea": [
+   "MaterialInstanceConstant",
+   "scene",
+   "4785b1ee20e35e9c9f60a3d1f181cdaaeceaf6636b7dc9eac4288ef490e67887"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_6c92e2283b07": [
+   "MaterialInstanceConstant",
+   "scene",
+   "43458116ca15e66a22b33ef3ba5f6984744d1618c52e22d965fe0a2f0f6eb669"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_6dc1287796bc": [
+   "MaterialInstanceConstant",
+   "scene",
+   "0d2bc5400706da5477d488a298df92da47e8c39cd30d8d4c18266b8ab6cd8470"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_6df3451cb8b4": [
+   "MaterialInstanceConstant",
+   "scene",
+   "52c2e6f18af55d700ed530fc64335fac3057a08d0dbe5b2ef3c662f07b34290d"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_6e08f787cb98": [
+   "MaterialInstanceConstant",
+   "scene",
+   "03911cfd9fac53216215236e5b00592f72a064a1c9ecaa29a59c1884a6ee5354"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_6edd18bc3b79": [
+   "MaterialInstanceConstant",
+   "scene",
+   "c5d54a8ee455831ff17e3a295457480679eb22bb37900ac3dccea4cc0061ceb0"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_6f2236d8e0f6": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2ce679e957fa943dc34887e110941deae08bc71718afac52f9f05a7b2ffde75b"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_6f62814a5060": [
+   "MaterialInstanceConstant",
+   "scene",
+   "484ecdb6408fda9e256a7de5a77743229748202e7d0c8004bfcc4c4cede32dd4"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_705490c967a7": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b1f87ebf979e2713a07ea3eba94148dedd92501e9f7648c10f109cb3308344b7"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_714fa912b079": [
+   "MaterialInstanceConstant",
+   "scene",
+   "84312f6f7cbbdc0b991d6cbc6d80d72e01f2d29fb21e2a8bb4c04f5488dbdd47"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_716fce60b740": [
+   "MaterialInstanceConstant",
+   "scene",
+   "af592d4bb84d5e0f7c29fecd0919d84fc278b45532fe72de72a3fa9714e938b8"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_71868742cd98": [
+   "MaterialInstanceConstant",
+   "scene",
+   "1238b7a773e4028415c734b62a600a1a652e017af3e07dbc2910fa78129b3b8e"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_722150570b23": [
+   "MaterialInstanceConstant",
+   "scene",
+   "586a29ab644ff9010079e4ba771260b4f31c7ed7e84e1c985fd400a180a9690f"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_73b508935590": [
+   "MaterialInstanceConstant",
+   "scene",
+   "320c95591714431d45210ae5c6350fe9263e88fc753f96e3fdf622aecb1f7f53"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_743d3a60d839": [
+   "MaterialInstanceConstant",
+   "scene",
+   "e3715da195341e7f5445cc3c8172746eb750e96e7e130d4255b60109f994a401"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_7589d0298541": [
+   "MaterialInstanceConstant",
+   "scene",
+   "70e0ba4165f3b45fccc8cb5613a29b180f06e0e895dde3ad8a91d847b9f9be8c"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_7593ab055459": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ed9abd80c9239762e06a45ebd83c1cbe4d3e54e34ecca85e7daf2d8623a3f372"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_76be9bce922d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ff162f4ffc915eb10ed6f21bd51b80deeb0496e4b200d0d0dfcdfbfc4ec623f4"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_776b3e1feb9d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "18535f43ff582ff29c6ca4d4564358b4439018e44a5f74f6cce9ad3e2bd19ee9"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_78cff2435a26": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ac65c77c1c40b312f9a6ec9b6bee2b758ae3880e9f4297f274fa06f3e74ad61d"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_78d6475b7512": [
+   "MaterialInstanceConstant",
+   "scene",
+   "e8b58c05eeceafb89d9a235c4b1bec848e5869553716dc830a52b941ff62df45"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_79551b570d6e": [
+   "MaterialInstanceConstant",
+   "scene",
+   "dddaba1bd0cabc7c9d90b6766d3bd7b5755a2416704cdb0f1f61524c292a6cff"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_7a916e7e2113": [
+   "MaterialInstanceConstant",
+   "scene",
+   "d3c14338eb0f0d170e3958e5bc420dd14e80ff45ceeb23a19e4b55a894d8a9b7"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_7b1130da9343": [
+   "MaterialInstanceConstant",
+   "scene",
+   "800a9292710b1b5baa0569d5508a93f972912a035ff76565b4193e706b4824ce"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_7cfc14c41fa6": [
+   "MaterialInstanceConstant",
+   "scene",
+   "48beefb070fb39e8f8b74770ef95fb6ac9cb518b5ed679deb0185d6cb4e736be"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_7cfc7a8c8726": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2045519162237c180c0b38a011fc5ba0477842bdae37b657566b7e8a0054b3a3"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_7d0981b9a671": [
+   "MaterialInstanceConstant",
+   "scene",
+   "6d408f207033d0058a7d2da9eabcf5174029bdc65d964d3b0b01e5c2cb97a4c3"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_7daec7294807": [
+   "MaterialInstanceConstant",
+   "scene",
+   "1003fa637e0bba3c5a93bfa4122e9487a13efb1c09e4449af9028a6a2bbebc6c"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_7f7f844e6397": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b37cdd659c0bbb2974042286118a0419f0b68dc4905ce97206389cceb2fb8a9a"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_7fce218042ab": [
+   "MaterialInstanceConstant",
+   "scene",
+   "eab95d164551ba9667a033116784678765a665019f8d608fce82f1dd7d3d75cd"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_7fd1cc3448a1": [
+   "MaterialInstanceConstant",
+   "scene",
+   "7d83349a7cb57a980bd93581e80f868f2d40fc81ac34e8f3c2b2f8f6f4dc084a"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_82f609ac5e52": [
+   "MaterialInstanceConstant",
+   "scene",
+   "9d64e0d3b037433728ff68908ee0939e16eb126fb45476dd88e04b6f8833226b"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_84408e3b3c17": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ddda231b36e59265dc08d5aa47ed8b917d36bc49db697c4e49c59e81637ffd22"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_8446659c65e9": [
+   "MaterialInstanceConstant",
+   "scene",
+   "723df533314ac43648bfefeae1b4a11e24056f44990d191aec0f53fdc55d0ebf"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_84bd944338ba": [
+   "MaterialInstanceConstant",
+   "scene",
+   "86e25a3a1e663b280adeb89f10a3a9a3188706d94ebba8476fa9252076c8ac5c"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_8580da619997": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a0885bb1744afd18a877f752e047dec43a5285753f68f3c30e9520b27786d44c"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_85aa0a201d4b": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2f9518a5b59ca93a4fdc22fe901596d6b1bcadb443fae228682e96601fb7a9b9"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_863a2620964c": [
+   "MaterialInstanceConstant",
+   "scene",
+   "75112dd67590beeeadce41566223876cb776149c445d6438665bba193b699fa1"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_8660a0ee52a8": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f43eb63d1530fa2e643f8841a42d2bd18e2e5579c9c03a7a0a11d4b012ce86c9"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_87dbf5625816": [
+   "MaterialInstanceConstant",
+   "scene",
+   "0d9560280fd46bc6a0b1d869c9c694c5053e32537890f1c8cbb5e24f521bf35d"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_8852fa139e0d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "1d5ad9fb261b0e39a96754820ce2a1f597c5063bf7ec111497ff2356d34bb5d3"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_88534daa436e": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b58953d4f1883f8e7f3a2fee50a3380dc0613334b8ef3bc6f2d4de955546b7a6"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_89691b323427": [
+   "MaterialInstanceConstant",
+   "scene",
+   "3c556fc5c7805b29437005644f1195e32fc4d1fe165696430c20d972c5f28440"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_89fa666d9551": [
+   "MaterialInstanceConstant",
+   "scene",
+   "550dcb411dc7299337c3302511ea5ab9713eb429a81744f603cb987cf33d15a9"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_8b9aab70264c": [
+   "MaterialInstanceConstant",
+   "scene",
+   "210db302c35ee1668fb8f9a2032fe7597b7c80f1cdc87793fc0cc91b079e723b"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_8bc38341498f": [
+   "MaterialInstanceConstant",
+   "scene",
+   "8fd997ccc2c4d69d66eeced6b96ce0b89490c0a68416234cfa5981487d89e787"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_8c4240bbfbac": [
+   "MaterialInstanceConstant",
+   "scene",
+   "1b6c41950ffb57c3ec73f941091d2ab8d8bc25a7f0ec75c3e94e172c1d894b12"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_8d29c2b93710": [
+   "MaterialInstanceConstant",
+   "scene",
+   "d6a895b2d38f265e9c81f7ba381b3b835d107db04a3789b97902e3947a3b55d4"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_8d48219a8531": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f96e27f180c761515de1172fd00b2d757b15781bc9b0974547431932ef754b94"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_8d8742d381cc": [
+   "MaterialInstanceConstant",
+   "scene",
+   "15c4b70388b5ed6f2c138db1d966ab06546a5a174cde3d2438de38a634e7cfa2"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_8db5614f816b": [
+   "MaterialInstanceConstant",
+   "scene",
+   "9110b351ee338b726894f999ef141b4dab31ecb2a76839086635b6b7bd4df4b0"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_8e7050813b05": [
+   "MaterialInstanceConstant",
+   "scene",
+   "05e8b9aac18c7ee92e1e2a014a0a23045eafb8ad75832845f21e6a45740c7e82"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_8ea2b6dcdc5c": [
+   "MaterialInstanceConstant",
+   "scene",
+   "817f9c4e76cc23672c202b0c3672e512c58a437250be9517949637d50d142abe"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_8efe93f1473c": [
+   "MaterialInstanceConstant",
+   "scene",
+   "9d295196fde20acb13914c13331f927269034f657ccd1297093bd1bdb0047a6e"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_8f76d7939d08": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a2eb83c816bfdb07a6bd9f3f4919c4766ff7d08cdbab236853b6da754432699d"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_906aaec60739": [
+   "MaterialInstanceConstant",
+   "scene",
+   "694eb9d125e895c895badbf9c088cc58e9f1e3ed8b2c90f8579940c8d65fcc01"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_90c2a5bd73ed": [
+   "MaterialInstanceConstant",
+   "scene",
+   "342d60af164c4859c446632094ec2c78c4058652a1ab5a7e38fc1ce605028774"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_9137ccb61136": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f39149bd3c5cc6703633fe4e6386292cf82af11c053ebb213a80153cdadf2d0f"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_914c211138a6": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f53f7014367dfcd5c2ec52790c05d180e469778d2c4c688d8c015d0a7a7dbdf9"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_91cd025ed608": [
+   "MaterialInstanceConstant",
+   "scene",
+   "86549f4dabd54aa9ab112f571f11b9a4fe948ff65af5bcf9a655d1b8bd8b4716"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_937c643ae866": [
+   "MaterialInstanceConstant",
+   "scene",
+   "93770c0c45fb4fb120b9cdaff90ed67194538561226079645906487009d88295"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_937ce1d6c789": [
+   "MaterialInstanceConstant",
+   "scene",
+   "da862385fadc0533d842fdbdd551f4f2bad90e96a10bc5d08f6889e69d5dba69"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_950c71c52a62": [
+   "MaterialInstanceConstant",
+   "scene",
+   "128aa962134d1cd1abf263c96a425dea275e7477cb576c1768fe9273d1fcc9ba"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_96800f53bf40": [
+   "MaterialInstanceConstant",
+   "scene",
+   "411653f8b6c2e77a981f76b70810acf16bc9d9428edc91bd8947fa3f228e9111"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_968487a244d4": [
+   "MaterialInstanceConstant",
+   "scene",
+   "8404db2068657861388d42207b17ea7a0cd670fe64e885e15bd6acb3fbce0fb6"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_96e2b505ba90": [
+   "MaterialInstanceConstant",
+   "scene",
+   "fb921e3827874456e06d983559643df034a505ca480318571a91fd15f6317ab2"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_97820d179582": [
+   "MaterialInstanceConstant",
+   "scene",
+   "6cc5cb7c1c0e7e4b343e17490e4e6a34f8cd077a11553d5ce8bc1170721c0ff1"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_978f8b120f0e": [
+   "MaterialInstanceConstant",
+   "scene",
+   "985d3773d2ed2634518859a3d1b319f2a1c45e643e56b81dbfd80b908f0d0158"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_9860c1a72ec8": [
+   "MaterialInstanceConstant",
+   "scene",
+   "3d4d51e0f8b7cca4d79059ee4b822d103d3a6e86febb5b6e1f12e9c46d89d20a"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_98f5d296926f": [
+   "MaterialInstanceConstant",
+   "scene",
+   "54659e62dc970eee303a307d7424a7649706f55229a637bb9ea4c5b0770e4678"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_9929aaf66f32": [
+   "MaterialInstanceConstant",
+   "scene",
+   "6c89448e9402068dfc70423131e12c6771f28ffc4e14ba7d53dad33ce92a8265"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_9973625dbbe6": [
+   "MaterialInstanceConstant",
+   "scene",
+   "c61b0a112cd50f4061282b911dbd3a128069447cfa265f1502ab9ae05fc0a4ba"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_9985e837bbc9": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2b298f00ccc16a0ba7f959402a6e66565fb9ab0de4358aa3e53045cd3423cff7"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_9af42f0a55ca": [
+   "MaterialInstanceConstant",
+   "scene",
+   "fee4f8626ba297521c50389ef4756e5c300265ac2c5b7f0117c4e5c4487ba81c"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_9d3b64c866c8": [
+   "MaterialInstanceConstant",
+   "scene",
+   "97fd0e19f934419aff92a4023fc18293ba13c225911bf7d6dd93730e07668cd1"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_9da2499f8b87": [
+   "MaterialInstanceConstant",
+   "scene",
+   "8dfb0419ca5b4594cc3b73b81fd6efa7b38c1fbf11086f052f0bf14b5fab86d4"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_9dd7ff5dc817": [
+   "MaterialInstanceConstant",
+   "scene",
+   "8e7fc4d52f445a0a004fd5b2bfa003fa70b726310ba3a3609166df05eb346455"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_9f2c03e87b1a": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f47fe4462fa4fe97b812beab72fa402f67d5ca401f460768def760b4e8555a81"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_9fba57ff5b6c": [
+   "MaterialInstanceConstant",
+   "scene",
+   "55d4b3011ab0f17933d390a5520c5bd880ac78b84f320b92ac852af8f8dafb0a"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_a0a550ebff24": [
+   "MaterialInstanceConstant",
+   "scene",
+   "9985bc9d7737a65b627489ad85cedf79b6b7d1b09977a7ee0282a0529b213426"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_a0e4f64d17eb": [
+   "MaterialInstanceConstant",
+   "scene",
+   "cf749db0a519bfcd9b0c70d36c03ef6ea1551fffb0f09b657f3da36d6e80da2a"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_a0e71dfaa8c8": [
+   "MaterialInstanceConstant",
+   "scene",
+   "d152e97d0dd3c4f2ed2101da8b45476054ccf89cda479f579640bcf8587c9818"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_a2e831680679": [
+   "MaterialInstanceConstant",
+   "scene",
+   "7b512bc2f0c5da4f7ad02bf194fad426ec2009d27b6405081039fc4b07f83a59"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_a332033bebf3": [
+   "MaterialInstanceConstant",
+   "scene",
+   "6ce685bb0e167344c3353ed8e8f400975af8e93c36b710c1698cde0244f305df"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_a34816972f55": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2bb266170da1d0bf8e0943254c1b56b92435a3eb251f7c7a7ee66ad54af588e5"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_a360602c4fc1": [
+   "MaterialInstanceConstant",
+   "scene",
+   "62277562368a8710ab70ac42ec5868e79fa7dc59efc4217af7ce6c2ec1d0ed3f"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_a46b7028dabf": [
+   "MaterialInstanceConstant",
+   "scene",
+   "c67a6c1b0cc9431ff8df113cb84d622838a55e3f5b4fa4e5eee0293f67b6a66e"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_a5c3d250a1b0": [
+   "MaterialInstanceConstant",
+   "scene",
+   "d5f2d6e45c7670ea06379b1198c67107cd9f40b1af7282934c0d566dda1857e9"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_a622679bb35b": [
+   "MaterialInstanceConstant",
+   "scene",
+   "4ef040b326e91e7557146ccb4c3c8163627a707dabce28979c5dacfe632d3446"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_a6706b4c67d2": [
+   "MaterialInstanceConstant",
+   "scene",
+   "de15ce3a228a6145625bb1a6722c228d0925704d02eb0d891c7ae4749f6ee5f0"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_a7b55bc61392": [
+   "MaterialInstanceConstant",
+   "scene",
+   "79c63941abf04061d3c56d3af9e8e3fceae09a639494d1f3122d09bcd9e33c5c"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_a9448409b568": [
+   "MaterialInstanceConstant",
+   "scene",
+   "79bebf9164812422f81b359230d267c3e9a3910d93e76e373f5ea238b67e7807"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_a964b7c2194f": [
+   "MaterialInstanceConstant",
+   "scene",
+   "eb619d44acb9977f912f92cf623496e53ae263519ef8b4a0cb7de51d1a7aeb64"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_a97407581e6e": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b3c3f9b94e22367b81248a65e3c2457ed4b8a07b19809238e075e5c06de0c494"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_a9c972de3e97": [
+   "MaterialInstanceConstant",
+   "scene",
+   "7034d45420ae21c238d1198d0417e523f2a131a3f50b7b9bed7562e43dc27918"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_aa87dada7cd7": [
+   "MaterialInstanceConstant",
+   "scene",
+   "3e395eedb96a0247b08577f52216b8e5efa381aea582e6a12075af385173f8b0"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_ac6bb87190f5": [
+   "MaterialInstanceConstant",
+   "scene",
+   "563e8133764680467dbdb1ec5550fb5bd7cc55f7d6ef65ab849bb4e0265e7ea9"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_ac6da44503d4": [
+   "MaterialInstanceConstant",
+   "scene",
+   "d862366d270f182ab57d6565d1226a7b40fafef189f3528867494dce9d8a320d"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_ae13491ff98f": [
+   "MaterialInstanceConstant",
+   "scene",
+   "74349be86ab99aa4cd2cb7651ffe3170dbbadf54d453e447726c66680a8b062e"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_ae2c99883de4": [
+   "MaterialInstanceConstant",
+   "scene",
+   "29734429f1d0dea026622169cc2a32b148023c4dfd948e41edad7279d2e5efbb"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_ae2f3db5d629": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b0e6b0c9fdc2a55de27465b58de3b1e24e955d8f748685fd8c9ea0a797b0bc9a"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_b04f3a5ccf2d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ace49d3658d57a5b8c165e740e61fa38025b69e6e72c237148ea52e1c5523478"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_b0792aef1f27": [
+   "MaterialInstanceConstant",
+   "scene",
+   "1d552324f34237df6b039fe48b9c1570496ca47331d5d1cf4c81051da47199b2"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_b237e305409f": [
+   "MaterialInstanceConstant",
+   "scene",
+   "18a41673648160974da744a1d4deb8b7129f38128a04728018a8af3d41c1fc97"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_b2952a809de9": [
+   "MaterialInstanceConstant",
+   "scene",
+   "29c857bed50e149a85ad87af8071ce6d6b8600e4da791d3e5bf4c37ab8a8195b"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_b41cf67075b0": [
+   "MaterialInstanceConstant",
+   "scene",
+   "baa59b0cc8959b7ab29eb79b369d503a9ecae98b2eae9525f6bd1bb6e19fabb2"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_b4202cf58cc3": [
+   "MaterialInstanceConstant",
+   "scene",
+   "18daa1ff7644b08013690ece6f87162b9eb62376beef13b2b85e1ae0b3953cbe"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_b497d6e3c794": [
+   "MaterialInstanceConstant",
+   "scene",
+   "fb099a43d0096059a3c097eae778864ecd3723de0cad29fdf6123a5a3b7a0cee"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_b5d66f85cbd4": [
+   "MaterialInstanceConstant",
+   "scene",
+   "56eb0862b260abbd4d82de3065238555dd637f4e93eab9c9557e6be2dbdeafe0"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_b7692c3eb91a": [
+   "MaterialInstanceConstant",
+   "scene",
+   "e34618d00d67b7b56f1faa92dd818a8be567aebc46dc451f4f254593c9d468ea"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_b77204f22723": [
+   "MaterialInstanceConstant",
+   "scene",
+   "89b8940616555eba4b9a51f8d04ab9db89489f444ce7df2508a5a393ee340ea3"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_b773ebfeaf5f": [
+   "MaterialInstanceConstant",
+   "scene",
+   "cdd22215afd7ffc0e16e83c1c0dbf8fd680c682fde60684cb92af680a51d2ee3"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_b84f242e7dee": [
+   "MaterialInstanceConstant",
+   "scene",
+   "09f51c3eba3bef64dab39ba8b0a1db1785f71ab8cbb1e165b89aa44162838bc3"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_b960da4e066b": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f3e796569399f97cf9383885ada9b03da9a48a96790a00f5364403f58b69012b"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_b9ab15147e56": [
+   "MaterialInstanceConstant",
+   "scene",
+   "003e9f1f560569fdf9e1066e608c611a22dbbaaf95020671dbcf0c10d0ec76c8"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_b9b4e556bdb0": [
+   "MaterialInstanceConstant",
+   "scene",
+   "1e49e1c42ebc80fc1dcc012423b0f4298eee68b5f037718a65a4d9bf51c1efb6"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_b9eda09e6c7a": [
+   "MaterialInstanceConstant",
+   "scene",
+   "53d3f478f5a86c5e62fea82c05913132126c84b4aa0a8b8055360bac32936e9b"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_ba0884e77d71": [
+   "MaterialInstanceConstant",
+   "scene",
+   "3bdedcd8276d7f4827f4fa27f47b3f7baf86dab184f484d8673c9e6a81e5dd97"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_ba22ceefc076": [
+   "MaterialInstanceConstant",
+   "scene",
+   "7bed6a063262ec48f0eecd94101d32a4428926160e6f3120bb2ce17be5d9ab31"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_ba83036ad0e4": [
+   "MaterialInstanceConstant",
+   "scene",
+   "7006d613815d50db690c362bfb21a41c8a56374b6d936baa671b793ef80dbe4f"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_bab22f573031": [
+   "MaterialInstanceConstant",
+   "scene",
+   "62d07eba9f3abfdd18b1c6e76efe79e07d30255310ef46380150da6fc86b6534"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_bb0e475de8b3": [
+   "MaterialInstanceConstant",
+   "scene",
+   "69dd2aa1d1234c69d481fc9f760a68fd92e6713f55d13fe7eee58b7f461d4911"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_bd99dc7b5ad2": [
+   "MaterialInstanceConstant",
+   "scene",
+   "95a9153dd57229e328dbd10e69e0c7097f6a7efc4820943cfca444df34fbbcb7"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_be472d57429d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "6eea37650efd1edb9ca9d66c29d169563e5d5f65fe4b3ad9f2965b42242f9061"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_bfbdacbf2fe3": [
+   "MaterialInstanceConstant",
+   "scene",
+   "34bffdf07fdcac148bfd88fe046793ec4755e9e618bf5e468f5d6b14da0f76ac"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_c009925fa007": [
+   "MaterialInstanceConstant",
+   "scene",
+   "00c1377e7bcf5b10740acf43584d202cf837a0847a0d3001682774e5abdb4da9"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_c064800673bb": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ac886c6c5d1858e937eda63d6ecb434c222ec0ce2ba0120857cc3a9f480557a0"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_c18db24f02bb": [
+   "MaterialInstanceConstant",
+   "scene",
+   "06cfdc4ecf1db045329fb2140efd21a8a9e41351ab8c8e2e85e423610937ee4d"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_c1c589828ec2": [
+   "MaterialInstanceConstant",
+   "scene",
+   "6173452683cd5cefda4404f209730f0c53219752bdd12361566454439496fc28"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_c37fee4b20ad": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2abc763aaaaab48c55a8348239f320ba41ae0576d633b8ed5194e57a4a0dacd0"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_c420df073246": [
+   "MaterialInstanceConstant",
+   "scene",
+   "9fab00ba2d9c347cef204c5aead91920fa061432307fa6d5fd4dcd9efb3b3099"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_c5632121faae": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ddef3672ba48d5a7b46c433f51ad68588c33438de54a625165a32a138ae7f324"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_c6e9637a0b88": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f2fb1caa414cfdfb0618b22c3515b428567b121eae20cb16d515dd39d762af4d"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_c6eb4986eb9c": [
+   "MaterialInstanceConstant",
+   "scene",
+   "0f0857fb5621df8e01580da2b42578556986a4a8ed7f26fe4350c8f5d7ddcff1"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_c7058881e8d1": [
+   "MaterialInstanceConstant",
+   "scene",
+   "3791d9852a521872b971b96ab11af0bf38f3055646b60d82d1577afe2e0efe11"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_c92c42b3124c": [
+   "MaterialInstanceConstant",
+   "scene",
+   "6ab2ac319553282773b58d71594872bc67ba90fd97e69ba32271563646d5760b"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_cb8f22502c58": [
+   "MaterialInstanceConstant",
+   "scene",
+   "c0121c71bc32683e936e7f6683666fc6a9d65255ac8ffe4b468ff8a33123afc2"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_cd7017c6a42e": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a275ac18ef2562b28c0f811279b9c895e8a31c200276c1668743a68dab1e982c"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_ceb9aeb5919f": [
+   "MaterialInstanceConstant",
+   "scene",
+   "1a5b19c1e52df3c38912d31bdcd615f1c8f7d1a6d378639e7f02148018e7cf07"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_cf9ab87c8a34": [
+   "MaterialInstanceConstant",
+   "scene",
+   "34278fdf396a566db749f907d72b83b53dcaa99cc80a0cdcf488df21cdf52c0e"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_d0c4bd3cc14b": [
+   "MaterialInstanceConstant",
+   "scene",
+   "89306eccc73397cb6ec30993ce3b047fbf0e16705dc29ed0ab19b391abd2299a"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_d0cd330a4c4f": [
+   "MaterialInstanceConstant",
+   "scene",
+   "8c95ab0a53e113a8563a1f25995a86897e9839f7b9f3c6c3573283d769af4da8"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_d161eb06c17d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "e97e550d714445e1ea90cbc4baffb4c0e64f62f824055063cd038cb85c903686"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_d1eb8eed74f7": [
+   "MaterialInstanceConstant",
+   "scene",
+   "9a7d4572a90edcae288d5a8770114dc2707411021a156e20540263e2328a2c70"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_d3d08d5f3f7d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "d01aec010ff465b5889b3feb6f2d8c32983a47bb27e6a93589fda8ef7b0ae673"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_d424e7946ae6": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ceb4ee99c74b36c14ba9ba163eb2713fc61a7002ce9c3a1599e0d1b1bd15ea69"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_d5e360e904a1": [
+   "MaterialInstanceConstant",
+   "scene",
+   "4bc88918a9c9c5e690443c1eebc0c287093eba85f031c60746b90a70c5699d99"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_d790be8f9551": [
+   "MaterialInstanceConstant",
+   "scene",
+   "6f36b62e629b724e0ed85d79265cb87ceccc2fdbc99ac2a269502fc09df89f95"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_d7b79994325a": [
+   "MaterialInstanceConstant",
+   "scene",
+   "972107367330819bee9b44c66a65000d28eb6db0b6d1bbb29bd9b6dd44190cb6"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_d808abff9261": [
+   "MaterialInstanceConstant",
+   "scene",
+   "55f572627311651683df49295dafcdab91d0585d6309e570926a2a4608149195"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_d81adcd8c03f": [
+   "MaterialInstanceConstant",
+   "scene",
+   "fa2cf23071f385aa7ab794d88eae90ec2738fa40ae7baec9fcb76b200cb43149"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_d9743b66574c": [
+   "MaterialInstanceConstant",
+   "scene",
+   "0869e08c029c0c89b5304ce0a0a05c35673595c44351c2affea277c068ffd354"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_d9b77008d9a4": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b8d81fe81280a482d8630319b0c5956dba97d71e03285a7bed06bed8dafb442d"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_d9d5e546fd24": [
+   "MaterialInstanceConstant",
+   "scene",
+   "3dcf3271d5c28f824e76ea302eb90fe91c6acffb2fc3cf3f951817cbf8dc9f56"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_db0d577a83cf": [
+   "MaterialInstanceConstant",
+   "scene",
+   "77d000f337fc1b6f7d2b6031b6989fbeb7bc801d470dfec3c5a6e3c8bb2afb14"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_db3e92ba42c6": [
+   "MaterialInstanceConstant",
+   "scene",
+   "1347638a1bdfac21d672c8477654c03755fc0f96a1ccb0f3fccdfaa3e816715b"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_dc110f1bd53c": [
+   "MaterialInstanceConstant",
+   "scene",
+   "db028f531ebcd625b00bc6c21a0b9d8ebbffde90c72fa85f28bab4918c659b8d"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_dc45fc390bdc": [
+   "MaterialInstanceConstant",
+   "scene",
+   "4d21abe0a040440854cef7522d6724ca25deac8721ec8ba5bc9565c94f4609be"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_dc491fc00280": [
+   "MaterialInstanceConstant",
+   "scene",
+   "cc4290970386a037fa8421aed4c89517fb28cfaf7002eddc948fbf27163a8b5a"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_dccd61579bef": [
+   "MaterialInstanceConstant",
+   "scene",
+   "bd2a3828e2d22ceebc14616881c628545dbab65481dd9e1e0508ac5981d7f30f"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_dd0a3c1f2b32": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a458f41d33aaf6d2490d9df945d3657c9a783e1196f65e7bd2b3f84cae280aaf"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_dd9e1096355a": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2cb5793df9f536256c246bd5387521c97a852968a68ac16d261a0640143641d5"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_dfe729ec3589": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f5d78a6bbcf3ba9ff0f90f1afc0eaacbd08169026bd8f43a49d02b1d0c97429d"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_e03df369c42e": [
+   "MaterialInstanceConstant",
+   "scene",
+   "df094ed39507289abdb1b5af1dfd277e523f40d654f00e5ccb9cbdb6c9d54624"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_e081f8c46a51": [
+   "MaterialInstanceConstant",
+   "scene",
+   "fc10a3f4a1b2fa5e2459f9b263ed5ba98db02643a31e081057ccfc197456c789"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_e0a9a58ea54d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "55186e935aaaf05809aef6097a807a337b85e3b1141058a7bc91016296cef9a0"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_e0eb7ca57fe3": [
+   "MaterialInstanceConstant",
+   "scene",
+   "88c50ee397e0402a23c91b904fc182bebd06178dd98fa9480e1e687df8424bb7"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_e15537a3f743": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f0ae8f49050c1a370ed4d7ebfef409e5e08d539a0568cb5ea53466767a3b1680"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_e2421518cfa1": [
+   "MaterialInstanceConstant",
+   "scene",
+   "272962f2f50311e53830fd7c149f6e1da22eba9d1f82f242662a11ad618d3fb3"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_e25d42f2fdd7": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ef812c5d5c9a8bc5c09629433413b4c5440e60a7728a00a9b764576d63abd94e"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_e270d8f48365": [
+   "MaterialInstanceConstant",
+   "scene",
+   "1ed7a2f243989250263d00af1db8e22e4176cc8f99f151ec55ea1b611aa0eaae"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_e27bb5abb95a": [
+   "MaterialInstanceConstant",
+   "scene",
+   "366be6ce020478da311ad9057fe277f0e666383bcf37aa5d5ae017854ed29d7f"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_e34ec343012a": [
+   "MaterialInstanceConstant",
+   "scene",
+   "449e47d7bfbc075836ef24330bccbb3767d6eb743667bb5f1ff3b368d4e60dfc"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_e482bfc9de78": [
+   "MaterialInstanceConstant",
+   "scene",
+   "67d8aae3f32d1f334360ae40ab7f845dc46a98f6834d551465afd47c0be82a53"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_e5de2b806b85": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2bad32a62e2630677760e2a9c8079847809f132dbda7e6b16f39feac81d929da"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_e627c70e40cf": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ebfaa1b85afbc624ae0af88c161236425647fb5dfa5aca5249e76e050e3e5377"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_e6c6fb6a51f2": [
+   "MaterialInstanceConstant",
+   "scene",
+   "28b93887255ebfacd2953ea3b175e612b1570104be35894df3b70928d1749d8d"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_e6cd9a244217": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f8a33b2278a744c984df4974f224abed536c14a29a70e54990511c5619b1be02"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_e82f838504d7": [
+   "MaterialInstanceConstant",
+   "scene",
+   "c937311d80dc456474cdb6169e888459b33c51cd99a817a65adb866739b55898"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_e9d9eacc3bdf": [
+   "MaterialInstanceConstant",
+   "scene",
+   "0cdbe1563ac2be89f9d214a4a32d20fd36d18a87218d7cf784ee4ac09cbe8cf2"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_eac193936289": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b445245b6f2f712783f92550715bc561008c3c36d3318f81c7dad10dba37f562"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_ebc1eade7cc3": [
+   "MaterialInstanceConstant",
+   "scene",
+   "72fd4839c6dbee814b9367f4a21a69955d69e48665572a5db79a7a69ca6e6ad3"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_ec0233942251": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2f09648260081ceedb8c33a903f49a0b9d6177ac1d6078fb0ecf91d1f7e5ce37"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_ed5f5e9e1a3a": [
+   "MaterialInstanceConstant",
+   "scene",
+   "9c28fa3460ed9c5964b6317f66ff376f61ac2bba0cc94f1dd1ed96b10562d3e2"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_ed696ad8f42e": [
+   "MaterialInstanceConstant",
+   "scene",
+   "1986ec5ecb189475680e2e9b55daff9c5590c21e41e6660c83e9ecdd4dfe0ec8"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_ee39a1971c93": [
+   "MaterialInstanceConstant",
+   "scene",
+   "740f3a410f617c231511ba1c31d30a3a9a854e3f5169230f4482f3d10fee53a9"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_eea9d35df8d7": [
+   "MaterialInstanceConstant",
+   "scene",
+   "56fbea999daee921d9124b9f666cc2499e6ccd8d361afbfd8cd9c044f7b9e3e8"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_f00274e0112d": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b7386bdbf96bb8a13cec12e5284fc1e8d7519201e3cf6d99a4821cf034f4041b"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_f059270e054b": [
+   "MaterialInstanceConstant",
+   "scene",
+   "3d26c28fd1810925a8bbae3a157a27a0a81eafc41d0504450c25268cbccff88f"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_f17a9036aa77": [
+   "MaterialInstanceConstant",
+   "scene",
+   "95aaeee9a8a8c87fa0b5d8be7670e83591985e19628be1bd69caf56a12b31e83"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_f3382f94910e": [
+   "MaterialInstanceConstant",
+   "scene",
+   "cb7a588000b9eef3972fbf6771b90cf76046414ddceaa5a7aee8bca2eb29525b"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_f62588de4567": [
+   "MaterialInstanceConstant",
+   "scene",
+   "104973d6f4a0ca3da13e011664115d4313d817e072ebbeac4b78837599d0ecfe"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_f6de9a614342": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ccb6f8cc606f9b9f62207cffb74a04cdd1d7493987cf1b4232a82e1a947f57ed"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_f93f384c5509": [
+   "MaterialInstanceConstant",
+   "scene",
+   "afbf4cfe989dcdbb7ad13d64842765ae62ed663ddb1266c788c3b85421dce836"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_fda447940715": [
+   "MaterialInstanceConstant",
+   "scene",
+   "3e90395808fd3bfdb9c251d2a4d22197b2fa2d60fa191a7a5f5edcec1a27398e"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dock_fed33dc737c1": [
+   "MaterialInstanceConstant",
+   "scene",
+   "3c9b4eacc4465a84db439a5c27a21b9549dfd217e3a7602db7645447f758d897"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Dusk": [
+   "MaterialInstanceConstant",
+   "scene",
+   "4c39f0f68c5ab2601722d60183c96e635c77d0d497596986232f1d401a9a8aac"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Feldspar": [
+   "MaterialInstanceConstant",
+   "scene",
+   "6f28b9243b40427ed25735e1f98bcb9bf70616894c71c93c5fc2a23e162e62e3"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Fin": [
+   "MaterialInstanceConstant",
+   "scene",
+   "76447693d02ed8442ccdd40a62f1915a88b97757381dd9f298c7386a6e13e791"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_FloorOak": [
+   "MaterialInstanceConstant",
+   "scene",
+   "1728cf0516afd6d634a71cef67bf1b24b8a429db1089ce0a3e17225f42b9b39f"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_FloorOak_141": [
+   "MaterialInstanceConstant",
+   "scene",
+   "23281b9359b143ca78f1a3f1277b601d39877a87bd46da28b1c431e7250afcf1"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Gallery": [
+   "MaterialInstanceConstant",
+   "scene",
+   "fee214ca9e8766b6f2264d2f40ee4eb68ca392979a06d2b06b93cafc94eccc26"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Glazing": [
+   "MaterialInstanceConstant",
+   "scene",
+   "c20b2d871b2eaf9699f70966e2dd55d8b0bcc9ee40f5a501570eac9283c62d3d"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Haze": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b4e635c699b46f3ff6b48fbe8709706ada948265ae9f652d27df2a474bd5f0db"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Heather": [
+   "MaterialInstanceConstant",
+   "scene",
+   "e96a359a801f98d4c459a98208621372857cd59feea5fa0ac650205c57ffa03f"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_HillBack": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f01541a40d9749763c5f8c3e4d5f53396ed9060ca31a1e0b9f8e64b46c4082a6"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_HillFront": [
+   "MaterialInstanceConstant",
+   "scene",
+   "1fdf0738ca548ff04b7e668fdc51a7d64d56317eeb3e4ec389626ab7d1cb0596"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Honey": [
+   "MaterialInstanceConstant",
+   "scene",
+   "8024e610cf66ae01a3c95e95e135f39eb88d0c27538ed888fea48928d238804c"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Ice": [
+   "MaterialInstanceConstant",
+   "scene",
+   "82d6071c6783fc935d22a87531a57d037f615fd6d2153748a3c42c2f210440c7"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Inland": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a7d69cf0ad5fa0cc966479fa5210a95b9ddaeb62704c013cbe22deb6ce6004aa"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Ivory": [
+   "MaterialInstanceConstant",
+   "scene",
+   "efdfcb81fe876aa27ed7fda36c59bdbcfa2db3a3adaf5d747c8e4046ab18dcbc"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Ivory_140": [
+   "MaterialInstanceConstant",
+   "scene",
+   "348f2aaf75551325b72ddaba6000d0ff03bb5481a0ede8e3e044952884165d72"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Ivory_150": [
+   "MaterialInstanceConstant",
+   "scene",
+   "faacff012e444d230e21ab48636446f3d714d916063070212cb615704d872d8d"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Lantern": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b9040cb6ed940a01667e116b928f4a0745bce1769c9452a37c64ee1b29e84e7f"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Lava": [
+   "MaterialInstanceConstant",
+   "scene",
+   "63cbbf2718a4e57dc05574a4bee41ac448c98571bf113f3448aeb3b47f3b999a"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Lava_150": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2e55f7612fd964a4e607c924ee520eb6b540e769cd89a8d7c28879c9cdac078c"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Limestone": [
+   "MaterialInstanceConstant",
+   "scene",
+   "71b9885212a245b64be33ec32fdc000054d390f8b917d2722981b49048a16772"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Limestone_150": [
+   "MaterialInstanceConstant",
+   "scene",
+   "8ce8d1d76233d627ec8ad07074744708ecd73067d9f9aef21ec9f2fa7b1871d6"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Mineral": [
+   "MaterialInstanceConstant",
+   "scene",
+   "5f53864b586f844b6fb924f2ecd6dfbf2049851cefc1bd91357fc2aeebe0bcfe"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Mineral_150": [
+   "MaterialInstanceConstant",
+   "scene",
+   "c161f99475e78d7f0f110f1e4e5adb2c556c490189da95f62f17f64da80ce857"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Nero": [
+   "MaterialInstanceConstant",
+   "scene",
+   "4f8e52c26e730237f597be6535f42c4444a76335369029694fb99af7f3f474c0"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Oak": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2a4a50cb12652505d75a7c90089b27fdd5d5c04aa30a70591b2ceb7902d8c64b"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Oak_150": [
+   "MaterialInstanceConstant",
+   "scene",
+   "8fadee58d8929732d48030b52ceffd470e9faadd7badce215c66a1ab8327d296"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Obsidian": [
+   "MaterialInstanceConstant",
+   "scene",
+   "d790458954d5a12d7602494887301f2ec6f4c46abc8f8465bd7ce9f9e4981af8"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_PearlBeam": [
+   "MaterialInstanceConstant",
+   "scene",
+   "89296c93706c2f6cb1ec756939d4b37d3689ef0e0f1b379c790c7d1402a8cfc5"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Quayside_1c06aeeb3de0": [
+   "MaterialInstanceConstant",
+   "scene",
+   "94eacf7c61e33c2fb65f273b4cdabf915c887a0b55a864a7752bd42669410c61"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Quayside_242b803345dc": [
+   "MaterialInstanceConstant",
+   "scene",
+   "15cbb80a2e1983ea0edadd2393dc01c2ded805add4d664bafbaee73c9532e6ad"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Quayside_31c7e296914b": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a0011ffc55f733629677c1dd8b2d74a95540cfa978afde84107a704fb47fc010"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Quayside_68acde5aa206": [
+   "MaterialInstanceConstant",
+   "scene",
+   "aa864111c24074bd3191652b4d28363f9101bd5aad74792f2c18c9ea1477978b"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Quayside_70357166736e": [
+   "MaterialInstanceConstant",
+   "scene",
+   "29039ff474c302d895931ef0be790d55dbcf6649fd48266c8354e5865cf2bc4b"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Quayside_f609d3c699bb": [
+   "MaterialInstanceConstant",
+   "scene",
+   "aed6370782328283da31518d96a315f21fbdfb82514c88d9805d082fedf8dc91"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Sea_F": [
+   "MaterialInstanceConstant",
+   "scene",
+   "94330805af70436ed2ac71d61711533338d3f4f7cbcf887750ec99ae256d2096"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Seam": [
+   "MaterialInstanceConstant",
+   "scene",
+   "50618f48fa4e55dfe514d3c05ac9adbc9349e5d4658d5d1443a5da7abbfe52cc"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Silver": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b87fe9d9e0b3bb58bb9fbe243a79ffcbcb3cde886492ef7128bd6325dc137f65"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Slate": [
+   "MaterialInstanceConstant",
+   "scene",
+   "5e5bdac56190079d6bf820e90bbb8564d145f33b778617416f0ea3ceed7106a7"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Slate_150": [
+   "MaterialInstanceConstant",
+   "scene",
+   "02a2288a7fbb3dcdb8a7f6bfaeb197cd20ae054f3d5ffddad66c984568d2871c"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Smoked": [
+   "MaterialInstanceConstant",
+   "scene",
+   "c4702a4208f367ea8835f24e17374f6de7ee6198882bc7fece72e1c397a1028c"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Smoked_140": [
+   "MaterialInstanceConstant",
+   "scene",
+   "471681aa455bf2867dae8dfd7d4cefe84b3c68e60e58c7d5e51cddd449afa840"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_SoftShell": [
+   "MaterialInstanceConstant",
+   "scene",
+   "6c0b0673bc68a6c84d5b9b134f3da55ad5a053e0b3ba9e391bcda75b20a807d5"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Steelwork": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2fc54802fbb527f1d3998fd9862b4b29247fcd2dc94a3145ff8bd0630db7010b"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_StoneFar": [
+   "MaterialInstanceConstant",
+   "scene",
+   "e1ee4e508cd058e3b2994e25bd8164799f234aa37ee0e3072250039613c24d76"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_StoneNear": [
+   "MaterialInstanceConstant",
+   "scene",
+   "7d8df7abca2cd8341b2deb31d81d224b6562ebfe9a7d4d470023058138278f39"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Tweed": [
+   "MaterialInstanceConstant",
+   "scene",
+   "edc4a1189993dfada1aa5eedd04288438c4bd5c4122055c86b780e44960e9ca8"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Vein": [
+   "MaterialInstanceConstant",
+   "scene",
+   "e4aa686d221824541a0e8b53a9372d840a5917eaf923ee08d7b78965d985df54"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Vermilion": [
+   "MaterialInstanceConstant",
+   "scene",
+   "3a52a1ceef5dc0a112340f2b5437e1ec1f78cedaf571e9e3c696017c6ac8deeb"
+  ],
+  "/Game/Props/ApartmentR23/Materials/MI_A23_Weave": [
+   "MaterialInstanceConstant",
+   "scene",
+   "32bb3e774cabae59503d37506ddbaec86cefe8c02479f12df75da4a59abd4b38"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Baltic": [
+   "Material",
+   "scene",
+   "25ca7444c623b250fd3482e32329664efbf348160193e6840cccc682b16418be"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Black": [
+   "Material",
+   "scene",
+   "2df9b38e6a801f4b67d03aaa268aef061d3d374cb377038a95633e8aa2f51a73"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Bronze": [
+   "Material",
+   "scene",
+   "cdfe4166af4c152bb2d15b07aa236172e549c78aee168ee5f73a98085e222912"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Canvas": [
+   "Material",
+   "scene",
+   "213fb3341e62936015e6a09ab24df736af3fc24c1fa00fb5267bcb66822bd449"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Charcoal": [
+   "Material",
+   "scene",
+   "e1ec5c5897b5954374f71f5b8b0d58e57672c07e823dff99e1d8429e6d1bab16"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Cord": [
+   "Material",
+   "scene",
+   "6ae51657778c2eadfa78bfb08614c92ab0e61fed2c07dcde7dbd33d2c3ff959a"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Feldspar": [
+   "Material",
+   "scene",
+   "8a2f4086fb23f2d12d716d176b0e5159524d101c898948cf7f44d5d666f7cfeb"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_FloorOak": [
+   "Material",
+   "scene",
+   "46427798516a307cc25a85d1143f7cc02df502e9ec5d618f50511394b901d8e0"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Heather": [
+   "Material",
+   "scene",
+   "993ccf7ac0eb7ab30e0932ad6f2a3d113b367a175b18be5a2a15b1ebb5d2b922"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_InlandHaze": [
+   "Material",
+   "scene",
+   "98bf6ef5bd09cbc63cd24a37a25902f93eec6e4bcd21cd1ff2f24958bd6d8c95"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Ivory": [
+   "Material",
+   "scene",
+   "48771ec421397ed579e51ca3d8213308e5ba1b6bd5e9a97fc07d3074cb379e9c"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Laminated": [
+   "Material",
+   "scene",
+   "285b129b63c1185a59078888293de2ff0d0e8ef340436c1061e8a71f8ca3f6b3"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Lava": [
+   "Material",
+   "scene",
+   "41768c05ecb8d6720ec2897d6279fdef64a0870f436f75fbe94884b7403d0529"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Limestone": [
+   "Material",
+   "scene",
+   "4828e48bc2d2a2866d1ecd96c3339ff5482aba075b0b3e9ba1271435bd019fe5"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_LittoralStone": [
+   "Material",
+   "scene",
+   "c0a0da1044c56adc6d7868ad69ce07e87fec53fdb9edc8b96c78ca1ace541960"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_MarineF": [
+   "Material",
+   "scene",
+   "be34cdd4139d541d7b92397efb7f6015b7b32cc187b8b33249fd472e9a1c883e"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Mineral": [
+   "Material",
+   "scene",
+   "58b70d568f4f62dc4b8ad2eb7687ab1e70a861baf83e7643065bb9efe8b74c21"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Nero": [
+   "Material",
+   "scene",
+   "83e32d4ac2f59ce5486d9f7674d2b8e3cead9dc66b965287d53318fe04669359"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Oak": [
+   "Material",
+   "scene",
+   "f081cfc35ec487469a112c8ce242a33571eb96068d8eb3c35ea3a7a6def62586"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Obsidian": [
+   "Material",
+   "scene",
+   "124bc39db9c4f4a59eaab39073e735003e2ea8f6028968cd496cfeb5467d3fd8"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Recess": [
+   "Material",
+   "scene",
+   "9b00fc3b7c8b927ec49de1e86fcfb7b3178d1aa8d6252b4a201f7ec300cd2f37"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Seam": [
+   "Material",
+   "scene",
+   "ce8a274baf7183838338ad35d925716c258ee82f16e0721babdef89627bea604"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Slate": [
+   "Material",
+   "scene",
+   "3c0da4af5c2c50415b272600f48f4487d86de950448ff377cba0f9678c9b3ff0"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Smoked": [
+   "Material",
+   "scene",
+   "3f8623aa45d314902f21edc2518ef5ae75d766b1c0db508e92cd8b9308368228"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_SoftShell": [
+   "Material",
+   "scene",
+   "d76fd4796ecaa7b70e20e45b38aeb070f3b6d2f2f0db3466fb4d0849af518359"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Transit": [
+   "Material",
+   "scene",
+   "b21e9fa7931a5b62f924ce242d7e6132ae1961bf0fec89746e0326452b64a79d"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Tweed": [
+   "Material",
+   "scene",
+   "4fbbc26014c441558d6768ba3fccfb555b6fa701083d65bcfe2210ead29aa1f3"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Vein": [
+   "Material",
+   "scene",
+   "5fe59a94f6df0632c26ca15a211ccffb6896569608190fe9e42617ff70144415"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Waterfront": [
+   "Material",
+   "scene",
+   "bbdfdc8dceccdf9e1e354e86bf0a9803743bcea4cad1b4e9192fc39f63f791d0"
+  ],
+  "/Game/Props/ApartmentR23/Materials/M_A23_Weave": [
+   "Material",
+   "scene",
+   "a750de739a89abdb397ef9b2577d86834a61d33a23da367bd475cb66dfe23cb6"
+  ],
+  "/Game/Props/ApartmentR23/Midrise/SM_A23_CrownReveal": [
+   "StaticMesh",
+   "scene",
+   "1a51a69bab8b20b0db6895bb07fa691c28961d8af10f215215d4330379755bb2"
+  ],
+  "/Game/Props/ApartmentR23/Midrise/SM_A23_HarborCentre": [
+   "StaticMesh",
+   "scene",
+   "2b49d2730f2f90da113c37024d7f8bff52568d1df500a7097c944c724b82e719"
+  ],
+  "/Game/Props/ApartmentR23/Midrise/SM_A23_HarborEast": [
+   "StaticMesh",
+   "scene",
+   "8998c9700e5563a6d99a05b442f779e38928dab66c0aeaa11f170283813c778f"
+  ],
+  "/Game/Props/ApartmentR23/Midrise/SM_A23_HarborWest": [
+   "StaticMesh",
+   "scene",
+   "8682f8a49ba5ed73ec1a43a710337901baacc2db0f7a35cc005aa849a1d6b09b"
+  ],
+  "/Game/Props/ApartmentR23/Midrise/SM_A23_LinkTrims": [
+   "StaticMesh",
+   "scene",
+   "4abb7b291b1610367e308c6bc9fea5b3585e41fc764c7439c16b4327a0c95261"
+  ],
+  "/Game/Props/ApartmentR23/Midrise/SM_A23_Portico0": [
+   "StaticMesh",
+   "scene",
+   "b13fbd6cd80cd7123d5b6d280d21c6335dfbf3e52b3945b0518e2220b25b04e8"
+  ],
+  "/Game/Props/ApartmentR23/Midrise/SM_A23_Portico1": [
+   "StaticMesh",
+   "scene",
+   "cb50d7caab42f6e0506231048985ceeaf614df4074e841227ddaec80c4b95067"
+  ],
+  "/Game/Props/ApartmentR23/Midrise/SM_A23_Portico2": [
+   "StaticMesh",
+   "scene",
+   "b8bd94fcbd0e9e7cbb4271cfbda0f697bbec6fd9fab5f5636d5a46118b76617b"
+  ],
+  "/Game/Props/ApartmentR23/Pockets/SM_A23_GlazedPocket": [
+   "StaticMesh",
+   "scene",
+   "cd342a97dd6e197ab829cec634f02a96f9009204a500e06d2a5873e68d012419"
+  ],
+  "/Game/Props/ApartmentR23/ShellB/SM_A23_BedroomNorth": [
+   "StaticMesh",
+   "scene",
+   "222dce0718b683a23cfe312545b20a576f4e9e86a16f31224574b5f56c8a0e5b"
+  ],
+  "/Game/Props/ApartmentR23/ShellB/SM_A23_BedroomSouth": [
+   "StaticMesh",
+   "scene",
+   "351852d300ee0b6f2edda58ba3b6d5c8cea7e8cc777bc8ad64a192bb29ecf707"
+  ],
+  "/Game/Props/ApartmentR23/ShellB/SM_A23_Cove_Bath": [
+   "StaticMesh",
+   "scene",
+   "35a55cada2906cb09fa2e8236e83161420a59d5bda68701180e251e478cf1ff0"
+  ],
+  "/Game/Props/ApartmentR23/ShellB/SM_A23_Cove_Bed2": [
+   "StaticMesh",
+   "scene",
+   "77849b4dc575d6e2201a0c6c34a08fc3cdaecf66c73e63d0b29b000bb74c6be4"
+  ],
+  "/Game/Props/ApartmentR23/ShellB/SM_A23_Cove_Bed3": [
+   "StaticMesh",
+   "scene",
+   "30e8c67195fa1d4c421f552cd2573f8a27adb3a0a51c01a6c678ebf31757d08a"
+  ],
+  "/Game/Props/ApartmentR23/ShellB/SM_A23_Cove_Corridor": [
+   "StaticMesh",
+   "scene",
+   "1ca2cba854e0c8f39c174a372584cdc84ba7c08318cc273a3e8d4ec71ad2ceca"
+  ],
+  "/Game/Props/ApartmentR23/ShellB/SM_A23_Cove_Foyer": [
+   "StaticMesh",
+   "scene",
+   "8c3862cce1883b5c129708673bc9539795a913989c78f8b0f9e99361be7f82d2"
+  ],
+  "/Game/Props/ApartmentR23/ShellB/SM_A23_Cove_Gym": [
+   "StaticMesh",
+   "scene",
+   "409554a89aea5c805b14a44d733e19ffbf5968bbeacebfb6c7ae5da77f7abe1a"
+  ],
+  "/Game/Props/ApartmentR23/ShellB/SM_A23_Cove_Kitchen": [
+   "StaticMesh",
+   "scene",
+   "47fc8e79e35e2f6472b47af6e9ecb4b0ce43efdee599a17536095c1a3c5b1b07"
+  ],
+  "/Game/Props/ApartmentR23/ShellB/SM_A23_Cove_Landing": [
+   "StaticMesh",
+   "scene",
+   "45750fd7cb384a219cb30a397f9d156e95872723d0998331ec038f7a3c35fe34"
+  ],
+  "/Game/Props/ApartmentR23/ShellB/SM_A23_Cove_Laundry": [
+   "StaticMesh",
+   "scene",
+   "f698fb98058cef5a23104321ac4ee48b4ef3b9ecb06d14f5ea7e38259eb85738"
+  ],
+  "/Game/Props/ApartmentR23/ShellB/SM_A23_Cove_Living": [
+   "StaticMesh",
+   "scene",
+   "81785310ae266836706d5d5747564ad192402a29f2ba218a349dc4f46a802440"
+  ],
+  "/Game/Props/ApartmentR23/ShellB/SM_A23_Cove_Master": [
+   "StaticMesh",
+   "scene",
+   "f93f0ff0504e325c53a4457d161fe73a4940250f0e9ad238c94a6434bd12a068"
+  ],
+  "/Game/Props/ApartmentR23/ShellB/SM_A23_Cove_Service": [
+   "StaticMesh",
+   "scene",
+   "735f48d905f1c5b3bc1d287855912b8ba6d87defb2762db271bc40b739adedc7"
+  ],
+  "/Game/Props/ApartmentR23/ShellB/SM_A23_FoyerReveal": [
+   "StaticMesh",
+   "scene",
+   "480adc1370e7831a59170682dc53a36984e5ddd5587e64d61c979667cdbb65df"
+  ],
+  "/Game/Props/ApartmentR23/ShellB/SM_A23_GymReveal": [
+   "StaticMesh",
+   "scene",
+   "3ca6cab5a37518aad9676917f11b2f278c8b31237857c18d3d73262ba6eeff8f"
+  ],
+  "/Game/Props/ApartmentR23/ShellB/SM_A23_KitchenReveal": [
+   "StaticMesh",
+   "scene",
+   "3a2e66d13f50e2fc76636ab182014b4fba6ec4c32834e04c16c321c896b6c83c"
+  ],
+  "/Game/Props/ApartmentR23/ShellB/SM_A23_LivingReveal": [
+   "StaticMesh",
+   "scene",
+   "fbaf7407362d42cb772653cc2d90652e8d2abf6e936a8336ffa4117b8e013339"
+  ],
+  "/Game/Props/ApartmentR23/ShellB/SM_A23_OfficeReveal": [
+   "StaticMesh",
+   "scene",
+   "a8b234d48eb380b996db2c4d783b2839e2e621897286c31c88caefdcf3b623b7"
+  ],
+  "/Game/Props/ApartmentR23/ShellB/SM_A23_SanitaryReveal": [
+   "StaticMesh",
+   "scene",
+   "cf3fbee8b8ef67ae72203864d1fdd206ceea95598fee5902864bb9b11bf1d7e5"
+  ],
+  "/Game/Props/ApartmentR23/Skyline/SM_A23_Concourse0": [
+   "StaticMesh",
+   "scene",
+   "099ded3290b89fe8b7de1b52f23cbffb88da32d5f7262b6ee951f88e99ca8bec"
+  ],
+  "/Game/Props/ApartmentR23/Skyline/SM_A23_Concourse1": [
+   "StaticMesh",
+   "scene",
+   "565cf95288be8bf99b6de9048ff99e42d8aa11feab30646983c6d1572882da89"
+  ],
+  "/Game/Props/ApartmentR23/Skyline/SM_A23_Concourse2": [
+   "StaticMesh",
+   "scene",
+   "24ce5446e34d6c1c61329c20166e78937c2955c490b806bac8a82f31a0d6e4ef"
+  ],
+  "/Game/Props/ApartmentR23/Skyline/SM_A23_HighLink": [
+   "StaticMesh",
+   "scene",
+   "dbf1d30b821193f2912028a28516d54001b0fd1f56b21fabdb8073701c9edc7e"
+  ],
+  "/Game/Props/ApartmentR23/Skyline/SM_A23_LanternBase": [
+   "StaticMesh",
+   "scene",
+   "77658a6d1d86720e9524c8dbe0dc2972090988bd8ba1245f4f80ca563b50c921"
+  ],
+  "/Game/Props/ApartmentR23/Skyline/SM_A23_LanternCrown": [
+   "StaticMesh",
+   "scene",
+   "a062bc44dec905f090c4595514d5c579fb651e91c25f4bd2283d46e2ed90bf94"
+  ],
+  "/Game/Props/ApartmentR23/Skyline/SM_A23_Promenade2": [
+   "StaticMesh",
+   "scene",
+   "6c01a46eebf7d27cec7e865b94e8cf4e5d6128ea83be09e07b192e2b71819d8f"
+  ],
+  "/Game/Props/ApartmentR23/Skyline/SM_A23_Promenade3": [
+   "StaticMesh",
+   "scene",
+   "fa08ad88063572d4e8bb3311d9033696539148009bfa351b4d188a9ee68b920b"
+  ],
+  "/Game/Props/ApartmentR23/Skyline/SM_A23_Promenade4": [
+   "StaticMesh",
+   "scene",
+   "3efd5983407068ef1efec3df531b228e421c2b45f64fdf78989da5c4dab0945b"
+  ],
+  "/Game/Props/ApartmentR23/Skyline/SM_A23_WestOffice": [
+   "StaticMesh",
+   "scene",
+   "ace26ab8d6021f1e7108501d760d942f693653301959ea5169679394bf9b5c3b"
+  ],
+  "/Game/Props/ApartmentR23/Structure/SM_A23_N_AP11_Tower_ApartmentInterface": [
+   "StaticMesh",
+   "scene",
+   "b67228b18562da7e47d716d23a427dd955226d4bf69e98911f66ce6bb49f21bb"
+  ],
+  "/Game/Props/ApartmentR23/Structure/SM_A23_N_AP_CurtainTracks": [
+   "StaticMesh",
+   "scene",
+   "bf631f1dc9665b1b92e354743b350678161111a65620a11073a9bed8402025de"
+  ],
+  "/Game/Props/ApartmentR23/Structure/SM_A23_N_AP_EntryLanding": [
+   "StaticMesh",
+   "scene",
+   "2a4f158380b16537a3383243fbf98b1735b606ad0211f9303654990961d96846"
+  ],
+  "/Game/Props/ApartmentR23/Structure/SM_A23_N_AP_Facade": [
+   "StaticMesh",
+   "scene",
+   "0825c9e8fcddd013489199b40f6a70710beff6ea55fbc3d033a398a9f9c71758"
+  ],
+  "/Game/Props/ApartmentR23/Structure/SM_A23_N_AP_OpenPortalTrim": [
+   "StaticMesh",
+   "scene",
+   "07d809c5a4a848859774df47099b5164a9318ad371ea75e9f5d5a646edb1467b"
+  ],
+  "/Game/Props/ApartmentR23/Structure/SM_A23_N_AP_Thresholds": [
+   "StaticMesh",
+   "scene",
+   "8c0c0c13c7eb146bac43531d7ec659fffb1a29da4f5a2a1f65e75c8858534a70"
+  ],
+  "/Game/Props/ApartmentR23/Structure/SM_A23_N_AP_Wall_CorridorNorth": [
+   "StaticMesh",
+   "scene",
+   "1bccf37e620ef0bdc6f9472cbcebb3a4fcd66dad3cc40f284b00f5d5ea34212d"
+  ],
+  "/Game/Props/ApartmentR23/Structure/SM_A23_N_AP_Wall_CorridorSouth": [
+   "StaticMesh",
+   "scene",
+   "4b5564a2646909d0d07ec2b6d9eedc2c4846084d70af0c8134d0996224e1d980"
+  ],
+  "/Game/Props/ApartmentR23/Structure/SM_A23_N_AP_Wall_East": [
+   "StaticMesh",
+   "scene",
+   "4d68103738d7ca627bd2603259b8d204d9e8c13833c905bbb9a3bb488694bef7"
+  ],
+  "/Game/Props/ApartmentR23/Structure/SM_A23_N_AP_Wall_EastPartition": [
+   "StaticMesh",
+   "scene",
+   "8adb75be72d5691da1324adae3a8e22e313d01b620d8d017273c21b8ab72a4fd"
+  ],
+  "/Game/Props/ApartmentR23/Structure/SM_A23_N_AP_Wall_West": [
+   "StaticMesh",
+   "scene",
+   "a6138ee6b62bc96209ed83fb33631c92afe8584c70e41b4ff5493aad14b23a1d"
+  ],
+  "/Game/Props/ApartmentR23/Structure/SM_A23_N_AP_WindowDrapes": [
+   "StaticMesh",
+   "scene",
+   "2a76401fde0674ec12fc205007cfce3ecdcde3ea39e38a523867659e9b24301a"
+  ],
+  "/Game/Props/ApartmentR23/Structure/SM_A23_N_AP_WindowFrames": [
+   "StaticMesh",
+   "scene",
+   "63d9ce875d634fd1c425098fea5d1b68f60df9341427dc53b965abb4759d7812"
+  ],
+  "/Game/Props/ApartmentR23/Structure/SM_A23_N_AP_WindowHardware": [
+   "StaticMesh",
+   "scene",
+   "ac44f1594215a9f16576ccdc80ca6f48420ced8dffcf7b956adb313b20fba1bb"
+  ],
+  "/Game/Props/ApartmentR23/Tailoring/SM_A23_BayChair": [
+   "StaticMesh",
+   "scene",
+   "ef0c0b83397364e74e9c65bb771f678c40c1fed17cd5acd7f24222d363f8b7bc"
+  ],
+  "/Game/Props/ApartmentR23/Tailoring/SM_A23_DaySofa": [
+   "StaticMesh",
+   "scene",
+   "310aa9c88c9a865895775f2dc1920cd32272ab0336f64ba25ff780bbeb2d2b80"
+  ],
+  "/Game/Props/ApartmentR23/Tailoring/SM_A23_DiningOak": [
+   "StaticMesh",
+   "scene",
+   "f2e54d71522d2a40d08a5f02838d6c2dddcd7c49baa4b088a4a8d7685cb7bedf"
+  ],
+  "/Game/Props/ApartmentR23/Tailoring/SM_A23_DiningShell": [
+   "StaticMesh",
+   "scene",
+   "1d09f5b79f95540333649f4015eb3dde6610ffdb376d0c67be8bba4ac7dd83bb"
+  ],
+  "/Game/Props/ApartmentR23/Tailoring/SM_A23_Saucer": [
+   "StaticMesh",
+   "scene",
+   "4400f063b1b417bd6b9572b1fe7f3e1785966ad69c1b8ebdd815f7d744678d02"
+  ],
+  "/Game/Props/ApartmentR23/Textures/T_A23_Bay_F": [
+   "TextureCube",
+   "scene",
+   "b9e36e32ffa6e4f34ba162e39a72af1ceb7690f7e3826dd43935d1514643ec09"
+  ],
+  "/Game/Props/ApartmentR23/Upholstery/SM_A23_BedRug": [
+   "StaticMesh",
+   "scene",
+   "6e856260206f0b13f818ec37577ef701c32f4026edd73f1a5ff459a8b5ccad28"
+  ],
+  "/Game/Props/ApartmentR23/Upholstery/SM_A23_MediaJoinery": [
+   "StaticMesh",
+   "scene",
+   "f5cf7d888ee8e9fe3da16b67ed1e9df26fc4abbf121b9ede3d5fce4be494c430"
+  ],
+  "/Game/Props/ApartmentR23/Upholstery/SM_A23_Monolith": [
+   "StaticMesh",
+   "scene",
+   "c05049223e048d41af37b0db8501a599f413ee5f1f663372cfb663e875d33b4e"
+  ],
+  "/Game/Props/ApartmentR23/Upholstery/SM_A23_NicheDesk": [
+   "StaticMesh",
+   "scene",
+   "aea5da17d747a4aeadbbe9aade2ba03d903419f3f53c700088c307f5713920d0"
+  ],
+  "/Game/Props/ApartmentR23/Upholstery/SM_A23_VanityFrame": [
+   "StaticMesh",
+   "scene",
+   "0c8efc00df161851b5dc0c577e4ac64e7707185ddecfa4e54f932e480af2fb22"
+  ],
+  "/Game/Props/ApartmentR24/Materials/MI_A24_Beacon": [
+   "MaterialInstanceConstant",
+   "scene",
+   "5ddf01d0e32f7c72ef46edbfab653f97fd42564a10c60115e3cd55cbc975e4be"
+  ],
+  "/Game/Props/ApartmentR24/Materials/MI_A24_Champagne": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f6f50b22cd840fe2db9a37feb978197fc69df815415fb07921e81a728ee14dbc"
+  ],
+  "/Game/Props/ApartmentR24/Materials/MI_A24_LitApricot": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2ab0b189ea0768be14ba666bcf1edce0a8b313d843b843f3abb18e172df5c214"
+  ],
+  "/Game/Props/ApartmentR24/Materials/MI_A24_LitCrescent": [
+   "MaterialInstanceConstant",
+   "scene",
+   "0fd87594a93eeaf23676e0feadacb81816ece25121bb6c3760e70e75015469f6"
+  ],
+  "/Game/Props/ApartmentR24/Materials/MI_A24_LitEvening": [
+   "MaterialInstanceConstant",
+   "scene",
+   "9b3a0d0a80a69bb7b5301cb1913c077cd6f0994507f5a5caf8fd8230dfffc398"
+  ],
+  "/Game/Props/ApartmentR24/Materials/MI_A24_LitObservatory": [
+   "MaterialInstanceConstant",
+   "scene",
+   "25d4363511c054ff814dc961ee4a8748f01bfc20d362156961f4f2737f53d6e9"
+  ],
+  "/Game/Props/ApartmentR24/Materials/MI_A24_LitOyster": [
+   "MaterialInstanceConstant",
+   "scene",
+   "debb26d7f5d53570de509cc504f30fd7acf9510d4844fc792f8c630c49e27704"
+  ],
+  "/Game/Props/ApartmentR24/Materials/MI_A24_LitPewter": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b60dbc360c361ce7cacde6d2fd64befad0dcb9b826ce4cf31481baa93d9857b6"
+  ],
+  "/Game/Props/ApartmentR24/Materials/MI_A24_LitWinterGarden": [
+   "MaterialInstanceConstant",
+   "scene",
+   "05e1f90001aca0fae7b79299ac5efc1681567248ecbf669a341659e3f380af68"
+  ],
+  "/Game/Props/ApartmentR24/Materials/MI_A24_Print": [
+   "MaterialInstanceConstant",
+   "scene",
+   "9e24964fdc0b97c4cfc391586f7017845752ae5d9f8bd0a49aa6cdfcfe6895f1"
+  ],
+  "/Game/Props/ApartmentR24/Materials/MI_A24_Quartz": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b84dc3ceaa656b3988c1c94471d48f989a0c2475c8fca6a0271f03dea72d5e46"
+  ],
+  "/Game/Props/ApartmentR24/Materials/MI_A24_RiceShade": [
+   "MaterialInstanceConstant",
+   "scene",
+   "7c38e833ff19d1accbfff95b1b8c52d6ecd8554546f68f056774f33c7717c77c"
+  ],
+  "/Game/Props/ApartmentR24/Materials/MI_A24_WeatherTrim": [
+   "MaterialInstanceConstant",
+   "scene",
+   "e5dab2812d04ab35dc913268d7371ab608761427f6e4334cad1e738921cb2d73"
+  ],
+  "/Game/Props/ApartmentR24/Materials/M_A24_Arcades": [
+   "Material",
+   "scene",
+   "71a14d3f1b4276213e76972be0017e4886b5efe5e88d876f8af38645be77cebf"
+  ],
+  "/Game/Props/ApartmentR24/Materials/M_A24_Triptych": [
+   "Material",
+   "scene",
+   "750e5b390cf60de8f8f72b72f68ddd56252ac223f67feb04c51105466b8fbc55"
+  ],
+  "/Game/Props/ApartmentR24/Materials/M_A24_WeatherTrim": [
+   "Material",
+   "scene",
+   "11721cfb2edc733d55df0d1e5e8494006212c2f53daa7a1693e05cba282d0324"
+  ],
+  "/Game/Props/ApartmentR24/Unified/SM_A24_AnnexSpine": [
+   "StaticMesh",
+   "scene",
+   "f0e1009fb0246c78adb25fec53e4c9a34bf79658ebda5c05f07f20ae7f1510a8"
+  ],
+  "/Game/Props/ApartmentR24/Unified/SM_A24_CentralArcades": [
+   "StaticMesh",
+   "scene",
+   "8abe74eb7a53742c9c3ba89b74cb7ec619d444f5c596dc1f4be57d4c3d34ec8e"
+  ],
+  "/Game/Props/ApartmentR24/Unified/SM_A24_CrownDeck": [
+   "StaticMesh",
+   "scene",
+   "040074db86ba3b1a8ca6d1f03919fbe6e65360013269b7c734cb7936beb4f182"
+  ],
+  "/Game/Props/ApartmentR24/Unified/SM_A24_LanternRibs": [
+   "StaticMesh",
+   "scene",
+   "6843d637fea88cae854021dd67d0a84d33aa1e78ecbb29d8363aa2d9173c1623"
+  ],
+  "/Game/Props/ApartmentR24/Unified/SM_A24_LinkLanding": [
+   "StaticMesh",
+   "scene",
+   "e2c0ae6db4bc5b56d5ee4099ff75eacbd653f65d517522d0947b46b0e92e207b"
+  ],
+  "/Game/Props/ApartmentR24/Unified/SM_A24_Park0": [
+   "StaticMesh",
+   "scene",
+   "1f0755197ccdd3654a76c1caef5fdff0633b9b3643112063ed113b51564381dd"
+  ],
+  "/Game/Props/ApartmentR24/Unified/SM_A24_Park1": [
+   "StaticMesh",
+   "scene",
+   "1a92d73e3232b1de5ef110eef54779e7367337378003a9b9f479157b84e58cbd"
+  ],
+  "/Game/Props/ApartmentR24/Unified/SM_A24_Park2": [
+   "StaticMesh",
+   "scene",
+   "520ac3b06a0f9e2e6fce68caf9b2df524e90e4fa159ccefee29879a27fa195aa"
+  ],
+  "/Game/Props/ApartmentR24/Unified/SM_A24_QuayReturn0": [
+   "StaticMesh",
+   "scene",
+   "40b43ef4e0afe339486537cb717133a5fcf7e7743f6317f23d715eb2a9ea0056"
+  ],
+  "/Game/Props/ApartmentR24/Unified/SM_A24_QuayReturn1": [
+   "StaticMesh",
+   "scene",
+   "5f7e21a6b6507150b7fed4ba7fbb4c5a13bbc29d815c42befa77942548030d75"
+  ],
+  "/Game/Props/ApartmentR24/Unified/SM_A24_QuayReturn2": [
+   "StaticMesh",
+   "scene",
+   "7a340fb63aad50b9a637bf3c572570b4349e4cf8289a88067232669f4fb34870"
+  ],
+  "/Game/Props/ApartmentR24/Unified/SM_A24_SignalFins": [
+   "StaticMesh",
+   "scene",
+   "42afad215e32f0f22a2352440069660095648920ef91a93982a6cc69a074084d"
+  ],
+  "/Game/Props/ApartmentR24/Unified/SM_A24_StationMark": [
+   "StaticMesh",
+   "scene",
+   "c8a100c2bf805df5b0825c3f00d257eb4d27c67f326f85bfde10ff8253e57be9"
+  ],
+  "/Game/Props/ApartmentR24/Unified/SM_A24_Terminal0": [
+   "StaticMesh",
+   "scene",
+   "da93a64fc6cc755bd3b1f3a205d839a8e7fe687215e27c6a18be63cbe7b94486"
+  ],
+  "/Game/Props/ApartmentR24/Unified/SM_A24_Terminal1": [
+   "StaticMesh",
+   "scene",
+   "36560083ae332351fe1ff2a0d1580f1d7e5882bcfe863d1dd4d0c75357b4dae6"
+  ],
+  "/Game/Props/ApartmentR24/Unified/SM_A24_Terminal2": [
+   "StaticMesh",
+   "scene",
+   "778acf29d2a53c7d72a35d7abc5477ef47f3db888f710cc5aed13d1f6a966a61"
+  ],
+  "/Game/Props/ApartmentR24/Unified/SM_A24_WestSpine": [
+   "StaticMesh",
+   "scene",
+   "671dbc273161c78c5c289f947bc8de2813ae72010fe7bccef78bd20e90ec7f07"
+  ],
+  "/Game/Props/ApartmentR25/Materials/MI_A25_Wrap_Belt": [
+   "MaterialInstanceConstant",
+   "scene",
+   "094e65d3e7575da245332e2bcf04e5f17179a18b2856ad4102894392410b296e"
+  ],
+  "/Game/Props/ApartmentR25/Materials/MI_A25_Wrap_Birch": [
+   "MaterialInstanceConstant",
+   "scene",
+   "47b2e98ae1869bdd74d0a4b8d83369d0d05885ed535169f5ef22f4702210ba3d"
+  ],
+  "/Game/Props/ApartmentR25/Materials/MI_A25_Wrap_Bone": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ff30dcc4b293595405e6e3b1ff3fceb614ae7bc41dd5c3bbf1ab8986b99867c7"
+  ],
+  "/Game/Props/ApartmentR25/Materials/MI_A25_Wrap_Celadon": [
+   "MaterialInstanceConstant",
+   "scene",
+   "5d68db21b788efb3a7a4e491a98a57a8577aeb16f75f47db315371652a9d1646"
+  ],
+  "/Game/Props/ApartmentR25/Materials/MI_A25_Wrap_Chalk": [
+   "MaterialInstanceConstant",
+   "scene",
+   "6dc821c398b88ea1a0f70ea7f0f71089f298dbd5447a542151b79273ef4218f5"
+  ],
+  "/Game/Props/ApartmentR25/Materials/MI_A25_Wrap_Charcoal": [
+   "MaterialInstanceConstant",
+   "scene",
+   "4a67e96f5bfb1bd127fd4061a19d12fb45f1298ff584542bbe3a44a0fc38d6cc"
+  ],
+  "/Game/Props/ApartmentR25/Materials/MI_A25_Wrap_Clay": [
+   "MaterialInstanceConstant",
+   "scene",
+   "0f55136d00710e75611187f8295e58fe14d712323f7210d1b499cdf432df8de6"
+  ],
+  "/Game/Props/ApartmentR25/Materials/MI_A25_Wrap_Fern": [
+   "MaterialInstanceConstant",
+   "scene",
+   "281a71fdf9d1db83aa41dadd6bb690a0f3fdb3969066e570a7df99b43529f5f5"
+  ],
+  "/Game/Props/ApartmentR25/Materials/MI_A25_Wrap_Graphite": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f754616935fe9b9ffd2a3cdf66109bddb94d56fcda60f0c93e5179cd702e2072"
+  ],
+  "/Game/Props/ApartmentR25/Materials/MI_A25_Wrap_Ink": [
+   "MaterialInstanceConstant",
+   "scene",
+   "11b26c12bd4e4740a58e48cceb42973d2f78e81de0efb7f746b801815c772d73"
+  ],
+  "/Game/Props/ApartmentR25/Materials/MI_A25_Wrap_Oak": [
+   "MaterialInstanceConstant",
+   "scene",
+   "8db582523f3b84c08a21b3c5d8567910e801323854c00fe53de1dad443b1e9cc"
+  ],
+  "/Game/Props/ApartmentR25/Materials/MI_A25_Wrap_Ocean": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a7114698af560bbae2d28529569248958b1ff34a6848630f25adc9c5ba1b38db"
+  ],
+  "/Game/Props/ApartmentR25/Materials/MI_A25_Wrap_Ochre": [
+   "MaterialInstanceConstant",
+   "scene",
+   "47045848adfa451170e91b9b89f05490b9c5f275f7a7c436f7dc9ad4e2fd3593"
+  ],
+  "/Game/Props/ApartmentR25/Materials/MI_A25_Wrap_Paper": [
+   "MaterialInstanceConstant",
+   "scene",
+   "12144015c0b36a35414f1f55ca06611dea07b87c617be2f8b6ed36dfe947a13c"
+  ],
+  "/Game/Props/ApartmentR25/Materials/MI_A25_Wrap_Saddle": [
+   "MaterialInstanceConstant",
+   "scene",
+   "9227cdffe2f60408838e8f345ec9440e581d4699f6fe5942efa485a40578c9db"
+  ],
+  "/Game/Props/ApartmentR25/Materials/MI_A25_Wrap_Soil": [
+   "MaterialInstanceConstant",
+   "scene",
+   "faed987481287bf731c5238a4a3c82fb73b9ddbe05841deeee1da7de5ff7023c"
+  ],
+  "/Game/Props/ApartmentR25/Materials/MI_A25_Wrap_Tan": [
+   "MaterialInstanceConstant",
+   "scene",
+   "776c2d6a62ea3eebaf9e46d20ea2a6ce91402e62e4553a8a74dfaeaa0bc6e352"
+  ],
+  "/Game/Props/ApartmentR25/Materials/MI_A25_Wrap_Trim": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2810f7a44f39bfc69fd97f7e584a295140c15bc040b016cbc148201a12f50114"
+  ],
+  "/Game/Props/ApartmentR25/Materials/M_A25_Legacy": [
+   "Material",
+   "scene",
+   "df534dd48b9d31f2026d81a358ca8bbd520f431e62da28aca832546141a96b3e"
+  ],
+  "/Game/Props/ApartmentR25/Power/SM_A25_FixedTerminal": [
+   "StaticMesh",
+   "scene",
+   "28485e96acb2e37fcc396e88be025f6fb63d347d63cbfbaf75ebf5b62303b875"
+  ],
+  "/Game/Props/ApartmentR25/Textures/T_A25_Mill_BC": [
+   "Texture2D",
+   "scene",
+   "59d84ce69c88b3f10ba2910e6848e7b718bb95cb01a70b6b6cb4496e6f270676"
+  ],
+  "/Game/Props/ApartmentR25/Textures/T_A25_Mill_N": [
+   "Texture2D",
+   "scene",
+   "025b29cc5869775f849461166b877359d9a52726e7d688eb5bf6aff798ab65e4"
+  ],
+  "/Game/Props/ApartmentR25/Textures/T_A25_Mill_ORM": [
+   "Texture2D",
+   "scene",
+   "d579b0c59256845a0b474807a7b2906c49d0c0dbaffe5101d1d34a7e83357906"
+  ],
+  "/Game/Props/ApartmentR25/Textures/T_A25_Palette": [
+   "Texture2D",
+   "scene",
+   "8b1657ac22127c570b42015dd2cf13c0ae49d2d3cecdd498bc29932509ebfb53"
+  ],
+  "/Game/Props/ApartmentR26/Daily/SM_A26_BenchLife": [
+   "StaticMesh",
+   "scene",
+   "83ce2dc2a9c99bba362a027cdeac5dc72f977b57e38b6aeded7f508728d00105"
+  ],
+  "/Game/Props/ApartmentR26/Daily/SM_A26_Bside": [
+   "StaticMesh",
+   "scene",
+   "ca4f8471bb91491d5dc85091e8bf6bcc83882e686aa99f96cd46f7cac8f10e6e"
+  ],
+  "/Game/Props/ApartmentR26/Daily/SM_A26_CoffeeService": [
+   "StaticMesh",
+   "scene",
+   "99b36238c573f00e80e013642cd41871218c8a95362adc78d5ae6667ad942a7b"
+  ],
+  "/Game/Props/ApartmentR26/Daily/SM_A26_ConsoleLife": [
+   "StaticMesh",
+   "scene",
+   "3410f199c5dde100ca49a4515dab83123792e5435d10614e63e217a7b559b48e"
+  ],
+  "/Game/Props/ApartmentR26/Daily/SM_A26_Cooking": [
+   "StaticMesh",
+   "scene",
+   "def5d28e7a739448e301389e3725a262361672081fae5bd01d030a716f74c0c8"
+  ],
+  "/Game/Props/ApartmentR26/Daily/SM_A26_KitchenShelf": [
+   "StaticMesh",
+   "scene",
+   "2f6f146c55d546edcc03fef3ae304844c11b62e9063baf23abd91ccab90b1f77"
+  ],
+  "/Game/Props/ApartmentR26/Daily/SM_A26_LoungeTree": [
+   "StaticMesh",
+   "scene",
+   "9fa88c63ce9b8ccf51e806b846ce4f291e5545acf9175348d4721473e2268272"
+  ],
+  "/Game/Props/ApartmentR26/Daily/SM_A26_PlaceSettings": [
+   "StaticMesh",
+   "scene",
+   "8138eba8c1c855a53e37bc4fc1c784fa3ea9842fb297f3e18202f4d8312c929f"
+  ],
+  "/Game/Props/ApartmentR26/Daily/SM_A26_Planter": [
+   "StaticMesh",
+   "scene",
+   "08354db6e697d38e3a10be55ba8c6b6286050ff427bed98eb7e71ddf3e656193"
+  ],
+  "/Game/Props/ApartmentR26/Daily/SM_A26_Reading": [
+   "StaticMesh",
+   "scene",
+   "560885c6af1aa533b324634177390340c50ee2020ed234b53929b04701ff53c8"
+  ],
+  "/Game/Props/ApartmentR26/Daily/SM_A26_Season": [
+   "StaticMesh",
+   "scene",
+   "5cf4345bedc3587a2d8e29b8e5e12baf0ae48875bfb298786730a0f80e740482"
+  ],
+  "/Game/Props/ApartmentR26/Daily/SM_A26_Studio": [
+   "StaticMesh",
+   "scene",
+   "929473188b6fd4cd2a51a3ba33b30685832d74b8a6a806c17897c022cba83330"
+  ],
+  "/Game/Props/ApartmentR26/Daily/SM_A26_Tea": [
+   "StaticMesh",
+   "scene",
+   "36c0fed2c6f452772680ce646f9a60bf50accedc2be1c290de416f1c6d78ec66"
+  ],
+  "/Game/Props/ApartmentR26/Daily/SM_A26_Triptych": [
+   "StaticMesh",
+   "scene",
+   "0cbd4a3debd81a2ebdc9d1d39c3dc4161ac380536d70081e51a2280783a3f790"
+  ],
+  "/Game/Props/ApartmentR26/Daily/SM_A26_Vanity": [
+   "StaticMesh",
+   "scene",
+   "775b544915b7562d6481c4bdf833aa38ad8cf65bac181926533709eaa669c07b"
+  ],
+  "/Game/Props/ApartmentR26/Daily/SM_A26_VanityInsert": [
+   "StaticMesh",
+   "scene",
+   "42b1a42986e4f2227078fd91d90aeb10e0bea17dc59b3e02ad8e78dba3022b3d"
+  ],
+  "/Game/Props/ApartmentR26/Materials/MI_A26_Brushed": [
+   "MaterialInstanceConstant",
+   "scene",
+   "3ffe9818422ff244d68b83c7b8b2f0fc1051abfc26332e3ed1fa9f1b6464d067"
+  ],
+  "/Game/Props/ApartmentR26/Materials/MI_A26_Burnished": [
+   "MaterialInstanceConstant",
+   "scene",
+   "c6bba16a1f135444415f86e0ac24e0a604b8c1eb1cd3b3ba51c4f1aa01395417"
+  ],
+  "/Game/Props/ApartmentR26/Materials/MI_A26_Folia": [
+   "MaterialInstanceConstant",
+   "scene",
+   "1c46d3b77a1455bc746c3f2293b0ce4b2abc8def2432a3bf6db4b4466f92edee"
+  ],
+  "/Game/Props/ApartmentR26/Materials/MI_A26_Handled_Black": [
+   "MaterialInstanceConstant",
+   "scene",
+   "db67329822d020c909dda0dfdc91eafcac7503294e29c5af2e3aff16fd29a2cf"
+  ],
+  "/Game/Props/ApartmentR26/Materials/MI_A26_Handled_Bone": [
+   "MaterialInstanceConstant",
+   "scene",
+   "5f9a2512e7c59953195dd87755e0b8c61b4ce571bb76b5e013df793a3baa325c"
+  ],
+  "/Game/Props/ApartmentR26/Materials/MI_A26_Handled_Graphite": [
+   "MaterialInstanceConstant",
+   "scene",
+   "1b9319c5a1fd40c834aeee63c4ef33a5c39f02d0830a44436ba9ff9262ad324a"
+  ],
+  "/Game/Props/ApartmentR26/Materials/MI_A26_Handled_Mat": [
+   "MaterialInstanceConstant",
+   "scene",
+   "77e61bda7dd13f1a2cdd9e7cd9f0d84a5ee0d901f4b463dce83b336a241a4929"
+  ],
+  "/Game/Props/ApartmentR26/Materials/MI_A26_Handled_Onyx": [
+   "MaterialInstanceConstant",
+   "scene",
+   "787d02fcb880ce7ea3469f46fcf4e5d8eb048f81efcb0459fc32e3346adf0cc7"
+  ],
+  "/Game/Props/ApartmentR26/Materials/MI_A26_Handled_Paper": [
+   "MaterialInstanceConstant",
+   "scene",
+   "da87d3a3ceb4f57f5c9d14048eb6366660f1971d2c653754d5f008d203b40fcc"
+  ],
+  "/Game/Props/ApartmentR26/Materials/MI_A26_Handled_Seam": [
+   "MaterialInstanceConstant",
+   "scene",
+   "49ec80e614dd8399244ad54eaeb0a2cdbced56a27a350290cc231f39a9407ea5"
+  ],
+  "/Game/Props/ApartmentR26/Materials/MI_A26_Handled_Sole": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2bfcbc8a8ea5339474e47a4b06006ea9ef4f3877ab726df5c7f3210eaa23c419"
+  ],
+  "/Game/Props/ApartmentR26/Materials/MI_A26_Handled_Teal": [
+   "MaterialInstanceConstant",
+   "scene",
+   "637477a71a1f3061db6eedc27c203cd62927e55b5323014e9be0a4f647af826e"
+  ],
+  "/Game/Props/ApartmentR26/Materials/MI_A26_Home_Black": [
+   "MaterialInstanceConstant",
+   "scene",
+   "6cec63a98e875f1ac5ab81ddd4234119bfff9b202eff99d1268f56d8666d3f6d"
+  ],
+  "/Game/Props/ApartmentR26/Materials/MI_A26_Home_Onyx": [
+   "MaterialInstanceConstant",
+   "scene",
+   "e15f138abdfca020e8ac9e52ed22ed9e67f8b62e98b52b286eabfab854e19a47"
+  ],
+  "/Game/Props/ApartmentR26/Materials/MI_A26_Home_Sole": [
+   "MaterialInstanceConstant",
+   "scene",
+   "0c396b7905f5ae5690b90f950d96650c0314522bde21f5bc8b8db6f5e16c59cb"
+  ],
+  "/Game/Props/ApartmentR26/Materials/MI_A26_Home_Tan": [
+   "MaterialInstanceConstant",
+   "scene",
+   "732a5201ed6d4c0fcbed7ba3b991b55daf6a6b11447c8933b9b86b0bb919a0e1"
+  ],
+  "/Game/Props/ApartmentR26/Materials/MI_A26_Home_Walnut": [
+   "MaterialInstanceConstant",
+   "scene",
+   "3cd840b6e9ffc27c7a311ae0a5017b892a2511a4c1f734f70b35ca40aa174d70"
+  ],
+  "/Game/Props/ApartmentR26/Materials/MI_A26_Imprint": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a834864a4eef0c698293da5208ffe59c42ec21016f57d9d8f708c778dec3ee2d"
+  ],
+  "/Game/Props/ApartmentR26/Materials/MI_A26_NickelSilver": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a8bd02c9288a483ce341e9636497d2723d0386c013ec886db6c36f4e1d100f47"
+  ],
+  "/Game/Props/ApartmentR26/Materials/MI_A26_Speed": [
+   "MaterialInstanceConstant",
+   "scene",
+   "43edb1666abc2f06a6b9f8ecebacd1384c9a39dd2eaede6f2e305a4fb58c96c7"
+  ],
+  "/Game/Props/ApartmentR26/Materials/M_A26_Brushed": [
+   "Material",
+   "scene",
+   "cb3bb2c575cddddff14e260e3c0d01f0078ed76c49328e15af56a5fffde80b0b"
+  ],
+  "/Game/Props/ApartmentR26/Materials/M_A26_Burnished": [
+   "Material",
+   "scene",
+   "b7ac8dea3cf9befa56ac8535615245f4b653672eec92244ae01e420467f0af10"
+  ],
+  "/Game/Props/ApartmentR26/Materials/M_A26_Folia": [
+   "Material",
+   "scene",
+   "5393355fe621273d96a9f32634886285035323b525551ac47348c06c4c26949b"
+  ],
+  "/Game/Props/ApartmentR26/Materials/M_A26_Lacquer": [
+   "Material",
+   "scene",
+   "87c0be7b0e688b73bc15b0813ba608c5915745b25458b640d6e6c6d75c2ec194"
+  ],
+  "/Game/Props/ApartmentR26/Materials/M_A26_NickelSilver": [
+   "Material",
+   "scene",
+   "5f7ee489d443395d3b12f02466c9c30e536f35c043c855db230b7226e227b4e7"
+  ],
+  "/Game/Props/ApartmentR26/Materials/M_A26_Speed": [
+   "Material",
+   "scene",
+   "4dd25b95b5a8c9c11010aacb514da12909b3a06e28f7bec80045ede56462fa05"
+  ],
+  "/Game/Props/ApartmentR26/Materials/M_A26_WashLabels": [
+   "Material",
+   "scene",
+   "6dd7ede923607e14086579411957407c465c492a56e535e9980294ff67d0e29b"
+  ],
+  "/Game/Props/ApartmentR26/Mounted/SM_A26_HallTable": [
+   "StaticMesh",
+   "scene",
+   "56612aa0f37a1521d1a3f4c708662a1f2cfc3c1c96bad617b0b40afbcd134941"
+  ],
+  "/Game/Props/ApartmentR26/Mounted/SM_A26_Selector": [
+   "StaticMesh",
+   "scene",
+   "6922b04d0b8e6d69b28af0d91eec48c74c84d39f05943e73724070b515be50de"
+  ],
+  "/Game/Props/ApartmentR26/Mounted/SM_A26_Weights": [
+   "StaticMesh",
+   "scene",
+   "6747edee00137be79f0884e05b766e8c50f059fd88d7a057b3cddb2acdf77b89"
+  ],
+  "/Game/Props/ApartmentR26/Soft/SM_A26_SummerLinen": [
+   "StaticMesh",
+   "scene",
+   "c987316a5ee6b0dac95f09785dbd793c81449e9d30a90861f28de4acdc1cd152"
+  ],
+  "/Game/Props/ApartmentR26/Soft/SM_A26_Throw": [
+   "StaticMesh",
+   "scene",
+   "1532b738e8d0ca8e53b59603f1116d059ede1f507cebd905a699a155033adcc6"
+  ],
+  "/Game/Props/ApartmentR26/Soft/SM_A26_WinterLinen": [
+   "StaticMesh",
+   "scene",
+   "c987c505252649789744b3e602f550e4ff037bb9d87f959c45bdb88cb5ad1ae0"
+  ],
+  "/Game/Props/ApartmentR26/Textures/T_A26_Contact": [
+   "Texture2D",
+   "scene",
+   "2c81d45af937693031e137ff9d64286bbe197f8b804a02be6475c7da98ffa813"
+  ],
+  "/Game/Props/ApartmentR26/Textures/T_A26_Imprints": [
+   "Texture2D",
+   "scene",
+   "c79298aebc973440efa154dfb8520f089d700bc605b79f98216229c7fbc88827"
+  ],
+  "/Game/Props/ApartmentR26/Textures/T_A26_Mill_N": [
+   "Texture2D",
+   "scene",
+   "5259e94cdbf8ae7ef61f230f57b76dc2725e35b839abeeb1f086e7a4df4b095d"
+  ],
+  "/Game/Props/ApartmentR26/Welt/SM_A26_BenchWorks": [
+   "StaticMesh",
+   "scene",
+   "ccac24b9466b289047cbf1dd3d5effcf9b503b0a8f87e38bf70ff1cda3fc81f7"
+  ],
+  "/Game/Props/ApartmentR26/Welt/SM_A26_CaneFinish": [
+   "StaticMesh",
+   "scene",
+   "20a0e077a806d0021c18aaa732cfc49f6514e31472d33f07ec14152444991161"
+  ],
+  "/Game/Props/ApartmentR26/Welt/SM_A26_Flywheel": [
+   "StaticMesh",
+   "scene",
+   "d5d96f0f780f948b7d1d8f1409b95b74e52fc7aa3ddc918159f0722a83dab588"
+  ],
+  "/Game/Props/ApartmentR26/Welt/SM_A26_Stride": [
+   "StaticMesh",
+   "scene",
+   "d2ee30c122d8726ccb5fb44716245279a1906131061c431ac654241c5671fc9c"
+  ],
+  "/Game/Props/ApartmentR27/Bound/SM_A27_Laundry": [
+   "StaticMesh",
+   "scene",
+   "a994faba26adc5d4960871d607ee1cbcb62a13987ead5aff610ebb400e936961"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Patina_Burnished": [
+   "MaterialInstanceConstant",
+   "scene",
+   "788e7c963441e036a0534bd0ee0cc22dc974bc8040d0b045ef5c0f299c85fef6"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Patina_NickelSilver": [
+   "MaterialInstanceConstant",
+   "scene",
+   "41d72d5c2a12db9a29c88aa11135500ce208b750b4868cdaab6b370de8e7d351"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_QuietInterior": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2672224ce7e7a148b58442b3fb3a3322cc3bcc7c5baf161380ff131eeb5c56e2"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Spun_Brushed": [
+   "MaterialInstanceConstant",
+   "scene",
+   "46b1b118ab231a2b6ef125507da6bfda418b32bc405fbf333a32e70d781bbfe1"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Spun_Handled_Chrome": [
+   "MaterialInstanceConstant",
+   "scene",
+   "5ebfd8b5ae152d49d233c1301399b3dddb5d3dc832970af57dbee441c43dce90"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Spun_Handled_GraphiteGrip": [
+   "MaterialInstanceConstant",
+   "scene",
+   "8ecdd08e5b3ac4607fdb34308b83ff30d5f68cab9a4c3aa393df3fc3e6dc937a"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Spun_Handled_Leather": [
+   "MaterialInstanceConstant",
+   "scene",
+   "43384f5b1376e258e63b6c1fa5b202e1cccd10784419d42ba2b80d58bcb855b9"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Spun_Handled_Nickel": [
+   "MaterialInstanceConstant",
+   "scene",
+   "84c48b996ffa4a067a5b9e0973155bc10252e8433b8c30c3640172907224fe33"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Spun_Handled_Rubber": [
+   "MaterialInstanceConstant",
+   "scene",
+   "1d0279bdaf544e543d019b0e8f2980253620c8580519d12f36d024cde059337e"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Spun_Handled_Seat": [
+   "MaterialInstanceConstant",
+   "scene",
+   "602aed306897f3cff2bc32b515c4b00dd63c9abcf7d113ba74b7ca45443d64d6"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Spun_Handled_Steel": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a10f6ebc1af7362feace2282361295fe3ac76effe7f6dcecc491fa23bd949aed"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Spun_Handled_Titanium": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a066b94bf7d4e1a0137bb67a204b70761f4c15c76a500422d5936546113943a2"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Spun_Home_Bronze": [
+   "MaterialInstanceConstant",
+   "scene",
+   "a8112dbf2b3899854f288dfb59f4a5fcef501ff1f7ad19970db4a230c3637d26"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Spun_Home_Chrome": [
+   "MaterialInstanceConstant",
+   "scene",
+   "3b7558293232aa40abfb0c54c508d5787116688c9c19abf3dbb18ff0120c2d64"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Spun_Home_Leather": [
+   "MaterialInstanceConstant",
+   "scene",
+   "62e9dff9435428dadf850cb50f891551247b27dd105d7c569fd709637b38a74a"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Spun_Home_Nickel": [
+   "MaterialInstanceConstant",
+   "scene",
+   "2bb5a6882c3b62a9c31aeed699cefdd469f6fa33c64fcb63f6030fc4b244530d"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Spun_Home_Rubber": [
+   "MaterialInstanceConstant",
+   "scene",
+   "7fae66d60854b18b49c184dbb75927ce429140d5768f21d4626073de707a78d3"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Spun_Home_Steel": [
+   "MaterialInstanceConstant",
+   "scene",
+   "fdb3a9498cd60d30f46e638a26f570d5773e4e6491d54293a8df2da258d0c409"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Spun_Home_Titanium": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ba245c92a56dedf04d096439a78d37129b54009f48a365d89ad63d7a4f569dfa"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Spun_Linen_Baltic": [
+   "MaterialInstanceConstant",
+   "scene",
+   "693cdee232715f7ae844b7b80bd2cdf81a6430b1fa02764dfb284dd44ed92791"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Spun_Linen_Herring": [
+   "MaterialInstanceConstant",
+   "scene",
+   "698a7c9d52025df1821c379f2c83631b3eaca5ba2c9be6ba19208be8e098a44c"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Spun_Linen_Sateen": [
+   "MaterialInstanceConstant",
+   "scene",
+   "daf7f14547a286131c29ea51d4434754a209ee0d477b72602ca4bb1b4ad6ca3c"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Spun_Linen_Terry": [
+   "MaterialInstanceConstant",
+   "scene",
+   "948a22f85851993f68100d92d763518ad8d2caf178c558961af7c636ceebf929"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Warp_Canvas": [
+   "MaterialInstanceConstant",
+   "scene",
+   "6b8308384451f20a6adf35a58d5976747d542591c96af6691ef847970e8d5085"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Warp_Heather": [
+   "MaterialInstanceConstant",
+   "scene",
+   "576fb0871da21512c90ec6097544f67a0b7501a76a8ae5f0b6c047f115140e40"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Warp_Ivory": [
+   "MaterialInstanceConstant",
+   "scene",
+   "0c1dca0a79234aff93914e738e61f6fb94f0a200edaaa5767f38b95d947113c1"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Warp_Rope": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ecc33cb383252a677b73a7c84544c73e9a2d252fc1e64568778ad858a85839c4"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Warp_Sateen": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b0e1ac1832bd6dd1fed989aa85dfa52e580c6ceda026cf6c0983fb7442d14a76"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Warp_Seam": [
+   "MaterialInstanceConstant",
+   "scene",
+   "b9388fdb76583b9cdc044f2d81762669b05f2e1c023aed3dcba3f697120eb93c"
+  ],
+  "/Game/Props/ApartmentR27/Materials/MI_A27_Warp_Tweed": [
+   "MaterialInstanceConstant",
+   "scene",
+   "ea5c08f63c0de61060b6ab20781886aeac32346b2e04b4a09c3f2b6f8b31e9d6"
+  ],
+  "/Game/Props/ApartmentR27/Materials/M_A27_Patina_Burnished": [
+   "Material",
+   "scene",
+   "9089787420e859da6b6af7cbba794af97870c87631f472e8d07f83936ff93fa4"
+  ],
+  "/Game/Props/ApartmentR27/Materials/M_A27_Patina_NickelSilver": [
+   "Material",
+   "scene",
+   "6b201080397073546c9add508d3e3cc750e02192c4a9c2d38fc83be5b4dcb087"
+  ],
+  "/Game/Props/ApartmentR27/Materials/M_A27_QuietInterior": [
+   "Material",
+   "scene",
+   "5694ac1fbafceec64ba51c9d99526fd3852f561daae97b8a074044c76a19ca51"
+  ],
+  "/Game/Props/ApartmentR27/Materials/M_A27_Spun_Brushed": [
+   "Material",
+   "scene",
+   "986745003df0ca4fc03b88dfae0c55718cde7414a6aeff4c81a3281c8e7c186c"
+  ],
+  "/Game/Props/ApartmentR27/Materials/M_A27_Spun_Lacquer": [
+   "Material",
+   "scene",
+   "d621fddcd3ed095785368a24318b5fe9ea58b7c2c28f82ac6c069a4e895df37e"
+  ],
+  "/Game/Props/ApartmentR27/Materials/M_A27_Warp_Canvas": [
+   "Material",
+   "scene",
+   "4c158343bd954251fb12352a993ac6cafb44e701ac7fd3a5989cb02f3c5d871f"
+  ],
+  "/Game/Props/ApartmentR27/Materials/M_A27_Warp_Heather": [
+   "Material",
+   "scene",
+   "9e0c908acd4b7151429ecba13add3aead7223199a7bbf25515e0f615b40330df"
+  ],
+  "/Game/Props/ApartmentR27/Materials/M_A27_Warp_Ivory": [
+   "Material",
+   "scene",
+   "76a0878abdf372e1c32119db89b1d284694a17793e24a882d5a72ee48870b1f7"
+  ],
+  "/Game/Props/ApartmentR27/Materials/M_A27_Warp_Rope": [
+   "Material",
+   "scene",
+   "bcc9469715258e226354d559f66c791fbae8d490fed8ce996fac815aad5b56da"
+  ],
+  "/Game/Props/ApartmentR27/Materials/M_A27_Warp_Sateen": [
+   "Material",
+   "scene",
+   "3b152608e8dfb8ed9c8f4f96587e215690d0d05af42df2fd10217983c2b61e59"
+  ],
+  "/Game/Props/ApartmentR27/Materials/M_A27_Warp_Seam": [
+   "Material",
+   "scene",
+   "acd748b2d57d8087ac45db2a28e31ee4761d8e936a29d9ba8a49784f332f5403"
+  ],
+  "/Game/Props/ApartmentR27/Materials/M_A27_Warp_Tweed": [
+   "Material",
+   "scene",
+   "0cdb52af1f772a51a5ff1c7533049856f60bfab3293345fca83e1f71389cb0b6"
+  ],
+  "/Game/Props/ApartmentR27/Piled/SM_A27_Exercise": [
+   "StaticMesh",
+   "scene",
+   "a4b07804fd65863f8929c150d9c3c402524844213ad441e1a5c250662af5c20e"
+  ],
+  "/Game/Props/ApartmentR27/Textures/T_A27_Yarn_Masks": [
+   "Texture2D",
+   "scene",
+   "49ee0ff78e15eb3977985c912e941973ae13cf2591010e69078c9d772b8b16d2"
+  ],
+  "/Game/Props/ApartmentR27/Textures/T_A27_Yarn_N": [
+   "Texture2D",
+   "scene",
+   "e6a92d744bba78758e9a92873933d91037863ae21088fa9ad41dc1992e143854"
+  ],
+  "/Game/Props/ApartmentR28/Foliage/SM_A28_StreetAspen": [
+   "StaticMesh",
+   "scene",
+   "1fa52b010f3c28eaa5f2229bfd88079e14b76cefe01f63518b61ed03df700f50"
+  ],
+  "/Game/Props/ApartmentR28/Join/SM_A28_EastMerge": [
+   "StaticMesh",
+   "scene",
+   "eafbc8fdc3d935e36be1dfd71314553e97a041701b109a608e99453a55615312"
+  ],
+  "/Game/Props/ApartmentR28/Join/SM_A28_WestMerge": [
+   "StaticMesh",
+   "scene",
+   "eddb2ad2428b4fa5ce4644f02b97957294bdda952bd11e62d56b57648a5d5007"
+  ],
+  "/Game/Props/ApartmentR28/Life/SM_A28_Walkers": [
+   "StaticMesh",
+   "scene",
+   "c1ae3a3c0b48c00cfb33a07563d8d67aefad64d8652b61fa9ef7afefda48a768"
+  ],
+  "/Game/Props/ApartmentR28/Materials/MI_A28_Bank_Asphalt": [
+   "MaterialInstanceConstant",
+   "scene",
+   "8e18e44d85cf229cd570b8e56adc2398bb76dcb14c6d421f69b0ae85b516a0bf"
+  ],
+  "/Game/Props/ApartmentR28/Materials/MI_A28_Bank_Lawn": [
+   "MaterialInstanceConstant",
+   "scene",
+   "eead9101f633c6ff2abec044ec60f83db68bb7766195b7ce14a0214a13e4aa11"
+  ],
+  "/Game/Props/ApartmentR28/Materials/MI_A28_Bank_Pavers": [
+   "MaterialInstanceConstant",
+   "scene",
+   "af92bac7381c1f8d6ccb268718565f644b52a9120b2be053d510f21f656ded43"
+  ],
+  "/Game/Props/ApartmentR28/Materials/MI_A28_District": [
+   "MaterialInstanceConstant",
+   "scene",
+   "46b875299669596dd50412b3f7b62d46447e4a23e1e13fcc7b67df320cd0ffc0"
+  ],
+  "/Game/Props/ApartmentR28/Materials/MI_A28_Drive": [
+   "MaterialInstanceConstant",
+   "scene",
+   "d63a7ec92e0d0ea307605c674eea29c9dc35f1b4dccd8451f9b272d7560ff16a"
+  ],
+  "/Game/Props/ApartmentR28/Materials/MI_A28_Street": [
+   "MaterialInstanceConstant",
+   "scene",
+   "f6ef293dd6a2223133b30439d8543b70464d9857560fb14ef1c587df614b091c"
+  ],
+  "/Game/Props/ApartmentR28/Materials/MI_A28_Walk": [
+   "MaterialInstanceConstant",
+   "scene",
+   "9bc88a67432c2568d4714349e89c988328a3eaece422c2eebef0b48db3c79034"
+  ],
+  "/Game/Props/ApartmentR28/Materials/M_A28_Bank_Asphalt": [
+   "Material",
+   "scene",
+   "8b57005086659046425091ca7abc7c6b646ba2edc7efe37f4527fded00fc4a4c"
+  ],
+  "/Game/Props/ApartmentR28/Materials/M_A28_Bank_Lawn": [
+   "Material",
+   "scene",
+   "66fc154d05d466e3568348e4b780e5f03cda701c9305aa8c2049141d07c3f3cc"
+  ],
+  "/Game/Props/ApartmentR28/Materials/M_A28_Bank_Pavers": [
+   "Material",
+   "scene",
+   "1ba47d79171f85440c276d63b345da09b3928fa66689ad1d2ab07b3172b4e66e"
+  ],
+  "/Game/Props/ApartmentR28/Materials/M_A28_District": [
+   "Material",
+   "scene",
+   "173bab2918d24ac8c90f51f4a5a4b8b7613315e87d88efe6d7c463a2682fe825"
+  ],
+  "/Game/Props/ApartmentR28/Materials/M_A28_Drive": [
+   "Material",
+   "scene",
+   "fedfa51a321157c0d2d5d4ec9c3c733b83e493aed4f4a990e7208cdb0bc6f51f"
+  ],
+  "/Game/Props/ApartmentR28/Materials/M_A28_Street": [
+   "Material",
+   "scene",
+   "dac208a209fc3dbae5a6d97940bf09ddf9a25107a20b69b22e8273b3a1c60fd9"
+  ],
+  "/Game/Props/ApartmentR28/Materials/M_A28_Walk": [
+   "Material",
+   "scene",
+   "66ae5416ec95bd657e4fb2767f6af5e3dcf821b109681647ba60586f4f682c12"
+  ],
+  "/Game/Props/ApartmentR28/Porch/SM_A28_BayWindow": [
+   "StaticMesh",
+   "scene",
+   "8953278e9f0b296e8bc4da1173abc3d58ff94381d253945d859cf5d85ae51675"
+  ],
+  "/Game/Props/ApartmentR28/Precinct/SM_A28_Corner": [
+   "StaticMesh",
+   "scene",
+   "72140dce63d6eb72f422d2071ed448a000bdb645bd8af6d544a472d4fbe3348b"
+  ],
+  "/Game/Props/ApartmentR28/Routes/SM_A28_EastArc": [
+   "StaticMesh",
+   "scene",
+   "53852a704537296c6191ca2251d49daf41c755937269f121536e998e7de5e9fa"
+  ],
+  "/Game/Props/ApartmentR28/Routes/SM_A28_EastLoop": [
+   "StaticMesh",
+   "scene",
+   "420b7116556402b4d9ece74800ca5f661606b3884e8b23752a2b81a5970dac0e"
+  ],
+  "/Game/Props/ApartmentR28/Routes/SM_A28_WestArc": [
+   "StaticMesh",
+   "scene",
+   "3addc488450e8c02229f90702682295a8fac4fa1c73bd5c7833dbfac340d8fa2"
+  ],
+  "/Game/Props/ApartmentR28/Routes/SM_A28_WestLoop": [
+   "StaticMesh",
+   "scene",
+   "6077c5dc42801fa170ec09bc5673207bad18c1850abfc1b7781e5a70ab9ba28c"
+  ],
+  "/Game/Props/ApartmentR28/Skyline/SM_A28_EastPoint": [
+   "StaticMesh",
+   "scene",
+   "a6602493eb2e6f3198509c6527e4026930502c4e3c2546a120bd53ea12bd0e65"
+  ],
+  "/Game/Props/ApartmentR28/Skyline/SM_A28_EastReach": [
+   "StaticMesh",
+   "scene",
+   "89c38184ffd37a6312b747aa6338e4f2419cd0361eea5aef671431a053530aeb"
+  ],
+  "/Game/Props/ApartmentR28/Skyline/SM_A28_WestPoint": [
+   "StaticMesh",
+   "scene",
+   "ddd698bc8f0253e543455001c61e159ed24f1be3fefc526b09e827b784df8d3d"
+  ],
+  "/Game/Props/ApartmentR28/Skyline/SM_A28_WestReach": [
+   "StaticMesh",
+   "scene",
+   "991c11f399449af1f97a7fcfb25b17ef360175d5abfeab33e7c07b29f0c0a861"
+  ],
+  "/Game/Props/ApartmentR28/Textures/T_A28_Finishes": [
+   "Texture2D",
+   "scene",
+   "459dab713d106e45a7acfde3fea6e17df28eb7842656bda54af10655e36967b9"
+  ],
+  "/Game/Props/ApartmentR28/Textures/T_A28_Ground": [
+   "Texture2D",
+   "scene",
+   "900d34ca4abc1c8159c024813fac986dbd939ddd8abb540bcbe760dbcfa1c239"
+  ],
+  "/Game/Props/ApartmentR28/Traffic/SM_A28_Coupe": [
+   "StaticMesh",
+   "scene",
+   "a43248bf9b73620d4f378eb60bfdda7201dd78ccdd96c7898a4c88dbfbbd118b"
+  ],
+  "/Game/Props/ApartmentR28/Traffic/SM_A28_Freight": [
+   "StaticMesh",
+   "scene",
+   "af1be1ada3110b3b772b7dd864198308460e5fe0b62a14b57fb15f4944aa73d1"
+  ],
+  "/Game/Props/ApartmentR28/Traffic/SM_A28_Shuttle": [
+   "StaticMesh",
+   "scene",
+   "802031e612d8694a117b45c416ee50077667802ba9b2333dde03bf79f99cf36e"
+  ],
+  "/Game/Props/ApartmentR28/Verge/SM_A28_LanewaysEast": [
+   "StaticMesh",
+   "scene",
+   "ffc29b62ef8d78b0740e465aff87d05b508013fdd6cdde41a7eee5285be2ce27"
+  ],
+  "/Game/Props/ApartmentR28/Verge/SM_A28_LanewaysWest": [
+   "StaticMesh",
+   "scene",
+   "b35e2822cb422edfc6dcbfe5c8d652060ba5bf6d0ac6fb5a5b5bbefaad0a50cf"
+  ],
+  "/Game/Props/ApartmentR29/Access/SM_A29_EastWalk": [
+   "StaticMesh",
+   "scene",
+   "cf698fc05a4114185f89425db12af737722262068211609fd4df87da7ee47c35"
+  ],
+  "/Game/Props/ApartmentR29/Access/SM_A29_PocketWalk": [
+   "StaticMesh",
+   "scene",
+   "a3392c44b520826eff2653b3d1b92b0792167b5f470a33a4774b2e8008a320d3"
+  ],
+  "/Game/Props/ApartmentR29/Arrival/SM_A29_ArcadeEast": [
+   "StaticMesh",
+   "scene",
+   "94b40718c94593fc75a5b0f45cce77718fe1569aad8625f986c4ec4cf04b8d0d"
+  ],
+  "/Game/Props/ApartmentR29/Arrival/SM_A29_ArcadeWest": [
+   "StaticMesh",
+   "scene",
+   "5387002a628f063d53aec2efd76728e43f9b91719cd91628f5863d9f83e32155"
+  ],
+  "/Game/Props/ApartmentR29/Arrival/SM_A29_WestArcade": [
+   "StaticMesh",
+   "scene",
+   "3cdd7d44b32f72d1bea4cbf3af72251bd29ee7981d656ca188fbbdad583542c3"
+  ],
+  "/Game/Props/ApartmentR29/Crown/SM_A29_RailYard": [
+   "StaticMesh",
+   "scene",
+   "9cbe21db833b1f74436612fe7f2c679831963b17b33f03cb611465f9b2f0753c"
+  ],
+  "/Game/Props/ApartmentR29/Entrance/SM_A29_Landing": [
+   "StaticMesh",
+   "scene",
+   "64cdedffed1d7735e64063e98ecd4eb4085427c9abe4393a7cdc4f93f1a16426"
+  ],
+  "/Game/Props/ApartmentR29/Kiosks/SM_A29_EastPier": [
+   "StaticMesh",
+   "scene",
+   "3690fac6d3c71f016cf531a4daa7113e9aaac9dd71f667a16ec4bfa8300342eb"
+  ],
+  "/Game/Props/ApartmentR29/Kiosks/SM_A29_Market": [
+   "StaticMesh",
+   "scene",
+   "70e3cf540c4d57b61145825b9926ed165f6e1c148e2cfb9cbf18f21984473907"
+  ],
+  "/Game/Props/ApartmentR29/Kiosks/SM_A29_Steps": [
+   "StaticMesh",
+   "scene",
+   "7ca6fc92332c1fdce63bbe9698155ee481e26d0550bbc45d8787d4be6791c513"
+  ],
+  "/Game/Props/ApartmentR29/Kiosks/SM_A29_Transit": [
+   "StaticMesh",
+   "scene",
+   "1940d8a8ad0b3e0d3380c13d16d477b3b891ef9dbc4fb4fcd3e80d4ee6ca8746"
+  ],
+  "/Game/Props/ApartmentR29/Kiosks/SM_A29_WestPier": [
+   "StaticMesh",
+   "scene",
+   "084db38bda49b61c7563d01b7124b57f34d762abd1a0b2dfce3067d59e742cad"
+  ],
+  "/Game/Props/ApartmentR29/Materials/MI_A29_Bays": [
+   "MaterialInstanceConstant",
+   "scene",
+   "d3ea93c4318c2b908b54547efabae66f5030f0331938469ceb91aa7bef487a16"
+  ],
+  "/Game/Props/ApartmentR29/Materials/MI_A29_Fixture_0": [
+   "MaterialInstanceConstant",
+   "scene",
+   "382025baa6f46ca87daf339a83a696c3edba5e3cf244971fcc3bb0daa5d4c923"
+  ],
+  "/Game/Props/ApartmentR29/Materials/MI_A29_Fixture_1": [
+   "MaterialInstanceConstant",
+   "scene",
+   "4660b428c4901fbe6ebe03c0d79c02081fbfe9c4a03fc84428667cfd479fac65"
+  ],
+  "/Game/Props/ApartmentR29/Materials/MI_A29_Retail_0": [
+   "MaterialInstanceConstant",
+   "scene",
+   "fe682f4cc46a816f4fa5c77afb08ad34da8dcc306cce9264517ec014cffde8e6"
+  ],
+  "/Game/Props/ApartmentR29/Materials/MI_A29_Retail_1": [
+   "MaterialInstanceConstant",
+   "scene",
+   "8dc600b8a05ec7665b68398a7b8a68f26bc37c7e80e60b4a2e057605ba708491"
+  ],
+  "/Game/Props/ApartmentR29/Materials/MI_A29_Retail_2": [
+   "MaterialInstanceConstant",
+   "scene",
+   "fe3c41db0fee5b8cb34527ddb5f6a4a70a1f018ddcdd888fda037545af6b5b07"
+  ],
+  "/Game/Props/ApartmentR29/Materials/MI_A29_Walk": [
+   "MaterialInstanceConstant",
+   "scene",
+   "8813d918d27bda4b5fefdc0807cda8a8bf2d0b8230d8c69bbda083e5ff7c3164"
+  ],
+  "/Game/Props/ApartmentR29/Materials/M_A29_Frontage": [
+   "Material",
+   "scene",
+   "2afe32aaad040d3650cd6ab7d0a2efa4ef15607aef3c245232b8e526172af770"
+  ],
+  "/Game/Props/ApartmentR29/Materials/M_A29_HoodedLamp": [
+   "Material",
+   "scene",
+   "7b16812b8bf18e2cfdf8e2cbbfd8c18817424ba431a831d2312a0be0aaac9867"
+  ],
+  "/Game/Props/ApartmentR29/Materials/M_A29_RetailGlass": [
+   "Material",
+   "scene",
+   "76fa2a6f2c145c3764060582a458098d14a0b9628acc63b2fdd2544fb09a3f2d"
+  ],
+  "/Game/Props/ApartmentR29/Materials/M_A29_Walk": [
+   "Material",
+   "scene",
+   "0f8eddb3ab746aaac32c5a3489711b425ddd82b148583fed29a062f0c6137fd0"
+  ],
+  "/Game/Props/ApartmentR29/Terraces/SM_A29_EastBlocks": [
+   "StaticMesh",
+   "scene",
+   "a1272f0bba288a95c9772f8537bcb75aade55ecc88471b03d5fc0f4c21a48bd8"
+  ],
+  "/Game/Props/ApartmentR29/Terraces/SM_A29_WestBlocks": [
+   "StaticMesh",
+   "scene",
+   "0b619934956f3714abd0e182f5a6b4f93033557d3c7cc0b70f82248720536fe7"
+  ]
+ }
+}

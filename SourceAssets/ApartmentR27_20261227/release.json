@@ -1,0 +1,97 @@
+{
+ "phase": "pass08",
+ "map": "/Game/GameMaps/L_CyberpunkApartment",
+ "original": "5725a5e09cbbd6c22770d6dbf78d2e61ce940adc5e07f56946553ff497c6a7c4",
+ "final": "59bb19c44ac389cb5ab24d099d3189da63aa3d7ea28fc6595162e41429be28b3",
+ "seat_data": "0cb12e44bf45ef1581d22cc17b3f39c2709b2ddaed3af6d32aef2055af034aa4",
+ "packaged_files": 46,
+ "packages_by_group": {
+  "Bound": 1,
+  "Materials": 42,
+  "Piled": 1,
+  "Textures": 2
+ },
+ "bytes": 13451165,
+ "saved_world": {
+  "sha": "59bb19c44ac389cb5ab24d099d3189da63aa3d7ea28fc6595162e41429be28b3",
+  "seat_table": "0cb12e44bf45ef1581d22cc17b3f39c2709b2ddaed3af6d32aef2055af034aa4",
+  "water": "/Game/Props/ApartmentR23/Materials/MI_A23_Sea_F",
+  "cube": "/Game/Props/ApartmentR23/Textures/T_A23_Bay_F",
+  "missing": [],
+  "dependencies": 6877,
+  "issues": [],
+  "actors": 65,
+  "component_count": 428,
+  "material_slots": 123,
+  "meshes": {
+   "A24_Laundry": {
+    "path": "/Game/Props/ApartmentR27/Bound/SM_A27_Laundry",
+    "before": [
+     10344,
+     5689,
+     2328,
+     952
+    ],
+    "after": [
+     15078,
+     5880,
+     2277,
+     874
+    ],
+    "channels": 3
+   },
+   "A24_Exercise": {
+    "path": "/Game/Props/ApartmentR27/Piled/SM_A27_Exercise",
+    "before": [
+     15396,
+     8468,
+     3464,
+     1416
+    ],
+    "after": [
+     16312,
+     7504,
+     3066,
+     1224
+    ],
+    "channels": 3
+   }
+  },
+  "lights": 58,
+  "retuned": 23,
+  "post": [
+   "/Game/Props/ApartmentR27/Materials/MI_A27_QuietInterior"
+  ],
+  "textures": {
+   "/Game/Props/ApartmentR27/Textures/T_A27_Yarn_Masks": {
+    "linear": true,
+    "streaming": true,
+    "format": "<TextureCompressionSettings.TC_MASKS: 2>"
+   },
+   "/Game/Props/ApartmentR27/Textures/T_A27_Yarn_N": {
+    "linear": true,
+    "streaming": true,
+    "format": "<TextureCompressionSettings.TC_NORMALMAP: 1>"
+   }
+  },
+  "lod0_to_3": [
+   31390,
+   13384,
+   5343,
+   2098
+  ],
+  "original_lod0_to_3": [
+   25740,
+   14157,
+   5792,
+   2368
+  ],
+  "game_run": false
+ },
+ "camera_positions": 58,
+ "final_exposures": 58,
+ "rounds": 8,
+ "baseline_refresh": 11,
+ "photos": 195,
+ "album": "F:\\FPSGAMEData\\ArtReviews\\Apartment\\ApartmentR27_20261227\\index.html"
+}

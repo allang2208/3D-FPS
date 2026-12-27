@@ -212,6 +212,206 @@
         }
       ],
       "auto_select_free_slot": true
+    },
+    {
+      "mesh": "/Game/Props/ApartmentR22/Rooms/SM_R22_Staff_Chair_322e9a.SM_R22_Staff_Chair_322e9a",
+      "caption": "椅子",
+      "slots": [
+        {
+          "kind": "Chair",
+          "seat": [
+            0,
+            8,
+            49
+          ],
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "mesh": "/Game/Props/ApartmentR22/Rooms/SM_R22_MedOffice_ErgonomicChair_80cbb3.SM_R22_MedOffice_ErgonomicChair_80cbb3",
+      "caption": "办公椅",
+      "slots": [
+        {
+          "kind": "Chair52",
+          "seat": [
+            0,
+            -15,
+            52
+          ],
+          "yaw": 270
+        }
+      ]
+    },
+    {
+      "mesh": "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_TrainingBench_004e10.SM_R22_AP_TrainingBench_004e10",
+      "caption": "训练凳",
+      "slots": [
+        {
+          "kind": "Chair53",
+          "seat": [
+            0,
+            47,
+            53
+          ],
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "mesh": "/Game/Props/ApartmentR22/Rooms/SM_R22_AP14_Sofa_9b96ec.SM_R22_AP14_Sofa_9b96ec",
+      "caption": "沙发",
+      "scale": [
+        1.2,
+        1.2,
+        1.0
+      ],
+      "slots": [
+        {
+          "kind": "ApartmentSofaLeft",
+          "seat": [
+            -75,
+            39,
+            65
+          ],
+          "yaw": 90
+        },
+        {
+          "kind": "ApartmentSofa",
+          "seat": [
+            0,
+            39,
+            65
+          ],
+          "yaw": 90
+        },
+        {
+          "kind": "ApartmentSofaRight",
+          "seat": [
+            75,
+            39,
+            65
+          ],
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "mesh": "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_BedRefined_66d11a.SM_R22_BP_BedRefined_66d11a",
+      "caption": "双人床",
+      "scale": [
+        1.4,
+        1.4,
+        1.0
+      ],
+      "slots": [
+        {
+          "kind": "ApartmentBed",
+          "seat": [
+            -7.142857142857143,
+            0.0,
+            67.0
+          ],
+          "yaw": 90,
+          "focus": [
+            -35.714285714285715,
+            0.0,
+            67.0
+          ],
+          "label": "左侧",
+          "mirror": false
+        },
+        {
+          "kind": "ApartmentBed",
+          "seat": [
+            7.142857142857143,
+            0.0,
+            67.0
+          ],
+          "yaw": 90,
+          "focus": [
+            35.714285714285715,
+            0.0,
+            67.0
+          ],
+          "label": "右侧",
+          "mirror": true
+        }
+      ],
+      "auto_select_free_slot": true
+    },
+    {
+      "mesh": "/Game/Props/ApartmentR23/Tailoring/SM_A23_DaySofa.SM_A23_DaySofa",
+      "caption": "沙发",
+      "scale": [
+        1.2,
+        1.2,
+        1.0
+      ],
+      "slots": [
+        {
+          "kind": "ApartmentSofaLeft",
+          "seat": [
+            -75,
+            39,
+            65
+          ],
+          "yaw": 90
+        },
+        {
+          "kind": "ApartmentSofa",
+          "seat": [
+            0,
+            39,
+            65
+          ],
+          "yaw": 90
+        },
+        {
+          "kind": "ApartmentSofaRight",
+          "seat": [
+            75,
+            39,
+            65
+          ],
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "mesh": "/Game/Props/ApartmentR23/Tailoring/SM_A23_BayChair.SM_A23_BayChair",
+      "caption": "窗边单椅",
+      "scale": [
+        1.2,
+        1.2,
+        1.0
+      ],
+      "slots": [
+        {
+          "kind": "ApartmentSofa",
+          "seat": [
+            0,
+            39,
+            65
+          ],
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "mesh": "/Game/Props/ApartmentR23/Tailoring/SM_A23_DiningShell.SM_A23_DiningShell",
+      "caption": "椅子",
+      "slots": [
+        {
+          "kind": "Chair",
+          "seat": [
+            0,
+            8,
+            49
+          ],
+          "yaw": 90
+        }
+      ]
     }
   ],
   "clips": {

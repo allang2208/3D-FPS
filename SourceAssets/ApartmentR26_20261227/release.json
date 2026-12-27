@@ -1,0 +1,73 @@
+{
+ "phase": "pass09",
+ "map": "/Game/GameMaps/L_CyberpunkApartment",
+ "original": "4ae7a163c4e3e40f2d83c926c27f6faf2c4bd1a70880e0103bc04bee0a44cf95",
+ "final": "5725a5e09cbbd6c22770d6dbf78d2e61ce940adc5e07f56946553ff497c6a7c4",
+ "seat_data": "0cb12e44bf45ef1581d22cc17b3f39c2709b2ddaed3af6d32aef2055af034aa4",
+ "packaged_files": 73,
+ "packages_by_group": {
+  "Daily": 16,
+  "Materials": 42,
+  "Mounted": 5,
+  "Soft": 3,
+  "Welt": 4,
+  "Textures": 3
+ },
+ "bytes": 39022577,
+ "saved_world": {
+  "sha": "5725a5e09cbbd6c22770d6dbf78d2e61ce940adc5e07f56946553ff497c6a7c4",
+  "seat_table": "0cb12e44bf45ef1581d22cc17b3f39c2709b2ddaed3af6d32aef2055af034aa4",
+  "missing": [],
+  "dependencies": 6856,
+  "issues": [],
+  "water": "/Game/Props/ApartmentR23/Materials/MI_A23_Sea_F",
+  "cube": "/Game/Props/ApartmentR23/Textures/T_A23_Bay_F",
+  "containers": 45,
+  "seats": 14,
+  "doors_and_controls": 13,
+  "cables": 44,
+  "devices": 6,
+  "lights": 58,
+  "meshes": 28,
+  "placements": 33,
+  "three_uvs": true,
+  "triangles": 350370,
+  "lod_counts": [
+   4
+  ],
+  "materials": 35,
+  "maps": {
+   "/Game/Props/ApartmentR25/Textures/T_A25_Mill_BC": {
+    "srgb": true,
+    "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>"
+   },
+   "/Game/Props/ApartmentR25/Textures/T_A25_Mill_N": {
+    "srgb": false,
+    "compression": "<TextureCompressionSettings.TC_NORMALMAP: 1>"
+   },
+   "/Game/Props/ApartmentR25/Textures/T_A25_Mill_ORM": {
+    "srgb": false,
+    "compression": "<TextureCompressionSettings.TC_MASKS: 2>"
+   },
+   "/Game/Props/ApartmentR25/Textures/T_A25_Palette": {
+    "srgb": false,
+    "compression": "<TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP: 5>"
+   },
+   "/Game/Props/ApartmentR26/Textures/T_A26_Contact": {
+    "srgb": false,
+    "compression": "<TextureCompressionSettings.TC_MASKS: 2>"
+   },
+   "/Game/Props/ApartmentR26/Textures/T_A26_Imprints": {
+    "srgb": true,
+    "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>"
+   }
+  },
+  "original_components": 428,
+  "game_run": false
+ },
+ "camera_positions": 58,
+ "final_exposures": 58,
+ "rounds": 9,
+ "photos": 187,
+ "album": "F:\\FPSGAMEData\\ArtReviews\\Apartment\\ApartmentR26_20261227\\index.html"
+}

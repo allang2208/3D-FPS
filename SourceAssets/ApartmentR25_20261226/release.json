@@ -1,0 +1,68 @@
+{
+ "phase": "pass06",
+ "map": "/Game/GameMaps/L_CyberpunkApartment",
+ "original": "6cbd191c3bbf1f944019f65e4a1aa3572590609303ab53ecb4bdfc1b012a9d95",
+ "final": "4ae7a163c4e3e40f2d83c926c27f6faf2c4bd1a70880e0103bc04bee0a44cf95",
+ "seat_data": "0cb12e44bf45ef1581d22cc17b3f39c2709b2ddaed3af6d32aef2055af034aa4",
+ "packaged_files": 77,
+ "packages_by_group": {
+  "Brackets": 2,
+  "Club": 2,
+  "Decor": 15,
+  "Final": 3,
+  "GymRevision": 2,
+  "Materials": 47,
+  "Power": 1,
+  "Tailored": 1,
+  "Textures": 4
+ },
+ "bytes": 34661168,
+ "saved_world": {
+  "sha": "4ae7a163c4e3e40f2d83c926c27f6faf2c4bd1a70880e0103bc04bee0a44cf95",
+  "seat_table": "0cb12e44bf45ef1581d22cc17b3f39c2709b2ddaed3af6d32aef2055af034aa4",
+  "missing": [],
+  "dependencies": 6841,
+  "issues": [],
+  "water": "/Game/Props/ApartmentR23/Materials/MI_A23_Sea_F",
+  "cube": "/Game/Props/ApartmentR23/Textures/T_A23_Bay_F",
+  "containers": 45,
+  "seats": 14,
+  "doors_and_controls": 13,
+  "cables": 44,
+  "devices": 6,
+  "lights": 58,
+  "meshes": 25,
+  "placements": 30,
+  "uv0_uv1": true,
+  "triangles": 260986,
+  "lod_counts": [
+   4
+  ],
+  "materials": 42,
+  "maps": {
+   "T_A25_Mill_BC": {
+    "srgb": true,
+    "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>"
+   },
+   "T_A25_Mill_N": {
+    "srgb": false,
+    "compression": "<TextureCompressionSettings.TC_NORMALMAP: 1>"
+   },
+   "T_A25_Mill_ORM": {
+    "srgb": false,
+    "compression": "<TextureCompressionSettings.TC_MASKS: 2>"
+   },
+   "T_A25_Palette": {
+    "srgb": false,
+    "compression": "<TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP: 5>"
+   }
+  },
+  "original_components": 422,
+  "game_run": false
+ },
+ "camera_positions": 58,
+ "final_exposures": 58,
+ "rounds": 6,
+ "photos": 232,
+ "album": "F:\\FPSGAMEData\\ArtReviews\\Apartment\\ApartmentR25_20261226\\index.html"
+}

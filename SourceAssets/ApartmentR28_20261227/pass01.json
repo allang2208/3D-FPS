@@ -1,0 +1,22 @@
+{
+ "shots": [
+  "terrace",
+  "left",
+  "right",
+  "quay",
+  "flank",
+  "inlet",
+  "survey",
+  "west",
+  "skyline",
+  "lanes",
+  "bay_main",
+  "day_terrace",
+  "day_left",
+  "day_right",
+  "day_quay",
+  "day_survey",
+  "day_west"
+ ],
+ "close": false
+}

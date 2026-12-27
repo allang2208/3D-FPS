@@ -1,0 +1,792 @@
+{
+ "scope": "UE MeshBuilder encoding bytes per mesh, before runtime streaming. Not measured VRAM usage. No textures, conventional fallback or renderer allocations included.",
+ "targets": 97,
+ "observed": 97,
+ "unreported": [],
+ "sums": {
+  "root": 3042720,
+  "streaming": 70390688,
+  "total": 73433408,
+  "disk": 65791055,
+  "root_pages": 97,
+  "stream_pages": 598
+ },
+ "assets": {
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP13_TVBackdrop_b0551b": {
+   "root": 32100,
+   "root_pages": 1,
+   "streaming": 529016,
+   "stream_pages": 5,
+   "total": 561116,
+   "disk": 515916
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Balcony_ee8b5e": {
+   "root": 31060,
+   "root_pages": 1,
+   "streaming": 427956,
+   "stream_pages": 4,
+   "total": 459016,
+   "disk": 473178
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Bath2_94ef2d": {
+   "root": 32116,
+   "root_pages": 1,
+   "streaming": 460404,
+   "stream_pages": 4,
+   "total": 492520,
+   "disk": 496291
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_BathV5_11p65_efd41b": {
+   "root": 31608,
+   "root_pages": 1,
+   "streaming": 421220,
+   "stream_pages": 4,
+   "total": 452828,
+   "disk": 451357
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_BathV5_14p35_0f0ecf": {
+   "root": 31756,
+   "root_pages": 1,
+   "streaming": 424728,
+   "stream_pages": 4,
+   "total": 456484,
+   "disk": 448041
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Bed2_30e07d": {
+   "root": 32004,
+   "root_pages": 1,
+   "streaming": 439600,
+   "stream_pages": 4,
+   "total": 471604,
+   "disk": 463712
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Bed3_f1ddf8": {
+   "root": 31236,
+   "root_pages": 1,
+   "streaming": 447448,
+   "stream_pages": 4,
+   "total": 478684,
+   "disk": 464135
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Corridor_36517e": {
+   "root": 30944,
+   "root_pages": 1,
+   "streaming": 439604,
+   "stream_pages": 4,
+   "total": 470548,
+   "disk": 471727
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Corridor_East_fd4de2": {
+   "root": 30104,
+   "root_pages": 1,
+   "streaming": 483384,
+   "stream_pages": 4,
+   "total": 513488,
+   "disk": 496062
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Corridor_West_101144": {
+   "root": 31140,
+   "root_pages": 1,
+   "streaming": 491948,
+   "stream_pages": 4,
+   "total": 523088,
+   "disk": 510577
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Foyer_e4c4b2": {
+   "root": 30768,
+   "root_pages": 1,
+   "streaming": 444400,
+   "stream_pages": 4,
+   "total": 475168,
+   "disk": 468563
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Gym_1p65_14p25_60d6c9": {
+   "root": 31064,
+   "root_pages": 1,
+   "streaming": 430440,
+   "stream_pages": 4,
+   "total": 461504,
+   "disk": 456891
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Gym_m1p8_11p55_48b7a4": {
+   "root": 31500,
+   "root_pages": 1,
+   "streaming": 437100,
+   "stream_pages": 4,
+   "total": 468600,
+   "disk": 489676
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Gym_m1p8_14p15_bb53f0": {
+   "root": 32340,
+   "root_pages": 1,
+   "streaming": 435248,
+   "stream_pages": 4,
+   "total": 467588,
+   "disk": 483873
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Kitchen_b00e39": {
+   "root": 31688,
+   "root_pages": 1,
+   "streaming": 444352,
+   "stream_pages": 4,
+   "total": 476040,
+   "disk": 467224
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Landing_ab9af6": {
+   "root": 32224,
+   "root_pages": 1,
+   "streaming": 433784,
+   "stream_pages": 4,
+   "total": 466008,
+   "disk": 454970
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Laundry_756a75": {
+   "root": 32608,
+   "root_pages": 1,
+   "streaming": 456492,
+   "stream_pages": 4,
+   "total": 489100,
+   "disk": 478114
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Living_e32678": {
+   "root": 30900,
+   "root_pages": 1,
+   "streaming": 431184,
+   "stream_pages": 4,
+   "total": 462084,
+   "disk": 462651
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Master_e89f52": {
+   "root": 31396,
+   "root_pages": 1,
+   "streaming": 422764,
+   "stream_pages": 4,
+   "total": 454160,
+   "disk": 470726
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Service_dfa0ca": {
+   "root": 31440,
+   "root_pages": 1,
+   "streaming": 432772,
+   "stream_pages": 4,
+   "total": 464212,
+   "disk": 466382
+  },
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_OfficeWallPanel_365419": {
+   "root": 30056,
+   "root_pages": 1,
+   "streaming": 257184,
+   "stream_pages": 2,
+   "total": 287240,
+   "disk": 261085
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_Staff_Toilet_V5_a69673": {
+   "root": 31424,
+   "root_pages": 1,
+   "streaming": 503936,
+   "stream_pages": 4,
+   "total": 535360,
+   "disk": 511785
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_Bed2DeskRouting_19051a": {
+   "root": 31384,
+   "root_pages": 1,
+   "streaming": 580088,
+   "stream_pages": 5,
+   "total": 611472,
+   "disk": 471252
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_Bed3DeskRouting_482c6c": {
+   "root": 31912,
+   "root_pages": 1,
+   "streaming": 514560,
+   "stream_pages": 4,
+   "total": 546472,
+   "disk": 429106
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_OfficeDeskRouting_d0b2c8": {
+   "root": 30996,
+   "root_pages": 1,
+   "streaming": 726648,
+   "stream_pages": 6,
+   "total": 757644,
+   "disk": 586637
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_WorldTerminals_49b123": {
+   "root": 32304,
+   "root_pages": 1,
+   "streaming": 414716,
+   "stream_pages": 4,
+   "total": 447020,
+   "disk": 367316
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP13_TVBody_c8f6ed": {
+   "root": 31032,
+   "root_pages": 1,
+   "streaming": 1425904,
+   "stream_pages": 12,
+   "total": 1456936,
+   "disk": 1353011
+  },
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_CableTrainer_2a91ef": {
+   "root": 30088,
+   "root_pages": 1,
+   "streaming": 550120,
+   "stream_pages": 5,
+   "total": 580208,
+   "disk": 502290
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP7_ComputerChassis_6ecde6": {
+   "root": 31960,
+   "root_pages": 1,
+   "streaming": 157644,
+   "stream_pages": 2,
+   "total": 189604,
+   "disk": 166751
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Washer_4e6d8f": {
+   "root": 32556,
+   "root_pages": 1,
+   "streaming": 261720,
+   "stream_pages": 3,
+   "total": 294276,
+   "disk": 274235
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_MedOffice_ErgonomicChair_80cbb3": {
+   "root": 31688,
+   "root_pages": 1,
+   "streaming": 2337716,
+   "stream_pages": 19,
+   "total": 2369404,
+   "disk": 1983058
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP13_LivingCeiling_e06b6c": {
+   "root": 30680,
+   "root_pages": 1,
+   "streaming": 1313488,
+   "stream_pages": 11,
+   "total": 1344168,
+   "disk": 1274676
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP13_OfficeCeiling_ccdc2a": {
+   "root": 30608,
+   "root_pages": 1,
+   "streaming": 944684,
+   "stream_pages": 8,
+   "total": 975292,
+   "disk": 913135
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP13_Soundbar_7fc044": {
+   "root": 29404,
+   "root_pages": 1,
+   "streaming": 2000296,
+   "stream_pages": 16,
+   "total": 2029700,
+   "disk": 1898889
+  },
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP13_GymCeiling_216ead": {
+   "root": 31068,
+   "root_pages": 1,
+   "streaming": 1267364,
+   "stream_pages": 10,
+   "total": 1298432,
+   "disk": 1236311
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_Headphones_ab9a12": {
+   "root": 31040,
+   "root_pages": 1,
+   "streaming": 469300,
+   "stream_pages": 4,
+   "total": 500340,
+   "disk": 419643
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_Slippers_8c6339": {
+   "root": 31900,
+   "root_pages": 1,
+   "streaming": 130472,
+   "stream_pages": 1,
+   "total": 162372,
+   "disk": 140679
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_TrainingBench_004e10": {
+   "root": 31600,
+   "root_pages": 1,
+   "streaming": 463948,
+   "stream_pages": 4,
+   "total": 495548,
+   "disk": 454832
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_WindowBench_3a82b6": {
+   "root": 31244,
+   "root_pages": 1,
+   "streaming": 209644,
+   "stream_pages": 2,
+   "total": 240888,
+   "disk": 199358
+  },
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_BP_LaundryBasket_23d311": {
+   "root": 30340,
+   "root_pages": 1,
+   "streaming": 1371384,
+   "stream_pages": 11,
+   "total": 1401724,
+   "disk": 1122663
+  },
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_Staff_LaundryBasket_V5_496430": {
+   "root": 31568,
+   "root_pages": 1,
+   "streaming": 1752528,
+   "stream_pages": 14,
+   "total": 1784096,
+   "disk": 1468121
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_BedRefined_66d11a": {
+   "root": 32432,
+   "root_pages": 1,
+   "streaming": 1555280,
+   "stream_pages": 12,
+   "total": 1587712,
+   "disk": 1264795
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_Headwall_3e1532": {
+   "root": 31896,
+   "root_pages": 1,
+   "streaming": 527476,
+   "stream_pages": 5,
+   "total": 559372,
+   "disk": 442326
+  },
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Gym_Fixtures_6a0a09": {
+   "root": 32172,
+   "root_pages": 1,
+   "streaming": 433052,
+   "stream_pages": 4,
+   "total": 465224,
+   "disk": 460931
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_Treadmill_9f431a": {
+   "root": 30932,
+   "root_pages": 1,
+   "streaming": 738480,
+   "stream_pages": 6,
+   "total": 769412,
+   "disk": 718325
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_RowingMachine_7a1ef0": {
+   "root": 30568,
+   "root_pages": 1,
+   "streaming": 193544,
+   "stream_pages": 2,
+   "total": 224112,
+   "disk": 188878
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_AC_WritingDesk_023101": {
+   "root": 31348,
+   "root_pages": 1,
+   "streaming": 791080,
+   "stream_pages": 7,
+   "total": 822428,
+   "disk": 701984
+  },
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_AC_CyberWorkstation_7634e3": {
+   "root": 31628,
+   "root_pages": 1,
+   "streaming": 845712,
+   "stream_pages": 7,
+   "total": 877340,
+   "disk": 710291
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_ServiceSpine_24c043": {
+   "root": 32476,
+   "root_pages": 1,
+   "streaming": 369956,
+   "stream_pages": 3,
+   "total": 402432,
+   "disk": 374119
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_BedsideTray_2a4366": {
+   "root": 31212,
+   "root_pages": 1,
+   "streaming": 370616,
+   "stream_pages": 3,
+   "total": 401828,
+   "disk": 347902
+  },
+  "/Game/Props/ApartmentR22/RoomsT/SM_R22_BP_DeskRail_4150ed": {
+   "root": 29976,
+   "root_pages": 1,
+   "streaming": 596288,
+   "stream_pages": 5,
+   "total": 626264,
+   "disk": 579899
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_BedsideBooks_098627": {
+   "root": 32096,
+   "root_pages": 1,
+   "streaming": 906704,
+   "stream_pages": 7,
+   "total": 938800,
+   "disk": 904251
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_DeskLife_69dee6": {
+   "root": 32136,
+   "root_pages": 1,
+   "streaming": 962448,
+   "stream_pages": 8,
+   "total": 994584,
+   "disk": 910081
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_WallShelf_e15a13": {
+   "root": 31064,
+   "root_pages": 1,
+   "streaming": 4977848,
+   "stream_pages": 39,
+   "total": 5008912,
+   "disk": 4238737
+  },
+  "/Game/Props/ApartmentR22/Rooms/SM_R22_KP_Dishes_c6598a": {
+   "root": 31364,
+   "root_pages": 1,
+   "streaming": 193552,
+   "stream_pages": 2,
+   "total": 224916,
+   "disk": 197702
+  },
+  "/Game/Props/ApartmentR23/Inlet/SM_A23_QuayEdge": {
+   "root": 31852,
+   "root_pages": 1,
+   "streaming": 220588,
+   "stream_pages": 2,
+   "total": 252440,
+   "disk": 212936
+  },
+  "/Game/Props/ApartmentR23/Inlet/SM_A23_WharfEdge": {
+   "root": 31668,
+   "root_pages": 1,
+   "streaming": 195288,
+   "stream_pages": 2,
+   "total": 226956,
+   "disk": 219898
+  },
+  "/Game/Props/ApartmentR23/Midrise/SM_A23_HarborCentre": {
+   "root": 30920,
+   "root_pages": 1,
+   "streaming": 472868,
+   "stream_pages": 4,
+   "total": 503788,
+   "disk": 434602
+  },
+  "/Game/Props/ApartmentR23/Midrise/SM_A23_HarborEast": {
+   "root": 31592,
+   "root_pages": 1,
+   "streaming": 311564,
+   "stream_pages": 3,
+   "total": 343156,
+   "disk": 290252
+  },
+  "/Game/Props/ApartmentR23/Midrise/SM_A23_HarborWest": {
+   "root": 32116,
+   "root_pages": 1,
+   "streaming": 470584,
+   "stream_pages": 4,
+   "total": 502700,
+   "disk": 449668
+  },
+  "/Game/Props/ApartmentR23/Skyline/SM_A23_Promenade2": {
+   "root": 32288,
+   "root_pages": 1,
+   "streaming": 229832,
+   "stream_pages": 2,
+   "total": 262120,
+   "disk": 228918
+  },
+  "/Game/Props/ApartmentR23/Skyline/SM_A23_Promenade3": {
+   "root": 31668,
+   "root_pages": 1,
+   "streaming": 182864,
+   "stream_pages": 2,
+   "total": 214532,
+   "disk": 186940
+  },
+  "/Game/Props/ApartmentR23/Skyline/SM_A23_Promenade4": {
+   "root": 30524,
+   "root_pages": 1,
+   "streaming": 155216,
+   "stream_pages": 2,
+   "total": 185740,
+   "disk": 152714
+  },
+  "/Game/Props/ApartmentR23/Skyline/SM_A23_LanternCrown": {
+   "root": 30540,
+   "root_pages": 1,
+   "streaming": 767348,
+   "stream_pages": 6,
+   "total": 797888,
+   "disk": 659026
+  },
+  "/Game/Props/ApartmentR23/Midrise/SM_A23_Portico0": {
+   "root": 31816,
+   "root_pages": 1,
+   "streaming": 405916,
+   "stream_pages": 4,
+   "total": 437732,
+   "disk": 378788
+  },
+  "/Game/Props/ApartmentR23/Midrise/SM_A23_Portico1": {
+   "root": 32424,
+   "root_pages": 1,
+   "streaming": 391472,
+   "stream_pages": 4,
+   "total": 423896,
+   "disk": 348988
+  },
+  "/Game/Props/ApartmentR23/Midrise/SM_A23_Portico2": {
+   "root": 30776,
+   "root_pages": 1,
+   "streaming": 321980,
+   "stream_pages": 3,
+   "total": 352756,
+   "disk": 284340
+  },
+  "/Game/Props/ApartmentR23/Skyline/SM_A23_LanternBase": {
+   "root": 32356,
+   "root_pages": 1,
+   "streaming": 301264,
+   "stream_pages": 3,
+   "total": 333620,
+   "disk": 279853
+  },
+  "/Game/Props/ApartmentR23/Skyline/SM_A23_WestOffice": {
+   "root": 31720,
+   "root_pages": 1,
+   "streaming": 297524,
+   "stream_pages": 3,
+   "total": 329244,
+   "disk": 280262
+  },
+  "/Game/Props/ApartmentR23/Tailoring/SM_A23_DaySofa": {
+   "root": 30900,
+   "root_pages": 1,
+   "streaming": 532496,
+   "stream_pages": 5,
+   "total": 563396,
+   "disk": 453991
+  },
+  "/Game/Props/ApartmentR23/Tailoring/SM_A23_BayChair": {
+   "root": 30908,
+   "root_pages": 1,
+   "streaming": 315472,
+   "stream_pages": 3,
+   "total": 346380,
+   "disk": 289321
+  },
+  "/Game/Props/ApartmentR24/Unified/SM_A24_LanternRibs": {
+   "root": 29676,
+   "root_pages": 1,
+   "streaming": 456620,
+   "stream_pages": 4,
+   "total": 486296,
+   "disk": 395540
+  },
+  "/Game/Props/ApartmentR24/Unified/SM_A24_Park0": {
+   "root": 31048,
+   "root_pages": 1,
+   "streaming": 568264,
+   "stream_pages": 5,
+   "total": 599312,
+   "disk": 511228
+  },
+  "/Game/Props/ApartmentR24/Unified/SM_A24_Park1": {
+   "root": 32368,
+   "root_pages": 1,
+   "streaming": 601872,
+   "stream_pages": 5,
+   "total": 634240,
+   "disk": 529618
+  },
+  "/Game/Props/ApartmentR24/Unified/SM_A24_CentralArcades": {
+   "root": 32092,
+   "root_pages": 1,
+   "streaming": 427852,
+   "stream_pages": 4,
+   "total": 459944,
+   "disk": 330928
+  },
+  "/Game/Props/ApartmentR25/Power/SM_A25_FixedTerminal": {
+   "root": 31996,
+   "root_pages": 1,
+   "streaming": 711836,
+   "stream_pages": 6,
+   "total": 743832,
+   "disk": 679181
+  },
+  "/Game/Props/ApartmentR26/Daily/SM_A26_CoffeeService": {
+   "root": 31592,
+   "root_pages": 1,
+   "streaming": 647920,
+   "stream_pages": 6,
+   "total": 679512,
+   "disk": 610000
+  },
+  "/Game/Props/ApartmentR26/Daily/SM_A26_PlaceSettings": {
+   "root": 32228,
+   "root_pages": 1,
+   "streaming": 905352,
+   "stream_pages": 7,
+   "total": 937580,
+   "disk": 838730
+  },
+  "/Game/Props/ApartmentR26/Soft/SM_A26_SummerLinen": {
+   "root": 31320,
+   "root_pages": 1,
+   "streaming": 688700,
+   "stream_pages": 6,
+   "total": 720020,
+   "disk": 719548
+  },
+  "/Game/Props/ApartmentR26/Soft/SM_A26_Throw": {
+   "root": 31176,
+   "root_pages": 1,
+   "streaming": 967552,
+   "stream_pages": 8,
+   "total": 998728,
+   "disk": 1092404
+  },
+  "/Game/Props/ApartmentR26/Soft/SM_A26_WinterLinen": {
+   "root": 31368,
+   "root_pages": 1,
+   "streaming": 687136,
+   "stream_pages": 6,
+   "total": 718504,
+   "disk": 724120
+  },
+  "/Game/Props/ApartmentR26/Daily/SM_A26_Bside": {
+   "root": 29584,
+   "root_pages": 1,
+   "streaming": 653628,
+   "stream_pages": 6,
+   "total": 683212,
+   "disk": 622026
+  },
+  "/Game/Props/ApartmentR26/Welt/SM_A26_CaneFinish": {
+   "root": 29888,
+   "root_pages": 1,
+   "streaming": 4158804,
+   "stream_pages": 33,
+   "total": 4188692,
+   "disk": 3855258
+  },
+  "/Game/Props/ApartmentR26/Mounted/SM_A26_Selector": {
+   "root": 29204,
+   "root_pages": 1,
+   "streaming": 4301424,
+   "stream_pages": 34,
+   "total": 4330628,
+   "disk": 3987710
+  },
+  "/Game/Props/ApartmentR26/Mounted/SM_A26_Weights": {
+   "root": 31800,
+   "root_pages": 1,
+   "streaming": 3655256,
+   "stream_pages": 29,
+   "total": 3687056,
+   "disk": 3254652
+  },
+  "/Game/Props/ApartmentR26/Welt/SM_A26_BenchWorks": {
+   "root": 31756,
+   "root_pages": 1,
+   "streaming": 2013508,
+   "stream_pages": 16,
+   "total": 2045264,
+   "disk": 1855630
+  },
+  "/Game/Props/ApartmentR26/Daily/SM_A26_Vanity": {
+   "root": 31800,
+   "root_pages": 1,
+   "streaming": 561344,
+   "stream_pages": 5,
+   "total": 593144,
+   "disk": 512532
+  },
+  "/Game/Props/ApartmentR28/Precinct/SM_A28_Corner": {
+   "root": 30332,
+   "root_pages": 1,
+   "streaming": 263072,
+   "stream_pages": 3,
+   "total": 293404,
+   "disk": 254110
+  },
+  "/Game/Props/ApartmentR28/Skyline/SM_A28_EastPoint": {
+   "root": 31728,
+   "root_pages": 1,
+   "streaming": 196892,
+   "stream_pages": 2,
+   "total": 228620,
+   "disk": 192820
+  },
+  "/Game/Props/ApartmentR28/Skyline/SM_A28_EastReach": {
+   "root": 31428,
+   "root_pages": 1,
+   "streaming": 159468,
+   "stream_pages": 2,
+   "total": 190896,
+   "disk": 155492
+  },
+  "/Game/Props/ApartmentR28/Skyline/SM_A28_WestPoint": {
+   "root": 31412,
+   "root_pages": 1,
+   "streaming": 207412,
+   "stream_pages": 2,
+   "total": 238824,
+   "disk": 203807
+  },
+  "/Game/Props/ApartmentR28/Skyline/SM_A28_WestReach": {
+   "root": 31896,
+   "root_pages": 1,
+   "streaming": 157076,
+   "stream_pages": 2,
+   "total": 188972,
+   "disk": 157365
+  },
+  "/Game/Props/ApartmentR28/Verge/SM_A28_LanewaysEast": {
+   "root": 31824,
+   "root_pages": 1,
+   "streaming": 164896,
+   "stream_pages": 2,
+   "total": 196720,
+   "disk": 161921
+  },
+  "/Game/Props/ApartmentR28/Verge/SM_A28_LanewaysWest": {
+   "root": 31280,
+   "root_pages": 1,
+   "streaming": 165896,
+   "stream_pages": 2,
+   "total": 197176,
+   "disk": 162745
+  },
+  "/Game/Props/ApartmentR29/Crown/SM_A29_RailYard": {
+   "root": 31972,
+   "root_pages": 1,
+   "streaming": 324384,
+   "stream_pages": 3,
+   "total": 356356,
+   "disk": 290735
+  },
+  "/Game/Props/ApartmentR29/Terraces/SM_A29_EastBlocks": {
+   "root": 30920,
+   "root_pages": 1,
+   "streaming": 560908,
+   "stream_pages": 5,
+   "total": 591828,
+   "disk": 485911
+  },
+  "/Game/Props/ApartmentR29/Terraces/SM_A29_WestBlocks": {
+   "root": 30816,
+   "root_pages": 1,
+   "streaming": 562116,
+   "stream_pages": 5,
+   "total": 592932,
+   "disk": 491427
+  }
+ }
+}

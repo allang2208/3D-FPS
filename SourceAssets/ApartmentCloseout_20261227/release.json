@@ -1,0 +1,1051 @@
+{
+ "map_sha": "967111b718ab96d52b5189a9e5d1363f1ef76aa38e4eb1c60418c535dc191a2c",
+ "archive": "Y:/备份/FPSGAME_ApartmentCloseout_20261227",
+ "files": {
+  "Content/Props/ApartmentR22/Bay/SM_AP22_Helix.uasset": {
+   "old": "11819f314cf4ecc89576bb9c8dc3f8821e487847a59839dec9612fb88efc43c1",
+   "new": "7960945dbaa6307360bc1f3a33a635e006fce235c9b02904d677df0b05c5d707",
+   "bytes": 280286,
+   "previous": 268493
+  },
+  "Content/Props/ApartmentR22/Bay/SM_AP22_SkyLink.uasset": {
+   "old": "82ffcc00dacbb170b6ae9b0895211b78bb2a8c4f788430d62bbef8dd54dee51c",
+   "new": "28136d2063cfde85172632e86bf1f7077b58b9614385a9bad59c9b7a8950b7e0",
+   "bytes": 55918,
+   "previous": 50249
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AC_Bed2DeskRouting_19051a.uasset": {
+   "old": "3ed2a9678f82f7d23eb0b27a641abf588253c3fecebf5ecba117b848ad8354e5",
+   "new": "fcb2a9731e599c01f7f463d6878c68adc0c7c8374803d07f5dd24844f65c619a",
+   "bytes": 924791,
+   "previous": 924181
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AC_Bed3DeskRouting_482c6c.uasset": {
+   "old": "d509a31fed9541b73673e3a284e84fbcc93cc5906469dfeb5f78083797146869",
+   "new": "438f3b5b352529db7a607f47e36f7af7b66bf499bdb961e3db18875b58c30cf7",
+   "bytes": 858037,
+   "previous": 857427
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AC_Headphones_ab9a12.uasset": {
+   "old": "a1e7be4b6cf65aeb84432eff1c0ac0ffff729e850040c3301780c4921729f174",
+   "new": "d3d636d4e6e2a700ca9220b95cb9af44543cb11cdf073344ac8d890ed18e58b4",
+   "bytes": 1047174,
+   "previous": 1046563
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AC_OfficeDeskRouting_d0b2c8.uasset": {
+   "old": "4ebf62bb6abc6f9764f88da7abaa91368713144f7f1fde06f8f7b04909ee6fe4",
+   "new": "4547ca92f44c1b40bb51155f7003c63f9061b86f51b83ed7fd0c90abca85c509",
+   "bytes": 1284344,
+   "previous": 1283734
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AC_Treadmill_9f431a.uasset": {
+   "old": "c1ac4c523fd2e0bc2baac879fb22d52245cb6c5dd3d73fb63661bca64e39809a",
+   "new": "371d5d00965e1dd7f25040169866b895d841d0ed71682c512dd2c2490f088f4a",
+   "bytes": 755062,
+   "previous": 754451
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AC_WorldTerminals_49b123.uasset": {
+   "old": "8a808cb448bf4ed801334ca5999ea4ea39aaa24e0a3ba6d78bf7d6919c1fa66f",
+   "new": "5112153ded208eb66a1f32f11ff7bd35c6340b32b59d0535a8ae7b9af73274df",
+   "bytes": 544990,
+   "previous": 544381
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AC_WritingDesk_023101.uasset": {
+   "old": "1f4a13ec8234aed16f4d11514c1e3081ad20ad9971b97b53ca807027e8982377",
+   "new": "fc42b527b5c7a9a7591149983bd297471059bbf773e4358f11dd8f50cd0a36bd",
+   "bytes": 1280725,
+   "previous": 1280115
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Balcony_ee8b5e.uasset": {
+   "old": "4773fe1964eb1885924239f0f803db4564b0e0a9e38a77c433c52814b795c311",
+   "new": "1f0e2e1bfc96f5b34839799431db03608a606c5c7804eda44e687195c75e96b2",
+   "bytes": 279297,
+   "previous": 278688
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Bath2_94ef2d.uasset": {
+   "old": "d220187dde26fbbb26e2c72bbb6a80370dd818c3710f228de39690680938a36c",
+   "new": "f623559267270447cd91170c94188c4a4ae6d7978147ee989df5e5010ab104eb",
+   "bytes": 284525,
+   "previous": 283916
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_BathV5_11p65_efd41b.uasset": {
+   "old": "dd8228aa66befb8fd8542095b1170e1b8a81069d43eb98cb73c0f374c53f3818",
+   "new": "4f3ed81dacef1e678aa3d769e2d2a60e66317214b249f0ef40d2f852285ffe9b",
+   "bytes": 246384,
+   "previous": 245775
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_BathV5_14p35_0f0ecf.uasset": {
+   "old": "41853434d7e945776467e43d2b4d7267acfc5ac7acab8a27949ea03f46d74434",
+   "new": "6e9369959765e5433d38400f1c6d8c925296f1636f9612af67fe0d934f9fc3dc",
+   "bytes": 253884,
+   "previous": 253275
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Bed2_30e07d.uasset": {
+   "old": "b273d81a60a99f70773110dd78d149a62750606a9e3327bf5f1903d7a7524e47",
+   "new": "7d0c131dec88240cb9f24a2ec08aba615f036c6acc3a8c945d2c672f445900bf",
+   "bytes": 282585,
+   "previous": 281976
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Bed3_f1ddf8.uasset": {
+   "old": "5ca59a3687b0c7de6f7d958bb4885e80a11e0d119cb1b0921359efdcb30fcac7",
+   "new": "eae90728fa6db849858807768beeae5ec70145657e8a11aab2fdd151925cb037",
+   "bytes": 274225,
+   "previous": 273616
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Corridor_36517e.uasset": {
+   "old": "7defda11ac4b475c1e8f4bea3515e09e73a49eedc4c2ac17499220a9aa5118e5",
+   "new": "2d27a5f1f2b2cdc72cff40817c994eb041ad357a619e906bc4325368abf1167f",
+   "bytes": 279238,
+   "previous": 278629
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Corridor_East_fd4de2.uasset": {
+   "old": "f6a9218125d4703f3f7c323bc91a67f67d80a3431a52672b094155355d8e4b34",
+   "new": "d9e0ae848dc381120a25273d80b3a864e45914afff8c9b53d4b3d72b552f88e4",
+   "bytes": 264919,
+   "previous": 264310
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Corridor_West_101144.uasset": {
+   "old": "5340072dae627ff969ecd793a18e61da8fa73c1ac68ca702bd6897bf98ff9d9e",
+   "new": "4557245a0959bd3d4f5d278ce87ee04a907d363257138cfcce30adc786971f63",
+   "bytes": 274940,
+   "previous": 274331
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Foyer_e4c4b2.uasset": {
+   "old": "d45cc836e7aac220873e964ada05b363322860d2c13be1cb0e975540c9b365e4",
+   "new": "849c82221f1b330567c15cec2097ce294aafd14e26c2fc62a35ddb3807e0f2b0",
+   "bytes": 274327,
+   "previous": 273718
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Gym_1p65_14p25_60d6c9.uasset": {
+   "old": "9e6385b728ed2b1569d580b9517caaa1f0ba7eeecb29e05125314e92e6ec4cdb",
+   "new": "ca9dc1bed4abf6a29ede8afd565d13e8628d55e62cf47d5babfc8af5825921d7",
+   "bytes": 267070,
+   "previous": 266461
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Gym_m1p8_11p55_48b7a4.uasset": {
+   "old": "27ac51c4c400b02fd8f5683df7e91830d3a8e75f40c3153ca52602c7e9be7965",
+   "new": "6eada4ddbddaf00d454b3dadf0e2e36b4d8782fb727ac974609bdf5c35923aae",
+   "bytes": 268084,
+   "previous": 267475
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Gym_m1p8_14p15_bb53f0.uasset": {
+   "old": "ae3379daad65e9d855062b47bd6f499ecd50e30189227bee9c0e1a73013b4c98",
+   "new": "017a68b708eabbda88bd858bae98291dad970f55af09dfe4d71d26106b90f702",
+   "bytes": 267292,
+   "previous": 266683
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Kitchen_b00e39.uasset": {
+   "old": "f3550a5632f229e658d06a7ba6bf981aa2290d9248f1ff7d6dca29de449165a6",
+   "new": "91542070f5ff5ac917c3281945163f32fdc2ad9e39e5dbdb651891c499899098",
+   "bytes": 281001,
+   "previous": 280392
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Landing_ab9af6.uasset": {
+   "old": "2f8de7a80408bb26c125270ff1c0e1eca497337fff81a652a308dc817f6b504f",
+   "new": "b1e2cefb8b159cd5af6a5418ec37764c73501d62b4b62ae3aa8ce44e82f0c541",
+   "bytes": 249603,
+   "previous": 248994
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Laundry_756a75.uasset": {
+   "old": "a31a1bfb35a2841406291e229480ecd41d72d617e6158fa3de2adeaf530a7610",
+   "new": "5e1b33b5acf279c15baac519504123b3ee6b84d5d35d4b5676efa975fa7137bd",
+   "bytes": 289315,
+   "previous": 288706
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Living_e32678.uasset": {
+   "old": "0e317a4ce327df557a48b6aa0d37fb9dbf4cf6d019f8276c9b89ef9d39c6984c",
+   "new": "6e19838bf4175df8e49884e4d67eda62a454b8236908356c0f860a3aca67d75e",
+   "bytes": 283407,
+   "previous": 282798
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Master_e89f52.uasset": {
+   "old": "8a534398420772ef44b6dba8c8dda2267caa6319cfa67e1f9fab97be09086264",
+   "new": "8f6895302087631b4f50f79ed74167c2d12952294019f0360f660623b64217c6",
+   "bytes": 286718,
+   "previous": 286109
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP12_Fixture_Service_dfa0ca.uasset": {
+   "old": "cf22e6ebf8f5cea512e85663f19ba365cec7f7fccb54dd816ddf3e4d4f89aa77",
+   "new": "0d9b79789ed8d24fa6e28ad3c7290c9665f96dbbab4114d35f2b02d0db672e93",
+   "bytes": 253166,
+   "previous": 252557
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP13_LivingCeiling_e06b6c.uasset": {
+   "old": "4b7a444eefcb5c9fcbd6022f7731543a8a034512fc3748ad214eaef903dd09c2",
+   "new": "fc9fcdcae0a0f7def2c3f3a68a0374d37d43913c659517dc719f36c4feb0c551",
+   "bytes": 610219,
+   "previous": 609609
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP13_OfficeCeiling_ccdc2a.uasset": {
+   "old": "83239f17a93b502c41f61a7d85b4280206f69c2f4ad6996c6e4cb33959abd626",
+   "new": "dfa605b4f1c79338cabd0b1aab84f1e78dece4ea9bc78917d3e7bb0b06a023b2",
+   "bytes": 423883,
+   "previous": 423273
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP13_Soundbar_7fc044.uasset": {
+   "old": "7a6fc76334f393695215ea8dd4fa464efdf136c8901047c0c5dc39ad2a3622a2",
+   "new": "5e0f4f1b0976d95e30cf6e062b55f02abf8dc0b9b788ee43bbca3b2155ce523c",
+   "bytes": 834713,
+   "previous": 834103
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP13_TVBackdrop_b0551b.uasset": {
+   "old": "ae4c63cff31813533ef89f65d02dd5a7f26ad965e7e7d98a3adf1feec91481fb",
+   "new": "7b5507764e10771b14c15b0d23a56cadc51694417e2e873a83b4dbfc0c645fd6",
+   "bytes": 276706,
+   "previous": 275931
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP13_TVBody_c8f6ed.uasset": {
+   "old": "6d187ff12c89a83d4534e0e0736d9a8a2f50cc739de68609d3d208a0c8eb23f4",
+   "new": "f690b081ff184941c3016db4a5a1370c444ff6f32582fbff7b7a302083cdb51b",
+   "bytes": 594858,
+   "previous": 594248
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP7_ComputerChassis_6ecde6.uasset": {
+   "old": "7720a4700eb28757958cfb6c1e3bdd6f7f42e13d5c8f55dcec1c8ee3f88abb50",
+   "new": "b63192a38a8c8eafa94738de907326a29deb9b0425cd49741006ad5309168b08",
+   "bytes": 271275,
+   "previous": 270668
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP_RowingMachine_7a1ef0.uasset": {
+   "old": "163b7dbc652321a23d6f1eb293e0095ef61a2d6f32231bdfbe8256546485a8a5",
+   "new": "8f4b19f203cef9685c7cb000adea8c369f8b983bbf20df44ee888e5966e5f734",
+   "bytes": 365190,
+   "previous": 364582
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP_TrainingBench_004e10.uasset": {
+   "old": "985b50b3d973fdcdc42e6907c92cce933cbe6459aafe9f877ea5410a5c23b796",
+   "new": "d0a4f00c8da696ee88cec8b566c8d52909e8b1705f8cb159f2f8cc29e132127f",
+   "bytes": 535975,
+   "previous": 535365
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_AP_Washer_4e6d8f.uasset": {
+   "old": "045944ef65d10991a8301ef5546185c4fba06f49e138db02803729eff365a605",
+   "new": "4078e63e527244836c8d87f58d924238c1e7cc965aa98c69bcec61b0f30b4af8",
+   "bytes": 363747,
+   "previous": 363138
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_BP_BedRefined_66d11a.uasset": {
+   "old": "f20f004c7848a6e03d848ab9b30ef47d37d82bbb766dbcfbf9a81a0b62fd14e9",
+   "new": "6a37f0b765c86d33a570c55093aff0c041ed3cb5fc2b5b498286566c7c46c5ef",
+   "bytes": 4116297,
+   "previous": 4115355
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_BP_BedsideBooks_098627.uasset": {
+   "old": "431f6edf839c02e4777bab799b009c8e9502f6fc05b5b98fe0af25401d1732c6",
+   "new": "c2182b17cc34036ecf95a3643f265f3afff69a76eba2f45f3eb8e453becb1638",
+   "bytes": 1547751,
+   "previous": 1547141
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_BP_BedsideTray_2a4366.uasset": {
+   "old": "0e2429d9e39b7659eece52b409f1abafb5b182c592a7d55101c2385582746711",
+   "new": "2752462feb1f32b9de524dd6cd5538a930bec7094ded6795274ba7baf0abc96d",
+   "bytes": 851980,
+   "previous": 851370
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_BP_DeskLife_69dee6.uasset": {
+   "old": "f6ec5cee7b09ad78c12875a3e0b30329a97bbf815c234639c62e3144a4f671c1",
+   "new": "7f9bfd180208b085a744e60910ff56923529267eca913ce2831e5166a011f6b0",
+   "bytes": 1617896,
+   "previous": 1617286
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_BP_Headwall_3e1532.uasset": {
+   "old": "36e577b2e4d72aab8b2f4f45a1a11bf38fb5f1703b03d8c6878bf0bc0814a092",
+   "new": "8554ae192b865c340f27bed250f974629695de2ff9e3987b27fce4a9adc10764",
+   "bytes": 929660,
+   "previous": 929050
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_BP_ServiceSpine_24c043.uasset": {
+   "old": "93315999acc985959b1a5f3d7f8256ccdc2b663e2a087c775b0d08c8aee1358e",
+   "new": "7022802e4839e2282282babd3d721a5c3e04720cf8c2902a07e182d6644f4434",
+   "bytes": 524695,
+   "previous": 524085
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_BP_Slippers_8c6339.uasset": {
+   "old": "2f634bbb4f524e37c49d96267627d44d0f40684e7856d92f3c621b0ccafd0313",
+   "new": "551f110e2134ad019ba2a8fdb2e51cc2afee2f62773ae26b85c6aa99df8153aa",
+   "bytes": 392677,
+   "previous": 392070
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_BP_WallShelf_e15a13.uasset": {
+   "old": "b8d0eededce1b2fb392ff8c890a6775a90e9b7858359e0b000237ed256090903",
+   "new": "0e4625a4c1267dd44d0fc16afe37286115c9040c8542b0df4134b95d22129a84",
+   "bytes": 9558454,
+   "previous": 9557840
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_BP_WindowBench_3a82b6.uasset": {
+   "old": "11599d7a0475a41e9f078475a70fe78c8418691d4227d23d6831bbf0f4db64d9",
+   "new": "40afe4865473009c188e9e62677cf8daabb58e519947a035cfda92e3408ca69f",
+   "bytes": 476412,
+   "previous": 475804
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_KP_Dishes_c6598a.uasset": {
+   "old": "fe07d78ad6e2d69d6f0aa934c47c25c28da160e74a7294663b4d25f576347056",
+   "new": "dee641fb4cf985ec6940f3d6377b99fe66da33e4f778fbf972bd43a86c9aa21c",
+   "bytes": 502774,
+   "previous": 502166
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_MedOffice_ErgonomicChair_80cbb3.uasset": {
+   "old": "569300d12c596c89b920bb750d8a61725ca97a1624e6c6f7687be30cfa6f01a3",
+   "new": "9176f459c712a49628dc530d51fb185f084f042663d4d7e416ab4c914cbf7906",
+   "bytes": 4505879,
+   "previous": 4505268
+  },
+  "Content/Props/ApartmentR22/Rooms/SM_R22_Staff_Toilet_V5_a69673.uasset": {
+   "old": "0e8535df270673c838c2663f27881b3226b902e1c4493a616975fe54aab4e713",
+   "new": "b766d23095eb276db90255318f0684898f91ff50e965c215a5fd858317e1aa01",
+   "bytes": 687184,
+   "previous": 686573
+  },
+  "Content/Props/ApartmentR22/RoomsT/SM_R22_AC_CyberWorkstation_7634e3.uasset": {
+   "old": "92268d7ecb8fa463326fbf289524cffdd513d659f932c9f278ff1715ba663297",
+   "new": "b17434c6a67ac4fe39cca1a4bfc3b8391af46410228b94065acb13dbbe0a610c",
+   "bytes": 1464554,
+   "previous": 1463944
+  },
+  "Content/Props/ApartmentR22/RoomsT/SM_R22_AP13_GymCeiling_216ead.uasset": {
+   "old": "83fab21b024ff0f9aeeab3a01a1f902938c90389c0351ccddc8c356ed8d2ed73",
+   "new": "9845dabbc59c2b63b2b7cb8a3c7054656453e411097ef61f272caab9d15f6238",
+   "bytes": 683927,
+   "previous": 683317
+  },
+  "Content/Props/ApartmentR22/RoomsT/SM_R22_AP_CableTrainer_2a91ef.uasset": {
+   "old": "deffda1c54fae71ac1fef7d990da8939d3a6b58f49f3c1c95e0706ecd3792565",
+   "new": "37dc67fbbfd522fcc82cf4e092bb5e90d440083eccff4a34b3863bc429c8b5f1",
+   "bytes": 840372,
+   "previous": 839762
+  },
+  "Content/Props/ApartmentR22/RoomsT/SM_R22_AP_Gym_Fixtures_6a0a09.uasset": {
+   "old": "ed1b3349850db7b02dc2683b2ab072aba2550437cb3b6761a80653289ac1acac",
+   "new": "8e9ef47c3e5c3a7823aa24dcb15320b542e311764d9d5835c6b859af25735a62",
+   "bytes": 562442,
+   "previous": 561833
+  },
+  "Content/Props/ApartmentR22/RoomsT/SM_R22_AP_OfficeWallPanel_365419.uasset": {
+   "old": "6f36baef85389098efa2ec5d4d3983719b2add9176c7e98014fe92ae3f61e149",
+   "new": "76964b2ef9641c68c39702dea3c4838998700fc296aba27d55ea64c1988a6942",
+   "bytes": 335898,
+   "previous": 335289
+  },
+  "Content/Props/ApartmentR22/RoomsT/SM_R22_BP_DeskRail_4150ed.uasset": {
+   "old": "2fdd2c24f4f263a5b96211db674fb9a54583106620a0b1431066ba003cd1d614",
+   "new": "64a1181d291002547d415fe9c7727d6061c175b61456e2fed9571e37120f7cce",
+   "bytes": 977725,
+   "previous": 977115
+  },
+  "Content/Props/ApartmentR22/RoomsT/SM_R22_BP_LaundryBasket_23d311.uasset": {
+   "old": "837784de3467095cc2e3385c372539bd1ee06a0826a306989b6fabe706fe70d0",
+   "new": "94d9637258a3d1e5d438b3437798f0f3cbc0d3489589168dc87c10bfb175a78b",
+   "bytes": 4354258,
+   "previous": 4353648
+  },
+  "Content/Props/ApartmentR22/RoomsT/SM_R22_Staff_LaundryBasket_V5_496430.uasset": {
+   "old": "ec71b47537359cc08614487f73bfa42b35a7d9745b87c017eb25ce91e5175fb6",
+   "new": "79d54e157a5cc7c863ed18fb5f122ba3a7ee4e5d78cf61a487ca58a9252ad353",
+   "bytes": 4338557,
+   "previous": 4337947
+  },
+  "Content/Props/ApartmentR23/Detail/SM_A23_EntryMillwork.uasset": {
+   "old": "ab671e83070b06f52a2c6118cc79e05c4fe4b33b9414f6d95b6ae8a9e679594e",
+   "new": "0ece6a6f40c3089fe2be34cda4ea542a2bd11f3606f6a28f82f02a9de7791eb4",
+   "bytes": 45888,
+   "previous": 40221
+  },
+  "Content/Props/ApartmentR23/Detail/SM_A23_WardrobeSuite.uasset": {
+   "old": "980eb857f8f69e721ffec102cba4f5bfa31064a826d06faf273b7e17097d2aa3",
+   "new": "c0302776eec72c832e5b624b1daaab6f6d676faf4875d1988cb2df65767e48f3",
+   "bytes": 59072,
+   "previous": 53405
+  },
+  "Content/Props/ApartmentR23/Fixtures/SM_A23_InsetKitchen.uasset": {
+   "old": "6d64db38586b4b066086d958a388bda521aeed03df94b8576ca3ce4e33d5c434",
+   "new": "364b28536224668eeddef3f648a65ffaadef56dd5cc33dcff4509d84db4a5e01",
+   "bytes": 151380,
+   "previous": 145712
+  },
+  "Content/Props/ApartmentR23/Fixtures/SM_A23_InsetOffice.uasset": {
+   "old": "92fe88b466dd3dc0b5d801212e4554643465c6b946fb3d46c5c09002e1cca3e0",
+   "new": "3a0ebf98bf8d45bada7653ef405092d9e93f3571ead24f9c7cecbcbc941f8325",
+   "bytes": 153218,
+   "previous": 147550
+  },
+  "Content/Props/ApartmentR23/Fixtures/SM_A23_InsetRetreat.uasset": {
+   "old": "1a31b3a57f8cb3558e6ee891eafb68bc70e7d7d9b681b41a74ac5ea5566ce70c",
+   "new": "052c8d328269d7a6c222b134f25e222c14e0e802a5a6e0ecb91d2979f82294cb",
+   "bytes": 150238,
+   "previous": 144570
+  },
+  "Content/Props/ApartmentR23/Fixtures/SM_A23_InsetSalon.uasset": {
+   "old": "76c051a83eab427534bea86fc7905645995ffcd833f49e2f62f0fbd1895ede14",
+   "new": "c01b00be2622c480dca6b50eee82e656296db2631213d436e5278a45c23735d7",
+   "bytes": 177330,
+   "previous": 171662
+  },
+  "Content/Props/ApartmentR23/Fixtures/SM_A23_InsetSecond.uasset": {
+   "old": "537a44c4dfa7515ac856a0e6dab66fac51503806d231677b53fe61c4fb03dc92",
+   "new": "7ef3eaee12f759fe6a3eadb0dc2c90453cd854bbabbefae86b0689beaf0853b5",
+   "bytes": 135606,
+   "previous": 129938
+  },
+  "Content/Props/ApartmentR23/Inlet/SM_A23_Crescent0.uasset": {
+   "old": "d3326bf4c74b1992d0dd5e8b48a3b3e6014994470a516f31cc328cf6dc4b032b",
+   "new": "0c5af4c2eb1ca26a7ef6e15591f114e9c37af27ac16405591d0f156a0e91be5c",
+   "bytes": 60785,
+   "previous": 54786
+  },
+  "Content/Props/ApartmentR23/Inlet/SM_A23_Crescent1.uasset": {
+   "old": "cc23df08f16e24334cbfbd21fb39b9c4f8be9b7f0b3a042e59cd74a13b3a9638",
+   "new": "74422f55ebfbd47001becb003a059784f06532cb68b547a1f5efd4753119b3b1",
+   "bytes": 65729,
+   "previous": 59730
+  },
+  "Content/Props/ApartmentR23/Inlet/SM_A23_QuayEdge.uasset": {
+   "old": "35cdca78016a50adc25a852f9a88a89e4832ab44ba96007bd6fef31d01a0e295",
+   "new": "0fc7415e1db27e29e1e10220a489c840f0e1416046b7715c9f85817ab1b4058f",
+   "bytes": 102100,
+   "previous": 101494
+  },
+  "Content/Props/ApartmentR23/Inlet/SM_A23_WharfEdge.uasset": {
+   "old": "dab735058c3912df2f99561d3de39247fa3e69550e65f70ca5e3474c4150c870",
+   "new": "2acd9fd874be9ec0cd3394248200e5e5e52d7bc969655b1cce8b20346eb5f9fe",
+   "bytes": 98556,
+   "previous": 97950
+  },
+  "Content/Props/ApartmentR23/Materials/M_A23_Black.uasset": {
+   "old": "753061a8849ba01857eff8977b87e3f8d143e65a990c3febf1b02605e3bad34f",
+   "new": "2df9b38e6a801f4b67d03aaa268aef061d3d374cb377038a95633e8aa2f51a73",
+   "bytes": 19819,
+   "previous": 20694
+  },
+  "Content/Props/ApartmentR23/Materials/M_A23_Bronze.uasset": {
+   "old": "09d23d09fe81d24b68edf5e718770bd67507640ff84ec5745c6b44988a7e06b2",
+   "new": "cdfe4166af4c152bb2d15b07aa236172e549c78aee168ee5f73a98085e222912",
+   "bytes": 19876,
+   "previous": 20751
+  },
+  "Content/Props/ApartmentR23/Materials/M_A23_Canvas.uasset": {
+   "old": "e1823dd703cb145fe9eb09bd95d9c5d205a19b54bc2dcccfec122ebcd5679572",
+   "new": "213fb3341e62936015e6a09ab24df736af3fc24c1fa00fb5267bcb66822bd449",
+   "bytes": 17337,
+   "previous": 18408
+  },
+  "Content/Props/ApartmentR23/Materials/M_A23_Cord.uasset": {
+   "old": "b5ff7f83c8809f33ce3e36691f76a6c060366499f8c02b95ec9a3ff6bd72f612",
+   "new": "6ae51657778c2eadfa78bfb08614c92ab0e61fed2c07dcde7dbd33d2c3ff959a",
+   "bytes": 16979,
+   "previous": 18050
+  },
+  "Content/Props/ApartmentR23/Materials/M_A23_Heather.uasset": {
+   "old": "8d9205d872fd3d0c6a43412fdc66cab722288d0bf9b1b4d68a6e21bd7a663e9a",
+   "new": "993ccf7ac0eb7ab30e0932ad6f2a3d113b367a175b18be5a2a15b1ebb5d2b922",
+   "bytes": 17342,
+   "previous": 18413
+  },
+  "Content/Props/ApartmentR23/Materials/M_A23_Oak.uasset": {
+   "old": "a7e8e4aa26d5878ddc0b4b163b9e6783cba2d200da99f8b2770e918d255aea8f",
+   "new": "f081cfc35ec487469a112c8ce242a33571eb96068d8eb3c35ea3a7a6def62586",
+   "bytes": 21913,
+   "previous": 22984
+  },
+  "Content/Props/ApartmentR23/Materials/M_A23_Recess.uasset": {
+   "old": "c1bbdf24a3b731be12829a169b40ff45456ca94c7203342c7573605463333caa",
+   "new": "9b00fc3b7c8b927ec49de1e86fcfb7b3178d1aa8d6252b4a201f7ec300cd2f37",
+   "bytes": 8276,
+   "previous": 8163
+  },
+  "Content/Props/ApartmentR23/Materials/M_A23_Smoked.uasset": {
+   "old": "4713421988d3c0432c2a7f85b167eb9e649f6e27d8a1eff6196f96845891e933",
+   "new": "3f8623aa45d314902f21edc2518ef5ae75d766b1c0db508e92cd8b9308368228",
+   "bytes": 17077,
+   "previous": 18148
+  },
+  "Content/Props/ApartmentR23/Materials/M_A23_SoftShell.uasset": {
+   "old": "26d1c55e07e647981f689a3d0998951994dbf9dc630c7fb991ecbbe5d06ede7e",
+   "new": "d76fd4796ecaa7b70e20e45b38aeb070f3b6d2f2f0db3466fb4d0849af518359",
+   "bytes": 17425,
+   "previous": 18496
+  },
+  "Content/Props/ApartmentR23/Materials/M_A23_Tweed.uasset": {
+   "old": "1e9c550f5663095bda99dac25d42b22e5ad78ac2756cbc92e16c3943cb1e5feb",
+   "new": "4fbbc26014c441558d6768ba3fccfb555b6fa701083d65bcfe2210ead29aa1f3",
+   "bytes": 17178,
+   "previous": 18249
+  },
+  "Content/Props/ApartmentR23/Materials/M_A23_Waterfront.uasset": {
+   "old": "89d62a763b0a1b2dd87308bc937113fb280c006d556b93a2e10afef1582881e6",
+   "new": "bbdfdc8dceccdf9e1e354e86bf0a9803743bcea4cad1b4e9192fc39f63f791d0",
+   "bytes": 12754,
+   "previous": 12690
+  },
+  "Content/Props/ApartmentR23/Midrise/SM_A23_HarborCentre.uasset": {
+   "old": "15103f2351944cd04d22ab0b539004bf47646ca84e00316a6265c9bda986426a",
+   "new": "2b49d2730f2f90da113c37024d7f8bff52568d1df500a7097c944c724b82e719",
+   "bytes": 187676,
+   "previous": 187069
+  },
+  "Content/Props/ApartmentR23/Midrise/SM_A23_HarborEast.uasset": {
+   "old": "6901319fbdbe9f33b2eb625884c6614762d80a66493f42cd9a5e698a1f2481ba",
+   "new": "8998c9700e5563a6d99a05b442f779e38928dab66c0aeaa11f170283813c778f",
+   "bytes": 136643,
+   "previous": 136036
+  },
+  "Content/Props/ApartmentR23/Midrise/SM_A23_HarborWest.uasset": {
+   "old": "c5e9fe441239dd911b43c4953b32bf7b7b3b6bd39984280118073353f90cc211",
+   "new": "8682f8a49ba5ed73ec1a43a710337901baacc2db0f7a35cc005aa849a1d6b09b",
+   "bytes": 167910,
+   "previous": 167303
+  },
+  "Content/Props/ApartmentR23/Midrise/SM_A23_Portico0.uasset": {
+   "old": "2b0ed31ea4a2355925f54137010b1e74e1062c5687e313401b3fdb046f4a06df",
+   "new": "b13fbd6cd80cd7123d5b6d280d21c6335dfbf3e52b3945b0518e2220b25b04e8",
+   "bytes": 252054,
+   "previous": 251447
+  },
+  "Content/Props/ApartmentR23/Midrise/SM_A23_Portico1.uasset": {
+   "old": "a64c92a726a8782ff7f7cfa817b376486f52f315ccf989264438ac2cff0ae60c",
+   "new": "cb50d7caab42f6e0506231048985ceeaf614df4074e841227ddaec80c4b95067",
+   "bytes": 264029,
+   "previous": 263422
+  },
+  "Content/Props/ApartmentR23/Midrise/SM_A23_Portico2.uasset": {
+   "old": "973e7f1160918fdb8696926a52d8f808f3d89dda2ea320023988e767669c9f91",
+   "new": "b8bd94fcbd0e9e7cbb4271cfbda0f697bbec6fd9fab5f5636d5a46118b76617b",
+   "bytes": 208247,
+   "previous": 207640
+  },
+  "Content/Props/ApartmentR23/ShellB/SM_A23_BedroomNorth.uasset": {
+   "old": "227ea7ab216a66aca3d914365bfd5000beca6655fe46c36f5fa676fad4b60bf1",
+   "new": "222dce0718b683a23cfe312545b20a576f4e9e86a16f31224574b5f56c8a0e5b",
+   "bytes": 70975,
+   "previous": 64646
+  },
+  "Content/Props/ApartmentR23/ShellB/SM_A23_BedroomSouth.uasset": {
+   "old": "55c335535bd93ec909e1679af648d47e6c808a4466255331c8fe61a32231ef15",
+   "new": "351852d300ee0b6f2edda58ba3b6d5c8cea7e8cc777bc8ad64a192bb29ecf707",
+   "bytes": 77192,
+   "previous": 70860
+  },
+  "Content/Props/ApartmentR23/ShellB/SM_A23_FoyerReveal.uasset": {
+   "old": "07621673d4970fd93f12f170ec7dd24c179fa2783183cae6a687ea89eb9a9df1",
+   "new": "480adc1370e7831a59170682dc53a36984e5ddd5587e64d61c979667cdbb65df",
+   "bytes": 118818,
+   "previous": 111825
+  },
+  "Content/Props/ApartmentR23/ShellB/SM_A23_GymReveal.uasset": {
+   "old": "55a17325efd2eae1be508db2133f12b2e5d8d4e01a4f6938fd4bdc388a134662",
+   "new": "3ca6cab5a37518aad9676917f11b2f278c8b31237857c18d3d73262ba6eeff8f",
+   "bytes": 53782,
+   "previous": 46787
+  },
+  "Content/Props/ApartmentR23/ShellB/SM_A23_LivingReveal.uasset": {
+   "old": "af669e1b1850b5744ecca416edbeeb97eb771962f08336070d68f02c721d810e",
+   "new": "fbaf7407362d42cb772653cc2d90652e8d2abf6e936a8336ffa4117b8e013339",
+   "bytes": 72611,
+   "previous": 65615
+  },
+  "Content/Props/ApartmentR23/ShellB/SM_A23_OfficeReveal.uasset": {
+   "old": "4aea4f96ee867ac93c90bfa6b76a10b623707b3b1c899b645899e15959aa6c21",
+   "new": "a8b234d48eb380b996db2c4d783b2839e2e621897286c31c88caefdcf3b623b7",
+   "bytes": 85908,
+   "previous": 78251
+  },
+  "Content/Props/ApartmentR23/ShellB/SM_A23_SanitaryReveal.uasset": {
+   "old": "34988ee5fa8173071adab40b34401e51ea5294678fb3834710bfd6507d351ad8",
+   "new": "cf3fbee8b8ef67ae72203864d1fdd206ceea95598fee5902864bb9b11bf1d7e5",
+   "bytes": 50362,
+   "previous": 43370
+  },
+  "Content/Props/ApartmentR23/Skyline/SM_A23_HighLink.uasset": {
+   "old": "156c681328259f2f3c769007e5aaa4649f1ccc6e9ba72d961ad5d1faab029a52",
+   "new": "dbf1d30b821193f2912028a28516d54001b0fd1f56b21fabdb8073701c9edc7e",
+   "bytes": 74016,
+   "previous": 67685
+  },
+  "Content/Props/ApartmentR23/Skyline/SM_A23_LanternBase.uasset": {
+   "old": "9d21311fe5d8da15369222a47b27ab252b77d7eebd0c62718c1cf56fd0c396fb",
+   "new": "77658a6d1d86720e9524c8dbe0dc2972090988bd8ba1245f4f80ca563b50c921",
+   "bytes": 118489,
+   "previous": 117882
+  },
+  "Content/Props/ApartmentR23/Skyline/SM_A23_LanternCrown.uasset": {
+   "old": "83fada21639d3a66b6fe5606a6bf23103e26c9835d3a3a2570bfff42e3df09a5",
+   "new": "a062bc44dec905f090c4595514d5c579fb651e91c25f4bd2283d46e2ed90bf94",
+   "bytes": 336667,
+   "previous": 336059
+  },
+  "Content/Props/ApartmentR23/Skyline/SM_A23_Promenade2.uasset": {
+   "old": "91651412999d4377278347e7c325ab9bdc1a55673068310c6eb9f54f14265e43",
+   "new": "6c01a46eebf7d27cec7e865b94e8cf4e5d6128ea83be09e07b192e2b71819d8f",
+   "bytes": 139076,
+   "previous": 138470
+  },
+  "Content/Props/ApartmentR23/Skyline/SM_A23_Promenade3.uasset": {
+   "old": "e3924e0e371448d79bad38290025fca27c8f02e1937720bdd53f41c94c5fb473",
+   "new": "fa08ad88063572d4e8bb3311d9033696539148009bfa351b4d188a9ee68b920b",
+   "bytes": 119744,
+   "previous": 119138
+  },
+  "Content/Props/ApartmentR23/Skyline/SM_A23_Promenade4.uasset": {
+   "old": "2667023c5b2ebf168863cfad44007b9f706a1ede86077aa1898a239a46906c0b",
+   "new": "3efd5983407068ef1efec3df531b228e421c2b45f64fdf78989da5c4dab0945b",
+   "bytes": 101500,
+   "previous": 100894
+  },
+  "Content/Props/ApartmentR23/Skyline/SM_A23_WestOffice.uasset": {
+   "old": "cf77694d1a40e349212537c64172e0a90e3d7792c4778b43b6d2455473b9ba65",
+   "new": "ace26ab8d6021f1e7108501d760d942f693653301959ea5169679394bf9b5c3b",
+   "bytes": 125063,
+   "previous": 124456
+  },
+  "Content/Props/ApartmentR23/Tailoring/SM_A23_BayChair.uasset": {
+   "old": "fb1781aa4da6f8bd91d49546df2f627127f93632081ab415ff63a3d27753880f",
+   "new": "ef0c0b83397364e74e9c65bb771f678c40c1fed17cd5acd7f24222d363f8b7bc",
+   "bytes": 514315,
+   "previous": 513708
+  },
+  "Content/Props/ApartmentR23/Tailoring/SM_A23_DaySofa.uasset": {
+   "old": "6580ac2e6b415bd42b2eab0fb9bd58ea667f0f489b0869b12813a5874fceb970",
+   "new": "310aa9c88c9a865895775f2dc1920cd32272ab0336f64ba25ff780bbeb2d2b80",
+   "bytes": 698007,
+   "previous": 697398
+  },
+  "Content/Props/ApartmentR23/Upholstery/SM_A23_BedRug.uasset": {
+   "old": "6027dce5f7f073643857d1981c6dfe7a04b2525fd4f3209c9b12eec3776de593",
+   "new": "6e856260206f0b13f818ec37577ef701c32f4026edd73f1a5ff459a8b5ccad28",
+   "bytes": 60252,
+   "previous": 55249
+  },
+  "Content/Props/ApartmentR24/Materials/M_A24_WeatherTrim.uasset": {
+   "old": "b9326d0b964848a5035ad8bf0e5c095f881ad6995537ebb76557035f4688f307",
+   "new": "11721cfb2edc733d55df0d1e5e8494006212c2f53daa7a1693e05cba282d0324",
+   "bytes": 9537,
+   "previous": 9424
+  },
+  "Content/Props/ApartmentR24/Unified/SM_A24_AnnexSpine.uasset": {
+   "old": "8fbafb49fbd58dc1a637d03d4fe06283762bc84833370fb54eecfa70e6fd49a8",
+   "new": "f0e1009fb0246c78adb25fec53e4c9a34bf79658ebda5c05f07f20ae7f1510a8",
+   "bytes": 69237,
+   "previous": 64846
+  },
+  "Content/Props/ApartmentR24/Unified/SM_A24_CentralArcades.uasset": {
+   "old": "a2efdc24ea51bd71188cd45edfae36a99ccd21076c41ae16290274db0a706e6b",
+   "new": "8abe74eb7a53742c9c3ba89b74cb7ec619d444f5c596dc1f4be57d4c3d34ec8e",
+   "bytes": 164203,
+   "previous": 163502
+  },
+  "Content/Props/ApartmentR24/Unified/SM_A24_CrownDeck.uasset": {
+   "old": "ce4992d8745120a06dc2b5761049a9c639c1a2f2adc8d74a7d33f540f3729c85",
+   "new": "040074db86ba3b1a8ca6d1f03919fbe6e65360013269b7c734cb7936beb4f182",
+   "bytes": 130730,
+   "previous": 126338
+  },
+  "Content/Props/ApartmentR24/Unified/SM_A24_LanternRibs.uasset": {
+   "old": "e41b19ef9af70b36422a566c19211705d8f15a3c06bb76b4787c83dad7a0acaa",
+   "new": "6843d637fea88cae854021dd67d0a84d33aa1e78ecbb29d8363aa2d9173c1623",
+   "bytes": 121902,
+   "previous": 121201
+  },
+  "Content/Props/ApartmentR24/Unified/SM_A24_LinkLanding.uasset": {
+   "old": "86106f8f261ffc72882084f358277cababcedb09f1a2ef30a8bcf312df625aea",
+   "new": "e2c0ae6db4bc5b56d5ee4099ff75eacbd653f65d517522d0947b46b0e92e207b",
+   "bytes": 51299,
+   "previous": 46244
+  },
+  "Content/Props/ApartmentR24/Unified/SM_A24_Park0.uasset": {
+   "old": "e4a7d624617546c9ce5b8e787c417f7ece1687094967c5d38f051c170195a69e",
+   "new": "1f0755197ccdd3654a76c1caef5fdff0633b9b3643112063ed113b51564381dd",
+   "bytes": 505023,
+   "previous": 504322
+  },
+  "Content/Props/ApartmentR24/Unified/SM_A24_Park1.uasset": {
+   "old": "32d9acd56560e8c3f0031a4b0d4166d0eb435f6045ed4003162856bb8aee7313",
+   "new": "1a92d73e3232b1de5ef110eef54779e7367337378003a9b9f479157b84e58cbd",
+   "bytes": 557442,
+   "previous": 556741
+  },
+  "Content/Props/ApartmentR24/Unified/SM_A24_Park2.uasset": {
+   "old": "c6ba85af1d2c5ee4b026b746146b0d1b74af1cfcde7afcd800cad3321f830581",
+   "new": "520ac3b06a0f9e2e6fce68caf9b2df524e90e4fa159ccefee29879a27fa195aa",
+   "bytes": 359251,
+   "previous": 354860
+  },
+  "Content/Props/ApartmentR24/Unified/SM_A24_QuayReturn0.uasset": {
+   "old": "ca06fda6278795e66affe5d41c66c425465982e2426817b8c5b2bc8d53ea55ce",
+   "new": "40b43ef4e0afe339486537cb717133a5fcf7e7743f6317f23d715eb2a9ea0056",
+   "bytes": 103061,
+   "previous": 97341
+  },
+  "Content/Props/ApartmentR24/Unified/SM_A24_QuayReturn1.uasset": {
+   "old": "21320a620a9356e7612f0c22184e529652b748438dfda016b78a65b7c2deb07c",
+   "new": "5f7e21a6b6507150b7fed4ba7fbb4c5a13bbc29d815c42befa77942548030d75",
+   "bytes": 102729,
+   "previous": 97009
+  },
+  "Content/Props/ApartmentR24/Unified/SM_A24_QuayReturn2.uasset": {
+   "old": "0e04c8c884286d4aeac693ad62ad956af32269711cab0b15d77bcb7f60910104",
+   "new": "7a340fb63aad50b9a637bf3c572570b4349e4cf8289a88067232669f4fb34870",
+   "bytes": 101585,
+   "previous": 95865
+  },
+  "Content/Props/ApartmentR24/Unified/SM_A24_SignalFins.uasset": {
+   "old": "281ca562077f276933c9e8c0668e26b983a7c2ba24f18d80fdaf3d55a8345c3a",
+   "new": "42afad215e32f0f22a2352440069660095648920ef91a93982a6cc69a074084d",
+   "bytes": 40205,
+   "previous": 40153
+  },
+  "Content/Props/ApartmentR24/Unified/SM_A24_StationMark.uasset": {
+   "old": "427421b6eafc5a49a4e2a8caa22cab2d98c7a74865416d416fb07e76bcb1140a",
+   "new": "c8a100c2bf805df5b0825c3f00d257eb4d27c67f326f85bfde10ff8253e57be9",
+   "bytes": 111240,
+   "previous": 106848
+  },
+  "Content/Props/ApartmentR24/Unified/SM_A24_Terminal0.uasset": {
+   "old": "8697f4b10f5bcd0d536c67bc2338312a30b53da21e9e434ba72ae66d1a72f8ab",
+   "new": "da93a64fc6cc755bd3b1f3a205d839a8e7fe687215e27c6a18be63cbe7b94486",
+   "bytes": 66824,
+   "previous": 61769
+  },
+  "Content/Props/ApartmentR24/Unified/SM_A24_Terminal1.uasset": {
+   "old": "bd95b64cd2cd9c5d1d6a01603bb3bcbba3e284ac020b6c1ebed4ae8fa9d5bedf",
+   "new": "36560083ae332351fe1ff2a0d1580f1d7e5882bcfe863d1dd4d0c75357b4dae6",
+   "bytes": 66695,
+   "previous": 61640
+  },
+  "Content/Props/ApartmentR24/Unified/SM_A24_Terminal2.uasset": {
+   "old": "1519059c3f463044136bbf996d3d6abf208e3818e58fc330e559e2b96c49a7c3",
+   "new": "778acf29d2a53c7d72a35d7abc5477ef47f3db888f710cc5aed13d1f6a966a61",
+   "bytes": 66626,
+   "previous": 61571
+  },
+  "Content/Props/ApartmentR24/Unified/SM_A24_WestSpine.uasset": {
+   "old": "9cc2282318fe702fa9034bb481f8a8ad41c998e56d117de448aabaa8d5c592f6",
+   "new": "671dbc273161c78c5c289f947bc8de2813ae72010fe7bccef78bd20e90ec7f07",
+   "bytes": 92022,
+   "previous": 87630
+  },
+  "Content/Props/ApartmentR25/Power/SM_A25_FixedTerminal.uasset": {
+   "old": "ad6aa1e5ce87f9cef25e6bdf4eadc6ab16d134417f55e983f404358c12f934bd",
+   "new": "28485e96acb2e37fcc396e88be025f6fb63d347d63cbfbaf75ebf5b62303b875",
+   "bytes": 814200,
+   "previous": 813592
+  },
+  "Content/Props/ApartmentR26/Daily/SM_A26_Bside.uasset": {
+   "old": "23ecdd8a6edeab9419a17f03b58c12ecb2f905b74247b7c212b68879ee592bc3",
+   "new": "ca4f8471bb91491d5dc85091e8bf6bcc83882e686aa99f96cd46f7cac8f10e6e",
+   "bytes": 473516,
+   "previous": 472867
+  },
+  "Content/Props/ApartmentR26/Daily/SM_A26_CoffeeService.uasset": {
+   "old": "aab1d34fdb9b091ca8cc363dfd74b7965967a2875419227f5fa953ab5b7c1d14",
+   "new": "99b36238c573f00e80e013642cd41871218c8a95362adc78d5ae6667ad942a7b",
+   "bytes": 484917,
+   "previous": 484267
+  },
+  "Content/Props/ApartmentR26/Daily/SM_A26_PlaceSettings.uasset": {
+   "old": "250337ad46f744f73d76733e517280e8fa72a8b869861976c02336ff83dad62e",
+   "new": "8138eba8c1c855a53e37bc4fc1c784fa3ea9842fb297f3e18202f4d8312c929f",
+   "bytes": 747620,
+   "previous": 746971
+  },
+  "Content/Props/ApartmentR26/Daily/SM_A26_Vanity.uasset": {
+   "old": "1369c306215710dd0f44a1a7ac89c29f1156a837bcaad3e1935658a7e7380352",
+   "new": "775b544915b7562d6481c4bdf833aa38ad8cf65bac181926533709eaa669c07b",
+   "bytes": 489265,
+   "previous": 488616
+  },
+  "Content/Props/ApartmentR26/Materials/M_A26_WashLabels.uasset": {
+   "old": "f9dde0a14f6929311c30bac55b101c36d4e059acec3a66f9ab4d05b02c910870",
+   "new": "6dd7ede923607e14086579411957407c465c492a56e535e9980294ff67d0e29b",
+   "bytes": 11128,
+   "previous": 12003
+  },
+  "Content/Props/ApartmentR26/Mounted/SM_A26_Selector.uasset": {
+   "old": "a678d108ee4b7a69fad048157ff3c6cc6b5b8c3fbc9669fa4d8456cde8a25dc4",
+   "new": "6922b04d0b8e6d69b28af0d91eec48c74c84d39f05943e73724070b515be50de",
+   "bytes": 3104678,
+   "previous": 3104025
+  },
+  "Content/Props/ApartmentR26/Mounted/SM_A26_Weights.uasset": {
+   "old": "085e09883e78addd20a744baa1965fdcf841f794e58dddad9a565c9c748c9147",
+   "new": "6747edee00137be79f0884e05b766e8c50f059fd88d7a057b3cddb2acdf77b89",
+   "bytes": 2689528,
+   "previous": 2688877
+  },
+  "Content/Props/ApartmentR26/Soft/SM_A26_SummerLinen.uasset": {
+   "old": "d547a0b5818e2ef44287e5646f5a9a63be22b35fa14513d6a960050b2c9df979",
+   "new": "c987316a5ee6b0dac95f09785dbd793c81449e9d30a90861f28de4acdc1cd152",
+   "bytes": 612786,
+   "previous": 612136
+  },
+  "Content/Props/ApartmentR26/Soft/SM_A26_Throw.uasset": {
+   "old": "249d992546542b27b2cee849bbf6c4ad5e83a9e82541207d6f7075c8d16ce86f",
+   "new": "1532b738e8d0ca8e53b59603f1116d059ede1f507cebd905a699a155033adcc6",
+   "bytes": 865906,
+   "previous": 865257
+  },
+  "Content/Props/ApartmentR26/Soft/SM_A26_WinterLinen.uasset": {
+   "old": "7bb9b72d65197a2de535bf512ee1fa3a2494f0c7acbd440d694f05c7955bc281",
+   "new": "c987c505252649789744b3e602f550e4ff037bb9d87f959c45bdb88cb5ad1ae0",
+   "bytes": 619266,
+   "previous": 618616
+  },
+  "Content/Props/ApartmentR26/Welt/SM_A26_BenchWorks.uasset": {
+   "old": "14047a28bc7bd38ee303e6d3966a43abcd8ab69de7d3896154f00b3a2515215e",
+   "new": "ccac24b9466b289047cbf1dd3d5effcf9b503b0a8f87e38bf70ff1cda3fc81f7",
+   "bytes": 1612018,
+   "previous": 1611368
+  },
+  "Content/Props/ApartmentR26/Welt/SM_A26_CaneFinish.uasset": {
+   "old": "c95c6f3794496b57a5cc5bda9b9aaafea777f6188174b4d792d21c36283aeab6",
+   "new": "20a0e077a806d0021c18aaa732cfc49f6514e31472d33f07ec14152444991161",
+   "bytes": 3851598,
+   "previous": 3850946
+  },
+  "Content/Props/ApartmentR27/Materials/M_A27_Warp_Canvas.uasset": {
+   "old": "af6446008d6fb9ca6fe781745e1c549fed75201a42d01acec4e8db8edf47d6f2",
+   "new": "4c158343bd954251fb12352a993ac6cafb44e701ac7fd3a5989cb02f3c5d871f",
+   "bytes": 27660,
+   "previous": 28927
+  },
+  "Content/Props/ApartmentR27/Materials/M_A27_Warp_Heather.uasset": {
+   "old": "5fadea475c489c3a1f31a293495ebb8dd3960d0ad2a3ce222a70bdd0ed0a7539",
+   "new": "9e0c908acd4b7151429ecba13add3aead7223199a7bbf25515e0f615b40330df",
+   "bytes": 27665,
+   "previous": 28932
+  },
+  "Content/Props/ApartmentR27/Materials/M_A27_Warp_Sateen.uasset": {
+   "old": "42afbf5f8c3d201da6583b57ebbe44b308ed3b4029b0646f2249e049102c158f",
+   "new": "3b152608e8dfb8ed9c8f4f96587e215690d0d05af42df2fd10217983c2b61e59",
+   "bytes": 27308,
+   "previous": 28575
+  },
+  "Content/Props/ApartmentR27/Materials/M_A27_Warp_Tweed.uasset": {
+   "old": "9c81995a726578d82e8d9548234da1aff5f5159d2766c318d7a752c6ee33b584",
+   "new": "0cdb52af1f772a51a5ff1c7533049856f60bfab3293345fca83e1f71389cb0b6",
+   "bytes": 27497,
+   "previous": 28764
+  },
+  "Content/Props/ApartmentR28/Join/SM_A28_EastMerge.uasset": {
+   "old": "c8e01bfbae4840c063d75f55bff156c0a0e7fc2b4b584f7f9c951b360b58250f",
+   "new": "eafbc8fdc3d935e36be1dfd71314553e97a041701b109a608e99453a55615312",
+   "bytes": 47805,
+   "previous": 47753
+  },
+  "Content/Props/ApartmentR28/Join/SM_A28_WestMerge.uasset": {
+   "old": "86b1acda3dc31c1ed248140ddfbacbe876beadad7ed4fcf8777f7761659d5d48",
+   "new": "eddb2ad2428b4fa5ce4644f02b97957294bdda952bd11e62d56b57648a5d5007",
+   "bytes": 51421,
+   "previous": 51369
+  },
+  "Content/Props/ApartmentR28/Life/SM_A28_Walkers.uasset": {
+   "old": "6a2c93062410be1674398ac57f1ffed59fdf0c71240d556073951c30a9123cc8",
+   "new": "c1ae3a3c0b48c00cfb33a07563d8d67aefad64d8652b61fa9ef7afefda48a768",
+   "bytes": 411600,
+   "previous": 411548
+  },
+  "Content/Props/ApartmentR28/Materials/M_A28_District.uasset": {
+   "old": "1a41730648eaf21ef0629199b4b2e0f9fa1e070e63ca8ba93bbb45f8e83836b3",
+   "new": "173bab2918d24ac8c90f51f4a5a4b8b7613315e87d88efe6d7c463a2682fe825",
+   "bytes": 26671,
+   "previous": 27558
+  },
+  "Content/Props/ApartmentR28/Materials/M_A28_Drive.uasset": {
+   "old": "662daafcfc2981407bd9f11d561626f55420526c932e724266ac55ae0520414d",
+   "new": "fedfa51a321157c0d2d5d4ec9c3c733b83e493aed4f4a990e7208cdb0bc6f51f",
+   "bytes": 18134,
+   "previous": 16947
+  },
+  "Content/Props/ApartmentR28/Materials/M_A28_Street.uasset": {
+   "old": "b7fa666938fc66d9d6a0ecb7cd34856471cb5a3f35e796d0cba983b70db3437f",
+   "new": "dac208a209fc3dbae5a6d97940bf09ddf9a25107a20b69b22e8273b3a1c60fd9",
+   "bytes": 18079,
+   "previous": 18966
+  },
+  "Content/Props/ApartmentR28/Materials/M_A28_Walk.uasset": {
+   "old": "7e8b561962e14c9b255d4e73a8126a4e857543f8626635b7138f127b1154ad35",
+   "new": "66ae5416ec95bd657e4fb2767f6af5e3dcf821b109681647ba60586f4f682c12",
+   "bytes": 16883,
+   "previous": 15696
+  },
+  "Content/Props/ApartmentR28/Porch/SM_A28_BayWindow.uasset": {
+   "old": "4a5cec323a9f590bcf91ead33233dcc0b4f309e6e235248554b49e7958dcb7ab",
+   "new": "8953278e9f0b296e8bc4da1173abc3d58ff94381d253945d859cf5d85ae51675",
+   "bytes": 102504,
+   "previous": 98113
+  },
+  "Content/Props/ApartmentR28/Precinct/SM_A28_Corner.uasset": {
+   "old": "e4616b58cd73b05a0b1677d5e2c567fe0f695924ae44df291a20ba5408a434ab",
+   "new": "72140dce63d6eb72f422d2071ed448a000bdb645bd8af6d544a472d4fbe3348b",
+   "bytes": 156672,
+   "previous": 155971
+  },
+  "Content/Props/ApartmentR28/Routes/SM_A28_EastArc.uasset": {
+   "old": "c5d05069015b7e1b104df06a3a300c68d726cfe0169785bb032166c01f07b4b6",
+   "new": "53852a704537296c6191ca2251d49daf41c755937269f121536e998e7de5e9fa",
+   "bytes": 23862,
+   "previous": 23810
+  },
+  "Content/Props/ApartmentR28/Routes/SM_A28_EastLoop.uasset": {
+   "old": "def4fd88c49d4dba3139dcdf3434030f4203075aff149bc98fa228f9a2717c6c",
+   "new": "420b7116556402b4d9ece74800ca5f661606b3884e8b23752a2b81a5970dac0e",
+   "bytes": 111817,
+   "previous": 111765
+  },
+  "Content/Props/ApartmentR28/Routes/SM_A28_WestArc.uasset": {
+   "old": "37a9403953a43a2526b67567413e7038e481ca6c0356846d6a191219146cd61c",
+   "new": "3addc488450e8c02229f90702682295a8fac4fa1c73bd5c7833dbfac340d8fa2",
+   "bytes": 23768,
+   "previous": 23716
+  },
+  "Content/Props/ApartmentR28/Routes/SM_A28_WestLoop.uasset": {
+   "old": "f944a7e9b7ad6bffce54c1efc0f4c11dc7a07041bfc5f672cea16e54fc0d0a3d",
+   "new": "6077c5dc42801fa170ec09bc5673207bad18c1850abfc1b7781e5a70ab9ba28c",
+   "bytes": 112110,
+   "previous": 112058
+  },
+  "Content/Props/ApartmentR28/Skyline/SM_A28_EastPoint.uasset": {
+   "old": "66d2abe4ae5da9d20ed91555ec0a590143a43c8082afd804173cfe0e6b1b1ed0",
+   "new": "a6602493eb2e6f3198509c6527e4026930502c4e3c2546a120bd53ea12bd0e65",
+   "bytes": 128007,
+   "previous": 127307
+  },
+  "Content/Props/ApartmentR28/Skyline/SM_A28_EastReach.uasset": {
+   "old": "554f3dd9cbaf1d19fd6e8c144fd3d57db6a6295a5e812c7e23de3788685f47d7",
+   "new": "89c38184ffd37a6312b747aa6338e4f2419cd0361eea5aef671431a053530aeb",
+   "bytes": 106810,
+   "previous": 106110
+  },
+  "Content/Props/ApartmentR28/Skyline/SM_A28_WestPoint.uasset": {
+   "old": "1757ae9bb630acbbee7f394b1bcaabda3e298a205a9dc40b370203278206787c",
+   "new": "ddd698bc8f0253e543455001c61e159ed24f1be3fefc526b09e827b784df8d3d",
+   "bytes": 134888,
+   "previous": 134188
+  },
+  "Content/Props/ApartmentR28/Skyline/SM_A28_WestReach.uasset": {
+   "old": "216766cfe84599cb90adb1565aaceb40b64e3b274467faa9f957097f91e277bf",
+   "new": "991c11f399449af1f97a7fcfb25b17ef360175d5abfeab33e7c07b29f0c0a861",
+   "bytes": 104178,
+   "previous": 103478
+  },
+  "Content/Props/ApartmentR28/Traffic/SM_A28_Coupe.uasset": {
+   "old": "7d1985386bbaadee4a9335c9c76004a796a2670f4bb98fbeaecd82ed81ce35f0",
+   "new": "a43248bf9b73620d4f378eb60bfdda7201dd78ccdd96c7898a4c88dbfbbd118b",
+   "bytes": 221964,
+   "previous": 221912
+  },
+  "Content/Props/ApartmentR28/Traffic/SM_A28_Freight.uasset": {
+   "old": "4a21869a47192a1fc4c36e2dd589dbf5928aa580cb9c06360943cc5fb27470a1",
+   "new": "af1be1ada3110b3b772b7dd864198308460e5fe0b62a14b57fb15f4944aa73d1",
+   "bytes": 249089,
+   "previous": 249037
+  },
+  "Content/Props/ApartmentR28/Traffic/SM_A28_Shuttle.uasset": {
+   "old": "97ec7eed1d7c2cf5c6b6092fab65a82d404189ccc37cdb564ce2a8c5236b3009",
+   "new": "802031e612d8694a117b45c416ee50077667802ba9b2333dde03bf79f99cf36e",
+   "bytes": 240134,
+   "previous": 240082
+  },
+  "Content/Props/ApartmentR28/Verge/SM_A28_LanewaysEast.uasset": {
+   "old": "32010bf99c7466448afa9e8258182bccd9acd259056026e90fa437e7acaced19",
+   "new": "ffc29b62ef8d78b0740e465aff87d05b508013fdd6cdde41a7eee5285be2ce27",
+   "bytes": 94589,
+   "previous": 93889
+  },
+  "Content/Props/ApartmentR28/Verge/SM_A28_LanewaysWest.uasset": {
+   "old": "2849b13e25f6d7de6ae010f7e10e12208d005c028976a7d541d0e97ef4248132",
+   "new": "b35e2822cb422edfc6dcbfe5c8d652060ba5bf6d0ac6fb5a5b5bbefaad0a50cf",
+   "bytes": 96235,
+   "previous": 95535
+  },
+  "Content/Props/ApartmentR29/Access/SM_A29_EastWalk.uasset": {
+   "old": "16355755846b59aafa7e51b8c7e3d38524520f5db9f6e17b36d8566b3da4c991",
+   "new": "cf698fc05a4114185f89425db12af737722262068211609fd4df87da7ee47c35",
+   "bytes": 110443,
+   "previous": 110391
+  },
+  "Content/Props/ApartmentR29/Access/SM_A29_PocketWalk.uasset": {
+   "old": "0d7a6236fbe32c10ff7e5babe9ee8592dc0ba79a22c6471cad142dd5edca083b",
+   "new": "a3392c44b520826eff2653b3d1b92b0792167b5f470a33a4774b2e8008a320d3",
+   "bytes": 53310,
+   "previous": 48919
+  },
+  "Content/Props/ApartmentR29/Arrival/SM_A29_ArcadeEast.uasset": {
+   "old": "7c9d37ce9f8ef0dcf0b1f24e4c721a3d0a95ed0c3582af7ba52adc3a69a7615d",
+   "new": "94b40718c94593fc75a5b0f45cce77718fe1569aad8625f986c4ec4cf04b8d0d",
+   "bytes": 152330,
+   "previous": 152278
+  },
+  "Content/Props/ApartmentR29/Arrival/SM_A29_ArcadeWest.uasset": {
+   "old": "c4749884ba8b8d14ba7d1cc9b0cfd6bc07dfef505e9b77f2b8b2ed26f855dd7d",
+   "new": "5387002a628f063d53aec2efd76728e43f9b91719cd91628f5863d9f83e32155",
+   "bytes": 154442,
+   "previous": 154390
+  },
+  "Content/Props/ApartmentR29/Arrival/SM_A29_WestArcade.uasset": {
+   "old": "f821750f9e925fc1e81a9fe3cfe79fcfed947cdb36b62d7c445dbb6456dc4c70",
+   "new": "3cdd7d44b32f72d1bea4cbf3af72251bd29ee7981d656ca188fbbdad583542c3",
+   "bytes": 92241,
+   "previous": 92189
+  },
+  "Content/Props/ApartmentR29/Crown/SM_A29_RailYard.uasset": {
+   "old": "cec3e7029065324e1e2d6281dbe9a430279b43f0fb929191b0e2c957479b515c",
+   "new": "9cbe21db833b1f74436612fe7f2c679831963b17b33f03cb611465f9b2f0753c",
+   "bytes": 129848,
+   "previous": 129147
+  },
+  "Content/Props/ApartmentR29/Entrance/SM_A29_Landing.uasset": {
+   "old": "cf840048799515deb8a50aee9242e45228ffe1e41d414bd4ce68dddef872579a",
+   "new": "64cdedffed1d7735e64063e98ecd4eb4085427c9abe4393a7cdc4f93f1a16426",
+   "bytes": 137236,
+   "previous": 137184
+  },
+  "Content/Props/ApartmentR29/Kiosks/SM_A29_EastPier.uasset": {
+   "old": "e5eb3761764d175441f8143f3580d53ca8b5b2ad572075a8876d3500710725f2",
+   "new": "3690fac6d3c71f016cf531a4daa7113e9aaac9dd71f667a16ec4bfa8300342eb",
+   "bytes": 173237,
+   "previous": 173185
+  },
+  "Content/Props/ApartmentR29/Kiosks/SM_A29_Market.uasset": {
+   "old": "36c27c3ad483a5788cb802dfbe10b2b224e37034db99271d082549bd4192693b",
+   "new": "70e3cf540c4d57b61145825b9926ed165f6e1c148e2cfb9cbf18f21984473907",
+   "bytes": 190925,
+   "previous": 190873
+  },
+  "Content/Props/ApartmentR29/Kiosks/SM_A29_Steps.uasset": {
+   "old": "0f252e56116a6eeef4cbd388bc531f93720469a6b2309e5dcb8010dac5ba5dde",
+   "new": "7ca6fc92332c1fdce63bbe9698155ee481e26d0550bbc45d8787d4be6791c513",
+   "bytes": 130181,
+   "previous": 130129
+  },
+  "Content/Props/ApartmentR29/Kiosks/SM_A29_Transit.uasset": {
+   "old": "1f7f3490f07cfe7ba57409b994ac99a602dfe9e6ec7a5c2fcb07bb77cf2b5204",
+   "new": "1940d8a8ad0b3e0d3380c13d16d477b3b891ef9dbc4fb4fcd3e80d4ee6ca8746",
+   "bytes": 150820,
+   "previous": 150768
+  },
+  "Content/Props/ApartmentR29/Kiosks/SM_A29_WestPier.uasset": {
+   "old": "be00c57f622d73788bbf0942835d1057ac8a87ee081ffa5b04a11fba700a5804",
+   "new": "084db38bda49b61c7563d01b7124b57f34d762abd1a0b2dfce3067d59e742cad",
+   "bytes": 137655,
+   "previous": 137603
+  },
+  "Content/Props/ApartmentR29/Materials/M_A29_Frontage.uasset": {
+   "old": "f03cc80a44389a71df054a4536a2fa2f54ba405f499fe70134b4f5c1d1e85e82",
+   "new": "2afe32aaad040d3650cd6ab7d0a2efa4ef15607aef3c245232b8e526172af770",
+   "bytes": 27941,
+   "previous": 28828
+  },
+  "Content/Props/ApartmentR29/Terraces/SM_A29_EastBlocks.uasset": {
+   "old": "ff1eea09ca12ffdd10a2267d230ab6fe0cfce30d5ceafe5712e506a2fa367ae4",
+   "new": "a1272f0bba288a95c9772f8537bcb75aade55ecc88471b03d5fc0f4c21a48bd8",
+   "bytes": 327081,
+   "previous": 326380
+  },
+  "Content/Props/ApartmentR29/Terraces/SM_A29_WestBlocks.uasset": {
+   "old": "3f8bcebef2d2d8e04fbbf0fbad243258d1063c9f2245f23d471af0557ce350d9",
+   "new": "0b619934956f3714abd0e182f5a6b4f93033557d3c7cc0b70f82248720536fe7",
+   "bytes": 343456,
+   "previous": 342755
+  }
+ },
+ "checked": 1187
+}

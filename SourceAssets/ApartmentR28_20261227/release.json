@@ -1,0 +1,346 @@
+{
+ "phase": "pass05",
+ "map": "/Game/GameMaps/L_CyberpunkApartment",
+ "original": "59bb19c44ac389cb5ab24d099d3189da63aa3d7ea28fc6595162e41429be28b3",
+ "final": "0754fa8d0bf456539fca177256ea87a5c3a6c57823a2f90f9dd186bce7b460ae",
+ "seat_data": "0cb12e44bf45ef1581d22cc17b3f39c2709b2ddaed3af6d32aef2055af034aa4",
+ "packaged_files": 48,
+ "packages_by_group": {
+  "Foliage": 1,
+  "Traffic": 3,
+  "Quay": 5,
+  "Precinct": 1,
+  "Life": 1,
+  "Porch": 2,
+  "Skyline": 6,
+  "Routes": 4,
+  "Materials": 14,
+  "Verge": 6,
+  "Join": 3,
+  "Textures": 2
+ },
+ "bytes": 5250079,
+ "saved_world": {
+  "sha": "0754fa8d0bf456539fca177256ea87a5c3a6c57823a2f90f9dd186bce7b460ae",
+  "dependencies": 6920,
+  "missing": [],
+  "issues": [],
+  "seat_table": "0cb12e44bf45ef1581d22cc17b3f39c2709b2ddaed3af6d32aef2055af034aa4",
+  "water": "/Game/Props/ApartmentR23/Materials/MI_A23_Sea_F",
+  "cube": "/Game/Props/ApartmentR23/Textures/T_A23_Bay_F",
+  "traffic": [
+   {
+    "label": "AP16_Traffic_Coupe",
+    "before": 271405,
+    "after": 4752,
+    "slots": [
+     9,
+     5
+    ]
+   },
+   {
+    "label": "AP16_Traffic_Shuttle",
+    "before": 270828,
+    "after": 5184,
+    "slots": [
+     9,
+     7
+    ]
+   },
+   {
+    "label": "AP16_Traffic_Freight",
+    "before": 271549,
+    "after": 5520,
+    "slots": [
+     9,
+     6
+    ]
+   }
+  ],
+  "additional_trees": 31,
+  "aspen": [
+   [
+    4392,
+    1318,
+    4392
+   ],
+   [
+    4392,
+    2372,
+    1318,
+    743
+   ]
+  ],
+  "distance_managed": {
+   "roof_fitting": 100,
+   "furniture": 64,
+   "tree": 222,
+   "aspen": 442,
+   "shrub": 381,
+   "groundcover": 385
+  },
+  "created": {
+   "A28_WestPier": {
+    "path": "/Game/Props/ApartmentR28/Quay/SM_A28_WestPier",
+    "triangles": [
+     2301
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 57000.0
+   },
+   "A28_Steps": {
+    "path": "/Game/Props/ApartmentR28/Quay/SM_A28_Steps",
+    "triangles": [
+     1798
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 57000.0
+   },
+   "A28_Market": {
+    "path": "/Game/Props/ApartmentR28/Quay/SM_A28_Market",
+    "triangles": [
+     2801
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 57000.0
+   },
+   "A28_Transit": {
+    "path": "/Game/Props/ApartmentR28/Quay/SM_A28_Transit",
+    "triangles": [
+     2262
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 57000.0
+   },
+   "A28_EastPier": {
+    "path": "/Game/Props/ApartmentR28/Quay/SM_A28_EastPier",
+    "triangles": [
+     3233
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 57000.0
+   },
+   "A28_Corner": {
+    "path": "/Game/Props/ApartmentR28/Precinct/SM_A28_Corner",
+    "triangles": [
+     3160
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 56700.0
+   },
+   "A28_WestArcade": {
+    "path": "/Game/Props/ApartmentR28/Verge/SM_A28_WestArcade",
+    "triangles": [
+     3146
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 49700.0
+   },
+   "A28_EastWalk": {
+    "path": "/Game/Props/ApartmentR28/Verge/SM_A28_EastWalk",
+    "triangles": [
+     5602
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 52000.0
+   },
+   "A28_Walkers": {
+    "path": "/Game/Props/ApartmentR28/Life/SM_A28_Walkers",
+    "triangles": [
+     6089
+    ],
+    "uv": 4,
+    "slots": 1,
+    "limit": 43200.0
+   },
+   "A28_BayWindow": {
+    "path": "/Game/Props/ApartmentR28/Porch/SM_A28_BayWindow",
+    "triangles": [
+     2180
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 34500.0
+   },
+   "A28_Landing": {
+    "path": "/Game/Props/ApartmentR28/Porch/SM_A28_Landing",
+    "triangles": [
+     1322
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 40800.0
+   },
+   "A28_WestBlocks": {
+    "path": "/Game/Props/ApartmentR28/Skyline/SM_A28_WestBlocks",
+    "triangles": [
+     5688
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 143000.0
+   },
+   "A28_EastBlocks": {
+    "path": "/Game/Props/ApartmentR28/Skyline/SM_A28_EastBlocks",
+    "triangles": [
+     5534
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 143000.0
+   },
+   "A28_WestReach": {
+    "path": "/Game/Props/ApartmentR28/Skyline/SM_A28_WestReach",
+    "triangles": [
+     2182
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 216000.0
+   },
+   "A28_EastReach": {
+    "path": "/Game/Props/ApartmentR28/Skyline/SM_A28_EastReach",
+    "triangles": [
+     2216
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 216000.0
+   },
+   "A28_WestPoint": {
+    "path": "/Game/Props/ApartmentR28/Skyline/SM_A28_WestPoint",
+    "triangles": [
+     2834
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 322000.0
+   },
+   "A28_EastPoint": {
+    "path": "/Game/Props/ApartmentR28/Skyline/SM_A28_EastPoint",
+    "triangles": [
+     2714
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 322000.0
+   },
+   "A28_WestLoop": {
+    "path": "/Game/Props/ApartmentR28/Routes/SM_A28_WestLoop",
+    "triangles": [
+     1320
+    ],
+    "uv": 4,
+    "slots": 1,
+    "limit": 93600.0
+   },
+   "A28_WestArc": {
+    "path": "/Game/Props/ApartmentR28/Routes/SM_A28_WestArc",
+    "triangles": [
+     300
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 141000.0
+   },
+   "A28_EastLoop": {
+    "path": "/Game/Props/ApartmentR28/Routes/SM_A28_EastLoop",
+    "triangles": [
+     1320
+    ],
+    "uv": 4,
+    "slots": 1,
+    "limit": 93600.0
+   },
+   "A28_EastArc": {
+    "path": "/Game/Props/ApartmentR28/Routes/SM_A28_EastArc",
+    "triangles": [
+     300
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 141000.0
+   },
+   "A28_ArcadeWest": {
+    "path": "/Game/Props/ApartmentR28/Verge/SM_A28_ArcadeWest",
+    "triangles": [
+     3160
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 92000.0
+   },
+   "A28_ArcadeEast": {
+    "path": "/Game/Props/ApartmentR28/Verge/SM_A28_ArcadeEast",
+    "triangles": [
+     2944
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 92000.0
+   },
+   "A28_LanewaysWest": {
+    "path": "/Game/Props/ApartmentR28/Verge/SM_A28_LanewaysWest",
+    "triangles": [
+     2152
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 132000.0
+   },
+   "A28_LanewaysEast": {
+    "path": "/Game/Props/ApartmentR28/Verge/SM_A28_LanewaysEast",
+    "triangles": [
+     2152
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 132000.0
+   },
+   "A28_WestMerge": {
+    "path": "/Game/Props/ApartmentR28/Join/SM_A28_WestMerge",
+    "triangles": [
+     920
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 86500.0
+   },
+   "A28_EastMerge": {
+    "path": "/Game/Props/ApartmentR28/Join/SM_A28_EastMerge",
+    "triangles": [
+     876
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 86500.0
+   },
+   "A28_PocketWalk": {
+    "path": "/Game/Props/ApartmentR28/Join/SM_A28_PocketWalk",
+    "triangles": [
+     980
+    ],
+    "uv": 2,
+    "slots": 1,
+    "limit": 39200.0
+   }
+  },
+  "sections": 28,
+  "street_tris": 71486,
+  "game_run": false
+ },
+ "camera_positions": 46,
+ "final_exposures": 46,
+ "rounds": 5,
+ "baseline_refresh": 46,
+ "photos": 184,
+ "album": "F:\\FPSGAMEData\\ArtReviews\\Apartment\\ApartmentR28_20261227\\index.html"
+}

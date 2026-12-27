@@ -117,6 +117,21 @@ void AFPSGAMEGameMode::RestartPlayer(AController* NewPlayer)
             if(Room->FindSpawn(true,nullptr,Spawn))RestartPlayerAtTransform(NewPlayer,Spawn);
             return;
         }
+    if (Map == TEXT("L_CyberpunkApartment") && GetNetMode() != NM_Standalone && IsValid(NewPlayer) && !NewPlayer->GetPawn())
+    {
+        // A single authored start serves up to four players. Re-evaluate live
+        // occupancy on every join and respawn, including the listen host.
+        for (TActorIterator<APlayerStart> It(GetWorld()); It; ++It)
+        {
+            FVector Safe;
+            if (USceneSpawnValidation::FindSafeSpawn(this, It->GetActorLocation(), Safe))
+            {
+                RestartPlayerAtTransform(NewPlayer, FTransform(It->GetActorRotation(), Safe));
+                return;
+            }
+        }
+        // Keep the engine's normal failure and retry handling if the foyer is blocked.
+    }
     if (Map == TEXT("L_QuarryCavern_Subject") && IsValid(NewPlayer) && !NewPlayer->GetPawn())
     {
         for (TActorIterator<AMineCavernDungeonGenerator> It(GetWorld()); It; ++It)

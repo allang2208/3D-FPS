@@ -1,0 +1,10 @@
+{
+ "/Game/CitySampleBuildings/Building/Material/M_Bldg_Prop": {
+  "donor": "/Game/CitySampleBuildings/Material/M_Bldg_Prop",
+  "sha256": "b7fe1cb209266f32b723d943ea04a09edc9f79512f1a8381fe755738ab461dc0"
+ },
+ "/Game/Environment/Meshes/Foliage/SM_Aspen_Tree_01": {
+  "donor": "/Game/SoulCity/Environment/Meshes/Foliage/SM_Aspen_Tree_01",
+  "sha256": "0252ce6bab032a35140a05dcac04b8f4a8946ae70a5dca4b6ad5dd40bfbc0bcc"
+ }
+}

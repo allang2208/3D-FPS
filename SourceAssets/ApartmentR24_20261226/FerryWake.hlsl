@@ -1,0 +1,43 @@
+// Coordinates in metres, matching the 2048 px harbour cube capture.
+// Three samples of filtered city radiance replace a single, unstable, mirror-like lobe.
+float3 pos=P*.01;
+float3 toEye=normalize(Cam-P);
+float2 axis=normalize(-toEye.xy+float2(0.000001,0.));
+float2 perp=float2(-axis.y,axis.x);
+float2 dc=pos.xy-float2(12.5,250.);
+float2 range=pos.xy-Cam.xy*.01;
+float dist=length(range);
+float3 nn=normalize(N);
+float2 wind=nn.xy;
+float pitch=saturate(toEye.z);
+float slope=dot(wind,axis);
+float side=dot(wind,perp);
+float projected=max(0., (842.-pos.x*.207-pos.y)/max(.24,axis.y+.207*axis.x));
+float2 shore=dc+projected*axis;
+float back=clamp(160.+.23*projected,185.,360.);
+float y=max(1.,length(shore));
+float2 dH=normalize(shore);
+float2 dT=normalize(shore+axis*back);
+// Horizontal ripples use world space frequencies. Dampen sub-pixel crests.
+float w=dot(pos.xy,float2(.32,1.32));
+float ph=dot(pos.xy,float2(.51,-.136));
+float a=1.-smoothstep(.65,2.1,fwidth(w));
+float ripple=sin(w+T*.88+.8*sin(ph+.31*T))*a+.61*sin(w*.42-.65*T+sin(ph*.52));
+float offset=clamp(.67*side+.0026*ripple,-.07,.07);
+float v=abs(slope+.01*ripple);
+float spread=saturate(.29+v*12.);
+float lod=clamp(2.65+.38*spread+.4*smoothstep(335.,784.,dist),2.,4.);
+float down=clamp(pitch*.66+slope*.82+.013*ripple,.028,.61);
+float3 raysA=TextureCubeSampleLevel(Bay,BaySampler,float3(dH+offset*perp,clamp(.035+.34*slope+.004*ripple,.011,.097)),lod+.38).rgb;
+float3 raysB=TextureCubeSampleLevel(Bay,BaySampler,float3(dT+offset*perp,down),lod).rgb;
+float3 raysC=TextureCubeSampleLevel(Bay,BaySampler,float3(dT+(offset+.007*side)*perp,clamp(.126+1.21*slope+.028*ripple,.014,.4)),lod+.63).rgb;
+float3 band=max(0.,raysA*.52+raysB*.29+raysC*.19);
+float energy=dot(band,float3(.27,.64,.09));
+float3 hue=lerp(float3(1.,.805,.584),band/(energy+.00024),.72);
+float intensity=saturate((energy-.0016)/(.052+energy));
+float glint=clamp(.54+11.*slope+.29*ripple+.18*sin(w*.41+ph*.4+.48*T),.07,2.4);
+float extinction=smoothstep(.1,.45,axis.y)*(1.-smoothstep(.52,.91,pitch));
+float fresnel=.02037+.97963*pow(1.-saturate(dot(nn,toEye)),5.);
+float3 highlight=hue*intensity*glint*(.34+fresnel)*extinction;
+float3 scattering=float3(.43,.686,1.)*clamp(.73+.54*fresnel+.18*ripple+3.7*slope,.24,1.68);
+return scattering*SkyEnergy+highlight*QuayEnergy;

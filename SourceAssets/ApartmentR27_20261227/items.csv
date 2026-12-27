@@ -1,0 +1,97 @@
+﻿物件,关卡对象,处理,原 UV 数,现 UV 数,各级三角面,R27 材质槽 / 总槽,碰撞,网格,组件
+客厅 · 沙发搭毯,A23_Throw,原网格换材质,3,3,9900 / 5444 / 2228 / 910,1 / 1,NoCollision,/Game/Props/ApartmentR26/Soft/SM_A26_Throw,StaticMeshActor_609.StaticMeshComponent0
+卧室 A · 床尾织物,BP_FootThrow,原网格换材质,3,3,7272 / 4000 / 1636 / 669,1 / 1,NoCollision,/Game/Props/ApartmentR26/Soft/SM_A26_WinterLinen,StaticMeshActor_266.StaticMeshComponent0
+卧室 B · 床尾织物,AP_Bed3_FootThrow,原网格换材质,3,3,7272 / 4000 / 1637 / 669,1 / 1,NoCollision,/Game/Props/ApartmentR26/Soft/SM_A26_SummerLinen,StaticMeshActor_319.StaticMeshComponent0
+海面 · 沿用 R23 原材质及立方体反射,BAY_Water,保留原件,1,1,12480,0 / 1,NoCollision,/Game/Props/CyberpunkBayLayered20261022/Meshes/SM_Bay_Water,StaticMeshActor_310.StaticMeshComponent0
+洗手盆 · 内胆、去水器和溢水口,A25_VanityInsert,保留原件,3,3,2014 / 1108 / 453 / 185,0 / 1,NoCollision,/Game/Props/ApartmentR26/Daily/SM_A26_VanityInsert,StaticMeshActor_675.StaticMeshComponent0
+玄关柜上物件 · 钥匙、皮托、卡包、陶罐、香薰、花盆与叶片,A24_EntryTray,原网格换材质,3,3,17998 / 9898 / 4049 / 1656,1 / 3,NoCollision,/Game/Props/ApartmentR26/Mounted/SM_A26_HallTable,StaticMeshActor_657.StaticMeshComponent0
+两把伞、伞桶、腕带、弯柄、按扣、内桶与外笼,A25_Umbrellas,原网格换材质,3,3,40492 / 22271 / 9110 / 3725,1 / 1,NoCollision,/Game/Props/ApartmentR26/Welt/SM_A26_CaneFinish,StaticMeshActor_670.StaticMeshComponent0
+训练垫、泡沫轴、摇摇杯与毛巾,A24_Exercise,网格更新,3,3,16312 / 7504 / 3066 / 1224,1 / 1,NoCollision,/Game/Props/ApartmentR27/Piled/SM_A27_Exercise,StaticMeshActor_663.StaticMeshComponent0
+双层哑铃架、6 只哑铃、握把与端标,AP_Gym_Weights,原网格换材质,3,3,36138 / 19876 / 8132 / 3324,1 / 1,BlockAll,/Game/Props/ApartmentR26/Mounted/SM_A26_Weights,StaticMeshActor_149.StaticMeshComponent0
+训练凳 · 原底座和坐卧定位,AP_Gym_Bench,原网格换材质,1,1,10326 / 6402 / 3408 / 1756,3 / 7,BlockAll,/Game/Props/ApartmentR22/Rooms/SM_R22_AP_TrainingBench_004e10,StaticMeshActor_148.StaticMeshComponent0
+训练凳 · 皮面包边、锁止机构与铭牌托,A25_BenchWorks,原网格换材质,3,3,20280 / 11154 / 4562 / 1865,1 / 1,NoCollision,/Game/Props/ApartmentR26/Welt/SM_A26_BenchWorks,StaticMeshActor_672.StaticMeshComponent0
+拉力器 · 主体、导轨和配重组,AP_Gym_CableTrainer,原网格换材质,1,1,15872 / 9840 / 5238 / 2698,3 / 6,BlockAll,/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_CableTrainer_2a91ef,StaticMeshActor_150.StaticMeshComponent0
+拉力器 · 滑轮、导向筒、插销和标识,A25_Selector,原网格换材质,3,3,41700 / 22934 / 9382 / 3836,1 / 1,NoCollision,/Game/Props/ApartmentR26/Mounted/SM_A26_Selector,StaticMeshActor_671.StaticMeshComponent0
+跑步机 · 原控制台、握把和机身,AP_Gym_Treadmill,原网格换材质,1,1,15582 / 9660 / 5142 / 2648,2 / 10,BlockAll,/Game/Props/ApartmentR22/Rooms/SM_R22_AC_Treadmill_9f431a,StaticMeshActor_147.StaticMeshComponent0
+跑带 · 相位与启停,AP7_TrainingBelt,保留原件,1,1,58,0 / 1,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_AP7_TreadmillBelt_dca324,StaticMeshActor_37.StaticMeshComponent0
+跑步机 · 步道、驱动盖、传感条和紧固件,A25_Stride,原网格换材质,3,3,19252 / 10588 / 4332 / 1772,1 / 1,NoCollision,/Game/Props/ApartmentR26/Welt/SM_A26_Stride,StaticMeshActor_673.StaticMeshComponent0
+划船机 · 原踏板、轨道和控制台,AP_Gym_Rower,原网格换材质,1,1,6202 / 3846 / 2046 / 1054,3 / 6,BlockAll,/Game/Props/ApartmentR22/Rooms/SM_R22_AP_RowingMachine_7a1ef0,StaticMeshActor_151.StaticMeshComponent0
+划船机 · 护网、轮毂、束带和滑块,A25_Flywheel,原网格换材质,3,3,22886 / 12588 / 5149 / 2105,1 / 1,NoCollision,/Game/Props/ApartmentR26/Welt/SM_A26_Flywheel,StaticMeshActor_674.StaticMeshComponent0
+器械柜 · 活动门、外壳和五金,AP_Container_Gym_Locker,原网格换材质,1,1,2476 / 1584 / 892,3 / 6,BlockAll,/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_GymLockerBody_c9a16d,ColdSteelSceneContainer_80.Body
+器械柜 · 活动门、外壳和五金,AP_Container_Gym_Locker,原网格换材质,1,1,3008 / 1925 / 1082,2 / 7,Custom,/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_GymLockerFront_8d8a70,ColdSteelSceneContainer_80.Door
+配重刻字,AP7_WeightMarks,保留原件,1,1,23724 / 17318 / 10438,0 / 1,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_AP7_GymWeightMarks_2916b6,StaticMeshActor_38.StaticMeshComponent0
+跑步机布线,AC_Hardware_GymRouting_AP_Gym_Treadmill,保留原件,1,1,2920 / 1868 / 1052,0 / 2,Custom,/Game/Props/ApartmentR22/Rooms/SM_R22_AC_GymRouting_313970,StaticMeshActor_361.StaticMeshComponent0
+橡胶地垫,AP_Gym_Floor,保留原件,1,1,2364 / 1512 / 852,0 / 2,NoCollision,/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Gym_Floor_b22357,StaticMeshActor_296.StaticMeshComponent0
+原健身房显示与固定构件,AP_Gym_Fixtures,保留原件,1,1,9682 / 6002 / 3196 / 1646,0 / 6,NoCollision,/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_Gym_Fixtures_6a0a09,StaticMeshActor_298.StaticMeshComponent0
+室内组合构件及插座,AP_ResidentialDetails,保留原件,1,1,15204,0 / 5,NoCollision,/Game/Props/ApartmentR25/Power/SM_A25_FixedTerminal,StaticMeshActor_280.StaticMeshComponent0
+木托盘、杯碟、勺与杯柄,AP_Living_Tray,原网格换材质,3,3,6852 / 3768 / 1542 / 630,1 / 1,NoCollision,/Game/Props/ApartmentR26/Daily/SM_A26_CoffeeService,StaticMeshActor_106.StaticMeshComponent0
+餐盘、刀叉、餐布、杯子与饮品,KP_DiningDressing,原网格换材质,3,3,8982 / 4940 / 2020 / 826,1 / 1,BlockAll,/Game/Props/ApartmentR26/Daily/SM_A26_PlaceSettings,StaticMeshActor_318.StaticMeshComponent0
+电视柜 · 书册、花器、植物,A24_ConsoleLife,原网格换材质,3,3,9044 / 4974 / 2034 / 833,1 / 2,NoCollision,/Game/Props/ApartmentR26/Daily/SM_A26_ConsoleLife,StaticMeshActor_652.StaticMeshComponent0
+落地阅读灯 · 灯架、罩口与金属接头,A24_Reading,原网格换材质,3,3,4768 / 2622 / 1072 / 438,1 / 2,NoCollision,/Game/Props/ApartmentR26/Daily/SM_A26_Reading,StaticMeshActor_650.StaticMeshComponent0
+茶几 · 遥控器和烛杯,A24_Tea,原网格换材质,3,3,2316 / 1273 / 522 / 214,1 / 2,NoCollision,/Game/Props/ApartmentR26/Daily/SM_A26_Tea,StaticMeshActor_653.StaticMeshComponent0
+窗边枝叶,A24_LoungeTree,保留原件,3,3,5346 / 2940 / 1203 / 492,0 / 2,NoCollision,/Game/Props/ApartmentR26/Daily/SM_A26_LoungeTree,StaticMeshActor_651.StaticMeshComponent0
+床头钟、书和台灯,A24_Bside,原网格换材质,3,3,6374 / 3506 / 1434 / 586,1 / 2,NoCollision,/Game/Props/ApartmentR26/Daily/SM_A26_Bside,StaticMeshActor_654.StaticMeshComponent0
+卧室长凳 · 书、杯子,A24_BenchLife,原网格换材质,3,3,2000 / 1099 / 450 / 184,1 / 1,NoCollision,/Game/Props/ApartmentR26/Daily/SM_A26_BenchLife,StaticMeshActor_655.StaticMeshComponent0
+书房 · 搁板摆件,A24_Studio,保留原件,3,3,8650 / 4758 / 1946 / 796,0 / 2,NoCollision,/Game/Props/ApartmentR26/Daily/SM_A26_Studio,StaticMeshActor_656.StaticMeshComponent0
+餐厅 · 书架、瓶罐、碗碟、盆栽,A24_KitchenShelf,保留原件,3,3,18832 / 10357 / 4238 / 1733,0 / 3,NoCollision,/Game/Props/ApartmentR26/Daily/SM_A26_KitchenShelf,StaticMeshActor_658.StaticMeshComponent0
+调味瓶,A24_Cooking,保留原件,3,3,4620 / 2540 / 1040 / 426,0 / 2,NoCollision,/Game/Props/ApartmentR26/Daily/SM_A26_Cooking,StaticMeshActor_659.StaticMeshComponent0
+果盘和水瓶,A24_Fruit,保留原件,3,3,8928 / 4910 / 2008 / 822,0 / 2,NoCollision,/Game/Props/ApartmentR26/Daily/SM_A26_Season,StaticMeshActor_660.StaticMeshComponent0
+三联画 · 包边与挂架,A24_Triptych,原网格换材质,3,3,2606 / 1434 / 586 / 240,1 / 3,NoCollision,/Game/Props/ApartmentR26/Daily/SM_A26_Triptych,StaticMeshActor_664.StaticMeshComponent0
+盥洗台 · 卷巾、瓶和壁架,A24_Vanity,原网格换材质,3,3,5864 / 3225 / 1319 / 540,1 / 2,NoCollision,/Game/Props/ApartmentR26/Daily/SM_A26_Vanity,StaticMeshActor_662.StaticMeshComponent0
+洗衣区 · 叠巾、洗护瓶,A24_Laundry,网格更新,3,3,15078 / 5880 / 2277 / 874,1 / 2,NoCollision,/Game/Props/ApartmentR27/Bound/SM_A27_Laundry,StaticMeshActor_661.StaticMeshComponent0
+茶几读物,AP_Living_Magazines,保留原件,1,1,3828 / 2450 / 1378,0 / 3,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_AP_Magazines_934a0c,StaticMeshActor_107.StaticMeshComponent0
+衣篮,AP_Laundry_Hamper,原网格换材质,2,2,57046 / 35368 / 18826 / 9698,3 / 4,BlockAll,/Game/Props/ApartmentR22/RoomsT/SM_R22_Staff_LaundryBasket_V5_496430,StaticMeshActor_123.StaticMeshComponent0
+浴巾架,AP_Bath1_Towels,原网格换材质,2,2,29026 / 17996 / 9578 / 4934,4 / 4,NoCollision,/Game/Props/ApartmentR22/RoomsT/SM_R22_Staff_TowelRack_V3_c751d7,StaticMeshActor_127.StaticMeshComponent0
+阳台小桌,AP_Balcony_Table,保留原件,2,2,1432 / 916 / 516,0 / 3,BlockAll,/Game/Props/ApartmentR22/Rooms/SM_R22_Staff_CoffeeTable_032e87,StaticMeshActor_140.StaticMeshComponent0
+淋浴间置物,AP_BathShowerDetails,原网格换材质,1,1,3988 / 2552 / 1436,1 / 5,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_AP5_BathShowerDetails_5721cb,StaticMeshActor_8.StaticMeshComponent0
+床头托盘,BP_BedsideTray,原网格换材质,1,1,16213 / 10053 / 5350 / 2756,2 / 8,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_BP_BedsideTray_2a4366,StaticMeshActor_263.StaticMeshComponent0
+床头书籍,BP_BedsideBooks,原网格换材质,1,1,29522 / 18304 / 9742 / 5019,1 / 6,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_BP_BedsideBooks_098627,StaticMeshActor_265.StaticMeshComponent0
+拖鞋,BP_Slippers,原网格换材质,1,1,7500 / 4650 / 2474 / 1274,3 / 4,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_BP_Slippers_8c6339,StaticMeshActor_268.StaticMeshComponent0
+折叠亚麻,BP_BenchFoldedLinen,原网格换材质,1,1,4700 / 2914 / 1552 / 798,2 / 2,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_BP_BenchFoldedLinen_35c624,StaticMeshActor_270.StaticMeshComponent0
+卧室衣篮,BP_LaundryBasket,原网格换材质,1,1,52827 / 32752 / 17432 / 8980,3 / 5,BlockAll,/Game/Props/ApartmentR22/RoomsT/SM_R22_BP_LaundryBasket_23d311,StaticMeshActor_273.StaticMeshComponent0
+卧室书架,BP_WallShelf,原网格换材质,1,1,159788 / 99069 / 52730 / 27164,3 / 15,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_BP_WallShelf_e15a13,StaticMeshActor_277.StaticMeshComponent0
+书桌文具,BP_DeskLife,原网格换材质,1,1,29912 / 18545 / 9870 / 5086,2 / 10,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_BP_DeskLife_69dee6,StaticMeshActor_278.StaticMeshComponent0
+耳机,BP_Headphones,原网格换材质,1,1,20136 / 12484 / 6644 / 3424,3 / 6,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_AC_Headphones_ab9a12,StaticMeshActor_279.StaticMeshComponent0
+水槽及小件,KP_Sink,原网格换材质,1,1,11590 / 7185 / 3825 / 1971,2 / 5,BlockAll,/Game/Props/ApartmentR22/RoomsT/SM_R22_KR_Sink_584831,StaticMeshActor_313.StaticMeshComponent0
+厨具轨道,KP_UtilityRail,原网格换材质,1,1,3454 / 2210 / 1243,1 / 2,BlockAll,/Game/Props/ApartmentR22/Rooms/SM_R22_KP_UtilityRail_2c3de3,StaticMeshActor_315.StaticMeshComponent0
+备餐小件,KP_Prep,原网格换材质,1,1,3778 / 2418 / 1361,1 / 8,BlockAll,/Game/Props/ApartmentR22/Rooms/SM_R22_KP_Prep_a6d961,StaticMeshActor_316.StaticMeshComponent0
+沥水架与餐具,KP_Dishes,原网格换材质,1,1,7676 / 4759 / 2534 / 1305,2 / 3,BlockAll,/Game/Props/ApartmentR22/Rooms/SM_R22_KP_Dishes_c6598a,StaticMeshActor_317.StaticMeshComponent0
+左侧阅读灯,BP_ReadingFixture_Left,原网格换材质,1,1,4648 / 2882 / 1534 / 790,2 / 4,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_BP_ReadingFixture_a2a560,StaticMeshActor_262.StaticMeshComponent0
+右侧阅读灯,BP_ReadingFixture_Right,原网格换材质,1,1,4648 / 2882 / 1534 / 790,2 / 4,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_BP_ReadingFixture_a2a560,StaticMeshActor_264.StaticMeshComponent0
+陶盆、土层与碎石 1,AP_Planter0,保留原件,3,3,4244 / 2334 / 954 / 390,0 / 1,BlockAll,/Game/Props/ApartmentR26/Daily/SM_A26_Planter,StaticMeshActor_128.StaticMeshComponent0
+陶盆、土层与碎石 2,AP_Planter1,保留原件,3,3,4244 / 2334 / 954 / 390,0 / 1,BlockAll,/Game/Props/ApartmentR26/Daily/SM_A26_Planter,StaticMeshActor_130.StaticMeshComponent0
+陶盆、土层与碎石 3,AP_Planter2,保留原件,3,3,4244 / 2334 / 954 / 390,0 / 1,BlockAll,/Game/Props/ApartmentR26/Daily/SM_A26_Planter,StaticMeshActor_132.StaticMeshComponent0
+陶盆、土层与碎石 4,AP_Planter3,保留原件,3,3,4244 / 2334 / 954 / 390,0 / 1,BlockAll,/Game/Props/ApartmentR26/Daily/SM_A26_Planter,StaticMeshActor_134.StaticMeshComponent0
+陶盆、土层与碎石 5,AP_Planter4,保留原件,3,3,4244 / 2334 / 954 / 390,0 / 1,BlockAll,/Game/Props/ApartmentR26/Daily/SM_A26_Planter,StaticMeshActor_136.StaticMeshComponent0
+陶盆、土层与碎石 6,AP_Planter5,保留原件,3,3,4244 / 2334 / 954 / 390,0 / 1,BlockAll,/Game/Props/ApartmentR26/Daily/SM_A26_Planter,StaticMeshActor_138.StaticMeshComponent0
+原有热带植物 1,AP_Foliage0,保留原件,1,1,612 / 392 / 221,0 / 1,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_tropicalPlant_01_01_82dade,StaticMeshActor_129.StaticMeshComponent0
+原有热带植物 2,AP_Foliage1,保留原件,1,1,515 / 330 / 186,0 / 1,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_tropicalPlant_02_01_b4b1ba,StaticMeshActor_131.StaticMeshComponent0
+原有热带植物 3,AP_Foliage2,保留原件,1,1,612 / 392 / 221,0 / 1,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_tropicalPlant_01_01_82dade,StaticMeshActor_133.StaticMeshComponent0
+原有热带植物 4,AP_Foliage3,保留原件,1,1,515 / 330 / 186,0 / 1,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_tropicalPlant_02_01_b4b1ba,StaticMeshActor_135.StaticMeshComponent0
+原有热带植物 5,AP_Foliage4,保留原件,1,1,612 / 392 / 221,0 / 1,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_tropicalPlant_01_01_82dade,StaticMeshActor_137.StaticMeshComponent0
+原有热带植物 6,AP_Foliage5,保留原件,1,1,515 / 330 / 186,0 / 1,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_tropicalPlant_02_01_b4b1ba,StaticMeshActor_139.StaticMeshComponent0
+玄关柜 1,AP_Container_Entry_Storage_1,原网格换材质,1,1,2465 / 1578 / 888,3 / 6,BlockAll,/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_EntryCabinetCellBody_63ed4b,ColdSteelSceneContainer_46.Body
+玄关柜 1,AP_Container_Entry_Storage_1,原网格换材质,1,1,2946 / 1885 / 1060,2 / 7,Custom,/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_EntryCabinetCellFront_483332,ColdSteelSceneContainer_46.Door
+玄关柜 2,AP_Container_Entry_Storage_2,原网格换材质,1,1,2465 / 1578 / 888,3 / 6,BlockAll,/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_EntryCabinetCellBody_63ed4b,ColdSteelSceneContainer_47.Body
+玄关柜 2,AP_Container_Entry_Storage_2,原网格换材质,1,1,2946 / 1885 / 1060,2 / 7,Custom,/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_EntryCabinetCellFront_483332,ColdSteelSceneContainer_47.Door
+玄关柜 3,AP_Container_Entry_Storage_3,原网格换材质,1,1,2465 / 1578 / 888,3 / 6,BlockAll,/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_EntryCabinetCellBody_63ed4b,ColdSteelSceneContainer_48.Body
+玄关柜 3,AP_Container_Entry_Storage_3,原网格换材质,1,1,2946 / 1885 / 1060,2 / 7,Custom,/Game/Props/ApartmentR22/RoomsT/SM_R22_AP_EntryCabinetCellFront_483332,ColdSteelSceneContainer_48.Door
+书架组 1,A23_Archive0,原网格换材质,1,1,159788 / 99069 / 52730 / 27164,3 / 15,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_BP_WallShelf_e15a13,StaticMeshActor_610.StaticMeshComponent0
+书架组 2,A23_Archive1,原网格换材质,1,1,159788 / 99069 / 52730 / 27164,3 / 15,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_BP_WallShelf_e15a13,StaticMeshActor_611.StaticMeshComponent0
+书架组 3,A23_Archive2,原网格换材质,1,1,159788 / 99069 / 52730 / 27164,3 / 15,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_BP_WallShelf_e15a13,StaticMeshActor_612.StaticMeshComponent0
+AP_Living_Sofa,AP_Living_Sofa,原网格换材质,1,1,18016 / 11530 / 5766,1 / 4,BlockAll,/Game/Props/ApartmentR23/Tailoring/SM_A23_DaySofa,StaticMeshActor_103.StaticMeshComponent0
+AP_Bed2_Bed,AP_Bed2_Bed,原网格换材质,1,1,59627 / 36968 / 19676 / 10136,1 / 9,BlockAll,/Game/Props/ApartmentR22/Rooms/SM_R22_BP_BedRefined_66d11a,StaticMeshActor_108.StaticMeshComponent0
+AP_Bed3_Bed,AP_Bed3_Bed,原网格换材质,1,1,59627 / 36968 / 19676 / 10136,1 / 9,BlockAll,/Game/Props/ApartmentR22/Rooms/SM_R22_BP_BedRefined_66d11a,StaticMeshActor_109.StaticMeshComponent0
+AP_Bed2_Chair,AP_Bed2_Chair,原网格换材质,2,2,46794 / 29012 / 15442 / 7955,2 / 6,BlockAll,/Game/Props/ApartmentR22/Rooms/SM_R22_MedOffice_ErgonomicChair_80cbb3,StaticMeshActor_111.StaticMeshComponent0
+AP_Bed3_Chair,AP_Bed3_Chair,原网格换材质,2,2,46794 / 29012 / 15442 / 7955,2 / 6,BlockAll,/Game/Props/ApartmentR22/Rooms/SM_R22_MedOffice_ErgonomicChair_80cbb3,StaticMeshActor_113.StaticMeshComponent0
+AP_Dining_Chair0,AP_Dining_Chair0,原网格换材质,1,1,4920 / 3148 / 1574,1 / 5,BlockAll,/Game/Props/ApartmentR23/Tailoring/SM_A23_DiningShell,StaticMeshActor_116.StaticMeshComponent0
+AP_Dining_Chair1,AP_Dining_Chair1,原网格换材质,1,1,4920 / 3148 / 1574,1 / 5,BlockAll,/Game/Props/ApartmentR23/Tailoring/SM_A23_DiningShell,StaticMeshActor_117.StaticMeshComponent0
+AP_Dining_Chair2,AP_Dining_Chair2,原网格换材质,1,1,4920 / 3148 / 1574,1 / 5,BlockAll,/Game/Props/ApartmentR23/Tailoring/SM_A23_DiningShell,StaticMeshActor_118.StaticMeshComponent0
+AP_Dining_Chair3,AP_Dining_Chair3,原网格换材质,1,1,4920 / 3148 / 1574,1 / 5,BlockAll,/Game/Props/ApartmentR23/Tailoring/SM_A23_DiningShell,StaticMeshActor_119.StaticMeshComponent0
+AP_Office_Chair,AP_Office_Chair,原网格换材质,2,2,46794 / 29012 / 15442 / 7955,2 / 6,BlockAll,/Game/Props/ApartmentR22/Rooms/SM_R22_MedOffice_ErgonomicChair_80cbb3,StaticMeshActor_145.StaticMeshComponent0
+AP_LivingRug,AP_LivingRug,原网格换材质,1,1,1432 / 916 / 516,2 / 2,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_AP_LivingRug_a8404a,StaticMeshActor_276.StaticMeshComponent0
+BP_Headwall,BP_Headwall,原网格换材质,1,1,16952 / 10510 / 5594 / 2882,2 / 6,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_BP_Headwall_3e1532,StaticMeshActor_214.StaticMeshComponent0
+BP_BedRug,BP_BedRug,原网格换材质,1,1,4208 / 2694 / 1514,2 / 2,NoCollision,/Game/Props/ApartmentR22/Rooms/SM_R22_BP_BedRug_2e172c,StaticMeshActor_267.StaticMeshComponent0
+BP_WindowBench,BP_WindowBench,原网格换材质,1,1,9324 / 5780 / 3076 / 1586,2 / 6,BlockAll,/Game/Props/ApartmentR22/Rooms/SM_R22_BP_WindowBench_3a82b6,StaticMeshActor_269.StaticMeshComponent0
+A23_WindowClub,A23_WindowClub,原网格换材质,1,1,11376 / 7280 / 3640,2 / 5,BlockAll,/Game/Props/ApartmentR23/Tailoring/SM_A23_BayChair,StaticMeshActor_588.StaticMeshComponent0
+A23_Bed3Textile,A23_Bed3Textile,原网格换材质,1,1,1148,2 / 2,NoCollision,/Game/Props/ApartmentR23/Upholstery/SM_A23_BedRug,StaticMeshActor_590.StaticMeshComponent0

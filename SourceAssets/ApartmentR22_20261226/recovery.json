@@ -1,0 +1,23 @@
+{
+  "map": "/Game/GameMaps/L_CyberpunkApartment",
+  "baseline": "2026-12-21 18:40:57",
+  "direct": 671,
+  "packages": 6449,
+  "preexisting_redirects_or_gaps": {
+    "/Game/CitySampleBuildings/Material/MI/MI_Bldg_Prop": [
+      "/Game/CitySampleBuildings/Building/Material/M_Bldg_Prop"
+    ],
+    "/Game/SoulCity/Environment/Materials/Foliage/M_Aspen_Tree_Unlit_Blowing": [
+      "/Game/Environment/Meshes/Foliage/SM_Aspen_Tree_01"
+    ]
+  },
+  "in_clean_manifest": 4011,
+  "bytes": 7224854030,
+  "copies": {
+    "restored": 3,
+    "present": 4008,
+    "protected_change": 0,
+    "error": 0
+  },
+  "missing_after": []
+}

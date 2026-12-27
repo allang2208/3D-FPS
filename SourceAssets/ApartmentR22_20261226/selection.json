@@ -1,0 +1,361 @@
+{
+  "shots": [
+    [
+      "客厅",
+      "电视墙、茶几与观景窗",
+      "L_30"
+    ],
+    [
+      "客厅",
+      "从沙发看向阳台",
+      "L_main"
+    ],
+    [
+      "客厅",
+      "从走廊侧看客厅尺度",
+      "L_full"
+    ],
+    [
+      "客厅",
+      "沙发与茶几",
+      "L_table"
+    ],
+    [
+      "客厅",
+      "落地门与窗框",
+      "L_window"
+    ],
+    [
+      "卧室 A",
+      "床头墙与阅读灯",
+      "bed_alt"
+    ],
+    [
+      "卧室 A",
+      "床头和床侧柜",
+      "10_bed_a_bed"
+    ],
+    [
+      "卧室 A",
+      "窗边书桌与长凳",
+      "09_bed_a_window"
+    ],
+    [
+      "卧室 A",
+      "桌面近景",
+      "A_desk"
+    ],
+    [
+      "卧室 B",
+      "房间全景",
+      "B_full"
+    ],
+    [
+      "卧室 B",
+      "床面与床头",
+      "B_bed"
+    ],
+    [
+      "卧室 B",
+      "电脑与座椅",
+      "12_bed_b_pc"
+    ],
+    [
+      "卧室 B",
+      "衣柜与推拉门",
+      "13_bed_b_door"
+    ],
+    [
+      "书房",
+      "工作区与窗墙",
+      "14_study"
+    ],
+    [
+      "书房",
+      "三屏工作台",
+      "study_table"
+    ],
+    [
+      "书房",
+      "从书桌侧回望",
+      "16_study_storage"
+    ],
+    [
+      "餐厨",
+      "餐桌望向操作台",
+      "kitchen_alt"
+    ],
+    [
+      "餐厨",
+      "操作台立面",
+      "17_kitchen_cc"
+    ],
+    [
+      "餐厨",
+      "水槽、壶和咖啡机",
+      "19_kitchen_detail"
+    ],
+    [
+      "餐厨",
+      "餐桌与吊灯",
+      "18_kitchen_table"
+    ],
+    [
+      "餐厨",
+      "餐区回看客厅方向",
+      "dining_alt"
+    ],
+    [
+      "卫浴",
+      "盥洗与淋浴",
+      "bath_alt"
+    ],
+    [
+      "卫浴",
+      "镜面和洗手台",
+      "bath_sink"
+    ],
+    [
+      "卫浴",
+      "淋浴与置物架",
+      "bath_shower"
+    ],
+    [
+      "健身房",
+      "器械分区",
+      "23_gym"
+    ],
+    [
+      "健身房",
+      "从长凳望向跑步机",
+      "gym_alt"
+    ],
+    [
+      "健身房",
+      "力量训练区",
+      "gym_2"
+    ],
+    [
+      "健身房",
+      "跑步机近景",
+      "gym_3"
+    ],
+    [
+      "健身房",
+      "划船机和脚踏",
+      "25_gym_cardio"
+    ],
+    [
+      "玄关",
+      "进门向内看",
+      "26_foyer"
+    ],
+    [
+      "玄关",
+      "回望入口",
+      "27_foyer_entry"
+    ],
+    [
+      "玄关",
+      "门边储物格",
+      "28_foyer_storage"
+    ],
+    [
+      "走廊",
+      "从东向西",
+      "29_hall"
+    ],
+    [
+      "走廊",
+      "从西向东",
+      "30_hall_east"
+    ],
+    [
+      "走廊",
+      "房门与尽端",
+      "31_hall_doors"
+    ],
+    [
+      "洗衣区",
+      "洗衣机与衣篮",
+      "32_laundry"
+    ],
+    [
+      "洗衣区",
+      "洗衣机正面",
+      "laundry_front"
+    ],
+    [
+      "洗衣区",
+      "插座与机身",
+      "laundry_side"
+    ],
+    [
+      "家政区",
+      "壁挂柜与开关",
+      "34_service"
+    ],
+    [
+      "家政区",
+      "储物柜正面",
+      "service_alt"
+    ],
+    [
+      "家政区",
+      "卫浴入口",
+      "35_service_door"
+    ],
+    [
+      "入口平台",
+      "室外入口门",
+      "landing_main"
+    ],
+    [
+      "入口平台",
+      "门外转角",
+      "landing_side"
+    ],
+    [
+      "入口平台",
+      "平台回望",
+      "landing_wide"
+    ],
+    [
+      "阳台",
+      "休息区与海湾",
+      "39_balcony"
+    ],
+    [
+      "阳台",
+      "桌椅与侧栏",
+      "40_balcony_table"
+    ],
+    [
+      "阳台",
+      "回望客厅",
+      "41_balcony_home"
+    ],
+    [
+      "阳台",
+      "从护栏看对岸",
+      "bay_water"
+    ],
+    [
+      "对岸夜景",
+      "阳台全景",
+      "bay_main"
+    ],
+    [
+      "对岸夜景",
+      "正对水面",
+      "bay_skyline"
+    ],
+    [
+      "对岸夜景",
+      "沿岸楼群与倒影",
+      "bay_close"
+    ],
+    [
+      "对岸夜景",
+      "双塔与门形楼",
+      "bay_bridge"
+    ],
+    [
+      "对岸夜景",
+      "连廊所在立面",
+      "bay_link"
+    ],
+    [
+      "对岸夜景",
+      "东侧地标",
+      "bay_crown"
+    ],
+    [
+      "对岸夜景",
+      "长焦看弧形塔冠",
+      "bay_fins"
+    ],
+    [
+      "对岸夜景",
+      "码头与滨水建筑",
+      "bay_pier"
+    ],
+    [
+      "对岸夜景",
+      "靠岸渡轮",
+      "bay_boats"
+    ]
+  ],
+  "auto": {
+    "L_30": "01_lounge",
+    "L_main": "auto_L_main",
+    "L_full": "auto_L_full",
+    "L_table": "auto_L_table",
+    "L_window": "auto_L_window",
+    "bed_alt": "03_bed_a",
+    "10_bed_a_bed": "auto_10_bed_a_bed",
+    "09_bed_a_window": "auto_09_bed_a_window",
+    "A_desk": "auto_A_desk",
+    "B_full": "auto_B_full",
+    "B_bed": "auto_B_bed",
+    "12_bed_b_pc": "auto_12_bed_b_pc",
+    "13_bed_b_door": "auto_13_bed_b_door",
+    "14_study": "auto_14_study",
+    "study_table": "auto_study_table",
+    "16_study_storage": "auto_16_study_storage",
+    "kitchen_alt": "auto_kitchen_alt",
+    "17_kitchen_cc": "auto_17_kitchen_cc",
+    "19_kitchen_detail": "auto_19_kitchen_detail",
+    "18_kitchen_table": "auto_18_kitchen_table",
+    "dining_alt": "auto_dining_alt",
+    "bath_alt": "auto_bath_alt",
+    "bath_sink": "auto_bath_sink",
+    "bath_shower": "auto_bath_shower",
+    "23_gym": "auto_23_gym",
+    "gym_alt": "auto_gym_alt",
+    "gym_2": "auto_gym_2",
+    "gym_3": "auto_gym_3",
+    "25_gym_cardio": "auto_25_gym_cardio",
+    "26_foyer": "auto_26_foyer",
+    "27_foyer_entry": "auto_27_foyer_entry",
+    "28_foyer_storage": "auto_28_foyer_storage",
+    "29_hall": "auto_29_hall",
+    "30_hall_east": "auto_30_hall_east",
+    "31_hall_doors": "auto_31_hall_doors",
+    "32_laundry": "auto_32_laundry",
+    "laundry_front": "auto_laundry_front",
+    "laundry_side": "auto_laundry_side",
+    "34_service": "auto_34_service",
+    "service_alt": "auto_service_alt",
+    "35_service_door": "auto_35_service_door",
+    "landing_main": "auto_landing_main",
+    "landing_side": "auto_landing_side",
+    "landing_wide": "auto_landing_wide",
+    "bay_water": "auto_bay_water",
+    "bay_main": "auto_bay_main",
+    "bay_skyline": "auto_bay_skyline",
+    "bay_close": "auto_bay_close",
+    "bay_bridge": "auto_bay_bridge",
+    "bay_link": "auto_bay_link",
+    "bay_crown": "auto_bay_crown",
+    "bay_fins": "auto_bay_fins",
+    "bay_pier": "auto_bay_pier",
+    "bay_boats": "auto_bay_boats"
+  },
+  "notes": {
+    "客厅": "窗面与电视墙的相对位置和概念图相反。实拍里大屏有明显的圆形反光，屏幕内容几乎不可读。沙发、地毯和电视柜之间留空较多，落地门周边的实墙也挡住了部分海景。",
+    "卧室 A": "床头分格、壁灯、书桌和小物件都能看清。与节点图相比，木色更橙，床上织物反光偏平，床头上方的柜板比床本身更醒目。",
+    "卧室 B": "这间卧室的床头没有 A 房的整墙构件。床与电脑桌之间留空较大，墙体缺少分层，窗景在室内曝光下很暗。",
+    "书房": "三屏工作台、人体工学椅和机箱近景细节齐全。拉远后，桌椅在整面墙前偏小，房间两侧大面积留白。设计图中的工作区仅供风格对照。",
+    "餐厨": "能看出木质下柜、金属上柜和石材台面。上柜与吊灯间的空墙很大。餐桌方向有细线横穿画面，可能与离屏拍摄未运行电缆物理模拟有关，需在游戏内辨别。",
+    "卫浴": "台盆、镜柜、毛巾和玻璃隔断可见。墙地砖色偏亮，镜面在不同机位反差很大。概念图里的镜后柔光与深色金属边框在实拍里不突出。",
+    "健身房": "器械齐全且有地面导光线，但原户型是封闭墙面，没有设计图里的整面海景窗。这是空间布局上的差异。",
+    "玄关": "入口滑门、储物柜和相邻走廊都已拍到。柜体偏低，门扇和上方留空偏大。此区未单独绘制概念图，右侧仅供材质参考。",
+    "走廊": "照明采用连续顶灯和浅色墙板。与参考中的深色嵌缝及金属格栅相比，走廊侧墙节奏较单一。",
+    "洗衣区": "洗衣机、衣篮、电源和周围净空按原位拍摄。此区没有独立概念图，右侧仅供全屋风格参考。",
+    "家政区": "两组悬挂柜和相邻卫浴入口已拍到。当前柜体之间和下方留空明显。右侧只作全屋柜体风格参考。",
+    "入口平台": "镜头在入户门外侧，主要展示滑门、转角和通行范围。这里是封闭平台，夜间靠门下部较暗。",
+    "阳台": "从栏杆内侧看向海湾，随后回看客厅。外沿有玻璃反射，靠窗一侧亮度明显高于护栏，阳台座椅和花盆在整个平台上偏小。",
+    "对岸夜景": "能看到双色窗光、电子广告、塔冠轮廓和水面倒影。双塔从阳台方向重叠，连廊不易识别。弧形塔冠主要靠剪影辨认。码头与裙楼缺少概念图里连续的暖光，水面大部分区域仍接近黑色。"
+  }
+}

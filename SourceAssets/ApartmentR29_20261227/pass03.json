@@ -1,0 +1,22 @@
+{
+ "shots": [
+  "stop",
+  "plaza",
+  "east_zoom",
+  "west_walk",
+  "east_walk",
+  "street",
+  "fronts",
+  "terminal",
+  "survey",
+  "roofline",
+  "day_stop",
+  "day_plaza",
+  "day_east_zoom",
+  "day_fronts",
+  "day_terminal",
+  "day_survey",
+  "day_roofline"
+ ],
+ "close": false
+}

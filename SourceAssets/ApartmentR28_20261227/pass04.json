@@ -1,0 +1,27 @@
+{
+ "shots": [
+  "west_walk",
+  "east_walk",
+  "station_w",
+  "east_zoom",
+  "flank",
+  "inlet",
+  "skyline",
+  "edge",
+  "survey",
+  "stop",
+  "west",
+  "coast",
+  "bay_main",
+  "day_west_walk",
+  "day_east_walk",
+  "day_station_w",
+  "day_station_e",
+  "day_flank",
+  "day_edge",
+  "day_survey",
+  "day_stop",
+  "day_east_zoom"
+ ],
+ "close": false
+}

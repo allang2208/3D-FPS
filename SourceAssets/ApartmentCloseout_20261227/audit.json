@@ -1,0 +1,674 @@
+{
+ "ok": true,
+ "counts": {
+  "keep_single": 83,
+  "lod": 34,
+  "nanite": 97,
+  "keep_lod": 165,
+  "archive": 82,
+  "retain_nanite": 14
+ },
+ "summary": {
+  "active": 393,
+  "rt_saved": 49,
+  "df_saved": 0,
+  "nanite_before": 14,
+  "nanite_after": 111,
+  "nanite_tris": 1365700,
+  "multi_lod": 199,
+  "lod0": 84044,
+  "last": 35379,
+  "packages": 6932,
+  "missing": 0,
+  "assets": 1187,
+  "mesh_components": 4452,
+  "imported": 475,
+  "donors": 936,
+  "donor_nanite_flags": 886,
+  "seats": 18,
+  "active_components": 582,
+  "active_instances": 995,
+  "active_base_triangles": 2154828,
+  "render_lods": 1303,
+  "active_nanite_source_triangles": 1365700
+ },
+ "actors": {
+  "PlayerStart": 1,
+  "ApartmentAtmosphere": 1,
+  "ColdSteelSceneContainer": 45,
+  "ColdSteelSlidingDoor": 7,
+  "ApartmentDeviceControl": 6
+ },
+ "motion": {
+  "Walk": [
+   [
+    "MaterialExpressionTime_0",
+    null,
+    "None",
+    []
+   ],
+   [
+    "MaterialExpressionCustom_3",
+    null,
+    "None",
+    [
+     "MaterialExpressionTextureCoordinate_2",
+     "MaterialExpressionAdd_0",
+     "MaterialExpressionTextureCoordinate_3"
+    ]
+   ],
+   [
+    "MaterialExpressionAdd_0",
+    null,
+    "None",
+    [
+     "MaterialExpressionTime_0",
+     "MaterialExpressionCollectionParameter_0"
+    ]
+   ],
+   [
+    "MaterialExpressionCollectionParameter_0",
+    "/Game/Props/CyberpunkApartmentRebuild20261022/RefinementV21/MPC_ApartmentClock",
+    "ServerTimeOffset",
+    []
+   ]
+  ],
+  "Drive": [
+   [
+    "MaterialExpressionTime_0",
+    null,
+    "None",
+    []
+   ],
+   [
+    "MaterialExpressionCustom_3",
+    null,
+    "None",
+    [
+     "MaterialExpressionTextureCoordinate_2",
+     "MaterialExpressionAdd_0",
+     "MaterialExpressionTextureCoordinate_3",
+     "MaterialExpressionWorldPosition_0"
+    ]
+   ],
+   [
+    "MaterialExpressionAdd_0",
+    null,
+    "None",
+    [
+     "MaterialExpressionTime_0",
+     "MaterialExpressionCollectionParameter_0"
+    ]
+   ],
+   [
+    "MaterialExpressionCollectionParameter_0",
+    "/Game/Props/CyberpunkApartmentRebuild20261022/RefinementV21/MPC_ApartmentClock",
+    "ServerTimeOffset",
+    []
+   ]
+  ]
+ },
+ "devices": [
+  {
+   "control": "AP13_Control_TV",
+   "parts": [
+    "AP_Living_TV",
+    "AP13_Control_TV",
+    "AP13_TVDisplay"
+   ],
+   "rotors": [],
+   "rep": true,
+   "driven": [
+    [
+     "AP13_Control_TV",
+     "/Game/Props/CyberpunkApartmentRebuild20261022/RefinementV13/Materials/M_AP13_Control"
+    ],
+    [
+     "AP13_TVDisplay",
+     "/Game/Props/ApartmentR23/Materials/M_A23_Transit"
+    ]
+   ]
+  },
+  {
+   "control": "AP13_Control_Office",
+   "parts": [
+    "AP_Office_Workstation",
+    "AP13_Control_Office",
+    "AP_Office_Workstation_PC"
+   ],
+   "rotors": [
+    "AP7_Office_Fan0",
+    "AP7_Office_Fan1",
+    "AP7_Office_GPUFan0",
+    "AP7_Office_GPUFan1"
+   ],
+   "rep": true,
+   "driven": [
+    [
+     "AP_Office_Workstation",
+     "/Game/Props/CyberpunkApartmentRebuild20261022/RefinementV13/Materials/M_AP13_OfficeUI"
+    ],
+    [
+     "AP13_Control_Office",
+     "/Game/Props/CyberpunkApartmentRebuild20261022/RefinementV13/Materials/M_AP13_Control"
+    ]
+   ]
+  },
+  {
+   "control": "AP13_Control_Bed2",
+   "parts": [
+    "AP_Bed2_Desk",
+    "AP13_Control_Bed2",
+    "AP_Bed2_Desk_PC"
+   ],
+   "rotors": [
+    "AP7_Bed2_Fan0",
+    "AP7_Bed2_Fan1",
+    "AP7_Bed2_GPUFan0",
+    "AP7_Bed2_GPUFan1"
+   ],
+   "rep": true,
+   "driven": [
+    [
+     "AP_Bed2_Desk",
+     "/Game/Props/CyberpunkApartmentRebuild20261022/RefinementV13/Materials/M_AP13_OfficeUI"
+    ],
+    [
+     "AP13_Control_Bed2",
+     "/Game/Props/CyberpunkApartmentRebuild20261022/RefinementV13/Materials/M_AP13_Control"
+    ]
+   ]
+  },
+  {
+   "control": "AP13_Control_Bed3",
+   "parts": [
+    "AP_Bed3_Desk",
+    "AP13_Control_Bed3",
+    "AP_Bed3_Desk_PC"
+   ],
+   "rotors": [
+    "AP7_Bed3_Fan0",
+    "AP7_Bed3_Fan1",
+    "AP7_Bed3_GPUFan0",
+    "AP7_Bed3_GPUFan1"
+   ],
+   "rep": true,
+   "driven": [
+    [
+     "AP_Bed3_Desk",
+     "/Game/Props/CyberpunkApartmentRebuild20261022/RefinementV13/Materials/M_AP13_OfficeUI"
+    ],
+    [
+     "AP13_Control_Bed3",
+     "/Game/Props/CyberpunkApartmentRebuild20261022/RefinementV13/Materials/M_AP13_Control"
+    ]
+   ]
+  },
+  {
+   "control": "AP13_Control_Treadmill",
+   "parts": [
+    "AP_Gym_Treadmill",
+    "AP13_Control_Treadmill",
+    "AP7_TrainingBelt"
+   ],
+   "rotors": [],
+   "rep": true,
+   "driven": [
+    [
+     "AP_Gym_Treadmill",
+     "/Game/Props/CyberpunkApartmentRebuild20261022/RefinementV13/Materials/M_AP13_TreadmillUI"
+    ],
+    [
+     "AP13_Control_Treadmill",
+     "/Game/Props/CyberpunkApartmentRebuild20261022/RefinementV13/Materials/M_AP13_Control"
+    ],
+    [
+     "AP7_TrainingBelt",
+     "/Game/Props/ApartmentR26/Materials/MI_A26_Speed"
+    ]
+   ]
+  },
+  {
+   "control": "AP13_Control_Rower",
+   "parts": [
+    "AP_Gym_Rower",
+    "AP13_Control_Rower"
+   ],
+   "rotors": [],
+   "rep": true,
+   "driven": [
+    [
+     "AP_Gym_Rower",
+     "/Game/Props/CyberpunkApartmentRebuild20261022/RefinementV13/Materials/M_AP13_RowerUI"
+    ],
+    [
+     "AP13_Control_Rower",
+     "/Game/Props/CyberpunkApartmentRebuild20261022/RefinementV13/Materials/M_AP13_Control"
+    ]
+   ]
+  }
+ ],
+ "seats": [
+  {
+   "label": "AP_Living_Sofa",
+   "mesh": "/Game/Props/ApartmentR23/Tailoring/SM_A23_DaySofa",
+   "slots": 3,
+   "scales": [
+    [
+     1.2,
+     1.2,
+     1.0
+    ]
+   ],
+   "expected": [
+    1.2,
+    1.2,
+    1.0
+   ],
+   "visibility": "<CollisionResponseType.ECR_BLOCK: 2>",
+   "collision": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>"
+  },
+  {
+   "label": "AP_Bed2_Bed",
+   "mesh": "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_BedRefined_66d11a",
+   "slots": 2,
+   "scales": [
+    [
+     1.4,
+     1.4,
+     1.0
+    ]
+   ],
+   "expected": [
+    1.4,
+    1.4,
+    1.0
+   ],
+   "visibility": "<CollisionResponseType.ECR_BLOCK: 2>",
+   "collision": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>"
+  },
+  {
+   "label": "AP_Bed3_Bed",
+   "mesh": "/Game/Props/ApartmentR22/Rooms/SM_R22_BP_BedRefined_66d11a",
+   "slots": 2,
+   "scales": [
+    [
+     1.4,
+     1.4,
+     1.0
+    ]
+   ],
+   "expected": [
+    1.4,
+    1.4,
+    1.0
+   ],
+   "visibility": "<CollisionResponseType.ECR_BLOCK: 2>",
+   "collision": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>"
+  },
+  {
+   "label": "AP_Bed2_Chair",
+   "mesh": "/Game/Props/ApartmentR22/Rooms/SM_R22_MedOffice_ErgonomicChair_80cbb3",
+   "slots": 1,
+   "scales": [
+    [
+     1.0,
+     1.0,
+     1.0
+    ]
+   ],
+   "expected": [
+    1,
+    1,
+    1
+   ],
+   "visibility": "<CollisionResponseType.ECR_BLOCK: 2>",
+   "collision": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>"
+  },
+  {
+   "label": "AP_Bed3_Chair",
+   "mesh": "/Game/Props/ApartmentR22/Rooms/SM_R22_MedOffice_ErgonomicChair_80cbb3",
+   "slots": 1,
+   "scales": [
+    [
+     1.0,
+     1.0,
+     1.0
+    ]
+   ],
+   "expected": [
+    1,
+    1,
+    1
+   ],
+   "visibility": "<CollisionResponseType.ECR_BLOCK: 2>",
+   "collision": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>"
+  },
+  {
+   "label": "AP_Dining_Chair0",
+   "mesh": "/Game/Props/ApartmentR23/Tailoring/SM_A23_DiningShell",
+   "slots": 1,
+   "scales": [
+    [
+     1.0,
+     1.0,
+     1.0
+    ]
+   ],
+   "expected": [
+    1,
+    1,
+    1
+   ],
+   "visibility": "<CollisionResponseType.ECR_BLOCK: 2>",
+   "collision": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>"
+  },
+  {
+   "label": "AP_Dining_Chair1",
+   "mesh": "/Game/Props/ApartmentR23/Tailoring/SM_A23_DiningShell",
+   "slots": 1,
+   "scales": [
+    [
+     1.0,
+     1.0,
+     1.0
+    ]
+   ],
+   "expected": [
+    1,
+    1,
+    1
+   ],
+   "visibility": "<CollisionResponseType.ECR_BLOCK: 2>",
+   "collision": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>"
+  },
+  {
+   "label": "AP_Dining_Chair2",
+   "mesh": "/Game/Props/ApartmentR23/Tailoring/SM_A23_DiningShell",
+   "slots": 1,
+   "scales": [
+    [
+     1.0,
+     1.0,
+     1.0
+    ]
+   ],
+   "expected": [
+    1,
+    1,
+    1
+   ],
+   "visibility": "<CollisionResponseType.ECR_BLOCK: 2>",
+   "collision": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>"
+  },
+  {
+   "label": "AP_Dining_Chair3",
+   "mesh": "/Game/Props/ApartmentR23/Tailoring/SM_A23_DiningShell",
+   "slots": 1,
+   "scales": [
+    [
+     1.0,
+     1.0,
+     1.0
+    ]
+   ],
+   "expected": [
+    1,
+    1,
+    1
+   ],
+   "visibility": "<CollisionResponseType.ECR_BLOCK: 2>",
+   "collision": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>"
+  },
+  {
+   "label": "AP_Balcony_Chair0",
+   "mesh": "/Game/Props/ApartmentR23/Tailoring/SM_A23_DiningShell",
+   "slots": 1,
+   "scales": [
+    [
+     1.0,
+     1.0,
+     1.0
+    ]
+   ],
+   "expected": [
+    1,
+    1,
+    1
+   ],
+   "visibility": "<CollisionResponseType.ECR_BLOCK: 2>",
+   "collision": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>"
+  },
+  {
+   "label": "AP_Balcony_Chair1",
+   "mesh": "/Game/Props/ApartmentR23/Tailoring/SM_A23_DiningShell",
+   "slots": 1,
+   "scales": [
+    [
+     1.0,
+     1.0,
+     1.0
+    ]
+   ],
+   "expected": [
+    1,
+    1,
+    1
+   ],
+   "visibility": "<CollisionResponseType.ECR_BLOCK: 2>",
+   "collision": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>"
+  },
+  {
+   "label": "AP_Office_Chair",
+   "mesh": "/Game/Props/ApartmentR22/Rooms/SM_R22_MedOffice_ErgonomicChair_80cbb3",
+   "slots": 1,
+   "scales": [
+    [
+     1.0,
+     1.0,
+     1.0
+    ]
+   ],
+   "expected": [
+    1,
+    1,
+    1
+   ],
+   "visibility": "<CollisionResponseType.ECR_BLOCK: 2>",
+   "collision": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>"
+  },
+  {
+   "label": "AP_Gym_Bench",
+   "mesh": "/Game/Props/ApartmentR22/Rooms/SM_R22_AP_TrainingBench_004e10",
+   "slots": 1,
+   "scales": [
+    [
+     1.0,
+     1.0,
+     1.0
+    ]
+   ],
+   "expected": [
+    1,
+    1,
+    1
+   ],
+   "visibility": "<CollisionResponseType.ECR_BLOCK: 2>",
+   "collision": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>"
+  },
+  {
+   "label": "A23_WindowClub",
+   "mesh": "/Game/Props/ApartmentR23/Tailoring/SM_A23_BayChair",
+   "slots": 1,
+   "scales": [
+    [
+     1.2,
+     1.2,
+     1.0
+    ]
+   ],
+   "expected": [
+    1.2,
+    1.2,
+    1.0
+   ],
+   "visibility": "<CollisionResponseType.ECR_BLOCK: 2>",
+   "collision": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>"
+  }
+ ],
+ "water": "/Game/Props/ApartmentR23/Materials/MI_A23_Sea_F",
+ "cube": "/Game/Props/ApartmentR23/Textures/T_A23_Bay_F",
+ "textures": {
+  "/Game/Props/ApartmentR22/Textures/T_AP22_Harbor": {
+   "srgb": false,
+   "compression_settings": "<TextureCompressionSettings.TC_HDR_COMPRESSED: 10>",
+   "never_stream": false,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_SKYBOX: 15>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_SIMPLE_AVERAGE: 1>",
+   "max_texture_size": 2048,
+   "type": "cube",
+   "dimensions": "2048x2048x6"
+  },
+  "/Game/Props/ApartmentR23/Textures/T_A23_Bay_F": {
+   "srgb": false,
+   "compression_settings": "<TextureCompressionSettings.TC_HDR_COMPRESSED: 10>",
+   "never_stream": false,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_SKYBOX: 15>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_SIMPLE_AVERAGE: 1>",
+   "max_texture_size": 2048,
+   "type": "cube",
+   "dimensions": "2048x2048x6"
+  },
+  "/Game/Props/ApartmentR24/Textures/T_A24_Inlet_G": {
+   "srgb": false,
+   "compression_settings": "<TextureCompressionSettings.TC_HDR_COMPRESSED: 10>",
+   "never_stream": false,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_SKYBOX: 15>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_SIMPLE_AVERAGE: 1>",
+   "max_texture_size": 2048,
+   "type": "cube",
+   "dimensions": "2048x2048x6"
+  },
+  "/Game/Props/ApartmentR25/Textures/T_A25_Mill_BC": {
+   "srgb": true,
+   "compression_settings": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+   "never_stream": false,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+   "virtual_texture_streaming": false,
+   "max_texture_size": 0,
+   "width": 2048,
+   "height": 2048
+  },
+  "/Game/Props/ApartmentR25/Textures/T_A25_Mill_N": {
+   "srgb": false,
+   "compression_settings": "<TextureCompressionSettings.TC_NORMALMAP: 1>",
+   "never_stream": false,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD_NORMAL_MAP: 1>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+   "virtual_texture_streaming": false,
+   "max_texture_size": 0,
+   "width": 2048,
+   "height": 2048
+  },
+  "/Game/Props/ApartmentR25/Textures/T_A25_Mill_ORM": {
+   "srgb": false,
+   "compression_settings": "<TextureCompressionSettings.TC_MASKS: 2>",
+   "never_stream": false,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+   "virtual_texture_streaming": false,
+   "max_texture_size": 0,
+   "width": 2048,
+   "height": 2048
+  },
+  "/Game/Props/ApartmentR25/Textures/T_A25_Palette": {
+   "srgb": false,
+   "compression_settings": "<TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP: 5>",
+   "never_stream": true,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+   "virtual_texture_streaming": false,
+   "max_texture_size": 0,
+   "width": 64,
+   "height": 4
+  },
+  "/Game/Props/ApartmentR26/Textures/T_A26_Contact": {
+   "srgb": false,
+   "compression_settings": "<TextureCompressionSettings.TC_MASKS: 2>",
+   "never_stream": false,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+   "virtual_texture_streaming": false,
+   "max_texture_size": 0,
+   "width": 1024,
+   "height": 1024
+  },
+  "/Game/Props/ApartmentR26/Textures/T_A26_Imprints": {
+   "srgb": true,
+   "compression_settings": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+   "never_stream": false,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+   "virtual_texture_streaming": false,
+   "max_texture_size": 0,
+   "width": 1024,
+   "height": 1024
+  },
+  "/Game/Props/ApartmentR26/Textures/T_A26_Mill_N": {
+   "srgb": false,
+   "compression_settings": "<TextureCompressionSettings.TC_NORMALMAP: 1>",
+   "never_stream": false,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD_NORMAL_MAP: 1>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+   "virtual_texture_streaming": false,
+   "max_texture_size": 0,
+   "width": 2048,
+   "height": 2048
+  },
+  "/Game/Props/ApartmentR27/Textures/T_A27_Yarn_Masks": {
+   "srgb": false,
+   "compression_settings": "<TextureCompressionSettings.TC_MASKS: 2>",
+   "never_stream": false,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+   "virtual_texture_streaming": false,
+   "max_texture_size": 0,
+   "width": 2048,
+   "height": 1024
+  },
+  "/Game/Props/ApartmentR27/Textures/T_A27_Yarn_N": {
+   "srgb": false,
+   "compression_settings": "<TextureCompressionSettings.TC_NORMALMAP: 1>",
+   "never_stream": false,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD_NORMAL_MAP: 1>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+   "virtual_texture_streaming": false,
+   "max_texture_size": 0,
+   "width": 2048,
+   "height": 1024
+  },
+  "/Game/Props/ApartmentR28/Textures/T_A28_Ground": {
+   "srgb": false,
+   "compression_settings": "<TextureCompressionSettings.TC_MASKS: 2>",
+   "never_stream": false,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP: 0>",
+   "virtual_texture_streaming": false,
+   "max_texture_size": 0,
+   "width": 2048,
+   "height": 1024
+  },
+  "/Game/Props/ApartmentR28/Textures/T_A28_Finishes": {
+   "srgb": false,
+   "compression_settings": "<TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP: 5>",
+   "never_stream": true,
+   "lod_group": "<TextureGroup.TEXTUREGROUP_WORLD: 0>",
+   "mip_gen_settings": "<TextureMipGenSettings.TMGS_NO_MIPMAPS: 13>",
+   "virtual_texture_streaming": false,
+   "max_texture_size": 0,
+   "width": 64,
+   "height": 4
+  }
+ }
+}

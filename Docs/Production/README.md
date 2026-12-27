@@ -139,6 +139,8 @@ ASH-12 蚀日与蔷薇线的枪身、配件、空仓动作、联机效果及 C �
 
 ## 已登记的功能
 
+**赛博朋克海湾公寓 R29 定稿（2026-12-27）**　`/Game/GameMaps/L_CyberpunkApartment` 保留第八轮 `967111b718ab` 及收尾优化，沿用 R23 水面。正式包在 `/Game/Props/ApartmentR22` 至 `ApartmentR29`，按[终版清单](../../SourceAssets/ApartmentCloseout_20261227/final.json)区分在用包和坐卧配置引用。联机出生见 `Source/FPSGAME/FPSGAMEGameMode.cpp`、`SceneSpawnValidation.cpp`。[制作与检查](../../SourceAssets/ApartmentCloseout_20261227/README.md) · [逐件模型](../../SourceAssets/ApartmentCloseout_20261227/meshes.csv) · [联机记录](../../SourceAssets/ApartmentCloseout_20261227/udp.json)。本地保留 R29 一份恢复地图。R28、退役包和检查图按 `F:/FPSGAMEData/ArtProduction/Apartment/ApartmentCloseout_20261227/FinalRetention/` 的回执从 Y 盘 trash 找回。
+
 | 功能 | 编辑与接入入口 | 正式路径与恢复线索 |
 |---|---|---|
 | 手脑 Combat R9 双手锁喉正式版（2026-12-26） | [制作、发布与恢复](../Publication/HandBrainR9_20261226/README.md) · [正式接入](../Monsters/handbrain-grip-r9-live-20261226.md) · [联机与性能收尾](../Monsters/handbrain-closeout-20261226.md) · [制作源与工具](../../Tools/HandBrain/R9Live/) | `/Game/Monsters/HandBrain/BP_HandBrain` 使用 CombatR2 身体和砸击、CombatR3 冠手与动作、SealR5 世界效果和 GripR9 双手。[终版依赖](../Publication/HandBrainR9_20261226/assets.json) · [正式录像](F:/FPSGAMEData/ArtReviews/Monsters/HandBrain_R9Live_20261226/caught.mp4) · [归档回执](F:/FPSGAMEData/ArtProduction/HandBrain/Publish_20261226/) · [恢复集](Y:/备份/FPSGAME_AssetClean_20261226/HandBrainR9/) |

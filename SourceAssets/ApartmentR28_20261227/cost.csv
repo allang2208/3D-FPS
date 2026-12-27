@@ -1,0 +1,32 @@
+﻿关卡物件,原始 LOD0,定稿 LOD0,原材质槽,定稿材质槽,说明
+AP16_Traffic_Coupe,271405,4752,9,5,保持原运动路径及 UV1 相位
+AP16_Traffic_Shuttle,270828,5184,9,7,保持原运动路径及 UV1 相位
+AP16_Traffic_Freight,271549,5520,9,6,保持原运动路径及 UV1 相位
+A28_WestPier,0,2301,0,1,/Game/Props/ApartmentR28/Quay/SM_A28_WestPier
+A28_Steps,0,1798,0,1,/Game/Props/ApartmentR28/Quay/SM_A28_Steps
+A28_Market,0,2801,0,1,/Game/Props/ApartmentR28/Quay/SM_A28_Market
+A28_Transit,0,2262,0,1,/Game/Props/ApartmentR28/Quay/SM_A28_Transit
+A28_EastPier,0,3233,0,1,/Game/Props/ApartmentR28/Quay/SM_A28_EastPier
+A28_Corner,0,3160,0,1,/Game/Props/ApartmentR28/Precinct/SM_A28_Corner
+A28_WestArcade,0,3146,0,1,/Game/Props/ApartmentR28/Verge/SM_A28_WestArcade
+A28_EastWalk,0,5602,0,1,/Game/Props/ApartmentR28/Verge/SM_A28_EastWalk
+A28_Walkers,0,6089,0,1,/Game/Props/ApartmentR28/Life/SM_A28_Walkers
+A28_BayWindow,0,2180,0,1,/Game/Props/ApartmentR28/Porch/SM_A28_BayWindow
+A28_Landing,0,1322,0,1,/Game/Props/ApartmentR28/Porch/SM_A28_Landing
+A28_WestBlocks,0,5688,0,1,/Game/Props/ApartmentR28/Skyline/SM_A28_WestBlocks
+A28_EastBlocks,0,5534,0,1,/Game/Props/ApartmentR28/Skyline/SM_A28_EastBlocks
+A28_WestReach,0,2182,0,1,/Game/Props/ApartmentR28/Skyline/SM_A28_WestReach
+A28_EastReach,0,2216,0,1,/Game/Props/ApartmentR28/Skyline/SM_A28_EastReach
+A28_WestPoint,0,2834,0,1,/Game/Props/ApartmentR28/Skyline/SM_A28_WestPoint
+A28_EastPoint,0,2714,0,1,/Game/Props/ApartmentR28/Skyline/SM_A28_EastPoint
+A28_WestLoop,0,1320,0,1,/Game/Props/ApartmentR28/Routes/SM_A28_WestLoop
+A28_WestArc,0,300,0,1,/Game/Props/ApartmentR28/Routes/SM_A28_WestArc
+A28_EastLoop,0,1320,0,1,/Game/Props/ApartmentR28/Routes/SM_A28_EastLoop
+A28_EastArc,0,300,0,1,/Game/Props/ApartmentR28/Routes/SM_A28_EastArc
+A28_ArcadeWest,0,3160,0,1,/Game/Props/ApartmentR28/Verge/SM_A28_ArcadeWest
+A28_ArcadeEast,0,2944,0,1,/Game/Props/ApartmentR28/Verge/SM_A28_ArcadeEast
+A28_LanewaysWest,0,2152,0,1,/Game/Props/ApartmentR28/Verge/SM_A28_LanewaysWest
+A28_LanewaysEast,0,2152,0,1,/Game/Props/ApartmentR28/Verge/SM_A28_LanewaysEast
+A28_WestMerge,0,920,0,1,/Game/Props/ApartmentR28/Join/SM_A28_WestMerge
+A28_EastMerge,0,876,0,1,/Game/Props/ApartmentR28/Join/SM_A28_EastMerge
+A28_PocketWalk,0,980,0,1,/Game/Props/ApartmentR28/Join/SM_A28_PocketWalk

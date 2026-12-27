@@ -1,0 +1,46 @@
+{
+ "phase": "pass08",
+ "map": "/Game/GameMaps/L_CyberpunkApartment",
+ "original": "0754fa8d0bf456539fca177256ea87a5c3a6c57823a2f90f9dd186bce7b460ae",
+ "final": "967111b718ab96d52b5189a9e5d1363f1ef76aa38e4eb1c60418c535dc191a2c",
+ "seat_data": "0cb12e44bf45ef1581d22cc17b3f39c2709b2ddaed3af6d32aef2055af034aa4",
+ "packaged_files": 25,
+ "packages_by_group": {
+  "Arrival": 3,
+  "Kiosks": 5,
+  "Terraces": 2,
+  "Entrance": 1,
+  "Materials": 11,
+  "Access": 2,
+  "Crown": 1
+ },
+ "bytes": 2996430,
+ "saved_world": {
+  "sha": "967111b718ab96d52b5189a9e5d1363f1ef76aa38e4eb1c60418c535dc191a2c",
+  "water": "/Game/Props/ApartmentR23/Materials/MI_A23_Sea_F",
+  "cube": "/Game/Props/ApartmentR23/Textures/T_A23_Bay_F",
+  "seat_table": "0cb12e44bf45ef1581d22cc17b3f39c2709b2ddaed3af6d32aef2055af034aa4",
+  "dependencies": 6932,
+  "missing": [],
+  "issues": [],
+  "original_components": 3974,
+  "new_components": 1,
+  "meshes": 14,
+  "added_instances": {
+   "TreeA": 13,
+   "TreeB": 13,
+   "GroundA": 84
+  },
+  "changed_material_components": 56,
+  "lod0_before": 40771,
+  "lod0_after": 47936,
+  "last_lod": 16899,
+  "game_run": false
+ },
+ "camera_positions": 54,
+ "final_exposures": 54,
+ "rounds": 8,
+ "baseline_refresh": 8,
+ "photos": 153,
+ "album": "F:\\FPSGAMEData\\ArtReviews\\Apartment\\ApartmentR29_20261227\\index.html"
+}

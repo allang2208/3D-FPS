@@ -1,0 +1,96 @@
+{
+ "passed": true,
+ "cases": [
+  {
+   "stage": 0,
+   "cabinet_fraction": 1,
+   "cabinet_expected": true,
+   "rest_initialization": true,
+   "door_open": true,
+   "device_power": true,
+   "device_seconds": 2.4191489219665527,
+   "server_clock": 6.6395407393574715,
+   "passed": true
+  },
+  {
+   "stage": 1,
+   "cabinet_fraction": 1,
+   "cabinet_expected": true,
+   "rest_initialization": true,
+   "door_open": true,
+   "device_power": true,
+   "device_seconds": 5.188427448272705,
+   "server_clock": 9.408819071948528,
+   "passed": true
+  },
+  {
+   "stage": 2,
+   "cabinet_fraction": 0,
+   "cabinet_expected": true,
+   "rest_initialization": true,
+   "door_open": true,
+   "device_power": true,
+   "device_seconds": 7.855831623077393,
+   "server_clock": 12.076223324984312,
+   "passed": true
+  },
+  {
+   "stage": 3,
+   "cabinet_fraction": 1,
+   "cabinet_expected": true,
+   "rest_initialization": true,
+   "door_open": true,
+   "device_power": true,
+   "device_seconds": 10.56454086303711,
+   "server_clock": 14.784931898117065,
+   "passed": true
+  },
+  {
+   "stage": 4,
+   "cabinet_fraction": 1,
+   "cabinet_expected": true,
+   "rest_initialization": true,
+   "door_open": true,
+   "device_power": true,
+   "device_seconds": 252.46063232421875,
+   "server_clock": 256.6810193657875,
+   "passed": true
+  },
+  {
+   "stage": 5,
+   "cabinet_fraction": 0,
+   "cabinet_expected": true,
+   "rest_initialization": true,
+   "door_open": true,
+   "device_power": true,
+   "device_seconds": 255.41278076171875,
+   "server_clock": 259.63318314403296,
+   "passed": true
+  }
+ ],
+ "scope": "isolated real UDP replication, cabinet viewer lifecycle, late join, device clock and idle-door persistence; no inventory transactions or rendered acceptance",
+ "fixture": "/Engine/Maps/Entry?game=/Script/FPSGAME.ApartmentNetworkAuditGameMode?listen",
+ "receipt": {
+  "requested_packet_lag_ms": 60,
+  "transport": "three isolated local UDP processes",
+  "completed": "2026-12-27T13:39:08.6381514+08:00",
+  "interactive_editor_started": false,
+  "passed": true,
+  "requested_packet_loss_percent": 5
+ },
+ "markers": [
+  "PktLag set to 60",
+  "PktLoss set to 5",
+  "APARTMENT_NET_AUTHORITY device=1 door=1 reject_far=1",
+  "APARTMENT_NET_RESULT pass=1"
+ ],
+ "power_epoch_range_seconds": [
+  4.220387041568756,
+  4.220402382314205
+ ],
+ "exclusions": [
+  "not a full apartment network match",
+  "no dedicated server, inventory transfer or GPU rendering",
+  "fixture predates new spawn selection and material update"
+ ]
+}

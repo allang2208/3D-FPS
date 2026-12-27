@@ -1,0 +1,15 @@
+﻿关卡对象,资产路径,旧 LOD0,各级三角面,材质槽,UV 通道
+A28_WestPier,/Game/Props/ApartmentR29/Kiosks/SM_A29_WestPier,2301,2519 / 1385 / 681,1,2
+A28_Steps,/Game/Props/ApartmentR29/Kiosks/SM_A29_Steps,1798,2367 / 1302 / 640,1,2
+A28_Market,/Game/Props/ApartmentR29/Kiosks/SM_A29_Market,2801,4290 / 2360 / 1159,1,2
+A28_Transit,/Game/Props/ApartmentR29/Kiosks/SM_A29_Transit,2262,2841 / 1562 / 768,1,2
+A28_EastPier,/Game/Props/ApartmentR29/Kiosks/SM_A29_EastPier,3233,3471 / 1910 / 938,1,2
+A28_WestArcade,/Game/Props/ApartmentR29/Arrival/SM_A29_WestArcade,3146,1802 / 991 / 486,1,2
+A28_EastWalk,/Game/Props/ApartmentR29/Access/SM_A29_EastWalk,5602,2482 / 1365 / 671,1,2
+A28_Landing,/Game/Props/ApartmentR29/Entrance/SM_A29_Landing,1322,2948 / 1622 / 795,1,2
+A28_WestBlocks,/Game/Props/ApartmentR29/Terraces/SM_A29_WestBlocks,5688,7128 / 3921 / 1924,1,2
+A28_EastBlocks,/Game/Props/ApartmentR29/Terraces/SM_A29_EastBlocks,5534,7054 / 3880 / 1905,1,2
+A28_ArcadeWest,/Game/Props/ApartmentR29/Arrival/SM_A29_ArcadeWest,3160,2798 / 1538 / 756,1,2
+A28_ArcadeEast,/Game/Props/ApartmentR29/Arrival/SM_A29_ArcadeEast,2944,2822 / 1552 / 762,1,2
+A28_PocketWalk,/Game/Props/ApartmentR29/Access/SM_A29_PocketWalk,980,1208,1,2
+A29_RailYard,/Game/Props/ApartmentR29/Crown/SM_A29_RailYard,0,4206,1,2

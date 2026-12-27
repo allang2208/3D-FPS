@@ -1,0 +1,30 @@
+{
+ "capsules": [
+  [
+   1860.0,
+   -1882.5,
+   102.0
+  ],
+  [
+   1960.0001220703125,
+   -1882.5,
+   102.0
+  ],
+  [
+   1860.0,
+   -1782.5,
+   102.0
+  ],
+  [
+   1760.0,
+   -1882.5,
+   102.0
+  ]
+ ],
+ "first_after_release": [
+  1860.0,
+  -1882.5,
+  102.0
+ ],
+ "scope": "Transient character capsules on the saved world, no role simulation"
+}

@@ -1,0 +1,11 @@
+{
+ "shots": [
+  "fronts",
+  "terminal",
+  "plaza",
+  "day_fronts",
+  "day_terminal",
+  "day_plaza"
+ ],
+ "close": false
+}
