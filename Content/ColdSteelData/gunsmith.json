@@ -2865,8 +2865,25 @@
             "id": "qbz191_obsidian_brake",
             "name": "黑曜补偿器",
             "description": "深色双窗外壳，边缘露出窄银边。",
-            "effects": [],
-            "stats": {},
+            "effects": [
+              {
+                "text": "子弹物理伤害 +10%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力 -25%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定性 +25%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.1,
+              "recoil_mult": 0.75,
+              "stability_mult": 1.25
+            },
             "special_effects": [],
             "mesh": "/Game/Weapons/QBZ191/Obsidian20261216/SM_QBZ191_OBS_Crown.SM_QBZ191_OBS_Crown"
           },
@@ -2874,8 +2891,30 @@
             "id": "qbz191_argent_brake",
             "name": "鳞甲补偿器",
             "description": "可在 QBZ-191 的枪口槽单独换装。切换枪身时，补偿器会随枪身调整安装位置。",
-            "effects": [],
-            "stats": {},
+            "effects": [
+              {
+                "text": "子弹物理伤害 +10%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力 -15%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定性 +15%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布 -35%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.1,
+              "recoil_mult": 0.85,
+              "stability_mult": 1.15,
+              "hip_spread_mult": 0.65
+            },
             "special_effects": [],
             "mesh": "/Game/Weapons/QBZ191/Argent20261217/SM_QBZ191_ARG_CrownFactory.SM_QBZ191_ARG_CrownFactory",
             "appearance": "深灰色双叉外壳，斜槽边缘露出银色切面。"
@@ -3121,8 +3160,30 @@
             "id": "qbz191_obsidian_stock",
             "name": "黑曜后托 · 托腮板",
             "description": "镂空后托配锻造碳纤维托腮板。",
-            "effects": [],
-            "stats": {},
+            "effects": [
+              {
+                "text": "子弹物理伤害 +5%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力 -15%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定性 +10%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时 -10%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.05,
+              "recoil_mult": 0.85,
+              "stability_mult": 1.1,
+              "ads_percent": -0.1
+            },
             "special_effects": [],
             "mesh": "/Game/Weapons/QBZ191/Obsidian20261216/SM_QBZ191_OBS_Stock.SM_QBZ191_OBS_Stock"
           },
@@ -3130,8 +3191,30 @@
             "id": "qbz191_argent_stock",
             "name": "鳞甲后托",
             "description": "替换 QBZ-191 的整套后托，保留已选的枪身和后握把。",
-            "effects": [],
-            "stats": {},
+            "effects": [
+              {
+                "text": "子弹物理伤害 +5%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力 -5%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定性 +5%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布 -25%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.05,
+              "recoil_mult": 0.95,
+              "stability_mult": 1.05,
+              "hip_spread_mult": 0.75
+            },
             "special_effects": [],
             "mesh": "/Game/Weapons/QBZ191/Argent20261217/SM_QBZ191_ARG_Stock.SM_QBZ191_ARG_Stock",
             "appearance": "碳纤维上梁与银色镂空框架相接，尾端覆有深色缓冲垫。"
@@ -3250,8 +3333,30 @@
             "id": "qbz191_obsidian_grip",
             "name": "黑曜后握把",
             "description": "锻造碳纤维嵌片，侧面饰有黑色防滑颗粒与橙色描边。",
-            "effects": [],
-            "stats": {},
+            "effects": [
+              {
+                "text": "后坐力 -10%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定性 +10%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时 -10%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害 +10%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "recoil_mult": 0.9,
+              "stability_mult": 1.1,
+              "ads_percent": -0.1,
+              "crit_damage_bonus": 0.1
+            },
             "special_effects": [],
             "mesh": "/Game/Weapons/QBZ191/Obsidian20261216/SM_QBZ191_OBS_Grip.SM_QBZ191_OBS_Grip"
           },
@@ -3259,8 +3364,30 @@
             "id": "qbz191_argent_grip",
             "name": "鳞甲后握把",
             "description": "替换 QBZ-191 的后握把，可与其他后托和前握把搭配。",
-            "effects": [],
-            "stats": {},
+            "effects": [
+              {
+                "text": "后坐力 -5%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布 -15%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时 -10%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害 +10%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "recoil_mult": 0.95,
+              "hip_spread_mult": 0.85,
+              "ads_percent": -0.1,
+              "crit_damage_bonus": 0.1
+            },
             "special_effects": [],
             "mesh": "/Game/Weapons/QBZ191/Argent20261217/SM_QBZ191_ARG_Grip.SM_QBZ191_ARG_Grip",
             "appearance": "收腰握把两侧嵌有斜纹饰片，底部饰有一条橙色短线。"
@@ -4022,15 +4149,11 @@
                 "benefit": 1
               },
               {
-                "text": "暴击伤害 +12%",
+                "text": "后坐力 -15%",
                 "benefit": 1
               },
               {
-                "text": "后坐力 -12%",
-                "benefit": 1
-              },
-              {
-                "text": "枪械稳定性 +8%",
+                "text": "枪械稳定性 +10%",
                 "benefit": 1
               },
               {
@@ -4038,17 +4161,16 @@
                 "benefit": 1
               },
               {
-                "text": "开镜耗时 -8%",
+                "text": "开镜耗时 -5%",
                 "benefit": 1
               }
             ],
             "stats": {
               "physical_damage_mult": 1.1,
-              "crit_damage_bonus": 0.12,
-              "recoil_mult": 0.88,
-              "stability_mult": 1.08,
+              "recoil_mult": 0.85,
+              "stability_mult": 1.1,
               "hip_spread_mult": 0.9,
-              "ads_percent": -0.08
+              "ads_percent": -0.05
             },
             "limited": true,
             "special_effects": []
@@ -4217,17 +4339,22 @@
             "description": "2011 VIP 专属细鳞纹握面，贴合原厂轮廓。",
             "effects": [
               {
-                "text": "腰射散布 -14%",
+                "text": "后坐力 -10%",
                 "benefit": 1
               },
               {
-                "text": "开镜耗时 +5%",
-                "benefit": -1
+                "text": "枪械稳定性 +10%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布 -25%",
+                "benefit": 1
               }
             ],
             "stats": {
-              "hip_spread_mult": 0.86,
-              "ads_percent": 0.05
+              "recoil_mult": 0.9,
+              "stability_mult": 1.1,
+              "hip_spread_mult": 0.75
             },
             "special_effects": []
           }
@@ -4380,12 +4507,22 @@
             "description": "2011 VIP 专属细鳞纹握面，贴合原厂轮廓。",
             "effects": [
               {
-                "text": "腰射散布-15%",
+                "text": "后坐力 -10%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定性 +10%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布 -25%",
                 "benefit": 1
               }
             ],
             "stats": {
-              "hip_spread_mult": 0.85
+              "recoil_mult": 0.9,
+              "stability_mult": 1.1,
+              "hip_spread_mult": 0.75
             },
             "special_effects": []
           }
@@ -4467,7 +4604,7 @@
             "description": "调校后的扳机组件，沿用原厂扳机外形。",
             "effects": [
               {
-                "text": "后坐力 -10%",
+                "text": "后坐力 -15%",
                 "benefit": 1
               },
               {
@@ -4477,7 +4614,7 @@
             ],
             "stats": {
               "fire_interval_mult": 1.2,
-              "recoil_mult": 0.9
+              "recoil_mult": 0.85
             },
             "special_effects": []
           }
@@ -4911,13 +5048,13 @@
                 "benefit": -1
               },
               {
-                "text": "暴击伤害 +8%",
+                "text": "暴击伤害 +10%",
                 "benefit": 1
               }
             ],
             "stats": {
               "ads_percent": 0.15,
-              "crit_damage_bonus": 0.08
+              "crit_damage_bonus": 0.1
             },
             "special_effects": []
           }
@@ -4984,7 +5121,7 @@
             "description": "细颗粒橡胶与侧面防滑纹理贴合原厂握持轮廓。",
             "effects": [
               {
-                "text": "后坐力 -8%",
+                "text": "后坐力 -5%",
                 "benefit": 1
               },
               {
@@ -4992,14 +5129,14 @@
                 "benefit": 1
               },
               {
-                "text": "开镜耗时 +4%",
+                "text": "开镜耗时 +10%",
                 "benefit": -1
               }
             ],
             "stats": {
-              "recoil_mult": 0.92,
+              "recoil_mult": 0.95,
               "stability_mult": 1.1,
-              "ads_percent": 0.04
+              "ads_percent": 0.1
             },
             "special_effects": []
           },
@@ -5009,22 +5146,22 @@
             "description": "纵向木纹与侧面菱形格纹交错，下沿连接加大底托。",
             "effects": [
               {
-                "text": "暴击伤害 +12%",
+                "text": "后坐力 -10%",
                 "benefit": 1
               },
               {
-                "text": "枪械稳定性 +30%",
+                "text": "枪械稳定性 +10%",
                 "benefit": 1
               },
               {
-                "text": "开镜耗时 +10%",
-                "benefit": -1
+                "text": "开镜耗时 -5%",
+                "benefit": 1
               }
             ],
             "stats": {
-              "stability_mult": 1.3,
-              "crit_damage_bonus": 0.12,
-              "ads_percent": 0.1
+              "recoil_mult": 0.9,
+              "stability_mult": 1.1,
+              "ads_percent": -0.05
             },
             "special_effects": []
           },
@@ -5038,13 +5175,13 @@
                 "benefit": -1
               },
               {
-                "text": "开镜耗时 -10%",
+                "text": "开镜耗时 -15%",
                 "benefit": 1
               }
             ],
             "stats": {
-              "ads_percent": -0.1,
-              "stability_mult": 0.9
+              "stability_mult": 0.9,
+              "ads_percent": -0.15
             },
             "special_effects": []
           }
@@ -5064,15 +5201,15 @@
             "description": "短型金属制退器贴合枪口，双侧开口贯通壳体。",
             "effects": [
               {
-                "text": "子弹物理伤害 +12%",
+                "text": "子弹物理伤害 +10%",
                 "benefit": 1
               },
               {
-                "text": "暴击伤害 +8%",
+                "text": "枪械稳定性 +15%",
                 "benefit": 1
               },
               {
-                "text": "后坐力 -16%",
+                "text": "后坐力 -10%",
                 "benefit": 1
               },
               {
@@ -5081,9 +5218,9 @@
               }
             ],
             "stats": {
-              "physical_damage_mult": 1.12,
-              "crit_damage_bonus": 0.08,
-              "recoil_mult": 0.84,
+              "physical_damage_mult": 1.1,
+              "stability_mult": 1.15,
+              "recoil_mult": 0.9,
               "ads_percent": 0.08
             },
             "special_effects": []
@@ -5094,11 +5231,7 @@
             "description": "短型金属补偿器贴合原厂枪口，边角圆润。",
             "effects": [
               {
-                "text": "子弹物理伤害 +6%",
-                "benefit": 1
-              },
-              {
-                "text": "暴击伤害 +8%",
+                "text": "子弹物理伤害 +10%",
                 "benefit": 1
               },
               {
@@ -5106,20 +5239,19 @@
                 "benefit": 1
               },
               {
-                "text": "枪械稳定性 +6%",
+                "text": "枪械稳定性 +8%",
                 "benefit": 1
               },
               {
-                "text": "开镜耗时 +3%",
-                "benefit": -1
+                "text": "开镜耗时 -5%",
+                "benefit": 1
               }
             ],
             "stats": {
-              "physical_damage_mult": 1.06,
-              "crit_damage_bonus": 0.08,
+              "physical_damage_mult": 1.1,
               "recoil_mult": 0.9,
-              "stability_mult": 1.06,
-              "ads_percent": 0.03
+              "stability_mult": 1.08,
+              "ads_percent": -0.05
             },
             "special_effects": []
           },
@@ -5129,15 +5261,11 @@
             "description": "短型配重套包覆枪口，下部加厚，上方避让原厂准星。",
             "effects": [
               {
-                "text": "子弹物理伤害 +8%",
+                "text": "子弹物理伤害 +10%",
                 "benefit": 1
               },
               {
-                "text": "暴击伤害 +18%",
-                "benefit": 1
-              },
-              {
-                "text": "后坐力 -18%",
+                "text": "后坐力 -20%",
                 "benefit": 1
               },
               {
@@ -5145,16 +5273,15 @@
                 "benefit": 1
               },
               {
-                "text": "开镜耗时 +12%",
+                "text": "开镜耗时 +15%",
                 "benefit": -1
               }
             ],
             "stats": {
-              "physical_damage_mult": 1.08,
-              "crit_damage_bonus": 0.18,
-              "recoil_mult": 0.82,
+              "physical_damage_mult": 1.1,
+              "recoil_mult": 0.8,
               "stability_mult": 1.2,
-              "ads_percent": 0.12
+              "ads_percent": 0.15
             },
             "special_effects": []
           },
@@ -5421,15 +5548,15 @@
             "description": "RSH-12 专属方盒消音器，削角外壳配阶梯座。",
             "effects": [
               {
-                "text": "子弹物理伤害 +8%",
+                "text": "子弹物理伤害 +5%",
                 "benefit": 1
               },
               {
-                "text": "暴击伤害 +22%",
+                "text": "暴击伤害 +20%",
                 "benefit": 1
               },
               {
-                "text": "后坐力 -18%",
+                "text": "后坐力 -25%",
                 "benefit": 1
               },
               {
@@ -5437,21 +5564,21 @@
                 "benefit": 1
               },
               {
-                "text": "开镜耗时 +12%",
+                "text": "开镜耗时 +15%",
                 "benefit": -1
               },
               {
-                "text": "子弹速度 -16%",
+                "text": "子弹速度 -20%",
                 "benefit": -1
               }
             ],
             "stats": {
-              "physical_damage_mult": 1.08,
-              "crit_damage_bonus": 0.22,
-              "recoil_mult": 0.82,
+              "physical_damage_mult": 1.05,
+              "crit_damage_bonus": 0.2,
+              "recoil_mult": 0.75,
               "stability_mult": 1.25,
-              "bullet_speed_mult": 0.84,
-              "ads_percent": 0.12
+              "ads_percent": 0.15,
+              "bullet_speed_mult": 0.8
             },
             "special_effects": [
               "消音｜降低枪声与枪口火光。"
@@ -5463,32 +5590,32 @@
             "description": "RSH-12 专属短方制退器，三侧窗接阶梯座。",
             "effects": [
               {
-                "text": "子弹物理伤害 +12%",
+                "text": "子弹物理伤害 +10%",
                 "benefit": 1
               },
               {
-                "text": "暴击伤害 +12%",
+                "text": "暴击伤害 +10%",
                 "benefit": 1
               },
               {
-                "text": "后坐力 -20%",
+                "text": "后坐力 -35%",
                 "benefit": 1
               },
               {
-                "text": "枪械稳定性 +18%",
+                "text": "枪械稳定性 +40%",
                 "benefit": 1
               },
               {
-                "text": "开镜耗时 +10%",
+                "text": "开镜耗时 +15%",
                 "benefit": -1
               }
             ],
             "stats": {
-              "physical_damage_mult": 1.12,
-              "crit_damage_bonus": 0.12,
-              "recoil_mult": 0.8,
-              "stability_mult": 1.18,
-              "ads_percent": 0.1
+              "physical_damage_mult": 1.1,
+              "crit_damage_bonus": 0.1,
+              "recoil_mult": 0.65,
+              "stability_mult": 1.4,
+              "ads_percent": 0.15
             },
             "limited": true,
             "special_effects": []
@@ -5791,7 +5918,7 @@
             "description": "RSH-12 专属橡胶握壳与配重底座，留原握点。",
             "effects": [
               {
-                "text": "后坐力 -10%",
+                "text": "后坐力 -15%",
                 "benefit": 1
               },
               {
@@ -5799,19 +5926,14 @@
                 "benefit": 1
               },
               {
-                "text": "开镜耗时 +5%",
+                "text": "开镜耗时 +10%",
                 "benefit": -1
-              },
-              {
-                "text": "子弹物理伤害 +6%",
-                "benefit": 1
               }
             ],
             "stats": {
+              "recoil_mult": 0.85,
               "stability_mult": 1.15,
-              "recoil_mult": 0.9,
-              "ads_percent": 0.05,
-              "physical_damage_mult": 1.06
+              "ads_percent": 0.1
             },
             "special_effects": []
           },
@@ -14091,10 +14213,6 @@
             "description": "细长深灰管体前伸，端部保留原厂端帽环纹。",
             "effects": [
               {
-                "text": "开镜耗时 +10%",
-                "benefit": -1
-              },
-              {
                 "text": "弹匣容量 +3 发",
                 "benefit": 1
               }
@@ -14103,8 +14221,7 @@
               "组合适配｜与收束器、散弹枪消音器同时安装时，自动使用兼容外壳。"
             ],
             "stats": {
-              "mag_delta": 3,
-              "ads_percent": 0.1
+              "mag_delta": 3
             }
           }
         ],
@@ -16557,16 +16674,12 @@
             "description": "12K 专属封闭圆鼓，钢与聚合物结合，暗金环线。",
             "effects": [
               {
-                "text": "开镜耗时 +8%",
+                "text": "开镜耗时 +10%",
                 "benefit": -1
               },
               {
                 "text": "换弹耗时 +30%",
                 "benefit": -1
-              },
-              {
-                "text": "子弹物理伤害 +2%",
-                "benefit": 1
               },
               {
                 "text": "弹匣容量 +12 发",
@@ -16579,8 +16692,7 @@
             "stats": {
               "mag_delta": 12,
               "reload_mult": 1.3,
-              "ads_percent": 0.08,
-              "physical_damage_mult": 1.02
+              "ads_percent": 0.1
             }
           }
         ],
@@ -16824,19 +16936,19 @@
             "description": "哑黑长筒外壳与尾部连接环。",
             "effects": [
               {
-                "text": "子弹物理伤害 +6%",
+                "text": "子弹物理伤害 +5%",
                 "benefit": 1
               },
               {
-                "text": "暴击伤害 +16%",
+                "text": "暴击伤害 +15%",
                 "benefit": 1
               },
               {
-                "text": "后坐力 -16%",
+                "text": "后坐力 -15%",
                 "benefit": 1
               },
               {
-                "text": "枪械稳定性 +18%",
+                "text": "枪械稳定性 +20%",
                 "benefit": 1
               },
               {
@@ -16844,17 +16956,17 @@
                 "benefit": -1
               },
               {
-                "text": "子弹速度 -10%",
+                "text": "子弹速度 -25%",
                 "benefit": -1
               }
             ],
             "stats": {
-              "physical_damage_mult": 1.06,
-              "crit_damage_bonus": 0.16,
-              "recoil_mult": 0.84,
-              "stability_mult": 1.18,
-              "bullet_speed_mult": 0.9,
-              "ads_percent": 0.1
+              "physical_damage_mult": 1.05,
+              "crit_damage_bonus": 0.15,
+              "recoil_mult": 0.85,
+              "stability_mult": 1.2,
+              "ads_percent": 0.1,
+              "bullet_speed_mult": 0.75
             },
             "special_effects": [
               "消音｜降低开火声与枪口火光。"
@@ -16971,7 +17083,7 @@
                 "benefit": 1
               },
               {
-                "text": "后坐力 -12%",
+                "text": "后坐力 -15%",
                 "benefit": 1
               },
               {
@@ -16979,15 +17091,15 @@
                 "benefit": 1
               },
               {
-                "text": "换弹耗时 -23%",
+                "text": "换弹耗时 -20%",
                 "benefit": 1
               }
             ],
             "stats": {
+              "crit_damage_bonus": 0.1,
+              "recoil_mult": 0.85,
               "stability_mult": 1.35,
-              "recoil_mult": 0.88,
-              "reload_mult": 0.7692307692307692,
-              "crit_damage_bonus": 0.1
+              "reload_mult": 0.8
             },
             "special_effects": []
           },
@@ -17205,18 +17317,18 @@
               "战术挂件接口｜安装后解锁一个战术挂件槽，可安装通用镭射或手电；切回原厂枪身时自动撤下战术挂件。"
             ],
             "stats": {
-              "physical_damage_mult": 1.08,
-              "crit_damage_bonus": 0.15,
+              "physical_damage_mult": 1.1,
+              "crit_damage_bonus": 0.25,
               "recoil_mult": 0.9,
               "stability_mult": 1.2
             },
             "effects": [
               {
-                "text": "子弹物理伤害 +8%",
+                "text": "子弹物理伤害 +10%",
                 "benefit": 1
               },
               {
-                "text": "暴击伤害 +15%",
+                "text": "暴击伤害 +25%",
                 "benefit": 1
               },
               {

@@ -5,7 +5,7 @@ Export the complete FPSGAME firearm modification catalog from authoritative game
 GunsmithSystem.cpp / GunsmithRefitMode.h rules) into a structured, styled Excel workbook.
 
 Output (WORKFLOW.md §4.1):
-  D:/FPS3D/FPSGAME/Docs/Weapons/枪械改造件总表_20261225.xlsx
+  D:/FPS3D/FPSGAME/Docs/Weapons/枪械改造件总表_20261227.xlsx
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from openpyxl.utils import get_column_letter
 PROJECT_ROOT = Path(r"D:\FPS3D\FPSGAME")
 GUNSMITH_PATH = PROJECT_ROOT / "Content" / "ColdSteelData" / "gunsmith.json"
 ITEMS_PATH = PROJECT_ROOT / "Content" / "ColdSteelData" / "items.json"
-DEFAULT_OUTPUT = PROJECT_ROOT / "Docs" / "Weapons" / "枪械改造件总表_20261225.xlsx"
+DEFAULT_OUTPUT = PROJECT_ROOT / "Docs" / "Weapons" / "枪械改造件总表_20261227.xlsx"
 
 # ---------------------------------------------------------------------------
 # Authoritative C++ rules mirrored 1:1 from Source/FPSGAME/Weapons/*.h/.cpp
@@ -211,6 +211,8 @@ def compute_tier(weapon_id: str, slot: str, opt_id: str) -> str:
     if (weapon_id == "ue_pit_viper2011" and slot == "reargrip" and opt_id == "pit_viper_vip_scales"):
         return "特殊改造"
     if (weapon_id == "ue_pit_viper2011" and slot == "muzzle" and opt_id == "pit_viper_si_compensator"):
+        return "特殊改造"
+    if (weapon_id == "ue_dan_wesson715" and slot == "reargrip" and opt_id == "dw715_target_wood_grip"):
         return "特殊改造"
     if (weapon_id == "ue_g18" and slot == "magazine" and opt_id == "g18_drum_50"):
         return "特殊改造"
@@ -824,7 +826,7 @@ def build_overview_sheet(ws, weapons_meta, shared_rows, exclusive_rows, per_weap
         ws,
         max_col,
         "FPSGAME 枪械改造件总表 · 总览与统计面板",
-        "数据真源：Content/ColdSteelData/gunsmith.json + items.json + GunsmithModificationTier.h / GunsmithSystem.cpp / GunsmithRefitMode.h（全公式自动汇总，2026-12-25）",
+        "数据真源：Content/ColdSteelData/gunsmith.json + items.json + GunsmithModificationTier.h / GunsmithSystem.cpp / GunsmithRefitMode.h（全公式自动汇总，2026-12-27）",
     )
 
     all_end = 3 + len(all_rows)

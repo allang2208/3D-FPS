@@ -20,11 +20,13 @@ struct FTrack
     const FKey* Samples;
     int32 Count,Peak;
     float Hz,Recoil,Shake,StabilityMultiplier;
+    const TCHAR* Definition = nullptr;
 };
 #include "PistolRecoilCalibration.inl"
 #include "X13Recoil.inl"
 #include "DualAkimboMW19Recoil.inl"
 #include "DualRevolversMW19Recoil.inl"
+#include "RevolverSingleRecoil.inl"
 
 enum class EFill : uint8 { Native, Reference, Feed, Marksman, Bolt, Tube, Pump };
 struct FLongProfile
@@ -36,10 +38,23 @@ struct FLongProfile
 };
 #include "LongGunCalibration.inl"
 
-static const FTrack* FindTrack(const UAnimSequence* Clip)
+static const FTrack* FindTrack(const UAnimSequence* Clip,const FString& Definition)
 {
     if(!Clip)return nullptr;
     const FString Path=Clip->GetPathName();
+    if(!Definition.IsEmpty())
+    {
+        for(const auto& Track:RevolverSingleTracks)
+            if(Track.Definition && Definition.Equals(Track.Definition,ESearchCase::IgnoreCase)
+                && Path.Equals(Track.Path,ESearchCase::IgnoreCase))
+                return &Track;
+    }
+    for(const auto& Track:RevolverSingleTracks)
+        if(!Track.Definition && Path.Equals(Track.Path,ESearchCase::IgnoreCase))
+            return &Track;
+    for(const auto& Track:RevolverSingleTracks)
+        if(Path.Equals(Track.Path,ESearchCase::IgnoreCase))
+            return &Track;
     for(const auto& Track:MW19AkimboTracks)
         if(Path.Equals(Track.Path,ESearchCase::IgnoreCase))return &Track;
     for(const auto& Track:MW19RevolverTracks)
@@ -106,9 +121,10 @@ bool FPlayer::Matches(const UAnimSequence* Clip) const
     return Current.Track&&Clip&&Sequence.Get()==Clip;
 }
 
-bool FPlayer::Begin(UAnimSequence* Clip,const FWeaponHandling& Handling,float Modifier,float PlayRate,double Now)
+bool FPlayer::Begin(UAnimSequence* Clip,const FWeaponHandling& Handling,float Modifier,float PlayRate,double Now,
+    const FString& Definition)
 {
-    const auto* Track=FindTrack(Clip);
+    const auto* Track=FindTrack(Clip,Definition);
     if(!Track||Clip->GetPlayLength()<=UE_SMALL_NUMBER)
     {
         Reset();

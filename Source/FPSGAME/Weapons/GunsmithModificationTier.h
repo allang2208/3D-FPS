@@ -189,6 +189,7 @@ inline EGunsmithModificationTier Tier(const FString& Weapon,const FString& SlotK
         return EGunsmithModificationTier::Special;
     const bool VipGrip=Weapon==TEXT("ue_pit_viper2011")&&SlotKey==TEXT("reargrip")&&Id==TEXT("pit_viper_vip_scales");
     const bool SiMuzzle=Weapon==TEXT("ue_pit_viper2011")&&SlotKey==TEXT("muzzle")&&Id==TEXT("pit_viper_si_compensator");
+    const bool Dw715TargetGrip=Weapon==TEXT("ue_dan_wesson715")&&SlotKey==TEXT("reargrip")&&Id==TEXT("dw715_target_wood_grip");
     const bool G18Drum=Weapon==TEXT("ue_g18")&&SlotKey==TEXT("magazine")&&Id==TEXT("g18_drum_50");
     const bool ShotgunMuzzle=SlotKey==TEXT("muzzle")&&
         (Id==TEXT("shotgun_choke")||Id==TEXT("shotgun_birdcage_flash_hider")||Id==TEXT("shotgun_suppressor")||Id==TEXT("shotgun_duckbill"));
@@ -197,7 +198,7 @@ inline EGunsmithModificationTier Tier(const FString& Weapon,const FString& SlotK
          ||(Weapon==TEXT("ue_m870")&&Id==TEXT("m870_tube_extension")));
     const bool M870Trigger=Weapon==TEXT("ue_m870")&&SlotKey==TEXT("trigger")&&Id==TEXT("m870_lightweight_trigger_kit");
     const bool Special=
-        VipGrip || SiMuzzle || G18Drum || ShotgunMuzzle || ShotgunTube || M870Trigger ||
+        VipGrip || SiMuzzle || Dw715TargetGrip || G18Drum || ShotgunMuzzle || ShotgunTube || M870Trigger ||
         ((Weapon==TEXT("ue_frost_crystal_sword")||Weapon==TEXT("ue_rune_sword")) &&
             SlotKey==TEXT("pommel") && (Id==TEXT("pommel_mana_orb")||Id==TEXT("ballast_rune"))) ||
         (Weapon==TEXT("ue_xuanchi_zhenyue") && SlotKey==TEXT("guard") && Id==TEXT("panchi_zhanyue")) ||

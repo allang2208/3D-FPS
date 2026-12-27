@@ -106,6 +106,22 @@ inline void FactorySections(USkeletalMeshComponent* Host,bool Visible)
         }
     }
 }
+inline void ApplyAttachmentRenderFlags(UStaticMeshComponent* Part,const USkeletalMeshComponent* Host)
+{
+    if(!Part||!Host)return;
+    if(Part->GetCollisionEnabled()!=ECollisionEnabled::NoCollision)Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    if(Part->CastShadow)Part->SetCastShadow(false);
+    if(Part->bReceivesDecals)Part->bReceivesDecals=false;
+    if(Part->bVisibleInRayTracing)Part->SetVisibleInRayTracing(false);
+    if(Part->bAffectDistanceFieldLighting)Part->SetAffectDistanceFieldLighting(false);
+    if(Part->bAffectDynamicIndirectLighting)Part->SetAffectDynamicIndirectLighting(false);
+    if(Part->LDMaxDrawDistance<=0.f||Part->LDMaxDrawDistance>4500.f)Part->SetCullDistance(4500.f);
+    Part->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);
+    Part->SetOnlyOwnerSee(Host->bOnlyOwnerSee);
+    Part->SetOwnerNoSee(Host->bOwnerNoSee);
+    Part->SetVisibility(Host->IsVisible());
+    Part->SetHiddenInGame(Host->bHiddenInGame);
+}
 inline UStaticMeshComponent* Configure(AActor* Owner,USkeletalMeshComponent* Host,UStaticMeshComponent* Part,const FString& Definition,bool Advanced=false,const FString& Variant=Id)
 {
     if(!Host||!Host->GetSkeletalMeshAsset())return Part;
@@ -116,14 +132,16 @@ inline UStaticMeshComponent* Configure(AActor* Owner,USkeletalMeshComponent* Hos
         Part->SetupAttachment(Host,TEXT("WPN_root"));
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Part->SetCastShadow(false);Part->bReceivesDecals=false;
-        Part->SetVisibleInRayTracing(false);Part->SetAffectDistanceFieldLighting(false);Part->SetAffectDynamicIndirectLighting(false);Part->RegisterComponent();
+        Part->SetVisibleInRayTracing(false);Part->SetAffectDistanceFieldLighting(false);Part->SetAffectDynamicIndirectLighting(false);
+        Part->SetCullDistance(4500.f);
+        Part->RegisterComponent();
     }
-    else Part->AttachToComponent(Host,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));
+    else if(Part->GetAttachParent()!=Host||Part->GetAttachSocketName()!=TEXT("WPN_root"))
+        Part->AttachToComponent(Host,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));
     if(Part->GetStaticMesh()!=Mesh)Part->EmptyOverrideMaterials();
     Part->SetStaticMesh(Mesh);
     Part->SetRelativeTransform(Definition==TEXT("ue_m24")?M24Attachments::Mount(Host):FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f)));
-    Part->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);Part->SetOnlyOwnerSee(Host->bOnlyOwnerSee);
-    Part->SetVisibility(Host->IsVisible());Part->SetHiddenInGame(Host->bHiddenInGame);
+    ApplyAttachmentRenderFlags(Part,Host);
     FactorySections(Host,false);return Part;
 }
 inline UStaticMeshComponent* ConfigureM24Grip(AActor* Owner,USkeletalMeshComponent* Host,UStaticMeshComponent* Part,const FString& Variant)
@@ -135,12 +153,15 @@ inline UStaticMeshComponent* ConfigureM24Grip(AActor* Owner,USkeletalMeshCompone
     {
         Part=NewObject<UStaticMeshComponent>(Owner);Part->SetupAttachment(Host,TEXT("WPN_root"));
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetCastShadow(false);Part->bReceivesDecals=false;
-        Part->SetVisibleInRayTracing(false);Part->SetAffectDistanceFieldLighting(false);Part->SetAffectDynamicIndirectLighting(false);Part->RegisterComponent();
+        Part->SetVisibleInRayTracing(false);Part->SetAffectDistanceFieldLighting(false);Part->SetAffectDynamicIndirectLighting(false);
+        Part->SetCullDistance(4500.f);
+        Part->RegisterComponent();
     }
-    else Part->AttachToComponent(Host,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));
-    Part->EmptyOverrideMaterials();Part->SetStaticMesh(Mesh);
+    else if(Part->GetAttachParent()!=Host||Part->GetAttachSocketName()!=TEXT("WPN_root"))
+        Part->AttachToComponent(Host,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));
+    if(Part->GetStaticMesh()!=Mesh)Part->EmptyOverrideMaterials();
+    Part->SetStaticMesh(Mesh);
     Part->SetRelativeTransform(M24Attachments::Mount(Host));
-    Part->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);Part->SetOnlyOwnerSee(Host->bOnlyOwnerSee);
-    Part->SetVisibility(Host->IsVisible());Part->SetHiddenInGame(Host->bHiddenInGame);return Part;
+    ApplyAttachmentRenderFlags(Part,Host);return Part;
 }
 }

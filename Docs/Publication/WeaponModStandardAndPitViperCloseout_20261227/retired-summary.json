@@ -1,0 +1,63 @@
+{
+  "batch": "WeaponModStandardAndPitViperCloseout_20261227",
+  "timestamp": "2026-12-27T11:26:16",
+  "same_drive_archive_only": true,
+  "space_released_bytes": 0,
+  "total_files_archived": 463,
+  "total_bytes_archived": 1291086934,
+  "total_mib_archived": 1231.28,
+  "skipped_count": 0,
+  "skipped": [],
+  "by_drive": {
+    "D": {
+      "trash_root": "D:/FPS3D/FPSGAME/trash/WeaponModStandardAndPitViperCloseout_20261227",
+      "files": 414,
+      "bytes": 923728894,
+      "mib": 880.94
+    },
+    "F": {
+      "trash_root": "F:/FPSGAMEData/trash/WeaponModStandardAndPitViperCloseout_20261227",
+      "files": 49,
+      "bytes": 367358040,
+      "mib": 350.34
+    }
+  },
+  "by_reason": {
+    "oneoff_work_scratch_and_qa_frames": {
+      "files": 382,
+      "bytes": 922971993,
+      "mib": 880.21
+    },
+    "oneoff_diag_script": {
+      "files": 4,
+      "bytes": 33627,
+      "mib": 0.03
+    },
+    "oneoff_qa_script": {
+      "files": 14,
+      "bytes": 164123,
+      "mib": 0.16
+    },
+    "superseded_concept_script": {
+      "files": 9,
+      "bytes": 268753,
+      "mib": 0.26
+    },
+    "python_bytecode_cache": {
+      "files": 5,
+      "bytes": 290398,
+      "mib": 0.28
+    },
+    "review_screenshots_and_plates": {
+      "files": 41,
+      "bytes": 90259731,
+      "mib": 86.08
+    },
+    "superseded_concept_stage_artifact": {
+      "files": 8,
+      "bytes": 277098309,
+      "mib": 264.26
+    }
+  },
+  "full_manifest_local_path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/WeaponModStandardAndPitViperCloseout_20261227/retired.json"
+}

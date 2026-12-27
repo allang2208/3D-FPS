@@ -33,7 +33,8 @@ struct FImpulse
 class FPlayer
 {
 public:
-    bool Begin(UAnimSequence* Clip,const FWeaponHandling& Handling,float Modifier,float PlayRate,double Now);
+    bool Begin(UAnimSequence* Clip,const FWeaponHandling& Handling,float Modifier,float PlayRate,double Now,
+        const FString& Definition=FString());
     bool BeginLong(const FString& Definition,UAnimSequence* Clip,const FWeaponHandling& Handling,
         float Modifier,float PlayRate,double Now,float FillScale);
     bool IsLong() const { return Current.LongGun!=nullptr; }

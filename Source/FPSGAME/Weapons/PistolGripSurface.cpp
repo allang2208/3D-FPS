@@ -98,9 +98,36 @@ UStaticMeshComponent* Configure(AActor* Owner, USkeletalMeshComponent* Host,
         Existing->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Existing->SetCastShadow(false);
         Existing->bReceivesDecals = false;
+        Existing->SetVisibleInRayTracing(false);
+        Existing->SetAffectDistanceFieldLighting(false);
+        Existing->SetAffectDynamicIndirectLighting(false);
+        Existing->SetCullDistance(4500.f);
         Existing->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);
         Existing->SetOnlyOwnerSee(Host->bOnlyOwnerSee);
+        Existing->SetOwnerNoSee(Host->bOwnerNoSee);
         Existing->RegisterComponent();
+    }
+    else
+    {
+        if (Existing->GetAttachParent() != Host || Existing->GetAttachSocketName() != Bone)
+            Existing->AttachToComponent(Host, FAttachmentTransformRules::KeepRelativeTransform, Bone);
+        if (Existing->GetCollisionEnabled() != ECollisionEnabled::NoCollision)
+            Existing->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        if (Existing->CastShadow)
+            Existing->SetCastShadow(false);
+        if (Existing->bReceivesDecals)
+            Existing->bReceivesDecals = false;
+        if (Existing->bVisibleInRayTracing)
+            Existing->SetVisibleInRayTracing(false);
+        if (Existing->bAffectDistanceFieldLighting)
+            Existing->SetAffectDistanceFieldLighting(false);
+        if (Existing->bAffectDynamicIndirectLighting)
+            Existing->SetAffectDynamicIndirectLighting(false);
+        if (Existing->LDMaxDrawDistance <= 0.f || Existing->LDMaxDrawDistance > 4500.f)
+            Existing->SetCullDistance(4500.f);
+        Existing->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);
+        Existing->SetOnlyOwnerSee(Host->bOnlyOwnerSee);
+        Existing->SetOwnerNoSee(Host->bOwnerNoSee);
     }
     Existing->EmptyOverrideMaterials();
     Existing->SetStaticMesh(Mesh);

@@ -197,6 +197,8 @@ def eval_mod_tier(weapon: str, slot: str, opt_id: str) -> str:
         return "special"
     if weapon == "ue_pit_viper2011" and slot == "muzzle" and opt_id == "pit_viper_si_compensator":
         return "special"
+    if weapon == "ue_dan_wesson715" and slot == "reargrip" and opt_id == "dw715_target_wood_grip":
+        return "special"
     if weapon == "ue_g18" and slot == "magazine" and opt_id == "g18_drum_50":
         return "special"
     if slot == "muzzle" and opt_id in ("shotgun_choke", "shotgun_birdcage_flash_hider", "shotgun_suppressor", "shotgun_duckbill"):

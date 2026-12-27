@@ -1,0 +1,58 @@
+{
+  "batch": "WeaponModStandardAndPitViperCloseout_20261227",
+  "base_origin_main": "9aad08274",
+  "direct_published_summary": {
+    "new_self_contained_source_files": [
+      "Source/FPSGAME/Weapons/RevolverSingleRecoil.inl (extracted UE 5.8 WPN_root motion tracks for DW715 & RSh-12 single-right hip/ADS, left-two-hand, and dual-left fire sequences)"
+    ],
+    "modified_self_contained_source_files": [
+      "Source/FPSGAME/Weapons/GunplayRecoilMotion.h & Source/FPSGAME/Weapons/GunplayRecoilMotion.cpp (adds optional Definition parameter to FPlayer::Begin & Definition-first FindTrack(Clip, Definition) for shared-clip DW715 vs RSh-12 recoil baseline calibration; backward-compatible default arg)",
+      "Source/FPSGAME/Weapons/SniperSkeletonStock.h (adds idempotent ApplyAttachmentRenderFlags enforcing NoCollision/CastShadow=false/ReceivesDecals=false/VisibleInRayTracing=false/AffectDistanceFieldLighting=false/AffectDynamicIndirectLighting=false/CullDistance=4500cm/SetOwnerNoSee across Configure & ConfigureM24Grip)",
+      "Source/FPSGAME/Weapons/PistolGripSurface.cpp (idempotent 1P rendering isolation & CullDistance=4500cm + SetOwnerNoSee on both newly created and reused grip overlay components while preserving SetVisibility(true) for dual CopyLeftAttachments)"
+    ],
+    "surgically_patched_shared_files": [
+      "Source/FPSGAME/Weapons/GunsmithModificationTier.h (promotes ue_dan_wesson715 / reargrip / dw715_target_wood_grip to EGunsmithModificationTier::Special without leaking concurrent sessions' unrelated tier changes)",
+      "Config/DefaultGame.ini (adds +DirectoriesToAlwaysCook=(Path=\"/Game/Weapons/LMG201/Cover10\") for runtime-string SK_LMG201_Cover10 packaging safety)",
+      "Content/ColdSteelData/gunsmith.json (applies exact 24+1 exclusive firearm modification rebalance + pit_viper_vip_scales -10% recoil / +10% stability / -25% hip spread onto origin/main baseline without leaking concurrent sessions' edits)",
+      "Content/ColdSteelData/items.json (adds mod_plan_ue_dan_wesson715_reargrip_dw715_target_wood_grip & syncs the 3 already-published qbz191_argent_* blueprint descriptions onto origin/main baseline; the other 9 Special/Legendary blueprints belong to a separate unpublished blueprint-generation batch and are already synced locally)",
+      "Tools/Items/EquipmentBlueprint/Learning/generate_modification_plans.py (adds dw715_target_wood_grip special tier rule onto origin/main baseline)",
+      "Tools/UI/export_firearm_modifications_xlsx.py (adds dw715_target_wood_grip special tier rule & 2026-12-27 workbook default output onto origin/main baseline)",
+      "Docs/Production/README.md (appends this conversation's 7 deliverable entries & WeaponBatchCloseout_20261227 record onto origin/main baseline)"
+    ],
+    "retained_production_tools": [
+      "Tools/Weapons/BalancedRearGripV2_20261226/{build_balanced_concept_r1.py,step1_build_bpg18m_hilo.py,step2_bake_bpg18m_4k_pbr.py,step3a_render_bpg18m_icon_raw_blender.py,step3b_compose_bpg18m_icons.py,step4_import_m16v2_and_bpg18m_ue5.py}",
+      "Tools/Weapons/LMGAndM24RearGripFix_20261226/{step0_backup_and_probe_ue5.py,step1_build_m24_ugr2_suite_blender.py,step1b_fix_m24_stock_necks_blender.py,step1c_level_m24_carbon_adv.py,step2_build_3lmgs_ugr2_v631_blender.py,step3_import_m24_and_3lmgs_ue5.py,step3b_reimport_m24_stocks_ue5.py}",
+      "Tools/Weapons/SniperSkeletonStockV2_20261226/{step0_export_sniper_sources_ue5.py,step1_build_sss26m_hilo.py,step2_bake_sss26m_4k_pbr.py,step3_assemble_4_sniper_bins.py,step4_compose_sss26m_icon.py,step5_import_sss26m_ue5.py}",
+      "Tools/Weapons/MW19BoltSlapR8Restore_20261226/{author_r8_restore.py,deploy_58_and_backup.py,import_2_drums_and_verify_all_60.py}",
+      "Tools/Weapons/FirearmExclusiveModRebalance_20261227/{apply_exclusive_rebalance.py,verify_exclusive_rebalance.py}",
+      "Tools/Weapons/RevolverRecoilCalibration_20261227/{extract_revolver_recoil_ue.py,build_revolver_recoil_inl.py,verify_revolver_calibration.py}",
+      "Tools/Weapons/PitViperZFightFix_20261227/{step0_backup_export_and_before_d3d12.py,step1_fix_all7_pitviper_zfight_blender.py,step2_import_all7_pitviper_ue5.py}"
+    ],
+    "distilled_skills": [
+      "skills/ue5-weapon-workflow/references/sniper-stock-revolver-recoil-and-zfight-contracts.md",
+      "skills/ue5-weapon-workflow/SKILL.md",
+      "skills/_shared/fpsgame-task-closeout-audit/references/closeout-audit-checklist.md"
+    ],
+    "publication_files": [
+      "Docs/Publication/WeaponModStandardAndPitViperCloseout_20261227/README.md",
+      "Docs/Publication/WeaponModStandardAndPitViperCloseout_20261227/retired-summary.json",
+      "Docs/Publication/WeaponModStandardAndPitViperCloseout_20261227/Integration/order.json"
+    ]
+  },
+  "local_host_only_hooks_excluded_to_prevent_concurrent_leak": [
+    "Source/FPSGAME/FPSGAMECharacterFiring.cpp (local split not yet on origin/main; carries UsesBasiliskMotion() calibrated ShotMotion.Begin(Definition) and IsLoneLeftHandRig() ADS camera factor)",
+    "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp (not yet on origin/main; carries !IsRunningDedicatedServer() SniperSkeletonStock preload for M24 Native/Advanced, SVD, and SVCh)",
+    "Source/FPSGAME/Weapons/M4HK416BoltSlapPresentation.h (local unpublished MW19 synthetic bolt-slap branch disabled via SupportsMW19BoltSlap=false; origin/main already has no synthetic MW19 bolt-slap branch)"
+  ],
+  "local_binary_dependencies_not_committed": [
+    "/Game/Weapons/RearGripUGR2/Grips/SM_UGR2_Balanced + MI_BPG18M_V2 + 4K T_BPG18M_V2_{BC,ORM,N} + 4x 2K T_UGR2_* guard textures",
+    "/Game/Weapons/M16A2/{Gameplay20260919/SK_M16_Manny,DawnVerdict_20261214/SK_M16_DawnVerdict_Manny,AstralOrrery_20261215/SK_M16_AstralOrrery_Manny} (Plan A V2 zero-seam streamline collar)",
+    "/Game/Weapons/{M249/SK_M249_V7,PKMLowpoly20260922/Accessories14/SK_PKM_Manny_Modular,LMG201/Cover10/SK_LMG201_Cover10} + /Game/Weapons/M24/ReceiverGripRebuild20261031/Meshes/SM_M24_{AdvancedFront_ForIndependentGrip,PistolGrip_Default,ReceiverStock_Advanced,ReceiverStock_Native}",
+    "/Game/Weapons/SkeletonSniperStock20261031/{Meshes/SM_SniperSkeleton_{SVCH,SVD},Materials/MI_SSS26M_Weathered,Textures/T_SSS26M_{BC,ORM,N}} + /Game/Weapons/M24/CarbonSpine20261104/Meshes/SM_M24_CarbonSpine_Advanced (+4.104 deg leveled)",
+    "60x MW19 R8 restored empty-reload AnimSequences under /Game/Weapons/{M4A1_MW19_R8,M16A2/MW19_R1}",
+    "7x Pit Viper 2011 SkeletalMeshes under /Game/Weapons/{PitViper2011,DualAkimboMW19_20261220/PitViper2011} (V2 Z-fight fix, 0 _001 root bones, 5 Skeleton assets untouched)",
+    "Content/ColdSteelData/AttachmentIcons20260913/{,FramedFirearms/}{reargrip_balanced_reargrip,stock_sniper_skeleton_stock}.png + Docs/Weapons/枪械改造件总表_20261227.xlsx",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/{BalancedRearGripV2_20261226,RearGripUnifiedStandard_20261225,SniperSkeletonStockV2_20261226,MW19BoltSlapR8Restore_20261226,FirearmExclusiveModRebalance_20261227,RevolverRecoilCalibration_20261227,PitViperZFightFix_20261227,WeaponModStandardAndPitViperCloseout_20261227}/"
+  ],
+  "note": "All 463 redundant/intermediate/review artifacts (1,231.28 MiB across D+F) archived reversibly to trash/ with 100% SHA-256 verification. All 6 primary C++ edits compiled into UnrealEditor-FPSGAME.dll (2026-12-27 02:29:20); 3 closeout P0 C++ edits compiled 0-error .obj & UnrealEditor-FPSGAME.lib (2026-12-27 11:13:44), final DLL overwrite deferred only while 3 unrelated background UnrealEditor-Cmd.exe processes hold DLL handle. runtime_tested=false."
+}
