@@ -619,5 +619,117 @@
     "world_mesh": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Boots/Pickups/SM_TS01H_Boots_Pickup.SM_TS01H_Boots_Pickup",
     "ue_equipment_icon_mesh": "",
     "desc": "暗影石墨高帮重装突击作战靴。炭灰磨砂牛巴革拼接 1000D 弹道考杜拉靴筒、曜石 TPU 环抱护头与高抓地 Vibram 深齿大底，配钛灰快穿金属鞋带钩。"
+  },
+  "ue_priestess_guard_helmet": {
+    "name": "密陵守卫翎盔",
+    "defense": {
+      "base": 29,
+      "perEnhance": 2.45,
+      "enhanceCurve": 0.35,
+      "magicBase": 2,
+      "magicPerEnhance": 0.65,
+      "magicEnhanceCurve": 0.02
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.06,
+      "critRes": 10,
+      "castSpeedPercent": -0.04
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "priestess_guard",
+    "setBonusDesc": "密陵守卫重铠五件套：穿齐五件获得物理防御 +15%、负面状态持续时间 -20%。"
+  },
+  "ue_priestess_guard_cuirass": {
+    "name": "密陵守卫胸铠",
+    "defense": {
+      "base": 45,
+      "perEnhance": 3.9,
+      "enhanceCurve": 0.55,
+      "magicBase": 4,
+      "magicPerEnhance": 1.65,
+      "magicEnhanceCurve": 0.05
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.13,
+      "con": 5,
+      "critRes": 12,
+      "moveSpeedPercent": -0.06
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "priestess_guard",
+    "setBonusDesc": "密陵守卫重铠五件套：穿齐五件获得物理防御 +15%、负面状态持续时间 -20%。"
+  },
+  "ue_priestess_guard_legs": {
+    "name": "密陵守卫腿甲",
+    "defense": {
+      "base": 27,
+      "perEnhance": 2.35,
+      "enhanceCurve": 0.31,
+      "magicBase": 2,
+      "magicPerEnhance": 0.85,
+      "magicEnhanceCurve": 0.02
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.07,
+      "stunResist": 30,
+      "moveSpeedPercent": -0.04
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "priestess_guard",
+    "setBonusDesc": "密陵守卫重铠五件套：穿齐五件获得物理防御 +15%、负面状态持续时间 -20%。"
+  },
+  "ue_priestess_guard_gauntlets": {
+    "name": "密陵守卫护手",
+    "defense": {
+      "base": 13,
+      "perEnhance": 1.2,
+      "enhanceCurve": 0.16,
+      "magicBase": 1,
+      "magicPerEnhance": 0.45,
+      "magicEnhanceCurve": 0.01
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "meleeDamagePercent": 0.09,
+      "str": 3,
+      "reloadSpeed": -0.08,
+      "bowDrawSpeed": -0.08
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "priestess_guard",
+    "setBonusDesc": "密陵守卫重铠五件套：穿齐五件获得物理防御 +15%、负面状态持续时间 -20%。"
+  },
+  "ue_priestess_guard_boots": {
+    "name": "密陵守卫战靴",
+    "defense": {
+      "base": 16,
+      "perEnhance": 1.45,
+      "enhanceCurve": 0.23,
+      "magicBase": 1,
+      "magicPerEnhance": 0.6,
+      "magicEnhanceCurve": 0.02
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "stunResist": 30,
+      "meleeStaminaCost": -0.055,
+      "moveSpeedPercent": -0.04
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "priestess_guard",
+    "setBonusDesc": "密陵守卫重铠五件套：穿齐五件获得物理防御 +15%、负面状态持续时间 -20%。"
   }
 }

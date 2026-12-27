@@ -14,7 +14,7 @@
 - 正式 FPSGAMEEditor Win64 Development 构建 成功。[正式模块检查](F:/FPSGAMEData/ArtProduction/HandBrain/R9Live_20261226/audit-20261226-204645.log) 53 项通过，0 项失败。[测试源码](../../Source/FPSGAME/Development/HandBrainSealAuditCommandlet.cpp) 在隔离用户目录、临时世界使用实际蓝图与玩家，并用本地控制器接管角色检查相机。复用 R5 检查命令，日志中的 HB5_AUDIT 是沿用的检查前缀。
 - 左掌 0.50 秒至 0.80 秒由 90.97 cm 移至 39.72 cm。命中时测得水平视野从 107.512° 收至 91.124°。检查了左右掌分离、第一印和第二印、躲避、净化、镜头与视角切换、准星控制方向、瞄准倍率、击退、恐惧保护、掩体和打断。默认场景结算 81 点伤害，0.78 秒仍受缚，0.81 秒已释放。
 - 首轮接入发现并修正了命中前的微小镜头插值和左手横向符号。首轮检测记录已归档，以上以最终检查为准。
-- [命中录像](F:/FPSGAMEData/ArtReviews/Monsters/HandBrain_R9Live_20261226/caught.mp4) · [侧移离开](F:/FPSGAMEData/ArtReviews/Monsters/HandBrain_R9Live_20261226/escape.mp4)。在新进程中重新加载正式效果配置，直接使用蓝图和 C++ 生成的两只手。镜头与走位为离屏预设，未运行交互编辑器、实机联机或全武器测试。最终补强的提前净化退出逻辑另以正式模块的控制器检查覆盖。
+- [审片与临时文件归档](combat-release-20261227.md)。在新进程中重新加载正式效果配置，直接使用蓝图和 C++ 生成的两只手。镜头与走位为离屏预设，未运行交互编辑器、实机联机或全武器测试。最终补强的提前净化退出逻辑另以正式模块的控制器检查覆盖。
 - 正式检查通过后，将本次临时验证的 10 个私有编译输出移至工程 `trash/handbrain-r9-live-20261226/`，合计 103,289,276 字节，同盘可逆归档，释放 0 字节。[归档清单](F:/FPSGAMEData/ArtProduction/HandBrain/R9Live_20261226/private-objects-archive.json)。最终归档与恢复以[发布记录](../Publication/HandBrainR9_20261226/README.md)为准。
 
 ## 制作与恢复

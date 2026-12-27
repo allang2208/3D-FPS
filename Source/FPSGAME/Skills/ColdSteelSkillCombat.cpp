@@ -413,7 +413,7 @@ void ColdSteelSkills::NotifyKillByOwner(UGameInstance* GameInstance,AController*
 {
     if(!GameInstance||!Victim||!Victim->HasAuthority())return;
     FEclipseBowImpact::OnDeath(Victim);
-    MonsterTraits::TryRollCrystalDeathDrop(Victim,Instigator);
+    MonsterTraits::TryDropDeathLoot(Victim,Instigator);
     const auto* Killer=Cast<AFPSGAMECharacter>(Instigator?Instigator->GetPawn():nullptr);
     if(!Killer||Killer==Victim)return;
     UColdSteelStatusModel* Model=ColdSteelAuthority::ForPawn(Killer);

@@ -55,6 +55,35 @@ void UHandBrainGripLease::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME_CONDITION(UHandBrainGripLease,EndAt,COND_OwnerOnly);
+    DOREPLIFETIME_CONDITION(UHandBrainGripLease,GrantedSeconds,COND_OwnerOnly);
+}
+
+void UHandBrainGripLease::OnRep_EndAt()
+{
+    LocalEndAt=0.;
+    if(EndAt<=0. || GrantedSeconds<=0.f || !GetWorld())return;
+    const double LocalNow=GetWorld()->GetTimeSeconds();
+    const auto* GS=GetWorld()->GetGameState();
+    const double Raw=GS ? EndAt-GS->GetServerWorldTimeSeconds() : double(GrantedSeconds);
+    // A loading hitch on a listen server can put the guest's estimated server
+    // time well past an entire new hold. Only anchor on a new lease, never on
+    // each status packet. Owner-only zero from the server always wins.
+    const double Left=Raw>0. && Raw<=GrantedSeconds+.10 ? FMath::Min(Raw,double(GrantedSeconds)) : double(GrantedSeconds);
+    LocalEndAt=LocalNow+Left;
+#if WITH_EDITOR
+    if(FParse::Param(FCommandLine::Get(),TEXT("HandBrainWire")))
+        UE_LOG(LogTemp,Display,TEXT("HBW_LEASE raw=%.3f local=%.3f grant=%.3f"),Raw,Left,GrantedSeconds);
+#endif
+}
+
+double UHandBrainGripLease::LocalBindEnd(const AActor* Victim,double RemoteEnd,double DefaultEnd)
+{
+    if(!Victim || RemoteEnd<=0.)return DefaultEnd;
+    const auto* Lease=Victim->FindComponentByClass<UHandBrainGripLease>();
+    // The general status clock is quantized at 50 ms. An unrelated root can
+    // extend past this grip; do not clamp it to the monster's deadline.
+    return Lease && Lease->LocalEndAt>0. && Lease->EndAt>0. && FMath::Abs(Lease->EndAt-RemoteEnd)<.08 ?
+        Lease->LocalEndAt : DefaultEnd;
 }
 
 bool UHandBrainGripLease::Restrains(const AActor* Victim)
@@ -62,13 +91,13 @@ bool UHandBrainGripLease::Restrains(const AActor* Victim)
     if(!Victim)return false;
     const auto* Lease=Victim->FindComponentByClass<UHandBrainGripLease>();
     if(!Lease||Lease->EndAt<=0.)return false;
-    const auto* GS=Victim->GetWorld()->GetGameState();
-    return Lease->EndAt>(GS?GS->GetServerWorldTimeSeconds():Victim->GetWorld()->GetTimeSeconds());
+    const double Deadline=Victim->HasAuthority()?Lease->EndAt:Lease->LocalEndAt;
+    return Deadline>Victim->GetWorld()->GetTimeSeconds();
 }
 
 void UHandBrainGripLease::Release()
 {
-    Started=-1.;EndAt=0.;OtherUntil=0.;
+    Started=-1.;EndAt=0.;OtherUntil=0.;LocalEndAt=0.;GrantedSeconds=0.f;
     Source.Reset();
     if(GetOwner()&&GetOwner()->HasAuthority())GetOwner()->ForceNetUpdate();
 }
@@ -85,22 +114,25 @@ bool UHandBrainGripLease::Active() const
 
 void UHandBrainGripLease::RememberOther(AActor* Victim,float Seconds)
 {
-    if(auto* L=Victim->FindComponentByClass<UHandBrainGripLease>();L&&L->Started>=0.)
+    if(auto* L=Victim->FindComponentByClass<UHandBrainGripLease>();L&&L->EndAt>0.)
         L->OtherUntil=FMath::Max(L->OtherUntil,double(Victim->GetWorld()->GetTimeSeconds())+Seconds);
 }
 
 void UHandBrainGripLease::Advance(AActor* Victim,float& Remaining,float Delta)
 {
     auto* L=Victim->FindComponentByClass<UHandBrainGripLease>();
-    if(!L||L->Started<0.)return;
+    // R10 backdates the cast clock to the reveal. Near world start this
+    // identifier may be negative. EndAt is the actual movement gate.
+    if(!L || !Victim->HasAuthority() || L->EndAt<=0.)return;
     const double Now=Victim->GetWorld()->GetTimeSeconds();
     const bool Keep=L->Active();
     if(!Keep)
     {
         // ExpireT downstream removes the HUD entry. Keep a later, unrelated
         // bind (e.g. Rootseer) intact when this caster is interrupted.
-        Remaining=FMath::Min(Remaining,FMath::Max(Delta,float(L->OtherUntil-Now)));
-        Victim->ForceNetUpdate();
+        // ExpireT subtracts Delta after this hook. Preserve the full remaining
+        // time of an independent root even when the caster was interrupted.
+        Remaining=FMath::Min(Remaining,Delta+FMath::Max(0.f,float(L->OtherUntil-Now)));
     }
     if(Remaining<=Delta||!Keep||Now>=L->EndAt)
     {
@@ -161,7 +193,7 @@ void UHandBrainEffects::HaloLevel(float Value)
     if(!Halo)return;
     if(Crown->GetOverlayMaterial()!=Halo)Crown->SetOverlayMaterial(Halo);
     Halo->SetScalarParameterValue(TEXT("Alpha"),Value);
-    Halo->SetScalarParameterValue(TEXT("Flash"),.65f);
+    Halo->SetScalarParameterValue(TEXT("Flash"),.38f);
 }
 
 void UHandBrainEffects::Ghost(int32 Slot,const FTransform& Pose,float Curl,float Alpha,float Flash,bool CameraSpace)
@@ -326,26 +358,29 @@ void UHandBrainEffects::DrawAttack(const FVector& Eye,const FRotator& Aim,float 
         const bool Grace=Fear&&Fear->ProtectsAgainstGrasp(GetWorld()->GetTimeSeconds());
         const FVector V=Viewer?MonsterTargeting::ContactBody(Viewer)->GetActorLocation():Eye-FVector(0,0,74);
         const FVector Top=H->GetMesh()->GetSocketLocation(TEXT("cranium"))+FVector(0,0,83);
-        const float Power=Ease(T,0.f,.15f)*(1.f-Ease(T,1.65f,2.10f));
-        HaloLevel(.48f*Power);
+        // The crown opens during wind-up. At reveal the fingers are already
+        // extended and blood-red, then brighten into the single closing beat.
+        const float Since=T-HandBrainSeal::Close;
+        const float Age=T-HandBrainSeal::Reveal;
+        const float Power=Ease(T,.06f,.36f)*(1.f-Ease(T,1.15f,1.72f));
+        HaloLevel(Power*(.96f+.34f*Ease(Age,.25f,HandBrainSeal::Warning)));
         int32 Local=-1;bool Locked=false;
-        for(int32 I=0;I<2;++I)
+        if(CastData.Marks&&Age>=-.0001f)
         {
-            const uint8 Bit=1<<I;
-            if(!(CastData.Marks&Bit))continue;
-            const FVector Point=I?CastData.Second:CastData.First;
-            const float Since=T-(I?1.45f:1.f);
-            const float Age=Since+.8f;
-            if(Age<-.0001f)continue;
-            const bool Done=(CastData.Resolved&Bit)!=0;
-            const bool Hit=Done&&(Review?(HitMask&Bit)!=0:(CastData.Connected&Bit)!=0);
-            const bool Mine=Review?(LocalTarget&&Hit):(Viewer&&(I?CastData.CaughtSecond:CastData.CaughtFirst).Contains(Viewer));
+            const FVector Point=CastData.First;
+            const bool Done=CastData.Resolved!=0;
+            const bool Hit=Done&&(Review?(HitMask&1)!=0:CastData.Connected!=0);
+            const bool Mine=Review?(LocalTarget&&Hit):(Viewer&&CastData.CaughtFirst.Contains(Viewer));
             // Only a remote replica can need a short grace for out-of-order
             // status replication. Authority already knows about a cleanse.
             const bool Pending=!H->HasAuthority()&&!SawLease&&Since<.12f;
-            const bool Held=Done&&Mine&&Alive&&!Grace&&Since>=0.f&&Since<.80f&&
+            const bool Held=Done&&Mine&&Alive&&!Grace&&Since>=0.f&&Since<HandBrainSeal::Bind&&
                 (Review||(InterruptedAt<0.f&&(Pending||UHandBrainGripLease::Restrains(Viewer)||(Status&&Status->BlocksMovement()))));
-            const bool InRange=FVector::DistSquared2D(V,Point)<=150.*150.&&FMath::Abs(V.Z-Point.Z-96.)<=65.;
+            float Radius=0.f,Half=96.f;
+            if(Viewer)MonsterTargeting::ContactBody(Viewer)->GetSimpleCollisionCylinder(Radius,Half);
+            const double Height=FVector::DotProduct(V-Point-FVector(0,0,Half),CastData.FirstUp);
+            const bool InRange=FVector::DistSquared2D(V,Point)<=FMath::Square(HandBrainSeal::Radius)
+                &&Height>=-42.&&Height<=60.;
             bool Exposed=Alive&&!Grace&&!Done&&Since<0.f&&InRange&&!CastData.Consumed.Contains(Viewer);
             if(!Review&&Exposed)
             {
@@ -354,17 +389,17 @@ void UHandBrainEffects::DrawAttack(const FVector& Eye,const FRotator& Aim,float 
                 Exposed=!RangedAttackQuery::LineTraceTest(GetWorld(),H,Point+FVector(0,0,20),V,ECC_Visibility,Q)
                     &&H->CanSee(Viewer,Root+FVector(0,0,30));
             }
-            if(Held||(!Locked&&Local<0&&Exposed)){Local=I;Locked=Held;}
+            if(Held||Exposed){Local=0;Locked=Held;}
             if(Age<.39f)
             {
-                const FVector Start=Top+FRotator(0,CastData.Yaw,0).RotateVector(FVector(13,I?29:-29,5));
+                const FVector Start=Top+FRotator(0,CastData.Yaw,0).RotateVector(FVector(13,-29,5));
                 const auto Trace=[&](float U)
                 {
                     return FMath::Lerp(Start,Point+FVector(0,0,9),double(U))+FVector(0,0,-130.*U*(1.-U));
                 };
                 const float Front=Ease(Age,0.f,.26f);
                 const float Tail=Ease(Age,.10f,.39f);
-                Beam(I,Trace(Tail),Trace(Front),Eye,24.f,.92f*(1.f-Ease(Age,.28f,.39f)),Age*6.f,false);
+                Beam(0,Trace(Tail),Trace(Front),Eye,24.f,.92f*(1.f-Ease(Age,.28f,.39f)),Age*6.f,false);
             }
             const float Raise=Ease(Since,-.49f,-.055f);
             const float Fade=1.f-Ease(Since,Hit?.62f:.018f,Hit?.84f:.27f);
@@ -375,7 +410,7 @@ void UHandBrainEffects::DrawAttack(const FVector& Eye,const FRotator& Aim,float 
             {
                 const FVector Forward=FRotator(0,CastData.Yaw,0).Vector();
                 const FVector Pos=Point+Forward*(64.-33.*Curl)+FVector(0,0,-312.+297.*Raise-105.*(1.-Fade));
-                Ghost(I,FTransform(FRotator(0,CastData.Yaw-90.,0),Pos,FVector(I?-3.22:3.22,3.22,3.22)),
+                Ghost(0,FTransform(FRotator(0,CastData.Yaw-90.,0),Pos,FVector(3.22)),
                       Curl,Outside*Raise*Fade*.80f,Hit?1.f-Ease(Since,.01f,.19f):0.f,false);
             }
             if(Done&&!Hit&&Since>=0.f&&Since<.34f)
@@ -441,17 +476,12 @@ void AHandBrainMonster::ReviewHandBrainAttack(int32 Mode,float Seconds,FVector E
 #if WITH_EDITOR
     if(!GetWorld()||GetWorld()->IsGameWorld())return;
     const auto NewState=Mode==0?EHandBrainState::Grasp:Mode==1?EHandBrainState::SweepLeft:EHandBrainState::SweepRight;
-    if(State!=NewState||!SpectralFX||Seconds<StateSeconds)
-    {
-        if(!FirstPalm)FirstPalm=UMaterialInstanceDynamic::Create(PalmMaterial,this);
-        if(!SecondPalm)SecondPalm=UMaterialInstanceDynamic::Create(PalmMaterial,this);
-        SetState(NewState);
-    }
+    if(State!=NewState||!SpectralFX||Seconds<StateSeconds)SetState(NewState);
     if(!SpectralFX)return;
     StateSeconds=Seconds;
-    AttackCast.First=First;AttackCast.Second=Second;
-    AttackCast.Marks=uint8(Marks)&(Seconds>=.65f?3:Seconds>=.20f?1:0);
-    AttackCast.Resolved=AttackCast.Marks&(Seconds>=1.45f?3:Seconds>=1.f?1:0);
+    AttackCast.First=First;
+    AttackCast.Marks=(Mode==0&&(Marks&1)&&Seconds>=HandBrainSeal::Reveal)?1:0;
+    AttackCast.Resolved=Seconds>=HandBrainSeal::Close?AttackCast.Marks:0;
     AttackCast.Connected=uint8(HitMask)&AttackCast.Resolved;
     PoseSpecialAttack();
     HandBrainView::Refresh(GetMesh());

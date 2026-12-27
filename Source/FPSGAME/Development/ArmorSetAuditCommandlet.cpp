@@ -39,7 +39,8 @@ int32 UArmorSetAuditCommandlet::Main(const FString& Params)
         return Good;
     };
     const auto& Cat=TacticalPlans::Catalog();
-    Test(Cat.Groups.Num()==15,TEXT("12 sets and 3 independent belt records"));
+    Test(Cat.Groups.Num()==16 && Host->ItemDefinitions().Contains(TEXT("craft_plan_tailor_set_priestess_guard")),
+        TEXT("13 sets including the guard scroll and 3 independent belt records"));
     for(const auto& Group:Cat.Groups)
     {
         FColdSteelProfile P;

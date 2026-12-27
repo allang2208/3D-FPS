@@ -18,6 +18,8 @@
 #include "Camera/CameraComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/DynamicMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Rendering/SkeletalMeshRenderData.h"
@@ -125,7 +127,7 @@ int32 UHandBrainSealAuditCommandlet::Main(const FString& Params)
         auto Place=[&](double X,double Y){P->SetActorLocation(FVector(X,Y,96.),false,nullptr,ETeleportType::TeleportPhysics);};
         auto Begin=[&]()
         {
-            Status->CleanseDebuffs(999);Place(620,0);
+            Status->CleanseDebuffs(999);Move->StopMovementImmediately();Place(620,0);
             H->SetState(EHandBrainState::Idle);H->SetActorRotation(FRotator::ZeroRotator);
             H->HowlLeft=20;H->GraspLeftSeconds=0;H->SweepLeftSeconds=0;
             H->CastTarget=P;H->Target=P;H->SetState(EHandBrainState::Grasp);
@@ -155,6 +157,7 @@ int32 UHandBrainSealAuditCommandlet::Main(const FString& Params)
             Place(160,0);H->SlamLeft=0.f;
             Check(H->Combat->TryAttack(P)&&H->State==EHandBrainState::Slam,TEXT("AI selects slam"));
             UE_LOG(LogTemp,Display,TEXT("HBC_SLAM impact=%s"),*H->SlamCenter.ToString());
+            Check(!H->SlamRing->IsVisible()&&!H->SealSurface(),TEXT("Slam has no ground warning"));
             Check(H->SlamCenter.Equals(FVector(160,0,3),1.),TEXT("Slam lands on ground under target"));
             const float BeforeSlam=Life->Health;
             H->DealSlam();const float AfterSlam=Life->Health;H->DealSlam();
@@ -187,11 +190,17 @@ int32 UHandBrainSealAuditCommandlet::Main(const FString& Params)
         };
         Begin();
         Check(MonsterTargeting::IsLivingOpponent(P)&&H->PalmPoint(P,H->AttackCast.First,H->AttackCast.FirstUp),TEXT("Valid target floor"));
-        At(.20f);Draw(.50f,P);
+        At(.49f);
+        Check(!H->AttackCast.Marks&&!H->FirstPalm,TEXT("No mark during wind-up"));
+        Draw(.50f,P);
+        Check(H->AttackCast.Marks==1&&H->SealSurface()&&H->GraspCrown&&H->GraspCrown->IsVisible()
+            &&H->PalmMaterial&&H->PalmMaterial->GetName()==TEXT("M_HB10_BloodSigil"),
+            TEXT("Conforming blood seal with crown already open"));
         auto Depth=[&]()
         {
             return HasHands()?P->GetActorLocation().X-56.-H->SpectralFX->Ghosts[2]->GetSocketLocation(TEXT("palm")).X:0.;
         };
+        Draw(.60f,P); // R10 remaps the R9 entry so palms start outside the view.
         const double StartDepth=Depth();
         At(.65f);Draw(.8f,P);
         const double ApproachDepth=Depth();
@@ -249,33 +258,39 @@ int32 UHandBrainSealAuditCommandlet::Main(const FString& Params)
         Draw(1.81f,P);Draw(2.05f,P);
         Check(!HasHands()&&Layer&&!Layer->Ready,TEXT("Release hides both hands and drops camera layer"));
         Check(!UHandBrainGripLease::Restrains(P),TEXT("Movement gate released with bind"));
-        Begin();At(.20f);Place(620,132);At(.65f);
-        Check(H->AttackCast.Marks==3,TEXT("Two distinct stamps"));
+        Begin();At(.50f);Place(620,132);At(.65f);
+        Check(H->AttackCast.Marks==1&&FMath::Abs(H->AttackCast.First.Y)<1.,TEXT("Footprint cannot follow strafe"));
         Old=Life->Health;At(1.f);At(1.45f);
-        Check(Old-Life->Health==Accepted&&H->AttackCast.Consumed.Num()==1,TEXT("No double hit in overlapping zones"));
+        Check(Old-Life->Health==Accepted&&H->AttackCast.Consumed.Num()==1,TEXT("Single sigil single hit"));
         Draw(1.47f,P);
         Status->CleanseDebuffs(999);Check(!Status->BlocksMovement(),TEXT("Cleanse"));
         Draw(1.51f,P);
         Check(!HasHands()&&Layer&&!Layer->Ready,TEXT("Cleanse ends the visual hold"));
-        Begin();At(.2f);At(.65f);Place(620,151);Old=Life->Health;At(1.f);
+        Begin();At(.5f);At(.65f);Place(620,151);Old=Life->Health;At(1.f);
         Check(Old==Life->Health&&!Status->BlocksMovement(),TEXT("151 cm escapes"));
         Draw(1.12f,P);
         Check(!HasHands()&&Layer&&!Layer->Confirmed,TEXT("Miss has no view lock"));
-        Begin();At(.2f);At(.65f);Place(620,149);Old=Life->Health;At(1.f);
+        Begin();At(.5f);At(.65f);Place(620,149);Old=Life->Health;At(1.f);
         Check(Old>Life->Health&&Status->BlocksMovement(),TEXT("149 cm caught"));
         Draw(1.07f,P);
         H->SetState(EHandBrainState::Stagger);Advance(.016f);
         Check(!HasHands()&&Layer&&!Layer->Ready,TEXT("Interrupt clears both view meshes"));
         Check(!Status->BlocksMovement(),TEXT("Caster interruption releases bind"));
-        Begin();At(.2f);At(.65f);
+        Begin();At(.5f);At(.65f);
         auto* Wall=Box(FVector(300,0,125),FVector(20,180,125));
         Old=Life->Health;At(1.f);
         Check(Old==Life->Health&&!Status->BlocksMovement(),TEXT("Cover blocks grasp"));
         Wall->Destroy();
-        Begin();At(.2f);Place(620,275);At(.65f);Old=Life->Health;At(1.f);At(1.45f);
-        Check(Old>Life->Health&&H->AttackCast.Connected==2&&H->AttackCast.CaughtSecond.Contains(P),TEXT("First misses, second catches"));
-        Draw(1.50f,P);
-        Check(HasHands()&&Layer&&Layer->Confirmed&&Layer->Sample.Kick>1.f,TEXT("Second mark uses delayed R9 beat"));
+        Begin();Move->Velocity=FVector(0,550,0);At(.50f);
+        const FVector Predicted=H->AttackCast.First;
+        Check(Predicted.Y>0.&&Predicted.Y<=HandBrainSeal::MaxLead+.1,TEXT("Bounded lead puts feet inside seal"));
+        Move->StopMovementImmediately();Place(620,-275);At(.65f);Old=Life->Health;At(1.f);At(1.45f);
+        Check(Old==Life->Health&&!H->AttackCast.Connected&&H->AttackCast.First.Equals(Predicted),
+            TEXT("No retarget or second chance after leaving circle"));
+        Begin();At(.67f);Old=Life->Health;At(H->StateSeconds+.49f);
+        Check(Old==Life->Health&&!Status->BlocksMovement(),TEXT("Late reveal still allows full half second"));
+        At(1.f);Draw(1.05f,P);
+        Check(Old>Life->Health&&HasHands()&&Layer&&Layer->Confirmed,TEXT("R9 impact follows actual reveal"));
         Draw(1.51f,nullptr);
         Check(!HasHands()&&Layer&&!Layer->Ready,TEXT("Observer sees no first-person hands"));
         Status->AddBind(1.6f);
@@ -294,7 +309,7 @@ int32 UHandBrainSealAuditCommandlet::Main(const FString& Params)
                 H2->SetState(Sign>0?EHandBrainState::SweepRight:EHandBrainState::SweepLeft);
                 Old=Life->Health;
                 H2->StateSeconds=.49f;H2->TickSpecialAttack();
-                Check(Old==Life->Health,TEXT("Sweep telegraph harmless"));
+                Check(Old==Life->Health&&!H2->SlamRing->IsVisible()&&!H2->SealSurface(),TEXT("Sweep has no ground warning"));
                 H2->StateSeconds=.71f;H2->TickSpecialAttack();
                 Check(Life->Health<Old&&H2->SpecialVictims.Num()==1,TEXT("Continuous sweep catches large time step"));
                 Check(Move->HasImpactPush(),TEXT("Sweep applies displacement"));
@@ -331,7 +346,7 @@ int32 UHandBrainSealAuditCommandlet::Main(const FString& Params)
                     H2->TickSpecialAttack();
                     if(H2->SpectralFX)H2->SpectralFX->TickComponent(1.f/60.f,LEVELTICK_All,nullptr);
                 };
-                Step(.20f);Step(.65f);Step(.8f);
+                Step(.20f);Step(.50f);Step(.8f);
                 Check(Layer&&Layer->Ready&&!Layer->Confirmed,TEXT("Live viewer gets warning without a hit"));
                 Step(1.f);Step(1.05f);
                 P->RefreshQuickCombatCamera();

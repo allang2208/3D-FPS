@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 
 class AActor;
+class AController;
 
 /**
  * 怪物词条标签位掩码（2026-12-13 用户拍板）。
@@ -93,8 +94,8 @@ namespace MonsterTraits
 	}
 
 	/**
-	 * 魔晶类词条怪物死亡掉落判定（2026-12-13 用户拍板：25% 几率在尸体旁地面掉落 1 高密度魔晶锭）。
-	 * 权威端单次幂等执行；自动排除无限召唤物与友方单位；单机/主机/客机/专用服全模式兼容。
+	 * 权威端每具尸体只结算一次，排除召唤物与友方。
+	 * 秘陵祭卫固定掉落一卷密陵守卫重铠套装设计图，魔晶词条独立判定 25% 掉落一块高密度魔晶锭。
 	 */
-	FPSGAME_API void TryRollCrystalDeathDrop(AActor* Victim, AController* Instigator);
+	FPSGAME_API void TryDropDeathLoot(AActor* Victim, AController* Instigator);
 }

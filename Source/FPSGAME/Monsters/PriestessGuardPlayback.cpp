@@ -17,13 +17,13 @@ namespace PriestessShotTracks
 {
     const FSpan& Span(M State)
     {
-        if (State==M::Dead) State=M::Knockdown;
         if (State==M::StepBack) State=M::Walk;
         return Spans[int32(State)];
     }
 
     float Duration(M State)
     {
+        if (State==M::Dead) return 144.f/60.f;
         const FSpan& S=Span(State);
         return S.Keys[S.Count-1].Frame/60.f;
     }
@@ -138,6 +138,14 @@ void APriestessGuardLord::UpdatePlayback(float Dt)
             : Next==M::Hit || Next==M::Knockdown || Next==M::Dead ? .10f
             : Recover ? .18f : .15f;
         if (Strike && T>.16f) P.BlendLength=.045f;
+        if (Next==M::Dead)
+        {
+            // Snapshot the actual handoff, including an interrupted strike.
+            // A late observer should see the corpse and the prop at the same age.
+            const bool Down=P.From==M::Knockdown || P.From==M::GetUp;
+            P.BlendLength=Down?.14f:(T>.18f?0.f:.115f);
+            P.bSnapshot=P.BlendLength>0.f;
+        }
         P.Active=Next;
     }
     P.StepCm=Action.StepCm;
@@ -145,6 +153,15 @@ void APriestessGuardLord::UpdatePlayback(float Dt)
     P.Rate=Rate;
     P.BlendTime+=Dt;
     P.Alpha=P.BlendLength>0 ? FMath::SmoothStep(0.f,P.BlendLength,P.BlendTime):1.f;
+    if (P.Active==M::Dead)
+    {
+        if (GetNetMode()!=NM_DedicatedServer && GetMesh()->GetSkeletalMeshAsset())
+        {
+            GetMesh()->bEnableUpdateRateOptimizations=P.Time>=144.f/60.f;
+            if (Clip(M::Dead)!=Clip(M::Knockdown)) UpdateDeathProp();
+        }
+        return; // All authority query bodies have been retired.
+    }
     Sample(P.Active,P.Time,CurrentShape,Spine);
     const auto CorrectShins=[](FPriestessShotPose& Shape,M State,float Seconds,uint8 Distance)
     {

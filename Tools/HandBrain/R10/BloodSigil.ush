@@ -1,0 +1,28 @@
+// ArcaneCirclesV3. UV radius 1 is the gameplay radius throughout the cast.
+float2 xy = 2.0 * UV - 1.0;
+float r = length(xy);
+float t = saturate(Progress);
+float pulse = saturate(PulseFlash);
+float theta = atan2(xy.y, xy.x + 0.000001);
+float3 phase = float3(0.42, -0.68, 0.84) * (Time + t*t*0.18) + float3(0, RunePhase, 0);
+float3 c = cos(phase), s = sin(phase);
+float3 u = (xy.x * c - xy.y * s) * 0.5 + 0.5;
+float3 v = (xy.x * s + xy.y * c) * 0.5 + 0.5;
+float4 a = Texture2DSample(ArcaneTex, ArcaneTexSampler, float2(u.x,v.x));
+float4 b = Texture2DSample(ArcaneTex, ArcaneTexSampler, float2(u.y,v.y));
+float4 d = Texture2DSample(ArcaneTex, ArcaneTexSampler, float2(u.z,v.z));
+float aa = clamp(fwidth(r), 0.002, 0.024);
+float outer = 1.0 - smoothstep(0.015, 0.018 + aa, 1.0-r);
+float closing = 1.0 - smoothstep(0.008, 0.021 + aa, abs(r-lerp(0.95,0.15,t)));
+float aura = lerp(lerp(d.a,b.a,smoothstep(0.557,0.573,r)),a.a,smoothstep(0.777,0.793,r));
+float sparks = pow(saturate(0.5+0.5*cos(6.0*theta-4.2*Time)),3.2);
+float core = saturate(max(max(a.r,b.g),max(d.b, max(outer,closing))));
+float density = saturate(core * 1.12 + 0.56 * aura);
+float3 ink = float3(0.64,0.002,0.012);
+float3 red = float3(1.0,0.014,0.019);
+float3 scarlet = float3(1.0,0.087,0.048);
+float3 light = lerp(ink,red,saturate(a.r + d.b + aura));
+light = lerp(light,scarlet,saturate(b.g * (0.7 + 0.3*sparks) + outer*0.58 + closing));
+float gain = (2.3 + 1.55*t + 1.5*pulse) * (1.0 + 0.32*sparks) * clamp(EyeInv.x,0.38,1.45);
+float edge = (1.0-smoothstep(1.0-aa,1.0,r))*smoothstep(0.11,0.14,r);
+return float4(light * gain, density * edge * saturate(Fade) * saturate(GroundMask));

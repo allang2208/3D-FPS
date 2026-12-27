@@ -14,6 +14,9 @@
 #include "HandBrainFearComponent.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterTargeting.h"
+#include "MonsterSpellAim.h"
+#include "../Skills/FPSFrostSurfaceMesh.h"
+#include "Components/DynamicMeshComponent.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "Animation/AnimSequence.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -42,49 +45,15 @@ namespace HandBrainSpecial
         // attacking segment ends before this beat and cannot deal a second hit.
         {1.02f,85.f/60.f,1.10f}, SweepFinish
     };
-    constexpr FBeat Stamps[]={{.20f,.30f,1.42f},{.65f,.90f,1.18f}};
-    constexpr FBeat Grips[]={{1.00f,1.35f,1.15f},{1.45f,1.95f,1.15f}};
-    constexpr FBeat GraspFinish{2.16f,2.85f,1.14f};
+    // The eight hands are fully extended by clip time .44. Present an open
+    // crown when the circle appears, then curl once into the R9 grip.
     constexpr FBeat GraspBeats[]={
-        {0.f,0.f,1.55f}, Stamps[0], Stamps[1],
-        // Accelerate through the finger roll, hold the squeeze, then release.
-        {.80f,1.03f,1.18f}, Grips[0], {1.10f,1.455f,1.02f},
-        {1.25f,1.63f,1.33f}, Grips[1], {1.55f,2.055f,1.02f}, GraspFinish
+        {0.f,0.f,1.55f}, {.20f,.30f,1.42f}, {HandBrainSeal::Reveal,.705f,1.24f},
+        {.65f,.90f,1.18f}, {.80f,1.03f,1.18f}, {HandBrainSeal::Close,1.35f,1.15f},
+        {1.10f,1.432f,.07f}, {1.64f,1.45f,0.f}, {1.84f,1.08f,-2.f}, {2.13f,0.f,0.f}
     };
-    constexpr float PalmRadius=150.f;
-    constexpr float BindLength=.8f;
-    constexpr float SealEnd=2.58f;
-    template<SIZE_T N>
-    float ClipTime(const FBeat (&Beats)[N],float Seconds);
-
-    // A stationary target creates only one imprint. Stay clenched through the
-    // hold and skip the unused second squeeze. A missed first sample can still
-    // lead to the second imprint, without a phantom first clench.
-    float GraspPose(float Time,uint8 Marks)
-    {
-        if(Time<=Stamps[1].Time)return ClipTime(GraspBeats,Time);
-        if(Marks==1||Marks==2)
-        {
-            // Uncurl the first fist in reverse rather than jumping across the
-            // second fist or sampling an unrelated closed pose on recovery.
-            const bool Late=Marks==2;
-            if(Late&&Time<1.10f)
-            {
-                constexpr FBeat Wait[]={{.65f,.90f,1.18f},{.88f,.965f,0.f},{1.10f,.90f,0.f}};
-                return ClipTime(Wait,Time);
-            }
-            const float LocalTime=Time-(Late?.45f:0.f);
-            if(LocalTime<=1.f)return ClipTime(GraspBeats,LocalTime);
-            constexpr FBeat Single[]={{1.f,1.35f,1.15f},{1.10f,1.432f,.07f},
-                {1.64f,1.45f,0.f},{1.84f,1.08f,-2.f},{2.13f,0.f,0.f}};
-            return ClipTime(Single,LocalTime);
-        }
-        if(Time<Grips[1].Time)return ClipTime(GraspBeats,Time);
-        constexpr FBeat Hold[]={{1.45f,1.95f,1.15f},{1.55f,2.043f,.08f},
-            {2.11f,2.06f,.02f},{2.36f,2.54f,1.8f},{SealEnd,2.85f,1.14f}};
-        return ClipTime(Hold,Time);
-    }
-
+    constexpr float BindLength=HandBrainSeal::Bind;
+    constexpr float SealEnd=2.13f;
     template<SIZE_T N>
     float ClipTime(const FBeat (&Beats)[N],float Seconds)
     {
@@ -232,7 +201,7 @@ void AHandBrainMonster::SweepContacts(float Phase)
     }
 }
 
-bool AHandBrainMonster::PalmPoint(const APawn* Victim,FVector& Point,FVector& Up) const
+bool AHandBrainMonster::PalmPoint(const APawn* Victim,FVector& Point,FVector& Up,bool bPredict) const
 {
     using namespace HandBrainSpecial;
     if(!IsValid(Victim)||!MonsterTargeting::IsLivingOpponent(Victim)||FearGrace(Victim))return false;
@@ -243,32 +212,56 @@ bool AHandBrainMonster::PalmPoint(const APawn* Victim,FVector& Point,FVector& Up
     if(!CanSee(Victim,GetActorLocation()+FVector(0,0,30)))return false;
     float Radius,Half;
     Body->GetSimpleCollisionCylinder(Radius,Half);
-    FHitResult FloorHit;
-    if(!Floor(this,Center,Center-FVector(0,0,Half+65.),FloorHit))return false;
-    Point=FloorHit.ImpactPoint;
-    Up=FloorHit.ImpactNormal;
-    if(FMath::Abs(Point.Z-(GetActorLocation().Z-102.))>145.)return false;
+    FHitResult Foot;
+    if(!Floor(this,Center,Center-FVector(0,0,Half+65.),Foot))return false;
     FCollisionQueryParams Q(SCENE_QUERY_STAT(HandBrainMarkSight),false,this);
     Q.AddIgnoredActor(Victim);Q.AddIgnoredActor(Body);
-    return !RangedAttackQuery::LineTraceTest(GetWorld(),this,GetActorLocation()+FVector(0,0,30),
-        Point+Up*14.,ECC_Visibility,Q);
+    const auto Visible=[&](const FHitResult& Ground)
+    {
+        return FMath::Abs(Ground.ImpactPoint.Z-(GetActorLocation().Z-102.))<=145.
+            &&!RangedAttackQuery::LineTraceTest(GetWorld(),this,GetActorLocation()+FVector(0,0,30),
+                Ground.ImpactPoint+Ground.ImpactNormal*14.,ECC_Visibility,Q);
+    };
+    if(!Visible(Foot))return false;
+    Point=Foot.ImpactPoint;
+    Up=Foot.ImpactNormal;
+    if(!bPredict)return true;
+
+    // Sample horizontal velocity once, sweeping the target capsule against
+    // geometry. Falling off a ledge or predicting past cover keeps the foot anchor.
+    const FVector Aim=MonsterSpellAim::PredictTargetPosition(this,Body,HandBrainSeal::Warning,HandBrainSeal::MaxLead);
+    if(Aim.Equals(Center,1.))return true;
+    FHitResult Ground;
+    if(Floor(this,Aim,Aim-FVector(0,0,Half+65.),Ground)
+        &&FVector::DistSquared2D(Aim,GetActorLocation())<=1960000.
+        &&FMath::Abs(Ground.ImpactPoint.Z-Point.Z)<=42.
+        &&Visible(Ground)
+        &&!RangedAttackQuery::LineTraceTest(GetWorld(),this,Ground.ImpactPoint+FVector(0,0,20),Center,ECC_Visibility,Q))
+    {
+        Point=Ground.ImpactPoint;
+        Up=Ground.ImpactNormal;
+    }
+    return true;
 }
 
-void AHandBrainMonster::StampPalm(int32 Index)
+bool AHandBrainMonster::StampPalm()
 {
-    FVector Point,Up;
-    if(!PalmPoint(CastTarget.Get(),Point,Up))return;
-    if(Index&&(AttackCast.Marks&1)&&FVector::DistSquared2D(Point,AttackCast.First)<14400.)return;
-    (Index?AttackCast.Second:AttackCast.First)=Point;
-    (Index?AttackCast.SecondUp:AttackCast.FirstUp)=Up;
-    AttackCast.Marks|=1<<Index;
+    if(!PalmPoint(CastTarget.Get(),AttackCast.First,AttackCast.FirstUp,true))return false;
+    // Re-anchor both clocks on the actual reveal tick. No accumulated
+    // overshoot is carried into the warning; the R9 grip stays at frame 120.
+    StateSeconds=HandBrainSeal::Reveal;
+    AttackAgeMs=uint16(FMath::RoundToInt(StateSeconds*1000.f));
+    NetworkStateStarted=GetWorld()->GetTimeSeconds()-StateSeconds;
+    AttackCast.Started=NetworkStateStarted;
+    AttackCast.Marks=1;
     ForceNetUpdate();
+    return true;
 }
 
-void AHandBrainMonster::ClosePalm(int32 Index,const FVector& Point)
+void AHandBrainMonster::ClosePalm(const FVector& Point)
 {
     using namespace HandBrainSpecial;
-    const uint8 Bit=1<<Index;
+    constexpr uint8 Bit=1;
     AttackCast.Resolved|=Bit;
     ForceNetUpdate();
     FHitResult Support;
@@ -279,7 +272,7 @@ void AHandBrainMonster::ClosePalm(int32 Index,const FVector& Point)
         return;
     }
     TArray<APawn*> Victims;
-    MonsterTargeting::GatherAreaOpponents(GetWorld(),Point,PalmRadius+90.f,Victims);
+    MonsterTargeting::GatherAreaOpponents(GetWorld(),Point,HandBrainSeal::Radius+90.f,Victims);
     for(APawn* P:Victims)
     {
         if(!MonsterTargeting::IsLivingOpponent(P)||SpecialVictims.Contains(P)||FearGrace(P))continue;
@@ -289,7 +282,7 @@ void AHandBrainMonster::ClosePalm(int32 Index,const FVector& Point)
         float R,H;
         Body->GetSimpleCollisionCylinder(R,H);
         const double Height=FVector::DotProduct(Offset-FVector(0,0,H),Support.ImpactNormal);
-        if(Offset.SizeSquared2D()>FMath::Square(PalmRadius)||Height< -42.||Height>60.)continue;
+        if(Offset.SizeSquared2D()>FMath::Square(HandBrainSeal::Radius)||Height< -42.||Height>60.)continue;
         FCollisionQueryParams Q(SCENE_QUERY_STAT(HandBrainGripSight),false,this);
         Q.AddIgnoredActor(P);Q.AddIgnoredActor(Body);
         if(!CanSee(P,GetActorLocation()+FVector(0,0,30))||
@@ -313,11 +306,12 @@ void AHandBrainMonster::ClosePalm(int32 Index,const FVector& Point)
             Lease->SetIsReplicated(true);
             Lease->RegisterComponent();
         }
-        if(Lease->Started>=0.)Lease->Release();
+        if(Lease->EndAt>0.)Lease->Release();
         Status->AddBind(BindLength);
         if(!Status->BlocksMovement())continue;
         Lease->Started=AttackCast.Started;
-        Lease->EndAt=GetWorld()->GetTimeSeconds()+BindLength*UCombatStatusFormula::DebuffDurationMultiplier(P);
+        Lease->GrantedSeconds=BindLength*UCombatStatusFormula::DebuffDurationMultiplier(P);
+        Lease->EndAt=GetWorld()->GetTimeSeconds()+Lease->GrantedSeconds;
         Lease->OtherUntil=0.;
         Lease->Source=this;
         UStatusEffectsComponent::GetOrCreate(P)->SetTimedDisplay(TEXT("bind"),float(Lease->EndAt-GetWorld()->GetTimeSeconds()),
@@ -328,7 +322,7 @@ void AHandBrainMonster::ClosePalm(int32 Index,const FVector& Point)
             Movement->Velocity.X=Movement->Velocity.Y=0.f;
             Movement->UpdateComponentVelocity();
         }
-        (Index?AttackCast.CaughtSecond:AttackCast.CaughtFirst).AddUnique(P);
+        AttackCast.CaughtFirst.AddUnique(P);
         // Commit the status snapshot before replication. ForceNetUpdate alone
         // would still send the previous 100 ms sample on the first packet.
         if(auto* StateSync=P->FindComponentByClass<UFPSStatusReplicationComponent>())
@@ -337,42 +331,77 @@ void AHandBrainMonster::ClosePalm(int32 Index,const FVector& Point)
     }
 }
 
+UDynamicMeshComponent* AHandBrainMonster::SealSurface() const
+{
+    // BuildConformingDisc owns the MID on the disc. The plane fallback
+    // creates its MID on this actor instead.
+    return FirstPalm?Cast<UDynamicMeshComponent>(FirstPalm->GetOuter()):nullptr;
+}
+
+void AHandBrainMonster::ResetSealSurface()
+{
+    // The legacy plane remains a BP subobject and is only a fallback for the seal.
+    SlamRing->SetVisibility(false);
+    SlamRing->SetMaterial(0,nullptr);
+    if(auto* Surface=SealSurface())Surface->DestroyComponent();
+    FirstPalm=nullptr;
+}
+
 void AHandBrainMonster::PresentPalms()
 {
-    using namespace HandBrainSpecial;
-    if(!FirstPalm||!SecondPalm)return;
-    const float PoseTime=GraspPose(StateSeconds,AttackCast.Marks);
-    for(int32 I=0;I<2;++I)
+    if(GetNetMode()==NM_DedicatedServer||!PalmMaterial)return;
+    const float Age=StateSeconds-HandBrainSeal::Reveal;
+    const float Since=Age-HandBrainSeal::Warning;
+    if(!AttackCast.Marks||Age<0.f||Since>=.14f)
     {
-        auto* Plane=I?HowlRing.Get():SlamRing.Get();
-        auto* Material=I?SecondPalm.Get():FirstPalm.Get();
-        const float Age=StateSeconds-Stamps[I].Time;
-        const float Since=StateSeconds-Grips[I].Time;
-        if(!(AttackCast.Marks&(1<<I))||Age<0.f||Since>.20f){Plane->SetVisibility(false);continue;}
-        const FVector Point=I?AttackCast.Second:AttackCast.First;
-        const FVector Up=I?AttackCast.SecondUp:AttackCast.FirstUp;
+        if(FirstPalm)ResetSealSurface();
+        return;
+    }
+    const FVector Point=AttackCast.First;
+    if(!FirstPalm)
+    {
         const FVector Forward=FRotator(0,AttackCast.Yaw,0).Vector();
-        const FRotator Rot=FRotationMatrix::MakeFromZX(Up,Forward).Rotator();
-        Plane->SetWorldLocationAndRotation(Point+Up*3.,Rot);
-        Plane->SetWorldScale3D(FVector(PalmRadius*.02f,PalmRadius*.02f,1.f));
-        Plane->SetVisibility(true);
-        const float CloseTime=AttackCast.Marks==2?Grips[0].Clip:Grips[I].Clip;
-        Material->SetScalarParameterValue(TEXT("Close"),FMath::Clamp((PoseTime-CloseTime+.23f)/.26f,0.f,1.f));
-        Material->SetScalarParameterValue(TEXT("Fade"),FMath::Clamp(1.f-Since/.20f,0.f,1.f));
-        const float Flash=Since<0.f||!(AttackCast.Connected&(1<<I))?0.f:FMath::Square(FMath::Max(0.f,1.f-Since/.095f));
-        Material->SetVectorParameterValue(TEXT("Tint"),
-            FLinearColor(2.4f+2.4f*Flash,.068f+.992f*Flash,.027f+.183f*Flash));
-        Material->SetScalarParameterValue(TEXT("Side"),I?1.f:-1.f);
-        for(int32 J=0;J<2;++J)
+        // Same occlusion-aware polar mesh as the mine construct. Only build
+        // once per lock, with fewer spokes for the 150 cm footprint.
+        auto* Surface=FrostSurfaceMesh::BuildConformingDisc(this,GetRootComponent(),nullptr,
+            Point,Forward,HandBrainSeal::Radius,HandBrainSeal::Radius,PalmMaterial,FirstPalm,40,5,true,3.5f);
+        if(Surface)
         {
-            const uint8 Bit=1<<(I+2*J);
-            const float Elapsed=J?Since:Age;
-            if((SoundEvents&Bit)||Elapsed<0)continue;
-            SoundEvents|=Bit;
-            const bool Hit=J&&(AttackCast.Connected&(1<<I));
-            if(Elapsed<.2f)UGameplayStatics::PlaySoundAtLocation(this,Hit?SlamSound.Get():MoveSound.Get(),
-                Point,Hit?.79f:.50f,Hit?.86f:(J?1.24f:1.65f));
+            Surface->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+            Surface->SetVisibleInRayTracing(false);
+            Surface->bAffectDistanceFieldLighting=false;
+            Surface->bReceivesDecals=false;
+            Surface->SetCastShadow(false);
+            Surface->SetTranslucentSortPriority(3);
         }
+        else
+        {
+            FirstPalm=UMaterialInstanceDynamic::Create(PalmMaterial,this);
+            SlamRing->SetMaterial(0,FirstPalm);
+            SlamRing->SetWorldLocationAndRotation(Point+AttackCast.FirstUp*3.5,
+                FRotationMatrix::MakeFromZX(AttackCast.FirstUp,Forward).Rotator());
+            SlamRing->SetWorldScale3D(FVector(HandBrainSeal::Radius*.02,HandBrainSeal::Radius*.02,1.));
+            SlamRing->SetVisibility(true);
+        }
+        if(!FirstPalm){if(Surface)Surface->DestroyComponent();ResetSealSurface();return;}
+        // Pick a shared, immutable starting glyph from the replicated cast.
+        const float Phase=float(FMath::Fmod(AttackCast.Started*17.,32.));
+        FirstPalm->SetScalarParameterValue(TEXT("RunePhase"),FMath::FloorToFloat(Phase)*(2.f*PI/32.f));
+    }
+    const float Progress=FMath::Clamp(Age/HandBrainSeal::Warning,0.f,1.f);
+    const float Fade=1.f-FMath::SmoothStep(0.f,.14f,Since);
+    FirstPalm->SetScalarParameterValue(TEXT("Progress"),Progress);
+    FirstPalm->SetScalarParameterValue(TEXT("Fade"),Fade);
+    FirstPalm->SetScalarParameterValue(TEXT("PulseFlash"),FMath::SmoothStep(.72f,1.f,Progress)*Fade);
+    for(int32 J=0;J<2;++J)
+    {
+        const uint8 Bit=1<<J;
+        const float Elapsed=J?Since:Age;
+        if((SoundEvents&Bit)||Elapsed<0)continue;
+        SoundEvents|=Bit;
+        const bool Hit=J&&AttackCast.Connected;
+        if(Elapsed<.14f)UGameplayStatics::PlaySoundAtLocation(this,Hit?SlamSound.Get():MoveSound.Get(),
+            Point,Hit?.79f:.50f,Hit?.86f:(J?1.24f:1.65f));
     }
 }
 
@@ -380,7 +409,7 @@ void AHandBrainMonster::PoseSpecialAttack()
 {
     using namespace HandBrainSpecial;
     const bool Grasp=State==EHandBrainState::Grasp;
-    const float At=Grasp?GraspPose(StateSeconds,AttackCast.Marks):ClipTime(SweepBeats,StateSeconds);
+    const float At=Grasp?ClipTime(GraspBeats,StateSeconds):ClipTime(SweepBeats,StateSeconds);
     GetMesh()->SetPosition(At,false);
     if(Grasp&&GraspCrown&&GraspCrown->IsVisible())GraspCrown->SetPosition(At,false);
 }
@@ -389,30 +418,22 @@ void AHandBrainMonster::TickSpecialAttack()
 {
     using namespace HandBrainSpecial;
     const bool Grasp=State==EHandBrainState::Grasp;
-    const float Duration=Grasp?(AttackCast.Marks==1?2.13f:SealEnd):SweepFinish.Time;
     const bool Authority=HasAuthority();
     if(Authority&&Combat->IsControlled()){SetState(EHandBrainState::Stagger);return;}
     if(AttackCast.Started!=NetworkStateStarted)return;
     if(Grasp)
     {
-        if(Authority)
+        // Do not spend the reaction budget on a long server frame. Even if
+        // reveal was late, the only resolution is half a second after it.
+        if(Authority&&!AttackCast.Marks&&StateSeconds>=HandBrainSeal::Reveal&&!StampPalm())
+        {SetState(EHandBrainState::Recovery);return;}
+        // Never play an unconfirmed close while waiting for the replicated point.
+        if(!Authority&&!AttackCast.Marks)StateSeconds=FMath::Min(StateSeconds,HandBrainSeal::Reveal);
+        if(Authority&&AttackCast.Marks&&!AttackCast.Resolved&&StateSeconds>=HandBrainSeal::Close)
         {
-            for(int32 I=0;I<2;++I)
-            {
-                const uint8 Bit=1<<I;
-                if(StateSeconds>=Stamps[I].Time&&!(PalmEvents&Bit))
-                {
-                    PalmEvents|=Bit;
-                    if(StateSeconds<Grips[I].Time-.35f)StampPalm(I);
-                }
-                if(StateSeconds>=Grips[I].Time&&!(PalmEvents&(Bit<<2)))
-                {
-                    PalmEvents|=Bit<<2;
-                    if(AttackCast.Marks&Bit)ClosePalm(I,I?AttackCast.Second:AttackCast.First);
-                    if(State!=EHandBrainState::Grasp)return;
-                }
-            }
-            if((PalmEvents&3)==3&&!AttackCast.Marks){SetState(EHandBrainState::Recovery);return;}
+            ClosePalm(AttackCast.First);
+            if(State!=EHandBrainState::Grasp)return;
+            if(!AttackCast.Marks){SetState(EHandBrainState::Recovery);return;}
         }
         PoseSpecialAttack();
         if(GetNetMode()!=NM_DedicatedServer)PresentPalms();
@@ -441,7 +462,8 @@ void AHandBrainMonster::TickSpecialAttack()
             }
         }
     }
-    if(Authority&&IsSpecialAttack()&&StateSeconds>=Duration)SetState(EHandBrainState::Recovery);
+    const bool Finished=Grasp?StateSeconds>=SealEnd:StateSeconds>=SweepFinish.Time;
+    if(Authority&&IsSpecialAttack()&&Finished)SetState(EHandBrainState::Recovery);
 }
 
 void AHandBrainMonster::SetGraspCrown(bool bActive)
@@ -465,6 +487,9 @@ void AHandBrainMonster::SetGraspCrown(bool bActive)
         GraspCrown->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         GraspCrown->SetGenerateOverlapEvents(false);
         GraspCrown->SetCanEverAffectNavigation(false);
+        GraspCrown->SetVisibleInRayTracing(false);
+        GraspCrown->bAffectDistanceFieldLighting=false;
+        GraspCrown->bReceivesDecals=false;
         GraspCrown->SetSkeletalMeshAsset(GraspCrownMesh);
         GraspCrown->bEnableUpdateRateOptimizations=false;
         GraspCrown->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
@@ -475,7 +500,7 @@ void AHandBrainMonster::SetGraspCrown(bool bActive)
     GraspCrown->SetComponentTickEnabled(true);
     GraspCrown->PlayAnimation(GraspCrownClip,false);
     GraspCrown->SetPlayRate(0.f);
-    GraspCrown->SetPosition(HandBrainSpecial::GraspPose(StateSeconds,AttackCast.Marks),false);
+    GraspCrown->SetPosition(HandBrainSpecial::ClipTime(HandBrainSpecial::GraspBeats,StateSeconds),false);
     GraspCrown->TickAnimation(0.f,false);
     GraspCrown->RefreshBoneTransforms();
     GraspCrown->SetVisibility(true);

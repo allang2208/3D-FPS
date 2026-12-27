@@ -190,9 +190,16 @@ void UHandBrainEffects::PresentGrip(APawn* Viewer,const FVector& Eye,const FRota
         LastWarningTime=T;
     }
     if(LastWarning<0)return;
-    // The second imprint uses the same hand and lens clock shifted 450 ms.
-    const float Cursor=T-(LastWarning?.45f:0.f);
-    const float LeftAt=LastWarningTime-(LastWarning?.45f:0.f);
+    // R9 starts entering from behind at .35. Keep that entrance when
+    // the floor warning opens later, easing back to 1x before contact.
+    const auto GripCursor=[](float Age)
+    {
+        if(Age<.60f)return .35f+1.5f*(Age-HandBrainSeal::Reveal);
+        if(Age>=.80f)return Age;
+        return FMath::CubicInterp(.50f,.30f,.80f,.20f,(Age-.60f)/.20f);
+    };
+    const float Cursor=GripCursor(T);
+    const float LeftAt=GripCursor(LastWarningTime);
     if(Locked)
     {
         const bool Bound=Review||UHandBrainGripLease::Restrains(Viewer);

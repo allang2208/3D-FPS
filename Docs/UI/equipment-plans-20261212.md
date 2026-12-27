@@ -65,18 +65,27 @@
 
 ## 重甲防具 · 20261216-Heavy
 
-重甲篇使用三张套装设计图与一张独立腰带图纸。每套学习一次，开放五个单件的裁制，收录总览和对应五张分件页。破阵近战腰带单独学习。沿用战术和魔法篇的旧档规则，学过任一旧部位视为学过整套，未使用的卷轴只转换为所属套装图纸。F6 临时解锁不写入学习记录，重复卷轴仍可出售。未新增图纸投放点，未修改战斗属性。
+重甲篇使用四张套装设计图与一张独立腰带图纸。每套学习一次，开放五个单件的裁制，收录总览和对应五张分件页。破阵近战腰带单独学习。沿用战术和魔法篇的旧档规则，学过任一旧部位视为学过整套，未使用的卷轴只转换为所属套装图纸。F6 临时解锁不写入学习记录，重复卷轴仍可出售。2026-12-26 新增密陵守卫重铠，目录编号 123 单独读取胸铠图标，保留原有图集和投放规则。
 
 | 设计图 | 学习记录 | 金属锭 | 皮革 | 面料 | 其他 |
 | --- | --- | ---: | ---: | ---: | --- |
 | 灰钢锁子甲套装 | `craft_plan_tailor_set_steel_chainmail` | 12 | 6 | 5 | 无 |
 | 骑士重甲套装 | `craft_plan_tailor_set_knight_plate` | 18 | 10 | 5 | 树脂胶包 ×5 |
 | 苍穹秘典重铠套装 | `craft_plan_tailor_set_arcane_templar` | 18 | 10 | 5 | 银叶花精华 ×5 |
+| 密陵守卫重铠套装 | `craft_plan_tailor_set_priestess_guard` | 20 | 11 | 5 | 胸铠另加魔晶矿 ×1 |
 | 破阵近战腰带 | `craft_plan_tailor_ue_melee_combat_belt` | 2 | 2 | 1 | 无 |
 
 表中每套为五件合计，每件独立选择一种金属锭、一档皮革和一匹面料。苍穹秘典将钢锭和铂金锭相加，胸铠 6 块，其他部位各 3 块。重甲材质保底按档位加算，金属锭为 0、1、2、3、4、5 个百分点，皮革为 0、1、2、3 个百分点，面料为 0、0.4、0.8、1.2、1.6、2 个百分点。消耗量不参与倍率。材质上限 10%，裁剪上限 15%，总计最高 25%。
 
 [重甲规则](../../Content/ColdSteelData/heavy-designs.json) · [三类防具的学习与迁移](../../Source/FPSGAME/Items/TacticalPlans.cpp) · [写表入口](../../Tools/Items/EquipmentBlueprint/Pages/Magic/catalog.py) 依次传入 ArtProduction 根目录和 `Heavy`。多条金属输入累加为数量，其他固定输入原样保留。[原表备份](F:/FPSGAMEData/ArtProduction/EquipmentBlueprint/20261216-Heavy/Before-20261216-204011-732533/) · [旧卷轴映射和材料](F:/FPSGAMEData/ArtProduction/EquipmentBlueprint/20261216-Heavy/catalog-20261216-204011-732533.json)。仅按重甲条目恢复并保留此后的其他编辑，已迁移角色若要精确还原单件学习状态须使用迁移前存档。
+
+### 秘陵祭卫掉落 ArmorDrop1
+
+2026-12-27 起，击杀[秘陵祭卫](../../Source/FPSGAME/Monsters/PriestessGuardLord.cpp)固定在尸体旁掉落一卷 `craft_plan_tailor_set_priestess_guard`。拾取后右键使用，解锁头盔、胸铠、腿甲、护手和靴子的裁制。联机全队共享地上的一卷，只有使用者学习。重复卷轴仍可出售。叶穴原有的遗骸按生还者单独发放。
+
+[死亡通知](../../Source/FPSGAME/Skills/ColdSteelSkillCombat.cpp)调用[掉落入口](../../Source/FPSGAME/Monsters/MonsterTraits.h)与[实现](../../Source/FPSGAME/Monsters/MonsterTraits.cpp)。仅权威端结算，同一只祭卫只投放一次。读取祭卫所在的逻辑地图，在下一帧写入单机档案或联机共享库存。清场销毁、友军及召唤物不触发。长戟仍是[死亡动画](../Monsters/priestess-guard-death-r1-20261227.md)的一部分。
+
+[改动前](F:/FPSGAMEData/ArtProduction/PriestessGuardSet20261222/Stage5Lord/ArmorPlan_20261227/Before/index.json) · [本版](F:/FPSGAMEData/ArtProduction/PriestessGuardSet20261222/Stage5Lord/ArmorPlan_20261227/Installed/index.json)。按这两份快照的差异恢复上述三个源码文件的掉落入口和对应文档段落，保留并行修改。重新构建 FPSGAMEEditor，无需回退图纸条目、装备资产或玩家存档。
 
 ## 魔法防具 · 20261216-Magic
 

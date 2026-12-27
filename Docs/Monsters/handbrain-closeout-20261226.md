@@ -30,7 +30,7 @@
 
 以上均为整包级数据，战斗中按状态隐藏部分分段，不能把四行相加当作实际同帧成本。四种骨骼网格均未启用 Nanite。按项目规范由骨骼 LOD、更新率、可见性和尸体预算管理，保留近景握指和软体形变。两只近景鬼手固定使用 LOD0，世界鬼手使用 LOD1。地面/气流平面仅 2 面，碎石 80 面且为移动实例，均不启用 Nanite。活体使用 15 个物理体、3 个约束，特效组件不参与碰撞。11 条动作的骨架绑定匹配，材料依赖中查到 28 张纹理，6 张 4K、21 张 2K、1 张 1K，无强制常驻标记。纹理分辨率和面数不等同于实机显存或帧率。
 
-[资产与面数清单](F:/FPSGAMEData/ArtProduction/HandBrain/Closeout_20261226/asset-report.json) · [正式双手命中](F:/FPSGAMEData/ArtReviews/Monsters/HandBrain_R9Live_20261226/caught.mp4) · [侧移脱离](F:/FPSGAMEData/ArtReviews/Monsters/HandBrain_R9Live_20261226/escape.mp4) · [横抡](F:/FPSGAMEData/ArtReviews/Monsters/HandBrain_SealR5_20261226/sweep.mp4) · [反向横抡](F:/FPSGAMEData/ArtReviews/Monsters/HandBrain_SealR5_20261226/reverse.mp4)。D3D12 离屏检查使用相同的战斗和展示代码，后续增加了客机短时保留蓝图类引用和等待测试档案的逻辑，未改画面。未取得独立 GPU 帧耗时、多人公网、极端丢包或密集夜袭压力测试结果。
+[资产与面数清单](F:/FPSGAMEData/ArtProduction/HandBrain/Closeout_20261226/asset-report.json) · [审片与临时文件归档](combat-release-20261227.md)。D3D12 离屏检查使用相同的战斗和展示代码，后续增加了客机短时保留蓝图类引用和等待测试档案的逻辑，未改画面。未取得独立 GPU 帧耗时、多人公网、极端丢包或密集夜袭压力测试结果。
 
 ## 检查方法与范围
 

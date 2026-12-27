@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>赤角飞蛾 · R4 动作审片</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1118;color:#eef0f6;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{width:min(1180px,95%);margin:0 auto;padding:22px 0 35px}header,nav,footer,.buttons{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font-size:23px;font-weight:650;margin:0}em{font:600 13px system-ui;color:#ff8a75;padding-left:8px}small,footer,output{color:#9eaebe;font-size:13px}
+nav{margin:16px 0}button{font:inherit;color:#c7d1dc;cursor:pointer;background:#141e29;border:1px solid #293541;padding:7px 15px;border-radius:7px}button:hover{background:#243242}button[aria-pressed=true]{border-color:#cb7765;background:#342326;color:#ffae97}
+video{width:100%;height:min(62vh,730px);display:block;background:#0b131c;object-fit:contain}
+section{border:1px solid #2b3540;border-radius:10px;overflow:hidden;background:#111b25}.ctrl{padding:12px 15px}input{display:block;width:100%;accent-color:#ff8b74;cursor:pointer;margin:0 0 12px}output{font-variant-numeric:tabular-nums;margin-left:auto}
+.buttons button{font-size:14px;padding:5px 14px}.buttons .go{background:#f38b73;color:#10171f;font-weight:650;min-width:78px}
+p{font-size:16px;margin:14px 1px 8px}footer{justify-content:space-between}a{color:#f6a994}#jump{display:flex;gap:12px;margin:0 0 6px;flex-wrap:wrap}#jump button{background:none;border:0;padding:0;font-size:14px;color:#f6a994}button:focus-visible{outline:2px solid #ff8a75}
+@media(max-width:700px){video{height:47vh}header small{display:none}nav{gap:6px}nav button{padding:4px 7px;font-size:13px}}
+</style>
+<main>
+<header><h1>赤角飞蛾 <em>R4</em></h1><small>固定机位 · 地面网格 50 cm · 动作源 60 fps</small></header>
+<nav aria-label="选择片段" id="tabs"></nav>
+<section><video id="screen" controls muted playsinline preload="auto" loop></video>
+<div class="ctrl">
+<input id="slider" type="range" min="0" max="335" step="1" value="0" aria-label="画面帧">
+<div class="buttons"><button class="go" id="play">播放</button><button id="prev">上一帧</button><button id="next">下一帧</button>
+<button data-rate=".25">¼ 倍</button><button data-rate=".5">½ 倍</button><button data-rate="1">原速</button><output id="clock"></output></div>
+</div></section>
+<p id="note"></p><div id="jump"></div>
+<footer><span>空格播放或暂停，左右方向键逐帧查看。R4 为 UE 正式动作离线渲染，V3 采用旧母版。</span><a id="file">单独打开视频</a></footer>
+</main>
+<script>
+const list=[
+ ['fall','击倒与复飞',336,60,'看低侧翼如何先接近地面，胸部触地反弹，再由两侧翅膀接上起身。',[['受击',30],['胸部触地',59],['倒地循环',102],['起身',210],['恢复悬停',294]]],
+ ['hold','挣扎近景',124,30,'胸部保持贴地，留意足端、触角和翼尖。第二次挣扎轻于第一次。',[['第一次',22],['第二次',69]]],
+ ['death','空中死亡',199,60,'从侧倾到坠地，最后几帧下落较直。对照地面网格看触地后横向滑停。',[['失速',30],['侧翼翻转',57],['最后四帧',62],['触地段',66],['卸力',82],['静止',150]]],
+ ['finish','倒地后死亡',257,60,'对照补刀前后的身体高度，检查是否会回到半空。',[['倒地',102],['补刀',152],['收势',185]]],
+ ['compare','新旧同机位',535,30,'左侧为 V3，右侧为 R4。两边使用相同镜头与播放速度，按各自的动作时序并排展示。',[['击倒',30],['挣扎',102],['复飞',210],['死亡',366]]]
+];
+const el=id=>document.getElementById(id), v=el('screen'), slider=el('slider');
+let idx=0,fps=60,total=336;
+const seek=n=>{v.pause();n=Math.max(0,Math.min(total-1,n));v.currentTime=(n+0.12)/fps;slider.value=n;update()};
+const speed=rate=>{v.playbackRate=rate*60/fps;document.querySelectorAll('[data-rate]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.rate===rate))};
+function select(i){
+ idx=i;const [file,label,count,rate,note,marks]=list[i];fps=rate;total=count;slider.max=count-1;
+ document.querySelectorAll('#tabs button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ el('note').textContent=note;el('jump').replaceChildren();
+ marks.forEach(([label,n])=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>seek(n);el('jump').appendChild(b)});
+ v.src=file+'.mp4';el('file').href=v.src;speed(fps/60);v.play().catch(()=>{})
+}
+function update(){
+ const frame=Math.min(total-1,Math.floor(v.currentTime*fps+.0001));slider.value=frame;
+ el('clock').textContent=(v.currentTime*fps/60).toFixed(2)+' s   ·   '+(frame+1)+' / '+total;
+ el('play').textContent=v.paused?'播放':'暂停'
+}
+list.forEach((item,i)=>{let b=document.createElement('button');b.textContent=item[1];b.onclick=()=>select(i);el('tabs').appendChild(b)});
+el('play').onclick=()=>v.paused?v.play():v.pause();v.onpause=update;v.onseeked=update;slider.oninput=()=>seek(+slider.value);
+el('prev').onclick=()=>seek(+slider.value-1);el('next').onclick=()=>seek(+slider.value+1);
+document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>speed(+b.dataset.rate));
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(+slider.value+(e.key==='ArrowRight'?1:-1))}else if(e.code==='Space'){e.preventDefault();el('play').click()}});
+function tick(){if(!v.paused)update();requestAnimationFrame(tick)}
+v.controls=false;
+v.onclick=()=>el('play').click();
+select(0);tick();
+</script>
+</html>

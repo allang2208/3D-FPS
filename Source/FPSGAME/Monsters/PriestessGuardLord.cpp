@@ -49,9 +49,11 @@ namespace PriestessTracks
     constexpr const TCHAR* Names[] = {
         TEXT("Idle"), TEXT("Walk"), TEXT("Run"), TEXT("IdleToWalk"), TEXT("WalkToIdle"), TEXT("WalkToRun"), TEXT("RunToWalk"),
         TEXT("Thrust"), TEXT("Sweep"), TEXT("Chop"), TEXT("ChargeThrust"), TEXT("Whirlwind"),
-        TEXT("Hit"), TEXT("HitToStun"), TEXT("StunIn"), TEXT("Stun"), TEXT("StunOut"), TEXT("StunToDown"), TEXT("Knockdown"), TEXT("GetUp")
+        TEXT("Hit"), TEXT("HitToStun"), TEXT("StunIn"), TEXT("Stun"), TEXT("StunOut"), TEXT("StunToDown"), TEXT("Knockdown"), TEXT("GetUp"),
+        TEXT("Death"), TEXT("DeathDown")
     };
-    static_assert(UE_ARRAY_COUNT(Names) == int32(M::Dead));
+    static_assert(UE_ARRAY_COUNT(Names) == int32(M::Dead)+2);
+    constexpr TCHAR DropPath[] = TEXT("/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Weapon/SM_PG_Halberd.SM_PG_Halberd");
 
     FString ClipPath(const TCHAR* Suffix)
     {
@@ -98,7 +100,7 @@ bool FPriestessAction::NetSerialize(FArchive& Ar, UPackageMap* Map, bool& Succes
     else if (Ar.IsLoading()) StepCm = 0;
     // A late peer may not have seen the previous hit. Keep both peers on the same clip and phase.
     uint8 Bridge = bReactionBridge ? 1 : 0;
-    if (Motion == EPriestessMotion::Stun || Motion == EPriestessMotion::Knockdown)
+    if (Motion == EPriestessMotion::Stun || Motion == EPriestessMotion::Knockdown || Motion == EPriestessMotion::Dead)
         Ar.SerializeBits(&Bridge, 1);
     else Bridge = 0;
     bReactionBridge = Bridge != 0;
@@ -125,6 +127,7 @@ void APriestessGuardLord::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bI
 {
     if (!bIncludeVisuals) return;
     Out.AddUnique(FSoftObjectPath(MeshPath()));
+    Out.AddUnique(FSoftObjectPath(PriestessTracks::DropPath));
     for (const TCHAR* Suffix : PriestessTracks::Names)
         Out.AddUnique(FSoftObjectPath(PriestessTracks::ClipPath(Suffix)));
     Out.AddUnique(FSoftObjectPath(PriestessTracks::WakePath));
@@ -153,6 +156,8 @@ APriestessGuardLord::APriestessGuardLord(const FObjectInitializer& Initializer)
     GetMesh()->SetRelativeLocationAndRotation(FVector(0,0,-PriestessTracks::FeetOffset), FRotator(0,-90,0));
     GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     GetMesh()->SetCanEverAffectNavigation(false);
+    GetMesh()->SetVisibleInRayTracing(false);
+    GetMesh()->bAffectDistanceFieldLighting=false;
     GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
     GetMesh()->bEnableUpdateRateOptimizations = true;
     InitShotVolumes();
@@ -197,6 +202,7 @@ void APriestessGuardLord::BeginPlay()
     if (GetNetMode() != NM_DedicatedServer)
     {
         GetMesh()->SetSkeletalMesh(LoadObject<USkeletalMesh>(nullptr, MeshPath()));
+        DropMesh = LoadObject<UStaticMesh>(nullptr, PriestessTracks::DropPath);
         for (const TCHAR* Suffix : PriestessTracks::Names)
             Clips.Add(LoadObject<UAnimSequence>(nullptr, *PriestessTracks::ClipPath(Suffix)));
         GetMesh()->SetAnimInstanceClass(UPriestessGuardAnimInstance::StaticClass());
@@ -229,7 +235,14 @@ float APriestessGuardLord::ActionTime() const
 
 UAnimSequence* APriestessGuardLord::Clip(EPriestessMotion Motion) const
 {
-    const int32 Index = int32(Motion == EPriestessMotion::Dead ? EPriestessMotion::Knockdown : Motion);
+    using M = EPriestessMotion;
+    if (Motion==M::Dead)
+    {
+        const int32 Death=int32(M::Dead)+(Action.bReactionBridge?1:0);
+        if (Clips.IsValidIndex(Death) && Clips[Death] && DropMesh) return Clips[Death].Get();
+        Motion=M::Knockdown; // Preserve a complete held-weapon fallback on an incomplete install.
+    }
+    const int32 Index=int32(Motion==M::StepBack?M::Walk:Motion);
     return Clips.IsValidIndex(Index) ? Clips[Index].Get() : nullptr;
 }
 
@@ -261,6 +274,31 @@ void APriestessGuardLord::Enter(EPriestessMotion Motion, float OffsetSeconds)
     GetCharacterMovement()->MaxWalkSpeed = PriestessTracks::WalkSpeed;
     Action.bReactionBridge = (Action.Motion == EPriestessMotion::Hit && Motion == EPriestessMotion::Stun)
         || (Action.Motion == EPriestessMotion::Stun && Motion == EPriestessMotion::Knockdown);
+    if (Motion==EPriestessMotion::Dead && IsMonsterKnockedDown())
+    {
+        // A kill on the ground must neither pop upright nor skip the release.
+        // Mirror the incoming get-up phase into the matching fall posture.
+        const float Frame=ActionTime()*PriestessTracks::Hz;
+        // Source frame -> death frame, fitted to the pelvis, head, hands
+        // and feet. Preserve the planted heels during the early get-up.
+        struct FPhase { float Source, Entry; };
+        constexpr FPhase Down[]={{0,0},{55,55},{64,61},{82,67},{102,72}};
+        constexpr FPhase Rise[]={{0,72},{20,67},{40,65},{46,64},{52,44},
+            {64,39},{83,31},{105,26},{130,21},{142,1},{158,0}};
+        const auto EntryAt=[Frame](const auto& Keys)
+        {
+            for (int32 I=1; I<int32(UE_ARRAY_COUNT(Keys)); ++I)
+            {
+                if (Frame>Keys[I].Source) continue;
+                return FMath::Lerp(Keys[I-1].Entry,Keys[I].Entry,
+                    (Frame-Keys[I-1].Source)/(Keys[I].Source-Keys[I-1].Source));
+            }
+            return Keys[UE_ARRAY_COUNT(Keys)-1].Entry;
+        };
+        const float Entry=Action.Motion==EPriestessMotion::Knockdown?EntryAt(Down):EntryAt(Rise);
+        Action.bReactionBridge=Entry>10.f;
+        OffsetSeconds=Entry/PriestessTracks::Hz;
+    }
     Action.Motion = Motion;
     StrikeOrigin = GetActorLocation();
     PursuitAllowance = 0.f;
@@ -849,9 +887,26 @@ void APriestessGuardLord::Tick(float DeltaSeconds)
     using M = EPriestessMotion;
     if (IsMonsterDead())
     {
-        if (Action.Motion == M::Dead && MotionClock.Time < 144.f / PriestessTracks::Hz)
+        if (Action.Motion == M::Dead && (MotionClock.Time < 144.f / PriestessTracks::Hz || MotionClock.Alpha<1.f))
             UpdatePlayback(DeltaSeconds);
         if (Wake->IsVisible()) UpdateWake();
+        if (Action.Motion==M::Dead && (GetNetMode()==NM_DedicatedServer ||
+            (MotionClock.Time>=144.f/PriestessTracks::Hz && MotionClock.Alpha>=1.f)))
+        {
+            // Age the weapon before freezing the last pose, including late
+            // relevance. The lifespan timer and network actor stay alive.
+            auto* Body=GetMesh();
+            if (GetNetMode()!=NM_DedicatedServer && Body->GetSkeletalMeshAsset() && Body->GetAnimInstance())
+            {
+                Body->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+                Body->bEnableUpdateRateOptimizations=false;
+                Body->TickAnimation(0.f,false);
+                Body->RefreshBoneTransforms();
+                Body->bPauseAnims=true;
+            }
+            Body->SetComponentTickEnabled(false);
+            SetActorTickEnabled(false);
+        }
         return;
     }
     if (HasAuthority())
@@ -904,8 +959,7 @@ float APriestessGuardLord::TakeDamage(float Damage, const FDamageEvent& Event, A
                                MonsterToughness::FormOf(Event.DamageTypeClass));
         return Applied;
     }
-    const float DownTime = Action.Motion == EPriestessMotion::Knockdown ? ActionTime() : 0.f;
-    Enter(EPriestessMotion::Dead, DownTime);
+    Enter(EPriestessMotion::Dead);
     PursuitTarget.Reset();
     if (auto* AI = Cast<AMonsterAIController>(GetController())) AI->UpdateKnowledge();
     SetLifeSpan(18.f);

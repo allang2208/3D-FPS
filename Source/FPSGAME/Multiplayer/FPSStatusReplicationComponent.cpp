@@ -4,6 +4,7 @@
 #include "../Combat/CombatStatusFormula.h"
 #include "../Monsters/PoisonMaggotProjectile.h"
 #include "../Monsters/HandBrainFearComponent.h"
+#include "../Monsters/HandBrainEffects.h"
 #include "../UI/StatusEffectsComponent.h"
 #include "../WorldGeneration/VillageDefenseSection.h"
 #include "../NPC/VillageResidentStatus.h"
@@ -237,7 +238,8 @@ void UFPSStatusReplicationComponent::ApplyState(bool bPublishDisplay)
         C->MagicInspirationTime=State.MagicInspirationTime>0.?FMath::Max(0.,State.MagicInspirationTime-Now):0.f;
         C->RiposteTime=State.RiposteTime>0.?FMath::Max(0.,State.RiposteTime-Now):0.f;
         C->StunTime=State.StunTime>0.?FMath::Max(0.,State.StunTime-Now):0.f;
-        C->BindTime=State.BindTime>0.?FMath::Max(0.,State.BindTime-Now):0.f;
+        C->BindTime=State.BindTime>0.?FMath::Max(0.,UHandBrainGripLease::LocalBindEnd(GetOwner(),State.BindTime,
+            LocalNow+State.BindTime-Now)-LocalNow):0.f;
         C->SlowTime=State.SlowTime>0.?FMath::Max(0.,State.SlowTime-Now):0.f;
         C->ExhaustionTime=State.ExhaustionTime>0.?FMath::Max(0.,State.ExhaustionTime-Now):0.f;
         C->WaxTime=State.WaxTime>0.?FMath::Max(0.,State.WaxTime-Now):0.f;
@@ -379,6 +381,7 @@ void UFPSStatusReplicationComponent::ApplyState(bool bPublishDisplay)
         {
             auto& R=Display->Records.AddDefaulted_GetRef();R.View=UStatusEffectsComponent::Definition(D.Type);
             R.End=D.Type==TEXT("bleed")&&State.BleedStacks>0?LocalBleedDeadline:LocalNow+D.End-Now;
+            if(D.Type==TEXT("bind"))R.End=UHandBrainGripLease::LocalBindEnd(GetOwner(),D.End,R.End);
             R.View.Duration=D.Duration;R.View.Stacks=D.Stacks;
             R.View.Battles=D.Battles;R.View.Persistent=D.Persistent;R.View.DurationText=D.DurationText;
             if(!D.Name.IsEmpty())R.View.Name=D.Name;if(!D.Icon.IsEmpty())R.View.Icon=D.Icon;if(D.Color!=FLinearColor::Transparent)R.View.Color=D.Color;

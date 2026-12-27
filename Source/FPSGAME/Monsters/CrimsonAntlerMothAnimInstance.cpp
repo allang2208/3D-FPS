@@ -1,4 +1,5 @@
 #include "CrimsonAntlerMothAnimInstance.h"
+#include "CrimsonAntlerMoth.h"
 
 #include "Animation/AnimInstanceProxy.h"
 #include "Animation/AnimNode_TransitionPoseEvaluator.h"
@@ -67,6 +68,10 @@ struct FCrimsonAntlerMothEvalNode : FAnimNode_Base
 
 	FCompactPoseBoneIndex ThoraxIdx{ INDEX_NONE };
 	FCompactPoseBoneIndex HeadIdx{ INDEX_NONE };
+	FCompactPoseBoneIndex RootIdx{ INDEX_NONE };
+	FQuat GroundTilt = FQuat::Identity;
+	FVector LandingOffset = FVector::ZeroVector;
+	float GroundWeight = 0.f;
 
 	int32 LastHistorySlot = 0;
 	int32 CachedBoneCount = 0;
@@ -127,6 +132,7 @@ struct FCrimsonAntlerMothEvalNode : FAnimNode_Base
 			return Bones.GetCompactPoseIndexFromSkeletonIndex(Bones.GetPoseBoneIndexForBoneName(Name));
 		};
 
+		RootIdx = ResolveBone(TEXT("root"));
 		ThoraxIdx = ResolveBone(TEXT("thorax"));
 		HeadIdx   = ResolveBone(TEXT("head"));
 
@@ -245,6 +251,21 @@ struct FCrimsonAntlerMothEvalNode : FAnimNode_Base
 			}
 		}
 
+		// The authored floor is in mesh space. Bank about the contact plane,
+		// not about the insect's centre (which would lever the body off a hill).
+		if (RootIdx.IsValid() && (GroundWeight > 0.f || !LandingOffset.IsNearlyZero()))
+		{
+			FCSPose<FCompactPose> CS;
+			CS.InitPose(Output.Pose);
+			FTransform Root = CS.GetComponentSpaceTransform(RootIdx);
+			const FQuat Tilt = FQuat::Slerp(FQuat::Identity, GroundTilt, GroundWeight);
+			const FVector Pivot(0., 0., -58.2);
+			Root.SetTranslation(Pivot + Tilt.RotateVector(Root.GetTranslation()-Pivot) + LandingOffset);
+			Root.SetRotation((Tilt * Root.GetRotation()).GetNormalized());
+			CS.SetComponentSpaceTransform(RootIdx, Root);
+			FCSPose<FCompactPose>::ConvertComponentPosesToLocalPosesSafe(CS, Output.Pose);
+		}
+
 		// LOD-safe crossfade from captured transition snapshot
 		if (PendingFadeSeconds > 0.f)
 		{
@@ -283,6 +304,72 @@ struct FCrimsonAntlerMothEvalNode : FAnimNode_Base
 struct FCrimsonAntlerMothAnimProxy : FAnimInstanceProxy
 {
 	FCrimsonAntlerMothEvalNode EvalNode;
+	FVector PreviousVelocity = FVector::ZeroVector;
+	FVector FollowThrough = FVector::ZeroVector;
+	float FloorHeight = 0.f;
+	bool bSampledFloor = false;
+
+	void UpdateLanding(const UCrimsonAntlerMothAnimInstance& Inst, float Age)
+	{
+		using S = ECrimsonAntlerMothAnimState;
+		const AActor* Owner = Inst.GetOwningActor();
+		const USkeletalMeshComponent* Mesh = Inst.GetSkelMeshComponent();
+		EvalNode.LandingOffset = FVector::ZeroVector;
+		EvalNode.GroundWeight = 0.f;
+		if (!Owner || !Mesh || !Owner->GetWorld()) return;
+		const FTransform& Frame = Mesh->GetComponentTransform();
+		const bool bDeath = Inst.State == S::Death;
+		const bool bKnockdown = Inst.State == S::Knockdown;
+		const bool bRecover = Inst.State == S::KnockdownRecover;
+		const bool bDown = Inst.State == S::DownedLoop;
+		if (!bDeath) PreviousVelocity = Owner->GetVelocity();
+		if (!bDeath && !bKnockdown && !bRecover && !bDown)
+		{
+			bSampledFloor = false;
+			FollowThrough = FVector::ZeroVector;
+			return;
+		}
+		if (Inst.TransitionSerial != EvalNode.SeenTransitionSerial)
+		{
+			bSampledFloor = false;
+			// A lethal hit disables CharacterMovement immediately. Retain the
+			// incoming horizontal momentum visually, without moving the capsule.
+			FollowThrough = (bDeath && Age < .18f)
+				? Frame.InverseTransformVectorNoScale(PreviousVelocity).GetClampedToMaxSize2D(220.)
+				: FVector::ZeroVector;
+			FollowThrough.Z = 0.;
+		}
+		if (bDeath && Age < .58f)
+		{
+			const float T = Age / .58f;
+			EvalNode.LandingOffset = FollowThrough * (Age * (1.f-T) * (1.f-T));
+		}
+		const float Weight = bDown ? 1.f : bRecover ? 1.f-FMath::SmoothStep(.20f,.51f,Age)
+			: bDeath ? FMath::SmoothStep(.22f,.60f,Age) : FMath::SmoothStep(.25f,29.f/60.f,Age);
+		if (Weight <= 0.f) return;
+		if (!bSampledFloor)
+		{
+			bSampledFloor = true;
+			FloorHeight = 0.f;
+			EvalNode.GroundTilt = FQuat::Identity;
+			FHitResult Hit;
+			const FVector Start = Owner->GetActorLocation();
+			FCollisionQueryParams Params(SCENE_QUERY_STAT(MothLanding), false, Owner);
+			FCollisionObjectQueryParams Objects(ECC_WorldStatic);
+			Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
+			if (Owner->GetWorld()->LineTraceSingleByObjectType(Hit, Start, Start-FVector(0,0, bDeath?340.:150.), Objects, Params)
+				&& Hit.ImpactNormal.Z >= .65 && !Hit.bStartPenetrating)
+			{
+				const FVector Up = Frame.InverseTransformVectorNoScale(Hit.ImpactNormal).GetSafeNormal();
+				EvalNode.GroundTilt = FQuat::FindBetweenNormals(FVector::UpVector,Up);
+				FloorHeight = FMath::Clamp(float(Frame.InverseTransformPosition(Hit.ImpactPoint).Z)+58.3f,
+					bDeath ? -240.f : -24.f, 24.f);
+			}
+		}
+		EvalNode.LandingOffset.Z = FloorHeight * Weight;
+		EvalNode.GroundWeight = Weight;
+	}
+
 
 	explicit FCrimsonAntlerMothAnimProxy(UAnimInstance* Instance)
 		: FAnimInstanceProxy(Instance)
@@ -313,12 +400,23 @@ struct FCrimsonAntlerMothAnimProxy : FAnimInstanceProxy
 		EvalNode.FlyEval.SetSequence(Inst->FlyForwardClip);
 		EvalNode.FlyEval.SetExplicitTime(Inst->FlyTime);
 		EvalNode.PrimaryEval.SetSequence(Inst->PrimaryClip);
-		EvalNode.PrimaryEval.SetExplicitTime(Inst->PrimaryTime);
+		// StateElapsed remains current when offscreen pose evaluation is culled.
+		// A returning client must not restart a fall or lag behind the hit clock.
+		float Cursor = Inst->PrimaryTime;
+		if (const auto* Moth = Cast<ACrimsonAntlerMoth>(Inst->GetOwningActor()))
+		{
+			const float Length = Inst->GetStateClipLength(Inst->State);
+			Cursor = IsMothLoopingPrimaryState(Inst->State) ? FMath::Fmod(Moth->MotionAge(),Length)
+				: FMath::Clamp(Moth->MotionAge(),0.f,Length-.001f);
+		}
+		EvalNode.PrimaryEval.SetExplicitTime(Cursor);
+		UpdateLanding(*Inst,Cursor);
 
 		if (Inst->TransitionSerial != EvalNode.SeenTransitionSerial)
 		{
 			EvalNode.SeenTransitionSerial = Inst->TransitionSerial;
 			EvalNode.PendingFadeSeconds = Inst->RequestedBlendSeconds;
+			if (Inst->RequestedBlendSeconds <= 0.f) EvalNode.FadeDuration = EvalNode.FadeElapsed = 0.f;
 		}
 	}
 };
@@ -383,12 +481,12 @@ float UCrimsonAntlerMothAnimInstance::GetStateClipLength(ECrimsonAntlerMothAnimS
 {
 	switch (InState)
 	{
-	case ECrimsonAntlerMothAnimState::Idle:             return SafeMothClipLength(IdleClip, 1.5833f);
-	case ECrimsonAntlerMothAnimState::FlyForward:       return SafeMothClipLength(FlyForwardClip, 1.1833f);
+	case ECrimsonAntlerMothAnimState::Idle:             return SafeMothClipLength(IdleClip, 1.60f);
+	case ECrimsonAntlerMothAnimState::FlyForward:       return SafeMothClipLength(FlyForwardClip, 1.20f);
 	case ECrimsonAntlerMothAnimState::Hit:              return SafeMothClipLength(HitClip, 0.60f);
-	case ECrimsonAntlerMothAnimState::Stun:             return SafeMothClipLength(StunClip, 1.5833f);
+	case ECrimsonAntlerMothAnimState::Stun:             return SafeMothClipLength(StunClip, 1.60f);
 	case ECrimsonAntlerMothAnimState::Knockdown:        return SafeMothClipLength(KnockdownClip, 1.20f);
-	case ECrimsonAntlerMothAnimState::DownedLoop:       return SafeMothClipLength(DownedLoopClip, 1.5833f);
+	case ECrimsonAntlerMothAnimState::DownedLoop:       return SafeMothClipLength(DownedLoopClip, 1.60f);
 	case ECrimsonAntlerMothAnimState::KnockdownRecover: return SafeMothClipLength(KnockdownRecoverClip, 1.40f);
 	case ECrimsonAntlerMothAnimState::AttackDive:       return SafeMothClipLength(AttackDiveClip, 1.30f);
 	case ECrimsonAntlerMothAnimState::AttackWingGust:   return SafeMothClipLength(AttackWingGustClip, 1.40f);
@@ -457,8 +555,12 @@ void UCrimsonAntlerMothAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	const float FlyLen  = SafeMothClipLength(FlyForwardClip, 1.1833f);
 	const float FlyRate = FMath::Clamp(0.78f + (CachedSpeed2D / RefFlySpeedCms) * 0.42f, 0.78f, 1.35f);
 
-	IdleTime = FMath::Fmod(IdleTime + Dt, IdleLen);
-	FlyTime  = FMath::Fmod(FlyTime + Dt * FlyRate, FlyLen);
+	// Both loops contain four strokes. Mixing independent clocks can cancel
+	// opposite wing strokes halfway through acceleration and looks like gliding.
+	const float PhaseRate = FMath::Lerp(1.f/IdleLen, FlyRate/FlyLen, FlyAlpha);
+	const float Phase = FMath::Fmod(IdleTime/IdleLen + Dt*PhaseRate, 1.f);
+	IdleTime = Phase*IdleLen;
+	FlyTime = Phase*FlyLen;
 
 	if (!IsMothLocomotionState(State))
 	{

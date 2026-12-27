@@ -132,6 +132,11 @@ private:
     friend class UPriestessGuardAuditCommandlet;
     UPROPERTY(ReplicatedUsing=OnRep_Action) FPriestessAction Action;
     UPROPERTY(Transient) TArray<TObjectPtr<UAnimSequence>> Clips;
+    UPROPERTY(Transient) TObjectPtr<class UStaticMesh> DropMesh;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> DroppedHalberd;
+    FVector DropPivot=FVector::ZeroVector, DropShift=FVector::ZeroVector;
+    FQuat DropTilt=FQuat::Identity;
+    void UpdateDeathProp();
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Wake;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> Wind;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UCapsuleComponent> HelmetQuery;

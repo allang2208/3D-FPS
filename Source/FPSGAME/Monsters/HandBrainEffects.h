@@ -100,7 +100,11 @@ class FPSGAME_API UHandBrainGripLease : public UActorComponent
 public:
     TWeakObjectPtr<AHandBrainMonster> Source;
     double Started=-1., OtherUntil=0.;
-    UPROPERTY(Replicated) double EndAt=0.;
+    UPROPERTY(ReplicatedUsing=OnRep_EndAt) double EndAt=0.;
+    UPROPERTY(Replicated) float GrantedSeconds=0.f;
+    UFUNCTION() void OnRep_EndAt();
+    double LocalEndAt=0.;
+    static double LocalBindEnd(const AActor* Victim,double RemoteEnd,double DefaultEnd);
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
     static bool Restrains(const AActor* Victim);
     void Release();

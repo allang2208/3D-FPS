@@ -48,7 +48,7 @@ namespace HBWire
         }
 #endif
     }
-    const TCHAR* const Names[]={TEXT("guest"),TEXT("host"),TEXT("dodge"),TEXT("dual"),TEXT("interrupt"),
+    const TCHAR* const Names[]={TEXT("guest"),TEXT("host"),TEXT("dodge"),TEXT("inside"),TEXT("interrupt"),
         TEXT("cleanse"),TEXT("late"),TEXT("left"),TEXT("right"),TEXT("slam"),TEXT("howl"),TEXT("death")};
     UFPSCombatHealthComponent* Life(APawn* P){return P?P->FindComponentByClass<UFPSCombatHealthComponent>():nullptr;}
 }
@@ -105,8 +105,8 @@ void AHandBrainWireController::Tick(float Delta)
         {
             if(FirstAge<0.)FirstAge=M->StateSeconds;
             if(M->AttackCast.Marks)Seen|=1;
-            if(M->AttackCast.Marks==3)Seen|=64;
-            if(M->AttackCast.CaughtFirst.Contains(P)||M->AttackCast.CaughtSecond.Contains(P))Seen|=128;
+            if(M->FirstPalm&&M->AttackCast.Marks==1&&!M->AttackCast.Resolved)Seen|=64;
+            if(M->AttackCast.CaughtFirst.Contains(P))Seen|=128;
             if(M->GraspCrown&&M->GraspCrown->IsVisible())Seen|=256;
         }
         if(M->State==EHandBrainState::SweepLeft)Seen|=512;
@@ -205,10 +205,10 @@ void AHandBrainWireMode::FinishCase()
 {
     const float Damage=Initial-HBWire::Life(Target)->Health;
     const double Travel=FVector::Dist2D(Start,Target->GetActorLocation());
-    const bool Clean=GetNetMode()!=NM_DedicatedServer||(!Brain->SpectralFX&&!Brain->GraspCrown&&!Brain->FirstPalm&&!Brain->SlamMaterial);
+    const bool Clean=GetNetMode()!=NM_DedicatedServer||(!Brain->SpectralFX&&!Brain->GraspCrown&&!Brain->FirstPalm&&!Brain->SealSurface());
     bool Ok=Started&&Clean;
     if(Stage==2)Ok&=Damage==0.f&&!Bound;
-    else if(Stage<=6)Ok&=Damage>0.f&&Bound&&Released&&Hits==1&&Marks==(Stage==3?3:1);
+    else if(Stage<=6)Ok&=Damage>0.f&&Bound&&Released&&Hits==1&&Marks==1;
     else if(Stage==7||Stage==8)Ok&=Damage>0.f&&Travel>55.;
     else if(Stage==9)Ok&=Damage>0.f&&FMath::Abs(Brain->SlamCenter.Z-3.f)<5.f;
     else if(Stage==10)Ok&=Brain->HowlHits>0;
@@ -266,7 +266,7 @@ void AHandBrainWireMode::Tick(float Delta)
     if(Bound&&!Locked)Released=true;
     if(!Changed)
     {
-        if((Stage==2&&Age>.71)||(Stage==3&&Age>.31))
+        if((Stage==2||Stage==3)&&Brain->AttackCast.Marks&&Brain->StateSeconds>HandBrainSeal::Reveal+.16f)
         {
             const FVector Point=Start+FVector(0,Stage==2?310.:134.,0);
             Target->SetActorLocation(Point,false,nullptr,ETeleportType::TeleportPhysics);

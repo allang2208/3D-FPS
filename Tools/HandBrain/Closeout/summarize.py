@@ -24,7 +24,7 @@ for line in logs['host'].splitlines():
         if damage:tx[case].setdefault('accepted',[]).append(float(damage.group(1)))
     if 'HBW_TX' in line:case=None
 rx={who:samples(who,'RX') for who in logs}
-stages='guest host dodge dual interrupt cleanse late left right slam howl death'.split()
+stages='guest host dodge inside interrupt cleanse late left right slam howl death'.split()
 if host['dedicated']:stages.remove('host')
 fail=[]
 def expect(v,what):
@@ -56,7 +56,7 @@ for case in stages:
             continue
         expect(has(1|256),desc+'mark and crown')
         if case=='death':expect(has(16384|32768),desc+'death and local soft body')
-        if case=='dual':expect(has(64),desc+'second mark')
+        if case=='inside':expect(has(64),desc+'fixed sigil visible before close')
         victim=who==('host' if case=='host' else 'guest')
         if not victim:
             expect(m&(2|4|8|16|32|128)==0,desc+'observer isolation')

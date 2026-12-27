@@ -17,6 +17,11 @@
       "id": "arcane_templar",
       "name": "苍穹秘典重铠套装",
       "pieces": ["ue_arcane_templar_helmet","ue_arcane_templar_cuirass","ue_arcane_templar_legs","ue_arcane_templar_gauntlets","ue_arcane_templar_boots"]
+    },
+    {
+      "id": "priestess_guard",
+      "name": "密陵守卫重铠套装",
+      "pieces": ["ue_priestess_guard_helmet","ue_priestess_guard_cuirass","ue_priestess_guard_legs","ue_priestess_guard_gauntlets","ue_priestess_guard_boots"]
     }
   ],
   "belt": "ue_melee_combat_belt"

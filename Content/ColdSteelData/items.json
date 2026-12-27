@@ -12673,5 +12673,241 @@
         "value": "后握把"
       }
     ]
+  },
+  "ue_priestess_guard_helmet": {
+    "id": "ue_priestess_guard_helmet",
+    "category": "equipment",
+    "type": "头部装备",
+    "equipSlot": "helmet",
+    "stack_max": 1,
+    "maxStack": 1,
+    "grid_w": 2,
+    "grid_h": 2,
+    "icon_fallback": "盔",
+    "price": 145,
+    "name": "密陵守卫翎盔",
+    "defense": {
+      "base": 29,
+      "perEnhance": 2.45,
+      "enhanceCurve": 0.35,
+      "magicBase": 2,
+      "magicPerEnhance": 0.65,
+      "magicEnhanceCurve": 0.02
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.06,
+      "critRes": 10,
+      "castSpeedPercent": -0.04
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "priestess_guard",
+    "setBonusDesc": "密陵守卫重铠五件套：穿齐五件获得物理防御 +15%、负面状态持续时间 -20%。",
+    "desc": "盔顶长翎束入铜座，眉棱下开一道窄眼缝。两侧圆轴连着整片护面，细密锁环垂护后颈。",
+    "ue_icon": "Icons/PriestessGuardSet20261222/ue_priestess_guard_helmet.png",
+    "world_mesh": "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Pickups/SM_PG_Helmet_Pickup.SM_PG_Helmet_Pickup",
+    "world_material": "",
+    "ue_equipment_icon_mesh": "",
+    "ue_icon_pitch": 0,
+    "ue_icon_yaw": 0,
+    "ue_icon_roll": 0
+  },
+  "ue_priestess_guard_cuirass": {
+    "id": "ue_priestess_guard_cuirass",
+    "category": "equipment",
+    "type": "上身装备",
+    "equipSlot": "armor",
+    "stack_max": 1,
+    "maxStack": 1,
+    "grid_w": 3,
+    "grid_h": 3,
+    "icon_fallback": "袍",
+    "price": 245,
+    "name": "密陵守卫胸铠",
+    "defense": {
+      "base": 45,
+      "perEnhance": 3.9,
+      "enhanceCurve": 0.55,
+      "magicBase": 4,
+      "magicPerEnhance": 1.65,
+      "magicEnhanceCurve": 0.05
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.13,
+      "con": 5,
+      "critRes": 12,
+      "moveSpeedPercent": -0.06
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "priestess_guard",
+    "setBonusDesc": "密陵守卫重铠五件套：穿齐五件获得物理防御 +15%、负面状态持续时间 -20%。",
+    "desc": "玄钢胸板下压着锁甲衬领，两肩覆叠片，青晶坠悬在胸前。铜扣束紧腰封，罩袍沿两腿分开。",
+    "ue_icon": "Icons/PriestessGuardSet20261222/ue_priestess_guard_cuirass.png",
+    "world_mesh": "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Pickups/SM_PG_Cuirass_Pickup.SM_PG_Cuirass_Pickup",
+    "world_material": "",
+    "ue_equipment_icon_mesh": "",
+    "ue_icon_pitch": 0,
+    "ue_icon_yaw": 0,
+    "ue_icon_roll": 0
+  },
+  "ue_priestess_guard_legs": {
+    "id": "ue_priestess_guard_legs",
+    "category": "equipment",
+    "type": "下身装备",
+    "equipSlot": "pants",
+    "stack_max": 1,
+    "maxStack": 1,
+    "grid_w": 2,
+    "grid_h": 3,
+    "icon_fallback": "腿",
+    "price": 165,
+    "name": "密陵守卫腿甲",
+    "defense": {
+      "base": 27,
+      "perEnhance": 2.35,
+      "enhanceCurve": 0.31,
+      "magicBase": 2,
+      "magicPerEnhance": 0.85,
+      "magicEnhanceCurve": 0.02
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.07,
+      "stunResist": 30,
+      "moveSpeedPercent": -0.04
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "priestess_guard",
+    "setBonusDesc": "密陵守卫重铠五件套：穿齐五件获得物理防御 +15%、负面状态持续时间 -20%。",
+    "desc": "锁甲护裆接深色衬裤，膝杯外侧展出镶铜护翼，腿后两道交叉皮带收住上下叠甲。",
+    "ue_icon": "Icons/PriestessGuardSet20261222/ue_priestess_guard_legs.png",
+    "world_mesh": "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Pickups/SM_PG_Legs_Pickup.SM_PG_Legs_Pickup",
+    "world_material": "",
+    "ue_equipment_icon_mesh": "",
+    "ue_icon_pitch": 0,
+    "ue_icon_yaw": 0,
+    "ue_icon_roll": 0
+  },
+  "ue_priestess_guard_gauntlets": {
+    "id": "ue_priestess_guard_gauntlets",
+    "category": "equipment",
+    "type": "手部装备",
+    "equipSlot": "gloves",
+    "stack_max": 1,
+    "maxStack": 1,
+    "grid_w": 2,
+    "grid_h": 2,
+    "icon_fallback": "手",
+    "price": 95,
+    "name": "密陵守卫护手",
+    "defense": {
+      "base": 13,
+      "perEnhance": 1.2,
+      "enhanceCurve": 0.16,
+      "magicBase": 1,
+      "magicPerEnhance": 0.45,
+      "magicEnhanceCurve": 0.01
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "meleeDamagePercent": 0.09,
+      "str": 3,
+      "reloadSpeed": -0.08,
+      "bowDrawSpeed": -0.08
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "priestess_guard",
+    "setBonusDesc": "密陵守卫重铠五件套：穿齐五件获得物理防御 +15%、负面状态持续时间 -20%。",
+    "desc": "深色皮掌包覆指根，短钢片沿指背逐节搭接。掌骨上覆一整片拱甲，三重腕片以铜钉相连。",
+    "ue_icon": "Icons/PriestessGuardSet20261222/ue_priestess_guard_gauntlets.png",
+    "world_mesh": "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Pickups/SM_PG_Gauntlets_Pickup.SM_PG_Gauntlets_Pickup",
+    "world_material": "",
+    "ue_equipment_icon_mesh": "",
+    "ue_icon_pitch": 0,
+    "ue_icon_yaw": 0,
+    "ue_icon_roll": 0
+  },
+  "ue_priestess_guard_boots": {
+    "id": "ue_priestess_guard_boots",
+    "category": "equipment",
+    "type": "鞋靴装备",
+    "equipSlot": "boots",
+    "stack_max": 1,
+    "maxStack": 1,
+    "grid_w": 2,
+    "grid_h": 3,
+    "icon_fallback": "靴",
+    "price": 135,
+    "name": "密陵守卫战靴",
+    "defense": {
+      "base": 16,
+      "perEnhance": 1.45,
+      "enhanceCurve": 0.23,
+      "magicBase": 1,
+      "magicPerEnhance": 0.6,
+      "magicEnhanceCurve": 0.02
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "stunResist": 30,
+      "meleeStaminaCost": -0.055,
+      "moveSpeedPercent": -0.04
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "priestess_guard",
+    "setBonusDesc": "密陵守卫重铠五件套：穿齐五件获得物理防御 +15%、负面状态持续时间 -20%。",
+    "desc": "前后两片胫甲由双带扣合，踝侧嵌圆铆。六道钢片覆住靴面，靴跟裹着厚皮。",
+    "ue_icon": "Icons/PriestessGuardSet20261222/ue_priestess_guard_boots.png",
+    "world_mesh": "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Pickups/SM_PG_Boots_Pickup.SM_PG_Boots_Pickup",
+    "world_material": "",
+    "ue_equipment_icon_mesh": "",
+    "ue_icon_pitch": 0,
+    "ue_icon_yaw": 0,
+    "ue_icon_roll": 0
+  },
+  "craft_plan_tailor_set_priestess_guard": {
+    "id": "craft_plan_tailor_set_priestess_guard",
+    "name": "密陵守卫重铠套装设计图",
+    "type": "装备制作图纸",
+    "category": "blueprint",
+    "rarity": "common",
+    "grade": "common",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 200,
+    "sell_souls": 100,
+    "icon": "Icons/equipment_craft_plan.png",
+    "ue_icon": "Icons/equipment_craft_plan.png",
+    "icon_fallback": "图纸",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_CraftIvory.MI_CraftIvory",
+    "craft_recipe": "tailor_set_priestess_guard",
+    "craft_station": "裁缝工作台",
+    "craft_output": "ue_priestess_guard_cuirass",
+    "craft_icon": "Icons/PriestessGuardSet20261222/ue_priestess_guard_cuirass.png",
+    "craft_plate": 123,
+    "desc": "灰白绳封装的密陵守卫重铠套装设计图。右键使用一卷，学会五件防具的裁制配方，将套装总览和五张分件图稿收入图册。重复图纸可在商店出售。",
+    "craft_outputs": [
+      "ue_priestess_guard_helmet",
+      "ue_priestess_guard_cuirass",
+      "ue_priestess_guard_legs",
+      "ue_priestess_guard_gauntlets",
+      "ue_priestess_guard_boots"
+    ]
   }
 }

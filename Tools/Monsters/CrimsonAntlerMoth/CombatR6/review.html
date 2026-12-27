@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>赤角飞蛾 · 五招审片</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1019;color:#f3f1ed;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1216px;margin:auto;padding:26px}header,nav,.tools,.loop{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:25px;letter-spacing:2px;margin:0}b{font:600 12px system-ui;letter-spacing:2px;color:#ffa679}
+nav{margin:22px 0 13px}button,a{cursor:pointer;color:#c0cbdb;background:#151f2b;border:1px solid #243040;border-radius:6px;padding:8px 13px;font:inherit;text-decoration:none}
+nav button{flex:auto}button:hover,a:hover{background:#293747}button[aria-pressed=true]{background:#392429;border-color:#c97164;color:#ffd2bb}video{width:100%;display:block;border-radius:9px;aspect-ratio:5/3;max-height:68vh;background:#0c131b}input{width:100%;accent-color:#ef947d}input[type=range]{margin:14px 0}
+.tools,.loop{margin:9px 0 16px}output{font:15px monospace;color:#fec29e;margin-left:auto}p{color:#b8c4d1}footer{border-top:1px solid #263341;margin-top:20px;padding:14px 0;color:#95a6bb;font-size:13px}
+@media(max-width:700px){main{padding:14px}button,a{font-size:13px;padding:6px 8px}output{width:100%}}
+</style>
+<main><header><h1>赤角飞蛾 <b>R6</b></h1><a href="CrimsonAntlerMoth-R6.mp4">连续观看五招 ↗</a></header>
+<nav id="list"></nav><video id="movie" autoplay muted loop playsinline preload="auto"></video>
+<input id="timeline" type="range" min="0" value="0" step="1" aria-label="逐帧拖动">
+<section class="tools"><button id="play">暂停</button><button id="prev">← 上一帧</button><button id="next">下一帧 →</button><button id="view">切换机位</button><button id="rate">0.5× 速度</button><button id="full">全屏</button><output id="time"></output></section>
+<section class="loop" id="marks"></section>
+<p id="note"></p>
+<footer>读取正式 UE 动画的压缩骨骼、网格和游戏代码生成的特效几何，在独立灯光下演示。采用无遮挡直线突进。按空格播放或暂停，方向键逐帧，数字键 1 至 5 换招。未录制游戏实况或玩家镜头。</footer>
+</main>
+<script>
+const data=[
+['ram','赤角重撞','观察头部领先和腹部回摆。伤害窗口从第 27 帧开始。',[17,'收翼'],[27,'撞击'],[38,'回弹']],
+['sweep','翼爪横扫','第一击后重新追踪短暂移动的目标，第二击的击退更强。',[23,'左翼'],[37,'反向拧身'],[47,'右翼']],
+['dive','折翼俯冲','根骨升降约 92 厘米。水平行程由碰撞系统限制，空旷情况下约 2.35 米。',[20,'最高点'],[31,'下扑'],[39,'交叉爪击'],[47,'制动']],
+['gust','绯尘翼风','全景演示两道风压。示例将半径 2.6 米的眠雾部署在前方 5.6 米，持续 2.8 秒。',[33,'第一道风压'],[45,'眠雾出现'],[58,'第二道风压'],[105,'滞留区']],
+['song','琥珀催眠礼赞','蓄力期间胸部弱点暴露，累计 120 点有效弱点伤害可打断。全景展示施法成功后的声波。',[17,'弱点暴露'],[81,'收拢'],[86,'释放'],[102,'声波推进']]];
+const $=id=>document.getElementById(id), v=$('movie'),line=$('timeline')
+let which=2,wide=false,rate=1,hz=60
+function refresh(){if(!v.duration)return;const f=Math.round(v.currentTime*hz);line.value=f;$('time').textContent='F '+String(f-16).padStart(3,' ')+'   /   '+v.currentTime.toFixed(2)+' s'}
+function jump(f){v.pause();v.currentTime=Math.min(+line.max,Math.max(f,0))/hz;refresh()}
+function set(i,w=false,p=0){which=i;wide=w;hz=w&&i<3?30:60;const row=data[i]
+v.onloadedmetadata=()=>{line.max=Math.round(v.duration*hz)-1;v.currentTime=Math.min(p,+line.max)/hz;v.playbackRate=rate;v.play().catch(()=>{});refresh()}
+v.src=row[0]+(w?'-wide':'')+'.mp4';$('note').textContent=row[2]
+$('view').textContent=wide?'切回主机位':i<3?'换角度看半速':'查看攻击全景'
+Array.from($('list').children).forEach((el,j)=>el.setAttribute('aria-pressed',i==j))
+$('marks').replaceChildren()
+row.slice(3).forEach(([f,name])=>{let b=document.createElement('button');b.textContent=name+' · '+f+' 帧';b.onclick=()=>{if(f==105&&!wide){set(3,true,121);v.addEventListener('playing',()=>v.pause(),{once:true})}else jump(f+16)};$('marks').append(b)})}
+data.forEach((row,i)=>{let b=document.createElement('button');b.textContent='0'+(i+1)+'  '+row[1];b.onclick=()=>set(i);$('list').append(b)})
+line.oninput=()=>jump(+line.value)
+v.onplay=()=>$('play').textContent='暂停';v.onpause=()=>$('play').textContent='播放'
+v.ontimeupdate=refresh;v.onseeked=refresh
+$('play').onclick=v.onclick=()=>v.paused?v.play():v.pause()
+$('prev').onclick=()=>jump(Math.round(v.currentTime*hz)-1);$('next').onclick=()=>jump(Math.round(v.currentTime*hz)+1)
+$('view').onclick=()=>set(which,!wide,Math.round(v.currentTime*hz))
+$('rate').onclick=()=>{rate=rate===1?.5:1;v.playbackRate=rate;$('rate').textContent=rate===1?'0.5× 速度':'恢复速度'}
+$('full').onclick=()=>v.requestFullscreen()
+document.onkeydown=e=>{if(e.key===' '||e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();$(e.key===' '?'play':e.key==='ArrowLeft'?'prev':'next').click()}else if(/^[1-5]$/.test(e.key))set(+e.key-1)}
+set(2)
+</script></html>

@@ -193,7 +193,13 @@ int32 UPriestessGuardAuditCommandlet::Main(const FString& Params)
         ClipsOK &= Seq && Seq->GetSkeleton()==SK->GetSkeleton() && Seq->GetPlayLength()>0.f
             && Seq->bEnableRootMotion==(M(I)==M::Whirlwind || M(I)==M::ChargeThrust);
     }
-    Check(ClipsOK && Guard->Clip(M::Dead)==Guard->Clip(M::Knockdown), TEXT("20 matching clips, root policy and death alias"));
+    for (int32 I=int32(M::Dead); I<int32(M::Dead)+2; ++I)
+    {
+        auto* Seq=Guard->Clips.IsValidIndex(I)?Guard->Clips[I].Get():nullptr;
+        ClipsOK &= Seq && Seq!=Guard->Clip(M::Knockdown) && Seq->GetSkeleton()==SK->GetSkeleton()
+            && FMath::IsNearlyEqual(Seq->GetPlayLength(),2.4f,.001f) && !Seq->bEnableRootMotion;
+    }
+    Check(ClipsOK && Guard->DropMesh, TEXT("20 combat clips, two independent death entries and dropped halberd"));
     auto Reset = [&](float X)
     {
         Guard->SetActorLocationAndRotation(FVector(0,0,94.2),FRotator::ZeroRotator);

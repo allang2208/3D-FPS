@@ -26,7 +26,7 @@ struct FHandBrainCast
  UPROPERTY() uint8 Connected = 0;
  UPROPERTY() TArray<TObjectPtr<APawn>> Consumed;
  UPROPERTY() TArray<TObjectPtr<APawn>> CaughtFirst;
- UPROPERTY() TArray<TObjectPtr<APawn>> CaughtSecond;
+ UPROPERTY() TArray<TObjectPtr<APawn>> CaughtSecond; // Reserved for existing R9 layout. R10 only writes the first mark.
  UPROPERTY() FVector First = FVector::ZeroVector;
  UPROPERTY() FVector Second = FVector::ZeroVector;
  UPROPERTY() FVector FirstUp = FVector::UpVector;
@@ -129,9 +129,11 @@ private:
  bool StartChosenAttack(APawn* Victim);
  void TickSpecialAttack();
  void SweepContacts(float Phase);
- bool PalmPoint(const APawn* Victim,FVector& Point,FVector& Up) const;
- void StampPalm(int32 Index);
- void ClosePalm(int32 Index,const FVector& Point);
+ bool PalmPoint(const APawn* Victim,FVector& Point,FVector& Up,bool bPredict=false) const;
+ bool StampPalm();
+ void ClosePalm(const FVector& Point);
+ class UDynamicMeshComponent* SealSurface() const;
+ void ResetSealSurface();
  void PoseSpecialAttack();
  void BeginSpectralEffects();
  void UpdateOrgans(EHandBrainState NewState);
@@ -141,7 +143,7 @@ private:
  void PresentPalms();
  UPROPERTY(Replicated) FHandBrainCast AttackCast;
  UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> FirstPalm;
- UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> SecondPalm;
+ UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> SecondPalm; // Legacy slot, never allocated.
  TWeakObjectPtr<APawn> CastTarget;
  TSet<TWeakObjectPtr<APawn>> SpecialVictims;
  float SweepLeftSeconds=0.f,GraspLeftSeconds=0.f,LastSweep=-1.f;
@@ -151,7 +153,7 @@ private:
  UPROPERTY() TObjectPtr<UStaticMeshComponent> SlamRing;
  UPROPERTY() TObjectPtr<UStaticMeshComponent> HowlRing;
  UPROPERTY() TObjectPtr<UAudioComponent> Voice;
- UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> SlamMaterial;
+ UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> SlamMaterial; // Legacy slot, no melee telegraph.
  UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> HowlMaterial;
  TWeakObjectPtr<APawn> Target;
  float SlamLeft=0,HowlLeft=2.f,NextHowlTick=.5f,LostSeconds=0,StaggerSeconds=.6f,StepClock=0;
@@ -160,3 +162,13 @@ private:
 public:
  UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="HandBrain|Death") TObjectPtr<class UMonsterCorpseRagdollComponent> CorpseRagdoll;
 };
+
+namespace HandBrainSeal
+{
+ inline constexpr float Radius=150.f;
+ inline constexpr float Warning=.50f;
+ inline constexpr float Close=1.f; // Authored R9 contact frame.
+ inline constexpr float Reveal=Close-Warning;
+ inline constexpr float MaxLead=90.f; // Even at a sprint the current feet start inside.
+ inline constexpr float Bind=.8f;
+}

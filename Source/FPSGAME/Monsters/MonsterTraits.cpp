@@ -386,38 +386,8 @@ FString DescribeTraits(const AActor* Target)
 	return FString::Join(Parts, TEXT("、"));
 }
 
-void TryRollCrystalDeathDrop(AActor* Victim, AController* Instigator)
+static void QueueDeathDrop(AActor* Victim, const AActor* MapAnchor, const FString& ItemId)
 {
-	if (!IsValid(Victim) || !Victim->HasAuthority())
-	{
-		return;
-	}
-	if (!IsCrystal(Victim))
-	{
-		return;
-	}
-	// 排除无限刷新的 Boss 召唤物与友方协战单位，防无限刷魔晶锭漏洞。
-	if (Victim->ActorHasTag(TEXT("DungeonSummonMinion")) ||
-		Victim->ActorHasTag(TEXT("ObeliskSummon")) ||
-		Victim->ActorHasTag(TEXT("Summoned")) ||
-		Victim->ActorHasTag(TEXT("Friendly")) ||
-		Victim->ActorHasTag(TEXT("PlayerAlly")))
-	{
-		return;
-	}
-	// 单尸严格幂等锁，防止同一只怪物死亡重复 Roll 掉落。
-	if (Victim->ActorHasTag(TEXT("CrystalIngotDropRolled")))
-	{
-		return;
-	}
-	Victim->Tags.AddUnique(TEXT("CrystalIngotDropRolled"));
-
-	constexpr float CrystalIngotDropChance = 0.25f;
-	if (FMath::FRand() >= CrystalIngotDropChance)
-	{
-		return;
-	}
-
 	UWorld* World = Victim->GetWorld();
 	if (!World || World->GetNetMode() == NM_Client)
 	{
@@ -429,7 +399,7 @@ void TryRollCrystalDeathDrop(AActor* Victim, AController* Instigator)
 	const float OffsetDist = FMath::Clamp(Victim->GetSimpleCollisionRadius() * 0.55f, 32.f, 72.f);
 	const FVector OffsetPos = Origin + FRotator(0.f, Angle, 0.f).Vector() * OffsetDist;
 
-	FCollisionQueryParams Query(SCENE_QUERY_STAT(CrystalIngotDeathDrop), false, Victim);
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(MonsterDeathDrop), false, Victim);
 	Query.AddIgnoredActor(Victim);
 	FHitResult FloorHit;
 	auto TraceWalkableFloor = [&](const FVector& XYOrigin, FVector& OutLanding) -> bool
@@ -457,7 +427,6 @@ void TryRollCrystalDeathDrop(AActor* Victim, AController* Instigator)
 	const FRotator DropRot(0.f, Angle, 0.f);
 
 	const bool bStandalone = (World->GetNetMode() == NM_Standalone);
-	const AActor* MapAnchor = (Instigator && Instigator->GetPawn()) ? static_cast<const AActor*>(Instigator->GetPawn()) : Victim;
 	const FString MapName = bStandalone
 		? UGameplayStatics::GetCurrentLevelName(World, true)
 		: UDungeonRoomSubsystem::LogicalMap(MapAnchor);
@@ -466,7 +435,7 @@ void TryRollCrystalDeathDrop(AActor* Victim, AController* Instigator)
 	// 延迟至下一帧提交：确保当前 ApplyDamage / AwardKill / SkillTraining 事务已提交完成，杜绝旧快照覆写与重入。
 	TWeakObjectPtr<UWorld> WeakWorld(World);
 	World->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateLambda(
-		[WeakWorld, DropPos, DropRot, MapName, VictimName]()
+		[WeakWorld, DropPos, DropRot, MapName, VictimName, ItemId]()
 		{
 			UWorld* W = WeakWorld.Get();
 			if (!W || W->GetNetMode() == NM_Client)
@@ -475,12 +444,13 @@ void TryRollCrystalDeathDrop(AActor* Victim, AController* Instigator)
 			}
 			UGameInstance* GI = W->GetGameInstance();
 			UColdSteelStatusModel* Model = GI ? GI->GetSubsystem<UColdSteelStatusModel>() : nullptr;
-			if (!Model || !Model->ItemDefinitions().Contains(TEXT("magicCrystalIngot")))
+			if (!Model || !Model->ItemDefinitions().Contains(ItemId))
 			{
+				UE_LOG(LogTemp, Warning, TEXT("[MonsterTraits] Missing model or drop definition: victim=%s item=%s"), *VictimName, *ItemId);
 				return;
 			}
 
-			FColdSteelItem Drop = Model->CreateItem(TEXT("magicCrystalIngot"), 1);
+			FColdSteelItem Drop = Model->CreateItem(ItemId, 1);
 			Drop.Place = 2;
 			Drop.Cell = -1;
 			Drop.BackpackCell = -1;
@@ -514,9 +484,48 @@ void TryRollCrystalDeathDrop(AActor* Victim, AController* Instigator)
 
 			if (bDropped)
 			{
-				UE_LOG(LogTemp, Display, TEXT("[MonsterTraits] Crystal death drop: victim=%s item=magicCrystalIngot x1 pos=(%.0f,%.0f,%.0f) map=%s mp=%d"),
-					*VictimName, DropPos.X, DropPos.Y, DropPos.Z, *MapName, W->GetNetMode() != NM_Standalone ? 1 : 0);
+				UE_LOG(LogTemp, Display, TEXT("[MonsterTraits] Death drop: victim=%s item=%s x1 pos=(%.0f,%.0f,%.0f) map=%s mp=%d"),
+					*VictimName, *ItemId, DropPos.X, DropPos.Y, DropPos.Z, *MapName, W->GetNetMode() != NM_Standalone ? 1 : 0);
+			}
+			else
+			{
+				UE_LOG(LogTemp, Warning, TEXT("[MonsterTraits] Failed to commit death drop: victim=%s item=%s map=%s"), *VictimName, *ItemId, *MapName);
 			}
 		}));
+}
+
+void TryDropDeathLoot(AActor* Victim, AController* Instigator)
+{
+	if (!IsValid(Victim) || !Victim->HasAuthority()) return;
+	const auto* Guard = Cast<APriestessGuardLord>(Victim);
+	const bool bCrystal = IsCrystal(Victim);
+	if (!Guard && !bCrystal) return;
+	if (Victim->ActorHasTag(TEXT("DungeonSummonMinion")) ||
+		Victim->ActorHasTag(TEXT("ObeliskSummon")) ||
+		Victim->ActorHasTag(TEXT("Summoned")) ||
+		Victim->ActorHasTag(TEXT("Friendly")) ||
+		Victim->ActorHasTag(TEXT("PlayerAlly")))
+	{
+		return;
+	}
+
+	// 叶穴祭卫与密室同层。用守卫定位地图，不依赖最后一击是否来自玩家或召唤物。
+	static const FName GuardPlanTag(TEXT("PriestessGuardArmorPlanDropped"));
+	if (Guard && Guard->IsMonsterDead() && !Guard->ActorHasTag(GuardPlanTag))
+	{
+		Victim->Tags.Add(GuardPlanTag);
+		QueueDeathDrop(Victim, Victim, TEXT("craft_plan_tailor_set_priestess_guard"));
+	}
+
+	if (bCrystal && !Victim->ActorHasTag(TEXT("CrystalIngotDropRolled")))
+	{
+		Victim->Tags.Add(TEXT("CrystalIngotDropRolled"));
+		constexpr float CrystalIngotDropChance = 0.25f;
+		if (FMath::FRand() < CrystalIngotDropChance)
+		{
+			const AActor* MapAnchor = (Instigator && Instigator->GetPawn()) ? static_cast<const AActor*>(Instigator->GetPawn()) : Victim;
+			QueueDeathDrop(Victim, MapAnchor, TEXT("magicCrystalIngot"));
+		}
+	}
 }
 }

@@ -30,7 +30,7 @@ enum class ECrimsonAntlerMothAnimState : uint8
  *
  * - Zero AnimBlueprint NodeData dependency (FAnimInstanceProxy + FAnimNode_SequenceEvaluator_Standalone
  *   + FAnimNode_TransitionPoseEvaluator LOD-safe mesh-space crossfades).
- * - Continuous Idle (1.583s) <-> FlyForward (1.183s) locomotion blend driven by real horizontal speed,
+ * - Phase-locked Idle (1.60s) <-> FlyForward (1.20s) locomotion blend driven by real horizontal speed,
  *   plus subtle client-side yaw-turn banking roll & head gaze overlay (zero Dedicated Server cost,
  *   cleanly paused when Frozen or Petrified).
  * - Maps 1:1 to all 13 imported 60 fps AnimSequences under /Game/Monsters/CrimsonAntlerMoth/Animations/.

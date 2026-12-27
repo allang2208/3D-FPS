@@ -83,14 +83,19 @@ void AHandBrainMonster::BeginPlay()
 {
  Super::BeginPlay();if(HasAuthority()){MaxHealth*=static_cast<float>(MonsterCoreStats::HealthMultiplier());Health=MaxHealth;}else{GetMesh()->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;}Home=GetActorLocation();if(VisualMesh)GetMesh()->SetSkeletalMeshAsset(VisualMesh);
  GetCharacterMovement()->MaxWalkSpeed=WalkSpeed*FMath::Max(.05f,MoveSpeedMultiplier);
+ GetMesh()->SetVisibleInRayTracing(false);
+ GetMesh()->bAffectDistanceFieldLighting=false;
  if(!VisualMesh||!IdleClip||!MoveClip||!SlamClip||!HowlClip||!DeathClip||!GetMesh()->GetPhysicsAsset()){UE_LOG(LogTemp,Error,TEXT("HANDBRAIN_ASSET_MISSING %s"),*GetName());SetActorTickEnabled(false);return;}
  for(auto* Ring:{SlamRing.Get(),HowlRing.Get()})
  {
   Ring->SetVisibleInRayTracing(false);Ring->bAffectDistanceFieldLighting=false;Ring->bReceivesDecals=false;
   Ring->SetGenerateOverlapEvents(false);Ring->SetCanEverAffectNavigation(false);
  }
- if(GetNetMode()!=NM_DedicatedServer&&GroundRingMaterial){SlamMaterial=UMaterialInstanceDynamic::Create(GroundRingMaterial,this);HowlMaterial=UMaterialInstanceDynamic::Create(GroundRingMaterial,this);SlamRing->SetMaterial(0,SlamMaterial);HowlRing->SetMaterial(0,HowlMaterial);}
- if(PalmMaterial&&GetNetMode()!=NM_DedicatedServer){FirstPalm=UMaterialInstanceDynamic::Create(PalmMaterial,this);SecondPalm=UMaterialInstanceDynamic::Create(PalmMaterial,this);}
+ if(GetNetMode()!=NM_DedicatedServer&&GroundRingMaterial)
+ {
+  HowlMaterial=UMaterialInstanceDynamic::Create(GroundRingMaterial,this);
+  HowlRing->SetMaterial(0,HowlMaterial);
+ }
  SetState(HasAuthority()?EHandBrainState::Idle:State);UE_LOG(LogTemp,Display,TEXT("HANDBRAIN_READY hp=%.0f home=%s physics=%s"),Health,*Home.ToString(),*GetMesh()->GetPhysicsAsset()->GetName());
 }
 void AHandBrainMonster::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -132,7 +137,7 @@ void AHandBrainMonster::SetState(EHandBrainState New)
   else {CastTarget.Reset();AttackCast=FHandBrainCast();}
   ForceNetUpdate();
  }
- PalmEvents=SoundEvents=0;LastSweep=-1.f;SpecialVictims.Reset();
+ SoundEvents=0;LastSweep=-1.f;SpecialVictims.Reset();
  State=New;StateSeconds=0;
  if(!HasAuthority())
  {
@@ -142,13 +147,9 @@ void AHandBrainMonster::SetState(EHandBrainState New)
   if(New==EHandBrainState::Howl&&HowlSound&&StateSeconds<HowlSound->GetDuration())
   {Voice->SetSound(HowlSound);Voice->Play(StateSeconds);}
  }
- SlamRing->SetVisibility(false);HowlRing->SetVisibility(false);
+ ResetSealSurface();
+ HowlRing->SetVisibility(false);
  if(New!=EHandBrainState::Howl)Voice->Stop();
- if(FirstPalm&&SecondPalm)
- {
-  SlamRing->SetMaterial(0,New==EHandBrainState::Grasp?FirstPalm.Get():SlamMaterial.Get());
-  HowlRing->SetMaterial(0,New==EHandBrainState::Grasp?SecondPalm.Get():HowlMaterial.Get());
- }
  if(GetMesh()->bEnableUpdateRateOptimizations&&IsSpecialAttack())
  {
   bSpecialOwnsUpdateRate=true;
@@ -253,7 +254,7 @@ bool AHandBrainMonster::StartAttack(bool bHowl)
  if((bHowl?HowlLeft:SlamLeft)>0)return false;
  if(!Target.IsValid())Target=UGameplayStatics::GetPlayerPawn(this,0);
  if(Target.IsValid())SetActorRotation(FRotator(0,(Target->GetActorLocation()-GetActorLocation()).Rotation().Yaw,0));
- if(bHowl){HowlLeft=HowlCooldown;NextHowlTick=.5f;SetState(EHandBrainState::Howl);Voice->SetSound(HowlSound);Voice->Play();DealHowl();}
+ if(bHowl){HowlLeft=HowlCooldown;NextHowlTick=.5f;SetState(EHandBrainState::Howl);if(GetNetMode()!=NM_DedicatedServer&&HowlSound){Voice->SetSound(HowlSound);Voice->Play();}DealHowl();}
  else{SlamLeft=SlamCooldown;bSlamConsumed=false;SlamCenter=GroundPoint(GetActorLocation()+GetActorForwardVector()*SlamReach);SetState(EHandBrainState::Slam);}
  return true;
 }
@@ -299,7 +300,6 @@ void AHandBrainMonster::Tick(float Dt)
   if(State==EHandBrainState::Slam)
   {
    if(SlamClip)GetMesh()->SetPosition(FMath::Min(StateSeconds,2.f),false);
-   ShowRing(SlamRing,SlamCenter,SlamRadius,StateSeconds<1?FLinearColor(1,.12f,.015f):FLinearColor(1,.75f,.2f),StateSeconds<1?.8f:FMath::Max(0.f,1-(StateSeconds-1)*3));
    if(!bSlamConsumed&&StateSeconds>=1.f){bSlamConsumed=true;if(SlamSound&&StateSeconds<=1.14f)UGameplayStatics::PlaySoundAtLocation(this,SlamSound,SlamCenter,.9f);}
   }
   else if(State==EHandBrainState::Howl)
@@ -332,10 +332,8 @@ void AHandBrainMonster::Tick(float Dt)
  {
   GetMesh()->SetPosition(FMath::Min(StateSeconds,2.f),false);
   if(StateSeconds>=1.f)DealSlam();
-  // Parry interrupts inside ApplyDamage; do not restore the slam warning,
-  // hit further targets or finish the old attack after that interruption.
+  // Parry can interrupt synchronously inside ApplyDamage.
   if(State!=EHandBrainState::Slam)return;
-  ShowRing(SlamRing,SlamCenter,SlamRadius,StateSeconds<1?FLinearColor(1,.12f,.015f):FLinearColor(1,.75f,.2f),StateSeconds<1?.8f:FMath::Max(0.f,1-(StateSeconds-1)*3));
   if(StateSeconds>=2)SetState(EHandBrainState::Recovery);
   return;
  }
