@@ -1,0 +1,52 @@
+--- a/Source/FPSGAME/Monsters/MonsterPreloadRegistry.cpp
++++ b/Source/FPSGAME/Monsters/MonsterPreloadRegistry.cpp
+@@ -7,6 +7,7 @@
+ #include "BlueCrystalOreSpider.h"
+ #include "ChestSerpentElite.h"
+ #include "ShadowWidowLord.h"
++#include "DarkHighPriestBoss.h"
+ #include "BlueCrystalResearcher.h"
+ #include "FreshlyCorruptedResearcher.h"
+ #include "BlueCrystalKnight.h"
+@@ -226,6 +227,11 @@
+ void GatherMonsterClassAuxiliaryPaths(const UClass* MonsterClass, TArray<FSoftObjectPath>& Out, bool bIncludeVisuals)
+ {
+     if (!MonsterClass) return;
++    if (MonsterClass->IsChildOf(ADarkHighPriestBoss::StaticClass()))
++    {
++        ADarkHighPriestBoss::GatherAssetPaths(Out,bIncludeVisuals);
++        return;
++    }
+     if (MonsterClass->IsChildOf(AShadowWidowLord::StaticClass()))
+     {
+         GatherWidow(Out,bIncludeVisuals);
+@@ -409,6 +415,11 @@
+     }
+
+     const FString S = ClassPath.ToString();
++    if (S.Contains(TEXT("DarkHighPriestBoss")))
++    {
++        ADarkHighPriestBoss::GatherAssetPaths(Out,bIncludeVisuals);
++        return;
++    }
+     if (S.Contains(TEXT("ShadowWidowLord")))
+     {
+         GatherWidow(Out,bIncludeVisuals);
+@@ -586,6 +597,8 @@
+ USkeletalMesh* ResolvePreloadedBodyMesh(const ACharacter* Defaults)
+ {
+     if (!Defaults) return nullptr;
++    if (Defaults->IsA(ADarkHighPriestBoss::StaticClass()))
++        return ResolveMeshPath(ADarkHighPriestBoss::VestigePath());
+     if (Defaults->IsA(AShadowWidowLord::StaticClass()))
+         return ResolveMeshPath(TEXT("/Game/Monsters/MineZombies/ShadowWidow/Meshes/SK_ShadowWidow.SK_ShadowWidow"));
+     if (Defaults->IsA(AChestSerpentElite::StaticClass()))
+@@ -665,7 +678,7 @@
+ bool AreCoreClipsReady(const ANurseZombie* Defaults)
+ {
+     if (!Defaults) return false;
+-    if (Defaults->IsA(AShadowWidowLord::StaticClass())||Defaults->IsA(AChestSerpentElite::StaticClass()))
++    if (Defaults->IsA(ADarkHighPriestBoss::StaticClass())||Defaults->IsA(AShadowWidowLord::StaticClass())||Defaults->IsA(AChestSerpentElite::StaticClass()))
+     {
+         TArray<FSoftObjectPath> Core;
+         GatherMonsterClassAuxiliaryPaths(Defaults->GetClass(),Core,false);

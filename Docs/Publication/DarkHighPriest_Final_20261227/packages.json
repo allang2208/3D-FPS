@@ -1,0 +1,407 @@
+[
+  {
+    "bytes": 6369770,
+    "sha256": "b8f3043e0d829550d536e377347bfbdb99dab7a19bfa08f3b71432d0e05d93b1",
+    "package": "/Game/Monsters/DarkHighPriest/Animations/A_DHP_Chorus"
+  },
+  {
+    "bytes": 4954308,
+    "sha256": "8a172ebc55625c9ce41dbbf921410c6390dfd646d085af333aeb6045edb69085",
+    "package": "/Game/Monsters/DarkHighPriest/Animations/A_DHP_Death"
+  },
+  {
+    "bytes": 4272155,
+    "sha256": "dc91e120a0c1209b503c6bd578c66ac2072d73010d6a13a171a0dcc2daf22fd9",
+    "package": "/Game/Monsters/DarkHighPriest/Animations/A_DHP_Dizzy"
+  },
+  {
+    "bytes": 3356577,
+    "sha256": "dea6d860919d93ca037cc4be5616cb2622c4ee0ac4b42ef5a4530a5a8d22b28e",
+    "package": "/Game/Monsters/DarkHighPriest/Animations/A_DHP_GetUp"
+  },
+  {
+    "bytes": 7176987,
+    "sha256": "e6c568923e6670d205a8bc62beefed2defdae285d7fd0189a99dbeacd7a2aed1",
+    "package": "/Game/Monsters/DarkHighPriest/Animations/A_DHP_Hover"
+  },
+  {
+    "bytes": 9395413,
+    "sha256": "f648069406ff014c8ca37a3d66dab8e7125dadd9462500c28e7f35ca7c064767",
+    "package": "/Game/Monsters/DarkHighPriest/Animations/A_DHP_Idle"
+  },
+  {
+    "bytes": 2384122,
+    "sha256": "df9ee5735f871fb639bf84f74f041bd782fb636ddd2fb27520d13bd551884cf5",
+    "package": "/Game/Monsters/DarkHighPriest/Animations/A_DHP_Knockdown"
+  },
+  {
+    "bytes": 2384151,
+    "sha256": "d2592ede2888790272b93501b5e4e8a2deb2761e1db8c852320bccbe66ee5ae5",
+    "package": "/Game/Monsters/DarkHighPriest/Animations/A_DHP_KnockdownProne"
+  },
+  {
+    "bytes": 3648281,
+    "sha256": "f3cd51ccfffcd15140c5bc6519f304491c68f4136f2a224aa5eb24b19a1ff05a",
+    "package": "/Game/Monsters/DarkHighPriest/Animations/A_DHP_ProneGetUp"
+  },
+  {
+    "bytes": 1293700,
+    "sha256": "8b2af81e8e3ae7baa4a1a346b4fda920d789d13731b69c4ff87c679a9038385e",
+    "package": "/Game/Monsters/DarkHighPriest/Animations/A_DHP_Stagger"
+  },
+  {
+    "bytes": 930650,
+    "sha256": "ae59b7eec1b900df2dbf8cb81ab8eb545f5547be0cf1ea2acc996e025d99fd73",
+    "package": "/Game/Monsters/DarkHighPriest/Animations/A_DHP_StunEnter"
+  },
+  {
+    "bytes": 1096115,
+    "sha256": "5c4b79b8a2bcf60d2af57310f3678a5ad7ce06d86cd4b54101c03807ad4089ea",
+    "package": "/Game/Monsters/DarkHighPriest/Animations/A_DHP_StunExit"
+  },
+  {
+    "bytes": 6543330,
+    "sha256": "75ef494517e3e1dc5820fc07cce703116f62369be3483ae7bfae7cac92961e60",
+    "package": "/Game/Monsters/DarkHighPriest/Animations/A_DHP_Visitation"
+  },
+  {
+    "bytes": 168546,
+    "sha256": "493e0dd3908c942b0fcdad6213a5c810806b10509908ab73dd98a87f43e2ab51",
+    "package": "/Game/Monsters/DarkHighPriest/Audio/S_DHP_Chorus"
+  },
+  {
+    "bytes": 276023,
+    "sha256": "81dde19ee2e9780574d153fcc2bba39d865997cb634f270baf5723cd867cfc03",
+    "package": "/Game/Monsters/DarkHighPriest/Audio/S_DHP_Eclipse"
+  },
+  {
+    "bytes": 103775,
+    "sha256": "63cbd20966a8e31b6d529bffa05a397002060e1a255f1eed84f0bfee842b70da",
+    "package": "/Game/Monsters/DarkHighPriest/Audio/S_DHP_Needle"
+  },
+  {
+    "bytes": 74471,
+    "sha256": "ceb4bf0c10785b7dd15b441d9e52e3bbb84f37b859daebdcf49201ac480baba4",
+    "package": "/Game/Monsters/DarkHighPriest/Audio/S_DHP_Rake"
+  },
+  {
+    "bytes": 87113,
+    "sha256": "05863fff14e32b326221c8504cca8c313e3ca2d839010a25504092a18399b3c1",
+    "package": "/Game/Monsters/DarkHighPriest/Audio/S_DHP_Sunder"
+  },
+  {
+    "bytes": 141829,
+    "sha256": "e30fe97ce817e5f63a9ee54ff78d20110b43f19c64790ac9403739da7001d77e",
+    "package": "/Game/Monsters/DarkHighPriest/Audio/S_DHP_Thorns"
+  },
+  {
+    "bytes": 174993,
+    "sha256": "d938daef6110a1dbd9f97a70b9abd95d01cd6aea05d58a677a1256c5856ecb22",
+    "package": "/Game/Monsters/DarkHighPriest/Audio/S_DHP_Threads"
+  },
+  {
+    "bytes": 187691,
+    "sha256": "5af2c371b0baf97eaff95113d9f07f37c5c340d799cac49fb127aca2a1f89a69",
+    "package": "/Game/Monsters/DarkHighPriest/Audio/S_DHP_Unseal_A"
+  },
+  {
+    "bytes": 136693,
+    "sha256": "db5d433e4d58e60df59e0f61f4f8dfddfc2aee7f03dace7344427ce4574bd6a6",
+    "package": "/Game/Monsters/DarkHighPriest/Audio/S_DHP_Ward"
+  },
+  {
+    "bytes": 84456,
+    "sha256": "70ecf805a471a5d7ee9a874bb4f36d1edf9166f8811d4eac0770b98c6ba58c3d",
+    "package": "/Game/Monsters/DarkHighPriest/Audio/S_DHP_WardBreak"
+  },
+  {
+    "bytes": 7668,
+    "sha256": "ce33ca5526cc51143f9d56fd6d288bdbe50547c202712119b709a789074bf77f",
+    "package": "/Game/Monsters/DarkHighPriest/Flow/Materials/M_DHG_Glow"
+  },
+  {
+    "bytes": 7625,
+    "sha256": "dc5a54d6e97f7fa4917f0d7ef066bfa2f2d76bf2b23441d3c207883758524e3a",
+    "package": "/Game/Monsters/DarkHighPriest/Flow/Materials/M_DHG_Ink"
+  },
+  {
+    "bytes": 6948934,
+    "sha256": "cadceded0c7cd4dd6aa2c078d3a3f621d47fab104f47bf4a88c16ab64e748398",
+    "package": "/Game/Monsters/DarkHighPriest/Flow/Textures/T_DHG_Breath"
+  },
+  {
+    "bytes": 9214,
+    "sha256": "834a4d50fd9607897d469ac7fc22646e0a57db0cf90aab9c792c9f12aaf22a33",
+    "package": "/Game/Monsters/DarkHighPriest/Materials/M_DHP_Bone"
+  },
+  {
+    "bytes": 9232,
+    "sha256": "797a44165156fea56b2d3d5a5e41c228b264648ba7f3f0117ef3439ac7ea9ce2",
+    "package": "/Game/Monsters/DarkHighPriest/Materials/M_DHP_Brass"
+  },
+  {
+    "bytes": 11244,
+    "sha256": "64e40d1530f070e0c61932328c698b9f3e348fc0d59e99cec5012e78ae9efe0d",
+    "package": "/Game/Monsters/DarkHighPriest/Materials/M_DHP_Claret"
+  },
+  {
+    "bytes": 9210,
+    "sha256": "84551990825bfd6173a13ac709300946ec86cd714a03d7d672c4e6a0b86c7c5b",
+    "package": "/Game/Monsters/DarkHighPriest/Materials/M_DHP_Ebony"
+  },
+  {
+    "bytes": 6632,
+    "sha256": "31e5f9a9e4f24be31201a2b5a982373b88c8be5fae7df79fe75ea384f85b1984",
+    "package": "/Game/Monsters/DarkHighPriest/Materials/M_DHP_Mercy"
+  },
+  {
+    "bytes": 8209,
+    "sha256": "a702b11092d14000c5b1daf110cddcc19a8ab1084bc2cb34de68d24636048c22",
+    "package": "/Game/Monsters/DarkHighPriest/Materials/M_DHP_Orphrey"
+  },
+  {
+    "bytes": 17259,
+    "sha256": "c136d1d4eb15c3ce5e01f9246a8b1a52b492b529b5a5e80b22232240319e5e99",
+    "package": "/Game/Monsters/DarkHighPriest/Materials/M_DHP_Panel_BellL"
+  },
+  {
+    "bytes": 17259,
+    "sha256": "05fa0d9098d4d4391f9731b7f25bc9e7d1c8154185124497155984745a7325ea",
+    "package": "/Game/Monsters/DarkHighPriest/Materials/M_DHP_Panel_BellR"
+  },
+  {
+    "bytes": 20270,
+    "sha256": "e2a77eedc583a167e8542f2f6d77cb5440ee793b46279d0738ed78a2211bb625",
+    "package": "/Game/Monsters/DarkHighPriest/Materials/M_DHP_Panel_Cope"
+  },
+  {
+    "bytes": 6627,
+    "sha256": "992d43ba18a5577c4bc510e40424d5e52c98ec99e8ecb99c4e15b3cff1c056d3",
+    "package": "/Game/Monsters/DarkHighPriest/Materials/M_DHP_Ruby"
+  },
+  {
+    "bytes": 8198,
+    "sha256": "0a5277881de4ac9b44c43e9f80e05d8f4e84ab4b67729d57f42ceefccac56d9a",
+    "package": "/Game/Monsters/DarkHighPriest/Materials/M_DHP_Velvet"
+  },
+  {
+    "bytes": 6142,
+    "sha256": "6aa91c8d4c044a484fa1e722f79ef65bee3e9c18173e9abd53a2b375cc7f68b8",
+    "package": "/Game/Monsters/DarkHighPriest/Materials/M_DHP_Void"
+  },
+  {
+    "bytes": 124891557,
+    "sha256": "ffb9c386bc6ed5ac0fc6a0ec619abc41c0860100e55890fc57aae46bb98b3c7a",
+    "package": "/Game/Monsters/DarkHighPriest/Meshes/SK_DarkHighPriest"
+  },
+  {
+    "bytes": 186464,
+    "sha256": "f6241e805d01579649af62c04a38d31f6d64f790f0a284a68a422baa0b73b1f5",
+    "package": "/Game/Monsters/DarkHighPriest/Meshes/SK_DarkHighPriest_PhysicsAsset"
+  },
+  {
+    "bytes": 53607,
+    "sha256": "76467266329d8c61e68c25d37fa046313c20a1594dad2b505eb4f5282779db7a",
+    "package": "/Game/Monsters/DarkHighPriest/Meshes/SK_DarkHighPriest_Skeleton"
+  },
+  {
+    "bytes": 18559040,
+    "sha256": "540515ebae7a13423b140c4b5bee0f0dbe621ad4e64140ae6a64ebd75b273949",
+    "package": "/Game/Monsters/DarkHighPriest/Textures/T_DHP_Claret_Base"
+  },
+  {
+    "bytes": 42720407,
+    "sha256": "53f94854d2a2e79237764e3c3faba81e2759869c091d772896d72e9dcb7fd84a",
+    "package": "/Game/Monsters/DarkHighPriest/Textures/T_DHP_Claret_Normal"
+  },
+  {
+    "bytes": 14968244,
+    "sha256": "8f2a584c28ceee0aac65f78fdcaaa0fb4daf4e11498c451c3cb0be66d62fc04f",
+    "package": "/Game/Monsters/DarkHighPriest/Textures/T_DHP_Claret_ORM"
+  },
+  {
+    "bytes": 2457032,
+    "sha256": "0d40aa68dfe8da62ae1e84a96cb7da5b20a3a06d729d29f8c4b72974b38f907c",
+    "package": "/Game/Monsters/DarkHighPriest/Textures/T_DHP_Orphrey_Base"
+  },
+  {
+    "bytes": 5303054,
+    "sha256": "9f83ea4310f48f0b38a1bb0ea4f9dc30cc3e53e8fd5fdaf916c2fd15234eb0e5",
+    "package": "/Game/Monsters/DarkHighPriest/Textures/T_DHP_Orphrey_Normal"
+  },
+  {
+    "bytes": 2105895,
+    "sha256": "4a22a70968f298a0202a7f8eb2187615d64ee9ad47a7c74e6a763ec9a45c3f30",
+    "package": "/Game/Monsters/DarkHighPriest/Textures/T_DHP_Orphrey_ORM"
+  },
+  {
+    "bytes": 12231869,
+    "sha256": "7e9d679f32c3b04e09f6736016bf45988043254bdcd5fe841b9e21c12abe5db7",
+    "package": "/Game/Monsters/DarkHighPriest/Textures/T_DHP_Velvet_Base"
+  },
+  {
+    "bytes": 42720408,
+    "sha256": "ce4e9e8028406e1c73d51ac8289ad77a75de83756fc1ef2dc3e98cb317ddd853",
+    "package": "/Game/Monsters/DarkHighPriest/Textures/T_DHP_Velvet_Normal"
+  },
+  {
+    "bytes": 14968245,
+    "sha256": "772ddaa9d519b7eae6e6d5e008301ea8419c28c1f9ac1ed320d23240997e3d6f",
+    "package": "/Game/Monsters/DarkHighPriest/Textures/T_DHP_Velvet_ORM"
+  },
+  {
+    "bytes": 5014569,
+    "sha256": "f1d4d039d2af1231274283b3e5f5d85f05fc83957de04be116dcaefa04ca6ccb",
+    "package": "/Game/Monsters/DarkHighPriest/Vesper/Animations/A_DHF_Death"
+  },
+  {
+    "bytes": 3375142,
+    "sha256": "f6912c7bdc0d4b5a99fda567a5201d44eccb5178aa53403b630347875b36c5d6",
+    "package": "/Game/Monsters/DarkHighPriest/Vesper/Animations/A_DHF_GetUp"
+  },
+  {
+    "bytes": 2396926,
+    "sha256": "cc4b0046c092a6f373384df5f9ea018c08c5015ac5a72d53623a7bd577839b83",
+    "package": "/Game/Monsters/DarkHighPriest/Vesper/Animations/A_DHF_Knockdown"
+  },
+  {
+    "bytes": 8906,
+    "sha256": "b6af8f7f6303fdfab03ea7e5a2d041a390d506b5b9deaedcad0aad88dc842062",
+    "package": "/Game/Monsters/DarkHighPriest/Vesper/Materials/M_DHP_Bone"
+  },
+  {
+    "bytes": 8979,
+    "sha256": "909c31dbbd77a3185c6690f1f88e72d0845d73abb8bc2f4693e68b5f930913cc",
+    "package": "/Game/Monsters/DarkHighPriest/Vesper/Materials/M_DHP_Brass"
+  },
+  {
+    "bytes": 11053,
+    "sha256": "2093f24afb946389ec7160ca252a7d81eb20564746fd85210fb3ffb3e0bf6564",
+    "package": "/Game/Monsters/DarkHighPriest/Vesper/Materials/M_DHP_Claret"
+  },
+  {
+    "bytes": 6902,
+    "sha256": "e0b4c8c7af8c5599fd5213e7a6f8a42c0c9badceed91a74bf4cc4e51fd6af813",
+    "package": "/Game/Monsters/DarkHighPriest/Vesper/Materials/M_DHP_DHF_Faces"
+  },
+  {
+    "bytes": 8988,
+    "sha256": "1a40a4bafd98e3f13dba675b53461efd2be6cfae403d5803e3832e574060b3b1",
+    "package": "/Game/Monsters/DarkHighPriest/Vesper/Materials/M_DHP_DHF_Oxide"
+  },
+  {
+    "bytes": 8991,
+    "sha256": "0e642ef0b057ce3939fd8bf6580adf384ec173524e4421d6d8be8167b9fa5310",
+    "package": "/Game/Monsters/DarkHighPriest/Vesper/Materials/M_DHP_DHF_Wax"
+  },
+  {
+    "bytes": 8898,
+    "sha256": "cad36cb9bbe4546690c7143a54d79491de5802b60bbfdd24ba77a196d2a74183",
+    "package": "/Game/Monsters/DarkHighPriest/Vesper/Materials/M_DHP_DHF_Wine"
+  },
+  {
+    "bytes": 8902,
+    "sha256": "9f128d2272c5f2f19c6012ae9f29e08e75bbea9cc62f2a9a6e7528b37005d28a",
+    "package": "/Game/Monsters/DarkHighPriest/Vesper/Materials/M_DHP_Ebony"
+  },
+  {
+    "bytes": 6324,
+    "sha256": "9942e5adc39fee7db46cb83d8dbcfad27b4c7ca0771425e1e07928e53d33cda2",
+    "package": "/Game/Monsters/DarkHighPriest/Vesper/Materials/M_DHP_Mercy"
+  },
+  {
+    "bytes": 17567,
+    "sha256": "36f79040544a843156d1ca1ee29e82df97a9c68364518889689993f434e293a5",
+    "package": "/Game/Monsters/DarkHighPriest/Vesper/Materials/M_DHP_Panel_Cope"
+  },
+  {
+    "bytes": 6319,
+    "sha256": "e11cfc46411a12262f53ee44b8bae38d7b9f47405f7a46c6ad798c1291071c6c",
+    "package": "/Game/Monsters/DarkHighPriest/Vesper/Materials/M_DHP_Ruby"
+  },
+  {
+    "bytes": 11053,
+    "sha256": "5f4f9740a001de94cc50145266be6713eb0e53fd21eeaf348b856c7cedcc0333",
+    "package": "/Game/Monsters/DarkHighPriest/Vesper/Materials/M_DHP_Velvet"
+  },
+  {
+    "bytes": 5834,
+    "sha256": "ccb58deae783effd56dd2de5ba21c5b0f58e71345e6a14ba833e25c82508c511",
+    "package": "/Game/Monsters/DarkHighPriest/Vesper/Materials/M_DHP_Void"
+  },
+  {
+    "bytes": 12385434,
+    "sha256": "d095e7e6566bc776b09c6b5e8a1b862ab50cbd73680ed334b6152a12901c45af",
+    "package": "/Game/Monsters/DarkHighPriest/Vesper/Textures/T_DHF_Requiem"
+  },
+  {
+    "bytes": 15213203,
+    "sha256": "a74ebd9bd688fd2b96e8b798621edf17bfca78c20e635cf174584b0eacfc8082",
+    "package": "/Game/Monsters/DarkHighPriest/Vesper/Textures/T_DHF_Requiem_N"
+  },
+  {
+    "bytes": 10383262,
+    "sha256": "f362983e85a753794c894a5b5006d82411748a5a0908814e3b1dacd1c0110039",
+    "package": "/Game/Monsters/DarkHighPriest/Vesper/Textures/T_DHF_Requiem_ORM"
+  },
+  {
+    "bytes": 6631642,
+    "sha256": "1fa800ef309df80a9055b4e34414d2e7d63ee55f895465ce1e4cc665e03c864d",
+    "package": "/Game/Monsters/DarkHighPriest/Vestige/Animations/A_DHV_Chorus"
+  },
+  {
+    "bytes": 11101554,
+    "sha256": "96456bfeda9d3dcd2b66e8a302f07b0c93d59e94cf1db382f64998e3b8acfa59",
+    "package": "/Game/Monsters/DarkHighPriest/Vestige/Animations/A_DHV_Eclipse"
+  },
+  {
+    "bytes": 5400130,
+    "sha256": "1783fba64337fec8810e375f6177cbb4372c4a97a1c615ead84f97dc4c4b01ab",
+    "package": "/Game/Monsters/DarkHighPriest/Vestige/Animations/A_DHV_Needle"
+  },
+  {
+    "bytes": 3891303,
+    "sha256": "9f33ec2f0aeb6a55fee58f67aa916376b4e0f61df1018cb6ca1683015bda4a7d",
+    "package": "/Game/Monsters/DarkHighPriest/Vestige/Animations/A_DHV_Rake"
+  },
+  {
+    "bytes": 4149800,
+    "sha256": "8f29e4c0c29076b9c9826556f3c73d2d40455f0d2bd389d5eac34e84ba087f17",
+    "package": "/Game/Monsters/DarkHighPriest/Vestige/Animations/A_DHV_Sunder"
+  },
+  {
+    "bytes": 7214566,
+    "sha256": "66ad53dd3f713b43f6e51e9181896bc8dbd0a8b6918fce05985269bd4d5bc049",
+    "package": "/Game/Monsters/DarkHighPriest/Vestige/Animations/A_DHV_Thorns"
+  },
+  {
+    "bytes": 7459266,
+    "sha256": "b490095c3521c77999522d19b9618b6533ffdf29533a8e765bc670731adced4a",
+    "package": "/Game/Monsters/DarkHighPriest/Vestige/Animations/A_DHV_Threads"
+  },
+  {
+    "bytes": 8539006,
+    "sha256": "ccdfbb3fb608d236af3a6edc9d434745ba17d058290b91c58076404996b23faa",
+    "package": "/Game/Monsters/DarkHighPriest/Vestige/Animations/A_DHV_Unseal"
+  },
+  {
+    "bytes": 5421196,
+    "sha256": "0bb66b3488fcc4bd25837fba41672185c96bb39ce6e3339c3ada0a1184f0a1e3",
+    "package": "/Game/Monsters/DarkHighPriest/Vestige/Animations/A_DHV_Ward"
+  },
+  {
+    "bytes": 19346,
+    "sha256": "c9aaaa03cd1c16979a6a2d96e8db732f1270dfeebc5ea79cee5c1c185f5021af",
+    "package": "/Game/Monsters/DarkHighPriest/Vestige/Materials/M_DHV_FoldedVelvet"
+  },
+  {
+    "bytes": 2489996,
+    "sha256": "8dd16f6ce2ac79f2e51b771b007463002d63b8448aaa2bba115e13ab6bc06754",
+    "package": "/Game/Monsters/DarkHighPriest/Vestige/Meshes/SK_DHV_CopeGuide"
+  },
+  {
+    "bytes": 181644943,
+    "sha256": "80e29ca099bc7d4936c35e206213a0b3a1ffbd6a3a29905dd1a128472c86cdda",
+    "package": "/Game/Monsters/DarkHighPriest/Vestige/Meshes/SK_DHV_Vestige"
+  }
+]

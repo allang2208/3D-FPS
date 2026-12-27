@@ -74,6 +74,7 @@ UDevelopmentSpawnComponent::UDevelopmentSpawnComponent()
     Add(TEXT("AshenHornbearer"), TEXT("烬角圣鹿（领主）"), TEXT("/Script/FPSGAME.AshenHornbearerLord"), 85.f);
     Add(TEXT("CrimsonAntlerMoth"), TEXT("赤角飞蛾（精英）"), TEXT("/Script/FPSGAME.CrimsonAntlerMoth"), 56.f);
     Add(TEXT("Loadbearer"), TEXT("负碑刑徒（领主）"), TEXT("/Script/FPSGAME.LoadbearerLord"), 181.25f);
+    Add(TEXT("DarkHighPriest"), TEXT("黑暗大祭司（隐藏领主）"), TEXT("/Script/FPSGAME.DarkHighPriestBoss"), 92.f);
     Add(TEXT("FleshHand"), TEXT("异变巨手"), TEXT("/Game/Monsters/FleshHand/BP_FleshHand.BP_FleshHand_C"), 120.f);
     Add(TEXT("FleshHandMinion"), TEXT("小皮肤手"), TEXT("/Game/Monsters/FleshHand/BP_FleshHandMinion.BP_FleshHandMinion_C"), 40.f);
     Add(TEXT("HandBrain"), TEXT("手脑"), TEXT("/Game/Monsters/HandBrain/BP_HandBrain.BP_HandBrain_C"), 125.f);
@@ -130,7 +131,7 @@ void UDevelopmentSpawnComponent::OnRegister()
     if (!GetWorld() || !GetWorld()->IsGameWorld()) return;
 
     // Older serialized controllers may predate newer lords & rebuilt monsters. Keep other local entries intact.
-    for (const FName Id : {FName(TEXT("ChestSerpent")), FName(TEXT("ShadowWidow")), FName(TEXT("AshenHornbearer")), FName(TEXT("CrimsonAntlerMoth")), FName(TEXT("Loadbearer")), FName(TEXT("ForestWolf")), FName(TEXT("BriarHood")), FName(TEXT("DrownedNun")), FName(TEXT("PriestessGuard")), FName(TEXT("SteleCantor"))})
+    for (const FName Id : {FName(TEXT("ChestSerpent")), FName(TEXT("ShadowWidow")), FName(TEXT("DarkHighPriest")), FName(TEXT("AshenHornbearer")), FName(TEXT("CrimsonAntlerMoth")), FName(TEXT("Loadbearer")), FName(TEXT("ForestWolf")), FName(TEXT("BriarHood")), FName(TEXT("DrownedNun")), FName(TEXT("PriestessGuard")), FName(TEXT("SteleCantor"))})
     {
         const auto Matches = [Id](const FDevelopmentMonsterEntry& Item){ return Item.Id == Id; };
         const auto* Native = GetDefault<UDevelopmentSpawnComponent>()->Monsters.FindByPredicate(Matches);

@@ -1,4 +1,5 @@
 #include "MonsterAIController.h"
+#include "DarkHighPriestBoss.h"
 #include "MonsterAIContract.h"
 #include "MonsterTargeting.h"
 #include "../Weapons/HK416SilentHunterPulseComponent.h"
@@ -312,7 +313,7 @@ void AMonsterAIController::UpdateKnowledge()
   const auto* Unknown=Cast<AUnknownHumanoid>(GetPawn());
   const auto* ContractSight=Cast<IMonsterAIContract>(GetPawn());
   const bool RangedSight=!M07&&((Unknown&&Unknown->IsRanged())||M08||M09||M25||(ContractSight&&(ContractSight->UsesMonsterOmniSight()||ContractSight->UsesMonsterFriendTransparentSight()))||GetPawn()->IsA<ABellowSacLobber>()
-   ||GetPawn()->IsA<AWitchMonster>()||GetPawn()->IsA<AMinerZombie>()||GetPawn()->IsA<ABlueCrystalKnight>()||GetPawn()->IsA<APoisonMaggotMonster>()
+   ||GetPawn()->IsA<ADarkHighPriestBoss>()||GetPawn()->IsA<AWitchMonster>()||GetPawn()->IsA<AMinerZombie>()||GetPawn()->IsA<ABlueCrystalKnight>()||GetPawn()->IsA<APoisonMaggotMonster>()
    ||GetPawn()->IsA<ASpiralPillarM14>()||GetPawn()->IsA<AM10Mawcrawler>()||GetPawn()->IsA<ARootCrownRigPreview>()
    ||GetPawn()->IsA<AHundredEyedSlagMonster>()||GetPawn()->IsA<AHandBrainMonster>()
    ||GetPawn()->IsA<ABoundCongregate>()||GetPawn()->IsA<AM66IncineratorMonster>()||GetPawn()->IsA<AHeQueMonster>());

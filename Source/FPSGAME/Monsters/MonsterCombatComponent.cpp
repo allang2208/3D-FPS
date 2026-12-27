@@ -1,4 +1,5 @@
 #include "MonsterCombatComponent.h"
+#include "DarkHighPriestBoss.h"
 #include "LoadbearerLord.h"
 #include "../Movement/EntityBodyContact.h"
 #include "DrownedNunLord.h"
@@ -221,6 +222,7 @@ bool UMonsterCombatComponent::GetVitals(float& Health,float& MaxHealth,FText& Na
   else if(N->ActorHasTag(TEXT("BlueCrystalOreSpider")))Name=FText::FromString(TEXT("蓝晶矿石蜘蛛"));
   else if(N->ActorHasTag(TEXT("ChestSerpent")))Name=FText::FromString(TEXT("宝箱蛇"));
   else if(N->ActorHasTag(TEXT("ShadowWidow")))Name=FText::FromString(TEXT("碑影圣母"));
+  else if(N->ActorHasTag(TEXT("DarkHighPriest")))Name=FText::FromString(TEXT("黑暗大祭司"));
   else if(N->ActorHasTag(TEXT("FreshlyCorruptedResearcher")))Name=FText::FromString(TEXT("刚被侵蚀的研究员"));
   else if(N->ActorHasTag(TEXT("BlueCrystalResearcher")))Name=FText::FromString(TEXT("蓝晶受控研究员"));
   else if(N->ActorHasTag(TEXT("DemolisherMinerZombie")))Name=FText::FromString(TEXT("爆破专家"));
@@ -241,6 +243,7 @@ bool UMonsterCombatComponent::GetVitals(float& Health,float& MaxHealth,FText& Na
 bool UMonsterCombatComponent::GetShield(float& OutShield,float& OutMaxShield) const
 {
  OutShield=0.f;OutMaxShield=0.f;
+ if(const auto* Priest=Cast<ADarkHighPriestBoss>(GetOwner()))return Priest->WardVitals(OutShield,OutMaxShield);
  if(const auto* Nun=Cast<ADrownedNunLord>(GetOwner()))return Nun->GetWardVitals(OutShield,OutMaxShield);
  if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))
  {
@@ -404,6 +407,7 @@ bool UMonsterCombatComponent::CanAttack(APawn* P) const
  if(const auto* Miner=Cast<AMinerZombie>(GetOwner()))return Miner->CanMinerAttackTarget(P);
  const FVector Aim=VillageDefenseCombat::Aim(P,GetOwner()->GetActorLocation());
  const float D=FVector::Dist2D(Aim,GetOwner()->GetActorLocation());
+ if(auto* Priest=Cast<ADarkHighPriestBoss>(GetOwner()))return Priest->CanSingAt(P);
  if(auto* Widow=Cast<AShadowWidowLord>(GetOwner()))
   return Widow->Cooldown<=0&&Widow->CanCastAt(P);
  if(auto* N=Cast<ANurseZombie>(GetOwner()))return N->Cooldown<=0&&
@@ -452,6 +456,7 @@ bool UMonsterCombatComponent::TryAttack(APawn* P)
   }
   if(auto* OS=Cast<ABlueCrystalOreSpider>(N))if(!OS->PrepareAttack(P))return false;
   if(auto* CS=Cast<AChestSerpentElite>(N))if(!CS->PrepareAttack(P))return false;
+  if(auto* Priest=Cast<ADarkHighPriestBoss>(N))if(!Priest->PrepareRite(P))return false;
   if(auto* Widow=Cast<AShadowWidowLord>(N))
   {
    APawn* Chosen=Widow->PrepareSpell(P);
@@ -463,7 +468,7 @@ bool UMonsterCombatComponent::TryAttack(APawn* P)
   if(auto* LM=Cast<ALanternMinerZombie>(N))if(!LM->PrepareAttack(P))return false;
   if(auto* HM=Cast<AHammerMinerZombie>(N))if(!HM->PrepareAttack(P))return false;
   // The witch aligns before planting; rotating her actor here moves both support feet instantly.
-  if(!Cast<AWitchMonster>(N)&&!Cast<ABlueCrystalResearcher>(N))N->SetActorRotation(FRotator(0,(VillageDefenseCombat::Aim(P,N->GetActorLocation())-N->GetActorLocation()).Rotation().Yaw,0));
+  if(!Cast<ADarkHighPriestBoss>(N)&&!Cast<AWitchMonster>(N)&&!Cast<ABlueCrystalResearcher>(N))N->SetActorRotation(FRotator(0,(VillageDefenseCombat::Aim(P,N->GetActorLocation())-N->GetActorLocation()).Rotation().Yaw,0));
   N->SetState(ENurseState::Attack);
   if(Cast<ABlindSupplicantMonster>(N))if(auto* AI=Cast<AMonsterAIController>(N->GetController()))AI->UpdateKnowledge();
   return true;
@@ -521,6 +526,7 @@ float UMonsterCombatComponent::StopRange() const{
   if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))return M14->AttackStopRange();
   if(const auto* Warden=Cast<ANightWardenMonster>(GetOwner()))return Warden->StoppingDistance;
   if(auto* M09=Cast<AHangingBellM09>(GetOwner()))return 180.f;
+  if(const auto* Priest=Cast<ADarkHighPriestBoss>(GetOwner()))return Priest->GetMonsterStopRange();
   if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))return M10->BiteTriggerRange-15.f;
   if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return FMath::Clamp(S->MeleeRange-35.f,130.f,175.f);
   if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->bMinion?78.f:FMath::Max(148.f,F->HammerRange*.8f);

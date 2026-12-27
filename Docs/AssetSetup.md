@@ -1,5 +1,7 @@
 # 恢复完整 UE5 内容
 
+黑暗大祭司的[正式包名、SHA-256、制作源与接入前提](Publication/DarkHighPriest_Final_20261227/README.md)按 C16 恢复。
+
 手脑双手锁喉、回身横抡与正式资产的 [发布范围和三组恢复集](Publication/HandBrainR9_20261226/README.md) · [终版散列](Publication/HandBrainR9_20261226/assets.json)。
 
 钟尾棘蟒终版源码、31 段历史命中、三档尸体 LOD 与工具链见[收尾发布与恢复](Publication/BelltailSerpentCloseout_20261227/README.md)。

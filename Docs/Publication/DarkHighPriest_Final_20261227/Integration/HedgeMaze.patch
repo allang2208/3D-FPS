@@ -1,0 +1,105 @@
+--- a/Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.cpp
++++ b/Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.cpp
+@@ -16,6 +16,7 @@
+ #include "../Monsters/FPSCombatHealthComponent.h"
+ #include "../Monsters/ForemanSkillVFX.h"
+ #include "../Monsters/LoadbearerLord.h"
++#include "../Monsters/DarkHighPriestBoss.h"
+ #include "../Monsters/DrownedNunLord.h"
+ #include "../Monsters/SteleCantorLord.h"
+ #include "../Monsters/MonsterAIController.h"
+@@ -882,21 +883,34 @@
+ {
+-	UWorld* World = GetWorld();
+-	if (!World || !BoundGenerator.IsValid())
+-	{
+-		return nullptr;
+-	}
+-	FActorSpawnParameters SP;
+-	SP.OverrideLevel = BoundGenerator->GetLevel();
+-	SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+-
+-	ALoadbearerLord* NormalBoss = World->SpawnActor<ALoadbearerLord>(
+-		ALoadbearerLord::StaticClass(),
+-		SpawnPos,
+-		FRotator(0.0, 180.0, 0.0),
+-		SP);
+-	if (IsValid(NormalBoss))
+-	{
+-		NormalBoss->Tags.AddUnique(TEXT("HedgeMaze.StageBoss"));
+-	}
+-	return NormalBoss;
++	UWorld* World = GetWorld();
++	if (!World || !BoundGenerator.IsValid())
++	{
++		return nullptr;
++	}
++	FActorSpawnParameters SP;
++	SP.OverrideLevel = BoundGenerator->GetLevel();
++	SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
++
++	if (Route == EHedgeMazeBossRoute::TrueDarkHighPriest)
++	{
++		// =========================================================================
++		auto* Priest = World->SpawnActor<ADarkHighPriestBoss>(
++			ADarkHighPriestBoss::StaticClass(), SpawnPos, FRotator(0.0, 180.0, 0.0), SP);
++		if (IsValid(Priest))
++		{
++			Priest->Tags.AddUnique(TEXT("HedgeMaze.StageBoss"));
++			Priest->Tags.AddUnique(TEXT("HedgeMaze.DarkHighPriest"));
++		}
++		return Priest;
++	}
++
++	ALoadbearerLord* NormalBoss = World->SpawnActor<ALoadbearerLord>(
++		ALoadbearerLord::StaticClass(),
++		SpawnPos,
++		FRotator(0.0, 180.0, 0.0),
++		SP);
++	if (IsValid(NormalBoss))
++	{
++		NormalBoss->Tags.AddUnique(TEXT("HedgeMaze.StageBoss"));
++	}
++	return NormalBoss;
+ }
+@@ -1094,20 +1108,21 @@
+ {
+-	UWorld* World = GetWorld();
+-	if (!World || !BoundGenerator.IsValid() || !BoundGenerator->HasAuthority())
+-	{
+-		return false;
+-	}
+-	if (BoundGenerator->GetStageBossState() != 0)
+-	{
+-		return false;
+-	}
+-	FVector SpawnPos = BoundGenerator->GetStageBossSpawnWorld();
+-	// The generator anchor includes 105 cm. Keep the zero sentinel and use each lord's floor offset.
+-	const EHedgeMazeBossRoute Route = GetActiveBossRoute();
+-	const float SpawnOffset = ALoadbearerLord::SpawnOffset;
+-	if (!SpawnPos.IsZero()) SpawnPos.Z += SpawnOffset - 105.0;
+-	if (SpawnPos.IsZero())
+-	{
+-		return false;
+-	}
++	UWorld* World = GetWorld();
++	if (!World || !BoundGenerator.IsValid() || !BoundGenerator->HasAuthority())
++	{
++		return false;
++	}
++	if (BoundGenerator->GetStageBossState() != 0)
++	{
++		return false;
++	}
++	FVector SpawnPos = BoundGenerator->GetStageBossSpawnWorld();
++	// The generator anchor includes 105 cm. Keep the zero sentinel and use each lord's floor offset.
++	const EHedgeMazeBossRoute Route = GetActiveBossRoute();
++	const float SpawnOffset = Route == EHedgeMazeBossRoute::TrueDarkHighPriest
++		? ADarkHighPriestBoss::SpawnHeight : ALoadbearerLord::SpawnOffset;
++	if (!SpawnPos.IsZero()) SpawnPos.Z += SpawnOffset - 105.0;
++	if (SpawnPos.IsZero())
++	{
++		return false;
++	}
+
+# End of HedgeMaze integration patch

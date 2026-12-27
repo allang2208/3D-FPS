@@ -318,6 +318,20 @@ FEntityBodyProfile UEntityContactSubsystem::BuildDefaultProfile(const ACharacter
         return Profile;
     }
 
+    // Stolen Choir. The rigid leaves are overhead; only the tail occupies the floor behind the caster.
+    if (Character->ActorHasTag(TEXT("DarkHighPriest")))
+    {
+        Profile.bEnabled=true;
+        Profile.bHasCameraShield=true;
+        Profile.Weight=EEntityContactWeight::Heavy;
+        Profile.Nodes.Add({4.f,0.f,72.f,-RootHH,RootHH});
+        Profile.Nodes.Add({-48.f,-71.f,40.f,48.f,211.f});
+        Profile.Nodes.Add({-48.f,71.f,40.f,48.f,211.f});
+        Profile.Nodes.Add({-66.f,0.f,49.f,-RootHH,-68.f});
+        Profile.RecomputeBroadphase();
+        return Profile;
+    }
+
     // 6) Family 1B: NurseZombie & all humanoid subclasses (M-01 staff, FatZombie, Witch, Mutant3, Mantis, Mimic, BlindSupplicant, ShadowWidow)
     if (Character->IsA<ANurseZombie>())
     {
@@ -671,6 +685,16 @@ void UEntityContactSubsystem::EnsureCameraShields(FRegisteredContactEntity& Entr
                 MakeShieldCapsule(TEXT("HeadCamShield"), Mesh, TEXT("head"), 28.f, 28.f, FVector::ZeroVector, FQuat::Identity);
             if (Mesh->GetBoneIndex(TEXT("spine_03")) != INDEX_NONE)
                 MakeShieldCapsule(TEXT("TorsoCamShield"), Mesh, TEXT("spine_03"), 42.f, 42.f, FVector::ZeroVector, FQuat::Identity);
+        }
+        else if(Char->ActorHasTag(TEXT("DarkHighPriest")))
+        {
+            // Mesh scale is 1.58; bone-space radii inherit that once.
+            for(const FName Socket:{FName(TEXT("mixamorig_Head")),FName(TEXT("mixamorig:Head")),FName(TEXT("headfront"))})
+                if(Mesh->GetBoneIndex(Socket)!=INDEX_NONE)
+                {
+                    MakeShieldCapsule(TEXT("HeadCamShield"),Mesh,Socket,18.f,19.f,FVector::ZeroVector,FQuat::Identity);
+                    break;
+                }
         }
         else if (Char->IsA<ACrimsonAntlerMoth>())
         {

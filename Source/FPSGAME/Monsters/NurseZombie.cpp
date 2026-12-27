@@ -1,4 +1,5 @@
 #include "NurseZombie.h"
+#include "DarkHighPriestBoss.h"
 #include "MonsterTargeting.h"
 #include "../WorldGeneration/HillsNightRaidSubsystem.h"
 #include "../WorldGeneration/VillageDefenseCombat.h"
@@ -605,9 +606,19 @@ void ANurseZombie::CancelAttackForLocomotion()
 float ANurseZombie::TakeDamage(float Damage, const FDamageEvent& Event, AController* EventInstigator, AActor* Causer)
 {
     if (!HasAuthority() || State == ENurseState::Dead || Damage <= 0.f) return 0.f;
-    if (UDevelopmentTuningSubsystem::ShouldOneHitKill(this, EventInstigator, Causer)) Damage = Health;
+    const bool bExecute=UDevelopmentTuningSubsystem::ShouldOneHitKill(this, EventInstigator, Causer);
+    if(bExecute)Damage=Health;
     else Damage=CombatFormulaRuntime::MitigateMonster(this,Damage,Event.DamageTypeClass?Event.DamageTypeClass->GetDefaultObject<UDamageType>():nullptr,Causer);
     if(Damage<=0)return 0.f;
+    // Deduct already mitigated damage once, before the humanoid reaction & HP pipeline.
+    float WardAbsorption=0.f;
+    if(!bExecute)
+        if(auto* Priest=Cast<ADarkHighPriestBoss>(this))
+        {
+            WardAbsorption=Priest->AbsorbMitigated(Damage,Event,EventInstigator,Causer);
+            Damage-=WardAbsorption;
+            if(Damage<=0.f)return WardAbsorption;
+        }
     const float Before = Health;
     Health = FMath::Max(0.f, Health - Damage);
     const float Applied = Before - Health;
@@ -637,7 +648,7 @@ float ANurseZombie::TakeDamage(float Damage, const FDamageEvent& Event, AControl
     // readable while an automatic rifle is firing.
     UE_LOG(LogTemp, Verbose, TEXT("MONSTER_DAMAGE target=%s requested=%.2f applied=%.2f health=%.2f->%.2f/%.2f dead=%d bone=%s causer=%s"),
         *GetName(), Damage, Applied, Before, Health, MaxHealth, State == ENurseState::Dead, *Bone.ToString(), *GetNameSafe(Causer));
-    return Applied;
+    return Applied+WardAbsorption;
 }
 
 void ANurseZombie::StartDeathPresentation()
