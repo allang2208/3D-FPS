@@ -7,6 +7,8 @@ description: UE5.6-UE5.8 performance budgeting, regression diagnosis, and packag
 
 **第一条（FPSGAME）　文件位置与引用路径。** 从当前工程的[制作目录与功能索引](../../Docs/Production/README.md)和[存储规则第 4.1 节](../../WORKFLOW.md#41-存储分配与文件操作边界)查找对应功能。先确定制作源、正式资产和输出目录，再创建或引入文件。工程 Content 资产用 `/Game/...` 包名引用，制作脚本从工程根或已配置的制作源根解析相对路径。交付时在同一功能条目登记实际位置、引用及备份状态。
 
+废弃设施出现进房卡顿、异步预载尖峰、显存迁移或非 Nanite 阴影队列溢出时，先读[分房调度、同机位采样与阴影定位](references/facility-r15a.md)。
+
 涉及动态特效网格与骨骼材质分段时，参阅[动态特效网格与骨骼材质分段](../_shared/ue5-performance-packaging/references/lords-encounter-lessons.md)。
 
 FPSGAME 的构建目标遵循[工程规则](../../AGENTS.md)。日常开发按需编译 `FPSGAMEEditor`，独立游戏 EXE 和打包仅在用户明确要求时执行。

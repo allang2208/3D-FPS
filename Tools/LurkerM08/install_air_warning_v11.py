@@ -62,16 +62,21 @@ def material():
     for name in inputs:
         pin=u.CustomInput();pin.set_editor_property('input_name',name);pins.append(pin)
     custom.set_editor_property('inputs',pins)
-    for name,n in inputs.items():MAT.connect_material_expressions(n,'',custom,name)
+    for name,n in inputs.items():
+        if not MAT.connect_material_expressions(n,'',custom,name):
+            raise RuntimeError('Cannot connect air-warning input '+name)
     rgb=node(u.MaterialExpressionComponentMask,20,0,r=True,g=True,b=True,a=False)
     alpha=node(u.MaterialExpressionComponentMask,20,160,r=False,g=False,b=False,a=True)
     # ComponentMask exposes its first input without the name "Input".
     for mask in (rgb,alpha):
         if not MAT.connect_material_expressions(custom,'',mask,''):
             raise RuntimeError('Cannot connect air-warning color/opacity mask')
-    MAT.connect_material_property(rgb,'',u.MaterialProperty.MP_EMISSIVE_COLOR)
-    MAT.connect_material_property(alpha,'',u.MaterialProperty.MP_OPACITY)
-    MAT.recompile_material(m);save(m);return m
+    for mask,prop in [(rgb,u.MaterialProperty.MP_EMISSIVE_COLOR),(alpha,u.MaterialProperty.MP_OPACITY)]:
+        if list(MAT.get_inputs_for_material_expression(m,mask))!=[custom] or not MAT.connect_material_property(mask,'',prop):
+            raise RuntimeError('Invalid air-warning output '+str(prop))
+    errors=MAT.recompile_material(m)
+    if errors:raise RuntimeError('Air-warning compilation failed: '+str(errors))
+    save(m);return m
 
 def run():
     if Path(u.Paths.project_dir()).resolve()!=PROJECT.resolve():raise RuntimeError('Wrong project')

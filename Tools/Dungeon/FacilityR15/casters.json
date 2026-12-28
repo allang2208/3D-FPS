@@ -1,0 +1,147 @@
+{
+  "/Game/Dungeons/FacilityBlackoutR9/Components/e1c382/SM_Reception_GroundFloor": {
+    "room": "FacilityReceptionHall",
+    "materials": [
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_TerrazzoFloor"
+    ],
+    "collision": false
+  },
+  "/Game/Dungeons/FacilityBlackoutR9/Components/49d3ae/SM_Reception_Columns": {
+    "room": "FacilityReceptionHall",
+    "materials": [
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_ColumnCharcoalIron",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_BareForgedSteel"
+    ],
+    "collision": true
+  },
+  "/Game/Dungeons/FacilityBlackoutR9/Components/b970be/SM_Reception_UpperFloor": {
+    "room": "FacilityReceptionHall",
+    "materials": [
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_TerrazzoFloor"
+    ],
+    "collision": false
+  },
+  "/Game/Dungeons/HallStairCorner20261010/Meshes/SM_HSC_Reception_Balustrades": {
+    "room": "FacilityReceptionHall",
+    "materials": [
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_BalustradeOchre",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_PaintedSteelDark",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_BareForgedSteel"
+    ],
+    "collision": true
+  },
+  "/Game/Dungeons/FacilityBlackoutR9/Components/9d6836/SM_HSC_Reception_StairTreads": {
+    "room": "FacilityReceptionHall",
+    "materials": [
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_HonedStone"
+    ],
+    "collision": false
+  },
+  "/Game/Dungeons/HallStairCorner20261010/Meshes/SM_HSC_Reception_StairNosings": {
+    "room": "FacilityReceptionHall",
+    "materials": [
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_DarkCharcoalMatte"
+    ],
+    "collision": false
+  },
+  "/Game/Dungeons/FacilityBlackoutR9/Components/46f115/SM_HSC_Reception_StairCarriages": {
+    "room": "FacilityReceptionHall",
+    "materials": [
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_ConcretePassage"
+    ],
+    "collision": true
+  },
+  "/Game/Dungeons/FacilityBlackoutR9/Components/805a05/SM_Reception_VentGrilles": {
+    "room": "FacilityReceptionHall",
+    "materials": [
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_DarkCharcoalMatte",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_BareForgedSteel"
+    ],
+    "collision": false
+  },
+  "/Game/Dungeons/FacilityBlackoutR9/Components/b33cd1/SM_RH2_SecurityBarriers": {
+    "room": "FacilityReceptionHall",
+    "materials": [
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_BareForgedSteel",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_ColumnCharcoalIron"
+    ],
+    "collision": true
+  },
+  "/Game/Dungeons/FacilityBlackoutR9/Components/95fde6/SM_FT_Hall_Floor": {
+    "room": "FacilityTransit",
+    "materials": [
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_TerrazzoFloor"
+    ],
+    "collision": false
+  },
+  "/Game/Dungeons/FacilityBlackoutR9/Components/a137ee/SM_FT_Hall_Structure": {
+    "room": "FacilityTransit",
+    "materials": [
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_PaintedSteelDark",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_BareForgedSteel"
+    ],
+    "collision": true
+  },
+  "/Game/Dungeons/FacilityBlackoutR9/Components/20ed14/SM_FT_Hall_HighServices": {
+    "room": "FacilityTransit",
+    "materials": [
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_PipeEnamel",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_BareForgedSteel",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_WarmRubber"
+    ],
+    "collision": false
+  },
+  "/Game/Dungeons/FacilityBlackoutR9/Components/07cd93/SM_FT_Hall_UpperFloor": {
+    "room": "FacilityTransit",
+    "materials": [
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_TerrazzoFloor"
+    ],
+    "collision": false
+  },
+  "/Game/Dungeons/FacilityBlackoutR9/Components/7645f3/SM_HSC_Transit_Rails": {
+    "room": "FacilityTransit",
+    "materials": [
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_BalustradeOchre",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_BrushedStainless",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_PaintedSteelDark"
+    ],
+    "collision": true
+  },
+  "/Game/Dungeons/HallStairCorner20261010/Meshes/SM_HSC_Transit_Nosings": {
+    "room": "FacilityTransit",
+    "materials": [
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_DarkCharcoalMatte"
+    ],
+    "collision": false
+  },
+  "/Game/Dungeons/FacilityBlackoutR9/Components/471e02/SM_HSC_Transit_StairSupport": {
+    "room": "FacilityTransit",
+    "materials": [
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_ConcreteWallArrival"
+    ],
+    "collision": true
+  },
+  "/Game/Dungeons/FacilityBlackoutR9/Components/f6fdff/SM_FDR_Hall_MaintenancePanel": {
+    "room": "FacilityTransit",
+    "materials": [
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_ColumnCharcoalIron",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_DarkCharcoalMatte",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_AgedIvory",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_BrushedStainless",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_WarmRubber",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_FireExtinguisherRed"
+    ],
+    "collision": false
+  },
+  "/Game/Dungeons/FacilityTransitToneR6/Meshes/SM_R6T_WallMoldingsAndFascia": {
+    "room": "FacilityTransit",
+    "materials": [
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_ColumnCharcoalIron",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_AntiqueBrass",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_BrushedStainless",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_SealedWalnut",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_HonedStone"
+    ],
+    "collision": false
+  }
+}

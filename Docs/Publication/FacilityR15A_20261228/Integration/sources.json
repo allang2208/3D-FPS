@@ -1,0 +1,357 @@
+[
+  {
+    "path": "Source/FPSGAME/Characters/FPSPlayerBodyGunEffects.cpp",
+    "before": "41f8514065e61fee347ace6e1ca4c057b7326d1125a3d384ede02264211afeb1",
+    "after": "1681267962da348ae3796ef4e432afba1efcad8e3a63f09363c462a8d57a41fb"
+  },
+  {
+    "path": "Source/FPSGAME/Development/FacilityR11Capture.cpp",
+    "before": null,
+    "after": "2a024378d46af06bf950bd88b90424d65b1376629138ff51398b2d968529c942"
+  },
+  {
+    "path": "Source/FPSGAME/Development/FacilitySpawnRecheckCommandlet.cpp",
+    "before": "d0a182f4e6296761d73166300e2d668d841b62fc58dda61f46b0b4d2aa7c6394",
+    "after": "144216c3790e9738f232b38ccad3735a218575c3ce3991b34b3e035d85f97456"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/AuthoredDungeonDressingGeometry.inl",
+    "before": "85afd1a177332cdf293579b13c5319634b4e7c1b819f2512662baf5bcadeda78",
+    "after": "5e5d1d6376be969c49ec30d60b122aa3c015cbe8e2ecf07b4f657a62b1a2ee5f"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/AuthoredDungeonDressingSettlement.inl",
+    "before": "81b522880488826583c5ca496813192b670a5f667882be6f9cebb927e4049502",
+    "after": "0db1706082c5e8663ba5edbdea954a8e7420e256da56c1e8a79b966c6a2c1ec5"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/AuthoredDungeonGenerator.cpp",
+    "before": "587493fddc6fe197e2811187573f3cf53e1364ea53a6635466696bd39bf007a7",
+    "after": "b4d8f5e2bdcf2e5f6c34f975353d5a946566886a2a7ee2be3ef818cf56adb35a"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/AuthoredDungeonGenerator.h",
+    "before": "0abdbba9896cb81c8f4eb19dbe00a90a752a4781e98ac892e4970040b2e3ff0f",
+    "after": "5d11a09f0dcfdfee00dc6cef6c10a7304b10b8351fefd71a37d0f678a1866609"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/AuthoredDungeonLighting.cpp",
+    "before": "e7a0ea29f8534a02d10c339a4299675b9dff69ae6729410ef84bc15d5094a83d",
+    "after": "8f2652407091648d938fc8678e67abda3d361943e20bedbb46d4318742734651"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/AuthoredDungeonMission.inl",
+    "before": "6fcb2e470b7bedc75e411aeaff072e5bd0cd5e37e2c287fdbba2ca4e4c3b010b",
+    "after": "5b5862204b8bf3fb81f8cd2f322e00d100a7b236e9296e739dcc516e60a41cc5"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/AuthoredDungeonRouting.inl",
+    "before": "0ca4ada307a4b62abece61c01df4acaf7d6b92f1004b86305c2df19fc3a18cf2",
+    "after": "0b13df2d9f195b5352c2535781f82b7c993b533e466e6dedd85deb7e43bb663f"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/AuthoredDungeonThemedRoutes.inl",
+    "before": "6a12fdd5ce09937a819b03406c2dc6b47caa8fb2d12ba656a4859f02ce16f438",
+    "after": "d1d56e6c7db113783550886d1f5925e177d51e5f17238d68fd833f3f5c96c408"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/AuthoredDungeonTopology.inl",
+    "before": "614d40201adc0dc9e1c4668b55b78f582a80831be2552ea5a293bafdc75a7b35",
+    "after": "5c7514a946165c7a51c92ee23d49aca0d9b77b4a22b9cbb46e16b400d3997a4e"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/DungeonMonsterRenderPreparation.h",
+    "before": "edb24e2555bf8725fb83dc5ec57b308fb2fba7af34527b935a16ad92a1677c0d",
+    "after": "4d08a34f14c23ba2e520ab9c53f181a4c5d17d12d9828573e1e357dbffd2e961"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/DungeonRunCatalog.cpp",
+    "before": "02123b53a36a9c40e38bd347d54aeed3056c97fd7e9fc2e2b36fe3b7527d9083",
+    "after": "37259f0e39464f1f513ccb2d2467fa826a9b819b81deef365e75d07e590678f1"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/DungeonRunNetwork.cpp",
+    "before": "0eda7d96d614a6e96594150dc6a26805682d8f8a18d76098632c84dfada17b64",
+    "after": "839e42406a2ddaabcef5d36ce55bf12c6d0106912ced560eabed9ead4bfbb3f5"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/DungeonRunReturnLinks.cpp",
+    "before": "b9568088f03f7c6cc2554a88f99626f2ad62d382756cb2398f01dd16e87191db",
+    "after": "08f17c803a0cdc9d8254d033e31958c5218170d41c347d60b62f37bd1cf18d43"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/DungeonRunSubsystem.cpp",
+    "before": "c05d981c7e8d8346739db913a72529f6968d210ff75f8af92ce0013ac03379ce",
+    "after": "01f43b19c93770e65de0055e518223c2f4904aa7527682e377329499328247dc"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/DungeonRunSubsystem.h",
+    "before": "26f938b70ad19b71646b608070feca15506c04917dbc85889e184e0513809d5b",
+    "after": "2880a0c76ebf1b7a87f0aab8f2590de041f9f84105529dcf5587fe19f954c963"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/DungeonThemeEncounter.cpp",
+    "before": "247bfc0f44fe80a81444e28f73ba07abab753947c3d9a83031c703d95650f123",
+    "after": "25177634d0f2685401fae702ecb811095765a1a1345be29743ef7a23feb47dad"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/DungeonThemeEncounter.h",
+    "before": "d0496c80d8842e2dd1bfebd275b7552383f7d6018ccace82a9bf51670531dcc4",
+    "after": "70416658d1d2574a0ce494b4b5f1c6983308d28868dce3869d1950bf84404d97"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/FacilityDiamond.inl",
+    "before": null,
+    "after": "d8341f26021e493b6d2113ebf89f3a5bb0f885ffddb7c5899521418c94a3f494"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/FacilityEcologyEncounter.cpp",
+    "before": "78ad2b34f109917f4333e67b73b102705548fdca6bcaa16fd8e6d5aee6c1ebd1",
+    "after": "182f6cbbdc2172f202dce5bbf5c262dad1e97c90a0b068e4a18a0503b1d2846f"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/FacilityFinalBossEncounter.cpp",
+    "before": "fa4baf9cfe4b813fa91ef8dbd081c2d4fb9b59d8ec699948a5117a473ecceba7",
+    "after": "970f86923daa1c5abb62592dfe21e950f19d3070dce5f3d8448aaae95bbd7860"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/FacilityFreightEncounter.cpp",
+    "before": "8b035704af29400b3782e727ed9f9cc46c3e70e8c4ef6cae0871041b3e8202ca",
+    "after": "fe351f8ca560f4d7514acfc0c75a35fec99ea46c7409c2f3e64620517c82c36e"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/FacilityFreightReinforcements.cpp",
+    "before": "86c028d47a4cbb5cefa943ce1183529ddc9087c73fa325c2382d14e8268e6deb",
+    "after": "57731c74e1ca0f8038fd51363b875a84e7c4e99f4d9068fc622b12fe7133f090"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/FacilityHallEncounter.cpp",
+    "before": "8d057cfb22b598b97428df043e9c6bcd678e4ad2670dc324f0928e24bbaea866",
+    "after": "89e2a48bc4b5182270186826f0d5030231c1318b9eace97e430617557c0c33cc"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/FacilityHallPlacement.cpp",
+    "before": "8be7efc8015644f516276a994a5da20e937b20b2fb3d3f528726fb82103bbb70",
+    "after": "f440f6169e9d3c4d25656280daae3ac933a2c9c6b689efbf3e5f02c0800411ee"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/FacilityHallSpawnSubsystem.cpp",
+    "before": "d4aab41fdaaf164dea5f94544c86447d849c26863ee0879fc69cfe011b98f700",
+    "after": "c5c4264ac29b8d2d217cb025824a7be329a7d7134afd9d45e16cf824f481c09a"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/FacilityHallSpawnSubsystem.h",
+    "before": "c086c3a983ee2388c83bbe5e51f0b8dc8b253789db05af05430f1cda9c87ce7e",
+    "after": "a39c00d13a54e547a5b7299e126cfdd3841b3ee13835108264ac8ea7492d617d"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/FacilityIncinerationEncounter.cpp",
+    "before": "30201b554c0f0bfaed2d460a7fcc7263f8ac562aa485efbb757ec6b7254ec851",
+    "after": "f1e50217b15b619f26582bb51df904537aacf4f079f18a882631027f68ff0063"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/FacilityNavInstances.cpp",
+    "before": null,
+    "after": "7bcfa83fc0bffc728acf3d565ee00ecfeb250b8bc237015b6e9f394ac7d73986"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/FacilityNavInstances.h",
+    "before": null,
+    "after": "890bed09a70ca27741b73e1cb56ddf1cbc1324d352a060340cc485c546b46ec9"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/FacilityRoomStream.cpp",
+    "before": null,
+    "after": "cb2be164cb9000dc8cd7b898207d1d9ad33349596be8955ed7737b5cc2a326a4"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/FacilityRoomStream.h",
+    "before": null,
+    "after": "c2bdfe9035aa295aaf6e08b7c13f9c1b6e2f7b85785a2ae8d3ee28cdb07a1174"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/FacilitySpawnNavigation.cpp",
+    "before": "2c5704e2e8a43d5e5a0f59fc2aab9fb6242158be2043e8e69ca0c272f2a8e808",
+    "after": "9c85a0f1f29f57bf89f2ef86e81fa04fca4a00594abc03101a3810ac0e84726f"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/HeQueDungeonAudit.cpp",
+    "before": "3f4a71429b486debce52bef664875b151e65226baff47b79cc6074ff520b8233",
+    "after": "78a0b0a45de35ddabab31448301f9d675c6aff0e4d5866edd3158cbe6aeac9e4"
+  },
+  {
+    "path": "Source/FPSGAME/FPSGAME.cpp",
+    "before": "5e11a0bf910c84f1ac4d88cadd23aeb42e53d96ce6f7913dae8e22f096c9d1ac",
+    "after": "88b5cf70fe53784361f673344e040aa1f1fd4a0309799324f7d488846662903b"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/AshenHornbearerLord.h",
+    "before": "12c7dcd2d8262acc20e23dfbbdf7223e41aaea479f6170ebee683c2bc58b30f3",
+    "after": "2e07be6d4cbf184b5e66ad1081c4145279c44240456171a1cf31459db2127d83"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/BlindSupplicantMonster.cpp",
+    "before": "15500a7851bd024df910725a6718ab7958c787190230aaaf70d0ec9fcd7dd962",
+    "after": "c7d692019a4bd32d3ae295789314b9ad57dd866e75b9f95cc7d71a37c9798c63"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/BoundCongregate.cpp",
+    "before": "1bb6474967a99a17ed21834a6fae60bd5e81e4804a05728b9d8058a09640ac72",
+    "after": "3a9b7dd2e60a25cb4f7c02be4f4a8e6fdae894309252edc3e338e4a3f684d5e4"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/BoundCongregateCaptureComponent.cpp",
+    "before": "248e6dda762e6d4bfb019597778a13238c85bb32a349a80e1047db1a1c6ebeba",
+    "after": "73cd7e8e416f633db1a1051047ee509967af4a1e11b502bd62ad00b77e89a2a3"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/BoundCongregateCaptureReview.cpp",
+    "before": "2f05cdf86f2b95522365495d05c11b665c75a375451ced0a3a7feac7a54efa9c",
+    "after": "0bc39aaf9acaba2a14987e0a70ebc541d1c8309c1d5112b769f234dc47fd24eb"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/BoundCongregatePull.h",
+    "before": null,
+    "after": "49f9a3c18cde28f56b2036fb3a28a64fe00504e7deb7b5e5b8cead2bb49e13a7"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/ChestSerpentElite.cpp",
+    "before": "4ebcbac839afba0c3db573c3ab2eb1ba6f034a0b795adfe35e7916390852fa7f",
+    "after": "0ff2dd3ed49bf01e56c3fd423be7a3c742c682c3f1ee8ad76d6d032ce78c7589"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/FacilityR11Checks.inl",
+    "before": null,
+    "after": "7e7936169dde5e0568cca99cc62aa822209163b5be3b81fab53ff3e8b24f6ce5"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/ForestWolfMonster.cpp",
+    "before": "e24506810f28936d7ffe500d78a7f3a38d6c2470c70b1d4b35c7fd3f6844e79d",
+    "after": "b6caca55e8d36a57efe0763e9a4e1bdc50bfb31aeacaeaf31d9f414f088a7a82"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/GantryWinchJuggernautBoss.cpp",
+    "before": "ee6d7e247f65056f8925a9297155835e9dc4e713b6610bf793c7561c549e7d22",
+    "after": "628c9cf6c7f49471bcdf1975e4de1308c00e7c87245ad937ddccdfea01a72188"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/HeQueMonster.cpp",
+    "before": "a86be0e20c25aa6c7e835b7e5f1b51ab318c6450eed656f569ebe9b806be0d92",
+    "after": "4616d1c45229d4f75ecaf2b14cec397d42f8eccbe5f4a4c6185d62f99a55de18"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/HumanoidRagdollBudget.cpp",
+    "before": "7665cc959a2be3d9e59b9292646284d537cdf10262825f7c5b951f9072008a2d",
+    "after": "7f834f15a017a6d844dca0e02141f5003ae42fe163369b20a83257087f0e6a8c"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/MineMonsterDeathAuditCommandlet.cpp",
+    "before": "e23bd6a9b3a1f386886d0d072ad9e112406f5300b4b0820d598434086a286f55",
+    "after": "2bfbfea25d03f47c505607a99e7c68b9e708dada9f14413514eb173269f6e717"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/MinerZombie.cpp",
+    "before": "caf419ded3007954d313c8a22d8ab00104dea8010c99aa5cbe6865fa874fe2f0",
+    "after": "322345b8268405987e7409a9fa31b35d3ca0295fe89dcc1f992df14696ab3d16"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/MinerZombie.h",
+    "before": "c3bb9e13650bfd1004fc6269415b0f2ea186e2f7571f9e707ac098b485f240bd",
+    "after": "969c1624387022976211a690516fbdc057f572c229b66e28df72877e3ea6fa45"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/MonsterRagdollPhysics.cpp",
+    "before": "8dc0d018622f4e11f0df2cd413dcb5bbf7030077bb1bd156f90ca19ac223ac8b",
+    "after": "c4b929f694aea6dcf968ca6e6d80a88c4309d88c5fc232d3f744c9edca534b31"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/RootCrownRigPreview.cpp",
+    "before": "9ed44680eb3f4f34372695eae7aa4faf10c27e38a1f9da19ff64b31102739a4d",
+    "after": "0c65a5c3395e70958a0fb0b755947367a7f404c5ca68607d66fa5bc73687497a"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/WildlifeDistanceActivity.cpp",
+    "before": "43b7a19f75b722947fe45a149337969b3baa0cd6bad915cde65aa2a6c76982cf",
+    "after": "cc5b05dd246ec79678f562ec4b4e17c48635813a05cc1c01006778a13930c8ca"
+  },
+  {
+    "path": "Source/FPSGAME/Multiplayer/ColdSteelProfileTransfer.cpp",
+    "before": "4d8c41ab8dfc3a8ce67d243220c790dad64e47aabb8d8d8f5ccd621d9e64e793",
+    "after": "18d9a5728d5c6c40cb15bfa0fe0098003fbf68c7c55a1732c80cc047cac0788c"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ColdSteelDungeonMap.cpp",
+    "before": "9dd0d1eead7e8bbddb865cc9941ba786e9bb96f12196759402fe0de07c27d176",
+    "after": "64854fa18c814ee98b656836722ee67801de11623f5bf5708821c0589beac7db"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ColdSteelDungeonMap.h",
+    "before": "f98d282d92fc4cb437957d7d2d21d67d19f1e3af6ba75c1ee211917007236e53",
+    "after": "0796a0c45b8695e0e421349c29efe7a162933b159b37677908ecfd6d1f221b46"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ColdSteelWorldMapData.cpp",
+    "before": "91c0c068287904b3c66a67b861069d3e53d0bf94ddec1334c3186525b048d814",
+    "after": "ed7565592760e90cc73bc26c04397e9623c8cb1299e87b8e453f9e369ff50770"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ColdSteelWorldMapData.h",
+    "before": "76c70fa2626ca3957061343c0b84265e399cfd977f7937190a561b274dcc2dd7",
+    "after": "3d7ce05cf897126fcd7d4579cabad401c6e2904377d3a93cb7c1e6a1f3b45956"
+  },
+  {
+    "path": "Source/FPSGAME/UI/GameResourcePreparation.cpp",
+    "before": "397e84a58c409bfeaa42e352c379a98cc5c044854fd45b3da232d529590b358b",
+    "after": "ffcbf3ec16127e7ec86dbe61fba2f5f454401987a989884427f1ae5594a54553"
+  },
+  {
+    "path": "Source/FPSGAME/UI/GameResourcePreparation.h",
+    "before": "ec390e4d3f78ff86f342dfe9ac83547c5f3c1c05a63d54cac0af4e56318e0a52",
+    "after": "6e9e2c23c30c443693e8853a6538e91146258ac02edd04efcd597372bf5180d0"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ProactiveStreamingSubsystem.cpp",
+    "before": "e7909aa0b05645d47c8f60835b81aa26aebd5d3580a9c0eafc3aebae78466c0e",
+    "after": "510e7585e08426d812ad4b1b804c01cf3a03efd5e9faeea393ed76799f6b7183"
+  },
+  {
+    "path": "Source/FPSGAME/UI/SColdSteelWorldMap.cpp",
+    "before": "86ce8d82fbfb8ac922acabad6391426097eccee4650f89da9dc810b37e5e252f",
+    "after": "dc48a9f6338d4f51f3e911ab4caccbcdae1929c8335d8ebe74332a2e6ceabb3f"
+  },
+  {
+    "path": "Source/FPSGAME/Weapons/FPSShatterFXSubsystem.cpp",
+    "before": "68e1068448a0d69d1dadc766a083d3c69f8c117bcf11ec42dfea236137561820",
+    "after": "99fdb898570228a5f87497ddf651bb659871fa7604da5bc017ca63e3e4b55522"
+  },
+  {
+    "path": "Source/FPSGAME/Weapons/RoseLineFXSubsystem.cpp",
+    "before": "49054ca055b39a1e44b204f7ae8d9d5c8e0c0eb931ccb371b5d21ad92f9ff785",
+    "after": "3f5a7be48fa9ce08020cd87c27521ff781fb83968fa51f4dc6245794ff5712dd"
+  },
+  {
+    "path": "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp",
+    "before": "1babeba01a6d2c413d2a4d13c5b41d0440dc3072ae07ed096107d4b0b1a57d81",
+    "after": "09aba3dfe994de1b4e17c7aef136b24986f714e066b1d000243d7b7920d7f224"
+  },
+  {
+    "path": "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.h",
+    "before": "56f3922f0bfca77f43c22b0cdac705bab0ddecec6c56ee49721fda7f5692a2b0",
+    "after": "56f3f8b205e8b745273225fde7da727a14955246ecbb57cbc1964f79d54e9467"
+  },
+  {
+    "path": "SourceAssets/DungeonFacilityFlow20261007/extend_catalog.py",
+    "before": "3d3ced62b269b67f912f490fa723f7b5cd149a00b875abbd6d3b45d99701c0d6",
+    "after": "3e69d918aebcf306516d8e7b9378a5ccb1f88eddb0d8b0e3f46de03778d26a1c"
+  },
+  {
+    "path": "SourceAssets/FacilityHillsFinish20261201/StaffLivingToneR6/author_staff_r6.py",
+    "before": "73a9a4603d0b5a1979bb7bbb583838ace259a15992182d9f774296f7121378df",
+    "after": "7cc9647068bb2b0221fe0c7e0d23cb58c0982ce4f57310dea8ae6fa6f7d1d839"
+  },
+  {
+    "path": "SourceAssets/FacilityHillsFinish20261201/TransitToneR6/author_transit_r6.py",
+    "before": "493f88b99d51bfaf06be6a9c69ff881f3385290009a57832daa4b08be47abb2c",
+    "after": "afca66d34bd9c0de61bdaeec275eaeb7e955b3408c7f716f87f8a1b0c6de65f8"
+  }
+]

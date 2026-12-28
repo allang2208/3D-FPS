@@ -1,0 +1,113 @@
+{
+  "/Game/Dungeons/FacilityBlackoutR9/Components/23edc0/SM_Power_GeneratorHall_Trim": {
+    "room": "GeneratorHall",
+    "materials": [
+      "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_TurbineSlateEnamel",
+      "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_SafetyYellow",
+      "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_CatwalkDeck"
+    ],
+    "collision": false
+  },
+  "/Game/Dungeons/FacilityBlackoutR9/Components/627d88/SM_Ward_HeadwallServices": {
+    "room": "AbandonedIsolationWard",
+    "materials": [
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_ClinicalSteelTeal.MI_R8M_ClinicalSteelTeal",
+      "/Game/Dungeons/FacilityHillsR3/Materials/SAuthored_M_Hospital_White_356c76ff",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BumperRubber.MI_R8M_BumperRubber",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless.MI_R8M_BrushedStainless",
+      "/Game/Dungeons/FacilityHillsR3/Materials/SPaint_M_Hospital_Blue_6fe7ab46",
+      "/Game/Dungeons/FacilityHillsR3/Materials/SPaint_M_Hospital_Red_a5475a44",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless.MI_R8M_BrushedStainless"
+    ],
+    "collision": false
+  },
+  "/Game/Dungeons/FacilityBlackoutR9/Components/c77086/SM_Ward_Frames": {
+    "room": "AbandonedIsolationWard",
+    "materials": [
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless.MI_R8M_BrushedStainless",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_ClinicalSteelTeal.MI_R8M_ClinicalSteelTeal",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless.MI_R8M_BrushedStainless"
+    ],
+    "collision": false
+  },
+  "/Game/Dungeons/FacilityBlackoutR9/Components/cb5043/SM_Power_GeneratorHall_RoofFrame": {
+    "room": "GeneratorHall",
+    "materials": [
+      "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron"
+    ],
+    "collision": false
+  },
+  "/Game/Dungeons/FacilityMedicalToneR8/Meshes/SM_R8M_IsolationWardDetail": {
+    "room": "AbandonedIsolationWard",
+    "materials": [
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless.MI_R8M_BrushedStainless",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BacklitExit.MI_R8M_BacklitExit",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_XRayLightbox.MI_R8M_XRayLightbox",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_SignMatte.MI_R8M_SignMatte",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_ClinicalSteelTeal.MI_R8M_ClinicalSteelTeal",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_SanitarySkirting.MI_R8M_SanitarySkirting",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_AntiqueBrass.MI_R8M_AntiqueBrass",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_TheatreWalnut.MI_R8M_TheatreWalnut",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_FireRed.MI_R8M_FireRed",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_WetFloorOchre.MI_R8M_WetFloorOchre",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_CardboardKraft.MI_R8M_CardboardKraft",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_WarmLampGlow.MI_R8M_WarmLampGlow",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_AgedIvory.MI_R8M_AgedIvory",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_PlanterLeaf.MI_R8M_PlanterLeaf",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_PlanterSoil.MI_R8M_PlanterSoil",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BumperRubber.MI_R8M_BumperRubber",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_SurgicalStainless.MI_R8M_SurgicalStainless",
+      "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_CastPedestalSteel.MI_R8M_CastPedestalSteel"
+    ],
+    "collision": false
+  },
+  "/Game/Dungeons/FacilityPowerToneR8/Meshes/SM_R8P_GeneratorHallDetail": {
+    "room": "GeneratorHall",
+    "materials": [
+      "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+      "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+      "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_SafetyYellow",
+      "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_SignageMatte",
+      "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_ExitSignBacklit",
+      "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_SCADA_Screen"
+    ],
+    "collision": false
+  },
+  "/Game/Dungeons/FacilityTransitToneR6/Meshes/SM_R6T_TransitNarrativeProps": {
+    "room": "FacilityTransit",
+    "materials": [
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_BrushedStainless",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_CarpetMatDark",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_SealedWalnut",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_AntiqueBrass",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_AcousticOak",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_ColumnCharcoalIron",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_AgedIvory",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_PillowOatmeal",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_DeskLampGlow",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_HonedStone",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_PlanterSoilPebble",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_PlantStemWood",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_BotanicalLeafDeep",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_BotanicalLeafFresh",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_DarkCharcoalMatte",
+      "/Game/Dungeons/FacilityTransitToneR6/Materials/MI_R6T_WayfindingKiosk",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_AgedPaper",
+      "/Game/Dungeons/FacilityTransitToneR6/Materials/MI_R6T_SignDetailsMatte",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_BookMutedBlue",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_BookMutedRed",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_CardboardKraft",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_MutedSlateAccent",
+      "/Game/Dungeons/FacilityReceptionToneR6/Materials/MI_R6_WarmRubber"
+    ],
+    "collision": false
+  },
+  "/Game/Dungeons/PowerTheme20261004/RefineV2/Meshes/SM_Power_GeneratorHall_Cablework": {
+    "room": "GeneratorHall",
+    "materials": [
+      "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+      "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable"
+    ],
+    "collision": false
+  }
+}
