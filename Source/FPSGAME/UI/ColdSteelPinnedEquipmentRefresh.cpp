@@ -46,6 +46,7 @@ bool UColdSteelItemTooltip::CanPatchDetailValues(const FColdSteelTooltipContent&
        Old.Cards.Num()!=Next.Cards.Num() || Old.HasLifetimeBar()!=Next.HasLifetimeBar() ||
        Old.bTorchFuel!=Next.bTorchFuel || Old.bHasSet!=Next.bHasSet ||
        Old.Set.Name!=Next.Set.Name || Old.Set.bComplete!=Next.Set.bComplete ||
+       Old.Set.Pieces!=Next.Set.Pieces ||
        Old.ComparisonTitle!=Next.ComparisonTitle || Old.Description!=Next.Description ||
        Old.Traits!=Next.Traits || Old.HoverHighlights!=Next.HoverHighlights ||
        Old.BenchmarkLabel!=Next.BenchmarkLabel || Old.BenchmarkRefLabel!=Next.BenchmarkRefLabel ||

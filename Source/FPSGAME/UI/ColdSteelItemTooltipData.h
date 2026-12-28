@@ -62,6 +62,16 @@ struct FColdSteelTooltipTrait
  * 套装在缩略浮窗里的显示数据：先报「锁子甲套装（4/5）」，再列出
  * 凑齐后才生效的属性。未凑齐也照列，供玩家判断差的那一件值不值得换。
  */
+/**
+ * 套装单件组件的显示数据：列出所属套装的全部件名及当前穿戴状态，
+ * 已穿戴组件在浮窗中用绿色点亮，未穿戴缺失组件按默认字体色显示。
+ */
+struct FColdSteelTooltipSetPiece
+{
+    FString Name;
+    bool bEquipped = false;
+    bool operator==(const FColdSteelTooltipSetPiece&) const = default;
+};
 struct FColdSteelTooltipSetInfo
 {
     /** 套装显示名，如「锁子甲套装」。 */
@@ -69,6 +79,8 @@ struct FColdSteelTooltipSetInfo
     /** 已装备件数 / 该套总件数。 */
     int32 Equipped = 0, Total = 0;
     bool bComplete = false;
+    /** 属于该套装的全部组件（按部位顺序排好），标记当前是否已装备。 */
+    TArray<FColdSteelTooltipSetPiece> Pieces;
     /** 凑齐后生效的属性，已按语义判好正负；显示占用同一套增益/减益色。 */
     TArray<FColdSteelTooltipRow> Bonuses;
     bool operator==(const FColdSteelTooltipSetInfo&) const = default;

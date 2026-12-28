@@ -118,9 +118,25 @@ FString Format(double Value,int32 Digits)
     if(Digits>0){while(Result.EndsWith(TEXT("0")))Result.LeftChopInline(1);if(Result.EndsWith(TEXT(".")))Result.LeftChopInline(1);}
     return Result==TEXT("-0")?TEXT("0"):Result;
 }
+struct FCachedSetPiece
+{
+    FString Definition;
+    FString Name;
+    int32 Order = 99;
+    int32 ExpectedSlot = INDEX_NONE;
+};
+void ResolveArmorSetSlotMeta(const FString& EquipSlot,int32& OutOrder,int32& OutSlot)
+{
+    if(EquipSlot==TEXT("helmet")){OutOrder=0;OutSlot=1;return;}
+    if(EquipSlot==TEXT("armor")){OutOrder=1;OutSlot=7;return;}
+    if(EquipSlot==TEXT("gloves")){OutOrder=2;OutSlot=3;return;}
+    if(EquipSlot==TEXT("pants")){OutOrder=3;OutSlot=15;return;}
+    if(EquipSlot==TEXT("boots")){OutOrder=4;OutSlot=13;return;}
+    OutOrder=99;OutSlot=INDEX_NONE;
+}
 /**
- * 套装进度与凑齐后的属性。总件数按目录里带同一 armorSet 的定义统计，
- * 已装备件数按护甲五槽实际穿着统计，两者都从同一份数据推出来，
+ * 套装进度、全部组件列表与凑齐后的属性。总件数与组件清单按目录里带同一 armorSet
+ * 的定义统计并按部位排序，已装备件数与每件点亮状态从同一份穿着数据推出来，
  * 不写死 5 件，也不假设套装只覆盖五个槽。
  */
 bool BuildSetInfo(const FColdSteelItem& Item,UColdSteelStatusModel* Model,FColdSteelTooltipSetInfo& Out)
@@ -131,53 +147,145 @@ bool BuildSetInfo(const FColdSteelItem& Item,UColdSteelStatusModel* Model,FColdS
     if(Set.IsEmpty())return false;
     int32 Count=0;
     if(!SetBonusList(Set,Count)||Count==0)return false;
+    // 没有模型就没有目录与穿戴态可数：不能显示「（0/0）」或全灰假进度，整段不渲染。
+    // 少数调用点（如探险详情）允许传 nullptr，浮窗应退回不带套装信息的形态。
+    if(!Model)return false;
     Out=FColdSteelTooltipSetInfo();
     const auto* Outfit=TacticalPlans::Catalog().ForPlan(TEXT("craft_plan_tailor_set_")+Set);
     Out.Name=Outfit?Outfit->Name:SetDisplayName(Set);
 
-    // 总件数：目录里声明了同一 armorSet 的定义数。
-    // 全表 241 条、每次浮窗都要算一遍，按套装名缓存；目录在运行期不变。
-    static TMap<FString,int32> TotalCache;
-    int32 Total=0;
-    if(Outfit&&Model)Total=Outfit->Pieces.Num();
-    else if(const auto* Cached=TotalCache.Find(Set))Total=*Cached;
-    else
+    // 套装组件元数据按套装名缓存；目录在运行期不变，避免每次悬停/刷新遍历全表。
+    const auto& Defs=Model->ItemDefinitions();
+    if(Defs.IsEmpty())return false;
+    static TMap<FString,TArray<FCachedSetPiece>> PiecesCache;
+    const TArray<FCachedSetPiece>* CachedPieces=PiecesCache.Find(Set);
+    if(!CachedPieces)
     {
-        if(Model)for(const auto& Def:Model->ItemDefinitions())
+        TArray<FCachedSetPiece> Built;
+        if(Set==StableHorseGear::SetId)
         {
-            FColdSteelItem Probe;Probe.Definition=Def.Key;Probe.Data=Def.Value;
-            const auto Other=CombatItemFormula::ReadOnly(Probe);
-            if(!Other)continue;
-            FString OtherSet;Other->TryGetStringField(TEXT("armorSet"),OtherSet);
-            if(OtherSet==Set)++Total;
+            Built.Reserve(StableHorseGear::Count);
+            for(int32 I=0;I<StableHorseGear::Count;++I)
+            {
+                const FString DefId(StableHorseGear::Definitions[I]);
+                FString DisplayName(StableHorseGear::Labels[I]);
+                if(const FString* Json=Defs.Find(DefId))
+                {
+                    FColdSteelItem Probe;Probe.Definition=DefId;Probe.Data=*Json;
+                    if(const auto Other=CombatItemFormula::ReadOnly(Probe))
+                    {
+                        FString Parsed;
+                        if(Other->TryGetStringField(TEXT("name"),Parsed)&&!Parsed.IsEmpty())DisplayName=MoveTemp(Parsed);
+                    }
+                }
+                Built.Add({DefId,MoveTemp(DisplayName),I,I});
+            }
         }
-        // 目录未加载时不要缓存 0，否则之后会一直报 0 件。
-        if(Total>0)TotalCache.Add(Set,Total);
+        else if(Outfit && !Outfit->Pieces.IsEmpty())
+        {
+            Built.Reserve(Outfit->Pieces.Num());
+            for(const FString& DefId:Outfit->Pieces)
+            {
+                FString DisplayName=DefId;
+                int32 Order=99,ExpectedSlot=INDEX_NONE;
+                if(const FString* Json=Defs.Find(DefId))
+                {
+                    FColdSteelItem Probe;Probe.Definition=DefId;Probe.Data=*Json;
+                    if(const auto Other=CombatItemFormula::ReadOnly(Probe))
+                    {
+                        FString Parsed,EquipSlot;
+                        if(Other->TryGetStringField(TEXT("name"),Parsed)&&!Parsed.IsEmpty())DisplayName=MoveTemp(Parsed);
+                        if(Other->TryGetStringField(TEXT("equipSlot"),EquipSlot))ResolveArmorSetSlotMeta(EquipSlot,Order,ExpectedSlot);
+                    }
+                }
+                Built.Add({DefId,MoveTemp(DisplayName),Order,ExpectedSlot});
+            }
+            Built.Sort([](const FCachedSetPiece& A,const FCachedSetPiece& B){return A.Order!=B.Order?A.Order<B.Order:A.Definition<B.Definition;});
+        }
+        else
+        {
+            for(const auto& Def:Defs)
+            {
+                FColdSteelItem Probe;Probe.Definition=Def.Key;Probe.Data=Def.Value;
+                const auto Other=CombatItemFormula::ReadOnly(Probe);
+                if(!Other)continue;
+                FString OtherSet;Other->TryGetStringField(TEXT("armorSet"),OtherSet);
+                if(OtherSet!=Set)continue;
+                FString DisplayName=Def.Key,EquipSlot;
+                FString Parsed;
+                if(Other->TryGetStringField(TEXT("name"),Parsed)&&!Parsed.IsEmpty())DisplayName=MoveTemp(Parsed);
+                int32 Order=99,ExpectedSlot=INDEX_NONE;
+                if(Other->TryGetStringField(TEXT("equipSlot"),EquipSlot))ResolveArmorSetSlotMeta(EquipSlot,Order,ExpectedSlot);
+                Built.Add({Def.Key,MoveTemp(DisplayName),Order,ExpectedSlot});
+            }
+            Built.Sort([](const FCachedSetPiece& A,const FCachedSetPiece& B){return A.Order!=B.Order?A.Order<B.Order:A.Definition<B.Definition;});
+        }
+        // 目录未加载时不要缓存空表，否则之后会一直报 0 件。
+        if(!Built.IsEmpty())CachedPieces=&PiecesCache.Add(Set,MoveTemp(Built));
     }
-    // 已装备件数：马具套装统计当前出战马（或名册内穿戴件数最多的坐骑），人物护甲按五槽统计。
+    const int32 Total=CachedPieces?CachedPieces->Num():0;
+    if(Total<=0)return false;
+
+    // 已装备件数与每件组件点亮态同源统计：马具套装统计当前出战马（或名册内穿戴件数最多的坐骑），人物护甲按五槽统计。
     int32 Owned=0;
-    if(Model && Set==StableHorseGear::SetId)
+    Out.Pieces.Reserve(Total);
+    if(Set==StableHorseGear::SetId)
     {
+        uint8 TackMask=0;
         const auto& Roster=Model->ProfileView().MountRoster;
         if(const auto* Deployed=Roster.Find(Roster.Deployed))
-            Owned=StableHorseGear::Bonuses(*Deployed).EquippedCount;
+            TackMask=StableHorseGear::TackMask(*Deployed);
         else
+        {
+            int32 BestCount=-1;
             for(const auto& Horse:Roster.Horses)
-                Owned=FMath::Max(Owned,StableHorseGear::Bonuses(Horse).EquippedCount);
+            {
+                const uint8 Mask=StableHorseGear::TackMask(Horse);
+                const int32 Cnt=StableHorseGear::BonusesFromMask(Mask).EquippedCount;
+                if(Cnt>BestCount){BestCount=Cnt;TackMask=Mask;}
+            }
+        }
+        Owned=StableHorseGear::BonusesFromMask(TackMask).EquippedCount;
+        for(const auto& Piece:*CachedPieces)
+        {
+            const bool bWorn=Piece.ExpectedSlot>=0 && Piece.ExpectedSlot<StableHorseGear::Count && (TackMask&(1u<<Piece.ExpectedSlot))!=0;
+            Out.Pieces.Add({Piece.Name,bWorn});
+        }
     }
-    else if(Model && Set==TEXT("priestess_guard")) Owned=PriestessGuardArmor::Pieces(*Model);
-    else if(Model)for(const int32 Slot:{1,3,7,13,15})
+    else if(Set==TEXT("priestess_guard"))
     {
-        const auto* Worn=Model->Equipped(Slot);
-        if(!Worn)continue;
-        const auto WornData=CombatItemFormula::ReadOnly(*Worn);
-        if(!WornData)continue;
-        FString WornSet;WornData->TryGetStringField(TEXT("armorSet"),WornSet);
-        if(WornSet==Set)++Owned;
+        Owned=PriestessGuardArmor::Pieces(*Model);
+        for(const auto& Piece:*CachedPieces)
+        {
+            const auto* Worn=Piece.ExpectedSlot!=INDEX_NONE?Model->Equipped(Piece.ExpectedSlot):nullptr;
+            const bool bWorn=Worn && Worn->Definition==Piece.Definition;
+            Out.Pieces.Add({Piece.Name,bWorn});
+        }
     }
-    // 没有模型就没有目录可数：不能显示「（0/0）」这种假进度，整段不渲染。
-    // 少数调用点（如探险详情）允许传 nullptr，浮窗应退回不带套装信息的形态。
-    if(Total<=0)return false;
+    else
+    {
+        TSet<FString> WornDefs;
+        TSet<int32> WornSlots;
+        for(const int32 Slot:{1,3,7,13,15})
+        {
+            const auto* Worn=Model->Equipped(Slot);
+            if(!Worn)continue;
+            const auto WornData=CombatItemFormula::ReadOnly(*Worn);
+            if(!WornData)continue;
+            FString WornSet;WornData->TryGetStringField(TEXT("armorSet"),WornSet);
+            if(WornSet==Set)
+            {
+                ++Owned;
+                WornDefs.Add(Worn->Definition);
+                WornSlots.Add(Slot);
+            }
+        }
+        for(const auto& Piece:*CachedPieces)
+        {
+            const bool bWorn=WornDefs.Contains(Piece.Definition)||(Piece.ExpectedSlot!=INDEX_NONE && WornSlots.Contains(Piece.ExpectedSlot));
+            Out.Pieces.Add({Piece.Name,bWorn});
+        }
+    }
     Out.Total=Total;Out.Equipped=FMath::Min(Owned,Total);
     Out.bComplete=Total>0&&Owned>=Total;
 

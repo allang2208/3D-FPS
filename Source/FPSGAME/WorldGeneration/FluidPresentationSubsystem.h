@@ -120,6 +120,7 @@ private:
         FString IngotDef;
         TWeakObjectPtr<UInstancedStaticMeshComponent> Rack[4];
         int32 RackCounts[4]={-1,-1,-1,-1};
+        FString RackDefs[4];
         TWeakObjectPtr<UStaticMeshComponent> RackParent;
     };
     TArray<FWalker> Walkers;

@@ -68,7 +68,7 @@ double ProductionTreeHealth::RockMaxHealth()
 double ProductionTreeHealth::RockMaxHealthForOre(const FString& OreDefinition)
 {
     double Base=RockBaseHealth;
-    if(OreDefinition==TEXT("iron_ore")||OreDefinition==TEXT("copper_ore"))Base=75.;
+    if(OreDefinition==TEXT("iron_ore")||OreDefinition==TEXT("copper_ore")||OreDefinition==TEXT("sulfurOre"))Base=75.;
     else if(OreDefinition==TEXT("silver_ore"))Base=95.;
     else if(OreDefinition==TEXT("platinum_ore"))Base=105.;
     else if(OreDefinition==TEXT("gold_ore"))Base=115.;
@@ -106,7 +106,7 @@ double ProductionTreeHealth::StrikeDamage(const FProductionToolStats& Stats)
 int32 ProductionTreeHealth::OreRequiredPickaxeLevel(const FString& OreDefinition)
 {
     if(OreDefinition==TEXT("iron_ore"))return 1;
-    if(OreDefinition==TEXT("copper_ore"))return 2;
+    if(OreDefinition==TEXT("copper_ore")||OreDefinition==TEXT("sulfurOre"))return 2;
     if(OreDefinition==TEXT("silver_ore"))return 3;
     if(OreDefinition==TEXT("platinum_ore"))return 4;
     if(OreDefinition==TEXT("gold_ore"))return 5;

@@ -58,7 +58,7 @@ void UFluidPresentationSubsystem::OnWorldBeginPlay(UWorld& World)
         Wants.Add(CastingTemplate.ToSoftObjectPath());
         Wants.Add(FSoftObjectPath(TEXT("/Game/Fluids/FurnaceCasting20260926/M_CastingStreamBuffered.M_CastingStreamBuffered")));
         Wants.Add(FSoftObjectPath(TEXT("/Game/Fluids/FurnaceCasting20260926/M_CastingPoolBuffered.M_CastingPoolBuffered")));
-        for(const TCHAR* Def:{TEXT("ironIngot"),TEXT("copperIngot"),TEXT("steelIngot"),TEXT("silverIngot"),TEXT("platinumIngot"),TEXT("goldIngot")})
+        for(const TCHAR* Def:{TEXT("ironIngot"),TEXT("copperIngot"),TEXT("steelIngot"),TEXT("silverIngot"),TEXT("platinumIngot"),TEXT("goldIngot"),TEXT("magicCrystalIngot"),TEXT("sulfurCake")})
         {
             Wants.AddUnique(ProductionHarvestAssets::PickupMesh(Def,0));
             Wants.AddUnique(ProductionHarvestAssets::PickupMaterial(Def));

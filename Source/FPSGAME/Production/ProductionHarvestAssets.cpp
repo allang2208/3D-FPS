@@ -9,10 +9,11 @@ bool IsMaterial(const FString& Definition)
     return Definition==TEXT("wood")||Definition==TEXT("stone")||Definition==TEXT("stone_material")||Definition==TEXT("iron_ore")||
         Definition==TEXT("copper_ore")||Definition==TEXT("silver_ore")||Definition==TEXT("platinum_ore")||Definition==TEXT("gold_ore")||
         Definition==TEXT("magic_crystal_ore")||
-        IsSmeltingIngot(Definition); // 金属锭共用落地物理、拾取与稀有度表现。
+        Definition==TEXT("leadOre")||Definition==TEXT("sulfurOre")||Definition==TEXT("sulfurCake")||Definition==TEXT("tungstenOre")||
+        IsSmeltingIngot(Definition); // 金属锭、硫磺饼与弹药原矿共用落地物理、拾取与稀有度表现。
 }
 /** Explicit ore and ingot families; new ingots can carry their own authored geometry. */
-static bool IsSmeltingOre(const FString& D){return D==TEXT("iron_ore")||D==TEXT("copper_ore")||D==TEXT("silver_ore")||D==TEXT("platinum_ore")||D==TEXT("gold_ore")||D==TEXT("magic_crystal_ore");}
+static bool IsSmeltingOre(const FString& D){return D==TEXT("iron_ore")||D==TEXT("copper_ore")||D==TEXT("silver_ore")||D==TEXT("platinum_ore")||D==TEXT("gold_ore")||D==TEXT("magic_crystal_ore")||D==TEXT("leadOre")||D==TEXT("sulfurOre")||D==TEXT("tungstenOre");}
 bool IsSmeltingIngot(const FString& D){return D==TEXT("ironIngot")||D==TEXT("copperIngot")||D==TEXT("steelIngot")||D==TEXT("silverIngot")||D==TEXT("platinumIngot")||D==TEXT("goldIngot")||D==TEXT("magicCrystalIngot");}
 FSoftObjectPath PickupMesh(const FString& Definition,int32 Variant)
 {
@@ -24,6 +25,8 @@ FSoftObjectPath PickupMesh(const FString& Definition,int32 Variant)
         return FSoftObjectPath(TEXT("/Game/Items/CraftingMaterialTiers20261026/SM_Ingot_Platinum.SM_Ingot_Platinum"));
     if(Definition==TEXT("magic_crystal_ore"))
         return FSoftObjectPath(TEXT("/Game/Items/Smelting/Ore/SM_MagicCrystalOre.SM_MagicCrystalOre"));
+    if(Definition==TEXT("sulfurCake"))
+        return FSoftObjectPath(TEXT("/Game/Items/Smelting/Ingot/SM_SulfurCake.SM_SulfurCake"));
     if(Definition==TEXT("wood"))
     {
         (void)Variant;
@@ -41,6 +44,8 @@ FSoftObjectPath PickupMaterial(const FString& Definition)
         return FSoftObjectPath(TEXT("/Game/Items/CraftingMaterialTiers20261026/MI_Ingot_Steel.MI_Ingot_Steel"));
     if(Definition==TEXT("platinumIngot"))
         return FSoftObjectPath(TEXT("/Game/Items/CraftingMaterialTiers20261026/MI_Ingot_Platinum.MI_Ingot_Platinum"));
+    if(Definition==TEXT("sulfurCake"))
+        return FSoftObjectPath(TEXT("/Game/Items/Smelting/Ingot/MI_sulfurCake.MI_sulfurCake"));
     if(IsSmeltingIngot(Definition))
         return FSoftObjectPath(FString::Printf(TEXT("/Game/Items/Smelting/Ingot/MI_%s.MI_%s"),*Definition,*Definition));
     if(IsSmeltingOre(Definition))
@@ -53,7 +58,8 @@ bool IsIconSubject(const FString& Definition)
     // （Tools/Smelting/render_unified_ingot_icons_v2.py），不再进入运行时 3D SceneCapture 通道，
     // 彻底消除背包格子与工作台出现两套图标的问题；其余矿石/石块仍按 1x1 方格规则处理。
     return IsMaterial(Definition)&&!IsSmeltingIngot(Definition)&&Definition!=TEXT("wood")
-        &&Definition!=TEXT("platinum_ore")&&Definition!=TEXT("magic_crystal_ore");
+        &&Definition!=TEXT("platinum_ore")&&Definition!=TEXT("magic_crystal_ore")
+        &&Definition!=TEXT("leadOre")&&Definition!=TEXT("sulfurOre")&&Definition!=TEXT("sulfurCake")&&Definition!=TEXT("tungstenOre");
 }
 int32 TreeVariant(const FSoftObjectPath& Tree)
 {
@@ -178,7 +184,8 @@ TArray<FSoftObjectPath> LoadSet(bool Wood)
         // 矿石晶体网格、魔晶矿与五种矿石材质以及蓝晶碎裂特效/音效一并预载，避免首次采集卡顿或灰材质。
         Paths.AddUnique(PickupMesh(TEXT("iron_ore")));
         Paths.AddUnique(PickupMesh(TEXT("magic_crystal_ore")));
-        for(const TCHAR* Ore:{TEXT("iron_ore"),TEXT("copper_ore"),TEXT("silver_ore"),TEXT("platinum_ore"),TEXT("gold_ore"),TEXT("magic_crystal_ore")})
+        Paths.AddUnique(PickupMesh(TEXT("sulfurCake")));
+        for(const TCHAR* Ore:{TEXT("iron_ore"),TEXT("copper_ore"),TEXT("silver_ore"),TEXT("platinum_ore"),TEXT("gold_ore"),TEXT("magic_crystal_ore"),TEXT("leadOre"),TEXT("sulfurOre"),TEXT("sulfurCake"),TEXT("tungstenOre")})
             if(const FSoftObjectPath Mat=PickupMaterial(Ore);Mat.IsValid())Paths.AddUnique(Mat);
         Paths.AddUnique(CrystalDebrisMesh());
         Paths.AddUnique(CrystalShardMesh());

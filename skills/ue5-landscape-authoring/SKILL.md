@@ -35,3 +35,5 @@ description: FPSGAME 户外地编构建入口，用于丘陵景观、道路景�
 外围据点三驾货运马车 ~18:00 错峰时刻校准、酒馆三车位停靠净空、60 fps 上下车动作、车尾双人搭乘座舱尺寸及刚性马车全量 Nanite 准入规范，读[外围据点货运马车错峰时刻表、酒馆三车位停靠与 Nanite 规范](references/outpost-wagon-schedule-bay-and-nanite-standard.md)。
 
 丘陵全路网无直切接缝 POM/高度图凹凸（`RoadVerge-R58`）、半埋碎石集群与零 WPO 路缘杂草、全境封锁式村庄接地与 `FHardKeepoutGuard` 空间叙事、路灯 `5→1` 单组件 Nanite 化及 UE 5.8 `DeferredDecal` 投影 UV 规范，读[丘陵道路无接缝凹凸、半埋碎石杂草与全境封锁式村庄接地规范](references/hills-road-verge-and-village-division-standard.md)。
+
+野外据点五档距离休眠与马车通勤（`OutpostLifecycle.h`）、多台地双态损毁/修复门控、零空气墙 1:1 楼梯碰撞、九点旋转接地、等高线无缝过渡、FBX Interchange 尺度防线及 Nanite `0.25` 回退面与冶炼新产物全链路核查，读[野外据点五档距离休眠、双态损毁/修复、零空气墙楼梯与九点接地规范](references/outpost-dual-state-lifecycle-and-sulfur-mine-standard.md)。

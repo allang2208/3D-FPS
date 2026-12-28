@@ -86,6 +86,11 @@ SM_DOUBLE_WINCH = "/Game/ForestPathStudy/VillageRegion/QuarryCavern/R11_MineRoom
 SM_ABANDONED_CART = "/Game/Dungeons/UniversalEvents/MineEvents/Meshes/SM_DungeonEvent_AbandonedOreCart"
 SM_HORSE_TROUGH = "/Game/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_HorseTrough"
 SM_YARD_LAMP = "/Game/WorldGeneration/TemperateHills/VillageStable/PropsR43/SM_Stable_YardLampPost"
+SM_LANTERN = "/Game/UnrealNormandy/StaticMeshes/SM_Props_Lantern_02A"
+SM_CHAIN_LINK = "/Game/UndergroundTunnel/Meshes/Props/SM_ChainLink01a"
+MI_CARPENTER_IRON = "/Game/WorldGeneration/TemperateHills/VillageCarpenter/Props/Surfaces/M_CarpenterIron"
+MI_STAFF_WICK = "/Game/WorldGeneration/TemperateHills/ShopLighting/MI_StaffLampWick"
+IES_LANTERN_CAGE = "/Game/WorldGeneration/TemperateHills/ShopLighting/IES/IES_LanternCage"
 SM_CRATE_A = "/Game/WorldGeneration/TemperateHills/VillageWarehouse/Props/SM_xchoej3_tier_2/StaticMeshes/SM_WarehouseQuixel_CrateA"
 SM_BARREL = "/Game/WorldGeneration/TemperateHills/VillageWarehouse/Props/SM_tmgpcg2fa_tier_2/StaticMeshes/SM_WarehouseQuixel_Barrel"
 SM_WHITE_CLIFF_A = "/Game/WorldGeneration/TemperateHills/WhiteCliffs/Meshes/SM_WhiteCliffA_SolidR9"
@@ -562,28 +567,16 @@ def import_r2_meshes(mat_ground) -> dict:
         ns.enabled = bool(entry.get("nanite", True))
         sm.set_editor_property("nanite_settings", ns)
 
-        # Collision setup
+        # Collision setup: static irregular/sloping R2 kits use Nanite-fallback complex collision
+        # (eliminates Python KBoxElem copy-by-value full-AABB air-walls on conical heaps & bedrock ledges).
         mesh_sub.remove_collisions(sm)
-        cols = entry.get("colliders", [])
-        if cols and not entry.get("no_collision", False):
-            for _ in cols:
-                mesh_sub.add_simple_collisions(sm, BOX_SHAPE)
+        if not entry.get("no_collision", False) or name in ("SM_IM_BedrockSeam_LedgeA", "SM_IM_BedrockSeam_LedgeB", "SM_IM_PitRamp_Kerb_4m"):
             bs = sm.get_editor_property("body_setup")
             agg = bs.get_editor_property("agg_geom")
-            boxes = agg.get_editor_property("box_elems")
-            for idx, cdef in enumerate(cols):
-                if idx >= len(boxes):
-                    break
-                bx = boxes[idx]
-                c = cdef["center"]
-                sz = cdef["size"]
-                bx.set_editor_property("center", u.Vector(float(c[0]), float(c[1]), float(c[2])))
-                bx.set_editor_property("x", float(sz[0]))
-                bx.set_editor_property("y", float(sz[1]))
-                bx.set_editor_property("z", float(sz[2]))
-            agg.set_editor_property("box_elems", boxes)
+            agg.set_editor_property("box_elems", [])
+            agg.set_editor_property("convex_elems", [])
             bs.set_editor_property("agg_geom", agg)
-            bs.set_editor_property("collision_trace_flag", u.CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX)
+            bs.set_editor_property("collision_trace_flag", u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
             sm.set_editor_property("body_setup", bs)
 
         save(sm)
@@ -659,33 +652,17 @@ def import_r2_meshes(mat_ground) -> dict:
         ns.enabled = True
         mesh_sub.set_nanite_settings(sm_rec, ns, True)
         mesh_sub.remove_collisions(sm_rec)
-        # Walkable 2.4 m portal threshold: Left wall, Right wall, Ceiling, and Rear dungeon-entrance blocker @ X>=42 cm (ahead of X=58 cm abyss veil!)
-        recess_cols = [
-            ((160.0, -162.0, 165.0), (380.0,  65.0, 340.0)),
-            ((160.0,  162.0, 165.0), (380.0,  65.0, 340.0)),
-            ((160.0,    0.0, 312.0), (380.0, 360.0,  65.0)),
-            (( 77.0,    0.0, 150.0), ( 70.0, 320.0, 320.0)),
-        ]
-        for _ in recess_cols:
-            mesh_sub.add_simple_collisions(sm_rec, BOX_SHAPE)
+        # Complex-as-simple against the 2,997-tri Nanite fallback mesh: walkable portal mouth + watertight bumpy black rock back wall.
         bs = sm_rec.get_editor_property("body_setup")
         agg = bs.get_editor_property("agg_geom")
-        boxes = agg.get_editor_property("box_elems")
-        for idx, (c, sz) in enumerate(recess_cols):
-            if idx >= len(boxes):
-                break
-            bx = boxes[idx]
-            bx.set_editor_property("center", u.Vector(float(c[0]), float(c[1]), float(c[2])))
-            bx.set_editor_property("x", float(sz[0]))
-            bx.set_editor_property("y", float(sz[1]))
-            bx.set_editor_property("z", float(sz[2]))
-        agg.set_editor_property("box_elems", boxes)
+        agg.set_editor_property("box_elems", [])
+        agg.set_editor_property("convex_elems", [])
         bs.set_editor_property("agg_geom", agg)
-        bs.set_editor_property("collision_trace_flag", u.CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX)
+        bs.set_editor_property("collision_trace_flag", u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
         sm_rec.set_editor_property("body_setup", bs)
         save(sm_rec)
         imported["SM_IM_AditTunnelRecess"] = sm_rec
-        u.log("[IM-R8-MESH] Imported SM_IM_AditTunnelRecess (3 slots + 4 walkable threshold colliders)")
+        u.log("[IM-R8-MESH] Imported SM_IM_AditTunnelRecess (3 slots + complex-as-simple watertight portal)")
 
     return imported
 
@@ -876,7 +853,7 @@ def rebuild_iron_mine_sublevel(r2_meshes: dict) -> dict:
         (sm_ledge_b, (  560,  2060, 0),  82.0, (0.88, 0.85, 0.74), 50.0),
     ]
     for sm_l, loc_l, yaw_l, sc_l, sk_l in ledge_specs:
-        add_mesh(sm_l, loc_l, yaw=yaw_l, scale=sc_l, state="Shared", solid=False, snap_min_footprint=True, sink_cm=sk_l)
+        add_mesh(sm_l, loc_l, yaw=yaw_l, scale=sc_l, state="Shared", solid=True, snap_min_footprint=True, sink_cm=sk_l)
 
     # 5) Real 3D Conical Crushed-Ore Stockpile & Coal-Slag Tailings Mounds (Crushed dark ironstone rock material + ZERO clipping!)
     #    R8: Former Blast Furnace site (-1180, -980) replaced with twin non-overlapping crushed iron-ore & ironstone rubble stockpiles!
@@ -907,8 +884,27 @@ def rebuild_iron_mine_sublevel(r2_meshes: dict) -> dict:
 
     add_mesh(load_im("SM_IM_OreCrusherShed_Restored"), (180, -1380, 0), yaw=90.0, state="Restored", snap_ground=True, sink_cm=10.0)
 
-    # R8: Blast Furnace removed per user direction; PigIron ingot stacks retained cleanly at Crusher/Stockpile sorting bay (clear of Role 1!)
-    add_mesh(load_im("SM_IM_PigIron_IngotStack"), (-840, -1180, 0), yaw=45.0, state="Restored", snap_ground=True, sink_cm=3.0)
+    # 2026-12-22: Role 1 Iron-Ore Dressing Bench (reuses calibrated SM_QRY_MasonBench with resident Iron Mine rock materials, +0 MB VRAM!)
+    # Seated flush on visible SM_IM_WorkGround_Terrain (+7.5 cm), facing 164 deg WorkYaw (synced 1:1 with IronMineOperationsSubsystem.cpp).
+    sm_mason_bench = opt_load("/Game/ForestPathStudy/VillageRegion/Quarry/WorkersR2/SM_QRY_MasonBench")
+    if sm_mason_bench:
+        c_bench = add_mesh(sm_mason_bench, (-850, -1210, 7.5), yaw=74.0, state="Restored", solid=True, cull_cm=15000.0)
+        if c_bench:
+            c_bench.set_editor_property("can_ever_affect_navigation", True)
+            c_bench.set_editor_property("component_tags", [u.Name("IronMine.Restored"), u.Name("IronMine.Solid"), u.Name("IronMine.MasonBench")])
+            mi_fresh = opt_load("/Game/WorldGeneration/TemperateHills/OreRocks/MI_OreMineral_Iron")
+            mi_sawn = opt_load("/Game/WorldGeneration/TemperateHills/OreRocks/MI_OreHost_Iron")
+            for si, smat in enumerate(sm_mason_bench.get_editor_property("static_materials")):
+                sname = str(smat.material_slot_name)
+                if sname == "FreshLime" and mi_fresh:
+                    c_bench.set_material(si, mi_fresh)
+                elif sname == "WeatheredBed" and mi_ore_heap:
+                    c_bench.set_material(si, mi_ore_heap)
+                elif sname == "Sawn" and mi_sawn:
+                    c_bench.set_material(si, mi_sawn)
+
+    # PigIron ingot stacks retained cleanly at Crusher/Stockpile sorting bay (Stack #1 seated south clear of Iron-Ore Dressing Bench!)
+    add_mesh(load_im("SM_IM_PigIron_IngotStack"), (-860, -1460, 0), yaw=22.0, state="Restored", snap_ground=True, sink_cm=3.0)
     add_mesh(load_im("SM_IM_PigIron_IngotStack"), (-1060, -1340, 0), yaw=32.0, state="Restored", snap_ground=True, sink_cm=3.0)
 
     # Complete 96 cm Narrow-Gauge Rail Spine locked strictly on protected Z=0 rail corridor (+7.5 cm matching raised ground mesh!)
@@ -929,18 +925,88 @@ def rebuild_iron_mine_sublevel(r2_meshes: dict) -> dict:
     add_mesh(sm_cart, (180, 220, rail_z + 12.0), yaw=90.0, state="Restored", solid=True)
     add_mesh(load_im("SM_IM_MineCart_IronLoad"), (180, 220, rail_z + 70.0), yaw=90.0, state="Restored", solid=False, mat_override=mi_ironstone)
 
-    # Restored Yard Lamp Posts (ue5-lighting-workflow standard: Unitless, k=8.0, NoShadow, InvExp=0.76; unobstructed Gate sightline!)
+    # Restored Yard Lamp Posts (ue5-lighting-workflow standard: SM_Props_Lantern_02A + forged SM_ChainLink01a bail ring
+    # interlocked with SM_Stable_YardLampPost J-hook (37.13, 0.16, 230.52), Unitless k=8.0, R=1800, 3250K, IES_LanternCage!)
+    sm_lantern = opt_load(SM_LANTERN)
+    sm_chain = opt_load(SM_CHAIN_LINK)
+    mi_iron = opt_load(MI_CARPENTER_IRON)
+    mi_wick = opt_load(MI_STAFF_WICK)
+    ies_lantern = opt_load(IES_LANTERN_CAGE)
     lamp_specs = [
         ((-420, 1320),  160.0),   # Gate Forecourt West Flank (clear of GateArch, Crates, Barrels & Ramp Kerb; avenue 100% open!)
         (( 420,  440),  -90.0),   # Headframe Yard (clear of Headframe & rails!)
         ((-140, -1020),  45.0),   # Crusher Apron
         ((-120, 1120),   90.0),   # Main Pit Haulage Ramp Head (clear of North ramp kerb!)
     ]
+    yard_bail_tfs = []
+    lan_bb = sm_lantern.get_bounding_box() if sm_lantern else None
+    ch_bb = sm_chain.get_bounding_box() if sm_chain else None
     for (lx, ly), lyaw in lamp_specs:
         gz = gz_local(lx, ly)
-        add_mesh(sm_lamp, (lx, ly, gz - 6.0), yaw=lyaw, state="Restored", solid=True)
-        add_point_light((lx, ly, gz + 345.0), 2.70, (1.0, 0.78, 0.48), radius=1800.0, falloff_k=8.0,
-                        src_r=28.0, soft_r=50.0, spec_scale=0.14, max_draw=7200.0, fade_range=1500.0, state="Restored")
+        pz = gz - 6.0
+        add_mesh(sm_lamp, (lx, ly, pz), yaw=lyaw, state="Restored", solid=True)
+        rad = math.radians(lyaw)
+        ca, sa = math.cos(rad), math.sin(rad)
+        hx = lx + (37.129 * ca - 0.163 * sa)
+        hy = ly + (37.129 * sa + 0.163 * ca)
+        bot_z = pz + 191.374
+        light_z = pz + 207.574
+        if sm_lantern and lan_bb:
+            lsc = 36.0 / max(1.0, float(lan_bb.max.z - lan_bb.min.z))
+            lcx = 0.5 * (float(lan_bb.min.x) + float(lan_bb.max.x))
+            lcy = 0.5 * (float(lan_bb.min.y) + float(lan_bb.max.y))
+            lcomp = add_subobj(compound, u.StaticMeshComponent)
+            lcomp.set_mobility(u.ComponentMobility.STATIC)
+            lcomp.set_static_mesh(sm_lantern)
+            if mi_wick:
+                lcomp.set_material(0, mi_wick)
+            ltf = u.MathLibrary.compose_transforms(
+                u.Transform(location=u.Vector(-lcx, -lcy, -float(lan_bb.min.z))),
+                u.Transform(location=u.Vector(hx, hy, bot_z), rotation=u.Rotator(yaw=lyaw + 90.0), scale=u.Vector(lsc, lsc, lsc)),
+            )
+            lcomp.set_relative_transform(ltf, False, True)
+            lcomp.set_cast_shadow(False)
+            lcomp.set_collision_profile_name("NoCollision")
+            lcomp.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
+            lcomp.set_editor_property("receives_decals", False)
+            lcomp.set_editor_property("visible_in_ray_tracing", False)
+            lcomp.set_editor_property("affect_distance_field_lighting", False)
+            lcomp.set_editor_property("ld_max_draw_distance", 8500.0)
+            lcomp.set_editor_property("component_tags", [u.Name("IronMine.Restored"), u.Name("IronMine.YardLampLantern")])
+        if sm_chain and ch_bb:
+            csc = 8.5 / max(1.0, float(ch_bb.max.x - ch_bb.min.x))
+            cmid = u.Vector(
+                0.5 * (float(ch_bb.min.x) + float(ch_bb.max.x)),
+                0.5 * (float(ch_bb.min.y) + float(ch_bb.max.y)),
+                0.5 * (float(ch_bb.min.z) + float(ch_bb.max.z)),
+            )
+            yard_bail_tfs.append(u.MathLibrary.compose_transforms(
+                u.Transform(location=-cmid),
+                u.Transform(location=u.Vector(hx, hy, pz + 228.124), rotation=u.Rotator(pitch=90.0, yaw=lyaw), scale=u.Vector(csc, csc, csc)),
+            ))
+        lt = add_point_light((hx, hy, light_z), 2.75, (1.0, 1.0, 1.0), radius=1800.0, falloff_k=8.0,
+                             src_r=28.0, soft_r=50.0, spec_scale=0.12, max_draw=7200.0, fade_range=1500.0, state="Restored")
+        lt.set_editor_property("relative_rotation", u.Rotator(pitch=-90.0, yaw=lyaw, roll=0.0))
+        lt.set_editor_property("use_temperature", True)
+        lt.set_editor_property("temperature", 3250.0)
+        if ies_lantern:
+            lt.set_ies_texture(ies_lantern)
+            lt.set_editor_property("use_ies_brightness", False)
+    if yard_bail_tfs and sm_chain:
+        bism = add_subobj(compound, u.InstancedStaticMeshComponent)
+        bism.set_mobility(u.ComponentMobility.STATIC)
+        bism.set_static_mesh(sm_chain)
+        if mi_iron:
+            bism.set_material(0, mi_iron)
+        bism.set_cast_shadow(False)
+        bism.set_collision_profile_name("NoCollision")
+        bism.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
+        bism.set_editor_property("receives_decals", False)
+        bism.set_editor_property("visible_in_ray_tracing", False)
+        bism.set_editor_property("affect_distance_field_lighting", False)
+        bism.set_cull_distances(0, 8500)
+        bism.set_editor_property("component_tags", [u.Name("IronMine.Restored"), u.Name("IronMine.YardLampLantern")])
+        bism.add_instances(yard_bail_tfs, False, False, False)
 
     # R8: Blast Furnace hearth light, campfire flames & chimney smoke removed (replaced by crushed ore heaps & scree!)
 
@@ -1070,11 +1136,25 @@ def rebuild_village_map_and_bind() -> dict:
     fix_actor.root_component.set_mobility(u.ComponentMobility.STATIC)
 
     sm_lamp = opt_load(SM_YARD_LAMP)
+    sm_lantern = opt_load(SM_LANTERN)
+    sm_chain = opt_load(SM_CHAIN_LINK)
+    mi_iron = opt_load(MI_CARPENTER_IRON)
+    mi_wick = opt_load(MI_STAFF_WICK)
+    ies_lantern = opt_load(IES_LANTERN_CAGE)
+    lan_bb = sm_lantern.get_bounding_box() if sm_lantern else None
+    ch_bb = sm_chain.get_bounding_box() if sm_chain else None
+    road_bail_tfs = []
     sm_sign = require(f"{DEST_MESHES}/SM_IM_MineSignpost")
     for ls in receipt_ter.get("lantern_sites", []):
         lx, ly = float(ls["x_cm"]), float(ls["y_cm"])
         lz = gz_world(lx, ly) - 8.0
         lyaw = float(ls["yaw_deg"])
+        rad = math.radians(lyaw)
+        ca, sa = math.cos(rad), math.sin(rad)
+        hx = lx + (37.129 * ca - 0.163 * sa)
+        hy = ly + (37.129 * sa + 0.163 * ca)
+        bot_z = lz + 191.374
+        light_z = lz + 207.574
         if sm_lamp:
             c = add_subobj(fix_actor, u.StaticMeshComponent)
             c.set_mobility(u.ComponentMobility.STATIC)
@@ -1085,13 +1165,49 @@ def rebuild_village_map_and_bind() -> dict:
             c.set_editor_property("receives_decals", False)
             c.set_editor_property("ld_max_draw_distance", 22000.0)
             c.set_editor_property("visible_in_ray_tracing", False)
+        if sm_lantern and lan_bb:
+            lsc = 36.0 / max(1.0, float(lan_bb.max.z - lan_bb.min.z))
+            lcx = 0.5 * (float(lan_bb.min.x) + float(lan_bb.max.x))
+            lcy = 0.5 * (float(lan_bb.min.y) + float(lan_bb.max.y))
+            lcomp = add_subobj(fix_actor, u.StaticMeshComponent)
+            lcomp.set_mobility(u.ComponentMobility.STATIC)
+            lcomp.set_static_mesh(sm_lantern)
+            if mi_wick:
+                lcomp.set_material(0, mi_wick)
+            ltf = u.MathLibrary.compose_transforms(
+                u.Transform(location=u.Vector(-lcx, -lcy, -float(lan_bb.min.z))),
+                u.Transform(location=u.Vector(hx, hy, bot_z), rotation=u.Rotator(yaw=lyaw + 90.0), scale=u.Vector(lsc, lsc, lsc)),
+            )
+            lcomp.set_relative_transform(ltf, False, True)
+            lcomp.set_cast_shadow(False)
+            lcomp.set_collision_profile_name("NoCollision")
+            lcomp.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
+            lcomp.set_editor_property("receives_decals", False)
+            lcomp.set_editor_property("visible_in_ray_tracing", False)
+            lcomp.set_editor_property("affect_distance_field_lighting", False)
+            lcomp.set_editor_property("ld_max_draw_distance", 8500.0)
+            lcomp.set_editor_property("component_tags", [u.Name("IronMine.RoadLampLantern")])
+        if sm_chain and ch_bb:
+            csc = 8.5 / max(1.0, float(ch_bb.max.x - ch_bb.min.x))
+            cmid = u.Vector(
+                0.5 * (float(ch_bb.min.x) + float(ch_bb.max.x)),
+                0.5 * (float(ch_bb.min.y) + float(ch_bb.max.y)),
+                0.5 * (float(ch_bb.min.z) + float(ch_bb.max.z)),
+            )
+            road_bail_tfs.append(u.MathLibrary.compose_transforms(
+                u.Transform(location=-cmid),
+                u.Transform(location=u.Vector(hx, hy, lz + 228.124), rotation=u.Rotator(pitch=90.0, yaw=lyaw), scale=u.Vector(csc, csc, csc)),
+            ))
         lt = add_subobj(fix_actor, u.PointLightComponent)
         lt.set_mobility(u.ComponentMobility.MOVABLE)
-        lt.set_editor_property("relative_location", u.Vector(lx, ly, lz + 345.0))
+        lt.set_editor_property("relative_location", u.Vector(hx, hy, light_z))
+        lt.set_editor_property("relative_rotation", u.Rotator(pitch=-90.0, yaw=lyaw, roll=0.0))
         lt.set_editor_property("intensity_units", u.LightUnits.UNITLESS)
-        lt.set_intensity(2.65)
-        lt.set_light_color(u.LinearColor(1.0, 0.78, 0.48, 1.0))
-        lt.set_editor_property("attenuation_radius", 1750.0)
+        lt.set_intensity(2.85)
+        lt.set_light_color(u.LinearColor(1.0, 1.0, 1.0, 1.0))
+        lt.set_editor_property("use_temperature", True)
+        lt.set_editor_property("temperature", 3250.0)
+        lt.set_editor_property("attenuation_radius", 1850.0)
         lt.set_editor_property("use_inverse_squared_falloff", False)
         lt.set_editor_property("light_falloff_exponent", 8.0)
         lt.set_editor_property("source_radius", 28.0)
@@ -1101,8 +1217,26 @@ def rebuild_village_map_and_bind() -> dict:
         lt.set_cast_shadows(False)
         lt.set_editor_property("cast_volumetric_shadow", False)
         lt.set_editor_property("volumetric_scattering_intensity", 0.0)
-        lt.set_editor_property("max_draw_distance", 7200.0)
+        lt.set_editor_property("max_draw_distance", 7400.0)
         lt.set_editor_property("max_distance_fade_range", 1500.0)
+        if ies_lantern:
+            lt.set_ies_texture(ies_lantern)
+            lt.set_editor_property("use_ies_brightness", False)
+    if road_bail_tfs and sm_chain:
+        bism = add_subobj(fix_actor, u.InstancedStaticMeshComponent)
+        bism.set_mobility(u.ComponentMobility.STATIC)
+        bism.set_static_mesh(sm_chain)
+        if mi_iron:
+            bism.set_material(0, mi_iron)
+        bism.set_cast_shadow(False)
+        bism.set_collision_profile_name("NoCollision")
+        bism.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
+        bism.set_editor_property("receives_decals", False)
+        bism.set_editor_property("visible_in_ray_tracing", False)
+        bism.set_editor_property("affect_distance_field_lighting", False)
+        bism.set_cull_distances(0, 8500)
+        bism.set_editor_property("component_tags", [u.Name("IronMine.RoadLampLantern")])
+        bism.add_instances(road_bail_tfs, False, False, False)
 
     for sx, sy, syaw in [(-10450.0, 25150.0, -145.0), (-6780.0, 17030.0, -108.0)]:
         sz = gz_world(sx, sy) - 6.0

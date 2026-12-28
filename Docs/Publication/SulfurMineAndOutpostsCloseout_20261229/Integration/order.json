@@ -1,0 +1,77 @@
+{
+  "batch": "SulfurMineAndOutpostsCloseout_20261229",
+  "base_origin_main": "d66bc0a75",
+  "direct_published_summary": {
+    "new_self_contained_source_files": [
+      "Source/FPSGAME/WorldGeneration/OutpostLifecycle.h"
+    ],
+    "modified_self_contained_source_files_replayed_onto_origin_main": [
+      "Source/FPSGAME/Production/ProductionHarvestAssets.cpp",
+      "Source/FPSGAME/Production/ProductionOreRocks.cpp",
+      "Source/FPSGAME/Production/ProductionTreeHealth.cpp",
+      "Source/FPSGAME/WorldGeneration/FluidPresentationSubsystem.h",
+      "Source/FPSGAME/WorldGeneration/FluidPresentationSubsystem.cpp",
+      "Source/FPSGAME/WorldGeneration/CastingRack.cpp",
+      "Source/FPSGAME/UI/ColdSteelPickupMaterial.cpp",
+      "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp",
+      "Source/FPSGAME/UI/ColdSteelItemTooltipData.h",
+      "Source/FPSGAME/UI/ColdSteelItemTooltip.cpp",
+      "Source/FPSGAME/UI/ColdSteelItemTooltipLayout.cpp",
+      "Source/FPSGAME/UI/ColdSteelItemTooltipSummary.cpp",
+      "Source/FPSGAME/UI/ColdSteelPinnedEquipmentRefresh.cpp"
+    ],
+    "source_overlay_for_split_local_host": {
+      "patch_file": "Docs/Publication/SulfurMineAndOutpostsCloseout_20261229/Integration/sulfurmine-outposts-host.patch",
+      "patch_root": "FPSGAME",
+      "patch_against": "full split local FPSGAME host (SteamWorkshopOperationsSubsystem/Worker/AnimInstance, OutpostLifecycle consumers across IronMine/LumberMill/Quarry/HunterLodge/WitchHut/FishingCabin/Observatory, ForestVillageRegion & ForestVillageGrassCover SulfurMine dual-state + DS Shared visual strip, 3 wagon IsLocalController hoof SFX fixes, SOutpostUpgradePanel 23-ammo dropdown & 4-track SteamWorkshop upgrades, ColdSteelWarehouseModel)"
+    },
+    "config_and_data_replayed_onto_origin_main": [
+      "Config/DefaultGame.ini (+DirectoriesToAlwaysCook for /Game/ForestPathStudy/VillageRegion/SulfurMine and /Game/Items/Smelting/Ore)",
+      "Content/ColdSteelData/items.json (leadOre, sulfurOre 2x2, tungstenOre, sulfurCake 2x1)",
+      "Content/ColdSteelData/smelting-recipes.json (smelt_sulfur)",
+      "Content/ColdSteelData/ammo-crafting-recipes.json (23 firearm ammo recipes switched sulfurOre -> sulfurCake)",
+      "Content/ColdSteelData/village_furniture_rest.json (3 SulfurMine.Restored-gated rest seat profiles)",
+      "Docs/Production/README.md (closeout publication index + SulfurMine V6.1 + SteamWorkshop 4-track/staff/ores entries)"
+    ],
+    "retained_production_tools": [
+      "Tools/WorldGeneration/SulfurMine/{apply_sulfur_mine_v6_closeout_opt.py,audit_sulfur_mine_closeout.py,build_shelter_interior_aaa_props.py,build_sulfur_mine_arch_kit.py,build_sulfur_mine_ruined_v6.py,build_sulfur_mine_worker_shelter_v3.py,build_v33_ground_and_tables.py,build_v4_2f_interior_masterworks.py,build_v5_sulfur_rocks_and_cake.py,build_v6_sulfur_cake_horizontal.py,capture_sulfur_mine_d3d12_qa.py,compose_d3d12_qa_boards.py,install_sulfur_mine_r1.py,prepare_sulfur_mine_terrain_r1.py,reimport_sulfur_cake_only.py,Run-SulfurMinePipeline.ps1,sulfur_mine_ground_displaced.ush,upgrade_v4_kiln_and_campfire.py}",
+      "Tools/WorldGeneration/ForestVillage/{fix_iron_mine_collisions_and_bench_20261222.py,fix_iron_mine_lamps_20261223.py,install_iron_mine_r2.py}",
+      "Tools/SteamWorkshop/{polish_steam_workshop_motions.py,import_and_audit_workshop_staff.py}",
+      "Tools/OutpostUpgrades/{build_steamworkshop_outpost_art.py,import_steamworkshop_and_ores_ue5.py}"
+    ],
+    "retired_summary": "Docs/Publication/SulfurMineAndOutpostsCloseout_20261229/retired-summary.json",
+    "precipitated_skills": [
+      "skills/ue5-landscape-authoring/references/outpost-dual-state-lifecycle-and-sulfur-mine-standard.md",
+      "skills/ue5-landscape-authoring/SKILL.md",
+      "skills/_shared/fpsgame-task-closeout-audit/references/closeout-audit-checklist.md",
+      "skills/ue5-ui-umg-slate/references/equipment-set-progress.md"
+    ]
+  },
+  "local_host_split_consumer_files_not_overwritten_on_origin_main": [
+    "Source/FPSGAME/WorldGeneration/SteamWorkshop{OperationsSubsystem,WorkerActor,WorkerAnimInstance}.{h,cpp} (depends on unpushed SteamWorkshop host EOutpost::SteamWorkshop)",
+    "Source/FPSGAME/WorldGeneration/ForestVillage{Region.h,GrassCover.cpp} (SulfurMine dual-state & DS Shared visual culling; host split pending upstream publication)",
+    "Source/FPSGAME/WorldGeneration/{IronMine,LumberMill,Quarry,HunterLodge,WitchHut,FishingCabin}* & Source/FPSGAME/NPC/{HunterLodgeNpc,MountainObservatory*,WitchHutResearcher}.{h,cpp} (5-tier OutpostLifecycle + 3 wagon IsLocalController hoof fixes; host split compiled in local DLL)",
+    "Source/FPSGAME/UI/{SOutpostUpgradePanel.{h,cpp},ColdSteelWarehouseModel.cpp} & Source/FPSGAME/WorldGeneration/{VillageOutpostUpgrades.h,VillageOutpostPersistence.cpp,HillsTavernAudio.cpp} (SteamWorkshop 4-track upgrades & 23-ammo dropdown; host split compiled in local DLL)"
+  ],
+  "local_binary_assets_not_in_git": [
+    "/Game/ForestPathStudy/VillageRegion/SulfurMine/*",
+    "/Game/GameMaps/L_ForestPathVillage.umap",
+    "/Game/Items/Smelting/Ingot/{SM_SulfurCake,MI_sulfurCake}",
+    "/Game/Items/Smelting/Ore/{MI_leadOre,MI_sulfurOre,MI_tungstenOre}",
+    "/Game/ColdSteelData/Icons/{sulfurOre.png,sulfurCake.png,sulfurCake.uasset,leadOre.png,tungstenOre.png}",
+    "/Game/ForestPathStudy/VillageRegion/HunterLodge/Props/{SM_HL_CampfireRing,SM_HL_CampfireRing_Wild}",
+    "/Game/ForestPathStudy/VillageRegion/SteamWorkshop/{Staff,Upgrades}/*",
+    "/Game/ForestPathStudy/VillageRegion/IronMine/L_ForestIronMine.umap"
+  ],
+  "verification": {
+    "build_editor_v35_ticket": "0639340716559255514-561f30888c704842b6326fa6a06557d8",
+    "build_reused_linked_batch": "0639340711441118474-62bdccce855d4eb0a9806538976ade41",
+    "build_exit": 0,
+    "dll_timestamp": "2026-12-29 00:22:53",
+    "dll_bytes": 98407424,
+    "our_stale_count": 0,
+    "headless_cold_audit_batch": "0639340724678410837-1d195b24add14dd69e8273d4e8c2aa2a",
+    "d3d12_condenser_nanite_batch": "0639340729075713610-6e88ec2881fc49268abfb670b9436f3c",
+    "runtime_tested": false
+  }
+}

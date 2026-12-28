@@ -1,0 +1,122 @@
+{
+  "batch": "SulfurMineAndOutpostsCloseout_20261229",
+  "timestamp": "2026-12-29T01:00:07",
+  "same_drive_archive_d_and_f": true,
+  "d_and_f_space_released_bytes": 0,
+  "c_drive_space_freed_bytes": 318060245,
+  "c_drive_space_freed_mib": 303.33,
+  "total_files_archived": 397,
+  "total_bytes_archived": 1464424434,
+  "total_mib_archived": 1396.58,
+  "skipped_count": 0,
+  "skipped": [],
+  "by_drive": {
+    "F": {
+      "trash_root": "F:/FPSGAMEData/trash/SulfurMineAndOutpostsCloseout_20261229",
+      "files": 248,
+      "bytes": 1145363892,
+      "mib": 1092.3
+    },
+    "D": {
+      "trash_root": "D:/FPS3D/FPSGAME/trash/SulfurMineAndOutpostsCloseout_20261229/D_Tools",
+      "files": 25,
+      "bytes": 1000297,
+      "mib": 0.95
+    },
+    "C_to_D": {
+      "trash_root": "D:/FPS3D/FPSGAME/trash/SulfurMineAndOutpostsCloseout_20261229",
+      "files": 124,
+      "bytes": 318060245,
+      "mib": 303.33
+    }
+  },
+  "by_reason": {
+    "blender_autosave_blend1": {
+      "files": 10,
+      "bytes": 12060449,
+      "mib": 11.5
+    },
+    "oneoff_build_and_qa_logs": {
+      "files": 66,
+      "bytes": 17658718,
+      "mib": 16.84
+    },
+    "oneoff_conversation_review_artifacts": {
+      "files": 50,
+      "bytes": 122297416,
+      "mib": 116.63
+    },
+    "oneoff_conversation_scratch": {
+      "files": 74,
+      "bytes": 195762829,
+      "mib": 186.69
+    },
+    "oneoff_qa_script": {
+      "files": 6,
+      "bytes": 47658,
+      "mib": 0.05
+    },
+    "python_bytecode_cache": {
+      "files": 10,
+      "bytes": 679565,
+      "mib": 0.65
+    },
+    "redundant_color_variant_mesh": {
+      "files": 4,
+      "bytes": 3533212,
+      "mib": 3.37
+    },
+    "review_screenshots_and_plates": {
+      "files": 100,
+      "bytes": 232159578,
+      "mib": 221.4
+    },
+    "superseded_before_backup": {
+      "files": 10,
+      "bytes": 173481407,
+      "mib": 165.44
+    },
+    "superseded_colab_raw_v1": {
+      "files": 25,
+      "bytes": 311944213,
+      "mib": 297.49
+    },
+    "superseded_colab_refs_v1": {
+      "files": 6,
+      "bytes": 3968835,
+      "mib": 3.78
+    },
+    "superseded_stage_assembly_v1": {
+      "files": 1,
+      "bytes": 22074451,
+      "mib": 21.05
+    },
+    "superseded_stage_assembly_v33": {
+      "files": 1,
+      "bytes": 313431849,
+      "mib": 298.91
+    },
+    "superseded_stage_script": {
+      "files": 6,
+      "bytes": 264901,
+      "mib": 0.25
+    },
+    "superseded_v1_colab_fbx": {
+      "files": 7,
+      "bytes": 8834042,
+      "mib": 8.42
+    },
+    "superseded_v1_colab_textures": {
+      "files": 18,
+      "bytes": 46217138,
+      "mib": 44.08
+    },
+    "superseded_wrapper_script": {
+      "files": 3,
+      "bytes": 8173,
+      "mib": 0.01
+    }
+  },
+  "removed_empty_dirs_count": 21,
+  "full_manifest_local_path": "F:/FPSGAMEData/ArtProduction/SulfurMine/SulfurMineAndOutpostsCloseout_20261229/retired.json"
+}

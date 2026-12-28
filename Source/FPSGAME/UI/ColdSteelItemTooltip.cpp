@@ -132,9 +132,13 @@ FString UColdSteelItemTooltip::StructureSignature()const
         Rows(Presentation.SummaryPreview);
     }
     if(Presentation.bHasSet)
+    {
         Result+=FString::Printf(TEXT("|set:%s:%d:%d:%d:%d"),*Presentation.Set.Name,
             Presentation.Set.Equipped,Presentation.Set.Total,Presentation.Set.bComplete,
             Presentation.Set.Bonuses.Num());
+        for(const auto& P:Presentation.Set.Pieces)
+            Result+=FString::Printf(TEXT("|sp:%s:%d"),*P.Name,P.bEquipped?1:0);
+    }
     if(!Presentation.Cards.IsEmpty())
     {
         const auto& Main=Presentation.Cards.Last();

@@ -2941,15 +2941,9 @@
     "ue_icon": "Icons/iron_ore.png"
   },
   "leadOre": {
-    "category": "tribute",
-    "desc": "沉重拖累，敌我皆受其累。",
-    "dropImage": "assets/items/tributes/ores/铅矿石.png",
-    "effects": {
-      "monsterMoveSlowPercent": 2.0,
-      "moveSpeedPercent": -1.0
-    },
-    "icon": "res://assets/original_ui/assets/items/tributes/ores/铅矿石.png",
-    "iconImage": "assets/items/tributes/ores/铅矿石.png",
+    "category": "material",
+    "desc": "质地沉重的金属原矿，常用于熔炼弹头与配重部件。",
+    "icon": "Icons/leadOre.png",
     "icon_fallback": "🟦",
     "id": "leadOre",
     "level": 1.0,
@@ -2959,17 +2953,7 @@
     "rarity": "uncommon",
     "stack": 1.0,
     "stack_max": 999,
-    "stats": [
-      {
-        "name": "怪物移速降低",
-        "value": "+2%"
-      },
-      {
-        "name": "移动速度",
-        "value": "-1%"
-      }
-    ],
-    "type": "祭品",
+    "type": "材料",
     "ue_icon": "Icons/leadOre.png"
   },
   "limestone": {
@@ -3507,15 +3491,9 @@
     "ue_icon": "Icons/stone.png"
   },
   "sulfurOre": {
-    "category": "tribute",
-    "desc": "刺鼻的气息让人难以安睡。",
-    "dropImage": "assets/items/tributes/ores/硫磺.png",
-    "effects": {
-      "atkPercent": 4.0,
-      "hpRegenPercent": -4.0
-    },
-    "icon": "res://assets/original_ui/assets/items/tributes/ores/硫磺.png",
-    "iconImage": "assets/items/tributes/ores/硫磺.png",
+    "category": "material",
+    "desc": "富含硫质的火山黄色原矿，需使用二级及以上矿镐采集，可投入高炉提纯炼制为硫磺饼。",
+    "icon": "Icons/sulfurOre.png",
     "icon_fallback": "🟡",
     "id": "sulfurOre",
     "level": 1.0,
@@ -3525,18 +3503,10 @@
     "rarity": "uncommon",
     "stack": 1.0,
     "stack_max": 999,
-    "stats": [
-      {
-        "name": "物理攻击",
-        "value": "+4%"
-      },
-      {
-        "name": "生命恢复",
-        "value": "-4%"
-      }
-    ],
-    "type": "祭品",
-    "ue_icon": "Icons/sulfurOre.png"
+    "type": "材料",
+    "ue_icon": "Icons/sulfurOre.png",
+    "grid_w": 2,
+    "grid_h": 2
   },
   "tinOre": {
     "category": "tribute",
@@ -3725,15 +3695,9 @@
     "type": "祭品"
   },
   "tungstenOre": {
-    "category": "tribute",
-    "desc": "沉稳迟滞，以重制敌。",
-    "dropImage": "assets/items/tributes/ores/钨矿石.png",
-    "effects": {
-      "monsterAtkDownPercent": 6.0,
-      "moveSpeedPercent": -2.0
-    },
-    "icon": "res://assets/original_ui/assets/items/tributes/ores/钨矿石.png",
-    "iconImage": "assets/items/tributes/ores/钨矿石.png",
+    "category": "material",
+    "desc": "高密度稀有金属矿石，经精炼后可用于制造穿甲弹芯与特种合金。",
+    "icon": "Icons/tungstenOre.png",
     "icon_fallback": "⚙️",
     "id": "tungstenOre",
     "level": 1.0,
@@ -3743,17 +3707,7 @@
     "rarity": "rare",
     "stack": 1.0,
     "stack_max": 999,
-    "stats": [
-      {
-        "name": "怪物攻击降低",
-        "value": "+6%"
-      },
-      {
-        "name": "移动速度",
-        "value": "-2%"
-      }
-    ],
-    "type": "祭品",
+    "type": "材料",
     "ue_icon": "Icons/tungstenOre.png"
   },
   "voxel_block_roof_slate": {
@@ -14091,5 +14045,23 @@
         "value": "装填装置"
       }
     ]
+  },
+  "sulfurCake": {
+    "id": "sulfurCake",
+    "name": "硫磺饼",
+    "category": "material",
+    "type": "材料",
+    "rarity": "uncommon",
+    "grid_w": 2,
+    "grid_h": 1,
+    "level": 1.0,
+    "price": 450.0,
+    "stack": 1.0,
+    "stack_max": 999,
+    "maxStack": 999.0,
+    "icon": "Icons/sulfurCake.png",
+    "ue_icon": "Icons/sulfurCake.png",
+    "icon_fallback": "🟨",
+    "desc": "将硫磺矿投入高炉熔炼提纯、浇模冷却制成的圆形致密硫磺饼。质脆微粉、色呈明净柠檬硫黄，是弹药工坊配制发射药与制造各类子弹的必备精炼原料。"
   }
 }

@@ -43,6 +43,11 @@ bool ProductionOreRocks::ParseMineralFromMesh(const UStaticMesh* InMesh,FString&
     OutMineral.Reset();
     if(!InMesh)return false;
     const FString Name=InMesh->GetName();
+    if(Name==TEXT("SM_SM_SulfurOreVein_V2")||Name==TEXT("SM_SM_SulfurCrystalCluster_V2"))
+    {
+        OutMineral=TEXT("sulfurOre");
+        return true;
+    }
     if(!Name.StartsWith(TEXT("SM_LS_Rock_0")))return false;
     if(Name.EndsWith(TEXT("_Stone")))return true;
     if(Name.EndsWith(TEXT("_Iron"))){OutMineral=TEXT("iron_ore");return true;}
@@ -90,6 +95,7 @@ FString ProductionOreRocks::DisplayNameForOre(const FString& OreDefinition)
 {
     if(OreDefinition==TEXT("iron_ore"))return TEXT("含铁岩块");
     if(OreDefinition==TEXT("copper_ore"))return TEXT("含铜岩块");
+    if(OreDefinition==TEXT("sulfurOre"))return TEXT("硫磺矿脉");
     if(OreDefinition==TEXT("silver_ore"))return TEXT("含银岩块");
     if(OreDefinition==TEXT("platinum_ore"))return TEXT("含铂岩块");
     if(OreDefinition==TEXT("gold_ore"))return TEXT("含金岩块");

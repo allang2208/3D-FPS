@@ -733,6 +733,8 @@ bool MigrateAuthoredItemFootprint(FColdSteelItem& Item,bool& Changed,FString& Re
         {nullptr,TEXT("copperIngot"),2,1},
         {nullptr,TEXT("silverIngot"),2,1},
         {nullptr,TEXT("goldIngot"),2,1},
+        {nullptr,TEXT("sulfurOre"),2,2},
+        {nullptr,TEXT("sulfurCake"),2,1},
         {nullptr,TEXT("ue_alchemy_spellbook"),2,2},
         {nullptr,TEXT("flour"),2,2},
         {nullptr,TEXT("search_graphics_card"),2,1},

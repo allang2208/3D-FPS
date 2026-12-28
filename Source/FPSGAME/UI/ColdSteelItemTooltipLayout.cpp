@@ -797,7 +797,7 @@ void UColdSteelItemTooltip::AddSetBlock(UVerticalBox* Body,float CustomWidth)
     Card->SetContent(Stack);
     const float Inner=FMath::Max(1.f,Avail-22/Scale);
     auto* Line=WidgetTree->ConstructWidget<UHorizontalBox>();
-    Stack->AddChildToVerticalBox(Line)->SetPadding(FMargin(0,0,0,4/Scale));
+    Stack->AddChildToVerticalBox(Line)->SetPadding(FMargin(0,0,0,Set.Pieces.IsEmpty()?4/Scale:2/Scale));
     auto* Name=Text(Set.Name,12.5f,ColdSteelUI::ItemTooltipGold,true);
     Name->SetWrapTextAt(Inner*.65f);
     Line->AddChildToHorizontalBox(Name)->SetSize(TooltipFill(.65f));
@@ -806,6 +806,50 @@ void UColdSteelItemTooltip::AddSetBlock(UVerticalBox* Body,float CustomWidth)
     Progress->SetJustification(ETextJustify::Right);
     Line->AddChildToHorizontalBox(Progress)->SetSize(TooltipFill(.35f));
     DetailSetProgress=Progress;
+    if(!Set.Pieces.IsEmpty())
+    {
+        AddRule(Stack,3,6,false,true);
+        auto* PieceWrap=WidgetTree->ConstructWidget<UWrapBox>();
+        PieceWrap->SetExplicitWrapSize(true);
+        PieceWrap->SetWrapSize(FMath::Max(1.f,Inner-2/Scale));
+        PieceWrap->SetInnerSlotPadding(FVector2D(6/Scale,5/Scale));
+        Stack->AddChildToVerticalBox(PieceWrap);
+        for(const auto& Piece:Set.Pieces)
+        {
+            const FLinearColor CardFill = Piece.bEquipped
+                ? ColdSteelUI::ItemTooltipPositive.CopyWithNewOpacity(0.16f)
+                : FLinearColor::FromSRGBColor(FColor(148, 166, 196, 18));
+            const FLinearColor CardOutline = Piece.bEquipped
+                ? ColdSteelUI::ItemTooltipPositive.CopyWithNewOpacity(0.62f)
+                : ColdSteelUI::ItemTooltipBorder;
+            const FLinearColor LabelColor = Piece.bEquipped
+                ? ColdSteelUI::ItemTooltipPositive
+                : ColdSteelUI::ItemTooltipSecondary;
+            auto* PieceCard=WidgetTree->ConstructWidget<UBorder>();
+            PieceCard->SetBrush(ColdSteelUI::RoundedBrush(CardFill,ColdSteelUI::ItemTooltipPillRadius/Scale,CardOutline,1.f/Scale));
+            PieceCard->SetPadding(FMargin(8/Scale,3.5f/Scale));
+            PieceCard->SetHorizontalAlignment(HAlign_Center);
+            PieceCard->SetVerticalAlignment(VAlign_Center);
+            PieceCard->SetVisibility(ESlateVisibility::HitTestInvisible);
+            auto* PieceTxt=Text(Piece.Name,11.5f,LabelColor,Piece.bEquipped);
+            PieceTxt->SetAutoWrapText(false);
+            PieceTxt->SetWrapTextAt(0.f);
+            PieceTxt->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
+            PieceCard->SetContent(PieceTxt);
+            if(auto* BSlot=Cast<UBorderSlot>(PieceTxt->Slot))
+            {
+                BSlot->SetHorizontalAlignment(HAlign_Center);
+                BSlot->SetVerticalAlignment(VAlign_Center);
+            }
+            if(auto* WSlot=PieceWrap->AddChildToWrapBox(PieceCard))
+            {
+                WSlot->SetHorizontalAlignment(HAlign_Left);
+                WSlot->SetVerticalAlignment(VAlign_Center);
+                WSlot->SetFillEmptySpace(false);
+            }
+        }
+        if(!Set.Bonuses.IsEmpty())AddRule(Stack,6,5,false,true);
+    }
     for(int32 Index=0;Index<Set.Bonuses.Num();++Index)
     {
         const auto& Bonus=Set.Bonuses[Index];

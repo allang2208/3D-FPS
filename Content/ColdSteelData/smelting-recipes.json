@@ -31,6 +31,18 @@
       "seconds": 10.0
     },
     {
+      "id": "smelt_sulfur",
+      "input": {
+        "item": "sulfurOre",
+        "count": 2
+      },
+      "output": {
+        "item": "sulfurCake",
+        "count": 1
+      },
+      "seconds": 10.0
+    },
+    {
       "id": "smelt_silver",
       "input": {
         "item": "silver_ore",

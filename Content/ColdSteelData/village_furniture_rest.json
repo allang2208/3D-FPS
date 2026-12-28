@@ -177,6 +177,115 @@
           "label": "右座"
         }
       ]
+    },
+    {
+      "mesh": "/Game/ForestPathStudy/VillageRegion/LumberMill/Props/prop_bench_wjfjahl/wjfjahl_tier_2/StaticMeshes/SM_wjfjahl_tier_2.SM_wjfjahl_tier_2",
+      "caption": "木长凳",
+      "backless": true,
+      "auto_select_free_slot": true,
+      "net_sanity_per_second": 0.5,
+      "fitted_component_tags": [
+        "SulfurMine.Restored"
+      ],
+      "slots": [
+        {
+          "kind": "Chair53",
+          "seat": [
+            -36.0,
+            0.0,
+            58.0
+          ],
+          "focus": [
+            -36.0,
+            0.0,
+            58.0
+          ],
+          "yaw": -90.0,
+          "label": "左座"
+        },
+        {
+          "kind": "Chair53",
+          "seat": [
+            36.0,
+            0.0,
+            58.0
+          ],
+          "focus": [
+            36.0,
+            0.0,
+            58.0
+          ],
+          "yaw": -90.0,
+          "label": "右座"
+        }
+      ]
+    },
+    {
+      "mesh": "/Game/ForestPathStudy/VillageRegion/LumberMill/Props/prop_chair_ukipagtbw/ukipagtbw_tier_2/StaticMeshes/SM_ukipagtbw_tier_2.SM_ukipagtbw_tier_2",
+      "caption": "木餐椅",
+      "net_sanity_per_second": 0.5,
+      "fitted_component_tags": [
+        "SulfurMine.Restored"
+      ],
+      "slots": [
+        {
+          "kind": "Chair",
+          "seat": [
+            0.0,
+            2.0,
+            44.0
+          ],
+          "focus": [
+            0.0,
+            0.0,
+            46.0
+          ],
+          "yaw": 90.0
+        }
+      ]
+    },
+    {
+      "mesh": "/Game/ForestPathStudy/VillageRegion/HunterLodge/Props/SM_HL_LogBench.SM_HL_LogBench",
+      "caption": "原木长凳",
+      "backless": true,
+      "auto_select_free_slot": true,
+      "sit_from_either_edge": true,
+      "net_sanity_per_second": 0.5,
+      "fitted_component_tags": [
+        "SulfurMine.Restored"
+      ],
+      "slots": [
+        {
+          "kind": "Bench",
+          "seat": [
+            0.0,
+            -45.0,
+            46.0
+          ],
+          "focus": [
+            0.0,
+            -45.0,
+            46.0
+          ],
+          "yaw": 0.0,
+          "label": "左座"
+        },
+        {
+          "kind": "Bench",
+          "seat": [
+            0.0,
+            45.0,
+            46.0
+          ],
+          "focus": [
+            0.0,
+            45.0,
+            46.0
+          ],
+          "yaw": 0.0,
+          "label": "右座"
+        }
+      ]
     }
   ],
   "clips": {
