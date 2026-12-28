@@ -23,6 +23,8 @@
 #include "M16DawnVerdict.h"
 #include "ASH12Eclipse.h"
 #include "M16AstralOrrery.h"
+#include "M1911DeadeyeBounty.h"
+#include "M1911MagazineVisual.h"
 #include "DesertEagleSovereignPyre.h"
 
 enum class EGunsmithModificationTier : uint8 { Common, Special, Legendary };
@@ -190,6 +192,12 @@ inline EGunsmithModificationTier Tier(const FString& Weapon,const FString& SlotK
         return EGunsmithModificationTier::Special;
     if(Weapon==TEXT("ue_wooden_buckler")&&SlotKey==TEXT("rim")&&
         (Id==TEXT("notched_lightweight_rim")||Id==TEXT("serrated_bladed_rim")))
+        return EGunsmithModificationTier::Special;
+    if(Weapon==M1911DeadeyeBounty::Weapon&&SlotKey==M1911DeadeyeBounty::Slot&&Id==M1911DeadeyeBounty::Id)
+        return EGunsmithModificationTier::Legendary;
+    if(Weapon==M1911DeadeyeBounty::Weapon&&SlotKey==M1911DeadeyeBounty::GripSlot&&Id==M1911DeadeyeBounty::GripId)
+        return EGunsmithModificationTier::Special;
+    if(Weapon==M1911DeadeyeBounty::Weapon&&SlotKey==TEXT("magazine")&&M1911MagazineVisual::IsPolymerOption(Id))
         return EGunsmithModificationTier::Special;
     const bool VipGrip=Weapon==TEXT("ue_pit_viper2011")&&SlotKey==TEXT("reargrip")&&Id==TEXT("pit_viper_vip_scales");
     const bool SiMuzzle=Weapon==TEXT("ue_pit_viper2011")&&SlotKey==TEXT("muzzle")&&Id==TEXT("pit_viper_si_compensator");

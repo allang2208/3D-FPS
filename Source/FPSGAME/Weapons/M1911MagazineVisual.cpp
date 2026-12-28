@@ -2,6 +2,7 @@
 #include "G18WeaponAssets.h"
 #include "M1911WeaponAssets.h"
 #include "PitViper2011WeaponAssets.h"
+#include "PolymerMagazine.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -23,11 +24,30 @@ void ShowFactoryMagazine(USkeletalMeshComponent* Host, bool bVisible)
             // Shell, floorplate and follower share this factory atlas. Cartridges
             // retain their separate material and animated bullet bone.
             if (Asset->GetMaterials().IsValidIndex(M)
-                && (Asset->GetMaterials()[M].MaterialSlotName == TEXT("M_N9_Magazine") || Asset->GetMaterials()[M].MaterialSlotName == TEXT("M_M1911_Hero_Magazine") || Asset->GetMaterials()[M].MaterialSlotName == TEXT("M_G18_Magazine")
+                && (Asset->GetMaterials()[M].MaterialSlotName == TEXT("M_N9_Magazine") || Asset->GetMaterials()[M].MaterialSlotName == MagCounterSlotName || Asset->GetMaterials()[M].MaterialSlotName == TEXT("M_M1911_Hero_Magazine") || Asset->GetMaterials()[M].MaterialSlotName == TEXT("M_G18_Magazine")
                     || Asset->GetMaterials()[M].MaterialSlotName == TEXT("M_G18_ReserveMagazine")
                     || Asset->GetMaterials()[M].MaterialSlotName == TEXT("M_PitViper2011_Magazine_stell") || Asset->GetMaterials()[M].MaterialSlotName == TEXT("M_PitViper2011_Magazine_polymer")))
                 Host->ShowMaterialSection(M, S, bVisible, L);
         }
+}
+
+void UpdateLiveRounds(USkeletalMeshComponent* Host, UStaticMeshComponent* MagPart, int32 Rounds)
+{
+    if (MagPart)
+    {
+        PolymerMagazine::Show(MagPart, Rounds);
+    }
+}
+
+void ClearReserve(USkeletalMeshComponent* Host)
+{
+    if (!Host) return;
+    TArray<USceneComponent*> Stale;
+    for (USceneComponent* Child : Host->GetAttachChildren())
+        if (Child && Child->ComponentHasTag(TEXT("X13Reserve")))
+            Stale.Add(Child);
+    for (USceneComponent* Child : Stale)
+        Child->DestroyComponent();
 }
 
 UStaticMeshComponent* Configure(AActor* Owner, USkeletalMeshComponent* Host,
@@ -39,7 +59,8 @@ UStaticMeshComponent* Configure(AActor* Owner, USkeletalMeshComponent* Host,
     if (bEnabled)
     {
         const bool G18Drum=G18WeaponAssets::Matches(Host)&&Option==G18WeaponAssets::Drum50Id;
-        const FString Path=G18Drum?FString(G18WeaponAssets::Drum50Mesh):PitViper2011WeaponAssets::Matches(Host)?PitViper2011WeaponAssets::AttachmentPath(TEXT("ext_mag")):G18WeaponAssets::Matches(Host)?G18WeaponAssets::AttachmentPath(TEXT("ext_mag")):M1911WeaponAssets::AttachmentPath(TEXT("ext_mag"));
+        const bool bM1911Polymer=!G18WeaponAssets::Matches(Host)&&!PitViper2011WeaponAssets::Matches(Host)&&IsPolymerOption(Option);
+        const FString Path=G18Drum?FString(G18WeaponAssets::Drum50Mesh):PitViper2011WeaponAssets::Matches(Host)?PitViper2011WeaponAssets::AttachmentPath(TEXT("ext_mag")):G18WeaponAssets::Matches(Host)?G18WeaponAssets::AttachmentPath(TEXT("ext_mag")):bM1911Polymer?FString(PolymerMeshPath(Option==PolymerExtendedId)):M1911WeaponAssets::AttachmentPath(TEXT("ext_mag"));
         auto* Mesh = LoadObject<UStaticMesh>(nullptr,*Path);
         if (Mesh)
         {
@@ -51,10 +72,35 @@ UStaticMeshComponent* Configure(AActor* Owner, USkeletalMeshComponent* Host,
                 Existing->SetCastShadow(false);
                 Existing->bReceivesDecals = false;
                 Existing->SetVisibleInRayTracing(false);
-                Existing->bAffectDistanceFieldLighting=false;
+                Existing->SetAffectDistanceFieldLighting(false);
+                Existing->SetAffectDynamicIndirectLighting(false);
+                Existing->SetCullDistance(4500.f);
                 Existing->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);
                 Existing->SetOnlyOwnerSee(Host->bOnlyOwnerSee);
+                Existing->SetOwnerNoSee(Host->bOwnerNoSee);
                 Existing->RegisterComponent();
+            }
+            else
+            {
+                if (Existing->GetAttachParent() != Host || Existing->GetAttachSocketName() != Socket)
+                    Existing->AttachToComponent(Host, FAttachmentTransformRules::KeepRelativeTransform, Socket);
+                if (Existing->GetCollisionEnabled() != ECollisionEnabled::NoCollision)
+                    Existing->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                if (Existing->CastShadow)
+                    Existing->SetCastShadow(false);
+                if (Existing->bReceivesDecals)
+                    Existing->bReceivesDecals = false;
+                if (Existing->bVisibleInRayTracing)
+                    Existing->SetVisibleInRayTracing(false);
+                if (Existing->bAffectDistanceFieldLighting)
+                    Existing->SetAffectDistanceFieldLighting(false);
+                if (Existing->bAffectDynamicIndirectLighting)
+                    Existing->SetAffectDynamicIndirectLighting(false);
+                if (Existing->LDMaxDrawDistance <= 0.f || Existing->LDMaxDrawDistance > 4500.f)
+                    Existing->SetCullDistance(4500.f);
+                Existing->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);
+                Existing->SetOnlyOwnerSee(Host->bOnlyOwnerSee);
+                Existing->SetOwnerNoSee(Host->bOwnerNoSee);
             }
             if (Existing->GetStaticMesh() != Mesh) Existing->EmptyOverrideMaterials();
             Existing->SetStaticMesh(Mesh);
@@ -104,7 +150,7 @@ UStaticMeshComponent* Configure(AActor* Owner, USkeletalMeshComponent* Host,
         Spare->SetRelativeTransform(Existing->GetRelativeTransform());
         Spare->SetVisibility(true);
     }
-    else if(Spare)Spare->DestroyComponent();
+    else ClearReserve(Host);
     ShowFactoryMagazine(Host, !bEnabled);
     return Existing;
 }

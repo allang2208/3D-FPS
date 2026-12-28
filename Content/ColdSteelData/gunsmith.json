@@ -3521,6 +3521,7 @@
       "model": "M1911",
       "name": "M1911",
       "allowed": [
+        "body",
         "optic",
         "muzzle",
         "trigger",
@@ -3887,6 +3888,101 @@
               "ads_percent": 0.05
             },
             "special_effects": []
+          },
+          {
+            "id": "m1911_polymer_mag",
+            "name": "聚合物透明弹匣",
+            "description": "烟色聚合物外壳配有交错加强筋，与握把同轴贴合，透过侧面可直视 .45 ACP 剩余弹量。",
+            "mesh": "/Game/Weapons/M1911/PolymerMag_20261227/Meshes/SM_M1911_Polymer_Standard.SM_M1911_Polymer_Standard",
+            "effects": [
+              {
+                "text": "换弹速度 +25%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时 -10%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "reload_mult": 0.8,
+              "empty_reload_mult": 0.8,
+              "ads_percent": -0.1
+            },
+            "special_effects": []
+          },
+          {
+            "id": "m1911_polymer_ext_mag",
+            "name": "聚合物透明加长弹匣",
+            "description": "加长烟色聚合物外壳配有交错加强筋与斜切底座，透过透明侧窗可直视 .45 ACP 剩余弹量。",
+            "mesh": "/Game/Weapons/M1911/PolymerMag_20261227/Meshes/SM_M1911_Polymer_Long.SM_M1911_Polymer_Long",
+            "effects": [
+              {
+                "text": "换弹速度 +15%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时 -5%",
+                "benefit": 1
+              },
+              {
+                "text": "弹匣容量 +3 发",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "ads_percent": -0.05,
+              "empty_reload_mult": 0.8695652173913043,
+              "mag_delta": 3,
+              "reload_mult": 0.8695652173913043
+            },
+            "special_effects": []
+          }
+        ],
+        "body": [
+          {
+            "id": "false",
+            "name": "原厂枪身",
+            "description": "使用 M1911 原厂锻钢套筒、单槽防尘罩与经典木质握把。",
+            "stats": {},
+            "effects": [],
+            "special_effects": []
+          },
+          {
+            "id": "m1911_deadeye_bounty",
+            "name": "死眼赏金Deadeye Bounty",
+            "mesh": "/Game/Weapons/M1911/DeadeyeBounty_20261227/SK_N9_DeadeyeBounty_Manny.SK_N9_DeadeyeBounty_Manny",
+            "description": "M1911 专属传说级长套筒雕纹枪身改造。采用深皇室烤蓝钢与 18K 卷草金丝精雕长套筒、一体式开槽枪口制退冠、顶部半镂空外露精磨不锈钢重管、双侧 7 枚 .45 ACP 黄铜弹底与琥珀珠点计数窗、全长防尘罩战术下导轨、精密瘦身鬼环与象牙白点机械瞄具，以及一体流线象牙白曲面握把与 3D 浮雕金星徽章（支持专属全轮廓战术防滑纹与 3D 鎏金梅花螺钉）。",
+            "effects": [
+              {
+                "text": "子弹物理伤害 +25%",
+                "benefit": 1
+              },
+              {
+                "text": "有效射程 +50%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力 -25%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定性 +25%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.25,
+              "range_mult": 1.5,
+              "recoil_mult": 0.75,
+              "stability_mult": 1.25
+            },
+            "special_effects": [
+              "七星赏金｜每次暴击叠加 1 层（最高 7 层），每层暴击伤害 +20%（满层 +140%）；中途命中非暴击部位不中断计数；准星下方与枪身双侧 7 枚 .45 ACP 弹底珠点随命中逐个点亮。",
+              "末发决算｜点亮 6 枚弹底后下一发（第 7 发）进入决算状态：享满额 7 层暴击伤害 +140%，击中非暴击部位仍强制视为暴击，击中暴击部位最终结算伤害翻倍（2×）；命中结算后计数清零。",
+              "重置条件｜切换武器、卸下装备、拆除该枪身或角色阵亡后重新计数；双持两把死眼赏金时共用同一进度条，换弹与打空不中断。",
+              "同步解锁｜解锁本传说枪身时自动同步解锁专属特殊握把改造「死眼防滑纹」。"
+            ]
           }
         ]
       },
@@ -3945,8 +4041,42 @@
           "pistol_grip_quickdot": {
             "mesh": "/Game/Weapons/PistolGripSurface20260927/M1911/SM_M1911_GripSurface",
             "material": "/Game/Weapons/PistolGripSurface20260927/MaterialsV2/MI_M1911_Grip_QuickDot_V2"
+          },
+          "m1911_deadeye_grip": {
+            "mesh": "/Game/Weapons/M1911/DeadeyeBounty_20261227/Meshes/SM_M1911_DeadeyeGrip",
+            "material": "/Game/Weapons/M1911/DeadeyeBounty_20261227/Materials/MI_N9DE_Ivory"
           }
-        }
+        },
+        "exclusive_options": [
+          {
+            "id": "m1911_deadeye_grip",
+            "name": "死眼防滑纹",
+            "description": "「死眼赏金Deadeye Bounty」专属独立提取的象牙白曲面防滑握把片，镶嵌高浮雕 3D 18K 金棱面警长星徽与 4 颗沉头金螺钉，完整适配 M1911 全系枪身。",
+            "effects": [
+              {
+                "text": "开镜耗时 -5%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力 -15%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定性 +15%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "ads_percent": -0.05,
+              "recoil_mult": 0.85,
+              "stability_mult": 1.15
+            },
+            "special_effects": [
+              "死眼余势｜触发死眼赏金最后一发「末发决算」后，移动速度 +10%、后坐力 -15%，持续 6 s（重复触发刷新持续时间；切换武器或卸下装备后提前结束）。",
+              "同步解锁｜解锁传说枪身「死眼赏金Deadeye Bounty」时自动同步解锁本专属特殊改造。"
+            ]
+          }
+        ]
       }
     },
     {

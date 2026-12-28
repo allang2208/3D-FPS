@@ -1,6 +1,7 @@
 #include "G18WeaponAssets.h"
 #include "../FPSGAMECharacter.h"
 #include "M1911WeaponAssets.h"
+#include "M1911DeadeyeBounty.h"
 #include "MuzzleBrakeAssets.h"
 #include "SuppressorAssets.h"
 #include "PitViper2011WeaponAssets.h"
@@ -119,9 +120,10 @@ void AFPSGAMECharacter::SetM1911Muzzle(const FString& Variant)
         // The refined barrel bore is 0.598 cm above the legacy muzzle marker.
         // Each muzzle has its own fitted rear collar; both retain an open bore.
         const float ExtensionCM = Suppressor ? 1.2f : .6f;
+        const float BodyMuzzleOffsetCM = M1911DeadeyeBounty::InstalledOn(AKMViewmodel) ? M1911DeadeyeBounty::MuzzleOffsetCM : 0.f;
         const FVector Origin = PistolBone(Ref, TEXT("WPN_SOCKET_Muzzle")).GetLocation()
             + (PitViper ? Forward * (SI ? PitViper2011SICompensator::MountOffsetCM : 0.f)
-                : Up * ((IsG18Weapon() || IsNightjarWeapon())?0.f:.598f) + Forward * (ExtensionCM - .012535f));
+                : Up * ((IsG18Weapon() || IsNightjarWeapon())?0.f:.598f) + Forward * (ExtensionCM - .012535f + BodyMuzzleOffsetCM));
         // FBX imports the can's author +Y as UE -Y. Use its actual bore axis;
         // the old +Y mount turned the body back through the slide.
         const FQuat SourceFrame = PitViper ? FQuat::Identity : FRotationMatrix::MakeFromXZ(-FVector::RightVector, FVector::UpVector).ToQuat();
@@ -135,8 +137,8 @@ void AFPSGAMECharacter::SetM1911Muzzle(const FString& Variant)
             MuzzleLocalAxis = (MuzzleAttachment->GetSocketTransform(TEXT("AimGuide"), RTS_Component).GetLocation() - MuzzleLocalTip).GetSafeNormal();
         // The cached cue can belong to a previously equipped weapon. Bind the
         // current pistol's cue when mounting, including the off-hand source rig.
-        if (Suppressor && !(IsG18Weapon() && GetNetMode()==NM_DedicatedServer))
-            SuppressedFireSound = LoadObject<USoundBase>(nullptr, IsG18Weapon() ? G18X13Audio::Sup01.Path : PistolAudioAssets::Suppressed);
+        if (Suppressor && !(GetNetMode()==NM_DedicatedServer || IsRunningDedicatedServer()))
+            SuppressedFireSound = LoadObject<USoundBase>(nullptr, IsG18Weapon() ? G18X13Audio::Sup01.Path : PistolAudioAssets::SuppressedFor(ActiveInventoryWeaponDefinition));
     }
     MuzzleVariant = Variant;
     MuzzleAttachment->SetVisibility(true);

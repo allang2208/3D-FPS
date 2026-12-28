@@ -1,5 +1,6 @@
 #include "PistolGripSurface.h"
 #include "GunsmithSystem.h"
+#include "M1911DeadeyeBounty.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -26,7 +27,8 @@ const FJsonObject* Variant(const FGunsmithWeapon* Weapon, const FString& Part)
 bool IsPart(const FString& Part)
 {
     return Part == TEXT("pistol_grip_granular") || Part == TEXT("pistol_grip_diamond")
-        || Part == TEXT("pistol_grip_quickdot") || Part == TEXT("pit_viper_vip_scales");
+        || Part == TEXT("pistol_grip_quickdot") || Part == TEXT("pit_viper_vip_scales")
+        || Part == M1911DeadeyeBounty::GripId;
 }
 FString MeshPath(const FGunsmithWeapon* Weapon, const FString& Part)
 {
@@ -34,7 +36,7 @@ FString MeshPath(const FGunsmithWeapon* Weapon, const FString& Part)
     {
         FString Path; Entry->TryGetStringField(TEXT("mesh"), Path); return Path;
     }
-    if (Part == TEXT("pit_viper_vip_scales")) return FString();
+    if (Part == TEXT("pit_viper_vip_scales") || Part == M1911DeadeyeBounty::GripId) return FString();
     const TSharedPtr<FJsonObject>* Binding = nullptr;
     FString Path;
     if (Weapon && Weapon->Source.IsValid() && Weapon->Source->TryGetObjectField(TEXT("pistol_grip_surface"), Binding))
@@ -48,7 +50,7 @@ FString MaterialPath(const FString& Part, const FGunsmithWeapon* Weapon)
     {
         FString Path; Entry->TryGetStringField(TEXT("material"), Path); return Path;
     }
-    if (Part == TEXT("pit_viper_vip_scales")) return FString();
+    if (Part == TEXT("pit_viper_vip_scales") || Part == M1911DeadeyeBounty::GripId) return FString();
     return IsPart(Part) ? TEXT("/Game/Weapons/PistolGripSurface20260927/Materials/M_") + Part : FString();
 }
 void MergeOptions(const TSharedPtr<FJsonObject>& Catalog, const TSharedPtr<FJsonObject>& Weapon, TArray<FString>& Allowed)
@@ -84,8 +86,20 @@ UStaticMeshComponent* Configure(AActor* Owner, USkeletalMeshComponent* Host,
     const FName Bone(*BoneName);
     const auto& Ref = Asset->GetRefSkeleton();
     if (Ref.FindBoneIndex(Bone) == INDEX_NONE) return Remove();
-    auto* Mesh = LoadObject<UStaticMesh>(nullptr, *MeshPath(Weapon, Part));
-    auto* Material = LoadObject<UMaterialInterface>(nullptr, *MaterialPath(Part, Weapon));
+    FString ResolvedMeshPath = MeshPath(Weapon, Part);
+    FString ResolvedMatPath = MaterialPath(Part, Weapon);
+    if (M1911DeadeyeBounty::InstalledOn(Host) && Part != M1911DeadeyeBounty::GripId)
+    {
+        ResolvedMeshPath = TEXT("/Game/Weapons/M1911/DeadeyeBounty_20261227/Meshes/SM_M1911_DeadeyeBounty_GripSurface.SM_M1911_DeadeyeBounty_GripSurface");
+        if (Part == TEXT("pistol_grip_granular"))
+            ResolvedMatPath = TEXT("/Game/Weapons/M1911/DeadeyeBounty_20261227/Materials/MI_N9DE_Grip_Granular.MI_N9DE_Grip_Granular");
+        else if (Part == TEXT("pistol_grip_diamond"))
+            ResolvedMatPath = TEXT("/Game/Weapons/M1911/DeadeyeBounty_20261227/Materials/MI_N9DE_Grip_Diamond.MI_N9DE_Grip_Diamond");
+        else if (Part == TEXT("pistol_grip_quickdot"))
+            ResolvedMatPath = TEXT("/Game/Weapons/M1911/DeadeyeBounty_20261227/Materials/MI_N9DE_Grip_QuickDot.MI_N9DE_Grip_QuickDot");
+    }
+    auto* Mesh = LoadObject<UStaticMesh>(nullptr, *ResolvedMeshPath);
+    auto* Material = LoadObject<UMaterialInterface>(nullptr, *ResolvedMatPath);
     if (!Mesh || !Material)
     {
         UE_LOG(LogTemp, Error, TEXT("Missing pistol grip surface for %s / %s"), *Weapon->Id, *Part);

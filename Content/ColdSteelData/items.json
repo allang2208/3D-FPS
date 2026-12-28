@@ -13006,5 +13006,185 @@
         "value": "枪身主体"
       }
     ]
+  },
+  "mod_plan_ue_m1911_body_m1911_deadeye_bounty": {
+    "id": "mod_plan_ue_m1911_body_m1911_deadeye_bounty",
+    "name": "改造设计图·M1911·死眼赏金Deadeye Bounty",
+    "type": "传说改造件设计图",
+    "category": "blueprint",
+    "rarity": "legendary",
+    "grade": "legendary",
+    "modification_tier": "legendary",
+    "mod_slot": "body",
+    "mod_option": "m1911_deadeye_bounty",
+    "mod_option_name": "死眼赏金Deadeye Bounty",
+    "mod_slot_label": "枪身主体",
+    "mod_weapons": [
+      "ue_m1911"
+    ],
+    "mod_scope_label": "M1911",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 800,
+    "sell_souls": 400,
+    "icon": "Icons/WovenScroll/mod_blueprint_legendary.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_legendary.png",
+    "icon_fallback": "改造设计图·M1911·死眼赏金Deadeye Bounty",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignRed.MI_DesignRed",
+    "desc": "红绳封装的【传说级改造】设计图（适用：M1911 · 枪身主体）。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台的「死眼赏金Deadeye Bounty」项目并同步解锁专属特殊改造「死眼防滑纹」：常驻子弹物理伤害 +25%、有效射程 +50%、后坐力 -25%、枪械稳定性 +25%，并赋予七星赏金逐层暴伤叠加与第 7 发末发决算（必暴 / 弱点终伤 2×）。已学会的设计图可在任意商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "传说级改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "M1911"
+      },
+      {
+        "name": "安装槽位",
+        "value": "枪身主体"
+      }
+    ]
+  },
+  "mod_plan_ue_m1911_reargrip_m1911_deadeye_grip": {
+    "id": "mod_plan_ue_m1911_reargrip_m1911_deadeye_grip",
+    "name": "改造设计图·M1911·死眼防滑纹",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "reargrip",
+    "mod_option": "m1911_deadeye_grip",
+    "mod_option_name": "死眼防滑纹",
+    "mod_slot_label": "握把防滑纹",
+    "mod_weapons": [
+      "ue_m1911"
+    ],
+    "mod_scope_label": "M1911",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·M1911·死眼防滑纹",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "金绳封装的【特殊改造】设计图（适用：M1911 · 握把防滑纹）。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台的「死眼防滑纹」专属象牙金星握把片：常驻开镜耗时 -5%、后坐力 -15%、枪械稳定性 +15%，触发死眼最后一发「末发决算」后获得移动速度 +10%、后坐力 -15% 持续 6 s（解锁「死眼赏金Deadeye Bounty」时亦会同步解锁）。已学会的设计图可在任意商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "M1911"
+      },
+      {
+        "name": "安装槽位",
+        "value": "握把防滑纹"
+      }
+    ]
+  },
+  "mod_plan_ue_m1911_magazine_m1911_polymer_mag": {
+    "id": "mod_plan_ue_m1911_magazine_m1911_polymer_mag",
+    "name": "改造设计图·M1911·聚合物透明弹匣",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "magazine",
+    "mod_option": "m1911_polymer_mag",
+    "mod_option_name": "聚合物透明弹匣",
+    "mod_slot_label": "弹匣",
+    "mod_weapons": [
+      "ue_m1911"
+    ],
+    "mod_scope_label": "M1911",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·M1911·聚合物透明弹匣",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "金绳封装的【特殊改造】设计图（适用：M1911 · 弹匣）。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台的「聚合物透明弹匣」项目。效果：换弹速度 +25%；开镜耗时 -10%。透过烟色聚合物外壳可实时查看 .45 ACP 剩余弹量。已学会的设计图可在任意商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "M1911"
+      },
+      {
+        "name": "安装槽位",
+        "value": "弹匣"
+      }
+    ]
+  },
+  "mod_plan_ue_m1911_magazine_m1911_polymer_ext_mag": {
+    "id": "mod_plan_ue_m1911_magazine_m1911_polymer_ext_mag",
+    "name": "改造设计图·M1911·聚合物透明加长弹匣",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "magazine",
+    "mod_option": "m1911_polymer_ext_mag",
+    "mod_option_name": "聚合物透明加长弹匣",
+    "mod_slot_label": "弹匣",
+    "mod_weapons": [
+      "ue_m1911"
+    ],
+    "mod_scope_label": "M1911",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·M1911·聚合物透明加长弹匣",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "金绳封装的【特殊改造】设计图（适用：M1911 · 弹匣）。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台的「聚合物透明加长弹匣」项目。效果：换弹速度 +15%；开镜耗时 -5%；弹匣容量 +3 发。透过烟色聚合物外壳可实时查看 .45 ACP 剩余弹量。已学会的设计图可在任意商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "M1911"
+      },
+      {
+        "name": "安装槽位",
+        "value": "弹匣"
+      }
+    ]
   }
 }

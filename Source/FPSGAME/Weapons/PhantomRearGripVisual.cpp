@@ -20,6 +20,7 @@
 #include "RearGripStandardSRGI1.h"
 #include "DanWesson715FittedParts.h"
 #include "PistolGripSurface.h"
+#include "M1911DeadeyeBounty.h"
 #include "RSH12HeavyGrip.h"
 #include "GunsmithSystem.h"
 #include "Engine/GameInstance.h"
@@ -145,6 +146,8 @@ void AFPSGAMECharacter::SetGunsmithRearGrip(const FString& Variant, const FGunsm
     {
         RearGripAttachment = PistolGripSurface::Configure(this, AKMViewmodel,
             RearGripAttachment, Weapon, Variant, bInventoryWeaponReady);
+        if (IsNightjarWeapon())
+            M1911DeadeyeBounty::ShowFactoryGrip(AKMViewmodel, !(RearGripAttachment && RearGripAttachment->IsVisible()));
         return;
     }
     auto* Rifle=AKMViewmodel.Get();auto* Asset=Rifle?Rifle->GetSkeletalMeshAsset():nullptr;

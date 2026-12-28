@@ -1931,6 +1931,33 @@
       "color": "#ffe27a",
       "description": "沙漠之鹰「金色子弹 Golden bullet」金弹结算已触发自动回填：对应沙漠之鹰弹匣已直接补满至容量上限并跳过装弹动作，切回即可无缝衔接下一轮连招。",
       "kind": "buff"
+    },
+    {
+      "type": "m1911DeadeyeMark",
+      "name": "七星赏金",
+      "icon": "赏",
+      "color": "#e8c468",
+      "description": "M1911「死眼赏金Deadeye Bounty」核心被动：每次暴击叠加 1 层（最高 7 层），每层暴击伤害 +20%（满层 +140%），中途非暴击不中断；点亮 6 枚弹底后第 7 发触发「末发决算」。切换武器或卸下装备重置计数。",
+      "kind": "buff",
+      "group": "triggered"
+    },
+    {
+      "type": "m1911DeadeyeFinale",
+      "name": "末发决算",
+      "icon": "决",
+      "color": "#ffd859",
+      "description": "M1911「死眼赏金Deadeye Bounty」第 7 发决算弹就绪：享满额 7 层暴击伤害 +140%，击中非暴击部位仍强制视为暴击，击中暴击部位最终结算伤害翻倍（2×）；命中结算后清零。",
+      "kind": "buff",
+      "group": "triggered"
+    },
+    {
+      "type": "m1911DeadeyeGripSurge",
+      "name": "死眼余势",
+      "icon": "势",
+      "color": "#f5d77f",
+      "description": "M1911「死眼防滑纹」触发效果：触发死眼最后一发「末发决算」后，移动速度 +10%、后坐力 -15%，持续 6 s；切换武器或卸下装备后提前结束。",
+      "kind": "buff",
+      "group": "triggered"
     }
   ]
 }

@@ -1,0 +1,63 @@
+{
+  "batch": "M1911DeadeyeBountyCloseout_20261228",
+  "base_origin_main": "681efd517",
+  "direct_published_summary": {
+    "new_self_contained_source_files": [
+      "Source/FPSGAME/Weapons/M1911DeadeyeBounty.h (Deadeye Bounty legendary body & companion Deadeye Grip IDs, mesh paths, companion unlock & ShowFactoryGrip API)",
+      "Source/FPSGAME/Weapons/M1911DeadeyeBounty.cpp (self-contained Deadeye Bounty match & grip-section visibility implementation)",
+      "Source/FPSGAME/Weapons/M1911DeadeyeBountyComponent.h (server-authoritative 7-stack crit tally, Finale ×2 weakpoint, unified dual-wield shared progress bar, 8-slot RecentFireSeqs ring buffer, 6s Deadeye Aftermath surge & 3D Garand A/D ping)",
+      "Source/FPSGAME/Weapons/M1911DeadeyeBountyComponent.cpp (complete audited component including remote SimulatedProxy OnRep_State async audio preload, PipsCaches dirty tracking & DedicatedServer zero-render guards)",
+      "Source/FPSGAME/UI/ColdSteelDeadeyeHUD.h (crosshair-anchored single-DrawCall Baroque GPU HUD painter API)",
+      "Source/FPSGAME/UI/ColdSteelDeadeyeHUD.cpp (single-DrawCall M_N9DE_DeadeyeHUD Slate painter with 0-stack quiet dormancy & unified dual-wield centering)"
+    ],
+    "modified_self_contained_source_files": [
+      "Source/FPSGAME/Weapons/PistolAudioAssets.h (dedicated M1911Suppressed / M1911SuppressedWorld & SuppressedFor(Definition) routing without altering shared S_Pistol_Suppressed)",
+      "Source/FPSGAME/Weapons/WeaponSurfaceStandard.h (SelfWetSource registration for /Game/Weapons/M1911/DeadeyeBounty_20261227/Materials/ and /Game/Weapons/M1911/PolymerMag_20261227/Materials/)",
+      "Source/FPSGAME/Weapons/GunsmithModificationTier.h (m1911_deadeye_bounty Legendary tier, m1911_deadeye_grip & m1911_polymer_{mag,ext_mag} Special tier)",
+      "Source/FPSGAME/Weapons/M1911MagazineVisual.h (M1911 Polymer Standard/Long magazine IDs, mesh paths, MagCounterSlotName & UpdateLiveRounds/ClearReserve API)",
+      "Source/FPSGAME/Weapons/M1911MagazineVisual.cpp (M1911 Polymer mag mesh routing, MagCounterSlotName hide, UpdateLiveRounds & idempotent RT/DF/GI/CullDistance=4500 render lock; excludes unpushed sibling SplitBolt/Ferro/DE50 hooks)",
+      "Source/FPSGAME/Weapons/M1911AttachmentVisual.cpp (Deadeye Bounty +5.91 cm muzzle offset, PistolAudioAssets::SuppressedFor routing & DedicatedServer audio LoadObject guard; excludes unpushed sibling SplitBolt/DE50 hooks)",
+      "Source/FPSGAME/Weapons/PistolGripSurface.cpp (Deadeye Grip exclusive handling & bespoke Deadeye full-contour grip surface routing; excludes unpushed sibling SplitBolt/Ferro/SovereignPyre hooks)",
+      "Source/FPSGAME/Weapons/PhantomRearGripVisual.cpp (M1911DeadeyeBounty::ShowFactoryGrip hide/restore hook; excludes unpushed sibling SplitBolt hook)"
+    ],
+    "config_and_data_replayed_onto_origin_main": [
+      "Config/DefaultGame.ini (+DirectoriesToAlwaysCook for /Game/Weapons/M1911/DeadeyeBounty_20261227 and /Game/Weapons/M1911/PolymerMag_20261227)",
+      "Content/ColdSteelData/gunsmith.json (ue_m1911 body slot + m1911_deadeye_bounty, m1911_deadeye_grip, m1911_polymer_mag, m1911_polymer_ext_mag & V3 grip material mappings; excludes unpushed sibling SplitBolt/DE50/Ferro/725 entries)",
+      "Content/ColdSteelData/items.json (4 blueprints: mod_plan_ue_m1911_body_m1911_deadeye_bounty, mod_plan_ue_m1911_reargrip_m1911_deadeye_grip, mod_plan_ue_m1911_magazine_m1911_polymer_mag, mod_plan_ue_m1911_magazine_m1911_polymer_ext_mag)",
+      "Content/ColdSteelData/status_effects.json (3 Deadeye status effects: 七星赏金, 末发决算, 死眼余势)",
+      "Content/ColdSteelData/modular_outfits.json (36x DeadeyeBounty skeletal mesh sleeve registrations)",
+      "Docs/Production/README.md (this session's 7 deliverable entries + closeout archival entry)"
+    ],
+    "retained_production_tools": [
+      "Tools/Weapons/M1911DeadeyeBounty_20261227/{step0_export_m1911_refs_ue5.py,step0b_export_mw19_and_probe_ue5.py,step1_build_deadeye_cad_blender.py,step2a_compose_engraving_masks.py,step2_bake_4k_pbr_blender.py,step2b_compose_icons_and_showcase.py,step2c_grade_royalblue_bc.py,step3_transplant_4rigs_blender.py,step4_import_deadeye_ue5.py,step4c_reimport_bc7_ue5.py,step7_register_modular_outfits.py,step8a_build_deadeye_grip_cad_blender.py,step8b_bake_deadeye_grip_4k_pbr.py,step8c_import_and_qa_deadeye_grip_ue5.py,step9a_extract_deadeye_grip_and_icon_blender.py,step9a2_compose_deadeye_grip_icons.py,step9b_import_and_qa_deadeye_grip_ue5.py,step10a_optimize_deadeye_topology_blender.py,step10b_import_and_compare_ue5.py,audit_closeout_assets_ue5.py}",
+      "Tools/Weapons/M1911DeadeyeHUD_20261227/{step1a_prep_plates.py,step1b_render_3d_blender.py,step1c_compose_atlas.py,step2_import_hud_and_shader_ue5.py,step3a_compose_garand_ping_candidates.py,step3d_master_deadeye_garand_audio.py}",
+      "Tools/Weapons/M1911GripUpgradeV3_20261227/{step1_build_m1911_grip_v3_cad.py,step2_bake_m1911_grip_v3_4k_pbr.py,step3a_render_m1911_grip_v3_icons.py,step3b_compose_m1911_grip_v3_icons.py,step4_import_m1911_grip_v3_ue5.py}",
+      "Tools/Weapons/M1911MagAndWindow_20261227/{step1_build_m1911_mags_cad_and_pbr.py,step1b_compose_mag_icons.py,step2_upgrade_splitbolt_and_deadeye_rigs_blender.py,step2c_rebuild_deadeye_from_pristine_refs.py,step3_import_m1911_mags_and_rigs_ue5.py,step3b_import_deadeye_6rigs_ue5.py,step3c_reimport_splitbolt_6rigs_ue5.py}"
+    ],
+    "distilled_skills": [
+      "skills/ue5-weapon-workflow/references/m1911-deadeye-opt-coaxial-mag-and-audio-contracts.md",
+      "skills/ue5-weapon-workflow/SKILL.md",
+      "skills/_shared/fpsgame-task-closeout-audit/references/closeout-audit-checklist.md"
+    ],
+    "publication_files": [
+      "Docs/Publication/M1911DeadeyeBountyCloseout_20261228/README.md",
+      "Docs/Publication/M1911DeadeyeBountyCloseout_20261228/retired-summary.json",
+      "Docs/Publication/M1911DeadeyeBountyCloseout_20261228/Integration/order.json"
+    ]
+  },
+  "local_host_only_hooks_excluded_to_prevent_concurrent_leak": [
+    "Source/FPSGAME/FPSGAMECharacter.{h,cpp}, FPSGAMECharacter{Firing,Initialization,Profile,Reload,Viewmodel}.cpp (local multi-session split not yet on origin/main; carries Deadeye component attachment, Finale damage/crit settlement, recoil/movement surge, suppressed sound init, polymer live rounds & 1P/3P mesh swap)",
+    "Source/FPSGAME/Weapons/{GunsmithModificationTier.cpp,LongGunAudio.cpp,WeaponOwnershipPreloadSubsystem.cpp,WeaponSwitchStreaming.cpp,ArtisanRefitAccess.h,M1911SplitBolt.{h,cpp}} & Source/FPSGAME/Items/ModificationPlans.cpp (local-host-only files not yet on origin/main; carry companion unlock, WorldPath 3P mono mapping, ownership preload & SplitBolt curved witness window)",
+    "Source/FPSGAME/{Characters/FPSPlayerBody*,Movement/FPSCharacterMovementComponent.cpp,Monsters/FPSCombatHealthComponent.cpp,Multiplayer/ColdSteelPlayerProfileSync.cpp,Skills/ColdSteelSkill*,UI/ArtisanRefitAnchors.cpp,UI/ColdSteelCharacterSheetRefresh.cpp,UI/ColdSteelCrosshair.cpp,UI/ColdSteelIconResources.cpp,UI/ColdSteelPickupWeapon.cpp,UI/ColdSteelWeaponIcon*,UI/M4GunsmithLayout.cpp,UI/M4StandalonePreview.cpp,UI/StatusEffect*,Weapons/FPSBallisticsComponent.cpp,Weapons/FPSWeaponFXComponent.cpp,Weapons/GunsmithSystem.cpp,Weapons/M4DrumVisual.cpp,Weapons/M4MuzzleVisual.cpp,Weapons/PistolDual*,Weapons/PolymerMagazine.cpp} (mixed with unpushed sibling SplitBolt/DE50/Ferro/725/FirearmHandling/GunsmithAssemblyQuest edits on local host)"
+  ],
+  "local_binary_dependencies_not_committed": [
+    "/Game/Weapons/M1911/DeadeyeBounty_20261227/{SK_*,Meshes/SM_M1911_Deadeye{Bounty_GripSurface,Grip},Materials/*,Textures/*,HUD/*,Audio/*} (46 .uasset; v3.1 optimized 56,239-tri body / 7,346-tri 4-LOD grip, 4K PBR, single-DrawCall GPU HUD, 48kHz/24-bit Garand A/D ping)",
+    "/Game/Weapons/M1911/PolymerMag_20261227/{Meshes/SM_M1911_Polymer_{Standard,Long},Materials/*,Textures/*} + /Game/Weapons/PistolFamily/R3/M1911/SM_M1911_Ext (19.20 deg coaxial aligned)",
+    "/Game/Weapons/M1911/Integrated20260913/Audio/{SW_M1911_SupFire,SW_M1911_SupFire_World,ATT_M1911_SupFire_3D,CON_M1911_SupFire} (48kHz/24-bit MW19 suppressed fire stereo 1P + mono 3P)",
+    "/Game/Weapons/PistolGripSurface20260927/{M1911/SM_M1911_GripSurface,MaterialsV2/*,TexturesV2/*} (V3 factory-contour-matched grip surface)",
+    "/Game/Weapons/M1911/SplitBolt_20261227/{SK_*,Materials/M_SB2_WitnessGlass} (19.20 deg coaxial mag + flush curved witness window)",
+    "Content/ColdSteelData/AttachmentIcons20260913/{,FramedFirearms/}{ue_m1911_receiver_m1911_deadeye_bounty,ue_m1911_reargrip_m1911_deadeye_grip,ue_m1911_magazine_m1911_polymer_mag,ue_m1911_magazine_m1911_polymer_ext_mag,ue_m1911_magazine_ext_mag,ue_m1911_reargrip_pistol_grip_{diamond,granular,quickdot}}.{png,uasset}",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/{M1911DeadeyeBounty_20261227,M1911GripUpgradeV3_20261227,M1911MagAndWindow_20261227,M1911DeadeyeHUD_20261227,M1911DeadeyeGrip_20261228,M1911DeadeyeOpt_20261228,M1911SupFireMW19_20261228,M1911DeadeyeBountyCloseout_20261228}/"
+  ],
+  "note": "579 redundant/intermediate/review/backup/scratch artifacts (2,209,428,213 B / 2,107.07 MiB; C: freed 0.06 MiB, D+F same-drive isolated 0 B released) archived reversibly to trash/ with 100% SHA-256 verification (skipped_count=0). Local FPSGAMEEditor DLL linked cleanly (2026-12-28 18:58:59, 98,142,208 B), 63-asset UE 5.8 -NullRHI cold audit issues=[], validate_modification_copy_standard.py violations=0. runtime_tested=false."
+}
