@@ -1,25 +1,22 @@
 #include "ForgeArmsMeshComponent.h"
+#include "../Characters/FPSArmJointCorrectiveComponent.h"
+#include "GameFramework/Actor.h"
 #include "Engine/SkinnedAsset.h"
 
 void UForgeArmsMeshComponent::CommitStationPose(const TArray<FTransform>& StationPose,const TArray<int32>& ArmBones)
 {
-    const auto* Asset=GetSkinnedAsset();if(!Asset||StationPose.Num()!=BoneSpaceTransforms.Num())return;
-    const auto& Ref=Asset->GetRefSkeleton();const FTransform ComponentFrame=GetRelativeTransform();
-    // Keep the native mesh and inverse binds. The component, not the root bone,
-    // carries the body position and facing. All children retain native scale.
-    for(int32 I=0;I<StationPose.Num();++I)
+    auto* Owner=GetOwner();
+    if(!Owner||!IsRegistered()||!GetSkinnedAsset()||Owner->GetNetMode()==NM_DedicatedServer||
+        StationPose.Num()!=GetSkinnedAsset()->GetRefSkeleton().GetNum())return;
+    Super::CommitStationPose(StationPose,ArmBones);
+    // Forge, assembly and alchemy own the displayed rig outside the pawn.
+    // Drive directly after their IK commit, with no additional ticking component.
+    if(!IsValid(StationCorrectives))
     {
-        const int32 P=Ref.GetParentIndex(I);
-        BoneSpaceTransforms[I]=StationPose[I].GetRelativeTransform(P>=0?StationPose[P]:ComponentFrame);
-        BoneSpaceTransforms[I].NormalizeRotation();
+        StationCorrectives=NewObject<UFPSArmJointCorrectiveComponent>(Owner,NAME_None,RF_Transient);
+        Owner->AddInstanceComponent(StationCorrectives);
+        StationCorrectives->RegisterComponent();
+        StationCorrectives->SetComponentTickEnabled(false);
     }
-    PosedLocalBounds=FBox(ForceInit);
-    for(int32 I:ArmBones)PosedLocalBounds+=ComponentFrame.InverseTransformPosition(StationPose[I].GetLocation());
-    // Includes the palm surface, upper-arm volume and native shoulder openings.
-    PosedLocalBounds=PosedLocalBounds.ExpandBy(10.0);
-    MarkRefreshTransformDirty();RefreshBoneTransforms();
-}
-FBoxSphereBounds UForgeArmsMeshComponent::CalcBounds(const FTransform& LocalToWorld) const
-{
-    return PosedLocalBounds.IsValid?FBoxSphereBounds(PosedLocalBounds).TransformBy(LocalToWorld):Super::CalcBounds(LocalToWorld);
+    StationCorrectives->RefreshStation();
 }

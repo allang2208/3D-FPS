@@ -1,0 +1,105 @@
+--- a/Source/FPSGAME/Weapons/Unarmed/FPSUnarmedIdleComponent.cpp
++++ b/Source/FPSGAME/Weapons/Unarmed/FPSUnarmedIdleComponent.cpp
+@@ -6,10 +6,16 @@
+ #include "../../FPSGAMEPlayerController.h"
+ #include "../../Skills/FPSQuickCombatComponent.h"
+ #include "../Shield/OffhandShieldComponent.h"
++#include "../Bow/BowWeaponComponent.h"
++#include "../Bow/BowArmsMeshComponent.h"
++#include "../Staff/StaffWeaponComponent.h"
++#include "../Throwables/FPSThrowableComponent.h"
++#include "../../Production/ProductionToolComponent.h"
+ #include "../../Items/FPSPotionUseComponent.h"
+ #include "../../Characters/FPSPlayerBodyComponent.h"
+ #include "../../Monsters/FPSCombatHealthComponent.h"
+ #include "../../Movement/FPSFootstepAudioComponent.h"
++#include "../../Movement/FPSTraversalRules.h"
+ #include "../../Movement/PlayerKnockdownComponent.h"
+ #include "../../UI/ColdSteelStatusModel.h"
+ #include "Camera/CameraComponent.h"
+@@ -228,23 +234,17 @@
+     if(WasEmpty!=bHandsEmpty||WasBook!=bBookOffhandOnly)NextPunchSide=1;
+     if(Arms)
+     {
+-        if(bHandsEmpty||bBookOffhandOnly)Arms->ComponentTags.AddUnique(TEXT("PreloadModularOutfit"));
++        // Cache the idle rig's matching gloves and sleeves while another weapon
++        // is still visible. Otherwise an asynchronous swap reveals the bare base.
++        const bool bWearable=bEquipmentResolved&&Model.IsValid()&&(Model->Equipped(3)||Model->Equipped(7));
++        if(bHandsEmpty||bBookOffhandOnly||bWearable)Arms->ComponentTags.AddUnique(TEXT("PreloadModularOutfit"));
+         else Arms->ComponentTags.Remove(TEXT("PreloadModularOutfit"));
+     }
+     UpdateVisibility();
+ }
+
+-void UFPSUnarmedIdleComponent::LoadArms()
+-{
+-    if(bLoadRequested)return;bLoadRequested=true;
+-    if(UnarmedArmsAssetPath.ResolveObject()){ApplyLoadedArms();return;}
+-    Load=UAssetManager::GetStreamableManager().RequestAsyncLoad(UnarmedArmsAssetPath,
+-        FStreamableDelegate::CreateUObject(this,&UFPSUnarmedIdleComponent::ApplyLoadedArms));
+-}
+-
+-void UFPSUnarmedIdleComponent::ApplyLoadedArms()
+-{
+-    auto* Mesh=Cast<USkeletalMesh>(UnarmedArmsAssetPath.ResolveObject());if(!Arms||!Mesh)return;
++static void BindIdleHandSurface(UFPSUnarmedArmsMeshComponent* Arms,USkeletalMesh* Mesh)
++{
+     Arms->SetSkeletalMesh(Mesh);
+     // V7's native M4 mesh contains weapon sections; this view exposes only arms.
+     if(const auto* Render=Mesh->GetResourceForRendering())for(int32 L=0;L<Render->LODRenderData.Num();++L)
+@@ -257,13 +257,54 @@
+                 N==TEXT("hand")||N==TEXT("hands")||N.EndsWith(TEXT("_hands")));
+             Arms->ShowMaterialSection(M,S,Hand,L);
+         }
++}
++
++void UFPSUnarmedIdleComponent::LoadArms()
++{
++    if(bLoadRequested)return;bLoadRequested=true;
++    if(UnarmedArmsAssetPath.ResolveObject()){ApplyLoadedArms();return;}
++    // The traversal rig is already resident on a cold spawn and has the same
++    // native M4 bind. Borrow its mesh only, never its live pose or component.
++    auto* Warm=GetDefault<UFPSTraversalSettings>()->ArmsMesh.Get();
++    if(Arms&&Warm&&Warm->GetFName()==TEXT("SK_Traversal_BareArmsV7")
++        &&!Warm->HasAnyFlags(RF_NeedLoad|RF_NeedPostLoad)&&Warm->GetResourceForRendering())
++    {
++        BindIdleHandSurface(Arms,Warm);
++        UpdateVisibility();
++    }
++    Load=UAssetManager::GetStreamableManager().RequestAsyncLoad(UnarmedArmsAssetPath,
++        FStreamableDelegate::CreateUObject(this,&UFPSUnarmedIdleComponent::ApplyLoadedArms),
++        FStreamableManager::AsyncLoadHighPriority);
++}
++
++void UFPSUnarmedIdleComponent::ApplyLoadedArms()
++{
++    auto* Mesh=Cast<USkeletalMesh>(UnarmedArmsAssetPath.ResolveObject());if(!Arms||!Mesh)return;
++    BindIdleHandSurface(Arms,Mesh);
+     UpdateVisibility();
+ }
+
+ bool UFPSUnarmedIdleComponent::ShouldShow() const
+ {
+     const auto* Pawn=Cast<AFPSGAMECharacter>(GetOwner());
+-    if((!bHandsEmpty&&!bBookOffhandOnly)||!Arms||!Arms->GetSkeletalMeshAsset()||!Pawn||!Pawn->IsLocallyControlled()||Pawn->IsTraversing())return false;
++    if(!Arms||!Arms->GetSkeletalMeshAsset()||!Pawn||!Pawn->IsLocallyControlled()||Pawn->IsTraversing())return false;
++    if(!bHandsEmpty&&!bBookOffhandOnly)
++    {
++        // While the incoming camera rig is streaming, keep the already
++        // resident idle hands. Do not grant unarmed input or change equipment.
++        const USkeletalMeshComponent* Incoming=nullptr;
++        if(const auto* Bow=Pawn->FindComponentByClass<UBowWeaponComponent>();Bow&&Bow->IsEquipped())
++            Incoming=Bow->ArmsMesh();
++        else if(const auto* Tool=Pawn->FindComponentByClass<UProductionToolComponent>();
++            Tool&&Tool->IsEquipped()&&!Tool->IsFishingRodEquipped())
++            Incoming=Tool->ArmsMesh();
++        else if(const auto* Staff=Pawn->FindComponentByClass<UStaffWeaponComponent>();Staff&&Staff->IsEquipped())
++            Incoming=Staff->ArmsMesh();
++        if(!Incoming||Incoming->GetSkeletalMeshAsset())return false;
++        if(Pawn->IsCastBlockingLeftHandAction()||UFPSThrowableComponent::IsBlockingOtherHandActions(Pawn)
++            ||UFPSPotionUseComponent::BlocksWeaponAttack(Pawn))return false;
++        if(const auto* Body=Pawn->FindComponentByClass<UFPSPlayerBodyComponent>();Body&&Body->IsThirdPersonViewEnabled())return false;
++    }
+     // The dual/offhand pistol rig owns the left arm while it is presented.
+     if(Pawn->HasOffhandPistol())return false;
+     const auto* PC=Cast<APlayerController>(Pawn->GetController());

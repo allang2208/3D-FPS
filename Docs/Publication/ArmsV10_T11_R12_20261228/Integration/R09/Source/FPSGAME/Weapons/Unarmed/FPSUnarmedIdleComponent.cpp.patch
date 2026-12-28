@@ -1,0 +1,20 @@
+--- a/Source/FPSGAME/Weapons/Unarmed/FPSUnarmedIdleComponent.cpp
++++ b/Source/FPSGAME/Weapons/Unarmed/FPSUnarmedIdleComponent.cpp
+@@ -1,4 +1,5 @@
+ #include "FPSUnarmedIdleComponent.h"
++#include "../WeaponOwnershipPreloadSubsystem.h"
+ #include "../../Skills/LightningHasteSpeed.h"
+ #include "FPSUnarmedHandPose.h"
+ #include "UnarmedAuthoredLocomotion20261001.h"
+@@ -300,7 +301,10 @@
+             Incoming=Tool->ArmsMesh();
+         else if(const auto* Staff=Pawn->FindComponentByClass<UStaffWeaponComponent>();Staff&&Staff->IsEquipped())
+             Incoming=Staff->ArmsMesh();
+-        if(!Incoming||Incoming->GetSkeletalMeshAsset())return false;
++        const auto* Gun=Pawn->AKMViewmodel.Get();
++        const bool bChangingToGun=!Incoming&&(!Gun||!Gun->IsVisible()||Gun->bHiddenInGame||!Gun->GetSkeletalMeshAsset())
++            &&UWeaponOwnershipPreloadSubsystem::Pending(Pawn);
++        if(!bChangingToGun&&(!Incoming||Incoming->GetSkeletalMeshAsset()))return false;
+         if(Pawn->IsCastBlockingLeftHandAction()||UFPSThrowableComponent::IsBlockingOtherHandActions(Pawn)
+             ||UFPSPotionUseComponent::BlocksWeaponAttack(Pawn))return false;
+         if(const auto* Body=Pawn->FindComponentByClass<UFPSPlayerBodyComponent>();Body&&Body->IsThirdPersonViewEnabled())return false;

@@ -1,0 +1,46 @@
+--- a/Source/FPSGAME/Production/ProductionToolEquipment.cpp
++++ b/Source/FPSGAME/Production/ProductionToolEquipment.cpp
+@@ -1,3 +1,4 @@
+ #include "ProductionToolComponent.h"
++#include "Containers/Ticker.h"
+ #include "../Combat/CombatStatusFormula.h"
+ #include "../Weapons/PojunGrip.h"
+@@ -328,6 +329,5 @@
+         for(const TCHAR* Clip:{TEXT("HeavyCharge"),TEXT("HeavyRelease")})Paths.Add(HarvestMotionPath(HeavyMotionPrefix,Clip));
+     }
+-    LoadHandle=UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths,
+-        FStreamableDelegate::CreateWeakLambda(this,[this,Id,MeshPath,SoundPath,DustPath,ViewmodelPath,SwingPath,MotionPrefix,BluntMotionPrefix,ComboMotionPrefix,HeavyMotionPrefix,BluntGripPath,QuickCombatPath,Conical,OwnerProfile=TWeakObjectPtr<UColdSteelStatusModel>(Profile)]()
++    auto ApplyLoaded=[this,Id,MeshPath,SoundPath,DustPath,ViewmodelPath,SwingPath,MotionPrefix,BluntMotionPrefix,ComboMotionPrefix,HeavyMotionPrefix,BluntGripPath,QuickCombatPath,Conical,OwnerProfile=TWeakObjectPtr<UColdSteelStatusModel>(Profile)]()
+         {
+             if (EquippedId!=Id || !ToolMesh || Conical!=bConicalSeat) return;
+@@ -425,4 +425,30 @@
+             FeedbackSeconds=3.f;
+             if(auto* Body=GetOwner()->FindComponentByClass<UFPSPlayerBodyComponent>())Body->RefreshEquipment();
++        };
++    LoadHandle=UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths,
++        FStreamableDelegate::CreateWeakLambda(this,[this,ViewmodelPath,ApplyLoaded=MoveTemp(ApplyLoaded)]()
++        {
++#if WITH_EDITOR
++            // Package completion can precede the asynchronous skeletal build.
++            // SetSkeletalMesh would otherwise wait for it on both peers.
++            if(bUsesArms && Kind==TEXT("warhammer") && GetWorld() && GetWorld()->IsGameWorld())
++            {
++                auto* Skin=Cast<USkeletalMesh>(ViewmodelPath.ResolveObject());
++                if(Skin && Skin->IsCompiling())
++                {
++                    FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateWeakLambda(this,
++                        [this,ApplyLoaded,Mesh=TWeakObjectPtr<USkeletalMesh>(Skin),Request=TWeakPtr<FStreamableHandle>(LoadHandle)](float)
++                    {
++                        if(!LoadHandle || LoadHandle!=Request.Pin() || !Mesh.IsValid() || !HasBegunPlay()
++                            || !GetWorld() || GetWorld()->bIsTearingDown)return false;
++                        if(Mesh->IsCompiling())return true;
++                        ApplyLoaded();
++                        return false;
++                    }));
++                    return;
++                }
++            }
++#endif
++            ApplyLoaded();
+         }));
+ }

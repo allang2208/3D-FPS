@@ -1,0 +1,647 @@
+--- /dev/null
++++ b/Source/FPSGAME/Weapons/WeaponSwitchStreaming.cpp
+@@ -0,0 +1,644 @@
++#include "WeaponOwnershipPreloadSubsystem.h"
++#include "../FPSGAMECharacter.h"
++#include "../UI/ColdSteelStatusModel.h"
++#include "../UI/ProactiveStreamingSubsystem.h"
++#include "Engine/AssetManager.h"
++#include "Engine/GameInstance.h"
++#include "Engine/StreamableManager.h"
++#include "Engine/SkeletalMesh.h"
++#include "Engine/StaticMesh.h"
++#include "Engine/World.h"
++#include "TimerManager.h"
++#include "Misc/App.h"
++#include "UObject/UObjectGlobals.h"
++#include "LongGunAudio.h"
++#include "RecentWeaponReceivers.h"
++#include "M249MW19Assets.h"
++#include "M249Attachments.h"
++#include "M249TacticalSeat.h"
++#include "M249OpticAssets.h"
++#include "M249SideMagazine.h"
++#include "RearGripStandardSRGI1.h"
++#include "SkeletonFamily.h"
++#include "PKMMW19Assets.h"
++#include "GunsmithSystem.h"
++#include "HK416SilentHunter.h"
++#include "HK416WeaponAssets.h"
++#include "M4FrostArcane.h"
++#include "M4A1MW19Assets.h"
++#include "M16DawnVerdict.h"
++#include "ASH12Eclipse.h"
++#include "ASH12OdenAudio.h"
++#include "ASH12MotionAudio.h"
++#include "DesertEagleFerro.h"
++#include "DesertEagleFerroAudio.h"
++#include "AKMBodyExterior.h"
++#include "AKMRedRidge.h"
++#include "QBZ191Obsidian.h"
++#include "A762Amethyst.h"
++#include "A762WeaponAssets.h"
++#include "LMG201WeaponAssets.h"
++#include "PKMLowpolyWeaponAssets.h"
++#include "M24WeaponAssets.h"
++#include "M24Attachments.h"
++#include "M24MW19Assets.h"
++#include "MeleeGuardAssets.h"
++#include "ModularSwordVisual.h"
++#include "SVDWeaponAssets.h"
++#include "SVCHWeaponAssets.h"
++#include "Super90MW22Assets.h"
++#include "OverUnder725Fittings.h"
++#include "M870MW19Assets.h"
++#include "Saiga12KWeaponAssets.h"
++#include "NightjarAssets.h"
++#include "G18WeaponAssets.h"
++#include "DesertEagleAssets.h"
++#include "DesertEagleSovereignPyre.h"
++#include "M1911SplitBolt.h"
++#include "M1911DeadeyeBounty.h"
++#include "DualAkimboMW19Assets.h"
++#include "PitViper2011WeaponAssets.h"
++#include "RSH12WeaponAssets.h"
++#include "DanWesson715WeaponAssets.h"
++
++namespace
++{
++TAutoConsoleVariable<int32> CVarStreamSwitch(TEXT("fps.Weapon.StreamSwitch"),1,
++    TEXT("Prepare cold weapon receivers before binding their view and world meshes."));
++TAutoConsoleVariable<float> CVarSwitchSlice(TEXT("fps.Weapon.StreamSliceMs"),8.f,
++    TEXT("Maximum spare frame time (ms) to advance a single-threaded foreground weapon load; 0 disables it."));
++TAutoConsoleVariable<float> CVarReceiverGrace(TEXT("fps.Weapon.ReceiverGrace"),90.f,
++    TEXT("Seconds to retain the most recently used HK416 and machine gun meshes, subject to memory pressure."));
++bool SwitchTrace()
++{
++#if WITH_EDITOR
++    static const bool bTrace=FParse::Param(FCommandLine::Get(),TEXT("ArmOfficialAudit"));
++    return bTrace;
++#else
++    return false;
++#endif
++}
++bool MeshPending(const FSoftObjectPath& Path, bool bAfterLoad)
++{
++    UObject* Object=Path.ResolveObject();
++    // A completed request with no object is a missing package. Let the original
++    // family-specific fallback handle it exactly once instead of retrying forever.
++    if(!Object)return !bAfterLoad;
++    if(Object->HasAnyFlags(RF_NeedLoad|RF_NeedPostLoad|RF_NeedPostLoadSubobjects))return true;
++#if WITH_EDITOR
++    if(auto* Skin=Cast<USkeletalMesh>(Object))return Skin->IsCompiling();
++    if(auto* Static=Cast<UStaticMesh>(Object))return Static->IsCompiling();
++#endif
++    return false;
++}
++
++// A draw binds its entire cue track on entry, including later cloth/handling
++// events. Use the same recipes as playback instead of guessing from filenames.
++void AddDrawTracks(TArray<FSoftObjectPath>& Paths,auto Entries,auto SoundPath)
++{
++    for(const TCHAR* Role:{TEXT("draw_first"),TEXT("draw"),TEXT("holster"),TEXT("ads_in"),TEXT("ads_out")})
++        for(const auto& Cue:Entries(FString(Role)))
++            Paths.AddUnique(FSoftObjectPath(SoundPath(Cue.Key)));
++}
++
++// Keep assets resolved unconditionally by equip with the selectable slots.
++void AddDrawDependencies(const FColdSteelItem& Item,TArray<FSoftObjectPath>& Paths)
++{
++    if(IsRunningDedicatedServer())return;
++    if(Item.Definition==ASH12Eclipse::Weapon)
++    {
++        Paths.AddUnique(FSoftObjectPath(TEXT("/Game/Weapons/M4AnimationAuditFinal/S_HK416_BoltRelease.S_HK416_BoltRelease")));
++        // These contacts are assigned during setup. Oden's draw track also
++        // uses handling cues whose names do not contain "raise" or "draw".
++        for(const TCHAR* Contact:ASH12MotionAudio::Contacts)
++            Paths.AddUnique(FSoftObjectPath(ASH12MotionAudio::Path(Contact)));
++        // Aim can start as soon as the raise finishes, while optional audio is still streaming.
++        for(const TCHAR* Role:{TEXT("draw_first"),TEXT("draw"),TEXT("holster"),TEXT("ads_in"),TEXT("ads_out")})
++            ASH12Oden::Cues(FString(Role),[&Paths](const FString& Sound,float,float)
++            {
++                Paths.AddUnique(FSoftObjectPath(Sound));
++            });
++    }
++    // Initialization binds both HK416 drum animations even on standard magazines.
++    if(Item.Definition==HK416WeaponAssets::Definition)
++    {
++        Paths.AddUnique(FSoftObjectPath(HK416WeaponAssets::AnimationPath(TEXT("drum_reload"))));
++        Paths.AddUnique(FSoftObjectPath(HK416WeaponAssets::AnimationPath(TEXT("drum_reload_empty"))));
++    }
++    if(M4A1MW19Assets::SupportsDefinition(Item.Definition))
++    {
++        AddDrawTracks(Paths,M4A1MW19Assets::CueEntries,M4A1MW19Assets::SoundPath);
++        // A reconnect can equip the rifle before the starter's mechanical
++        // cache exists. Preload only direct initialization and holster cues.
++        for(const TCHAR* Cue:{TEXT("weap_mike4_drop_plr"),TEXT("mw19_mike4_fire_first"),TEXT("mw19_mike4_fire_last"),
++            TEXT("mw19_mike4_fire_disconnector"),TEXT("weap_mike4_raise_plr"),TEXT("weap_mike4_reload_empty_magout_plr"),
++            TEXT("weap_mike4_reload_magin_plr"),TEXT("weap_mike4_reload_magin_plr_02"),TEXT("weap_mike4_raise_first_02"),
++            TEXT("weap_mike4_reload_empty_chamber_plr")})
++            Paths.AddUnique(FSoftObjectPath(M4A1MW19Assets::SoundPath(Cue)));
++        if(Item.Definition==HK416WeaponAssets::Definition || Item.Definition==M4FrostArcane::Weapon)
++        {
++            Paths.AddUnique(FSoftObjectPath(TEXT("/Game/Weapons/M4AnimationAuditFinal/S_HK416_Equip.S_HK416_Equip")));
++            Paths.AddUnique(FSoftObjectPath(TEXT("/Game/Weapons/M4AnimationAuditFinal/S_HK416_BoltRelease.S_HK416_BoltRelease")));
++            for(const TCHAR* Cue:{TEXT("MagOut"),TEXT("MagInsert"),TEXT("MagSeat")})
++                Paths.AddUnique(FSoftObjectPath(FString::Printf(TEXT("/Game/Weapons/M4HK416Audio/S_HK416_%s.S_HK416_%s"),Cue,Cue)));
++        }
++    }
++    const bool bM24=M24MW19Assets::SupportsDefinition(Item.Definition);
++    const bool bFeed=Item.Definition==M249WeaponAssets::Definition || Item.Definition==PKMLowpolyWeaponAssets::Definition;
++    auto AddCommonCue=[&Paths](const TCHAR* Cue)
++    {
++        Paths.AddUnique(FSoftObjectPath(FString::Printf(TEXT("/Game/Weapons/AKM/Audio/S_AKM_%s.S_AKM_%s"),Cue,Cue)));
++    };
++    if(bFeed||bM24||M4A1MW19Assets::SupportsDefinition(Item.Definition))
++        for(const TCHAR* Cue:{TEXT("DryClick"),TEXT("CriticalHit")})AddCommonCue(Cue);
++    if(bFeed||bM24)AddCommonCue(TEXT("Equip"));
++    if(bFeed||Item.Definition==M4FrostArcane::Weapon||Item.Definition==HK416WeaponAssets::Definition)
++        for(const TCHAR* Cue:{TEXT("ChargePull"),TEXT("ChargeRelease")})AddCommonCue(Cue);
++    if(bM24)
++    {
++        AddDrawTracks(Paths,M24MW19Assets::CueEntries,M24MW19Assets::SoundPath);
++        // InitializeWeaponVisuals resolves these existing mechanical fallbacks
++        // before replacing the draw/reload cues. The general preload list is
++        // lower priority and can still be in flight when the receiver binds.
++        for(const TCHAR* Cue:{TEXT("MagOut"),TEXT("MagInsert"),TEXT("MagSeat"),TEXT("ChargePull"),TEXT("ChargeRelease")})
++        {
++            const FString Package=SVDWeaponAssets::MechanicalSoundPath(Cue);
++            Paths.AddUnique(FSoftObjectPath(Package+TEXT(".")+FPaths::GetCleanFilename(Package)));
++        }
++        for(const TCHAR* Cue:{TEXT("raise"),TEXT("drop"),TEXT("reload_magout"),TEXT("reload_magin"),TEXT("reload_maghit"),
++            TEXT("rechamber_grab"),TEXT("rechamber_bolt"),TEXT("hammer_plr_01")})
++            Paths.AddUnique(FSoftObjectPath(M24MW19Assets::SoundPath(Cue)));
++    }
++    // Shared feed rigs bind their common fallbacks before applying the MW19
++    // overrides. Resolve the same small cues before the mesh callback runs.
++    if(bFeed)
++        for(const TCHAR* Cue:{TEXT("MagOut"),TEXT("MagInsert"),TEXT("MagSeat")})AddCommonCue(Cue);
++    LongGunAudio::FBank Shots;
++    if(!LongGunAudio::Resolve(Item.Definition,Shots))return;
++    Shots.AppendPaths(Paths);
++    if(Item.Definition==M249WeaponAssets::Definition)
++    {
++        AddDrawTracks(Paths,M249MW19Assets::CueEntries,M249MW19Assets::SoundPath);
++        for(const TCHAR* Cue:{TEXT("raise"),TEXT("drop"),TEXT("reload_magout"),TEXT("reload_magin_01"),TEXT("reload_magin_02"),
++            TEXT("reload_empty_charge_pull"),TEXT("reload_empty_charge_push")})
++            Paths.AddUnique(FSoftObjectPath(M249MW19Assets::SoundPath(Cue)));
++    }
++    else if(Item.Definition==PKMLowpolyWeaponAssets::Definition)
++    {
++        AddDrawTracks(Paths,PKMMW19Assets::CueEntries,PKMMW19Assets::SoundPath);
++        for(const TCHAR* Cue:{TEXT("raise"),TEXT("drop"),TEXT("reload_fast_charge"),TEXT("reload_fast_load_charge")})
++            Paths.AddUnique(FSoftObjectPath(PKMMW19Assets::SoundPath(Cue)));
++    }
++}
++
++void RetainReadyReceiver(UGameInstance* GI,const FSoftObjectPath& Path)
++{
++    if(!GI||IsRunningDedicatedServer()||IsRunningCommandlet())return;
++    const float Grace=FMath::Clamp(CVarReceiverGrace.GetValueOnGameThread(),0.f,120.f);
++    if(Grace<=0.f)return;
++    const auto* Mesh=Cast<USkeletalMesh>(Path.ResolveObject());
++    if(!Mesh||MeshPending(Path,false))return;
++    const FString Name=Path.GetAssetName();
++    const bool Rifle=Name.StartsWith(TEXT("SK_HK416_"));
++    if(!Rifle&&Name!=TEXT("SK_M249_V7")&&Name!=TEXT("SK_PKM_Manny_Modular")&&Name!=TEXT("SK_LMG201_Cover10"))return;
++    auto* Pool=GI->GetSubsystem<UProactiveStreamingSubsystem>();
++    if(!Pool||Pool->IsGpuVramUnderPressure(512ull*1024*1024))return;
++    const FName Group=Rifle?RecentWeaponReceivers::Rifle:RecentWeaponReceivers::MachineGun;
++    // This never initiates a new load. Keep one already resident mesh only,
++    // not the audio, animations, alternate bodies or the previous inventory.
++    Pool->SetGroupAssets(Group,EProactiveStreamingLane::OwnedEquipment,{Path},false);
++    Pool->ReleaseGroup(Group,Grace);
++    if(SwitchTrace())UE_LOG(LogTemp,Display,TEXT("SWITCH_RETAIN mesh=%s seconds=%.1f"),*Name,Grace);
++}
++}
++
++struct FWeaponMeshRequest
++{
++    FString Selection;
++    TArray<FSoftObjectPath> Paths;
++    TSharedPtr<FStreamableHandle> Handle;
++    TSharedPtr<FStreamableHandle> Receiver;
++    FSimpleDelegate Resume;
++    TWeakObjectPtr<UWorld> World;
++    double Began=FPlatformTime::Seconds();
++    bool bDelivering=false;
++    bool bView=false;
++    double NextSlowReport=0.;
++    double PackageEnd=0.;
++    double ReceiverEnd=0.;
++    double Assisted=0.;
++    double MaxSlice=0.;
++    int32 Slices=0;
++};
++
++namespace
++{
++// The uncooked -game loader runs entirely on the game thread, even when the
++// .ini enables the async thread. Give it a share of the frame cap's unused
++// time instead of making a whole load synchronous. Never spin waiting on I/O.
++void AssistColdLoad(const TSharedPtr<FWeaponMeshRequest>& Ticket)
++{
++    if(IsAsyncLoadingMultithreaded()||CVarSwitchSlice.GetValueOnGameThread()<=0)return;
++    FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
++        [Weak=TWeakPtr<FWeaponMeshRequest>(Ticket)](float)
++        {
++            const auto Active=Weak.Pin();
++            if(!Active||!Active->World.IsValid()||Active->World->bIsTearingDown||
++                Active->Handle->HasLoadCompleted()||Active->Handle->WasCanceled())return false;
++            static uint64 LastFrame=0;
++            if(LastFrame==GFrameCounter||!IsInGameThread()||IsGarbageCollecting()||
++                IsAsyncLoadingSuspended()||IsInAsyncLoadingThread()||!IsAsyncLoading())return true;
++            const double Limit=FMath::Clamp(double(CVarSwitchSlice.GetValueOnGameThread()),0.,10.)*.001;
++            const double Spare=FMath::Min(Limit,FApp::GetIdleTime()*.65);
++            if(Spare<.0005)return true;
++            LastFrame=GFrameCounter;
++            const double Start=FPlatformTime::Seconds();
++            ProcessAsyncLoading(true,false,Spare);
++            const double Used=FPlatformTime::Seconds()-Start;
++            Active->Assisted+=Used;
++            Active->MaxSlice=FMath::Max(Active->MaxSlice,Used);
++            ++Active->Slices;
++            return true;
++        }));
++}
++}
++
++void UWeaponOwnershipPreloadSubsystem::AddReceiverPaths(const FColdSteelItem& Item,TArray<FSoftObjectPath>& Paths)const
++{
++    const FString& D=Item.Definition;
++    if(!D.StartsWith(TEXT("ue_")))return;
++    const auto* Catalog=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
++    auto Body=[&](){return Catalog?Catalog->Installed(Item).FindRef(TEXT("body")):FString();};
++    auto Add=[&](const TCHAR* Name)
++    {
++        if(!Name||!*Name)return;
++        FString S(Name);
++        if(!S.Contains(TEXT(".")))S+=TEXT(".")+FPaths::GetCleanFilename(S);
++        Paths.AddUnique(FSoftObjectPath(S));
++    };
++    if(D==TEXT("ue_rune_sword")||D==TEXT("ue_forged_steel_greatsword"))
++    {
++        const FString Mesh=ColdSteelModularSword::Supports(Item)
++            ?ColdSteelModularSword::ArmsMesh(Item):ColdSteelMeleeGuard::Viewmodel(Item);
++        Add(*Mesh);
++    }
++    else if(D==HK416SilentHunter::Weapon)
++    {
++        const FGunsmithParts Parts=Catalog?Catalog->Installed(Item):FGunsmithParts();
++        Add(HK416SilentHunter::ResolveBodyMeshPath(Parts.FindRef(TEXT("body"))));
++        const FString Stock=Parts.FindRef(TEXT("stock"));
++        const FString Grip=Parts.FindRef(TEXT("reargrip"));
++        if(Stock==HK416WeaponAssets::StockPart||Stock==TEXT("core_stock")||
++           Stock==TEXT("qr_performance")||Stock==TEXT("tactical_telescopic"))
++            Add(*HK416WeaponAssets::AttachmentPath(Stock));
++        if(Grip==HK416WeaponAssets::RearGripPart)Add(*HK416WeaponAssets::AttachmentPath(Grip));
++    }
++    else if(D==M4FrostArcane::Weapon){Add(M4FrostArcane::FactoryMeshPath);Add(M4FrostArcane::ResolveBodyMeshPath(Body()));}
++    else if(D==TEXT("ue_akm")){
++        Add(AKMBlackFalcon::FactoryMeshPath);
++        if(Body()==AKMRedRidge::Id)Add(AKMRedRidge::TrimmedBaseMeshPath);
++    }
++    // QueueMeshes gives the first path priority over draw dependencies.
++    else if(D==ASH12Eclipse::Weapon)Add(ASH12Eclipse::ResolveBodyMeshPath(Body()));
++    else if(D==QBZ191Obsidian::Weapon){
++        Add(QBZ191Obsidian::Factory);
++        const FString B=Body();
++        if(B==QBZ191Obsidian::Id)Add(QBZ191Obsidian::Mesh);
++        else if(B==QBZ191Argent::Id)Add(QBZ191Argent::Mesh);
++    }
++    else if(D==M16DawnVerdict::Weapon){Add(M16DawnVerdict::FactoryMeshPath);Add(M16DawnVerdict::ResolveBodyMeshPath(Body()));}
++    else if(D==TEXT("ue_a762")){Add(A762WeaponAssets::MeshPath);Add(A762Amethyst::ResolveBodyMeshPath(Body()));}
++    else if(D==TEXT("ue_lmg201"))Add(LMG201WeaponAssets::MeshPath);
++    else if(D==M249WeaponAssets::Definition)
++    {
++        Add(M249WeaponAssets::MeshPath);
++        Add(M249TacticalSeat::RailPath);
++        // Native M249 motion uses the MW19 grip references already gathered
++        // with the draws. Only queue the parts actually fitted to this body.
++        if(Catalog)
++        {
++            const FGunsmithParts Parts=Catalog->Installed(Item);
++            const FString DevicePath=M249TacticalSeat::DevicePath(Parts.FindRef(TEXT("tactical")));
++            if(!DevicePath.IsEmpty())Add(*DevicePath);
++            for(const TCHAR* Slot:{TEXT("underbarrel"),TEXT("stock"),TEXT("reargrip"),TEXT("muzzle")})
++            {
++                const FString Part=Parts.FindRef(Slot);
++                if(!M249Attachments::Supports(Slot,Part))continue;
++                if(Part==TEXT("skeleton"))Add(*SkeletonFamily::Path(D));
++                else if(auto* Standard=RearGripStandardSRGI1::UniversalGripMeshPathForDefinition(D,Part);
++                    M249Attachments::IsRearGrip(Part)&&Standard)Add(Standard);
++                else Add(*M249Attachments::MeshPath(Part));
++            }
++            const FString Mag=Parts.FindRef(TEXT("magazine"));
++            if(M249SideMagazine::Supports(Mag))Add(*M249SideMagazine::MeshPath(Mag));
++            const FString Optic=Parts.FindRef(TEXT("optic"));
++            if(M249OpticAssets::Supports(Optic))
++            {
++                Add(*M249OpticAssets::MeshPath(Optic));
++                const FString Moving=M249OpticAssets::MovingPart(Optic);
++                if(!Moving.IsEmpty())Add(*M249OpticAssets::MeshPath(Moving));
++                if(M249OpticAssets::NeedsRail(Optic))Add(M249OpticAssets::Rail);
++            }
++        }
++    }
++    else if(D==TEXT("ue_pkm_lowpoly"))Add(PKMLowpolyWeaponAssets::MeshPath);
++    else if(D==TEXT("ue_svd"))Add(SVDWeaponAssets::MeshPath);
++    else if(D==TEXT("ue_svch"))Add(SVCHWeaponAssets::MeshPath);
++    else if(D==M24WeaponAssets::Definition)
++    {
++        Add(M24WeaponAssets::MeshPath);
++        const auto Parts=Catalog?Catalog->Installed(Item):M24WeaponAssets::FactoryParts();
++        const FString Sight=M24Attachments::OpticPart(Parts.FindRef(TEXT("optic")));
++        if(M24Attachments::IsOptic(Sight))
++        {
++            Add(*M24Attachments::MeshPath(Sight));
++            const FString Moving=M24Attachments::MovingOpticPart(Sight);
++            if(!Moving.IsEmpty())Add(*M24Attachments::MeshPath(Moving));
++            const bool Advanced=M24Attachments::AdvancedInterfacesUnlocked(Parts);
++            Add(*M24Attachments::MeshPath(Advanced?TEXT("m24_rail_seat_advanced"):TEXT("m24_rail_seat_native")));
++        }
++        for(const TCHAR* Slot:{TEXT("stock"),TEXT("muzzle"),TEXT("magazine"),TEXT("reargrip")})
++        {
++            const FString Part=Parts.FindRef(Slot);
++            if(M24Attachments::IsPart(Part))Add(*M24Attachments::MeshPath(Part));
++        }
++        if(Parts.FindRef(TEXT("bolt"))==M24Attachments::CarbonBolt)Add(M24Attachments::CarbonBoltMaterial);
++    }
++    else if(D==TEXT("ue_m870"))Add(M870MW19Assets::MeshPath);
++    else if(D==OverUnder725::Id)
++    {
++        Add(OverUnder725::MeshPath);
++        if(Catalog)
++        {
++            const FGunsmithParts Parts=Catalog->Installed(Item);
++            const FString Stock725=Parts.FindRef(TEXT("stock"));
++            if(const TCHAR* Rear=OverUnder725::RearPath(Stock725))Add(Rear);
++            Add(OverUnder725::BarrelMesh(Parts.FindRef(OverUnder725::BarrelSlot),Stock725));
++            const auto Fitting=OverUnder725::Optic(Parts.FindRef(TEXT("optic")));
++            if(!Fitting.Body.IsEmpty()){Add(*Fitting.Body);Add(*Fitting.Base);}
++            if(!Fitting.Control.IsEmpty())Add(*Fitting.Control);
++            const FString Device=OverUnder725::DevicePath(Parts.FindRef(TEXT("tactical")));
++            if(!Device.IsEmpty())Add(*Device);
++        }
++    }
++    else if(D==TEXT("ue_super90"))Add(Super90MW22Assets::MeshPath);
++    else if(D==TEXT("ue_saiga12k"))Add(Saiga12KWeaponAssets::MeshPath);
++    else if(D==TEXT("ue_m1911")){Add(NightjarAssets::MeshPath);Add(M1911SplitBolt::ResolveBodyMeshPath(Body()));}
++    else if(D==TEXT("ue_pit_viper2011"))Add(PitViper2011WeaponAssets::MeshPath);
++    else if(D==TEXT("ue_g18"))Add(G18WeaponAssets::MeshPath);
++    else if(D==DesertEagleFerro::Weapon)
++    {
++        const auto Parts=Catalog?Catalog->Installed(Item):FGunsmithParts();
++        const FString Receiver=Parts.FindRef(DesertEagleFerro::Slot);
++        Add(DesertEagleAssets::MeshPath);
++        Add(DesertEagleSovereignPyre::ResolveBodyMeshPath(Receiver));
++        DesertEagleFerro::VisitGripAssets(Receiver,Parts.FindRef(DesertEagleFerro::GripSlot),Add);
++        if(Receiver==DesertEagleFerro::Id)
++        {
++            Add(DesertEagleFerroAudio::Owner);
++            if(Parts.FindRef(TEXT("magazine"))==TEXT("ext_mag"))Add(DesertEagleFerro::ExtendedMag);
++            if(Parts.FindRef(TEXT("reargrip"))==TEXT("pistol_grip_diamond"))Add(DesertEagleFerro::Diamond);
++            if(Parts.FindRef(TEXT("reargrip"))==TEXT("pistol_grip_quickdot"))Add(DesertEagleFerro::QuickDot);
++        }
++        else if(Receiver==DesertEagleSovereignPyre::Id)
++        {
++            Add(DesertEagleSovereignPyre::LaunchSound1PPath);
++            Add(DesertEagleSovereignPyre::EmbedSound1PPath);
++            Add(DesertEagleSovereignPyre::DetonateSound2DPath);
++        }
++    }
++    else if(D==TEXT("ue_dan_wesson715"))Add(DanWesson715WeaponAssets::MeshPath);
++    else if(D==TEXT("ue_rsh12"))Add(RSH12WeaponAssets::MeshPath);
++}
++
++void UWeaponOwnershipPreloadSubsystem::PrimeSlotReceivers(const UColdSteelStatusModel& Model,TArray<FSoftObjectPath> Clips)
++{
++    // The immediate lane is shared with hundreds of optional cues and clips.
++    // Start just the two selectable receivers and their draw sets. Ammo
++    // updates and repeated inventory snapshots do not restart a request.
++    TArray<FSoftObjectPath> Wanted;
++    if(CVarStreamSwitch.GetValueOnGameThread())
++    {
++        for(const int32 Slot:{6,9})
++            if(const auto* Item=Model.Equipped(Slot))
++            {
++                AddReceiverPaths(*Item,Wanted);
++                AddDrawDependencies(*Item,Wanted);
++            }
++        for(auto& Path:Clips)Wanted.AddUnique(MoveTemp(Path));
++    }
++    if(Wanted==SlotPaths)return;
++    for(const auto& Previous:SlotPaths)
++        if(Previous.GetAssetName().StartsWith(TEXT("SK_"))&&!Wanted.Contains(Previous))
++            RetainReadyReceiver(GetGameInstance(),Previous);
++    SlotReceivers.Reset();
++    SlotPaths=MoveTemp(Wanted);
++    if(SlotPaths.IsEmpty())return;
++    SlotReceivers=UAssetManager::GetStreamableManager().RequestAsyncLoad(SlotPaths,FStreamableDelegate(),
++        FStreamableManager::AsyncLoadHighPriority);
++    if(SwitchTrace())UE_LOG(LogTemp,Display,TEXT("SWITCH_PRIME count=%d first=%s last=%s"),
++        SlotPaths.Num(),*SlotPaths[0].ToString(),*SlotPaths.Last().ToString());
++}
++
++void UWeaponOwnershipPreloadSubsystem::PrioritizeLoadout(const FColdSteelItem& Item)
++{
++    if(!CVarStreamSwitch.GetValueOnGameThread()||IsRunningDedicatedServer())return;
++    auto* Loader=GetGameInstance()->GetSubsystem<UProactiveStreamingSubsystem>();
++    if(!Loader)return;
++    TArray<FSoftObjectPath> Paths;
++    AddReceiverPaths(Item,Paths);
++    if(Paths.IsEmpty())return;
++    static const FName Next(TEXT("Weapon:IncomingReceiver"));
++    Loader->SetGroupAssets(Next,EProactiveStreamingLane::Immediate,MoveTemp(Paths),false);
++    Loader->ReleaseGroup(Next,8.f);
++}
++
++bool UWeaponOwnershipPreloadSubsystem::Pending(const UObject* Owner)
++{
++    const auto* Loader=Get(Owner);
++    if(!Loader||Loader->Switches.IsEmpty())return false;
++    const auto* Value=Loader->Switches.Find(TWeakObjectPtr<UObject>(const_cast<UObject*>(Owner)));
++    return Value!=nullptr;
++}
++void UWeaponOwnershipPreloadSubsystem::CancelSwitch(UObject* Owner)
++{
++    if(auto* Loader=Get(Owner))Loader->Switches.Remove(Owner);
++}
++bool UWeaponOwnershipPreloadSubsystem::PrepareView(AFPSGAMECharacter* Pawn,UColdSteelStatusModel* Profile,const FColdSteelItem& Item,bool bNewSelection)
++{
++    auto* Loader=Get(Pawn);
++    if(!Loader)return false;
++    // Re-read the currently owned item when the ticket completes. Never keep
++    // an inventory pointer or replay a stale profile snapshot from the request.
++    const auto* Off=Profile->Equipped(Profile->ProfileView().ActiveWeaponSlot==6?8:11);
++    const bool bPair=Off&&DualAkimboMW19Assets::Supports(*Item.Definition)&&DualAkimboMW19Assets::Supports(*Off->Definition);
++    FString Key=Item.InstanceId+TEXT("|")+Item.Definition+FString::Printf(TEXT("|%08x"),GetTypeHash(Item.Data));
++    if(bPair)Key+=TEXT("|")+Off->InstanceId+TEXT("|")+Off->Definition+FString::Printf(TEXT("|%08x"),GetTypeHash(Off->Data));
++    if(const auto* Old=Loader->Switches.Find(Pawn);Old&&!bNewSelection&&(*Old)->Selection==Key)
++    {
++        if(!(*Old)->bDelivering)return true;
++        Loader->Switches.Remove(Pawn);
++        return false;
++    }
++    TArray<FSoftObjectPath> Paths;
++    Loader->AddReceiverPaths(Item,Paths);
++    if(bPair)
++    {
++        // The two hand components and the replicated equipment description
++        // also need their individual guns. Include only the installed sides.
++        Loader->AddReceiverPaths(*Off,Paths);
++        const auto* Catalog=Loader->GetGameInstance()->GetSubsystem<UGunsmithSystem>();
++        for(int32 Side=0;Side<2;++Side)
++        {
++            const auto& Hand=Side?*Off:Item;
++            FString Mesh=DualAkimboMW19Assets::MeshPath(*Hand.Definition,Side);
++            if(Hand.Definition==DesertEagleSovereignPyre::Weapon&&DesertEagleSovereignPyre::InstalledOnItem(Hand,Catalog))
++                Mesh=DesertEagleSovereignPyre::DualMeshPath(Side);
++            else if(DesertEagleFerro::InstalledOnItem(Hand,Catalog))
++            {
++                // The lone left gun is also the effective primary. Don't queue its unused right rig.
++                if(Side==0 && Item.InstanceId==Off->InstanceId)continue;
++                Mesh=DesertEagleFerro::DualMeshPath(Side);
++            }
++            else if(Hand.Definition==M1911SplitBolt::Weapon&&M1911SplitBolt::InstalledOnItem(Hand,Catalog))
++                Mesh=M1911SplitBolt::DualMW19MeshPath(Side);
++            else if(Hand.Definition==M1911DeadeyeBounty::Weapon&&M1911DeadeyeBounty::InstalledOnItem(Hand,Catalog))
++                Mesh=M1911DeadeyeBounty::DualMW19MeshPath(Side);
++            Paths.AddUnique(FSoftObjectPath(Mesh));
++        }
++    }
++    // The weapon's own recipe is authoritative. Avoid a synchronous animation
++    // flush or a static-mesh build when mounting the newly streamed receiver.
++    // Only take installed geometry and first-person clips from this one family.
++    if(!Paths.IsEmpty())
++    {
++        AddDrawDependencies(Item,Paths);
++        TArray<FSoftObjectPath> Selected;
++        TSet<EFPSBodyClipGroup> Groups;
++        bool Hammer=false,Shield=false;
++        Loader->GatherItemWeaponAssets(Item,Loader->GetGameInstance()->GetSubsystem<UGunsmithSystem>(),Selected,Groups,Hammer,Shield);
++        const bool bPistol=DualAkimboMW19Assets::Supports(*Item.Definition);
++        const FString PairRight=bPair?DualAkimboMW19Assets::SideDir(*Item.Definition,0):FString();
++        const FString PairLeft=bPair?DualAkimboMW19Assets::SideDir(*Off->Definition,1):FString();
++        if(bPair&&Off->Definition!=Item.Definition)
++        {
++            TArray<FSoftObjectPath> Left;
++            Loader->GatherItemWeaponAssets(*Off,Loader->GetGameInstance()->GetSubsystem<UGunsmithSystem>(),Left,Groups,Hammer,Shield);
++            for(const auto& Path:Left)
++                if(Path.GetLongPackageName().StartsWith(PairLeft))Selected.AddUnique(Path);
++        }
++        // A future inspect/melee cue is not a prerequisite for the draw.
++        for(const auto& Path:Selected)
++        {
++            if(Item.Definition==TEXT("ue_rune_sword")||Item.Definition==TEXT("ue_forged_steel_greatsword"))
++            {
++                Paths.AddUnique(Path);
++                continue;
++            }
++            if(!IsDrawAsset(Path,Item.Definition))continue;
++            if(bPistol)
++            {
++                const FString Package=Path.GetLongPackageName();
++                if(Path.GetAssetName().StartsWith(TEXT("A_Dual_"))&&
++                    (!bPair||(!Package.StartsWith(PairRight)&&!Package.StartsWith(PairLeft))))continue;
++                if(!bPair&&(Package.StartsWith(DualAkimboMW19Assets::Root)||Package.StartsWith(DualAkimboMW19Assets::RevolverRoot)))continue;
++            }
++            Paths.AddUnique(Path);
++        }
++    }
++    const TWeakObjectPtr<UColdSteelStatusModel> Model(Profile);
++    if(bNewSelection)Loader->Switches.Remove(Pawn);
++    return Loader->QueueMeshes(Pawn,Key,MoveTemp(Paths),FSimpleDelegate::CreateWeakLambda(Pawn,[Pawn,Model]()
++    {
++        if(Model.IsValid()&&Model->RuntimePawn()==Pawn&&Pawn->HasActorBegunPlay()&&!Pawn->IsActorBeingDestroyed()
++            &&(Pawn->GetNetShadowProfile()==Model.Get()||Pawn->IsLocallyControlled()))
++            Pawn->ApplyColdSteelProfile(Model.Get());
++    }),true);
++}
++bool UWeaponOwnershipPreloadSubsystem::PrepareObserver(UObject* Owner,TArray<FSoftObjectPath> Paths,FSimpleDelegate Rebuild)
++{
++    auto* Loader=Get(Owner);
++    return Loader&&Loader->QueueMeshes(Owner,TEXT("observer"),MoveTemp(Paths),MoveTemp(Rebuild),false);
++}
++
++bool UWeaponOwnershipPreloadSubsystem::QueueMeshes(UObject* Owner,const FString& Selection,TArray<FSoftObjectPath> Paths,FSimpleDelegate Rebuild,bool bView)
++{
++    auto* World=Owner->GetWorld();
++    if(!World||!World->IsGameWorld()||IsRunningCommandlet()||!CVarStreamSwitch.GetValueOnGameThread()||Paths.IsEmpty())
++    {Switches.Remove(Owner);return false;}
++    if(const auto* Old=Switches.Find(Owner))
++    {
++        if((*Old)->Selection==Selection&&(*Old)->Paths==Paths)
++        {
++            if(!(*Old)->bDelivering)return true;
++            Switches.Remove(Owner);
++            return false;
++        }
++        Switches.Remove(Owner);
++    }
++    if(!Paths.ContainsByPredicate([](const FSoftObjectPath& P){return MeshPending(P,false);}))
++    {
++        RetainReadyReceiver(GetGameInstance(),Paths[0]);
++        return false;
++    }
++    auto Ticket=MakeShared<FWeaponMeshRequest>();
++    Ticket->World=World;Ticket->Selection=Selection;Ticket->Paths=MoveTemp(Paths);
++    Ticket->Resume=MoveTemp(Rebuild);Ticket->bView=bView;
++    const auto* Pawn=Cast<AFPSGAMECharacter>(Owner);
++    const bool bLocal=Pawn&&Pawn->IsLocallyControlled();
++    // Do not let the optional inventory pool and speculative spare slot
++    // overtake a selected gun. UE shares the underlying package requests.
++    const int32 Priority=FStreamableManager::AsyncLoadHighPriority+(bLocal?60:bView?40:20);
++    // Start the heavyweight package first so its async skinned asset build
++    // can overlap dependent animations. The main handle still pins the full
++    // recipe, including this same UE package, until the rig has been bound.
++    if(Ticket->Paths.Num()>1&&MeshPending(Ticket->Paths[0],false))
++        Ticket->Receiver=UAssetManager::GetStreamableManager().RequestAsyncLoad(Ticket->Paths[0],FStreamableDelegate(),Priority+64);
++    Ticket->Handle=UAssetManager::GetStreamableManager().RequestAsyncLoad(Ticket->Paths,FStreamableDelegate(),Priority);
++    if(!Ticket->Handle)return false;
++    Switches.Add(Owner,Ticket);
++    AssistColdLoad(Ticket);
++    if(SwitchTrace())UE_LOG(LogTemp,Display,TEXT("SWITCH_REQUEST kind=%s item=%s mesh=%s count=%d"),bView?TEXT("view"):TEXT("world"),*Selection,*Ticket->Paths[0].ToString(),Ticket->Paths.Num());
++    World->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateUObject(this,&UWeaponOwnershipPreloadSubsystem::PollSwitch,
++        TWeakObjectPtr<UObject>(Owner),TWeakPtr<FWeaponMeshRequest>(Ticket)));
++    return true;
++}
++
++void UWeaponOwnershipPreloadSubsystem::PollSwitch(TWeakObjectPtr<UObject> Owner,TWeakPtr<FWeaponMeshRequest> Weak)
++{
++    TSharedPtr<FWeaponMeshRequest> Ticket=Weak.Pin();
++    if(!Ticket||Switches.FindRef(Owner)!=Ticket)return;
++    auto* World=Ticket->World.Get();
++    if(!Owner.IsValid()||!World||Owner->GetWorld()!=World||World->bIsTearingDown)
++    {Switches.Remove(Owner);return;}
++    const bool Complete=Ticket->Handle->HasLoadCompleted()||Ticket->Handle->WasCanceled();
++    if(SwitchTrace())
++    {
++        if(Complete&&Ticket->PackageEnd==0.)Ticket->PackageEnd=FPlatformTime::Seconds();
++        if(Ticket->ReceiverEnd==0.&&!MeshPending(Ticket->Paths[0],Complete))Ticket->ReceiverEnd=FPlatformTime::Seconds();
++    }
++    const auto* Player=Cast<AFPSGAMECharacter>(Owner.Get());
++    if(!Complete||Ticket->Paths.ContainsByPredicate([](const FSoftObjectPath& P){return MeshPending(P,true);})||
++        (Player&&Player->IsResolvingActionInterrupt()))
++    {
++        if(SwitchTrace()&&FPlatformTime::Seconds()>=Ticket->NextSlowReport)
++        {
++            Ticket->NextSlowReport=FPlatformTime::Seconds()+3.;
++            const auto* Path=Ticket->Paths.FindByPredicate([](const FSoftObjectPath& P){return MeshPending(P,false);});
++            UE_LOG(LogTemp,Display,TEXT("SWITCH_WAIT kind=%s item=%s age=%.2f loaded=%d path=%s"),
++                Ticket->bView?TEXT("view"):TEXT("world"),*Ticket->Selection,FPlatformTime::Seconds()-Ticket->Began,Complete,Path?*Path->ToString():TEXT("-"));
++        }
++        World->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateUObject(this,&UWeaponOwnershipPreloadSubsystem::PollSwitch,Owner,Weak));
++        return;
++    }
++    Ticket->bDelivering=true;
++    RetainReadyReceiver(GetGameInstance(),Ticket->Paths[0]);
++    const double At=FPlatformTime::Seconds();
++    Ticket->Resume.ExecuteIfBound();
++    if(SwitchTrace())UE_LOG(LogTemp,Display,TEXT("SWITCH_DETAIL item=%s receiverMs=%.2f packagesMs=%.2f slices=%d workMs=%.2f maxMs=%.2f"),
++        *Ticket->Selection,(Ticket->ReceiverEnd-Ticket->Began)*1000.,(Ticket->PackageEnd-Ticket->Began)*1000.,
++        Ticket->Slices,Ticket->Assisted*1000.,Ticket->MaxSlice*1000.);
++    if(SwitchTrace())UE_LOG(LogTemp,Display,TEXT("SWITCH_READY kind=%s item=%s waitMs=%.2f bindMs=%.2f"),
++        Ticket->bView?TEXT("view"):TEXT("world"),*Ticket->Selection,(At-Ticket->Began)*1000.,(FPlatformTime::Seconds()-At)*1000.);
++    if(Switches.FindRef(Owner)==Ticket)Switches.Remove(Owner);
++}

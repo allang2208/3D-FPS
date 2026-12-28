@@ -1,0 +1,55 @@
+{
+  "plan": "1f474aac39f0cf51c14a5d47566aa759c568a9666cebce613b43251ff4589879",
+  "supplement": "4c7f9e5b746e1f79b47cfefcef905a311ff1f0699ee358741571055759c8d359",
+  "packedBytes": 44549322771,
+  "removed": 96757,
+  "left": 0,
+  "drives": {
+    "D:": 31069834303,
+    "F:": 128536836456
+  },
+  "classes": {
+    "diagnostic": [
+      5000,
+      1174652613
+    ],
+    "debug": [
+      113,
+      7879794
+    ],
+    "runtime": [
+      80037,
+      125807410637
+    ],
+    "retired": [
+      49,
+      5514325898
+    ],
+    "host": [
+      2975,
+      1180606888
+    ],
+    "topology": [
+      196,
+      1006920324
+    ],
+    "identical": [
+      8009,
+      13796227130
+    ],
+    "baseline": [
+      349,
+      5742781703
+    ],
+    "superseded": [
+      29,
+      5375865772
+    ]
+  },
+  "protected": 71,
+  "junctions": 18646,
+  "empty": 19410,
+  "nasBatch": "FPSGAME_ArmsV10_T11_R12_20261228_01a2afc8",
+  "logicalRemovedBytes": 159606670759,
+  "notes": "Original file lengths, counted once per retired single-link file. Recovery/ contains historical host variants. trash/ contains superseded outputs. No production Content or shared cache was removed."
+}

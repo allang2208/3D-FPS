@@ -1,0 +1,39 @@
+--- a/Source/FPSGAME/FPSGAMECharacterProfile.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterProfile.cpp
+@@ -478,6 +478,7 @@
+     // Commit the new instance and all gameplay stats immediately. Never wait
+     // on an editor skinned-mesh build from the game thread or from an RPC.
+     bool bWaitingForMesh=false;
++    bool bWaitingForSword=false;
+     if(ChangedWeapon||bHadMeshRequest)
+     {
+         const auto* Off=Profile->Equipped(P.ActiveWeaponSlot==6?8:11);
+@@ -493,6 +494,19 @@
+             &&!bLoneOffhandPistol&&(!Off||!ColdSteelInventory::IsDualPistol(*Off)||ColdSteelInventory::IsDualPistol(*I))
+             &&Profile->RuntimePawn()==this)
+             bWaitingForMesh=UWeaponOwnershipPreloadSubsystem::PrepareView(this,Profile,*I,ChangedWeapon);
++        else if(!bInventoryWeaponReady&&!WasDual&&!Off&&!Profile->ActiveProductionTool()&&
++            (bVisibleGun||bHadMeshRequest)&&RuneSword&&!RuneSword->IsEquipped()&&
++            Profile->RuntimePawn()==this&&IsLocallyControlled()&&GetNetMode()!=NM_DedicatedServer)
++        {
++            // Keep the existing visible rig through a first cold rifle-to-sword
++            // transition. Re-publications reuse the ticket until the new rig is
++            // ready. The delivery callback always re-reads the current profile.
++            const FColdSteelItem* Main=Profile->Equipped();
++            if(Main&&(Main->Definition==TEXT("ue_forged_steel_greatsword")||Main->Definition==TEXT("ue_rune_sword")))
++                bWaitingForSword=UWeaponOwnershipPreloadSubsystem::PrepareView(this,Profile,*Main,false);
++            else UWeaponOwnershipPreloadSubsystem::CancelSwitch(this);
++            bWaitingForMesh=bWaitingForSword;
++        }
+         else UWeaponOwnershipPreloadSubsystem::CancelSwitch(this);
+     }
+     const bool bBindNow=(ChangedWeapon||bHadMeshRequest)&&!bWaitingForMesh;
+@@ -517,7 +531,7 @@
+     SetViewmodelMirrored(false);
+     if(auto* Tools=FindComponentByClass<UProductionToolComponent>())Tools->RefreshHeldTool();
+     if(auto* Fish=FindComponentByClass<UFishingComponent>())Fish->RefreshEquipmentState();
+-    if(RuneSword)RuneSword->RefreshEquipment(Profile);
++    if(RuneSword&&!bWaitingForSword)RuneSword->RefreshEquipment(Profile);
+     // 弓走自己的视模：主手槽不是弓就收起，避免换枪后弓还挂在相机上。
+     if(Bow)Bow->RefreshEquipment(Profile);
+     if(Staff)Staff->RefreshEquipment(Profile);

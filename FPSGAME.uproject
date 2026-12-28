@@ -5,6 +5,13 @@
 	"Description": "",
 	"Modules": [
 		{
+			"Name": "FPSGameStreaming",
+			"Type": "RuntimeNoCommandlet",
+			"TargetAllowList": [ "Editor" ],
+			"PlatformAllowList": [ "Win64" ],
+			"LoadingPhase": "PostConfigInit"
+		},
+		{
 			"Name": "FPSGAME",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"

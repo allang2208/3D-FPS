@@ -1,0 +1,55 @@
+--- a/Source/FPSGAME/Weapons/WeaponEquipWireAudit.cpp
++++ b/Source/FPSGAME/Weapons/WeaponEquipWireAudit.cpp
+@@ -32,14 +32,31 @@
+ {
+ #if DO_ENABLE_NET_TEST
+     if(auto* Driver=World->GetNetDriver())
+-    {FPacketSimulationSettings S;S.PktLag=80;S.PktLoss=2;Driver->SetPacketSimulationSettings(S);}
++    {
++        FPacketSimulationSettings S;S.PktLag=80;S.PktLoss=2;
++#if WITH_EDITOR
++        if(FParse::Param(FCommandLine::Get(),TEXT("ArmOfficialAudit")))
++        {
++            if(!FParse::Param(FCommandLine::Get(),TEXT("LagTest"))){S.PktLag=0;S.PktLoss=0;}
++            UE_LOG(LogTemp,Display,TEXT("ARM_LIVE_NET lag=%d loss=%d"),S.PktLag,S.PktLoss);
++        }
++#endif
++        Driver->SetPacketSimulationSettings(S);
++    }
+ #endif
+ }
+ }
+
++#if WITH_EDITOR
++#include "ArmLiveWireAudit.inl"
++#endif
++
+ void AWeaponEquipWireController::Tick(float Dt)
+ {
+     Super::Tick(Dt);
++#if WITH_EDITOR
++    if(ArmLive::Enabled()){TickArmLive();return;}
++#endif
+     if(FParse::Param(FCommandLine::Get(),TEXT("M249PartsWire"))){TickM249Parts();return;}
+     if(FParse::Param(FCommandLine::Get(),TEXT("M249WristWire"))){TickM249WristVisual();TickM249Wrist(Dt);return;}
+     const double Now=GetWorld()->GetRealTimeSeconds();
+@@ -133,6 +150,9 @@
+     bReplicates=true;bAlwaysRelevant=true;
+     auto* Box=CreateDefaultSubobject<UBoxComponent>(TEXT("FloorCollision"));
+     SetRootComponent(Box);Box->SetBoxExtent(FVector(50000,50000,20));Box->SetCollisionProfileName(TEXT("BlockAll"));
++#if WITH_EDITOR
++    if(ArmLive::Enabled()){SetReplicateMovement(true);Box->SetMobility(EComponentMobility::Static);}
++#endif
+ }
+
+ AWeaponEquipWireGameMode::AWeaponEquipWireGameMode()
+@@ -156,6 +176,9 @@
+ void AWeaponEquipWireGameMode::Tick(float Dt)
+ {
+     Super::Tick(Dt);const double Now=GetWorld()->GetRealTimeSeconds();
++#if WITH_EDITOR
++    if(ArmLive::Enabled()){ArmLive::SampleDedicated(GetWorld());return;}
++#endif
+     if(ExitAt>=0){if(Now>=ExitAt)FPlatformMisc::RequestExit(false);return;}
+     TArray<TSharedPtr<FJsonValue>> Rows;bool Passed=true;int32 Completed=0;
+     for(FConstPlayerControllerIterator It=GetWorld()->GetPlayerControllerIterator();It;++It)

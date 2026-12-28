@@ -1,0 +1,18 @@
+--- a/Source/FPSGAME/FPSGAMECharacterProfile.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterProfile.cpp
+@@ -528,9 +528,12 @@
+         bHK416SilentHunterInstalled = I && IsHK416Weapon() && bInventoryWeaponReady
+             && HK416SilentHunter::InstalledOnItem(*I,GetGameInstance()->GetSubsystem<UGunsmithSystem>());
+         bWeaponVisualPartsApplied=false;
+-        if (bInventoryWeaponReady && I && I->Definition==M16DawnVerdict::Weapon)
+-            if (const auto* M16Catalog=GetGameInstance()->GetSubsystem<UGunsmithSystem>())
+-                AppliedWeaponVisualParts=M16Catalog->Installed(*I);
++        if (bInventoryWeaponReady && I && (I->Definition==M16DawnVerdict::Weapon || I->Definition==ASH12Eclipse::Weapon))
++        {
++            AppliedWeaponVisualParts.Reset();
++            if (const auto* Catalog=GetGameInstance()->GetSubsystem<UGunsmithSystem>())
++                AppliedWeaponVisualParts=Catalog->Installed(*I);
++        }
+         if(bInventoryWeaponReady){bUseM4Infima=(I->Definition==TEXT("ue_m4a1")||I->Definition==TEXT("ue_hk416"));bUseQBZ191=I->Definition==TEXT("ue_qbz191");bUseASH12=I->Definition==TEXT("ue_ash12");bUseM16=I->Definition==TEXT("ue_m16a2");bUseM1911=(I->Definition==TEXT("ue_m1911")||I->Definition==TEXT("ue_g18")||I->Definition==TEXT("ue_pit_viper2011")||I->Definition==TEXT("ue_desert_eagle"));bUseDanWesson715=(I->Definition==TEXT("ue_dan_wesson715")||I->Definition==TEXT("ue_rsh12"));InitializeWeaponVisuals();}
+         else {WeaponState=EAKMWeaponState::Idle;WeaponStateElapsed=WeaponStateDuration=0;}
+     }

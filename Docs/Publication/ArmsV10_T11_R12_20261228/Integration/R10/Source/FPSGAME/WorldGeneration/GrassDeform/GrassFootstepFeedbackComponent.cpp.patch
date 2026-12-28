@@ -1,0 +1,33 @@
+--- a/Source/FPSGAME/WorldGeneration/GrassDeform/GrassFootstepFeedbackComponent.cpp
++++ b/Source/FPSGAME/WorldGeneration/GrassDeform/GrassFootstepFeedbackComponent.cpp
+@@ -77,7 +77,11 @@
+     TArray<FSoftObjectPath> Paths={FSoftObjectPath(GrassFootstepAssets::DefaultConfigPath),
+         FSoftObjectPath(GrassFootstepAssets::DefaultPuffPath),FSoftObjectPath(GrassFootstepAssets::DefaultDecalPath)};
+     if(!Config.IsNull())Paths.AddUnique(Config.ToSoftObjectPath());
+-    bAsyncFootstepAssets=ATemperateHillsWorld::UsesForestEntryPacing(World);
++    // A newly joined pawn can land while both peers' equipment is streaming.
++    // Reuse the paced path so first contact cannot force a synchronous flush.
++    bFootstepLoadFinished=false;
++    bAsyncFootstepAssets=World->GetNetMode()==NM_Client || World->GetNetMode()==NM_ListenServer ||
++        ATemperateHillsWorld::UsesForestEntryPacing(World);
+     FStreamableDelegate Ready;
+     if(bAsyncFootstepAssets) Ready=FStreamableDelegate::CreateUObject(this,&UGrassFootstepFeedbackComponent::FinishFootstepConfig);
+     FootstepPreload=UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths,MoveTemp(Ready));
+@@ -135,7 +139,7 @@
+     FootstepPreload.Reset();
+     FootstepOverrides.Reset();
+     if(!bReady)
+-        UE_LOG(LogGrassFootstep,Warning,TEXT("Grass feedback config unavailable or empty on hills entry: %s"),*GetNameSafe(ResolvedConfig.Get()));
++        UE_LOG(LogGrassFootstep,Warning,TEXT("Grass feedback config unavailable or empty on entry: %s"),*GetNameSafe(ResolvedConfig.Get()));
+     // Keep one recent physical contact while the optional assets arrive. Older
+     // contacts have passed and are not replayed as a burst of stale prints/puffs.
+     const UObject* Source=PendingContactSource.Get();
+@@ -389,7 +393,7 @@
+     const int32 PoolSize = ResolvedConfig ? FMath::Clamp(ResolvedConfig->DecalPoolSize, 0, 64) : FallbackDecalPoolSize;
+     if (DecalSlots.Num()>=PoolSize) return;
+
+-    // Grow by at most one slot per overlapping footprint during quick hills entry.
++    // Grow by at most one slot per overlapping footprint during paced entry.
+     // A free slot is always reused; at the authored cap PlaceDecal recycles the oldest.
+     DecalSlots.Reserve(PoolSize);
+     const int32 Target=bAsyncFootstepAssets?DecalSlots.Num()+1:PoolSize;

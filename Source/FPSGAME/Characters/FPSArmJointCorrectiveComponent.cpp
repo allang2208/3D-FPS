@@ -1,5 +1,12 @@
 #include "FPSArmJointCorrectiveComponent.h"
+#include "FPSBodyWeaponMeshComponent.h"
+#include "FPSModularOutfitComponent.h"
+#include "FPSPlayerBodyComponent.h"
+#include "../Weapons/Throwables/FPSThrowableComponent.h"
 #include "Animation/MorphTarget.h"
+#include "FPSHandFoldCorrection.h"
+#include "../Skills/FPSFireballComponent.h"
+#include "Materials/MaterialInterface.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "GameFramework/Actor.h"
@@ -23,6 +30,8 @@ constexpr float GripSigma=12.f;
 constexpr float PoseSigma[8]={12.f,12.f,10.f,20.f,15.f,15.f,15.f,15.f};
 // Radial-basis weights below this are dropped (removed from the active morphs; < 0.03 mm at the 2.5 cm reach).
 constexpr float MinExampleWeight=1e-3f;
+// exp(-14/2) is already below MinExampleWeight. Every remaining term is nonnegative.
+constexpr float InactiveDistanceSquared=14.f;
 const TCHAR* Fingers[4]={TEXT("index"),TEXT("middle"),TEXT("ring"),TEXT("pinky")};
 
 float ParseSigned(const FString& S)
@@ -40,11 +49,13 @@ float Tent(float X,float A,float B,float C)
     return X<=B?FMath::Clamp((X-A)/(B-A),0.f,1.f):FMath::Clamp((C-X)/(C-B),0.f,1.f);
 }
 
-void SetMorphCached(USkeletalMeshComponent* Mesh,FName Name,float& Cached,float Value)
+void SetMorphCached(USkeletalMeshComponent* Mesh,TMap<FName,float>& Curves,FName Name,float& Cached,float Value)
 {
     if(!FMath::IsNearlyEqual(Cached,Value,1e-4f))
     {
         Cached=Value;
+        if(Value>0.f)Curves.Add(Name,Value);
+        else Curves.Remove(Name);
         Mesh->SetMorphTarget(Name,Value,true);
     }
 }
@@ -53,7 +64,7 @@ void SetMorphCached(USkeletalMeshComponent* Mesh,FName Name,float& Cached,float 
 UFPSArmJointCorrectiveComponent::UFPSArmJointCorrectiveComponent()
 {
     PrimaryComponentTick.bCanEverTick=true;
-    // After the weapon pose has been sampled for this frame; the next evaluation applies the weights.
+    // Consume the final blended pose, including manual, IK, off-hand and ability overlays.
     PrimaryComponentTick.TickGroup=TG_PostUpdateWork;
 }
 
@@ -122,56 +133,80 @@ bool UFPSArmJointCorrectiveComponent::Build(USkeletalMeshComponent* Mesh,const T
 
 void UFPSArmJointCorrectiveComponent::Rescan()
 {
-    // Group every mesh that carries correctives under the component whose pose it shows.
     TMap<USkeletalMeshComponent*,TArray<const USkeletalMesh*>> Sources;
-    TArray<USkeletalMeshComponent*> Meshes;GetOwner()->GetComponents(Meshes);
+    TMap<USkeletalMeshComponent*,TArray<USkeletalMeshComponent*>> Holders;
+    Observed.Reset();ObservedCount=GetOwner()->GetComponents().Num();
+    TInlineComponentArray<USkeletalMeshComponent*> Meshes(GetOwner());
     for(USkeletalMeshComponent* Mesh:Meshes)
     {
-        const USkeletalMesh* Asset=Mesh?Mesh->GetSkeletalMeshAsset():nullptr;
-        if(!Asset||(!Asset->FindMorphTarget(TEXT("JC_ElbowFlex75_L"))&&!Asset->FindMorphTarget(TEXT("JC_ElbowFlex75_R"))))continue;
-        USkeletalMeshComponent* Source=Cast<USkeletalMeshComponent>(Mesh->LeaderPoseComponent.Get());
-        Sources.FindOrAdd(Source?Source:Mesh).AddUnique(Asset);
+        if(!IsValid(Mesh))continue;
+        const auto* Asset=Mesh->GetSkeletalMeshAsset();
+        Observed.Add({Mesh,Asset,Mesh->LeaderPoseComponent.Get()});
+        // Glove-only followers can have wrist and pose curves without elbow geometry.
+        if(!Asset||Asset->GetMorphTargets().IsEmpty())continue;
+        if(!Asset->FindMorphTarget(TEXT("JC_ElbowFlex75_L"))&&!Asset->FindMorphTarget(TEXT("JC_ElbowFlex75_R"))&&
+           !Asset->FindMorphTarget(TEXT("JC_WristFlexA_L"))&&!Asset->FindMorphTarget(TEXT("JC_WristFlexA_R")))continue;
+        auto* Source=Cast<USkeletalMeshComponent>(Mesh->LeaderPoseComponent.Get());
+        if(!Source)Source=Mesh;
+        // World weapons can reuse a viewmodel with its arm sections suppressed.
+        // Their own mechanical pose and finger transfer belong to the body rig.
+        if(Mesh->IsA<UFPSBodyWeaponMeshComponent>()||Source->IsA<UFPSBodyWeaponMeshComponent>())continue;
+        Sources.FindOrAdd(Source).AddUnique(Asset);
+        Holders.FindOrAdd(Source).Add(Mesh);
     }
-    bool bSame=Rigs.Num()==Sources.Num();
-    if(bSame)
+    TArray<FRig> Next;Next.Reserve(Sources.Num());
+    for(const auto& Pair:Sources)
     {
-        for(const auto& Pair:Sources)
+        const auto& Parts=Holders.FindChecked(Pair.Key);
+        FRig* Existing=Rigs.FindByPredicate([&](const FRig& Rig){return Rig.Mesh.Get()==Pair.Key&&Rig.Asset.Get()==Pair.Key->GetSkeletalMeshAsset();});
+        bool Same=Existing&&Existing->Carriers.Num()==Pair.Value.Num()&&Existing->VisibleSurfaces.Num()==Parts.Num();
+        if(Same)for(int32 I=0;I<Pair.Value.Num();++I)Same&=Existing->Carriers[I].Get()==Pair.Value[I];
+        if(Same)for(int32 I=0;I<Parts.Num();++I)
+            Same&=Existing->VisibleSurfaces[I].Component.Get()==Parts[I]&&Existing->VisibleSurfaces[I].Asset.Get()==Parts[I]->GetSkeletalMeshAsset();
+        if(Same){Next.Add(MoveTemp(*Existing));Existing->Mesh.Reset();continue;}
+        FRig New;
+        if(!Build(Pair.Key,Pair.Value,New))continue;
+        for(auto* Part:Parts)
         {
-            const USkeletalMesh* SourceAsset=Pair.Key?Pair.Key->GetSkeletalMeshAsset():nullptr;
-            const FRig* Existing=Rigs.FindByPredicate([&](const FRig& Rig){return Rig.Mesh.Get()==Pair.Key&&Rig.Asset.Get()==SourceAsset;});
-            if(!Existing||Existing->Carriers.Num()!=Pair.Value.Num()){bSame=false;break;}
-            for(int32 I=0;I<Pair.Value.Num();++I)
-                if(Existing->Carriers[I].Get()!=Pair.Value[I]){bSame=false;break;}
-            if(!bSame)break;
+            FSurface& Surface=New.VisibleSurfaces.AddDefaulted_GetRef();
+            Surface.Component=Part;Surface.Asset=Part->GetSkeletalMeshAsset();
+            Surface.bUsesArmBank=Surface.Asset->FindMorphTarget(TEXT("JC_ElbowFlex75_L"))||
+                                 Surface.Asset->FindMorphTarget(TEXT("JC_ElbowFlex75_R"));
+            const auto& Shapes=Part->GetSkeletalMeshAsset()->GetMorphTargets();
+            for(int32 I=0;I<Shapes.Num();++I)
+                if(Shapes[I]&&Shapes[I]->GetName().StartsWith(TEXT("JC_")))Surface.JointMorphs.Add(I);
+            if(Existing)for(auto& Previous:Existing->VisibleSurfaces)
+                if(Previous.Correction&&Previous.Correction->IsFor(Part))Surface.Correction=MoveTemp(Previous.Correction);
         }
+        Next.Add(MoveTemp(New));
     }
-    if(bSame)return;
-    Rigs.Reset();
-    for(const auto& Pair:Sources){FRig Rig;if(Build(Pair.Key,Pair.Value,Rig))Rigs.Add(MoveTemp(Rig));}
+    for(auto& Old:Rigs)if(Old.Mesh.IsValid())Reset(Old);
+    Rigs=MoveTemp(Next);
 }
 
-void UFPSArmJointCorrectiveComponent::Drive(USkeletalMeshComponent* Mesh,FSide& D)
+void UFPSArmJointCorrectiveComponent::Drive(USkeletalMeshComponent* Mesh,FSide& D,TMap<FName,float>& Curves)
 {
     const TArray<FTransform>& Pose=Mesh->GetComponentSpaceTransforms();
-    if(!D.bValid||!Pose.IsValidIndex(D.Middle)||!Pose.IsValidIndex(D.Twist))return;
+    if(!D.bValid||!Pose.IsValidIndex(D.Middle)||!Pose.IsValidIndex(D.Twist)||
+       !Pose.IsValidIndex(D.Hand)||!Pose.IsValidIndex(D.Lower)||!Pose.IsValidIndex(D.Upper))return;
     const FVector U=(Pose[D.Lower].GetLocation()-Pose[D.Upper].GetLocation()).GetSafeNormal();
     const FVector F=(Pose[D.Hand].GetLocation()-Pose[D.Lower].GetLocation()).GetSafeNormal();
     const float Elbow=FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(U|F,-1.f,1.f)));
-    SetMorphCached(Mesh,D.Elbow[0],D.LastElbow[0],Tent(Elbow,D.RestElbow,ElbowKeys[0],ElbowKeys[1]));
-    SetMorphCached(Mesh,D.Elbow[1],D.LastElbow[1],Tent(Elbow,ElbowKeys[0],ElbowKeys[1],ElbowKeys[2]));
-    SetMorphCached(Mesh,D.Elbow[2],D.LastElbow[2],FMath::Clamp((Elbow-ElbowKeys[1])/(ElbowKeys[2]-ElbowKeys[1]),0.f,1.f));
+    SetMorphCached(Mesh,Curves,D.Elbow[0],D.LastElbow[0],Tent(Elbow,D.RestElbow,ElbowKeys[0],ElbowKeys[1]));
+    SetMorphCached(Mesh,Curves,D.Elbow[1],D.LastElbow[1],Tent(Elbow,ElbowKeys[0],ElbowKeys[1],ElbowKeys[2]));
+    SetMorphCached(Mesh,Curves,D.Elbow[2],D.LastElbow[2],FMath::Clamp((Elbow-ElbowKeys[1])/(ElbowKeys[2]-ElbowKeys[1]),0.f,1.f));
     if(D.RestElbow>ElbowExtensionKey+1.f)
-        SetMorphCached(Mesh,D.ElbowExtension,D.LastElbowExtension,FMath::Clamp((D.RestElbow-Elbow)/(D.RestElbow-ElbowExtensionKey),0.f,1.f));
+        SetMorphCached(Mesh,Curves,D.ElbowExtension,D.LastElbowExtension,FMath::Clamp((D.RestElbow-Elbow)/(D.RestElbow-ElbowExtensionKey),0.f,1.f));
     const FVector H=Pose[D.Twist].GetRotation().UnrotateVector(Pose[D.Middle].GetLocation()-Pose[D.Hand].GetLocation()).GetSafeNormal();
     const float Along=H|D.F0;
     const float Flex=FMath::RadiansToDegrees(FMath::Atan2(-(H|D.Z0),Along));
     const float Dev=FMath::RadiansToDegrees(FMath::Atan2(H|D.R0,Along));
     // Unphysical swings (some sprint poses) fade the wrist keys out rather than apply a mismatched correction.
     const float Sane=1.f-FMath::SmoothStep(95.f,135.f,FMath::Max(FMath::Abs(Flex),FMath::Abs(Dev)));
-    SetMorphCached(Mesh,D.Wrist[0],D.LastWrist[0],FMath::Clamp(Flex/FlexKey,0.f,1.f)*Sane);
-    SetMorphCached(Mesh,D.Wrist[1],D.LastWrist[1],FMath::Clamp(-Flex/FlexKey,0.f,1.f)*Sane);
-    SetMorphCached(Mesh,D.Wrist[2],D.LastWrist[2],FMath::Clamp(Dev/RadialKey,0.f,1.f)*Sane);
-    SetMorphCached(Mesh,D.Wrist[3],D.LastWrist[3],FMath::Clamp(-Dev/UlnarKey,0.f,1.f)*Sane);
+    SetMorphCached(Mesh,Curves,D.Wrist[0],D.LastWrist[0],FMath::Clamp(Flex/FlexKey,0.f,1.f)*Sane);
+    SetMorphCached(Mesh,Curves,D.Wrist[1],D.LastWrist[1],FMath::Clamp(-Flex/FlexKey,0.f,1.f)*Sane);
+    SetMorphCached(Mesh,Curves,D.Wrist[2],D.LastWrist[2],FMath::Clamp(Dev/RadialKey,0.f,1.f)*Sane);
+    SetMorphCached(Mesh,Curves,D.Wrist[3],D.LastWrist[3],FMath::Clamp(-Dev/UlnarKey,0.f,1.f)*Sane);
     if(D.Grips.IsEmpty()&&D.Poses.IsEmpty())return;
     float Extra[4];
     for(int32 K=0;K<4;++K)
@@ -199,8 +234,8 @@ void UFPSArmJointCorrectiveComponent::Drive(USkeletalMeshComponent* Mesh,FSide& 
     {
         float Distance=0.f;
         for(int32 K=0;K<4;++K)Distance+=FMath::Square((Extra[K]-Grip.Extra[K])/GripSigma);
-        const float Weight=FMath::Exp(-.5f*Distance);
-        SetMorphCached(Mesh,Grip.Name,Grip.LastWeight,Weight<MinExampleWeight?0.f:Weight);
+        const float Weight=Distance>=InactiveDistanceSquared?0.f:FMath::Exp(-.5f*Distance);
+        SetMorphCached(Mesh,Curves,Grip.Name,Grip.LastWeight,Weight<MinExampleWeight?0.f:Weight);
     }
     if(D.Poses.IsEmpty())return;
     for(FSide::FPoseEx& Ex:D.Poses)
@@ -211,16 +246,26 @@ void UFPSArmJointCorrectiveComponent::Drive(USkeletalMeshComponent* Mesh,FSide& 
             float Delta=Sig[K]-Ex.Sig[K];
             if(K==3)Delta=FMath::UnwindDegrees(Delta);
             Distance+=FMath::Square(Delta/PoseSigma[K]);
+            if(Distance>=InactiveDistanceSquared)break;
         }
-        const float Weight=FMath::Exp(-.5f*Distance);
-        SetMorphCached(Mesh,Ex.Name,Ex.LastWeight,Weight<MinExampleWeight?0.f:Weight);
+        const float Weight=Distance>=InactiveDistanceSquared?0.f:FMath::Exp(-.5f*Distance);
+        SetMorphCached(Mesh,Curves,Ex.Name,Ex.LastWeight,Weight<MinExampleWeight?0.f:Weight);
     }
 }
 
 void UFPSArmJointCorrectiveComponent::BeginPlay()
 {
     Super::BeginPlay();
-    if(GetNetMode()==NM_DedicatedServer)SetComponentTickEnabled(false);
+    if(GetNetMode()==NM_DedicatedServer){SetComponentTickEnabled(false);return;}
+    AActor* Owner=GetOwner();
+    if(!Owner)return;
+    // Body consumes the bow, fishing, consumable, dual-pistol and melee
+    // poses. Outfit may then replace a follower or change its visibility.
+    // All three ticks share PostUpdateWork. Creation order is insufficient.
+    AddTickPrerequisiteActor(Owner);
+    if(auto* Body=Owner->FindComponentByClass<UFPSPlayerBodyComponent>())AddTickPrerequisiteComponent(Body);
+    if(auto* Outfit=Owner->FindComponentByClass<UFPSModularOutfitComponent>())AddTickPrerequisiteComponent(Outfit);
+    if(auto* Throwable=Owner->FindComponentByClass<UFPSThrowableComponent>())AddTickPrerequisiteComponent(Throwable);
 }
 
 bool UFPSArmJointCorrectiveComponent::IsShownLocally() const
@@ -233,39 +278,127 @@ bool UFPSArmJointCorrectiveComponent::IsShownLocally() const
     return false;
 }
 
-void UFPSArmJointCorrectiveComponent::TickComponent(float DeltaTime,ELevelTick TickType,FActorComponentTickFunction* ThisTickFunction)
+void UFPSArmJointCorrectiveComponent::Publish(FRig& Rig,USkeletalMeshComponent& Source,bool bEnabled)
 {
-    Super::TickComponent(DeltaTime,TickType,ThisTickFunction);
-    if(!IsShownLocally())
+    // SetMorphTarget alone updates the override map for the next evaluation.
+    // Manual samplers can stop on the very last pose. Commit just JC channels now;
+    // keep independent firearm contacts, receiver morphs and other curves intact.
+    for(auto& Surface:Rig.VisibleSurfaces)
     {
-        // Remote players' first-person arms are never seen here; rebuild at once when this pawn is viewed.
-        Rigs.Reset();RescanTimer=0.f;return;
-    }
-    if((RescanTimer-=DeltaTime)<=0.f){RescanTimer=.25f;Rescan();}
-    const bool bEnabled=CVarArmCorrectives.GetValueOnGameThread()!=0;
-    for(FRig& Rig:Rigs)
-    {
-        USkeletalMeshComponent* Mesh=Rig.Mesh.Get();
-        if(!Mesh||!Mesh->IsRegistered()||Mesh->GetSkeletalMeshAsset()!=Rig.Asset.Get())continue;
+        auto* C=Surface.Component.Get();
+        if(!C||!C->IsRegistered()||!C->GetSkeletalMeshAsset()||C->GetSkeletalMeshAsset()!=Surface.Asset.Get())continue;
+        const auto& Shapes=C->GetSkeletalMeshAsset()->GetMorphTargets();
+        bool bDirty=false;
+        if(C->MorphTargetWeights.Num()<Shapes.Num())C->MorphTargetWeights.SetNumZeroed(Shapes.Num());
+        for(int32 I:Surface.JointMorphs)
+        {
+            if(!Shapes.IsValidIndex(I)||!Shapes[I])continue;
+            const auto* Target=Shapes[I].Get();
+            const float Value=bEnabled?Rig.Curves.FindRef(Target->GetFName()):0.f;
+            float& Old=C->MorphTargetWeights[I];
+            if(Value>0.f)
+            {
+                if(!FMath::IsNearlyEqual(Old,Value,1.e-5f)||!C->ActiveMorphTargets.Contains(Target))
+                {C->ActiveMorphTargets.Add(Target,I);Old=Value;bDirty=true;}
+            }
+            else if(Old!=0.f||C->ActiveMorphTargets.Contains(Target))
+            {C->ActiveMorphTargets.Remove(Target);Old=0.f;bDirty=true;}
+        }
+        if(bDirty)C->MarkRenderDynamicDataDirty();
         if(!bEnabled)
         {
-            if(bWasEnabled)
-            {
-                for(FSide& D:Rig.Sides)
-                {
-                    for(int32 K=0;K<3;++K){D.LastElbow[K]=-1.f;Mesh->SetMorphTarget(D.Elbow[K],0.f,true);}
-                    D.LastElbowExtension=-1.f;
-                    Mesh->SetMorphTarget(D.ElbowExtension,0.f,true);
-                    for(int32 K=0;K<4;++K){D.LastWrist[K]=-1.f;Mesh->SetMorphTarget(D.Wrist[K],0.f,true);}
-                    for(FSide::FGrip& Grip:D.Grips){Grip.LastWeight=-1.f;Mesh->SetMorphTarget(Grip.Name,0.f,true);}
-                    for(FSide::FPoseEx& Ex:D.Poses){Ex.LastWeight=-1.f;Mesh->SetMorphTarget(Ex.Name,0.f,true);}
-                    D.bHasLastSig=false;
-                }
-            }
+            if(Surface.Correction)Surface.Correction->Clear();
             continue;
         }
-        // No visibility test: a leader whose own skin sections are hidden still poses visible followers.
-        for(FSide& D:Rig.Sides)Drive(Mesh,D);
+        if(!Surface.bUsesArmBank)continue;
+        if(!Surface.Correction&&C->IsVisible()&&!C->bHiddenInGame&&C->GetPredictedLODLevel()==0)
+            Surface.Correction=FFPSHandFoldCorrection::Request(C);
+        if(Surface.Correction)Surface.Correction->Apply(&Source,Rig.Curves);
     }
-    bWasEnabled=bEnabled;
 }
+
+void UFPSArmJointCorrectiveComponent::Reset(FRig& Rig)
+{
+    auto* Source=Rig.Mesh.Get();
+    if(!Source)return;
+    for(const auto& It:Rig.Curves)Source->SetMorphTarget(It.Key,0.f,true);
+    Rig.Curves.Reset();
+    if(Source->GetSkeletalMeshAsset()==Rig.Asset.Get())Publish(Rig,*Source,false);
+}
+
+void UFPSArmJointCorrectiveComponent::UpdateCurrent(float Delta)
+{
+    if(!GetOwner()||GetNetMode()==NM_DedicatedServer)return;
+    const bool bEnabled=CVarArmCorrectives.GetValueOnGameThread()!=0;
+    if(!bEnabled)
+    {
+        if(bWasEnabled){for(auto& R:Rigs)Reset(R);Rigs.Reset();Observed.Reset();ObservedCount=-1;}
+        bWasEnabled=false;return;
+    }
+    bWasEnabled=true;
+    bool bDirty=ObservedCount!=GetOwner()->GetComponents().Num();
+    if(!bDirty)for(const auto& O:Observed)
+    {
+        const auto* C=O.Component.Get();
+        if(!C||O.Asset.IsStale()||O.Leader.IsStale()||C->GetSkeletalMeshAsset()!=O.Asset.Get()||C->LeaderPoseComponent.Get()!=O.Leader.Get()){bDirty=true;break;}
+    }
+    if(bDirty||(RescanTimer-=Delta)<=0.f){RescanTimer=.25f;Rescan();}
+    for(auto& Rig:Rigs)
+    {
+        auto* Mesh=Rig.Mesh.Get();
+        if(!Mesh||!Mesh->IsRegistered()||Mesh->GetSkeletalMeshAsset()!=Rig.Asset.Get())continue;
+        bool bVisible=false;
+        for(const auto& Surface:Rig.VisibleSurfaces)
+        {
+            const auto* C=Surface.Component.Get();
+            if(C&&C->IsVisible()&&!C->bHiddenInGame){bVisible=true;break;}
+        }
+        if(!bVisible)
+        {
+            // A weapon can stay registered through the entire next action.
+            // Drop its offsets immediately even when no surface will Publish.
+            for(auto& Surface:Rig.VisibleSurfaces)
+                if(Surface.Correction)Surface.Correction->Clear();
+            continue;
+        }
+        for(FSide& D:Rig.Sides)Drive(Mesh,D,Rig.Curves);
+        Publish(Rig,*Mesh,true);
+    }
+}
+
+void UFPSArmJointCorrectiveComponent::RefreshStation(){UpdateCurrent(0.f);}
+void UFPSArmJointCorrectiveComponent::EndPlay(const EEndPlayReason::Type Reason)
+{
+    for(auto& Rig:Rigs)Reset(Rig);
+    Rigs.Reset();Observed.Reset();ObservedCount=-1;
+    Super::EndPlay(Reason);
+}
+void UFPSArmJointCorrectiveComponent::TickComponent(float DeltaTime,ELevelTick Type,FActorComponentTickFunction* Fn)
+{
+    Super::TickComponent(DeltaTime,Type,Fn);
+#if WITH_EDITOR
+    static const bool bMeasure=FParse::Param(FCommandLine::Get(),TEXT("ArmOfficialAudit"))&&FParse::Param(FCommandLine::Get(),TEXT("ArmSurfaceStats"));
+    const double Begin=bMeasure?FPlatformTime::Seconds():0.;
+    LastAuditTickMicros=0.;
+#endif
+    if(!IsShownLocally())
+    {
+        for(auto& Rig:Rigs)Reset(Rig);
+        Rigs.Reset();Observed.Reset();ObservedCount=-1;RescanTimer=0.f;return;
+    }
+    if(auto* Spell=GetOwner()->FindComponentByClass<UFPSFireballComponent>())
+        Spell->EnsureCastHandForFinalPose();
+    UpdateCurrent(DeltaTime);
+#if WITH_EDITOR
+    if(bMeasure)LastAuditTickMicros=(FPlatformTime::Seconds()-Begin)*1.e6;
+#endif
+}
+#if WITH_EDITOR
+void UFPSArmJointCorrectiveComponent::AuditApply(){UpdateCurrent(0.f);}
+int32 UFPSArmJointCorrectiveComponent::AuditExternalWeights() const
+{
+    int32 Total=0;
+    for(const auto& R:Rigs)for(const auto& S:R.VisibleSurfaces)if(S.Correction)Total+=S.Correction->ActiveCount();
+    return Total;
+}
+#endif

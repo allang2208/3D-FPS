@@ -1,0 +1,16 @@
+--- a/Source/FPSGAME/FPSGAMECharacterActionPriority.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterActionPriority.cpp
+@@ -1,4 +1,5 @@
+ #include "FPSGAMECharacter.h"
++#include "Weapons/WeaponOwnershipPreloadSubsystem.h"
+ #include "WorldGeneration/VillageOilCarry.h"
+ #include "Items/FPSPotionUseComponent.h"
+ #include "Weapons/Throwables/FPSThrowableComponent.h"
+@@ -99,6 +100,7 @@
+
+ bool AFPSGAMECharacter::IsSwitchingWeapon() const
+ {
++    if(UWeaponOwnershipPreloadSubsystem::Pending(this))return true;
+     if(WeaponState==EAKMWeaponState::Equipping)return true;
+     if(HasOffhandPistol() && DualPistols->IsEquipping())return true;
+     if(RuneSword && RuneSword->IsEquipped() && RuneSword->IsEquipping())return true;

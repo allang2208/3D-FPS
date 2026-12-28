@@ -1,0 +1,3018 @@
+{
+  "version": "R12",
+  "target": "FPSGAMEEditor Win64 Development",
+  "moduleSHA256": "b0a222d53942c33717f0e29c528025099aea91e2bcc0b94ca15b7d760cd62f11",
+  "tests": {
+    "jobs": [
+      "slotsg",
+      "familyg",
+      "timingg",
+      "dedicatedg"
+    ],
+    "count": 25,
+    "peers": 8,
+    "overflows": 0,
+    "expired": 0,
+    "stops": 15,
+    "blocked": 0,
+    "sync_names": {},
+    "failures": 0,
+    "queue_max": 40.0,
+    "queue_samples": 11228,
+    "frames": 19570,
+    "poses": 19533,
+    "folds": 0,
+    "missing": 0,
+    "slot_ms": [
+      537.0,
+      1192.25,
+      1200.0
+    ],
+    "commit_ms": [
+      9.132,
+      11.944,
+      15.262
+    ],
+    "commit_count": 23,
+    "actions": 16493,
+    "over100": 0,
+    "over500": 0,
+    "leaders": 23,
+    "expected": 23,
+    "world": 17,
+    "expected_world": 17,
+    "cases": 25,
+    "wrong": 0,
+    "targetFrames": 12201,
+    "empty": 0,
+    "samples": 0,
+    "max_cm": null,
+    "guardMatches": 15,
+    "guardStationary": 15,
+    "zenEvents": 0,
+    "clipMisses": 0,
+    "peak": 40.0,
+    "stale": 0,
+    "residual": 0,
+    "moves": 11228,
+    "bodyErrors": 0,
+    "blends": 1884,
+    "motions": 1115
+  },
+  "scope": "Local UDP processes, D3D12 offscreen at 960x540 capped at 40 fps, 80 ms outbound lag and 2% loss, caches retained. No packaged build.",
+  "contentRelativeSHA256": {
+    "Weapons/HK416/Reworked20260930/SK_HK416_Manny.uasset": "ace460eb6943ceb02863ec1af24d3655527f219949ed250f64248bb0d1e71dc8",
+    "ColdSteelData/FirstPersonArms/V10/14ea75268ac1cfd88cb7d8cee72a19f2.bin": "3a8255fd3041b127547039834778e502367b98703541a0cda0e715a255f47252",
+    "Weapons/HK416/SilentHunter_20261214/SK_HK416_SilentHunter_Manny.uasset": "0c985665ee811ab93728bdbc5aade32f41419e418c134d89aa116a69b53839da",
+    "ColdSteelData/FirstPersonArms/V10/473e04cf802ae73cd8dc441188b4482b.bin": "f48ee333f54f47c23adc8c00f783c073d8ff819fd6588e2525107bbf9049406d",
+    "Weapons/HK416/HeavyHydraulic_20261214/SK_HK416_HeavyHydraulic_Manny.uasset": "ad5b6a7ca4aa99c2236efa03b1d871687415407f73d8bfcb137b3e08b9511a9f",
+    "ColdSteelData/FirstPersonArms/V10/7c3f1a9a11f7cbfc70c3eb5e565879dd.bin": "04a59921f57850aed2a33cbadd6d3226e36a1dca7a5db8f46a2575a188b0dc98",
+    "Weapons/ASH12/RoseLine_R3/SK_ASH12_RoseLine_Manny.uasset": "940358e245d094a10618cb92a5e8de06b6bf4fb70d47e0886ad66148e0f043de",
+    "ColdSteelData/FirstPersonArms/V10/50c954afbfc2fd54c5044dbd72a150ef.bin": "14d40c8a15b33c974f9e8bdbe042f2c34c02f94bb3cdde4625fd8803d081f75d",
+    "Weapons/ASH12/EclipseX_R3/SK_ASH12_EclipseX_Manny.uasset": "12ecc5a12869b277198fda489c53dace39844629244003f6f655938529a9c8d2",
+    "ColdSteelData/FirstPersonArms/V10/ab7254c4be1d79e64a13c88bd954f58d.bin": "fcdc1f143a4191c4cf8491ee50ec280e87044313bb566bf388d98a1637d9c8e9",
+    "Weapons/PKMLowpoly20260922/Accessories14/SK_PKM_Manny_Modular.uasset": "7ba88ccb4320644a186bdeac952630fb4ba31b45d1713ad55f854e1cdae409fe",
+    "ColdSteelData/FirstPersonArms/V10/d3af9136fdc52094457c5e121fb21940.bin": "82a71a4f917c64780dee42a58555ae3958067e849825d3f0a9d6004af15344c2",
+    "Weapons/HK416/Reworked20260930/Attachments/SM_HK416_factory_stock.uasset": "273c96f1bad010b2930911433d5842759bb12882183f127023356d3a35027ef0",
+    "Weapons/DesertEagle/SovereignPyre_20261227/SK_Dual_DE50_SovereignPyre_r.uasset": "d7b85e66ba8b7240a672f1a0c777692efc22dc46a65f9878e6793f7053594dd4",
+    "Weapons/DesertEagle/SovereignPyre_20261227/SK_Dual_DE50_SovereignPyre_l.uasset": "b98c71c4d40d71dd8f24d8a98b903b1a4d47fb6e62fc10cf2ef442f1c8437c91"
+  },
+  "externalBanks": "ColdSteelData/FirstPersonArms/V10/",
+  "bankSHA256": {
+    "f9df1309fb013dc4ecbb8c277615dd35.bin": "d78e01a63c2d68430980e276f54ee7b049a0e5db12bea41f806d92448a46fa21",
+    "e87d1ee4b83d7e4bd0bbc8931f34c095.bin": "3ea7a8b0f0d74ca31d695584ebeb1af068649c416266dac10c2282fdd4a96ccb",
+    "898a98c85cd0b1c08f04b715296a6ef9.bin": "0cd3e1676193cceae5cdd0f654e487a8bbf4a272340c08a6e87e8adeb155aec9",
+    "ce0a50b358a85b772d3890f05304ffda.bin": "2dddbe34fc139ad96d70a5ca400cc2573b6960fa3c3b004e7ede32d536a5e803",
+    "83900abcf9161a3ba5d79f1559acace2.bin": "5475d1655701a32ab6b53e25b19b5ea577309b069559f2fa1ac00e26a89be83f",
+    "cf97f1eda2b8edb57d80b3ab51679737.bin": "d1bc92e3cecab16bbbb3ee43e9cb3db2fe884161b3a0a5aa9884b676d2d015f7",
+    "ab1a2cdb8195f018bb2ef4b749d77772.bin": "a33ae5ca87dfc3fab836111b50102e19bd55987f88f3cae6fb268e087eed558b",
+    "13b9e4bbb54b137f19b30b40405cbbce.bin": "f35f40da702d8560b46b81640425ca11cd35215ffe801ec46124945e955c03b1",
+    "14ea75268ac1cfd88cb7d8cee72a19f2.bin": "3a8255fd3041b127547039834778e502367b98703541a0cda0e715a255f47252",
+    "abf96fb58d60bfa509897cc487b75650.bin": "31ad2e49a907c9c43d52ecce343a771f1d91f1133a3fc9c16427e6f4cc372c0b",
+    "d3af9136fdc52094457c5e121fb21940.bin": "82a71a4f917c64780dee42a58555ae3958067e849825d3f0a9d6004af15344c2",
+    "1d7bb3ddf9baef74148921a589c0363e.bin": "71829a81aa6074130d05bd2cfbaee33feac462551473515d16a11e7b18ceb884",
+    "1532077f739c7dda9b0325d66e1ac8ff.bin": "3756d373766313e7377c0afe9a4b3e7dbf1eca5cf71acbf3d5345642e2bd3543",
+    "03753693e1dbf500e10371c8be923e13.bin": "7076dadd73576628d43d2f7eea5e8231a6830bfad721b200dabbc34ddc28c9b2",
+    "a0d65baf3f93202779fd88623f89a5bc.bin": "d9d0f69ed848608f35d3226858a08f076cbc20f9a913b6d2c8af4741dded060a",
+    "3c71c3f79c563243b2d098d29e0c9562.bin": "1351b976cbeca510535321b840c5e66ba3a71f0d8a662c850cc09f9f6490f363",
+    "ccca5cee5c00bc504b54e3e74474df15.bin": "b6652d052583e8af30cd5930d3ad01a994a9859c815131e0589a82774dfaba2b",
+    "5085659aaa13461b0ddfc028b1d221db.bin": "92d2d7302e327316b5f0787cdc7893b79554396c20515b43745c6a4312eea1ff",
+    "f9c17d45751c985d494db96c7ed6a291.bin": "c7e898228f14e3a2764dd021d0421b6add81f7c2cf161905547f25244f18b199",
+    "56af519674c32b1d3d8f91298a3bec7c.bin": "2a84f149c50bf524024d783cfa3b68db0dd279265736133926802525711929bf",
+    "b8fb30cdfcd51fc25317c82a2554075f.bin": "18667272282d37b9fa55cee5790d0a3c677a00e5dc4c5642420be3021e9d715e",
+    "30bfcb107cc50803c458f7aea1cfc3a2.bin": "8ce81bdc167833ca8aea5c43c50c2cd4483bc61a9b2f3a23c6a2c04e6c6d2403",
+    "adf6e03a3326d4181df8414fbbc358da.bin": "5825fea0502c170ffb201ae90196de04ca83aa6f88f0127e95a37300cef3aa07",
+    "009ef9f53ecba069ba4cc26ae819f9b6.bin": "409734ef893a1a366a636ea1a8eb334a380adaa5d0fb578c08935822bcfe9502",
+    "38e94e0641e2554be3aa98a6e24ec893.bin": "f52abbc61562e939598225779bb6b1814bc1209ae5ade109e9a4265c32c97ca4",
+    "534c41e5f9db59cd3c9a4a0e83583003.bin": "9001fa196a31a1e41b8059c3e5f87cc62d96af483db5efc5d4f1f1de8ff131e9",
+    "f6affb65c0499462d55f14043dcd5c31.bin": "1e52c4468b11f82244eda3f572e0e072439d35df64e26023bc91a2f5f484a5dd",
+    "80c5b0efcca441d67a2f9d637b4f97c1.bin": "c4791653263970c8f87ba84561b07f250d11502a99684f3149c39a045ddbac6e",
+    "b60289a66b39fb9c39dd825870913a11.bin": "9eafc15783b03cebb87734d974844daea167869f4f36c1976e50cf40248668dd",
+    "e26310abeda89470a539fd7a1912dcbc.bin": "bfc75deed9195fbd7089cec9fc00fd01129cc8d09051b2ac25f189692ecaed44",
+    "cd47850ad77a5cefa16b0f4b4aae4c67.bin": "44426dd0f585cfe5a80902f8ee9bf0bbb6f9fb0e396a951d136449b5e1694c30",
+    "6099775eaa04cb69224bbef85139b87c.bin": "faf27fe765d5675db685d12d74b00e737cbecd7139eb85d73851dbb86ef48c0c",
+    "2c4154b9824b6e315db6eb4cbbcb72e2.bin": "d4051c10fc31312faf351b7a561a96dabbfbe9d71f77b23c2811569d2b37004d",
+    "02042d67940a8669dc80d8ce5719ea9f.bin": "98d081a5c8706156091335ee61cb325dc30f2fbbd7bff0b4a435e2886fb02445",
+    "d4bf18568d84abbfadc40c510b4e8a67.bin": "de80add79e996dd0f1dc307d444cc379e305adf4172f4ef2996fcb7b853eec31",
+    "80e89ece7bd8b3b0e5435a7816520048.bin": "9920f3cc516550f7b3777b04169ffe7e5f7401c6b15e18e00429eb370599f0a1",
+    "e9531d8ba9e26f6f5a7327323e06d5a2.bin": "8a9bf473f095435ab025a67d18525aa4ad90790cac953c596f164216f6287c24",
+    "fb8f8f6a998ebf214acde59551dd535b.bin": "998b46abc3104e446a664977f4fc2a26cb28e1a04da32b89d462aaf1e394b853",
+    "1e7d445039e74ba8c0faaa2166e468e8.bin": "9c0797161a767f847ba8eead1f7a25b95f1a383504c18fcae9d6f478161524f0",
+    "a07edfcf759dfaa2fffc21b0f98caf86.bin": "80e960d0a385aa26d4aeb377dfbf3d1b86c0654d0643c303faecdd885751fedc",
+    "5b441df1708b0f8a7c69e1a2f09b42a8.bin": "dc12a43ddcd48778933cf9fbc5e39e1447aff6e2a433096f6a26b4c85770edd2",
+    "a753e35f4eb0fce32fffecbc03e08af0.bin": "e5540324dd3f20a83fed42f3197d4bd53cd0f0042a6dc465804935cd7780fed6",
+    "09cddae5218cdecd14df4f359498c83c.bin": "c881741878197dfa6f07e3a5a5ab02ee837b84eadf5048fa61460b9cc32e4d5d",
+    "79f053a65d27539f37b607e341a39af2.bin": "32f3e73534d41a79dcff5501290e4363dc00bb5a321b76dcaa997c80e27823b8",
+    "1d39e4d54c0c197286f481761e7685f5.bin": "a9a247ffa2499bb675edf2ab8e10a7576c4cd9c456257d9b498def970c5993ae",
+    "ef2aaa57d3449caf268f0bdac022a748.bin": "42220f429d19b624c000fe5b07a57c5d9d9a46d8b41e7ea5d59299a951002c36",
+    "b3caaf6f3c814fafacf0cbb1ed448a24.bin": "32e108440f58d46b8942b6a96308ff3166473f03b848216b4e772a970e31fc2e",
+    "8d7a21c82bbfdbb7d95c12e6dfe6d777.bin": "7e9c2999f1c31f70a4eb2f3ce7a6185fe9cb6cf2116de3cf14f8ffba324e0949",
+    "797423e4d9e99ae48a7621eadc97f9ed.bin": "333d3d35d8442bc4441067dd7d3bdde4a3bc97bf0eb639f2e953dd49b6dacb3d",
+    "c972406cde7706e62b07648295e368ec.bin": "e065edc2f3c909fa2ce23ae9143196f24abc56908fe56bfbd32b4be1242344e4",
+    "25fea8659b56f8c11319a71b834e3b4a.bin": "4fa55c52b4e6f198e46d49c7014644cbe9c7326fa04d1e875260d955879b773e",
+    "3c74edec0b427cec5a564aab411ad0d1.bin": "837a225fe1ddeede5448d3bdf0dbfc5b0e705f72ee7f7c53e026fe14f9b4cda3",
+    "65084f66363b36809da7d3a099070ccb.bin": "7f60c3d867339b557e988d51231a8fe582dbe3e7302834df3305ed3d4658e939",
+    "decd1ce78de4a9af59f8623b8a68eee2.bin": "15537220efdd29e8b0b1a1e445afb38e1ac88d20453e42c53db62c34f1c1fac6",
+    "dc5afeeba06aaea5b0f59fe2c990b32f.bin": "00877ad3bc73bc33adce145b85db9bb840e7ba5502a184342ef408f69c81b913",
+    "864a08d648233651811594571fb8894c.bin": "11d3903ea8a5ae73ef093cd962f24655537146e72a4a676f57c95eaa003f0632",
+    "26446f47f4d93a648cb695ad58e5006a.bin": "84b4b63b5a07f8373dae2d3506bd055e9384d872d288906add96482228ff70c8",
+    "30a3fba6b36b40a7f513803346245db6.bin": "5bde67e034347162f4496bd0115a3b4850d1d819da7b1eae5f4f5e49295efad6",
+    "71b55236cded3151835cb631e27247e3.bin": "6bc3f0f1140b9858b193d175879c61d90b3e8715baf0aed3cb5a35733eb3ad7f",
+    "2892c71b663b29b5f395ae698f7444e5.bin": "f12314b836523c2714cd62e43d2513f542e0cac73a99053f318c63f7119eaaaf",
+    "5146a7445fafd798cf4113f6e006ee2c.bin": "124531d9076f9c1c11c3a6b2b92ef80d299debc65badff685ff17412cd807037",
+    "456ba87492a92cf7e65235f8e68ff7d8.bin": "fb94d6c5029f4a68000d54dd51ddf9f7af1d6355c233340ccc700385fc23ab63",
+    "2a2e6b0f5fe72af3be558cb8fbd52eee.bin": "81b02e277f73d2c4df051e082bf607cc17c12e68f78c022e99c75b62ae5ae249",
+    "687900afad9bd36da274a3d918e283f6.bin": "553b5e1eb089d52d41c4fff2548c0139d7ebb0b894c458ab83a62d577f829eb6",
+    "181c45c129ab6e196d61db4eef662361.bin": "7370d87fba7915db678e99ef0dbdd4b188d3ea33ca2a6829da39b9b39333c8e5",
+    "ac526d172713fa540f6a55e63b4e0911.bin": "9e8a6606065087114726c83d8e22a33173408d33c32f1cc44893318e831f7be7",
+    "59216c3de3f360e1078ac0bcf9ff0720.bin": "58cfb9523fd88613ae5bf52d3e6a61dccd25ce91af5d6c20c15b3ad614ed17a2",
+    "2249a976988e63930cbb01509bf9bd63.bin": "3f1e2c885f9243fcd7c91446fe2f7eabeecbe2a26aaf10f5b03b97efa15f0956",
+    "a559b395b92cdea68034eccb13bf6d37.bin": "3c281461455f82f958651731b621ad010ca3160f8a11fe4e0f54d72ec2dd6037",
+    "56ba2245c73c23f3aeeb3187d02215f2.bin": "add174f52e0cbe1e61a4e8d926cc6c3bbbadf2e6000f7a37a14471c06307de1c",
+    "edc2908579a5f287ba9604dad1db5bef.bin": "0304a207f71eca0a45ea8567e2ba08e26aad35f08faddb3f67738356b7658945",
+    "1ba0b61fad7857228026a95779cfec09.bin": "42b867913428e380fee3309b28749eac3bf15b012bc450b7137a47d755b67950",
+    "c21d498a4f747dc139db8b26bf96e245.bin": "3012c0a8247fd63975c88cec639eb979819cea23c487eef026d71a8ef69a0c1f",
+    "4300c4293880a5073bb85f23cad84141.bin": "fb92827d1b51a03797ff14a321d5aeabaa998a0e847a32a53b498556b8364716",
+    "ea9ceb32b0298bc8899582a2ae3c8f02.bin": "c2d6ee966464968e641c167979754eecfc52353e2d10d3c69ea1f8c8ec4ac3b8",
+    "08efffed541902d07278cc7e7966440a.bin": "dcd7e715ce3841d26e4f10d37b2378ed0b64e285b9d1c6ee62917e09a1f98371",
+    "10023f3dd0e397603310b0b3fa67a48f.bin": "31e4afe26272dc73ac7f4792ad6ac80bfef930469e4697df3b81036f78ec8648",
+    "afae6cfe26e47c161f9fe0ea688a4950.bin": "dd290b95db2e2f59af60fcc301879addfb1ccdc397da640a65f4630a5a0fa032",
+    "a98b5ecc69267bf48f8fc8e651488bc8.bin": "da176721e45f5825124c31e028062725fc894b4ee271e8973b3b7b3954548aea",
+    "c9a1851765731aef0695ea7878c24d04.bin": "de70addddb2d39c192099ed1c79159dcc287445a8013c2b8cf4b9651be19bda2",
+    "326a103947524e9228a09d14ce1fa134.bin": "ac9884996a255fda4caca5be1c9951b9e2a570385f6b2334639b36e2caf7eb55",
+    "9f672cf7ca4d92391faa9e969659297b.bin": "0debd8e6614b9d398eeab0dad1be0c4cb1ed6dc54c52618daada639a92f2a1e9",
+    "f8bdb05165d2304d9b70d535abf707bd.bin": "c31c573f8edf37360e9c5772a5e7d605e62fa27354d67d1164f42f5a7c118bab",
+    "f0abbb21d6bf6fe496259d36357d164d.bin": "42436bb3417157af7262db3676dee9d766c060087964e45cafa55821eac5a661",
+    "c97a5a818eaaabc7e1543f5cf810c2e7.bin": "e494bb83b9ce5696fcf0b7bfc722359b3b4552361bff971dbe9529a15ccb2d91",
+    "904e95a5cdce1927a6dd4b7dca8c0df2.bin": "1d824cb5572eede5644866ff1a036d5752c51fd69a8f69e0243c95a4305bd515",
+    "bb4c33d22ef26dc7d2a7d182234787de.bin": "f8091ce9b6bc62ce7183b111518c5041473bfc961ae9fa63c2b62063d471bf9c",
+    "9e06cdb39376948f7a04ed43763400cc.bin": "e68f8b4a6d581e40bd8259397cb2c74fdf60ad933dfed6c45b0cde3e7788658e",
+    "c363b686c30ad934f02578df152e6bb6.bin": "949ad3576da14bf5bc5096af87e1658ea8b5c6bebabdf87151db839de65d9893",
+    "2648484ec77d440bad37f535f3e073a0.bin": "dd7e61481f782568898fc601761c6c9571fe7387567ad0245b56f344ae0ef17b",
+    "0d84962a51b489e8d6d0f243e14cbe2f.bin": "508c0817bfaa188c38908e1b8e589c6f7b17640184183976dda05bffcb7ce42e",
+    "c761141490710c863d5600ba6eab86bb.bin": "20b0b7e8f9a010d842caf3c3b82002a9b152192892b21c04911ad8d088c51691",
+    "26b509eca9a73b6165bb6eaa811c45ff.bin": "8e5b79708d0255bd89226c16652fe5064de83ee4df8f031450be02b45fad6cea",
+    "9d1e2af700b0cd4976ef5b71d67e3128.bin": "dd0c0a611b3e16b42b1820fee9666a0af49dc7a7f73de28dcceece1cb9198510",
+    "cc6a37bd615387b10d1d03853b669dff.bin": "8a36145806ac0da7719ec95d6876c6b83fcc0b45ce3d82d46966819dbff70065",
+    "9e660de874bebd80a201c43fc8d4fc4c.bin": "5c6da4e03f8ffc18612aed64dc57f0563c7a26056b99e86d679e2d1730a5de08",
+    "909551269cd1f2344a835105ab95b8fc.bin": "da6509182463397a082667ff42914553d284d33708af39bda9d78bc0b7182fb0",
+    "7ade3c34d5dd3cc7c92dcd86dd812644.bin": "a2f4390ac4cdb747c2adcb278cc6b3f52362d5b4bf0fbf1808fec385e130447c",
+    "7179579f0d00699e970af9035e7c7a5d.bin": "b1364d2cd3179a7c096c4da6bf1dad67ce3a443578139eb714dcad5f936ada96",
+    "c530d16dc65f0eae54b91fb898de4cca.bin": "4f1b9fbb9cbc0c5995f18305a0d0500f45121d09cadb879dfae26c30d4e815fa",
+    "5267d2aadbe92f9510bf8e92663613b5.bin": "77b8655d0a8f3e364e3a887a56f88c12db51dbed1b0f898906d2296369ad84af",
+    "29ce18749d8b047239e218adc9bf4885.bin": "9d9a32ea2a070d116b080671a2f1e8aa0519f7534a3b20c226ae2f5d2b3ec356",
+    "632de6a70fdec998e0b3735a2cce9f36.bin": "443b8ff8d53e9450a7d7524f9f73aaff35ab7e61011d064b474efeea07e5a180",
+    "f483a68b83de9d7fdb5ac0d5fb37e8df.bin": "bbfe125b291436cafbc8fa9c006d19a443b1728cd98fbd1b77a761ff43410bd6",
+    "7a005ca616e438cb6abe6f352f6361f2.bin": "05c72b6c127b7d469705a4eb3246deeaa47281806a97ef72d213767fed5055d6",
+    "739818dc7986d94c663a64db7cb3a3b9.bin": "ec6aad090393408053d29d6fa3c8c624c388cd686e765c19001e19037d203f5b",
+    "a84d6717d5553dbf704819329a5aff44.bin": "de7ffacb83468f8bfdfd386aecb66c9191d44ed46db0754332724fac8876726c",
+    "d39057ecfec78a6137f3ba533d372c43.bin": "3b3596f67367d9738306e3d981774e3e5f76d35649e60194dcddc2dcd625b462",
+    "a4770f22ae3c5103df68ce223411a216.bin": "81bec4526467b4c8275f58cd1d2bf118abf3602dcf8decf7436a614369f905d5",
+    "34e79ccb304624d3af691f6e52715db3.bin": "9f52445975d229e27ede805986d76e9a5e36c2bc536b23c753fce96a5ea3c48d",
+    "0a1703af49a4c0a6c9799d604c5ac6ea.bin": "b75fa63e08c8553d6852c798e0889f29954fce38d626fa622ca360e88c83f61e",
+    "60fe6f39ecf81fd1155a8a02a10d27e4.bin": "bb7909c4b9dd5a656ab4d3ea443269be168a0b7b4c573f1ef5776320ac942234",
+    "db0f71a9309274390a3c8ec96dbd3b61.bin": "82005104debe78e6a48346383f2ab6507a61d6881ffba0cae6eae849e5ee33f1",
+    "150b0d2498e01740d1d228cbb7587ea3.bin": "e86af3ab64546e8bc3f86b4e821d3f7f83b39583475b07905a83f42abf1dc907",
+    "2fa56a5f56cbe28379ae34cd29039caa.bin": "47bb2da362f69d8bda9d70ccaaf228423dfaaf4350c60f61c094429a1cf5483b",
+    "9701e15b21ebb8ce41cad070b20cceb7.bin": "8a77e5d993e9376bc02eb9ac5aa68276c15aa8a9f07cd75525ef0b9bc411c17e",
+    "da5de5608d39d23cb0970ba18e8f4c4f.bin": "670a2a045f9c6a18d7cbc29a1d09aa76c8d8db943dea3f9a448bda07925230f3",
+    "21c0c1ed88509e585a265fa36575302c.bin": "492570951139b6567027a672e46edceaf679ef85ef8b88d96977156b3d33e2a4",
+    "2360a670d2e6c0dcf5b1ec675148e258.bin": "6d39cdf4547ffa0636120c82829f914bad497bbc6e9e1673a572ddf62aff3344",
+    "e21263c6e729ff8a663e8f97a2a1ce7a.bin": "331f61b6b1dca165d0d1ff70c3ef29a2e2f360470207f03012a3102f4b2e51e8",
+    "ab7254c4be1d79e64a13c88bd954f58d.bin": "fcdc1f143a4191c4cf8491ee50ec280e87044313bb566bf388d98a1637d9c8e9",
+    "50c954afbfc2fd54c5044dbd72a150ef.bin": "14d40c8a15b33c974f9e8bdbe042f2c34c02f94bb3cdde4625fd8803d081f75d",
+    "f09461ca20deb41302488616c8649024.bin": "8eb109318cf5cf1d1d9ff84bab7c5cea2a045c34067c5f7a7eb3bfaa70a18786",
+    "7f28ba43cd99f8a7df25eb87df3404ef.bin": "194393d2b03c0362e8aa9ef04d4380eb34556edc0a13b91a13c1b23190cdb150",
+    "bd996e778e05a5676dd77330b78b17f5.bin": "c26d224d6a94471ab4a08291541c89ff74b5c8edee7d215d365b8013180a3586",
+    "66252218fbb3cb29dea67d594a6b52b9.bin": "ab775c3569c639a1a0d79bbfdc89878dcbbc54ac04ccaa2729dcab15888a671f",
+    "fb08c6a3f580d47430985f6ed7c21242.bin": "39d2f712fb92824d9f2639469ae6541ff4537c97f2d10ccdb7ece1984ca9ca01",
+    "6805156ec0325be38236a153dfafc36a.bin": "978a332763f913abdb14760e7e2b8547879a923973e5d2c46b2ca31bbb5feb3d",
+    "6ba7fc93f958393216057569fd1f5382.bin": "02333a3186c37f4fbafde910a2e40e7f3b424ae6a9301881b6130d6bff794f17",
+    "09a33bdc0a324bd49d7f346d18bea4a6.bin": "31d34b02ceec34ae651595c927a859e23d4f38fda4fa30191beb9627180e43d0",
+    "7b1410acd3bcc22238866005d02f237d.bin": "65f218d728aa23bf6038b68d9fe25cebdbeb0b82191278012490742daa2e4c3b",
+    "a53751c83879e091e5767e86c2b5c2a0.bin": "70b48d50f6f211f2008fd7f7ffc8147be63b534f41ea8a4025325bd3673848f7",
+    "3e99ab7d2c1dc0b305ac7d0e572e2590.bin": "a40cef68f1d6b8b7d317afb2a93f81c2bd00a862df63c8263582767c6ac9fc37",
+    "d9ba3f013983af965d74a0110c8d806d.bin": "e6ca0c44b19b947d20014f1b57c1fd4dfab9b8322b9386aae7740a96238cbf42",
+    "ff64ca787a68a0c34407dbbd91eccbc4.bin": "0defcdb17ea92be5d60e14011640fd97c70052a94f975acafb5bcb0affbea070",
+    "8ffa0f2908060232ff54d1a29dacba44.bin": "ce1519afe6c97bb060ca0d2d79489e5065548f434388a918ee250d04d2c15aec",
+    "fcf91b366b905d32f742a2f87cdd9390.bin": "26702050c7237e553284ac24f19205e48438d291b7ef766dcc36dc6afb3c8f59",
+    "92a6f57cd54b39ad4b61aed9176f44c4.bin": "68bd4a93854921ffa9d353a03f79c9dd7f590c390e9f0d475a27f215ef2a1793",
+    "d2656d7f634e6145d1613f7d1aa3acb8.bin": "70acdc3be1a3bc25c0da0c072b07f2e6bd96f8db09c7935f65301d49febf6e8d",
+    "1449e6270aeee6357a9f80ed51c921a8.bin": "5ba415d379691b07a0640fe37152d7b3bcc3f253568d305631481f464b09e34f",
+    "88c142d93e108012837a1dd466a7fcdb.bin": "48e83f0105c2e2b7ca17dd2b1b25339f431a2dbae0e57fd806e6d093838668ce",
+    "3afb9e0762657a664f096033bbc34f57.bin": "ec577138ef41ea91072c02cf900a4f2d35bd929334d533fbe728dde6e2558bf5",
+    "77908c29bd116b241d21f056edd3a7ee.bin": "01d4a1860d1e065309c4701bd73a47793fe38e8942f1103995797f3634ea19ee",
+    "4fb961a83d389ecc2a5d9e678455d96e.bin": "83af4ac06f451fcfeb9cba952f2cec4db69364db3eb6a737372be0b5c4ce4a98",
+    "7c3f1a9a11f7cbfc70c3eb5e565879dd.bin": "04a59921f57850aed2a33cbadd6d3226e36a1dca7a5db8f46a2575a188b0dc98",
+    "473e04cf802ae73cd8dc441188b4482b.bin": "f48ee333f54f47c23adc8c00f783c073d8ff819fd6588e2525107bbf9049406d",
+    "356f36e155520743d0bbbdcdd7d732c2.bin": "bb6379f8f7c65959346dd219aef6cd6a409da18f11c7bcbe5711616e7c8064fc",
+    "7cfc4f1c19223001dd90dfce67ba6327.bin": "b9ee44a41fe08d5ca61261a5f4726d3168e3795dc840b0358e5a5c1897e8b42f",
+    "5584430cb1b40fcb27f807edae7941ed.bin": "65a2403be20a922b177347d78c87d71b55808735997421a66e71e91a3875b338",
+    "1a63df371998e4b28dbe181e26c234dc.bin": "4d0491e3baf84104f28b4af59c1d54f9453f53c3dc9e2ef70ff94c9f76d944f9",
+    "baa9982c96262a316d81803d67f2abfa.bin": "966431c85fc3c7beeecfb297190abd0fe8d82eec85c94dd2da6bc6c5b568edc6",
+    "3724a8f9364ba932d9609999d05a5f61.bin": "7f3356df56eec3be222eb04aab3ecae8362b226ff075037fe3dcc5548f128f77",
+    "2274331b7c30b177598fb06da2f5056e.bin": "79527e9eeeac18a0dcd41bc81b6167c404e99a6005e264ad65584877c2d19f3f",
+    "0c4e3b785fdc03fa1b6daf3238a0cea2.bin": "4d45b86d34129740a2e472382ed3ac7ef64e6379122f269cf6352c41099454aa",
+    "7c41cb6025a5358ff4f0e665a80152d4.bin": "1a977f8a738f048ca1255d05717488bce6b2c3ae5458f9fbfd9ae330c90c0b1c",
+    "da675e65b89fb995de10b478a7eea018.bin": "f296e668b33f41a88bff7c5e273daa72935d739800eafc7cc25f9b630ee18ca2",
+    "107d8642e67f187b3c6e6e85365945c0.bin": "44631267918bbae0cba2bfb7bca9e77a4f8bf0a225cca05336ba592b5ca2d939",
+    "cffdd664ad1b6ab25ebec796d4e2c2f4.bin": "f10ea10a14b6c164e3d07133e9d090db38110e6465237af2a77664dbf849b61f",
+    "b5f724c50d8fbdad00aeae268bed523d.bin": "cdeb9e92dda1a9f356ade40bc420851fda72f5806f8ad0bbacbbce28b1ad42e4",
+    "92bec862cf8e7277deba9f2b6c93ca14.bin": "46d521c740c90ecc668f49afe624996c5a1dbcdabb0ff718cb7e0d0152ce8667",
+    "d4fe80b3ceb017dab8632c84f336b7bf.bin": "044ba912e70364182f55791f8979c59d2a53df0a334426228aeec39896e16e5e",
+    "bf09acd3eadbc3694e25995ccfd0fe78.bin": "a889e14e739bca547816bcf020a753b5aa4f458498b9d34faebbf402dcfeb492",
+    "878800ad8f2c065282c7c61d8692b7b8.bin": "1620106dcf6108fdd2bc3acb3e0dd56a584068c68a179748c22e5767b623f896",
+    "739e6b9013c7645789fe4e866caeba28.bin": "288c27d42d4395a31c00a57526bc412c58c55212a6d940023a81fc8a65d62cf5",
+    "1a5dae2d83e7f890d4edc3f8a47e1a6c.bin": "b80079a99596bea4d9d86b01d85cf9a56b125b1aa663214026fdd3e9996595c6",
+    "db3692e221ea883cb7925a0d7799ca63.bin": "96c46eae26f392dee957b644eccc6fb32814c74451e7fcbe2d2180d86bff7fe5",
+    "17a5b9463f15d6da759b7ed32ea23152.bin": "d4effd03d7c10b1c9e45dccf317e9d233a4d06cb7f304016f055a7ff30c28845",
+    "80e14958f0df49fca154b069cb549794.bin": "ed14770250ce059ddc86325fe0cfd69d5430c6c5dfe55c93ee6026e189eb7d6a",
+    "96d9b265c56ada34d2fb6831ccff3a3c.bin": "c0066ec785a9c7dc513831b19acacd3ebc07aaa097667da1e4c7f45f5eaaf0b6",
+    "1301127fc3387216aa56854d1984fc3a.bin": "cf8fec438b4b77593d26964512f2ebba291b9ceabc2c896263ccc9718c83d4af",
+    "6f07e6fbceede6f79d5b3dd3ba5d2131.bin": "0b4e469951cb0d435701e4e13df34b17b2b00c59afcb8647231921bb5f9645b5",
+    "59edf8322c176864ce86ffeb4450d2f6.bin": "c386d3fc535c12a0046819e6ab1d7642a8ee5d7f39a96dadc35b3745ec2c8c7f",
+    "751ada8ff73d0ce8282d24cd158ad896.bin": "a8948abc042b4ef09dfb4301d0d00e0d2d28e284fcd98a70e9d2e93cd33c4db1",
+    "8075f4cdab2fb7f41adb66888332cedd.bin": "70e07492531720d7290eae9ceb7d13539cfb2b9734771db04bae6a19b8095d4b",
+    "218f97a66257cad5a7e43ffe52819e64.bin": "5bacd0924fc0a72b8e4f07df21081cd8d2a36a8dcf4efbc6cbe23f8f43ed399f",
+    "75619ab37d46d7d6a7101f6b1bf241ff.bin": "529c8c0b77ec1b2b3320e209b769c00f321c9fe46a01c577551308140da1b039",
+    "5db2644e00565593ab929e8c4402cc71.bin": "f90d7bd7cbd0700ee8644c4f120be651726eafc8235a1095d5ee5db7378cd9da",
+    "4583e7a8c6e4166581d1c0df5472d310.bin": "81a39733ff213ea648837c0687b41b927201f5ab9b48855bd09722b4811c0104",
+    "8967ff76f93afceef8ee7f5aa6206ee8.bin": "8c120a33e349bd0fba0210326c8ecacfeb038ad54518416901f46ace48579ca3",
+    "922d9709abce6aef77c7acd0ee6784e8.bin": "1e8cfcd38cf3679fbaf57faaedc8a509dc36befc082463a467c52ba669d011c7",
+    "cd96bbcc0a689ceb7de15f8f5be3333f.bin": "9038a4841508d6d4b2c79c171a0c760905bce417bd304ec78bee1de24d4adf08",
+    "34ecf871409c1df27538198ba45f86e5.bin": "c9e9ef15e3f63107f62f9d3b125965634db846cdda0b6e50ea0b9e317dec8ac9",
+    "dd62d79f9208f9c2d472868f34a9b814.bin": "555d7672f3a5ac125595e264bee639159236c6578f05a1d73dfc6437b24a7533"
+  },
+  "meshInventory": {
+    "/Game/Characters/ModularOutfit20260924/BarePalmV7/M4/SK_M4_BareArmsV7": {
+      "sha256": "a2aa5a2901da6edd4fbc772597f1dfa1bb807b9146499127a2577915f7af4298",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M4/SK_M4_14b12f794a_WristCoverage": {
+      "sha256": "9e197828d1a992d108ee29933241fc5bc47e3fb80eb83fa70bccefc58341e0be",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/M4/SK_AT_Gauntlets_M4": {
+      "sha256": "9047435e0913c2a4365753df01570649a202794b3a4dd48afcb79539197da0f6",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/M4/SK_KP_Gauntlets_M4": {
+      "sha256": "265e4fff370e9362a8cb77a7f1ed5ea6e83cda1c7bd3d8ddeef5ccac6f3af75f",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_a0137e2bf9ebc11ee333": {
+      "sha256": "0a9057db5181e5bfd5403a5d2ca2de728ec33942c2dbaec2ff4a83396dd49073",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/M4/SK_M4_BlueMageGloves": {
+      "sha256": "1281521a259e4656019fa2d55d7d230270f8294afd2e24123ef1a7c2fcd2da40",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M4/SK_M4_ca1958a3f1_WristCoverage": {
+      "sha256": "71914c80588fdede50c2403b0913e70a65583ea18fa4fb80314d87201d07ed50",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/M4/SK_M4_BlackLeatherDetail": {
+      "sha256": "7b44d8b5f3010906d172f1e71a291c74f7d9045e08630eab7c39c83c073fe522",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/M4/SK_M4_Tactical_Detail": {
+      "sha256": "c47b1ccae15c144a74e440b6ed0bbc69975f3fdd10a87d0a5445128e278b571d",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/M4/SK_SC_Gauntlets_M4": {
+      "sha256": "f22dec1fadc524c8771a6af6ed6af20d597d9b7deb62c4b6e7d801e32ca3d707",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/M4/SK_ST6_Gloves_M4": {
+      "sha256": "ecfcd5ab75c4e46a09408eea2ae5282079d22d5f315610c9ed96f7838200696c",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_98dec13686f4ff5d015f": {
+      "sha256": "abe3fd8a106722b0c75f8fd8e9b40fac7b98958cf39819d014d3fa0b518cc3c9",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/M4/SK_AM_Gloves_M4": {
+      "sha256": "4496765285e5c6a3a1b7384a38289cbd9757e6cc3ad7704aeaab56e7a3c094f4",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/M4/SK_ObsScholarGloves_M4": {
+      "sha256": "7af251c61fe8839c3b0787be6e83b813e11b936840f777a745f629ccf76be870",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/M4/SK_BanditGloves_M4": {
+      "sha256": "4f4b6df0fb5b53f3065cfeae9386bf018c002221588796f4cc76296778aa1126",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/M4/SK_PG_Gauntlets_M4": {
+      "sha256": "93ef968b170a7c620f2533557206046252c59cc5cc25cf5be7a905292aa9e38f",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Weapons/M4HK416Replica/SK_M4_FoldingSights_HK416": {
+      "sha256": "5e0f2bfe5e60f4729b788fe95b3a168de9f9878c6099c4ce4769fe5c1479f209",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/AKMIntegration/SovietFab/RearGrip20260913/SK_AKM_MannyNative": {
+      "sha256": "e3d9c8ab8020e7b9730a20dfb428d18a2ebc47f9146bf0e3d0257b723485a607",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BarePalmV7/AKM/SK_AKM_BareArmsV7": {
+      "sha256": "ab6a1bb082d8b1534374a65742a4311c7b7c47f1bce407b9a3dc332436cd9799",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/AKM/SK_AKM_ca790fe739_WristCoverage": {
+      "sha256": "db561a295025195e24cd502b03099d5258f31116d230d136e09ba96da06dc6f9",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/AKM/SK_AT_Gauntlets_AKM": {
+      "sha256": "3e0c9d8dc02e6ae82d47bb43d4abdf3822b8289574aed1a87187a629aafa8b66",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/AKM/SK_KP_Gauntlets_AKM": {
+      "sha256": "948ea30e8efbacab707e79e17dcaeb22913bd8fe0edbe954a9c44527c701ca8e",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_8d6b6f92d8f817292232": {
+      "sha256": "45b3f63923d7069667ec9789e6eeea569c68dec4ab040072424fe6439aa11562",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/AKM/SK_AKM_BlueMageGloves": {
+      "sha256": "914c3d5ef85d358cbdd9de61e7adf51d34768fd7b924f2f00b62bc97948d40ec",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/AKM/SK_AKM_3e7e177b93_WristCoverage": {
+      "sha256": "6514947aee36c00b4251a5d5da29574426cef681da045fa16479dafdc6a674ce",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/AKM/SK_AKM_BlackLeatherDetail": {
+      "sha256": "11bdfffc241b99c2d48a3814bcf23b846496540ee5dd388f3adc73505876ff86",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/AKM/SK_AKM_Tactical_Detail": {
+      "sha256": "c16b90b4e3c0ef5e26b7dffead34d17372a24c6e189c9e8f52a873a7bf605121",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/AKM/SK_SC_Gauntlets_AKM": {
+      "sha256": "2276e09b0f0ff1d7c09991e0327a1ba931ad63bd39a955a368e7bdd98142abe1",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/AKM/SK_ST6_Gloves_AKM": {
+      "sha256": "a65ed1ce40d3b9acf497c72a0847cf4df224971cfc9de672df6fcacc7f38e025",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_f7af38e24fa476101fe0": {
+      "sha256": "0f70ad03518b06c3577f38ab3a7ccf36de8737602cc15f57910865ae11292c86",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/AKM/SK_AM_Gloves_AKM": {
+      "sha256": "6998d27b892a466aef18aa735b851ac4c5b3c93d33e5df4884f9b194ac65204c",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/AKM/SK_ObsScholarGloves_AKM": {
+      "sha256": "4499c83882dc06522fde78083419be552b68b689e86aa23da0f943048a0cb5c4",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/AKM/SK_BanditGloves_AKM": {
+      "sha256": "00aa87342caaf458b423583675bcbe4303238c37c283014ff16383f05ef54de0",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/AKM/SK_PG_Gauntlets_AKM": {
+      "sha256": "01384e579af416a58df4de98c1c2407182f204eb7ebacc9cdf522a3ced3d32d9",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Weapons/AKMIronSturgeon/R25/SK_AKM_FireLance_Base": {
+      "sha256": "1d20bbdf4559c45ec0690d8ffc0aad31eee16d72640cc6c6d58b81bcf4b94c90",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/QBZ191/RearGrip20260913/SK_QBZ191_Manny": {
+      "sha256": "bdebe0be7cbfb2e6f240a1938b24307a7ca85ae14024923d7f25925a17e0aff7",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BarePalmV7/QBZ191/SK_QBZ191_BareArmsV7": {
+      "sha256": "98caef7bf0505b4a70c28b2361c6cd53f9012076bbda427de4f3a99691c29d87",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/QBZ191/SK_QBZ191_ccd2573c2a_WristCoverage": {
+      "sha256": "34b5b2aecb73b84af1ba25bb214d73b55ea1fb3ed263a862669dbe0e48916d43",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/QBZ191/SK_AT_Gauntlets_QBZ191": {
+      "sha256": "773498cb6365d5137b4240798832d68a6f1824242f28ae4ddf8e05000c154dd4",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/QBZ191/SK_KP_Gauntlets_QBZ191": {
+      "sha256": "240b9263070155e067e9bb04f7e63ca388769a8a046bdb18fc6d9ad47edad065",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_2bf6e5b0332de5f66e4f": {
+      "sha256": "c02dee48aafeb16657be9a686ac08334cf705e1f0dbf1b2067bfb1a5db69d2f7",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/QBZ191/SK_QBZ191_BlueMageGloves": {
+      "sha256": "59d06bf65f299edcbe522d3cc94e5acf6fbaa013a3146cc4e3cde3f4e4d0908a",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/QBZ191/SK_QBZ191_f7623a712c_WristCoverage": {
+      "sha256": "8c73e5b89ad98444bbfbf1a3be33877ecf66c7dadde217856ccf79d2225c75f0",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/QBZ191/SK_QBZ191_BlackLeatherDetail": {
+      "sha256": "8c161116e3c0ca6e62d1103ea6fdae53e41a3a81cce7554510558e6275d3cd7a",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/QBZ191/SK_QBZ191_Tactical_Detail": {
+      "sha256": "7e58171471b0fac60cd6b2855591a8080410b54e61ff95d8b2a98b5da4556ed8",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/QBZ191/SK_SC_Gauntlets_QBZ191": {
+      "sha256": "83d28b9e34fbde0c958be73426a7ad99b995479a8cc2e9c2f7cfe8e6d01763d0",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/QBZ191/SK_ST6_Gloves_QBZ191": {
+      "sha256": "564aaebf5bbdd36fd4a74b154cdc79f35b92d59749973f5c8b178cdde5940b51",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_ebf18a1993deed7c73b4": {
+      "sha256": "d1ab7cd5b07e6e876037b9dd9f40d96a3f9596abae18c76e8395d8a98ddb8053",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/QBZ191/SK_AM_Gloves_QBZ191": {
+      "sha256": "849a84d8307b65f4a651d22e982929923af7425d933e9deb1dcaace08bf5fb2e",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/QBZ191/SK_ObsScholarGloves_QBZ191": {
+      "sha256": "11bb1448c0d00f4df6d695e5d47297041d6ce7a815dff8d2f19f0d06fd061b56",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/QBZ191/SK_BanditGloves_QBZ191": {
+      "sha256": "89baf627e574f2d80e3b093025d250eeef0bb3c2049d1b2da3b03f8abbf67401",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/QBZ191/SK_PG_Gauntlets_QBZ191": {
+      "sha256": "f81aa1f698f92f67970b00351ca36f798b0a148d27ef03ff900a8e5e2579ca75",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Weapons/QBZ191/Argent20261217/SK_QBZ191_Argent_Manny": {
+      "sha256": "a30f563cf4bb89b886de0e880853a67b9ecd8bf42bbfe2d8b59378888441a8f7",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/QBZ191/Obsidian20261216/SK_QBZ191_Obsidian_Manny": {
+      "sha256": "b2dd655cd5f2a49d958df2a7f634fd1abc49d971c6676a2b4fdd87593ece3bf3",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/ASH12/EclipseX_R3/SK_ASH12_EclipseX_Manny": {
+      "sha256": "12ecc5a12869b277198fda489c53dace39844629244003f6f655938529a9c8d2",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BarePalmV7/ASH12/SK_ASH12_BareArmsV7": {
+      "sha256": "9e38753ba8849d0e14da51408a5f80cd5f9f67ac6079256d904f5e1ba12824aa",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/ASH12/SK_ASH12_d7fc24b190_WristCoverage": {
+      "sha256": "4cf10b6024bfb801788e8624c936ddd18a02270762d3b6cb5924a2251a9f29bb",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/ASH12/SK_AT_Gauntlets_ASH12": {
+      "sha256": "e49cf7a2ce7331477e0b816ac8955d2b043a2f2fb232a2f8f56dfc5a9620a954",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/ASH12/SK_KP_Gauntlets_ASH12": {
+      "sha256": "7ef411bca490ae1b326082c62f4ee3e421bda02086ecb2592bb8d6a3831a9d64",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_f90141fbca300d7fd844": {
+      "sha256": "873738c2b5066132a42126bcdc2a3a0b1284fafd5da4dd29d225c7a63d6a3106",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/ASH12/SK_ASH12_BlueMageGloves": {
+      "sha256": "f751409318431989009e80c5b4cce0f892f5b6662443b430689a86d665ec1c8e",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/ASH12/SK_ASH12_9efe800a9e_WristCoverage": {
+      "sha256": "4a49823331368504bb80f4921933a8e6f0b54c301185de17ffdbbaf858d06afb",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/ASH12/SK_ASH12_BlackLeatherDetail": {
+      "sha256": "6ede5c2ec6bb6af0b61ae5ed7024a78c316d2dd0fe8062ea2c74355db3de6b89",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/ASH12/SK_ASH12_Tactical_Detail": {
+      "sha256": "69c2165b09c600caf716c42bece2e60d59b7d12ebffbed09a7a7859df914af49",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/ASH12/SK_SC_Gauntlets_ASH12": {
+      "sha256": "e7fad91203e8fda84518d93bebfa50c4a04b008685f8ad2734439d7409efe7b8",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/ASH12/SK_ST6_Gloves_ASH12": {
+      "sha256": "43366aac450a90fe713d84cad69f0f1ecb7b99211903c1a25dde944a039c70f0",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_85c923599fa484f12f85": {
+      "sha256": "c4c4db0c709fdbdf1eaf8b670123bbf1c9173384dc5cd6f05d38caa3d669f49e",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/ASH12/SK_AM_Gloves_ASH12": {
+      "sha256": "bc5e6ac804ebf2b0a2c954b9023e308affe3de83c3415c85d5ba46e8633e7881",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/ASH12/SK_ObsScholarGloves_ASH12": {
+      "sha256": "81a809ac42aa2da6a95e7b5d388b3688b22d68375c1f63295714341b98db9233",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/ASH12/SK_BanditGloves_ASH12": {
+      "sha256": "67db7cb51e56565e8d8528590038203e0dd824fc63f20a3bbde3ed6d07b49f8b",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/ASH12/SK_PG_Gauntlets_ASH12": {
+      "sha256": "27bc63fad96bb4a950bddbcc59970d9cbc995a10b6c1806cbb79f7ad3934b607",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Weapons/ASH12/RoseLine_R3/SK_ASH12_RoseLine_Manny": {
+      "sha256": "940358e245d094a10618cb92a5e8de06b6bf4fb70d47e0886ad66148e0f043de",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/ASH12/Surface20260919/SK_ASH12_Surface": {
+      "sha256": "10b7804e98161f564fc95871fd44e56357eeb48b20838305a8ebf714b62712c0",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/M16A2/Gameplay20260919/SK_M16_Manny": {
+      "sha256": "8765b9aa26d5fada76188eddeadba19e2dc7821baaa038ddb00fd64e383f2ee3",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BarePalmV7/M16/SK_M16_BareArmsV7": {
+      "sha256": "416824f0dfad3779289b296bd78a5fe94aa39a56736da8670edb1a974fde603e",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M16/SK_M16_2ecb4a7189_WristCoverage": {
+      "sha256": "916eeab0cd0d4f8788fc520663d2a760ea60a07e1c6d53ef75f0cdd5a0a1d9c0",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/M16/SK_AT_Gauntlets_M16": {
+      "sha256": "99da32f690db6429b6b48b4cb8727bc7ff6502e8be7fa0163b4f44d39d56dd73",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/M16/SK_KP_Gauntlets_M16": {
+      "sha256": "2725e95acf2333f4305bb523337f88a2098a1c3d4988b0e0b5769b4fd177f082",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_893a78b403f2398de5e9": {
+      "sha256": "7a3064d5ce9eb54a6bc9086255252dcd045bc058f32817a77c2db879d36f9a1d",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/M16/SK_M16_BlueMageGloves": {
+      "sha256": "a46991e6a71b8796db7722cedeb0ab2b753da6b827276863d80ac0cf92c59912",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/FinishR5/Edge/Companions/SK_WearPart_93fc2b738030": {
+      "sha256": "5d4f8f61759113844c14b46dbdeee36398b370f1e66ab953864f521a8d8d0b4b",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/M16/SK_M16_BlackLeatherDetail": {
+      "sha256": "f90b8292adadfa03d61f839c04068b8a9458fd633447c1b6ce1c861294f0fed5",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/M16/SK_M16_Tactical_Detail": {
+      "sha256": "83438c2101bb2101957ec74645e7548bd5911ef87ee6bb4b685a6b97bcf89b3c",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/M16/SK_SC_Gauntlets_M16": {
+      "sha256": "9543db1b47515889921b2c31bc22071dbfa2dd694f6784e7d0a7537c67df5324",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/M16/SK_ST6_Gloves_M16": {
+      "sha256": "5bc0f05bcf94da8e077daa33e6f61741e2d3ed9cdb391f57a4d9aca7a4a37480",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_42400b9fbebd3cb25cda": {
+      "sha256": "bc1768dc215056b31ce00f25675d76d1fa3abcc2aa56d5533e4a450602182264",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/M16/SK_AM_Gloves_M16": {
+      "sha256": "08bd1acc1d0759800816d457df000865d5894ad3bd1199f9bd181e40a0cbce4d",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/M16/SK_ObsScholarGloves_M16": {
+      "sha256": "4e67c9af674236bb71b091004cc5d37ae3a46727e7bb7c26cf3d4c3542b88d6c",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/M16/SK_BanditGloves_M16": {
+      "sha256": "5d7d9e34710e1ccf17b045632c6c81e1c9b1ed90f53c31f1cb8ca6d8b33a450b",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/M16/SK_PG_Gauntlets_M16": {
+      "sha256": "1868162a2bbd965117e031e99157c65ef5d106b42f04b472a890a606d00cb37f",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Weapons/M1911/RearFinish20260913/SK_M1911_Manny": {
+      "sha256": "9b8a83fc7a2dc613b45e4f28873ea8119e786b156de9c92243dd7306a14ed6db",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911/SK_M1911_BareArmsV7": {
+      "sha256": "f5ffd8d413c17af57f4f7df0da6b3dfb4bb0b4e1e920b9c3cba508c2e197be5a",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M1911/SK_M1911_36f0ae0334_WristCoverage": {
+      "sha256": "61eca520db25f87fc8745b672b2f6c0147e4e91af944d1d30498dbd014eac64f",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/M1911/SK_AT_Gauntlets_M1911": {
+      "sha256": "95086db2f4b5c477574ec664c60a09822ecf8cd6a372ad043f1869d626fbf58c",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/M1911/SK_KP_Gauntlets_M1911": {
+      "sha256": "9949940cbb8596031c0efa7d915cb0b8b04f16051f0f4b01e8622b719821dd43",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_92f5b84dae2387f88fc8": {
+      "sha256": "0d711e58d6f211578fa7c7ac7593d49c40dd09a56db93eff75bb84eecbe8191a",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/M1911/SK_M1911_BlueMageGloves": {
+      "sha256": "88889eb86ea566d5bd011805066a8266bac973c07a1ebc9b7a85d2e0aaf58953",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M1911/SK_M1911_abd8f86a95_WristCoverage": {
+      "sha256": "87f933287b946a29517e0f2af01255b790f11a1aa4dab40f7a1c11bde9fa07a1",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/M1911/SK_M1911_BlackLeatherDetail": {
+      "sha256": "2f56a8ff86aab04d9e0792e5d1d516e27a1721fba4a5ecd18ee1cd52d4f24132",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/M1911/SK_M1911_Tactical_Detail": {
+      "sha256": "30434fdd9e4625dd2eb5bd4147bd5e3a32d7a23d03b82d15e57ed8d37a8dafcc",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/M1911/SK_SC_Gauntlets_M1911": {
+      "sha256": "a1f6c2ec5a70dba26e54ad0cc096f3f479f9fc668eadfaef6ece562ed5552f5b",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/M1911/SK_ST6_Gloves_M1911": {
+      "sha256": "70b33ffc720a93b0946e20a19c1706931b5cc68272afb305abe3ed0066972945",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_c0573559290e7ca9a03a": {
+      "sha256": "23a14447c36ce00b0f0f2dcb04a2799c40bc20eab19b91748703588fa8e1fa26",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/M1911/SK_AM_Gloves_M1911": {
+      "sha256": "53c71e91f015caebc65d774971fb99d0efaec4cf5d099466e93977875b439433",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/M1911/SK_ObsScholarGloves_M1911": {
+      "sha256": "dd394f209eef142e96d0e45d268d39b8f63cf2e6ec1b284c7698e9dab353e970",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/M1911/SK_BanditGloves_M1911": {
+      "sha256": "6efbf11b0f1318946c2a0dc8944e0b37d64887cfdec90ee6b543e40980c49095",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/M1911/SK_PG_Gauntlets_M1911": {
+      "sha256": "605d1469a768787e18b43e42286f3c249fc32934f0f3678bd8cb3fe56cfe1a86",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Weapons/DanWesson715/Chrome20260914/SK_DW715_Manny": {
+      "sha256": "50ac2e48cc9c2f079a0c97d8a6f3a50f80758f69aaa55ee0ca20f73bca9827f5",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BarePalmV7/DW715/SK_DW715_BareArmsV7": {
+      "sha256": "cef9072669d58b033507abeb9717be641d84ac9e06e709e03e1cc4904416598f",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/DW715/SK_DW715_83f511493d_WristCoverage": {
+      "sha256": "9e1235d470c9d7fda77756236d94ddf1ad8ae2367679c4b9a6d6f551fcfcb761",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/DW715/SK_AT_Gauntlets_DW715": {
+      "sha256": "2e9e271e9e70996312c18f14e972990095198bf86e2ff760ca9e1e1d473bc77d",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/DW715/SK_KP_Gauntlets_DW715": {
+      "sha256": "0ec45ae2200ad81c41264c4c57e878fc26d519889077da31a9e9f9f835249136",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_7296e69639e89178085f": {
+      "sha256": "13d2c035dde1c562a865c0f200439b8ded13f8d4807f79f1bc240405ffe82f17",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/DW715/SK_DW715_BlueMageGloves": {
+      "sha256": "79937c9a62d5e5c26e221973a5171f58993302b4f6515ec66ea329a7d1fb4309",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/DW715/SK_DW715_dac984dcde_WristCoverage": {
+      "sha256": "8a59156a4107c27baed7d5091d73b63a49723779272e64c57437aac9a978a8ec",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/DW715/SK_DW715_BlackLeatherDetail": {
+      "sha256": "0000ede43e33ad0c7465f727a8d24822de54f6dbd5e7ccbf0fdcf94c1bef248c",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/DW715/SK_DW715_Tactical_Detail": {
+      "sha256": "e4181c9a93449548319179ae10c340c4054014e5987fc7c2717c9e0105a0f41f",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/DW715/SK_SC_Gauntlets_DW715": {
+      "sha256": "8f31a6c21f062c950967b642e3122a9c1c189ff46f49fae2b49a56dbcb02fddd",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/DW715/SK_ST6_Gloves_DW715": {
+      "sha256": "b32f0b521ab183cc3d3a3ff8bf2482fe7165fb0287b12870120b6130c2ab75dc",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_d7a95f292426c34350fb": {
+      "sha256": "7848b6a65ff2a72b8920fe7cee5a0759bb3a42318f35ef8e5088b9d159e98b31",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/DW715/SK_AM_Gloves_DW715": {
+      "sha256": "6a7d6652fe3ad4d97d790747f321cc8f9dd0adbd6133639c15d10325f0b07c0d",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/DW715/SK_ObsScholarGloves_DW715": {
+      "sha256": "572a6cfacbb6461ac4a3cc4cdd40bbad3eb9be37800237be23b2693643e4465f",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/DW715/SK_BanditGloves_DW715": {
+      "sha256": "68c8b3237a5cab770aea130430c0b101dd7017be45220f3c3312c237127ddd18",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/DW715/SK_PG_Gauntlets_DW715": {
+      "sha256": "48a5bb23c34add78e84f953d28ee83642ed89339e7c0842bd640c287857559c5",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Weapons/A762/Integrated20260920/SK_A762_Manny": {
+      "sha256": "fd5f338143344732af58b49133d1ef3c69133554e878d7a0d967f18a7908b64c",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BarePalmV7/A762/SK_A762_BareArmsV7": {
+      "sha256": "7dabb34cfe2de00d9fab2b0f44865818a0dc7a92a03805d293eb9568c0df5aca",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/A762/SK_A762_6d5fb96034_WristCoverage": {
+      "sha256": "33110fdcd8bcef12f22977ce847ed80033da53bc5e7073eb64ebf9c0111fe922",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/A762/SK_AT_Gauntlets_A762": {
+      "sha256": "a6e6b240d376b932c3ea3a2f25948258e8d66cf6476d080503f2deef1d5ff0de",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/A762/SK_KP_Gauntlets_A762": {
+      "sha256": "984fa8f570ee2091563424e40a061b3a58d0681f72557bd3ff4bc91f5d7e87ad",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_d940abf2f353d0ae9cbf": {
+      "sha256": "f1f092f249d965f12b9b40175271bcd5ae35f536f925b8de72342852bb1242cb",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/A762/SK_A762_BlueMageGloves": {
+      "sha256": "1bb1074d0a2950621d10a9850eed467a807769d8364b71c2069119ef5b85bdca",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/A762/SK_A762_45be83efd7_WristCoverage": {
+      "sha256": "06264eff012b951b4290f76cb40ee4731464af8463b30c49ecc06303055c526f",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/A762/SK_A762_BlackLeatherDetail": {
+      "sha256": "ec7936426ecdf0a0f34e5f577a5029b8729451e0d7a9ea236da3d8bbab9b30ec",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/A762/SK_A762_Tactical_Detail": {
+      "sha256": "825e239e3058e5c80fb201d71d678dd6c256484b9c8dd568e27dfff9572d0de6",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/A762/SK_SC_Gauntlets_A762": {
+      "sha256": "a4cd76c44c16028face75e260aa4bfdbf8fef1348671c2692e110f9ef550134b",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/A762/SK_ST6_Gloves_A762": {
+      "sha256": "2f646347c04f6b32ebd045e2fae0a6addc121cc1cc9e0a50dfc2327052ab291b",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_877df8cd48b5c4cf99b9": {
+      "sha256": "f008bc50858627b6eb5a156c9b2aecd0d40900ff4497339f55a1ee9247c4f536",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/A762/SK_AM_Gloves_A762": {
+      "sha256": "b5fe81cb3963541dee49690339502b83e41047125550f4cce0241789c96d036f",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/A762/SK_ObsScholarGloves_A762": {
+      "sha256": "29728f9174181a2749cc430e6950a22ac43a4f8a03fb9e6987f00507a60b6a6f",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/A762/SK_BanditGloves_A762": {
+      "sha256": "c80c932439bac87d4c21f4695da90686e3f7b9261b9c480d4c133aecb2f8c8fa",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/A762/SK_PG_Gauntlets_A762": {
+      "sha256": "aca8cfffb8b6aab0e28b1eb368028efb4a410d70dca8f7898e45e3e07de30392",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Weapons/SVDDragunov20260922/StockAdapter20260923/SK_SVD_ModularStock": {
+      "sha256": "449f9fe532fb95269897b3e03a80cd7b930bd43b0d29ab1979f28ad9d91b7f1a",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BarePalmV7/SVD/SK_SVD_BareArmsV7": {
+      "sha256": "47ea5de28a9f5b56012530f06825c50c744539012bddb05805bae5768a444008",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/SVD/SK_SVD_d9b5ee5f40_WristCoverage": {
+      "sha256": "2d2a0c6f4043c1c2f319bdc11b6008008af36cf6167982f8782e24f30264c674",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/SVD/SK_AT_Gauntlets_SVD": {
+      "sha256": "4eac9c8fb115c98da6ac7cc3847e560e76aff68886ba279feceda5253c319729",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/SVD/SK_KP_Gauntlets_SVD": {
+      "sha256": "66f5d0b128e878bfd47642dda6b1af2cdf800e1808666a8f866a6c3cfcad8016",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_636329a90e685eae2f22": {
+      "sha256": "a1df001e656357295ab71082f69ad9840335d1aa933ca81bc79e43170c4b5f8b",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/SVD/SK_SVD_BlueMageGloves": {
+      "sha256": "5dab761fc822dc7757d0b4d3cfe1b26fe4e8f720cd5fad4528f9d1815c05f891",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/SVD/SK_SVD_3280a88942_WristCoverage": {
+      "sha256": "5801aef59ac3183845f4afac9a20568e827b863f379779b6ec5f107d67dd8c0f",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/SVD/SK_SVD_BlackLeatherDetail": {
+      "sha256": "84135953ce0f62901cca5c374158690ef9751e71289858690c8a1b34ef8ed8b2",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/SVD/SK_SVD_Tactical_Detail": {
+      "sha256": "f2cf62ec788fe8680eec8a24d578f9d5708d30b88400af55eaab49f55dadecfc",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/SVD/SK_SC_Gauntlets_SVD": {
+      "sha256": "43ffc3ad6c4f2aca60ce543d2108401114d10371549352ee6e5b3198cac247f2",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/SVD/SK_ST6_Gloves_SVD": {
+      "sha256": "56d871914e4512baa601d0fdbe06ec0979ae453e076d1d093786ccd89913d376",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_cc90710fab228730a1ed": {
+      "sha256": "da9b3aa2c4d116c5e4b1044fedfb1c88956ed562be1e9eccf52f7303bd153545",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/SVD/SK_AM_Gloves_SVD": {
+      "sha256": "0a259dda088d69301436c172d3b543ef8940367d81fb90b42fa2c4e161a84823",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/SVD/SK_ObsScholarGloves_SVD": {
+      "sha256": "0432ba876a06103b21a3f7985937cfa583235caf300360eb8a347503d7de725b",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/SVD/SK_BanditGloves_SVD": {
+      "sha256": "40c103a30f7dde1df72d825d2037017ddb2a7bdde5cfe92e0fc892fa15856147",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/SVD/SK_PG_Gauntlets_SVD": {
+      "sha256": "6ad13de8eb04b295dcc3aad788501e0e5be184f611378da28806fa9867ed903c",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Weapons/M249/SK_M249_V7": {
+      "sha256": "8072cdeff1e53778376a6004f71586351cf4817b65afb3569c0cbe35c8e89d8e",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BarePalmV7/PKM/SK_PKM_BareArmsV7": {
+      "sha256": "6412199f8de5fa2afbfd62913fc1af68e8ff32197b520c2d75f0ea1f9d7f5a4f",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/PKM/SK_PKM_13833d21bb_WristCoverage": {
+      "sha256": "c4b5af4a98da2930a73cf755456511ae160931b16ed7ab2d6d10794877156f7f",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/PKM/SK_AT_Gauntlets_PKM": {
+      "sha256": "20fff03d64e7460dd1b7afbfc8872d888953b1e59b553f1be83a6b0d5cd08613",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/PKM/SK_KP_Gauntlets_PKM": {
+      "sha256": "929831e8aebca0ea0386a3b7d2f154816c88d7200fb63d870bc280dbf518ccde",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_25d3ca8703993a489ee2": {
+      "sha256": "a8939d9927f1d7658f4ae52470e7a85ffbbc3aa0daaa3897bedf43ceda0375dc",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/PKM/SK_PKM_BlueMageGloves": {
+      "sha256": "3babd05ab94ba6c143c2adaf6eae4e1c96357227fac25246f21e024d7985a43c",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/PKM/SK_PKM_e6cc8363b9_WristCoverage": {
+      "sha256": "c4e790b56e86c81bc4ba80bbb2b662cec33af4f74e8bdd5c477d3f3d95141fdf",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/PKM/SK_PKM_BlackLeatherDetail": {
+      "sha256": "69e543cfe14a85d7048ba8a73f7ce186f1bb3fe9f76dea5a3f6ec0c945324a0c",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/PKM/SK_PKM_Tactical_Detail": {
+      "sha256": "09cdeb6147708764c170e883874d63305dcb98ecfd4ba232f9c726e96f0b5fdf",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/PKM/SK_SC_Gauntlets_PKM": {
+      "sha256": "947126116e8f16fad90c094d9d3cb4a3c0e3f7db4225a4c815cc8f5d03c6b501",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/PKM/SK_ST6_Gloves_PKM": {
+      "sha256": "075cc872c3ae88da677ff6c9057cce26f6bdd81965c96885963529dabd2af22f",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_820da5c4a4f594558293": {
+      "sha256": "3b1a1edef88cb0fe5afe4fc4996c1539da0c1de050e7532d7f86dda0f5281446",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/PKM/SK_AM_Gloves_PKM": {
+      "sha256": "39a8c246770f80f8d4aeddb9bc26ff5b9dff0bddd26821c581132ff359a46780",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/PKM/SK_ObsScholarGloves_PKM": {
+      "sha256": "8feb34c21bb968ddd316aa79765ba333a8a1a4e18810a8337c1da609e29039f5",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/PKM/SK_BanditGloves_PKM": {
+      "sha256": "0f836195c2fb1621f25504dd2932390ac42e0e989033f2eb016f1400391feddf",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/PKM/SK_PG_Gauntlets_PKM": {
+      "sha256": "2a74dffe0648c5599df2128d7765e915e884be5cf9be485c6305cb44e1f83fad",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Weapons/PKMLowpoly20260922/Accessories14/SK_PKM_Manny_Modular": {
+      "sha256": "7ba88ccb4320644a186bdeac952630fb4ba31b45d1713ad55f854e1cdae409fe",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/AzureRunesword20260913/SK_AzureRunesword_Manny": {
+      "sha256": "f6a24c9e506b6e0ff53a1800b93b32ae5c313808e4a5e8bc29175903a64ce6fb",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BarePalmV7/RuneSword/SK_RuneSword_BareArmsV7": {
+      "sha256": "b494e2c6c2dbea6434d2139397102e00a31927170532d1077e4090b126e9ed3e",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/RuneSword/SK_RuneSword_f2763de9e9_WristCoverage": {
+      "sha256": "69a377f216ab399ae78c6c1c61d3ca1ca31d56ab9791362f751be8e2f7919916",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/RuneSword/SK_AT_Gauntlets_RuneSword": {
+      "sha256": "4e49e5f539fe559ea1ea12b7d292d70503ba5bca25b2124034ab54c4ff729243",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/RuneSword/SK_KP_Gauntlets_RuneSword": {
+      "sha256": "2d31c43e22f8763a975d8ff4bddbe7b08179c03f5636494f933c32e634964ab7",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_8be25d9e010b01742b74": {
+      "sha256": "f02cfdc84b68275e11dbf426c1561c27be281dee264129eb9dbbcff5ef80c850",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/RuneSword/SK_RuneSword_BlueMageGloves": {
+      "sha256": "35843724dc79567f207e530e89d06ea64074bb775966b31c329b4ca7adce9cf9",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/RuneSword/SK_RuneSword_1f9346431c_WristCoverage": {
+      "sha256": "fd01dc2cb45c48d1b3c66fd80f0033f141291beea34184840405612dab7911a7",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/RuneSword/SK_RuneSword_BlackLeatherDetail": {
+      "sha256": "dbb2c9b48d7e90f0e69c50a649244aa71b579736e05c7e81ee28b58eca5e9d78",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/RuneSword/SK_RuneSword_Tactical_Detail": {
+      "sha256": "5e4677a30ea48b48ab16210089ca56cb53cf4a482a9e0df15fcc7524d90574b9",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/RuneSword/SK_SC_Gauntlets_RuneSword": {
+      "sha256": "c380a0081c286837a2207cf944a4ea4bd6fc0365274b5128309beaf917334f11",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/RuneSword/SK_ST6_Gloves_RuneSword": {
+      "sha256": "b25d4f31b4185afb0a3b069494458c14a43b892ddd8c22f57da22ae16326aeb5",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_f932ea049eed749fc1ea": {
+      "sha256": "beefe6a16ae89d8045a52850ac13fd089954ba20ed38e75b41eb768302e8b961",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/RuneSword/SK_AM_Gloves_RuneSword": {
+      "sha256": "dd64ed60d2c2416fe28875d16851dd32d92d04ec579df64aba8b90e46a2c462b",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/RuneSword/SK_ObsScholarGloves_RuneSword": {
+      "sha256": "96f26c85b31f9ac71b20089fc77761c0b4f369793624021151fb1c13ebb197e9",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/RuneSword/SK_BanditGloves_RuneSword": {
+      "sha256": "d10c36df29a100d68cf5a9290633cf2a5be6af5e063afbbe65adbfc6af7293a6",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/RuneSword/SK_PG_Gauntlets_RuneSword": {
+      "sha256": "5376ed8fe090e0635f7f4309ee6bf208fe091efce39ba25a67a9839056287018",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Weapons/FrostCrystalSword20260915/SK_FrostCrystalSword_Manny": {
+      "sha256": "a05301d676472be17f7eae49929336e1e88249b58009942557fcab2f8839dab6",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BarePalmV7/FrostSword/SK_FrostSword_BareArmsV7": {
+      "sha256": "d96f0439747ab6628d62f65a7ff6f631648d30a56037803115981514a1d12cb6",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/FrostSword/SK_FrostSword_825fd8051f_WristCoverage": {
+      "sha256": "44737c4505ccec575d082c997b3422d0bd53e558581df32744ab9913c6462caf",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/FrostSword/SK_AT_Gauntlets_FrostSword": {
+      "sha256": "272008a706cb63c0bb53c498a01b9bba714e995b2c275029372102037e9f1f63",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/FrostSword/SK_KP_Gauntlets_FrostSword": {
+      "sha256": "b53b8c093a4eb5615371aa86e13959095ec7ba2b8802ee6a1858b4b778b8a43f",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_973dc634ea7816eafdc2": {
+      "sha256": "775cf758101770771873317c95fbca1b3b6742cce902373a866d7800efbcdb34",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/FrostSword/SK_FrostSword_BlueMageGloves": {
+      "sha256": "89b2ecdd4da77f008cc42140aff45104852356f5aead48450cae8154f63660bf",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/FrostSword/SK_FrostSword_4b3bdf4f24_WristCoverage": {
+      "sha256": "bcadaf7266fb28077a7499d51afd82f8ee6a22d6dfb26043e45b776f32e23141",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/FrostSword/SK_FrostSword_BlackLeatherDetail": {
+      "sha256": "9e95e293b56d8fe2f7dec73453514127f98aaf56a8e3ea18ce76196f9d854344",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/FrostSword/SK_FrostSword_Tactical_Detail": {
+      "sha256": "c5ffc4569909680b7c2c66aa1ba9e03e2dba42b56af2fdf686f0c442be75f236",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/FrostSword/SK_SC_Gauntlets_FrostSword": {
+      "sha256": "8986cba79843fe3945ccb1989bf063385f856f4744f91aa6bb5947a7dfe6b6e2",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/FrostSword/SK_ST6_Gloves_FrostSword": {
+      "sha256": "b5c0ef769533c18d8d1880fc97fc911678e6183c463e77e7f33a0e84fb3b002d",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_4a391fafd61010c1ba63": {
+      "sha256": "cc0bbd65e62c990ca0183dc32c70cd15e4d94c24286c5b6bbca02316aeeb61a8",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/FrostSword/SK_AM_Gloves_FrostSword": {
+      "sha256": "0182ebf3767f41e701fa09b5f5c32a1a2ce791dc8f808e2c2bd571731a035f48",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/FrostSword/SK_ObsScholarGloves_FrostSword": {
+      "sha256": "a0e9ff3d6e20b8cb1af26fa596efdce45428135a9226a31704b61b77cd2423c6",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/FrostSword/SK_BanditGloves_FrostSword": {
+      "sha256": "29d686d185562e9a99d56ffbfba24229db95db769f9e2efe88a5f7323d105193",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/FrostSword/SK_PG_Gauntlets_FrostSword": {
+      "sha256": "53a6c3533d2e903ac102fd2a19e5b60e0d1e0d05018c91944121afc2de1b11fe",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Weapons/FrostCrystalSword20260915/Modules20260915/SK_FrostSword_Arms": {
+      "sha256": "4d41cbd9ac8fb3961845bbfcba76c5fcc862920e0e79d2a835fb6a9bbddb6867",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BarePalmV7/FrostArms/SK_FrostArms_BareArmsV7": {
+      "sha256": "225b03ed0853978c123c0aaaa79d3190fcc07caad247c9b9facf9457bd6ab23c",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/FrostArms/SK_FrostArms_da7b8d3adc_WristCoverage": {
+      "sha256": "5c8aa5bcc6e0b0095cd8a0109010ba0ebbd37c15cb38d364c097cbd3e6a3bff4",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/FrostArms/SK_AT_Gauntlets_FrostArms": {
+      "sha256": "1d46a60fa5f0721c588585c402a701a3135128c77088253ff9ec212b350c407c",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/FrostArms/SK_KP_Gauntlets_FrostArms": {
+      "sha256": "230c2b4e507cfb9720ed947c563815bdfbf9cecf768615a0634fd4a3e5299b43",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_c5875e4a698ae5c9e1f1": {
+      "sha256": "1ca06722be887f2acc7a7d660b0771ed2719f3da577e67909e41e07a1f1d5fe0",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/FrostArms/SK_FrostArms_BlueMageGloves": {
+      "sha256": "bb05a027124f0bda1ad34d523546941b4d45dbc053dff68ac8de6aa8bbfbb9b7",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/FrostArms/SK_FrostArms_9823750602_WristCoverage": {
+      "sha256": "9c9042469a9d7d8d47b34b74901b367dced54fd07ed0a475deb8fe1c8565eaaf",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/FrostArms/SK_FrostArms_BlackLeatherDetail": {
+      "sha256": "8c66ab1fd877bfd81adcf6fa56c625469e0eb716e4d56ef8fb45d292f3194d02",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/FrostArms/SK_FrostArms_Tactical_Detail": {
+      "sha256": "8f0f23594e40ecd4a45639cd1e1a9828972492ac983fd267c31768ef51969e04",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/FrostArms/SK_SC_Gauntlets_FrostArms": {
+      "sha256": "4b33c71de8f95ef1ba13a2ec4835048879f5838a2218ecb046e6e4296ebc74ea",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/FrostArms/SK_ST6_Gloves_FrostArms": {
+      "sha256": "5157e4a8f3eb726088974de5b94d2a0af5ea1cd39f6ee2c313c9448b85a81ecd",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_ce4dcb1aa116c33ab0e1": {
+      "sha256": "4a2f042f48446c3dd48a5937f07cb963b408d59efcd1011e5388e834a4d1c504",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/FrostArms/SK_AM_Gloves_FrostArms": {
+      "sha256": "b3d8f271d64a3a917987135d00357656a8d5381a5e11a8ae062bc59a152bac08",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/FrostArms/SK_ObsScholarGloves_FrostArms": {
+      "sha256": "28aaffce91581ac2a88f91e5c2755df3b7e22efb54fd40ab2156e8bdacdc7d2a",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/FrostArms/SK_BanditGloves_FrostArms": {
+      "sha256": "fc08c10f136b3cc3a8e2a51d32f488e0333d88b98d5030b3e74f9b2766799bff",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/FrostArms/SK_PG_Gauntlets_FrostArms": {
+      "sha256": "dfe657ec4b5b2bcdadf52e1b591c7af93237f60cdfba26ff8b5f07d590ad779b",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Items/ProductionTools/GripMotion20260913/SK_Harvest_Axe": {
+      "sha256": "7b64299203cffcbae6ce339630ac5c2edd65589f4c16ebe61c4a3197cfe21094",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BarePalmV7/Axe/SK_Axe_BareArmsV7": {
+      "sha256": "d9167af16dcbe13023710266c4b993400c7cdb77013030915edd49d19269fec3",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/Axe/SK_Axe_191687429f_WristCoverage": {
+      "sha256": "cb2469e6c1fead8f26affa7a5e5e9fe364834cd8144f37fa176766f792c418b9",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/Axe/SK_AT_Gauntlets_Axe": {
+      "sha256": "97bb19abcb0a2c087984626558a32b2752f45c2f56522bff670ce223cdd4fe84",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/Axe/SK_KP_Gauntlets_Axe": {
+      "sha256": "4fa8079178d88a83785a0749ec077955bbd20c5f5795f927a8d80c4a1ef157cb",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_839168bbd7d928f9e698": {
+      "sha256": "443551c73cc6ddf0fd3433079bfc1c17f13143c5bfa87b9ac7d47b34bb7aa4c0",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/Axe/SK_Axe_BlueMageGloves": {
+      "sha256": "4cd13c54552049a29c087ea0ad68ee7ec46f53fb79a2b4e454e1de1bdf5a3e44",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/Axe/SK_Axe_8c083f1313_WristCoverage": {
+      "sha256": "128ec66e1f53a0cfa3988d480c829cc65678f1398636348cc27eebfffc74be1c",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/Axe/SK_Axe_BlackLeatherDetail": {
+      "sha256": "69df419007fa05d7df83cf8fc03e46ee6315cc8b22926e0008255b51ac257022",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/Axe/SK_Axe_Tactical_Detail": {
+      "sha256": "7db3505b2772b2d08159e7354fe30c9edca834f5672c0a512070b9416218d4a8",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/Axe/SK_SC_Gauntlets_Axe": {
+      "sha256": "82a3faec6621ca3f1d14e267649929de71216e649a71d2242cdca4efb9423508",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/Axe/SK_ST6_Gloves_Axe": {
+      "sha256": "414cf826f5adc3a36e1fe910ae25eafe3c40e73dd0963921a8840845cc772ead",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_559f6f46755124b8fe52": {
+      "sha256": "279fa21e7b781f601003a854cdd94a57246137e58c6a053b6f3b00ae67b3c408",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/Axe/SK_AM_Gloves_Axe": {
+      "sha256": "84c33084e89f2db8ffd44d026daea931dc79021a9e17c8576fd5b14a05611036",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/Axe/SK_ObsScholarGloves_Axe": {
+      "sha256": "d6d8c12096831a27011b69f72f53e6736a8aa61016da8de581f82ad5ab9dc9a2",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/Axe/SK_BanditGloves_Axe": {
+      "sha256": "fab9c923faeacab079e57d282a6232c57138c7ff0462abaf84d9c4b948182de1",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/Axe/SK_PG_Gauntlets_Axe": {
+      "sha256": "e23b4083caef70ef80c68dcae4bcae3569e47fd19ee5fa78a7b38d767b5dafdc",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Items/ProductionTools/RusticPickaxe20260919/SK_RusticPickaxe": {
+      "sha256": "3808a5a23181a838bbbfd072920f3701a9dffc0c7168543f2c61f5ef35048731",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BarePalmV7/Pickaxe/SK_Pickaxe_BareArmsV7": {
+      "sha256": "a534f1f68d145bd4401cec74b5ee5113e197ef5ffda12e7f79aa73b4f3593312",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/Pickaxe/SK_Pickaxe_42fbe5045e_WristCoverage": {
+      "sha256": "18cfb86254878d0693ea17aa68d5c4459c99fc62e68a44d279ea854ff080fa13",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/Pickaxe/SK_AT_Gauntlets_Pickaxe": {
+      "sha256": "f5c76e282cef9afd3b4b44ee53f0c7fd37d635cf9fd7639906ce515270159c46",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/Pickaxe/SK_KP_Gauntlets_Pickaxe": {
+      "sha256": "200405b9f46e6534596c37d09c167b72119092b18fe867dffe8cc35b2cf51a8e",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_c45bef70ade21ea92538": {
+      "sha256": "de30c9ce391f13ee164b69ff060f5612398cbcd6fc8f995261d353f87f0f1dca",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/Pickaxe/SK_Pickaxe_BlueMageGloves": {
+      "sha256": "6910056f28a45ddfaa9dec51cfd1c9b37eb3c6212494138eef9774101e479c8d",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/Pickaxe/SK_Pickaxe_44c82ffd78_WristCoverage": {
+      "sha256": "e9660fff7d5cb07eb7856dba725fcd5b10f86ccdc6897d370012210485a6d41a",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/Pickaxe/SK_Pickaxe_BlackLeatherDetail": {
+      "sha256": "3a51111e28bc1ad72b71b7e0e6ffacc322700c27413ebaab532eead15e036105",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/Pickaxe/SK_Pickaxe_Tactical_Detail": {
+      "sha256": "a535808f344384b5ecd882b8c04ae00a69aa674d931e19868555e9e82583e724",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/Pickaxe/SK_SC_Gauntlets_Pickaxe": {
+      "sha256": "459247d6ea5be8b591a29ce0b9b545629bc4c4a44798999d5129ddd99c7ec6fb",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/Pickaxe/SK_ST6_Gloves_Pickaxe": {
+      "sha256": "db1be03e5f3c0e6444ad020acfb061662127e3f31a4d66df7ab7a2e2a775f888",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_b29e21ee296dab24bd6e": {
+      "sha256": "eb6c6a4521286e90f3bcd3401d38c8d8dda2e8d11c5d5565231e04d6a12fb103",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/Pickaxe/SK_AM_Gloves_Pickaxe": {
+      "sha256": "7cc5d13a9c2bb2167b2ae1581da3278cf2045cb374ba56777c5bd311f4580a7f",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/Pickaxe/SK_ObsScholarGloves_Pickaxe": {
+      "sha256": "753bad7e833c8a406623b8adc29e218b28f66dcae28adb3fd5e02dd238b3aa58",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/Pickaxe/SK_BanditGloves_Pickaxe": {
+      "sha256": "78946a98bb96d271a4c7f7f2785261c0c8a81bff6a802537df8e1e15f3e1c88c",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/Pickaxe/SK_PG_Gauntlets_Pickaxe": {
+      "sha256": "d061c4f62ad88ec4744732b6d46319229b5d96712c09539da97a5b117b35d42c",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Weapons/PistolDualWield20260914/DW715/l/SK_Dual_DW715_l": {
+      "sha256": "4455dd52d0a20fe4cbb5960ed9fea9278de817974883a5848eb78d308b3782ca",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BarePalmV7/DW715_l/SK_DW715_l_BareArmsV7": {
+      "sha256": "2676abb997456af06d58e1ebacc8ed72732dab860a907919900a35e4fd50bdac",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/DW715_l/SK_DW715_l_056bc315cb_WristCoverage": {
+      "sha256": "adac4a89ea78eeb63d8addc3e4c3e7890b6ed9963fee8a5a058d342e22aca265",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/DW715_l/SK_AT_Gauntlets_DW715_l": {
+      "sha256": "8c255c93dfa91bd057a983d696ac828d9d63a0d2ac4d41bcba7480755d809e86",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/DW715_l/SK_KP_Gauntlets_DW715_l": {
+      "sha256": "43866ced4c7df0941ea81f3e2a4f984e192d530c1b29bf748cb3accb96edc0ee",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/WorldR1/Fitted/SK_WL_TS01_CoyoteGloves_DW715_l_655f64b02c": {
+      "sha256": "07e32e6fbce21a60afd0a88fde6e1067adfe9fc6a6fa82c849aa302cc3623089",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/DW715_l/SK_DW715_l_BlueMageGloves": {
+      "sha256": "bfa997a54db7b5c48c5404b964fcd3806596a46e70d6a6e5dde5078f06e32dc8",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/DW715_l/SK_DW715_l_7d482bf5c1_WristCoverage": {
+      "sha256": "6f529264f034ced8e02a04e5b87ea23cdc5cd3518b710283a0e1db090a1e75f8",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/DW715_l/SK_DW715_l_BlackLeatherDetail": {
+      "sha256": "2b89660de8a8b9ae160bde4d5925db54e66054f0c87963e93c16bb803e8cbe62",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/DW715_l/SK_DW715_l_Tactical_Detail": {
+      "sha256": "753f275f58f2b4df26b01d605cf90eb3ef0936d464bc62ce888c0597d771231b",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/DW715_l/SK_SC_Gauntlets_DW715_l": {
+      "sha256": "b7378e6b80480572034b152d00d2b8380f745e1fc88efddfa263d226a653ae32",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/DW715_l/SK_ST6_Gloves_DW715_l": {
+      "sha256": "332388700ae3f065a05d140e17e113870b872bf366bab1616f9f42165c593924",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/WorldR1/Fitted/SK_WL_TS01H_Gloves_DW715_l_687e37ac55": {
+      "sha256": "584a264569f4ccf6b9a1b6e2ae23585d891f826ef0a146700f8d6f207cea3524",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/DW715_l/SK_AM_Gloves_DW715_l": {
+      "sha256": "59a86faabfe58663aac7765083a93b8ba47d50c3106a8d090b891ef8e50d88bf",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/DW715_l/SK_ObsScholarGloves_DW715_l": {
+      "sha256": "3386b0471537c541816f328c6890dd6a12b97c09f455f386c602c04b200f071f",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/DW715_l/SK_BanditGloves_DW715_l": {
+      "sha256": "cd1865d6107ed57ec517b6c59be44704323e91a5cc294a69bd3675547b5ce939",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/DW715_l/SK_PG_Gauntlets_DW715_l": {
+      "sha256": "064e50178ea73ca007dd5f2551c99448470fec49fcecc5852ff795465467085c",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Weapons/PistolDualWield20260914/DW715/r/SK_Dual_DW715_r": {
+      "sha256": "109e1ef6ff1e44a4e60bc3a2404abd25b3916c035aab73c79aacabf8422fd984",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BarePalmV7/DW715_r/SK_DW715_r_BareArmsV7": {
+      "sha256": "749bcfbc14345ffd35f3f8fc0caab36072e2dc18e76ef1e6b5d581b140457106",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/DW715_r/SK_DW715_r_c0668d4b17_WristCoverage": {
+      "sha256": "296377d24e5a03d38008000cb59f0212fe2a607af1a4efe18618da488c908533",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/DW715_r/SK_AT_Gauntlets_DW715_r": {
+      "sha256": "314e281773a4a8e2f0a0d752207ee41b67677554563779e48b206e97062cf7ae",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/DW715_r/SK_KP_Gauntlets_DW715_r": {
+      "sha256": "0ea98af6a8c676a3b943f0a9fc2ecf2362e72987a0c6b8720da7d354951acd2e",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_16c556ff05eacba04399": {
+      "sha256": "0c7270e39eb1ea9431df94961d903fc9a9f8cac4c6cb32484768041227eacdd7",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/DW715_r/SK_DW715_r_BlueMageGloves": {
+      "sha256": "c46ea4f14c653fa4f75a762ed7bf62c0407b4762366d5e25cb39a7d353be6f7b",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/DW715_r/SK_DW715_r_a098c62b49_WristCoverage": {
+      "sha256": "6adf036c935aaf50006de73ea2ff94e65c20b7bc622ee36012426a799e2a9f11",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/DW715_r/SK_DW715_r_BlackLeatherDetail": {
+      "sha256": "365aae94d3a72d83d3a468a56d34dfa70dfe6bda54f6b3ca67e45cf70050a745",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/DW715_r/SK_DW715_r_Tactical_Detail": {
+      "sha256": "68f5c6bca2fc528e3c26623082e3c3afc14c818deaf8b29c4347d8c9e2234cac",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/DW715_r/SK_SC_Gauntlets_DW715_r": {
+      "sha256": "6ebd1d29141dfd1ef4d55245f49f25d3c129e3aef1801d721f41b85da5a2c92b",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/DW715_r/SK_ST6_Gloves_DW715_r": {
+      "sha256": "7292f2f01e93a17932da13c12920bbfd8e3b1a9450a04fd1d8006b95c53175a3",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_e6263890b9cd09befd40": {
+      "sha256": "99480c8621643f7e6fadbda9c5641ebad1da71e38f97b80d742fb385abd0508c",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/DW715_r/SK_AM_Gloves_DW715_r": {
+      "sha256": "313bdc11d7f37534ec56728639ca7b32e83f43c3272f2aefddf03f447c8ee32f",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/DW715_r/SK_ObsScholarGloves_DW715_r": {
+      "sha256": "4b0a5cd2e490883377a20ebc0f3ac1f0facbc3afcd4a09f5fecd219629387c8b",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/DW715_r/SK_BanditGloves_DW715_r": {
+      "sha256": "12794177fb7da7fdd618854aecc0bcd13e16b2298aa0566e2e91c78f5a3cc7a6",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/DW715_r/SK_PG_Gauntlets_DW715_r": {
+      "sha256": "eaa9b8255dd6793658249b9271f0b81d8cebbcd9fdf9396aa82db847d519e292",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Weapons/PistolDualWield20260914/M1911/l/SK_Dual_M1911_l": {
+      "sha256": "903087c51c3452be9ca174007f35b21f512288d79805d6ad5611d193fa59ba47",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911_l/SK_M1911_l_BareArmsV7": {
+      "sha256": "75aa998fa1d90b93d2cd7116bca32b1984385186417f2998098415939100e176",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M1911_l/SK_M1911_l_711a1c8444_WristCoverage": {
+      "sha256": "b7dac6e5d782b57f5560ec618a348af73d801f6e37ee63b1291ac2f20ca3278a",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/M1911_l/SK_AT_Gauntlets_M1911_l": {
+      "sha256": "17659a35964417c1a689dbb62623742b09fbc21d21d5469d62e3329439b389aa",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/M1911_l/SK_KP_Gauntlets_M1911_l": {
+      "sha256": "c0b54cab29706ed97042499acf42ed3227823ad1e9c2bd860f20377c9ee817aa",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/WorldR1/Fitted/SK_WL_TS01_CoyoteGloves_M1911_l_bb8b21ed7b": {
+      "sha256": "fb33541fe70e213cd177396894142d8a65dc9142c62ab754039e8da1036f4fd9",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/M1911_l/SK_M1911_l_BlueMageGloves": {
+      "sha256": "44451bb6d95a07ae568d2527fc2f5b0e5461d1303335e34e9553cf8654da0ef8",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M1911_l/SK_M1911_l_b5b449d259_WristCoverage": {
+      "sha256": "ea6f622068b592fb6355c20680f323ed49b3b7a3aea2d507929d28999a59999c",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/M1911_l/SK_M1911_l_BlackLeatherDetail": {
+      "sha256": "ec18c06074456500b5523863dc915d3a26d07d0a15328f291a1af3c322cfabd7",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/M1911_l/SK_M1911_l_Tactical_Detail": {
+      "sha256": "8629e6246e4f9d61323617c98c54991a275412e80f9f719c0b86593bf79546f0",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/M1911_l/SK_SC_Gauntlets_M1911_l": {
+      "sha256": "0995ee74655b9a918c39fa73c6cd580cdaf72187f900a4c7633518468048b41c",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/M1911_l/SK_ST6_Gloves_M1911_l": {
+      "sha256": "055c5c8b7aad210114ce21885e270817a9e207d33b9f564623bb351a5a90f324",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/WorldR1/Fitted/SK_WL_TS01H_Gloves_M1911_l_13f3e58009": {
+      "sha256": "f9e1742968f9c0875de639b8e73159384fd5959fa459f41cb1cd64aacd7551b7",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/M1911_l/SK_AM_Gloves_M1911_l": {
+      "sha256": "effcff4027958e62e643d45fc433564e98f6d4a5e2fd20c56b4861447a73d557",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/M1911_l/SK_ObsScholarGloves_M1911_l": {
+      "sha256": "0bcf3798f2267997b7659f742025f2e89698e3db5ed4326103346cb8e173eb9a",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/M1911_l/SK_BanditGloves_M1911_l": {
+      "sha256": "8775f21a7b296212fa4ad4526acc5bfffde23c0f688b7ef7d03b92ab6b4d388b",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/M1911_l/SK_PG_Gauntlets_M1911_l": {
+      "sha256": "199084f897dcc1cfa0a3cbec3bfa38e6f022c05a7c224732051b0eb692b7d4d8",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Weapons/PistolDualWield20260914/M1911/r/SK_Dual_M1911_r": {
+      "sha256": "58ae70df1d565be90aba9d3c941833d770421534ff6af22f7aa4da3d3ef2e419",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BarePalmV7/M1911_r/SK_M1911_r_BareArmsV7": {
+      "sha256": "6ee42d569a3995ac2a9e488a2b60e094cc6c5ded6493d664dde760d5885eb467",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M1911_r/SK_M1911_r_45abd75594_WristCoverage": {
+      "sha256": "18bbaeff8946ec047609b3cdee51cf627378e51edbe375aa1ed535d2c61ddf2a",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/M1911_r/SK_AT_Gauntlets_M1911_r": {
+      "sha256": "32b4a77035ef9194b16371ef115fd78c7b959fd7a90b76ca1f7962a9167d3d16",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/M1911_r/SK_KP_Gauntlets_M1911_r": {
+      "sha256": "79fec2eb8a14a27a410d91a83d8cdab46bf6be73a39337a63e6217bec69b2eca",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_26405db7f21f61a6da91": {
+      "sha256": "6acf29e12b3ffc9fbdcb22b18143ae39f601cd4f0640d29e8e1c105c81376343",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/M1911_r/SK_M1911_r_BlueMageGloves": {
+      "sha256": "fcd25cd355ad62ef26c7e46e97b77080474b42383b8e08112b717d94b3cf75d1",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M1911_r/SK_M1911_r_255d2a5d7d_WristCoverage": {
+      "sha256": "1ebb360d056bcd7eb8a6f33a27a3256267e525537ba4b089921bb98a8955ebb9",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/M1911_r/SK_M1911_r_BlackLeatherDetail": {
+      "sha256": "5f3d90f6d8d2dab53868d87b53e1033f457928174b3baa505db9d732b47e9742",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/M1911_r/SK_M1911_r_Tactical_Detail": {
+      "sha256": "be8f6e3b89ac0486a16be4828db9e40fe0926040f51def2c8bcc45c0fbbecd45",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/M1911_r/SK_SC_Gauntlets_M1911_r": {
+      "sha256": "ff85bd4f92a3323a559803ba77c9f0099e914c265b180f482e7b8d3fc99a57ee",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/M1911_r/SK_ST6_Gloves_M1911_r": {
+      "sha256": "a1bacb9882c01ef10c9282400e13c1fbcf17480f9abbde30b1afba9a843f6970",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_8c6d1e66b5ab112c71a7": {
+      "sha256": "55753610d2b1d56775ee65aa220cf195fc6a2abd9bb5a8cf81c746f5ba4dc43a",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/M1911_r/SK_AM_Gloves_M1911_r": {
+      "sha256": "852a49f0e10cf3580b0186c80693c7c04c08a5fc224c67086a3244e3eccb385d",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/M1911_r/SK_ObsScholarGloves_M1911_r": {
+      "sha256": "76d74cf23f506b24ec3b040b02c68b79b20bd81ce78431e413885f668708b352",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/M1911_r/SK_BanditGloves_M1911_r": {
+      "sha256": "edc9edea090fc01ddc598e91ae3bfa421a831ee9c5ffe1d0915be9bdc8d46243",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/M1911_r/SK_PG_Gauntlets_M1911_r": {
+      "sha256": "3dce1d9eb5263418ee23f4cab0c86b2854ad70b094af448ac3c730581def8501",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BarePalmV7/Traversal/SK_Traversal_BareArmsV7": {
+      "sha256": "be58b2acee3d1ad9602de0fdef564fcefa88609c5fe4af928c836139ff80f6b8",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/Traversal/SK_Traversal_ac119caae4_WristCoverage": {
+      "sha256": "dd80c5eecd38fc221713e3d31662d0476e1d21e357abeb40781ca418a32be20d",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/Traversal/SK_AT_Gauntlets_Traversal": {
+      "sha256": "6b8cccf6c428433cb6dd03e570fa64c545d06d3cc6075f302cb0880b17afb782",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/Traversal/SK_KP_Gauntlets_Traversal": {
+      "sha256": "bf954231450f52abb4a94a3ac6704b938818216740fcb2816a6a524416336985",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_5c5b266b5830e1588fc8": {
+      "sha256": "599f18e6086dbd21efeb15e31a8c6d2ae612f4120fc1862a1d2b7a9bf43bff75",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/Traversal/SK_Traversal_BlueMageGloves": {
+      "sha256": "dba7bf20d041516970362e217709accf301c9a5eb07860324229d014f328b3b4",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/Traversal/SK_Traversal_ecaf719ab9_WristCoverage": {
+      "sha256": "b20d7b484861a862c847116af8b3f4d284db8b127f95fed525ed032ac44d43e5",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/Traversal/SK_Traversal_BlackLeatherDetail": {
+      "sha256": "b8543a633578acac75987505770e0e131e4173500d8372cb4a04e404013e24f0",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/Traversal/SK_Traversal_Tactical_Detail": {
+      "sha256": "ab2ad6aa4608374d88417835e26d8bb3d6dab844e955eb6b85951bc061460319",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/Traversal/SK_SC_Gauntlets_Traversal": {
+      "sha256": "d6f65c3485ddae5bbceae3a2bf998f56d39d772ef073135d458da157a2fd4352",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/Traversal/SK_ST6_Gloves_Traversal": {
+      "sha256": "1cf2d97ad44ec7fcae68866c342b3a20d278dd678cce90801dcc689278b4bc98",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_a61aa9211b80233360fa": {
+      "sha256": "b5c218e3ee5fd157f7d017c11f108c1d58bf25e5732ef35f2b7dfe0b9445a9d9",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/Traversal/SK_AM_Gloves_Traversal": {
+      "sha256": "65ee1e4c1bb82506bbf54abeff5a5323856c645084712a6d0f6689fd4281dd2d",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/Traversal/SK_ObsScholarGloves_Traversal": {
+      "sha256": "a8520eb7ed7ca914036254b22be291d97f32c39d131caf66d48eb185b5b3fa50",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/Traversal/SK_BanditGloves_Traversal": {
+      "sha256": "8a1738e8b25657a8077d138e0900bbe7bc628d0c92780792d4fe7baae39fc9b9",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/Traversal/SK_PG_Gauntlets_Traversal": {
+      "sha256": "6e3cbb5705381dfb0e8186b7157546d2944c6dade805e1471afe0029b10f01fd",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Movement/Traversal/Native/SK_TraversalArms_AnimatedBounds": {
+      "sha256": "b994ae906b8d45dc020f1d5edd815a65758fed9548de614671f1323820c04c91",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Weapons/DarkBow20260925/ArmsV4/SK_Bow_BareArmsV7": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/Bow/SK_Bow_f5cf430f68_WristCoverage": {
+      "sha256": "b2bf5091aa35248732c13fcafbd06f57af0b30c75bee8b090715e63b39fab2ca",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/Bow/SK_AT_Gauntlets_Bow": {
+      "sha256": "df78a403fcfed8285dc303c210691c0b1966668da5cecce4829d7bba1a25b9b6",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/Bow/SK_KP_Gauntlets_Bow": {
+      "sha256": "c2bdd32017ce15a1ae6de89c9db970bda8a1f7789dff6c088ed0ee5bdefb5727",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_ba9b43e7c37c34b0efcf": {
+      "sha256": "0109bd1a67a53a36dd736860343c213f0cc171f633fe94c5c31f5fadab458c94",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/Bow/SK_Bow_BlueMageGloves": {
+      "sha256": "8ebeaa9a6789a49276ba7acfef7d891bc4fe14e060328aa5bd526455e9a8418f",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/Bow/SK_Bow_bb1815a212_WristCoverage": {
+      "sha256": "c81ec3fa451a1bf209b51f4ed928f0ac9c7e96e85db108798662cca5ca76293d",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/Bow/SK_Bow_BlackLeatherDetail": {
+      "sha256": "03047ec1271dd1eb973fc190ab2f2731cecf70a728c1a827000d0afb476266c9",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Tactical/Bow/SK_Bow_Tactical_Detail": {
+      "sha256": "d02841a88e940726d38f64cbeae4d13137b58b199658863b7128c9d32b4bcd1d",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/Bow/SK_SC_Gauntlets_Bow": {
+      "sha256": "0d9b8635d5874ea98212f38da6f22366f2f6fd5c31442e10fa18985a675f4dbc",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/Bow/SK_ST6_Gloves_Bow": {
+      "sha256": "4580cb12dde5f3eee86ca121581e4bd2e350f9493f1f1e0718c1990056d3d4d5",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_1bc07b391457761bcd6a": {
+      "sha256": "e6f740eed087a537217da0136d23f3fed45afa74c54da0efc723bb1d3f4a478c",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/Bow/SK_AM_Gloves_Bow": {
+      "sha256": "6a285ec2008b0332f9d1296e198638e1bad3b8fe050bc129467a66552c850154",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/Bow/SK_ObsScholarGloves_Bow": {
+      "sha256": "15e3b6f50f92b8f094cb24389dc56ee34e60a3d9ac08b8f012b934fe7346dafb",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/Bow/SK_BanditGloves_Bow": {
+      "sha256": "0fe69318bbe33cc079495a332ea9b6f6a9a84eec5314180de67aa01325526503",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/Bow/SK_PG_Gauntlets_Bow": {
+      "sha256": "20e9b89efe51fed7dd4691bf007f86276af4ca91a79900445fea73d3c5e901a4",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Weapons/DarkBow20260925/ContactV9/SK_Bow_BareArmsV7": {
+      "sha256": "24f82c23b7798a0e4c8dc0eaf7ed606b159ce6a52b9a53e5fcfb11060f37e52a",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/Bow/SK_Bow_3cced8ec73_WristCoverage": {
+      "sha256": "c85033db6c5536b58f425b982461209638feed3e1ac207da4846753b03d4d656",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Weapons/AzureRunesword20260913/Modules20260919/SK_RuneSword_Arms": {
+      "sha256": "07d298c1503c106b523f1121d0b915d0319ea2f4e08c01249910352fe692303c",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Weapons/LMG201/Production20260927/SK_LMG201_Manny": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/LMG201/Cover10/SK_LMG201_Cover10": {
+      "sha256": "4e8355d72cae12ced2688e8c612e1cd5fa7ba8388e7f956907195d6235b01f37",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/LMG201/SK_AT_Gauntlets_LMG201": {
+      "sha256": "f8fe5c21d5f33ee73c44cc55d293a81a89a60c6cd3aeb45062d48db89012ee7d",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/LMG201/SK_KP_Gauntlets_LMG201": {
+      "sha256": "81cc0bf06f2b18f1a4535711e4e665e449d669f54916eba77efcb39017c7f495",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_350018f53a8f24c766ea": {
+      "sha256": "7200aa1773a83513f097d1bdb65485326d685905ad9e133d6acc8a8a98118f9e",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/LMG201/SK_LMG201_BlueMageGloves": {
+      "sha256": "08b49c364f2084ab81114db70e58d06fbffac6e71ce70fbe89f44856ee370a71",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/LMG201/SK_SC_Gauntlets_LMG201": {
+      "sha256": "43877da0a22febcfe7352557af2e0e8e0bcffa0eff78fe36a64d26bbd1c29079",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/LMG201/SK_ST6_Gloves_LMG201": {
+      "sha256": "037b9ea3a9fccb76cb9db00d8ad9b4b05655d8a5b5c9ebe9d497626deff6f01b",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_938e0e4cca02f3107da3": {
+      "sha256": "db84a9bf61d0a2b9ab8bbbdbfed8ad8bd3ff2e66fc6f3e8157308d62781ae726",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/LMG201/SK_AM_Gloves_LMG201": {
+      "sha256": "bb6c2afa74a04df7f1295355c3348329e780be080a43bcd8dc1e35fabcf088c3",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/LMG201/SK_ObsScholarGloves_LMG201": {
+      "sha256": "eb137ffc238f4925018d6d8dd4935f45dd4f1840f1f7fac52bab9a4fa0710e6b",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/LMG201/SK_BanditGloves_LMG201": {
+      "sha256": "fd231ed20d22c03c45f54d4aab3217ff4e96ed10e0622b5a14be9675ae192194",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/LMG201/SK_PG_Gauntlets_LMG201": {
+      "sha256": "67bc724452f719456d7383139f17adfd3a785957aa2bb21fe28afcb39d4fd50a",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Weapons/G18/X13_20261218/Left/SK_G18_Manny": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/G18/X13_20261218/Single/SK_G18_Manny": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/G18/X13_R2_20261218/Left/SK_G18_Manny": {
+      "sha256": "03b1eb296a462a51fae5cce2294823ed7bcb16c23b9d7077058fa920075b940a",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/G18/X13_R2_20261218/Single/SK_G18_Manny": {
+      "sha256": "d657c9db5ba29494342852a20bcad706967df47fa13a91b6988455e0da58d31b",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/G18/Integrated20260929/Single/SK_G18_Manny": {
+      "sha256": "b23d852c8db48ab4e7f32e434b6721734b92e6fe1b1a86a125ea927bf6331854",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Weapons/G18/X13_20261218/Dual/r/SK_Dual_G18_r": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/G18/X13_R2_20261218/Dual/r/SK_Dual_G18_r": {
+      "sha256": "38e5dc2d5ebc4fe73e7e4b500c69b35c3d3056fc3c45c1ed257a3466f8ff29ff",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/G18/Integrated20260929/Dual/r/SK_Dual_G18_r": {
+      "sha256": "df8ba42c78cdfc4e01a201116593654bd58954db9e1a71e26427111f616d37e8",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Weapons/G18/X13_20261218/Dual/l/SK_Dual_G18_l": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/G18/X13_R2_20261218/Dual/l/SK_Dual_G18_l": {
+      "sha256": "6b4eb28ce1df79e7945da8c2c2347f8cda0ed74d06d8f706b8fd95cc50f6a04e",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/G18/Integrated20260929/Dual/l/SK_Dual_G18_l": {
+      "sha256": "e2d708d4e79d356d185b171387b16aae6ea38578b8497f650c13edfeef4cb076",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Weapons/HK416/Reworked20260930/SK_HK416_Manny": {
+      "sha256": "ace460eb6943ceb02863ec1af24d3655527f219949ed250f64248bb0d1e71dc8",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/PitViper2011/Integrated20261002/Single/SK_PitViper2011_Manny": {
+      "sha256": "466178b229a890e8bf0da07a0eca5ad3fceef8773c9d7faa7b9f183f59283f70",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/PitViper2011/PairSprintV5_20261218/SK_Dual_PitViper2011_r": {
+      "sha256": "5ec61b472777f18fecc7135454153cf5587c32f585a1bce2007a49244fc48948",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/PitViper2011/Integrated20261002/Dual/r/SK_Dual_PitViper2011_r": {
+      "sha256": "51c4c53c4d0cb54381448b8d9a3a048446d62cae9962ca7147779c3f5a64cb2f",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/PitViper2011/Mixed20261218/SK_Dual_PitViper2011_l": {
+      "sha256": "3cfbb891edddf57bcc3d9ca38cc252f007e03b5e82f435aa407f4375fc080438",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/PitViper2011/Integrated20261002/Dual/l/SK_Dual_PitViper2011_l": {
+      "sha256": "9586c10bc02ebef94e271bdfb23abc6c3574357e7175f7132d4800c9c15064cb",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/RSH12/SK_RSH12_Manny": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/RSH12/Dual/r/SK_Dual_RSH12_r": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/RSH12/Dual/l/SK_Dual_RSH12_l": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/RSH12/DoubleAction20261003/single/SK_RSH12_Manny": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/RSH12/DoubleAction20261003/r/SK_Dual_RSH12_r": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/RSH12/DoubleAction20261003/l/SK_Dual_RSH12_l": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/RSH12/Native71520261003/single/SK_RSH12_Manny": {
+      "sha256": "06256ab0118f2e9f984cc98a403517f8dc7c2b58994d70f538ea4a3f50106079",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Weapons/RSH12/Native71520261003/r/SK_Dual_RSH12_r": {
+      "sha256": "2cbcfb487fef6c78d3b2f9c9d39c977113767c764e30f9fc3dd9c979743d4752",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Weapons/RSH12/Native71520261003/l/SK_Dual_RSH12_l": {
+      "sha256": "5ea920149e80b442e470971f8c83ab7eac6b98cebf3e8b2a76121082caad0502",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Weapons/Super90/Cransh20261006/SK_Super90_V7": {
+      "sha256": "1627ee0b681f90617341b7cc68ca35e1647dbaf165e64d1e48e8d37f287b4b1a",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/Super90Source20261006/Super90/SK_Super90_BareArmsV7": {
+      "sha256": "28a839779c8fb29fd3556a61235012b4e825501bf409d66c2e2d1369820135d4",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/Super90/SK_AT_Gauntlets_Super90": {
+      "sha256": "257c910e15b13dac90642caec78181b55d343ea3f224a17b2ad61b9e4e0401f8",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/Super90/SK_KP_Gauntlets_Super90": {
+      "sha256": "0e70b61697edcb87d14f5c93afe7cc81a936ea3ccecfb047794a2b6e681ae975",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_1c37762a07998ec7b054": {
+      "sha256": "5ad3428164564c6fc0c26e7af52a44aad1165071e95c97f091952f5b7738cab7",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BlueMageGloves20261019/Super90/SK_Super90_BlueMageGloves": {
+      "sha256": "fdbf672d173336a1f225459a5222f9a96a11bc99b1dca07f5f772ab0f1062248",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Super90Source20261006/Super90/SK_Super90_skin_ue_field_gloves": {
+      "sha256": "71159272be8dfd0c7a32d359b751c252f0d7aee9218f938033dee390b1b577fe",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/Super90Source20261006/Super90/SK_Super90_ue_field_gloves": {
+      "sha256": "1cfe68fd2b0ef6eafd66cf551c4223fad6a4a3b80b633c95d0e1e4f227d02204",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Super90Source20261006/Super90/SK_Super90_ue_field_gloves_black": {
+      "sha256": "107c599b4f83ffcf32bc6cfe1d553e54734179a935033e7a48df45c1894eb235",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Super90Source20261006/Super90/SK_Super90_ue_original_gloves": {
+      "sha256": "8bc5d6670c6cc504d1e8410ca5622368906a33450eded71e89b76a845b61c356",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/Gauntlets/Wear/Super90/SK_SC_Gauntlets_Super90": {
+      "sha256": "286831ab1b9e67561d307f5eb8068985d33b3cbd5a1617af240344b618f4a8f3",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/Gauntlets/Wear/Super90/SK_ST6_Gloves_Super90": {
+      "sha256": "93058e90e0b710e620f44a60d4d0a831a8dcc06b59f84e64fd344fd28b886441",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/NormalsR3/Seams/SK_Tangent_e18bb22e289fb5e479c5": {
+      "sha256": "0560842d64e88941b7ac832d76f99ed95aa63a28d503dd1c05775464cb8bb81d",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ArchmageSet20261208/Gloves/Wear/Super90/SK_AM_Gloves_Super90": {
+      "sha256": "3a9fd7bb116d8a3865ebf01f30c84ef27a8dd68c1b6364a487f19c636d75fbce",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/Super90/SK_ObsScholarGloves_Super90": {
+      "sha256": "3fd1fb89667ad3b584fa136ebd944bb8fe306e23327675592b922a424c64df4f",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/BanditMarksmanSet20261209/Gloves/Super90/SK_BanditGloves_Super90": {
+      "sha256": "5d87145e558dfc146f98f76f5aface03acde4deb38dffd0a29061ccbe40bf87d",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/PlayerR2/R2/Arms/Super90/SK_PG_Gauntlets_Super90": {
+      "sha256": "00f800623cfbe62cd300e32b890ce63e551f1465424c7223862432428616972f",
+      "lods": 3,
+      "role": "glove"
+    },
+    "/Game/Weapons/SteelWarhammer20261014/SK_SteelWarhammer_BareArmsV7": {
+      "sha256": "3cb4cc36e898b255f1f5f491d6d301928c43d5e12f7d542f70ada18b3e9a9f39",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Weapons/SteelWarhammer20261014/SprintDragV1/SK_Warhammer_BareArmsSprintV1": {
+      "sha256": "850a910d8ed77b52f2a7107dd9b7fc98956663163d66649e6382803baf84aea6",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Weapons/M870/Tactical20261015/SK_M870_V7": {
+      "sha256": "b45d775ae889601da2845f9cf49e246037585c5b72e470fe1d12a1e1ca118dd9",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Weapons/M870/Arms20261016/SK_M870_BareArmsV7": {
+      "sha256": "27f613b34e7cd3d7c884a26a26f135a5f8d726edbc535c496f6ae5337d1c9066",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Weapons/SVCH/Integrated20261017/SK_SVCH_Manny": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/Saiga12K/Integrated20261017/SK_Saiga12K_Manny": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/Saiga12K/Refined20261017/SK_Saiga12K_Manny": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/Saiga12K/SurfaceRebuild20261018/SK_Saiga12K_Manny": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/SVCH/Refined20261018/SK_SVCH_Refined": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/SVCH/Refined20261018/SK_SVCH_Refined_R2": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/Saiga12K/Detail20261018/SK_Saiga12K_Manny": {
+      "sha256": "00a8820ff63301954a5bdddf19e7fb90aae725f90265c1927447916e7c6b2f2b",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/SVCH/Refined20261018/SK_SVCH_Refined_R3": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/SVCH/Refined20261018/SK_SVCH_Refined_R4": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/SVCH/Refined20261018/R5/SK_SVCH_Refined_R5": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/SVCH/Refined20261018/R8Surface/SK_SVCH_R8Surface": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/SVCH/Replacement20261018/SK_SVCH_Replacement": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/SVCH/Replacement20261018/SightsR2/SK_SVCH_SightsR2": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/SVCH/Replacement20261018/SightsR2/BoltFit/SK_SVCH_SightsR2_BoltFit": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/SVCH/Replacement20261018/SightsR2/ElbowFit/SK_SVCH_SightsR2_ElbowFit": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/SVCH/Replacement20261018/RealSights20261019/SK_SVCH_RealFoldingSights": {
+      "sha256": "503d6eeb0089fa89aec3129946697872b936b61e291d0cc1702743a120d05e23",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Weapons/M24/Gameplay20261026/SK_M24_V9": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/M24/Modular20261027/SK_M24_ModularV9": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/M24/Repair20261027/SK_M24_RepairedV9": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/M24/MotionMagazine20261027/SK_M24_MotionV9": {
+      "sha256": "87bd2f86d5f6e5ac48a29ca72d4ed1a6854f3b1e7c740ae31e11a8b470a5fd88",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Weapons/A762/V2_20261209/EMRail/SK_A762_EMRail_Manny": {
+      "sha256": "b5f72bd33f6145f0da6b334f570ba2f2b6fd04b67926e8c361d94d8b19fc6250",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/A762/V2_20261209/Amethyst/SK_A762_Amethyst_Manny": {
+      "sha256": "e829bbe360c0df86e22ab8768424ce22df96aae4b31a26526995435779b05f6d",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/AKMBlackFalcon/R2/SK_AKM_BlackFalcon_FactoryIrons": {
+      "sha256": "c18ce9e89c8fcbdf1a2f98de630dc5f373a8029dc8429b85f0fc63acc24bcdba",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/M4/FrostArcane_20261213/SK_M4_FrostArcane_HK416": {
+      "sha256": "2ca1f16e2ecad2e05ec33afa2c58f6e34d6606a940616f61006e4484bd927784",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/M4/EnergyAccelerator_20261213/SK_M4_EnergyAccelerator_HK416": {
+      "sha256": "f530f9c4dde62b97bd94a40fdbf1929af9cbcbf7eccbbd5aefdfc81c95b63788",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/HK416/SilentHunter_20261214/SK_HK416_SilentHunter_Manny": {
+      "sha256": "0c985665ee811ab93728bdbc5aade32f41419e418c134d89aa116a69b53839da",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/M16A2/DawnVerdict_20261214/SK_M16_DawnVerdict_Manny": {
+      "sha256": "eaee7c23f6d829106ead822b34feae8221e589a51e032e94e9f1b76d9f3c304e",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/HK416/HeavyHydraulic_20261214/SK_HK416_HeavyHydraulic_Manny": {
+      "sha256": "ad5b6a7ca4aa99c2236efa03b1d871687415407f73d8bfcb137b3e08b9511a9f",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/M16A2/AstralOrrery_20261215/SK_M16_AstralOrrery_Manny": {
+      "sha256": "7a52786938a6e9f6edd1eb239ab4073a58b60595091de5f0cc57300d77acba4a",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/DesertEagle/R12/Single/SK_DE50_Manny": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/DesertEagle/R12/r/SK_Dual_DE50_r": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/DesertEagle/R12/l/SK_Dual_DE50_l": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/NightjarN9/R5/Single/SK_N9_Manny": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/NightjarN9/R5/r/SK_Dual_N9_r": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/NightjarN9/R5/l/SK_Dual_N9_l": {
+      "sha256": null,
+      "lods": 1,
+      "role": "legacy"
+    },
+    "/Game/Weapons/DesertEagle/R13/Single/SK_DE50_Manny": {
+      "sha256": "1dee0d6c558b5d6e5b32beccb52a154c588c3d534f4f473d76a0b421c1a2ebf0",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/PistolFamily/R3/M1911/Single/SK_N9_Manny": {
+      "sha256": "e7fefa42636b11eac93eca52e8346d6cf2e3ffd8a95d7a0f71d4653967d4f753",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/PistolFamily/R3/M1911/Left/SK_N9_Manny": {
+      "sha256": "494096833cc0565b157282bca5e1526d0e68d46dfc32e52fcd97296e1cea46eb",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/PistolFamily/R3/M1911/r/SK_Dual_N9_r": {
+      "sha256": "156dd1cb10570b9a2e573ce5afbe8af8c6d42f89c0a44cd34c36a9d4021b76ec",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/PistolFamily/R3/M1911/l/SK_Dual_N9_l": {
+      "sha256": "5f32764986a3d268ed91d1b490938f5e7d99a93b717cec073feebd8102d5ff25",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/PistolFamily/R3/DesertEagle/r/SK_Dual_DE50_r": {
+      "sha256": "a9789899ce48ddfd93678588291393b56c3e761d27b2fafe6f2ec71861bfa039",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/PistolFamily/R3/DesertEagle/l/SK_Dual_DE50_l": {
+      "sha256": "d7e5268df0b7c1fdcdffcc05eb2209c0852ab9922ce6909bfd857dfe88817c81",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/DualAkimboMW19_20261220/M1911/r/SK_Dual_N9_r": {
+      "sha256": "a4d6e06ce1249fa31630e0926ad04306e35dde5e1db77cb2a66d7b3b645189c1",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/DualAkimboMW19_20261220/M1911/l/SK_Dual_N9_l": {
+      "sha256": "91250eeb80013ee8dad15d13fcb14aebdf2b5b1a47207b3148e6bf4ea0d6f9dc",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/DualAkimboMW19_20261220/PitViper2011/r/SK_Dual_PitViper2011_r": {
+      "sha256": "422ecad0f6281f4b8d6dd72789af904e3627f77daa131a1a2fe126f9ab972c7e",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/DualAkimboMW19_20261220/PitViper2011/l/SK_Dual_PitViper2011_l": {
+      "sha256": "9748e3e210a520a9072a44c977bf9c9fdc8e6a7856b8671faeeadb9a39a014ff",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/DualAkimboMW19_20261220/DesertEagle/r/SK_Dual_DE50_r": {
+      "sha256": "b5030ab3c69d6f4b156c82b905e839eb2e0fb3bcf4f0b976b787e37b2757b128",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/DualAkimboMW19_20261220/DesertEagle/l/SK_Dual_DE50_l": {
+      "sha256": "ac25a5263dfcb14f43a6fb7d7aa15c16d03e93320a80e63309da71ab032339b1",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/DualAkimboMW19_20261220/G18/r/SK_Dual_G18_r": {
+      "sha256": "affc99928b0d5065c92adba541671cb354214852726fdb7f6d6608045fdafaee",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/DualAkimboMW19_20261220/G18/l/SK_Dual_G18_l": {
+      "sha256": "29ca9e540a7fd37db116822e3183ed63de273ba51bdc3ab4df4c2677161a4b8e",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny": {
+      "sha256": "581d5b5f06011fe8fda51b636130977a5c545470eb4c92ad4407047bf9202ff3",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny": {
+      "sha256": "bc7258ccdcac6d4774b6e4dd9b52f40b59be862b69fe61a0dd8281f49f5d20ac",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Weapons/FrontierBow_Apex_20261222/SK_FrontierBow_Apex_Manny": {
+      "sha256": "1aa4e7252d53cc1e70354267fc4d12f99d3b717e97f5d11c6a46c4b2bdd060eb",
+      "lods": 4,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M4_2d7cb8abb4": {
+      "sha256": "39e14fdbcb86a4c7fafcc8af9ca26e0c9cd25a2a15460fc215a951fc30b1756c",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M4_ba0ce7e7e9": {
+      "sha256": "92a4ad7aab238c12fed38e0d5ca4caf171975fec64f0554b5d70868226ad7d86",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_AKM_a17e5124b4": {
+      "sha256": "c83b543725dd856a5f5ddbfa155dc14d633072448c1e88220da6441d614d3fe6",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_AKM_6990fe3e07": {
+      "sha256": "e86a67655d7b890f6b7230303317c195b884043cf165b1c72caf2ce35617ab72",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_QBZ191_cd0af09874": {
+      "sha256": "97967237260e59a44c65e1396134411e2fe462d43322d62cb49658d87760f96b",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_QBZ191_bf16e88ad9": {
+      "sha256": "b1545eb2301720daa74dbac25ff1808e15f77acd457a68472e11f987c7415baa",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_ASH12_3c1d939651": {
+      "sha256": "656f27db76b0acb4b790a713f17b0c5e6ce0c41670c6d311f2562df1cb66a809",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_ASH12_778bf72d6b": {
+      "sha256": "ceb2508c5766e3c11394f52094104e62b0f5e85cc06078c8ca9cc85afa0460eb",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M16_f0249a33b4": {
+      "sha256": "6d226b42d37317b08c866f3e9f64ca7894f63d59a95eb608592274fb7049cb8f",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/FinishR5/Edge/Companions/SK_WearPart_69f91673157c": {
+      "sha256": "eeb84870760436a35d43a322c7f4252d2e3dd836cc1b505cadca19ce8fa9a1c0",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_7a35468145": {
+      "sha256": "bdc341979bd5a2760c8ecd3c2fd58a10db88994ad49ec013c2cb246cb27a5132",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_fd836e6f4a": {
+      "sha256": "31366b33ca76dfe943fd00e277b474de28fb0c0fc4d8326f6231d8dc8292ee00",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_DW715_8c3401eb34": {
+      "sha256": "6d899bace34be60d04bc5a76d5687124ff36f4c5cc5dc8af83bd59a185901881",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_DW715_dcec995244": {
+      "sha256": "0e9b22a54753cb137f858bb6573e64b0b6c824ea063cd5109188b25159994b0e",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_A762_41d74a2a96": {
+      "sha256": "d5194076996b719dcb441443b59ee0bbedefe60db68cdfa7be7f5648d976e6bf",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_A762_7958dd411f": {
+      "sha256": "02103e30a663577ac3e52210d2599f722db4b690508542085ad16ddf1f68c903",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_SVD_c4dece6078": {
+      "sha256": "a08fc4cfa405b7d8705edfd95234ff76ff564cf3e96fc567e8097561cf061b14",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_SVD_53b450b26f": {
+      "sha256": "a27775473694a156db767544fb960657414ee78dc91335c30db1c92e70fff1a6",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_LMG201_be251eb915": {
+      "sha256": "cb9807e5e7b456a25ab497a123e1ff1e9b4396fc831a231f62b6426a2d6953d7",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_LMG201_c49e00b959": {
+      "sha256": "fd2c322460cd461d05f221675be176bdd75e289be1ffb29dc7e82fdd4d8aa6e9",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_RuneSword_2fa2e7ac7c": {
+      "sha256": "60f8889d0c66c0e52dfce3c9298542b45c360e637c8bdd069459cd2aa2a6d3ce",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_RuneSword_f479b816be": {
+      "sha256": "d087021e2060ae9e169d0f9752a7f9e921b43b4587ef52cf22865eff8ebf2e8b",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_FrostSword_bedb0961a3": {
+      "sha256": "14784c449692c878111569e57cd2fb3169f710a2d1ab4c189a1dfb4cbe69e424",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_FrostSword_e3852fb383": {
+      "sha256": "4acf19bf670074e7ae3fd7c4b24cbd89c5d1f258aee0959142614e9cba29a18a",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_FrostArms_1fe8e2187b": {
+      "sha256": "4563565294e8086ca4214c6824c6740a719c6fe5501d8b64e7751867dcd69595",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_FrostArms_6c3f5f5902": {
+      "sha256": "7e522897a01433f39bda03c2f1dd3b0b0b90b9d870825a7998909181b32b68c8",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_Axe_47abd51f7e": {
+      "sha256": "a99b6e3792b89fda68d819231170f18f4f6c9c9c9df1d330af4cd9ff9286a992",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_Axe_6580f94bce": {
+      "sha256": "6589bcff895b6e5984c84d74588f0fb0ef5b5b710124e58a8e75d23d7829b07d",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_Pickaxe_d3864ab277": {
+      "sha256": "c019eb9afecdbd360a013e931bf5cec55aa40cf95473d1453a505ed47567b511",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_Pickaxe_924a23a030": {
+      "sha256": "d48a9a3f4a33f5722fd0956ca4aac10d1887efa3d9c085107cd769b07dae20f1",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_DW715_l_1059fc949b": {
+      "sha256": "b48cf22feb099f7af1f6a74f1ed7896af59e380bc6fb14f3143a9a5ae3a6b1bc",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_DW715_l_fd76e8ef06": {
+      "sha256": "b0259854700a1fbfb10155e8a7d2db23e71a3010539d9321e5beb71542066d2b",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_DW715_r_aaf6873e96": {
+      "sha256": "5b5e04efe34fad8646ad8f95d62f2b78ab4da170910703e2bbd3b681e72c13b7",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_DW715_r_11c80d8cd2": {
+      "sha256": "ce7db343ec0b70fe395607d7fc1f024648a1d2655c7b6adb2029d74a57155e6a",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_l_74a7445741": {
+      "sha256": "11cec953e1efb20aa256d5c439073b7fede62d387b593f3498d647ee2c2693dd",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_l_cbbea1b7b4": {
+      "sha256": "81e149f05ef6de33fa0bb2bd44da73db9918d84b63a6ba7cba7d63da57828d82",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_r_00ca033ac0": {
+      "sha256": "0fe3654915a96755e28635afe0f2998cf1a9b4b9c8fd6eaf41b192850c331d17",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M1911_r_51e1541f02": {
+      "sha256": "bd73b74e586ef1243727dc4c8d95896ce89ce54852c600d827fdbb81c65757e7",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_Traversal_978e8547e7": {
+      "sha256": "c8c89db471f83eb125c521bdbf99615265d71572ea0c9429b2c5b976779bf259",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_Traversal_f11b6bbfe0": {
+      "sha256": "116dac5b470e6142c9ba8c589be803418added2c5b1625e81a18e43723eaf53e",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_Bow_a4847fbb8f": {
+      "sha256": "16d32b5a3294d0c77f07964dd6617ef7aabafbe71c182fd0c85b8ee078a54777",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_Bow_f4f5afc555": {
+      "sha256": "c015b7bc32ac8892f66fbf6e3f7d054b3b51558f15049e4907493c9d64fa2c66",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_Bow_8ab7786909": {
+      "sha256": "c62fafd2c7f7872014c09b3be1875223714a8a267ad16cdaa2294f03c6f1c8a2",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_Super90_3ca77250fe": {
+      "sha256": "2899f0bf20e5087a4343491d046130ded15e6734f9b9298f4a6a423980e09153",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_Super90_6873767598": {
+      "sha256": "fa31441ccbfabd9c2696ac6e172472cfb1814c41347a855e1d876224dadf98ed",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_Super90_1ccb27296f": {
+      "sha256": "192b7b63476606ea164fe077b96f79b9578970735e752433169cbd5727c4e7fa",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_SVD_d9b5ee5f40": {
+      "sha256": "cc35c4a9f59cbe16bd6b6ffa0d907ccfe578b072e5017709be2b88ad5f4fbd54",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_M16_6378f1e4fd": {
+      "sha256": "e537e4de4d9266478ad44de8c2a5c889e45dcfefa1537c10ebcd1d70d1215ebe",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Characters/ModularOutfit20260924/WristCoverage20260929/M16/SK_M16_1240d6bb1e_WristCoverage": {
+      "sha256": "7e0a2fa3377db695c881cb14c454d6524d5fe4e3fecb5ab141a6fa755355c4ed",
+      "lods": 3,
+      "role": "hand"
+    },
+    "/Game/Weapons/OverUnder725/SK_725_Manny": {
+      "sha256": "5988da1d12b8a0f4d3b5bd1697e55655a040d83532548bcd29f74571bdad6ebb",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/OverUnder725/Stocks/SK_725_Carrier": {
+      "sha256": "077bba7397fb484aeb5ddfa84d73d4948933e9bdd4b65b8ec1c944f1c11287b8",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/OverUnder725/SK_725_Manny_Short": {
+      "sha256": "ec57648fe2a1f42e755978f7e7270130a94152086a06450006a013a2c3113453",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/OverUnder725/Stocks/SK_725_Carrier_Short": {
+      "sha256": "73f03d021820db4e35294f032c9a2e13aa9bfe17df8a16788d415de9979b9d77",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/M1911/SplitBolt_20261227/SK_N9_SplitBolt_Manny": {
+      "sha256": "5994eff2f9f14c1d5f6c7d03296830f06e26277c057f4444fb2cb55c9442072c",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/M1911/SplitBolt_20261227/SK_N9_SplitBolt_Left": {
+      "sha256": "e90c70b6f81f466ba6368fc499fcbab04c86056e139bedf6c050c36fbe77451e",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/M1911/SplitBolt_20261227/SK_Dual_N9_SplitBolt_r": {
+      "sha256": "9ce23a9f6b772018bbb690725f1cde002fb0fe5ac371a3b316c0739af52b5a2d",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/M1911/SplitBolt_20261227/SK_Dual_N9_SplitBolt_l": {
+      "sha256": "aa7eae5a253efc2e0477977037d0fb8c4548f78e4211f8b943ca71409766cf9a",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/M1911/SplitBolt_20261227/SK_Dual_N9_SplitBolt_MW19_r": {
+      "sha256": "0576868f4b9e2d7a4b588f8cb9cc9c5619375dd9ebcdb9db901320c99e758bd9",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/M1911/SplitBolt_20261227/SK_Dual_N9_SplitBolt_MW19_l": {
+      "sha256": "533ad2026582e1aa0f434dc83d66bb76946a68fe6ddf73903a13d1dd8ba4d2f5",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/SK_DE50_Ferro_Manny": {
+      "sha256": "5a9674a214a45c5c573f63b3bbcab721507907f48c48593d8d8bf13204db5596",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/DesertEagle/SovereignPyre_20261227/SK_DE50_SovereignPyre_Manny": {
+      "sha256": "843fd8fd1cb5850f88fe23a0793a7fc7ba34ad5a0fddff1e0793aec5b542b9f5",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/SK_Dual_DE50_Ferro_r": {
+      "sha256": "f348eb9bce770fc19bc707b9cc83be4ab3d87fcbc26bd5a82b6eac520f1d9252",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/DesertEagle/SovereignPyre_20261227/SK_Dual_DE50_SovereignPyre_r": {
+      "sha256": "d7b85e66ba8b7240a672f1a0c777692efc22dc46a65f9878e6793f7053594dd4",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/SK_Dual_DE50_Ferro_l": {
+      "sha256": "202ea208c10ca280ffd9b228d105006349dd2016a64c8aad35cf16e4bcdc98a7",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/DesertEagle/SovereignPyre_20261227/SK_Dual_DE50_SovereignPyre_l": {
+      "sha256": "b98c71c4d40d71dd8f24d8a98b903b1a4d47fb6e62fc10cf2ef442f1c8437c91",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/M1911/DeadeyeBounty_20261227/SK_N9_DeadeyeBounty_Manny": {
+      "sha256": "fdede424a2807616f07e9886904eaf66c2630104bb54d2d9e52f463b4990220a",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/M1911/DeadeyeBounty_20261227/SK_N9_DeadeyeBounty_Left": {
+      "sha256": "691f0cd99aab764a278fe4cb50578cbbd6620fd00d6c97717d00d87e304c9a49",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/M1911/DeadeyeBounty_20261227/SK_Dual_N9_DeadeyeBounty_r": {
+      "sha256": "44d63c83e3379e2b2810f4f34a9b27e7521594fd07645ad51e8813b26ff4cd0e",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/M1911/DeadeyeBounty_20261227/SK_Dual_N9_DeadeyeBounty_l": {
+      "sha256": "6a65b53343a6e9bdbf36e5c1e63785ab6213378c6997414189bf7cca7b8f37a1",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/M1911/DeadeyeBounty_20261227/SK_Dual_N9_DeadeyeBounty_MW19_r": {
+      "sha256": "fb666cf63afd690fb8bcc5d02445aa62e293cee84d41680c849ccd03c981f30c",
+      "lods": 4,
+      "role": "added"
+    },
+    "/Game/Weapons/M1911/DeadeyeBounty_20261227/SK_Dual_N9_DeadeyeBounty_MW19_l": {
+      "sha256": "602afe4005749686672a7a3cb88f41dafd3e47d24cce8a82dc729877433bef7a",
+      "lods": 4,
+      "role": "added"
+    }
+  }
+}

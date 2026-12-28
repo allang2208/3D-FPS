@@ -1,0 +1,57 @@
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp
+@@ -1,4 +1,5 @@
+ #include "FPSPlayerBodyComponent.h"
++#include "../Weapons/WeaponOwnershipPreloadSubsystem.h"
+ #include "../Weapons/AKMBodyExterior.h"
+ #include "../Weapons/QBZ191HeatComponent.h"
+ #include "../Weapons/Staff/StaffIlluminationProfile.h"
+@@ -84,6 +85,36 @@
+ {
+     auto* Body=GetBodyMesh();if(!Body)return;
+     if(FPSPlayerBodyWorldBodySuppressed())return;
++    // The server and the owner already hold their source mesh. A simulated
++    // proxy may receive a new equipment manifest while those assets are cold.
++    // Keep the existing attachment tree until the latest manifest can bind.
++    if(GetNetMode()==NM_Client&&Character.IsValid()&&!Character->IsLocallyControlled()&&(&Weapons==&ReplicatedWeapons))
++    {
++        TArray<FSoftObjectPath> Paths;
++        auto Add=[&Paths](const FSoftObjectPath& Path){if(Path.IsValid())Paths.AddUnique(Path);};
++        for(const auto& W:Weapons)
++        {
++            if(W.GunDefinition.IsNone() && W.PoseFamily!=TEXT("Gun"))continue;
++            Add(W.Mesh.ToSoftObjectPath());
++            Add(W.HoldClip.ToSoftObjectPath());
++            Add(W.GripProfile.ToSoftObjectPath());
++            Add(W.ReloadPropMesh.ToSoftObjectPath());
++            for(const auto& Material:W.ReloadPropMaterials)Add(Material.ToSoftObjectPath());
++            for(const auto& Material:W.Materials)Add(Material.ToSoftObjectPath());
++            for(const auto& Part:W.Parts)
++            {
++                Add(Part.Mesh.ToSoftObjectPath());
++                Add(Part.SkeletalMesh.ToSoftObjectPath());
++                for(const auto& Material:Part.Materials)Add(Material.ToSoftObjectPath());
++            }
++        }
++        if(UWeaponOwnershipPreloadSubsystem::PrepareObserver(this,MoveTemp(Paths),FSimpleDelegate::CreateWeakLambda(this,[this]()
++        {
++            if(IsRegistered()&&Character.IsValid()&&!Character->IsLocallyControlled())
++                RebuildWeapons(ReplicatedWeapons);
++        })))return;
++    }
++    else UWeaponOwnershipPreloadSubsystem::CancelSwitch(this);
+     UFPSPerformanceMetricsSubsystem::CountEquipmentRebuild(this);
+     const bool NeedsKukriRift=GetNetMode()!=NM_DedicatedServer&&Character.IsValid()&&
+         Weapons.ContainsByPredicate([](const FFPSBodyWeapon& W)
+@@ -468,6 +499,11 @@
+             }
+         ASH12Eclipse::CopyFit(Definition.Source.Get(),Weapon);
+         Weapon->SetComponentTickEnabled(false);WorldWeapons.Add(Weapon);
++#if WITH_EDITOR
++        if(FParse::Param(FCommandLine::Get(),TEXT("ArmOfficialAudit")))
++            UE_LOG(LogTemp,Display,TEXT("SWITCH_WORLD instance=%s gun=%s mesh=%s registered=%d"),*Definition.GunInstance,
++                *Definition.GunDefinition.ToString(),*Asset->GetPathName(),Weapon->IsRegistered());
++#endif
+         Motion.Mesh=Weapon;Motion.FrozenPose=Weapon->GetComponentSpaceTransforms();
+         if(auto* PropAsset=Definition.ReloadPropMesh.LoadSynchronous())
+         {

@@ -1,0 +1,120 @@
+--- a/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
++++ b/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
+@@ -298,6 +298,9 @@
+
+ void UWeaponOwnershipPreloadSubsystem::Deinitialize()
+ {
++    Switches.Reset();
++    SlotReceivers.Reset();
++    SlotPaths.Reset();
+     if (TickHandle.IsValid())
+     {
+         FTSTicker::GetCoreTicker().RemoveTicker(TickHandle);
+@@ -358,6 +361,8 @@
+         }
+     }
+     EnsureBoundToModel();
++    for(auto It=Switches.CreateIterator();It;++It)
++        if(!It.Key().IsValid()||It.Key()->GetWorld()!=World)It.RemoveCurrent();
+     const double Now = FPlatformTime::Seconds();
+     if (bDirty && Now >= NextRefreshWallSec)
+     {
+@@ -377,8 +382,9 @@
+             BoundModel = Model;
+             ModelChangedHandle = Model->OnChanged.AddWeakLambda(this, [this]()
+             {
++                // Frequent HUD/ammo publications must not continually postpone a swap.
++                if (!bDirty) NextRefreshWallSec = FPlatformTime::Seconds() + 0.10;
+                 bDirty = true;
+-                NextRefreshWallSec = FPlatformTime::Seconds() + 0.35;
+             });
+             bDirty = true;
+         }
+@@ -390,8 +396,8 @@
+             BoundGunsmith = Gunsmith;
+             GunsmithChangedHandle = Gunsmith->OnChanged.AddWeakLambda(this, [this]()
+             {
++                if(!bDirty)NextRefreshWallSec=FPlatformTime::Seconds()+0.20;
+                 bDirty = true;
+-                NextRefreshWallSec = FPlatformTime::Seconds() + 0.20;
+             });
+         }
+     }
+@@ -1531,6 +1537,17 @@
+     }
+ }
+
++bool UWeaponOwnershipPreloadSubsystem::IsDrawAsset(const FSoftObjectPath& Path,const FString& Definition)
++{
++    const FString Name=Path.GetAssetName();
++    // Ejected magazines and effect meshes are never mounted on draw. Keep
++    // these in the normal background group even for the equipped loadout.
++    if(Name.StartsWith(TEXT("SM_DropMag_"))||Name==TEXT("SM_HK416_HH_MoltenWake"))return false;
++    return Name.StartsWith(TEXT("A_"))||Name.StartsWith(TEXT("SM_"))||
++        (Name.StartsWith(TEXT("S_"))&&(IsPistolDefinition(Definition)||Name.Contains(TEXT("draw"))
++            ||Name.Contains(TEXT("raise"))||Name.Contains(TEXT("equip"))));
++}
++
+ void UWeaponOwnershipPreloadSubsystem::RebuildOwnedWeaponGroups()
+ {
+     bDirty = false;
+@@ -1549,6 +1566,7 @@
+     bool bCarriedShield = false;
+
+     TArray<FSoftObjectPath> WarehouseReservePaths;
++    TArray<FSoftObjectPath> SlotClips;
+     const UWorld* LoadWorld = GI->GetWorld();
+     bWarehouseSuspended = LoadWorld && LoadWorld->GetMapName().EndsWith(TEXT("L_Dungeon_Randomized"));
+     static const FName WarehouseGroup(TEXT("WeaponReserve:Warehouse"));
+@@ -1570,9 +1588,34 @@
+         if (!bCarried && !bMainWarehouse) continue;
+
+         TArray<FSoftObjectPath> ItemPaths;
++        // Do not bring the contents of the entire warehouse into the hand cache.
++        if (Item.Place==1) AddReceiverPaths(Item, ItemPaths);
+         TSet<EFPSBodyClipGroup> ItemBodyGroups;
+         bool bHasHammer = false, bHasShield = false;
+         GatherItemWeaponAssets(Item, Gunsmith, ItemPaths, ItemBodyGroups, bHasHammer, bHasShield);
++        if(Item.Place==1&&(Item.Cell==6||Item.Cell==9)&&IsPistolDefinition(Item.Definition))
++        {
++            const auto* Offhand=Model->Equipped(Item.Cell==6?8:11);
++            if(!Offhand||!IsPistolDefinition(Offhand->Definition))
++            {
++                // A single pistol does not require two extra rigs and the
++                // entire akimbo clip library. Rebuild when the offhand changes.
++                ItemPaths.RemoveAll([](const FSoftObjectPath& Path)
++                {
++                    const FString Asset=Path.GetAssetName();
++                    const FString Package=Path.GetLongPackageName();
++                    return Asset.StartsWith(TEXT("SK_Dual_"))||Asset.StartsWith(TEXT("A_Dual_"))
++                        ||Package.StartsWith(DualAkimboMW19Assets::Root)||Package.StartsWith(DualAkimboMW19Assets::RevolverRoot);
++                });
++            }
++        }
++        if(Item.Place==1&&(Item.Cell==6||Item.Cell==9)&&Item.Definition.StartsWith(TEXT("ue_"))
++            &&!IsPistolDefinition(Item.Definition)&&IsFirearmDefinition(Item.Definition,Gunsmith))
++        {
++            for(const FSoftObjectPath& Path:ItemPaths)
++                if(IsDrawAsset(Path,Item.Definition)||Path.GetAssetName().Contains(TEXT("_Fire_")))
++                    SlotClips.AddUnique(Path);
++        }
+
+         if (bCarried)
+         {
+@@ -1636,6 +1679,7 @@
+         }
+     }
+     ActiveWeaponGroups = MoveTemp(NextWeaponGroups);
++    PrimeSlotReceivers(*Model,MoveTemp(SlotClips));
+
+     // Sync 3P player_body.json weapon clip families for owned weapons!
+     SyncBodyClipGroups(CarriedBodyGroups);
+@@ -1753,6 +1797,8 @@
+     TArray<FSoftObjectPath> Paths;
+     TSet<EFPSBodyClipGroup> BodyGroups;
+     bool bHammer = false, bShield = false;
++    // PublicInfo has no installed body. Wait for the exact replicated mesh
++    // instead of warming a second, potentially very large factory receiver.
+     GatherItemWeaponAssets(Synthetic, Gunsmith, Paths, BodyGroups, bHammer, bShield);
+     for (EFPSBodyClipGroup Group : BodyGroups)
+     {

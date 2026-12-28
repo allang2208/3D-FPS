@@ -1,0 +1,979 @@
+{
+ "hk": {
+  "path": "/Game/Weapons/HK416/Reworked20260930/SK_HK416_Manny",
+  "batch": "build2",
+  "loaded": "bind2",
+  "old": [
+   {
+    "triangles": 987576,
+    "vertices": 540155,
+    "handTriangles": 37108,
+    "handVertices": 20533,
+    "screen": 1.0,
+    "active": 49,
+    "joint": 16
+   },
+   {
+    "triangles": 424656,
+    "vertices": 248232,
+    "handTriangles": 36820,
+    "handVertices": 20387,
+    "screen": 0.19499999284744263,
+    "active": 49,
+    "joint": 16
+   },
+   {
+    "triangles": 172824,
+    "vertices": 109914,
+    "handTriangles": 26638,
+    "handVertices": 15125,
+    "screen": 0.08699999749660492,
+    "active": 49,
+    "joint": 16
+   },
+   {
+    "triangles": 65180,
+    "vertices": 47613,
+    "handTriangles": 10312,
+    "handVertices": 6311,
+    "screen": 0.03799999877810478,
+    "active": 49,
+    "joint": 16
+   }
+  ],
+  "new": [
+   {
+    "triangles": 398762,
+    "vertices": 240302,
+    "handTriangles": 37108,
+    "handVertices": 20533,
+    "screen": 1.0,
+    "active": 49,
+    "joint": 16
+   },
+   {
+    "triangles": 171466,
+    "vertices": 108723,
+    "handTriangles": 26238,
+    "handVertices": 14918,
+    "screen": 0.19499999284744263,
+    "active": 49,
+    "joint": 16
+   },
+   {
+    "triangles": 69782,
+    "vertices": 50280,
+    "handTriangles": 11182,
+    "handVertices": 6809,
+    "screen": 0.08699999749660492,
+    "active": 49,
+    "joint": 16
+   },
+   {
+    "triangles": 26318,
+    "vertices": 23338,
+    "handTriangles": 2796,
+    "handVertices": 1958,
+    "screen": 0.03799999877810478,
+    "active": 49,
+    "joint": 16
+   }
+  ],
+  "files": {
+   "Weapons/HK416/Reworked20260930/SK_HK416_Manny.uasset": {
+    "before": "ac49da5a0212ab2ed9d5f9e5cf5e7cdfdf689c83dffbc31b4019d8737c579e7d",
+    "after": "ace460eb6943ceb02863ec1af24d3655527f219949ed250f64248bb0d1e71dc8",
+    "oldBytes": 196147638,
+    "newBytes": 90116106
+   },
+   "ColdSteelData/FirstPersonArms/V10/14ea75268ac1cfd88cb7d8cee72a19f2.bin": {
+    "before": "93a084ecce037f416c7f46710636a5393f12ec2eb4af5d34cc02800b013d1f1e",
+    "after": "3a8255fd3041b127547039834778e502367b98703541a0cda0e715a255f47252",
+    "oldBytes": 459769,
+    "newBytes": 459769
+   }
+  },
+  "binding": {
+   "outputs": 511,
+   "mapped": 640,
+   "old_total": 540155,
+   "new_total": 240302,
+   "old": "93a084ecce037f416c7f46710636a5393f12ec2eb4af5d34cc02800b013d1f1e",
+   "new": "3a8255fd3041b127547039834778e502367b98703541a0cda0e715a255f47252"
+  }
+ },
+ "silent": {
+  "path": "/Game/Weapons/HK416/SilentHunter_20261214/SK_HK416_SilentHunter_Manny",
+  "batch": "build2",
+  "loaded": "bind2",
+  "old": [
+   {
+    "triangles": 703390,
+    "vertices": 414410,
+    "handTriangles": 37108,
+    "handVertices": 20533,
+    "screen": 1.0,
+    "active": 16,
+    "joint": 16
+   },
+   {
+    "triangles": 351658,
+    "vertices": 227340,
+    "handTriangles": 36896,
+    "handVertices": 20425,
+    "screen": 0.18000000715255737,
+    "active": 16,
+    "joint": 16
+   },
+   {
+    "triangles": 154708,
+    "vertices": 109102,
+    "handTriangles": 28716,
+    "handVertices": 16221,
+    "screen": 0.07999999821186066,
+    "active": 16,
+    "joint": 16
+   },
+   {
+    "triangles": 70302,
+    "vertices": 55540,
+    "handTriangles": 13940,
+    "handVertices": 8339,
+    "screen": 0.029999999329447746,
+    "active": 16,
+    "joint": 16
+   }
+  ],
+  "new": [
+   {
+    "triangles": 321798,
+    "vertices": 220150,
+    "handTriangles": 37108,
+    "handVertices": 20533,
+    "screen": 1.0,
+    "active": 16,
+    "joint": 16
+   },
+   {
+    "triangles": 160862,
+    "vertices": 112568,
+    "handTriangles": 29464,
+    "handVertices": 16608,
+    "screen": 0.18000000715255737,
+    "active": 16,
+    "joint": 16
+   },
+   {
+    "triangles": 70758,
+    "vertices": 55631,
+    "handTriangles": 13832,
+    "handVertices": 8285,
+    "screen": 0.07999999821186066,
+    "active": 16,
+    "joint": 16
+   },
+   {
+    "triangles": 32142,
+    "vertices": 29816,
+    "handTriangles": 5484,
+    "handVertices": 3569,
+    "screen": 0.029999999329447746,
+    "active": 16,
+    "joint": 16
+   }
+  ],
+  "files": {
+   "Weapons/HK416/SilentHunter_20261214/SK_HK416_SilentHunter_Manny.uasset": {
+    "before": "4fa7a6ea2610d5632fabb461d7ac20f059700f1736814d324802e0e17fc7310e",
+    "after": "0c985665ee811ab93728bdbc5aade32f41419e418c134d89aa116a69b53839da",
+    "oldBytes": 162500974,
+    "newBytes": 85621405
+   },
+   "ColdSteelData/FirstPersonArms/V10/473e04cf802ae73cd8dc441188b4482b.bin": {
+    "before": "3129ee8ea75ba3a8e79b0721e8bd62b52032ea2f176a490fa38621a65797b4a3",
+    "after": "f48ee333f54f47c23adc8c00f783c073d8ff819fd6588e2525107bbf9049406d",
+    "oldBytes": 355683,
+    "newBytes": 355683
+   }
+  },
+  "binding": {
+   "outputs": 528,
+   "mapped": 661,
+   "old_total": 414410,
+   "new_total": 220150,
+   "old": "3129ee8ea75ba3a8e79b0721e8bd62b52032ea2f176a490fa38621a65797b4a3",
+   "new": "f48ee333f54f47c23adc8c00f783c073d8ff819fd6588e2525107bbf9049406d"
+  }
+ },
+ "heavy": {
+  "path": "/Game/Weapons/HK416/HeavyHydraulic_20261214/SK_HK416_HeavyHydraulic_Manny",
+  "batch": "build2",
+  "loaded": "bind2",
+  "old": [
+   {
+    "triangles": 756398,
+    "vertices": 489156,
+    "handTriangles": 37108,
+    "handVertices": 20533,
+    "screen": 1.0,
+    "active": 17,
+    "joint": 16
+   },
+   {
+    "triangles": 378198,
+    "vertices": 288975,
+    "handTriangles": 36632,
+    "handVertices": 20293,
+    "screen": 0.18000000715255737,
+    "active": 17,
+    "joint": 16
+   },
+   {
+    "triangles": 166406,
+    "vertices": 151059,
+    "handTriangles": 24212,
+    "handVertices": 13849,
+    "screen": 0.07999999821186066,
+    "active": 17,
+    "joint": 16
+   },
+   {
+    "triangles": 75638,
+    "vertices": 78549,
+    "handTriangles": 10504,
+    "handVertices": 6421,
+    "screen": 0.029999999329447746,
+    "active": 17,
+    "joint": 16
+   }
+  ],
+  "new": [
+   {
+    "triangles": 391198,
+    "vertices": 301677,
+    "handTriangles": 37108,
+    "handVertices": 20533,
+    "screen": 1.0,
+    "active": 17,
+    "joint": 16
+   },
+   {
+    "triangles": 195598,
+    "vertices": 172924,
+    "handTriangles": 27580,
+    "handVertices": 15622,
+    "screen": 0.18000000715255737,
+    "active": 17,
+    "joint": 16
+   },
+   {
+    "triangles": 86062,
+    "vertices": 87416,
+    "handTriangles": 12100,
+    "handVertices": 7332,
+    "screen": 0.07999999821186066,
+    "active": 17,
+    "joint": 16
+   },
+   {
+    "triangles": 39118,
+    "vertices": 44781,
+    "handTriangles": 4498,
+    "handVertices": 2976,
+    "screen": 0.029999999329447746,
+    "active": 17,
+    "joint": 16
+   }
+  ],
+  "files": {
+   "Weapons/HK416/HeavyHydraulic_20261214/SK_HK416_HeavyHydraulic_Manny.uasset": {
+    "before": "a803979df653ae8ece259832ea71129a2cf37d7675b0b69a7e9206a40ff20203",
+    "after": "ad5b6a7ca4aa99c2236efa03b1d871687415407f73d8bfcb137b3e08b9511a9f",
+    "oldBytes": 201091199,
+    "newBytes": 121913541
+   },
+   "ColdSteelData/FirstPersonArms/V10/7c3f1a9a11f7cbfc70c3eb5e565879dd.bin": {
+    "before": "e8a55da7f11b93ed095063c378290e03667d60c1bcbdbbee73e1f588cb75e86f",
+    "after": "04a59921f57850aed2a33cbadd6d3226e36a1dca7a5db8f46a2575a188b0dc98",
+    "oldBytes": 355735,
+    "newBytes": 355735
+   }
+  },
+  "binding": {
+   "outputs": 528,
+   "mapped": 661,
+   "old_total": 489156,
+   "new_total": 301677,
+   "old": "e8a55da7f11b93ed095063c378290e03667d60c1bcbdbbee73e1f588cb75e86f",
+   "new": "04a59921f57850aed2a33cbadd6d3226e36a1dca7a5db8f46a2575a188b0dc98"
+  }
+ },
+ "rose": {
+  "path": "/Game/Weapons/ASH12/RoseLine_R3/SK_ASH12_RoseLine_Manny",
+  "batch": "build3",
+  "loaded": "bind3",
+  "old": [
+   {
+    "triangles": 558424,
+    "vertices": 896602,
+    "handTriangles": 37086,
+    "handVertices": 20572,
+    "screen": 1.0,
+    "active": 84,
+    "joint": 16
+   },
+   {
+    "triangles": 167527,
+    "vertices": 304171,
+    "handTriangles": 19963,
+    "handVertices": 11605,
+    "screen": 0.18000000715255737,
+    "active": 84,
+    "joint": 16
+   },
+   {
+    "triangles": 60309,
+    "vertices": 113700,
+    "handTriangles": 7825,
+    "handVertices": 4904,
+    "screen": 0.07999999821186066,
+    "active": 84,
+    "joint": 16
+   },
+   {
+    "triangles": 20102,
+    "vertices": 37450,
+    "handTriangles": 2280,
+    "handVertices": 1643,
+    "screen": 0.029999999329447746,
+    "active": 67,
+    "joint": 16
+   }
+  ],
+  "new": [
+   {
+    "triangles": 415680,
+    "vertices": 778776,
+    "handTriangles": 37086,
+    "handVertices": 20572,
+    "screen": 1.0,
+    "active": 84,
+    "joint": 16
+   },
+   {
+    "triangles": 124704,
+    "vertices": 223612,
+    "handTriangles": 15096,
+    "handVertices": 8970,
+    "screen": 0.18000000715255737,
+    "active": 84,
+    "joint": 16
+   },
+   {
+    "triangles": 44892,
+    "vertices": 84483,
+    "handTriangles": 5890,
+    "handVertices": 3793,
+    "screen": 0.07999999821186066,
+    "active": 84,
+    "joint": 16
+   },
+   {
+    "triangles": 14964,
+    "vertices": 27779,
+    "handTriangles": 1752,
+    "handVertices": 1318,
+    "screen": 0.029999999329447746,
+    "active": 67,
+    "joint": 16
+   }
+  ],
+  "files": {
+   "Weapons/ASH12/RoseLine_R3/SK_ASH12_RoseLine_Manny.uasset": {
+    "before": "3c6b86d7bd192fb1a245ab3ba09b318df7a15d02f23f6fc7b84befcb9b236ce4",
+    "after": "940358e245d094a10618cb92a5e8de06b6bf4fb70d47e0886ad66148e0f043de",
+    "oldBytes": 286329420,
+    "newBytes": 238731976
+   },
+   "ColdSteelData/FirstPersonArms/V10/50c954afbfc2fd54c5044dbd72a150ef.bin": {
+    "before": "232732e73cb1cd53687a9d3be05ccd2d8f31c0df0b73e44013874c2884059170",
+    "after": "f743a967c7c2990d9e6d1b34e77814f4a533359a4668a107dce0aeed6fac69d1",
+    "oldBytes": 598988,
+    "newBytes": 598988
+   }
+  },
+  "mechanical": {
+   "RL_Right_flashlight": {
+    "before": {
+     "renderDeltas": 485,
+     "moving": 485,
+     "points": 235,
+     "slots": [
+      12
+     ],
+     "hash": "1705c9a20f0bfe8c925ad9f168541fe102f175c4fbe745333a7d060ac0aa7e2d"
+    },
+    "after": {
+     "renderDeltas": 485,
+     "moving": 485,
+     "points": 235,
+     "slots": [
+      12
+     ],
+     "hash": "1705c9a20f0bfe8c925ad9f168541fe102f175c4fbe745333a7d060ac0aa7e2d"
+    },
+    "matched": true
+   },
+   "RL_Right_laser": {
+    "before": {
+     "renderDeltas": 485,
+     "moving": 485,
+     "points": 235,
+     "slots": [
+      12
+     ],
+     "hash": "1705c9a20f0bfe8c925ad9f168541fe102f175c4fbe745333a7d060ac0aa7e2d"
+    },
+    "after": {
+     "renderDeltas": 485,
+     "moving": 485,
+     "points": 235,
+     "slots": [
+      12
+     ],
+     "hash": "1705c9a20f0bfe8c925ad9f168541fe102f175c4fbe745333a7d060ac0aa7e2d"
+    },
+    "matched": true
+   },
+   "RL_angled": {
+    "before": {
+     "renderDeltas": 37050,
+     "moving": 37048,
+     "points": 8086,
+     "slots": [
+      2
+     ],
+     "hash": "88a47d6927bf58744b5f7be5e0b3b3a33310b23f66b47ef3094085e1a86f5cae"
+    },
+    "after": {
+     "renderDeltas": 37050,
+     "moving": 37048,
+     "points": 8086,
+     "slots": [
+      2
+     ],
+     "hash": "88a47d6927bf58744b5f7be5e0b3b3a33310b23f66b47ef3094085e1a86f5cae"
+    },
+    "matched": true
+   },
+   "RL_brake": {
+    "before": {
+     "renderDeltas": 59441,
+     "moving": 59411,
+     "points": 12560,
+     "slots": [
+      17
+     ],
+     "hash": "e7531d5dd45941db4ef84162e5d4c63149522fd0e1bf5eaa2c4ec43fe99e89c7"
+    },
+    "after": {
+     "renderDeltas": 59441,
+     "moving": 59411,
+     "points": 12560,
+     "slots": [
+      17
+     ],
+     "hash": "e7531d5dd45941db4ef84162e5d4c63149522fd0e1bf5eaa2c4ec43fe99e89c7"
+    },
+    "matched": true
+   },
+   "RL_canted": {
+    "before": {
+     "renderDeltas": 15070,
+     "moving": 15068,
+     "points": 3014,
+     "slots": [
+      2
+     ],
+     "hash": "34c16b1a70a61672271b452fa69ca56f8d03bdc563d0013f9250403e7f6e4ffb"
+    },
+    "after": {
+     "renderDeltas": 15070,
+     "moving": 15068,
+     "points": 3014,
+     "slots": [
+      2
+     ],
+     "hash": "34c16b1a70a61672271b452fa69ca56f8d03bdc563d0013f9250403e7f6e4ffb"
+    },
+    "matched": true
+   },
+   "RL_eoth_holographic": {
+    "before": {
+     "renderDeltas": 55079,
+     "moving": 55079,
+     "points": 12400,
+     "slots": [
+      1
+     ],
+     "hash": "26863af200f064bed74bcf2ea30d2db4b8e0f58095121f3be56f88d5c5ea1763"
+    },
+    "after": {
+     "renderDeltas": 55079,
+     "moving": 55079,
+     "points": 12400,
+     "slots": [
+      1
+     ],
+     "hash": "26863af200f064bed74bcf2ea30d2db4b8e0f58095121f3be56f88d5c5ea1763"
+    },
+    "matched": true
+   },
+   "RL_extended": {
+    "before": {
+     "renderDeltas": 1244,
+     "moving": 1087,
+     "points": 334,
+     "slots": [
+      2
+     ],
+     "hash": "8ff45c7d85baca643fed5ec40cacddc8c30cbb1684e4576dc2e0c9865d98dc4b"
+    },
+    "after": {
+     "renderDeltas": 1244,
+     "moving": 1087,
+     "points": 334,
+     "slots": [
+      2
+     ],
+     "hash": "8ff45c7d85baca643fed5ec40cacddc8c30cbb1684e4576dc2e0c9865d98dc4b"
+    },
+    "matched": true
+   },
+   "RL_flashlight": {
+    "before": {
+     "renderDeltas": 485,
+     "moving": 485,
+     "points": 235,
+     "slots": [
+      11
+     ],
+     "hash": "39c60854287676f5f9dc38ec3a4dfba763f8fa7bb276d971e02ed4a16938e7da"
+    },
+    "after": {
+     "renderDeltas": 485,
+     "moving": 485,
+     "points": 235,
+     "slots": [
+      11
+     ],
+     "hash": "39c60854287676f5f9dc38ec3a4dfba763f8fa7bb276d971e02ed4a16938e7da"
+    },
+    "matched": true
+   },
+   "RL_holographic": {
+    "before": {
+     "renderDeltas": 55079,
+     "moving": 55079,
+     "points": 12400,
+     "slots": [
+      1
+     ],
+     "hash": "044bd82e1593c66468e02aece263a0b8983da5293ee5711745d3108e3b264412"
+    },
+    "after": {
+     "renderDeltas": 55079,
+     "moving": 55079,
+     "points": 12400,
+     "slots": [
+      1
+     ],
+     "hash": "044bd82e1593c66468e02aece263a0b8983da5293ee5711745d3108e3b264412"
+    },
+    "matched": true
+   },
+   "RL_laser": {
+    "before": {
+     "renderDeltas": 485,
+     "moving": 485,
+     "points": 235,
+     "slots": [
+      11
+     ],
+     "hash": "39c60854287676f5f9dc38ec3a4dfba763f8fa7bb276d971e02ed4a16938e7da"
+    },
+    "after": {
+     "renderDeltas": 485,
+     "moving": 485,
+     "points": 235,
+     "slots": [
+      11
+     ],
+     "hash": "39c60854287676f5f9dc38ec3a4dfba763f8fa7bb276d971e02ed4a16938e7da"
+    },
+    "matched": true
+   },
+   "RL_lpvo_1_6x": {
+    "before": {
+     "renderDeltas": 55079,
+     "moving": 55079,
+     "points": 12400,
+     "slots": [
+      1
+     ],
+     "hash": "044bd82e1593c66468e02aece263a0b8983da5293ee5711745d3108e3b264412"
+    },
+    "after": {
+     "renderDeltas": 55079,
+     "moving": 55079,
+     "points": 12400,
+     "slots": [
+      1
+     ],
+     "hash": "044bd82e1593c66468e02aece263a0b8983da5293ee5711745d3108e3b264412"
+    },
+    "matched": true
+   },
+   "RL_panoramic_red_dot": {
+    "before": {
+     "renderDeltas": 55079,
+     "moving": 55079,
+     "points": 12400,
+     "slots": [
+      1
+     ],
+     "hash": "044bd82e1593c66468e02aece263a0b8983da5293ee5711745d3108e3b264412"
+    },
+    "after": {
+     "renderDeltas": 55079,
+     "moving": 55079,
+     "points": 12400,
+     "slots": [
+      1
+     ],
+     "hash": "044bd82e1593c66468e02aece263a0b8983da5293ee5711745d3108e3b264412"
+    },
+    "matched": true
+   },
+   "RL_prism": {
+    "before": {
+     "renderDeltas": 15070,
+     "moving": 15068,
+     "points": 3014,
+     "slots": [
+      2
+     ],
+     "hash": "b2a642b57ab9319fe5f0aaff9673a25d87cd71e07ad2460c47abc57dd93015bd"
+    },
+    "after": {
+     "renderDeltas": 15070,
+     "moving": 15068,
+     "points": 3014,
+     "slots": [
+      2
+     ],
+     "hash": "b2a642b57ab9319fe5f0aaff9673a25d87cd71e07ad2460c47abc57dd93015bd"
+    },
+    "matched": true
+   },
+   "RL_prism_scope_2x": {
+    "before": {
+     "renderDeltas": 55079,
+     "moving": 55079,
+     "points": 12400,
+     "slots": [
+      1
+     ],
+     "hash": "044bd82e1593c66468e02aece263a0b8983da5293ee5711745d3108e3b264412"
+    },
+    "after": {
+     "renderDeltas": 55079,
+     "moving": 55079,
+     "points": 12400,
+     "slots": [
+      1
+     ],
+     "hash": "044bd82e1593c66468e02aece263a0b8983da5293ee5711745d3108e3b264412"
+    },
+    "matched": true
+   },
+   "RL_suppressor": {
+    "before": {
+     "renderDeltas": 59449,
+     "moving": 59411,
+     "points": 12560,
+     "slots": [
+      17
+     ],
+     "hash": "79cbb01f8b69fadb5e0e6a02c178b5f2bfbd788b47d79623a21c325faf32448f"
+    },
+    "after": {
+     "renderDeltas": 59449,
+     "moving": 59411,
+     "points": 12560,
+     "slots": [
+      17
+     ],
+     "hash": "79cbb01f8b69fadb5e0e6a02c178b5f2bfbd788b47d79623a21c325faf32448f"
+    },
+    "matched": true
+   },
+   "RL_thermal_scope": {
+    "before": {
+     "renderDeltas": 55079,
+     "moving": 55079,
+     "points": 12400,
+     "slots": [
+      1
+     ],
+     "hash": "26863af200f064bed74bcf2ea30d2db4b8e0f58095121f3be56f88d5c5ea1763"
+    },
+    "after": {
+     "renderDeltas": 55079,
+     "moving": 55079,
+     "points": 12400,
+     "slots": [
+      1
+     ],
+     "hash": "26863af200f064bed74bcf2ea30d2db4b8e0f58095121f3be56f88d5c5ea1763"
+    },
+    "matched": true
+   },
+   "RL_vertical": {
+    "before": {
+     "renderDeltas": 15070,
+     "moving": 15068,
+     "points": 3014,
+     "slots": [
+      2
+     ],
+     "hash": "34c16b1a70a61672271b452fa69ca56f8d03bdc563d0013f9250403e7f6e4ffb"
+    },
+    "after": {
+     "renderDeltas": 15070,
+     "moving": 15068,
+     "points": 3014,
+     "slots": [
+      2
+     ],
+     "hash": "34c16b1a70a61672271b452fa69ca56f8d03bdc563d0013f9250403e7f6e4ffb"
+    },
+    "matched": true
+   }
+  },
+  "binding": {
+   "outputs": 1070,
+   "mapped": 1263,
+   "old_total": 896602,
+   "new_total": 778776,
+   "old": "232732e73cb1cd53687a9d3be05ccd2d8f31c0df0b73e44013874c2884059170",
+   "new": "f743a967c7c2990d9e6d1b34e77814f4a533359a4668a107dce0aeed6fac69d1"
+  }
+ },
+ "eclipse": {
+  "path": "/Game/Weapons/ASH12/EclipseX_R3/SK_ASH12_EclipseX_Manny",
+  "batch": "build3",
+  "loaded": "bind3",
+  "old": [
+   {
+    "triangles": 544085,
+    "vertices": 759975,
+    "handTriangles": 37086,
+    "handVertices": 20572,
+    "screen": 1.0,
+    "active": 88,
+    "joint": 16
+   },
+   {
+    "triangles": 163225,
+    "vertices": 254165,
+    "handTriangles": 19787,
+    "handVertices": 11505,
+    "screen": 0.18000000715255737,
+    "active": 87,
+    "joint": 16
+   },
+   {
+    "triangles": 58760,
+    "vertices": 98341,
+    "handTriangles": 6842,
+    "handVertices": 4334,
+    "screen": 0.07999999821186066,
+    "active": 87,
+    "joint": 16
+   },
+   {
+    "triangles": 19587,
+    "vertices": 34221,
+    "handTriangles": 2208,
+    "handVertices": 1596,
+    "screen": 0.029999999329447746,
+    "active": 70,
+    "joint": 16
+   }
+  ],
+  "new": [
+   {
+    "triangles": 402021,
+    "vertices": 587098,
+    "handTriangles": 37086,
+    "handVertices": 20572,
+    "screen": 1.0,
+    "active": 88,
+    "joint": 16
+   },
+   {
+    "triangles": 120606,
+    "vertices": 188166,
+    "handTriangles": 16076,
+    "handVertices": 9503,
+    "screen": 0.18000000715255737,
+    "active": 87,
+    "joint": 16
+   },
+   {
+    "triangles": 61508,
+    "vertices": 100428,
+    "handTriangles": 7889,
+    "handVertices": 4944,
+    "screen": 0.07999999821186066,
+    "active": 87,
+    "joint": 16
+   },
+   {
+    "triangles": 14472,
+    "vertices": 25277,
+    "handTriangles": 1722,
+    "handVertices": 1298,
+    "screen": 0.029999999329447746,
+    "active": 70,
+    "joint": 16
+   }
+  ],
+  "files": {
+   "Weapons/ASH12/EclipseX_R3/SK_ASH12_EclipseX_Manny.uasset": {
+    "before": "1b5fb8b464dc7cea8819c26bc7afdb49bb3a7fa6f93178e2d932086dd6ba43b1",
+    "after": "12ecc5a12869b277198fda489c53dace39844629244003f6f655938529a9c8d2",
+    "oldBytes": 226379655,
+    "newBytes": 180993023
+   },
+   "ColdSteelData/FirstPersonArms/V10/ab7254c4be1d79e64a13c88bd954f58d.bin": {
+    "before": "a14a3c23da3240663b92289357702ca2d688dd562c1530ff98cce6d04a23cdef",
+    "after": "fcdc1f143a4191c4cf8491ee50ec280e87044313bb566bf388d98a1637d9c8e9",
+    "oldBytes": 598908,
+    "newBytes": 598908
+   }
+  },
+  "binding": {
+   "outputs": 1070,
+   "mapped": 1263,
+   "old_total": 759975,
+   "new_total": 587098,
+   "old": "a14a3c23da3240663b92289357702ca2d688dd562c1530ff98cce6d04a23cdef",
+   "new": "fcdc1f143a4191c4cf8491ee50ec280e87044313bb566bf388d98a1637d9c8e9"
+  }
+ },
+ "pkm": {
+  "path": "/Game/Weapons/PKMLowpoly20260922/Accessories14/SK_PKM_Manny_Modular",
+  "batch": "build2",
+  "loaded": "bind2",
+  "old": [
+   {
+    "triangles": 434665,
+    "vertices": 400070,
+    "handTriangles": 37086,
+    "handVertices": 20485,
+    "screen": 1.0,
+    "active": 16,
+    "joint": 16
+   },
+   {
+    "triangles": 186905,
+    "vertices": 205159,
+    "handTriangles": 20512,
+    "handVertices": 11834,
+    "screen": 0.19499999284744263,
+    "active": 16,
+    "joint": 16
+   },
+   {
+    "triangles": 76065,
+    "vertices": 97535,
+    "handTriangles": 7732,
+    "handVertices": 4847,
+    "screen": 0.08699999749660492,
+    "active": 16,
+    "joint": 16
+   },
+   {
+    "triangles": 28687,
+    "vertices": 43449,
+    "handTriangles": 2958,
+    "handVertices": 2071,
+    "screen": 0.03799999877810478,
+    "active": 16,
+    "joint": 16
+   }
+  ],
+  "new": [
+   {
+    "triangles": 374635,
+    "vertices": 366349,
+    "handTriangles": 37086,
+    "handVertices": 20485,
+    "screen": 1.0,
+    "active": 16,
+    "joint": 16
+   },
+   {
+    "triangles": 161092,
+    "vertices": 181628,
+    "handTriangles": 17896,
+    "handVertices": 10432,
+    "screen": 0.19499999284744263,
+    "active": 16,
+    "joint": 16
+   },
+   {
+    "triangles": 65560,
+    "vertices": 86403,
+    "handTriangles": 6574,
+    "handVertices": 4189,
+    "screen": 0.08699999749660492,
+    "active": 16,
+    "joint": 16
+   },
+   {
+    "triangles": 24724,
+    "vertices": 38533,
+    "handTriangles": 2528,
+    "handVertices": 1806,
+    "screen": 0.03799999877810478,
+    "active": 16,
+    "joint": 16
+   }
+  ],
+  "files": {
+   "Weapons/PKMLowpoly20260922/Accessories14/SK_PKM_Manny_Modular.uasset": {
+    "before": "69e85fbb9acce6bfc5b5a19b452e38a316fadd0f587cd8d7c3867710ee14ba4f",
+    "after": "7ba88ccb4320644a186bdeac952630fb4ba31b45d1713ad55f854e1cdae409fe",
+    "oldBytes": 154900186,
+    "newBytes": 140476591
+   },
+   "ColdSteelData/FirstPersonArms/V10/d3af9136fdc52094457c5e121fb21940.bin": {
+    "before": "44cb84048281e9e0fe32a8b95893d249d6b02a2794fc03930540b8818e1e0c6c",
+    "after": "82a71a4f917c64780dee42a58555ae3958067e849825d3f0a9d6004af15344c2",
+    "oldBytes": 218707,
+    "newBytes": 218707
+   }
+  },
+  "binding": {
+   "outputs": 287,
+   "mapped": 358,
+   "old_total": 400070,
+   "new_total": 366349,
+   "old": "44cb84048281e9e0fe32a8b95893d249d6b02a2794fc03930540b8818e1e0c6c",
+   "new": "82a71a4f917c64780dee42a58555ae3958067e849825d3f0a9d6004af15344c2"
+  }
+ }
+}

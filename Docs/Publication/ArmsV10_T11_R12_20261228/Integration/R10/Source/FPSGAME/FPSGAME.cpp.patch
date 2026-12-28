@@ -1,0 +1,26 @@
+--- a/Source/FPSGAME/FPSGAME.cpp
++++ b/Source/FPSGAME/FPSGAME.cpp
+@@ -36,11 +36,12 @@
+         FDefaultGameModuleImpl::StartupModule();
+         TemperateHillsCompatibility::Register();
+ #if WITH_EDITOR
+-        // In -game, editor-only toolset UClasses are absent even though their
++        // In -game and -server, editor-only toolset UClasses are absent even though their
+         // Content/Python folders are mounted. Avoid auto-running init_unreal.py
+         // in that process. Leave editor, commandlets and explicit Python jobs alone.
+         const TCHAR* Cmd = FCommandLine::Get();
+-        if (!GIsEditor && !IsRunningCommandlet() && FParse::Param(Cmd, TEXT("game")))
++        if (!GIsEditor && !IsRunningCommandlet() &&
++            (FParse::Param(Cmd, TEXT("game")) || FParse::Param(Cmd, TEXT("server"))))
+         {
+             FString PythonScriptPath;
+             if (!FParse::Param(Cmd, TEXT("EnablePython")) && !FParse::Value(Cmd, TEXT("ExecutePythonScript="), PythonScriptPath))
+@@ -51,7 +52,7 @@
+                 }
+             }
+             // GameFeaturesToolset pulls in the runtime GameFeatures module for
+-            // editor builds. Expose its empty registration to -game in memory
++            // editor builds. Expose its empty registration to game hosts in memory
+             // only, without changing the scan roots or cooking a new asset type.
+             if (FModuleManager::Get().IsModuleLoaded(TEXT("GameFeatures")))
+             {

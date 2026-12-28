@@ -1,0 +1,23 @@
+--- a/Source/FPSGAME/FPSGAMECharacterInitialization.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterInitialization.cpp
+@@ -537,7 +537,10 @@
+             ? FVector::ZeroVector
+             : (LMGHipViewmodelLocation + (bM249 ? M249WeaponAssets::HipPresentationOffset : FVector::ZeroVector));
+         ADSRearEyeDistance=bM249 ? 16.f : 20.f;
+-        if (!bPresentationOnly) QuickCombatAnimation=LoadObject<UAnimSequence>(nullptr,*(bM249?M249WeaponAssets::AnimationPath(TEXT("quick_melee")):PKMLowpolyWeaponAssets::AnimationPath(TEXT("quick_melee"))));
++        // Both LMGs install the native melee clip below. Do not synchronously
++        // load an obsolete melee take just to replace it in this same call.
++        if(!bPresentationOnly&&!UsesMW19M249Motion()&&!UsesMW19PKMMotion())
++            QuickCombatAnimation=LoadObject<UAnimSequence>(nullptr,*(bM249?M249WeaponAssets::AnimationPath(TEXT("quick_melee")):PKMLowpolyWeaponAssets::AnimationPath(TEXT("quick_melee"))));
+     }
+     if (IsTubeShotgunWeapon())
+     {
+@@ -662,7 +665,7 @@
+         if(IsM24Weapon() && !UsesMW19M24Motion())InitializeWeaponGripFamily(TEXT("mag10"), BaseSupport);
+     }
+     const bool bSharedDrum=(!IsPistolWeapon()||IsG18Weapon()) && InitializeWeaponGripFamily(TEXT("drum"),DrumSupportAnimations);
+-    if(!bSharedDrum && IsHK416Weapon())
++    if(!bSharedDrum && IsHK416Weapon() && !UsesMW19RifleMotion())
+     {
+         const TPair<UAnimSequence*,const TCHAR*> Support[]={{IdleAnimation,TEXT("idle")},{AimAnimation,TEXT("aim")},{FireAnimation,TEXT("fire")},{AimFireAnimation,TEXT("aim_fire")},{EquipAnimation,TEXT("equip_charge")},{InspectAnimation,TEXT("inspect")}};
+         for(const auto& Pair:Support)if(Pair.Key)

@@ -214,6 +214,14 @@ FVector UFPSFireballComponent::HeldOrbPosition() const
     const FVector HoldOffset=PoseSettings.PalmFrame(0).RotateVector(PoseSettings.OrbOffset);
     return Camera->GetComponentTransform().TransformPosition(Wrist+HoldOffset);
 }
+void UFPSFireballComponent::EnsureCastHandForFinalPose()
+{
+    // An asynchronous weapon handoff can hide the outgoing rig after our regular tick.
+    // Do not tick an already visible hand twice or start a new gameplay gesture.
+    if(IsOccupyingLeftHand() && IsValid(FallbackHands) && !FallbackHands->IsVisible())
+        UpdateFallbackHands();
+}
+
 void UFPSFireballComponent::UpdateFallbackHands()
 {
     if(!FallbackHands)return;

@@ -1,0 +1,50 @@
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyAnimInstance.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyAnimInstance.cpp
+@@ -2007,8 +2007,9 @@
+     float ConsumeContact=.3f,ConsumeRelease=.7f;
+     TMap<const UAnimSequence*,FStrideTiming> Strides;
+     float SmoothedSpeed=0.f,SmoothedHeading=0.f,GaitCycles=0.f;
+-    int32 HammerClipCount=INDEX_NONE;
++    int32 LocomotionClipCount=INDEX_NONE;
+     bool bHasHammerLocomotion=false;
++    bool bHasRifleLocomotion=false;
+     bool bHasHammerSourceCarry=false;
+     bool bHasHeading=false;
+     FFPSBodyGrounding Grounding;
+@@ -2081,15 +2082,20 @@
+         auto* D=CastChecked<UFPSPlayerBodyAnimInstance>(Instance);
+         const auto Clip=[&](const FString& Key){return D->Clips.FindRef(FName(*Key)).Get();};
+         static const TCHAR* Directions[]={TEXT("Fwd"),TEXT("Fwd_Right"),TEXT("Right"),TEXT("Bwd_Right"),TEXT("Bwd"),TEXT("Bwd_Left"),TEXT("Left"),TEXT("Fwd_Left")};
+-        if(HammerClipCount!=D->Clips.Num())
+-        {
+-            HammerClipCount=D->Clips.Num();const auto* Reference=Clip(TEXT("Unarmed.Idle"));
++        if(LocomotionClipCount!=D->Clips.Num())
++        {
++            LocomotionClipCount=D->Clips.Num();const auto* Reference=Clip(TEXT("Unarmed.Idle"));
+             const auto Compatible=[&](const FString& Key)
+             {const auto* Asset=Clip(Key);return Asset&&Reference&&Asset->GetSkeleton()==Reference->GetSkeleton();};
+-            bHasHammerLocomotion=Compatible(TEXT("Warhammer.Idle"));
+-            for(const TCHAR* Direction:Directions)
+-                bHasHammerLocomotion=bHasHammerLocomotion&&Compatible(FString(TEXT("Warhammer.Walk."))+Direction)&&
+-                    Compatible(FString(TEXT("Warhammer.Jog."))+Direction);
++            const auto HasLocomotion=[&](const FString& Prefix)
++            {
++                if(!Compatible(Prefix+TEXT(".Idle")))return false;
++                for(const TCHAR* Direction:Directions)
++                    if(!Compatible(Prefix+TEXT(".Walk.")+Direction)||!Compatible(Prefix+TEXT(".Jog.")+Direction))return false;
++                return true;
++            };
++            bHasHammerLocomotion=HasLocomotion(TEXT("Warhammer"));
++            bHasRifleLocomotion=HasLocomotion(TEXT("Rifle"));
+             bHasHammerSourceCarry=false;
+             if(const auto* Carry=Clip(TEXT("Warhammer.Idle")))
+                 for(const auto& Marker:Carry->AuthoredSyncMarkers)
+@@ -2098,7 +2104,7 @@
+         const bool HammerFamily=bHasHammerLocomotion&&D->BodyState.Family==TEXT("Tool")&&D->BodyState.Weapon==TEXT("warhammer");
+         SinglePistolMirror.bEnabled=FPSBodyPistolMotion::HasRightSupport(D->BodyState);
+         const FString Family=HammerFamily?TEXT("Warhammer"):SinglePistolMirror.bEnabled?TEXT("Pistol"):
+-            !D->BodyState.bDual&&(D->BodyState.Family==TEXT("Rifle")||D->BodyState.Family==TEXT("Pistol"))?D->BodyState.Family.ToString():TEXT("Unarmed");
++            !D->BodyState.bDual&&((bHasRifleLocomotion&&D->BodyState.Family==TEXT("Rifle"))||D->BodyState.Family==TEXT("Pistol"))?D->BodyState.Family.ToString():TEXT("Unarmed");
+         Controls.bHammerLocomotion=HammerFamily&&FPSBodyWarhammerMotion::IsCarry(D->BodyState)&&D->BodyState.Motion==EFPSBodyMotion::Ground;
+         // Source carry already stabilizes the head in the character frame.
+         // A neutral LOCAL neck would erase its counter-turn and make the head

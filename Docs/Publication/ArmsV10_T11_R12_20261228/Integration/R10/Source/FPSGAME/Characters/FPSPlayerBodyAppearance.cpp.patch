@@ -1,0 +1,83 @@
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyAppearance.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyAppearance.cpp
+@@ -12,12 +12,14 @@
+ #include "../UI/ColdSteelStatusModel.h"
+ #include "Components/SkeletalMeshComponent.h"
+ #include "Components/LODSyncComponent.h"
++#include "Containers/Ticker.h"
+ #include "Engine/AssetManager.h"
+ #include "Engine/Engine.h"
+ #include "Engine/GameInstance.h"
+ #include "Engine/SkeletalMesh.h"
+ #include "Engine/SkinnedAssetCommon.h"
+ #include "Engine/StreamableManager.h"
++#include "Engine/World.h"
+ #include "EngineUtils.h"
+ #include "GroomComponent.h"
+ #include "GroomAsset.h"
+@@ -416,8 +418,7 @@
+         }
+         for(const auto& Path:SelectedPaths)Paths.AddUnique(Path);
+     }
+-    AppearanceLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths,
+-        FStreamableDelegate::CreateWeakLambda(this,[this,Value,DesiredScalpHair,Request,MeshPath,GroomRecipes,Materials,ScalpStart,Selected,bChangeBody,Paths]()
++    auto Install=[this,Value,DesiredScalpHair,Request,MeshPath,GroomRecipes,Materials,ScalpStart,Selected,bChangeBody,Paths]()
+     {
+         if(Request!=AppearanceRequest||!Character.IsValid())return;
+         auto* Parent=GetBodyMesh();
+@@ -486,7 +487,54 @@
+         if(DesiredScalpHair!=FPSFaceCatalog::ResolveHatAdjustedHairId(
+             Value.HairId,FPSFaceCatalog::IsFemaleHead(Value.HeadId),ActiveHatHairMode))
+             ApplyAppearance(Value);
+-    }));
++    };
++    auto Ready=FStreamableDelegate::CreateWeakLambda(this,[this,Request,MeshPath,Install=MoveTemp(Install)]()
++    {
++        if(Request!=AppearanceRequest||!Character.IsValid())return;
++#if WITH_EDITOR
++        // GetLODNum and SetSkeletalMeshAsset would synchronously finish a pending
++        // build. Keep the previous complete presentation (and stream handle)
++        // until this head is usable, including for a newly joined remote pawn.
++        auto* Mesh=Cast<USkeletalMesh>(FSoftObjectPath(MeshPath).ResolveObject());
++        if(Mesh&&Mesh->IsCompiling()&&GetWorld()&&GetWorld()->IsGameWorld()&&!IsRunningCommandlet())
++        {
++            FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateWeakLambda(this,
++                [this,Request,HeadAsset=TWeakObjectPtr<USkeletalMesh>(Mesh),Install](float)
++            {
++                if(Request!=AppearanceRequest||!AppearanceLoad||!Character.IsValid()||
++                    !GetWorld()||GetWorld()->bIsTearingDown)return false;
++                if(HeadAsset.IsValid()&&HeadAsset->IsCompiling())return true;
++                Install();
++                return false;
++            }));
++            return;
++        }
++#endif
++        Install();
++    });
++#if WITH_EDITOR
++    if(!GroomRecipes.IsEmpty()&&GetNetMode()!=NM_DedicatedServer&&GetWorld()&&GetWorld()->IsGameWorld()&&!IsRunningCommandlet())
++    {
++        // The uncooked groom's PostLoad resolves this system synchronously.
++        // Load it first so it cannot flush a concurrent high-detail rifle load.
++        // It is a warm-up hint only, never a new appearance requirement.
++        const FSoftObjectPath Solver(TEXT("/HairStrands/Emitters/StableSpringsSystem.StableSpringsSystem"));
++        const UObject* System=Solver.ResolveObject();
++        if(!System||System->HasAnyFlags(RF_NeedLoad|RF_NeedPostLoad|RF_NeedPostLoadSubobjects))
++        {
++            auto Start=FStreamableDelegate::CreateWeakLambda(this,[this,Request,Paths,Ready,Solver]() mutable
++            {
++                if(Request!=AppearanceRequest||!Character.IsValid())return;
++                if(Solver.ResolveObject())Paths.AddUnique(Solver);
++                AppearanceLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(MoveTemp(Paths),MoveTemp(Ready));
++            });
++            AppearanceLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(Solver,MoveTemp(Start),FStreamableManager::AsyncLoadHighPriority);
++            if(AppearanceLoad)return;
++        }
++        else Paths.AddUnique(Solver);
++    }
++#endif
++    AppearanceLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(MoveTemp(Paths),MoveTemp(Ready));
+ }
+ void UFPSPlayerBodyComponent::UpdateAppearanceVisibility()
+ {

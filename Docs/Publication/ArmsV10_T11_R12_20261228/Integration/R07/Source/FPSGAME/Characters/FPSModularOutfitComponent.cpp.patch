@@ -1,0 +1,25 @@
+--- a/Source/FPSGAME/Characters/FPSModularOutfitComponent.cpp
++++ b/Source/FPSGAME/Characters/FPSModularOutfitComponent.cpp
+@@ -780,7 +780,12 @@
+         const auto* Loading=Player && Player->IsLocallyControlled() && Player->GetGameInstance()
+             ?Player->GetGameInstance()->GetSubsystem<UTransitLoadingSubsystem>():nullptr;
+         const bool bHillsEntry=Loading && Loading->IsPreparingHillsFirstPerson();
+-        const bool bCameraRig=bHillsEntry && !bHasLegs && Source->IsVisible() && !Source->bHiddenInGame &&
++        // Equipping a glove during live play can require a new mesh per weapon rig.
++        // Keep it asynchronous, but give the visible local hands the same priority
++        // as the entry view. Never promote a remote body or a hidden preload.
++        const bool bLocalGloves=Gloves.IsValid() && Player && Player->IsLocallyControlled() && !ExternalWorldBody;
++        const bool bReserveCameraSlot=bHillsEntry || bLocalGloves;
++        const bool bCameraRig=bReserveCameraSlot && !bHasLegs && Source->IsVisible() && !Source->bHiddenInGame &&
+             !Source->bOwnerNoSee && Player->FirstPersonCamera && Source->IsAttachedTo(Player->FirstPersonCamera);
+         const auto Priority=bCameraRig?FStreamableManager::AsyncLoadHighPriority:FStreamableManager::DefaultAsyncLoadPriority;
+         if(const auto* Pending=PendingLoads.Find(Key))
+@@ -791,7 +796,7 @@
+         }
+         // Only outstanding loads retain handles; committed components hold assets.
+         // Reserve one of the eight slots for equipment that has just appeared on camera.
+-        if(PendingLoads.Num()>=(bHillsEntry && !bCameraRig?7:8))return;
++        if(PendingLoads.Num()>=(bReserveCameraSlot && !bCameraRig?7:8))return;
+         TWeakObjectPtr<UFPSModularOutfitComponent> WeakThis(this);
+         auto Handle=UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths,
+             FStreamableDelegate::CreateLambda([WeakThis,Key,Paths]()

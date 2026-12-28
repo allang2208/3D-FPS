@@ -1,0 +1,38 @@
+--- a/Source/FPSGAME/UI/ProactiveStreamingSubsystem.cpp
++++ b/Source/FPSGAME/UI/ProactiveStreamingSubsystem.cpp
+@@ -1,4 +1,6 @@
+ #include "ProactiveStreamingSubsystem.h"
++#include "../Weapons/WeaponOwnershipPreloadSubsystem.h"
++#include "../Weapons/RecentWeaponReceivers.h"
+ #include "TransitLoadingSubsystem.h"
+ #include "../FPSGAMECharacter.h"
+ #include "../WorldGeneration/ForestVillageMap.h"
+@@ -533,6 +535,14 @@
+     if (WallNow < NextMemorySampleWallSec) return;
+     AvailablePhysicalBytes = FPlatformMemory::GetStats().AvailablePhysical;
+     NextMemorySampleWallSec = WallNow + 1.5;
++    // Shed only the optional receiver grace periods, not active equipment,
++    // when the existing memory sampler reports low system or local GPU memory.
++    if((AvailablePhysicalBytes&&AvailablePhysicalBytes<1536ull*1024*1024)||
++        IsGpuVramUnderPressure(512ull*1024*1024))
++    {
++        ReleaseGroup(RecentWeaponReceivers::Rifle);
++        ReleaseGroup(RecentWeaponReceivers::MachineGun);
++    }
+
+     if (!IsRunningDedicatedServer() && GDynamicRHI && VramState.IsValid() && !VramState->bSampleInFlight.Load())
+     {
+@@ -679,7 +689,12 @@
+     });
+
+     const float SlowFrame = FMath::Max(0.020f, ProactiveStreamingCVars::CVarSlowFrameDeltaSec.GetValueOnGameThread());
+-    const bool bSlowFrame = (DeltaTime > SlowFrame);
++    // A cold draw is issued directly to the streamable manager. Avoid
++    // filling its queue with the idle-rate batches of optional gear while
++    // waiting. Retain the existing trickle and all world bootstrap rules.
++    const auto* PC=World?World->GetFirstPlayerController():nullptr;
++    const bool bDrawing=PC&&PC->IsLocalController()&&UWeaponOwnershipPreloadSubsystem::Pending(PC->GetPawn());
++    const bool bSlowFrame = (DeltaTime > SlowFrame)||bDrawing;
+
+     // Two-tier never-stop pacing:
+     //   - Player idle & healthy frame -> smooth boosted batch (default 6 paths / 0.06 s, up to 2 in-flight)

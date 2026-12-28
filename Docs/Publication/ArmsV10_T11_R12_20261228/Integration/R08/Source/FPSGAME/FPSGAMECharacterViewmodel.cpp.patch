@@ -1,0 +1,16 @@
+--- a/Source/FPSGAME/FPSGAMECharacterViewmodel.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterViewmodel.cpp
+@@ -1,4 +1,5 @@
+ #include "FPSGAMECharacter.h"
++#include "Weapons/WeaponOwnershipPreloadSubsystem.h"
+ #include "Dungeons/DungeonRoomSubsystem.h"
+ #include "Weapons/StarMarrowComponent.h"
+ #include "Skills/LightningHasteSpeed.h"
+@@ -242,6 +243,7 @@
+
+ void AFPSGAMECharacter::UpdateViewmodel(float DeltaSeconds)
+ {
++    if(UWeaponOwnershipPreloadSubsystem::Pending(this))return;
+     if(bViewmodelMirrored)ApplyLeftHandPresentation();
+     UpdateWeaponCrouchPose(DeltaSeconds);
+     if(HasOffhandPistol()){DualPistols->Advance(DeltaSeconds);return;}

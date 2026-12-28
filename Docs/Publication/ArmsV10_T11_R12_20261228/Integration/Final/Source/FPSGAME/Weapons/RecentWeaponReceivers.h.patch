@@ -1,0 +1,13 @@
+--- /dev/null
++++ b/Source/FPSGAME/Weapons/RecentWeaponReceivers.h
+@@ -0,0 +1,10 @@
++#pragma once
++#include "CoreMinimal.h"
++
++// Only two optional references per game instance, regardless of player count.
++// Owned equipment and current components retain their independent references.
++namespace RecentWeaponReceivers
++{
++    inline const FName Rifle(TEXT("Weapon:RecentHKReceiver"));
++    inline const FName MachineGun(TEXT("Weapon:RecentLMGReceiver"));
++}

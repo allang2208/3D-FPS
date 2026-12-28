@@ -1,0 +1,38 @@
+--- a/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.h
++++ b/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.h
+@@ -10,6 +10,9 @@
+ class UColdSteelStatusModel;
+ class UGunsmithSystem;
+ struct FColdSteelItem;
++struct FWeaponMeshRequest;
++struct FStreamableHandle;
++class AFPSGAMECharacter;
+
+ /**
+  * Weapon-ownership proactive async preloader.
+@@ -42,7 +45,25 @@
+     /** Gently warms a remote teammate's active weapon & 3P body clip family. */
+     void WarmRemoteWeaponDefinition(const FString& Definition);
+
++    // Tracks one in-flight transition per pawn or observer component. The
++    // profile, inventory instance and server magazine remain authoritative.
++    static bool Pending(const UObject* Owner);
++    static void CancelSwitch(UObject* Owner);
++    static bool PrepareView(AFPSGAMECharacter* Pawn, UColdSteelStatusModel* Profile,
++                            const FColdSteelItem& Item, bool bNewSelection);
++    static bool PrepareObserver(UObject* Owner, TArray<FSoftObjectPath> Paths, FSimpleDelegate Rebuild);
++    void PrioritizeLoadout(const FColdSteelItem& Item);
++
+ private:
++    TMap<TWeakObjectPtr<UObject>, TSharedPtr<FWeaponMeshRequest>> Switches;
++    TSharedPtr<FStreamableHandle> SlotReceivers;
++    TArray<FSoftObjectPath> SlotPaths;
++    void PrimeSlotReceivers(const UColdSteelStatusModel& Model, TArray<FSoftObjectPath> Clips);
++    static bool IsDrawAsset(const FSoftObjectPath& Path,const FString& Definition);
++    bool QueueMeshes(UObject* Owner, const FString& Selection, TArray<FSoftObjectPath> Paths,
++                     FSimpleDelegate Rebuild, bool bFirstPerson);
++    void PollSwitch(TWeakObjectPtr<UObject> Owner, TWeakPtr<FWeaponMeshRequest> Ticket);
++    void AddReceiverPaths(const FColdSteelItem& Item, TArray<FSoftObjectPath>& Paths) const;
+     bool OnTick(float DeltaTime);
+     void EnsureBoundToModel();
+     void RebuildOwnedWeaponGroups();

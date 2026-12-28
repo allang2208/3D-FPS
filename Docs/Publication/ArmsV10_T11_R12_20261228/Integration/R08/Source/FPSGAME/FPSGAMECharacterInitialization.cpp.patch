@@ -1,0 +1,191 @@
+--- a/Source/FPSGAME/FPSGAMECharacterInitialization.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterInitialization.cpp
+@@ -1,3 +1,6 @@
+ #include "FPSGAMECharacter.h"
++#include "Engine/AssetManager.h"
++#include "Engine/StreamableManager.h"
++#include "Engine/World.h"
+ #include "Weapons/ASH12Oden.h"
+ #include "Dungeons/DungeonRoomSubsystem.h"
+@@ -27,4 +30,5 @@
+ #include "Weapons/HK416WeaponAssets.h"
+ #include "Weapons/HK416HeavyHydraulic.h"
++#include "Weapons/HK416SilentHunter.h"
+ #include "Weapons/QBZ191Obsidian.h"
+ #include "Weapons/WeaponGripProfile.h"
+@@ -399,11 +403,12 @@
+     {
+         const bool bDirectHydraulic = IsHK416Weapon() && !bPresentationOnly && bHK416HeavyHydraulicInstalled;
++        const bool bDirectSilent = IsHK416Weapon() && !bPresentationOnly && bHK416SilentHunterInstalled;
+         const TCHAR* BasePath = IsHK416Weapon() ? HK416WeaponAssets::MeshPath
+             : TEXT("/Game/Weapons/M4HK416Replica/SK_M4_FoldingSights_HK416.SK_M4_FoldingSights_HK416");
+         USkeletalMesh* M4Mesh = LoadObject<USkeletalMesh>(nullptr,
+-            bDirectHydraulic ? HK416HeavyHydraulic::MeshPath : BasePath, nullptr, LOAD_NoWarn);
+-        if (!M4Mesh && bDirectHydraulic)
+-        {
+-            UE_LOG(LogTemp, Warning, TEXT("HK416_BODY_LOAD_FAILED asset=%s"), HK416HeavyHydraulic::MeshPath);
++            bDirectHydraulic ? HK416HeavyHydraulic::MeshPath : bDirectSilent ? HK416SilentHunter::MeshPath : BasePath, nullptr, LOAD_NoWarn);
++        if (!M4Mesh && (bDirectHydraulic || bDirectSilent))
++        {
++            UE_LOG(LogTemp, Warning, TEXT("HK416_BODY_LOAD_FAILED asset=%s"), bDirectHydraulic ? HK416HeavyHydraulic::MeshPath : HK416SilentHunter::MeshPath);
+             M4Mesh = LoadObject<USkeletalMesh>(nullptr, BasePath, nullptr, LOAD_NoWarn);
+         }
+@@ -1047,9 +1052,24 @@
+             GetCachedMechanicalSound(Wave->Path);
+     }
++    // Optional mechanical cues do not gate the draw. Keep the direct assignments
++    // for the fire/raise/reload bank and the on-demand fallback at actual use.
++    TArray<FSoftObjectPath> ColdCues;
++    auto PrimeCue=[this,&ColdCues](const FString& Path)
++    {
++        if(Path.IsEmpty()||IsRunningDedicatedServer()||GetNetMode()==NM_DedicatedServer)return;
++        if(IsPistolWeapon()||!GetWorld()||!GetWorld()->IsGameWorld()||IsRunningCommandlet())
++        {GetCachedMechanicalSound(Path);return;}
++        FString ObjectPath=Path;
++        if(!ObjectPath.Contains(TEXT(".")))ObjectPath+=TEXT(".")+FPaths::GetCleanFilename(Path);
++        FSoftObjectPath Soft(ObjectPath);
++        if(auto* Sound=Cast<USoundBase>(Soft.ResolveObject());Sound&&!Sound->HasAnyFlags(RF_NeedLoad|RF_NeedPostLoad|RF_NeedPostLoadSubobjects))
++            PreloadedMechanicalSounds.Add(FName(*Path),Sound);
++        else ColdCues.AddUnique(MoveTemp(Soft));
++    };
+     if (UsesOdenMotion())
+     {
+         if (!IsRunningDedicatedServer() && GetNetMode() != NM_DedicatedServer)
+             for (const TCHAR* Key : ASH12Oden::SoundKeys)
+-                GetCachedMechanicalSound(ASH12Oden::Sound(Key));
++                PrimeCue(ASH12Oden::Sound(Key));
+     }
+     else if (UsesMW19AKMMotion())
+@@ -1071,5 +1091,5 @@
+         {
+             for (const TCHAR* Key : AKMMW19Assets::AllPreloadSoundKeys())
+-                GetCachedMechanicalSound(AKMMW19Assets::SoundPath(Key));
++                PrimeCue(AKMMW19Assets::SoundPath(Key));
+         }
+     }
+@@ -1089,5 +1109,5 @@
+             }
+             for (const TCHAR* Key : PKMMW19Assets::AllPreloadSoundKeys())
+-                GetCachedMechanicalSound(PKMMW19Assets::SoundPath(Key));
++                PrimeCue(PKMMW19Assets::SoundPath(Key));
+         }
+     }
+@@ -1108,5 +1128,5 @@
+             }
+             for (const TCHAR* Key : M249MW19Assets::AllPreloadSoundKeys())
+-                GetCachedMechanicalSound(M249MW19Assets::SoundPath(Key));
++                PrimeCue(M249MW19Assets::SoundPath(Key));
+         }
+     }
+@@ -1128,7 +1148,7 @@
+             }
+             for (const TCHAR* Key : LMG201MW19Assets::AllPreloadSoundKeys())
+-                GetCachedMechanicalSound(LMG201MW19Assets::SoundPath(Key));
+-            GetCachedMechanicalSound(M249MW19Assets::SoundPath(TEXT("MW_Melee_Miss_Heavy")));
+-            GetCachedMechanicalSound(M249MW19Assets::SoundPath(TEXT("MW_Melee_Flesh_Heavy")));
++                PrimeCue(LMG201MW19Assets::SoundPath(Key));
++            PrimeCue(M249MW19Assets::SoundPath(TEXT("MW_Melee_Miss_Heavy")));
++            PrimeCue(M249MW19Assets::SoundPath(TEXT("MW_Melee_Flesh_Heavy")));
+         }
+     }
+@@ -1148,5 +1168,5 @@
+             }
+             for (const TCHAR* Key : M870MW19Assets::AllPreloadSoundKeys())
+-                GetCachedMechanicalSound(M870MW19Assets::SoundPath(Key));
++                PrimeCue(M870MW19Assets::SoundPath(Key));
+         }
+     }
+@@ -1166,5 +1186,5 @@
+             }
+             for (const TCHAR* Key : Super90MW22Assets::AllPreloadSoundKeys())
+-                GetCachedMechanicalSound(Super90MW22Assets::SoundPath(Key));
++                PrimeCue(Super90MW22Assets::SoundPath(Key));
+         }
+     }
+@@ -1187,5 +1207,5 @@
+             if (USoundBase* S = LoadObject<USoundBase>(nullptr, *SVDMW19Assets::SoundPath(TEXT("dryfire")))) DryClickSound = S;
+             for (const TCHAR* Key : SVDMW19Assets::AllPreloadSoundKeys())
+-                GetCachedMechanicalSound(SVDMW19Assets::SoundPath(Key));
++                PrimeCue(SVDMW19Assets::SoundPath(Key));
+         }
+     }
+@@ -1208,5 +1228,5 @@
+             if (USoundBase* S = LoadObject<USoundBase>(nullptr, *SVCHMW19Assets::SoundPath(TEXT("dryfire")))) DryClickSound = S;
+             for (const TCHAR* Key : SVCHMW19Assets::AllPreloadSoundKeys())
+-                GetCachedMechanicalSound(SVCHMW19Assets::SoundPath(Key));
++                PrimeCue(SVCHMW19Assets::SoundPath(Key));
+         }
+     }
+@@ -1229,5 +1249,5 @@
+             if (USoundBase* S = LoadObject<USoundBase>(nullptr, *M24MW19Assets::SoundPath(TEXT("hammer_plr_01")))) DryClickSound = S;
+             for (const TCHAR* Key : M24MW19Assets::AllPreloadSoundKeys())
+-                GetCachedMechanicalSound(M24MW19Assets::SoundPath(Key));
++                PrimeCue(M24MW19Assets::SoundPath(Key));
+         }
+     }
+@@ -1250,15 +1270,15 @@
+         {
+             for (const TCHAR* Key : M4A1MW19Assets::AllPreloadSoundKeys())
+-                GetCachedMechanicalSound(M4A1MW19Assets::SoundPath(Key));
+-        }
+-    }
+-    if (IsDesertEagleWeapon()) GetCachedMechanicalSound(DesertEagleAssets::SoundPath(TEXT("FireLast")));
+-    if (IsNightjarWeapon()) GetCachedMechanicalSound(NightjarAssets::SoundPath(TEXT("FireLast")));
++                PrimeCue(M4A1MW19Assets::SoundPath(Key));
++        }
++    }
++    if (IsDesertEagleWeapon()) PrimeCue(DesertEagleAssets::SoundPath(TEXT("FireLast")));
++    if (IsNightjarWeapon()) PrimeCue(NightjarAssets::SoundPath(TEXT("FireLast")));
+     if (LMG201WeaponAssets::Matches(AKMViewmodel) && !UsesMW19LMG201Motion())
+     {
+         for (const TCHAR* Contact : {TEXT("CoverOpen"), TEXT("BoxOut"), TEXT("BoxInsert"), TEXT("BeltSeat"), TEXT("CoverClose"), TEXT("BeltLift")})
+-            GetCachedMechanicalSound(PKMReloadAudio::ContactPath(Contact));
+-        GetCachedMechanicalSound(TEXT("/Game/Weapons/AKM/VideoAudio20260921/S_AKM_ChargePull.S_AKM_ChargePull"));
+-        GetCachedMechanicalSound(TEXT("/Game/Weapons/AKM/VideoAudio20260921/S_AKM_ChargeRelease.S_AKM_ChargeRelease"));
++            PrimeCue(PKMReloadAudio::ContactPath(Contact));
++        PrimeCue(TEXT("/Game/Weapons/AKM/VideoAudio20260921/S_AKM_ChargePull.S_AKM_ChargePull"));
++        PrimeCue(TEXT("/Game/Weapons/AKM/VideoAudio20260921/S_AKM_ChargeRelease.S_AKM_ChargeRelease"));
+     }
+     if (PKMLowpolyWeaponAssets::SharesFeedMotion(AKMViewmodel) && !UsesMW19M249Motion())
+@@ -1267,17 +1287,32 @@
+             TEXT("ChargePullMove"), TEXT("ChargeRearStop"), TEXT("ChargePushMove"), TEXT("ChargeFrontStop")})
+         {
+-            GetCachedMechanicalSound(PKMReloadAudio::ContactPath(Contact));
+-            if (bM249Audio) GetCachedMechanicalSound(M249WeaponAssets::ReloadSoundPath(Contact));
++            PrimeCue(PKMReloadAudio::ContactPath(Contact));
++            if (bM249Audio) PrimeCue(M249WeaponAssets::ReloadSoundPath(Contact));
+         }
+         if (bM249Audio)
+         {
+             for (const TCHAR* Contact : {TEXT("SideMagOut"), TEXT("SideMagInsert"), TEXT("SideMagSeat")})
+-                GetCachedMechanicalSound(M249WeaponAssets::ReloadSoundPath(Contact));
+-            GetCachedMechanicalSound(TEXT("/Game/Weapons/M4HK416Audio/S_HK416_MagOut"));
+-            GetCachedMechanicalSound(TEXT("/Game/Weapons/M4HK416Audio/S_HK416_MagInsert"));
+-            GetCachedMechanicalSound(TEXT("/Game/Weapons/M4HK416Audio/S_HK416_MagSeat"));
+-            GetCachedMechanicalSound(M249WeaponAssets::ADSSoundPath(true));
+-            GetCachedMechanicalSound(M249WeaponAssets::ADSSoundPath(false));
+-        }
++                PrimeCue(M249WeaponAssets::ReloadSoundPath(Contact));
++            PrimeCue(TEXT("/Game/Weapons/M4HK416Audio/S_HK416_MagOut"));
++            PrimeCue(TEXT("/Game/Weapons/M4HK416Audio/S_HK416_MagInsert"));
++            PrimeCue(TEXT("/Game/Weapons/M4HK416Audio/S_HK416_MagSeat"));
++            PrimeCue(M249WeaponAssets::ADSSoundPath(true));
++            PrimeCue(M249WeaponAssets::ADSSoundPath(false));
++        }
++    }
++    if(!ColdCues.IsEmpty())
++    {
++        // A superseded load must not populate the new weapon's cache.
++        UAssetManager::GetStreamableManager().RequestAsyncLoad(ColdCues,
++            FStreamableDelegate::CreateWeakLambda(this,[this,ColdCues,Instance=ActiveInventoryWeapon,Family=ActiveInventoryWeaponDefinition]()
++            {
++                if(Instance!=ActiveInventoryWeapon||Family!=ActiveInventoryWeaponDefinition||!bInventoryWeaponReady||IsActorBeingDestroyed())return;
++                for(const auto& Path:ColdCues)
++                    if(auto* Wave=Cast<USoundBase>(Path.ResolveObject()))
++                    {
++                        PreloadedMechanicalSounds.Add(FName(*Path.ToString()),Wave);
++                        PreloadedMechanicalSounds.Add(Path.GetLongPackageFName(),Wave);
++                    }
++            }));
+     }
+ }

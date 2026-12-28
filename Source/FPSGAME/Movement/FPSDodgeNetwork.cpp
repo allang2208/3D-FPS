@@ -8,6 +8,43 @@
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "Engine/World.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+
+void UFPSCharacterMovementComponent::ServerMove_PerformMovement(const FCharacterNetworkMoveData& MoveData)
+{
+    // Packed moves can include an unacknowledged action several times. Only
+    // the optional OldMove slot can be redundant here. Preserve pending/new
+    // validation, loss recovery, timestamp resets and movement corrections.
+    const bool bOld=&MoveData==FPSMoveData.GetOldMoveData();
+    if(bOld&&HasPredictionData_Server())
+    {
+        auto* Server=GetPredictionData_Server_Character();
+        const float Stamp=MoveData.TimeStamp;
+        const float Age=Server->CurrentClientTimeStamp-Stamp;
+        bool bReset=false;
+        if(Stamp>0.f&&Age>=0.f&&Age<MinTimeBetweenTimeStampResets*.5f
+            &&!IsClientTimeStampValid(Stamp,*Server,bReset)&&!bReset)
+        {
+#if WITH_EDITOR
+            static const bool bAudit=FParse::Param(FCommandLine::Get(),TEXT("ArmOfficialAudit"));
+            if(bAudit&&Age>=.5f)
+                UE_LOG(LogTemp,Display,TEXT("SWITCH_OLD_REDUNDANT stamp=%.6f current=%.6f age=%.3f"),
+                    Stamp,Server->CurrentClientTimeStamp,Age);
+#endif
+            return;
+        }
+    }
+#if WITH_EDITOR
+    static const bool bAuditRecovery=FParse::Param(FCommandLine::Get(),TEXT("ArmOfficialAudit"));
+    const float Before=bAuditRecovery&&bOld&&HasPredictionData_Server()?GetPredictionData_Server_Character()->CurrentClientTimeStamp:0.f;
+#endif
+    Super::ServerMove_PerformMovement(MoveData);
+#if WITH_EDITOR
+    if(bAuditRecovery&&bOld&&HasPredictionData_Server()&&GetPredictionData_Server_Character()->CurrentClientTimeStamp!=Before)
+        UE_LOG(LogTemp,Display,TEXT("SWITCH_OLD_RECOVERED stamp=%.6f before=%.6f"),MoveData.TimeStamp,Before);
+#endif
+}
 
 void FFPSNetworkMoveData::ClientFillNetworkMoveData(const FSavedMove_Character& Move,ENetworkMoveType Type)
 {

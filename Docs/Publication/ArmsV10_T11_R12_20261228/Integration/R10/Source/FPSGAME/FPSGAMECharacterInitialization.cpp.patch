@@ -1,0 +1,20 @@
+--- a/Source/FPSGAME/FPSGAMECharacterInitialization.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterInitialization.cpp
+@@ -305,6 +305,17 @@
+
+ void AFPSGAMECharacter::InitializeWeaponVisuals(bool bPresentationOnly)
+ {
++    // A newly possessed pawn may bind the starter rifle directly, before a
++    // slot preload exists. Prioritize its holster cue ahead of optional Foley
++    // so a quick transition to melee does not flush the entire cold queue.
++    if(!bPresentationOnly && !IsRunningDedicatedServer() && !IsRunningCommandlet() &&
++        GetWorld() && GetWorld()->IsGameWorld() && GetNetMode()!=NM_DedicatedServer &&
++        M4A1MW19Assets::SupportsDefinition(ActiveInventoryWeaponDefinition))
++    {
++        const FSoftObjectPath Drop(M4A1MW19Assets::SoundPath(TEXT("weap_mike4_drop_plr")));
++        if(!Drop.ResolveObject())
++            UAssetManager::GetStreamableManager().RequestAsyncLoad(Drop, FStreamableDelegate(), FStreamableManager::AsyncLoadHighPriority);
++    }
+     ReleaseThermalPresentation();
+     RifleHipFraming = FRifleHipFraming();
+     bWeaponVisualPartsApplied=false;

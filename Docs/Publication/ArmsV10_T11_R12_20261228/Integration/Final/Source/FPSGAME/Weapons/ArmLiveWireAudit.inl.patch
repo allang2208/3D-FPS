@@ -1,0 +1,614 @@
+--- /dev/null
++++ b/Source/FPSGAME/Weapons/ArmLiveWireAudit.inl
+@@ -0,0 +1,611 @@
++// Editor-only two-process replay. It only reads the final published component state.
++// No replacement animation node, modified solver, or external hook in the game tick.
++#include "../UI/ColdSteelInventoryTypes.h"
++#include "../Characters/FPSBodyWeaponMeshComponent.h"
++#include "FPSGunplayAnimInstance.h"
++#include "WeaponOwnershipPreloadSubsystem.h"
++#include "GameFramework/CharacterMovementComponent.h"
++#include "HK416HeavyHydraulic.h"
++#include "HK416SilentHunter.h"
++#include "ASH12Eclipse.h"
++#include "GunsmithSystem.h"
++#include "../Items/FPSPotionUseComponent.h"
++#include "../Production/ProductionToolComponent.h"
++#include "Bow/BowArmsMeshComponent.h"
++#include "Throwables/FPSThrowableComponent.h"
++#include "../Fishing/FishingComponent.h"
++#include "../Skills/FPSFireballComponent.h"
++#include "Bow/BowWeaponComponent.h"
++#include "../Characters/FPSArmJointCorrectiveComponent.h"
++#include "../Characters/FPSModularOutfitComponent.h"
++#include "Engine/Engine.h"
++#include "EngineUtils.h"
++#include "Engine/SkeletalMesh.h"
++#include "Animation/MorphTarget.h"
++#include "Components/ExternalMorphSet.h"
++#include "UnrealClient.h"
++#include "HAL/PlatformFileManager.h"
++namespace ArmLive {
++
++static bool Enabled()
++{
++    static const bool Active=[]{
++        const TCHAR* Args=FCommandLine::Get();
++        FString Profile,UserDir;
++        const bool IsPeer=FParse::Param(Args,TEXT("game"))||
++            (FParse::Param(Args,TEXT("server"))&&FParse::Param(Args,TEXT("ArmDedicatedAudit"))&&IsRunningDedicatedServer());
++        return IsPeer && FParse::Param(Args,TEXT("ArmOfficialAudit"))
++            && FParse::Param(Args,TEXT("WeaponEquipWireAudit")) && FParse::Param(Args,TEXT("Multiprocess"))
++            && FParse::Value(Args,TEXT("ColdSteelProfile="),Profile) && Profile.StartsWith(TEXT("ArmOfficialAudit_"))
++            && FParse::Value(Args,TEXT("UserDir="),UserDir) && !UserDir.IsEmpty();
++    }();
++    return Active;
++}
++
++// Editor-only, loopback server telemetry. Leave all authoritative poses and equipment intact.
++static void SampleDedicated(UWorld* World)
++{
++    if(World->GetNetMode()!=NM_DedicatedServer||!FParse::Param(FCommandLine::Get(),TEXT("ArmDedicatedAudit")))return;
++    const FString Runtime=FPaths::GetPath(FPaths::ConvertRelativePathToFull(FPaths::GetProjectFilePath()));
++    const FString Out=FPaths::GetPath(Runtime);
++    if(FPaths::GetCleanFilename(Runtime)!=TEXT("Runtime")||!Out.Contains(TEXT("/Work/BareSkinV10_20261226/ActionAudit/Live/Official/")))return;
++    static int32 Frames=0,Invalid=0,Replicated=0;
++    static FString Previous;
++    for(FConstPlayerControllerIterator It=World->GetPlayerControllerIterator();It;++It)
++    {
++        APlayerController* PC=It->Get();
++        auto* P=PC?Cast<AFPSGAMECharacter>(PC->GetPawn()):nullptr;
++        if(!P||!P->HasActorBegunPlay())continue;
++        auto* Control=P->FindComponentByClass<UFPSArmJointCorrectiveComponent>();
++        auto* Body=P->FindComponentByClass<UFPSPlayerBodyComponent>();
++        ++Frames;
++        if(!P->HasAuthority()||PC->IsLocalController()||!Control||Control->IsComponentTickEnabled()||
++           Control->AuditExternalWeights()!=0||!Body||!Body->GetBodyState().Contacts.IsSane())++Invalid;
++        if(!Body)continue;
++        auto* State=PC->GetPlayerState<AColdSteelPlayerState>();
++        auto* Model=State?State->GetShadowModel():nullptr;
++        const auto* Item=Model?Model->ActiveFirearm():nullptr;
++        const FString& Instance=Body->GetBodyState().WeaponInstance;
++        if(Item&&!Instance.IsEmpty()&&Item->InstanceId==Instance)
++        {
++            ++Replicated;
++            if(Previous!=Instance)
++            {
++                UE_LOG(LogTemp,Display,TEXT("ARM_SERVER_EQUIP %s %s"),*Body->GetBodyState().Weapon.ToString(),*Instance);
++                Previous=Instance;
++            }
++        }
++    }
++    if(IFileManager::Get().FileExists(*(Out/TEXT("dedicated.quit")))||World->GetRealTimeSeconds()>650.)
++    {
++        UE_LOG(LogTemp,Display,TEXT("ARM_SERVER_FINAL frames=%d invalid=%d synced=%d"),Frames,Invalid,Replicated);
++        FPlatformMisc::RequestExit(false);
++    }
++}
++
++// Independently reconstruct the expected wrist controls from the final bone transforms.
++// A stale correction (e.g. a bow overwriting the pose in PostUpdateWork) is observable
++// without changing the character, animation graph or corrective component.
++static void CompareWrist(USkeletalMeshComponent& Source, USkeletalMeshComponent& Surface,
++                         int32& Checked, int32& Stale, double& MaxDiff, double& MaxLengthError)
++{
++    const auto* Mesh=Source.GetSkeletalMeshAsset();
++    if(!Mesh)return;
++    const auto& Ref=Mesh->GetRefSkeleton();
++    const auto& P=Source.GetComponentSpaceTransforms();
++    static TMap<TWeakObjectPtr<const USkeletalMesh>,TArray<FTransform>> Rest;
++    auto& R=Rest.FindOrAdd(Mesh);
++    if(R.IsEmpty())
++    {
++        R=Ref.GetRefBonePose();
++        for(int I=1;I<R.Num();++I)
++            if(int J=Ref.GetParentIndex(I);J>=0)R[I]*=R[J];
++    }
++    for(const TCHAR* Side:{TEXT("_L"),TEXT("_R")})
++    {
++        auto Bone=[&](const TCHAR* Name){return Ref.FindBoneIndex(FName(*(FString(Name)+Side)));};
++        const int H=Bone(TEXT("hand")),T=Bone(TEXT("lowerarm_twist_01")),M=Bone(TEXT("middle_01"));
++        const int I=Bone(TEXT("index_metacarpal")),K=Bone(TEXT("pinky_metacarpal"));
++        if(!P.IsValidIndex(H)||!P.IsValidIndex(T)||!P.IsValidIndex(M)||!R.IsValidIndex(I)||!R.IsValidIndex(K)
++            ||P[H].GetScale3D().IsNearlyZero()||P[T].GetScale3D().IsNearlyZero())continue;
++        const auto Forward=(R[M].GetLocation()-R[H].GetLocation()).GetSafeNormal();
++        const auto Across=R[I].GetLocation()-R[K].GetLocation();
++        const auto Radial=(Across-Forward*(Forward|Across)).GetSafeNormal();
++        const auto Direction=R[T].GetRotation().RotateVector(P[T].GetRotation().UnrotateVector(
++            (P[M].GetLocation()-P[H].GetLocation()).GetSafeNormal()));
++        const double Along=Direction|Forward;
++        const double Flex=FMath::RadiansToDegrees(FMath::Atan2(-(Direction|(Forward^Radial)),Along));
++        const double Deviation=FMath::RadiansToDegrees(FMath::Atan2(Direction|Radial,Along));
++        const double Sane=1.-FMath::SmoothStep(95.,135.,FMath::Max(FMath::Abs(Flex),FMath::Abs(Deviation)));
++        const TCHAR* Names[]={TEXT("JC_WristFlexA"),TEXT("JC_WristFlexB"),TEXT("JC_WristRadial"),TEXT("JC_WristUlnar")};
++        const double Values[]={Flex/40.,-Flex/40.,Deviation/20.,-Deviation/35.};
++        for(int J=0;J<4;++J)
++        {
++            const auto* Target=Surface.GetSkeletalMeshAsset()->FindMorphTarget(FName(*(FString(Names[J])+Side)));
++            if(!Target)continue;
++            const auto* Slot=Surface.ActiveMorphTargets.Find(Target);
++            const double Value=Slot&&Surface.MorphTargetWeights.IsValidIndex(*Slot)?Surface.MorphTargetWeights[*Slot]:0.;
++            const double Error=FMath::Abs(Value-Sane*FMath::Clamp(Values[J],0.,1.));
++            ++Checked;
++            if(Error>.002)++Stale;
++            MaxDiff=FMath::Max(MaxDiff,Error);
++        }
++        const int L=Bone(TEXT("lowerarm")),U=Bone(TEXT("upperarm"));
++        if(P.IsValidIndex(U)&&P.IsValidIndex(L)&&!P[L].GetScale3D().IsNearlyZero()&&!P[U].GetScale3D().IsNearlyZero())
++        {
++            // Diagnostic only. Some authored animation tracks intentionally translate bones.
++            auto Delta=[&](int A,int B){return FMath::Abs(FVector::Distance(P[A].GetLocation(),P[B].GetLocation())
++                - FVector::Distance(R[A].GetLocation(),R[B].GetLocation()));};
++            MaxLengthError=FMath::Max3(MaxLengthError,Delta(U,L),Delta(L,H));
++        }
++    }
++}
++static FString WirePath,WireRole,WireDefinition,WirePhase=TEXT("warmup"),WireExpected;
++static TArray<FString> WirePlan;
++static FString TestItem,TestDef;
++static int32 WireIndex=-1, WireStep=-1, Record=0;
++static double WireStarted=-1,WireAt=-1;
++static bool WireDone=false;
++static TWeakObjectPtr<AFPSGAMECharacter> WireOwner;
++static TWeakObjectPtr<APlayerController> WirePC;
++
++static TUniquePtr<FArchive> WireTable;
++static FString File(const FString& S){return WirePath/(WireRole+S);}
++static void Line(const FString& S){FTCHARToUTF8 Utf(*S);WireTable->Serialize((void*)Utf.Get(),Utf.Length());}
++static void Sample(UWorld* W,ELevelTick,float Dt)
++{
++    auto* P=WireOwner.Get();if(!P||P->GetWorld()!=W||!WirePC.IsValid()||!WireTable)return;
++    double MaxLengthError=0,Gap=0;int32 Stock=0;
++    int32 Visible=0,Corrected=0,Banks=0,Bad=0,Checked=0,Changed=0,Hidden=0,RemoteActive=0,Followers=0,Loaded=0;
++    int32 GloveViews=0,GloveControls=0,GloveStale=0,GloveActive=0;
++    float Aim=0,Action=0,Sprint=0,Transit=0,HandOff=0;
++    FString Asset,Clip,Leader;
++    auto* Self=P->FindComponentByClass<UFPSArmJointCorrectiveComponent>();
++    TInlineComponentArray<USkeletalMeshComponent*> Meshes(P);
++    for(auto* C:Meshes)
++    {
++        const auto* M=C->GetSkeletalMeshAsset();if(!M||!C->IsRegistered())continue;
++        const bool bArm=M->FindMorphTarget(TEXT("JC_ElbowFlex75_L"))||M->FindMorphTarget(TEXT("JC_ElbowFlex75_R"));
++        if(!bArm&&!M->FindMorphTarget(TEXT("JC_WristFlexA_L"))&&!M->FindMorphTarget(TEXT("JC_WristFlexA_R")))continue;
++        if(C->IsA<UFPSBodyWeaponMeshComponent>()){
++            if(C->IsValidExternalMorphSetLODIndex(0)&&C->HasExternalMorphSet(0,0x4A430A01))++Bad;
++            continue;
++        }
++        const bool Show=C->IsVisible()&&!C->bHiddenInGame;
++        int32 Ext=0;
++        if(C->IsValidExternalMorphSetLODIndex(0)){
++            const auto& Sets=C->GetExternalMorphWeights(0).MorphSets;
++            if(auto* E=Sets.Find(0x4A430A01)){
++                Ext=E->NumActiveMorphTargets;Loaded+=Show;
++                for(float X:E->Weights)if(!FMath::IsFinite(X)||FMath::Abs(X)>.641f)++Bad;
++            }
++        }
++        if(!Show){Hidden+=Ext;continue;}
++        ++Visible;Banks+=Ext;
++        bool JC=false;
++        for(auto& It:C->ActiveMorphTargets)if(It.Key&&It.Key->GetName().StartsWith(TEXT("JC_"))){
++            if(!C->MorphTargetWeights.IsValidIndex(It.Value)||!FMath::IsFinite(C->MorphTargetWeights[It.Value]))++Bad;
++            else JC|=C->MorphTargetWeights[It.Value]>0;
++        }
++        Corrected+=JC;
++        auto* Source=Cast<USkeletalMeshComponent>(C->LeaderPoseComponent.Get());
++        if(!Source)Source=C;else ++Followers;
++        if(auto* A=Cast<UFPSGunplayAnimInstance>(Source->GetAnimInstance())){
++            Stock+=A->bM24ModularStock;
++            Aim=FMath::Max(Aim,A->AimAlpha);Action=FMath::Max(Action,A->ActionAlpha);
++            Sprint=FMath::Max(Sprint,A->SprintAlpha);Transit=FMath::Max(Transit,A->AdsTransAlpha);
++            HandOff=FMath::Max(HandOff,A->ArmIdleHandoffAlpha);Clip=GetNameSafe(A->ActionClip);
++        }
++        const auto& T=Source->GetComponentSpaceTransforms();
++        const int32 PriorChecked=Checked,PriorChanged=Changed;
++        CompareWrist(*Source,*C,Checked,Changed,Gap,MaxLengthError);
++        if(!bArm)
++        {
++            ++GloveViews;GloveControls+=Checked-PriorChecked;GloveStale+=Changed-PriorChanged;GloveActive+=JC;
++        }
++        for(const auto& X:T)if(X.ContainsNaN()||!X.GetRotation().IsNormalized()){++Bad;break;}
++        Asset=M->GetName();
++        if(Source->GetSkeletalMeshAsset()&&(Leader.IsEmpty()||Source->GetAnimInstance()))
++            Leader=Source->GetSkeletalMeshAsset()->GetName();
++    }
++    FString Remote,Instance;int32 Peers=0,RemoteAction=-1,RemoteAim=0,RemoteSprint=0,RemoteContacts=0;
++    for(TActorIterator<AFPSGAMECharacter> It(W);It;++It)if(*It!=P&&It->HasActorBegunPlay()){
++        ++Peers;
++        if(auto* R=It->FindComponentByClass<UFPSArmJointCorrectiveComponent>())RemoteActive+=R->AuditExternalWeights();
++        if(auto* Body=It->FindComponentByClass<UFPSPlayerBodyComponent>()){
++            const auto& S=Body->GetBodyState();Remote=S.Weapon.ToString();Instance=S.WeaponInstance;
++            RemoteAction=int32(S.Action);RemoteAim=S.bAiming;RemoteSprint=S.bSprinting;
++            RemoteContacts+=!S.Contacts.IsSane();
++        }
++    }
++    auto* Body=P->FindComponentByClass<UFPSPlayerBodyComponent>();
++    const bool IsTarget=WirePC->GetViewTarget()==P;
++    const auto WireState=Body?Body->GetBodyState():FFPSBodyState{};
++    FString Row;
++    auto Add=[&Row](const FString& X){Row+=X;Row+=TEXT(",");};
++    auto N=[&Add](int32 X){Add(FString::FromInt(X));};
++    auto F=[&Add](double X){Add(FString::SanitizeFloat(X,1));};
++    N(Record++);F(W->GetRealTimeSeconds());F(Dt);N(WireIndex);Add(WireDefinition);Add(WirePhase);N(IsTarget);Add(Asset);Add(Clip);
++    N(Visible);N(Followers);N(Corrected);N(Banks);N(Loaded);N(Self?Self->AuditExternalWeights():-1);N(Hidden);N(Bad);N(Checked);N(Changed);F(Gap);
++    F(Aim);F(Action);F(Sprint);F(Transit);F(HandOff);
++    N(Stock);F(MaxLengthError);
++    N(Peers);N(RemoteActive);Add(Remote);Add(Instance);N(RemoteAction);N(RemoteAim);N(RemoteSprint);N(RemoteContacts);
++    Add(WireState.Weapon.ToString());Add(WireState.WeaponInstance);N(int32(WireState.Action));N(WireState.bAiming);N(WireState.bSprinting);N(!WireState.Contacts.IsSane());Add(WireExpected);
++    auto* Magic=P->FindComponentByClass<UFPSFireballComponent>();
++    auto* Bow=P->FindComponentByClass<UBowWeaponComponent>();
++    N(Magic?int32(Magic->GetHandPhase()):0);F(Bow?Bow->CastTransfer():0.0);
++    F(P->GetVelocity().Size2D());Add(Body?Body->GetBodyType().ToString():TEXT("none"));
++    if(auto* Use=P->FindComponentByClass<UFPSPotionUseComponent>())N(Use->IsActive());else N(0);
++    if(auto* Throw=P->FindComponentByClass<UFPSThrowableComponent>())N(Throw->IsHandheldEquipped());else N(0);
++    int32 WorldBanks=0;
++    for(auto* C:Meshes)if(C->IsA<UFPSBodyWeaponMeshComponent>()&&C->IsValidExternalMorphSetLODIndex(0)&&C->HasExternalMorphSet(0,0x4A430A01))++WorldBanks;
++    N(WorldBanks);
++    N(GloveViews);N(GloveControls);N(GloveStale);N(GloveActive);F(Self?Self->AuditTickMicros():0.);N(int32(GFrameCounter));
++    const auto* Move=P->GetCharacterMovement();
++    const auto* Data=P->GetLocalRole()==ROLE_AutonomousProxy&&Move&&Move->HasPredictionData_Client()
++        ?Move->GetPredictionData_Client_Character():nullptr;
++    N(Data?Data->SavedMoves.Num():-1);N(Data?Data->MaxSavedMoveCount:-1);
++    F(Data&&Data->LastReceivedAckRealTime>0.?W->GetRealTimeSeconds()-Data->LastReceivedAckRealTime:-1.);
++    Add(Leader);
++    Row.RemoveFromEnd(TEXT(","));Line(Row+TEXT("\n"));
++
++}
++}
++
++
++void AWeaponEquipWireController::TickArmLive()
++{
++    using namespace ArmLive;
++    if(IsLocalController())TickM249WristVisual();
++    if(!IsLocalController())
++    {
++        // Only this isolated test server creates the drink. The owner must
++        // receive it through the regular inventory mirror before using it.
++        if(HasAuthority()&&FParse::Param(FCommandLine::Get(),TEXT("AuditWater")))
++        {
++            auto* PS=GetPlayerState<AColdSteelPlayerState>();
++            auto* Inventory=PS?PS->GetShadowModel():nullptr;
++            const auto* Rifle=Inventory?Inventory->ActiveFirearm():nullptr;
++            static TSet<FString> Issued;
++            // The bootstrap profile also owns an M4. Granting water to it
++            // can race the first guest upload and restore the starter loadout.
++            if(Rifle&&Rifle->Definition==TEXT("ue_m4a1")&&!Issued.Contains(Rifle->InstanceId)
++                &&ColdSteelInventory::Text(*Rifle,TEXT("arm_wire_drink"))==Rifle->InstanceId){
++                const auto GunId=Rifle->InstanceId;
++                Issued.Add(GunId);
++                auto NextInventory=Inventory->Snapshot();
++                auto Bottle=Inventory->CreateItem(TEXT("mineral_water"),1);
++                Bottle.Place=0;
++                const bool Placed=ColdSteelInventory::Insert(NextInventory.Items,Bottle);
++                ++NextInventory.CampfireInventoryRevision;
++                const bool Granted=Placed&&Inventory->CommitGuestCheckpoint(MoveTemp(NextInventory),PS->CampfireGuestSlot());
++                UE_LOG(LogTemp,Display,TEXT("ARM_WATER_AUTHORITY %s %d"),*GunId,Granted);
++            }
++        }
++        return;
++    }
++    auto* P=Cast<AFPSGAMECharacter>(GetPawn());if(!P||!P->HasActorBegunPlay())return;
++    auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();if(!Model||!Model->IsAudit())return;
++    const double WireTime=GetWorld()->GetRealTimeSeconds();
++    if(!WireTable){
++        FString Arg;
++        // Derive the destination from this process's actual project file. A
++        // relative project directory and its trailing slash vary by launcher.
++        const FString Runtime=FPaths::GetPath(FPaths::ConvertRelativePathToFull(FPaths::GetProjectFilePath()));
++        WirePath=FPaths::GetPath(Runtime);
++        auto Reject=[](const TCHAR* Reason){
++            UE_LOG(LogTemp,Error,TEXT("ARM_LIVE_START_FAILED %s"),Reason);
++            FPlatformMisc::RequestExit(false);
++        };
++        if(FPaths::GetCleanFilename(Runtime)!=TEXT("Runtime")||
++           !WirePath.Contains(TEXT("/Work/BareSkinV10_20261226/ActionAudit/Live/Official/")))
++            return Reject(TEXT("Expected an isolated hand replay project"));
++        if(!FParse::Value(FCommandLine::Get(),TEXT("ArmRole="),WireRole)||
++           !FParse::Value(FCommandLine::Get(),TEXT("ArmList="),Arg))return Reject(TEXT("Missing replay arguments"));
++        if(WireRole!=TEXT("host")&&WireRole!=TEXT("guest")&&WireRole!=TEXT("rejoin"))return Reject(TEXT("Unknown role"));
++        for(int32 I=0;I<Arg.Len();++I)
++            if(!FChar::IsAlnum(Arg[I])&&Arg[I]!='_'&&Arg[I]!='+')return Reject(TEXT("Invalid loadout name"));
++        Arg.ParseIntoArray(WirePlan,TEXT("+"));
++        if(WirePlan.IsEmpty())return Reject(TEXT("Empty loadout list"));
++        WireOwner=P;WirePC=this;
++        WireTable.Reset(IFileManager::Get().CreateFileWriter(*File(TEXT(".csv")),FILEWRITE_AllowRead));
++        if(!WireTable)return Reject(TEXT("Cannot open the frame log"));
++        Line(TEXT("frame,time,dt,index,gun,phase,own,asset,clip,visible,followers,jc,active,registered,tracked,hidden,bad,checked,mismatch,peakWeightError,aim,action,sprint,transit,handoff,stock,armDeviationCM,peers,remoteActive,remote,remoteId,remoteAction,remoteAim,remoteSprint,remoteBad,body,bodyId,bodyAction,bodyAim,bodySprint,bodyBad,expected,gesture,transfer,speed,bodyType,consuming,throwing,worldBanks,gloveViews,gloveControls,gloveStale,gloveActive,armMicros,engineFrame,savedMoves,moveLimit,ackAge,leader\n"));
++        FWorldDelegates::OnWorldPostActorTick.AddStatic(&Sample);
++        EquipWire::Network(GetWorld());
++        WireStarted=WireTime;WireAt=WireTime;
++        UE_LOG(LogTemp,Display,TEXT("ARM_LIVE_READY %s %d"),*WireRole,WirePlan.Num());
++    }
++    if(IFileManager::Get().FileExists(*File(TEXT(".quit")))||WireTime-WireStarted>650.){
++        WireTable->Flush();FPlatformMisc::RequestExit(false);return;
++    }
++    if(WireDone)return;
++    AFPSGAMECharacter* Other=nullptr;
++    for(TActorIterator<AFPSGAMECharacter> It(GetWorld());It;++It)if(*It!=P&&It->HasActorBegunPlay())Other=*It;
++    if(!Other&&!(GetNetMode()==NM_Client&&FParse::Param(FCommandLine::Get(),TEXT("ArmDedicatedAudit")))){WireAt=WireTime;return;}
++    if(WireStep<0&&WireTime-WireAt<1.5)return;
++    if(WireStep<0&&FParse::Param(FCommandLine::Get(),TEXT("BodySwitch"))&&WireTime-WireAt<20.)
++        if(auto* B=P->FindComponentByClass<UFPSPlayerBodyComponent>();B&&B->IsAppearanceLoading())return;
++    if(WireStep<0||WireStep==17){
++        if(WireStep==17&&WireTime-WireAt<.55)return;
++        // Drink/food presentation may finish before the authority's inventory
++        // receipt. Do not replace the guest snapshot or advance to a new case
++        // during that window. An unconfirmed receipt fails the run explicitly.
++        if(GetNetMode()==NM_Client)
++        {
++            const auto* PS=GetPlayerState<AColdSteelPlayerState>();
++            if(!PS||PS->InventoryRequestPending()||Model->IsCampfireInventoryPending())
++            {
++                if(WirePhase!=TEXT("await_receipt"))
++                {
++                    WirePhase=TEXT("await_receipt");
++                    UE_LOG(LogTemp,Display,TEXT("ARM_WAIT_RECEIPT %s slot=%d"),*WireRole,WireIndex);
++                }
++                if(WireTime-WireAt>45.)
++                {
++                    UE_LOG(LogTemp,Error,TEXT("ARM_RECEIPT_TIMEOUT %s slot=%d"),*WireRole,WireIndex);
++                    FPlatformMisc::RequestExit(false);
++                }
++                return;
++            }
++            if(WirePhase==TEXT("await_receipt"))
++                UE_LOG(LogTemp,Display,TEXT("ARM_RECEIPT_READY %s slot=%d elapsed=%.3f"),*WireRole,WireIndex,WireTime-WireAt);
++        }
++        if(++WireIndex>=WirePlan.Num()){
++            WirePhase=TEXT("done");WireDone=true;WireTable->Flush();
++            FFileHelper::SaveStringToFile(TEXT("done"),*File(TEXT(".done")));
++            UE_LOG(LogTemp,Display,TEXT("ARM_LIVE_COMPLETE %s %d"),*WireRole,WireIndex);return;
++        }
++        WireDefinition=WirePlan[WireIndex].StartsWith(TEXT("bow_"))?WirePlan[WireIndex]:TEXT("ue_")+WirePlan[WireIndex];
++        const bool bSlots=FParse::Param(FCommandLine::Get(),TEXT("ArmSlotCycle"));
++        if(bSlots&&WireIndex>0)
++        {
++            const int32 Slot=Model->ProfileView().ActiveWeaponSlot==6?9:6;
++            const auto* Destination=Model->Equipped(Slot);
++            if(!Destination||Destination->Definition!=WireDefinition)
++            {
++                UE_LOG(LogTemp,Error,TEXT("SWITCH_SLOT_WRONG role=%s index=%d slot=%d"),*WireRole,WireIndex,Slot);
++                FPlatformMisc::RequestExit(false);return;
++            }
++            WireExpected=Destination->InstanceId;
++            const double StartedCycle=FPlatformTime::Seconds();
++            const int32 Cycles=WireIndex==2?3:1;
++            bool bAccepted=true;
++            for(int32 I=0;I<Cycles;++I)bAccepted&=Model->CycleWeapon();
++            UE_LOG(LogTemp,Display,TEXT("SWITCH_COMMIT %s slot=%d gun=%s ms=%.3f pending=%d cycles=%d"),
++                *WireRole,WireIndex,*WireDefinition,(FPlatformTime::Seconds()-StartedCycle)*1000.,int32(UWeaponOwnershipPreloadSubsystem::Pending(P)),Cycles);
++            UE_LOG(LogTemp,Display,TEXT("ARM_LIVE_EQUIP %s %d %s commit=%d item=%s"),*WireRole,WireIndex,*WireDefinition,int32(bAccepted),*WireExpected);
++            if(!bAccepted){FPlatformMisc::RequestExit(false);return;}
++            WirePhase=TEXT("loadout");WireStep=0;WireAt=WireTime;return;
++        }
++        SetControlRotation(FRotator(0,WireIndex%2?180:0,0));
++        if(FParse::Param(FCommandLine::Get(),TEXT("BodySwitch"))&&WireIndex<2)
++        {
++            if(auto* B=P->FindComponentByClass<UFPSPlayerBodyComponent>()){
++                const bool Switched=B->SetBodyType(WireIndex==0?FName(TEXT("kaitlin")):FName(TEXT("jason")));
++                UE_LOG(LogTemp,Display,TEXT("ARM_BODY_SWITCH %d"),Switched);
++            }
++        }
++        P->bMPAutoInputActive=true;P->MoveInput=FVector2D::ZeroVector;P->bSprintHeld=false;P->AimReleased();
++        auto S=Model->Snapshot();S.Items.Reset();S.ActiveWeaponSlot=6;S.ActiveProductionTool.Reset();S.Stamina=150;S.bSprintExhausted=false;
++        S.LearnedSkills.AddUnique(TEXT("quickCombat"));S.Skills.FindOrAdd(TEXT("quickCombat")).Level=1;
++        const FString Spec=WirePlan[WireIndex];
++        const bool bHKTest=Spec==TEXT("hk416silent")||Spec==TEXT("hk416heavy");
++        const bool bASHTest=Spec==TEXT("ash12rose")||Spec==TEXT("ash12eclipse");
++        if(bHKTest)WireDefinition=TEXT("ue_hk416");
++        if(bASHTest)WireDefinition=ASH12Eclipse::Weapon;
++        if(bSlots&&WirePlan.Num()>1)
++        {
++            auto Reserve=Model->CreateItem(TEXT("ue_")+WirePlan[1]);Reserve.Place=1;Reserve.Cell=9;Reserve.Magazine=5;
++            S.Items.Add(Reserve);
++        }
++        if(Spec.StartsWith(TEXT("pair_"))){
++            FString Aux=Spec.Mid(5);WireDefinition=TEXT("ue_m1911");
++            auto Off=Model->CreateItem(TEXT("ue_")+Aux);Off.Place=1;Off.Cell=8;Off.Magazine=4;S.Items.Add(Off);
++        }
++        if(Spec==TEXT("m24stock"))WireDefinition=TEXT("ue_m24");
++        TestDef.Reset();TestItem.Reset();
++        if(Spec.StartsWith(TEXT("tool_")))WireDefinition=Spec;
++        if(Spec==TEXT("drink")||Spec==TEXT("eat")||Spec.StartsWith(TEXT("throw_"))){
++            WireDefinition=Spec==TEXT("eat")?TEXT("bow_woodsteel"):TEXT("ue_m4a1");
++            TestDef=Spec==TEXT("eat")?TEXT("roasted_large_lamb"):Spec==TEXT("drink")?TEXT("mineral_water"):TEXT("ue_")+Spec.Mid(6);
++            if(Spec!=TEXT("drink")||HasAuthority()){
++                auto Extra=Model->CreateItem(TestDef);Extra.Cell=0;Extra.Place=0;S.Items.Add(Extra);TestItem=Extra.InstanceId;
++            }
++        }
++        if(Spec==TEXT("unarmed"))WireDefinition=TEXT("ue_m4a1");
++        auto Item=Model->CreateItem(WireDefinition);
++        if(Spec==TEXT("drink"))
++        {
++            TSharedPtr<FJsonObject> Data;
++            FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Item.Data),Data);
++            if(!Data)Data=MakeShared<FJsonObject>();
++            Data->SetStringField(TEXT("arm_wire_drink"),Item.InstanceId);
++            Item.Data.Reset();
++            FJsonSerializer::Serialize(Data.ToSharedRef(),TJsonWriterFactory<>::Create(&Item.Data));
++        }
++        if(bHKTest||bASHTest||Spec==TEXT("m24stock")||Spec==TEXT("m249")||Spec==TEXT("lmg201")){
++            TSharedPtr<FJsonObject> Data;FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Item.Data),Data);
++            if(!Data)Data=MakeShared<FJsonObject>();
++            auto Parts=MakeShared<FJsonObject>();
++            if(bHKTest)Parts->SetStringField(TEXT("body"),Spec==TEXT("hk416silent")?HK416SilentHunter::Id:HK416HeavyHydraulic::Id);
++            else if(bASHTest)Parts->SetStringField(ASH12Eclipse::Slot,Spec==TEXT("ash12rose")?ASH12Eclipse::RoseId:ASH12Eclipse::Id);
++            else if(Spec==TEXT("m24stock")){
++                Parts->SetStringField(TEXT("body"),TEXT("m24_advanced_action"));
++                Parts->SetStringField(TEXT("stock"),TEXT("m24_carbon_spine_stock"));
++                Parts->SetStringField(TEXT("reargrip"),TEXT("stable_antislip_reargrip"));
++            }else Parts->SetStringField(TEXT("underbarrel"),TEXT("angled_foregrip"));
++            if(Data){Data->SetObjectField(TEXT("gunsmith_parts"),Parts);Item.Data.Reset();FJsonSerializer::Serialize(Data.ToSharedRef(),TJsonWriterFactory<>::Create(&Item.Data));}
++        }
++        if(Spec.StartsWith(TEXT("bow_")))S.AmmoPouch.Add(Model->AmmoDefinitionFor(Item),20);
++        const bool Blue=Spec==TEXT("svd")&&FParse::Param(FCommandLine::Get(),TEXT("AuditBlueSvd"));
++        if(Blue||FParse::Param(FCommandLine::Get(),TEXT("SteadyGloves"))||(FParse::Param(FCommandLine::Get(),TEXT("Gloves"))&&WireIndex%2==0)){
++            auto Glove=Model->CreateItem(Blue?TEXT("ue_blue_mage_gloves"):TEXT("ue_heavy_tactical_gloves"));Glove.Place=1;Glove.Cell=3;S.Items.Add(Glove);
++        }
++        Item.Place=1;Item.Cell=6;Item.Magazine=WireIndex%3==1?0:3;
++        auto* G=GetGameInstance()->GetSubsystem<UGunsmithSystem>();if(G&&G->Weapon(Item.Definition)){
++            auto Ammo=Model->CreateItem(G->Weapon(Item.Definition)->Ammo,200);Ammo.Place=0;Ammo.Cell=TestItem.IsEmpty()?0:48;S.Items.Add(Ammo);
++        }
++        S.Items.Add(Item);WireExpected=Item.InstanceId;
++        if(Spec.StartsWith(TEXT("tool_")))S.ActiveProductionTool=Item.InstanceId;
++        if(Spec==TEXT("unarmed")){S.Items.Reset();WireExpected.Reset();}
++        const double BeginCommit=FPlatformTime::Seconds();
++        const bool Commit=Model->CommitState(S);
++        if(!Commit)
++        {
++            UE_LOG(LogTemp,Error,TEXT("ARM_EQUIP_REFUSED %s slot=%d reason=%s"),*WireRole,WireIndex,*Model->ResultMessage());
++            FPlatformMisc::RequestExit(false);return;
++        }
++        Model->AttachPawn(P);
++        UE_LOG(LogTemp,Display,TEXT("SWITCH_COMMIT %s slot=%d gun=%s ms=%.3f pending=%d"),*WireRole,WireIndex,*WireDefinition,
++            (FPlatformTime::Seconds()-BeginCommit)*1000.,int32(UWeaponOwnershipPreloadSubsystem::Pending(P)));
++        UE_LOG(LogTemp,Display,TEXT("ARM_LIVE_EQUIP %s %d %s commit=%d item=%s"),*WireRole,WireIndex,*WireDefinition,Commit,*WireExpected);
++        WirePhase=TEXT("equip");WireStep=0;WireAt=WireTime;return;
++    }
++    const double T=WireTime-WireAt;
++    if(WireStep==0&&WirePhase==TEXT("loadout"))
++    {
++        const auto* PS=GetPlayerState<AColdSteelPlayerState>();
++        if(P->GetActiveWeaponInstance()!=WireExpected||Model->IsCampfireInventoryPending()||
++            (PS&&(PS->InventoryRequestPending()||PS->RequestedWeaponSlot(Model->ProfileView().ActiveWeaponSlot)!=Model->ProfileView().ActiveWeaponSlot)))
++        {
++            if(T>45.){UE_LOG(LogTemp,Error,TEXT("SWITCH_SLOT_TIMEOUT %s %d"),*WireRole,WireIndex);FPlatformMisc::RequestExit(false);}
++            return;
++        }
++        UE_LOG(LogTemp,Display,TEXT("SWITCH_SLOT_APPLIED %s index=%d gun=%s sec=%.4f mag=%d"),*WireRole,WireIndex,*WireDefinition,T,P->GetMagazineAmmo());
++        WirePhase=TEXT("equip");WireAt=WireTime;return;
++    }
++    if(WireStep==0&&UWeaponOwnershipPreloadSubsystem::Pending(P))
++    {
++        WirePhase=TEXT("weapon_streaming");
++        if(T>60.){UE_LOG(LogTemp,Error,TEXT("SWITCH_TIMEOUT %s %d"),*WireRole,WireIndex);FPlatformMisc::RequestExit(false);}
++        return;
++    }
++    if(WireStep==0&&WirePhase==TEXT("weapon_streaming"))
++    {
++        UE_LOG(LogTemp,Display,TEXT("SWITCH_PRESENT %s slot=%d gun=%s elapsed=%.3f"),*WireRole,WireIndex,*WireDefinition,T);
++        WireAt=WireTime;WirePhase=TEXT("equip");return;
++    }
++    // A cold outfit stream can outlast the complete rifle exercise. Count the
++    // wait explicitly and only start the motion sequence on the intended mesh.
++    if(WireStep==0&&WireDefinition==TEXT("ue_svd")&&FParse::Param(FCommandLine::Get(),TEXT("AuditBlueSvd")))
++    {
++        TInlineComponentArray<USkeletalMeshComponent*> Parts(P);
++        bool bReady=false;
++        for(const auto* Part:Parts)
++            if(Part&&Part->IsRegistered()&&Part->IsVisible()&&!Part->bHiddenInGame&&Part->LeaderPoseComponent.IsValid()&&
++               Part->GetSkeletalMeshAsset()&&Part->GetSkeletalMeshAsset()->GetFName()==TEXT("SK_SVD_BlueMageGloves"))
++            {bReady=true;break;}
++        if(!bReady&&T<60.){WirePhase=TEXT("glove_streaming");return;}
++        if(!bReady)
++        {
++            UE_LOG(LogTemp,Error,TEXT("ARM_BLUE_TIMEOUT %s"),*WireRole);
++            FPlatformMisc::RequestExit(false);return;
++        }
++        if(WirePhase==TEXT("glove_streaming"))
++        {
++            UE_LOG(LogTemp,Display,TEXT("ARM_BLUE_READY role=%s ready=%d wait=%.3f"),*WireRole,int32(bReady),T);
++            WireAt=WireTime;WirePhase=TEXT("equip");return;
++        }
++    }
++    // Keep full rendering and pose sampling for timing runs, without the
++    // screenshot-only material compilation, GPU readback and PNG encoding.
++    static const bool bScreens=!FParse::Param(FCommandLine::Get(),TEXT("ArmNoScreens"));
++    if(WireStep==0&&T<32.){
++        USkeletalMeshComponent* Incoming=nullptr;
++        if(auto* B=P->FindComponentByClass<UBowWeaponComponent>();B&&B->IsEquipped())Incoming=B->ArmsMesh();
++        if(auto* Tool=P->FindComponentByClass<UProductionToolComponent>();Tool&&Tool->IsEquipped()&&!Tool->IsFishingRodEquipped())Incoming=Tool->ArmsMesh();
++        if(Incoming&&!Incoming->GetSkeletalMeshAsset()){
++            if(T>.48&&WirePhase!=TEXT("streaming")){
++                WirePhase=TEXT("streaming");
++                if(bScreens)FScreenshotRequest::RequestScreenshot(File(FString::Printf(TEXT("/%02d_streaming.png"),WireIndex)),false,false);
++            }
++            return;
++        }
++        if(WirePhase==TEXT("streaming")){WirePhase=TEXT("ready");WireAt=WireTime;return;}
++    }
++    if(!TestDef.IsEmpty()){
++        auto* Use=P->FindComponentByClass<UFPSPotionUseComponent>();
++        auto* Throw=P->FindComponentByClass<UFPSThrowableComponent>();
++        const bool Grenade=TestDef.StartsWith(TEXT("ue_"));
++        if(WireStep==0&&TestItem.IsEmpty()&&TestDef==TEXT("mineral_water")){
++            auto Snapshot=Model->Snapshot();
++            for(const auto& Entry:Snapshot.Items)if(Entry.Definition==TestDef){TestItem=Entry.InstanceId;break;}
++            if(TestItem.IsEmpty()&&T<24.)return;
++        }
++        if(WireStep==0&&T>2.9){
++            // During a streaming hitch, real time advances further than the
++            // animation clock. Keep the production hand and inventory gates.
++            if(!Grenade&&T<24.)
++            {
++                const auto* PS=GetPlayerState<AColdSteelPlayerState>();
++                if(!P->CanBeginConsumableUse()||(GetNetMode()==NM_Client&&
++                   (!PS||PS->InventoryRequestPending()||Model->IsCampfireInventoryPending())))
++                {WirePhase=TEXT("await_use");return;}
++            }
++            bool OK=Grenade?(Throw&&Throw->EquipHandheld(TestItem,TestDef)):(Use&&Use->TryBegin(TestItem,TestDef));
++            UE_LOG(LogTemp,Display,TEXT("ARM_AUX %s %d"),*TestDef,OK);
++            if(!OK)UE_LOG(LogTemp,Error,TEXT("ARM_AUX_FAILED %s reason=%s"),*TestDef,*Model->ResultMessage());
++            WirePhase=TestDef;WireStep=1;WireAt=WireTime;
++        }else if(WireStep==1&&T>1.36){
++            if(Grenade&&Throw)Throw->HandlePrimaryPress();
++            if(bScreens)FScreenshotRequest::RequestScreenshot(File(TEXT("/")+TestDef+TEXT("_hold.png")),false,false);
++            WireStep=2;WireAt=WireTime;
++        }else if(WireStep==2&&T>.64){
++            if(Grenade&&Throw)Throw->HandleSecondaryPress();
++            if(bScreens)FScreenshotRequest::RequestScreenshot(File(TEXT("/")+TestDef+TEXT("_cancel.png")),false,false);
++            WireStep=3;WireAt=WireTime;
++        }else if(WireStep==3&&T>1.28){
++            if(Grenade&&Throw)Throw->HolsterHandheld();
++            WireStep=4;WireAt=WireTime;
++        }else if(WireStep==4&&T>1.7&&(!Use||!Use->IsActive()||T>9.)){
++            WirePhase=TEXT("restore");WireStep=17;WireAt=WireTime;
++        }
++        return;
++    }
++    if(WireStep==4)P->MPSetAutoInput(true,true);
++    if(FParse::Param(FCommandLine::Get(),TEXT("BodySwitch"))&&WireIndex<2)
++        if(auto* B=P->FindComponentByClass<UFPSPlayerBodyComponent>()){
++            const FName BodyGoal=WireIndex?FName(TEXT("jason")):FName(TEXT("kaitlin"));
++            if(B->GetBodyType()!=BodyGoal && B->CanUseBodyType(BodyGoal))B->SetBodyType(BodyGoal);
++        }
++    auto Advance=[&](const TCHAR* Label){WirePhase=Label;++WireStep;WireAt=WireTime;};
++    auto Shot=[&](const TCHAR* Label){
++        if(bScreens&&!FScreenshotRequest::IsScreenshotRequested()){
++            const FString Name=FString::Printf(TEXT("/%02d_%s_%s.png"),WireIndex,*WireDefinition,Label);
++            FScreenshotRequest::RequestScreenshot(File(Name),false,false);
++        }
++    };
++    static int32 LastShot=-1;
++    if(T>.15&&T<.75&&LastShot!=WireIndex*100+WireStep){
++        if(WireStep==1||WireStep==4||WireStep==6||WireStep==15||WireStep==16||WireStep==8||WireStep==10||WireStep==12||WireStep==13){Shot(*WirePhase);LastShot=WireIndex*100+WireStep;}
++    }
++    switch(WireStep){
++    case 0: if(T>2.0&&(!P->IsWeaponBusy()||T>5.)){P->AimPressed();Advance(TEXT("ads"));} break;
++    case 1: if(T>.59){if(WireIndex%3!=1)P->FirePressed();Advance(TEXT("shot"));} break;
++    case 2: if(T>.09){P->FireReleased();P->AimReleased();Advance(TEXT("out"));} break;
++    case 3: if(T>.31){P->MoveInput.Y=1.f;P->bSprintHeld=true;P->SprintPressed();Advance(TEXT("sprint"));} break;
++    case 4: if(T>1.15){P->SprintReleased();P->bSprintHeld=false;P->MoveInput.Y=0.f;P->AimPressed();Advance(TEXT("interrupt"));} break;
++    case 5: if(T>.16){P->AimReleased();Advance(TEXT("recover"));} break;
++    case 6: if(T>.61){P->AimPressed();Advance(TEXT("aim2"));}break;
++    case 7: if(T>.45){P->ReloadPressed();Advance(TEXT("reload"));}break;
++    case 8: if(T>.55&&(!P->IsReloading()||T>17.)){P->AimReleased();Advance(TEXT("return"));}break;
++    case 9: if(T>.59){P->InspectPressed();Advance(TEXT("inspect"));}break;
++    case 10:if(T>.74){P->AimPressed();P->AimReleased();Advance(TEXT("cancel"));}break;
++    case 11:if(T>.51){P->QuickCombatPressed();Advance(TEXT("melee"));}break;
++    case 12:if(T>1.17){if(WireIndex==0)SetViewTarget(Other);Advance(TEXT("observe"));}break;
++    case 13:if(T>.72){if(WireIndex==0)SetViewTarget(P);Advance(TEXT("restore"));}break;
++    case 14:if(T>.75){
++        bool Handoff=false;
++        if(auto* B=P->FindComponentByClass<UBowWeaponComponent>();B&&B->IsEquipped())Handoff=B->BeginCastHandoff();
++        UE_LOG(LogTemp,Display,TEXT("ARM_HANDOFF %d %d"),WireIndex,Handoff);
++        Advance(TEXT("handoff"));}break;
++    case 15:if(T>.55){
++        bool OK=false;
++        if(auto* M=P->FindComponentByClass<UFPSFireballComponent>())OK=M->TryBeginSpellGesture(P->FindComponentByClass<UFPSArmJointCorrectiveComponent>(),true,1.f,FSimpleDelegate(),WireIndex%3==1);
++        UE_LOG(LogTemp,Display,TEXT("ARM_CAST %d %d"),WireIndex,OK);
++        Advance(TEXT("cast"));}break;
++    case 16:if(T>1.55)Advance(TEXT("settle"));break;
++    }
++    return;
++}

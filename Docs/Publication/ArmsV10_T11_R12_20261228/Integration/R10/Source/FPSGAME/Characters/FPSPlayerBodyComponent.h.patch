@@ -1,0 +1,16 @@
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyComponent.h
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyComponent.h
+@@ -458,8 +458,13 @@
+     void ClearOutfitPresentation();
+
+     TMap<FName, FString> CachedBodyClipPaths;
+     uint32 BoundBodyClipGroupsMask = 0;
++    TMap<EFPSBodyClipGroup, TSharedPtr<FStreamableHandle>> PendingBodyClips;
++    uint32 BodyClipGeneration = 0;
++    uint32 FailedBodyClipGroupsMask = 0;
++    void ResetBodyClipRequests();
++    void StreamActiveBodyClips(EFPSBodyClipGroup Group);
+
+ };
+
+ /** `fps.body.WorldBody` state, read at each use site rather than mirrored into a

@@ -162,7 +162,7 @@ void Apply(USkeletalMeshComponent* Host,const TMap<FString,FString>& Parts)
     if(!Matches(Host))return;
     const FString Body=Parts.FindRef(Slot);
     const bool Rose=Body==RoseId;
-    if(!SwitchMesh(Host,Rose?RosePath:Body==Id?MeshPath:FactoryMeshPath))return;
+    if(!SwitchMesh(Host,ResolveBodyMeshPath(Body)))return;
     ASH12DirectFit::SetRail(Host,ASH12DirectFit::BodyIndex(Body));
     if(!Rose && Body!=Id)return;
     auto* Mesh=Host->GetSkeletalMeshAsset();

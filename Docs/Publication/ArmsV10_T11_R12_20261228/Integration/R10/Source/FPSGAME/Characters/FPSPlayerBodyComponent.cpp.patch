@@ -1,0 +1,116 @@
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyComponent.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyComponent.cpp
+@@ -39,6 +39,7 @@
+ #include "Components/CapsuleComponent.h"
+ #include "Components/SkeletalMeshComponent.h"
+ #include "Engine/Engine.h"
++#include "Engine/AssetManager.h"
+ #include "Engine/GameInstance.h"
+ #include "Engine/SkeletalMesh.h"
+ #include "Engine/StreamableManager.h"
+@@ -46,6 +47,8 @@
+ #include "GameFramework/CharacterMovementComponent.h"
+ #include "GameFramework/GameStateBase.h"
+ #include "Misc/FileHelper.h"
++#include "Misc/CommandLine.h"
++#include "Misc/Parse.h"
+ #include "Misc/Paths.h"
+ #include "Net/UnrealNetwork.h"
+ #include "Serialization/JsonReader.h"
+@@ -313,6 +316,7 @@
+ }
+ void UFPSPlayerBodyComponent::EndPlay(const EEndPlayReason::Type Reason)
+ {
++    ResetBodyClipRequests();
+     if(ObserverKukriRifts){ObserverKukriRifts->Clear(GetOwner());ObserverKukriRifts.Reset();}
+     if(BeiweiWorldTrail){GetOwner()->RemoveInstanceComponent(BeiweiWorldTrail);BeiweiWorldTrail->DestroyComponent();BeiweiWorldTrail=nullptr;}
+     if(WorldSweepTrail){GetOwner()->RemoveInstanceComponent(WorldSweepTrail);WorldSweepTrail->DestroyComponent();WorldSweepTrail=nullptr;}
+@@ -378,6 +382,7 @@
+     Body->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+     Body->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+     Body->SetAnimInstanceClass(UFPSPlayerBodyAnimInstance::StaticClass());
++    ResetBodyClipRequests();
+     BodyAnimation=Cast<UFPSPlayerBodyAnimInstance>(Body->GetAnimInstance());
+     InitializeFurnitureCamera();
+     if(BodyAnimation)
+@@ -454,6 +459,53 @@
+     }
+ }
+
++void UFPSPlayerBodyComponent::ResetBodyClipRequests()
++{
++    ++BodyClipGeneration;
++    for (auto& Pair : PendingBodyClips)
++        if (Pair.Value) Pair.Value->CancelHandle();
++    PendingBodyClips.Reset();
++    FailedBodyClipGroupsMask = 0;
++}
++
++void UFPSPlayerBodyComponent::StreamActiveBodyClips(EFPSBodyClipGroup Group)
++{
++    // Remote equipment can change before the owner's inventory preload is visible
++    // to this process. Never flush the package loader from TG_PostUpdateWork.
++    const uint32 Bit = 1u << static_cast<uint8>(Group);
++    if (PendingBodyClips.Contains(Group) || (FailedBodyClipGroupsMask & Bit)) return;
++    EnsureClipGroupBound(Group, false);
++    if (BoundBodyClipGroupsMask & Bit) return;
++
++    TArray<FSoftObjectPath> Paths;
++    GatherClipGroupPaths(Group, Paths);
++    const uint32 Generation = BodyClipGeneration;
++    const auto Finish = [this, Group, Generation, Bit]()
++    {
++        if (Generation != BodyClipGeneration) return;
++        // Keep the handle alive until the animation instance owns the clips.
++        EnsureClipGroupBound(Group, false);
++        PendingBodyClips.Remove(Group);
++        if (!(BoundBodyClipGroupsMask & Bit))
++        {
++            FailedBodyClipGroupsMask |= Bit;
++            UE_LOG(LogTemp, Warning, TEXT("PlayerBody: incomplete clip group %s"), *FPSBodyClipGroups::GroupIdFor(Group).ToString());
++        }
++#if WITH_EDITOR
++        else if (FParse::Param(FCommandLine::Get(), TEXT("ArmOfficialAudit")))
++        {
++            UE_LOG(LogTemp, Display, TEXT("PlayerBody: streamed %s"), *FPSBodyClipGroups::GroupIdFor(Group).ToString());
++        }
++#endif
++    };
++    PendingBodyClips.Add(Group);
++    auto Handle = UAssetManager::GetStreamableManager().RequestAsyncLoad(
++        MoveTemp(Paths), FStreamableDelegate::CreateWeakLambda(this, Finish), FStreamableManager::AsyncLoadHighPriority);
++    if (Generation != BodyClipGeneration || !PendingBodyClips.Contains(Group)) return;
++    if (Handle) PendingBodyClips[Group] = MoveTemp(Handle);
++    else Finish();
++}
++
+ void UFPSPlayerBodyComponent::EnsureClipGroupBound(EFPSBodyClipGroup Group, bool bAllowSyncFallback)
+ {
+     if (!BodyAnimation) return;
+@@ -467,6 +519,7 @@
+         if (FPSBodyClipGroups::ClassifyClipKey(Pair.Key.ToString()) != Group) continue;
+         if (BodyAnimation->Clips.Contains(Pair.Key)) continue;
+         UAnimSequence* Seq = Cast<UAnimSequence>(FSoftObjectPath(Pair.Value).ResolveObject());
++        if (Seq && Seq->HasAnyFlags(RF_NeedLoad | RF_NeedPostLoad | RF_NeedPostLoadSubobjects)) Seq = nullptr;
+         if (!Seq && bAllowSyncFallback)
+         {
+             Seq = LoadObject<UAnimSequence>(nullptr, *Pair.Value);
+@@ -753,11 +806,16 @@
+     PresentGunEvents();
+     if(BodyAnimation)
+     {
+-        // Bind active weapon-family (and furniture rest) clip group seamlessly on demand (0 ms hit when preloaded by UWeaponOwnershipPreloadSubsystem).
++        // Hot groups still bind in the same frame. Stream cold long-gun and hammer
++        // groups on both the owning client and observers.
+         const EFPSBodyClipGroup ActiveGroup = FPSBodyClipGroups::GroupForBodyState(DisplayState.Family, DisplayState.Weapon);
+         if (ActiveGroup != EFPSBodyClipGroup::Core && (BoundBodyClipGroupsMask & (1u << static_cast<uint8>(ActiveGroup))) == 0)
+         {
+-            EnsureClipGroupBound(ActiveGroup, /*bAllowSyncFallback=*/true);
++            if (ActiveGroup == EFPSBodyClipGroup::Warhammer || ActiveGroup == EFPSBodyClipGroup::Rifle ||
++                ActiveGroup == EFPSBodyClipGroup::Melee)
++                StreamActiveBodyClips(ActiveGroup);
++            else
++                EnsureClipGroupBound(ActiveGroup, /*bAllowSyncFallback=*/true);
+         }
+         if (!BodyAnimation->FurnitureClip.IsNone() && (BoundBodyClipGroupsMask & (1u << static_cast<uint8>(EFPSBodyClipGroup::Rest))) == 0)
+         {

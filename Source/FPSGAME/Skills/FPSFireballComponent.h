@@ -45,6 +45,8 @@ public:
     bool IsGestureActive() const { return HandPhase!=EFireballHandPhase::None; }
     bool IsStaffCasting() const { return bStaffGesture&&IsGestureActive(); }
     bool IsBowHandTransferActive() const;
+    // Called after equipment visibility settles, before the final first-person skin correction.
+    void EnsureCastHandForFinalPose();
     UFUNCTION(BlueprintPure,Category="Skills|Fireball") bool IsOccupyingLeftHand() const { return IsGestureActive()&&!bStaffGesture; }
     /** 联机服务端入口：按影子档案口径生成权威火球 orb（资产/Prepare 自决）。 */
     AFPSFireballProjectile* SpawnOrbForCast(APawn* Caster,const FFireballCast& Stats);

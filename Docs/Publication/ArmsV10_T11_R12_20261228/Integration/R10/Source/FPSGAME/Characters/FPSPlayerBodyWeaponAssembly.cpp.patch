@@ -1,0 +1,19 @@
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp
+@@ -95,10 +95,15 @@
+         auto Add=[&Paths](const FSoftObjectPath& Path){if(Path.IsValid())Paths.AddUnique(Path);};
+         for(const auto& W:Weapons)
+         {
+-            if(W.GunDefinition.IsNone() && W.PoseFamily!=TEXT("Gun"))continue;
++            // The remote player's tool can arrive while the local rifle is
++            // still streaming. A sync load here also stalls that local draw.
++            // Use only the actual manifest, including the static root and its
++            // modules. The callback re-reads the most recent replicated state.
+             Add(W.Mesh.ToSoftObjectPath());
++            Add(W.StaticMesh.ToSoftObjectPath());
+             Add(W.HoldClip.ToSoftObjectPath());
+             Add(W.GripProfile.ToSoftObjectPath());
++            for(const auto& Clip:W.MotionClips)Add(Clip.Sequence.ToSoftObjectPath());
+             Add(W.ReloadPropMesh.ToSoftObjectPath());
+             for(const auto& Material:W.ReloadPropMaterials)Add(Material.ToSoftObjectPath());
+             for(const auto& Material:W.Materials)Add(Material.ToSoftObjectPath());

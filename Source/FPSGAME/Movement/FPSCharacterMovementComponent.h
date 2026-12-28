@@ -97,6 +97,7 @@ public:
     FVector DodgeRequestDirection=FVector::ZeroVector;
     float DodgeRequestTime=0.f;
     virtual void MoveAutonomous(float ClientTimeStamp,float DeltaTime,uint8 CompressedFlags,const FVector& NewAccel) override;
+    virtual void ServerMove_PerformMovement(const FCharacterNetworkMoveData& MoveData) override;
     virtual void PerformMovement(float DeltaSeconds) override;
     void CancelDodge();
     bool IsDodging() const;

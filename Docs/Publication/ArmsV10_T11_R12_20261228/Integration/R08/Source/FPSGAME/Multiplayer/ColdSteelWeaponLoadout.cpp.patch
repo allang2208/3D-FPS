@@ -1,0 +1,45 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelWeaponLoadout.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelWeaponLoadout.cpp
+@@ -1,6 +1,7 @@
+ #include "ColdSteelPlayerState.h"
+
+ #include "../FPSGAMECharacter.h"
++#include "../Weapons/WeaponOwnershipPreloadSubsystem.h"
+ #include "../Monsters/FPSCombatHealthComponent.h"
+ #include "../UI/ColdSteelQuickEquip.h"
+ #include "../UI/ColdSteelStatusModel.h"
+@@ -31,6 +32,22 @@
+         WeaponLoadoutQueue.Reset();
+         LoadoutWaitRevision=0;
+         WeaponLoadoutPawn=Pawn;
++    }
++    // Two unsent relative flips cancel each other. The first request gets
++    // a concrete slot before it goes on the wire, also during a mirror retry.
++    // Never remove that request, an explicit destination or a quick equip.
++    if(Item.IsEmpty()&&TargetSlot==INDEX_NONE&&!WeaponLoadoutQueue.IsEmpty())
++    {
++        const auto& Tail=WeaponLoadoutQueue.Last();
++        if(Tail.Item.IsEmpty()&&Tail.Slot==INDEX_NONE)
++        {
++            WeaponLoadoutQueue.Pop(EAllowShrinking::No);
++#if WITH_EDITOR
++            if(FParse::Param(FCommandLine::Get(),TEXT("ArmOfficialAudit")))
++                UE_LOG(LogTemp,Display,TEXT("SWITCH_PAIR_COALESCED remaining=%d"),WeaponLoadoutQueue.Num());
++#endif
++            return true;
++        }
+     }
+     WeaponLoadoutQueue.Add({Item,TargetSlot});
+     TickWeaponLoadout();
+@@ -67,6 +84,11 @@
+             return;
+         }
+     }
++    // Overlap the owner's asset request with the authoritative round trip.
++    // Do not equip, decrement or predict a magazine here.
++    if(const auto* Incoming=Next.Item.IsEmpty()?Model->Equipped(Next.Slot):Model->FindItem(Next.Item))
++        if(auto* Streaming=UWeaponOwnershipPreloadSubsystem::Get(Pawn))
++            Streaming->PrioritizeLoadout(*Incoming);
+     FColdSteelInventoryRequest Request;
+     Request.Action=EColdSteelInventoryAction::WeaponLoadout;
+     Request.Item=Next.Item;

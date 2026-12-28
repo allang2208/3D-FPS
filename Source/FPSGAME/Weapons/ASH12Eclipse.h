@@ -27,6 +27,10 @@ namespace ASH12Eclipse
     inline bool IsRoseMagazine(const FString& Key){return Key==RoseMagazine || Key==RoseLong;}
     inline bool IsPad(const FString& Key){return Key==FactoryPad || Key==EclipsePad || Key==RosePad;}
     inline bool IsLegend(const FString& Body){return Body==Id || Body==RoseId;}
+    inline const TCHAR* ResolveBodyMeshPath(const FString& Body)
+    {
+        return Body==RoseId ? RosePath : Body==Id ? MeshPath : FactoryMeshPath;
+    }
     inline const TCHAR* MatchingPad(const FString& Body){return Body==Id?EclipsePad:Body==RoseId?RosePad:TEXT("");}
     inline const TCHAR* Bundle(const FString& Category,const FString& Key)
     {

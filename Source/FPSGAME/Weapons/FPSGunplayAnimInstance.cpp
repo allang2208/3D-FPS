@@ -239,6 +239,38 @@ struct FMW19GripSpaceBlend final : FAnimNode_TwoWayBlend
         const double L1 = FVector::Distance(Upper.GetLocation(), Forearm.GetLocation());
         const double L2 = FVector::Distance(Forearm.GetLocation(), Hand.GetLocation());
         if (L1 < 1. || L2 < 1.) return;
+        // The two endpoints agree on a planted palm, but interpolating the
+        // weapon and shoulder independently can put the grip outside the
+        // reachable annulus during draw / sprint interruptions. Move the
+        // isolated support clavicle, preserving both arm lengths and pole.
+        const FVector Reach=TargetHand.GetLocation()-Upper.GetLocation();
+        const double D=Reach.Size();
+        const double MaxReach=L1+L2,MinReach=FMath::Abs(L1-L2);
+        constexpr double BendMargin=.35; // cm, smooth onset before a straight elbow
+        if(D>MaxReach-2.*BendMargin||D<MinReach+2.*BendMargin)
+        {
+            const auto Collar=Bones.GetParentBoneIndex(Shoulder);
+            bool Independent=Collar.IsValid();
+            for(auto Tip:{H,G})
+                for(auto I=Tip;I.IsValid();I=Bones.GetParentBoneIndex(I))
+                    if(I==Collar){Independent=false;break;}
+            if(Independent)
+            {
+                const auto Ease=[](double Excess)
+                {
+                    if(Excess<=-2.*BendMargin)return 0.;
+                    if(Excess>=0.)return Excess+BendMargin;
+                    return FMath::Square(Excess+2.*BendMargin)/(4.*BendMargin);
+                };
+                const auto Axis=Reach.GetSafeNormal(UE_SMALL_NUMBER,(Hand.GetLocation()-Upper.GetLocation()).GetSafeNormal());
+                const FVector Shift=Axis*(Ease(D-MaxReach)-Ease(MinReach-D));
+                FTransform Parent=Component(Output.Pose,Collar);
+                Parent.AddToTranslation(Shift);
+                Output.Pose[Collar].SetTranslation(Parent.GetRelativeTransform(
+                    Component(Output.Pose,Bones.GetParentBoneIndex(Collar))).GetTranslation());
+                Upper.AddToTranslation(Shift);Forearm.AddToTranslation(Shift);Hand.AddToTranslation(Shift);
+            }
+        }
         const FVector Pole = Forearm.GetLocation();
         AnimationCore::SolveTwoBoneIK(Upper, Forearm, Hand, Pole, TargetHand.GetLocation(), L1, L2, false, 1., 1.);
         Hand.SetRotation(TargetHand.GetRotation());

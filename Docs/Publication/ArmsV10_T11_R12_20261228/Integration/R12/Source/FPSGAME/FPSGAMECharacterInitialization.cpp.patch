@@ -1,0 +1,53 @@
+--- a/Source/FPSGAME/FPSGAMECharacterInitialization.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterInitialization.cpp
+@@ -445,9 +445,20 @@
+         ADSRearEyeDistance = 12.f;
+         UE_LOG(LogTemp, Display, TEXT("QBZ191_ACTIVE mesh=%s mw19=%d"), *GetPathNameSafe(ViewmodelMesh), UsesMW19RifleMotion() ? 1 : 0);
+     }
++    // A live switch has a committed recipe before the view and outfit are bound.
++    // Standalone preview rigs still start with the factory mesh.
++    const bool bUseCommittedASH = bUseASH12 && !bPresentationOnly && bInventoryWeaponReady
++        && !ActiveInventoryWeapon.IsEmpty() && ActiveInventoryWeaponDefinition==ASH12Eclipse::Weapon;
+     if (bUseASH12)
+     {
+-        ViewmodelMesh = LoadObject<USkeletalMesh>(nullptr, ASH12WeaponAssets::MeshPath, nullptr, LOAD_NoWarn);
++        const FString BodyKey=bUseCommittedASH ? AppliedWeaponVisualParts.FindRef(ASH12Eclipse::Slot) : FString();
++        const TCHAR* SelectedPath=ASH12Eclipse::ResolveBodyMeshPath(BodyKey);
++        ViewmodelMesh = LoadObject<USkeletalMesh>(nullptr, SelectedPath, nullptr, LOAD_NoWarn);
++        if (!ViewmodelMesh && ASH12Eclipse::IsLegend(BodyKey))
++        {
++            UE_LOG(LogTemp,Warning,TEXT("ASH12_BODY_LOAD_FAILED asset=%s"),SelectedPath);
++            ViewmodelMesh=LoadObject<USkeletalMesh>(nullptr,ASH12Eclipse::FactoryMeshPath,nullptr,LOAD_NoWarn);
++        }
+         bUsingM4Infima = ViewmodelMesh != nullptr; // Shared Manny pose/cue clock.
+         // Oden uses camera-space arms. The R1 eye relief is already in the tracks.
+         HipViewmodelLocation = UsesOdenMotion() ? FVector::ZeroVector : M4HipViewmodelLocation + FVector(8.f, 0.f, 0.f);
+@@ -736,7 +747,7 @@
+     if (UsesM16Motion() || IsSaiga12KWeapon())
+         BindFittedLongGunMotion(AppliedWeaponVisualParts);
+     else if (UsesOdenMotion())
+-        BindOdenMotion(FString());
++        BindOdenMotion(bUseCommittedASH ? AppliedWeaponVisualParts.FindRef(TEXT("magazine")) : FString());
+     else if (UsesMW19RifleMotion())
+     {
+         const bool bMW19AKM = UsesMW19AKMMotion();
+@@ -1055,7 +1066,9 @@
+     ChargeReleaseSound = LoadAKMSound(TEXT("S_AKM_ChargeRelease"));
+     DryClickSound = LoadAKMSound(TEXT("S_AKM_DryClick"));
+     CriticalHitSound = LoadAKMSound(TEXT("S_AKM_CriticalHit"));
+-    BoltReleaseSound = IsTubeShotgunWeapon() ? ChargeReleaseSound.Get() : bUsingM4Infima ? LoadObject<USoundBase>(nullptr, TEXT("/Game/Weapons/M4AnimationAuditFinal/S_HK416_BoltRelease.S_HK416_BoltRelease")) : nullptr;
++    // The fitted mechanical bank below can supply the actual bolt cue. Avoid
++    // blocking a ready M249 or PKM on loading the legacy HK416 fallback.
++    BoltReleaseSound = IsTubeShotgunWeapon() ? ChargeReleaseSound.Get() : nullptr;
+
+     // Preload reload/bipod/ADS mechanical cues for the equipped weapon so starting
+     // a reload or seating a bipod never triggers synchronous LoadObject/FlushAsyncLoading.
+@@ -1309,6 +1322,8 @@
+                 PrimeCue(M4A1MW19Assets::SoundPath(Key));
+         }
+     }
++    if (!BoltReleaseSound && bUsingM4Infima && !IsTubeShotgunWeapon())
++        BoltReleaseSound = LoadObject<USoundBase>(nullptr, TEXT("/Game/Weapons/M4AnimationAuditFinal/S_HK416_BoltRelease.S_HK416_BoltRelease"));
+     if (IsDesertEagleWeapon()) PrimeCue(DesertEagleAssets::SoundPath(TEXT("FireLast")));
+     if (IsNightjarWeapon()) PrimeCue(NightjarAssets::SoundPath(TEXT("FireLast")));
+     if (LMG201WeaponAssets::Matches(AKMViewmodel) && !UsesMW19LMG201Motion())

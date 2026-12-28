@@ -1,0 +1,24 @@
+--- a/Source/FPSGAME/FPSGAMECharacterWeaponState.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterWeaponState.cpp
+@@ -1,4 +1,5 @@
+ #include "FPSGAMECharacter.h"
++#include "Weapons/WeaponOwnershipPreloadSubsystem.h"
+ #include "Weapons/ASH12Oden.h"
+ #include "Weapons/AKMFireLanceKineticComponent.h"
+ #include "Weapons/AKMRedRidge.h"
+@@ -612,6 +613,7 @@
+
+ void AFPSGAMECharacter::UpdateWeaponState(float DeltaSeconds)
+ {
++    if(UWeaponOwnershipPreloadSubsystem::Pending(this))return;
+     AdvanceOffhandReload();
+     if(!HasOffhandPistol() && AdvanceDW715Holster())return;
+     // The active hand controller owns equip, reload and fire for a lone left
+@@ -869,6 +871,7 @@
+
+ void AFPSGAMECharacter::StartEquipCharge()
+ {
++    if(UWeaponOwnershipPreloadSubsystem::Pending(this))return;
+     // The restored loadout owns its equip action. In particular, a staff with
+     // an offhand pistol must not enter the inactive main-gun state machine.
+     if(!bInventoryWeaponReady || HasOffhandPistol())return;

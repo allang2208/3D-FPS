@@ -1,0 +1,44 @@
+--- a/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
++++ b/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
+@@ -84,8 +84,10 @@
+ #include "M24WeaponAssets.h"
+ #include "M24Attachments.h"
+ #include "SniperSkeletonStock.h"
+ #include "ModularSwordVisual.h"
++#include "RuneSwordInspectFeel.h"
++#include "TwoHandInspectAudio.h"
+ #include "PistolAudioAssets.h"
+ #include "DesertEagleAssets.h"
+ #include "DesertEagleSovereignPyre.h"
+ #include "M1911SplitBolt.h"
+@@ -573,12 +575,29 @@
+         if (!Folder.IsEmpty())
+         {
+             if (Folder == TEXT("/Game/Weapons/FrostCrystalSword20260915/Grips20260919/LongGripAnimations"))
+                 AddNormalizedPath(OutPaths, TEXT("/Game/Weapons/AnimationProfiles20261001/Melee/DA_Sword_LongGrip"));
+-            for (const TCHAR* Clip : {TEXT("Idle"), TEXT("Equip"), TEXT("Combo1"), TEXT("Combo2"), TEXT("Combo3"), TEXT("Guard"), TEXT("Parry")})
++            // Match the clips requested by RuneSwordPresentation on equip.
++            for (const TCHAR* Clip : {TEXT("Idle"),TEXT("Walk"),TEXT("WhirlwindV5"),TEXT("Equip"),TEXT("Inspect"),
++                TEXT("Overhead"),TEXT("Slash1"),TEXT("Slash2"),TEXT("Thrust"),TEXT("PommelStrike"),
++                TEXT("HeavyCharge"),TEXT("HeavyRelease"),TEXT("Guard"),TEXT("GuardHit"),TEXT("GuardBreak")})
+             {
+                 AddNormalizedPath(OutPaths, Folder + TEXT("/A_RuneSword_") + Clip);
+             }
++            for(const TCHAR* Clip:{TEXT("SprintEnter"),TEXT("SprintLoop"),TEXT("SprintExit"),TEXT("SprintOverhead")})
++                AddNormalizedPath(OutPaths, Folder + TEXT("/TacticalSprint20260921/A_RuneSword_") + Clip);
++            AddNormalizedPath(OutPaths,TEXT("/Game/Weapons/AzureRunesword20260913/A_RuneSword_Knockdown"));
++        }
++        if(Item.Place==1 && !Item.InstanceId.IsEmpty())
++        {
++            for(const TCHAR* Mesh:{TEXT("Slash1"),TEXT("Slash2"),TEXT("Heavy"),TEXT("Thrust"),TEXT("Pommel")})
++                AddNormalizedPath(OutPaths,FString(TEXT("/Game/Weapons/AzureRunesword20260913/WristRiftV3/SM_RuneRift_"))+Mesh);
++            for(const TCHAR* Path:{TEXT("/Game/Weapons/AzureRunesword20260913/SprintOverhead20260920/SM_RuneRift_Overhead"),
++                TEXT("/Game/Audio/WeaponHit20260916/S_MeleeHit_Quick"),TEXT("/Game/Audio/MeleeBlock20260927/S_MeleeBlock_01"),
++                TEXT("/Game/Audio/MeleeBlock20260927/S_MeleeBlock_02"),TEXT("/Game/Audio/MeleeBlock20260927/S_SwordParry")})
++                AddNormalizedPath(OutPaths,Path);
++            AddNormalizedPath(OutPaths,RuneSwordInspectFeel::CatchSoundPath);
++            for(const auto& Path:FTwoHandInspectAudio::Paths)OutPaths.AddUnique(Path);
+         }
+     }
+
+     // 2. Warhammers

@@ -1,0 +1,119 @@
+--- a/Source/FPSGAME/FPSGAMECharacterProfile.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterProfile.cpp
+@@ -122,6 +122,7 @@
+
+ bool AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FString>& Parts)
+ {
++    if(UWeaponOwnershipPreloadSubsystem::Pending(this))return false;
+     // A newly created viewmodel can have the same equipment recipe as the
+     // previous one. Check the displayed body too before reusing the cache.
+     const bool bHK = IsHK416Weapon() && bInventoryWeaponReady;
+@@ -382,7 +383,10 @@
+     const bool bWasMW19M24 = WasWeaponReady && UsesMW19M24Motion();
+     const bool WasDual=HasOffhandPistol();
+     bInventoryWeaponReady=!Profile->ActiveProductionTool()&&I&&((I->Definition==TEXT("ue_m4a1")||I->Definition==TEXT("ue_hk416"))||I->Definition==TEXT("ue_akm")||I->Definition==TEXT("ue_a762")||I->Definition==TEXT("ue_lmg201")||I->Definition==TEXT("ue_super90")||I->Definition==TEXT("ue_m870")||I->Definition==TEXT("ue_svd")||(I->Definition==TEXT("ue_svch")||I->Definition==TEXT("ue_m24"))||I->Definition==TEXT("ue_saiga12k")||I->Definition==TEXT("ue_pkm_lowpoly")||I->Definition==TEXT("ue_m249")||I->Definition==TEXT("ue_qbz191")||I->Definition==TEXT("ue_ash12")||I->Definition==TEXT("ue_m16a2")||((I->Definition==TEXT("ue_m1911")||I->Definition==TEXT("ue_g18")||I->Definition==TEXT("ue_pit_viper2011")||I->Definition==TEXT("ue_desert_eagle"))||(I->Definition==TEXT("ue_dan_wesson715")||I->Definition==TEXT("ue_rsh12"))));
+-    const bool ChangedDual=DualPistols && !DualPistols->MatchesEquipment(Profile,bInventoryWeaponReady);
++    // While the new pair is streaming, its component is intentionally inactive.
++    // Re-publications must not interrupt or restart the same request.
++    const bool ChangedDual=DualPistols && !UWeaponOwnershipPreloadSubsystem::Pending(this)
++        && !DualPistols->MatchesEquipment(Profile,bInventoryWeaponReady);
+     const bool ChangedWeapon=ActiveInventoryWeapon!=Id||ActiveInventoryWeaponDefinition!=Definition
+         ||WasWeaponReady!=bInventoryWeaponReady||ChangedDual||ActiveProductionToolInstance!=ToolId;
+     auto P=Profile->Snapshot();
+@@ -418,6 +422,7 @@
+     const bool PistolInput=ChangedWeapon&&!WasDual&&!ChangedDual&&bInventoryWeaponReady&&((I->Definition==TEXT("ue_m1911")||I->Definition==TEXT("ue_g18")||I->Definition==TEXT("ue_pit_viper2011")||I->Definition==TEXT("ue_desert_eagle"))||(I->Definition==TEXT("ue_dan_wesson715")||I->Definition==TEXT("ue_rsh12")));
+     const bool ResumePistolAim=PistolInput&&bAimHeld;
+     const bool ResumePistolFire=PistolInput&&bFireHeld;
++    const bool bHadMeshRequest=UWeaponOwnershipPreloadSubsystem::Pending(this);
+     if(ChangedWeapon){
+         if (bWasMW19Rifle && IsLocallyControlled() && !IsRunningDedicatedServer() && GetNetMode() != NM_DedicatedServer)
+         {
+@@ -454,10 +459,31 @@
+         bPendingEmptyReload=bReloadAmmoCommitted=bReloadCycleOnly=false;ReloadResumeElapsed=0.f;
+         ActiveInventoryWeapon=Id;
+         ActiveInventoryWeaponDefinition=Definition;
++    }
++    // Commit the new instance and all gameplay stats immediately. Never wait
++    // on an editor skinned-mesh build from the game thread or from an RPC.
++    bool bWaitingForMesh=false;
++    if(ChangedWeapon||bHadMeshRequest)
++    {
++        const auto* Off=Profile->Equipped(P.ActiveWeaponSlot==6?8:11);
++        // Bow, tool and melee rigs retire on this publication. A hidden gun
++        // left over from an earlier slot cannot cover a deferred handoff.
++        const bool bCanRetain=!IsLocallyControlled()||(WasWeaponReady&&AKMViewmodel
++            &&AKMViewmodel->IsVisible()&&!AKMViewmodel->bHiddenInGame&&AKMViewmodel->GetSkeletalMeshAsset());
++        if(bCanRetain&&bInventoryWeaponReady&&I&&!ResumePistolAim&&!ResumePistolFire
++            &&!bLoneOffhandPistol&&(!Off||!ColdSteelInventory::IsDualPistol(*Off)||ColdSteelInventory::IsDualPistol(*I))
++            &&Profile->RuntimePawn()==this)
++            bWaitingForMesh=UWeaponOwnershipPreloadSubsystem::PrepareView(this,Profile,*I,ChangedWeapon);
++        else UWeaponOwnershipPreloadSubsystem::CancelSwitch(this);
++    }
++    const bool bBindNow=(ChangedWeapon||bHadMeshRequest)&&!bWaitingForMesh;
++    if(bBindNow){
+         // Choose the installed body before initializing the visual mesh and
+         // outfit. A workbench draft can still replace it in the presentation pass.
+         bHK416HeavyHydraulicInstalled = I && IsHK416Weapon() && bInventoryWeaponReady
+             && HK416HeavyHydraulic::InstalledOnItem(*I,GetGameInstance()->GetSubsystem<UGunsmithSystem>());
++        bHK416SilentHunterInstalled = I && IsHK416Weapon() && bInventoryWeaponReady
++            && HK416SilentHunter::InstalledOnItem(*I,GetGameInstance()->GetSubsystem<UGunsmithSystem>());
+         bWeaponVisualPartsApplied=false;
+         if (bInventoryWeaponReady && I && I->Definition==M16DawnVerdict::Weapon)
+             if (const auto* M16Catalog=GetGameInstance()->GetSubsystem<UGunsmithSystem>())
+@@ -467,7 +493,7 @@
+     }
+     const bool bWasShowingRifle=AKMViewmodel&&AKMViewmodel->IsVisible();
+     // 左手单持时主手视模整体退出，这把枪只由双持组件的左手网格呈现。
+-    AKMViewmodel->SetVisibility(bInventoryWeaponReady && !IsTraversing() && !bLoneOffhandPistol,ChangedWeapon);
++    if(!bWaitingForMesh)AKMViewmodel->SetVisibility(bInventoryWeaponReady && !IsTraversing() && !bLoneOffhandPistol,bBindNow);
+     // 左手单持改由双持组件的左手网格呈现，主手视模既不显示也不镜像。
+     SetViewmodelMirrored(false);
+     if(auto* Tools=FindComponentByClass<UProductionToolComponent>())Tools->RefreshHeldTool();
+@@ -535,7 +561,7 @@
+         const bool LocalPreview=I&&GetNetMode()==NM_Standalone&&IsLocallyControlled()&&Profile==Gunsmith->OrderProfile()&&
+             Gunsmith->IsOpen()&&Gunsmith->Instance()==I->InstanceId;
+         const auto& VisualParts=LocalPreview?Gunsmith->Draft():Parts;
+-        bAttachmentVisualsChanged=ApplyWeaponAttachmentPresentation(VisualParts);
++        if(!bWaitingForMesh)bAttachmentVisualsChanged=ApplyWeaponAttachmentPresentation(VisualParts);
+         bDrumInstalled=Parts.FindRef(TEXT("magazine"))==TEXT("large_drum")
+             ||(IsSaiga12KWeapon()&&Parts.FindRef(TEXT("magazine"))==Saiga12KMagazineAssets::DrumPart);
+         bSuper90LoaderInstalled=IsTubeShotgunWeapon()&&Parts.FindRef(TEXT("reload_device"))==Super90SpeedloaderAssets::Id;
+@@ -614,15 +640,16 @@
+     // HasOffhandPistol() 会因此变真，条件反过来导致主手枪视模也被显示 → 画面里两把枪、
+     // 两只手同时出现。
+     const bool bShowRifle=bInventoryWeaponReady && !IsTraversing() && !bLoneOffhandPistol;
+-    AKMViewmodel->SetVisibility(bShowRifle,!bShowRifle);
++    if(!bWaitingForMesh)AKMViewmodel->SetVisibility(bShowRifle,!bShowRifle);
+     // Reapply held input only after the new pistol's magazine and stats exist.
+     // A held trigger starts one semiautomatic shot, then still requires release.
++    if(bWaitingForMesh)return;
+     if(DualPistols)DualPistols->RefreshEquipment(Profile);
+     if(WeaponFX)WeaponFX->SetBigBlindEnabled(bInventoryWeaponReady&&!HasOffhandPistol()
+         &&ColdSteelCombat::BigBlind(GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>(),I).Enabled);
+     if(!HasOffhandPistol())
+     {
+-        if(ChangedWeapon && bInventoryWeaponReady)
++        if(bBindNow && bInventoryWeaponReady)
+         {
+             if(!IsM24Weapon()&&NeedsReloadCycle())ServicePendingReloadCycle();
+             else StartEquipCharge();
+@@ -632,8 +659,10 @@
+     }
+     // The final rig, its first evaluated pose and the attachment selection
+     // must all exist before sleeves/gloves bind to the new leader.
+-    if(ChangedWeapon || bAttachmentVisualsChanged || (bShowRifle && !bWasShowingRifle))
++    if(bBindNow || bAttachmentVisualsChanged || (bShowRifle && !bWasShowingRifle))
+         if(auto* Outfit=FindComponentByClass<UFPSModularOutfitComponent>())Outfit->RefreshSources(true);
++    if(bBindNow)
++        if(auto* Body=FindComponentByClass<UFPSPlayerBodyComponent>())Body->NotifyEquipmentProfileChanged();
+ }
+ void AFPSGAMECharacter::SyncAmmoCountersFromProfile(const UColdSteelStatusModel* Profile)
+ {
+@@ -649,6 +678,7 @@
+ }
+ void AFPSGAMECharacter::EndPlay(const EEndPlayReason::Type Reason)
+ {
++    UWeaponOwnershipPreloadSubsystem::CancelSwitch(this);
+     if (UEntityContactSubsystem* ContactSub = GetWorld() ? GetWorld()->GetSubsystem<UEntityContactSubsystem>() : nullptr)
+     {
+         ContactSub->UnregisterEntity(this);

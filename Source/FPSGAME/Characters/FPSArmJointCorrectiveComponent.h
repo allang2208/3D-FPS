@@ -6,14 +6,14 @@
 
 class USkeletalMeshComponent;
 class USkeletalMesh;
-
+class FFPSHandFoldCorrection;
 /**
  * Drives pose-space corrective morphs (JC_*) on first-person arm meshes from the evaluated pose.
  * Elbow keys follow the upper/fore-arm angle; wrist keys follow the hand swing measured in the
  * lowerarm_twist_01 frame, so pronation carried by the twist bones never reads as a bend.
  * Grip examples (JC_Grip_<L|R>_<index>_<middle>_<ring>_<pinky>) are a radial basis on the four MCP
  * angles past bind; the example angles are read from the morph name.
- * Only meshes that contain the JC_ morphs are touched; weights take effect at the next pose evaluation.
+ * Only meshes that contain the JC_ morphs are touched; publish the weights to the currently rendered components as well as the next evaluation.
  * Followers (leader pose) carry no pose of their own: their weights are set on the leader, from the
  * leader's pose, and reach them through the leader's morph-target curves by name.
  * Authoring: SourceAssets/BareSkinV9M4_20261017/correctives.py, grip_correctives.py; rollout in
@@ -26,6 +26,13 @@ class FPSGAME_API UFPSArmJointCorrectiveComponent : public UActorComponent
 public:
     UFPSArmJointCorrectiveComponent();
     virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+    void RefreshStation();
+#if WITH_EDITOR
+    void AuditApply();
+    int32 AuditExternalWeights() const;
+    double AuditTickMicros() const { return LastAuditTickMicros; }
+#endif
     virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
@@ -56,6 +63,20 @@ private:
         float LastSig[8]={0.f,0.f,0.f,0.f,0.f,0.f,0.f,0.f};
         bool bValid=false;
     };
+    struct FSurface
+    {
+        TWeakObjectPtr<USkeletalMeshComponent> Component;
+        TWeakObjectPtr<const USkeletalMesh> Asset;
+        TSharedPtr<FFPSHandFoldCorrection> Correction;
+        TArray<int32> JointMorphs;
+        bool bUsesArmBank=false;
+    };
+    struct FObserved
+    {
+        TWeakObjectPtr<USkeletalMeshComponent> Component;
+        TWeakObjectPtr<const USkeletalMesh> Asset;
+        TWeakObjectPtr<USkinnedMeshComponent> Leader;
+    };
     struct FRig
     {
         // Pose source: the mesh itself, or the leader it follows.
@@ -63,11 +84,21 @@ private:
         TWeakObjectPtr<const USkeletalMesh> Asset;
         TArray<TWeakObjectPtr<const USkeletalMesh>> Carriers;
         FSide Sides[2];
+        TArray<FSurface> VisibleSurfaces;
+        TMap<FName,float> Curves;
     };
     void Rescan();
     static bool Build(USkeletalMeshComponent* Mesh,const TArray<const USkeletalMesh*>& Carriers,FRig& Out);
-    static void Drive(USkeletalMeshComponent* Mesh,FSide& Side);
+    static void Drive(USkeletalMeshComponent* Mesh,FSide& Side,TMap<FName,float>& Curves);
+    static void Publish(FRig& Rig,USkeletalMeshComponent& Source,bool bEnabled);
+    static void Reset(FRig& Rig);
+    void UpdateCurrent(float Delta);
+    TArray<FObserved> Observed;
+    int32 ObservedCount=-1;
     TArray<FRig> Rigs;
     float RescanTimer=0.f;
     bool bWasEnabled=true;
+#if WITH_EDITOR
+    double LastAuditTickMicros=0.;
+#endif
 };

@@ -1,0 +1,16 @@
+--- a/Source/FPSGAME/FPSGAMECharacterActionAvailability.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterActionAvailability.cpp
+@@ -1,4 +1,5 @@
+ #include "FPSGAMECharacter.h"
++#include "Weapons/WeaponOwnershipPreloadSubsystem.h"
+ #include "WorldGeneration/VillageOilCarry.h"
+ #include "Dungeons/DungeonRoomSubsystem.h"
+ #include "Weapons/StarMarrowComponent.h"
+@@ -471,6 +472,7 @@
+ }
+ bool AFPSGAMECharacter::IsWeaponBusyForAim(bool bAllowInspection) const
+ {
++    if(UWeaponOwnershipPreloadSubsystem::Pending(this))return true;
+     if(IsOffhandReloadTransition())return true;
+     if(const auto* Tool=FindComponentByClass<UProductionToolComponent>();Tool&&(Tool->IsThunderRecallLocked()||Tool->IsLeapStrikeActive()))return true;
+     const bool bGunBusy=HasOffhandPistol()?DualPistols->IsReloading():

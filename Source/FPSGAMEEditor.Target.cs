@@ -9,5 +9,9 @@ public class FPSGAMEEditorTarget : TargetRules
         DefaultBuildSettings = BuildSettingsVersion.V7;
         IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
         ExtraModuleNames.Add("FPSGAME");
+        if (Target.Platform == UnrealTargetPlatform.Win64)
+        {
+            ExtraModuleNames.Add("FPSGameStreaming");
+        }
     }
 }

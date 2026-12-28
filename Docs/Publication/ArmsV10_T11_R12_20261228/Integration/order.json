@@ -1,0 +1,298 @@
+[
+  {
+    "group": "Final",
+    "file": "Source/FPSGAME/Weapons/ArmLiveWireAudit.inl",
+    "patch": "Integration/Final/Source/FPSGAME/Weapons/ArmLiveWireAudit.inl.patch",
+    "base": null,
+    "result": "725b7221d638b5f8f74bf323e17761569b9b03bab2a05bdb0441a9c997b169b5",
+    "bytes": 36851
+  },
+  {
+    "group": "Final",
+    "file": "Source/FPSGAME/Weapons/WeaponSwitchStreaming.cpp",
+    "patch": "Integration/Final/Source/FPSGAME/Weapons/WeaponSwitchStreaming.cpp.patch",
+    "base": null,
+    "result": "525c2b379d90509fbd8a7bfc9af08457c9e5754e2532033a6ee79f9ef7d8d0b8",
+    "bytes": 33354
+  },
+  {
+    "group": "Final",
+    "file": "Source/FPSGAME/Weapons/RecentWeaponReceivers.h",
+    "patch": "Integration/Final/Source/FPSGAME/Weapons/RecentWeaponReceivers.h.patch",
+    "base": null,
+    "result": "14a3238c29696d8cba66ecb84a199466fe8f99178591b844051d47943b3f49ac",
+    "bytes": 365
+  },
+  {
+    "group": "Final",
+    "file": "Source/FPSGAME/Weapons/WeaponEquipWireAudit.cpp",
+    "patch": "Integration/Final/Source/FPSGAME/Weapons/WeaponEquipWireAudit.cpp.patch",
+    "base": "1e17cbccc3d09953bb32cbb9b93f56639051056f7f611d09a3ce743aa72ef9b5",
+    "result": "a371ffc8c3d69ee768c0b3fe0f9b775fdbc3b5ff22ab0c2bbd51213b0ad68d5e",
+    "bytes": 11268
+  },
+  {
+    "group": "Final",
+    "file": "Source/FPSGAME/Weapons/WeaponEquipWireAudit.h",
+    "patch": "Integration/Final/Source/FPSGAME/Weapons/WeaponEquipWireAudit.h.patch",
+    "base": "51866698c2c79bebe69596adcddf6cd519ef84b9b75b953cc412ac3f026925d9",
+    "result": "ba117ccb9ab029730b75ce470ea7659aeb80ea7b99f275fc3589a40c7729accf",
+    "bytes": 2013
+  },
+  {
+    "group": "R03",
+    "file": "Source/FPSGAME/Weapons/Unarmed/FPSUnarmedIdleComponent.cpp",
+    "patch": "Integration/R03/Source/FPSGAME/Weapons/Unarmed/FPSUnarmedIdleComponent.cpp.patch",
+    "base": "f25cdad06d9f6a3aa9762b9c57e00b1176baa64198cd374ee1ccd43c3c204b0b",
+    "result": "2ae9b2f4dbf7f9d8d5cc10763a561272176e4bcad086532056bf6ddb1c10b2da",
+    "bytes": 22567
+  },
+  {
+    "group": "R07",
+    "file": "Source/FPSGAME/Characters/FPSModularOutfitComponent.cpp",
+    "patch": "Integration/R07/Source/FPSGAME/Characters/FPSModularOutfitComponent.cpp.patch",
+    "base": "0d85034c574b6e1032a7d3b6c01bd8e11878f38ede9e13a8838513359909de4e",
+    "result": "469057fc6c74600c2fcc44542b4b6fbe5c4a1fc9d76ae73cdf0f910fd6fc301b",
+    "bytes": 57275
+  },
+  {
+    "group": "R08",
+    "file": "Source/FPSGAME/FPSGAMECharacterActionAvailability.cpp",
+    "patch": "Integration/R08/Source/FPSGAME/FPSGAMECharacterActionAvailability.cpp.patch",
+    "base": "f7ff2aa070d05aa8e012bc70576f48b6a0bb48dc2b98c1b4329cd03a8d83d2fd",
+    "result": "9976ab38380289ae1979c6483f29fadb4e2cacf98122e97fa6b46fec1d78dd08",
+    "bytes": 30293
+  },
+  {
+    "group": "R08",
+    "file": "Source/FPSGAME/FPSGAMECharacterActionPriority.cpp",
+    "patch": "Integration/R08/Source/FPSGAME/FPSGAMECharacterActionPriority.cpp.patch",
+    "base": "42b2b763edb0c4c0feb7b49868f6fa8eb9e7e714d9fff396079c9b26d1b43560",
+    "result": "ab25b18d11237ec8426a7c051f15163fdaad6789f83eaf2ffe2c6207d3353ddd",
+    "bytes": 11876
+  },
+  {
+    "group": "R08",
+    "file": "Source/FPSGAME/FPSGAMECharacterInitialization.cpp",
+    "patch": "Integration/R08/Source/FPSGAME/FPSGAMECharacterInitialization.cpp.patch",
+    "base": "ce4b2d275ca1730eb63c67d11911e7559bfccb4d9196670a892d489aadae22cf",
+    "result": "00d0e20918cdccfebf8aae5d815f14a73785a0485d08e88a5b46fe2632b5f924",
+    "bytes": 82426
+  },
+  {
+    "group": "R08",
+    "file": "Source/FPSGAME/FPSGAMECharacterProfile.cpp",
+    "patch": "Integration/R08/Source/FPSGAME/FPSGAMECharacterProfile.cpp.patch",
+    "base": "8578d38ef1a714cfd5beefcec134b2dd6e0807cec46e53555de70bfe8628fa1d",
+    "result": "29e3a898904c797dc50436609cdc4299017a35092ae5736ec4af302974af875a",
+    "bytes": 49924
+  },
+  {
+    "group": "R08",
+    "file": "Source/FPSGAME/FPSGAMECharacterViewmodel.cpp",
+    "patch": "Integration/R08/Source/FPSGAME/FPSGAMECharacterViewmodel.cpp.patch",
+    "base": "d5d2cf58154a7d85d08d890c1645e102bfc961bf13298c794425ea490178ab7d",
+    "result": "70828f9934a82033fe5267d389be1155e9b4986809f28278b3f7584e421cb694",
+    "bytes": 61629
+  },
+  {
+    "group": "R08",
+    "file": "Source/FPSGAME/FPSGAMECharacterWeaponState.cpp",
+    "patch": "Integration/R08/Source/FPSGAME/FPSGAMECharacterWeaponState.cpp.patch",
+    "base": "c41dcebbf44ffa088ff37ce2ba6d1310c73a5f86b6bc05fdbba18a9a9db3dc13",
+    "result": "8933e6e6faae806e148d117982517dc0650724789e5d6ab61a43ecf7f7d48a7a",
+    "bytes": 68094
+  },
+  {
+    "group": "R08",
+    "file": "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp",
+    "patch": "Integration/R08/Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp.patch",
+    "base": "d1c99c3b80ee421059fc7faf528d028d790598bbee0ba84da01aa1a47e90c4cc",
+    "result": "2e865fd40eb2eccc8462961b989f0dddf2017ddae714b05e1881a0233cdade72",
+    "bytes": 76445
+  },
+  {
+    "group": "R08",
+    "file": "Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp",
+    "patch": "Integration/R08/Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp.patch",
+    "base": "36533f59e275489d0327ebee2469c49874efdf6176bc4bdc25789880dd345c72",
+    "result": "e37a2ade35ba46ce045db8b365d534b2222e24493c4f51b436a9e4de5d5bbd87",
+    "bytes": 43691
+  },
+  {
+    "group": "R08",
+    "file": "Source/FPSGAME/Multiplayer/ColdSteelWeaponLoadout.cpp",
+    "patch": "Integration/R08/Source/FPSGAME/Multiplayer/ColdSteelWeaponLoadout.cpp.patch",
+    "base": "fa542126b1907eea7e1261b764148760a662b9f51f16bf4850d06dfe6fd6f418",
+    "result": "0912994e801344d6520b0c2f25969d2f7c67c59804655434a78816b22db57fb7",
+    "bytes": 5747
+  },
+  {
+    "group": "R08",
+    "file": "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp",
+    "patch": "Integration/R08/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp.patch",
+    "base": "9db1f2ce5b9ee42eff047728c3de948592110a208e88628502995386cd8ccf24",
+    "result": "2216cc9fb2ed0c2e428dc0948eb18d8f4a0bb53b4e228eda18fca3331ba31449",
+    "bytes": 100458
+  },
+  {
+    "group": "R08",
+    "file": "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.h",
+    "patch": "Integration/R08/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.h.patch",
+    "base": "56f3f8b205e8b745273225fde7da727a14955246ecbb57cbc1964f79d54e9467",
+    "result": "537850c7a2cbe5e2e4a327f747ebe9f69546db4871fcf4dc6c74ad6e50c23d95",
+    "bytes": 4222
+  },
+  {
+    "group": "R09",
+    "file": "Source/FPSGAME/FPSGAMECharacterInitialization.cpp",
+    "patch": "Integration/R09/Source/FPSGAME/FPSGAMECharacterInitialization.cpp.patch",
+    "base": "ef6c3416b2a65d7ce57959126a17bb4ae5c91b27daa446197ee4f181ac8573aa",
+    "result": "3bc9c89c941c26be9be1192cadbaa5b42c5606947e2d56a415325dccad745474",
+    "bytes": 83898
+  },
+  {
+    "group": "R09",
+    "file": "Source/FPSGAME/FPSGAMECharacterProfile.cpp",
+    "patch": "Integration/R09/Source/FPSGAME/FPSGAMECharacterProfile.cpp.patch",
+    "base": "1c5228df9a292846a08513ee4bc1fce54fcb0ccde2a8444889011062a51771f0",
+    "result": "7315e07873bd6513204e86d273f23cb8990b04292bbe49fa1eac4d19b6340c85",
+    "bytes": 51629
+  },
+  {
+    "group": "R09",
+    "file": "Source/FPSGAME/UI/ProactiveStreamingSubsystem.cpp",
+    "patch": "Integration/R09/Source/FPSGAME/UI/ProactiveStreamingSubsystem.cpp.patch",
+    "base": "510e7585e08426d812ad4b1b804c01cf3a03efd5e9faeea393ed76799f6b7183",
+    "result": "04c7c4f3edef73d1b6e39013b83c5f3a129bc8524c852a70149df5fecc08f6e9",
+    "bytes": 31244
+  },
+  {
+    "group": "R09",
+    "file": "Source/FPSGAME/Weapons/Unarmed/FPSUnarmedIdleComponent.cpp",
+    "patch": "Integration/R09/Source/FPSGAME/Weapons/Unarmed/FPSUnarmedIdleComponent.cpp.patch",
+    "base": "2ae9b2f4dbf7f9d8d5cc10763a561272176e4bcad086532056bf6ddb1c10b2da",
+    "result": "32ae00f54a72d7220fb7eb7bb845b3b764d9ea40c74214fa703dd4237f3db904",
+    "bytes": 22868
+  },
+  {
+    "group": "R09",
+    "file": "Source/FPSGAME/Weapons/PKMBipodComponent.cpp",
+    "patch": "Integration/R09/Source/FPSGAME/Weapons/PKMBipodComponent.cpp.patch",
+    "base": "a8df6b7c58db5e9fc5a6f27cc6cc34517ebc7e1198e1c1cbf39ca52852879534",
+    "result": "9e1e4bef339b193cce65b3fd02964df2e1664f52d31f44f1e4cd7b558f931660",
+    "bytes": 22444
+  },
+  {
+    "group": "R09",
+    "file": "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp",
+    "patch": "Integration/R09/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp.patch",
+    "base": "a2cffa25fee7b59f3f452374ba93097ce019ddbd1e26dc4f8f30de0728322bb1",
+    "result": "2b376f4bbcb97db2397e8e87e8331835f39d57c9b8f2014bff9c72f04ae36b8b",
+    "bytes": 106077
+  },
+  {
+    "group": "R10",
+    "file": "Source/FPSGAME/FPSGAMECharacterInitialization.cpp",
+    "patch": "Integration/R10/Source/FPSGAME/FPSGAMECharacterInitialization.cpp.patch",
+    "base": "6c2809abc93f889fba43ce0331acc58e416d3a191c250d50a1e4969580c145e3",
+    "result": "9a956466aeae3a01ec6b10e246b189a439008a2ee2749e15bf9b0ddbabbd8717",
+    "bytes": 84680
+  },
+  {
+    "group": "R10",
+    "file": "Source/FPSGAME/FPSGAMECharacterProfile.cpp",
+    "patch": "Integration/R10/Source/FPSGAME/FPSGAMECharacterProfile.cpp.patch",
+    "base": "931eac2e3cee60e5a92b04127f84e4791dfc6c63cf5bc5e972fc4a6bd7795b08",
+    "result": "d8afbe2754d1d9527b560c08a9babcfc2db706e49c41878fc75833b8245e6148",
+    "bytes": 52910
+  },
+  {
+    "group": "R10",
+    "file": "Source/FPSGAME/Characters/FPSPlayerBodyComponent.cpp",
+    "patch": "Integration/R10/Source/FPSGAME/Characters/FPSPlayerBodyComponent.cpp.patch",
+    "base": "cf05f2d0a1e0c142c1d5189bf8ef9292bb4c0fd8bb475627a4e73456ccfbd31e",
+    "result": "aecfb99a371a90bdcd2f713d5b8aee6706a73a7e95d96b4fb91120c8cb442839",
+    "bytes": 45678
+  },
+  {
+    "group": "R10",
+    "file": "Source/FPSGAME/Characters/FPSPlayerBodyComponent.h",
+    "patch": "Integration/R10/Source/FPSGAME/Characters/FPSPlayerBodyComponent.h.patch",
+    "base": "21721e3905e9f378f27e2385d03bbfd66b0eaef8cb5a605a7192264b1cad7178",
+    "result": "a1e939a92c2062e6cfdcec6985614cad9b0d11f2e9158420c5f1f3d6dd8d5376",
+    "bytes": 28190
+  },
+  {
+    "group": "R10",
+    "file": "Source/FPSGAME/Characters/FPSPlayerBodyAnimInstance.cpp",
+    "patch": "Integration/R10/Source/FPSGAME/Characters/FPSPlayerBodyAnimInstance.cpp.patch",
+    "base": "0d5b0661a105e00ec4d694d9b534c4daf2bc8c8d291c0e65879cfe8707840168",
+    "result": "b9d59b6fc3ce96698ab793b9cea4c48ce7694a4ae448925f4215c4dd537e8d1b",
+    "bytes": 216167
+  },
+  {
+    "group": "R10",
+    "file": "Source/FPSGAME/Characters/FPSPlayerBodyAppearance.cpp",
+    "patch": "Integration/R10/Source/FPSGAME/Characters/FPSPlayerBodyAppearance.cpp.patch",
+    "base": "2809b75e53ecb78651e179234c881294b2f137a647d242dd22e26ac7b297582f",
+    "result": "437ffdbc62f84c94327df39e32a7b25565ea789fba08ec449514fac0771a7f9c",
+    "bytes": 36250
+  },
+  {
+    "group": "R10",
+    "file": "Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp",
+    "patch": "Integration/R10/Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp.patch",
+    "base": "451669e48cf17ebe4c3a617b74ce1a2b314bbb44169223a6bf4790b759b63760",
+    "result": "0cdee44e67e8613eb453e22bbb0301864c0d25c4797e3ddccd00104d745c6fc1",
+    "bytes": 44420
+  },
+  {
+    "group": "R10",
+    "file": "Source/FPSGAME/Production/ProductionToolEquipment.cpp",
+    "patch": "Integration/R10/Source/FPSGAME/Production/ProductionToolEquipment.cpp.patch",
+    "base": "7f0ad944cceeb0b94da0f795999569c2d19ed3cb55aa4b9e6f3eec101e71991d",
+    "result": "9f7e279de2d0929fc6f2ae4d50a2f94bf20f34d69c425ffb5720965839a94562",
+    "bytes": 30152
+  },
+  {
+    "group": "R10",
+    "file": "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp",
+    "patch": "Integration/R10/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp.patch",
+    "base": "2b415e24a2b1abbb6d1611874807750e6bfb7d9948a4723d3a200f11b8fabd1d",
+    "result": "d1ed7d54d7c7c64c02372369f94a6588e5d9128bd74c82a6b537442989182e37",
+    "bytes": 109480
+  },
+  {
+    "group": "R10",
+    "file": "Source/FPSGAME/WorldGeneration/GrassDeform/GrassFootstepFeedbackComponent.cpp",
+    "patch": "Integration/R10/Source/FPSGAME/WorldGeneration/GrassDeform/GrassFootstepFeedbackComponent.cpp.patch",
+    "base": "8580a673fd48b564fad8ed1a165a7b29e838311f1d45a5ea8fe783fad0eea5be",
+    "result": "73afcc849f197081661a853b5f1c0174e97392c241c4f2cb1ac996f48009292d",
+    "bytes": 26065
+  },
+  {
+    "group": "R10",
+    "file": "Source/FPSGAME/FPSGAME.cpp",
+    "patch": "Integration/R10/Source/FPSGAME/FPSGAME.cpp.patch",
+    "base": "88b5cf70fe53784361f673344e040aa1f1fd4a0309799324f7d488846662903b",
+    "result": "9f648e8e3df6ae582ae737d55ee5d2bdd1e5cd2c32d724bdc1bba922ff8f4c5e",
+    "bytes": 4913
+  },
+  {
+    "group": "R12",
+    "file": "Source/FPSGAME/FPSGAMECharacterProfile.cpp",
+    "patch": "Integration/R12/Source/FPSGAME/FPSGAMECharacterProfile.cpp.patch",
+    "base": "935d3ce25e9d4fc212357f8ec9d5461fde030ddef513b452666dc3b97a7f6b5e",
+    "result": "b700e4308af37401880f007e93b72558cf9a3b449b1dea6afd8d70552448e84e",
+    "bytes": 53827
+  },
+  {
+    "group": "R12",
+    "file": "Source/FPSGAME/FPSGAMECharacterInitialization.cpp",
+    "patch": "Integration/R12/Source/FPSGAME/FPSGAMECharacterInitialization.cpp.patch",
+    "base": "06150bbba60c3933a309e24ea318b9b909ee8e1c01be80120029baa9e463d1f1",
+    "result": "e95c3cc07cf9280429a1a8ffcbbc67971b6cf925327048ddeb54b3f3e3ccae36",
+    "bytes": 85847
+  }
+]

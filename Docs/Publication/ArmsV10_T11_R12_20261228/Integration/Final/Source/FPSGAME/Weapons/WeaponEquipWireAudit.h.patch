@@ -1,0 +1,12 @@
+--- a/Source/FPSGAME/Weapons/WeaponEquipWireAudit.h
++++ b/Source/FPSGAME/Weapons/WeaponEquipWireAudit.h
+@@ -26,6 +26,9 @@
+     void TickM249Wrist(float DeltaSeconds);
+     void TickM249WristVisual();
+     void TickM249Parts();
++#if WITH_EDITOR
++    void TickArmLive();
++#endif
+     TArray<TSharedPtr<class FJsonValue>> Results;
+     bool bFinished=false,bPassed=true;
+ private:

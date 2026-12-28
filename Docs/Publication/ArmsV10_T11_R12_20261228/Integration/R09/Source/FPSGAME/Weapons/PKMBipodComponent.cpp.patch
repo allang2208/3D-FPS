@@ -1,0 +1,26 @@
+--- a/Source/FPSGAME/Weapons/PKMBipodComponent.cpp
++++ b/Source/FPSGAME/Weapons/PKMBipodComponent.cpp
+@@ -443,12 +443,17 @@
+     const bool Installed=bInventoryWeaponReady&&UnifiedBipod201Assets::IsInstalledForMesh(AKMViewmodel,Variant);
+     if(M249WeaponAssets::Matches(AKMViewmodel))
+     {
+-        if(bInventoryWeaponReady&&!WeaponGripProfiles.Contains(TEXT("base")))
+-            if(auto* Profile=LoadObject<UWeaponGripProfile>(nullptr,M249BipodAnimation::SupportProfile))
+-                WeaponGripProfiles.Add(TEXT("base"),Profile);
+-        if(bInventoryWeaponReady&&!WeaponGripProfiles.Contains(TEXT("handguard")))
+-            if(auto* Profile=LoadObject<UWeaponGripProfile>(nullptr,LMGStabilityGrip::HandguardProfile))
+-                WeaponGripProfiles.Add(TEXT("handguard"),Profile);
++        // WeaponGripProfileFor returns nullptr for native MW19 rifles. Their
++        // support hand comes from the native clip and grip reference layer.
++        if(bInventoryWeaponReady&&!UsesMW19RifleMotion())
++        {
++            if(!WeaponGripProfiles.Contains(TEXT("base")))
++                if(auto* Profile=LoadObject<UWeaponGripProfile>(nullptr,M249BipodAnimation::SupportProfile))
++                    WeaponGripProfiles.Add(TEXT("base"),Profile);
++            if(!WeaponGripProfiles.Contains(TEXT("handguard")))
++                if(auto* Profile=LoadObject<UWeaponGripProfile>(nullptr,LMGStabilityGrip::HandguardProfile))
++                    WeaponGripProfiles.Add(TEXT("handguard"),Profile);
++        }
+         if(BipodDeployment)BipodDeployment->Release(true);
+         PKMLowpolyWeaponAssets::ConfigureBipod(this,AKMViewmodel,Installed,false);
+         // Always keep baked factory M249_Bipod hidden; mounted bipod uses unified QJB-201 meshes.

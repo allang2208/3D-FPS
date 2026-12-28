@@ -1,0 +1,18 @@
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp
+@@ -1,4 +1,5 @@
+ #include "FPSBodyEquipmentPrivate.h"
++#include "../Weapons/WeaponOwnershipPreloadSubsystem.h"
+ #include "../Weapons/Super90MW22Assets.h"
+ #include "../Weapons/QBZ191HeatComponent.h"
+ #include "FPSFaceCustomizationApply.h"
+@@ -503,6 +504,9 @@
+ }
+ void UFPSPlayerBodyComponent::CaptureEquipment()
+ {
++    // The previous component still has the old sockets until the new mesh
++    // and its attachments bind. The completion requests an immediate capture.
++    if(UWeaponOwnershipPreloadSubsystem::Pending(Character.Get()))return;
+     UFPSPerformanceMetricsSubsystem::CountEquipmentCapture(this);
+     FFPSPerformanceScope PerformanceScope(this,TEXT("PlayerBody.EquipmentCapture"));
+     const auto* Pawn=Character.Get();TArray<FFPSBodyWeapon> Weapons;

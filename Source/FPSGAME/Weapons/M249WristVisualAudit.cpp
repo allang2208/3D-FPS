@@ -23,6 +23,7 @@
 #include "ImageUtils.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/CommandLine.h"
+#include "Misc/App.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
@@ -32,7 +33,7 @@
 // Opt-in, disposable review world only. Never changes mesh assets or the pose graph.
 void AWeaponEquipWireController::TickM249WristVisual()
 {
-    if(!IsLocalController()||!FParse::Param(FCommandLine::Get(),TEXT("M249WristCapture")))return;
+    if(!IsLocalController()||!FParse::Param(FCommandLine::Get(),TEXT("M249WristCapture"))||!FApp::CanEverRender())return;
     auto* Subject=Cast<AFPSGAMECharacter>(GetPawn());
     auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
     if(!Subject||!Model||!Model->IsAudit()||!PlayerCameraManager)return;
@@ -70,14 +71,16 @@ void AWeaponEquipWireController::TickM249WristVisual()
             Fill->SetMobility(EComponentMobility::Movable);Fill->SetIntensity(5000.f);Fill->SetAttenuationRadius(1500.f);
             Fill->SetCastShadows(false);Fill->SetWorldLocation(FVector(130,Y-100,200));Fill->RegisterComponent();
         }
+        AStaticMeshActor* Backdrop=nullptr;
         for(int32 I=0;I<2;++I)
         {
             auto* Wall=GetWorld()->SpawnActor<AStaticMeshActor>();auto* Mesh=Wall->GetStaticMeshComponent();
+            if(I==0)Backdrop=Wall;
             Mesh->SetMobility(EComponentMobility::Movable);Mesh->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube")));
             Mesh->SetMaterial(0,LoadObject<UMaterialInterface>(nullptr,TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")));
             // Client prediction also needs a real floor, not just the authority's
             // non-replicated box. This fixture surface has the same top height.
-            if(I)Mesh->SetCollisionProfileName(TEXT("BlockAll"));
+            if(I&&!FParse::Param(FCommandLine::Get(),TEXT("ArmOfficialAudit")))Mesh->SetCollisionProfileName(TEXT("BlockAll"));
             else Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             Wall->SetActorLocation(I?FVector(0,250,-10):FVector(650,250,300));
             Wall->SetActorScale3D(I?FVector(100,100,.2):FVector(.2,100,100));
@@ -89,6 +92,9 @@ void AWeaponEquipWireController::TickM249WristVisual()
         PP->Settings.DynamicGlobalIlluminationMethod=EDynamicGlobalIlluminationMethod::None;
         PP->Settings.ReflectionMethod=EReflectionMethod::None;
         auto* Capture=NewObject<USceneCaptureComponent2D>(Set);Set->AddInstanceComponent(Capture);Capture->SetupAttachment(Root);
+        // Sprinting players can cross the non-colliding backdrop. Keep it for
+        // the owner camera, but never let it cut across a remote inspection.
+        if(Backdrop&&FParse::Param(FCommandLine::Get(),TEXT("ArmOfficialAudit")))Capture->HiddenActors.Add(Backdrop);
         Capture->bCaptureEveryFrame=false;Capture->bCaptureOnMovement=false;Capture->CaptureSource=ESceneCaptureSource::SCS_FinalColorLDR;
         Capture->FOVAngle=FParse::Param(FCommandLine::Get(),TEXT("M249WristBaseOnly"))?38.f:60.f;Capture->RegisterComponent();
         auto* Target=NewObject<UTextureRenderTarget2D>(Capture);Target->InitCustomFormat(800,800,PF_B8G8R8A8,false);Capture->TextureTarget=Target;
@@ -134,7 +140,9 @@ void AWeaponEquipWireController::TickM249WristVisual()
         {
             const FVector Position=Focus+Basis.RotateVector(View?FVector(35,-8,14):FVector(-35,-8,14));
             Capture->FOVAngle=42.f;Capture->SetWorldLocationAndRotation(Position,(Focus-Position).Rotation());Capture->CaptureScene();
-            TArray<FColor> Pixels;if(Capture->TextureTarget->GameThread_GetRenderTargetResource()->ReadPixels(Pixels))
+            TArray<FColor> Pixels;
+            auto* Target=Capture->TextureTarget?Capture->TextureTarget->GameThread_GetRenderTargetResource():nullptr;
+            if(Target&&Target->ReadPixels(Pixels))
             {
                 const FString Dir=Run.Out/TEXT("Close");IFileManager::Get().MakeDirectory(*Dir,true);
                 const FString Image=FString::Printf(TEXT("%02d_%06d_%d.png"),CaseIndex,Run.Frame,View);TArray<uint8> PNG;
@@ -152,7 +160,7 @@ void AWeaponEquipWireController::TickM249WristVisual()
     // Additional view of the remote replicated third-person body, not a cloned pose.
     if(Now>=Run.RemoteNext&&Run.Remote.IsValid())
     {
-        Run.RemoteNext=Now+.1;
+        Run.RemoteNext=Now+(FParse::Param(FCommandLine::Get(),TEXT("ArmOfficialAudit"))?1.1:.1);
         for(TActorIterator<AFPSGAMECharacter> It(GetWorld());It;++It)
         {
             if(*It==Subject||It->IsLocallyControlled())continue;
@@ -161,7 +169,8 @@ void AWeaponEquipWireController::TickM249WristVisual()
             const FVector Position=Focus+(FParse::Param(FCommandLine::Get(),TEXT("M249WristBaseOnly"))?FVector(75,-100,20):FVector(100,-145,30));
             Capture->SetWorldLocationAndRotation(Position,(Focus-Position).Rotation());
             Capture->CaptureScene();TArray<FColor> Pixels;
-            if(Capture->TextureTarget->GameThread_GetRenderTargetResource()->ReadPixels(Pixels))
+            auto* Target=Capture->TextureTarget?Capture->TextureTarget->GameThread_GetRenderTargetResource():nullptr;
+            if(Target&&Target->ReadPixels(Pixels))
             {
                 const FString Image=FString::Printf(TEXT("%06d.png"),Run.RemoteFrame++);TArray<uint8> PNG;
                 FImageUtils::CompressImageArray(800,800,Pixels,PNG);FFileHelper::SaveArrayToFile(PNG,*(Run.Out/TEXT("Remote")/Image));
@@ -169,6 +178,13 @@ void AWeaponEquipWireController::TickM249WristVisual()
                 Row->SetStringField(TEXT("image"),Image);Row->SetNumberField(TEXT("time"),Now);
                 Row->SetStringField(TEXT("weapon_instance"),State.WeaponInstance);Row->SetNumberField(TEXT("action"),int32(State.Action));
                 Row->SetBoolField(TEXT("aiming"),State.bAiming);
+                // Replication may announce the next instance ahead of its assets.
+                // Record the actual mounted meshes, independent of the announced ID.
+                TArray<TSharedPtr<FJsonValue>> Mounted;
+                for(USkeletalMeshComponent* W:Body->WorldWeapons)
+                    if(IsValid(W)&&W->IsRegistered()&&W->IsVisible()&&!W->bHiddenInGame&&W->GetSkeletalMeshAsset())
+                        Mounted.Add(MakeShared<FJsonValueString>(W->GetSkeletalMeshAsset()->GetName()));
+                Row->SetArrayField(TEXT("mounted_meshes"),Mounted);
                 if(Body->ReplicatedWeapons.Num())Row->SetStringField(TEXT("profile"),Body->ReplicatedWeapons[0].GripProfile.ToSoftObjectPath().ToString());
                 if(LMGGripReview::Enabled())
                 {

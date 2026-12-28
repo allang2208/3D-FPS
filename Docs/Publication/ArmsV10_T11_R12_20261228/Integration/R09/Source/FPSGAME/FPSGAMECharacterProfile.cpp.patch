@@ -1,0 +1,29 @@
+--- a/Source/FPSGAME/FPSGAMECharacterProfile.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterProfile.cpp
+@@ -92,6 +92,7 @@
+ #include "Weapons/TacticalDeviceComponent.h"
+ #include "Weapons/PKMBipodComponent.h"
+ #include "Weapons/WeaponOwnershipPreloadSubsystem.h"
++#include "Weapons/Unarmed/FPSUnarmedIdleComponent.h"
+ #include "Weapons/LMG201WeaponAssets.h"
+ #include "Weapons/RSH12WeaponAssets.h"
+ #include "Weapons/Super90SpeedloaderAssets.h"
+@@ -480,10 +481,14 @@
+     if(ChangedWeapon||bHadMeshRequest)
+     {
+         const auto* Off=Profile->Equipped(P.ActiveWeaponSlot==6?8:11);
+-        // Bow, tool and melee rigs retire on this publication. A hidden gun
+-        // left over from an earlier slot cannot cover a deferred handoff.
+-        const bool bCanRetain=!IsLocallyControlled()||(WasWeaponReady&&AKMViewmodel
+-            &&AKMViewmodel->IsVisible()&&!AKMViewmodel->bHiddenInGame&&AKMViewmodel->GetSkeletalMeshAsset());
++        // Bow, hammer and tool components release their meshes on publication.
++        // Cover this handoff with the same already resident animated hands
++        // used for a streaming bow. Never unhide a stowed firearm.
++        const bool bVisibleGun=WasWeaponReady&&AKMViewmodel&&AKMViewmodel->IsVisible()
++            &&!AKMViewmodel->bHiddenInGame&&AKMViewmodel->GetSkeletalMeshAsset();
++        const auto* IdleHands=!bVisibleGun&&IsLocallyControlled()?FindComponentByClass<UFPSUnarmedIdleComponent>():nullptr;
++        const bool bCanRetain=!IsLocallyControlled()||bVisibleGun||
++            (IdleHands&&IdleHands->ArmsMesh()&&IdleHands->ArmsMesh()->GetSkeletalMeshAsset());
+         if(bCanRetain&&bInventoryWeaponReady&&I&&!ResumePistolAim&&!ResumePistolFire
+             &&!bLoneOffhandPistol&&(!Off||!ColdSteelInventory::IsDualPistol(*Off)||ColdSteelInventory::IsDualPistol(*I))
+             &&Profile->RuntimePawn()==this)

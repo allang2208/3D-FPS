@@ -1,0 +1,21 @@
+--- a/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
++++ b/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
+@@ -1870,6 +1870,18 @@
+     // PublicInfo has no installed body. Wait for the exact replicated mesh
+     // instead of warming a second, potentially very large factory receiver.
+     GatherItemWeaponAssets(Synthetic, Gunsmith, Paths, BodyGroups, bHammer, bShield);
++    if(IsFirearmDefinition(Definition,Gunsmith))
++    {
++        // A simulated proxy binds its actual grip, hold clip and attachments
++        // from ReplicatedWeapons. Do not compete with the local draw by also
++        // requesting the remote player's first-person clip and mesh library.
++        // World body clips are appended separately below.
++        Paths.RemoveAll([](const FSoftObjectPath& Path)
++        {
++            const FString Name=Path.GetAssetName();
++            return Name.StartsWith(TEXT("A_"))||Name.StartsWith(TEXT("SK_"))||Name.StartsWith(TEXT("SM_"));
++        });
++    }
+     for (EFPSBodyClipGroup Group : BodyGroups)
+     {
+         if (Group != EFPSBodyClipGroup::Core && Group != EFPSBodyClipGroup::Rest)
