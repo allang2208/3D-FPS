@@ -70,12 +70,18 @@
     ],
     "retained_production_tools": [
       "Tools/M870_MW19_Game_20261222/{import_speedloader_tail_fix_ue.py,upgrade_m870_speedloader_cod.py}",
-      "Tools/Weapons/ShotgunMuzzles_20261226/*",
-      "Tools/Weapons/SniperHeavySuppressor_20261227/*",
-      "Tools/Weapons/UnifiedBipod201_20261226/*",
-      "Tools/Weapons/BipodDeployAnimAndPhysics_20261227/*",
-      "Tools/Weapons/M1911SplitBolt_20261227/*",
+      "Tools/Weapons/ShotgunMuzzles_20261226/{README.md,step1_build_shotgun_muzzles_hilo.py,step2_bake_shotgun_muzzles_4k_pbr.py,step3a_render_icons_blender.py,step3b_compose_icons.py,step4_import_shotgun_muzzles_ue5.py}",
+      "Tools/Weapons/SniperHeavySuppressor_20261227/{step1_build_sniper_heavy_suppressor.py,step2_bake_4k_pbr.py,step3a_render_icons_blender.py,step3b_compose_icons.py,step4_import_ue5.py}",
+      "Tools/Weapons/UnifiedBipod201_20261226/step1_patch_gunsmith_and_icons.py",
+      "Tools/Weapons/BipodDeployAnimAndPhysics_20261227/{build_all6_bipod_tracks.py,import_all6_bipod_ue.py}",
+      "Tools/Weapons/M1911SplitBolt_20261227/{step1_build_m1911_splitbolt_cad_blender.py,step2a_gen_oled_and_stencil_masks.py,step2_bake_4k_pbr_and_split_export_blender.py,step4_transplant_4rigs_and_split_optic_blender.py,step4b_compose_dual_icons.py,step4c_rerender_optic_icon.py,step4d_reexport_optic_uv_blender.py,step5_import_splitbolt_ue5.py,step5f_optimize_optic_anti_ghosting_ue5.py,step7a_compose_homing_sfx_candidates.py,step7b_master_splitbolt_homing_audio.py,step9a_build_sb2_grip_v2_cad_blender.py,step9b_bake_sb2_grip_v2_4k_pbr.py,step9c_render_sb2_grip_v2_icon_blender.py,step9d_import_sb2_grip_v2_ue5.py,step10a_retopo_splitbolt_body_blender.py,step10b_export_splitbolt_retopo_6rigs_blender.py,step11a_upgrade_m1911_45acp_rounds_blender.py,step11b_import_and_qa_45acp_rounds_ue5.py}",
       "Tools/Weapons/DesertEagleSovereignPyre_20261227/{step9a_compose_golden_bullet_sfx_candidates.py,step9b_master_golden_bullet_audio.py}"
+    ],
+    "retired_summary": "Docs/Publication/M1911SplitBoltAndWeaponsCloseout_20261228/retired-summary.json",
+    "precipitated_skills": [
+      "skills/ue5-weapon-workflow/references/m1911-splitbolt-optic-bipod-and-lmg-clock-contracts.md",
+      "skills/ue5-weapon-workflow/SKILL.md",
+      "skills/_shared/fpsgame-task-closeout-audit/references/closeout-audit-checklist.md"
     ]
   },
   "local_host_split_consumer_files_not_overwritten_on_origin_main": [

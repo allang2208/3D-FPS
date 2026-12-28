@@ -1,0 +1,153 @@
+{
+  "batch": "M1911SplitBoltAndWeaponsCloseout_20261228",
+  "timestamp": "2026-12-28T21:30:09",
+  "same_drive_archive_d_and_f": true,
+  "d_and_f_space_released_bytes": 0,
+  "c_drive_space_freed_bytes": 5080200,
+  "c_drive_space_freed_mib": 4.84,
+  "total_files_archived": 847,
+  "total_bytes_archived": 1335746700,
+  "total_mib_archived": 1273.87,
+  "prior_same_session_audio_trash": {
+    "path": "F:/FPSGAMEData/ArtProduction/trash/DesertEagleSovereignPyre_Audio_20261228",
+    "files": 14,
+    "mib": 15.56,
+    "note": "DE50 Golden Bullet 14 unselected candidates/previews archived earlier in this session"
+  },
+  "skipped_count": 0,
+  "skipped": [],
+  "by_drive": {
+    "F": {
+      "trash_root": "F:/FPSGAMEData/trash/M1911SplitBoltAndWeaponsCloseout_20261228",
+      "files": 386,
+      "bytes": 1186409078,
+      "mib": 1131.45
+    },
+    "D": {
+      "trash_root": "D:/FPS3D/FPSGAME/trash/M1911SplitBoltAndWeaponsCloseout_20261228",
+      "files": 378,
+      "bytes": 144257422,
+      "mib": 137.57
+    },
+    "C_to_D": {
+      "trash_root": "D:/FPS3D/FPSGAME/trash/M1911SplitBoltAndWeaponsCloseout_20261228/C_Scratch",
+      "files": 83,
+      "bytes": 5080200,
+      "mib": 4.84
+    }
+  },
+  "by_reason": {
+    "superseded_stage_concept_r1": {
+      "files": 2,
+      "bytes": 2114886,
+      "mib": 2.02
+    },
+    "intermediate_raw_icon_render": {
+      "files": 9,
+      "bytes": 8383327,
+      "mib": 7.99
+    },
+    "duplicate_installed_icons": {
+      "files": 18,
+      "bytes": 23483940,
+      "mib": 22.4
+    },
+    "intermediate_4k_bake_channel": {
+      "files": 49,
+      "bytes": 294463037,
+      "mib": 280.82
+    },
+    "superseded_before_backup": {
+      "files": 79,
+      "bytes": 463077318,
+      "mib": 441.62
+    },
+    "oneoff_probe_ref_mesh": {
+      "files": 4,
+      "bytes": 3082017,
+      "mib": 2.94
+    },
+    "superseded_premaster_audio_candidates": {
+      "files": 1,
+      "bytes": 97964,
+      "mib": 0.09
+    },
+    "rejected_audio_candidates_and_previews": {
+      "files": 4,
+      "bytes": 4732004,
+      "mib": 4.51
+    },
+    "superseded_stage_model_r2": {
+      "files": 28,
+      "bytes": 50579548,
+      "mib": 48.24
+    },
+    "superseded_unoptimized_fbx": {
+      "files": 4,
+      "bytes": 58968512,
+      "mib": 56.24
+    },
+    "superseded_stage_grip_v1": {
+      "files": 6,
+      "bytes": 4154478,
+      "mib": 3.96
+    },
+    "review_screenshots_and_plates": {
+      "files": 126,
+      "bytes": 249452548,
+      "mib": 237.9
+    },
+    "oneoff_build_and_qa_logs": {
+      "files": 50,
+      "bytes": 12439449,
+      "mib": 11.86
+    },
+    "blender_autosave_blend1": {
+      "files": 4,
+      "bytes": 7982951,
+      "mib": 7.61
+    },
+    "intermediate_bake_mesh_and_report": {
+      "files": 1,
+      "bytes": 1523576,
+      "mib": 1.45
+    },
+    "superseded_stage_body_retopo_pre_90deg": {
+      "files": 1,
+      "bytes": 1873523,
+      "mib": 1.79
+    },
+    "oneoff_work_scratch_and_logs": {
+      "files": 339,
+      "bytes": 143844708,
+      "mib": 137.18
+    },
+    "oneoff_diag_script": {
+      "files": 9,
+      "bytes": 61068,
+      "mib": 0.06
+    },
+    "rejected_concept_script": {
+      "files": 1,
+      "bytes": 47278,
+      "mib": 0.05
+    },
+    "oneoff_qa_script": {
+      "files": 21,
+      "bytes": 236019,
+      "mib": 0.23
+    },
+    "superseded_stage_script": {
+      "files": 8,
+      "bytes": 68349,
+      "mib": 0.07
+    },
+    "oneoff_conversation_scratch": {
+      "files": 83,
+      "bytes": 5080200,
+      "mib": 4.84
+    }
+  },
+  "removed_empty_dirs_count": 239,
+  "full_manifest_local_path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/M1911SplitBoltAndWeaponsCloseout_20261228/retired.json"
+}

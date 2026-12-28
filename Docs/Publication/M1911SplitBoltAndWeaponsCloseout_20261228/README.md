@@ -42,3 +42,12 @@
   - V3.5 `Build-Editor.ps1` 批次 `0639340597131145858-76236e6d394747bf854daa091d8dbf42`（含前序 `0639340565208558173`）完成实际编链，**`BUILD_EXIT=0`**，`UnrealEditor-FPSGAME.dll` 最新链接且全部 12 份改动源码 **`OUR_STALE_COUNT=0`**；
   - **`runtime_tested=false`**（遵循全局规则未主动启动交互式 UE 编辑器或多人 PIE）。
 - **仓库边界**：独立源码与可无冲突回放的 `origin/main` 共享源码已直接入库；本机拆分宿主（含 `ModificationPlans.cpp`、`FPSGAMECharacter*.cpp`、`FPSBallisticsComponent.cpp`、`FPSWeaponFXComponent.cpp`、`FPSPlayerBody*.cpp`、`DesertEagleSovereignPyreComponent.*`、`WeaponOwnershipPreloadSubsystem.cpp`、`WeaponSwitchStreaming.cpp`、`ColdSteelPlayerHit*.cpp`、`UI/*` 等 38 份宿主消费者改动）已完整导出为作用域补丁 [Integration/splitbolt-weapons-host.patch](Integration/splitbolt-weapons-host.patch) 并登记于 [Integration/order.json](Integration/order.json)。
+
+## 3. 双盘 `trash` 可逆归档与 SKILL 经验沉淀
+
+- **双盘可逆归档（零误删、100% SHA-256 回读校验）**：
+  - 本批汇总见 [retired-summary.json](retired-summary.json)，逐文件 SHA-256 清单存于隔离区外 `F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/M1911SplitBoltAndWeaponsCloseout_20261228/retired.json`；
+  - 仅保留各功能终版可编辑母本（`.blend` / `.bin` / 终版 6-Rig & 弹匣 & 瞄具 FBX / 正式导入 4K/2K 贴图 / 48 kHz 24-bit 终版母带 WAV / 正式可重建生产脚本与回执）；全部阶段备份 `Before/`、中间烘焙通道、`.blend1`、检测截图与拼图板、临时 `Work/` 日志、`39` 份一次性 QA/概念/诊断脚本及对话 `scratch/` 已归入 `F:/FPSGAMEData/trash/M1911SplitBoltAndWeaponsCloseout_20261228/` 与 `D:/FPS3D/FPSGAME/trash/M1911SplitBoltAndWeaponsCloseout_20261228/`（另含本会话早前归档于 `F:/FPSGAMEData/ArtProduction/trash/DesertEagleSovereignPyre_Audio_20261228/` 的 14 份沙鹰未选候选音轨）。
+- **沉淀 SKILL**：
+  - 新增武器专题参考 [m1911-splitbolt-optic-bipod-and-lmg-clock-contracts.md](../../../skills/ue5-weapon-workflow/references/m1911-splitbolt-optic-bipod-and-lmg-clock-contracts.md) 并接入 [skills/ue5-weapon-workflow/SKILL.md](../../../skills/ue5-weapon-workflow/SKILL.md)；
+  - 补充收尾联机/性能核查条目至 [closeout-audit-checklist.md](../../../skills/_shared/fpsgame-task-closeout-audit/references/closeout-audit-checklist.md)。
