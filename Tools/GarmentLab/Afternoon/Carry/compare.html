@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>午后 · 挎包和招呼动作</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111d2b;color:#efeee8;font:15px system-ui,"Microsoft Yahei UI",sans-serif}main{max-width:1350px;padding:20px 4vw;margin:auto}
+h1{margin:0;letter-spacing:.09em;font:500 26px "STKaiti","KaiTi",serif}header,nav,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+header{padding-bottom:14px;border-bottom:1px solid #385065}nav{justify-content:flex-start;margin:17px 0}
+small,footer{color:#a4bcd2;font-size:13px;line-height:1.75}
+button{font:inherit;color:#c3d9ed;background:#203449;border:1px solid #384f62;padding:8px 14px;border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{background:#e5c391;color:#141c2a}button:hover{border-color:#e3c493}
+video,img{display:block;max-width:100%;width:auto;max-height:69vh;margin:0 auto;border-radius:6px}
+[hidden]{display:none}#view{text-align:center;background:#0c1621;border-radius:8px;padding:10px}
+#scrub{width:100%;accent-color:#e1b57e;cursor:pointer}aside{display:flex;align-items:center;gap:12px;margin:12px 0}a{color:#f1d5a9;text-decoration:none}a:hover{text-decoration:underline}
+#label{display:block;letter-spacing:.05em;margin-bottom:7px;color:#eacda3}
+@media(max-width:680px){main{padding:12px}h1{font-size:21px}button{font-size:13px;padding:6px 11px}nav{gap:4px}}
+</style>
+<main>
+<header><h1>午后 · 肩带与招呼动作</h1><small>主神空间　／　UE 5.8　／　24 帧每秒</small></header>
+<nav id="choices"></nav>
+<div id="view"><small id="label"></small>
+<video id="v" autoplay loop muted playsinline controls poster="greeting.png"></video><img id="photo" hidden></div>
+<aside id="frames"><button id="prev" aria-label="上一帧">◀</button><input id="scrub" aria-label="切换帧" type="range" min="0" max="119" value="0"><button id="next" aria-label="下一帧">▶</button><small id="count"></small></aside>
+<footer><span>对比片按靠近触发时刻对齐。待机动作的相位可能略有不同。</span><span><a href="carry.csv">逐帧记录</a>　<a id="open" target="_blank">原文件 ↗</a></span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),v=$('v'),p=$('photo'),s=$('scrub')
+const items=[['Compare.mp4','同步对照','左　原版 R14　　　　　右　修订 R15'],['Afternoon.mp4','修订动作','R15　／　从歪头到挥手收势'],['full.png','全身'],['strap.png','肩带'],['rings.png','包侧'],['back.png','背面'],['greeting.png','挥手'],['tilt.png','歪头'],['plaza.png','广场']]
+function choose(i){
+ const [file,title,sub]=items[i],movie=file.endsWith('mp4')
+ Array.from($('choices').children).forEach((b,index)=>b.setAttribute('aria-pressed',i===index))
+ $('label').textContent=sub||('R15　／　'+title);$('open').href=file
+ v.hidden=$('frames').hidden=!movie;p.hidden=movie
+ if(movie){v.src=file;v.play().catch(()=>{})}else{v.pause();p.src=file;p.alt=title}
+}
+items.forEach(([f,l],i)=>{let b=document.createElement('button');b.textContent=l;b.onclick=()=>choose(i);$('choices').append(b)})
+function update(){if(!v.paused)s.value=Math.min(119,Math.floor(v.currentTime*24));$('count').textContent=String(+s.value+1).padStart(3,'0')+'/120';requestAnimationFrame(update)}
+function seek(i){v.pause();s.value=Math.max(0,Math.min(119,i));v.currentTime=(+s.value+.1)/24}
+s.oninput=()=>seek(+s.value);$('prev').onclick=()=>seek(+s.value-1);$('next').onclick=()=>seek(+s.value+1)
+choose(0);update()
+</script></html>

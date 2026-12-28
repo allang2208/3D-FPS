@@ -1,0 +1,112 @@
+// Pixel shader for the concave inner side of Afternoon's convex display.
+// Local UV, not screen position. A transition only interpolates the two selected skies.
+float2 uv = WindowUV;
+float2 metric = float2(.8086,1.);
+float2 dir = (uv-.5)*2.;
+float radius = length(dir);
+float t = SkyTime * max(0.,Speed);
+float blend = smoothstep(0.,1.,saturate(EmotionBlend));
+float a = floor(clamp(PreviousEmotion,0.,4.)+.5);
+float b = floor(clamp(Emotion,0.,4.)+.5);
+float4 ids = float4(1.,2.,3.,4.);
+float4 state = lerp(saturate(1.-abs(ids-a)),saturate(1.-abs(ids-b)),blend)*saturate(Intensity);
+float sun = state.x, sad = state.y, aurora = state.z, gale = state.w;
+float wet = sad+gale;
+float rough = .14+.12*sun+.42*sad+.82*gale;
+float ocean = smoothstep(.720,.727,uv.y);
+float deep = saturate((uv.y-.724)*3.6);
+float pixelY = max(fwidth(uv.y),.000025);
+float pixelX = max(fwidth(uv.x),.000025);
+float farFade = 1.-smoothstep(.006,.022,pixelY);
+float2 drift = float2(.012*t+.02*sin(t*.193),.003*t);
+float3 field = Texture2DSample(FieldMap,FieldMapSampler, uv*float2(.87,1.21)-drift).rgb;
+float3 detail = Texture2DSample(FieldMap,FieldMapSampler, uv*float2(1.89,1.67)+float2(.017,-.022)*t+field.rg*.073).rgb;
+float2 swellUV = uv*float2(1.42,1.35) + float2(.016,-.063)*t;
+float chop = Texture2DSample(FieldMap,FieldMapSampler,swellUV).b;
+float wave = (chop-.5)*.68+(detail.b-.5)*.32;
+float2 seaUV = uv;
+seaUV.x += (1.-ocean)*(.008+.014*wet)*sin(.224*t+uv.y*1.2);
+seaUV += float2(.036*wave,.015*wave+.005*sin(uv.x*25.+t*1.6))*rough*ocean*smoothstep(.723,.775,uv.y);
+float3 plate = Texture2DSample(SeaMap,SeaMapSampler,clamp(seaUV,.001,.999)).rgb;
+float value = dot(plate,float3(.2126,.7152,.0722));
+float rippled = saturate((chop-.54)*3.9);
+float glitter = pow(rippled,3.)*smoothstep(.724,.74,uv.y)*exp(-50.*(uv.x-.35)*(uv.x-.35));
+float3 colour = plate*float3(.96,1.,1.035)+float3(.30,.47,.67)*glitter*.21;
+float distanceSun = length((uv-float2(.357,.294))*metric);
+float disc = 1.-smoothstep(.039-pixelY,.039+pixelY,distanceSun);
+float glow = exp(-distanceSun*11.)+.20*exp(-distanceSun*3.);
+colour += sun*(float3(.065,.037,.007)+float3(1.,.746,.345)*(2.32*disc+1.36*glow+glitter*.73));
+colour += sun*plate*.12;
+float cloud = saturate(.76*field.r+.24*detail.g);
+float height = saturate(uv.y/.724);
+float3 cloudBody = lerp(float3(.026,.056,.114),float3(.255,.418,.555),height*height);
+cloudBody *= .62+.74*cloud;
+cloudBody += (.15+.13*detail.g)*smoothstep(.27,.88,cloud)*float3(.42,.57,.72);
+cloudBody += float3(.42,.46,.49)*value*.32;
+float3 rainSea = float3(.009,.038,.068)+value*float3(.21,.39,.54)+wave*.034;
+float3 rainSky = lerp(cloudBody,rainSea,ocean);
+colour = lerp(colour,rainSky,wet);
+
+// A single low-frequency fork inside the storm cloud. Limit luminance and avoid full-screen flashes.
+float cycle = t*.146;
+float epoch = floor(cycle);
+float flash = smoothstep(.12,.142,frac(cycle))*(1.-smoothstep(.146,.208,frac(cycle)));
+float boltX = lerp(.34,.66,frac(epoch*.618+.72)) + (.36-uv.y)*.151 + (field.g-.5)*.066 + (detail.b-.5)*.031;
+float lineDist = abs(uv.x-boltX);
+float feather = max(.0018,pixelX*.68);
+float bolt = (1.-smoothstep(.0009,.0009+feather,lineDist))*smoothstep(.165,.222,uv.y)*(1.-smoothstep(.538,.611,uv.y));
+float branchDist=abs(uv.x-boltX-(uv.y-.341)*.56);
+bolt += (1.-smoothstep(.0004,.0004+feather,branchDist))*smoothstep(.34,.35,uv.y)*(1.-smoothstep(.436,.483,uv.y));
+float3 storm = lerp(float3(.024,.014,.067),float3(.314,.101,.082),height*height)*(.53+cloud);
+storm += float3(.32,.23,.49)*smoothstep(.15,.8,cloud)*(.31+.32*detail.r);
+storm = lerp(storm,rainSea*float3(1.39,.67,1.10),ocean);
+storm += (flash*saturate(StormLight))*float3(.94,.68,1.)*(bolt*1.35+.23*exp(-lineDist*13.)+.074*glitter);
+colour = lerp(colour,storm,gale);
+
+// Vertical curtains of light. Reflection follows the same horizontal phase as the sky.
+float band = .367+.076*sin(7.*uv.x+.34*t)+.044*sin(13.*uv.x-.2*t);
+float curtainY = lerp(uv.y,.72-1.62*(uv.y-.72)+.05*wave,ocean);
+float curtain = exp(-11.*abs(curtainY-band))*smoothstep(-.072,.042,band-curtainY+.054);
+float ray = Texture2DSample(FieldMap,FieldMapSampler,float2(uv.x*3.91+.045*t+field.g*.067,uv.y*.044+.016*t)).g;
+float3 light = lerp(float3(.026,.84,.68),float3(.31,.20,.93),smoothstep(.22,.81,field.g));
+float3 wonder = float3(.004,.009,.050)+height*height*float3(.048,.108,.19);
+wonder = lerp(wonder,float3(.005,.011,.04)+value*float3(.092,.19,.30),ocean);
+wonder += light*curtain*(.24+1.5*ray*ray)*(1.-ocean*.44);
+float2 starUV = uv*float2(32.,39.);
+float2 starID=floor(starUV);
+float3 hash3=frac(float3(starID.xyx)*float3(.1031,.1030,.0973));
+hash3+=dot(hash3,hash3.yzx+33.33);
+float2 starRnd=frac((hash3.xx+hash3.yz)*hash3.zy);
+float star=length(frac(starUV)-(.22+.56*starRnd));
+wonder+=float3(.57,.85,1.)*(1.-smoothstep(.016,.059+pixelY*9.,star))*step(.79,starRnd.y)*(.67+.29*sin(t*1.27+starRnd.x*13.))*farFade*(1.-ocean);
+colour = lerp(colour,wonder,aurora);
+
+// Rain crosses the face in two depth planes. Rings expand at the horizon's water side.
+float streaks=0.;
+[unroll] for(int layer=0; layer<2; layer++){
+    float f=(float)layer;
+    float2 cells=float2(uv.x-uv.y*(.117+.19*gale),uv.y-t*(.52+.27*f+.44*gale))*float2(37.+f*28.,7.+f*6.);
+    float2 tile=floor(cells);
+    float3 random=frac(float3(tile.xyx)*float3(.1031,.1030,.0973));
+    random+=dot(random,random.yzx+33.33);
+    float2 jitter=frac((random.xx+random.yz)*random.zy);
+    float2 delta=frac(cells)-(.24+.52*jitter);
+    float featherX=.045+pixelX*(10.+f*6.);
+    float stroke=(1.-smoothstep(.0,featherX,abs(delta.x)))*(1.-smoothstep(.0,.16+.06*gale,abs(delta.y)));
+    streaks+=stroke*step(.48-f*.08-.14*gale,jitter.y)*(.83-.27*f);
+}
+float2 puddle = uv*float2(13.,41.);
+float dropAge=frac(t*.96+dot(floor(puddle),float2(.448,.765)));
+float ring=abs(length(frac(puddle)-.5)-.435*dropAge);
+float splashes=(1.-smoothstep(.012,.064,ring))*(1.-dropAge)*smoothstep(.73,.764,uv.y);
+colour+=wet*float3(.39,.69,.90)*(.76*streaks+.18*splashes)*farFade;
+
+// Scan lines are deliberately subdominant. Fade above the pixel Nyquist limit.
+float scan=sin(6.283185*(uv.y*136.-t*.19));
+float sweep=exp(-220.*pow(abs(frac(t*.073+.34)-uv.y),2.));
+float lines=saturate(Hologram)*(1.-smoothstep(.0019,.00365,pixelY));
+colour *= 1.+lines*.048*scan;
+colour += lines*(.008+.026*sweep)*float3(.22,.84,1.);
+float inner=smoothstep(.76,1.,radius);
+colour=colour*(1.-.43*inner)+float3(.038,.23,.33)*smoothstep(.945,.988,radius)*saturate(Hologram);
+return max(colour,0.)*clamp(Glow,0.,4.);

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>主神空间 · 午后</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b2a;color:#dae8f4;font:15px system-ui,"Microsoft Yahei UI",sans-serif}main{max-width:1240px;margin:auto;padding:24px 4vw}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #344253;padding-bottom:16px}
+h1{margin:0;font:500 27px "STKaiti","KaiTi",serif;color:#f3deb0;letter-spacing:2px}
+small{color:#99b4d4;font-size:12px;letter-spacing:.04em}section{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,30%);gap:25px;margin-top:20px}
+video,#still{width:100%;max-height:79vh;background:#152438;aspect-ratio:1;object-fit:contain;vertical-align:top;border-radius:6px}button{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;padding:9px 12px;border:1px solid #344860;border-radius:5px;background:#1b2c42;transition:background .15s}
+button:hover{border-color:#d2bb92}button[aria-pressed=true]{background:#dfc18d;color:#152132;border-color:transparent}nav{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 18px}
+#clip{margin:12px 0 20px;display:flex;justify-content:space-between}p{color:#b6cce2;font-size:14px;line-height:1.75}footer{margin:12px 0;display:flex;align-items:center;justify-content:space-between}a{font-size:14px;color:#ebd3a7}
+@media (max-width:760px){section{grid-template-columns:1fr;gap:12px}main{padding:14px}h1{font-size:22px}nav{grid-template-columns:repeat(3,1fr)}button{font-size:14px}header small{font-size:10px}}
+</style>
+<main>
+<header><h1>主神空间 · 午后</h1><small>UE 5.8　／　R14</small></header>
+<section>
+<div><video id="film" width="960" height="960" controls muted playsinline autoplay loop src="Afternoon.mp4" poster="greeting.png"></video><img id="still" alt="游戏内画面" hidden>
+<footer><span id="title">从歪头到挥手</span><a id="open" target="_blank" href="Afternoon.mp4">打开原片 ↗</a></footer></div>
+<aside>
+<small>动作　/　24 帧每秒</small>
+<button id="clip" aria-pressed="true">▶　近距离招呼 <span>00:05</span></button>
+<small>广场与动作</small><nav id="moves"></nav>
+<small>天气表情</small><nav id="skies"></nav>
+<p>从出生点向左前方看。靠近午后，她会把视线转向你，抬手打招呼。</p>
+<p>这些画面来自主神空间内的独立游戏进程。挥手由角色靠近触发，天气特写由拍摄脚本逐一切换。</p>
+</aside>
+</section>
+</main>
+<script>
+const $=s=>document.getElementById(s)
+function choose(button,key,label){
+  for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',b===button)
+  $('film').hidden=!!key;$('still').hidden=!key;$('title').textContent=label
+  if(key){$('film').pause();$('still').src=key+'.png';$('still').alt=label}
+  else $('film').play().catch(()=>{})
+  $('open').href=key?key+'.png':'Afternoon.mp4'
+  $('open').textContent=key?'打开原图 ↗':'打开原片 ↗'
+}
+$('clip').onclick=()=>choose($('clip'),null,'从歪头到挥手')
+for(const [k,l,m] of [['plaza','广场'],['full','全身'],['tilt','歪头'],['greeting','挥手'],['side','侧面'],['calm','平静','s'],['joy','开心','s'],['rain','悲伤','s'],['aurora','好奇','s'],['storm','生气','s']]){
+ const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',false)
+ b.onclick=()=>choose(b,k,l);$(m?'skies':'moves').append(b)
+}
+</script>
+</html>

@@ -1,4 +1,5 @@
 #include "../Weapons/WoodenTorchItem.h"
+#include "../Items/PortableJournal.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelCurrency.h"
 #include "ColdSteelItemRarity.h"
@@ -161,7 +162,7 @@ bool UColdSteelStatusModel::WarehouseBatch(bool bMatching)
     if(HasNetworkContainerView())return RequestContainerOperation(uint8(EColdSteelInventoryAction::ContainerBatch),FString(),0,-1,-1,bMatching?1:0);
     SyncRuntime();auto P=Snapshot();TSet<FString> Names;TArray<FColdSteelItem> Sources;
     for(const auto& I:P.Items)if(I.Place==0)Names.Add(Text(I,TEXT("name")));
-    for(const auto& I:P.Items)if((bMatching&&InOpenStorage(I)&&Names.Contains(Text(I,TEXT("name"))))||(!bMatching&&I.Place==0))Sources.Add(I);
+    for(const auto& I:P.Items)if((bMatching&&InOpenStorage(I)&&Names.Contains(Text(I,TEXT("name"))))||(!bMatching&&I.Place==0&&!IsAfternoonNotebook(I)))Sources.Add(I);
     Sources.Sort([&](const auto& A,const auto& B){if(!bMatching&&(Text(A,TEXT("category"))==TEXT("gold"))!=(Text(B,TEXT("category"))==TEXT("gold")))return Text(A,TEXT("category"))==TEXT("gold");return A.Cell>B.Cell;});
     int32 Moved=0,Blocked=0;
     for(const auto& I:Sources){auto R=ColdSteelWarehouse::Transfer(P.Items,I.InstanceId,bMatching?0:4,-1,OpenStorageCapacity(),WarehousePage,-1,ActiveContainer);
@@ -176,7 +177,7 @@ bool UColdSteelStatusModel::StoreMatchingToWarehouse()
     for(const auto& I:P.Items)if(InOpenStorage(I))StoredDefinitions.Add(I.Definition);
     for(const auto& I:P.Items)
     {
-        if(I.Place!=0||!StoredDefinitions.Contains(I.Definition))continue;
+        if(I.Place!=0||IsAfternoonNotebook(I)||!StoredDefinitions.Contains(I.Definition))continue;
         const FString Category=Text(I,TEXT("category"));
         // Exclude gear by item type, including unequipped weapons and equipment in the backpack.
         if(Category.Contains(TEXT("weapon"))||Category==TEXT("armor")||Category==TEXT("shield")||Category==TEXT("magic_book")

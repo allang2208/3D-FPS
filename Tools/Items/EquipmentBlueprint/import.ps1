@@ -1,13 +1,14 @@
 param(
-    [string]$UnrealCmd = 'E:/Program Files (x86)/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
+    [string]$UnrealCmd = 'E:/Program Files (x86)/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe',
+    [ValidateSet('EquipmentBlueprint','AfternoonNotebook')][string]$Volume = 'EquipmentBlueprint'
 )
 $ErrorActionPreference='Stop'
 $project=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../..')).Path
-$logDir=Join-Path $project 'Work/EquipmentBlueprint'
+$logDir=Join-Path $project "Work/$Volume"
 [IO.Directory]::CreateDirectory($logDir) | Out-Null
 $run=Get-Date -Format 'yyyyMMdd-HHmmss-fff'
 $log=Join-Path $logDir "import-$run.log"
-$scriptPath=Join-Path $PSScriptRoot 'import_ue.py'
+$scriptPath=Join-Path $project "Tools/Items/$Volume/import_ue.py"
 $projFile=Join-Path $project 'FPSGAME.uproject'
 $gate=[Threading.Mutex]::new($false,'Local\CodexUeMcp-Port-8000')
 $held=$false
@@ -27,7 +28,7 @@ try {
         $env:FPS_FOLIO_HEADLESS='1'
         & $UnrealCmd $projFile '-run=pythonscript' "-script=$scriptPath" '-unattended' '-NullRHI' '-nop4' '-nosplash' '-nosound' '-NoLiveCoding' '-NoAssetRegistryCacheWrite' "-abslog=$log" *> "$log.stdout.txt"
         $code=$LASTEXITCODE
-        Write-Output "EquipmentBlueprint UE import exit $code ($log)"
+        Write-Output "$Volume UE import exit $code ($log)"
         Select-String -LiteralPath $log -Pattern 'FOLIO_|LogPython: Error|Error:' | Select-Object -Last 24 | ForEach-Object Line
         if ($code -ne 0) {throw "Design book import exited with $code"}
     }

@@ -1,0 +1,17 @@
+{
+    "FileVersion": 3,
+    "Version": 1,
+    "VersionName": "R14",
+    "FriendlyName": "Afternoon Traveler",
+    "Category": "Characters",
+    "Description": "The traveler at the entrance to the God Space plaza.",
+    "EnabledByDefault": true,
+    "CanContainContent": false,
+    "Plugins": [
+        { "Name": "ProceduralMeshComponent", "Enabled": true },
+        { "Name": "Niagara", "Enabled": true }
+    ],
+    "Modules": [
+        { "Name": "AfternoonTraveler", "Type": "Runtime", "LoadingPhase": "Default" }
+    ]
+}

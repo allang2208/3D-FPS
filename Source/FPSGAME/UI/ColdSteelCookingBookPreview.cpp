@@ -383,14 +383,35 @@ FString UColdSteelCookingBookPreviewWidget::ReaderTitle() const
     return PrintedBook ? PrintedBook->Title : FString(TEXT("主厨手记"));
 }
 
+bool UColdSteelCookingBookPreviewWidget::CanReplacePrint() const
+{
+    return !bClosed && !bPointerHeld && !bDraggingPage && (!Manual || !Manual->Turning());
+}
+
+void UColdSteelCookingBookPreviewWidget::RedrawPrintedSpread(uint32 Revision)
+{
+    if (!CanReplacePrint() || !PrintedBook || !Manual || !Manual->Ready()) return;
+    FCookingManualView View=ReaderView(RequestedPage);
+    View.PantrySignature=Revision;
+    Manual->SetView(View, false);
+    SettleRemaining = 0.25f;
+}
+
 void UColdSteelCookingBookPreviewWidget::ConfigurePrintedBook(TSharedRef<const FPrintedManual> Book)
 {
-    // Configure once before AddToViewport so even the loading state belongs to this book.
+    ConfigurePrintedBook(Book,0);
+}
+
+void UColdSteelCookingBookPreviewWidget::ConfigurePrintedBook(TSharedRef<const FPrintedManual> Book, int32 StartSpread)
+{
+    // A live edition can replace a resting spread without reopening the preview.
     PrintedBook = Book;
     bAllowStartCooking = false;
     bClosed = false;
     Contents.Reset(Book->Spreads.Num());
-    RequestedPage = 0;
+    RequestedPage = FMath::Clamp(StartSpread, 0, Book->Spreads.Num()-1);
+    HoveredContentsRow = INDEX_NONE;
+    HoveredBookmark = INDEX_NONE;
     for (int32 Page = 0; Page < Book->Spreads.Num(); ++Page)
     {
         Contents.Add({Book->Spreads[Page].FirstFolio <= 1 ? INDEX_NONE : Page, Page});

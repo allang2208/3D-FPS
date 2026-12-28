@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>午后 · 两次试衣</title>
+<style>
+:root{font-family:system-ui,"Microsoft YaHei",sans-serif;background:#101720;color:#f1ede5;color-scheme:dark}
+body{max-width:1180px;margin:auto;padding:22px 3vw 44px}header,nav,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}h1{font-size:24px;font-weight:600;margin:0 12px 0 0}header{margin:4px 0 16px}small,p{color:#b8c7d4}small{font-size:14px}nav{margin:8px 0}button,a{font-size:14px;color:#c8d6e2}button{border:1px solid #425464;border-radius:6px;padding:7px 14px;background:#182633;cursor:pointer}button:hover{border-color:#cdb189}button[aria-pressed=true]{background:#e9d0a1;color:#152331;border-color:#e9d0a1}a{margin-left:auto}figure{margin:16px auto 12px;position:relative;overflow:hidden;max-width:min(100%,1020px);background:#adb4b9;border-radius:6px;--p:50%}img{display:block;width:100%;height:auto}#after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--p))}#line{position:absolute;left:var(--p);top:0;bottom:0;width:2px;background:#f7dfae;box-shadow:0 0 3px #0009;pointer-events:none}#line:after{content:"↔";position:absolute;top:47%;left:-17px;display:grid;place-content:center;width:36px;height:36px;color:#1a2733;background:#f1dcb8;border-radius:50%}input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}figure:focus-within{outline:2px solid #b6d5f3}b{position:absolute;pointer-events:none;top:10px;background:#101720db;border-radius:4px;padding:6px 10px;font-size:13px;font-weight:500}#left{left:10px}#right{right:10px}footer{font-size:14px;max-width:1020px;margin:auto}footer span{margin-left:auto;color:#aec1d3}p{font-size:13px;line-height:1.8;margin:16px auto;max-width:1020px}button:disabled{opacity:.35;cursor:default}nav label{width:62px;color:#9fb4c8;font-size:13px}
+</style>
+<header><h1>午后 · 两次试衣</h1><small>左侧角色为旅行装，右侧角色为白龙战斗装</small><a id="full" target="_blank">打开修订原图 ↗</a></header>
+<nav id="still"><label>对照</label></nav><nav id="poses"><label>动作帧</label></nav>
+<figure id="frame"><img id="before" alt="原版"><img id="after" alt="收腰版"><div id="line"></div><b id="left">R3 原版</b><b id="right">R4 收腰版</b><input id="split" type="range" aria-label="拖动比较两版" value="0" min="0" max="100"></figure>
+<footer><button id="old">原版</button><button id="mix">拖动比较</button><button id="new">收腰版</button><span id="help">在图上左右拖动分隔线</span></footer>
+<p>同一摄影机与布光下的 Blender 离线成衣图。姿势取自 Kaitlin 原生动作的局部骨骼变换。两套衣装各抽取 7 个姿势，每帧从 23,561 个女体采样点向水平方向发射八组射线，记录可能外露的采样点。结果覆盖这些帧和方向，未覆盖连续动作、游戏内动态布料和远景切换。<br><a href="summary.json">测量与检查明细</a>　<a href="Finish/hits.json">分部位相交记录</a></p>
+<script>
+const el=id=>document.getElementById(id)
+const angles={front:'正面',back:'背面',side:'侧面',face:'领口与披肩',waist:'腰胯',three:'斜前方'}
+const motions={poseRunStart0:'起跳准备',poseRunStart25:'抬腿',poseFallLoop6:'下落',poseLand9:'落地', 'poseDual.Idle0':'双持待机','poseDual.Whirlwind.Start31':'双持起手'}
+function move(n){el('split').value=n;el('frame').style.setProperty('--p',n+'%');el('left').hidden=n<14;el('right').hidden=n>86;el('line').hidden=n==0||n==100}
+function view(k){
+ const both=k in angles&&k!=='three'
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))
+ el('full').href=el('after').src='Finish/'+k+'.png'
+ el('before').src=both?'Before/'+k+'.png':el('after').src
+ el('split').disabled=el('mix').disabled=el('old').disabled=!both
+ el('help').textContent=both?'在图上左右拖动分隔线':'R4 修订实模'
+ move(0)
+}
+for(const [section,views] of [['still',angles],['poses',motions]])for(const [k,label] of Object.entries(views)){
+ const b=document.createElement('button');b.textContent=label;b.dataset.k=k;b.onclick=()=>view(k);el(section).appendChild(b)
+}
+el('old').onclick=()=>move(100);el('mix').onclick=()=>move(50);el('new').onclick=()=>move(0)
+el('split').oninput=e=>move(e.target.value);view('front')
+</script></html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>午后  /  白龙 · 环甲与收束靴</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0e171f;color:#f2eee6;font:14px/1.6 "Microsoft YaHei UI",sans-serif}
+main{width:min(1400px,96vw);margin:22px auto 32px}
+header,nav,section,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font:400 26px/1.6 "SimSun",serif;letter-spacing:2px;margin:0}
+header{border-bottom:1px solid #384754;padding-bottom:12px}
+header span{color:#e7c287;font-size:14px}
+a{color:#e5c397;text-decoration:none;border-bottom:1px solid #ba9565}
+header a{margin-left:auto}
+button{font:inherit;padding:5px 13px;border-radius:6px;border:1px solid #34495b;background:#172632;color:#d4e1e7;cursor:pointer}
+button:hover,button:focus-visible{border-color:#dfc6a5}
+button[aria-pressed=true]{background:#e0caaa;color:#18232c}
+button:disabled{display:none}
+nav,section,footer{justify-content:center}
+nav{margin:14px auto}
+section{margin:12px auto}
+figure{margin:auto;position:relative;max-width:100%;--sep:50%;user-select:none}
+img{display:block;width:100%;height:auto}
+#prior{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--sep)) 0 0)}
+#split{position:absolute;inset:0}
+#split:before,#split:after{position:absolute;left:var(--sep);background:#f5e7ce;content:""}
+#split:before{top:0;bottom:0;width:1px}
+#split:after{top:50%;transform:translate(-50%,-50%);content:'↔';color:#15212b;font-size:22px;border-radius:50%;text-align:center;width:38px;line-height:38px}
+#split:focus-within{outline:1px solid #c1a47b}
+#split input{margin:0;width:100%;height:100%;position:absolute;inset:0;opacity:0;cursor:ew-resize;z-index:2;touch-action:pan-y}
+b{position:absolute;top:12px;left:12px;font-weight:500;background:#122332d9;padding:4px 10px;border-radius:4px}
+#r{left:auto;right:12px}
+[hidden]{display:none!important}
+footer{color:#afc1ce;margin:8px;text-align:center}
+aside{font-size:12px;text-align:center;color:#94adbf}
+@media(max-width:720px){header{gap:6px}h1{font-size:19px}nav,section{gap:5px}button{padding:4px 9px}body{font-size:13px}}
+</style>
+</head>
+<body><main>
+<header><h1>午后 · 白龙战斗装</h1><span>R8</span><a id="full" target="_blank" rel="noopener">打开原图 ↗</a></header>
+<nav aria-label="渲染机位"></nav>
+<figure><img id="latest" alt="新版鳞甲"><img id="prior" alt="对照图" hidden>
+<div id="split" hidden><b id="l">R7</b><b id="r">R8</b>
+<input id="slider" aria-label="左右拖动比较两张静帧" type="range" min="0" max="100" value="50"></div></figure>
+<section>
+<button id="solo">仅看 R8</button><button id="versions">R7 与 R8 同机位</button>
+</section>
+<footer id="caption"></footer>
+<aside>Blender Cycles　·　按左右方向键切图，拖动分隔线比较　·　放臂图只在渲染时调整手臂姿势</aside>
+</main>
+<script>
+const $=s=>document.querySelector(s),figure=$('figure')
+const views=[
+ ['silhouette','全身',1120,1740,'双臂放低的展示姿势。比较肩鳞内缘、腰侧和脚踝的变化。',true],
+ ['underarm','袖窿',1320,1280,'胸、背与上臂各自成圈，腋下以较薄的鳞片搭接。'],
+ ['backplate','背甲',1380,1036,'背带跨过背甲，腰带压住最上层腰鳞的根部。'],
+ ['boots','靴子',1420,1160,'沿前掌和小腿重新制楦，斜靴口、薄沿条、窄脚踝束带。'],
+ ['outside','靴外侧',1220,1310,'看脚背转折、跟片和踝扣。'],
+ ['flank','腰侧',1280,1170,'腰侧口袋挪到鳞甲下方。',true],
+ ['portrait','半身',1280,1560,'从正面观察肩部、上臂、胸前与腰线的衔接。',true],
+ ['detail','鳞面',1440,1040,'侧光观察鳞尖和浅脊。',true],
+ ['right','侧前',1152,1376,'比较之前两处露出底布的区域。',true],
+ ['relaxed','放臂',1260,1550,'同一姿势下观察肩膀自然下落的轮廓。',true],
+ ['standing','绑定姿势',1120,1740,'同一套 Kaitlin 骨架的原始绑定姿势。',true]
+]
+const checks=[['RaiseRig','抬臂','手动抬臂的极限姿势'],['RunStart25','起跑','起跑第 25 帧'],['Dual.Idle0','双持','双持待机'],['Reload32','换弹','步枪换弹'],['ADS45','持枪','步枪瞄准'],['Spin49','旋身','双手转身攻击'],['GuardHit40','受击','格挡受击'],['Death100','站姿倒地','站立死亡末帧'],['CrouchDeath100','蹲姿倒地','蹲下死亡末帧']]
+checks.push(['BlockHit33','格挡','格挡受击'],['Spin21','转身','转身蓄力'],['FallLoop6','下落','空中下落'],['Land9','着地','落地缓冲'],['Dual.Whirlwind.Start31','旋风斩','旋风斩起手'])
+const available=null /* frame list */
+for (const [id,label,caption] of checks) if (!available||available.includes(id))views.push([id,label,760,760,caption+'，离线蒙皮采样，未挂接武器或运行游戏。',false,true])
+for(let lod=0;lod<3;lod++)views.push(['LOD'+lod,'LOD '+lod,460,660,'三档手工模型，同机位离线渲染，非运行时切换截图。',false,false,true])
+let index=0,mode=1
+function update(i,m){
+ index=(i+views.length)%views.length
+ const [id,label,w,h,note,dual,motion,distance]=views[index]
+ mode=m&&dual?1:0
+ figure.style.width='min(100%, '+w+'px, '+(69*w/h)+'vh)'
+ $('#latest').src=(distance?'Distance/':motion?'Coverage/Frames/':'Final/')+id+'.png'
+ $('#latest').alt=label
+ $('#full').href=$('#latest').src
+ $('#prior').hidden=$('#split').hidden=!mode
+ if(mode)$('#prior').src='../20261227-Nacre-R7/'+id+'.png'
+ $('#versions').disabled=!dual
+ $('#caption').textContent=note
+ $('#solo').setAttribute('aria-pressed',mode===0)
+ $('#versions').setAttribute('aria-pressed',mode===1)
+ Array.from($('nav').children).forEach((e,j)=>e.setAttribute('aria-pressed',j===index))
+}
+views.forEach((v,j)=>{const e=document.createElement('button');e.textContent=v[1];e.onclick=()=>update(j,mode);$('nav').append(e)})
+$('#slider').oninput=e=>figure.style.setProperty('--sep',e.target.value+'%')
+$('#solo').onclick=()=>update(index,0)
+$('#versions').onclick=()=>update(index,1)
+document.addEventListener('keydown',e=>{if(e.target===$('#slider'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight')update(index+(e.key==='ArrowLeft'?-1:1),mode)})
+update(0,1)
+</script>
+</body></html>

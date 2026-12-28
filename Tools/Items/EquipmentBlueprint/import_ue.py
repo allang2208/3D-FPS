@@ -7,15 +7,17 @@ headless=os.environ.get('FPS_FOLIO_HEADLESS')=='1'
 if not headless and u.get_editor_subsystem(u.UnrealEditorSubsystem).get_game_world():
     raise RuntimeError('Active PIE: no packages written')
 art=Path(os.environ.get('FPS_FOLIO_ART_ROOT','F:/FPSGAMEData/ArtProduction'))
-version='20261212-V1'
-source=art/'SourceAssets/Items/EquipmentBlueprint'/version
+afternoon=globals().get('edition')=='AfternoonNotebook'
+volume='AfternoonNotebook' if afternoon else 'EquipmentBlueprint'
+version='20261226-R1' if afternoon else '20261212-V1'
+source=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))/'SourceAssets'/volume/version if afternoon else art/'SourceAssets/Items/EquipmentBlueprint'/version
 geometry=json.loads((source/'geometry.json').read_text(encoding='utf8'))
-batch=art/'EquipmentBlueprint'/version
-new='/Game/Items/EquipmentBlueprint'
-slot=new+'/SM_EquipmentBlueprint'
+batch=art/volume/version
+new='/Game/Items/'+volume
+slot=new+'/SM_'+volume
 materials={n:new+'/M_EquipmentDraft_'+n for n in ('Plate','Binding')}
 textures={n:new+'/T_EquipmentDraft_'+n for n in ('BC','N','ORM','Cover')}
-owner='FPSEquipmentBlueprintBatch'
+owner='FPS'+volume+'Batch'
 E=u.EditorAssetLibrary
 A=u.AssetToolsHelpers.get_asset_tools()
 L=u.MaterialEditingLibrary

@@ -1,0 +1,16 @@
+{
+  "width_cm": 17.74,
+  "height_cm": 21.94,
+  "centre_z_cm": 156.83,
+  "rim_y_cm": 13.06,
+  "glass": {"sag_cm": 2.94, "seat_cm": 0.012, "conic": 0.49},
+  "screen": {"sag_cm": 2.57, "seat_cm": -0.374, "conic": 0.47},
+  "boat": {"x_cm": 3.08, "z_cm": -6.38, "scale": 1.10},
+  "moods": [
+    {"id":0,"key":"Calm","label":"平静","weather":"午后海面"},
+    {"id":1,"key":"Joy","label":"开心","weather":"晴空与日光"},
+    {"id":2,"key":"Sadness","label":"悲伤","weather":"细雨与涟漪"},
+    {"id":3,"key":"Wonder","label":"好奇","weather":"星空与极光"},
+    {"id":4,"key":"Anger","label":"生气","weather":"雷云与闪电"}
+  ]
+}

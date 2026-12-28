@@ -1,0 +1,10 @@
+// Let the folded boat cast a contact shadow that dissolves into a broken wake.
+// Its keel is placed at (3.18, -6.57) cm, measured from the centre of the screen.
+float2 boatUV = uv-float2(.67925,.7993);
+float hull = length(boatUV*float2(17.,176.));
+float underside = 1.-smoothstep(.36,1.21,hull);
+colour*=1.-.43*underside;
+float2 wakeUV=boatUV+float2(wave*.068,0.);
+float gleam=exp(-abs(wakeUV.y-.018)*49.)*(1.-smoothstep(.013,.054,abs(wakeUV.x)));
+float reflected = smoothstep(.39,.71,chop)*smoothstep(.004,.012,boatUV.y);
+colour+=gleam*reflected*lerp(float3(.28,.39,.53),float3(.096,.126,.17),saturate(wet+aurora))*.70;

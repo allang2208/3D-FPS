@@ -1,0 +1,21 @@
+{
+  "clav": 0.41,
+  "spread": 0.50,
+  "arm": 7.0,
+  "width": 26.0,
+  "cap": 0.0,
+  "deltoid": true,
+  "under": 0.845,
+  "drive": 0.85,
+  "tuck": 1.81,
+  "facing": 0.39,
+  "top": 93.5,
+  "bottom": 52.0,
+  "inner_hip": 0.52,
+  "inner_edge": 0.54,
+  "pelvis": 0.84,
+  "inside": 0.77,
+  "hold": 0.91,
+  "arc": 0.216,
+  "fade": 0.154
+}

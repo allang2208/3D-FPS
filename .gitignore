@@ -6730,3 +6730,10 @@ __pycache__/
 # dense 120fps sampled Clips JSON (~91 MiB), temporary Work payloads and third-party GMA caches stay local.
 /SourceAssets/Weapons/Throwables/Clips/
 /SourceAssets/Weapons/Throwables/Work/
+
+# Ambient hub resident. Keep compiled modules, editor state and review captures local.
+!/Plugins/AfternoonTraveler/
+/Plugins/AfternoonTraveler/*
+!/Plugins/AfternoonTraveler/AfternoonTraveler.uplugin
+!/Plugins/AfternoonTraveler/Source/
+!/Plugins/AfternoonTraveler/Source/**

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>引星 · 午后的变身动作</title>
+<style>
+:root{color-scheme:dark;--ink:#f4eee1;--gold:#e8c281;--line:#ffffff24;--muted:#afc0cb}
+*{box-sizing:border-box}body{margin:0;background:#101d29;color:var(--ink);font:15px/1.55 "Microsoft YaHei UI",sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;max-width:1580px;margin:auto}
+section{padding:22px 0 16px 24px;min-width:0}
+article{padding:36px 28px 22px}
+aside{height:calc(100dvh - 130px);min-height:360px;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(#465e74,#1b3043);overflow:hidden;border-radius:8px}
+video,canvas{width:100%;height:100%;object-fit:contain;display:block}canvas{touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+[hidden]{display:none!important}
+#msg{position:absolute;background:#0b1924ec;padding:12px;border-radius:6px;max-width:90%}
+h1{font:54px/1.4 "STSong","SimSun",serif;letter-spacing:.24em;margin:10px 0}
+small,#clock{color:var(--gold);font:13px/1.4 Consolas,monospace;letter-spacing:.12em}
+p{color:var(--muted);margin:0 0 22px;line-height:1.8}
+nav,footer{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+button,a{font:inherit;color:inherit;text-decoration:none}
+button{border:1px solid var(--line);border-radius:5px;background:transparent;padding:5px 11px;cursor:pointer}
+button:hover,a:hover{color:white;background:#ffffff12}
+button.on{background:var(--gold);border-color:var(--gold);color:#11212f}
+#marks{margin:25px 0 20px}
+#marks button{width:100%;text-align:left;padding:10px 3px;border:none;border-radius:0;border-top:1px solid var(--line);display:flex;align-items:center;gap:20px}
+#marks button.on{color:var(--gold);background:linear-gradient(90deg,#e6bc7314,transparent)}
+b{font:14px Consolas,monospace;color:var(--gold)}
+input{width:100%;accent-color:var(--gold);margin:14px 0;cursor:pointer}
+#clock{margin-left:auto}
+footer{color:var(--muted);font-size:13px;justify-content:space-between;border-top:1px solid var(--line);padding-top:15px}
+#hint{font-size:13px;min-height:48px;margin-top:16px}
+@media(max-width:880px){main{display:block}aside{height:58dvh}section,article{padding:12px 16px}article{padding-top:0}h1{font-size:34px;display:inline;margin-left:18px}#clock{margin-left:0}nav{gap:5px}button{padding:5px 8px}#marks{margin:10px 0}#hint{min-height:0}}
+</style>
+<main><section>
+<aside><video id="film" src="Star.mp4" poster="Star_048.png" playsinline autoplay muted loop></video><canvas hidden id="stage"></canvas><span id="msg" hidden></span></aside>
+<input type="range" min="0" max="167" value="0" aria-label="动作帧" id="scrub">
+<nav><button id="go">暂停</button><button id="prev" title="上一帧">‹</button><button id="next" title="下一帧">›</button>
+<div id="speed"><button>0.25×</button> <button>0.5×</button> <button class="on">1×</button></div><span id="clock">F000</span></nav>
+</section>
+<article>
+<small>午后　/　潮线　 03 · R2</small>
+<h1>引星</h1>
+<p>指尖碰一下纸船。<br>顺着那点光，抬手，掠过天际。</p>
+<nav id="views"><button class="on">正面</button><button>侧面</button><button>近景</button><button>新旧对照</button><button>旋转 3D</button></nav>
+<div id="marks"></div>
+<p id="hint">按空格播放或暂停，方向键逐帧。<br>点选动作节点可停在该帧。</p>
+<footer><a href="Star.mp4">正面 ↗</a><a href="Star_side.mp4">侧面 ↗</a><a href="Star_arc.mp4">近景 ↗</a><a href="Star_compare.mp4">对照 ↗</a></footer>
+</article></main>
+<script>
+@@ORBIT@@
+const $=s=>document.getElementById(s),V=$('film'),C=$('stage'),scrub=$('scrub')
+const feet=@@TOES@@,sources=['Star.mp4','Star_side.mp4','Star_arc.mp4','Star_compare.mp4']
+const beats=[[0,'起势'],[48,'指尖轻触纸船'],[94,'仰头引星'],[113,'掌影掠面'],[137,'左脚落地'],[157,'回腕收势']]
+const hints=['按空格播放或暂停，方向键逐帧。点选动作节点可停在该帧。','看肩肘的起落和前脚落地时的重心。','看食指与纸船的接触，以及手掌掠过面屏时的朝向。','两版同步起步。左侧原版在 2.4 秒收势，随后定格 0.4 秒。','拖动旋转，滚轮缩放，按住 Shift 拖动可调整高度。双击复位。']
+let view=0,running=true,rate=1,time=0,prev=performance.now(),paint,loader,dirty=true,last=-1
+let yaw=-5,pitch=5,zoom=1,height=96
+function active(node,i){[...node.children].forEach((b,k)=>b.classList.toggle('on',i===k))}
+function play(enabled){
+ running=enabled;$('go').textContent=enabled?'暂停':'播放'
+ if(view===4||!enabled)V.pause()
+ else V.play().catch(e=>{if(e.name==='NotAllowedError')play(false)})
+}
+function seek(f){
+ time=Math.min(167,Math.max(0,f))/60
+ if(view!==4)V.currentTime=time
+ dirty=true
+}
+function stopAt(f){play(false);seek(f)}
+beats.forEach(([f,label])=>{
+ const b=document.createElement('button')
+ b.innerHTML='<b>F'+String(f).padStart(3,'0')+'</b>'+label
+ b.onclick=()=>stopAt(f)
+ $('marks').append(b)
+})
+async function orbit(){
+ if(!window.TideScene)await new Promise((resolve,reject)=>{
+  const script=document.createElement('script');script.src='Tide_3d.js';script.onload=resolve;script.onerror=()=>reject(Error('请将 Tide_3d.js 和本页放在同一目录。'));document.head.append(script)
+ })
+ paint=await openStage(C)
+}
+async function select(i){
+ if(view===i)return
+ const saved=time;view=i;active($('views'),i);$('hint').textContent=hints[i]
+ V.hidden=i===4;C.hidden=i!==4;$('msg').hidden=true
+ V.pause()
+ if(i===4){
+   if(!paint){
+     $('msg').textContent='正在载入午后的衣装和动作…';$('msg').hidden=false
+     try{loader=loader||orbit();await loader}
+     catch(e){if(view===4)$('msg').textContent=e.message;loader=null;return}
+     $('msg').hidden=true
+   }
+   dirty=true;prev=performance.now()
+ }else{
+   V.removeAttribute('poster');V.src=sources[i];V.currentTime=saved
+   V.defaultPlaybackRate=rate;V.playbackRate=rate;play(running)
+ }
+}
+;[...$('views').children].forEach((b,i)=>b.onclick=()=>select(i))
+;[...$('speed').children].forEach((b,i)=>b.onclick=()=>{rate=parseFloat(b.textContent);V.playbackRate=rate;V.defaultPlaybackRate=rate;active($('speed'),i)})
+$('go').onclick=()=>play(!running)
+$('prev').onclick=()=>stopAt(+scrub.value-1)
+$('next').onclick=()=>stopAt(+scrub.value+1)
+scrub.oninput=()=>stopAt(+scrub.value)
+window.onkeydown=e=>{
+ if(e.code==='Space'){e.preventDefault();play(!running)}
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();stopAt(+scrub.value+(e.key==='ArrowLeft'?-1:1))}
+}
+C.onpointerdown=e=>C.setPointerCapture(e.pointerId)
+C.onpointermove=e=>{
+ if(!C.hasPointerCapture(e.pointerId))return
+ if(e.shiftKey)height+=e.movementY*.26/zoom
+ else{yaw+=e.movementX*.45;pitch=Math.min(70,Math.max(1,pitch+e.movementY*.3))}
+ dirty=true
+}
+C.onwheel=e=>{e.preventDefault();zoom=Math.max(.72,Math.min(3.,zoom*Math.exp(-e.deltaY*.001)));dirty=true}
+C.ondblclick=()=>{yaw=-5;pitch=5;zoom=1;height=96;dirty=true}
+window.onresize=()=>dirty=true
+function tick(now){
+ if(view!==4){if(V.readyState>0)time=V.currentTime}
+ else if(paint&&running)time=(time+rate*(now-prev)*.001)%2.8
+ prev=now
+ const f=Math.max(0,Math.min(167,Math.floor(time*60+.001)))
+ if(f!==last||dirty){
+   scrub.value=f;$('clock').textContent='F'+String(f).padStart(3,'0')+'  /  '+time.toFixed(2)+' s'
+   active($('marks'),beats.filter(q=>f>=q[0]).length-1)
+   if(paint&&view===4){
+     const w=C.clientWidth,h=C.clientHeight
+     if(w&&h){
+       const r=Math.min(devicePixelRatio,1440/Math.max(w,h))
+       if(C.width!==Math.round(w*r)||C.height!==Math.round(h*r)){C.width=Math.round(w*r);C.height=Math.round(h*r)}
+       const points={10:feet[f][0],11:feet[f][1]}
+       paint(0,f,yaw,pitch,Math.max(221,161*h/w)/zoom,[-4,4,height],points)
+     }
+   }
+   last=f;dirty=false
+ }
+ requestAnimationFrame(tick)
+}
+play(true);requestAnimationFrame(tick)
+</script></html>

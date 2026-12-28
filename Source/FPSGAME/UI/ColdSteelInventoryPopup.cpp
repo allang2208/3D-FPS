@@ -1,4 +1,5 @@
 #include "ColdSteelInventoryPopup.h"
+#include "../Items/PortableJournal.h"
 #include "ColdSteelTextToolTip.h"
 #include "ColdSteelInventoryWidget.h"
 #include "ColdSteelHUDWidget.h"
@@ -47,7 +48,7 @@ void UColdSteelInventoryPopup::Open(UColdSteelInventoryWidget* Board,UColdSteelS
     auto* Scroll=WidgetTree->ConstructWidget<UColdSteelScrollBox>();ColdSteelUI::ConfigureGoldScrollBox(Scroll,5/Scale);Surface->SetContent(Scroll);
     Stack=WidgetTree->ConstructWidget<UVerticalBox>();Scroll->AddChild(Stack);
     Stack->AddChildToVerticalBox(Label(Text(*I,TEXT("name")),true));
-    if(!SplitOnly){const FString DepositLabel=FString::Printf(TEXT("存入%s"),Model->ActiveStorageCaption.IsEmpty()?TEXT("仓库"):*Model->ActiveStorageCaption);const bool Shop=Board->TooltipHUD()&&Board->TooltipHUD()->CanOfferShopSale();const bool StorageOpen=Model->bWarehouseOpen||Model->bIncineratorOpen||(Model->bMountBagOpen&&Model->OpenStorageCapacity()>0);Button(Shop?FString(TEXT("加入待售栏")):I->Place==4?FString(TEXT("取出到背包")):StorageOpen?DepositLabel:I->Place==1?FString(TEXT("卸下装备")):IsCookingManual(*I)?FString(TEXT("翻阅手记")):FString(TEXT("使用 / 穿戴")))->OnClicked.AddDynamic(this,&ThisClass::Use);
+    if(!SplitOnly){const FString DepositLabel=FString::Printf(TEXT("存入%s"),Model->ActiveStorageCaption.IsEmpty()?TEXT("仓库"):*Model->ActiveStorageCaption);const bool Shop=Board->TooltipHUD()&&Board->TooltipHUD()->CanOfferShopSale();const bool StorageOpen=Model->bWarehouseOpen||Model->bIncineratorOpen||(Model->bMountBagOpen&&Model->OpenStorageCapacity()>0);Button(Shop?FString(TEXT("加入待售栏")):I->Place==4?FString(TEXT("取出到背包")):StorageOpen?DepositLabel:I->Place==1?FString(TEXT("卸下装备")):IsAfternoonNotebook(*I)?FString(TEXT("翻阅笔记本")):IsCookingManual(*I)?FString(TEXT("翻阅手记")):FString(TEXT("使用 / 穿戴")))->OnClicked.AddDynamic(this,&ThisClass::Use);
         if((I->Place==0||I->Place==4||I->Place==ColdSteelCompartment::Place)&&I->Count>1&&Text(*I,TEXT("category"))!=TEXT("gold"))Button(TEXT("拆分数量…"))->OnClicked.AddDynamic(this,&ThisClass::Split);
         Button(TEXT("查看详情"))->OnClicked.AddDynamic(this,&ThisClass::Details);
         auto* D=Button(TEXT("丢下物品…"));DropCaption=Cast<UTextBlock>(D->GetContent());D->OnClicked.AddDynamic(this,&ThisClass::Drop);
@@ -77,7 +78,16 @@ void UColdSteelInventoryPopup::ConfirmSplit()
     if(!I||!Value.IsNumeric()||Value.Contains(TEXT("."))||!LexTryParseString(Count,*Value)||Count<1||Count>=I->Count){Message->SetText(FText::FromString(TEXT("请输入小于当前堆叠数量的正整数")));return;}
     if(Model->Split(ItemId,Count))Close();else Message->SetText(FText::FromString(Model->ResultMessage()));
 }
-void UColdSteelInventoryPopup::Use(){if(OwnerBoard.IsValid())if(auto* HUD=OwnerBoard->TooltipHUD();HUD&&HUD->CanOfferShopSale()){HUD->AddShopSaleItem(ItemId);Close();return;}if(Model->DefaultAction(ItemId))Close();else Message->SetText(FText::FromString(Model->ResultMessage()));}
+void UColdSteelInventoryPopup::Use(){if(OwnerBoard.IsValid())if(auto* HUD=OwnerBoard->TooltipHUD();HUD&&HUD->CanOfferShopSale()){HUD->AddShopSaleItem(ItemId);Close();return;}
+    if(const auto* Book=Model->FindItem(ItemId);Book&&IsAfternoonNotebook(*Book)&&Book->Place!=4&&!Model->bWarehouseOpen&&!Model->bIncineratorOpen&&!Model->bMountBagOpen)
+    {
+        const FString Selected=ItemId;
+        auto* Status=Model.Get();
+        Close();
+        if(Status)Status->DefaultAction(Selected);
+        return;
+    }
+    if(Model->DefaultAction(ItemId))Close();else Message->SetText(FText::FromString(Model->ResultMessage()));}
 void UColdSteelInventoryPopup::Drop(){if(!bConfirmDrop){bConfirmDrop=true;DropCaption->SetText(FText::FromString(TEXT("确认丢下整组物品")));return;}if(Model->Drop(ItemId))Close();else Message->SetText(FText::FromString(Model->ResultMessage()));}
 void UColdSteelInventoryPopup::OpenGunsmith(){if(const auto* I=Model->FindItem(ItemId);I&&I->Place==4&&!Model->TransferWarehouse(ItemId,0)){Message->SetText(FText::FromString(Model->ResultMessage()));return;}if(auto* PC=Cast<AFPSGAMEPlayerController>(GetOwningPlayer())){Close(false);PC->OpenGunsmith(ItemId);}}
 void UColdSteelInventoryPopup::OpenEnhancement()

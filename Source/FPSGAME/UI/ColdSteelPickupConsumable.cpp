@@ -1,4 +1,5 @@
 #include "ColdSteelPickup.h"
+#include "../Items/PortableJournal.h"
 #include "../Movement/StableHorseGear.h"
 #include "../Items/PotionVisuals.h"
 #include "../Items/CampfireFoodCatalog.h"
@@ -18,6 +19,23 @@
 bool AColdSteelPickup::BuildConsumable(const FColdSteelItem& Item)
 {
     const FString& Id=Item.Definition;
+    if(ColdSteelInventory::IsAfternoonNotebook(Item))
+    {
+        // Same measured hardcover geometry as the equipment folio.
+        if(GetNetMode()==NM_DedicatedServer)
+        {
+            Body->SetBoxExtent(FVector(11.91553,15.6025,2.414));
+            Mesh->SetStaticMesh(nullptr);
+            return true;
+        }
+        auto* Book=LoadObject<UStaticMesh>(nullptr,*ColdSteelInventory::Text(Item,TEXT("world_mesh")));
+        if(!Book)return false;
+        const auto Bounds=Book->GetBounds();
+        Mesh->EmptyOverrideMaterials();Mesh->SetStaticMesh(Book);
+        Mesh->SetRelativeScale3D(FVector(1));Mesh->SetRelativeLocation(-Bounds.Origin);
+        Body->SetBoxExtent(Bounds.BoxExtent.ComponentMax(FVector(1)));
+        return true;
+    }
     const bool bTailorFabric=Id.StartsWith(TEXT("tailor_fabric_"));
     if(GetNetMode()==NM_DedicatedServer&&bTailorFabric)
     {

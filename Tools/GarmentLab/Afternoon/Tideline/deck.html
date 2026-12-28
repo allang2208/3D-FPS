@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>午后 · 潮线 / 动作选片</title>
+<style>
+:root{color-scheme:dark;--sky:#9bdbea;--ivory:#f2ecdf;--brass:#f4cf94;--light:#adc2cf;--ink:#0e1a29;--line:#33485b}
+*{box-sizing:border-box}body{margin:0;background:#101b2b;color:var(--ivory);font:15px/1.6 "Microsoft YaHei UI",system-ui,sans-serif}
+main{max-width:1540px;margin:auto;padding:18px clamp(15px,3vw,49px) 40px}
+header,nav,.line,footer,.set{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}header{border-bottom:1px solid var(--line);padding-bottom:13px;gap:10px}
+h1{display:flex;align-items:center;gap:12px;font:500 28px "STKaiti","KaiTi",serif;letter-spacing:.12em;margin:0}h1 svg{width:44px}
+small,footer{color:var(--light);font-size:13px}nav{margin:14px 0}
+button,a{font:inherit;color:var(--ivory);cursor:pointer;text-decoration:none}button{background:#1c2c40;border:1px solid #30465d;border-radius:5px;padding:6px 12px;transition:background .15s}button:hover{border-color:var(--brass)}
+button[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:#152337}
+#view{position:relative;background:#0a1420;border-radius:7px;overflow:hidden;text-align:center;min-height:120px}
+video,canvas,img{display:block;max-width:100%;width:auto;max-height:56vh;margin:auto}#poster{max-height:none;width:min(100%,1150px)}video.wide{width:100%;height:auto;aspect-ratio:1896/718}
+canvas{width:100%;height:min(59vh,710px);max-height:none;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+#msg{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:#102134e6;border:1px solid var(--line);padding:14px 26px;border-radius:9px}
+[hidden]{display:none!important}
+#strip{margin-top:12px}#clock{font:14px/1.4 Consolas,monospace;color:var(--sky);min-width:120px}
+#bar{accent-color:var(--brass);flex:1;min-width:100px;cursor:pointer}
+#beats{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;padding:8px 0}#beats button{padding:4px 10px;color:var(--light);font-size:13px;background:none;border:0}#beats button[aria-pressed=true]{color:var(--brass);background:#243449}
+#list{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:9px 0 14px}
+article{border-radius:7px;overflow:hidden;background:#18273a;border:1px solid var(--line);padding:13px}
+article.chosen{border-color:var(--brass);background:#203247}
+article button{background:none;padding:0;border:0;text-align:left;display:block;width:100%;font-size:18px;letter-spacing:.05em}b{color:var(--brass);margin-right:10px;font-size:14px}
+p{margin:6px 0 9px;line-height:1.65;color:#d6e0e5;font-size:14px}
+article .set{justify-content:flex-start;gap:14px}a,.set a{color:var(--sky);font-size:13px}a:hover{text-decoration:underline}
+#hint{margin:7px 0;display:block;color:var(--sky);text-align:center}footer{border-top:1px solid var(--line);padding-top:12px;align-items:baseline}
+details{margin:6px 0 15px}summary{color:var(--brass);font-size:14px;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}td,th{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+@media(max-width:825px){main{padding:12px}#list{grid-template-columns:1fr 1fr}button{font-size:13px;padding:6px 9px}article{padding:10px}header small,small{font-size:12px}.set{gap:5px}#clock{min-width:98px;font-size:12px}p{font-size:13px}h1{font-size:24px}nav{justify-content:center}}
+</style>
+<main>
+<header><h1><svg viewBox="0 0 64 40" role="img" aria-label="纸船"><path fill="#fae4b5" d="M18 21 32 4 47 22Z"/><path fill="#bc824e" d="M32 4 47 22 32 27Z"/><path fill="#eac890" d="M1 12 32 23 63 12 46 33 15 33Z"/><path fill="#b57b45" d="M32 23 63 12 46 33 32 33Z"/><path fill="none" stroke="#9bdbea" stroke-width="2" d="M4 37Q13 35 23 37T58 36"/></svg>午后 · 潮线</h1><small>变身动作选片　／　R15 旅行装　　2.40 秒　·　144 帧　·　60 fps</small></header>
+<nav><div class="set" id="modes"></div><div class="set" id="speeds"></div></nav>
+<div id="view">
+<video id="movie" class="wide" preload="auto" loop autoplay muted playsinline></video>
+<canvas id="canvas" hidden></canvas>
+<img id="poster" hidden alt="五个关键时刻" src="PREVIEW_Tide_sheet.png">
+<span id="msg" hidden></span>
+</div>
+<small id="hint"></small>
+<div id="strip"><div class="line"><button id="play">暂停</button><button id="prev" title="上一帧">−1</button><input type="range" min="0" max="143" step="1" value="0" id="bar" aria-label="动作帧"><button id="next" title="下一帧">+1</button><span id="clock"></span></div><div id="beats"></div></div>
+<div id="list"></div>
+<details><summary>查看四版的步幅、重心与接触数据</summary><div style="overflow:auto"><table><thead><tr><th>版本</th><th>骨盆最大下沉</th><th>左脚移距</th><th>支撑期滑速</th><th>双脚接地采样占比</th><th>右腕最高点</th><th>平均加加速度</th></tr></thead><tbody id="stats"></tbody></table></div>
+<p>均为候选轨迹的计算值。接地占比按两个脚踝各自的指定支撑帧统计，滑速只算连续支撑期的水平速度。加加速度为 22 个主关节位置的三阶差分均值，单位 m/s³。指标用于比较动作节奏，未计鞋底形变、布料碰撞或 UE 运行时修正。</p></details>
+<footer><span>日常实模离线预演。选定后再制作白龙换装、潮光、声音和解除动作。</span><div class="set"><a href="Tide_compare.mp4">正面并排 ↗</a><a href="Tide_side.mp4">侧面并排 ↗</a><a href="PREVIEW_Tide_sheet.png">关键帧表 ↗</a></div></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),V=$('movie'),C=$('canvas')
+const metrics=@@METRICS@@,markers=@@MARKERS@@
+const guide=['最接近原分镜。胸针起手后平展，手腕回弧，重心缓慢落稳。','下沉蓄力，斜切后向前压一步。四版里最有迎击感。','视线先抬，掌心举过头顶。手臂下落时适合带出龙角。','拧腰回身，双臂错开。侧面轮廓变化最大，落定时双手护在身前。']
+let mode=0,selected=0,f=0,playing=true,speed=1,render=null,frame=0,busy=false,changed=true,last=performance.now()
+let yaw=-5,elev=5,zoom=1,aim=96
+function button(text,group,cb){let b=document.createElement('button');b.textContent=text;b.onclick=cb;$(group).append(b);return b}
+function press(id,i){Array.from($(id).children).forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
+const steps=[0,18,42,74,90,96,114,143]
+;['正面并排','侧面并排','单人正面','单人侧面','旋转 3D','关键帧表'].forEach((label,i)=>button(label,'modes',()=>view(i)))
+;[.25,.5,1].forEach((s,i)=>button(s+'×','speeds',()=>{speed=s;V.playbackRate=s;press('speeds',i)}))
+;['起势','停风','触针','展开','掠面','抬眼','踏稳','守势'].forEach((l,i)=>button('F'+steps[i]+'　'+l,'beats',()=>seek(steps[i])))
+metrics.forEach((m,i)=>{
+ let tag='Tide_v0'+(i+1),card=document.createElement('article')
+ card.innerHTML='<button><b>0'+(i+1)+'</b>'+m.name+'　›</button><p>'+guide[i]+'</p><div class="set"><a href="'+tag+'.mp4">正面</a><a href="'+tag+'_side.mp4">侧面</a><a href="#" class="orbit">3D</a></div>'
+ $('list').append(card);card.querySelector('button').onclick=()=>{selected=i;view(mode===4?4:mode===3||mode===1?3:2)}
+ card.querySelector('.orbit').onclick=e=>{e.preventDefault();selected=i;view(4)}
+ const tr=document.createElement('tr');tr.innerHTML=[m.name,m.lowest_cm+' cm',m.left_step_cm+' cm',m.held_slide_cm_s+' cm/s',m.contact_percent+'%',m.wrist_peak_cm+' cm',m.mean_jerk_m_s3].map(x=>'<td>'+x+'</td>').join('');$('stats').append(tr)
+})
+function go(on){
+ playing=on;last=performance.now();$('play').textContent=playing?'暂停':'播放'
+ if(mode<4 && on)V.play().catch(()=>{});else V.pause()
+}
+function seek(v){
+ if(mode===5)view(0)
+ go(false);f=Math.max(0,Math.min(143,v));frame=f
+ if(mode<4)V.currentTime=(f+.1)/60
+ changed=true
+}
+async function boot(){
+ if(render||busy)return
+ busy=true;$('msg').textContent='载入本地角色网格…';$('msg').hidden=false
+ try{
+   if(!window.TideScene)await new Promise((ok,bad)=>{let s=document.createElement('script');s.src='Tide_3d.js';s.onload=ok;s.onerror=bad;document.body.append(s)})
+   render=await openStage(C);$('msg').hidden=true;changed=true;last=performance.now()
+ }catch(e){console.error(e);$('msg').textContent='3D 需要支持 WebGL 2 的浏览器和同目录的 Tide_3d.js，可直接切换正侧面视频。'}
+ busy=false
+}
+function view(id){
+ if(mode<4&&!V.paused)f=Math.min(143,Math.floor(V.currentTime*60))
+ mode=id;frame=f;changed=true
+ V.hidden=mode>=4;C.hidden=mode!==4;$('poster').hidden=mode!==5;$('strip').hidden=mode===5
+ $('msg').hidden=true;press('modes',id)
+ Array.from($('list').children).forEach((a,j)=>a.classList.toggle('chosen',mode>=2&&mode<=4&&selected===j))
+ const title='0'+(selected+1)+'　'+metrics[selected].name
+ $('hint').textContent=id===4?title+'　·　拖动旋转，滚轮缩放，按住 Shift 拖动调整高度，双击复位。':id===5?'从左至右为触针、展开、掠面、踏稳和守势。':(id<2?'同一视角与节奏　·　点下方编号单独查看':title)+'　·　空格播放或暂停，方向键逐帧查看。'
+ if(id===4){V.pause();boot()}
+ else if(id===5){V.pause()}
+ else{
+  let saved=f
+  V.className=id<2?'wide':''
+  V.onloadedmetadata=()=>{V.currentTime=(saved+.1)/60;V.playbackRate=speed;if(playing)V.play().catch(()=>{});else V.pause()}
+  V.src=id<2?(id?'Tide_side.mp4':'Tide_compare.mp4'):'Tide_v0'+(selected+1)+(id===2?'':'_side')+'.mp4'
+  V.muted=true;V.load()
+ }
+}
+$('prev').onclick=()=>seek(f-1);$('next').onclick=()=>seek(f+1);$('bar').oninput=e=>seek(+e.target.value)
+$('play').onclick=V.onclick=()=>go(!playing)
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='INPUT')return
+ if(e.key===' '){e.preventDefault();go(!playing)}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(f+(e.key==='ArrowRight'?1:-1))}
+ if(/^[1-4]$/.test(e.key)){selected=+e.key-1;view(mode===4?4:2)}
+})
+let pointer
+C.onpointerdown=e=>{pointer=[e.clientX,e.clientY];C.setPointerCapture(e.pointerId)}
+C.onpointerup=C.onpointercancel=()=>pointer=null
+C.onpointermove=e=>{
+ if(!pointer)return
+ let dx=e.clientX-pointer[0],dy=e.clientY-pointer[1];pointer=[e.clientX,e.clientY]
+ if(e.shiftKey)aim=Math.min(190,Math.max(0,aim+dy*.25/zoom))
+ else{yaw+=dx*.4;elev=Math.max(2.,Math.min(63.,elev+dy*.27))}
+ changed=true
+}
+C.ondblclick=()=>{yaw=-5;elev=5;zoom=1;aim=96;changed=true}
+C.onwheel=e=>{e.preventDefault();zoom=Math.min(3.4,Math.max(.68,zoom*Math.exp(-.001*e.deltaY)));changed=true}
+new ResizeObserver(()=>changed=true).observe(C)
+function tick(now){
+ if(mode<4&&playing&&V.readyState>=2)f=Math.max(0,Math.min(143,Math.floor(V.currentTime*60)))
+ if(mode===4&&render){
+  if(playing){frame=(frame+Math.min(100,now-last)*speed*.06)%144;if(f!==Math.floor(frame))changed=true;f=Math.floor(frame)}
+  if(changed&&C.clientWidth){
+    let d=Math.min(window.devicePixelRatio,1.5,1700/C.clientWidth),w=Math.round(d*C.clientWidth),h=Math.round(d*C.clientHeight)
+    if(w!==C.width||h!==C.height){C.width=w;C.height=h}
+    render(selected,f,yaw,elev,Math.max(221,161*h/w)/zoom,[0,5,aim],markers[selected][f]);changed=false
+  }
+ }
+ last=now
+ $('bar').value=f;$('clock').textContent='F'+String(f).padStart(3,'0')+' · '+(f/60).toFixed(2)+'s'
+ press('beats',steps.findLastIndex(v=>v<=f))
+ requestAnimationFrame(tick)
+}
+press('speeds',2);view(0);requestAnimationFrame(tick)
+</script>
+<script>
+@@ORBIT@@
+</script>
+</html>

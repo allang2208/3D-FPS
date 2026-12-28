@@ -1,4 +1,5 @@
 #include "ColdSteelShopModel.h"
+#include "../Items/PortableJournal.h"
 #include "../FPSWeatherManager.h"
 #include "EngineUtils.h"
 #include "../FPSGAMECharacter.h"
@@ -126,6 +127,7 @@ const FColdSteelResidentMenu GunshopMenu = {
 };
 
 constexpr FColdSteelMenuOffer TavernMenu[] = {
+    {TEXT("afternoon_notebook"), 1},
     {TEXT("roasted_sausage"), 14}, {TEXT("roasted_chicken_leg"), 22},
     {TEXT("roasted_lamb_ribs"), 22}, {TEXT("roasted_large_lamb"), 40},
     {TEXT("mineral_water"), 30}, {TEXT("soda_can"), 25},
@@ -333,7 +335,7 @@ bool UColdSteelShopModel::SellsSingleItems() const
 
 bool UColdSteelShopModel::SellsSingleItem(const FColdSteelItem& Item) const
 {
-    if (SellsSingleItems()) return true;
+    if (SellsSingleItems() || IsAfternoonNotebook(Item)) return true;
     if (!IsTailorShop()) return false;
     const int64 StackCap = FMath::Max<int64>(1, FMath::RoundToInt64(Number(Item, TEXT("stack_max"), Number(Item, TEXT("maxStack"), 1.))));
     return StackCap <= 1;
@@ -825,7 +827,7 @@ bool UColdSteelShopModel::ExecuteNetworkTrade(UColdSteelStatusModel* Profile,con
             Item=Profile->CreateItem(Offer->Definition,1);
             const int64 StackCap=FMath::Max<int64>(1,FMath::RoundToInt64(Number(Item,TEXT("stack_max"),Number(Item,TEXT("maxStack"),1.))));
             const bool bSingleOnly=(SellerMenu==&GunshopMenu || SellerMenu==&StableTackMenu || (SellerMenu==&TailorShopMenu && StackCap<=1));
-            if(bSingleOnly && R.Count!=1)
+            if((bSingleOnly || IsAfternoonNotebook(Item)) && R.Count!=1)
             {Reason=SellerMenu->InvalidOffer;return false;}
             if(R.Count>1)Item=Profile->CreateItem(Offer->Definition,R.Count);
             UnitPrice=Offer->Price(Item);

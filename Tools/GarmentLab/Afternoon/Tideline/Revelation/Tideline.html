@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>潮线 · 午后与白龙</title>
+<style>
+:root{color-scheme:dark;--ink:#f4eee1;--gold:#e8c281;--line:#ffffff24;--muted:#afc0cb}
+*{box-sizing:border-box}body{margin:0;background:#101d29;color:var(--ink);font:15px/1.55 "Microsoft YaHei UI",sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;max-width:1580px;margin:auto}
+section{padding:22px 0 16px 24px;min-width:0}
+article{padding:36px 28px 22px}
+aside{height:calc(100dvh - 130px);min-height:360px;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(#465e74,#1b3043);overflow:hidden;border-radius:8px}
+video,canvas{width:100%;height:100%;object-fit:contain;display:block}
+[hidden]{display:none!important}
+#msg{position:absolute;background:#0b1924ec;padding:12px;border-radius:6px;max-width:90%}
+h1{font:54px/1.4 "STSong","SimSun",serif;letter-spacing:.24em;margin:10px 0}
+small,#clock{color:var(--gold);font:13px/1.4 Consolas,monospace;letter-spacing:.12em}
+p{color:var(--muted);margin:0 0 22px;line-height:1.8}
+nav,footer{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+button,a{font:inherit;color:inherit;text-decoration:none}
+button{border:1px solid var(--line);border-radius:5px;background:transparent;padding:5px 11px;cursor:pointer}
+button:hover,a:hover{color:white;background:#ffffff12}
+button.on{background:var(--gold);border-color:var(--gold);color:#11212f}
+#marks{margin:25px 0 20px}
+#marks button{width:100%;text-align:left;padding:7px 3px;border:none;border-radius:0;border-top:1px solid var(--line);display:flex;align-items:center;gap:20px}
+#marks button.on{color:var(--gold);background:linear-gradient(90deg,#e6bc7314,transparent)}
+b{font:14px Consolas,monospace;color:var(--gold)}
+input{width:100%;accent-color:var(--gold);margin:14px 0;cursor:pointer}
+#clock{margin-left:auto}
+footer{color:var(--muted);font-size:13px;justify-content:space-between;border-top:1px solid var(--line);padding-top:15px}
+#hint{font-size:13px;min-height:48px;margin-top:16px}
+@media(max-width:880px){main{display:block}aside{height:58dvh}section,article{padding:12px 16px}article{padding-top:0}h1{font-size:34px;display:inline;margin-left:18px}#clock{margin-left:0}nav{gap:5px}button{padding:5px 8px}#marks{margin:10px 0}#hint{min-height:0}}
+</style>
+<main><section>
+<aside><video id="film" src="Tideline.mp4" poster="Tideline_094.png" playsinline autoplay muted loop></video><span id="msg" hidden></span></aside>
+<input type="range" min="0" max="167" value="0" aria-label="动作帧" id="scrub">
+<nav><button id="go">暂停</button><button id="prev" title="上一帧">‹</button><button id="next" title="下一帧">›</button>
+<div id="speed"><button>0.25×</button> <button>0.5×</button> <button class="on">1×</button></div><span id="clock">F000</span></nav>
+</section>
+<article>
+<small>午后　/　引星　 R3</small>
+<h1>潮线</h1>
+<p>我把海藏在脸上。<br>等你需要我，海就变成了鳞甲。</p>
+<nav id="views"><button class="on">正面</button><button>近景</button><button>侧面</button><button>背面</button><button>三视角</button></nav>
+<div id="marks"></div>
+<p id="hint">按空格播放或暂停，方向键逐帧。<br>点选动作节点可停在该帧。</p>
+<footer><a href="Tideline.mp4">原速 ↗</a><a href="Eye.mp4">半速特写 ↗</a><a href="Three_views.mp4">三视角 ↗</a></footer><p style="font-size:12px;margin-top:18px">实模离线演出　·　60 fps　·　2.8 秒</p>
+</article></main>
+<script>
+const $=s=>document.getElementById(s),v=$('film'),slider=$('scrub')
+const films=['Tideline','Eye','Side','Back','Three_views']
+const points=[[0,'停风'],[37,'纸船离开面屏'],[48,'触碰胸针'],[79,'白鳞覆肩'],[94,'指尖引星'],[113,'掌影掠面'],[119,'蓝眼显露'],[137,'落脚起涟漪'],[155,'光归纸船']]
+let index=0,rate=1,f=0,playing=true
+const fps=()=>index===1?30:60
+function active(id,n){[...$(id).children].forEach((b,i)=>b.classList.toggle('on',i===n))}
+function frame(s){
+ f=Math.max(0,Math.min(167,s));slider.value=f
+ $('clock').textContent='F'+String(f).padStart(3,'0')+'  /  '+(f/60).toFixed(2)+' s'
+ active('marks',points.filter(q=>f>=q[0]).length-1)
+}
+function start(p){
+ playing=p;$('go').textContent=p?'暂停':'播放'
+ if(p)v.play().catch(e=>{if(e.name==='NotAllowedError')start(false)})
+ else v.pause()
+}
+function go(s){start(false);frame(s);v.currentTime=f/fps()}
+function speed(n){
+ rate=n;v.defaultPlaybackRate=v.playbackRate=n*60/fps()
+ active('speed',[.25,.5,1].indexOf(rate))
+}
+function select(i){
+ if(index===i)return
+ let keep=f;v.pause();index=i;active('views',i);v.removeAttribute('poster')
+ v.src=films[i]+'.mp4';v.currentTime=keep/fps();speed(rate);start(playing)
+}
+for(const [t,n]of points){
+ const b=document.createElement('button')
+ b.innerHTML='<b>F'+String(t).padStart(3,'0')+'</b>'+n
+ b.onclick=()=>go(t);$('marks').append(b)
+}
+;[...$('views').children].forEach((b,i)=>b.onclick=()=>select(i))
+;[...$('speed').children].forEach(b=>b.onclick=()=>speed(parseFloat(b.textContent)))
+$('go').onclick=()=>start(!playing)
+$('prev').onclick=()=>go(f-1)
+$('next').onclick=()=>go(f+1)
+slider.oninput=()=>go(+slider.value)
+window.onkeydown=e=>{
+ if(e.code==='Space'){e.preventDefault();start(!playing)}
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(f+(e.key==='ArrowLeft'?-1:1))}
+}
+function tick(){if(playing&&v.readyState>=2)frame(Math.floor(v.currentTime*fps()+.001));requestAnimationFrame(tick)}
+start(true);requestAnimationFrame(tick)
+</script></html>

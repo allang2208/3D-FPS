@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>午后 · 玻璃里的天气 | R13</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101c2a;color:#e5eadf;font-family:"Microsoft Yahei UI",sans-serif}main{max-width:1400px;margin:auto;padding:18px 3%}header,section,nav,footer,aside{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #35434e;padding-bottom:14px;justify-content:space-between}
+h1{font:500 25px "STKaiti","KaiTi",serif;letter-spacing:.11em;margin:0}small,footer{font-size:12px;color:#a5bbd0;line-height:1.8}header svg{width:37px;vertical-align:middle;margin-right:12px}button,a{font:inherit;text-decoration:none;cursor:pointer;color:#c7d7e4}button{border:1px solid transparent;background:#203044;font-size:14px;padding:8px 14px;border-radius:4px}button:hover,button:focus-visible{border-color:#eac998}button[aria-pressed=true]{color:#15212b;background:#dfbf8f}nav{padding:15px 0;gap:6px}aside{margin-left:auto;gap:6px}aside button{background:none;border-color:#405062}
+section{display:grid;grid-template-columns:1fr 1fr;align-items:start;max-width:min(100%,154vh);margin:auto;gap:14px}section[data-mode=split]{grid-template-columns:1fr;max-width:min(100%,77vh)}
+section[data-mode=split] article:first-child{display:none}figure{margin:0;position:relative;aspect-ratio:1;overflow:hidden;border-radius:4px;background:#dad4ce}img{width:100%;height:100%;display:block;object-fit:contain}figcaption{font-size:13px;letter-spacing:.03em;display:flex;align-items:center;justify-content:space-between;padding-top:10px;color:#eac998}a:hover{text-decoration:underline}#under,#separator,#control{display:none;position:absolute;inset:0}section[data-mode=split] :is(#under,#control,#separator){display:block}#under{clip-path:inset(0 calc(100% - var(--x)) 0 0)}#separator{width:2px;left:var(--x);background:white;box-shadow:0 0 7px #101c2a85}#separator:after{content:"↔";position:absolute;top:50%;transform:translate(-50%,-50%);text-align:center;background:#101c2a;color:white;border:2px solid #fff;width:32px;line-height:32px;border-radius:50%}input{opacity:0;cursor:ew-resize;width:100%;height:100%;margin:0;touch-action:pan-y}
+footer{justify-content:space-between;margin-top:16px;padding-top:10px;border-top:1px solid #35434e}#desc{font-size:14px;color:#d0dbe5}
+@media(max-width:900px){aside{margin:0}section{grid-template-columns:1fr}nav{gap:5px}button{padding:7px 10px}}
+</style>
+<main><header><h1><svg viewBox="0 0 64 40"><path d="M1 12 24 21 33 3 45 19 63 11 48 33 17 33Z" fill="#ead2a7"/><path d="M2 12 32 26 62 12 46 34H17Z" fill="#b68a59"/><path d="M2 12 32 26V34H17Z" fill="#e0b77e"/><path d="M33 3V25L24 21Z" fill="#fff1d2"/></svg>午后 · 玻璃里的天气</h1><small>日常形态　／　R13　　2026.12.27</small></header>
+<nav><span id="choices" style="display:contents"></span><aside><button id="ref">设计图</button><button id="pair">前后并排</button><button id="split">拖动对比</button></aside></nav>
+<section id="grid" style="--x:50%"><article><figure><img id="older"></figure><figcaption><span id="olabel"></span><a id="oa" target="_blank">原图 ↗</a></figcaption></article>
+<article><figure><img id="current"><img id="under" alt="R12"><div id="separator"></div><input id="control" type="range" min="0" max="100" value="50" aria-label="左右拖动比较改动"></figure><figcaption><span id="clabel"></span><a id="ca" target="_blank">R13 原图 ↗</a></figcaption></article></section>
+<footer><span id="desc"></span><span id="hint"></span></footer></main>
+<script>
+const shots=[
+ ['calm','正面','对照帽檐、黄铜圈和玻璃后的纸船。','Afternoon'],
+ ['profile','侧面','帽后弧线与侧褶向颈圈收束。极斜视角下，纸船靠近镜片边缘。','Afternoon_Profile'],
+ ['side','正侧 90°','观察玻璃外凸、铜框厚度及帽檐遮挡。','Afternoon_Profile'],
+ ['oblique','斜侧','检查镜片反射、颊侧翻边和毛料走向。'],
+ ['portrait','衣领','对比围巾下方、纸船胸针右侧的门襟与披肩。'],
+ ['travel','全身','用相同的绑定站姿观察兜帽比例、两层披肩与皮挎带。'],
+ ['joy','开心','晴空，太阳和海面反光。'],
+ ['rain','悲伤','雨线和水圈，船底随波散开的倒影。'],
+ ['aurora','好奇','极光在水面折返。'],
+ ['storm','生气','云层和闪电，选自时间线第 27 帧。']
+]
+const el=id=>document.getElementById(id)
+let i=0,mode='ref'
+function draw(){
+ let [k,label,desc,ref]=shots[i],real=mode==='ref'&&!ref?'pair':mode
+ el('grid').dataset.mode=real
+ const prev='R12/'+k+'.png',file='R13/'+k+'.png',left=real==='ref'?'Design/'+ref+'.png':prev
+ el('older').src=left;el('current').src=file;el('under').src=prev
+ el('oa').href=left;el('ca').href=file
+ el('olabel').textContent=real==='ref'?'初稿　/　设计图':'R12　/　'+label
+ el('clabel').textContent=real==='split'?'左 R12　/　右 R13':'R13　/　'+label
+ el('current').alt='午后 R13 '+label;el('older').alt=el('olabel').textContent
+ el('desc').textContent=desc
+ el('hint').textContent=real==='ref'?'设计图与 Blender 实模对照，视角按原画估计。':'Blender Cycles · 同机位、同灯光、同帧。可用方向键切换。'
+ for(let id of ['ref','pair','split'])el(id).setAttribute('aria-pressed',id===real)
+ Array.from(el('choices').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+}
+function select(j){i=(j+shots.length)%shots.length;draw()}
+for(let [j,s] of shots.entries()){let b=document.createElement('button');b.textContent=s[1];b.onclick=()=>select(j);el('choices').append(b)}
+for(let id of ['ref','pair','split'])el(id).onclick=()=>{if(id==='ref'&&!shots[i][3])i=0;mode=id;draw()}
+el('control').oninput=e=>el('grid').style.setProperty('--x',e.target.value+'%')
+document.addEventListener('keydown',e=>{if(e.target===el('control'))return;if(e.key==='ArrowRight')select(i+1);if(e.key==='ArrowLeft')select(i-1)})
+draw()
+</script></html>

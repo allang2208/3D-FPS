@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>白龙战斗装 · 髋部连续帧复查</title>
+<style>
+:root{color-scheme:dark;--gold:#e1ac70;--mint:#71dec7;--muted:#9facba;--border:#344353}
+*{box-sizing:border-box}body{background:#101821;color:#e8ecf2;font:15px/1.6 'Microsoft YaHei',sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1180px;margin:32px auto;padding:0 18px}h1{font-size:25px;letter-spacing:.06em;margin:0}h2{font-size:17px}
+header,nav,.legend{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+header{justify-content:space-between}a{color:var(--mint);text-underline-offset:4px}
+header span,small,p{color:var(--muted)}p{font-size:14px}
+nav{margin:20px 0 10px}select,button{padding:7px 12px;color:#e8ecf2;background:#1c2935;border-radius:5px;border:1px solid var(--border);font:inherit;cursor:pointer}
+.legend{font-size:14px}.old{color:var(--gold)}.new{color:var(--mint)}.chart{padding:15px 17px;background:#17222d;border:1px solid var(--border);border-radius:8px}
+svg{display:block;width:100%;height:214px;margin-top:10px;cursor:crosshair}
+input{width:100%;accent-color:var(--mint);margin:0}
+table{border-collapse:collapse;font-size:14px;width:100%;white-space:nowrap}
+td,th{padding:8px 14px;border-bottom:1px solid var(--border);text-align:right}
+td:first-child,th:first-child{text-align:left}th{font-weight:500;color:var(--muted)}
+tr[data-i]{cursor:pointer}tr[data-i]:hover,tr.on{background:#243645}
+td button{padding:0;color:#eef5fb;border:0;background:transparent}
+#total{font-size:15px;color:var(--mint)}.scroll{overflow:auto}#readout{margin:5px 0;color:#ccdbe6}#title{margin-right:auto}
+footer{border-top:1px solid var(--border);padding-top:14px}
+@media(max-width:640px){h1{font-size:20px}main{margin:12px auto}.legend{gap:7px}td,th{padding:8px}.chart{padding:10px}}
+</style>
+</head><body><main>
+<header><h1>午后 · 白龙战斗装</h1><span>R9 ／ R10　连续帧复查</span><a href="Review.md">检查记录 ↗</a></header>
+<p>同骨架，同一批动作。按导出网格的蒙皮权重逐帧计算三角面相交。没有启动游戏。切换部位或点下表动作可定位高接触帧。</p>
+<p>「裙摆重点接触」统计内外裙和里布之间、裙料与裤腿、靴和挎包之间的相交。鳞片、手套、袖口、挎带与参考人台另列。</p>
+<nav><label>网格 <select id="level"></select></label><label>部位 <select id="pair"></select></label><label>动作 <select id="clip"></select></label><button id="peak">定位 R10 峰值</button></nav>
+<div class="chart"><div class="legend"><b id="title"></b><span class="old">● R9</span><span class="new">● R10</span><small id="unit"></small></div>
+<svg id="plot" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-label="逐帧相交面变化"></svg>
+<input type="range" id="frame" aria-label="从第零帧开始选择采样位置"><div id="readout"></div></div>
+<h2>同部位的所有动作</h2><p id="total"></p><div class="scroll"><table><thead><tr><th>动作</th><th>总帧数</th><th>R9 接触帧</th><th>R10 接触帧</th><th>R9 面对数</th><th>R10 面对数</th><th>面对数变化</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>接触帧为至少有一对三角面相交的帧。累计值为各帧相交三角面对数之和，既包含可能穿出的面，也包含被遮住的内衬和缝制搭接。不同档的面密度不同，请在同档中比较。横轴为从 0 开始的源帧索引。</p>
+<footer><a href="LOD0-pairs.csv">近景逐帧表</a>　<a href="LOD1-pairs.csv">中景逐帧表</a>　<a href="LOD2-pairs.csv">远景逐帧表</a>　<a href="R10/contacts.json">R10 原始记录</a>　<a href="R9/contacts.json">R9 原始记录</a>　<a href="Coverage/WhiteDragon_coverage.json">20 姿势外露点检查</a></footer>
+</main>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id),num=x=>x.toLocaleString('zh-CN')
+const controls=['level','pair','clip'].map($)
+let a,b,max,mark=0
+function choices(el,list){el.innerHTML=list.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')}
+choices($('level'),data.levels.map((_,i)=>'LOD '+i));choices($('clip'),data.clips.map(r=>r.name))
+function resetPairs(){
+ const t=$('pair').selectedOptions[0]?.text
+ const opts=data.levels[+$('level').value].defs
+ choices($('pair'),opts.map(q=>q[0]))
+ $('pair').value=Math.max(0,opts.findIndex(q=>q[0]===t))
+ update()
+}
+function update(){
+ let L=data.levels[+$('level').value],p=L.defs[+$('pair').value],clip=+$('clip').value
+ const rows=L.values.map(side=>side.map(frames=>frames.map(row=>p[1].reduce((s,i)=>s+row[i],0))))
+ let all=[0,0],count=[0,0],total=0
+ $('rows').innerHTML=data.clips.map((k,i)=>{
+ const f=rows[0][i].length,sums=rows.map(batch=>batch[i].reduce((s,v)=>s+v,0)),busy=rows.map(batch=>batch[i].filter(v=>v>0).length)
+ for(let j=0;j<2;j++){all[j]+=sums[j];count[j]+=busy[j]}total+=f
+ let change=sums[0]?((sums[1]/sums[0]-1)*100).toFixed(1)+'%':sums[1]?'新增':'–'
+ return '<tr data-i="'+i+'" class="'+(i===clip?'on':'')+'"><td><button>'+k.name+'</button></td><td>'+f+'</td><td>'+busy[0]+'</td><td>'+busy[1]+'</td><td class="old">'+num(sums[0])+'</td><td class="new">'+num(sums[1])+'</td><td>'+change+'</td></tr>'
+ }).join('')
+ $('total').textContent='共 '+num(total)+' 帧　　接触帧 '+count.join(' → ')+'　　累计相交面对 '+all.map(num).join(' → ')
+ a=rows[0][clip];b=rows[1][clip];max=Math.max(1,...a,...b)
+ $('unit').textContent='纵轴 0 至 '+num(max)+' 对'
+ $('title').textContent=data.clips[clip].name+' · '+p[0]
+ $('frame').max=a.length-1
+ draw(b.indexOf(Math.max(...b)))
+}
+function draw(i){
+ mark=Math.min(a.length-1,Math.max(0,i));$('frame').value=mark
+ const x=j=>j*1000/(a.length-1),y=v=>190-178*v/max
+ let content=[12,101,190].map(j=>'<path d="M0 '+j+'H1000" stroke="#324456"/>').join('')
+ content+='<path d="M'+x(mark)+' 0V195" stroke="#eff8fd" stroke-dasharray="3 4"/>'
+ for(const [v,c] of [[a,'#e1ac70'],[b,'#71dec7']]){
+ content+='<polyline points="'+v.map((h,j)=>x(j)+','+y(h)).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="2.2" vector-effect="non-scaling-stroke"/><circle cx="'+x(mark)+'" cy="'+y(v[mark])+'" r="4" fill="'+c+'"/>'
+ }
+ $('plot').innerHTML=content
+ const rate=data.clips[+$('clip').value].fps
+ $('readout').textContent='帧 '+mark+' / '+(b.length-1)+'　'+(rate?(mark/rate).toFixed(3)+' 秒':'')+'　　R9  '+a[mark]+' 对　　R10  '+b[mark]+' 对'
+}
+$('rows').onclick=e=>{let row=e.target.closest('tr[data-i]');if(row){$('clip').value=row.dataset.i;update()}}
+$('frame').oninput=e=>draw(+e.target.value)
+$('plot').onclick=e=>{let rect=$('plot').getBoundingClientRect(); draw(Math.round((e.clientX-rect.left)*(a.length-1)/rect.width))}
+$('peak').onclick=()=>draw(b.indexOf(Math.max(...b)))
+$('level').onchange=resetPairs;$('clip').onchange=$('pair').onchange=update
+resetPairs()
+</script></body></html>

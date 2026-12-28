@@ -1,4 +1,6 @@
 #include "../Weapons/WoodenTorchItem.h"
+#include "../Items/PortableJournal.h"
+#include "AfternoonNotebookReader.h"
 #include "../Building/CookingSystem.h"
 #include "ColdSteelQuickEquip.h"
 #include "../Weapons/MagicCrystalMana.h"
@@ -692,6 +694,14 @@ bool UColdSteelStatusModel::DefaultAction(const FString& Id)
     // 夹层来源的穿戴由 ProposeMove 路由到 Compartment::Transfer（目的地 1），
     // 不需要先回背包；被换下的装备按夹层原格/背包回填。
     if(I.Place!=0&&I.Place!=ColdSteelCompartment::Place)return false;
+    if(IsAfternoonNotebook(I))
+    {
+        auto* PC=RuntimePawn()?Cast<APlayerController>(RuntimePawn()->GetController()):nullptr;
+        if(!PC&&!RuntimePawn()&&GetWorld())PC=GetWorld()->GetFirstPlayerController();
+        const bool bOpen=UAfternoonNotebookReader::Open(PC);
+        Message=bOpen?TEXT("已摊开《午后的笔记本》"):TEXT("当前无法翻阅《午后的笔记本》");
+        return bOpen;
+    }
     if(Text(I,TEXT("category"))==TEXT("consumable")||(Text(I,TEXT("category"))==TEXT("tool")&&!IsEquippedProductionTool(I)))return UseItem(Id);
     if(Text(I,TEXT("category"))==TEXT("enhancement"))
     {

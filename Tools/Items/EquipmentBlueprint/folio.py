@@ -4,6 +4,8 @@ from math import sqrt,radians,cos,sin,pi,exp
 from pathlib import Path
 from mathutils import Matrix,Vector
 root=Path(sys.argv[sys.argv.index('--')+1])
+afternoon='--afternoon' in sys.argv
+book='AfternoonNotebook' if afternoon else 'EquipmentBlueprint'
 fbx=root/'FBX'
 fbx.mkdir(exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -210,7 +212,7 @@ def binding():
     x,z,w,h=rect
     rectangle('Inset surround',x-w/2-.085,x+w/2+.085,z-h/2-.085,z+h/2+.085,
               -2.263,-2.202,brass,.022)
-    plate=Shell('Cuirass and gilt star | cover illustration')
+    plate=Shell('White dragon and paper boat' if afternoon else 'Cuirass and gilt star | cover illustration')
     plate.poly([(x-w/2,-2.268,z-h/2),(x+w/2,-2.268,z-h/2),
                 (x+w/2,-2.268,z+h/2),(x-w/2,-2.268,z+h/2)],
                 [(0,0),(2048,0),(2048,2048),(0,2048)])
@@ -302,7 +304,7 @@ def combine(lod):
     activate(list(group.objects))
     bpy.ops.object.join()
     ob=bpy.context.object
-    ob.name=f'SM_EquipmentBlueprint_LOD{lod}'
+    ob.name=f'SM_{book}_LOD{lod}'
     ob.data.name=ob.name
     bm=bmesh.new()
     bm.from_mesh(ob.data)
@@ -327,7 +329,7 @@ def export(ob,lod):
     obj.data.update()
     scene.unit_settings.scale_length=.01
     activate([obj])
-    name='SM_EquipmentBlueprint'+(f'_LOD{lod}' if lod else '')+'.fbx'
+    name='SM_'+book+(f'_LOD{lod}' if lod else '')+'.fbx'
     try:
         bpy.ops.export_scene.fbx(filepath=str(fbx/name),use_selection=True,object_types={'MESH'},
           apply_unit_scale=True,apply_scale_options='FBX_SCALE_NONE',axis_forward='-Y',axis_up='Z',
@@ -340,7 +342,7 @@ def export(ob,lod):
     return dict(file='FBX/'+name,triangles=len(ob.data.polygons))
 
 groups=[]
-info=dict(item='equipment_blueprint_book',grid_w=2,grid_h=2,lods=[])
+info=dict(item='afternoon_notebook' if afternoon else 'equipment_blueprint_book',grid_w=2,grid_h=2,lods=[])
 for grade in range(4):
     group=bpy.data.collections.new('MASTER | indigo design folio' if not grade else f'LOD{grade-1}')
     scene.collection.children.link(group)
@@ -372,6 +374,6 @@ for screen in bpy.data.screens:
             sp.overlay.show_axis_y=False
             sp.shading.type='MATERIAL'
 bpy.ops.file.pack_all()
-bpy.ops.wm.save_as_mainfile(filepath=str(root/'EquipmentBlueprint.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(root/(book+'.blend')),compress=True)
 (root/'geometry.json').write_text(json.dumps(info,indent=2),encoding='utf8')
 print('FOLIO_GEOMETRY',info,flush=True)

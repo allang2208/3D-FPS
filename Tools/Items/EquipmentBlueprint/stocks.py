@@ -6,6 +6,7 @@ import sys
 from PIL import ImageFont
 
 out=Path(sys.argv[1])/'Textures'
+afternoon='--afternoon' in sys.argv
 out.mkdir(parents=True,exist_ok=True)
 n=1024
 generator=np.random.default_rng(121212)
@@ -77,7 +78,7 @@ ao[where]=.96
 where=(x>=722)&(y>=410)&(y<840)
 stripe=bell((abs(x-873)-94)/3.1)+bell((abs(x-873)-102)/2.1)
 thread=np.sin(x*2.4)*np.cos(y*2.47)
-silk=np.array([119,32,22])+(5*stain+7*cotton+5*thread+6*grain)[...,None]
+silk=np.array([23,94,149] if afternoon else [119,32,22])+(5*stain+7*cotton+5*thread+6*grain)[...,None]
 silk+=stripe[...,None]*np.array([73,96,37])
 c[where]=silk[where]
 h[where]=(.28*thread+.16*cotton+.54*stripe)[where]
@@ -100,7 +101,7 @@ def inscription(target,text,mid_x,mid_y,height,advance):
         target[base:base+ht,left:left+w]=np.array(glyph,dtype='f').reshape(ht,w)[::-1]/255
 
 note=np.zeros_like(x)
-for index,words in enumerate(['初稿','修订','定稿']):
+for index,words in enumerate(['梦','海','龙'] if afternoon else ['初稿','修订','定稿']):
     inscription(note,words,598,818-index*283,49,59)
 c+=(np.array([48,37,21],'f')-c)*note[...,None]
 maps=np.zeros((2048,2048,7),dtype='f')
@@ -136,8 +137,12 @@ for i in range(90,946,16):
 for i in range(353,1688,16):
     for j in (49,971):
         cv2.line(foil,(j,i),(j,i+8),.76,2)
-inscription(foil,'设计图册',516,1577,114,139)
-inscription(foil,'装备 · 武器',516,1489,41,47)
+if afternoon:
+    inscription(foil,'午后的笔记本',516,1577,94,108)
+    inscription(foil,'白纸 · 蓝海',516,1489,41,47)
+else:
+    inscription(foil,'设计图册',516,1577,114,139)
+    inscription(foil,'装备 · 武器',516,1489,41,47)
 for i in [147,880]:
     cv2.polylines(foil,[np.array([[i-27,1577],[i,1585],[i+27,1577],[i,1569]],np.int32)],True,1,3)
 for y0 in (364,1660):

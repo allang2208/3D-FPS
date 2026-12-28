@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>午后  /  白龙 · 鳞甲与肩线</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0e171f;color:#f2eee6;font:14px/1.6 "Microsoft YaHei UI",sans-serif}
+main{width:min(1400px,96vw);margin:22px auto 32px}
+header,nav,section,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font:400 26px/1.6 "SimSun",serif;letter-spacing:2px;margin:0}
+header{border-bottom:1px solid #384754;padding-bottom:12px}
+header span{color:#e7c287;font-size:14px}
+a{color:#e5c397;text-decoration:none;border-bottom:1px solid #ba9565}
+header a{margin-left:auto}
+button{font:inherit;padding:5px 13px;border-radius:6px;border:1px solid #34495b;background:#172632;color:#d4e1e7;cursor:pointer}
+button:hover,button:focus-visible{border-color:#dfc6a5}
+button[aria-pressed=true]{background:#e0caaa;color:#18232c}
+button:disabled{display:none}
+nav,section,footer{justify-content:center}
+nav{margin:14px auto}
+section{margin:12px auto}
+figure{margin:auto;position:relative;max-width:100%;--sep:50%;user-select:none}
+img{display:block;width:100%;height:auto}
+#prior{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--sep)) 0 0)}
+#split{position:absolute;inset:0}
+#split:before,#split:after{position:absolute;left:var(--sep);background:#f5e7ce;content:""}
+#split:before{top:0;bottom:0;width:1px}
+#split:after{top:50%;transform:translate(-50%,-50%);content:'↔';color:#15212b;font-size:22px;border-radius:50%;text-align:center;width:38px;line-height:38px}
+#split:focus-within{outline:1px solid #c1a47b}
+#split input{margin:0;width:100%;height:100%;position:absolute;inset:0;opacity:0;cursor:ew-resize;z-index:2;touch-action:pan-y}
+b{position:absolute;top:12px;left:12px;font-weight:500;background:#122332d9;padding:4px 10px;border-radius:4px}
+#r{left:auto;right:12px}
+[hidden]{display:none!important}
+footer{color:#afc1ce;margin:8px;text-align:center}
+aside{font-size:12px;text-align:center;color:#94adbf}
+@media(max-width:720px){header{gap:6px}h1{font-size:19px}nav,section{gap:5px}button{padding:4px 9px}body{font-size:13px}}
+</style>
+</head>
+<body><main>
+<header><h1>午后 · 白龙鳞甲</h1><span>R7</span><a id="full" target="_blank" rel="noopener">打开原图 ↗</a></header>
+<nav aria-label="渲染机位"></nav>
+<figure><img id="latest" alt="新版鳞甲"><img id="prior" alt="对照图" hidden>
+<div id="split" hidden><b id="l">R6</b><b id="r">R7</b>
+<input id="slider" aria-label="左右拖动比较两张静帧" type="range" min="0" max="100" value="50"></div></figure>
+<section>
+<button id="solo">仅看 R7</button><button id="versions">R6 与 R7 同机位</button><button id="lighting">柔光与侧光</button>
+</section>
+<footer id="caption"></footer>
+<aside>Blender Cycles　·　按左右方向键切图，拖动分隔线比较　·　放臂图只在渲染时调整手臂姿势</aside>
+</main>
+<script>
+const $=s=>document.querySelector(s),figure=$('figure')
+const views=[
+['portrait','半身',1280,1560,'肩线从领口向上臂落下，背带收进披肩下沿。'],
+['standing','全身',1120,1740,'对照肩宽、腰线、前襟开合与下摆长度。'],
+['chest','胸甲',1500,988,'上排压住下排鳞根，鳞尖的深浅与倾角沿胸廓变化。'],
+['shoulder','肩鳞',1296,1040,'近看鳞片的弧度和袖管外侧的搭接。'],
+['detail','侧光微距',1440,1040,'观察薄边、浅脊和鳞尖的投影。'],
+['diffuse','柔光微距',1440,1040,'同一处胸鳞在柔光下的颜色和生长纹。'],
+['flank','腰甲',1280,1170,'腰带沿腰身倾斜，两组鳞甲从带下向两侧展开。'],
+['grazing','斜下方',1440,1024,'沿着胸甲表面看搭接深度。'],
+['front','正面',1500,1510,'正面观察肩颈和袖窿。'],
+['right','侧前',1152,1376,'看领巾、披肩和斜挎带的层次。'],
+['back','后领',1200,1350,'观察后领与头发的接触和背带走向。'],
+['relaxed','放臂半身',1260,1550,'保留骨骼长度，在静态展示姿势下观察上身。'],
+['silhouette','放臂全身',1120,1740,'静态展示姿势下的全身比例。']]
+let index=0,mode=1
+function update(i,m){
+ index=(i+views.length)%views.length
+ mode=m===1&&index>=8?0:m
+ const [id,label,w,h,note]=views[index],compare=mode!==0
+ figure.style.width='min(100%, '+w+'px, '+(69*w/h)+'vh)'
+ $('#latest').src=id+'.png';$('#latest').alt=label
+ $('#full').href=id+'.png'
+ $('#prior').hidden=$('#split').hidden=!compare
+ if(compare){
+   $('#prior').src=mode===1?'../20261227-Shell-R6/'+id+'.png':'diffuse.png'
+   $('#l').textContent=mode===1?'R6':'柔光';$('#r').textContent=mode===1?'R7':'侧光'
+ }
+ $('#versions').disabled=index>=8
+ $('#caption').textContent=mode===2?'同一处胸鳞、同一机位，拖动可比较两组布光。':note
+ ;['solo','versions','lighting'].forEach((k,j)=>$('#'+k).setAttribute('aria-pressed',j===mode))
+ Array.from($('nav').children).forEach((e,j)=>e.setAttribute('aria-pressed',j===index))
+}
+views.forEach((v,j)=>{const e=document.createElement('button');e.textContent=v[1];e.onclick=()=>update(j,mode===2?0:mode);$('nav').append(e)})
+$('#slider').oninput=e=>figure.style.setProperty('--sep',e.target.value+'%')
+$('#solo').onclick=()=>update(index,0)
+$('#versions').onclick=()=>update(index,1)
+$('#lighting').onclick=()=>update(4,2)
+document.addEventListener('keydown',e=>{if(e.target===$('#slider'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight')update(index+(e.key==='ArrowLeft'?-1:1),mode===2?0:mode)})
+update(0,1)
+</script>
+</body></html>

@@ -6,7 +6,8 @@ from mathutils import Vector
 root=Path(sys.argv[sys.argv.index('--')+1])
 out=root/'Icons'
 out.mkdir(exist_ok=True)
-bpy.ops.wm.open_mainfile(filepath=str(root/'EquipmentBlueprint.blend'))
+afternoon='--afternoon' in sys.argv
+bpy.ops.wm.open_mainfile(filepath=str(root/('AfternoonNotebook.blend' if afternoon else 'EquipmentBlueprint.blend')))
 sc=bpy.context.scene
 for c in sc.collection.children:
     c.hide_render=c.hide_viewport=c.name!='LOD0'
@@ -67,6 +68,6 @@ proj=[frame@(ob.matrix_world@v.co-cam.location) for v in ob.data.vertices]
 for dim,key in [(0,'shift_x'),(1,'shift_y')]:
     p=[v[dim]/-v.z*85/36 for v in proj]
     setattr(camdata,key,(min(p)+max(p))/2)
-sc.render.filepath=str(out/'equipment_blueprint_book.png')
+sc.render.filepath=str(out/('afternoon_notebook.png' if afternoon else 'equipment_blueprint_book.png'))
 bpy.ops.render.render(write_still=True)
 print('BOOK_ICON',sc.render.filepath,flush=True)

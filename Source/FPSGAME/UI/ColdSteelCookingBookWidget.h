@@ -87,6 +87,10 @@ public:
 
 protected:
     void ConfigurePrintedBook(TSharedRef<const FPrintedManual> Book);
+    void ConfigurePrintedBook(TSharedRef<const FPrintedManual> Book, int32 StartSpread);
+    int32 PrintedSpreadIndex() const { return RequestedPage; }
+    bool CanReplacePrint() const;
+    void RedrawPrintedSpread(uint32 Revision);
     virtual void NativeOnInitialized() override;
     virtual TSharedRef<SWidget> RebuildWidget() override;
     virtual void NativeTick(const FGeometry& Geometry, float Delta) override;
