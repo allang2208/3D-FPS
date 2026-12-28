@@ -219,6 +219,7 @@ public:
     float SprintStaminaPerSecond() const;
     /** 装备 ADS 时间倍率：adsPercent 为负时缩短开镜耗时，枪械与弓共用；对齐配件 ads_percent 语义。 */
     double ADSTimeMultiplier() const;
+    double BowADSTimeMultiplier() const {return FMath::Clamp(ADSTimeMultiplier(),.5,1.5);}
     class AFPSGAMECharacter* RuntimePawn() const;
     bool TrainDodge(int32 Amount);
     /** 巧手通用修炼入口（近战命中/击杀走命中事务，翻越与消耗品等一次性动作用本入口）。 */

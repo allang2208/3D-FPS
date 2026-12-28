@@ -4,37 +4,64 @@ namespace
 {
 void ApplyStabilityScore(FWeaponHandling& R,double Score)
 {
-    const double Target=FMath::Clamp(Score,0.,100.);
-    // Below the legacy 400-shake boundary (25 points), continue the inverse
-    // curve along its tangent. This reaches zero points with finite feedback,
-    // matching both the value and slope at 25 instead of dividing by zero.
-    constexpr double Boundary = 25.;
-    const double Severity = Target >= Boundary ? 100. / Target - 1.
-        : 100. / Boundary - 1. + (Boundary - Target) * 100. / (Boundary * Boundary);
+    // Compose equipment, stances and temporary buffs in raw points. Apply the
+    // transfer function once to that total, never to an already softened score.
+    const double Target = FWeaponHandling::NonNegative(Score, R.Stability);
+    const double Low = FMath::Min(25., R.BaseStability);
+    const double High = FMath::Max(80., R.BaseStability);
+    double Severity;
+    if (Target < Low)
+    {
+        // Continue the inverse along its tangent to zero. A very heavy weapon
+        // keeps its original shake even when its base score is below 25.
+        Severity = 100./Low - 1. + (Low-Target)*100./(Low*Low);
+    }
+    else if (Target > High)
+    {
+        // Effective = 100 - gap^2/(gap + Target - High). Evaluate the
+        // corresponding severity directly so large bonuses stay positive.
+        const double Gap = 100. - High;
+        Severity = Gap*Gap / (High*Gap + 100.*(Target-High));
+    }
+    else
+    {
+        Severity = 100./Target - 1.;
+    }
     // Solve x*x + x = 2*Severity, where x is sqrt(shake amplitude).
     // This equivalent root avoids subtracting near-equal numbers at 100 points.
     const double Root = 4. * Severity / (FMath::Sqrt(1. + 8. * Severity) + 1.);
-    R.ShakeScale = Root * Root;
-    R.ShakeIndex = R.ShakeScale * 100.f;
-    R.RecoveryTimeScale = FMath::Max(FWeaponHandling::MinimumRecoveryTimeScale, static_cast<float>(Root));
-    R.Stability = Target;
+    R.ShakeIndex = FWeaponHandling::NonNegative(100.*Root*Root,R.ShakeIndex);
+    R.ShakeScale = R.ShakeIndex/100.f;
+    // Value and slope match at the old hard floor. Keep a positive step
+    // for the camera integrator even with an explicitly zero shake channel.
+    constexpr double Knee = FWeaponHandling::RecoveryKnee;
+    R.RecoveryTimeScale = static_cast<float>(Root>=Knee ? Root :
+        FWeaponHandling::MinimumRecoveryTimeScale + .5*Root*Root/Knee);
+    R.Stability = static_cast<float>(Target);
 }
 }
 
 FWeaponHandling FWeaponHandling::FromIndices(double Recoil, double Shake, double StabilityMultiplier)
 {
     FWeaponHandling R;
-    R.RecoilIndex = FMath::IsFinite(Recoil) ? FMath::Clamp(Recoil, 0., 400.) : 100.;
-    R.ShakeIndex = FMath::IsFinite(Shake) ? FMath::Clamp(Shake, 0., 400.) : 100.;
+    R.RecoilIndex = NonNegative(Recoil,100.f);
+    R.ShakeIndex = NonNegative(Shake,100.f);
     R.RecoilScale = R.RecoilIndex / 100.f;
     R.ShakeScale = R.ShakeIndex / 100.f;
     // Retain the reference calibration (100 shake -> 50 points) and the
     // sqrt relation between amplitude and spring time. Keep the scoring curve
     // continuous down to zero shake; the physical time floor is applied below.
-    const double BaseStability = 100. / (1. + .5 * R.ShakeScale + .5 * FMath::Sqrt(R.ShakeScale));
+    R.BaseStability = 100. / (1. + .5 * R.ShakeScale + .5 * FMath::Sqrt(double(R.ShakeScale)));
     const double Multiplier = FMath::IsFinite(StabilityMultiplier) ? StabilityMultiplier : 1.;
-    ApplyStabilityScore(R,BaseStability*Multiplier);
+    R.Stability = static_cast<float>(R.BaseStability);
+    ApplyStabilityScore(R,R.BaseStability*Multiplier);
     return R;
+}
+
+void FWeaponHandling::MultiplyRecoil(double Multiplier)
+{
+    RecoilIndex=NonNegative(RecoilIndex*Multiplier,RecoilIndex);
+    RecoilScale=RecoilIndex/100.f;
 }
 
 FWeaponHandling FWeaponHandling::WithStabilityMultiplier(double Multiplier) const
@@ -66,7 +93,7 @@ float FWeaponHandling::FirstShotDegrees() const
 float FWeaponHandling::MaxVerticalDegrees() const
 { return FMath::RadiansToDegrees(Pattern(PatternCount - 1).X) * ReferenceBallisticScale * RecoilScale; }
 float FWeaponHandling::ADSRecoveryMilliseconds() const
-{ return 2000.f * FMath::Loge(10.f) / (CameraDamping + CameraADSDamping) * RecoveryTimeScale; }
+{ return ShakeScale>0.f ? 2000.f * FMath::Loge(10.f) / (CameraDamping + CameraADSDamping) * RecoveryTimeScale : 0.f; }
 
 float FWeaponHandling::ADSHorizontalDegrees(int32 ShotIndex) const
 {

@@ -180,7 +180,7 @@ void UColdSteelShopGrid::PreparePageIcons()
             Brush.SetResourceObject(Texture);
             Brush.ImageSize=FVector2D(Texture->GetSizeX(),Texture->GetSizeY());
             Brush.DrawAs=ESlateBrushDrawType::Image;
-            if(ColdSteelInventory::IsStaff(Item)||ColdSteelInventory::IsOneHandedMelee(Item)||Item.Definition==TEXT("ue_m870"))
+            if(ColdSteelInventory::IsStaff(Item)||ColdSteelInventory::IsOneHandedMelee(Item)||Item.Definition==TEXT("ue_725")||Item.Definition==TEXT("ue_m870"))
                 ColdSteelStaffIcon::FrameImportedTexture(Brush,Texture);
         }
         return Brush.GetResourceObject()!=nullptr;

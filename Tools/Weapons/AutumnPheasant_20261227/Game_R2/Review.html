@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>725 秋林飞雉 · UE 装配图</title>
+<style>
+body{background:#10181d;color:#ebe3d4;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;margin:0}
+main{max-width:1320px;margin:auto;padding:4vw}h1,h2{font-weight:500;font-family:"STSong","SimSun",serif;letter-spacing:.08em}
+h1{font-size:clamp(34px,5vw,68px);margin:0}small{font:13px monospace;letter-spacing:.16em;color:#d6b177}
+p{color:#b3c2c7}img{width:100%;display:block}a{text-decoration:none;color:inherit}h2{margin-top:2em}
+#cases{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+figure{margin:0;background:radial-gradient(ellipse at top,#344651,#17232b);border:1px solid #40525a}
+figure img{aspect-ratio:2;object-fit:contain}figcaption{padding:12px 18px;background:#172127;color:#dec49c}button{background:#26363d;color:#c5d1d5;padding:10px 18px;border:1px solid #48545a;font-size:15px;margin:0 8px 12px 0;cursor:pointer}button[aria-pressed=true]{border-color:#d9b774;color:#fbe0ae}
+@media(max-width:720px){#cases{grid-template-columns:1fr}}
+</style>
+<main><small>FPSGAME　/　725　/　GAME R2</small><h1>秋林飞雉</h1>
+<h2>改造界面</h2>
+<div id="switch"></div><a id="large" href="Desk.png"><img src="Desk.png" id="desk" alt="改造台离屏渲染"></a>
+<h2>背包图标</h2><p>以下图像取自 UE 武器图标捕获流程。点击可查看透明原图。</p>
+<section id="cases"></section>
+</main>
+<script>
+const bar=document.getElementById('switch'),desk=document.getElementById('desk'),link=document.getElementById('large')
+for(const [file,caption] of [['FactoryDesk','原厂'],['Desk','全景红点 · 战术手电筒 · 双联快速装填'],['LaserDesk','全景红点 · 赐福激光镭射']]){
+ let b=document.createElement('button');b.textContent=caption;bar.append(b);b.onclick=()=>{for(let x of bar.children)x.setAttribute('aria-pressed',x===b);desk.src=link.href=file+'.png'}
+}
+bar.children[1].click()
+for(const [key,title] of [['factory','原厂'],['upper','仅上座 · 全景红点'],['lower','仅底挂 · 手电'],['RD01','全景红点 · 赐福镭射'],['HX10','HX-10 全息 · 手电'],['EOTH','EOTH 全息 · 红色镭射'],['PX20','二倍棱镜 · 赐福镭射'],['KV','KV 四倍镜 · 手电'],['VX16','1–6 倍变倍镜 · 红色镭射'],['TX800','热成像 · 赐福镭射']]){
+ let a=document.createElement('a');a.href=key+'.png';a.innerHTML='<figure><img src="'+key+'.png" alt="'+title+'"><figcaption>'+title+'</figcaption></figure>';document.getElementById('cases').append(a)
+}
+</script></html>

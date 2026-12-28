@@ -1,26 +1,19 @@
-$ErrorActionPreference = 'Stop'
-$projectRoot = 'D:\FPS3D\FPSGAME'
-$buildBatch = 'E:\Program Files (x86)\UE_5.8\Engine\Build\BatchFiles\Build.bat'
-$outputDirectory = Join-Path $projectRoot 'Saved\BuildSurvival20261003'
-New-Item -ItemType Directory -Path $outputDirectory -Force | Out-Null
-$deadline = (Get-Date).AddMinutes(60)
-$announced = $false
-while ($true) {
-    $processes = @(Get-CimInstance Win32_Process -Filter "Name='UnrealEditor.exe' OR Name='UnrealEditor-Cmd.exe' OR Name='dotnet.exe' OR Name='FPSGAME.exe'")
-    $busy = @($processes | Where-Object {
-        $_.Name -eq 'UnrealEditor.exe' -or $_.Name -eq 'UnrealEditor-Cmd.exe' -or $_.Name -eq 'FPSGAME.exe' -or
-        ($_.Name -eq 'dotnet.exe' -and $_.CommandLine -match 'UnrealBuildTool')
-    })
-    if ($busy.Count -eq 0) { break }
-    if (-not $announced) { Write-Output 'Waiting for existing UE processes/builds to release the build window. No process will be stopped.'; $announced = $true }
-    if ((Get-Date) -ge $deadline) { throw 'Build window remains occupied. Sources and UI references are saved; native build has not started.' }
-    Start-Sleep -Seconds 20
+# Historical HUD entry. A Game binary requires an explicit opt-in.
+param([switch]$IncludeGame,[string]$EngineRoot='E:/Program Files (x86)/UE_5.8')
+$ErrorActionPreference='Stop'
+. "$PSScriptRoot/BuildWindow.ps1"
+$outputDirectory=Join-Path $fpsV2Root 'Saved/BuildSurvival20261003'
+[void][IO.Directory]::CreateDirectory($outputDirectory)
+& "$PSScriptRoot/Build-Editor.ps1" -EngineRoot $EngineRoot -AllEditors -WaitForEditor -WaitMinutes 60 -ReceiptPath "$outputDirectory/Editor-$PID.json"
+if ($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}
+if (!$IncludeGame) {exit 0}
+$buildBatch=Join-Path $EngineRoot 'Engine/Build/BatchFiles/Build.bat'
+$gameResult=Invoke-FpsV3Queue -Kind Package -Label Game -Key "Game|$fpsV2Root|Development" -WaitMinutes 60 -MergeSeconds 0 -WaitForEditor -AllEditors -Work {
+    param($jobInfo)
+    $logFile=Join-Path $outputDirectory ("FPSGAME-"+$jobInfo.Id+".log")
+    & $buildBatch FPSGAME Win64 Development "-Project=$fpsV2Root/FPSGAME.uproject" -WaitMutex -NoHotReload -NoHotReloadFromIDE "-MaxParallelActions=$($jobInfo.Workers)" "-Log=$logFile" | ForEach-Object {Write-Host $_}
+    $code=$LASTEXITCODE
+    $state=if (!$code) {'Succeeded'} else {'BuildFailed'}
+    return [ordered]@{State=$state;ExitCode=$code;Log=$logFile}
 }
-foreach ($target in @('FPSGAMEEditor','FPSGAME')) {
-    $logFile = Join-Path $outputDirectory ($target + '-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.log')
-    Write-Output "Building $target; log: $logFile"
-    # Ordinary dependency tracking is required after adding reflected profile/UMG members.
-    & $buildBatch $target Win64 Development "-Project=$projectRoot\FPSGAME.uproject" -NoHotReload -NoHotReloadFromIDE "-Log=$logFile"
-    if ($LASTEXITCODE -ne 0) { throw "$target build failed with exit code $LASTEXITCODE. See $logFile" }
-}
-Write-Output 'Editor and Game binaries saved. No editor, game, or tests were launched.'
+if ($gameResult.ExitCode -ne 0) {throw "Game target failed: $($gameResult.Detail) $($gameResult.Log)"}

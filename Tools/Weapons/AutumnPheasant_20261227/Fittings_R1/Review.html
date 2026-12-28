@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>秋林飞雉 · 725 装配手册</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e1519;color:#f0e7d7;font:16px/1.65 "Microsoft YaHei",sans-serif}
+main{max-width:1520px;margin:auto;padding:clamp(16px,4vw,72px)}
+header,.bar,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{border-bottom:1px solid #766044;padding:6px 0 22px;margin-bottom:26px}
+h1,h2{font-family:"FangSong","SimSun",serif;font-weight:500;letter-spacing:.07em;line-height:1.25}
+h1{font-size:clamp(30px,4.1vw,64px);margin:8px 0}
+h2{font-size:clamp(22px,2.1vw,34px);margin:50px 0 20px}
+a{color:#d9b678;text-decoration:none}a:hover{text-decoration:underline}
+small,b{font:500 13px/1.45 Consolas,"Microsoft YaHei",sans-serif;letter-spacing:.12em;color:#d2b17e}
+p{margin:6px 0 18px;color:#adbec3}img,video{display:block;width:100%}figure{margin:0}
+.before{position:relative;--cut:85%;overflow:hidden;}
+.before>img:nth-child(2){position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.before:after{content:"";position:absolute;left:var(--cut);top:0;bottom:0;width:1px;background:#f2d192;pointer-events:none}
+input{flex:1;accent-color:#dfb579;cursor:ew-resize}
+.bar{font-size:14px;margin:10px 0;color:#b6c5c7}nav a{margin-left:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}figure{background:#162127}
+figcaption{padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.pair img{height:100%;object-fit:contain}.pair{grid-template-columns:1.35fr 1fr;margin-top:18px}.pair a{display:flex;background:#162127}
+.panel{margin-top:20px}.panel img{aspect-ratio:1.6;object-fit:contain;background:#141e23}
+button{cursor:pointer;padding:9px 16px;background:none;color:#cdd7d9;font:14px "Microsoft YaHei";border:1px solid #42525a;border-radius:2px;margin:0 8px 10px 0}
+button[aria-pressed=true],button:hover{color:#ffdfa9;border-color:#d0a864;background:#382f23}
+summary{cursor:pointer;color:#dbbb85;margin:18px 0}footer{border-top:1px solid #495256;margin-top:42px;padding:18px 0;color:#95a7ac;font-size:14px}
+@media(max-width:730px){.grid,.pair{grid-template-columns:1fr}nav a{margin:0 10px 0 0}h2{margin-top:32px}small{letter-spacing:.06em}}
+</style>
+<main>
+<header><div><small>725　 /　 AUTUMN PHEASANT　 /　 01</small><h1>秋林飞雉</h1><b>可拆卸瞄具导轨与战术挂件座</b></div>
+<nav><a href="#mounts">空座细节</a><a href="#reload">折开换弹</a><a href="#library">附件试装</a></nav></header>
+<section><div class="before" id="slide"><img src="06_Standard.png" alt="原厂"><img src="01_Atelier.png" alt="RD-01 与 BL-01 组合"></div>
+<div class="bar">装配后<input id="cut" type="range" value="85" aria-label="原厂和装配效果对照">原厂</div>
+<div class="bar"><a href="01_Atelier.png">查看装配大图 ↗</a><span>拖动滑块比较同机位画面</span><a href="06_Standard.png">查看原厂大图 ↗</a></div>
+<a href="02_Full.png"><img src="02_Full.png" alt="整枪侧视"></a></section>
+<h2 id="mounts">01　空座细节</h2>
+<p>上座沿瞄准肋延伸，前方保留白色准星。下座的双箍以银边饰牌相连，金线与木护箍口相呼应。</p>
+<div class="grid pair"><a href="03_Bridge.png"><img src="03_Bridge.png" alt="瞄具上座"></a><a href="04_Collar.png"><img src="04_Collar.png" alt="战术下座"></a></div>
+<h2 id="reload">02　折开换弹</h2>
+<div class="grid"><figure><video controls loop muted playsinline preload="metadata" poster="07_Hinge.png" src="AP725_Reload.mp4"></video><figcaption>双发装填 · 原速 <a href="AP725_Reload.mp4">MP4 ↗</a></figcaption></figure>
+<figure><a href="08_Long.png"><img src="08_Long.png" alt="长镜换弹过程"></a><figcaption>长镜与装填空间 <a href="08_Long.png">原图 ↗</a></figcaption></figure></div>
+<h2 id="library">03　附件试装</h2>
+<p>分别选择上座和下座的局部渲染。数字对应 Blender 自定义属性的选项值，0 拆除整套，1 仅保留底座。</p>
+<div class="grid"><div><b>OPTIC　/　瞄具</b><div class="panel" id="optic"></div></div>
+<div><b>DEVICE　/　战术挂件</b><div class="panel" id="device"></div></div></div>
+<h2>04　棱镜瞄具与战术手电</h2><a href="05_Variation.png"><img src="05_Variation.png" alt="PX-20 与 FL-01"></a>
+<footer>Blender 5.1 · Cycles　/　R6 × Motion R4　/　Fittings R1　　供美术审阅，未写入游戏。</footer>
+</main>
+<script>
+document.getElementById('cut').oninput=e=>document.getElementById('slide').style.setProperty('--cut',e.target.value+'%');
+function panel(id,list,first){
+ const p=document.getElementById(id),tabs=document.createElement("div"),a=document.createElement("a"),im=new Image();
+ p.append(tabs,a);a.append(im);
+ list.forEach(([k,name],idx)=>{
+ let b=document.createElement('button');b.innerText=(idx+2)+'　'+name;tabs.append(b);
+ b.onclick=()=>{for(let o of tabs.children)o.setAttribute('aria-pressed',o===b);a.href=im.src='Model_'+k+'.png';im.alt=name};
+ if(idx===first)b.click();else b.setAttribute("aria-pressed","false");
+ });
+}
+panel('optic',[['RD01','红点'],['HX10','HX-10 全息'],['EOTH','EOTH 全息'],['PX20','2× 棱镜'],['KV','KV 4×'],['VX16','1–6× 变倍'],['TX800','热成像']],0);
+panel('device',[['FL01','战术手电'],['RL01','红色镭射'],['BL01','赐福镭射']],2);
+</script></html>

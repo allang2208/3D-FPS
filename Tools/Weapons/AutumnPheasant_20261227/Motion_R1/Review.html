@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>秋林飞雉 · 动作审片</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101619;color:#eeeae2;font:15px "Microsoft YaHei UI",sans-serif}header,main,footer{width:96%;max-width:1850px;margin:auto}
+header{padding:23px 0 17px;display:flex;align-items:baseline;gap:22px;border-bottom:1px solid #354047}h1{margin:0;font:600 25px "Microsoft YaHei UI"}small,code,.num{color:#c5ab81;font:14px Consolas,monospace}header small{letter-spacing:2px}header code{margin-left:auto}main{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:24px;padding:22px 0 0}
+video{display:block;width:100%;max-height:68vh;aspect-ratio:1.6;background:#0a0f12;border-radius:5px}button,select{background:#202b31;color:#e4e4df;border:1px solid #35444c;padding:9px 13px;border-radius:5px;cursor:pointer;font:inherit;white-space:nowrap}button:hover,select:hover{background:#2e4049}.live{background:#d4b47e!important;color:#151a1d!important;border-color:#d4b47e}
+#bar,#tools,#data{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#tools{margin:14px 0}#bar{margin-top:12px}input{flex:1;accent-color:#dfbb7d}aside{border-left:1px solid #394249;padding-left:17px}#list{overflow:auto;max-height:74vh;scrollbar-color:#4d5c65 #131c21}aside button{border:0;border-bottom:1px solid #283337;width:100%;text-align:left;display:grid;grid-template-columns:36px 1fr 56px;align-items:center;padding:13px 8px;background:transparent}
+aside .active{background:#26363b;color:#e8ca93;box-shadow:inset 3px 0 #ddb171}aside time{color:#8da1ab;font:14px Consolas,monospace;text-align:right}h2{font-size:15px;font-weight:500;color:#a1b5bc;margin:1px 0 10px;padding-left:7px}
+#data{margin-top:15px;gap:19px}#data b{font-size:20px}#events button{padding:5px 9px;color:#eed1a5;margin:3px 6px 0 0;font-size:13px}
+footer{color:#8da0aa;border-top:1px solid #303c40;margin-top:17px;padding:17px 0 28px;font-size:13px;line-height:1.9}
+@media(max-width:950px){main{display:block}aside{margin-top:20px;padding-left:0;border-left:0}header small{display:none}video{max-height:none}#list{max-height:36vh}}
+</style>
+<header><small>LOCKWOOD 300</small><h1>秋林飞雉 · 动作审片</h1><code>R4 / MOTION 01</code></header>
+<main><section>
+<video id="v" controls preload="auto" playsinline poster="Cycles_1580.png"></video>
+<div id="bar"><code id="frame"></code><input id="seek" type="range" min="1" step="1"><code id="total"></code></div>
+<div id="tools"><button id="play" class="live">播放</button><button id="prev">← 前一帧</button><button id="next">后一帧 →</button>
+<button id="loop">循环本段</button><select id="rate" aria-label="播放速度"><option value="1">原片速率</option><option value="0.75">0.75 ×</option><option value="0.5">0.50 ×</option><option value="0.25">0.25 ×</option></select>
+<button id="switch">换弹双机位 · 半速</button></div>
+<div id="data"><b id="title"></b><code id="span"></code><div id="events"></div></div>
+</section><aside><h2 id="listtitle">动作目录</h2><div id="list"></div></aside></main>
+<footer>空格 播放或暂停　 ·　← → 逐帧　 ·　L 循环当前动作　 ·　F 全屏<br>画面编号对应 Blender 母版的 60 帧时间线。半速片保留全部换弹帧，声音同步放慢。点击出壳、落位标签可直接停在相应帧。</footer>
+<script>
+const data=__TAKES__;
+const $=id=>document.getElementById(id),v=$('v'),seq=[3,5,10,12],all=data.map((_,i)=>i);
+let half=false,looping=false,idx=-1,entries=[],mapping=[],cur=0,gen=0;
+function frameIndex(){return Math.min(mapping.length-1,Math.max(0,Math.floor(v.currentTime*(half?30:60)+.001)))}
+function choose(q){idx=q.i;const a=data[idx];$('title').textContent=a.title;$('span').textContent='F '+a.start+' — '+a.end;
+document.querySelectorAll('#list button').forEach(b=>b.classList.toggle('active',Number(b.dataset.id)===idx));
+const active=document.querySelector('#list .active');if(active){const p=$('list'),r=active.getBoundingClientRect(),t=p.getBoundingClientRect();if(r.top<t.top||r.bottom>t.bottom)p.scrollTop+=r.top-t.top-p.clientHeight/2}
+$('events').replaceChildren();const markers={'eject_1':'出壳 A','eject_2':'出壳 B','seat_1':'落位 A','seat_2':'落位 B'};
+a.events.forEach(([dt,name])=>{let b=document.createElement('button');b.textContent=markers[name]+' · '+(a.start+dt);b.onclick=()=>{v.pause();jump(q.first+dt)};$('events').append(b)})}
+function paint(n){let q=mapping[n];if(!q)return;cur=n;if(q.i!==idx)choose(q);$('frame').textContent='F '+String(q.frame).padStart(4,'0');$('seek').value=n+1;$('total').textContent=(n-q.first+1)+' / '+data[idx].length}
+function jump(n){n=Math.max(0,Math.min(mapping.length-1,n));v.currentTime=(n+.15)/(half?30:60);paint(n)}
+function mode(dual,frame=1){const g=++gen,p=!v.paused;v.pause();half=dual;idx=-1;entries=[];mapping=[];$('list').replaceChildren();
+(dual?seq:all).forEach(i=>{const a=data[i],first=mapping.length;let e={i,first,last:first+a.length-1};entries.push(e);
+for(let k=0;k<a.length;k++)mapping.push({...e,frame:a.start+k});
+let b=document.createElement('button');b.dataset.id=i;b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span><span>'+a.title+'</span><time>'+((a.length)/(dual?30:60)).toFixed(2)+'s</time>';
+b.onclick=()=>{jump(first);v.play()};$('list').append(b)});
+$('seek').max=mapping.length;$('listtitle').textContent=dual?'换弹慢放   /   04':'动作目录   /   34';$('switch').textContent=dual?'返回全动作':'换弹双机位 · 半速';
+const anchor=Math.max(0,mapping.findIndex(q=>q.frame===frame));paint(anchor);
+v.onloadedmetadata=()=>{if(g!==gen)return;v.playbackRate=Number($('rate').value);jump(anchor);if(p)v.play()};v.src=dual?'AP_Loading_05x.mp4':'AP_All_60.mp4'}
+function advance(){if(!v.paused&&mapping.length){const n=frameIndex(),q=mapping[cur];if(looping&&q&&n>q.last){jump(q.first)}else paint(n)}requestAnimationFrame(advance)}
+$('play').onclick=()=>v.paused?v.play():v.pause();v.onplay=()=>$('play').textContent='暂停';v.onpause=()=>$('play').textContent='播放';
+v.onended=()=>{if(looping){jump(mapping[cur].first);v.play()}};
+v.onseeked=()=>paint(frameIndex());$('seek').oninput=e=>jump(+e.target.value-1);
+$('prev').onclick=()=>{v.pause();jump(cur-1)};$('next').onclick=()=>{v.pause();jump(cur+1)};
+$('loop').onclick=()=>{looping=!looping;$('loop').classList.toggle('live',looping)};
+$('switch').onclick=()=>mode(!half,mapping[cur].frame);$('rate').onchange=e=>v.playbackRate=+e.target.value;
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;let key={'Space':'play','ArrowLeft':'prev','ArrowRight':'next','KeyL':'loop'}[e.code];if(key){e.preventDefault();$(key).click()}if(e.code==='KeyF')v.requestFullscreen()});
+mode(false);advance();
+</script></html>

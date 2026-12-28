@@ -1,5 +1,6 @@
 #include "ColdSteelStatusModel.h"
 #include "../Weapons/WeaponReloadStages.h"
+#include "../Weapons/OverUnder725Assets.h"
 #include "../FPSGAMECharacter.h"
 #include "../Skills/ColdSteelSkillRules.h"
 #include "Dom/JsonObject.h"
@@ -84,7 +85,12 @@ float UColdSteelStatusModel::AmmoDamageMultiplier(const FColdSteelItem& Item) co
 float UColdSteelStatusModel::AmmoArmorPenetration(const FColdSteelItem& Item) const
 {const auto* Type=AmmoType(AmmoDefinitionFor(Item));return Type?Type->PhysicalArmorPenetration:0.f;}
 int32 UColdSteelStatusModel::AmmoProjectileCount(const FColdSteelItem& Item,int32 DefaultCount) const
-{const auto* Type=AmmoType(AmmoDefinitionFor(Item));return Type&&Type->ProjectileCount>0?Type->ProjectileCount:DefaultCount;}
+{
+    const FString AmmoId=AmmoDefinitionFor(Item);
+    const auto* Type=AmmoType(AmmoId);
+    const int32 Count=Type && Type->ProjectileCount>0 ? Type->ProjectileCount : DefaultCount;
+    return OverUnder725::ResolveProjectileCount(Item.Definition,AmmoId,Count);
+}
 float UColdSteelStatusModel::AmmoRangeMultiplier(const FColdSteelItem& Item) const
 {const auto* Type=AmmoType(AmmoDefinitionFor(Item));return Type?Type->RangeMultiplier:1.f;}
 bool UColdSteelStatusModel::AddAmmoToState(FColdSteelProfile& State,const FString& Id,int64 Count) const

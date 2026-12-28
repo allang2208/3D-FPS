@@ -13902,5 +13902,194 @@
         "value": "前握把"
       }
     ]
+  },
+  "ue_725": {
+    "id": "ue_725",
+    "fire_sound": "/Game/Weapons/OverUnder725/Audio/S_725_shot_1.S_725_shot_1",
+    "name": "725双管散弹枪",
+    "category": "weapon",
+    "type": "武器",
+    "equipSlot": "weapon",
+    "weaponType": "shotgun",
+    "weaponTypeTag": "霰弹枪",
+    "isTwoHanded": true,
+    "stack_max": 1,
+    "grid_w": 4,
+    "grid_h": 2,
+    "icon": "Icons/ue_725.png",
+    "ue_icon": "Icons/ue_725.png",
+    "stats": [
+      {
+        "name": "物理攻击",
+        "value": "264"
+      },
+      {
+        "name": "弹匣容量",
+        "value": "2"
+      }
+    ],
+    "desc": "上下排列的双管配着打蜡胡桃木枪托，银色机匣上刻有飞雉与卷叶纹。使用12号弹药，按 V 切换单发与双管齐射。"
+  },
+  "craft_plan_assemble_725": {
+    "id": "craft_plan_assemble_725",
+    "name": "制作图纸·725双管散弹枪",
+    "type": "装备制作图纸",
+    "category": "blueprint",
+    "rarity": "common",
+    "grade": "common",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 200,
+    "sell_souls": 100,
+    "icon": "Icons/equipment_craft_plan.png",
+    "ue_icon": "Icons/equipment_craft_plan.png",
+    "icon_fallback": "图纸",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_CraftIvory.MI_CraftIvory",
+    "craft_recipe": "assemble_725",
+    "craft_station": "枪械装配台",
+    "craft_output": "ue_725",
+    "craft_icon": "Icons/ue_725.png",
+    "craft_plate": 125,
+    "desc": "灰白绳封装的725双管散弹枪制作图纸。在背包中右键使用，消耗一卷，将图纸记入图册并解锁枪械装配台的对应配方。已学会的图纸可在任意商店出售。"
+  },
+  "mod_plan_ue_725_stock_725_xuanyu": {
+    "id": "mod_plan_ue_725_stock_725_xuanyu",
+    "name": "改造设计图·725竞赛战术后托",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "stock",
+    "mod_option": "725_xuanyu",
+    "mod_option_name": "725竞赛战术后托",
+    "mod_slot_label": "枪托",
+    "mod_weapons": [
+      "ue_725"
+    ],
+    "mod_scope_label": "725双管散弹枪",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·725竞赛战术后托",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "725双管散弹枪专属的特殊改造设计图。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台枪托栏的「725竞赛战术后托」。已学会的设计图可在商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "725双管散弹枪"
+      },
+      {
+        "name": "安装槽位",
+        "value": "枪托"
+      }
+    ]
+  },
+  "mod_plan_ue_725_barrel_725_short_barrel": {
+    "id": "mod_plan_ue_725_barrel_725_short_barrel",
+    "name": "改造设计图·725·短枪管",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "barrel",
+    "mod_option": "725_short_barrel",
+    "mod_option_name": "短枪管",
+    "mod_slot_label": "枪管",
+    "mod_weapons": [
+      "ue_725"
+    ],
+    "mod_scope_label": "725双管散弹枪",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·725·短枪管",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "725双管散弹枪专属的特殊改造设计图。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台枪管栏的「短枪管」。已学会的设计图可在商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "725双管散弹枪"
+      },
+      {
+        "name": "安装槽位",
+        "value": "枪管"
+      }
+    ]
+  },
+  "mod_plan_ue_725_reload_device_725_fast_load": {
+    "id": "mod_plan_ue_725_reload_device_725_fast_load",
+    "name": "改造设计图·725·双联快速装填",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "reload_device",
+    "mod_option": "725_fast_load",
+    "mod_option_name": "双联快速装填",
+    "mod_slot_label": "装填装置",
+    "mod_weapons": [
+      "ue_725"
+    ],
+    "mod_scope_label": "725双管散弹枪",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·725·双联快速装填",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "725双管散弹枪专属的特殊改造设计图。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台装填装置栏的「双联快速装填」。已学会的设计图可在商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "725双管散弹枪"
+      },
+      {
+        "name": "安装槽位",
+        "value": "装填装置"
+      }
+    ]
   }
 }

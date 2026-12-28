@@ -71,8 +71,9 @@ void UM4GunsmithWidget::RefreshPresentation()
     {
     ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(S,P,I);
     ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(B,P,I);
-    const double ADSMultiplier=P->ADSTimeMultiplier();
-    Row(ColdSteelWeaponText::ADS,B.ADS*1000*ADSMultiplier,S.ADS*1000*ADSMultiplier,0,TEXT(" ms"),true);
+    const double BeforeADS=ColdSteelWeaponStats::FirearmADS(P,B.ADS);
+    const double AfterADS=ColdSteelWeaponStats::FirearmADS(P,S.ADS);
+    Row(ColdSteelWeaponText::ADS,BeforeADS*1000,AfterADS*1000,0,TEXT(" ms"),true);
     Row(ColdSteelWeaponText::Capacity,B.Capacity,S.Capacity,0,TEXT(" 发"));
     // Reload rows go through the shared stack (敏捷 × 快手 × 附魔 × 配件) so the
     // panel shows the time the player actually spends.

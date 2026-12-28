@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "OverUnder725Assets.h"
 #include "DesertEagleFerro.h"
 #include "PolymerMagazine.h"
 #include "../Weapons/PojunGrip.h"
@@ -38,6 +39,11 @@ inline bool IsSharedSpecialBowstring(const FString& Slot,const FString& Id)
 }
 inline EGunsmithModificationTier Tier(const FString& Weapon,const FString& SlotKey,const FString& Id)
 {
+    if(Weapon==OverUnder725::Id &&
+        ((SlotKey==OverUnder725::BarrelSlot && Id==OverUnder725::ShortBarrel) ||
+         (SlotKey==TEXT("stock") && Id==TEXT("725_xuanyu")) ||
+         (SlotKey==TEXT("reload_device") && Id==OverUnder725::QuickLoad)))
+        return EGunsmithModificationTier::Special;
     if(SlotKey==TEXT("magazine")&&PolymerMagazine::Supports(Weapon)&&PolymerMagazine::IsOption(Id))
         return EGunsmithModificationTier::Special;
     if(Weapon==QBZ191Obsidian::Weapon)

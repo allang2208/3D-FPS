@@ -1,4 +1,5 @@
 #include "ColdSteelGunAssemblyWidget.h"
+#include "ColdSteelAmmoPresentation.h"
 #include "DevelopmentItemPicker.h"
 #include "../Development/DevelopmentTuningSubsystem.h"
 #include "ColdSteelHUDWidget.h"
@@ -202,7 +203,7 @@ void UColdSteelGunAssemblyWidget::RefreshAmmoCard()
             Set(AmmoActionLabel,FString::Printf(TEXT("制作 %lld 发"),R->OutputCount*AmmoBatch));
             Set(AmmoDescription,Type->Description);
             FString Effects=FString::Printf(TEXT("伤害倍率 ×%.2f · 物理护甲忽略 %.0f%%"),Type->DamageMultiplier,Type->PhysicalArmorPenetration*100.f);
-            if(Type->ProjectileCount>0)Effects+=FString::Printf(TEXT("\n每发 %d 枚弹丸 · 射程倍率 ×%.2f"),Type->ProjectileCount,Type->RangeMultiplier);
+            if(Type->ProjectileCount>0)Effects+=FString::Printf(TEXT("\n%s · 射程倍率 ×%.2f"),*ColdSteelAmmo::CountText(*Type),Type->RangeMultiplier);
             Set(AmmoEffects,Effects);
             const FString Names=AmmoCompatibleWeapons.FindRef(Type->Group);
             Set(AmmoCompatibility,TEXT("适配枪械：")+(Names.IsEmpty()?FString(TEXT("暂无已接入枪械")):Names));

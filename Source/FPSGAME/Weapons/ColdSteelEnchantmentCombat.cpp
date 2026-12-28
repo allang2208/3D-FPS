@@ -47,7 +47,7 @@ FWeaponHandling ColdSteelCombat::ComposureHandling(AActor* Shooter,const FWeapon
     if(!Status)return Base;
     auto Result=Base.WithStabilityMultiplier(1.f+Status->ComposureStabilityBonus());
     const float Recoil=Status->ComposureRecoilMultiplier();
-    Result.RecoilIndex*=Recoil;Result.RecoilScale*=Recoil;
+    Result.MultiplyRecoil(Recoil);
     return Result;
 }
 float ColdSteelCombat::ComposureRecoilMultiplier(AActor* Shooter)

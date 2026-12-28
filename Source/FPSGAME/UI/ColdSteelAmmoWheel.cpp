@@ -1,4 +1,5 @@
 #include "ColdSteelAmmoWheel.h"
+#include "ColdSteelAmmoPresentation.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelUIStyle.h"
 #include "Blueprint/WidgetTree.h"
@@ -337,7 +338,7 @@ int32 UColdSteelAmmoWheel::NativePaint(const FPaintArgs& Args,const FGeometry& G
         TextAt(Active?(Selected&&(Selected->Unlimited||Selected->Count>0)&&!Selected->Current?(Disc.bBow?TEXT("松开 R 换箭"):TEXT("松开 R 换弹")):TEXT("松开 R 取消")):FString(),Center+FVector2f(0,26*Fit/Scale),12*Fit,ColdSteelUI::TextSecondary);
         TextAt(Disc.Caption,Center-FVector2f(0,R+47/Scale),16*Fit,ColdSteelUI::HUDGoldLight,false,true);
         const FString EffectId=Selected?Selected->Id:Disc.LoadedId;
-        TextAt(Model->AmmoEffectSummary(EffectId),Center-FVector2f(0,R+24/Scale),12*Fit,ColdSteelUI::TextSecondary);
+        TextAt(ColdSteelAmmo::EffectSummary(Model->AmmoType(EffectId),Disc.Definition),Center-FVector2f(0,R+24/Scale),12*Fit,ColdSteelUI::TextSecondary);
         // ⑧ 扇区内容：图标底板（等级色标记）+ 名称 / 数量 / 状态，字号遵循 24/20/16/14/12 档位。
         for(int32 I=0;I<Count;++I)
         {

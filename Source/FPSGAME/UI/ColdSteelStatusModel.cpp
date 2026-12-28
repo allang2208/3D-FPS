@@ -80,7 +80,8 @@ double UColdSteelStatusModel::ADSTimeMultiplier() const
 {
     // 开镜耗时是既有的武器属性（配件 ads_percent 同语义）：负值缩短时间。
     // 套装效果（ST6 战术套）走同一口径叠加，浮窗与实机读这里，不另算一份。
-    return FMath::Clamp(1.+EquipmentBonus(TEXT("adsPercent"))+SetEffect(TEXT("adsPercent")),.5,1.5);
+    const double Factor=1.+EquipmentBonus(TEXT("adsPercent"))+SetEffect(TEXT("adsPercent"));
+    return FMath::IsFinite(Factor)?FMath::Max(0.,Factor):1.;
 }
 double UColdSteelStatusModel::ResourceMaximum(const FColdSteelProfile& State,bool Mana)
 {

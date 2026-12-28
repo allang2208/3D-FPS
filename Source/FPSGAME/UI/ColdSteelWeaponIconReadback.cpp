@@ -180,7 +180,7 @@ bool UColdSteelWeaponIcons::PublishReadback(const FString& K,const TArray<FColor
     Textures.Add(K,Texture);auto& E=Cache.Add(K);E.Use=++Serial;E.Brush.SetResourceObject(Texture);E.Brush.ImageSize=FVector2D(Width,Height);E.Brush.DrawAs=ESlateBrushDrawType::Image;
     // The live brush uses the same silhouette framing as its catalog fallback.
     if(!Queue.IsEmpty()&&(ColdSteelStaff::IsStaff(Queue[0].Item)||
-        ColdSteelInventory::IsOneHandedMelee(Queue[0].Item)||Queue[0].Item.Definition==TEXT("ue_m870")))
+        ColdSteelInventory::IsOneHandedMelee(Queue[0].Item)||Queue[0].Item.Definition==TEXT("ue_725")||Queue[0].Item.Definition==TEXT("ue_m870")))
         ColdSteelStaffIcon::FrameVisiblePixels(E.Brush,Pixels.GetData(),Width,Height);
     ++Completed;UE_LOG(LogTemp,Display,TEXT("WeaponIcon: ready key=%s visible=%d renders=%d"),*K,Visible,Completed);return true;
 }

@@ -2879,6 +2879,144 @@
       "metal_count": 12
     },
     {
+      "id": "assemble_725",
+      "output": "ue_725",
+      "inputs": [
+        {
+          "item": "search_assembly_component_box",
+          "count": 1
+        }
+      ],
+      "camera": [
+        20,
+        0,
+        215
+      ],
+      "look_at": [
+        75,
+        0,
+        99
+      ],
+      "position_tolerance_cm": 5,
+      "angle_tolerance_deg": 18,
+      "calibration_seconds": 34.0,
+      "parts": [
+        {
+          "id": "barrel",
+          "name": "上下双管",
+          "mesh": "/Game/Weapons/OverUnder725/Assembly/SM_725_barrel",
+          "target": [
+            77.88149976730347,
+            -19.52267289161682,
+            98.0
+          ],
+          "extent": [
+            2.6065001487731934,
+            30.477327346801758,
+            1.6750000715255737
+          ],
+          "loose": [
+            57,
+            -8,
+            96.97500007152557
+          ],
+          "angle": 9,
+          "radius": 4.106500148773193
+        },
+        {
+          "id": "stock",
+          "name": "胡桃木枪托",
+          "mesh": "/Game/Weapons/OverUnder725/Assembly/SM_725_stock",
+          "target": [
+            84.64250007271767,
+            31.570813059806824,
+            98.0
+          ],
+          "extent": [
+            7.8125,
+            18.470815658569336,
+            2.1079490184783936
+          ],
+          "loose": [
+            109,
+            20,
+            97.40794901847839
+          ],
+          "angle": -15,
+          "radius": 9.3125
+        },
+        {
+          "id": "forend",
+          "name": "胡桃木护木",
+          "mesh": "/Game/Weapons/OverUnder725/Assembly/SM_725_forend",
+          "target": [
+            79.70605903863907,
+            -5.683500319719315,
+            98.0
+          ],
+          "extent": [
+            2.423940896987915,
+            11.666500091552734,
+            2.1092331409454346
+          ],
+          "loose": [
+            107,
+            -22,
+            97.40923314094543
+          ],
+          "angle": 24,
+          "radius": 3.923940896987915
+        },
+        {
+          "id": "trigger",
+          "name": "镀金扳机",
+          "mesh": "/Game/Weapons/OverUnder725/Assembly/SM_725_trigger",
+          "target": [
+            82.63767409697175,
+            16.48051142692566,
+            98.0
+          ],
+          "extent": [
+            1.210971474647522,
+            1.257526159286499,
+            0.34200000762939453
+          ],
+          "loose": [
+            62,
+            34,
+            95.64200000762939
+          ],
+          "angle": -42,
+          "radius": 3.5
+        }
+      ],
+      "body_mesh": "/Game/Weapons/OverUnder725/Assembly/SM_725_body",
+      "body_position": [
+        80.40401303768158,
+        15.242679417133331,
+        98.0
+      ],
+      "legacy_inputs": [
+        {
+          "item": "ironIngot",
+          "count": 16
+        },
+        {
+          "item": "copperIngot",
+          "count": 5
+        },
+        {
+          "item": "wood",
+          "count": 2
+        },
+        {
+          "item": "search_assembly_component_box",
+          "count": 2
+        }
+      ],
+      "metal_count": 8
+    },
+    {
       "id": "assemble_m870",
       "output": "ue_m870",
       "inputs": [

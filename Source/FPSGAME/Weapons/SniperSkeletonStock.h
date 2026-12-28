@@ -26,9 +26,14 @@ inline FString Family(const FString& Definition)
 inline bool Supports(const FString& Definition){return !Family(Definition).IsEmpty();}
 inline constexpr const TCHAR* M24Root=TEXT("/Game/Weapons/M24/ReceiverGripRebuild20261031");
 inline bool IsReplacement(const FString& Definition,const FString& Variant)
-{return (Variant==Id&&Supports(Definition))||(Definition==TEXT("ue_m24")&&Variant==M24CarbonId);}
+{
+    return (Variant==Id&&Supports(Definition))||(Definition==TEXT("ue_m24")&&Variant==M24CarbonId)
+        ||(Definition==TEXT("ue_svch")&&Variant==TEXT("qr_performance"));
+}
 inline FString MeshPath(const FString& Definition,bool Advanced=false,const FString& Variant=Id)
 {
+    if(Definition==TEXT("ue_svch") && Variant==TEXT("qr_performance"))
+        return TEXT("/Game/Weapons/QRPerformanceStock/Meshy20260913/SVCH/SM_PerformanceStock");
     if(Definition==TEXT("ue_svch") && Variant==TEXT("skeleton"))
         return TEXT("/Game/Weapons/SkeletonFamily20261218/SVCH/SM_SVCH_skeleton");
     if(Definition==TEXT("ue_m24"))

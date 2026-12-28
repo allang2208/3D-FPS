@@ -1,0 +1,100 @@
+{
+  "batch": "AutumnPheasantCloseout_20261229",
+  "manifestSha256": "4C69B981275DF7B290237D9E21EDBCE9097A47A16E646D6B83BB1407C8C16D0C",
+  "logicalBytes": 28940353995,
+  "archiveBytes": 16362574320,
+  "uniqueContent": 1457,
+  "moved": {
+    "F": 8844167138,
+    "files": 1957,
+    "D": 20096186857,
+    "skipped": 0
+  },
+  "byReason": {
+    "retire-authoring": {
+      "count": 653,
+      "bytes": 10462132315,
+      "reason": "Intermediate model, discarded animation take or bake scratch. R6 and Motion_R4 retained"
+    },
+    "retire-output": {
+      "count": 623,
+      "bytes": 3627092541,
+      "reason": "One-off generation or analysis output. Published model and final receipts retained"
+    },
+    "retire-rollback": {
+      "count": 85,
+      "bytes": 567907951,
+      "reason": "Prior state only, now kept in this reversible archive. No active game package in scope"
+    },
+    "retire-staged": {
+      "count": 172,
+      "bytes": 5946988602,
+      "reason": "Staging copy or previous export. Final external art batch and UE import sources retained"
+    },
+    "retire-cad-stage": {
+      "count": 16,
+      "bytes": 32425843,
+      "reason": "CAD staging files. Released ortho CAD retained"
+    },
+    "retire-review": {
+      "count": 134,
+      "bytes": 979939470,
+      "reason": "Review media / motion demonstration, superseded by editable final packages"
+    },
+    "retire-grip": {
+      "count": 8,
+      "bytes": 51277417,
+      "reason": "Replaced grip art and poses. Competition_R1 package and source poses retained"
+    },
+    "retire-icon": {
+      "count": 8,
+      "bytes": 6435838,
+      "reason": "Old option image. Competition_R1 or Icons_R2 retained"
+    },
+    "retire-concept": {
+      "count": 11,
+      "bytes": 2151673062,
+      "reason": "Pre-production rendition. Final CAD, Stock_R1 master and Retopo_R1 retained"
+    },
+    "retire-archive": {
+      "count": 7,
+      "bytes": 3058781984,
+      "reason": "Stage distribution ZIP. Approved R6, Motion_R4 and CAD retained"
+    },
+    "retire-motion": {
+      "count": 25,
+      "bytes": 716593108,
+      "reason": "Earlier motion. Motion_R4 and Game_R1 tracks retained"
+    },
+    "retire-body": {
+      "count": 122,
+      "bytes": 1254248630,
+      "reason": "Earlier body. R6 and final relief plates retained"
+    },
+    "retire-stock": {
+      "count": 2,
+      "bytes": 65910904,
+      "reason": "Old high-mesh export. Retopo_R1 FBX and original editable Stock_R1 retained"
+    },
+    "retire-cad-zip": {
+      "count": 1,
+      "bytes": 14460940,
+      "reason": "Repackaged reference sheet. Original DXF and SVG retained"
+    },
+    "retire-probe": {
+      "count": 6,
+      "bytes": 8630,
+      "reason": "One-use authoring probe. Approved version and rebuild scripts retained"
+    },
+    "retire-cache": {
+      "count": 38,
+      "bytes": 200563,
+      "reason": "Regenerable Python bytecode. Production code retained"
+    },
+    "retire-build-copy": {
+      "count": 46,
+      "bytes": 4276197,
+      "reason": "Duplicate of the BuildQueueV3_20261228 release archive"
+    }
+  }
+}

@@ -678,5 +678,22 @@
         "perEnhance": 0.14
       }
     ]
+  },
+  "ue_725": {
+    "base": 264,
+    "enhanceFlat": 26.4,
+    "attrs": [
+      {
+        "key": "con",
+        "base": 5.28,
+        "perEnhance": 2.64
+      },
+      {
+        "key": "wis",
+        "base": 13.2,
+        "perEnhance": 3.96
+      }
+    ],
+    "source": "725 (12 pellets per shell, 2x M870 per pellet, Balance_R2)"
   }
 }

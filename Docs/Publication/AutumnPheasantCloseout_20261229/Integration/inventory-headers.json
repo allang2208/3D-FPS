@@ -1,0 +1,279 @@
+{
+  "AfterManual/Source/FPSGAME/Building/CampfireSharedTypes.h": {
+    "base_sha256": "ad8e6644c0de12527b97249d97066a5b0a62d512f1b8b77e4b50e15e5b2e314d",
+    "result_sha256": "dfbf0896f89bae80cdf11443cbd0f141a1fa514ab96a41e2f071b41ef8990d28",
+    "delta": "--- a/Source/FPSGAME/Building/CampfireSharedTypes.h\n+++ b/Source/FPSGAME/Building/CampfireSharedTypes.h\n@@ -1,7 +1,7 @@\n #pragma once\n #include \"CoreMinimal.h\"\n #include \"GameFramework/SaveGame.h\"\n-#include \"../UI/ColdSteelInventoryTypes.h\"\n+#include \"../UI/ColdSteelItemInstance.h\"\n #include \"CampfireSharedTypes.generated.h\"\n \n USTRUCT()\n"
+  },
+  "AfterManual/Source/FPSGAME/Building/VoxelBuildTypes.h": {
+    "base_sha256": "f53dbf875410b4d484aec74c1462fcbe7261a10a796776dd7557bd98a58fec4f",
+    "result_sha256": "1fc74d8ceb8287dccd4e3adb186192a130603d311cd874adfb8a86c96f7a312c",
+    "delta": "--- a/Source/FPSGAME/Building/VoxelBuildTypes.h\n+++ b/Source/FPSGAME/Building/VoxelBuildTypes.h\n@@ -1,6 +1,6 @@\n #pragma once\n #include \"CoreMinimal.h\"\n-#include \"../UI/ColdSteelInventoryTypes.h\"\n+#include \"../UI/ColdSteelItemInstance.h\"\n #include \"VoxelBuildTypes.generated.h\"\n \n // An invalid Volume identifies the original world-aligned voxel lattice.\n"
+  },
+  "AfterManual/Source/FPSGAME/Combat/CombatItemFormula.h": {
+    "base_sha256": "6c3c86acbfd29bfdfcbfa92fe37aa73bdf51cbd9fcecfee84d7a951592801cbf",
+    "result_sha256": "0cf8e55b951bacd7b2e7cdeee5bafc32374b98ef392dd383e664e8b8313911a0",
+    "delta": "--- a/Source/FPSGAME/Combat/CombatItemFormula.h\n+++ b/Source/FPSGAME/Combat/CombatItemFormula.h\n@@ -1,5 +1,5 @@\n #pragma once\n-#include \"../UI/ColdSteelInventoryTypes.h\"\n+#include \"../UI/ColdSteelItemInstance.h\"\n #include \"Dom/JsonObject.h\"\n namespace CombatItemFormula\n {\n"
+  },
+  "AfterManual/Source/FPSGAME/Items/PortableJournal.h": {
+    "base_sha256": "296e204bc6e69660e129f8bd47b9f517ae7afaf276fded5bdceadd0ce56f5287",
+    "result_sha256": "c05cafae3f2741d8d13fcc4d47817d6315b4811b6ae61fafa75e382ec5ff879b",
+    "delta": "--- a/Source/FPSGAME/Items/PortableJournal.h\n+++ b/Source/FPSGAME/Items/PortableJournal.h\n@@ -1,6 +1,6 @@\n #pragma once\n \n-#include \"../UI/ColdSteelInventoryTypes.h\"\n+#include \"../UI/ColdSteelItemInstance.h\"\n \n namespace ColdSteelInventory\n {\n"
+  },
+  "AfterManual/Source/FPSGAME/Multiplayer/PistolAmmoHelpers.h": {
+    "base_sha256": "6669df1487bf22062be48c90272ee1412ca9b1a3f79fb00c88a3ca1fe9a9d0f5",
+    "result_sha256": "8b33742b7bba97f5002ae6cb154f45c0602518cb5447892f5fed5a6fcd5393f0",
+    "delta": "--- a/Source/FPSGAME/Multiplayer/PistolAmmoHelpers.h\n+++ b/Source/FPSGAME/Multiplayer/PistolAmmoHelpers.h\n@@ -1,5 +1,5 @@\n #pragma once\n-#include \"../UI/ColdSteelInventoryTypes.h\"\n+#include \"../UI/ColdSteelItemRules.h\"\n #include \"../Weapons/WeaponReloadStages.h\"\n #include \"Dom/JsonObject.h\"\n #include \"Serialization/JsonSerializer.h\"\n"
+  },
+  "AfterManual/Source/FPSGAME/Production/ConicalHammerSeat.h": {
+    "base_sha256": "54668ce9dc3e20135d50ddb37091cc3cce8c3c933bcd6cb228742ecf6d76054b",
+    "result_sha256": "db41623d41bfe08cf42cf836f1f7923825133b19036a3250d7ce273cc5c691d0",
+    "delta": "--- a/Source/FPSGAME/Production/ConicalHammerSeat.h\n+++ b/Source/FPSGAME/Production/ConicalHammerSeat.h\n@@ -1,5 +1,5 @@\n #pragma once\n-#include \"../UI/ColdSteelInventoryTypes.h\"\n+#include \"../UI/ColdSteelItemRules.h\"\n #include \"../UI/ColdSteelItemReadCache.h\"\n #include \"../Combat/WeaponDamageTypes.h\"\n #include \"Dom/JsonObject.h\"\n"
+  },
+  "AfterManual/Source/FPSGAME/Production/ProductionToolComponent.h": {
+    "base_sha256": "88636639435c6b47f2230c10b2aec400209b111a816a0cf6d1f189b000d15e63",
+    "result_sha256": "64a58fe7e3adb02d549491e7a3840404b2fba8ffbf5aa59b3b0ee39bbac7dbd5",
+    "delta": "--- a/Source/FPSGAME/Production/ProductionToolComponent.h\n+++ b/Source/FPSGAME/Production/ProductionToolComponent.h\n@@ -36,6 +36,7 @@\n class AThunderHammerThrown;\n class ULineBatchComponent;\n struct FColdSteelItem;\n+struct FColdSteelProfile;\n struct FStreamableHandle;\n \n /** Local production-tool presentation. Profile owns inventory and depletion commits. */\n"
+  },
+  "AfterManual/Source/FPSGAME/Production/ProductionToolEnhance.cpp": {
+    "base_sha256": "dffab0701e3b6a0144035ef3468c477151bc17f42065ec64c31ea0a9a827ef91",
+    "result_sha256": "21fa19b90c302b9d3974e93dfe208be74726e1aeaecc28f6870ebff1b3edb46c",
+    "delta": "--- a/Source/FPSGAME/Production/ProductionToolEnhance.cpp\n+++ b/Source/FPSGAME/Production/ProductionToolEnhance.cpp\n@@ -1,4 +1,5 @@\n #include \"ProductionToolEnhance.h\"\n+#include \"../UI/ColdSteelItemRules.h\"\n #include \"Misc/FileHelper.h\"\n #include \"Misc/Paths.h\"\n #include \"Serialization/JsonSerializer.h\"\n"
+  },
+  "AfterManual/Source/FPSGAME/Production/ProductionToolEnhance.h": {
+    "base_sha256": "f04d549dfc8b9697eae50a437c54ab16c1d8e19871da2d184f2f6cbdaf3854c8",
+    "result_sha256": "c2d17479dc4a4ddb82b61c2892d817840091ed68180f5807aa94b3757bf9d8ca",
+    "delta": "--- a/Source/FPSGAME/Production/ProductionToolEnhance.h\n+++ b/Source/FPSGAME/Production/ProductionToolEnhance.h\n@@ -1,6 +1,6 @@\n #pragma once\n #include \"CoreMinimal.h\"\n-#include \"../UI/ColdSteelInventoryTypes.h\"\n+#include \"../UI/ColdSteelItemInstance.h\"\n \n /**\n  * 采集工具（伐木斧、矿镐）强化金属材质阶梯目录（`ColdSteelData/tool-enhance.json`）。\n"
+  },
+  "AfterManual/Source/FPSGAME/Production/ProductionToolStats.h": {
+    "base_sha256": "7a803cb49c065113927db21c60cb22af46795779ee4f18bd3711733c86da860a",
+    "result_sha256": "4fca31cf2b8e52cd507238ca2d933e7d8e6d8fd1165c891fe9964157b487d7ee",
+    "delta": "--- a/Source/FPSGAME/Production/ProductionToolStats.h\n+++ b/Source/FPSGAME/Production/ProductionToolStats.h\n@@ -1,6 +1,6 @@\n #pragma once\n #include \"CoreMinimal.h\"\n-#include \"../UI/ColdSteelInventoryTypes.h\"\n+#include \"../UI/ColdSteelItemInstance.h\"\n #include \"../Combat/WeaponDamageTypes.h\"\n #include \"../Weapons/GunsmithSystem.h\"\n \n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelBowIcon.cpp": {
+    "base_sha256": "ef9af5784015fe1d62306f0fb69a71ae371029f84256328256e351f2eb5619bb",
+    "result_sha256": "f587a00304e362ee235289220d0ecfd714e7f8db835d30f96d1f330cbacc894f",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelBowIcon.cpp\n+++ b/Source/FPSGAME/UI/ColdSteelBowIcon.cpp\n@@ -1,4 +1,5 @@\n #include \"ColdSteelWeaponIcons.h\"\n+#include \"ColdSteelItemRules.h\"\n #include \"ColdSteelMeleePreview.h\"\n #include \"../Weapons/Bow/BowAssembly.h\"\n #include \"Engine/World.h\"\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelCampfirePanel.h": {
+    "base_sha256": "2beac62d18269b59390815e2f102818c8aebb00bb90c2f93cbde918b8c9f70e0",
+    "result_sha256": "9a38298263bf676fae12ec56016cb9bed8f16a936ff57a24dc588ac98195768c",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelCampfirePanel.h\n+++ b/Source/FPSGAME/UI/ColdSteelCampfirePanel.h\n@@ -1,7 +1,7 @@\n #pragma once\n #include \"CoreMinimal.h\"\n #include \"Blueprint/UserWidget.h\"\n-#include \"ColdSteelInventoryTypes.h\"\n+#include \"ColdSteelItemInstance.h\"\n #include \"ColdSteelCampfirePanel.generated.h\"\n \n class AColdSteelCampfire;\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelCodexPage.h": {
+    "base_sha256": "07f052b462f59d0912338b16e4d8962abbc06efb5d812681f4a8c46801fbd88e",
+    "result_sha256": "61f773f5d82b63027a91ebd14282c7f8026da995e4338aaaa0333bececbb7aad",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelCodexPage.h\n+++ b/Source/FPSGAME/UI/ColdSteelCodexPage.h\n@@ -3,7 +3,7 @@\n #include \"Blueprint/UserWidget.h\"\n #include \"Styling/SlateTypes.h\"\n #include \"Styling/SlateBrush.h\"\n-#include \"ColdSteelInventoryTypes.h\"\n+#include \"ColdSteelItemInstance.h\"\n #include \"../Monsters/MonsterCoreStats.h\"\n #include \"ColdSteelCodexPage.generated.h\"\n class UColdSteelStatusModel;\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelContainerSearchSubsystem.h": {
+    "base_sha256": "4b0ded59480236ac4e40278128bd8e59babed17ae8ed22aa30e53f62cb41ca4c",
+    "result_sha256": "153d33629f3100e1598ee8d0fcb88b60c313a5aa13c5f2b49f9d0321cadc8e09",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelContainerSearchSubsystem.h\n+++ b/Source/FPSGAME/UI/ColdSteelContainerSearchSubsystem.h\n@@ -1,7 +1,7 @@\n #pragma once\n #include \"CoreMinimal.h\"\n #include \"Subsystems/WorldSubsystem.h\"\n-#include \"ColdSteelInventoryTypes.h\"\n+#include \"ColdSteelItemInstance.h\"\n #include \"ColdSteelContainerSearchSubsystem.generated.h\"\n \n class APlayerController;\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelEnhancementSystem.h": {
+    "base_sha256": "d09b43cef25810f763ee8bf9e6c46c1682176f21493b3fecbec70d09d15e62ec",
+    "result_sha256": "80399d48e0091a03a2a12357baadeb22ecdc54e8433c952e4194958fc9f7be50",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelEnhancementSystem.h\n+++ b/Source/FPSGAME/UI/ColdSteelEnhancementSystem.h\n@@ -1,7 +1,7 @@\n #pragma once\n #include \"CoreMinimal.h\"\n #include \"Subsystems/GameInstanceSubsystem.h\"\n-#include \"ColdSteelInventoryTypes.h\"\n+#include \"ColdSteelItemInstance.h\"\n #include \"Dom/JsonObject.h\"\n #include \"ColdSteelEnhancementSystem.generated.h\"\n \n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelEquipmentIcon.cpp": {
+    "base_sha256": "be71f5ef2d574a991aad87b43a96061a6b545967f5734864dce199899d01fa13",
+    "result_sha256": "36a401db03ac7f9fe40432289c615da3e329bbe60acb0afb0b047e173025532f",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelEquipmentIcon.cpp\n+++ b/Source/FPSGAME/UI/ColdSteelEquipmentIcon.cpp\n@@ -1,4 +1,5 @@\n #include \"ColdSteelWeaponIcons.h\"\n+#include \"ColdSteelItemRules.h\"\n #include \"ColdSteelEquipmentIconSource.h\"\n #include \"../Weapons/Shield/ModularShieldVisual.h\"\n #include \"FPSPerformanceMetrics.h\"\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelEquipmentIconSource.h": {
+    "base_sha256": "b39b22f8f40c98d82e376d26d68d8ea52083d2291b2eea5a9f6703412b6b61b0",
+    "result_sha256": "ecdf14ad86c14e68d4750b18a81826c1034e3e7d032d5da61853ee3f5dbc8ae2",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelEquipmentIconSource.h\n+++ b/Source/FPSGAME/UI/ColdSteelEquipmentIconSource.h\n@@ -1,5 +1,5 @@\n #pragma once\n-#include \"ColdSteelInventoryTypes.h\"\n+#include \"ColdSteelItemRules.h\"\n #include \"../Characters/FPSPlayerBodyTypes.h\"\n \n // An authored display mesh can retain the wearable proportions while a pickup\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelInventoryTypes.h": {
+    "base_sha256": "4fa2c1eebf358852e9d4b955d7580b4a651f2ae5ebd8beee9b18fc1c2a5f098d",
+    "result_sha256": "1f62a8b28d9110f89aa89cfb0b15b4280e0841ef6c2de9863cdf7d604e600347",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelInventoryTypes.h\n+++ b/Source/FPSGAME/UI/ColdSteelInventoryTypes.h\n@@ -4,6 +4,7 @@\n #include \"../Skills/ColdSteelSkillProgress.h\"\n #include \"ColdSteelQuickBarTypes.h\"\n #include \"ColdSteelItemInstance.h\"\n+#include \"ColdSteelItemRules.h\"\n #include \"../Movement/HorseRosterTypes.h\"\n #include \"../Dungeon/DungeonTypes.h\"\n #include \"../Combat/ProgressiveInfectionComponent.h\"\n@@ -511,7 +512,6 @@\n     inline bool IsAlchemySpellbook(const FColdSteelItem& I) { return I.Definition==TEXT(\"ue_alchemy_spellbook\"); }\n     inline bool IsCookingManual(const FColdSteelItem& I) { return I.Definition==TEXT(\"cooking_manual\"); }\n     inline bool IsAlchemyManual(const FColdSteelItem& I) { return I.Definition==TEXT(\"alchemy_manual\"); }\n-    inline bool IsDualPistol(const FColdSteelItem& I) { return (I.Definition==TEXT(\"ue_m1911\")||I.Definition==TEXT(\"ue_g18\")||I.Definition==TEXT(\"ue_pit_viper2011\")||I.Definition==TEXT(\"ue_desert_eagle\")) || (I.Definition==TEXT(\"ue_dan_wesson715\")||I.Definition==TEXT(\"ue_rsh12\")); }\n     FPSGAME_API int32 Owner(const TArray<FColdSteelItem>& Items, int32 Place, int32 Cell);\n     /**\n      * 主手空置时顶替主武器的那把手枪：只取当前武器组配对的副手槽（6→8，9→11）。\n@@ -527,7 +527,6 @@\n         const int32 Index=Owner(P.Items,1,PairedSlot);\n         return Index>=0&&IsDualPistol(P.Items[Index])?&P.Items[Index]:nullptr;\n     }\n-    inline bool UsesKukriMoveset(const FColdSteelItem& Item);\n     /**\n      * 主手空置时独自出手的副手弯刀族近战（弯刀、斧头，2026-11-04）：只取当前武器组配对的副手槽（6→8，9→11），\n      * 规则同 LoneOffhandPistol。由左手单持呈现（单持招式镜像到左手），招式、数值与服务端回执都用这把武器。\n@@ -539,75 +538,7 @@\n         const int32 Index=Owner(P.Items,1,P.ActiveWeaponSlot==6?8:11);\n         return Index>=0&&UsesKukriMoveset(P.Items[Index])?&P.Items[Index]:nullptr;\n     }\n-    FPSGAME_API FString Text(const FColdSteelItem& Item, const TCHAR* Key);\n-    FPSGAME_API double Number(const FColdSteelItem& Item, const TCHAR* Key, double Default = 0);\n-    FPSGAME_API bool Flag(const FColdSteelItem& Item, const TCHAR* Key);\n-    inline bool IsStaff(const FColdSteelItem& Item)\n-    {\n-        return Text(Item,TEXT(\"weaponType\"))==TEXT(\"staff\");\n-    }\n-    inline bool IsShield(const FColdSteelItem& Item)\n-    {\n-        return Text(Item,TEXT(\"weaponType\"))==TEXT(\"shield\")\n-            || Text(Item,TEXT(\"offhandType\"))==TEXT(\"shield\")\n-            || Text(Item,TEXT(\"category\"))==TEXT(\"weapon_shield\");\n-    }\n-    inline bool HasMeleeCategory(const FColdSteelItem& Item)\n-    {\n-        return Text(Item,TEXT(\"category\"))==TEXT(\"weapon_melee\") && !IsStaff(Item);\n-    }\n-    inline bool IsFishingRod(const FColdSteelItem& Item)\n-    {\n-        return Item.Definition==TEXT(\"tool_fishing_rod\") || Text(Item,TEXT(\"tool_kind\"))==TEXT(\"fishing_rod\");\n-    }\n-    inline bool IsEquippedProductionTool(const FColdSteelItem& Item)\n-    {\n-        // 生产工具（伐木斧、矿镐、竹制钓竿）均装备在主手武器槽使用。\n-        return Item.Definition==TEXT(\"tool_axe\") || Item.Definition==TEXT(\"tool_pickaxe\") || IsFishingRod(Item);\n-    }\n-    inline bool IsTwoHandedBlunt(const FColdSteelItem& Item)\n-    {\n-        return Text(Item,TEXT(\"category\"))==TEXT(\"weapon_melee\") &&\n-            Text(Item,TEXT(\"weaponType\"))==TEXT(\"blunt\") && Flag(Item,TEXT(\"isTwoHanded\"));\n-    }\n-    inline bool IsMeleeWeapon(const FColdSteelItem& Item)\n-    {\n-        return Item.Definition==TEXT(\"ue_rune_sword\") || (IsEquippedProductionTool(Item) && !IsFishingRod(Item)) ||\n-            HasMeleeCategory(Item);\n-    }\n-    inline bool IsTwoHandedSword(const FColdSteelItem& Item)\n-    {\n-        return Item.Definition==TEXT(\"ue_rune_sword\") ||\n-            (IsMeleeWeapon(Item) && Text(Item,TEXT(\"weaponType\"))==TEXT(\"sword\") && Flag(Item,TEXT(\"isTwoHanded\")));\n-    }\n-    // 单手近战武器共享分类，具体外观与动作家族由各物品目录声明。\n-    inline bool IsOneHandedMelee(const FColdSteelItem& Item)\n-    {\n-        return HasMeleeCategory(Item) && !Flag(Item,TEXT(\"isTwoHanded\"));\n-    }\n-    // Keep animation/execution identity separate from weapon type and item ID.\n-    // Legacy kukri saves retain their original ID/type; new weapons opt in explicitly.\n-    inline bool UsesKukriMoveset(const FColdSteelItem& Item)\n-    {\n-        return Item.Definition==TEXT(\"ue_kukri\")||Text(Item,TEXT(\"weaponType\"))==TEXT(\"kukri\")||\n-            (IsOneHandedMelee(Item)&&Text(Item,TEXT(\"melee_animation_family\"))==TEXT(\"kukri\"));\n-    }\n-    // Equipment eligibility for blades; separate from the legacy combat/stat family classifier.\n-    inline bool IsOneHandedBlade(const FColdSteelItem& Item)\n-    {\n-        if(Text(Item,TEXT(\"category\"))!=TEXT(\"weapon_melee\")||Flag(Item,TEXT(\"isTwoHanded\")))return false;\n-        const FString Type=Text(Item,TEXT(\"weaponType\"));\n-        return UsesKukriMoveset(Item)||Type==TEXT(\"sword\")||Type==TEXT(\"knife\")||Type==TEXT(\"dagger\")||Type==TEXT(\"saber\");\n-    }\n-    // 弓是独立类别：不进近战判定，也不进枪械的 definition 白名单，\n-    // 由 `UProductionToolComponent` 之外的 `UBowWeaponComponent` 接管手上表现。\n-    inline bool IsBow(const FColdSteelItem& Item)\n-    {\n-        return Text(Item,TEXT(\"category\"))==TEXT(\"weapon_bow\") || Text(Item,TEXT(\"weaponType\"))==TEXT(\"bow\");\n-    }\n     FPSGAME_API FIntPoint Footprint(const FColdSteelItem& Item);\n-    // Authored footprint before the placement orientation is applied.\n-    FPSGAME_API FIntPoint BaseFootprint(const FColdSteelItem& Item);\n     // Orientation is 0 upright, 1 rotated, and negative keeps the current value.\n     // Square items never rotate; stored Width/Height always follow the result.\n     FPSGAME_API void ApplyOrientation(FColdSteelItem& Item, int32 Orientation);\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelItemRules.h": {
+    "base_sha256": null,
+    "result_sha256": "c5c24f5a5c844a7a7ae0798a828355f5459d2afafd81777f8b2ea04a0f20d99c",
+    "new_file": "#pragma once\n\n#include \"ColdSteelItemInstance.h\"\n\n// Item-only queries. Rules that require a player profile stay in ColdSteelInventoryTypes.\nnamespace ColdSteelInventory\n{\n    FPSGAME_API FString Text(const FColdSteelItem& Item, const TCHAR* Key);\n    FPSGAME_API double Number(const FColdSteelItem& Item, const TCHAR* Key, double Default = 0);\n    FPSGAME_API bool Flag(const FColdSteelItem& Item, const TCHAR* Key);\n    // Authored footprint before the placement orientation is applied.\n    FPSGAME_API FIntPoint BaseFootprint(const FColdSteelItem& Item);\n    inline bool IsDualPistol(const FColdSteelItem& I) { return (I.Definition==TEXT(\"ue_m1911\")||I.Definition==TEXT(\"ue_g18\")||I.Definition==TEXT(\"ue_pit_viper2011\")||I.Definition==TEXT(\"ue_desert_eagle\")) || (I.Definition==TEXT(\"ue_dan_wesson715\")||I.Definition==TEXT(\"ue_rsh12\")); }\n    inline bool IsStaff(const FColdSteelItem& Item)\n    {\n        return Text(Item,TEXT(\"weaponType\"))==TEXT(\"staff\");\n    }\n    inline bool IsShield(const FColdSteelItem& Item)\n    {\n        return Text(Item,TEXT(\"weaponType\"))==TEXT(\"shield\")\n            || Text(Item,TEXT(\"offhandType\"))==TEXT(\"shield\")\n            || Text(Item,TEXT(\"category\"))==TEXT(\"weapon_shield\");\n    }\n    inline bool HasMeleeCategory(const FColdSteelItem& Item)\n    {\n        return Text(Item,TEXT(\"category\"))==TEXT(\"weapon_melee\") && !IsStaff(Item);\n    }\n    inline bool IsFishingRod(const FColdSteelItem& Item)\n    {\n        return Item.Definition==TEXT(\"tool_fishing_rod\") || Text(Item,TEXT(\"tool_kind\"))==TEXT(\"fishing_rod\");\n    }\n    inline bool IsEquippedProductionTool(const FColdSteelItem& Item)\n    {\n        // 生产工具（伐木斧、矿镐、竹制钓竿）均装备在主手武器槽使用。\n        return Item.Definition==TEXT(\"tool_axe\") || Item.Definition==TEXT(\"tool_pickaxe\") || IsFishingRod(Item);\n    }\n    inline bool IsTwoHandedBlunt(const FColdSteelItem& Item)\n    {\n        return Text(Item,TEXT(\"category\"))==TEXT(\"weapon_melee\") &&\n            Text(Item,TEXT(\"weaponType\"))==TEXT(\"blunt\") && Flag(Item,TEXT(\"isTwoHanded\"));\n    }\n    inline bool IsMeleeWeapon(const FColdSteelItem& Item)\n    {\n        return Item.Definition==TEXT(\"ue_rune_sword\") || (IsEquippedProductionTool(Item) && !IsFishingRod(Item)) ||\n            HasMeleeCategory(Item);\n    }\n    inline bool IsTwoHandedSword(const FColdSteelItem& Item)\n    {\n        return Item.Definition==TEXT(\"ue_rune_sword\") ||\n            (IsMeleeWeapon(Item) && Text(Item,TEXT(\"weaponType\"))==TEXT(\"sword\") && Flag(Item,TEXT(\"isTwoHanded\")));\n    }\n    // 单手近战武器共享分类，具体外观与动作家族由各物品目录声明。\n    inline bool IsOneHandedMelee(const FColdSteelItem& Item)\n    {\n        return HasMeleeCategory(Item) && !Flag(Item,TEXT(\"isTwoHanded\"));\n    }\n    // Keep animation/execution identity separate from weapon type and item ID.\n    // Legacy kukri saves retain their original ID/type; new weapons opt in explicitly.\n    inline bool UsesKukriMoveset(const FColdSteelItem& Item)\n    {\n        return Item.Definition==TEXT(\"ue_kukri\")||Text(Item,TEXT(\"weaponType\"))==TEXT(\"kukri\")||\n            (IsOneHandedMelee(Item)&&Text(Item,TEXT(\"melee_animation_family\"))==TEXT(\"kukri\"));\n    }\n    // Equipment eligibility for blades; separate from the legacy combat/stat family classifier.\n    inline bool IsOneHandedBlade(const FColdSteelItem& Item)\n    {\n        if(Text(Item,TEXT(\"category\"))!=TEXT(\"weapon_melee\")||Flag(Item,TEXT(\"isTwoHanded\")))return false;\n        const FString Type=Text(Item,TEXT(\"weaponType\"));\n        return UsesKukriMoveset(Item)||Type==TEXT(\"sword\")||Type==TEXT(\"knife\")||Type==TEXT(\"dagger\")||Type==TEXT(\"saber\");\n    }\n    // 弓是独立类别，不进近战判定或枪械的 definition 白名单。\n    inline bool IsBow(const FColdSteelItem& Item)\n    {\n        return Text(Item,TEXT(\"category\"))==TEXT(\"weapon_bow\") || Text(Item,TEXT(\"weaponType\"))==TEXT(\"bow\");\n    }\n}\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelItemTooltipData.h": {
+    "base_sha256": "0bda0438ebdc42432a2d140efe96f00e91058f1f71399f7ed22a70ab2df7b409",
+    "result_sha256": "0c4ce988b72cbe44404a7611ab2d557058d5125cf11ce27e5419b8ed09e50436",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelItemTooltipData.h\n+++ b/Source/FPSGAME/UI/ColdSteelItemTooltipData.h\n@@ -1,6 +1,6 @@\n #pragma once\n #include \"CoreMinimal.h\"\n-#include \"ColdSteelInventoryTypes.h\"\n+#include \"ColdSteelItemInstance.h\"\n namespace ColdSteelDetail { enum class EKind : uint8 { Other, Firearm, Bow, Melee, Magic, Staff, Spellbook, Armor, Shield, Tool, Throwable }; }\n class UColdSteelStatusModel;\n class UGunsmithSystem;\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelMaterialIcon.cpp": {
+    "base_sha256": "b4c9a2d1b2945448239ec5de339e772382716d3d4cec3291c1f165a929079402",
+    "result_sha256": "2aa92523dafc7938c93b920dd039135ec771d27943c40a81de2fab251802d77d",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelMaterialIcon.cpp\n+++ b/Source/FPSGAME/UI/ColdSteelMaterialIcon.cpp\n@@ -1,4 +1,5 @@\n #include \"ColdSteelWeaponIcons.h\"\n+#include \"ColdSteelItemRules.h\"\n #include \"FPSPerformanceMetrics.h\"\n #include \"ProfilingDebugging/CpuProfilerTrace.h\"\n #include \"../Production/ProductionHarvestAssets.h\"\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelMeleeIcon.cpp": {
+    "base_sha256": "2e2c01bde5ff94f658ddcf962f077ed33180c3baa53c1f30c6cead1d0c93701a",
+    "result_sha256": "6549616b88fe69a0c57939ef1f2d0f53a42fea2557ea9ddf9797bd0f80f94478",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelMeleeIcon.cpp\n+++ b/Source/FPSGAME/UI/ColdSteelMeleeIcon.cpp\n@@ -1,4 +1,5 @@\n #include \"ColdSteelWeaponIcons.h\"\n+#include \"ColdSteelItemRules.h\"\n #include \"FPSPerformanceMetrics.h\"\n #include \"Engine/GameInstance.h\"\n #include \"ProfilingDebugging/CpuProfilerTrace.h\"\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelMeleePreview.h": {
+    "base_sha256": "ff4458ecd4b964dcc5487b917533c57b8b736323af78255bb8fa335f767e7b6e",
+    "result_sha256": "c0610e3bdad2a3441451278b88408e8f4ab4fb727d79c1af6c37266e5410ad24",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelMeleePreview.h\n+++ b/Source/FPSGAME/UI/ColdSteelMeleePreview.h\n@@ -1,6 +1,6 @@\n #pragma once\n #include \"CoreMinimal.h\"\n-#include \"ColdSteelInventoryTypes.h\"\n+#include \"ColdSteelItemRules.h\"\n #include \"Engine/StaticMesh.h\"\n #include \"../Weapons/MeleeGuardAssets.h\"\n \n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelPickup.cpp": {
+    "base_sha256": "f1c594650b87031d684c5f9104e88bc18a1645e4baf33302f3e5aa5be3440be0",
+    "result_sha256": "0ed301e4386f7cd1f627fce80e811bbbb9840132bb90ca481118c49e1120dfed",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelPickup.cpp\n+++ b/Source/FPSGAME/UI/ColdSteelPickup.cpp\n@@ -1,4 +1,5 @@\n #include \"ColdSteelPickup.h\"\n+#include \"ColdSteelItemRules.h\"\n #include \"../Weapons/Bow/BowAssembly.h\"\n #include \"Engine/AssetManager.h\"\n #include \"Engine/StreamableManager.h\"\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelPickup.h": {
+    "base_sha256": "806ceea72df7a58c39b44f9c4f22e9176b0803d9609aa325f6b0f6672b292fa8",
+    "result_sha256": "000ef877016fbed3fcc6f6da854b1ac4f45c06ddb748f44b3a233c0dd0d14d3b",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelPickup.h\n+++ b/Source/FPSGAME/UI/ColdSteelPickup.h\n@@ -2,7 +2,7 @@\n #include \"CoreMinimal.h\"\n #include \"GameFramework/Actor.h\"\n #include \"Blueprint/UserWidget.h\"\n-#include \"ColdSteelInventoryTypes.h\"\n+#include \"ColdSteelItemInstance.h\"\n #include \"ColdSteelPickup.generated.h\"\n UCLASS()\n class UColdSteelPickupPrompt : public UUserWidget\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelPickupGlow.cpp": {
+    "base_sha256": "167fc3f1610e8692fd1b7ee954caa7fdd9fc15dfb57967d39062c3e5c6a9dd3e",
+    "result_sha256": "b18b6fe12fb6f2411956df33cde488861bd93807bc972d2496cf9f6f7c8a0439",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelPickupGlow.cpp\n+++ b/Source/FPSGAME/UI/ColdSteelPickupGlow.cpp\n@@ -1,4 +1,5 @@\n #include \"ColdSteelPickup.h\"\n+#include \"ColdSteelItemRules.h\"\n #include \"ColdSteelUIStyle.h\"\n #include \"ColdSteelItemRarity.h\"\n #include \"Components/StaticMeshComponent.h\"\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelPickupProduction.cpp": {
+    "base_sha256": "264646a3ba2ec44e998ec1f875ff70e96d2485be61170f999a699a12f05df33f",
+    "result_sha256": "5f074930b6f811be6e828897fe73ed63dc4c440a81fcc7de2b44b99bb882a5c3",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelPickupProduction.cpp\n+++ b/Source/FPSGAME/UI/ColdSteelPickupProduction.cpp\n@@ -1,4 +1,5 @@\n #include \"ColdSteelPickup.h\"\n+#include \"ColdSteelItemRules.h\"\n #include \"../Production/ProductionToolAppearance.h\"\n #include \"../Weapons/ModularSwordVisual.h\"\n #include \"Components/BoxComponent.h\"\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelPickupStudio.h": {
+    "base_sha256": "7bdb301af1daf5f72447533337ba131cf51f876a7df83d746d55b21b1266d292",
+    "result_sha256": "43bd59a7a4651aaca1edcd21412bfb7503055d7db3d8180b5422a776a4e2ad87",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelPickupStudio.h\n+++ b/Source/FPSGAME/UI/ColdSteelPickupStudio.h\n@@ -3,7 +3,7 @@\n #include \"Subsystems/GameInstanceSubsystem.h\"\n #include \"ColdSteelPreviewScene.h\"\n #include \"Containers/Ticker.h\"\n-#include \"ColdSteelInventoryTypes.h\"\n+#include \"ColdSteelItemInstance.h\"\n #include \"ColdSteelPickupStudio.generated.h\"\n \n /** Reuses two isolated visual rigs; releasing an item never destroys a preview world. */\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelShopGrid.cpp": {
+    "base_sha256": "b003eb5c6c4d278925d79869d7e02a085c7d5a45445894b203d0a5ec6549d57c",
+    "result_sha256": "072c0fdbddf60817f56788d3859e0939f72843e4513848f4451031ec78905eae",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelShopGrid.cpp\n+++ b/Source/FPSGAME/UI/ColdSteelShopGrid.cpp\n@@ -1,4 +1,5 @@\n #include \"ColdSteelShopWidget.h\"\n+#include \"ColdSteelItemRules.h\"\n #include \"ColdSteelHUDWidget.h\"\n #include \"ColdSteelItemTooltipData.h\"\n #include \"ColdSteelUIStyle.h\"\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelShopModel.h": {
+    "base_sha256": "beafd12291acc7a3688db12da04d2d3e0be0eaf90c42ab79234af690a826f2c1",
+    "result_sha256": "dd21773bcb730e4623631797e1b6345f888d4a887996011e76c60badfae515c6",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelShopModel.h\n+++ b/Source/FPSGAME/UI/ColdSteelShopModel.h\n@@ -1,7 +1,7 @@\n #pragma once\n #include \"CoreMinimal.h\"\n #include \"Subsystems/GameInstanceSubsystem.h\"\n-#include \"ColdSteelInventoryTypes.h\"\n+#include \"ColdSteelItemInstance.h\"\n #include \"Engine/TimerHandle.h\"\n #include \"../Movement/StableHorseMarket.h\"\n #include \"ColdSteelShopModel.generated.h\"\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelTooltipBenchmarks.h": {
+    "base_sha256": "53c3b0e0b8e3ae3cd154e7026ce17f9e3dda41fefd9730954f240908d9e1ad67",
+    "result_sha256": "d3223ca662134d619a745eebc88e1e0aa07dba14a43db2d2fc6e634b24a13eff",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelTooltipBenchmarks.h\n+++ b/Source/FPSGAME/UI/ColdSteelTooltipBenchmarks.h\n@@ -1,7 +1,7 @@\n #pragma once\n \n #include \"CoreMinimal.h\"\n-#include \"ColdSteelInventoryTypes.h\"\n+#include \"ColdSteelItemInstance.h\"\n #include \"ColdSteelItemTooltipData.h\"\n \n class UColdSteelStatusModel;\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelWarehouseDepositPulse.h": {
+    "base_sha256": "aedccac8c5ae6bc05a38d357f9a0ba19fedf094272461fb2899b52b4909d7147",
+    "result_sha256": "4e86a14485ed25ffbf0f2a37de531b430deca8a1cb40a2cdc807a4a7cc66d1e2",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelWarehouseDepositPulse.h\n+++ b/Source/FPSGAME/UI/ColdSteelWarehouseDepositPulse.h\n@@ -1,7 +1,7 @@\n #pragma once\n \n #include \"CoreMinimal.h\"\n-#include \"ColdSteelInventoryTypes.h\"\n+#include \"ColdSteelItemInstance.h\"\n \n class UColdSteelStatusModel;\n \n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelWarehouseRules.cpp": {
+    "base_sha256": "a45aab5c004b01eef0820fa0948a6a42d39af510615517cc24a1ad6fc81c359d",
+    "result_sha256": "1a3752223f12d3d540521ec9dd86608b696e090870a4bbfc9040fc67372dbacf",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelWarehouseRules.cpp\n+++ b/Source/FPSGAME/UI/ColdSteelWarehouseRules.cpp\n@@ -1,4 +1,5 @@\n #include \"ColdSteelWarehouseRules.h\"\n+#include \"ColdSteelInventoryTypes.h\"\n #include \"../Items/EquipmentFolio.h\"\n #include \"ColdSteelSwapPlacement.h\"\n using namespace ColdSteelInventory;\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelWarehouseRules.h": {
+    "base_sha256": "0f287767c167790c63a242712e468102fa6ae3ea967be86bf9f8166f1a390f6f",
+    "result_sha256": "d8f7b2617bae301fcf07f4bc56e3cca444eca25341f95305716b387ab1c7bf99",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelWarehouseRules.h\n+++ b/Source/FPSGAME/UI/ColdSteelWarehouseRules.h\n@@ -1,7 +1,9 @@\n #pragma once\n-#include \"ColdSteelInventoryTypes.h\"\n+#include \"ColdSteelItemInstance.h\"\n #include \"../Items/FoodSpoilage.h\"\n #include \"../Items/EngineeringMaterials.h\"\n+struct FColdSteelProfile;\n+struct FColdSteelProposal;\n namespace ColdSteelWarehouse\n {\n     constexpr int32 Place = 4;\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/ColdSteelWeaponIcons.h": {
+    "base_sha256": "b47531aed0ebedd6c23425ce0d1efe2e43bffb30cbb981747e115553fa098960",
+    "result_sha256": "217538401eb16fb7d73f88dad313bdf2da8a5bc053c67859c6cc6ece5376aefe",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelWeaponIcons.h\n+++ b/Source/FPSGAME/UI/ColdSteelWeaponIcons.h\n@@ -3,7 +3,7 @@\n #include \"Subsystems/GameInstanceSubsystem.h\"\n #include \"Tickable.h\"\n #include \"ColdSteelPreviewScene.h\"\n-#include \"ColdSteelInventoryTypes.h\"\n+#include \"ColdSteelItemInstance.h\"\n #include \"FPSPerformanceMetrics.h\"\n #include \"Styling/SlateBrush.h\"\n #include \"ColdSteelWeaponIcons.generated.h\"\n"
+  },
+  "AfterManual/Source/FPSGAME/UI/M4GunsmithWidget.h": {
+    "base_sha256": "068fb8838fa0abae75397f31770372facd2fe4c714b7e22025cee9bb462afcb8",
+    "result_sha256": "ef90100ac67b52e2a66ad377ba8aba5c63219dc5570ef859dbe0c71b6fbecdda",
+    "delta": "--- a/Source/FPSGAME/UI/M4GunsmithWidget.h\n+++ b/Source/FPSGAME/UI/M4GunsmithWidget.h\n@@ -4,7 +4,7 @@\n #include \"Styling/SlateBrush.h\"\n #include \"Styling/SlateTypes.h\"\n #include \"PreviewScene.h\"\n-#include \"ColdSteelInventoryTypes.h\"\n+#include \"ColdSteelItemInstance.h\"\n #include \"M4GunsmithWidget.generated.h\"\n struct FGunsmithOverviewRow\n {\n"
+  },
+  "AfterManual/Source/FPSGAME/Weapons/GaleWingGuard.h": {
+    "base_sha256": "df1003d777006070c5a4489890165375605e3ebada15b0b96d4be71a254f086a",
+    "result_sha256": "53d64cf46c540f6bdb0b815ab128d798c74010c7b04b430ff1e6ca47ff5a8d23",
+    "delta": "--- a/Source/FPSGAME/Weapons/GaleWingGuard.h\n+++ b/Source/FPSGAME/Weapons/GaleWingGuard.h\n@@ -1,7 +1,7 @@\n #pragma once\n #include \"CoreMinimal.h\"\n #include \"GunsmithSystem.h\"\n-#include \"../UI/ColdSteelInventoryTypes.h\"\n+#include \"../UI/ColdSteelItemInstance.h\"\n \n namespace GaleWing\n {\n"
+  },
+  "AfterManual/Source/FPSGAME/Weapons/HighlandBreakSweep.h": {
+    "base_sha256": "8900af36c715ade344c95d8eadf75b7602598c7898508fe38fa8e5ce0c013a99",
+    "result_sha256": "ce7b530f0d2c752b366fd2a583fb80b25de6b3f3737afe007378106486c3c0bc",
+    "delta": "--- a/Source/FPSGAME/Weapons/HighlandBreakSweep.h\n+++ b/Source/FPSGAME/Weapons/HighlandBreakSweep.h\n@@ -2,7 +2,7 @@\n #include \"CoreMinimal.h\"\n #include \"GunsmithSystem.h\"\n #include \"RingChainSweepMotion.h\"\n-#include \"../UI/ColdSteelInventoryTypes.h\"\n+#include \"../UI/ColdSteelItemInstance.h\"\n \n namespace HighlandBreakSweep\n {\n"
+  },
+  "AfterManual/Source/FPSGAME/Weapons/HighlandOathRune.h": {
+    "base_sha256": "54ea09f8d447194e1d5d24e85931eb97639a8782025c17ad4925eb9c15edb1e9",
+    "result_sha256": "d8e2812f53d343132fa3d15e2213d1c7eee762fb673f4b56cc31fd6929747692",
+    "delta": "--- a/Source/FPSGAME/Weapons/HighlandOathRune.h\n+++ b/Source/FPSGAME/Weapons/HighlandOathRune.h\n@@ -1,6 +1,6 @@\n #pragma once\n #include \"GunsmithSystem.h\"\n-#include \"../UI/ColdSteelInventoryTypes.h\"\n+#include \"../UI/ColdSteelItemInstance.h\"\n #include \"HighlandOathRune.generated.h\"\n \n /** Replicated presentation only. Combat receipts remain on the authority. */\n"
+  },
+  "AfterManual/Source/FPSGAME/Weapons/OffhandReloadHandoff.h": {
+    "base_sha256": "a17519a2f9a57d59f3742b0e9de37380b4d27c57db3eb7c11683ac19cbc572a4",
+    "result_sha256": "08f3a508e82260ca530c0bed8236f3aaab9f61c1b8aa74487a223ed8cc90dfe0",
+    "delta": "--- a/Source/FPSGAME/Weapons/OffhandReloadHandoff.h\n+++ b/Source/FPSGAME/Weapons/OffhandReloadHandoff.h\n@@ -1,6 +1,6 @@\n #pragma once\n #include \"CoreMinimal.h\"\n-#include \"../UI/ColdSteelInventoryTypes.h\"\n+#include \"../UI/ColdSteelItemRules.h\"\n \n // Non-pistol offhands pay real handling time around the existing pistol reload.\n // Keep these seconds independent of reload-speed modifiers and source notifies.\n"
+  },
+  "AfterManual/Source/FPSGAME/Weapons/PistolDualWieldComponent.h": {
+    "base_sha256": "c8e4fdc4e61c3a31483bc711ba0262f3e5b558a672924969d47e7b891ba92047",
+    "result_sha256": "82134e928d73545289d1a67eac02497efcc7bd827823840bde1a00ebd5f9afcf",
+    "delta": "--- a/Source/FPSGAME/Weapons/PistolDualWieldComponent.h\n+++ b/Source/FPSGAME/Weapons/PistolDualWieldComponent.h\n@@ -1,7 +1,7 @@\n #pragma once\n #include \"CoreMinimal.h\"\n #include \"Components/ActorComponent.h\"\n-#include \"../UI/ColdSteelInventoryTypes.h\"\n+#include \"../UI/ColdSteelItemInstance.h\"\n #include \"GunsmithSystem.h\"\n #include \"PistolMixedCarry.h\"\n #include \"PistolDualWieldComponent.generated.h\"\n"
+  },
+  "AfterManual/Source/FPSGAME/Weapons/PojunGrip.h": {
+    "base_sha256": "1f8642f5841641aed23c1c7a9b2532e8c257678d61f19d046faf40a0ccadc1f3",
+    "result_sha256": "406e02587a6465aafadbbe8475a9373afe7325606addf72ec037d24212b1c216",
+    "delta": "--- a/Source/FPSGAME/Weapons/PojunGrip.h\n+++ b/Source/FPSGAME/Weapons/PojunGrip.h\n@@ -1,5 +1,5 @@\n #pragma once\n-#include \"../UI/ColdSteelInventoryTypes.h\"\n+#include \"../UI/ColdSteelItemRules.h\"\n #include \"../UI/ColdSteelItemReadCache.h\"\n \n struct FMeleeModifiers;\n"
+  },
+  "AfterManual/Source/FPSGAME/Weapons/ShieldStats.h": {
+    "base_sha256": "1c5f602bf9924e37c05ad336da461e64e2ac7be0b3847f9c8a7d724691ed4f2c",
+    "result_sha256": "93a67ce9192762aa1665ff29bb50e55791e01941656b802afa279e40fe30a9cd",
+    "delta": "--- a/Source/FPSGAME/Weapons/ShieldStats.h\n+++ b/Source/FPSGAME/Weapons/ShieldStats.h\n@@ -2,7 +2,7 @@\n \n #include \"CoreMinimal.h\"\n #include \"GunsmithSystem.h\"\n-#include \"../UI/ColdSteelInventoryTypes.h\"\n+#include \"../UI/ColdSteelItemInstance.h\"\n \n class AActor;\n class UDamageType;\n"
+  },
+  "AfterManual/Source/FPSGAME/Weapons/WeaponStatEvaluation.h": {
+    "base_sha256": "27dd053812074def11b988b77d94275228d0eb0c1dee0dccd3fde5c5f5e3d2b4",
+    "result_sha256": "8722b575812511a58086ad1a8e3380b4fbcf2d4550c83f895cfcf487839ac4ed",
+    "delta": "--- a/Source/FPSGAME/Weapons/WeaponStatEvaluation.h\n+++ b/Source/FPSGAME/Weapons/WeaponStatEvaluation.h\n@@ -1,6 +1,6 @@\n #pragma once\n #include \"CoreMinimal.h\"\n-#include \"../UI/ColdSteelInventoryTypes.h\"\n+#include \"../UI/ColdSteelItemInstance.h\"\n #include \"../Combat/WeaponDamageTypes.h\"\n class UColdSteelStatusModel;\n struct FGunsmithStats;\n"
+  },
+  "AfterManual/Source/FPSGAME/Weapons/WoodenTorchItem.h": {
+    "base_sha256": "0d5011a86fc3a8e912a4e822f8f0c9669368e87fe6960de7cbadca3ebf731a7f",
+    "result_sha256": "7435f96ac792ba6cfc1ec8a4ac401ae2f7c247efdb7cd644247f08c0cc903f1c",
+    "delta": "--- a/Source/FPSGAME/Weapons/WoodenTorchItem.h\n+++ b/Source/FPSGAME/Weapons/WoodenTorchItem.h\n@@ -1,6 +1,6 @@\n #pragma once\n \n-#include \"../UI/ColdSteelInventoryTypes.h\"\n+#include \"../UI/ColdSteelItemInstance.h\"\n \n namespace ColdSteelInventory\n {\n"
+  },
+  "AfterManual/Source/FPSGAME/Weapons/Bow/BowDamageTuning.h": {
+    "base_sha256": "9a2ecbb7451b1979526132515c0a82e3452b7a9faa0d363e6affdf8be31e9553",
+    "result_sha256": "d0155c7b12646d3e78dbc8efc8ddc594d6a5ff200f8a1637f54132194ec023a8",
+    "delta": "--- a/Source/FPSGAME/Weapons/Bow/BowDamageTuning.h\n+++ b/Source/FPSGAME/Weapons/Bow/BowDamageTuning.h\n@@ -1,5 +1,5 @@\n #pragma once\n-#include \"../../UI/ColdSteelInventoryTypes.h\"\n+#include \"../../UI/ColdSteelItemRules.h\"\n \n namespace ColdSteelBow\n {\n"
+  },
+  "AfterManual/Source/FPSGAME/Weapons/Kukri/KukriEnchantment.h": {
+    "base_sha256": "69c3b95ed1513d07b9b88cb6d9340d9914a30a0537754233aae6bd34f72bda44",
+    "result_sha256": "6c7d79e883e10bf4b6841b0390f6aa0a7c84fb43bb35f221bfe56f7584d6e427",
+    "delta": "--- a/Source/FPSGAME/Weapons/Kukri/KukriEnchantment.h\n+++ b/Source/FPSGAME/Weapons/Kukri/KukriEnchantment.h\n@@ -1,5 +1,5 @@\n #pragma once\n-#include \"../../UI/ColdSteelInventoryTypes.h\"\n+#include \"../../UI/ColdSteelItemRules.h\"\n #include \"../../UI/ColdSteelItemReadCache.h\"\n \n namespace KukriEnchantment\n"
+  },
+  "AfterManual/Source/FPSGAME/Weapons/Staff/StaffCatalog.h": {
+    "base_sha256": "1315286a6a5d66cbcc1c63ce3be856b105bcf78431926b2dc254d77b99e67ed9",
+    "result_sha256": "d43ebdc7a6e6c3373d83ff579be447dae399fded369bab72d14db9bd71871946",
+    "delta": "--- a/Source/FPSGAME/Weapons/Staff/StaffCatalog.h\n+++ b/Source/FPSGAME/Weapons/Staff/StaffCatalog.h\n@@ -1,7 +1,7 @@\n #pragma once\n #include \"CoreMinimal.h\"\n #include \"Dom/JsonObject.h\"\n-#include \"../../UI/ColdSteelInventoryTypes.h\"\n+#include \"../../UI/ColdSteelItemRules.h\"\n \n namespace ColdSteelStaff\n {\n"
+  },
+  "FollowUp/Source/FPSGAME/Items/PortableJournal.h": {
+    "base_sha256": "c05cafae3f2741d8d13fcc4d47817d6315b4811b6ae61fafa75e382ec5ff879b",
+    "result_sha256": "ab37e740c768d6e0d1988d19a018260b567b9a7a0b19df21d56c2d916c7df327",
+    "delta": "--- a/Source/FPSGAME/Items/PortableJournal.h\n+++ b/Source/FPSGAME/Items/PortableJournal.h\n@@ -1,6 +1,6 @@\n #pragma once\n \n-#include \"../UI/ColdSteelItemInstance.h\"\n+#include \"../UI/ColdSteelItemRules.h\"\n \n namespace ColdSteelInventory\n {\n"
+  },
+  "FollowUp/Source/FPSGAME/UI/ColdSteelInventoryTypes.h": {
+    "base_sha256": "1f62a8b28d9110f89aa89cfb0b15b4280e0841ef6c2de9863cdf7d604e600347",
+    "result_sha256": "05af3a510d531e69cac8fb6aa37bf1646f68e971c07b6a2cbabaf17d2bb074ed",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelInventoryTypes.h\n+++ b/Source/FPSGAME/UI/ColdSteelInventoryTypes.h\n@@ -509,9 +509,6 @@\n \n namespace ColdSteelInventory\n {\n-    inline bool IsAlchemySpellbook(const FColdSteelItem& I) { return I.Definition==TEXT(\"ue_alchemy_spellbook\"); }\n-    inline bool IsCookingManual(const FColdSteelItem& I) { return I.Definition==TEXT(\"cooking_manual\"); }\n-    inline bool IsAlchemyManual(const FColdSteelItem& I) { return I.Definition==TEXT(\"alchemy_manual\"); }\n     FPSGAME_API int32 Owner(const TArray<FColdSteelItem>& Items, int32 Place, int32 Cell);\n     /**\n      * 主手空置时顶替主武器的那把手枪：只取当前武器组配对的副手槽（6→8，9→11）。\n"
+  },
+  "FollowUp/Source/FPSGAME/UI/ColdSteelItemRules.h": {
+    "base_sha256": "c5c24f5a5c844a7a7ae0798a828355f5459d2afafd81777f8b2ea04a0f20d99c",
+    "result_sha256": "ad94485f62bc9db19aa40d5498869a882a11831e903d0da28e5f64afbab0b551",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelItemRules.h\n+++ b/Source/FPSGAME/UI/ColdSteelItemRules.h\n@@ -10,6 +10,9 @@\n     FPSGAME_API bool Flag(const FColdSteelItem& Item, const TCHAR* Key);\n     // Authored footprint before the placement orientation is applied.\n     FPSGAME_API FIntPoint BaseFootprint(const FColdSteelItem& Item);\n+    inline bool IsAlchemySpellbook(const FColdSteelItem& I) { return I.Definition==TEXT(\"ue_alchemy_spellbook\"); }\n+    inline bool IsCookingManual(const FColdSteelItem& I) { return I.Definition==TEXT(\"cooking_manual\"); }\n+    inline bool IsAlchemyManual(const FColdSteelItem& I) { return I.Definition==TEXT(\"alchemy_manual\"); }\n     inline bool IsDualPistol(const FColdSteelItem& I) { return (I.Definition==TEXT(\"ue_m1911\")||I.Definition==TEXT(\"ue_g18\")||I.Definition==TEXT(\"ue_pit_viper2011\")||I.Definition==TEXT(\"ue_desert_eagle\")) || (I.Definition==TEXT(\"ue_dan_wesson715\")||I.Definition==TEXT(\"ue_rsh12\")); }\n     inline bool IsStaff(const FColdSteelItem& Item)\n     {\n"
+  },
+  "FollowUp/Source/FPSGAME/Weapons/WoodenTorchItem.h": {
+    "base_sha256": "7435f96ac792ba6cfc1ec8a4ac401ae2f7c247efdb7cd644247f08c0cc903f1c",
+    "result_sha256": "3169ec2df33f4fb663814acf733bedd4b472ca80000027918f4d0a36a7ebbb6d",
+    "delta": "--- a/Source/FPSGAME/Weapons/WoodenTorchItem.h\n+++ b/Source/FPSGAME/Weapons/WoodenTorchItem.h\n@@ -1,6 +1,6 @@\n #pragma once\n \n-#include \"../UI/ColdSteelItemInstance.h\"\n+#include \"../UI/ColdSteelItemRules.h\"\n \n namespace ColdSteelInventory\n {\n"
+  },
+  "FollowUp/Source/FPSGAME/WorldGeneration/VillageWorkshopPayment.cpp": {
+    "base_sha256": "556b7a64f5ee54de107aead6907205883f2c17f3b420af0104db5ae543c3d1d1",
+    "result_sha256": "03189cedd14bd65a632259b44d9ffbbaa71782423e0bbe526fc21e689350ff21",
+    "delta": "--- a/Source/FPSGAME/WorldGeneration/VillageWorkshopPayment.cpp\n+++ b/Source/FPSGAME/WorldGeneration/VillageWorkshopPayment.cpp\n@@ -1,5 +1,6 @@\n #include \"VillageWorkshopPayment.h\"\n #include \"../Items/EngineeringMaterials.h\"\n+#include \"../UI/ColdSteelInventoryTypes.h\"\n #include \"../UI/ColdSteelWarehouseRules.h\"\n \n namespace VillageWorkshopPayment\n"
+  },
+  "Tier/Source/FPSGAME/Weapons/GunsmithModificationTier.h": {
+    "base_sha256": "f2e09fe399daafb5af223e2c400fdf3623067f00d04c1e77e7d9ffe0265d6dbc",
+    "result_sha256": "fc3024d46bd8f94e95f1f0487ea5ff55c3e91670fa31ff743de9917383023392",
+    "declarations": "#pragma once\n\n#include \"CoreMinimal.h\"\n\nenum class EGunsmithModificationTier : uint8 { Common, Special, Legendary };\n\n// Keep weapon definitions in GunsmithModificationTier.cpp so a part change stays local.\nnamespace ColdSteelModification\n{\n    FPSGAME_API bool IsSharedSpecialBowstring(const FString& Slot,const FString& Id);\n    FPSGAME_API EGunsmithModificationTier Tier(const FString& Weapon,const FString& SlotKey,const FString& Id);\n    FPSGAME_API const TCHAR* Label(EGunsmithModificationTier Tier);\n}\n",
+    "source": "Source/FPSGAME/Weapons/GunsmithModificationTier.cpp",
+    "procedure": "Move includes and the three ColdSteelModification definitions from the receiving header, remove inline, and include GunsmithModificationTier.h. Retain the 725 stock, barrel and reload rules from the published header."
+  },
+  "Tier/Source/FPSGAME/UI/ColdSteelItemTooltipSummary.cpp": {
+    "base_sha256": "0c9f60d7e1184d44b7ca4b9a3889e544ea34e28f82c9a9f7b92d558766afaef4",
+    "result_sha256": "3361857a3f4e90e2983337a81a9e3af8236819cde860c3ae9500d40e29f40bd0",
+    "delta": "--- a/Source/FPSGAME/UI/ColdSteelItemTooltipSummary.cpp\n+++ b/Source/FPSGAME/UI/ColdSteelItemTooltipSummary.cpp\n@@ -14,6 +14,11 @@\n #include \"ColdSteelEnhancementSystem.h\"\n #include \"../Weapons/GunsmithSystem.h\"\n #include \"../Weapons/GunsmithModificationTier.h\"\n+#include \"../Weapons/A762Amethyst.h\"\n+#include \"../Weapons/AKMBodyExterior.h\"\n+#include \"../Weapons/HK416HeavyHydraulic.h\"\n+#include \"../Weapons/QBZ191Argent.h\"\n+#include \"../Weapons/TacticalDeviceVariants.h\"\n #include \"../Weapons/IntegratedMuzzleRules.h\"\n #include \"../Weapons/MeleeWeaponStats.h\"\n #include \"../Weapons/ModularSwordVisual.h\"\n"
+  }
+}

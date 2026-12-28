@@ -1,5 +1,7 @@
 # 恢复完整 UE5 内容
 
+[725 秋林飞雉与通用 QR 后托](Publication/AutumnPheasantCloseout_20261229/README.md)记录 15 款适配、外置制作源和正式包、共享宿主的集成边界及可逆归档。
+
 [午后与白龙终稿](Publication/Afternoon-Final-20261228.md)记录本地衣装、动作、书页、未随源码分发的包和可逆归档。
 
 手脑 R10、赤角飞蛾 R7 与秘陵祭卫的[现行版本和恢复边界](Monsters/combat-release-20261227.md)。源码仓库不包含 UE 二进制内容包、录屏和审片缓存。

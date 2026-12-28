@@ -186,6 +186,7 @@ void UGunsmithSystem::Initialize(FSubsystemCollectionBase& Collection)
         W.Base.StabilityMultiplier=Num(B,TEXT("stability_mult"),1);
         // 稳定型武器的两个专属系数：连点扩散增速/上限、移动与滞空的后坐力放大（1 = 参考枪）。
         W.Base.SpreadGrowth=Num(B,TEXT("spread_growth_mult"),1);W.Base.RecoilLoad=Num(B,TEXT("recoil_load_mult"),1);
+        W.Base.HorizontalRecoil=Num(B,TEXT("horizontal_recoil_mult"),1);
         // 空仓换弹系数：只作用于 resolved 时长，Base.EmptyReload 仍是动画原长，
         // 由角色端按 ClipLength/时长 换算播放速率，实现"加速而不是裁剪"。
         W.Base.EmptyReloadMult=Num(B,TEXT("empty_reload_mult"),1);
@@ -626,15 +627,19 @@ FGunsmithStats UGunsmithSystem::Calculate(const FString& D,const FGunsmithParts&
     {R.Reload*=M4DrumReloadTiming::NormalDurationScale;R.EmptyReload*=M4DrumReloadTiming::EmptyDurationScale;}
     // 空仓换弹系数只改实际时长，不动 W->Base.EmptyReload（动画原长）；
     // 角色端按 ClipLength/实际时长 求播放速率，动作与音效一起加速。
-    R.EmptyReload*=FMath::Clamp(R.EmptyReloadMult,.2,3.);
+    R.EmptyReload*=FWeaponHandling::NonNegative(R.EmptyReloadMult);
+    R.Reload=FMath::Max(.01, double(FWeaponHandling::NonNegative(R.Reload,1.f)));
+    R.EmptyReload=FMath::Max(.01, double(FWeaponHandling::NonNegative(R.EmptyReload,1.f)));
     if(D==M24WeaponAssets::Definition)
         R.EmptyReload*=M24ReloadTiming::EmptyPacedFrames(M24ReloadTiming::EmptySourceFrames,float(R.M24BoltDurationScale))
             /(M24ReloadTiming::EmptySourceFrames+M24ReloadTiming::ExtraMagazineFrames);
     R.BurstDelay*=R.Interval/FMath::Max(.001,W->Base.Interval);
-    R.ADS=FMath::Max(.001,R.ADS*(1+R.ADSPercent)+R.ADSSeconds);
+    R.ADS=FMath::Max(.001,double(FWeaponHandling::NonNegative(R.ADS*(1+R.ADSPercent)+R.ADSSeconds,.24f)));
+    R.Spread=FWeaponHandling::NonNegative(R.Spread);
     R.Handling=FWeaponHandling::FromIndices(R.Recoil*R.RecoilMultiplier,R.Shake*R.ShakeMultiplier,R.StabilityMultiplier);
-    R.Handling.SpreadGrowthScale=static_cast<float>(FMath::Clamp(R.SpreadGrowth,.05,4.));
-    R.Handling.RecoilLoadScale=static_cast<float>(FMath::Clamp(R.RecoilLoad,.05,4.));
+    R.Handling.SpreadGrowthScale=FWeaponHandling::NonNegative(R.SpreadGrowth);
+    R.Handling.RecoilLoadScale=FWeaponHandling::NonNegative(R.RecoilLoad);
+    R.Handling.HorizontalRecoilScale=FWeaponHandling::NonNegative(R.HorizontalRecoil);
     R.Recoil=R.Handling.RecoilIndex;R.Shake=R.Handling.ShakeIndex;return R;
 }
 bool UGunsmithSystem::Begin(const FString& Id)

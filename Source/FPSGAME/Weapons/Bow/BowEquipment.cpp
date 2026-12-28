@@ -172,7 +172,7 @@ void UBowWeaponComponent::RefreshEquipment(UColdSteelStatusModel* Profile)
     {
         EquippedDataHash = DataHash;
         ApplyNumbers(Item);
-        if(Profile){const float AimTime=float(Profile->ADSTimeMultiplier());AimInSeconds*=AimTime;AimOutSeconds*=AimTime;}
+        if(Profile){const float AimTime=float(Profile->BowADSTimeMultiplier());AimInSeconds*=AimTime;AimOutSeconds*=AimTime;}
         ApplyParts(Item);
         return;
     }
@@ -242,7 +242,7 @@ void UBowWeaponComponent::RefreshEquipment(UColdSteelStatusModel* Profile)
     EquippedDefinition = Item->Definition;
     DisplayName = ColdSteelInventory::Text(*Item, TEXT("name"));
     ApplyNumbers(Item);
-    if(Profile){const float AimTime=float(Profile->ADSTimeMultiplier());AimInSeconds*=AimTime;AimOutSeconds*=AimTime;}
+    if(Profile){const float AimTime=float(Profile->BowADSTimeMultiplier());AimInSeconds*=AimTime;AimOutSeconds*=AimTime;}
 
     // 部件表先定下来（槽名、细杆条数、半径），再收集各槽资源做一次异步加载。
     ApplyParts(Item);
@@ -684,4 +684,3 @@ void UBowWeaponComponent::ApplyParts(const FColdSteelItem* Item)
     if (Optics) Optics->InvalidateAssembly(*this);
     UpdateScopeRing();
 }
-

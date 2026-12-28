@@ -1,3 +1,5 @@
+using System.IO;
+using System;
 using UnrealBuildTool;
 
 public class FPSGAME : ModuleRules
@@ -5,6 +7,18 @@ public class FPSGAME : ModuleRules
     public FPSGAME(ReadOnlyTargetRules Target) : base(Target)
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+        if (Target.Type == TargetType.Editor && Target.Platform == UnrealTargetPlatform.Win64)
+        {
+            // Keep the engine's adaptive working set and shared PCH. Limit recompilation
+            // of unrelated sources when one of the remaining unity groups changes.
+            if (Target.bUseUnityBuild && Target.bUseAdaptiveUnityBuild)
+                NumIncludedBytesPerUnityCPPOverride = Math.Min(Target.NumIncludedBytesPerUnityCPP, 256 * 1024);
+            if (Target.bUsePCHFiles)
+                MinFilesUsingPrecompiledHeaderOverride = 1;
+            string stamp = Path.Combine(ModuleDirectory, "../../Intermediate/BuildEditorV2/Graph.stamp");
+            if (File.Exists(stamp))
+                ExternalDependencies.Add(Path.GetFullPath(stamp));
+        }
         PublicDependencyModuleNames.AddRange(new[]
         {
             "Core",

@@ -1,0 +1,818 @@
+{
+  "root": "Content",
+  "mount": "/Game",
+  "count": 162,
+  "bytes": 472088460,
+  "assets": [
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/reload_device_725_fast_load.png",
+      "bytes": 936854,
+      "sha256": "e2415fa35df9f1db1a1ee17eca92df640c7e8a73aea48039301daf23548563bc"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/reload_device_725_fast_load.uasset",
+      "bytes": 859606,
+      "sha256": "a81e0215104f27ba9cb8ae05ba03fca18543624473379e6279d0cab33d1d2a38"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_725_barrel_725_short_barrel.png",
+      "bytes": 1721193,
+      "sha256": "87fa050a90dbaebebdcba36d682518950a63b9b132fed2ca2c43dc7019cd2f2d"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_725_barrel_725_short_barrel.uasset",
+      "bytes": 1339478,
+      "sha256": "9cf3df26a0847ab3226f5ba24ee01af19ddc1209e861ca2ce744e787ad0fe1fa"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_725_barrel_false.png",
+      "bytes": 1719511,
+      "sha256": "1d198ee0fc6aaac7105fac283772251073b24dd0cc811a53e16dd154e0a6e0ce"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_725_barrel_false.uasset",
+      "bytes": 1339980,
+      "sha256": "4dea33f679572dc1ac16e6ef9c0ad65477c1bdc6e7573ab35d21f974519178f4"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_725_category_barrel.png",
+      "bytes": 1719511,
+      "sha256": "1d198ee0fc6aaac7105fac283772251073b24dd0cc811a53e16dd154e0a6e0ce"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_725_category_barrel.uasset",
+      "bytes": 1340048,
+      "sha256": "43b3d35fde713fa5b963256fabe7ccbeefab2c9b2cbf46cdd680f957e60d928e"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_725_optic_false.png",
+      "bytes": 738693,
+      "sha256": "196be168c26e00e43cde36a84fe5b785f29d7e2af977797353e50c4ee99c5927"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_725_optic_false.uasset",
+      "bytes": 652234,
+      "sha256": "42f5699f0437a7e1c1ae780038c82fcc4ae9b6cfea59223f5b6344835f452fa4"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_725_reload_device_false.png",
+      "bytes": 902908,
+      "sha256": "01d891c7eaad35ad391fc122d8ab6d056c9f6a1ecc1581e39a7869ed6d15682b"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_725_reload_device_false.uasset",
+      "bytes": 827126,
+      "sha256": "e1d1e9a596bd2cead5a9f9636b149d7baff758aae791eb6f2c26a7bf6dbec623"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_725_stock_725_stockless.png",
+      "bytes": 1781661,
+      "sha256": "d5936a2a3b06f522245e10e2a2f1af2008148d689ab94e7760652e66983d2e76"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_725_stock_725_stockless.uasset",
+      "bytes": 1352294,
+      "sha256": "6a37c124e147abae22cfb48af7ecf6c3e904b3cee8ee52d413f1cd42a2bb7527"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_725_stock_725_xuanyu.png",
+      "bytes": 1756325,
+      "sha256": "ec0dec77dca1e45d4f7c292f02ac1d28414e9f5ceb1c72cd0951abc3b40f4a22"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_725_stock_725_xuanyu.uasset",
+      "bytes": 1356853,
+      "sha256": "3a4b9aeec77acac7670877b077b21ed84122c28e394935af31903d56644d136f"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_725_stock_false.png",
+      "bytes": 1765757,
+      "sha256": "153b9b706a944269c798bc0e0d50986c2bc3650e6bdcdef9a63045fa0aba9e0a"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_725_stock_false.uasset",
+      "bytes": 1343677,
+      "sha256": "b5b8bfe7b62767c995d1e107583a5267a987b65d125511477183ff005a5bc01e"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_725_tactical_false.png",
+      "bytes": 773739,
+      "sha256": "b71b7b0531854290faa28d320c1418506a67d4daffcba3540071f0e978cb5b62"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_725_tactical_false.uasset",
+      "bytes": 690169,
+      "sha256": "25b246a43c975da5f578b47a250803e1bb141244f1218a80cbe9eee191a8e418"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_725_underbarrel_false.png",
+      "bytes": 1746427,
+      "sha256": "62a88bf24618ef8dedabba511e810f2e011781534953b6778fc0edc927e92eb2"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_725_underbarrel_false.uasset",
+      "bytes": 1343540,
+      "sha256": "97952dd34816900c3af67f1e6b4871dc510b3f2ca7d6438122f542fba6590dd8"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/ue_725_barrel_725_short_barrel.png",
+      "bytes": 69404,
+      "sha256": "9b890a1cc65b207c1359ab9773ea85327c335a4dc8fbe8c8781cb6dcfc686542"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/ue_725_barrel_725_short_barrel.uasset",
+      "bytes": 67174,
+      "sha256": "b3e64feea001d24a2825cc8900324a6e82825afe4857d3a242d5aba85552dd79"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/ue_725_barrel_false.png",
+      "bytes": 78590,
+      "sha256": "7dcaed4d3795639bde4f1334c6c47b50dd110bd9dc99763406ec107f5c457829"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/ue_725_barrel_false.uasset",
+      "bytes": 78914,
+      "sha256": "e686f841c49bc24a65fa6fdcd69979b6ed481ccd03f6e12d2d2ec8945048fe74"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/ue_725_category_barrel.png",
+      "bytes": 78590,
+      "sha256": "7dcaed4d3795639bde4f1334c6c47b50dd110bd9dc99763406ec107f5c457829"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/ue_725_category_barrel.uasset",
+      "bytes": 78983,
+      "sha256": "d4d0ceeccc7b603ed895c42a7d057f2e6c8502ae91db52d4c2ff3361d3485483"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/ue_725_stock_725_stockless.png",
+      "bytes": 265857,
+      "sha256": "8a698085232f48c44e4c348b9c583fd8f36256f4726c8f08adff5a302c4f2b08"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/ue_725_stock_725_stockless.uasset",
+      "bytes": 226942,
+      "sha256": "9567b3e68d052aeddb209c9fabea3d260172a1a6a975a8f407d7a20cfa56ac11"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/ue_725_stock_725_xuanyu.png",
+      "bytes": 204541,
+      "sha256": "65360bafc2460853f26a0f5b82c178a4ba3a151562a49f239e6499e34bfcc153"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/ue_725_stock_725_xuanyu.uasset",
+      "bytes": 184681,
+      "sha256": "b293b3ffe38d71e6ee6d9e36151a62b7e4f2119cb721afbfce98e099507f9893"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/ue_725_stock_false.png",
+      "bytes": 204040,
+      "sha256": "25792f95f97cdec77139fb39c995ea5fa48e3f89994d7308380b6dee4f61a6d6"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/ue_725_stock_false.uasset",
+      "bytes": 174087,
+      "sha256": "0ce0b8d3eec801d66b4c9148f4a757d99d28bdaeb0a7ae2c066100f19dde4578"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/ue_725_underbarrel_false.png",
+      "bytes": 177959,
+      "sha256": "5df3b346fd01bb6ed9cfa6cc2e140d347c95e1a53b889e5dd9cf2864fc8ca605"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/ue_725_underbarrel_false.uasset",
+      "bytes": 151121,
+      "sha256": "e2f44f7032b19174e285802dd985f4dd2cd6bd6ffb322410be572936d140688b"
+    },
+    {
+      "path": "ColdSteelData/Icons/ue_725.png",
+      "bytes": 43733,
+      "sha256": "f8a2b4df4e1f933812b93d5acc6f5086e6db81e41f223cfdc8a30f8266bd049d"
+    },
+    {
+      "path": "ColdSteelData/Icons/ue_725.uasset",
+      "bytes": 55162,
+      "sha256": "ee047c003eb6a5bde4f459ae4212fc7ffba7ca065b6b1fdee911feafdb86cf46"
+    },
+    {
+      "path": "Weapons/A762/Accessories05/Meshes/SM_A762_qr_performance.uasset",
+      "bytes": 4477196,
+      "sha256": "40fdce3fa72d8cb8574bb798c940e420b51bb4b289f1a7ec9c362f716187c978"
+    },
+    {
+      "path": "Weapons/HK416/CommonAttachments20260930/Meshes/SM_HK416_qr_performance.uasset",
+      "bytes": 4615109,
+      "sha256": "d0de28b10e41e3acf9e112933fab84db0d806c3cc71d90dcd6e8b02a4ae1188e"
+    },
+    {
+      "path": "Weapons/KVScope20261019/SM_KVScope_Common.uasset",
+      "bytes": 1040592,
+      "sha256": "be3390c9efc74e60087798719992ef5c62b01f326b969191e7f51e872818d62f"
+    },
+    {
+      "path": "Weapons/LMG201/Accessories22/Meshes/SM_LMG201_qr_performance.uasset",
+      "bytes": 3398450,
+      "sha256": "ca4f2accd9ca35bdc754cdb1c71ff7fd023c2d67cd68d786350aa4944fdbc23e"
+    },
+    {
+      "path": "Weapons/M16A2/UniversalAttachments20260920/Meshes/SM_M16_qr_performance.uasset",
+      "bytes": 4655294,
+      "sha256": "c9acd470cffc7236f7bd8f8b705db2b29ea635ab4ddfbeeed265ea01670a9213"
+    },
+    {
+      "path": "Weapons/M249/CommonParts20261108/Meshes/SM_M249_qr_performance.uasset",
+      "bytes": 3434904,
+      "sha256": "b57adc46d98ea512b27aa568d36a0428850a3e373fd5d44bb2a9991883efdfb6"
+    },
+    {
+      "path": "Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_qr_performance.uasset",
+      "bytes": 3470205,
+      "sha256": "4b1fb03f7dae2f1193df3c17215db44a0ff26394c37bbfa2926de7c455bcc3da"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_ads_in.uasset",
+      "bytes": 170767,
+      "sha256": "feb5800a8e62acbf9a43a74dae3972a2f2809a6a1dc35fdeb0134a87e9854dc3"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_ads_out.uasset",
+      "bytes": 174132,
+      "sha256": "32da650a2ba26ad4658c5d31570ce5529083f4d20959556f6ed97c0bbf5c95bc"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_aim_idle.uasset",
+      "bytes": 145241,
+      "sha256": "ab28f04f1c11af11f1651c48d42948912bff4a22345a51515310d88ba8a81498"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_double.uasset",
+      "bytes": 282224,
+      "sha256": "1af8137c0b891a1f4ddadd25680b779bc5ce701a81d479669b91d2348e66c964"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_draw.uasset",
+      "bytes": 316806,
+      "sha256": "2f16bd63afd0c253484b84737191dcd7677f3e92f21107ac988764fa1051995a"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_draw_first.uasset",
+      "bytes": 491076,
+      "sha256": "63fab8a01e57098bc0ad8e585e3ef38376a3326bdf91b59200450aa553644583"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_fire.uasset",
+      "bytes": 405862,
+      "sha256": "61f444b55ac7b8ec7e5a6d35232a9904710be0ac0fc1f63d82a956ddb1acfc98"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_fire_ads.uasset",
+      "bytes": 408474,
+      "sha256": "409dc9f66ea097561dd19006449c461aa969e3a1db2898df6921f8fc8cb66ff0"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_fire_last.uasset",
+      "bytes": 274367,
+      "sha256": "c2ee4e72f7649efcffc4c8121d6ac1fc6396d69d2e26e145f8ff5930f0fb03bb"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_freefall_loop.uasset",
+      "bytes": 788022,
+      "sha256": "3067943bec8aee50bbfe6e7736ca69d363e01eb41280d604eb6c340bb1fee399"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_holster.uasset",
+      "bytes": 347093,
+      "sha256": "dd2f6041312e7ee2f418d98c02bf16e56c34a7cc1040221cf8693fc3063e081d"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_idle.uasset",
+      "bytes": 726921,
+      "sha256": "bc568bfabd2e36640ee02014da70c1d40f5c10276651a6fd178c14748e2aabca"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_inspect.uasset",
+      "bytes": 1907865,
+      "sha256": "42d69a10768893db4ce547151a876047569171bd82548db5fe68a876ce64b503"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_jog_loop.uasset",
+      "bytes": 586269,
+      "sha256": "1352425ce6152172a1c7e24494eeb8f9469b55d4ada629da021556dcef933a1a"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_jog_out.uasset",
+      "bytes": 269396,
+      "sha256": "08c48dbd74513566ab19ba9208f61a06296e41ee0cefec569a884090f1e37cfc"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_jump.uasset",
+      "bytes": 238469,
+      "sha256": "8243954510106f6b7af34fb77731b816303d37f6bd730d073643a445930c4adb"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_jump_land.uasset",
+      "bytes": 265631,
+      "sha256": "e511e2948d67aef6566d2070ea9995c6049c7c1ca6d0f92440ec4e10a24b05a6"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_melee_hit_01.uasset",
+      "bytes": 459342,
+      "sha256": "76555dea8b6debe98d16b072391f2d93b5a19c531eee725977600265d85ddbc1"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_melee_hit_02.uasset",
+      "bytes": 456814,
+      "sha256": "a07dd468e165d01150221b0c7b2eb9457dfe03fc234331290b31ee95d7eba34c"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_melee_miss_01.uasset",
+      "bytes": 459347,
+      "sha256": "e05ca1cceb5b0702b5f344c38891246b3fb587e0420d1ed16dc66ea026e5ea21"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_melee_miss_02.uasset",
+      "bytes": 456819,
+      "sha256": "70ac300a6b2f05b9dbda3a56394a46c595c339892a7696b43f2382bf6031dd99"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_reload.uasset",
+      "bytes": 1131923,
+      "sha256": "d35afff6daed69762b1a5a0788db2df52f2f42756d1f1797623300d593a8786b"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_reload_empty.uasset",
+      "bytes": 1418482,
+      "sha256": "96b382d852732599238d4c818e63232ae6f929b231e792102e09e2662cbdb4de"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_reload_empty_fast.uasset",
+      "bytes": 929514,
+      "sha256": "a30714b3e9e712bd800c704477cde6ea938e3504d34796a88d8d24d78ad76a1a"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_reload_fast.uasset",
+      "bytes": 838220,
+      "sha256": "e5ec3c0645678a113db5d4810e4360cec7132366d4f07f900c07850d1611ac86"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_reload_fast_one.uasset",
+      "bytes": 838240,
+      "sha256": "a0f81510d0e4a3645532921cf94100616e834375a91f2ede1f326b5a0edb805c"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_reload_one.uasset",
+      "bytes": 1131943,
+      "sha256": "9f6a227aceccb5801bdae546885d480764862958126b1eea9c4e56f1d4bbc6f6"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_sprint_in.uasset",
+      "bytes": 275423,
+      "sha256": "c24a47b8fd303c9fe26b42f24721feb202711cf313431e4f62fe63ba342c1f4d"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_sprint_loop.uasset",
+      "bytes": 630028,
+      "sha256": "5f50efc21e038ac40e7cf70f26e2557e0e8c961cf485e71ae243b0a122eabe07"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_sprint_out.uasset",
+      "bytes": 275428,
+      "sha256": "2a8ff6acacdc17d94633b403eaf9def97b37f83dabe933009644b528800f27fe"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_super_sprint_in.uasset",
+      "bytes": 337117,
+      "sha256": "52f512d6e6c9296782b0883de435065859c55ab99ad3cafc1e53916cd7420553"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_super_sprint_loop.uasset",
+      "bytes": 593162,
+      "sha256": "c1ee7b32c73d703a2cd62c9bfbd144424f855a208df307cec259fbcd21f8922d"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_super_sprint_out.uasset",
+      "bytes": 348226,
+      "sha256": "d194e640725918cc7e96850f273680d65136244ace1a0c6351e129b3cf3d81fb"
+    },
+    {
+      "path": "Weapons/OverUnder725/Animations/A_725_walk_loop.uasset",
+      "bytes": 847394,
+      "sha256": "a6e9ab1e57e650639e37c805610a110bbf4428799add462a0c34163b10f305c6"
+    },
+    {
+      "path": "Weapons/OverUnder725/Assembly/SM_725_barrel.uasset",
+      "bytes": 401406,
+      "sha256": "67e7f8eecca5b7b454220708071d8348fddc425a3230bffe94021082eb4bf9a7"
+    },
+    {
+      "path": "Weapons/OverUnder725/Assembly/SM_725_body.uasset",
+      "bytes": 660388,
+      "sha256": "ae643a49a54ebc1798f5317bb452faf27dc4102a8085d42d573434f4d624fc15"
+    },
+    {
+      "path": "Weapons/OverUnder725/Assembly/SM_725_forend.uasset",
+      "bytes": 189126,
+      "sha256": "e768bb3226f7d64f0e0ce129323ec99a679b275c9000f981ac0d0e1e9fea0c3a"
+    },
+    {
+      "path": "Weapons/OverUnder725/Assembly/SM_725_stock.uasset",
+      "bytes": 256632,
+      "sha256": "d5929518952b421ffeb7f825cf1f4c61402007d8eaafb0e137cb2870959c268e"
+    },
+    {
+      "path": "Weapons/OverUnder725/Assembly/SM_725_trigger.uasset",
+      "bytes": 21214,
+      "sha256": "04d47a33c9e0e8d2d200fa52e1c83eda1e4115f111feb459b02c1a4366419460"
+    },
+    {
+      "path": "Weapons/OverUnder725/Audio/S_725_ads_in.uasset",
+      "bytes": 27319,
+      "sha256": "b0dfe156553d3ef8ae5221dc1d9e091e9c6b6793c026bb5034dc3439d56d0e05"
+    },
+    {
+      "path": "Weapons/OverUnder725/Audio/S_725_ads_out.uasset",
+      "bytes": 26013,
+      "sha256": "c4f8c07af491f42f96f909df0d6677dca8e519d701d11faa2f0baaf15b112d09"
+    },
+    {
+      "path": "Weapons/OverUnder725/Audio/S_725_draw.uasset",
+      "bytes": 46194,
+      "sha256": "052bafb701d92c40044ceaee784d4547166d3a75528a35c0a495b058c7aec225"
+    },
+    {
+      "path": "Weapons/OverUnder725/Audio/S_725_draw_first.uasset",
+      "bytes": 69905,
+      "sha256": "2a4682c9646ab1e5ebe8f42749e7bb745546b738eecbb5ff40987521d29bddbf"
+    },
+    {
+      "path": "Weapons/OverUnder725/Audio/S_725_holster.uasset",
+      "bytes": 50797,
+      "sha256": "ed1fff2392f25e10bdd529cedb759fd0dab18b36283d36e72a31d91f0ee1597a"
+    },
+    {
+      "path": "Weapons/OverUnder725/Audio/S_725_inspect.uasset",
+      "bytes": 246898,
+      "sha256": "f676880c5db8744e54f35c84c95b6621c8541cec9f328179c8dfb127133de6ae"
+    },
+    {
+      "path": "Weapons/OverUnder725/Audio/S_725_melee_hit_01.uasset",
+      "bytes": 60686,
+      "sha256": "7fce7bd9903e9740d49a767f8d047693852366106e7cf8c1d493c731f41b54ff"
+    },
+    {
+      "path": "Weapons/OverUnder725/Audio/S_725_melee_hit_02.uasset",
+      "bytes": 63635,
+      "sha256": "e02dd92842de1bb42b43870e18d6c2473c79ff32ea8338bc0083e72e0d810278"
+    },
+    {
+      "path": "Weapons/OverUnder725/Audio/S_725_melee_miss_01.uasset",
+      "bytes": 59396,
+      "sha256": "313f097aec174efae4a20f8dd3e375f5aa2a527475582e05e803aafa13345dad"
+    },
+    {
+      "path": "Weapons/OverUnder725/Audio/S_725_melee_miss_02.uasset",
+      "bytes": 59148,
+      "sha256": "67100a1134cc22a20866969cf05931aa85c306b7a2190fc18f81b87037d2418d"
+    },
+    {
+      "path": "Weapons/OverUnder725/Audio/S_725_reload.uasset",
+      "bytes": 162489,
+      "sha256": "177be548783dacb79be57efb709c142a1ebada578b6cada6b7bec94ff5fc71ea"
+    },
+    {
+      "path": "Weapons/OverUnder725/Audio/S_725_reload_empty.uasset",
+      "bytes": 197785,
+      "sha256": "4c32f0db6092b00b2caacef76b1503b1c40bb3918dfe82fc150532c580eee702"
+    },
+    {
+      "path": "Weapons/OverUnder725/Audio/S_725_reload_empty_fast.uasset",
+      "bytes": 134998,
+      "sha256": "8f1ea4415dbca84e42a3cc855e3edc3437fd222f37c8533b256a2b6de750813c"
+    },
+    {
+      "path": "Weapons/OverUnder725/Audio/S_725_reload_fast.uasset",
+      "bytes": 122204,
+      "sha256": "ddabbe57f5c925cb4151e686f90d3eda0a9e8904c47972d6879dddb2a3da30fb"
+    },
+    {
+      "path": "Weapons/OverUnder725/Audio/S_725_shot_1.uasset",
+      "bytes": 57626,
+      "sha256": "038acfc8e9ab5a6173ecddc34fe6fdfcae51ccab676173df4a98ab3409d472e8"
+    },
+    {
+      "path": "Weapons/OverUnder725/Audio/S_725_shot_2.uasset",
+      "bytes": 58705,
+      "sha256": "3da855fab52fa5e00099a2d0ced80b9fe88eec9ecb9b2ef544d99aa333f0035b"
+    },
+    {
+      "path": "Weapons/OverUnder725/Audio/S_725_shot_3.uasset",
+      "bytes": 57313,
+      "sha256": "14e17b31015a960717b6c0dfcbc4ad343f74a9d2a058a86c13c05c8d6baf9f30"
+    },
+    {
+      "path": "Weapons/OverUnder725/Audio/S_725_shot_4.uasset",
+      "bytes": 55264,
+      "sha256": "8f003098101fa9f23a0842ea94892d70c0285da652266059fb1acce884e483d1"
+    },
+    {
+      "path": "Weapons/OverUnder725/Fittings/Materials/M_725_InlaidSteel.uasset",
+      "bytes": 6854,
+      "sha256": "717d1ed9f6467f11fa8c305f29e964b60871a9d3241ebfcf0e6bec0f16fd4ec4"
+    },
+    {
+      "path": "Weapons/OverUnder725/Fittings/Meshes/SM_725_BL01.uasset",
+      "bytes": 3583965,
+      "sha256": "2706a6fd489a8e9d3511eeebd7102510e87949870292ca60d33d2f9228d9f462"
+    },
+    {
+      "path": "Weapons/OverUnder725/Fittings/Meshes/SM_725_Bridge.uasset",
+      "bytes": 638351,
+      "sha256": "116ffb744bb868b6684aa54eeb3c3ffe706dfacfa2e5ded0ced07c4eeda5a14a"
+    },
+    {
+      "path": "Weapons/OverUnder725/Fittings/Meshes/SM_725_EOTH.uasset",
+      "bytes": 702812,
+      "sha256": "fbebf0ca4a4a0072ac998a1a5e74cdadda957b8c41c407573c2e953a7b2b7e6e"
+    },
+    {
+      "path": "Weapons/OverUnder725/Fittings/Meshes/SM_725_FL01.uasset",
+      "bytes": 2987405,
+      "sha256": "1bcd15c8d93e6421603d1f25a489134c2644f0b81432fe2ea165f64b23f543f7"
+    },
+    {
+      "path": "Weapons/OverUnder725/Fittings/Meshes/SM_725_KV.uasset",
+      "bytes": 833471,
+      "sha256": "3c54d0de0dc86b6e015823799315476aa1bb51d3f019e9ed737421e855589a36"
+    },
+    {
+      "path": "Weapons/OverUnder725/Fittings/Meshes/SM_725_RL01.uasset",
+      "bytes": 2730457,
+      "sha256": "a3e03cb3a47efa51e000b60a2f004b2ee3fca8a20d050e09bdb319c4bf4e85fe"
+    },
+    {
+      "path": "Weapons/OverUnder725/Fittings/Textures/T_725_Seat_BaseColor.uasset",
+      "bytes": 14639304,
+      "sha256": "980de0a63f5ec1714c981f996c0a4f69bf651e9ea0cf2d25f0db63d06a14ac8e"
+    },
+    {
+      "path": "Weapons/OverUnder725/Fittings/Textures/T_725_Seat_NormalDX.uasset",
+      "bytes": 15858375,
+      "sha256": "6ff5636d02ac55684de6680007cbaeef26455231f92896011b774f98b552f9dd"
+    },
+    {
+      "path": "Weapons/OverUnder725/Fittings/Textures/T_725_Seat_ORM.uasset",
+      "bytes": 12494570,
+      "sha256": "8e94108337c71013e16904f606d2f9c6d34961d43c9dde3445f89fb390478bd7"
+    },
+    {
+      "path": "Weapons/OverUnder725/Foregrips/A_725_grip_angled.uasset",
+      "bytes": 113038,
+      "sha256": "f626a6710cb25f6c0f9d1cad469e53bed97b916deecb45df4c647a87f2cc2898"
+    },
+    {
+      "path": "Weapons/OverUnder725/Foregrips/A_725_grip_canted.uasset",
+      "bytes": 113038,
+      "sha256": "65f2be8d6fe0817b2a18e0b049f21f868042fe7d62c0aaf4d8b8f843ea4a31f2"
+    },
+    {
+      "path": "Weapons/OverUnder725/Foregrips/A_725_grip_prism.uasset",
+      "bytes": 113032,
+      "sha256": "6ded4a1a491ca625fe690b8861156f6e4322b27f1ba3d078b2f5c2d15089fbd6"
+    },
+    {
+      "path": "Weapons/OverUnder725/Foregrips/A_725_grip_vertical.uasset",
+      "bytes": 113050,
+      "sha256": "6e44e9030f513bb05131d07d7aee06749f322aaf9345b52a78b4e7c8b9ba3862"
+    },
+    {
+      "path": "Weapons/OverUnder725/Foregrips/SM_725_angled.uasset",
+      "bytes": 694371,
+      "sha256": "b29144803357cf6bd2cc69b7bf4a218a841109c648be157148eede14d42e2af9"
+    },
+    {
+      "path": "Weapons/OverUnder725/Foregrips/SM_725_canted.uasset",
+      "bytes": 688199,
+      "sha256": "aff1b8aa7ee1adb10ddc9e57a85807002e4170c8b0bc6d27a2b3317b15c0d325"
+    },
+    {
+      "path": "Weapons/OverUnder725/Foregrips/SM_725_prism.uasset",
+      "bytes": 654267,
+      "sha256": "6c09cca3b698e3545cc912648305ffa52fcfbdf280e48c83c77c4a27800880fa"
+    },
+    {
+      "path": "Weapons/OverUnder725/Foregrips/SM_725_tactical_vertical.uasset",
+      "bytes": 641139,
+      "sha256": "6a7f1d8c0cf82182b58ba2b335b48cbaab82214c3fae871cf1528af42678b040"
+    },
+    {
+      "path": "Weapons/OverUnder725/Foregrips/SM_725_vertical.uasset",
+      "bytes": 626072,
+      "sha256": "c39d3699f58e36896e6089ff442303bf8e285bc2a8a486163e5c2dbfb12c98bb"
+    },
+    {
+      "path": "Weapons/OverUnder725/Materials/M_725_Bluing.uasset",
+      "bytes": 7892,
+      "sha256": "ddb466a8cc3d2aa57cdc9bb43c1aadca25685b4d698e8473867bfd57eb383cbc"
+    },
+    {
+      "path": "Weapons/OverUnder725/Materials/M_725_Brass.uasset",
+      "bytes": 6183,
+      "sha256": "b7aeb086c66d678c06a2d6467f00123634d0e4e0a89d75afe2a650df7cecb92e"
+    },
+    {
+      "path": "Weapons/OverUnder725/Materials/M_725_Chase.uasset",
+      "bytes": 12093,
+      "sha256": "80eca1d195f192ff047399ac735ad0fd4bda63776b00783a99fc502c17709298"
+    },
+    {
+      "path": "Weapons/OverUnder725/Materials/M_725_Hull.uasset",
+      "bytes": 6178,
+      "sha256": "ef79b202819bc759708331678a435dd7021863ab959ac4ee2b9828d9f68f833e"
+    },
+    {
+      "path": "Weapons/OverUnder725/Materials/M_725_Primer.uasset",
+      "bytes": 6188,
+      "sha256": "87100f5fca82e5097aaf47607db655b536a91105c178bbfac7298e6553010bb8"
+    },
+    {
+      "path": "Weapons/OverUnder725/Materials/M_725_Steel.uasset",
+      "bytes": 6183,
+      "sha256": "9e332690021aa2e490b706aaa22659288d6656bdab5f17a482424deadee2c411"
+    },
+    {
+      "path": "Weapons/OverUnder725/Materials/M_725_Walnut.uasset",
+      "bytes": 8792,
+      "sha256": "bc2c5553d6a8a0e4faa124bfcacb94ce603e72c25a6d2a96b304088f4085834b"
+    },
+    {
+      "path": "Weapons/OverUnder725/SK_725_Manny.uasset",
+      "bytes": 24293868,
+      "sha256": "5988da1d12b8a0f4d3b5bd1697e55655a040d83532548bcd29f74571bdad6ebb"
+    },
+    {
+      "path": "Weapons/OverUnder725/SK_725_Manny_Short.uasset",
+      "bytes": 24279483,
+      "sha256": "ec57648fe2a1f42e755978f7e7270130a94152086a06450006a013a2c3113453"
+    },
+    {
+      "path": "Weapons/OverUnder725/SK_725_Manny_Skeleton.uasset",
+      "bytes": 38347,
+      "sha256": "7197f107ae5307bc2a1bff800ab7a80de138900246372774174be34f6748f788"
+    },
+    {
+      "path": "Weapons/OverUnder725/Stocks/Materials/M_725_Furniture.uasset",
+      "bytes": 6864,
+      "sha256": "309757ab2b58f142d013af9abc80806932e364313a6f87a2d85ccf040d765db8"
+    },
+    {
+      "path": "Weapons/OverUnder725/Stocks/SK_725_Carrier.uasset",
+      "bytes": 22450391,
+      "sha256": "077bba7397fb484aeb5ddfa84d73d4948933e9bdd4b65b8ec1c944f1c11287b8"
+    },
+    {
+      "path": "Weapons/OverUnder725/Stocks/SK_725_Carrier_Short.uasset",
+      "bytes": 22436364,
+      "sha256": "73f03d021820db4e35294f032c9a2e13aa9bfe17df8a16788d415de9979b9d77"
+    },
+    {
+      "path": "Weapons/OverUnder725/Stocks/SM_725_GripOnly.uasset",
+      "bytes": 2231325,
+      "sha256": "efc6a3ae073942101aa57cf2c208ea44e895417d62bb427f5942251f7b0f3269"
+    },
+    {
+      "path": "Weapons/OverUnder725/Stocks/SM_725_Stock_Core.uasset",
+      "bytes": 6411876,
+      "sha256": "7d482e4b53d39ff21cb3d41acb8cc22c808a1517c3e14e57ba937d2e28bcb187"
+    },
+    {
+      "path": "Weapons/OverUnder725/Stocks/SM_725_Stock_Frame.uasset",
+      "bytes": 5003470,
+      "sha256": "8c44aa3876c8cc84fef2943442cc2950918ec051b22df81bab332bf228aa5cbd"
+    },
+    {
+      "path": "Weapons/OverUnder725/Stocks/SM_725_Stock_QR.uasset",
+      "bytes": 5465541,
+      "sha256": "1ead5a3c54a676d3fd13e03a7916a49a579c8b39bc5da23ae74bd688afdbfd56"
+    },
+    {
+      "path": "Weapons/OverUnder725/Stocks/SM_725_Stock_V5.uasset",
+      "bytes": 7532601,
+      "sha256": "9e29e4872b49cd725bd8d9bd83f63fbaf4c99a83a67cc928e3f35aafbdf37063"
+    },
+    {
+      "path": "Weapons/OverUnder725/Stocks/SM_725_Stock_VKT.uasset",
+      "bytes": 5789348,
+      "sha256": "c48cea20fe3de892355ebf6e08d4cf3c31a9c4dae0b322a99986726f42ca0283"
+    },
+    {
+      "path": "Weapons/OverUnder725/Stocks/SM_725_Stock_Xuanyu.uasset",
+      "bytes": 3775107,
+      "sha256": "e76049920869d6e61d8a3c4621ba8fb5401ab377ef2b93b14036eb81b3b3ad80"
+    },
+    {
+      "path": "Weapons/OverUnder725/Stocks/Textures/T_725_Furniture_BaseColor.uasset",
+      "bytes": 13723904,
+      "sha256": "3a31882c31b41469a13233d73fca30e78fb1f2978d897f39388d885fa16339c7"
+    },
+    {
+      "path": "Weapons/OverUnder725/Stocks/Textures/T_725_Furniture_NormalDX.uasset",
+      "bytes": 14783781,
+      "sha256": "71df9b3814ec98e63675947c7ff1d1f86d97989648a0256385ccb3b1231b7b05"
+    },
+    {
+      "path": "Weapons/OverUnder725/Stocks/Textures/T_725_Furniture_ORM.uasset",
+      "bytes": 11974162,
+      "sha256": "b37417956294fad5b0240986904824ef93d026ff6dda46160926d2d78267cbef"
+    },
+    {
+      "path": "Weapons/OverUnder725/Textures/T_725_Bluing_BaseColor.uasset",
+      "bytes": 7251990,
+      "sha256": "0956ca16074e53aa6198b2117db43ae2816b2c39724814a2965b89d48e82a9db"
+    },
+    {
+      "path": "Weapons/OverUnder725/Textures/T_725_Bluing_NormalDX.uasset",
+      "bytes": 5121804,
+      "sha256": "89e2568f2e9bbadd421c5d6d81c29185c9c8b32e264dc1af0822ec2506216728"
+    },
+    {
+      "path": "Weapons/OverUnder725/Textures/T_725_Bluing_ORM.uasset",
+      "bytes": 11507989,
+      "sha256": "f6ebfcc2c000d61528bb941d405c0a7a932035569c16570ac183f17455cfe8ae"
+    },
+    {
+      "path": "Weapons/OverUnder725/Textures/T_725_Chase_BaseColor.uasset",
+      "bytes": 21162601,
+      "sha256": "c90bbcc26a1ea33b1884d1d12fd88a2a11478915879728a01f9dc72a1fab504d"
+    },
+    {
+      "path": "Weapons/OverUnder725/Textures/T_725_Chase_Height16.uasset",
+      "bytes": 6717123,
+      "sha256": "503e068a5705f2659b81cde5723c2353c132903ad3c2cd0587d78b157c549267"
+    },
+    {
+      "path": "Weapons/OverUnder725/Textures/T_725_Chase_NormalDX.uasset",
+      "bytes": 23122414,
+      "sha256": "96e389e2e18678252ac8fc40a87efb62e15ff0a4c11bb5512756abbf2860315d"
+    },
+    {
+      "path": "Weapons/OverUnder725/Textures/T_725_Chase_ORM.uasset",
+      "bytes": 23201299,
+      "sha256": "c9f13ebf43b3de549366f28dfb0f20469581243a6edc8aa6461a76e43010aa59"
+    },
+    {
+      "path": "Weapons/OverUnder725/Textures/T_725_Walnut_BaseColor.uasset",
+      "bytes": 18310044,
+      "sha256": "dafe2ae10c0d88b74988075a471463a609913c1872260c71fffe228c413813ca"
+    },
+    {
+      "path": "Weapons/OverUnder725/Textures/T_725_Walnut_NormalDX.uasset",
+      "bytes": 12743440,
+      "sha256": "c82ea52c13d6d1688d2c32691a5be8c2bd29b5b19f4f1098937a300c986506be"
+    },
+    {
+      "path": "Weapons/OverUnder725/Textures/T_725_Walnut_ORM.uasset",
+      "bytes": 8548049,
+      "sha256": "a67a57e7bfeae1d73724ffcbd6357a5112ad99408e4a388e5fe37da8c60afe34"
+    },
+    {
+      "path": "Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_qr_performance.uasset",
+      "bytes": 3402014,
+      "sha256": "36a6f1d4292b28519898efb7f6ce209368a418031c6339d9c9e9cc18ca1ced12"
+    },
+    {
+      "path": "Weapons/QRPerformanceStock/Meshy20260913/AKM/SM_PerformanceStock.uasset",
+      "bytes": 3477860,
+      "sha256": "758d54715f853a2399b36c3ee8d505584886fddac5b996688eb96e8528433419"
+    },
+    {
+      "path": "Weapons/QRPerformanceStock/Meshy20260913/M4/SM_PerformanceStock.uasset",
+      "bytes": 3187228,
+      "sha256": "b3f083490a7daf7f69e19166b970d0627f0075bcd4aebb9ed5f87eb90740f64a"
+    },
+    {
+      "path": "Weapons/QRPerformanceStock/Meshy20260913/QBZ191/SM_PerformanceStock.uasset",
+      "bytes": 3397208,
+      "sha256": "dea122d4fec620c99ea2ac5bcccc18f7610a40254f7b17d61a0b8c3954d00c3b"
+    },
+    {
+      "path": "Weapons/QRPerformanceStock/Meshy20260913/SVCH/SM_PerformanceStock.uasset",
+      "bytes": 3485042,
+      "sha256": "84e23356c23451ad7047e178b8c9fe2e7e39ba16252203277cabfdb9307503a7"
+    },
+    {
+      "path": "Weapons/Saiga12K/Detail20261018/Attachments/SM_Saiga12K_qr_performance.uasset",
+      "bytes": 3593995,
+      "sha256": "7d78e58ff837ae4b67e6cad545c6b941b802563e2f02df5ca4f82935cd306c33"
+    },
+    {
+      "path": "Weapons/Super90/CommonStocks20261013/Meshes/SM_Super90_qr_performance.uasset",
+      "bytes": 4241223,
+      "sha256": "48b7857080e9051e4ba0de40dd7d404299c37cde0588f82b6b03b483a8c04871"
+    },
+    {
+      "path": "Weapons/SVDDragunov20260922/StockAdapter20260923/Meshes/SM_SVD_qr_performance.uasset",
+      "bytes": 3585136,
+      "sha256": "19d23454be90193341e3e708985a8b5a05e099939cb5847b514fddd721ec8f12"
+    }
+  ]
+}

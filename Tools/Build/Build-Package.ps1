@@ -29,11 +29,11 @@ param(
     [string]$Profile = 'core-measurement',
     [string[]]$Maps = @(
         'DayNight_Lighting',
-        'L_TemperateHills_Initial',
-        'L_Dungeon_Prototype',
-        'L_Dungeon_Generated',
+        'ForestPathStudy/Maps/L_ForestPathForest',
+        'L_ForestPathVillage',
         'L_Dungeon_Randomized',
-        'L_Dungeon_AuthoredExpansion'
+        'Design/L_QuarryCavern_Subject',
+        'Tests/HangingBellM09/L_M09CeilingTest'
     ),
     [string]$ArchiveDir = '',
     [switch]$SkipBuild,
@@ -57,49 +57,10 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $projectFile = Join-Path $projectRoot 'FPSGAME.uproject'
 $runUat = Join-Path $EngineRoot 'Engine/Build/BatchFiles/RunUAT.bat'
+. "$PSScriptRoot/BuildWindow.ps1"
 if (-not (Test-Path $runUat)) { throw "RunUAT not found: $runUat" }
 
-# Only one writer at a time: a live editor holds the module DLLs and the assets, and
-# an out-of-process cook against a live editor is a documented silent-failure path.
-function Get-ProjectEditors {
-    $editors = @(Get-CimInstance Win32_Process -Filter "Name='UnrealEditor.exe' OR Name='UnrealEditor-Cmd.exe'" -ErrorAction SilentlyContinue)
-    @($editors | Where-Object {
-        [string]::IsNullOrWhiteSpace($_.CommandLine) -or
-        $_.CommandLine -match [regex]::Escape('FPSGAME.uproject')
-    })
-}
-
-function Wait-ForFreeProject {
-    $projectEditors = Get-ProjectEditors
-    if ($projectEditors.Count -eq 0) { return }
-    if (-not $WaitForEditor) {
-        throw "FPSGAME editor is running (pid $($projectEditors.ProcessId -join ',')). Close it before packaging, or pass -WaitForEditor. No processes were stopped."
-    }
-    $deadline = (Get-Date).AddSeconds($WaitForEditorSeconds)
-    Write-Output "waiting for project editor to exit: pid $($projectEditors.ProcessId -join ',') (limit $WaitForEditorSeconds s)"
-    while ($projectEditors.Count -gt 0) {
-        if ((Get-Date) -gt $deadline) {
-            throw "project editor still running after $WaitForEditorSeconds s (pid $($projectEditors.ProcessId -join ',')). No processes were stopped."
-        }
-        Start-Sleep -Seconds 20
-        $projectEditors = Get-ProjectEditors
-    }
-    # Handles and the DDC can still be settling right after exit; also make sure
-    # nobody immediately reopened the project before we start writing.
-    Start-Sleep -Seconds 15
-    $projectEditors = Get-ProjectEditors
-    while ($projectEditors.Count -gt 0) {
-        Write-Output "editor came back: pid $($projectEditors.ProcessId -join ',')"
-        if ((Get-Date) -gt $deadline) {
-            throw "project editor kept running past the wait limit. No processes were stopped."
-        }
-        Start-Sleep -Seconds 20
-        $projectEditors = Get-ProjectEditors
-    }
-    Write-Output 'editor is gone; proceeding with packaging'
-}
-
-Wait-ForFreeProject
+# Resource waiting belongs to the shared scheduler and starts when the ticket is submitted.
 
 if ([string]::IsNullOrWhiteSpace($ArchiveDir)) {
     $ArchiveDir = Join-Path $projectRoot ("Saved/StagedBuilds/" + $Profile + "-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
@@ -213,10 +174,18 @@ $attempt = 0
 $code = 1
 while ($true) {
     $attempt++
-    Wait-ForFreeProject
     $started = Get-Date
-    & $runUat @uatArgs *> $logFile
-    $code = $LASTEXITCODE
+    # Keep the existing explicit packaging policy. Never merge a Cook/Stage/Archive
+    # request, and release the window before an opt-in retry sleeps.
+    $packageResult=Invoke-FpsV3Queue -Kind Package -AllEditors -Label "Package $Profile" -Key "Package|$projectFile|$Profile|$Configuration" -RequiredMB 8192 -MergeSeconds 0 -WaitForEditor:$WaitForEditor -WaitMinutes ([Math]::Max(1,[int][Math]::Ceiling($WaitForEditorSeconds/60.0))) -Work {
+        param($jobInfo)
+        & $runUat @uatArgs *> $logFile
+        $native=$LASTEXITCODE
+        $state=if ($native -eq 0) {'Succeeded'} else {'UATFailed'}
+        return [ordered]@{ExitCode=$native;State=$state;Log=$logFile}
+    }
+    if ($packageResult.State -notin 'Succeeded','UATFailed') {throw "Package did not run: $($packageResult.Detail)"}
+    $code = $packageResult.ExitCode
     $elapsed = (Get-Date) - $started
     Write-Output ("attempt {0}: exit {1}  elapsed {2:hh\:mm\:ss}" -f $attempt, $code, $elapsed)
     if ($code -eq 0) { break }

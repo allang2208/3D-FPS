@@ -14732,6 +14732,716 @@
       ]
     },
     {
+      "id": "ue_725",
+      "model": "725",
+      "name": "725双管散弹枪",
+      "toughness_damage": true,
+      "toughness_range_limited": true,
+      "inherit_common_options": false,
+      "allowed": [
+        "optic",
+        "tactical",
+        "reload_device",
+        "barrel",
+        "stock",
+        "underbarrel"
+      ],
+      "base": {
+        "ammo_item_id": "ammo_12g",
+        "mag_size": 2,
+        "ads_smooth": 9.0,
+        "recoil": 310,
+        "camera_shake": 120,
+        "spread_mult": 1.12,
+        "fire_interval": 0.18,
+        "reload_time": 3.033333333333333,
+        "empty_reload_time": 3.6,
+        "damage": 264,
+        "bullet_speed": 380,
+        "effective_range": 50,
+        "stability_mult": 1
+      },
+      "options": {
+        "optic": [
+          {
+            "id": "false",
+            "name": "原厂珠状准星",
+            "description": "烤蓝瞄准肋前端嵌有浅色珠状准星。",
+            "effects": [],
+            "stats": {},
+            "special_effects": []
+          },
+          {
+            "id": "panoramic_red_dot",
+            "name": "全景薄框红点瞄具",
+            "description": "薄框宽视窗红点，石墨壳体配镀膜镜片。",
+            "effects": [],
+            "stats": {},
+            "special_effects": []
+          },
+          {
+            "id": "holographic",
+            "name": "全息瞄准镜",
+            "description": "环形分划全息瞄准镜，配烤蓝钢底座和金色镶线。",
+            "effects": [],
+            "stats": {},
+            "special_effects": []
+          },
+          {
+            "id": "eoth_holographic",
+            "name": "EOTH全息瞄准镜",
+            "description": "封闭护罩内设环形分划与透光镜片。",
+            "effects": [
+              {
+                "text": "开镜耗时 -5%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "ads_percent": -0.05
+            },
+            "special_effects": []
+          },
+          {
+            "id": "prism_scope_2x",
+            "name": "紧凑型二倍棱镜瞄具",
+            "description": "短镜筒 2 倍棱镜，红色点芯与短十字分划。",
+            "effects": [
+              {
+                "text": "开镜耗时 +5%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "ads_percent": 0.05
+            },
+            "special_effects": []
+          },
+          {
+            "id": "kv_scope_4x",
+            "name": "KV 战术瞄准镜",
+            "description": "长目镜筒配调节鼓与冷白十字分划。",
+            "effects": [
+              {
+                "text": "枪械稳定性 +5%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时 +10%",
+                "benefit": -1
+              },
+              {
+                "text": "暴击伤害 +5%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "stability_mult": 1.05,
+              "ads_percent": 0.1,
+              "crit_damage_bonus": 0.05
+            },
+            "special_effects": [
+              "变倍瞄准｜瞄准时使用鼠标滚轮切换1×、2×、4×三档倍率。"
+            ]
+          },
+          {
+            "id": "lpvo_1_6x",
+            "name": "1–6× 低倍可变瞄准镜",
+            "description": "长镜筒、双环悬臂座与倍率拨杆。",
+            "effects": [
+              {
+                "text": "开镜耗时 +10%",
+                "benefit": -1
+              },
+              {
+                "text": "暴击伤害 +5%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "ads_percent": 0.1,
+              "crit_damage_bonus": 0.05
+            },
+            "special_effects": [
+              "变倍瞄准｜瞄准时使用鼠标滚轮调节1–6×倍率，每格0.5×。"
+            ]
+          },
+          {
+            "id": "thermal_scope",
+            "name": "热成像瞄准镜",
+            "description": "电子热成像瞄具，封闭镜筒内置热感应显示屏。",
+            "appearance": "电子热成像 · 封闭镜筒",
+            "effects": [
+              {
+                "text": "开镜耗时 +10%",
+                "benefit": -1
+              },
+              {
+                "text": "暴击伤害 +10%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "ads_percent": 0.1,
+              "crit_damage_bonus": 0.1
+            },
+            "special_effects": [
+              "电子变倍｜默认1.5×，瞄准时使用鼠标滚轮切换1.5×、3×、8×。",
+              "热成像｜显示怪物、隐身怪物与真实火源的热轮廓；实体墙壁仍会遮挡。"
+            ]
+          }
+        ],
+        "tactical": [
+          {
+            "id": "false",
+            "name": "无战术挂件",
+            "description": "保留原厂上下双管和胡桃木护木。",
+            "effects": [],
+            "stats": {},
+            "special_effects": []
+          },
+          {
+            "id": "flashlight",
+            "name": "战术手电筒",
+            "description": "导轨式手电筒配金属外壳与前置透镜。",
+            "effects": [],
+            "stats": {},
+            "special_effects": [
+              "照明｜持枪时提供前向照明，遮挡物会投下阴影；收起武器或卸下手电时关闭。"
+            ]
+          },
+          {
+            "id": "laser",
+            "name": "红色激光镭射",
+            "description": "紧凑激光发射器固定于枪身导轨，投出红色光束。",
+            "effects": [
+              {
+                "text": "枪械稳定性 -5%",
+                "benefit": -1
+              },
+              {
+                "text": "腰射散布 -30%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时 -12%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "stability_mult": 0.95,
+              "hip_spread_mult": 0.7,
+              "ads_percent": -0.12
+            },
+            "special_effects": [
+              "激光指示｜射程80米，光束随枪身转动，遇遮挡截断。"
+            ]
+          },
+          {
+            "id": "blessed_laser",
+            "name": "赐福激光镭射",
+            "description": "金色光束间流动细丝，发射器贴合枪身导轨。",
+            "effects": [
+              {
+                "text": "后坐力 +5%",
+                "benefit": -1
+              },
+              {
+                "text": "枪械稳定性 -5%",
+                "benefit": -1
+              },
+              {
+                "text": "腰射散布 -65%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时 -20%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害 +10%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "recoil_mult": 1.05,
+              "stability_mult": 0.95,
+              "hip_spread_mult": 0.35,
+              "ads_percent": -0.2,
+              "crit_damage_bonus": 0.1
+            },
+            "special_effects": [
+              "激光指示｜射程80米，光束随枪身转动，遇遮挡截断。"
+            ]
+          }
+        ],
+        "reload_device": [
+          {
+            "id": "false",
+            "name": "逐发装填",
+            "description": "保留原厂双管与抛壳结构。",
+            "effects": [],
+            "stats": {},
+            "special_effects": []
+          },
+          {
+            "id": "725_fast_load",
+            "name": "双联快速装填",
+            "description": "两枚弹壳在掌中并排贴合，铜色弹底朝向掌心。",
+            "effects": [
+              {
+                "text": "换弹耗时 -29%",
+                "benefit": 1
+              },
+              {
+                "text": "空仓换弹 -38%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "reload_mult": 0.7142857142857143,
+              "empty_reload_mult": 0.6203703703703703
+            },
+            "special_effects": [
+              "双联装填｜空仓时两发同时入膛。只缺一发或仅剩一发备弹时，改为单发装填。"
+            ]
+          }
+        ],
+        "barrel": [
+          {
+            "id": "false",
+            "name": "原厂长枪管",
+            "description": "上下双管通体烤蓝，细长的瞄准肋末端嵌着一枚黄铜准星。",
+            "effects": [],
+            "stats": {},
+            "special_effects": []
+          },
+          {
+            "id": "725_short_barrel",
+            "name": "短枪管",
+            "description": "上下双管在护木前收短，保留烤蓝表面、镀金口沿和黄铜准星。",
+            "effects": [
+              {
+                "text": "腰射散布 -50%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时 -35%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力 +25%",
+                "benefit": -1
+              },
+              {
+                "text": "枪械稳定性 -15%",
+                "benefit": -1
+              },
+              {
+                "text": "换弹耗时 -9.1%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "hip_spread_mult": 0.5,
+              "ads_percent": -0.35,
+              "recoil_mult": 1.25,
+              "stability_mult": 0.85,
+              "reload_mult": 0.9090909090909091,
+              "empty_reload_mult": 0.9090909090909091
+            },
+            "special_effects": []
+          }
+        ],
+        "stock": [
+          {
+            "id": "false",
+            "name": "原厂枪托",
+            "description": "蜡面胡桃木枪托，尾端包覆银边和黑色底垫。",
+            "effects": [],
+            "stats": {},
+            "special_effects": []
+          },
+          {
+            "id": "725_stockless",
+            "name": "无托",
+            "description": "胡桃木握把沿掌缘收拢，尾端饰以弧形金属嵌片。",
+            "effects": [
+              {
+                "text": "腰射散布 -25%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时 -25%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力 +40%",
+                "benefit": -1
+              },
+              {
+                "text": "枪械稳定性 -50%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "hip_spread_mult": 0.75,
+              "ads_percent": -0.25,
+              "recoil_mult": 1.4,
+              "stability_mult": 0.5
+            },
+            "special_effects": []
+          },
+          {
+            "id": "725_xuanyu",
+            "name": "725竞赛战术后托",
+            "description": "镂空弧梁托起抛光胡桃木托腮板。深色金属框架嵌有细金线，弧形肩垫贴合托尾。",
+            "effects": [
+              {
+                "text": "后坐力 -20%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定性 +20%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布 -15%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时 +15%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "recoil_mult": 0.8,
+              "stability_mult": 1.2,
+              "hip_spread_mult": 0.85,
+              "ads_percent": 0.15
+            },
+            "special_effects": []
+          },
+          {
+            "id": "skeleton",
+            "name": "战术骨架枪托",
+            "description": "双梁骨架后托，前端配黑色环座和银灰连接杆。",
+            "effects": [
+              {
+                "text": "暴击伤害 +5%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力 +5%",
+                "benefit": -1
+              },
+              {
+                "text": "枪械稳定性 +10%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时 -20%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "crit_damage_bonus": 0.05,
+              "recoil_mult": 1.05,
+              "stability_mult": 1.1,
+              "ads_percent": -0.2
+            },
+            "special_effects": []
+          },
+          {
+            "id": "core_stock",
+            "name": "镂空轻型枪托",
+            "description": "镂空斜撑与轻型肩垫相连，前端套有金边护圈。",
+            "effects": [
+              {
+                "text": "后坐力 +5%",
+                "benefit": -1
+              },
+              {
+                "text": "枪械稳定性 -5%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时 -25%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "recoil_mult": 1.05,
+              "stability_mult": 0.95,
+              "ads_percent": -0.25
+            },
+            "special_effects": []
+          },
+          {
+            "id": "qr_performance",
+            "name": "高性能后托",
+            "description": "宽托腮板下方是三角形开口，尾端带细纹肩垫。",
+            "effects": [
+              {
+                "text": "子弹物理伤害 +5%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力 -15%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定性 +10%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布 -10%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时 +10%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.05,
+              "recoil_mult": 0.85,
+              "stability_mult": 1.1,
+              "hip_spread_mult": 0.9,
+              "ads_percent": 0.1
+            },
+            "special_effects": []
+          },
+          {
+            "id": "tactical_telescopic",
+            "name": "战术伸缩枪托",
+            "description": "枪灰色伸缩套筒刻有档位标记，配弧形托腮板。",
+            "effects": [
+              {
+                "text": "后坐力 -10%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定性 +10%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布 +20%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时 -5%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "recoil_mult": 0.9,
+              "stability_mult": 1.1,
+              "ads_percent": -0.05,
+              "hip_spread_mult": 1.2
+            },
+            "special_effects": []
+          },
+          {
+            "id": "legendary_adjustable_tactical_stock",
+            "name": "可调式战术后托",
+            "description": "香槟色支架配红色嵌片，前端贴合短尾座。",
+            "effects": [
+              {
+                "text": "暴击伤害 +10%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力 -25%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定性 +25%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布 +10%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时 -10%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "recoil_mult": 0.75,
+              "stability_mult": 1.25,
+              "crit_damage_bonus": 0.1,
+              "ads_percent": -0.1,
+              "hip_spread_mult": 1.1
+            },
+            "special_effects": [
+              "定心凝神｜触发暴击获得1层「定心凝神」（后坐力-2%、稳定性+2%），持续5秒，最多5层；满层再获刷新时间，到期清除全部层数。"
+            ]
+          }
+        ],
+        "underbarrel": [
+          {
+            "id": "false",
+            "name": "原厂护木",
+            "description": "蜡面胡桃木护木，两端饰有窄金属箍。",
+            "effects": [],
+            "stats": {},
+            "special_effects": []
+          },
+          {
+            "id": "vertical_foregrip",
+            "name": "垂直握把",
+            "description": "直筒握把侧面带有细密防滑纹，金属底座贴合护木。",
+            "effects": [
+              {
+                "text": "后坐力 -8%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定性 +8%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时 -5%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "recoil_mult": 0.92,
+              "stability_mult": 1.08,
+              "ads_percent": -0.05
+            },
+            "special_effects": []
+          },
+          {
+            "id": "canted_foregrip",
+            "name": "45°侧倾握把",
+            "description": "握把向左下方倾斜，夹座边缘带有窄金线。",
+            "effects": [
+              {
+                "text": "后坐力 -15%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定性 -10%",
+                "benefit": -1
+              },
+              {
+                "text": "腰射散布 -15%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时 -5%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "recoil_mult": 0.85,
+              "stability_mult": 0.9,
+              "hip_spread_mult": 0.85,
+              "ads_percent": -0.05
+            },
+            "special_effects": []
+          },
+          {
+            "id": "tactical_vertical_foregrip",
+            "name": "战术垂直握把",
+            "description": "收颈式垂直握把配金属夹座，底部圆润收边。",
+            "effects": [
+              {
+                "text": "后坐力 -12%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定性 +10%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时 -10%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "recoil_mult": 0.88,
+              "stability_mult": 1.1,
+              "ads_percent": -0.1
+            },
+            "special_effects": []
+          },
+          {
+            "id": "prism_handstop",
+            "name": "棱镜阻手器",
+            "description": "短小棱面阻手器，底座沿胡桃木护木收弧。",
+            "effects": [
+              {
+                "text": "后坐力 -5%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定性 +20%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布 +15%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时 -5%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "recoil_mult": 0.95,
+              "stability_mult": 1.2,
+              "hip_spread_mult": 1.15,
+              "ads_percent": -0.05
+            },
+            "special_effects": []
+          },
+          {
+            "id": "angled_foregrip",
+            "name": "人体工学握把",
+            "description": "贴掌的弧形握把下方留有指孔，前缘圆滑。",
+            "effects": [
+              {
+                "text": "后坐力 -15%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定性 +15%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时 +10%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "recoil_mult": 0.85,
+              "stability_mult": 1.15,
+              "ads_percent": 0.1
+            },
+            "special_effects": []
+          }
+        ]
+      },
+      "traits": [
+        {
+          "icon": "special",
+          "text": "按 V 切换单发与双管齐射。仅余一发时，齐射也只发射一发。"
+        },
+        {
+          "icon": "neutral",
+          "text": "折开双管退壳，按空位补入一发或两发。"
+        },
+        {
+          "icon": "neutral",
+          "text": "瞄具、战术挂件和前握把各有独立底座，随对应配件拆装。"
+        }
+      ]
+    },
+    {
       "id": "ue_m870",
       "model": "M870",
       "name": "M870 Tactical",

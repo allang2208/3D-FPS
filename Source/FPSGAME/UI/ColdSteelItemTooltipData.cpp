@@ -1,3 +1,4 @@
+#include "ColdSteelAmmoPresentation.h"
 #include "ColdSteelItemTooltipData.h"
 #include "../Weapons/DesertEagleFerro.h"
 #include "../Movement/StableHorseGear.h"
@@ -510,7 +511,7 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
             Delta(C,ColdSteelWeaponText::ArmorPenetration,S.FirearmArmorPenetration*100.,TEXT("%"));
             Delta(C,ColdSteelWeaponText::CriticalBonus,S.FirearmCriticalDamageBonus*100.,TEXT("%"));
             Delta(C,ColdSteelWeaponText::BaseDamageModifier,S.Damage-B.Damage,TEXT(""));Delta(C,ColdSteelWeaponText::Capacity,S.Capacity-B.Capacity,TEXT(" 发"));
-            Delta(C,ColdSteelWeaponText::ADS,(S.ADS-B.ADS)*1000,TEXT("ms"),true);Delta(C,ColdSteelWeaponText::FireInterval,(S.Interval-B.Interval)*1000,TEXT("ms"),true);
+            Delta(C,ColdSteelWeaponText::ADS,(ColdSteelWeaponStats::FirearmADS(Model,S.ADS)-ColdSteelWeaponStats::FirearmADS(Model,B.ADS))*1000,TEXT("ms"),true);Delta(C,ColdSteelWeaponText::FireInterval,(S.Interval-B.Interval)*1000,TEXT("ms"),true);
             Delta(C,ColdSteelWeaponText::EquipSpeed,(S.EquipSpeedBonus-B.EquipSpeedBonus)*100.,TEXT("%"));
             Delta(C,ColdSteelWeaponText::Reload,(S.Reload-B.Reload)*1000,TEXT("ms"),true);Delta(C,ColdSteelWeaponText::EmptyReload,(S.EmptyReload-B.EmptyReload)*1000,TEXT("ms"),true);
             Delta(C,ColdSteelWeaponText::RecoilIndex,S.Recoil-B.Recoil,TEXT(""),true);Delta(C,ColdSteelWeaponText::Stability,S.Handling.Stability-B.Handling.Stability,TEXT(""));
@@ -857,7 +858,7 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
         Row(Main,DF::BowChargeStamina,N(Bow.ChargeStamina)+DF::BowChargeStamina.Unit);
         Row(Main,ColdSteelWeaponText::Sway,N(Bow.Sway));
         Row(Main,ColdSteelWeaponText::HipSpreadAngle,N(FMath::RadiansToDegrees(FMath::Atan(Bow.Spread)))+TEXT("°"));
-        Row(Main,DF::ADS,N(FMath::RoundToInt(Bow.ADS*1000*(Model?Model->ADSTimeMultiplier():1.)))+DF::ADS.Unit);
+        Row(Main,DF::ADS,N(FMath::RoundToInt(Bow.ADS*1000*(Model?Model->BowADSTimeMultiplier():1.)))+DF::ADS.Unit);
         if(Model)
         {
             Row(Main,DF::Ammo,Model->AmmoLabel(Model->AmmoDefinitionFor(I)));
@@ -1004,7 +1005,7 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
         Row(Main,DF::Rounds,FString::Printf(TEXT("%d / %d 发"),I.Magazine,S.Capacity));Row(Main,DF::Ammo,Model?Model->AmmoLabel(Model->AmmoDefinitionFor(I)):ColdSteelWeaponStats::AmmoName(Weapon->Ammo));
         if(Model)
         {
-            Row(Main,DF::AmmoEffect,Model->AmmoEffectSummary(Model->AmmoDefinitionFor(I)));
+            Row(Main,DF::AmmoEffect,ColdSteelAmmo::EffectSummary(Model->AmmoType(Model->AmmoDefinitionFor(I)),I.Definition));
             const double AmmoAdjusted=DamageParts.Total()*Model->AmmoDamageMultiplier(I);
             Row(Main,DF::AmmoAdjustedDamage,N(AmmoAdjusted));
             if(bFerro)
@@ -1045,7 +1046,7 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
             Row(Main,TEXT("含组间隔理论射速"),N(60.*S.BurstCount/Cycle)+TEXT(" 发/分"));
         }
         Row(Main,DF::Reload,N(ColdSteelWeaponStats::Reload(&I,Model,S.Reload))+DF::Reload.Unit);Row(Main,DF::EmptyReload,N(ColdSteelWeaponStats::Reload(&I,Model,S.EmptyReload))+DF::EmptyReload.Unit);
-        Row(Main,DF::ADS,N(FMath::RoundToInt(S.ADS*1000*(Model?Model->ADSTimeMultiplier():1.)))+DF::ADS.Unit);Row(Main,DF::RecoilIndex,N(S.Recoil));Row(Main,DF::Stability,N(S.Handling.Stability)+DF::Stability.Unit);
+        Row(Main,DF::ADS,N(FMath::RoundToInt(ColdSteelWeaponStats::FirearmADS(Model,S.ADS)*1000))+DF::ADS.Unit);Row(Main,DF::RecoilIndex,N(S.Recoil));Row(Main,DF::Stability,N(S.Handling.Stability)+DF::Stability.Unit);
         if(!FMath::IsNearlyZero(S.EquipSpeedBonus))Row(Main,ColdSteelWeaponText::EquipSpeedBonus,N(S.EquipSpeedBonus*100.)+TEXT("%"));
         Row(Main,DF::FirstJump,FString::Printf(TEXT("%.3f°"),S.Handling.FirstShotDegrees()));
         Row(Main,DF::FollowJump,FString::Printf(TEXT("%.3f°"),S.Handling.MaxVerticalDegrees()));

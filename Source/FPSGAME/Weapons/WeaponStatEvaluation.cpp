@@ -46,8 +46,7 @@ void ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(FGunsmithStats& Stats,c
         Recoil*=Am->RecoilMultiplier();
     }
     Stats.Handling=Stats.Handling.WithStabilityMultiplier(FMath::Max(0.1,Stability));
-    Stats.Handling.RecoilIndex*=Recoil;
-    Stats.Handling.RecoilScale*=Recoil;
+    Stats.Handling.MultiplyRecoil(Recoil);
     Stats.Recoil=Stats.Handling.RecoilIndex;
     Stats.Shake=Stats.Handling.ShakeIndex;
 }
@@ -123,7 +122,7 @@ bool ColdSteelWeaponStats::IsLongGun(const FString& Definition)
         || Definition == TEXT("ue_ash12") || Definition == TEXT("ue_m16a2") || Definition == TEXT("ue_a762")
         || Definition == TEXT("ue_hk416")
         || Definition == TEXT("ue_m249") || Definition == TEXT("ue_pkm_lowpoly") || Definition == TEXT("ue_lmg201")
-        || Definition == TEXT("ue_super90") || Definition == TEXT("ue_m870") || Definition == TEXT("ue_saiga12k")
+        || Definition == TEXT("ue_super90") || Definition == OverUnder725::Id || Definition == TEXT("ue_m870") || Definition == TEXT("ue_saiga12k")
         || Definition == TEXT("ue_svd") || Definition == TEXT("ue_svch") || Definition == TEXT("ue_m24");
 }
 
@@ -166,6 +165,12 @@ double ColdSteelWeaponStats::Interval(const FColdSteelItem* Item,const UColdStee
     if(Item)if(const auto* Am=UA762AmethystComponent::ForItem(Model,*Item))Result/=FMath::Max(0.1f,Am->FireRateMultiplier());
     return bSuper90?FMath::Max(TubeShotgunAssets::MinimumInterval(Item->Definition),double(Result)):Result;
 }
+double ColdSteelWeaponStats::FirearmADS(const UColdSteelStatusModel* Model,double Base)
+{
+    const double Seconds=Base*(Model?Model->ADSTimeMultiplier():1.);
+    return FMath::Max(.05,double(FWeaponHandling::NonNegative(Seconds,.24f)));
+}
+
 double ColdSteelWeaponStats::Reload(const FColdSteelItem* Item,const UColdSteelStatusModel* Model,double Base)
 {
     if(!Model)return Base;
@@ -183,7 +188,8 @@ double ColdSteelWeaponStats::Reload(const FColdSteelItem* Item,const UColdSteelS
     {
         Speed*=ItemReloadSpeed(*Item,Enhancement);
     }
-    return Base/FMath::Max(0.05,Speed);
+    const double Seconds=Base/FMath::Max(0.05,Speed);
+    return FMath::Max(.01,double(FWeaponHandling::NonNegative(Seconds,1.f)));
 }
 FString ColdSteelWeaponStats::AmmoName(const FString& Definition)
 {

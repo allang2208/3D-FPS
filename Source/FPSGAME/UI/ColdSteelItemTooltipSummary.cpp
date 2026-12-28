@@ -214,7 +214,7 @@ TArray<FMetric> Metrics(const FColdSteelItem& Item,UColdSteelStatusModel* Model,
         AddField(S.BurstCount>1?ColdSteelDetail::Fields::BurstInterval:ColdSteelDetail::Fields::AttackInterval,ColdSteelWeaponStats::Interval(&Item,Model,S.Interval)*1000,0,true);
         AddField(ColdSteelDetail::Fields::Reload,ColdSteelWeaponStats::Reload(&Item,Model,S.Reload),2,true);
         AddField(ColdSteelDetail::Fields::Capacity,S.Capacity);
-        AddField(ColdSteelDetail::Fields::ADS,S.ADS*1000*(Model?Model->ADSTimeMultiplier():1.),0,true,false);
+        AddField(ColdSteelDetail::Fields::ADS,ColdSteelWeaponStats::FirearmADS(Model,S.ADS)*1000,0,true,false);
         if(Item.Definition==TEXT("ue_rsh12"))Add(TEXT("equip_speed_bonus"),ColdSteelWeaponText::EquipSpeedBonus,S.EquipSpeedBonus*100.,TEXT("%"),0,false,false);
         AddField(ColdSteelDetail::Fields::EmptyReload,ColdSteelWeaponStats::Reload(&Item,Model,S.EmptyReload),2,true);
         AddField(ColdSteelDetail::Fields::RecoilIndex,S.Recoil,1,true,false);
@@ -242,7 +242,7 @@ TArray<FMetric> Metrics(const FColdSteelItem& Item,UColdSteelStatusModel* Model,
         Add(TEXT("bow_stamina"),ColdSteelWeaponText::StaminaCost,Bow.Stamina,TEXT(""),2,true,false);
         AddField(ColdSteelDetail::Fields::BowChargeStamina,Bow.ChargeStamina,2,true,false);
         Add(TEXT("bow_sway"),ColdSteelWeaponText::Sway,Bow.Sway,TEXT(""),2,true,false);
-        AddField(ColdSteelDetail::Fields::ADS,Bow.ADS*1000*(Model?Model->ADSTimeMultiplier():1.),0,true,false);
+        AddField(ColdSteelDetail::Fields::ADS,Bow.ADS*1000*(Model?Model->BowADSTimeMultiplier():1.),0,true,false);
         AddField(ColdSteelDetail::Fields::BasePhysical,Damage.BasePhysical,2,false,false);
         if(Damage.AddedPhysical>0)AddField(ColdSteelDetail::Fields::AddedPhysical,Damage.AddedPhysical,2,false,false);
         if(Damage.AddedMagic>0)AddField(ColdSteelDetail::Fields::AddedMagic,Damage.AddedMagic,2,false,false);

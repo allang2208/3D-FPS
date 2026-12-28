@@ -1,5 +1,6 @@
 #include "FPSBodyGunAim.h"
 #include "../Weapons/A762WeaponAssets.h"
+#include "../Weapons/OverUnder725Assets.h"
 #include "../Weapons/AKMSovietCalibration.h"
 #include "../Weapons/LegendaryIronSightAssets.h"
 #include "../Weapons/Saiga12KWeaponAssets.h"
@@ -63,6 +64,7 @@ bool FPSBodyGunAim::SightFrame(const USkinnedMeshComponent& Weapon,FTransform& F
         SVCH?Root.TransformVectorNoScale(SVCHWeaponAssets::SightUp):
         M249?Root.TransformVectorNoScale(M249WeaponAssets::SightUp):
         (Path==M870WeaponAssets::MeshPath||Path==M870MW19Assets::MeshPath)?Root.TransformVectorNoScale(FVector(0,-.9999901840,-.0044230472)):
+        OverUnder725::IsMesh(Path)?Root.TransformVectorNoScale(-FVector::RightVector):
         (Path==Super90WeaponAssets::MeshPath||Path==Super90MW22Assets::MeshPath)?Root.TransformVectorNoScale(FVector(0,-.9997923,-.02038)):
         Root.GetRotation().GetUpVector();
     // Preserve the measured sight-line slope. Projecting it onto a guessed
