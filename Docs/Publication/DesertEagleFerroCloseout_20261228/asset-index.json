@@ -1,0 +1,233 @@
+{
+  "gamePackages": {
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Audio/S_Ferro_HeavyHammer_1P": {
+      "bytes": 93338,
+      "sha256": "a36245935e002701f78d7563a0d7da67a8f2aee94b51c3684612ed1371c60cfc"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Audio/S_Ferro_HeavyHammer_3P": {
+      "bytes": 46730,
+      "sha256": "815892da4fba9c2d842cc482ea9aa11de7068560439b3c8750baff59deebbd22"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Materials/MI_DE50_Ferro_Diamond": {
+      "bytes": 5063,
+      "sha256": "c5a88249e757992bfa012240a4218670280bfb69d514b46eaa27bbcdfbd1a6ab"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Materials/MI_DE50_Ferro_Hardware": {
+      "bytes": 5044,
+      "sha256": "8c1549b5ba52ba5e4878920077b5cb392d076415ec801eb785a398c3cba6ed7f"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Materials/MI_DE50_Ferro_Plain": {
+      "bytes": 5119,
+      "sha256": "c310cfa87507c4d7bec572caf3ee3fa7c277c91a1da36aa7b903ea75cb3a8726"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Materials/MI_DE50_Ferro_QuickDot": {
+      "bytes": 5074,
+      "sha256": "9d594e08a2c46a6cdf8e475ecdb2e98283c2b2b8ae279644654c7e2ed9bc8120"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Materials/MI_DE50_Ferro_RedSpine": {
+      "bytes": 5152,
+      "sha256": "8ab807b33c23247dbbda1a0b1cdad7adde1af85c98535b0ac6507124a93ba544"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Materials/MI_DE50_Ferro_Shell": {
+      "bytes": 5005,
+      "sha256": "d5d04253250db429d516f04fd61dccd98ebc0b14405c902dca3de949ca1b0d80"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Materials/MI_DE50_RedSpine_Pyre": {
+      "bytes": 5147,
+      "sha256": "5bdf3e9827ae6ea649dd67bf3df3b8766642eaa56844ae300376ba60daf7df62"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Materials/MI_DE50_RedSpine_Stock": {
+      "bytes": 5158,
+      "sha256": "6e0d6e99022592a2ba217b33204d82e409f417ae7fc2dd6506bf34daa52c754d"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Materials/MI_HX10_DE_Saddle": {
+      "bytes": 5019,
+      "sha256": "f0889e0931b3aacd75635b4d6c1290ebc2032dc7f708e4ab05c7bd8fa3760fcc"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Materials/M_DE50_Ferro_Master": {
+      "bytes": 14265,
+      "sha256": "508ec668c6d9aa92ca9991e6a06b6be2d1f616240219961d3fdce024b8692e41"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/SK_DE50_Ferro_Manny": {
+      "bytes": 146109014,
+      "sha256": "5a9674a214a45c5c573f63b3bbcab721507907f48c48593d8d8bf13204db5596"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/SK_Dual_DE50_Ferro_l": {
+      "bytes": 57713746,
+      "sha256": "202ea208c10ca280ffd9b228d105006349dd2016a64c8aad35cf16e4bcdc98a7"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/SK_Dual_DE50_Ferro_r": {
+      "bytes": 57718560,
+      "sha256": "f348eb9bce770fc19bc707b9cc83be4ab3d87fcbc26bd5a82b6eac520f1d9252"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/SM_DE50_RedSpine_Pyre": {
+      "bytes": 1367971,
+      "sha256": "3d6f89232a33ee580d3178dd74096f05f34dc3ab1aa88671e6401206405c6756"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/SM_DE50_RedSpine_Stock": {
+      "bytes": 1367458,
+      "sha256": "ecae17ad1eda215eae36472b3015cd495107c6fc8e7a38bf546e80894507e412"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/SM_Ferro_ExtMag": {
+      "bytes": 957586,
+      "sha256": "d407c9036ab759987cc1bffe7f004183a93dfb9a38152429d5788c53716a164e"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_DE50_Ferro_Plain_BC": {
+      "bytes": 14484303,
+      "sha256": "729a025535b24ee290adc369be75355825e3702ffcfac281ac2ad5e84f422442"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_DE50_Ferro_Plain_N_DX": {
+      "bytes": 17112318,
+      "sha256": "d98a365e370298c38d56de009b801dd4117f8dcecf52e13f8b66fc3c127656d7"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_DE50_Ferro_Plain_ORM": {
+      "bytes": 18777292,
+      "sha256": "8ef992a0a997f1023fca4b345175124657c9ca67edb27577a0ff3bb502cba81a"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_DE50_Ferro_RedSpine_BC": {
+      "bytes": 14567256,
+      "sha256": "490ecab9617032efefcf809a0351c3a2e6a0a09c299a26796f08241c321763cd"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_DE50_Ferro_RedSpine_N_DX": {
+      "bytes": 17688807,
+      "sha256": "8e225f71d82cc07829066f039a34f91701197460b188696ccaffdd993293c569"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_DE50_Ferro_RedSpine_ORM": {
+      "bytes": 18968003,
+      "sha256": "a887faa8649e74418ab6440f7f0c0ddc5ff8643d78403d271d2e3ef6a6166290"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_DE50_RedSpine_Pyre_BC": {
+      "bytes": 8040634,
+      "sha256": "5b4f008c9b2d8911bee70f8b1db54d025bd8f3d00bc38ebe4625ef6956972d4e"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_DE50_RedSpine_Pyre_N_DX": {
+      "bytes": 16975766,
+      "sha256": "5fd77cbcead5c87109dbf43f00bec66c3e69b70a227073aa27a47a20fc72c6aa"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_DE50_RedSpine_Pyre_ORM": {
+      "bytes": 7203572,
+      "sha256": "d89cb89d3f32d76c11e499013d719ba4688213e8ed6ae8bcedf769e9dab1c32d"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_DE50_RedSpine_Stock_BC": {
+      "bytes": 6674904,
+      "sha256": "99d93e6f66f6d8cea25f7521caaa5d91c3fc16ac8e35271e4245b2fe4c73bbf4"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_DE50_RedSpine_Stock_N_DX": {
+      "bytes": 15035914,
+      "sha256": "884ad379671b011c8342ddc5e9bc27728b4ef999fee2442d1ec5b9954e52d4bf"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_DE50_RedSpine_Stock_ORM": {
+      "bytes": 7206706,
+      "sha256": "082ac2077b197401cf31b3eea098d7671cdc92817ad28bb5909cac213f03af7b"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_Ferro_Hardware_BC": {
+      "bytes": 12557718,
+      "sha256": "6276aad9b689b03f4903ec200d8d154ca0f34542cd22f3d5fa86b2e7389f44f0"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_Ferro_Hardware_Emissive": {
+      "bytes": 20401,
+      "sha256": "34de7bd29f06b4a4e17246d11f4d27b4fc2cc850e02dc0dfa31d8ff94299f5a2"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_Ferro_Hardware_N_DX": {
+      "bytes": 14146410,
+      "sha256": "f75d81b7171d97f6c16cd9e71228cac8510375510842de24f6e6fb4967f4cb20"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_Ferro_Hardware_ORM": {
+      "bytes": 16992091,
+      "sha256": "7971bf5a0aaf784f6b450b2d25e019f8f7262d0bde2c3f17fc8d7020c163c952"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_Ferro_Shell_BC": {
+      "bytes": 14500964,
+      "sha256": "dbe363bb548a09099f8f5a11b51e67fd2172c4cff56128263c392abd56bb5338"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_Ferro_Shell_Diamond_BC": {
+      "bytes": 14575414,
+      "sha256": "f93be36350e8d150c77b6bcf6accc005133e87c3580842f144952dbaa7de4e01"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_Ferro_Shell_Diamond_N_DX": {
+      "bytes": 17607045,
+      "sha256": "9efef6b3001c1c494c491b8e90166a7094d452ed79ea015ad1a6842567e0446c"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_Ferro_Shell_Diamond_ORM": {
+      "bytes": 19079367,
+      "sha256": "d39142c1e3c3578031c70f761b39529954a28b57d42951905bf5db1d2f0456d2"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_Ferro_Shell_Emissive": {
+      "bytes": 75207,
+      "sha256": "c591821ce34dc8222761bd59b6f097ab925318ed18ec68159a33a6a43a622aa1"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_Ferro_Shell_N_DX": {
+      "bytes": 17522666,
+      "sha256": "b088b975d67fbf91a7a9616841c1081cac06cd645a7c5684cf54a65e46ea8546"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_Ferro_Shell_ORM": {
+      "bytes": 19081150,
+      "sha256": "ff5cf92d5d077b19741cfbc53f60ebaeb1debcb3640ee4acd3de3509fa513518"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_Ferro_Shell_QuickDot_BC": {
+      "bytes": 14551731,
+      "sha256": "3ffe6c1d3b9889d026b1df2b20fd7cfbcb86b6b320feff0af06158f00d209c7a"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_Ferro_Shell_QuickDot_N_DX": {
+      "bytes": 17228463,
+      "sha256": "5b4a02b0dccb3b00f60e7d52165af0968933a764aa14bb8894b7c3b7411b0f8f"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_Ferro_Shell_QuickDot_ORM": {
+      "bytes": 18964913,
+      "sha256": "d734c7ca23649534ec4ed6a7c531fe6ae8615e94de346738c471d117ec20dbef"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_HX10_DE_Saddle_BC": {
+      "bytes": 10909749,
+      "sha256": "7e595c5bc272b0ddfbddf2515e5a07ad111e7fe51291896bdd045f3b9828ba6a"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_HX10_DE_Saddle_N_DX": {
+      "bytes": 16024539,
+      "sha256": "067bebb51fa77d876859dd440b1066af61c7ca30a618802381663191d960959b"
+    },
+    "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Textures/T_HX10_DE_Saddle_ORM": {
+      "bytes": 13361362,
+      "sha256": "726ee03ac7190f64b6f2cd7ea8f98bb19aa267398cdfeae4c51c44c58f311fb7"
+    },
+    "/Game/Weapons/Holographic_20261223/Meshes/SM_HX10_DesertEagle": {
+      "bytes": 2385532,
+      "sha256": "38d5956565a7cb10c3954224e68d1c5e740458964c26cd68b0f5df8630e51edc"
+    },
+    "/Game/Weapons/PanoramicRedDot_20261220/Meshes/SM_RD01_DesertEagle": {
+      "bytes": 1105899,
+      "sha256": "8ded339de1a0fc4f1cb1ed0668f3680edb4b53e021e3b338578c4333965c39ae"
+    },
+    "/Game/ColdSteelData/AttachmentIcons20260913/ue_desert_eagle_reargrip_de50_red_spine": {
+      "bytes": 619249,
+      "sha256": "b77865140c2c747574179a51fe5ba2a02c150fdfe3cd5ca6d99c62a52fcf36c7"
+    },
+    "/Game/ColdSteelData/AttachmentIcons20260913/ue_desert_eagle_receiver_de50_ferro_mkiv": {
+      "bytes": 463669,
+      "sha256": "ede56ae3344d5433122c19c022a2df95036b0aaa36e6bf6f0694e56363200ea3"
+    },
+    "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_desert_eagle_reargrip_de50_red_spine": {
+      "bytes": 2456410,
+      "sha256": "1b3155cd62557ffd17607a44c4c2d24d761d762970ed33d383a69b5089bc0bb8"
+    },
+    "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_desert_eagle_receiver_de50_ferro_mkiv": {
+      "bytes": 2390553,
+      "sha256": "d4061eb4997edad76da2d2bb21c810b8c5b88cef80287afefe00bb7928d456c9"
+    }
+  },
+  "basis": "Game_R9/assets.json",
+  "otherReadbackDependencies": [
+    "/Game/Weapons/DesertEagle/Gunsmith20261227/Meshes/SM_DesertEagle_ext_mag",
+    "/Game/Weapons/DesertEagle/Gunsmith20261227/Meshes/SM_DesertEagle_multi_caliber_suppressor",
+    "/Game/Weapons/DesertEagle/R12/Assembly/SM_DE50_WorldMag",
+    "/Game/Weapons/DesertEagle/R12/Audio/S_DE50_Fire",
+    "/Game/Weapons/DesertEagle/R13/Single/SK_DE50_Manny",
+    "/Game/Weapons/DesertEagle/SovereignPyre_20261227/SK_DE50_SovereignPyre_Manny",
+    "/Game/Weapons/MuzzleBrakes_20261220/Meshes/SM_KRS42_DesertEagle",
+    "/Game/Weapons/MuzzleBrakes_20261220/Meshes/SM_M73B_DesertEagle",
+    "/Game/Weapons/Suppressors_20261220/Meshes/SM_KESTREL9K_DesertEagle",
+    "/Game/Weapons/Suppressors_20261220/Meshes/SM_NT4S_DesertEagle",
+    "/Game/Weapons/Suppressors_20261220/Meshes/SM_VEX30M_DesertEagle",
+    "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_DESERT_EAGLE_1",
+    "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_DESERT_EAGLE_1",
+    "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_DESERT_EAGLE_1"
+  ]
+}

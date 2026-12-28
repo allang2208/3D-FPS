@@ -1,4 +1,5 @@
 #include "FPSPlayerBodyComponent.h"
+#include "../Weapons/DesertEagleFerro.h"
 #include "FPSBodyWeaponMeshComponent.h"
 #include "FPSPlayerBodyAnimInstance.h"
 #include "FPSBodySinglePistolSource.h"
@@ -61,7 +62,8 @@ void UFPSPlayerBodyComponent::PreparePistolMagazine(FFPSBodyMotionBinding& Bindi
         if(!Part||!Part->GetStaticMesh())continue;
         const FString Name=Part->GetStaticMesh()->GetName();
         if(Name==TEXT("SM_M1911_ext_mag")||Name==TEXT("SM_G18_ext_mag")||Name==TEXT("SM_G18_Drum50")||
-            Name==TEXT("SM_PitViper2011_ext_mag"))
+            Name==TEXT("SM_PitViper2011_ext_mag")||Name==TEXT("SM_DesertEagle_ext_mag")
+            ||(bDesertEagle && Part->GetStaticMesh()->GetPathName()==DesertEagleFerro::ExtendedMag))
         {
             Binding.MagazinePart=PartIndex;
             // Extend the insertion stroke to clear this attachment's actual

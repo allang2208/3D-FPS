@@ -1,4 +1,5 @@
 #include "../Weapons/GunsmithModificationTier.h"
+#include "../Weapons/DesertEagleFerro.h"
 #include "ColdSteelTextToolTip.h"
 #include "../Weapons/KVScopeAssets.h"
 #include "ColdSteelWeaponText.h"
@@ -96,6 +97,22 @@ void UM4GunsmithWidget::RefreshPresentation()
     auto* Enhancement=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>();
     const auto BeforeDamage=ColdSteelWeaponStats::DamageParts(*I,P,B),AfterDamage=ColdSteelWeaponStats::DamageParts(*I,P,S);
     Row(ColdSteelWeaponText::TotalDamage,BeforeDamage.Total(),AfterDamage.Total(),2,TEXT(""));
+    const auto BeforeParts=bCompareFactory?FGunsmithParts():G->Installed(*I);
+    const bool WasCannon=DesertEagleFerro::IsInstalledParts(I->Definition,BeforeParts);
+    const bool IsCannon=DesertEagleFerro::IsInstalledParts(I->Definition,G->Draft());
+    if(WasCannon || IsCannon)
+    {
+        const bool bSingle=DesertEagleFerro::SingleSelected(*I);
+        const float RoundScale=bSingle ? DesertEagleFerro::SingleDamage : DesertEagleFerro::DamagePerPellet;
+        const int32 OldCount=WasCannon && !bSingle ? DesertEagleFerro::PelletCount : 1;
+        const int32 NewCount=IsCannon && !bSingle ? DesertEagleFerro::PelletCount : 1;
+        const double AmmoScale=P->AmmoDamageMultiplier(*I);
+        const double OldPellet=BeforeDamage.Total()*AmmoScale*(WasCannon ? RoundScale : 1.f);
+        const double NewPellet=AfterDamage.Total()*AmmoScale*(IsCannon ? RoundScale : 1.f);
+        Row(ColdSteelWeaponText::PelletsPerShot,OldCount,NewCount,0,TEXT(" 颗"));
+        Row(ColdSteelWeaponText::PelletDamage,OldPellet,NewPellet,2,TEXT(""));
+        Row(ColdSteelWeaponText::FullPatternDamage,OldPellet*OldCount,NewPellet*NewCount,2,TEXT(""));
+    }
     Row(ColdSteelWeaponText::BasePhysical,BeforeDamage.BasePhysical,AfterDamage.BasePhysical,2,TEXT(""));
     if(BeforeDamage.AddedPhysical>0||AfterDamage.AddedPhysical>0)Row(ColdSteelWeaponText::AddedPhysical,BeforeDamage.AddedPhysical,AfterDamage.AddedPhysical,2,TEXT(""));
     if(BeforeDamage.AddedMagic>0||AfterDamage.AddedMagic>0)Row(ColdSteelWeaponText::AddedMagic,BeforeDamage.AddedMagic,AfterDamage.AddedMagic,2,TEXT(""));
@@ -114,10 +131,9 @@ void UM4GunsmithWidget::RefreshPresentation()
         Row(ColdSteelWeaponText::PelletSpreadMultiplier,
             G->PelletSpreadMultiplier(G->Definition(),bCompareFactory?FGunsmithParts():G->Installed(*I)),
             G->PelletSpreadMultiplier(G->Definition(),G->Draft()),2,TEXT("×"),true);
-    Row(TEXT("有效射程（全伤害）"),B.Range,S.Range,0,TEXT(" m"));
+    Row(TEXT("有效射程（全伤害）"),B.Range,S.Range,(WasCannon || IsCannon) ? 2 : 0,TEXT(" m"));
     if(S.Speed<=0)Overview.Add({ColdSteelWeaponText::ProjectileSpeed,TEXT("即时命中"),TEXT("即时命中"),TEXT("—"),0});
     else Row(ColdSteelWeaponText::ProjectileSpeed,B.Speed,S.Speed,0,TEXT(" m/s"));
-    const auto BeforeParts=bCompareFactory?FGunsmithParts():G->Installed(*I);
     auto MagnificationLabel=[&](const FGunsmithParts& Parts)->FString
     {
         const FString Optic=Parts.FindRef(TEXT("optic"));

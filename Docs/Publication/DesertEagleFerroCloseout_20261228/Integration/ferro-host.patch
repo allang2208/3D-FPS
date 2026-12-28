@@ -1,0 +1,1773 @@
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp
+@@ -18,4 +18,5 @@
+ #include "../Weapons/HK416HeavyHydraulicComponent.h"
+ #include "../Weapons/DesertEagleSovereignPyreComponent.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "../Weapons/M1911SplitBolt.h"
+ #include "../Weapons/M1911MagazineVisual.h"
+@@ -224,4 +225,5 @@
+     auto* Asset=Source->GetSkeletalMeshAsset();Result.Mesh=Asset;Result.HoldClip=Idle;Result.GripBone=Grip;
+     Result.Source=Source;
++    Result.FerroSeats=DesertEagleFerro::SeatMask(Source);
+     const auto& Ref=Asset->GetRefSkeleton();
+     for(int32 B=0;B<Ref.GetNum()&&Result.MotionBones.Num()<512;++B)
+@@ -252,4 +254,5 @@
+     bool bHasM1911CustomMagChild=false;
+     bool bHasM1911CustomGripChild=false;
++    bool bHasDE50ExtendedChild=false;
+     for(const USceneComponent* Child:Children)
+     {
+@@ -259,4 +262,6 @@
+         {
+             const FString Path=SmChild->GetStaticMesh()->GetPathName();
++            if(Path==DesertEagleFerro::ExtendedMag || SmChild->GetStaticMesh()->GetFName()==TEXT("SM_DesertEagle_ext_mag"))
++                bHasDE50ExtendedChild=true;
+             if(Path.Contains(TEXT("SM_PitViper2011_SICompensator")))bHasPitViperSIComp=true;
+             if(Path.Contains(TEXT("SM_RSH12_HeavyGrip"))&&!Path.Contains(TEXT("_Surface")))bHasRSH12GripBody=true;
+@@ -320,5 +325,5 @@
+             Result.HiddenMaterials.Add(I);
+         if(Slot==TEXT("M_DE50_Magazine")
+-            && ((bDSPrimary && Character->IsDesertEagleWeapon() && Character->MagazineAttachmentId==TEXT("ext_mag"))
++            && (bHasDE50ExtendedChild || (bDSPrimary && Character->IsDesertEagleWeapon() && Character->MagazineAttachmentId==TEXT("ext_mag"))
+                 || !Source->IsMaterialSectionShown(I,0)))
+             Result.HiddenMaterials.AddUnique(I);
+@@ -782,4 +787,5 @@
+         Key+=TEXT("|")+W.ReloadPropMesh.ToSoftObjectPath().ToString();
+         Key+=TEXT("|")+W.GunInstance+W.GunDefinition.ToString();
++        if(W.FerroSeats)Key+=FString::Printf(TEXT("|FerroSeats=%u"),uint32(W.FerroSeats));
+         Key+=TEXT("|")+W.ItemInstance;
+         Key+=TEXT("|")+W.GripBone.ToString()+FString::Printf(TEXT("|%u"),W.MotionSchema);
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyGunEffects.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyGunEffects.cpp
+@@ -62,4 +62,5 @@
+ #include "../Weapons/G18WeaponAssets.h"
+ #include "../Weapons/DesertEagleAssets.h"
++#include "../Weapons/DesertEagleFerroAudio.h"
+ #include "../Weapons/NightjarAssets.h"
+ #include "../Weapons/PistolAudioAssets.h"
+@@ -379,6 +380,10 @@
+             W.GunSounds.AddUnique(TSoftObjectPtr<USoundBase>(FSoftObjectPath(M4EnergyAccelerator::DischargeFire3DSoundPath)));
+     }
++    // Register the take for this receiver, including when a dedicated server holds no audio objects.
++    // A mode change does not rebuild the equipment manifest. Each shot carries its selected take.
+     if(W.GunDefinition==DesertEagleAssets::Definition)
+     {
++        if(H?H->bFerroHandCannon:C->bFerroHandCannon)
++            W.GunSounds.AddUnique(TSoftObjectPtr<USoundBase>(DesertEagleFerroAudio::OwnerPath()));
+         bool bSovereignPyre=DesertEagleSovereignPyre::InstalledOn(Source);
+         if(!bSovereignPyre)
+@@ -532,5 +537,6 @@
+     }
+     // Reject mechanical use and fall back if a muzzle or receiver changed during delivery.
+-        if(E.Sound.ToSoftObjectPath()==DesertEagleSovereignPyre::LaunchSound1PObjectPath())
++    if(E.Sound.ToSoftObjectPath()==DesertEagleFerroAudio::OwnerPath()
++        || E.Sound.ToSoftObjectPath()==DesertEagleSovereignPyre::LaunchSound1PObjectPath())
+     {
+         if(E.Kind!=EFPSGunEvent::Shot || W.GunDefinition!=DesertEagleAssets::Definition)return false;
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyPistolMagazine.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyPistolMagazine.cpp
+@@ -5,4 +5,5 @@
+ #include "FPSBodyPistolMagazineTiming.h"
+ #include "../Weapons/G18WeaponAssets.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "../Weapons/PolymerMagazine.h"
+ #include "../Weapons/DualAkimboMW19Assets.h"
+@@ -65,5 +66,6 @@
+             ||Name==TEXT("SM_M1911_Polymer_Standard")||Name==TEXT("SM_M1911_Polymer_Long")
+             ||Name==TEXT("SM_G18_ext_mag")||Name==TEXT("SM_G18_Drum50")
+-            ||Name==TEXT("SM_PitViper2011_ext_mag")||Name==TEXT("SM_DesertEagle_ext_mag"))
++            ||Name==TEXT("SM_PitViper2011_ext_mag")||Name==TEXT("SM_DesertEagle_ext_mag")
++            ||(bDesertEagle && Part->GetStaticMesh()->GetPathName()==DesertEagleFerro::ExtendedMag))
+         {
+             Binding.MagazinePart=PartIndex;
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyTypes.h
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyTypes.h
+@@ -279,4 +279,6 @@
+     UPROPERTY() bool bGunRevolver=false;
+     UPROPERTY() bool bGunSuppressed=false;
++    // Equipment only. A remote observer has no pointer to the owner's first-person component.
++    UPROPERTY() uint8 FerroSeats=0;
+     UPROPERTY() FTransform GunMuzzleInRoot=FTransform::Identity;
+     UPROPERTY() TSoftObjectPtr<class USoundBase> GunFireSound;
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp
+@@ -8,4 +8,5 @@
+ #include "../Weapons/WoodenTorchComponent.h"
+ #include "../Weapons/ASH12Eclipse.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "../Weapons/WoodenTorchArmsComponent.h"
+ #include "FPSBodyHighlandMotion.h"
+@@ -505,4 +506,8 @@
+             }
+         ASH12Eclipse::CopyFit(Definition.Source.Get(),Weapon);
++        if(Definition.FerroSeats)
++            DesertEagleFerro::ApplySeatMask(Weapon,Definition.FerroSeats);
++        else if(Definition.Source.IsValid())
++            DesertEagleFerro::CopyFit(Definition.Source.Get(),Weapon);
+         Weapon->SetComponentTickEnabled(false);WorldWeapons.Add(Weapon);
+ #if WITH_EDITOR
+--- a/Source/FPSGAME/Development/WeaponRailSources.cpp
++++ b/Source/FPSGAME/Development/WeaponRailSources.cpp
+@@ -15,4 +15,5 @@
+ #include "../Weapons/M1911SplitBolt.h"
+ #include "../Weapons/OverUnder725Assets.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "Animation/MorphTarget.h"
+ #include "Rendering/SkinWeightVertexBuffer.h"
+@@ -117,4 +118,5 @@
+         {
+             Parts.Add(TEXT("optic"),TEXT("holographic"));
++            if(D==DesertEagleFerro::Weapon)DesertEagleFerro::ApplyFit(Mesh,Parts);
+             R->SetGunsmithOpticVariant(TEXT("holographic"));
+             R->UpdateFoldingSights(0.f);
+@@ -142,4 +144,39 @@
+         if(bHX10)
+         {
++            // GetSkinnedVertexPosition uses the reference positions. Apply the
++            // equipped Ferro insert's position deltas through its skin matrices too.
++            if(D==DesertEagleFerro::Weapon && Option==DesertEagleFerro::Id)
++            {
++                const FName SeatName(TEXT("Seat_Optic"));
++                for(const UMorphTarget* Shape:Asset->GetMorphTargets())
++                {
++                    if(!Shape || Shape->GetFName()!=SeatName || Shape->GetMorphLODModels().IsEmpty())continue;
++                    const float Alpha=Mesh->GetMorphTarget(SeatName);
++                    const auto& Deltas=Shape->GetMorphLODModels()[0].Vertices;
++                    for(const auto& Delta:Deltas)
++                    {
++                        if(!Points.IsValidIndex(Delta.SourceIdx))continue;
++                        int32 SectionIndex=INDEX_NONE,LocalVertex=0;
++                        LOD.GetSectionFromVertexIndex(Delta.SourceIdx,SectionIndex,LocalVertex);
++                        if(!LOD.RenderSections.IsValidIndex(SectionIndex))continue;
++                        const auto& Section=LOD.RenderSections[SectionIndex];
++                        FVector3f Shift=FVector3f::ZeroVector;
++                        float Total=0.f;
++                        for(uint32 J=0;J<Weights->GetMaxBoneInfluences();++J)
++                        {
++                            const float W=Weights->GetBoneWeight(Delta.SourceIdx,J);
++                            if(W<=0.f)continue;
++                            const int32 LocalBone=Weights->GetBoneIndex(Delta.SourceIdx,J);
++                            if(!Section.BoneMap.IsValidIndex(LocalBone))continue;
++                            const int32 Bone=Section.BoneMap[LocalBone];
++                            if(!Matrices.IsValidIndex(Bone))continue;
++                            Shift+=W*FVector3f(Matrices[Bone].TransformVector(Delta.PositionDelta));
++                            Total+=W;
++                        }
++                        if(Total>0.f)Points[Delta.SourceIdx]+=FVector3f(Mesh->GetComponentTransform().TransformVector(FVector(Shift)))*(Alpha/Total);
++                    }
++                    UE_LOG(LogTemp,Display,TEXT("HX10_FERRO_SEAT %.3f %d"),Alpha,Deltas.Num());
++                }
++            }
+             // Keep the complete host, detachable rails and sight in one optic-local
+             // frame. No stage transforms or generic rail dimensions enter the export.
+--- a/Source/FPSGAME/FPSGAMECharacter.h
++++ b/Source/FPSGAME/FPSGAMECharacter.h
+@@ -254,4 +254,5 @@
+     // are out; the reticle and the shot direction must share this one value.
+     float GetHipSpread() const;
++    bool UsesHandCannonSpread() const;
+     /** 当前武器的有效射程（含弹种倍率，cm）：与距离衰减同源，供霰弹枪削韧边界读取。 */
+     float GetEffectiveWeaponRangeCM() const {return EffectiveWeaponRangeCM;}
+@@ -510,4 +511,6 @@
+     float EffectiveWeaponRangeCM=100000.f;
+     float HipSpreadMultiplier=1.f;
++    bool bFerroHandCannon = false;
++    bool bFerroSingleRound = false;
+     float ShotgunPelletSpreadMultiplier=1.f;
+     bool bShotgunDuckbillInstalled=false;
+--- a/Source/FPSGAME/FPSGAMECharacterFiring.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterFiring.cpp
+@@ -60,4 +60,6 @@
+ #include "Weapons/VexHeavySuppressorComponent.h"
+ #include "Weapons/DesertEagleSovereignPyre.h"
++#include "Weapons/DesertEagleFerro.h"
++#include "Weapons/DesertEagleFerroAudio.h"
+ #include "Weapons/DesertEagleSovereignPyreComponent.h"
+ #include "Weapons/M16AstralOrrery.h"
+@@ -670,5 +672,10 @@
+     }
+     GetWorldTimerManager().ClearTimer(WeaponPoseTimerHandle);
+-    USoundBase* ShotSound=IsMuzzleSuppressed()&&SuppressedFireSound?SuppressedFireSound.Get():FireSound.Get();
++    // Capture the selector once for both the audio event and its projectile.
++    const auto* ShotProfile=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
++    const auto* ShotItem=ShotProfile?ShotProfile->FindItem(ActiveInventoryWeapon):nullptr;
++    const bool bHandCannon=bFerroHandCannon && ShotItem && ShotItem->Definition==DesertEagleFerro::Weapon;
++    const bool bSingleRound=bHandCannon && bFerroSingleRound;
++    USoundBase* ShotSound=bSuppressedNoise&&SuppressedFireSound?SuppressedFireSound.Get():FireSound.Get();
+     if ((IsNightjarWeapon() || IsDesertEagleWeapon()) && MagazineAmmo == 0 && !IsMuzzleSuppressed())
+         if (USoundBase* Last = GetCachedMechanicalSound(IsNightjarWeapon() ? NightjarAssets::SoundPath(TEXT("FireLast")) : DesertEagleAssets::SoundPath(TEXT("FireLast")))) ShotSound = Last;
+@@ -678,4 +685,7 @@
+             || (ShotItem && ShotProfile && DesertEagleSovereignPyre::InstalledOnItem(*ShotItem, GetGameInstance()->GetSubsystem<UGunsmithSystem>()))))
+         if (USoundBase* GoldenShot = GetCachedMechanicalSound(DesertEagleSovereignPyre::LaunchSound1PPath)) ShotSound = GoldenShot;
++    // The selected hand cannon sound also covers the last round. Suppressed shots keep the pistol bank.
++    if (bSingleRound && !bSuppressedNoise)
++        if (auto* Cannon=GetCachedMechanicalSound(DesertEagleFerroAudio::Owner)) ShotSound=Cannon;
+     USoundBase* ReplicatedShotSound=ShotSound;
+     const auto& RifleVariants = IsMuzzleSuppressed() ? RifleSuppressedVariants : RifleFireVariants;
+@@ -750,8 +760,7 @@
+
+     // 汇聚把整匣伤害聚合到这一发；伤害类型仍由 Shot.DamagePanel 的比例决定，不因缩放改变。
+-    const auto* ShotProfile=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
+-    const auto* ShotItem=ShotProfile?ShotProfile->FindItem(ActiveInventoryWeapon):nullptr;
+     const int32 NativePelletCount=Is725Weapon()?OverUnder725::PelletCount:IsShotgunWeapon()?Super90WeaponAssets::PelletCount:1;
+-    const int32 PelletCount=bAstralOrreryShot?AstralVolleyCount:(bPairedShot?2:1)*(ShotItem?ShotProfile->AmmoProjectileCount(*ShotItem,NativePelletCount):NativePelletCount);
++    // Body conversion is independent of the cartridge's native projectile count.
++    const int32 PelletCount=bSingleRound ? 1 : bHandCannon ? DesertEagleFerro::PelletCount : bAstralOrreryShot?AstralVolleyCount:(bPairedShot?2:1)*(ShotItem?ShotProfile->AmmoProjectileCount(*ShotItem,NativePelletCount):NativePelletCount);
+     const float PelletCone=Super90Spread::ConeRadians(PelletCount,PreciseSuper90Aim,GetShotgunPelletSpreadMultiplier());
+     const bool Duckbill=!bAstralOrreryShot&&PelletCount>1&&HasShotgunDuckbill();
+@@ -759,8 +768,11 @@
+     // if combined with Convergence enchantment, total converged damage splits evenly across the 5 beams.
+     auto Training=ColdSteelSkills::Snapshot(this,ShotItem,true);
++    Training.bFerroSingleRound=bSingleRound;
+     // Use the same live panel for the reveal shot and the first shot after expiry.
+     const float DamageAtLaunch = bHK416SilentHunterInstalled && ShotItem && Training.DamagePanel.Total()>0.
+         ? float(Training.DamagePanel.Total()*ShotProfile->AmmoDamageMultiplier(*ShotItem)) : DamagePerShot;
+-    const float ShotDamage = bAstralOrreryShot
++    const float ShotDamage = bHandCannon
++        ? DamageAtLaunch * ConvergenceScale * (bSingleRound ? DesertEagleFerro::SingleDamage : DesertEagleFerro::DamagePerPellet)
++        : bAstralOrreryShot
+         ? (ConvergenceParams.Enabled ? (DamagePerShot * ConvergenceScale / static_cast<float>(PelletCount)) : DamagePerShot)
+         : (DamageAtLaunch * ConvergenceScale / PelletCount);
+@@ -802,5 +814,5 @@
+     if(IsPistolWeapon()&&!HasAuthority()&&ShotItem&&ShotProfile)
+         if(auto* PS=GetPlayerState<AColdSteelPlayerState>())
+-            PS->RequestPistolShot(uint32(ShotsFired),ShotItem->InstanceId,ShotProfile->ProfileView().ActiveWeaponSlot,ConvergenceRounds);
++            PS->RequestPistolShot(uint32(ShotsFired),ShotItem->InstanceId,ShotProfile->ProfileView().ActiveWeaponSlot,ConvergenceRounds,bSingleRound);
+     Training.FiredRounds=ConvergenceRounds;
+     const auto Effects=ColdSteelCombat::Snapshot(this);
+@@ -831,4 +843,5 @@
+     for(int32 Pellet=0;Pellet<PelletCount;++Pellet)
+     {
++    if(bHandCannon) Training.PelletIndex=static_cast<uint8>(Pellet);
+     const FVector PelletDirection = bAstralOrreryShot ? TraceDirection : (Duckbill?
+         Super90Spread::HorizontalFan(TraceDirection,PelletCone,Pellet,PelletCount,PredictSuper90?Super90Random.FRand():FMath::FRand()):
+@@ -1254,4 +1267,9 @@
+ }
+
++bool AFPSGAMECharacter::UsesHandCannonSpread() const
++{
++    return HasOffhandPistol() ? DualPistols->UsesHandCannonSpread() : bFerroHandCannon && !bFerroSingleRound;
++}
++
+ FVector2D AFPSGAMECharacter::GetCrosshairHalfExtent(FVector2D LocalSize) const
+ {
+@@ -1262,5 +1280,7 @@
+     const FVector Center=FirstPersonCamera->GetComponentLocation()+FirstPersonCamera->GetForwardVector()*1000.f;
+     FVector2D SpreadTangents(GetHipSpread());
+-    if(IsShotgunWeapon())
++    if(UsesHandCannonSpread())
++        SpreadTangents=FVector2D(Super90Spread::RingTangent(SpreadTangents.X,DesertEagleFerro::PelletCount));
++    else if(IsShotgunWeapon())
+     {
+         const auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
+--- a/Source/FPSGAME/FPSGAMECharacterProfile.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterProfile.cpp
+@@ -28,4 +28,6 @@
+ #include "Weapons/M16DawnVerdict.h"
+ #include "Weapons/ASH12Eclipse.h"
++#include "Weapons/DesertEagleFerro.h"
++#include "Weapons/DesertEagleFerroAudio.h"
+ #include "Weapons/ASH12DirectFit.h"
+ #include "Weapons/M16DawnVerdictComponent.h"
+@@ -261,4 +263,5 @@
+         MuzzleVariant.Reset();
+     }
++    if (bDE50) DesertEagleFerro::ApplyFit(AKMViewmodel, Parts);
+     if(bAkmMountsChanged||bASHMountsChanged)bSightCalibrated=false;
+     if(bA762MountsChanged||bQBZMountsChanged||bASHMountsChanged || bAkmMountsChanged || bM4MountsChanged || bM16MountsChanged || bDE50MountsChanged || bM1911MountsChanged || Changed(TEXT("optic")))SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));
+@@ -566,4 +569,6 @@
+     EffectiveWeaponRangeCM=Defaults->TraceDistance;
+     HipSpreadMultiplier=1.f;
++    bFerroHandCannon=false;
++    bFerroSingleRound=false;
+     ShotgunPelletSpreadMultiplier=1.f;bShotgunDuckbillInstalled=false;bHK416SilentHunterInstalled=false;bHK416HeavyHydraulicInstalled=false;
+     FirearmEquipRate=1.f;
+@@ -592,4 +597,9 @@
+         bStabilityGripInstalled = I && LMGStabilityGrip::Supports(I->Definition)
+             && Parts.FindRef(TEXT("underbarrel")) == LMGStabilityGrip::Id;
++        // Ballistics use the committed equipment, never the local workbench's
++        // preview. Cache once per profile publication on owner and authority.
++        bFerroHandCannon=I && bInventoryWeaponReady && DesertEagleFerro::IsInstalledParts(I->Definition,Parts);
++        bFerroSingleRound=bFerroHandCannon && DesertEagleFerro::SingleSelected(*I);
++        if(bFerroHandCannon && IsLocallyControlled())GetCachedMechanicalSound(DesertEagleFerroAudio::Owner);
+         if(I && bInventoryWeaponReady && DesertEagleSovereignPyre::IsInstalledParts(I->Definition,Parts) && IsLocallyControlled())
+             GetCachedMechanicalSound(DesertEagleSovereignPyre::LaunchSound1PPath);
+@@ -603,5 +613,5 @@
+             if (const auto Data=ColdSteelItemData::Read(I->Data))
+                 Data->TryGetBoolField(OverUnder725::ModeKey,b725Paired);
+-        bSelectableAutoTrigger=I&&FullAutoTrigger::Installed(I->Definition,Parts);
++        bSelectableAutoTrigger=I&&!bFerroSingleRound&&FullAutoTrigger::Installed(I->Definition,Parts);
+         bAutomaticTrigger=I&&FullAutoTrigger::Automatic(*I,bSelectableAutoTrigger);
+         // Gameplay transactions can refresh stats while the gunsmith is open;
+@@ -650,5 +660,5 @@
+     if(ChangedWeapon || (!bSelectableAutoTrigger && !bEclipseBody))
+         CancelRifleFireSelectorPresentation(false);
+-    if(bSelectableAutoTrigger || bEclipseBody)
++    if(bSelectableAutoTrigger || bEclipseBody || bFerroHandCannon)
+         PreloadFireSelectorAudio();
+     if(auto* Energy=FindComponentByClass<UM4EnergyAcceleratorComponent>())
+--- a/Source/FPSGAME/Items/ModificationPlans.cpp
++++ b/Source/FPSGAME/Items/ModificationPlans.cpp
+@@ -13,4 +13,5 @@
+ #include "../Weapons/M1911SplitBoltIds.h"
+ #include "../Weapons/M1911DeadeyeBounty.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "GameFramework/PlayerController.h"
+ #include "GameFramework/Pawn.h"
+@@ -403,4 +404,6 @@
+     if (WeaponDef == M4EnergyAccelerator::Weapon && NormSlot == TEXT("magazine") && OptionId == M4EnergyAccelerator::MagazineId)
+         return Knows(Model, WeaponDef, M4EnergyAccelerator::Slot, M4EnergyAccelerator::Id);
++    if (DesertEagleFerro::IsGrip(WeaponDef, NormSlot, OptionId))
++        return Knows(Model, WeaponDef, DesertEagleFerro::Slot, DesertEagleFerro::Id);
+     if (WeaponDef == M1911SplitBolt::Weapon && M1911SplitBolt::IsCompanionPiece(NormSlot, OptionId)
+         && Knows(Model, WeaponDef, M1911SplitBolt::Slot, M1911SplitBolt::Id))
+@@ -456,4 +459,9 @@
+         Card.Highlight = TEXT("解锁蔷薇线枪身、托腮板与两款弹匣");
+     }
++    else if (PlanId == DesertEagleFerro::BodyPlan)
++    {
++        Card.Title = TEXT("霰弹手炮系统");
++        Card.Highlight = TEXT("同步解锁枪身与赤脊防滑纹");
++    }
+     else if (PlanId == SplitBoltPlan)
+     {
+@@ -508,4 +516,6 @@
+         : Scroll.Definition==TEXT("mod_plan_ue_ash12_body_ash12_roseline_system")
+         ? FString(TEXT("已解锁蔷薇线枪身、蔷薇托腮板及两款蔷薇弹匣"))
++        : Scroll.Definition==DesertEagleFerro::BodyPlan
++        ? FString(TEXT("已解锁「霰弹手炮系统」和「赤脊防滑纹」，可在沙漠之鹰的握把防滑纹栏独立选装"))
+         : Scroll.Definition==SplitBoltPlan
+         ? FString(TEXT("已解锁「智能子弹追踪系统」枪身，并同步解锁 SB2 无框蓝宝石微型反射镜与 SB2 锻碳防滑纹"))
+--- a/Source/FPSGAME/Monsters/UnknownHumanoid.cpp
++++ b/Source/FPSGAME/Monsters/UnknownHumanoid.cpp
+@@ -1,3 +1,4 @@
+ #include "UnknownHumanoid.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "Components/SkeletalMeshComponent.h"
+ #include "../WorldGeneration/HillsNightRaidSubsystem.h"
+@@ -426,7 +427,7 @@
+         {
+             // One central pellet and the normal spread around it share the shell's accuracy roll.
+-            const FVector PelletDirection=N==0?ShotDirection:FMath::VRandCone(ShotDirection,PelletCone);
++            const FVector PelletDirection=N==0&&!bFerroHandCannon?ShotDirection:FMath::VRandCone(ShotDirection,PelletCone);
+             Ballistics->LaunchHostile(Start,PelletDirection,FlightSpeed,RangeCM,
+-                EffectiveRange,WeaponDamage.Total()/Pellets,MissedTarget,N==0?GunTracers.Get():nullptr,VisualMuzzle);
++                EffectiveRange,WeaponDamage.Total()*(bFerroHandCannon ? DesertEagleFerro::DamagePerPellet : 1.f/Pellets),MissedTarget,N==0?GunTracers.Get():nullptr,VisualMuzzle);
+         }
+         MulticastShot(Start,ShotDirection,FlightSpeed,RangeCM,MissedTarget);
+--- a/Source/FPSGAME/Monsters/UnknownHumanoid.h
++++ b/Source/FPSGAME/Monsters/UnknownHumanoid.h
+@@ -183,4 +183,5 @@
+     float BulletSpeed = 0, EffectiveRange = 0, PelletCone = 0, AimSeconds = .25f;
+     int32 ShotAccuracyPercent = 33;
++    bool bFerroHandCannon = false;
+     int32 Pellets = 1, Magazine = 0, Capacity = 0, BurstSize = 1, ShotsLeft = 0;
+     float CriticalChance = 0, CriticalBonus = 0, WeakpointPercent = 0;
+--- a/Source/FPSGAME/Monsters/UnknownHumanoidLoadout.cpp
++++ b/Source/FPSGAME/Monsters/UnknownHumanoidLoadout.cpp
+@@ -17,4 +17,5 @@
+ #include "../Weapons/WeaponStatEvaluation.h"
+ #include "../Weapons/Super90Spread.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "Engine/GameInstance.h"
+ #include "GameFramework/CharacterMovementComponent.h"
+@@ -322,5 +323,8 @@
+         EffectiveRange = Stats.Range*100.f*Sheet->AmmoRangeMultiplier(Weapon);
+         BulletSpeed = Stats.Speed*100.f;
+-        Pellets = Sheet->AmmoProjectileCount(Weapon,WeaponType==TEXT("shotgun")?Super90WeaponAssets::PelletCount:1);
++        const bool bFerro=DesertEagleFerro::IsInstalledParts(Weapon.Definition,Parts);
++        const bool bSingle=bFerro && DesertEagleFerro::SingleSelected(Weapon);
++        bFerroHandCannon=bFerro && !bSingle;
++        Pellets = bSingle ? 1 : bFerroHandCannon ? DesertEagleFerro::PelletCount : Sheet->AmmoProjectileCount(Weapon,WeaponType==TEXT("shotgun")?Super90WeaponAssets::PelletCount:1);
+         PelletCone = Super90Spread::ConeRadians(Pellets,true,Guns->PelletSpreadMultiplier(Weapon.Definition,Parts));
+         AttackRange = FMath::Min(EffectiveRange,WeaponType==TEXT("shotgun")?950.f:WeaponType==TEXT("pistol")?1600.f:3400.f);
+@@ -346,4 +350,7 @@
+             ShotAccuracyPercent==20,Loadout.Level,AttackSeconds,bBowBlades?2:1);
+         if(Raw>0.f)WeaponDamage=WeaponDamage.Scaled(Balanced/Raw);
++        if(Loadout.Role==EUnknownRole::Gun && DesertEagleFerro::SingleSelected(Weapon)
++            && DesertEagleFerro::InstalledOnItem(Weapon,GetGameInstance()->GetSubsystem<UGunsmithSystem>()))
++            WeaponDamage=WeaponDamage.Scaled(DesertEagleFerro::SingleDamage);
+         CriticalBonus=FMath::Clamp(CriticalBonus,0.f,.25f);
+         WeakpointPercent=FMath::Clamp(WeakpointPercent,0.f,10.f);
+--- a/Source/FPSGAME/Monsters/UnknownHumanoidPresentation.cpp
++++ b/Source/FPSGAME/Monsters/UnknownHumanoidPresentation.cpp
+@@ -9,4 +9,7 @@
+ #include "../Weapons/Bow/BowFlexMeshComponent.h"
+ #include "../Weapons/GunsmithSystem.h"
++#include "../Weapons/DesertEagleFerroAudio.h"
++#include "../Weapons/DesertEagleFerro.h"
++#include "../Weapons/WeaponShotNoise.h"
+ #include "../Weapons/ModularSwordVisual.h"
+ #include "../Weapons/FPSBallisticsComponent.h"
+@@ -434,4 +437,12 @@
+         ShotAttenuation=MakeAttenuation(150.f,12000.f);
+         FireSound=FSoftObjectPath(ColdSteelInventory::Text(Item,TEXT("fire_sound")));
++        if(DesertEagleFerro::SingleSelected(Item))
++            if(const auto* Guns=GetGameInstance()->GetSubsystem<UGunsmithSystem>())
++            {
++                const auto Parts=Guns->Installed(Item);
++                if(DesertEagleFerro::IsInstalledParts(Item.Definition,Parts)
++                    && !WeaponShotNoise::PistolSuppressed(Item.Definition,Parts.FindRef(TEXT("muzzle"))))
++                    FireSound=FSoftObjectPath(DesertEagleFerroAudio::World);
++            }
+         if (!FireSound.IsNull()) Paths.Add(FireSound.ToSoftObjectPath());
+     }
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPistolRecovery.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPistolRecovery.cpp
+@@ -25,8 +25,8 @@
+ }
+
+-void AColdSteelPlayerState::RequestPistolShot(uint32 Sequence,const FString& Instance,int32 ActiveSlot,int32 Rounds)
++void AColdSteelPlayerState::RequestPistolShot(uint32 Sequence,const FString& Instance,int32 ActiveSlot,int32 Rounds,bool bSingleRound)
+ {
+     PistolPredictedShots.Add({Sequence,Instance,Rounds});
+-    ServerRememberPistolShot(Sequence,Instance,ActiveSlot,Rounds,GetPawn());
++    ServerRememberPistolShot(Sequence,Instance,ActiveSlot,Rounds,GetPawn(),bSingleRound);
+ }
+
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
+@@ -341,6 +341,8 @@
+             AcceptedPistolLaunch=Report.FireSequence?RegisteredPistolShots.Find(Report.FireSequence):nullptr;
+             if(!AcceptedPistolLaunch||AcceptedPistolLaunch->Pawn.Get()!=Shooter||AcceptedPistolLaunch->Item.InstanceId!=Report.ItemInstance
++                ||!AcceptedPistolLaunch->Projectiles.IsValidIndex(Report.PelletIndex)
+                 ||AcceptedPistolLaunch->Item.Definition!=Report.ItemDefinition||AcceptedPistolLaunch->Rounds!=Report.ConvergenceRounds
+                 ||GetWorld()->GetTimeSeconds()-AcceptedPistolLaunch->At>30.)return false;
++            Shot.bFerroSingleRound=AcceptedPistolLaunch->bFerroSingleRound;
+         }
+         else if(SniperSuppressorAssets::SupportsZhiming(AmmoItem->Definition))
+@@ -360,4 +362,5 @@
+     {
+         Shot.FireSequence=Report.FireSequence;
++        Shot.PelletIndex=Report.PelletIndex;
+     }
+     const bool bEnergySemiShot=bAmmoShot&&AcceptedGenericLaunch&&AcceptedGenericLaunch->bEnergySemiDischarge;
+@@ -581,5 +584,5 @@
+         // Reserve a contact only after the complete authority validation succeeded.
+         if(auto* Paid=RegisteredPistolShots.Find(Report.FireSequence))
+-            Reserve(*Paid);
++            Reserve(Paid->Projectiles[Report.PelletIndex]);
+     }
+     else if(FindM24Launch(Report,Shooter))Reserve(M24Launches.FindChecked(Report.FireSequence));
+@@ -795,4 +798,5 @@
+     Report.ItemInstance = Shot.ItemInstance;
+     Report.FireSequence = Shot.FireSequence;
++    Report.PelletIndex = Shot.PelletIndex;
+     Report.ClaimedDamage = Damage;
+     Report.AttackMeta = Shot.AttackMeta;
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp
+@@ -48,4 +48,5 @@
+ #include "../Weapons/Super90WeaponAssets.h"
+ #include "../Weapons/TubeShotgunAssets.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "../Characters/FPSPlayerBodyComponent.h"
+ #include "../Monsters/FPSCombatHealthComponent.h"
+@@ -126,5 +127,5 @@
+ using ColdSteelProfileTransfer::BlobToSave;
+
+-void AColdSteelPlayerState::ServerRememberPistolShot_Implementation(uint32 Sequence,const FString& Instance,int32 ActiveSlot,int32 Rounds,APawn* SourcePawn)
++void AColdSteelPlayerState::ServerRememberPistolShot_Implementation(uint32 Sequence,const FString& Instance,int32 ActiveSlot,int32 Rounds,APawn* SourcePawn,bool bSingleRound)
+ {
+     if(!HasAuthority()||!Sequence||!ShadowModel||!SourcePawn||SourcePawn!=GetPawn()||
+@@ -150,5 +151,13 @@
+     const auto Parts=G->Installed(*Gun);
+     const bool Independent=Left||(Off&&ColdSteelInventory::IsDualPistol(*Off));
+-    const auto Stats=Independent?G->Calculate(Gun->Definition,Parts,true):G->CalculateItem(*Gun,Parts);
++    // Profile publication and a fire command can cross. Accept only the selector
++    // position, then derive all stats from the server-owned installed parts.
++    const bool bFerro=DesertEagleFerro::IsInstalledParts(Gun->Definition,Parts);
++    if(bSingleRound && !bFerro)return;
++    FColdSteelItem FiredGun=*Gun;
++    if(bFerro && DesertEagleFerro::SingleSelected(FiredGun)!=bSingleRound
++        && !DesertEagleFerro::SetSingle(FiredGun,bSingleRound))return;
++    auto Stats=G->Calculate(Gun->Definition,Parts,Independent);
++    if(bSingleRound)DesertEagleFerro::ApplySingleStats(Stats);
+     if(Rounds>Stats.Capacity)return;
+     if(Rounds>1&&!ColdSteelCombat::Convergence(GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>(),Gun).Enabled)return;
+@@ -159,10 +168,12 @@
+     const double Interval=FMath::Max(.01,double(ColdSteelWeaponStats::Interval(Gun,ShadowModel,Stats.Interval))/LightningHaste::ActionSpeed(SourcePawn));
+     const double Elapsed=Ledger.PistolRefillAt<0.||Now<Ledger.PistolRefillAt?6.*Interval:Now-Ledger.PistolRefillAt;
+-    Ledger.PistolTokens=FMath::Min(6.f,Ledger.PistolTokens+float(Elapsed/Interval));
++    // A selector change may not retroactively shorten the previous shot's recovery.
++    const double Recovery=bFerro && Ledger.FerroRecoveryInterval>0. ? Ledger.FerroRecoveryInterval : Interval;
++    Ledger.PistolTokens=FMath::Min(6.f,Ledger.PistolTokens+float(Elapsed/Recovery));
+     Ledger.PistolRefillAt=Now;
+     if(Ledger.PistolTokens<.9999f)return;
+-    const FColdSteelItem FiredGun=*Gun;
+     FString Reason;if(!ConsumeServerAmmo(&FiredGun,Rounds,Now,Reason))return;
+     Ledger.PistolTokens=FMath::Max(0.f,Ledger.PistolTokens-1.f);
++    Ledger.FerroRecoveryInterval=bFerro ? Interval : 0.;
+     Ledger.LastSequence=Sequence;Ledger.LastServerAt=Now;Ledger.AccountedFireSequences.Add(Sequence);
+     for(auto It=Ledger.AccountedFireSequences.CreateIterator();It;++It)
+@@ -177,5 +188,17 @@
+     }
+     FRegisteredPistolShot Shot;Shot.Item=FiredGun;Shot.Pawn=SourcePawn;Shot.At=Now;Shot.Rounds=Rounds;
+-    Shot.MaxTargets=1+FMath::Max(0,ColdSteelCombat::Snapshot(SourcePawn,&FiredGun).Piercing);
++    if(bFerro)
++    {
++        const auto Flight=ColdSteelWeaponStats::Flight(Stats,ShadowModel->AmmoRangeMultiplier(FiredGun),
++            GetDefault<AFPSGAMECharacter>()->TraceDistance);
++        Shot.bFerroSingleRound=bSingleRound;
++        Shot.FerroRangeCM=Flight.EffectiveRangeCM;
++        Shot.FerroTraceCM=Independent ? FMath::Max(10000.f,Flight.EffectiveRangeCM*3.f) : Flight.TraceDistance;
++        Shot.FerroInterval=float(Interval);
++    }
++    const bool bHandCannon=bFerro && !bSingleRound;
++    Shot.Projectiles.SetNum(bHandCannon ? DesertEagleFerro::PelletCount : 1);
++    const int32 MaxContacts=1+FMath::Max(0,ColdSteelCombat::Snapshot(SourcePawn,&FiredGun).Piercing);
++    for(auto& Projectile : Shot.Projectiles) Projectile.MaxTargets=MaxContacts;
+     if(Parts.FindRef(TEXT("muzzle"))==SuppressorAssets::VexHeavyId)
+         if(auto* Vex=SourcePawn->FindComponentByClass<UVexHeavySuppressorComponent>())
+@@ -299,5 +322,5 @@
+     if(M24Launch)OutDeclaredItem=&M24Launch->Item;
+     if(GenericLaunch&&(OutDeclaredItem||Trajectory))OutDeclaredItem=&GenericLaunch->Item;
+-    bool bRegisteredPistolRound=false;
++    const FRegisteredPistolShot* RegisteredPistol=nullptr;
+     if(Report.FireSequence&&!(Report.AttackMeta&(0x20|0x80)))
+     {
+@@ -307,7 +330,10 @@
+         {
+             if(Report.ConvergenceRounds!=Launch->Rounds){OutReason=TEXT("pistol shot cost mismatch");return false;}
+-            if(Launch->Targets.Num()>=Launch->MaxTargets || Launch->Targets.Contains(Report.Target.Get()))
++            if(!Launch->Projectiles.IsValidIndex(Report.PelletIndex))
++            {OutReason=TEXT("pistol projectile index");return false;}
++            const auto& Projectile=Launch->Projectiles[Report.PelletIndex];
++            if(Projectile.Targets.Num()>=Projectile.MaxTargets || Projectile.Targets.Contains(Report.Target.Get()))
+             {OutReason=TEXT("pistol round contacts exhausted");return false;}
+-            bRegisteredPistolRound=true;
++            RegisteredPistol=Launch;
+             OutDeclaredItem=&Launch->Item;
+         }
+@@ -433,5 +459,6 @@
+     const auto* HitGunsmith=GetGameInstance()?GetGameInstance()->GetSubsystem<UGunsmithSystem>():nullptr;
+     const bool PistolItem=OutDeclaredItem&&ColdSteelInventory::IsDualPistol(*OutDeclaredItem);
+-    const double HeldInterval=PistolItem&&HitGunsmith?ColdSteelWeaponStats::Interval(OutDeclaredItem,ShadowModel,HitGunsmith->CalculateItem(*OutDeclaredItem,HitGunsmith->Installed(*OutDeclaredItem)).Interval)/LightningHaste::ActionSpeed(Shooter):Shooter->EffectiveFireInterval();
++    const auto* FerroLaunch=RegisteredPistol && RegisteredPistol->FerroInterval>0.f ? RegisteredPistol : nullptr;
++    const double HeldInterval=FerroLaunch ? FerroLaunch->FerroInterval : PistolItem&&HitGunsmith?ColdSteelWeaponStats::Interval(OutDeclaredItem,ShadowModel,HitGunsmith->CalculateItem(*OutDeclaredItem,HitGunsmith->Installed(*OutDeclaredItem)).Interval)/LightningHaste::ActionSpeed(Shooter):Shooter->EffectiveFireInterval();
+     const double Interval = bUnarmed?double(StaffQuickCombatMotion::Length)/LightningHaste::ActionSpeed(Shooter):FMath::Max(0.01,Trajectory?Trajectory->Interval:HeldInterval);
+     FireTokenBucket = FMath::Min(6.f, FireTokenBucket + static_cast<float>((Now - LastFireTokenRefillAt) / Interval));
+@@ -482,5 +509,5 @@
+     // A paid launch was rate-limited at its own hand's fire time. Flight time
+     // and a change of weapon must not make two valid hits compete for one token.
+-    if(bRegisteredPistolRound)HitTokenCost=0.f;
++    if(RegisteredPistol)HitTokenCost=0.f;
+     else if(PistolItem&&ShadowModel->Equipped(Active)&&ShadowModel->Equipped(Paired)
+         &&ColdSteelInventory::IsDualPistol(*ShadowModel->Equipped(Active))
+@@ -513,5 +540,6 @@
+     float MaxRange = bUnarmed?UnarmedPunch::ReachCM+120.f:Shooter->TraceDistance*1.25f;
+     if(Trajectory)MaxRange=Trajectory->TraceRange*1.25f;
+-    if(PistolItem&&Gunsmith)MaxRange=FMath::Max(10000.f,float(Gunsmith->CalculateItem(*OutDeclaredItem,Gunsmith->Installed(*OutDeclaredItem)).Range)*300.f)*1.25f;
++    if(FerroLaunch)MaxRange=FerroLaunch->FerroTraceCM*1.25f;
++    else if(PistolItem&&Gunsmith)MaxRange=FMath::Max(10000.f,float(Gunsmith->CalculateItem(*OutDeclaredItem,Gunsmith->Installed(*OutDeclaredItem)).Range)*300.f)*1.25f;
+     if(StaffSwing)MaxRange=ShadowModel->QuickCombatDefinition().QuickCombat.RangeCM+120.f;
+     if(Report.AttackMeta&0x80)MaxRange=ShadowModel->QuickCombatStats().RangeCM+120.f;
+@@ -712,4 +740,12 @@
+     const float AmmoDamage=Item?ShadowModel->AmmoDamageMultiplier(*Item):1.f;
+     const bool bShotgun=Item&&(TubeShotgunAssets::Supports(Item->Definition)||Item->Definition==TEXT("ue_saiga12k"));
++    // Read the paid launch, never the current selector position.
++    const auto* PistolShot=Item && Item->Definition==DesertEagleFerro::Weapon
++        ? RegisteredPistolShots.Find(Report.FireSequence) : nullptr;
++    if(PistolShot && PistolShot->Item.InstanceId==Item->InstanceId && PistolShot->FerroRangeCM>0.f)
++    {
++        const float Scale=PistolShot->bFerroSingleRound ? DesertEagleFerro::SingleDamage : DesertEagleFerro::DamagePerPellet;
++        return Panel * ConvergenceScale * AmmoDamage * Scale * WeaponDamageFalloff::Multiplier(Distance,PistolShot->FerroRangeCM);
++    }
+     const float PelletScale=bShotgun?AmmoDamage
+         /ShadowModel->AmmoProjectileCount(*Item,Super90WeaponAssets::PelletCount):AmmoDamage;
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerProtocol.h
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerProtocol.h
+@@ -38,4 +38,6 @@
+     /** 客户端自报标量伤害：仅作参考，服务端按武器包络钳制。 */
+     UPROPERTY() float ClaimedDamage = 0.f;
++    /** Zero-based projectile within the paid launch. Count and damage are server-owned. */
++    UPROPERTY() uint8 PelletIndex = 0;
+     /** 汇聚附魔消耗的弹数（0/1=无汇聚）；服务端按影子档案同参数复算倍率。 */
+     UPROPERTY() uint8 ConvergenceRounds = 0;
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerState.h
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerState.h
+@@ -150,6 +150,6 @@
+     UFUNCTION(Client,Reliable) void ClientMagicCrystalMana(AFPSGAMECharacter* Character,double Total);
+
+-    UFUNCTION(Server,Reliable) void ServerRememberPistolShot(uint32 Sequence,const FString& Instance,int32 ActiveSlot,int32 Rounds,APawn* SourcePawn);
+-    void RequestPistolShot(uint32 Sequence,const FString& Instance,int32 ActiveSlot,int32 Rounds);
++    UFUNCTION(Server,Reliable) void ServerRememberPistolShot(uint32 Sequence,const FString& Instance,int32 ActiveSlot,int32 Rounds,APawn* SourcePawn,bool bSingleRound);
++    void RequestPistolShot(uint32 Sequence,const FString& Instance,int32 ActiveSlot,int32 Rounds,bool bSingleRound);
+     bool RequestPistolReload(const FString& Instance,const FString& Ammo);
+     void CancelPistolReload(const FString& Instance);
+@@ -825,4 +825,5 @@
+         float PistolTokens=6.f;
+         double PistolRefillAt=-1.;
++        double FerroRecoveryInterval=0.;
+     };
+     TMap<FString,FServerGunLedger> ServerGunLedgers;
+@@ -839,4 +840,9 @@
+     uint32 LastM24LaunchSequence=0;
+     const FM24Launch* FindM24Launch(const FColdSteelNetHitReport& Report,const APawn* Shooter) const;
++    struct FPistolProjectileContacts
++    {
++        int32 MaxTargets=1;
++        TArray<TWeakObjectPtr<AActor>,TInlineAllocator<1>> Targets;
++    };
+     struct FRegisteredPistolShot
+     {
+@@ -847,6 +853,8 @@
+         bool bVexHeavyEmpowered=false;
+         bool bDE50GoldenBullet=false;
+-        int32 MaxTargets=1;
+-        TArray<TWeakObjectPtr<AActor>,TInlineAllocator<1>> Targets;
++        bool bFerroSingleRound=false;
++        // Immutable server-side flight rules shared by all contacts of a paid shot.
++        float FerroRangeCM=0.f, FerroTraceCM=0.f, FerroInterval=0.f;
++        TArray<FPistolProjectileContacts,TInlineAllocator<1>> Projectiles;
+     };
+     TMap<uint32,FRegisteredPistolShot> RegisteredPistolShots;
+--- a/Source/FPSGAME/Skills/ColdSteelSkillCombat.cpp
++++ b/Source/FPSGAME/Skills/ColdSteelSkillCombat.cpp
+@@ -17,4 +17,5 @@
+ #include "../Weapons/HK416HeavyHydraulicComponent.h"
+ #include "../Weapons/DesertEagleSovereignPyre.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "../Weapons/DesertEagleSovereignPyreComponent.h"
+ #include "../Weapons/M1911DeadeyeBounty.h"
+@@ -321,5 +322,7 @@
+             {
+                 const auto Installed=G->Installed(*I);
+-                const auto Stats=G->Calculate(I->Definition,Installed);
++                // The hand cannon's crit bonus belongs to this launch, even if the selector changes in flight.
++                const auto Stats=bFiredRound && DesertEagleFerro::IsInstalledParts(I->Definition,Installed)
++                    ? G->CalculateItem(*I,Installed) : G->Calculate(I->Definition,Installed);
+                 if(bFiredRound)
+                 {
+--- a/Source/FPSGAME/Skills/ColdSteelSkillModel.cpp
++++ b/Source/FPSGAME/Skills/ColdSteelSkillModel.cpp
+@@ -599,4 +599,6 @@
+     // 近战武器与手持枪械发动的近战打击（bMeleeStrike）不在闸门覆盖范围内：
+     // 它们按原倍率进入受击端，否则削韧与硬直会被整段吞掉。
++    // On ordinary enemies disabling the reaction gate also skips toughness accumulation.
++    const bool bCannonContact=Shot.bFerroSingleRound && !Shot.bRicochet && !Shot.bMelee && !Shot.bMeleeStrike;
+     bool bFirearmWithoutStagger=false;
+     bool bFirearmToughness=false;
+@@ -608,8 +610,9 @@
+             if(const auto* W=G->Weapon(WeaponDefinition))
+             {
+-                bFirearmWithoutStagger=!W->bHitStagger;
++                bFirearmWithoutStagger=!W->bHitStagger && !bCannonContact;
+                 // 2026-10-19 用户规则：枪械默认不造成韧性伤害，只有目录声明
+                 // "toughness_damage": true 的枪（SVD／SVCh／左轮 715／RSH-12）才削韧。
+-                bFirearmToughness=W->bToughnessDamage;
++                // Hand cannon is a launch-specific exception. Other DE50 shots keep the catalog rule.
++                bFirearmToughness=W->bToughnessDamage || bCannonContact;
+                 // 霰弹枪（2026-10-19 用户规则）：只在有效射程内削韧，超出射程的命中不削韧。
+                 // 射程与距离都在下面按命中结果现算，不在开火快照里固化。
+@@ -631,5 +634,5 @@
+     const bool bExecutionerContact=Shot.bExecutionerBlade&&Shot.bMelee&&!Shot.bRicochet
+         &&Shot.AttackForm==EMonsterAttackForm::Blade&&(Shot.AttackMeta&(0x40|0x80))==0;
+-    const MonsterToughness::FScopedForm FormScope(bExecutionerContact?EMonsterAttackForm::Blunt:Shot.AttackForm);
++    const MonsterToughness::FScopedForm FormScope((bExecutionerContact || bCannonContact)?EMonsterAttackForm::Blunt:Shot.AttackForm);
+     float FixedToughness=Shot.bMelee&&!Shot.bRicochet?MeleeToughness::FixedBaseFor(Shot.AttackMeta):HeavyPierceToughness;
+     // 目录未声明削韧的枪械整段关闭韧性通道（精英以上的韧性条同样按 0 倍率结算），
+--- a/Source/FPSGAME/Skills/ColdSteelSkillShot.h
++++ b/Source/FPSGAME/Skills/ColdSteelSkillShot.h
+@@ -24,4 +24,5 @@
+     uint32 FireSequence=0;
+     int32 FiredRounds=1;
++    uint8 PelletIndex=0; // Separate contacts within the same paid pistol launch.
+     /** 命中形式：决定该次命中按哪条韧性抗性折算削韧。 */
+     EMonsterAttackForm AttackForm = EMonsterAttackForm::Impact;
+@@ -82,4 +83,5 @@
+     bool bDE50SovereignPyre = false;
+     bool bDE50GoldenBullet = false;
++    bool bFerroSingleRound = false;
+     bool bM1911DeadeyeBounty = false;
+     uint8 M1911DeadeyeStacks = 0;
+--- a/Source/FPSGAME/UI/ColdSteelAmmoReadout.cpp
++++ b/Source/FPSGAME/UI/ColdSteelAmmoReadout.cpp
+@@ -12,4 +12,5 @@
+ #include "Engine/GameInstance.h"
+ #include "../Weapons/FullAutoTrigger.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "../Weapons/M4EnergyAccelerator.h"
+ #include "../Weapons/M4EnergyAcceleratorComponent.h"
+@@ -596,4 +597,6 @@
+         const auto& Gun = Hand ? Hand->Item : EquippedItem;
+         int32 Capacity = Hand ? Hand->Stats.Capacity : 0;
++        bool bFerro = Hand && Hand->bFerroHandCannon;
++        bool bSingle = Hand && Hand->bFerroSingleRound;
+         bool bSelectable = Hand && Hand->SelectableAutomatic;
+         bool bAutomatic = Hand && Hand->Automatic;
+@@ -605,5 +608,7 @@
+                 const auto Parts = Gunsmith->Installed(Gun);
+                 Capacity = Gunsmith->Calculate(Gun.Definition, Parts, true).Capacity;
+-                bSelectable = FullAutoTrigger::Installed(Gun.Definition, Parts);
++                bFerro = DesertEagleFerro::IsInstalledParts(Gun.Definition, Parts);
++                bSingle = bFerro && DesertEagleFerro::SingleSelected(Gun);
++                bSelectable = !bSingle && FullAutoTrigger::Installed(Gun.Definition, Parts);
+                 bAutomatic = FullAutoTrigger::Automatic(Gun, bSelectable);
+             }
+@@ -618,5 +623,6 @@
+         SetAmmoProgress(Capacity > 0, Capacity > 0 ? float(Count) / Capacity : 0.f, HandAlert, bReloading, Index == 1);
+         SetTextIfChanged(Names[Index], FString(Index == 0 ? TEXT("主手 · ") : TEXT("副手 · ")) + ColdSteelInventory::Text(Gun, TEXT("name")));
+-        SetFireModeBadge(Index == 1, bSelectable ? FullAutoTrigger::Hint(bAutomatic, Index) : FString(), bAutomatic);
++        SetFireModeBadge(Index == 1, bFerro ? DesertEagleFerro::ModeHint(bSingle, Index, bSelectable, bAutomatic)
++            : bSelectable ? FullAutoTrigger::Hint(bAutomatic, Index) : FString(), bAutomatic);
+         FString Detail = FString(Index == 0 ? TEXT("左键 · ") : TEXT("右键 · ")) + Model.AmmoLabel(AmmoId);
+         if (Hand && !Hand->PendingAmmoType.IsEmpty())
+@@ -646,5 +652,7 @@
+     const auto& Hand = Dual.Hand(1);
+     SetTextIfChanged(OffhandName, FString(TEXT("副手 · ")) + ColdSteelInventory::Text(Hand.Item, TEXT("name")));
+-    SetFireModeBadge(true, Hand.SelectableAutomatic ? FullAutoTrigger::Hint(Hand.Automatic, 1) : FString(), Hand.Automatic);
++    SetFireModeBadge(true, Hand.bFerroHandCannon
++        ? DesertEagleFerro::ModeHint(Hand.bFerroSingleRound, 1, Hand.SelectableAutomatic, Hand.Automatic)
++        : Hand.SelectableAutomatic ? FullAutoTrigger::Hint(Hand.Automatic, 1) : FString(), Hand.Automatic);
+     FString Detail = TEXT("右键 · ") + Model.AmmoLabel(Model.AmmoDefinitionFor(Hand.Item));
+     if (!Hand.PendingAmmoType.IsEmpty()) if (const auto* Target = Model.AmmoType(Hand.PendingAmmoType)) Detail += TEXT(" → ") + Target->Name;
+--- a/Source/FPSGAME/UI/ColdSteelCrosshair.cpp
++++ b/Source/FPSGAME/UI/ColdSteelCrosshair.cpp
+@@ -554,5 +554,5 @@
+     const float BowAim=bBow?Bow->AimAlpha():0.f;
+     const FVector2D Extent=Character->GetCrosshairHalfExtent(Geometry.GetLocalSize());
+-    if(!bBow&&Character->HasInventoryWeapon()&&Character->IsShotgunWeapon())
++    if(!bBow&&((Character->HasInventoryWeapon()&&Character->IsShotgunWeapon())||Character->UsesHandCannonSpread()))
+     {
+         // Four open quadrants, with gaps on the horizontal/vertical axes.
+--- a/Source/FPSGAME/UI/ColdSteelIconResources.cpp
++++ b/Source/FPSGAME/UI/ColdSteelIconResources.cpp
+@@ -73,4 +73,5 @@
+ #include "../Weapons/M16DawnVerdict.h"
+ #include "../Weapons/ASH12Eclipse.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "../Weapons/ASH12DirectFit.h"
+ #include "../Weapons/ResonanceGripR2.h"
+@@ -494,4 +495,9 @@
+                 continue;
+             }
++            if(D==DesertEagleFerro::Weapon && Part.Key==DesertEagleFerro::Slot && Key==DesertEagleFerro::Id)
++            {
++                Add(DesertEagleFerro::MeshPath,true);
++                continue;
++            }
+             if(D==DesertEagleSovereignPyre::Weapon && Part.Key==DesertEagleSovereignPyre::Slot && Key==DesertEagleSovereignPyre::Id)
+             {
+@@ -878,4 +884,9 @@
+             if(Part.Key==TEXT("reargrip")&&PistolGripSurface::IsPart(Key))
+             {
++                if(DesertEagleFerro::IsGrip(D,Part.Key,Key))
++                {
++                    DesertEagleFerro::VisitGripAssets(Parts.FindRef(DesertEagleFerro::Slot),Key,[&](const TCHAR* Path){Add(Path,true);});
++                    continue;
++                }
+                 if(D==M1911DeadeyeBounty::Weapon && Parts.FindRef(M1911DeadeyeBounty::Slot)==M1911DeadeyeBounty::Id
+                     && Key!=M1911SplitBolt::GripId && Key!=M1911DeadeyeBounty::GripId)
+--- a/Source/FPSGAME/UI/ColdSteelItemTooltipData.cpp
++++ b/Source/FPSGAME/UI/ColdSteelItemTooltipData.cpp
+@@ -32,4 +32,5 @@
+ #include "../Weapons/ModularSwordVisual.h"
+ #include "../Weapons/WeaponStatEvaluation.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "../Weapons/Bow/BowStats.h"
+ #include "../Weapons/RuneSwordRhythm.h"
+@@ -1021,7 +1022,10 @@
+         Note(Main,TEXT("握持"),TEXT("单手主手；左键挥杖，技能快捷键施法"));
+     }else if(Weapon){Section(Main,ColdSteelWeaponText::CombatParameters);AppendColdSteelTooltipAttackFormula(I,Model,S.Damage,Main);
+-        if(S.bSemiAutoOnly)Row(Main,TEXT("射击模式"),TEXT("半自动（锁定）"));
+-        else if(FullAutoTrigger::Installed(I.Definition,Parts))
+-            Row(Main,TEXT("射击模式"),FullAutoTrigger::Automatic(I,true)?TEXT("全自动（可切换半自动）"):TEXT("半自动（可切换全自动）"));
++        const bool bFerro=DesertEagleFerro::IsInstalledParts(I.Definition,Parts);
++        const bool bSingleCannon=bFerro && DesertEagleFerro::SingleSelected(I);
++        if(bFerro)Row(Main,TEXT("射击模式"),bSingleCannon?TEXT("手炮（单发）"):TEXT("霰弹（6 颗）"));
++        if(S.bSemiAutoOnly && !bSingleCannon)Row(Main,TEXT("射击模式"),TEXT("半自动（锁定）"));
++        else if(!bSingleCannon && FullAutoTrigger::Installed(I.Definition,Parts))
++            Row(Main,bFerro?TEXT("扳机模式"):TEXT("射击模式"),FullAutoTrigger::Automatic(I,true)?TEXT("全自动（可切换半自动）"):TEXT("半自动（可切换全自动）"));
+         const auto DamageParts=ColdSteelWeaponStats::DamageParts(I,Model,S);
+         DamageRows(Main,DamageParts);
+@@ -1032,4 +1036,12 @@
+             const double AmmoAdjusted=DamageParts.Total()*Model->AmmoDamageMultiplier(I);
+             Row(Main,DF::AmmoAdjustedDamage,N(AmmoAdjusted));
++            if(bFerro)
++            {
++                const int32 Count=bSingleCannon ? 1 : DesertEagleFerro::PelletCount;
++                const double PerPellet=AmmoAdjusted*(bSingleCannon ? DesertEagleFerro::SingleDamage : DesertEagleFerro::DamagePerPellet);
++                Row(Main,ColdSteelWeaponText::PelletsPerShot,FString::Printf(TEXT("%d 颗"),Count));
++                Row(Main,ColdSteelWeaponText::PelletDamage,N(PerPellet));
++                Row(Main,ColdSteelWeaponText::FullPatternDamage,N(PerPellet*Count));
++            }
+         }
+         Row(Main,S.BurstCount>1?DF::BurstInterval:DF::AttackInterval,N(FMath::RoundToInt(ColdSteelWeaponStats::Interval(&I,Model,S.Interval)*1000))+TEXT(" ms"));
+--- a/Source/FPSGAME/UI/ColdSteelPickupWeapon.cpp
++++ b/Source/FPSGAME/UI/ColdSteelPickupWeapon.cpp
+@@ -20,4 +20,5 @@
+ #include "../Weapons/M16DawnVerdict.h"
+ #include "../Weapons/ASH12Eclipse.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "../Weapons/M16AstralOrrery.h"
+ #include "../Weapons/M16AstralOrreryComponent.h"
+@@ -80,4 +81,5 @@
+     M16DawnVerdict::Apply(Source,Parts.FindRef(M16DawnVerdict::Slot));
+     DesertEagleSovereignPyre::Apply(Source,Parts.FindRef(DesertEagleSovereignPyre::Slot));
++    DesertEagleFerro::ApplyFit(Source,Parts);
+     M1911SplitBolt::Apply(Source,Parts.FindRef(M1911SplitBolt::Slot));
+     Rig->InitializeFoldingSights();
+@@ -122,4 +124,5 @@
+     // Pistol presentation poses extend beyond their imported reference bounds.
+     ASH12Eclipse::CopyFit(Source,&GunMesh);
++    DesertEagleFerro::CopyFit(Source,&GunMesh);
+     GunMesh.SetBoundsScale(Source->BoundsScale);
+     for(int32 M=0;M<Source->GetNumMaterials();++M)GunMesh.SetMaterial(M,Source->GetMaterial(M));
+--- a/Source/FPSGAME/UI/ColdSteelStatusTooltipData.cpp
++++ b/Source/FPSGAME/UI/ColdSteelStatusTooltipData.cpp
+@@ -392,5 +392,5 @@
+                 const double Innate=ColdSteelInventory::Number(*Gun,TEXT("critDamageBonus"));
+                 const auto* G=Model->GetGameInstance()?Model->GetGameInstance()->GetSubsystem<UGunsmithSystem>():nullptr;
+-                const double Mods=G?G->Calculate(Gun->Definition,G->Installed(*Gun)).FirearmCriticalDamageBonus:0.;
++                const double Mods=G?G->CalculateItem(*Gun,G->Installed(*Gun)).FirearmCriticalDamageBonus:0.;
+                 if(Innate>0.) Out.Breakdown.Add({TEXT("当前枪械固有"),FmtSigned(Innate*100.,0,TEXT("%")),ColdSteelStatusTooltip::ERowTone::Positive});
+                 if(!FMath::IsNearlyZero(Mods)) Out.Breakdown.Add({TEXT("当前枪械改造"),FmtSigned(Mods*100.,0,TEXT("%")),ColdSteelStatusTooltip::ERowTone::Gold});
+--- a/Source/FPSGAME/UI/ColdSteelWeaponIconCatalogCommandlet.cpp
++++ b/Source/FPSGAME/UI/ColdSteelWeaponIconCatalogCommandlet.cpp
+@@ -13,4 +13,5 @@
+ #include "../Weapons/M16DawnVerdict.h"
+ #include "../Weapons/ASH12Eclipse.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "../Weapons/QBZ191Obsidian.h"
+ #include "../Weapons/M16AstralOrrery.h"
+@@ -213,7 +214,7 @@
+         if(PartOverrides.IsEmpty()&&FParse::Param(*Params,TEXT("WithBodyVariants"))&&Definition==DesertEagleSovereignPyre::Weapon)
+         {
+-            for(const TCHAR* BodyId : {DesertEagleSovereignPyre::Id})
+-            {
+-                TMap<FString,FString> BodyParts;BodyParts.Add(DesertEagleSovereignPyre::Slot,BodyId);
++            for(const TCHAR* BodyId : {DesertEagleSovereignPyre::Id, DesertEagleFerro::Id})
++            {
++                TMap<FString,FString> BodyParts;BodyParts.Add(DesertEagleFerro::Slot,BodyId);
+                 if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT("_")+BodyId+TEXT(".png")),FString(),&BodyParts))++Failures;
+             }
+--- a/Source/FPSGAME/UI/ColdSteelWeaponIcons.cpp
++++ b/Source/FPSGAME/UI/ColdSteelWeaponIcons.cpp
+@@ -36,4 +36,5 @@
+ #include "../Weapons/M16DawnVerdict.h"
+ #include "../Weapons/ASH12Eclipse.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "../Weapons/IntegratedMuzzleRules.h"
+ #include "../Weapons/M16AstralOrrery.h"
+@@ -116,4 +117,6 @@
+             return Definition+TEXT("_")+Body;
+     }
++    if(Definition==DesertEagleFerro::Weapon && Installed.FindRef(DesertEagleFerro::Slot)==DesertEagleFerro::Id)
++        return Definition+TEXT("_")+DesertEagleFerro::Id;
+     if(Definition==DesertEagleSovereignPyre::Weapon
+         && Installed.FindRef(DesertEagleSovereignPyre::Slot)==DesertEagleSovereignPyre::Id)
+@@ -252,4 +255,6 @@
+     if(I.Definition==DesertEagleSovereignPyre::Weapon && Parts.FindRef(DesertEagleSovereignPyre::Slot)==DesertEagleSovereignPyre::Id)
+         Result+=TEXT("|sovereign_pyre=2");
++    if(I.Definition==DesertEagleFerro::Weapon && Parts.FindRef(DesertEagleFerro::Slot)==DesertEagleFerro::Id)
++        Result+=TEXT("|ferro_mkiv=1");
+     if(I.Definition==M1911SplitBolt::Weapon && Parts.FindRef(M1911SplitBolt::Slot)==M1911SplitBolt::Id)
+         Result+=TEXT("|split_bolt=2");
+@@ -666,4 +671,5 @@
+                 const USkeletalMesh* PrevMesh=Mesh->GetSkeletalMeshAsset();
+                 DesertEagleSovereignPyre::Apply(Mesh,Parts.FindRef(DesertEagleSovereignPyre::Slot));
++                DesertEagleFerro::ApplyFit(Mesh,Parts);
+                 if(Mesh->GetSkeletalMeshAsset()!=PrevMesh)
+                 {
+--- a/Source/FPSGAME/UI/ColdSteelWeaponText.h
++++ b/Source/FPSGAME/UI/ColdSteelWeaponText.h
+@@ -28,4 +28,7 @@
+ inline constexpr const TCHAR* AmmoEffect=TEXT("弹种效果");
+ inline constexpr const TCHAR* AmmoAdjustedDamage=TEXT("弹药修正后伤害");
++inline constexpr const TCHAR* PelletsPerShot=TEXT("单次射击弹丸数");
++inline constexpr const TCHAR* PelletDamage=TEXT("单颗弹丸伤害");
++inline constexpr const TCHAR* FullPatternDamage=TEXT("全部命中伤害");
+ inline constexpr const TCHAR* DrawTime=TEXT("拉弓耗时");
+ inline constexpr const TCHAR* RhythmWindow=TEXT("节拍判定窗口");
+--- a/Source/FPSGAME/UI/M4GunsmithLayout.cpp
++++ b/Source/FPSGAME/UI/M4GunsmithLayout.cpp
+@@ -10,4 +10,5 @@
+ #include "../Weapons/M16DawnVerdict.h"
+ #include "../Weapons/ASH12Eclipse.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "../Weapons/M16AstralOrrery.h"
+ #include "../Weapons/DesertEagleSovereignPyre.h"
+@@ -655,5 +656,5 @@
+     else if(Weapon==DesertEagleSovereignPyre::Weapon && SlotKey==DesertEagleSovereignPyre::Slot)
+     {
+-        if(Id==DesertEagleSovereignPyre::Id)WeaponIconKey=IconWeapon+TEXT("_receiver_")+Id;
++        if(Id==DesertEagleSovereignPyre::Id || Id==DesertEagleFerro::Id)WeaponIconKey=IconWeapon+TEXT("_receiver_")+Id;
+         else if(Id==TEXT("false"))WeaponIconKey=TEXT("category_body");
+     }
+--- a/Source/FPSGAME/UI/M4GunsmithOverview.cpp
++++ b/Source/FPSGAME/UI/M4GunsmithOverview.cpp
+@@ -11,4 +11,5 @@
+ #include "../Weapons/GunsmithSystem.h"
+ #include "../Weapons/WeaponStatEvaluation.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "Engine/GameInstance.h"
+ #include "Widgets/Layout/SBorder.h"
+@@ -131,4 +132,20 @@
+     const auto BeforeDamage=ColdSteelWeaponStats::DamageParts(*I,P,B),AfterDamage=ColdSteelWeaponStats::DamageParts(*I,P,S);
+     Row(ColdSteelWeaponText::TotalDamage,BeforeDamage.Total(),AfterDamage.Total(),2,TEXT(""));
++    const auto BeforeParts=bCompareFactory?FGunsmithParts():G->Installed(*I);
++    const bool WasCannon=DesertEagleFerro::IsInstalledParts(I->Definition,BeforeParts);
++    const bool IsCannon=DesertEagleFerro::IsInstalledParts(I->Definition,ComparisonParts());
++    if(WasCannon || IsCannon)
++    {
++        const bool bSingle=DesertEagleFerro::SingleSelected(*I);
++        const float RoundScale=bSingle ? DesertEagleFerro::SingleDamage : DesertEagleFerro::DamagePerPellet;
++        const int32 OldCount=WasCannon && !bSingle ? DesertEagleFerro::PelletCount : 1;
++        const int32 NewCount=IsCannon && !bSingle ? DesertEagleFerro::PelletCount : 1;
++        const double AmmoScale=P->AmmoDamageMultiplier(*I);
++        const double OldPellet=BeforeDamage.Total()*AmmoScale*(WasCannon ? RoundScale : 1.f);
++        const double NewPellet=AfterDamage.Total()*AmmoScale*(IsCannon ? RoundScale : 1.f);
++        Row(ColdSteelWeaponText::PelletsPerShot,OldCount,NewCount,0,TEXT(" 颗"));
++        Row(ColdSteelWeaponText::PelletDamage,OldPellet,NewPellet,2,TEXT(""));
++        Row(ColdSteelWeaponText::FullPatternDamage,OldPellet*OldCount,NewPellet*NewCount,2,TEXT(""));
++    }
+     Row(ColdSteelWeaponText::BasePhysical,BeforeDamage.BasePhysical,AfterDamage.BasePhysical,2,TEXT(""));
+     if(BeforeDamage.AddedPhysical>0||AfterDamage.AddedPhysical>0)Row(ColdSteelWeaponText::AddedPhysical,BeforeDamage.AddedPhysical,AfterDamage.AddedPhysical,2,TEXT(""));
+@@ -149,5 +166,5 @@
+             G->PelletSpreadMultiplier(G->Definition(),bCompareFactory?FGunsmithParts():G->Installed(*I)),
+             G->PelletSpreadMultiplier(G->Definition(),ComparisonParts()),2,TEXT("×"),true);
+-    Row(TEXT("有效射程（全伤害）"),B.Range,S.Range,0,TEXT(" m"));
++    Row(TEXT("有效射程（全伤害）"),B.Range,S.Range,(WasCannon || IsCannon) ? 2 : 0,TEXT(" m"));
+     if(S.Speed<=0)Overview.Add({ColdSteelWeaponText::ProjectileSpeed,TEXT("即时命中"),TEXT("即时命中"),TEXT("—"),0});
+     else Row(ColdSteelWeaponText::ProjectileSpeed,B.Speed,S.Speed,0,TEXT(" m/s"));
+--- a/Source/FPSGAME/UI/M4GunsmithPreview.cpp
++++ b/Source/FPSGAME/UI/M4GunsmithPreview.cpp
+@@ -16,4 +16,5 @@
+ #include "../Weapons/WeaponPresentationMaterials.h"
+ #include "../Weapons/ASH12Eclipse.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "../FPSGAMECharacter.h"
+ #include "Components/SceneCaptureComponent2D.h"
+@@ -147,4 +148,5 @@
+             if(auto* CopySkinned=Cast<USkeletalMeshComponent>(Copy);CopySkinned&&CopySkinned->GetSkeletalMeshAsset()!=SourceSkinned->GetSkeletalMeshAsset())
+             {
++                DesertEagleFerro::ResetSeats(CopySkinned);
+                 if(ASH12Eclipse::CustomOn(CopySkinned))CopySkinned->ClearMorphTargets();
+                 CopySkinned->EmptyOverrideMaterials();
+@@ -171,5 +173,6 @@
+                 if(SkinnedCopy && !Skinned->GetMorphTargetCurves().OrderIndependentCompareEqual(SkinnedCopy->GetMorphTargetCurves()))
+                 {
+-                    if (ASH12Eclipse::CustomOn(Skinned)) ASH12Eclipse::CopyFit(Skinned,SkinnedCopy);
++                    if (DesertEagleFerro::IsMesh(Asset)) DesertEagleFerro::CopyFit(Skinned,SkinnedCopy);
++                    else if (ASH12Eclipse::CustomOn(Skinned)) ASH12Eclipse::CopyFit(Skinned,SkinnedCopy);
+                 }
+                 // The loose reload shell belongs to the animation, not the
+--- a/Source/FPSGAME/UI/M4GunsmithSelectedDetails.cpp
++++ b/Source/FPSGAME/UI/M4GunsmithSelectedDetails.cpp
+@@ -1,4 +1,5 @@
+ #include "ColdSteelWeaponText.h"
+ #include "../Weapons/GunsmithOptionText.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "../Weapons/PolymerMagazine.h"
+ #include "../Weapons/M1911MagazineVisual.h"
+@@ -524,5 +525,6 @@
+     // Shared reload stack (敏捷 × 快手 × 附魔 × 配件); the ratio stays the attachment's own effect.
+     const bool bSpiralBody=SelectedCategory==TEXT("body")&&Option->Id==QBZ191Obsidian::Id;
+-        if(bSpiralBody||(SelectedCategory==TEXT("magazine")&&(PolymerMagazine::IsOption(Option->Id)||M1911MagazineVisual::IsPolymerOption(Option->Id))))
++    if(DesertEagleFerro::IsGrip(Gunsmith->Definition(),SelectedCategory,Option->Id)
++        || bSpiralBody||(SelectedCategory==TEXT("magazine")&&(PolymerMagazine::IsOption(Option->Id)||M1911MagazineVisual::IsPolymerOption(Option->Id))))
+     {
+         // The catalog stores time multipliers. This card shows the requested
+@@ -558,5 +560,7 @@
+     const double AfterPellet=Gunsmith->PelletSpreadMultiplier(Gunsmith->Definition(),ComparisonParts());
+     AddValue(ColdSteelWeaponText::PelletSpreadMultiplier,BeforePellet,AfterPellet,2,TEXT("×"),true,Ratio(BeforePellet,AfterPellet));
+-    AddValue(ColdSteelWeaponText::EffectiveRange,Before.Range,After.Range,0,TEXT(" m"),false,Ratio(Before.Range,After.Range));
++    const bool bShowCannonRange=DesertEagleFerro::IsInstalledParts(Gunsmith->Definition(),WithoutPart)
++        || DesertEagleFerro::IsInstalledParts(Gunsmith->Definition(),ComparisonParts());
++    AddValue(ColdSteelWeaponText::EffectiveRange,Before.Range,After.Range,bShowCannonRange?2:0,TEXT(" m"),false,Ratio(Before.Range,After.Range));
+     AddValue(ColdSteelWeaponText::ProjectileSpeed,Before.Speed,After.Speed,0,TEXT(" m/s"),false,Ratio(Before.Speed,After.Speed));
+     }
+--- a/Source/FPSGAME/UI/M4StandalonePreview.cpp
++++ b/Source/FPSGAME/UI/M4StandalonePreview.cpp
+@@ -14,4 +14,5 @@
+ #include "../Weapons/M16DawnVerdict.h"
+ #include "../Weapons/ASH12Eclipse.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "../Weapons/M16AstralOrrery.h"
+ #include "../Weapons/M16AstralOrreryComponent.h"
+@@ -75,4 +76,5 @@
+     M16DawnVerdict::Apply(Rig->AKMViewmodel,Parts.FindRef(M16DawnVerdict::Slot));
+     DesertEagleSovereignPyre::Apply(Rig->AKMViewmodel,Parts.FindRef(DesertEagleSovereignPyre::Slot));
++    DesertEagleFerro::ApplyFit(Rig->AKMViewmodel,Parts);
+     M1911SplitBolt::Apply(Rig->AKMViewmodel,Parts.FindRef(M1911SplitBolt::Slot));
+     Rig->InitializeFoldingSights();
+--- a/Source/FPSGAME/Weapons/ArtisanRefitAccess.h
++++ b/Source/FPSGAME/Weapons/ArtisanRefitAccess.h
+@@ -5,4 +5,5 @@
+ #include "M1911SplitBoltIds.h"
+ #include "M1911DeadeyeBounty.h"
++#include "DesertEagleFerro.h"
+ #include "../Items/ModificationPlans.h"
+ #include "../Development/DevelopmentTuningSubsystem.h"
+@@ -31,4 +32,6 @@
+         if(const TCHAR* OwnerBody=ASH12Eclipse::Bundle(SlotKey,OptionId))
+             if(Model.IsOptionUnlocked(ASH12Eclipse::Slot,OwnerBody))return true;
++    if(DesertEagleFerro::IsGrip(Definition,SlotKey,OptionId)
++        && Model.IsOptionUnlocked(DesertEagleFerro::Slot,DesertEagleFerro::Id))return true;
+     if(Definition==M1911SplitBolt::Weapon&&M1911SplitBolt::IsCompanionPiece(SlotKey,OptionId)
+         &&Model.IsOptionUnlocked(M1911SplitBolt::Slot,M1911SplitBolt::Id))return true;
+--- a/Source/FPSGAME/Weapons/DesertEagleSovereignPyre.cpp
++++ b/Source/FPSGAME/Weapons/DesertEagleSovereignPyre.cpp
+@@ -1,3 +1,4 @@
+ #include "DesertEagleSovereignPyre.h"
++#include "DesertEagleFerro.h"
+ #include "DesertEagleAssets.h"
+ #include "GunsmithSystem.h"
+@@ -15,5 +16,5 @@
+         return false;
+     const FString Path = Mesh->GetPathName();
+-    return Path == FactoryMeshPath || Path == MeshPath
++    return DesertEagleFerro::IsMesh(Mesh) || Path == FactoryMeshPath || Path == MeshPath
+         || Path == DualRightMeshPath || Path == DualLeftMeshPath;
+ }
+@@ -44,4 +45,5 @@
+ const TCHAR* DesertEagleSovereignPyre::ResolveBodyMeshPath(const FString& Body)
+ {
++    if (Body == DesertEagleFerro::Id) return DesertEagleFerro::MeshPath;
+     return Body == Id ? MeshPath : FactoryMeshPath;
+ }
+@@ -58,5 +60,5 @@
+     // Only swap single-wield rigs here; dual-wield loads its matching L/R mesh directly in PistolDualEquipment.
+     const FString CurrentPath = Current->GetPathName();
+-    if (CurrentPath != FactoryMeshPath && CurrentPath != MeshPath)
++    if (CurrentPath != FactoryMeshPath && CurrentPath != MeshPath && CurrentPath != DesertEagleFerro::MeshPath)
+         return;
+
+@@ -102,4 +104,5 @@
+     }
+
++    DesertEagleFerro::ResetSeats(Host);
+     Host->EmptyOverrideMaterials();
+     Host->SetSkinnedAssetAndUpdate(Next, false);
+--- a/Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp
++++ b/Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp
+@@ -19,4 +19,5 @@
+ #include "Components/SkeletalMeshComponent.h"
+ #include "PistolDualAimNode.h"
++#include "DesertEagleFerroReload.h"
+ #include "SteelGauntletPoseNode.h"
+ #include "GripPoseLayer.h"
+@@ -581,4 +582,5 @@
+     FWeaponArmIdleHandoffNode ArmIdleHandoff;
+     FDW715CartridgePose CartridgePose;
++    FFerroMagazinePose FerroMagazine;
+     FAnimNode_SequenceEvaluator_Standalone DualAimReference;
+     FWeaponGripProfileNode DualAimReferenceProfile;
+@@ -638,5 +640,6 @@
+         ArmIdleHandoff.Reference.SetLinkNode(&IdleProfile);
+         CartridgePose.Source.SetLinkNode(&ArmIdleHandoff);
+-        DualAim.Source.SetLinkNode(&CartridgePose);
++        FerroMagazine.Source.SetLinkNode(&CartridgePose);
++        DualAim.Source.SetLinkNode(&FerroMagazine);
+         DualAimReferenceProfile.Source.SetLinkNode(&DualAimReference);
+         DualAim.Reference.SetLinkNode(&DualAimReferenceProfile);
+@@ -654,5 +657,5 @@
+     virtual void GetCustomNodes(TArray<FAnimNode_Base*>& Nodes) override
+     {
+-        Nodes.Append({&Idle, &Sprint, &SprintLoop, &SprintMotionBlend, &SprintBlend, &Aim, &AdsTrans, &AdsTransGrip, &AdsTransBlend, &RSH12Ref, &RSH12RefProfile, &BaseRevolverFit, &Action, &AimBlend, &ActionBlend, &Outgoing, &OutgoingGrip, &InterruptBlend, &HKShotBlend, &RevolverFit, &RevolverReloadKinetic, &HKOtherProfile, &HKOtherGrip, &HKOther, &M24BipodBoltStabilize, &CartridgePose, &DualAimReference, &DualAimReferenceProfile, &DualAim, &SteelGauntletPose, &RifleFireSelector, &Super90SupportArm, &HydraulicThumb, &LoneLeftHandMirror,
++        Nodes.Append({&Idle, &Sprint, &SprintLoop, &SprintMotionBlend, &SprintBlend, &Aim, &AdsTrans, &AdsTransGrip, &AdsTransBlend, &RSH12Ref, &RSH12RefProfile, &BaseRevolverFit, &Action, &AimBlend, &ActionBlend, &Outgoing, &OutgoingGrip, &InterruptBlend, &HKShotBlend, &RevolverFit, &RevolverReloadKinetic, &HKOtherProfile, &HKOtherGrip, &HKOther, &M24BipodBoltStabilize, &CartridgePose, &FerroMagazine, &DualAimReference, &DualAimReferenceProfile, &DualAim, &SteelGauntletPose, &RifleFireSelector, &Super90SupportArm, &HydraulicThumb, &LoneLeftHandMirror,
+             &EclipseHands, &RoseLineHands, &M24ModStockRightHand, &ArmIdleHandoff, &NativeImpulse, &CalibratedShot, &IdleGrip, &SprintGrip, &AimGrip, &ActionGrip,
+             &IdleProfile, &AimProfile, &ActionProfile, &SprintProfile, &SprintLoopProfile});
+@@ -811,4 +814,5 @@
+         DualAimReference.SetSequence(Data->IdleClip);
+         DualAimReference.SetExplicitTime(0.f);
++        FerroMagazine.Configure(GetSkelMeshComponent(),Data->ActionClip.Get(),Data->ActionTime,Data->ActionAlpha);
+         CartridgePose.bEnabled = Data->bRevolver;
+         CartridgePose.bIndexedRecoil=Data->bDW715IndexedRecoil;
+--- a/Source/FPSGAME/Weapons/FullAutoTrigger.cpp
++++ b/Source/FPSGAME/Weapons/FullAutoTrigger.cpp
+@@ -1,3 +1,5 @@
+ #include "FullAutoTrigger.h"
++#include "DesertEagleFerro.h"
++#include "InputCoreTypes.h"
+ #include "OverUnder725Assets.h"
+ #include "ASH12Oden.h"
+@@ -81,8 +83,17 @@
+     if (HasOffhandPistol())
+     {
++        if (HandIndex == 0 && IsLoneLeftHandRig() && DualPistols->Hand(1).bFerroHandCannon)
++        {
++            const auto& Left = DualPistols->Hand(1);
++            return DesertEagleFerro::ModeHint(Left.bFerroSingleRound, 0, Left.SelectableAutomatic, Left.Automatic);
++        }
+         if (HandIndex < 0 || HandIndex > 1 || (HandIndex == 0 && !IsDualWieldingPistols())) return {};
+         const auto& Hand = DualPistols->Hand(HandIndex);
++        if (Hand.bFerroHandCannon)
++            return DesertEagleFerro::ModeHint(Hand.bFerroSingleRound, HandIndex, Hand.SelectableAutomatic, Hand.Automatic);
+         return Hand.SelectableAutomatic ? FullAutoTrigger::Hint(Hand.Automatic, HandIndex) : FString();
+     }
++    if (HandIndex == 0 && bInventoryWeaponReady && bFerroHandCannon)
++        return DesertEagleFerro::ModeHint(bFerroSingleRound, 0, bSelectableAutoTrigger, bAutomaticTrigger);
+     if(HandIndex==0 && bInventoryWeaponReady && Is725Weapon())
+         return b725Paired ? TEXT("双管齐射 · V") : TEXT("单发 · V");
+@@ -111,4 +122,9 @@
+     FString Instance;
+     const bool bDualController = HasOffhandPistol();
++    if (bDualController && HandIndex == 0 && IsLoneLeftHandRig() && DualPistols->Hand(1).bFerroHandCannon)
++        HandIndex = 1;
++    const auto* PC = Cast<APlayerController>(GetController());
++    const bool bTriggerKey = PC && (PC->IsInputKeyDown(EKeys::LeftAlt) || PC->IsInputKeyDown(EKeys::RightAlt));
++    bool bSwitchFerro = false;
+     if(!bDualController && HandIndex==0 && bInventoryWeaponReady && Is725Weapon())
+     {
+@@ -147,5 +163,6 @@
+         if (HandIndex < 0 || HandIndex > 1 || (HandIndex == 0 && !IsDualWieldingPistols())) return;
+         const auto& Hand = DualPistols->Hand(HandIndex);
+-        if (!Hand.SelectableAutomatic || Hand.Reloading || DualPistols->IsEquipping()
++        bSwitchFerro = Hand.bFerroHandCannon && !bTriggerKey;
++        if ((!bSwitchFerro && !Hand.SelectableAutomatic) || Hand.Reloading || DualPistols->IsEquipping()
+             || (HandIndex == 1 && IsCastBlockingLeftHandAction())) return;
+         Instance = Hand.Item.InstanceId;
+@@ -153,5 +170,6 @@
+     else
+     {
+-        if (HandIndex != 0 || !bInventoryWeaponReady || bAttachmentLocksSemiAuto || !bSelectableAutoTrigger
++        bSwitchFerro = bFerroHandCannon && !bTriggerKey;
++        if (HandIndex != 0 || !bInventoryWeaponReady || (!bSwitchFerro && (bAttachmentLocksSemiAuto || !bSelectableAutoTrigger))
+             || IsWeaponBusy(true) || IsCastBlockingLeftHandAction()) return;
+         Instance = ActiveInventoryWeapon;
+@@ -160,5 +178,18 @@
+     auto State = Profile->Snapshot();
+     auto* Item = State.Items.FindByPredicate([&](const auto& Candidate){ return Candidate.InstanceId == Instance; });
+-    if (!Item || !FullAutoTrigger::Installed(Item->Definition, Gunsmith->Installed(*Item))) return;
++    if (!Item) return;
++    if (bSwitchFerro)
++    {
++        if (!DesertEagleFerro::InstalledOnItem(*Item, Gunsmith)) return;
++        const bool bNextSingle = !DesertEagleFerro::SingleSelected(*Item);
++        if (!DesertEagleFerro::SetSingle(*Item, bNextSingle) || !Profile->CommitState(MoveTemp(State))) return;
++        InterruptWeaponInspection();
++        if (bDualController) DualPistols->Trigger(HandIndex, false);
++        else { bFireHeld = false; bPistolShotPending = false; }
++        PlayFireSelectorSoundLocal(!bNextSingle, true);
++        ServerPlayFireSelectorAudio(!bNextSingle, true);
++        return;
++    }
++    if (!FullAutoTrigger::Installed(Item->Definition, Gunsmith->Installed(*Item))) return;
+     const bool bIsEnergyAccelerator = M4EnergyAccelerator::IsInstalledParts(Item->Definition, Gunsmith->Installed(*Item));
+     TSharedPtr<FJsonObject> Data;
+--- a/Source/FPSGAME/Weapons/GunsmithModificationTier.cpp
++++ b/Source/FPSGAME/Weapons/GunsmithModificationTier.cpp
+@@ -24,4 +24,5 @@
+ #include "M16DawnVerdict.h"
+ #include "ASH12Eclipse.h"
++#include "DesertEagleFerro.h"
+ #include "M16AstralOrrery.h"
+ #include "DesertEagleSovereignPyre.h"
+@@ -64,4 +65,8 @@
+         && (Id == M16DawnVerdict::Id || Id == M16AstralOrrery::Id))
+         return EGunsmithModificationTier::Legendary;
++    if (Weapon == DesertEagleFerro::Weapon && SlotKey == DesertEagleFerro::Slot && Id == DesertEagleFerro::Id)
++        return EGunsmithModificationTier::Legendary;
++    if (DesertEagleFerro::IsGrip(Weapon, SlotKey, Id))
++        return EGunsmithModificationTier::Special;
+     if (Weapon == DesertEagleSovereignPyre::Weapon && SlotKey == DesertEagleSovereignPyre::Slot
+         && Id == DesertEagleSovereignPyre::Id)
+--- a/Source/FPSGAME/Weapons/GunsmithSystem.cpp
++++ b/Source/FPSGAME/Weapons/GunsmithSystem.cpp
+@@ -21,4 +21,5 @@
+ #include "PitViper2011WeaponAssets.h"
+ #include "DesertEagleAssets.h"
++#include "DesertEagleFerro.h"
+ #include "NightjarAssets.h"
+ #include "Staff/StaffCatalog.h"
+@@ -149,5 +150,8 @@
+ {
+     // Assembly quality now enters ProcessedDamage alongside forging; it no longer changes handling.
+-    return Calculate(Item.Definition,Parts,HasUnsupportedForegrip(Item));
++    auto Stats=Calculate(Item.Definition,Parts,HasUnsupportedForegrip(Item));
++    if(DesertEagleFerro::IsInstalledParts(Item.Definition,Parts) && DesertEagleFerro::SingleSelected(Item))
++        DesertEagleFerro::ApplySingleStats(Stats);
++    return Stats;
+ }
+ void UGunsmithSystem::Initialize(FSubsystemCollectionBase& Collection)
+@@ -857,4 +861,5 @@
+     if(Item.Definition==M1911SplitBolt::Weapon)M1911SplitBolt::UnlockCompanions(Unlocked);
+     if(Item.Definition==M1911DeadeyeBounty::Weapon)M1911DeadeyeBounty::UnlockCompanions(Unlocked);
++    if(Item.Definition==DesertEagleFerro::Weapon)DesertEagleFerro::UnlockGrip(Unlocked);
+     if(Item.Definition==M4EnergyAccelerator::Weapon)
+         if(const auto* BodySet=Unlocked.Find(M4EnergyAccelerator::Slot); BodySet && BodySet->Contains(M4EnergyAccelerator::Id))
+@@ -868,4 +873,7 @@
+     const auto* Item=Profile?Profile->FindItem(InstanceId):nullptr;
+     if(!Item)return false;
++    // Owning the folio entry also covers separate fitting on a factory or gold receiver.
++    if(DesertEagleFerro::IsGrip(DefinitionId,Slot,OptionId)
++        && ModificationPlans::Knows(Profile,DefinitionId,DesertEagleFerro::Slot,DesertEagleFerro::Id))return true;
+     const auto Map=UnlockedParts(*Item);
+     const auto* Set=Map.Find(Slot);
+@@ -893,4 +901,8 @@
+     if(DefinitionId==QBZ191Obsidian::Weapon && QBZ191Obsidian::IsPiece(Slot,Resolved)
+         && Preview.FindRef(TEXT("body"))==QBZ191Obsidian::Id && Original.FindRef(TEXT("body"))!=QBZ191Obsidian::Id)
++        return 0;
++    if(DesertEagleFerro::IsGrip(DefinitionId,Slot,Resolved)
++        && Preview.FindRef(DesertEagleFerro::Slot)==DesertEagleFerro::Id
++        && Original.FindRef(DesertEagleFerro::Slot)!=DesertEagleFerro::Id)
+         return 0;
+     if(DefinitionId==M1911SplitBolt::Weapon && M1911SplitBolt::IsCompanionPiece(Slot,Resolved)
+@@ -1328,4 +1340,6 @@
+     const int32 Index=State.Items.IndexOfByPredicate([&](const auto& I){return I.InstanceId==InstanceId;});if(Index<0)return false;
+     auto& I=State.Items[Index];TSharedPtr<FJsonObject> Data;if(!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(I.Data),Data))return false;
++    if(I.Definition==DesertEagleFerro::Weapon && Part(Installed(I),DesertEagleFerro::Slot)!=Part(Preview,DesertEagleFerro::Slot))
++        Data->RemoveField(DesertEagleFerro::ModeKey);
+     if(Part(Installed(I),TEXT("trigger"))!=Part(Preview,TEXT("trigger")))
+     {
+@@ -1348,4 +1362,5 @@
+     if(I.Definition==M1911SplitBolt::Weapon)M1911SplitBolt::UnlockCompanions(Unlocked);
+     if(I.Definition==M1911DeadeyeBounty::Weapon)M1911DeadeyeBounty::UnlockCompanions(Unlocked);
++    if(I.Definition==DesertEagleFerro::Weapon)DesertEagleFerro::UnlockGrip(Unlocked);
+     if(DebugParts.IsEmpty())Data->RemoveField(TEXT("gunsmith_debug_parts"));
+     else
+--- a/Source/FPSGAME/Weapons/LongGunAudio.cpp
++++ b/Source/FPSGAME/Weapons/LongGunAudio.cpp
+@@ -19,4 +19,5 @@
+ #include "PKMLowpolyWeaponAssets.h"
+ #include "PistolAudioAssets.h"
++#include "DesertEagleFerroAudio.h"
+ #include "DesertEagleSovereignPyre.h"
+ #include "RifleSuppressedAudioAssets.h"
+@@ -50,4 +51,9 @@
+ FSoftObjectPath WorldPath(FName Definition,const FSoftObjectPath& OwnerPath)
+ {
++    if(Definition==TEXT("ue_desert_eagle") && OwnerPath==DesertEagleFerroAudio::OwnerPath())
++    {
++        static const FSoftObjectPath CannonWorld(DesertEagleFerroAudio::World);
++        return CannonWorld;
++    }
+     if(Definition==TEXT("ue_desert_eagle") && OwnerPath==DesertEagleSovereignPyre::LaunchSound1PObjectPath())
+     {
+--- a/Source/FPSGAME/Weapons/M1911MagazineVisual.cpp
++++ b/Source/FPSGAME/Weapons/M1911MagazineVisual.cpp
+@@ -5,4 +5,5 @@
+ #include "PitViper2011WeaponAssets.h"
+ #include "DesertEagleAssets.h"
++#include "DesertEagleFerro.h"
+ #include "PolymerMagazine.h"
+ #include "Components/SkeletalMeshComponent.h"
+@@ -72,5 +73,5 @@
+         const bool G18Drum=G18WeaponAssets::Matches(Host)&&Option==G18WeaponAssets::Drum50Id;
+         const bool bM1911Polymer=!G18WeaponAssets::Matches(Host)&&!DesertEagleAssets::Matches(Host)&&!PitViper2011WeaponAssets::Matches(Host)&&IsPolymerOption(Option);
+-        const FString Path=
++        const FString Path=DesertEagleFerro::IsMesh(Asset) ? FString(DesertEagleFerro::ExtendedMag) :
+             G18Drum?FString(G18WeaponAssets::Drum50Mesh):DesertEagleAssets::Matches(Host)?DesertEagleAssets::AttachmentPath(TEXT("ext_mag")):PitViper2011WeaponAssets::Matches(Host)?PitViper2011WeaponAssets::AttachmentPath(TEXT("ext_mag")):G18WeaponAssets::Matches(Host)?G18WeaponAssets::AttachmentPath(TEXT("ext_mag")):bM1911Polymer?FString(PolymerMeshPath(Option==PolymerExtendedId)):M1911WeaponAssets::AttachmentPath(TEXT("ext_mag"));
+         auto* Mesh = LoadObject<UStaticMesh>(nullptr,*Path);
+--- a/Source/FPSGAME/Weapons/PistolAmmoAudit.cpp
++++ b/Source/FPSGAME/Weapons/PistolAmmoAudit.cpp
+@@ -7,4 +7,7 @@
+ #include "GunsmithSystem.h"
+ #include "PistolDualWieldComponent.h"
++#include "FerroAuditFixture.h"
++#include "../Skills/ColdSteelSkillRules.h"
++#include "../Multiplayer/ColdSteelPreparedHit.h"
+ #include "Engine/Engine.h"
+ #include "Engine/GameInstance.h"
+@@ -42,5 +45,6 @@
+     const auto Complete=[&](const FString& Id)
+     {if(auto* R=PS->PistolReloads.Find(Id);R&&R->Active){R->Started=World->GetTimeSeconds()-R->Duration-.02;PS->TickPistolAuthority();}};
+-    const TCHAR* Definitions[]={TEXT("ue_m1911"),TEXT("ue_g18"),TEXT("ue_pit_viper2011"),TEXT("ue_dan_wesson715"),TEXT("ue_rsh12")};
++#include "FerroPistolAuthorityAudit.inl"
++    const TCHAR* Definitions[]={DesertEagleFerro::Weapon,TEXT("ue_m1911"),TEXT("ue_g18"),TEXT("ue_pit_viper2011"),TEXT("ue_dan_wesson715"),TEXT("ue_rsh12")};
+     for(const auto* Definition:Definitions)for(const int32 Cell:{6,8})
+     {
+@@ -54,8 +58,8 @@
+         Complete(Gun.InstanceId);
+         Check(Shadow->FindItem(Gun.InstanceId)->Magazine==Capacity&&Shadow->PouchCount(Ammo)==100-(Capacity-2),Prefix+TEXT("actual insertion and reserve debit"));
+-        for(int32 N=0;N<3;++N)PS->ServerRememberPistolShot_Implementation(++Shot,Gun.InstanceId,6,1,Pawn);
++        for(int32 N=0;N<3;++N)PS->ServerRememberPistolShot_Implementation(++Shot,Gun.InstanceId,6,1,Pawn,false);
+         Check(Shadow->FindItem(Gun.InstanceId)->Magazine==Capacity-3&&PS->RegisteredPistolShots.Contains(Shot),Prefix+TEXT("third shot after tactical reload is accepted"));
+         const int32 Count=Shadow->FindItem(Gun.InstanceId)->Magazine;
+-        PS->ServerRememberPistolShot_Implementation(Shot,Gun.InstanceId,6,1,Pawn);
++        PS->ServerRememberPistolShot_Implementation(Shot,Gun.InstanceId,6,1,Pawn,false);
+         Check(Shadow->FindItem(Gun.InstanceId)->Magazine==Count,Prefix+TEXT("duplicate shot is not charged twice"));
+         auto OldUpload=Before;PS->IncomingPistolAmmoRevision=0;PS->IncomingPistolIntent=0;
+@@ -67,5 +71,5 @@
+         {
+             PS->ServerPistolReload_Implementation(++Control,Gun.InstanceId,Other,6,Pawn);Complete(Gun.InstanceId);
+-            PS->ServerRememberPistolShot_Implementation(++Shot,Gun.InstanceId,6,1,Pawn);
++            PS->ServerRememberPistolShot_Implementation(++Shot,Gun.InstanceId,6,1,Pawn,false);
+             const auto* Fired=PS->RegisteredPistolShots.Find(Shot);
+             Check(Fired&&Fired->Item.LoadedAmmoType==Other,Prefix+TEXT("first shot freezes confirmed new ammo"));
+@@ -105,5 +109,5 @@
+         }
+         Gun.Magazine=0;PistolAmmo::SetCases(Gun,0);Configure({Gun},0);
+-        PS->ServerRememberPistolShot_Implementation(++Shot,Gun.InstanceId,6,1,Pawn);
++        PS->ServerRememberPistolShot_Implementation(++Shot,Gun.InstanceId,6,1,Pawn,false);
+         Check(!PS->RegisteredPistolShots.Contains(Shot)&&Shadow->FindItem(Gun.InstanceId)->Magazine==0,Prefix+TEXT("empty pistol never gains a timed capacity refill"));
+     }
+--- a/Source/FPSGAME/Weapons/PistolDualEquipment.cpp
++++ b/Source/FPSGAME/Weapons/PistolDualEquipment.cpp
+@@ -19,4 +19,6 @@
+ #include "PistolPairSprint.h"
+ #include "DesertEagleAssets.h"
++#include "DesertEagleFerro.h"
++#include "DesertEagleFerroAudio.h"
+ #include "DesertEagleSovereignPyre.h"
+ #include "DesertEagleSovereignPyreComponent.h"
+@@ -177,5 +179,6 @@
+     const bool bM1911SplitBolt=Nightjar && M1911SplitBolt::InstalledOnItem(Item,GunsmithForDual);
+     const bool bM1911Deadeye=Nightjar && M1911DeadeyeBounty::InstalledOnItem(Item,GunsmithForDual);
+-    const FString MeshPath=
++    const bool bFerro = Desert && !bTwoHandedLone && DesertEagleFerro::InstalledOnItem(Item,GunsmithForDual);
++    const FString MeshPath=bFerro ? FString(DesertEagleFerro::DualMeshPath(Index)) :
+         bDesertSovereign?FString(DesertEagleSovereignPyre::DualMeshPath(Index)):
+         bM1911SplitBolt?FString(bTwoHandedLone?M1911SplitBolt::LeftMeshPath:(H.bMW19Akimbo?M1911SplitBolt::DualMW19MeshPath(Index):M1911SplitBolt::DualMeshPath(Index))):
+@@ -606,6 +609,7 @@
+         {
+             const bool bWantPyre=DesertEagleSovereignPyre::InstalledOnItem(H.Item,G);
+-            const FString WantPath=
+-                bWantPyre ? FString(DesertEagleSovereignPyre::DualMeshPath(Side))
++            const bool bWantFerro=DesertEagleFerro::InstalledOnItem(H.Item,G);
++            const FString WantPath=bWantFerro ? FString(DesertEagleFerro::DualMeshPath(Side))
++                : bWantPyre ? FString(DesertEagleSovereignPyre::DualMeshPath(Side))
+                 : (H.bMW19Akimbo ? DualAkimboMW19Assets::MeshPath(*H.Item.Definition,Side)
+                     : (DesertEagleAssets::DualRoot(Side)+TEXT("/SK_")+DesertEagleAssets::DualStem(Side)));
+@@ -615,4 +619,5 @@
+                 if(auto* Swapped=LoadObject<USkeletalMesh>(nullptr,*WantPath))
+                 {
++                    DesertEagleFerro::ResetSeats(H.Mesh);
+                     H.Mesh->EmptyOverrideMaterials();
+                     H.Mesh->SetSkeletalMesh(Swapped);
+@@ -652,6 +657,11 @@
+         H.FX->SetBigBlindEnabled(ColdSteelCombat::BigBlind(Player->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>(),&H.Item).Enabled);
+         const auto Parts=G->Installed(H.Item);
++        H.bFerroHandCannon=DesertEagleFerro::IsInstalledParts(H.Item.Definition,Parts);
++        H.bFerroSingleRound=H.bFerroHandCannon && DesertEagleFerro::SingleSelected(H.Item);
++        if(H.bFerroHandCannon && Player->IsLocallyControlled())
++            Player->GetCachedMechanicalSound(DesertEagleFerroAudio::Owner);
+         if(DesertEagleSovereignPyre::IsInstalledParts(H.Item.Definition,Parts) && Player->IsLocallyControlled())
+             Player->GetCachedMechanicalSound(DesertEagleSovereignPyre::LaunchSound1PPath);
++        if (H.Item.Definition == DesertEagleFerro::Weapon) DesertEagleFerro::ApplyFit(H.Mesh,Parts);
+         H.LoneGripFamily=NAME_None;
+         if(H.Item.Definition==G18WeaponAssets::Definition && !Changed)
+@@ -681,5 +691,5 @@
+             }
+         }
+-        const bool Selectable=FullAutoTrigger::Installed(H.Item.Definition,Parts);
++        const bool Selectable=!H.bFerroSingleRound && FullAutoTrigger::Installed(H.Item.Definition,Parts);
+         const bool Automatic=FullAutoTrigger::Automatic(H.Item,Selectable);
+         if(H.SelectableAutomatic!=Selectable || H.Automatic!=Automatic)H.Held=H.Pending=false;
+@@ -707,6 +717,8 @@
+         }
+         H.Stats=G->Calculate(H.Item.Definition,Parts,!bTwoHandedLone);
++        if(H.bFerroSingleRound)DesertEagleFerro::ApplySingleStats(H.Stats);
+         ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(H.Stats,Profile,&H.Item);
+         H.Stats.Damage=ColdSteelWeaponStats::Damage(H.Item,Profile,H.Stats.Damage)*Profile->AmmoDamageMultiplier(H.Item);
++        if(H.bFerroHandCannon)H.Stats.Range*=Profile->AmmoRangeMultiplier(H.Item);
+         H.Stats.Interval=ColdSteelWeaponStats::Interval(&H.Item,Profile,H.Stats.Interval);
+         H.Stats.Reload=ColdSteelWeaponStats::Reload(&H.Item,Profile,H.Stats.Reload);
+@@ -781,4 +793,9 @@
+     if(!Rig)return;
+     if(Created){Rig->ActiveInventoryWeaponDefinition=Item.Definition;Rig->bUseM4Infima=Rig->bUseQBZ191=false;Rig->bUseM1911=!Hands[1].Revolver;Rig->bUseDanWesson715=Hands[1].Revolver;Rig->InitializeWeaponVisuals();}
++    if (Item.Definition == DesertEagleFerro::Weapon)
++    {
++        DesertEagleSovereignPyre::Apply(Rig->AKMViewmodel,Parts.FindRef(DesertEagleFerro::Slot));
++        DesertEagleFerro::ApplyFit(Rig->AKMViewmodel,Parts);
++    }
+     M1911SplitBolt::Apply(Rig->AKMViewmodel,Parts.FindRef(M1911SplitBolt::Slot));
+     Rig->SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));Rig->SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));
+--- a/Source/FPSGAME/Weapons/PistolDualWieldCombat.cpp
++++ b/Source/FPSGAME/Weapons/PistolDualWieldCombat.cpp
+@@ -10,4 +10,7 @@
+ #include "PitViper2011WeaponAssets.h"
+ #include "DesertEagleAssets.h"
++#include "DesertEagleFerro.h"
++#include "DesertEagleFerroAudio.h"
++#include "Super90Spread.h"
+ #include "NightjarAssets.h"
+ #include "DualAkimboMW19Assets.h"
+@@ -83,6 +86,12 @@
+     // Both hands shoot the averaged akimbo cone, the same value the reticle shows.
+     const float Spread=SharedConeSpread();
+-    const FVector Direction=Player->IsLoneLeftHandRig()?Player->ComputeShotDirection():FMath::VRandCone(SightDirection(),Spread);
+-    const float ProjectileDamage=float(H.Stats.Damage);
++    const bool bSingleRound=H.bFerroSingleRound;
++    const bool bHandCannon=H.bFerroHandCannon && !bSingleRound;
++    const int32 Count=bHandCannon ? DesertEagleFerro::PelletCount : 1;
++    const bool bPrecise=Player->IsLoneLeftHandRig() && (Player->IsAiming() || Player->GetWeaponADSFactor()>.98f);
++    const float Cone=Super90Spread::ConeRadians(Count,bPrecise);
++    const FVector Center=(bHandCannon || Player->IsLoneLeftHandRig())
++        ? Player->ComputeShotDirection() : FMath::VRandCone(SightDirection(),Spread);
++    const float ProjectileDamage=float(H.Stats.Damage)*(bSingleRound ? DesertEagleFerro::SingleDamage : bHandCannon ? DesertEagleFerro::DamagePerPellet : 1.f);
+     const FTransform ShotMuzzle=H.FX->ShotTransform();
+     const FVector Muzzle=ShotMuzzle.GetLocation()+ShotMuzzle.GetRotation().GetAxisX()*2.f;
+@@ -90,5 +99,5 @@
+     FFPSAttackQuery Query(SCENE_QUERY_STAT(DualPistolShot),true,Player);Query.bReturnPhysicalMaterial=true;Query.bReturnFaceIndex=true;
+     FHitResult Blocked;
+-    FVector Target=Eye+Direction*Range;
++    FVector Target=Eye+Center*Range;
+     const bool MuzzleBlocked=DNWard::Trace(GetWorld(), GetOwner(), Blocked,Eye,Muzzle,ECC_Visibility,Query);
+     --H.Rounds;H.Item.Magazine=H.Rounds;
+@@ -111,6 +120,8 @@
+     ++Player->ShotsFired;Player->LastShotWorldTime=Now;
+     if(!Player->HasAuthority())if(auto* PS=Player->GetPlayerState<AColdSteelPlayerState>())
+-        PS->RequestPistolShot(uint32(Player->ShotsFired),H.Item.InstanceId,Profile->ProfileView().ActiveWeaponSlot,1);
++        PS->RequestPistolShot(uint32(Player->ShotsFired),H.Item.InstanceId,Profile->ProfileView().ActiveWeaponSlot,1,bSingleRound);
+     auto Shot=ColdSteelSkills::Snapshot(Player,&H.Item,true);
++    Shot.bFerroSingleRound=bSingleRound;
++    if(H.bFerroHandCannon)Shot.bWeakpointCritOnly=true; // Also applies when the muzzle is obstructed.
+     if(Shot.bVexHeavySuppressor)
+     {
+@@ -131,4 +142,9 @@
+     const int32 PyreExtraTargets=0;
+     const auto Effects=ColdSteelCombat::Snapshot(Player,&H.Item);
++    // Pay once per trigger, then give every pellet its own flight and hit budget.
++    for(int32 Pellet=0;Pellet<Count;++Pellet)
++    {
++        Shot.PelletIndex=static_cast<uint8>(Pellet);
++        const FVector Direction=bHandCannon ? FMath::VRandCone(Center,Cone) : Center;
+         if(!MuzzleBlocked)
+         {
+@@ -140,7 +156,8 @@
+                 ProjectileDamage,H.FX,Player->CriticalHitSound,float(H.Stats.Range)*100.f,&H.Item,false,false,
+                 uint32(Player->ShotsFired),1,PyreExtraTargets,1.f,true,&Shot,&Effects);
++            continue;
+         }
+         bool bStoppedByPlate=false;
+-        if(MuzzleBlocked && Blocked.GetActor())
++        if(Blocked.GetActor())
+         {
+             const float Damage=ProjectileDamage*WeaponDamageFalloff::Multiplier(FVector::Distance(Muzzle,Blocked.ImpactPoint),float(H.Stats.Range)*100.f);
+@@ -165,4 +182,5 @@
+         }
+         if(!bStoppedByPlate)H.FX->OnImpact(Blocked);
++    }
+     if(PyreComp)
+     {
+@@ -174,4 +192,5 @@
+     USoundBase* Sound=H.Suppressed?H.Sounds.FindRef(TEXT("Suppressed")):nullptr;
+     if(Shot.bDE50GoldenBullet && !H.Suppressed)Sound=Player->GetCachedMechanicalSound(DesertEagleSovereignPyre::LaunchSound1PPath);
++    if(!Sound && bSingleRound && !H.Suppressed)Sound=Player->GetCachedMechanicalSound(DesertEagleFerroAudio::Owner);
+     if(!Sound && H.Rounds==0 && (H.Item.Definition==DesertEagleAssets::Definition || H.Item.Definition==NightjarAssets::Definition))Sound=H.Sounds.FindRef(TEXT("FireLast"));
+     if(!Sound)Sound=H.Sounds.FindRef(TEXT("Fire"));
+--- a/Source/FPSGAME/Weapons/PistolDualWieldComponent.h
++++ b/Source/FPSGAME/Weapons/PistolDualWieldComponent.h
+@@ -67,4 +67,6 @@
+     int32 X13PreviousShot=INDEX_NONE;
+     bool bX13Fired=false;
++    bool bFerroHandCannon=false;
++    bool bFerroSingleRound=false;
+     bool bQuickCombatClip=false;
+     FString DropMagazineOption;
+@@ -150,4 +152,9 @@
+     // average to their own value, leaving those loadouts unchanged.
+     float SharedConeSpread() const;
++    bool UsesHandCannonSpread() const
++    {
++        return bActive && ((!bOffhandOnly && Hands.IsValidIndex(0) && Hands[0].bFerroHandCannon && !Hands[0].bFerroSingleRound)
++            || (Hands.IsValidIndex(1) && Hands[1].bFerroHandCannon && !Hands[1].bFerroSingleRound));
++    }
+     FVector LoneAimDirection() const;
+     class UStaticMeshComponent* LonePhysicalOptic() const;
+--- a/Source/FPSGAME/Weapons/PistolGripSurface.cpp
++++ b/Source/FPSGAME/Weapons/PistolGripSurface.cpp
+@@ -1,3 +1,4 @@
+ #include "PistolGripSurface.h"
++#include "DesertEagleFerro.h"
+ #include "DesertEagleSovereignPyre.h"
+ #include "M1911DeadeyeBounty.h"
+@@ -31,5 +32,6 @@
+     return Part == TEXT("pistol_grip_granular") || Part == TEXT("pistol_grip_diamond")
+         || Part == TEXT("pistol_grip_quickdot") || Part == TEXT("pit_viper_vip_scales")
+-        || Part == M1911SplitBolt::GripId || Part == M1911DeadeyeBounty::GripId;
++        || Part == M1911SplitBolt::GripId || Part == M1911DeadeyeBounty::GripId
++        || Part == DesertEagleFerro::GripId;
+ }
+ FString MeshPath(const FGunsmithWeapon* Weapon, const FString& Part)
+@@ -40,5 +42,5 @@
+     }
+     if (Part == TEXT("pit_viper_vip_scales") || Part == M1911SplitBolt::GripId
+-        || Part == M1911DeadeyeBounty::GripId) return FString();
++        || Part == M1911DeadeyeBounty::GripId || Part == DesertEagleFerro::GripId) return FString();
+     const TSharedPtr<FJsonObject>* Binding = nullptr;
+     FString Path;
+@@ -55,5 +57,5 @@
+     }
+     if (Part == TEXT("pit_viper_vip_scales") || Part == M1911SplitBolt::GripId
+-        || Part == M1911DeadeyeBounty::GripId) return FString();
++        || Part == M1911DeadeyeBounty::GripId || Part == DesertEagleFerro::GripId) return FString();
+     return IsPart(Part) ? TEXT("/Game/Weapons/PistolGripSurface20260927/Materials/M_") + Part : FString();
+ }
+@@ -86,4 +88,7 @@
+     auto* Asset = Host ? Host->GetSkeletalMeshAsset() : nullptr;
+     if (!bEnabled || !Asset || !Supports(Weapon) || !IsPart(Part)) return Remove();
++    if (Part == DesertEagleFerro::GripId && Weapon->Id != DesertEagleFerro::Weapon) return Remove();
++    // Ferro's curved inset shares the receiver's UVs.
++    if (DesertEagleFerro::IsMesh(Asset)) return Remove();
+     const auto Binding = Weapon->Source->GetObjectField(TEXT("pistol_grip_surface"));
+     FString BoneName = TEXT("WPN_root");Binding->TryGetStringField(TEXT("bone"), BoneName);
+@@ -93,4 +98,9 @@
+     FString ResolvedMeshPath = MeshPath(Weapon, Part);
+     FString ResolvedMatPath = MaterialPath(Part, Weapon);
++    if (Part == DesertEagleFerro::GripId && DesertEagleSovereignPyre::InstalledOn(Host))
++    {
++        ResolvedMeshPath = DesertEagleFerro::PyreGrip;
++        ResolvedMatPath = DesertEagleFerro::PyreFinish;
++    }
+     if (M1911DeadeyeBounty::InstalledOn(Host) && Part != M1911SplitBolt::GripId && Part != M1911DeadeyeBounty::GripId)
+     {
+--- a/Source/FPSGAME/Weapons/PistolNetworkIdentityReview.inl
++++ b/Source/FPSGAME/Weapons/PistolNetworkIdentityReview.inl
+@@ -12,5 +12,5 @@
+ Report.Flags=(1<<2)|(1<<6);Report.FireSequence=1;Report.ConvergenceRounds=1;
+ FString Reason;const FColdSteelItem* Declared=nullptr;
+-PS->ServerRememberPistolShot_Implementation(1,L.InstanceId,6,1,Pawn);
++PS->ServerRememberPistolShot_Implementation(1,L.InstanceId,6,1,Pawn,false);
+ Check(TEXT("same model selects left instance and ammo"),PS->ValidateHitReport(Report,Pawn,Reason,Declared)&&Declared&&Declared->InstanceId==L.InstanceId&&Declared->LoadedAmmoType==L.LoadedAmmoType);
+ const auto Snapshot=ColdSteelSkills::Snapshot(Pawn,&L,true);
+@@ -23,10 +23,10 @@
+ Check(TEXT("missing instance never falls back to right model"),!PS->ValidateHitReport(Report,Pawn,Reason,Declared));
+ PS->ServerGunLedgers.Reset();PS->RegisteredPistolShots.Reset();PS->FireTokenBucket=6.f;
+-Report.ItemInstance=R.InstanceId;PS->ServerRememberPistolShot_Implementation(Report.FireSequence,R.InstanceId,6,1,Pawn);PS->ServerReportHit_Implementation(Report);
+-Report.FireSequence=2;Report.ItemInstance=L.InstanceId;PS->ServerRememberPistolShot_Implementation(2,L.InstanceId,6,1,Pawn);PS->ServerReportHit_Implementation(Report);
++Report.ItemInstance=R.InstanceId;PS->ServerRememberPistolShot_Implementation(Report.FireSequence,R.InstanceId,6,1,Pawn,false);PS->ServerReportHit_Implementation(Report);
++Report.FireSequence=2;Report.ItemInstance=L.InstanceId;PS->ServerRememberPistolShot_Implementation(2,L.InstanceId,6,1,Pawn,false);PS->ServerReportHit_Implementation(Report);
+ const auto* RL=PS->ServerGunLedgers.Find(R.InstanceId);const auto* LL=PS->ServerGunLedgers.Find(L.InstanceId);
+ Check(TEXT("simultaneous same-id shots debit both gun ledgers"),RL&&LL&&RL->Magazine==7&&LL->Magazine==2);
+ const bool bRecordedLeft=LL&&LL->AccountedFireSequences.Contains(2);
+-Report.FireSequence=3;Report.ItemInstance=R.InstanceId;PS->ServerRememberPistolShot_Implementation(3,R.InstanceId,6,1,Pawn);PS->ServerReportHit_Implementation(Report);
++Report.FireSequence=3;Report.ItemInstance=R.InstanceId;PS->ServerRememberPistolShot_Implementation(3,R.InstanceId,6,1,Pawn,false);PS->ServerReportHit_Implementation(Report);
+ Report.FireSequence=2;Report.ItemInstance=L.InstanceId;PS->ServerReportHit_Implementation(Report);
+ Check(TEXT("interleaved repeated contact does not debit left twice"),PS->ServerGunLedgers.FindChecked(L.InstanceId).Magazine==2);
+@@ -35,5 +35,5 @@
+ auto Switched=Shadow->Snapshot();Switched.ActiveWeaponSlot=9;Shadow->AdoptNetMirror(Switched);
+ Check(TEXT("registered in-flight hit survives weapon-set switch"),PS->ValidateHitReport(Report,Pawn,Reason,Declared)&&Declared&&Declared->InstanceId==L.InstanceId);
+-PS->ServerRememberPistolShot_Implementation(4,L.InstanceId,6,1,Pawn);
++PS->ServerRememberPistolShot_Implementation(4,L.InstanceId,6,1,Pawn,false);
+ Check(TEXT("a missed shot still consumes its gun ledger"),PS->ServerGunLedgers.FindChecked(L.InstanceId).Magazine==1);
+ // This exercises frozen projectile metadata, not a recreated assertion struct.
+--- a/Source/FPSGAME/Weapons/PistolPresentationWireAudit.cpp
++++ b/Source/FPSGAME/Weapons/PistolPresentationWireAudit.cpp
+@@ -1,4 +1,8 @@
+ ﻿#include "ShotgunWireAudit.h"
+ #include "PistolDualWieldComponent.h"
++#include "FerroAuditFixture.h"
++#include "DesertEagleFerroAudio.h"
++#include "LongGunAudio.h"
++#include "Sound/SoundBase.h"
+ #include "FPSGunplayAnimInstance.h"
+ #include "DanWesson715WeaponAssets.h"
+@@ -7,4 +11,5 @@
+ #include "../UI/ColdSteelStatusModel.h"
+ #include "../Characters/FPSPlayerBodyComponent.h"
++#include "../Characters/FPSBodyPistolMagazineTiming.h"
+ #include "../Characters/FPSPlayerBodyAnimInstance.h"
+ #include "../Characters/FPSBodyWeaponMeshComponent.h"
+@@ -26,4 +31,5 @@
+ {
+ bool Enabled(){return FParse::Param(FCommandLine::Get(),TEXT("PistolPresentationWire"));}
++bool Ferro(){static const bool Selected=FParse::Param(FCommandLine::Get(),TEXT("FerroWire"));return Selected;}
+ const TCHAR* Definitions[]={TEXT("ue_m1911"),TEXT("ue_g18"),TEXT("ue_pit_viper2011"),TEXT("ue_dan_wesson715"),TEXT("ue_rsh12")};
+ struct FCase {int32 Model=0,Layout=0;bool Reload=false,Single=false,EmptySet=false,Expire=false,RunToEnd=false;float Time=.9f,Pitch=0.f;};
+@@ -33,4 +39,17 @@
+     {
+         TArray<FCase> R;
++        if(Ferro())
++        {
++            for(int32 Layout=0;Layout<3;++Layout)
++            {
++                FCase C;C.Layout=Layout;C.Pitch=Layout==1?30.f:-25.f;R.Add(C);
++                C.Reload=true;R.Add(C);
++            }
++            // Keep the approach sample too. The DE50 magazine appears at 179/180 s
++            // and is seated at 222/180 s, later than the 0.9 s generic pistol sample.
++            FCase Seated;Seated.Reload=true;Seated.Time=1.10f;R.Add(Seated);
++            FCase Moving;Moving.Layout=2;Moving.Reload=true;Moving.RunToEnd=true;R.Add(Moving);
++            return R;
++        }
+         for(int32 Model=0;Model<5;++Model)for(int32 Layout=0;Layout<3;++Layout)
+         {
+@@ -50,5 +69,5 @@
+ {
+     const auto& C=Cases()[Phase];
+-    return FString::Printf(TEXT("%s/%s/%s/%.2f"),Definitions[C.Model],C.Layout==0?TEXT("right"):C.Layout==1?TEXT("left"):TEXT("dual"),
++    return FString::Printf(TEXT("%s/%s/%s/%.2f"),Ferro()?DesertEagleFerro::Weapon:Definitions[C.Model],C.Layout==0?TEXT("right"):C.Layout==1?TEXT("left"):TEXT("dual"),
+         C.EmptySet?TEXT("empty-set"):C.Expire?TEXT("expiry"):C.RunToEnd?TEXT("moving-reload-to-end"):C.Reload?(C.Single?TEXT("single-load"):TEXT("reload")):TEXT("hold"),C.Time);
+ }
+@@ -60,6 +79,7 @@
+     {
+         if(C.Layout!=2&&Side!=(C.Layout==1?1:0))continue;
+-        auto Item=Model->CreateItem(Definitions[C.Model]);Item.Place=1;Item.Cell=Side?8:6;
++        auto Item=Model->CreateItem(Ferro()?DesertEagleFerro::Weapon:Definitions[C.Model]);Item.Place=1;Item.Cell=Side?8:6;
+         Item.InstanceId=Id+(Side?TEXT("_L"):TEXT("_R"));Item.Magazine=C.Model==4?5:C.Model==3?6:C.Model==0?7:8;
++        if(Ferro())FerroAudit::Fit(Item,Side==1,true,true);
+         S.Items.Add(Item);
+     }
+@@ -162,5 +182,13 @@
+     Check(TEXT("stationary_aim"),FMath::IsNearlyEqual(State.AimPitch,C.Pitch,1.f));
+     Row->SetNumberField(TEXT("aim_pitch"),State.AimPitch);
+-    Check(TEXT("support_role"),C.Layout==2?(!Body->BodyAnimation->bHasLeftGrip&&!Body->BodyAnimation->bHasRightGrip):
++    const bool IndependentLeft=PistolWire::Ferro()&&C.Layout==1;
++    if(IndependentLeft)
++    {
++        // The left DE50 uses its own one-handed source. Test the driven hand and
++        // absence of a phantom support constraint instead of a mirrored two-arm grip.
++        Check(TEXT("independent_left"),(Body->BodyAnimation->IndependentPistolHands&3)==2
++            && !Body->BodyAnimation->bHasRightGrip && !Body->BodyAnimation->UsesNativeSinglePistolSource());
++    }
++    else Check(TEXT("support_role"),C.Layout==2?(!Body->BodyAnimation->bHasLeftGrip&&!Body->BodyAnimation->bHasRightGrip):
+         C.Layout==1?Body->BodyAnimation->bHasRightGrip:Body->BodyAnimation->bHasLeftGrip);
+     const bool ExpectedReload=C.Reload&&!C.RunToEnd&&!Expired;
+@@ -169,4 +197,18 @@
+     {
+         const auto& B=Body->MotionBindings[I];const int32 Side=B.Definition.AttachHand;
++        if(PistolWire::Ferro())
++        {
++            const auto* Mesh=B.Mesh.Get();
++            const bool HasSound=B.Definition.GunSounds.ContainsByPredicate([](const auto& Sound){
++                return Sound.ToSoftObjectPath()==DesertEagleFerroAudio::OwnerPath();});
++            Row->SetNumberField(*FString::Printf(TEXT("mask_%d"),Side),B.Definition.FerroSeats);
++            Check(*FString::Printf(TEXT("ferro_mesh_%d"),Side),Mesh&&DesertEagleFerro::IsMesh(Mesh->GetSkeletalMeshAsset()));
++            Check(*FString::Printf(TEXT("ferro_seats_%d"),Side),Mesh&&B.Definition.FerroSeats==7&&DesertEagleFerro::SeatMask(Mesh)==7);
++            Check(*FString::Printf(TEXT("ferro_extended_%d"),Side),B.Parts.IsValidIndex(B.MagazinePart)
++                &&B.Definition.Parts.IsValidIndex(B.MagazinePart)
++                &&B.Definition.Parts[B.MagazinePart].Mesh.ToSoftObjectPath()==FSoftObjectPath(DesertEagleFerro::ExtendedMag));
++            Check(*FString::Printf(TEXT("ferro_sound_%d"),Side),HasSound
++                &&LongGunAudio::WorldPath(B.Definition.GunDefinition,DesertEagleFerroAudio::OwnerPath())==FSoftObjectPath(DesertEagleFerroAudio::World));
++        }
+         const FName W=Side?TEXT("hand_l"):TEXT("hand_r"),E=Side?TEXT("lowerarm_l"):TEXT("lowerarm_r");
+         Check(*FString::Printf(TEXT("rig_%d_matches"),I),Expired?!Body->HasMatchingMotionRig(I):Body->HasMatchingMotionRig(I));
+@@ -178,14 +220,24 @@
+         WorstWrist=FMath::Max(WorstWrist,FMath::RadiansToDegrees((Elbow.GetRotation()*HandBind).AngularDistance(Wrist.GetRotation())));
+         Finite&=!Wrist.ContainsNaN()&&Wrist.GetScale3D().GetMin()>0.&&B.Mesh.IsValid();
+-        if(C.Layout!=2)
++        if(C.Layout!=2&&!IndependentLeft)
+         {
+             const auto* Anim=Body->BodyAnimation.Get();
+             const bool Native=Anim->UsesNativeSinglePistolSource();
+-            const bool ContactRequired=!ExpectedReload||!Native||C.Model<3;
++            const auto Timing=FPSBodyPistolMagazineTiming::ForPose(true,false);
++            const bool Approach=PistolWire::Ferro()&&ExpectedReload&&C.Time<Timing.AppearTime;
++            const bool ContactRequired=!Approach && (!ExpectedReload||!Native||C.Model<3);
++            if(PistolWire::Ferro()&&ExpectedReload)Check(TEXT("DE50_native_contact_source"),Native);
+             Row->SetBoolField(TEXT("support_contact_required"),ContactRequired);
+             FTransform Relation=Native?Anim->SinglePistolContact.Ready:(Side?Anim->RightGripFromLeft:Anim->LeftGripFromRight);
+             if(Native&&ExpectedReload&&C.Model<3)
+             {
+-                Check(TEXT("magazine_contact_phase"),Anim->SinglePistolContact.OperationWeight>.99f);
++                if(Approach)
++                {
++                    const float Goal=FMath::SmoothStep(Timing.ReachTime,Timing.AppearTime,C.Time);
++                    Row->SetNumberField(TEXT("expected_approach"),Goal);
++                    Row->SetNumberField(TEXT("observed_approach"),Anim->SinglePistolContact.OperationWeight);
++                    Check(TEXT("magazine_approach"),FMath::IsNearlyEqual(Goal,Anim->SinglePistolContact.OperationWeight,.03f));
++                }
++                else Check(TEXT("magazine_contact_phase"),Anim->SinglePistolContact.OperationWeight>.99f);
+                 Relation=Anim->SinglePistolContact.Operation;
+             }
+@@ -237,7 +289,7 @@
+         // Actual owning-client reliable RPCs under this fixture's lag/loss.
+         // No damage target: both are misses and must still debit independently.
+-        PS->ServerRememberPistolShot(1001,Id+TEXT("_R"),6,1,Subject);
+-        PS->ServerRememberPistolShot(1002,Id+TEXT("_L"),6,1,Subject);
+-        PS->ServerRememberPistolShot(1002,Id+TEXT("_L"),6,1,Subject);
++        PS->ServerRememberPistolShot(1001,Id+TEXT("_R"),6,1,Subject,false);
++        PS->ServerRememberPistolShot(1002,Id+TEXT("_L"),6,1,Subject,PistolWire::Ferro());
++        PS->ServerRememberPistolShot(1002,Id+TEXT("_L"),6,1,Subject,false);
+     }
+     Subject->FindComponentByClass<UFPSPlayerBodyComponent>()->SetComponentTickEnabled(true);
+@@ -297,4 +349,11 @@
+         const auto* L=Left?PS->ServerGunLedgers.Find(Left->InstanceId):nullptr;
+         const bool Paid=R&&L&&R->Magazine==6&&L->Magazine==6;
++        if(PistolWire::Ferro())
++        {
++            const auto* A=PS?PS->RegisteredPistolShots.Find(1001):nullptr;
++            const auto* B=PS?PS->RegisteredPistolShots.Find(1002):nullptr;
++            const bool Correct=A&&B&&A->Projectiles.Num()==6&&B->Projectiles.Num()==1&&B->bFerroSingleRound;
++            Row->SetBoolField(TEXT("scatter_and_single_rpc"),Correct);ServerOK&=Correct;
++        }
+         Row->SetBoolField(TEXT("same_model_reliable_shot_debits_both_and_ignores_duplicate"),Paid);
+         Row->SetNumberField(TEXT("right_server_rounds"),R?R->Magazine:-1);
+@@ -319,5 +378,5 @@
+     if(!HostPawn)return true;
+     const int32 Total=PistolWire::Cases().Num();
+-    if(PresentationConnections==1&&Guest->Finished==0)Guest->Finished=Total-4;
++    if(PresentationConnections==1&&Guest->Finished==0)Guest->Finished=Total-(PistolWire::Ferro()?5:4);
+     if(Guest->Finished>=Total||Now-Joined>650.)
+     {
+--- a/Source/FPSGAME/Weapons/RedLaserSeats.inl
++++ b/Source/FPSGAME/Weapons/RedLaserSeats.inl
+@@ -12,4 +12,5 @@
+     {TEXT("ue_pit_viper2011"), TEXT("false"), TEXT("/Game/Weapons/PitViper2011/Integrated20261002/Single/SK_PitViper2011_Manny.SK_PitViper2011_Manny"), TEXT("PIT_VIPER2011_1"), TEXT("")},
+     {TEXT("ue_desert_eagle"), TEXT("false"), TEXT("/Game/Weapons/DesertEagle/R13/Single/SK_DE50_Manny.SK_DE50_Manny"), TEXT("DESERT_EAGLE_1"), TEXT("")},
++    {TEXT("ue_desert_eagle"), TEXT("de50_ferro_mkiv"), TEXT("/Game/Weapons/DesertEagle/FerroMKIV_20261228/SK_DE50_Ferro_Manny.SK_DE50_Ferro_Manny"), TEXT("DESERT_EAGLE_1"), TEXT("")},
+     {TEXT("ue_desert_eagle"), TEXT("de50_sovereign_pyre"), TEXT("/Game/Weapons/DesertEagle/SovereignPyre_20261227/SK_DE50_SovereignPyre_Manny.SK_DE50_SovereignPyre_Manny"), TEXT("DESERT_EAGLE_1"), TEXT("")},
+     {TEXT("ue_g18"), TEXT("false"), TEXT("/Game/Weapons/G18/X13_R2_20261218/Single/SK_G18_Manny.SK_G18_Manny"), TEXT("G18_1"), TEXT("")},
+--- a/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
++++ b/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
+@@ -68,4 +68,6 @@
+ #include "M16DawnVerdict.h"
+ #include "ASH12Eclipse.h"
++#include "DesertEagleFerro.h"
++#include "DesertEagleFerroAudio.h"
+ #include "ASH12DirectFit.h"
+ #include "../Skills/ElementalArrowTypes.h"
+@@ -1029,4 +1031,6 @@
+         const FString Body = Installed.FindRef(TEXT("body"));
+         const FString RearGrip = Installed.FindRef(TEXT("reargrip"));
++        if (Item.Definition == DesertEagleFerro::Weapon)
++            DesertEagleFerro::VisitGripAssets(Body, RearGrip, [&](const TCHAR* Path){ AddNormalizedPath(OutPaths, Path); });
+         if (!IsRunningDedicatedServer())
+         {
+@@ -1239,4 +1243,18 @@
+             if (Installed.FindRef(TEXT("magazine")) == ASH12Eclipse::LongMagazine)
+                 AddNormalizedPath(OutPaths, ASH12Eclipse::LongMesh);
++        }
++        else if (Item.Definition == DesertEagleFerro::Weapon && Body == DesertEagleFerro::Id)
++        {
++            AddNormalizedPath(OutPaths, DesertEagleFerro::MeshPath);
++            AddNormalizedPath(OutPaths, DesertEagleFerroAudio::Owner);
++            // Equipped slots have their own residency groups. A mixed pair only needs
++            // the Ferro rig for the hand that actually carries this receiver.
++            const bool bRightSlot=Item.Place==1 && (Item.Cell==6 || Item.Cell==9);
++            const bool bLeftSlot=Item.Place==1 && (Item.Cell==8 || Item.Cell==11);
++            if(!bLeftSlot)AddNormalizedPath(OutPaths, DesertEagleFerro::DualRightMeshPath);
++            if(!bRightSlot)AddNormalizedPath(OutPaths, DesertEagleFerro::DualLeftMeshPath);
++            if (Installed.FindRef(TEXT("magazine")) == TEXT("ext_mag")) AddNormalizedPath(OutPaths, DesertEagleFerro::ExtendedMag);
++            if (RearGrip == TEXT("pistol_grip_diamond")) AddNormalizedPath(OutPaths, DesertEagleFerro::Diamond);
++            if (RearGrip == TEXT("pistol_grip_quickdot")) AddNormalizedPath(OutPaths, DesertEagleFerro::QuickDot);
+         }
+         else if (Item.Definition == DesertEagleSovereignPyre::Weapon && Body == DesertEagleSovereignPyre::Id)
+--- a/Source/FPSGAME/Weapons/WeaponSwitchStreaming.cpp
++++ b/Source/FPSGAME/Weapons/WeaponSwitchStreaming.cpp
+@@ -31,4 +31,6 @@
+ #include "ASH12OdenAudio.h"
+ #include "ASH12MotionAudio.h"
++#include "DesertEagleFerro.h"
++#include "DesertEagleFerroAudio.h"
+ #include "AKMBodyExterior.h"
+ #include "AKMRedRidge.h"
+@@ -385,11 +387,19 @@
+     else if(D==TEXT("ue_pit_viper2011"))Add(PitViper2011WeaponAssets::MeshPath);
+     else if(D==TEXT("ue_g18"))Add(G18WeaponAssets::MeshPath);
+-    else if(D==DesertEagleSovereignPyre::Weapon)
++    else if(D==DesertEagleFerro::Weapon)
+     {
+         const auto Parts=Catalog?Catalog->Installed(Item):FGunsmithParts();
+-        const FString Receiver=Parts.FindRef(DesertEagleSovereignPyre::Slot);
++        const FString Receiver=Parts.FindRef(DesertEagleFerro::Slot);
+         Add(DesertEagleAssets::MeshPath);
+         Add(DesertEagleSovereignPyre::ResolveBodyMeshPath(Receiver));
+-        if(Receiver==DesertEagleSovereignPyre::Id)
++        DesertEagleFerro::VisitGripAssets(Receiver,Parts.FindRef(DesertEagleFerro::GripSlot),Add);
++        if(Receiver==DesertEagleFerro::Id)
++        {
++            Add(DesertEagleFerroAudio::Owner);
++            if(Parts.FindRef(TEXT("magazine"))==TEXT("ext_mag"))Add(DesertEagleFerro::ExtendedMag);
++            if(Parts.FindRef(TEXT("reargrip"))==TEXT("pistol_grip_diamond"))Add(DesertEagleFerro::Diamond);
++            if(Parts.FindRef(TEXT("reargrip"))==TEXT("pistol_grip_quickdot"))Add(DesertEagleFerro::QuickDot);
++        }
++        else if(Receiver==DesertEagleSovereignPyre::Id)
+         {
+             Add(DesertEagleSovereignPyre::LaunchSound1PPath);
+@@ -485,4 +495,10 @@
+             if(Hand.Definition==DesertEagleSovereignPyre::Weapon&&DesertEagleSovereignPyre::InstalledOnItem(Hand,Catalog))
+                 Mesh=DesertEagleSovereignPyre::DualMeshPath(Side);
++            else if(DesertEagleFerro::InstalledOnItem(Hand,Catalog))
++            {
++                // The lone left gun is also the effective primary. Don't queue its unused right rig.
++                if(Side==0 && Item.InstanceId==Off->InstanceId)continue;
++                Mesh=DesertEagleFerro::DualMeshPath(Side);
++            }
+             else if(Hand.Definition==M1911SplitBolt::Weapon&&M1911SplitBolt::InstalledOnItem(Hand,Catalog))
+                 Mesh=M1911SplitBolt::DualMW19MeshPath(Side);

@@ -1,0 +1,17 @@
+{
+  "B": {
+    "seconds": 1.3,
+    "seed": 7729102,
+    "caption": {
+      "description": "Clean AAA video game weapon sound effect. Exactly one heavy steel hand cannon firing, close first person, immediate brutal explosive front. Very percussive metallic KA-CHAK with a loud mid-bass gunshot underneath, a thick snapping crack and a chunky steel slide slamming shut just after it, followed by a very short dry fluttering metallic decay to silence. Wide, detailed and aggressive, easy to hear on small speakers, very little reverb. No intro, no other shots, no shell bounce, no music, no voices."
+    },
+    "source": "OpenAI Sound",
+    "format": "Original generated gameplay SFX",
+    "model_version": "undisclosed",
+    "license": "Sound generated output, no third-party samples provided",
+    "bytes": {
+      "audio/wav": 249644,
+      "application/octet-stream": 18081
+    }
+  }
+}

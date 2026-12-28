@@ -17669,6 +17669,41 @@
             "special_effects": []
           },
           {
+            "id": "de50_ferro_mkiv",
+            "name": "霰弹手炮系统",
+            "mesh": "/Game/Weapons/DesertEagle/FerroMKIV_20261228/SK_DE50_Ferro_Manny.SK_DE50_Ferro_Manny",
+            "description": "象牙白分段护壳环抱深色金属骨架，两侧镂空露出拉丝内衬。红色脉冲屏嵌在后部，握把两侧留有弧形掌托。",
+            "stats": {
+              "range_mult": 0.5,
+              "recoil_mult": 1.15,
+              "stability_mult": 0.9,
+              "hip_spread_mult": 0.65
+            },
+            "effects": [
+              {
+                "text": "有效射程 -50%",
+                "benefit": -1
+              },
+              {
+                "text": "后坐力 +15%",
+                "benefit": -1
+              },
+              {
+                "text": "枪械稳定性 -10%",
+                "benefit": -1
+              },
+              {
+                "text": "腰射散布 -35%",
+                "benefit": 1
+              }
+            ],
+            "special_effects": [
+              "霰弹齐射｜默认使用霰弹模式。每次发射 6 颗霰弹，每颗独立判定命中，造成枪械伤害的 40%。腰射采用霰弹枪的扩散规则，开镜时弹群收紧。",
+              "手炮模式｜按 V 在霰弹和手炮之间切换，双持时副手按 H。手炮每次发射 1 颗子弹，造成原单发伤害的 200%，暴击伤害 +50%，射击间隔 +50%，后坐力 +25%，有效射程 +200%。命中时按实际伤害造成钝击韧性伤害。装有全自动扳机时，在霰弹模式下按 Alt+V 或 Alt+H 切换对应扳机。",
+              "配套改造｜同步解锁「赤脊防滑纹」，可在沙漠之鹰的任意枪身上独立选装。"
+            ]
+          },
+          {
             "id": "de50_sovereign_pyre",
             "name": "金色子弹 Golden bullet",
             "mesh": "/Game/Weapons/DesertEagle/SovereignPyre_20261227/SK_DE50_SovereignPyre_Manny.SK_DE50_SovereignPyre_Manny",
@@ -18132,8 +18167,37 @@
           "pistol_grip_quickdot": {
             "mesh": "/Game/Weapons/DesertEagle/Gunsmith20261227/Meshes/SM_DesertEagle_GripSurface",
             "material": "/Game/Weapons/DesertEagle/Gunsmith20261227/Materials/MI_DE50_Grip_QuickDot_V2"
+          },
+          "de50_red_spine": {
+            "mesh": "/Game/Weapons/DesertEagle/FerroMKIV_20261228/SM_DE50_RedSpine_Stock",
+            "material": "/Game/Weapons/DesertEagle/FerroMKIV_20261228/Materials/MI_DE50_RedSpine_Stock"
           }
-        }
+        },
+        "exclusive_options": [
+          {
+            "id": "de50_red_spine",
+            "name": "赤脊防滑纹",
+            "description": "弧形红边沿掌根收拢，细密橡胶颗粒间切出六道斜槽。原厂款用枪灰压边，金色子弹款以金线和菱格衔接，手炮款嵌入原有掌托。",
+            "effects": [
+              {
+                "text": "腰射散布 -15%",
+                "benefit": 1
+              },
+              {
+                "text": "换弹速度 -15%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "hip_spread_mult": 0.85,
+              "reload_mult": 1.1764705882352942,
+              "empty_reload_mult": 1.1764705882352942
+            },
+            "special_effects": [
+              "专属改造｜随「霰弹手炮系统」同步解锁。可单独安装在原厂、霰弹手炮系统或金色子弹枪身上。"
+            ]
+          }
+        ]
       }
     }
   ],

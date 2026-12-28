@@ -12962,6 +12962,51 @@
     "craft_plate": 124,
     "desc": "灰白绳封装的 .50 Desert Eagle 制作图纸。在背包中右键使用一卷，将图稿收入装备图册，并解锁枪械装配台的对应配方。重复图纸可在商店出售。"
   },
+  "mod_plan_ue_desert_eagle_body_de50_ferro_mkiv": {
+    "id": "mod_plan_ue_desert_eagle_body_de50_ferro_mkiv",
+    "name": "改造设计图·.50 Desert Eagle·霰弹手炮系统",
+    "type": "传说改造件设计图",
+    "category": "blueprint",
+    "rarity": "legendary",
+    "grade": "legendary",
+    "modification_tier": "legendary",
+    "mod_slot": "body",
+    "mod_option": "de50_ferro_mkiv",
+    "mod_option_name": "霰弹手炮系统",
+    "mod_slot_label": "枪身主体",
+    "mod_weapons": [
+      "ue_desert_eagle"
+    ],
+    "mod_scope_label": ".50 Desert Eagle",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 800,
+    "sell_souls": 400,
+    "icon": "Icons/WovenScroll/mod_blueprint_legendary.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_legendary.png",
+    "icon_fallback": "改造设计图·.50 Desert Eagle·霰弹手炮系统",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignRed.MI_DesignRed",
+    "desc": "红绳封装的传说改造设计图。使用后同步解锁 .50 Desert Eagle 的「霰弹手炮系统」和「赤脊防滑纹」。按 V 切换霰弹和手炮，双持时副手按 H。霰弹每次发射 6 颗，每颗造成枪械伤害的 40%。手炮每次发射 1 颗，造成原单发伤害的 200%，暴击伤害 +50%，命中附带钝击韧性伤害。独立选装防滑纹后，腰射散布 -15%，换弹速度 -15%。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "传说级改造"
+      },
+      {
+        "name": "适用武器",
+        "value": ".50 Desert Eagle"
+      },
+      {
+        "name": "安装槽位",
+        "value": "枪身主体"
+      }
+    ]
+  },
   "mod_plan_ue_desert_eagle_body_de50_sovereign_pyre": {
     "id": "mod_plan_ue_desert_eagle_body_de50_sovereign_pyre",
     "name": "改造设计图·.50 Desert Eagle·金色子弹 Golden bullet",

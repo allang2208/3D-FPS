@@ -1,4 +1,5 @@
 #include "ColdSteelItemTooltipData.h"
+#include "../Weapons/DesertEagleFerro.h"
 #include "../Movement/StableHorseGear.h"
 #include "../Weapons/WoodenTorchItem.h"
 #include "ColdSteelConsumablePresentation.h"
@@ -992,16 +993,28 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
         AppendColdSteelTooltipMagicFormula(I,Model,Main);
         Note(Main,TEXT("握持"),TEXT("单手主手；左键挥杖，技能快捷键施法"));
     }else if(Weapon){Section(Main,ColdSteelWeaponText::CombatParameters);AppendColdSteelTooltipAttackFormula(I,Model,S.Damage,Main);
-        if(S.bSemiAutoOnly)Row(Main,TEXT("射击模式"),TEXT("半自动（锁定）"));
-        else if(FullAutoTrigger::Installed(I.Definition,Parts))
-            Row(Main,TEXT("射击模式"),FullAutoTrigger::Automatic(I,true)?TEXT("全自动（可切换半自动）"):TEXT("半自动（可切换全自动）"));
+        const bool bFerro=DesertEagleFerro::IsInstalledParts(I.Definition,Parts);
+        const bool bSingleCannon=bFerro && DesertEagleFerro::SingleSelected(I);
+        if(bFerro)Row(Main,TEXT("射击模式"),bSingleCannon?TEXT("手炮（单发）"):TEXT("霰弹（6 颗）"));
+        if(S.bSemiAutoOnly && !bSingleCannon)Row(Main,TEXT("射击模式"),TEXT("半自动（锁定）"));
+        else if(!bSingleCannon && FullAutoTrigger::Installed(I.Definition,Parts))
+            Row(Main,bFerro?TEXT("扳机模式"):TEXT("射击模式"),FullAutoTrigger::Automatic(I,true)?TEXT("全自动（可切换半自动）"):TEXT("半自动（可切换全自动）"));
         const auto DamageParts=ColdSteelWeaponStats::DamageParts(I,Model,S);
         DamageRows(Main,DamageParts);
         Row(Main,DF::Rounds,FString::Printf(TEXT("%d / %d 发"),I.Magazine,S.Capacity));Row(Main,DF::Ammo,Model?Model->AmmoLabel(Model->AmmoDefinitionFor(I)):ColdSteelWeaponStats::AmmoName(Weapon->Ammo));
         if(Model)
         {
             Row(Main,DF::AmmoEffect,Model->AmmoEffectSummary(Model->AmmoDefinitionFor(I)));
-            Row(Main,DF::AmmoAdjustedDamage,N(DamageParts.Total()*Model->AmmoDamageMultiplier(I)));
+            const double AmmoAdjusted=DamageParts.Total()*Model->AmmoDamageMultiplier(I);
+            Row(Main,DF::AmmoAdjustedDamage,N(AmmoAdjusted));
+            if(bFerro)
+            {
+                const int32 Count=bSingleCannon ? 1 : DesertEagleFerro::PelletCount;
+                const double PerPellet=AmmoAdjusted*(bSingleCannon ? DesertEagleFerro::SingleDamage : DesertEagleFerro::DamagePerPellet);
+                Row(Main,ColdSteelWeaponText::PelletsPerShot,FString::Printf(TEXT("%d 颗"),Count));
+                Row(Main,ColdSteelWeaponText::PelletDamage,N(PerPellet));
+                Row(Main,ColdSteelWeaponText::FullPatternDamage,N(PerPellet*Count));
+            }
         }
         Row(Main,S.BurstCount>1?DF::BurstInterval:DF::AttackInterval,N(FMath::RoundToInt(ColdSteelWeaponStats::Interval(&I,Model,S.Interval)*1000))+TEXT(" ms"));
         const double FireInterval=ColdSteelWeaponStats::Interval(&I,Model,S.Interval);

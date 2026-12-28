@@ -1,4 +1,6 @@
 #include "PistolGripSurface.h"
+#include "DesertEagleSovereignPyre.h"
+#include "DesertEagleFerro.h"
 #include "GunsmithSystem.h"
 #include "M1911DeadeyeBounty.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -28,7 +30,8 @@ bool IsPart(const FString& Part)
 {
     return Part == TEXT("pistol_grip_granular") || Part == TEXT("pistol_grip_diamond")
         || Part == TEXT("pistol_grip_quickdot") || Part == TEXT("pit_viper_vip_scales")
-        || Part == M1911DeadeyeBounty::GripId;
+        || Part == M1911DeadeyeBounty::GripId
+        || Part == DesertEagleFerro::GripId;
 }
 FString MeshPath(const FGunsmithWeapon* Weapon, const FString& Part)
 {
@@ -36,7 +39,7 @@ FString MeshPath(const FGunsmithWeapon* Weapon, const FString& Part)
     {
         FString Path; Entry->TryGetStringField(TEXT("mesh"), Path); return Path;
     }
-    if (Part == TEXT("pit_viper_vip_scales") || Part == M1911DeadeyeBounty::GripId) return FString();
+    if (Part == TEXT("pit_viper_vip_scales") || Part == M1911DeadeyeBounty::GripId || Part == DesertEagleFerro::GripId) return FString();
     const TSharedPtr<FJsonObject>* Binding = nullptr;
     FString Path;
     if (Weapon && Weapon->Source.IsValid() && Weapon->Source->TryGetObjectField(TEXT("pistol_grip_surface"), Binding))
@@ -50,7 +53,7 @@ FString MaterialPath(const FString& Part, const FGunsmithWeapon* Weapon)
     {
         FString Path; Entry->TryGetStringField(TEXT("material"), Path); return Path;
     }
-    if (Part == TEXT("pit_viper_vip_scales") || Part == M1911DeadeyeBounty::GripId) return FString();
+    if (Part == TEXT("pit_viper_vip_scales") || Part == M1911DeadeyeBounty::GripId || Part == DesertEagleFerro::GripId) return FString();
     return IsPart(Part) ? TEXT("/Game/Weapons/PistolGripSurface20260927/Materials/M_") + Part : FString();
 }
 void MergeOptions(const TSharedPtr<FJsonObject>& Catalog, const TSharedPtr<FJsonObject>& Weapon, TArray<FString>& Allowed)
@@ -81,6 +84,9 @@ UStaticMeshComponent* Configure(AActor* Owner, USkeletalMeshComponent* Host,
     };
     auto* Asset = Host ? Host->GetSkeletalMeshAsset() : nullptr;
     if (!bEnabled || !Asset || !Supports(Weapon) || !IsPart(Part)) return Remove();
+    if (Part == DesertEagleFerro::GripId && Weapon->Id != DesertEagleFerro::Weapon) return Remove();
+    // Ferro's curved inset shares the receiver's UVs.
+    if (DesertEagleFerro::IsMesh(Asset)) return Remove();
     const auto Binding = Weapon->Source->GetObjectField(TEXT("pistol_grip_surface"));
     FString BoneName = TEXT("WPN_root");Binding->TryGetStringField(TEXT("bone"), BoneName);
     const FName Bone(*BoneName);
@@ -88,6 +94,11 @@ UStaticMeshComponent* Configure(AActor* Owner, USkeletalMeshComponent* Host,
     if (Ref.FindBoneIndex(Bone) == INDEX_NONE) return Remove();
     FString ResolvedMeshPath = MeshPath(Weapon, Part);
     FString ResolvedMatPath = MaterialPath(Part, Weapon);
+    if (Part == DesertEagleFerro::GripId && DesertEagleSovereignPyre::InstalledOn(Host))
+    {
+        ResolvedMeshPath = DesertEagleFerro::PyreGrip;
+        ResolvedMatPath = DesertEagleFerro::PyreFinish;
+    }
     if (M1911DeadeyeBounty::InstalledOn(Host) && Part != M1911DeadeyeBounty::GripId)
     {
         ResolvedMeshPath = TEXT("/Game/Weapons/M1911/DeadeyeBounty_20261227/Meshes/SM_M1911_DeadeyeBounty_GripSurface.SM_M1911_DeadeyeBounty_GripSurface");

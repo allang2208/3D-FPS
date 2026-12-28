@@ -1,4 +1,5 @@
 #include "GunsmithSystem.h"
+#include "DesertEagleFerro.h"
 #include "GunsmithOptionText.h"
 #include "M16WeaponAssets.h"
 #include "HK416SilentHunter.h"
@@ -96,7 +97,10 @@ bool UGunsmithSystem::HasUnsupportedForegrip(const FColdSteelItem& Item) const
 FGunsmithStats UGunsmithSystem::CalculateItem(const FColdSteelItem& Item,const FGunsmithParts& Parts) const
 {
     // Assembly quality now enters ProcessedDamage alongside forging; it no longer changes handling.
-    return Calculate(Item.Definition,Parts,HasUnsupportedForegrip(Item));
+    auto Stats=Calculate(Item.Definition,Parts,HasUnsupportedForegrip(Item));
+    if(DesertEagleFerro::IsInstalledParts(Item.Definition,Parts) && DesertEagleFerro::SingleSelected(Item))
+        DesertEagleFerro::ApplySingleStats(Stats);
+    return Stats;
 }
 void UGunsmithSystem::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -858,6 +862,8 @@ bool UGunsmithSystem::Apply()
     if(IsBow(DefinitionId)&&!PreparePartMaterials(State,Status))return false;
     const int32 Index=State.Items.IndexOfByPredicate([&](const auto& I){return I.InstanceId==InstanceId;});if(Index<0)return false;
     auto& I=State.Items[Index];TSharedPtr<FJsonObject> Data;if(!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(I.Data),Data))return false;
+    if(I.Definition==DesertEagleFerro::Weapon && Part(Installed(I),DesertEagleFerro::Slot)!=Part(Preview,DesertEagleFerro::Slot))
+        Data->RemoveField(DesertEagleFerro::ModeKey);
     if(Part(Installed(I),TEXT("trigger"))!=Part(Preview,TEXT("trigger")))
     {
         if(FullAutoTrigger::Installed(I.Definition,Preview))Data->SetStringField(FullAutoTrigger::ModeKey,TEXT("auto"));

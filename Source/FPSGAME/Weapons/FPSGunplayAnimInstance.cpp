@@ -1,4 +1,5 @@
 #include "FPSGunplayAnimInstance.h"
+#include "DesertEagleFerroReload.h"
 #include "Animation/AnimInstanceProxy.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimationPoseData.h"
@@ -324,6 +325,7 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
     FM24BipodBoltStabilizeNode M24BipodBoltStabilize;
     FWeaponArmIdleHandoffNode ArmIdleHandoff;
     FDW715CartridgePose CartridgePose;
+    FFerroMagazinePose FerroMagazine;
     FAnimNode_SequenceEvaluator_Standalone DualAimReference;
     FWeaponGripProfileNode DualAimReferenceProfile;
     FPistolDualAimNode DualAim;
@@ -365,7 +367,8 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
         ArmIdleHandoff.Source.SetLinkNode(&ActionBlend);
         ArmIdleHandoff.Reference.SetLinkNode(&IdleProfile);
         CartridgePose.Source.SetLinkNode(&ArmIdleHandoff);
-        DualAim.Source.SetLinkNode(&CartridgePose);
+        FerroMagazine.Source.SetLinkNode(&CartridgePose);
+        DualAim.Source.SetLinkNode(&FerroMagazine);
         DualAimReferenceProfile.Source.SetLinkNode(&DualAimReference);
         DualAim.Reference.SetLinkNode(&DualAimReferenceProfile);
         SteelGauntletPose.Source.SetLinkNode(&DualAim);
@@ -380,7 +383,7 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
     virtual FAnimNode_Base* GetCustomRootNode() override { return &LoneLeftHandMirror; }
     virtual void GetCustomNodes(TArray<FAnimNode_Base*>& Nodes) override
     {
-        Nodes.Append({&Idle, &Sprint, &SprintLoop, &SprintMotionBlend, &SprintBlend, &Aim, &AdsTrans, &AdsTransGrip, &AdsTransBlend, &Action, &AimBlend, &ActionBlend, &M24BipodBoltStabilize, &CartridgePose, &DualAimReference, &DualAimReferenceProfile, &DualAim, &SteelGauntletPose, &RifleFireSelector, &Super90SupportArm, &LoneLeftHandMirror,
+        Nodes.Append({&Idle, &Sprint, &SprintLoop, &SprintMotionBlend, &SprintBlend, &Aim, &AdsTrans, &AdsTransGrip, &AdsTransBlend, &Action, &AimBlend, &ActionBlend, &M24BipodBoltStabilize, &CartridgePose, &FerroMagazine, &DualAimReference, &DualAimReferenceProfile, &DualAim, &SteelGauntletPose, &RifleFireSelector, &Super90SupportArm, &LoneLeftHandMirror,
             &EclipseHands, &RoseLineHands, &M24ModStockRightHand, &ArmIdleHandoff, &IdleGrip, &SprintGrip, &AimGrip, &ActionGrip,
             &IdleProfile, &AimProfile, &ActionProfile, &SprintProfile, &SprintLoopProfile});
     }
@@ -422,6 +425,7 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
         DualAimReference.SetSequence(Data->IdleClip);
         DualAimReference.SetExplicitTime(0.f);
         CartridgePose.bEnabled = Data->bRevolver;
+        FerroMagazine.Configure(GetSkelMeshComponent(),Data->ActionClip.Get(),Data->ActionTime,Data->ActionAlpha);
         CartridgePose.LiveRounds = Data->RevolverLiveRounds;
         CartridgePose.Cartridges = Data->RevolverCartridges;
         Idle.SetSequence(Data->IdleClip);

@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "DesertEagleFerro.h"
 #include "PolymerMagazine.h"
 #include "../Weapons/PojunGrip.h"
 #include "RSH12OpticAssets.h"
@@ -57,6 +58,10 @@ inline EGunsmithModificationTier Tier(const FString& Weapon,const FString& SlotK
     if (Weapon == M16DawnVerdict::Weapon && SlotKey == M16DawnVerdict::Slot
         && (Id == M16DawnVerdict::Id || Id == M16AstralOrrery::Id))
         return EGunsmithModificationTier::Legendary;
+    if (Weapon == DesertEagleFerro::Weapon && SlotKey == DesertEagleFerro::Slot && Id == DesertEagleFerro::Id)
+        return EGunsmithModificationTier::Legendary;
+    if (DesertEagleFerro::IsGrip(Weapon, SlotKey, Id))
+        return EGunsmithModificationTier::Special;
     if (Weapon == DesertEagleSovereignPyre::Weapon && SlotKey == DesertEagleSovereignPyre::Slot
         && Id == DesertEagleSovereignPyre::Id)
         return EGunsmithModificationTier::Legendary;

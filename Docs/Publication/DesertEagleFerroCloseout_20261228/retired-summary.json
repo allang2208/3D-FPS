@@ -1,0 +1,74 @@
+{
+  "batch": "DesertEagleFerroCloseout_20261228",
+  "nas": "Y:/备份/trash/DesertEagleFerroCloseout_20261228",
+  "sourceManifest": "ArtProduction/Weapons/DesertEagleFerroCloseout_20261228/retired.json",
+  "manifestSHA256": "72da83bd0f11a74cb09941ece9d9ccc94f7b3fbc51e025178a32e80111f6e881",
+  "fileCount": 1199,
+  "localBytesRemoved": 11137121694,
+  "drives": {
+    "D": 3634970605,
+    "F": 7502151089
+  },
+  "groups": {
+    "job-output": {
+      "files": 191,
+      "bytes": 28447547
+    },
+    "first-import": {
+      "files": 11,
+      "bytes": 465405484
+    },
+    "prior-snapshot": {
+      "files": 24,
+      "bytes": 988338587
+    },
+    "rig-study": {
+      "files": 48,
+      "bytes": 540020451
+    },
+    "outdated-receipt": {
+      "files": 3,
+      "bytes": 3792310
+    },
+    "grip-work": {
+      "files": 10,
+      "bytes": 191056702
+    },
+    "topology-trial": {
+      "files": 19,
+      "bytes": 787029192
+    },
+    "unselected-or-duplicate": {
+      "files": 10,
+      "bytes": 1380837
+    },
+    "offline-check": {
+      "files": 28,
+      "bytes": 72561821
+    },
+    "authoring-stage": {
+      "files": 313,
+      "bytes": 3960466115
+    },
+    "review-only": {
+      "files": 262,
+      "bytes": 463652043
+    },
+    "intermediate-script": {
+      "files": 175,
+      "bytes": 983988
+    },
+    "sandbox-only": {
+      "files": 63,
+      "bytes": 1222578
+    },
+    "temporary-download": {
+      "files": 6,
+      "bytes": 947131
+    },
+    "isolated-registry": {
+      "files": 36,
+      "bytes": 3631816908
+    }
+  }
+}

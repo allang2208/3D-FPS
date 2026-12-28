@@ -1,4 +1,5 @@
 #include "M1911MagazineVisual.h"
+#include "DesertEagleFerro.h"
 #include "G18WeaponAssets.h"
 #include "M1911WeaponAssets.h"
 #include "PitViper2011WeaponAssets.h"
@@ -60,7 +61,8 @@ UStaticMeshComponent* Configure(AActor* Owner, USkeletalMeshComponent* Host,
     {
         const bool G18Drum=G18WeaponAssets::Matches(Host)&&Option==G18WeaponAssets::Drum50Id;
         const bool bM1911Polymer=!G18WeaponAssets::Matches(Host)&&!PitViper2011WeaponAssets::Matches(Host)&&IsPolymerOption(Option);
-        const FString Path=G18Drum?FString(G18WeaponAssets::Drum50Mesh):PitViper2011WeaponAssets::Matches(Host)?PitViper2011WeaponAssets::AttachmentPath(TEXT("ext_mag")):G18WeaponAssets::Matches(Host)?G18WeaponAssets::AttachmentPath(TEXT("ext_mag")):bM1911Polymer?FString(PolymerMeshPath(Option==PolymerExtendedId)):M1911WeaponAssets::AttachmentPath(TEXT("ext_mag"));
+        const FString Path=DesertEagleFerro::IsMesh(Asset) ? FString(DesertEagleFerro::ExtendedMag) :
+            G18Drum?FString(G18WeaponAssets::Drum50Mesh):PitViper2011WeaponAssets::Matches(Host)?PitViper2011WeaponAssets::AttachmentPath(TEXT("ext_mag")):G18WeaponAssets::Matches(Host)?G18WeaponAssets::AttachmentPath(TEXT("ext_mag")):bM1911Polymer?FString(PolymerMeshPath(Option==PolymerExtendedId)):M1911WeaponAssets::AttachmentPath(TEXT("ext_mag"));
         auto* Mesh = LoadObject<UStaticMesh>(nullptr,*Path);
         if (Mesh)
         {

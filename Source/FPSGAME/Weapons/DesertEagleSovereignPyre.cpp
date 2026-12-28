@@ -1,4 +1,5 @@
 #include "DesertEagleSovereignPyre.h"
+#include "DesertEagleFerro.h"
 #include "DesertEagleAssets.h"
 #include "GunsmithSystem.h"
 #include "WeaponPresentationMaterials.h"
@@ -14,7 +15,7 @@ bool DesertEagleSovereignPyre::MatchesMesh(const USkeletalMesh* Mesh)
     if (!Mesh)
         return false;
     const FString Path = Mesh->GetPathName();
-    return Path == FactoryMeshPath || Path == MeshPath
+    return DesertEagleFerro::IsMesh(Mesh) || Path == FactoryMeshPath || Path == MeshPath
         || Path == DualRightMeshPath || Path == DualLeftMeshPath;
 }
 
@@ -43,6 +44,7 @@ bool DesertEagleSovereignPyre::InstalledOnItem(const FColdSteelItem& Item, const
 
 const TCHAR* DesertEagleSovereignPyre::ResolveBodyMeshPath(const FString& Body)
 {
+    if (Body == DesertEagleFerro::Id) return DesertEagleFerro::MeshPath;
     return Body == Id ? MeshPath : FactoryMeshPath;
 }
 
@@ -57,7 +59,7 @@ void DesertEagleSovereignPyre::Apply(USkeletalMeshComponent* Host, const FString
 
     // Only swap single-wield rigs here; dual-wield loads its matching L/R mesh directly in PistolDualEquipment.
     const FString CurrentPath = Current->GetPathName();
-    if (CurrentPath != FactoryMeshPath && CurrentPath != MeshPath)
+    if (CurrentPath != FactoryMeshPath && CurrentPath != MeshPath && CurrentPath != DesertEagleFerro::MeshPath)
         return;
 
     const TCHAR* TargetPath = ResolveBodyMeshPath(Body);
@@ -101,6 +103,7 @@ void DesertEagleSovereignPyre::Apply(USkeletalMeshComponent* Host, const FString
         }
     }
 
+    DesertEagleFerro::ResetSeats(Host);
     Host->EmptyOverrideMaterials();
     Host->SetSkinnedAssetAndUpdate(Next, false);
 
