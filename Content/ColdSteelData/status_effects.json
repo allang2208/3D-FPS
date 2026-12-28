@@ -1907,6 +1907,30 @@
       "description": "亲手拨动零点怀表打破午夜茶会僵局赢得的至高嘉赏：物理攻击+20%、魔法攻击+20%、体力恢复速度+25%、魔法恢复速度+25%，持续10分钟（600秒）。",
       "kind": "buff",
       "group": "dungeon_event"
+    },
+    {
+      "type": "de50SovereignGoldenReady",
+      "name": "末发金弹",
+      "icon": "金",
+      "color": "#ffd659",
+      "description": "沙漠之鹰「金色子弹 Golden bullet」末发金弹已上膛：下一发射出「金色子弹」，命中后嵌入目标体内并开启 6 s 复利叠息，结算引爆造成巨额真实伤害并自动填满弹匣。",
+      "kind": "buff"
+    },
+    {
+      "type": "de50SovereignGoldenMark",
+      "name": "金弹计息",
+      "icon": "息",
+      "color": "#ffb830",
+      "description": "体内嵌入「金色子弹」并标记金色准星：6 s 内每次受到其他来源伤害为金弹叠加 +10% 伤害倍率，时间结束、目标倒下或射手切出沙漠之鹰换弹完毕时瞬间引爆造成巨额真实伤害，并为射手自动填满该沙漠之鹰弹匣。",
+      "kind": "debuff"
+    },
+    {
+      "type": "de50SovereignGoldenRefilled",
+      "name": "金弹满匣",
+      "icon": "满",
+      "color": "#ffe27a",
+      "description": "沙漠之鹰「金色子弹 Golden bullet」金弹结算已触发自动回填：对应沙漠之鹰弹匣已直接补满至容量上限并跳过装弹动作，切回即可无缝衔接下一轮连招。",
+      "kind": "buff"
     }
   ]
 }

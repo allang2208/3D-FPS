@@ -27,6 +27,7 @@ inline const TCHAR* FamilyForWeapon(const FString& Definition)
     if (Definition == TEXT("ue_m1911"))         return TEXT("M1911");
     if (Definition == TEXT("ue_g18"))           return TEXT("G18");
     if (Definition == TEXT("ue_pit_viper2011")) return TEXT("PitViper2011");
+    if (Definition == TEXT("ue_desert_eagle"))  return TEXT("DesertEagle");
     if (Definition == TEXT("ue_pkm_lowpoly"))   return TEXT("PKM");
     if (Definition == TEXT("ue_m249"))          return TEXT("M249");
     if (Definition == TEXT("ue_lmg201"))        return TEXT("LMG201");
@@ -54,6 +55,8 @@ inline float TipLengthCM(const FString& Definition, const FString& Key)
     if (Definition == TEXT("ue_g18"))           return bComp ? 4.3065f : 4.009f;
     if (Definition == TEXT("ue_m1911") || Definition == TEXT("ue_pit_viper2011"))
         return bComp ? 3.6975f : 3.40f;
+    if (Definition == TEXT("ue_desert_eagle"))
+        return bComp ? 4.32305f : 4.04f;
     if (Definition == TEXT("ue_pkm_lowpoly"))   return bComp ? 7.55f : 7.10f;
     if (Definition == TEXT("ue_lmg201"))        return bComp ? 7.35f : 6.90f;
     return bComp ? 7.25f : 6.80f;
@@ -61,7 +64,7 @@ inline float TipLengthCM(const FString& Definition, const FString& Key)
 
 inline const TCHAR* AllFamilies[] = {
     TEXT("Rifle"), TEXT("AKM"), TEXT("QBZ191"), TEXT("HK416"), TEXT("ASH12"),
-    TEXT("M24"), TEXT("S12K"), TEXT("M1911"), TEXT("G18"), TEXT("PitViper2011"),
+    TEXT("M24"), TEXT("S12K"), TEXT("M1911"), TEXT("G18"), TEXT("PitViper2011"), TEXT("DesertEagle"),
     TEXT("PKM"), TEXT("M249"), TEXT("LMG201"),
 };
 }

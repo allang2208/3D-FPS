@@ -69,11 +69,11 @@ namespace AKMMW19Assets
     inline constexpr float DrumEmptyPickupFrame = 45.0f;
 
     // Exact hand_l-local transform of the incoming fresh drum during reload_empty_drum f24..f45
-    // (upgraded to QJB-201 Wave 2 R5 zero-twist under-drum knockout) for 0.000 mm handoff at f45.
+    // (upgraded to QJB-201 Wave 2 R5 zero-twist under-drum knockout) for 0.000 mm handoff at f45, 0 BVH clip!
     inline FTransform KnockoutDrumRelativeTransform(const FString& Definition)
     {
-        if (Definition == TEXT("ue_a762")) return FTransform(FQuat(0.318212, 0.644859, -0.314135, 0.619852), FVector(0.139545, -0.079593, 0.031155), FVector(0.010000, 0.010000, 0.010000));
-        return FTransform(FQuat(0.318212, 0.644859, -0.314135, 0.619852), FVector(0.119445, -0.094687, 0.031704), FVector(0.010000, 0.010000, 0.010000));
+        if (Definition == TEXT("ue_a762")) return FTransform(FQuat(0.463347, 0.579103, -0.485090, 0.463288), FVector(0.080575, -0.141808, 0.013290), FVector(0.010000, 0.010000, 0.010000));
+        return FTransform(FQuat(0.438570, 0.601320, -0.466395, 0.478065), FVector(0.067483, -0.139458, 0.015339), FVector(0.010000, 0.010000, 0.010000));
     }
 
     // Complementary 6-DOF eye translation offset + subtle FOV punch layered alongside native v_akilo47

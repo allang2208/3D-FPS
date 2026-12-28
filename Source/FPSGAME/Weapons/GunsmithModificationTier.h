@@ -23,6 +23,7 @@
 #include "M16DawnVerdict.h"
 #include "ASH12Eclipse.h"
 #include "M16AstralOrrery.h"
+#include "DesertEagleSovereignPyre.h"
 
 enum class EGunsmithModificationTier : uint8 { Common, Special, Legendary };
 namespace ColdSteelModification
@@ -53,6 +54,9 @@ inline EGunsmithModificationTier Tier(const FString& Weapon,const FString& SlotK
         return EGunsmithModificationTier::Legendary;
     if (Weapon == M16DawnVerdict::Weapon && SlotKey == M16DawnVerdict::Slot
         && (Id == M16DawnVerdict::Id || Id == M16AstralOrrery::Id))
+        return EGunsmithModificationTier::Legendary;
+    if (Weapon == DesertEagleSovereignPyre::Weapon && SlotKey == DesertEagleSovereignPyre::Slot
+        && Id == DesertEagleSovereignPyre::Id)
         return EGunsmithModificationTier::Legendary;
     if (Weapon == ASH12Eclipse::Weapon && ASH12Eclipse::Bundle(SlotKey,Id))
         return EGunsmithModificationTier::Special;

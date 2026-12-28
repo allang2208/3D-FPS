@@ -36,7 +36,9 @@ void Fit(AActor* Owner,USkeletalMeshComponent* Host,TObjectPtr<UStaticMeshCompon
         Component=NewObject<UStaticMeshComponent>(Owner);Owner->AddInstanceComponent(Component);
         Component->SetupAttachment(Host,TEXT("WPN_root"));
         Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);Component->SetCastShadow(false);
-        Component->bReceivesDecals=false;Component->SetOnlyOwnerSee(Host->bOnlyOwnerSee);
+        Component->bReceivesDecals=false;Component->SetVisibleInRayTracing(false);
+        Component->SetAffectDistanceFieldLighting(false);Component->SetAffectDynamicIndirectLighting(false);
+        Component->SetOnlyOwnerSee(Host->bOnlyOwnerSee);
         Component->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);Component->RegisterComponent();
     }
     Component->EmptyOverrideMaterials();Component->SetStaticMesh(Mesh);

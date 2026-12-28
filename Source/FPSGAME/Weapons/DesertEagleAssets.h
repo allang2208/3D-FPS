@@ -1,12 +1,41 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "PistolFamilyR3.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "HolographicOpticAssets.h"
+#include "PanoramicRedDotAssets.h"
+#include "MuzzleBrakeAssets.h"
+#include "SuppressorAssets.h"
 
 namespace DesertEagleAssets
 {
     inline constexpr auto Definition = TEXT("ue_desert_eagle");
     inline constexpr auto MeshPath = TEXT("/Game/Weapons/DesertEagle/R13/Single/SK_DE50_Manny.SK_DE50_Manny");
     inline constexpr float SlideRelease = 219.f / 180.f;
+
+    inline bool Matches(const USkeletalMeshComponent* Mesh)
+    {
+        const auto* Asset = Mesh ? Mesh->GetSkeletalMeshAsset() : nullptr;
+        if (!Asset) return false;
+        const FString Path = Asset->GetPathName();
+        return Path.Contains(TEXT("/Weapons/DesertEagle/"))
+            || Path.Contains(TEXT("/DualAkimboMW19_20261220/DesertEagle/"))
+            || Path.Contains(TEXT("/PistolFamily/R3/DesertEagle/"));
+    }
+
+    inline FString AttachmentPath(const FString& Part)
+    {
+        if (Part == TEXT("holographic"))
+            return HolographicOpticAssets::MeshPath(Definition);
+        if (Part == TEXT("panoramic_red_dot"))
+            return PanoramicRedDotAssets::MeshPathByKey(TEXT("DesertEagle"));
+        if (MuzzleBrakeAssets::IsUpgradedKey(Part))
+            return MuzzleBrakeAssets::MeshPathForFamily(TEXT("DesertEagle"), Part);
+        if (SuppressorAssets::IsUpgradedKey(Part))
+            return SuppressorAssets::MeshPathForFamily(TEXT("DesertEagle"), Part);
+        return TEXT("/Game/Weapons/DesertEagle/Gunsmith20261227/Meshes/SM_DesertEagle_") + Part;
+    }
 
     inline FString AnimationPath(FString Kind)
     {

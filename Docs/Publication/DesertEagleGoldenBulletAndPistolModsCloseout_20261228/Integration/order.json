@@ -1,0 +1,70 @@
+{
+  "batch": "DesertEagleGoldenBulletAndPistolModsCloseout_20261228",
+  "base_origin_main": "ac63df90d",
+  "direct_published_summary": {
+    "new_self_contained_source_files": [
+      "Source/FPSGAME/Weapons/DesertEagleSovereignPyre.h (Sovereign Pyre / Golden bullet IDs, mesh paths, and chassis presentation API)",
+      "Source/FPSGAME/Weapons/DesertEagleSovereignPyre.cpp (self-contained origin/main build without unpushed local sibling DesertEagleFerro hook; local working copy preserves sibling hook)"
+    ],
+    "modified_self_contained_source_files": [
+      "Source/FPSGAME/Weapons/DesertEagleAssets.h (Matches() & AttachmentPath() for universal pistol gunsmith)",
+      "Source/FPSGAME/Weapons/WeaponSurfaceStandard.h (SelfWetSource registration for /Game/Weapons/DesertEagle/SovereignPyre_20261227/Materials/)",
+      "Source/FPSGAME/Weapons/CommonHK416Parts.h (DesertEagleAssets::AttachmentPath routing)",
+      "Source/FPSGAME/Weapons/PanoramicRedDotAssets.h (DesertEagle family registration)",
+      "Source/FPSGAME/Weapons/MuzzleBrakeAssets.h (DesertEagle family & barrel offset registration)",
+      "Source/FPSGAME/Weapons/SuppressorAssets.h (DesertEagle family & suppressor offset registration)",
+      "Source/FPSGAME/Weapons/RedLaserSeats.inl (ue_desert_eagle factory & de50_sovereign_pyre laser seats)",
+      "Source/FPSGAME/Weapons/M4A1MW19Assets.h (0.000 mm f45 KnockoutDrumRelativeTransform handoff & DrumReloadEmptyReady)",
+      "Source/FPSGAME/Weapons/AKMMW19Assets.h (0.000 mm f45 KnockoutDrumRelativeTransform handoff for AKM/A762)",
+      "Source/FPSGAME/Weapons/RSH12HeavyGrip.cpp (RT/DF/GI render isolation)",
+      "Source/FPSGAME/Weapons/DanWesson715FittedParts.cpp (idempotent RT/DF/GI/CullDistance=4500/OwnerNoSee render isolation)",
+      "Source/FPSGAME/Weapons/GunsmithModificationTier.h (de50_sovereign_pyre Legendary tier registration)"
+    ],
+    "config_and_data_replayed_onto_origin_main": [
+      "Config/DefaultGame.ini (+DirectoriesToAlwaysCook for DesertEagle/Gunsmith20261227 and DesertEagle/SovereignPyre_20261227)",
+      "Content/ColdSteelData/gunsmith.json (ue_desert_eagle 6-slot gunsmith, de50_sovereign_pyre Golden bullet body, and pistol_grip_surface 4K variants for M1911/G18/PitViper2011/RSh-12/DesertEagle; excludes unpushed sibling Ferro/SplitBolt/Deadeye entries)",
+      "Content/ColdSteelData/items.json (mod_plan_ue_desert_eagle_body_de50_sovereign_pyre blueprint)",
+      "Content/ColdSteelData/status_effects.json (de50SovereignGoldenReady, de50SovereignGoldenMark, de50SovereignGoldenRefilled)",
+      "Content/ColdSteelData/modular_outfits.json (18x SK_DE50_SovereignPyre_Manny sleeve registrations)",
+      "Docs/Production/README.md (this session's 6 new deliverable entries + closeout archive entry; PlanA already present)"
+    ],
+    "retained_production_tools": [
+      "Tools/Weapons/M4A1DrumAndBoltSlapFix_20261226/{author_drum_and_slap.py,import_to_ue.py,verify_authored_bvh.py}",
+      "Tools/Weapons/PlanA_M16QBZASH12SlapFix_20261226/{author_m16_qbz_slap.py,import_plan_a_to_ue.py}",
+      "Tools/Weapons/PistolExclusiveMuzzles_20261226/{cad_helpers.py,step0_extract_truth_and_backup.py,step1a_build_si2011c.py,step1b_build_dw715_family.py,step1c_build_rsh12_muzzles.py,step2_bake_4k_pbr.py,step3a_render_icons_blender.py,step3b_compose_icons.py,step4_import_ue5_pistol_muzzles.py}",
+      "Tools/Weapons/PistolGripSurfaces_20261226/{cad_grip_core.py,step1_extract_truth_and_backup.py,step1b_analyze_grip_geometry.py,step1c_plot_grip_blueprints.py,step1d_fit_true_3d_grip_frames.py,step2a_extract_2d_contours.py,step2b_measure_feature_anchors.py,step2c_build_all7_cad.py,step3_bake_13sets_4k_pbr.py,step4a_render_icons_blender.py,step4b_compose_icons.py,step5_import_ue5_pistol_grips.py,step6_update_gunsmith_json.py}",
+      "Tools/Weapons/DesertEagleGunsmith_20261227/{step0_inspect_de50_anatomy.py,step1_backup_and_export_masters.py,step2_build_de50_attachments.py,step3a_build_de50_grip_cad.py,step3b_bake_de50_grip_4k_pbr.py,step3c_render_de50_icons_blender.py,step3d_compose_de50_icons.py,step4_import_de50_ue5.py,step4b_finish_grip_icons_and_receipt.py,step4c_reimport_de50_grip_only_ue5.py,step5_update_de50_json.py}",
+      "Tools/Weapons/WeaponWetnessCoverage_20261227/{step0_backup_before.py,step1_inject_weapon_wetness_ue5.py,step2_verify_wetness_coverage_ue5.py}",
+      "Tools/Weapons/DesertEagleSovereignPyre_20261227/{step0_export_de50_refs_ue5.py,step0c_backup_before.py,step1_build_sovereign_pyre_cad_v3_pro.py,step2_bake_4k_v3_pro.py,step2b_compose_icons_and_showcase.py,step3_import_sovereign_pyre_ue5.py,step3b_tune_pyre_core_mat_ue5.py,step4_cold_audit_ue5.py,step6_patch_modular_outfits.py,step6b_import_catalog_icon_and_audit_ue5.py,step7a_author_golden_bullet_vfx_blender.py,step7b_import_golden_bullet_vfx_ue5.py}"
+    ],
+    "distilled_skills": [
+      "skills/ue5-weapon-workflow/references/de50-golden-bullet-and-pistol-cad-contracts.md",
+      "skills/ue5-weapon-workflow/SKILL.md",
+      "skills/_shared/ue5-weapon-cad-relief-workflow/references/cad-geometry-and-ao-baking.md",
+      "skills/_shared/fpsgame-task-closeout-audit/references/closeout-audit-checklist.md"
+    ],
+    "publication_files": [
+      "Docs/Publication/DesertEagleGoldenBulletAndPistolModsCloseout_20261228/README.md",
+      "Docs/Publication/DesertEagleGoldenBulletAndPistolModsCloseout_20261228/retired-summary.json",
+      "Docs/Publication/DesertEagleGoldenBulletAndPistolModsCloseout_20261228/Integration/order.json",
+      "Docs/Publication/DesertEagleGoldenBulletAndPistolModsCloseout_20261228/Integration/DesertEagleSovereignPyreComponent.h",
+      "Docs/Publication/DesertEagleGoldenBulletAndPistolModsCloseout_20261228/Integration/DesertEagleSovereignPyreComponent.cpp"
+    ]
+  },
+  "local_host_only_hooks_excluded_to_prevent_concurrent_leak": [
+    "Source/FPSGAME/Weapons/DesertEagleSovereignPyreComponent.{h,cpp} (full audited snapshot archived in Integration/; depends on local split ColdSteelPlayerState::RefillDesertEagleGoldenBulletAuthority & FPSGAMECharacter* split files not yet published onto origin/main)",
+    "Source/FPSGAME/FPSGAMECharacter.{h,cpp}, FPSGAMECharacter{Camera,Firing,Initialization,Input,Profile,Reload,Viewmodel,WeaponState}.cpp (local multi-session split not yet on origin/main; carries Golden Bullet combo reload gate, 1P/3P chassis swap, and DE50 gunsmith integration)",
+    "Source/FPSGAME/Weapons/{PistolDualEquipment,PistolDualWieldCombat,PistolDualWieldComponent,PistolGripSurface,M1911AttachmentVisual,M1911MagazineVisual,TacticalDeviceComponent,FPSBallisticsComponent,WeaponOwnershipPreloadSubsystem,FullAutoTrigger,ASH12Eclipse,M4EnergyAccelerator}.{h,cpp} (mixed with unpushed sibling Ferro/SplitBolt/Deadeye/725/M249/SecondaryShield edits on local host)",
+    "Source/FPSGAME/{Characters/FPSPlayerBodyEquipment,Characters/FPSPlayerBodyPistolMagazine,Development/WeaponRailSources,Monsters/FPSCombatHealthComponent,Multiplayer/ColdSteelPlayerState,Multiplayer/ColdSteelPlayerHitSettlement,Multiplayer/ColdSteelPlayerHitValidation,Multiplayer/ColdSteelPistolAuthority,Skills/ColdSteelSkill*,UI/*}.{h,cpp} (mixed with unpushed sibling UI/multiplayer splits on local host)"
+  ],
+  "local_binary_dependencies_not_committed": [
+    "/Game/Weapons/DesertEagle/SovereignPyre_20261227/{SK_DE50_SovereignPyre_Manny,SK_Dual_DE50_SovereignPyre_{l,r},Materials/*,Textures/*,VFX/*} (23 .uasset, R9 84,480 tris weapon / 124,408 Single / 102,989 Dual R / 102,992 Dual L, 4 LODs, 90/8/8 morphs)",
+    "/Game/Weapons/DesertEagle/Gunsmith20261227/ (12 fitted attachments + 17.5 deg conformal grip surface + 4K PBR textures)",
+    "/Game/Weapons/PistolGripSurface20260927/ & /Game/Weapons/{PitViper2011,DanWesson715,RSH12}/ (upgraded 4K PBR pistol exclusive muzzles & custom pistol grip surfaces, 4 LODs, 0 col, native WeaponWetness)",
+    "181 opaque weapon master materials across /Game/Weapons/** (native WeaponWetness injection)",
+    "46 straight-insert drum reload AnimSequences under /Game/Weapons/{M4A1_MW19_R8,AKM_MW19_R1,M16A2/MW19_R1}",
+    "Content/ColdSteelData/AttachmentIcons20260913/{,FramedFirearms/}*.png & Content/ColdSteelData/Icons/ue_desert_eagle_de50_sovereign_pyre.{png,uasset}",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/{M4A1DrumAndBoltSlapFix_20261226,PlanA_M16QBZASH12SlapFix_20261226,PistolExclusiveMuzzles_20261226,PistolGripSurfaces_20261226,DesertEagleGunsmith_20261227,WeaponWetnessCoverage_20261227,DesertEagleSovereignPyre_20261227,DesertEagleGoldenBulletAndPistolModsCloseout_20261228}/"
+  ],
+  "note": "949 redundant/intermediate/review/scratch artifacts (1,302,666,573 B / 1,242.32 MiB; C: freed 160.67 MiB, D+F same-drive isolated 0 B released) archived reversibly to trash/ with 100% SHA-256 verification (skipped_count=0). Sibling session's DesertEagleSovereignPyre_20261227/Audio/ and step9a/step9b scripts untouched. Local FPSGAMEEditor DLL linked cleanly (2026-12-28 18:58:59, 98,142,208 B, OUR_STALE_COUNT=0). runtime_tested=false."
+}

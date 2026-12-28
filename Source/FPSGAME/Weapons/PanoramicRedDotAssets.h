@@ -15,6 +15,7 @@ namespace PanoramicRedDotAssets
         TEXT("M1911"),
         TEXT("G18"),
         TEXT("PitViper2011"),
+        TEXT("DesertEagle"),
         TEXT("DanWesson715"),
         TEXT("RSH12"),
     };
@@ -33,6 +34,7 @@ namespace PanoramicRedDotAssets
         if (Definition == TEXT("ue_m1911")) return TEXT("M1911");
         if (Definition == TEXT("ue_g18")) return TEXT("G18");
         if (Definition == TEXT("ue_pit_viper2011")) return TEXT("PitViper2011");
+        if (Definition == TEXT("ue_desert_eagle")) return TEXT("DesertEagle");
         if (Definition == TEXT("ue_dan_wesson715")) return TEXT("DanWesson715");
         if (Definition == TEXT("ue_rsh12")) return TEXT("RSH12");
         if (Definition == TEXT("ue_m4a1") || Definition == TEXT("ue_svch") || Definition == TEXT("ue_akm")

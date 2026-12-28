@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "PitViper2011WeaponAssets.h"
+#include "DesertEagleAssets.h"
 #include "EOTech552Assets.h"
 
 // Independent catalog IDs. Mesh-local aim and outlet sockets are authored for
@@ -24,6 +25,8 @@ namespace CommonHK416Parts
             return EOTech552Assets::SupportsWeapon(Definition) ? EOTech552Assets::MeshPath(Definition) : FString();
         if (Definition == PitViper2011WeaponAssets::Definition)
             return PitViper2011WeaponAssets::AttachmentPath(Variant);
+        if (Definition == DesertEagleAssets::Definition)
+            return DesertEagleAssets::AttachmentPath(Variant);
         const FString Family = Definition == TEXT("ue_hk416") ? TEXT("HK416")
             : (Definition == TEXT("ue_m1911") || Definition == TEXT("ue_g18")) ? TEXT("Pistol") : TEXT("Common");
         return TEXT("/Game/Weapons/CommonHK41620260930/Meshes/SM_") + Family + TEXT("_") + Variant;

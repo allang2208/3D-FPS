@@ -1,0 +1,116 @@
+{
+  "batch": "DesertEagleGoldenBulletAndPistolModsCloseout_20261228",
+  "timestamp": "2026-12-28T19:12:18",
+  "same_drive_archive_d_and_f": true,
+  "d_and_f_space_released_bytes": 0,
+  "c_drive_space_freed_bytes": 168471091,
+  "c_drive_space_freed_mib": 160.67,
+  "total_files_archived": 949,
+  "total_bytes_archived": 1302666573,
+  "total_mib_archived": 1242.32,
+  "skipped_count": 0,
+  "skipped": [],
+  "by_drive": {
+    "F": {
+      "trash_root": "F:/FPSGAMEData/trash/DesertEagleGoldenBulletAndPistolModsCloseout_20261228",
+      "files": 411,
+      "bytes": 1034743430,
+      "mib": 986.81
+    },
+    "D": {
+      "trash_root": "D:/FPS3D/FPSGAME/trash/DesertEagleGoldenBulletAndPistolModsCloseout_20261228",
+      "files": 183,
+      "bytes": 99452052,
+      "mib": 94.84
+    },
+    "C_to_D": {
+      "trash_root": "D:/FPS3D/FPSGAME/trash/DesertEagleGoldenBulletAndPistolModsCloseout_20261228",
+      "files": 355,
+      "bytes": 168471091,
+      "mib": 160.67
+    }
+  },
+  "by_reason": {
+    "review_screenshots_and_plates": {
+      "files": 145,
+      "bytes": 221811918,
+      "mib": 211.54
+    },
+    "intermediate_4k_bake_channel": {
+      "files": 140,
+      "bytes": 692402941,
+      "mib": 660.33
+    },
+    "intermediate_raw_icon_render": {
+      "files": 23,
+      "bytes": 24697466,
+      "mib": 23.55
+    },
+    "duplicate_installed_icons": {
+      "files": 52,
+      "bytes": 77993624,
+      "mib": 74.38
+    },
+    "superseded_pre_upgrade_ref_mesh": {
+      "files": 13,
+      "bytes": 2764540,
+      "mib": 2.64
+    },
+    "superseded_partial_bake_report": {
+      "files": 4,
+      "bytes": 2514,
+      "mib": 0.0
+    },
+    "oneoff_diag_export": {
+      "files": 1,
+      "bytes": 1389360,
+      "mib": 1.32
+    },
+    "superseded_stage_artifact": {
+      "files": 2,
+      "bytes": 5611,
+      "mib": 0.01
+    },
+    "blender_autosave_blend1": {
+      "files": 2,
+      "bytes": 3587413,
+      "mib": 3.42
+    },
+    "oneoff_build_and_qa_logs": {
+      "files": 29,
+      "bytes": 10088043,
+      "mib": 9.62
+    },
+    "oneoff_work_scratch_and_qa_frames": {
+      "files": 144,
+      "bytes": 98820909,
+      "mib": 94.24
+    },
+    "python_bytecode_cache": {
+      "files": 8,
+      "bytes": 356712,
+      "mib": 0.34
+    },
+    "oneoff_qa_script": {
+      "files": 20,
+      "bytes": 172735,
+      "mib": 0.16
+    },
+    "oneoff_diag_script": {
+      "files": 8,
+      "bytes": 19487,
+      "mib": 0.02
+    },
+    "superseded_v1_v2_script": {
+      "files": 3,
+      "bytes": 82209,
+      "mib": 0.08
+    },
+    "oneoff_conversation_scratch_and_anim_dumps": {
+      "files": 355,
+      "bytes": 168471091,
+      "mib": 160.67
+    }
+  },
+  "full_manifest_local_path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/DesertEagleGoldenBulletAndPistolModsCloseout_20261228/retired.json"
+}

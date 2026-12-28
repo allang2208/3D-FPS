@@ -8,6 +8,8 @@
     {TEXT("ue_qbz191"), TEXT("qbz191_argent_system"), TEXT("/Game/Weapons/QBZ191/Argent20261217/SK_QBZ191_Argent_Manny.SK_QBZ191_Argent_Manny"), TEXT("QBZ191_argent_1"), TEXT("QBZ191_argent_2")},
     {TEXT("ue_m1911"), TEXT("false"), TEXT("/Game/Weapons/PistolFamily/R3/M1911/Single/SK_N9_Manny.SK_N9_Manny"), TEXT("M1911_1"), TEXT("")},
     {TEXT("ue_pit_viper2011"), TEXT("false"), TEXT("/Game/Weapons/PitViper2011/Integrated20261002/Single/SK_PitViper2011_Manny.SK_PitViper2011_Manny"), TEXT("PIT_VIPER2011_1"), TEXT("")},
+    {TEXT("ue_desert_eagle"), TEXT("false"), TEXT("/Game/Weapons/DesertEagle/R13/Single/SK_DE50_Manny.SK_DE50_Manny"), TEXT("DESERT_EAGLE_1"), TEXT("")},
+    {TEXT("ue_desert_eagle"), TEXT("de50_sovereign_pyre"), TEXT("/Game/Weapons/DesertEagle/SovereignPyre_20261227/SK_DE50_SovereignPyre_Manny.SK_DE50_SovereignPyre_Manny"), TEXT("DESERT_EAGLE_1"), TEXT("")},
     {TEXT("ue_g18"), TEXT("false"), TEXT("/Game/Weapons/G18/X13_R2_20261218/Single/SK_G18_Manny.SK_G18_Manny"), TEXT("G18_1"), TEXT("")},
     {TEXT("ue_dan_wesson715"), TEXT("false"), TEXT("/Game/Weapons/DanWesson715/Chrome20260914/SK_DW715_Manny.SK_DW715_Manny"), TEXT("DanWesson715"), TEXT("")},
     {TEXT("ue_rsh12"), TEXT("false"), TEXT("/Game/Weapons/RSH12/Native71520261003/single/SK_RSH12_Manny.SK_RSH12_Manny"), TEXT("RSH12_1"), TEXT("")},

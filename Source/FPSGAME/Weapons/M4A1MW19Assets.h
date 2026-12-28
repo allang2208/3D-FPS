@@ -81,11 +81,11 @@ namespace M4A1MW19Assets
     inline FTransform KnockoutDrumRelativeTransform(const FString& Definition)
     {
         if (Definition == TEXT("ue_qbz191"))
-            return FTransform(FQuat(0.318213, 0.644859, -0.314135, 0.619852), FVector(0.043793, -0.103119, 0.033627), FVector(0.010000, 0.010000, 0.010000));
+            return FTransform(FQuat(0.435408, 0.606253, -0.468073, 0.473059), FVector(-0.002148, -0.113478, 0.028289), FVector(0.010000, 0.010000, 0.010000));
         if (Definition == TEXT("ue_m16a2"))
-            return FTransform(FQuat(0.617756, -0.304778, 0.646890, 0.327141), FVector(-0.044811, -0.380215, -0.023039), FVector(0.010000, 0.010000, 0.010000));
+            return FTransform(FQuat(0.593201, -0.406318, 0.503757, 0.478798), FVector(-0.203410, -0.325087, -0.006716), FVector(0.010000, 0.010000, 0.010000));
         // ue_m4a1 & ue_hk416 share identical inv_bind_mag DrumV2_MW19 mounting to 6 decimal places!
-        return FTransform(FQuat(0.617207, -0.304208, 0.647391, 0.327716), FVector(-0.025808, -0.376279, -0.022924), FVector(0.010000, 0.010000, 0.010000));
+        return FTransform(FQuat(0.579509, -0.420170, 0.497463, 0.490058), FVector(-0.199378, -0.320812, -0.010283), FVector(0.010000, 0.010000, 0.010000));
     }
 
     // Bolt-catch release timing for idle_empty -> bolt closed presentation during reload
