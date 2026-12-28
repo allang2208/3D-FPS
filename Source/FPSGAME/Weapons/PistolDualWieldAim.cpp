@@ -1,4 +1,6 @@
 #include "PistolDualWieldComponent.h"
+#include "M1911DeadeyeBounty.h"
+#include "M1911SplitBolt.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "../FPSGAMECharacter.h"
 #include "FPSGunplayAnimInstance.h"
@@ -6,6 +8,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Camera/CameraComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 
 FVector UPistolDualWieldComponent::SightDirection() const
@@ -64,6 +67,15 @@ void UPistolDualWieldComponent::ConfigureLoneSight()
         H.Anim->LonePistolSightFront=LeftOpticFront;
         H.Anim->LonePistolSightUp=LeftOpticUp;
     }
+    else if(M1911DeadeyeBounty::InstalledOn(H.Mesh))
+    {
+        if(H.Mesh->GetBoneIndex(TEXT("WPN_root"))==INDEX_NONE)return;
+        H.Anim->LonePistolSightBone=TEXT("WPN_root");
+        H.Anim->LonePistolOpticMount=FTransform::Identity;
+        H.Anim->LonePistolSightRear=M1911DeadeyeBounty::ADSRearRoot;
+        H.Anim->LonePistolSightFront=M1911DeadeyeBounty::ADSFrontRoot;
+        H.Anim->LonePistolSightUp=M1911DeadeyeBounty::ADSUpRoot;
+    }
     else if(H.Mesh->GetBoneIndex(TEXT("WPN_RearSight"))==INDEX_NONE
         || H.Mesh->GetBoneIndex(TEXT("WPN_FrontSight"))==INDEX_NONE)return;
     H.Anim->LonePistolEyeDistance=Player->HasPhysicalScopeOptic()
@@ -78,7 +90,14 @@ FVector UPistolDualWieldComponent::LoneAimDirection() const
     // Magnified overlays are camera-centred, as in the right-hand single rig.
     if(Player->HasPhysicalScopeOptic())return Forward;
     const auto* Optic=LeftOptic.Get();
+    if(const auto* OpticSM=Cast<UStaticMeshComponent>(Optic); OpticSM && OpticSM->GetStaticMesh() && OpticSM->GetStaticMesh()->GetPathName()==M1911SplitBolt::OpticMeshPath)
+    {
+        const FVector OpticFwd=OpticSM->GetComponentTransform().TransformVectorNoScale(FVector::ForwardVector).GetSafeNormal();
+        if(!OpticFwd.IsNearlyZero())return OpticFwd;
+    }
     const FVector Point=Optic?Optic->GetComponentTransform().TransformPosition(LeftOpticFront)
+        :M1911DeadeyeBounty::InstalledOn(Hands[1].Mesh)
+            ?Hands[1].Mesh->GetSocketTransform(TEXT("WPN_root")).TransformPosition(M1911DeadeyeBounty::ADSFrontRoot)
         :Hands[1].Mesh->GetSocketLocation(TEXT("WPN_FrontSight"));
     const FVector Direction=(Point-Player->FirstPersonCamera->GetComponentLocation()).GetSafeNormal();
     return Direction.IsNearlyZero()?Forward:Direction;

@@ -1,6 +1,7 @@
 #include "G18WeaponAssets.h"
 #include "../FPSGAMECharacter.h"
 #include "M1911WeaponAssets.h"
+#include "M1911SplitBolt.h"
 #include "M1911DeadeyeBounty.h"
 #include "MuzzleBrakeAssets.h"
 #include "SuppressorAssets.h"
@@ -33,7 +34,8 @@ namespace
 
 void AFPSGAMECharacter::SetM1911Optic(const FString& Variant)
 {
-    const bool Enabled = bInventoryWeaponReady && (Variant == TEXT("holographic") || Variant == TEXT("panoramic_red_dot"));
+    const bool bSB2Optic = IsNightjarWeapon() && Variant == M1911SplitBolt::OpticId;
+    const bool Enabled = bInventoryWeaponReady && (Variant == TEXT("holographic") || Variant == TEXT("panoramic_red_dot") || bSB2Optic);
     if (Enabled && (!HolographicOptic || OpticVariant != Variant))
     {
         auto* AttachmentMesh = LoadObject<UStaticMesh>(nullptr, *(IsPitViperWeapon()?PitViper2011WeaponAssets::AttachmentPath(Variant):IsG18Weapon()?G18WeaponAssets::AttachmentPath(Variant):M1911WeaponAssets::AttachmentPath(Variant)));
@@ -120,7 +122,8 @@ void AFPSGAMECharacter::SetM1911Muzzle(const FString& Variant)
         // The refined barrel bore is 0.598 cm above the legacy muzzle marker.
         // Each muzzle has its own fitted rear collar; both retain an open bore.
         const float ExtensionCM = Suppressor ? 1.2f : .6f;
-        const float BodyMuzzleOffsetCM = M1911DeadeyeBounty::InstalledOn(AKMViewmodel) ? M1911DeadeyeBounty::MuzzleOffsetCM : 0.f;
+        const float BodyMuzzleOffsetCM = M1911SplitBolt::InstalledOn(AKMViewmodel) ? M1911SplitBolt::OptionBMuzzleOffsetCM
+            : (M1911DeadeyeBounty::InstalledOn(AKMViewmodel) ? M1911DeadeyeBounty::MuzzleOffsetCM : 0.f);
         const FVector Origin = PistolBone(Ref, TEXT("WPN_SOCKET_Muzzle")).GetLocation()
             + (PitViper ? Forward * (SI ? PitViper2011SICompensator::MountOffsetCM : 0.f)
                 : Up * ((IsG18Weapon() || IsNightjarWeapon())?0.f:.598f) + Forward * (ExtensionCM - .012535f + BodyMuzzleOffsetCM));

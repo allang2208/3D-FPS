@@ -1,0 +1,106 @@
+{
+  "batch": "M1911SplitBoltAndWeaponsCloseout_20261228",
+  "base_origin_main": "93aa6a985",
+  "direct_published_summary": {
+    "new_self_contained_source_files": [
+      "Source/FPSGAME/Weapons/M1911SplitBoltIds.h",
+      "Source/FPSGAME/Weapons/M1911SplitBolt.h",
+      "Source/FPSGAME/Weapons/M1911SplitBolt.cpp",
+      "Source/FPSGAME/Weapons/M1911SplitBoltComponent.h",
+      "Source/FPSGAME/Weapons/M1911SplitBoltComponent.cpp",
+      "Source/FPSGAME/Weapons/FPSSplitBoltTrailSubsystem.h",
+      "Source/FPSGAME/Weapons/FPSSplitBoltTrailSubsystem.cpp",
+      "Source/FPSGAME/Weapons/UnifiedBipod201Assets.h",
+      "Source/FPSGAME/Weapons/LMGBoxReloadTiming.h"
+    ],
+    "modified_self_contained_source_files_replayed_onto_origin_main": [
+      "Source/FPSGAME/Weapons/ShotgunChokeAssets.h",
+      "Source/FPSGAME/Weapons/ShotgunBirdcageAssets.h",
+      "Source/FPSGAME/Weapons/ShotgunSuppressorAssets.h",
+      "Source/FPSGAME/Weapons/ShotgunDuckbillAssets.h",
+      "Source/FPSGAME/Weapons/SniperSuppressorAssets.h",
+      "Source/FPSGAME/Weapons/M870TubeMagazineAssets.h",
+      "Source/FPSGAME/Weapons/Super90TubeMagazineAssets.h",
+      "Source/FPSGAME/Weapons/Saiga12KAttachments.h",
+      "Source/FPSGAME/Weapons/M24Bipod.h",
+      "Source/FPSGAME/Weapons/M249Bipod.h",
+      "Source/FPSGAME/Weapons/LMG201WeaponAssets.h",
+      "Source/FPSGAME/Weapons/PKMLowpolyWeaponAssets.h",
+      "Source/FPSGAME/Weapons/LMG201MW19Assets.h",
+      "Source/FPSGAME/Weapons/PKMMW19Assets.h",
+      "Source/FPSGAME/Weapons/M249MW19Assets.h",
+      "Source/FPSGAME/Weapons/SVCHMW19Assets.h",
+      "Source/FPSGAME/Weapons/FPSGunplayAnimInstance.h",
+      "Source/FPSGAME/Weapons/PKMBipodComponent.h",
+      "Source/FPSGAME/Weapons/PKMBipodComponent.cpp",
+      "Source/FPSGAME/Weapons/WeaponBipodDeploymentComponent.h",
+      "Source/FPSGAME/Weapons/WeaponBipodDeploymentComponent.cpp",
+      "Source/FPSGAME/Weapons/M24BipodBoltStabilizeNode.h",
+      "Source/FPSGAME/Weapons/M24BipodValidation.inl",
+      "Source/FPSGAME/Weapons/M1911WeaponAssets.h",
+      "Source/FPSGAME/Weapons/M1911AttachmentVisual.cpp",
+      "Source/FPSGAME/Weapons/M1911MagazineVisual.cpp",
+      "Source/FPSGAME/Weapons/PistolGripSurface.cpp",
+      "Source/FPSGAME/Weapons/PhantomRearGripVisual.cpp",
+      "Source/FPSGAME/Weapons/WeaponSurfaceStandard.h",
+      "Source/FPSGAME/Weapons/GunsmithModificationTier.h",
+      "Source/FPSGAME/Weapons/M4MuzzleVisual.cpp",
+      "Source/FPSGAME/Weapons/RedLaserSeats.inl",
+      "Source/FPSGAME/Weapons/LMGStabilityGrip.h",
+      "Source/FPSGAME/Weapons/MuzzleBrakeAssets.h",
+      "Source/FPSGAME/Weapons/SuppressorAssets.h",
+      "Source/FPSGAME/Weapons/PistolDualWieldAim.cpp",
+      "Source/FPSGAME/Weapons/FPSBallisticsComponent.h",
+      "Source/FPSGAME/Weapons/ShotgunAttachmentAuditCommandlet.cpp",
+      "Source/FPSGAME/Multiplayer/ColdSteelMagazineAuthority.cpp",
+      "Source/FPSGAME/Props/FPSPracticeTarget.h",
+      "Source/FPSGAME/Props/FPSPracticeTarget.cpp"
+    ],
+    "source_overlay_for_split_local_host": {
+      "patch_file": "Docs/Publication/M1911SplitBoltAndWeaponsCloseout_20261228/Integration/splitbolt-weapons-host.patch",
+      "patch_root": "FPSGAME",
+      "patch_against": "full split local FPSGAME host (38 consumer files incl. ModificationPlans.cpp, FPSGAMECharacter*.cpp, FPSBallisticsComponent.cpp, FPSWeaponFXComponent.cpp, FPSPlayerBody*.cpp, DesertEagleSovereignPyreComponent.*, WeaponOwnershipPreloadSubsystem.cpp, WeaponSwitchStreaming.cpp, ColdSteelPlayerHit*.cpp, UI/*)"
+    },
+    "config_and_data_replayed_onto_origin_main": [
+      "Config/DefaultGame.ini (+DirectoriesToAlwaysCook for SplitBolt_20261227, ShotgunMuzzles_20261226, SniperHeavySuppressor_20261227, LMG201/Production20260927)",
+      "Content/ColdSteelData/gunsmith.json (M1911 Split-Bolt body/optic/硬化锻碳防滑纹, M870 universal shotgun muzzles, S12K 5-muzzle filter, 6-gun default no-bipod & unified +10% ADS, universal firearm mod rebalance; excludes sibling unpushed ue_725)",
+      "Content/ColdSteelData/items.json (M1911 Split-Bolt / SB2 optic / 硬化锻碳防滑纹 blueprints + shotgun muzzle / sniper heavy suppressor / promoted special mod blueprints; excludes sibling unpushed items)",
+      "Content/ColdSteelData/modular_outfits.json (36x SplitBolt skeletal mesh sleeve registrations)",
+      "Docs/Production/README.md (this session's deliverable entries + closeout publication index)"
+    ],
+    "retained_production_tools": [
+      "Tools/M870_MW19_Game_20261222/{import_speedloader_tail_fix_ue.py,upgrade_m870_speedloader_cod.py}",
+      "Tools/Weapons/ShotgunMuzzles_20261226/*",
+      "Tools/Weapons/SniperHeavySuppressor_20261227/*",
+      "Tools/Weapons/UnifiedBipod201_20261226/*",
+      "Tools/Weapons/BipodDeployAnimAndPhysics_20261227/*",
+      "Tools/Weapons/M1911SplitBolt_20261227/*",
+      "Tools/Weapons/DesertEagleSovereignPyre_20261227/{step9a_compose_golden_bullet_sfx_candidates.py,step9b_master_golden_bullet_audio.py}"
+    ]
+  },
+  "local_host_split_consumer_files_not_overwritten_on_origin_main": [
+    "Source/FPSGAME/FPSGAMECharacter.h/.cpp & split files FPSGAMECharacter{ActionPose,Firing,Initialization,Profile,Viewmodel}.cpp (host split pending upstream publication; all compiled & linked in local UnrealEditor-FPSGAME.dll)",
+    "Source/FPSGAME/Items/ModificationPlans.cpp (host split; Split-Bolt companion unlock & 硬化锻碳防滑纹 toast/Codex copy compiled in local DLL)",
+    "Source/FPSGAME/Multiplayer/ColdSteel{MagazineAuthority,PlayerHitSettlement,PlayerHitValidation}.cpp (host split; LMG box reload authority & Split-Bolt / Golden Bullet net validation compiled in local DLL)",
+    "Source/FPSGAME/Skills/ColdSteelSkill{Combat.cpp,Types.h,Shot.h} & Source/FPSGAME/Weapons/FPSBallisticsComponent.{h,cpp} (host split; Split-Bolt 50% on-hit curved homing round & triple DS guard compiled in local DLL)",
+    "Source/FPSGAME/Characters/FPSPlayerBody{Equipment,GunEffects}.cpp & Source/FPSGAME/Weapons/{LongGunAudio.cpp,PistolDualEquipment.cpp,PistolDualWieldAim.cpp,PistolDualWieldCombat.cpp,FPSWeaponFXComponent.cpp} (host split; Split-Bolt 1P/3P/Dual +2.95cm muzzle offset, Golden Bullet 1P/3P audio & DS allowlist compiled in local DLL)",
+    "Source/FPSGAME/Weapons/{DesertEagleSovereignPyreComponent.{h,cpp},WeaponOwnershipPreloadSubsystem.cpp,WeaponSwitchStreaming.cpp,GunsmithSystem.cpp,ArtisanRefitAccess.h,M4GunsmithVisual.cpp} & Source/FPSGAME/UI/{ArtisanRefitAnchors.cpp,ColdSteelIconResources.cpp,ColdSteelPickupWeapon.cpp,ColdSteelWeaponIconCatalogCommandlet.cpp,ColdSteelWeaponIcons.cpp,M4GunsmithLayout.cpp,M4StandalonePreview.cpp} (host split; compiled & linked in local DLL)"
+  ],
+  "local_binary_assets_not_in_git": [
+    "/Game/Weapons/ShotgunMuzzles_20261226/*",
+    "/Game/Weapons/SniperHeavySuppressor_20261227/*",
+    "/Game/Weapons/M1911/SplitBolt_20261227/*",
+    "/Game/Weapons/M1911/PolymerMag_20261227/*",
+    "/Game/Weapons/PistolGripSurface20260927/{M1911/SM_M1911_GripSurface,MaterialsV2/*}",
+    "/Game/Weapons/DesertEagle/SovereignPyre_20261227/Audio/*",
+    "/Game/Weapons/{LMG201,PKM,M249,M24,SVD,SVCH}*/*Bipod*"
+  ],
+  "verification": {
+    "copy_gate": "validate_modification_copy_standard.py -> 19 catalogs (992 options) + 18 scrolls, violations=0",
+    "build_editor_v35_batch": "0639340597131145858-76236e6d394747bf854daa091d8dbf42",
+    "build_exit": 0,
+    "our_stale_count": 0,
+    "headless_asset_audit_batch": "0639340577837941706-8ef821fe7bcf448188c4c03bdf0db376",
+    "runtime_tested": false
+  }
+}

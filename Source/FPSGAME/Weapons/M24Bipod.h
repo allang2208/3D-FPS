@@ -8,9 +8,9 @@ namespace M24Bipod
 {
 inline constexpr const TCHAR* Id=TEXT("m24_foldable_bipod");
 inline constexpr const TCHAR* Profile=TEXT("/Game/Weapons/M24/ContactRepair20261101/DA_M24_Bipod");
-inline constexpr const TCHAR* Base=TEXT("/Game/Weapons/M24/Bipod20261029/SM_M24_Bipod_Base");
-inline constexpr const TCHAR* LegA=TEXT("/Game/Weapons/M24/Bipod20261029/SM_M24_Bipod_LegA");
-inline constexpr const TCHAR* LegB=TEXT("/Game/Weapons/M24/Bipod20261029/SM_M24_Bipod_LegB");
+inline constexpr const TCHAR* Base=TEXT("/Game/Weapons/LMG201/Production20260927/SM_LMG201_BipodBase");
+inline constexpr const TCHAR* LegA=TEXT("/Game/Weapons/LMG201/Production20260927/SM_LMG201_BipodLegA");
+inline constexpr const TCHAR* LegB=TEXT("/Game/Weapons/LMG201/Production20260927/SM_LMG201_BipodLegB");
 // Animation remains in its authored 0.48 s clock; the reversible action plays
 // over 0.72 s. Seat while the hand returns, rather than snapping in the last 40 ms.
 inline constexpr float PoseDuration=.48f;

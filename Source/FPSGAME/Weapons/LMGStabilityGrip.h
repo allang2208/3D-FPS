@@ -8,9 +8,9 @@ inline constexpr double FullBonusSeconds = 1.5;
 inline constexpr float MaxBonusStabilityPoints = 15.f;
 inline float AdditionalRecoilMultiplier(float Alpha)
 {
-    // The installed handling already includes 0.85. At full charge the
+    // The installed handling already includes 0.90. At full charge the
     // grip contributes 0.70 overall, independent of other attachments.
-    return FMath::Lerp(1.f, 0.70f / 0.85f, Alpha);
+    return FMath::Lerp(1.f, 0.70f / 0.90f, Alpha);
 }
 inline constexpr const TCHAR* HandguardProfile=TEXT("/Game/Weapons/LMGStabilityGrip20261111/DA_M249_Handguard");
 inline bool Supports(const FString& Definition)

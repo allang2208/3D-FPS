@@ -49,7 +49,7 @@ namespace ShotgunAudit
 void Parts(FColdSteelItem& Item,const TCHAR* Muzzle,bool Tube,bool Loader=false)
 {
     TSharedPtr<FJsonObject> Data;FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Item.Data),Data);
-    auto P=MakeShared<FJsonObject>();P->SetStringField(TEXT("muzzle"),Item.Definition==M870WeaponAssets::Definition?TEXT("false"):Muzzle);
+    auto P=MakeShared<FJsonObject>();P->SetStringField(TEXT("muzzle"),Muzzle);
     if(Tube)P->SetStringField(TEXT("magazine"),Item.Definition==M870WeaponAssets::Definition?M870TubeMagazineAssets::Part:Super90TubeMagazineAssets::Part);
     if(Loader)P->SetStringField(TEXT("reload_device"),Super90SpeedloaderAssets::Id);
     Data->SetObjectField(TEXT("gunsmith_parts"),P);Data->SetNumberField(TEXT("gunsmith_version"),1);
@@ -142,7 +142,7 @@ int32 UShotgunAttachmentAuditCommandlet::Main(const FString& Params)
         Check(!Normalized.Contains(TEXT("reargrip")),TEXT("retired Super90 reargrip strips cleanly on legacy normalize"));
     }
     Check(ColdSteelModification::Tier(Item.Definition,TEXT("muzzle"),ShotgunDuckbillAssets::Part)==EGunsmithModificationTier::Special,TEXT("duckbill special modification tier"));
-    for(const TCHAR* Muzzle:M870?TArray<const TCHAR*>{TEXT("false")}:TArray<const TCHAR*>{TEXT("false"),ShotgunChokeAssets::Part,ShotgunBirdcageAssets::Part,ShotgunSuppressorAssets::Part,ShotgunDuckbillAssets::Part})
+    for(const TCHAR* Muzzle:TArray<const TCHAR*>{TEXT("false"),ShotgunChokeAssets::Part,ShotgunBirdcageAssets::Part,ShotgunSuppressorAssets::Part,ShotgunDuckbillAssets::Part})
         for(bool Tube:{false,true})
         {
             auto Equipped=Item;Parts(Equipped,Muzzle,Tube);Equipped.Magazine=Tube?10:7;Model->Current=Base;Model->Current.Items={Equipped};Pawn->ApplyColdSteelProfile(Model);
@@ -157,8 +157,8 @@ int32 UShotgunAttachmentAuditCommandlet::Main(const FString& Params)
             Check(FoundCap&&CapCorrect,Case+TEXT(" native end cap visibility"));
             const bool Factory=FString(Muzzle)==TEXT("false");
             const TCHAR* Path=FString(Muzzle)==ShotgunDuckbillAssets::Part?ShotgunDuckbillAssets::MeshPath:
-                FString(Muzzle)==ShotgunChokeAssets::Part?(Tube?Super90TubeMagazineAssets::ChokeMeshPath:ShotgunChokeAssets::MeshPath):
-                FString(Muzzle)==ShotgunSuppressorAssets::Part?(Tube?Super90TubeMagazineAssets::SuppressorMeshPath:ShotgunSuppressorAssets::MeshPath):ShotgunBirdcageAssets::MeshPath;
+                FString(Muzzle)==ShotgunChokeAssets::Part?(Tube?(M870?M870TubeMagazineAssets::ChokeMeshPath:Super90TubeMagazineAssets::ChokeMeshPath):ShotgunChokeAssets::MeshPath):
+                FString(Muzzle)==ShotgunSuppressorAssets::Part?(Tube?(M870?M870TubeMagazineAssets::SuppressorMeshPath:Super90TubeMagazineAssets::SuppressorMeshPath):ShotgunSuppressorAssets::MeshPath):ShotgunBirdcageAssets::MeshPath;
             Check(Factory?!Pawn->MuzzleAttachment:Pawn->MuzzleAttachment&&Pawn->MuzzleAttachment->GetStaticMesh()&&
                 Pawn->MuzzleAttachment->GetStaticMesh()->GetPathName().StartsWith(Path),Case+TEXT(" fitted muzzle model"));
             if(FString(Muzzle)==ShotgunDuckbillAssets::Part)

@@ -6,8 +6,8 @@
 //   - KESTREL-9K    (`tactical_suppressor`)          replaces legacy tactical_suppressor
 //   - VEX-30M Heavy (`vex_30m_heavy`)                NEW Legendary universal suppressor
 // Legacy `multi_caliber_suppressor` remains untouched.
-// Covers all 17 target weapons: Assault Rifles (7), LMGs (PKM/M249/LMG201), Pistols (3), Snipers/DMRs (3), Saiga-12K (1).
-// Remaining Shotguns (Super90/M870) and Revolvers/Deagle retain legacy assets.
+// Covers all 16 target weapons: Assault Rifles (7), LMGs (PKM/M249/LMG201), Pistols (3), Snipers/DMRs (3).
+// Shotguns (Super90/M870/Saiga-12K) exclusively use the 4 dedicated 12G shotgun muzzles; Revolvers/Deagle retain dedicated assets.
 namespace SuppressorAssets
 {
 inline constexpr const TCHAR* Root = TEXT("/Game/Weapons/Suppressors_20261220");
@@ -36,7 +36,6 @@ inline const TCHAR* FamilyForWeapon(const FString& Definition)
     if (Definition == TEXT("ue_hk416"))         return TEXT("HK416");
     if (Definition == TEXT("ue_ash12"))         return TEXT("ASH12");
     if (Definition == TEXT("ue_m24"))           return TEXT("M24");
-    if (Definition == TEXT("ue_saiga12k"))      return TEXT("S12K");
     if (Definition == TEXT("ue_m1911"))         return TEXT("M1911");
     if (Definition == TEXT("ue_g18"))           return TEXT("G18");
     if (Definition == TEXT("ue_pit_viper2011")) return TEXT("PitViper2011");

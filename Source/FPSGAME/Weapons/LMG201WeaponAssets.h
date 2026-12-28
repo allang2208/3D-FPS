@@ -10,7 +10,8 @@
 namespace LMG201WeaponAssets
 {
 inline constexpr const TCHAR* Definition=TEXT("ue_lmg201");
-inline bool HasFactoryBipod(const FString& Variant){return Variant.IsEmpty()||Variant==TEXT("false");}
+inline bool HasBipod(const FString& Variant){return Variant==TEXT("lmg201_bipod");}
+inline bool HasFactoryBipod(const FString& Variant){return HasBipod(Variant);}
 inline constexpr const TCHAR* MeshPath=TEXT("/Game/Weapons/LMG201/Cover10/SK_LMG201_Cover10.SK_LMG201_Cover10");
 inline constexpr int32 FireVariantCount = 4;
 inline constexpr const TCHAR* ClothBoxId=TEXT("lmg201_cloth_box");
@@ -21,7 +22,7 @@ inline FString DrumAnimationPath(const TCHAR* Family,const TCHAR* Clip)
 }
 // Wave 2 R5 60 Hz cloth pouch/belt source-time contacts (identical 0..5.2s timing on both tac & empty;
 // reload_cloth_empty appends the 82-deg right-hand folding charging handle rack at 6.08..6.56s).
-inline constexpr float ClothCoverOpen=0.85f,ClothBoxOut=1.95f,ClothOldHidden=2.30f,ClothNewVisible=2.50f;
+inline constexpr float ClothCoverOpen=0.85f,ClothBoxOut=1.95f,ClothOldHidden=2.067f,ClothNewVisible=2.480f;
 inline constexpr float ClothBoxSeat=3.15f,ClothBeltSeat=4.25f,ClothCoverClose=5.20f;
 inline constexpr float ClothDuration=6.233f,ClothReturnStart=5.45f,ClothTrayPull=1.40f;
 inline float ClothEventTime(float NormalSeconds,bool /*Empty*/)

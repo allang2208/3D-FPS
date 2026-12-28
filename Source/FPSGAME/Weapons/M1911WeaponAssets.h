@@ -4,6 +4,7 @@
 #include "TacticalSuppressorAssets.h"
 #include "MuzzleBrakeAssets.h"
 #include "SuppressorAssets.h"
+#include "M1911SplitBoltIds.h"
 
 namespace M1911WeaponAssets
 {
@@ -26,6 +27,8 @@ namespace M1911WeaponAssets
     }
     inline FString AttachmentPath(const FString& Part)
     {
+        if (Part == M1911SplitBolt::OpticId)
+            return M1911SplitBolt::OpticMeshPath;
         if (Part == TEXT("ext_mag"))
             return TEXT("/Game/Weapons/PistolFamily/R3/M1911/SM_M1911_Ext");
         if (SuppressorAssets::IsUpgradedKey(Part))

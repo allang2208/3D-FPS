@@ -39,13 +39,17 @@ namespace M249MW19Assets
     }
 
     // Full MW19 M249 Box Reload timeline (source seconds @ 60 Hz):
-    //   reload (5.767s):       cover open 0.52s, box out 1.23s, offscreen swap 1.567s, box seated 2.667s, belt 3.567s, cover close 4.617s
-    //   reload_empty (8.367s): bolt rack 0.85..1.22s, cover open 2.35s, box out 3.70s, swap 4.033s, box seated 5.267s, belt 6.10s, cover close 7.217s
-    inline constexpr float BoxReloadSwap        = 1.566667f;
-    inline constexpr float BoxReloadEmptySwap   = 4.033333f;
-    // Release 1 frame (16.7 ms) before __OldBox hides offscreen so physical SM_DropMag_m249 never double-flashes over OldBox.
-    inline constexpr float BoxReloadDrop        = 1.550000f;
-    inline constexpr float BoxReloadEmptyDrop   = 4.016667f;
+    //   reload (5.767s):       cover open 0.52s, box out 1.23s, drop 1.55s, old hide 1.56s -> offscreen dwell -> new vis 1.72s, box seated 2.667s, belt 3.567s, cover close 4.617s
+    //   reload_empty (8.367s): bolt rack 0.85..1.22s, cover open 2.35s, box out 3.70s, drop 4.017s, old hide 4.027s -> offscreen dwell -> new vis 4.22s, box seated 5.267s, belt 6.10s, cover close 7.217s
+    inline constexpr float BoxReloadSwap          = 1.566667f;
+    inline constexpr float BoxReloadEmptySwap     = 4.033333f;
+    inline constexpr float BoxReloadOldHidden     = 1.560000f;
+    inline constexpr float BoxReloadNewVisible    = 1.720000f;
+    inline constexpr float BoxReloadEmptyOldHidden  = 4.027000f;
+    inline constexpr float BoxReloadEmptyNewVisible = 4.220000f;
+    // Release 10 ms before __OldBox hides offscreen so physical SM_DropMag_m249 never double-flashes over OldBox.
+    inline constexpr float BoxReloadDrop          = 1.550000f;
+    inline constexpr float BoxReloadEmptyDrop     = 4.016667f;
     inline constexpr float ReloadInsert         = 2.666667f;
     inline constexpr float ReloadCycleBegin     = 3.566667f;
     inline constexpr float ReloadReady          = 4.616667f;
@@ -82,8 +86,10 @@ namespace M249MW19Assets
         if (Role == TEXT("ads_out")) return {{0.000000f, TEXT("ads_down"), 0.900f}};
         if (Role == TEXT("inspect")) return {{0.000000f, TEXT("inspect_01"), 0.940f}, {1.600000f, TEXT("inspect_02"), 0.940f}, {2.966667f, TEXT("inspect_03"), 0.940f}, {4.100000f, TEXT("inspect_04"), 0.940f}};
         if (Role == TEXT("inspect_smag")) return {{0.000000f, TEXT("inspect_01"), 0.940f}, {1.600000f, TEXT("inspect_02"), 0.940f}, {2.966667f, TEXT("inspect_03"), 0.940f}, {4.100000f, TEXT("inspect_04"), 0.940f}};
-        if (Role == TEXT("reload")) return {{0.000000f, TEXT("reload_down"), 0.920f}, {0.333333f, TEXT("reload_cover_open"), 1.000f}, {0.800000f, TEXT("reload_magout"), 1.000f}, {1.433333f, TEXT("reload_magup"), 0.940f}, {1.833333f, TEXT("reload_magin_01"), 0.960f}, {2.466667f, TEXT("reload_magin_02"), 1.040f}, {3.200000f, TEXT("reload_magin_load_belt"), 1.000f}, {3.566667f, TEXT("reload_magin_links"), 0.960f}, {4.500000f, TEXT("reload_cover_close"), 1.060f}, {5.066667f, TEXT("reload_end"), 0.940f}};
-        if (Role == TEXT("reload_empty")) return {{0.000000f, TEXT("reload_empty_down"), 0.920f}, {0.533333f, TEXT("reload_empty_charge_pull"), 1.050f}, {1.100000f, TEXT("reload_empty_charge_push"), 1.050f}, {1.300000f, TEXT("reload_empty_up"), 0.920f}, {1.800000f, TEXT("reload_empty_cover_open"), 1.000f}, {2.766667f, TEXT("reload_magin_links"), 0.940f}, {3.233333f, TEXT("reload_empty_tray_cover"), 0.960f}, {3.366667f, TEXT("reload_empty_magout"), 1.000f}, {4.166667f, TEXT("reload_empty_magup"), 0.940f}, {4.566667f, TEXT("reload_empty_magin_01"), 0.960f}, {5.166667f, TEXT("reload_empty_magin_02"), 1.040f}, {5.733333f, TEXT("reload_empty_load_belt"), 1.000f}, {7.000000f, TEXT("reload_empty_cover_close"), 1.060f}, {7.533333f, TEXT("reload_empty_end"), 0.940f}};
+        if (Role == TEXT("bipod_in")) return {{0.040000f, TEXT("ads_down"), 0.720f}};
+        if (Role == TEXT("bipod_out")) return {{0.040000f, TEXT("ads_up"), 0.720f}};
+        if (Role == TEXT("reload")) return {{0.000000f, TEXT("reload_down"), 0.920f}, {0.333333f, TEXT("reload_cover_open"), 1.000f}, {0.800000f, TEXT("reload_magout"), 1.000f}, {1.750000f, TEXT("reload_magup"), 0.940f}, {1.833333f, TEXT("reload_magin_01"), 0.960f}, {2.466667f, TEXT("reload_magin_02"), 1.040f}, {3.200000f, TEXT("reload_magin_load_belt"), 1.000f}, {3.566667f, TEXT("reload_magin_links"), 0.960f}, {4.500000f, TEXT("reload_cover_close"), 1.060f}, {5.066667f, TEXT("reload_end"), 0.940f}};
+        if (Role == TEXT("reload_empty")) return {{0.000000f, TEXT("reload_empty_down"), 0.920f}, {0.533333f, TEXT("reload_empty_charge_pull"), 1.050f}, {1.100000f, TEXT("reload_empty_charge_push"), 1.050f}, {1.300000f, TEXT("reload_empty_up"), 0.920f}, {1.800000f, TEXT("reload_empty_cover_open"), 1.000f}, {2.766667f, TEXT("reload_magin_links"), 0.940f}, {3.233333f, TEXT("reload_empty_tray_cover"), 0.960f}, {3.366667f, TEXT("reload_empty_magout"), 1.000f}, {4.233333f, TEXT("reload_empty_magup"), 0.940f}, {4.566667f, TEXT("reload_empty_magin_01"), 0.960f}, {5.166667f, TEXT("reload_empty_magin_02"), 1.040f}, {5.733333f, TEXT("reload_empty_load_belt"), 1.000f}, {7.000000f, TEXT("reload_empty_cover_close"), 1.060f}, {7.533333f, TEXT("reload_empty_end"), 0.940f}};
         if (Role == TEXT("reload_smag")) return {{0.000000f, TEXT("reload_smag_up"), 0.920f}, {0.433333f, TEXT("reload_smag_magout"), 1.000f}, {0.966667f, TEXT("reload_smag_lift"), 0.920f}, {1.333333f, TEXT("reload_smag_maghit"), 0.960f}, {1.500000f, TEXT("reload_smag_magin"), 1.040f}, {2.166667f, TEXT("reload_smag_end"), 0.940f}};
         if (Role == TEXT("reload_smag_empty")) return {{0.000000f, TEXT("reload_smag_up"), 0.920f}, {0.433333f, TEXT("reload_smag_magout"), 1.000f}, {0.966667f, TEXT("reload_smag_lift"), 0.920f}, {1.433333f, TEXT("reload_smag_maghit"), 0.960f}, {1.566667f, TEXT("reload_smag_magin"), 1.040f}, {2.033333f, TEXT("reload_smag_magslap"), 1.040f}, {2.500000f, TEXT("reload_smag_charge_pull"), 1.050f}, {3.000000f, TEXT("reload_smag_charge_push"), 1.050f}, {3.400000f, TEXT("reload_smag_end"), 0.940f}};
         if (Role == TEXT("melee_miss_01")) return {{0.000000f, TEXT("MW_Melee_Miss_Heavy"), 0.960f}};
@@ -116,7 +122,7 @@ namespace M249MW19Assets
             TEXT("ads_out"), TEXT("fire"), TEXT("reload"), TEXT("reload_empty"), TEXT("reload_smag"),
             TEXT("reload_smag_empty"), TEXT("inspect"), TEXT("inspect_smag"), TEXT("draw"), TEXT("holster"),
             TEXT("walk_loop"), TEXT("jog_loop"), TEXT("jog_out"), TEXT("sprint_in"), TEXT("sprint_loop"),
-            TEXT("sprint_out"), TEXT("super_sprint_in"), TEXT("super_sprint_loop"), TEXT("super_sprint_out"), TEXT("melee_miss_01"),
+            TEXT("sprint_out"), TEXT("super_sprint_in"), TEXT("super_sprint_loop"), TEXT("super_sprint_out"), TEXT("bipod_in"), TEXT("bipod_out"), TEXT("melee_miss_01"),
             TEXT("melee_hit_01"),
         };
     }

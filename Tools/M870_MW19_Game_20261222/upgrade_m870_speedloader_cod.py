@@ -173,8 +173,10 @@ def make_arm_solver(side: str):
         U = E - ua_e; F = H - E; Fa = unit(F)
         bend = math.degrees(math.atan2(float(np.linalg.norm(np.cross(U, F))), float(np.dot(U, F))))
         cw = float(smoothstep(30.0, 70.0, bend))
-        sign_c = 1.0 if side == "l" else -1.0
-        Dl = Rotation.from_rotvec(Fa * math.radians(20.0 * sign_c * cw)).as_matrix() @ _make_from_xz(F, np.cross(U, F)) @ BFF.T
+        # Match convert_tracks.py enforce_manny_arm_twist_ue 1:1 (+20*cw on BOTH arms;
+        # Manny's right-arm BindForearmFrame already mirrors U0 x F0, flipping sign twists
+        # lowerarm_r by 26.6 deg away from idle[0] and causes a 2.66 cm ActionBlend jolt!).
+        Dl = Rotation.from_rotvec(Fa * math.radians(20.0 * cw)).as_matrix() @ _make_from_xz(F, np.cross(U, F)) @ BFF.T
         q = Rotation.from_matrix(Dl.T @ (h_R @ R_REF[bh].T)).as_quat()
         if q[3] < 0: q = -q
         tot = 2.0 * math.atan2(float(np.dot(q[:3], F0)), float(q[3]))
@@ -182,7 +184,9 @@ def make_arm_solver(side: str):
         up_r = tot - fore
         Elbow = Rotation.from_rotvec(Fa * up_r).as_matrix() @ Dl
         UpperF = _find_between(Elbow @ U0, U) @ Elbow
-        ClavF = _find_between(C0, ua_e - cl_e)
+        # Match convert_tracks.py line 266: express ClavF relative to UpperF so clavicle_l/r
+        # preserve idle[0]'s axial roll (eliminating 63.3/55.6 deg local-space blend jolt!).
+        ClavF = _find_between(UpperF @ C0, ua_e - cl_e) @ UpperF
         G[bc, :3, 3] = cl_e; G[bc, :3, :3] = (ClavF @ R_REF[bc]) * scls[bc][None, :]
         G[bu, :3, 3] = ua_e; G[bu, :3, :3] = (UpperF @ R_REF[bu]) * scls[bu][None, :]
         G[bl, :3, 3] = E;    G[bl, :3, :3] = (Elbow @ R_REF[bl]) * scls[bl][None, :]
@@ -324,9 +328,22 @@ def upgrade_clip(cname: str, L_src: np.ndarray, L_idle0: np.ndarray, is_empty: b
     grasp_f = {fn: unit_R(L_src[43, IDX[fn]]) for fn in LEFT_FINGERS}
     idle_f = {fn: unit_R(L_idle0[IDX[fn]]) for fn in LEFT_FINGERS}
     open_f = {fn: slerp_R(bind_f[fn], grasp_f[fn], 0.25) for fn in LEFT_FINGERS}
+    hl_in_rt_idle_p = unit_R(G_id0[i_rt]).T @ (G_id0[i_hl, :3, 3] - G_id0[i_rt, :3, 3])
+    hl_in_rt_idle_R = unit_R(G_id0[i_rt]).T @ unit_R(G_id0[i_hl])
+    hr_in_rt_idle_p = unit_R(G_id0[i_rt]).T @ (G_id0[i_hr, :3, 3] - G_id0[i_rt, :3, 3])
+    hr_in_rt_idle_R = unit_R(G_id0[i_rt]).T @ unit_R(G_id0[i_hr])
+    arm_bone_indices = {
+        IDX[f"{b}_{s}"]
+        for s in ("l", "r")
+        for b in ("clavicle", "upperarm", "upperarm_twist_01", "upperarm_twist_02",
+                  "lowerarm", "lowerarm_twist_02", "lowerarm_twist_01", "hand")
+    }
+    skip_tail_blend = arm_bone_indices | {i_rt, i_sh, i_mg}
+    TAIL_FRAMES = 12  # Smooth C2 quintic convergence into exact idle[0] over final 0.20s (zero 1-frame snap!)
 
     for i in range(T):
         ti = float(t[i])
+        w_end = float(q5((i - (T - 1 - TAIL_FRAMES)) / float(TAIL_FRAMES))) if i >= T - 1 - TAIL_FRAMES else 0.0
         # Apply COD kinetic overlay to WPN_root (in UE component space around WPN_root pivot)
         R_rt0 = unit_R(G_src[i, i_rt]); p_rt0 = G_src[i, i_rt, :3, 3]
         # Local Euler overlay: pitch around +X, roll around -Y (gun barrel axis!), yaw around +Z
@@ -335,8 +352,22 @@ def upgrade_clip(cname: str, L_src: np.ndarray, L_idle0: np.ndarray, is_empty: b
                   @ Rotation.from_euler("y", -d_roll[i], degrees=True).as_matrix())
         R_rt = dR_gun @ R_rt0
         p_rt = p_rt0 + d_pos[i]
+        if w_end > 0.0:
+            p_rt = p_rt * (1.0 - w_end) + G_id0[i_rt, :3, 3] * w_end
+            R_rt = slerp_R(R_rt, unit_R(G_id0[i_rt]), w_end)
 
-        G_cur = G_src[i].copy()
+        # Smoothly converge non-arm/non-prop local bones (spine, fingers, WPN_bolt, WPN_Trigger, etc.) into L_idle0
+        if w_end > 0.0:
+            for bi in range(len(NAMES)):
+                if bi in skip_tail_blend:
+                    continue
+                sc_a = np.linalg.norm(L_out[i, bi, :3, :3], axis=0)
+                sc_b = np.linalg.norm(L_idle0[bi, :3, :3], axis=0)
+                sc_m = sc_a * (1.0 - w_end) + sc_b * w_end
+                L_out[i, bi, :3, 3] = L_out[i, bi, :3, 3] * (1.0 - w_end) + L_idle0[bi, :3, 3] * w_end
+                L_out[i, bi, :3, :3] = slerp_R(unit_R(L_out[i, bi]), unit_R(L_idle0[bi]), w_end) * sc_m[None, :]
+
+        G_cur = fk_all(L_out[i:i + 1])[0] if w_end > 0.0 else G_src[i].copy()
         G_cur[i_rt, :3, 3] = p_rt; G_cur[i_rt, :3, :3] = R_rt * rt_scl[None, :]
         L_out[i, i_rt] = np.linalg.inv(G_cur[PARS[i_rt]]) @ G_cur[i_rt]
         G_new_rt[i] = G_cur[i_rt]
@@ -406,9 +437,14 @@ def upgrade_clip(cname: str, L_src: np.ndarray, L_idle0: np.ndarray, is_empty: b
         L_out[i, i_mg] = np.linalg.inv(G_cur[PARS[i_mg]]) @ G_cur[i_mg]
 
         # Right arm: rigidly track new WPN_root hand_r target!
-        hr_p = p_rt + R_rt @ hr_in_rt_p
-        hr_R = R_rt @ hr_in_rt_R
-        solve_right(L_out[i], G_cur, G_src[i, i_cr, :3, 3], G_src[i, i_ur, :3, 3], hr_p, hr_R, G_src[i, i_lr, :3, 3])
+        hr_rel_p = hr_in_rt_p * (1.0 - w_end) + hr_in_rt_idle_p * w_end
+        hr_rel_R = slerp_R(hr_in_rt_R, hr_in_rt_idle_R, w_end) if w_end > 0.0 else hr_in_rt_R
+        hr_p = p_rt + R_rt @ hr_rel_p
+        hr_R = R_rt @ hr_rel_R
+        cr_p = G_src[i, i_cr, :3, 3] * (1.0 - w_end) + G_id0[i_cr, :3, 3] * w_end
+        ur_p = G_src[i, i_ur, :3, 3] * (1.0 - w_end) + G_id0[i_ur, :3, 3] * w_end
+        pole_r = G_src[i, i_lr, :3, 3] * (1.0 - w_end) + G_id0[i_lr, :3, 3] * w_end
+        solve_right(L_out[i], G_cur, cr_p, ur_p, hr_p, hr_R, pole_r)
 
         # Left arm:
         #   - f=20..74: rigidly locked to plunger T-handle (WPN_SOCKET_Magazine) -> ZERO slip during ram & flick!
@@ -457,13 +493,22 @@ def upgrade_clip(cname: str, L_src: np.ndarray, L_idle0: np.ndarray, is_empty: b
         else:
             # Start (<16) and Return/Pump (>=88): carry left hand cleanly with gun overlay!
             if i >= 88:
-                hl_p = p_rt + R_rt @ (unit_R(G_src[i, i_rt]).T @ (G_src[i, i_hl, :3, 3] - G_src[i, i_rt, :3, 3]))
-                hl_R = R_rt @ (unit_R(G_src[i, i_rt]).T @ unit_R(G_src[i, i_hl]))
-                solve_left(L_out[i], G_cur, G_src[i, i_cl, :3, 3], G_src[i, i_ul, :3, 3], hl_p, hl_R, G_src[i, i_ll, :3, 3] + d_pos[i] * 0.5)
+                hl_rel_src_p = unit_R(G_src[i, i_rt]).T @ (G_src[i, i_hl, :3, 3] - G_src[i, i_rt, :3, 3])
+                hl_rel_src_R = unit_R(G_src[i, i_rt]).T @ unit_R(G_src[i, i_hl])
+                hl_rel_p = hl_rel_src_p * (1.0 - w_end) + hl_in_rt_idle_p * w_end
+                hl_rel_R = slerp_R(hl_rel_src_R, hl_in_rt_idle_R, w_end) if w_end > 0.0 else hl_rel_src_R
+                hl_p = p_rt + R_rt @ hl_rel_p
+                hl_R = R_rt @ hl_rel_R
+                cl_p = G_src[i, i_cl, :3, 3] * (1.0 - w_end) + G_id0[i_cl, :3, 3] * w_end
+                ul_p = G_src[i, i_ul, :3, 3] * (1.0 - w_end) + G_id0[i_ul, :3, 3] * w_end
+                pole_l = (G_src[i, i_ll, :3, 3] + d_pos[i] * 0.5) * (1.0 - w_end) + G_id0[i_ll, :3, 3] * w_end
+                solve_left(L_out[i], G_cur, cl_p, ul_p, hl_p, hl_R, pole_l)
             elif i > 0:
+                w_st = float(q5(min(i, 8) / 8.0))
                 hl_p = G_src[i, i_hl, :3, 3] + d_pos[i] * (1.0 - smoothstep(4.0, 14.0, float(i)))
                 hl_R = unit_R(G_src[i, i_hl])
-                solve_left(L_out[i], G_cur, G_src[i, i_cl, :3, 3], G_src[i, i_ul, :3, 3], hl_p, hl_R, G_src[i, i_ll, :3, 3])
+                pole_l = G_id0[i_ll, :3, 3] * (1.0 - w_st) + G_src[i, i_ll, :3, 3] * w_st
+                solve_left(L_out[i], G_cur, G_src[i, i_cl, :3, 3], G_src[i, i_ul, :3, 3], hl_p, hl_R, pole_l)
 
     # Exact 0.0000 cm start & end lock to idle[0]!
     L_out[0] = L_idle0.copy()
@@ -495,22 +540,41 @@ def upgrade_clip(cname: str, L_src: np.ndarray, L_idle0: np.ndarray, is_empty: b
     out_npz = OUT_DIR / f"A_M870_MW19_{cname}.npz"
     pack_npz(L_out, out_npz, fps=fps)
 
-    # Audit bone lengths, coaxial rail lock, and exact seams
+    # Audit bone lengths, coaxial rail lock, exact seams, and tail frame continuity!
     G_chk = fk_all(L_out)
     l1_l = float(np.linalg.norm(P_REF[IDX["lowerarm_l"]] - P_REF[IDX["upperarm_l"]]))
     l2_l = float(np.linalg.norm(P_REF[IDX["hand_l"]] - P_REF[IDX["lowerarm_l"]]))
+    l1_r = float(np.linalg.norm(P_REF[IDX["lowerarm_r"]] - P_REF[IDX["upperarm_r"]]))
+    l2_r = float(np.linalg.norm(P_REF[IDX["hand_r"]] - P_REF[IDX["lowerarm_r"]]))
     err_l = max(
         float(np.max(np.abs(np.linalg.norm(G_chk[:, i_ll, :3, 3] - G_chk[:, i_ul, :3, 3], axis=-1) - l1_l)) / l1_l * 100.0),
         float(np.max(np.abs(np.linalg.norm(G_chk[:, i_hl, :3, 3] - G_chk[:, i_ll, :3, 3], axis=-1) - l2_l)) / l2_l * 100.0),
+    )
+    err_r = max(
+        float(np.max(np.abs(np.linalg.norm(G_chk[:, i_lr, :3, 3] - G_chk[:, i_ur, :3, 3], axis=-1) - l1_r)) / l1_r * 100.0),
+        float(np.max(np.abs(np.linalg.norm(G_chk[:, i_hr, :3, 3] - G_chk[:, i_lr, :3, 3], axis=-1) - l2_r)) / l2_r * 100.0),
     )
     # Check coaxial XZ lock of plunger in WPN_Shell across f=43..74
     xz_errs = []
     for f in range(43, 75):
         pr = unit_R(G_chk[f, i_sh]).T @ (G_chk[f, i_mg, :3, 3] - G_chk[f, i_sh, :3, 3])
         xz_errs.append(math.hypot(pr[0] - p_mg_in_sh_base[0], pr[2] - p_mg_in_sh_base[2]))
+    # Check last-frame local & component step across all non-prop bones (must be near zero!)
+    tail_dp, tail_da, tail_da_b = 0.0, 0.0, ""
+    for bi, bn in enumerate(NAMES):
+        if bi in (i_sh, i_mg):
+            continue
+        dp = float(np.linalg.norm(G_chk[-1, bi, :3, 3] - G_chk[-2, bi, :3, 3]))
+        da_g = math.degrees(float(np.linalg.norm(Rotation.from_matrix(unit_R(G_chk[-1, bi]) @ unit_R(G_chk[-2, bi]).T).as_rotvec())))
+        da_l = math.degrees(float(np.linalg.norm(Rotation.from_matrix(unit_R(L_out[-1, bi]) @ unit_R(L_out[-2, bi]).T).as_rotvec())))
+        tail_dp = max(tail_dp, dp)
+        if max(da_g, da_l) > tail_da:
+            tail_da, tail_da_b = max(da_g, da_l), bn
     s0 = float(np.linalg.norm(G_chk[0, i_hl, :3, 3] - G_id0[i_hl, :3, 3]))
     s1 = float(np.linalg.norm(G_chk[-1, i_hl, :3, 3] - G_id0[i_hl, :3, 3]))
-    print(f"  UPGRADED {cname:14s} | keys={T:3d} lenErr={err_l:.5f}% maxXZ_lock={max(xz_errs):.4f}cm seam=[{s0:.4f},{s1:.4f}]cm dropF=74({74/60:.4f}s)", flush=True)
+    assert err_l < 0.005 and err_r < 0.005, f"Bone length err too high: L={err_l:.4f}% R={err_r:.4f}%"
+    assert tail_dp < 0.05 and tail_da < 0.50, f"Tail snap detected on {cname}: dp={tail_dp:.4f}cm da={tail_da:.3f}deg({tail_da_b})"
+    print(f"  UPGRADED {cname:14s} | keys={T:3d} lenErr=[L:{err_l:.5f}%,R:{err_r:.5f}%] maxXZ_lock={max(xz_errs):.4f}cm seam=[{s0:.4f},{s1:.4f}]cm tailStep=({tail_dp:.4f}cm,{tail_da:.3f}deg:{tail_da_b})", flush=True)
     return cam_samples
 
 

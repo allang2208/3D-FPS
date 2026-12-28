@@ -9,6 +9,9 @@
 #include "LMG201WeaponAssets.h"
 #include "M249ReloadTiming.h"
 #include "M249SideMagazine.h"
+#include "SVDMW19Assets.h"
+#include "SVCHWeaponAssets.h"
+#include "SVCHMW19Assets.h"
 #include "FPSGunplayAnimInstance.h"
 
 // Stabilizes bipod-mounted M24 firing bolt cycles and mounted reloads across
@@ -366,6 +369,8 @@ struct FM24BipodBoltStabilizeNode : FAnimNode_Base
         else if (Mode == EBipodStabilizeMode::M249BoxReload || Mode == EBipodStabilizeMode::M249BoxReloadEmpty
             || Mode == EBipodStabilizeMode::M249SideReload || Mode == EBipodStabilizeMode::M249SideReloadEmpty)
             Up = RefGun.TransformVectorNoScale(M249WeaponAssets::SightUp).GetSafeNormal();
+        else if (Mode == EBipodStabilizeMode::SVCHReload || Mode == EBipodStabilizeMode::SVCHReloadEmpty)
+            Up = RefGun.TransformVectorNoScale(SVCHWeaponAssets::SightUp).GetSafeNormal();
         if (Up.IsNearlyZero()) Up = FVector::UpVector;
         FVector Right = FVector::CrossProduct(Up, Fwd).GetSafeNormal();
         if (Right.IsNearlyZero()) Right = FVector::ForwardVector;
@@ -543,6 +548,43 @@ struct FM24BipodBoltStabilizeNode : FAnimNode_Base
             AddImpulse(LMG201WeaponAssets::ClothEventTime(LMG201WeaponAssets::ClothBoxSeat, bEmpty), .20f, 24.f, .04f, 0.f, .12f, .22f, -.14f);
             AddImpulse(LMG201WeaponAssets::ClothEventTime(LMG201WeaponAssets::ClothBeltSeat, bEmpty), .16f, 24.f, 0.f, -.04f, -.06f, -.12f, .10f);
             AddImpulse(LMG201WeaponAssets::ClothEventTime(LMG201WeaponAssets::ClothCoverClose, bEmpty), .22f, 28.f, .04f, 0.f, -.14f, -.32f, .16f);
+            break;
+        }
+        case EBipodStabilizeMode::SVDReload:
+        {
+            KeepPos = .05f;
+            KeepRot = .16f;
+            AddImpulse(0.50f, .16f, 22.f, 0.f, 0.f, -.06f, -.14f, .12f);
+            AddImpulse(SVDMW19Assets::ReloadInsert, .18f, 28.f, .04f, 0.f, .12f, .24f, -.14f);
+            break;
+        }
+        case EBipodStabilizeMode::SVDReloadEmpty:
+        {
+            const float ChargePhase = FMath::SmoothStep(SVDMW19Assets::ReloadEmptyCycleBegin - .15f, SVDMW19Assets::ReloadEmptyCycleBegin + .10f, SourceTime);
+            KeepPos = FMath::Lerp(.05f, .025f, ChargePhase);
+            KeepRot = FMath::Lerp(.16f, .08f, ChargePhase);
+            AddImpulse(0.80f, .16f, 22.f, 0.f, 0.f, -.06f, -.14f, .12f);
+            AddImpulse(SVDMW19Assets::ReloadEmptyInsert, .18f, 28.f, .04f, 0.f, .12f, .24f, -.14f);
+            AddImpulse(SVDMW19Assets::ReloadEmptyCycleBegin, .16f, 26.f, -.14f, .03f, 0.f, .18f, .16f);
+            AddImpulse(SVDMW19Assets::ReloadEmptyReady, .20f, 32.f, .14f, -.03f, -.06f, -.24f, -.16f);
+            break;
+        }
+        case EBipodStabilizeMode::SVCHReload:
+        {
+            KeepPos = .05f;
+            KeepRot = .16f;
+            AddImpulse(0.63f, .16f, 22.f, 0.f, 0.f, -.06f, -.14f, .12f);
+            AddImpulse(SVCHMW19Assets::ReloadInsert, .18f, 28.f, .04f, 0.f, .12f, .24f, -.14f);
+            break;
+        }
+        case EBipodStabilizeMode::SVCHReloadEmpty:
+        {
+            const float ChargePhase = FMath::SmoothStep(SVCHMW19Assets::ReloadEmptyCycleBegin - .12f, SVCHMW19Assets::ReloadEmptyCycleBegin + .10f, SourceTime);
+            KeepPos = FMath::Lerp(.05f, .025f, ChargePhase);
+            KeepRot = FMath::Lerp(.16f, .08f, ChargePhase);
+            AddImpulse(0.36f, .16f, 22.f, 0.f, 0.f, -.06f, -.14f, .12f);
+            AddImpulse(SVCHMW19Assets::ReloadEmptyInsert, .18f, 28.f, .04f, 0.f, .12f, .24f, -.14f);
+            AddImpulse(SVCHMW19Assets::ReloadEmptyReady, .18f, 30.f, .10f, -.03f, -.06f, -.20f, -.14f);
             break;
         }
         default:

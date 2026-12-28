@@ -3,8 +3,11 @@
 #include "Super90ForegripAssets.h"
 #include "M870OpticAssets.h"
 #include "Saiga12KSpecialStockAssets.h"
-#include "MuzzleBrakeAssets.h"
-#include "SuppressorAssets.h"
+#include "LegendaryTacticalStock.h"
+#include "ShotgunChokeAssets.h"
+#include "ShotgunBirdcageAssets.h"
+#include "ShotgunSuppressorAssets.h"
+#include "ShotgunDuckbillAssets.h"
 #include "ThermalScopeAssets.h"
 #include "EOTech552Assets.h"
 #include "LPVO1to6XAssets.h"
@@ -21,9 +24,12 @@ inline FString MeshPath(const FString& Key)
  if(Key==TEXT("eoth_holographic"))return EOTech552Assets::MeshPath(TEXT("ue_saiga12k"));
  if(Key==TEXT("lpvo_1_6x"))return LPVO1to6XAssets::MeshPath(TEXT("ue_saiga12k"));
  if(Key==TEXT("lpvo_ring"))return LPVO1to6XAssets::RingPath();
- if(MuzzleBrakeAssets::IsUpgradedKey(Key))return MuzzleBrakeAssets::MeshPathForFamily(TEXT("S12K"),Key);
- if(SuppressorAssets::IsUpgradedKey(Key))return SuppressorAssets::MeshPathForFamily(TEXT("S12K"),Key);
+ if(Key==ShotgunChokeAssets::Part)return ShotgunChokeAssets::MeshPath;
+ if(Key==ShotgunBirdcageAssets::Part)return ShotgunBirdcageAssets::MeshPath;
+ if(Key==ShotgunSuppressorAssets::Part)return ShotgunSuppressorAssets::MeshPath;
+ if(Key==ShotgunDuckbillAssets::Part)return ShotgunDuckbillAssets::MeshPath;
  if(Key==Saiga12KSpecialStockAssets::Part)return Saiga12KSpecialStockAssets::MeshPath;
+ if(Key==LegendaryTacticalStock::Part)return LegendaryTacticalStock::MeshPath(TEXT("ue_saiga12k"));
  return TEXT("/Game/Weapons/Saiga12K/Detail20261018/Attachments/SM_Saiga12K_")+Key;
 }
 // Private inspect layers retain the installed grip's contact and route the
@@ -37,7 +43,7 @@ inline bool SupportsStock(const FString& V)
 inline bool SupportsRearGrip(const FString& V)
 { return V==TEXT("phantom_reargrip")||V==TEXT("stable_antislip_reargrip")||V==TEXT("balanced_reargrip"); }
 inline bool SupportsMuzzle(const FString& V)
-{ return V==TEXT("shotgun_choke")||V==TEXT("shotgun_birdcage_flash_hider")||V==TEXT("shotgun_suppressor")||V==TEXT("shotgun_duckbill")||MuzzleBrakeAssets::IsUpgradedKey(V)||SuppressorAssets::IsUpgradedKey(V); }
+{ return V==TEXT("shotgun_choke")||V==TEXT("shotgun_birdcage_flash_hider")||V==TEXT("shotgun_suppressor")||V==TEXT("shotgun_duckbill"); }
 inline FTransform RootCentimetres(){return FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f));}
 // The fitted receiver rail has a 19.28 mm wing, matching the shared saddles.
 inline FTransform RailMount(){return FTransform(FRotator(0,90,0),FVector(.0008,.06,.092),FVector(.01f));}

@@ -1,4 +1,5 @@
 #include "WeaponBipodDeploymentComponent.h"
+#include "UnifiedBipod201Assets.h"
 #include "LMG201WeaponAssets.h"
 #include "M249WeaponAssets.h"
 #include "M249Bipod.h"
@@ -70,10 +71,7 @@ bool FeetShareSurface(const FVector& A,const FVector& B,float SlopeDegrees)
 
 bool BipodPartInstalled(const FString& Definition,const FString& Part)
 {
-    if(Definition==M249WeaponAssets::Definition)return M249WeaponAssets::HasFactoryBipod(Part);
-    return Definition==M24WeaponAssets::Definition?Part==M24Bipod::Id:
-        Definition==PKMLowpolyWeaponAssets::Definition?Part==TEXT("pkm_bipod"):
-        Definition==LMG201WeaponAssets::Definition&&LMG201WeaponAssets::HasFactoryBipod(Part);
+    return UnifiedBipod201Assets::IsInstalled(Definition,Part);
 }
 
 bool IsBipodSupport(const FHitResult& Hit)
@@ -115,42 +113,50 @@ bool UWeaponBipodDeploymentComponent::IsM24() const
 
 bool UWeaponBipodDeploymentComponent::HasHandDeployment() const
 {
+    // All 6 LMG/Sniper platforms (QJB-201, PKM, M249, M24, SVD, SVCh) share the unified
+    // QJB-201 standard bipod_in / bipod_out animations while keeping legs in the open legs-down posture.
     const auto* C=Character.Get();
-    return IsM24()||(C&&(C->IsLocallyControlled()?C->ActiveInventoryWeaponDefinition==M249WeaponAssets::Definition
-        :EquippedDefinition()==M249WeaponAssets::Definition));
+    return C && UnifiedBipod201Assets::MatchesRifle(C->AKMViewmodel)
+        && (C->BipodInAnimation != nullptr || C->BipodOutAnimation != nullptr);
 }
 
 float UWeaponBipodDeploymentComponent::TransitionDuration(bool bDeploy) const
-{return IsM24()?M24Bipod::Duration:HasHandDeployment()?M249BipodAnimation::Duration:(bDeploy?.32f:.16f);}
+{
+    return bDeploy ? UnifiedBipod201Assets::DeployDurationSeconds : UnifiedBipod201Assets::ReleaseDurationSeconds;
+}
 
 float UWeaponBipodDeploymentComponent::PlacementBlend() const
-{return HasHandDeployment()?M24Bipod::Seat(Blend):Blend;}
+{
+    return UnifiedBipod201Assets::Quintic(Blend);
+}
 
 float UWeaponBipodDeploymentComponent::AimPresentationWeight() const
-{return HasHandDeployment()&&(bRequested||Blend>UE_SMALL_NUMBER)?PlacementBlend():1.f;}
+{
+    return (bRequested || Blend > UE_SMALL_NUMBER) ? FMath::Lerp(0.42f, 1.f, PlacementBlend()) : 1.f;
+}
 
 bool UWeaponBipodDeploymentComponent::BlocksFire() const
-{return (bRequested||(HasHandDeployment()&&Blend>UE_SMALL_NUMBER))&&!IsDeployed();}
+{
+    return (bRequested || (HasHandDeployment() && Blend > UE_SMALL_NUMBER)) && !IsDeployed();
+}
 
 void UWeaponBipodDeploymentComponent::ApplyHandPose(UFPSGunplayAnimInstance& Animation) const
 {
     const auto* C=Character.Get();
     if(!HasHandDeployment()||!C||Blend<=UE_SMALL_NUMBER||Blend>=.9999f||C->WeaponState!=EAKMWeaponState::Idle)return;
-    const auto* Entry=C->WeaponGripProfiles.Find(TEXT("bipod"));
-    auto* Profile=Entry?Entry->Get():nullptr;
-    const int32 Index=IsM24()&&C->MagazineAttachmentId==M24Attachments::ExtendedMagazine?1:0;
-    if(!Profile||!Profile->Clips.IsValidIndex(Index))return;
-    Animation.ActionClip=Profile->Clips[Index].Playback();
-    Animation.ActionTime=Blend*M24Bipod::PoseDuration;
-    Animation.ActionAlpha=M24Bipod::Ease(0.f,.025f,Animation.ActionTime)
-        *(1.f-M24Bipod::Ease(.44f,M24Bipod::PoseDuration,Animation.ActionTime));
-    // M24 keeps its grip-family deltas. M249 contains its native grip,
-    // complete arms and weapon pullback in one reversible sequence.
-    Animation.ActionGripProfile=IsM24()?Animation.GripProfile.Get():Profile;
-    if(M249WeaponAssets::Matches(C->AKMViewmodel)&&Animation.GripProfile
-        &&Animation.GripProfile->Find(Profile->Clips[Index].Base))
-        Animation.ActionGripProfile=Animation.GripProfile;
-    Animation.bGripAction=false;Animation.bGripActionAim=false;
+    UAnimSequence* BipodClip=bRequested?C->BipodInAnimation.Get():C->BipodOutAnimation.Get();
+    if(!BipodClip)return;
+    const float Len=FMath::Max(.05f,BipodClip->GetPlayLength());
+    const float Progress=FMath::Clamp(bRequested?Blend:(1.f-Blend),0.f,1.f);
+    Animation.ActionClip=BipodClip;
+    Animation.ActionTime=Progress*Len;
+    // C2 quintic entry & exit envelope layered atop 0.000-deg zero-seam 201-standard clips.
+    Animation.ActionAlpha=UnifiedBipod201Assets::Quintic(Progress/.12f)
+        *(1.f-UnifiedBipod201Assets::Quintic((Progress-.86f)/.14f));
+    Animation.ActionGripProfile=nullptr;
+    // Preserve installed foregrip layer (angled/vertical/canted/prism/stability) during deploy/release.
+    Animation.bGripAction=Animation.bGripIdle;
+    Animation.bGripActionAim=false;
     Animation.M24BipodBoltStabilizeAlpha=0.f;Animation.M24BipodBoltTime=0.f;Animation.BipodStabilizeMode=0;
 }
 
@@ -205,20 +211,16 @@ FWeaponHandling UWeaponBipodDeploymentComponent::ApplyStability(const FWeaponHan
 
 void UWeaponBipodDeploymentComponent::FireDeployCue(bool bSeat)
 {
-    auto* C=Character.Get();if(!C||!GetWorld())return;
-    if(HasHandDeployment())
-    {
-        // Cached weapon mechanical clicks share the hand/hinge clock.
-        USoundBase* Sound=bSeat?C->MagSeatSound.Get():C->MagOutSound.Get();
-        if(Sound)UGameplayStatics::PlaySoundAtLocation(this,Sound,C->FirstPersonCamera->GetComponentLocation(),bSeat?.42f:.25f,1.12f);
-        return;
-    }
-    // 复用 PKM 换弹处理弹链的两段录音：抬带（起手）与坐带咔哒（落位）。
+    auto* C=Character.Get();
+    const UWorld* W=GetWorld();
+    const UGameInstance* GI=W?W->GetGameInstance():nullptr;
+    if(!C||!W||W->GetNetMode()==NM_DedicatedServer||IsRunningDedicatedServer()||(GI&&GI->IsDedicatedServerInstance()))return;
+    // Unified metallic unlatch / seat-thud cues shared by all 6 QJB-201 bipod platforms (preloaded/cached).
     const FString Path=PKMLowpolyWeaponAssets::ReloadSoundPath(bSeat?TEXT("BeltSeat"):TEXT("BeltLift"));
     auto* Sound=C->GetCachedMechanicalSound(Path);
-    if(!Sound){UE_LOG(LogTemp,Warning,TEXT("PKM bipod %s cue missing: %s"),bSeat?TEXT("seat"):TEXT("lift"),*Path);return;}
+    if(!Sound){UE_LOG(LogTemp,Warning,TEXT("Bipod %s cue missing: %s"),bSeat?TEXT("seat"):TEXT("lift"),*Path);return;}
     const FVector At=C->FirstPersonCamera?C->FirstPersonCamera->GetComponentLocation():C->GetActorLocation()+FVector(0,0,90);
-    UGameplayStatics::PlaySoundAtLocation(this,Sound,At,bSeat?1.28f:.75f,FMath::FRandRange(.96f,1.05f));
+    UGameplayStatics::PlaySoundAtLocation(this,Sound,At,bSeat?1.18f:.72f,FMath::FRandRange(.97f,1.05f));
 }
 
 void UWeaponBipodDeploymentComponent::BeginPlay()
@@ -239,7 +241,7 @@ void UWeaponBipodDeploymentComponent::EndPlay(const EEndPlayReason::Type Reason)
 UPKMBipodComponent* UWeaponBipodDeploymentComponent::EquippedBipod() const
 {
     auto* C=Character.Get();
-    if(!C || !C->bInventoryWeaponReady || (!PKMLowpolyWeaponAssets::Matches(C->AKMViewmodel)&&!LMG201WeaponAssets::Matches(C->AKMViewmodel)&&!M24Bipod::Matches(C->AKMViewmodel)&&!M249WeaponAssets::Matches(C->AKMViewmodel)))return nullptr;
+    if(!C || !C->bInventoryWeaponReady || !UnifiedBipod201Assets::MatchesRifle(C->AKMViewmodel))return nullptr;
     auto* Part=Cast<UPKMBipodComponent>(PKMLowpolyWeaponAssets::FindBipod(C));
     return Part && Part->IsVisible() && !Part->bHiddenInGame ? Part : nullptr;
 }
@@ -525,16 +527,10 @@ bool UWeaponBipodDeploymentComponent::TryDeployFromADS()
     auto* C=Character.Get();auto* Part=EquippedBipod();
     if(bRequested && C && C->bIsAiming && Part && Eligible(true))return true;
     if(!Eligible() || !C || !C->bIsAiming || C->bFireHeld || !Part)return false;
-    if(HasHandDeployment()&&!C->WeaponGripProfiles.Contains(TEXT("bipod")))return false;
     if(IsM24()&&C->IsRevolverFireActionPlaying())return false;
     if(bRequested)return true;
-    // A quick release/re-aim is another deliberate ADS entry. Finish the old
-    // release before measuring new support instead of losing that input.
-    if(Blend>UE_SMALL_NUMBER)
-    {
-        if(HasHandDeployment()){bPendingReaim=PendingReloadWeapon.IsEmpty();return false;}
-        Release(true);
-    }
+    // Smooth mid-fold re-aim: retain current Blend so legs & rifle seamlessly reverse back into deploy with zero snap!
+    const float ResumeBlend = (Blend > UE_SMALL_NUMBER && Bipod.Get() == Part) ? Blend : 0.f;
     RestoreCameraOffset();FSupport Candidate;
     if(!FindSupport(*Part,Candidate)){bCandidate=false;return false;}
     Bipod=Part;Support=Candidate;InitialAim=C->GetControlRotation();
@@ -542,7 +538,8 @@ bool UWeaponBipodDeploymentComponent::TryDeployFromADS()
     InitialAim.Yaw=Candidate.MountYaw;
     EntryAimPitch=FRotator::NormalizeAxis(InitialAim.Pitch);
     InitialAim.Pitch=0.f;InitialAim.Roll=0.f;
-    PawnAnchor=C->GetActorLocation();bRequested=true;bCandidate=false;bSeatFired=false;bPendingReaim=false;
+    PawnAnchor=C->GetActorLocation();bRequested=true;bCandidate=false;bSeatFired=false;bLatchFired=false;bPendingReaim=false;
+    Blend=ResumeBlend;
     NextSupportProbe=GetWorld()->GetTimeSeconds()+BipodSupportInterval;
     // Consume the input accumulated before the ADS event. Otherwise a held W
     // can move the pawn once more before the new movement lock takes effect.
@@ -553,7 +550,9 @@ bool UWeaponBipodDeploymentComponent::TryDeployFromADS()
     ConfirmedDeployment=FWeaponBipodNetState();
     ServerDeploy(LocalSequence,C->ActiveInventoryWeapon,Support.Feet[0],Support.Feet[1],Support.Anchor,InitialAim);
     if(!bRequested)return false;
-    if(!HasHandDeployment())FireDeployCue(false);
+    FireDeployCue(false);
+    Part->SetDeploymentState(Blend, true, false);
+    Part->AddImpactImpulse(0.55f, false);
     SetComponentTickEnabled(true);return true;
 }
 
@@ -566,13 +565,17 @@ void UWeaponBipodDeploymentComponent::Release(bool bImmediate)
         if(C->IsLocallyControlled())ServerRelease(++LocalSequence);
         else if(C->HasAuthority())PublishRelease();
     }
-    bRequested=false;bCandidate=false;bSeatFired=false;SettleClock=-1.f;
-    if(auto* Part=Bipod.Get())Part->SetLegsFrozen(false); // 解除即恢复两腿自然摆动，防止冻结泄漏
+    bRequested=false;bCandidate=false;bSeatFired=false;bLatchFired=false;SettleClock=-1.f;
+    if(auto* Part=Bipod.Get())
+    {
+        Part->SetDeploymentState(bImmediate ? 0.f : Blend, false, false);
+        if(WasRequested && !bImmediate)Part->AddImpactImpulse(0.45f, false);
+    }
     if(bImmediate)
     {
         PendingReloadWeapon.Reset();bPendingReaim=false;
         Blend=0.f;RestoreCameraOffset();
-        if(auto* Part=Bipod.Get()){Part->SetDeploymentContacts(FVector::ZeroVector,FVector::ZeroVector,0.f);Part->SetM24DeploymentTime(0.f);Part->SetM249DeploymentWeight(0.f);}
+        if(auto* Part=Bipod.Get()){Part->SetDeploymentContacts(FVector::ZeroVector,FVector::ZeroVector,0.f);Part->SetDeploymentState(0.f,false,false);}
         Bipod.Reset();SetComponentTickEnabled(false);
     }
 }
@@ -584,8 +587,7 @@ void UWeaponBipodDeploymentComponent::Advance(float DeltaSeconds)
     {
         if(C->HasAuthority())AdvanceRemoteAuthority(DeltaSeconds);
         else {bRequested=NetDeployment.bActive;Blend=FMath::FInterpConstantTo(Blend,bRequested?1.f:0.f,DeltaSeconds,1.f/TransitionDuration(bRequested));}
-        if(IsM24())if(auto* Part=EquippedBipod())Part->SetM24DeploymentTime(Blend*M24Bipod::Duration);
-        if(auto* Part=EquippedBipod())Part->SetM249DeploymentWeight(M249BipodAnimation::LegWeight(Blend));
+        if(auto* Part=EquippedBipod())Part->SetDeploymentState(Blend, bRequested, bRequested && Blend >= .999f);
         return;
     }
     const bool Allowed=Eligible(bRequested);const double Now=GetWorld()->GetTimeSeconds();
@@ -597,28 +599,33 @@ void UWeaponBipodDeploymentComponent::Advance(float DeltaSeconds)
         || FVector::DistSquared(C->GetActorLocation(),PawnAnchor)>4. || !SupportStillValid(Probe)))Release();
     // 锁定兜底：击退等外力给到的速度每帧掐掉，角色钉在架设点（>2cm 位移仍走解除）。
     if(bRequested){if(auto* M=C->GetCharacterMovement();!M->Velocity.IsNearlyZero())M->StopMovementImmediately();}
-    const float PreviousSeconds=Blend*M24Bipod::Duration;
+    const float PreviousBlend=Blend;
     // Complete the native right-hand bolt cycle before the left hand folds.
     if(!(IsM24()&&!bRequested&&C->IsRevolverFireActionPlaying()))
         Blend=FMath::FInterpConstantTo(Blend,bRequested?1.f:0.f,DeltaSeconds,1.f/TransitionDuration(bRequested));
-    if(auto* Part=Bipod.Get())Part->SetM24DeploymentTime(Blend*M24Bipod::Duration);
-    if(auto* Part=Bipod.Get())Part->SetM249DeploymentWeight(M249BipodAnimation::LegWeight(Blend));
-    if(HasHandDeployment())
-    {
-        const float Seconds=Blend*M24Bipod::Duration;
-        for(const float Contact:{M24Bipod::GripContact,M24Bipod::PullComplete})
-            if((PreviousSeconds<Contact&&Seconds>=Contact)||(PreviousSeconds>Contact&&Seconds<=Contact))
-                FireDeployCue(bRequested?Contact==M24Bipod::PullComplete:Contact==M24Bipod::GripContact);
-    }
+    auto* ActivePart=Bipod.Get();
+    if(ActivePart)ActivePart->SetDeploymentState(Blend, bRequested, bRequested && Blend >= .82f);
     if(bRequested)ClampAim();
-    // 完全落位的瞬间：坐弹链咔哒 + 起枪身衰减抖（表现"架在固体上"的沉降）。
-    if(bRequested&&!bSeatFired&&Blend>=.999f){bSeatFired=true;SettleClock=0.f;if(!HasHandDeployment())FireDeployCue(true);}
+    // Legs plant onto cover at Blend=0.82 -> seat thud + damped steel settle bounce!
+    if(bRequested && !bSeatFired && Blend >= .82f)
+    {
+        bSeatFired=true;SettleClock=0.f;
+        FireDeployCue(true);
+        if(ActivePart)ActivePart->AddImpactImpulse(1.15f, false);
+    }
+    // Legs unseat cleanly off cover during release at Blend=0.20 -> subtle mechanical lift click & free-swing impulse!
+    if(!bRequested && !bLatchFired && PreviousBlend > .20f && Blend <= .20f)
+    {
+        bLatchFired=true;
+        FireDeployCue(false);
+        if(ActivePart)ActivePart->AddImpactImpulse(0.85f, false);
+    }
     if(bRequested&&Blend>=.999f&&!PendingReloadWeapon.IsEmpty()&&PendingReloadWeapon==C->ActiveInventoryWeapon)
     {
         PendingReloadWeapon.Reset();
         C->ReloadPressed();
     }
-    if(SettleClock>=0.f){SettleClock+=DeltaSeconds;if(SettleClock>.9f)SettleClock=-1.f;}
+    if(SettleClock>=0.f){SettleClock+=DeltaSeconds;if(SettleClock>.75f)SettleClock=-1.f;}
     if(!bRequested && Blend<=UE_SMALL_NUMBER)
     {
         const bool bReaim=HasHandDeployment()&&Bipod.IsValid()&&bPendingReaim;
@@ -628,7 +635,6 @@ void UWeaponBipodDeploymentComponent::Advance(float DeltaSeconds)
         if(bReload)C->ReloadPressed();
         else if(bReaim&&Allowed&&C->bAimHeld&&C->bIsAiming)
         {
-            // A re-aim during folding queues a fresh, continuous acquisition.
             C->SetAimingState(false);
             C->ADSProgress=C->ADSStartProgress=0.f;C->ADSStartedAt=Now;
             C->SetAimingState(true);
@@ -681,30 +687,16 @@ void UWeaponBipodDeploymentComponent::ApplyPresentation(bool bAfterPose)
         C->FirstPersonCamera->SetWorldLocation(Eye+Delta);
         AppliedCameraOffset=C->FirstPersonCamera->GetRelativeLocation()-Before;
     }
-    // 2026-09-23 用户要求：架设期间不再对脚架做动画——两腿固定在默认下垂姿态，不随
-    // 枪体旋转/平移解算接触点（穿模可接受）；解除后恢复正常摆动表现。
-    if(HasHandDeployment())
+    // Unified QJB-201 articulated legs: driven continuously by SetDeploymentState (86-deg spring unfold/fold + dual-DOF damping).
+    Part->SetDeploymentContacts(FVector::ZeroVector,FVector::ZeroVector,0.f);
+    Part->SetDeploymentState(Blend, bRequested, bRequested && Blend >= .82f);
+    // Subtle damped gun-body settle resonance right as legs seat onto cover (complements bipod_in & leg bounce).
+    if(bAfterPose&&SettleClock>=0.f&&C->AKMViewmodel)
     {
-        // Keep the authored unfold/fold clock, then hold the opened rest pose
-        // just like the machine guns. Looking around must not drive leg IK or
-        // turn a visual reach/clearance limit into support loss or lost bonuses.
-        Part->SetDeploymentContacts(FVector::ZeroVector,FVector::ZeroVector,0.f);
-        Part->SetM24DeploymentTime(Blend*M24Bipod::Duration);
-        Part->SetM249DeploymentWeight(M249BipodAnimation::LegWeight(Blend));
-    }
-    else
-    {
-        Part->SetLegsFrozen(bRequested);
-        if(!bRequested)Part->SetDeploymentContacts(FVector::ZeroVector,FVector::ZeroVector,0.f);
-    }
-    // 落位沉降抖：骨骼姿态与相机修正都定稿之后再叠加，只动枪身——两腿钉死在默认
-    // 下垂，视觉上是枪体坐实在架点上，镜头与手臂不受扰。
-    if(bAfterPose&&!HasHandDeployment()&&SettleClock>=0.f&&C->AKMViewmodel)
-    {
-        const float Decay=FMath::Exp(-SettleClock*7.5f);
+        const float Decay=FMath::Exp(-SettleClock*9.0f);
         if(Decay>.01f)
             C->AKMViewmodel->AddRelativeRotation(FRotator(
-                FMath::Sin(SettleClock*38.f)*Decay*1.8f,0.f,FMath::Sin(SettleClock*27.f+1.7f)*Decay*1.05f));
+                FMath::Sin(SettleClock*36.f)*Decay*0.95f,0.f,FMath::Sin(SettleClock*26.f+1.5f)*Decay*0.55f));
         else SettleClock=-1.f;
     }
 }
@@ -755,7 +747,7 @@ float UWeaponBipodDeploymentComponent::HandlingBlend() const
     const auto* State=GetWorld()->GetGameState();
     const double Now=State?State->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds();
     const float Confirmed=FMath::Min(Blend,float(FMath::Clamp((Now-Deployment.StartedAt)/TransitionDuration(true),0.,1.)));
-    return HasHandDeployment()?M24Bipod::Seat(Confirmed):Confirmed;
+    return UnifiedBipod201Assets::Quintic(Confirmed);
 }
 
 FString UWeaponBipodDeploymentComponent::EquippedDefinition() const
@@ -771,7 +763,7 @@ bool UWeaponBipodDeploymentComponent::AuthorityEligible(bool bContinuing) const
 {
     const auto* C=Character.Get();if(!C||!C->HasAuthority()||!C->Controller)return false;
     const FString Definition=EquippedDefinition();
-    if(Definition!=PKMLowpolyWeaponAssets::Definition&&Definition!=LMG201WeaponAssets::Definition&&Definition!=M24WeaponAssets::Definition&&Definition!=M249WeaponAssets::Definition)return false;
+    if(!UnifiedBipod201Assets::IsSupportedDefinition(Definition))return false;
     {
         const auto* Model=C->GetNetShadowProfile();
         if(!Model&&C->IsLocallyControlled())Model=GetWorld()->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
@@ -806,10 +798,8 @@ bool UWeaponBipodDeploymentComponent::ResolveServerSupport(const FWeaponBipodNet
     if(!WithinBipodReach(FVector(Proposed.Anchor)-Eye,100.f+MaximumCameraReach,Lowering,Rising))return false;
     // Aim is the destination of the presentation turn. Authority verifies the
     // world contacts relative to the pawn regardless of its incoming view.
-    const bool LMG=EquippedDefinition()==LMG201WeaponAssets::Definition;
-    const bool Sniper=EquippedDefinition()==M24WeaponAssets::Definition;
-    const float Span=EquippedDefinition()==M249WeaponAssets::Definition?float((M249Bipod::Pivots[0]+M249Bipod::Tips[0]-M249Bipod::Pivots[1]-M249Bipod::Tips[1]).Size()):Sniper?float((M24Bipod::Pivots[0]+M24Bipod::Tips[0]-M24Bipod::Pivots[1]-M24Bipod::Tips[1]).Size()):LMG?float((LMG201WeaponAssets::BipodPivotsCm[0]+LMG201WeaponAssets::BipodFeetCm[0]
-        -LMG201WeaponAssets::BipodPivotsCm[1]-LMG201WeaponAssets::BipodFeetCm[1]).Size()):12.469f;
+    // All 6 supported weapons mount the identical QJB-201 bipod legs and foot span.
+    const float Span=UnifiedBipod201Assets::FootSpanCm();
     const double Width=FVector::Dist2D(Proposed.FeetA,Proposed.FeetB);
     if(Width<Span*.5||Width>Span*1.5+4.||!FeetShareSurface(Proposed.FeetA,Proposed.FeetB,MaximumSlopeDegrees))return false;
     const FVector Center=(FVector(Proposed.FeetA)+FVector(Proposed.FeetB))*.5;

@@ -13231,5 +13231,676 @@
         "value": "弹匣"
       }
     ]
+  },
+  "mod_plan_ue_m1911_body_m1911_split_bolt": {
+    "id": "mod_plan_ue_m1911_body_m1911_split_bolt",
+    "name": "改造设计图·M1911·智能子弹追踪系统",
+    "type": "传说改造件设计图",
+    "category": "blueprint",
+    "rarity": "legendary",
+    "grade": "legendary",
+    "modification_tier": "legendary",
+    "mod_slot": "body",
+    "mod_option": "m1911_split_bolt",
+    "mod_option_name": "智能子弹追踪系统",
+    "mod_slot_label": "枪身主体",
+    "mod_weapons": [
+      "ue_m1911"
+    ],
+    "mod_scope_label": "M1911",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 800,
+    "sell_souls": 400,
+    "icon": "Icons/WovenScroll/mod_blueprint_legendary.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_legendary.png",
+    "icon_fallback": "改造设计图·M1911·智能子弹追踪系统",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignRed.MI_DesignRed",
+    "desc": "红绳封装的【传说级改造】设计图（适用：M1911 · 枪身主体）。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台的「智能子弹追踪系统」枪身，并同步解锁配套特殊改造「SB2 无框蓝宝石微型反射镜」与「硬化锻碳防滑纹」：常驻子弹物理伤害 +35%、暴击伤害 +25%、换弹速度 -25%，且每次射击命中目标后有 50% 概率额外发射 1 发完整继承攻击效果的蓝轨弧线弱点追踪弹（仍受障碍物阻挡）。已学会的设计图可在任意商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "传说级改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "M1911"
+      },
+      {
+        "name": "安装槽位",
+        "value": "枪身主体"
+      }
+    ]
+  },
+  "mod_plan_ue_m1911_optic_m1911_sb2_micro_reflex": {
+    "id": "mod_plan_ue_m1911_optic_m1911_sb2_micro_reflex",
+    "name": "改造设计图·M1911·SB2 无框蓝宝石微型反射镜",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "optic",
+    "mod_option": "m1911_sb2_micro_reflex",
+    "mod_option_name": "SB2 无框蓝宝石微型反射镜",
+    "mod_slot_label": "瞄具",
+    "mod_weapons": [
+      "ue_m1911"
+    ],
+    "mod_scope_label": "M1911",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·M1911·SB2 无框蓝宝石微型反射镜",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "金绳封装的【特殊改造】设计图（适用：M1911 · 瞄具）。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台的「SB2 无框蓝宝石微型反射镜」项目：常驻开镜耗时 -10%、枪械稳定性 +10%，内置光学无穷远冰蓝细锐尖顶全息准星，同时适配原厂与智能子弹追踪系统 M1911（解锁「智能子弹追踪系统」时亦会同步解锁）。已学会的设计图可在任意商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "M1911"
+      },
+      {
+        "name": "安装槽位",
+        "value": "瞄具"
+      }
+    ]
+  },
+  "mod_plan_ue_m1911_reargrip_m1911_sb2_grip": {
+    "id": "mod_plan_ue_m1911_reargrip_m1911_sb2_grip",
+    "name": "改造设计图·M1911·硬化锻碳防滑纹",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "reargrip",
+    "mod_option": "m1911_sb2_grip",
+    "mod_option_name": "硬化锻碳防滑纹",
+    "mod_slot_label": "握把防滑纹",
+    "mod_weapons": [
+      "ue_m1911"
+    ],
+    "mod_scope_label": "M1911",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·M1911·硬化锻碳防滑纹",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "金绳封装的【特殊改造】设计图（适用：M1911 · 握把防滑纹）。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台的「硬化锻碳防滑纹」专属防滑握把片（解锁「智能子弹追踪系统」时亦会同步解锁）：常驻腰射散布 -20%、后坐力 -10%、开镜耗时 +10%。已学会的设计图可在任意商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "M1911"
+      },
+      {
+        "name": "安装槽位",
+        "value": "握把防滑纹"
+      }
+    ]
+  },
+  "mod_plan_shared_muzzle_shotgun_choke": {
+    "id": "mod_plan_shared_muzzle_shotgun_choke",
+    "name": "改造设计图·收束器",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "muzzle",
+    "mod_option": "shotgun_choke",
+    "mod_option_name": "收束器",
+    "mod_slot_label": "枪口",
+    "mod_weapons": [
+      "*"
+    ],
+    "mod_scope_label": "通用霰弹枪",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·收束器",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "金绳封装的【特殊改造】设计图（适用：通用霰弹枪 · 枪口）。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台的「收束器」项目。 效果：子弹物理伤害 +6%；弹丸散布 -35%；开镜耗时 +5%；有效射程 +15%。 已学会的设计图可在任意商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "通用霰弹枪"
+      },
+      {
+        "name": "安装槽位",
+        "value": "枪口"
+      }
+    ]
+  },
+  "mod_plan_shared_muzzle_shotgun_birdcage_flash_hider": {
+    "id": "mod_plan_shared_muzzle_shotgun_birdcage_flash_hider",
+    "name": "改造设计图·鸟笼消焰器",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "muzzle",
+    "mod_option": "shotgun_birdcage_flash_hider",
+    "mod_option_name": "鸟笼消焰器",
+    "mod_slot_label": "枪口",
+    "mod_weapons": [
+      "*"
+    ],
+    "mod_scope_label": "通用霰弹枪",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·鸟笼消焰器",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "金绳封装的【特殊改造】设计图（适用：通用霰弹枪 · 枪口）。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台的「鸟笼消焰器」项目。 效果：子弹物理伤害 +6%；后坐力 -15%；腰射散布 -15%；开镜耗时 +5%。 已学会的设计图可在任意商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "通用霰弹枪"
+      },
+      {
+        "name": "安装槽位",
+        "value": "枪口"
+      }
+    ]
+  },
+  "mod_plan_shared_muzzle_shotgun_suppressor": {
+    "id": "mod_plan_shared_muzzle_shotgun_suppressor",
+    "name": "改造设计图·散弹枪消音器",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "muzzle",
+    "mod_option": "shotgun_suppressor",
+    "mod_option_name": "散弹枪消音器",
+    "mod_slot_label": "枪口",
+    "mod_weapons": [
+      "*"
+    ],
+    "mod_scope_label": "通用霰弹枪",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·散弹枪消音器",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "金绳封装的【特殊改造】设计图（适用：通用霰弹枪 · 枪口）。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台的「散弹枪消音器」项目。 效果：子弹物理伤害 +6%；弹丸散布 -25%；后坐力 -15%；枪械稳定性 +20%；开镜耗时 +10%；子弹速度 -15%；有效射程 -5%。 已学会的设计图可在任意商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "通用霰弹枪"
+      },
+      {
+        "name": "安装槽位",
+        "value": "枪口"
+      }
+    ]
+  },
+  "mod_plan_shared_muzzle_shotgun_duckbill": {
+    "id": "mod_plan_shared_muzzle_shotgun_duckbill",
+    "name": "改造设计图·鸭舌收束器",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "muzzle",
+    "mod_option": "shotgun_duckbill",
+    "mod_option_name": "鸭舌收束器",
+    "mod_slot_label": "枪口",
+    "mod_weapons": [
+      "*"
+    ],
+    "mod_scope_label": "通用霰弹枪",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·鸭舌收束器",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "金绳封装的【特殊改造】设计图（适用：通用霰弹枪 · 枪口）。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台的「鸭舌收束器」项目。 效果：子弹物理伤害 +6%；腰射散布 -20%；有效射程 +10%。 已学会的设计图可在任意商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "通用霰弹枪"
+      },
+      {
+        "name": "安装槽位",
+        "value": "枪口"
+      }
+    ]
+  },
+  "mod_plan_shared_muzzle_sniper_heavy_suppressor": {
+    "id": "mod_plan_shared_muzzle_sniper_heavy_suppressor",
+    "name": "改造设计图·大口径狙击消音器",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "muzzle",
+    "mod_option": "sniper_heavy_suppressor",
+    "mod_option_name": "大口径狙击消音器",
+    "mod_slot_label": "枪口",
+    "mod_weapons": [
+      "ue_svch",
+      "ue_svd"
+    ],
+    "mod_scope_label": "SVCh / SVD",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·大口径狙击消音器",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "金绳封装的【特殊改造】设计图（适用：SVCh / SVD · 枪口）。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台的「大口径狙击消音器」项目。 效果：暴击伤害 +30%；后坐力 -20%；枪械稳定性 +20%；开镜耗时 +12%；子弹速度 -15%。 已学会的设计图可在任意商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "SVCh / SVD"
+      },
+      {
+        "name": "安装槽位",
+        "value": "枪口"
+      }
+    ]
+  },
+  "mod_plan_shared_optic_kv_scope_4x": {
+    "id": "mod_plan_shared_optic_kv_scope_4x",
+    "name": "改造设计图·KV 战术瞄准镜",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "optic",
+    "mod_option": "kv_scope_4x",
+    "mod_option_name": "KV 战术瞄准镜",
+    "mod_slot_label": "瞄具",
+    "mod_weapons": [
+      "*"
+    ],
+    "mod_scope_label": "通用枪械",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·KV 战术瞄准镜",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "金绳封装的【特殊改造】设计图（适用：通用枪械 · 瞄具）。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台的「KV 战术瞄准镜」项目。 效果：枪械稳定性 +5%；开镜耗时 +10%；暴击伤害 +5%；支持 1×/2×/4× 三档变倍。 已学会的设计图可在任意商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "通用枪械"
+      },
+      {
+        "name": "安装槽位",
+        "value": "瞄具"
+      }
+    ]
+  },
+  "mod_plan_shared_underbarrel_tactical_vertical_foregrip": {
+    "id": "mod_plan_shared_underbarrel_tactical_vertical_foregrip",
+    "name": "改造设计图·战术垂直握把",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "underbarrel",
+    "mod_option": "tactical_vertical_foregrip",
+    "mod_option_name": "战术垂直握把",
+    "mod_slot_label": "前握把",
+    "mod_weapons": [
+      "*"
+    ],
+    "mod_scope_label": "通用枪械",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·战术垂直握把",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "金绳封装的【特殊改造】设计图（适用：通用枪械 · 前握把）。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台的「战术垂直握把」项目。 效果：后坐力 -12%；枪械稳定性 +10%；开镜耗时 -10%。 已学会的设计图可在任意商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "通用枪械"
+      },
+      {
+        "name": "安装槽位",
+        "value": "前握把"
+      }
+    ]
+  },
+  "mod_plan_shared_muzzle_titanium_brake": {
+    "id": "mod_plan_shared_muzzle_titanium_brake",
+    "name": "改造设计图·竞赛制退器",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "muzzle",
+    "mod_option": "titanium_brake",
+    "mod_option_name": "竞赛制退器",
+    "mod_slot_label": "枪口",
+    "mod_weapons": [
+      "ue_a762",
+      "ue_akm",
+      "ue_lmg201",
+      "ue_m16a2",
+      "ue_m249",
+      "ue_m4a1",
+      "ue_pkm_lowpoly",
+      "ue_qbz191",
+      "ue_svch",
+      "ue_svd"
+    ],
+    "mod_scope_label": "通用武器",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·竞赛制退器",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "金绳封装的【特殊改造】设计图（适用：通用武器 · 枪口）。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台的「竞赛制退器」项目。 效果：物理伤害+12%；后坐力-20%；稳定性+20%；开镜耗时+10%。 已学会的设计图可在任意商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "通用武器"
+      },
+      {
+        "name": "安装槽位",
+        "value": "枪口"
+      }
+    ]
+  },
+  "mod_plan_shared_muzzle_vex_30m_heavy": {
+    "id": "mod_plan_shared_muzzle_vex_30m_heavy",
+    "name": "改造设计图·重型VEX消音器",
+    "type": "传说改造件设计图",
+    "category": "blueprint",
+    "rarity": "legendary",
+    "grade": "legendary",
+    "modification_tier": "legendary",
+    "mod_slot": "muzzle",
+    "mod_option": "vex_30m_heavy",
+    "mod_option_name": "重型VEX消音器",
+    "mod_slot_label": "枪口",
+    "mod_weapons": [
+      "ue_a762",
+      "ue_akm",
+      "ue_ash12",
+      "ue_desert_eagle",
+      "ue_g18",
+      "ue_hk416",
+      "ue_m16a2",
+      "ue_m1911",
+      "ue_m24",
+      "ue_m249",
+      "ue_m4a1",
+      "ue_pit_viper2011",
+      "ue_pkm_lowpoly",
+      "ue_qbz191",
+      "ue_svch",
+      "ue_svd"
+    ],
+    "mod_scope_label": "通用枪械",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 800,
+    "sell_souls": 400,
+    "icon": "Icons/WovenScroll/mod_blueprint_legendary.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_legendary.png",
+    "icon_fallback": "改造设计图·重型VEX消音器",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignRed.MI_DesignRed",
+    "desc": "红绳封装的【传说级改造】设计图（适用：通用枪械 · 枪口）。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台的「重型VEX消音器」项目。 效果：物理伤害+10%；暴击伤害+15%；后坐力-20%；腰射散布+20%；开镜耗时+20%；子弹初速-10%。特效：击杀目标后，下次射击变为强化子弹，命中任意部位必暴且暴击伤害+50%。 已学会的设计图可在任意商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "传说级改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "通用枪械"
+      },
+      {
+        "name": "安装槽位",
+        "value": "枪口"
+      }
+    ]
+  },
+  "mod_plan_shared_stock_qr_performance": {
+    "id": "mod_plan_shared_stock_qr_performance",
+    "name": "改造设计图·高性能后托",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "stock",
+    "mod_option": "qr_performance",
+    "mod_option_name": "高性能后托",
+    "mod_slot_label": "枪托",
+    "mod_weapons": [
+      "ue_a762",
+      "ue_akm",
+      "ue_hk416",
+      "ue_lmg201",
+      "ue_m16a2",
+      "ue_m249",
+      "ue_m4a1",
+      "ue_m870",
+      "ue_pkm_lowpoly",
+      "ue_qbz191",
+      "ue_saiga12k",
+      "ue_super90",
+      "ue_svch",
+      "ue_svd",
+      "ue_725"
+    ],
+    "mod_scope_label": "通用枪械",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·高性能后托",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "金绳封装的【特殊改造】设计图（适用：通用枪械 · 枪托）。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台的「高性能后托」项目。 效果：物理伤害+5%；后坐力-15%；稳定性+10%；腰射散布-10%。 已学会的设计图可在任意商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "通用枪械"
+      },
+      {
+        "name": "安装槽位",
+        "value": "枪托"
+      }
+    ]
+  },
+  "mod_plan_shared_underbarrel_lmg_stability_foregrip": {
+    "id": "mod_plan_shared_underbarrel_lmg_stability_foregrip",
+    "name": "改造设计图·机枪稳固握把",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "underbarrel",
+    "mod_option": "lmg_stability_foregrip",
+    "mod_option_name": "机枪稳固握把",
+    "mod_slot_label": "前握把",
+    "mod_weapons": [
+      "ue_lmg201",
+      "ue_m249",
+      "ue_pkm_lowpoly"
+    ],
+    "mod_scope_label": "201轻机枪 / M249 轻机枪 / PKM",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·机枪稳固握把",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "金绳封装的【特殊改造】设计图（适用：201轻机枪 / M249 轻机枪 / PKM · 前握把）。在背包中右键使用，消耗一卷并记入《设计图册》，永久解锁工匠改造台的「机枪稳固握把」项目。 效果：子弹物理伤害 +5%；后坐力 -10%；枪械稳定性 +15%；开镜耗时 +10%。持续射击 1.5 秒时后坐力减幅由 10% 提至 30%。 已学会的设计图可在任意商店出售。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "201轻机枪 / M249 轻机枪 / PKM"
+      },
+      {
+        "name": "安装槽位",
+        "value": "前握把"
+      }
+    ]
   }
 }

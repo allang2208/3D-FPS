@@ -2,8 +2,8 @@
 #include "CoreMinimal.h"
 
 // Upgraded 4K PBR M7-3B (brake) & KRS-42 (titanium_brake) muzzle brakes (Model R2 / Game R3 + LMG R1/R2).
-// Covers all 17 active target weapons: Assault Rifles (7), LMGs (PKM/M249/LMG201), Pistols (3), Snipers/DMRs (3), Saiga-12K (1).
-// Remaining Shotguns (Super90/M870) retain their legacy assets until rebuilt.
+// Covers all 16 active target weapons: Assault Rifles (7), LMGs (PKM/M249/LMG201), Pistols (3), Snipers/DMRs (3).
+// Shotguns (Super90/M870/Saiga-12K) exclusively use the 4 dedicated 12G shotgun muzzles.
 namespace MuzzleBrakeAssets
 {
 inline constexpr const TCHAR* Root = TEXT("/Game/Weapons/MuzzleBrakes_20261220");
@@ -23,7 +23,6 @@ inline const TCHAR* FamilyForWeapon(const FString& Definition)
     if (Definition == TEXT("ue_hk416"))         return TEXT("HK416");
     if (Definition == TEXT("ue_ash12"))         return TEXT("ASH12");
     if (Definition == TEXT("ue_m24"))           return TEXT("M24");
-    if (Definition == TEXT("ue_saiga12k"))      return TEXT("S12K");
     if (Definition == TEXT("ue_m1911"))         return TEXT("M1911");
     if (Definition == TEXT("ue_g18"))           return TEXT("G18");
     if (Definition == TEXT("ue_pit_viper2011")) return TEXT("PitViper2011");

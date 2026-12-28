@@ -95,6 +95,13 @@ bool AFPSPracticeTarget::IsBullseyeLocation(const FVector& WorldPoint) const
 bool AFPSPracticeTarget::IsBullseyeHit(const FHitResult& Hit) const
 { return IsBullseyeLocation(Hit.ImpactPoint); }
 
+FVector AFPSPracticeTarget::GetBullseyeWorldLocation() const
+{
+    return TargetMesh
+        ? TargetMesh->GetComponentTransform().TransformPosition(FVector(BullseyeMinX + 1.5f, 0.f, BullseyeCenterZ))
+        : (GetActorLocation() + FVector(0.f, 0.f, BullseyeCenterZ));
+}
+
 float AFPSPracticeTarget::TakeDamage(float Damage, const FDamageEvent& Event, AController* InstigatorController, AActor* Causer)
 {
     TGuardValue<bool> Dispatch(bTypedDamageHandled,false);

@@ -39,6 +39,7 @@ public:
      *  （网格本地 y=0/z=150、半径 BullseyeRadius、x>=BullseyeMinX）视为暴击区；
      *  武器侧要害/暴击倍率照常生效，浮空数字走暴击配色。 */
     bool IsBullseyeHit(const FHitResult& Hit) const;
+    FVector GetBullseyeWorldLocation() const;
 protected:
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaTime) override;

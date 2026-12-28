@@ -2,6 +2,7 @@
 #include "DesertEagleFerro.h"
 #include "G18WeaponAssets.h"
 #include "M1911WeaponAssets.h"
+#include "M1911SplitBolt.h"
 #include "PitViper2011WeaponAssets.h"
 #include "PolymerMagazine.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -37,6 +38,13 @@ void UpdateLiveRounds(USkeletalMeshComponent* Host, UStaticMeshComponent* MagPar
     if (MagPart)
     {
         PolymerMagazine::Show(MagPart, Rounds);
+    }
+    if (Host && M1911SplitBolt::InstalledOn(Host))
+    {
+        const float Level = float(FMath::Clamp(Rounds, 0, 7)) / 64.f;
+        const auto& Data = Host->GetCustomPrimitiveData().Data;
+        if (!Data.IsValidIndex(PolymerMagazine::DataIndex) || Data[PolymerMagazine::DataIndex] != Level)
+            Host->SetCustomPrimitiveDataFloat(PolymerMagazine::DataIndex, Level);
     }
 }
 

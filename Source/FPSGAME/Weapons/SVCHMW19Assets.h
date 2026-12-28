@@ -77,6 +77,8 @@ namespace SVCHMW19Assets
         if (Role == TEXT("reload_xmag_fast")) return {{0.066000f, TEXT("reload_fast_shake"), 0.920f}, {0.360000f, TEXT("reload_fast_magout"), 0.920f}, {0.760000f, TEXT("reload_fast_magin_01"), 0.920f}, {1.030000f, TEXT("reload_fast_magin_02"), 0.920f}, {1.300000f, TEXT("reload_fast_end"), 0.920f}};
         if (Role == TEXT("reload_xmag_fast_empty")) return {{0.033000f, TEXT("reload_fast_empty_rotate"), 0.920f}, {0.160000f, TEXT("reload_fast_empty_magout"), 0.920f}, {0.800000f, TEXT("reload_fast_empty_magin_01"), 0.920f}, {1.030000f, TEXT("reload_fast_empty_magin_02"), 0.920f}, {1.400000f, TEXT("reload_fast_empty_bolt_rel"), 0.920f}, {1.660000f, TEXT("reload_end"), 0.920f}};
         if (Role == TEXT("dryfire")) return {{0.025000f, TEXT("dryfire"), 0.920f}};
+        if (Role == TEXT("bipod_in")) return {{0.040000f, TEXT("drop_mvmnt"), 0.720f}};
+        if (Role == TEXT("bipod_out")) return {{0.040000f, TEXT("raise_mvmnt"), 0.720f}};
         if (Role == TEXT("melee_miss_01")) return {{0.060000f, TEXT("MW_Melee_Miss_01"), 0.940f}, {0.680000f, TEXT("drop_mvmnt"), 0.620f}};
         if (Role == TEXT("melee_miss_02")) return {{0.060000f, TEXT("MW_Melee_Miss_02"), 0.940f}, {0.680000f, TEXT("drop_mvmnt"), 0.620f}};
         if (Role == TEXT("melee_hit_01")) return {{0.060000f, TEXT("MW_Melee_Miss_01"), 0.850f}, {0.210000f, TEXT("MW_Melee_Hit_01"), 1.000f}, {0.720000f, TEXT("drop_mvmnt"), 0.620f}};
@@ -111,6 +113,7 @@ namespace SVCHMW19Assets
             TEXT("jump"), TEXT("freefall_loop"), TEXT("jump_land"),
             TEXT("sprint_in"),
             TEXT("sprint_loop"), TEXT("sprint_out"), TEXT("super_sprint_in"), TEXT("super_sprint_loop"), TEXT("super_sprint_out"),
+            TEXT("bipod_in"), TEXT("bipod_out"),
             TEXT("melee_miss_01"), TEXT("melee_hit_01"), TEXT("melee_miss_02"), TEXT("melee_hit_02"), TEXT("melee_modstock_miss_01"),
             TEXT("melee_modstock_hit_01"), TEXT("melee_modstock_miss_02"), TEXT("melee_modstock_hit_02"),
         };

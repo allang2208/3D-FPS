@@ -1,0 +1,1573 @@
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp
+@@ -18,6 +18,7 @@
+ #include "../Weapons/HK416HeavyHydraulicComponent.h"
+ #include "../Weapons/DesertEagleSovereignPyreComponent.h"
+ #include "../Weapons/DesertEagleFerro.h"
++#include "../Weapons/M1911SplitBolt.h"
+ #include "../Weapons/M1911MagazineVisual.h"
+ #include "../Weapons/M1911DeadeyeBounty.h"
+ #include "../Weapons/M1911DeadeyeBountyComponent.h"
+@@ -266,7 +267,7 @@
+             if(Path.Contains(TEXT("SM_RSH12_HeavyGrip"))&&!Path.Contains(TEXT("_Surface")))bHasRSH12GripBody=true;
+             if(Path.Contains(TEXT("SM_RSH12_QuickDrawGrip"))&&!Path.Contains(TEXT("_Surface")))bHasRSH12GripBody=true;
+             if(Path.Contains(TEXT("SM_M1911_Ext"))||Path.Contains(TEXT("SM_M1911_Polymer_")))bHasM1911CustomMagChild=true;
+-            if(Path.Contains(TEXT("SM_M1911_GripSurface"))
++            if(Path.Contains(TEXT("SM_M1911_GripSurface"))||Path.Contains(TEXT("SM_M1911_SB2_GripSurface"))
+                 ||Path.Contains(TEXT("SM_M1911_DeadeyeBounty_GripSurface"))||Path.Contains(TEXT("SM_M1911_DeadeyeGrip")))
+                 bHasM1911CustomGripChild=true;
+         }
+@@ -330,6 +331,11 @@
+         if((Slot==TEXT("M_N9_Magazine") || Slot==M1911MagazineVisual::MagCounterSlotName)
+             && ((bDSPrimary && Character->IsNightjarWeapon() && M1911MagazineVisual::IsM1911CustomOption(Character->MagazineAttachmentId))
+                 || (bDedicatedServer && bHasM1911CustomMagChild)
++                || !Source->IsMaterialSectionShown(I,0)))
++            Result.HiddenMaterials.AddUnique(I);
++        if((Slot==M1911SplitBolt::GripSlotName || Slot==M1911SplitBolt::WitnessGlassSlotName)
++            && ((bDSPrimary && Character->IsNightjarWeapon() && bDSCustomRearGrip)
++                || (bDedicatedServer && bHasM1911CustomGripChild)
+                 || !Source->IsMaterialSectionShown(I,0)))
+             Result.HiddenMaterials.AddUnique(I);
+         if((Slot==TEXT("M249_Factory_Foregrip")||Slot==TEXT("M249_Bipod")||Slot==TEXT("M249_OpticalHousing")
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyGunEffects.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyGunEffects.cpp
+@@ -17,6 +17,8 @@
+ #include "../Weapons/FPSBallisticsComponent.h"
+ #include "../Weapons/DesertEagleSovereignPyre.h"
+ #include "../Weapons/DesertEagleSovereignPyreComponent.h"
++#include "../Weapons/M1911SplitBolt.h"
++#include "../Weapons/M1911DeadeyeBounty.h"
+ #include "../Combat/FPSAttackQuery.h"
+ #include "../Combat/RangedAttackQuery.h"
+ #include "../Weapons/AKMRedRidge.h"
+@@ -269,7 +271,14 @@
+                 Muzzle=C->GetNativeMuzzleTransform();
+             else if(H->FX&&H->FX->GetIndependentMuzzle())
+                 Muzzle=H->FX->GetIndependentMuzzle()->GetComponentTransform();
+-            else Muzzle=FTransform((Source->GetSocketLocation(TEXT("WPN_FrontSight"))-Source->GetSocketLocation(TEXT("WPN_RearSight"))).Rotation(),Source->GetSocketLocation(TEXT("WPN_SOCKET_Muzzle")));
++            else
++            {
++                const FVector MuzzleFwd=(Source->GetSocketLocation(TEXT("WPN_FrontSight"))-Source->GetSocketLocation(TEXT("WPN_RearSight"))).GetSafeNormal();
++                FVector MuzzleLoc=Source->GetSocketLocation(TEXT("WPN_SOCKET_Muzzle"));
++                if(M1911SplitBolt::InstalledOn(Source))MuzzleLoc+=MuzzleFwd*M1911SplitBolt::OptionBMuzzleOffsetCM;
++                else if(M1911DeadeyeBounty::InstalledOn(Source))MuzzleLoc+=MuzzleFwd*M1911DeadeyeBounty::MuzzleOffsetCM;
++                Muzzle=FTransform(MuzzleFwd.Rotation(),MuzzleLoc);
++            }
+         }
+         if(H->FX)if(auto* Exit=H->FX->GetIndependentMuzzle())
+             for(int32 I=0;I<W.SourceParts.Num();++I)if(W.SourceParts[I].Get()==Exit->GetAttachParent())
+@@ -381,8 +390,21 @@
+     }
+     // Register the take for this receiver, including when a dedicated server holds no audio objects.
+     // A mode change does not rebuild the equipment manifest. Each shot carries its selected take.
+-    if(W.GunDefinition==DesertEagleAssets::Definition && (H?H->bFerroHandCannon:C->bFerroHandCannon))
+-        W.GunSounds.AddUnique(TSoftObjectPtr<USoundBase>(DesertEagleFerroAudio::OwnerPath()));
++    if(W.GunDefinition==DesertEagleAssets::Definition)
++    {
++        if(H?H->bFerroHandCannon:C->bFerroHandCannon)
++            W.GunSounds.AddUnique(TSoftObjectPtr<USoundBase>(DesertEagleFerroAudio::OwnerPath()));
++        bool bSovereignPyre=DesertEagleSovereignPyre::InstalledOn(Source);
++        if(!bSovereignPyre)
++        {
++            const auto* Model=ColdSteelAuthority::ForPawn(C);
++            const auto* GunItem=H?&H->Item:(Model?Model->FindItem(W.GunInstance):nullptr);
++            const auto* Catalog=C->GetGameInstance()?C->GetGameInstance()->GetSubsystem<UGunsmithSystem>():nullptr;
++            bSovereignPyre=GunItem && Catalog && DesertEagleSovereignPyre::InstalledOnItem(*GunItem,Catalog);
++        }
++        if(bSovereignPyre)
++            W.GunSounds.AddUnique(TSoftObjectPtr<USoundBase>(DesertEagleSovereignPyre::LaunchSound1PObjectPath()));
++    }
+     if(bCapturePose)W.GunMuzzleInRoot=Muzzle.GetRelativeTransform(Source->GetSocketTransform(TEXT("WPN_root")));
+     if(W.GunDefinition==G18WeaponAssets::Definition)
+     {
+@@ -529,7 +551,8 @@
+             && FVector::DistSquared(E.RedRidgeBeam.Position,Pawn->GetPawnViewLocation())<=FMath::Square(Reach);
+     }
+     // Reject mechanical use and fall back if a muzzle or receiver changed during delivery.
+-    if(E.Sound.ToSoftObjectPath()==DesertEagleFerroAudio::OwnerPath())
++    if(E.Sound.ToSoftObjectPath()==DesertEagleFerroAudio::OwnerPath()
++        || E.Sound.ToSoftObjectPath()==DesertEagleSovereignPyre::LaunchSound1PObjectPath())
+     {
+         if(E.Kind!=EFPSGunEvent::Shot || W.GunDefinition!=DesertEagleAssets::Definition)return false;
+         if(W.bGunSuppressed || !W.GunSounds.Contains(E.Sound))
+--- a/Source/FPSGAME/Characters/FPSPreloadAssetRegistry.gen.h
++++ b/Source/FPSGAME/Characters/FPSPreloadAssetRegistry.gen.h
+@@ -122,11 +122,12 @@
+         TEXT("/Game/Weapons/AzureRunesword20260913/WristRiftV3/SM_RuneRift_Heavy"),
+         TEXT("/Game/Weapons/AzureRunesword20260913/WristRiftV3/SM_RuneRift_Pommel"),
+         TEXT("/Game/Weapons/BigBlind20261002/M_BigBlindMuzzlePulse"),
+-        TEXT("/Game/Weapons/CommonShotgun/Birdcage20261015/Meshes/SM_ShotgunBirdcage01"),
+-        TEXT("/Game/Weapons/CommonShotgun/Choke20261015/Meshes/SM_ShotgunChoke_Box01"),
+-        TEXT("/Game/Weapons/CommonShotgun/DuckbillV2_20261016/Meshes/SM_ShotgunDuckbillV2"),
+         TEXT("/Game/Weapons/CommonShotgun/Suppressor20261015/Audio/S_Super90_Suppressed"),
+-        TEXT("/Game/Weapons/CommonShotgun/Suppressor20261015/Meshes/SM_ShotgunSuppressor01"),
++        TEXT("/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_BC12V_Birdcage"),
++        TEXT("/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_CK12F_Choke"),
++        TEXT("/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_DB12W_Duckbill"),
++        TEXT("/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_SV12XLP_Suppressor"),
++        TEXT("/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_SV12X_Suppressor"),
+         TEXT("/Game/Weapons/CoreStock20260914/Meshy0914005605/AKM/SM_CoreStock"),
+         TEXT("/Game/Weapons/CoreStock20260914/Meshy0914005605/M4/SM_CoreStock"),
+         TEXT("/Game/Weapons/CoreStock20260914/Meshy0914005605/QBZ191/SM_CoreStock"),
+@@ -260,9 +261,9 @@
+         TEXT("/Game/Weapons/MeleeRunes20260915/SurfaceV2/T_Mask_resonance_rune"),
+         TEXT("/Game/Weapons/PKMLowpoly20260922/Accessories14/SK_PKM_Manny_Modular"),
+         TEXT("/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_Fire_01"),
+-        TEXT("/Game/Weapons/PKMLowpoly20260922/Bipod26/SM_PKM_Bipod_Base"),
+-        TEXT("/Game/Weapons/PKMLowpoly20260922/Bipod26/SM_PKM_Bipod_LegA"),
+-        TEXT("/Game/Weapons/PKMLowpoly20260922/Bipod26/SM_PKM_Bipod_LegB"),
++        TEXT("/Game/Weapons/LMG201/Production20260927/SM_LMG201_BipodBase"),
++        TEXT("/Game/Weapons/LMG201/Production20260927/SM_LMG201_BipodLegA"),
++        TEXT("/Game/Weapons/LMG201/Production20260927/SM_LMG201_BipodLegB"),
+         TEXT("/Game/Weapons/PKMLowpoly20260922/Finish20/DA_PKM_WetMaterials"),
+         TEXT("/Game/Weapons/PKMLowpoly20260922/OpticMount23/SM_PKM_optic_rail"),
+         TEXT("/Game/Weapons/PSO1Russian20260923/DA_PSO1_WetMaterials"),
+@@ -309,7 +310,6 @@
+         TEXT("/Game/Weapons/SVDDragunov20260922/ExtendedMagazine20260927/SM_SVD_ext_mag"),
+         TEXT("/Game/Weapons/SVDDragunov20260922/StockAdapter20260923"),
+         TEXT("/Game/Weapons/SVDDragunov20260922/StockAdapter20260923/SK_SVD_ModularStock"),
+-        TEXT("/Game/Weapons/Saiga12K/Detail20261018/Attachments/SM_Saiga12K_shotgun_birdcage_flash_hider"),
+         TEXT("/Game/Weapons/Saiga12K/Detail20261018/SK_Saiga12K_Manny"),
+         TEXT("/Game/Weapons/Saiga12K/Detail20261018/SM_Saiga12K_Ext12"),
+         TEXT("/Game/Weapons/Saiga12K/Drum20261018/SM_Saiga12K_Drum20"),
+@@ -346,9 +346,7 @@
+         TEXT("/Game/Weapons/Super90/Cransh20261006/Materials/M_S90_12gauge"),
+         TEXT("/Game/Weapons/Super90/Cransh20261006/Parts/SM_Super90_Casing"),
+         TEXT("/Game/Weapons/Super90/Cransh20261006/SK_Super90_V7"),
+-        TEXT("/Game/Weapons/Super90/ExtendedTube20261015/Meshes/SM_Super90_ChokeTubeFit"),
+         TEXT("/Game/Weapons/Super90/ExtendedTube20261015/Meshes/SM_Super90_ExtendedTube"),
+-        TEXT("/Game/Weapons/Super90/ExtendedTube20261015/Meshes/SM_Super90_SuppressorTubeFit"),
+         TEXT("/Game/Weapons/Super90/GameDevAudio20261007/S_Super90_Fire"),
+         TEXT("/Game/Weapons/Super90/RearGrips20261012/Materials/M_Super90RearGripSurface"),
+         TEXT("/Game/Weapons/Super90/Speedloader20261007/ReferenceAudio20261009/S_Super90_Loader_BoltPull"),
+--- a/Source/FPSGAME/Development/WeaponRailSources.cpp
++++ b/Source/FPSGAME/Development/WeaponRailSources.cpp
+@@ -12,6 +12,7 @@
+ #include "../Weapons/QBZ191Obsidian.h"
+ #include "../Weapons/ASH12Eclipse.h"
+ #include "../Weapons/DesertEagleSovereignPyre.h"
++#include "../Weapons/M1911SplitBolt.h"
+ #include "../Weapons/OverUnder725Assets.h"
+ #include "../Weapons/DesertEagleFerro.h"
+ #include "Animation/MorphTarget.h"
+@@ -104,6 +105,7 @@
+         if(R->bUseQBZ191)QBZ191Obsidian::Apply(Mesh,Parts);
+         if(R->bUseASH12)ASH12Eclipse::Apply(Mesh,Parts);
+         if(D==DesertEagleSovereignPyre::Weapon)DesertEagleSovereignPyre::Apply(Mesh,Option);
++        if(D==M1911SplitBolt::Weapon)M1911SplitBolt::Apply(Mesh,Option);
+         if(bHX10 && R->Is725Weapon())OverUnder725::ApplyBarrel(Mesh,Option,Fields[3]);
+         if(bHX10)R->InitializeFoldingSights();
+         if(!R->SampleRSH12Presentation(R->IdleAnimation))
+--- a/Source/FPSGAME/FPSGAMECharacter.cpp
++++ b/Source/FPSGAME/FPSGAMECharacter.cpp
+@@ -27,6 +27,7 @@
+ #include "Weapons/DesertEagleSovereignPyre.h"
+ #include "Weapons/DesertEagleSovereignPyreComponent.h"
+ #include "Weapons/M1911DeadeyeBountyComponent.h"
++#include "Weapons/M1911SplitBoltComponent.h"
+ #include "Weapons/M16AstralOrrery.h"
+ #include "Weapons/M16AstralOrreryComponent.h"
+ #include "Weapons/AKMFireLanceRotorComponent.h"
+@@ -310,6 +311,7 @@
+     CreateDefaultSubobject<UVexHeavySuppressorComponent>(TEXT("VexHeavySuppressor"));
+     CreateDefaultSubobject<UDesertEagleSovereignPyreComponent>(TEXT("DesertEagleSovereignPyre"));
+     CreateDefaultSubobject<UM1911DeadeyeBountyComponent>(TEXT("M1911DeadeyeBounty"));
++    CreateDefaultSubobject<UM1911SplitBoltComponent>(TEXT("M1911SplitBolt"));
+     CreateDefaultSubobject<UM16AstralOrreryComponent>(TEXT("M16AstralOrrery"));
+     CreateDefaultSubobject<UAKMFireLanceRotorComponent>(TEXT("AKMFireLanceRotor"));
+     CreateDefaultSubobject<UAKMFireLanceKineticComponent>(TEXT("AKMFireLanceKinetic"));
+--- a/Source/FPSGAME/FPSGAMECharacter.h
++++ b/Source/FPSGAME/FPSGAMECharacter.h
+@@ -159,8 +159,8 @@
+     bool HasM24ModularStock() const;
+     bool UsesM24FastReload() const;
+     bool UsesM24CarbonLightBolt() const;
+-    UPROPERTY(Transient) TObjectPtr<UAnimSequence> M24BipodInAnimation;
+-    UPROPERTY(Transient) TObjectPtr<UAnimSequence> M24BipodOutAnimation;
++    UPROPERTY(Transient) TObjectPtr<UAnimSequence> BipodInAnimation;
++    UPROPERTY(Transient) TObjectPtr<UAnimSequence> BipodOutAnimation;
+     bool UsesMW19RifleMotion() const
+     {
+         return ActiveInventoryWeaponDefinition == TEXT("ue_m4a1")
+--- a/Source/FPSGAME/FPSGAMECharacterActionPose.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterActionPose.cpp
+@@ -90,6 +90,7 @@
+ #include "Weapons/AKMSovietCalibration.h"
+ #include "Weapons/A762WeaponAssets.h"
+ #include "Weapons/PKMLowpolyWeaponAssets.h"
++#include "Weapons/PKMBipodComponent.h"
+ #include "Weapons/M249WeaponAssets.h"
+ #include "Weapons/M249SideMagazine.h"
+ #include "Weapons/ScopeADSEyeRelief.h"
+@@ -111,6 +112,7 @@
+ #include "Survival/FPSSurvivalComponent.h"
+ #include "Weapons/FPSGunplayAnimInstance.h"
+ #include "Weapons/M4DrumReloadTiming.h"
++#include "Weapons/LMGBoxReloadTiming.h"
+ #include "Weapons/M4A1MW19Assets.h"
+ #include "Weapons/SVDMW19Assets.h"
+ #include "Weapons/SVCHMW19Assets.h"
+@@ -178,6 +180,15 @@
+ 
+ float AFPSGAMECharacter::ReloadSourceTime(float RuntimeTime) const
+ {
++    if (const LMGBoxReloadTiming::EProfile LmgBoxProfile = LMGBoxReloadTiming::Resolve(
++            ActiveInventoryWeaponDefinition, HasLMG201ClothBox(), HasM249SideMagazine(), bPendingEmptyReload);
++        LmgBoxProfile != LMGBoxReloadTiming::EProfile::None)
++    {
++        const float Phase = FMath::Clamp(RuntimeTime / FMath::Max(WeaponStateDuration, 0.01f), 0.0f, 1.0f);
++        const float ClipLength = ActiveActionAnimation ? ActiveActionAnimation->GetPlayLength()
++            : LMGBoxReloadTiming::SourceLength(LmgBoxProfile);
++        return LMGBoxReloadTiming::SourceSeconds(LmgBoxProfile, Phase, ClipLength);
++    }
+     if(M249WeaponAssets::Matches(AKMViewmodel) && !UsesMW19M249Motion())
+     {
+         const float Phase=RuntimeTime/FMath::Max(WeaponStateDuration,.01f);
+@@ -724,7 +735,7 @@
+         GunplayAnimation->M24BipodBoltStabilizeAlpha = BipodDeployment->BoltStabilizeWeight();
+         GunplayAnimation->M24BipodBoltTime = GunplayAnimation->ActionTime;
+         GunplayAnimation->BipodStabilizeMode = static_cast<uint8>(EBipodStabilizeMode::M24Bolt);
+-        GunplayAnimation->BipodHingeForwardCM = 45.f;
++        GunplayAnimation->BipodHingeForwardCM = PrismHandstop ? 53.5f : 45.f;
+     }
+     else if (BipodDeployment && IsReloading() && GunplayAnimation->ActionAlpha > 0.f
+         && BipodDeployment->MountedReloadWeight() > UE_SMALL_NUMBER)
+@@ -734,7 +745,7 @@
+         if (IsM24Weapon())
+         {
+             Mode = bPendingEmptyReload ? EBipodStabilizeMode::M24ReloadEmpty : EBipodStabilizeMode::M24Reload;
+-            HingeForwardCM = 45.f;
++            HingeForwardCM = PrismHandstop ? 53.5f : 45.f;
+         }
+         else if (M249WeaponAssets::Matches(AKMViewmodel))
+         {
+@@ -754,6 +765,16 @@
+                 ? (bPendingEmptyReload ? EBipodStabilizeMode::LMG201ClothReloadEmpty : EBipodStabilizeMode::LMG201ClothReload)
+                 : (bPendingEmptyReload ? EBipodStabilizeMode::LMG201MagReloadEmpty : EBipodStabilizeMode::LMG201MagReload);
+             HingeForwardCM = 46.5f;
++        }
++        else if (SVDWeaponAssets::Matches(AKMViewmodel))
++        {
++            Mode = bPendingEmptyReload ? EBipodStabilizeMode::SVDReloadEmpty : EBipodStabilizeMode::SVDReload;
++            HingeForwardCM = 48.5f;
++        }
++        else if (SVCHWeaponAssets::Matches(AKMViewmodel))
++        {
++            Mode = bPendingEmptyReload ? EBipodStabilizeMode::SVCHReloadEmpty : EBipodStabilizeMode::SVCHReload;
++            HingeForwardCM = 47.8f;
+         }
+         if (Mode != EBipodStabilizeMode::None)
+         {
+@@ -892,6 +913,10 @@
+     {
+         MW19AirPhase = 3;
+         MW19LandAge = 0.f;
++        if (auto* BipodPart = Cast<UPKMBipodComponent>(PKMLowpolyWeaponAssets::FindBipod(this)))
++        {
++            BipodPart->AddImpactImpulse(1.25f, true);
++        }
+     }
+     else if (MW19AirPhase == 3)
+     {
+--- a/Source/FPSGAME/FPSGAMECharacterFiring.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterFiring.cpp
+@@ -55,6 +55,7 @@
+ #include "Weapons/M16DawnVerdictComponent.h"
+ #include "Weapons/M1911DeadeyeBounty.h"
+ #include "Weapons/M1911DeadeyeBountyComponent.h"
++#include "Weapons/M1911SplitBolt.h"
+ #include "Weapons/SuppressorAssets.h"
+ #include "Weapons/VexHeavySuppressorComponent.h"
+ #include "Weapons/DesertEagleSovereignPyre.h"
+@@ -124,6 +125,7 @@
+ #include "Weapons/AKMBodyExterior.h"
+ #include "Weapons/A762WeaponAssets.h"
+ #include "Weapons/PKMLowpolyWeaponAssets.h"
++#include "Weapons/PKMBipodComponent.h"
+ #include "Weapons/M249WeaponAssets.h"
+ #include "Weapons/M870WeaponAssets.h"
+ #include "Weapons/M870MW19Assets.h"
+@@ -676,6 +678,11 @@
+     USoundBase* ShotSound=bSuppressedNoise&&SuppressedFireSound?SuppressedFireSound.Get():FireSound.Get();
+     if ((IsNightjarWeapon() || IsDesertEagleWeapon()) && MagazineAmmo == 0 && !IsMuzzleSuppressed())
+         if (USoundBase* Last = GetCachedMechanicalSound(IsNightjarWeapon() ? NightjarAssets::SoundPath(TEXT("FireLast")) : DesertEagleAssets::SoundPath(TEXT("FireLast")))) ShotSound = Last;
++    // Sovereign Pyre Golden Bullet last round fires the epic Sovereign Cannon 1P take (unsuppressed).
++    if (IsDesertEagleWeapon() && MagazineAmmo == 0 && !bSuppressedNoise
++        && (DesertEagleSovereignPyre::InstalledOn(AKMViewmodel)
++            || (ShotItem && ShotProfile && DesertEagleSovereignPyre::InstalledOnItem(*ShotItem, GetGameInstance()->GetSubsystem<UGunsmithSystem>()))))
++        if (USoundBase* GoldenShot = GetCachedMechanicalSound(DesertEagleSovereignPyre::LaunchSound1PPath)) ShotSound = GoldenShot;
+     // The selected hand cannon sound also covers the last round. Suppressed shots keep the pistol bank.
+     if (bSingleRound && !bSuppressedNoise)
+         if (auto* Cannon=GetCachedMechanicalSound(DesertEagleFerroAudio::Owner)) ShotSound=Cannon;
+@@ -1101,6 +1108,10 @@
+     // Trauma is squared when rendered: sqrt keeps a single-shot amplitude linear,
+     // and the gain below is what makes a burst build up before the crosshair.
+     FireTrauma = FMath::Min(1.0f, FireTrauma + 0.11f * RecoilLoad * FMath::Sqrt(FeedbackHandling.ShakeScale));
++    if (auto* BipodPart = Cast<UPKMBipodComponent>(PKMLowpolyWeaponAssets::FindBipod(this)))
++    {
++        BipodPart->AddShotImpulse(FMath::Clamp(RecoilLoad * FeedbackHandling.RecoilScale * BurstGain, 0.45f, 1.85f));
++    }
+     // Plan-A physical scope optical eyebox recoil impulse: transfers firing punch from raw 3D bezel pumping
+     // into a capped optical scope-shadow pulse & directional eyebox kick (never blacks out the center reticle).
+     if (HasPhysicalScopeOptic() && !HasBowScope() && WeaponADSFactor > 0.45f)
+@@ -1306,7 +1317,18 @@
+         return FirstPersonCamera->GetForwardVector();
+     if(bPreciseAim && IsLoneLeftHandRig())return DualPistols->LoneAimDirection();
+     if (bHolographicOptic && bPreciseAim)
++    {
++        // True optical-infinity collimated reflex (SB2 Micro-Reflex): chevron apex p=(0,0) projects
++        // strictly along the optic's local +X bore axis (SightRear -> SightFront) with zero parallax.
++        if (OpticVariant == M1911SplitBolt::OpticId && HolographicOptic)
++        {
++            const FVector OpticFwd = HolographicOptic->GetComponentTransform()
++                .TransformVectorNoScale(FVector::ForwardVector).GetSafeNormal();
++            if (!OpticFwd.IsNearlyZero())
++                return OpticFwd;
++        }
+         return (HolographicAimPoint() - FirstPersonCamera->GetComponentLocation()).GetSafeNormal();
++    }
+     const FVector Forward = FirstPersonCamera->GetForwardVector();
+     if (bPreciseAim && IsSaiga12KWeapon())
+         return (AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformPosition(Saiga12KWeaponAssets::Front)-FirstPersonCamera->GetComponentLocation()).GetSafeNormal();
+--- a/Source/FPSGAME/FPSGAMECharacterInitialization.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterInitialization.cpp
+@@ -814,8 +814,8 @@
+         M24CycleAnimation = nullptr;
+         M24CycleLightAnimation = nullptr;
+         M24InspectXMagAnimation = nullptr;
+-        M24BipodInAnimation = nullptr;
+-        M24BipodOutAnimation = nullptr;
++        BipodInAnimation = nullptr;
++        BipodOutAnimation = nullptr;
+         M24MeleeHit3Animation = nullptr;
+         IdleAnimation = LoadMW19(TEXT("idle"));
+         AimAnimation = LoadMW19(TEXT("aim_idle"));
+@@ -887,6 +887,11 @@
+             MW19SVDMeleeActiveVariant = 0;
+             MW19SVDMeleeComboNext = 0;
+         }
++        if (bMW19LMG201 || bMW19PKM || bMW19M249 || bMW19M24 || bMW19SVD || bMW19SVCH)
++        {
++            BipodInAnimation = LoadMW19(TEXT("bipod_in"));
++            BipodOutAnimation = LoadMW19(TEXT("bipod_out"));
++        }
+         if (bMW19M24)
+         {
+             M24FireLightAnimation = LoadMW19(TEXT("fire_light"));
+@@ -894,8 +899,6 @@
+             M24CycleAnimation = LoadMW19(TEXT("cycle"));
+             M24CycleLightAnimation = LoadMW19(TEXT("cycle_light"));
+             M24InspectXMagAnimation = LoadMW19(TEXT("inspect_xmag"));
+-            M24BipodInAnimation = LoadMW19(TEXT("bipod_in"));
+-            M24BipodOutAnimation = LoadMW19(TEXT("bipod_out"));
+             M24MeleeHit3Animation = LoadMW19(TEXT("melee_hit_03"));
+         }
+         QuickCombatAnimation = MW19MeleeMissAnimation;
+--- a/Source/FPSGAME/FPSGAMECharacterProfile.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterProfile.cpp
+@@ -203,6 +203,7 @@
+     const bool bHk416MountsChanged=bBodyChanged && ActiveInventoryWeaponDefinition==HK416SilentHunter::Weapon;
+     const bool bM16MountsChanged=bBodyChanged && ActiveInventoryWeaponDefinition==M16DawnVerdict::Weapon;
+     const bool bDE50MountsChanged=bBodyChanged && ActiveInventoryWeaponDefinition==DesertEagleSovereignPyre::Weapon;
++    const bool bM1911MountsChanged=bBodyChanged && ActiveInventoryWeaponDefinition==M1911SplitBolt::Weapon;
+     if(bBodyChanged)
+     {
+         if(!bASH)ASH12DirectFit::SetRail(AKMViewmodel,0);
+@@ -263,19 +264,19 @@
+     }
+     if (bDE50) DesertEagleFerro::ApplyFit(AKMViewmodel, Parts);
+     if(bAkmMountsChanged||bASHMountsChanged)bSightCalibrated=false;
+-    if(bA762MountsChanged||bQBZMountsChanged||bASHMountsChanged || bAkmMountsChanged || bM4MountsChanged || bM16MountsChanged || bDE50MountsChanged || Changed(TEXT("optic")))SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));
+-    if(bQBZMountsChanged||bASHMountsChanged || bM16MountsChanged || bM4MountsChanged || bDE50MountsChanged || Changed(TEXT("magazine")))SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));
+-    if(bA762MountsChanged||bQBZMountsChanged||bASHMountsChanged||bAkmMountsChanged||bM4MountsChanged||bHk416MountsChanged||bM16MountsChanged||bDE50MountsChanged||Changed(TEXT("muzzle")))SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));
++    if(bA762MountsChanged||bQBZMountsChanged||bASHMountsChanged || bAkmMountsChanged || bM4MountsChanged || bM16MountsChanged || bDE50MountsChanged || bM1911MountsChanged || Changed(TEXT("optic")))SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));
++    if(bQBZMountsChanged||bASHMountsChanged || bM16MountsChanged || bM4MountsChanged || bDE50MountsChanged || bM1911MountsChanged || Changed(TEXT("magazine")))SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));
++    if(bA762MountsChanged||bQBZMountsChanged||bASHMountsChanged||bAkmMountsChanged||bM4MountsChanged||bHk416MountsChanged||bM16MountsChanged||bDE50MountsChanged||bM1911MountsChanged||Changed(TEXT("muzzle")))SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));
+     if(bA762MountsChanged||bQBZMountsChanged||bASHMountsChanged||bAkmMountsChanged||bM4MountsChanged||bHk416MountsChanged||bM16MountsChanged||Changed(IsM24Weapon()?TEXT("body"):TEXT("underbarrel")))SetGunsmithHandstop(Parts.FindRef(IsM24Weapon()?TEXT("body"):TEXT("underbarrel")));
+-    if(Changed(TEXT("bipod")))SetGunsmithBipod(Parts.FindRef(TEXT("bipod")));
++    if(Changed(TEXT("bipod"))||(IsM24Weapon()&&Changed(TEXT("body"))))SetGunsmithBipod(Parts.FindRef(TEXT("bipod")));
+     if(IsM24Weapon()&&Changed(TEXT("bolt")))M24Attachments::SetBoltMaterial(AKMViewmodel,Parts.FindRef(TEXT("bolt")));
+     // The choice ID can stay constant while the shoulder socket changes (M4 / A762).
+     const bool bReseatSkeleton=bBodyChanged && Parts.FindRef(TEXT("stock"))==TEXT("skeleton");
+     if(bReseatSkeleton||bQBZMountsChanged||bASHMountsChanged||bAkmMountsChanged||bHk416MountsChanged||bM16MountsChanged||Changed(TEXT("stock"))||(IsM24Weapon()&&bBodyChanged))
+         SetGunsmithStock(Parts.FindRef(TEXT("stock")));
+-    if(bQBZMountsChanged||bAkmMountsChanged||bM4MountsChanged||bM16MountsChanged||bDE50MountsChanged||Changed(TEXT("reargrip"))||Changed(TEXT("grip_body"))||(IsM24Weapon()&&(Changed(TEXT("stock"))||Changed(TEXT("body")))))SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),nullptr,Parts.FindRef(TEXT("grip_body")));
++    if(bQBZMountsChanged||bAkmMountsChanged||bM4MountsChanged||bM16MountsChanged||bDE50MountsChanged||bM1911MountsChanged||Changed(TEXT("reargrip"))||Changed(TEXT("grip_body"))||(IsM24Weapon()&&(Changed(TEXT("stock"))||Changed(TEXT("body")))))SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),nullptr,Parts.FindRef(TEXT("grip_body")));
+     // Reselect the mount even if the same laser stays installed through a body change.
+-    if(bA762MountsChanged||bM4MountsChanged||bQBZMountsChanged||bASHMountsChanged||bDE50MountsChanged||Changed(TEXT("tactical"))||Changed(TEXT("tactical_secondary"))||bAkmMountsChanged||bHk416MountsChanged||bM16MountsChanged||(IsM24Weapon()&&Changed(TEXT("body"))))SetGunsmithTactical(Parts.FindRef(TEXT("tactical")),Parts.FindRef(TEXT("tactical_secondary")));
++    if(bA762MountsChanged||bM4MountsChanged||bQBZMountsChanged||bASHMountsChanged||bDE50MountsChanged||bM1911MountsChanged||Changed(TEXT("tactical"))||Changed(TEXT("tactical_secondary"))||bAkmMountsChanged||bHk416MountsChanged||bM16MountsChanged||(IsM24Weapon()&&Changed(TEXT("body"))))SetGunsmithTactical(Parts.FindRef(TEXT("tactical")),Parts.FindRef(TEXT("tactical_secondary")));
+     if(Changed(TEXT("reload_device")))SetSuper90Speedloader(IsTubeShotgunWeapon()&&Parts.FindRef(TEXT("reload_device"))==Super90SpeedloaderAssets::Id);
+     if(AKMViewmodel)
+     {
+@@ -310,6 +311,7 @@
+         (!bInventoryWeaponReady || ActiveInventoryWeaponDefinition!=M4FrostArcane::Weapon ||
+             (AppliedReceiver&&AppliedReceiver->GetPathName()==M4FrostArcane::ResolveBodyMeshPath(Parts.FindRef(TEXT("body"))))) &&
+         (!bDE50 || (AppliedReceiver&&AppliedReceiver->GetPathName()==DesertEagleSovereignPyre::ResolveBodyMeshPath(Parts.FindRef(TEXT("body"))))) &&
++        (!bM1911 || (AppliedReceiver&&AppliedReceiver->GetPathName()==M1911SplitBolt::ResolveBodyMeshPath(Parts.FindRef(TEXT("body"))))) &&
+         (!bASH || HasASHBody()) && (!bQBZ || QBZ191Obsidian::MatchesBody(AKMViewmodel,Parts.FindRef(TEXT("body"))));
+     if (bHk416MountsChanged && bHK)
+     {
+@@ -599,8 +601,10 @@
+         bFerroHandCannon=I && bInventoryWeaponReady && DesertEagleFerro::IsInstalledParts(I->Definition,Parts);
+         bFerroSingleRound=bFerroHandCannon && DesertEagleFerro::SingleSelected(*I);
+         if(bFerroHandCannon && IsLocallyControlled())GetCachedMechanicalSound(DesertEagleFerroAudio::Owner);
++        if(I && bInventoryWeaponReady && DesertEagleSovereignPyre::IsInstalledParts(I->Definition,Parts) && IsLocallyControlled())
++            GetCachedMechanicalSound(DesertEagleSovereignPyre::LaunchSound1PPath);
+         if(I&&IsShotgunWeapon())ShotgunPelletSpreadMultiplier=float(Gunsmith->PelletSpreadMultiplier(I->Definition,Parts));
+-        bShotgunDuckbillInstalled=I&&(IsSuper90Weapon()||IsSaiga12KWeapon())&&Parts.FindRef(TEXT("muzzle"))==ShotgunDuckbillAssets::Part;
++        bShotgunDuckbillInstalled=I&&IsShotgunWeapon()&&Parts.FindRef(TEXT("muzzle"))==ShotgunDuckbillAssets::Part;
+         bHK416SilentHunterInstalled=I&&HK416SilentHunter::IsInstalledParts(I->Definition,Parts);
+         bHK416HeavyHydraulicInstalled=I&&HK416HeavyHydraulic::IsInstalledParts(I->Definition,Parts);
+         b725Paired=false;
+--- a/Source/FPSGAME/FPSGAMECharacterViewmodel.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterViewmodel.cpp
+@@ -40,6 +40,7 @@
+ #include "Weapons/M4HK416BoltSlapPresentation.h"
+ #include "Weapons/ASH12Eclipse.h"
+ #include "Weapons/ASH12RoseLinePresentation.h"
++#include "Weapons/M1911SplitBolt.h"
+ #include "Weapons/M1911DeadeyeBounty.h"
+ #include "Weapons/RifleFireSelectorNode.h"
+ #include "Engine/StaticMesh.h"
+@@ -979,7 +980,7 @@
+         const bool bRailHolographic = bSovietHolographic && AKMRedRidge::RailExterior(AKMViewmodel);
+         Front=Rear+Mount.GetRotation().RotateVector(bSovietHolographic && !bRailHolographic ? FVector::RightVector : FVector::ForwardVector)*10.f;
+         SightUp=Mount.GetRotation().RotateVector(FVector::UpVector);
+-        if ((HasPhysicalScopeOptic() || bRailHolographic || IsM24Weapon() || M249WeaponAssets::Matches(AKMViewmodel) || IsShotgunWeapon() || IsRSH12Weapon() || IsHK416Weapon() || OpticVariant == TEXT("eoth_holographic") || OpticVariant == TEXT("kv_scope_4x")) && HolographicOptic && HolographicOptic->GetStaticMesh())
++        if ((HasPhysicalScopeOptic() || bRailHolographic || IsM24Weapon() || M249WeaponAssets::Matches(AKMViewmodel) || IsShotgunWeapon() || IsRSH12Weapon() || IsHK416Weapon() || OpticVariant == TEXT("eoth_holographic") || OpticVariant == TEXT("kv_scope_4x") || OpticVariant == M1911SplitBolt::OpticId) && HolographicOptic && HolographicOptic->GetStaticMesh())
+         {
+             const UStaticMesh* OpticMesh=HolographicOptic->GetStaticMesh();
+             const auto* R=OpticMesh->FindSocket(TEXT("SightRear"));
+--- a/Source/FPSGAME/Items/ModificationPlans.cpp
++++ b/Source/FPSGAME/Items/ModificationPlans.cpp
+@@ -10,6 +10,7 @@
+ #include "../Weapons/M4EnergyAccelerator.h"
+ #include "../Weapons/ASH12Eclipse.h"
+ #include "../Weapons/QBZ191Obsidian.h"
++#include "../Weapons/M1911SplitBoltIds.h"
+ #include "../Weapons/M1911DeadeyeBounty.h"
+ #include "../Weapons/DesertEagleFerro.h"
+ #include "GameFramework/PlayerController.h"
+@@ -24,6 +25,7 @@
+ {
+     constexpr const TCHAR* EclipsePlan=TEXT("mod_plan_ue_ash12_body_ash12_eclipse_x_system");
+     constexpr const TCHAR* LegacyEclipseLongPlan=TEXT("mod_plan_ue_ash12_magazine_ash12_eclipse_long_magazine");
++    constexpr const TCHAR* SplitBoltPlan=TEXT("mod_plan_ue_m1911_body_m1911_split_bolt");
+     struct FModPlanCatalogDef
+     {
+         bool bValid = false;
+@@ -461,6 +463,11 @@
+         Card.Title = TEXT("霰弹手炮系统");
+         Card.Highlight = TEXT("同步解锁枪身与赤脊防滑纹");
+     }
++    else if (PlanId == SplitBoltPlan)
++    {
++        Card.Title = TEXT("智能子弹追踪系统");
++        Card.Highlight = TEXT("同步解锁枪身、SB2 反射镜与硬化锻碳防滑纹");
++    }
+     else
+     {
+         Card.Title = Def && !Def->OptionName.IsEmpty() ? Def->OptionName : Text;
+@@ -510,6 +517,8 @@
+         ? FString(TEXT("已解锁蔷薇线枪身、蔷薇托腮板及两款蔷薇弹匣"))
+         : Scroll.Definition==DesertEagleFerro::BodyPlan
+         ? FString(TEXT("已解锁「霰弹手炮系统」和「赤脊防滑纹」，可在沙漠之鹰的握把防滑纹栏独立选装"))
++        : Scroll.Definition==SplitBoltPlan
++        ? FString(TEXT("已解锁「智能子弹追踪系统」枪身，并同步解锁 SB2 无框蓝宝石微型反射镜与硬化锻碳防滑纹"))
+         : FString::Printf(TEXT("已学会「%s」　·　工匠改造台已解锁该改造件"), *DisplayName);
+     return true;
+ }
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
+@@ -398,6 +398,8 @@
+         if(!Conv.Enabled){UE_LOG(LogTemp,Warning,TEXT("MPTEST convergence rejected: not enchanted (%s)"),*GetPlayerName());return false;}
+         AmmoRounds=FMath::Clamp<int32>(Report.ConvergenceRounds,1,FMath::Max(1,AmmoItem->Magazine));
+     }
++    if(bAmmoShot)
++        Shot.FiredRounds=AcceptedPistolLaunch?FMath::Max(1,AcceptedPistolLaunch->Rounds):FMath::Max(1,AmmoRounds);
+     // Every supported firearm above has a paid, pawn-bound launch receipt.
+     // A second contact never re-enters the magazine transaction, even after a
+     // switch or after the short replay cache has been pruned.
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp
+@@ -12,6 +12,7 @@
+ #include "../Weapons/HK416HeavyHydraulicComponent.h"
+ #include "../Weapons/DesertEagleSovereignPyre.h"
+ #include "../Weapons/DesertEagleSovereignPyreComponent.h"
++#include "../Weapons/M1911SplitBolt.h"
+ #include "../Weapons/M16AstralOrrery.h"
+ #include "ColdSteelPreparedHit.h"
+ #include "../Skills/LightningHasteSpeed.h"
+@@ -140,7 +141,7 @@
+     if(!Gun||!ColdSteelInventory::IsDualPistol(*Gun)||Gun->Place!=1||
+         (Gun->Cell!=ActiveSlot&&Gun->Cell!=(ActiveSlot==6?8:11))||Rounds<1)return;
+     const auto* G=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
+-    const auto* Pawn=Cast<AFPSGAMECharacter>(SourcePawn);
++    auto* Pawn=Cast<AFPSGAMECharacter>(SourcePawn);
+     if(!G||!Pawn||ShadowModel->ActiveProductionTool()||Pawn->IsTraversing())return;
+     const auto* Main=ShadowModel->Equipped(ActiveSlot);
+     const auto* Off=ShadowModel->Equipped(ActiveSlot==6?8:11);
+--- a/Source/FPSGAME/Skills/ColdSteelSkillCombat.cpp
++++ b/Source/FPSGAME/Skills/ColdSteelSkillCombat.cpp
+@@ -20,6 +20,7 @@
+ #include "../Weapons/DesertEagleSovereignPyreComponent.h"
+ #include "../Weapons/M1911DeadeyeBounty.h"
+ #include "../Weapons/M1911DeadeyeBountyComponent.h"
++#include "../Weapons/M1911SplitBolt.h"
+ #include "../Weapons/M16DawnVerdict.h"
+ #include "../Weapons/M16DawnVerdictComponent.h"
+ #include "../Weapons/SuppressorAssets.h"
+@@ -341,6 +342,7 @@
+                         if(const auto* Deadeye=Shooter->FindComponentByClass<UM1911DeadeyeBountyComponent>())
+                             Shot.M1911DeadeyeStacks=static_cast<uint8>(FMath::Clamp(Deadeye->StacksFor(I->InstanceId),0,UM1911DeadeyeBountyComponent::FinaleTriggerStacks));
+                     }
++                    Shot.bM1911SplitBolt=M1911SplitBolt::IsInstalledParts(I->Definition,Installed);
+                     Shot.bQBZ191Argent=UQBZ191VentComponent::Selected(I->Definition,Installed);
+                     if(Shot.bQBZ191Argent)
+                         if(const auto* Vent=Shooter->FindComponentByClass<UQBZ191VentComponent>())
+@@ -595,6 +597,11 @@
+             && UM1911DeadeyeBountyComponent::IsValidCountedVictim(Hit.GetActor(),Shooter);
+         const bool bDeadeyeWasWeakpoint=bDeadeyeTrackedShot && ColdSteelSkills::IsCriticalHit(Hit);
+         const FVector DeadeyeImpactLoc=!Hit.ImpactPoint.IsNearlyZero()?FVector(Hit.ImpactPoint):LastVictimLocation;
++        auto* SplitBoltShooter=Shot.bM1911SplitBolt && !Shot.bSplitBoltHomingRound && !Shot.bRicochet
++            && !Shot.bMelee && !Shot.bMeleeStrike && Shot.AttackMeta==0 && Shooter->HasAuthority()
++            && Shot.ItemDefinition==M1911SplitBolt::Weapon && !Shot.ItemInstance.IsEmpty()
++            ? Cast<AFPSGAMECharacter>(Shooter) : nullptr;
++        const bool bSplitBoltTarget=SplitBoltShooter && M1911SplitBolt::IsHomingTargetAlive(Hit.GetActor(),Shooter);
+         FWeaponDamageResult& Contact=Result?*Result:Receipt;
+         const float Applied=M->ApplySkillWeaponHit(Shooter,Hit,EffectiveDamage,Direction,EffectiveShot,&Contact,PairedHeavy);
+         if(Solar)Solar->Contact(Shot.FireSequence,Shot.ItemInstance,Hit,bSolarTarget && (Applied>0.f || Contact.bKilled));
+@@ -664,6 +671,10 @@
+                 else if(Contact.bCritical)
+                     Deadeye->AddCritStackAuthority(Shot.ItemInstance,Shot.FireSequence,nullptr);
+             }
++        }
++        if(bSplitBoltTarget && (Applied>0.f || Contact.bKilled || (Contact.bResolved && Contact.BeforeDefense.Total()>0.)))
++        {
++            M1911SplitBolt::TryTriggerHomingRoundOnHit(SplitBoltShooter,M,Hit,Shot);
+         }
+         if(Shot.bM4EnergyAccelerator&&!Shot.bMelee&&!Shot.bMeleeStrike
+             &&!Shot.bRicochet&&Shooter->HasAuthority()&&(Applied>0.f||(Result?Result->bKilled:Receipt.bKilled)))
+--- a/Source/FPSGAME/UI/ArtisanRefitAnchors.cpp
++++ b/Source/FPSGAME/UI/ArtisanRefitAnchors.cpp
+@@ -13,6 +13,7 @@
+ #include "../Weapons/M4FrostArcane.h"
+ #include "../Weapons/QBZ191Argent.h"
+ #include "../Weapons/QBZ191Obsidian.h"
++#include "../Weapons/M1911SplitBolt.h"
+ #include "../Weapons/M1911DeadeyeBounty.h"
+ #include "Components/SkeletalMeshComponent.h"
+ 
+@@ -172,6 +173,7 @@
+         if (Key == TEXT("muzzle"))             return Set(0.0, 87.20, 3.89);
+         if (Key == TEXT("tactical"))           return Set(2.60, 39.61, 5.70);
+         if (Key == TEXT("tactical_secondary")) return Set(-2.60, 47.00, 5.80);
++        if (Key == TEXT("bipod"))              return Set(0.0, 48.45, 0.50);
+         if (Key == TEXT("underbarrel"))        return Set(0.0, 33.50, 0.80);
+         if (Key == TEXT("magazine"))           return Set(0.0, 12.27, -5.50);
+         if (Key == TEXT("stock"))              return Set(0.0, -22.97, 0.61);
+@@ -184,6 +186,7 @@
+         if (Key == TEXT("muzzle"))             return Set(-0.84, 66.80, 6.14);
+         if (Key == TEXT("tactical"))           return Set(2.20, 40.51, 5.50);
+         if (Key == TEXT("tactical_secondary")) return Set(-3.20, 48.00, 5.70);
++        if (Key == TEXT("bipod"))              return Set(-0.30, 47.80, 2.60);
+         if (Key == TEXT("underbarrel"))        return Set(0.0, 33.50, 2.20);
+         if (Key == TEXT("magazine"))           return Set(-0.05, 15.57, -1.67);
+         if (Key == TEXT("stock"))              return Set(-0.50, -12.92, 5.26);
+@@ -193,10 +196,11 @@
+     // M24 skeleton uses -Z forward, -Y up in WPN_root space.
+     if (Def == TEXT("ue_m24"))
+     {
++        const bool bAdv = Body == TEXT("m24_advanced_action");
+         if (Key == TEXT("optic"))    return Set(0.0, -13.50, -21.00);
+         if (Key == TEXT("muzzle"))   return Set(0.0, -7.63, -86.20);
+         if (Key == TEXT("tactical")) return Set(2.80, -8.24, -54.03);
+-        if (Key == TEXT("bipod"))    return Set(0.0, -1.50, -45.82);
++        if (Key == TEXT("bipod"))    return bAdv ? Set(0.0, -2.50, -53.50) : Set(0.0, -1.50, -45.82);
+         if (Key == TEXT("body"))     return Set(0.37, -4.43, -32.52);
+         if (Key == TEXT("magazine")) return Set(0.0, 0.24, -19.29);
+         if (Key == TEXT("bolt"))     return Set(1.50, -7.63, -9.36);
+--- a/Source/FPSGAME/UI/ColdSteelIconResources.cpp
++++ b/Source/FPSGAME/UI/ColdSteelIconResources.cpp
+@@ -44,6 +44,7 @@
+ #include "../Weapons/PKMAttachments.h"
+ #include "../Weapons/PSO1AttachmentAssets.h"
+ #include "../Weapons/PKMBipodComponent.h"
++#include "../Weapons/UnifiedBipod201Assets.h"
+ #include "../Weapons/M16Attachments.h"
+ #include "../Weapons/M16WeaponAssets.h"
+ #include "../Weapons/QBZ191Attachments.h"
+@@ -95,6 +96,7 @@
+ #include "../Weapons/PitViper2011WeaponAssets.h"
+ #include "../Weapons/DesertEagleAssets.h"
+ #include "../Weapons/DesertEagleSovereignPyre.h"
++#include "../Weapons/M1911SplitBolt.h"
+ #include "../Weapons/M1911DeadeyeBounty.h"
+ #include "../Weapons/NightjarAssets.h"
+ #include "../Weapons/PitViper2011SICompensator.h"
+@@ -235,7 +237,6 @@
+         {
+             Add(LMG201WeaponAssets::MeshPath,true);Add(LMG201MW19Assets::AnimationPath(TEXT("idle")),true);
+             for(int32 I=0;I<2;++I)Add(LMG201WeaponAssets::SightPath(I),true);
+-            for(const TCHAR* Name:{TEXT("BipodBase"),TEXT("BipodLegA"),TEXT("BipodLegB")})Add(LMG201WeaponAssets::PartPath(Name),true);
+         }
+         else if(D==TEXT("ue_a762")){Add(A762WeaponAssets::MeshPath,true);Add(AKMMW19Assets::AnimationPath(D,TEXT("idle")),true);for(int32 I=0;I<2;++I)Add(A762WeaponAssets::SightPath(I));}
+         else if(D==M249WeaponAssets::Definition)
+@@ -273,10 +274,9 @@
+         const auto Parts=bCatalogExport?CatalogExportParts(Item):GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Installed(Item);
+         if(D==SVCHWeaponAssets::Definition)
+             Add(Parts.FindRef(TEXT("magazine"))==TEXT("ext_mag")?SVCHMagazineAssets::Extended:SVCHMagazineAssets::Standard,true);
+-        if(D==M249WeaponAssets::Definition&&M249WeaponAssets::HasBipod(Parts.FindRef(TEXT("bipod"))))
+-        {
+-            Add(M249Bipod::Base,true);Add(M249Bipod::LegA,true);Add(M249Bipod::LegB,true);
+-            Add(M249BipodAnimation::Profile,true);
++        if(UnifiedBipod201Assets::IsInstalled(D,Parts.FindRef(TEXT("bipod"))))
++        {
++            Add(UnifiedBipod201Assets::Base,true);Add(UnifiedBipod201Assets::LegA,true);Add(UnifiedBipod201Assets::LegB,true);
+         }
+         if(D==M24WeaponAssets::Definition&&!Parts.Contains(TEXT("optic")))Add(M24Attachments::MeshPath(M24Attachments::IronSight),true);
+         if(D==M24WeaponAssets::Definition)
+@@ -657,7 +657,7 @@
+                     Add(TacticalDeviceVariants::FittedMeshPath(TEXT("M24"),Key,false),true);
+                 if(Part.Key==TEXT("reargrip")&&SniperSkeletonStock::IsReplacement(D,Parts.FindRef(TEXT("stock"))))continue;
+                 if(Part.Key==TEXT("bolt")&&Key==M24Attachments::CarbonBolt)Add(M24Attachments::CarbonBoltMaterial,true);
+-                if(Key==M24Bipod::Id){Add(M24Bipod::Base,true);Add(M24Bipod::LegA,true);Add(M24Bipod::LegB,true);Add(M24Bipod::Profile,true);}
++                if(Key==M24Bipod::Id){Add(UnifiedBipod201Assets::Base,true);Add(UnifiedBipod201Assets::LegA,true);Add(UnifiedBipod201Assets::LegB,true);}
+                 if(Part.Key==TEXT("optic"))Key=M24Attachments::OpticPart(Key);
+                 if(M24Attachments::IsPart(Key))Add(M24Attachments::MeshPath(Key),true);
+                 if(Part.Key==TEXT("optic"))
+@@ -723,14 +723,15 @@
+                 }
+                 continue;
+             }
+-            if(D==Super90WeaponAssets::Definition&&Part.Key==TEXT("muzzle")
++            if((D==Super90WeaponAssets::Definition||D==M870WeaponAssets::Definition)&&Part.Key==TEXT("muzzle")
+                 &&(Key==ShotgunChokeAssets::Part||Key==ShotgunBirdcageAssets::Part||Key==ShotgunSuppressorAssets::Part||Key==ShotgunDuckbillAssets::Part))
+             {
+-                const bool ExtendedTube=Parts.FindRef(TEXT("magazine"))==Super90TubeMagazineAssets::Part;
++                const bool bM870=D==M870WeaponAssets::Definition;
++                const bool ExtendedTube=Parts.FindRef(TEXT("magazine"))==(bM870?M870TubeMagazineAssets::Part:Super90TubeMagazineAssets::Part);
+                 Add(Key==ShotgunDuckbillAssets::Part?ShotgunDuckbillAssets::MeshPath:
+-                    Key==ShotgunSuppressorAssets::Part?(ExtendedTube?Super90TubeMagazineAssets::SuppressorMeshPath:ShotgunSuppressorAssets::MeshPath):
++                    Key==ShotgunSuppressorAssets::Part?(ExtendedTube?(bM870?M870TubeMagazineAssets::SuppressorMeshPath:Super90TubeMagazineAssets::SuppressorMeshPath):ShotgunSuppressorAssets::MeshPath):
+                     Key==ShotgunBirdcageAssets::Part?ShotgunBirdcageAssets::MeshPath:
+-                    (ExtendedTube?Super90TubeMagazineAssets::ChokeMeshPath:ShotgunChokeAssets::MeshPath),true);
++                    (ExtendedTube?(bM870?M870TubeMagazineAssets::ChokeMeshPath:Super90TubeMagazineAssets::ChokeMeshPath):ShotgunChokeAssets::MeshPath),true);
+                 if(Key==ShotgunSuppressorAssets::Part)Add(ShotgunSuppressorAssets::SoundPath);
+                 continue;
+             }
+--- a/Source/FPSGAME/UI/ColdSteelPickupWeapon.cpp
++++ b/Source/FPSGAME/UI/ColdSteelPickupWeapon.cpp
+@@ -23,6 +23,7 @@
+ #include "../Weapons/M16AstralOrrery.h"
+ #include "../Weapons/M16AstralOrreryComponent.h"
+ #include "../Weapons/DesertEagleSovereignPyre.h"
++#include "../Weapons/M1911SplitBolt.h"
+ #include "../Weapons/AKMBodyExterior.h"
+ #include "PreviewScene.h"
+ #include "Components/BoxComponent.h"
+--- a/Source/FPSGAME/UI/ColdSteelWeaponIconCatalogCommandlet.cpp
++++ b/Source/FPSGAME/UI/ColdSteelWeaponIconCatalogCommandlet.cpp
+@@ -16,6 +16,7 @@
+ #include "../Weapons/QBZ191Obsidian.h"
+ #include "../Weapons/M16AstralOrrery.h"
+ #include "../Weapons/DesertEagleSovereignPyre.h"
++#include "../Weapons/M1911SplitBolt.h"
+ #include "../Weapons/M1911DeadeyeBounty.h"
+ #include "../Weapons/M249WeaponAssets.h"
+ #include "Engine/GameInstance.h"
+--- a/Source/FPSGAME/UI/ColdSteelWeaponIcons.cpp
++++ b/Source/FPSGAME/UI/ColdSteelWeaponIcons.cpp
+@@ -40,6 +40,7 @@
+ #include "../Weapons/M16AstralOrrery.h"
+ #include "../Weapons/M16AstralOrreryComponent.h"
+ #include "../Weapons/DesertEagleSovereignPyre.h"
++#include "../Weapons/M1911SplitBolt.h"
+ #include "../Weapons/M1911DeadeyeBounty.h"
+ #include "../Weapons/AKMBodyExterior.h"
+ #include "../Weapons/RSH12MuzzleAssets.h"
+@@ -86,8 +87,6 @@
+ bool UColdSteelWeaponIcons::Supports(const FColdSteelItem& I) const {return ColdSteelInventory::IsBow(I)||ColdSteelInventory::IsStaff(I)||ColdSteelMeleePreview::Supports(I)||ProductionHarvestAssets::IsIconSubject(I.Definition)||ColdSteelEquipmentIconMesh(I).IsValid()||(I.Definition==TEXT("ue_m4a1")||I.Definition==TEXT("ue_hk416"))||I.Definition==TEXT("ue_akm")||I.Definition==TEXT("ue_a762")||I.Definition==TEXT("ue_lmg201")||I.Definition==TEXT("ue_super90")||I.Definition==TEXT("ue_725")||I.Definition==TEXT("ue_m870")||I.Definition==TEXT("ue_svd")||I.Definition==TEXT("ue_svch")||I.Definition==TEXT("ue_m24")||I.Definition==TEXT("ue_saiga12k")||I.Definition==TEXT("ue_pkm_lowpoly")||I.Definition==TEXT("ue_m249")||I.Definition==TEXT("ue_qbz191")||I.Definition==TEXT("ue_ash12")||I.Definition==TEXT("ue_m16a2")||((I.Definition==TEXT("ue_m1911")||I.Definition==TEXT("ue_g18")||I.Definition==TEXT("ue_pit_viper2011")||I.Definition==TEXT("ue_desert_eagle"))||(I.Definition==TEXT("ue_dan_wesson715")||I.Definition==TEXT("ue_rsh12")));}
+ FString UColdSteelWeaponIcons::CatalogVariantIcon(const FString& Definition,const TMap<FString,FString>& Installed)
+ {
+-    if(Definition==M249WeaponAssets::Definition&&M249WeaponAssets::HasBipod(Installed.FindRef(TEXT("bipod"))))
+-        return TEXT("ue_m249_bipod");
+     if(Definition==A762Amethyst::Weapon)
+     {
+         const FString Body=Installed.FindRef(A762Amethyst::Slot);
+@@ -217,7 +216,7 @@
+     if(!bCatalogExport && I.Definition==AKMRedRidge::Weapon)Result+=TEXT("|akm_r3=1");
+     if(bLiveM4)Result+=TEXT("|m4a1_studio=2");
+     if(bLive416)Result+=TEXT("|hk416_studio=2");
+-    if(bLiveLongGunStudio)Result+=TEXT("|longgun_studio=2");
++    if(bLiveLongGunStudio)Result+=TEXT("|longgun_studio=3");
+     if(Parts.FindRef(TEXT("optic"))==TEXT("holographic"))Result+=TEXT("|hx10=5");
+     if(!bCatalogExport && Parts.FindRef(TEXT("stock"))==TEXT("skeleton"))
+         Result+=TEXT("|frame_skin=3");
+@@ -578,7 +577,8 @@
+         const bool bM16=I.Definition==M16DawnVerdict::Weapon;
+         const bool bASH=I.Definition==ASH12Eclipse::Weapon;
+         const bool bDE50=I.Definition==DesertEagleSovereignPyre::Weapon;
+-        const bool bHasBodyMod=Rig->bUseQBZ191||bAkm||bA762||bM4||bHK416||bM16||bASH||bDE50;
++        const bool bM1911=I.Definition==M1911SplitBolt::Weapon;
++        const bool bHasBodyMod=Rig->bUseQBZ191||bAkm||bA762||bM4||bHK416||bM16||bASH||bDE50||bM1911;
+         const TCHAR* Slots[]={bHasBodyMod?TEXT("body"):TEXT("underbarrel"),TEXT("optic"),TEXT("magazine"),TEXT("muzzle"),TEXT("stock"),TEXT("reargrip"),TEXT("tactical"),TEXT("bipod"),TEXT("reload_device"),bHasBodyMod?TEXT("underbarrel"):TEXT("bolt"),TEXT("sights")};
+         FFPSPerformanceScope FitScope(bCatalogExport?nullptr:GetGameInstance(),TEXT("Icon.AttachmentSlice"),Slots[AttachmentStep]);
+         switch(AttachmentStep++){
+@@ -673,6 +673,17 @@
+                 const USkeletalMesh* PrevMesh=Mesh->GetSkeletalMeshAsset();
+                 DesertEagleSovereignPyre::Apply(Mesh,Parts.FindRef(DesertEagleSovereignPyre::Slot));
+                 DesertEagleFerro::ApplyFit(Mesh,Parts);
++                if(Mesh->GetSkeletalMeshAsset()!=PrevMesh)
++                {
++                    Rig->OpticVariant.Reset();Rig->MuzzleVariant.Reset();
++                    if(!Rig->SampleRSH12Presentation(Rig->IdleAnimation)){Mesh->PlayAnimation(Rig->IdleAnimation,false);Mesh->SetPosition(0.f,false);}
++                    Mesh->TickAnimation(0.f,false);Mesh->RefreshBoneTransforms();Mesh->UpdateComponentToWorld();
++                }
++            }
++            else if(bM1911)
++            {
++                const USkeletalMesh* PrevMesh=Mesh->GetSkeletalMeshAsset();
++                M1911SplitBolt::Apply(Mesh,Parts.FindRef(M1911SplitBolt::Slot));
+                 if(Mesh->GetSkeletalMeshAsset()!=PrevMesh)
+                 {
+                     Rig->OpticVariant.Reset();Rig->MuzzleVariant.Reset();
+--- a/Source/FPSGAME/UI/M4GunsmithLayout.cpp
++++ b/Source/FPSGAME/UI/M4GunsmithLayout.cpp
+@@ -12,6 +12,7 @@
+ #include "../Weapons/DesertEagleFerro.h"
+ #include "../Weapons/M16AstralOrrery.h"
+ #include "../Weapons/DesertEagleSovereignPyre.h"
++#include "../Weapons/M1911SplitBolt.h"
+ #include "../Weapons/M1911DeadeyeBounty.h"
+ #include "../Weapons/AKMBodyExterior.h"
+ #include "ColdSteelTextToolTip.h"
+@@ -605,7 +606,8 @@
+ 
+     FString IconDirectory=FPaths::ProjectContentDir()/TEXT("ColdSteelData/AttachmentIcons20260913");
+     const FString IconId=Weapon==TEXT("ue_rsh12")&&SlotKey==TEXT("optic")?RSH12OpticAssets::SourceVariant(Id)
+-        :Weapon==TEXT("ue_m870")&&SlotKey==TEXT("magazine")&&Id==TEXT("m870_tube_extension")?TEXT("super90_extended_tube"):Id;
++        :Weapon==TEXT("ue_m870")&&SlotKey==TEXT("magazine")&&Id==TEXT("m870_tube_extension")?TEXT("super90_extended_tube")
++        :(SlotKey==TEXT("bipod")&&Id!=TEXT("false"))?TEXT("tactical_bipod"):Id;
+     const FString IconSlot=SlotKey==TEXT("blade_material")&&Id==TEXT("false")?
+         (ColdSteelFrostRunes::IsWarhammer(Weapon)?TEXT("hammer_heads"):TEXT("blade_1")):
+         ColdSteelFrostRunes::IsWarhammer(Weapon)&&SlotKey==TEXT("rune")&&Id!=TEXT("false")?
+--- a/Source/FPSGAME/UI/M4StandalonePreview.cpp
++++ b/Source/FPSGAME/UI/M4StandalonePreview.cpp
+@@ -17,6 +17,7 @@
+ #include "../Weapons/M16AstralOrrery.h"
+ #include "../Weapons/M16AstralOrreryComponent.h"
+ #include "../Weapons/DesertEagleSovereignPyre.h"
++#include "../Weapons/M1911SplitBolt.h"
+ #include "../Weapons/OverUnder725Assets.h"
+ #include "../Weapons/M1911MagazineVisual.h"
+ #include "../Weapons/M24Attachments.h"
+--- a/Source/FPSGAME/Weapons/ArtisanRefitAccess.h
++++ b/Source/FPSGAME/Weapons/ArtisanRefitAccess.h
+@@ -2,6 +2,7 @@
+ #include "GunsmithSystem.h"
+ #include "ASH12Eclipse.h"
+ #include "QBZ191Obsidian.h"
++#include "M1911SplitBoltIds.h"
+ #include "M1911DeadeyeBounty.h"
+ #include "DesertEagleFerro.h"
+ #include "../Items/ModificationPlans.h"
+--- a/Source/FPSGAME/Weapons/DesertEagleSovereignPyreComponent.cpp
++++ b/Source/FPSGAME/Weapons/DesertEagleSovereignPyreComponent.cpp
+@@ -25,9 +25,11 @@
+ #include "Components/SkeletalMeshComponent.h"
+ #include "Components/SkinnedMeshComponent.h"
+ #include "Components/StaticMeshComponent.h"
++#include "Engine/AssetManager.h"
+ #include "Engine/GameInstance.h"
+ #include "Engine/SkeletalMesh.h"
+ #include "Engine/StaticMesh.h"
++#include "Engine/StreamableManager.h"
+ #include "Engine/World.h"
+ #include "GameFramework/GameStateBase.h"
+ #include "GameFramework/PlayerController.h"
+@@ -55,6 +57,43 @@
+         const UWorld* W = Comp->GetWorld();
+         const UGameInstance* GI = W ? W->GetGameInstance() : nullptr;
+         return GI && GI->IsDedicatedServerInstance();
++    }
++
++    // Async pre-warm of Golden Bullet detonation VFX & 1P/3P audio for remote teammates
++    // who do not own a Sovereign Pyre Desert Eagle themselves (prevents first-detonation hitch).
++    void RequestAsyncPreloadPyreAssets(const UActorComponent* Comp)
++    {
++        if (IsDedicatedServerPyre(Comp) || !UAssetManager::IsInitialized())
++            return;
++        static bool bRequested = false;
++        if (bRequested)
++            return;
++        bRequested = true;
++        const TArray<FSoftObjectPath> Paths = {
++            FSoftObjectPath(DesertEagleSovereignPyre::CrosshairMeshPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::PillarMeshPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::ShockRingMeshPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::CoreMeshPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::SparkMeshPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::CrosshairMatPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::PillarMatPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::ShockRingMatPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::CoreMatPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::SparkMatPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::WakeMeshPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::WakeMatPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::MotesNiagaraPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::BurstNiagaraPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::EmbedSound1PPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::EmbedSound3PPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::EmbedAttenPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::TickSound3PPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::DetonateSound2DPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::DetonateSound3DPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::DetonateAttenPath),
++            FSoftObjectPath(DesertEagleSovereignPyre::RefillMechSoundPath),
++        };
++        UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths);
+     }
+ 
+     bool ResolveLocalCameraLocation(const UWorld* World, FVector& OutLoc)
+@@ -522,6 +561,7 @@
+ 
+     if (Rep.ActiveCount > 0)
+     {
++        RequestAsyncPreloadPyreAssets(this);
+         EnsureClientVisuals();
+         if (Rep.TickSerial != LastObservedTickSerial)
+         {
+@@ -529,21 +569,21 @@
+             LastObservedTickSerial = Rep.TickSerial;
+             CrosshairPop = 1.0f;
+ 
+-            // Subtle rising-pitch chime on interest ticks (throttled >= 0.14 s, 3D attenuated so distant players aren't blasted)
++            // Crisp dark iron-anvil tick on interest stacks (throttled >= 0.14 s, 3D attenuated, zero cartoon chime)
+             const float NowVis = GetWorld() ? float(GetWorld()->GetTimeSeconds()) : 0.f;
+             if (bIsInterestTick && (NowVis - LastInterestChimeTime) >= 0.14f)
+             {
+                 LastInterestChimeTime = NowVis;
+                 if (!CachedChimeSound)
+-                    CachedChimeSound = LoadObject<USoundBase>(nullptr, DesertEagleSovereignPyre::EmbedSoundPath);
++                    CachedChimeSound = LoadObject<USoundBase>(nullptr, DesertEagleSovereignPyre::TickSound3PPath);
+                 if (!CachedChimeAtten)
+-                    CachedChimeAtten = LoadObject<USoundAttenuation>(nullptr, DesertEagleSovereignPyre::DetonateAttenPath);
++                    CachedChimeAtten = LoadObject<USoundAttenuation>(nullptr, DesertEagleSovereignPyre::EmbedAttenPath);
+                 if (CachedChimeSound)
+                 {
+-                    const float Pitch = FMath::Clamp(1.06f + float(Rep.MaxInterestHits) * 0.025f, 1.06f, 1.48f);
++                    const float Pitch = FMath::Clamp(0.95f + float(Rep.MaxInterestHits) * 0.02f, 0.95f, 1.28f);
+                     UGameplayStatics::PlaySoundAtLocation(
+                         this, CachedChimeSound, GetOwner()->GetActorLocation(), FRotator::ZeroRotator,
+-                        0.28f, Pitch, 0.f, CachedChimeAtten);
++                        0.38f, Pitch, 0.f, CachedChimeAtten);
+                 }
+             }
+         }
+@@ -1185,9 +1225,9 @@
+ 
+     EnsureClientAssetsLoaded();
+     if (RefillMechSoundAsset)
+-        UGameplayStatics::PlaySound2D(this, RefillMechSoundAsset, 0.74f, 1.08f);
+-    if (EmbedSoundAsset)
+-        UGameplayStatics::PlaySound2D(this, EmbedSoundAsset, 0.46f, 1.44f);
++        UGameplayStatics::PlaySound2D(this, RefillMechSoundAsset, 0.82f, 1.06f);
++    if (TickSound3DAsset)
++        UGameplayStatics::PlaySound2D(this, TickSound3DAsset, 0.36f, 1.12f);
+ 
+     UpdateCoreMIDs();
+     NotifyStatusTilesIfChanged(true);
+@@ -1226,15 +1266,17 @@
+     if (IsDedicatedServerPyre(this))
+         return;
+     EnsureClientAssetsLoaded();
+-    if (EmbedSoundAsset)
+-    {
+-        const auto* Char = Cast<AFPSGAMECharacter>(GetOwner());
+-        if (Char && Char->IsLocallyControlled())
+-            UGameplayStatics::PlaySound2D(this, EmbedSoundAsset, 0.80f, 1.24f);
+-        else
+-            UGameplayStatics::PlaySoundAtLocation(
+-                this, EmbedSoundAsset, FVector(WorldPoint), FRotator::ZeroRotator,
+-                0.65f, 1.24f, 0.f, DetonateAttenAsset);
++    const auto* Char = Cast<AFPSGAMECharacter>(GetOwner());
++    if (Char && Char->IsLocallyControlled())
++    {
++        if (EmbedSoundAsset)
++            UGameplayStatics::PlaySound2D(this, EmbedSoundAsset, 0.95f, 1.0f);
++    }
++    else if (USoundBase* RemoteEmbed = EmbedSound3DAsset ? EmbedSound3DAsset.Get() : EmbedSoundAsset.Get())
++    {
++        UGameplayStatics::PlaySoundAtLocation(
++            this, RemoteEmbed, FVector(WorldPoint), FRotator::ZeroRotator,
++            0.92f, 1.0f, 0.f, EmbedAttenAsset ? EmbedAttenAsset.Get() : DetonateAttenAsset.Get());
+     }
+ }
+ 
+@@ -1313,6 +1355,8 @@
+ 
+ void UDesertEagleSovereignPyreComponent::OnRep_HudState()
+ {
++    if (HudState.ActiveMarksCount > 0)
++        RequestAsyncPreloadPyreAssets(this);
+     UpdateCoreMIDs();
+     NotifyStatusTilesIfChanged(false);
+     RefreshTickState();
+@@ -1353,11 +1397,13 @@
+     if (!CoreMatAsset)        CoreMatAsset        = LoadObject<UMaterialInterface>(nullptr, DesertEagleSovereignPyre::CoreMatPath);
+     if (!SparkMatAsset)       SparkMatAsset       = LoadObject<UMaterialInterface>(nullptr, DesertEagleSovereignPyre::SparkMatPath);
+     if (!BurstNiagaraAsset)   BurstNiagaraAsset   = LoadObject<UNiagaraSystem>(nullptr, DesertEagleSovereignPyre::BurstNiagaraPath);
+-    if (!EmbedSoundAsset)     EmbedSoundAsset     = LoadObject<USoundBase>(nullptr, DesertEagleSovereignPyre::EmbedSoundPath);
++    if (!EmbedSoundAsset)     EmbedSoundAsset     = LoadObject<USoundBase>(nullptr, DesertEagleSovereignPyre::EmbedSound1PPath);
++    if (!EmbedSound3DAsset)   EmbedSound3DAsset   = LoadObject<USoundBase>(nullptr, DesertEagleSovereignPyre::EmbedSound3PPath);
++    if (!EmbedAttenAsset)     EmbedAttenAsset     = LoadObject<USoundAttenuation>(nullptr, DesertEagleSovereignPyre::EmbedAttenPath);
++    if (!TickSound3DAsset)    TickSound3DAsset    = LoadObject<USoundBase>(nullptr, DesertEagleSovereignPyre::TickSound3PPath);
+     if (!DetonateSound2DAsset)DetonateSound2DAsset= LoadObject<USoundBase>(nullptr, DesertEagleSovereignPyre::DetonateSound2DPath);
+     if (!DetonateSound3DAsset)DetonateSound3DAsset= LoadObject<USoundBase>(nullptr, DesertEagleSovereignPyre::DetonateSound3DPath);
+     if (!DetonateAttenAsset)  DetonateAttenAsset  = LoadObject<USoundAttenuation>(nullptr, DesertEagleSovereignPyre::DetonateAttenPath);
+-    if (!ImpactSoundAsset)    ImpactSoundAsset    = LoadObject<USoundBase>(nullptr, DesertEagleSovereignPyre::ImpactSoundPath);
+     if (!RefillMechSoundAsset)RefillMechSoundAsset= LoadObject<USoundBase>(nullptr, DesertEagleSovereignPyre::RefillMechSoundPath);
+ }
+ 
+@@ -1682,28 +1728,19 @@
+         FX.FlashLight = Light;
+     }
+ 
+-    // Layer 7: Booming Royal Golden Detonation Audio
++    // Layer 7: Imperial Execution Two-Stage Golden Detonation Audio (pure unobstructed 0ms snap -> vacuum -> 54ms furnace boom)
+     const auto* Char = Cast<AFPSGAMECharacter>(Owner);
+     const bool bLocalOwner = Char && Char->IsLocallyControlled();
+-    const float Pitch = FMath::Clamp(0.96f + InterestLevel * 0.14f, 0.94f, 1.12f);
++    const float Pitch = FMath::Clamp(0.96f + InterestLevel * 0.08f, 0.95f, 1.04f);
+     if (bLocalOwner && DetonateSound2DAsset)
+     {
+-        UGameplayStatics::PlaySound2D(this, DetonateSound2DAsset, 0.92f, Pitch);
++        UGameplayStatics::PlaySound2D(this, DetonateSound2DAsset, 1.0f, Pitch);
+     }
+     else if (DetonateSound3DAsset)
+     {
+         UGameplayStatics::PlaySoundAtLocation(
+             World, DetonateSound3DAsset, ImpactPoint, FRotator::ZeroRotator,
+-            0.95f, Pitch, 0.f, DetonateAttenAsset);
+-    }
+-    if (ImpactSoundAsset)
+-    {
+-        if (bLocalOwner)
+-            UGameplayStatics::PlaySound2D(this, ImpactSoundAsset, 0.85f, 0.88f);
+-        else
+-            UGameplayStatics::PlaySoundAtLocation(
+-                World, ImpactSoundAsset, ImpactPoint, FRotator::ZeroRotator,
+-                0.72f, 0.88f, 0.f, DetonateAttenAsset);
++            1.0f, Pitch, 0.f, DetonateAttenAsset);
+     }
+ 
+     ActiveDetonations.Add(MoveTemp(FX));
+--- a/Source/FPSGAME/Weapons/DesertEagleSovereignPyreComponent.h
++++ b/Source/FPSGAME/Weapons/DesertEagleSovereignPyreComponent.h
+@@ -342,6 +342,9 @@
+     UPROPERTY(Transient) TObjectPtr<UMaterialInterface> SparkMatAsset;
+     UPROPERTY(Transient) TObjectPtr<UNiagaraSystem> BurstNiagaraAsset;
+     UPROPERTY(Transient) TObjectPtr<USoundBase> EmbedSoundAsset;
++    UPROPERTY(Transient) TObjectPtr<USoundBase> EmbedSound3DAsset;
++    UPROPERTY(Transient) TObjectPtr<USoundAttenuation> EmbedAttenAsset;
++    UPROPERTY(Transient) TObjectPtr<USoundBase> TickSound3DAsset;
+     UPROPERTY(Transient) TObjectPtr<USoundBase> DetonateSound2DAsset;
+     UPROPERTY(Transient) TObjectPtr<USoundBase> DetonateSound3DAsset;
+     UPROPERTY(Transient) TObjectPtr<USoundAttenuation> DetonateAttenAsset;
+--- a/Source/FPSGAME/Weapons/FPSBallisticsComponent.cpp
++++ b/Source/FPSGAME/Weapons/FPSBallisticsComponent.cpp
+@@ -7,6 +7,10 @@
+ #include "AKMFireLanceKineticComponent.h"
+ #include "ASH12EclipseComponent.h"
+ #include "M1911DeadeyeBountyComponent.h"
++#include "M1911SplitBolt.h"
++#include "M1911SplitBoltComponent.h"
++#include "FPSSplitBoltTrailSubsystem.h"
++#include "../Props/FPSPracticeTarget.h"
+ #include "../Combat/CombatFormulaRuntime.h"
+ #include "../Combat/FPSAttackQuery.h"
+ #include "../Monsters/MonsterCombatComponent.h"
+@@ -49,11 +53,11 @@
+ {
+     return SpeedCM*FMath::Clamp(CVarBulletSpeedScale.GetValueOnGameThread(),.05f,10.f);
+ }
+-void UFPSBallisticsComponent::Launch(FVector Start,FVector Direction,float SpeedCM,float RangeCM,float Damage,UFPSWeaponFXComponent* FX,USoundBase* Headshot,float EffectiveRangeCM,const FColdSteelItem* ShotItem,bool bConverged,bool bCosmeticOnly,uint32 FireSequence,int32 FiredRounds,int32 BonusPiercing,float TurretWeakpointCritMultiplier,bool bShowStandardTracer,const FColdSteelSkillShot* PrecomputedTraining,const FColdSteelShotEffects* PrecomputedEffects,const FAstralStagedSpread* AstralSpread)
++void UFPSBallisticsComponent::Launch(FVector Start,FVector Direction,float SpeedCM,float RangeCM,float Damage,UFPSWeaponFXComponent* FX,USoundBase* Headshot,float EffectiveRangeCM,const FColdSteelItem* ShotItem,bool bConverged,bool bCosmeticOnly,uint32 FireSequence,int32 FiredRounds,int32 BonusPiercing,float TurretWeakpointCritMultiplier,bool bShowStandardTracer,const FColdSteelSkillShot* PrecomputedTraining,const FColdSteelShotEffects* PrecomputedEffects,const FAstralStagedSpread* AstralSpread,const FSplitBoltHomingState* SplitBoltHoming)
+ {
+     if(!GetWorld()||!FMath::IsFinite(SpeedCM)||SpeedCM<=0||RangeCM<=0||Direction.IsNearlyZero())return;
+     LastLaunchStart=Start;
+-    WeaponFX=FX;HeadshotSound=Headshot;
++    WeaponFX=FX;if(Headshot)HeadshotSound=Headshot;
+     const int32 TracerInterval=FMath::Max(1,CVarTracerEvery.GetValueOnGameThread());
+     // Remote pellet playback must not sample the viewer's gear or trigger an
+     // offensive action on a proxy. Predicted local shots keep their supplied data.
+@@ -72,22 +76,26 @@
+     Round.Piercing=Effects.Piercing+FMath::Max(0,BonusPiercing);Round.Poison=Effects.Poison;
+     Round.TurretWeakpointCritMultiplier=FMath::Max(1.f,TurretWeakpointCritMultiplier);
+     // Mounted weapons already snapshot their complete item and ammo state in FireRound.
+-    Rounds.Add(MoveTemp(Round));
+-    Rounds.Last().Training.FireSequence=FireSequence;
+-    Rounds.Last().Training.FiredRounds=FMath::Max(1,FiredRounds);
+-    Rounds.Last().EffectiveRangeCM=EffectiveRangeCM;
+-    Rounds.Last().Training.BulletSource=this;
+-    if(Rounds.Last().Training.bRoseLine)Rounds.Last().Training.RoseLinePoisonStacks=Effects.Poison;
+-    Rounds.Last().Training.BulletFX=FX;
+-    Rounds.Last().Training.BulletSpeedCM=Rounds.Last().Speed;
++    Round.Training.FireSequence=FireSequence;
++    Round.Training.FiredRounds=FMath::Max(1,FiredRounds);
++    Round.EffectiveRangeCM=EffectiveRangeCM;
++    Round.Training.BulletSource=this;
++    if(Round.Training.bRoseLine)Round.Training.RoseLinePoisonStacks=Effects.Poison;
++    Round.Training.BulletFX=FX;
++    Round.Training.BulletSpeedCM=Round.Speed;
+     // Gun projectiles resolve the actual contact of each pellet/target.
+-    Rounds.Last().Training.bWeakpointCritOnly=true;
++    Round.Training.bWeakpointCritOnly=true;
+     // Counter starts at zero, so the first round of a magazine always carries a tracer and
+     // then every Nth one does — a burst reads as spaced streaks instead of a solid tube.
+-    if(AstralSpread && AstralSpread->bEnabled)
++    if(SplitBoltHoming && SplitBoltHoming->bEnabled)
+     {
+-        Rounds.Last().AstralSpread=*AstralSpread;
+-        Rounds.Last().bShowTracer=bShowStandardTracer;
++        Round.SplitBoltHoming=*SplitBoltHoming;
++        Round.bShowTracer=false;
++    }
++    else if(AstralSpread && AstralSpread->bEnabled)
++    {
++        Round.AstralSpread=*AstralSpread;
++        Round.bShowTracer=bShowStandardTracer;
+     }
+     else
+     {
+@@ -95,9 +103,11 @@
+             && (!Round.Training.bDE50GoldenBullet || bConverged);
+     }
+     // 表现分支随弹丸一起走：命中或到射程回收前，这条段一直认这个标记。
+-    Rounds.Last().bConverged=bConverged;
+-    Rounds.Last().LaunchOrigin=Start;
+-    Rounds.Last().bCosmeticOnly=bCosmeticOnly;
++    Round.bConverged=bConverged;
++    Round.LaunchOrigin=Start;
++    Round.bCosmeticOnly=bCosmeticOnly;
++    // Never mutate Rounds while TickComponent holds a live reference into Rounds[I].
++    (bTickingRounds ? PendingShatterRounds : Rounds).Add(MoveTemp(Round));
+     SetComponentTickEnabled(true);
+ }
+ void UFPSBallisticsComponent::LaunchHostile(FVector Start,FVector Direction,float FlightSpeed,float RangeCM,float EffectiveRange,float Damage,
+@@ -127,7 +137,8 @@
+     Super::TickComponent(Delta,Type,Fn);
+     const double Now=GetWorld()->GetTimeSeconds();
+     auto* Unknown=Cast<AUnknownHumanoid>(GetOwner());
+-    const bool bRender=GetNetMode()!=NM_DedicatedServer&&!IsRunningDedicatedServer();
++    const UGameInstance* BallisticsGI=GetWorld()?GetWorld()->GetGameInstance():nullptr;
++    const bool bRender=GetNetMode()!=NM_DedicatedServer&&!IsRunningDedicatedServer()&&!(BallisticsGI&&BallisticsGI->IsDedicatedServerInstance());
+     const bool bMounted=GetOwner()->IsA<AVillageSmartTurret>();
+     auto* RiverFX=bRender?GetWorld()->GetSubsystem<URiverPilotFXSubsystem>():nullptr;
+     auto* ShatterFX=bRender?GetWorld()->GetSubsystem<UFPSShatterFXSubsystem>():nullptr;
+@@ -135,11 +146,23 @@
+     TArray<FVector_NetQuantize10> ShatterSegments;
+     uint32 LethalOrigins=0,ShatterContacts=0;
+     auto* SplitBoltFX=bRender?GetWorld()->GetSubsystem<UFPSSplitBoltTrailSubsystem>():nullptr;
++    {
++    TGuardValue<bool> TickGuard(bTickingRounds,true);
+     for(int32 I=Rounds.Num()-1;I>=0;--I)
+     {
+         auto& R=Rounds[I];
+         if(R.SplitBoltHoming.bEnabled)
+         {
++            if(ShatterOwner&&!ShatterOwner->IsLocallyControlled())
++            {
++                const auto* HomingPS=ShatterOwner->GetPlayerState<AColdSteelPlayerState>();
++                if(!GetOwner()->HasAuthority()||!HomingPS||HomingPS->GetPawn()!=ShatterOwner
++                    ||!ShatterOwner->GetNetShadowProfile()||HomingPS->GetShadowModel()!=ShatterOwner->GetNetShadowProfile())
++                {
++                    Rounds.RemoveAtSwap(I);
++                    continue;
++                }
++            }
+             const float TotalDistance=FMath::Min(R.Remaining,R.Speed*static_cast<float>(FMath::Max(0.,Now-R.Timestamp)));
+             R.Timestamp=Now;
+             if(TotalDistance<=0.f)continue;
+@@ -283,6 +306,9 @@
+                         {
+                             Stopped=true;break;
+                         }
++                        TOptional<ColdSteelAuthority::FScope> HomingScope;
++                        if(ShatterOwner&&!ShatterOwner->IsLocallyControlled())
++                            HomingScope.Emplace(ColdSteelAuthority::ForPawn(ShatterOwner));
+                         const float Applied=ColdSteelSkills::ApplyHit(GetOwner(),Hit,HitDamage,TravelDir,R.Training,&DamageResult);
+                         DNWard::Landed(Hit,GetOwner(),Applied,R.Training);
+                         if((R.Training.bVexHeavyEmpowered||R.Training.bDE50GoldenBullet)&&DamageResult.bCritical)
+@@ -306,7 +332,7 @@
+                     if(!R.bRiverEntryPlayed&&RiverFX&&RiverFX->TryBulletCrossing(SubStart,Hit.ImpactPoint,R.Speed))
+                         R.bRiverEntryPlayed=true;
+                     if(RoundFX&&!bSubmergedImpact)RoundFX->OnImpact(Hit);
+-                    if(!R.bCosmeticOnly&&HeadshotSound&&(ColdSteelSkills::IsCriticalHit(Hit)||bEmpoweredCritHit))
++                    if(!R.bCosmeticOnly&&HeadshotSound&&(!ShatterOwner||ShatterOwner->IsLocallyControlled())&&(ColdSteelSkills::IsCriticalHit(Hit)||bEmpoweredCritHit))
+                         UGameplayStatics::PlaySound2D(this,HeadshotSound,.630957f);
+                     // Penetrate enemy pawns if player has Piercing, never walls/obstacles.
+                     if(R.Piercing>0&&Cast<APawn>(Hit.GetActor()))
+@@ -604,6 +630,7 @@
+         R.Position=End;R.Remaining-=Distance;R.TraveledCM+=Distance;
+         if(R.Remaining<=KINDA_SMALL_NUMBER)Rounds.RemoveAtSwap(I);
+     }
++    }
+     if(!ShatterSegments.IsEmpty()&&IsValid(ShatterOwner))
+         ShatterOwner->MulticastShatterSegments(ShatterSegments,LethalOrigins,ShatterContacts);
+     // ApplyHit may enqueue many children while R references Rounds[I]. Append
+--- a/Source/FPSGAME/Weapons/FPSWeaponFXComponent.cpp
++++ b/Source/FPSGAME/Weapons/FPSWeaponFXComponent.cpp
+@@ -19,6 +19,7 @@
+ #include "PKMLowpolyWeaponAssets.h"
+ #include "ASH12WeaponAssets.h"
+ #include "M1911DeadeyeBounty.h"
++#include "M1911SplitBolt.h"
+ #include "CasingPortCalibration.h"
+ #include "../FPSGAMECharacter.h"
+ #include "../Characters/FPSPlayerBodyComponent.h"
+@@ -613,6 +614,8 @@
+     FVector MuzzlePos=WeaponMesh->GetSocketLocation(MuzzleSocket);
+     if(M1911DeadeyeBounty::InstalledOn(WeaponMesh))
+         MuzzlePos+=Forward*M1911DeadeyeBounty::MuzzleOffsetCM;
++    else if(M1911SplitBolt::InstalledOn(WeaponMesh))
++        MuzzlePos+=Forward*M1911SplitBolt::OptionBMuzzleOffsetCM;
+     return PresentationFrame(FTransform(Forward.Rotation(),MuzzlePos));
+ }
+ FVector UFPSWeaponFXComponent::MuzzleLocation() const
+@@ -736,7 +739,7 @@
+     }
+     if(bIndependentPistol)return 1.f;
+     const auto* Character=Cast<AFPSGAMECharacter>(GetOwner());
+-    return Character&&(Character->IsSuper90Weapon()||Character->IsSaiga12KWeapon())&&Character->GetGunsmithMuzzle()==ShotgunBirdcageAssets::Part
++    return Character&&Character->IsShotgunWeapon()&&Character->GetGunsmithMuzzle()==ShotgunBirdcageAssets::Part
+         ?ShotgunBirdcageAssets::FlashVisualScale:1.f;
+ }
+ 
+--- a/Source/FPSGAME/Weapons/GunsmithSystem.cpp
++++ b/Source/FPSGAME/Weapons/GunsmithSystem.cpp
+@@ -845,6 +845,7 @@
+             Unlocked.FindOrAdd(Pair.Key).Add(Pair.Value);
+     GrantASH12Parts(Item.Definition,Unlocked);
+     if(Item.Definition==QBZ191Obsidian::Weapon){QBZ191Obsidian::Unlock(Unlocked);QBZ191Argent::Unlock(Unlocked);}
++    if(Item.Definition==M1911SplitBolt::Weapon)M1911SplitBolt::UnlockCompanions(Unlocked);
+     if(Item.Definition==M1911DeadeyeBounty::Weapon)M1911DeadeyeBounty::UnlockCompanions(Unlocked);
+     if(Item.Definition==DesertEagleFerro::Weapon)DesertEagleFerro::UnlockGrip(Unlocked);
+     if(Item.Definition==M4EnergyAccelerator::Weapon)
+@@ -890,6 +891,10 @@
+     if(DesertEagleFerro::IsGrip(DefinitionId,Slot,Resolved)
+         && Preview.FindRef(DesertEagleFerro::Slot)==DesertEagleFerro::Id
+         && Original.FindRef(DesertEagleFerro::Slot)!=DesertEagleFerro::Id)
++        return 0;
++    if(DefinitionId==M1911SplitBolt::Weapon && M1911SplitBolt::IsCompanionPiece(Slot,Resolved)
++        && Preview.FindRef(M1911SplitBolt::Slot)==M1911SplitBolt::Id
++        && Original.FindRef(M1911SplitBolt::Slot)!=M1911SplitBolt::Id)
+         return 0;
+     if(DefinitionId==M1911DeadeyeBounty::Weapon && M1911DeadeyeBounty::IsCompanionPiece(Slot,Resolved)
+         && Preview.FindRef(M1911DeadeyeBounty::Slot)==M1911DeadeyeBounty::Id
+@@ -1341,6 +1346,7 @@
+     }
+     GrantASH12Parts(I.Definition,Unlocked);
+     if(I.Definition==QBZ191Obsidian::Weapon){QBZ191Obsidian::Unlock(Unlocked);QBZ191Argent::Unlock(Unlocked);}
++    if(I.Definition==M1911SplitBolt::Weapon)M1911SplitBolt::UnlockCompanions(Unlocked);
+     if(I.Definition==M1911DeadeyeBounty::Weapon)M1911DeadeyeBounty::UnlockCompanions(Unlocked);
+     if(I.Definition==DesertEagleFerro::Weapon)DesertEagleFerro::UnlockGrip(Unlocked);
+     if(DebugParts.IsEmpty())Data->RemoveField(TEXT("gunsmith_debug_parts"));
+--- a/Source/FPSGAME/Weapons/LongGunAudio.cpp
++++ b/Source/FPSGAME/Weapons/LongGunAudio.cpp
+@@ -19,6 +19,7 @@
+ #include "PKMLowpolyWeaponAssets.h"
+ #include "PistolAudioAssets.h"
+ #include "DesertEagleFerroAudio.h"
++#include "DesertEagleSovereignPyre.h"
+ #include "RifleSuppressedAudioAssets.h"
+ #include "Saiga12KWeaponAssets.h"
+ #include "ShotgunSuppressorAssets.h"
+@@ -53,6 +54,11 @@
+     {
+         static const FSoftObjectPath CannonWorld(DesertEagleFerroAudio::World);
+         return CannonWorld;
++    }
++    if(Definition==TEXT("ue_desert_eagle") && OwnerPath==DesertEagleSovereignPyre::LaunchSound1PObjectPath())
++    {
++        static const FSoftObjectPath GoldenWorld(DesertEagleSovereignPyre::LaunchSound3PPath);
++        return GoldenWorld;
+     }
+     if(Definition==ASH12WeaponAssets::Definition)return ASH12ShotAudio::WorldPath(OwnerPath);
+     if(PistolAudioAssets::IsM1911(Definition))
+@@ -206,8 +212,7 @@
+         || Muzzle==SuppressorAssets::VexHeavyId
+         || (D==M24WeaponAssets::Definition && Muzzle==TEXT("m24_factory_suppressor"))
+         || (SniperSuppressorAssets::Supports(D) && Muzzle==SniperSuppressorAssets::Part)
+-        || (D==TEXT("ue_ash12") && Muzzle==TEXT("ash12_tactical_suppressor"))
+-        || ((D==Super90WeaponAssets::Definition || D==Saiga12KWeaponAssets::Definition) && Muzzle==ShotgunSuppressorAssets::Part);
++        || (D==TEXT("ue_ash12") && Muzzle==TEXT("ash12_tactical_suppressor"));
+ }
+ 
+ float Gain(const FString& D)
+--- a/Source/FPSGAME/Weapons/M4DrumVisual.cpp
++++ b/Source/FPSGAME/Weapons/M4DrumVisual.cpp
+@@ -136,6 +136,7 @@
+         MagazineAttachmentId=LargeDrum&&LargeDrum->IsVisible()?Id:FString();
+         bDrumVisual=false;bDrumReleasedDuringReload=false;bDrumMagazineHidden=false;
+         if(LargeDrum)DrumMount=LargeDrum->GetRelativeTransform();
++        SetGunsmithMuzzle(MuzzleVariant);
+         return;
+     }
+     if(IsSuper90Weapon())
+--- a/Source/FPSGAME/Weapons/M4GunsmithVisual.cpp
++++ b/Source/FPSGAME/Weapons/M4GunsmithVisual.cpp
+@@ -30,6 +30,7 @@
+ #include "ASH12WeaponAssets.h"
+ #include "QBZ191Attachments.h"
+ #include "M1911WeaponAssets.h"
++#include "M1911SplitBolt.h"
+ #include "PanoramicRedDotAssets.h"
+ #include "PrismScope2XAssets.h"
+ #include "HolographicOpticAssets.h"
+@@ -450,7 +451,7 @@
+         const auto* Upper=OpticMesh->FindSocket(TEXT("TopSightRear"));
+         if(Main&&Upper)return FMath::Lerp(Main->RelativeLocation,Upper->RelativeLocation,GetM24UpperSightAlpha());
+     }
+-    if ((OpticVariant == TEXT("panoramic_red_dot") || OpticVariant == TEXT("prism_scope_2x") || OpticVariant == TEXT("holographic") || OpticVariant == TEXT("lpvo_1_6x"))
++    if ((OpticVariant == TEXT("panoramic_red_dot") || OpticVariant == TEXT("prism_scope_2x") || OpticVariant == TEXT("holographic") || OpticVariant == TEXT("lpvo_1_6x") || OpticVariant == M1911SplitBolt::OpticId)
+         && HolographicOptic && HolographicOptic->GetStaticMesh())
+         if (const auto* Center = HolographicOptic->GetStaticMesh()->FindSocket(TEXT("SightRear")))
+             return Center->RelativeLocation;
+@@ -498,6 +499,11 @@
+ bool AFPSGAMECharacter::ValidateHolographicShot() const
+ {
+     if(GetScopePresentationAlpha()>.5f)return bHolographicOptic&&WeaponADSFactor>.98f&&FVector::DotProduct(ComputeShotDirection(),FirstPersonCamera->GetForwardVector())>.99999f;
++    if(OpticVariant==M1911SplitBolt::OpticId && HolographicOptic)
++    {
++        const FVector OpticFwd=HolographicOptic->GetComponentTransform().TransformVectorNoScale(FVector::ForwardVector).GetSafeNormal();
++        return bHolographicOptic&&WeaponADSFactor>.98f&&FVector::DotProduct(ComputeShotDirection(),OpticFwd)>.99999f;
++    }
+     return bHolographicOptic&&WeaponADSFactor>.98f&&FVector::DotProduct(ComputeShotDirection(),(HolographicAimPoint()-FirstPersonCamera->GetComponentLocation()).GetSafeNormal())>.99999f;
+ }
+ bool AFPSGAMECharacter::MeasureHolographicOrientation(float& ScreenRollDegrees,float& RailErrorDegrees) const
+--- a/Source/FPSGAME/Weapons/M4HandstopVisual.cpp
++++ b/Source/FPSGAME/Weapons/M4HandstopVisual.cpp
+@@ -22,6 +22,7 @@
+ #include "Misc/ScopeExit.h"
+ #include "ASH12WeaponAssets.h"
+ #include "PKMLowpolyWeaponAssets.h"
++#include "PKMBipodComponent.h"
+ #include "Components/StaticMeshComponent.h"
+ #include "Components/SkeletalMeshComponent.h"
+ #include "Engine/StaticMesh.h"
+@@ -126,6 +127,8 @@
+         M24Attachments::FactoryChassisSections(AKMViewmodel,PrismHandstop==nullptr);
+         if(Independent)SniperSkeletonStock::FactorySections(AKMViewmodel,false);
+         if(bHolographicOptic&&HolographicOptic)SetM24Optic(OpticVariant);
++        if(auto* BipodComp=Cast<UPKMBipodComponent>(PKMLowpolyWeaponAssets::FindBipod(this));BipodComp&&BipodComp->IsVisible())
++            BipodComp->Configure(AKMViewmodel,true,PrismHandstop!=nullptr);
+         return;
+     }
+     if(SVCHWeaponAssets::Matches(AKMViewmodel))
+--- a/Source/FPSGAME/Weapons/PistolDualEquipment.cpp
++++ b/Source/FPSGAME/Weapons/PistolDualEquipment.cpp
+@@ -22,6 +22,7 @@
+ #include "DesertEagleFerroAudio.h"
+ #include "DesertEagleSovereignPyre.h"
+ #include "DesertEagleSovereignPyreComponent.h"
++#include "M1911SplitBolt.h"
+ #include "M1911DeadeyeBounty.h"
+ #include "M1911DeadeyeBountyComponent.h"
+ #include "NightjarAssets.h"
+@@ -175,10 +176,12 @@
+     const bool bMixedViper=PitViper&&Index==1&&bOffhandOnly&&!bTwoHandedLone;
+     const auto* GunsmithForDual=Player->GetGameInstance()?Player->GetGameInstance()->GetSubsystem<UGunsmithSystem>():nullptr;
+     const bool bDesertSovereign=Desert && !bTwoHandedLone && DesertEagleSovereignPyre::InstalledOnItem(Item,GunsmithForDual);
++    const bool bM1911SplitBolt=Nightjar && M1911SplitBolt::InstalledOnItem(Item,GunsmithForDual);
+     const bool bM1911Deadeye=Nightjar && M1911DeadeyeBounty::InstalledOnItem(Item,GunsmithForDual);
+     const bool bFerro = Desert && !bTwoHandedLone && DesertEagleFerro::InstalledOnItem(Item,GunsmithForDual);
+     const FString MeshPath=bFerro ? FString(DesertEagleFerro::DualMeshPath(Index)) :
+         bDesertSovereign?FString(DesertEagleSovereignPyre::DualMeshPath(Index)):
++        bM1911SplitBolt?FString(bTwoHandedLone?M1911SplitBolt::LeftMeshPath:(H.bMW19Akimbo?M1911SplitBolt::DualMW19MeshPath(Index):M1911SplitBolt::DualMeshPath(Index))):
+         bM1911Deadeye?FString(bTwoHandedLone?M1911DeadeyeBounty::LeftMeshPath:(H.bMW19Akimbo?M1911DeadeyeBounty::DualMW19MeshPath(Index):M1911DeadeyeBounty::DualMeshPath(Index))):
+         H.bMW19Akimbo?DualAkimboMW19Assets::MeshPath(*Item.Definition,Index):
+         PitViper&&bPairSprint?FString(Index?PistolMixedCarry::ViperLeft:PistolPairSprint::ViperRight):
+@@ -630,7 +633,7 @@
+             const bool bWantSplit=M1911SplitBolt::InstalledOnItem(H.Item,G);
+             const bool bWantDeadeye=M1911DeadeyeBounty::InstalledOnItem(H.Item,G);
+             const FString WantPath=bWantSplit
+-                ? FString(bTwoHandedLone ? M1911SplitBolt::LeftMeshPath : M1911SplitBolt::DualMeshPath(Side))
++                ? FString(bTwoHandedLone ? M1911SplitBolt::LeftMeshPath : (H.bMW19Akimbo ? M1911SplitBolt::DualMW19MeshPath(Side) : M1911SplitBolt::DualMeshPath(Side)))
+                 : bWantDeadeye
+                     ? FString(bTwoHandedLone ? M1911DeadeyeBounty::LeftMeshPath : (H.bMW19Akimbo ? M1911DeadeyeBounty::DualMW19MeshPath(Side) : M1911DeadeyeBounty::DualMeshPath(Side)))
+                     : (bTwoHandedLone ? FString(LonePistolTwoHandAssets::Mesh(H.Item.Definition))
+@@ -657,6 +660,8 @@
+         H.bFerroSingleRound=H.bFerroHandCannon && DesertEagleFerro::SingleSelected(H.Item);
+         if(H.bFerroHandCannon && Player->IsLocallyControlled())
+             Player->GetCachedMechanicalSound(DesertEagleFerroAudio::Owner);
++        if(DesertEagleSovereignPyre::IsInstalledParts(H.Item.Definition,Parts) && Player->IsLocallyControlled())
++            Player->GetCachedMechanicalSound(DesertEagleSovereignPyre::LaunchSound1PPath);
+         if (H.Item.Definition == DesertEagleFerro::Weapon) DesertEagleFerro::ApplyFit(H.Mesh,Parts);
+         H.LoneGripFamily=NAME_None;
+         if(H.Item.Definition==G18WeaponAssets::Definition && !Changed)
+@@ -702,8 +707,8 @@
+             if(!H.Revolver)
+                 M1911MagazineVisual::ShowFactoryMagazine(H.Mesh,
+                     !(Player->LargeDrum&&Player->LargeDrum->IsVisible()));
+-            if(M1911DeadeyeBounty::InstalledOn(H.Mesh))
+-                M1911DeadeyeBounty::ShowFactoryGrip(H.Mesh,
++            if(H.Item.Definition==NightjarAssets::Definition)
++                M1911SplitBolt::ShowFactoryGrip(H.Mesh,
+                     !(Player->RearGripAttachment&&Player->RearGripAttachment->IsVisible()));
+             if(H.Item.Definition==PitViper2011WeaponAssets::Definition)
+                 PitViper2011SICompensator::ShowFactory(H.Mesh,
+@@ -792,10 +797,11 @@
+         DesertEagleSovereignPyre::Apply(Rig->AKMViewmodel,Parts.FindRef(DesertEagleFerro::Slot));
+         DesertEagleFerro::ApplyFit(Rig->AKMViewmodel,Parts);
+     }
++    M1911SplitBolt::Apply(Rig->AKMViewmodel,Parts.FindRef(M1911SplitBolt::Slot));
+     Rig->SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));Rig->SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));
+     Rig->SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),Player->GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Weapon(Item.Definition),Parts.FindRef(TEXT("grip_body")));Rig->SetGunsmithTactical(TEXT(""));
+-    if(M1911DeadeyeBounty::InstalledOn(Hands[1].Mesh))
+-        M1911DeadeyeBounty::ShowFactoryGrip(Hands[1].Mesh,!(Rig->RearGripAttachment&&Rig->RearGripAttachment->IsVisible()));
++    if(Item.Definition==NightjarAssets::Definition)
++        M1911SplitBolt::ShowFactoryGrip(Hands[1].Mesh,!(Rig->RearGripAttachment&&Rig->RearGripAttachment->IsVisible()));
+     if(Item.Definition==RSH12WeaponAssets::Definition)
+         RSH12HeavyGrip::ShowFactory(Hands[1].Mesh,!(Rig->GripBodyAttachment&&Rig->GripBodyAttachment->IsVisible()));
+     Rig->SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));
+--- a/Source/FPSGAME/Weapons/PistolDualWieldCombat.cpp
++++ b/Source/FPSGAME/Weapons/PistolDualWieldCombat.cpp
+@@ -18,6 +18,7 @@
+ #include "VexHeavySuppressorComponent.h"
+ #include "DesertEagleSovereignPyre.h"
+ #include "DesertEagleSovereignPyreComponent.h"
++#include "M1911SplitBolt.h"
+ #include "M1911DeadeyeBountyComponent.h"
+ #include "../Characters/FPSPlayerBodyComponent.h"
+ #include "DualPistolReloadTiming.h"
+@@ -189,7 +190,8 @@
+     }
+     H.FX->OnShotAtMuzzle(false,ShotMuzzle);
+     USoundBase* Sound=H.Suppressed?H.Sounds.FindRef(TEXT("Suppressed")):nullptr;
+-    if(bSingleRound && !H.Suppressed)Sound=Player->GetCachedMechanicalSound(DesertEagleFerroAudio::Owner);
++    if(Shot.bDE50GoldenBullet && !H.Suppressed)Sound=Player->GetCachedMechanicalSound(DesertEagleSovereignPyre::LaunchSound1PPath);
++    if(!Sound && bSingleRound && !H.Suppressed)Sound=Player->GetCachedMechanicalSound(DesertEagleFerroAudio::Owner);
+     if(!Sound && H.Rounds==0 && (H.Item.Definition==DesertEagleAssets::Definition || H.Item.Definition==NightjarAssets::Definition))Sound=H.Sounds.FindRef(TEXT("FireLast"));
+     if(!Sound)Sound=H.Sounds.FindRef(TEXT("Fire"));
+     const bool bX13=H.Item.Definition==G18WeaponAssets::Definition;
+--- a/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
++++ b/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
+@@ -57,6 +57,9 @@
+ #include "M24MW19Assets.h"
+ #include "Super90SpeedloaderAssets.h"
+ #include "Super90LoaderAudioReference.h"
++#include "M870WeaponAssets.h"
++#include "M870TubeMagazineAssets.h"
++#include "Super90WeaponAssets.h"
+ #include "Saiga12KWeaponAssets.h"
+ #include "HK416SilentHunter.h"
+ #include "QBZ191Obsidian.h"
+@@ -89,6 +92,7 @@
+ #include "PistolAudioAssets.h"
+ #include "DesertEagleAssets.h"
+ #include "DesertEagleSovereignPyre.h"
++#include "M1911SplitBolt.h"
+ #include "M1911MagazineVisual.h"
+ #include "M1911WeaponAssets.h"
+ #include "M1911DeadeyeBounty.h"
+@@ -110,7 +114,12 @@
+ #include "Shield/ShieldImpactFXSubsystem.h"
+ #include "Bow/FrontierBowApexAssets.h"
+ #include "Bow/AuroraBeamVisual.h"
++#include "ShotgunChokeAssets.h"
++#include "ShotgunBirdcageAssets.h"
+ #include "ShotgunSuppressorAssets.h"
++#include "ShotgunDuckbillAssets.h"
++#include "Super90TubeMagazineAssets.h"
++#include "UnifiedBipod201Assets.h"
+ #include "MuzzleBrakeAssets.h"
+ #include "SuppressorAssets.h"
+ #include "SniperSuppressorAssets.h"
+@@ -989,9 +998,33 @@
+             const FString SupPath = SuppressorAssets::MeshPath(Item.Definition, Muzzle);
+             if (!SupPath.IsEmpty()) AddNormalizedPath(OutPaths, SupPath);
+         }
++        if (Muzzle == SniperSuppressorAssets::Part && SniperSuppressorAssets::Supports(Item.Definition))
++        {
++            AddNormalizedPath(OutPaths, SniperSuppressorAssets::MeshPath);
++        }
+         if (Muzzle == SniperSuppressorAssets::Zhiming && SniperSuppressorAssets::SupportsZhiming(Item.Definition))
+         {
+             AddNormalizedPath(OutPaths, SniperSuppressorAssets::ZhimingMesh);
++        }
++        if ((Item.Definition == Super90WeaponAssets::Definition || Item.Definition == M870WeaponAssets::Definition || Item.Definition == Saiga12KWeaponAssets::Definition) && !Muzzle.IsEmpty())
++        {
++            const bool bS90Ext  = Item.Definition == Super90WeaponAssets::Definition && Installed.FindRef(TEXT("magazine")) == Super90TubeMagazineAssets::Part;
++            const bool bM870Ext = Item.Definition == M870WeaponAssets::Definition && Installed.FindRef(TEXT("magazine")) == M870TubeMagazineAssets::Part;
++            if (Muzzle == ShotgunChokeAssets::Part)
++                AddNormalizedPath(OutPaths, bM870Ext ? M870TubeMagazineAssets::ChokeMeshPath : (bS90Ext ? Super90TubeMagazineAssets::ChokeMeshPath : ShotgunChokeAssets::MeshPath));
++            else if (Muzzle == ShotgunBirdcageAssets::Part)
++                AddNormalizedPath(OutPaths, ShotgunBirdcageAssets::MeshPath);
++            else if (Muzzle == ShotgunSuppressorAssets::Part)
++                AddNormalizedPath(OutPaths, bM870Ext ? M870TubeMagazineAssets::SuppressorMeshPath : (bS90Ext ? Super90TubeMagazineAssets::SuppressorMeshPath : ShotgunSuppressorAssets::MeshPath));
++            else if (Muzzle == ShotgunDuckbillAssets::Part)
++                AddNormalizedPath(OutPaths, ShotgunDuckbillAssets::MeshPath);
++        }
++
++        if (UnifiedBipod201Assets::IsInstalled(Item.Definition, Installed.FindRef(TEXT("bipod"))))
++        {
++            AddNormalizedPath(OutPaths, UnifiedBipod201Assets::Base);
++            AddNormalizedPath(OutPaths, UnifiedBipod201Assets::LegA);
++            AddNormalizedPath(OutPaths, UnifiedBipod201Assets::LegB);
+         }
+ 
+         // Preload C++-referenced body-mod meshes, VFX and proc audio so first swap / first kill-proc never hitches!
+@@ -1232,26 +1265,33 @@
+             AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::MeshPath);
+             AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::DualRightMeshPath);
+             AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::DualLeftMeshPath);
+-            AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::CrosshairMeshPath);
+-            AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::PillarMeshPath);
+-            AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::ShockRingMeshPath);
+-            AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::CoreMeshPath);
+-            AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::SparkMeshPath);
+-            AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::CrosshairMatPath);
+-            AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::PillarMatPath);
+-            AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::ShockRingMatPath);
+-            AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::CoreMatPath);
+-            AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::SparkMatPath);
+-            AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::WakeMeshPath);
+-            AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::WakeMatPath);
+-            AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::MotesNiagaraPath);
+-            AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::BurstNiagaraPath);
+-            AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::EmbedSoundPath);
+-            AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::DetonateSound2DPath);
+-            AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::DetonateSound3DPath);
+-            AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::DetonateAttenPath);
+-            AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::ImpactSoundPath);
+-            AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::RefillMechSoundPath);
++            if (!IsRunningDedicatedServer())
++            {
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::CrosshairMeshPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::PillarMeshPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::ShockRingMeshPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::CoreMeshPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::SparkMeshPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::CrosshairMatPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::PillarMatPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::ShockRingMatPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::CoreMatPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::SparkMatPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::WakeMeshPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::WakeMatPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::MotesNiagaraPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::BurstNiagaraPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::LaunchSound1PPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::LaunchSound3PPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::EmbedSound1PPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::EmbedSound3PPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::EmbedAttenPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::TickSound3PPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::DetonateSound2DPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::DetonateSound3DPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::DetonateAttenPath);
++                AddNormalizedPath(OutPaths, DesertEagleSovereignPyre::RefillMechSoundPath);
++            }
+         }
+         else if (Item.Definition == M1911SplitBolt::Weapon)
+         {
+@@ -1261,6 +1301,8 @@
+                 AddNormalizedPath(OutPaths, M1911SplitBolt::LeftMeshPath);
+                 AddNormalizedPath(OutPaths, M1911SplitBolt::DualRightMeshPath);
+                 AddNormalizedPath(OutPaths, M1911SplitBolt::DualLeftMeshPath);
++                AddNormalizedPath(OutPaths, M1911SplitBolt::DualMW19RightMeshPath);
++                AddNormalizedPath(OutPaths, M1911SplitBolt::DualMW19LeftMeshPath);
+             }
+             else if (Body == M1911DeadeyeBounty::Id)
+             {
+@@ -1292,6 +1334,11 @@
+             }
+             if (Installed.FindRef(TEXT("optic")) == M1911SplitBolt::OpticId)
+                 AddNormalizedPath(OutPaths, M1911SplitBolt::OpticMeshPath);
++            if (RearGrip == M1911SplitBolt::GripId)
++            {
++                AddNormalizedPath(OutPaths, M1911SplitBolt::GripMeshPath);
++                AddNormalizedPath(OutPaths, M1911SplitBolt::GripMaterialPath);
++            }
+             else if (RearGrip == M1911DeadeyeBounty::GripId)
+             {
+                 AddNormalizedPath(OutPaths, M1911DeadeyeBounty::GripMeshPath);
+--- a/Source/FPSGAME/Weapons/WeaponSwitchStreaming.cpp
++++ b/Source/FPSGAME/Weapons/WeaponSwitchStreaming.cpp
+@@ -55,6 +55,7 @@
+ #include "G18WeaponAssets.h"
+ #include "DesertEagleAssets.h"
+ #include "DesertEagleSovereignPyre.h"
++#include "M1911SplitBolt.h"
+ #include "M1911DeadeyeBounty.h"
+ #include "DualAkimboMW19Assets.h"
+ #include "PitViper2011WeaponAssets.h"
+@@ -387,7 +388,7 @@
+     }
+     else if(D==TEXT("ue_super90"))Add(Super90MW22Assets::MeshPath);
+     else if(D==TEXT("ue_saiga12k"))Add(Saiga12KWeaponAssets::MeshPath);
+-    else if(D==TEXT("ue_m1911"))Add(NightjarAssets::MeshPath);
++    else if(D==TEXT("ue_m1911")){Add(NightjarAssets::MeshPath);Add(M1911SplitBolt::ResolveBodyMeshPath(Body()));}
+     else if(D==TEXT("ue_pit_viper2011"))Add(PitViper2011WeaponAssets::MeshPath);
+     else if(D==TEXT("ue_g18"))Add(G18WeaponAssets::MeshPath);
+     else if(D==DesertEagleFerro::Weapon)
+@@ -403,6 +404,12 @@
+             if(Parts.FindRef(TEXT("magazine"))==TEXT("ext_mag"))Add(DesertEagleFerro::ExtendedMag);
+             if(Parts.FindRef(TEXT("reargrip"))==TEXT("pistol_grip_diamond"))Add(DesertEagleFerro::Diamond);
+             if(Parts.FindRef(TEXT("reargrip"))==TEXT("pistol_grip_quickdot"))Add(DesertEagleFerro::QuickDot);
++        }
++        else if(Receiver==DesertEagleSovereignPyre::Id && !IsRunningDedicatedServer())
++        {
++            Add(DesertEagleSovereignPyre::LaunchSound1PPath);
++            Add(DesertEagleSovereignPyre::EmbedSound1PPath);
++            Add(DesertEagleSovereignPyre::DetonateSound2DPath);
+         }
+     }
+     else if(D==TEXT("ue_dan_wesson715"))Add(DanWesson715WeaponAssets::MeshPath);
+--- a/Source/FPSGAME/WorldGeneration/VillageTurretAudio.cpp
++++ b/Source/FPSGAME/WorldGeneration/VillageTurretAudio.cpp
+@@ -10,6 +10,9 @@
+ #include "../Weapons/M870MW19Assets.h"
+ #include "../Weapons/SVDWeaponAssets.h"
+ #include "../Weapons/Super90WeaponAssets.h"
++#include "../Weapons/LMG201WeaponAssets.h"
++#include "../Weapons/M249SideMagazine.h"
++#include "../Weapons/LMGBoxReloadTiming.h"
+ #include "Components/AudioComponent.h"
+ #include "Engine/AssetManager.h"
+ #include "Engine/GameInstance.h"
+@@ -53,13 +56,20 @@
+             LongGunAudio::ReloadCues(D,Parts,bEmpty,Cues);
+             if(Cues.IsEmpty())continue;
+             Cues.StableSort([](const FCue& A,const FCue& B){return A.Time<B.Time;});
++            const LMGBoxReloadTiming::EProfile LmgBoxProfile=LMGBoxReloadTiming::Resolve(
++                D,
++                Parts.FindRef(TEXT("magazine"))==LMG201WeaponAssets::ClothBoxId,
++                M249SideMagazine::Supports(Parts.FindRef(TEXT("magazine"))),
++                bEmpty);
+             // Store phase, so feed upgrades and per-shell reloads follow the server clock.
+             const double Base=Stats.bTubeShotgun?(bEmpty?Stats.TubeEmptySource:Stats.TubeNormalSource):
+                 (bEmpty?Weapon->Base.EmptyReload:Weapon->Base.Reload);
+             const float Length=FMath::Max(float(Base),Cues.Last().Time+.05f);
+             for(auto& Cue:Cues)
+             {
+-                Cue.Time/=Length;
++                Cue.Time=LmgBoxProfile!=LMGBoxReloadTiming::EProfile::None
++                    ? LMGBoxReloadTiming::SourceToRuntimePhase(LmgBoxProfile,Cue.Time)
++                    : (Cue.Time/Length);
+                 Paths.AddUnique(Cue.Path);
+             }
+         }
+--- a/Source/FPSGAME/WorldGeneration/VillageTurretWeaponStats.cpp
++++ b/Source/FPSGAME/WorldGeneration/VillageTurretWeaponStats.cpp
+@@ -77,7 +77,7 @@
+     Out.bTubeShotgun=IsTubeShotgunDefinition(Item.Definition);
+     const int32 Native=Item.Definition==OverUnder725::Id?OverUnder725::PelletCount:Out.bShotgun?Super90WeaponAssets::PelletCount:1;
+     Out.PelletCount=Catalog?FMath::Max(1,Catalog->AmmoProjectileCount(Item,Native)):Native;
+-    Out.bDuckbill=Out.PelletCount>1 && Out.bShotgun && Item.Definition!=TEXT("ue_m870")
++    Out.bDuckbill=Out.PelletCount>1 && Out.bShotgun
+         && Parts.FindRef(TEXT("muzzle"))==ShotgunDuckbillAssets::Part;
+     Out.BaseCapacity=FMath::Max(1,GunStats.Capacity);
+     Out.ExpandedCapacity=TurretExpandedCapacity(Out.BaseCapacity,RMag);

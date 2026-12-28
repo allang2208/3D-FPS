@@ -8,6 +8,8 @@
 #include "HK416WeaponAssets.h"
 #include "HK416SilentHunter.h"
 #include "HK416HeavyHydraulic.h"
+#include "M1911DeadeyeBounty.h"
+#include "M1911SplitBolt.h"
 #include "HK416Attachments.h"
 #include "CommonHK416Parts.h"
 #include "Engine/StaticMeshSocket.h"
@@ -36,6 +38,7 @@
 #include "ShotgunSuppressorAssets.h"
 #include "SniperSuppressorAssets.h"
 #include "Super90TubeMagazineAssets.h"
+#include "M870TubeMagazineAssets.h"
 #include "GunsmithSystem.h"
 #include "Engine/GameInstance.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
@@ -151,16 +154,16 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
         const FTransform Mount(FRotator(0,90,0),Saiga12KWeaponAssets::Muzzle,FVector(.01f));
         MuzzleAttachment=Saiga12KAttachments::Configure(this,AKMViewmodel,MuzzleAttachment,Variant,Enabled,Mount);
         if(!Enabled||!MuzzleAttachment||!MuzzleAttachment->IsVisible()){MuzzleVariant.Reset();return;}
-        MuzzleLocalTip=FVector(MuzzleBrakeAssets::IsUpgradedKey(Variant)?MuzzleBrakeAssets::TipLengthCM(TEXT("ue_saiga12k"),Variant):
-            SuppressorAssets::IsUpgradedKey(Variant)?SuppressorAssets::TipLengthCM(TEXT("ue_saiga12k"),Variant):
+        MuzzleLocalTip=FVector(
             Variant==ShotgunDuckbillAssets::Part?ShotgunDuckbillAssets::TipCM:
             Variant==ShotgunSuppressorAssets::Part?ShotgunSuppressorAssets::TipCM:
             Variant==ShotgunBirdcageAssets::Part?ShotgunBirdcageAssets::TipCM:ShotgunChokeAssets::TipCM,0,0);
         if(const auto* Tip=MuzzleAttachment->GetStaticMesh()->FindSocket(TEXT("Muzzle")))MuzzleLocalTip=Tip->RelativeLocation;
         MuzzleLocalAxis=FVector::ForwardVector;MuzzleVariant=Variant;return;
     }
-    if(IsSuper90Weapon())
+    if(IsSuper90Weapon()||IsM870Weapon())
     {
+        const bool bM870=IsM870Weapon();
         const bool Birdcage=Variant==ShotgunBirdcageAssets::Part;
         const bool Suppressor=Variant==ShotgunSuppressorAssets::Part;
         const bool Duckbill=Variant==ShotgunDuckbillAssets::Part;
@@ -172,9 +175,11 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
             return;
         }
         if(!AKMViewmodel||!AKMViewmodel->GetSkeletalMeshAsset())return;
-        const bool ExtendedTube=MagazineAttachmentId==Super90TubeMagazineAssets::Part;
-        const TCHAR* PartPath=Duckbill?ShotgunDuckbillAssets::MeshPath:Suppressor?(ExtendedTube?Super90TubeMagazineAssets::SuppressorMeshPath:ShotgunSuppressorAssets::MeshPath):
-            Birdcage?ShotgunBirdcageAssets::MeshPath:(ExtendedTube?Super90TubeMagazineAssets::ChokeMeshPath:ShotgunChokeAssets::MeshPath);
+        const bool ExtendedTube=bM870?(MagazineAttachmentId==M870TubeMagazineAssets::Part):(MagazineAttachmentId==Super90TubeMagazineAssets::Part);
+        const TCHAR* PartPath=Duckbill?ShotgunDuckbillAssets::MeshPath:
+            Suppressor?(ExtendedTube?(bM870?M870TubeMagazineAssets::SuppressorMeshPath:Super90TubeMagazineAssets::SuppressorMeshPath):ShotgunSuppressorAssets::MeshPath):
+            Birdcage?ShotgunBirdcageAssets::MeshPath:
+            (ExtendedTube?(bM870?M870TubeMagazineAssets::ChokeMeshPath:Super90TubeMagazineAssets::ChokeMeshPath):ShotgunChokeAssets::MeshPath);
         auto* Part=LoadObject<UStaticMesh>(nullptr,PartPath);
         if(!Part){UE_LOG(LogTemp,Error,TEXT("Shotgun muzzle mesh is unavailable: %s"),*Variant);return;}
         if(!MuzzleAttachment)
@@ -187,6 +192,7 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
             MuzzleAttachment->SetVisibleInRayTracing(false);
             MuzzleAttachment->SetAffectDistanceFieldLighting(false);
             MuzzleAttachment->SetAffectDynamicIndirectLighting(false);
+            MuzzleAttachment->SetCullDistance(4500.f);
             MuzzleAttachment->RegisterComponent();
         }
         MuzzleAttachment->EmptyOverrideMaterials();
@@ -198,9 +204,9 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
         for(int32 I=Ref.FindBoneIndex(TEXT("WPN_root"));I!=INDEX_NONE;I=Ref.GetParentIndex(I))
             Root=Root*Ref.GetRefBonePose()[I];
         // Actual upper barrel rim, in native component centimetres. The legacy
-        // muzzle marker sits below this rim and is not the attachment seat.
-        const FTransform Seat(FRotationMatrix::MakeFromXZ(FVector(0,-1,0),FVector::UpVector).ToQuat(),
-            FVector(0,-49.9307f,-74.43155f));
+        // muzzle marker sits below this rim on Super90 and is not the attachment seat.
+        const FVector SeatPos=bM870?M870TubeMagazineAssets::MuzzleSeat:FVector(0,-49.9307f,-74.43155f);
+        const FTransform Seat(FRotationMatrix::MakeFromXZ(FVector(0,-1,0),FVector::UpVector).ToQuat(),SeatPos);
         MuzzleAttachment->SetRelativeTransform(Seat.GetRelativeTransform(Root));
         MuzzleAttachment->SetVisibility(true);
         MuzzleLocalTip=FVector(Duckbill?ShotgunDuckbillAssets::TipCM:Suppressor?ShotgunSuppressorAssets::TipCM:
@@ -226,6 +232,7 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
             MuzzleAttachment->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             MuzzleAttachment->SetCastShadow(false);MuzzleAttachment->bReceivesDecals=false;
             MuzzleAttachment->SetVisibleInRayTracing(false);MuzzleAttachment->SetAffectDistanceFieldLighting(false);MuzzleAttachment->SetAffectDynamicIndirectLighting(false);
+            MuzzleAttachment->SetCullDistance(4500.f);
             MuzzleAttachment->RegisterComponent();
         }
         MuzzleAttachment->EmptyOverrideMaterials();MuzzleAttachment->SetStaticMesh(Part);
@@ -234,12 +241,11 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
         const bool bSVCH=SVCHWeaponAssets::Matches(AKMViewmodel);
         const FVector Forward=FVector::RightVector;
         // Both SK_SVD_ModularStock and SK_SVCH_RealFoldingSights share the same 5.00° rolled WPN_root;
-        // SVCHWeaponAssets::SightUp zeroes that roll so ZM-762S's side relief plaques sit 0.00° upright on both rifles.
-        const FVector Up=(bSVCH||Zhiming)?SVCHWeaponAssets::SightUp:FVector::UpVector;
-        // Both SVD and SVCh hide their split factory muzzle section and seat onto the bare barrel crown.
-        // Upgraded ZM-762S has an integrated 7 mm over-barrel tapered sleeve starting at X=-0.7 cm;
-        // legacy heavy sniper can starts at X=0 cm and overlaps 0.40 cm onto SVCh's bare barrel crown.
-        const FVector Seat=bSVCH?(Zhiming?SVCHWeaponAssets::MuzzleMount:SVCHWeaponAssets::MuzzleMount-Forward*.004f):SVDAttachments::MuzzleMount;
+        // SVCHWeaponAssets::SightUp zeroes that roll so both KRS-338H and ZM-762S sit 0.00° upright on both rifles.
+        const FVector Up=SVCHWeaponAssets::SightUp;
+        // Both SVD and SVCh hide their split factory muzzle section and seat directly onto the bare barrel crown:
+        // upgraded KRS-338H (-6.5 mm reflex collar) and ZM-762S (-7.0 mm tapered sleeve) clear SVD's front sight block with zero gap.
+        const FVector Seat=bSVCH?SVCHWeaponAssets::MuzzleMount:SVDAttachments::MuzzleMount;
         MuzzleAttachment->SetRelativeTransform(FTransform(FRotationMatrix::MakeFromXZ(Forward,Up).ToQuat(),Seat,FVector(.01f)));
         MuzzleAttachment->SetVisibility(true);
         SVDAttachments::FactorySections(AKMViewmodel,TEXT("FactoryMuzzle"),false);
@@ -273,6 +279,7 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
             MuzzleAttachment->SetVisibleInRayTracing(false);
             MuzzleAttachment->SetAffectDistanceFieldLighting(false);
             MuzzleAttachment->SetAffectDynamicIndirectLighting(false);
+            MuzzleAttachment->SetCullDistance(4500.f);
             MuzzleAttachment->RegisterComponent();
         }
         MuzzleAttachment->EmptyOverrideMaterials();
@@ -544,6 +551,10 @@ FTransform AFPSGAMECharacter::GetNativeMuzzleTransform(bool bVisual) const
             Position+=Forward*HK416SilentHunter::MuzzleForwardOffsetCM;
         else if(HK416HeavyHydraulic::InstalledOn(AKMViewmodel))
             Position+=Forward*HK416HeavyHydraulic::MuzzleForwardOffsetCM;
+        else if(M1911DeadeyeBounty::InstalledOn(AKMViewmodel))
+            Position+=Forward*M1911DeadeyeBounty::MuzzleOffsetCM;
+        else if(M1911SplitBolt::InstalledOn(AKMViewmodel))
+            Position+=Forward*M1911SplitBolt::OptionBMuzzleOffsetCM;
     }
     return FTransform(Forward.Rotation(),Position);
 }
@@ -555,7 +566,7 @@ bool AFPSGAMECharacter::HasShotgunDuckbill() const
 {
     // Gameplay follows the saved/equipped recipe, including server pawns
     // without loaded cosmetic meshes. Switching/removing the part clears it.
-    return (IsSuper90Weapon()||IsSaiga12KWeapon())&&bShotgunDuckbillInstalled;
+    return IsShotgunWeapon()&&bShotgunDuckbillInstalled;
 }
 FTransform AFPSGAMECharacter::GetEffectiveMuzzleTransform() const { return GetEffectiveMuzzleTransform(false); }
 

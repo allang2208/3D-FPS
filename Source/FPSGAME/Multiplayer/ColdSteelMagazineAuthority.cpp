@@ -12,6 +12,7 @@
 #include "../Weapons/SniperSuppressorAssets.h"
 #include "../Weapons/M24ReloadTiming.h"
 #include "../Weapons/M4DrumReloadTiming.h"
+#include "../Weapons/LMGBoxReloadTiming.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "Animation/AnimSequence.h"
 #include "Engine/GameInstance.h"
@@ -196,7 +197,13 @@ void AColdSteelPlayerState::BeginGenericReload(FPistolServerReload& R,AFPSGAMECh
     // Reproduce the local animation-to-gameplay clock without advancing a remote
     // viewmodel or trusting any time or capacity supplied by the owner.
     const float Duration=FMath::Max(.01f,Pawn->GetReloadSeconds(R.Empty));
-    const float Length=Clip?Clip->GetPlayLength():FMath::Max(Duration,Stages.Ready);
+    const LMGBoxReloadTiming::EProfile LmgBoxProfile=LMGBoxReloadTiming::Resolve(Gun->Definition,Cloth,Side,R.Empty);
+    // Dedicated servers can price a PKM reload without loading its first-person clip.
+    // Keep the 8.45/7.55 s source domain independent of the player's reload speed.
+    const bool bPKMClock=LmgBoxProfile==LMGBoxReloadTiming::EProfile::PKM ||
+        LmgBoxProfile==LMGBoxReloadTiming::EProfile::PKMEmpty;
+    const float Length=Clip ? Clip->GetPlayLength() :
+        (bPKMClock ? LMGBoxReloadTiming::SourceLength(LmgBoxProfile) : FMath::Max(Duration,Stages.Ready));
     const bool OldDrum=Pawn->bUsingM4Infima&&!Pawn->UsesMW19RifleMotion()&&Pawn->bDrumInstalled&&!Pawn->bUseQBZ191&&!Pawn->bUseM16;
     auto Seconds=[&](float Mark)
     {
@@ -204,7 +211,10 @@ void AColdSteelPlayerState::BeginGenericReload(FPistolServerReload& R,AFPSGAMECh
         for(int32 I=0;I<20;++I)
         {
             const float T=(A+B)*.5f;
-            const float Source=Gun->Definition==TEXT("ue_m24")?M24ReloadTiming::SourceSeconds(T,Length,R.Empty?Pawn->M24GearBoltDurationScale:1.f):OldDrum?M4DrumReloadTiming::SourceSeconds(T,R.Empty):T*Length;
+            const float Source=LmgBoxProfile!=LMGBoxReloadTiming::EProfile::None
+                ? LMGBoxReloadTiming::SourceSeconds(LmgBoxProfile,T,Length)
+                : Gun->Definition==TEXT("ue_m24")?M24ReloadTiming::SourceSeconds(T,Length,R.Empty?Pawn->M24GearBoltDurationScale:1.f)
+                : OldDrum?M4DrumReloadTiming::SourceSeconds(T,R.Empty):T*Length;
             if(Source<Mark)A=T;else B=T;
         }
         return B*Duration;
@@ -218,3 +228,4 @@ void AColdSteelPlayerState::BeginGenericReload(FPistolServerReload& R,AFPSGAMECh
     PistolReloads.Add(R.Instance,R);
     SendPistolAmmo();
 }
+

@@ -7,6 +7,13 @@
 #include "Animation/AnimSequence.h"
 #include "TacticalDeviceComponent.h"
 #include "PKMAttachments.h"
+#include "LMG201MW19Assets.h"
+#include "PKMMW19Assets.h"
+#include "M249MW19Assets.h"
+#include "M24MW19Assets.h"
+#include "SVDMW19Assets.h"
+#include "SVCHMW19Assets.h"
+#include "Saiga12KAttachments.h"
 #include "Rendering/SkeletalMeshRenderData.h"
 
 struct FM24BipodValidation
@@ -28,7 +35,7 @@ struct FM24BipodValidation
         PKMLowpolyWeaponAssets::ConfigureBipod(C,C->AKMViewmodel,true);
         auto* P=Cast<UPKMBipodComponent>(PKMLowpolyWeaponAssets::FindBipod(C));auto* D=C->BipodDeployment.Get();D->Character=C;
         const FQuat Q=FRotator(0,90,0).Quaternion();const FVector Hinge=Eye+FVector(60,0,-20);
-        P->SetWorldTransform(FTransform(Q,Hinge-Q.RotateVector(M24Bipod::Hinge)));
+        P->SetWorldTransform(FTransform(Q,Hinge-Q.RotateVector(UnifiedBipod201Assets::HingeCm)));
         auto* GI=NewObject<UGameInstance>();C->NetShadowProfile=NewObject<UColdSteelStatusModel>(GI);
         FColdSteelProfile Shadow;FColdSteelItem Item;Item.InstanceId=C->ActiveInventoryWeapon;Item.Definition=M24WeaponAssets::Definition;Item.Place=1;Item.Cell=6;
         Shadow.Items.Add(Item);C->NetShadowProfile->AdoptNetMirror(Shadow);
@@ -52,7 +59,7 @@ struct FM24BipodValidation
         {
             const FRotator Aim(Pitch,0,0);const FQuat View=Aim.Quaternion();const FQuat Pose=View*Q;
             PC->SetControlRotation(Aim);C->FirstPersonCamera->SetWorldRotation(Aim);
-            P->SetWorldTransform(FTransform(Pose,Eye+View.RotateVector(Hinge-Eye)-Pose.RotateVector(M24Bipod::Hinge)));
+            P->SetWorldTransform(FTransform(Pose,Eye+View.RotateVector(Hinge-Eye)-Pose.RotateVector(UnifiedBipod201Assets::HingeCm)));
             Check(TEXT("entry pitch does not move the support search"),D->FindSupport(*P,Support)
                 &&FMath::IsNearlyEqual(Support.Feet[0].Z,Top+.12,.01));
             FWeaponBipodNetState Pitched;Pitched.Anchor=Support.Anchor;Pitched.FeetA=Support.Feet[0];Pitched.FeetB=Support.Feet[1];
@@ -71,7 +78,7 @@ struct FM24BipodValidation
         {
             const FQuat View=Aim.Quaternion();
             PC->SetControlRotation(Aim);C->FirstPersonCamera->SetWorldRotation(Aim);
-            P->SetWorldTransform(FTransform(View*Q,Eye+View.RotateVector(Hinge-Eye)-(View*Q).RotateVector(M24Bipod::Hinge)));
+            P->SetWorldTransform(FTransform(View*Q,Eye+View.RotateVector(Hinge-Eye)-(View*Q).RotateVector(UnifiedBipod201Assets::HingeCm)));
             const bool Found=D->FindSupport(*P,Support);
             Check(TEXT("village sill is available from the front, side and rear"),Found&&D->HasSupportHint(*P)
                 &&FMath::IsNearlyEqual(Support.Feet[0].Z,WalkZ+33.12,.02));
@@ -116,24 +123,20 @@ struct FM24BipodValidation
         Check(TEXT("M24 rejects fifty degree leg adjustment"),!M24Bipod::CanReachLeg(ReferenceLeg,FQuat(FVector::RightVector,FMath::DegreesToRadians(50.)).RotateVector(ReferenceLeg)));
         Check(TEXT("unequal foot heights rejected"),!P->CanReachContacts(A+FVector(0,0,10),B-FVector(0,0,10),FVector::ZeroVector));
         Check(TEXT("sideways foot span rejected"),!P->CanReachContacts(A+FVector(20,0,0),B-FVector(20,0,0),FVector::ZeroVector));
-        P->SetM24DeploymentTime(1.70f);P->SetDeploymentContacts(A,B,.1f);P->SetDeploymentContacts(A,B,0.f);
-        Check(TEXT("contact release preserves unfolding clock"),P->Angles[0]>.999f&&P->Angles[1]>.999f);
-        bool Sync=true;
-        for(int32 I=FMath::RoundToInt(M24Bipod::Duration*240);I>=0;--I){const float T=I/240.f;P->SetM24DeploymentTime(T);Sync&=FMath::IsNearlyEqual(P->Angles[0],M24Bipod::LegWeight(0,T))&&FMath::IsNearlyEqual(P->Angles[1],M24Bipod::LegWeight(1,T));}
-        Check(TEXT("reverse hinge sequence 240 Hz"),Sync);
+        P->SetLegsFrozen(true);P->SetDeploymentContacts(A,B,.1f);P->SetDeploymentContacts(A,B,0.f);
+        Check(TEXT("unified legs-down rest pose resets cleanly"),FMath::IsNearlyZero(P->Angles[0])&&FMath::IsNearlyZero(P->Angles[1]));
+        P->SetLegsFrozen(false);
         Table->SetCollisionEnabled(ECollisionEnabled::QueryOnly);D->FindSupport(*P,Support);D->Support=Support;
         FWeaponBipodNetState Proposed;Proposed.Anchor=Support.Anchor;Proposed.FeetA=Support.Feet[0];Proposed.FeetB=Support.Feet[1];
         Check(TEXT("authority accepts physical contacts"),D->ResolveServerSupport(Proposed,Support));
         Proposed.Anchor+=FVector(0,0,100);Check(TEXT("authority rejects unreachable anchor"),!D->ResolveServerSupport(Proposed,Support));
         D->FindSupport(*P,Support);D->Support=Support;Table->AddWorldOffset(FVector(2,0,0));
         Check(TEXT("moving support releases"),!D->SupportStillValid(false));Table->AddWorldOffset(FVector(-2,0,0));
-        auto* Profile=LoadObject<UWeaponGripProfile>(nullptr,M24Bipod::Profile);C->WeaponGripProfiles.Add(TEXT("bipod"),Profile);
-        Check(TEXT("both magazine clips saved"),Profile&&Profile->Clips.Num()==2&&Profile->Clips[0].Playback()&&Profile->Clips[1].Playback());
         D->bRequested=true;D->Blend=1.f;D->NetDeployment.bActive=false;D->NetDeployment.Sequence=D->LocalSequence;D->NetDeployment.StartedAt=-3.;
         Check(TEXT("unconfirmed support has no handling bonus"),FMath::IsNearlyEqual(D->RecoilMultiplier(),1.f)&&D->BlocksFire());
         D->NetDeployment.bActive=true;D->NetDeployment.WeaponInstance=C->ActiveInventoryWeapon;
         D->ConfirmedDeployment=D->NetDeployment;D->Blend=.5f;
-        Check(TEXT("unfolding rifle still blocks fire"),FMath::IsNearlyEqual(D->RecoilMultiplier(),1.f)&&D->BlocksFire());
+        Check(TEXT("deploying rifle still blocks fire until seated"),D->BlocksFire());
         D->Blend=1.f;
         Check(TEXT("confirmed seated rifle receives mounted bonus"),FMath::IsNearlyEqual(D->RecoilMultiplier(),.34f,1.e-5f)&&!D->BlocksFire());
         Check(TEXT("deployed M24 enables bipod bolt stabilization"),FMath::IsNearlyEqual(D->BoltStabilizeWeight(),1.f,1.e-5f));
@@ -149,12 +152,12 @@ struct FM24BipodValidation
                 &&FMath::Abs(FRotator::NormalizeAxis(Limited.Pitch))<=D->PitchLimitDegrees+.001f);
             const FQuat View=Limited.Quaternion();const FQuat Pose=View*Q;
             C->FirstPersonCamera->SetWorldRotation(Limited);
-            P->SetWorldTransform(FTransform(Pose,Eye+View.RotateVector(Hinge-Eye)-Pose.RotateVector(M24Bipod::Hinge)));
+            P->SetWorldTransform(FTransform(Pose,Eye+View.RotateVector(Hinge-Eye)-Pose.RotateVector(UnifiedBipod201Assets::HingeCm)));
             D->ApplyPresentation();D->ApplyPresentation(true);
             Check(TEXT("aim limits preserve deployed state and handling bonus"),D->IsDeployed()&&!D->BlocksFire()
                 &&FMath::IsNearlyEqual(D->RecoilMultiplier(),.34f,1.e-5f));
-            Check(TEXT("deployed legs use authored rest pose without contact IK"),FMath::IsNearlyZero(P->ContactWeight)
-                &&P->Angles[0]>.999f&&P->Angles[1]>.999f);
+            Check(TEXT("deployed legs use frozen QJB-201 rest pose without contact IK"),FMath::IsNearlyZero(P->ContactWeight)
+                &&FMath::IsNearlyZero(P->Angles[0])&&FMath::IsNearlyZero(P->Angles[1]));
         }
         D->RestoreCameraOffset();PC->SetControlRotation(FRotator::ZeroRotator);
         C->FirstPersonCamera->SetWorldLocationAndRotation(Eye,FRotator::ZeroRotator);P->SetWorldTransform(RestFrame);
@@ -165,11 +168,6 @@ struct FM24BipodValidation
         Report->SetNumberField(TEXT("mounted_recoil"),D->RecoilMultiplier());Report->SetNumberField(TEXT("mounted_weight"),D->HandlingBlend());
         Report->SetNumberField(TEXT("world_time"),World->GetTimeSeconds());Report->SetBoolField(TEXT("is_local"),C->IsLocallyControlled());
         D->bRequested=false;D->NetDeployment.bActive=false;
-        auto* Anim=NewObject<UFPSGunplayAnimInstance>(C->AKMViewmodel);
-        D->Blend=.5f;C->MagazineAttachmentId=TEXT("none");D->ApplyHandPose(*Anim);Check(TEXT("base magazine selects matching hands"),Anim->ActionClip==Profile->Clips[0].Playback());
-        C->MagazineAttachmentId=M24Attachments::ExtendedMagazine;D->ApplyHandPose(*Anim);Check(TEXT("extended magazine selects matching hands"),Anim->ActionClip==Profile->Clips[1].Playback());
-        Check(TEXT("half deployment samples authored midpoint"),FMath::IsNearlyEqual(Anim->ActionTime,.24f,1.e-5f));
-        Check(TEXT("deployment retains current grip corrections"),Anim->ActionGripProfile==Anim->GripProfile);
         // Live UE5 evaluation of FM24BipodBoltStabilizeNode on SK_M24_MotionV9 + A_M24_fire.
         {
             auto* IdleSeq=LoadObject<UAnimSequence>(nullptr,*M24WeaponAssets::AnimationPath(TEXT("idle")));
@@ -262,10 +260,9 @@ struct FM24BipodValidation
                 Check(TEXT("deployed bipod keeps mount during reload while aim held"),D->KeepsMountDuringReload()&&D->Eligible(true)&&D->MountedReloadWeight()>.999f&&D->MountedReloadFramingWeight()>.999f);
                 D->Advance(1.f/60.f);D->ApplyPresentation();D->ApplyPresentation(true);
                 Check(TEXT("Advance and ApplyPresentation preserve deployed mount through reload"),D->bRequested&&D->IsDeployed()&&D->BlocksMovement());
-                // Unfolding M24 queues reload without cancelling deployment.
+                // Unified QJB-201 quick-deploy does not block reload with hand unfolding.
                 C->WeaponState=EAKMWeaponState::Idle;C->bIsAiming=true;D->Blend=.5f;
-                Check(TEXT("unfolding hand bipod queues reload without releasing mount"),D->DeferReload()&&D->bRequested&&!D->PendingReloadWeapon.IsEmpty());
-                D->PendingReloadWeapon.Reset();
+                Check(TEXT("unified legs-down bipod does not defer reload"),!D->DeferReload());
                 // Releasing aim mid-mounted-reload dismounts cleanly.
                 D->Blend=1.f;C->WeaponState=EAKMWeaponState::Reloading;C->bIsAiming=false;C->bAimHeld=false;
                 Check(TEXT("releasing aim during reload ends mounted hold"),!D->KeepsMountDuringReload());
@@ -436,13 +433,16 @@ struct FM24BipodValidation
         D->ServerRelease_Implementation(20);Check(TEXT("stale cancellation does not rewind authority generation"),D->NetDeployment.Sequence==21);
         D->NetDeployment.Sequence=65535;D->ServerRelease_Implementation(0);
         Check(TEXT("authority cancellation handles sequence wrap"),D->NetDeployment.Sequence==0&&!D->NetDeployment.bActive);
-        for(const FString& Definition:{FString(M24WeaponAssets::Definition),FString(PKMLowpolyWeaponAssets::Definition),FString(LMG201WeaponAssets::Definition),FString(M249WeaponAssets::Definition)})
+        for(const FString& Definition:{FString(M24WeaponAssets::Definition),FString(PKMLowpolyWeaponAssets::Definition),FString(LMG201WeaponAssets::Definition),FString(M249WeaponAssets::Definition),FString(SVDWeaponAssets::Definition),FString(SVCHWeaponAssets::Definition)})
         {
-            const FString Installed=Definition==M24WeaponAssets::Definition?M24Bipod::Id:Definition==PKMLowpolyWeaponAssets::Definition?TEXT("pkm_bipod"):TEXT("false");
-            Check(TEXT("authority recognizes installed bipod"),BipodPartInstalled(Definition,Installed));
-            const bool FactoryInstalled=Definition==LMG201WeaponAssets::Definition||Definition==M249WeaponAssets::Definition;
-            Check(TEXT("sparse factory recipe matches the equipped assembly"),BipodPartInstalled(Definition,FString())==FactoryInstalled);
-            Check(TEXT("authority rejects removed bipod"),!BipodPartInstalled(Definition,TEXT("lmg201_no_bipod"))&&!BipodPartInstalled(Definition,TEXT("m249_no_bipod"))&&!BipodPartInstalled(Definition,TEXT("none")));
+            const FString Installed=Definition==M24WeaponAssets::Definition?UnifiedBipod201Assets::M24Id
+                :Definition==PKMLowpolyWeaponAssets::Definition?UnifiedBipod201Assets::PKMId
+                :Definition==M249WeaponAssets::Definition?UnifiedBipod201Assets::M249Id
+                :Definition==LMG201WeaponAssets::Definition?UnifiedBipod201Assets::LMG201Id
+                :Definition==SVDWeaponAssets::Definition?UnifiedBipod201Assets::SVDId:UnifiedBipod201Assets::SVCHId;
+            Check(*FString::Printf(TEXT("authority recognizes installed bipod: %s"),*Definition),BipodPartInstalled(Definition,Installed));
+            Check(*FString::Printf(TEXT("factory default has NO bipod: %s"),*Definition),!BipodPartInstalled(Definition,FString())&&!BipodPartInstalled(Definition,TEXT("false")));
+            Check(*FString::Printf(TEXT("authority rejects removed bipod: %s"),*Definition),!BipodPartInstalled(Definition,TEXT("lmg201_no_bipod"))&&!BipodPartInstalled(Definition,TEXT("m249_no_bipod"))&&!BipodPartInstalled(Definition,TEXT("none")));
         }
 
         // --- Regression Suite: 2026-11-28 Four Playtest Fixes ---
@@ -663,6 +663,124 @@ struct FM24BipodValidation
             Report->SetObjectField(TEXT("bug4_pkm_ads_laser"),Bug4Json);
             C->SetGunsmithTactical(FString(),FString());
             C->SetGunsmithOpticVariant(FString());
+        }
+        // Unified QJB-201 Standard Bipod Deployment Animation (all 6 weapons), Dual-DOF Damping/Jitter Physics & S12K 5-Muzzle Check.
+        {
+            struct FBipodAnimSpec { const TCHAR* Name; FString InPath; FString OutPath; };
+            const FBipodAnimSpec Specs[] = {
+                { TEXT("LMG201"), LMG201MW19Assets::AnimationPath(TEXT("bipod_in")), LMG201MW19Assets::AnimationPath(TEXT("bipod_out")) },
+                { TEXT("PKM"),    PKMMW19Assets::AnimationPath(TEXT("bipod_in")),    PKMMW19Assets::AnimationPath(TEXT("bipod_out"))    },
+                { TEXT("M249"),   M249MW19Assets::AnimationPath(TEXT("bipod_in")),   M249MW19Assets::AnimationPath(TEXT("bipod_out"))   },
+                { TEXT("M24"),    M24MW19Assets::AnimationPath(TEXT("bipod_in")),    M24MW19Assets::AnimationPath(TEXT("bipod_out"))    },
+                { TEXT("SVD"),    SVDMW19Assets::AnimationPath(TEXT("bipod_in")),    SVDMW19Assets::AnimationPath(TEXT("bipod_out"))    },
+                { TEXT("SVCh"),   SVCHMW19Assets::AnimationPath(TEXT("bipod_in")),   SVCHMW19Assets::AnimationPath(TEXT("bipod_out"))   },
+            };
+            bool bAll6Loaded = true;
+            for (const auto& S : Specs)
+            {
+                auto* InSeq  = LoadObject<UAnimSequence>(nullptr, *S.InPath);
+                auto* OutSeq = LoadObject<UAnimSequence>(nullptr, *S.OutPath);
+                const bool bOk = InSeq && OutSeq && InSeq->GetPlayLength() > 0.5f && OutSeq->GetPlayLength() > 0.4f;
+                if (!bOk) bAll6Loaded = false;
+                Check(*FString::Printf(TEXT("bipod201_anim: %s loads bipod_in & bipod_out"), S.Name), bOk);
+            }
+            // Verify ApplyHandPose preserves foregrip lock (bGripAction == bGripIdle) and smooth C2 ActionAlpha.
+            C->BipodInAnimation  = LoadObject<UAnimSequence>(nullptr, *LMG201MW19Assets::AnimationPath(TEXT("bipod_in")));
+            C->BipodOutAnimation = LoadObject<UAnimSequence>(nullptr, *LMG201MW19Assets::AnimationPath(TEXT("bipod_out")));
+            C->AKMViewmodel->SetSkeletalMesh(LoadObject<USkeletalMesh>(nullptr, LMG201WeaponAssets::MeshPath));
+            C->AKMViewmodel->InitAnim(true);
+            C->WeaponState = EAKMWeaponState::Idle;
+            D->bRequested = true; D->Blend = 0.50f;
+            bool bHandPoseOk = false;
+            if (auto* Anim = Cast<UFPSGunplayAnimInstance>(C->AKMViewmodel->GetAnimInstance()))
+            {
+                Anim->bGripIdle = true; Anim->bGripAction = false; Anim->ActionAlpha = 0.f; Anim->ActionClip = nullptr;
+                D->ApplyHandPose(*Anim);
+                bHandPoseOk = D->HasHandDeployment() && Anim->ActionClip == C->BipodInAnimation && Anim->ActionAlpha > 0.9f && Anim->bGripAction;
+            }
+            Check(TEXT("bipod201_anim: ApplyHandPose plays bipod_in with C2 alpha and foregrip lock"), bHandPoseOk && bAll6Loaded);
+            D->bRequested = false; D->Blend = 0.f;
+
+            // Verify Dual-DOF damping & physical jitter on UPKMBipodComponent across open legs-down carry, deploy, gunfire, landing & release.
+            PKMLowpolyWeaponAssets::ConfigureBipod(C, C->AKMViewmodel, true, false);
+            auto* BP = Cast<UPKMBipodComponent>(PKMLowpolyWeaponAssets::FindBipod(C));
+            bool bOpenInitOk = false, bDeploySeatOk = false, bShotJitterOk = false, bLandClampOk = false, bReleaseOpenOk = false;
+            if (BP)
+            {
+                BP->SetVisibility(true, true);
+                C->AKMViewmodel->SetVisibility(true, true);
+                bOpenInitOk = FMath::Abs(BP->GetLegPitchDegrees(0)) < 0.5f
+                           && FMath::Abs(BP->GetLegSplayDegrees(0)) < 0.5f;
+                // Step deploy 0 -> 1 over 0.48s + 0.30s settle (at 60 Hz)
+                const float Dt = 1.f / 60.f;
+                float MinPitchDuringDeploy = 999.f;
+                for (int32 F = 0; F < 48; ++F)
+                {
+                    const float Ph = FMath::Clamp((F + 1) * Dt / UnifiedBipod201Assets::DeployDurationSeconds, 0.f, 1.f);
+                    BP->SetDeploymentState(Ph, true, Ph >= 0.82f);
+                    if (F == 23) BP->AddImpactImpulse(1.15f, false);
+                    World->TimeSeconds += Dt;
+                    BP->TickComponent(Dt, LEVELTICK_All, nullptr);
+                    MinPitchDuringDeploy = FMath::Min(MinPitchDuringDeploy, BP->GetLegPitchDegrees(0));
+                }
+                bDeploySeatOk = FMath::IsFinite(BP->GetLegPitchDegrees(0))
+                             && FMath::Abs(BP->GetLegPitchDegrees(0)) < 1.0f
+                             && FMath::Abs(BP->GetLegSplayDegrees(0)) < 0.8f
+                             && MinPitchDuringDeploy < -0.25f; // authentic under-damped cover-seat bounce!
+                // Firing impulse when planted: excites asymmetric Leg A/B pitch & splay micro-shudder, then damps out.
+                BP->AddShotImpulse(1.35f);
+                float MaxShotPitch = 0.f, MaxShotSplay = 0.f, MaxAsym = 0.f;
+                for (int32 F = 0; F < 30; ++F)
+                {
+                    World->TimeSeconds += Dt;
+                    BP->TickComponent(Dt, LEVELTICK_All, nullptr);
+                    MaxShotPitch = FMath::Max(MaxShotPitch, FMath::Abs(BP->GetLegPitchDegrees(0)));
+                    MaxShotSplay = FMath::Max(MaxShotSplay, FMath::Abs(BP->GetLegSplayDegrees(0)));
+                    MaxAsym = FMath::Max(MaxAsym, FMath::Abs(BP->GetLegPitchDegrees(0) - BP->GetLegPitchDegrees(1)));
+                }
+                const float PostShotDecay = FMath::Abs(BP->GetLegPitchDegrees(0));
+                bShotJitterOk = MaxShotPitch > 0.4f && MaxShotPitch < 4.0f
+                             && MaxShotSplay > 0.15f && MaxAsym > 0.03f
+                             && PostShotDecay < MaxShotPitch * 0.35f;
+                // Release 1 -> 0 over 0.32s + 0.35s settle back into open legs-down rest
+                for (int32 F = 0; F < 42; ++F)
+                {
+                    const float Ph = FMath::Clamp(1.f - (F + 1) * Dt / UnifiedBipod201Assets::ReleaseDurationSeconds, 0.f, 1.f);
+                    BP->SetDeploymentState(Ph, false, false);
+                    if (F == 15) BP->AddImpactImpulse(0.85f, false);
+                    World->TimeSeconds += Dt;
+                    BP->TickComponent(Dt, LEVELTICK_All, nullptr);
+                }
+                bReleaseOpenOk = FMath::Abs(BP->GetLegPitchDegrees(0)) < 1.5f
+                              && FMath::Abs(BP->GetLegSplayDegrees(0)) < 1.0f;
+                // Carried jump-landing impulse: lively hanging swing strictly clamped within +/-7.5 deg mechanical stop.
+                BP->AddImpactImpulse(1.4f, true);
+                float MaxCarriedExcursion = 0.f;
+                for (int32 F = 0; F < 24; ++F)
+                {
+                    World->TimeSeconds += Dt;
+                    BP->TickComponent(Dt, LEVELTICK_All, nullptr);
+                    MaxCarriedExcursion = FMath::Max(MaxCarriedExcursion, FMath::Abs(BP->GetLegPitchDegrees(0)));
+                }
+                bLandClampOk = MaxCarriedExcursion > 1.0f && MaxCarriedExcursion <= 7.55f;
+            }
+            Check(TEXT("bipod201_physics: carried initializes in original open legs-down posture (0 deg / 0 deg)"), bOpenInitOk);
+            Check(TEXT("bipod201_physics: deploy seat injects damped cover-contact bounce & converges to legs-down"), bDeploySeatOk);
+            Check(TEXT("bipod201_physics: firing injects asymmetric dual-DOF micro-shudder that decays cleanly"), bShotJitterOk);
+            Check(TEXT("bipod201_physics: release settles cleanly back to open legs-down posture"), bReleaseOpenOk);
+            Check(TEXT("bipod201_physics: carried landing swing stays within safe hanging stop band (+/-7.5 deg)"), bLandClampOk);
+
+            // Verify S12K muzzle support strictly restricted to the 4 shotgun-exclusive muzzles only.
+            const bool bS12KStrict = Saiga12KAttachments::SupportsMuzzle(TEXT("shotgun_choke"))
+                && Saiga12KAttachments::SupportsMuzzle(TEXT("shotgun_birdcage_flash_hider"))
+                && Saiga12KAttachments::SupportsMuzzle(TEXT("shotgun_suppressor"))
+                && Saiga12KAttachments::SupportsMuzzle(TEXT("shotgun_duckbill"))
+                && !Saiga12KAttachments::SupportsMuzzle(TEXT("brake"))
+                && !Saiga12KAttachments::SupportsMuzzle(TEXT("titanium_brake"))
+                && !Saiga12KAttachments::SupportsMuzzle(TEXT("true"))
+                && !Saiga12KAttachments::SupportsMuzzle(TEXT("tactical_suppressor"))
+                && !Saiga12KAttachments::SupportsMuzzle(TEXT("vex_30m_heavy"));
+            Check(TEXT("s12k_muzzles: strictly 4 shotgun muzzles only, all general muzzles rejected"), bS12KStrict);
         }
         Report->SetNumberField(TEXT("failures"),Failed);Report->SetArrayField(TEXT("cases"),Cases);
         FString Text;FJsonSerializer::Serialize(Report,TJsonWriterFactory<>::Create(&Text));FFileHelper::SaveStringToFile(Text,*Args[0]);

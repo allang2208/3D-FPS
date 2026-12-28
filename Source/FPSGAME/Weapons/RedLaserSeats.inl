@@ -7,6 +7,7 @@
     {TEXT("ue_qbz191"), TEXT("qbz191_obsidian_system"), TEXT("/Game/Weapons/QBZ191/Obsidian20261216/SK_QBZ191_Obsidian_Manny.SK_QBZ191_Obsidian_Manny"), TEXT("QBZ191_obsidian_1"), TEXT("QBZ191_obsidian_2")},
     {TEXT("ue_qbz191"), TEXT("qbz191_argent_system"), TEXT("/Game/Weapons/QBZ191/Argent20261217/SK_QBZ191_Argent_Manny.SK_QBZ191_Argent_Manny"), TEXT("QBZ191_argent_1"), TEXT("QBZ191_argent_2")},
     {TEXT("ue_m1911"), TEXT("false"), TEXT("/Game/Weapons/PistolFamily/R3/M1911/Single/SK_N9_Manny.SK_N9_Manny"), TEXT("M1911_1"), TEXT("")},
+    {TEXT("ue_m1911"), TEXT("m1911_split_bolt"), TEXT("/Game/Weapons/M1911/SplitBolt_20261227/SK_N9_SplitBolt_Manny.SK_N9_SplitBolt_Manny"), TEXT("M1911_1"), TEXT("")},
     {TEXT("ue_pit_viper2011"), TEXT("false"), TEXT("/Game/Weapons/PitViper2011/Integrated20261002/Single/SK_PitViper2011_Manny.SK_PitViper2011_Manny"), TEXT("PIT_VIPER2011_1"), TEXT("")},
     {TEXT("ue_desert_eagle"), TEXT("false"), TEXT("/Game/Weapons/DesertEagle/R13/Single/SK_DE50_Manny.SK_DE50_Manny"), TEXT("DESERT_EAGLE_1"), TEXT("")},
     {TEXT("ue_desert_eagle"), TEXT("de50_ferro_mkiv"), TEXT("/Game/Weapons/DesertEagle/FerroMKIV_20261228/SK_DE50_Ferro_Manny.SK_DE50_Ferro_Manny"), TEXT("DESERT_EAGLE_1"), TEXT("")},

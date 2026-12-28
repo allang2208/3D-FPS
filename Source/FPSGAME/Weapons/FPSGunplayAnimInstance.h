@@ -24,7 +24,11 @@ enum class EBipodStabilizeMode : uint8
     LMG201MagReload,
     LMG201MagReloadEmpty,
     LMG201ClothReload,
-    LMG201ClothReloadEmpty
+    LMG201ClothReloadEmpty,
+    SVDReload,
+    SVDReloadEmpty,
+    SVCHReload,
+    SVCHReloadEmpty
 };
 
 // Local first-person presentation. Gameplay owns the clock; the graph only blends poses.
@@ -36,6 +40,8 @@ public:
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> IdleClip;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> AimClip;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> ActionClip;
+    // HK416 paired recoil pose only. Both nodes sample the same action clock.
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> HK416OtherShot;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> SprintClip;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> SprintLoopClip;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> PistolTacticalLoaded;
@@ -64,6 +70,7 @@ public:
     uint8 BipodStabilizeMode = 0;
     float BipodHingeForwardCM = 45.0f;
     bool bRevolver = false;
+    bool bDW715IndexedRecoil = false;
     int32 RevolverLiveRounds = 6;
     int32 RevolverCartridges = 6;
     bool bDualPistolAim=false;
@@ -97,6 +104,8 @@ public:
     UPROPERTY(Transient) TObjectPtr<UWeaponGripProfile> GripProfile;
     // Action-specific registration can retain its contact while idle/ADS use another grip.
     UPROPERTY(Transient) TObjectPtr<UWeaponGripProfile> ActionGripProfile;
+    // Native RSh-12 profile reference clip (Upgrade20260914/A_DW715_idle) so BasiliskFullR1 clips adapt cleanly onto RSh-12.
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> RSH12ReferenceIdle;
     // Procedural right-thumb rifle fire-selector flick (0 deg wrist/hand twist).
     float FireSelectorThumbWeight = 0.0f;
     FQuat FireSelectorThumbDelta[3] = { FQuat::Identity, FQuat::Identity, FQuat::Identity };

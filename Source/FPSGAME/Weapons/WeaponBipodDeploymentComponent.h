@@ -118,6 +118,7 @@ private:
     float Blend=0.f;
     float SettleClock=-1.f;
     bool bSeatFired=false;
+    bool bLatchFired=false;
     double NextHintProbe=0.;
     double NextSupportProbe=0.;
     bool bRequested=false;

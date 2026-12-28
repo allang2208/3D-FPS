@@ -36,6 +36,7 @@ inline UMaterialInterface* SelfWetSource(UMaterialInterface* Material)
         || Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/RearGripUGR2/"))
         || Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/SVDUpgrade_20261225/"))
         || (Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/DesertEagle/SovereignPyre_20261227/Materials/")) && Base->GetBlendMode() == BLEND_Opaque)
+        || (Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/M1911/SplitBolt_20261227/Materials/")) && Base->GetBlendMode() == BLEND_Opaque)
         || (Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/M1911/DeadeyeBounty_20261227/Materials/")) && Base->GetBlendMode() == BLEND_Opaque)
         || (Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/M1911/PolymerMag_20261227/Materials/")) && Base->GetBlendMode() == BLEND_Opaque))return Asset;
     // SUPER90 rear grips use the same wet layer with a vertex-masked polymer/metal finish.

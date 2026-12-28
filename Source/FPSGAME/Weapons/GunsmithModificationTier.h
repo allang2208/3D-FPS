@@ -25,6 +25,7 @@
 #include "ASH12Eclipse.h"
 #include "M16AstralOrrery.h"
 #include "M1911DeadeyeBounty.h"
+#include "M1911SplitBoltIds.h"
 #include "M1911MagazineVisual.h"
 #include "DesertEagleSovereignPyre.h"
 
@@ -198,6 +199,10 @@ inline EGunsmithModificationTier Tier(const FString& Weapon,const FString& SlotK
     if(Weapon==TEXT("ue_wooden_buckler")&&SlotKey==TEXT("rim")&&
         (Id==TEXT("notched_lightweight_rim")||Id==TEXT("serrated_bladed_rim")))
         return EGunsmithModificationTier::Special;
+    if(Weapon==M1911SplitBolt::Weapon&&SlotKey==M1911SplitBolt::Slot&&Id==M1911SplitBolt::Id)
+        return EGunsmithModificationTier::Legendary;
+    if(Weapon==M1911SplitBolt::Weapon&&M1911SplitBolt::IsCompanionPiece(SlotKey,Id))
+        return EGunsmithModificationTier::Special;
     if(Weapon==M1911DeadeyeBounty::Weapon&&SlotKey==M1911DeadeyeBounty::Slot&&Id==M1911DeadeyeBounty::Id)
         return EGunsmithModificationTier::Legendary;
     if(Weapon==M1911DeadeyeBounty::Weapon&&SlotKey==M1911DeadeyeBounty::GripSlot&&Id==M1911DeadeyeBounty::GripId)
@@ -209,6 +214,8 @@ inline EGunsmithModificationTier Tier(const FString& Weapon,const FString& SlotK
     const bool Dw715TargetGrip=Weapon==TEXT("ue_dan_wesson715")&&SlotKey==TEXT("reargrip")&&Id==TEXT("dw715_target_wood_grip");
     const bool G18Drum=Weapon==TEXT("ue_g18")&&SlotKey==TEXT("magazine")&&Id==TEXT("g18_drum_50");
     const bool ShotgunMuzzle=SlotKey==TEXT("muzzle")&&
+    if(SlotKey==TEXT("optic")&&Id==TEXT("kv_scope_4x"))return EGunsmithModificationTier::Special;
+    if(SlotKey==TEXT("underbarrel")&&Id==TEXT("tactical_vertical_foregrip"))return EGunsmithModificationTier::Special;
         (Id==TEXT("shotgun_choke")||Id==TEXT("shotgun_birdcage_flash_hider")||Id==TEXT("shotgun_suppressor")||Id==TEXT("shotgun_duckbill"));
     const bool ShotgunTube=SlotKey==TEXT("magazine")&&
         ((Weapon==TEXT("ue_super90")&&Id==TEXT("super90_extended_tube"))

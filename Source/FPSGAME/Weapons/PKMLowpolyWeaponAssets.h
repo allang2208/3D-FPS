@@ -63,7 +63,7 @@ inline void RemoveBipod(AActor* Owner)
 {
     if (auto* Part=FindBipod(Owner)) Part->DestroyComponent();
 }
-void ConfigureBipod(AActor* Owner, USkeletalMeshComponent* Weapon, bool Enabled);
+void ConfigureBipod(AActor* Owner, USkeletalMeshComponent* Weapon, bool Enabled, bool bM24AdvancedAction = false);
 // Shared logical visibility predicate for PKM/M249 dual-box & dual-belt feed sections.
 // Used by both 1P SetSections and Dedicated Server (-NullRHI) motion section capture so
 // coplanar __OldBox and __NewBox (1,030 identical faces) can never render simultaneously.
@@ -72,11 +72,12 @@ inline bool EvaluateFeedSectionVisibility(const USkeletalMeshComponent* Mesh, co
 {
     const bool bM249 = M249WeaponAssets::Matches(Mesh);
     const float Shift = Matches(Mesh) ? PKMHybridReloadShift : 0.f;
-    const float M249Swap = Empty ? M249MW19Assets::BoxReloadEmptySwap : M249MW19Assets::BoxReloadSwap;
+    const float M249OldHide = Empty ? M249MW19Assets::BoxReloadEmptyOldHidden : M249MW19Assets::BoxReloadOldHidden;
+    const float M249NewVis  = Empty ? M249MW19Assets::BoxReloadEmptyNewVisible : M249MW19Assets::BoxReloadNewVisible;
     bool Visible = true;
-    if (Name.Contains(TEXT("__New"))) Visible = Reloading && SourceTime >= (bM249 ? M249Swap : Shift + ReloadEventTime(3.55f, Empty));
-    else if (Name.Contains(TEXT("__OldBox"))) Visible = !Reloading || SourceTime < (bM249 ? M249Swap : Shift + ReloadEventTime(3.2f, Empty));
-    else if (Name.Contains(TEXT("__OldBelt"))) Visible = Rounds > 0 && (!Reloading || (!Empty && SourceTime < (bM249 ? M249Swap : Shift + ReloadEventTime(3.2f, Empty))));
+    if (Name.Contains(TEXT("__New"))) Visible = Reloading && SourceTime >= (bM249 ? M249NewVis : Shift + ReloadEventTime(3.55f, Empty));
+    else if (Name.Contains(TEXT("__OldBox"))) Visible = !Reloading || SourceTime < (bM249 ? M249OldHide : Shift + ReloadEventTime(3.2f, Empty));
+    else if (Name.Contains(TEXT("__OldBelt"))) Visible = Rounds > 0 && (!Reloading || (!Empty && SourceTime < (bM249 ? M249OldHide : Shift + ReloadEventTime(3.2f, Empty))));
     else return false;
     OutVisible = Visible && FeedEnabled;
     return true;

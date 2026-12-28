@@ -15,11 +15,28 @@ struct FAstralStagedSpread
     float LinearRate = 0.0045f;
     float QuadRate = 0.0035f;
 };
+struct FSplitBoltHomingState
+{
+    bool bEnabled = false;
+    bool bLockLost = false;
+    bool bReacquiredOnce = false;
+    int32 TrailId = INDEX_NONE;
+    TWeakObjectPtr<UObject> TrailSource;
+    TWeakObjectPtr<AActor> Target;
+    FVector LaunchMuzzle = FVector::ZeroVector;
+    FVector LastWeakpoint = FVector::ZeroVector;
+    FVector ArcNormal = FVector::UpVector;
+    float ArcPeakCM = 0.f;
+    float EstChordDistCM = 1000.f;
+    float MinDistToTargetCM = 1e9f;
+    TArray<FVector> RecordedPath;
+};
 struct FFPSFlyingRound
 {
     FVector Position,Direction,LaunchOrigin;
     FVector TracerMuzzle=FVector::ZeroVector;
     FAstralStagedSpread AstralSpread;
+    FSplitBoltHomingState SplitBoltHoming;
     float Speed=0,Remaining=0,Damage=0;
     float TraveledCM=0,EffectiveRangeCM=0;
     double Timestamp=0;
@@ -48,7 +65,7 @@ class FPSGAME_API UFPSBallisticsComponent : public UActorComponent
     GENERATED_BODY()
 public:
     UFPSBallisticsComponent();
-    void Launch(FVector Start,FVector Direction,float SpeedCM,float RangeCM,float Damage,UFPSWeaponFXComponent* FX,USoundBase* Headshot,float EffectiveRangeCM=0,const FColdSteelItem* ShotItem=nullptr,bool bConverged=false,bool bCosmeticOnly=false,uint32 FireSequence=0,int32 FiredRounds=1,int32 BonusPiercing=0,float TurretWeakpointCritMultiplier=1.f,bool bShowStandardTracer=true,const FColdSteelSkillShot* PrecomputedTraining=nullptr,const FColdSteelShotEffects* PrecomputedEffects=nullptr,const FAstralStagedSpread* AstralSpread=nullptr);
+    void Launch(FVector Start,FVector Direction,float SpeedCM,float RangeCM,float Damage,UFPSWeaponFXComponent* FX,USoundBase* Headshot,float EffectiveRangeCM=0,const FColdSteelItem* ShotItem=nullptr,bool bConverged=false,bool bCosmeticOnly=false,uint32 FireSequence=0,int32 FiredRounds=1,int32 BonusPiercing=0,float TurretWeakpointCritMultiplier=1.f,bool bShowStandardTracer=true,const FColdSteelSkillShot* PrecomputedTraining=nullptr,const FColdSteelShotEffects* PrecomputedEffects=nullptr,const FAstralStagedSpread* AstralSpread=nullptr,const FSplitBoltHomingState* SplitBoltHoming=nullptr);
     static float ScaledBulletSpeed(float SpeedCM);
     /** FlightSpeed is resolved by the server once per shot. Remote copies only draw the round. */
     void LaunchHostile(FVector Start,FVector Direction,float FlightSpeed,float RangeCM,float EffectiveRange,float Damage,
@@ -60,6 +77,7 @@ public:
         const FFPSFlyingRound* Previous=nullptr);
     virtual void TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Fn) override;
     int32 ActiveCount()const{return Rounds.Num();}
+    USoundBase* GetBoundHeadshotSound() const { return HeadshotSound.Get(); }
     int32 ImpactCount=0;
     FVector LastLaunchStart=FVector::ZeroVector;
     FVector LastImpactPoint=FVector::ZeroVector;
@@ -69,6 +87,7 @@ private:
     friend class AShotgunWireAuditGameMode;
     TArray<FFPSFlyingRound> Rounds;
     TArray<FFPSFlyingRound> PendingShatterRounds;
+    bool bTickingRounds=false;
     int32 NextRoundId=0;
     // Per-weapon shot counter for fps.Tracer.Every (presentation pacing only).
     int32 TracerRoundCounter=0;
