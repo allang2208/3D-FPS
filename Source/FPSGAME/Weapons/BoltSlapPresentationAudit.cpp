@@ -16,6 +16,7 @@
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "Engine/World.h"
@@ -226,6 +227,7 @@ int32 UWeaponEquipCameraAuditCommandlet::RunBoltSlapReview(const FString& Params
             PC->PlayerCameraManager->UpdateCamera(Dt);
     };
 
+#include "MW19InspectGripAudit.inl"
     if (FParse::Param(*Params, TEXT("M16IdleAudit")))
     {
         if (RT)

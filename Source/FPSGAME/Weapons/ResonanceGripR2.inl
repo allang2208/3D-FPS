@@ -88,6 +88,52 @@ static double WindowAmount(int32 Route,const UAnimSequence* Clip,double Time)
     }
     return Result;
 }
+// HRX inspect timing in 60 Hz source frames. Match both the host and
+// the take so replacements and other actions keep their own release logic.
+enum class EInspectExit : uint8 { QBZ, M4, M16 };
+struct FInspectPath
+{
+    FName Clip;
+    const TCHAR* Weapon;
+    EInspectExit Exit;
+    double Off,Back,Contact;
+    FVector ReturnArc;
+};
+static const FInspectPath* InspectPath(const FString& Weapon,FName Clip)
+{
+    static const FInspectPath Paths[]={
+        {TEXT("A_QBZ191_MW19_inspect"),TEXT("ue_qbz191"),EInspectExit::QBZ,17.,253.,264.,{4.,0.,-1.6}},
+        {TEXT("A_M4A1_MW19_inspect"),TEXT("ue_m4a1"),EInspectExit::M4,20.,252.,266.,{4.,0.,-1.6}},
+        {TEXT("A_HK416_MW19_inspect"),TEXT("ue_hk416"),EInspectExit::M4,20.,252.,266.,{4.,0.,-1.6}},
+        {TEXT("A_M16_OT_angled_inspect"),TEXT("ue_m16a2"),EInspectExit::M16,20.,245.5,264.,{1.,0.,-.6}},
+        {TEXT("A_M16_DV_angled_inspect"),TEXT("ue_m16a2"),EInspectExit::M16,20.,245.5,264.,{1.,0.,-.6}},
+        {TEXT("A_M16_AO_angled_inspect"),TEXT("ue_m16a2"),EInspectExit::M16,20.,245.5,264.,{1.,0.,-.6}}
+    };
+    for(const auto& Path:Paths)
+        if(Path.Clip==Clip && Weapon==Path.Weapon)return &Path;
+    return nullptr;
+}
+// In component space the receiver rises during release. Take one continuous
+// descending arc from the mounted hand to the native wrist below the frame.
+// Both ends crossfade into the live pose, retaining the individual seat fit.
+static void InspectExit(FVector& Pos,FQuat& Rot,const FVector& Center,const FQuat& Axes,double Frame,bool bM16)
+{
+    const double U=FMath::Clamp((Frame-4.)/16.,0.,1.);
+    const double V=1.-U;
+    const FVector P0=bM16?FVector(-2.6,-52.6,-20.):FVector(-2.5,-51.,-18.);
+    const FVector P1(-7.,-57.,-19.);
+    const FVector P2(-20.,-41.,bM16?-30.5:-28.5);
+    const FVector P3=bM16?FVector(-29.35,-32.8,-41.8):FVector(-29.35,-31.3,-38.8);
+    const FVector Guide=P0*(V*V*V)+P1*(3.*V*V*U)+P2*(3.*V*U*U)+P3*(U*U*U);
+    const double Blend=FMath::SmoothStep(3.75,8.,Frame)*(1.-FMath::SmoothStep(16.,20.,Frame));
+    Pos=FMath::Lerp(Pos,Axes.UnrotateVector(Guide-Center),Blend);
+    // The angled M16 take reverses its wrist roll in f12-16. Turn once
+    // toward the shared f18 orientation instead of following that reversal.
+    const FQuat Held(.909,-.19,.13,.348);
+    const FQuat Lowered(.8373,-.5001,.2199,.0233);
+    const FQuat Turn=FQuat::Slerp(Held.GetNormalized(),Lowered.GetNormalized(),FMath::SmoothStep(4.,18.,Frame));
+    Rot=FQuat::Slerp(Rot,Axes.Inverse()*Turn,Blend).GetNormalized();
+}
 // On the AK rig the hand comes up from below, already on the grip side.
 // Follow the authored palm until it clears the box / bolt, meet the open
 // fingers at route key 3, then close them. Times are 60 Hz source frames.
@@ -323,19 +369,15 @@ bool FResonanceSupport::Apply(USkeletalMeshComponent& Mesh,TArray<FTransform>& P
     }
     // Avoid reversing the long lateral release path or freezing the last
     // far-away wrist when the distance gate trips on consecutive frames.
-    static const FName QBZInspectClip(TEXT("A_QBZ191_MW19_inspect"));
-    const bool bQBZInspect=Inspect && Anim.ActionClip && Anim.ActionAlpha>UE_SMALL_NUMBER
-        && Anim.ActionClip->GetFName()==QBZInspectClip
-        && Owner->ActiveInventoryWeaponDefinition==TEXT("ue_qbz191");
+    const auto* Path=Inspect && Anim.ActionClip && Anim.ActionAlpha>UE_SMALL_NUMBER
+        ? InspectPath(Owner->ActiveInventoryWeaponDefinition,Anim.ActionClip->GetFName()) : nullptr;
     double Free,Phase;
-    if(bQBZInspect)
+    if(Path)
     {
-        // The inspect take starts on the bare handguard, about 11 cm from
-        // the HRX grip. Distance must not release the hand on the first tick.
-        // Open on the installed seat, then join the descending native wrist.
-        // Keep the native mid-clip hand free even when it passes near the grip.
-        const double LiftOff=FMath::SmoothStep(3.75,17.,Frame);
-        const double Land=FMath::SmoothStep(253.,264.,Frame);
+        // Open on the installed seat. The handguard take may already start
+        // 11 cm away. Never let proximity recapture the mid-clip wrist.
+        const double LiftOff=FMath::SmoothStep(3.75,Path->Off,Frame);
+        const double Land=FMath::SmoothStep(Path->Back,Path->Contact,Frame);
         Free=LiftOff*(1.-Land);
         Phase=.268*FMath::SmoothStep(1.,7.5,Frame)*(1.-FMath::SmoothStep(262.,271.,Frame));
     }
@@ -346,7 +388,7 @@ bool FResonanceSupport::Apply(USkeletalMeshComponent& Mesh,TArray<FTransform>& P
         Phase=Return ? .268*(1.-FMath::SmoothStep(Return->Contact-2.,Return->Closed,Frame))
                      : FMath::Clamp(Release,0.,1.);
     }
-    const bool Guided=Return!=nullptr || bQBZInspect;
+    const bool Guided=Return!=nullptr || Path!=nullptr;
     if(Guided)Release=FMath::Lerp(Phase,1.,Free);
     const bool IsFree=Guided ? Free>0. : (Deviation>6. && Distance>8. && Target>.45);
     if(IsFree || (Free>0. && !bHaveFree))
@@ -372,17 +414,29 @@ bool FResonanceSupport::Apply(USkeletalMeshComponent& Mesh,TArray<FTransform>& P
         // the bottom rear corner before handing over to the magazine or inspect pose.
         const double Arc=4.*Free*(1.-Free);
         Pos=FMath::Lerp(Pos,LastFreeLocation,Free);
-        if(bQBZInspect)
+        Rot=FQuat::Slerp(Rot,LastFreeOrientation,Free).GetNormalized();
+        if(Path)
         {
-            // The rifle rotates upward as the hand exits. Clear the knuckles
-            // down and out in mesh space, without the long side-sweep or
-            // switching arc direction at the generic distance thresholds.
-            if(Frame<17.)Pos+=Axes.UnrotateVector(FVector(-6.,0.,-8.8))*Arc;
-            else Pos+=FVector(4.,0.,-1.6)*Arc;
+            if(Frame>=Path->Off)
+            {
+                Pos+=Path->ReturnArc*Arc;
+                if(Path->Exit==EInspectExit::M4)
+                {
+                    // Round off the f258 corner under the grip. Fade back
+                    // before contact so the last approach follows this receiver.
+                    const double Land=FMath::SmoothStep(Path->Back,264.,Frame);
+                    const FVector Bridge=FMath::Lerp(FVector(5.,-36.7,-16.4),FVector(-2.,-54.,-26.4),Land)
+                        +FVector(.3,-2.,-5.8)*(4.*Land*(1.-Land));
+                    const double Weight=FMath::SmoothStep(Path->Back,255.,Frame)*(1.-FMath::SmoothStep(260.,265.,Frame));
+                    Pos=FMath::Lerp(Pos,Axes.UnrotateVector(Bridge-Center),Weight);
+                }
+            }
+            else if(Path->Exit==EInspectExit::QBZ)
+                Pos+=Axes.UnrotateVector(FVector(-6.,0.,-8.8))*Arc;
+            else InspectExit(Pos,Rot,Center,Axes,Frame,Path->Exit==EInspectExit::M16);
         }
         else if(Return)Pos+=FVector(3.6,0.,-1.2)*Arc;
         else if(LastFreeLocation.X<15. && LastFreeLocation.Y<11.)Pos+=FVector(5.,-5.,-3.)*Arc;
-        Rot=FQuat::Slerp(Rot,LastFreeOrientation,Free).GetNormalized();
     }
     Palm.SetLocation(Center+Axes.RotateVector(Pos));
     Palm.SetRotation((Axes*Rot).GetNormalized());
@@ -394,6 +448,10 @@ bool FResonanceSupport::Apply(USkeletalMeshComponent& Mesh,TArray<FTransform>& P
         Local.SetRotation(Q);
         Pose[Fingers[J]]=Local*Pose[Parents[J]];
     }
-    Support(Pose,View,Pose[Fingers[5]].GetLocation(),VerticalTangent,bMail,1.-Free);
+    // Keep the M16 forearm aligned to the guided wrist through the
+    // take's early roll, then ease the elbow back onto the native pose.
+    const double ArmFree=Path && Path->Exit==EInspectExit::M16 && Frame<Path->Off
+        ? FMath::SmoothStep(11.,Path->Off,Frame) : Free;
+    Support(Pose,View,Pose[Fingers[5]].GetLocation(),VerticalTangent,bMail,1.-ArmFree);
     return true;
 }
