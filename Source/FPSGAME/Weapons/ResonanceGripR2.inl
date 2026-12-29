@@ -323,12 +323,32 @@ bool FResonanceSupport::Apply(USkeletalMeshComponent& Mesh,TArray<FTransform>& P
     }
     // Avoid reversing the long lateral release path or freezing the last
     // far-away wrist when the distance gate trips on consecutive frames.
-    const double Free=Return ? 1.-FMath::SmoothStep(Return->Start,Return->Contact,Frame)
-                             : FMath::SmoothStep(.67,1.,Release);
-    const double Phase=Return ? .268*(1.-FMath::SmoothStep(Return->Contact-2.,Return->Closed,Frame))
-                              : FMath::Clamp(Release,0.,1.);
-    if(Return)Release=FMath::Lerp(Phase,1.,Free);
-    const bool IsFree=Return ? Free>0. : (Deviation>6. && Distance>8. && Target>.45);
+    static const FName QBZInspectClip(TEXT("A_QBZ191_MW19_inspect"));
+    const bool bQBZInspect=Inspect && Anim.ActionClip && Anim.ActionAlpha>UE_SMALL_NUMBER
+        && Anim.ActionClip->GetFName()==QBZInspectClip
+        && Owner->ActiveInventoryWeaponDefinition==TEXT("ue_qbz191");
+    double Free,Phase;
+    if(bQBZInspect)
+    {
+        // The inspect take starts on the bare handguard, about 11 cm from
+        // the HRX grip. Distance must not release the hand on the first tick.
+        // Open on the installed seat, then join the descending native wrist.
+        // Keep the native mid-clip hand free even when it passes near the grip.
+        const double LiftOff=FMath::SmoothStep(3.75,17.,Frame);
+        const double Land=FMath::SmoothStep(253.,264.,Frame);
+        Free=LiftOff*(1.-Land);
+        Phase=.268*FMath::SmoothStep(1.,7.5,Frame)*(1.-FMath::SmoothStep(262.,271.,Frame));
+    }
+    else
+    {
+        Free=Return ? 1.-FMath::SmoothStep(Return->Start,Return->Contact,Frame)
+                    : FMath::SmoothStep(.67,1.,Release);
+        Phase=Return ? .268*(1.-FMath::SmoothStep(Return->Contact-2.,Return->Closed,Frame))
+                     : FMath::Clamp(Release,0.,1.);
+    }
+    const bool Guided=Return!=nullptr || bQBZInspect;
+    if(Guided)Release=FMath::Lerp(Phase,1.,Free);
+    const bool IsFree=Guided ? Free>0. : (Deviation>6. && Distance>8. && Target>.45);
     if(IsFree || (Free>0. && !bHaveFree))
     {
         LastFreeLocation=Source;LastFreeOrientation=SourceR;
@@ -352,7 +372,15 @@ bool FResonanceSupport::Apply(USkeletalMeshComponent& Mesh,TArray<FTransform>& P
         // the bottom rear corner before handing over to the magazine or inspect pose.
         const double Arc=4.*Free*(1.-Free);
         Pos=FMath::Lerp(Pos,LastFreeLocation,Free);
-        if(Return)Pos+=FVector(3.6,0.,-1.2)*Arc;
+        if(bQBZInspect)
+        {
+            // The rifle rotates upward as the hand exits. Clear the knuckles
+            // down and out in mesh space, without the long side-sweep or
+            // switching arc direction at the generic distance thresholds.
+            if(Frame<17.)Pos+=Axes.UnrotateVector(FVector(-6.,0.,-8.8))*Arc;
+            else Pos+=FVector(4.,0.,-1.6)*Arc;
+        }
+        else if(Return)Pos+=FVector(3.6,0.,-1.2)*Arc;
         else if(LastFreeLocation.X<15. && LastFreeLocation.Y<11.)Pos+=FVector(5.,-5.,-3.)*Arc;
         Rot=FQuat::Slerp(Rot,LastFreeOrientation,Free).GetNormalized();
     }
