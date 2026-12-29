@@ -1,0 +1,234 @@
+{
+  "base": "7d1644f8975f19170903389586e1072626ca2460",
+  "scope": "Apply by topic on the split project. Keep declarations and consumers together. Regions are line excerpts; patches use UTF-8 LF and the named feature baseline, not the legacy Git layout.",
+  "entries": [
+    {
+      "target": "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp",
+      "path": "Integration/Multiplayer__ColdSteelPlayerHitSettlement.cpp.diff.txt",
+      "format": "patch",
+      "scope": "按已支付弹丸结算命中附魔、使用发射眼位"
+    },
+    {
+      "target": "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp",
+      "path": "Integration/Multiplayer__ColdSteelPlayerHitValidation.cpp.diff.txt",
+      "format": "patch",
+      "scope": "各手独立射程、枪械飞行快照与穿透目标"
+    },
+    {
+      "target": "Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp",
+      "path": "Integration/Weapons__FPSGunplayAnimInstance.cpp.diff.txt",
+      "format": "patch",
+      "scope": "快近战进入、全权重及退出时的手掌约束"
+    },
+    {
+      "target": "Source/FPSGAME/Characters/FPSPlayerBodyComponent.h",
+      "path": "Integration/Characters__FPSPlayerBodyComponent.h.diff.txt",
+      "format": "patch",
+      "scope": "第三人称回放接口"
+    },
+    {
+      "target": "Source/FPSGAME/Characters/FPSPlayerBodyGunEffects.cpp",
+      "path": "Integration/Characters__FPSPlayerBodyGunEffects.cpp.diff.txt",
+      "format": "patch",
+      "scope": "枪口、光柱、弹丸分组、实例与回放"
+    },
+    {
+      "target": "Source/FPSGAME/WorldGeneration/VillageSmartTurret.cpp",
+      "path": "Integration/WorldGeneration__VillageSmartTurret.cpp.diff.txt",
+      "format": "patch",
+      "scope": "多塔开火、命中终点、在途预算、按序号回放"
+    },
+    {
+      "target": "Source/FPSGAME/WorldGeneration/VillageSmartTurret.h",
+      "path": "Integration/WorldGeneration__VillageSmartTurret.h.diff.txt",
+      "format": "patch",
+      "scope": "塔端开火通知和回放状态"
+    },
+    {
+      "target": "Source/FPSGAME/Multiplayer/ColdSteelSuper90Authority.cpp",
+      "path": "Integration/Multiplayer__ColdSteelSuper90Authority.cpp.diff.txt",
+      "format": "patch",
+      "scope": "霰弹弹道回放及汇聚标志"
+    },
+    {
+      "target": "Source/FPSGAME/Weapons/FPSBallisticsComponent.cpp",
+      "path": "Integration/Weapons__FPSBallisticsComponent.cpp.diff.txt",
+      "format": "patch",
+      "scope": "按弹丸储存声音和样式、塔端实际终点及毒液表现"
+    },
+    {
+      "target": "Source/FPSGAME/Weapons/PistolDualWieldCombat.cpp",
+      "path": "Integration/Weapons__PistolDualWieldCombat.cpp.diff.txt",
+      "format": "patch",
+      "scope": "左右手近障和观察者弹道"
+    },
+    {
+      "target": "Source/FPSGAME/FPSGAMECharacterFiring.cpp",
+      "path": "Integration/FPSGAMECharacterFiring.cpp.diff.txt",
+      "format": "patch",
+      "scope": "开火、命中、穿透与毒液表现"
+    },
+    {
+      "target": "Source/FPSGAME/FPSGAMECharacterActionPose.cpp",
+      "path": "Integration/FPSGAMECharacterActionPose.cpp.json",
+      "format": "regions",
+      "scope": "同一开火时钟混合两套 Viper 姿势"
+    },
+    {
+      "target": "Source/FPSGAME/Weapons/PistolDualEquipment.cpp",
+      "path": "Integration/Weapons__PistolDualEquipment.cpp.json",
+      "format": "regions",
+      "scope": "双持、混持、屏幕、握把、装填与伤害"
+    },
+    {
+      "target": "Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp",
+      "path": "Integration/Weapons__FPSGunplayAnimInstance.cpp.json",
+      "format": "regions",
+      "scope": "ADS 与快近战在分拆宿主中的接续"
+    },
+    {
+      "target": "Source/FPSGAME/Development/TurretFlightBench.cpp",
+      "path": "Integration/Development__TurretFlightBench.cpp.json",
+      "format": "regions",
+      "scope": "新版隔离压测的快照和扳机时钟"
+    },
+    {
+      "target": "Source/FPSGAME/Multiplayer/ColdSteelPlayerState.h",
+      "path": "Integration/Multiplayer__ColdSteelPlayerState.h.json",
+      "format": "regions",
+      "scope": "分拆版手枪及霰弹记录的成员"
+    },
+    {
+      "target": "Source/FPSGAME/Skills/ColdSteelSkillShot.h",
+      "path": "Integration/Skills__ColdSteelSkillShot.h.json",
+      "format": "regions",
+      "scope": "分拆版的两种已支付弹丸标志"
+    },
+    {
+      "target": "Source/FPSGAME/WorldGeneration/VillageTurretWeaponStats.cpp",
+      "path": "Integration/WorldGeneration__VillageTurretWeaponStats.cpp.json",
+      "format": "regions",
+      "scope": "枪身效果标志"
+    },
+    {
+      "target": "Source/FPSGAME/Weapons/DesertEagleSovereignPyreComponent.cpp",
+      "path": "Integration/Weapons__DesertEagleSovereignPyreComponent.cpp.json",
+      "format": "regions",
+      "scope": "延时引爆只补计一次标定暴击"
+    },
+    {
+      "target": "Source/FPSGAME/Weapons/DesertEagleSovereignPyreComponent.h",
+      "path": "Integration/Weapons__DesertEagleSovereignPyreComponent.h.json",
+      "format": "regions",
+      "scope": "延时引爆快照"
+    },
+    {
+      "target": "Source/FPSGAME/UI/ColdSteelWeaponIcons.cpp",
+      "path": "Integration/UI__ColdSteelWeaponIcons.cpp.json",
+      "format": "regions",
+      "scope": "改造枪身、配件、挂点、界面与预加载"
+    },
+    {
+      "target": "Source/FPSGAME/UI/ColdSteelIconResources.cpp",
+      "path": "Integration/UI__ColdSteelIconResources.cpp.json",
+      "format": "regions",
+      "scope": "改造枪身、配件、挂点、界面与预加载"
+    },
+    {
+      "target": "Source/FPSGAME/UI/ColdSteelWeaponIconCatalogCommandlet.cpp",
+      "path": "Integration/UI__ColdSteelWeaponIconCatalogCommandlet.cpp.json",
+      "format": "regions",
+      "scope": "改造枪身、配件、挂点、界面与预加载"
+    },
+    {
+      "target": "Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+      "path": "Integration/UI__M4GunsmithLayout.cpp.json",
+      "format": "regions",
+      "scope": "改造枪身、配件、挂点、界面与预加载"
+    },
+    {
+      "target": "Source/FPSGAME/UI/M4StandalonePreview.cpp",
+      "path": "Integration/UI__M4StandalonePreview.cpp.json",
+      "format": "regions",
+      "scope": "改造枪身、配件、挂点、界面与预加载"
+    },
+    {
+      "target": "Source/FPSGAME/UI/ArtisanRefitAnchors.cpp",
+      "path": "Integration/UI__ArtisanRefitAnchors.cpp.json",
+      "format": "regions",
+      "scope": "改造枪身、配件、挂点、界面与预加载"
+    },
+    {
+      "target": "Source/FPSGAME/Characters/FPSBodyGunAim.cpp",
+      "path": "Integration/Characters__FPSBodyGunAim.cpp.json",
+      "format": "regions",
+      "scope": "改造枪身、配件、挂点、界面与预加载"
+    },
+    {
+      "target": "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp",
+      "path": "Integration/Characters__FPSPlayerBodyEquipment.cpp.json",
+      "format": "regions",
+      "scope": "改造枪身、配件、挂点、界面与预加载"
+    },
+    {
+      "target": "Source/FPSGAME/Weapons/OwnedPistolPreload.cpp",
+      "path": "Integration/Weapons__OwnedPistolPreload.cpp.json",
+      "format": "regions",
+      "scope": "改造枪身、配件、挂点、界面与预加载"
+    },
+    {
+      "target": "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp",
+      "path": "Integration/Weapons__WeaponOwnershipPreloadSubsystem.cpp.json",
+      "format": "regions",
+      "scope": "改造枪身、配件、挂点、界面与预加载"
+    },
+    {
+      "target": "Source/FPSGAME/Weapons/WeaponSwitchStreaming.cpp",
+      "path": "Integration/Weapons__WeaponSwitchStreaming.cpp.json",
+      "format": "regions",
+      "scope": "改造枪身、配件、挂点、界面与预加载"
+    },
+    {
+      "target": "Source/FPSGAME/Weapons/PistolDualWieldAim.cpp",
+      "path": "Integration/Weapons__PistolDualWieldAim.cpp.json",
+      "format": "regions",
+      "scope": "改造枪身、配件、挂点、界面与预加载"
+    },
+    {
+      "target": "Source/FPSGAME/Weapons/LegendaryIronSightAssets.h",
+      "path": "Integration/Weapons__LegendaryIronSightAssets.h.json",
+      "format": "regions",
+      "scope": "改造枪身、配件、挂点、界面与预加载"
+    },
+    {
+      "target": "Source/FPSGAME/Weapons/GunsmithModificationTier.cpp",
+      "path": "Integration/Weapons__GunsmithModificationTier.cpp.json",
+      "format": "regions",
+      "scope": "改造枪身、配件、挂点、界面与预加载"
+    },
+    {
+      "target": "Source/FPSGAME/Weapons/M1911AttachmentVisual.cpp",
+      "path": "Integration/Weapons__M1911AttachmentVisual.cpp.json",
+      "format": "regions",
+      "scope": "改造枪身、配件、挂点、界面与预加载"
+    },
+    {
+      "target": "Source/FPSGAME/FPSGAMECharacterProfile.cpp",
+      "path": "Integration/FPSGAMECharacterProfile.cpp.json",
+      "format": "regions",
+      "scope": "改造枪身、配件、挂点、界面与预加载"
+    },
+    {
+      "target": "Source/FPSGAME/Skills/ColdSteelSkillModel.cpp",
+      "path": "Integration/Skills__ColdSteelSkillModel.cpp.json",
+      "format": "regions",
+      "scope": "新版伤害模型中的改造与标记入口"
+    },
+    {
+      "target": "Source/FPSGAME/Skills/ColdSteelSkillCombat.cpp",
+      "path": "Integration/Skills__ColdSteelSkillCombat.cpp.json",
+      "format": "regions",
+      "scope": "新版发射记录与命中确认"
+    }
+  ]
+}

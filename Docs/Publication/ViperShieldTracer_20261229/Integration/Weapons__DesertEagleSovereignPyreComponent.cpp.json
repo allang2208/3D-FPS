@@ -1,0 +1,62 @@
+{
+ "target": "Source/FPSGAME/Weapons/DesertEagleSovereignPyreComponent.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    286,
+    288
+   ],
+   "source": [
+    "    const FVector& WorldImpactPoint,",
+    "    float BaseBulletDamage,float UnusedCriticalBonus)",
+    "{"
+   ]
+  },
+  {
+   "lines": [
+    334,
+    336
+   ],
+   "source": [
+    "    Entry.BaseBulletDamage = FMath::Max(1.f, BaseBulletDamage);",
+    "    Entry.UnusedCriticalBonus=UnusedCriticalBonus;",
+    "    Entry.InterestHits = 0;"
+   ]
+  },
+  {
+   "lines": [
+    451,
+    455
+   ],
+   "source": [
+    "    // A direct critical is already reflected in the stored panel.",
+    "    const float CritScale=Entry.UnusedCriticalBonus>0.f && UIlluminationMarkComponent::IsCalibrated(Target)",
+    "        ? 1.f+Entry.UnusedCriticalBonus:1.f;",
+    "    const float RawTrueDamage = FMath::Max(1.f, FMath::RoundToFloat(Entry.BaseBulletDamage * Mult * CritScale));",
+    ""
+   ]
+  },
+  {
+   "lines": [
+    1045,
+    1047
+   ],
+   "source": [
+    "    float BaseBulletDamage,",
+    "    bool bAlreadyKilledTarget,float UnusedCriticalBonus)",
+    "{"
+   ]
+  },
+  {
+   "lines": [
+    1074,
+    1076
+   ],
+   "source": [
+    "",
+    "    Mark->EmbedAuthority(Shooter, this, WeaponInstance, FireSequence, ImpactLoc, BaseBulletDamage,UnusedCriticalBonus);",
+    "    if (!ActiveTargetMarks.Contains(Mark))"
+   ]
+  }
+ ]
+}

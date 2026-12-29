@@ -305,7 +305,7 @@ public:
     /** 石化承伤乘区（魔法/电系）。 */
     float PetrifiedMagicMultiplier()const{return PetrifyTime>0?PetrifyMul:1;}
     /** 骆驼惊吓：本实体作为攻击方的输出折减。 */
-    float OutgoingDamageMultiplier()const;
+    float OutgoingDamageMultiplier(bool bAllowShieldSynergy=true)const;
     /** 激励在战斗面板结算处消费的物理/魔法攻乘区。 */
     float InspireAttackMultiplier()const{return InspireTime>0?InspireAtk:1;}
     float InspireRemaining()const{return FMath::Max(0.f,InspireTime);}

@@ -21,6 +21,7 @@ struct FTimeSandEchoMark
     TWeakObjectPtr<UColdSteelStatusModel> Profile;
     FString Group;
     float CooldownReward=0.f;
+    float SourceCriticalBonus=0.f;
     bool bSettled=false,bCritical=false;
 };
 

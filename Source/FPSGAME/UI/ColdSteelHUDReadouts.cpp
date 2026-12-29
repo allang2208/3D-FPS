@@ -1,4 +1,5 @@
 #include "ColdSteelHUDWidget.h"
+#include "ColdSteelItemTooltipData.h"
 #include "ColdSteelQuestJournal.h"
 #include "StatusEffectsHUD.h"
 #include "../Dungeons/DungeonRoomSubsystem.h"
@@ -181,14 +182,14 @@ void UColdSteelHUDWidget::RefreshStatus()
                 {
                     const TSharedPtr<FJsonObject> Trait=Entry.IsValid()?Entry->AsObject():nullptr;
                     if (!Trait.IsValid())continue;
-                    FString Icon,Text;
-                    Trait->TryGetStringField(TEXT("icon"),Icon);
-                    Trait->TryGetStringField(TEXT("text"),Text);
-                    if (Text.IsEmpty())continue;
+                    FColdSteelTooltipTrait Row;
+                    Trait->TryGetStringField(TEXT("icon"),Row.Icon);
+                    Trait->TryGetStringField(TEXT("text"),Row.Text);
+                    if (!Row.IsSpecial())continue;
                     if (!Shown++)AddTooltipSection(EquipmentTraitsBox,TEXT("特殊性质"));
-                    const FLinearColor Color=Icon==TEXT("special")?ColdSteelUI::ItemTraitSpecial:Icon==TEXT("magic")?ColdSteelUI::ItemTraitMagic:Icon==TEXT("mechanic")?ColdSteelUI::ItemTraitMechanic:Icon==TEXT("drawback")?ColdSteelUI::ItemTraitDrawback:ColdSteelUI::ItemTraitNeutral;
-                    UTextBlock* Line=MakeReferenceText(Text,13,Color);
+                    UTextBlock* Line=MakeReferenceText(Row.Text,13,ColdSteelUI::ItemTraitSpecial);
                     Line->SetAutoWrapText(true);
+                    Line->SetWrappingPolicy(ETextWrappingPolicy::AllowPerCharacterWrapping);
                     EquipmentTraitsBox->AddChildToVerticalBox(Line)->SetPadding(FMargin(0,ReferenceUnits(2),0,ReferenceUnits(2)));
                 }
             }

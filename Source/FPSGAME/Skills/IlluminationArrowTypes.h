@@ -18,8 +18,9 @@ namespace IlluminationArrow
 {
     inline float ImpactDuration(const FIlluminationArrowCast& Cast){return Cast.Duration*2.f;}
     inline constexpr int32 Stencil=236;
+    inline constexpr int32 CalibrationStencil=237;
     inline constexpr const TCHAR* Glow=TEXT("/Game/Skills/IlluminationArrow20261027/M_IlluminationArrowGlow.M_IlluminationArrowGlow");
-    inline constexpr const TCHAR* Outline=TEXT("/Game/Skills/IlluminationArrow20261027/M_IlluminationMarkOutline.M_IlluminationMarkOutline");
+    inline constexpr const TCHAR* Outline=TEXT("/Game/Weapons/PitViper2011/VectorCalibration_R4/Materials/M_CalibratedMarkOutline.M_CalibratedMarkOutline");
     inline constexpr const TCHAR* Depth=TEXT("/Game/Skills/IlluminationArrow20261027/M_IlluminationMarkDepth.M_IlluminationMarkDepth");
     inline FIlluminationArrowCast Evaluate(const FIlluminationArrowTuning& T,int32 Level,int32 MaxLevel=20)
     {

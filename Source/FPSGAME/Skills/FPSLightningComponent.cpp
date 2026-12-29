@@ -4,6 +4,7 @@
 #include "../Production/ThunderHammerRunes.h"
 #include "PlayerSkillPreparation.h"
 #include "../Combat/RangedAttackQuery.h"
+#include "../Combat/FPSAttackQuery.h"
 #include "../Monsters/BoundCongregateCaptureComponent.h"
 #include "../Dungeons/WardBreakableGlass.h"
 #include "FPSLightningArc.h"
@@ -31,6 +32,7 @@ UFPSLightningComponent::UFPSLightningComponent(){PrimaryComponentTick.bCanEverTi
 void UFPSLightningComponent::BeginPlay()
 {
     Super::BeginPlay();AddTickPrerequisiteActor(GetOwner());
+    if(GetNetMode()==NM_DedicatedServer)return;
     PlayerSkillAssets::Defer(GetOwner(),TEXT("lightningStrike"),FSimpleDelegate::CreateWeakLambda(this,[this]()
     {
     CastSounds.Reset();
@@ -235,6 +237,12 @@ void UFPSLightningComponent::RunChain(APawn* Player,UColdSteelStatusModel* M,AAc
     const bool bGlassFirst=UWardBreakableGlass::IntactPane(First)!=nullptr;
     const int32 MaxHops=bGlassFirst?1:FMath::Max(1,Spell.Count);
     TSet<AActor*> Visited;
+    // One census per discharge. Recheck eligibility and positions after each hit
+    // because an overload can kill or displace another member of the chain.
+    TArray<TWeakObjectPtr<AActor>,TInlineAllocator<32>> Candidates;
+    if(MaxHops>1)
+        for(TActorIterator<AActor> It(GetWorld());It;++It)
+            if(IsTarget(*It)&&!UWardBreakableGlass::IntactPane(*It))Candidates.Add(*It);
     AActor* Cursor=nullptr;
     FVector From=Start;
     int32 HopsExecuted=0;
@@ -247,20 +255,27 @@ void UFPSLightningComponent::RunChain(APawn* Player,UColdSteelStatusModel* M,AAc
         {
             Target=First;
         }
-        else if(IsValid(Cursor))
+        else
         {
-            const FVector CursorLoc=Cursor->GetActorLocation();
+            // A destroyed last victim is still a valid launch point.
+            const FVector CursorLoc=From;
+            FFPSAttackQuery Sight(SCENE_QUERY_STAT(LightningChainSight),true,Player);
+            for(AActor* Previous:Visited)
+                if(IsValid(Previous)&&(Previous==Cursor||!IsTarget(Previous)))Sight.AddIgnoredActor(Previous);
             float BestUnvisitedDist=Spell.ChainRange;
             AActor* BestUnvisited=nullptr;
             float BestBounceDist=Spell.ChainRange;
             AActor* BestBounce=nullptr;
-            for(TActorIterator<AActor> It(GetWorld());It;++It)
+            for(const auto& Entry:Candidates)
             {
-                AActor* Candidate=*It;
-                if(Candidate==Cursor||!IsTarget(Candidate)||UWardBreakableGlass::IntactPane(Candidate))continue;
+                AActor* Candidate=Entry.Get();
+                if(!Candidate||Candidate==Cursor)continue;
+                const bool bRepeat=Visited.Contains(Candidate);
+                if(bRepeat&&(!Spell.bVoltaicBounceCore||BestUnvisited))continue;
                 const float D=FVector::Dist(CursorLoc,Candidate->GetActorLocation());
-                if(D>Spell.ChainRange||!VisibleFrom(Cursor,Candidate,CursorLoc))continue;
-                if(!Visited.Contains(Candidate))
+                if(D>(bRepeat?BestBounceDist:BestUnvisitedDist)||!IsTarget(Candidate)
+                    ||!MagicOcclusion::HasExposure(GetWorld(),Candidate,CursorLoc,Sight,Player))continue;
+                if(!bRepeat)
                 {
                     if(D<=BestUnvisitedDist){BestUnvisitedDist=D;BestUnvisited=Candidate;}
                 }
@@ -285,7 +300,7 @@ void UFPSLightningComponent::RunChain(APawn* Player,UColdSteelStatusModel* M,AAc
         if(M->ApplyLightningHit(Player,Target,From,Spell,FMath::FloorToFloat(Spell.Damage*HopMul),Rewards,true,nullptr,nullptr,Spell.HopToughness,&bKilled))
         {
             if(bKilled)AwardLightningReflux(Spell,Rewards,RefluxUsed);
-            if(auto* C=Target->FindComponentByClass<UMonsterCombatComponent>();(C&&!C->IsDead())||UnknownSpell::IsTarget(Player,Target))
+            if(!bKilled&&IsValid(Target)&&IsTarget(Target))
             {
                 auto* Status=UCombatStatusFormula::GetOrAdd(Target);
                 if(!Status->IsImmune())
@@ -302,19 +317,20 @@ void UFPSLightningComponent::RunChain(APawn* Player,UColdSteelStatusModel* M,AAc
         From=End;
         ++HopsExecuted;
     }
-    // 核心「孤雷回弹」：若范围内仅余首目标一名存活敌人，将剩余传导次数凝聚为 0.28s 后的高空天雷劈击。
-    if(Spell.bVoltaicBounceCore&&!bGlassFirst&&HopsExecuted==1&&MaxHops>1&&IsTarget(First))
+    // The last survivor can become isolated on any hop, not only the first.
+    if(Spell.bVoltaicBounceCore&&!bGlassFirst&&HopsExecuted<MaxHops&&IsValid(Cursor)&&IsTarget(Cursor))
     {
-        const int32 RemainingHops=FMath::Min(Spell.SkyThunderMaxHops,MaxHops-1);
+        const int32 RemainingHops=FMath::Min(Spell.SkyThunderMaxHops,MaxHops-HopsExecuted);
         if(RemainingHops>0)
         {
             FPendingSkyThunder Pending;
             Pending.Caster=Player;
             Pending.Model=M;
-            Pending.Target=First;
+            Pending.Target=Cursor;
             Pending.Spell=Spell;
             Pending.RemainingHops=RemainingHops;
             Pending.RefluxUsed=RefluxUsed;
+            Pending.OverloadsUsed=OverloadCount;
             Pending.DelayRemaining=Spell.SkyThunderDelaySeconds;
             PendingSkyThunders.Add(MoveTemp(Pending));
         }
@@ -342,6 +358,8 @@ void UFPSLightningComponent::ExecuteSkyThunder(const FPendingSkyThunder& Pending
     UColdSteelStatusModel* M=Pending.Model.Get();
     AActor* Target=Pending.Target.Get();
     if(!IsValid(Caster)||!IsValid(M)||!IsTarget(Target))return;
+    if(Caster!=GetOwner()||(!UnknownSpell::IsCaster(Caster)
+        &&(ColdSteelAuthority::ForPawn(Caster)!=M||M->RuntimePawn()!=Caster)))return;
     if(const auto* Health=Caster->FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead())return;
     ColdSteelAuthority::FScope AuthorityScope(M);
     const FVector TargetLoc=Target->GetActorLocation();
@@ -350,7 +368,7 @@ void UFPSLightningComponent::ExecuteSkyThunder(const FPendingSkyThunder& Pending
     FCollisionQueryParams CeilQuery(SCENE_QUERY_STAT(LightningSkyThunder),false,Caster);
     CeilQuery.AddIgnoredActor(Target);
     if(World->LineTraceSingleByChannel(CeilHit,TargetLoc+FVector(0,0,60.f),FVector(TargetLoc.X,TargetLoc.Y,SkyZ),ECC_WorldStatic,CeilQuery))
-        SkyZ=FMath::Max(TargetLoc.Z+260.f,float(CeilHit.ImpactPoint.Z)-12.f);
+        SkyZ=FMath::Max(float(TargetLoc.Z)+20.f,float(CeilHit.ImpactPoint.Z)-12.f);
     const FVector SkyStart(TargetLoc.X,TargetLoc.Y,SkyZ);
     FLightningCast SkyVisual=Pending.Spell;
     SkyVisual.Duration=.58f;SkyVisual.Fade=.30f;SkyVisual.Segments=12;SkyVisual.Jitter=.055f;
@@ -359,19 +377,25 @@ void UFPSLightningComponent::ExecuteSkyThunder(const FPendingSkyThunder& Pending
     for(const auto& Sound:CastSounds)if(Sound)UGameplayStatics::PlaySoundAtLocation(this,Sound.Get(),TargetLoc);
 
     FLightningRewards SkyRewards;
-    int32 OverloadCount=0;
+    int32 OverloadCount=Pending.OverloadsUsed;
     int32 RefluxUsed=Pending.RefluxUsed;
     const float SkyDamage=FMath::FloorToFloat(Pending.Spell.Damage*(Pending.RemainingHops*Pending.Spell.SkyThunderPerHopRatio));
     bool bKilled=false;
-    if(SkyDamage>0.f&&M->ApplyLightningHit(Caster,Target,SkyStart,Pending.Spell,SkyDamage,SkyRewards,true,nullptr,nullptr,Pending.Spell.SkyThunderToughness,&bKilled))
+    const float Toughness=Pending.RemainingHops*Pending.Spell.SkyThunderToughness;
+    if(SkyDamage>0.f&&M->ApplyLightningHit(Caster,Target,SkyStart,Pending.Spell,SkyDamage,SkyRewards,true,nullptr,nullptr,Toughness,&bKilled))
     {
         if(bKilled)AwardLightningReflux(Pending.Spell,SkyRewards,RefluxUsed);
-        if(!bKilled&&Pending.Spell.SkyThunderElectrifyStacks>0)
-            if(auto* C=Target->FindComponentByClass<UMonsterCombatComponent>();(C&&!C->IsDead())||UnknownSpell::IsTarget(Caster,Target))
-                if(auto* Status=UCombatStatusFormula::GetOrAdd(Target);Status&&!Status->IsImmune())
-                    if(Status->AddElectrified(ThunderHammerRunes::Stacks(Pending.Spell,Pending.Spell.SkyThunderElectrifyStacks),Pending.Spell.ElectrifyDuration,Pending.Spell.OverloadStacks,Pending.Spell.ElectricBonusPerStack,Pending.Spell.OverloadRetainedStacks))
-                        Overload(Target,Pending.Spell,SkyRewards,M,OverloadCount,RefluxUsed);
-        if(!bKilled)
+        // Keep one aggregated damage/training transaction. Apply stacks one segment
+        // at a time so an intermediate overload can reset stacks without losing the rest.
+        for(int32 I=0;!bKilled&&I<Pending.RemainingHops&&Pending.Spell.SkyThunderElectrifyStacks>0;++I)
+        {
+            if(!IsValid(Target)||!IsTarget(Target))break;
+            auto* Status=UCombatStatusFormula::GetOrAdd(Target);
+            if(!Status||Status->IsImmune())break;
+            if(Status->AddElectrified(ThunderHammerRunes::Stacks(Pending.Spell,Pending.Spell.SkyThunderElectrifyStacks),Pending.Spell.ElectrifyDuration,Pending.Spell.OverloadStacks,Pending.Spell.ElectricBonusPerStack,Pending.Spell.OverloadRetainedStacks))
+                Overload(Target,Pending.Spell,SkyRewards,M,OverloadCount,RefluxUsed);
+        }
+        if(!bKilled&&IsValid(Target)&&IsTarget(Target))
             if(auto* Electric=Caster->FindComponentByClass<UFPSElectricMagicComponent>())
                 Electric->TryTriggerStormResonance(Target);
     }
@@ -398,9 +422,9 @@ void UFPSLightningComponent::TriggerWeaponProcLightning(APawn* Caster,UColdSteel
 {
     UWorld* World=GetWorld();
     if(!World||!Caster||!Caster->HasAuthority()||!M||DamageScale<=0.f)return;
-    if(!ArcSystem)
+    if(World->GetNetMode()!=NM_DedicatedServer&&!ArcSystem)
         ArcSystem=PlayerSkillAssets::Resolve<UNiagaraSystem>(TEXT("/Game/Skills/Lightning/NS_LightningChain.NS_LightningChain"));
-    if(CastSounds.Num()!=2||CastSounds.Contains(nullptr))
+    if(World->GetNetMode()!=NM_DedicatedServer&&(CastSounds.Num()!=2||CastSounds.Contains(nullptr)))
     {
         CastSounds.Reset();
         for(int32 I=1;I<=2;++I)

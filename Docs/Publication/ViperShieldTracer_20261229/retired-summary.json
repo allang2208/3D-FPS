@@ -1,0 +1,118 @@
+{
+  "batch": "ViperShieldTracer_20261229",
+  "files": 1700,
+  "size": 6722203474,
+  "categories": {
+    "v": {
+      "count": 197,
+      "bytes": 3101234991,
+      "reasons": [
+        "Superseded VB concepts and derivations",
+        "Earlier package/working catalog copy",
+        "Intermediate edge capture and previous solver inputs",
+        "Diagnostic/intermediate image or redundant comparison"
+      ]
+    },
+    "j": {
+      "count": 240,
+      "bytes": 1431196224,
+      "reasons": [
+        "Superseded DEB01 layout or review",
+        "Earlier package/working catalog copy",
+        "Superseded build attempt or task-only log",
+        "Rejected A-I, K-L or I replaced by J, comparison, prior wave or scratch"
+      ]
+    },
+    "vr": {
+      "count": 53,
+      "bytes": 199610659,
+      "reasons": [
+        "Superseded VB concepts and derivations",
+        "Diagnostic/intermediate image or redundant comparison"
+      ]
+    },
+    "jr": {
+      "count": 188,
+      "bytes": 335118372,
+      "reasons": [
+        "Superseded DEB01 layout or review",
+        "Rejected A-I, K-L or I replaced by J, comparison, prior wave or scratch",
+        "Diagnostic/intermediate image or redundant comparison"
+      ]
+    },
+    "t": {
+      "count": 423,
+      "bytes": 1469732805,
+      "reasons": [
+        "Retired isolated benchmark or disposable capture"
+      ]
+    },
+    "tr": {
+      "count": 426,
+      "bytes": 178401422,
+      "reasons": [
+        "Retired isolated benchmark or disposable capture"
+      ]
+    },
+    "p2": {
+      "count": 13,
+      "bytes": 353059,
+      "reasons": [
+        "Disposable staging host or log outside Content"
+      ]
+    },
+    "sh": {
+      "count": 29,
+      "bytes": 907482,
+      "reasons": [
+        "Previous implementation snapshot"
+      ]
+    },
+    "b": {
+      "count": 34,
+      "bytes": 1494080,
+      "reasons": [
+        "Previous implementation snapshot",
+        "Superseded build attempt or task-only log"
+      ]
+    },
+    "ui": {
+      "count": 7,
+      "bytes": 950438,
+      "reasons": [
+        "Previous implementation snapshot"
+      ]
+    },
+    "uw": {
+      "count": 33,
+      "bytes": 606832,
+      "reasons": [
+        "Previous implementation snapshot"
+      ]
+    },
+    "vtools": {
+      "count": 20,
+      "bytes": 231704,
+      "reasons": [
+        "Obsolete candidate or single-use stage generator, bytecode"
+      ]
+    },
+    "jtools": {
+      "count": 10,
+      "bytes": 48297,
+      "reasons": [
+        "Obsolete candidate or single-use stage generator, bytecode"
+      ]
+    },
+    "build": {
+      "count": 27,
+      "bytes": 2317109,
+      "reasons": [
+        "Superseded build attempt or task-only log"
+      ]
+    }
+  },
+  "skipped": 0,
+  "detached_test_host_junctions": 32,
+  "manifestSha256": "39cbe22c8717169e493285325ed47e30ba5772c5836da21085701f1d4ef7537b"
+}

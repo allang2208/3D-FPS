@@ -10,6 +10,7 @@
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "../Production/ProductionToolComponent.h"
 #include "../Skills/FPSLightningArc.h"
+#include "../Skills/MagicOcclusion.h"
 #include "../Skills/FPSElectricMagicComponent.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../UI/ColdSteelEnhancementSystem.h"
@@ -104,21 +105,25 @@ void UFPSMeleeLightningComponent::Gather(const FWave& Wave,TArray<AActor*>& Out)
     if(Wave.Origin.IsValid())Query.AddIgnoredActor(Wave.Origin.Get());
     TArray<FOverlapResult> Overlaps;
     GetWorld()->OverlapMultiByObjectType(Overlaps,Wave.Start,FQuat::Identity,
-        Wave.Chain->bSkillChain?FCollisionObjectQueryParams(FCollisionObjectQueryParams::AllDynamicObjects):FCollisionObjectQueryParams(ECC_Pawn),FCollisionShape::MakeSphere(Radius),Query);
+        FCollisionObjectQueryParams(FCollisionObjectQueryParams::AllDynamicObjects),FCollisionShape::MakeSphere(Radius),Query);
     FFPSAttackQuery Sight(SCENE_QUERY_STAT(ElectrifiedMeleeSight),true,GetOwner());
     if(Wave.Origin.IsValid())Sight.AddIgnoredActor(Wave.Origin.Get());
     for(const auto& Previous:Wave.Chain->Visited)if(Previous.IsValid())Sight.AddIgnoredActor(Previous.Get());
     // Body geometry does not hide other fan-out targets; level geometry does.
+    TSet<AActor*> Seen;
     for(const auto& Hit:Overlaps)if(AActor* Target=Hit.GetActor())
     {
+        if(Seen.Contains(Target))continue;
+        Seen.Add(Target);
+        // The overlap also contains doors, ice walls and other dynamic cover.
+        if(!Target->FindComponentByClass<UMonsterCombatComponent>())continue;
         Sight.AddIgnoredActor(Target);
         if(!Wave.Chain->Visited.Contains(Target)&&IsEnemy(Target,GetOwner())
-            &&FVector::DistSquared(Wave.Start,Target->GetActorLocation())<=FMath::Square(Radius))Out.AddUnique(Target);
+            &&FVector::DistSquared(Wave.Start,Target->GetActorLocation())<=FMath::Square(Radius))Out.Add(Target);
     }
     Out.RemoveAll([&](AActor* Target)
     {
-        FHitResult Cover;
-        return RangedAttackQuery::LineTraceSingle(GetWorld(), GetOwner(), Cover,Wave.Start,Target->GetActorLocation(),ECC_Visibility,Sight);
+        return !MagicOcclusion::HasExposure(GetWorld(),Target,Wave.Start,Sight,GetOwner());
     });
 }
 
@@ -149,18 +154,18 @@ void UFPSMeleeLightningComponent::ProcessWave(const FWave& Wave)
         ShowArc(Wave.Start,End,Spell,Wave.bOverload);
         // Automatic enchants grant normal kill rewards, but do not train the
         // active lightning skill or turn its saved level into the enchant floor.
-        if(!M->ApplyLightningHit(Pawn,Target,Wave.Start,Spell,Damage,Rewards,false))continue;
+        bool Killed=false;
+        if(!M->ApplyLightningHit(Pawn,Target,Wave.Start,Spell,Damage,Rewards,false,nullptr,nullptr,0.f,&Killed))continue;
         auto* Combat=IsValid(Target)?Target->FindComponentByClass<UMonsterCombatComponent>():nullptr;
-        const bool Killed=!IsValid(Target)||Target->IsActorBeingDestroyed()||(Combat&&Combat->IsDead());
         FWave Next;Next.Chain=Wave.Chain;Next.Origin=Target;Next.Start=End;
         Next.Depth=Wave.Depth+1;Next.Due=GetWorld()->GetTimeSeconds()+.06;
         // Coil follows the lightning skill's target count, chain range and decay.
         // It is separate from the existing enchant's overload-only continuation.
         if(Wave.Chain->bSkillChain&&!Wave.bOverload&&Next.Depth<Spell.Count)Waves.Add(Next);
         if(Killed){if(!Wave.Chain->bSkillChain)Waves.Add(MoveTemp(Next));continue;}
+        if(!Combat)continue;
         if(auto* Electric=Pawn->FindComponentByClass<UFPSElectricMagicComponent>())
             Electric->TryTriggerStormResonance(Target);
-        if(!Combat)continue;
         auto* Status=UCombatStatusFormula::GetOrAdd(Target);
         if(Status->IsImmune())continue;
         if(!Wave.bOverload){Combat->ReceiveStun(Pawn,Spell.StunSeconds,0);Status->AddStun(Spell.StunSeconds);}

@@ -4157,6 +4157,7 @@
       "model": "PitViper2011",
       "name": "Pit Viper 2011",
       "allowed": [
+        "body",
         "optic",
         "muzzle",
         "magazine",
@@ -4165,6 +4166,87 @@
         "trigger"
       ],
       "options": {
+        "body": [
+          {
+            "id": "false",
+            "name": "原厂枪身",
+            "description": "原厂深色套筒与前端补偿结构，配绿色准星。",
+            "effects": [],
+            "stats": {},
+            "special_effects": []
+          },
+          {
+            "id": "pit_viper_venom_bite",
+            "name": "剧毒蛇咬",
+            "mesh": "/Game/Weapons/PitViper2011/VenomBite_R5/SK_VB05_single.SK_VB05_single",
+            "description": "加长的石墨灰枪身嵌着一管翠绿液芯，银色蛇牙扣住两端。枪口纵槽以细绿环收边，侧面刻有三道平行斜纹。",
+            "effects": [
+              {
+                "text": "有效射程 +15%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力 -15%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定性 +10%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "range_mult": 1.15,
+              "recoil_mult": 0.85,
+              "stability_mult": 1.1,
+              "magic_from_physical": 0.25
+            },
+            "special_effects": [
+              "毒液附伤｜额外造成相当于子弹物理伤害 25% 的魔法伤害，分别计算物理防御与魔法防御。",
+              "蛇咬｜子弹命中敌人时有 40% 的概率叠加 1 层中毒。",
+              "毒云｜子弹击杀敌人时，在其死亡处爆开半径 5 m 的毒云，持续 8 s。范围内及随后进入的敌人获得死者生前中毒层数的 50%（向上取整），每朵毒云对同一敌人只生效一次。"
+            ]
+          },
+          {
+            "id": "pit_viper_vector_calibration",
+            "name": "矢量标定",
+            "name_en": "Vector Calibration",
+            "mesh": "/Game/Weapons/PitViper2011/VectorCalibration_R4/SK_DEB01_single.SK_DEB01_single",
+            "description": "陶瓷白长套筒配荧光色带，尾部嵌十格微型屏幕。",
+            "effects": [
+              {
+                "text": "有效射程 +15%",
+                "benefit": 1
+              },
+              {
+                "text": "腰射散布 -25%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力 -10%",
+                "benefit": 1
+              },
+              {
+                "text": "子弹物理伤害 +20%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害 +25%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "range_mult": 1.15,
+              "hip_spread_mult": 0.75,
+              "recoil_mult": 0.9,
+              "physical_damage_mult": 1.2,
+              "crit_damage_bonus": 0.25
+            },
+            "special_effects": [
+              "弱点充能｜每次命中敌人弱点，枪身屏幕充能 1 格，最多 10 格。目标出现橙色锁定框。",
+              "精密标定｜同一敌人累计 3 次弱点命中后，橙色轮廓高亮 10 s。所有人命中必暴，按各自暴击伤害结算，每次命中刷新 10 s。"
+            ]
+          }
+        ],
         "optic": [
           {
             "id": "false",
@@ -4489,12 +4571,12 @@
                 "benefit": -1
               },
               {
-                "text": "弹匣容量 +3 发",
+                "text": "弹匣容量 +7 发",
                 "benefit": 1
               }
             ],
             "stats": {
-              "mag_delta": 3,
+              "mag_delta": 7,
               "reload_mult": 1.1,
               "ads_percent": 0.05
             },
@@ -4723,7 +4805,7 @@
         },
         {
           "icon": "neutral",
-          "text": "瞄具、枪口、弹匣、握把防滑纹、扳机与战术挂件全部可改造"
+          "text": "枪身、瞄具、枪口、弹匣、握把防滑纹、扳机与战术挂件全部可改造"
         }
       ],
       "pistol_grip_surface": {

@@ -1,0 +1,30 @@
+{
+ "target": "Source/FPSGAME/Weapons/OwnedPistolPreload.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    8,
+    11
+   ],
+   "source": [
+    "#include \"RSH12WeaponAssets.h\"",
+    "#include \"PitViperVenomBite.h\"",
+    "#include \"M1911DeadeyeBountyComponent.h\"",
+    ""
+   ]
+  },
+  {
+   "lines": [
+    107,
+    111
+   ],
+   "source": [
+    "                Add(G18Pulse18::Hand(Side,true,false));",
+    "            else if (Definition==PitViperVenomBite::Weapon && PitViperVenomBite::Extended(Parts.FindRef(PitViperVenomBite::Slot)))",
+    "                Add(PitViperVenomBite::Hand(Side,true,false,false,false,Parts.FindRef(PitViperVenomBite::Slot)));",
+    "            else Add(DualAkimboMW19Assets::MeshPath(Id,Side));",
+    "            for (const TCHAR* Role : {TEXT(\"idle\"),TEXT(\"fire\"),TEXT(\"equip\"),TEXT(\"equip_first\"),"
+   ]
+  }
+ ]
+}

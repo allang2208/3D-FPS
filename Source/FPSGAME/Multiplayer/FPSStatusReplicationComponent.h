@@ -32,6 +32,7 @@ struct FFPSStatusNetState
     UPROPERTY() double InfectedAt=0.;
     UPROPERTY() int32 PoisonStacks=0;
     UPROPERTY() double PoisonDecayAt=0.;
+    UPROPERTY() float PoisonDecayPeriod=5.f;
     UPROPERTY() TArray<double> FearExpirations;
     UPROPERTY() TObjectPtr<AActor> FearThreat=nullptr;
     UPROPERTY() TArray<FFPSStatusDisplayNet> Display;

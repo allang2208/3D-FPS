@@ -1,0 +1,80 @@
+{
+ "target": "Source/FPSGAME/FPSGAMECharacterProfile.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    39,
+    43
+   ],
+   "source": [
+    "#include \"Weapons/M1911SplitBolt.h\"",
+    "#include \"Weapons/PitViperVenomBite.h\"",
+    "#include \"Weapons/VectorCalibration.h\"",
+    "#include \"Weapons/M16AstralOrreryComponent.h\"",
+    "#include \"Weapons/AKMFireLanceRotorComponent.h\""
+   ]
+  },
+  {
+   "lines": [
+    171,
+    176
+   ],
+   "source": [
+    "        && VisibleReceiver->GetPathName()!=M1911SplitBolt::ResolveBodyMeshPath(Parts.FindRef(M1911SplitBolt::Slot));",
+    "    const bool bViper=bInventoryWeaponReady && ActiveInventoryWeaponDefinition==PitViperVenomBite::Weapon;",
+    "    const bool bRepairViper=bViper && bWeaponVisualPartsApplied && VisibleReceiver",
+    "        && !PitViperVenomBite::MatchesBody(VisibleReceiver,Parts.FindRef(PitViperVenomBite::Slot));",
+    "    const bool bBarrelMismatch=Is725Weapon() && bInventoryWeaponReady && VisibleReceiver",
+    "        && VisibleReceiver->GetPathName()!=OverUnder725::BarrelMesh(Parts.FindRef(OverUnder725::BarrelSlot),Parts.FindRef(TEXT(\"stock\")));"
+   ]
+  },
+  {
+   "lines": [
+    214,
+    217
+   ],
+   "source": [
+    "    const bool bDE50MountsChanged=bBodyChanged && ActiveInventoryWeaponDefinition==DesertEagleSovereignPyre::Weapon;",
+    "    const bool bPistolBodyMountsChanged=bBodyChanged && (bViper || bG18 || ActiveInventoryWeaponDefinition==M1911SplitBolt::Weapon);",
+    "    if(bBodyChanged)",
+    "    {"
+   ]
+  },
+  {
+   "lines": [
+    230,
+    233
+   ],
+   "source": [
+    "        M1911SplitBolt::Apply(AKMViewmodel,Parts.FindRef(M1911SplitBolt::Slot));",
+    "        if(bViper && PitViperVenomBite::Apply(AKMViewmodel,Parts.FindRef(PitViperVenomBite::Slot)))",
+    "            bSightCalibrated=false;",
+    "        if(ActiveInventoryWeaponDefinition==M1911SplitBolt::Weapon)"
+   ]
+  },
+  {
+   "lines": [
+    323,
+    326
+   ],
+   "source": [
+    "    const bool bHydraulicShown = bHK && HK416HeavyHydraulic::InstalledOn(AKMViewmodel);",
+    "    if(bViper)UVectorCalibrationScreens::Bind(this,AKMViewmodel,ActiveInventoryWeapon);",
+    "    const auto* AppliedReceiver=AKMViewmodel?AKMViewmodel->GetSkeletalMeshAsset():nullptr;",
+    "    const bool bBodyReady = (!Is725Weapon() || (AppliedReceiver &&"
+   ]
+  },
+  {
+   "lines": [
+    333,
+    336
+   ],
+   "source": [
+    "        (!bM1911 || (AppliedReceiver&&AppliedReceiver->GetPathName()==M1911SplitBolt::ResolveBodyMeshPath(Parts.FindRef(TEXT(\"body\"))))) &&",
+    "        (!bViper || PitViperVenomBite::MatchesBody(AppliedReceiver,Parts.FindRef(PitViperVenomBite::Slot))) &&",
+    "        (!bASH || HasASHBody()) && (!bQBZ || QBZ191Obsidian::MatchesBody(AKMViewmodel,Parts.FindRef(TEXT(\"body\"))));",
+    "    if (bHk416MountsChanged && bHK)"
+   ]
+  }
+ ]
+}

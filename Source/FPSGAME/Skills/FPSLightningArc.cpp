@@ -147,6 +147,13 @@ void AFPSLightningArc::InitializeArc(UNiagaraSystem* System,const FVector& Start
     SetActorLocation(Start);Hold=Spell.Duration;Fade=FMath::Max(.01f,Spell.Fade);bInitialized=true;
     BaseBrightness=Brightness;
     if(HasAuthority()){NetKind=0;NetStart=Start;NetEnd=End;NetSpell=Spell;NetWidth=Width;NetBrightness=Brightness;NetContactLight=bContactLight;}
+    if(GetNetMode()==NM_DedicatedServer)
+    {
+        // Publish the same arc and lifetime, without building splines, Niagara or light updates.
+        SetActorTickEnabled(false);
+        SetLifeSpan(Hold+Fade+.05f);
+        return;
+    }
     const FVector Delta=End-Start;const float Length=Delta.Size();
     FVector Side,Up;Delta.GetSafeNormal().FindBestAxisVectors(Side,Up);
     const int32 Count=FMath::Max(2,Spell.Segments);Path->ClearSplinePoints(false);

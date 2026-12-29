@@ -1,4 +1,5 @@
 #include "MonsterCombatComponent.h"
+#include "../Skills/IlluminationMarkComponent.h"
 #include "DarkHighPriestBoss.h"
 #include "LoadbearerLord.h"
 #include "../Movement/EntityBodyContact.h"
@@ -611,6 +612,7 @@ float UMonsterCombatComponent::ApplyHitWithToughnessScale(float Multiplier,TFunc
 }
 void UMonsterCombatComponent::ReceiveHit(float Damage,APawn* Attacker,EMonsterAttackForm Form)
 {
+ if(GetOwner()->HasAuthority()&&!IsDead()&&Damage>0.f)UIlluminationMarkComponent::SustainCalibration(GetOwner());
  if(bReactionLocked)return;
  if(auto* Budget=GetWorld()->GetSubsystem<UMonsterPresentationBudget>())Budget->Promote(this);
  if(!GetOwner()->HasAuthority()||IsDead())return;

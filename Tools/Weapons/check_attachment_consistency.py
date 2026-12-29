@@ -12,7 +12,7 @@
      「；」只允许连接"不变"声明或规格×子句，换弹/装填行不含任何数字；
   4. 同 (slot, id) 跨枪 stats 与 effects 逐字一致（description 及用户指定单枪数值例外）；
   5. 禁用词与「。 」拼接残句清零；
-  6. traits：必备；「可改造」槽位清单＝运行时实际槽集（含目录声明的 common_options）；数字回 base
+  6. traits 可选。蓝色特质须有正文，普通槽位清单若存在则核对运行时实际槽集。数字回 base
      核对（射速/组速/开镜/容量/射程/弹速）；旧称「下挂」禁用；items.json 静态 物理攻击/容量
      与 base.damage/mag_size 一致。
 
@@ -225,7 +225,7 @@ for (slot, oid), variants in sorted(shared.items()):
     if len(variants) > 1:
         problems.append('跨枪不一致 %s/%s（%d 个版本）' % (slot, oid, len(variants)))
 
-# 6) traits 断言：槽位清单 = 运行时实际槽集（options∪allowed∪common_options）、
+# 6) 允许没有蓝色特质。目录若保留槽位清单，仍核对 options∪allowed∪common_options。
 #    旧称「下挂」禁用（UI 类别为「前握把」）、数字回 base 核对；items 静态 stats 与 base 一致。
 LABEL2SLOT = {'瞄具': 'optic', '枪口': 'muzzle', '弹匣': 'magazine', '枪管': 'barrel',
               '后握把': 'reargrip', '握把防滑纹': 'reargrip', '枪托': 'stock', '扳机': 'trigger',
@@ -236,15 +236,19 @@ import math
 
 def check_traits(w):
     base = w.get('base') or {}
-    tr = w.get('traits') or []
-    if not tr:
-        problems.append('%s: 缺 traits（浮窗没有「特殊性质」）' % w['id'])
+    tr = w.get('traits', [])
+    if not isinstance(tr, list):
+        problems.append('%s: traits 应为数组' % w['id'])
         return
+    for i, t in enumerate(tr):
+        if not isinstance(t, dict) or not isinstance(t.get('text'), str) or not t['text'].strip():
+            problems.append('%s: traits[%d] 缺少有效正文' % (w['id'], i))
+            return
     runtime = set(w.get('options') or {}) | set(w.get('allowed') or []) | set(d.get('common_options') or {})
     slot_lines = [t for t in tr if '可改造' in t['text']]
-    if not slot_lines:
-        problems.append('%s: traits 缺槽位清单行' % w['id'])
     for t in slot_lines:
+        if t.get('icon') == 'special':
+            problems.append('%s: 可改造槽位清单不可作为蓝色特殊性质' % w['id'])
         if '下挂' in t['text']:
             problems.append('%s: traits 用旧称「下挂」（UI 类别是「前握把」）' % w['id'])
         got = {key for name, key in LABEL2SLOT.items() if name in t['text']}

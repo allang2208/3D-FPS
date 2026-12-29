@@ -3,6 +3,8 @@
 #include "Engine/AssetManager.h"
 #include "Engine/StreamableManager.h"
 #include "../WorldGeneration/FluidPresentationSubsystem.h"
+#include "../Monsters/MonsterCombatComponent.h"
+#include "../Monsters/PoisonMaggotVenomFX.h"
 #include "Camera/CameraComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/DecalComponent.h"
@@ -140,16 +142,19 @@ bool UFPSImpactFXSubsystem::DoesSupportWorldType(EWorldType::Type Type) const
 void UFPSImpactFXSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
     Super::OnWorldBeginPlay(InWorld);
+    // A dedicated turret classifies only the contacts that have an outbound cue.
+    // It never constructs particle renderers or plays the burst.
+    for (auto& Surface : SurfaceTypes) Surface = EFPSImpactSurface::Unknown;
+    for (const FPhysicalSurfaceName& Surface : UPhysicsSettings::Get()->PhysicalSurfaces)
+        if (Surface.Type > SurfaceType_Default && Surface.Type < SurfaceType_Max)
+            SurfaceTypes[Surface.Type] = FPSImpact::FromName(Surface.Name.ToString());
     if (InWorld.GetNetMode() == NM_DedicatedServer) return;
     // Remote players can land a chain hit before the viewer has learned or equipped the skill.
     ChainImpactLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(FSoftObjectPath(ChainSlash::ImpactWave));
     if (!PlaneMesh || !ChipMesh) return;
     for (int32 Group=0; Group<5; ++Group)
         if (!ParticleMaterials[Group]) return;
-    for (auto& Surface : SurfaceTypes) Surface = EFPSImpactSurface::Unknown;
-    for (const FPhysicalSurfaceName& Surface : UPhysicsSettings::Get()->PhysicalSurfaces)
-        if (Surface.Type > SurfaceType_Default && Surface.Type < SurfaceType_Max)
-            SurfaceTypes[Surface.Type] = FPSImpact::FromName(Surface.Name.ToString());
+
     SurfaceCache.Reserve(256);
     // Allocate at world start, never on the contact path. Shared materials,
     // no per-particle components, MIDs, physics bodies, lights or shadow passes.
@@ -362,9 +367,40 @@ EFPSImpactSurface UFPSImpactFXSubsystem::ResolveSurface(const FHitResult& Hit,bo
     return EFPSImpactSurface::Stone;
 }
 
+FViperImpact FViperImpact::Capture(UWorld* World,const FHitResult& Hit)
+{
+    if(!World || !Hit.bBlockingHit || Hit.bStartPenetrating)return {};
+    auto* Impacts=World->GetSubsystem<UFPSImpactFXSubsystem>();
+    if(!Impacts)return {};
+    const auto* Component=Hit.GetComponent();
+    if(Component && Component->ComponentHasTag(TEXT("Glass.Broken")))return {};
+    const auto Surface=Impacts->ResolveSurface(Hit,false);
+    const AActor* Target=Hit.GetActor();
+    const bool Body=Surface!=EFPSImpactSurface::Water && IsValid(Target)
+        && Target->FindComponentByClass<UMonsterCombatComponent>()!=nullptr;
+    return {Surface,Body};
+}
+
+bool FViperImpact::Play(UWorld* World,const FVector& Point,const FVector& Normal,const FVector& Travel,bool bBody)
+{
+    if(!World || World->GetNetMode()==NM_DedicatedServer || IsRunningDedicatedServer())return false;
+    auto* Spray=World->GetSubsystem<UPoisonMaggotVenomFX>();
+    return Spray && Spray->AddViperImpact(Point,Normal,Travel,bBody);
+}
+
+void UFPSImpactFXSubsystem::SpawnViperImpact(const FHitResult& Hit,UCameraComponent* ViewCamera,const FViperImpact& Contact)
+{
+    RenderContact(Hit,ViewCamera,true,true,EContactKind::Standard,&Contact);
+}
+
 void UFPSImpactFXSubsystem::SpawnImpact(const FHitResult& Hit, UCameraComponent* ViewCamera, bool bPlaySound, bool bDecal)
 {
     RenderContact(Hit,ViewCamera,bPlaySound,bDecal,EContactKind::Standard);
+}
+
+void UFPSImpactFXSubsystem::SpawnFerroImpact(const FHitResult& Hit,UCameraComponent* ViewCamera,bool bSparksOnly)
+{
+    RenderContact(Hit,ViewCamera,!bSparksOnly,!bSparksOnly,bSparksOnly?EContactKind::FerroReplay:EContactKind::Ferro);
 }
 
 void UFPSImpactFXSubsystem::SpawnBladeContact(const FHitResult& Hit,UCameraComponent* ViewCamera,bool bWorld)
@@ -387,9 +423,11 @@ void UFPSImpactFXSubsystem::SpawnTorchEmbers(const FVector& Point,const FVector&
     RenderContact(Contact,ViewCamera,false,false,EContactKind::Torch);
 }
 
-void UFPSImpactFXSubsystem::RenderContact(const FHitResult& Hit,UCameraComponent* ViewCamera,bool bPlaySound,bool bDecal,EContactKind Kind)
+void UFPSImpactFXSubsystem::RenderContact(const FHitResult& Hit,UCameraComponent* ViewCamera,bool bPlaySound,bool bDecal,EContactKind Kind,const FViperImpact* Venom)
 {
     if (!bReady || !Hit.bBlockingHit || !IsValid(ViewCamera)) return;
+    const bool bFerro=Kind==EContactKind::Ferro || Kind==EContactKind::FerroReplay;
+    const bool bBullet=Kind==EContactKind::Standard || Kind==EContactKind::Ferro;
     // Whole-pane break owns its burst/audio. Do not leave a floating bullet decal
     // on glass whose collision and visible surface were just removed by damage.
     if(Hit.GetComponent() && Hit.GetComponent()->ComponentHasTag(TEXT("Glass.Broken")))return;
@@ -432,14 +470,14 @@ void UFPSImpactFXSubsystem::RenderContact(const FHitResult& Hit,UCameraComponent
         }
         return;
     }
-    const auto Surface=ResolveSurface(Hit,Kind==EContactKind::BladeBody);
+    const auto Surface=Venom ? Venom->Surface : ResolveSurface(Hit,Kind==EContactKind::BladeBody);
     // Water bodies and submerged beds own their own splash/ripple FX via URiverPilotFXSubsystem.
     // Strictly suppress dry sparks, dust, rock chips, bullet decals, and dry impact audio.
     if (Surface==EFPSImpactSurface::Water)
     {
         // Registered rivers/Clearwater/fountains already emit in TryBulletCrossing; unregistered
         // SingleLayerWater / tagged water meshes fall back cleanly here (deduplicated in RiverFX).
-        if (Kind==EContactKind::Standard)
+        if (bBullet)
         {
             if (auto* RiverFX=GetWorld()?GetWorld()->GetSubsystem<URiverPilotFXSubsystem>():nullptr)
             {
@@ -451,12 +489,22 @@ void UFPSImpactFXSubsystem::RenderContact(const FHitResult& Hit,UCameraComponent
         return;
     }
     static const bool TraceLegend=FParse::Param(FCommandLine::Get(),TEXT("KukriCombatWireAudit"));
-    if(TraceLegend&&Kind!=EContactKind::Standard)
+    if(TraceLegend&&!bFerro&&Kind!=EContactKind::Standard)
         UE_LOG(LogTemp,Display,TEXT("HATCHET_WIRE_SURFACE body=%d surface=%d actor=%s near_actor=%d"),Kind==EContactKind::BladeBody,int32(Surface),*GetNameSafe(Hit.GetActor()),
             Hit.GetActor()&&FVector::DistSquared(Hit.ImpactPoint,Hit.GetActor()->GetActorLocation())<FMath::Square(110.));
     const bool Full=ApparentDistance<FMath::Max(0.f,FPSImpact::DetailDistance.GetValueOnGameThread());
     const bool Far=ApparentDistance>6000.f;
     const FVector Normal=Hit.ImpactNormal.GetSafeNormal(SMALL_NUMBER,FVector::UpVector);
+    // The custom burst replaces the normal hard-surface burst and coexists with the
+    // ordinary impact response on a character. A replicated trace is cosmetic only.
+    if(bFerro)
+    {
+        const FVector Travel=(Hit.TraceEnd-Hit.TraceStart).GetSafeNormal(SMALL_NUMBER,-Normal);
+        AddHardSurfaceSparks(Hit.ImpactPoint+Normal*1.2f,Normal,Travel,Surface,Full,Far,false,true);
+        if(Kind==EContactKind::FerroReplay)return;
+    }
+    const bool bLiquid=Venom && Venom->CanSplash() && FViperImpact::Play(GetWorld(),Hit.ImpactPoint,Normal,
+        (Hit.TraceEnd-Hit.TraceStart).GetSafeNormal(SMALL_NUMBER,-Normal),Venom->bMonster);
     if (Surface==EFPSImpactSurface::Flesh)
     {
         // A gameplay sweep can start inside a movement capsule. Place the visible cut on the
@@ -490,7 +538,7 @@ void UFPSImpactFXSubsystem::RenderContact(const FHitResult& Hit,UCameraComponent
         const FVector Incoming=(Hit.TraceEnd-Hit.TraceStart).GetSafeNormal(SMALL_NUMBER,-Normal);
         const FVector Axis=Cut?(SkinNormal*.76f+FVector::VectorPlaneProject(Incoming,SkinNormal)*.65f).GetSafeNormal(SMALL_NUMBER,SkinNormal):
             (Normal*.72f-Incoming*.28f).GetSafeNormal(SMALL_NUMBER,Normal);
-        AddFleshBurst(Flesh,SkinNormal,Axis,Cut,Full,Far,bLanding?&Ground:nullptr);
+        AddFleshBurst(Flesh,SkinNormal,Axis,Cut,Full&&!bLiquid,Far,bLanding?&Ground:nullptr);
         if (bLanding) AddBloodStain(Ground,Flesh.ImpactPoint,Now);
         if(Full&&Distance<2500.f)
         {
@@ -499,9 +547,16 @@ void UFPSImpactFXSubsystem::RenderContact(const FHitResult& Hit,UCameraComponent
         if (bPlaySound) PlayImpactSound(Hit.ImpactPoint,Surface,Distance,Now);
         return;
     }
+    if(bLiquid)
+    {
+        // Replace the spark/dust burst. Keep the original impact sound and surface mark.
+        if(bDecal && ApparentDistance<3000.f)AddDecal(Hit,Surface,Now);
+        if(bPlaySound)PlayImpactSound(Hit.ImpactPoint,Surface,Distance,Now);
+        return;
+    }
     const FVector Position=Hit.ImpactPoint+Normal*1.2f;
     const FVector Incoming=(Hit.TraceEnd-Hit.TraceStart).GetSafeNormal(SMALL_NUMBER,-Normal);
-    if(Surface==EFPSImpactSurface::Metal || Surface==EFPSImpactSurface::Stone)
+    if(!bFerro && (Surface==EFPSImpactSurface::Metal || Surface==EFPSImpactSurface::Stone))
         AddHardSurfaceSparks(Position,Normal,Incoming,Surface,Full,Far,Kind!=EContactKind::Standard);
     const int32 ChipCount=(Surface==EFPSImpactSurface::Flesh||Surface==EFPSImpactSurface::Water)?0:(Full?2:Far?0:1);
     AddParticle(1,Position,Normal,Surface,Far?1.25f:1.f);
@@ -511,13 +566,13 @@ void UFPSImpactFXSubsystem::RenderContact(const FHitResult& Hit,UCameraComponent
 }
 
 void UFPSImpactFXSubsystem::AddHardSurfaceSparks(const FVector& Position,const FVector& Normal,const FVector& Incoming,
-    EFPSImpactSurface Surface,bool bFull,bool bFar,bool bMelee)
+    EFPSImpactSurface Surface,bool bFull,bool bFar,bool bMelee,bool bFerro)
 {
     float SparkScale=FMath::Clamp(FPSImpact::HardSurfaceSparks.GetValueOnGameThread(),0.f,2.f);
     if(SparkScale<=.01f || ActiveParticles>=MaxActiveParticles-4)return;
     const bool bMetal=Surface==EFPSImpactSurface::Metal;
     const bool bStone=Surface==EFPSImpactSurface::Stone;
-    if(!bMetal && !bStone)return;
+    if(!bFerro && !bMetal && !bStone)return;
 
     // Smart multi-pellet shotgun & heavy-volley throttling: full density on the first hit this
     // frame, tapering cleanly on simultaneous pellets/high occupancy so Group 9 (192 slots) never starves.
@@ -545,6 +600,65 @@ void UFPSImpactFXSubsystem::AddHardSurfaceSparks(const FVector& Position,const F
         }
         return INDEX_NONE;
     };
+
+    if(bFerro)
+    {
+        // Distribute the bright spines around the plane of the hit. At a glancing
+        // angle they lean toward the reflection instead of crossing the surface.
+        FRandomStream Stream(int32(GetTypeHash(Position)^uint32(GFrameCounter)));
+        FVector U,V;
+        Normal.FindBestAxisVectors(U,V);
+        const FVector Skim=FVector::VectorPlaneProject(Reflected,Normal);
+        const float Phase=Stream.FRandRange(0.f,2.f*PI);
+        const float DepthScale=bFar?1.40f:bFull?1.f:1.18f;
+        if(!bFar)
+        {
+            for(int32 I=FPSImpact::Starts[0];I<FPSImpact::Starts[0]+FPSImpact::Counts[0];++I)
+            {
+                if(Particles[I].Life>0.f)continue;
+                auto& P=Particles[I];P=FParticle();
+                P.Born=Now;P.Position=Position;P.Velocity=Normal*32.f;
+                P.Life=.058f;P.Size=FVector(8.f,11.f,1.f)*DepthScale;
+                P.Color=FLinearColor(1.f,.88f,.60f);P.Opacity=1.f;
+                ++ActiveParticles;
+                break;
+            }
+        }
+        // Use a private random stream so graphics settings never consume gameplay random values.
+        const float Density=FMath::Min(1.20f,SparkScale);
+        const int32 Runners=FMath::Max(1,FMath::RoundToInt((bFull?5.f:bFar?1.f:3.f)*Density));
+        const int32 Spray=FMath::RoundToInt((bFull?14.f:bFar?4.f:8.f)*Density);
+        const int32 Embers=FMath::RoundToInt((bFull?8.f:bFar?0.f:3.f)*Density);
+        for(int32 I=0;I<Runners+Spray+Embers;++I)
+        {
+            const int32 Slot=AcquireSparkSlot();
+            if(Slot==INDEX_NONE)break;
+            const bool Hot=I<Runners;
+            const bool Ember=I>=Runners+Spray;
+            const float Angle=Phase+(Hot?2.f*PI*float(I)/Runners:2.39996323f*I)+Stream.FRandRange(-.23f,.23f);
+            const FVector Radial=U*FMath::Cos(Angle)+V*FMath::Sin(Angle);
+            const float Lift=Hot?Stream.FRandRange(.24f,.64f):Stream.FRandRange(.22f,1.55f);
+            const FVector Dir=(Radial+Normal*Lift+Skim*(Hot?1.18f:.62f)).GetSafeNormal(SMALL_NUMBER,Normal);
+            auto& P=Particles[Slot];P=FParticle();
+            P.Born=Now;
+            P.Position=Position+Normal*.55f+Radial*Stream.FRandRange(.1f,1.35f);
+            P.Velocity=Dir*(Hot?Stream.FRandRange(680.f,980.f):Ember?Stream.FRandRange(105.f,245.f):Stream.FRandRange(285.f,615.f));
+            P.Gravity=Hot?-510.f:Ember?-920.f:-730.f;
+            P.EmberDrag=Hot?2.4f:Ember?2.8f:4.1f;
+            P.Life=Hot?Stream.FRandRange(.16f,.25f):Ember?Stream.FRandRange(.31f,.46f):Stream.FRandRange(.12f,.26f);
+            const float Width=Hot?1.18f:Ember?.92f:.72f;
+            const float Length=Hot?Stream.FRandRange(11.f,17.f):Ember?Stream.FRandRange(1.5f,3.2f):Stream.FRandRange(4.f,9.f);
+            P.Size=FVector(Width*Stream.FRandRange(.83f,1.18f),Length,1.f)*DepthScale;
+            P.Color=Hot?FLinearColor(1.f,.87f,.53f):Ember?FLinearColor(1.f,.33f,.035f)
+                :FLinearColor(1.f,Stream.FRandRange(.48f,.76f),.12f);
+            P.Opacity=Ember?.84f:1.f;
+            P.Variation=Stream.FRand();
+            P.bHasLandingPlane=true;P.LandingPoint=Position-Normal*1.2f;P.LandingNormal=Normal;
+            P.bVelocityStretch=!Ember;
+            ++ActiveParticles;
+        }
+        return;
+    }
 
     // Tier 1: Instantaneous incandescent star-core flash right at the contact point (Group 0).
     if(!bFar)

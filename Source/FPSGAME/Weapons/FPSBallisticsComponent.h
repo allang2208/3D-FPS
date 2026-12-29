@@ -47,14 +47,19 @@ struct FFPSFlyingRound
     // reads as spaced tracers instead of one solid tube of light (real belts load one
     // tracer every fifth round). Presentation only — damage and the trace are untouched.
     bool bShowTracer=true;
+    // A later shot on the same component must not change the feedback of this round.
+    TWeakObjectPtr<USoundBase> HeadshotCue;
     // 汇聚附魔：本发是整匣聚合弹，曳光走加粗纯白 + 螺旋环绕的表现分支。
     bool bConverged=false;
     bool bCosmeticOnly=false;
+    // Hostile playback can select a visual without setting any player damage flags.
+    bool bHostileFerroPulse=false;
     bool bRiverEntryPlayed=false;
     int32 Piercing=0,Poison=0;
     float TurretWeakpointCritMultiplier=1.f;
     FColdSteelSkillShot Training;
     TWeakObjectPtr<AActor> RicochetTarget;
+    bool bShatterFromKill=false;
     FVector RoseAimOffset=FVector::ZeroVector;
     TArray<TWeakObjectPtr<AActor>> HitActors;
 };

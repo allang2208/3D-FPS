@@ -564,7 +564,19 @@ float UCombatStatusFormula::ShieldThrowFlightDamageMultiplier() const
 }
 void UCombatStatusFormula::AddShieldThrowSynergy(float Seconds,float ActionSpeedBonus,float DamageBonus)
 {
-    if(!GetOwner()||!GetOwner()->HasAuthority()||!GetWorld()||Seconds<=0.f||(ActionSpeedBonus<=0.f&&DamageBonus<=0.f))return;
+    if(!GetOwner()||!GetOwner()->HasAuthority()||!GetWorld())return;
+    // Zero duration explicitly cancels the in-flight grant without a post-catch extension.
+    if(Seconds<=0.f)
+    {
+        ShieldThrowSynergyEndsAt=0.;
+        ShieldThrowSynergySpeedBonus=0.f;
+        ShieldThrowSynergyDamageBonus=0.f;
+        if(auto* Display=GetOwner()->FindComponentByClass<UStatusEffectsComponent>())
+            Display->Remove(TEXT("shieldThrowSynergy"));
+        GetOwner()->ForceNetUpdate();
+        return;
+    }
+    if(ActionSpeedBonus<=0.f&&DamageBonus<=0.f)return;
     ShieldThrowSynergySpeedBonus=FMath::Clamp(ActionSpeedBonus,0.f,1.f);
     ShieldThrowSynergyDamageBonus=FMath::Clamp(DamageBonus,0.f,1.5f);
     ShieldThrowSynergyEndsAt=GetWorld()->GetTimeSeconds()+Seconds;
@@ -1020,9 +1032,10 @@ float UCombatStatusFormula::DroneCritBonusPercent(const AActor* Attacker)const
         if(!Best||Pair.Value.DamagePercent>Best->DamagePercent||(Pair.Value.DamagePercent==Best->DamagePercent&&Pair.Value.CritPercent>Best->CritPercent))Best=&Pair.Value;
     return Best?Best->CritPercent:0.f;
 }
-float UCombatStatusFormula::OutgoingDamageMultiplier()const
+float UCombatStatusFormula::OutgoingDamageMultiplier(bool bAllowShieldSynergy)const
 {
-    float Multiplier=(CamelTime>0?1-CamelReduction:1)*(InspireTime>0?InspireAtk:1)*ShieldThrowSynergyDamageMultiplier();
+    float Multiplier=(CamelTime>0?1-CamelReduction:1)*(InspireTime>0?InspireAtk:1);
+    if(bAllowShieldSynergy)Multiplier*=ShieldThrowSynergyDamageMultiplier();
     const auto* Pawn=Cast<APawn>(GetOwner());
     // Player weapons/spells already read the reduced six attributes. Monster
     // attacks retain explicit authored damage, so apply their attribute ratio here.
@@ -1566,7 +1579,9 @@ void UCombatStatusFormula::ShowProcTile(FName Type,float Seconds)
 {if(Seconds>0)UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(Type,Seconds,1);}
 void UCombatStatusFormula::PurgeTransient()
 {
-    if(auto* Mark=GetOwner()->FindComponentByClass<UIlluminationMarkComponent>())Mark->Clear();
+    if(auto* P=GetOwner()->FindComponentByClass<UMaggotPoisonComponent>();P&&P->Stacks>0)P->ClearPoison();
+    if(auto* P=GetOwner()->FindComponentByClass<UColdSteelPoisonComponent>();P&&P->GetStacks()>0)P->ClearPoison();
+    if(auto* Mark=GetOwner()->FindComponentByClass<UIlluminationMarkComponent>()){Mark->ClearCalibration();Mark->Clear();}
     if(auto* Guard=GetOwner()->FindComponentByClass<UTangDaoGuardComponent>())Guard->ClearTransient();
     if (auto* Mist = GetOwner()->FindComponentByClass<USlagMistViewComponent>()) Mist->ClearBlindness();
     if(auto* Infection=GetOwner()->FindComponentByClass<UProgressiveInfectionComponent>())Infection->Cure();
@@ -1630,12 +1645,20 @@ int32 UCombatStatusFormula::CleanseDebuffs(int32 Count)
     auto Take=[&](){return Cleansed<Count;};
     auto Clear=[&](FName Tile){if(Display)Display->Remove(Tile);};
     if(Take())if(auto* Infection=Owner->FindComponentByClass<UProgressiveInfectionComponent>();Infection&&Infection->GetState().bActive){Infection->Cure();++Cleansed;}
-    if(Take())if(auto* P=Owner->FindComponentByClass<UMaggotPoisonComponent>();P&&P->Stacks>0){P->ClearPoison();++Cleansed;}
+    if(Take())
+    {
+        // One poison tile can represent two pools. A single cleanse should
+        // remove both, without spending the next cleanse on the same tile.
+        bool bRemoved=false;
+        if(auto* P=Owner->FindComponentByClass<UMaggotPoisonComponent>();P&&P->Stacks>0){P->ClearPoison();bRemoved=true;}
+        if(auto* P=Owner->FindComponentByClass<UColdSteelPoisonComponent>();P&&P->GetStacks()>0){P->ClearPoison();bRemoved=true;}
+        if(bRemoved)++Cleansed;
+    }
     if(Take())if(BleedStacks>0){BleedStacks=0;IndependentBleedTimes.Reset();RollingBleedTime=BleedTime=BleedTick=0;BleedSource.Reset();BleedSurface.Reset();BleedBone=NAME_None;Clear(TEXT("bleed"));++Cleansed;}
     if(Take()&&!Burns.IsEmpty()){Burns.Empty();BurnTick=0;Clear(TEXT("burn"));++Cleansed;}
     if(Take())if(auto* F=Owner->FindComponentByClass<UHandBrainFearComponent>();F&&F->Stacks>0){F->Cleanse();++Cleansed;}
     if(Take())if(ChillStacks>0||ChillTime>0){ChillStacks=0;ChillTime=0;Clear(TEXT("chill"));++Cleansed;}
-    if(Take())if(auto* P=GetOwner()->FindComponentByClass<UColdSteelPoisonComponent>();P&&P->GetStacks()>0){P->ClearPoison();++Cleansed;}
+
     if(Take())if(FrozenTime>0){FrozenTime=0;Clear(TEXT("frozen"));++Cleansed;}
     if(Take())if(SlowTime>0){SlowTime=0;SlowPct=0;Clear(TEXT("slow"));++Cleansed;}
     if(Take())if(ExhaustionTime>0.f){ExhaustionTime=0.f;Clear(TEXT("exhaustion"));++Cleansed;}
@@ -1659,6 +1682,7 @@ int32 UCombatStatusFormula::CleanseDebuffs(int32 Count)
     if(Take()&&FireVulnerabilityRemaining()>0.f){FireVulnerabilityBonus=0.f;FireVulnerabilityEndsAt=0.;Clear(TEXT("fireVulnerability"));++Cleansed;}
     if(Take()&&BreakingSealRemaining()>0.f){if(auto* Seal=GetOwner()->FindComponentByClass<UAncientBreakingSealComponent>())Seal->Clear();++Cleansed;}
     if(Take())if(auto* Astral=GetOwner()->FindComponentByClass<UAstralCrystalMarkComponent>();Astral&&Astral->StackCount()>0){Astral->Clear();++Cleansed;}
+    if(Take())if(auto* V=Owner->FindComponentByClass<UIlluminationMarkComponent>();V&&V->HasCalibration()){V->ClearCalibration();++Cleansed;}
     if(Take()&&UIlluminationMarkComponent::IsMarked(Owner)){Owner->FindComponentByClass<UIlluminationMarkComponent>()->Clear();++Cleansed;}
     if(Cleansed>0&&Owner&&Owner->HasAuthority())Owner->ForceNetUpdate();
     return Cleansed;

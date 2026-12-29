@@ -1,0 +1,138 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp
+@@ -187,18 +187,21 @@
+             if(It.Value().Pawn.Get()!=SourcePawn||Now-It.Value().At>30.)It.RemoveCurrent();
+     }
+     FRegisteredPistolShot Shot;Shot.Item=FiredGun;Shot.Pawn=SourcePawn;Shot.At=Now;Shot.Rounds=Rounds;
+-    if(bFerro)
+-    {
+-        const auto Flight=ColdSteelWeaponStats::Flight(Stats,ShadowModel->AmmoRangeMultiplier(FiredGun),
+-            GetDefault<AFPSGAMECharacter>()->TraceDistance);
+-        Shot.bFerroSingleRound=bSingleRound;
+-        Shot.FerroRangeCM=Flight.EffectiveRangeCM;
+-        Shot.FerroTraceCM=Independent ? FMath::Max(10000.f,Flight.EffectiveRangeCM*3.f) : Flight.TraceDistance;
+-        Shot.FerroInterval=float(Interval);
+-    }
++    // Keep the paid weapon's range including ammunition, even if the other
++    // hand fires or the player switches ammo before a late report arrives.
++    const auto Flight=ColdSteelWeaponStats::Flight(Stats,ShadowModel->AmmoRangeMultiplier(FiredGun),
++        GetDefault<AFPSGAMECharacter>()->TraceDistance);
++    Shot.bFerro=bFerro;
++    Shot.bFerroSingleRound=bSingleRound;
++    Shot.EffectiveRangeCM=Flight.EffectiveRangeCM;
++    Shot.TraceRangeCM=Independent ? FMath::Max(10000.f,Flight.EffectiveRangeCM*3.f) : Flight.TraceDistance;
++    Shot.FireInterval=float(Interval);
+     const bool bHandCannon=bFerro && !bSingleRound;
+     Shot.Projectiles.SetNum(bHandCannon ? DesertEagleFerro::PelletCount : 1);
+-    const int32 MaxContacts=1+FMath::Max(0,ColdSteelCombat::Snapshot(SourcePawn,&FiredGun).Piercing);
++    Shot.Eye=SourcePawn->GetPawnViewLocation();
++    const auto Effects=ColdSteelCombat::Snapshot(SourcePawn,&FiredGun);
++    Shot.AffixPoison=Effects.Poison;
++    const int32 MaxContacts=1+FMath::Max(0,Effects.Piercing);
+     for(auto& Projectile : Shot.Projectiles) Projectile.MaxTargets=MaxContacts;
+     if(Parts.FindRef(TEXT("muzzle"))==SuppressorAssets::VexHeavyId)
+         if(auto* Vex=SourcePawn->FindComponentByClass<UVexHeavySuppressorComponent>())
+@@ -458,8 +461,8 @@
+     const double Now = GetWorld()->GetTimeSeconds();
+     const auto* HitGunsmith=GetGameInstance()?GetGameInstance()->GetSubsystem<UGunsmithSystem>():nullptr;
+     const bool PistolItem=OutDeclaredItem&&ColdSteelInventory::IsDualPistol(*OutDeclaredItem);
+-    const auto* FerroLaunch=RegisteredPistol && RegisteredPistol->FerroInterval>0.f ? RegisteredPistol : nullptr;
+-    const double HeldInterval=FerroLaunch ? FerroLaunch->FerroInterval : PistolItem&&HitGunsmith?ColdSteelWeaponStats::Interval(OutDeclaredItem,ShadowModel,HitGunsmith->CalculateItem(*OutDeclaredItem,HitGunsmith->Installed(*OutDeclaredItem)).Interval)/LightningHaste::ActionSpeed(Shooter):Shooter->EffectiveFireInterval();
++    const auto* PistolLaunch=RegisteredPistol && RegisteredPistol->FireInterval>0.f ? RegisteredPistol : nullptr;
++    const double HeldInterval=PistolLaunch ? PistolLaunch->FireInterval : PistolItem&&HitGunsmith?ColdSteelWeaponStats::Interval(OutDeclaredItem,ShadowModel,HitGunsmith->CalculateItem(*OutDeclaredItem,HitGunsmith->Installed(*OutDeclaredItem)).Interval)/LightningHaste::ActionSpeed(Shooter):Shooter->EffectiveFireInterval();
+     const double Interval = bUnarmed?double(StaffQuickCombatMotion::Length)/LightningHaste::ActionSpeed(Shooter):FMath::Max(0.01,Trajectory?Trajectory->Interval:HeldInterval);
+     FireTokenBucket = FMath::Min(6.f, FireTokenBucket + static_cast<float>((Now - LastFireTokenRefillAt) / Interval));
+     LastFireTokenRefillAt = Now;
+@@ -527,7 +530,7 @@
+     const bool StaffSwing=OutDeclaredItem&&Report.AttackMeta==0&&ColdSteelInventory::UsesStaffMelee(*OutDeclaredItem);
+     const bool bProjectile = !StaffSwing&&!bUnarmed&&!(Report.AttackMeta&(0x20|0x80))&&((Report.AttackMeta & 0x40) != 0
+         || (OutDeclaredItem && ColdSteelInventory::IsBow(*OutDeclaredItem))
+-        || Trajectory || Shooter->ProjectileSpeedCM > 0.f);
++        || Trajectory || RegisteredPistol || Shooter->ProjectileSpeedCM > 0.f);
+     if (!bProjectile)
+     {
+         const float OriginDrift = FVector::Dist(Shooter->GetActorLocation(), FVector(Report.AimOrigin));
+@@ -539,7 +542,7 @@
+     }
+     float MaxRange = bUnarmed?UnarmedPunch::ReachCM+120.f:Shooter->TraceDistance*1.25f;
+     if(Trajectory)MaxRange=Trajectory->TraceRange*1.25f;
+-    if(FerroLaunch)MaxRange=FerroLaunch->FerroTraceCM*1.25f;
++    if(PistolLaunch)MaxRange=PistolLaunch->TraceRangeCM*1.25f;
+     else if(PistolItem&&Gunsmith)MaxRange=FMath::Max(10000.f,float(Gunsmith->CalculateItem(*OutDeclaredItem,Gunsmith->Installed(*OutDeclaredItem)).Range)*300.f)*1.25f;
+     if(StaffSwing)MaxRange=ShadowModel->QuickCombatDefinition().QuickCombat.RangeCM+120.f;
+     if(Report.AttackMeta&0x80)MaxRange=ShadowModel->QuickCombatStats().RangeCM+120.f;
+@@ -584,7 +587,8 @@
+         if(Enhancement&&Enhancement->Effect(*OutDeclaredItem,TEXT("azureDragonClaw"))>0.)
+             MaxRange=FMath::Max(MaxRange,AzureDragonReach::ClawReachCM*1.1f);
+     }
+-    if (FVector::Dist(Trajectory?Trajectory->Eye:Shooter->GetActorLocation(), FVector(Report.ImpactPoint)) > MaxRange)
++    const FVector ServerEye=Trajectory?Trajectory->Eye:(RegisteredPistol?RegisteredPistol->Eye:Shooter->GetPawnViewLocation());
++    if (FVector::Dist(Trajectory||RegisteredPistol?ServerEye:Shooter->GetActorLocation(), FVector(Report.ImpactPoint)) > MaxRange)
+     { OutReason = TEXT("range"); return false; }
+     const float Range = FVector::Dist(FVector(Report.AimOrigin), FVector(Report.ImpactPoint));
+     if (Range > MaxRange) { OutReason = TEXT("range"); return false; }
+@@ -592,15 +596,22 @@
+     // 服务端 LOS：所有客户端命中申报都从服务端眼位到命中点做遮挡检查。
+     // 弹道武器也检查直线视线；宁可拒绝少数越障弧线，也不接受墙后伪报。
+     {
+-        const FVector ServerEye=Trajectory?Trajectory->Eye:Shooter->GetPawnViewLocation();
++
+         if(FVector::Dist(ServerEye,FVector(Report.ImpactPoint))>MaxRange)
+         { OutReason=TEXT("range"); return false; }
+         FFPSAttackQuery LOSParams(SCENE_QUERY_STAT(NetHitLOS),true,Shooter);
+         if (Report.Target) LOSParams.AddIgnoredActor(Report.Target.Get());
+-        if(GenericLaunch&&Trajectory)
+-            for(const auto& Previous:Trajectory->Targets)
++        // Ignore only targets already accepted on this specific projectile.
++        // A prior body must not obstruct the next legal penetration. Other
++        // pellets, world cover and blocked ward contacts stay independent.
++        const auto IgnorePriorBodies=[&LOSParams](const auto& Accepted)
++        {
++            for(const auto& Previous:Accepted)
+                 if(AActor* Pierced=Previous.Get(); Pierced && (Cast<APawn>(Pierced) || Pierced->FindComponentByClass<UMonsterCombatComponent>()))
+                     LOSParams.AddIgnoredActor(Pierced);
++        };
++        if(Trajectory)IgnorePriorBodies(Trajectory->Targets);
++        else if(RegisteredPistol)IgnorePriorBodies(RegisteredPistol->Projectiles[Report.PelletIndex].Targets);
+         FHitResult LOSHit;
+         // Whirlwind, the heavy/dash family and third-stage area finishers must
+         // use the same open-barrier sight as their client-side group queries.
+@@ -642,7 +653,7 @@
+             FVector OnShot, OnAxis;
+             // The client-controlled AimOrigin cannot define the rewind segment;
+             // use the server's eye position and the reported impact point.
+-            FMath::SegmentDistToSegmentSafe(Trajectory?Trajectory->Eye:Shooter->GetPawnViewLocation(), FVector(Report.ImpactPoint),
++            FMath::SegmentDistToSegmentSafe(ServerEye, FVector(Report.ImpactPoint),
+                 CapBottom, RewoundTop, OnShot, OnAxis);
+             const float MissDist = FVector::Dist(OnShot, OnAxis);
+             if (MissDist > Capsule->GetScaledCapsuleRadius() + 60.f)
+@@ -739,19 +750,22 @@
+     const float Distance = FVector::Dist(Trajectory?Trajectory->Eye:Shooter->GetPawnViewLocation(),FVector(Report.ImpactPoint));
+     const float AmmoDamage=Item?ShadowModel->AmmoDamageMultiplier(*Item):1.f;
+     const bool bShotgun=Item&&(TubeShotgunAssets::Supports(Item->Definition)||Item->Definition==TEXT("ue_saiga12k"));
+-    // Read the paid launch, never the current selector position.
+-    const auto* PistolShot=Item && Item->Definition==DesertEagleFerro::Weapon
++    // The selector multiplier applies only to Ferro. Other pistols use
++    // the same launch snapshot without a pellet conversion.
++    const auto* PistolShot=Item && ColdSteelInventory::IsDualPistol(*Item)
+         ? RegisteredPistolShots.Find(Report.FireSequence) : nullptr;
+-    if(PistolShot && PistolShot->Item.InstanceId==Item->InstanceId && PistolShot->FerroRangeCM>0.f)
+-    {
+-        const float Scale=PistolShot->bFerroSingleRound ? DesertEagleFerro::SingleDamage : DesertEagleFerro::DamagePerPellet;
+-        return Panel * ConvergenceScale * AmmoDamage * Scale * WeaponDamageFalloff::Multiplier(Distance,PistolShot->FerroRangeCM);
++    if(PistolShot && PistolShot->Item.InstanceId==Item->InstanceId && PistolShot->EffectiveRangeCM>0.f)
++    {
++        const float Scale=!PistolShot->bFerro ? 1.f :
++            (PistolShot->bFerroSingleRound ? DesertEagleFerro::SingleDamage : DesertEagleFerro::DamagePerPellet);
++        const float TravelCM=FVector::Dist(PistolShot->Eye,FVector(Report.ImpactPoint));
++        return Panel * ConvergenceScale * AmmoDamage * Scale * WeaponDamageFalloff::Multiplier(TravelCM,PistolShot->EffectiveRangeCM);
+     }
+     const float PelletScale=bShotgun?AmmoDamage
+         /ShadowModel->AmmoProjectileCount(*Item,Super90WeaponAssets::PelletCount):AmmoDamage;
+     return Panel * ConvergenceScale * PelletScale
+         * WeaponDamageFalloff::Multiplier(Distance,Trajectory?Trajectory->EffectiveRange:
+             Item&&ColdSteelInventory::IsDualPistol(*Item)&&G
+-                ? float(G->CalculateItem(*Item,G->Installed(*Item)).Range)*100.f
++                ? float(G->CalculateItem(*Item,G->Installed(*Item)).Range)*100.f*ShadowModel->AmmoRangeMultiplier(*Item)
+                 : Shooter->EffectiveWeaponRangeCM);
+ }

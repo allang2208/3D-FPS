@@ -1,4 +1,5 @@
 #include "TimeSandEchoComponent.h"
+#include "../Skills/IlluminationMarkComponent.h"
 #include "MeleeWeaponStats.h"
 #include "FPSMeleeLightningComponent.h"
 #include "../Skills/ColdSteelSkillTypes.h"
@@ -77,6 +78,7 @@ void UTimeSandEchoComponent::Queue(UColdSteelStatusModel* Profile,const FHitResu
     M.LocalPoint=Target->GetActorTransform().InverseTransformPosition(Hit.ImpactPoint);
     M.LocalNormal=Target->GetActorTransform().InverseTransformVectorNoScale(Hit.ImpactNormal).GetSafeNormal(SMALL_NUMBER,FVector::ForwardVector);
     M.Damage=Damage.Scaled(Shot.TimeSandEchoRatio);M.CooldownReward=Shot.TimeSandCooldownReward;M.bCritical=Critical;
+    M.SourceCriticalBonus=Shot.CriticalDamageBonus;
     GetOwner()->ForceNetUpdate();OnRep_Marks();
 }
 void UTimeSandEchoComponent::Settle(FTimeSandEchoMark& M)
@@ -87,6 +89,11 @@ void UTimeSandEchoComponent::Settle(FTimeSandEchoMark& M)
     const auto* Health=GetOwner()->FindComponentByClass<UFPSCombatHealthComponent>();
     if(!Pawn||!Profile||(Health&&Health->IsDead())||!Combat||Combat->IsDead()||!UFPSMeleeLightningComponent::IsEnemy(Target,Pawn))return;
     ColdSteelAuthority::FScope Authority(Profile);
+    if(!M.bCritical&&UIlluminationMarkComponent::IsCalibrated(Target))
+    {
+        M.Damage=M.Damage.Scaled(1.f+FMath::Max(0.f,M.SourceCriticalBonus));
+        M.bCritical=true;
+    }
     CombatFormulaRuntime::WeaponHit Receipt;Receipt.Target=Target;Receipt.Incoming=M.Damage;Receipt.bMelee=true;
     Receipt.bDamageAlreadyMitigated=true;
     TGuardValue<CombatFormulaRuntime::WeaponHit*> Scope(CombatFormulaRuntime::ActiveWeaponHit,&Receipt);

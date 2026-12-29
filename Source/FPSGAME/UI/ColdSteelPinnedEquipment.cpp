@@ -13,6 +13,7 @@
 #include "Components/ButtonSlot.h"
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
+#include "Components/ScrollBox.h"
 #include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
@@ -29,13 +30,13 @@ FSlateChildSize WingFill(float Weight)
     return Result;
 }
 
-const FLinearColor& DossierTraitColor(const FString& Icon)
+// The first prepass needs a width for scroll height. Also respect the actual
+// slot on subsequent layout passes, including DPI rounding and long tokens.
+void WrapDossierParagraph(UTextBlock* Paragraph, float AvailableWidth)
 {
-    if (Icon == TEXT("special"))  return ColdSteelUI::ItemTraitSpecial;
-    if (Icon == TEXT("magic"))    return ColdSteelUI::ItemTraitMagic;
-    if (Icon == TEXT("mechanic")) return ColdSteelUI::ItemTraitMechanic;
-    if (Icon == TEXT("drawback")) return ColdSteelUI::ItemTraitDrawback;
-    return ColdSteelUI::ItemTraitNeutral;
+    Paragraph->SetWrapTextAt(FMath::Max(1.f, AvailableWidth));
+    Paragraph->SetAutoWrapText(true);
+    Paragraph->SetWrappingPolicy(ETextWrappingPolicy::AllowPerCharacterWrapping);
 }
 }
 
@@ -53,13 +54,19 @@ void UColdSteelItemTooltip::BuildPinnedDossier(UVerticalBox* Body)
     IndexRows(-4, Presentation.SummaryPreview);
     for (int32 C = 0; C < Presentation.Cards.Num(); ++C) IndexRows(C, Presentation.Cards[C].Rows);
 
+    // FitAndPlace decides scrollbar visibility after measuring the text.
+    // Reserve its gutter now, so showing it cannot shrink the measured width.
+    const float Gutter = float(Vertical->GetScrollbarThickness().X)
+        + Vertical->GetScrollbarPadding().GetTotalSpaceAlong<Orient_Horizontal>();
+    const float BodyWidth = FMath::Max(1.f, WidthPixels / Scale - Gutter);
     const bool bSplit = UsesSplitWingLayout();
     if (bSplit)
     {
         auto* Wings = WidgetTree->ConstructWidget<UHorizontalBox>();
         Body->AddChildToVerticalBox(Wings);
 
-        const float TotalW = WidthPixels / Scale;
+        const float DividerWidth = 1.f / Scale;
+        const float TotalW = BodyWidth - DividerWidth;
         const float LeftWeight = 1.12f, RightWeight = 0.98f;
         const float LeftAlloc = TotalW * (LeftWeight / (LeftWeight + RightWeight));
         const float RightAlloc = TotalW - LeftAlloc;
@@ -74,7 +81,7 @@ void UColdSteelItemTooltip::BuildPinnedDossier(UVerticalBox* Body)
 
         // Vertical hairline divider between wings
         auto* DividerSz = WidgetTree->ConstructWidget<USizeBox>();
-        DividerSz->SetWidthOverride(1.f / Scale);
+        DividerSz->SetWidthOverride(DividerWidth);
         auto* Divider = WidgetTree->ConstructWidget<UBorder>();
         Divider->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::ItemTooltipRule, 0, FLinearColor::Transparent, 0));
         DividerSz->SetContent(Divider);
@@ -89,8 +96,8 @@ void UColdSteelItemTooltip::BuildPinnedDossier(UVerticalBox* Body)
         RightPad->SetContent(RightBox);
         Wings->AddChildToHorizontalBox(RightPad)->SetSize(WingFill(RightWeight));
 
-        BuildDossierLeftWing(LeftBox, FMath::Max(1.f, LeftAlloc - 34.f / Scale));
-        BuildDossierRightWing(RightBox, FMath::Max(1.f, RightAlloc - 31.f / Scale));
+        BuildDossierLeftWing(LeftBox, FMath::Max(1.f, LeftAlloc - LeftPad->GetPadding().GetTotalSpaceAlong<Orient_Horizontal>()));
+        BuildDossierRightWing(RightBox, FMath::Max(1.f, RightAlloc - RightPad->GetPadding().GetTotalSpaceAlong<Orient_Horizontal>()));
     }
     else
     {
@@ -102,7 +109,7 @@ void UColdSteelItemTooltip::BuildPinnedDossier(UVerticalBox* Body)
         Pad->SetContent(Stack);
         Body->AddChildToVerticalBox(Pad);
 
-        const float ColW = FMath::Max(1.f, (WidthPixels - 34.f) / Scale);
+        const float ColW = FMath::Max(1.f, BodyWidth - Pad->GetPadding().GetTotalSpaceAlong<Orient_Horizontal>());
         BuildDossierLeftWing(Stack, ColW);
         AddRule(Stack, 10, 10, false, true);
         BuildDossierRightWing(Stack, ColW);
@@ -146,14 +153,14 @@ void UColdSteelItemTooltip::BuildDossierLeftWing(UVerticalBox* Left, float LeftW
         {
             auto* Row = WidgetTree->ConstructWidget<UHorizontalBox>();
             Left->AddChildToVerticalBox(Row)->SetPadding(FMargin(0, 2 / Scale));
-            auto* Diamond = Text(TEXT("◆"), 10.5f, DossierTraitColor(Trait.Icon), true);
+            auto* Diamond = Text(TEXT("◆"), 10.5f, ColdSteelUI::ItemTraitSpecial, true);
             Diamond->SetWrapTextAt(0.f);
             auto* DSlot = Row->AddChildToHorizontalBox(Diamond);
             DSlot->SetVerticalAlignment(VAlign_Top);
             DSlot->SetPadding(FMargin(0, 2 / Scale, 6 / Scale, 0));
 
             auto* BodyTxt = Text(Trait.Text, 12.f, ColdSteelUI::ItemTooltipText);
-            BodyTxt->SetWrapTextAt(FMath::Max(1.f, LeftWidth - 18 / Scale));
+            WrapDossierParagraph(BodyTxt, LeftWidth - 18 / Scale);
             BodyTxt->SetLineHeightPercentage(1.28f);
             Row->AddChildToHorizontalBox(BodyTxt)->SetSize(WingFill(1.f));
         }
@@ -168,7 +175,7 @@ void UColdSteelItemTooltip::BuildDossierLeftWing(UVerticalBox* Left, float LeftW
         AddRule(Left, 9, 8, false, true);
         Left->AddChildToVerticalBox(MakeSectionBadge(LoreNum, TEXT("简介")))->SetPadding(FMargin(0, 0, 0, 4 / Scale));
         auto* Lore = Text(Presentation.Description, 12.f, ColdSteelUI::ItemTooltipSecondary);
-        Lore->SetWrapTextAt(LeftWidth);
+        WrapDossierParagraph(Lore, LeftWidth);
         Lore->SetLineHeightPercentage(1.36f);
         Left->AddChildToVerticalBox(Lore);
     }
@@ -299,7 +306,7 @@ void UColdSteelItemTooltip::BuildDossierRightWing(UVerticalBox* Right, float Rig
                         LSlot->SetVerticalAlignment(VAlign_Top);
                         const FLinearColor Col = R.Tone > 0 ? ColdSteelUI::ItemTooltipPositive : R.Tone < 0 ? ColdSteelUI::ItemTooltipNegative : ColdSteelUI::ItemTooltipText;
                         auto* Val = Text(ValPart, 11.f, Col, R.Tone != 0);
-                        Val->SetWrapTextAt(InnerW * 0.72f);
+                        WrapDossierParagraph(Val, InnerW * 0.72f);
                         Val->SetLineHeightPercentage(1.24f);
                         Val->SetJustification(ETextJustify::Right);
                         Line->AddChildToHorizontalBox(Val)->SetSize(WingFill(0.72f));
@@ -308,7 +315,7 @@ void UColdSteelItemTooltip::BuildDossierRightWing(UVerticalBox* Right, float Rig
                     else
                     {
                         auto* Line = Text(R.Value, 11.5f, R.Tone > 0 ? ColdSteelUI::ItemTooltipPositive : R.Tone < 0 ? ColdSteelUI::ItemTooltipNegative : ColdSteelUI::ItemTooltipSecondary);
-                        Line->SetWrapTextAt(InnerW); Line->SetLineHeightPercentage(1.28f);
+                        WrapDossierParagraph(Line, InnerW); Line->SetLineHeightPercentage(1.28f);
                         Box->AddChildToVerticalBox(Line)->SetPadding(FMargin(0, 1.5f / Scale));
                         BindDetailValue(R, Line);
                     }
@@ -418,13 +425,14 @@ void UColdSteelItemTooltip::BuildDossierRightWing(UVerticalBox* Right, float Rig
                                 CT->SetWrapTextAt(DetInnerW);
                                 CRow->AddChildToVerticalBox(CT);
                                 auto* CB = Text(CBody, 10.8f, ColdSteelUI::ItemTooltipSecondary);
-                                CB->SetWrapTextAt(DetInnerW - 10 / Scale); CB->SetLineHeightPercentage(1.28f);
-                                CRow->AddChildToVerticalBox(CB)->SetPadding(FMargin(10 / Scale, 1.5f / Scale, 0, 0));
+                                const float Indent = 10 / Scale;
+                                WrapDossierParagraph(CB, DetInnerW - Indent); CB->SetLineHeightPercentage(1.28f);
+                                CRow->AddChildToVerticalBox(CB)->SetPadding(FMargin(Indent, 1.5f / Scale, 0, 0));
                             }
                             else
                             {
                                 auto* Line = Text(Clauses[CIdx], 10.8f, ColdSteelUI::ItemTooltipPositive);
-                                Line->SetWrapTextAt(DetInnerW); Line->SetLineHeightPercentage(1.28f);
+                                WrapDossierParagraph(Line, DetInnerW); Line->SetLineHeightPercentage(1.28f);
                                 DStack->AddChildToVerticalBox(Line)->SetPadding(FMargin(0, 1.5f / Scale));
                             }
                         }
@@ -432,7 +440,7 @@ void UColdSteelItemTooltip::BuildDossierRightWing(UVerticalBox* Right, float Rig
                     else
                     {
                         auto* FullBody = Text(Det.Description, 11.f, ColdSteelUI::ItemTooltipText);
-                        FullBody->SetWrapTextAt(DetInnerW);
+                        WrapDossierParagraph(FullBody, DetInnerW);
                         FullBody->SetLineHeightPercentage(1.32f);
                         DStack->AddChildToVerticalBox(FullBody)->SetPadding(FMargin(0, 1 / Scale));
                     }
@@ -553,7 +561,7 @@ void UColdSteelItemTooltip::BuildDossierRightWing(UVerticalBox* Right, float Rig
                 DotSlot->SetVerticalAlignment(VAlign_Center);
                 DotSlot->SetPadding(FMargin(0, 0, 6 / Scale, 0));
                 auto* NameTxt = Text(Part.PartName, 12.f, ColdSteelUI::ItemTooltipText, true);
-                NameTxt->SetWrapTextAt(PartInnerW - 14 / Scale);
+                WrapDossierParagraph(NameTxt, PartInnerW - 14 / Scale);
                 PHead->AddChildToHorizontalBox(NameTxt)->SetSize(WingFill(1.f));
 
                 for (const FRow* R : Part.EffectRows)
@@ -576,7 +584,7 @@ void UColdSteelItemTooltip::BuildDossierRightWing(UVerticalBox* Right, float Rig
                     else
                     {
                         auto* Fx = Text(R->Value, 11.f, Col, R->Tone != 0);
-                        Fx->SetWrapTextAt(PartInnerW);
+                        WrapDossierParagraph(Fx, PartInnerW);
                         Fx->SetLineHeightPercentage(1.22f);
                         PStack->AddChildToVerticalBox(Fx)->SetPadding(FMargin(0, 1.2f / Scale));
                         BindDetailValue(*R, Fx);
@@ -600,13 +608,14 @@ void UColdSteelItemTooltip::BuildDossierRightWing(UVerticalBox* Right, float Rig
                         if (!NotePair.Key.IsEmpty())
                         {
                             auto* Tag = Text(TEXT("◆ ") + NotePair.Key, 10.8f, ColdSteelUI::CornerCrafted, true);
-                            Tag->SetWrapTextAt(PartInnerW);
+                            WrapDossierParagraph(Tag, PartInnerW);
                             SpItem->AddChildToVerticalBox(Tag)->SetPadding(FMargin(0, 0, 0, 1.5f / Scale));
                         }
                         auto* NoteTxt = Text(NotePair.Value->Value, 10.8f, ColdSteelUI::ItemTooltipSecondary);
-                        NoteTxt->SetWrapTextAt(PartInnerW);
+                        const float Indent = NotePair.Key.IsEmpty() ? 0.f : 10 / Scale;
+                        WrapDossierParagraph(NoteTxt, PartInnerW - Indent);
                         NoteTxt->SetLineHeightPercentage(1.26f);
-                        SpItem->AddChildToVerticalBox(NoteTxt)->SetPadding(FMargin(NotePair.Key.IsEmpty() ? 0.f : 10 / Scale, 0, 0, 0));
+                        SpItem->AddChildToVerticalBox(NoteTxt)->SetPadding(FMargin(Indent, 0, 0, 0));
                     }
                 }
             }
@@ -669,7 +678,7 @@ void UColdSteelItemTooltip::BuildDossierRightWing(UVerticalBox* Right, float Rig
             {
                 if (R.bSection) continue;
                 auto* Line = Text(R.Label.IsEmpty() ? R.Value : (R.Label + TEXT("：") + R.Value), 11.5f, ColdSteelUI::ItemTooltipText);
-                Line->SetWrapTextAt(InnerW); Line->SetLineHeightPercentage(1.26f);
+                WrapDossierParagraph(Line, InnerW); Line->SetLineHeightPercentage(1.26f);
                 Box->AddChildToVerticalBox(Line)->SetPadding(FMargin(0, 1.5f / Scale));
                 BindDetailValue(R, Line);
             }
@@ -860,7 +869,7 @@ void UColdSteelItemTooltip::BuildDossierRightWing(UVerticalBox* Right, float Rig
                 ? TEXT("当前已装备此物品；核心条基准白线显示相对原厂未改基准的变化。")
                 : TEXT("与当前槽位无差异项，或目标装备槽位为空。"),
             11.5f, ColdSteelUI::ItemTooltipMuted);
-        Note->SetWrapTextAt(InnerW); Note->SetLineHeightPercentage(1.3f);
+        WrapDossierParagraph(Note, InnerW); Note->SetLineHeightPercentage(1.3f);
         Box->AddChildToVerticalBox(Note);
     }
 }

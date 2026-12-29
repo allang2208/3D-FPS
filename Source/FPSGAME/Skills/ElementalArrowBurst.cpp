@@ -86,7 +86,13 @@ void AElementalArrowBurst::Launch(APawn* Shooter,const FElementalArrowCast& Snap
     }
     const FVector Start=FVector(Origin)+FVector(Normal)*4;
     FCollisionQueryParams Q(SCENE_QUERY_STAT(ElementalArrowTargets),true,Shooter);Q.AddIgnoredActor(this);
-    TArray<FOverlapResult> Overlaps;GetWorld()->OverlapMultiByObjectType(Overlaps,Start,FQuat::Identity,FCollisionObjectQueryParams(ECC_Pawn),FCollisionShape::MakeSphere(Radius),Q);
+    FCollisionObjectQueryParams TargetObjects(ECC_Pawn);
+    if(Element==EArrowElement::Lightning)
+    {
+        TargetObjects.AddObjectTypesToQuery(ECC_WorldDynamic);
+        TargetObjects.AddObjectTypesToQuery(ECC_PhysicsBody);
+    }
+    TArray<FOverlapResult> Overlaps;GetWorld()->OverlapMultiByObjectType(Overlaps,Start,FQuat::Identity,TargetObjects,FCollisionShape::MakeSphere(Radius),Q);
     TArray<AActor*> Targets;for(const auto& O:Overlaps)if(Enemy(O.GetActor(),Shooter))Targets.AddUnique(O.GetActor());
     for(AActor* Target:Targets)Q.AddIgnoredActor(Target);if(SeedTarget.IsValid())Q.AddIgnoredActor(SeedTarget.Get());
     FLightningRewards LightningRewards;
@@ -112,9 +118,10 @@ void AElementalArrowBurst::Launch(APawn* Shooter,const FElementalArrowCast& Snap
         }
         else
         {
-            if(Model->ApplyLightningHit(Shooter,Hit.GetActor(),Start,Snapshot.Lightning,Snapshot.Lightning.Damage,LightningRewards,true,&Hit,Snapshot.EclipseShot.Get()))
+            AActor* DirectTarget=Hit.GetActor();
+            if(Model->ApplyLightningHit(Shooter,DirectTarget,Start,Snapshot.Lightning,Snapshot.Lightning.Damage,LightningRewards,true,&Hit,Snapshot.EclipseShot.Get()))
             {
-                BounceOriginTarget=Hit.GetActor();
+                BounceOriginTarget=DirectTarget;
                 BounceOriginPos=Hit.ImpactPoint;
             }
         }
@@ -152,9 +159,13 @@ void AElementalArrowBurst::Launch(APawn* Shooter,const FElementalArrowCast& Snap
     if(Element==EArrowElement::Lightning&&BounceOriginTarget&&Snapshot.ArcBounceRadiusCM>0.f&&Snapshot.ArcBounceDamageRatio>0.f)
     {
         FCollisionQueryParams BQ(SCENE_QUERY_STAT(ElementalArrowArcBounce),true,Shooter);
-        BQ.AddIgnoredActor(this);BQ.AddIgnoredActor(BounceOriginTarget);
+        BQ.AddIgnoredActor(this);
+        if(IsValid(BounceOriginTarget))BQ.AddIgnoredActor(BounceOriginTarget);
+        for(const auto& Prior:HitTargets)if(Prior.IsValid())BQ.AddIgnoredActor(Prior.Get());
         TArray<FOverlapResult> BOverlaps;
-        GetWorld()->OverlapMultiByObjectType(BOverlaps,BounceOriginPos,FQuat::Identity,FCollisionObjectQueryParams(ECC_Pawn),FCollisionShape::MakeSphere(Snapshot.ArcBounceRadiusCM),BQ);
+        // Ignore prior bodies only in sight queries. Previously hit enemies are fallback candidates.
+        FCollisionQueryParams Search(SCENE_QUERY_STAT(ElementalArrowArcSearch),false,Shooter);
+        GetWorld()->OverlapMultiByObjectType(BOverlaps,BounceOriginPos,FQuat::Identity,TargetObjects,FCollisionShape::MakeSphere(Snapshot.ArcBounceRadiusCM),Search);
         TArray<AActor*> BCandidates;
         for(const auto& O:BOverlaps)
             if(AActor* C=O.GetActor();C&&C!=BounceOriginTarget&&Enemy(C,Shooter))BCandidates.AddUnique(C);

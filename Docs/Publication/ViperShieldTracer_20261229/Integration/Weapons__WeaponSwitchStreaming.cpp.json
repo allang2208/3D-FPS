@@ -1,0 +1,42 @@
+{
+ "target": "Source/FPSGAME/Weapons/WeaponSwitchStreaming.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    25,
+    28
+   ],
+   "source": [
+    "#include \"GunsmithSystem.h\"",
+    "#include \"PitViperVenomBite.h\"",
+    "#include \"HK416SilentHunter.h\"",
+    "#include \"HK416WeaponAssets.h\""
+   ]
+  },
+  {
+   "lines": [
+    393,
+    396
+   ],
+   "source": [
+    "    else if(D==TEXT(\"ue_m1911\")){Add(NightjarAssets::MeshPath);Add(M1911SplitBolt::ResolveBodyMeshPath(Body()));}",
+    "    else if(D==PitViperVenomBite::Weapon){Add(PitViper2011WeaponAssets::MeshPath);Add(PitViperVenomBite::Single(Body()));}",
+    "    else if(D==G18Pulse18::Weapon)",
+    "    {"
+   ]
+  },
+  {
+   "lines": [
+    521,
+    525
+   ],
+   "source": [
+    "                Mesh=M1911DeadeyeBounty::DualMW19MeshPath(Side);",
+    "            else if(const FString ViperBody=PitViperVenomBite::Receiver(Hand,Catalog);PitViperVenomBite::Extended(ViperBody))",
+    "                Mesh=PitViperVenomBite::Hand(Side,true,false,false,false,ViperBody);",
+    "            Paths.AddUnique(FSoftObjectPath(Mesh));",
+    "        }"
+   ]
+  }
+ ]
+}

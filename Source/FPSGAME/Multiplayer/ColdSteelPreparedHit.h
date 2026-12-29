@@ -13,6 +13,7 @@ struct FColdSteelPreparedHit
     float Damage=0.f;
     FColdSteelSkillShot Shot;
     FColdSteelItem Item;
+    int32 GunAffixPoison=0; // Authority-only, taken from the paid launch item.
     bool bGunContact=false,bWardBlocked=false;
     bool bHasItem=false,bFiredRound=false,NewMasteryTarget=false,MasteryEligible=false;
 };

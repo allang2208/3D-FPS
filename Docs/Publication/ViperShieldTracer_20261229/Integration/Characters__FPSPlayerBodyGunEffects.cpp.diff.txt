@@ -1,0 +1,163 @@
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyGunEffects.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyGunEffects.cpp
+@@ -367,13 +367,27 @@
+     W.GunSounds.Sort([](const auto& A,const auto& B){return A.ToSoftObjectPath().ToString()<B.ToSoftObjectPath().ToString();});
+ }
+
+-void UFPSPlayerBodyComponent::ReportGunShot(uint8 Hand,USoundBase* Sound,float Volume,float Pitch,bool Aiming,const FVector* RedRidgeEnd)
+-{
++void UFPSPlayerBodyComponent::ReportGunShot(uint8 Hand,USoundBase* Sound,float Volume,float Pitch,bool Aiming,
++    const FVector* RedRidgeEnd,const FVector* PulseEnd,float SpeedCM,bool bConverged,bool bGoldenWake,uint8 AstralCount,bool bFerroSingle)
++{
++    if(GetNetMode()==NM_Standalone)return;
+     FFPSGunEvent E;E.Hand=Hand;E.Sound=Sound;E.Volume=Volume;E.Pitch=Pitch;E.bAiming=Aiming;
+     if(RedRidgeEnd && Hand==0 && !RedRidgeEnd->ContainsNaN())
+     {
+         E.RedRidgeBeam.bPresent=true;
+         E.RedRidgeBeam.Position=*RedRidgeEnd;
++    }
++    else if(PulseEnd && !PulseEnd->ContainsNaN() && SpeedCM>0.f && FMath::IsFinite(SpeedCM)
++        && (!bGoldenWake || !GetOwner()->HasAuthority() || bConverged))
++    {
++        // Listen hosts already multicast their own golden wake. A client shooter
++        // only predicts it locally, so its existing shot event carries the wake.
++        E.Pulse.bGoldenWake=bGoldenWake && !GetOwner()->HasAuthority();
++        E.Pulse.End=*PulseEnd;
++        E.Pulse.SpeedMPS=uint16(FMath::Clamp(FMath::RoundToInt(UFPSBallisticsComponent::ScaledBulletSpeed(SpeedCM)*.01f),1,4095));
++        E.Pulse.bConverged=bConverged;
++        E.Pulse.AstralCount=AstralCount;
++        E.Pulse.bFerroSingle=bFerroSingle;
+     }
+     if(Character.IsValid()&&Character->IsM24Weapon())E.PumpRate=Character->M24CyclePlayRate();
+     SendGunEvent(E);
+@@ -535,7 +549,7 @@
+     const float Now=ServerClock();
+     for(int32 I=0;I<PendingGunEvents.Num();)
+     {
+-        const auto& E=PendingGunEvents[I];const float Age=FMath::Max(0.f,Now-E.SentAt);
++        auto& E=PendingGunEvents[I];const float Age=FMath::Max(0.f,Now-E.SentAt);
+         if(Age>(E.Kind==EFPSGunEvent::Shot?.6f:1.f)||PresentGunEvent(E,Age))PendingGunEvents.RemoveAt(I);
+         else ++I;
+     }
+@@ -561,6 +575,7 @@
+ void UFPSPlayerBodyComponent::BuildGunPresentation(const FFPSBodyWeapon& W,UFPSBodyWeaponMeshComponent* Mesh)
+ {
+     if(GetNetMode()==NM_DedicatedServer||!Character.IsValid()||Character->IsLocallyControlled()||W.GunInstance.IsEmpty()||W.AttachHand>1)return;
++    UVectorCalibrationScreens::Bind(Character.Get(),Mesh,W.GunInstance);
+     auto& Hand=RemoteGunHands[W.AttachHand];Hand.Instance=W.GunInstance;
+     auto* FX=NewObject<UFPSWeaponFXComponent>(GetOwner(),NAME_None,RF_Transient);Hand.FX=FX;
+     GetOwner()->AddInstanceComponent(FX);FX->RegisterComponent();
+@@ -590,7 +605,7 @@
+         Hand.FireConcurrency->Concurrency.VoiceStealReleaseTime=.02f;
+     }
+ }
+-bool UFPSPlayerBodyComponent::PresentGunEvent(const FFPSGunEvent& E,float Age)
++bool UFPSPlayerBodyComponent::PresentGunEvent(FFPSGunEvent& E,float Age)
+ {
+     auto& H=RemoteGunHands[E.Hand];if(H.Instance!=E.Instance||!H.FX)return false;
+     for(const auto& B:MotionBindings)
+@@ -620,18 +635,85 @@
+         // Suppressor state and shots can arrive on different channels. Retry on the
+         // bounded queue until the matching instance has the expected muzzle.
+         if(Shot && E.bSuppressed!=B.Definition.bGunSuppressed &&
+-            (B.Definition.GunDefinition==G18WeaponAssets::Definition||FittedGunReports::Find(B.Definition.GunDefinition)))return false;
++            (B.Definition.GunDefinition==G18WeaponAssets::Definition||PistolAudioAssets::IsM1911(B.Definition.GunDefinition)||FittedGunReports::Find(B.Definition.GunDefinition)))return false;
+         if(Shot&&TubeShotgunAssets::Supports(B.Definition.GunDefinition))
+             SoundRef=E.bSuppressed&&!B.Definition.GunSuppressedSound.IsNull()?B.Definition.GunSuppressedSound:B.Definition.GunFireSound;
+-        if(!PistolBodyAudio::Allows(B.Definition,SoundRef,Shot))return true;
++        if(!PistolBodyAudio::Allows(B.Definition,SoundRef,Shot))
++        {
++            if(!Shot)return true;
++            SoundRef.Reset();
++        }
+         if(Shot && !SoundRef.IsNull())
+             SoundRef=TSoftObjectPtr<USoundBase>(LongGunAudio::WorldPath(B.Definition.GunDefinition,SoundRef.ToSoftObjectPath()));
+-        auto* Sound=SoundRef.Get();if(!SoundRef.IsNull()&&!Sound)return false;
+-        if(Shot)
+-        {
++        auto* Sound=SoundRef.Get();
++        if(Shot&&!E.bVisualPresented)
++        {
++            E.bVisualPresented=true;
+             const EWeaponTracerStyle RepStyle=E.RedRidgeBeam.bPresent?static_cast<EWeaponTracerStyle>(E.RedRidgeBeam.BeamStyle):EWeaponTracerStyle::Standard;
+             H.FX->SetWorldGunSuppressed(E.bSuppressed);
+             H.FX->OnReplicatedShot(E.bAiming,E.PumpRate,Age,E.RedRidgeBeam.bPresent?&E.RedRidgeBeam.Position:nullptr,RepStyle);
++            if(E.Pellets && Age<=.22f && Character->Ballistics && TubeShotgunAssets::Supports(B.Definition.GunDefinition))
++            {
++                const auto& Flight=*E.Pellets;
++                for(const auto& Direction:Flight.Directions)
++                    Character->Ballistics->Launch(Flight.Muzzle,Direction,Flight.Speed,Flight.Range,0.f,H.FX,
++                        nullptr,0.f,nullptr,Flight.bConverged,true);
++            }
++            E.Pellets.Reset();
++            // Tube shotguns already multicast accepted pellet directions. Other guns
++            // replay one visual path per trigger, clipped against this viewer's cover.
++            if(E.Pulse.AstralCount && E.Pulse.SpeedMPS && !E.RedRidgeBeam.bPresent && Age<=.22f && Character->Ballistics)
++            {
++                // Reconstruct the cosmetic formation from the actual volley count.
++                // Do not run the shooter's random stream or send five separate fire events.
++                const FVector Origin=H.FX->ShotOrigin();
++                const FVector Span=FVector(E.Pulse.End)-Origin;
++                const FVector Axis=Span.GetSafeNormal();
++                const FRotationMatrix Basis(Axis.Rotation());
++                const FVector Right=Basis.GetUnitAxis(EAxis::Y),Up=Basis.GetUnitAxis(EAxis::Z);
++                const float Range=FMath::Min(float(Span.Size()),18000.f);
++                FFPSAttackQuery StartQuery(SCENE_QUERY_STAT(AstralObserverMuzzle),true,Character.Get());
++                for(int32 I=0;I<E.Pulse.AstralCount;++I)
++                {
++                    const FVector2D Q=M16AstralOrrery::QuincunxOffset(I);
++                    const FVector Offset=Right*Q.X+Up*Q.Y;
++                    FAstralStagedSpread Spread;
++                    Spread.bEnabled=true;
++                    Spread.StartCM=M16AstralOrrery::ZeroSpreadRangeCM;
++                    Spread.SpreadDir=I?Offset.GetSafeNormal():Right;
++                    const float Factor=I?1.f:M16AstralOrrery::CenterPostSpreadScale;
++                    Spread.LinearRate=M16AstralOrrery::PostSpreadLinearRate*Factor;
++                    Spread.QuadRate=M16AstralOrrery::PostSpreadQuadRate*Factor;
++                    const FVector Start=Origin+Offset*M16AstralOrrery::SquareHalfOffsetCM;
++                    if(I && RangedAttackQuery::LineTraceTest(GetWorld(),Character.Get(),Origin,Start,ECC_Visibility,StartQuery))continue;
++                    Character->Ballistics->Launch(Start,Axis,
++                        float(E.Pulse.SpeedMPS)*100.f,Range,0.f,H.FX,nullptr,0.f,nullptr,false,true,0,1,0,1.f,true,nullptr,nullptr,&Spread);
++                }
++            }
++            else if(E.Pulse.SpeedMPS && !E.RedRidgeBeam.bPresent && Age<=.22f
++                && !TubeShotgunAssets::Supports(B.Definition.GunDefinition))
++            {
++                const FVector Origin=H.FX->ShotOrigin();
++                const FVector Span=FVector(E.Pulse.End)-Origin;
++                FVector End=Origin+Span.GetClampedToMaxSize(35000.f);
++                FFPSAttackQuery Query(SCENE_QUERY_STAT(ObserverGunPulse),false,Character.Get());
++                FHitResult Cover;
++                // End is quantized to whole centimetres. Require an actual local hit,
++                // including a small allowance at the contact plane, before arming sparks.
++                const bool Cannon=E.Pulse.bFerroSingle && B.Definition.GunDefinition==DesertEagleAssets::Definition;
++                const bool Venom=B.Definition.GunDefinition==PitViperVenomBite::Weapon && PitViperVenomBite::On(Mesh);
++                const FVector TraceEnd=(Cannon||Venom) ? End+Span.GetSafeNormal()*2.0 : End;
++                if(Cannon||Venom)Query.bReturnPhysicalMaterial=true;
++                if(Venom)Query.bReturnFaceIndex=true;
++                const bool Contact=RangedAttackQuery::LineTraceSingle(GetWorld(),Character.Get(),Cover,Origin,TraceEnd,ECC_Visibility,Query);
++                if(Contact)End=Cover.bStartPenetrating?Origin:FVector(Cover.ImpactPoint);
++                if(E.Pulse.bGoldenWake)
++                    if(auto* Pyre=Character->FindComponentByClass<UDesertEagleSovereignPyreComponent>())
++                        Pyre->PlayObserverWake(Origin,End);
++                if(!E.Pulse.bGoldenWake||E.Pulse.bConverged)
++                    H.FX->PlayWorldTracer(Origin,End,float(E.Pulse.SpeedMPS)*100.f,E.Pulse.bConverged,Age,
++                        Cannon,(Cannon||Venom) && Contact ? &Cover : nullptr);
++            }
+             if((RepStyle==EWeaponTracerStyle::RedRidge && B.Definition.GunDefinition==AKMRedRidge::Weapon) || UAKMFireLanceRotorComponent::HasFireLanceOnActor(Character.Get()))
+                 if(auto* FLRotor=Character->FindComponentByClass<UAKMFireLanceRotorComponent>())FLRotor->NotifyShot();
+             if(RepStyle==EWeaponTracerStyle::Amethyst || A762Amethyst::InstalledOn(Mesh))
+@@ -704,10 +786,12 @@
+     }
+     return false;
+ }
+-void UFPSPlayerBodyComponent::PresentSuper90Shot(const FString& Instance,float FiredAt,bool Aiming,bool Suppressed,float PumpRate)
++void UFPSPlayerBodyComponent::PresentSuper90Shot(const FString& Instance,float FiredAt,bool Aiming,bool Suppressed,float PumpRate,
++    TSharedPtr<const FRemotePelletFlight> Flight)
+ {
+     // The accepted-shot RPC carries identity even if its equipment property is
+     // still in flight. The same bounded queue resolves that ordering below.
+     FFPSGunEvent E;E.Instance=Instance;E.SentAt=FiredAt;E.bAiming=Aiming;E.bSuppressed=Suppressed;
++    E.Pellets=MoveTemp(Flight);
+     E.PumpRate=PumpRate;E.Volume=LongGunAudio::TubeShotGain(Suppressed);QueueGunEvent(E);
+ }

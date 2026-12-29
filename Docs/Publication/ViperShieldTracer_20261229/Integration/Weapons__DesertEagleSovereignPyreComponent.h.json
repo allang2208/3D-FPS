@@ -1,0 +1,38 @@
+{
+ "target": "Source/FPSGAME/Weapons/DesertEagleSovereignPyreComponent.h",
+ "sourceRegions": [
+  {
+   "lines": [
+    76,
+    78
+   ],
+   "source": [
+    "        const FVector& WorldImpactPoint,",
+    "        float BaseBulletDamage,float UnusedCriticalBonus=0.f);",
+    ""
+   ]
+  },
+  {
+   "lines": [
+    96,
+    98
+   ],
+   "source": [
+    "        float BaseBulletDamage = 0.f;",
+    "        float UnusedCriticalBonus=0.f;",
+    "        uint16 InterestHits = 0;"
+   ]
+  },
+  {
+   "lines": [
+    196,
+    198
+   ],
+   "source": [
+    "        float BaseBulletDamage,",
+    "        bool bAlreadyKilledTarget,float UnusedCriticalBonus=0.f);",
+    ""
+   ]
+  }
+ ]
+}

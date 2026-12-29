@@ -1,0 +1,102 @@
+{
+ "target": "Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    498,
+    498
+   ],
+   "source": [
+    "    void UpdateDesertEagleHandoff(UFPSGunplayAnimInstance* Data, float DeltaSeconds, bool bNewRigOrDraw, bool bViperSingle)"
+   ]
+  },
+  {
+   "lines": [
+    549,
+    561
+   ],
+   "source": [
+    "            // Never blend two magazine identities, soften the matched last-shot cut,",
+    "            // or freeze-ghost consecutive MW19 full-auto shots on top of each other.",
+    "            // A long frame can skip the last 28 ms entirely. The shot has already blended",
+    "            // toward the live grip; replaying the original frozen ADS pose here snaps it back.",
+    "            const bool bFinishedViperShot=bViperSingle && !Next && Data->ActionTime>=Prev->GetPlayLength()-UE_SMALL_NUMBER",
+    "                && (OldName.EndsWith(TEXT(\"_fire\")) || OldName.EndsWith(TEXT(\"_fire_last\")));",
+    "            if(bPistolContact || bFinishedViperShot || Data->ShotMotion.Continues(Next))",
+    "            {",
+    "                // Only the preceding rigid return carries over. A frozen",
+    "                // pose here would also resurrect the old slide and hammer.",
+    "                OutgoingClip.Reset();",
+    "                TransitionAge=TransitionLength=0.f;",
+    "            }"
+   ]
+  },
+  {
+   "lines": [
+    767,
+    775
+   ],
+   "source": [
+    "        const bool bViperSingle=Player && Player->IsPitViperWeapon() && !Data->bDualPistolAim;",
+    "        for (auto* Layer : {&AdsTransBlend,&HKShotBlend,&InterruptBlend})",
+    "        {",
+    "            const bool bPistolTransition=(Player && Player->IsG18Weapon() && bSingleGrip)",
+    "                || (bViperSingle && Layer==&HKShotBlend);",
+    "            const bool SingleArm=Independent && Layer==&InterruptBlend;",
+    "            Layer->bUseGripSpace=bMW19Rifle||bBasiliskFullSingle||bPistolTransition||SingleArm||(bEagleLift && Layer==&InterruptBlend);",
+    "            Layer->bLeftPrimary=SingleArm ? Data->DualPistolSide==1 : bPistolTransition&&bLeftGrip;",
+    "            Layer->bSupportAvailable=!SingleArm && (!bPistolTransition || !MixedRight);"
+   ]
+  },
+  {
+   "lines": [
+    889,
+    930
+   ],
+   "source": [
+    "        UpdateDesertEagleHandoff(Data,DeltaSeconds,bIdleSourceChanged || bIncomingDraw,bViperSingle);",
+    "        // Resolve weapon identity per hand, not from primary inventory or mesh name:",
+    "        // the stock, Venom Bite and Vector Calibration rigs all use the same palm.",
+    "        const bool LeftHand=Data->bDualPistolAim && Data->DualPistolSide==1;",
+    "        bool Strike=false;",
+    "        if(Player && Data->IdleClip && Data->ActionClip)",
+    "        {",
+    "            if(Data->bDualPistolAim)",
+    "            {",
+    "                if(const auto* Dual=Player->FindComponentByClass<UPistolDualWieldComponent>();Dual && Dual->IsActive())",
+    "                {",
+    "                    const auto& H=Dual->Hand(LeftHand?1:0);",
+    "                    Strike=H.bQuickCombatClip && H.Item.Definition==PitViper2011WeaponAssets::Definition",
+    "                        && H.Mesh.Get()==GetSkelMeshComponent() && H.Action.Get()==Data->ActionClip.Get();",
+    "                }",
+    "            }",
+    "            else Strike=bViperSingle && Player->GetWeaponState()==EAKMWeaponState::QuickCombat;",
+    "        }",
+    "        if(bIdleSourceChanged || bIncomingDraw)LastViperStrike.Reset();",
+    "        const bool Returning=Data->IdleClip && OutgoingClip.IsValid() && OutgoingClip.Get()==LastViperStrike.Get()",
+    "            && InterruptBlend.Alpha>UE_SMALL_NUMBER;",
+    "        if(Strike)LastViperStrike=Data->ActionClip.Get();",
+    "        else if(!Returning)LastViperStrike.Reset();",
+    "        // The grip tape and sparse pose profile can change with the same idle clip.",
+    "        const bool NewGrip=bIdleSourceChanged || ViperStrikeProfile.Profile!=Data->GripProfile.Get()",
+    "            || ViperStrikeGrip.BaseRef!=Data->GripIdleBase.Get() || ViperStrikeGrip.FamilyRef!=Data->GripIdleFamily.Get()",
+    "            || ViperStrikeGrip.bEnabled!=bool(Data->bGripIdle && Data->GripIdleBase && Data->GripIdleFamily);",
+    "        ViperStrike.Configure(Strike,LeftHand,NewGrip);",
+    "        ViperOutgoing.Configure(Returning,LeftHand,NewGrip);",
+    "        if(Strike || Returning)",
+    "        {",
+    "            ViperStrikeIdle.SetSequence(Data->IdleClip);",
+    "            ViperStrikeIdle.SetExplicitTime(0.f);",
+    "            ViperOutgoingIdle.SetSequence(Data->IdleClip);",
+    "            ViperOutgoingIdle.SetExplicitTime(0.f);",
+    "            for(auto* Layer:{&ActionBlend,&InterruptBlend})",
+    "            {",
+    "                Layer->bUseGripSpace=true;",
+    "                Layer->bLeftPrimary=LeftHand;",
+    "                Layer->bSupportAvailable=!Data->bDualPistolAim && !MixedRight;",
+    "            }",
+    "        }"
+   ]
+  }
+ ]
+}

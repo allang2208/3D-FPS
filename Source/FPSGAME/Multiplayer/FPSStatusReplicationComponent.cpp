@@ -183,7 +183,14 @@ void UFPSStatusReplicationComponent::CaptureAuthorityState()
     if(const auto* I=GetOwner()->FindComponentByClass<UProgressiveInfectionComponent>())
     {Next.Infection=I->State;Next.InfectedAt=Next.Infection.bActive?Quantize(Now-Next.Infection.ElapsedSeconds):0.;Next.Infection.ElapsedSeconds=0.f;}
     if(const auto* P=GetOwner()->FindComponentByClass<UMaggotPoisonComponent>())
-    {Next.PoisonStacks=P->Stacks;Next.PoisonDecayAt=P->Stacks>0?Quantize(Now+P->DecayLeft):0.;}
+    {
+        Next.PoisonStacks=P->Stacks;
+        if(P->Stacks>0)
+        {
+            Next.PoisonDecayAt=Quantize(Now+P->DecayLeft);
+            Next.PoisonDecayPeriod=P->GetDecayDuration();
+        }
+    }
     if(const auto* F=GetOwner()->FindComponentByClass<UHandBrainFearComponent>())
     {Next.FearExpirations=F->Expirations;Next.FearThreat=F->Threat.Get();}
     if(const auto* Display=GetOwner()->FindComponentByClass<UStatusEffectsComponent>())
@@ -355,8 +362,15 @@ void UFPSStatusReplicationComponent::ApplyState(bool bPublishDisplay)
     {
         auto* P=GetOwner()->FindComponentByClass<UMaggotPoisonComponent>();
         if(!P){P=NewObject<UMaggotPoisonComponent>(GetOwner());GetOwner()->AddInstanceComponent(P);P->RegisterComponent();}
-        const int32 Elapsed=FMath::Max(0,FMath::FloorToInt((Now-State.PoisonDecayAt)/5.)+1);
-        P->Stacks=FMath::Max(0,State.PoisonStacks-Elapsed);P->DecayLeft=P->Stacks>0?FMath::Max(0.,State.PoisonDecayAt+Elapsed*5.-Now):0.f;
+        // Only predict decay for display. The server snapshots the effective
+        // period when applying poison, including reductions on a player.
+        P->DecayDuration=FMath::Max(.1f,State.PoisonDecayPeriod);
+        const double Period=P->DecayDuration;
+        const double Overdue=Now-State.PoisonDecayAt;
+        const int32 Elapsed=Overdue<0. || State.PoisonStacks<=0 ? 0 :
+            int32(FMath::Min(double(State.PoisonStacks),FMath::FloorToDouble(Overdue/Period)+1.));
+        P->Stacks=FMath::Max(0,State.PoisonStacks-Elapsed);
+        P->DecayLeft=P->Stacks>0?float(FMath::Clamp(Elapsed*Period-Overdue,0.,Period)):0.f;
     }
     if(!State.FearExpirations.IsEmpty()||GetOwner()->FindComponentByClass<UHandBrainFearComponent>())
     {

@@ -61,12 +61,14 @@ private:
 
     AActor* FindNextRicochetTarget(const FVector& SearchOrigin, float SearchRadiusCM,
         const AActor* ExcludeTarget = nullptr, const AActor* DeferTarget = nullptr) const;
+    void BeginRicochet(AActor* Target, const FVector& Origin);
     bool FindNearbyHardSurfaceBounce(const FVector& ImpactOrigin, const AActor* LastTarget,
         FVector& OutBouncePoint, FVector& OutBounceNormal) const;
     bool ApplyAuthoritativeEnemyHit(AActor* Target, const FVector& HitPoint, const FVector& HitDir,
         float DamageScale = 1.f, float ToughnessOverride = -1.f, float StunOverride = -1.f,
         bool bAllowRepeatTarget = false, bool bIsReturnSweep = false);
     void ApplyReturnSweepHits(const FVector& SegStart, const FVector& SegEnd);
+    void RecordContact(bool bTrainingTarget, bool bRepeat, bool bDirectKill);
     void TriggerJudgmentVortex(const FVector& ImpactOrigin);
     bool TryStartSurfaceRebound(AActor* LastTarget, const FVector& ImpactOrigin);
     void AdvanceAfterEnemyHit(AActor* JustHitTarget, const FVector& ImpactOrigin);
@@ -99,8 +101,10 @@ private:
     float LastStepSpeed = 2200.f;
 
     TWeakObjectPtr<AActor> CurrentTarget;
+    TWeakObjectPtr<AActor> LostTarget;
     TWeakObjectPtr<AActor> LastHitTarget;
     TWeakObjectPtr<AActor> PingPongTarget;
+    FVector RicochetOrigin = FVector::ZeroVector;
     FVector PingPongApex = FVector::ZeroVector;
     FVector SurfaceBounceNormal = FVector::UpVector;
     FVector LastSurfaceBouncePoint = FVector::ZeroVector;
@@ -110,7 +114,9 @@ private:
     TMap<TWeakObjectPtr<AActor>, int32> TargetHitCounts;
     int32 EscalateStacks = 0;
     int32 TargetsHit = 0;
+    int32 TrainingHits = 0;
     int32 Kills = 0;
+    float RefluxKillWeight = 0.f;
     int32 SurfaceBounceIndex = 0;
     bool bUsedWallBank = false;
     bool bOpenedWithWallBank = false;

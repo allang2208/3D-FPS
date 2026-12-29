@@ -113,14 +113,6 @@ FString ConciseBarLabel(const FColdSteelTooltipRow& Row)
     else if (Text == TEXT("单次攻击体力")) Text = TEXT("攻击耗体");
     return Row.bBarLowerBetter ? (Text + TEXT(" ↓")) : Text;
 }
-const FLinearColor& TraitColor(const FString& Icon)
-{
-    if(Icon==TEXT("special")) return ColdSteelUI::ItemTraitSpecial;
-    if(Icon==TEXT("magic")) return ColdSteelUI::ItemTraitMagic;
-    if(Icon==TEXT("mechanic")) return ColdSteelUI::ItemTraitMechanic;
-    if(Icon==TEXT("drawback")) return ColdSteelUI::ItemTraitDrawback;
-    return ColdSteelUI::ItemTraitNeutral;
-}
 }
 
 float UColdSteelItemTooltip::InnerWidth()const{return FMath::Max(1.f,(WidthPixels-36)/Scale);}
@@ -1175,7 +1167,7 @@ void UColdSteelItemTooltip::BuildCards()
 
     Vertical=WidgetTree->ConstructWidget<UColdSteelScrollBox>();
     Vertical->SetAllowOverscroll(false);
-    ColdSteelUI::ConfigureGoldScrollBox(Vertical,6/Scale);
+    ColdSteelUI::ConfigureGoldScrollBox(Vertical,6/Scale,FMargin(4.f/Scale,0.f,0.f,0.f));
     Vertical->SetConsumeMouseWheel(EConsumeMouseWheel::WhenScrollingPossible);
     BodyHeight->SetContent(Vertical);
 

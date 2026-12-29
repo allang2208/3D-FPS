@@ -1,0 +1,31 @@
+{
+ "target": "Source/FPSGAME/UI/ArtisanRefitAnchors.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    16,
+    19
+   ],
+   "source": [
+    "#include \"../Weapons/M1911SplitBolt.h\"",
+    "#include \"../Weapons/PitViperVenomBite.h\"",
+    "#include \"../Weapons/M1911DeadeyeBounty.h\"",
+    "#include \"Components/SkeletalMeshComponent.h\""
+   ]
+  },
+  {
+   "lines": [
+    324,
+    329
+   ],
+   "source": [
+    "        if (Key == TEXT(\"optic\"))    return Set(0.0, -3.96, 4.10);",
+    "        const bool bLongViper=PitViperVenomBite::Extended(Body);",
+    "        if (Key == TEXT(\"body\"))     return Set(0.0, bLongViper ? 5.3 : 3.0, 2.90);",
+    "        if (Key == TEXT(\"muzzle\"))   return Set(0.0, bLongViper ? 13.3509+(Body==PitViperVenomBite::VectorId?PitViperVenomBite::VectorCrownShift:PitViperVenomBite::CrownShift) : 13.30, 2.61);",
+    "        if (Key == TEXT(\"tactical\")) return Set(0.0, 10.00, -0.20);",
+    "        if (Key == TEXT(\"trigger\"))  return Set(0.0, 1.22, -1.53);"
+   ]
+  }
+ ]
+}

@@ -18,6 +18,7 @@ public:
     UPoisonMaggotVenomFX();
     void AddTrail(const FVector& Position, const FVector& Velocity, bool bMist);
     void AddImpact(const FHitResult& Hit, const FVector& IncomingVelocity);
+    bool AddViperImpact(const FVector& Point,const FVector& Normal,const FVector& Travel,bool bBody);
     void AddM14Muzzle(const FVector& Position,const FVector& Velocity);
     void AddM14Trail(const FVector& Position,const FVector& Velocity,int32 Sample);
     void AddM14Impact(const FHitResult& Hit,const FVector& IncomingVelocity);
@@ -74,4 +75,24 @@ private:
     int32 M14FilmCursor=0;
     void InitializeM14Films(UWorld& World);
     void TickM14Films(float DeltaTime);
+
+    // A single, dense, colourable droplet batch per world. A frame with no live effects never ticks.
+    static constexpr int32 ViperLimit=48;
+    struct FViperDrop
+    {
+        FVector Origin,Velocity,Normal;
+        float Age,Life,Width,Elongation,Drag;
+    };
+    struct FViperRecent { FVector Point=FVector::ZeroVector; double Time=-1.; };
+    UPROPERTY() TObjectPtr<UMaterialInterface> ViperPigment;
+    UPROPERTY(Transient) TObjectPtr<UInstancedStaticMeshComponent> ViperRenderer;
+    TArray<FViperDrop> ViperDrops;
+    TArray<FTransform> ViperTransforms;
+    FViperRecent ViperRecent[8];
+    uint8 ViperCursor=0;
+    FRandomStream ViperRandom{772291};
+    float ViperTokens=24.f;
+    double ViperBudgetAt=0.;
+    void InitializeViper(UWorld& World);
+    void TickViper(float DeltaTime);
 };

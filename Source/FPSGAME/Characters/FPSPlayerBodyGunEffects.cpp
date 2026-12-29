@@ -1,4 +1,5 @@
 #include "FPSPlayerBodyComponent.h"
+#include "../Weapons/VectorCalibration.h"
 #include "FPSBodyWeaponMeshComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "../Weapons/FPSWeaponFXComponent.h"
@@ -319,6 +320,7 @@ void UFPSPlayerBodyComponent::ClearGunPresentation()
 }
 void UFPSPlayerBodyComponent::BuildGunPresentation(const FFPSBodyWeapon& W,UFPSBodyWeaponMeshComponent* Mesh)
 {
+    if(Mesh)UVectorCalibrationScreens::Bind(Character.Get(),Mesh,W.GunInstance);
     if(!Character.IsValid()||Character->IsLocallyControlled()||W.GunInstance.IsEmpty()||W.AttachHand>1)return;
     auto& Hand=RemoteGunHands[W.AttachHand];Hand.Instance=W.GunInstance;
     auto* FX=NewObject<UFPSWeaponFXComponent>(GetOwner(),NAME_None,RF_Transient);Hand.FX=FX;

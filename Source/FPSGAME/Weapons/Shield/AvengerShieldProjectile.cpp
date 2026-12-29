@@ -6,7 +6,7 @@
 #include "ShieldAudioSubsystem.h"
 #include "ShieldImpactFXSubsystem.h"
 #include "../MeleeGuardComponent.h"
-#include "../FPSMeleeLightningComponent.h"
+#include "ShieldThrowTargeting.h"
 #include "../../FPSGAMECharacter.h"
 #include "../../Combat/CombatStatusFormula.h"
 #include "../../Dungeons/WardBreakableGlass.h"
@@ -15,6 +15,7 @@
 #include "../../Movement/HorseRiderComponent.h"
 #include "../../Movement/StableRidingHorse.h"
 #include "../../Multiplayer/ColdSteelPlayerState.h"
+#include "../../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../../Skills/ColdSteelSkillRules.h"
 #include "../../Skills/ColdSteelSkillTree.h"
 #include "../../Skills/MagicOcclusion.h"
@@ -34,36 +35,7 @@
 
 namespace
 {
-FVector TargetChestPoint(const AActor* Target)
-{
-    if (!IsValid(Target)) return FVector::ZeroVector;
-    FVector Pos = Target->GetActorLocation();
-    if (const auto* Cap = Target->FindComponentByClass<UCapsuleComponent>())
-    {
-        Pos.Z += Cap->GetScaledCapsuleHalfHeight() * 0.22f;
-    }
-    else
-    {
-        Pos.Z += 35.f;
-    }
-    return Pos;
-}
-
-float TargetHorizontalRadius(const AActor* Target)
-{
-    if (const auto* Cap = Target ? Target->FindComponentByClass<UCapsuleComponent>() : nullptr)
-        return FMath::Clamp(Cap->GetScaledCapsuleRadius(), 24.f, 220.f);
-    return 36.f;
-}
-
-bool IsValidShieldThrowEnemy(const AActor* Candidate, const AFPSGAMECharacter* Owner)
-{
-    if (!IsValid(Candidate) || !IsValid(Owner) || Candidate == Owner) return false;
-    if (Candidate->ActorHasTag(TEXT("Friendly"))) return false;
-    const auto* Combat = Candidate->FindComponentByClass<UMonsterCombatComponent>();
-    if (!Combat || Combat->IsDead()) return false;
-    return UFPSMeleeLightningComponent::IsEnemy(const_cast<AActor*>(Candidate), const_cast<AFPSGAMECharacter*>(Owner));
-}
+constexpr float ShieldSurfaceOffsetCM = 16.f;
 
 float ResolveSurfaceReboundMinDistCM()
 {
@@ -235,7 +207,9 @@ void AAvengerShieldProjectile::InitializeThrow(AFPSGAMECharacter* InOwner, UCold
     ReturnElapsed = 0.f;
     OutboundTraveledCM = 0.f;
     TargetsHit = 0;
+    TrainingHits = 0;
     Kills = 0;
+    RefluxKillWeight = 0.f;
     EscalateStacks = 0;
     bUsedWallBank = false;
     bOpenedWithWallBank = false;
@@ -248,6 +222,7 @@ void AAvengerShieldProjectile::InitializeThrow(AFPSGAMECharacter* InOwner, UCold
     ReturnHitActors.Reset();
     TargetHitCounts.Reset();
     CurrentTarget.Reset();
+    LostTarget.Reset();
     LastHitTarget.Reset();
     PingPongTarget.Reset();
     PingPongApex = FVector::ZeroVector;
@@ -286,14 +261,16 @@ void AAvengerShieldProjectile::CancelSilently()
             if (auto* Status = Pawn->FindComponentByClass<UCombatStatusFormula>())
             {
                 Status->ClearShieldThrowFlightWard();
+                if (CastSnapshot.SynergyActionSpeedBonus > 0.f || CastSnapshot.SynergyRightHandDamageBonus > 0.f)
+                    Status->AddShieldThrowSynergy(0.f, 0.f, 0.f);
             }
-            if (Profile.IsValid() && TargetsHit > 0)
+            if (Profile.IsValid() && Profile->RuntimePawn() == Pawn && (TrainingHits > 0 || Kills > 0))
             {
-                Profile->TrainShieldThrow(TargetsHit, Kills);
+                Profile->TrainShieldThrow(TrainingHits, Kills);
             }
             if (auto* PS = Pawn->GetPlayerState<AColdSteelPlayerState>())
             {
-                PS->NotifyServerShieldThrowEnded(this);
+                PS->NotifyServerShieldThrowEnded(this, true);
             }
         }
     }
@@ -321,18 +298,15 @@ void AAvengerShieldProjectile::FellOutOfWorld(const UDamageType& dmgType)
 void AAvengerShieldProjectile::Destroyed()
 {
     if (DiscMesh) ColdSteelModularShield::Clear(DiscMesh);
-    // Safety net: if actor is destroyed unexpectedly before notifying return, unlock owner's left hand cleanly.
-    if (HasAuthority() && !bReturnCompleted)
-    {
-        CompleteReturnToHand();
-    }
+    // External destruction is a cancellation, not a successful catch.
+    if (HasAuthority() && !bReturnCompleted) CancelSilently();
     Super::Destroyed();
 }
 
 void AAvengerShieldProjectile::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
-    const float Dt = FMath::Clamp(DeltaTime, 0.f, 0.05f);
+    const float Dt = FMath::Clamp(DeltaTime, 0.f, 0.25f);
     if (Dt <= KINDA_SMALL_NUMBER) return;
 
     if (DiscMesh && (!DiscMesh->GetStaticMesh() || !bModularVisualApplied) && GetNetMode() != NM_DedicatedServer && !IsRunningDedicatedServer())
@@ -340,10 +314,17 @@ void AAvengerShieldProjectile::Tick(float DeltaTime)
         ConfigureVisualMesh(FString());
     }
 
-    FlightElapsed += Dt;
     if (HasAuthority())
     {
-        TickAuthorityFlight(Dt);
+        // Keep the 50 ms sweep budget without making a low-tick server lose time
+        // against the PlayerState timeout. Never tick a completed flight again.
+        for (float Left = Dt; Left > KINDA_SMALL_NUMBER && !bReturnCompleted && !IsActorBeingDestroyed();)
+        {
+            const float Step = FMath::Min(Left, 0.05f);
+            Left -= Step;
+            FlightElapsed += Step;
+            TickAuthorityFlight(Step);
+        }
     }
     if (!IsActorBeingDestroyed())
     {
@@ -426,76 +407,19 @@ FTransform AAvengerShieldProjectile::ResolveOwnerCatchTransform() const
 AActor* AAvengerShieldProjectile::FindNextRicochetTarget(const FVector& SearchOrigin, float SearchRadiusCM,
     const AActor* ExcludeTarget, const AActor* DeferTarget) const
 {
-    UWorld* World = GetWorld();
-    AFPSGAMECharacter* Pawn = OwnerPawn.Get();
-    if (!World || !IsValid(Pawn) || SearchRadiusCM <= 10.f) return nullptr;
+    return ShieldThrowTargeting::NextEnemy(GetWorld(), OwnerPawn.Get(), SearchOrigin, SearchRadiusCM,
+        HitActors, CastSnapshot.bBoomerangDuelistCore, ExcludeTarget, DeferTarget, LostTarget.Get());
+}
 
-    TArray<FOverlapResult> Overlaps;
-    FCollisionQueryParams OverlapQuery(SCENE_QUERY_STAT(ShieldThrowRicochet), false, this);
-    OverlapQuery.AddIgnoredActor(Pawn);
-    FCollisionObjectQueryParams ObjParams;
-    ObjParams.AddObjectTypesToQuery(ECC_Pawn);
-    ObjParams.AddObjectTypesToQuery(ECC_WorldDynamic);
-    ObjParams.AddObjectTypesToQuery(ECC_PhysicsBody);
-    World->OverlapMultiByObjectType(Overlaps, SearchOrigin, FQuat::Identity, ObjParams,
-        FCollisionShape::MakeSphere(SearchRadiusCM + 80.f), OverlapQuery);
-
-    FCollisionQueryParams OcclusionQuery(SCENE_QUERY_STAT(ShieldThrowRicochetLOS), true, this);
-    OcclusionQuery.AddIgnoredActor(Pawn);
-    if (const AActor* Mount = UHorseRiderComponent::MountOf(Pawn)) OcclusionQuery.AddIgnoredActor(Mount);
-
-    const float MaxDistSq = FMath::Square(SearchRadiusCM + 80.f);
-    AActor* BestFresh = nullptr;
-    float BestFreshDistSq = MaxDistSq;
-    AActor* BestRepeatOther = nullptr;
-    float BestRepeatOtherDistSq = MaxDistSq;
-    AActor* BestDeferred = nullptr;
-    float BestDeferredDistSq = MaxDistSq;
-
-    TSet<AActor*> Checked;
-    for (const FOverlapResult& Ov : Overlaps)
-    {
-        AActor* Cand = Ov.GetActor();
-        if (!Cand || Checked.Contains(Cand) || Cand == ExcludeTarget) continue;
-        Checked.Add(Cand);
-
-        const bool bAlreadyHit = HitActors.Contains(Cand);
-        if (bAlreadyHit && !CastSnapshot.bBoomerangDuelistCore) continue;
-        if (!IsValidShieldThrowEnemy(Cand, Pawn)) continue;
-
-        const float Radius = TargetHorizontalRadius(Cand);
-        const FVector Chest = TargetChestPoint(Cand);
-        const float Dist = FVector::Dist(SearchOrigin, Chest);
-        if (Dist > SearchRadiusCM + Radius) continue;
-        if (!MagicOcclusion::HasExposure(World, Cand, SearchOrigin, OcclusionQuery, Pawn)) continue;
-
-        const float DistSq = FVector::DistSquared(SearchOrigin, Chest);
-        if (!bAlreadyHit)
-        {
-            if (DistSq < BestFreshDistSq)
-            {
-                BestFreshDistSq = DistSq;
-                BestFresh = Cand;
-            }
-        }
-        else if (Cand != DeferTarget)
-        {
-            if (DistSq < BestRepeatOtherDistSq)
-            {
-                BestRepeatOtherDistSq = DistSq;
-                BestRepeatOther = Cand;
-            }
-        }
-        else if (DistSq < BestDeferredDistSq)
-        {
-            BestDeferredDistSq = DistSq;
-            BestDeferred = Cand;
-        }
-    }
-
-    if (BestFresh) return BestFresh;
-    if (BestRepeatOther) return BestRepeatOther;
-    return BestDeferred;
+void AAvengerShieldProjectile::BeginRicochet(AActor* Target, const FVector& Origin)
+{
+    CurrentTarget = Target;
+    PingPongTarget.Reset();
+    RicochetOrigin = Origin;
+    RicochetLegElapsed = 0.f;
+    FlightState = EAvengerShieldFlightState::Ricochet;
+    ReplicatedState = static_cast<uint8>(FlightState);
+    TravelDir = (ShieldThrowTargeting::Chest(Target) - Origin).GetSafeNormal(SMALL_NUMBER, TravelDir);
 }
 
 bool AAvengerShieldProjectile::FindNearbyHardSurfaceBounce(const FVector& ImpactOrigin, const AActor* LastTarget,
@@ -505,21 +429,22 @@ bool AAvengerShieldProjectile::FindNearbyHardSurfaceBounce(const FVector& Impact
     AFPSGAMECharacter* Pawn = OwnerPawn.Get();
     if (!World || !IsValid(Pawn) || !IsValid(LastTarget)) return false;
 
-    const FVector TargetChest = TargetChestPoint(LastTarget);
-    const float TargetRad = TargetHorizontalRadius(LastTarget);
+    const FVector TargetChest = ShieldThrowTargeting::Chest(LastTarget);
+    const float TargetRad = ShieldThrowTargeting::Radius(LastTarget);
     float TargetHalfHeight = 88.f;
     if (const auto* Cap = LastTarget->FindComponentByClass<UCapsuleComponent>())
     {
         TargetHalfHeight = FMath::Clamp(Cap->GetScaledCapsuleHalfHeight(), 40.f, 260.f);
     }
 
-    // Keep probe origin at least at chest height so consecutive ground rebounds never collapse downward toward the target's feet.
-    FVector ProbeOrigin = ImpactOrigin;
-    ProbeOrigin.Z = FMath::Max(ProbeOrigin.Z, TargetChest.Z);
+    // The radius belongs to the survivor, even if the other target died in flight.
+    const FVector ProbeOrigin = TargetChest;
+    if (FVector::DistSquared(ImpactOrigin, TargetChest) > FMath::Square(CastSnapshot.RicochetRadiusCM + TargetRad))
+        return false;
 
     const float BaseMinDistCM = ResolveSurfaceReboundMinDistCM();
     const float MinDistCM = FMath::Max(BaseMinDistCM, TargetRad + 170.f);
-    const float MinGroundHorizCM = FMath::Max(MinDistCM * 0.90f, TargetRad + 165.f);
+    const float MinGroundHorizCM = FMath::Max3(200.f, MinDistCM * 0.90f, TargetRad + 165.f);
     const float SearchRadiusCM = FMath::Clamp(
         FMath::Max3(CastSnapshot.LonePingPongDistanceCM, TargetHalfHeight * 1.45f + 220.f, MinDistCM + 160.f),
         MinDistCM + 120.f, 650.f);
@@ -528,22 +453,18 @@ bool AAvengerShieldProjectile::FindNearbyHardSurfaceBounce(const FVector& Impact
     FCollisionQueryParams SurfaceQuery(SCENE_QUERY_STAT(ShieldThrowSurfaceRebound), true, this);
     SurfaceQuery.AddIgnoredActor(Pawn);
     SurfaceQuery.AddIgnoredActor(LastTarget);
+    ShieldThrowTargeting::IgnoreFallen(SurfaceQuery, HitActors, LostTarget.Get());
     if (RiderMount) SurfaceQuery.AddIgnoredActor(RiderMount);
 
     FCollisionObjectQueryParams SurfaceObj;
     SurfaceObj.AddObjectTypesToQuery(ECC_WorldStatic);
     SurfaceObj.AddObjectTypesToQuery(ECC_WorldDynamic);
 
-    FCollisionQueryParams OcclusionQuery(SCENE_QUERY_STAT(ShieldThrowSurfaceReboundLOS), true, this);
-    OcclusionQuery.AddIgnoredActor(Pawn);
-    if (RiderMount) OcclusionQuery.AddIgnoredActor(RiderMount);
-
     const FVector ToOwner2D = (Pawn->GetActorLocation() - TargetChest).GetSafeNormal2D(SMALL_NUMBER, -TravelDir.GetSafeNormal2D());
     const float BaseYawRad = FMath::Atan2(ToOwner2D.Y, ToOwner2D.X)
         + FMath::DegreesToRadians(35.f + float(SurfaceBounceIndex) * 135.f);
 
-    TArray<FVector> RayDirs;
-    RayDirs.Reserve(24);
+    TArray<FVector, TInlineAllocator<24>> RayDirs;
     auto AddDir = [&RayDirs](float YawRad, float PitchDeg)
     {
         const float PitchRad = FMath::DegreesToRadians(PitchDeg);
@@ -551,9 +472,12 @@ bool AAvengerShieldProjectile::FindNearbyHardSurfaceBounce(const FVector& Impact
         RayDirs.Add(FVector(FMath::Cos(YawRad) * CosP, FMath::Sin(YawRad) * CosP, FMath::Sin(PitchRad)).GetSafeNormal());
     };
 
-    // Multi-tier oblique fan (no straight-down or steep pogo rays):
-    // 6 horizontal wall/pillar rays, 6 mid-shallow ground rays (-20d), 6 very-shallow ground rays (-12d for short enemies/slopes),
-    // 4 moderate ground rays (-30d for tall bosses/uphill slopes), and 2 ceiling/arch rays (+34d).
+    // Keep the 24-ray budget. Fixed pitches can miss an entire flat floor for short or tall
+    // enemies. Aim six rays at a ring outside the feet, accounting for the swept sphere.
+    constexpr float ProbeRadiusCM = 8.f;
+    const float FloorDrop = TargetHalfHeight * 1.22f - ProbeRadiusCM;
+    const float FloorRun = FMath::Max(MinGroundHorizCM + 65.f, 285.f);
+    const float FloorPitch = -FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan2(FloorDrop, FloorRun)), 5.f, 38.f);
     for (int32 i = 0; i < 6; ++i)
     {
         AddDir(BaseYawRad + FMath::DegreesToRadians(float(i) * 60.f), 5.f);
@@ -564,7 +488,7 @@ bool AAvengerShieldProjectile::FindNearbyHardSurfaceBounce(const FVector& Impact
     }
     for (int32 i = 0; i < 6; ++i)
     {
-        AddDir(BaseYawRad + FMath::DegreesToRadians(float(i) * 60.f + 40.f), -12.f);
+        AddDir(BaseYawRad + FMath::DegreesToRadians(float(i) * 60.f + 40.f), FloorPitch);
     }
     for (int32 i = 0; i < 4; ++i)
     {
@@ -587,24 +511,20 @@ bool AAvengerShieldProjectile::FindNearbyHardSurfaceBounce(const FVector& Impact
     {
         Hits.Reset();
         World->SweepMultiByObjectType(Hits, ProbeOrigin, ProbeOrigin + Dir * SearchRadiusCM, FQuat::Identity,
-            SurfaceObj, FCollisionShape::MakeSphere(8.f), SurfaceQuery);
+            SurfaceObj, FCollisionShape::MakeSphere(ProbeRadiusCM), SurfaceQuery);
 
         for (const FHitResult& WH : Hits)
         {
             AActor* HitAct = WH.GetActor();
             if (!HitAct || HitAct == Pawn || HitAct == RiderMount || HitAct == LastTarget) continue;
             if (UWardBreakableGlass::IntactPane(HitAct)) continue;
-            if (IsValidShieldThrowEnemy(HitAct, Pawn) || HitAct->ActorHasTag(TEXT("Friendly"))) continue;
-            if (WH.Component.IsValid() && WH.Component->GetCollisionResponseToChannel(ECC_Visibility) == ECR_Ignore) continue;
+            if (!ShieldThrowTargeting::CanBankOn(WH)) continue;
             if (WH.bStartPenetrating || WH.ImpactPoint.IsNearlyZero()) continue;
 
             const FVector HitPt(WH.ImpactPoint);
-            const float DistFromProbe = FVector::Dist(ProbeOrigin, HitPt);
-            if (DistFromProbe > SearchRadiusCM) break;
-
             const float DistFromChest = FVector::Dist(TargetChest, HitPt);
-            const float DistFromImpact = FVector::Dist(ImpactOrigin, HitPt);
-            if (DistFromChest < MinDistCM || DistFromImpact < MinDistCM * 0.90f) break;
+            if (DistFromChest < MinDistCM || DistFromChest > SearchRadiusCM) break;
+            if (FVector::DistSquared(ImpactOrigin, HitPt) < FMath::Square(BaseMinDistCM)) break;
 
             const FVector Normal = WH.ImpactNormal.GetSafeNormal(SMALL_NUMBER, -Dir);
             // Ground / floor anti-pogo gate: never bounce directly under the target's feet.
@@ -613,28 +533,26 @@ bool AAvengerShieldProjectile::FindNearbyHardSurfaceBounce(const FVector& Impact
                 break;
             }
 
-            const FVector BouncePt = HitPt + Normal * 16.f;
-            if (!MagicOcclusion::HasExposure(World, const_cast<AActor*>(LastTarget), BouncePt, OcclusionQuery, Pawn))
-            {
+            const FVector BouncePt = HitPt + Normal * ShieldSurfaceOffsetCM;
+            if (bHasLastSurfaceBounce && FVector::DistSquared(HitPt, LastSurfaceBouncePoint) < FMath::Square(220.f))
                 break;
-            }
 
             float Score = 300.f - FMath::Abs(DistFromChest - IdealDistCM) * 0.70f;
             if (FMath::Abs(Normal.Z) < 0.65f)
             {
                 Score += 110.f; // Prefer dramatic nearby walls & pillars when available; ground still wins in open areas.
             }
-            if (bHasLastSurfaceBounce)
-            {
-                const float DistFromPrev = FVector::Dist(BouncePt, LastSurfaceBouncePoint);
-                if (DistFromPrev >= 220.f) Score += 200.f;
-                else if (DistFromPrev < 160.f) Score -= 320.f;
-            }
             const float OwnerDot = FVector::DotProduct((BouncePt - TargetChest).GetSafeNormal2D(), ToOwner2D);
             Score += OwnerDot * 55.f;
 
             if (Score > BestScore)
             {
+                // Check both actual legs. The shield may be away from the survivor when a
+                // locked target dies, and the chest probe alone cannot see that intervening wall.
+                FHitResult Block;
+                if (MagicOcclusion::TraceBlocker(World, ImpactOrigin, BouncePt, SurfaceQuery, Block, Pawn)
+                    || !MagicOcclusion::HasExposure(World, LastTarget, BouncePt, SurfaceQuery, Pawn))
+                    break;
                 BestScore = Score;
                 BestPoint = BouncePt;
                 BestNormal = Normal;
@@ -650,26 +568,33 @@ bool AAvengerShieldProjectile::FindNearbyHardSurfaceBounce(const FVector& Impact
     return true;
 }
 
+void AAvengerShieldProjectile::RecordContact(bool bTrainingTarget, bool bRepeat, bool bDirectKill)
+{
+    ++TargetsHit;
+    if (!bTrainingTarget) return;
+    ++TrainingHits;
+    if (bDirectKill)
+    {
+        ++Kills;
+        RefluxKillWeight += bRepeat ? 0.5f : 1.f;
+    }
+}
+
 bool AAvengerShieldProjectile::ApplyAuthoritativeEnemyHit(AActor* Target, const FVector& HitPoint, const FVector& HitDir,
     float DamageScale, float ToughnessOverride, float StunOverride, bool bAllowRepeatTarget, bool bIsReturnSweep)
 {
     AFPSGAMECharacter* Pawn = OwnerPawn.Get();
     UWorld* World = GetWorld();
-    if (!World || !IsValid(Pawn) || !IsValidShieldThrowEnemy(Target, Pawn))
+    if (!World || !IsValid(Pawn) || !ShieldThrowTargeting::IsEnemy(Target, Pawn))
         return false;
 
     const bool bWasAlreadyHit = HitActors.Contains(Target);
     if (!bAllowRepeatTarget && bWasAlreadyHit)
         return false;
 
-    int32& HitCountOnTarget = TargetHitCounts.FindOrAdd(Target);
-    const int32 PriorHitsOnTarget = HitCountOnTarget;
-
-    HitActors.Add(Target);
-    LastHitTarget = Target;
-    LastEnemyHitPoint = HitPoint;
     auto* Combat = Target->FindComponentByClass<UMonsterCombatComponent>();
     if (!Combat || Combat->IsDead()) return false;
+    const int32 PriorHitsOnTarget = bIsReturnSweep ? 0 : TargetHitCounts.FindRef(Target);
 
     const FVector SafeDir = HitDir.GetSafeNormal(SMALL_NUMBER, TravelDir);
     const FVector PushDir2D = SafeDir.GetSafeNormal2D(SMALL_NUMBER, Pawn->GetActorForwardVector().GetSafeNormal2D());
@@ -720,7 +645,10 @@ bool AAvengerShieldProjectile::ApplyAuthoritativeEnemyHit(AActor* Target, const 
         {
             EscalateStacks = FMath::Min(MaxEscalate, EscalateStacks + 1);
         }
-        ++HitCountOnTarget;
+        TargetHitCounts.Add(Target, PriorHitsOnTarget + 1);
+        LostTarget.Reset();
+        LastHitTarget = Target;
+        LastEnemyHitPoint = HitPoint;
     }
     const float EscalateBonus = bIsReturnSweep ? 0.f : (CastSnapshot.BounceDamageBonusPerHit * float(FMath::Clamp(EscalateStacks, 0, MaxEscalate)));
     float EffectiveDamage = CastSnapshot.Damage * EffectiveScale * (1.f + EscalateBonus);
@@ -731,13 +659,6 @@ bool AAvengerShieldProjectile::ApplyAuthoritativeEnemyHit(AActor* Target, const 
         EffectiveDamage *= (1.f + CastSnapshot.BrokenExecuteBonus);
     }
 
-    // 单手协战 (oneHandSynergy) boosts ONLY right-hand weapons -> divide out owner synergy multiplier on shield hits!
-    if (const auto* OwnerStatus = Pawn->FindComponentByClass<UCombatStatusFormula>())
-    {
-        const float SynergyMul = OwnerStatus->ShieldThrowSynergyDamageMultiplier();
-        if (SynergyMul > 1.001f)
-            EffectiveDamage /= SynergyMul;
-    }
     EffectiveDamage = FMath::RoundToFloat(EffectiveDamage);
 
     const float UseToughness = ToughnessOverride >= 0.f
@@ -760,18 +681,18 @@ bool AAvengerShieldProjectile::ApplyAuthoritativeEnemyHit(AActor* Target, const 
     Shot.AttackMeta = ShieldThrow::AttackMeta;
     Shot.ToughnessDamageMultiplier = ToughnessMul;
 
+    // Training requires a living enemy. Take this snapshot before a lethal contact.
+    const bool bTrainTarget = ColdSteelSkills::IsMasteryTrainingTarget(Pawn, Target);
+    HitActors.Add(Target);
     FWeaponDamageResult DamageResult;
     const float Applied = ColdSteelSkills::ApplyHit(Pawn, Hit, EffectiveDamage, PushDir2D, Shot, &DamageResult);
-    const bool bKilled = Combat->IsDead();
-    const bool bTrainTarget = ColdSteelSkills::IsMasteryTrainingTarget(Pawn, Target);
-
-    ++TargetsHit;
-    if (bKilled && bTrainTarget) ++Kills;
+    const bool bKilled = DamageResult.bKilled || (IsValid(Combat) && Combat->IsDead());
+    RecordContact(bTrainTarget, bWasAlreadyHit, DamageResult.bKilled);
 
     if (Applied > 0.f || bKilled)
     {
         Pawn->NotifyConfirmedWeaponHit(Target, Applied, &DamageResult, false);
-        if (!bKilled)
+        if (!bKilled && IsValid(Target) && IsValid(Combat))
         {
             if (CastSnapshot.ModBleedChance > 0.f && CastSnapshot.ModBleedStacks > 0
                 && (CastSnapshot.ModBleedChance >= 1.f - KINDA_SMALL_NUMBER || FMath::FRand() < CastSnapshot.ModBleedChance))
@@ -829,7 +750,7 @@ bool AAvengerShieldProjectile::ApplyAuthoritativeEnemyHit(AActor* Target, const 
     }
     else if (auto* PS = Pawn->GetPlayerState<AColdSteelPlayerState>())
     {
-        PS->ClientShieldThrowEvent(1, HitPoint, TargetsHit, Kills);
+        PS->SendShieldThrowEvent(this, 1, HitPoint, TargetsHit, Kills);
     }
     UMeleeGuardComponent::BroadcastShieldCombatEvent(Pawn, 0, HitPoint, PushDir2D, 1.05f, bPlayLocalFX);
     return true;
@@ -850,12 +771,6 @@ void AAvengerShieldProjectile::TriggerJudgmentVortex(const FVector& ImpactOrigin
     const float Toughness = bBankEmpowered ? CastSnapshot.BankVortexToughness : CastSnapshot.VortexToughness;
     if (RadiusCM <= 10.f || DamageRatio <= 0.f) return;
 
-    const float SynergyDiv = [&]()
-    {
-        const auto* S = Pawn->FindComponentByClass<UCombatStatusFormula>();
-        return (S && S->ShieldThrowSynergyDamageMultiplier() > 1.001f) ? S->ShieldThrowSynergyDamageMultiplier() : 1.f;
-    }();
-
     TArray<FOverlapResult> Overlaps;
     FCollisionQueryParams Query(SCENE_QUERY_STAT(ShieldThrowVortex), false, this);
     Query.AddIgnoredActor(Pawn);
@@ -867,21 +782,35 @@ void AAvengerShieldProjectile::TriggerJudgmentVortex(const FVector& ImpactOrigin
         FCollisionShape::MakeSphere(RadiusCM + 80.f), Query);
 
     FCollisionQueryParams OcclusionQuery(SCENE_QUERY_STAT(ShieldThrowVortexLOS), true, this);
+    if (LastHitTarget.IsValid()) OcclusionQuery.AddIgnoredActor(LastHitTarget.Get());
+    ShieldThrowTargeting::IgnoreFallen(OcclusionQuery, HitActors);
     OcclusionQuery.AddIgnoredActor(Pawn);
     if (const AActor* Mount = UHorseRiderComponent::MountOf(Pawn)) OcclusionQuery.AddIgnoredActor(Mount);
 
     const FColdSteelItem* ShieldItem = Profile.IsValid() ? Profile->ActiveShield() : nullptr;
-    const float ToughnessMul = FMath::Max(0.1f, Toughness / FMath::Max(1.f, MeleeToughness::ShieldThrowBase));
+    if (!ShieldItem) return;
+    // One immutable source for the whole wave. An earlier victim's kill can
+    // replace the profile's inventory and invalidate a borrowed item pointer.
+    FColdSteelSkillShot Shot = ColdSteelSkills::Snapshot(Pawn, ShieldItem, false);
+    Shot.MasteryId = NAME_None;
+    Shot.bRifle = false;
+    Shot.bPistol = false;
+    Shot.bMelee = true;
+    Shot.bMeleeStrike = true;
+    Shot.WeakpointPercent = 0.f;
+    Shot.AttackForm = EMonsterAttackForm::Blunt;
+    Shot.AttackMeta = ShieldThrow::AttackMeta;
+    Shot.ToughnessDamageMultiplier = FMath::Max(0.1f, Toughness / FMath::Max(1.f, MeleeToughness::ShieldThrowBase));
 
     TSet<AActor*> Affected;
     for (const FOverlapResult& Ov : Overlaps)
     {
         AActor* Cand = Ov.GetActor();
-        if (!Cand || Affected.Contains(Cand) || !IsValidShieldThrowEnemy(Cand, Pawn)) continue;
+        if (!Cand || Affected.Contains(Cand) || !ShieldThrowTargeting::IsEnemy(Cand, Pawn)) continue;
         Affected.Add(Cand);
 
-        const float TargetRad = TargetHorizontalRadius(Cand);
-        const FVector Chest = TargetChestPoint(Cand);
+        const float TargetRad = ShieldThrowTargeting::Radius(Cand);
+        const FVector Chest = ShieldThrowTargeting::Chest(Cand);
         if (FVector::Dist(ImpactOrigin, Chest) > RadiusCM + TargetRad) continue;
         if (!MagicOcclusion::HasExposure(World, Cand, ImpactOrigin, OcclusionQuery, Pawn)) continue;
 
@@ -889,7 +818,7 @@ void AAvengerShieldProjectile::TriggerJudgmentVortex(const FVector& ImpactOrigin
         if (!Combat || Combat->IsDead()) continue;
 
         const FVector OutDir = (Chest - ImpactOrigin).GetSafeNormal2D(SMALL_NUMBER, TravelDir.GetSafeNormal2D());
-        float WaveDmg = (CastSnapshot.Damage * DamageRatio) / SynergyDiv;
+        float WaveDmg = CastSnapshot.Damage * DamageRatio;
         if (CastSnapshot.BrokenExecuteBonus > 0.f && Combat->IsToughnessBroken())
             WaveDmg *= (1.f + CastSnapshot.BrokenExecuteBonus);
         WaveDmg = FMath::RoundToFloat(WaveDmg);
@@ -900,25 +829,19 @@ void AAvengerShieldProjectile::TriggerJudgmentVortex(const FVector& ImpactOrigin
         Hit.ImpactPoint = Chest;
         Hit.ImpactNormal = -OutDir;
 
-        FColdSteelSkillShot Shot = ColdSteelSkills::Snapshot(Pawn, ShieldItem, false);
-        Shot.MasteryId = NAME_None;
-        Shot.bRifle = false;
-        Shot.bPistol = false;
-        Shot.bMelee = true;
-        Shot.bMeleeStrike = true;
-        Shot.WeakpointPercent = 0.f;
-        Shot.AttackForm = EMonsterAttackForm::Blunt;
-        Shot.AttackMeta = ShieldThrow::AttackMeta;
-        Shot.ToughnessDamageMultiplier = ToughnessMul;
-
+        // The wave runs after the last flight leg. It contributes to catch
+        // rewards, but cannot spend a bounce or raise escalating impact.
+        const bool bTrainTarget = ColdSteelSkills::IsMasteryTrainingTarget(Pawn, Cand);
+        const bool bRepeat = HitActors.Contains(Cand);
+        HitActors.Add(Cand);
         FWeaponDamageResult DamageResult;
         const float Applied = ColdSteelSkills::ApplyHit(Pawn, Hit, WaveDmg, OutDir, Shot, &DamageResult);
-        const bool bKilled = Combat->IsDead();
-        if (bKilled && ColdSteelSkills::IsMasteryTrainingTarget(Pawn, Cand)) ++Kills;
+        const bool bKilled = DamageResult.bKilled || (IsValid(Combat) && Combat->IsDead());
+        RecordContact(bTrainTarget, bRepeat, DamageResult.bKilled);
         if (Applied > 0.f || bKilled)
         {
             Pawn->NotifyConfirmedWeaponHit(Cand, Applied, &DamageResult, false);
-            if (!bKilled)
+            if (!bKilled && IsValid(Cand) && IsValid(Combat))
             {
                 if (CastSnapshot.VortexWeaknessStacks > 0)
                     if (auto* TargetStatus = UCombatStatusFormula::GetOrAdd(Cand))
@@ -946,7 +869,7 @@ void AAvengerShieldProjectile::TriggerJudgmentVortex(const FVector& ImpactOrigin
     }
     else if (auto* PS = Pawn->GetPlayerState<AColdSteelPlayerState>())
     {
-        PS->ClientShieldThrowEvent(5, ImpactOrigin, bBankEmpowered ? 1 : 0, 0);
+        PS->SendShieldThrowEvent(this, 5, ImpactOrigin, bBankEmpowered ? 1 : 0, 0);
     }
     UMeleeGuardComponent::BroadcastShieldCombatEvent(Pawn, bBankEmpowered ? 11 : 10, ImpactOrigin, TravelDir, RadiusCM, bPlayLocalFX);
 }
@@ -956,7 +879,7 @@ bool AAvengerShieldProjectile::TryStartSurfaceRebound(AActor* LastTarget, const 
     AFPSGAMECharacter* Pawn = OwnerPawn.Get();
     if (!CastSnapshot.bBoomerangDuelistCore || TargetsHit >= CastSnapshot.MaxTargets)
         return false;
-    if (!IsValidShieldThrowEnemy(LastTarget, Pawn))
+    if (!ShieldThrowTargeting::IsEnemy(LastTarget, Pawn))
         return false;
 
     FVector BouncePoint = FVector::ZeroVector;
@@ -967,7 +890,7 @@ bool AAvengerShieldProjectile::TryStartSurfaceRebound(AActor* LastTarget, const 
     PingPongTarget = LastTarget;
     PingPongApex = BouncePoint;
     SurfaceBounceNormal = BounceNormal;
-    LastSurfaceBouncePoint = BouncePoint;
+    LastSurfaceBouncePoint = BouncePoint - BounceNormal * ShieldSurfaceOffsetCM;
     bHasLastSurfaceBounce = true;
     ++SurfaceBounceIndex;
 
@@ -984,12 +907,7 @@ void AAvengerShieldProjectile::AdvanceAfterEnemyHit(AActor* JustHitTarget, const
     {
         if (AActor* NextTarget = FindNextRicochetTarget(ImpactOrigin, CastSnapshot.RicochetRadiusCM, JustHitTarget, nullptr))
         {
-            CurrentTarget = NextTarget;
-            PingPongTarget.Reset();
-            RicochetLegElapsed = 0.f;
-            FlightState = EAvengerShieldFlightState::Ricochet;
-            ReplicatedState = static_cast<uint8>(FlightState);
-            TravelDir = (TargetChestPoint(NextTarget) - ImpactOrigin).GetSafeNormal(SMALL_NUMBER, TravelDir);
+            BeginRicochet(NextTarget, ImpactOrigin);
             return;
         }
         if (TryStartSurfaceRebound(JustHitTarget, ImpactOrigin))
@@ -1020,9 +938,9 @@ void AAvengerShieldProjectile::ApplyReturnSweepHits(const FVector& SegStart, con
     for (const FHitResult& EH : EnemyHits)
     {
         AActor* Cand = EH.GetActor();
-        if (!Cand || ReturnHitActors.Contains(Cand) || !IsValidShieldThrowEnemy(Cand, Pawn)) continue;
+        if (!Cand || ReturnHitActors.Contains(Cand) || !ShieldThrowTargeting::IsEnemy(Cand, Pawn)) continue;
         ReturnHitActors.Add(Cand);
-        const FVector Pt = (EH.bStartPenetrating || EH.ImpactPoint.IsNearlyZero()) ? TargetChestPoint(Cand) : FVector(EH.ImpactPoint);
+        const FVector Pt = (EH.bStartPenetrating || EH.ImpactPoint.IsNearlyZero()) ? ShieldThrowTargeting::Chest(Cand) : FVector(EH.ImpactPoint);
         if(ShadowPlate::Intercept(EH,Pawn,TravelDir,0.f,ShadowPlate::EKind::Bounce))continue;
         ApplyAuthoritativeEnemyHit(Cand, Pt, TravelDir,
             CastSnapshot.ReturnSweepDamageRatio,
@@ -1066,7 +984,7 @@ void AAvengerShieldProjectile::HandleHardSurfaceBank(const FHitResult& WallHit, 
         else if (Pawn)
         {
             if (auto* PS = Pawn->GetPlayerState<AColdSteelPlayerState>())
-                PS->ClientShieldThrowEvent(2, SafeImpact, TargetsHit, Kills);
+                PS->SendShieldThrowEvent(this, 2, SafeImpact, TargetsHit, Kills);
         }
         if (Pawn)
         {
@@ -1078,11 +996,7 @@ void AAvengerShieldProjectile::HandleHardSurfaceBank(const FHitResult& WallHit, 
     {
         bOpenedWithWallBank = true;
         EscalateStacks = FMath::Min(FMath::Max(1, CastSnapshot.BounceMaxStacks), 1);
-        CurrentTarget = BankTarget;
-        RicochetLegElapsed = 0.f;
-        FlightState = EAvengerShieldFlightState::Ricochet;
-        ReplicatedState = static_cast<uint8>(FlightState);
-        TravelDir = (TargetChestPoint(BankTarget) - BounceOrigin).GetSafeNormal(SMALL_NUMBER, SafeNormal);
+        BeginRicochet(BankTarget, BounceOrigin);
         return;
     }
 
@@ -1112,17 +1026,19 @@ void AAvengerShieldProjectile::CompleteReturnToHand()
 
     if (AFPSGAMECharacter* Pawn = OwnerPawn.Get())
     {
+        // Enemies hit counts distinct actors. Core B tempo explicitly counts contacts.
+        const int32 UniqueHits = HitActors.Num();
         auto* Status = UCombatStatusFormula::GetOrAdd(Pawn);
         if (Status)
         {
             // Clear in-flight ward the instant the shield returns to hand!
             Status->ClearShieldThrowFlightWard();
 
-            // 归盾铁护 (returningAegis): convert Hits * ShieldPhysDef * Mul into temporary 磐石钢护 shield!
-            if (TargetsHit > 0 && CastSnapshot.AegisDefenseMultiplier > 0.f && CastSnapshot.ShieldPhysicalDefense > 0.f && CastSnapshot.AegisSeconds > 0.f)
+            // 归盾铁护 grants one contribution per enemy, including new return-sweep victims.
+            if (UniqueHits > 0 && CastSnapshot.AegisDefenseMultiplier > 0.f && CastSnapshot.ShieldPhysicalDefense > 0.f && CastSnapshot.AegisSeconds > 0.f)
             {
                 const auto* OwnerHP = Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
-                const float AddAmount = CastSnapshot.ShieldPhysicalDefense * CastSnapshot.AegisDefenseMultiplier * float(TargetsHit);
+                const float AddAmount = CastSnapshot.ShieldPhysicalDefense * CastSnapshot.AegisDefenseMultiplier * float(UniqueHits);
                 const float MaxCap = (OwnerHP && CastSnapshot.AegisMaxHpCapRatio > 0.f)
                     ? (OwnerHP->MaxHealth * CastSnapshot.AegisMaxHpCapRatio) : AddAmount;
                 Status->AddShieldSlamAegis(AddAmount, MaxCap, CastSnapshot.AegisSeconds);
@@ -1135,8 +1051,8 @@ void AAvengerShieldProjectile::CompleteReturnToHand()
                     CastSnapshot.SynergyActionSpeedBonus, CastSnapshot.SynergyRightHandDamageBonus);
             }
 
-            // 回旋涌流 (cycloneReflux): >=3 hits grants swift stride movement speed!
-            if (CastSnapshot.SwiftMinHits > 0 && TargetsHit >= CastSnapshot.SwiftMinHits
+            // 回旋涌流 requires three distinct enemies for swift stride.
+            if (CastSnapshot.SwiftMinHits > 0 && UniqueHits >= CastSnapshot.SwiftMinHits
                 && CastSnapshot.SwiftMoveSpeedBonus > 0.f && CastSnapshot.SwiftSeconds > 0.f)
             {
                 Status->AddShieldSlamSwiftStride(CastSnapshot.SwiftSeconds, CastSnapshot.SwiftMoveSpeedBonus);
@@ -1150,15 +1066,14 @@ void AAvengerShieldProjectile::CompleteReturnToHand()
             }
         }
 
-        bool bPistolToppedOff = false;
+        const float ReloadFraction = TargetsHit > 0 ? CastSnapshot.CatchPistolReloadRatio : 0.f;
         if (Profile.IsValid())
         {
             // Aggregate Reflux + Synergy catch stamina + Core B % cooldown refund in one atomic update.
             // Same-target repeat hits count at 0.5 weight toward Cyclone Reflux triggers so lone ping-pong cannot loop 2s CDs.
-            const int32 UniqueHits = HitActors.Num();
             const int32 RepeatHits = FMath::Max(0, TargetsHit - UniqueHits);
             const float RefluxTriggers = CastSnapshot.RefluxMaxTriggers > 0
-                ? FMath::Min(float(CastSnapshot.RefluxMaxTriggers), float(UniqueHits) + float(RepeatHits) * 0.5f + float(Kills)) : 0.f;
+                ? FMath::Min(float(CastSnapshot.RefluxMaxTriggers), float(UniqueHits) + float(RepeatHits) * 0.5f + RefluxKillWeight) : 0.f;
             const float ThrowCdRefund = RefluxTriggers * CastSnapshot.RefluxCooldownRefund;
             const float OtherCdRefund = RefluxTriggers * CastSnapshot.RefluxOtherShieldCdRefund;
             const float StamRefund = RefluxTriggers * CastSnapshot.RefluxStaminaRefund
@@ -1167,11 +1082,11 @@ void AAvengerShieldProjectile::CompleteReturnToHand()
                 && TargetsHit >= CastSnapshot.CatchMinHitsForTempo) ? CastSnapshot.CatchCdPercentRefund : 0.f;
 
             Profile->ApplyShieldThrowReflux(ThrowCdRefund, OtherCdRefund, StamRefund, PctRefund);
-            if (TargetsHit > 0 && CastSnapshot.CatchPistolReloadRatio > 0.f)
+            if (Pawn->IsLocallyControlled() && ReloadFraction > 0.f)
             {
-                bPistolToppedOff = Profile->TopOffShieldThrowPistolMagazine(CastSnapshot.CatchPistolReloadRatio) > 0;
+                Profile->TopOffShieldThrowPistolMagazine(ReloadFraction);
             }
-            Profile->TrainShieldThrow(TargetsHit, Kills);
+            Profile->TrainShieldThrow(TrainingHits, Kills);
         }
 
         if (auto* ShieldComp = UOffhandShieldComponent::Find(Pawn))
@@ -1182,8 +1097,8 @@ void AAvengerShieldProjectile::CompleteReturnToHand()
         {
             if (!Pawn->IsLocallyControlled())
             {
-                PS->SyncShieldThrowReturnRewards(bPistolToppedOff);
-                PS->ClientShieldThrowEvent(4, GetActorLocation(), TargetsHit, Kills);
+                PS->SyncShieldThrowReturnRewards(ReloadFraction);
+                PS->SendShieldThrowEvent(this, 4, GetActorLocation(), TargetsHit, Kills);
             }
             PS->NotifyServerShieldThrowEnded(this);
         }
@@ -1195,14 +1110,20 @@ void AAvengerShieldProjectile::TickAuthorityFlight(float DeltaTime)
 {
     AFPSGAMECharacter* Pawn = OwnerPawn.Get();
     const auto* OwnerHP = Pawn ? Pawn->FindComponentByClass<UFPSCombatHealthComponent>() : nullptr;
-    if (!IsValid(Pawn) || (OwnerHP && OwnerHP->IsDead()))
+    auto* Model = Profile.Get();
+    const auto* PSOwner = Pawn ? Pawn->GetPlayerState<AColdSteelPlayerState>() : nullptr;
+    if (!IsValid(Pawn) || !Model || (OwnerHP && OwnerHP->IsDead())
+        || Model->RuntimePawn() != Pawn || ColdSteelAuthority::ForPawn(Pawn) != Model
+        || (!Pawn->IsLocallyControlled() && (!PSOwner || !PSOwner->OwnsServerShieldThrow(this, Pawn)
+            || Pawn->GetNetShadowProfile() != Model)))
     {
         CancelSilently();
         return;
     }
+    ColdSteelAuthority::FScope ActingProfile(Model);
     if (FlightElapsed >= ShieldThrow::MaxFlightSeconds)
     {
-        CompleteReturnToHand();
+        CancelSilently();
         return;
     }
 
@@ -1242,46 +1163,17 @@ void AAvengerShieldProjectile::TickAuthorityFlight(float DeltaTime)
                     Pane->BreakAt(WH.ImpactPoint, TravelDir);
                     continue;
                 }
-                if (IsValidShieldThrowEnemy(HitAct, Pawn) || HitAct->ActorHasTag(TEXT("Friendly")))
-                    continue;
-                if (WH.Component.IsValid() && WH.Component->GetCollisionResponseToChannel(ECC_Visibility) == ECR_Ignore)
-                    continue;
+                if (!ShieldThrowTargeting::CanBankOn(WH)) continue;
                 WallHit = WH;
                 bHitWall = true;
                 break;
             }
         }
 
-        AActor* BestEnemy = nullptr;
         FHitResult BestPlateContact;
         FVector BestEnemyPoint = NextPos;
-        float BestEnemyDist = bHitWall ? FVector::Dist(CurPos, WallHit.ImpactPoint) : (MoveDist + 1.f);
-        if (World)
-        {
-            TArray<FHitResult> EnemyHits;
-            FCollisionQueryParams EnemyQuery(SCENE_QUERY_STAT(ShieldThrowEnemy), false, this);
-            EnemyQuery.AddIgnoredActor(Pawn);
-            FCollisionObjectQueryParams EnemyObj;
-            EnemyObj.AddObjectTypesToQuery(ECC_Pawn);
-            EnemyObj.AddObjectTypesToQuery(ECC_WorldDynamic);
-            EnemyObj.AddObjectTypesToQuery(ECC_PhysicsBody);
-            World->SweepMultiByObjectType(EnemyHits, CurPos, NextPos, FQuat::Identity, EnemyObj,
-                FCollisionShape::MakeSphere(ShieldThrow::ProjectileSweepRadiusCM), EnemyQuery);
-            for (const FHitResult& EH : EnemyHits)
-            {
-                AActor* Cand = EH.GetActor();
-                if (!Cand || HitActors.Contains(Cand) || !IsValidShieldThrowEnemy(Cand, Pawn)) continue;
-                const FVector Pt = (EH.bStartPenetrating || EH.ImpactPoint.IsNearlyZero()) ? TargetChestPoint(Cand) : FVector(EH.ImpactPoint);
-                const float D = FVector::Dist(CurPos, Pt);
-                if (D <= BestEnemyDist)
-                {
-                    BestEnemyDist = D;
-                    BestEnemy = Cand;
-                    BestEnemyPoint = Pt;
-                    BestPlateContact = EH;
-                }
-            }
-        }
+        AActor* BestEnemy = ShieldThrowTargeting::FirstEnemy(World, Pawn, CurPos, NextPos,
+            bHitWall ? &WallHit : nullptr, BestPlateContact, BestEnemyPoint);
 
         if (BestEnemy)
         {
@@ -1318,53 +1210,56 @@ void AAvengerShieldProjectile::TickAuthorityFlight(float DeltaTime)
         RicochetLegElapsed += DeltaTime;
         AActor* Target = CurrentTarget.Get();
         const bool bLegExpired = RicochetLegElapsed >= ShieldThrow::RicochetLegMaxSeconds;
-        const bool bTargetInvalid = !IsValidShieldThrowEnemy(Target, Pawn)
-            || (!CastSnapshot.bBoomerangDuelistCore && HitActors.Contains(Target));
-        if (bLegExpired || bTargetInvalid)
+        if (bLegExpired || TargetsHit >= CastSnapshot.MaxTargets)
         {
-            if (!bLegExpired && TargetsHit < CastSnapshot.MaxTargets)
+            EnterReturning();
+            return;
+        }
+        if (!ShieldThrowTargeting::IsEnemy(Target, Pawn)
+            || (!CastSnapshot.bBoomerangDuelistCore && HitActors.Contains(Target)))
+        {
+            // Losing an intended victim is not an impact. First try another enemy, then
+            // use a real bank for a surviving prior victim, never a U-turn in empty air.
+            // A victim killed by another attack is absent from HitActors. Keep its body
+            // excluded through both acquisition and the resulting leg's contact check.
+            LostTarget = Target;
+            AActor* Previous = LastHitTarget.Get();
+            Target = FindNextRicochetTarget(CurPos, CastSnapshot.RicochetRadiusCM, Previous);
+            if (!Target)
             {
-                Target = FindNextRicochetTarget(CurPos, CastSnapshot.RicochetRadiusCM, LastHitTarget.Get(), nullptr);
-                if (!Target && CastSnapshot.bBoomerangDuelistCore && IsValidShieldThrowEnemy(LastHitTarget.Get(), Pawn))
-                {
-                    if (FVector::Dist(CurPos, TargetChestPoint(LastHitTarget.Get())) >= ResolveSurfaceReboundMinDistCM())
-                    {
-                        Target = FindNextRicochetTarget(CurPos, CastSnapshot.RicochetRadiusCM, nullptr, LastHitTarget.Get());
-                    }
-                    else if (TryStartSurfaceRebound(LastHitTarget.Get(), CurPos))
-                    {
-                        return;
-                    }
-                }
-                CurrentTarget = Target;
-                RicochetLegElapsed = 0.f;
-            }
-            else
-            {
-                Target = nullptr;
-            }
-            if (!IsValidShieldThrowEnemy(Target, Pawn))
-            {
-                EnterReturning();
+                if (!TryStartSurfaceRebound(Previous, CurPos)) EnterReturning();
                 return;
             }
+            BeginRicochet(Target, CurPos);
         }
 
-        const FVector AimPt = TargetChestPoint(Target);
+        const FVector AimPt = ShieldThrowTargeting::Chest(Target);
         const FVector ToTarget = AimPt - CurPos;
         const float Dist = ToTarget.Size();
-        const float HitRadius = TargetHorizontalRadius(Target) + 22.f;
+        const float TargetRadius = ShieldThrowTargeting::Radius(Target);
+        const float HitRadius = TargetRadius + 22.f;
         TravelDir = Dist > 1.f ? (ToTarget / Dist) : TravelDir;
 
         if (Dist <= HitRadius || StepDist >= Dist)
         {
-            const FVector ImpactPt = Dist > 1.f ? (AimPt - TravelDir * FMath::Min(Dist, TargetHorizontalRadius(Target) * 0.6f)) : AimPt;
+            // A target can step behind solid cover after acquisition. Recheck once at
+            // contact from the start of the leg, not from a point already beyond the wall.
+            FCollisionQueryParams BankQuery(SCENE_QUERY_STAT(ShieldThrowPlate), false, this);
+            BankQuery.AddIgnoredActor(Pawn);
+            if (LastHitTarget.IsValid()) BankQuery.AddIgnoredActor(LastHitTarget.Get());
+            if (const AActor* Mount = UHorseRiderComponent::MountOf(Pawn)) BankQuery.AddIgnoredActor(Mount);
+            ShieldThrowTargeting::IgnoreFallen(BankQuery, HitActors, LostTarget.Get());
+            if (!MagicOcclusion::HasExposure(GetWorld(), Target, RicochetOrigin, BankQuery, Pawn))
+            {
+                EnterReturning();
+                ReturnHitActors.Add(Target);
+                return;
+            }
+            const FVector ImpactPt = Dist > 1.f ? (AimPt - TravelDir * FMath::Min(Dist, TargetRadius * 0.6f)) : AimPt;
             SetActorLocation(ImpactPt, false, nullptr, ETeleportType::TeleportPhysics);
             FHitResult BankHit;
-            FCollisionQueryParams BankQuery(SCENE_QUERY_STAT(ShieldThrowPlate),false,this);
-            BankQuery.AddIgnoredActor(Pawn);
-            if(GetWorld()->LineTraceSingleByChannel(BankHit,CurPos,AimPt,ECC_Visibility,BankQuery)&&BankHit.GetActor()==Target&&
-               ShadowPlate::Intercept(BankHit,Pawn,TravelDir,0.f,ShadowPlate::EKind::Bounce))
+            if (GetWorld()->LineTraceSingleByChannel(BankHit, CurPos, AimPt, ECC_Visibility, BankQuery)
+                && BankHit.GetActor() == Target && ShadowPlate::Intercept(BankHit, Pawn, TravelDir, 0.f, ShadowPlate::EKind::Bounce))
             {
                 EnterReturning();
                 ReturnHitActors.Add(Target);
@@ -1386,11 +1281,16 @@ void AAvengerShieldProjectile::TickAuthorityFlight(float DeltaTime)
         const float Dist = ToApex.Size();
         const FVector IncomingDir = Dist > 1.f ? (ToApex / Dist) : TravelDir;
         TravelDir = IncomingDir;
-        if (Dist <= StepDist || RicochetLegElapsed >= 0.65f)
+        if (RicochetLegElapsed >= ShieldThrow::RicochetLegMaxSeconds)
+        {
+            EnterReturning();
+            return;
+        }
+        if (Dist <= StepDist)
         {
             SetActorLocation(PingPongApex, false, nullptr, ETeleportType::TeleportPhysics);
 
-            const FVector SurfaceImpactPt = PingPongApex - SurfaceBounceNormal * 14.f;
+            const FVector SurfaceImpactPt = LastSurfaceBouncePoint;
             if (UWorld* World = GetWorld())
             {
                 const bool bPlayLocalFX = Pawn->IsLocallyControlled() && GetNetMode() != NM_DedicatedServer;
@@ -1418,7 +1318,7 @@ void AAvengerShieldProjectile::TickAuthorityFlight(float DeltaTime)
                 }
                 else if (auto* PS = Pawn->GetPlayerState<AColdSteelPlayerState>())
                 {
-                    PS->ClientShieldThrowEvent(2, SurfaceImpactPt, TargetsHit, Kills);
+                    PS->SendShieldThrowEvent(this, 2, SurfaceImpactPt, TargetsHit, Kills);
                 }
                 UMeleeGuardComponent::BroadcastShieldCombatEvent(Pawn, 2, SurfaceImpactPt, IncomingDir, 0.72f, bPlayLocalFX);
             }
@@ -1428,14 +1328,9 @@ void AAvengerShieldProjectile::TickAuthorityFlight(float DeltaTime)
             AActor* ReboundTarget = (TargetsHit < CastSnapshot.MaxTargets)
                 ? FindNextRicochetTarget(PingPongApex, CastSnapshot.RicochetRadiusCM, nullptr, PingPongTarget.Get())
                 : nullptr;
-            if (IsValidShieldThrowEnemy(ReboundTarget, Pawn))
+            if (ShieldThrowTargeting::IsEnemy(ReboundTarget, Pawn))
             {
-                CurrentTarget = ReboundTarget;
-                PingPongTarget.Reset();
-                RicochetLegElapsed = 0.f;
-                FlightState = EAvengerShieldFlightState::Ricochet;
-                ReplicatedState = static_cast<uint8>(FlightState);
-                TravelDir = (TargetChestPoint(ReboundTarget) - PingPongApex).GetSafeNormal(SMALL_NUMBER, SurfaceBounceNormal);
+                BeginRicochet(ReboundTarget, PingPongApex);
             }
             else
             {
@@ -1450,13 +1345,9 @@ void AAvengerShieldProjectile::TickAuthorityFlight(float DeltaTime)
     if (FlightState == EAvengerShieldFlightState::PingPongReturn)
     {
         // Legacy state fallback: immediately route into unified Ricochet or Returning.
-        if (TargetsHit < CastSnapshot.MaxTargets && IsValidShieldThrowEnemy(PingPongTarget.Get(), Pawn))
+        if (TargetsHit < CastSnapshot.MaxTargets && ShieldThrowTargeting::IsEnemy(PingPongTarget.Get(), Pawn))
         {
-            CurrentTarget = PingPongTarget;
-            PingPongTarget.Reset();
-            RicochetLegElapsed = 0.f;
-            FlightState = EAvengerShieldFlightState::Ricochet;
-            ReplicatedState = static_cast<uint8>(FlightState);
+            BeginRicochet(PingPongTarget.Get(), CurPos);
         }
         else
         {
@@ -1471,7 +1362,7 @@ void AAvengerShieldProjectile::TickAuthorityFlight(float DeltaTime)
     const FVector CatchLoc = CatchTf.GetLocation();
     if (CurPos.ContainsNaN() || CatchLoc.ContainsNaN())
     {
-        CompleteReturnToHand();
+        CancelSilently();
         return;
     }
 
@@ -1505,20 +1396,20 @@ void AAvengerShieldProjectile::TickAuthorityFlight(float DeltaTime)
         {
             if (auto* PS = Pawn->GetPlayerState<AColdSteelPlayerState>())
             {
-                PS->ClientShieldThrowEvent(3, CatchLoc, TargetsHit, Kills);
+                PS->SendShieldThrowEvent(this, 3, CatchLoc, TargetsHit, Kills);
             }
         }
     }
 
-    const FVector NextPos = CurPos + TravelDir * ReturnStepDist;
+    const bool bCatchNow = Dist <= ReturnStepDist + 28.f || (bCatchSignaled && DistToBody <= 62.f);
+    const FVector NextPos = bCatchNow ? CatchLoc : CurPos + TravelDir * ReturnStepDist;
     // 核心 B 多重弹射 (boomerangDuelistCore): slice through enemies on the return pass without ever slowing or blocking return!
     if (CastSnapshot.bBoomerangDuelistCore)
     {
         ApplyReturnSweepHits(CurPos, NextPos);
     }
 
-    const float SegDistToCatch = FMath::PointDistToSegment(CatchLoc, CurPos, NextPos);
-    if (Dist <= FMath::Max(28.f, ReturnStepDist) || SegDistToCatch <= 28.f || (bCatchSignaled && DistToBody <= 62.f))
+    if (bCatchNow)
     {
         SetActorLocationAndRotation(CatchLoc, CatchTf.GetRotation(), false, nullptr, ETeleportType::TeleportPhysics);
         CompleteReturnToHand();

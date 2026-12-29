@@ -1,0 +1,115 @@
+--- a/Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp
++++ b/Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp
+@@ -24,6 +24,8 @@
+ #include "WeaponGripProfile.h"
+ #include "WeaponGripProfileNode.h"
+ #include "WeaponArmIdleHandoffNode.h"
++#include "ViperQuickGripNode.h"
++#include "PitViper2011WeaponAssets.h"
+ #include "RevolverBasiliskFit.h"
+ #include "RevolverReloadKinetic.h"
+ #include "M24BipodBoltStabilizeNode.h"
+@@ -470,6 +472,11 @@
+     FSinglePistolPoseBlend AimBlend;
+     FSinglePistolPoseBlend AdsTransBlend;
+     FSinglePistolPoseBlend ActionBlend;
++    FViperQuickGripNode ViperStrike,ViperOutgoing;
++    FAnimNode_SequenceEvaluator_Standalone ViperStrikeIdle,ViperOutgoingIdle;
++    FGripPoseLayerNode ViperStrikeGrip,ViperOutgoingGrip;
++    FWeaponGripProfileNode ViperStrikeProfile,ViperOutgoingProfile;
++    TWeakObjectPtr<UAnimSequence> LastViperStrike;
+     TWeakObjectPtr<UAnimSequence> GripSpaceSprint;
+     TWeakObjectPtr<UAnimSequence> CachedMW19Idle;
+     bool bSingleGrip=false,bLeftGrip=false,bOffhandTrack=false,bEaglePrimary=false,bMW19Rifle=false,bOdenRifle=false;
+@@ -635,10 +642,18 @@
+         NativeImpulse.Source.SetLinkNode(&RevolverReloadKinetic);
+         M24BipodBoltStabilize.Source.SetLinkNode(&NativeImpulse);
+         M24BipodBoltStabilize.Reference.SetLinkNode(&AimBlend);
+-        ActionBlend.B.SetLinkNode(&M24BipodBoltStabilize);
++        ViperStrike.Source.SetLinkNode(&M24BipodBoltStabilize);
++        ViperStrikeGrip.Source.SetLinkNode(&ViperStrikeIdle);
++        ViperStrikeProfile.Source.SetLinkNode(&ViperStrikeGrip);
++        ViperStrike.Reference.SetLinkNode(&ViperStrikeProfile);
++        ActionBlend.B.SetLinkNode(&ViperStrike);
+         InterruptBlend.A.SetLinkNode(&ActionBlend);
+         OutgoingGrip.Source.SetLinkNode(&Outgoing);
+-        InterruptBlend.B.SetLinkNode(&OutgoingGrip);
++        ViperOutgoing.Source.SetLinkNode(&OutgoingGrip);
++        ViperOutgoingGrip.Source.SetLinkNode(&ViperOutgoingIdle);
++        ViperOutgoingProfile.Source.SetLinkNode(&ViperOutgoingGrip);
++        ViperOutgoing.Reference.SetLinkNode(&ViperOutgoingProfile);
++        InterruptBlend.B.SetLinkNode(&ViperOutgoing);
+         CalibratedShot.Source.SetLinkNode(&InterruptBlend);
+         ArmIdleHandoff.Source.SetLinkNode(&CalibratedShot);
+         ArmIdleHandoff.Reference.SetLinkNode(&IdleProfile);
+@@ -661,6 +676,8 @@
+     virtual void GetCustomNodes(TArray<FAnimNode_Base*>& Nodes) override
+     {
+         Nodes.Append({&Idle, &Sprint, &SprintLoop, &SprintMotionBlend, &SprintBlend, &Aim, &AdsTrans, &AdsTransGrip, &AdsTransBlend, &RSH12Ref, &RSH12RefProfile, &BaseRevolverFit, &Action, &AimBlend, &ActionBlend, &Outgoing, &OutgoingGrip, &InterruptBlend, &HKShotBlend, &RevolverFit, &RevolverReloadKinetic, &HKOtherProfile, &HKOtherGrip, &HKOther, &M24BipodBoltStabilize, &CartridgePose, &FerroMagazine, &DualAimReference, &DualAimReferenceProfile, &DualAim, &SteelGauntletPose, &RifleFireSelector, &Super90SupportArm, &HydraulicThumb, &LoneLeftHandMirror,
++            &ViperStrike, &ViperStrikeIdle, &ViperStrikeGrip, &ViperStrikeProfile,
++            &ViperOutgoing, &ViperOutgoingIdle, &ViperOutgoingGrip, &ViperOutgoingProfile,
+             &EclipseHands, &RoseLineHands, &M24ModStockRightHand, &ArmIdleHandoff, &NativeImpulse, &CalibratedShot, &IdleGrip, &SprintGrip, &AimGrip, &ActionGrip,
+             &IdleProfile, &AimProfile, &ActionProfile, &SprintProfile, &SprintLoopProfile});
+     }
+@@ -870,6 +887,47 @@
+         ActionBlend.Alpha = Data->ActionClip ? Data->ActionAlpha : 0.0f;
+         const bool bIncomingDraw=Player && !Data->bDualPistolAim && Player->GetWeaponState()==EAKMWeaponState::Equipping;
+         UpdateDesertEagleHandoff(Data,DeltaSeconds,bIdleSourceChanged || bIncomingDraw,bViperSingle);
++        // Resolve weapon identity per hand, not from primary inventory or mesh name:
++        // the stock, Venom Bite and Vector Calibration rigs all use the same palm.
++        const bool LeftHand=Data->bDualPistolAim && Data->DualPistolSide==1;
++        bool Strike=false;
++        if(Player && Data->IdleClip && Data->ActionClip)
++        {
++            if(Data->bDualPistolAim)
++            {
++                if(const auto* Dual=Player->FindComponentByClass<UPistolDualWieldComponent>();Dual && Dual->IsActive())
++                {
++                    const auto& H=Dual->Hand(LeftHand?1:0);
++                    Strike=H.bQuickCombatClip && H.Item.Definition==PitViper2011WeaponAssets::Definition
++                        && H.Mesh.Get()==GetSkelMeshComponent() && H.Action.Get()==Data->ActionClip.Get();
++                }
++            }
++            else Strike=bViperSingle && Player->GetWeaponState()==EAKMWeaponState::QuickCombat;
++        }
++        if(bIdleSourceChanged || bIncomingDraw)LastViperStrike.Reset();
++        const bool Returning=Data->IdleClip && OutgoingClip.IsValid() && OutgoingClip.Get()==LastViperStrike.Get()
++            && InterruptBlend.Alpha>UE_SMALL_NUMBER;
++        if(Strike)LastViperStrike=Data->ActionClip.Get();
++        else if(!Returning)LastViperStrike.Reset();
++        // The grip tape and sparse pose profile can change with the same idle clip.
++        const bool NewGrip=bIdleSourceChanged || ViperStrikeProfile.Profile!=Data->GripProfile.Get()
++            || ViperStrikeGrip.BaseRef!=Data->GripIdleBase.Get() || ViperStrikeGrip.FamilyRef!=Data->GripIdleFamily.Get()
++            || ViperStrikeGrip.bEnabled!=bool(Data->bGripIdle && Data->GripIdleBase && Data->GripIdleFamily);
++        ViperStrike.Configure(Strike,LeftHand,NewGrip);
++        ViperOutgoing.Configure(Returning,LeftHand,NewGrip);
++        if(Strike || Returning)
++        {
++            ViperStrikeIdle.SetSequence(Data->IdleClip);
++            ViperStrikeIdle.SetExplicitTime(0.f);
++            ViperOutgoingIdle.SetSequence(Data->IdleClip);
++            ViperOutgoingIdle.SetExplicitTime(0.f);
++            for(auto* Layer:{&ActionBlend,&InterruptBlend})
++            {
++                Layer->bUseGripSpace=true;
++                Layer->bLeftPrimary=LeftHand;
++                Layer->bSupportAvailable=!Data->bDualPistolAim && !MixedRight;
++            }
++        }
+         auto& Motion=Data->ShotMotion;
+         NativeImpulse.Correction=Motion.InAction;
+         if(Motion.IsLong())
+@@ -952,6 +1010,13 @@
+             Node.Profile=Data->GripProfile;Node.Clip=Clip;Node.Time=Time;
+         };
+         Profile(IdleProfile,Data->IdleClip,LoopTime(Data->IdleClip,Data->BaseTime));
++        if(Strike || Returning)
++        {
++            for(auto* Layer:{&ViperStrikeGrip,&ViperOutgoingGrip})
++                Grip(*Layer,Data->bGripIdle,Data->GripIdleBase,Data->GripIdleFamily,Data->IdleClip);
++            Profile(ViperStrikeProfile,Data->IdleClip,0.f);
++            Profile(ViperOutgoingProfile,Data->IdleClip,0.f);
++        }
+         // Match the visible idle, including sparse native-grip corrections.
+         Profile(DualAimReferenceProfile,Data->IdleClip,IdleTime);
+         if(Data->LonePistolADSAlpha<=SMALL_NUMBER)DualAimReferenceProfile.Profile=nullptr;

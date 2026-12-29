@@ -36,6 +36,7 @@ class FPSGAME_API UMaggotPoisonComponent : public UActorComponent
 public:
  UMaggotPoisonComponent();
  void AddStack(AActor* Source);
+ void AddStacks(AActor* Source,int32 Count);
  /** 复活/净化钩子：清空全部中毒层数与计时（旧 _reviveInPlace 的 _poisonStacks=0）。 */
  void ClearPoison();
  virtual void TickComponent(float Dt,ELevelTick Type,FActorComponentTickFunction* Tick) override;

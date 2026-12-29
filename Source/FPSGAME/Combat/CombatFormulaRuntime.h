@@ -29,6 +29,7 @@ struct WeaponHit
     bool bMelee=false;
     // A delayed receipt already includes the original defense/critical roll.
     bool bDamageAlreadyMitigated=false;
+    bool bOffhandShield=false;
     // Simultaneous blades keep their own armor penetration and rounding, then
     // submit one damage event to the target. Empty for ordinary contacts.
     TArray<WeaponContribution,TInlineAllocator<2>> Contributions;

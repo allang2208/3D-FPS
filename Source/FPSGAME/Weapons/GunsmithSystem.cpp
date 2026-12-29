@@ -238,6 +238,7 @@ void UGunsmithSystem::Initialize(FSubsystemCollectionBase& Collection)
                 const auto T=P->GetObjectField(TEXT("stats"));A.ADS=Num(T,TEXT("ads_percent"));A.Recoil=Num(T,TEXT("recoil_mult"),1);A.Shake=Num(T,TEXT("shake_mult"),1);A.Stability=Num(T,TEXT("stability_mult"),1);
                 A.EquipSpeedBonus=Num(T,TEXT("equip_speed_bonus"));
                 A.FirearmShotDamageMultiplier=Num(T,TEXT("shot_damage_mult"),1.);
+                A.FirearmMagicFromPhysical=FMath::Max(0.,Num(T,TEXT("magic_from_physical")));
                 A.FirearmPhysicalDamageMultiplier=Num(T,TEXT("physical_damage_mult"),1.);
                 A.FirearmArmorPenetration=FMath::Clamp(Num(T,TEXT("physical_armor_penetration")),0.,1.);
                 T->TryGetBoolField(TEXT("semi_auto_only"),A.bSemiAutoOnly);
@@ -616,6 +617,7 @@ FGunsmithStats UGunsmithSystem::Calculate(const FString& D,const FGunsmithParts&
         }
         R.EquipSpeedBonus+=A.EquipSpeedBonus;
         R.FirearmShotDamageMultiplier*=A.FirearmShotDamageMultiplier;
+        R.FirearmMagicFromPhysical+=A.FirearmMagicFromPhysical;
         R.FirearmPhysicalDamageMultiplier*=A.FirearmPhysicalDamageMultiplier;
         R.FirearmArmorPenetration=FMath::Clamp(R.FirearmArmorPenetration+A.FirearmArmorPenetration,0.,1.);
         R.bSemiAutoOnly|=A.bSemiAutoOnly;

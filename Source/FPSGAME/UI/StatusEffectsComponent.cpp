@@ -1,4 +1,5 @@
 #include "StatusEffectsComponent.h"
+#include "../Combat/PoisonStackMath.h"
 #include "../Skills/IlluminationMarkComponent.h"
 #include "../Building/CookingSystem.h"
 #include "../Multiplayer/FPSStatusReplicationComponent.h"
@@ -360,7 +361,14 @@ TArray<FStatusEffectView> UStatusEffectsComponent::Snapshot() const
  {auto V=Definition(TEXT("berserk"));V.Stacks=Status->BerserkCount();V.Duration=Status->BerserkDuration();V.Remaining=Status->BerserkRemaining();
   V.Description+=FString::Printf(TEXT(" 当前攻击速度 +%.0f%%；倒计时为下一次减层时间。"),(Status->BerserkAttackSpeed()-1.f)*100.f);Result.Add(V);}
  const auto* CombatStatus=GetOwner()->FindComponentByClass<UCombatStatusFormula>();
- if(const auto* Mark=GetOwner()->FindComponentByClass<UIlluminationMarkComponent>();Mark && Mark->SearchlightPercent()>0)
+ const auto* Mark=GetOwner()->FindComponentByClass<UIlluminationMarkComponent>();
+ if(const float Seconds=Mark?Mark->CalibrationRemaining():0.f;Seconds>0.f)
+ {
+  auto Tile=Definition(TEXT("vectorCalibration"));
+  Tile.Duration=10.f;Tile.Remaining=Seconds;Tile.Stacks=1;
+  Result.Add(MoveTemp(Tile));
+ }
+ if(Mark && Mark->SearchlightPercent()>0)
  {
   auto V=Definition(TEXT("marked"));
   V.Persistent=true;
@@ -402,7 +410,22 @@ TArray<FStatusEffectView> UStatusEffectsComponent::Snapshot() const
   else if(V.Type==TEXT("frozen")&&CombatStatus)V.Remaining=CombatStatus->FrozenRemaining();
   if(!V.Persistent&&V.Battles<0&&V.Remaining<=0.f)continue;
   if(V.Battles==0)continue;
-  if(!Result.ContainsByPredicate([&](const auto& E){return E.Type==V.Type;}))Result.Add(V);
+  // Ammo and timed enchantment poison decay independently. Show both counters
+  // on one tile, using the next actual decay rather than hiding the second source.
+  if(auto* Existing=Result.FindByPredicate([&](const auto& E){return E.Type==V.Type;}))
+  {
+   if(V.Type==TEXT("poison") && Existing->Stacks>0 && V.Stacks>0)
+   {
+    Existing->Stacks=PoisonStackMath::Add(Existing->Stacks,V.Stacks);
+    if(V.Remaining<Existing->Remaining)
+    {
+     Existing->Remaining=V.Remaining;
+     Existing->Duration=V.Duration;
+    }
+    Existing->Description=Definition(V.Type).Description+TEXT(" 不同来源的中毒独立消退，倒计时显示下次减层时间。");
+   }
+  }
+  else Result.Add(V);
  }
  return Result;
 }

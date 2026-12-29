@@ -304,7 +304,9 @@ void AColdSteelPlayerState::CaptureGunTrajectory(FGunTrajectory& Trajectory,AFPS
     Trajectory.TraceRange=Shooter->TraceDistance;
     Trajectory.EffectiveRange=Shooter->EffectiveWeaponRangeCM;
     Trajectory.Interval=Interval;
-    Trajectory.MaxTargets=1+FMath::Max(0,ColdSteelCombat::Snapshot(Shooter,&Item).Piercing);
+    const auto Effects=ColdSteelCombat::Snapshot(Shooter,&Item);
+    Trajectory.MaxTargets=1+FMath::Max(0,Effects.Piercing);
+    Trajectory.AffixPoison=Effects.Poison;
 }
 
 const AColdSteelPlayerState::FGunTrajectory* AColdSteelPlayerState::FindGunTrajectory(const FColdSteelNetHitReport& Report,const APawn* Pawn) const

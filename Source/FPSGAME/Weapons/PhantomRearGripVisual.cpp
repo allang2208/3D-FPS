@@ -21,6 +21,7 @@
 #include "DanWesson715FittedParts.h"
 #include "PistolGripSurface.h"
 #include "M1911SplitBolt.h"
+#include "PitViperVenomBite.h"
 #include "M1911DeadeyeBounty.h"
 #include "RSH12HeavyGrip.h"
 #include "GunsmithSystem.h"
@@ -149,6 +150,8 @@ void AFPSGAMECharacter::SetGunsmithRearGrip(const FString& Variant, const FGunsm
             RearGripAttachment, Weapon, Variant, bInventoryWeaponReady);
         if (IsNightjarWeapon())
             M1911SplitBolt::ShowFactoryGrip(AKMViewmodel, !(RearGripAttachment && RearGripAttachment->IsVisible()));
+        if (IsPitViperWeapon())
+            PitViperVenomBite::ShowGrip(AKMViewmodel, !(RearGripAttachment && RearGripAttachment->IsVisible()));
         return;
     }
     auto* Rifle=AKMViewmodel.Get();auto* Asset=Rifle?Rifle->GetSkeletalMeshAsset():nullptr;

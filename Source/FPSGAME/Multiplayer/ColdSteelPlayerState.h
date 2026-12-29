@@ -276,6 +276,7 @@ public:
     {
         FVector Eye=FVector::ZeroVector,ViewForward=FVector::ForwardVector;
         float TraceRange=0.f,EffectiveRange=0.f;
+        int32 AffixPoison=0;
         double Interval=0.;
         int32 MaxTargets=1;
         TSet<TWeakObjectPtr<AActor>> Targets;
@@ -483,11 +484,13 @@ public:
     UFUNCTION(Client,Reliable) void ClientShieldChargeResult(uint32 Sequence,APawn* Pawn,bool Accepted,bool bArrested,bool bResetSlamCooldown,int32 HitCount,FVector_NetQuantize CuePos,double TotalSpent,float Cooldown,float Duration,double OathStaminaRestored,int64 Revision,double ServerAt);
     uint32 RequestShieldThrow(const FString& ShieldId,const FVector& AimOrigin,const FVector& AimDir);
     bool IsServerShieldThrowActive(const APawn* Pawn) const;
-    void NotifyServerShieldThrowEnded(const class AAvengerShieldProjectile* Projectile);
-    void SyncShieldThrowReturnRewards(bool bPistolToppedOff);
+    bool OwnsServerShieldThrow(const class AAvengerShieldProjectile* Projectile, const APawn* Pawn) const;
+    void NotifyServerShieldThrowEnded(const class AAvengerShieldProjectile* Projectile, bool bCancelled = false);
+    void SendShieldThrowEvent(const class AAvengerShieldProjectile* Projectile, uint8 Kind, const FVector& Pos, int32 Hits, int32 Kills);
+    void SyncShieldThrowReturnRewards(float PistolReloadFraction);
     UFUNCTION(Server,Reliable) void ServerShieldThrow(uint32 Sequence,APawn* Pawn,const FString& ShieldId,FVector_NetQuantize AimOrigin,FVector_NetQuantizeNormal AimDir);
     UFUNCTION(Client,Reliable) void ClientShieldThrowResult(uint32 Sequence,APawn* Pawn,bool Accepted,double TotalSpent,float Cooldown,float Duration,float SlamCooldown,float SlamDuration,float ChargeCooldown,float ChargeDuration,double OathStaminaRestored,int64 Revision,double ServerAt);
-    UFUNCTION(Client,Reliable) void ClientShieldThrowEvent(uint8 EventKind,FVector_NetQuantize WorldPos,int32 HitCount,int32 KillCount);
+    UFUNCTION(Client,Reliable) void ClientShieldThrowEvent(uint32 Sequence,APawn* ActionPawn,uint8 EventKind,FVector_NetQuantize WorldPos,int32 HitCount,int32 KillCount);
     UFUNCTION(Server,Reliable) void ServerQuickCombat(uint32 Sequence,APawn* Pawn,float Duration,bool Finish,const FString& Equipment);
     UFUNCTION(Client,Reliable) void ClientQuickCombatRejected(uint32 Sequence);
     UFUNCTION(Server,Reliable) void ServerInventoryAction(const FColdSteelInventoryRequest& Request);
@@ -794,6 +797,11 @@ private:
     const FM24Launch* FindM24Launch(const FColdSteelNetHitReport& Report,const APawn* Shooter) const;
     struct FRegisteredPistolShot
     {
+        // Immutable server-side flight rules shared by all contacts of a paid shot.
+        FVector Eye=FVector::ZeroVector;
+        int32 AffixPoison=0;
+        float EffectiveRangeCM=0.f, TraceRangeCM=0.f, FireInterval=0.f;
+        bool bFerro=false;
         FColdSteelItem Item;
         TWeakObjectPtr<APawn> Pawn;
         double At=0.;

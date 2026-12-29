@@ -1,0 +1,29 @@
+{
+ "target": "Source/FPSGAME/Characters/FPSBodyGunAim.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    7,
+    10
+   ],
+   "source": [
+    "#include \"../Weapons/M1911DeadeyeBounty.h\"",
+    "#include \"../Weapons/PitViperVenomBite.h\"",
+    "#include \"../Weapons/Saiga12KWeaponAssets.h\"",
+    "#include \"../Weapons/SVCHWeaponAssets.h\""
+   ]
+  },
+  {
+   "lines": [
+    58,
+    61
+   ],
+   "source": [
+    "        else if(G18Pulse18::IronPoints(Cast<USkeletalMeshComponent>(&Weapon),LegRear,LegFront))bLegIrons=true;",
+    "        else if(PitViperVenomBite::IronPoints(Cast<USkeletalMeshComponent>(&Weapon),LegRear,LegFront))bLegIrons=true;",
+    "    }",
+    "    const FVector Front=SVCH?Root.TransformPosition(SVCHWeaponAssets::FrontSight):M249?Root.TransformPosition(M249WeaponAssets::IronFrontSight):Saiga?Root.TransformPosition(Saiga12KWeaponAssets::Front):"
+   ]
+  }
+ ]
+}

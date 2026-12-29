@@ -1,4 +1,5 @@
 #include "G18WeaponAssets.h"
+#include "PitViperVenomBite.h"
 #include "../FPSGAMECharacter.h"
 #include "M1911WeaponAssets.h"
 #include "M1911SplitBolt.h"
@@ -125,7 +126,7 @@ void AFPSGAMECharacter::SetM1911Muzzle(const FString& Variant)
         const float BodyMuzzleOffsetCM = M1911SplitBolt::InstalledOn(AKMViewmodel) ? M1911SplitBolt::OptionBMuzzleOffsetCM
             : (M1911DeadeyeBounty::InstalledOn(AKMViewmodel) ? M1911DeadeyeBounty::MuzzleOffsetCM : 0.f);
         const FVector Origin = PistolBone(Ref, TEXT("WPN_SOCKET_Muzzle")).GetLocation()
-            + (PitViper ? Forward * (SI ? PitViper2011SICompensator::MountOffsetCM : 0.f)
+            + (PitViper ? Forward * (PitViperVenomBite::MuzzleShift(AKMViewmodel,SI) + (SI ? PitViper2011SICompensator::MountOffsetCM : 0.f))
                 : Up * ((IsG18Weapon() || IsNightjarWeapon())?0.f:.598f) + Forward * (ExtensionCM - .012535f + BodyMuzzleOffsetCM));
         // FBX imports the can's author +Y as UE -Y. Use its actual bore axis;
         // the old +Y mount turned the body back through the slide.

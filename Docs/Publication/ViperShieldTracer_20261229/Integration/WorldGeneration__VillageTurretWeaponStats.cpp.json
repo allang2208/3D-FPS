@@ -1,0 +1,28 @@
+{
+ "target": "Source/FPSGAME/WorldGeneration/VillageTurretWeaponStats.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    5,
+    7
+   ],
+   "source": [
+    "#include \"../Weapons/GunsmithSystem.h\"",
+    "#include \"../Weapons/PitViperVenomBite.h\"",
+    "#include \"../Weapons/HK416SilentHunter.h\""
+   ]
+  },
+  {
+   "lines": [
+    75,
+    78
+   ],
+   "source": [
+    "    Out.bArgent=UQBZ191VentComponent::Selected(Item.Definition,Parts);",
+    "    Out.bVenomBite=Item.Definition==PitViperVenomBite::Weapon && Parts.FindRef(PitViperVenomBite::Slot)==PitViperVenomBite::Id;",
+    "    Out.bVectorCalibration=Item.Definition==PitViperVenomBite::Weapon && Parts.FindRef(PitViperVenomBite::Slot)==PitViperVenomBite::VectorId;",
+    "    Out.bFireLance=UAKMFireLanceKineticComponent::Selected(Item.Definition,Parts);"
+   ]
+  }
+ ]
+}

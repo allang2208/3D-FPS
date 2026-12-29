@@ -1,0 +1,29 @@
+{
+ "target": "Source/FPSGAME/Weapons/GunsmithModificationTier.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    32,
+    35
+   ],
+   "source": [
+    "#include \"M1911DeadeyeBounty.h\"",
+    "#include \"PitViperVenomBite.h\"",
+    "#include \"SuppressorAssets.h\"",
+    ""
+   ]
+  },
+  {
+   "lines": [
+    76,
+    79
+   ],
+   "source": [
+    "        return EGunsmithModificationTier::Legendary;",
+    "    if (Weapon == PitViperVenomBite::Weapon && SlotKey == PitViperVenomBite::Slot && PitViperVenomBite::Extended(Id))",
+    "        return EGunsmithModificationTier::Legendary;",
+    "    if (Weapon == G18Pulse18::Weapon && SlotKey == G18Pulse18::Slot && Id == G18Pulse18::Id)"
+   ]
+  }
+ ]
+}

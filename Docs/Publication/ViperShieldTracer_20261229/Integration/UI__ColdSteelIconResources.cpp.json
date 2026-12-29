@@ -1,0 +1,30 @@
+{
+ "target": "Source/FPSGAME/UI/ColdSteelIconResources.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    97,
+    100
+   ],
+   "source": [
+    "#include \"../Weapons/PitViper2011WeaponAssets.h\"",
+    "#include \"../Weapons/PitViperVenomBite.h\"",
+    "#include \"../Weapons/DesertEagleAssets.h\"",
+    "#include \"../Weapons/DesertEagleSovereignPyre.h\""
+   ]
+  },
+  {
+   "lines": [
+    276,
+    280
+   ],
+   "source": [
+    "        const auto Parts=bCatalogExport?CatalogExportParts(Item):GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Installed(Item);",
+    "        if(D==PitViperVenomBite::Weapon && PitViperVenomBite::Extended(Parts.FindRef(PitViperVenomBite::Slot)))",
+    "            Add(PitViperVenomBite::Single(Parts.FindRef(PitViperVenomBite::Slot)),true);",
+    "        if(D==SVCHWeaponAssets::Definition)",
+    "            Add(Parts.FindRef(TEXT(\"magazine\"))==TEXT(\"ext_mag\")?SVCHMagazineAssets::Extended:SVCHMagazineAssets::Standard,true);"
+   ]
+  }
+ ]
+}

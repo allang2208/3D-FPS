@@ -1,4 +1,5 @@
 #include "ColdSteelPickup.h"
+#include "../Weapons/PitViperVenomBite.h"
 #include "../Weapons/QBZ191HeatComponent.h"
 #include "../Weapons/PolymerMagazine.h"
 #include "ColdSteelPickupStudio.h"
@@ -60,6 +61,7 @@ bool AColdSteelPickup::AssembleWorldGun(const FColdSteelItem& Item,UGameInstance
     auto* Source=Rig->AKMViewmodel.Get();if(!Source||!Source->GetSkeletalMeshAsset())return false;
     Source->SetWorldTransform(FTransform::Identity);if(!Rig->SampleRSH12Presentation(Rig->IdleAnimation)){Source->PlayAnimation(Rig->IdleAnimation,false);Source->SetPosition(0,false);}Source->TickAnimation(0,false);Source->RefreshBoneTransforms();Source->UpdateComponentToWorld();
     const auto Parts=Context.GetSubsystem<UGunsmithSystem>()->Installed(Item);
+    if(Item.Definition==PitViperVenomBite::Weapon)PitViperVenomBite::Apply(Source,Parts.FindRef(PitViperVenomBite::Slot));
     AKMBodyExterior::Apply(Source,Parts.FindRef(AKMRedRidge::Slot));
     A762EMRail::Apply(Source,Parts.FindRef(A762EMRail::Slot));
     M4FrostArcane::Apply(Source,Parts.FindRef(M4FrostArcane::Slot));

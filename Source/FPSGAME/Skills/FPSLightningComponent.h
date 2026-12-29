@@ -59,6 +59,7 @@ private:
         FLightningCast Spell;
         int32 RemainingHops=0;
         int32 RefluxUsed=0;
+        int32 OverloadsUsed=0;
         float DelayRemaining=0.f;
     };
     TArray<FPendingSkyThunder> PendingSkyThunders;

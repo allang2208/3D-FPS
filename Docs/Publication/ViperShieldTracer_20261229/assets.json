@@ -1,0 +1,235 @@
+{
+  "scope": "Locally retained weapon and tracer assets. External dependencies are not included.",
+  "entries": [
+    {
+      "file": "Content/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_pit_viper2011_receiver_pit_viper_vector_calibration.png",
+      "size": 2136469,
+      "sha256": "ef9bbeaa1dae9fee1db2e23264435d3eb3b30fee01f45c6384701b42fbb30b61"
+    },
+    {
+      "file": "Content/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_pit_viper2011_receiver_pit_viper_vector_calibration.uasset",
+      "size": 2198842,
+      "sha256": "e8de5bf9b2ecb7852bad548c14a7fdc8306402b658f1507fc09061a6e0fe2a46"
+    },
+    {
+      "file": "Content/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_pit_viper2011_receiver_pit_viper_venom_bite.png",
+      "size": 2185418,
+      "sha256": "2a4d93a3abb13c54f126b25b5c0977c0876fa99e872b8071a5662ab9f4770efc"
+    },
+    {
+      "file": "Content/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_pit_viper2011_receiver_pit_viper_venom_bite.uasset",
+      "size": 2243293,
+      "sha256": "db8ac0e4d060fc1b7b754d3d83e5bdd40342f48cbf3fcfbb76812c94f902f26a"
+    },
+    {
+      "file": "Content/ColdSteelData/AttachmentIcons20260913/ue_pit_viper2011_receiver_pit_viper_vector_calibration.png",
+      "size": 207057,
+      "sha256": "2216ca991de35c03340e99e3b55d20173252c6adc01a31d413ff107c0b85fae6"
+    },
+    {
+      "file": "Content/ColdSteelData/AttachmentIcons20260913/ue_pit_viper2011_receiver_pit_viper_vector_calibration.uasset",
+      "size": 208128,
+      "sha256": "1c210a557082e5861fa5bba33538bbd1710c1e3d272a6728045208a5bcce6f46"
+    },
+    {
+      "file": "Content/ColdSteelData/AttachmentIcons20260913/ue_pit_viper2011_receiver_pit_viper_venom_bite.png",
+      "size": 257651,
+      "sha256": "1d15e0fb665945cbcf885cb3da9ff18902805aed69bb66c4489cf4f8acfe7e9c"
+    },
+    {
+      "file": "Content/ColdSteelData/AttachmentIcons20260913/ue_pit_viper2011_receiver_pit_viper_venom_bite.uasset",
+      "size": 257504,
+      "sha256": "f5e3e5fdd51d35d5878100cd344cf06997bec88f2268cc27dd2ce091e7af0e37"
+    },
+    {
+      "file": "Content/Weapons/GunplayFX/M_BallisticPulseB16.uasset",
+      "size": 19431,
+      "sha256": "d6a41d578dfb910f44a7718f15e30c93d6789698b522badf953a9032e9a48620"
+    },
+    {
+      "file": "Content/Weapons/GunplayFX/M_BallisticPulseB16Halo.uasset",
+      "size": 19142,
+      "sha256": "cfef5f0db2483ceb1a5dc0f3ea5e4b420516c664254cce2a4b3a665348f9ee33"
+    },
+    {
+      "file": "Content/Weapons/GunplayFX/SM_BallisticTracerCapsule.uasset",
+      "size": 98834,
+      "sha256": "ce24957812eb55e3f122f27b9c2f209a998d1be4f27e88b93f2127d20c178c97"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/Audio/CON_VectorLock.uasset",
+      "size": 1582,
+      "sha256": "8600b5e181e01f69885e52e2d40b52396a3d49071ef4f1e7b00c0ae56fea48bb"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/Audio/CON_VectorTravel.uasset",
+      "size": 1590,
+      "sha256": "569b062c4665bdfd6d27911d4ea3f9a1ef22c1d3f02d7ce046c2b60791ac1e67"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/Audio/SW_VectorLock_1_1.uasset",
+      "size": 15507,
+      "sha256": "0b8474b2efdae0858ae6fa32d130153b3e83e5c292c2fddbaeb74bbbf3b02b6f"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/Audio/SW_VectorLock_1_2.uasset",
+      "size": 15546,
+      "sha256": "0fcba2e0b82d721eda7a674dff4af44d3446b708a7ad57b745348bf463263c5c"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/Audio/SW_VectorLock_1_3.uasset",
+      "size": 15402,
+      "sha256": "25f51b6545ac4ca3c19035106bfc0df208c266ff94d9c7414bb4aa6658645520"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/Audio/SW_VectorLock_2_1.uasset",
+      "size": 24086,
+      "sha256": "c060cbb05c04203c976b86122d6035a18829702421d5abc9715a9e15aaa6cbe2"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/Audio/SW_VectorLock_2_2.uasset",
+      "size": 24087,
+      "sha256": "d50e97613662d009364c5015cf0f778c5e55911780e7e83d9d462df5983b7570"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/Audio/SW_VectorLock_2_3.uasset",
+      "size": 24094,
+      "sha256": "7033756908913ce9a817cffbf67f85f4adf7fe934d41b164a1568fc0c0305f23"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/Audio/SW_VectorLock_3_1.uasset",
+      "size": 36917,
+      "sha256": "931721185df2ff3520fed4d9e8cd87eea392bbf80d1bdc7f47a4c7de7b4eb148"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/Audio/SW_VectorLock_3_2.uasset",
+      "size": 36940,
+      "sha256": "21d60cee063ee512575fcef16b56b652327e3627058fa035f83c4a46c4a5dbaf"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/Audio/SW_VectorLock_3_3.uasset",
+      "size": 36843,
+      "sha256": "5cf7e0b36c083574176d5ce1572eb13d584d27eb34490dcae7607bde506bce90"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/Materials/M_CalibratedMarkOutline.uasset",
+      "size": 7203,
+      "sha256": "a2f2c99e5c5f918e12051f6bf1d53fc35fe456805e01caa1e727e18085b1af07"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/Materials/M_VectorCalibration.uasset",
+      "size": 20809,
+      "sha256": "d419b620bcf91a4a74b70b59022f2761483370adace35dacbed2132f7c4bb9e9"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/Materials/MI_VectorCalibration.uasset",
+      "size": 4495,
+      "sha256": "f58f103c3e2e0e337ec5dba9a1ced41cf11eed4ef5cbd9bcc86baa8b32d32035"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/SK_DEB01_akimbo_l.uasset",
+      "size": 44577324,
+      "sha256": "43625b4f76b2e86d9150a867355158731ad0389eb7a2ad121f393b3502000d85"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/SK_DEB01_akimbo_r.uasset",
+      "size": 44583003,
+      "sha256": "498c0129c635a9cd21801f830f3b3815abadba22cffb81059c2d74c4849380f7"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/SK_DEB01_dual_l.uasset",
+      "size": 45875529,
+      "sha256": "862df082257ee0ddb862eb5bbaf848470de84e2a5bc8117565db161a653bcb4c"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/SK_DEB01_dual_r.uasset",
+      "size": 45874800,
+      "sha256": "b327ddcd1aa4b71b441636cd8a5830c4709610fc6488fa0de418465328287bdb"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/SK_DEB01_mixed_l.uasset",
+      "size": 45724580,
+      "sha256": "b5f0fca920f4557bfb765f22952462603f3bcbbda96632444b82a905b5c8f818"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/SK_DEB01_pairsprint_r.uasset",
+      "size": 45750872,
+      "sha256": "c10ad2cc9bd4274178f849588ff68d97765b98a977d8ea697a8bf9c462108030"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/SK_DEB01_single.uasset",
+      "size": 91936097,
+      "sha256": "fb69edc730183c9b9a1c5e2381f435db3a03be9fb71be26af4d31b078f78b9b8"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/Textures/T_DEB01_BC.uasset",
+      "size": 16524697,
+      "sha256": "dd39ede50c4686c7c349c7706661a148b132678e865f912c11bbbac290ef88ee"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/Textures/T_DEB01_N.uasset",
+      "size": 15973536,
+      "sha256": "71a5deb25dbfd237fb8888b8c9477a717f8d647410f9627e343b0988b33479af"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VectorCalibration_R4/Textures/T_DEB01_ORM.uasset",
+      "size": 12482728,
+      "sha256": "f65c57cb2ad564d8a21553433450b0311eed8edb571af3794088455122e6c0c9"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VenomBite_R5/Materials/MI_VB05.uasset",
+      "size": 4494,
+      "sha256": "4897748876e383221414c52101aeec770b18ad612059e74577cfae68a15cd0e1"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VenomBite_R5/SK_VB05_akimbo_l.uasset",
+      "size": 58990130,
+      "sha256": "dd116d2ce8fdccb80b5be4a88db40d8f02a46dc8ccd7d562d07a8c4ac96dcd17"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VenomBite_R5/SK_VB05_akimbo_r.uasset",
+      "size": 58986410,
+      "sha256": "789e6992719880ff42096fff93e52e3a10a18565def44e90bd5ee80baef779c4"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VenomBite_R5/SK_VB05_dual_l.uasset",
+      "size": 59742796,
+      "sha256": "ee9f5ec27e495cae1940350690115cd063b52698013e105ad7a591d97ce5dde4"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VenomBite_R5/SK_VB05_dual_r.uasset",
+      "size": 59746697,
+      "sha256": "7c336c88c9f98e6f012c97076b4595f18b47a4a1166d2ac9a27d0731b9453e8f"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VenomBite_R5/SK_VB05_mixed_l.uasset",
+      "size": 59514862,
+      "sha256": "546bec7abf4707984d37c10581ec8b5de4d3f1b9c8b78cd68161910d77a4a33f"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VenomBite_R5/SK_VB05_pairsprint_r.uasset",
+      "size": 59528955,
+      "sha256": "59ca278a9678e212d742b66c7271e5992a889f46864c01fe0c7e8a17c50accc2"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VenomBite_R5/SK_VB05_single.uasset",
+      "size": 103703228,
+      "sha256": "5f7ba1ff46ab0b24222f404d9e16449f3e6289223c157efc1b1a310470cd2173"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VenomBite_R5/Textures/T_VB05_BC.uasset",
+      "size": 4297294,
+      "sha256": "0a8f9d2b628f0d0097354c38addeaee954cb4596088a4d6b09ae092e7110788e"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VenomBite_R5/Textures/T_VB05_N.uasset",
+      "size": 2331311,
+      "sha256": "a76df685abea52a8fa3e8d66d137b22d93a0c545551c378613adde7eb7351198"
+    },
+    {
+      "file": "Content/Weapons/PitViper2011/VenomBite_R5/Textures/T_VB05_ORM.uasset",
+      "size": 3981043,
+      "sha256": "a9beaac7d24dd4b814b2a46a8e4a96fcba5783ff4209b74f350b9b56b3e91000"
+    }
+  ]
+}

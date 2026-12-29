@@ -1,0 +1,32 @@
+{
+ "target": "Source/FPSGAME/Development/TurretFlightBench.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    255,
+    259
+   ],
+   "source": [
+    "        auto* T=W->SpawnActor<AVillageSmartTurret>(Pos,FRotator::ZeroRotator,Params);",
+    "        if(!T||!Catalog){UE_LOG(LogTemp,Error,TEXT(\"PULSE_BENCH_SPAWN_FAILED\"));Finish();return;}",
+    "        T->SectionId=I+1;",
+    "        T->bSnapshotReplacement=true;",
+    "        auto& Item=T->MountedWeapon;"
+   ]
+  },
+  {
+   "lines": [
+    283,
+    288
+   ],
+   "source": [
+    "        if(auto* T=Towers[I].Get())",
+    "        {",
+    "            T->CurrentAmmo=T->MaxAmmo; T->bReloading=false;",
+    "            T->NextFireTime=W->GetTimeSeconds()+(I<Count?.8:100000.);",
+    "            T->TriggerStart=-1.;",
+    "            T->SetActorTickEnabled(I<Count);"
+   ]
+  }
+ ]
+}

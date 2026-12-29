@@ -3,6 +3,7 @@
 #include "HAL/IConsoleManager.h"
 namespace WeaponFX
 {
+    APlayerController* FindLocalPlayerController(const UWorld* World);
     enum : uint8 { FlashCore, FlashTongue, Smoke, Spark, Casing, Dust };
     inline const FLinearColor Flame(1.0f, 0.42f, 0.075f);
     inline const FLinearColor HotCore(1.0f, 0.76f, 0.27f);
@@ -24,19 +25,16 @@ namespace WeaponFX
     inline constexpr float TracerRifleMaxCM = 1800.f;
     inline constexpr float TracerPistolLengthCM = 400.f;
     inline constexpr float TracerPistolMaxCM = 1300.f;  // 30 fps 下 420 m/s 手枪仍差 100 cm 覆盖
-    // Short glowing capsule bolt (V15): true pill/capsule silhouette (length coupled to
-    // diameter via CapsuleAspect, zero trajectory line/streak look).
-    inline constexpr float CapsuleRifleLengthCM = 42.f;
-    inline constexpr float CapsuleRifleMaxCM = 120.f;
-    inline constexpr float CapsulePistolLengthCM = 30.f;
+    // B16 standard pulse. The speed sample only drives visual length.
+    inline constexpr float CapsuleRifleLengthCM = 90.f;
+    inline constexpr float CapsuleRifleMaxCM = 160.f;
+    inline constexpr float CapsulePistolLengthCM = 48.f;
     inline constexpr float CapsulePistolMaxCM = 90.f;
-    inline constexpr float CapsuleMinDiameterCM = 2.8f;
-    inline constexpr float CapsuleScopedMinDiameterCM = 1.4f;
+    inline constexpr float CapsuleMinDiameterCM = .32f;
+    inline constexpr float CapsuleScopedMinDiameterCM = .18f;
     inline constexpr float CapsuleMaxDiameterCM = 30.f;
     inline constexpr float CapsuleScopedMaxDiameterCM = 13.f;
     inline constexpr float CapsuleCapStretch = 1.12f;
-    inline constexpr float CapsuleAspectRifle = 3.6f;
-    inline constexpr float CapsuleAspectPistol = 3.0f;
     inline constexpr float TracerMinDiameterCM = 1.6f;
     // World-space caps: they only bind far away (screen width is constant), where the old
     // 5 cm cap crushed a 60 m streak down to under one pixel.

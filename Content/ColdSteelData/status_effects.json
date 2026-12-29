@@ -1,6 +1,15 @@
 {
   "effects": [
     {
+      "type": "vectorCalibration",
+      "icon": "准",
+      "name": "精密标定",
+      "color": "#FF681B",
+      "description": "对该目标造成的伤害必定暴击，按攻击者自身的暴击伤害计算。每次有效命中刷新至 10 s。",
+      "kind": "debuff",
+      "group": "combat"
+    },
+    {
       "type": "eclipsePhase",
       "icon": "蚀",
       "name": "食相",

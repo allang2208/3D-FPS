@@ -1,0 +1,185 @@
+--- a/Source/FPSGAME/Weapons/FPSBallisticsComponent.cpp
++++ b/Source/FPSGAME/Weapons/FPSBallisticsComponent.cpp
+@@ -1,4 +1,5 @@
+ #include "FPSBallisticsComponent.h"
++#include "../Development/TurretFlightTrace.h"
+ #include "../Monsters/ShadowPlate.h"
+ #include "../Monsters/DrownedNunShield.h"
+ #include "QBZ191HeatComponent.h"
+@@ -6,6 +7,11 @@
+ #include "AKMFireLanceKineticComponent.h"
+ #include "ASH12EclipseComponent.h"
+ #include "M1911DeadeyeBountyComponent.h"
++#include "ViperVenomCloud.h"
++#include "VectorCalibration.h"
++#include "Sound/SoundBase.h"
++#include "FPSMeleeLightningComponent.h"
++#include "../Skills/IlluminationMarkComponent.h"
+ #include "M1911SplitBolt.h"
+ #include "M1911SplitBoltComponent.h"
+ #include "FPSSplitBoltTrailSubsystem.h"
+@@ -58,8 +64,23 @@
+     LastLaunchStart=Start;
+     WeaponFX=FX;if(Headshot)HeadshotSound=Headshot;
+     const int32 TracerInterval=FMath::Max(1,CVarTracerEvery.GetValueOnGameThread());
+-    const auto Effects=PrecomputedEffects?*PrecomputedEffects:ColdSteelCombat::Snapshot(GetOwner(),ShotItem);
+-    FFPSFlyingRound Round;Round.Id=NextRoundId++;Round.Training=PrecomputedTraining?*PrecomputedTraining:ColdSteelSkills::Snapshot(GetOwner(),ShotItem,true);Round.Position=Start;Round.Direction=Direction.GetSafeNormal();Round.Speed=ScaledBulletSpeed(SpeedCM);Round.Remaining=RangeCM;Round.Damage=Damage;Round.Timestamp=GetWorld()->GetTimeSeconds();Round.Piercing=Effects.Piercing+FMath::Max(0,BonusPiercing);Round.Poison=Effects.Poison;Round.TurretWeakpointCritMultiplier=FMath::Max(1.f,TurretWeakpointCritMultiplier);
++    // Remote pellet playback must not sample the viewer's gear or trigger an
++    // offensive action on a proxy. Predicted local shots keep their supplied data.
++    const bool bReplay=bCosmeticOnly&&!ShotItem&&!PrecomputedTraining;
++    const auto Effects=PrecomputedEffects?*PrecomputedEffects:
++        (bReplay?FColdSteelShotEffects{}:ColdSteelCombat::Snapshot(GetOwner(),ShotItem));
++    FFPSFlyingRound Round;
++    Round.Id=NextRoundId++;
++    if(!bCosmeticOnly)Round.HeadshotCue=Headshot;
++    if(PrecomputedTraining)Round.Training=*PrecomputedTraining;
++    else if(!bReplay)Round.Training=ColdSteelSkills::Snapshot(GetOwner(),ShotItem,true);
++    Round.Position=Start;Round.Direction=Direction.GetSafeNormal();
++    // The B16 observer event contains the already scaled visible speed. The
++    // dedicated shotgun multicast and every gameplay shot carry native speed.
++    Round.Speed=(bReplay && AstralSpread && AstralSpread->bEnabled)?SpeedCM:ScaledBulletSpeed(SpeedCM);
++    Round.Remaining=RangeCM;Round.Damage=Damage;Round.Timestamp=GetWorld()->GetTimeSeconds();
++    Round.Piercing=Effects.Piercing+FMath::Max(0,BonusPiercing);Round.Poison=Effects.Poison;
++    Round.TurretWeakpointCritMultiplier=FMath::Max(1.f,TurretWeakpointCritMultiplier);
+     // Mounted weapons already snapshot their complete item and ammo state in FireRound.
+     Round.Training.FireSequence=FireSequence;
+     Round.Training.FiredRounds=FMath::Max(1,FiredRounds);
+@@ -312,8 +333,9 @@
+                     if(!R.bRiverEntryPlayed&&RiverFX&&RiverFX->TryBulletCrossing(SubStart,Hit.ImpactPoint,R.Speed))
+                         R.bRiverEntryPlayed=true;
+                     if(RoundFX&&!bSubmergedImpact)RoundFX->OnImpact(Hit);
+-                    if(!R.bCosmeticOnly&&HeadshotSound&&(!ShatterOwner||ShatterOwner->IsLocallyControlled())&&(ColdSteelSkills::IsCriticalHit(Hit)||bEmpoweredCritHit))
+-                        UGameplayStatics::PlaySound2D(this,HeadshotSound,.630957f);
++                    if(bRender && !R.bCosmeticOnly && ShatterOwner && ShatterOwner->IsLocallyControlled() &&
++                        R.HeadshotCue.IsValid() && (ColdSteelSkills::IsCriticalHit(Hit)||bEmpoweredCritHit))
++                        UGameplayStatics::PlaySound2D(this,R.HeadshotCue.Get(),.630957f);
+                     // Penetrate enemy pawns if player has Piercing, never walls/obstacles.
+                     if(R.Piercing>0&&Cast<APawn>(Hit.GetActor()))
+                     {
+@@ -407,6 +429,12 @@
+         bool Stopped=false;
+         bool bRoseTargetHit=false;
+         bool bEmpoweredCritHit=false;
++        bool bCheckedFinalWater=false;
++        const bool bVenomRound=R.Training.bVenomBite && !R.Training.bRicochet && !Unknown;
++        const bool bCaptureVenom=bVenomRound && ((bRender && RoundFX) ||
++            (bMounted && !R.bCosmeticOnly && R.Training.PelletIndex==0 && GetNetMode()!=NM_Standalone
++            && CastChecked<AVillageSmartTurret>(GetOwner())->SentFlights.Contains(R.Training.FireSequence)));
++        FViperImpact VenomEnd;
+         while(Unknown ? RangedAttackQuery::TraceToPlayer(GetWorld(),Unknown,Hit,R.Position,End,0.f,Params) :
+             DNWard::Trace(GetWorld(), GetOwner(), Hit,R.Position,End,ECC_Visibility,Params))
+         {
+@@ -434,6 +462,7 @@
+             const bool bRoseChild=R.Training.bRoseLine && R.Training.bRicochet;
+             const bool bRoseArrival=bRoseChild && Hit.GetActor() && Hit.GetActor()==R.RicochetTarget.Get();
+             bRoseTargetHit=bRoseArrival;
++            const FViperImpact VenomImpact=bCaptureVenom ? FViperImpact::Capture(GetWorld(),Hit) : FViperImpact{};
+             if(Hit.GetActor()&&!R.bCosmeticOnly && bIntendedContact)
+             {
+                 const float HitDistance=R.TraveledCM+FVector::Distance(Start,Hit.ImpactPoint);
+@@ -460,10 +489,14 @@
+                 if(bTurretOwner)
+                 {
+                     const bool bWeakpointHit=ColdSteelSkills::IsCriticalHit(Hit);
++                    const bool bCalibrated=UIlluminationMarkComponent::IsCalibrated(Hit.GetActor());
++                    const bool bCriticalHit=bWeakpointHit||bCalibrated;
++                    const bool bVectorPoint=R.Training.bVectorCalibration&&bWeakpointHit&&
++                        UFPSMeleeLightningComponent::IsEnemy(Hit.GetActor(),GetOwner());
+                     float TurretCritMult=R.TurretWeakpointCritMultiplier;
+                     if(R.Training.bRedRidgeFireballOnKill && R.EffectiveRangeCM>0.f && HitDistance<=R.EffectiveRangeCM+1.f)
+                         TurretCritMult+=UAKMFireLanceKineticComponent::EffectiveRangeCritDmgBonus;
+-                    if(bWeakpointHit && TurretCritMult>1.f)
++                    if(bCriticalHit && TurretCritMult>1.f)
+                         HitDamage*=TurretCritMult;
+                     CombatFormulaRuntime::WeaponHit WeaponHit;
+                     WeaponHit.Target=Hit.GetActor();
+@@ -487,6 +520,7 @@
+                     auto* Combat=Hit.GetActor()->FindComponentByClass<UMonsterCombatComponent>();
+                     UClass* DamageTypeClass=Hit.GetActor()->IsA<AColdSteelAnimal>()?UWildlifeGunDamage::StaticClass():nullptr;
+                     const bool bAliveForVents=Combat && !Combat->IsDead();
++                    const FViperVenomContact VenomContact(GetOwner(),Hit,R.Training);
+                     auto DealTurretDamage=[&]()
+                     {
+                         return UGameplayStatics::ApplyPointDamage(Hit.GetActor(),HitDamage,R.Direction,Hit,nullptr,GetOwner(),DamageTypeClass);
+@@ -497,9 +531,17 @@
+                             {return Combat->ApplyHitWithToughnessScale(0.f,DealTurretDamage,0.f);})
+                         :DealTurretDamage();
+                     DamageResult.bResolved=true;
+-                    DamageResult.bCritical=bWeakpointHit;
++                    DamageResult.bCritical=bCriticalHit;
+                     DamageResult.Applied=WeaponHit.bResolved?WeaponHit.Mitigated.LimitedTo(Applied):WeaponHit.Incoming.LimitedTo(Applied);
+                     DamageResult.bKilled=(IsValid(Combat) && Combat->IsDead()) || !IsValid(Hit.GetActor()) || Hit.GetActor()->IsActorBeingDestroyed();
++                    if(Applied>0.f&&bAliveForVents)
++                    {
++                        if(bVectorPoint)UVectorCalibrationCharge::Weakpoint(GetOwner(),Hit.GetActor(),R.Training,!DamageResult.bKilled);
++                        else if(bCalibrated && !DamageResult.bKilled)UIlluminationMarkComponent::SustainCalibration(Hit.GetActor());
++                    }
++                    if(R.Training.bVenomBite)
++                        VenomContact.Resolve(GetOwner(),Applied>0.f || (WeaponHit.bResolved && WeaponHit.Incoming.Total()>0.),
++                            bAliveForVents && Applied>0.f && DamageResult.bKilled);
+                     if(IsValid(Combat) && !DamageResult.bKilled && Hit.GetActor()->HasAuthority())
+                         ColdSteelSkills::ApplyAmmoContact(GetOwner(),Hit.GetActor(),Hit,R.Training);
+                     if(Applied>0.f && GetOwner()->HasAuthority())
+@@ -550,20 +592,42 @@
+                     Solar->Contact(R.Training.FireSequence,R.Training.ItemInstance,Hit,false);
+             }
+             if(!Unknown&&!R.bCosmeticOnly && bIntendedContact)ColdSteelCombat::OnHit(Hit,GetOwner(),R.Poison);
+-            const bool bSubmergedImpact = RiverFX && RiverFX->IsSubmergedRiverbed(Hit);
+-            if(!R.bRiverEntryPlayed && RiverFX && RiverFX->TryBulletCrossing(Start, Hit.ImpactPoint, R.Speed))
+-                R.bRiverEntryPlayed = true;
+-            if(!bRoseArrival && !Unknown && RoundFX && !bSubmergedImpact)
+-                RoundFX->OnImpact(Hit);
++            const bool bSubmergedImpact = bCaptureVenom ? VenomImpact.Surface==EFPSImpactSurface::Water
++                : RoundFX && RiverFX && RiverFX->IsSubmergedRiverbed(Hit);
++            if(!R.bRiverEntryPlayed && RiverFX && (!bMounted||RoundFX))
++            {
++                R.bRiverEntryPlayed=RiverFX->TryBulletCrossing(Start,Hit.ImpactPoint,R.Speed);
++                bCheckedFinalWater=true;
++            }
++            if(!bRoseArrival && RoundFX && !bSubmergedImpact && (!Unknown || bFerroVisual))
++                RoundFX->OnRoundImpact(Hit,bFerroVisual,Unknown!=nullptr,bCaptureVenom?&VenomImpact:nullptr);
+             if(R.Training.bRicochet&&!bRoseChild&&ShatterFX)
+                 ShatterFX->Burst(Hit.ImpactPoint,Hit.ImpactNormal,EShatterBurst::Arrival);
+-            if(!R.bCosmeticOnly&&!R.Training.bRicochet&&HeadshotSound&&(ColdSteelSkills::IsCriticalHit(Hit)||bEmpoweredCritHit))UGameplayStatics::PlaySound2D(this,HeadshotSound,.630957f);
++            if(bRender && !R.bCosmeticOnly && !R.Training.bRicochet && ShatterOwner && ShatterOwner->IsLocallyControlled()
++                && R.HeadshotCue.IsValid() && (ColdSteelSkills::IsCriticalHit(Hit)||bEmpoweredCritHit))
++                UGameplayStatics::PlaySound2D(this,R.HeadshotCue.Get(),.630957f);
+             // Penetrate targets, never walls. Each target takes damage once per round.
+-            if(R.Piercing>0&&Cast<APawn>(Hit.GetActor())){--R.Piercing;R.HitActors.Add(Hit.GetActor());Params.AddIgnoredActor(Hit.GetActor());R.Position=Hit.ImpactPoint;continue;}
++            if(R.Piercing>0&&Cast<APawn>(Hit.GetActor())){--R.Piercing;R.HitActors.Add(Hit.GetActor());Params.AddIgnoredActor(Hit.GetActor());R.Position=Hit.ImpactPoint;bCheckedFinalWater=false;continue;}
++            // Only the actual stop is included in the existing turret endpoint budget.
++            // A passed-through target must not arm a later miss or shield hit.
++            if(bCaptureVenom)VenomEnd=VenomImpact;
+             Stopped=true;break;
+         }
+         const FVector Reached=Stopped?Hit.ImpactPoint:End;
+-        if(!R.bRiverEntryPlayed&&RiverFX&&RiverFX->TryBulletCrossing(Start,Reached,R.Speed))R.bRiverEntryPlayed=true;
++        const bool bTerminal=Stopped || R.Remaining-Distance<=KINDA_SMALL_NUMBER;
++        if(bMounted && bTerminal && R.Training.PelletIndex==0 && !R.bCosmeticOnly && !R.Training.bRicochet
++            && GetNetMode()!=NM_Standalone && GetOwner()->HasAuthority())
++        {
++            CastChecked<AVillageSmartTurret>(GetOwner())->CompleteFlight(R.Training.FireSequence,Reached,
++                bVenomRound,VenomEnd.CanSplash()?FVector(Hit.ImpactNormal).GetSafeNormal(SMALL_NUMBER,-TravelDir):FVector::ZeroVector,
++                VenomEnd.bMonster);
++        }
++#if WITH_EDITOR
++        if(TurretFlightTrace::Active&&bMounted && R.Training.PelletIndex==0)
++            TurretFlightTrace::Flight(GetOwner(),R.Training.FireSequence,bTerminal,
++                Reached,Stopped&&Hit.GetActor()&&Hit.GetActor()->ActorHasTag(TEXT("PulsePlate")));
++#endif
++        if(!bCheckedFinalWater&&!R.bRiverEntryPlayed&&RiverFX&&(!bMounted||RoundFX)&&RiverFX->TryBulletCrossing(Start,Reached,R.Speed))R.bRiverEntryPlayed=true;
+         if(R.Training.bRicochet)
+         {
+             const bool bFinished=Stopped || R.Remaining-Distance<=KINDA_SMALL_NUMBER;
+@@ -587,8 +651,9 @@
+                 }
+             }
+         }
+-        else if(RoundFX&&R.bShowTracer)
+-            RoundFX->OnTracerSegment(R.Id,Start,Reached,R.bConverged,Unknown?&R.TracerMuzzle:nullptr);
++        else if(RoundFX&&R.bShowTracer&&bRender)
++            R.bShowTracer=RoundFX->OnTracerSegment(R.Id,Start,Reached,R.bConverged,
++                Unknown?&R.TracerMuzzle:nullptr,R.Speed,&R.Training.ItemDefinition,bFerroVisual,R.Training.bVenomBite);
+         if(Stopped){Rounds.RemoveAtSwap(I);continue;}
+         R.Position=End;R.Remaining-=Distance;R.TraveledCM+=Distance;
+         if(R.Remaining<=KINDA_SMALL_NUMBER)Rounds.RemoveAtSwap(I);

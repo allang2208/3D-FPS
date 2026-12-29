@@ -136,6 +136,7 @@ TArray<AActor*> UFPSElectricMagicComponent::Nearby(const FVector& Center,float R
 {
     TArray<FOverlapResult> Hits;TArray<AActor*> Result;
     FCollisionObjectQueryParams Objects;Objects.AddObjectTypesToQuery(ECC_Pawn);Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
+    Objects.AddObjectTypesToQuery(ECC_PhysicsBody);
     FCollisionQueryParams Q(SCENE_QUERY_STAT(ElectricCandidates),false,GetOwner());
     GetWorld()->OverlapMultiByObjectType(Hits,Center,FQuat::Identity,Objects,FCollisionShape::MakeSphere(Radius),Q);
     for(const auto& H:Hits)if(Enemy(H.GetActor()))Result.AddUnique(H.GetActor());return Result;
@@ -987,8 +988,11 @@ void UFPSElectricMagicComponent::Overload(AActor* Origin,const FLightningCast& S
     auto* P=Cast<APawn>(GetOwner());
     const bool bIsDomain=&Rewards==&DomainRewards;
     auto* M=bIsDomain?DomainRewardModel.Get():NetCast::AuthorityModel(P,GetWorld()?GetWorld()->GetGameInstance():nullptr);
-    if(!M||!P)return;
-    if(OutOverloads)++(*OutOverloads);
+    if(!M||!P||!IsValid(Origin)||!P->HasAuthority())return;
+    int32 LocalOverloads=0;
+    if(!OutOverloads)OutOverloads=&LocalOverloads;
+    if(*OutOverloads>=12)return;
+    ++(*OutOverloads);
     // The overloaded victim is stunned; the discharge damages nearby enemies.
     if(auto* S=UCombatStatusFormula::GetOrAdd(Origin);!S->IsImmune())
     {
@@ -997,15 +1001,19 @@ void UFPSElectricMagicComponent::Overload(AActor* Origin,const FLightningCast& S
         if(bIsDomain&&DomainCast.DomainOverloadShredRatio>0.f&&DomainCast.DomainOverloadShredSeconds>0.f)
             S->AddMagicResistanceShred(DomainCast.DomainOverloadShredRatio,DomainCast.DomainOverloadShredSeconds);
     }
-    SpawnBurst(UWardBreakableGlass::TargetPoint(Origin),.8f);
-    UGameplayStatics::PlaySoundAtLocation(this,Cast<USoundBase>(Assets[5]),Origin->GetActorLocation(),.4f);
-    if(Spell.OverloadDamage>0)UWardBreakableGlass::BreakInRadius(GetWorld(),Origin->GetActorLocation(),Spell.OverloadRange,P);
-    for(auto* Target:Nearby(Origin->GetActorLocation(),Spell.OverloadRange))
-        if(Target!=Origin&&Visible(Origin,Target,UWardBreakableGlass::TargetPoint(Origin)))
+    const FVector Discharge=UWardBreakableGlass::TargetPoint(Origin);
+    if(GetNetMode()!=NM_DedicatedServer)
+    {
+        SpawnBurst(Discharge,.8f);
+        if(Assets.IsValidIndex(5))UGameplayStatics::PlaySoundAtLocation(this,Cast<USoundBase>(Assets[5]),Discharge,.4f);
+    }
+    if(Spell.OverloadDamage>0)UWardBreakableGlass::BreakInRadius(GetWorld(),Discharge,Spell.OverloadRange,P);
+    for(auto* Target:Nearby(Discharge,Spell.OverloadRange))
+        if(Target!=Origin&&Enemy(Target)&&Visible(IsValid(Origin)?Origin:nullptr,Target,Discharge))
         {
-            SpawnArc(UWardBreakableGlass::TargetPoint(Origin),UWardBreakableGlass::TargetPoint(Target),Spell);
+            SpawnArc(Discharge,UWardBreakableGlass::TargetPoint(Target),Spell);
             bool bSplashKilled=false;
-            if(M->ApplyLightningHit(P,Target,Origin->GetActorLocation(),Spell,Spell.OverloadDamage,Rewards.Hit,false,nullptr,nullptr,0.f,&bSplashKilled))
+            if(M->ApplyLightningHit(P,Target,Discharge,Spell,Spell.OverloadDamage,Rewards.Hit,false,nullptr,nullptr,0.f,&bSplashKilled))
             {
                 if(bSplashKilled)
                 {
@@ -1018,7 +1026,7 @@ void UFPSElectricMagicComponent::Overload(AActor* Origin,const FLightningCast& S
                         if(auto* TS=UCombatStatusFormula::GetOrAdd(Target);TS&&!TS->IsImmune())
                             TS->AddMagicResistanceShred(DomainCast.DomainOverloadShredRatio,DomainCast.DomainOverloadShredSeconds);
                     // Align overload splash cascade (+1 Electrified, capped at 12 overloads/cast) with Lightning Strike.
-                    if(!OutOverloads||*OutOverloads<12)
+                    if(*OutOverloads<12)
                         if(auto* TS=UCombatStatusFormula::GetOrAdd(Target);TS&&!TS->IsImmune())
                             if(TS->AddElectrified(1,Spell.ElectrifyDuration,Spell.OverloadStacks,Spell.ElectricBonusPerStack,Spell.OverloadRetainedStacks))
                                 Overload(Target,Spell,Rewards,OutOverloads);
@@ -1057,29 +1065,31 @@ void UFPSElectricMagicComponent::Strike()
         if(!Primary)break;
         UsedPrimaries.Add(Primary);
 
-        TArray<AActor*> Chain;
-        Chain.Add(Primary);
-        AActor* Cursor=Primary;
-        for(int32 I=1;I<DomainCast.Hit.Count;++I)
-        {
-            const FVector Center=Cursor->GetActorLocation();
-            const float Radius=DomainCast.Hit.ChainRange;
-            AActor* Best=nullptr;double BestDistance=Radius*Radius;
-            for(auto* T:Nearby(Center,Radius))
-            {
-                const double D=FVector::DistSquared(Center,T->GetActorLocation());
-                if(!Chain.Contains(T)&&D<=BestDistance&&Visible(Cursor,T,UWardBreakableGlass::TargetPoint(Cursor))){Best=T;BestDistance=D;}
-            }
-            if(!Best)break;
-            Chain.Add(Best);Cursor=Best;
-        }
-
+        // An overload can kill the preselected next enemy. Acquire each leg only
+        // after the previous leg settles, from its actual position before damage.
+        TSet<AActor*> Chain;
+        FFPSAttackQuery ChainSight(SCENE_QUERY_STAT(StormDomainChain),true,P);
         const float BoltScale=Bolt==0?1.f:DomainCast.DomainSubBoltDamageRatio;
         const float PrimaryToughness=Bolt==0?DomainCast.DomainToughness:0.f;
-        FVector Start=DomainStrikeOrigin(Chain[0]);
-        for(int32 I=0;I<Chain.Num();++I)
+        FVector Start=DomainStrikeOrigin(Primary);
+        for(int32 I=0;I<FMath::Max(1,DomainCast.Hit.Count);++I)
         {
-            auto* Target=Chain[I];if(!Enemy(Target))continue;
+            AActor* Target=I==0?Primary:nullptr;
+            if(I>0)
+            {
+                const float Radius=DomainCast.Hit.ChainRange;
+                double BestDistance=FMath::Square(Radius);
+                for(auto* T:Nearby(Start,Radius))
+                {
+                    if(Chain.Contains(T))continue;
+                    const double D=FVector::DistSquared(Start,T->GetActorLocation());
+                    if(D<=BestDistance&&MagicOcclusion::HasExposure(GetWorld(),T,Start,ChainSight,P))
+                    {Target=T;BestDistance=D;}
+                }
+            }
+            if(!Target||!Enemy(Target))break;
+            Chain.Add(Target);
+            ChainSight.AddIgnoredActor(Target);
             const auto End=UWardBreakableGlass::TargetPoint(Target);
             if(I==0)SpawnBurst(Start,Bolt==0?.32f:.24f);
             SpawnArc(Start,End,DomainCast.Hit,false,1.f,Bolt==0?1.f:.82f);

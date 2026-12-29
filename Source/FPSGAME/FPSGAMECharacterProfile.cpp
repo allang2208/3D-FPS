@@ -1,4 +1,6 @@
 #include "FPSGAMECharacter.h"
+#include "Weapons/PitViperVenomBite.h"
+#include "Weapons/VectorCalibration.h"
 #include "Weapons/ASH12DirectFit.h"
 #include "Weapons/M4FrostArcane.h"
 #include "Weapons/M16DawnVerdict.h"
@@ -126,10 +128,13 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
         && VisibleReceiver->GetPathName()!=A762Amethyst::ResolveBodyMeshPath(Parts.FindRef(TEXT("body")));
     const bool bRepairM16=bUseM16 && bInventoryWeaponReady && bWeaponVisualPartsApplied && VisibleReceiver
         && VisibleReceiver->GetPathName()!=M16DawnVerdict::ResolveBodyMeshPath(Parts.FindRef(TEXT("body")));
-    if(!bRepairM4 && !bRepairA762 && !bRepairM16 && !bRepairHK && !bRepairASH && !bRepairQBZ && bWeaponVisualPartsApplied && AppliedWeaponVisualParts.OrderIndependentCompareEqual(Parts))return;
+    const bool bViper=bInventoryWeaponReady && ActiveInventoryWeaponDefinition==PitViperVenomBite::Weapon;
+    const bool bRepairViper=bViper && VisibleReceiver && !PitViperVenomBite::MatchesBody(VisibleReceiver,Parts.FindRef(PitViperVenomBite::Slot));
+    if(bViper && !bRepairViper)UVectorCalibrationScreens::Bind(this,AKMViewmodel,ActiveInventoryWeapon);
+    if(!bRepairViper && !bRepairM4 && !bRepairA762 && !bRepairM16 && !bRepairHK && !bRepairASH && !bRepairQBZ && bWeaponVisualPartsApplied && AppliedWeaponVisualParts.OrderIndependentCompareEqual(Parts))return;
     const auto Changed=[&](const TCHAR* Slot)
     {
-        return bRepairM4 || bRepairA762 || bRepairM16 || bRepairQBZ || bRepairHK || bRepairASH || !bWeaponVisualPartsApplied || Parts.FindRef(Slot)!=AppliedWeaponVisualParts.FindRef(Slot);
+        return bRepairViper || bRepairM4 || bRepairA762 || bRepairM16 || bRepairQBZ || bRepairHK || bRepairASH || !bWeaponVisualPartsApplied || Parts.FindRef(Slot)!=AppliedWeaponVisualParts.FindRef(Slot);
     };
     const bool bBodyChanged=Changed(AKMRedRidge::Slot);
     const bool bASHMountsChanged=bASH && bBodyChanged;
@@ -163,6 +168,11 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
             M16DawnVerdict::Apply(AKMViewmodel,Parts.FindRef(M16DawnVerdict::Slot));
             InitializeFoldingSights();
         }
+        if(bViper)
+        {
+            if(PitViperVenomBite::Apply(AKMViewmodel,Parts.FindRef(PitViperVenomBite::Slot)))bSightCalibrated=false;
+            UVectorCalibrationScreens::Bind(this,AKMViewmodel,ActiveInventoryWeapon);
+        }
         if(bHK)HK416SilentHunter::Apply(AKMViewmodel,Parts.FindRef(HK416SilentHunter::Slot));
         if(!bASH)ASH12DirectFit::SetRail(AKMViewmodel,0);
         AKMBodyExterior::Apply(AKMViewmodel,Parts.FindRef(AKMRedRidge::Slot));
@@ -182,7 +192,7 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
         OpticVariant.Reset();
         MuzzleVariant.Reset();
     }
-    const bool NewReceiver=bQBZMountsChanged || (bBodyChanged && (bHK||bUseM16
+    const bool NewReceiver=(bBodyChanged&&bViper)||bQBZMountsChanged || (bBodyChanged && (bHK||bUseM16
         ||ActiveInventoryWeaponDefinition==M4FrostArcane::Weapon||ActiveInventoryWeaponDefinition==A762EMRail::Weapon));
     if(NewReceiver||bAkmMountsChanged)bSightCalibrated=false;
     if(NewReceiver||bASHMountsChanged||bAkmMountsChanged || Changed(TEXT("optic")))SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));

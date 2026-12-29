@@ -319,9 +319,10 @@ int32 UColdSteelStatusModel::TopOffShieldThrowPistolMagazine(float Fraction)
     const int32 Capacity = Gunsmith->CalculateItem(*Main, Gunsmith->Installed(*Main)).Capacity;
     if (Capacity <= 0) return 0;
 
+    const FString MainId = Main->InstanceId;
     SyncRuntime();
     auto State = Snapshot();
-    auto* Gun = State.Items.FindByPredicate([&](const FColdSteelItem& I) { return I.InstanceId == Main->InstanceId; });
+    auto* Gun = State.Items.FindByPredicate([&](const FColdSteelItem& I) { return I.InstanceId == MainId; });
     if (!Gun) return 0;
     const int32 Missing = FMath::Max(0, Capacity - Gun->Magazine);
     if (Missing <= 0) return 0;

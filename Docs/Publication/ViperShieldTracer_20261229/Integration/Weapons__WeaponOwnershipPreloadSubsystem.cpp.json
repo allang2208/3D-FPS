@@ -1,0 +1,99 @@
+{
+ "target": "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    66,
+    69
+   ],
+   "source": [
+    "#include \"GunsmithSystem.h\"",
+    "#include \"PitViperVenomBite.h\"",
+    "#include \"Kukri/KukriDrawRhythm.h\"",
+    "#include \"Kukri/KukriRhythm.h\""
+   ]
+  },
+  {
+   "lines": [
+    764,
+    772
+   ],
+   "source": [
+    "        {",
+    "            const bool bViper=Item.Definition==PitViper2011WeaponAssets::Definition;",
+    "            for (bool bLeft : {false,true})",
+    "                for (bool bEmpty : {false,true})",
+    "                    AddNormalizedPath(OutPaths,FPistolTacticalSprint::Asset(Item.Definition,bLeft,bEmpty));",
+    "            AddNormalizedPath(OutPaths,bViper?PitViper2011WeaponAssets::MeshPath:NightjarAssets::MeshPath);",
+    "            if(!bViper)AddNormalizedPath(OutPaths,NightjarAssets::WorldMagazine);",
+    "            for (const TCHAR* Role : {TEXT(\"idle\"), TEXT(\"idle_empty\"), TEXT(\"equip_charge\"), TEXT(\"equip_charge_empty\"),",
+    "                TEXT(\"fire\"), TEXT(\"fire_last\"),TEXT(\"aim\"),TEXT(\"aim_empty\"),TEXT(\"aim_fire\"),TEXT(\"aim_fire_last\"),"
+   ]
+  },
+  {
+   "lines": [
+    774,
+    777
+   ],
+   "source": [
+    "                TEXT(\"sprint\"), TEXT(\"sprint_empty\"), TEXT(\"quickcombat\"), TEXT(\"quickcombat_empty\")})",
+    "                AddNormalizedPath(OutPaths,bViper?PitViper2011WeaponAssets::AnimationPath(Role):NightjarAssets::AnimationPath(Role));",
+    "            for (const TCHAR* Sound : {TEXT(\"Fire\"), TEXT(\"FireLast\"), TEXT(\"Equip\"), TEXT(\"MagOut\"), TEXT(\"MagInsert\"),",
+    "                TEXT(\"MagSeat\"),TEXT(\"ChargePull\"),TEXT(\"ChargeRelease\")})"
+   ]
+  },
+  {
+   "lines": [
+    818,
+    821
+   ],
+   "source": [
+    "            const FName FamilyId(*Item.Definition);",
+    "            const bool bLongViperRigs=Item.Definition==PitViperVenomBite::Weapon && PitViperVenomBite::Extended(Installed.FindRef(PitViperVenomBite::Slot));",
+    "            for(int32 Take=1;Take<=PistolFamilyMelee::Count;++Take)",
+    "                for(bool Empty:{false,true})"
+   ]
+  },
+  {
+   "lines": [
+    829,
+    833
+   ],
+   "source": [
+    "            {",
+    "                AddNormalizedPath(OutPaths,bLongViperRigs?PitViperVenomBite::Hand(1,false,false,false,true,Installed.FindRef(PitViperVenomBite::Slot)):PistolMixedCarry::ViperLeft);",
+    "                AddNormalizedPath(OutPaths,bLongViperRigs?PitViperVenomBite::Hand(0,false,false,true,false,Installed.FindRef(PitViperVenomBite::Slot)):PistolPairSprint::ViperRight);",
+    "            }",
+    "            const FString OpticId=Installed.FindRef(TEXT(\"optic\")), MuzzleId=Installed.FindRef(TEXT(\"muzzle\"));"
+   ]
+  },
+  {
+   "lines": [
+    839,
+    842
+   ],
+   "source": [
+    "                    PitViper2011WeaponAssets::DualRoot(Side):PistolFamilyR3::DualRoot(FamilyId,Side);",
+    "                if(bLongViperRigs)AddNormalizedPath(OutPaths,PitViperVenomBite::Hand(Side,false,false,false,false,Installed.FindRef(PitViperVenomBite::Slot)));",
+    "                else AddNormalizedPath(OutPaths,Folder+TEXT(\"/SK_Dual_\")+PistolFamilyR3::Stem(FamilyId)+(Side?TEXT(\"_l\"):TEXT(\"_r\")));",
+    "                AddNormalizedPath(OutPaths,PistolPairSprint::Clip(FamilyId,Side,false));"
+   ]
+  },
+  {
+   "lines": [
+    1156,
+    1163
+   ],
+   "source": [
+    "        }",
+    "        else if (Item.Definition == PitViperVenomBite::Weapon && PitViperVenomBite::Extended(Body))",
+    "        {",
+    "            AddNormalizedPath(OutPaths, PitViperVenomBite::Single(Body));",
+    "            if (Body==PitViperVenomBite::Id && !IsRunningDedicatedServer() && GetWorld() && GetWorld()->GetNetMode()!=NM_DedicatedServer)",
+    "                AddNormalizedPath(OutPaths, PitViperVenomBite::CloudFX);",
+    "            // Ownership resolves the matching native rig variants above, without adding the factory duplicates.",
+    "        }"
+   ]
+  }
+ ]
+}

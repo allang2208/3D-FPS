@@ -1,4 +1,5 @@
 #include "ASH12EclipseComponent.h"
+#include "../Skills/IlluminationMarkComponent.h"
 #include "ASH12Eclipse.h"
 #include "../FPSGAMECharacter.h"
 #include "../Combat/CombatFormulaRuntime.h"
@@ -181,22 +182,25 @@ void UASH12EclipseComponent::Detonate(const FTicket& Ticket,const FHitResult& Hi
         const FVector Point=bDirect?FVector(Hit.ImpactPoint):Actor->GetActorLocation();
         FHitResult Splash(Actor,Cast<UPrimitiveComponent>(Actor->GetRootComponent()),Point,-Dir);
         Splash.TraceStart=Origin; Splash.TraceEnd=Point;
+        const bool Guaranteed=UIlluminationMarkComponent::IsCalibrated(Actor);
+        const float ContactDamage=Ticket.Damage*(Guaranteed?1.f+FMath::Max(0.f,Shot.CriticalDamageBonus):1.f);
         CombatFormulaRuntime::WeaponHit Context;
         Context.Target=Actor;
-        Context.Incoming=Shot.DamagePanel.Total()>0. ? Shot.DamagePanel.Scaled(Ticket.Damage/Shot.DamagePanel.Total())
-            : FWeaponDamageParts{Ticket.Damage,0.,0.,0.};
+        Context.Incoming=Shot.DamagePanel.Total()>0. ? Shot.DamagePanel.Scaled(ContactDamage/Shot.DamagePanel.Total())
+            : FWeaponDamageParts{ContactDamage,0.,0.,0.};
         Context.PhysicalPenetration=Shot.ArmorPenetration;
         Context.MagicPenetration=Shot.MagicPenetration;
         float Applied=0.f;
         {
             TGuardValue<CombatFormulaRuntime::WeaponHit*> Guard(CombatFormulaRuntime::ActiveWeaponHit,&Context);
-            Applied=UGameplayStatics::ApplyPointDamage(Actor,Ticket.Damage,Dir,Splash,Shooter->GetController(),Shooter,nullptr);
+            Applied=UGameplayStatics::ApplyPointDamage(Actor,ContactDamage,Dir,Splash,Shooter->GetController(),Shooter,nullptr);
         }
         if(Applied>0.f)bConfirmedHit=true;
         if(Applied>0.f && IsValid(Actor))
         {
             FWeaponDamageResult Receipt;
             Receipt.bResolved=true;
+            Receipt.bCritical=Guaranteed;
             Receipt.bKilled=(IsValid(Combat) && Combat->IsDead()) || Actor->IsActorBeingDestroyed();
             Receipt.Applied=(Context.bResolved?Context.Mitigated:Context.Incoming).LimitedTo(Applied);
             Shooter->NotifyConfirmedWeaponHit(Actor,Applied,&Receipt,true);

@@ -1,4 +1,7 @@
 #include "FPSWeaponFXComponent.h"
+#include "../Development/TurretFlightTrace.h"
+#include "M4EnergyAccelerator.h"
+#include "PitViperVenomBite.h"
 #include "TimerManager.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Super90WeaponAssets.h"
@@ -8,6 +11,7 @@
 #include "ShotgunBirdcageAssets.h"
 #include "FPSImpactFXSubsystem.h"
 #include "../WorldGeneration/RiverPilotFXSubsystem.h"
+#include "../WorldGeneration/TurretShotBudget.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
 #include "AKMSovietCalibration.h"
@@ -45,6 +49,7 @@
 using namespace WeaponFXRuntime;
 namespace WeaponFX
 {
+    constexpr FLinearColor VenomBiteTint(.065f,1.f,.012f);
     APlayerController* FindLocalPlayerController(const UWorld* World)
     {
         if(!World)return nullptr;
@@ -173,26 +178,121 @@ bool UFPSWeaponFXComponent::UsesFineTracer(const FFPSWeaponFXTracer& T) const
     return !UsesCapsuleTracer(T) && (!bTracersOnly || bMountedTracers) && !T.bConverged && !T.bRedRidgeBeam;
 }
 
+void UFPSWeaponFXComponent::SetPulseProfile(FFPSWeaponFXTracer& T,float SpeedCM,const FString* FiredGun) const
+{
+    const auto* OwnerChar=Cast<AFPSGAMECharacter>(GetOwner());
+    // When the player swaps before the first update, use the launch snapshot,
+    // not the newly equipped gun or the new occupant of a turret mount.
+    const bool bSnapshot=FiredGun&&!FiredGun->IsEmpty();
+    const FName Gun=bSnapshot?FName(**FiredGun):(bWorldGun?WorldGunDefinition:
+        (OwnerChar?FName(*OwnerChar->ActiveInventoryWeaponDefinition):NAME_None));
+    const bool bPistol=bSnapshot?
+        (Gun==TEXT("ue_m1911")||Gun==TEXT("ue_g18")||Gun==TEXT("ue_pit_viper2011")
+            ||Gun==TEXT("ue_desert_eagle")||Gun==TEXT("ue_dan_wesson715")||Gun==TEXT("ue_rsh12")):
+        (bWorldGun?bWorldPistol:(bIndependentPistol||(OwnerChar&&OwnerChar->IsPistolWeapon())));
+    // A short effective exposure, never one full frame of travel. Same class and
+    // launch speed yield the same world pulse on the shooter, observer and turret.
+    const float Speed=SpeedCM>0.f?SpeedCM:35000.f;
+    T.PulseGain=1.f;
+    if(T.bFerroPulse)
+    {
+        // Same speed, exposure and flight limit as a pistol. Scale the luminous silhouette only.
+        T.PulseCM=1.9f*FMath::Clamp(Speed*.00215f,WeaponFX::CapsulePistolLengthCM,WeaponFX::CapsulePistolMaxCM);
+        T.PulseWidthPx=7.f;
+        T.PulseSpanPx=34.f;
+    }
+    else if(bPistol)
+    {
+        T.PulseCM=FMath::Clamp(Speed*.00215f,WeaponFX::CapsulePistolLengthCM,WeaponFX::CapsulePistolMaxCM);
+        T.PulseWidthPx=4.f; T.PulseSpanPx=18.f;
+    }
+    else if(Gun==TEXT("ue_super90")||Gun==TEXT("ue_m870")||Gun==TEXT("ue_725")||Gun==TEXT("ue_saiga12k"))
+    {
+        T.PulseCM=FMath::Clamp(Speed*.00135f,38.f,65.f);
+        T.PulseWidthPx=2.65f; T.PulseSpanPx=13.f; T.PulseGain=.56f;
+    }
+    else if(Gun==TEXT("ue_m24")||Gun==TEXT("ue_svch")||Gun==TEXT("ue_svd"))
+    {
+        T.PulseCM=FMath::Clamp(Speed*.0031f,150.f,200.f);
+        T.PulseWidthPx=3.6f; T.PulseSpanPx=30.f;
+    }
+    else if(Gun==TEXT("ue_m249")||Gun==TEXT("ue_pkm_lowpoly")||Gun==TEXT("ue_lmg201"))
+    {
+        T.PulseCM=FMath::Clamp(Speed*.0042f,115.f,160.f);
+        T.PulseWidthPx=4.3f; T.PulseSpanPx=27.f; T.PulseGain=.92f;
+    }
+    else
+    {
+        T.PulseCM=FMath::Clamp(Speed*.0035f,WeaponFX::CapsuleRifleLengthCM,WeaponFX::CapsuleRifleMaxCM);
+        T.PulseWidthPx=4.2f; T.PulseSpanPx=24.f;
+    }
+}
+
 float UFPSWeaponFXComponent::TracerFadeTime(const FFPSWeaponFXTracer& T) const
 {
     const float Base=FMath::Clamp(TracerLingerSeconds.GetValueOnGameThread(),0.f,2.f);
-    if(UsesCapsuleTracer(T))return Base*.45f;
+    if(UsesCapsuleTracer(T))return Base*.60f;
     return Base*(UsesFineTracer(T)?.5f:1.f);
 }
 
-void UFPSWeaponFXComponent::PlayWorldTracer(const FVector& Start,const FVector& End,float VisualSpeedCM,bool bConverged)
+void UFPSWeaponFXComponent::FinishImpactReplay(FFPSWeaponFXTracer& T)
 {
-    if(!bReady || !bMountedTracers || !TracerMaterial || !GetWorld())return;
+    if(T.ReplayContactNormal.IsZero())return;
+    const FVector Normal(T.ReplayContactNormal);
+    T.ReplayContactNormal=FVector3f::ZeroVector; // Consume once, including same-frame arrivals.
+    if(T.bVenomPulse)
+    {
+        FViperImpact::Play(GetWorld(),T.Head,Normal,T.Direction,T.bVenomBody);
+        return;
+    }
+    FHitResult Visual;
+    Visual.bBlockingHit=true;
+    Visual.ImpactPoint=Visual.TraceEnd=T.Head;
+    Visual.TraceStart=T.Head-T.Direction*100.;
+    Visual.ImpactNormal=Normal;
+    OnRoundImpact(Visual,true,true);
+}
+
+void UFPSWeaponFXComponent::PlayWorldTracer(const FVector& Start,const FVector& End,float VisualSpeedCM,bool bConverged,float ShotAge,
+    bool bFerroSingle,const FHitResult* Contact,bool bMountedVenom,bool bMountedBody)
+{
+    if(!bReady || !bWorldGun || !TracerMaterial || !GetWorld() || GetNetMode()==NM_DedicatedServer)return;
     const FVector Span=End-Start;
     const float Distance=static_cast<float>(Span.Size());
     if(!FMath::IsFinite(Distance) || Distance<.1f || !FMath::IsFinite(VisualSpeedCM) || VisualSpeedCM<=0.f)return;
-    auto* T=AcquireTracer(INDEX_NONE);
+    auto* T=AcquireTracer(INDEX_NONE,bConverged);
     if(!T)return;
     T->bConverged=bConverged;
+    // Observer FX are bound to the replicated mesh for this specific hand.
+    T->bVenomPulse=bMountedTracers ? bMountedVenom : (bWorldPistol && PitViperVenomBite::On(WeaponMesh.Get()));
     T->bFlash=false;
     const bool bCapsule=UsesCapsuleTracer(*T);
+    T->bFerroPulse=bFerroSingle;
+    if(bCapsule)SetPulseProfile(*T,VisualSpeedCM);
+    if((bFerroSingle||T->bVenomPulse) && Contact && Contact->bBlockingHit && !Contact->bStartPenetrating
+        && !(Contact->GetComponent() && Contact->GetComponent()->ComponentHasTag(TEXT("Glass.Broken"))))
+    {
+        // Observer traces already have a real surface. The turret only supplies a normal for a
+        // confirmed dry hit, never an estimated endpoint or a range expiry.
+        bool bArm=bMountedVenom;
+        if(T->bVenomPulse)
+        {
+            if(bMountedVenom)T->bVenomBody=bMountedBody;
+            else
+            {
+                const FViperImpact Impact=FViperImpact::Capture(GetWorld(),*Contact);
+                bArm=Impact.CanSplash();
+                T->bVenomBody=Impact.bMonster;
+            }
+        }
+        else if(auto* Impacts=GetWorld()->GetSubsystem<UFPSImpactFXSubsystem>())
+            bArm=!Impacts->IsWaterImpact(*Contact);
+        if(bArm)T->ReplayContactNormal=FVector3f(Contact->ImpactNormal.GetSafeNormal(SMALL_NUMBER,-Span.GetSafeNormal()));
+    }
     T->Direction=Span/Distance;
-    T->TraveledCM=FMath::Min(Distance,VisualSpeedCM*FMath::Max(GetWorld()->GetDeltaSeconds(),.001f));
+    // Age is visual only. A late packet must not replay a stale muzzle-to-wall flight.
+    const float FirstStep=FMath::Max(GetWorld()->GetDeltaSeconds(),.001f);
+    T->TraveledCM=FMath::Min(Distance,FMath::Max(VisualSpeedCM*FirstStep,FMath::Min(Distance*.5f,VisualSpeedCM*ShotAge)));
     T->ReplayRemainingCM=Distance-T->TraveledCM;
     T->ReplaySpeedCM=VisualSpeedCM;
     T->Head=Start+T->Direction*T->TraveledCM;
@@ -204,21 +304,25 @@ void UFPSWeaponFXComponent::PlayWorldTracer(const FVector& Start,const FVector& 
     ++TracerSegments;
     LastTracerEnd=End;
     ApplyTracerTransform(*T);
+    if(T->ReplayRemainingCM<=0.f && !T->ReplayContactNormal.IsZero())FinishImpactReplay(*T);
 }
 
-void UFPSWeaponFXComponent::OnTracerSegment(const FVector& Start,const FVector& End,bool bConverged)
+void UFPSWeaponFXComponent::OnTracerSegment(const FVector& Start,const FVector& End,bool bConverged,bool bFerroSingle,bool bVenomBite)
 {
     if(!bReady||!TracerMaterial)return;
     const FVector Travel=End-Start;
     const float Distance=static_cast<float>(Travel.Size());
     if(Distance<.1f)return;
-    auto* T=AcquireTracer(INDEX_NONE);
+    auto* T=AcquireTracer(INDEX_NONE,bConverged);
     if(!T)return;
     ++TracerSegments;LastTracerEnd=End;
     // Instantaneous path (no flying round): a short dash at the impact end that fades
     // over TracerFlashSeconds instead of vanishing inside a single frame.
     T->bFlash=true;T->bConverged=bConverged;T->FlashAge=0.f;
+    T->bVenomPulse=bVenomBite;
     const bool bCapsule=UsesCapsuleTracer(*T);
+    T->bFerroPulse=bFerroSingle;
+    if(bCapsule)SetPulseProfile(*T,0.f);
     T->Direction=Travel/Distance;
     T->Length=FMath::Min(FMath::Clamp(Distance,TracerBaseLengthCM(bCapsule),TracerMaxLengthCM(bCapsule)),Distance);
     T->Head=End;
@@ -227,18 +331,24 @@ void UFPSWeaponFXComponent::OnTracerSegment(const FVector& Start,const FVector& 
     ApplyTracerTransform(*T);
 }
 
-void UFPSWeaponFXComponent::OnTracerSegment(int32 RoundId,const FVector& Start,const FVector& End,bool bConverged,
-    const FVector* VisualMuzzle)
+bool UFPSWeaponFXComponent::OnTracerSegment(int32 RoundId,const FVector& Start,const FVector& End,bool bConverged,
+    const FVector* VisualMuzzle,float SpeedCM,const FString* FiredGun,bool bFerroSingle,bool bVenomBite)
 {
-    if(!bReady||!TracerMaterial)return;
+    if(!bReady||!TracerMaterial)return false;
     const FVector Travel=End-Start;
     const float Distance=static_cast<float>(Travel.Size());
-    if(Distance<.1f)return;
+    if(Distance<.1f)return true;
     // A slow or very close round can still be between the AI aim origin and the barrel.
     // Wait until it clears the socket so the first streak never points back into the gun.
-    if(VisualMuzzle && FVector::DotProduct(End-*VisualMuzzle,Travel)<=0.)return;
-    auto* T=AcquireTracer(RoundId);
-    if(!T)return;
+    if(VisualMuzzle && FVector::DotProduct(End-*VisualMuzzle,Travel)<=0.)return true;
+    if(bMountedTracers && !bConverged && WorldViewCamera.IsValid())
+    {
+        const FVector FromEye=End-WorldViewCamera->GetCameraLocation();
+        if(FromEye.SizeSquared()>FMath::Square(20000.) && FVector::DotProduct(FromEye,Travel)>=0.)
+            return false;
+    }
+    auto* T=AcquireTracer(RoundId,bConverged);
+    if(!T)return false;
     ++TracerSegments;LastTracerEnd=End;
     if(bConverged&&!T->bConverged)
     {
@@ -248,24 +358,27 @@ void UFPSWeaponFXComponent::OnTracerSegment(int32 RoundId,const FVector& Start,c
                 RoundId,Distance,TracerTrailOn.GetValueOnGameThread(),TracerConvergedSpiral.GetValueOnGameThread());
     }
     T->bFlash=false;T->bConverged=bConverged;T->FlashAge=0.f;T->LingerAge=0.f;
+    T->bVenomPulse=bVenomBite;
     T->RoundId=RoundId;
     const bool bCapsule=UsesCapsuleTracer(*T);
+    T->bFerroPulse=bFerroSingle;
+    if(bCapsule && T->PulseCM<=0.f)SetPulseProfile(*T,SpeedCM,FiredGun);
     T->Direction=VisualMuzzle?(End-*VisualMuzzle).GetSafeNormal():Travel/Distance;
     T->Head=End;
     T->TraveledCM=VisualMuzzle?static_cast<float>(FVector::Distance(*VisualMuzzle,End)):T->TraveledCM+Distance;
-    // The dash trails the round by its class length and is never shorter than this
-    // frame's travel (clamped by max), so consecutive frames overlap smoothly.
-    // It also may not reach behind the muzzle: the capsule grows out of the barrel.
-    T->Length=FMath::Min(FMath::Clamp(Distance,TracerBaseLengthCM(bCapsule),TracerMaxLengthCM(bCapsule)),T->TraveledCM);
+    T->Length=FMath::Min(bCapsule?T->PulseCM:FMath::Clamp(Distance,TracerBaseLengthCM(),TracerMaxLengthCM()),T->TraveledCM);
     T->LastUpdateFrame=GFrameCounter;
     ApplyTracerTransform(*T);
+    return true;
 }
 
 void UFPSWeaponFXComponent::SpawnRedRidgeBeam(FVector Start,const FVector& End,float ShotAge,EWeaponTracerStyle Style)
 {
     const bool bAmethyst=Style==EWeaponTracerStyle::Amethyst;
     const bool bEMRail=Style==EWeaponTracerStyle::EMRail;
-    const float MaxLifetime=bAmethyst?WeaponFX::AmethystLifetime:(bEMRail?WeaponFX::EMRailLifetime:WeaponFX::RedRidgeLifetime);
+    const bool bM4Rail=bMountedTracers&&bEMRail&&WorldGunDefinition==M4EnergyAccelerator::Weapon;
+    const float MaxLifetime=bM4Rail?M4EnergyAccelerator::RailTrailTotalDuration:
+        bAmethyst?WeaponFX::AmethystLifetime:(bEMRail?WeaponFX::EMRailLifetime:WeaponFX::RedRidgeLifetime);
     if(!TracerMaterial || !ConvergedMaterial || GetNetMode()==NM_DedicatedServer || ShotAge>=MaxLifetime)
         return;
     // A wall can be closer than the cosmetic muzzle, especially with a long
@@ -289,6 +402,34 @@ void UFPSWeaponFXComponent::SpawnRedRidgeBeam(FVector Start,const FVector& End,f
     const double Length=Span.Size();
     if(!FMath::IsFinite(Length) || Length<.1)return;
 
+    // Same M4 rail mesh, timing and shader parameters as the player. No personal
+    // charge stacks or impact light on a turret. While streaming, use the cyan beam.
+    if(bM4Rail)
+    {
+        auto* RailMesh=Cast<UStaticMesh>(FSoftObjectPath(M4EnergyAccelerator::RailTrailMeshPath).ResolveObject());
+        auto* RailMat=Cast<UMaterialInterface>(FSoftObjectPath(M4EnergyAccelerator::RailTrailMatPath).ResolveObject());
+        if(RailMesh && RailMat)
+        {
+            if(Length<12.)return;
+            auto* Rail=AcquireTracer(INDEX_NONE,true,RailMesh,RailMat);
+            if(!Rail)return;
+            const float LengthM=float(FMath::Min(Length,22000.0))*.01f;
+            Rail->bMountedRail=true;
+            Rail->bFlash=true;
+            Rail->LastUpdateFrame=GFrameCounter;
+            Rail->FlashAge=FMath::Max(0.f,ShotAge);
+            Rail->Head=End;
+            Rail->Length=LengthM*100.f;
+            Rail->Mesh->SetWorldTransform(FTransform(FRotationMatrix::MakeFromX(Span).ToQuat(),Start,FVector(LengthM,.58f,.58f)));
+            Rail->Material->SetScalarParameterValue(TEXT("TrailAge"),Rail->FlashAge);
+            Rail->Material->SetScalarParameterValue(TEXT("TrailLengthM"),FMath::Max(.25f,LengthM));
+            Rail->Material->SetScalarParameterValue(TEXT("ChargeScale"),0.f);
+            Rail->Material->SetScalarParameterValue(TEXT("AdsDim"),1.f);
+            ++TracerSegments;
+            LastTracerEnd=End;
+            return;
+        }
+    }
     auto* T=AcquireTracer(INDEX_NONE, true);
     if(!T)return;
     EnsureTrail(*T);
@@ -363,7 +504,8 @@ void UFPSWeaponFXComponent::SpawnRedRidgeBeam(FVector Start,const FVector& End,f
     }
 }
 
-FFPSWeaponFXTracer* UFPSWeaponFXComponent::AcquireTracer(int32 RoundId, bool bBeamMode)
+FFPSWeaponFXTracer* UFPSWeaponFXComponent::AcquireTracer(int32 RoundId, bool bBeamMode,
+    UStaticMesh* SpecialMesh,UMaterialInterface* SpecialMaterial)
 {
     if(RoundId!=INDEX_NONE)
         for(FFPSWeaponFXTracer& T:Tracers)
@@ -375,9 +517,10 @@ FFPSWeaponFXTracer* UFPSWeaponFXComponent::AcquireTracer(int32 RoundId, bool bBe
     UMaterialInterface* DefaultStreak=(bBeamMode && ConvergedMaterial) ? ConvergedMaterial.Get()
         : (bWantCapsule ? CapsuleTracerMaterial.Get()
             : ((!bTracersOnly || bMountedTracers) && FineTracerMaterial ? FineTracerMaterial.Get() : TracerMaterial.Get()));
+    if(SpecialMesh && SpecialMaterial){DefaultMesh=SpecialMesh;DefaultStreak=SpecialMaterial;}
     UMaterialInterface* DefaultHalo=(bWantCapsule && CapsuleHaloMaterial) ? CapsuleHaloMaterial.Get() : DefaultStreak;
     FFPSWeaponFXTracer* Result=nullptr;
-    if(bBeamMode)
+    if(bBeamMode && !SpecialMesh)
     {
         Result=Tracers.FindByPredicate([DefaultMesh,DefaultStreak](const FFPSWeaponFXTracer& T){
             return !T.bActive && T.TrailMesh && T.Mesh && T.Mesh->GetStaticMesh()==DefaultMesh
@@ -393,6 +536,14 @@ FFPSWeaponFXTracer* UFPSWeaponFXComponent::AcquireTracer(int32 RoundId, bool bBe
     }
     if(!Result)
         Result=Tracers.FindByPredicate([](const FFPSWeaponFXTracer& T){return !T.bActive;});
+    if(bMountedTracers)
+    {
+        // Never recycle another in-flight tower round: that would cause it to
+        // reacquire a fresh slot every tick and restart its trail.
+        if(!Result&&Tracers.Num()>=8)return nullptr;
+        auto* Budget=GetWorld()?GetWorld()->GetSubsystem<UTurretShotBudget>():nullptr;
+        if(!Budget||!Budget->TakeSlot(bBeamMode))return nullptr;
+    }
     if(!Result)
     {
         if(Tracers.Num()>=MaxTracers)
@@ -440,8 +591,18 @@ FFPSWeaponFXTracer* UFPSWeaponFXComponent::AcquireTracer(int32 RoundId, bool bBe
         }
     }
     Result->bActive=true;
+    Result->bTurretSlot=bMountedTracers;
+#if WITH_EDITOR
+    if(TurretFlightTrace::Active&&bMountedTracers)TurretFlightTrace::Open(GetOwner(),Result->Mesh);
+#endif
     Result->RoundId=RoundId;
     Result->TraveledCM=0.f;
+    Result->PulseCM=0.f;
+    Result->bFerroPulse=false;
+    Result->bVenomPulse=false;
+    Result->bVenomBody=false;
+    Result->ReplayContactNormal=FVector3f::ZeroVector;
+    Result->LastVisibleLength=0.f;
     Result->ReplayRemainingCM=0.f;
     Result->ReplaySpeedCM=0.f;
     Result->bReplayWaterChecked=false;
@@ -482,9 +643,19 @@ FFPSWeaponFXTracer* UFPSWeaponFXComponent::AcquireTracer(int32 RoundId, bool bBe
 
 void UFPSWeaponFXComponent::ReleaseTracer(FFPSWeaponFXTracer& T)
 {
+    if(T.bTurretSlot)
+    {
+#if WITH_EDITOR
+        if(TurretFlightTrace::Active)TurretFlightTrace::Close(T.Mesh);
+#endif
+        if(auto* Budget=GetWorld()?GetWorld()->GetSubsystem<UTurretShotBudget>():nullptr)Budget->ReturnSlot();
+        T.bTurretSlot=false;
+    }
     T.bActive=false;
+    T.bMountedRail=false;
     T.bFlash=false;
     T.bConverged=false;
+    T.bVenomPulse=false;
     T.bRedRidgeBeam=false;
     T.bEMRailBeam=false;
     T.bAmethystBeam=false;
@@ -561,7 +732,7 @@ void UFPSWeaponFXComponent::EnsureTrail(FFPSWeaponFXTracer& T)
 void UFPSWeaponFXComponent::ApplyTracerTransform(FFPSWeaponFXTracer& T)
 {
     if(!T.Mesh)return;
-    if(bTracersOnly && !WorldViewCamera.IsValid())
+    if(bWorldGun && !WorldViewCamera.IsValid())
         if(const APlayerController* LocalPC=WeaponFX::FindLocalPlayerController(GetWorld()))
             WorldViewCamera=LocalPC->PlayerCameraManager;
     const auto* Viewer=bWorldGun?WorldViewCamera.Get():nullptr;
@@ -600,52 +771,79 @@ void UFPSWeaponFXComponent::ApplyTracerTransform(FFPSWeaponFXTracer& T)
     const float Linger=TracerFadeTime(T);
     const float Fade=T.bFlash?FMath::Clamp(1.f-T.FlashAge/WeaponFX::TracerFlashSeconds,0.f,1.f)
         :(T.LingerAge>0.f&&Linger>0.f?FMath::Clamp(1.f-T.LingerAge/Linger,0.f,1.f):1.f);
-    int32 ViewWidth=1920,ViewHeight=1080;
-    if(bWorldGun)
+    if(PulseViewFrame!=GFrameCounter)
     {
-        if(const auto* PC=WeaponFX::FindLocalPlayerController(GetWorld()))PC->GetViewportSize(ViewWidth,ViewHeight);
+        PulseViewFrame=GFrameCounter;
+        const APawn* Pawn=Cast<APawn>(GetOwner());
+        const APlayerController* PC=bWorldGun?(Viewer?Viewer->GetOwningPlayerController():nullptr):
+            (Pawn?Cast<APlayerController>(Pawn->GetController()):nullptr);
+        int32 Height=0;
+        if(PC)PC->GetViewportSize(PulseViewWidth,Height);
     }
-    else if(const auto* Pawn=Cast<APawn>(GetOwner()))
-        if(const auto* PC=Cast<APlayerController>(Pawn->GetController()))
-            PC->GetViewportSize(ViewWidth,ViewHeight);
+    const int32 ViewWidth=PulseViewWidth;
     const FVector Eye=Viewer?Viewer->GetCameraLocation():Camera->GetComponentLocation();
     const FVector ViewAxis=Viewer?Viewer->GetCameraRotation().Vector():Camera->GetForwardVector();
     const float ViewFOV=Viewer?Viewer->GetFOVAngle():Camera->FieldOfView;
     const bool bScoped=ShouldHideCasings();
     const auto* OwnerChar=Cast<AFPSGAMECharacter>(GetOwner());
-    const bool bIsPistol=bWorldGun?bWorldPistol:(bIndependentPistol||(OwnerChar&&OwnerChar->IsPistolWeapon()));
-    // Short glowing capsule mode: true pill proportions (Length = Diameter * Aspect, NO long line/streak!).
-    // Gentle 1P axial lift (1.0x side -> 1.45x axial) keeps the short capsule plump and legible downrange
-    // without ever turning it back into a trajectory line.
-    const float AxialAlign=FMath::Clamp(FMath::Abs(static_cast<float>(FVector::DotProduct(T.Direction,ViewAxis))),0.f,1.f);
-    const float AxialFactor=bCapsule ? FMath::SmoothStep(.70f,.985f,AxialAlign) : 0.f;
     const float PreDepth=FMath::Max(1.f,static_cast<float>(FVector::DotProduct(T.Head-Eye,ViewAxis)));
     const float PixelWidth=2.f*PreDepth*FMath::Tan(FMath::DegreesToRadians(
         FMath::Clamp(ViewFOV,5.f,150.f)*.5f))/(ViewWidth>0?ViewWidth:1920);
-    // Screen-size compensation, with separate convergence clearance below.
     const float WidthScale=T.bConverged?FMath::Clamp(TracerConvergedWidth.GetValueOnGameThread(),1.f,6.f):1.f;
     const float PixelTarget=FMath::Clamp(TracerWidthPixels.GetValueOnGameThread(),.2f,16.f);
     float Diameter=0.f;
     float VisibleLength=1.f;
+    FVector DrawDirection=T.Direction;
+    float PulseGain=1.f;
     if(bCapsule)
     {
-        const float AimWidthFactor=bScoped ? .64f : 1.f;
-        const float AxialWidthMult=FMath::Lerp(1.f,bScoped?1.06f:1.15f,AxialFactor);
-        const float MinDia=bScoped ? WeaponFX::CapsuleScopedMinDiameterCM : WeaponFX::CapsuleMinDiameterCM;
-        const float MaxDia=bScoped ? WeaponFX::CapsuleScopedMaxDiameterCM : WeaponFX::CapsuleMaxDiameterCM;
-        const float FadeShrink=.74f+.26f*Fade;
-        Diameter=FMath::Clamp(PixelWidth*PixelTarget*AimWidthFactor*AxialWidthMult,MinDia,MaxDia)*FadeShrink;
-        const float BaseAspect=FMath::Clamp(TracerCapsuleAspect.GetValueOnGameThread(),1.8f,10.f)*(bIsPistol?.82f:1.f);
-        const float LengthScale=FMath::Clamp(TracerLengthScale.GetValueOnGameThread(),.25f,3.f);
-        const float TargetAspect=BaseAspect*LengthScale*FMath::Lerp(1.f,1.45f,AxialFactor);
-        const float DesiredLen=FMath::Clamp(Diameter*TargetAspect,Diameter*1.8f,TracerMaxLengthCM(true));
-        // On impact linger, contract tail forward into T.Head so the glowing capsule visibly absorbs into
-        // the struck surface instead of hovering frozen like a static sticker.
-        const float LingerContract=(T.LingerAge>0.f || T.bFlash) ? FMath::Lerp(.35f,1.f,Fade) : 1.f;
-        const float ContractedLen=DesiredLen*LingerContract;
-        // Clamp to TraveledCM so the short capsule emerges cleanly out of the muzzle without piercing behind it.
-        const float MuzzleClampedLen=T.TraveledCM>0.f ? FMath::Min(ContractedLen,FMath::Max(T.TraveledCM,Diameter*1.10f)) : ContractedLen;
-        VisibleLength=FMath::Max(Diameter*1.10f,MuzzleClampedLen);
+        if(T.PulseCM<=0.f)SetPulseProfile(T,T.ReplaySpeedCM);
+        const auto* Body=OwnerChar && !bWorldGun ? OwnerChar->FindComponentByClass<UFPSPlayerBodyComponent>() : nullptr;
+        const bool FirstPerson=!bWorldGun && OwnerChar && OwnerChar->IsLocallyControlled()
+            && !(Body && Body->IsThirdPersonViewEnabled());
+        const bool Optic=FirstPerson && (bScoped || (OwnerChar->IsAiming() && OwnerChar->UsesPhysicalScope()));
+        const float Scale=FMath::Clamp(TracerLengthScale.GetValueOnGameThread(),.25f,3.f);
+        const float Contract=FMath::Lerp(.23f,1.f,FMath::SmoothStep(0.f,.95f,Fade));
+        const float AlongView=float(FVector::DotProduct(T.Direction,ViewAxis));
+        VisibleLength=FMath::Min(T.TraveledCM,T.PulseCM*Scale*Contract);
+        // Keep the tail short of the eye even on a near-plane contact.
+        if(FirstPerson && AlongView>.01f)
+            VisibleLength=FMath::Min(VisibleLength,FMath::Max(0.f,PreDepth-15.f)/AlongView);
+        const float TailDepth=FMath::Max(1.f,PreDepth-VisibleLength*AlongView);
+        const float CenterPixelWidth=PixelWidth*(PreDepth+TailDepth)*.5f/PreDepth;
+        const float DiameterScale=T.bFerroPulse?1.75f:1.f;
+        const float MinDia=DiameterScale*(Optic?WeaponFX::CapsuleScopedMinDiameterCM:WeaponFX::CapsuleMinDiameterCM);
+        const float MaxDia=DiameterScale*(Optic?WeaponFX::CapsuleScopedMaxDiameterCM:WeaponFX::CapsuleMaxDiameterCM);
+        float AxialBoost=0.f;
+        if(FirstPerson && AlongView>.65f && VisibleLength>1.f)
+        {
+            // Perspective derivative of the real shot in the plane normal to the camera.
+            // Grow the silhouette toward the projected launch point only. The head, the
+            // simulation and the actual direction used for subsequent hits never move.
+            const FVector Back=(T.Head-Eye)*(AlongView/PreDepth)-T.Direction;
+            const float Slope=float(Back.Size());
+            const float TailPixelWidth=FMath::Max(.0001f,PixelWidth*TailDepth/PreDepth);
+            const float SpanPx=VisibleLength*Slope/TailPixelWidth;
+            AxialBoost=1.f-FMath::SmoothStep(1.f,10.f,SpanPx);
+            const float AspectScale=FMath::Clamp(TracerCapsuleAspect.GetValueOnGameThread()/3.6f,.4f,2.f);
+            const float Goal=T.PulseSpanPx*(Optic?.68f:1.f)*AspectScale*Contract;
+            const float MuzzleDepth=FMath::Max(15.f,PreDepth-T.TraveledCM*AlongView);
+            const float ProjectedPath=T.TraveledCM*Slope*PreDepth/(PixelWidth*MuzzleDepth);
+            const float ExtraPx=FMath::Max(0.f,FMath::Min(Goal,.85f*ProjectedPath)-SpanPx);
+            if(Slope>.00001f && ExtraPx>.01f)
+            {
+                const float Offset=FMath::Min(ExtraPx*TailPixelWidth,VisibleLength*.32f)
+                    *FMath::SmoothStep(1.f,9.f,ProjectedPath);
+                DrawDirection=(T.Direction*VisibleLength-Back*(Offset/Slope)).GetSafeNormal(SMALL_NUMBER,T.Direction);
+            }
+        }
+        // An exactly coaxial shot has no screen direction. Show a bright, compact end cap
+        // instead of manufacturing a sideways streak across the reticle.
+        const float WidthPx=(T.PulseWidthPx+.65f*AxialBoost)*(Optic?.72f:1.f)*PixelTarget/6.8f;
+        Diameter=FMath::Clamp(CenterPixelWidth*WidthPx,MinDia,MaxDia)*(.86f+.14f*Fade);
+        VisibleLength=FMath::Max(.1f,VisibleLength);
+        Diameter=FMath::Min(Diameter,VisibleLength*.8f);
+        PulseGain=T.PulseGain*(1.f+.12f*AxialBoost);
     }
     else if(bFine)
     {
@@ -666,6 +864,15 @@ void UFPSWeaponFXComponent::ApplyTracerTransform(FFPSWeaponFXTracer& T)
             (bScoped?WeaponFX::TracerScopedDiameterMaxCM:WeaponFX::TracerDiameterMaxCM)*WidthScale);
         VisibleLength=FMath::Max(1.f,T.Length);
     }
+    if(T.bFerroPulse && !bCapsule)
+    {
+        // Preserve the enchantment material and spiral. The long profile is still bounded by flight.
+        VisibleLength=FMath::Min(T.TraveledCM,VisibleLength*1.9f);
+        const float ForwardDot=float(FVector::DotProduct(T.Direction,ViewAxis));
+        if(!bWorldGun && ForwardDot>.01f)
+            VisibleLength=FMath::Min(VisibleLength,FMath::Max(0.f,PreDepth-15.f)/ForwardDot);
+        Diameter=FMath::Min(Diameter*1.75f,VisibleLength*.8f);
+    }
     if(T.bConverged)
     {
         const float CoilRadius=FMath::Clamp(TracerConvergedSpiralRadiusCM.GetValueOnGameThread(),1.f,120.f);
@@ -675,17 +882,19 @@ void UFPSWeaponFXComponent::ApplyTracerTransform(FFPSWeaponFXTracer& T)
             TracerConvergedMaxWidthCM.GetValueOnGameThread(),2.f*CoilRadius-TubeWidth-2.f)));
     }
     T.LastVisibleLength=VisibleLength;
-    const FVector Tail=T.Head-T.Direction*VisibleLength;
+    const FVector Tail=T.Head-DrawDirection*VisibleLength;
     const FVector Center=(T.Head+Tail)*.5f;
-    const FQuat Along=FRotationMatrix::MakeFromZ(T.Direction).ToQuat();
+    const FQuat Along=FRotationMatrix::MakeFromZ(DrawDirection).ToQuat();
     T.Mesh->SetWorldTransform(FTransform(Along,Center,FVector(Diameter,Diameter,VisibleLength)/100.f));
     // Colour and brightness are re-applied every frame from a zero-allocation CVar cache
     // so live console changes show up without heap-parsing strings per tracer per frame.
+    // The barrel colours only the pulse and halo. Convergence keeps its own spiral and trail.
     const FLinearColor Tint=CachedTracerTint(T.bConverged);
-    T.Material->SetVectorParameterValue(TEXT("Tint"),Tint);
+    const FLinearColor& PulseTint=T.bVenomPulse?WeaponFX::VenomBiteTint:Tint;
+    T.Material->SetVectorParameterValue(TEXT("Tint"),PulseTint);
     T.Material->SetScalarParameterValue(TEXT("Emission"),FMath::Clamp(
-        T.bConverged?TracerConvergedEmission.GetValueOnGameThread():TracerEmissionScale.GetValueOnGameThread()*(bFine?.84f:1.f),0.f,20.f));
-    const float Opacity=bCapsule ? FMath::Pow(Fade,1.35f) : (bFine ? Fade*Fade : Fade);
+        T.bConverged?TracerConvergedEmission.GetValueOnGameThread():TracerEmissionScale.GetValueOnGameThread()*(bFine?.84f:PulseGain),0.f,20.f));
+    const float Opacity=bCapsule ? FMath::SmoothStep(0.f,.82f,Fade) : (bFine ? Fade*Fade : Fade);
     T.Material->SetScalarParameterValue(TEXT("Opacity"),Opacity);
     const float CapStretchVal=FMath::Clamp(TracerCapsuleCapStretch.GetValueOnGameThread(),.7f,3.5f);
     if(bCapsule)
@@ -697,13 +906,16 @@ void UFPSWeaponFXComponent::ApplyTracerTransform(FFPSWeaponFXTracer& T)
     // 曳光段自己的淡出走完就先隐藏：光柱拖尾比它活得久，同一格里还要继续淡。
     const bool bDashVisible=Opacity>.002f;
     T.Mesh->SetVisibility(bDashVisible);
+#if WITH_EDITOR
+    if(TurretFlightTrace::Active&&T.bTurretSlot&&bDashVisible)TurretFlightTrace::Draw(T.Mesh);
+#endif
     // Halo pass: wider additive glowing aura wrapping the full capsule (sides + both rounded domes).
     if(T.HaloMesh&&T.HaloMaterial)
     {
         const float HaloScale=FMath::Clamp(TracerHaloWidth.GetValueOnGameThread(),0.f,6.f)
             *(T.bConverged?FMath::Clamp(TracerConvergedHaloScale.GetValueOnGameThread(),1.f,4.f):(bFine?WeaponFX::FineHaloScale:1.f));
         const float HaloEmission=FMath::Clamp(TracerHaloEmission.GetValueOnGameThread(),0.f,20.f)
-            *(T.bConverged?.35f:(bCapsule?(bScoped?.70f:1.f):(bFine?.34f:1.f)));
+            *(T.bConverged?.35f:(bCapsule?PulseGain*(bScoped?.70f:1.f):(bFine?.34f:1.f)));
         const bool bHalo=bDashVisible&&HaloScale>1.001f&&HaloEmission>0.f;
         T.HaloMesh->SetVisibility(bHalo);
         if(bHalo)
@@ -712,7 +924,7 @@ void UFPSWeaponFXComponent::ApplyTracerTransform(FFPSWeaponFXTracer& T)
             // Exact equidistant offset shell around cylinder + both hemispherical domes!
             const float HaloLength=bCapsule ? (VisibleLength + Diameter*(HaloScale-1.f)) : VisibleLength;
             T.HaloMesh->SetWorldTransform(FTransform(Along,Center,FVector(HaloDiameter,HaloDiameter,FMath::Max(1.f,HaloLength))/100.f));
-            T.HaloMaterial->SetVectorParameterValue(TEXT("Tint"),Tint);
+            T.HaloMaterial->SetVectorParameterValue(TEXT("Tint"),PulseTint);
             T.HaloMaterial->SetScalarParameterValue(TEXT("Emission"),HaloEmission);
             T.HaloMaterial->SetScalarParameterValue(TEXT("Opacity"),Opacity);
             if(bCapsule)
@@ -861,7 +1073,7 @@ void UFPSWeaponFXComponent::UpdateTracerLights()
         // 汇聚弹的随弹光跟着段一起转白并略增亮：白色光带扫过地面比加亮度更能读出"这一发不一样"。
         const bool bConverged=T.bConverged;
         Light->SetIntensity(bConverged?Lumens*FMath::Clamp(TracerConvergedLightScale.GetValueOnGameThread(),1.f,4.f):Lumens);
-        const FLinearColor& TargetColor=bConverged?ConvergedLightColor:LightColor;
+        const FLinearColor& TargetColor=T.bVenomPulse?WeaponFX::VenomBiteTint:(bConverged?ConvergedLightColor:LightColor);
         if(!CachedTracerLightColor[Slot].Equals(TargetColor,1e-3f))
         {
             CachedTracerLightColor[Slot]=TargetColor;
@@ -898,6 +1110,15 @@ void UFPSWeaponFXComponent::TickTracers(float DeltaTime)
     for (FFPSWeaponFXTracer& T : Tracers)
     {
         if (!T.bActive) continue;
+        if(T.bMountedRail)
+        {
+            if(T.LastUpdateFrame==GFrameCounter)continue;
+            T.FlashAge+=DeltaTime;
+            if(T.FlashAge>=M4EnergyAccelerator::RailTrailTotalDuration)
+            {ReleaseTracer(T);++ExpiredTracerSegments;}
+            else T.Material->SetScalarParameterValue(TEXT("TrailAge"),T.FlashAge);
+            continue;
+        }
         if(T.bRedRidgeBeam)
         {
             if(T.LastUpdateFrame!=GFrameCounter)T.FlashAge+=DeltaTime;
@@ -910,6 +1131,8 @@ void UFPSWeaponFXComponent::TickTracers(float DeltaTime)
             else WeaponFX::SetRedRidgeOpacity(T);
             continue;
         }
+        // Launch and ballistic updates already placed the standard pulse on this frame.
+        if(T.LastUpdateFrame==GFrameCounter && UsesCapsuleTracer(T))continue;
         // Hold and fade are separate phases, including the instantaneous branch.
         const float TrailLinger=T.bConverged&&TracerTrailOn.GetValueOnGameThread()!=0
             &&TracerTrailEmission.GetValueOnGameThread()>0.f
@@ -918,11 +1141,18 @@ void UFPSWeaponFXComponent::TickTracers(float DeltaTime)
         const float StreakHold=FMath::Max(TracerFadeTime(T),TrailLinger);
         if(T.ReplayRemainingCM>0.f && T.LastUpdateFrame!=GFrameCounter)
         {
+            if(T.bTurretSlot&&!T.bConverged&&WorldViewCamera.IsValid())
+            {
+                const FVector FromEye=T.Head-WorldViewCamera->GetCameraLocation();
+                if(FromEye.SizeSquared()>FMath::Square(20000.) && FVector::DotProduct(FromEye,T.Direction)>=0.)
+                {ReleaseTracer(T);++ExpiredTracerSegments;continue;}
+            }
             const bool bCapsule=UsesCapsuleTracer(T);
             const FVector PrevHead=T.Head;
             const float Step=FMath::Min(T.ReplayRemainingCM,T.ReplaySpeedCM*DeltaTime);
             T.Head+=T.Direction*Step;
             T.ReplayRemainingCM-=Step;
+            if(T.ReplayRemainingCM<=0.f && !T.ReplayContactNormal.IsZero())FinishImpactReplay(T);
             T.TraveledCM+=Step;
             if(!T.bReplayWaterChecked)
                 if(auto* RiverFX=GetWorld()?GetWorld()->GetSubsystem<URiverPilotFXSubsystem>():nullptr)
@@ -941,7 +1171,12 @@ void UFPSWeaponFXComponent::TickTracers(float DeltaTime)
             // A 350 m/s round crosses 20 m in about three frames at 60 fps, so a streak that
             // died with the round was almost invisible. It never moves again after this, so
             // holding it cannot smear (the material refuses TSR history).
-            T.LingerAge += DeltaTime;
+            // On a hitch a complete flight can fit in the first update. Keep a
+            // mounted pulse at the true contact for one more submitted frame
+            // instead of retiring it before the render thread can catch up.
+            const bool bShortFlight=T.bTurretSlot && T.LingerAge==0.f && T.LastUpdateFrame+1==GFrameCounter
+                && UsesCapsuleTracer(T) && StreakHold>0.f && DeltaTime>=StreakHold;
+            T.LingerAge+=bShortFlight?.5f*StreakHold:DeltaTime;
             if (T.LingerAge >= StreakHold)
             {
                 // Total post-impact lifetime includes both hold and fade.
@@ -956,4 +1191,3 @@ void UFPSWeaponFXComponent::TickTracers(float DeltaTime)
         ApplyTracerTransform(T);
     }
 }
-

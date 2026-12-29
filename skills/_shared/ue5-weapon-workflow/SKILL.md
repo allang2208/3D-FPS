@@ -8,6 +8,8 @@ description: 开发和维护 UE5 枪械与近战武器，包括双手剑、轻�
 
 **第一条（FPSGAME）　文件位置与引用路径。** 以含 `FPSGAME.uproject` 的当前工程根为准，先读 `Docs/Production/README.md` 和 `WORKFLOW.md` 第 4.1 节。先确定制作源、正式资产和输出目录，再创建或引入文件。工程 Content 资产用 `/Game/...` 包名引用，制作脚本从工程根或已配置的制作源根解析相对路径。交付时在同一功能条目登记实际位置、引用及备份状态。
 
+**FPSGAME · 新增武器或修改武器特质、简介与浮窗**　先读[装备浮窗标准第 12 节](../../../Docs/UI/ui-cold-steel-design-system.md#12-装备浮窗摘要与固定详情)。武器「特殊性质」只列非空蓝色 `special`，不凑条数，不列常规参数和改造槽位。字段分工见[武器说明与特殊性质](references/weapon-copy-and-traits.md)。
+
 725 和通用 QR 配枪先读[折枪、独立低模、接座和联机扣弹](../../ue5-weapon-workflow/references/over-under-and-common-stock.md)。新型号沿用 Competition_R1 的共享主体，保留各枪自己的连接件。
 
 ### 导轨与战术挂件 · R3 一体式夹爪

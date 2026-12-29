@@ -56,6 +56,8 @@ struct FColdSteelTooltipCard
 struct FColdSteelTooltipTrait
 {
     FString Icon, Text;
+    // Only blue traits belong in 特殊性质. Keep other catalog notes for independent previews.
+    bool IsSpecial() const { return Icon == TEXT("special") && !Text.IsEmpty(); }
     bool operator==(const FColdSteelTooltipTrait&) const = default;
 };
 /**

@@ -7,6 +7,8 @@ description: FPSGAME 全 7 大品类武器与装备改造件统一文案/词缀�
 
 **第一条（FPSGAME）　文件位置与引用路径。** 从当前工程的[制作目录与功能索引](../../Docs/Production/README.md)和[存储规则第 4.1 节](../../WORKFLOW.md#41-存储分配与文件操作边界)查找对应功能。先确定制作源、正式资产和输出目录，再创建或引入文件。工程 Content 资产用 `/Game/...` 包名引用，制作脚本从工程根或已配置的制作源根解析相对路径。交付时在同一功能条目登记实际位置、引用及备份状态。新建或更新本项目的 `SKILL.md` 时，把这条规则保留为正文第一条。
 
+**FPSGAME · 编写改造项目、特殊效果或附魔浮窗时**　先读[装备浮窗标准第 12 节](../../Docs/UI/ui-cold-steel-design-system.md#12-装备浮窗摘要与固定详情)。区分左侧武器「特殊性质」与右侧改造件「特殊效果」。蓝色 `special` 筛选只用于前者。右侧按「标题｜说明」分列，长文扣除内边距和缩进后换行。
+
 完整权威标准见：[改造件统一规范与术语标准](../../Docs/UI/modification-part-copy-standard-20261223.md) 与 [配件详情编写标准](../_shared/ue5-weapon-workflow/references/attachment-detail-presentation.md)。
 
 ## 四条硬门禁（新增/改动改造件、装备或附魔必守）

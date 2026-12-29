@@ -1,0 +1,57 @@
+{
+ "target": "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    22,
+    25
+   ],
+   "source": [
+    "#include \"../Weapons/M1911SplitBolt.h\"",
+    "#include \"../Weapons/PitViperVenomBite.h\"",
+    "#include \"../Weapons/M1911MagazineVisual.h\"",
+    "#include \"../Weapons/M1911DeadeyeBounty.h\""
+   ]
+  },
+  {
+   "lines": [
+    255,
+    258
+   ],
+   "source": [
+    "    bool bHasPitViperSIComp=false;",
+    "    bool bHasViperGrip=false, bHasViperMag=false;",
+    "    bool bHasRSH12GripBody=false;",
+    "    bool bHasM1911CustomMagChild=false;"
+   ]
+  },
+  {
+   "lines": [
+    270,
+    274
+   ],
+   "source": [
+    "            if(Path.Contains(TEXT(\"SM_PitViper2011_SICompensator\")))bHasPitViperSIComp=true;",
+    "            if(Path.Contains(TEXT(\"SM_PitViper2011_GripSurface\")) || Path.Contains(TEXT(\"SM_PitViper2011_VipViperGrip\")))bHasViperGrip=true;",
+    "            if(Path.Contains(TEXT(\"SM_PitViper2011_ext_mag\")))bHasViperMag=true;",
+    "            if(Path.Contains(TEXT(\"SM_RSH12_HeavyGrip\"))&&!Path.Contains(TEXT(\"_Surface\")))bHasRSH12GripBody=true;",
+    "            if(Path.Contains(TEXT(\"SM_RSH12_QuickDrawGrip\"))&&!Path.Contains(TEXT(\"_Surface\")))bHasRSH12GripBody=true;"
+   ]
+  },
+  {
+   "lines": [
+    438,
+    444
+   ],
+   "source": [
+    "        // Dedicated servers have no skeletal render sections to query. Mirror the visible attachments instead.",
+    "        if((Slot==PitViperVenomBite::GripSlot || Slot==PitViperVenomBite::VectorGripSlot) && (bHasViperGrip || bDSCustomRearGrip || !Source->IsMaterialSectionShown(I,0)))",
+    "            Result.HiddenMaterials.AddUnique(I);",
+    "        if((Slot==TEXT(\"M_PitViper2011_Magazine_stell\") || Slot==TEXT(\"M_PitViper2011_Magazine_polymer\"))",
+    "            && (bHasViperMag || !Source->IsMaterialSectionShown(I,0)))",
+    "            Result.HiddenMaterials.AddUnique(I);",
+    "        if(PitViper2011WeaponAssets::Matches(Source) && Slot.ToString().Contains(TEXT(\"FactoryCompensator\"))"
+   ]
+  }
+ ]
+}

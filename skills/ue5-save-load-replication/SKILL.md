@@ -7,6 +7,8 @@ description: UE5 save/load and replication workflow for persistent state, server
 
 **第一条（FPSGAME）　文件位置与引用路径。** 从当前工程的[制作目录与功能索引](../../Docs/Production/README.md)和[存储规则第 4.1 节](../../WORKFLOW.md#41-存储分配与文件操作边界)查找对应功能。先确定制作源、正式资产和输出目录，再创建或引入文件。工程 Content 资产用 `/Game/...` 包名引用，制作脚本从工程根或已配置的制作源根解析相对路径。交付时在同一功能条目登记实际位置、引用及备份状态。
 
+**联机枪械与持续状态。** 发射时把武器实例、每个弹丸的可穿透次数、权威眼位和弹种修正后的射程记入服务器记录。延迟命中沿用该次记录，校验只排除本弹丸已合法穿过的角色。叠层衰减复制实际周期和服务器截止时刻，客机只推算显示。重进相关范围时恢复持续状态，跳过过期的一次性声音。参见[发射与命中](../ue5-weapon-workflow/references/receiver-contact-and-replay.md)。
+
 ### 同一把枪切换弹道
 
 按实例存储选择，按开火序号冻结实际消耗与弹丸数。单次开火只扣一次弹药，每颗弹丸分别验证索引、穿透上限和已命中目标。不要用命中时当前持枪的选择重算在途子弹。参见[手炮的网络结算与复测](../ue5-weapon-workflow/references/ferro-mode-and-assembly.md#开火与网络结算)。

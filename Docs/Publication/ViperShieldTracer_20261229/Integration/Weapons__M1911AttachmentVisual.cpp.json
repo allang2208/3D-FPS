@@ -1,0 +1,41 @@
+{
+ "target": "Source/FPSGAME/Weapons/M1911AttachmentVisual.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    5,
+    8
+   ],
+   "source": [
+    "#include \"M1911SplitBolt.h\"",
+    "#include \"PitViperVenomBite.h\"",
+    "#include \"M1911DeadeyeBounty.h\"",
+    "#include \"MuzzleBrakeAssets.h\""
+   ]
+  },
+  {
+   "lines": [
+    150,
+    153
+   ],
+   "source": [
+    "    // SI replaces the whole end piece. Conventional attachments meet the outer rim instead.",
+    "    const float ViperShift=PitViper?PitViperVenomBite::MuzzleShift(AKMViewmodel,SI):0.f;",
+    "    const float BodyMuzzleOffsetCM = bSplitBolt ? M1911SplitBolt::OptionBMuzzleOffsetCM",
+    "        : (bDeadeye ? M1911DeadeyeBounty::MuzzleOffsetCM : 0.f);"
+   ]
+  },
+  {
+   "lines": [
+    155,
+    158
+   ],
+   "source": [
+    "        + (bDesertEagle ? (Up * 0.525f - Forward * 0.07f)",
+    "            : PitViper ? Forward * (ViperShift + (SI ? PitViper2011SICompensator::MountOffsetCM : 0.f))",
+    "            : Up * ((IsG18Weapon() || IsNightjarWeapon())?0.f:.598f) + Forward * (ExtensionCM - .012535f + BodyMuzzleOffsetCM));",
+    "    const bool bCanonicalX = PitViper || bDesertEagle;"
+   ]
+  }
+ ]
+}

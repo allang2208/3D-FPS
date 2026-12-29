@@ -1,4 +1,6 @@
 #include "FPSWeaponFXComponent.h"
+#include "PitViperVenomBite.h"
+#include "M4EnergyAccelerator.h"
 #include "TimerManager.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Super90WeaponAssets.h"
@@ -64,15 +66,15 @@ TAutoConsoleVariable<float> SmokeIntensity(TEXT("fps.Smoke.Intensity"),1.f,
 // Tracer presentation knob (Docs/Weapons/ballistic-feel-options-20260921.md). Presentation
 // only: the trace, the damage and the falloff are untouched.
 TAutoConsoleVariable<float> TracerLengthScale(TEXT("fps.Tracer.LengthScale"),1.f,
-    TEXT("Multiplier on the tracer streak window (1 = built-in 600/1400 cm rifle window)."));
+    TEXT("Visual length scale. B16 rifles use 90-160 cm at 1. Never changes flight speed."));
 // Fast rounds cross a room in a few frames, so a streak that vanishes the instant the round
 // lands is hard to see at all. It now holds its last position and fades out instead.
 TAutoConsoleVariable<float> TracerLingerSeconds(TEXT("fps.Tracer.LingerSeconds"),.10f,
-    TEXT("Base fade in seconds (short capsule uses 68%, legacy fine uses 50%; 0 = vanish at once)."));
+    TEXT("Base fade seconds (B16 pulse 60%, legacy fine 50%; 0 = vanish at once)."));
 // Width and colour are the two knobs behind "too thin / not vivid"; both apply live, including
 // to streaks already in flight (ApplyTracerTransform re-applies them every frame).
 TAutoConsoleVariable<float> TracerWidthPixels(TEXT("fps.Tracer.PixelWidth"),6.8f,
-    TEXT("Base screen width in pixels (short capsule uses 100% hip / 64% ADS; legacy fine uses 45%)."));
+    TEXT("Reference screen width. 6.8 keeps B16 at its gun-specific 3-5 px and preserves legacy styles."));
 TAutoConsoleVariable<float> TracerEmissionScale(TEXT("fps.Tracer.Emission"),4.2f,
     TEXT("Emissive strength of the glowing capsule / tracer core."));
 TAutoConsoleVariable<FString> TracerTintSetting(TEXT("fps.Tracer.Tint"),TEXT("1.0,0.32,0.025"),
@@ -121,11 +123,11 @@ TAutoConsoleVariable<float> TracerLightLumens(TEXT("fps.Tracer.LightLumens"),320
 TAutoConsoleVariable<float> TracerLightRadiusCM(TEXT("fps.Tracer.LightRadiusCM"),280.f,
     TEXT("Attenuation radius of the travelling tracer light in centimetres."));
 TAutoConsoleVariable<int32> TracerCapsuleEnabled(TEXT("fps.Tracer.Capsule"),1,
-    TEXT("Render standard firearm tracers as high-visibility short 3D glowing capsules (1 = V15 short capsule, 0 = legacy fine cylinder)."));
+    TEXT("Standard firearm tracer (1 = B16 short pulse, 0 = legacy fine cylinder)."));
 TAutoConsoleVariable<float> TracerCapsuleCapStretch(TEXT("fps.Tracer.CapsuleCapStretch"),1.12f,
     TEXT("Rounded dome length-to-radius ratio on both ends of the glowing capsule (1.0 = exact hemisphere)."));
 TAutoConsoleVariable<float> TracerCapsuleAspect(TEXT("fps.Tracer.CapsuleAspect"),3.6f,
-    TEXT("Length-to-diameter aspect ratio of the short glowing rifle capsule (pistols use 82% of this)."));
+    TEXT("B16 first-person projected length adjustment. 3.6 uses the standard gun profile."));
 // 汇聚附魔（整匣聚合弹）的专属表现：加粗、纯白、螺旋环绕。只走 bConverged 的段，
 // 普通曳光一个字节都不变；全部参数实时可调，便于不改代码定观感。
 TAutoConsoleVariable<float> TracerConvergedWidth(TEXT("fps.Tracer.Converged.Width"),2.f,
@@ -187,6 +189,8 @@ UFPSWeaponFXComponent::UFPSWeaponFXComponent()
     PrimaryComponentTick.bStartWithTickEnabled = false;
     PrimaryComponentTick.TickGroup = TG_PostUpdateWork;
     SetIsReplicatedByDefault(false);
+    // The cook still needs the hard references. A dedicated runtime has no local viewport.
+    if(IsRunningDedicatedServer()&&!IsRunningCommandlet())return;
     // Default object references retain the owned materials/geometry for cooking.
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Card(TEXT("/Engine/BasicShapes/Plane.Plane"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
@@ -211,10 +215,10 @@ UFPSWeaponFXComponent::UFPSWeaponFXComponent()
         TEXT("/Game/Weapons/GunplayFX/SM_BallisticTracerCapsule.SM_BallisticTracerCapsule"));
     CapsuleTracerMesh = CapsuleMesh.Object;
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> CapsuleCore(
-        TEXT("/Game/Weapons/GunplayFX/M_BallisticTracerCapsuleV15.M_BallisticTracerCapsuleV15"));
+        TEXT("/Game/Weapons/GunplayFX/M_BallisticPulseB16.M_BallisticPulseB16"));
     CapsuleTracerMaterial = CapsuleCore.Object;
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> CapsuleHalo(
-        TEXT("/Game/Weapons/GunplayFX/M_BallisticTracerCapsuleHaloV15.M_BallisticTracerCapsuleHaloV15"));
+        TEXT("/Game/Weapons/GunplayFX/M_BallisticPulseB16Halo.M_BallisticPulseB16Halo"));
     CapsuleHaloMaterial = CapsuleHalo.Object;
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> Convergence(
         TEXT("/Game/Weapons/GunplayFX/M_ConvergenceBeamV2.M_ConvergenceBeamV2"));
@@ -299,13 +303,27 @@ void UFPSWeaponFXComponent::InitializeWorldTracers(bool bMountedPlayerLook)
     bMountedTracers=bMountedPlayerLook;
     bWorldGun=true;
     bTracersOnly=true;
-    WorldViewCamera=UGameplayStatics::GetPlayerCameraManager(this,0);
+    if(GetNetMode()==NM_DedicatedServer || IsRunningDedicatedServer()){bReady=false;return;}
+    const auto* LocalPC=WeaponFX::FindLocalPlayerController(GetWorld());
+    WorldViewCamera=LocalPC?LocalPC->PlayerCameraManager.Get():nullptr;
     bReady=GetNetMode()!=NM_DedicatedServer && CylinderMesh && TracerMaterial;
 }
 
 void UFPSWeaponFXComponent::PrepareMountedTracerStyle(EWeaponTracerStyle Style)
 {
-    if(!bMountedTracers || !bReady || Style!=EWeaponTracerStyle::Amethyst || MountedFlashAssets.IsValid())return;
+    if(!bMountedTracers || !bReady || GetNetMode()==NM_DedicatedServer || IsRunningDedicatedServer())return;
+    if(Style==EWeaponTracerStyle::EMRail && WorldGunDefinition==M4EnergyAccelerator::Weapon)
+    {
+        if(!MountedRailAssets.IsValid())
+        {
+            const TArray<FSoftObjectPath> Paths{FSoftObjectPath(M4EnergyAccelerator::RailTrailMeshPath),
+                FSoftObjectPath(M4EnergyAccelerator::RailTrailMatPath)};
+            MountedRailAssets=UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths);
+        }
+    }
+    else MountedRailAssets.Reset();
+    if(Style!=EWeaponTracerStyle::Amethyst){MountedFlashAssets.Reset();return;}
+    if(MountedFlashAssets.IsValid())return;
     const TArray<FSoftObjectPath> Assets{FSoftObjectPath(A762Amethyst::MuzzleFlashMeshPath),
         FSoftObjectPath(A762Amethyst::MuzzleFlashMaterialPath)};
     MountedFlashAssets=UAssetManager::GetStreamableManager().RequestAsyncLoad(Assets);
@@ -313,8 +331,16 @@ void UFPSWeaponFXComponent::PrepareMountedTracerStyle(EWeaponTracerStyle Style)
 
 void UFPSWeaponFXComponent::Initialize(USkeletalMeshComponent* InWeaponMesh, UCameraComponent* InCamera)
 {
+    if(IsRunningDedicatedServer()||GetNetMode()==NM_DedicatedServer)
+    {
+        WeaponMesh=InWeaponMesh;
+        Camera=InCamera;
+        bReady=false;
+        SetComponentTickEnabled(false);
+        return;
+    }
     if(GetWorld())GetWorld()->GetTimerManager().ClearTimer(PumpEjectTimer);
-    if(InWeaponMesh&&InWeaponMesh->GetSkeletalMeshAsset()&&(TubeShotgunAssets::MatchesMesh(InWeaponMesh->GetSkeletalMeshAsset()->GetPathName())||Saiga12KWeaponAssets::Matches(InWeaponMesh))&&!Super90CasingMesh)
+    if(InWeaponMesh&&InWeaponMesh->GetSkeletalMeshAsset()&&!OverUnder725::IsMesh(InWeaponMesh->GetSkeletalMeshAsset()->GetPathName())&&(TubeShotgunAssets::MatchesMesh(InWeaponMesh->GetSkeletalMeshAsset()->GetPathName())||Saiga12KWeaponAssets::Matches(InWeaponMesh))&&!Super90CasingMesh)
     {
         Super90CasingMesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Weapons/Super90/Cransh20261006/Parts/SM_Super90_Casing"));
         Super90CasingMaterial=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Weapons/Super90/Cransh20261006/Materials/M_S90_12gauge"));
@@ -326,7 +352,8 @@ void UFPSWeaponFXComponent::Initialize(USkeletalMeshComponent* InWeaponMesh, UCa
     for (FFPSWeaponFXTracer& T : Tracers) ReleaseTracer(T);
     WeaponMesh = InWeaponMesh;
     Camera = InCamera;
-    WorldViewCamera=bWorldGun?UGameplayStatics::GetPlayerCameraManager(this,0):nullptr;
+    const auto* LocalPC=bWorldGun?WeaponFX::FindLocalPlayerController(GetWorld()):nullptr;
+    WorldViewCamera=LocalPC?LocalPC->PlayerCameraManager.Get():nullptr;
     bReady = false;
     if (!GetWorld() || GetWorld()->GetNetMode() == NM_DedicatedServer || !WeaponMesh || !Camera) return;
     AddTickPrerequisiteComponent(WeaponMesh);
@@ -536,7 +563,7 @@ void UFPSWeaponFXComponent::PrewarmShotFX()
                 WarmedTracerIndices.Add(static_cast<int32>(T - Tracers.GetData()));
         for (int32 Idx : WarmedTracerIndices)
             if (Tracers.IsValidIndex(Idx)) ReleaseTracer(Tracers[Idx]);
-        if (!bTracersOnly)
+        if (!bTracersOnly && !bWorldGun)
         {
             EnsureTracerLight(0);
             EnsureTracerLight(1);
@@ -581,7 +608,10 @@ FTransform UFPSWeaponFXComponent::MuzzleTransform() const
         const FVector Aim=bWorldGun&&Pawn?Pawn->GetBaseAimRotation().Vector():Camera->GetForwardVector();
         if(FVector::DotProduct(Forward,Aim)<0.f)Forward=-Forward;
     }
-    return PresentationFrame(FTransform(Forward.Rotation(),WeaponMesh->GetSocketLocation(MuzzleSocket)));
+    FVector MuzzlePos=WeaponMesh->GetSocketLocation(MuzzleSocket);
+    if(PitViperVenomBite::LongOn(WeaponMesh))
+        MuzzlePos+=Forward*PitViperVenomBite::MuzzleShift(WeaponMesh);
+    return PresentationFrame(FTransform(Forward.Rotation(),MuzzlePos));
 }
 FVector UFPSWeaponFXComponent::MuzzleLocation() const
 {return MuzzleTransform().GetLocation();}
@@ -716,7 +746,8 @@ void UFPSWeaponFXComponent::ApplyParticleTransform(FFPSWeaponFXParticle& P)
     FRotator Rotation = P.Rotation;
     if (P.Kind != WeaponFX::Casing)
     {
-        if(bWorldGun && !WorldViewCamera.IsValid())WorldViewCamera=UGameplayStatics::GetPlayerCameraManager(this,0);
+        if(bWorldGun && !WorldViewCamera.IsValid())
+            if(const auto* LocalPC=WeaponFX::FindLocalPlayerController(GetWorld()))WorldViewCamera=LocalPC->PlayerCameraManager;
         if(!(bWorldGun && WorldViewCamera.IsValid()) && !IsValid(Camera)){Release(P);return;}
         Rotation = FRotationMatrix::MakeFromZ((bWorldGun&&WorldViewCamera.IsValid()?WorldViewCamera->GetCameraLocation():Camera->GetComponentLocation()) - P.Position).Rotator();
         const FQuat Billboard = Rotation.Quaternion() * FQuat(FVector::UpVector, FMath::DegreesToRadians(P.Rotation.Roll));
@@ -865,7 +896,7 @@ void UFPSWeaponFXComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
         ApplyParticleTransform(P);
     }
     TickTracers(DeltaTime);
-    UpdateTracerLights();
+    if(!bWorldGun)UpdateTracerLights();
 
     const FVector CurrentMuzzlePosition = MuzzleLocation();
     const FVector CurrentMuzzleForward = MuzzleForward();
@@ -955,6 +986,7 @@ void UFPSWeaponFXComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
     Particles.Reset();
     for (FFPSWeaponFXTracer& T : Tracers)
     {
+        if(T.bActive)ReleaseTracer(T);
         if(T.Mesh)T.Mesh->DestroyComponent();
         if(T.HaloMesh)T.HaloMesh->DestroyComponent();
         if(T.SpiralMesh)T.SpiralMesh->DestroyComponent();

@@ -1,4 +1,10 @@
 #include "../Weapons/Kukri/KukriRelentlessComponent.h"
+#include "../Weapons/ViperVenomCloud.h"
+#include "../Weapons/VectorCalibration.h"
+#include "IlluminationMarkComponent.h"
+#include "ShieldThrowTypes.h"
+#include "ShieldChargeTypes.h"
+#include "ShieldSlamTypes.h"
 #include "../Weapons/QBZ191HeatComponent.h"
 #include "../Weapons/AKMFireLanceKineticComponent.h"
 #include "../Weapons/QBZ191VentComponent.h"
@@ -336,6 +342,11 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
     AActor* Victim=Hit.GetActor(); const auto* Pawn=Cast<APawn>(Shooter);
     auto* Combat=Victim?Victim->FindComponentByClass<UMonsterCombatComponent>():nullptr;
     const bool bAliveBefore=Combat&&!Combat->IsDead();
+    const bool bCalibrated=bAliveBefore && UIlluminationMarkComponent::IsCalibrated(Victim);
+    // Snapshot a real weak point before the damage call can break a helmet or destroy the actor.
+    const bool bVectorPoint=Shot.bVectorCalibration && !Shot.bRicochet && bAliveBefore
+        && Shooter && Shooter->HasAuthority() && UFPSMeleeLightningComponent::IsEnemy(Victim,Shooter)
+        && ColdSteelSkills::IsCriticalHit(Hit);
     const bool GaleEnemy=Shot.GalePaymentKey && bAliveBefore && Shooter && Shooter->HasAuthority() &&
         !Shot.bRicochet && UFPSMeleeLightningComponent::IsEnemy(Victim,Shooter);
     FTrainingHit Training; Training.Victim=Victim;
@@ -401,7 +412,7 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
             CriticalChance+=UQBZ191HeatComponent::OverlimitCritChanceBonus;
         if(bFireLanceTier3)
             CriticalChance+=UAKMFireLanceKineticComponent::Tier3CritChanceBonus;
-        Prepared.Critical=Shot.bRicochet?Shot.bInheritedCritical:
+        Prepared.Critical=Shot.bRicochet?(bCalibrated||Shot.bInheritedCritical):bCalibrated||
             (Weakpoint||bFireLanceTier4||((Combat||GuardOtherTarget)&&CriticalRoll*100.f<CoreCombatFormula::CriticalChance(CriticalChance,CombatFormulaRuntime::MonsterCriticalResistance(Victim))));
         // 要害加成按数值生效：步枪精通与枪械自带（M1911「要害特化」）共用同一乘区，
         // 未声明要害加成的武器 WeakpointPercent 为 0，行为与旧版按 bRifle 判定完全一致。
@@ -442,6 +453,9 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
         const float FireLanceWeakpointCrit=(bFireLanceTier4 && Weakpoint)?UAKMFireLanceKineticComponent::Tier4WeakpointCritDmgBonus:0.f;
         const float CritBonus=Shot.CriticalDamageBonus+WagerBonus+HeavyPierceBrokenCrit+FireLanceWeakpointCrit;
         if(!Shot.bRicochet&&Prepared.Critical&&CritBonus>0.f)Amount*=1.f+CritBonus;
+        // A derived panel can already contain the parent's critical multiplier.
+        const float NewBounceCrit=Shot.bRicochet&&bCalibrated&&!Shot.bInheritedCritical?1.f+FMath::Max(0.f,CritBonus):1.f;
+        Amount*=NewBounceCrit;
         // The fifth valid enemy contact adds its card before scaling the entire damage panel.
         if(Shooter&&Shooter->HasAuthority()&&bAliveBefore&&Damage>0.f&&!Shot.bRicochet&&Shot.Dealer.Enabled
             &&UFPSMeleeLightningComponent::IsEnemy(Victim,Shooter))
@@ -455,8 +469,8 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
         if(PairedDash){Panel=Shot.PairedDashMainPhysical;Panel+=Shot.PairedDashOffPhysical;}
         // A RoseLine bounce already has a resolved critical panel. Preserve all four
         // channels exactly on both legs, then let this victim resolve its own defense.
-        if(Shot.bRoseLine && Shot.bRicochet && Panel.Total()>0.)
-            WeaponHit.Incoming=Panel;
+        if(Shot.bRicochet && Panel.Total()>0.)
+            WeaponHit.Incoming=Panel.Scaled(NewBounceCrit);
         else
             WeaponHit.Incoming=Panel.Total()>0?Panel.Scaled(Amount/Panel.Total()):FWeaponDamageParts{Amount,0,0,0};
         UQBZ191HeatComponent::ApplyPhysical(WeaponHit.Incoming,SpiralPoints);
@@ -512,6 +526,10 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
     Training.bCritical=First.Critical||(PairedHeavy&&Second.Critical);
     TGuardValue<FTrainingHit*> HitScope(ActiveTrainingHit,&Training);
     auto WeaponHit=MoveTemp(First.Weapon);
+    // A shield cannot benefit from its own right-hand synergy. Suppress it at
+    // the outgoing multiplier, after mitigation, without reducing incoming damage.
+    WeaponHit.bOffhandShield=Shot.AttackMeta==ShieldThrow::AttackMeta || Shot.AttackMeta==ShieldSlam::AttackMeta
+        || Shot.AttackMeta==ShieldCharge::AttackMeta || ColdSteelSkills::IsShieldMastery(Mastery);
     float Amount=First.Amount;
     const FVector2D PendantBonus=First.Pendant;
     float GuardToughnessBonus=First.GuardBonus;
@@ -596,6 +614,7 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
         ToughnessScale=1.f;
     }
     auto ApplyToughness=[&](){return Combat?Combat->ApplyHitWithToughnessScale(ToughnessScale,ApplyDamage,FixedToughness,GuardToughnessBonus):ApplyDamage();};
+    const FViperVenomContact VenomContact(Shooter,Hit,Shot);
     float Applied=(Combat&&bFirearmWithoutStagger&&!bHeavyPierceToughness&&!Combat->UsesToughnessBar())?Combat->ApplyHitWithReactionScale(0.f,ApplyToughness):ApplyToughness();
     FWeaponDamageParts AppliedParts=WeaponHit.Mitigated.LimitedTo(Applied);
     if(PairedHeavy)
@@ -627,10 +646,10 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
     {
         CombatFormulaRuntime::WeaponHit MagicHit;
         MagicHit.Target=Victim;MagicHit.bMelee=true;
-        MagicHit.Incoming.AddedMagic=Shot.AzureDragonMagicDamage;
+        MagicHit.Incoming.AddedMagic=Shot.AzureDragonMagicDamage*(bCalibrated?1.f+FMath::Max(0.f,Shot.CriticalDamageBonus):1.f);
         MagicHit.MagicPenetration=Shot.MagicPenetration;
         TGuardValue<CombatFormulaRuntime::WeaponHit*> MagicScope(CombatFormulaRuntime::ActiveWeaponHit,&MagicHit);
-        auto ApplyMagic=[&](){return UGameplayStatics::ApplyPointDamage(Victim,Shot.AzureDragonMagicDamage,
+        auto ApplyMagic=[&](){return UGameplayStatics::ApplyPointDamage(Victim,float(MagicHit.Incoming.AddedMagic),
             Direction,Hit,Pawn?Pawn->GetController():nullptr,Shooter,nullptr);};
         // The second receipt is bonus damage, not a second blade impact/reaction.
         const float MagicApplied=Combat->ApplyHitWithReactionScale(0.f,[&]()
@@ -644,6 +663,13 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
     const bool bDirectKill=bAliveBefore&&Applied>0.f&&(!IsValid(Victim)||Victim->IsActorBeingDestroyed()||Combat->IsDead());
     const bool bOtherTargetKilled=bOtherTargetAlive&&Applied>0.f&&
         (!IsValid(Victim)||Victim->IsActorBeingDestroyed()||(Animal?Animal->IsDead():OtherHealth->IsDead()));
+    if(Applied>0.f && bAliveBefore)
+    {
+        if(bVectorPoint)UVectorCalibrationCharge::Weakpoint(Shooter,Victim,Shot,!bDirectKill);
+        else if(bCalibrated && !bDirectKill)UIlluminationMarkComponent::SustainCalibration(Victim);
+    }
+    if(Shot.bVenomBite)
+        VenomContact.Resolve(Shooter,Applied>0.f || (WeaponHit.bResolved && WeaponHit.Incoming.Total()>0.),bDirectKill);
     if(bDirectKill && GaleEnemy)
         if(auto* Sword=Shooter->FindComponentByClass<URuneSwordComponent>())
             Sword->ConfirmGaleKill(Shot.GalePaymentKey,Shot.ItemInstance);
@@ -932,6 +958,6 @@ void ColdSteelSkills::ApplyAmmoContact(AActor* Shooter,AActor* Victim,const FHit
     {
         auto* Poison=Victim->FindComponentByClass<UMaggotPoisonComponent>();
         if(!Poison){Poison=NewObject<UMaggotPoisonComponent>(Victim);Victim->AddInstanceComponent(Poison);Poison->RegisterComponent();}
-        for(int32 Stack=0;Stack<Shot.AmmoPoisonStacks;++Stack)Poison->AddStack(Shooter);
+        Poison->AddStacks(Shooter,Shot.AmmoPoisonStacks);
     }
 }

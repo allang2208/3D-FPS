@@ -1,4 +1,6 @@
 #include "PoisonMaggotProjectile.h"
+#include "../Combat/PoisonStackMath.h"
+#include "MonsterTraits.h"
 #include "MonsterTargeting.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "Net/UnrealNetwork.h"
@@ -116,21 +118,20 @@ void APoisonMaggotProjectile::Tick(float Dt)
 UMaggotPoisonComponent::UMaggotPoisonComponent(){PrimaryComponentTick.bCanEverTick=true;PrimaryComponentTick.bStartWithTickEnabled=false;}
 void UMaggotPoisonComponent::AddStack(AActor* Source)
 {
- if(!GetOwner()->HasAuthority()||!IsValid(Source))return;
+ AddStacks(Source,1);
+}
+void UMaggotPoisonComponent::AddStacks(AActor* Source,int32 Count)
+{
+ if(Count<=0||!GetOwner()->HasAuthority()||!IsValid(Source))return;
  const auto* H=GetOwner()->FindComponentByClass<UFPSCombatHealthComponent>();
  const auto* Combat=GetOwner()->FindComponentByClass<UMonsterCombatComponent>();
  if(Combat?Combat->IsDead():(!H||H->IsDead()||H->IsInvulnerable()))return;
  if(const auto* S=GetOwner()->FindComponentByClass<UCombatStatusFormula>();S&&S->IsImmune())return; // 旧 applyPoison：statusImmune 直接拒绝上毒
- const auto* SourcePawn=Cast<APawn>(Source);if(!SourcePawn)SourcePawn=Source->GetInstigator();
- const auto* SourceOwner=Source->GetOwner();
- const bool MonsterSource=Source->FindComponentByClass<UMonsterCombatComponent>()||
-     (SourcePawn&&SourcePawn->FindComponentByClass<UMonsterCombatComponent>())||
-     (SourceOwner&&SourceOwner->FindComponentByClass<UMonsterCombatComponent>());
- // Only hostile poison on player health gets the four-stack budget. Player
- // poison ammunition and any already-present stronger poison retain their values.
- const int32 Cap=H&&MonsterSource?4:20;
+ if(MonsterTraits::IsPoisonImmune(GetOwner()))return; // 魔晶/构造类怪物免疫中毒
  DecayDuration=FMath::Max(.1f,5.f*UCombatStatusFormula::DebuffDurationMultiplier(GetOwner()));
- if(Stacks==0)NextTick=1;Stacks=FMath::Max(Stacks,FMath::Min(Cap,Stacks+1));DecayLeft=DecayDuration;DamageSource=Source;
+ if(Stacks==0)NextTick=1;
+ Stacks=PoisonStackMath::Add(Stacks,Count);
+ DecayLeft=DecayDuration;DamageSource=Source;
  const auto* Pawn=Cast<APawn>(Source);DamageInstigator=Pawn?Pawn->GetController():Source->GetInstigatorController();SetComponentTickEnabled(true);
  UStatusEffectsComponent::Notify(GetOwner());
 }

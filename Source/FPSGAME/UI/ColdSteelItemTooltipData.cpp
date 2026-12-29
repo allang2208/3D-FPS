@@ -1158,7 +1158,7 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
             {
                 for(const auto& Entry:*List)
                 {
-                    const J Trait=Entry->AsObject();
+                    const J Trait=Entry.IsValid()?Entry->AsObject():nullptr;
                     if(!Trait)continue;
                     FColdSteelTooltipTrait TraitRow;
                     TraitRow.Icon=String(Trait,TEXT("icon"),TEXT("neutral"));
@@ -1175,6 +1175,9 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
     }
     Out.Location=Location;
     CompleteColdSteelTooltipSummary(I,Model,G,Out);
+    // Build bow hover highlights first. This also filters non-special fallback
+    // lines added by the spellbook, shield and throwable presentation paths.
+    Out.Traits.RemoveAll([](const FColdSteelTooltipTrait& Trait){return !Trait.IsSpecial();});
     if(ColdSteelInventory::IsWoodenTorch(I))
     {
         Out.bTorchFuel=true;

@@ -70,6 +70,9 @@ FWeaponDamageParts ColdSteelWeaponStats::DamageParts(const FColdSteelItem& Item,
     }
     Parts.BasePhysical*=PhysicalScale;
     Parts.AddedPhysical*=PhysicalScale;
+    // Bonus damage copies only the final physical channels. The hit resolver
+    // mitigates AddedMagic separately and applies the common shot scale once.
+    Parts.AddedMagic+=(Parts.BasePhysical+Parts.AddedPhysical)*Firearm.FirearmMagicFromPhysical;
     return Parts.Scaled(Firearm.FirearmShotDamageMultiplier);
 }
 

@@ -1,4 +1,5 @@
 #include "ColdSteelHUDWidget.h"
+#include "../Skills/IlluminationMarkComponent.h"
 #include "ColdSteelExplosiveWarnings.h"
 #include "ColdSteelUIStyle.h"
 #include "ColdSteelHUDLayout.h"
@@ -74,6 +75,7 @@ int32 UColdSteelHUDWidget::NativePaint(const FPaintArgs& Args,const FGeometry& G
     Result=PaintHUDNavigation(Geometry,Elements,Result,Style);
     Result=ColdSteelExplosiveWarnings::Paint(PC,Geometry,Elements,Result,Style.GetColorAndOpacityTint());
     if(!Character||bInventoryOpen||bExternalDrawerOpen||bWarehouseOpen||PC->bShowMouseCursor||Character->IsAmmoWheelOpen())return Result;
+    Result=UIlluminationMarkComponent::PaintCalibration(PC,Geometry,Elements,Result);
     const FVector2D Center=Geometry.GetLocalSize()*.5;
     const float Scale=Geometry.GetLocalSize().Y/1080.f;
     FMonsterHitFeedback Feedback;

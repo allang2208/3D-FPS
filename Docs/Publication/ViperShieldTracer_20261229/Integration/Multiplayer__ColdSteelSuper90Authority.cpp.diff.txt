@@ -1,0 +1,43 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelSuper90Authority.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelSuper90Authority.cpp
+@@ -160,7 +160,8 @@
+         const FVector Flight=(AimPoint-Start).GetSafeNormal();Directions.Add(Flight);
+         // The server owns every projectile and its per-target penetration ledger.
+         // Captured item/skill/ammo data remain valid after a subsequent switch.
+-        Pawn->Ballistics->Launch(Start,Flight,Speed,TravelRange,Damage,WorldFX,nullptr,EffectiveRange,&FiredWeapon,Pawn->ConvergenceParams.Enabled,false,Sequence);
++        Pawn->Ballistics->Launch(Start,Flight,Speed,TravelRange,Damage,WorldFX,nullptr,EffectiveRange,
++            &FiredWeapon,bShotConverged,false,Sequence,Spent,0,1.f,true,&Training,&Effects);
+     }
+     auto State=ShadowModel->Snapshot();
+     if(auto* Item=State.Items.FindByPredicate([&](const auto& I){return I.InstanceId==Weapon;}))
+@@ -449,14 +450,22 @@
+         if(const auto* Local=Current.Items.FindByPredicate([&](const auto& V){return V.InstanceId==I.InstanceId;}))Super90Net::CopyMagazine(I,*Local);
+ }
+ void AColdSteelPlayerState::MulticastSuper90Shot_Implementation(AFPSGAMECharacter* Shooter,FVector_NetQuantize Muzzle,
+-    const TArray<FVector_NetQuantizeNormal>& Directions,float Speed,float Range,bool Aiming,bool Suppressed,const FString& Weapon,float FiredAt,float PumpRate)
++    const TArray<FVector_NetQuantizeNormal>& Directions,float Speed,float Range,bool Aiming,bool Suppressed,const FString& Weapon,float FiredAt,float PumpRate,bool bConverged)
+ {
+     if(!Shooter||Shooter->IsLocallyControlled()||GetNetMode()==NM_DedicatedServer)return;
+     auto* Body=Shooter->FindComponentByClass<UFPSPlayerBodyComponent>();
+-    if(Body)Body->PresentSuper90Shot(Weapon,FiredAt,Aiming,Suppressed,PumpRate);
+-    // Remote tracers are cosmetic; only the server rounds above can apply hits.
+-    // Listen-server observers already have the authoritative rounds above.
+-    // Give those rounds their world FX at launch, never launch a duplicate here.
+-    if(!Shooter->HasAuthority())for(const auto& Direction:Directions)
+-        Shooter->Ballistics->Launch(Muzzle,Direction,Speed,Range,0.f,Body?Body->GetRemoteGunFX():nullptr,nullptr,0.f,nullptr,false,true);
+-}
++    if(!Body)return;
++    TSharedPtr<FRemotePelletFlight> Flight;
++    // Queue against the firing instance. A listen host normally has the real
++    // rounds already; only replay if their world presentation was missing.
++    if((!Shooter->HasAuthority()||!Body->GetRemoteGunFX(Weapon))&&!Directions.IsEmpty())
++    {
++        Flight=MakeShared<FRemotePelletFlight>();
++        Flight->Muzzle=Muzzle;
++        Flight->Directions=Directions;
++        Flight->Speed=Speed;
++        Flight->Range=Range;
++        Flight->bConverged=bConverged;
++    }
++    Body->PresentSuper90Shot(Weapon,FiredAt,Aiming,Suppressed,PumpRate,Flight);
++}

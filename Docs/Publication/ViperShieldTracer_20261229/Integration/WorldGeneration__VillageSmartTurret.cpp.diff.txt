@@ -1,0 +1,395 @@
+--- a/Source/FPSGAME/WorldGeneration/VillageSmartTurret.cpp
++++ b/Source/FPSGAME/WorldGeneration/VillageSmartTurret.cpp
+@@ -1,5 +1,8 @@
+ #include "VillageSmartTurret.h"
++#include "../Weapons/VectorCalibration.h"
+ #include "VillageTurretAudio.h"
++#include "TurretShotBudget.h"
++#include "../Development/TurretFlightTrace.h"
+ #include "../Weapons/Super90Spread.h"
+ #include "../Weapons/M4EnergyAccelerator.h"
+ #include "../Weapons/QBZ191HeatComponent.h"
+@@ -38,6 +41,7 @@
+ #include "Engine/GameInstance.h"
+ #include "Engine/StaticMesh.h"
+ #include "Engine/World.h"
++#include "TimerManager.h"
+ #include "EngineUtils.h"
+ #include "GameFramework/Character.h"
+ #include "GameFramework/GameStateBase.h"
+@@ -418,6 +422,7 @@
+         return;
+     }
+
++    UVectorCalibrationScreens::Bind(this,MountedGunMesh,MountedWeapon.InstanceId);
+     if (!VisualMuzzle.Equals(NativeMuzzle.GetLocation()))
+         CosmeticMuzzleInMesh = VisualMuzzle;
+
+@@ -466,8 +471,8 @@
+     {
+         const FSmartTurretWeaponStats Stats = GetCurrentWeaponStats();
+         WeaponFX->InitializeWorldTracers(true);
++        WeaponFX->SetWorldGunType(FName(*MountedWeapon.Definition), false, false, FTransform::Identity);
+         WeaponFX->PrepareMountedTracerStyle(Stats.TracerStyle);
+-        WeaponFX->SetWorldGunType(FName(*MountedWeapon.Definition), false, false, FTransform::Identity);
+         WeaponFX->SetWorldGunSuppressed(Stats.bSuppressed);
+     }
+ }
+@@ -496,6 +501,7 @@
+     const FString NewKey = ComputeWeaponVisualKey(MountedWeapon);
+     if (NewKey != LastBuiltVisualKey)
+     {
++        PendingFlights.Reset();
+         LastBuiltVisualKey = NewKey;
+         BurstIndex=0;
+         TriggerStart=-1.;
+@@ -511,6 +517,14 @@
+     }
+     ApplyOpticVisualState(0.f);
+     UpdateTickCadence();
++    if(!HasAuthority() && PendingShotFX.IsSet() && MountedAudio && PendingShotFX->WeaponToken==MountedAudio->Token)
++    {
++        const FSmartTurretShotCue Queued=PendingShotFX.GetValue();
++        PendingShotFX.Reset();
++        PresentShotFX(Queued,FMath::Max(0.f,float(CurrentServerTime()-Queued.FiredAt)));
++        if(PendingMountEnd.IsSet())ReceiveFlightEnd(Queued.Phase,PendingMountEnd.GetValue());
++        PendingMountEnd.Reset();
++    }
+ }
+
+ VillageSiegeUpgrades::FRanks AVillageSmartTurret::CurrentAllRanks() const
+@@ -551,6 +565,11 @@
+
+ FSmartTurretWeaponStats AVillageSmartTurret::GetCurrentWeaponStats() const
+ {
++    return WeaponStatsView();
++}
++
++const FSmartTurretWeaponStats& AVillageSmartTurret::WeaponStatsView() const
++{
+     const VillageSiegeUpgrades::FRanks Ranks = CurrentAllRanks();
+     // Mount changes invalidate this cache. Don't concatenate the item's JSON every tick.
+     if (bWeaponStatsCached && CachedStatsRanks.Low == Ranks.Low && CachedStatsRanks.High == Ranks.High)
+@@ -638,7 +657,10 @@
+         if (!CurrentTarget.IsValid() && !bReloading) TargetPitchDeg = 0.f;
+         if (HasMountedWeapon() && GetHealth() > 0.f)
+         {
+-            const bool bActive = bReloading || CurrentTarget.IsValid() || OpticState != uint8(EOpticState::Idle);
++            // A momentary loss of sight must not close a channel with a shot in
++            // flight and force a full equipment snapshot again on reacquisition.
++            const bool bActive = bReloading || CurrentTarget.IsValid() || OpticState != uint8(EOpticState::Idle)
++                || Now<FireFlashUntil+.75 || (Ballistics && Ballistics->ActiveCount()>0);
+             const ENetDormancy Desired = bActive ? DORM_Awake : DORM_DormantAll;
+             if (NetDormancy != Desired)
+             {
+@@ -676,7 +698,7 @@
+         return;
+     }
+
+-    const FSmartTurretWeaponStats Stats = GetCurrentWeaponStats();
++    const FSmartTurretWeaponStats& Stats = WeaponStatsView();
+     if(!Stats.bValid)return;
+     if(MaxAmmo!=Stats.ExpandedCapacity)RefreshWorkshopCapacity();
+
+@@ -1094,20 +1116,45 @@
+     Round.QBZ191Heat=SpiralPoints;
+     Round.bQBZ191Overlimit=bSpiralOverlimit;
+     Round.bQBZ191Argent=Stats.bArgent;
++    Round.bVenomBite=Stats.bVenomBite;
++    Round.bVectorCalibration=Stats.bVectorCalibration;
+     Round.bRedRidgeFireballOnKill=Stats.bFireLance;
++    const EWeaponTracerStyle ShotStyle=SpiralPoints>=uint8(UQBZ191HeatComponent::Hot)
++        ? EWeaponTracerStyle::RedRidge : Stats.TracerStyle;
++    FSmartTurretShotCue Cue;
++    Cue.MuzzlePos=Start;
++    Cue.FiredAt=float(Now);
++    Cue.WeaponToken=MountedAudio?MountedAudio->Token:0;
++    Cue.VisualStyle=static_cast<uint8>(ShotStyle);
++    Cue.bSuppressed=Stats.bSuppressed;
++    Cue.Phase=uint8(FireSequence+GetUniqueID());
++    Cue.SpeedMPS=uint16(FMath::Clamp(FMath::RoundToInt(UFPSBallisticsComponent::ScaledBulletSpeed(Stats.BulletSpeedCm)*.01f),1,65535));
++    Cue.RangeDM=uint16(FMath::Clamp(FMath::RoundToInt(Stats.TraceDistance*.1f),1,65535));
++    const bool bRender=GetNetMode()!=NM_DedicatedServer&&!IsRunningDedicatedServer();
++    LocalShotMask=0;
+     if(Vent && Stats.bArgent)Round.ArgentStacks=Vent->StacksFor(MountedWeapon.InstanceId);
+
+     for (int32 P = 0; P < Pellets; ++P)
+     {
+         const FVector ShotDir=Stats.bDuckbill?Super90Spread::HorizontalFan(AimDir,SpreadRad,P,Pellets,FMath::FRand()):
+             (SpreadRad > KINDA_SMALL_NUMBER) ? FMath::VRandCone(AimDir, SpreadRad) : AimDir;
++        if(P==0)
++        {
++            Cue.AimDir=ShotDir;
++            if(bRender)
++                if(auto* Budget=GetWorld()->GetSubsystem<UTurretShotBudget>())
++                    LocalShotMask=Budget->Plan(Start,ShotDir,Stats.TraceDistance,Cue.Phase,ShotStyle!=EWeaponTracerStyle::Standard);
++        }
++        // All pellets keep independent flight and damage. The first one represents the volley visually.
++        const bool bDraw=P==0 && (LocalShotMask&UTurretShotBudget::Path)!=0;
++        Round.PelletIndex=uint8(FMath::Min(P,255));
+         Ballistics->Launch(
+             Start,
+             ShotDir,
+             Stats.BulletSpeedCm,
+             Stats.TraceDistance,
+             Stats.PerShotDamage*ShotScale,
+-            WeaponFX,
++            bDraw?WeaponFX.Get():nullptr,
+             nullptr,
+             Stats.WeaponEffectiveRangeCm,
+             &MountedWeapon,
+@@ -1117,7 +1164,7 @@
+             PaidRounds,
+             Stats.BonusPierce+UQBZ191HeatComponent::ExtraTargets(SpiralPoints),
+             Stats.CritDamageMultiplier,
+-            !WeaponTracerStyle::IsBeam(Stats.TracerStyle),
++            bDraw&&!WeaponTracerStyle::IsBeam(ShotStyle),
+             &Round,&Stats.Effects);
+     }
+
+@@ -1125,11 +1172,31 @@
+     const uint8 Variant=MountedAudio?MountedAudio->Select(Stats.bSuppressed,CurrentAmmo==0,bLast):0;
+     const float ShotPitch=Stats.bEnergyDischarge || (MountedAudio && MountedAudio->UsesSingleVoice(Stats.bSuppressed))
+         ?1.f:LongGunAudio::Pitch(MountedWeapon.Definition);
+-    const uint8 TurretVisualStyle = (SpiralPoints >= uint8(UQBZ191HeatComponent::Hot))
+-        ? static_cast<uint8>(EWeaponTracerStyle::RedRidge)
+-        : static_cast<uint8>(Stats.TracerStyle);
+-    MulticastShotFX(Start,AimDir,Stats.bSuppressed,TurretVisualStyle,
+-        MountedAudio?MountedAudio->Token:0,Variant,bLast,ShotPitch);
++    Cue.Variant=Variant;
++    Cue.bLast=bLast;
++    Cue.Pitch=ShotPitch;
++#if WITH_EDITOR
++    if(TurretFlightTrace::Active)TurretFlightTrace::Shot(this,Cue.Phase,LocalShotMask,Start,Cue.AimDir);
++#endif
++    const bool bNetworked=GetNetMode()!=NM_Standalone;
++    auto* Outgoing=bNetworked?GetWorld()->GetSubsystem<UTurretShotBudget>():nullptr;
++    const bool bSend=bNetworked && (!Outgoing || Outgoing->SendCue(Now,FireSequence+uint32(SectionId),
++        ShotStyle!=EWeaponTracerStyle::Standard || CurrentAmmo<=0 || FireSequence==1));
++    if(bSend)
++    {
++        if(!WeaponTracerStyle::IsBeam(ShotStyle))
++        {
++            // Normally one or two in flight. Keep the list bounded even if a
++            // launch was rejected or a component was externally reset.
++            if(SentFlights.Num()>=64)SentFlights.RemoveAt(0,1,EAllowShrinking::No);
++            SentFlights.Add(FireSequence);
++        }
++#if WITH_EDITOR
++        if(TurretFlightTrace::Active)TurretFlightTrace::Sent(this,Cue.Phase);
++#endif
++        MulticastShotFX(Cue);
++    }
++    else if(bRender)MulticastShotFX_Implementation(Cue);
+
+     if (CurrentAmmo <= 0)
+     {
+@@ -1137,51 +1204,167 @@
+     }
+ }
+
+-void AVillageSmartTurret::MulticastShotFX_Implementation(FVector_NetQuantize MuzzlePos, FVector_NetQuantizeNormal AimDir,
+-    bool bSuppressed,uint8 VisualStyle,uint32 WeaponToken,uint8 Variant,bool bLast,float Pitch)
+-{
+-    if (GetNetMode() == NM_DedicatedServer || GetHealth() <= 0.f || MountedWeapon.Definition.IsEmpty()) return;
+-    if(WeaponToken && (!MountedAudio || MountedAudio->Token!=WeaponToken || !TownEnergy::Powered(this)))return;
++void AVillageSmartTurret::MulticastShotFX_Implementation(const FSmartTurretShotCue& Cue)
++{
++    if(GetNetMode()==NM_DedicatedServer || IsRunningDedicatedServer() || GetHealth()<=0.f)return;
++    const float Age=HasAuthority()?0.f:FMath::Max(0.f,float(CurrentServerTime()-Cue.FiredAt));
++#if WITH_EDITOR
++    if(TurretFlightTrace::Active && !HasAuthority())TurretFlightTrace::Incoming(this,Cue.Phase,Age);
++#endif
++    if(Age>.22f)return;
++    if(!HasMountedWeapon() || (Cue.WeaponToken && (!MountedAudio || MountedAudio->Token!=Cue.WeaponToken)))
++    {
++        // A multicast can beat the mount property. Retain only the latest shot
++        // for a short equipment race, not a burst to play on late join.
++        if(!HasAuthority() && (!PendingShotFX.IsSet() || PendingShotFX->FiredAt<=Cue.FiredAt))
++        {
++            PendingMountEnd.Reset();
++            PendingShotFX=Cue;
++        }
++        return;
++    }
++    PendingShotFX.Reset();
++    PendingMountEnd.Reset();
++    PresentShotFX(Cue,Age);
++}
++
++void AVillageSmartTurret::CompleteFlight(uint32 Sequence,const FVector& End,bool bVenom,const FVector& Normal,bool bBody)
++{
++    if(!SentFlights.RemoveSingleSwap(Sequence,EAllowShrinking::No))return;
++    if(NetDormancy>DORM_Awake)FlushNetDormancy();
++    const uint8 Phase=uint8(Sequence+GetUniqueID());
++    if(bVenom)MulticastVenomEnd(Phase,End,FVector_NetQuantizeNormal(Normal),bBody);
++    else MulticastFlightEnd(Phase,End);
++    // A shot stopped by a moving obstacle can finish just after the previous
++    // distant hit. Drain these confirmations before a third one queues on this
++    // channel. Do not force a second update at launch.
++    ForceNetUpdate();
++}
++
++void AVillageSmartTurret::MulticastFlightEnd_Implementation(uint8 Phase,FVector_NetQuantize End)
++{
++    RouteFlightEnd(Phase,FVisualEnd{FVector(End)});
++}
++
++void AVillageSmartTurret::MulticastVenomEnd_Implementation(uint8 Phase,FVector_NetQuantize End,
++    FVector_NetQuantizeNormal SurfaceNormal,bool bBody)
++{
++    RouteFlightEnd(Phase,FVisualEnd{FVector(End),FVector3f(FVector(SurfaceNormal)),true,bBody});
++}
++
++void AVillageSmartTurret::RouteFlightEnd(uint8 Phase,const FVisualEnd& End)
++{
++    if(HasAuthority())return; // The listen host already used the original ballistic contact.
++    if(PendingShotFX.IsSet() && PendingShotFX->Phase==Phase)
++        PendingMountEnd=End;
++    else
++        ReceiveFlightEnd(Phase,End);
++}
++
++void AVillageSmartTurret::ReceiveFlightEnd(uint8 Phase,const FVisualEnd& Contact,uint8 Retry)
++{
++    const FVector& End=Contact.Point;
++#if WITH_EDITOR
++    if(TurretFlightTrace::Active)TurretFlightTrace::Confirm(this,Phase,End,Retry>0);
++#endif
++    const int32 Idx=PendingFlights.IndexOfByPredicate([Phase](const FPendingFlight& P){return P.Phase==Phase;});
++    if(Idx==INDEX_NONE)return;
++    const FPendingFlight P=PendingFlights[Idx];
++    const double Now=GetWorld()->GetTimeSeconds();
++    // Confirmations can arrive in a tighter burst than their muzzle events.
++    // Allow the previous frame's fading slots to return, without stealing a
++    // special slot or starting another flash, sound or projectile.
++    if(Retry<2 && Now<P.Expires)
++    {
++        if(const auto* Budget=GetWorld()->GetSubsystem<UTurretShotBudget>(); Budget && !Budget->HasRoom(P.bConverged))
++        {
++            PendingFlights[Idx].Expires=FMath::Min(P.Expires,Now+.065);
++            FTimerHandle Handle;
++            GetWorldTimerManager().SetTimer(Handle,FTimerDelegate::CreateWeakLambda(this,[this,Phase,Contact,Retry]()
++            {
++                ReceiveFlightEnd(Phase,Contact,Retry+1);
++            }),.001f,false);
++            return;
++        }
++    }
++    PendingFlights.RemoveAtSwap(Idx,1,EAllowShrinking::No);
++    if(Now>P.Expires || GetHealth()<=0.f || !WeaponFX || !WeaponFX->IsReady()
++        || FVector::DotProduct(End-P.Start,P.Direction)<=0. || !TownEnergy::Powered(this))return;
++    FHitResult Impact;
++    if(Contact.bVenom && !Contact.Normal.IsNearlyZero())
++    {
++        Impact.bBlockingHit=true;
++        Impact.ImpactNormal=FVector(Contact.Normal);
++        Impact.ImpactPoint=End;
++    }
++    WeaponFX->PlayWorldTracer(P.Start,End,P.Speed,P.bConverged,float(FVector::Distance(P.Start,End))/P.Speed,
++        false,Impact.bBlockingHit?&Impact:nullptr,Contact.bVenom,Contact.bBody);
++}
++
++void AVillageSmartTurret::PresentShotFX(const FSmartTurretShotCue& Cue,float Age)
++{
++    if(!TownEnergy::Powered(this)||GetHealth()<=0.f||Age>.22f)return;
+     SlideRecoilOffset = TurretMaxRecoilSlideCm;
+     UpdateTickCadence();
+-    FireFlashUntil = GetWorld() ? GetWorld()->GetTimeSeconds() + 0.08 : -1.;
++    FireFlashUntil = GetWorld()->GetTimeSeconds() + FMath::Max(0.f,.08f-Age);
+     LastAppliedOpticState = 0;
+
+-    const FVector VisualStart = CosmeticMuzzleInMesh.IsSet() && MountedGunMesh
+-        ? MountedGunMesh->GetComponentTransform().TransformPosition(CosmeticMuzzleInMesh.GetValue())
+-        : FVector(MuzzlePos);
+-    if (WeaponFX)
+-    {
+-        const FTransform ShotXform(AimDir.Rotation(), VisualStart);
+-        const auto Style=static_cast<EWeaponTracerStyle>(VisualStyle);
+-        const bool bBeam=WeaponTracerStyle::IsBeam(Style);
+-        FVector TracerEnd=VisualStart;
+-        float ReplaySpeed=0.f;
+-        if (bBeam || !HasAuthority())
+-        {
+-            const FVector Dir = FVector(AimDir).GetSafeNormal();
+-            const auto ReplayStats=GetCurrentWeaponStats();
+-            ReplaySpeed=ReplayStats.BulletSpeedCm;
+-            const float TraceLen=ReplayStats.EffectiveScanRangeCm;
+-            TracerEnd = FVector(MuzzlePos) + Dir * TraceLen;
+-            if (UWorld* World = GetWorld())
+-            {
+-                FFPSAttackQuery Q(SCENE_QUERY_STAT(SmartTurretClientTracer), false, this);
+-                if (AActor* Carrier = GetAttachParentActor()) Q.AddIgnoredActor(Carrier);
+-                FHitResult Hit;
+-                if (World->LineTraceSingleByChannel(Hit, FVector(MuzzlePos), TracerEnd, ECC_Visibility, Q))
+-                {
+-                    TracerEnd = Hit.ImpactPoint;
+-                }
+-            }
+-        }
+-        WeaponFX->OnShotAtMuzzle(false,ShotXform,1.f,0.f,bBeam?&TracerEnd:nullptr,Style);
+-        // The host already draws flight segments. Other viewers replay just one
+-        // local streak per event and never create another gameplay round.
+-        if(!HasAuthority() && !bBeam)
+-            WeaponFX->PlayWorldTracer(VisualStart,TracerEnd,ReplaySpeed,Style==EWeaponTracerStyle::Convergence);
+-    }
+-    if(MountedAudio)MountedAudio->Shot(*this,VisualStart,CurrentServerTime(),bSuppressed,Variant,bLast,Pitch);
++    const FVector Origin=Cue.MuzzlePos;
++    const FVector Dir=FVector(Cue.AimDir).GetSafeNormal();
++    const float TraceLen=float(Cue.RangeDM)*10.f;
++    const auto Style=static_cast<EWeaponTracerStyle>(Cue.VisualStyle);
++    const bool bBeam=WeaponTracerStyle::IsBeam(Style);
++    uint8 Mask=LocalShotMask;
++    if(!HasAuthority())
++    {
++        auto* Budget=GetWorld()->GetSubsystem<UTurretShotBudget>();
++        Mask=Budget?Budget->Plan(Origin,Dir,TraceLen,Cue.Phase,Style!=EWeaponTracerStyle::Standard):0;
++    }
++    // Dedicated servers have no visual assembly. Use the local fitted socket
++    // for presentation, while clipping along the authoritative launch ray.
++    FVector VisualStart=Origin;
++    if(MountedGunMesh && bHasMuzzleInWeapon)
++    {
++        const FVector Fitted=CosmeticMuzzleInMesh.IsSet()
++            ?MountedGunMesh->GetComponentTransform().TransformPosition(CosmeticMuzzleInMesh.GetValue())
++            :ResolveMuzzleWorldTransform().GetLocation();
++        if(FVector::DistSquared(Fitted,Origin)<FMath::Square(100.f))VisualStart=Fitted;
++    }
++    if(WeaponFX && WeaponFX->IsReady() && Mask)
++    {
++        const bool bPath=(Mask&UTurretShotBudget::Path)!=0;
++        const bool bFlash=(Mask&UTurretShotBudget::Flash)!=0;
++        const bool bSmoke=(Mask&UTurretShotBudget::Smoke)!=0;
++        FVector TracerEnd=Origin+Dir*TraceLen;
++        if(bPath && bBeam)
++        {
++            FFPSAttackQuery Query(SCENE_QUERY_STAT(SmartTurretClientTracer),true,this);
++            if(AActor* Carrier=GetAttachParentActor())Query.AddIgnoredActor(Carrier);
++            FHitResult Hit;
++            if(RangedAttackQuery::LineTraceSingle(GetWorld(),this,Hit,Origin,TracerEnd,ECC_Visibility,Query))
++                TracerEnd=Hit.bStartPenetrating?Origin:FVector(Hit.ImpactPoint);
++        }
++        const bool bForward=bPath && FVector::DotProduct(TracerEnd-VisualStart,Dir)>0.;
++#if WITH_EDITOR
++        if(TurretFlightTrace::Active)TurretFlightTrace::Cue(this,Cue.Phase,Mask,TracerEnd);
++#endif
++        if(bFlash || (bBeam&&bForward))
++            WeaponFX->OnShotAtMuzzle(false,FTransform(Dir.Rotation(),VisualStart),1.f,Age,
++                bBeam&&bForward?&TracerEnd:nullptr,Style,bFlash,bSmoke);
++        if(!HasAuthority() && !bBeam && bForward && Cue.SpeedMPS)
++        {
++            // Only selected shots hold a small record. Never keep a mesh or a live slot
++            // while waiting for an unreliable packet. Drop old phases before they wrap.
++            const double Now=GetWorld()->GetTimeSeconds();
++            PendingFlights.RemoveAllSwap([&](const FPendingFlight& P){return P.Expires<Now || P.Phase==Cue.Phase;},EAllowShrinking::No);
++            const float Speed=float(Cue.SpeedMPS)*100.f;
++            PendingFlights.Add({VisualStart,Dir,Now+FMath::Min(3.f,TraceLen/Speed+.5f),Speed,Cue.Phase,Style==EWeaponTracerStyle::Convergence});
++        }
++    }
++#if WITH_EDITOR
++    else if(TurretFlightTrace::Active)TurretFlightTrace::Cue(this,Cue.Phase,Mask? -1:0,Origin);
++#endif
++    if(MountedAudio)MountedAudio->Shot(*this,VisualStart,CurrentServerTime(),Cue.bSuppressed,Cue.Variant,Cue.bLast,Cue.Pitch);
+ }
+
+ float AVillageSmartTurret::TakeDamage(float Amount, const FDamageEvent& Event, AController* InstigatorPawn, AActor* Causer)

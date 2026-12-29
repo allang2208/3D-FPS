@@ -1,0 +1,76 @@
+{
+ "target": "Source/FPSGAME/FPSGAMECharacterActionPose.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    533,
+    553
+   ],
+   "source": [
+    "        const bool bDW715Raise=bDW715Single && WeaponState==EAKMWeaponState::Equipping &&",
+    "            (ActiveActionAnimation==MW19DrawAnimation || ActiveActionAnimation==MW19DrawFirstAnimation || ActiveActionAnimation==RSH12ForegripDrawAnimation);",
+    "        // Pit Viper's fast slide cycle shares the actual shot clock; input may",
+    "        // arrive after the interval covered by this frame's DeltaSeconds.",
+    "        if ((GunplayAnimation->ShotMotion.IsLong() || IsM24Weapon() || bUseDanWesson715 || bPKMWeapon || IsPitViperWeapon() || UsesAuthoredPistol() || IsTubeShotgunWeapon()",
+    "            || bUseASH12 || UsesMW19RifleMotion()",
+    "            || RifleAxialRecoil::ForWeapon(ActiveInventoryWeaponDefinition)!=RifleAxialRecoil::EProfile::None) && bFireAction)",
+    "            ActionElapsed = static_cast<float>(FMath::Max(0.0, GetWorld()->GetTimeSeconds() - LastShotWorldTime));",
+    "        else if(bDW715Hammer)ActionElapsed=float(FMath::Max(0.,GetWorld()->GetTimeSeconds()-DW715HammerStart));",
+    "        else if (bQuickCombatAction || IsReloading() || WeaponState == EAKMWeaponState::Inspecting || WeaponState == EAKMWeaponState::Equipping) ActionElapsed = WeaponStateElapsed;",
+    "        else ActionElapsed += DeltaSeconds;",
+    "        const float BlendScale = IsReloading() ? 1.f / FMath::Max(0.01f, ActionPlayRate) : 1.f;",
+    "        const float EquipBlendRate = WeaponState == EAKMWeaponState::Equipping && IsRSH12Weapon() ? FMath::Max(.01f,ActionPlayRate) : 1.f;",
+    "        const float BlendOut = (bFireAction ? 0.028f : (IsPistolWeapon() && IsReloading() ? 0.025f : 0.10f)) * BlendScale / EquipBlendRate;",
+    "        // These authored clips include the existing entry/recovery result.",
+    "        // Blending those local chains a second time separates the palm from",
+    "        // the grip. One authored pose owns contact until its exact idle end.",
+    "        const bool bAstralCoreSwapPose = (WeaponState == EAKMWeaponState::Inspecting) && bUseM16",
+    "            && M16AstralOrrery::InstalledOn(AKMViewmodel)",
+    "            && [&]() { const auto* A = FindComponentByClass<UM16AstralOrreryComponent>(); return A && A->IsCoreSwapActive(); }();",
+    "        const bool bAuthoredSVCHQuick = bAstralCoreSwapPose || (bQuickCombatAction && ((IsM24Weapon()&&!UsesMW19M24Motion())||(SVCHWeaponAssets::Matches(AKMViewmodel)&&!UsesMW19SVCHMotion())||M249WeaponAssets::Matches(AKMViewmodel)));"
+   ]
+  },
+  {
+   "lines": [
+    568,
+    601
+   ],
+   "source": [
+    "        // authored channel with the same installed grip and magazine.",
+    "        // Viper's ADS and hip shots are full poses. Crossfade them on the live ADS curve",
+    "        // without replacing the shot that owns the action clock, recoil and empty-slide handoff.",
+    "        const bool bPairedPistolShot = bFireAction && (IsG18Weapon() || (IsPitViperWeapon() && !HasOffhandPistol()));",
+    "        if (bPairedPistolShot && PistolFireLastAnimation && PistolAimFireLastAnimation",
+    "            && PistolFireLastAnimation != PistolAimFireLastAnimation",
+    "            && (ActiveActionAnimation == PistolFireLastAnimation || ActiveActionAnimation == PistolAimFireLastAnimation))",
+    "        {",
+    "            GunplayAnimation->HK416OtherShot = ActiveActionAnimation == PistolAimFireLastAnimation",
+    "                ? PistolFireLastAnimation : PistolAimFireLastAnimation;",
+    "        }",
+    "        else if ((bPairedPistolShot || IsHK416Weapon() || UsesMW19RifleMotion() || bDW715Single || GunplayAnimation->ShotMotion.IsLong())",
+    "            && FireAnimation && AimFireAnimation && FireAnimation != AimFireAnimation)",
+    "        {",
+    "            if (ActiveActionAnimation == AimFireAnimation)",
+    "                GunplayAnimation->HK416OtherShot = DrumPose(FireAnimation);",
+    "            else if (ActiveActionAnimation == FireAnimation)",
+    "                GunplayAnimation->HK416OtherShot = DrumPose(AimFireAnimation);",
+    "            else if (UsesMW19M24Motion() && ActiveActionAnimation == M24AimFireLightAnimation && M24FireLightAnimation)",
+    "                GunplayAnimation->HK416OtherShot = M24FireLightAnimation;",
+    "            else if (UsesMW19M24Motion() && ActiveActionAnimation == M24FireLightAnimation && M24AimFireLightAnimation)",
+    "                GunplayAnimation->HK416OtherShot = M24AimFireLightAnimation;",
+    "        }",
+    "        if(bDW715Hammer)GunplayAnimation->HK416OtherShot=DW715ChargeADS;",
+    "        if (bQuickCombatAction && IsM24Weapon() && !UsesMW19M24Motion())",
+    "            GunplayAnimation->ActionGripProfile = M24MeleeHandProfile(GunplayAnimation->GripProfile);",
+    "        // Each SVCH family preserves its native magazine/left-bolt contacts and",
+    "        // adds only the attachment release/regrip. Fall back to the factory layer.",
+    "        if(SVCHWeaponAssets::Matches(AKMViewmodel) && !UsesMW19SVCHMotion()",
+    "            && (ActiveActionAnimation==ReloadAnimation || ActiveActionAnimation==ReloadEmptyAnimation || ActiveActionAnimation==EquipAnimation))",
+    "        {",
+    "            auto* ReloadProfile=WeaponGripProfileFor(ResolveRifleGripProfile());",
+    "            if(!ReloadProfile || !ReloadProfile->Find(ActiveActionAnimation))",
+    "                ReloadProfile=WeaponGripProfileFor(EM4SprintGrip::Base);"
+   ]
+  }
+ ]
+}

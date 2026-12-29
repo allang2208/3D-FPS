@@ -1,0 +1,44 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
+@@ -354,8 +354,17 @@
+         {
+             AcceptedGenericLaunch=FindGenericLaunch(Report,Shooter);
+             if(!AcceptedGenericLaunch)return false;
+-            if(Shot.bRoseLine)
+-                Shot.RoseLinePoisonStacks=ColdSteelCombat::Snapshot(Shooter,&AcceptedGenericLaunch->Item).Poison;
++        }
++        // Use the server's launch item, including the offhand. ApplyHit handles
++        // ammunition and Venom Bite separately, before this suffix is added.
++        if(!Shot.bMeleeStrike)
++        {
++            if(AcceptedPistolLaunch)Prepared.GunAffixPoison=AcceptedPistolLaunch->AffixPoison;
++            else if(AcceptedM24Launch)Prepared.GunAffixPoison=AcceptedM24Launch->AffixPoison;
++            else if(AcceptedGenericLaunch && AcceptedGenericLaunch->Trajectory)
++                Prepared.GunAffixPoison=AcceptedGenericLaunch->Trajectory->AffixPoison;
++            else Prepared.GunAffixPoison=ColdSteelCombat::Snapshot(Shooter,AmmoItem).Poison;
++            if(Shot.bRoseLine)Shot.RoseLinePoisonStacks=Prepared.GunAffixPoison;
+         }
+     }
+     if(bAmmoShot&&Report.FireSequence!=0)
+@@ -438,7 +447,8 @@
+     Hit.HitObjectHandle = FActorInstanceHandle(Report.Target.Get());
+     Hit.bBlockingHit = true;
+     const auto* ImpactLaunch=FindGunTrajectory(Report,Shooter);
+-    Hit.TraceStart=ImpactLaunch?ImpactLaunch->Eye:Shooter->GetPawnViewLocation();Hit.TraceEnd=Report.ImpactPoint;
++    Hit.TraceStart=ImpactLaunch?ImpactLaunch->Eye:(AcceptedPistolLaunch?AcceptedPistolLaunch->Eye:Shooter->GetPawnViewLocation());
++    Hit.TraceEnd=Report.ImpactPoint;
+     // Equipment, spent round, trajectory, cover and timestamp have already been
+     // validated. A shell can be the first contact outside the anatomical hit volume.
+     Prepared.bGunContact=bAmmoShot&&!Shot.bMeleeStrike;
+@@ -654,9 +664,9 @@
+     if(Shot.ItemDefinition==TEXT("ue_rune_sword"))Shot.MasteryAttackSerial=Report.MasteryAttackSerial;
+     const float Applied = ColdSteelSkills::ApplyHit(Shooter, Hit, Damage, FVector(Report.Direction), Shot, &Receipt,PairedHeavy);
+     if(Prepared.bGunContact)DNWard::Landed(Hit,Shooter,Applied,Shot,Report.ClientFireTime);
+-    if(Shot.bRoseLine && !Shot.bMeleeStrike && !Shot.bMelee && Shot.RoseLinePoisonStacks>0
++    if(Prepared.bGunContact && Prepared.GunAffixPoison>0 && !Receipt.bKilled
+         && (Applied>0.f || (Receipt.bResolved && Receipt.BeforeDefense.Total()>0.)))
+-        ColdSteelCombat::OnHit(Hit,Shooter,Shot.RoseLinePoisonStacks);
++        ColdSteelCombat::OnHit(Hit,Shooter,Prepared.GunAffixPoison);
+     if(auto* Sword=Shooter->FindComponentByClass<URuneSwordComponent>())Sword->ConfirmOathHit(Shot,Applied,Hit.ImpactPoint);
+     // The authority rune serial belongs to this server. The owner queues its visual against its own input serial.
+     const bool BladeFeedback=Shot.bMeleeStrike&&(Applied>0.f||Receipt.bKilled)&&

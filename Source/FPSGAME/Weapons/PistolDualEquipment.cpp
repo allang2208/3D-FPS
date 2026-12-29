@@ -1,4 +1,6 @@
 #include "PistolDualWieldComponent.h"
+#include "PitViperVenomBite.h"
+#include "VectorCalibration.h"
 #include "WeaponShotNoise.h"
 #include "../Skills/LightningHasteSpeed.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
@@ -136,7 +138,12 @@ void UPistolDualWieldComponent::LoadHand(int32 Index,const FColdSteelItem& Item)
         H.Mesh->AddTickPrerequisiteActor(Player);
     }
     H.Mesh->EmptyOverrideMaterials();
-    H.Mesh->SetSkeletalMesh(LoadObject<USkeletalMesh>(nullptr,*(bTwoHandedLone?FString(LonePistolTwoHandAssets::Mesh(Item.Definition)):Item.Definition==RSH12WeaponAssets::Definition ? RSH12WeaponAssets::DualMeshPath(Index) : Base+TEXT("/SK_")+Name)));
+    const FString Body=PitViper ? PitViperVenomBite::Receiver(Item,Player->GetGameInstance()->GetSubsystem<UGunsmithSystem>()) : FString();
+    if(PitViperVenomBite::Extended(Body))
+        H.Mesh->SetSkeletalMesh(LoadObject<USkeletalMesh>(nullptr,PitViperVenomBite::Hand(Index,false,bTwoHandedLone,false,false,Body)));
+    else
+        H.Mesh->SetSkeletalMesh(LoadObject<USkeletalMesh>(nullptr,*(bTwoHandedLone?FString(LonePistolTwoHandAssets::Mesh(Item.Definition)):Item.Definition==RSH12WeaponAssets::Definition ? RSH12WeaponAssets::DualMeshPath(Index) : Base+TEXT("/SK_")+Name)));
+    if(PitViper)UVectorCalibrationScreens::Bind(Player,H.Mesh,Item.InstanceId);
     H.Mesh->SetBoundsScale(7.f);
     if(auto* CastMesh=Cast<UFPSCastingMeshComponent>(H.Mesh))CastMesh->bApplyLeftHandCast=Index==1;
     H.Mesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
@@ -377,7 +384,8 @@ void UPistolDualWieldComponent::RefreshEquipment(UColdSteelStatusModel* Model)
                 &&Player->GripBodyAttachment&&Player->GripBodyAttachment->IsVisible()));
         H.Stats=G->Calculate(H.Item.Definition,Parts,true);
         ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(H.Stats,Profile,&H.Item);
-        H.Stats.Damage=ColdSteelWeaponStats::Damage(H.Item,Profile,H.Stats.Damage)*Profile->AmmoDamageMultiplier(H.Item);
+        H.Stats.Damage=ColdSteelWeaponStats::DamageParts(H.Item,Profile,H.Stats).Total()*Profile->AmmoDamageMultiplier(H.Item);
+        H.Stats.Range*=Profile->AmmoRangeMultiplier(H.Item);
         H.Stats.Interval=ColdSteelWeaponStats::Interval(&H.Item,Profile,H.Stats.Interval);
         H.Stats.Reload=ColdSteelWeaponStats::Reload(&H.Item,Profile,H.Stats.Reload);
         H.Stats.EmptyReload=ColdSteelWeaponStats::Reload(&H.Item,Profile,H.Stats.EmptyReload);
@@ -501,4 +509,3 @@ void UPistolDualWieldComponent::CopyLeftAttachments(const FColdSteelItem& Item,c
     Hands[1].Sounds.Add(TEXT("Suppressed"),Rig->SuppressedFireSound);
     Hands[0].Sounds.Add(TEXT("Suppressed"),Player->SuppressedFireSound);
 }
-

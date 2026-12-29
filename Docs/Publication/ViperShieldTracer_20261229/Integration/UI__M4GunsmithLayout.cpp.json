@@ -1,0 +1,31 @@
+{
+ "target": "Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    16,
+    19
+   ],
+   "source": [
+    "#include \"../Weapons/M1911SplitBolt.h\"",
+    "#include \"../Weapons/PitViperVenomBite.h\"",
+    "#include \"../Weapons/M1911DeadeyeBounty.h\"",
+    "#include \"../Weapons/AKMBodyExterior.h\""
+   ]
+  },
+  {
+   "lines": [
+    662,
+    667
+   ],
+   "source": [
+    "    }",
+    "    else if(Weapon==PitViperVenomBite::Weapon && SlotKey==PitViperVenomBite::Slot)",
+    "    {",
+    "        if(PitViperVenomBite::Extended(Id))WeaponIconKey=IconWeapon+TEXT(\"_receiver_\")+Id;",
+    "        else if(Id==TEXT(\"false\"))WeaponIconKey=TEXT(\"category_body\");",
+    "    }"
+   ]
+  }
+ ]
+}

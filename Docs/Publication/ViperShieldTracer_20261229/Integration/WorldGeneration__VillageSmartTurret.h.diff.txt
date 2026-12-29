@@ -1,0 +1,101 @@
+--- a/Source/FPSGAME/WorldGeneration/VillageSmartTurret.h
++++ b/Source/FPSGAME/WorldGeneration/VillageSmartTurret.h
+@@ -19,6 +19,25 @@
+ class AColdSteelPlayerState;
+ class ATemperateHillsWorld;
+
++/** One cosmetic cue per trigger. Carries the firing snapshot, never a damage request. */
++USTRUCT()
++struct FSmartTurretShotCue
++{
++    GENERATED_BODY()
++    UPROPERTY() FVector_NetQuantize MuzzlePos=FVector::ZeroVector;
++    UPROPERTY() FVector_NetQuantizeNormal AimDir=FVector::ForwardVector;
++    UPROPERTY() uint32 WeaponToken=0;
++    UPROPERTY() float FiredAt=0.f;
++    UPROPERTY() float Pitch=1.f;
++    UPROPERTY() uint16 SpeedMPS=0;
++    UPROPERTY() uint16 RangeDM=0;
++    UPROPERTY() uint8 VisualStyle=0;
++    UPROPERTY() uint8 Variant=0;
++    UPROPERTY() uint8 Phase=0;
++    UPROPERTY() bool bSuppressed=false;
++    UPROPERTY() bool bLast=false;
++};
++
+ /** Workshop-backed effective stats preview for a mounted or candidate firearm. */
+ struct FPSGAME_API FSmartTurretWeaponStats
+ {
+@@ -26,6 +45,8 @@
+     bool bSuppressed = false;
+     bool bEnergyDischarge = false;
+     bool bDuckbill=false, bArgent=false, bFireLance=false;
++    bool bVenomBite=false;
++    bool bVectorCalibration=false;
+     FWeaponDamageParts DamagePanel;
+     FColdSteelShotEffects Effects;
+     FColdSteelConvergence Convergence;
+@@ -58,12 +79,13 @@
+     float EstimatedDPS = 0.f;
+ };
+
+-/** Scheme B Garrison Rune-Steel Smart Gun Turret: mounts 16 long guns, infinite reserve ammo, 3D predictive targeting. */
++/** Smart turret. Supported firearms come from ColdSteelWeaponStats::IsLongGun. */
+ UCLASS()
+ class FPSGAME_API AVillageSmartTurret final : public AVillageDefenseSection
+ {
+     GENERATED_BODY()
+     friend class FVillageSmartTurretTest;
++    friend class ATurretFlightBench;
+     friend struct FSiegeDrawerReview;
+ public:
+     AVillageSmartTurret();
+@@ -111,9 +133,36 @@
+     virtual void ApplyHealth() override;
+
+     UFUNCTION() void OnRep_MountedWeapon();
+-    UFUNCTION(NetMulticast, Unreliable) void MulticastShotFX(FVector_NetQuantize MuzzlePos, FVector_NetQuantizeNormal AimDir, bool bSuppressed, uint8 VisualStyle, uint32 WeaponToken, uint8 Variant, bool bLast, float Pitch);
++    UFUNCTION(NetMulticast, Unreliable) void MulticastShotFX(const FSmartTurretShotCue& Cue);
++    UFUNCTION(NetMulticast, Unreliable) void MulticastFlightEnd(uint8 Phase, FVector_NetQuantize End);
++    // Replaces (never accompanies) the ordinary endpoint for a selected Venom Bite shot.
++    UFUNCTION(NetMulticast, Unreliable) void MulticastVenomEnd(uint8 Phase,FVector_NetQuantize End,
++        FVector_NetQuantizeNormal SurfaceNormal,bool bBody);
+
+ private:
++    friend class UFPSBallisticsComponent;
++    TArray<uint32,TInlineAllocator<4>> SentFlights;
++    void CompleteFlight(uint32 Sequence,const FVector& End,bool bVenom,const FVector& Normal,bool bBody);
++    // A muzzle cue is immediate. Only the visual path waits for the actual stop, never damage or audio.
++    struct FPendingFlight
++    {
++        FVector Start, Direction;
++        double Expires;
++        float Speed;
++        uint8 Phase;
++        bool bConverged;
++    };
++    TArray<FPendingFlight> PendingFlights;
++    struct FVisualEnd
++    {
++        FVector Point;
++        FVector3f Normal=FVector3f::ZeroVector;
++        bool bVenom=false;
++        bool bBody=false;
++    };
++    TOptional<FVisualEnd> PendingMountEnd;
++    void RouteFlightEnd(uint8 Phase,const FVisualEnd& End);
++    void ReceiveFlightEnd(uint8 Phase,const FVisualEnd& Contact,uint8 Retry=0);
+     enum class EOpticState : uint8 { Idle = 1, Tracking = 2, Firing = 3, Reloading = 4 };
+
+     UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> InteractHull;
+@@ -149,6 +198,10 @@
+     bool bCurrentShotWeakpoint = false;
+     bool bPendingLocalReloadComplete = false;
+     uint32 FireSequence = 0;
++    uint8 LocalShotMask=0;
++    TOptional<FSmartTurretShotCue> PendingShotFX;
++    void PresentShotFX(const FSmartTurretShotCue& Cue,float Age);
++    const FSmartTurretWeaponStats& WeaponStatsView() const;
+     uint8 LastAppliedOpticState = 0;
+     FString LastBuiltVisualKey;
+     TSharedPtr<FVillageTurretAudio> MountedAudio;

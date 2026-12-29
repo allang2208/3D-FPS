@@ -1,0 +1,40 @@
+--- a/Source/FPSGAME/Weapons/PistolDualWieldCombat.cpp
++++ b/Source/FPSGAME/Weapons/PistolDualWieldCombat.cpp
+@@ -151,6 +151,8 @@
+                 uint32(Player->ShotsFired),1,PyreExtraTargets,1.f,true,&Shot,&Effects);
+             continue;
+         }
++        const FViperImpact VenomImpact=Shot.bVenomBite
++            ? FViperImpact::Capture(GetWorld(),Blocked) : FViperImpact{};
+         bool bStoppedByPlate=false;
+         if(Blocked.GetActor())
+         {
+@@ -174,7 +176,7 @@
+                 }
+             }
+         }
+-        if(!bStoppedByPlate)H.FX->OnImpact(Blocked);
++        if(!bStoppedByPlate)H.FX->OnRoundImpact(Blocked,bSingleRound,false,Shot.bVenomBite?&VenomImpact:nullptr);
+     }
+     if(PyreComp)
+     {
+@@ -204,15 +206,17 @@
+     }
+     else if(Sound)UGameplayStatics::PlaySound2D(this,Sound,ShotGain,1.f);
+     if(auto* Body=Player->FindComponentByClass<UFPSPlayerBodyComponent>())
+-        Body->ReportGunShot(Index,Sound,ShotGain,1.f,bX13ADS);
++        Body->ReportGunShot(Index,Sound,ShotGain,1.f,bX13ADS,nullptr,
++            !MuzzleBlocked?&Target:nullptr,float(H.Stats.Speed)*100.f,false,Shot.bDE50GoldenBullet,0,bSingleRound);
+     UAISense_Hearing::ReportNoiseEvent(this,Player->GetActorLocation(),1.f,Player,H.Suppressed?1000.f:3600.f,
+         H.Suppressed?TEXT("GunshotSuppressed"):TEXT("Gunshot"));
+     const auto FeedbackHandling=ColdSteelCombat::ComposureHandling(Player,H.Stats.Handling);
+     const auto Pattern=FWeaponHandling::Pattern(H.Pattern);
++    const float DeadeyeGripRecoil=UM1911DeadeyeBountyComponent::RecoilMultiplierFor(Player);
+     if(auto* Controller=Player->GetController())
+     {
+         auto Aim=Controller->GetControlRotation();
+-        const float Scale=FWeaponHandling::ReferenceBallisticScale*FeedbackHandling.RecoilScale;
++        const float Scale=FWeaponHandling::ReferenceBallisticScale*FeedbackHandling.RecoilScale*DeadeyeGripRecoil;
+         Aim.Pitch=FMath::Clamp(FRotator::NormalizeAxis(Aim.Pitch)+FMath::RadiansToDegrees(Pattern.X)*Scale,-85.f,85.f);
+         Aim.Yaw+=FMath::RadiansToDegrees(Pattern.Y)*Scale*FeedbackHandling.HorizontalRecoilScale*(Index?-1.f:1.f);
+         Controller->SetControlRotation(Aim);

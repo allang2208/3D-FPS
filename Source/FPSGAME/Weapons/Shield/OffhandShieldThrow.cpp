@@ -3,7 +3,7 @@
 #include "AvengerShieldProjectile.h"
 #include "ShieldAudioSubsystem.h"
 #include "../MeleeGuardComponent.h"
-#include "../FPSMeleeLightningComponent.h"
+#include "ShieldThrowTargeting.h"
 #include "../Staff/StaffWeaponComponent.h"
 #include "../Kukri/KukriArmsMeshComponent.h"
 #include "../../FPSGAMECharacter.h"
@@ -12,91 +12,23 @@
 #include "../../Dungeons/WardBreakableGlass.h"
 #include "../../Monsters/BoundCongregateCaptureComponent.h"
 #include "../../Monsters/FPSCombatHealthComponent.h"
-#include "../../Monsters/MonsterCombatComponent.h"
 #include "../../Movement/HorseRiderComponent.h"
 #include "../../Movement/PlayerGuardBreakComponent.h"
 #include "../../Movement/StableRidingHorse.h"
 #include "../../Multiplayer/ColdSteelPlayerState.h"
 #include "../../Skills/FPSMagicPreview.h"
 #include "../../Skills/LightningHasteSpeed.h"
-#include "../../Skills/MagicOcclusion.h"
 #include "../../Skills/ShieldThrowTypes.h"
 #include "../../UI/ColdSteelStatusModel.h"
 #include "Camera/CameraComponent.h"
-#include "Components/CapsuleComponent.h"
 #include "Components/LineBatchComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/GameInstance.h"
-#include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 
 namespace
 {
-FVector ShieldThrowPreviewChest(const AActor* Target)
-{
-    if (!IsValid(Target)) return FVector::ZeroVector;
-    FVector Pos = Target->GetActorLocation();
-    if (const auto* Cap = Target->FindComponentByClass<UCapsuleComponent>())
-        Pos.Z += Cap->GetScaledCapsuleHalfHeight() * 0.22f;
-    else
-        Pos.Z += 35.f;
-    return Pos;
-}
-
-float ShieldThrowPreviewRadius(const AActor* Target)
-{
-    if (const auto* Cap = Target ? Target->FindComponentByClass<UCapsuleComponent>() : nullptr)
-        return FMath::Clamp(Cap->GetScaledCapsuleRadius(), 24.f, 220.f);
-    return 36.f;
-}
-
-bool IsValidShieldThrowPreviewEnemy(const AActor* Candidate, const AFPSGAMECharacter* Owner)
-{
-    if (!IsValid(Candidate) || !IsValid(Owner) || Candidate == Owner) return false;
-    if (Candidate->ActorHasTag(TEXT("Friendly"))) return false;
-    const auto* Combat = Candidate->FindComponentByClass<UMonsterCombatComponent>();
-    if (!Combat || Combat->IsDead()) return false;
-    return UFPSMeleeLightningComponent::IsEnemy(const_cast<AActor*>(Candidate), const_cast<AFPSGAMECharacter*>(Owner));
-}
-
-AActor* FindShieldThrowPreviewRicochet(UWorld* World, const AFPSGAMECharacter* Pawn,
-    const FVector& SearchOrigin, float SearchRadiusCM, const TSet<const AActor*>& Visited)
-{
-    if (!World || !IsValid(Pawn) || SearchRadiusCM <= 10.f) return nullptr;
-    TArray<FOverlapResult> Overlaps;
-    FCollisionQueryParams OverlapQuery(SCENE_QUERY_STAT(ShieldThrowPreviewRicochet), false, Pawn);
-    FCollisionObjectQueryParams ObjParams;
-    ObjParams.AddObjectTypesToQuery(ECC_Pawn);
-    ObjParams.AddObjectTypesToQuery(ECC_WorldDynamic);
-    ObjParams.AddObjectTypesToQuery(ECC_PhysicsBody);
-    World->OverlapMultiByObjectType(Overlaps, SearchOrigin, FQuat::Identity, ObjParams,
-        FCollisionShape::MakeSphere(SearchRadiusCM + 80.f), OverlapQuery);
-
-    FCollisionQueryParams OcclusionQuery(SCENE_QUERY_STAT(ShieldThrowPreviewLOS), true, Pawn);
-    if (const AActor* Mount = UHorseRiderComponent::MountOf(Pawn)) OcclusionQuery.AddIgnoredActor(Mount);
-    AActor* Best = nullptr;
-    float BestDistSq = FMath::Square(SearchRadiusCM + 80.f);
-    TSet<const AActor*> Checked;
-    for (const FOverlapResult& Ov : Overlaps)
-    {
-        AActor* Cand = Ov.GetActor();
-        if (!Cand || Checked.Contains(Cand) || Visited.Contains(Cand)) continue;
-        Checked.Add(Cand);
-        if (!IsValidShieldThrowPreviewEnemy(Cand, Pawn)) continue;
-        const FVector Chest = ShieldThrowPreviewChest(Cand);
-        if (FVector::Dist(SearchOrigin, Chest) > SearchRadiusCM + ShieldThrowPreviewRadius(Cand)) continue;
-        if (!MagicOcclusion::HasExposure(World, Cand, SearchOrigin, OcclusionQuery, Pawn)) continue;
-        const float DistSq = FVector::DistSquared(SearchOrigin, Chest);
-        if (DistSq < BestDistSq)
-        {
-            BestDistSq = DistSq;
-            Best = Cand;
-        }
-    }
-    return Best;
-}
-
 void DrawPreviewRing(ULineBatchComponent* Lines, const FVector& Center, const FVector& Normal,
     float RadiusCM, const FLinearColor& Color, float Thickness, int32 Segments, bool bDashed)
 {
@@ -185,7 +117,8 @@ bool UOffhandShieldComponent::GetShieldThrowCatchWorldTransform(FTransform& OutT
 
     // Prefer exact live 1P camera-space catch intercept anchor matching A_Shield_ThrowCatch @ 133.3 ms:
     //   rel/cat camera-space center = (+50.0, -3.5, -20.5) cm, near-level boss (+0.32, -0.20, +0.93).
-    if (Arms && Arms->GetSkeletalMeshAsset() && ThrowPhase == EShieldThrowPhase::Catching && ThrowCatchAge >= 0.06f)
+    const bool bLocalView = Pawn->IsLocallyControlled() && GetNetMode() != NM_DedicatedServer;
+    if (bLocalView && Arms && Arms->GetSkeletalMeshAsset() && ThrowPhase == EShieldThrowPhase::Catching && ThrowCatchAge >= 0.06f)
     {
         FTransform HandFrame = Arms->GetSocketTransform(TEXT("hand_l"), RTS_World);
         HandFrame.SetScale3D(FVector::OneVector);
@@ -193,12 +126,12 @@ bool UOffhandShieldComponent::GetShieldThrowCatchWorldTransform(FTransform& OutT
         return true;
     }
 
-    const FVector Eye = Pawn->FirstPersonCamera
+    const FVector Eye = bLocalView && Pawn->FirstPersonCamera
         ? Pawn->FirstPersonCamera->GetComponentLocation()
-        : (Pawn->GetActorLocation() + FVector(0.f, 0.f, 54.f));
-    const FQuat ViewQ = Pawn->FirstPersonCamera
+        : Pawn->GetPawnViewLocation();
+    const FQuat ViewQ = bLocalView && Pawn->FirstPersonCamera
         ? Pawn->FirstPersonCamera->GetComponentQuat()
-        : Pawn->GetActorQuat();
+        : Pawn->GetBaseAimRotation().Quaternion();
     const FVector CatchPos = Eye + ViewQ.RotateVector(FVector(50.0f, -3.5f, -20.5f));
     // Construct shield world orientation where local +X (front boss) aligns to camera (+0.32, -0.20, +0.93)
     const FVector DesiredBossWorld = ViewQ.RotateVector(FVector(0.32f, -0.20f, 0.93f)).GetSafeNormal();
@@ -310,22 +243,8 @@ void UOffhandShieldComponent::RefreshThrowAimPreview()
 
     // Match the exact release position & wall-pullback guard used by LaunchShieldThrowProjectile & server authority.
     const AActor* RiderMount = UHorseRiderComponent::MountOf(Pawn);
-    FVector LaunchStart = Eye + ViewQ.RotateVector(FVector(50.0f, -3.5f, -20.5f));
-    {
-        FCollisionQueryParams WallCheck(SCENE_QUERY_STAT(ShieldThrowPreviewSpawnWall), true, Pawn);
-        if (RiderMount) WallCheck.AddIgnoredActor(RiderMount);
-        FCollisionObjectQueryParams WallObj;
-        WallObj.AddObjectTypesToQuery(ECC_WorldStatic);
-        FHitResult SpawnWallHit;
-        if (World->SweepSingleByObjectType(SpawnWallHit, Eye, LaunchStart, FQuat::Identity, WallObj,
-                FCollisionShape::MakeSphere(8.f), WallCheck)
-            && SpawnWallHit.bBlockingHit
-            && !SpawnWallHit.bStartPenetrating && !SpawnWallHit.ImpactPoint.IsNearlyZero()
-            && (!SpawnWallHit.Component.IsValid() || SpawnWallHit.Component->GetCollisionResponseToChannel(ECC_Visibility) != ECR_Ignore))
-        {
-            LaunchStart = SpawnWallHit.ImpactPoint + SpawnWallHit.ImpactNormal * 14.f;
-        }
-    }
+    const FVector LaunchStart = ShieldThrowTargeting::SafeLaunch(World, Pawn, Eye,
+        Eye + ViewQ.RotateVector(FVector(50.0f, -3.5f, -20.5f)));
 
     FVector AimTarget = Eye + CamFwd * Cast.RangeCM;
     {
@@ -357,41 +276,17 @@ void UOffhandShieldComponent::RefreshThrowAimPreview()
             AActor* HitAct = WH.GetActor();
             if (!HitAct || HitAct == Pawn || HitAct == RiderMount) continue;
             if (UWardBreakableGlass::IntactPane(HitAct)) continue;
-            if (IsValidShieldThrowPreviewEnemy(HitAct, Pawn) || HitAct->ActorHasTag(TEXT("Friendly"))) continue;
-            if (WH.Component.IsValid() && WH.Component->GetCollisionResponseToChannel(ECC_Visibility) == ECR_Ignore) continue;
+            if (!ShieldThrowTargeting::CanBankOn(WH)) continue;
             WallHit = WH;
             bHitWall = true;
             break;
         }
     }
 
-    AActor* FirstEnemy = nullptr;
+    FHitResult FirstContact;
     FVector FirstEnemyPt = RangeEnd;
-    float BestEnemyDist = bHitWall ? FVector::Dist(LaunchStart, WallHit.ImpactPoint) : (Cast.RangeCM + 1.f);
-    {
-        TArray<FHitResult> EnemyHits;
-        FCollisionQueryParams EnemyQuery(SCENE_QUERY_STAT(ShieldThrowPreviewEnemy), false, Pawn);
-        if (RiderMount) EnemyQuery.AddIgnoredActor(RiderMount);
-        FCollisionObjectQueryParams EnemyObj;
-        EnemyObj.AddObjectTypesToQuery(ECC_Pawn);
-        EnemyObj.AddObjectTypesToQuery(ECC_WorldDynamic);
-        EnemyObj.AddObjectTypesToQuery(ECC_PhysicsBody);
-        World->SweepMultiByObjectType(EnemyHits, LaunchStart, RangeEnd, FQuat::Identity, EnemyObj,
-            FCollisionShape::MakeSphere(ShieldThrow::ProjectileSweepRadiusCM), EnemyQuery);
-        for (const FHitResult& EH : EnemyHits)
-        {
-            AActor* Cand = EH.GetActor();
-            if (!IsValidShieldThrowPreviewEnemy(Cand, Pawn)) continue;
-            const FVector Pt = (EH.bStartPenetrating || EH.ImpactPoint.IsNearlyZero()) ? ShieldThrowPreviewChest(Cand) : FVector(EH.ImpactPoint);
-            const float D = FVector::Dist(LaunchStart, Pt);
-            if (D <= BestEnemyDist)
-            {
-                BestEnemyDist = D;
-                FirstEnemy = Cand;
-                FirstEnemyPt = Pt;
-            }
-        }
-    }
+    AActor* FirstEnemy = ShieldThrowTargeting::FirstEnemy(World, Pawn, LaunchStart, RangeEnd,
+        bHitWall ? &WallHit : nullptr, FirstContact, FirstEnemyPt);
 
     if (!ThrowAimPreviewLines)
     {
@@ -403,7 +298,8 @@ void UOffhandShieldComponent::RefreshThrowAimPreview()
     const FLinearColor PrimaryRed = FPSMagicPreview::LineColor();
     const FLinearColor RicochetRed(1.0f, 0.28f, 0.10f, 0.86f);
 
-    TSet<const AActor*> Visited;
+    ShieldThrowTargeting::FVisited Visited;
+    AActor* Departing = FirstEnemy;
     int32 PredictedHits = 0;
     bool bBankPreview = false;
     FVector ChainFrom = RangeEnd;
@@ -429,9 +325,10 @@ void UOffhandShieldComponent::RefreshThrowAimPreview()
         DrawPreviewRing(ThrowAimPreviewLines, SafeImpact + SafeNormal * 2.5f, SafeNormal, 18.f, PrimaryRed, 2.4f, 22, false);
 
         const FVector BounceOrigin = SafeImpact + SafeNormal * 16.f;
-        if (AActor* BankTarget = FindShieldThrowPreviewRicochet(World, Pawn, BounceOrigin, Cast.WallBankSearchRadiusCM, Visited))
+        if (AActor* BankTarget = ShieldThrowTargeting::NextEnemy(World, Pawn, BounceOrigin, Cast.WallBankSearchRadiusCM, Visited, false))
         {
-            const FVector BankPt = ShieldThrowPreviewChest(BankTarget);
+            Departing = BankTarget;
+            const FVector BankPt = ShieldThrowTargeting::Chest(BankTarget);
             const TArray<FVector> BankPath = { BounceOrigin, BankPt };
             FPSMagicPreview::DrawPath(ThrowAimPreviewLines, BankPath, 2.0f, 0.72f, true, &RicochetRed);
             DrawPreviewRing(ThrowAimPreviewLines, BankPt, (Eye - BankPt).GetSafeNormal(), 15.f, RicochetRed, 2.0f, 18, false);
@@ -453,9 +350,11 @@ void UOffhandShieldComponent::RefreshThrowAimPreview()
     // 2. Preview subsequent ricochet hops up to MaxTargets in standard form (no repeat/surface-rebound preview clutter).
     while (PredictedHits > 0 && PredictedHits < Cast.MaxTargets)
     {
-        AActor* NextEnemy = FindShieldThrowPreviewRicochet(World, Pawn, ChainFrom, Cast.RicochetRadiusCM, Visited);
+        AActor* NextEnemy = ShieldThrowTargeting::NextEnemy(World, Pawn, ChainFrom, Cast.RicochetRadiusCM,
+            Visited, false, Departing);
         if (!NextEnemy) break;
-        const FVector NextPt = ShieldThrowPreviewChest(NextEnemy);
+        Departing = NextEnemy;
+        const FVector NextPt = ShieldThrowTargeting::Chest(NextEnemy);
         const TArray<FVector> HopPath = { ChainFrom, NextPt };
         FPSMagicPreview::DrawPath(ThrowAimPreviewLines, HopPath, 1.8f, 0.70f, true, &RicochetRed);
         DrawPreviewRing(ThrowAimPreviewLines, NextPt, (Eye - NextPt).GetSafeNormal(), 13.f, RicochetRed, 1.8f, 16, false);
@@ -473,7 +372,7 @@ void UOffhandShieldComponent::RefreshThrowAimPreview()
         FVector GroundNorm = FVector::UpVector;
         FHitResult FloorHit;
         FCollisionQueryParams FloorQ(SCENE_QUERY_STAT(ShieldThrowPreviewVortexFloor), false, Pawn);
-        for (const AActor* Ign : Visited) FloorQ.AddIgnoredActor(Ign);
+        for (const auto& Ign : Visited) FloorQ.AddIgnoredActor(Ign.Get());
         if (World->LineTraceSingleByChannel(FloorHit, LastTargetPt + FVector(0.f, 0.f, 20.f),
                 LastTargetPt - FVector(0.f, 0.f, 260.f), ECC_Visibility, FloorQ)
             && FloorHit.bBlockingHit && FloorHit.ImpactNormal.Z > 0.45f)
@@ -651,21 +550,7 @@ void UOffhandShieldComponent::LaunchShieldThrowProjectile()
 
     // Prevent hugging a solid wall from spawning the flying buckler on the far side of the wall.
     const AActor* RiderMount = UHorseRiderComponent::MountOf(Pawn);
-    {
-        FCollisionQueryParams WallCheck(SCENE_QUERY_STAT(ShieldThrowSpawnWall), true, Pawn);
-        if (RiderMount) WallCheck.AddIgnoredActor(RiderMount);
-        FCollisionObjectQueryParams WallObj;
-        WallObj.AddObjectTypesToQuery(ECC_WorldStatic);
-        FHitResult SpawnWallHit;
-        if (World->SweepSingleByObjectType(SpawnWallHit, Eye, SpawnTf.GetLocation(), FQuat::Identity, WallObj,
-                FCollisionShape::MakeSphere(8.f), WallCheck)
-            && SpawnWallHit.bBlockingHit
-            && !SpawnWallHit.bStartPenetrating && !SpawnWallHit.ImpactPoint.IsNearlyZero()
-            && (!SpawnWallHit.Component.IsValid() || SpawnWallHit.Component->GetCollisionResponseToChannel(ECC_Visibility) != ECR_Ignore))
-        {
-            SpawnTf.SetLocation(SpawnWallHit.ImpactPoint + SpawnWallHit.ImpactNormal * 14.f);
-        }
-    }
+    SpawnTf.SetLocation(ShieldThrowTargeting::SafeLaunch(World, Pawn, Eye, SpawnTf.GetLocation()));
 
     // Converge straight onto the player's crosshair aim target (so straight-out flight never feels offset from crosshair!)
     FVector AimTarget = Eye + CamFwd * ThrowCastSnapshot.RangeCM;
@@ -777,6 +662,9 @@ void UOffhandShieldComponent::HandleShieldThrowServerEvent(uint8 EventKind, cons
         break;
     case 5: // Core A Judgment Vortex shockwave detonation camera punch
         NotifyShieldThrowRemoteImpact(HitCount > 0 ? 1.85f : 1.55f);
+        break;
+    case 6: // Cancelled on authority. Do not play catch effects or grant catch bonuses.
+        CancelShieldThrow(false);
         break;
     default:
         break;

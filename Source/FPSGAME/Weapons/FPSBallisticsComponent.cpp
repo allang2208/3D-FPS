@@ -1,4 +1,7 @@
 #include "FPSBallisticsComponent.h"
+#include "../Multiplayer/ColdSteelAuthorityContext.h"
+#include "Sound/SoundBase.h"
+#include "../Skills/IlluminationMarkComponent.h"
 #include "../Monsters/ShadowPlate.h"
 #include "../Monsters/DrownedNunShield.h"
 #include "QBZ191HeatComponent.h"
@@ -78,6 +81,7 @@ void UFPSBallisticsComponent::Launch(FVector Start,FVector Direction,float Speed
         Round.Training.ArmorPenetration=FMath::Clamp(ArmorPen,0.f,1.f);
         Round.Training.MagicPenetration=FMath::Clamp(MagicPen,0.f,1.f);
     }
+    if(!bCosmeticOnly)Round.HeadshotCue=Headshot;
     Rounds.Add(MoveTemp(Round));
     Rounds.Last().Training.FireSequence=FireSequence;
     Rounds.Last().Training.FiredRounds=FMath::Max(1,FiredRounds);
@@ -132,12 +136,21 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
     Super::TickComponent(Delta,Type,Fn);
     const double Now=GetWorld()->GetTimeSeconds();
     auto* Unknown=Cast<AUnknownHumanoid>(GetOwner());
-    auto* RiverFX=GetWorld()->GetSubsystem<URiverPilotFXSubsystem>();
-    auto* ShatterFX=GetWorld()->GetSubsystem<UFPSShatterFXSubsystem>();
+    const UGameInstance* BallisticsGI=GetWorld()?GetWorld()->GetGameInstance():nullptr;
+    const bool bRender=GetNetMode()!=NM_DedicatedServer&&!IsRunningDedicatedServer()&&!(BallisticsGI&&BallisticsGI->IsDedicatedServerInstance());
+    auto* RiverFX=bRender?GetWorld()->GetSubsystem<URiverPilotFXSubsystem>():nullptr;
+    auto* ShatterFX=bRender?GetWorld()->GetSubsystem<UFPSShatterFXSubsystem>():nullptr;
+    auto* ShatterOwner=Cast<AFPSGAMECharacter>(GetOwner());
+    TArray<FVector_NetQuantize10> ShatterSegments;
+    uint32 LethalOrigins=0,ShatterContacts=0;
     for(int32 I=Rounds.Num()-1;I>=0;--I)
     {
         auto& R=Rounds[I];
-        if(R.Training.bRicochet&&!IsShatterEnemy(R.RicochetTarget.Get(),GetOwner()))
+        const auto* RicochetPS=R.Training.bRicochet&&ShatterOwner&&!ShatterOwner->IsLocallyControlled()
+            ?ShatterOwner->GetPlayerState<AColdSteelPlayerState>():nullptr;
+        if(R.Training.bRicochet&&(!GetOwner()->HasAuthority()||!IsShatterEnemy(R.RicochetTarget.Get(),GetOwner())
+            ||(ShatterOwner&&!ShatterOwner->IsLocallyControlled()&&(!RicochetPS||RicochetPS->GetPawn()!=ShatterOwner
+                ||!ShatterOwner->GetNetShadowProfile()||RicochetPS->GetShadowModel()!=ShatterOwner->GetNetShadowProfile()))))
         {
             if(R.Training.bRoseLine)
             {
@@ -204,7 +217,10 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
             const bool bRoseArrival=bRoseChild && Hit.GetActor() && Hit.GetActor()==R.RicochetTarget.Get();
             bool bEmpoweredCritHit=false;
             bRoseTargetHit=bRoseArrival;
-            if(Hit.GetActor()&&!R.bCosmeticOnly && (!bRoseChild || bRoseArrival))
+            const FViperImpact Venom=R.Training.bVenomBite && !R.Training.bRicochet && bRender && RoundFX
+                ? FViperImpact::Capture(GetWorld(),Hit) : FViperImpact{};
+            const bool bIntendedContact=!R.Training.bRicochet||Hit.GetActor()==R.RicochetTarget.Get();
+            if(Hit.GetActor()&&!R.bCosmeticOnly && bIntendedContact)
             {
                 const float HitDistance=R.TraveledCM+FVector::Distance(Start,Hit.ImpactPoint);
                 // Both RoseLine legs carry the first critical's full pre-defense damage.
@@ -286,6 +302,8 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
                 {
                     if(R.TurretWeakpointCritMultiplier>1.f && ColdSteelSkills::IsCriticalHit(Hit))
                         HitDamage*=R.TurretWeakpointCritMultiplier;
+                    TOptional<ColdSteelAuthority::FScope> RicochetScope;
+                    if(R.Training.bRicochet&&ShatterOwner)RicochetScope.Emplace(ColdSteelAuthority::ForPawn(ShatterOwner));
                     const float Applied = Unknown ? Unknown->HitWithRound(Hit,HitDamage,TravelDir,R.Training.CriticalRoll) : ColdSteelSkills::ApplyHit(GetOwner(),Hit,HitDamage,TravelDir,R.Training,&DamageResult);
                     if((R.Training.bQBZ191Overlimit || R.Training.AKMFireLanceTier >= 3) && DamageResult.bCritical)bEmpoweredCritHit=true;
                     if(!Unknown)DNWard::Landed(Hit,GetOwner(),Applied,R.Training);
@@ -312,15 +330,17 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
                 else if(auto* Solar=GetOwner()->FindComponentByClass<UASH12EclipseComponent>())
                     Solar->Contact(R.Training.FireSequence,R.Training.ItemInstance,Hit,false);
             }
-            if(!Unknown&&!R.bCosmeticOnly && (!bRoseChild || bRoseArrival))ColdSteelCombat::OnHit(Hit,GetOwner(),R.Poison);
+            if(!Unknown&&!R.bCosmeticOnly && bIntendedContact)ColdSteelCombat::OnHit(Hit,GetOwner(),R.Poison);
             const bool bSubmergedImpact = RiverFX && RiverFX->IsSubmergedRiverbed(Hit);
             if(!R.bRiverEntryPlayed && RiverFX && RiverFX->TryBulletCrossing(Start, Hit.ImpactPoint, R.Speed))
                 R.bRiverEntryPlayed = true;
             if(!bRoseArrival && !Unknown && RoundFX && !bSubmergedImpact)
-                RoundFX->OnImpact(Hit);
+                RoundFX->OnRoundImpact(Hit,false,false,R.Training.bVenomBite?&Venom:nullptr);
             if(R.Training.bRicochet&&!bRoseChild&&ShatterFX)
                 ShatterFX->Burst(Hit.ImpactPoint,Hit.ImpactNormal,EShatterBurst::Arrival);
-            if(!R.bCosmeticOnly&&!R.Training.bRicochet&&HeadshotSound&&(ColdSteelSkills::IsCriticalHit(Hit)||bEmpoweredCritHit))UGameplayStatics::PlaySound2D(this,HeadshotSound,.630957f);
+            if(bRender && !R.bCosmeticOnly && !R.Training.bRicochet && ShatterOwner && ShatterOwner->IsLocallyControlled()
+                && R.HeadshotCue.IsValid() && (ColdSteelSkills::IsCriticalHit(Hit)||bEmpoweredCritHit))
+                UGameplayStatics::PlaySound2D(this,R.HeadshotCue.Get(),.630957f);
             // Penetrate targets, never walls. Each target takes damage once per round.
             if(R.Piercing>0&&Cast<APawn>(Hit.GetActor())){--R.Piercing;R.HitActors.Add(Hit.GetActor());Params.AddIgnoredActor(Hit.GetActor());R.Position=Hit.ImpactPoint;continue;}
             Stopped=true;break;
@@ -336,14 +356,28 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
                     if(auto* Visual=GetOwner()->FindComponentByClass<UASH12EclipseComponent>())
                         Visual->FinishRoseLineTrace(R.Id,R.LaunchOrigin,Reached,bRoseTargetHit?Hit.ImpactNormal:-TravelDir,bRoseTargetHit);
             }
-            else if(ShatterFX)ShatterFX->Trace(this,R.Id,Start,Reached,bFinished);
+            else
+            {
+                if(ShatterFX)ShatterFX->Trace(this,R.Id,Start,Reached,bFinished);
+                // One cosmetic batch per tick, never a cap on authoritative kill fan-out.
+                if(bFinished&&ShatterOwner&&GetNetMode()!=NM_Standalone&&ShatterSegments.Num()<64)
+                {
+                    const uint32 Bit=1u<<(ShatterSegments.Num()/2);
+                    ShatterSegments.Add(FVector_NetQuantize10(R.LaunchOrigin));
+                    ShatterSegments.Add(FVector_NetQuantize10(Reached));
+                    if(R.bShatterFromKill)LethalOrigins|=Bit;
+                    if(Stopped)ShatterContacts|=Bit;
+                }
+            }
         }
-        else if(RoundFX&&R.bShowTracer)
-            RoundFX->OnTracerSegment(R.Id,Start,Reached,R.bConverged,Unknown?&R.TracerMuzzle:nullptr);
+        else if(RoundFX&&R.bShowTracer&&bRender)
+            R.bShowTracer=RoundFX->OnTracerSegment(R.Id,Start,Reached,R.bConverged,Unknown?&R.TracerMuzzle:nullptr,R.Speed,&R.Training.ItemDefinition,false,R.Training.bVenomBite);
         if(Stopped){Rounds.RemoveAtSwap(I);continue;}
         R.Position=End;R.Remaining-=Distance;R.TraveledCM+=Distance;
         if(R.Remaining<=KINDA_SMALL_NUMBER)Rounds.RemoveAtSwap(I);
     }
+    if(!ShatterSegments.IsEmpty()&&IsValid(ShatterOwner))
+        ShatterOwner->MulticastShatterSegments(ShatterSegments,LethalOrigins,ShatterContacts);
     // ApplyHit may enqueue many children while R references Rounds[I]. Append
     // only after that loop, and do not simulate children recursively this frame.
     if(!PendingShatterRounds.IsEmpty())

@@ -1,0 +1,44 @@
+{
+ "target": "Source/FPSGAME/Weapons/PistolDualWieldAim.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    3,
+    6
+   ],
+   "source": [
+    "#include \"M1911DeadeyeBounty.h\"",
+    "#include \"PitViperVenomBite.h\"",
+    "#include \"M1911SplitBolt.h\"",
+    "#include \"../Combat/RangedAttackQuery.h\""
+   ]
+  },
+  {
+   "lines": [
+    71,
+    77
+   ],
+   "source": [
+    "    }",
+    "    else if(PitViperVenomBite::LongOn(H.Mesh) || G18Pulse18::On(H.Mesh))",
+    "    {",
+    "        FVector Rear,Front;",
+    "        if(!G18Pulse18::IronPoints(H.Mesh,Rear,Front) && !PitViperVenomBite::IronPoints(H.Mesh,Rear,Front))return;",
+    "        H.Anim->LonePistolSightBone=TEXT(\"WPN_root\");",
+    "        H.Anim->LonePistolOpticMount=FTransform::Identity;"
+   ]
+  },
+  {
+   "lines": [
+    111,
+    114
+   ],
+   "source": [
+    "    const FVector Point=Optic?Optic->GetComponentTransform().TransformPosition(LeftOpticFront)",
+    "        :(G18Pulse18::IronPoints(Hands[1].Mesh,VenomRear,VenomFront) || PitViperVenomBite::IronPoints(Hands[1].Mesh,VenomRear,VenomFront))",
+    "            ?Hands[1].Mesh->GetSocketTransform(TEXT(\"WPN_root\")).TransformPosition(VenomFront)",
+    "        :M1911DeadeyeBounty::InstalledOn(Hands[1].Mesh)"
+   ]
+  }
+ ]
+}

@@ -1,4 +1,5 @@
 #include "ColdSteelSkillRules.h"
+#include "../Weapons/PitViperVenomBite.h"
 #include "../Dungeons/HedgeThornBell.h"
 #include "../Weapons/QBZ191HeatComponent.h"
 #include "../Weapons/QBZ191Argent.h"
@@ -318,6 +319,10 @@ FColdSteelSkillShot ColdSteelSkills::Snapshot(AActor* Shooter,const FColdSteelIt
                         &&Installed.FindRef(A762Amethyst::Slot)==A762Amethyst::Id;
                     Shot.bM4EnergyAccelerator=M4EnergyAccelerator::IsInstalledParts(I->Definition,Installed);
                     Shot.bM16DawnVerdict=M16DawnVerdict::IsInstalledParts(I->Definition,Installed);
+                    Shot.bVenomBite=I->Definition==PitViperVenomBite::Weapon
+                        && Installed.FindRef(PitViperVenomBite::Slot)==PitViperVenomBite::Id;
+                    Shot.bVectorCalibration=I->Definition==PitViperVenomBite::Weapon
+                        && Installed.FindRef(PitViperVenomBite::Slot)==PitViperVenomBite::VectorId;
                     Shot.bQBZ191Argent=UQBZ191VentComponent::Selected(I->Definition,Installed);
                     if(Shot.bQBZ191Argent)
                         if(const auto* Vent=Shooter->FindComponentByClass<UQBZ191VentComponent>())
@@ -332,6 +337,7 @@ FColdSteelSkillShot ColdSteelSkills::Snapshot(AActor* Shooter,const FColdSteelIt
                 }
                 Shot.bSilentLethalShot=bFiredRound&&SniperSuppressorAssets::Supports(I->Definition)
                     &&Installed.FindRef(TEXT("muzzle"))==SniperSuppressorAssets::Part;
+                if(!bFiredRound)Stats.FirearmMagicFromPhysical=0.;
                 Shot.DamagePanel=ColdSteelWeaponStats::DamageParts(*I,M,Stats);
                 if(bFiredRound&&!G->IsMelee(I->Definition)&&!G->IsTool(I->Definition)&&!G->IsShield(I->Definition)&&!G->IsStaff(I->Definition)&&!G->IsBow(I->Definition))
                     if(const auto* E=Shooter->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())

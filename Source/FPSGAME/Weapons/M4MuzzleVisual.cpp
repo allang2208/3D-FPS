@@ -9,6 +9,7 @@
 #include "HK416SilentHunter.h"
 #include "HK416HeavyHydraulic.h"
 #include "M1911DeadeyeBounty.h"
+#include "PitViperVenomBite.h"
 #include "M1911SplitBolt.h"
 #include "HK416Attachments.h"
 #include "CommonHK416Parts.h"
@@ -301,7 +302,7 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
             && ((AKMViewmodel && AKMViewmodel->GetSkeletalMeshAsset()) ? HK416SilentHunter::InstalledOn(AKMViewmodel) : bHK416SilentHunterInstalled);
         if (!bInventoryWeaponReady || bSilentHunterActive)
         { ConfigureMuzzleAttachment(TEXT("false")); return; }
-        if (!IsHK416Weapon() && !bUseQBZ191 && MuzzleVariant == Variant && MuzzleAttachment && MuzzleAttachment->GetStaticMesh())
+        if (!IsHK416Weapon() && !IsPitViperWeapon() && !bUseQBZ191 && MuzzleVariant == Variant && MuzzleAttachment && MuzzleAttachment->GetStaticMesh())
         { MuzzleAttachment->SetVisibility(true); SVCHWeaponAssets::FactoryMuzzle(AKMViewmodel, false); return; }
         auto* SuppressorMesh = LoadObject<UStaticMesh>(nullptr, *CommonHK416Parts::MeshPath(ActiveInventoryWeaponDefinition, Variant));
         if (!SuppressorMesh) { UE_LOG(LogTemp, Error, TEXT("Multi-caliber suppressor: missing fitted part for %s"), *ActiveInventoryWeaponDefinition); return; }
@@ -551,6 +552,8 @@ FTransform AFPSGAMECharacter::GetNativeMuzzleTransform(bool bVisual) const
             Position+=Forward*HK416SilentHunter::MuzzleForwardOffsetCM;
         else if(HK416HeavyHydraulic::InstalledOn(AKMViewmodel))
             Position+=Forward*HK416HeavyHydraulic::MuzzleForwardOffsetCM;
+        else if(PitViperVenomBite::LongOn(AKMViewmodel))
+            Position+=Forward*PitViperVenomBite::MuzzleShift(AKMViewmodel);
         else if(M1911DeadeyeBounty::InstalledOn(AKMViewmodel))
             Position+=Forward*M1911DeadeyeBounty::MuzzleOffsetCM;
         else if(M1911SplitBolt::InstalledOn(AKMViewmodel))

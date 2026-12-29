@@ -58,7 +58,7 @@ bool UFPSWeaponFXComponent::SpawnEpicFX(FVector Position,FVector Forward,float S
             if(!FX && !Candidate->IsActive())FX=Candidate;
         }
     }
-    constexpr int32 MaxMuzzlePoolSlots=6;
+    const int32 MaxMuzzlePoolSlots=bMountedTracers?3:6;
     if(!FX && MuzzleSlotCount<MaxMuzzlePoolSlots && EpicFXPool.Num()<24){
         FX=NewObject<UNiagaraComponent>(GetOwner());FX->SetAutoActivate(false);FX->SetAutoDestroy(false);
         // Keep Niagara batched, but consume this frame's PostUpdateWork muzzle placement.
@@ -144,7 +144,7 @@ void UFPSWeaponFXComponent::SpawnSmokeImpulse(bool bADS)
             if (!FX && !Candidate->IsActive()) FX = Candidate;
         }
     }
-    constexpr int32 MaxSmokePoolSlots = 6;
+    const int32 MaxSmokePoolSlots = bMountedTracers?2:6;
     if (!FX && SmokeSlotCount < MaxSmokePoolSlots && EpicFXPool.Num() < 24)
     {
         FX = NewObject<UNiagaraComponent>(GetOwner());
@@ -267,11 +267,16 @@ void UFPSWeaponFXComponent::SchedulePumpEjection(float Rate,float ShotAge)
     {if(FiredMesh.IsValid()&&WeaponMesh==FiredMesh.Get())EjectPumpCasing();}),Delay,false);
 }
 
-void UFPSWeaponFXComponent::OnShotAtMuzzle(bool bADS,const FTransform& ShotMuzzle,float AcceptedPumpRate,float ShotAge,const FVector* RedRidgeEnd,EWeaponTracerStyle Style)
+void UFPSWeaponFXComponent::OnShotAtMuzzle(bool bADS,const FTransform& ShotMuzzle,float AcceptedPumpRate,float ShotAge,const FVector* RedRidgeEnd,EWeaponTracerStyle Style,bool bAllowFlash,bool bAllowSmoke)
 {
-    if (!bReady) return;
+    if (!bReady || GetNetMode()==NM_DedicatedServer || IsRunningDedicatedServer()) return;
     TGuardValue<FTransform> FrameGuard(MuzzleSnapshot,ShotMuzzle);
     TGuardValue<bool> SnapshotGuard(bUseMuzzleSnapshot,true);
+    if(bMountedTracers&&!bAllowFlash)
+    {
+        if(RedRidgeEnd&&WeaponTracerStyle::IsBeam(Style))SpawnRedRidgeBeam(ShotMuzzle.GetLocation(),*RedRidgeEnd,ShotAge,Style);
+        return;
+    }
     const auto* Character=Cast<AFPSGAMECharacter>(GetOwner());
     const bool bRSH12=WeaponMesh && WeaponMesh->GetSkeletalMeshAsset()
         && WeaponMesh->GetSkeletalMeshAsset()->GetName().Contains(TEXT("RSH12"));
@@ -321,7 +326,7 @@ void UFPSWeaponFXComponent::OnShotAtMuzzle(bool bADS,const FTransform& ShotMuzzl
         Scale*ShotVariation*(Suppression<1.f?.085f:(bScope?.25f:.27f)));
     if (bTracersOnly)
     {
-        if (SmokeImpulseSystem) SpawnSmokeImpulse(false);
+        if (bAllowSmoke && SmokeImpulseSystem) SpawnSmokeImpulse(false);
         return;
     }
     for (int32 Layer = 0; bDrawFallbackFlash && Layer < 2; ++Layer)
@@ -514,9 +519,14 @@ void UFPSWeaponFXComponent::SpawnSmoke(bool bImmediate, float InitialAge, const 
 
 void UFPSWeaponFXComponent::OnImpact(const FHitResult& Hit)
 {
+    OnRoundImpact(Hit,false);
+}
+
+void UFPSWeaponFXComponent::OnRoundImpact(const FHitResult& Hit,bool bFerroSingle,bool bSparksOnly,const FViperImpact* Venom)
+{
     UWorld* World = GetWorld();
     if (!World || !Hit.bBlockingHit || World->GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer()) return;
-    UCameraComponent* ViewCamera = Camera;
+    UCameraComponent* ViewCamera = bSparksOnly ? nullptr : Camera.Get();
     if (!IsValid(ViewCamera))
     {
         // Smart turrets & replicated 3P world guns have no owned 1P camera; resolve the local
@@ -544,10 +554,19 @@ void UFPSWeaponFXComponent::OnImpact(const FHitResult& Hit)
     {
         // Strict water isolation: SpawnImpact forwards unregistered water hits to RiverPilotFXSubsystem
         // (zero sparks/dry dust/decals) while suppressing A762 Amethyst crystal sparks on water.
+        if(Venom && Venom->Surface!=EFPSImpactSurface::Unknown)
+        {
+            Impacts->SpawnViperImpact(Hit,ViewCamera,*Venom);
+            return;
+        }
+        if(bFerroSingle)
+        {
+            Impacts->SpawnFerroImpact(Hit,ViewCamera,bSparksOnly);
+            return;
+        }
         const bool bWaterHit = Impacts->IsWaterImpact(Hit);
         Impacts->SpawnImpact(Hit, ViewCamera);
         if (!bWaterHit && A762Amethyst::InstalledOn(WeaponMesh))
             Impacts->SpawnAmethystImpactSparks(Hit.ImpactPoint, Hit.ImpactNormal, ViewCamera);
     }
 }
-

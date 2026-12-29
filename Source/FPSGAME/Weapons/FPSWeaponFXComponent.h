@@ -4,6 +4,7 @@
 #include "TimerManager.h"
 #include "Components/ActorComponent.h"
 #include "WeaponTracerStyle.h"
+#include "ViperImpact.h"
 #include "FPSWeaponFXComponent.generated.h"
 
 class UNiagaraSystem;
@@ -76,6 +77,8 @@ struct FFPSWeaponFXTracer
     float TraveledCM = 0.0f;
     float Length = 0.0f;
     float LastVisibleLength = 0.0f;
+    // Snapshot the firing gun's visual profile once. A weapon swap must not change an airborne bolt.
+    float PulseCM=0.f, PulseWidthPx=4.f, PulseSpanPx=24.f, PulseGain=1.f;
     float FlashAge = 0.0f;
     /** Age since the owning round ended: the streak then holds still and fades out. */
     float LingerAge = 0.0f;
@@ -83,6 +86,12 @@ struct FFPSWeaponFXTracer
     float ReplayRemainingCM = 0.f;
     float ReplaySpeedCM = 0.f;
     bool bReplayWaterChecked = false;
+    // Only a dry, traced contact can arm a world replay burst. Zero means no hit.
+    FVector3f ReplayContactNormal=FVector3f::ZeroVector;
+    bool bVenomBody=false;
+    bool bFerroPulse=false;
+    bool bVenomPulse=false; // Receiver tint stays with the round while it flies or fades.
+    bool bTurretSlot = false, bMountedRail = false;
     bool bFlash = false;
     bool bRedRidgeBeam = false;
     bool bEMRailBeam = false;
@@ -103,7 +112,8 @@ public:
     /** World-space tracers for NPCs that have no first-person weapon or camera. */
     void InitializeWorldTracers(bool bMountedPlayerLook=false);
     void PrepareMountedTracerStyle(EWeaponTracerStyle Style);
-    void PlayWorldTracer(const FVector& Start,const FVector& End,float VisualSpeedCM,bool bConverged);
+    void PlayWorldTracer(const FVector& Start,const FVector& End,float VisualSpeedCM,bool bConverged,float ShotAge=0.f,
+        bool bFerroSingle=false,const FHitResult* Contact=nullptr,bool bMountedVenom=false,bool bMountedBody=false);
     void SetIndependentPistol(bool Revolver,bool Suppressed,class USceneComponent* Exit);
     void SetWorldGunSuppressed(bool Suppressed){bWorldGun=true;bWorldGunSuppressed=Suppressed;bUseCharacterMuzzle=false;}
     void SetWorldMuzzle(UStaticMeshComponent* Part,FVector Tip,FVector Axis);
@@ -112,6 +122,7 @@ public:
     FName WorldGunDefinition;
     USceneComponent* GetIndependentMuzzle() const { return IndependentExit; }
     bool bWorldPistol=false,bWorldRevolver=false;
+    bool bHostileFerroSingle=false;
     FTransform WorldMuzzleInRoot=FTransform::Identity;
     bool bWorldGun=false,bWorldGunSuppressed=false;
     TWeakObjectPtr<class APlayerCameraManager> WorldViewCamera;
@@ -127,7 +138,7 @@ public:
     UFUNCTION(BlueprintCallable, Category="Weapon FX") void OnShot(bool bADS);
     /** The trigger captures this frame before restarting fire animation/recoil. */
     void OnShotAtMuzzle(bool bADS,const FTransform& ShotMuzzle,float AcceptedPumpRate=0.f,float ShotAge=0.f,const FVector* RedRidgeEnd=nullptr,
-        EWeaponTracerStyle Style=EWeaponTracerStyle::Standard);
+        EWeaponTracerStyle Style=EWeaponTracerStyle::Standard,bool bAllowFlash=true,bool bAllowSmoke=true);
     void OnReplicatedShot(bool bADS,float PumpRate,float ShotAge,const FVector* RedRidgeEnd=nullptr,
         EWeaponTracerStyle Style=EWeaponTracerStyle::Standard);
     bool PausePumpEjection();
@@ -136,10 +147,11 @@ public:
     /** Detached reload geometry; Frame uses centimetres and unit mesh scale. */
     void OnReloadCartridge(UStaticMesh* Geometry,const FTransform& Frame,const FVector& Velocity,float InitialAge);
     UFUNCTION(BlueprintCallable, Category="Weapon FX") void OnImpact(const FHitResult& Hit);
-    void OnTracerSegment(const FVector& Start,const FVector& End,bool bConverged=false);
+    void OnRoundImpact(const FHitResult& Hit,bool bFerroSingle,bool bSparksOnly=false,const FViperImpact* Venom=nullptr);
+    void OnTracerSegment(const FVector& Start,const FVector& End,bool bConverged=false,bool bFerroSingle=false,bool bVenomBite=false);
     /** Flying round: refreshes (or opens) the streak owned by RoundId. */
-    void OnTracerSegment(int32 RoundId,const FVector& Start,const FVector& End,bool bConverged=false,
-        const FVector* VisualMuzzle=nullptr);
+    bool OnTracerSegment(int32 RoundId,const FVector& Start,const FVector& End,bool bConverged=false,
+        const FVector* VisualMuzzle=nullptr,float SpeedCM=0.f,const FString* FiredGun=nullptr,bool bFerroSingle=false,bool bVenomBite=false);
     int32 TracerSegments=0;
     /** 汇聚段的诊断计数：开了几条段、重建过几次螺旋管几何（逐帧重建会让后者暴涨）。 */
     int32 ConvergedTracerSegments=0;
@@ -200,15 +212,20 @@ private:
     void ApplyParticleTransform(FFPSWeaponFXParticle& Particle);
     // Tracer streaks live in their own pool: a streak's primitive must keep a continuous
     // transform history (motion vectors) and must never be taken over by a casing or smoke puff.
-    FFPSWeaponFXTracer* AcquireTracer(int32 RoundId, bool bBeamMode = false);
+    FFPSWeaponFXTracer* AcquireTracer(int32 RoundId, bool bBeamMode = false,
+        UStaticMesh* SpecialMesh=nullptr,UMaterialInterface* SpecialMaterial=nullptr);
     void SpawnRedRidgeBeam(FVector Start,const FVector& End,float ShotAge,EWeaponTracerStyle Style);
     void ReleaseTracer(FFPSWeaponFXTracer& Tracer);
     void ApplyTracerTransform(FFPSWeaponFXTracer& Tracer);
     void TickTracers(float DeltaTime);
     bool bTracersOnly=false;
     bool bMountedTracers=false;
+    uint64 PulseViewFrame=MAX_uint64;
+    int32 PulseViewWidth=1920;
     bool UsesFineTracer(const FFPSWeaponFXTracer& T) const;
     bool UsesCapsuleTracer(const FFPSWeaponFXTracer& T) const;
+    void FinishImpactReplay(FFPSWeaponFXTracer& T);
+    void SetPulseProfile(FFPSWeaponFXTracer& T,float SpeedCM,const FString* FiredGun=nullptr) const;
     float TracerFadeTime(const FFPSWeaponFXTracer& T) const;
     /** 汇聚段第一次用到时创建螺旋管组件，并在几何参数变化时重建（几何只生成，不在逐帧里重建）。 */
     void EnsureSpiral(FFPSWeaponFXTracer& Tracer,float Turns,float CoilRadiusCM,float ThicknessCM);
@@ -292,6 +309,7 @@ private:
     UPROPERTY(Transient) TObjectPtr<UStaticMesh> AmethystFlashMesh;
     UPROPERTY(Transient) TObjectPtr<UMaterialInterface> AmethystFlashMaterial;
     TSharedPtr<FStreamableHandle> MountedFlashAssets;
+    TSharedPtr<FStreamableHandle> MountedRailAssets;
     FTransform MountedFlashTransform=FTransform::Identity;
     float AmethystFlashAge = -1.f;
     float AmethystFlashDuration = 0.055f;

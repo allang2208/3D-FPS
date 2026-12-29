@@ -1,0 +1,34 @@
+{
+ "target": "Source/FPSGAME/UI/ColdSteelWeaponIconCatalogCommandlet.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    20,
+    23
+   ],
+   "source": [
+    "#include \"../Weapons/M1911SplitBolt.h\"",
+    "#include \"../Weapons/PitViperVenomBite.h\"",
+    "#include \"../Weapons/M1911DeadeyeBounty.h\"",
+    "#include \"../Weapons/M249WeaponAssets.h\""
+   ]
+  },
+  {
+   "lines": [
+    223,
+    231
+   ],
+   "source": [
+    "        }",
+    "        if(PartOverrides.IsEmpty()&&FParse::Param(*Params,TEXT(\"WithBodyVariants\"))&&Definition==PitViperVenomBite::Weapon)",
+    "        {",
+    "            TMap<FString,FString> BodyParts;BodyParts.Add(PitViperVenomBite::Slot,PitViperVenomBite::Id);",
+    "            if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT(\"_\")+PitViperVenomBite::Id+TEXT(\".png\")),FString(),&BodyParts))++Failures;",
+    "            BodyParts.Add(PitViperVenomBite::Slot,PitViperVenomBite::VectorId);",
+    "            if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT(\"_\")+PitViperVenomBite::VectorId+TEXT(\".png\")),FString(),&BodyParts))++Failures;",
+    "        }",
+    "        if(PartOverrides.IsEmpty()&&FParse::Param(*Params,TEXT(\"WithBodyVariants\"))&&Definition==G18Pulse18::Weapon)"
+   ]
+  }
+ ]
+}

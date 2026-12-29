@@ -1,0 +1,132 @@
+{
+ "target": "Source/FPSGAME/Skills/ColdSteelSkillModel.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    44,
+    47
+   ],
+   "source": [
+    "#include \"../Weapons/FPSMeleeLightningComponent.h\"",
+    "#include \"../Weapons/ViperVenomCloud.h\"",
+    "#include \"../Weapons/VectorCalibration.h\"",
+    "#include \"IlluminationMarkComponent.h\""
+   ]
+  },
+  {
+   "lines": [
+    341,
+    346
+   ],
+   "source": [
+    "    const bool bAliveBefore=Combat&&!Combat->IsDead();",
+    "    const bool bCalibrated=bAliveBefore && UIlluminationMarkComponent::IsCalibrated(Victim);",
+    "    // Snapshot a real weak point before the damage call can break a helmet or destroy the actor.",
+    "    const bool bVectorPoint=Shot.bVectorCalibration && !Shot.bRicochet && bAliveBefore",
+    "        && Shooter && Shooter->HasAuthority() && UFPSMeleeLightningComponent::IsEnemy(Victim,Shooter)",
+    "        && ColdSteelSkills::IsCriticalHit(Hit);"
+   ]
+  },
+  {
+   "lines": [
+    423,
+    426
+   ],
+   "source": [
+    "            CriticalChance+=UQBZ191HeatComponent::OverlimitCritChanceBonus;",
+    "        Prepared.Critical=bCalibrated || (Shot.bRicochet ? Shot.bInheritedCritical : (Weakpoint || bVexEmpowered || bDeadeyeFinale));",
+    "        if(!Prepared.Critical&&(Combat||GuardOtherTarget))",
+    "        {"
+   ]
+  },
+  {
+   "lines": [
+    497,
+    501
+   ],
+   "source": [
+    "        // A derived panel can already contain the parent's critical multiplier.",
+    "        const float NewBounceCrit=Shot.bRicochet&&bCalibrated&&!Shot.bInheritedCritical?1.f+FMath::Max(0.f,CritBonus):1.f;",
+    "        Amount*=NewBounceCrit;",
+    "        // The fifth valid enemy contact adds its card before scaling the entire damage panel.",
+    "        if(Shooter&&Shooter->HasAuthority()&&bAliveBefore&&Damage>0.f&&!Shot.bRicochet&&Shot.Dealer.Enabled"
+   ]
+  },
+  {
+   "lines": [
+    513,
+    516
+   ],
+   "source": [
+    "        if(Shot.bRicochet && Panel.Total()>0.)",
+    "            WeaponHit.Incoming=Panel.Scaled(NewBounceCrit);",
+    "        else",
+    "            WeaponHit.Incoming=Panel.Total()>0?Panel.Scaled(Amount/Panel.Total()):FWeaponDamageParts{Amount,0,0,0};"
+   ]
+  },
+  {
+   "lines": [
+    576,
+    579
+   ],
+   "source": [
+    "    // the outgoing multiplier, after mitigation, without reducing incoming damage.",
+    "    WeaponHit.bOffhandShield=Shot.AttackMeta==ShieldThrow::AttackMeta || Shot.AttackMeta==ShieldSlam::AttackMeta",
+    "        || Shot.AttackMeta==ShieldCharge::AttackMeta || ColdSteelSkills::IsShieldMastery(Mastery);",
+    "    float Amount=First.Amount;"
+   ]
+  },
+  {
+   "lines": [
+    665,
+    668
+   ],
+   "source": [
+    "    auto ApplyToughness=[&](){return Combat?Combat->ApplyHitWithToughnessScale(ToughnessScale,ApplyDamage,FixedToughness,GuardToughnessBonus):ApplyDamage();};",
+    "    const FViperVenomContact VenomContact(Shooter,Hit,Shot);",
+    "    float Applied=(Combat&&bFirearmWithoutStagger&&!bHeavyPierceToughness&&!Combat->UsesToughnessBar())?Combat->ApplyHitWithReactionScale(0.f,ApplyToughness):ApplyToughness();",
+    "    FWeaponDamageParts AppliedParts=WeaponHit.Mitigated.LimitedTo(Applied);"
+   ]
+  },
+  {
+   "lines": [
+    697,
+    700
+   ],
+   "source": [
+    "        MagicHit.Target=Victim;MagicHit.bMelee=true;",
+    "        MagicHit.Incoming.AddedMagic=Shot.AzureDragonMagicDamage*(bCalibrated?1.f+FMath::Max(0.f,Shot.CriticalDamageBonus):1.f);",
+    "        MagicHit.MagicPenetration=Shot.MagicPenetration;",
+    "        TGuardValue<CombatFormulaRuntime::WeaponHit*> MagicScope(CombatFormulaRuntime::ActiveWeaponHit,&MagicHit);"
+   ]
+  },
+  {
+   "lines": [
+    716,
+    723
+   ],
+   "source": [
+    "    {",
+    "        if(bVectorPoint)UVectorCalibrationCharge::Weakpoint(Shooter,Victim,Shot,!bDirectKill);",
+    "        else if(bCalibrated && !bDirectKill)UIlluminationMarkComponent::SustainCalibration(Victim);",
+    "    }",
+    "    if(Shot.bVenomBite)",
+    "        VenomContact.Resolve(Shooter,Applied>0.f || (WeaponHit.bResolved && WeaponHit.Incoming.Total()>0.),bDirectKill);",
+    "    if(bDirectKill && GaleEnemy)",
+    "        if(auto* Sword=Shooter->FindComponentByClass<URuneSwordComponent>())"
+   ]
+  },
+  {
+   "lines": [
+    1004,
+    1007
+   ],
+   "source": [
+    "        if(!Poison){Poison=NewObject<UMaggotPoisonComponent>(Victim);Victim->AddInstanceComponent(Poison);Poison->RegisterComponent();}",
+    "        Poison->AddStacks(Shooter,Shot.AmmoPoisonStacks);",
+    "    }",
+    "}"
+   ]
+  }
+ ]
+}

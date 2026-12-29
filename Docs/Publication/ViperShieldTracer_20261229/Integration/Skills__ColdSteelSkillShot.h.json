@@ -1,0 +1,17 @@
+{
+ "target": "Source/FPSGAME/Skills/ColdSteelSkillShot.h",
+ "sourceRegions": [
+  {
+   "lines": [
+    85,
+    88
+   ],
+   "source": [
+    "    bool bFerroSingleRound = false;",
+    "    bool bVenomBite = false; // Server-derived from the paid round's receiver, never a client flag.",
+    "    bool bVectorCalibration = false; // Paid round snapshot, never assigned from a hit RPC.",
+    "    bool bM1911DeadeyeBounty = false;"
+   ]
+  }
+ ]
+}

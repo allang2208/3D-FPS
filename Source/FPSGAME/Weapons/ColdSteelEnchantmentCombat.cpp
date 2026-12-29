@@ -1,4 +1,5 @@
 #include "ColdSteelEnchantmentCombat.h"
+#include "../Combat/PoisonStackMath.h"
 #include "../UI/StatusEffectsComponent.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../UI/ColdSteelEnhancementSystem.h"
@@ -10,6 +11,7 @@
 #include "TimerManager.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "../Monsters/MonsterCombatComponent.h"
+#include "../Monsters/FPSCombatHealthComponent.h"
 #include "../Monsters/MonsterTraits.h"
 #include "../Monsters/BoundCongregate.h"
 #include "GunsmithSystem.h"
@@ -126,7 +128,14 @@ void ColdSteelCombat::OnHit(const FHitResult& Hit,AActor* Shooter,int32 Poison)
 }
 void ColdSteelCombat::OnHit(AActor* Target,AActor* Shooter,int32 Poison)
 {
-    if(!IsValid(Target)||Target==Shooter||Target->ActorHasTag(TEXT("Friendly"))||Target->ActorHasTag(TEXT("Companion"))||!Target->HasAuthority()||!Cast<APawn>(Target)||Poison<=0||MonsterTraits::IsPoisonImmune(Target))return;
+    // This also runs on a predicted shot. Only the firing authority may
+    // create a suffix component, and the lethal round cannot poison a corpse.
+    if(Poison<=0 || !IsValid(Shooter) || !Shooter->HasAuthority() || !IsValid(Target)
+        || Target==Shooter || !Target->HasAuthority() || Target->IsActorBeingDestroyed()
+        || !Cast<APawn>(Target) || Target->ActorHasTag(TEXT("Friendly"))
+        || Target->ActorHasTag(TEXT("Companion")) || MonsterTraits::IsPoisonImmune(Target))return;
+    if(const auto* Combat=Target->FindComponentByClass<UMonsterCombatComponent>();Combat&&Combat->IsDead())return;
+    if(const auto* Health=Target->FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead())return;
     auto* C=Target->FindComponentByClass<UColdSteelPoisonComponent>();if(!C){C=NewObject<UColdSteelPoisonComponent>(Target);Target->AddInstanceComponent(C);C->RegisterComponent();}C->AddStacks(Shooter,Poison);
 }
 void UColdSteelPoisonComponent::AddStacks(AActor* Source,int32 Amount)
@@ -135,17 +144,25 @@ void UColdSteelPoisonComponent::AddStacks(AActor* Source,int32 Amount)
     if(const auto* Status=GetOwner()->FindComponentByClass<UCombatStatusFormula>();Status&&Status->IsImmune())return;
     if(MonsterTraits::IsPoisonImmune(GetOwner()))return;
     DecayTicks=FMath::Max(1,FMath::RoundToInt(5.f*UCombatStatusFormula::DebuffDurationMultiplier(GetOwner())));
-    Stacks+=Amount;TicksLeft=DecayTicks;Shooter=Source;
+    Stacks=PoisonStackMath::Add(Stacks,Amount);TicksLeft=DecayTicks;Shooter=Source;
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("poison"),float(DecayTicks),Stacks);
-    if(const auto* P=Cast<APawn>(Source))Instigator=P->GetController();
+    // A tower can be the next source after a player. Never retain the
+    // controller of a different source when ownership changes.
+    const auto* Pawn=Cast<APawn>(Source);
+    Instigator=Pawn?Pawn->GetController():(IsValid(Source)?Source->GetInstigatorController():nullptr);
     if(!GetWorld()->GetTimerManager().IsTimerActive(Timer))GetWorld()->GetTimerManager().SetTimer(Timer,this,&ThisClass::Pulse,1.f,true);
 }
 void UColdSteelPoisonComponent::Pulse()
 {
-    if(Stacks<=0||TicksLeft<=0)return;
-    // 中毒跳伤不进入硬直闸门（伤害类型不变，避免影响减伤结算）。
+    if(!GetOwner()->HasAuthority()||Stacks<=0||TicksLeft<=0)return;
+    auto* Combat=GetOwner()->FindComponentByClass<UMonsterCombatComponent>();
+    const auto* Health=GetOwner()->FindComponentByClass<UFPSCombatHealthComponent>();
+    if((Combat&&Combat->IsDead())||(Health&&Health->IsDead())){ClearPoison();return;}
+    // Direct poison does not trigger hit reactions.
     auto Deal=[&](){ return UGameplayStatics::ApplyDamage(GetOwner(),Stacks,Instigator.Get(),Shooter.Get(),UCombatDirectDamage::StaticClass()); };
-    if(auto* Combat=GetOwner()->FindComponentByClass<UMonsterCombatComponent>())Combat->ApplyHitWithReactionScale(0.f,Deal);else Deal();
+    if(Combat)Combat->ApplyHitWithReactionScale(0.f,Deal);else Deal();
+    if(!IsValid(GetOwner())||GetOwner()->IsActorBeingDestroyed())return;
+    if((IsValid(Combat)&&Combat->IsDead())||(IsValid(Health)&&Health->IsDead())){ClearPoison();return;}
     // A damage threshold may cleanse this very pulse before ApplyDamage returns.
     if(Stacks<=0)return;
     if(--TicksLeft<=0)
@@ -158,4 +175,9 @@ void UColdSteelPoisonComponent::Pulse()
 void UColdSteelPoisonComponent::EndPlay(const EEndPlayReason::Type R){if(GetWorld())GetWorld()->GetTimerManager().ClearTimer(Timer);Super::EndPlay(R);}
 
 void UColdSteelPoisonComponent::ClearPoison()
-{Stacks=TicksLeft=0;GetWorld()->GetTimerManager().ClearTimer(Timer);UStatusEffectsComponent::GetOrCreate(GetOwner())->Remove(TEXT("poison"));}
+{
+    Stacks=TicksLeft=0;
+    Shooter.Reset();Instigator.Reset();
+    GetWorld()->GetTimerManager().ClearTimer(Timer);
+    if(auto* Display=GetOwner()->FindComponentByClass<UStatusEffectsComponent>())Display->Remove(TEXT("poison"));
+}

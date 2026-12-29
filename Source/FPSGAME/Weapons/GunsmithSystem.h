@@ -152,6 +152,7 @@ struct FGunsmithStats
     // 空仓换弹时长系数（1 = 不调整）。小于 1 时动作按比例加速播放，不裁剪动画。
     double EmptyReloadMult=1;
     double M24BoltDurationScale=1.;
+    double FirearmMagicFromPhysical=0.;
     double FirearmShotDamageMultiplier=1., FirearmPhysicalDamageMultiplier=1.;
     double FirearmPhysicalAttackMultiplier=1.;
     double FirearmArmorPenetration=0.;
@@ -192,6 +193,7 @@ struct FGunsmithOption
     // key (empty_reload_mult) when normal and empty reload must differ.
     double ADS=0, ADSSeconds=0, Recoil=1, Shake=1, Stability=1, Speed=1, Interval=1, Spread=1, Range=1, Reload=1, EmptyReload=1;
     int32 Magazine=0;
+    double FirearmMagicFromPhysical=0.;
     double FirearmShotDamageMultiplier=1., FirearmPhysicalDamageMultiplier=1.;
     double FirearmPhysicalAttackMultiplier=1.;
     double FirearmArmorPenetration=0.;

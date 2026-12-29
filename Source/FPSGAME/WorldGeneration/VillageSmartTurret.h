@@ -48,6 +48,7 @@ UCLASS()
 class FPSGAME_API AVillageSmartTurret final : public AVillageDefenseSection
 {
     GENERATED_BODY()
+    friend class ATurretFlightBench;
     friend class FVillageSmartTurretTest;
     friend struct FSiegeDrawerReview;
 public:

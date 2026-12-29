@@ -8,6 +8,18 @@ class AVillageSearchlight;
 class UPrimitiveComponent;
 class UMaterialInterface;
 struct FStreamableHandle;
+class APlayerController;
+class FSlateWindowElementList;
+struct FGeometry;
+
+USTRUCT()
+struct FPrecisionLock
+{
+    GENERATED_BODY()
+    UPROPERTY() uint8 Stacks=0;
+    UPROPERTY() double EndsAt=0.;
+    UPROPERTY() float AcquiredAt=-1.f;
+};
 
 /** Target-owned scan mark; authority owns duration, damage and kill attribution. */
 UCLASS(ClassGroup=(Skills))
@@ -26,6 +38,13 @@ public:
     static float DamageBonus(const AActor* Target);
     static bool IsMarked(const AActor* Target);
     static bool HasPresentation(const UWorld* World);
+    static uint8 AddCalibration(AActor* Target);
+    static bool IsCalibrated(const AActor* Target);
+    static void SustainCalibration(AActor* Target);
+    static int32 PaintCalibration(APlayerController* PC,const FGeometry& Geometry,FSlateWindowElementList& Out,int32 Layer);
+    bool HasCalibration() const {return Lock.Stacks>0;}
+    float CalibrationRemaining() const {return Lock.Stacks==3?FMath::Max(0.f,float(Lock.EndsAt-Clock())):0.f;}
+    void ClearCalibration();
     float Remaining() const;
     void Clear();
     void ObserveKill(const APawn* Killer);
@@ -40,6 +59,14 @@ private:
     UPROPERTY(ReplicatedUsing=UpdateOutline) bool bVillageThreat=false;
     TMap<TWeakObjectPtr<AVillageSearchlight>,uint8> LampSources;
     UPROPERTY(ReplicatedUsing=OnRep_LampPercent) uint8 LampPercent=0;
+    UPROPERTY(ReplicatedUsing=OnRep_Calibration) FPrecisionLock Lock;
+    UFUNCTION() void OnRep_Calibration();
+    bool Calibrated() const {return Lock.Stacks==3 && Lock.EndsAt>Clock();}
+    void TickCalibration();
+    void TrackBrackets(bool Show);
+    double PulseAt=-1.;
+    uint8 PresentedStacks=0;
+    bool bBracketTracked=false;
     UPROPERTY(Transient) TArray<TObjectPtr<UPrimitiveComponent>> Proxies;
     UPROPERTY(Transient) TObjectPtr<UMaterialInterface> DepthMaterial;
     TSharedPtr<FStreamableHandle> Load;

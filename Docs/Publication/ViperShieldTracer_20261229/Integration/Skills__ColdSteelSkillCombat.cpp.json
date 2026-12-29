@@ -1,0 +1,41 @@
+{
+ "target": "Source/FPSGAME/Skills/ColdSteelSkillCombat.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    21,
+    23
+   ],
+   "source": [
+    "#include \"../Weapons/M1911DeadeyeBounty.h\"",
+    "#include \"../Weapons/PitViperVenomBite.h\"",
+    "#include \"../Weapons/M1911DeadeyeBountyComponent.h\""
+   ]
+  },
+  {
+   "lines": [
+    339,
+    344
+   ],
+   "source": [
+    "                    Shot.bDE50SovereignPyre=DesertEagleSovereignPyre::IsInstalledParts(I->Definition,Installed);",
+    "                    Shot.bVenomBite=I->Definition==PitViperVenomBite::Weapon",
+    "                        && Installed.FindRef(PitViperVenomBite::Slot)==PitViperVenomBite::Id;",
+    "                    Shot.bVectorCalibration=I->Definition==PitViperVenomBite::Weapon",
+    "                        && Installed.FindRef(PitViperVenomBite::Slot)==PitViperVenomBite::VectorId;",
+    "                    Shot.bM1911DeadeyeBounty=M1911DeadeyeBounty::IsInstalledParts(I->Definition,Installed);"
+   ]
+  },
+  {
+   "lines": [
+    372,
+    374
+   ],
+   "source": [
+    "                    &&Installed.FindRef(TEXT(\"muzzle\"))==SniperSuppressorAssets::Part;",
+    "                if(!bFiredRound)Stats.FirearmMagicFromPhysical=0.;",
+    "                Shot.DamagePanel=ColdSteelWeaponStats::DamageParts(*I,M,Stats);"
+   ]
+  }
+ ]
+}

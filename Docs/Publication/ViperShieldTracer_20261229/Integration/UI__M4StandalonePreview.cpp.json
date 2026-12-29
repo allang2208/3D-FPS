@@ -1,0 +1,29 @@
+{
+ "target": "Source/FPSGAME/UI/M4StandalonePreview.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    7,
+    10
+   ],
+   "source": [
+    "#include \"../Weapons/GunsmithSystem.h\"",
+    "#include \"../Weapons/PitViperVenomBite.h\"",
+    "#include \"../Weapons/AKMRedRidge.h\"",
+    "#include \"../Weapons/AKMFireLanceRotorComponent.h\""
+   ]
+  },
+  {
+   "lines": [
+    86,
+    89
+   ],
+   "source": [
+    "    M1911SplitBolt::Apply(Rig->AKMViewmodel,Parts.FindRef(M1911SplitBolt::Slot));",
+    "    PitViperVenomBite::Apply(Rig->AKMViewmodel,Parts.FindRef(PitViperVenomBite::Slot));",
+    "    Rig->InitializeFoldingSights();",
+    "    if(auto* Astral=Rig->FindComponentByClass<UM16AstralOrreryComponent>())"
+   ]
+  }
+ ]
+}

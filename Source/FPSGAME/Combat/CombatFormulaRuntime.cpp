@@ -67,11 +67,23 @@ float CombatFormulaRuntime::MitigateMonster(AActor* Target,float Damage,const UD
     const APawn* Attacker=Cast<APawn>(Source);
     if(!Attacker&&Source)Attacker=Source->GetInstigator();
     const auto* AttackerModel=Attacker&&Attacker->IsPlayerControlled()?ColdSteelAuthority::ForPawn(Attacker):nullptr;
+    // Weapon receipts have already resolved critical damage in their own source snapshot.
+    // Bare damage (including allied NPCs and periodic effects) has no such roll.
+    const bool bGuaranteed=Damage>0.f && Source!=Target && UIlluminationMarkComponent::IsCalibrated(Target);
+    const auto SourceBonus=[AttackerModel]()->double
+    {
+        return AttackerModel ? FMath::Max(0.,double(AttackerModel->CriticalStrikeEffect().CriticalDamageBonus)) : .5;
+    };
+    const auto Applied=[Target,bGuaranteed](double Amount)->float
+    {
+        if(bGuaranteed&&Amount>0.)UIlluminationMarkComponent::SustainCalibration(Target);
+        return float(Amount);
+    };
     if(ActiveWeaponHit&&ActiveWeaponHit->Target==Target&&ActiveWeaponHit->bDamageAlreadyMitigated)
     {
         ActiveWeaponHit->Mitigated=ActiveWeaponHit->Incoming;
         ActiveWeaponHit->bResolved=true;
-        return ActiveWeaponHit->Mitigated.Total();
+        return Applied(ActiveWeaponHit->Mitigated.Total());
     }
     const double EclipseMultiplier = UEclipseBowMark::DamageMultiplier(Target);
     const bool Charged=Source!=Target&&UStarMarrowComponent::ChargesDamage(Source);
@@ -80,7 +92,8 @@ float CombatFormulaRuntime::MitigateMonster(AActor* Target,float Damage,const UD
         const auto* Field=Target->FindComponentByClass<UCombatStatusFormula>();
         const auto* SourceStatus=UCombatStatusFormula::ForDamageSource(Source);
         const double Direct=Damage*EclipseMultiplier*(SourceStatus?SourceStatus->WeaknessDamageMultiplier():1.f)*(Field?Field->ZhenmoDamageMultiplier():1.f);
-        return float(UIlluminationMarkComponent::ApplyBonus(Target,Direct));
+        const double Hit=UIlluminationMarkComponent::ApplyBonus(Target,Direct);
+        return Applied(bGuaranteed ? CoreCombatFormula::CriticalDamage(Hit,SourceBonus()) : Hit);
     }
     if(ActiveWeaponHit&&ActiveWeaponHit->Target==Target&&!ActiveWeaponHit->bResolved&&!IsMagic(Type))
     {
@@ -106,7 +119,7 @@ float CombatFormulaRuntime::MitigateMonster(AActor* Target,float Damage,const UD
             // 旧链顺序：魔法易伤→石化→无人机易伤→献祭承伤→冻结→来源减伤→标记→圣佑（逐段取整）。
             if(Magic&&Status)Final=std::floor(Final*Status->PetrifiedMagicMultiplier());
             if(Status)Final=std::floor(Final*Status->DroneDamageMultiplier(Source));
-            if(SourceStatus)Final=std::floor(Final*SourceStatus->OutgoingDamageMultiplier());
+            if(SourceStatus)Final=std::floor(Final*SourceStatus->OutgoingDamageMultiplier(!Hit.bOffhandShield));
             if(const auto* P=AttackerModel)
             {
                 const auto Aura=P->ActiveMountAura();
@@ -124,7 +137,7 @@ float CombatFormulaRuntime::MitigateMonster(AActor* Target,float Damage,const UD
         else for(auto& Blade:Hit.Contributions)
         {Blade.Mitigated=ResolveParts(Blade.Incoming,Blade.PhysicalPenetration,Blade.MagicPenetration);Hit.Mitigated+=Blade.Mitigated;}
         Hit.bResolved=true;
-        return Hit.Mitigated.Total();
+        return Applied(Hit.Mitigated.Total());
     }
     const bool Magic=IsMagic(Type)||Charged;double Penetration=0;
     if(Charged)Damage*=UStarMarrowComponent::DamageMultiplier;
@@ -169,14 +182,15 @@ float CombatFormulaRuntime::MitigateMonster(AActor* Target,float Damage,const UD
     if(Magic&&ActiveMagicHit)
     {
         const double CritChance=ActiveMagicHit->Chance+(Status?Status->DroneCritBonusPercent(Source)+Status->CriticalVulnerabilityBonusPercent():0);
-        const bool Critical=ActiveMagicHit->bWeakpoint||FMath::FRand()*100<CoreCombatFormula::CriticalChance(CritChance,MonsterCriticalResistance(Target));
+        const bool Critical=bGuaranteed||ActiveMagicHit->bWeakpoint||FMath::FRand()*100<CoreCombatFormula::CriticalChance(CritChance,MonsterCriticalResistance(Target));
         if(ActiveMagicHit->CriticalResult)*ActiveMagicHit->CriticalResult=Critical;
         if(Critical)Result=CoreCombatFormula::CriticalDamage(Result,ActiveMagicHit->Bonus);
     }
+    else if(bGuaranteed)Result=CoreCombatFormula::CriticalDamage(Result,SourceBonus());
     // Equipped-only, evaluated on contact for spells as well as direct attacks.
     Result=std::floor(Result*UJingangRuneComponent::OutgoingMultiplier(Source));
     // 旧链尾段：来源侧减益（骆驼惊吓等）→ 标记 → 圣佑，逐段取整。
     if(const auto* SourceStatus=UCombatStatusFormula::ForDamageSource(Source))Result=std::floor(Result*SourceStatus->OutgoingDamageMultiplier());
     if(Status)Result=std::floor(Status->ApplyMarkedDamage(Result));
-    return std::floor(Result*EclipseMultiplier*(Status?Status->FinalMultiplier()*Status->ZhenmoDamageMultiplier():1.));
+    return Applied(std::floor(Result*EclipseMultiplier*(Status?Status->FinalMultiplier()*Status->ZhenmoDamageMultiplier():1.)));
 }

@@ -35,6 +35,9 @@ UPoisonMaggotVenomFX::UPoisonMaggotVenomFX()
     DropMaterial = Drops.Object; MistMaterial = Mist.Object; WetMaterial = Wet.Object;
     ConstructorHelpers::FObjectFinder<UMaterialInterface> M14Film(TEXT("/Game/Monsters/SpiralPillarM14/VenomV09/M_M14_VenomFilm.M_M14_VenomFilm"));
     M14FilmMaterial=M14Film.Object;
+    // Existing opaque, tintable ISM material. Do not touch the shared monster liquid material.
+    ConstructorHelpers::FObjectFinder<UMaterialInterface> Pigment(TEXT("/Game/Building/PotionWorkbench20261015/InteractionV7/M_AlchemyTransferGrain.M_AlchemyTransferGrain"));
+    ViperPigment=Pigment.Object;
 }
 
 bool UPoisonMaggotVenomFX::DoesSupportWorldType(EWorldType::Type Type) const
@@ -80,6 +83,7 @@ void UPoisonMaggotVenomFX::OnWorldBeginPlay(UWorld& World)
         Marks.Add(Mark);
     }
     InitializeM14Films(World);
+    InitializeViper(World);
     bReady = true;
 }
 
@@ -192,7 +196,11 @@ void UPoisonMaggotVenomFX::AddImpact(const FHitResult& Hit, const FVector& Incom
 
 void UPoisonMaggotVenomFX::Tick(float DeltaTime)
 {
+    if(!ViperDrops.IsEmpty())TickViper(DeltaTime);
+    // Do not scan 240 unrelated fragments or resolve another view for a Viper-only frame.
+    if(ActiveParticles==ViperDrops.Num())return;
     TickM14Films(DeltaTime);
+    if(ActiveParticles==ViperDrops.Num())return;
     FVector Eye = FVector::ZeroVector; FRotator ViewRotation;
     if (auto* PC = GetWorld()->GetFirstPlayerController()) PC->GetPlayerViewPoint(Eye,ViewRotation);
     for (int32 Group = 0; Group < 2; ++Group)
@@ -257,6 +265,8 @@ void UPoisonMaggotVenomFX::Tick(float DeltaTime)
 void UPoisonMaggotVenomFX::Deinitialize()
 {
     bReady = false;
+    if(ViperRenderer)ViperRenderer->DestroyComponent();
+    ViperRenderer=nullptr;ViperDrops.Empty();ViperTransforms.Empty();
     for (const auto& Renderer : Renderers) if (Renderer) Renderer->DestroyComponent();
     for (const auto& Mark : Marks) if (Mark) Mark->DestroyComponent();
     Renderers.Empty(); Marks.Empty(); ActiveParticles = 0;

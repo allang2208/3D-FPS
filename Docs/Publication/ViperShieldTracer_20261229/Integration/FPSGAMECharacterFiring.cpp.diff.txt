@@ -1,0 +1,53 @@
+--- a/Source/FPSGAME/FPSGAMECharacterFiring.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterFiring.cpp
+@@ -896,7 +896,7 @@
+             const FVector HitEnd=bHit?Hit.ImpactPoint:AimTarget;
+             if(auto* RiverFX=GetWorld()?GetWorld()->GetSubsystem<URiverPilotFXSubsystem>():nullptr)
+                 RiverFX->TryBulletCrossing(Muzzle,HitEnd,35000.f);
+-            if(!bBeamShot)WeaponFX->OnTracerSegment(Muzzle,HitEnd,ConvergenceParams.Enabled);
++            if(!bBeamShot)WeaponFX->OnTracerSegment(Muzzle,HitEnd,ConvergenceParams.Enabled,bSingleRound,Training.bVenomBite);
+         }
+     }
+     if(Pellet==0)
+@@ -923,8 +923,13 @@
+                 PyreWakeEnd=Cover.ImpactPoint;
+         }
+         if(auto* Body=FindComponentByClass<UFPSPlayerBodyComponent>())
+-            Body->ReportGunShot(0,ReplicatedShotSound,AKMSource::FireVolume*(RifleVariants.IsEmpty()&&IsPistolWeapon()?1.5f:1.f)*WeaponAudioGain,ShotPitch,bIsAiming,BeamEnd);
+-    }
++            Body->ReportGunShot(0,ReplicatedShotSound,AKMSource::FireVolume*(RifleVariants.IsEmpty()&&IsPistolWeapon()?1.5f:1.f)*WeaponAudioGain,
++                ShotPitch,bIsAiming,BeamEnd,(!bBeamShot&&!bLastShotMuzzleBlocked)?(bPyreGoldenShot?&PyreWakeEnd:&AimTarget):nullptr,
++                ProjectileSpeedCM,ConvergenceParams.Enabled,bPyreGoldenShot,bAstralOrreryShot?uint8(AstralVolleyCount):0,bSingleRound);
++    }
++    // Keep the pre-damage surface even if a lethal bullet destroys its target.
++    const FViperImpact VenomImpact=bHit && Training.bVenomBite
++        ? FViperImpact::Capture(GetWorld(),Hit) : FViperImpact{};
+     if (bHit && Hit.GetActor()&&!PredictSuper90)
+     {
+         const float HitDamage=ShotDamage*WeaponDamageFalloff::Multiplier(FVector::Distance(Muzzle,Hit.ImpactPoint),EffectiveWeaponRangeCM);
+@@ -956,10 +961,10 @@
+                     if(!HasAuthority()&&ShadowPlate::PredictStop(NextHit))break;
+                     NotifyConfirmedWeaponHit(NextHit.GetActor(),NextApplied,&NextResult,true);
+                 }
+-                ColdSteelCombat::OnHit(NextHit,this,Effects.Poison);WeaponFX->OnImpact(NextHit);
++                ColdSteelCombat::OnHit(NextHit,this,Effects.Poison);WeaponFX->OnRoundImpact(NextHit,bSingleRound,false,Training.bVenomBite?&NextVenom:nullptr);
+             }
+         }
+-        if (ColdSteelSkills::IsCriticalHit(Hit) || ((Training.bVexHeavyEmpowered || Training.bDE50GoldenBullet || Training.bQBZ191Overlimit || Training.AKMFireLanceTier >= 3 || (Training.bM1911DeadeyeBounty && Training.M1911DeadeyeStacks >= UM1911DeadeyeBountyComponent::FinaleTriggerStacks)) && DamageResult.bCritical))
++        if (ColdSteelSkills::IsCriticalHit(Hit) || ((Training.bVexHeavyEmpowered || Training.bDE50GoldenBullet || Training.bQBZ191Overlimit || (Training.bM1911DeadeyeBounty && Training.M1911DeadeyeStacks >= UM1911DeadeyeBountyComponent::FinaleTriggerStacks)) && DamageResult.bCritical))
+             PlaySound2D(CriticalHitSound, AKMSource::ActionVolume);
+     }
+     if(bHit && !Hit.GetActor() && Solar && !PredictSuper90)
+@@ -968,10 +973,10 @@
+         if(HasAuthority())Solar->Contact(Training.FireSequence,Training.ItemInstance,Hit,false);
+         else AColdSteelPlayerState::ForwardHit(this,Hit,ShotDamage,PelletDirection,Training);
+     }
+-    if (bHit) WeaponFX->OnImpact(Hit);
++    if (bHit) WeaponFX->OnRoundImpact(Hit,bSingleRound,false,Training.bVenomBite?&VenomImpact:nullptr);
+     }
+     if(Super90PS&&HasAuthority()&&GetNetMode()!=NM_Standalone)
+-        Super90PS->MulticastSuper90Shot(this,Muzzle,ShotDirections,ProjectileSpeedCM,TraceDistance,PreciseSuper90Aim,bSuppressedNoise,ActiveInventoryWeapon,GetWorld()->GetTimeSeconds(),M870PumpPlayRate());
++        Super90PS->MulticastSuper90Shot(this,Muzzle,ShotDirections,ProjectileSpeedCM,TraceDistance,PreciseSuper90Aim,bSuppressedNoise,ActiveInventoryWeapon,GetWorld()->GetTimeSeconds(),M870PumpPlayRate(),ConvergenceParams.Enabled);
+     if(HasAuthority()&&ShotItem&&M4FrostArcane::InstalledOn(AKMViewmodel))
+         M4FrostArcane::TryTriggerIceShardOnShot(this,ShotItem,FrostShardOrigin,FrostShardDir,Training,ShotProfile);
+     if (bEnergySemiDischarge && EnergyComp

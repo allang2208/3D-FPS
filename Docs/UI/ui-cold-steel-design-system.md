@@ -542,6 +542,37 @@
 
 ## 12. 装备浮窗摘要与固定详情
 
+**2026-12-28 · 物品浮窗固定详情与武器特殊性质（现行）**
+
+新增或调整武器、工具、投掷物、附魔、改造件或 HUD 装备信息时，先区分展示位置，再决定字段和宽度。本节优先于旧版分页、固定条数、五色混排及强制槽位清单示例。
+
+### 内容放在哪里
+
+| 展示位置 | 内容与来源 |
+| --- | --- |
+| 核心指标、详细参数和公式 | 实算数值及其口径。原厂射程、弹速、容量、常规射击间隔等基础规格在这里显示。 |
+| 武器「特殊性质」 | 只取非空且 `icon == "special"` 的条目，按原顺序列出独有被动、触发收益、攻击模式或技能。沿用 `ItemTraitSpecial` 蓝色菱形和原有正文字色。HUD 同名栏使用同一筛选条件。 |
+| 「简介」 | 独立读取物品 `desc`，说明来历、外形与用途。保留原有简介，不把剔除的基础行搬回来。 |
+| 改造项目、附魔效果 | 依照[改造件与附魔规范](modification-part-copy-standard-20261223.md)展示已装部件、常驻数值、`special_effects` 的「标题｜说明」和可追加展开的附魔规则。蓝色筛选只作用于「特殊性质」。 |
+
+- 特质数量由实际机制决定，可以没有。不要按前两行截取、靠文案关键词判断或把普通说明换成蓝色。原厂操作、通用手感、装填与外观动作、槽位清单不单独列为特质。说明特质所需的触发条件、数值和限制随该条保留。
+- 保留目录中供其他界面或玩法使用的 `mechanic`、`neutral`、`magic`、`drawback` 等记录。先生成悬停亮点，再筛固定详情。弓的无声射击可留在独立悬停亮点，机枪持械减速仍按玩法数据结算。盾、魔法书和投掷物的非蓝色兜底行同样不进入此栏。
+- **M1911 示例**　保留「要害特化」「沉稳可靠」。不列「原厂半自动」、初速与衰减概述、可改造槽位清单。右侧消音器的「处决强弹」等改造件特殊效果仍完整显示。
+
+### 栏目与换行
+
+1. 左侧按「1 核心指标 → 2 详细参数与公式 → 3 特殊性质 → 4 简介」排列。无蓝色特质时同时省略该栏标题、分隔线和空白，有简介就顺延为「3 简介」。右侧保留附魔、改造或品类专属卡和对比。窄屏改为单栏顺排，长内容在窗内纵向滚动。
+2. 宽度从 [ColdSteelDetailRules.h](../../Source/FPSGAME/UI/ColdSteelDetailRules.h) 的 `Layout` 和 [DesiredTooltipWidth](../../Source/FPSGAME/UI/ColdSteelItemTooltip.cpp) 取值。当前悬停 424 px，支持双翼的物品在视口宽度达到 1280 px 时采用 832 px，单栏装备 540 px，非装备固定窗 448 px，均受两边各 12 px 安全边距约束。不要把这些值复制成各卡片的常量。
+3. 先将尺寸换到同一布局单位，按实际滚动条厚度及间距预留空间。双翼先扣中线再按权重分配。每栏继续扣除容器、卡片、子卡片的左右内边距。标题下的正文若缩进 10 px，换行宽度也减去同一缩进。无标题时不重复扣除。
+4. 长说明使用 [WrapDossierParagraph](../../Source/FPSGAME/UI/ColdSteelPinnedEquipment.cpp) 的预排宽度和实际槽宽自动换行，超长连续词允许按字符断行。字号与字重沿用本系统，短标签和数值优先单行，数值右对齐。不要靠缩字、裁边、截断正文或手插固定换行掩盖溢出。
+
+### 实现入口
+
+- [特质判定](../../Source/FPSGAME/UI/ColdSteelItemTooltipData.h) 的 `FColdSteelTooltipTrait::IsSpecial()` 供[物品详情](../../Source/FPSGAME/UI/ColdSteelItemTooltipData.cpp)与 [HUD](../../Source/FPSGAME/UI/ColdSteelHUDReadouts.cpp) 共用。武器目录通过 `ModifiableWeapon()` 和 `FGunsmithWeapon::Source` 读取。
+- [浮窗容器](../../Source/FPSGAME/UI/ColdSteelItemTooltipLayout.cpp) 设置滚动区，[固定详情](../../Source/FPSGAME/UI/ColdSteelPinnedEquipment.cpp) 分配栏宽和说明宽度，[浮窗定位](../../Source/FPSGAME/UI/ColdSteelItemTooltip.cpp) 处理视口限位和缩放。用户明确要求实测时，可用带中英文长条目的 M1911、无蓝色条目的武器和单栏窄屏分别观察。
+
+### 品类与视觉细则
+
 **2026-12-23 · 方案 B V2 战术军械双翼浮窗全面升级（替换下方旧冷白 `#EEF0F2` 鉴定卡、3 页切页与互斥手风琴条款）：**
 - **圆角暗枪钢视觉体系（零直角边）**：`ColdSteelUIStyle.h` 统一升级 `ItemTooltipSurface` `#131820F7`、`ItemTooltipHeader` `#1B2432FA`、`ItemTooltipSubCard` `#17202EE6`、`ItemTooltipRightWing` `#0C1118B8`、`ItemTooltipShowcase` `#0E141EF0`、`ItemTooltipFooter` `#090D14E6`、`ItemTooltipText` `#F2F6FC`、`ItemTooltipSecondary` `#96A6BF`、`ItemTooltipPositive` `#3EE0A0`、`ItemTooltipNegative` `#FF6B78`、`ItemTooltipMagic` `#9FB8FF`、`ItemTooltipFocus` `#C3A6FF`、`ItemTooltipGold` `#D8BC82`，同步拉亮 `ItemTrait*` 五色并自动同步探险奖励浮窗与 HUD `EquipmentTooltip`。全卡四角采用平滑圆角（外框 `12px`、子卡/展陈槽/公式框 `8px`、高亮条 `6px`、加工胶囊 `5px`、双段条 `3.5px`），左侧为 `SColdSteelDossierChrome` 内缩圆头阶色发光脊（取消尖锐直角边与 L 形直角标）。
 - **12 子类自动标尺 × 双段变化条（`ColdSteelTooltipBenchmarks.h/.cpp`）**：不写死单把武器，启动时扫描目录自动校准 12 把独立标尺（突击步枪 / 手枪 / 霰弹枪 / 狙击步枪 / 轻机枪 / 双手剑刀 / 双手钝器 / 单手近战 / 盾牌 / 法杖 / 魔法书 / 弓箭）。伤害/魔攻/双防等成长型数值按 `当前角色面板 × 同子类最高基底同阶实算 × 1.25（单件大类 × 1.35）` 动态定满格，防后期强化溢出；耗时/耗体/耗蓝等越低越优项（标 `↓`）自动反向映射，确保全卡「条越长 = 越强/越快」。`SColdSteelStatBar` 绘制钢蓝/魔导紫/暖金底段 + 翠绿增益延伸 / 绯红斜纹代价 + 白色基准竖刻线 `┆`（背包对比同子类已装武器，已装武器对照原厂基准）。

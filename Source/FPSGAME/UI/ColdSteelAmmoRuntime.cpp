@@ -34,7 +34,8 @@ void UColdSteelStatusModel::LoadAmmoCatalog()
             if(Row->TryGetNumberField(TEXT("projectile_count"),Number)&&FMath::IsFinite(Number))Type.ProjectileCount=int32(FMath::Clamp(Number,0.,32.));
             if(Row->TryGetNumberField(TEXT("target_penetration"),Number)&&FMath::IsFinite(Number))Type.TargetPenetration=int32(FMath::Clamp(Number,0.,8.));
             if(Row->TryGetNumberField(TEXT("range_multiplier"),Number)&&FMath::IsFinite(Number))Type.RangeMultiplier=FMath::Clamp(Number,.1,10.);
-            if(Row->TryGetNumberField(TEXT("poison_stacks"),Number)&&FMath::IsFinite(Number))Type.PoisonStacks=FMath::Clamp(int32(Number),0,20);
+            if(Row->TryGetNumberField(TEXT("poison_stacks"),Number)&&FMath::IsFinite(Number))
+                Type.PoisonStacks=int32(FMath::Clamp(Number,0.,double(MAX_int32)));
             if(Row->TryGetNumberField(TEXT("bleed_stacks"),Number)&&FMath::IsFinite(Number))Type.BleedStacks=FMath::Clamp(int32(Number),0,20);
             if(!Type.Id.IsEmpty()&&!Type.Group.IsEmpty()&&!AmmoType(Type.Id))AmmoTypes.Add(MoveTemp(Type));
         }

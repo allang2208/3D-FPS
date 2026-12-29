@@ -203,6 +203,8 @@ struct FColdSteelSkillShot
     /** Installed sniper suppressor: reuse the bow's post-damage alarm deferral. */
     bool bSilentLethalShot = false;
     // Source item and ammo effects travel with the round. Network clients never set these on authority.
+    bool bVenomBite=false;
+    bool bVectorCalibration=false;
     bool bRoseLine = false;
     int32 RoseLinePoisonStacks = 0;
     bool bRedRidgeFireballOnKill = false;

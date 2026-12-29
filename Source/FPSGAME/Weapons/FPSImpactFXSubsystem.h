@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "ViperImpact.h"
 #include "FPSImpactFXSubsystem.generated.h"
 
 class UCameraComponent;
@@ -14,7 +15,7 @@ class USoundBase;
 class UPrimitiveComponent;
 struct FStreamableHandle;
 
-enum class EFPSImpactSurface : uint8 { Metal, Wood, Stone, Dirt, Glass, Flesh, Water, Unknown };
+
 
 /** One cosmetic budget per world; hits/damage never depend on FX availability. */
 UCLASS()
@@ -27,6 +28,8 @@ public:
     bool IsWaterImpact(const FHitResult& Hit);
     /** bPlaySound/bDecal: melee contacts (kukri stab) bring their own hit cue and leave no bullet-hole decal. */
     void SpawnImpact(const FHitResult& Hit, UCameraComponent* ViewCamera, bool bPlaySound = true, bool bDecal = true);
+    void SpawnViperImpact(const FHitResult& Hit,UCameraComponent* ViewCamera,const FViperImpact& Contact);
+    void SpawnFerroImpact(const FHitResult& Hit,UCameraComponent* ViewCamera,bool bSparksOnly);
     void SpawnBladeContact(const FHitResult& Hit,UCameraComponent* ViewCamera,bool bWorld);
     /** Metal block sparks / golden parry burst; zero per-call allocation (reuses preallocated spark pools). */
     void SpawnGuardClash(const FVector& Point,const FVector& Normal,bool bParried,UCameraComponent* ViewCamera);
@@ -99,15 +102,16 @@ private:
         FVector Position = FVector::ZeroVector;
         double Time = -10.;
     };
-    enum class EContactKind : uint8 { Standard, BladeBody, BladeScenery, Torch };
-    void RenderContact(const FHitResult& Hit,UCameraComponent* ViewCamera,bool bPlaySound,bool bDecal,EContactKind Kind);
+    enum class EContactKind : uint8 { Standard, BladeBody, BladeScenery, Torch, Ferro, FerroReplay };
+    friend struct FViperImpact;
+    void RenderContact(const FHitResult& Hit,UCameraComponent* ViewCamera,bool bPlaySound,bool bDecal,EContactKind Kind,const FViperImpact* Venom=nullptr);
     bool IsWaterHit(const FHitResult& Hit) const;
     EFPSImpactSurface ResolveSurface(const FHitResult& Hit,bool bBodyContact);
     EFPSImpactSurface SurfaceForObject(const UObject* Object);
     void AddParticle(int32 Group, const FVector& Position, const FVector& Normal,
         EFPSImpactSurface Surface, float DetailScale);
     void AddHardSurfaceSparks(const FVector& Position, const FVector& Normal, const FVector& Incoming,
-        EFPSImpactSurface Surface, bool bFull, bool bFar, bool bMelee);
+        EFPSImpactSurface Surface, bool bFull, bool bFar, bool bMelee, bool bFerro=false);
     enum class ETorchDebris : uint8 { Spark, Streak, Char };
     bool AddTorchDebris(ETorchDebris Type,const FVector& Point,const FVector& Axis,const FVector& Drift,const FVector& SurfaceNormal);
     int32 TorchSparkCursor=0;

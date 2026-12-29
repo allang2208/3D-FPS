@@ -199,6 +199,7 @@ bool UColdSteelStatusModel::ApplyLightningHit(APawn* Shooter,AActor* Target,cons
         {Pane->BreakAt(Pane->GetComponentLocation(),Pane->GetComponentLocation()-Origin);return false;}
     auto* Combat=IsValid(Target)?Target->FindComponentByClass<UMonsterCombatComponent>():nullptr;
     if(!Shooter||!Shooter->IsPlayerControlled()||!Shooter->HasAuthority()||Target==Shooter||!Combat||Combat->IsDead()||RangedAttackQuery::IsFriendlyUnit(Shooter,Target))return false;
+    const bool bTrainable=bTrain&&!Target->ActorHasTag(TEXT("Summoned"))&&!Target->ActorHasTag(TEXT("NoSkillTraining"));
     FFireballRewards Rewards;Rewards.Victim=Target;TGuardValue<FFireballRewards*> Scope(ActiveFireballRewards,&Rewards);
     bool Critical=false;
     float CritChance=Spell.CriticalChance;
@@ -219,16 +220,20 @@ bool UColdSteelStatusModel::ApplyLightningHit(APawn* Shooter,AActor* Target,cons
     CrystalRecovery.Finish(Applied);
     Batch.KillRewards.Append(Rewards.Kills);
     if(Applied<=0)return false;
-    if(bOutKill)*bOutKill=Combat->IsDead();
+    const bool bKilled=!IsValid(Target)||Target->IsActorBeingDestroyed()||(IsValid(Combat)&&Combat->IsDead());
+    if(bOutKill)*bOutKill=bKilled;
     ThunderHammerPommel::ConfirmElectricDamage(Shooter,Spell,Applied);
     // The bell extends an existing stun; overload splash receives only the bell,
     // not the direct lightning strike's native stun.
-    if(!Combat->IsDead()&&(bTrain||Spell.StunExtensionSeconds>0))
+    if(!bKilled&&IsValid(Combat)&&(bTrain||Spell.StunExtensionSeconds>0))
         UCombatStatusFormula::GetOrAdd(Target)->AddStunWithExtension(bTrain?Spell.StunSeconds:0.f,Spell.StunExtensionSeconds);
-    ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical,true,EStaffSpellElement::Electric);
-    if(bTrain&&!Target->ActorHasTag(TEXT("Summoned"))&&!Target->ActorHasTag(TEXT("NoSkillTraining")))
+    if(IsValid(Target)&&IsValid(Combat))
+        ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical,true,EStaffSpellElement::Electric);
+    if(bTrainable)
     {
-        ColdSteelSpellRewards::RecordTrainingHit(Batch,*Combat,Critical);
+        ++Batch.Hits;
+        if(bKilled)++Batch.Kills;
+        if(Critical){++Batch.CriticalHits;if(bKilled)++Batch.CriticalKills;}
     }
     return true;
 }

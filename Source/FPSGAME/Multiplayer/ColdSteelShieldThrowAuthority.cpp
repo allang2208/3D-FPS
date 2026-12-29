@@ -1,6 +1,7 @@
 #include "ColdSteelPlayerState.h"
 #include "../FPSGAMECharacter.h"
 #include "../Weapons/Shield/AvengerShieldProjectile.h"
+#include "../Weapons/Shield/ShieldThrowTargeting.h"
 #include "../Weapons/Shield/OffhandShieldComponent.h"
 #include "../Weapons/MeleeGuardComponent.h"
 #include "../Movement/PlayerGuardBreakComponent.h"
@@ -34,20 +35,41 @@ bool AColdSteelPlayerState::IsServerShieldThrowActive(const APawn* Pawn) const
     return GetWorld() && GetWorld()->GetTimeSeconds() < ShieldThrowTimeoutAt;
 }
 
-void AColdSteelPlayerState::SyncShieldThrowReturnRewards(bool bPistolToppedOff)
+bool AColdSteelPlayerState::OwnsServerShieldThrow(const AAvengerShieldProjectile* Projectile, const APawn* Pawn) const
 {
-    if (!HasAuthority() || !ShadowModel) return;
+    return Projectile && Pawn == GetPawn() && IsServerShieldThrowActive(Pawn)
+        && ServerShieldThrowProjectile.Get() == Projectile && ShadowModel && ShadowModel == ShieldThrowRewardModel;
+}
+
+void AColdSteelPlayerState::SendShieldThrowEvent(const AAvengerShieldProjectile* Projectile, uint8 Kind,
+    const FVector& Pos, int32 Hits, int32 Kills)
+{
+    if (OwnsServerShieldThrow(Projectile, GetPawn()))
+        ClientShieldThrowEvent(ShieldThrowActiveSequence, GetPawn(), Kind, Pos, Hits, Kills);
+}
+
+void AColdSteelPlayerState::SyncShieldThrowReturnRewards(float PistolReloadFraction)
+{
+    if (!HasAuthority() || !ShadowModel || ShadowModel != ShieldThrowRewardModel
+        || !ShieldThrowActiveSequence || ShieldThrowPawn.Get() != GetPawn()) return;
     auto* Pawn = Cast<AFPSGAMECharacter>(GetPawn());
     if (!Pawn || Pawn->IsLocallyControlled()) return;
-    if (bPistolToppedOff)
+    if (PistolReloadFraction > 0.f)
     {
-        RefreshPistolAmmoCounters(Pawn, ShadowModel, true);
-        SendPistolAmmo(true);
+        // As for a regular server reload, publish the pouch debit and magazine
+        // credit together. A shield catch must not trigger the slide reload cue.
+        const auto Before = ShadowModel->Current.AmmoPouch;
+        if (ShadowModel->TopOffShieldThrowPistolMagazine(PistolReloadFraction) > 0)
+        {
+            RecordPistolPouchChange(Before);
+            RefreshPistolAmmoCounters(Pawn, ShadowModel, true);
+            SendPistolAmmo(false);
+        }
     }
     const auto* GS = GetWorld() ? GetWorld()->GetGameState() : nullptr;
     const double Clock = GS ? GS->GetServerWorldTimeSeconds() : (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.);
     const auto State = ShadowModel->Snapshot();
-    const uint32 Seq = ShieldThrowActiveSequence ? ShieldThrowActiveSequence : ShieldThrowReceivedSequence;
+    const uint32 Seq = ShieldThrowActiveSequence;
     if (Seq)
     {
         ClientShieldThrowResult(Seq, Pawn, true, State.UppercutStaminaSpent,
@@ -59,15 +81,14 @@ void AColdSteelPlayerState::SyncShieldThrowReturnRewards(bool bPistolToppedOff)
     bServerDirty = true;
 }
 
-void AColdSteelPlayerState::NotifyServerShieldThrowEnded(const AAvengerShieldProjectile* Projectile)
+void AColdSteelPlayerState::NotifyServerShieldThrowEnded(const AAvengerShieldProjectile* Projectile, bool bCancelled)
 {
-    if (!HasAuthority()) return;
-    if (Projectile && ServerShieldThrowProjectile.IsValid() && ServerShieldThrowProjectile.Get() != Projectile)
+    if (!HasAuthority() || !ShieldThrowActiveSequence || !Projectile
+        || ServerShieldThrowProjectile.Get(true) != Projectile)
         return;
-    if (ShieldThrowActiveSequence != 0)
-    {
-        bServerDirty = true;
-    }
+    if (bCancelled && ShieldThrowPawn.IsValid())
+        ClientShieldThrowEvent(ShieldThrowActiveSequence, ShieldThrowPawn.Get(), 6, FVector::ZeroVector, 0, 0);
+    bServerDirty = true;
     ShieldThrowActiveSequence = 0;
     bShieldThrowSpawned = false;
     ShieldThrowReleaseAt = 0.;
@@ -88,6 +109,9 @@ void AColdSteelPlayerState::ClearServerShieldThrow(bool bDestroyProjectile)
             Proj->CancelSilently();
         }
     }
+    // If no projectile was spawned (or it already vanished), there is no cancellation callback.
+    if (ShieldThrowActiveSequence && ShieldThrowPawn.IsValid())
+        ClientShieldThrowEvent(ShieldThrowActiveSequence, ShieldThrowPawn.Get(), 6, FVector::ZeroVector, 0, 0);
     ShieldThrowActiveSequence = 0;
     bShieldThrowSpawned = false;
     ShieldThrowReleaseAt = 0.;
@@ -110,43 +134,32 @@ void AColdSteelPlayerState::TickShieldThrow()
     const FColdSteelItem* ActiveShield = ShadowModel ? ShadowModel->ActiveShield() : nullptr;
     const double Now = World->GetTimeSeconds();
 
-    if (!Pawn || Pawn != GetPawn() || !ShadowModel
+    if (!Pawn || Pawn != GetPawn() || !ShadowModel || ShadowModel != ShieldThrowRewardModel
+        || Pawn->GetNetShadowProfile() != ShadowModel || ShadowModel->RuntimePawn() != Pawn
         || !Health || Health->IsDead()
         || !ActiveShield || ActiveShield->InstanceId != ShieldThrowItemId
         || Now >= ShieldThrowTimeoutAt)
     {
-        const FVector FallbackPos = Pawn ? Pawn->GetActorLocation() : FVector::ZeroVector;
         ClearServerShieldThrow(true);
-        ClientShieldThrowEvent(4, FallbackPos, 0, 0);
         return;
     }
 
     if (!bShieldThrowSpawned && Now >= ShieldThrowReleaseAt)
     {
         bShieldThrowSpawned = true;
-        const FVector ServerEye = Pawn->GetActorLocation() + FVector(0.f, 0.f, 54.f);
-        const FVector AimOrigin = FVector::DistSquared(ServerEye, ShieldThrowAimOrigin) <= FMath::Square(150.f)
-            ? ShieldThrowAimOrigin : ServerEye;
+        const FVector ServerEye = Pawn->GetPawnViewLocation();
+        FVector AimOrigin = ServerEye;
+        if (FVector::DistSquared(ServerEye, ShieldThrowAimOrigin) <= FMath::Square(150.f))
+        {
+            // Preserve the reported eye only on the same side of solid cover.
+            const FVector SafeEye = ShieldThrowTargeting::SafeLaunch(World, Pawn, ServerEye, ShieldThrowAimOrigin);
+            if (SafeEye.Equals(ShieldThrowAimOrigin, 0.1f)) AimOrigin = ShieldThrowAimOrigin;
+        }
         const FVector AimDir = ShieldThrowAimDir.GetSafeNormal(SMALL_NUMBER, Pawn->GetControlRotation().Vector());
-
         const FQuat ViewQ = FRotationMatrix::MakeFromX(AimDir).ToQuat();
         const AActor* RiderMount = UHorseRiderComponent::MountOf(Pawn);
-        FVector SpawnLoc = AimOrigin + ViewQ.RotateVector(FVector(50.f, -3.5f, -20.5f));
-        {
-            FCollisionQueryParams WallCheck(SCENE_QUERY_STAT(ServerShieldThrowSpawnWall), true, Pawn);
-            if (RiderMount) WallCheck.AddIgnoredActor(RiderMount);
-            FCollisionObjectQueryParams WallObj;
-            WallObj.AddObjectTypesToQuery(ECC_WorldStatic);
-            FHitResult SpawnWallHit;
-            if (World->SweepSingleByObjectType(SpawnWallHit, AimOrigin, SpawnLoc, FQuat::Identity, WallObj,
-                    FCollisionShape::MakeSphere(8.f), WallCheck)
-                && SpawnWallHit.bBlockingHit
-                && !SpawnWallHit.bStartPenetrating && !SpawnWallHit.ImpactPoint.IsNearlyZero()
-                && (!SpawnWallHit.Component.IsValid() || SpawnWallHit.Component->GetCollisionResponseToChannel(ECC_Visibility) != ECR_Ignore))
-            {
-                SpawnLoc = SpawnWallHit.ImpactPoint + SpawnWallHit.ImpactNormal * 14.f;
-            }
-        }
+        const FVector SpawnLoc = ShieldThrowTargeting::SafeLaunch(World, Pawn, AimOrigin,
+            AimOrigin + ViewQ.RotateVector(FVector(50.f, -3.5f, -20.5f)));
         const FVector DesiredBoss = ViewQ.RotateVector(FVector(0.32f, -0.20f, 0.93f)).GetSafeNormal();
         const FVector DesiredUp = ViewQ.RotateVector(FVector(-0.92f, 0.08f, 0.38f)).GetSafeNormal();
         const FQuat SpawnRot = FRotationMatrix::MakeFromXZ(DesiredBoss, DesiredUp).ToQuat();
@@ -175,16 +188,13 @@ void AColdSteelPlayerState::TickShieldThrow()
         else
         {
             ClearServerShieldThrow(false);
-            ClientShieldThrowEvent(4, SpawnLoc, 0, 0);
         }
         return;
     }
 
     if (bShieldThrowSpawned && !ServerShieldThrowProjectile.IsValid())
     {
-        const FVector FallbackPos = Pawn ? Pawn->GetActorLocation() : FVector::ZeroVector;
         ClearServerShieldThrow(false);
-        ClientShieldThrowEvent(4, FallbackPos, 0, 0);
     }
 }
 
@@ -225,6 +235,8 @@ void AColdSteelPlayerState::ServerShieldThrow_Implementation(uint32 Sequence, AP
     }();
     if (IsServerShieldThrowActive(Pawn) || ShieldChargeActiveSequence
         || !Pawn || Pawn != ActionPawn || !ShadowModel
+        || Pawn->GetNetShadowProfile() != ShadowModel || ShadowModel->RuntimePawn() != Pawn
+        || AimOrigin.ContainsNaN() || AimDir.ContainsNaN() || AimDir.IsNearlyZero()
         || !ActiveShield || ActiveShield->InstanceId != ShieldId
         || !Health || Health->IsDead() || ShadowModel->ActiveProductionTool()
         || UHorseRiderComponent::UsesSaddleHands(Pawn) || Pawn->IsTraversing() || Pawn->IsDodging() || Pawn->IsSliding()
@@ -237,6 +249,7 @@ void AColdSteelPlayerState::ServerShieldThrow_Implementation(uint32 Sequence, AP
         return;
     }
 
+    const FString MeshPath = ColdSteelInventory::Text(*ActiveShield, TEXT("world_mesh"));
     const FShieldThrowCast Cast = ShadowModel->ShieldThrowStats();
     if (!ShadowModel->CommitShieldThrowCast(Cast))
     {
@@ -253,7 +266,7 @@ void AColdSteelPlayerState::ServerShieldThrow_Implementation(uint32 Sequence, AP
     ShieldThrowPawn = Pawn;
     ShieldThrowRewardModel = ShadowModel;
     ShieldThrowItemId = ShieldId;
-    ShieldThrowMeshPath = ColdSteelInventory::Text(*ActiveShield, TEXT("world_mesh"));
+    ShieldThrowMeshPath = MeshPath;
     ServerShieldThrowCast = Cast;
     ShieldThrowAimOrigin = FVector(AimOrigin);
     ShieldThrowAimDir = FVector(AimDir).GetSafeNormal(SMALL_NUMBER, Pawn->GetControlRotation().Vector());
@@ -271,8 +284,9 @@ void AColdSteelPlayerState::ClientShieldThrowResult_Implementation(uint32 Sequen
     float ChargeCooldown, float ChargeDuration, double OathStaminaRestored, int64 Revision, double ServerAt)
 {
     if (HasAuthority() || !Sequence || static_cast<int32>(Sequence - ShieldThrowReceiptSequence) < 0) return;
-    ShieldThrowReceiptSequence = Sequence;
     auto* Pawn = Cast<AFPSGAMECharacter>(GetPawn());
+    if (!Pawn || Pawn != ActionPawn || !Pawn->IsLocallyControlled()) return;
+    ShieldThrowReceiptSequence = Sequence;
     auto* Model = GetGameInstance() ? GetGameInstance()->GetSubsystem<UColdSteelStatusModel>() : nullptr;
     if (Model)
     {
@@ -285,7 +299,6 @@ void AColdSteelPlayerState::ClientShieldThrowResult_Implementation(uint32 Sequen
                 Model->ApplyOathRefundReceipt(OathStaminaRestored);
         }
     }
-    if (!Pawn || Pawn != ActionPawn || !Pawn->IsLocallyControlled()) return;
     auto* Shield = UOffhandShieldComponent::Find(Pawn);
     if (!Accepted && Sequence == ShieldThrowSequence)
     {
@@ -294,9 +307,10 @@ void AColdSteelPlayerState::ClientShieldThrowResult_Implementation(uint32 Sequen
     }
 }
 
-void AColdSteelPlayerState::ClientShieldThrowEvent_Implementation(uint8 EventKind, FVector_NetQuantize WorldPos, int32 HitCount, int32 KillCount)
+void AColdSteelPlayerState::ClientShieldThrowEvent_Implementation(uint32 Sequence, APawn* ActionPawn,
+    uint8 EventKind, FVector_NetQuantize WorldPos, int32 HitCount, int32 KillCount)
 {
-    if (HasAuthority()) return;
+    if (HasAuthority() || !Sequence || Sequence != ShieldThrowSequence || ActionPawn != GetPawn()) return;
     auto* Pawn = Cast<AFPSGAMECharacter>(GetPawn());
     if (!Pawn || !Pawn->IsLocallyControlled()) return;
     if (auto* Shield = UOffhandShieldComponent::Find(Pawn))

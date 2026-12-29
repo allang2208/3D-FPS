@@ -139,6 +139,7 @@ void UIlluminationMarkComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProp
     DOREPLIFETIME(UIlluminationMarkComponent,MarkBonus);
     DOREPLIFETIME(UIlluminationMarkComponent,bVillageThreat);
     DOREPLIFETIME(UIlluminationMarkComponent,LampPercent);
+    DOREPLIFETIME(UIlluminationMarkComponent,Lock);
 }
 void UIlluminationMarkComponent::Refresh()
 {
@@ -155,11 +156,15 @@ void UIlluminationMarkComponent::OnRep_Mark()
 void UIlluminationMarkComponent::UpdateOutline()
 {
     const bool Timed=Remaining()>0;
-    const bool Visible=Timed||bVillageThreat||LampPercent>0;
+    const bool Orange=Calibrated();
+    const bool Visible=Timed||bVillageThreat||LampPercent>0||Orange;
+    if(Visible)
+        for(auto& Proxy:Proxies)if(IsValid(Proxy.Get()))
+            Proxy->SetCustomDepthStencilValue(Orange?IlluminationArrow::CalibrationStencil:IlluminationArrow::Stencil);
     TrackPresentation(Visible);
     if(Visible)Present();else RemovePresentation();
     // A village-only outline needs no component tick once its meshes are available.
-    SetComponentTickEnabled(Timed||(Visible&&Proxies.IsEmpty()&&GetNetMode()!=NM_DedicatedServer));
+    SetComponentTickEnabled(Timed||Lock.Stacks>0||(Visible&&Proxies.IsEmpty()&&GetNetMode()!=NM_DedicatedServer));
 }
 void UIlluminationMarkComponent::ObserveKill(const APawn* Killer)
 {
@@ -167,6 +172,7 @@ void UIlluminationMarkComponent::ObserveKill(const APawn* Killer)
     bDeathObserved=true;
     const double Now=Clock();
     for(const auto& M:Marks)if(M.EndsAt>Now&&M.Source.IsValid()&&M.Source->GetOwner()==Killer)M.Source->RecordMarkedKill(M.CastId,Actor);
+    ClearCalibration();
     Clear();
 }
 void UIlluminationMarkComponent::Clear()
@@ -185,7 +191,7 @@ void UIlluminationMarkComponent::RemovePresentation()
 void UIlluminationMarkComponent::Present()
 {
     if(GetNetMode()==NM_DedicatedServer)return;
-    if(!bVillageThreat&&LampPercent==0&&Remaining()<=0){RemovePresentation();return;}
+    if(!bVillageThreat&&LampPercent==0&&Remaining()<=0&&!Calibrated()){RemovePresentation();return;}
     if(!DepthMaterial)
     {
         if(!bLoadRequested)
@@ -214,21 +220,22 @@ void UIlluminationMarkComponent::Present()
         Proxy->SetCollisionEnabled(ECollisionEnabled::NoCollision);Proxy->SetGenerateOverlapEvents(false);Proxy->SetCanEverAffectNavigation(false);
         Proxy->SetCastShadow(false);Proxy->SetVisibleInRayTracing(false);Proxy->SetRenderInMainPass(false);Proxy->SetRenderInDepthPass(false);
         for(int32 I=0;I<Proxy->GetNumMaterials();++I)Proxy->SetMaterial(I,DepthMaterial);
-        Proxy->SetRenderCustomDepth(true);Proxy->SetCustomDepthStencilValue(IlluminationArrow::Stencil);
+        Proxy->SetRenderCustomDepth(true);Proxy->SetCustomDepthStencilValue(Calibrated()?IlluminationArrow::CalibrationStencil:IlluminationArrow::Stencil);
         Proxy->SetCustomDepthStencilWriteMask(ERendererStencilMask::ERSM_Default);Proxy->RegisterComponent();Proxies.Add(Proxy);
     }
 }
 void UIlluminationMarkComponent::TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Tick)
 {
     Super::TickComponent(Delta,Type,Tick);
+    if(Lock.Stacks>0)TickCalibration();
     if(GetOwner()->HasAuthority())
     {
         const auto* C=GetOwner()->FindComponentByClass<UMonsterCombatComponent>();const auto* Status=GetOwner()->FindComponentByClass<UCombatStatusFormula>();
         if(!Marks.IsEmpty()&&((C&&C->IsDead())||(Status&&Status->IsImmune()))){Clear();return;}
         const double Now=Clock();if(Marks.ContainsByPredicate([Now](const FMark& M){return M.EndsAt<=Now;}))Refresh();
     }
-    if(Remaining()<=0)UpdateOutline();
-    else if(Proxies.IsEmpty())Present(); // Replicated mark can arrive before the streamed monster mesh.
+    if(!Calibrated() && Remaining()<=0 && (bTracked!=bool(bVillageThreat||LampPercent) || (!Lock.Stacks && Proxies.Num())))UpdateOutline();
+    else if(Proxies.IsEmpty()&&bTracked)Present(); // Relevancy can precede the visible rig.
 }
 void UIlluminationMarkComponent::EndPlay(const EEndPlayReason::Type Reason)
-{if(Load)Load->CancelHandle();TrackPresentation(false);RemovePresentation();Super::EndPlay(Reason);}
+{if(Load)Load->CancelHandle();TrackBrackets(false);TrackPresentation(false);RemovePresentation();Super::EndPlay(Reason);}

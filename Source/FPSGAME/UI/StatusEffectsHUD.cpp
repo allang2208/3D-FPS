@@ -103,19 +103,23 @@ void UStatusEffectTile::Update(const FStatusEffectView& V)
   RefreshAppearance();
   NameText->SetFont(UiText(V.Name.Len()>5?10.5f:12.f));
   SetText(NameText,V.Name);
-  const bool Tribute=V.Group==TEXT("tribute");
-  Icon->SetVisibility(Tribute?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
-  if(Tribute)
+  const bool bShrine=V.Group==TEXT("shrine");
+  Icon->SetVisibility(bShrine?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
+  if(bShrine)
   {
    SetText(Icon,V.Icon);
    CastChecked<UCanvasPanelSlot>(Icon->Slot)->SetPosition({V.Stacks>=0?0.:8.,5});
   }
-  const bool ThreeDigits=V.Stacks==100;
-  SetText(StackText,V.Stacks>100?TEXT("99+"):FString::FromInt(V.Stacks));
+  const bool bPoison=V.Type==TEXT("poison");
+  const FString StackLabel=V.Stacks>100&&!bPoison?FString(TEXT("99+")):FString::FromInt(V.Stacks);
+  SetText(StackText,StackLabel);
   if(auto* BadgeSlot=Cast<UCanvasPanelSlot>(StackBadge->Slot))
   {
-   BadgeSlot->SetPosition(ThreeDigits?FVector2D(44,3):FVector2D(49,3));
-   BadgeSlot->SetSize(ThreeDigits?FVector2D(26,17):FVector2D(21,17));
+   const bool bWidePoison=bPoison && V.Stacks>=1000;
+   const float BadgeWidth=bWidePoison ? FMath::Min(TileWidth-4.f,5.f+7.f*StackLabel.Len())
+       : (V.Stacks==100 || (bPoison && V.Stacks>100)) ? 26.f : 21.f;
+   BadgeSlot->SetPosition({bWidePoison?(TileWidth-BadgeWidth)*.5f:TileWidth-2.f-BadgeWidth,3});
+   BadgeSlot->SetSize({BadgeWidth,17});
   }
   StackBadge->SetVisibility(V.Stacks>=0?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
   DisplaySecond=INDEX_NONE;bExpiryWarning=false;TimeText->SetColorAndOpacity(ColdSteelUI::TextSecondary);
@@ -143,7 +147,10 @@ int32 UStatusEffectTile::NativePaint(const FPaintArgs& Args,const FGeometry& G,c
 {
  int32 Result=Super::NativePaint(Args,G,Clip,Out,Layer,Style,Enabled);
  const auto Tint=Style.GetColorAndOpacityTint();
- if(View.Group!=TEXT("tribute"))Result=ColdSteelUI::PaintStatusEffectIcon(G,Out,Result+1,{View.Stacks>=0?10.:19.,6},34,View,Tint);
+ if(View.Type==TEXT("poison") && View.Stacks>=1000)
+  Result=ColdSteelUI::PaintStatusEffectIcon(G,Out,Result+1,{26,21},20,View,Tint);
+ else if(View.Group!=TEXT("shrine"))
+  Result=ColdSteelUI::PaintStatusEffectIcon(G,Out,Result+1,{View.Stacks>=0?10.:19.,6},34,View,Tint);
  if(IsTimed())
  {
   const double Now=GetWorld()?GetWorld()->GetTimeSeconds():SampledAt;

@@ -736,6 +736,8 @@ private:
     void PlayFireSelectorSoundLocal(bool bAutomatic, bool bPistol);
     void PreloadFireSelectorAudio();
     UFUNCTION(Server, Unreliable) void ServerPlayFireSelectorAudio(bool bAutomatic, bool bPistol);
+    UFUNCTION(NetMulticast, Unreliable) void MulticastShatterSegments(const TArray<FVector_NetQuantize10>& Endpoints, uint32 LethalOrigins, uint32 Contacts);
+    uint32 ShatterTraceSerial=0;
     UFUNCTION(NetMulticast, Unreliable) void MulticastPlayFireSelectorAudio(bool bAutomatic, bool bPistol);
     void FireReleased();
     void AimPressed();

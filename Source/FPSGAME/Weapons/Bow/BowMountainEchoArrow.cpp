@@ -1,4 +1,5 @@
 #include "BowArrow.h"
+#include "../../Skills/IlluminationMarkComponent.h"
 #include "BowMountainEchoComponent.h"
 #include "../../Combat/CombatFormulaRuntime.h"
 #include "../../Monsters/MonsterCombatComponent.h"
@@ -60,6 +61,11 @@ float ABowArrow::ApplyEchoHit(const FHitResult& Hit,float RangeScale,FWeaponDama
     // evaluates critical chance/resistance or weakpoints on its own contact.
     if(!Shot.bAuroraBeam)Physical.BaseMagic=Physical.AddedMagic=0;
     Physical=Physical.Scaled(MountainEchoString::DamageScale*RangeScale);
+    if(!Critical && UIlluminationMarkComponent::IsCalibrated(Victim))
+    {
+        Critical=true;
+        Physical=Physical.Scaled(1.f+FMath::Max(0.f,Shot.CriticalDamageBonus));
+    }
     CombatFormulaRuntime::WeaponHit Contact;Contact.Target=Victim;Contact.Incoming=Physical;
     Contact.PhysicalPenetration=Shot.ArmorPenetration;
     Contact.MagicPenetration=Shot.MagicPenetration;

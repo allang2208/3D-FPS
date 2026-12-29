@@ -1,0 +1,31 @@
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyComponent.h
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyComponent.h
+@@ -93,13 +93,16 @@
+     void BeginWorkstationIdle(AActor* View);
+     void EndWorkstationIdle(AActor* View);
+     bool IsWorkstationIdle() const;
+-    void PresentSuper90Shot(const FString& Instance,float FiredAt,bool bAiming,bool bSuppressed,float PumpRate);
+-    void ReportGunShot(uint8 Hand, class USoundBase* Sound,float Volume,float Pitch,bool bAiming,const FVector* RedRidgeEnd=nullptr);
++    void PresentSuper90Shot(const FString& Instance,float FiredAt,bool bAiming,bool bSuppressed,float PumpRate,
++        TSharedPtr<const FRemotePelletFlight> Flight=nullptr);
++    void ReportGunShot(uint8 Hand, class USoundBase* Sound,float Volume,float Pitch,bool bAiming,const FVector* RedRidgeEnd=nullptr,
++        const FVector* PulseEnd=nullptr,float SpeedCM=0.f,bool bConverged=false,bool bGoldenWake=false,uint8 AstralCount=0,bool bFerroSingle=false);
+     void ReportGunMechanical(uint8 Hand,class USoundBase* Sound,float Volume,float StartTime=0.f);
+     void ReportGunMechanicalStop(uint8 Hand);
+     void ReportM24BoltEject();
+     void ReportGunCartridge(uint8 Hand,class UStaticMesh* Mesh,const FTransform& Frame,const FVector& Velocity,float Age);
+-    class UFPSWeaponFXComponent* GetRemoteGunFX() const {return RemoteGunFX;}
++    class UFPSWeaponFXComponent* GetRemoteGunFX(const FString& Instance) const
++    {return RemoteGunHands[0].Instance==Instance?RemoteGunFX.Get():nullptr;}
+     /** Sample visible replicated equipment, including independently posed offhand weapons. */
+     void GetFlameArmorAttachments(struct FFlameArmorAttachmentBuffer& Out) const;
+     /** Existing equipped sources/copies only, with their actual hand and item identity. */
+@@ -186,7 +189,7 @@
+     UFUNCTION(NetMulticast,Reliable) void MulticastGunMechanical(const FFPSGunEvent& Event);
+     void QueueGunEvent(const FFPSGunEvent& Event);
+     void PresentGunEvents();
+-    bool PresentGunEvent(const FFPSGunEvent& Event,float Age);
++    bool PresentGunEvent(FFPSGunEvent& Event,float Age);
+     void BuildGunPresentation(const FFPSBodyWeapon& Weapon,class UFPSBodyWeaponMeshComponent* Mesh);
+     void ClearGunPresentation();
+     void StopRemoteGunMechanical(uint8 Hand);

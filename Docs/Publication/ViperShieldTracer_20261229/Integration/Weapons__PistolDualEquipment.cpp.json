@@ -1,0 +1,126 @@
+{
+ "target": "Source/FPSGAME/Weapons/PistolDualEquipment.cpp",
+ "sourceRegions": [
+  {
+   "lines": [
+    19,
+    20
+   ],
+   "source": [
+    "#include \"PitViperVenomBite.h\"",
+    "#include \"VectorCalibration.h\""
+   ]
+  },
+  {
+   "lines": [
+    179,
+    188
+   ],
+   "source": [
+    "    const bool bMixedViper=PitViper&&Index==1&&bOffhandOnly&&!bTwoHandedLone;",
+    "    const auto* GunsmithForDual=Player->GetGameInstance()?Player->GetGameInstance()->GetSubsystem<UGunsmithSystem>():nullptr;",
+    "    const bool bDesertSovereign=Desert && !bTwoHandedLone && DesertEagleSovereignPyre::InstalledOnItem(Item,GunsmithForDual);",
+    "    const bool bM1911SplitBolt=Nightjar && M1911SplitBolt::InstalledOnItem(Item,GunsmithForDual);",
+    "    const bool bM1911Deadeye=Nightjar && M1911DeadeyeBounty::InstalledOnItem(Item,GunsmithForDual);",
+    "    const bool bFerro = Desert && !bTwoHandedLone && DesertEagleFerro::InstalledOnItem(Item,GunsmithForDual);",
+    "    const FString ViperBody=PitViperVenomBite::Receiver(Item,GunsmithForDual);",
+    "    const bool bExtendedViper=PitViper && PitViperVenomBite::Extended(ViperBody);",
+    "    const FString MeshPath=bExtendedViper ? FString(PitViperVenomBite::Hand(Index,H.bMW19Akimbo,bTwoHandedLone,bPairSprint,bMixedViper,ViperBody)) :",
+    "        bFerro ? FString(DesertEagleFerro::DualMeshPath(Index)) :"
+   ]
+  },
+  {
+   "lines": [
+    194,
+    195
+   ],
+   "source": [
+    "        PitViper&&bPairSprint?FString(Index?PistolMixedCarry::ViperLeft:PistolPairSprint::ViperRight):",
+    "        bMixedViper?FString(PistolMixedCarry::ViperLeft):"
+   ]
+  },
+  {
+   "lines": [
+    211,
+    211
+   ],
+   "source": [
+    "    if(PitViper)UVectorCalibrationScreens::Bind(Player,H.Mesh,Item.InstanceId);"
+   ]
+  },
+  {
+   "lines": [
+    638,
+    666
+   ],
+   "source": [
+    "            }",
+    "        }",
+    "        if(H.Item.Definition==PitViperVenomBite::Weapon && !Changed && H.Mesh)",
+    "        {",
+    "            // A workbench edit can leave the item instance unchanged. Keep the running action and clip set.",
+    "            const FString ViperBody=PitViperVenomBite::Receiver(H.Item,G);",
+    "            const bool bWant=PitViperVenomBite::Extended(ViperBody);",
+    "            const auto* Old=H.Mesh->GetSkeletalMeshAsset();",
+    "            if(Old && !PitViperVenomBite::MatchesBody(Old,ViperBody))",
+    "            {",
+    "                const bool bPairRig=IsPair() && E.Main && E.Off && PistolFamilyR3::SupportsPair(*E.Main->Definition)",
+    "                    && PistolFamilyR3::SupportsPair(*E.Off->Definition);",
+    "                const bool bMixed=Side==1 && bOffhandOnly && !bTwoHandedLone;",
+    "                const FString Target=bWant ? FString(PitViperVenomBite::Hand(Side,H.bMW19Akimbo,bTwoHandedLone,bPairRig,bMixed,ViperBody))",
+    "                    : bTwoHandedLone ? FString(PitViper2011WeaponAssets::MeshPath)",
+    "                    : H.bMW19Akimbo ? DualAkimboMW19Assets::MeshPath(*H.Item.Definition,Side)",
+    "                    : bPairRig ? FString(Side?PistolMixedCarry::ViperLeft:PistolPairSprint::ViperRight)",
+    "                    : bMixed ? FString(PistolMixedCarry::ViperLeft)",
+    "                    : PitViper2011WeaponAssets::DualRoot(Side)+TEXT(\"/SK_\")+PitViper2011WeaponAssets::DualStem(Side);",
+    "                if(PitViperVenomBite::SwapRig(H.Mesh,*Target))",
+    "                {",
+    "                    if(Side==1)H.Recipe.Reset();",
+    "                    else Player->SetGunsmithMuzzle(G->Installed(H.Item).FindRef(TEXT(\"muzzle\")));",
+    "                    UVectorCalibrationScreens::Bind(Player,H.Mesh,H.Item.InstanceId);",
+    "                    bLoneSightCalibrated=false;",
+    "                }",
+    "            }",
+    "        }",
+    "        if(H.Item.Definition==M1911SplitBolt::Weapon && !Changed && H.Mesh)"
+   ]
+  },
+  {
+   "lines": [
+    765,
+    781
+   ],
+   "source": [
+    "            if(H.Item.Definition==PitViper2011WeaponAssets::Definition)",
+    "            {",
+    "                PitViperVenomBite::ShowGrip(H.Mesh,!(Player->RearGripAttachment && Player->RearGripAttachment->IsVisible()));",
+    "                PitViper2011SICompensator::ShowFactory(H.Mesh,",
+    "                    !(Player->GetGunsmithMuzzle()==PitViper2011SICompensator::Part",
+    "                        &&Player->MuzzleAttachment&&Player->MuzzleAttachment->IsVisible()));",
+    "            }",
+    "        }",
+    "        H.Stats=G->Calculate(H.Item.Definition,Parts,!bTwoHandedLone);",
+    "        if(H.bFerroSingleRound)DesertEagleFerro::ApplySingleStats(H.Stats);",
+    "        ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(H.Stats,Profile,&H.Item);",
+    "        // Match primary fire and authority. The shot scalar must include both",
+    "        // physical-only receiver bonuses and any independent magic channel.",
+    "        const double HandDamage=ColdSteelWeaponStats::DamageParts(H.Item,Profile,H.Stats).Total();",
+    "        H.Stats.Damage=HandDamage*Profile->AmmoDamageMultiplier(H.Item);",
+    "        H.Stats.Range*=Profile->AmmoRangeMultiplier(H.Item);",
+    "        H.Stats.Interval=ColdSteelWeaponStats::Interval(&H.Item,Profile,H.Stats.Interval);"
+   ]
+  },
+  {
+   "lines": [
+    876,
+    879
+   ],
+   "source": [
+    "    if(Item.Definition==PitViperVenomBite::Weapon)",
+    "        PitViperVenomBite::ShowGrip(Hands[1].Mesh,!(Rig->RearGripAttachment && Rig->RearGripAttachment->IsVisible()));",
+    "    PitViper2011SICompensator::ShowFactory(Hands[1].Mesh,",
+    "        !(Parts.FindRef(TEXT(\"muzzle\")) == PitViper2011SICompensator::Part"
+   ]
+  }
+ ]
+}

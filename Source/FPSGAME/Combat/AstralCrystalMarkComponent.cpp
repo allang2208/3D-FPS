@@ -1,7 +1,10 @@
 #include "AstralCrystalMarkComponent.h"
+#include "../Skills/IlluminationMarkComponent.h"
 #include "CombatStatusFormula.h"
 #include "CoreCombatFormula.h"
 #include "CombatFormulaRuntime.h"
+#include "FPSAttackQuery.h"
+#include "../Skills/MagicOcclusion.h"
 #include "../Weapons/Kukri/AstralEclipseRune.h"
 #include "../Weapons/FPSMeleeLightningComponent.h"
 #include "../Skills/ColdSteelSkillTypes.h"
@@ -20,7 +23,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "Engine/OverlapResult.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
@@ -207,13 +210,15 @@ void UAstralCrystalMarkComponent::OnAstralHit(AActor* Victim,AActor* Shooter,UCo
         const float BasePanel=float(PanelSum>0.?PanelSum:Shot.DamagePanel.Total());
         const float RawBurst=AstralEclipseRune::DetonateDamagePerStackRatio*float(Consumed)*BasePanel;
         const float CritChancePct=CoreCombatFormula::CriticalChance(Shot.CriticalChance,CombatFormulaRuntime::MonsterCriticalResistance(Victim));
-        const bool bBurstCrit=(CritChancePct>0.f)&&(FMath::FRand()*100.f<CritChancePct);
+        const bool bBurstCrit=UIlluminationMarkComponent::IsCalibrated(Victim)||(CritChancePct>0.f)&&(FMath::FRand()*100.f<CritChancePct);
         const float BurstDamage=RawBurst*(bBurstCrit&&Shot.CriticalDamageBonus>0.f?(1.f+Shot.CriticalDamageBonus):1.f);
         Mark->LastDetonationDamage=BurstDamage;
 
         auto* InstigatorCtrl=Cast<APawn>(Shooter)?Cast<APawn>(Shooter)->GetController():nullptr;
         const FVector StrikeDir=Direction.IsNearlyZero()?FVector::ForwardVector:Direction.GetSafeNormal();
         const float FixedPoise=AstralEclipseRune::DetonateToughnessPerStack*float(Consumed);
+        UWorld* BurstWorld=Victim->GetWorld();
+        const FVector Origin=Victim->GetActorLocation();
 
         if(BurstDamage>0.f||FixedPoise>0.f)
         {
@@ -233,33 +238,42 @@ void UAstralCrystalMarkComponent::OnAstralHit(AActor* Victim,AActor* Shooter,UCo
                 ApplyMagic();
         }
 
-        Mark->LastRefractTargets.Reset();
+        TArray<FVector_NetQuantize10> RefractTargets;
         if(Consumed>=AstralEclipseRune::MaxStacks)
         {
-            UWorld* World=Victim->GetWorld();
-            const FVector Origin=Victim->GetActorLocation();
             const float MaxDistSq=FMath::Square(AstralEclipseRune::RefractRadiusCM);
             struct FCandidate { AActor* Actor; float DistSq; };
             TArray<FCandidate> Candidates;
-            if(World)
+            if(BurstWorld)
             {
-                for(TActorIterator<APawn> It(World);It;++It)
+                FFPSAttackQuery Sight(SCENE_QUERY_STAT(AstralRefraction),true,Shooter);
+                if(IsValid(Victim))Sight.AddIgnoredActor(Victim);
+                TArray<FOverlapResult> Bodies;
+                BurstWorld->OverlapMultiByObjectType(Bodies,Origin,FQuat::Identity,
+                    FCollisionObjectQueryParams(FCollisionObjectQueryParams::AllDynamicObjects),
+                    FCollisionShape::MakeSphere(AstralEclipseRune::RefractRadiusCM),Sight);
+                TSet<AActor*> Seen;
+                for(const auto& Body:Bodies)
                 {
-                    AActor* Cand=*It;
-                    if(!Cand||Cand==Victim||Cand==Shooter||!IsTargetAlive(Cand))continue;
-                    if(!UFPSMeleeLightningComponent::IsEnemy(Cand,Shooter))continue;
+                    AActor* Cand=Body.GetActor();
+                    if(!Cand||Cand==Victim||Cand==Shooter||Seen.Contains(Cand))continue;
+                    Seen.Add(Cand);
                     const float DistSq=float(FVector::DistSquared(Cand->GetActorLocation(),Origin));
-                    if(DistSq<=MaxDistSq)Candidates.Add({Cand,DistSq});
+                    if(DistSq<=MaxDistSq&&UFPSMeleeLightningComponent::IsEnemy(Cand,Shooter)
+                        &&MagicOcclusion::HasExposure(BurstWorld,Cand,Origin,Sight,Shooter))
+                        Candidates.Add({Cand,DistSq});
                 }
             }
             Candidates.Sort([](const FCandidate& A,const FCandidate& B){return A.DistSq<B.DistSq;});
             const int32 RefractCount=FMath::Min(AstralEclipseRune::RefractMaxTargets,Candidates.Num());
-            const float RefractDmg=BurstDamage*AstralEclipseRune::RefractDamageRatio;
+            const float BaseRefract=BurstDamage*AstralEclipseRune::RefractDamageRatio;
             for(int32 I=0;I<RefractCount;++I)
             {
                 AActor* Cand=Candidates[I].Actor;
                 if(!IsTargetAlive(Cand))continue;
-                Mark->LastRefractTargets.Add(FVector_NetQuantize10(Cand->GetActorLocation()+FVector(0.f,0.f,40.f)));
+                const float RefractDmg=!bBurstCrit && UIlluminationMarkComponent::IsCalibrated(Cand)
+                    ? BaseRefract*(1.f+FMath::Max(0.f,Shot.CriticalDamageBonus)):BaseRefract;
+                RefractTargets.Add(FVector_NetQuantize10(Cand->GetActorLocation()+FVector(0.f,0.f,40.f)));
                 const FVector BeamDir=(Cand->GetActorLocation()-Origin).GetSafeNormal();
                 FHitResult RefractHit(Cand,nullptr,Cand->GetActorLocation(),-BeamDir);
                 CombatFormulaRuntime::WeaponHit RefractScopeHit;
@@ -300,6 +314,8 @@ void UAstralCrystalMarkComponent::OnAstralHit(AActor* Victim,AActor* Shooter,UCo
                 PS->ClientAstralEclipseReward(AstralEclipseRune::RefluxStamina,AstralEclipseRune::RefluxCooldownSeconds);
         }
 
+        if(!IsValid(Victim)||!IsValid(Mark))return;
+        Mark->LastRefractTargets=MoveTemp(RefractTargets);
         Mark->LastDetonationStacks=Consumed;
         Mark->LastDetonationServerTime=Now;
         Mark->LastDetonationAttacker=Shooter;
