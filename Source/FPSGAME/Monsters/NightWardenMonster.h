@@ -16,6 +16,7 @@ public:
     ANightWardenMonster(const FObjectInitializer& Initializer = FObjectInitializer::Get());
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
+    virtual float TakeDamage(float Damage,const FDamageEvent& Event,AController* InstigatorController,AActor* Causer) override;
     bool CanAttack(APawn* Candidate) const;
     bool StartAttack(APawn* Candidate);
     void FaceMeleeTarget(APawn* Candidate, float DeltaSeconds);

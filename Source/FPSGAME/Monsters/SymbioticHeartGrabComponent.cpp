@@ -975,7 +975,7 @@ void USymbioticHeartGrabComponent::TickComponent(float DeltaTime, ELevelTick Tic
 		// High-speed predatory forward rush with safe swept movement & sloped cavern floor tracking
 		const float RawChargeStep2D = ActiveChargeSpeedCms * Dt;
 		float ChargeStep2D = RawChargeStep2D;
-		if (IsValid(Target) && GetWorld())
+		if (GetWorld())
 		{
 			if (const auto* ContactSub = GetWorld()->GetSubsystem<UEntityContactSubsystem>())
 			{
@@ -1046,7 +1046,7 @@ void USymbioticHeartGrabComponent::TickComponent(float DeltaTime, ELevelTick Tic
 		// Brief deceleration lunge during the 0.22 s active unblockable snatch window (< 0.40 s player dodge!)
 		const float LungeFrac = FMath::Clamp(1.f - PhaseElapsed / FMath::Max(0.05f, ActiveSnatchWindowSeconds), 0.f, 1.f);
 		float SnatchStep = ActiveChargeSpeedCms * 0.45f * LungeFrac * Dt;
-		if (LockedTarget.IsValid() && GetWorld())
+		if (GetWorld())
 		{
 			if (const auto* ContactSub = GetWorld()->GetSubsystem<UEntityContactSubsystem>())
 			{
@@ -1126,7 +1126,7 @@ void USymbioticHeartGrabComponent::TickComponent(float DeltaTime, ELevelTick Tic
 		{
 			const float Slide = 1.f - (PhaseElapsed / 0.25f);
 			float WhiffStep = 180.f * Slide * Dt;
-			if (LockedTarget.IsValid() && GetWorld())
+			if (GetWorld())
 			{
 				if (const auto* ContactSub = GetWorld()->GetSubsystem<UEntityContactSubsystem>())
 				{

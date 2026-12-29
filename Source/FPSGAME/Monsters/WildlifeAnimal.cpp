@@ -1,4 +1,6 @@
 #include "WildlifeAnimal.h"
+#include "MonsterTargeting.h"
+#include "MonsterPursuitLimits.h"
 #include "HillsWildlifeAudio.h"
 #include "WildlifeDistanceActivity.h"
 #include "WildlifeSubsystem.h"
@@ -472,7 +474,7 @@ void AColdSteelAnimal::TickHillsOrder(float DeltaSeconds)
         {
             APlayerController* PC = It->Get();
             APawn* Pawn = PC ? PC->GetPawn() : nullptr;
-            if (Pawn && FVector::Dist(Pawn->GetActorLocation(), GetActorLocation()) <= Row->Attack.Range)
+            if (MonsterTargeting::CanAcquireOpponent(Pawn) && FVector::Dist(Pawn->GetActorLocation(), GetActorLocation()) <= Row->Attack.Range)
             {
                 const auto* Vitals = Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
                 if (!Vitals || !Vitals->IsDead()) { StartAttack(Pawn); break; }
@@ -496,7 +498,7 @@ void AColdSteelAnimal::Landed(const FHitResult& Hit)
 
 void AColdSteelAnimal::StartAttack(APawn* Victim)
 {
-    if (!Row->Attack.Damaging() || AttackCooldownLeft > 0.f || !IsValid(Victim)
+    if (!Row->Attack.Damaging() || AttackCooldownLeft > 0.f || !MonsterTargeting::CanAcquireOpponent(Victim)
         || !WildlifeMeleeClear(*this,*Victim,Row->Attack.Range * 1.2f)) return;
     Target = Victim;
     AttackCooldownLeft = Row->Attack.Cooldown;
@@ -524,8 +526,69 @@ void AColdSteelAnimal::TryContact()
 void AColdSteelAnimal::FinishAttack()
 {
     AttackCooldownLeft = FMath::Max(AttackCooldownLeft, Row->Attack.Cooldown);
+    if (Row->Aggressive() && MonsterTargeting::CanAcquireOpponent(Target.Get()))
+    {
+        EnterState(EWildlifeState::Chase);
+        return;
+    }
     Target.Reset();
     EnterState(EWildlifeState::Idle);
+}
+
+void AColdSteelAnimal::RefreshAggressiveTarget(double Now)
+{
+    // A moving herd has no fixed birthplace. Keep this species' existing
+    // distance-to-prey rule, with the same extension as a roaming monster.
+    const float Range = FMonsterPursuitLimits::CombatRadius(FMath::Max(Row->LeashRadius,Row->AggroRadius*1.6f));
+    const FVector Here = GetActorLocation();
+    auto CanFollow = [&](APawn* P)
+    {
+        return MonsterTargeting::CanAcquireOpponent(P) &&
+            FVector::DistSquared(Here,P->GetActorLocation()) <= FMath::Square(Range);
+    };
+    APawn* Chosen = nullptr;
+    if ((State == EWildlifeState::Chase || State == EWildlifeState::Hit) && CanFollow(Target.Get()))
+    {
+        Chosen = Target.Get();
+        if (GetWorld()->GetNumPlayerControllers()>1)
+            if (auto* Combat=FindComponentByClass<UMonsterCombatComponent>())
+                if (APawn* Next=Combat->Threat.Challenger(this,Chosen,true,[&](APawn* P,bool Hit)
+                    { return CanFollow(P) && WildlifeMeleeClear(*this,*P,Hit ? Range : Row->AggroRadius); }))
+                    Chosen=Next;
+    }
+    if (!Chosen && Now < AggressorUntil && CanFollow(PendingAggressor.Get()))
+    {
+        Chosen = PendingAggressor.Get();
+        if (auto* Combat=FindComponentByClass<UMonsterCombatComponent>())
+            if (APawn* Best=Combat->Threat.BestAttacker(this,CanFollow)) Chosen=Best;
+    }
+    PendingAggressor.Reset();
+    // Noise still scares uninvolved animals. A direct hit or an existing
+    // fight takes precedence over a flight/forage order, not over an attack.
+    if (!Chosen && Now >= NextAggroScan && Now >= ThreatUntil)
+    {
+        NextAggroScan = Now + .1;
+        double BestSq = FMath::Square(Row->AggroRadius);
+        for (auto It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+        {
+            APawn* P = It->IsValid() ? It->Get()->GetPawn().Get() : nullptr;
+            if (!IsValid(P)) continue;
+            const double D2 = FVector::DistSquared(Here,P->GetActorLocation());
+            if (D2 > BestSq || !MonsterTargeting::CanAcquireOpponent(P) ||
+                !WildlifeMeleeClear(*this,*P,Row->AggroRadius)) continue;
+            BestSq = D2;
+            Chosen = P;
+        }
+    }
+    if (Chosen != Target.Get())
+    {
+        SteerMemory.Reset();
+        StuckSeconds = 0.f;
+        Target = Chosen;
+    }
+    if (Chosen && State != EWildlifeState::Chase) EnterState(EWildlifeState::Chase);
+    else if (!Chosen && (State == EWildlifeState::Chase || State == EWildlifeState::Hit))
+        EnterState(EWildlifeState::Idle);
 }
 
 void AColdSteelAnimal::TickAuthoritative(float DeltaSeconds)
@@ -550,13 +613,20 @@ void AColdSteelAnimal::TickAuthoritative(float DeltaSeconds)
         return;
     }
 
-    if (bHillsGroup && State != EWildlifeState::Hit && State != EWildlifeState::Attack)
+    const double Now = GetWorld()->GetTimeSeconds();
+    const bool Aggressive = Row->Aggressive() && Row->Attack.Damaging() && Row->AggroRadius > 0.f;
+    if (Aggressive && State != EWildlifeState::Attack)
+    {
+        if (State == EWildlifeState::Hit && StateSeconds < HitSeconds) return;
+        RefreshAggressiveTarget(Now);
+    }
+    const bool Fighting = Aggressive && (State == EWildlifeState::Chase || State == EWildlifeState::Attack);
+    if (bHillsGroup && !Fighting && State != EWildlifeState::Hit && State != EWildlifeState::Attack)
     {
         TickHillsOrder(DeltaSeconds);
         return;
     }
-    const double Now = GetWorld()->GetTimeSeconds();
-    if (!bHillsGroup && Now < ThreatUntil && (State != EWildlifeState::Hit || StateSeconds >= HitSeconds))
+    if (!bHillsGroup && !Fighting && Now < ThreatUntil && (State != EWildlifeState::Hit || StateSeconds >= HitSeconds))
     {
         if (State != EWildlifeState::Flee)
         {
@@ -574,16 +644,16 @@ void AColdSteelAnimal::TickAuthoritative(float DeltaSeconds)
         SteerTo(Goal, Row->RunSpeed, 45.f);
         return;
     }
-    APawn* Threat = nullptr;
-    float Distance = MAX_flt;
-    const bool bPlayerNear = PlayerThreat(Threat, Distance);
+    APawn* Threat = Fighting ? Target.Get() : nullptr;
+    float Distance = Threat ? float(FVector::Dist(GetActorLocation(),Threat->GetActorLocation())) : MAX_flt;
+    const bool bPlayerNear = Fighting ? IsValid(Threat) : PlayerThreat(Threat, Distance);
 
     if (State == EWildlifeState::Hit)
     {
         if (StateSeconds >= HitSeconds)
         {
             if (bHillsGroup) { EnterState(EWildlifeState::Idle); return; }
-            if (Threat && Row->Attack.Damaging() && (Row->Aggressive() || Health / MaxHealth < .5f))
+            if (MonsterTargeting::CanAcquireOpponent(Threat) && Row->Attack.Damaging() && (Row->Aggressive() || Health / MaxHealth < .5f))
             {
                 Target = Threat;
                 EnterState(EWildlifeState::Chase);
@@ -599,20 +669,25 @@ void AColdSteelAnimal::TickAuthoritative(float DeltaSeconds)
 
     if (State == EWildlifeState::Attack)
     {
-        if (!Target.IsValid() || StateSeconds > ClipLength(TEXT("AttackBite")) + .05f)
+        const float Length=ClipLength(TEXT("AttackBite"));
+        if (!Target.IsValid() || Length<=0.f)
         {
             FinishAttack();
             return;
         }
-        SampleAction(TEXT("AttackBite"), FMath::Min(StateSeconds, ClipLength(TEXT("AttackBite"))));
-        if (Row->Attack.Damaging() && StateSeconds >= Row->Attack.ContactStart && StateSeconds < Row->Attack.ContactEnd)
+        SampleAction(TEXT("AttackBite"), FMath::Min(StateSeconds, Length));
+        // A low-rate wildlife tick can cross the entire contact window.
+        if (Row->Attack.Damaging() && StateSeconds >= Row->Attack.ContactStart &&
+            StateSeconds-DeltaSeconds < Row->Attack.ContactEnd && StateSeconds<=Row->Attack.ContactEnd+.2f)
             TryContact();
+        if(State==EWildlifeState::Attack && StateSeconds>Length+.05f)FinishAttack();
         return;
     }
 
     if (State == EWildlifeState::Chase)
     {
-        if (!bPlayerNear || Distance > FMath::Max(Row->LeashRadius, Row->AggroRadius * 1.6f))
+        if (!bPlayerNear || (!Aggressive && (!MonsterTargeting::CanAcquireOpponent(Threat) ||
+            Distance > FMath::Max(Row->LeashRadius, Row->AggroRadius * 1.6f))))
         {
             Target.Reset();
             EnterState(EWildlifeState::Idle);
@@ -621,10 +696,34 @@ void AColdSteelAnimal::TickAuthoritative(float DeltaSeconds)
         if (Distance <= Row->Attack.Range && AttackCooldownLeft <= 0.f && Row->Attack.Damaging())
         {
             StartAttack(Threat);
+            if (State == EWildlifeState::Attack) return;
+        }
+        if (Aggressive && Distance <= Row->Attack.Range && AttackCooldownLeft > 0.f)
+        {
+            StuckSeconds = 0.f;
             return;
         }
-        SteerTo(Threat->GetActorLocation(), Row->RunSpeed, Row->Attack.Range * .8f);
-        if (BlockedTooLong(DeltaSeconds)) EnterState(EWildlifeState::Idle);
+        // Steering owns this species' pursuit. Only brake while chasing, never
+        // during herd transit, a panic escape or flight.
+        float Speed=Row->RunSpeed;
+        const float Arrive=Row->Attack.Range*.8f;
+        if(Row->Attack.Damaging()&&Distance<Row->Attack.Range+260.f)
+        {
+            auto* Movement=GetCharacterMovement();
+            const float Room=FMath::Max(0.f,float(GetHorizontalDistanceTo(Threat))-Arrive);
+            const float Brake=FMath::Sqrt(2.f*Movement->BrakingDecelerationWalking*Room);
+            Speed=FMath::Min(Speed,FMath::Max(55.f,Brake));
+            const FVector To=(Threat->GetActorLocation()-GetActorLocation()).GetSafeNormal2D();
+            const double Limit=FMath::Min(Speed,Room/FMath::Max(.001f,DeltaSeconds));
+            Movement->Velocity-=To*FMath::Max(0.,(Movement->Velocity|To)-Limit);
+        }
+        SteerTo(Threat->GetActorLocation(), Speed, Arrive);
+        if (BlockedTooLong(DeltaSeconds))
+        {
+            Target.Reset();
+            NextAggroScan = Now + .45;
+            EnterState(EWildlifeState::Idle);
+        }
         return;
     }
 
@@ -665,12 +764,6 @@ void AColdSteelAnimal::TickAuthoritative(float DeltaSeconds)
     // Idle / Graze share the reaction window.
     if (bPlayerNear)
     {
-        if (Row->Aggressive() && Distance <= Row->AggroRadius && Row->Attack.Damaging())
-        {
-            Target = Threat;
-            EnterState(EWildlifeState::Chase);
-            return;
-        }
         if (Distance <= Row->FleeRadius)
         {
             PickFleePoint(Threat);
@@ -712,12 +805,20 @@ float AColdSteelAnimal::TakeDamage(float Damage, const FDamageEvent& Event, ACon
         const auto& Hit = static_cast<const FPointDamageEvent&>(Event).HitInfo;
         MulticastModelHit(Hit.BoneName, Hit.ImpactPoint, IncomingHit.GetSafeNormal(), Applied);
     }
+    APawn* Attacker = MonsterTargeting::DamageSourcePawn(EventInstigator,Causer);
+    if (Row->Aggressive() && Row->Attack.Damaging() && MonsterTargeting::CanAcquireOpponent(Attacker))
+    {
+        PendingAggressor = Attacker;
+        if (auto* Combat=FindComponentByClass<UMonsterCombatComponent>()) Combat->Threat.Record(this,Attacker,Applied);
+        AggressorUntil = GetWorld()->GetTimeSeconds()+12.;
+        NextAggroScan = 0.;
+    }
     if (InFlockFlight() || Event.DamageTypeClass == UWildlifeGunDamage::StaticClass()) return Applied;
     // Directional flinch, then retaliate or run.
     const float Side = FVector::DotProduct(-IncomingHit.GetSafeNormal2D(), GetActorRightVector());
     HitAction = Side > .4f ? TEXT("HitRight") : Side < -.4f ? TEXT("HitLeft") : TEXT("HitFront");
     HitSeconds = FMath::Max(.25f, ClipLength(HitAction) * .8f);
-    if (APawn* Attacker = EventInstigator ? EventInstigator->GetPawn().Get() : Cast<APawn>(Causer)) Target = Attacker;
+    if (Attacker && !Row->Aggressive()) Target = Attacker;
     EnterState(EWildlifeState::Hit);
     return Applied;
 }

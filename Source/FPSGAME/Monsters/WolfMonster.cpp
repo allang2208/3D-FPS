@@ -1,4 +1,5 @@
 #include "WolfMonster.h"
+#include "MonsterMeleeFootwork.h"
 #include "MonsterTargeting.h"
 #include "HillsWildlifeAudio.h"
 #include "WildlifeDistanceActivity.h"
@@ -12,6 +13,7 @@
 #include "MonsterCombatComponent.h"
 #include "../Movement/EntityBodyContact.h"
 #include "MonsterCombatTuning.h"
+#include "MonsterMeleeSpacing.h"
 #include "MonsterCorpseRagdollComponent.h"
 #include "MonsterAIController.h"
 #include "MonsterCharacterMovementComponent.h"
@@ -230,7 +232,13 @@ bool AWolfMonster::StartAttack(APawn* Victim)
         PounceOrigin = GetActorLocation();
         PounceHeightDelta = 0.f;
         // Lock the landing direction/length now. A sidestep can evade the pounce.
-        PounceDistance = FMath::Clamp(Distance - 110.f, 0.f, PounceMaxRange - 110.f);
+        // Legacy bites still test the physical mouth against the target
+        // capsule. Respect the shorter mouth probe on the dedicated server.
+        float TargetR=0.f,TargetHH=0.f;
+        MonsterTargeting::ContactBody(Victim)->GetSimpleCollisionCylinder(TargetR,TargetHH);
+        const float Stop=FMath::Max(110.f,FMath::Min(MonsterMeleeSpacing::CanineFront+TargetR+2.f,
+            58.f+TargetR+ContactRadius-4.f));
+        PounceDistance = FMath::Clamp(Distance - Stop, 0.f, FMath::Max(0.f,PounceMaxRange - Stop));
         LastPounceSourceTime = 0.f; ActivePounceFlightSeconds = 0.f; bPounceBlocked = false;
         EnterState(EWolfState::Pounce);
     }
@@ -424,8 +432,26 @@ void AWolfMonster::AdvancePounce(float SourceSeconds)
             FaceAttackDirection(AttackDirection);
         }
         const FVector Desired = PouncePathPoint(PounceOrigin, EndPoint, Alpha);
+        FVector FlightDelta=Desired-GetActorLocation();
+        bool Limited=false;
+        const float Horizontal=float(FlightDelta.Size2D());
+        if(Horizontal>.01f)
+        {
+            if(const auto* Contacts=GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+            {
+                // The lane may have been clear at takeoff but crossed since.
+                // Stop on this substep. Never pay the rejected travel later.
+                const float Skin=bUsePredictiveHunting?MonsterMeleeSpacing::AirSkin:2.f;
+                const float Safe=Contacts->ClampMonsterStepToPlayers(this,FlightDelta,Horizontal,Skin,nullptr,true);
+                if(Safe<Horizontal-.01f)
+                {
+                    FlightDelta*=Safe/Horizontal;
+                    Limited=true;
+                }
+            }
+        }
         FHitResult Hit;
-        Move->SafeMoveUpdatedComponent(Desired - GetActorLocation(), GetActorQuat(), true, Hit);
+        Move->SafeMoveUpdatedComponent(FlightDelta, GetActorQuat(), true, Hit);
         if (Hit.bBlockingHit)
         {
             bPounceBlocked = true;
@@ -433,6 +459,7 @@ void AWolfMonster::AdvancePounce(float SourceSeconds)
             if (Hit.GetActor() != Target.Get() && !bLandingTouchdown) bAttackConsumed = true;
             break;
         }
+        if (Limited) { bPounceBlocked = true; break; }
     }
     LastPounceSourceTime = End;
     if (bPounceBlocked || SourceSeconds >= PounceTravelEnd) FinishPounceMovement();
@@ -514,6 +541,15 @@ void AWolfMonster::AdvanceAttack(float PreviousSeconds)
         }
     }
     const auto* Definition = AnimationSet->FindAction(Action);
+    if (!bUsePredictiveHunting && AttackState == EWolfState::Bite && Definition && Target.IsValid() &&
+        Before < Definition->ContactStartSeconds && CanSee(Target.Get()))
+    {
+        // Dedicated servers use a 58 cm jaw offset. Put the jaw within its
+        // real contact sphere instead of counting a hit at the trigger range.
+        const float Stand = 58.f + Target->GetSimpleCollisionRadius() + ContactRadius - 6.f;
+        MonsterMeleeSpacing::WindupStep(this, Target.Get(), Before, Now, Definition->ContactStartSeconds,
+            Stand, 76.f, 0.f, 2.f);
+    }
     const bool InContact = Definition && Definition->ContactStartSeconds >= 0.f
         && Before < Definition->ContactEndSeconds && Now >= Definition->ContactStartSeconds;
     // If a long frame crosses the complete window, consume the contact pose before
@@ -758,8 +794,18 @@ float AWolfMonster::TakeDamage(float Damage, const FDamageEvent& Event, AControl
     else
     {
         if (bWildlifeWolf) WildlifeAudio->Signal(EHillsAnimalSound::Hurt);
-        APawn* Attacker = EventInstigator ? EventInstigator->GetPawn().Get() : Cast<APawn>(Causer);
-        if (Attacker && Attacker->IsPlayerControlled()) RememberWildlifeThreat(Attacker->GetActorLocation());
+        APawn* Attacker = MonsterTargeting::DamageSourcePawn(EventInstigator,Causer);
+        if (bWildlifeWolf && Attacker && Attacker->IsPlayerControlled())
+        {
+            const auto* AI = Cast<AMonsterAIController>(GetController());
+            if (AI && AI->IsReturningHome() && MonsterTargeting::CanAcquireOpponent(Attacker))
+            {
+                // The shot's hearing callback can precede or follow the actual hit.
+                FleeUntil = -1.;
+                ReturnHitGraceUntil = GetWorld()->GetTimeSeconds()+.5;
+            }
+            else RememberWildlifeThreat(Attacker->GetActorLocation());
+        }
         Combat->ReceiveHit(Applied, Attacker, MonsterToughness::FormOf(Event.DamageTypeClass));
     }
     // Per-hit reporting: Verbose keeps automatic fire from flooding the log.
@@ -769,6 +815,7 @@ float AWolfMonster::TakeDamage(float Damage, const FDamageEvent& Event, AControl
 void AWolfMonster::RememberWildlifeThreat(const FVector& Source)
 {
     if (!bWildlifeWolf || !HasAuthority() || Dead() || DistanceActivity->IsDistancePaused()) return;
+    if (GetWorld()->GetTimeSeconds() < ReturnHitGraceUntil) return;
     WildlifeThreat = Source;
     const double Now = GetWorld()->GetTimeSeconds();
     if (Now >= FleeUntil) WildlifeAudio->Signal(EHillsAnimalSound::Alarm);

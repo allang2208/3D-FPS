@@ -19,8 +19,9 @@
 void AMonsterAIController::RememberAlternate(APawn* Player)
 {
     const double Now=GetWorld()->GetTimeSeconds();
-    for(auto It=AlternateEvidence.CreateIterator();It;++It)
-        if(!It.Key().IsValid()||It.Value()<=Now)It.RemoveCurrent();
+    if(AlternateEvidence.Num()>=FMonsterThreatScores::Capacity && !AlternateEvidence.Contains(Player))
+        for(auto It=AlternateEvidence.CreateIterator();It;++It)
+            if(!It.Key().IsValid()||It.Value()<=Now)It.RemoveCurrent();
     AlternateEvidence.Add(Player,Now+MemorySeconds);
 }
 
@@ -46,6 +47,7 @@ void AMonsterAIController::NotePursuitAttempt()
 
 void AMonsterAIController::CheckForStalledPursuit(double Now)
 {
+    if(bEncounterOwnsTarget&&!bSharedEncounter&&EncounterTarget.IsValid())return;
     if(!KnownTarget.IsValid()||ProgressTarget!=KnownTarget||Now-LastAttempt>.65)return;
     const FVector Position=GetPawn()->GetActorLocation();
     if(FVector::DistSquared(Position,ProgressPosition)>FMath::Square(50.))
@@ -64,11 +66,9 @@ void AMonsterAIController::CheckForStalledPursuit(double Now)
     {
         FailedPlayers.Add(KnownTarget,Now+12.);
         if(EncounterTarget==KnownTarget)EncounterTarget=Next;
-        // Retire the previous request before committing the new goal. Aborting
-        // it is not an obstacle receipt for the new player.
-        PursuitRequest=FAIRequestID::InvalidRequest;StopMovement();
-        FailedPursuitUntil=0.;LastMove=-100.f;bNavigationFailed=false;
+        ResetPursuitMovement();
         DiscoverPlayer(Next,false);
+        Combat()->Threat.Committed(Now);
     }
 }
 
@@ -81,6 +81,7 @@ APawn* AMonsterAIController::FindReplacement(bool Stalled,bool AttackOnly)
         if(!It.Key().IsValid()||It.Value()<=Now)It.RemoveCurrent();
     const auto* Area=bEncounterOwnsTarget?Cast<ADungeonThemeEncounter>(EncounterArea.Get()):nullptr;
     const bool Blind=GetPawn()->IsA<ABlindSupplicantMonster>();
+    const auto Threat=C->Threat.Snapshot(Now);
     const FVector Origin=GetPawn()->GetActorLocation();
     TArray<APawn*,TInlineAllocator<4>> Candidates;
     auto Consider=[&](APawn* P)
@@ -90,7 +91,7 @@ APawn* AMonsterAIController::FindReplacement(bool Stalled,bool AttackOnly)
         // A remembered hit / species-qualified gunshot is real discovery evidence.
         // A silent bystander never becomes visible to M07 simply because A died.
         const double* Until=AlternateEvidence.Find(P);
-        if(!(Area&&!Stalled)&&!(Until&&*Until>Now)&&(Blind||!CanSeePlayer(P,true)))return;
+        if(!(Area&&!Stalled)&&!(Until&&*Until>Now)&&Threat.DamageOf(P)<=0.f&&(Blind||!CanSeePlayer(P,true)))return;
         Candidates.Add(P);
     };
     for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
@@ -109,7 +110,10 @@ APawn* AMonsterAIController::FindReplacement(bool Stalled,bool AttackOnly)
     }
     Candidates.Sort([&](const APawn& A,const APawn& B)
     {
-        return FVector::DistSquared(Origin,A.GetActorLocation())<FVector::DistSquared(Origin,B.GetActorLocation());
+        const float SA=Threat.Score(&A,Origin),SB=Threat.Score(&B,Origin);
+        if(SA!=SB)return SA>SB;
+        const double DA=FVector::DistSquared(Origin,A.GetActorLocation()),DB=FVector::DistSquared(Origin,B.GetActorLocation());
+        return DA==DB ? Threat.Prefer(&A,&B) : DA<DB;
     });
     if(!Stalled||Candidates.IsEmpty())return Candidates.IsEmpty()?nullptr:Candidates[0];
     for(APawn* P:Candidates)

@@ -69,7 +69,7 @@ void AHedgeThornBell::PollEncounter()
 			if (Visitor && AI)
 			{
 				ResetAt = Now + 8.;
-				if (!IsArenaPlayer(AI->GetEncounterTarget(), Arena)) AI->SetEncounterTarget(Visitor);
+				if (!IsArenaPlayer(AI->GetEncounterTarget(), Arena)) AI->SetSharedEncounterTarget(Visitor,Arena);
 				return;
 			}
 			if (Now < ResetAt) return;
@@ -121,7 +121,7 @@ void AHedgeThornBell::PollEncounter()
 		bSealed = true;
 		ResetAt = Now + 8.;
 		Snake->BindBell(this, Arena);
-		AI->SetEncounterTarget(Visitor);
+		AI->SetSharedEncounterTarget(Visitor,Arena);
 		DungeonSpawnAudio::BroadcastMonsterSpawn(World, Ground);
 		return;
 	}

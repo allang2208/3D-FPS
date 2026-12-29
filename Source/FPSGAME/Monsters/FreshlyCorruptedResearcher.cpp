@@ -170,7 +170,7 @@ void AFreshlyCorruptedResearcher::TriggerHeadEruptionTransform(APawn* TargetPawn
 		}
 		if (auto* AI = Cast<AMonsterAIController>(GetController()))
 		{
-			AI->SetEncounterTarget(TargetPawn);
+			AI->SetSharedEncounterTarget(TargetPawn);
 			AI->UpdateKnowledge();
 		}
 	}

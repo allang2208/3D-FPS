@@ -133,7 +133,7 @@ void AMonsterAIController::TickWander()
     auto* C = Combat();
     const auto* B = GetBlackboardComponent();
     if (!HasAuthority() || !MonsterPawn || !C || !B || !bDecisionEnabled || !MonsterPawn->IsActorTickEnabled()
-        || C->IsBusy() || bReturning || B->GetValueAsBool(TEXT("HasTarget")))
+        || C->IsBusy() || bReturning || B->GetValueAsBool(TEXT("HasTarget")) || IsAnchoredPhase())
     { StopWander(); return; }
     const float Now = GetWorld()->GetTimeSeconds();
     if (Now < NextWanderUpdate) return;

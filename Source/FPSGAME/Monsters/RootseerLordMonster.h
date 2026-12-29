@@ -194,7 +194,8 @@ public:
 	virtual float GetMonsterAggroRange() const override { return AggroRange; }
 	virtual float GetMonsterLeashRange() const override { return LeashRange; }
 	virtual float GetMonsterStopRange() const override { return bIsRootedTreeForm ? 3400.f : StopRange; }
-	virtual FVector GetMonsterHome() const override { return HomeLocation; }
+	virtual bool IsMonsterAnchored() const override { return bIsRootedTreeForm; }
+	virtual FVector GetMonsterHome() const override { return bIsRootedTreeForm ? RootedAnchorLocation : HomeLocation; }
 	virtual void OnMonsterReachedHome() override;
 	virtual void InterruptMonsterAttack(float Seconds) override;
 	virtual void FinishMonsterHitReaction() override;

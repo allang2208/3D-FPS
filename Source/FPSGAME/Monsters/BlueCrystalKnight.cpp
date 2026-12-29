@@ -2051,7 +2051,7 @@ void ABlueCrystalKnight::TickActiveSkill(float DeltaSeconds)
                 if (Step > 0.25f)
                 {
                     float ClampedStep = Step;
-                    if (CombatTarget.IsValid() && GetWorld())
+                    if (GetWorld())
                     {
                         if (const auto* ContactSub = GetWorld()->GetSubsystem<UEntityContactSubsystem>())
                         {
@@ -2099,6 +2099,7 @@ void ABlueCrystalKnight::TickActiveSkill(float DeltaSeconds)
                 const FVector ToLead = (LeadPt - GetActorLocation()).GetSafeNormal2D();
                 if (!ToLead.IsNearlyZero() && FVector::Dist2D(GetActorLocation(), CombatTarget->GetActorLocation()) > 300.f)
                 {
+                    UMonsterCharacterMovementComponent::GuardTravel(this, .16f);
                     AddMovementInput(ToLead, 1.0f);
                 }
             }
@@ -2149,7 +2150,7 @@ void ABlueCrystalKnight::TickActiveSkill(float DeltaSeconds)
             const float LungeAlpha = FMath::Sin(FMath::Clamp((ActionElapsed - 0.10f) / 0.38f, 0.f, 1.f) * PI);
             const FVector LungeAxis = JudgmentLungeDir.IsNearlyZero() ? GetActorForwardVector().GetSafeNormal2D() : JudgmentLungeDir;
             float StepDist = JudgmentLungeSpeed * (0.45f + 0.85f * LungeAlpha) * DeltaSeconds;
-            if (CombatTarget.IsValid() && GetWorld())
+            if (GetWorld())
             {
                 if (const auto* ContactSub = GetWorld()->GetSubsystem<UEntityContactSubsystem>())
                 {

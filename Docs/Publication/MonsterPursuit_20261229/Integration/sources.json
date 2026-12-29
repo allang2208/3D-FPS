@@ -1,0 +1,879 @@
+{
+  "parent": "b9c1e0f66cfdfd3dbacd8ec2b2c91e712109a53b",
+  "encoding": "UTF-8 LF, no BOM (host hashes)",
+  "patch_sha256": "78f70e021315abb063d4afe204ef64a3a083e29dc086ac7ede17d69e474366a8",
+  "files": [
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyCamera.cpp",
+      "host_before_lf": "c843a3e04fc920e5f00eecc8d345a0d9d2fe878dcbff323f33317bc284be2251",
+      "host_after_lf": "b79a82ee7e61640620846989dce75e7331182c9625b2a529245fc8ef78ef039f",
+      "main_before": "3b69200e494adfd508d8f9b02643c9ca5e0826af",
+      "main_after_sha256": "3d5537e289c995d7b98b5c3adf6658414f78a4ae1a05c4793f6fc20b35e4f21e",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Development/MonsterCameraShieldReview.cpp",
+      "host_before_lf": null,
+      "host_after_lf": "be275aeae145c90998cda025208ba67bbaadccc30ec08257c352dc2c04ef42d4",
+      "main_before": null,
+      "main_after_sha256": null,
+      "delivery": "patch"
+    },
+    {
+      "path": "Source/FPSGAME/Development/MonsterCameraShieldReview.h",
+      "host_before_lf": null,
+      "host_after_lf": "e28bd1c98132809287e4e93da5ac5b71715334e384e40e6f3101308561caf1d8",
+      "main_before": null,
+      "main_after_sha256": null,
+      "delivery": "patch"
+    },
+    {
+      "path": "Source/FPSGAME/Development/MonsterSpacingAuditCommandlet.cpp",
+      "host_before_lf": null,
+      "host_after_lf": "038928c0103111d392c2ecd2909c7e53ae7bf5e1ea90b2acd93845ab8be48c05",
+      "main_before": null,
+      "main_after_sha256": null,
+      "delivery": "patch"
+    },
+    {
+      "path": "Source/FPSGAME/Development/MonsterSpacingAuditCommandlet.h",
+      "host_before_lf": null,
+      "host_after_lf": "7f8a2a43b51e6d9081e6de69d172bb721b743c13897c1ba25ccdf2d41f5eaa1f",
+      "main_before": null,
+      "main_after_sha256": null,
+      "delivery": "patch"
+    },
+    {
+      "path": "Source/FPSGAME/Development/MonsterThreatAuditCommandlet.cpp",
+      "host_before_lf": null,
+      "host_after_lf": "56009b3028172ac02138c838eb5db850ae6eaaeda93fe2cf2767c7b7ea8822db",
+      "main_before": null,
+      "main_after_sha256": "56009b3028172ac02138c838eb5db850ae6eaaeda93fe2cf2767c7b7ea8822db",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Development/MonsterThreatAuditCommandlet.h",
+      "host_before_lf": null,
+      "host_after_lf": "2d792d7e1ed0fe74cc271a3e30c597765cc5a420a40e378a8814b93befed4bfc",
+      "main_before": null,
+      "main_after_sha256": "2d792d7e1ed0fe74cc271a3e30c597765cc5a420a40e378a8814b93befed4bfc",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp",
+      "host_before_lf": "97448bae67129edbdf8ac927e7a96c9cd37eb2780bb44c98d55c4f704b83d431",
+      "host_after_lf": "0e5a53899cac224a625ce893f053596b3792b22af578f06e40f58f7c7c5d0725",
+      "main_before": "fad166ba85b53761ba9ff0d48525b8a91c203e9b",
+      "main_after_sha256": "d6a11b33b8296f2e8dfd84e7dbaa4e27a780bcd5dc2594b7f297abddc0a45dca",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/FacilityFreightReinforcements.cpp",
+      "host_before_lf": "57731c74e1ca0f8038fd51363b875a84e7c4e99f4d9068fc622b12fe7133f090",
+      "host_after_lf": "d605df747d55dad2912794e9414a0292d01cefc4e62fc1a2897bf7c1fb04b320",
+      "main_before": "04de82d492b2fff235c7c9e94180f67bfe28f8d6",
+      "main_after_sha256": "fef00c3b219aec31854315237682c351b8962a9be5179e919356c9d53fe761f1",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/FacilityHallEncounter.cpp",
+      "host_before_lf": "89e2a48bc4b5182270186826f0d5030231c1318b9eace97e430617557c0c33cc",
+      "host_after_lf": "89eafb6d8e9fdbcbf95341105714cba1d0f6ff43c3e0aeffa7758e1199f3aa01",
+      "main_before": "071e11ddba2a7847ac8e38fa9a9d683c3fcd97d2",
+      "main_after_sha256": "9c14660266b6b3e7389b87f984ea7c33c694503da288771917ec9d58d5a0b289",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.cpp",
+      "host_before_lf": "357c07a38f15d80bfd7f9f87f33558bc4ac7833868faccef901e2c09aec84c41",
+      "host_after_lf": "0bf1d8db5509c8ac92b16f870d84414692178c9d2d61cabd694929b42b94316b",
+      "main_before": "f7363be71147c7f53bc857b791210cfe427a77c5",
+      "main_after_sha256": null,
+      "delivery": "patch"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/HedgeThornBellEncounter.cpp",
+      "host_before_lf": "d06908b399eae043070555e32f6bb67683bd8ee319521e55b8e76ecaf5324ae8",
+      "host_after_lf": "b9af24b9a2958cd1e2ebd953a541741887bf547a0333fcd9a3fa4f66d02c0885",
+      "main_before": "4b32b647d69d40a6f971dd686b59743abe0b5d4b",
+      "main_after_sha256": "3286884a63daeab3eb7a7e153106ceafa80fbdb9ada3aded164bf9edaca52b45",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/MimicCallerEncounter.cpp",
+      "host_before_lf": "4a6134e5990759649b70687e69a6cce860f3b2eb60c30d471579f988d5c14e64",
+      "host_after_lf": "4f070e10cc10fa7bb581037529ae0c94f9f720c835055cd15302f39091eca1e0",
+      "main_before": null,
+      "main_after_sha256": null,
+      "delivery": "patch"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/MineCavernProgressionSubsystem.cpp",
+      "host_before_lf": "0080a24643674029031bc6f6863f2bfa1730978fc427ea91bd57568c841cff5f",
+      "host_after_lf": "b97572e7758f00e4b1d4664e601ab9c32d1bec78511c295a704b356d79fe32f2",
+      "main_before": "5536665e3a976e82383d1003ce80214e25776674",
+      "main_after_sha256": null,
+      "delivery": "patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/AshenHornbearerLord.cpp",
+      "host_before_lf": "4dc7cdd8c504071b07a400fcecc6cb4281893319c7a3f748d29364aae14308e4",
+      "host_after_lf": "99ffda34050303fd8eea91d094cb74e8379bd404197ad7ed0da4e2d524357796",
+      "main_before": "253a6f6d7000b389841b899783b4b8162a1e50c7",
+      "main_after_sha256": "8d7e67cad0822084eeb3fc067640b472c571b905fafe13db536a6840075b1ea6",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/BellowSacLobber.cpp",
+      "host_before_lf": "3a42469263facdfda8a8b2494384fbcd39b7f62bed6aaf24cddabeb05a2a261d",
+      "host_after_lf": "344f20ede6f2d63a7f18fe2d7a5a073a3b107d9614c0bc3e5ab475767b2f74d9",
+      "main_before": "51f3639a0f9bb428c0bc1191035efc57b8ad6924",
+      "main_after_sha256": "d4384dd6709f9ad27d9cc89a84ff3c4cde089c234a2a0674a79e9db331b247f8",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/BelltailBell.cpp",
+      "host_before_lf": "b91e967b25d5b4f8125cad7efc4729b04f9e8fe3a0e6fe761ad5050fd82f7528",
+      "host_after_lf": "7f01381bbadf491198b0988673008bf58dfc532813bc08f403cb02c736462474",
+      "main_before": "5c5b0316e30977d3ed9e8972cd24e34a28a7e595",
+      "main_after_sha256": "7f01381bbadf491198b0988673008bf58dfc532813bc08f403cb02c736462474",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/BlueCrystalKnight.cpp",
+      "host_before_lf": "e8cc34164d3366af51690ed9d547159f4afb33b3ece69c0e107f3f0057f7d949",
+      "host_after_lf": "4abeb999bf0ce16e30c0192994aa657edab869777ae61a8fc7409842b40d1e9b",
+      "main_before": "d7e5f3a1e3d9bd0cee0d2c0e0e3917d703c0cc33",
+      "main_after_sha256": "49f6afd5cada0388d7d608935c2a0e72c1d11f6b49d76a19bb7fce75879263bc",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/BlueCrystalSeveredHand.cpp",
+      "host_before_lf": "466497133c1a46790be5b05a8ae634d7be11a867dbf7e7030adf89ef476dffe7",
+      "host_after_lf": "5e1b2b16429d1342be66361429ae1453c2f4c52ec3b987a5dd4e9458b46c21fe",
+      "main_before": "528fafedbfef5b8cf26b983b3a11a2fb47274c3f",
+      "main_after_sha256": "b41c08cc7a31a048cb602f85df03183ffcc2ad0457cf5a8af157197fb00de05b",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/BlueCrystalSeveredHand.h",
+      "host_before_lf": "3dd0ab918071629cf30ca279a176a5112a07b61f1ed725128fbb9d3d0d770e49",
+      "host_after_lf": "1fee281606180739dfcc48c0c5faac101aa92e5e08958d4d6cdb4986eb59a62c",
+      "main_before": "76449021e46219ad194b2744ddc6dd744c718462",
+      "main_after_sha256": "de967953ec821dedef3e9416ae425d51f01b2154f4d39e230698871fb20af631",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/BoundCongregate.cpp",
+      "host_before_lf": "3a9b7dd2e60a25cb4f7c02be4f4a8e6fdae894309252edc3e338e4a3f684d5e4",
+      "host_after_lf": "9f6e66b5d9b47e046318183618fee777664cffbdc8600995eae8ef02941a9ee1",
+      "main_before": "95a28ae27c20c02643c3cee619c3d6f3e6a2f283",
+      "main_after_sha256": "3b2acae63ebc7c2fc42e51c86d7f9b4f84dce8fd2d3e49e2e78f24ff23ea3ec1",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/BoundCongregateMelee.cpp",
+      "host_before_lf": "6aa7c846909de6a1a9a682f7eeaf4917e5e1d77bdefe6cc65598caa51b4b94df",
+      "host_after_lf": "4c0d88b91008652de272fd3d4ecd86a54693437859ff78cdf2b816b6b3b17a49",
+      "main_before": "e81aaef5dedc12db8b38509f873e8cb5b642be7c",
+      "main_after_sha256": "a181cbbf75a16c442a363f5f1be805e9f9936fde7dbfc70db1da0d9b12ccc8fc",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/BriarHoodAttacks.cpp",
+      "host_before_lf": "c911c9c1f1c3c7b82feab7cbd8cf4c94ab697d0bf1c5fc1d52f5656766a13e8d",
+      "host_after_lf": "0687c309677b12ca9df48643fff31e229bd2d449649f22d1c7a278bc17478349",
+      "main_before": "1d53efa870fe6f76c3982a4b4295e7b80d2e05b9",
+      "main_after_sha256": "ad55516627eb29e43c6ff82a7b6791519926f335267294c56d60c78153b1b8c2",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/CandleHuskMonster.cpp",
+      "host_before_lf": "c13664c201bfaca6fda2385bc5768f846b6d131b89e93391578a8911063de30e",
+      "host_after_lf": "9e9c7ac4ef9ddf9a97ae42d723228d9e2842ce79715d425fd8bc41cee1751552",
+      "main_before": "e08ce28e443b7b6ba2579c48fc95bf219356e7a8",
+      "main_after_sha256": "6c7173eb1603d0197533797b22a7e2ba08de5d4a1269a485061db47293a26630",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/CrystalCorruptedMiner.cpp",
+      "host_before_lf": "6ed13b550655b153358f7cac798dc1b25c25c4479ad24c3c58a8fdc4db880be2",
+      "host_after_lf": "003e4e7320d2a89c0f82e63df5b675fa903e8d3587f252027f25ec7729cc6082",
+      "main_before": "1edb9b64fe08cde71d5ad9d672ef518887ad2fe2",
+      "main_after_sha256": "8387d63bc1da97a7ba9e3d7b1402513fc1b0b08a6ce798b4835f15b46448c060",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/DrownedNunLord.cpp",
+      "host_before_lf": "d0ba3279297e1d0d26fcb042419cdb4ee789cf1427fd8f8fac7e36547b262849",
+      "host_after_lf": "b14ec690a5ad99aad75487c8da25e4446bb640083456c5bed2ddc57d833baf6b",
+      "main_before": "09891edb22fb07de549ef9567c2f14fa1114ae17",
+      "main_after_sha256": "b14ec690a5ad99aad75487c8da25e4446bb640083456c5bed2ddc57d833baf6b",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/DrownedNunShield.cpp",
+      "host_before_lf": "eb8a2860f7e165a03e0a17be28b52d6e2b4351261394163c120b901c32004b6f",
+      "host_after_lf": "9a850c96f26d42581c1ac09f7d1fdff5abf8ed476ba3fcabb652500661cfafd1",
+      "main_before": "f5283f1fa207bedaa931e60b390c8aedc9f47abf",
+      "main_after_sha256": "9a850c96f26d42581c1ac09f7d1fdff5abf8ed476ba3fcabb652500661cfafd1",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/FleshHandMonster.cpp",
+      "host_before_lf": "7090b3ee063939072853e363a9e3ecfffd7a3cec7f9d9f0da7433079706a6a0e",
+      "host_after_lf": "70dc6904fb09f97c17b1b01717d35b36ad631b378a3ce26027f65112b105084b",
+      "main_before": "967e1c43e88bc09ea0236fcbf3099f664167a825",
+      "main_after_sha256": "757d384ee7bae6dca9b5e40cb6be9cea6c1112ef547e5978a46f5e624d29df15",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/FleshHandMonster.h",
+      "host_before_lf": "c8846c7add3459321e74aa7adfcb772452c97431e33c591ed55e361e797d1ef4",
+      "host_after_lf": "f6a8575b6425503ff3f18be467bd3e4c1e82c805ceacaae5203e68439ed93471",
+      "main_before": "28b192b4c6067ac8d8a1a0f6fedff3f70eccf425",
+      "main_after_sha256": "57ef2828cb6380b10ba1a10ee09e06375e085ca5960169915e9dc1d62315e081",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/ForestWolfMonster.cpp",
+      "host_before_lf": "b6caca55e8d36a57efe0763e9a4e1bdc50bfb31aeacaeaf31d9f414f088a7a82",
+      "host_after_lf": "89140f1ef61370e3d963e2de03058424b611e3e68f9baf0c27f77be5ccb1d6c6",
+      "main_before": "dd425deabf08260fda798d1e191c82392478ceee",
+      "main_after_sha256": "f89df52745abd5ac13ecbc4b1de7706c34a35f55c1b211c1b8f53eb6b2c5401b",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/ForestWolfMonster.h",
+      "host_before_lf": "f49772d4eba7e9e9ea51f3a1daf98db31356a17362090c3fb150fc54c41cef69",
+      "host_after_lf": "79d0e74d20dc0cf8165af55c46f2aaef6d00c7edbc8f5bf027e8ac5dc89b8153",
+      "main_before": "0560cc05585eb09142ffd3a887e59977ac1a57f6",
+      "main_after_sha256": "79d0e74d20dc0cf8165af55c46f2aaef6d00c7edbc8f5bf027e8ac5dc89b8153",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/FreshlyCorruptedResearcher.cpp",
+      "host_before_lf": "590636f187c1e24be24f0ef78dbc87c4ba63188ea0c8a6fdde701eccf1b968a3",
+      "host_after_lf": "caf75fc769c453ae5f8208a5addc45c39543e111ee400349d56a781fe74ca747",
+      "main_before": "1829a90f6c8a9bc5fbbbbcdf6fff50b5bab1cebc",
+      "main_after_sha256": "e6ddbbec624752af506a0af3b10bf6ea018aad62f4b3ff77c8e8cdef559fc5e0",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/GrizzlyBearCombat.cpp",
+      "host_before_lf": "59efe025a391fed35eabe1fe30f37ff8b33ff02efe491b73da2d035477a24b2f",
+      "host_after_lf": "bc9c2f35013520b6573b7804b07afd40060a9804ee065bd1ee344576a26df0c0",
+      "main_before": null,
+      "main_after_sha256": null,
+      "delivery": "patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/GrizzlyCombatProbe.cpp",
+      "host_before_lf": "e77a525ceafb0277963ca231bc8513cdf915f99abd8bec24e35bb8875df938bd",
+      "host_after_lf": "7964ef68193db3e0b36d2bb4af3326f4b8049b1d40038ab903bce3d7e5ec67c3",
+      "main_before": null,
+      "main_after_sha256": null,
+      "delivery": "patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/GrizzlyTuning.h",
+      "host_before_lf": "bbb1bba55c0030a42c56d20f93c7fb57efd33ae039ab239f9a29d0776ca7c2aa",
+      "host_after_lf": "bfc900c29fc7df88625791bb910783c54730328f118647da6d67f85530831c69",
+      "main_before": null,
+      "main_after_sha256": null,
+      "delivery": "patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/HammerMinerZombie.cpp",
+      "host_before_lf": "dce57f05e339dae99591899989578dc5f4611e4e2e2a338448862b1c2584c3a3",
+      "host_after_lf": "26c28770d53985c9ddaddcbc74b2e964b4fa58945410b3ea61d9e9af26e85e13",
+      "main_before": "5353709e197c2fec60251ec8e5b52f9db3a5bda0",
+      "main_after_sha256": "68676a9eef2cb6536a08d9c10d6bf6b9c55e03a1928971eb8fa093b98c6695d6",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/HangingBellM09.cpp",
+      "host_before_lf": "5d92864dd94759fb30bab229f3641a92a9b100639c6c5536a37278595599a768",
+      "host_after_lf": "8d9e2f472c2e7108931bea2b96310f8b98cb7b2c5b5dcfcf64694f090140edc3",
+      "main_before": "8bd81c1e90fc7bf1c11512805af5804ef662a369",
+      "main_after_sha256": "2dad95a0996322e9c003e972fca3746b794ed06123e472db4fa6917835ebe679",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/HeQueAttackSelection.cpp",
+      "host_before_lf": "4e8c803cc3c6a3e6d94993f4dd2d5177bc9003dc0d9d66bae8ff74926e0972d7",
+      "host_after_lf": "7f5e68ece96b768ba4834f4880bef7035e4bb7e6e1354571d935c4a771ba680e",
+      "main_before": "6da925509ff925dd211c7fb800dabfc26d2d882b",
+      "main_after_sha256": "cb17ec87555f3c7024ab89b24f177b80d130678a98820f250f9386faadaf0e24",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/HundredEyedSlagMonster.cpp",
+      "host_before_lf": "c29c36ea1c4c044d0fdb2b0d1e1123ab2bc7b1ee91b2f92a00237611c06a7d5e",
+      "host_after_lf": "0dbd1b19750aad15bb4074b146708bfb2b34a0322fd60176ad78f2f9579bf604",
+      "main_before": "97f006d7fed9b1882e06e5f31c26362c9e897c59",
+      "main_after_sha256": "5f183c8ea55d108b9a589234d321916c77e2601d35ad8c7552275b3c3644fbe4",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/LoadbearerLeap.cpp",
+      "host_before_lf": "021a9b07c7cfcd699cb14a3216dcea8ff86155bb4c7866a86cad4bf7f9aa18a0",
+      "host_after_lf": "7dc269080be17f5225cceee71b866d2eb78745fec6b90debaa29597851daf808",
+      "main_before": "b83cec6151017587c34f4d9d8767fbac406421be",
+      "main_after_sha256": "7dc269080be17f5225cceee71b866d2eb78745fec6b90debaa29597851daf808",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/LoadbearerResonator.cpp",
+      "host_before_lf": "ad569f7777c333365827c231e9678ca4a855b02ddd28c627e31ba9dd81b41f84",
+      "host_after_lf": "b6cb4b4690fdb42e6ab3520f9c7728a11043456f0a49d69545263a95d46d0c18",
+      "main_before": "99f344cd45899f6b4a122f539649e5f72e1f6506",
+      "main_after_sha256": "b6cb4b4690fdb42e6ab3520f9c7728a11043456f0a49d69545263a95d46d0c18",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/LoadbearerStoneCast.cpp",
+      "host_before_lf": "8acdd70d56aeaf7ad065ce8e8e017ec5d98ee3dbdc05004966d12810bf749dcb",
+      "host_after_lf": "44d3a0c59b043ccd0d01dc8a1a228798e2b3462bffdafc95e15fccaf0dc78573",
+      "main_before": "c18b8bbf556fbe4ed8e2646028a8bbbc52feb417",
+      "main_after_sha256": "21c6db2da7843e7c7ce879b554a29c053bff14bb1959cac2c5b0744acd19edf2",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/LurkerM08Traversal.cpp",
+      "host_before_lf": "6cb99c3c98b658ac2870deb9b869ca1a985c5982b02e15575f1ef104c375213f",
+      "host_after_lf": "17ab682b9ecf9e13192ff9a21ce9f4d105a57d66493b7dfb198526a8cf537b72",
+      "main_before": "c2e8269c2cc56d31cd55149f6159191530418119",
+      "main_after_sha256": "9dfb866134c866c57a82a2ddb13164619ff6c7c31de7a38361c9c5ec3d549afc",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/M10BiteLunge.cpp",
+      "host_before_lf": "c23c1ea477375ebafe3f5b71ebbff9448afae92f77fd62d8089da7a9651273c7",
+      "host_after_lf": "a2cece7cf62a8efcec20cb532c3982d94408b9b1c9a1d2cee0393622edc8ddac",
+      "main_before": "1048abe44c536a5aec627271c8d363485dc2a41c",
+      "main_after_sha256": "a2cece7cf62a8efcec20cb532c3982d94408b9b1c9a1d2cee0393622edc8ddac",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/M10Mawcrawler.cpp",
+      "host_before_lf": "fd243af7e327189c0c55efc67c9c7b30747a4ead6200a7246f1a4ade6a176bfa",
+      "host_after_lf": "b283787280dbe11c0a9e11b04eb54562ef1b294d5dab324b640bb403a240a69b",
+      "main_before": "305b4bf691ede474ed25613033aecafe3d6758e1",
+      "main_after_sha256": "d36d07952d4f6e9926cc65c4a68cd01b6b33876c1781a6035f53d6ab4a8dde72",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MagicCrystalObelisk.cpp",
+      "host_before_lf": "23c6084535496c9b4dc79e718e72d0c3584093e40e7987aee0d6a604a57ad1aa",
+      "host_after_lf": "7b902359c88e189a9c8cbeb48a3d03dcf3a233b99fc2440cea5de49e7d308a22",
+      "main_before": "de45d05a8d961b7f114f892115a98d910a8cde07",
+      "main_after_sha256": "9e8fa1a17bbd586ab27d56e63f0a7d8c9eaf606afdd2374a89f730f90985d693",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MagicCrystalObelisk.h",
+      "host_before_lf": "aee541542b773ecdb877082c313bbb70da912d2411d0cdc13e7cd40c1bb23742",
+      "host_after_lf": "fec7535a71cd8c6f13c1783f573a1edd5a65a57df7cc8f250c2059d1207fc22e",
+      "main_before": "85821e38eb492aeaf9a50029e2fde982c266096f",
+      "main_after_sha256": "466e5d0488af338a99852583949f3e3218daa697750300608f78808d07c80d0a",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MantisM27Pounce.cpp",
+      "host_before_lf": "33ed355823d02ed5cd0633c51c1849a69aa79fbe831eb5eaf077ba4c2d94c3dc",
+      "host_after_lf": "e7a18d8c2c60da34de69efad6bfe847a81b118917b1405f1718247904a60dda0",
+      "main_before": "651408678acd7d86fb40b3e748147f9fb401c321",
+      "main_after_sha256": "9e0be868661fc4d7c75c2224bb6ba140674622990bf8b43a6362509ac483ad8c",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MimicSpriteBoss.cpp",
+      "host_before_lf": "71097fa84ed77043a0b2e8b68be91e9b4ed91f7c68e0ee5911294d3b6cdb61cd",
+      "host_after_lf": "5a1be6c73c8e853e3a789edffe5df5ed2c7ac471bbc24f2129ae8bbaaaf522de",
+      "main_before": null,
+      "main_after_sha256": null,
+      "delivery": "patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MimicSpritePounce.cpp",
+      "host_before_lf": "edab17c6a4e15ef9b8c8617c6a8be694e948e147442dbe8e575d1adc690a1191",
+      "host_after_lf": "c3cbe14c6513cbe05f51e3294b21e66e63fb052c7789d73c9d2d0f08922bbf1d",
+      "main_before": null,
+      "main_after_sha256": null,
+      "delivery": "patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MinerZombie.cpp",
+      "host_before_lf": "322345b8268405987e7409a9fa31b35d3ca0295fe89dcc1f992df14696ab3d16",
+      "host_after_lf": "66a9da4ac82b5cbdabe9c69cfa9a36257e3092c57c6346d4a65e3723492cf7ef",
+      "main_before": "b870ada4a9b48fefa8f05b53fcdc6817195dbbfc",
+      "main_after_sha256": "f72e3bbe6661f0f0525fd474b824302500c9ca662b95665d04a73c78b93481bf",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MirrorPhantomBoss.cpp",
+      "host_before_lf": "d468be1606857baeaca2b5153a92c7257b44a95f82e7eaf6b15c855ffe4f8141",
+      "host_after_lf": "a89043c7712cafaf735d751f03627d442589c17671d11e65445d9aa7941d7a7d",
+      "main_before": "dd7966294eb7b2e207ee57d06babe3c45be83818",
+      "main_after_sha256": "1a8ca36de3952a9305b901f4323165784b0477fe76b3c17609b4d1225264fe36",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterAIContract.h",
+      "host_before_lf": "fa8c271956f3368039f5bf395224945094c6183aaf2dee711dece659ad05bf36",
+      "host_after_lf": "4ed0dd71f95f7bc533e3eabab326e3fc84c61e0fb1d7491feabddabf5e6b8c8b",
+      "main_before": "5bfe79f2f2bb14f04449b92a25e77f50e8726ef5",
+      "main_after_sha256": "4ed0dd71f95f7bc533e3eabab326e3fc84c61e0fb1d7491feabddabf5e6b8c8b",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterAIController.cpp",
+      "host_before_lf": "f3fa8a092df900b9cbe2b4d3d8eddea9f317c38d239655c6a4f868bc44126514",
+      "host_after_lf": "f342274b0e43c8bcf44679955c7094a1de96b4c9fd88c0f305bb8c1c48854b36",
+      "main_before": "a944651e1fdde953be3f5b139f4a5dddfbd6ac8d",
+      "main_after_sha256": "603a318642dec78eda827e83521bbdb35acff6ca05b4979083843c7317318846",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterAIController.h",
+      "host_before_lf": "ed04caf42e90f50736555c26f970b0c30a7a754c51ab3877b823d71480c6c76c",
+      "host_after_lf": "4701b035127ffe98c040eb261d1ac92adeae178169f350a1b5ce007f8fc8a8ea",
+      "main_before": "07094808d4334a392d0d28a463299d1869cb0dd3",
+      "main_after_sha256": "f724a8ebaeced93fc2a6ed465e972b7cf52c755c0c25d688660fb2099131c6ea",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterAwareness.cpp",
+      "host_before_lf": "aa173194cd4c6dc7ea7e6f1230faa75fdb4d843361d006c7509977adc33a86ec",
+      "host_after_lf": "45d2130013bef7fbf82fee1300bf05398bb7ee502e7a2b09aa3e73eb27ee78a1",
+      "main_before": "69748c21184e5cca6e48c1189cabea6ed94c147b",
+      "main_after_sha256": "5d6b5603b76f49c36f386a981500c8825d4e1234d64fb0171aba265c01d5dc41",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterBTNodes.cpp",
+      "host_before_lf": "c3beb81011c930358e37240a29248ed05390dd62e14616e757171de485691239",
+      "host_after_lf": "d4d04108a73541af9e6c10fe21857bcc04746419311111944fe9a9520c8a3042",
+      "main_before": "c919f51ec6c1c14a1cc93dd49cfaa1fddd8c7805",
+      "main_after_sha256": "69831312730b48260889798a858175fa3feffea964e5dbc0dbceafe081e8b22a",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterCharacterMovementComponent.cpp",
+      "host_before_lf": "36a023a9b26e4e7b5ee8b5804cf5a0a0f952d58521aebe61e32553e3dabfa98b",
+      "host_after_lf": "4a294ae284f70013a1a6145e94a986d1046c60b806c0b64f67b3319174566d88",
+      "main_before": "dec4350103e639830fa3e4acd32fcfc1a3760879",
+      "main_after_sha256": "4a294ae284f70013a1a6145e94a986d1046c60b806c0b64f67b3319174566d88",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterCharacterMovementComponent.h",
+      "host_before_lf": "a94d2d61659499d5b4b0014f7c2c8a18c69a579fbcb056857788c412c8c10f4f",
+      "host_after_lf": "838f40c585f08c68d64b71a75113d1b1cbca687fe2b169f714bc6d1568dd9fa8",
+      "main_before": "eb656ff15277ec35f803bb0d5ceab10a021de163",
+      "main_after_sha256": "838f40c585f08c68d64b71a75113d1b1cbca687fe2b169f714bc6d1568dd9fa8",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterCombatComponent.cpp",
+      "host_before_lf": "deb22180913847bd945cff1737bcd1f25a30b90a14f2ec87af7d860b77d30063",
+      "host_after_lf": "a41391007b5c5e9d483e8dfc92252faf8ae01400fd2d19f9256e7287cd5d9693",
+      "main_before": "e75f4fed5a77f14ddb9e4dfed4e5620ed715419d",
+      "main_after_sha256": "01529d8b399db3fac8f387658afd97f6712f1fa15c460f1ef149c65248274fff",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterCombatComponent.h",
+      "host_before_lf": "ab0739520776e853aed6e619cf07bf2b08f0aadbd1015d43e40c9f86bcc1fbf4",
+      "host_after_lf": "9122e2c390d2fd77f5c28c85acc3cef009842d3f80d4c07ac030411006d16b51",
+      "main_before": "db8c7e68af47da6f3893f062cf6028113a4781e2",
+      "main_after_sha256": "87fc2a4b5a786f77a21ec439c7b840e218ce36a7bb6435e1a8f6a62aa23ba2a8",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterMeleeFootwork.cpp",
+      "host_before_lf": null,
+      "host_after_lf": "a1c5287308ad3fbbbb43da723fbd53d9e2312162996b3266606b65290e0965eb",
+      "main_before": null,
+      "main_after_sha256": "a1c5287308ad3fbbbb43da723fbd53d9e2312162996b3266606b65290e0965eb",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterMeleeFootwork.h",
+      "host_before_lf": null,
+      "host_after_lf": "cb0d669e52ae2aff6a923dee04d656de39b19cc838e8c79d73e63dadf28f66e6",
+      "main_before": null,
+      "main_after_sha256": "cb0d669e52ae2aff6a923dee04d656de39b19cc838e8c79d73e63dadf28f66e6",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterMeleeSpacing.h",
+      "host_before_lf": null,
+      "host_after_lf": "b2985d5b001d0aed879d945862931d4cd62717d803a222842dede72d0d6f420c",
+      "main_before": null,
+      "main_after_sha256": "b2985d5b001d0aed879d945862931d4cd62717d803a222842dede72d0d6f420c",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterPursuitLimits.h",
+      "host_before_lf": null,
+      "host_after_lf": "4ec29a42e268b426aff56aa8bec4189be9fb98bb13464acce1d4279027df7ac8",
+      "main_before": null,
+      "main_after_sha256": "4ec29a42e268b426aff56aa8bec4189be9fb98bb13464acce1d4279027df7ac8",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterPursuitNavigation.cpp",
+      "host_before_lf": "64887d75d1bfdeef134e6082c3194d8c63dd88ed17308aec0552457131f40f42",
+      "host_after_lf": "cceb715747d17f5cb19ce6fa3bc344ba38b9e449491dba2c856f8edcdb20a7ec",
+      "main_before": "a14f74b6dd444961159f2328004ac972f2a5adda",
+      "main_after_sha256": "f50f6827facc38177eea5d0c7dcfe81d58d22fb637feefb236e4cb19e72a74bf",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterTargetReplacement.cpp",
+      "host_before_lf": "26eb8359c2d000004d0e6d7083d4010cac00fb17182f8be77d7900df5de7a381",
+      "host_after_lf": "77a8189018f7f0363ae5c7764cc986f8026be5be2e8d85c5ba0e5209364765ff",
+      "main_before": "cf9945c9af39e58a4d97c5ef90df45927fc5de74",
+      "main_after_sha256": "56640a0aa5e8c7d2289df22aaf44f5dd9ca30e2559f50c4aa14e77e41c50d21b",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterTargeting.cpp",
+      "host_before_lf": "921f196c0d5c798616b170ab0888fdc6b66102ef73ed3648255143109f8d0edf",
+      "host_after_lf": "ecc7edc4b83905aa8d879d28f965982a7d2579db21902e5594eca8d86961e495",
+      "main_before": "8b47d1cc4f7ed562d6a323d7d499b0a84b7d1658",
+      "main_after_sha256": "ecc7edc4b83905aa8d879d28f965982a7d2579db21902e5594eca8d86961e495",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterTargeting.h",
+      "host_before_lf": "79d6059ed4f65a6fd9bc63a48945cbdb71babe4408eaa5820e4209721a054669",
+      "host_after_lf": "583e820b45f1e561966f3443ec1cf5e808142bc450107dd86ae4e8fae1c03f60",
+      "main_before": "f0594cc5d4482071ff0ce754e4c283de5a48ba75",
+      "main_after_sha256": "583e820b45f1e561966f3443ec1cf5e808142bc450107dd86ae4e8fae1c03f60",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterThreat.cpp",
+      "host_before_lf": null,
+      "host_after_lf": "e7a55ba1ff1d0f9a9e3fa68f2ddb111b7821a6f4a16e0c26049d8e5b8ad8d6fb",
+      "main_before": null,
+      "main_after_sha256": "e7a55ba1ff1d0f9a9e3fa68f2ddb111b7821a6f4a16e0c26049d8e5b8ad8d6fb",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterThreat.h",
+      "host_before_lf": null,
+      "host_after_lf": "6dbfe0e2f89f30cd5a36b4929f0fcbe91fd97ba89f68788015043228692fb932",
+      "main_before": null,
+      "main_after_sha256": "6dbfe0e2f89f30cd5a36b4929f0fcbe91fd97ba89f68788015043228692fb932",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterThreatSelection.cpp",
+      "host_before_lf": null,
+      "host_after_lf": "0c14ab36f6b7447fe9a87d5067f9f26e7825b86bb6b933f58a1826c50736e59b",
+      "main_before": null,
+      "main_after_sha256": "0c14ab36f6b7447fe9a87d5067f9f26e7825b86bb6b933f58a1826c50736e59b",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/MonsterWander.cpp",
+      "host_before_lf": "1969bf177a9a0701e723995e76bfb4a5d6eee27a315cb0eca95cbfca5ad53afb",
+      "host_after_lf": "3a3696c600c63c0b535fad0bf23d8fcb70ef00e06bc4369e53d2574110a60745",
+      "main_before": "b314d84418ccddc4e34aa4b8417961c18d01b35b",
+      "main_after_sha256": "3a3696c600c63c0b535fad0bf23d8fcb70ef00e06bc4369e53d2574110a60745",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/Mutant3Feral.cpp",
+      "host_before_lf": "5865e3207483a37f472ec13fdf6a2d76bc1fbf190f9332416fcb39bb88f26344",
+      "host_after_lf": "4e123ed0e6c1827787d1234f2fa54f89cb793f7ebe1755bda308bf2944466bc0",
+      "main_before": "6bf76d8ad8c922e2c28063559606c5f0d1e069e3",
+      "main_after_sha256": "758e25874090d3887d2b8d38cf916a78fd4e51c46d1dcd1c0193352da4e99a33",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/Mutant3Navigation.cpp",
+      "host_before_lf": "9d476b67fa4dfdaf62031fce27979513f79eb85719514fff2b8d4dd350d2943c",
+      "host_after_lf": "b56b4b1d8f8ae9318a215b405b09feb3deff5d7e9ae2e4e1a98fdf1bad737fb7",
+      "main_before": "288e77ef1e31554b3efcc4f019c37836da8f6e9f",
+      "main_after_sha256": "54e53055fadc484079c43cd6ce31e39647f5744da018bf4b96b8a5944d45e143",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/NightWardenMelee.cpp",
+      "host_before_lf": "36350942ff2fb51ac45a1cb3ca7db18aa7daf83ef6ef98507a08487503d08143",
+      "host_after_lf": "fb7e7ed74f44e5acc1890e95adc5ac0dcedf2fd1f08c8e56df28cb2002f855eb",
+      "main_before": "075aab1d8c04b94ab14b114ac8f37273d673f8e8",
+      "main_after_sha256": "fb7e7ed74f44e5acc1890e95adc5ac0dcedf2fd1f08c8e56df28cb2002f855eb",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/NightWardenMonster.cpp",
+      "host_before_lf": "f21037a471a0c157527dea225c8242eecbb961cbb81b16104deb1f939b269bd2",
+      "host_after_lf": "9ea56dd8c8aafa44c2fb7e7c396d2b36e6ea0f734b8b4261bae746c274b45b7d",
+      "main_before": "3add8927dbbd843483dc6038d01a96d52fce7f5e",
+      "main_after_sha256": "9ea56dd8c8aafa44c2fb7e7c396d2b36e6ea0f734b8b4261bae746c274b45b7d",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/NightWardenMonster.h",
+      "host_before_lf": "e47004aa21cecf5ff539f0f974e4d94ff7b4b4efb1462f7968647e6cc7917be6",
+      "host_after_lf": "42f10d60381f26ca1856ae0b805d6a9dd5d6d398d48a52d3931676fe61a69638",
+      "main_before": "d9846e01da4abdb30d7b8526a01737d041866ca8",
+      "main_after_sha256": "42f10d60381f26ca1856ae0b805d6a9dd5d6d398d48a52d3931676fe61a69638",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/NurseZombie.cpp",
+      "host_before_lf": "33387d2623adf84a3e9380257135ba4b2027ce81dd016a91f3e2d158ff07a4da",
+      "host_after_lf": "427988365297b558140e0bef1184a525ef05d8d11b02564cd3f820f886829422",
+      "main_before": "4b8f00a8c983ac5c7e2acbd3e04bbb1d43f3058f",
+      "main_after_sha256": "f0c875fe10d54a7a89286d420f4d6ee9f62d5af7ff808f1ed436e7c8c8e7d17a",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/PriestessGuardLord.cpp",
+      "host_before_lf": "774579256a76f3d8e9f6dd24ede171242bb4b62f685d682b09018518c37d5017",
+      "host_after_lf": "859856e8a86e3825519aad50bbd676ce2f66417c4bb6394c307bda4ec5bfc50b",
+      "main_before": "c25516f7c7ce9b58dc6d80fc1fc98547b1330665",
+      "main_after_sha256": "4d902242d5fa49641027196fa916b8c9a5ae61d3efce517c7532c2d163740653",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/RootseerLordMonster.h",
+      "host_before_lf": "b7841f4381553aeceb7be198fbd8e804e1916f22e25811cbcbc64131302262af",
+      "host_after_lf": "5d3703f91f1ceaa3f5e2b34e84c94a1da0c8d42b68c0876fc409fa513a585c38",
+      "main_before": "69f997a255b96a43cd616066cb8671fa0d24ef16",
+      "main_after_sha256": "e4f943eab5fb50cbcde774d85ea838c0a6e7073bf2e22e40acb414f0d457799b",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/RootseerSummonedEye.cpp",
+      "host_before_lf": "9203f0512cdc3c9e9f9161942d88bbe04c99217d2c62023837104682067730ae",
+      "host_after_lf": "5fce91d7bf0fb2428a570390612b880c60f3ae3d930f7003bc13d598bab08435",
+      "main_before": "16fe04b3627b5cbece1ee8be23c0baf7b394b790",
+      "main_after_sha256": "20f20a3bdb822b683726931f42357d3ffa3cdb16442b47ababb1e81981e697ae",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/RootseerSummonedEye.h",
+      "host_before_lf": "dc177c2937cc205aec49a86db6c7e6f59ae824a304e4e1f681f8b7a080abab9f",
+      "host_after_lf": "8987295c3d2a5abf941c2801ed0b840bb1429eda8cea3149be85b190fe56fae9",
+      "main_before": "1099bdb0e5015fb4cc7c5077f1635855b29c2611",
+      "main_after_sha256": "eabbf62b894536bdc6c18ae4f86434a322ae47b33fd21197a88c6c5eaf4f56e6",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/ScorchedFireMage.cpp",
+      "host_before_lf": "09e21fbc25a06a10bce6749f7042e4e63039320020245067e092a8eada5a05d3",
+      "host_after_lf": "44122be8d2def10944af0d29b55e92bc05507c2074e312c9dc9f273d25105ea9",
+      "main_before": "fa88e52bf019b39457885fe881119fe3808e3933",
+      "main_after_sha256": "8a585b8dad504cc4561584e9423552ff58dac58a7d6335b35beccf907fed1e3e",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/SpiralPillarM14.cpp",
+      "host_before_lf": "3a36a3d9cc379d2bc64dc89f3891b22a0d861fb92290281bc367ef6881c2e1f1",
+      "host_after_lf": "62ed97885382e3c69872e8a7a6cae90c7316ab77eb2290f2da32451b1ca66e82",
+      "main_before": "72b1206a2edfdf85fe7fd30d03de5bccc7d9a001",
+      "main_after_sha256": "7f929a2f663009b4816b1441fd76ae4811803451f4615d4533ee2f7da35cd462",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/SpiralPillarM14Attacks.cpp",
+      "host_before_lf": "601f1bba5174562f471d2c14f14728f5678ba897777898a68b2d8be2c581e2b1",
+      "host_after_lf": "27636d636755fac403ebfa7e1e464fe15eaae27901c36ecc2ff6e8e6f7de714d",
+      "main_before": "0f6c68320740b055f14d0070082cdf9a10d935ee",
+      "main_after_sha256": "7d3ebfee074790294250794f936a961e5bdb4b0c90369921e5f5a3a0ce115eab",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/SteleCantorAttacks.cpp",
+      "host_before_lf": "edb069dce7192203f1eeee85d9e355d1bacbc7858c0945c3d19f7d0809ddb2ff",
+      "host_after_lf": "59881ca39e13b7e5884957d13f74f676bce754f6b89870803f57d7d2e95f75fd",
+      "main_before": "3e83d3cba6bd026ade0df766566ff76db19db749",
+      "main_after_sha256": "3a088a0e1ca7dc1af0ce8a811a4a6d2efeb9fd0e48cacffaf3422fcc253e1860",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/SupportBeamBrute.cpp",
+      "host_before_lf": "9f9c87d12c4603ccc4558670e8f6e754bd89f31c7ab30b42ab877ad145a52ba4",
+      "host_after_lf": "d3f74f2b5bc166f699a38a4f58f410ffa0e56a4bea350010b4fca3655faeb5dd",
+      "main_before": "dbcc555a82ead153245296b456e5dc9889b382a7",
+      "main_after_sha256": "4c8609d5b072025cf023bd017ce328d15e7f8ab7aef27412ade94faad22419be",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/SymbioticHeartBoss.cpp",
+      "host_before_lf": "25b62961f6e741e253fc6a7f48169b73959c1ab8ef1b3007709b1117664a99a0",
+      "host_after_lf": "162cf60b5ca84c0e6286a51a126f94aec9f53962a6699fab7691e8584d6e759a",
+      "main_before": "70b5dff38bba7828262ef7c4ae0804baf247fc93",
+      "main_after_sha256": "ad2506310445031757a0f6194b6b8019d9fc3b6bd78d6242205d33a89102269a",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/SymbioticHeartGrabComponent.cpp",
+      "host_before_lf": "8a328d0a06d43b1ab96240d9310a4c02e23acd65fc79f1249f9339db5aec4891",
+      "host_after_lf": "5be76373fe13f59ae7a010f91dfcaf22e531eee50a24e83bb33357d7154d3635",
+      "main_before": "e9a05c2bdaa53eca1f9d88bf95f94168595d19a7",
+      "main_after_sha256": "36e6e3359789bbd756c3e1695c497e82e1e1053ae5b45bd4715e1eb843fb0190",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/UnknownHumanoid.cpp",
+      "host_before_lf": "a6d8bf43a32c6cf467dd6a21b44dbec1043635dcd5235b6edc2c4cafd6aea7aa",
+      "host_after_lf": "c30e09e607d2dd02983d0210e04456d085695cead1c68f9f89e74db64eed845d",
+      "main_before": "0e8462bea4410c45c80c5c21971a157a6120ae8d",
+      "main_after_sha256": "d7121686c9aab2f6fe194f70d186c65f82d1867dc9d35d8690676021f9452d66",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/UnknownHumanoidCrowd.cpp",
+      "host_before_lf": "ee943ca36c01e49d55be19a7412831d144ad488f64aad025dca43fba57d7e5d1",
+      "host_after_lf": "1c2c55da74518107228ebfa1a15ce2b1d6e0dea197b4202f8eeeed17981fe0f1",
+      "main_before": "941977f4ab63f22eb89e9e8ae217283ed9460e15",
+      "main_after_sha256": "f1658b99aa4d562c0c98745ff7c5bfe927b1a3fee3b3b19caeb9e48da592c1a3",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/UnknownHumanoidLoadout.cpp",
+      "host_before_lf": "979fe517dc11da93fdb7bd5309ac2ff0c0b283459c8f56672106bdf75ede6881",
+      "host_after_lf": "fbd1774609e9094a1f6bb36c9bc210dc5deb1c3141c44899a8e8fd1357ddbe1c",
+      "main_before": "11e57cd83dd7bf5fcd82ae096251c597626805d6",
+      "main_after_sha256": "9816f567543177860384f230a2708c953f0761b695adcb7e9faa89e21416fa18",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/UnknownHumanoidTactics.cpp",
+      "host_before_lf": "a1b99ba44db9917b123ae4f3971a69468f98fc1e7b3f016619eaafd8bb9bbb49",
+      "host_after_lf": "481a8a7450915c195b62a8222fa4dcf210a0fa5a1d903da22700677f7382d3ac",
+      "main_before": "5e30c020950c78c51783c00aa971775f82cef66c",
+      "main_after_sha256": "6fc13842851cba02bf46c8f38910fcb33935d5890c4a11cf803273a67ca26031",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/WildlifeAnimal.cpp",
+      "host_before_lf": "548c2f0280860d8f1618ab7632704c1bed9670994dc231a2bb4c329cd0047e4a",
+      "host_after_lf": "cb55ee74c2a3c68fe5a7e222bab1abe499579ba396e40a88a2fb302295409e21",
+      "main_before": "7f3e805995af4fbf9b362cfb70f8fdb4066475db",
+      "main_after_sha256": "cb55ee74c2a3c68fe5a7e222bab1abe499579ba396e40a88a2fb302295409e21",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/WildlifeAnimal.h",
+      "host_before_lf": "a75252212154087859c4c02a36c1fc4555796cf3d5e8fe325448b550bd0fce26",
+      "host_after_lf": "5b58de9640fc2ce1b25399b4eb3abcc87250dac0eae684871f2788fc7f3a75e3",
+      "main_before": "1a487d3031e3b6ca8d8e0548f012c2f39252a9f4",
+      "main_after_sha256": "e5f13946e206108d80bbb8d2f126cae2331407527c9d33a674656160477ee1f1",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/WolfHunting.cpp",
+      "host_before_lf": "5d684e13511aba5c3fa09e15fafcb6caab12bf7fb23a5e505ea89cb489afcf1f",
+      "host_after_lf": "b5810bedf9adf2cf89086bed680c233f22e18c97799a96c83dd42e0644917b09",
+      "main_before": "7fb84c0fad898f9c4cc301393ef0a2901d3c5c4d",
+      "main_after_sha256": "b5810bedf9adf2cf89086bed680c233f22e18c97799a96c83dd42e0644917b09",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/WolfMonster.cpp",
+      "host_before_lf": "46e9de2fbd254c1a7aba996bc091a9a070ef934966d0addd44c963f6835c137e",
+      "host_after_lf": "a824c5bd41c117279f733e1030c747c1b2936d3faec9e89317ccfc3e05c5d939",
+      "main_before": "869767ca61b00fd52ac9b0e5542a1ee51a66651a",
+      "main_after_sha256": "0f47f5559f59e415955da591959586933b5caff847704ef107047529155463ea",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/WolfMonster.h",
+      "host_before_lf": "08408abc6a53939e3943420f872590e598b4752f4ccc5e545819ee2c01e1dbbe",
+      "host_after_lf": "9e79f1c72b7ded9641b674ef7ec7d954f46a81770a0d12c8a67f0ab2e7c126fb",
+      "main_before": "fe0d9535b0ee506241af97d60c933bc1083f7af7",
+      "main_after_sha256": "abc5942bc2a60ab9951818ad3c1fb8231d242520c300af193ee5e80ca1c40358",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Movement/EntityBodyContact.cpp",
+      "host_before_lf": "df748e37d6cdb5310e515f59e5fc9582502152e979af32c05aeab503851b30ff",
+      "host_after_lf": "c4104fa64f6e92e3e9341a8ba9888cd3f5c03a92e6f0589d097e9360910efca0",
+      "main_before": "b77a98c1bbe9ea49bd7006d914e7bbb75b9b0250",
+      "main_after_sha256": "9686a152495f96a041b46a0eed2d52a974bdaf954460aeab52b65ebef3ae1264",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Movement/EntityBodyContact.h",
+      "host_before_lf": "8e2b136c80546dd961804b2a841fd06f97d926ae72a4c13bbd2a2cfa01760db2",
+      "host_after_lf": "58be456e2b5889cc3de1703eb431bdf17f1207796d1f119b908a1fbb44eb71aa",
+      "main_before": "5abd1f5e63e3e60d8f70abc91ff02b91676bbeb0",
+      "main_after_sha256": "58be456e2b5889cc3de1703eb431bdf17f1207796d1f119b908a1fbb44eb71aa",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Movement/MonsterMeleeSpacing.cpp",
+      "host_before_lf": null,
+      "host_after_lf": "a9301995b063d157c63b638063217f6f67fe2c1d8d12907546a2c5ab432c8296",
+      "main_before": null,
+      "main_after_sha256": "a9301995b063d157c63b638063217f6f67fe2c1d8d12907546a2c5ab432c8296",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Production/ProductionAxeContact.cpp",
+      "host_before_lf": "59b0ea354f3badc083e748a9347cbd5a444a81a0d6b3c113db934801e4f89546",
+      "host_after_lf": "107a6f5d80ee1f3dd3bf1092671ce4b5251f64ba017f4ce7239e2b720313cec8",
+      "main_before": "3cdd269aa0721d9de43e8545a24c79014583a24d",
+      "main_after_sha256": "107a6f5d80ee1f3dd3bf1092671ce4b5251f64ba017f4ce7239e2b720313cec8",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Skills/ColdSteelSkillModel.cpp",
+      "host_before_lf": "7ec773549721c44862cb05b03685d3a06212549d7fed1af1c85b5378ed849090",
+      "host_after_lf": "4dca6110b09623dc1f2ed0c4222dffbcba95e190f3c52e634abc30f27e96d61f",
+      "main_before": "c90bf83d1f8f895414930994496be9eb6266ea1b",
+      "main_after_sha256": "225a580f69322bc9ee9f324d9781dc0e6f0d465b9737c4867877703dec507c66",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/Kukri/KukriWeaponComponent.cpp",
+      "host_before_lf": "b0b0dde9054e2db35daec0ce53da3cc45f70ec2cf1b8e97db892c261682ff846",
+      "host_after_lf": "15bb199287c2c78cb015bcf75d62ba6593f13ef4024be82fd802c27cc0cd0014",
+      "main_before": "c8a0187e955c1b3ba8a9af31db746ddb5e7c487c",
+      "main_after_sha256": "15bb199287c2c78cb015bcf75d62ba6593f13ef4024be82fd802c27cc0cd0014",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/Kukri/OffhandKukriUppercut.cpp",
+      "host_before_lf": "6ed605251d6f82a373e6bb51755d01dcad98aa8cf6d4585fac02c47b5061fe00",
+      "host_after_lf": "1d1f00659d155c2ccf468015cda66ed9cb21e6858ba86fca88903206c3ac9908",
+      "main_before": "21bdbb585f20004182a724ca60f9373e88d9e2af",
+      "main_after_sha256": "8d8f24988a92552e5eddb8d48024c19386fd9a9a843bca2a9dad66fac4f84791",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/MeleeSmallTargetQuery.cpp",
+      "host_before_lf": "9f45e9911095065b30523fcf2da45d14a9ed3583c9699ad8e486602ad63e46a7",
+      "host_after_lf": "f34f059b2ccbf2c59913ff26807460c4c474b229be18350c2e16b70c50163228",
+      "main_before": "2f7cec88f0060d78b560e001d3f2a5560153506c",
+      "main_after_sha256": "8106d03c8fd94b6c6bcf2591e46ea1238ff8af4c48bf5a05187d8d0138e2e6e2",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/MeleeSmallTargetQuery.h",
+      "host_before_lf": "54e5047634a58c531480ed46f7c3d55fd83a17ef7ae109ac214f2b0ba10e37b7",
+      "host_after_lf": "e59f15136e6a1956054720b5ce0e8aed5e3fe13e4bc8a5173f3497d053b27bc1",
+      "main_before": "c099863551e9f66b70b989c9ef8b2b210d90f6ac",
+      "main_after_sha256": "e59f15136e6a1956054720b5ce0e8aed5e3fe13e4bc8a5173f3497d053b27bc1",
+      "delivery": "source+patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/RuneSwordHitQuery.cpp",
+      "host_before_lf": "9cf82e547fded25a8a79e04b8fb426af80925dc6a79beeb2537bcc7c684ac18a",
+      "host_after_lf": "f2d7ebe64d27a6278f1ec0229b4d8e04e2b84941b50ac55301fe551aaf10c57f",
+      "main_before": "d136477a3244935de74111f6d270d740be258fa1",
+      "main_after_sha256": "f2d7ebe64d27a6278f1ec0229b4d8e04e2b84941b50ac55301fe551aaf10c57f",
+      "delivery": "source+patch"
+    }
+  ]
+}

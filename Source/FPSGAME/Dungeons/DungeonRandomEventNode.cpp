@@ -2533,7 +2533,7 @@ AChainWatcherMonster* ADungeonRandomEventNode::SpawnWanderingWatcherCombatant(
 	}
 	if (AMonsterAIController* AI = Cast<AMonsterAIController>(Watcher->GetController()))
 	{
-		AI->SetEncounterTarget(PlayerPawn);
+		AI->SetSharedEncounterTarget(PlayerPawn);
 		AI->UpdateKnowledge();
 	}
 
@@ -4948,7 +4948,7 @@ int32 ADungeonRandomEventNode::SpawnAmbushSquad(APawn* PlayerPawn, bool bEliteFo
 			}
 			if (auto* AI = Cast<AMonsterAIController>(Monster->GetController()))
 			{
-				AI->SetEncounterTarget(PlayerPawn);
+				AI->SetSharedEncounterTarget(PlayerPawn);
 				AI->UpdateKnowledge();
 			}
 			SpawnedList.Add(Monster);
@@ -5025,7 +5025,7 @@ TArray<AActor*> ADungeonRandomEventNode::SpawnDemonRefusalSquad(APawn* PlayerPaw
 			}
 			if (auto* AI = Cast<AMonsterAIController>(Monster->GetController()))
 			{
-				AI->SetEncounterTarget(PlayerPawn);
+				AI->SetSharedEncounterTarget(PlayerPawn);
 				AI->UpdateKnowledge();
 			}
 			SpawnedAmbushMonsters.Add(Monster);

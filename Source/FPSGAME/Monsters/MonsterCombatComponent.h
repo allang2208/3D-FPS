@@ -3,6 +3,7 @@
 #include "Components/ActorComponent.h"
 #include "UObject/SoftObjectPath.h"
 #include "../Combat/MonsterToughnessTypes.h"
+#include "MonsterThreat.h"
 #include "MonsterCombatComponent.generated.h"
 class UAnimSequence;
 class APawn;
@@ -15,6 +16,8 @@ class FPSGAME_API UMonsterCombatComponent : public UActorComponent
  GENERATED_BODY()
 public:
  UMonsterCombatComponent();
+ // Non-replicated. The authoritative AI publishes only its usual action state.
+ FMonsterThreatLedger Threat;
  static FSoftObjectPath DefaultStunAnimationPath(const FString& Role);
  virtual void BeginPlay() override;
  virtual void EndPlay(const EEndPlayReason::Type Reason) override;

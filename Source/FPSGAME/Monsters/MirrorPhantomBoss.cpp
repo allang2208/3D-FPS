@@ -1,4 +1,5 @@
 #include "MirrorPhantomBoss.h"
+#include "MonsterCharacterMovementComponent.h"
 
 #include "MonsterAIController.h"
 #include "MonsterCombatComponent.h"
@@ -807,6 +808,7 @@ bool AMirrorPhantomBoss::StartMirrorMartialSkill(APawn* Target, EMirrorMartialSk
 		// Rapid shadow-step lunge closing distance cleanly while respecting floor collision
 		const float Dist = FVector::Dist2D(GetActorLocation(), Target->GetActorLocation());
 		const float LaunchSpeed = FMath::Clamp(Dist * 2.4f, 680.f, 1320.f);
+		UMonsterCharacterMovementComponent::GuardTravel(this, .75f, true);
 		LaunchCharacter(ToTarget * LaunchSpeed + FVector(0.f, 0.f, 95.f), true, false);
 		MulticastMirrorSkillCue(Skill, GetActorLocation());
 		MulticastMeleeSound(false, AimOrigin());
@@ -843,6 +845,7 @@ bool AMirrorPhantomBoss::StartMirrorMartialSkill(APawn* Target, EMirrorMartialSk
 
 		const float Dist = FVector::Dist2D(GetActorLocation(), LeapTargetLoc);
 		const float HorizSpeed = FMath::Clamp(Dist / 0.54f, 450.f, 1180.f);
+		UMonsterCharacterMovementComponent::GuardTravel(this, 1.35f, true);
 		LaunchCharacter(ToTarget * HorizSpeed + FVector(0.f, 0.f, 420.f), true, true);
 		MulticastMirrorSkillCue(Skill, GetActorLocation());
 		MulticastMeleeSound(false, AimOrigin());

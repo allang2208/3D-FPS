@@ -1,4 +1,5 @@
 #include "MonsterAIController.h"
+#include "MonsterPursuitLimits.h"
 #include "MonsterTargeting.h"
 #include "WolfMonster.h"
 #include "../Combat/RangedAttackQuery.h"
@@ -32,13 +33,20 @@ bool TakeGroupAlertBudget()
 }
 }
 
-bool AMonsterAIController::CanSeePlayer(APawn* Player, bool RequireFacing) const
+bool AMonsterAIController::CanSeePlayer(APawn* Player, bool RequireFacing, bool DamageEvidence) const
 {
     TRACE_CPUPROFILER_EVENT_SCOPE(MonsterAI_CanSeePlayer);
     const auto* C = Combat();
-    if (!GetPawn() || !C || C->AggroRange() <= 0.f || !IsCombatOpponent(Player)) return false;
+    const float Aggro = C ? C->AggroRange() : 0.f;
+    if (!GetPawn() || Aggro <= 0.f || !IsCombatOpponent(Player)) return false;
     const auto* Sight = Senses->GetSenseConfig<UAISenseConfig_Sight>();
-    const float Range = RequireFacing || !Sight ? C->AggroRange() : FMath::Max(C->AggroRange(), Sight->LoseSightRadius);
+    float Range = RequireFacing || !Sight ? Aggro : FMath::Max(Aggro, Sight->LoseSightRadius);
+    // Only track the confirmed opponent farther. Do not widen passive sight,
+    // the initial cone, an alternative target search or blind M07's senses.
+    if (!RequireFacing && (DamageEvidence || (bConfirmedTarget && KnownTarget.Get() == Player)) && Sight && Sight->SightRadius > 0.f)
+    {
+        Range = FMonsterPursuitLimits::RetentionRadius(Aggro, Range);
+    }
     const FVector Delta = Player->GetActorLocation() - GetPawn()->GetActorLocation();
     // Actual 3D range prevents a different floor from counting as zero distance.
     if (Delta.SizeSquared() > FMath::Square(Range)) return false;
@@ -62,14 +70,49 @@ bool AMonsterAIController::CanSeePlayer(APawn* Player, bool RequireFacing) const
         GetPawn()->GetPawnViewLocation(),Player->GetActorLocation(),ECC_Visibility,Query);
 }
 
-void AMonsterAIController::DiscoverPlayer(APawn* Player, bool Broadcast)
+bool AMonsterAIController::CanResumeTarget(const APawn* Candidate, const UMonsterCombatComponent& Component) const
+{
+    if (!bReturning) return true;
+    if (EncounterTarget.IsValid() && Candidate != EncounterTarget.Get() &&
+        !(bSharedEncounter && EncounterTarget->IsPlayerControlled() && Candidate->IsPlayerControlled())) return false;
+    if (LeashPhase == ELeashPhase::Open) return true;
+    const auto Limits = PursuitLimits(Component);
+    const FVector Home = Component.Home();
+    return Limits.CanReenter(Home, Candidate->GetActorLocation()) &&
+        FVector::DistSquared2D(Home, GetPawn()->GetActorLocation()) <= FMath::Square(Limits.OuterRadius);
+}
+
+void AMonsterAIController::DiscoverPlayer(APawn* Player, bool Broadcast, bool ReturnHit)
 {
     TRACE_CPUPROFILER_EVENT_SCOPE(MonsterAI_DiscoverPlayer);
     const auto* C = Combat();
     if (!HasAuthority() || !bDecisionEnabled || !GetPawn() || !GetPawn()->IsActorTickEnabled()
         || !C || C->IsDead() || C->AggroRange() <= 0.f || !IsCombatOpponent(Player)) return;
-    if (bAwaitingReplacement && C->IsBusy()) return;
+    if (bAwaitingReplacement && C->IsBusy() && !ReturnHit) return;
+    if (bReturning)
+    {
+        if (ReturnHit && LeashPhase != ELeashPhase::Exhausted)
+        {
+            // The damage event can interrupt withdrawal even when the shooter
+            // is still outside the visual re-entry zone. Never move the anchor.
+            const auto Limits = PursuitLimits(*C);
+            const bool Outside = !Limits.CanReenter(C->Home(), Player->GetActorLocation());
+            if (Outside && LeashPhase == ELeashPhase::Withdrawing && Limits.OuterRadius <= Limits.Radius) return;
+            LeashPhase = Outside ? ELeashPhase::Countering : ELeashPhase::Open;
+        }
+        else
+        {
+            if (!CanResumeTarget(Player, *C)) return;
+            LeashPhase = ELeashPhase::Open;
+        }
+        if (bSharedEncounter && bEncounterOwnsTarget && Player->IsPlayerControlled()) EncounterTarget=Player;
+    }
     const bool AlreadyConfirmed = bConfirmedTarget && KnownTarget.Get() == Player;
+    if (!AlreadyConfirmed || bReturning)
+    {
+        LastConfirmedSightTime = MinerLastSightTime = -100.;
+        if (!bReturning) LeashPhase = ELeashPhase::Open;
+    }
     KnownTarget = Player; LastKnown = Player->GetNavAgentLocation();
     LastEvidence = GetWorld()->GetTimeSeconds(); EvidenceLifetime = MemorySeconds;
     bConfirmedTarget = true; bReturning = false; bAwaitingReplacement = false;
@@ -89,11 +132,18 @@ void AMonsterAIController::Perceived(AActor* Actor, FAIStimulus Stimulus)
         || !IsCombatOpponent(Player) || !C || C->IsDead() || C->AggroRange() <= 0.f || !Stimulus.WasSuccessfullySensed()) return;
     // Once engaged, an unrelated stimulus must not oscillate the target.
     const bool Other = bConfirmedTarget && KnownTarget.Get() != Player;
+    APawn* SeenInThisUpdate = nullptr;
     if (Stimulus.Type == UAISense::GetSenseID<UAISense_Sight>())
     {
+        if (Other && !bReturning) return; // scored on the service, no duplicate full refresh
         // An unaware monster already reacting to a hit must finish that
         // deadline; a cached sight event must not cancel it in the same frame.
-        if (!Other && !PendingDamageTarget.IsValid() && !Cast<ABlindSupplicantMonster>(GetPawn()) && CanSeePlayer(Player, !bConfirmedTarget)) DiscoverPlayer(Player, true);
+        if ((!Other || bReturning) && !PendingDamageTarget.IsValid() && !Cast<ABlindSupplicantMonster>(GetPawn())
+            && CanResumeTarget(Player, *C) && CanSeePlayer(Player, !bConfirmedTarget))
+        {
+            DiscoverPlayer(Player, true);
+            SeenInThisUpdate = Player;
+        }
     }
     else if (Stimulus.Type == UAISense::GetSenseID<UAISense_Hearing>())
     {
@@ -134,29 +184,53 @@ void AMonsterAIController::Perceived(AActor* Actor, FAIStimulus Stimulus)
         // A pending 1-2 second hit-reaction deadline still takes precedence.
         if (Other) { if (Sensitive && Gunshot) RememberAlternate(Player); return; }
         if (Sensitive && Gunshot) DiscoverPlayer(Player, true);
-        else
+        else if (!bReturning)
         {
             KnownTarget = Player; LastKnown = Stimulus.StimulusLocation;
             if (Gunshot) LastKnown.Z -= Player->GetActorLocation().Z - Player->GetNavAgentLocation().Z;
             LastEvidence = GetWorld()->GetTimeSeconds(); EvidenceLifetime = 6.f;
         }
     }
-    UpdateKnowledge();
+    RefreshKnowledge(SeenInThisUpdate);
 }
 
 void AMonsterAIController::RememberDamage(APawn* Player)
 {
     TRACE_CPUPROFILER_EVENT_SCOPE(MonsterAI_DamageDiscovery);
+    if (IsValid(Player)) Player = Cast<APawn>(MonsterTargeting::DamageRecipient(Player));
     const auto* C = Combat();
     if (!HasAuthority() || !bDecisionEnabled || !GetPawn() || !GetPawn()->IsActorTickEnabled()
         || !IsCombatOpponent(Player) || !C || C->IsDead() || C->AggroRange() <= 0.f) return;
+    // A returning hunter is already alert. Do this before both the existing
+    // target fast path and the first-hit timer. Hold still owns stun/attacks.
+    if (bReturning)
+    {
+        if (EncounterTarget.IsValid() && EncounterTarget.Get() != Player &&
+            !(bSharedEncounter && EncounterTarget->IsPlayerControlled() && Player->IsPlayerControlled()))
+        {
+            RememberAlternate(Player);
+            return;
+        }
+        DiscoverPlayer(Player, true, true);
+        if (!bReturning) UpdateKnowledge();
+        return;
+    }
     if (bConfirmedTarget && KnownTarget.IsValid())
     {
         // Further hits during combat do not re-enter the passive reaction phase.
-        if (KnownTarget.Get() == Player) { LastEvidence = GetWorld()->GetTimeSeconds(); EvidenceLifetime = MemorySeconds; }
+        if (KnownTarget.Get() == Player)
+        {
+            LastEvidence = GetWorld()->GetTimeSeconds();
+            EvidenceLifetime = MemorySeconds;
+            // Continuing fire across the normal boundary should not cause a
+            // brief turn home just to turn straight back on the next round.
+            LeashPhase = ELeashPhase::Countering;
+        }
         else RememberAlternate(Player);
         return;
     }
+    if (PendingDamageTarget.IsValid() && PendingDamageTarget.Get()!=Player)
+        RememberAlternate(Player);
     if (!PendingDamageTarget.IsValid())
     {
         PendingDamageTarget = Player;
@@ -174,9 +248,21 @@ void AMonsterAIController::ConsumePassiveDiscovery()
 {
     TRACE_CPUPROFILER_EVENT_SCOPE(MonsterAI_PassiveDiscovery);
     if (PassiveDiscoveryAt < 0.f) return;
-    if (!IsCombatOpponent(PendingDamageTarget.Get())) { PendingDamageTarget.Reset(); PassiveDiscoveryAt = -1.f; return; }
+    if (!IsCombatOpponent(PendingDamageTarget.Get()))
+    {
+        PendingDamageTarget.Reset();
+        if (auto* C=Combat()) PendingDamageTarget=C->Threat.BestAttacker(GetPawn(),[&](APawn* P){return IsCombatOpponent(P);});
+        if (!PendingDamageTarget.IsValid()) { PassiveDiscoveryAt = -1.f; return; }
+    }
     if (GetWorld()->GetTimeSeconds() < PassiveDiscoveryAt) return;
     APawn* Player = PendingDamageTarget.Get();
+    if (Player->IsPlayerControlled() && !EncounterTarget.IsValid())
+        if (auto* C=Combat())
+            if (APawn* Best=C->Threat.BestAttacker(GetPawn(),[&](APawn* P){return IsCombatOpponent(P);}))
+            {
+                if(Best!=Player)RememberAlternate(Player);
+                Player=Best;
+            }
     PendingDamageTarget.Reset(); PassiveDiscoveryAt = -1.f;
     DiscoverPlayer(Player, true);
 }
@@ -215,7 +301,9 @@ void AMonsterAIController::BroadcastGroupAlert()
         // Exactly one hop from the triggering monster, including upper/lower
         // floors in this sphere. No recursive broadcast, no wall-ray per ally.
         TRACE_CPUPROFILER_EVENT_SCOPE(MonsterAI_GroupAlertRecipient);
+        const bool Urgent=Ally->bReturning || Ally->PendingDamageTarget.IsValid();
         Ally->DiscoverPlayer(Player, false);
-        Ally->UpdateKnowledge();
+        // Other listeners publish on their already staggered knowledge service.
+        if (Urgent || Recipients.Num()<=4) Ally->UpdateKnowledge();
     }
 }

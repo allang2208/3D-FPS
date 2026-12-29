@@ -849,6 +849,8 @@ float AScorchedFireMage::TakeDamage(float Amount, const FDamageEvent& Event, ACo
 		}
 
 		// Forward ONLY unabsorbed proportion of raw Amount so Super::TakeDamage applies exact overflow HP damage once!
+		// The base hit receipt covers HP only. Count the broken shield portion once, without a second reaction.
+		if (Combat) Combat->Threat.Record(this,MonsterTargeting::DamageSourcePawn(InstigatorController,Causer),Absorbed);
 		const float OverflowRaw = Amount * (OverflowMitigated / FMath::Max(0.01f, Mitigated));
 		return Absorbed + Super::TakeDamage(OverflowRaw, Event, InstigatorController, Causer);
 	}
@@ -1229,7 +1231,7 @@ void AScorchedFireMage::Tick(float DeltaSeconds)
 				const float SafeGap = FMath::Max(0.f, TargetDist2D - 115.f); // Stop cleanly right in front of target capsule!
 				const float SpeedCM = LeftPunchLungeTotalCM / 0.21f;
 				float StepCM = FMath::Min3(SpeedCM * DeltaSeconds, LeftPunchLungeTotalCM - LeftPunchLungeMovedCM, SafeGap);
-				if (IsValid(Target) && GetWorld())
+				if (GetWorld())
 				{
 					if (const auto* ContactSub = GetWorld()->GetSubsystem<UEntityContactSubsystem>())
 					{

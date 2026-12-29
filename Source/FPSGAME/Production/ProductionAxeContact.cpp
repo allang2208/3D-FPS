@@ -7,6 +7,7 @@
 #include "../Monsters/MonsterCombatComponent.h"
 #include "../Skills/ColdSteelSkillRules.h"
 #include "../Weapons/RuneSwordHitQuery.h"
+#include "../Weapons/MeleeSmallTargetQuery.h"
 #include "../WorldGeneration/TemperateHillsWorld.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/World.h"
@@ -94,6 +95,7 @@ bool UProductionToolComponent::TraceAxeContact(FProductionResource& Resource,FHi
         for(FHitResult Candidate:Candidates)
         {
             if(!Candidate.GetComponent() || IsAxeEnemy(Candidate.GetActor(),Pawn)!=bEnemyPass)continue;
+            if(Candidate.GetComponent()->ComponentHasTag(TEXT("MonsterCameraGuard")))continue;
             // Initial overlaps have no surface point. Probe toward this instance,
             // keeping eye height, instead of trusting the sweep's start position.
             if(Candidate.bStartPenetrating)
@@ -125,6 +127,14 @@ bool UProductionToolComponent::TraceAxeContact(FProductionResource& Resource,FHi
             if(Offset>BestOffset || (FMath::IsNearlyEqual(Offset,BestOffset) && Delta.SizeSquared()>=BestDistance))continue;
             BestOffset=Offset;BestDistance=Delta.SizeSquared();bFound=true;
             SetResult(Candidate,Tree,bEnemy);
+        }
+    }
+    if(!bFound)
+    {
+        for(const auto& Low:MeleeSmallTargets::QueryLowSector(World,Pawn,Aim,AxeCombatReach,{},false))
+        {
+            FProductionResource Tree;bool bEnemy=false;
+            if(Classify(Low,Tree,bEnemy)&&bEnemy){SetResult(Low,Tree,true);return true;}
         }
     }
     if(bFound && Resource.Id.IsEmpty() && !Cast<UWardBreakableGlass>(Hit.GetComponent()))Reason=TEXT("敌人 · 左键攻击（单目标物理伤害）");

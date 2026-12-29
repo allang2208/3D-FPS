@@ -1,6 +1,7 @@
 #include "NightWardenMonster.h"
 #include "NightWardenAnimInstance.h"
 #include "MonsterAIController.h"
+#include "MonsterTargeting.h"
 #include "MonsterCharacterMovementComponent.h"
 #include "MonsterCombatComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -74,6 +75,20 @@ void ANightWardenMonster::BeginPlay()
         GetMesh()->ResumeClothingSimulation();
         GetMesh()->ForceClothNextUpdateTeleportAndReset();
     }
+}
+
+float ANightWardenMonster::TakeDamage(float Damage,const FDamageEvent& Event,AController* InstigatorController,AActor* Causer)
+{
+    // This rig has no authored health/death model. Preserve the base damage
+    // contract and pass only accepted hits to the shared awareness system.
+    const float Applied = Super::TakeDamage(Damage,Event,InstigatorController,Causer);
+    if (HasAuthority() && Applied > 0.f && !IsActorBeingDestroyed())
+    {
+        APawn* Source = MonsterTargeting::DamageSourcePawn(InstigatorController,Causer);
+        Combat->Threat.Record(this,Source,Applied);
+        if (auto* AI = Cast<AMonsterAIController>(GetController())) AI->RememberDamage(Source);
+    }
+    return Applied;
 }
 
 void ANightWardenMonster::Tick(float DeltaSeconds)

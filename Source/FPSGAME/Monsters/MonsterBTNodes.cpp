@@ -97,6 +97,10 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
  }
  if(Action==EMonsterAction::Pursue||Action==EMonsterAction::Return)
  {
+  // A perception callback can flip the blackboard before the observer abort
+  // runs. Never reissue a stale move in that gap, even for surface hunters.
+  if((Action==EMonsterAction::Return)!=B->GetValueAsBool(TEXT("Returning")))
+  {FinishLatentTask(Owner,EBTNodeResult::Succeeded);return;}
   auto* Unknown=Cast<AUnknownHumanoid>(AI->GetPawn());
   auto* UnknownTarget=Unknown && B->GetValueAsBool(TEXT("Visible"))?Cast<APawn>(B->GetValueAsObject(TEXT("Target"))):nullptr;
   const bool MovingAction=Action==EMonsterAction::Pursue && Unknown && !B->GetValueAsBool(TEXT("Returning"))
@@ -168,7 +172,7 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
      Cast<APawn>(B->GetValueAsObject(TEXT("Target"))),C->StopRange(),Dest,Stop);
   if(auto* HeQue=Cast<AHeQueMonster>(AI->GetPawn());HeQue&&!Returning&&B->GetValueAsBool(TEXT("Visible")))
   {
-   APawn* Victim=HeQue->PreferredCombatTarget(Cast<APawn>(B->GetValueAsObject(TEXT("Target"))));
+   APawn* Victim=Cast<APawn>(B->GetValueAsObject(TEXT("Target")));
    if(IsValid(Victim))
    {
     // A wide-agent NavMesh projection can be far from the actual player.
@@ -388,11 +392,12 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
    const bool VertOK=FMath::Abs(LiveDest.Z-Feet.Z)<=VertTol;
    const float DefaultStop=Returning?55.f:((IsValid(Victim)&&VertOK)?C->StopRange():40.f);
    const float HoldGrace=(!Returning&&IsValid(Victim))?FMath::Max(0.f,Contract->GetMonsterStopHoldGrace()):0.f;
-   const bool WithinGoal=VertOK&&FVector::Dist2D(LiveDest,Feet)<=(DefaultStop+HoldGrace);
-   const bool SightOK=!WithinGoal||Returning||!IsValid(Victim)||Contract->HasMonsterCloseSight(Victim);
+   const bool Anchored=Contract->IsMonsterAnchored();
+   const bool WithinGoal=Anchored||(VertOK&&FVector::Dist2D(LiveDest,Feet)<=(DefaultStop+HoldGrace));
+   const bool SightOK=Anchored||!WithinGoal||Returning||!IsValid(Victim)||Contract->HasMonsterCloseSight(Victim);
    if(WithinGoal&&SightOK)
    {
-    if(!Returning&&!B->GetValueAsBool(TEXT("Visible")))AI->NotePursuitAttempt();
+    if(!Anchored&&!Returning&&!B->GetValueAsBool(TEXT("Visible")))AI->NotePursuitAttempt();
     AI->RestoreLedgeOverride();AI->StopMovement();C->SetLocomotion(false);
     if(!Returning&&IsValid(Victim))Contract->FaceMonsterCombatTarget(Victim,Dt);
    }

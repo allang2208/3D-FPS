@@ -1,4 +1,5 @@
 #include "CrystalCorruptedMiner.h"
+#include "MonsterCharacterMovementComponent.h"
 #include "BlueCrystalResearcherAttacks.h"
 #include "FatZombieAnimInstance.h"
 #include "FPSCombatHealthComponent.h"
@@ -665,6 +666,7 @@ void ACrystalCorruptedMiner::Tick(float DeltaSeconds)
             {
                 Move->MaxWalkSpeed = FMath::Max(55.f, FrenzyChargeSpeedCM * FinalAlpha);
                 bFrenzySpeedOverrideActive = true;
+                UMonsterCharacterMovementComponent::GuardTravel(this, .16f);
                 AddMovementInput(SteerDir, 1.f);
                 const FRotator DesiredRot(0.f, SteerDir.Rotation().Yaw, 0.f);
                 SetActorRotation(FMath::RInterpConstantTo(GetActorRotation(), DesiredRot, DeltaSeconds, 240.f));

@@ -118,6 +118,7 @@ private:
  FVector StrikeDirection=FVector::ForwardVector;
  FVector ChargeStart=FVector::ZeroVector,ChargePrevious=FVector::ZeroVector;
  uint16 ChargeMotionID=0;
+ void ResolveChargeHit(const FHitResult& Hit);
  float ChargeLeft=0,ChargeBlockedSeconds=0;
  EFleshHandState Queued=EFleshHandState::Hammer;
  float HammerLeft=0,SlamLeft=0,GrandLeft=0,ControlSeconds=0,ContactLeft=.5f;

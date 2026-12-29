@@ -1,8 +1,10 @@
 #include "BlueCrystalSeveredHand.h"
+#include "../Movement/EntityBodyContact.h"
 #include "BlueCrystalKnight.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterSpellAim.h"
 #include "MonsterTargeting.h"
+#include "MonsterPursuitLimits.h"
 #include "MonsterToughnessProfiles.h"
 #include "../Combat/CombatFormulaRuntime.h"
 #include "../Combat/CombatStatusFormula.h"
@@ -186,6 +188,7 @@ void ABlueCrystalSeveredHand::EnsureAssetsLoaded()
 void ABlueCrystalSeveredHand::BeginPlay()
 {
     Super::BeginPlay();
+    StandaloneHome = GetActorLocation();
     EnsureAssetsLoaded();
     if (auto* M = GetMesh())
     {
@@ -254,6 +257,7 @@ void ABlueCrystalSeveredHand::InitializeFromKnight(ABlueCrystalKnight* InOwnerKn
 {
     OwnerKnight = InOwnerKnight;
     CurrentTarget = InitialTarget;
+    TargetMemoryUntil = InitialTarget ? GetWorld()->GetTimeSeconds()+12. : -1.;
     if (InOwnerKnight && InOwnerKnight->ActorHasTag(TEXT("DevelopmentSpawned")))
     {
         Tags.AddUnique(TEXT("DevelopmentSpawned"));
@@ -297,46 +301,104 @@ void ABlueCrystalSeveredHand::PlayHandClip(UAnimSequence* Clip, bool bLoop, floa
 
 APawn* ABlueCrystalSeveredHand::ResolveCombatTarget()
 {
-    if (const ABlueCrystalKnight* K = OwnerKnight.Get())
-    {
-        if (APawn* BossTgt = K->GetActiveCombatTarget())
-        {
-            if (IsValid(BossTgt) && !BossTgt->IsActorBeingDestroyed()) return BossTgt;
-        }
-    }
-    if (CurrentTarget.IsValid() && !CurrentTarget->IsActorBeingDestroyed())
-    {
-        if (const auto* H = CurrentTarget->FindComponentByClass<UCombatStatusFormula>(); !H || !H->IsImmune())
-            return CurrentTarget.Get();
-    }
     UWorld* World = GetWorld();
     if (!World) return nullptr;
     const double Now = World->GetTimeSeconds();
-    if (Now < NextTargetScanAt) return nullptr;
-    NextTargetScanAt = Now + 0.25;
+    const auto* Knight = OwnerKnight.Get();
+    const FVector Anchor = Knight ? Knight->GetActorLocation() : StandaloneHome;
+    const FVector Here = GetActorLocation();
+    const FMonsterPursuitLimits Limits(4200.f,false);
     const bool bAllyMode = ActorHasTag(TEXT("Friendly"));
-    APawn* Best = nullptr;
-    float BestDistSq = FMath::Square(2600.f);
-    for (TActorIterator<APawn> It(World); It; ++It)
+    // A hit cannot redirect a committed punch during the wind-up.
+    if (State == ESeveredHandState::Punch)
+        return (bAllyMode || MonsterTargeting::CanAcquireOpponent(CurrentTarget.Get())) ? CurrentTarget.Get() : nullptr;
+    if (FVector::DistSquared(Here,Anchor) > FMath::Square(Limits.OuterRadius)) return nullptr;
+    auto Eligible = [&](APawn* P, bool Retain)
     {
-        APawn* P = *It;
-        if (!P || P == this || P == OwnerKnight.Get() || P->IsActorBeingDestroyed()) continue;
+        if (!IsValid(P) || P == this || P == Knight || P->IsActorBeingDestroyed()) return false;
+        const float Bound = Retain ? Limits.OuterRadius : Limits.Radius;
+        if (FVector::DistSquared(P->GetActorLocation(),Anchor)>FMath::Square(Bound)) return false;
         if (bAllyMode)
         {
             const auto* MC = P->FindComponentByClass<UMonsterCombatComponent>();
-            if (!MC || MC->IsDead() || P->ActorHasTag(TEXT("Friendly"))) continue;
+            return MC && !MC->IsDead() && !P->ActorHasTag(TEXT("Friendly"));
         }
-        else
+        if (!MonsterTargeting::CanAcquireOpponent(P)) return false;
+        const auto* Status = P->FindComponentByClass<UCombatStatusFormula>();
+        return !Status || !Status->IsImmune();
+    };
+    // All acquisition paths use the knight as anchor. Her explicit order
+    // wins, but a returning hand remembers a hit even during recovery.
+    constexpr float DiscoveryRange = 2600.f;
+    if (Knight && Eligible(Knight->GetActiveCombatTarget(),false))
+    {
+        TargetMemoryUntil = Now + 12.;
+        return Knight->GetActiveCombatTarget();
+    }
+    // An expired knight order must not become permanent through-wall tracking.
+    if (APawn* Tracked = CurrentTarget.Get(); Eligible(Tracked,true))
+    {
+        if (!bAllyMode && State == ESeveredHandState::Hover)
         {
-            if (!P->IsPlayerControlled() && !P->ActorHasTag(TEXT("Friendly"))) continue;
+            APawn* Next = Combat->Threat.Challenger(this,Tracked,true,[&](APawn* P,bool Hit)
+            {
+                if (!Eligible(P,Hit)) return false;
+                const FVector Point = MonsterTargeting::ContactBody(P)->GetActorLocation();
+                const float Range = Hit ? FMonsterPursuitLimits::RetentionRadius(DiscoveryRange,DiscoveryRange) : DiscoveryRange;
+                return FVector::DistSquared(Here,Point)<=FMath::Square(Range) && MonsterSpellAim::ClearSegment(this,P,Here,Point);
+            });
+            if (Next)
+            {
+                TargetMemoryUntil = Now + 12.;
+                return Next;
+            }
         }
-        const float D2 = FVector::DistSquared(GetActorLocation(), P->GetActorLocation());
-        if (D2 < BestDistSq)
+        if (Now >= NextTargetScanAt)
+        {
+            NextTargetScanAt = Now + .1;
+            const FVector Point = MonsterTargeting::ContactBody(Tracked)->GetActorLocation();
+            const float Retention = FMonsterPursuitLimits::RetentionRadius(DiscoveryRange,DiscoveryRange);
+            if (FVector::DistSquared(Here,Point) <= FMath::Square(Retention) &&
+                MonsterSpellAim::ClearSegment(this,Tracked,Here,Point))
+                TargetMemoryUntil = Now + 12.;
+        }
+        if (Now < TargetMemoryUntil) return Tracked;
+        NextTargetScanAt = 0.;
+    }
+    if (Now < AttackerUntil && Eligible(RecentAttacker.Get(),true))
+    {
+        TargetMemoryUntil = AttackerUntil;
+        if (APawn* Strongest = Combat->Threat.BestAttacker(this,[&](APawn* P){return Eligible(P,true);})) return Strongest;
+        return RecentAttacker.Get();
+    }
+    if (Now < NextTargetScanAt) return nullptr;
+    NextTargetScanAt = Now + .1;
+    APawn* Best = nullptr;
+    double BestDistSq = FMath::Square(DiscoveryRange);
+    auto Consider = [&](APawn* P)
+    {
+        if (!Eligible(P,false)) return;
+        const FVector Aim = MonsterTargeting::ContactBody(P)->GetActorLocation();
+        const double D2 = FVector::DistSquared(Here,Aim);
+        if (D2 <= BestDistSq && MonsterSpellAim::ClearSegment(this,P,Here,Aim))
         {
             BestDistSq = D2;
             Best = P;
         }
+    };
+    if (bAllyMode)
+    {
+        TArray<APawn*> Nearby;
+        MonsterTargeting::GatherNearbyHostiles(this,DiscoveryRange,Nearby);
+        for (APawn* P : Nearby) Consider(P);
     }
+    else
+    {
+        TArray<APawn*> Nearby;
+        MonsterTargeting::GatherAreaOpponents(World,Here,DiscoveryRange,Nearby);
+        for (APawn* P : Nearby) Consider(P);
+    }
+    if (Best) TargetMemoryUntil = Now + 12.;
     return Best;
 }
 
@@ -371,7 +433,15 @@ float ABlueCrystalSeveredHand::TakeDamage(float Damage, const FDamageEvent& Even
 
     const float Applied = FMath::Min(Health, EffectiveDamage);
     Health = FMath::Max(0.f, Health - Applied);
-    if (Combat) Combat->ReceiveHit(Applied, InstigatorCtrl ? InstigatorCtrl->GetPawn().Get() : Cast<APawn>(Causer), MonsterToughness::FormOf(Event.DamageTypeClass));
+    APawn* Source = MonsterTargeting::DamageSourcePawn(InstigatorCtrl,Causer);
+    if (Health > 0.f && !bAllyMode && MonsterTargeting::CanAcquireOpponent(Source))
+    {
+        RecentAttacker = Source;
+        AttackerUntil = GetWorld()->GetTimeSeconds()+12.;
+        if (CurrentTarget.Get() == Source) TargetMemoryUntil = AttackerUntil;
+        NextTargetScanAt = 0.;
+    }
+    if (Combat) Combat->ReceiveHit(Applied, Source, MonsterToughness::FormOf(Event.DamageTypeClass));
     if (Health <= 0.f)
     {
         EnterDeath();
@@ -649,6 +719,7 @@ void ABlueCrystalSeveredHand::TickServerAI(float DeltaSeconds)
     }
 
     APawn* Target = ResolveCombatTarget();
+    if (Target != CurrentTarget.Get()) FlySteerMemory.Reset();
     CurrentTarget = Target;
     PunchCooldownRemaining = FMath::Max(0.f, PunchCooldownRemaining - DeltaSeconds);
     HitReactionCooldownRemaining = FMath::Max(0.f, HitReactionCooldownRemaining - DeltaSeconds);
@@ -728,9 +799,14 @@ void ABlueCrystalSeveredHand::TickServerAI(float DeltaSeconds)
             }
         }
         // High-impact supersonic corkscrew punch lunge during 0.32s..0.46s matching +25% scaled A_SeveredHand_Punch!
-        if (!bPunchLungeBlocked && PunchElapsed >= 0.32f && PunchElapsed <= 0.46f)
+        const float PunchSlice = FMath::Min(PunchElapsed,.46f) - FMath::Max(PunchElapsed-DeltaSeconds,.32f);
+        if (!bPunchLungeBlocked && PunchSlice > 0.f)
         {
-            const FVector LungeStep = GetActorForwardVector().GetSafeNormal() * (1050.f * DeltaSeconds);
+            const auto* Status = Combat->ResolveStatusComponent();
+            const float Rate = !Status ? 1.f : (Status->BlocksMovement() ? 0.f : FMath::Clamp(Status->MovementMultiplier(),0.f,1.f));
+            FVector LungeStep = GetActorForwardVector().GetSafeNormal() * (1050.f * PunchSlice * Rate);
+            if (const auto* Body=GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+                LungeStep=Body->LimitAttackStep(this,LungeStep);
             FHitResult LungeHit;
             AddActorWorldOffset(LungeStep, true, &LungeHit);
             if (LungeHit.bBlockingHit && (!LungeHit.GetActor() || !LungeHit.GetActor()->IsA<APawn>()))
@@ -738,7 +814,7 @@ void ABlueCrystalSeveredHand::TickServerAI(float DeltaSeconds)
                 bPunchLungeBlocked = true;
             }
         }
-        if (!bPunchLungeBlocked && PunchElapsed >= 0.36f && PunchElapsed <= 0.52f)
+        if (!bPunchLungeBlocked && PunchElapsed >= 0.36f && PunchElapsed-DeltaSeconds < 0.52f)
         {
             ExecutePunchImpact();
         }
@@ -753,7 +829,28 @@ void ABlueCrystalSeveredHand::TickServerAI(float DeltaSeconds)
         return;
     }
 
-    if (!Target) return;
+    if (const auto* Status = FindComponentByClass<UCombatStatusFormula>();
+        Status && (Status->IsFrozen() || Status->IsPetrified()))
+    {
+        return;
+    }
+
+    if (!Target)
+    {
+        // Return toward owner knight if out of combat / leashed
+        if (const ABlueCrystalKnight* K = OwnerKnight.Get(); K || !ActorHasTag(TEXT("Friendly")))
+        {
+            const FVector HomePt = K ? K->GetActorLocation() + FVector(0.f, 0.f, 125.f) : StandaloneHome;
+            if (FVector::Dist(GetActorLocation(), HomePt) > 420.f)
+            {
+                const FVector ReturnDir = (HomePt - GetActorLocation()).GetSafeNormal();
+                const double NowSec = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+                const FVector Steer = MonsterContextSteering::ComputeFlyingSteeringDir3D(this, ReturnDir, nullptr, FlySteerMemory, NowSec);
+                AddActorWorldOffset((Steer.IsNearlyZero() ? ReturnDir : Steer) * (HoverMoveSpeed * 0.85f * DeltaSeconds), true);
+            }
+        }
+        return;
+    }
 
     const FVector MyLoc = GetActorLocation();
     const FVector RawTargetChest = Target->GetActorLocation() + FVector(0.f, 0.f, 42.f);
@@ -830,14 +927,17 @@ void ABlueCrystalSeveredHand::TickServerAI(float DeltaSeconds)
         NewVel.Z = FMath::Clamp((TargetZ - MyLoc.Z) * 4.2f, -340.f, 340.f);
     }
     FHitResult MoveHit;
-    AddActorWorldOffset(NewVel * DeltaSeconds, true, &MoveHit);
+    const auto* Contacts=GetWorld()->GetSubsystem<UEntityContactSubsystem>();
+    const FVector Drive=Contacts?Contacts->LimitAttackStep(this,NewVel*DeltaSeconds):NewVel*DeltaSeconds;
+    AddActorWorldOffset(Drive, true, &MoveHit);
     if (MoveHit.bBlockingHit && MoveHit.Time < 0.95f)
     {
-        const FVector Remain = NewVel * (DeltaSeconds * (1.f - MoveHit.Time));
+        FlySteerMemory.NextSteerEvalAt = 0.0;
+        const FVector Remain = Drive * (1.f - MoveHit.Time);
         const FVector Slide = FVector::VectorPlaneProject(Remain, MoveHit.ImpactNormal);
         if (!Slide.IsNearlyZero())
         {
-            AddActorWorldOffset(Slide, true);
+            AddActorWorldOffset(Contacts?Contacts->LimitAttackStep(this,Slide):Slide, true);
         }
     }
 }

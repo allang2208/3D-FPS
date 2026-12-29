@@ -1,0 +1,368 @@
+# 本机开发宿主历史记录
+
+## R3/authority.log
+
+- ⟨THREAT_CHECK PASS four possessed player identities⟩
+- ⟨THREAT_CHECK PASS first hit deadline is preserved⟩
+- ⟨THREAT_CHECK PASS strongest of four during first reaction⟩
+- ⟨THREAT_CHECK PASS four distinct sources⟩
+- ⟨THREAT_CHECK PASS equal damage independent of pellet count, zero ignored⟩
+- ⟨THREAT_CHECK PASS minor proximity advantage does not steal aggro⟩
+- ⟨THREAT_CHECK PASS sustained damage transfers focus⟩
+- ⟨THREAT_CHECK PASS anti-ping-pong hold⟩
+- ⟨THREAT_CHECK PASS no mid-control transfer⟩
+- ⟨THREAT_CHECK PASS pending threat wins on release⟩
+- ⟨THREAT_CHECK PASS dead player bypasses switch hold⟩
+- ⟨THREAT_CHECK PASS unpossessed player removed immediately⟩
+- ⟨THREAT_CHECK PASS no stale points after repossession⟩
+- ⟨THREAT_CHECK PASS scripted duel stays assigned⟩
+- ⟨THREAT_CHECK PASS out-of-room damage cannot pull boss⟩
+- ⟨THREAT_CHECK PASS wall blocks challenger⟩
+- ⟨THREAT_CHECK PASS shared encounter updates owner and board together⟩
+- ⟨THREAT_CHECK PASS opener does not overwrite transferred target⟩
+- ⟨THREAT_CHECK PASS four second half-life⟩
+- ⟨THREAT_CHECK PASS twelve second expiry⟩
+- ⟨THREAT_CHECK PASS close pressure without damage⟩
+- ⟨THREAT_CHECK PASS outer leash enters return⟩
+- ⟨THREAT_CHECK PASS return hit by teammate takes priority over encounter opener⟩
+- ⟨THREAT_CHECK PASS 128 simultaneous challengers limited to 24 expensive checks⟩
+- ⟨THREAT_CHECK PASS crowd makes independent choices⟩
+- ⟨THREAT_RESULT passed=25 failed=0 players=4 hunters=128 changed=64 samples=64 p50_ms=0.6085 p95_ms=0.6899 max_ms=0.7506⟩
+
+## R5/authority-4.log
+
+- ⟨SPACING_PROFILE FatZombie class=FatZombie front=66.0 r=44.0 hh=86.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING FatZombie base=155.0 contact=0.650⟩
+- ⟨SPACING_CHECK PASS FatZombie⟩
+- ⟨SPACING_PROFILE Mutant3 class=Mutant3 front=56.0 r=34.0 hh=85.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING Mutant3 base=150.0 contact=0.130⟩
+- ⟨SPACING_CHECK PASS Mutant3⟩
+- ⟨SPACING_PROFILE NurseZombie class=BP_NurseZombie_C front=56.0 r=34.0 hh=92.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING NurseZombie base=145.0 contact=1.400⟩
+- ⟨SPACING_CHECK PASS NurseZombie⟩
+- ⟨SPACING_PROFILE MinerZombie class=MinerZombie front=56.0 r=29.0 hh=91.5 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING MinerZombie base=190.0 contact=0.560⟩
+- ⟨SPACING_CHECK PASS MinerZombie⟩
+- ⟨SPACING_PROFILE HammerMinerZombie class=HammerMinerZombie front=56.0 r=29.0 hh=91.5 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING HammerMinerZombie base=158.0 contact=0.440⟩
+- ⟨SPACING_CHECK PASS HammerMinerZombie⟩
+- ⟨SPACING_PROFILE LanternMinerZombie class=LanternMinerZombie front=56.0 r=29.0 hh=91.5 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING LanternMinerZombie base=175.0 contact=0.640⟩
+- ⟨SPACING_CHECK PASS LanternMinerZombie⟩
+- ⟨SPACING_PROFILE DemolisherMinerZombie class=DemolisherMinerZombie front=56.0 r=29.0 hh=91.5 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING DemolisherMinerZombie base=145.0 contact=0.440⟩
+- ⟨SPACING_CHECK PASS DemolisherMinerZombie⟩
+- ⟨SPACING_PROFILE ForemanZombie class=ForemanZombie front=64.0 r=40.0 hh=118.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING ForemanZombie base=506.7 contact=0.450⟩
+- ⟨SPACING_CHECK PASS ForemanZombie⟩
+- ⟨SPACING_PROFILE CrystalCorruptedMiner class=CrystalCorruptedMiner front=56.0 r=31.0 hh=91.5 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING CrystalCorruptedMiner base=190.0 contact=0.540⟩
+- ⟨SPACING_CHECK PASS CrystalCorruptedMiner⟩
+- ⟨SPACING_PROFILE SupportBeamBrute class=SupportBeamBrute front=66.0 r=42.0 hh=109.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING SupportBeamBrute base=186.7 contact=0.453⟩
+- ⟨SPACING_CHECK PASS SupportBeamBrute⟩
+- ⟨SPACING_PROFILE BlueCrystalOreSpider class=BlueCrystalOreSpider front=96.0 r=60.0 hh=80.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING BlueCrystalOreSpider base=233.3 contact=1.100⟩
+- ⟨SPACING_CHECK PASS BlueCrystalOreSpider⟩
+- ⟨SPACING_PROFILE BlueCrystalResearcher class=BlueCrystalResearcher front=64.0 r=40.0 hh=96.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING BlueCrystalResearcher base=240.0 contact=0.700⟩
+- ⟨SPACING_CHECK PASS BlueCrystalResearcher⟩
+- ⟨SPACING_PROFILE FreshlyCorruptedResearcher class=FreshlyCorruptedResearcher front=58.0 r=34.0 hh=86.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING FreshlyCorruptedResearcher base=240.0 contact=0.700⟩
+- ⟨SPACING_CHECK PASS FreshlyCorruptedResearcher⟩
+- ⟨SPACING_PROFILE BlueCrystalKnight class=BlueCrystalKnight front=75.0 r=55.0 hh=102.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS BlueCrystalKnight⟩
+- ⟨SPACING_PROFILE ScorchedFireMage class=ScorchedFireMage front=64.0 r=44.0 hh=102.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS ScorchedFireMage⟩
+- ⟨SPACING_PROFILE BlueCrystalSeveredHand class=BlueCrystalSeveredHand front=28.0 r=20.0 hh=20.0 shield=1 movement=CharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS BlueCrystalSeveredHand⟩
+- ⟨SPACING_PROFILE MagicCrystalConstruct class=MagicCrystalConstructBoss front=83.0 r=75.0 hh=128.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS MagicCrystalConstruct⟩
+- ⟨SPACING_PROFILE MagicCrystalObelisk class=MagicCrystalObelisk front=118.0 r=110.0 hh=360.0 shield=1 movement=CharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS MagicCrystalObelisk⟩
+- ⟨SPACING_PROFILE SymbioticHeart class=SymbioticHeartBoss front=80.0 r=72.0 hh=132.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS SymbioticHeart⟩
+- ⟨SPACING_PROFILE AbyssalChoirMatriarch class=AbyssalChoirMatriarch front=229.0 r=225.0 hh=225.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS AbyssalChoirMatriarch⟩
+- ⟨SPACING_PROFILE GantryWinchJuggernaut class=GantryWinchJuggernautBoss front=84.0 r=76.0 hh=148.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS GantryWinchJuggernaut⟩
+- ⟨SPACING_PROFILE MimicSprite class=MimicSpriteBoss front=56.0 r=34.0 hh=82.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING MimicSprite base=225.0 contact=0.280⟩
+- ⟨SPACING_CHECK PASS MimicSprite⟩
+- ⟨SPACING_PROFILE ChestSerpent class=ChestSerpentElite front=98.0 r=64.0 hh=88.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING ChestSerpent base=183.3 contact=0.420⟩
+- ⟨SPACING_CHECK PASS ChestSerpent⟩
+- ⟨SPACING_PROFILE ShadowWidow class=ShadowWidowLord front=67.0 r=45.0 hh=113.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING ShadowWidow base=460.0 contact=1.400⟩
+- ⟨SPACING_CHECK PASS ShadowWidow⟩
+- ⟨SPACING_PROFILE WitchRebuilt class=WitchRebuiltMonster front=56.0 r=34.0 hh=94.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING WitchRebuilt base=800.0 contact=0.000⟩
+- ⟨SPACING_CHECK PASS WitchRebuilt⟩
+- ⟨SPACING_PROFILE LanternHusk class=LanternHuskMonster front=52.0 r=34.0 hh=96.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS LanternHusk⟩
+- ⟨SPACING_PROFILE CandleHusk class=CandleHuskMonster front=52.0 r=34.0 hh=96.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS CandleHusk⟩
+- ⟨SPACING_PROFILE BriarHood class=BriarHoodMonster front=52.0 r=34.0 hh=96.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS BriarHood⟩
+- ⟨SPACING_PROFILE DrownedNun class=DrownedNunLord front=60.0 r=34.0 hh=96.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS DrownedNun⟩
+- ⟨SPACING_PROFILE SteleCantor class=SteleCantorLord front=76.0 r=46.0 hh=124.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS SteleCantor⟩
+- ⟨SPACING_PROFILE BelltailSerpent class=BelltailSerpentLord front=66.0 r=46.0 hh=102.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS BelltailSerpent⟩
+- ⟨SPACING_PROFILE ChainWatcher class=ChainWatcherMonster front=68.0 r=48.0 hh=145.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS ChainWatcher⟩
+- ⟨SPACING_PROFILE EyelessWatcher class=EyelessWatcherMonster front=68.0 r=48.0 hh=145.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS EyelessWatcher⟩
+- ⟨SPACING_PROFILE RootseerLord class=RootseerLordMonster front=78.0 r=70.0 hh=200.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS RootseerLord⟩
+- ⟨SPACING_PROFILE PriestessGuard class=PriestessGuardLord front=40.0 r=34.0 hh=92.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS PriestessGuard⟩
+- ⟨SPACING_PROFILE AshenHornbearer class=AshenHornbearerLord front=132.0 r=62.0 hh=102.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS AshenHornbearer⟩
+- ⟨SPACING_PROFILE CrimsonAntlerMoth class=CrimsonAntlerMoth front=110.0 r=62.0 hh=148.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS CrimsonAntlerMoth⟩
+- ⟨SPACING_PROFILE Loadbearer class=LoadbearerLord front=113.0 r=105.0 hh=152.5 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS Loadbearer⟩
+- ⟨SPACING_PROFILE DarkHighPriest class=DarkHighPriestBoss front=76.0 r=70.0 hh=160.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING DarkHighPriest base=1120.0 contact=1.400⟩
+- ⟨SPACING_CHECK PASS DarkHighPriest⟩
+- ⟨SPACING_PROFILE FleshHand class=BP_FleshHand_C front=82.0 r=62.0 hh=102.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS FleshHand⟩
+- ⟨SPACING_PROFILE FleshHandMinion class=BP_FleshHandMinion_C front=32.0 r=26.0 hh=38.0 shield=0 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS FleshHandMinion⟩
+- ⟨SPACING_PROFILE HandBrain class=BP_HandBrain_C front=82.0 r=62.0 hh=102.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS HandBrain⟩
+- ⟨SPACING_PROFILE PoisonMaggot class=BP_PoisonMaggot_C front=78.0 r=70.0 hh=70.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS PoisonMaggot⟩
+- ⟨SPACING_PROFILE Wolf class=BP_WolfMonster_C front=80.0 r=34.0 hh=60.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_BITE Wolf predictive=0 trigger=195.0 sphere=30.0⟩
+- ⟨SPACING_CHECK PASS Wolf⟩
+- ⟨SPACING_PROFILE ForestWolf class=ForestWolfMonster front=80.0 r=34.0 hh=60.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_BITE ForestWolf predictive=1 trigger=250.0 sphere=38.0⟩
+- ⟨SPACING_CHECK PASS ForestWolf⟩
+- ⟨SPACING_PROFILE GrizzlyBear class=GrizzlyBearMonster front=305.0 r=124.0 hh=150.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS GrizzlyBear⟩
+- ⟨SPACING_PROFILE WildlifeDeerDoe class=BP_WL_DeerDoe_C front=66.0 r=38.0 hh=62.0 shield=1 movement=species⟩
+- ⟨SPACING_CHECK PASS WildlifeDeerDoe⟩
+- ⟨SPACING_PROFILE WildlifeDeerStag class=BP_WL_DeerStag_C front=70.0 r=42.0 hh=68.0 shield=1 movement=species⟩
+- ⟨SPACING_CHECK PASS WildlifeDeerStag⟩
+- ⟨SPACING_PROFILE WildlifeBoar class=BP_WL_Pig_C front=74.0 r=46.0 hh=58.0 shield=1 movement=species⟩
+- ⟨SPACING_CHECK PASS WildlifeBoar⟩
+- ⟨SPACING_PROFILE WildlifeFox class=BP_WL_Fox_C front=0.0 r=28.0 hh=42.0 shield=0 movement=species⟩
+- ⟨SPACING_CHECK PASS WildlifeFox⟩
+- ⟨SPACING_PROFILE WildlifeCrow class=BP_WL_Crow_C front=0.0 r=16.0 hh=20.0 shield=0 movement=species⟩
+- ⟨SPACING_CHECK PASS WildlifeCrow⟩
+- ⟨SPACING_PROFILE ZombieDog class=BP_ZombieDog_C front=80.0 r=34.0 hh=60.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_BITE ZombieDog predictive=0 trigger=195.0 sphere=30.0⟩
+- ⟨SPACING_CHECK PASS ZombieDog⟩
+- ⟨SPACING_PROFILE InfectedDog class=BP_InfectedDog_C front=80.0 r=34.0 hh=60.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_BITE InfectedDog predictive=1 trigger=195.0 sphere=30.0⟩
+- ⟨SPACING_CHECK PASS InfectedDog⟩
+- ⟨SPACING_PROFILE FacelessSecurity class=BP_FacelessSecurity_C front=56.0 r=34.0 hh=92.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING FacelessSecurity base=145.0 contact=0.590⟩
+- ⟨SPACING_CHECK PASS FacelessSecurity⟩
+- ⟨SPACING_PROFILE FacelessReceptionist class=BP_FacelessReceptionist_C front=56.0 r=34.0 hh=92.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING FacelessReceptionist base=145.0 contact=1.400⟩
+- ⟨SPACING_CHECK PASS FacelessReceptionist⟩
+- ⟨SPACING_PROFILE FacelessResearcher class=BP_FacelessResearcher_C front=56.0 r=34.0 hh=94.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING FacelessResearcher base=145.0 contact=1.400⟩
+- ⟨SPACING_CHECK PASS FacelessResearcher⟩
+- ⟨SPACING_PROFILE LivingStaffMale class=BP_LivingStaffMale_C front=56.0 r=34.0 hh=92.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING LivingStaffMale base=145.0 contact=0.590⟩
+- ⟨SPACING_CHECK PASS LivingStaffMale⟩
+- ⟨SPACING_PROFILE LivingStaffFemaleA class=BP_LivingStaffFemaleA_C front=56.0 r=34.0 hh=92.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING LivingStaffFemaleA base=145.0 contact=1.400⟩
+- ⟨SPACING_CHECK PASS LivingStaffFemaleA⟩
+- ⟨SPACING_PROFILE LivingStaffFemaleB class=BP_LivingStaffFemaleB_C front=56.0 r=34.0 hh=94.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING LivingStaffFemaleB base=145.0 contact=1.400⟩
+- ⟨SPACING_CHECK PASS LivingStaffFemaleB⟩
+- ⟨SPACING_PROFILE EcologyGardener class=BP_EcologyGardener_C front=56.0 r=34.0 hh=94.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING EcologyGardener base=145.0 contact=1.400⟩
+- ⟨SPACING_CHECK PASS EcologyGardener⟩
+- ⟨SPACING_PROFILE CargoPorter class=BP_CargoPorter_C front=56.0 r=34.0 hh=92.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING CargoPorter base=145.0 contact=0.590⟩
+- ⟨SPACING_CHECK PASS CargoPorter⟩
+- ⟨SPACING_PROFILE CargoTechnician class=BP_CargoTechnician_C front=56.0 r=34.0 hh=92.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING CargoTechnician base=145.0 contact=0.590⟩
+- ⟨SPACING_CHECK PASS CargoTechnician⟩
+- ⟨SPACING_PROFILE NightWardenRig class=BP_NightWarden_C front=52.0 r=34.0 hh=85.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS NightWardenRig⟩
+- ⟨SPACING_PROFILE BellowSacLobber class=BP_BellowSacLobber_C front=90.0 r=62.0 hh=90.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_BITE BellowSacLobber predictive=0 trigger=210.0 sphere=30.0⟩
+- ⟨SPACING_CHECK PASS BellowSacLobber⟩
+- ⟨SPACING_PROFILE LurkerM08 class=BP_LurkerM08_C front=86.0 r=70.0 hh=70.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_BITE LurkerM08 predictive=1 trigger=165.0 sphere=38.0⟩
+- ⟨SPACING_CHECK PASS LurkerM08⟩
+- ⟨SPACING_PROFILE MantisM27 class=BP_MantisM27_C front=56.0 r=34.0 hh=96.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING MantisM27 base=190.0 contact=0.250⟩
+- ⟨SPACING_CHECK PASS MantisM27⟩
+- ⟨SPACING_PROFILE HundredEyedSlag class=HundredEyedSlagMonster front=78.0 r=70.0 hh=70.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS HundredEyedSlag⟩
+- ⟨SPACING_PROFILE HangingBellM09 class=HangingBellM09 front=91.0 r=85.0 hh=137.0 shield=1 movement=CharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS HangingBellM09⟩
+- ⟨SPACING_PROFILE SpiralPillarM14 class=BP_SpiralPillarM14_C front=118.0 r=110.0 hh=150.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS SpiralPillarM14⟩
+- ⟨SPACING_PROFILE VortexCofferM25 class=BP_VortexCofferM25_C front=229.0 r=225.0 hh=225.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS VortexCofferM25⟩
+- ⟨SPACING_PROFILE BlindSupplicantM07 class=BP_BlindSupplicantM07_C front=72.0 r=50.0 hh=155.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_TIMING BlindSupplicantM07 base=220.0 contact=0.470⟩
+- ⟨SPACING_CHECK PASS BlindSupplicantM07⟩
+- ⟨SPACING_PROFILE BoundCongregate class=BP_BoundCongregate_C front=229.0 r=225.0 hh=225.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS BoundCongregate⟩
+- ⟨SPACING_PROFILE M10Mawcrawler class=BP_M10Mawcrawler_C front=229.0 r=225.0 hh=225.0 shield=1 movement=M10MovementComponent⟩
+- ⟨SPACING_CHECK PASS M10Mawcrawler⟩
+- ⟨SPACING_PROFILE RootCrownRig class=BP_RootCrownRigPreview_C front=179.0 r=175.0 hh=175.0 shield=1 movement=RootCrownMovementComponent⟩
+- ⟨SPACING_CHECK PASS RootCrownRig⟩
+- ⟨SPACING_PROFILE IncineratorBossM66Rig class=BP_M66RigPreview_C front=108.0 r=100.0 hh=190.0 shield=1 movement=M66MovementComponent⟩
+- ⟨SPACING_CHECK PASS IncineratorBossM66Rig⟩
+- ⟨SPACING_PROFILE HeQue class=BP_HeQue_C front=229.0 r=225.0 hh=225.0 shield=1 movement=HeQueMovementComponent⟩
+- ⟨SPACING_CHECK PASS HeQue⟩
+- ⟨SPACING_PROFILE UnknownMelee10 class=UnknownHumanoid front=52.0 r=34.0 hh=92.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS UnknownMelee10⟩
+- ⟨SPACING_PROFILE UnknownMelee20 class=UnknownHumanoid front=52.0 r=34.0 hh=92.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS UnknownMelee20⟩
+- ⟨SPACING_PROFILE UnknownMelee30 class=UnknownHumanoid front=52.0 r=34.0 hh=92.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS UnknownMelee30⟩
+- ⟨SPACING_PROFILE UnknownGun10 class=UnknownHumanoid front=52.0 r=34.0 hh=92.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS UnknownGun10⟩
+- ⟨SPACING_PROFILE UnknownGun20 class=UnknownHumanoid front=52.0 r=34.0 hh=92.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS UnknownGun20⟩
+- ⟨SPACING_PROFILE UnknownGun30 class=UnknownHumanoid front=52.0 r=34.0 hh=92.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS UnknownGun30⟩
+- ⟨SPACING_PROFILE UnknownMagic10 class=UnknownHumanoid front=52.0 r=34.0 hh=92.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS UnknownMagic10⟩
+- ⟨SPACING_PROFILE UnknownMagic20 class=UnknownHumanoid front=52.0 r=34.0 hh=92.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS UnknownMagic20⟩
+- ⟨SPACING_PROFILE UnknownMagic30 class=UnknownHumanoid front=52.0 r=34.0 hh=92.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS UnknownMagic30⟩
+- ⟨SPACING_PROFILE UnknownBow10 class=UnknownHumanoid front=52.0 r=34.0 hh=92.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS UnknownBow10⟩
+- ⟨SPACING_PROFILE UnknownBow20 class=UnknownHumanoid front=52.0 r=34.0 hh=92.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS UnknownBow20⟩
+- ⟨SPACING_PROFILE UnknownBow30 class=UnknownHumanoid front=52.0 r=34.0 hh=92.0 shield=1 movement=MonsterCharacterMovementComponent⟩
+- ⟨SPACING_CHECK PASS UnknownBow30⟩
+- ⟨SPACING_CHECK PASS loaded catalogue⟩
+- ⟨SPACING_STRIDE hz=15 distance=85.00⟩
+- ⟨SPACING_CHECK PASS bounded follow through lock⟩
+- ⟨SPACING_STRIDE hz=60 distance=85.00⟩
+- ⟨SPACING_CHECK PASS bounded follow through lock⟩
+- ⟨SPACING_STRIDE hz=120 distance=85.00⟩
+- ⟨SPACING_CHECK PASS bounded follow through lock⟩
+- ⟨SPACING_CHECK PASS lost primary still guards teammate⟩
+- ⟨SPACING_CHECK PASS teammate in path and preserved vertical velocity⟩
+- ⟨SPACING_CHECK PASS separating motion⟩
+- ⟨SPACING_CHECK PASS swept charge uses the same bound⟩
+- ⟨SPACING_CHECK PASS airborne guard preserves arc⟩
+- ⟨SPACING_COUNTER WolfMonster reach=90 single=1 area=1 distance=72.1⟩
+- ⟨SPACING_COUNTER WolfMonster reach=120 single=1 area=1 distance=72.1⟩
+- ⟨SPACING_COUNTER WolfMonster reach=150 single=1 area=1 distance=72.1⟩
+- ⟨SPACING_COUNTER WolfMonster reach=180 single=1 area=1 distance=72.1⟩
+- ⟨SPACING_FRONT WolfMonster real=1 planar=66.69⟩
+- ⟨SPACING_BODY WolfMonster low=1 quick=CharacterMesh0 sector=1 mesh=SK_Wolf_Gameplay guard=1⟩
+- ⟨SPACING_CHECK PASS wolf mesh 180⟩
+- ⟨SPACING_CHECK PASS sector excludes camera shields⟩
+- ⟨SPACING_CHECK PASS low wolf mesh⟩
+- ⟨SPACING_CHECK PASS offset blade uses full 150 cm from owner on miss⟩
+- ⟨SPACING_CHECK PASS no short-range phantom hit⟩
+- ⟨SPACING_CHECK PASS one hit per swing⟩
+- ⟨SPACING_HAND_SAMPLE WolfMonster extended52=1⟩
+- ⟨SPACING_CHECK PASS wall blocks low and sector contact⟩
+- ⟨SPACING_COUNTER GrizzlyBearMonster reach=90 single=0 area=0 distance=0.0⟩
+- ⟨SPACING_COUNTER GrizzlyBearMonster reach=120 single=1 area=1 distance=118.2⟩
+- ⟨SPACING_COUNTER GrizzlyBearMonster reach=150 single=1 area=1 distance=118.2⟩
+- ⟨SPACING_COUNTER GrizzlyBearMonster reach=180 single=1 area=1 distance=118.2⟩
+- ⟨SPACING_FRONT GrizzlyBearMonster real=1 planar=120.62⟩
+- ⟨SPACING_BODY GrizzlyBearMonster low=1 quick=CharacterMesh0 sector=1 mesh=SK_GrizzlyCombat guard=1⟩
+- ⟨SPACING_CHECK PASS bear mesh 180⟩
+- ⟨SPACING_CHECK PASS sector excludes camera shields⟩
+- ⟨SPACING_CHECK PASS bear forebody⟩
+- ⟨SPACING_CHECK PASS offset blade uses full 150 cm from owner on miss⟩
+- ⟨SPACING_CHECK PASS no short-range phantom hit⟩
+- ⟨SPACING_CHECK PASS one hit per swing⟩
+- ⟨SPACING_HAND_SAMPLE GrizzlyBearMonster extended52=1⟩
+- ⟨SPACING_CHECK PASS wall blocks low and sector contact⟩
+- ⟨SPACING_SUMMARY entries=88 classes=77 passed=111 failed=0⟩
+
+## R6/camera.log
+
+- ⟨CAMERA_SIZE FatZombie guards=1 socketScale=100.000 radiusCm=20.00⟩
+- ⟨CAMERA_GUARD PASS FatZombie size and channels⟩
+- ⟨CAMERA_GUARD PASS FatZombie first and third person clear at 7 m⟩
+- ⟨CAMERA_GUARD PASS FatZombie close camera still blocked⟩
+- ⟨CAMERA_PAIR old=2000.00 new=20.00 first=1 third=1⟩
+- ⟨CAMERA_GUARD PASS FatZombie old attachment reproduces both obstructions⟩
+- ⟨CAMERA_GUARD PASS FatZombie socket tracking across attack⟩
+- ⟨CAMERA_SIZE Mutant3 guards=1 socketScale=100.000 radiusCm=20.00⟩
+- ⟨CAMERA_GUARD PASS Mutant3 size and channels⟩
+- ⟨CAMERA_GUARD PASS Mutant3 first and third person clear at 7 m⟩
+- ⟨CAMERA_GUARD PASS Mutant3 close camera still blocked⟩
+- ⟨CAMERA_SIZE ChainWatcher guards=1 socketScale=100.000 radiusCm=20.00⟩
+- ⟨CAMERA_GUARD PASS ChainWatcher size and channels⟩
+- ⟨CAMERA_GUARD PASS ChainWatcher first and third person clear at 7 m⟩
+- ⟨CAMERA_GUARD PASS ChainWatcher close camera still blocked⟩
+- ⟨CAMERA_SIZE EyelessWatcher guards=1 socketScale=100.000 radiusCm=20.00⟩
+- ⟨CAMERA_GUARD PASS EyelessWatcher size and channels⟩
+- ⟨CAMERA_GUARD PASS EyelessWatcher first and third person clear at 7 m⟩
+- ⟨CAMERA_GUARD PASS EyelessWatcher close camera still blocked⟩
+- ⟨CAMERA_SIZE HandBrain guards=1 socketScale=100.000 radiusCm=20.00⟩
+- ⟨CAMERA_GUARD PASS HandBrain size and channels⟩
+- ⟨CAMERA_GUARD PASS HandBrain first and third person clear at 7 m⟩
+- ⟨CAMERA_GUARD PASS HandBrain close camera still blocked⟩
+- ⟨CAMERA_SIZE PoisonMaggot guards=1 socketScale=100.000 radiusCm=20.00⟩
+- ⟨CAMERA_GUARD PASS PoisonMaggot size and channels⟩
+- ⟨CAMERA_GUARD PASS PoisonMaggot first and third person clear at 7 m⟩
+- ⟨CAMERA_GUARD PASS PoisonMaggot close camera still blocked⟩
+- ⟨CAMERA_SIZE InfectedDog guards=3 socketScale=100.000 radiusCm=25.00⟩
+- ⟨CAMERA_GUARD PASS InfectedDog size and channels⟩
+- ⟨CAMERA_GUARD PASS InfectedDog first and third person clear at 7 m⟩
+- ⟨CAMERA_GUARD PASS InfectedDog close camera still blocked⟩
+- ⟨CAMERA_SIZE LurkerM08 guards=1 socketScale=100.000 radiusCm=20.00⟩
+- ⟨CAMERA_GUARD PASS LurkerM08 size and channels⟩
+- ⟨CAMERA_GUARD PASS LurkerM08 first and third person clear at 7 m⟩
+- ⟨CAMERA_GUARD PASS LurkerM08 close camera still blocked⟩
+- ⟨CAMERA_SIZE M10Mawcrawler guards=1 socketScale=100.000 radiusCm=20.00⟩
+- ⟨CAMERA_GUARD PASS M10Mawcrawler size and channels⟩
+- ⟨CAMERA_GUARD PASS M10Mawcrawler first and third person clear at 7 m⟩
+- ⟨CAMERA_GUARD PASS M10Mawcrawler close camera still blocked⟩
+- ⟨CAMERA_SIZE SpiralPillarM14 guards=2 socketScale=100.000 radiusCm=34.00⟩
+- ⟨CAMERA_GUARD PASS SpiralPillarM14 size and channels⟩
+- ⟨CAMERA_GUARD PASS SpiralPillarM14 first and third person clear at 7 m⟩
+- ⟨CAMERA_GUARD PASS SpiralPillarM14 close camera still blocked⟩
+- ⟨CAMERA_SIZE ForestWolf guards=3 socketScale=1.000 radiusCm=25.00⟩
+- ⟨CAMERA_GUARD PASS ForestWolf size and channels⟩
+- ⟨CAMERA_GUARD PASS ForestWolf first and third person clear at 7 m⟩
+- ⟨CAMERA_GUARD PASS ForestWolf close camera still blocked⟩
+- ⟨CAMERA_SIZE GrizzlyBear guards=6 socketScale=2.000 radiusCm=54.00⟩
+- ⟨CAMERA_GUARD PASS GrizzlyBear size and channels⟩
+- ⟨CAMERA_GUARD PASS GrizzlyBear first and third person clear at 7 m⟩
+- ⟨CAMERA_GUARD PASS GrizzlyBear close camera still blocked⟩
+- ⟨CAMERA_SIZE CrimsonAntlerMoth guards=2 socketScale=3.000 radiusCm=66.00⟩
+- ⟨CAMERA_GUARD PASS CrimsonAntlerMoth size and channels⟩
+- ⟨CAMERA_GUARD PASS CrimsonAntlerMoth first and third person clear at 7 m⟩
+- ⟨CAMERA_GUARD PASS CrimsonAntlerMoth close camera still blocked⟩
+- ⟨CAMERA_SIZE DarkHighPriest guards=1 socketScale=1.580 radiusCm=28.44⟩
+- ⟨CAMERA_GUARD PASS DarkHighPriest size and channels⟩
+- ⟨CAMERA_GUARD PASS DarkHighPriest first and third person clear at 7 m⟩
+- ⟨CAMERA_GUARD PASS DarkHighPriest close camera still blocked⟩
+- ⟨CAMERA_SIZE BelltailSerpent guards=2 socketScale=1.000 radiusCm=36.00⟩
+- ⟨CAMERA_GUARD PASS BelltailSerpent size and channels⟩
+- ⟨CAMERA_GUARD PASS BelltailSerpent first and third person clear at 7 m⟩
+- ⟨CAMERA_GUARD PASS BelltailSerpent close camera still blocked⟩
+- ⟨CAMERA_SIZE AshenHornbearer guards=3 socketScale=1.000 radiusCm=34.00⟩
+- ⟨CAMERA_GUARD PASS AshenHornbearer size and channels⟩
+- ⟨CAMERA_GUARD PASS AshenHornbearer first and third person clear at 7 m⟩
+- ⟨CAMERA_GUARD PASS AshenHornbearer close camera still blocked⟩
+- ⟨CAMERA_SIZE ChestSerpent guards=2 socketScale=1.000 radiusCm=32.00⟩
+- ⟨CAMERA_GUARD PASS ChestSerpent size and channels⟩
+- ⟨CAMERA_GUARD PASS ChestSerpent first and third person clear at 7 m⟩
+- ⟨CAMERA_GUARD PASS ChestSerpent close camera still blocked⟩
+- ⟨CAMERA_SIZE BlueCrystalOreSpider guards=2 socketScale=1.000 radiusCm=26.00⟩
+- ⟨CAMERA_GUARD PASS BlueCrystalOreSpider size and channels⟩
+- ⟨CAMERA_GUARD PASS BlueCrystalOreSpider first and third person clear at 7 m⟩
+- ⟨CAMERA_GUARD PASS BlueCrystalOreSpider close camera still blocked⟩
+- ⟨CAMERA_SIZE SteleCantor guards=2 socketScale=1.000 radiusCm=28.00⟩
+- ⟨CAMERA_GUARD PASS SteleCantor size and channels⟩
+- ⟨CAMERA_GUARD PASS SteleCantor first and third person clear at 7 m⟩
+- ⟨CAMERA_GUARD PASS SteleCantor close camera still blocked⟩
+- ⟨CAMERA_SUMMARY samples=19 passed=59 failed=0⟩

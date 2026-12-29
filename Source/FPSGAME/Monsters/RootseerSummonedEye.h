@@ -171,6 +171,8 @@ private:
 
 	TArray<FTransform> StreamPoses;
 	TWeakObjectPtr<APawn> ActiveTarget;
+	TWeakObjectPtr<APawn> RecentAttacker;
+	double AttackerUntil = -1.;
 	FVector ServerAimDir = FVector::ForwardVector;
 	FVector LastVisibleAimPoint = FVector::ZeroVector;
 	FVector SmoothedClientBeamEnd = FVector::ZeroVector;

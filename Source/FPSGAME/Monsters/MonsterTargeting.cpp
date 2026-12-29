@@ -1,4 +1,5 @@
 #include "MonsterTargeting.h"
+#include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "../Movement/HorseRiderComponent.h"
 #include "../Movement/StableRidingHorse.h"
 #include "../FPSGAMECharacter.h"
@@ -10,6 +11,7 @@
 #include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerState.h"
 
 namespace
 {
@@ -103,6 +105,19 @@ bool MonsterTargeting::IsOpponentPawn(const APawn* Pawn)
     return IsValid(Pawn) && (Pawn->IsPlayerControlled() || IsActiveArtisan(Pawn) || IsActivePlayerAlly(Pawn));
 }
 
+void MonsterTargeting::GatherNearbyHostiles(const APawn* Ally,float Radius,TArray<APawn*>& Out)
+{
+    Out.Reset();
+    if (!IsValid(Ally) || Radius <= 0.f || !Ally->GetWorld()) return;
+    TArray<FOverlapResult> Contacts;
+    Ally->GetWorld()->OverlapMultiByObjectType(Contacts,Ally->GetActorLocation(),FQuat::Identity,
+        FCollisionObjectQueryParams(ECC_Pawn),FCollisionShape::MakeSphere(Radius));
+    for (const auto& Hit : Contacts)
+        if (auto* P = Cast<APawn>(Hit.GetActor()); IsValid(P) && P!=Ally && !P->IsPlayerControlled() &&
+            !P->ActorHasTag(TEXT("Friendly")) && !Out.Contains(P) && P->FindComponentByClass<UMonsterCombatComponent>())
+            Out.Add(P);
+}
+
 bool MonsterTargeting::IsLivingOpponent(const APawn* Pawn)
 {
     if (!IsValid(Pawn) || !Pawn->HasActorBegunPlay()) return false;
@@ -110,6 +125,25 @@ bool MonsterTargeting::IsLivingOpponent(const APawn* Pawn)
     if (!Pawn->GetController() || Pawn->GetController()->GetPawn() != Pawn) return false;
     const auto* Health = Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
     return !Health || !Health->IsDead();
+}
+
+bool MonsterTargeting::CanAcquireOpponent(const APawn* Pawn)
+{
+    if (!IsLivingOpponent(Pawn) || Pawn->IsActorBeingDestroyed()) return false;
+    if (!Pawn->IsPlayerControlled()) return true;
+    if (const auto* State=Pawn->GetPlayerState(); State && (State->IsInactive() || State->IsOnlyASpectator())) return false;
+    return !Pawn->GetController()->IsActorBeingDestroyed() && !UHK416SilentHunterPulseComponent::IsStealthedActor(Pawn);
+}
+
+APawn* MonsterTargeting::DamageSourcePawn(AController* Controller, AActor* Causer)
+{
+    APawn* Source = IsValid(Controller) ? Controller->GetPawn().Get() : nullptr;
+    if (!IsValid(Source) && IsValid(Causer))
+    {
+        Source = Cast<APawn>(Causer);
+        if (!Source) Source = Causer->GetInstigator();
+    }
+    return IsValid(Source) ? Cast<APawn>(DamageRecipient(Source)) : nullptr;
 }
 
 void MonsterTargeting::GatherAreaOpponents(UWorld* World, const FVector& Origin, float Radius, TArray<APawn*>& Out)

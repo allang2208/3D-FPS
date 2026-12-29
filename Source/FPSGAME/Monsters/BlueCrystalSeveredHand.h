@@ -127,6 +127,10 @@ private:
     UPROPERTY(ReplicatedUsing=OnRep_HitReaction) uint8 HitReactionSerial = 0;
     TWeakObjectPtr<ABlueCrystalKnight> OwnerKnight;
     TWeakObjectPtr<APawn> CurrentTarget;
+    TWeakObjectPtr<APawn> RecentAttacker;
+    FVector StandaloneHome = FVector::ZeroVector;
+    double AttackerUntil = -1.;
+    double TargetMemoryUntil = -1.;
     TSet<TWeakObjectPtr<AActor>> PunchHitActors;
     FTimerHandle ShatterBurstTimer;
     float PunchCooldownRemaining = 0.65f;

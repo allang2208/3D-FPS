@@ -5,6 +5,7 @@
 #include "../Movement/HorseRiderComponent.h"
 #include "../Movement/StableRidingHorse.h"
 #include "../Movement/EntityBodyContact.h"
+#include "../Monsters/MonsterMeleeSpacing.h"
 #include "../Movement/FPSCharacterMovementComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "../Production/ProductionToolComponent.h"
@@ -44,7 +45,7 @@ bool ResolveCloseActorCameraPoint(const AFPSGAMECharacter& Pawn,FVector& WorldPo
         FPSMove->AppendLeapCameraIgnoredActors(Params);
     if(ContactSub)
         ContactSub->AppendPassthroughIgnoredActors(&Pawn,Params);
-    constexpr float CloseEyeRadius=9.5f;
+    constexpr float CloseEyeRadius=MonsterMeleeSpacing::EyeProbe;
     const auto Shape=FCollisionShape::MakeSphere(CloseEyeRadius);
     FHitResult Hit;
     bool bHitProtected=false;
@@ -69,11 +70,16 @@ bool ResolveCloseActorCameraPoint(const AFPSGAMECharacter& Pawn,FVector& WorldPo
     }
     // A horse or monster turning its head/torso into a stationary player can penetrate the capsule axis.
     // Push the camera cleanly out of the body while guarding against any wall behind the player.
-    FVector Safe=Anchor;
+    // Anchor is at most HH-R above the capsule centre. A low animal can
+    // overlap that point without touching the real, higher eye. Resolve from
+    // the eye in that case, rather than dragging the view down into its jaw.
+    FVector Safe=WorldPoint;
+    if(!World->SweepSingleByChannel(Hit,Safe,Safe+FVector(0,0,.01f),FQuat::Identity,ECC_Camera,Shape,Params)
+        || !Hit.bStartPenetrating || !IsProtectedCameraActor(Hit.GetActor(),ContactSub))return false;
     for(int32 Attempt=0;Attempt<3 && Hit.bStartPenetrating;++Attempt)
     {
         const FVector Step=Hit.Normal*FMath::Min(Hit.PenetrationDepth+1.5f,Capsule->GetScaledCapsuleRadius()*.85f);
-        const FVector Candidate=Safe+Step;
+        const FVector Candidate=WorldPoint+(Safe+Step-WorldPoint).GetClampedToMaxSize(Capsule->GetScaledCapsuleRadius());
         FCollisionQueryParams WallQuery(SCENE_QUERY_STAT(CloseActorCameraWallGuard),false,&Pawn);
         if(Hit.GetActor())WallQuery.AddIgnoredActor(Hit.GetActor());
         FHitResult WallHit;
@@ -103,13 +109,14 @@ void AFPSGAMECharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
                 if(Body->IsThirdPersonViewEnabled())
                     OutResult.Location+=Ride->SaddleViewCorrection();
             }
+        const auto* LeapTool=!Body->IsThirdPersonViewEnabled()?FindComponentByClass<UProductionToolComponent>():nullptr;
+        // Apply reaction & leap collision bounds BEFORE ApplyCameraView evaluates
+        // owner torso occlusion, so wall/slope pushback never exposes FirstPersonLowerBody.
+        Body->ApplyReactionCamera(DeltaTime,OutResult);
         Body->ConstrainCloseCameraPoint(OutResult.Location);
-        Body->ApplyCameraView(OutResult);Body->ApplyReactionCamera(DeltaTime,OutResult);
-        // Additive camera layers are applied after the component transform.
-        // Keep the rendered owner eye inside the same leap collision boundary;
-        // the fixed/rear third-person observation camera has its own contract.
-        if(!Body->IsThirdPersonViewEnabled())
-            if(const auto* Tool=FindComponentByClass<UProductionToolComponent>())Tool->ConstrainLeapStrikeView(OutResult.Location);
+        if(LeapTool)LeapTool->ConstrainLeapStrikeView(OutResult.Location);
+        Body->ApplyCameraView(OutResult);
+        if(LeapTool)LeapTool->ConstrainLeapStrikeView(OutResult.Location);
     }
 }
 
@@ -134,8 +141,8 @@ void UFPSPlayerBodyComponent::UpdateCloseCameraClearance(float Delta)
     const bool bBlocked=ResolveCloseActorCameraPoint(*Character,Safe);
     const FQuat Frame=Character->GetActorQuat();
     const FVector Required=bBlocked?Frame.UnrotateVector(Safe-Desired):FVector::ZeroVector;
-    // Retract immediately (0 latency) when a horse or monster enters the eye envelope so clipping never occurs;
-    // recover smoothly via exponential ease-out (~18/s) once clear to eliminate micro-snaps around turning heads.
+    // Never run depenetration twice on the same eye. If easing back crosses
+    // another body, use the solution computed from the original eye instead.
     if(bBlocked && Required.SizeSquared()>=CloseCameraClearanceOffset.SizeSquared())
         CloseCameraClearanceOffset=Required;
     else
@@ -143,8 +150,11 @@ void UFPSPlayerBodyComponent::UpdateCloseCameraClearance(float Delta)
     if(!CloseCameraClearanceOffset.IsNearlyZero(.05f))
     {
         FVector Applied=Desired+Frame.RotateVector(CloseCameraClearanceOffset);
-        if(ResolveCloseActorCameraPoint(*Character,Applied))
-            CloseCameraClearanceOffset=Frame.UnrotateVector(Applied-Desired);
+        if(!Applied.Equals(Safe,.01f) && ResolveCloseActorCameraPoint(*Character,Applied))
+        {
+            Applied=Safe;
+            CloseCameraClearanceOffset=Required;
+        }
         const FVector BeforeRel=Character->FirstPersonCamera->GetRelativeLocation();
         Character->FirstPersonCamera->SetWorldLocation(Applied);
         AppliedCloseCameraOffset=Character->FirstPersonCamera->GetRelativeLocation()-BeforeRel;
@@ -156,7 +166,16 @@ void UFPSPlayerBodyComponent::ConstrainCloseCameraPoint(FVector& WorldPoint) con
     if(!Character.IsValid()||!Character->IsLocallyControlled()||IsThirdPersonViewEnabled()
         ||IsDeathViewActive()||UFPSFurnitureRestComponent::IsResting(Character.Get())||UPlayerKnockdownComponent::IsKnockedDown(Character.Get())||IsWorkstationIdle()||Character->IsTraversing())
         return;
-    ResolveCloseActorCameraPoint(*Character,WorldPoint);
+    // The first-person component already owns the displacement, including
+    // its weapon attachments. A late reaction can be clipped back to that
+    // component, but must not push just the rendered POV another capsule width.
+    const auto* Camera=Character->FirstPersonCamera.Get();
+    if(!Camera)return;
+    const FVector Eye=Camera->GetComponentLocation();
+    if(WorldPoint.Equals(Eye,.01f))return;
+    FVector Safe=WorldPoint;
+    if(ResolveCloseActorCameraPoint(*Character,Safe))
+        WorldPoint=FVector::DistSquared(Safe,Eye)<=FVector::DistSquared(WorldPoint,Eye)?Safe:Eye;
 }
 
 bool UFPSPlayerBodyComponent::IsThirdPersonViewEnabled() const

@@ -1,6 +1,8 @@
 #include "LoadbearerResonator.h"
 #include "LoadbearerLord.h"
 #include "MonsterAIController.h"
+#include "MonsterCombatComponent.h"
+#include "MonsterTargeting.h"
 #include "../UI/StatusEffectsComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -98,6 +100,8 @@ float ALoadbearerResonator::TakeDamage(float Damage,const FDamageEvent& Event,AC
     }
     const float Applied=FMath::Min(Damage,Health);
     Health=FMath::Max(0.f,Health-Applied);
+    // Only the validated resonator health loss counts, not damage to the lord.
+    Lord->Combat->Threat.Record(Lord,MonsterTargeting::DamageSourcePawn(Source,Causer),Applied);
     HitTime=Lord->Clock();
     ForceNetUpdate();
     if(Health<=0.f)

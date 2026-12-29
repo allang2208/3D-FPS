@@ -273,8 +273,11 @@ void AM10Mawcrawler::BiteContact()
     if(GetWorld()->LineTraceSingleByChannel(JawBlock,GetMesh()->GetSocketLocation(TEXT("body_front")),From,ECC_Visibility,JawQuery))return;
     float Radius=0.f,HalfHeight=0.f;Victim->GetSimpleCollisionCylinder(Radius,HalfHeight);
     const float Horizontal=Delta.Size2D()-Radius;
+    // A jaw already inside the target cylinder has no meaningful forward
+    // vector. Retain the facing check from the torso for that contact alone.
+    const FVector Bearing=Radius>0.f&&Horizontal<=0.f ? From+Delta-GetActorLocation() : Delta;
     if(Horizontal>MouthReach||FMath::Abs(Delta.Z)>HalfHeight+52.5f||
-        FVector::DotProduct(Delta.GetSafeNormal2D(),GetActorForwardVector())<.35f||!CanSee(Victim))return;
+        FVector::DotProduct(Bearing.GetSafeNormal2D(),GetActorForwardVector())<.35f||!CanSee(Victim))return;
     FHitResult Hit;Hit.Location=Hit.ImpactPoint=From+Delta.GetSafeNormal()*FMath::Max(0.f,Delta.Size()-Radius);
     Hit.ImpactNormal=-GetActorForwardVector();
     UGameplayStatics::ApplyPointDamage(Victim,PhysicalAttack,GetActorForwardVector(),Hit,GetController(),this,UEnemyMeleeDamage::StaticClass());

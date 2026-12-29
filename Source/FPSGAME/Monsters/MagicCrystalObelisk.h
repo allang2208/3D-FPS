@@ -115,6 +115,7 @@ private:
     TWeakObjectPtr<APawn> Focus;
     TArray<TWeakObjectPtr<AObeliskResearcher>> Researchers;
     double NextAction = 0.;
+    double NextOpponentScan = 0.;
     double NextSummon = 0.;
     double InterruptedUntil = 0.;
     EObeliskSpell NextSpell = EObeliskSpell::Lance;

@@ -1,4 +1,5 @@
 #include "HeQueMonster.h"
+#include "MonsterTargeting.h"
 #include "FPSCombatHealthComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Engine/World.h"
@@ -19,13 +20,12 @@ APawn* AHeQueMonster::PreferredCombatTarget(APawn* Victim) const
     // Only an already engaged monster may switch to an exposed nearby player.
     // This does not acquire enemies through floors or rewrite perception memory.
     if(!IsValid(Victim)||Busy())return Victim;
+    if(InCloseBand(this,Victim)&&MonsterTargeting::CanAcquireOpponent(Victim)&&HasSweepSight(Victim))return Victim;
     APawn* Nearest=nullptr;float Best=FMath::Square(CloseRange)+1.f;
     for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
     {
         APawn* Candidate=It->Get()?It->Get()->GetPawn().Get():nullptr;
-        if(!Candidate||!Candidate->IsPlayerControlled()||!InCloseBand(this,Candidate))continue;
-        const auto* Vitals=Candidate->FindComponentByClass<UFPSCombatHealthComponent>();
-        if(Vitals&&Vitals->IsDead())continue;
+        if(!Candidate||!Candidate->IsPlayerControlled()||!InCloseBand(this,Candidate)||!MonsterTargeting::CanAcquireOpponent(Candidate))continue;
         const float Distance=FVector::DistSquared2D(GetActorLocation(),Candidate->GetActorLocation());
         if(Distance>=Best||!HasSweepSight(Candidate))continue;
         Nearest=Candidate;Best=Distance;
@@ -35,7 +35,7 @@ APawn* AHeQueMonster::PreferredCombatTarget(APawn* Victim) const
 
 void AHeQueMonster::SetCombatTarget(APawn* Victim)
 {
-    CombatTarget=PreferredCombatTarget(Victim);
+    CombatTarget=Victim;
 }
 
 AHeQueMonster::EAttackChoice AHeQueMonster::ChooseAttack(APawn* Victim) const
@@ -64,13 +64,12 @@ AHeQueMonster::EAttackChoice AHeQueMonster::ChooseAttack(APawn* Victim) const
 
 bool AHeQueMonster::CanAttack(APawn* Victim) const
 {
-    return ChooseAttack(PreferredCombatTarget(Victim))!=EAttackChoice::None;
+    return ChooseAttack(Victim)!=EAttackChoice::None;
 }
 
 bool AHeQueMonster::StartAttack(APawn* Victim)
 {
     if(!HasAuthority())return false;
-    Victim=PreferredCombatTarget(Victim);
     switch(ChooseAttack(Victim))
     {
     case EAttackChoice::Kick:NextCloseAttack=1;return StartSweep(Victim);

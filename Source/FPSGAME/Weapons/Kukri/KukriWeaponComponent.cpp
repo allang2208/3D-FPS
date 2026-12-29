@@ -339,7 +339,7 @@ void UKukriWeaponComponent::TraceBlade(const FTransform& From,const FTransform& 
     const float QueryWidthScale=bAttacking?KukriRhythm::BasicAttackQueryWidthScale:1.f;
     if(Forward>=0.f)
         Contacts.Append(MeleeSmallTargets::QueryQuickAreaContacts(World,P,Aim,Probe,FMath::Max(40.f,BladeReach-Forward),
-            KukriRhythm::QueryRadiusCM*QueryWidthScale,MeleeSmallTargets::LowArcDegrees*QueryWidthScale));
+            KukriRhythm::QueryRadiusCM*QueryWidthScale,MeleeSmallTargets::LowArcDegrees*QueryWidthScale,BladeReach));
     // Scenery: the real edge from root to tip, swept between substeps.
     // Visual length affects scenery contacts only; enemy reach remains BladeReach.
     FFPSAttackQuery Q(SCENE_QUERY_STAT(KukriSwing),false,GetOwner());

@@ -1,4 +1,5 @@
 #include "Mutant3.h"
+#include "MonsterCharacterMovementComponent.h"
 #include "MonsterTargeting.h"
 #include "MonsterDamageBalance.h"
 #include "FatZombieAnimInstance.h"
@@ -110,12 +111,15 @@ bool AMutant3::BuildPounceVelocity(APawn* Victim, FVector& Velocity) const
         const FVector Aim = TargetPosition+Lead*(1.f-.5f*Candidate);
         FVector Planar = Aim-Start;
         Planar.Z = 0.f;
-        FVector Landing = Aim-Planar.GetSafeNormal()*90.f;
+        const float Stand = Capsule->GetScaledCapsuleRadius()+Victim->GetSimpleCollisionRadius()+56.f;
+        if (Planar.Size() <= Stand || Stand > PounceImpactRadius) continue;
+        FVector Landing = Aim-Planar.GetSafeNormal()*Stand;
         FVector Travel = Landing-Start;
         Travel.Z = 0.f;
         Travel = Travel.GetClampedToMaxSize(FMath::Max(1.f, PounceMaxRange));
         Landing.X = Start.X+Travel.X;
         Landing.Y = Start.Y+Travel.Y;
+        if (FVector::DistSquared2D(Aim,Landing)>FMath::Square(PounceImpactRadius)) continue;
         FHitResult Floor;
         if (!GetWorld()->LineTraceSingleByChannel(Floor, Landing+FVector(0,0,120),
             Landing-FVector(0,0,350), ECC_Visibility, Params) || !Move->IsWalkable(Floor)) continue;
@@ -377,6 +381,7 @@ void AMutant3::Tick(float DeltaSeconds)
             // Commit the heading at takeoff; moving aside can evade the pounce.
             SetActorRotation(FRotator(0, Velocity.Rotation().Yaw, 0));
             BeginFeralPhase(EMutant3FeralPhase::Flight, PounceFlightClip, .04f);
+            UMonsterCharacterMovementComponent::GuardTravel(this, PounceFlightSeconds+.4f, true);
             LaunchCharacter(Velocity, true, true);
         }
         break;

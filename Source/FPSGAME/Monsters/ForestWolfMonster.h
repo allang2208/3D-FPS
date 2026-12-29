@@ -34,9 +34,9 @@ public:
     virtual void StartHitPresentation() override;
     virtual void SetHitPresentationTime(float Elapsed, float Remaining) override;
 
-    /** First-person readable melee stand-off clearance beyond capsule-sum (keeps jaws readable without an artificial 2m glass wall). */
+    /** Extra room between the forward body envelope and the victim's capsule. */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ForestWolf|Combat", meta=(ClampMin="20", Units="cm"))
-    float MeleeCameraClearance = 56.f;
+    float MeleeCameraClearance = 66.f;
 
     /** Target overshoot distance behind victim for pass-through parabolic pounce (falls back cleanly if a wall is behind target). */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ForestWolf|Pounce", meta=(ClampMin="60", Units="cm"))
@@ -128,6 +128,8 @@ private:
 
     /** Initial horizontal direction captured at pounce takeoff (bounds mid-air fair homing to +/-16 deg). */
     FVector PounceLaunchDirection = FVector::ForwardVector;
+    // Signed server-side lane offset. Zero denotes a front landing.
+    float PounceLaneOffset = 0.f;
 
     /** Replicated pass-through state: while airborne in pounce, ignore ECC_Pawn (preserving all hard-surface walls/floors!). */
     UPROPERTY(ReplicatedUsing=OnRep_PouncePassThrough)

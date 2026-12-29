@@ -1,5 +1,6 @@
 #include "DrownedNunLord.h"
 #include "MonsterAIController.h"
+#include "MonsterTargeting.h"
 #include "MonsterCharacterMovementComponent.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterCorpseRagdollComponent.h"
@@ -386,8 +387,9 @@ float ADrownedNunLord::TakeDamage(float Damage,const FDamageEvent& Event,AContro
         WardHealth=FMath::Max(0.f,WardHealth-AbsorbedByWard);
         Damage-=AbsorbedByWard;
 
-        APawn* Attacker=EventInstigator?EventInstigator->GetPawn().Get():Cast<APawn>(Causer);
-        if(IsValid(Attacker)&&!Target.IsValid())Target=Attacker;
+        APawn* Attacker=MonsterTargeting::DamageSourcePawn(EventInstigator,Causer);
+        Combat->Threat.Record(this,Attacker,AbsorbedByWard);
+        if(MonsterTargeting::CanAcquireOpponent(Attacker)&&!Target.IsValid())Target=Attacker;
         FVector HitPos=GetActorLocation()+GetActorForwardVector()*DNBalance::WardRadius;
         if(Event.IsOfType(FPointDamageEvent::ClassID))
         {
@@ -427,7 +429,11 @@ float ADrownedNunLord::TakeDamage(float Damage,const FDamageEvent& Event,AContro
         }
         ForceNetUpdate();
         // Fully absorbed by Ward: keep moving and attacking normally without flinching!
-        if(Damage<=0.01f)return AbsorbedByWard;
+        if(Damage<=0.01f)
+        {
+            if(auto* AI=Cast<AMonsterAIController>(GetController()))AI->RememberDamage(Attacker);
+            return AbsorbedByWard;
+        }
     }
 
     const float Applied=FMath::Min(Health,Damage);
@@ -442,7 +448,7 @@ float ADrownedNunLord::TakeDamage(float Damage,const FDamageEvent& Event,AContro
             ColdSteelSkills::AwardKillByOwner(GetGameInstance(),EventInstigator,this,ExperienceReward);
         }
     }
-    else Combat->ReceiveHit(Applied,EventInstigator?EventInstigator->GetPawn().Get():Cast<APawn>(Causer),
+    else Combat->ReceiveHit(Applied,MonsterTargeting::DamageSourcePawn(EventInstigator,Causer),
         MonsterToughness::FormOf(Event.DamageTypeClass));
     return AbsorbedByWard+Applied;
 }

@@ -7,6 +7,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "../Movement/EntityBodyContact.h"
 #include "GameFramework/GameStateBase.h"
 #include "Math/RotationMatrix.h"
 #include "Net/UnrealNetwork.h"
@@ -37,7 +38,10 @@ bool ALurkerM08Monster::AttachNear(FVector Normal, float Reach)
     if (!LurkerSurfaceRoute::Support(GetWorld(), this, GetActorLocation() + Normal * 8.f,
         GetActorLocation() - Normal * Reach, BodyRadius(), Point)) return false;
     if (!LurkerSurfaceRoute::Segment(GetWorld(), this, GetActorLocation(), Point.Center, BodyRadius())) return false;
-    FHitResult Hit; GetCharacterMovement()->SafeMoveUpdatedComponent(Point.Center - GetActorLocation(), GetActorQuat(), true, Hit);
+    const FVector Snap=Point.Center-GetActorLocation();
+    if(const auto* Contacts=GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+        if(!Contacts->LimitAttackStep(this,Snap).Equals(Snap,.01f))return false;
+    FHitResult Hit; GetCharacterMovement()->SafeMoveUpdatedComponent(Snap, GetActorQuat(), true, Hit);
     if (Hit.bBlockingHit) return false;
     SurfaceNormal = Point.Normal; bSurfaceAttached = true;
     // PhysCustom supplies no second velocity integration; this actor owns the swept surface step.
@@ -216,7 +220,9 @@ void ALurkerM08Monster::TickSurface(float Dt)
     GetCharacterMovement()->bOrientRotationToMovement = false;
     const FVector Before = GetActorLocation();
     FHitResult Hit;
-    GetCharacterMovement()->SafeMoveUpdatedComponent(Delta.GetClampedToMaxSize(Speed * Dt), GetActorQuat(), true, Hit);
+    FVector Step=Delta.GetClampedToMaxSize(Speed*Dt);
+    if(const auto* Contacts=GetWorld()->GetSubsystem<UEntityContactSubsystem>())Step=Contacts->LimitAttackStep(this,Step);
+    GetCharacterMovement()->SafeMoveUpdatedComponent(Step, GetActorQuat(), true, Hit);
     const float Travel = FVector::Distance(Before, GetActorLocation());
     StuckSeconds = Travel < .5f ? StuckSeconds + Dt : 0.f;
     const FVector BlendedNormal = FMath::VInterpNormalRotationTo(SurfaceNormal, Next.Normal, Dt, SurfaceTurnSpeed);
@@ -333,8 +339,11 @@ void ALurkerM08Monster::TickTraversalJump(float Dt)
         bSurfaceAttached = false;
         const float Alpha = (Time - .24f) / TraversalFlightSeconds;
         const FVector Wanted = LurkerSurfaceRoute::Arc(JumpStart, JumpEnd, JumpOutward, JumpArcHeight, Alpha);
-        FHitResult Hit; GetCharacterMovement()->SafeMoveUpdatedComponent(Wanted - GetActorLocation(), GetActorQuat(), true, Hit);
-        if (Hit.bBlockingHit)
+        const FVector Delta=Wanted-GetActorLocation();
+        const auto* Contacts=GetWorld()->GetSubsystem<UEntityContactSubsystem>();
+        const FVector Step=Contacts?Contacts->LimitAttackStep(this,Delta):Delta;
+        FHitResult Hit; GetCharacterMovement()->SafeMoveUpdatedComponent(Step, GetActorQuat(), true, Hit);
+        if (Hit.bBlockingHit || !Step.Equals(Delta,.01f))
         {
             EndTraversalJump(); DetachSurface(); UpdateJumpPose(); return;
         }

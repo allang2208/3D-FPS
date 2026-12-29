@@ -331,6 +331,7 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
         UQBZ191VentComponent::ApplyPhysical(Impact,ArgentStacks);
         UAKMFireLanceKineticComponent::ApplyPhysical(Impact,FireLanceTier);
         const float Applied=Firearm&&Bound->IsTentacleHit(Hit)?Bound->ApplyTentacleShot((ArgentStacks||SpiralPoints>=UQBZ191HeatComponent::Warm||FireLanceTier>=1)?float(Impact.Total()):Damage):0.f;
+        if(Applied>0.f)Bound->Combat->Threat.Record(Bound,Cast<APawn>(Shooter),Applied);
         if(Result)
         {
             *Result={};Result->bResolved=true;

@@ -1,4 +1,5 @@
 #include "MonsterAIController.h"
+#include "MonsterCharacterMovementComponent.h"
 #include "MonsterContextSteering.h"
 #include "Mutant3.h"
 #include "MantisM27Monster.h"
@@ -35,6 +36,8 @@ bool AMonsterAIController::NavigateFeralTo(FVector Destination, float Acceptance
     const bool Moving = GetMoveStatus() == EPathFollowingStatus::Moving;
     const double Now = GetWorld()->GetTimeSeconds();
     auto* Move = Hunter->GetCharacterMovement();
+    if (auto* Movement=Cast<UMonsterCharacterMovementComponent>(Move))
+        Movement->SetPursuitStop(VisibleTarget,Acceptance);
 
     // Active Context-Steering unstick window for Feral hunters caught on wall corners / pillars!
     if (Now < PursuitDirectSteerUntil)

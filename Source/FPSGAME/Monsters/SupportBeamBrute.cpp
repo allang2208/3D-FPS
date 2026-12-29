@@ -1,4 +1,5 @@
 #include "SupportBeamBrute.h"
+#include "MonsterCharacterMovementComponent.h"
 #include "BellowSacCameraShake.h"
 #include "FatZombieAnimInstance.h"
 #include "FPSCombatHealthComponent.h"
@@ -1489,6 +1490,8 @@ float ASupportBeamBrute::TakeDamage(float Damage, const FDamageEvent& Event, ACo
                 {
                     const float Absorbed = Damage * BeamShieldReductionRatio;
                     const float PassThrough = FMath::Max(1.f, Damage - Absorbed);
+                    Combat->Threat.Record(this, MonsterTargeting::DamageSourcePawn(EventInstigator,Causer),
+                        FMath::Min(BeamDurability,Absorbed));
                     BeamDurability = FMath::Max(0.f, BeamDurability - Absorbed);
                     MulticastBeamGuardImpact(ImpactLoc, HitFromDir);
 
@@ -2096,6 +2099,7 @@ void ASupportBeamBrute::BeginChargeRush()
         Motion->Settings.SetFlag(ERootMotionSourceSettingsFlags::IgnoreZAccumulate);
         Motion->FinishVelocityParams.Mode = ERootMotionFinishVelocityMode::ClampVelocity;
         Motion->FinishVelocityParams.ClampVelocity = 0.f;
+        UMonsterCharacterMovementComponent::GuardTravel(this, Motion->Duration);
         ChargeMotionID = Move->ApplyRootMotionSource(Motion);
     }
 
@@ -2269,14 +2273,16 @@ void ASupportBeamBrute::TryConsumeChargeSweepImpact()
         }
     }
 
-    for (TActorIterator<APawn> It(GetWorld()); It; ++It)
+    TArray<APawn*> Nearby;
+    MonsterTargeting::GatherAreaOpponents(GetWorld(), Center, HitRadius + 150.f, Nearby);
+    for (APawn* Candidate : Nearby)
     {
-        APawn* Candidate = *It;
         if (!IsValid(Candidate) || Candidate == this || !MonsterTargeting::IsLivingOpponent(Candidate))
             continue;
         const FVector Aim = VillageDefenseCombat::Aim(Candidate, GetActorLocation());
         if (FMath::Abs(Aim.Z - GetActorLocation().Z) > 130.f) continue;
-        if (FVector::Dist2D(Aim, Center) <= HitRadius)
+        const float Surface = Candidate->IsPlayerControlled() ? Candidate->GetSimpleCollisionRadius() : 0.f;
+        if (FVector::Dist2D(Aim, Center) <= HitRadius + Surface)
         {
             if (!HasMeleeSight(Candidate)) continue;
             FCollisionQueryParams SweepOccQ(SCENE_QUERY_STAT(SupportBeamChargeSweepOcc), false, this);

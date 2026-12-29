@@ -117,7 +117,7 @@ void AFacilityHallEncounter::UpdateFreightReinforcements()
             Theme.IsValid()&&Theme->ContainsLocation(Current->GetActorLocation())
             ?Current:FreightTargetNear(Slot.Monster->GetActorLocation());
         Slot.FreightTarget=Target;
-        if(Target!=Current)AI->SetEncounterTarget(Target);
+        if(Target!=Current)AI->SetSharedEncounterTarget(Target);
     }
     if(IsFreightBossDefeated())
     {

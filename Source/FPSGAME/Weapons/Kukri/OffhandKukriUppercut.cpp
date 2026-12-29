@@ -269,7 +269,8 @@ void UOffhandKukriComponent::UppercutTrace(const FTransform& From,const FTransfo
     // Targets: forward area from the blade's current position (cleave, low targets, cover).
     const float Forward=FVector::DotProduct(Probe-Aim.GetLocation(),Aim.GetUnitAxis(EAxis::X));
     if(Forward>=0.f)
-        Contacts.Append(MeleeSmallTargets::QueryQuickAreaContacts(World,P,Aim,Probe,FMath::Max(40.f,UpperReach-Forward),KukriRhythm::QueryRadiusCM));
+        Contacts.Append(MeleeSmallTargets::QueryQuickAreaContacts(World,P,Aim,Probe,FMath::Max(40.f,UpperReach-Forward),
+            KukriRhythm::QueryRadiusCM,MeleeSmallTargets::LowArcDegrees,UpperReach));
     // Scenery: the real edge from root to tip, swept between substeps.  The follow-through carries the blade up past
     // the head, so the player's own attached gear and anything at the eye are not scenery (no block clang there).
     FFPSAttackQuery Q(SCENE_QUERY_STAT(OffhandKukriUppercut),false,GetOwner());

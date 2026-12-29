@@ -1,4 +1,5 @@
 #include "MagicCrystalObelisk.h"
+#include "MonsterAIController.h"
 
 #include "MonsterCombatComponent.h"
 #include "ObeliskResearcher.h"
@@ -338,7 +339,7 @@ void AMagicCrystalObelisk::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 float AMagicCrystalObelisk::TakeDamage(float Damage, const FDamageEvent& Event, AController* InstigatorCtrl, AActor* Causer)
 {
     if (!HasAuthority() || IsDead() || !CanBeDamaged() || Damage <= 0.f) return 0.f;
-    APawn* Attacker = InstigatorCtrl ? InstigatorCtrl->GetPawn().Get() : Cast<APawn>(Causer);
+    APawn* Attacker = MonsterTargeting::DamageSourcePawn(InstigatorCtrl,Causer);
     const AActor* Source = Attacker ? Attacker : Causer;
     if (Source && Source->FindComponentByClass<UMonsterCombatComponent>() && !Source->ActorHasTag(TEXT("Friendly"))) return 0.f;
     const float Effective = UDevelopmentTuningSubsystem::ShouldOneHitKill(this, InstigatorCtrl, Causer)
@@ -357,7 +358,14 @@ float AMagicCrystalObelisk::TakeDamage(float Damage, const FDamageEvent& Event, 
         ColdSteelSkills::NotifyKillByOwner(GetGameInstance(), InstigatorCtrl, this);
         SetLifeSpan(Obelisk::CollapseDuration + .3f);
     }
-    else Combat->ReceiveHit(Applied, Attacker, MonsterToughness::FormOf(Event.DamageTypeClass));
+    else
+    {
+        if (MonsterTargeting::CanAcquireOpponent(Attacker))
+        {
+            NextOpponentScan = 0.; // Wake only acquisition, never the spell/recovery clock.
+        }
+        Combat->ReceiveHit(Applied, Attacker, MonsterToughness::FormOf(Event.DamageTypeClass));
+    }
     ForceNetUpdate();
     return Applied;
 }
@@ -473,28 +481,17 @@ FVector AMagicCrystalObelisk::TraceMagicPath(const FVector& From, const FVector&
 APawn* AMagicCrystalObelisk::FindOpponent() const
 {
     const FVector Eye = GetEyeLocation();
-    TArray<APawn*> Candidates;
-    MonsterTargeting::GatherAreaOpponents(GetWorld(),Eye,AttackRange,Candidates);
-    APawn* Best = nullptr;
-    double BestDistance = FMath::Square(double(AttackRange));
-    for (APawn* Candidate : Candidates)
+    APawn* Best = Combat->Threat.SelectExposed(this,Eye,AttackRange,[&](const FVector& Point)
     {
-        if (!MonsterTargeting::IsLivingOpponent(Candidate)) continue;
-        const FVector Point = MonsterTargeting::ContactBody(Candidate)->GetActorLocation();
-        const double D = FVector::DistSquared(Point,Eye);
-        if (D < BestDistance && TraceMagicPath(Eye,Point).Equals(Point,1.))
-        {
-            Best = Candidate;
-            BestDistance = D;
-        }
-    }
+        return TraceMagicPath(Eye,Point).Equals(Point,1.);
+    });
     return Best;
 }
 
 bool AMagicCrystalObelisk::CanAttackTarget(APawn* Victim) const
 {
     if (!bLoaded || IsDead() || IsCasting() || IsControlled() || Clock()<NextAction
-        || !MonsterTargeting::IsLivingOpponent(Victim)) return false;
+        || !MonsterTargeting::CanAcquireOpponent(Victim)) return false;
     const FVector Eye = GetEyeLocation();
     const FVector Point = MonsterTargeting::ContactBody(Victim)->GetActorLocation();
     return FVector::DistSquared(Eye,Point)<=FMath::Square(AttackRange) && TraceMagicPath(Eye,Point).Equals(Point,1.);
@@ -560,10 +557,10 @@ void AMagicCrystalObelisk::AdvanceCast(double Now, float Dt)
     }
     if (!IsCasting())
     {
-        if (Now >= NextAction)
+        if (Now >= NextAction && Now >= NextOpponentScan)
         {
             APawn* Opponent = FindOpponent();
-            if (!Opponent || !Combat->TryAttack(Opponent)) NextAction = Now + .24;
+            if (!Opponent || !Combat->TryAttack(Opponent)) NextOpponentScan = Now + .1;
         }
         return;
     }
@@ -581,7 +578,7 @@ void AMagicCrystalObelisk::AdvanceCast(double Now, float Dt)
     }
     const bool bRaise = CastState.Spell == EObeliskSpell::Summon;
     APawn* Target = Focus.Get();
-    if (!MonsterTargeting::IsLivingOpponent(Target) ||
+    if (!MonsterTargeting::CanAcquireOpponent(Target) ||
         FVector::DistSquared(GetEyeLocation(),Target->GetActorLocation())>FMath::Square(AttackRange+180.f))
     {
         Focus = FindOpponent();
@@ -725,6 +722,10 @@ bool AMagicCrystalObelisk::SummonPair()
         Agent->Tags.AddUnique(TEXT("ObeliskSummon"));
         Agent->BeginUndergroundEmerge(2.4f);
         Agent->Combat->SetTarget(Focus.Get());
+        if (auto* AI = Cast<AMonsterAIController>(Agent->GetController()))
+        {
+            AI->SetSharedEncounterTarget(Focus.Get());
+        }
     }
     return true;
 }

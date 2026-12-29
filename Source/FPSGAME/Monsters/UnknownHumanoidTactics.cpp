@@ -4,6 +4,7 @@
 #include "../UI/ColdSteelStatusModel.h"
 #include "../Skills/FPSFireMagicComponent.h"
 #include "MonsterCombatComponent.h"
+#include "MonsterPursuitLimits.h"
 #include "MonsterAIController.h"
 #include "GameFramework/PlayerController.h"
 #include "../Skills/MagicOcclusion.h"
@@ -197,13 +198,14 @@ bool AUnknownHumanoid::FindBypass(AMonsterAIController& AI,FVector Goal,FVector 
     TArray<AUnknownHumanoid*> Allies;
     GatherCrowd(Feet,750.f,Allies);
     float Best=MAX_flt;
+    const float HomeLimit=FMonsterPursuitLimits::CombatRadius(Combat->LeashRange())-40.f;
     for (const float Angle:{65.f,-65.f,110.f,-110.f,150.f,-150.f})
     {
         const FVector Desired=Feet+Forward.RotateAngleAxis(Angle*Side,FVector::UpVector)*FMath::Max(165.f,Radius*5.f);
         FNavLocation Point;
         if (!Nav->ProjectPointToNavigation(Desired,Point,FVector(45,45,55),Data) ||
             FVector::Dist2D(Feet,Point.Location)<100.f || !FitsAt(*this,Point.Location) ||
-            FVector::Dist2D(Home,Point.Location)>Combat->LeashRange()-40.f) continue;
+            FVector::Dist2D(Home,Point.Location)>HomeLimit) continue;
         FVector Edge;
         if (Data->Raycast(Feet,Point.Location,Edge,Data->GetDefaultQueryFilter(),&AI) ||
             GetWorld()->SweepTestByChannel(Feet+Lift,Point.Location+Lift,FQuat::Identity,Capsule->GetCollisionObjectType(),Shape,Collision,Response))continue;
@@ -315,7 +317,8 @@ void AUnknownHumanoid::MoveRanged(AMonsterAIController& AI,FVector Goal,float Ac
         BypassAttempts=0; RemainingTravel=MAX_flt;
         return;
     }
-    AI.NavigateTo(Goal,Acceptance,bTactical?.25f:.55f);
+    APawn* MeleeTarget=!bTactical && bBowBlades && bTacticalTargetVisible ? TacticalTarget.Get() : nullptr;
+    AI.NavigateTo(Goal,Acceptance,bTactical?.25f:.55f,.016f,MeleeTarget);
 }
 
 bool AUnknownHumanoid::WantsReload() const
@@ -428,12 +431,13 @@ bool AUnknownHumanoid::FindFiringPosition(APawn* Target,FVector LastKnown,bool b
         return MagicOcclusion::TraceBlocker(GetWorld(),From,Eye,Query,Hit,this) &&
             !Cast<APawn>(Hit.GetActor()) && FVector::DistSquared(From,Hit.ImpactPoint)<=FMath::Square(310.f);
     };
+    const float HomeLimit=FMonsterPursuitLimits::CombatRadius(Combat->LeashRange())-60.f;
     auto Project=[&](FVector Candidate,FVector& Result)
     {
         FNavLocation OnNav;
         if (!Nav->ProjectPointToNavigation(Candidate,OnNav,FVector(60,60,85),Data) ||
             FMath::Abs(OnNav.Location.Z-Candidate.Z)>80.f ||
-            FVector::Dist2D(OnNav.Location,Home)>Combat->LeashRange()-60.f) return false;
+            FVector::Dist2D(OnNav.Location,Home)>HomeLimit) return false;
         Result=OnNav.Location;
         return true;
     };

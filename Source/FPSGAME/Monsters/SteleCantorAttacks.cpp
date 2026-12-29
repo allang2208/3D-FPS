@@ -1,4 +1,5 @@
 #include "SteleCantorLord.h"
+#include "MonsterCharacterMovementComponent.h"
 
 #include "FPSCombatHealthComponent.h"
 #include "MonsterAIController.h"
@@ -351,6 +352,7 @@ void ASteleCantorLord::StepActiveAttack(float FromAge, float ToAge, float DeltaS
 				Contacts->AcquirePassthroughLease(this, TEXT("SteleCantorFlight"), ActivePounceFlightSeconds + 0.55f, /*bIgnoreAllPawns=*/true);
 			}
 			Enter(ESteleCantorAction::PounceFlight);
+			UMonsterCharacterMovementComponent::GuardTravel(this, ActivePounceFlightSeconds+.4f, true);
 			LaunchCharacter(LaunchVel, true, true);
 		}
 		break;
@@ -617,7 +619,8 @@ bool ASteleCantorLord::BuildPounceVelocity(APawn* Victim, FVector& OutVelocity) 
 		const FVector Aim = TargetPos + LeadDelta * LeadScales[CIdx];
 		FVector Planar = Aim - Start;
 		Planar.Z = 0.f;
-		const float StandOff = FMath::Min(68.f, Planar.Size() * 0.25f);
+		const float StandOff = FMath::Min(150.f, 75.f + .65f * PounceCaptureRadiusCm);
+		if (Planar.Size() <= StandOff) continue;
 		FVector Landing = Aim - Planar.GetSafeNormal() * StandOff;
 
 		FVector Travel = (Landing - Start);

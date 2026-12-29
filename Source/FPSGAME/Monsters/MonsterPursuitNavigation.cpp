@@ -1,4 +1,5 @@
 #include "MonsterAIController.h"
+#include "MonsterCharacterMovementComponent.h"
 #include "MonsterContextSteering.h"
 #include "MonsterNavigationCache.h"
 #include "MinerZombie.h"
@@ -70,6 +71,29 @@ void AMonsterAIController::RestoreLedgeOverride()
     }
 }
 
+void AMonsterAIController::ResetPursuitMovement()
+{
+    if (auto* Movement = Cast<UMonsterCharacterMovementComponent>(GetPawn()->GetMovementComponent()))
+        Movement->SetPursuitStop(nullptr,0.f);
+    // Invalidate the receipt before aborting so the old destination cannot
+    // poison the next route. Clear detours and repath throttles on both solvers.
+    PursuitRequest = FAIRequestID::InvalidRequest;
+    StopMovement();
+    RestoreLedgeOverride();
+    SteerMemory.Reset();
+    ProgressTarget.Reset();
+    PursuitDirectSteerUntil = MinerDirectSteerUntil = LocalBypassUntil = 0.;
+    FailedPursuitUntil = 0.;
+    LastMove = -100.f;
+    LastNavigateMinerAt = -100.;
+    LastPursuitAcceptance = -1.f;
+    ApproachSearchOffset = 0;
+    bNavigationFailed = false;
+    PursuitRemainingLength = MAX_flt;
+    PursuitProgressPosition = MinerLastProgressPos = GetPawn()->GetActorLocation();
+    PursuitProgressTime = MinerLastProgressTime = GetWorld()->GetTimeSeconds();
+}
+
 bool AMonsterAIController::IsActivelySteering() const
 {
     const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
@@ -120,6 +144,8 @@ bool AMonsterAIController::NavigateTo(FVector Destination, float Acceptance, flo
     UWorld* World = GetWorld();
     const double Now = World->GetTimeSeconds();
     auto* Move = PawnCharacter->GetCharacterMovement();
+    if (auto* Movement=Cast<UMonsterCharacterMovementComponent>(Move))
+        Movement->SetPursuitStop(VisibleTarget,Acceptance);
     const FVector Position = PawnCharacter->GetActorLocation();
     const FVector Feet = GetNavAgentLocation();
     const UCapsuleComponent* Capsule = PawnCharacter->GetCapsuleComponent();
@@ -456,6 +482,8 @@ bool AMonsterAIController::NavigateMinerTo(FVector Destination, float Acceptance
     const UCapsuleComponent* Cap = Miner->GetCapsuleComponent();
     const float CapR = Cap ? Cap->GetScaledCapsuleRadius() : 32.f;
     auto* Move = Miner->GetCharacterMovement();
+    if (auto* Movement=Cast<UMonsterCharacterMovementComponent>(Move))
+        Movement->SetPursuitStop(VisibleTarget,Acceptance);
     Acceptance = FMath::Max(18.f, Acceptance);
 
     // Track real world travel & corridor progress across ALL maps with fast 0.72s stall detection!

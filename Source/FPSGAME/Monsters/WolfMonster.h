@@ -203,6 +203,7 @@ public:
     UPROPERTY() TObjectPtr<UWildlifeDistanceActivity> DistanceActivity;
     bool bWildlifeWolf = false;
     double FleeUntil = -1.;
+    double ReturnHitGraceUntil = -1.;
     double NextEscapeStep = 0.;
     FVector WildlifeThreat = FVector::ZeroVector;
     FVector EscapeStep = FVector::ZeroVector;

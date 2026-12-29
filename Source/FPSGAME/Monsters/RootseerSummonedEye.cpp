@@ -429,7 +429,7 @@ APawn* ARootseerSummonedEye::ResolveCombatTargetServer() const
 	const FVector MyLoc = GetActorLocation();
 	if (const ARootseerLordMonster* Boss = OwnerBoss.Get())
 	{
-		if (APawn* BossTarget = Boss->TrackedTarget.Get(); MonsterTargeting::IsLivingOpponent(BossTarget))
+		if (APawn* BossTarget = Boss->TrackedTarget.Get(); MonsterTargeting::CanAcquireOpponent(BossTarget))
 		{
 			const APawn* Body = MonsterTargeting::ContactBody(BossTarget);
 			const FVector Pt = Body ? Body->GetActorLocation() : BossTarget->GetActorLocation();
@@ -443,23 +443,19 @@ APawn* ARootseerSummonedEye::ResolveCombatTargetServer() const
 
 	UWorld* World = GetWorld();
 	if (!World) return nullptr;
-	TArray<APawn*> Opponents;
-	MonsterTargeting::GatherAreaOpponents(World, MyLoc, SecondaryLaserMaxRange, Opponents);
-	APawn* Best = nullptr;
-	double BestDistSq = FMath::Square(double(SecondaryLaserMaxRange));
-	for (APawn* Opp : Opponents)
+	// The boss's exposed target still wins. A direct hit supplies a fallback
+	// before nearest-player selection, never a laser through cover.
+	if (APawn* Source = RecentAttacker.Get(); World->GetNumPlayerControllers()<2 && Source && GetServerClockSeconds() < AttackerUntil &&
+		MonsterTargeting::CanAcquireOpponent(Source))
 	{
-		if (!MonsterTargeting::IsLivingOpponent(Opp)) continue;
-		const APawn* Body = MonsterTargeting::ContactBody(Opp);
-		const FVector Pt = Body ? Body->GetActorLocation() : Opp->GetActorLocation();
-		const double D = FVector::DistSquared(MyLoc, Pt);
-		if (D < BestDistSq && TraceMagicBeam(MyLoc, Pt).Equals(Pt, 2.0))
-		{
-			Best = Opp;
-			BestDistSq = D;
-		}
+		const FVector Point = MonsterTargeting::ContactBody(Source)->GetActorLocation();
+		if (FVector::DistSquared(MyLoc, Point) <= FMath::Square(SecondaryLaserMaxRange) &&
+			TraceMagicBeam(MyLoc, Point).Equals(Point, 2.0)) return Source;
 	}
-	return Best;
+	return Combat->Threat.SelectExposed(this,MyLoc,SecondaryLaserMaxRange,[&](const FVector& Pt)
+	{
+		return TraceMagicBeam(MyLoc,Pt).Equals(Pt,2.);
+	});
 }
 
 void ARootseerSummonedEye::StartSecondaryLaserServer(APawn* Target, double Now)
@@ -573,7 +569,7 @@ void ARootseerSummonedEye::TickSecondaryLaserServer(float DeltaSeconds, double N
 	const float TotalAge = FireEndAge + SecondaryLaserRecoverDuration;
 
 	APawn* Target = ActiveTarget.Get();
-	if (!MonsterTargeting::IsLivingOpponent(Target))
+	if (!MonsterTargeting::CanAcquireOpponent(Target))
 	{
 		Target = ResolveCombatTargetServer();
 		ActiveTarget = Target;
@@ -750,6 +746,18 @@ float ARootseerSummonedEye::TakeDamage(float Damage, const FDamageEvent& Event, 
 
 	++HitFlashSerial;
 	HitFlashTimer = 0.14f;
+
+	if (APawn* Source = MonsterTargeting::DamageSourcePawn(EventInstigator, Causer);
+		Applied > 0.f && MonsterTargeting::CanAcquireOpponent(Source))
+	{
+		RecentAttacker = Source;
+		Combat->Threat.Record(this,Source,Applied);
+		AttackerUntil = GetServerClockSeconds() + 12.;
+		// The eye remains attached. Its owner, not the eye, can break a return.
+		if (auto* Boss = OwnerBoss.Get(); Boss && !Boss->IsMonsterDead())
+			if (auto* AI = Cast<AMonsterAIController>(Boss->GetController()); AI && AI->IsReturningHome())
+				AI->RememberDamage(Source);
+	}
 
 	if (Health <= 0.f)
 	{

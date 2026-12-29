@@ -6,6 +6,7 @@
 #include "MonsterCorpsePoseAnimInstance.h"
 #include "MonsterCorpseRagdollComponent.h"
 #include "MonsterTargeting.h"
+#include "MonsterMeleeSpacing.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "../Combat/CombatControlImmunity.h"
 #include "../Movement/EntityBodyContact.h"
@@ -21,6 +22,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "Net/UnrealNetwork.h"
 #include "PhysicsEngine/BodyInstance.h"
@@ -121,11 +123,9 @@ AForestWolfMonster::AForestWolfMonster(const FObjectInitializer& ObjectInitializ
     BiteWindup = 0.f;      // Authored combat clips contain full anticipation -> zero IdleAlert freeze!
     BiteRecovery = 0.14f;  // Natural post-attack settle before resuming combat stalk
     BiteCooldown = 1.65f;  // -40% melee attack frequency (0.93s -> 1.65s full cycle = ~0.60..0.83s breather between attacks!)
-    MeleeCameraClearance = 56.f; // SelfR(34) + TargetR(34..42) + 56 = 124..132 cm min center-to-center stand-off!
+    MeleeCameraClearance = MonsterMeleeSpacing::ForestBiteGap;
 
-    // High-Pressure 1P Throat-Lock Pass-Through Pounce V4 (64f / 1.050s):
-    // 0.00..0.16s sprint-carry gather (+54 cm) -> 0.16..0.60s explosive ballistic arc (76 cm, +/-16 deg fair homing,
-    // 70-deg jaws locked straight at 1P face!) -> 0.60..0.78s +45 cm dirt-skid brake -> smooth pivot back!
+    // Preserve the 64-frame leap, but clear one shoulder before landing behind.
     PounceMinRange = 320.f;
     PounceMaxRange = 620.f;
     PounceWindup = 0.f;    // Zero IdleAlert pause; launches seamlessly out of sprint!
@@ -133,7 +133,7 @@ AForestWolfMonster::AForestWolfMonster(const FObjectInitializer& ObjectInitializ
     PounceCooldown = 5.3f; // -40% pounce frequency (3.2s -> 5.3s) for balanced combat pacing!
     PounceTravelStart = 0.16f;
     PounceTravelEnd = 0.60f;
-    PounceArcHeight = 76.f; // ~93.5 cm total apex (with +17.5 cm local pelvis surge) -> jaws rush straight at 1P chest/eyes!
+    PounceArcHeight = 76.f;
     PounceStandOff = 145.f; // Wall-backed fallback stand-off if no walkable space exists behind victim!
     PounceOvershootDistance = 125.f;
     PounceLeadStrength = 0.90f;
@@ -753,8 +753,11 @@ float AForestWolfMonster::MeleeMinStandOff(const APawn* Victim) const
     {
         MonsterTargeting::ContactBody(Victim)->GetSimpleCollisionCylinder(TargetR, TargetHH);
     }
-    const float SelfR = GetCapsuleComponent() ? GetCapsuleComponent()->GetScaledCapsuleRadius() : 34.f;
-    return SelfR + TargetR + FMath::Max(20.f, MeleeCameraClearance);
+    const auto* Contacts=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr;
+    const float Front=Contacts ? Contacts->GetEnvelopeExtentAlongDir(this,GetActorForwardVector()) : 0.f;
+    const float Desired=FMath::Max(MonsterMeleeSpacing::CanineFront,Front)+TargetR+
+        FMath::Max(MonsterMeleeSpacing::ForestBiteGap,MeleeCameraClearance);
+    return FMath::Min(Desired,BiteTriggerRange+TargetR-8.f);
 }
 
 void AForestWolfMonster::AdvanceMeleeLunge(float PreviousSeconds, float CurrentSeconds)
@@ -807,7 +810,7 @@ void AForestWolfMonster::AdvanceMeleeLunge(float PreviousSeconds, float CurrentS
     }
     if (DeltaDist <= 0.05f) return;
 
-    // Enforce realistic minimum stand-off (~124-132 cm center-to-center) without an artificial 2 m air-wall!
+    // Preserve the authored stride until the snout reaches its viewing margin.
     APawn* Victim = ActiveAttackTarget();
     if (IsValid(Victim))
     {
@@ -822,6 +825,9 @@ void AForestWolfMonster::AdvanceMeleeLunge(float PreviousSeconds, float CurrentS
     }
     if (DeltaDist <= 0.05f) return;
 
+    const auto* Contacts=GetWorld()->GetSubsystem<UEntityContactSubsystem>();
+    if(Contacts)DeltaDist=Contacts->ClampMonsterStepToPlayers(this,Dir,DeltaDist,MonsterMeleeSpacing::ForestBiteGap);
+    if(DeltaDist<=.05f)return;
     FHitResult Hit;
     const FVector MoveDelta = Dir * DeltaDist;
     Move->SafeMoveUpdatedComponent(MoveDelta, GetActorQuat(), true, Hit);
@@ -829,6 +835,11 @@ void AForestWolfMonster::AdvanceMeleeLunge(float PreviousSeconds, float CurrentS
     {
         FVector SlideDelta = FVector::VectorPlaneProject(MoveDelta * (1.f - Hit.Time), Hit.Normal);
         SlideDelta.Z = 0.f;
+        if(Contacts)
+        {
+            const FVector Side=SlideDelta.GetSafeNormal2D();
+            SlideDelta=Side*Contacts->ClampMonsterStepToPlayers(this,Side,float(SlideDelta.Size2D()),MonsterMeleeSpacing::ForestBiteGap);
+        }
         if (SlideDelta.SizeSquared2D() > 0.25f)
         {
             FHitResult SlideHit;
@@ -862,20 +873,22 @@ void AForestWolfMonster::AdvancePounceWindup(float PreviousSeconds, float Curren
         const float ProjDist = FVector::DotProduct(FVector(ToVictim.X, ToVictim.Y, 0.f), Dir);
         if (ProjDist > 0.f)
         {
-            DeltaDist = FMath::Min(DeltaDist, FMath::Max(0.f, ProjDist - 115.f));
+            DeltaDist = FMath::Min(DeltaDist, FMath::Max(0.f, ProjDist - MeleeMinStandOff(Victim)));
         }
     }
+    if(const auto* Contacts=GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+        DeltaDist=Contacts->ClampMonsterStepToPlayers(this,Dir,DeltaDist,MonsterMeleeSpacing::ForestBiteGap);
     if (DeltaDist <= 0.05f) return;
 
     const FVector MoveDelta = Dir * DeltaDist;
     const float HalfH = GetCapsuleComponent() ? GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 60.f;
     FHitResult Floor;
     FCollisionQueryParams FloorParams(SCENE_QUERY_STAT(ForestWolfPounceCarryFloor), false, this);
-    FCollisionObjectQueryParams FloorObjs;
-    FloorObjs.AddObjectTypesToQuery(ECC_WorldStatic);
-    FloorObjs.AddObjectTypesToQuery(ECC_WorldDynamic);
+    FCollisionResponseParams FloorMask(GetCapsuleComponent()->GetCollisionResponseToChannels());
+    FloorMask.CollisionResponse.SetResponse(ECC_Pawn,ECR_Ignore);
     const FVector Probe = GetActorLocation() + MoveDelta + FVector(0.f, 0.f, 35.f);
-    if (!GetWorld()->LineTraceSingleByObjectType(Floor, Probe, Probe - FVector(0.f, 0.f, HalfH + 70.f), FloorObjs, FloorParams)
+    if (!GetWorld()->LineTraceSingleByChannel(Floor, Probe, Probe - FVector(0.f, 0.f, HalfH + 70.f),
+        GetCapsuleComponent()->GetCollisionObjectType(),FloorParams,FloorMask)
         || !Move->IsWalkable(Floor))
     {
         return;
@@ -902,7 +915,11 @@ void AForestWolfMonster::AdjustPounceAirSteering(const FVector& Origin, float Al
 
     const float LaunchYaw = PounceLaunchDirection.Rotation().Yaw;
     const float CurYaw = InOutDirection.Rotation().Yaw;
-    const float DesiredYaw = ToAim.Rotation().Yaw;
+    // Keep steering on the chosen shoulder. Homing to the centre would erase
+    // the clearance of a safe trajectory during the first half of the jump.
+    const float LaneYaw=FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(
+        PounceLaneOffset/FMath::Max(1.f,float(FVector::Dist2D(Origin,LiveAim))),-.65f,.65f)));
+    const float DesiredYaw = ToAim.Rotation().Yaw+LaneYaw;
     const float ClampedTargetYaw = LaunchYaw + FMath::Clamp(FMath::FindDeltaAngleDegrees(LaunchYaw, DesiredYaw), -16.f, 16.f);
     const float MaxStep = 55.f * DeltaSourceSeconds;
     const float DeltaYaw = FMath::Clamp(FMath::FindDeltaAngleDegrees(CurYaw, ClampedTargetYaw), -MaxStep, MaxStep);
@@ -934,18 +951,20 @@ void AForestWolfMonster::AdvancePounceLandingSkid(float PreviousSeconds, float C
     const float A1 = FMath::Clamp((CurrentSeconds  - StartT) / SkidDuration, 0.f, 1.f);
     const float S0 = 1.5f * A0 - 0.5f * A0 * A0 * A0;
     const float S1 = 1.5f * A1 - 0.5f * A1 * A1 * A1;
-    const float DeltaDist = 45.f * (S1 - S0);
+    float DeltaDist = 45.f * (S1 - S0);
+    if(const auto* Contacts=GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+        DeltaDist=Contacts->ClampMonsterStepToPlayers(this,Dir,DeltaDist,MonsterMeleeSpacing::PounceGap,nullptr,true);
     if (DeltaDist <= 0.05f) return;
 
     const FVector MoveDelta = Dir * DeltaDist;
     const float HalfH = GetCapsuleComponent() ? GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 60.f;
     FHitResult Floor;
     FCollisionQueryParams FloorParams(SCENE_QUERY_STAT(ForestWolfPounceSkidFloor), false, this);
-    FCollisionObjectQueryParams FloorObjs;
-    FloorObjs.AddObjectTypesToQuery(ECC_WorldStatic);
-    FloorObjs.AddObjectTypesToQuery(ECC_WorldDynamic);
+    FCollisionResponseParams FloorMask(GetCapsuleComponent()->GetCollisionResponseToChannels());
+    FloorMask.CollisionResponse.SetResponse(ECC_Pawn,ECR_Ignore);
     const FVector Probe = GetActorLocation() + MoveDelta + FVector(0.f, 0.f, 35.f);
-    if (!GetWorld()->LineTraceSingleByObjectType(Floor, Probe, Probe - FVector(0.f, 0.f, HalfH + 75.f), FloorObjs, FloorParams)
+    if (!GetWorld()->LineTraceSingleByChannel(Floor, Probe, Probe - FVector(0.f, 0.f, HalfH + 75.f),
+        GetCapsuleComponent()->GetCollisionObjectType(),FloorParams,FloorMask)
         || !Move->IsWalkable(Floor))
     {
         return; // Edge/cliff guard: stop cleanly instead of skidding off!
@@ -990,9 +1009,8 @@ void AForestWolfMonster::OnAttackLanded(APawn* Victim)
 
 float AForestWolfMonster::CombatStoppingRange() const
 {
-    // Natural close-mid wolf engagement stop range: 215 cm center-to-center (strictly inside 250+34=284 cm trigger,
-    // giving full runway for +26/+50 cm ground-locked lunges while keeping point-blank QuickBite crisp!).
-    return FMath::Max(185.f, BiteTriggerRange - 35.f);
+    // Keep room for the wind-up, still inside CanBiteFrom's trigger.
+    return FMath::Max(185.f, BiteTriggerRange - 15.f);
 }
 
 bool AForestWolfMonster::MaintainCombatSpacing(const APawn* Victim, float DeltaSeconds)
@@ -1005,16 +1023,17 @@ bool AForestWolfMonster::MaintainCombatSpacing(const APawn* Victim, float DeltaS
     const FVector Away = (GetActorLocation() - VictimLoc).GetSafeNormal2D();
     if (Away.IsNearlyZero()) return false;
 
-    // Only apply gentle emergency anti-overlap nudge if player literally jams inside wolf's snout (< ~92 cm),
-    // NEVER moonwalk backward at 180 cm while playing stationary Idle!
-    float TargetR = 34.f, TargetHH = 88.f;
-    MonsterTargeting::ContactBody(Victim)->GetSimpleCollisionCylinder(TargetR, TargetHH);
-    const float SelfR = GetCapsuleComponent() ? GetCapsuleComponent()->GetScaledCapsuleRadius() : 34.f;
+    // A separate lower threshold prevents alternating backstep/approach.
     const float Dist2D = FVector::Dist2D(GetActorLocation(), VictimLoc);
-    const float EmergencyMin = SelfR + TargetR + 22.f;
+    const float EmergencyMin = MeleeMinStandOff(Victim)-20.f;
     if (Dist2D >= EmergencyMin) return false;
 
-    const float Step = FMath::Min(EmergencyMin - Dist2D, 110.f * DeltaSeconds);
+    float Step = FMath::Min(EmergencyMin - Dist2D, 165.f * DeltaSeconds);
+    if(const auto* Contacts=GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+    {
+        if(Contacts->AreMutuallyPassthrough(this,Victim))return false;
+        Step=Contacts->ClampMonsterStepToPlayers(this,Away,Step,MonsterMeleeSpacing::BystanderSkin);
+    }
     if (Step <= 0.1f) return false;
 
     const FVector Delta = Away * Step;
@@ -1023,10 +1042,10 @@ bool AForestWolfMonster::MaintainCombatSpacing(const APawn* Victim, float DeltaS
     FCollisionQueryParams FloorParams(SCENE_QUERY_STAT(ForestWolfSpacingFloor), false, this);
     FloorParams.AddIgnoredActor(Victim);
     const FVector Probe = GetActorLocation() + Delta + FVector(0.f, 0.f, 35.f);
-    FCollisionObjectQueryParams FloorObjs;
-    FloorObjs.AddObjectTypesToQuery(ECC_WorldStatic);
-    FloorObjs.AddObjectTypesToQuery(ECC_WorldDynamic);
-    if (!GetWorld()->LineTraceSingleByObjectType(Floor, Probe, Probe - FVector(0.f, 0.f, HalfH + 70.f), FloorObjs, FloorParams)
+    FCollisionResponseParams FloorMask(GetCapsuleComponent()->GetCollisionResponseToChannels());
+    FloorMask.CollisionResponse.SetResponse(ECC_Pawn,ECR_Ignore);
+    if (!GetWorld()->LineTraceSingleByChannel(Floor, Probe, Probe - FVector(0.f, 0.f, HalfH + 70.f),
+        GetCapsuleComponent()->GetCollisionObjectType(),FloorParams,FloorMask)
         || !Move->IsWalkable(Floor))
     {
         return false; // Back against cliff/ledge — hold cleanly instead of stepping off!
@@ -1081,7 +1100,9 @@ bool AForestWolfMonster::BuildHuntingPounce(APawn* Victim, FVector& Landing) con
     const FVector Position = MonsterTargeting::ContactBody(Victim)->GetActorLocation();
     const float Distance = FVector::Dist2D(Start, Position);
     const float Duration = PounceTravelEnd - PounceTravelStart;
-    if (Distance < PounceMinRange || Distance > PounceMaxRange || Duration <= SMALL_NUMBER) return false;
+    // The 54 cm gather has already been paid at the actual launch replan.
+    const float Minimum=State==EWolfState::Pounce ? PounceMinRange-54.f : PounceMinRange;
+    if (Distance < Minimum || Distance > PounceMaxRange || Duration <= SMALL_NUMBER) return false;
 
     const UCapsuleComponent* Capsule = GetCapsuleComponent();
     const UCharacterMovementComponent* Move = GetCharacterMovement();
@@ -1106,9 +1127,26 @@ bool AForestWolfMonster::BuildHuntingPounce(APawn* Victim, FVector& Landing) con
 
     const float MinBehindClearance = SelfR + TargetR + 38.f; // >= ~106 cm behind target so landing clears victim capsule!
     const float PrimaryOver = FMath::Max(MinBehindClearance, PounceOvershootDistance);
-    const float FrontFallback = FMath::Max(PounceStandOff, SelfR + TargetR + 70.f);
-    // Priority: overshoot behind target (full unobstructed arc!) -> shorter behind -> front fallback when target's back is against a wall!
-    const float SignedOffsets[] = { +PrimaryOver, +FMath::Max(MinBehindClearance, PrimaryOver * 0.78f), +MinBehindClearance, -FrontFallback };
+    const float FrontFallback = FMath::Max(PounceStandOff,MeleeMinStandOff(Victim));
+    // The lane is tangent to a circle around the predicted player centre.
+    // A lateral offset at the landing point alone would pass too close en route.
+    const float Side=(GetUniqueID()&1 ? 1.f : -1.f)*(TargetR+MonsterMeleeSpacing::PassSideGap);
+    struct FLane { float Offset; float Over; };
+    const FLane Lanes[]={{Side,PrimaryOver},{-Side,PrimaryOver},{Side,MinBehindClearance},
+                         {-Side,MinBehindClearance},{0.f,-FrontFallback}};
+    struct FViewer { FVector Location; float Radius; };
+    TArray<FViewer,TInlineAllocator<4>> Viewers;
+    for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
+    {
+        const auto* PC=It->Get();
+        const APawn* P=PC?PC->GetPawn().Get():nullptr;
+        if(!MonsterTargeting::IsLivingOpponent(P))continue;
+        float R=0.f,H=0.f;
+        P->GetSimpleCollisionCylinder(R,H);
+        const FVector At=P->GetActorLocation();
+        if(FMath::Abs(At.Z-Start.Z)<=H+HalfH+PounceArcHeight)
+            Viewers.Add({At,R+MonsterMeleeSpacing::PassSideGap-8.f});
+    }
     const float TryHeights[]    = { PounceArcHeight, 54.f, 32.f };
     const int32 LeadCandidates  = Lead.IsNearlyZero(1.f) ? 1 : 3;
     const float MaxFlightDist   = PounceMaxRange + PrimaryOver + 60.f;
@@ -1116,26 +1154,35 @@ bool AForestWolfMonster::BuildHuntingPounce(APawn* Victim, FVector& Landing) con
     for (const float TryHeight : TryHeights)
     {
         if (TryHeight > PounceArcHeight + 0.1f) continue;
-        for (const float OffsetAlongDir : SignedOffsets)
+        for (const FLane& Lane : Lanes)
         {
             for (int32 Cand = 0; Cand < LeadCandidates; ++Cand)
             {
                 const FVector Aim = Position + Lead * (1.f - 0.5f * Cand);
-                const FVector Dir = (Aim - Start).GetSafeNormal2D();
-                if (Dir.IsNearlyZero()) continue;
-
-                FVector End = Aim + Dir * OffsetAlongDir;
+                const float AimRange=float(FVector::Dist2D(Aim,Start));
+                if(AimRange<=FMath::Abs(Lane.Offset)+1.f)continue;
+                const float Angle=FMath::RadiansToDegrees(FMath::Asin(Lane.Offset/AimRange));
+                const FVector Dir=(Aim-Start).GetSafeNormal2D().RotateAngleAxis(Angle,FVector::UpVector);
+                const float Along=FMath::Sqrt(FMath::Max(0.f,AimRange*AimRange-Lane.Offset*Lane.Offset))+Lane.Over;
+                if(Along<75.f)continue;
+                FVector End=Start+Dir*Along;
                 FVector Travel(End.X - Start.X, End.Y - Start.Y, 0.f);
-                if (Travel.Size2D() < 120.f || Travel.Size2D() > MaxFlightDist) continue;
+                if (Travel.Size2D() > MaxFlightDist) continue;
+                bool CutsThroughViewer=false;
+                for(const auto& View:Viewers)
+                {
+                    const FVector Offset=View.Location-Start;
+                    const double T=FMath::Clamp(FVector::DotProduct(Offset,Dir),0.,double(Along));
+                    if((Offset-Dir*T).SizeSquared2D()<FMath::Square(View.Radius))
+                    {CutsThroughViewer=true;break;}
+                }
+                if(CutsThroughViewer)continue;
 
                 // Verify walkable hard floor at landing (ignoring Pawns so another character never fakes a floor!)
                 End.Z = Victim->GetNavAgentLocation().Z;
                 FHitResult Floor;
-                FCollisionObjectQueryParams FloorObjs;
-                FloorObjs.AddObjectTypesToQuery(ECC_WorldStatic);
-                FloorObjs.AddObjectTypesToQuery(ECC_WorldDynamic);
-                if (!GetWorld()->LineTraceSingleByObjectType(Floor, End + FVector(0.f, 0.f, 110.f),
-                    End - FVector(0.f, 0.f, 175.f), FloorObjs, Params) || !Move->IsWalkable(Floor))
+                if (!GetWorld()->LineTraceSingleByChannel(Floor, End + FVector(0.f, 0.f, 110.f),
+                    End - FVector(0.f, 0.f, 175.f), Capsule->GetCollisionObjectType(), Params, HardResponse) || !Move->IsWalkable(Floor))
                 {
                     continue;
                 }
@@ -1174,6 +1221,7 @@ bool AForestWolfMonster::BuildHuntingPounce(APawn* Victim, FVector& Landing) con
                 if (!bClear) continue;
 
                 const_cast<AForestWolfMonster*>(this)->ActivePounceArcHeight = TryHeight;
+                const_cast<AForestWolfMonster*>(this)->PounceLaneOffset = Lane.Offset;
                 Landing = End;
                 return true;
             }
@@ -1255,7 +1303,7 @@ void AForestWolfMonster::OnPounceFlightStarted()
     if (PounceLaunchDirection.IsNearlyZero()) PounceLaunchDirection = GetActorForwardVector().GetSafeNormal2D();
     bPendingRestorePouncePawnCollision = false;
     PounceRestoreWaitSeconds = 0.f;
-    SetPouncePassThrough(true);
+    SetPouncePassThrough(!FMath::IsNearlyZero(PounceLaneOffset));
 }
 
 void AForestWolfMonster::FinishPounceMovement()
@@ -1291,7 +1339,7 @@ void AForestWolfMonster::SetPouncePassThrough(bool bEnable)
 void AForestWolfMonster::ApplyPouncePassThroughCollision(bool bEnable)
 {
     // Route through unified reference-counted FPawnPassthroughLease (strictly toggles ONLY ECC_Pawn,
-    // preserves all WorldStatic/WorldDynamic/PhysicsBody/Destructible walls, and excludes soaring wolf from 1P camera retract).
+    // preserves hard world collisions. The eye guard stays active during a shoulder pass).
     if (UEntityContactSubsystem* ContactSub = GetWorld() ? GetWorld()->GetSubsystem<UEntityContactSubsystem>() : nullptr)
     {
         if (bEnable)

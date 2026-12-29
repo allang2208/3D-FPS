@@ -1,4 +1,5 @@
 #include "MantisM27Monster.h"
+#include "MonsterCharacterMovementComponent.h"
 #include "MonsterTargeting.h"
 #include "MonsterDamageBalance.h"
 #include "FatZombieAnimInstance.h"
@@ -239,6 +240,7 @@ void AMantisM27Monster::TickPounce(float DeltaSeconds)
             { BeginPouncePhase(EM27PouncePhase::Recovery); break; }
             SetActorRotation(FRotator(0, Velocity.Rotation().Yaw, 0));
             BeginPouncePhase(EM27PouncePhase::Flight);
+            UMonsterCharacterMovementComponent::GuardTravel(this, 1.25f, true);
             LaunchCharacter(Velocity, true, true);
         }
         break;

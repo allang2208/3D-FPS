@@ -1,5 +1,6 @@
 #include "WolfMonster.h"
 #include "MonsterTargeting.h"
+#include "MonsterMeleeSpacing.h"
 #include "QuadrupedAnimationTemplate.h"
 #include "FPSCombatHealthComponent.h"
 #include "../Movement/EntityBodyContact.h"
@@ -80,7 +81,11 @@ bool AWolfMonster::BuildHuntingPounce(APawn* Victim, FVector& Landing) const
     const float HalfHeight = Capsule->GetScaledCapsuleHalfHeight();
     float TargetRadius, TargetHalfHeight;
     MonsterTargeting::ContactBody(Victim)->GetSimpleCollisionCylinder(TargetRadius, TargetHalfHeight);
-    const float StandOff = FMath::Max(PounceStandOff, Capsule->GetScaledCapsuleRadius()+TargetRadius+4.f);
+    // End in front of the player, leaving space for the canine muzzle and a
+    // readable strike while staying inside the existing contact test.
+    const float Readable=MonsterMeleeSpacing::CanineFront+TargetRadius+MonsterMeleeSpacing::PounceGap;
+    const float StandOff=FMath::Max3(PounceStandOff,Capsule->GetScaledCapsuleRadius()+TargetRadius+4.f,
+        FMath::Min(Readable,PounceContactReach+TargetRadius-6.f));
     const FVector Lead = PredictHuntingTarget(Victim,
         Duration*FMath::Clamp(PounceLeadStrength, 0.f, 1.5f), PounceMaxLeadDistance)-Position;
     FCollisionQueryParams Params(SCENE_QUERY_STAT(CaninePouncePlan), false, this);

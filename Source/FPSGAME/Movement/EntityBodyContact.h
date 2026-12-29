@@ -65,6 +65,7 @@ struct FRegisteredContactEntity
     FEntityBodyProfile Profile;
     /** Client-only QueryOnly ECC_Camera shield primitives (NEVER created on Dedicated Server, NEVER block Visibility). */
     TArray<TWeakObjectPtr<UCapsuleComponent>, TInlineAllocator<4>> CameraShields;
+    bool bBoneShieldsResolved = false;
     /** Active named passthrough leases preventing concurrent skills from clobbering SavedPawnResponse. */
     TArray<FPawnPassthroughLeaseEntry, TInlineAllocator<4>> PassthroughLeases;
     bool bHasSavedPawnResponse = false;
@@ -158,6 +159,13 @@ public:
      */
     float ClampMeleeLungeDelta(const ACharacter* Attacker, const AActor* Target,
         const FVector& ForwardDir2D, float DesiredDeltaCm, float ExtraClearanceCm = 14.f) const;
+
+    /** Swept contact against live players, including a teammate crossing a strike.
+     *  An attack's flight lease can waive pawn blocking without waiving eye clearance. */
+    float ClampMonsterStepToPlayers(const ACharacter* Attacker, const FVector& Direction,
+        float Distance, float Skin, const AActor* AlreadyHandled = nullptr, bool GuardFlight = false,
+        float DeltaZ = 0.f) const;
+    FVector LimitAttackStep(const ACharacter* Attacker, const FVector& Delta, float Skin = 14.f) const;
 
     /**
      * Layer 2 Helper: Clamp a player's forward melee lunge step against all non-passthrough living

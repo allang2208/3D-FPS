@@ -7,6 +7,7 @@
 class UBehaviorTree;
 class UAIPerceptionComponent;
 class UMonsterCombatComponent;
+struct FMonsterPursuitLimits;
 class AChapelShrine;
 UCLASS()
 class FPSGAME_API AMonsterAIController : public AAIController
@@ -33,9 +34,13 @@ public:
  void EnterBTNodeExecution() { ++BTExecutionDepth; }
  void ExitBTNodeExecution() { BTExecutionDepth = FMath::Max(0, BTExecutionDepth - 1); }
  void RememberDamage(APawn* Attacker);
- bool CanSeePlayer(APawn* Player,bool RequireFacing) const;
+ bool CanSeePlayer(APawn* Player,bool RequireFacing,bool DamageEvidence=false) const;
+ bool IsAnchoredPhase() const;
+ bool IsReturningHome() const { return bReturning; }
  /** The encounter owns this lock and destroys/releases it on exit, death or completion. */
  void SetEncounterTarget(APawn* Player);
+ /** Combat opener, not a forced duel. Only participating players may take focus. */
+ void SetSharedEncounterTarget(APawn* Player,const FBox& Bounds=FBox(ForceInit));
  /** Only raiders opt into a permanent objective; normal perception still discovers players. */
  void SetNightRaidObjective(AChapelShrine* Shrine);
  APawn* GetEncounterTarget() const { return EncounterTarget.Get(); }
@@ -63,6 +68,18 @@ public:
 private:
  UPROPERTY() TObjectPtr<UAIPerceptionComponent> Senses;
  UFUNCTION() void Perceived(AActor* Actor,FAIStimulus Stimulus);
+ void RefreshKnowledge(APawn* SeenInThisUpdate);
+ void ResetPursuitMovement();
+ FMonsterPursuitLimits PursuitLimits(const UMonsterCombatComponent& Component) const;
+ bool CanResumeTarget(const APawn* Candidate, const UMonsterCombatComponent& Component) const;
+ void AssignEncounterTarget(APawn* Player,bool Shared,const FBox& Bounds);
+ bool AdmitSightPoll(double Now,bool Raid);
+ bool TryThreatSwitch(UMonsterCombatComponent& Component,bool Visible,double Now);
+ void SwitchCombatFocus(APawn* Player);
+ double NextSightPoll = 0.;
+ FBox EncounterBounds = FBox(ForceInit);
+ bool bSharedEncounter = false;
+ bool bHostedDungeonEncounter = false;
  bool CanHuntArtisans() const;
  bool IsCombatOpponent(const APawn* Candidate) const;
  TWeakObjectPtr<APawn> KnownTarget;
@@ -86,7 +103,7 @@ private:
  bool bAwaitingReplacement=false;
  bool bEncounterOwnsTarget=false;
  uint32 AlternativeRouteCursor=0;
- void DiscoverPlayer(APawn* Player,bool Broadcast);
+ void DiscoverPlayer(APawn* Player,bool Broadcast,bool ReturnHit=false);
  void BroadcastGroupAlert();
  void ConsumePassiveDiscovery();
  TWeakObjectPtr<APawn> PendingDamageTarget;
@@ -95,6 +112,10 @@ private:
  FVector LastKnown=FVector::ZeroVector,LastDestination=FVector::ZeroVector;
  float LastEvidence=-100.f,LastMove=-100.f;
  bool bReturning=false;
+ // A hit can extend a pursuit once. After the hard limit, another outward
+ // response requires a retreat inside the normal radius and a fresh hit.
+ enum class ELeashPhase : uint8 { Open, Withdrawing, Countering, Exhausted };
+ ELeashPhase LeashPhase=ELeashPhase::Open;
  void PauseWander(float Now,bool Failed);
  bool ChooseWanderDestination();
  FRandomStream WanderRandom;

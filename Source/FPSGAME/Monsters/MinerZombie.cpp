@@ -1,4 +1,6 @@
 #include "MinerZombie.h"
+#include "MonsterMeleeFootwork.h"
+#include "HammerMinerZombie.h"
 #include "ForemanSkillVFX.h"
 #include "FatZombieAnimInstance.h"
 #include "FPSCombatHealthComponent.h"
@@ -759,8 +761,9 @@ float AMinerZombie::MinerCombatStoppingRange() const
     if (APawn* TargetPawn = CombatTarget(); IsValid(TargetPawn) && !HasMeleeSight(TargetPawn))
         return 108.f; // Strictly above body-envelope sum (46 + 42 + 20 cm) while sidestepping around cover!
     const float BaseDist = MonsterCombatTuning::AttackDistance(AttackRange);
-    // Keep ready stop strictly inside TriggerDist - 25 cm hold grace; avoid aggressive cooldown plunge that triggers close-range micro-walks!
-    return AttackCooldownReady() ? FMath::Max(108.f, BaseDist - 40.f) : FMath::Max(108.f, BaseDist - 35.f);
+    // Leave 18 cm of approach tolerance inside the -10 cm trigger. Keep the
+    // closer obstructed approach above so corners never count as arrival.
+    return FMath::Max(108.f, BaseDist - 28.f);
 }
 
 void AMinerZombie::UpdateEquipmentVisuals(float DeltaSeconds)
@@ -951,6 +954,11 @@ void AMinerZombie::TryMinerMelee()
 
 void AMinerZombie::ProcessAttackContact(float Previous, float Current)
 {
+    const float LockAt = ContactTime * .72f;
+    if (!bMinerMeleeConsumed && Previous < LockAt && !IsA<AHammerMinerZombie>() &&
+        IsValid(CombatTarget()) && HasMeleeSight(CombatTarget()))
+        MonsterMeleeSpacing::WindupStep(this, CombatTarget(), Previous, Current, LockAt,
+            MonsterCombatTuning::AttackDistance(AttackRange) - 43.f, FMath::Min(50.f, 125.f * LockAt));
     if (Previous <= ContactEnd && Current >= ContactTime) TryMinerMelee();
 }
 

@@ -186,7 +186,8 @@ void ABoundCongregate::Contact()
     {bContactConsumed=true;return;}
     const FVector From=GetMesh()->GetSocketLocation(TEXT("maw"));const FVector D=Victim->GetActorLocation()-From;
     float R=0,H=0;Victim->GetSimpleCollisionCylinder(R,H);
-    if(D.Size2D()-R>BiteReach||FMath::Abs(D.Z)>H+40||FVector::DotProduct(D.GetSafeNormal2D(),GetActorForwardVector())<.35||!HasSight(Victim))return;
+    const FVector Bearing=R>0.f&&D.SizeSquared2D()<=FMath::Square(R)?From+D-GetActorLocation():D;
+    if(D.Size2D()-R>BiteReach||FMath::Abs(D.Z)>H+40||FVector::DotProduct(Bearing.GetSafeNormal2D(),GetActorForwardVector())<.35||!HasSight(Victim))return;
     bContactConsumed=true;
     FHitResult Hit;Hit.Location=Hit.ImpactPoint=From+D.GetSafeNormal()*FMath::Max(0.f,float(D.Size())-R);
     Hit.ImpactNormal=-GetActorForwardVector();

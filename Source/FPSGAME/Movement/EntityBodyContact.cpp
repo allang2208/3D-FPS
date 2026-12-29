@@ -3,6 +3,7 @@
 #include "../FPSGAMECharacter.h"
 #include "../Monsters/AbyssalChoirMatriarch.h"
 #include "../Monsters/AshenHornbearerLord.h"
+#include "../Monsters/BelltailSerpentLord.h"
 #include "../Monsters/CrimsonAntlerMoth.h"
 #include "../Monsters/SteleCantorLord.h"
 #include "../Monsters/PriestessGuardLord.h"
@@ -20,6 +21,7 @@
 #include "../Monsters/M10Mawcrawler.h"
 #include "../Monsters/MinerZombie.h"
 #include "../Monsters/MonsterCombatComponent.h"
+#include "../Monsters/MonsterMeleeSpacing.h"
 #include "../Monsters/NurseZombie.h"
 #include "../Monsters/RootCrownRigPreview.h"
 #include "../Monsters/SpiralPillarM14.h"
@@ -234,7 +236,7 @@ FEntityBodyProfile UEntityContactSubsystem::BuildDefaultProfile(const ACharacter
         Profile.Weight = EEntityContactWeight::Normal;
         // 3-bead longitudinal envelope covering forebody/chest/snout, mid-barrel, and hindquarters
         // while keeping the slim 34 cm root capsule untouched for doorways, stairs & NavMesh!
-        Profile.Nodes.Add({ +44.f, 0.f, 36.f, -RootHH, +58.f });
+        Profile.Nodes.Add({ MonsterMeleeSpacing::CanineFront-36.f, 0.f, 36.f, -RootHH, +58.f });
         Profile.Nodes.Add({   0.f, 0.f, 35.f, -RootHH, +52.f });
         Profile.Nodes.Add({ -42.f, 0.f, 34.f, -RootHH, +48.f });
         Profile.RecomputeBroadphase();
@@ -391,7 +393,7 @@ FEntityBodyProfile UEntityContactSubsystem::BuildDefaultProfile(const ACharacter
         if (Character->IsA<ABlueCrystalSeveredHand>())
         {
             Profile.bEnabled = true;
-            Profile.bHasCameraShield = false;
+            Profile.bHasCameraShield = true;
             Profile.Weight = EEntityContactWeight::Light;
             Profile.Nodes.Add({ 0.f, 0.f, FMath::Max(28.f, RootR + 8.f), -RootHH, RootHH });
             Profile.RecomputeBroadphase();
@@ -595,18 +597,23 @@ void UEntityContactSubsystem::EnsureCameraShields(FRegisteredContactEntity& Entr
     {
         return;
     }
-    if (!Entry.CameraShields.IsEmpty()) return;
+    if (Entry.bBoneShieldsResolved) return;
 
     USceneComponent* RootCap = Char->GetCapsuleComponent();
     if (!RootCap) return;
 
+    // Dimensions here are world centimetres. Follow the socket's location
+    // and rotation, but never its import or animated scale (e.g. 100x Head).
     auto MakeShieldCapsule = [&](const FName Name, USceneComponent* Parent, FName SocketName,
-        float Radius, float HalfHeight, const FVector& RelLoc, const FQuat& RelRot)
+        float Radius, float HalfHeight, const FVector& RelLoc)
     {
         UCapsuleComponent* Shield = NewObject<UCapsuleComponent>(Char, Name, RF_Transient);
         if (!Shield) return;
-        Shield->InitCapsuleSize(FMath::Max(6.f, Radius), FMath::Max(Radius, HalfHeight));
+        Shield->SetUsingAbsoluteScale(true);
+        Radius=FMath::Max(6.f,Radius);
+        Shield->InitCapsuleSize(Radius, FMath::Max(Radius, HalfHeight));
         Shield->SetCollisionObjectType(ECC_WorldDynamic);
+        Shield->ComponentTags.AddUnique(TEXT("MonsterCameraGuard"));
         Shield->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
         // STRICT contract: ONLY block ECC_Camera! Never touch ECC_Visibility (bullets/weakpoints) or ECC_Pawn!
         Shield->SetCollisionResponseToAllChannels(ECR_Ignore);
@@ -617,12 +624,13 @@ void UEntityContactSubsystem::EnsureCameraShields(FRegisteredContactEntity& Entr
         Shield->bApplyImpulseOnDamage = false;
         Shield->SetHiddenInGame(true);
         Shield->SetupAttachment(Parent, SocketName);
-        Shield->SetRelativeLocationAndRotation(RelLoc, RelRot);
+        Shield->SetRelativeLocation(RelLoc);
         Shield->RegisterComponent();
         Entry.CameraShields.Add(Shield);
     };
 
     // 1) Body-envelope camera capsules derived directly from the entity's anatomical nodes.
+    if (Entry.CameraShields.IsEmpty())
     for (int32 Idx = 0; Idx < Entry.Profile.Nodes.Num(); ++Idx)
     {
         const FEntityEnvelopeNode& Node = Entry.Profile.Nodes[Idx];
@@ -630,78 +638,103 @@ void UEntityContactSubsystem::EnsureCameraShields(FRegisteredContactEntity& Entr
         const float CamHH = FMath::Max(CamR, (Node.TopOffsetCm - Node.BottomOffsetCm) * 0.5f);
         const float MidZ  = (Node.TopOffsetCm + Node.BottomOffsetCm) * 0.5f;
         const FName ShieldName(*FString::Printf(TEXT("BodyCamShield_%d"), Idx));
+        const FVector Offset(Node.ForwardOffsetCm, Node.LateralOffsetCm, MidZ);
         MakeShieldCapsule(ShieldName, RootCap, NAME_None, CamR, CamHH,
-            FVector(Node.ForwardOffsetCm, Node.LateralOffsetCm, MidZ), FQuat::Identity);
+            Offset * FTransform::GetSafeScaleReciprocal(RootCap->GetComponentScale()));
     }
 
     // 2) For elongated quadrupeds (ForestWolf/Wolf/InfectedDog / AshenHornbearer), attach bone-centered spheres onto
     //    animated head/neck/snout bones (rotation-axis-invariant across Rigify/UE skeletons!).
     if (USkeletalMeshComponent* Mesh = Char->GetMesh(); Mesh && Mesh->GetSkeletalMeshAsset())
     {
+        Entry.bBoneShieldsResolved=true;
+        auto AttachFirst=[&](FName Name,TArrayView<const FName> Candidates,float WorldRadius)
+        {
+            for (FName Bone:Candidates)
+            {
+                if (Mesh->GetBoneIndex(Bone)==INDEX_NONE) continue;
+                MakeShieldCapsule(Name,Mesh,Bone,WorldRadius,WorldRadius,FVector::ZeroVector);
+                break;
+            }
+        };
+        // Species-specific sizes below are authored in mesh space. Bake only
+        // the character's intentional visual scale once, before socket attachment.
+        const float VisualScale=float(Mesh->GetComponentTransform().GetMinimumAxisScale());
+        auto AttachSized=[&](FName Name,FName Bone,float Radius,float HalfHeight)
+        {
+            MakeShieldCapsule(Name,Mesh,Bone,Radius*VisualScale,HalfHeight*VisualScale,FVector::ZeroVector);
+        };
         const bool bIsCanine = Char->IsA<AWolfMonster>() && !Char->IsA<ALurkerM08Monster>() && !Char->IsA<ABellowSacLobber>();
         const bool bIsAshen  = Char->IsA<AAshenHornbearerLord>();
         if (bIsCanine)
         {
-            if (Mesh->GetBoneIndex(TEXT("head")) != INDEX_NONE)
-                MakeShieldCapsule(TEXT("HeadCamShield"), Mesh, TEXT("head"), 20.f, 20.f, FVector::ZeroVector, FQuat::Identity);
-            if (Mesh->GetBoneIndex(TEXT("neck_02")) != INDEX_NONE)
-                MakeShieldCapsule(TEXT("NeckCamShield"), Mesh, TEXT("neck_02"), 18.f, 18.f, FVector::ZeroVector, FQuat::Identity);
+            static const FName Heads[]={TEXT("head"),TEXT("Wolf_-Head")};
+            static const FName Necks[]={TEXT("neck_02"),TEXT("Wolf_-Neck2"),TEXT("Wolf_-Neck1")};
+            static const FName Jaws[]={TEXT("jaw"),TEXT("Wolf_-Ponytail1")};
+            AttachFirst(TEXT("HeadCamShield"),Heads,25.f);
+            AttachFirst(TEXT("NeckCamShield"),Necks,21.f);
+            AttachFirst(TEXT("JawCamShield"),Jaws,19.f);
         }
         else if (bIsAshen)
         {
             if (Mesh->GetBoneIndex(TEXT("head")) != INDEX_NONE)
-                MakeShieldCapsule(TEXT("HeadCamShield"), Mesh, TEXT("head"), 34.f, 34.f, FVector::ZeroVector, FQuat::Identity);
+                AttachSized(TEXT("HeadCamShield"), TEXT("head"), 34.f, 34.f);
             if (Mesh->GetBoneIndex(TEXT("snout")) != INDEX_NONE)
-                MakeShieldCapsule(TEXT("SnoutCamShield"), Mesh, TEXT("snout"), 22.f, 22.f, FVector::ZeroVector, FQuat::Identity);
+                AttachSized(TEXT("SnoutCamShield"), TEXT("snout"), 22.f, 22.f);
             if (Mesh->GetBoneIndex(TEXT("neck_02")) != INDEX_NONE)
-                MakeShieldCapsule(TEXT("NeckCamShield"), Mesh, TEXT("neck_02"), 28.f, 28.f, FVector::ZeroVector, FQuat::Identity);
+                AttachSized(TEXT("NeckCamShield"), TEXT("neck_02"), 28.f, 28.f);
         }
         else if (Char->IsA<AChestSerpentElite>())
         {
             if (Mesh->GetBoneIndex(TEXT("chest_lower")) != INDEX_NONE)
-                MakeShieldCapsule(TEXT("HeadCamShield"), Mesh, TEXT("chest_lower"), 32.f, 32.f, FVector::ZeroVector, FQuat::Identity);
+                AttachSized(TEXT("HeadCamShield"), TEXT("chest_lower"), 32.f, 32.f);
             if (Mesh->GetBoneIndex(TEXT("tongue_01")) != INDEX_NONE)
-                MakeShieldCapsule(TEXT("MawCamShield"), Mesh, TEXT("tongue_01"), 20.f, 20.f, FVector::ZeroVector, FQuat::Identity);
+                AttachSized(TEXT("MawCamShield"), TEXT("tongue_01"), 20.f, 20.f);
         }
         else if (Char->IsA<ASpiralPillarM14>())
         {
             if (Mesh->GetBoneIndex(TEXT("mouth_socket")) != INDEX_NONE)
-                MakeShieldCapsule(TEXT("HeadCamShield"), Mesh, TEXT("mouth_socket"), 34.f, 34.f, FVector::ZeroVector, FQuat::Identity);
+                AttachSized(TEXT("HeadCamShield"), TEXT("mouth_socket"), 34.f, 34.f);
             else if (Mesh->GetBoneIndex(TEXT("maw")) != INDEX_NONE)
-                MakeShieldCapsule(TEXT("HeadCamShield"), Mesh, TEXT("maw"), 34.f, 34.f, FVector::ZeroVector, FQuat::Identity);
+                AttachSized(TEXT("HeadCamShield"), TEXT("maw"), 34.f, 34.f);
             if (Mesh->GetBoneIndex(TEXT("spine_01")) != INDEX_NONE)
-                MakeShieldCapsule(TEXT("TorsoCamShield"), Mesh, TEXT("spine_01"), 38.f, 38.f, FVector::ZeroVector, FQuat::Identity);
+                AttachSized(TEXT("TorsoCamShield"), TEXT("spine_01"), 38.f, 38.f);
         }
         else if (Char->IsA<ABlueCrystalOreSpider>())
         {
             if (Mesh->GetBoneIndex(TEXT("Head")) != INDEX_NONE)
-                MakeShieldCapsule(TEXT("HeadCamShield"), Mesh, TEXT("Head"), 26.f, 26.f, FVector::ZeroVector, FQuat::Identity);
+                AttachSized(TEXT("HeadCamShield"), TEXT("Head"), 26.f, 26.f);
             if (Mesh->GetBoneIndex(TEXT("Body_Core")) != INDEX_NONE)
-                MakeShieldCapsule(TEXT("CoreCamShield"), Mesh, TEXT("Body_Core"), 36.f, 36.f, FVector::ZeroVector, FQuat::Identity);
+                AttachSized(TEXT("CoreCamShield"), TEXT("Body_Core"), 36.f, 36.f);
         }
         else if (Char->IsA<ASteleCantorLord>())
         {
             if (Mesh->GetBoneIndex(TEXT("head")) != INDEX_NONE)
-                MakeShieldCapsule(TEXT("HeadCamShield"), Mesh, TEXT("head"), 28.f, 28.f, FVector::ZeroVector, FQuat::Identity);
+                AttachSized(TEXT("HeadCamShield"), TEXT("head"), 28.f, 28.f);
             if (Mesh->GetBoneIndex(TEXT("spine_03")) != INDEX_NONE)
-                MakeShieldCapsule(TEXT("TorsoCamShield"), Mesh, TEXT("spine_03"), 42.f, 42.f, FVector::ZeroVector, FQuat::Identity);
+                AttachSized(TEXT("TorsoCamShield"), TEXT("spine_03"), 42.f, 42.f);
         }
         else if(Char->ActorHasTag(TEXT("DarkHighPriest")))
         {
-            // Mesh scale is 1.58; bone-space radii inherit that once.
+            // The authored visual scale is 1.58.
             for(const FName Socket:{FName(TEXT("mixamorig_Head")),FName(TEXT("mixamorig:Head")),FName(TEXT("headfront"))})
                 if(Mesh->GetBoneIndex(Socket)!=INDEX_NONE)
                 {
-                    MakeShieldCapsule(TEXT("HeadCamShield"),Mesh,Socket,18.f,19.f,FVector::ZeroVector,FQuat::Identity);
+                    AttachSized(TEXT("HeadCamShield"),Socket,18.f,19.f);
                     break;
                 }
         }
         else if (Char->IsA<ACrimsonAntlerMoth>())
         {
             if (Mesh->GetBoneIndex(TEXT("head")) != INDEX_NONE)
-                MakeShieldCapsule(TEXT("HeadCamShield"), Mesh, TEXT("head"), 24.f, 24.f, FVector::ZeroVector, FQuat::Identity);
+                AttachSized(TEXT("HeadCamShield"), TEXT("head"), 24.f, 24.f);
             if (Mesh->GetBoneIndex(TEXT("thorax")) != INDEX_NONE)
-                MakeShieldCapsule(TEXT("TorsoCamShield"), Mesh, TEXT("thorax"), 34.f, 34.f, FVector::ZeroVector, FQuat::Identity);
+                AttachSized(TEXT("TorsoCamShield"), TEXT("thorax"), 34.f, 34.f);
+        }
+        else if (!Char->IsA<ABelltailSerpentLord>())
+        {
+            static const FName Heads[]={TEXT("head"),TEXT("mixamorig_Head"),TEXT("mixamorig:Head"),TEXT("cranium")};
+            AttachFirst(TEXT("HeadCamShield"),Heads,20.f);
         }
     }
 }
@@ -717,6 +750,7 @@ void UEntityContactSubsystem::DestroyCameraShields(FRegisteredContactEntity& Ent
         }
     }
     Entry.CameraShields.Reset();
+    Entry.bBoneShieldsResolved=false;
 }
 
 void UEntityContactSubsystem::PruneExpiredLeases(FRegisteredContactEntity& Entry, double Now)
@@ -831,6 +865,13 @@ void UEntityContactSubsystem::AppendPassthroughIgnoredActors(const AActor* Viewe
     {
         const ACharacter* Other = Entry.Character.Get();
         if (!Other || Other == Viewer) continue;
+        if (ViewerEntry && ViewerEntry->PassthroughLeases.IsEmpty() && !ViewerEntry->bPendingPawnRestore &&
+            Entry.PassthroughLeases.IsEmpty() && !Entry.bPendingPawnRestore && !Other->IsA<AStableRidingHorse>()) continue;
+        // Flight can waive pawn blocking. Keep camera guards live until a
+        // successful capture switches to a victim-specific pin lease.
+        if (ViewerEntry && ViewerEntry->PassthroughLeases.IsEmpty() && !ViewerEntry->bPendingPawnRestore &&
+            (Other->IsA<AForestWolfMonster>() || Entry.PassthroughLeases.ContainsByPredicate(
+                [](const FPawnPassthroughLeaseEntry& L){return L.Tag==TEXT("SteleCantorFlight");}))) continue;
         if (AreMutuallyPassthroughEntries(ViewerEntry, &Entry, Now))
         {
             Query.AddIgnoredActor(Other);
@@ -963,7 +1004,7 @@ bool UEntityContactSubsystem::ComputeDeepestNodeOverlapEntry(const FRegisteredCo
     OutNormalAFromB = FVector::ZeroVector;
     const ACharacter* A = EA.Character.Get();
     const ACharacter* B = EB.Character.Get();
-    if (!EA.Profile.bEnabled || !EB.Profile.bEnabled || !IsContactEntityAlive(A) || !IsContactEntityAlive(B)) return false;
+    if (!EA.Profile.bEnabled || !EB.Profile.bEnabled || !A || !B) return false;
 
     const bool bTeammatePair = EA.Profile.bIsPlayer && EB.Profile.bIsPlayer;
     const float RadiusScale  = bTeammatePair ? 0.80f : 1.0f;
@@ -972,6 +1013,7 @@ bool UEntityContactSubsystem::ComputeDeepestNodeOverlapEntry(const FRegisteredCo
     const FVector LocB = B->GetActorLocation();
     const float Broad = EA.Profile.BroadphaseRadiusCm + EB.Profile.BroadphaseRadiusCm + EntityContactTuning::ApproachCushionCm + 16.f;
     if (FVector::DistSquared2D(LocA, LocB) > Broad * Broad) return false;
+    if (!IsContactEntityAlive(A) || !IsContactEntityAlive(B)) return false;
 
     // Dynamically track live player crouch/standing capsule half-height so crouching clears low hovering enemies!
     const float LivePlayerHHA = (EA.Profile.bIsPlayer && A->GetCapsuleComponent()) ? A->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : -1.f;
@@ -1044,10 +1086,13 @@ bool UEntityContactSubsystem::SafeSweptHorizontalNudge(ACharacter* Character, UC
         FHitResult Floor;
         FCollisionQueryParams FloorParams(SCENE_QUERY_STAT(EntityContactFloorGuard), false, Character);
         const FVector Probe = Character->GetActorLocation() + Clamped + FVector(0.f, 0.f, 35.f);
-        FCollisionObjectQueryParams HardFloor;
-        HardFloor.AddObjectTypesToQuery(ECC_WorldStatic);
-        HardFloor.AddObjectTypesToQuery(ECC_WorldDynamic);
-        if (!World->LineTraceSingleByObjectType(Floor, Probe, Probe - FVector(0.f, 0.f, HalfH + 72.f), HardFloor, FloorParams)
+        // Camera-only shields also have WorldDynamic object type. They must
+        // never count as terrain or invalidate a safe sidestep.
+        if (!Cap) { OutBlockedByWall=true; return false; }
+        FCollisionResponseParams FloorMask(Cap->GetCollisionResponseToChannels());
+        FloorMask.CollisionResponse.SetResponse(ECC_Pawn,ECR_Ignore);
+        if (!World->LineTraceSingleByChannel(Floor, Probe, Probe - FVector(0.f, 0.f, HalfH + 72.f),
+            Cap->GetCollisionObjectType(),FloorParams,FloorMask)
             || !Move->IsWalkable(Floor))
         {
             OutBlockedByWall = true; // Cliff / ledge edge -> refuse to shove entity off!
@@ -1256,6 +1301,10 @@ void UEntityContactSubsystem::TickMonsterContact(ACharacter* Monster, float Delt
     Self = FindEntity(Monster);
     if (!Self) return;
 
+    // Component BeginPlay may precede a streamed skeletal mesh assignment.
+    // Dedicated servers never built body shields, so never enter this branch.
+    if (!Self->bBoneShieldsResolved && !Self->CameraShields.IsEmpty() &&
+        Monster->GetMesh() && Monster->GetMesh()->GetSkeletalMeshAsset()) EnsureCameraShields(*Self);
     // 1) Always tick lease expiration & safe deferred ECC_Pawn restoration on every peer!
     RefreshPassthroughCollisionState(*Self, DeltaSeconds);
 
@@ -1275,11 +1324,15 @@ void UEntityContactSubsystem::TickMonsterContact(ACharacter* Monster, float Delt
     const float SelfMass = WeightToMass(Self->Profile.Weight);
     const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
     FVector TotalPush = FVector::ZeroVector;
+    FVector CrowdPush = FVector::ZeroVector;
+    const FVector Here = Monster->GetActorLocation();
 
     for (const FRegisteredContactEntity& OtherEntry : Entities)
     {
         const ACharacter* Other = OtherEntry.Character.Get();
         if (!IsValid(Other) || Other == Monster || !OtherEntry.Profile.bEnabled) continue;
+        const double Nearby=Self->Profile.BroadphaseRadiusCm+OtherEntry.Profile.BroadphaseRadiusCm+24.;
+        if (FVector::DistSquared2D(Here,Other->GetActorLocation())>Nearby*Nearby) continue;
         if (AreMutuallyPassthroughEntries(Self, &OtherEntry, Now)) continue;
 
         float Pen = -1.0e6f;
@@ -1304,9 +1357,15 @@ void UEntityContactSubsystem::TickMonsterContact(ACharacter* Monster, float Delt
         const float MaxSpeed = bOtherPlayer ? EntityContactTuning::MaxMonsterSeparationSpeed
             : EntityContactTuning::MaxMonsterCrowdSpeed;
         const float PushMag = FMath::Min(Pen * Share, MaxSpeed * SafeDt);
-        TotalPush += Normal * PushMag;
+        if (bOtherPlayer) TotalPush += Normal * PushMag;
+        else CrowdPush += Normal * PushMag;
     }
 
+    if (CrowdPush.SizeSquared2D()>.02)
+    {
+        const FVector Dir=CrowdPush.GetSafeNormal2D();
+        TotalPush+=Dir*ClampMonsterStepToPlayers(Monster,Dir,float(CrowdPush.Size2D()),MonsterMeleeSpacing::BystanderSkin);
+    }
     if (TotalPush.SizeSquared2D() > 0.02f)
     {
         bool bBlocked = false;
@@ -1444,8 +1503,12 @@ void UEntityContactSubsystem::DrawDebugOverlays()
 float UEntityContactSubsystem::ClampMeleeLungeDelta(const ACharacter* Attacker, const AActor* Target,
     const FVector& ForwardDir2D, float DesiredDeltaCm, float ExtraClearanceCm) const
 {
-    if (DesiredDeltaCm <= 0.f || !IsValid(Attacker) || !IsValid(Target) || ForwardDir2D.IsNearlyZero())
+    if (DesiredDeltaCm <= 0.f || !IsValid(Attacker) || ForwardDir2D.IsNearlyZero())
         return DesiredDeltaCm;
+    // A committed strike can outlive its primary target. An invalid weak
+    // pointer does not grant permission to pass through the rest of the party.
+    if (!IsValid(Target))
+        return ClampMonsterStepToPlayers(Attacker,ForwardDir2D,DesiredDeltaCm,MonsterMeleeSpacing::BystanderSkin);
 
     const FRegisteredContactEntity* EA = FindEntity(Attacker);
     const FRegisteredContactEntity* ET = FindEntity(Target);
@@ -1456,11 +1519,14 @@ float UEntityContactSubsystem::ClampMeleeLungeDelta(const ACharacter* Attacker, 
 
     const FVector ToTarget = Target->GetActorLocation() - Attacker->GetActorLocation();
     const float ProjDist = FVector::DotProduct(FVector(ToTarget.X, ToTarget.Y, 0.f), ForwardDir2D.GetSafeNormal2D());
-    if (ProjDist <= 0.f) return DesiredDeltaCm;
-
-    const float MinCenterDist = SelfFrontReach + TargetRadius + FMath::Max(0.f, ExtraClearanceCm);
-    const float Allowed = FMath::Max(0.f, ProjDist - MinCenterDist);
-    return FMath::Min(DesiredDeltaCm, Allowed);
+    // Short humanoid attacks can spend their authored step without bringing
+    // the chest to the lens. Keep grab, scripted leap and siege distances.
+    const float Padding=(ET && ET->Profile.bIsPlayer && Attacker->IsA<ANurseZombie>())
+        ? FMath::Max(ExtraClearanceCm,MonsterMeleeSpacing::HumanoidLungeGap) : FMath::Max(0.f,ExtraClearanceCm);
+    const float MinCenterDist = SelfFrontReach + TargetRadius + Padding;
+    const float Allowed = ProjDist>0.f ? FMath::Clamp(ProjDist-MinCenterDist,0.f,DesiredDeltaCm) : DesiredDeltaCm;
+    if (Allowed<=0.f) return Allowed;
+    return ClampMonsterStepToPlayers(Attacker,ForwardDir2D,Allowed,MonsterMeleeSpacing::BystanderSkin,Target);
 }
 
 float UEntityContactSubsystem::GetEnvelopeExtentAlongDir(const ACharacter* Monster, const FVector& WorldDir2D) const

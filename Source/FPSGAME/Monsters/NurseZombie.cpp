@@ -1,4 +1,5 @@
 #include "NurseZombie.h"
+#include "MonsterMeleeFootwork.h"
 #include "DarkHighPriestBoss.h"
 #include "MonsterTargeting.h"
 #include "../WorldGeneration/HillsNightRaidSubsystem.h"
@@ -338,6 +339,10 @@ void ANurseZombie::SetAttackAnimationTime(float Seconds)
 float ANurseZombie::GetAttackDuration() const { return AttackClip ? AttackClip->GetPlayLength() : 0.f; }
 void ANurseZombie::ProcessAttackContact(float Previous, float Current)
 {
+    const float LockAt = ContactTime - FMath::Min(.18f, .24f * ContactTime);
+    if (!bAttackConsumed && Previous < LockAt && Target.IsValid() && CanSee(Target.Get()))
+        MonsterMeleeSpacing::WindupStep(this, Target.Get(), Previous, Current, LockAt,
+            MonsterCombatTuning::AttackDistance(AttackRange) - 42.f, FMath::Min(85.f, 118.f * LockAt), 85.f);
     if (Previous <= ContactEnd && Current >= ContactTime) TryMelee();
 }
 void ANurseZombie::SetWalkAnimationRate(float Rate)
@@ -617,13 +622,22 @@ float ANurseZombie::TakeDamage(float Damage, const FDamageEvent& Event, AControl
         {
             WardAbsorption=Priest->AbsorbMitigated(Damage,Event,EventInstigator,Causer);
             Damage-=WardAbsorption;
-            if(Damage<=0.f)return WardAbsorption;
+            if(WardAbsorption>0.f)
+            {
+                APawn* Source=MonsterTargeting::DamageSourcePawn(EventInstigator,Causer);
+                Combat->Threat.Record(this,Source,WardAbsorption);
+                if(Damage<=0.f)
+                {
+                    if(auto* AI=Cast<AMonsterAIController>(GetController()))AI->RememberDamage(Source);
+                    return WardAbsorption;
+                }
+            }
         }
     const float Before = Health;
     Health = FMath::Max(0.f, Health - Damage);
     const float Applied = Before - Health;
     Super::TakeDamage(Applied,Event,EventInstigator,Causer);
-    if (Health > 0.f) Combat->ReceiveHit(Applied,EventInstigator?EventInstigator->GetPawn().Get():Cast<APawn>(Causer),
+    if (Health > 0.f) Combat->ReceiveHit(Applied,MonsterTargeting::DamageSourcePawn(EventInstigator,Causer),
         MonsterToughness::FormOf(Event.DamageTypeClass));
     else
     {

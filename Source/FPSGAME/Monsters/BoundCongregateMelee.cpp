@@ -1,4 +1,5 @@
 #include "BoundCongregate.h"
+#include "MonsterMeleeFootwork.h"
 #include "MonsterTargeting.h"
 #include "BoundCongregateMeleeTiming.h"
 #include "FPSCombatHealthComponent.h"
@@ -59,6 +60,8 @@ void ABoundCongregate::TickMelee(float Dt)
     if(T<TurnUntil)
         AttackYaw=FMath::FixedTurn(AttackYaw,(Victim->GetActorLocation()-GetActorLocation()).Rotation().Yaw,110.f*Dt);
     SetActorRotation(FRotator(0,AttackYaw,0));
+    if(!Flurry&&!bContactConsumed&&T-Dt<BiteWindupEnd&&HasSight(Victim))
+        MonsterMeleeSpacing::WindupStep(this,Victim,T-Dt,T,BiteWindupEnd,BiteTriggerRange-25.f,28.f);
     if(Flurry)
     {
         while(NextFlurryHit<HitCount&&T>=Contacts[NextFlurryHit])

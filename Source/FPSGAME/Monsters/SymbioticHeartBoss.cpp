@@ -412,7 +412,7 @@ void ASymbioticHeartBoss::TriggerAwakeningFromAltar(APawn* InstigatorPawn)
 		}
 		if (auto* AI = Cast<AMonsterAIController>(GetController()))
 		{
-			AI->SetEncounterTarget(InstigatorPawn);
+			AI->SetSharedEncounterTarget(InstigatorPawn);
 			AI->UpdateKnowledge();
 		}
 	}

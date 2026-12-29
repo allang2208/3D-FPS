@@ -461,7 +461,7 @@ bool AFacilityHallEncounter::SpawnSlot(int32 SlotIndex)
         if(FreightReinforcement)
         {
             Slot.FreightTarget=FreightTargetNear(Monster->GetActorLocation());
-            AI->SetEncounterTarget(Slot.FreightTarget.Get());
+            AI->SetSharedEncounterTarget(Slot.FreightTarget.Get());
         }
         AI->UpdateKnowledge();
     }

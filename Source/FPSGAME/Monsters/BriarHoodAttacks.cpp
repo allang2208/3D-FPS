@@ -132,6 +132,9 @@ void ABriarHoodMonster::AdvanceRush(float From,float To)
                 if(const auto* Contact=GetWorld()->GetSubsystem<UEntityContactSubsystem>())
                     Step=Contact->ClampMeleeLungeDelta(this,Body,Heading,Requested,8.f);
         }
+        if(Step==Requested)
+            if(const auto* Contact=GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+                Step=Contact->ClampMonsterStepToPlayers(this,Heading,Step,8.f);
         if(Step<=.001f)
         {
             Strike(1.45f,46.f,true,GetActorLocation());

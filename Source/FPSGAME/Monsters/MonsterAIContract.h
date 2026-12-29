@@ -33,6 +33,8 @@ public:
 	virtual bool IsMonsterDead() const = 0;
 	virtual bool IsMonsterControlled() const { return false; }
 	virtual bool IsMonsterBusy() const { return false; }
+	// Permanent/phase-specific anchors can still turn and attack, but cannot walk home.
+	virtual bool IsMonsterAnchored() const { return false; }
 	virtual bool IsMonsterKnockedDown() const { return false; }
 	virtual bool TryStartMonsterKnockdown(APawn* Attacker, const FVector& LaunchVelocity, float DownSeconds) { return false; }
 	virtual void ExtendMonsterKnockdownControl(float Seconds) {}

@@ -1,4 +1,5 @@
 #include "SpiralPillarM14.h"
+#include "MonsterMeleeFootwork.h"
 #include "MonsterTargeting.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "M14MucusProjectile.h"
@@ -137,6 +138,10 @@ void ASpiralPillarM14::TickAttack(float Dt)
         bSpitAimLocked=StateSeconds>=SpitAimLockSeconds;
     }
     SetActorRotation(FRotator(0,LockedYaw,0));
+    const float BiteLock=BiteContactSeconds*.76f;
+    if(State==EM14State::Bite&&StateSeconds-Dt<BiteLock&&AttackTarget.IsValid()&&CanSee(AttackTarget.Get()))
+        MonsterMeleeSpacing::WindupStep(this,AttackTarget.Get(),StateSeconds-Dt,StateSeconds,
+            BiteLock,BiteTriggerRange-20.f,38.f);
     if(State==EM14State::Whirlwind)TickWhirlwindContact();
     else if(State==EM14State::Bite&&!bConsumed&&StateSeconds>=BiteContactSeconds)
     {

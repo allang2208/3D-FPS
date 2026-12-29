@@ -10,6 +10,7 @@
 #include "NavigationSystem.h"
 #include "NavigationData.h"
 #include "MonsterCombatComponent.h"
+#include "MonsterPursuitLimits.h"
 
 namespace
 {
@@ -85,7 +86,8 @@ bool AUnknownHumanoid::FindCrowdYield(AUnknownHumanoid& Passer,FVector Direction
     const float HomeDistance=FVector::Dist2D(Home,Feet);
     // An encounter may legally retain combat outside the ordinary home leash.
     // Still allow its local doorway sidestep without authorising a new chase.
-    const float HomeLimit=HomeDistance>Combat->LeashRange()?HomeDistance+300.f:Combat->LeashRange()-40.f;
+    const float CombatRadius=FMonsterPursuitLimits::CombatRadius(Combat->LeashRange());
+    const float HomeLimit=HomeDistance>CombatRadius?HomeDistance+300.f:CombatRadius-40.f;
     const float Radius=Capsule->GetScaledCapsuleRadius(),Half=Capsule->GetScaledCapsuleHalfHeight();
     const float Step=GetCharacterMovement()->MaxStepHeight;
     const auto TravelShape=FCollisionShape::MakeCapsule(Radius,FMath::Max(Radius,Half-Step*.5f));

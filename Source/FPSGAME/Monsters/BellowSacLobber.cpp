@@ -253,7 +253,7 @@ void ABellowSacLobber::NavigateCombat(AMonsterAIController* AI, APawn* Victim, c
         const float Stop=Clear?PreferredRange:AttackSight?ShoveRange-45.f:40.f;
         if (Victim && AttackSight && FMath::Abs(GetActorLocation().Z-Victim->GetActorLocation().Z)<100.f && GetHorizontalDistanceTo(Victim)<=Stop)
         { AI->StopMovement(); SetLocomotion(false,false); }
-        else { SetLocomotion(true,false); AI->NavigateTo(LastKnown,Stop); }
+        else { SetLocomotion(true,false); AI->NavigateTo(LastKnown,Stop,.65f,.016f,AttackSight?Victim:nullptr); }
     }
 }
 void ABellowSacLobber::OnDeathPresentationStarted()

@@ -1,4 +1,5 @@
 #include "HangingBellM09.h"
+#include "../Movement/EntityBodyContact.h"
 #include "MonsterTargeting.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "../Multiplayer/FPSStatusReplicationComponent.h"
@@ -401,7 +402,10 @@ void AHangingBellM09::TickCeiling(float Dt)
  {
   const FVector Old=CeilingCenter(),Delta=(Path[0]-Old)*FVector(1,1,0);
   const float Step=FMath::Min(Delta.Size(),CeilingSpeed*CeilingLocomotionRate*CeilingIdleMovementScale()*Dt);
-  FVector Next=Old+Delta.GetSafeNormal()*Step;Next.Z=CeilingSurfaceHeight;
+  FVector Travel=Delta.GetSafeNormal()*Step;
+  if(const auto* Bodies=GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+   Travel=Bodies->LimitAttackStep(this,Travel);
+  FVector Next=Old+Travel;Next.Z=CeilingSurfaceHeight;
   FVector Contact;
   if(AM09CeilingRoute::FindSupport(GetWorld(),Next,this,Contact))
   {

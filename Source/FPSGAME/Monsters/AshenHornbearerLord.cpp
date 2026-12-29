@@ -1255,6 +1255,7 @@ void AAshenHornbearerLord::BeginChargeRush()
 		Motion->FinishVelocityParams.ClampVelocity = 0.f;
 
 		Move->bOrientRotationToMovement = false;
+		UMonsterCharacterMovementComponent::GuardTravel(this, Motion->Duration+.3f);
 		ChargeMotionID = Move->ApplyRootMotionSource(Motion);
 		if (ChargeMotionID == 0)
 		{
@@ -2074,6 +2075,7 @@ void AAshenHornbearerLord::TickCharge(float DeltaSeconds)
 				else
 				{
 					// Carry gentle decelerating skid momentum into the braking dive (0.00..0.24s)
+					UMonsterCharacterMovementComponent::GuardTravel(this, .26f);
 					Move->Velocity = ChargeDirection * 240.f;
 				}
 			}

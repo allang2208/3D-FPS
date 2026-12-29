@@ -182,7 +182,7 @@ void ALoadbearerLord::AdvanceStoneCast(double ClipTime)
         // A target may run into the committed stride after the footprint
         // check. Shorten this step once, never chase it or make up lost travel.
         const double Distance=Delta.Size2D();
-        if(Distance>.01 && LungeBody.IsValid())
+        if(Distance>.01)
         {
             if(const auto* Contacts=GetWorld()->GetSubsystem<UEntityContactSubsystem>())
             {

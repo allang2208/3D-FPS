@@ -352,6 +352,7 @@ void AFleshHandMonster::BeginChargeRush()
  Motion->Force=StrikeDirection*ChargeSpeed*FMath::Min(1.f,Status->MovementMultiplier());
  Motion->Settings.SetFlag(ERootMotionSourceSettingsFlags::IgnoreZAccumulate);
  Motion->FinishVelocityParams.Mode=ERootMotionFinishVelocityMode::ClampVelocity;Motion->FinishVelocityParams.ClampVelocity=0;
+ UMonsterCharacterMovementComponent::GuardTravel(this, Motion->Duration);
  ChargeMotionID=GetCharacterMovement()->ApplyRootMotionSource(Motion);
  if(!ChargeMotionID)SetState(EFleshHandState::ChargeRecover);
 }
@@ -377,6 +378,22 @@ void AFleshHandMonster::TickCharge(float Dt)
  }
  if(State==EFleshHandState::ChargeRush)
  {
+  // The leading fist brakes ahead of the locomotion capsule. Sweep just that
+  // gap with the same blocking responses; a wall wins over a pawn.
+  if(!bConsumed)
+  {
+   auto* Cap=GetCapsuleComponent();
+   const FVector Start=GetActorLocation();
+   FHitResult Front;
+   if(GetWorld()->SweepSingleByChannel(Front,Start,Start+StrikeDirection*36.f,FQuat::Identity,
+      Cap->GetCollisionObjectType(),FCollisionShape::MakeCapsule(Cap->GetScaledCapsuleRadius(),Cap->GetScaledCapsuleHalfHeight()-4.f),
+      FCollisionQueryParams(SCENE_QUERY_STAT(FleshHandChargeContact),false,this),
+      FCollisionResponseParams(Cap->GetCollisionResponseToChannels())) && !Move->IsWalkable(Front))
+   {
+    if(const auto* Pawn=Cast<APawn>(MonsterTargeting::DamageRecipient(Front.GetActor())); Pawn&&Pawn->IsPlayerControlled())
+    {ResolveChargeHit(Front);return;}
+   }
+  }
   if(auto* A=Cast<UFatZombieAnimInstance>(GetMesh()->GetAnimInstance()))A->SetCombatTime(FMath::Fmod(StateSeconds,FMath::Max(.01f,ChargeRushClip->GetPlayLength())));
   if(auto Motion=Move->GetRootMotionSourceByID(ChargeMotionID))
    StaticCastSharedPtr<FRootMotionSource_ConstantForce>(Motion)->Force=StrikeDirection*ChargeSpeed*FMath::Min(1.f,Status->MovementMultiplier());
@@ -392,6 +409,10 @@ void AFleshHandMonster::TickCharge(float Dt)
 void AFleshHandMonster::MoveBlockedBy(const FHitResult& Hit)
 {
  Super::MoveBlockedBy(Hit);
+ ResolveChargeHit(Hit);
+}
+void AFleshHandMonster::ResolveChargeHit(const FHitResult& Hit)
+{
  if(!HasAuthority()||State!=EFleshHandState::ChargeRush||bConsumed||Dead()||GetCharacterMovement()->IsWalkable(Hit))return;
  bConsumed=true; // The swept capsule's first blocking contact consumes this rush.
  bool DamageLanded=false;

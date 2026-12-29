@@ -1,8 +1,10 @@
 #include "MonsterAIController.h"
 #include "DarkHighPriestBoss.h"
 #include "MonsterAIContract.h"
+#include "MonsterPursuitLimits.h"
+#include "../Tasks/NewPlayerTutorialTypes.h"
+#include "MagicCrystalConstructBoss.h"
 #include "MonsterTargeting.h"
-#include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "../WorldGeneration/VillageDefenseCombat.h"
 #include "WildlifeSubsystem.h"
 #include "../WorldGeneration/ChapelShrine.h"
@@ -37,6 +39,8 @@
 #include "HundredEyedSlagMonster.h"
 #include "HandBrainMonster.h"
 #include "../Dungeons/DungeonThemeEncounter.h"
+#include "../Dungeons/DungeonRoomSubsystem.h"
+#include "../Multiplayer/ColdSteelPlayerState.h"
 #include "BehaviorTree/BehaviorTree.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "BehaviorTree/BlackboardData.h"
@@ -96,9 +100,21 @@ bool AMonsterAIController::CanHuntArtisans() const
 }
 bool AMonsterAIController::IsCombatOpponent(const APawn* Candidate) const
 {
- if(Candidate && Candidate->IsPlayerControlled() && UHK416SilentHunterPulseComponent::IsStealthedActor(Candidate))
-  return false;
- return MonsterTargeting::IsLivingOpponent(Candidate)&&(Candidate->IsPlayerControlled()||CanHuntArtisans());
+ if(EncounterBounds.IsValid && IsValid(Candidate) && !EncounterBounds.IsInsideOrOn(Candidate->GetActorLocation()))return false;
+ if(bSharedEncounter && IsValid(Candidate))
+  if(const auto* Area=Cast<ADungeonThemeEncounter>(EncounterArea.Get()); Area && !Area->ContainsLocation(Candidate->GetActorLocation()))return false;
+ if(bHostedDungeonEncounter && IsValid(Candidate) && Candidate->IsPlayerControlled())
+ {
+  const auto* State=Candidate->GetPlayerState<AColdSteelPlayerState>();
+  if(State ? !State->bInDungeonRoom : !UDungeonRoomSubsystem::IsDungeonPawn(Candidate))return false;
+ }
+ return MonsterTargeting::CanAcquireOpponent(Candidate)&&(Candidate->IsPlayerControlled()||MonsterTargeting::IsActivePlayerAlly(Candidate)||CanHuntArtisans());
+}
+bool AMonsterAIController::IsAnchoredPhase() const
+{
+ if(const auto* Construct=Cast<AMagicCrystalConstructBoss>(GetPawn()))return Construct->IsPhase1Immovable();
+ const auto* Contract=Cast<IMonsterAIContract>(GetPawn());
+ return Contract&&Contract->IsMonsterAnchored();
 }
 UMonsterCombatComponent* AMonsterAIController::Combat() const{return GetPawn()?GetPawn()->FindComponentByClass<UMonsterCombatComponent>():nullptr;}
 void AMonsterAIController::OnPossess(APawn* P)
@@ -121,9 +137,12 @@ void AMonsterAIController::OnPossess(APawn* P)
  if(bHillsPawnInvoker)UNavigationSystemV1::RegisterNavigationInvoker(*P,5000.f,6500.f);
  WanderRandom.Initialize(FMath::Rand());bWanderActive=bWanderMoving=false;WanderFailures=0;
  KnownTarget.Reset();EncounterTarget.Reset();EncounterArea.Reset();PendingDamageTarget.Reset();NightRaidObjective.Reset();
+ NextSightPoll=0.;bSharedEncounter=bHostedDungeonEncounter=false;EncounterBounds.Init();
+ if(auto* C=Combat())C->Threat.Reset();
  AlternateEvidence.Reset();FailedPlayers.Reset();ProgressTarget.Reset();LastAttempt=-100.;NextAlternativeCheck=0.;AlternativeRouteCursor=0;
  bAwaitingReplacement=bEncounterOwnsTarget=false;
  bConfirmedTarget=bPendingGroupAlert=bReturning=false;PassiveDiscoveryAt=-1.f;LastEvidence=-100.f;
+ LeashPhase=ELeashPhase::Open;
  bPendingDeadStopLogic=false;
  NextBroadcast=0.f;
  NextWanderUpdate=0.f;NextWanderMove=GetWorld()->GetTimeSeconds()+WanderRandom.FRandRange(.5f,3.f);
@@ -183,6 +202,8 @@ void AMonsterAIController::OnPossess(APawn* P)
 }
 void AMonsterAIController::OnUnPossess()
 {
+ if(auto* C=Combat())C->Threat.Reset();
+ AlternateEvidence.Reset();FailedPlayers.Reset();
  RestoreLedgeOverride();
  if(bHillsPawnInvoker&&GetPawn())UNavigationSystemV1::UnregisterNavigationInvoker(*GetPawn());
  bHillsPawnInvoker=false;
@@ -205,10 +226,26 @@ void AMonsterAIController::SetDecisionEnabled(bool Enabled)
 }
 void AMonsterAIController::SetEncounterTarget(APawn* P)
 {
+ AssignEncounterTarget(P,false,FBox(ForceInit));
+}
+void AMonsterAIController::SetSharedEncounterTarget(APawn* P,const FBox& Bounds)
+{
+ AssignEncounterTarget(P,true,Bounds);
+}
+void AMonsterAIController::AssignEncounterTarget(APawn* P,bool Shared,const FBox& Bounds)
+{
  if(!HasAuthority())return;
+ bSharedEncounter=Shared;
+ EncounterBounds=Bounds;
+ bHostedDungeonEncounter=Shared && UDungeonRoomSubsystem::Supports(GetWorld()) &&
+     (UDungeonRoomSubsystem::IsDungeonActor(GetPawn()) || (P && UDungeonRoomSubsystem::IsDungeonPawn(P)));
  EncounterTarget=IsCombatOpponent(P)&&P->IsPlayerControlled()?P:nullptr;
  bEncounterOwnsTarget=EncounterTarget.IsValid();
  UpdateKnowledge();
+}
+void AMonsterAIController::UpdateKnowledge()
+{
+ RefreshKnowledge(nullptr);
 }
 void AMonsterAIController::RequestStopLogicSafe(const TCHAR* Reason)
 {
@@ -241,10 +278,21 @@ void AMonsterAIController::RequestStopLogicSafe(const TCHAR* Reason)
   });
  }
 }
-void AMonsterAIController::UpdateKnowledge()
+FMonsterPursuitLimits AMonsterAIController::PursuitLimits(const UMonsterCombatComponent& Component) const
+{
+ // Preserve tutorial arena and friendly unit boundaries.
+ const APawn* Hunter=GetPawn();
+ const bool Fixed=Hunter->ActorHasTag(NewPlayerTutorial::TagMinerZombie)||
+                  Hunter->ActorHasTag(TEXT("PlayerAlly"));
+ return FMonsterPursuitLimits(Component.LeashRange(),Fixed);
+}
+
+void AMonsterAIController::RefreshKnowledge(APawn* SeenInThisUpdate)
 {
  TRACE_CPUPROFILER_EVENT_SCOPE(MonsterAI_UpdateKnowledge);
+ if(!HasAuthority())return;
  auto* C=Combat();auto* B=GetBlackboardComponent();if(!C||!B||!GetPawn())return;
+ const bool WasReturning=B->GetValueAsBool(TEXT("Returning"));
  const bool Disabled=!bDecisionEnabled||!GetPawn()->IsActorTickEnabled();
  if(!Disabled)ConsumePassiveDiscovery();
  const bool HadTarget=B->GetValueAsBool(TEXT("HasTarget"))&&(KnownTarget.IsValid()||!NightRaidObjective.IsValid());
@@ -263,6 +311,7 @@ void AMonsterAIController::UpdateKnowledge()
  if(Canine && Canine->State==EWolfState::Flee) return;
  if(C->IsDead())
  {
+  C->Threat.Reset();AlternateEvidence.Reset();FailedPlayers.Reset();
   PendingDamageTarget.Reset();bPendingGroupAlert=false;
   RestoreLedgeOverride();StopWander();StopMovement();
   B->SetValueAsBool(TEXT("Hold"),true);
@@ -273,7 +322,13 @@ void AMonsterAIController::UpdateKnowledge()
   return;
  }
  const float Now=GetWorld()->GetTimeSeconds();
- if(!IsCombatOpponent(EncounterTarget.Get()))EncounterTarget.Reset();
+ if(Disabled)
+ {
+  B->SetValueAsBool(TEXT("Hold"),true);
+  B->SetValueAsBool(TEXT("CanAttack"),false);
+  return;
+ }
+ if(EncounterTarget.IsValid()&&!IsCombatOpponent(EncounterTarget.Get()))EncounterTarget.Reset();
  if(!IsCombatOpponent(KnownTarget.Get()))
  {
   bAwaitingReplacement|=bConfirmedTarget||HadTarget;
@@ -290,21 +345,27 @@ void AMonsterAIController::UpdateKnowledge()
   {
    if(bEncounterOwnsTarget)EncounterTarget=Next;
    DiscoverPlayer(Next,!bEncounterOwnsTarget);
+   if(HadTarget)ResetPursuitMovement();
   }
   else if(!EncounterTarget.IsValid())bEncounterOwnsTarget=false;
  };
  ReplaceLost();
- // Perception updates report changes, not every visible frame. Reacquire from
- // its sight cache after a home/target reset without requiring a second event.
- if(!Disabled&&!M07&&!bLostTargetThisUpdate&&!bAwaitingReplacement&&!ReactingToHit&&!KnownTarget.IsValid()&&(!bReturning||FeralPursuit)&&C->AggroRange()>0)
+ // Perception updates report changes, not every visible frame. During the
+ // return, also check players following behind the hunter inside aggro range.
+ // Preserve range, actual sight traces, stealth and the blind species' rules.
+ const bool RaidHunter=NightRaidObjective.IsValid();
+ if(!Disabled&&!M07&&(!bLostTargetThisUpdate||bReturning)&&!bAwaitingReplacement&&!ReactingToHit&&!KnownTarget.IsValid()&&
+    C->AggroRange()>0&&AdmitSightPoll(Now,RaidHunter))
  {
+  // Only the idle fallback is budgeted. Damage, perception callbacks, loss
+  // and current-target tracking are not queued behind a crowd.
   TArray<AActor*> Seen;Senses->GetCurrentlyPerceivedActors(UAISense_Sight::StaticClass(),Seen);
   float Best=FMath::Square(C->AggroRange());
   APawn* BestPlayer=nullptr;
   for(auto* Actor:Seen)if(auto* P=Cast<APawn>(MonsterTargeting::DamageRecipient(Actor));IsCombatOpponent(P))
   {
    const float D=FVector::DistSquared(P->GetActorLocation(),GetPawn()->GetActorLocation());
-   if(D<Best&&CanSeePlayer(P,true)){Best=D;BestPlayer=P;}
+   if(D<=Best&&CanResumeTarget(P,*C)&&CanSeePlayer(P,!bReturning)){Best=D;BestPlayer=P;}
   }
   // Native perception can miss players behind allied bodies. All ranged
   // archetypes use the same friend-transparent sight as their firing lanes.
@@ -321,29 +382,30 @@ void AMonsterAIController::UpdateKnowledge()
   {
    const auto* Sight=Senses->GetSenseConfig<UAISenseConfig_Sight>();
    const bool bBossOmni=GetPawn()->IsA<AScorchedFireMage>()||GetPawn()->IsA<AAbyssalChoirMatriarch>()||(ContractSight&&ContractSight->UsesMonsterOmniSight());
-   const float ConeCos=(M08||M25||bBossOmni)?-1.f:FMath::Cos(FMath::DegreesToRadians(Sight?Sight->PeripheralVisionAngleDegrees:100.f));
+   const float ConeCos=(M08||M25||bBossOmni||bReturning)?-1.f:FMath::Cos(FMath::DegreesToRadians(Sight?Sight->PeripheralVisionAngleDegrees:100.f));
    for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
    {
     const auto* PC=It->Get();APawn* P=PC?PC->GetPawn().Get():nullptr;
-    if(!IsValid(P)||!P->IsPlayerControlled()||(!RangedSight&&MonsterTargeting::ContactBody(P)==P))continue;
-    const auto* Health=P->FindComponentByClass<UFPSCombatHealthComponent>();
+    if(!IsValid(P)||!P->IsPlayerControlled())continue;
     const FVector Delta=P->GetActorLocation()-GetPawn()->GetActorLocation();
     const float D=Delta.SizeSquared();
-    if((Health&&Health->IsDead())||D>=Best||
+    if(D>Best||(!bReturning&&!RangedSight&&MonsterTargeting::ContactBody(P)==P)||!CanResumeTarget(P,*C)||
        FVector::DotProduct(GetPawn()->GetActorForwardVector().GetSafeNormal2D(),Delta.GetSafeNormal2D())<ConeCos||
        !CanSeePlayer(P,false))continue;
     Best=D;BestPlayer=P;
    }
   }
-  if(BestPlayer)DiscoverPlayer(BestPlayer,true);
+  if(BestPlayer)
+  {
+   DiscoverPlayer(BestPlayer,true);
+   SeenInThisUpdate=BestPlayer;
+  }
  }
  if(!Disabled&&!ReactingToHit&&!Busy&&bConfirmedTarget&&!bReturning)
   CheckForStalledPursuit(Now);
  bool Valid=KnownTarget.IsValid();
- // Detection and retention are different distances. Once this hunter knows
- // a target, honor perception's lose-sight radius instead of expiring memory
- // just because the player stepped outside the initial 12 m aggro radius.
- bool Visible=!ReactingToHit&&Valid&&CanSeePlayer(KnownTarget.Get(),!bConfirmedTarget);
+ // CanSeePlayer extends retention only for the current confirmed opponent.
+ bool Visible=!ReactingToHit&&Valid&&((bConfirmedTarget&&KnownTarget.Get()==SeenInThisUpdate)||CanSeePlayer(KnownTarget.Get(),!bConfirmedTarget));
  // Universal combat-lock sight stability (all non-blind confirmed monsters):
  //   1) 0.55s sight hysteresis eliminates grass/pillar/rail/crowd flicker that used to abort Pursue mid-stride!
  //   2) 360-deg close-combat awareness (<= 420 cm with clear LOS) keeps locked onto strafing/dodging players!
@@ -361,18 +423,21 @@ void AMonsterAIController::UpdateKnowledge()
     Visible=true;
   }
  }
+ const bool CanReconsider=Valid&&bConfirmedTarget&&!Disabled&&!Busy&&!ReactingToHit&&!bReturning&&
+     !RaidHunter&&(!bEncounterOwnsTarget||bSharedEncounter)&&!(M27&&M27->bCloaked);
+ if(CanReconsider && TryThreatSwitch(*C,Visible,Now))Visible=true;
  // HeQue defends against an exposed close player before continuing a distant
  // engagement. Publish the same target to facing, navigation and attack choice.
- if(!ReactingToHit&&Valid&&bConfirmedTarget&&!bReturning)
+ if(CanReconsider)
   if(const auto* HeQue=Cast<AHeQueMonster>(GetPawn());HeQue&&!HeQue->Busy())
    if(APawn* Close=HeQue->PreferredCombatTarget(KnownTarget.Get());Close!=KnownTarget.Get()&&CanSeePlayer(Close,false))
-   {KnownTarget=Close;Visible=true;}
+   {SwitchCombatFocus(Close);Visible=true;}
  if(TacticalHumanoid && Valid && bConfirmedTarget && !bReturning && !Disabled && !ReactingToHit)
  {
   if(auto* Other=TacticalHumanoid->ConsiderVisibleOpponent(*this,KnownTarget.Get(),Visible,
-      !Busy&&!EncounterTarget.IsValid()&&!EncounterArea.IsValid());Other!=KnownTarget.Get())
+      CanReconsider&&!EncounterTarget.IsValid()&&!EncounterArea.IsValid()&&C->Threat.CanSwitch(Now)&&!C->Threat.HasDamage());Other!=KnownTarget.Get())
   {
-   DiscoverPlayer(Other,false);
+   SwitchCombatFocus(Other);
    Visible=true;
   }
  }
@@ -390,21 +455,78 @@ void AMonsterAIController::UpdateKnowledge()
   Valid=Visible=bConfirmedTarget=bPendingGroupAlert=false;
   ReplaceLost();Valid=KnownTarget.IsValid();Visible=Valid&&CanSeePlayer(KnownTarget.Get(),false);
  }
- // A feral hunter keeps a living target while it is seen or remembered. The
- // shared 24 m home leash used to override sight, then reacquire the same
- // player at home forever. Other monsters retain their configured home leash.
- if(NightRaidObjective.IsValid()||(Valid&&FeralPursuit))bReturning=false;
- // The two halls share a large combat area. A confirmed chase inside this
- // area must not hit the ordinary 24 m home leash halfway across the hall.
- else if(const auto* Area=Cast<ADungeonThemeEncounter>(EncounterArea.Get());
-     Valid&&bConfirmedTarget&&Area&&Area->ContainsLocation(LastKnown)&&
-     Area->ContainsLocation(GetPawn()->GetActorLocation()))bReturning=false;
- else if(FVector::Dist2D(GetPawn()->GetActorLocation(),C->Home())>C->LeashRange())bReturning=true;
- const FVector HomeFeet=M08?M08->HomeSupportLocation():C->Home()-(GetPawn()->GetActorLocation()-GetPawn()->GetNavAgentLocation());
- // Losing a remembered enemy returns home; an unaware wanderer may move away
- // from home without the old 80 cm idle check cancelling every stroll.
- if(!NightRaidObjective.IsValid()&&!Valid&&(HadTarget||bLostTargetThisUpdate)&&!bAwaitingReplacement&&!PendingDamageTarget.IsValid()&&(FVector::Dist2D(GetPawn()->GetNavAgentLocation(),HomeFeet)>80||FMath::Abs(GetPawn()->GetNavAgentLocation().Z-HomeFeet.Z)>50))bReturning=true;
- if(bReturning&&FVector::Dist2D(GetPawn()->GetNavAgentLocation(),HomeFeet)<80&&FMath::Abs(GetPawn()->GetNavAgentLocation().Z-HomeFeet.Z)<50){bReturning=false;KnownTarget.Reset();Valid=false;C->ReachedHome();LastEvidence=-100;}
+ // Feral pursuit, raid objectives and the two halls keep their existing rules.
+ const bool FeralBypassLeash=FeralPursuit;
+ const FVector Here=GetPawn()->GetActorLocation(),Feet=GetPawn()->GetNavAgentLocation(),Home=C->Home();
+ const FVector HomeFeet=M08?M08->HomeSupportLocation():Home-(Here-Feet);
+ const bool AtHome=FVector::DistSquared2D(Feet,HomeFeet)<=FMath::Square(80.)&&FMath::Abs(Feet.Z-HomeFeet.Z)<=50.;
+ const auto* Area=Cast<ADungeonThemeEncounter>(EncounterArea.Get());
+ const bool InsideHall=Valid&&bConfirmedTarget&&Area&&Area->ContainsLocation(LastKnown)&&Area->ContainsLocation(Here);
+ if(RaidHunter||(Valid&&FeralBypassLeash)||InsideHall||IsAnchoredPhase())
+ {
+  bReturning=false;
+  LeashPhase=ELeashPhase::Open;
+ }
+ else if(!bReturning&&!ReactingToHit)
+ {
+  const double HomeDistanceSq=FVector::DistSquared2D(Here,Home);
+  if(Valid&&bConfirmedTarget)
+  {
+   const auto Limits=PursuitLimits(*C);
+   if(LeashPhase==ELeashPhase::Countering&&Limits.CanReenter(Home,LastKnown))
+    LeashPhase=ELeashPhase::Open;
+   if(HomeDistanceSq>FMath::Square(Limits.Radius))
+   {
+    const bool BeyondLimit=HomeDistanceSq>FMath::Square(Limits.OuterRadius);
+    const bool Countering=LeashPhase==ELeashPhase::Countering;
+    if(BeyondLimit||(!Countering&&!Limits.CanReenter(Home,LastKnown)))
+    {
+     bReturning=true;
+     LeashPhase=BeyondLimit?ELeashPhase::Exhausted:ELeashPhase::Withdrawing;
+    }
+   }
+  }
+  else if(HomeDistanceSq>FMath::Square(C->LeashRange())||
+          (!Valid&&(HadTarget||bLostTargetThisUpdate)&&!bAwaitingReplacement&&!AtHome))
+  {
+   bReturning=true;
+   LeashPhase=ELeashPhase::Open;
+  }
+ }
+ if(bReturning)
+ {
+  if(!WasReturning)
+  {
+   C->Threat.Reset();AlternateEvidence.Reset();FailedPlayers.Reset();NextSightPoll=0.;
+  }
+  // No stale confirmed enemy may block another player or renew its own lock
+  // from memory. Keep the encounter's assignment separate from combat facts.
+  KnownTarget.Reset();
+  Valid=Visible=bConfirmedTarget=bPendingGroupAlert=false;
+  LastEvidence=-100.f;
+  LastConfirmedSightTime=MinerLastSightTime=-100.;
+  // Re-arm a response to NEW damage once we have room to pursue again.
+  // A player camping outside the limit still cannot retrigger it by sight.
+  if(LeashPhase==ELeashPhase::Exhausted&&FVector::DistSquared2D(Here,Home)<=FMath::Square(PursuitLimits(*C).Radius))
+   LeashPhase=ELeashPhase::Withdrawing;
+  if(AtHome&&!Disabled&&!Busy&&!ReactingToHit)
+  {
+   bReturning=false;
+   LeashPhase=ELeashPhase::Open;
+   C->Threat.Reset();AlternateEvidence.Reset();FailedPlayers.Reset();
+   C->ReachedHome();
+  }
+ }
+ if(WasReturning!=bReturning)
+ {
+  const auto* Contract=Cast<IMonsterAIContract>(GetPawn());
+  if(!Contract||!Contract->OwnsMonsterObjectivePath())
+  {
+   ResetPursuitMovement();
+   if(auto* Surface=Cast<ALurkerM08Monster>(GetPawn()))Surface->StopSurfaceNavigation();
+   if(auto* Ceiling=Cast<AHangingBellM09>(GetPawn()))Ceiling->StopCeiling();
+  }
+ }
  // Publish the raid objective atomically. Clearing HasTarget/Target first on
  // every knowledge tick aborts its active pursuit before restoring the same
  // shrine/wall target, so raiders only take a few centimetres per update.

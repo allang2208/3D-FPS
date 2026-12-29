@@ -1,4 +1,5 @@
 #include "NightWardenMonster.h"
+#include "MonsterMeleeFootwork.h"
 #include "MonsterTargeting.h"
 #include "MonsterAIController.h"
 #include "MonsterCombatComponent.h"
@@ -121,6 +122,9 @@ void ANightWardenMonster::TickAttack(float DeltaSeconds)
         const float Yaw = FMath::FixedTurn(GetActorRotation().Yaw, Delta.Rotation().Yaw, 90.f * DeltaSeconds);
         SetActorRotation(FRotator(0, Yaw, 0));
     }
+    if (PreviousAttackTime < FacingLockTime && (Current < FacingLockTime || HasAttackSight(Victim)))
+        MonsterMeleeSpacing::WindupStep(this, Victim, PreviousAttackTime, Current,
+            FMath::Min(FacingLockTime, ContactStart), StoppingDistance, 56.f);
     // Once committed, the swing keeps its facing and can miss a dodging player.
     if (Current >= ContactStart && PreviousAttackTime < ContactEnd)
         SweepAttack(FMath::Max(PreviousAttackTime, ContactStart), FMath::Min(Current, ContactEnd));

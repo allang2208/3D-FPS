@@ -267,7 +267,9 @@ void AUnknownHumanoid::CacheStats()
             StaminaCost = Hammer.StaminaCost;
             MeleeContactFraction = Hammer.ContactSeconds/FMath::Max(.001,Hammer.SwingSeconds);
         }
-        PreferredRange = FMath::Min(145.f,AttackRange*.65f);
+        // Keep the weapon's authored sweep and contact clock. Reserve most
+        // of its length instead of running all the way into the camera.
+        PreferredRange = FMath::Min(185.f,AttackRange*.88f);
         if (bBowBlades) StaminaCost=ColdSteelMelee::ComboAttackStamina(&Weapon,Sheet,true);
         PhysicalPenetration += Stats.Modifiers.PhysicalArmorPenetration;
         CriticalChance += Stats.Modifiers.MeleeCriticalChanceAdd;

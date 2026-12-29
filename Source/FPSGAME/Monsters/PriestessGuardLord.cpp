@@ -701,6 +701,7 @@ void APriestessGuardLord::MoveStrike(float Distance, const TArray<APawn*>& Close
                 FMath::Clamp((PriestessGuardTuning::RecedingSpeed(Body,Before)-80.f)*.16f,0.f,42.f);
             Distance = Contacts->ClampMeleeLungeDelta(this, Body, Dir, Distance, Clearance-Yield);
         }
+        Distance = Contacts->ClampMonsterStepToPlayers(this, Dir, Distance, 14.f);
     }
     if (Distance <= .001f) { bStopped = true; return; }
     // Advance in at most one R9 sample per step, including when a server frame spans several samples.

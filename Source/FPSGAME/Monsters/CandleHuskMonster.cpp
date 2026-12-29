@@ -1,4 +1,5 @@
 #include "CandleHuskMonster.h"
+#include "MonsterCharacterMovementComponent.h"
 
 #include "FPSCombatHealthComponent.h"
 #include "FatZombieAnimInstance.h"
@@ -910,6 +911,7 @@ void ACandleHuskMonster::StepGroundSteeredThrust(float PeakSpeedCM, float EnvAlp
 	// or twists the lance corridor sideways when grazing allies/pillars! Restored cleanly in RestoreChargeWalkSpeed().
 	Move->bOrientRotationToMovement = false;
 	Move->MaxWalkSpeed = FMath::Max(60.f, PeakSpeedCM * EnvAlpha * CloseBrakeAlpha);
+	UMonsterCharacterMovementComponent::GuardTravel(this, .16f);
 	AddMovementInput(SteerDir, 1.f);
 
 	if (YawInterpSpeed > 0.f)

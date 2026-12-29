@@ -1,5 +1,11 @@
 #include "MonsterCharacterMovementComponent.h"
 #include "MonsterAIController.h"
+#include "MonsterCombatComponent.h"
+#include "MonsterMeleeSpacing.h"
+#include "MonsterTargeting.h"
+#include "UnknownHumanoid.h"
+#include "../Movement/EntityBodyContact.h"
+#include "Engine/World.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/Character.h"
@@ -57,13 +63,94 @@ void UMonsterCharacterMovementComponent::RefreshFloorReference()
     }
 }
 
+void UMonsterCharacterMovementComponent::GuardTravel(ACharacter* Character, float Seconds, bool bAirborne)
+{
+    if (auto* Move = Cast<UMonsterCharacterMovementComponent>(Character->GetCharacterMovement()))
+    {
+        Move->GuardUntil = Character->GetWorld()->GetTimeSeconds() + Seconds;
+        Move->bGuardOnlyFlight = bAirborne;
+    }
+}
+
+bool UMonsterCharacterMovementComponent::MoveUpdatedComponentImpl(const FVector& Delta, const FQuat& Rotation,
+    bool bSweep, FHitResult* OutHit, ETeleportType Teleport)
+{
+    // Apply at the swept substep, including steered and root-motion corrections,
+    // after launch velocity is integrated. Preserve gravity, steps and rotation.
+    if (GuardUntil >= 0. && bSweep && Teleport == ETeleportType::None && CharacterOwner &&
+        CharacterOwner->HasAuthority() && Delta.SizeSquared2D() > UE_SMALL_NUMBER)
+    {
+        if (GetWorld()->GetTimeSeconds() > GuardUntil)
+            GuardUntil = -1.;
+        else if (bGuardOnlyFlight ? IsFalling() : IsMovingOnGround())
+        {
+            const auto* Contacts = GetWorld()->GetSubsystem<UEntityContactSubsystem>();
+            if (Contacts)
+                return Super::MoveUpdatedComponentImpl(Contacts->LimitAttackStep(CharacterOwner, Delta),
+                    Rotation, true, OutHit, Teleport);
+        }
+    }
+    return Super::MoveUpdatedComponentImpl(Delta, Rotation, bSweep, OutHit, Teleport);
+}
+
+void UMonsterCharacterMovementComponent::SetPursuitStop(APawn* VisibleTarget, float Acceptance)
+{
+    // The path may persist after an observer aborts. Expire its brake too.
+    if (!IsValid(VisibleTarget) || !VisibleTarget->IsPlayerControlled() || Acceptance <= 85.f ||
+        MonsterTargeting::ContactBody(VisibleTarget) != VisibleTarget)
+    {
+        PursuitPlayer.Reset();
+        return;
+    }
+    PursuitPlayer = VisibleTarget;
+    PursuitStopCm = Acceptance;
+    PursuitUntil = GetWorld()->GetTimeSeconds() + .16;
+}
+
+FVector UMonsterCharacterMovementComponent::BrakeApproach(const FVector& Proposed, float Dt) const
+{
+    const APawn* Player = PursuitPlayer.Get();
+    if (!Player || !CharacterOwner || !CharacterOwner->HasAuthority() || !IsMovingOnGround() ||
+        Dt < MIN_TICK_TIME || GetWorld()->GetTimeSeconds() > PursuitUntil || Proposed.IsNearlyZero()) return Proposed;
+    const FVector Gap = Player->GetActorLocation() - CharacterOwner->GetActorLocation();
+    if (Gap.SizeSquared2D() > FMath::Square(PursuitStopCm+220.f) ||
+        FMath::Abs(Player->GetNavAgentLocation().Z - CharacterOwner->GetNavAgentLocation().Z)>145.) return Proposed;
+    const FVector Toward = Gap.GetSafeNormal2D();
+    const double Closing = FVector::DotProduct(Proposed,Toward);
+    if (Closing <= 0.) return Proposed;
+    const auto* AI = Cast<AMonsterAIController>(CharacterOwner->GetController());
+    const auto* Combat = AI ? AI->Combat() : nullptr;
+    if (!Combat || !AI->bDecisionEnabled || AI->IsReturningHome()) return Proposed;
+    if (Combat->IsBusy())
+    {
+        // A mobile sword swing still uses path movement. Other authored
+        // actions own their travel and apply their own step constraints.
+        const auto* Humanoid=Cast<AUnknownHumanoid>(CharacterOwner);
+        if (!Humanoid || !Humanoid->CanPursueDuringSwing(Player)) return Proposed;
+    }
+    const auto* Contacts = GetWorld()->GetSubsystem<UEntityContactSubsystem>();
+    if (!Contacts || !Contacts->IsEntityRegistered(CharacterOwner) ||
+        Contacts->AreMutuallyPassthrough(CharacterOwner,Player)) return Proposed;
+
+    float Radius=0.f,HalfHeight=0.f;
+    Player->GetSimpleCollisionCylinder(Radius,HalfHeight);
+    const double Front = Contacts->GetEnvelopeExtentAlongDir(CharacterOwner,Toward);
+    // Never stall on the wrong side of an attack trigger. Only reduce the
+    // inward component, leaving steering, stairs, retreats and strafing intact.
+    const double Stop = FMath::Min(double(PursuitStopCm)-1.,Front+Radius+MonsterMeleeSpacing::ApproachGap);
+    const double Room = FMath::Max(0.,Gap.Size2D()-Stop);
+    const double Decel = FMath::Max(1200.,double(BrakingDecelerationWalking));
+    const double Limit = FMath::Min(Room/Dt,FMath::Max(95.,FMath::Sqrt(2.*Decel*Room)));
+    return Proposed - Toward * FMath::Max(0.,Closing-Limit);
+}
+
 void UMonsterCharacterMovementComponent::MoveAlongFloor(const FVector& InVelocity, float DeltaSeconds,
     FStepDownResult* OutStepDownResult)
 {
     // PhysWalking may accept more than one step within a frame. The next
     // substep must compare against that accepted support, not the tick's first floor.
     RefreshFloorReference();
-    Super::MoveAlongFloor(InVelocity, DeltaSeconds, OutStepDownResult);
+    Super::MoveAlongFloor(BrakeApproach(InVelocity,DeltaSeconds), DeltaSeconds, OutStepDownResult);
 }
 
 bool UMonsterCharacterMovementComponent::CanOffsetMesh() const

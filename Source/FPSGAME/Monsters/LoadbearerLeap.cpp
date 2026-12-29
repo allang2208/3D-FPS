@@ -1,4 +1,5 @@
 #include "LoadbearerLord.h"
+#include "MonsterCharacterMovementComponent.h"
 #include "MonsterTargeting.h"
 #include "MonsterSpellAim.h"
 #include "../Movement/EntityBodyContact.h"
@@ -213,6 +214,7 @@ bool ALoadbearerLord::AdvanceLeap(double Age,float Dt)
     Move->SetMovementMode(MOVE_Falling);
     // Deliberately bypass our external knockback filter only for this authored self-launch.
     const double InitialRatio=LeapSpeedRatio(.5*Dt);
+    UMonsterCharacterMovementComponent::GuardTravel(this, float(FLoadbearerMotion::AirSeconds)+.4f, true);
     Super::LaunchCharacter(LeapVelocity*FVector(InitialRatio,InitialRatio,1.),true,true);
     ForceNetUpdate();
     return false;

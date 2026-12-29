@@ -1,4 +1,5 @@
 #include "RuneSwordHitQuery.h"
+#include "MeleeSmallTargetQuery.h"
 #include "../Combat/FPSAttackQuery.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "../Skills/MagicOcclusion.h"
@@ -85,6 +86,7 @@ TArray<FHitResult> RuneSwordCombat::QuerySector(UWorld* World,AActor* Owner,cons
     {
         auto* Target=Overlap.GetActor();auto* Shape=Overlap.GetComponent();
         if(!IsValid(Target)||!Shape||Target==Owner||!Target->CanBeDamaged()||AlreadyHit.Contains(Target)||Found.Contains(Target))continue;
+        if(Shape->ComponentHasTag(TEXT("MonsterCameraGuard")))continue;
         // 尸体不会进入下劈结算，不再为其做骨骼碰撞最近点与遮挡查询。
         if(const auto* Combat=Target->FindComponentByClass<UMonsterCombatComponent>();Combat&&Combat->IsDead())continue;
         const auto Bounds=Shape->Bounds;
@@ -98,7 +100,17 @@ TArray<FHitResult> RuneSwordCombat::QuerySector(UWorld* World,AActor* Owner,cons
         const float FootprintAngle=FMath::Asin(FMath::Clamp(R/FMath::Max(Distance,1.f),0.f,1.f));
         if(Distance>R&&Angle>FMath::DegreesToRadians(ArcDegrees*.5f)+FootprintAngle)continue;
         FVector Point;
-        if(Shape->GetClosestPointOnCollision(Origin,Point)<0.f)Point=Bounds.GetBox().GetClosestPointTo(Origin);
+        if(Shape->GetClosestPointOnCollision(Origin,Point)<0.f || FVector::DistSquared2D(Origin,Point)>FMath::Square(Radius)||
+            FMath::Abs(Point.Z-Origin.Z)>HalfHeight)
+        {
+            if(Target->FindComponentByClass<UMonsterCombatComponent>())
+            {
+                if(!MeleeSmallTargets::ForwardSurface(Shape,Origin,Target->GetActorLocation()-Origin,Radius,HalfHeight,Point))continue;
+                if(FVector::DotProduct((Point-Origin).GetSafeNormal2D(),Forward)<FMath::Cos(FMath::DegreesToRadians(ArcDegrees*.5f)))continue;
+            }
+            else Point=Bounds.GetBox().GetClosestPointTo(Origin);
+        }
+        if(FVector::DistSquared2D(Origin,Point)>FMath::Square(Radius))continue;
         if(RuneSwordAreaOccludes(World,Owner,Target,Origin,Point,true,&SectorCover))continue;
         FHitResult Hit(Target,Shape,Point,(Origin-Point).GetSafeNormal());
         Hit.ImpactPoint=Hit.Location=Point;Hit.TraceStart=Origin;Hit.TraceEnd=Point;
@@ -132,6 +144,7 @@ TArray<FHitResult> RuneSwordCombat::QueryRectangle(UWorld* World,AActor* Owner,c
     {
         auto* Target=Overlap.GetActor();auto* Shape=Overlap.GetComponent();
         if(!IsValid(Target)||!Shape||Target==Owner||!Target->CanBeDamaged()||AlreadyHit.Contains(Target)||Found.Contains(Target))continue;
+        if(Shape->ComponentHasTag(TEXT("MonsterCameraGuard")))continue;
         if(const auto* Combat=Target->FindComponentByClass<UMonsterCombatComponent>();Combat&&Combat->IsDead())continue;
         FVector Point;
         if(Shape->GetClosestPointOnCollision(Origin,Point)<0.f)Point=Shape->Bounds.GetBox().GetClosestPointTo(Origin);

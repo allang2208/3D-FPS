@@ -491,6 +491,7 @@ void AHundredEyedSlagMonster::Tick(float DeltaSeconds)
             }
             SetActorRotation(FMath::RInterpConstantTo(GetActorRotation(), ToVictim.GetSafeNormal2D().Rotation(), DeltaSeconds, 270.f));
             Movement->MaxWalkSpeed = FMath::Min(ChaseSpeed, Gap / FMath::Max(DeltaSeconds, .001f));
+            UMonsterCharacterMovementComponent::GuardTravel(this, .16f);
             AddMovementInput(ToVictim.GetSafeNormal2D(), 1.f, true);
             if (auto* Player = Animation()) Player->SetLocomotionRate(FMath::Clamp(GetVelocity().Size2D() / 280.f, 0.f, 1.6f));
             return;

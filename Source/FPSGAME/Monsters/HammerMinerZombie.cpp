@@ -370,7 +370,7 @@ void AHammerMinerZombie::SetAttackAnimationTime(float Seconds)
             if (bHasRoom && !StepDir.IsNearlyZero())
             {
                 float ClampedStep = StepDelta;
-                if (IsValid(Victim) && GetWorld())
+                if (GetWorld())
                 {
                     if (const auto* ContactSub = GetWorld()->GetSubsystem<UEntityContactSubsystem>())
                     {

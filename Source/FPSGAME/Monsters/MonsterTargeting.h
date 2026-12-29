@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 
 class APawn;
+class AController;
 class UWorld;
 
 namespace MonsterTargeting
@@ -15,7 +16,11 @@ namespace MonsterTargeting
     void RegisterPlayerAlly(APawn* Pawn);
     void UnregisterPlayerAlly(APawn* Pawn);
     void GatherActivePlayerAllies(UWorld* World, TArray<APawn*>& Out);
+    void GatherNearbyHostiles(const APawn* Ally, float Radius, TArray<APawn*>& Out);
     bool IsOpponentPawn(const APawn* Pawn);
     bool IsLivingOpponent(const APawn* Pawn);
+    // Acquisition only. An already fired projectile or AoE can still hit a hidden player.
+    bool CanAcquireOpponent(const APawn* Pawn);
+    APawn* DamageSourcePawn(AController* Controller, AActor* Causer);
     void GatherAreaOpponents(UWorld* World, const FVector& Origin, float Radius, TArray<APawn*>& Out);
 }

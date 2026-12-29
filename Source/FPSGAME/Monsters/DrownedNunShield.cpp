@@ -3,6 +3,7 @@
 #include "DrownedNunWater.h"
 #include "DrownedNunTuning.h"
 #include "MonsterCombatComponent.h"
+#include "MonsterAIController.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "../FPSGAMECharacter.h"
@@ -375,6 +376,8 @@ void ADrownedNunLord::AbsorbBullet(APawn* Shooter,const FHitResult& Hit,float Da
     if(WardHealth<=0.f||Damage<=0.f||!FMath::IsFinite(Damage)||Clock()>=WardStart+DNBalance::WardLife)return;
     const float Absorbed=FMath::Min(WardHealth,Damage);
     WardHealth-=Absorbed;
+    Combat->Threat.Record(this,Shooter,Absorbed);
+    if(auto* AI=Cast<AMonsterAIController>(GetController()))AI->RememberDamage(Shooter);
     LastWardHitRadial=Hit.Normal.GetSafeNormal(UE_SMALL_NUMBER,GetActorForwardVector());
     MulticastWardContact(Shooter,Hit.ImpactPoint,Hit.Normal,Clock(),Absorbed);
     if(WardHealth<=0.f)

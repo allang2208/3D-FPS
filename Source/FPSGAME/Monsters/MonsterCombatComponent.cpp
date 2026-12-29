@@ -537,7 +537,8 @@ float UMonsterCombatComponent::StopRange() const{
   if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return FMath::Max(110.f,MonsterCombatTuning::AttackDistance(M->AttackRange)*.72f);
   if(const auto* M07=Cast<ABlindSupplicantMonster>(GetOwner()))return M07->CombatStoppingRange();
   if(const auto* Miner=Cast<AMinerZombie>(GetOwner()))return Miner->MinerCombatStoppingRange();
-  if(auto* N=Cast<ANurseZombie>(GetOwner()))return FMath::Max(115.f,MonsterCombatTuning::AttackDistance(N->AttackRange)-30.f);
+  // Keep an 8 cm entry window inside the shared humanoid attack trigger (-15).
+  if(auto* N=Cast<ANurseZombie>(GetOwner()))return FMath::Max(115.f,MonsterCombatTuning::AttackDistance(N->AttackRange)-23.f);
   if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return FMath::Max(125.f,H->SlamTriggerRange*.65f);
   if(const auto* Contract=Cast<IMonsterAIContract>(GetOwner()))return Contract->GetMonsterStopRange();
   return 110.f;
@@ -612,11 +613,16 @@ float UMonsterCombatComponent::ApplyHitWithToughnessScale(float Multiplier,TFunc
 }
 void UMonsterCombatComponent::ReceiveHit(float Damage,APawn* Attacker,EMonsterAttackForm Form)
 {
- if(GetOwner()->HasAuthority()&&!IsDead()&&Damage>0.f)UIlluminationMarkComponent::SustainCalibration(GetOwner());
+ if(!GetOwner()->HasAuthority()||IsDead())return;
+ if(Damage>0.f)UIlluminationMarkComponent::SustainCalibration(GetOwner());
+ // Reaction immunity protects the current action, not awareness of an accepted hit.
+ if(Damage>0.f&&IsValid(Attacker))
+ {
+  Threat.Record(GetOwner(),Attacker,Damage);
+  if(auto* Pawn=Cast<APawn>(GetOwner()))if(auto* AI=Cast<AMonsterAIController>(Pawn->GetController()))AI->RememberDamage(Attacker);
+ }
  if(bReactionLocked)return;
  if(auto* Budget=GetWorld()->GetSubsystem<UMonsterPresentationBudget>())Budget->Promote(this);
- if(!GetOwner()->HasAuthority()||IsDead())return;
- if(auto* Pawn=Cast<APawn>(GetOwner()))if(auto* AI=Cast<AMonsterAIController>(Pawn->GetController()))AI->RememberDamage(Attacker);
  // DoT and legacy firearm hits may close this gate. Direct firearm hits against
  // ranked poise bars are admitted by the damage caller.
  if(IncomingHitReactionMultiplier<=0.f)return;

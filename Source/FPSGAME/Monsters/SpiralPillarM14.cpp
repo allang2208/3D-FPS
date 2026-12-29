@@ -278,8 +278,10 @@ void ASpiralPillarM14::BiteContact()
     FHitResult Block;
     if(GetWorld()->LineTraceSingleByChannel(Block,GetMesh()->GetSocketLocation(TEXT("spine_01")),From,ECC_Visibility,Query))return;
     float Radius=0.f,HalfHeight=0.f;Victim->GetSimpleCollisionCylinder(Radius,HalfHeight);
+    const FVector FacingDirection=(Delta.SizeSquared2D()<=FMath::Square(Radius)) ?
+        (From+Delta-GetActorLocation()).GetSafeNormal2D() : Delta.GetSafeNormal2D();
     if(Delta.Size2D()-Radius>MouthReach||FMath::Abs(Delta.Z)>HalfHeight+30.f||
-        FVector::DotProduct(Delta.GetSafeNormal2D(),GetActorForwardVector())<.25f||!CanSee(Victim))return;
+        FVector::DotProduct(FacingDirection,GetActorForwardVector())<.25f||!CanSee(Victim))return;
     FHitResult Hit;Hit.Location=Hit.ImpactPoint=From+Delta.GetSafeNormal()*FMath::Max(0.f,Delta.Size()-Radius);
     Hit.ImpactNormal=-GetActorForwardVector();
     UGameplayStatics::ApplyPointDamage(Victim,PhysicalAttack,GetActorForwardVector(),Hit,GetController(),this,UEnemyMeleeDamage::StaticClass());

@@ -215,6 +215,7 @@ private:
     void SampleAction(FName Action, float SourceSeconds);
 
     void TickAuthoritative(float DeltaSeconds);
+    void RefreshAggressiveTarget(double Now);
     void TickHillsOrder(float DeltaSeconds);
     void TickPresentation(float DeltaSeconds);
     void EnterState(EWildlifeState NewState);
@@ -231,6 +232,9 @@ private:
 
     const FWildlifeSpecies* Row = nullptr;
     TWeakObjectPtr<APawn> Target;
+    TWeakObjectPtr<APawn> PendingAggressor;
+    double AggressorUntil = -1.;
+    double NextAggroScan = 0.;
     FVector Home = FVector::ZeroVector;
     FVector Goal = FVector::ZeroVector;
     FVector IncomingHit = FVector::ZeroVector;

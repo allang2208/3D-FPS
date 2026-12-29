@@ -1,4 +1,5 @@
 #include "BelltailSerpentLord.h"
+#include "../Movement/EntityBodyContact.h"
 #include "MonsterAIController.h"
 #include "../Dungeons/HedgeThornBell.h"
 #include "Components/CapsuleComponent.h"
@@ -89,7 +90,8 @@ void ABelltailSerpentLord::UpdateApproach(float Dt)
 	GetCharacterMovement()->StopMovementImmediately();
 	if (!GetCharacterMovement()->IsMovingOnGround() || FMath::Abs(Feet.Z-Origin.Z) > 16.) return;
 	const FVector Step = (Goal-Feet).GetSafeNormal2D() * FMath::Min(Error, 165. * Dt);
-	AddActorWorldOffset(Step, true);
+	const auto* Bodies=GetWorld()->GetSubsystem<UEntityContactSubsystem>();
+	AddActorWorldOffset(Bodies?Bodies->LimitAttackStep(this,Step):Step, true);
 	SetActorRotation(FRotator(0, FMath::FixedTurn(GetActorRotation().Yaw, Yaw.Yaw, 270.*Dt), 0));
 	if (FVector::Dist2D(GetActorLocation(), Goal) > 1.5 || !GetActorRotation().Equals(Yaw, .5)) return;
 	bApproaching = false;

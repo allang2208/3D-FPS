@@ -265,7 +265,7 @@ void AUnknownHumanoid::Pursue(AMonsterAIController& AI, APawn* Visible, FVector 
     }
     const bool ClosePursuit=Visible && !IsRanged() && Distance<AttackRange+RunSpeed*.5f;
     if (HandleCrowdTraffic(AI,Destination,true)) return;
-    AI.NavigateTo(Destination,Visible?PreferredRange:45.f,ClosePursuit?.16f:.65f);
+    AI.NavigateTo(Destination,Visible?PreferredRange:45.f,ClosePursuit?.16f:.65f,.016f,Visible);
 }
 
 void AUnknownHumanoid::SetAction(EUnknownAction Action, float Duration)

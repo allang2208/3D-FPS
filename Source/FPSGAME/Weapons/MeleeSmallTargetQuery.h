@@ -4,6 +4,7 @@
 
 class AActor;
 class ACharacter;
+class UPrimitiveComponent;
 class UWorld;
 
 namespace MeleeSmallTargets
@@ -16,6 +17,11 @@ namespace MeleeSmallTargets
     inline constexpr float MaxFloorDifferenceCM=45.f;
     inline constexpr int32 MaxCoverCandidates=16;
 
+    // A single nearest 3D point may be on the chest behind a higher muzzle.
+    // Probe the original vertical slab without extending its horizontal range.
+    bool ForwardSurface(UPrimitiveComponent* Body,const FVector& Origin,const FVector& Axis,
+        float Radius,float HalfHeight,FVector& Point);
+
     TArray<FHitResult> QueryLowSector(UWorld* World,ACharacter* Owner,const FTransform& Aim,
         float Reach,const TSet<TWeakObjectPtr<AActor>>& AlreadyHit,
         bool bCleave=true,float ArcDegrees=LowArcDegrees,float MaxLowReachCM=LowReachCM);
@@ -23,11 +29,13 @@ namespace MeleeSmallTargets
     // Keeps the existing Pawn trace for ordinary targets. Pawn object queries also
     // see small hands whose movement capsules intentionally ignore the Pawn channel.
     bool QueryQuickContact(UWorld* World,ACharacter* Owner,const FTransform& Aim,
-        const FVector& Start,float Reach,float Radius,FHitResult& OutHit);
+        const FVector& Start,float Reach,float Radius,FHitResult& OutHit,bool bAllowThornBell=false);
 
     // Same sweep and low-sector fallback as quick contact, but bodies do not stop a cleave.
     TArray<FHitResult> QueryQuickAreaContacts(UWorld* World,ACharacter* Owner,const FTransform& Aim,
         const FVector& Start,float Reach,float Radius);
+    // For a blade probe which has already travelled forward, the low query
+    // starts at the player and must use the original total reach exactly once.
     TArray<FHitResult> QueryQuickAreaContacts(UWorld* World,ACharacter* Owner,const FTransform& Aim,
-        const FVector& Start,float Reach,float Radius,float LowTargetArcDegrees);
+        const FVector& Start,float Reach,float Radius,float LowTargetArcDegrees,float ReachFromOwner=0.f);
 }

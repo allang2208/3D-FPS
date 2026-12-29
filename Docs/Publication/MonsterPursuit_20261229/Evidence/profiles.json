@@ -1,0 +1,706 @@
+{
+  "FatZombie": {
+    "cls": "FatZombie",
+    "front": "66.0",
+    "r": "44.0",
+    "hh": "86.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "Mutant3": {
+    "cls": "Mutant3",
+    "front": "56.0",
+    "r": "34.0",
+    "hh": "85.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "NurseZombie": {
+    "cls": "BP_NurseZombie_C",
+    "front": "56.0",
+    "r": "34.0",
+    "hh": "92.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "MinerZombie": {
+    "cls": "MinerZombie",
+    "front": "56.0",
+    "r": "29.0",
+    "hh": "91.5",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "HammerMinerZombie": {
+    "cls": "HammerMinerZombie",
+    "front": "56.0",
+    "r": "29.0",
+    "hh": "91.5",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "LanternMinerZombie": {
+    "cls": "LanternMinerZombie",
+    "front": "56.0",
+    "r": "29.0",
+    "hh": "91.5",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "DemolisherMinerZombie": {
+    "cls": "DemolisherMinerZombie",
+    "front": "56.0",
+    "r": "29.0",
+    "hh": "91.5",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "ForemanZombie": {
+    "cls": "ForemanZombie",
+    "front": "64.0",
+    "r": "40.0",
+    "hh": "118.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "CrystalCorruptedMiner": {
+    "cls": "CrystalCorruptedMiner",
+    "front": "56.0",
+    "r": "31.0",
+    "hh": "91.5",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "SupportBeamBrute": {
+    "cls": "SupportBeamBrute",
+    "front": "66.0",
+    "r": "42.0",
+    "hh": "109.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "BlueCrystalOreSpider": {
+    "cls": "BlueCrystalOreSpider",
+    "front": "96.0",
+    "r": "60.0",
+    "hh": "80.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "BlueCrystalResearcher": {
+    "cls": "BlueCrystalResearcher",
+    "front": "64.0",
+    "r": "40.0",
+    "hh": "96.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "FreshlyCorruptedResearcher": {
+    "cls": "FreshlyCorruptedResearcher",
+    "front": "58.0",
+    "r": "34.0",
+    "hh": "86.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "BlueCrystalKnight": {
+    "cls": "BlueCrystalKnight",
+    "front": "75.0",
+    "r": "55.0",
+    "hh": "102.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "ScorchedFireMage": {
+    "cls": "ScorchedFireMage",
+    "front": "64.0",
+    "r": "44.0",
+    "hh": "102.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "BlueCrystalSeveredHand": {
+    "cls": "BlueCrystalSeveredHand",
+    "front": "28.0",
+    "r": "20.0",
+    "hh": "20.0",
+    "shield": "1",
+    "movement": "CharacterMovementComponent"
+  },
+  "MagicCrystalConstruct": {
+    "cls": "MagicCrystalConstructBoss",
+    "front": "83.0",
+    "r": "75.0",
+    "hh": "128.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "MagicCrystalObelisk": {
+    "cls": "MagicCrystalObelisk",
+    "front": "118.0",
+    "r": "110.0",
+    "hh": "360.0",
+    "shield": "1",
+    "movement": "CharacterMovementComponent"
+  },
+  "SymbioticHeart": {
+    "cls": "SymbioticHeartBoss",
+    "front": "80.0",
+    "r": "72.0",
+    "hh": "132.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "AbyssalChoirMatriarch": {
+    "cls": "AbyssalChoirMatriarch",
+    "front": "229.0",
+    "r": "225.0",
+    "hh": "225.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "GantryWinchJuggernaut": {
+    "cls": "GantryWinchJuggernautBoss",
+    "front": "84.0",
+    "r": "76.0",
+    "hh": "148.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "MimicSprite": {
+    "cls": "MimicSpriteBoss",
+    "front": "56.0",
+    "r": "34.0",
+    "hh": "82.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "ChestSerpent": {
+    "cls": "ChestSerpentElite",
+    "front": "98.0",
+    "r": "64.0",
+    "hh": "88.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "ShadowWidow": {
+    "cls": "ShadowWidowLord",
+    "front": "67.0",
+    "r": "45.0",
+    "hh": "113.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "WitchRebuilt": {
+    "cls": "WitchRebuiltMonster",
+    "front": "56.0",
+    "r": "34.0",
+    "hh": "94.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "LanternHusk": {
+    "cls": "LanternHuskMonster",
+    "front": "52.0",
+    "r": "34.0",
+    "hh": "96.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "CandleHusk": {
+    "cls": "CandleHuskMonster",
+    "front": "52.0",
+    "r": "34.0",
+    "hh": "96.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "BriarHood": {
+    "cls": "BriarHoodMonster",
+    "front": "52.0",
+    "r": "34.0",
+    "hh": "96.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "DrownedNun": {
+    "cls": "DrownedNunLord",
+    "front": "60.0",
+    "r": "34.0",
+    "hh": "96.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "SteleCantor": {
+    "cls": "SteleCantorLord",
+    "front": "76.0",
+    "r": "46.0",
+    "hh": "124.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "BelltailSerpent": {
+    "cls": "BelltailSerpentLord",
+    "front": "66.0",
+    "r": "46.0",
+    "hh": "102.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "ChainWatcher": {
+    "cls": "ChainWatcherMonster",
+    "front": "68.0",
+    "r": "48.0",
+    "hh": "145.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "EyelessWatcher": {
+    "cls": "EyelessWatcherMonster",
+    "front": "68.0",
+    "r": "48.0",
+    "hh": "145.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "RootseerLord": {
+    "cls": "RootseerLordMonster",
+    "front": "78.0",
+    "r": "70.0",
+    "hh": "200.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "PriestessGuard": {
+    "cls": "PriestessGuardLord",
+    "front": "40.0",
+    "r": "34.0",
+    "hh": "92.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "AshenHornbearer": {
+    "cls": "AshenHornbearerLord",
+    "front": "132.0",
+    "r": "62.0",
+    "hh": "102.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "CrimsonAntlerMoth": {
+    "cls": "CrimsonAntlerMoth",
+    "front": "110.0",
+    "r": "62.0",
+    "hh": "148.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "Loadbearer": {
+    "cls": "LoadbearerLord",
+    "front": "113.0",
+    "r": "105.0",
+    "hh": "152.5",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "DarkHighPriest": {
+    "cls": "DarkHighPriestBoss",
+    "front": "76.0",
+    "r": "70.0",
+    "hh": "160.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "FleshHand": {
+    "cls": "BP_FleshHand_C",
+    "front": "82.0",
+    "r": "62.0",
+    "hh": "102.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "FleshHandMinion": {
+    "cls": "BP_FleshHandMinion_C",
+    "front": "32.0",
+    "r": "26.0",
+    "hh": "38.0",
+    "shield": "0",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "HandBrain": {
+    "cls": "BP_HandBrain_C",
+    "front": "82.0",
+    "r": "62.0",
+    "hh": "102.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "PoisonMaggot": {
+    "cls": "BP_PoisonMaggot_C",
+    "front": "78.0",
+    "r": "70.0",
+    "hh": "70.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "Wolf": {
+    "cls": "BP_WolfMonster_C",
+    "front": "80.0",
+    "r": "34.0",
+    "hh": "60.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "ForestWolf": {
+    "cls": "ForestWolfMonster",
+    "front": "80.0",
+    "r": "34.0",
+    "hh": "60.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "GrizzlyBear": {
+    "cls": "GrizzlyBearMonster",
+    "front": "305.0",
+    "r": "124.0",
+    "hh": "150.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "WildlifeDeerDoe": {
+    "cls": "BP_WL_DeerDoe_C",
+    "front": "66.0",
+    "r": "38.0",
+    "hh": "62.0",
+    "shield": "1",
+    "movement": "species"
+  },
+  "WildlifeDeerStag": {
+    "cls": "BP_WL_DeerStag_C",
+    "front": "70.0",
+    "r": "42.0",
+    "hh": "68.0",
+    "shield": "1",
+    "movement": "species"
+  },
+  "WildlifeBoar": {
+    "cls": "BP_WL_Pig_C",
+    "front": "74.0",
+    "r": "46.0",
+    "hh": "58.0",
+    "shield": "1",
+    "movement": "species"
+  },
+  "WildlifeFox": {
+    "cls": "BP_WL_Fox_C",
+    "front": "0.0",
+    "r": "28.0",
+    "hh": "42.0",
+    "shield": "0",
+    "movement": "species"
+  },
+  "WildlifeCrow": {
+    "cls": "BP_WL_Crow_C",
+    "front": "0.0",
+    "r": "16.0",
+    "hh": "20.0",
+    "shield": "0",
+    "movement": "species"
+  },
+  "ZombieDog": {
+    "cls": "BP_ZombieDog_C",
+    "front": "80.0",
+    "r": "34.0",
+    "hh": "60.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "InfectedDog": {
+    "cls": "BP_InfectedDog_C",
+    "front": "80.0",
+    "r": "34.0",
+    "hh": "60.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "FacelessSecurity": {
+    "cls": "BP_FacelessSecurity_C",
+    "front": "56.0",
+    "r": "34.0",
+    "hh": "92.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "FacelessReceptionist": {
+    "cls": "BP_FacelessReceptionist_C",
+    "front": "56.0",
+    "r": "34.0",
+    "hh": "92.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "FacelessResearcher": {
+    "cls": "BP_FacelessResearcher_C",
+    "front": "56.0",
+    "r": "34.0",
+    "hh": "94.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "LivingStaffMale": {
+    "cls": "BP_LivingStaffMale_C",
+    "front": "56.0",
+    "r": "34.0",
+    "hh": "92.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "LivingStaffFemaleA": {
+    "cls": "BP_LivingStaffFemaleA_C",
+    "front": "56.0",
+    "r": "34.0",
+    "hh": "92.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "LivingStaffFemaleB": {
+    "cls": "BP_LivingStaffFemaleB_C",
+    "front": "56.0",
+    "r": "34.0",
+    "hh": "94.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "EcologyGardener": {
+    "cls": "BP_EcologyGardener_C",
+    "front": "56.0",
+    "r": "34.0",
+    "hh": "94.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "CargoPorter": {
+    "cls": "BP_CargoPorter_C",
+    "front": "56.0",
+    "r": "34.0",
+    "hh": "92.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "CargoTechnician": {
+    "cls": "BP_CargoTechnician_C",
+    "front": "56.0",
+    "r": "34.0",
+    "hh": "92.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "NightWardenRig": {
+    "cls": "BP_NightWarden_C",
+    "front": "52.0",
+    "r": "34.0",
+    "hh": "85.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "BellowSacLobber": {
+    "cls": "BP_BellowSacLobber_C",
+    "front": "90.0",
+    "r": "62.0",
+    "hh": "90.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "LurkerM08": {
+    "cls": "BP_LurkerM08_C",
+    "front": "86.0",
+    "r": "70.0",
+    "hh": "70.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "MantisM27": {
+    "cls": "BP_MantisM27_C",
+    "front": "56.0",
+    "r": "34.0",
+    "hh": "96.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "HundredEyedSlag": {
+    "cls": "HundredEyedSlagMonster",
+    "front": "78.0",
+    "r": "70.0",
+    "hh": "70.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "HangingBellM09": {
+    "cls": "HangingBellM09",
+    "front": "91.0",
+    "r": "85.0",
+    "hh": "137.0",
+    "shield": "1",
+    "movement": "CharacterMovementComponent"
+  },
+  "SpiralPillarM14": {
+    "cls": "BP_SpiralPillarM14_C",
+    "front": "118.0",
+    "r": "110.0",
+    "hh": "150.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "VortexCofferM25": {
+    "cls": "BP_VortexCofferM25_C",
+    "front": "229.0",
+    "r": "225.0",
+    "hh": "225.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "BlindSupplicantM07": {
+    "cls": "BP_BlindSupplicantM07_C",
+    "front": "72.0",
+    "r": "50.0",
+    "hh": "155.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "BoundCongregate": {
+    "cls": "BP_BoundCongregate_C",
+    "front": "229.0",
+    "r": "225.0",
+    "hh": "225.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "M10Mawcrawler": {
+    "cls": "BP_M10Mawcrawler_C",
+    "front": "229.0",
+    "r": "225.0",
+    "hh": "225.0",
+    "shield": "1",
+    "movement": "M10MovementComponent"
+  },
+  "RootCrownRig": {
+    "cls": "BP_RootCrownRigPreview_C",
+    "front": "179.0",
+    "r": "175.0",
+    "hh": "175.0",
+    "shield": "1",
+    "movement": "RootCrownMovementComponent"
+  },
+  "IncineratorBossM66Rig": {
+    "cls": "BP_M66RigPreview_C",
+    "front": "108.0",
+    "r": "100.0",
+    "hh": "190.0",
+    "shield": "1",
+    "movement": "M66MovementComponent"
+  },
+  "HeQue": {
+    "cls": "BP_HeQue_C",
+    "front": "229.0",
+    "r": "225.0",
+    "hh": "225.0",
+    "shield": "1",
+    "movement": "HeQueMovementComponent"
+  },
+  "UnknownMelee10": {
+    "cls": "UnknownHumanoid",
+    "front": "52.0",
+    "r": "34.0",
+    "hh": "92.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "UnknownMelee20": {
+    "cls": "UnknownHumanoid",
+    "front": "52.0",
+    "r": "34.0",
+    "hh": "92.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "UnknownMelee30": {
+    "cls": "UnknownHumanoid",
+    "front": "52.0",
+    "r": "34.0",
+    "hh": "92.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "UnknownGun10": {
+    "cls": "UnknownHumanoid",
+    "front": "52.0",
+    "r": "34.0",
+    "hh": "92.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "UnknownGun20": {
+    "cls": "UnknownHumanoid",
+    "front": "52.0",
+    "r": "34.0",
+    "hh": "92.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "UnknownGun30": {
+    "cls": "UnknownHumanoid",
+    "front": "52.0",
+    "r": "34.0",
+    "hh": "92.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "UnknownMagic10": {
+    "cls": "UnknownHumanoid",
+    "front": "52.0",
+    "r": "34.0",
+    "hh": "92.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "UnknownMagic20": {
+    "cls": "UnknownHumanoid",
+    "front": "52.0",
+    "r": "34.0",
+    "hh": "92.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "UnknownMagic30": {
+    "cls": "UnknownHumanoid",
+    "front": "52.0",
+    "r": "34.0",
+    "hh": "92.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "UnknownBow10": {
+    "cls": "UnknownHumanoid",
+    "front": "52.0",
+    "r": "34.0",
+    "hh": "92.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "UnknownBow20": {
+    "cls": "UnknownHumanoid",
+    "front": "52.0",
+    "r": "34.0",
+    "hh": "92.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  },
+  "UnknownBow30": {
+    "cls": "UnknownHumanoid",
+    "front": "52.0",
+    "r": "34.0",
+    "hh": "92.0",
+    "shield": "1",
+    "movement": "MonsterCharacterMovementComponent"
+  }
+}
