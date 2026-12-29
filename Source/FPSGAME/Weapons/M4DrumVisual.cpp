@@ -21,6 +21,7 @@
 #include "M249WeaponAssets.h"
 #include "PKMLowpolyWeaponAssets.h"
 #include "M4EnergyAccelerator.h"
+#include "AKMBoxTracks.inl"
 #include "M4A1MW19Assets.h"
 #include "AKMMW19Assets.h"
 #include "LMG201MW19Assets.h"
@@ -354,6 +355,14 @@ void AFPSGAMECharacter::SetGunsmithMagazineAttachment(const FString& Id)
             WeaponMesh?*WeaponMesh->GetName():TEXT("none"));
         DrumMount=LargeDrum->GetRelativeTransform();
     }
+    if (bExtMag && LargeDrum && AKMMW19Assets::SupportsDefinition(ActiveInventoryWeaponDefinition))
+    {
+        if (LargeDrum->GetAttachParent()!=AKMViewmodel || LargeDrum->GetAttachSocketName()!=TEXT("WPN_SOCKET_Magazine"))
+            LargeDrum->AttachToComponent(AKMViewmodel,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_SOCKET_Magazine"));
+        LargeDrum->SetFirstPersonPrimitiveType(AKMViewmodel->FirstPersonPrimitiveType);
+        LargeDrum->SetOnlyOwnerSee(AKMViewmodel->bOnlyOwnerSee);
+        LargeDrum->SetOwnerNoSee(AKMViewmodel->bOwnerNoSee);
+    }
     bDrumVisual=bDrum;if(LargeDrum){LargeDrum->SetVisibility(bDrum||bExtMag);if(AKMSoviet::Matches(AKMViewmodel)&&!(bDrum||bExtMag))LargeDrum->SetStaticMesh(nullptr);}
     // Hide the complete original magazine, preserving the receiver and all skin weights.
     if(const auto* Render=WeaponMesh->GetResourceForRendering())
@@ -637,10 +646,11 @@ void AFPSGAMECharacter::UpdateDrumDropVisual()
         if (!KnockoutDrum->IsVisible()) KnockoutDrum->SetVisibility(true);
     };
     const bool bSaigaBox = IsSaiga12KWeapon() && !bDrumInstalled && !bDrumVisual;
-    // M4-family empty reloads and the other rifle families keep their previous
-    // handlers. Restore the held mesh on interruption even if the clock stopped.
-    const bool bHandoff = (IsReloading() || bDrumMagazineHidden)
-        && (bSaigaBox || UsesM16Motion() || (!bPendingEmptyReload && M4A1MW19Assets::SupportsDefinition(ActiveInventoryWeaponDefinition)));
+    const bool bAKBox = AKMMW19Assets::SupportsDefinition(ActiveInventoryWeaponDefinition)
+        && !bDrumInstalled && !bDrumVisual && (MagazineAttachmentId.IsEmpty() || MagazineAttachmentId==TEXT("ext_mag"));
+    // Box/extended/polymer magazine handoff branch (all 8 large-drum weapons flow through the unified R5 drum handler below!).
+    const bool bHandoff = (IsReloading() || bDrumMagazineHidden) && !bDrumVisual
+        && (bAKBox || bSaigaBox || UsesM16Motion() || (!bPendingEmptyReload && M4A1MW19Assets::SupportsDefinition(ActiveInventoryWeaponDefinition)));
     if (bHandoff && AKMViewmodel && bInventoryWeaponReady && FirstPersonCamera)
     {
         // One owner for all three magazine sizes. Never run the generic
@@ -653,7 +663,7 @@ void AFPSGAMECharacter::UpdateDrumDropVisual()
         if (bPolymer && LargeDrum) PolymerMagazine::Show(LargeDrum,MagazineAmmo);
         const float Time=bActive ? ReloadSourceTime(WeaponStateElapsed) : 0.f;
         const auto Profile=WeaponMagazineDrop::ResolveProfile(ActiveInventoryWeaponDefinition,
-            MagazineAttachmentId,bPendingEmptyReload,bDrumVisual,false,false,true,false,
+            MagazineAttachmentId,bPendingEmptyReload,bDrumVisual,false,false,true,bAKBox,
             bActive ? ActiveActionAnimation->GetPlayLength() : 0.f);
         if (!bActive || Time<Profile.ReleaseSourceSeconds)
         {
@@ -682,8 +692,8 @@ void AFPSGAMECharacter::UpdateDrumDropVisual()
                 FVector Velocity=FirstPersonCamera->GetComponentQuat().RotateVector(Profile.CameraLinearVel);
                 FVector Spin=FirstPersonCamera->GetComponentQuat().RotateVector(Profile.CameraAngularDeg);
                 if (RifleMagazineHandoff::Sample(*ActiveActionAnimation,*AKMViewmodel,Mount,*Mag,
-                    bSaigaBox && bPendingEmptyReload ? 43.f/60.f : Profile.ReleaseSourceSeconds,
-                    bSaigaBox ? 0.f : Time,WeaponStateDuration,Visual,Velocity,Spin,bSaigaBox && bPendingEmptyReload))
+                    (bAKBox || bSaigaBox) && bPendingEmptyReload ? 43.f/60.f : Profile.ReleaseSourceSeconds,
+                    (bAKBox || bSaigaBox) ? 0.f : Time,WeaponStateDuration,Visual,Velocity,Spin,(bAKBox || bSaigaBox) && bPendingEmptyReload))
                 {
                     const UMeshComponent* Source=bAttached ? static_cast<UMeshComponent*>(LargeDrum.Get())
                                                          : static_cast<UMeshComponent*>(AKMViewmodel.Get());
@@ -708,31 +718,41 @@ void AFPSGAMECharacter::UpdateDrumDropVisual()
         }
         // Hide only after a successful transfer. The replacement must not be
         // visible while its socket is moving between the two parked poses.
-        const float PickupFrame=bSaigaBox ? (bPendingEmptyReload ? 47.f : 55.f) : bDrumVisual
+        const float PickupFrame=bAKBox ? AKMBoxTracks::Pickup(bPendingEmptyReload) : bSaigaBox ? (bPendingEmptyReload ? 47.f : 55.f) : bDrumVisual
             ? (bPendingEmptyReload ? M4A1MW19Assets::DrumEmptyPickupFrame : M4A1MW19Assets::DrumPickupFrame)
             : (bPendingEmptyReload ? 31.f : 39.f);
-        if (bSaigaBox)
+        if (bAKBox || bSaigaBox)
         {
+            const float BeginFrame=bAKBox ? AKMBoxTracks::Begin(bPendingEmptyReload) : 16.f;
             const bool bCarry=bActive && IsLocallyControlled() && GetNetMode()!=NM_DedicatedServer
                 && AKMViewmodel->IsVisible() && !AKMViewmodel->bHiddenInGame
-                && Time>=16.f/60.f && Time<PickupFrame/60.f;
+                && Time>=BeginFrame/60.f && Time<PickupFrame/60.f;
             if (bCarry)
             {
                 UStaticMesh* Incoming=nullptr;
-                if (bSaigaExt && LargeDrum) Incoming=LargeDrum->GetStaticMesh();
+                if (bAttached && LargeDrum) Incoming=LargeDrum->GetStaticMesh();
                 else if (const TCHAR* Asset=WeaponMagazineDrop::FactoryDropMeshPath(ActiveInventoryWeaponDefinition))
                 {
                     if (KnockoutDrum) Incoming=KnockoutDrum->GetStaticMesh();
                     if (!Incoming || Incoming->GetPathName()!=Asset)
                         Incoming=LoadObject<UStaticMesh>(nullptr,Asset);
                 }
-                ShowIncoming(Incoming,bSaigaExt ? static_cast<UMeshComponent*>(LargeDrum.Get())
-                    : static_cast<UMeshComponent*>(AKMViewmodel.Get()),!bSaigaExt,
-                    RifleMagazineHandoff::SaigaMagazineMount(bSaigaExt));
+                // The AK clips collapse mag_b -> mag_a onto one animated socket.
+                // Keep mag_a on its independent root-relative track until that blend ends.
+                const FTransform Mount=bAttached && LargeDrum ? LargeDrum->GetRelativeTransform()
+                    : FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01));
+                ShowIncoming(Incoming,bAttached ? static_cast<UMeshComponent*>(LargeDrum.Get())
+                    : static_cast<UMeshComponent*>(AKMViewmodel.Get()),!bAttached,
+                    bAKBox ? Mount*AKMBoxTracks::SocketAt(bPendingEmptyReload,Time*60.f)
+                           : RifleMagazineHandoff::SaigaMagazineMount(bSaigaExt),
+                    bAKBox ? TEXT("WPN_root") : TEXT("hand_l"));
             }
             else if (KnockoutDrum && KnockoutDrum->IsVisible()) KnockoutDrum->SetVisibility(false);
         }
-        const bool bHide=bActive && bDrumReleasedDuringReload && Time<PickupFrame/60.f;
+        // A missing cosmetic physics actor must not expose the socket crossing
+        // through the held magazine. Restore it even after an interrupted reload.
+        const bool bAKTransferred=bAKBox && Time>=Profile.ReleaseSourceSeconds && KnockoutDrum && KnockoutDrum->IsVisible();
+        const bool bHide=bActive && (bDrumReleasedDuringReload || bAKTransferred) && Time<PickupFrame/60.f;
         if (bAttached)
         {
             const bool bShow=!bHide && (!bPolymer || (AKMViewmodel->IsVisible() && !AKMViewmodel->bHiddenInGame));

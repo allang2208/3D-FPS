@@ -397,9 +397,9 @@ FDropProfile ResolveProfile(
         }
         else
         {
-            // Release cleanly right before __OldBox hides offscreen (PKM hybrid +1.0s; M249 full MW19 1.48s/3.92s)
+            // Release cleanly right before __OldBox hides offscreen (PKM R9; M249 full MW19 1.48s/3.92s)
             P.ReleaseSourceSeconds = (Definition == TEXT("ue_pkm_lowpoly"))
-                ? PKMMW19Assets::HybridReloadEventTime(3.15f, bEmpty)
+                ? PKMReloadTiming::Drop
                 : (bEmpty ? M249MW19Assets::BoxReloadEmptyDrop : M249MW19Assets::BoxReloadDrop);
             P.MassKg = (Definition == TEXT("ue_pkm_lowpoly")) ? 1.80f : 1.50f;
             P.CameraLinearVel = FVector(20.f, -70.f, -95.f);

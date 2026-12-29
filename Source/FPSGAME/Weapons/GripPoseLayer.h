@@ -10,7 +10,10 @@ enum class EGripApproachMode : uint8
     Legacy = 0,
     MW19Action = 1,
     MW19Sprint = 2,
+    MW19DrumReturn = 4,
 };
+
+enum class EPKMGripClip : uint8 { Other, Reload, Inspect, Idle };
 
 // GripLayer56: PKM / 201 / MW19 grip families share the base (handguard) clips. While the base left
 // hand holds the handguard, the layer moves the shoulder girdle, elbow swivel, hand and finger
@@ -26,7 +29,8 @@ struct FGripPoseLayer
     // Local: mesh-indexed local pose (in/out). Returns the applied weight (0 = untouched).
     float Apply(const FReferenceSkeleton& Ref,const USkeletalMesh* Mesh,const UAnimSequence* BaseRef,
         const UAnimSequence* FamilyRef,TArray<FTransform>& Local,float DeltaSeconds,
-        EGripApproachMode ApproachMode=EGripApproachMode::Legacy);
+        EGripApproachMode ApproachMode=EGripApproachMode::Legacy,float ClipSeconds=-1.f,
+        EPKMGripClip PKMChannel=EPKMGripClip::Other);
     void ResetState(){bHasState=false;}
 private:
     enum { Clavicle, Upper, UpperTwist1, UpperTwist2, Lower, LowerTwist2, LowerTwist1, Hand, ArmCount };
@@ -63,6 +67,8 @@ struct FGripPoseLayerNode : FAnimNode_Base
     FPoseLink Source;
     bool bEnabled=false;
     bool bContinuousClips=false;
+    float ClipSeconds=-1.f;
+    EPKMGripClip PKMChannel=EPKMGripClip::Other;
     EGripApproachMode ApproachMode=EGripApproachMode::Legacy;
     const UAnimSequence* BaseRef=nullptr;
     const UAnimSequence* FamilyRef=nullptr;

@@ -1,4 +1,5 @@
 #include "FPSBodyRifleMagazineFit.h"
+#include "../Weapons/WeaponMagazineDrop.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
@@ -16,6 +17,8 @@ void FFPSBodyRifleMagazineFit::Prepare(USkeletalMeshComponent* WeaponMesh, const
     {
         const auto* Part = Parts[P].Get();
         if (!Part || !Part->GetStaticMesh() || !FrozenParts.IsValidIndex(P)) continue;
+        // An incoming prop must not displace the hand or suppress factory-mag sampling.
+        if (Part->ComponentHasTag(WeaponMagazineDrop::AKIncomingBox)) continue;
         const FString MName = Part->GetStaticMesh()->GetName();
         if (!IsMagazineName(MName)) continue;
         const FStaticMeshRenderData* RD = Part->GetStaticMesh()->GetRenderData();

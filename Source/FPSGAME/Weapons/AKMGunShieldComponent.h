@@ -5,6 +5,7 @@
 #include "AKMGunShieldComponent.generated.h"
 
 class AActor;
+class AFPSGAMECharacter;
 class AController;
 class UColdSteelStatusModel;
 class UDamageType;
@@ -80,6 +81,8 @@ struct FAKMGunShieldState
     UPROPERTY() float CurrentHP = 0.f;
     UPROPERTY() float MaxHP = 110.f;
     UPROPERTY() bool bEquipped = false;
+    // Standalone SD-01 only. A combined shield retains the chassis behavior.
+    UPROPERTY() bool bSecondary = false;
     UPROPERTY() bool bDeployed = false;
     UPROPERTY() bool bBroken = false;
     UPROPERTY() bool bRegenerating = false;
@@ -87,6 +90,8 @@ struct FAKMGunShieldState
     UPROPERTY() double BreakRecoveryEndTime = 0.0;
     UPROPERTY() uint32 HitFlashRevision = 0;
     UPROPERTY() uint32 BreakBurstRevision = 0;
+    // The player may have changed weapons by the time the break reaches a client.
+    UPROPERTY() bool bLastBreakHadShockwave = false;
     UPROPERTY() uint8 DangerRedByte = 0;
     UPROPERTY() FVector_NetQuantize LastBreakOrigin = FVector::ZeroVector;
 };
@@ -101,6 +106,10 @@ struct FAKMGunShieldVisualSlot
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> ShieldMID;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> CrystalMID;
     TWeakObjectPtr<UStaticMeshComponent> CrystalExteriorComp;
+    TWeakObjectPtr<UStaticMeshComponent> Generator;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> GeneratorMID;
+    float LastGeneratorCharge = -1.f;
+    float LastGeneratorDanger = -1.f;
     bool bFirstPerson = false;
     float LastAlpha = -1.f;
     float LastIntegrity = -1.f;
@@ -115,9 +124,9 @@ struct FAKMGunShieldVisualSlot
  * Replicated ADS Magic-Crystal Gun Shield for AKM Legendary Body ("魔晶护盾系统" / black_falcon_chassis).
  * - Automatically deploys a soft curved sapphire energy arc in front of the rifle on ADS (1P + 3P MP synced).
  * - Server-authoritative front 180-degree full attack block (melee, ranged, monster spells/AoEs).
- * - Durability scales with player Spirit (精神 / wis): floor(50 + Spirit * 6).
+ * - Chassis durability is floor(50 + Spirit * 6). An SD-01 adds half that capacity once.
  * - Slowly regenerates after a delay without taking hits.
- * - Triggers a BlueCrystalResearcher-style sapphire crystal shockwave blast on shield shatter (zero friendly fire).
+ * - Only the native AKM shield emits a shockwave. SD-01 retains the shatter cue and recharges at 75% speed.
  * - Zero VFX/MID/audio allocations on NM_DedicatedServer.
  */
 UCLASS(ClassGroup=(Weapons), meta=(BlueprintSpawnableComponent))
@@ -165,7 +174,7 @@ private:
     UPROPERTY(ReplicatedUsing=OnRep_State) FAKMGunShieldState State;
     UFUNCTION() void OnRep_State();
 
-    UFUNCTION(Server, Reliable) void ServerSetADSState(bool bInWantsDeploy);
+    UFUNCTION(Server, Reliable) void ServerSetADSState(const FString& Instance, bool bInWantsDeploy);
 
     double ServerClock() const;
     const UColdSteelStatusModel* ResolveAuthorityProfile() const;
@@ -173,7 +182,8 @@ private:
     bool ComputeLocalWantsDeploy() const;
     void TickAuthority(float DeltaTime);
     bool UpdateAuthorityDangerRed(float DeltaTime, bool bSnapUp);
-    void TriggerBreakShockwave();
+    void HandleShieldBreak();
+    void TriggerBreakShockwave(AFPSGAMECharacter* Character, const FVector& GroundOrigin);
     void PlayLocalBreakFX(const FVector& Origin);
     void PlayLocalHitFX();
     void UpdatePresentation(float DeltaTime);
@@ -188,10 +198,14 @@ private:
 
     TWeakObjectPtr<const UColdSteelStatusModel> Profile;
     FString EquippedInstance;
+    // Authority only. Swapping between two generators must not refill either one.
+    TMap<FString, TPair<double, FAKMGunShieldState>> StowedShields;
 
     // Server ADS & sustained-hit stress state
     bool bServerADSHeld = false;
     bool bLastSentADS = false;
+    // Server-only equipment contribution. CurrentHP and MaxHP replicate in State.
+    float AuthorityDurabilityScale = 1.f;
     float SpiritRefreshAccum = 0.f;
     float NetRegenSyncAccum = 0.f;
     float HitStress = 0.f;
@@ -206,11 +220,11 @@ private:
     float DisplayedDangerRed = 0.f;
     uint32 PresentedHitRevision = 0;
     uint32 PresentedBreakRevision = 0;
-    bool bReceivedInitialState = false;
     bool bLastRepEquipped = false;
     bool bWorldMeshesDirty = true;
     float NextWorldMeshScanTime = 0.f;
     bool bAssetsLoaded = false;
+    bool bSecondaryVisual = false;
 
     // Headless QA audit override
     bool bAuditForceDeploy = false;

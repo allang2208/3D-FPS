@@ -1,0 +1,1137 @@
+[
+  {
+    "file": "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp",
+    "topic": "SD01 and AK magazines",
+    "before": [
+      "#include \"../Weapons/M16AstralOrrery.h\"",
+      "#include \"../Weapons/M16AstralOrreryComponent.h\"",
+      "#include \"../Weapons/AKMGunShieldComponent.h\"",
+      "#include \"../Weapons/AKMBodyExterior.h\"",
+      "#include \"../Weapons/AKMSovietCalibration.h\"",
+      "#include \"FPSPlayerBodyComponent.h\""
+    ],
+    "after": [
+      "#include \"../Weapons/M16AstralOrrery.h\"",
+      "#include \"../Weapons/M16AstralOrreryComponent.h\"",
+      "#include \"../Weapons/AKMGunShieldComponent.h\"",
+      "#include \"../Weapons/WeaponMagazineDrop.h\"",
+      "#include \"../Weapons/AKMBodyExterior.h\"",
+      "#include \"../Weapons/AKMSovietCalibration.h\"",
+      "#include \"FPSPlayerBodyComponent.h\""
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp",
+    "topic": "SD01 and AK magazines",
+    "before": [
+      "    const bool bDSM24ExtendedMag=bDSPrimary&&Character->IsM24Weapon()&&Character->MagazineAttachmentId==M24Attachments::ExtendedMagazine;",
+      "    const bool bDSSVCHCustomMag=bDSPrimary&&SVCHWeaponAssets::Matches(Source)&&SVCHMagazineAssets::IsFitted(Character->LargeDrum);",
+      "    const bool bDSSVDExtMag=bDSPrimary&&SVDWeaponAssets::Matches(Source)&&Character->MagazineAttachmentId==TEXT(\"ext_mag\")&&Character->LargeDrum&&Character->LargeDrum->GetStaticMesh()!=nullptr;",
+      "    for(int32 I=0;I<Asset->GetMaterials().Num();++I)",
+      "    {",
+      "        Result.Materials.Add(EquippedMaterial(Source,I));",
+      "        const auto& NativeMaterial=Asset->GetMaterials()[I];",
+      "        const FName Slot=NativeMaterial.MaterialSlotName;",
+      "        if((Slot==TEXT(\"M_AKM_FactoryStock\") || Slot==TEXT(\"M_AKM_FactoryRearGrip\"))",
+      "            && ((!Source->IsMaterialSectionShown(I,0) && AKMSoviet::Matches(Source))",
+      "            || (bDSPrimary && AKMSoviet::Matches(Source)"
+    ],
+    "after": [
+      "    const bool bDSM24ExtendedMag=bDSPrimary&&Character->IsM24Weapon()&&Character->MagazineAttachmentId==M24Attachments::ExtendedMagazine;",
+      "    const bool bDSSVCHCustomMag=bDSPrimary&&SVCHWeaponAssets::Matches(Source)&&SVCHMagazineAssets::IsFitted(Character->LargeDrum);",
+      "    const bool bDSSVDExtMag=bDSPrimary&&SVDWeaponAssets::Matches(Source)&&Character->MagazineAttachmentId==TEXT(\"ext_mag\")&&Character->LargeDrum&&Character->LargeDrum->GetStaticMesh()!=nullptr;",
+      "    const bool bAKFamily=Character.IsValid() && Source==Character->AKMViewmodel &&",
+      "        (Character->ActiveInventoryWeaponDefinition==TEXT(\"ue_akm\") || Character->ActiveInventoryWeaponDefinition==TEXT(\"ue_a762\"));",
+      "    const bool bAKExtended=bAKFamily && Character->MagazineAttachmentId==TEXT(\"ext_mag\");",
+      "    const bool bAKDrum=bAKFamily && (Character->bDrumInstalled || Character->bDrumVisual);",
+      "    for(int32 I=0;I<Asset->GetMaterials().Num();++I)",
+      "    {",
+      "        Result.Materials.Add(EquippedMaterial(Source,I));",
+      "        const auto& NativeMaterial=Asset->GetMaterials()[I];",
+      "        const FName Slot=NativeMaterial.MaterialSlotName;",
+      "        // A headless authority cannot infer this from render sections. Only a",
+      "        // persistent replacement hides the factory magazine in the manifest.",
+      "        if((bAKExtended||bAKDrum) && Slot.ToString().Contains(TEXT(\"Magazine\")))",
+      "            Result.HiddenMaterials.AddUnique(I);",
+      "        if((Slot==TEXT(\"M_AKM_FactoryStock\") || Slot==TEXT(\"M_AKM_FactoryRearGrip\"))",
+      "            && ((!Source->IsMaterialSectionShown(I,0) && AKMSoviet::Matches(Source))",
+      "            || (bDSPrimary && AKMSoviet::Matches(Source)"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp",
+    "topic": "SD01 and AK magazines",
+    "before": [
+      "        Result.SourceTacticalDevices.Add(TacticalSource);",
+      "        Result.Parts.Add(MoveTemp(Entry));",
+      "        Result.SourceParts.Add(Part);",
+      "    }",
+      "    return Result;",
+      "}"
+    ],
+    "after": [
+      "        Result.SourceTacticalDevices.Add(TacticalSource);",
+      "        Result.Parts.Add(MoveTemp(Entry));",
+      "        Result.SourceParts.Add(Part);",
+      "    }",
+      "    // The local prop is transient and created only during reload. Give every",
+      "    // peer the same final part index even when joining before the first reload.",
+      "    if(bAKFamily && !bAKDrum && Result.Parts.Num()<64 && (bAKExtended || Character->MagazineAttachmentId.IsEmpty()))",
+      "    {",
+      "        FFPSBodyAttachment Box;",
+      "        Box.Slot=WeaponMagazineDrop::AKIncomingBox;",
+      "        Box.bVisible=false;",
+      "        Box.RelativeTransform=FTransform::Identity;",
+      "        if(bAKExtended)",
+      "        {",
+      "            auto* Installed=Character->LargeDrum.Get();",
+      "            if(Installed && Installed->GetStaticMesh())",
+      "            {",
+      "                Box.Mesh=Installed->GetStaticMesh();",
+      "                for(int32 I=0;I<Installed->GetNumMaterials();++I)Box.Materials.Add(EquippedMaterial(Installed,I));",
+      "            }",
+      "        }",
+      "        else if(const TCHAR* Path=WeaponMagazineDrop::FactoryDropMeshPath(Character->ActiveInventoryWeaponDefinition))",
+      "        {",
+      "            Box.Mesh=TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(Path));",
+      "            const int32 M=Source->GetMaterialIndex(Character->ActiveInventoryWeaponDefinition==TEXT(\"ue_akm\")",
+      "                ? TEXT(\"M_AKM_Soviet_Magazine\") : TEXT(\"M_A762_Magazine\"));",
+      "            if(M!=INDEX_NONE)Box.Materials.Add(EquippedMaterial(Source,M));",
+      "        }",
+      "        if(!Box.Mesh.IsNull())",
+      "        {",
+      "            Result.Parts.Add(MoveTemp(Box));",
+      "            Result.SourceParts.AddDefaulted();",
+      "            Result.SourceTacticalDevices.AddDefaulted();",
+      "        }",
+      "    }",
+      "    return Result;",
+      "}"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp",
+    "topic": "SD01 and AK magazines",
+    "before": [
+      "        if(Mesh->ComponentHasTag(TEXT(\"FPSRevolverReloadProp\")))return;",
+      "        if(const auto* Index=MotionEquipmentIndices.Find(Mesh);Index&&HasMatchingMotionRig(*Index))return;",
+      "        const bool Stowed=IsWorldWeaponStowed(Mesh);",
+      "        const bool ShowEquipment=!Stowed&&!Mesh->ComponentHasTag(TEXT(\"HiddenInLMGHold\"));",
+      "        const bool Visible=BodyVisible&&ShowEquipment;",
+      "        if(Mesh->IsVisible()!=Visible)Mesh->SetVisibility(Visible,Mesh->ComponentHasTag(GhostScytheMist::HolderTag));",
+      "        if(Mesh->bHiddenInGame==Visible)Mesh->SetHiddenInGame(!Visible,Mesh->ComponentHasTag(GhostScytheMist::HolderTag));"
+    ],
+    "after": [
+      "        if(Mesh->ComponentHasTag(TEXT(\"FPSRevolverReloadProp\")))return;",
+      "        if(const auto* Index=MotionEquipmentIndices.Find(Mesh);Index&&HasMatchingMotionRig(*Index))return;",
+      "        const bool Stowed=IsWorldWeaponStowed(Mesh);",
+      "        const bool ShowEquipment=!Stowed&&!Mesh->ComponentHasTag(TEXT(\"HiddenInLMGHold\"))",
+      "            && !Mesh->ComponentHasTag(WeaponMagazineDrop::AKIncomingBox);",
+      "        const bool Visible=BodyVisible&&ShowEquipment;",
+      "        if(Mesh->IsVisible()!=Visible)Mesh->SetVisibility(Visible,Mesh->ComponentHasTag(GhostScytheMist::HolderTag));",
+      "        if(Mesh->bHiddenInGame==Visible)Mesh->SetHiddenInGame(!Visible,Mesh->ComponentHasTag(GhostScytheMist::HolderTag));"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Characters/FPSPlayerBodyMotion.cpp",
+    "topic": "SD01 and AK magazines",
+    "before": [
+      "#include \"FPSPlayerBodyComponent.h\"",
+      "#include \"../Weapons/Kukri/GhostScytheMist.h\"",
+      "#include \"FPSPlayerBodyAnimInstance.h\"",
+      "#include \"FPSBodyWeaponMeshComponent.h\""
+    ],
+    "after": [
+      "#include \"FPSPlayerBodyComponent.h\"",
+      "#include \"../Weapons/WeaponMagazineDrop.h\"",
+      "#include \"../Weapons/Kukri/GhostScytheMist.h\"",
+      "#include \"FPSPlayerBodyAnimInstance.h\"",
+      "#include \"FPSBodyWeaponMeshComponent.h\""
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Characters/FPSPlayerBodyMotion.cpp",
+    "topic": "SD01 and AK magazines",
+    "before": [
+      "        for(int32 P=0;P<D.SourceParts.Num();++P)",
+      "        {",
+      "            auto* Part=D.SourceParts[P].Get();",
+      "            if(FrozenMelee&&MotionBindings[I].FrozenParts.IsValidIndex(P))",
+      "                Rig.Parts.Add(MotionBindings[I].FrozenParts[P]);",
+      "            else if(CarryRig&&Part&&D.Parts.IsValidIndex(P))"
+    ],
+    "after": [
+      "        for(int32 P=0;P<D.SourceParts.Num();++P)",
+      "        {",
+      "            auto* Part=D.SourceParts[P].Get();",
+      "            if(!Part && D.Parts.IsValidIndex(P) && D.Parts[P].Slot==WeaponMagazineDrop::AKIncomingBox)",
+      "            {",
+      "                auto* Incoming=Pawn->KnockoutDrum.Get();",
+      "                const bool Show=Reload && !Pawn->bReloadCycleOnly && !Pawn->bDrumInstalled && Drawn(Incoming)",
+      "                    && Incoming->GetAttachParent()==Source && Incoming->GetAttachSocketName()==TEXT(\"WPN_root\")",
+      "                    && Incoming->GetStaticMesh()==D.Parts[P].Mesh.Get();",
+      "                // Use the same wrist space and sample as the arm and old mag.",
+      "                // Never extrapolate the swap from independent network clocks.",
+      "                FTransform Local=Show ? Incoming->GetComponentTransform().GetRelativeTransform(Source->GetComponentTransform())",
+      "                                      : FTransform::Identity;",
+      "                if(Show && WristSpace)Local=Local.GetRelativeTransform(Hand);",
+      "                Rig.Parts.Add(Local);",
+      "                Rig.VisibleParts.Add(Show?1:0);",
+      "                continue;",
+      "            }",
+      "            if(FrozenMelee&&MotionBindings[I].FrozenParts.IsValidIndex(P))",
+      "                Rig.Parts.Add(MotionBindings[I].FrozenParts[P]);",
+      "            else if(CarryRig&&Part&&D.Parts.IsValidIndex(P))"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Characters/FPSPlayerBodyMotionApply.cpp",
+    "topic": "SD01 and AK magazines",
+    "before": [
+      "#include \"FPSPlayerBodyComponent.h\"",
+      "#include \"../Weapons/PolymerMagazine.h\"",
+      "#include \"../Weapons/M1911MagazineVisual.h\"",
+      "#include \"../Weapons/Kukri/GhostScytheMist.h\"",
+      "#include \"../Weapons/Staff/StaffVisualFX.h\""
+    ],
+    "after": [
+      "#include \"FPSPlayerBodyComponent.h\"",
+      "#include \"../Weapons/PolymerMagazine.h\"",
+      "#include \"../Weapons/WeaponMagazineDrop.h\"",
+      "#include \"../Weapons/M1911MagazineVisual.h\"",
+      "#include \"../Weapons/Kukri/GhostScytheMist.h\"",
+      "#include \"../Weapons/Staff/StaffVisualFX.h\""
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Characters/FPSPlayerBodyMotionApply.cpp",
+    "topic": "SD01 and AK magazines",
+    "before": [
+      "        {",
+      "            Smooth.Root.Blend(Smooth.Root,R.Root,Alpha);",
+      "            for(int32 B=0;B<R.Bones.Num();++B)Smooth.Bones[B].Blend(Smooth.Bones[B],R.Bones[B],Alpha);",
+      "            for(int32 P=0;P<R.Parts.Num();++P)Smooth.Parts[P].Blend(Smooth.Parts[P],R.Parts[P],Alpha);",
+      "        }",
+      "        Root->SetRelativeTransform(Smooth.Root);",
+      "        const auto* Tool=GetOwner()->FindComponentByClass<UProductionToolComponent>();"
+    ],
+    "after": [
+      "        {",
+      "            Smooth.Root.Blend(Smooth.Root,R.Root,Alpha);",
+      "            for(int32 B=0;B<R.Bones.Num();++B)Smooth.Bones[B].Blend(Smooth.Bones[B],R.Bones[B],Alpha);",
+      "            for(int32 P=0;P<R.Parts.Num();++P)",
+      "            {",
+      "                if(Binding.Definition.Parts[P].Slot==WeaponMagazineDrop::AKIncomingBox)",
+      "                {",
+      "                    // Never interpolate the first visible pose out of an idle identity transform.",
+      "                    if(!Smooth.VisibleParts[P] || !R.VisibleParts[P])Smooth.Parts[P]=R.Parts[P];",
+      "                    else Smooth.Parts[P].Blend(Smooth.Parts[P],R.Parts[P],Alpha);",
+      "                    Smooth.VisibleParts[P]=R.VisibleParts[P];",
+      "                }",
+      "                else Smooth.Parts[P].Blend(Smooth.Parts[P],R.Parts[P],Alpha);",
+      "            }",
+      "        }",
+      "        Root->SetRelativeTransform(Smooth.Root);",
+      "        const auto* Tool=GetOwner()->FindComponentByClass<UProductionToolComponent>();"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Characters/FPSPlayerBodyMotionApply.cpp",
+    "topic": "SD01 and AK magazines",
+    "before": [
+      "            }",
+      "            // Rigid socket children already follow the published mechanical pose.",
+      "            if(Part->GetAttachSocketName().IsNone())Part->SetRelativeTransform(PartPose);",
+      "            const bool Show=Visible&&R.VisibleParts[P]&&!(Binding.bMagazineOverride&&Binding.bMagazineHidden&&P==Binding.MagazinePart);",
+      "            if(Part->IsVisible()!=Show)Part->SetVisibility(Show);",
+      "            if(Part->bHiddenInGame==Show)Part->SetHiddenInGame(!Show);",
+      "            FPSBodyEquipment::ApplyShadowFlags(Part,Show&&ShouldWorldBodyCastShadow());"
+    ],
+    "after": [
+      "            }",
+      "            // Rigid socket children already follow the published mechanical pose.",
+      "            if(Part->GetAttachSocketName().IsNone())Part->SetRelativeTransform(PartPose);",
+      "            const bool Show=Visible&&R.VisibleParts[P]&&!(Binding.bMagazineOverride&&Binding.bMagazineHidden&&P==Binding.MagazinePart)",
+      "                && (Binding.Definition.Parts[P].Slot!=WeaponMagazineDrop::AKIncomingBox",
+      "                    || DisplayState.Action==EFPSBodyAction::Reload || DisplayState.Action==EFPSBodyAction::ReloadEmpty);",
+      "            if(Part->IsVisible()!=Show)Part->SetVisibility(Show);",
+      "            if(Part->bHiddenInGame==Show)Part->SetHiddenInGame(!Show);",
+      "            FPSBodyEquipment::ApplyShadowFlags(Part,Show&&ShouldWorldBodyCastShadow());"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp",
+    "topic": "SD01 and AK magazines",
+    "before": [
+      "#include \"../Weapons/WeaponPresentationMaterials.h\"",
+      "#include \"../Weapons/TacticalDeviceComponent.h\"",
+      "#include \"../Weapons/TacticalDeviceVariants.h\"",
+      "#include \"../Weapons/FPSWeaponFXComponent.h\"",
+      "#include \"../Weapons/Bow/BowWeaponComponent.h\"",
+      "#include \"../FPSGAMECharacter.h\""
+    ],
+    "after": [
+      "#include \"../Weapons/WeaponPresentationMaterials.h\"",
+      "#include \"../Weapons/TacticalDeviceComponent.h\"",
+      "#include \"../Weapons/TacticalDeviceVariants.h\"",
+      "#include \"../Weapons/WeaponMagazineDrop.h\"",
+      "#include \"../Weapons/FPSWeaponFXComponent.h\"",
+      "#include \"../Weapons/Bow/BowWeaponComponent.h\"",
+      "#include \"../FPSGAMECharacter.h\""
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp",
+    "topic": "SD01 and AK magazines",
+    "before": [
+      "            Part->bAffectDistanceFieldLighting=false;",
+      "            Part->bVisibleInRayTracing=!bHideWeaponFromLocalOwner;",
+      "            Part->ComponentTags.AddUnique(TEXT(\"WorldSubAttachment\"));",
+      "            if(DefinitionPart.TacticalKind==FName(SecondaryShield::Id))",
+      "                Part->ComponentTags.AddUnique(SecondaryShield::DeviceTag);",
+      "            if(AssetPart->GetPathName()==AKMBlackFalcon::MeshPath)"
+    ],
+    "after": [
+      "            Part->bAffectDistanceFieldLighting=false;",
+      "            Part->bVisibleInRayTracing=!bHideWeaponFromLocalOwner;",
+      "            Part->ComponentTags.AddUnique(TEXT(\"WorldSubAttachment\"));",
+      "            if(DefinitionPart.Slot==WeaponMagazineDrop::AKIncomingBox)",
+      "            {",
+      "                Part->ComponentTags.AddUnique(WeaponMagazineDrop::AKIncomingBox);",
+      "                Part->SetVisibility(false);",
+      "                Part->SetHiddenInGame(true);",
+      "                Part->SetVisibleInRayTracing(false);",
+      "            }",
+      "            if(DefinitionPart.TacticalKind==FName(SecondaryShield::Id))",
+      "                Part->ComponentTags.AddUnique(SecondaryShield::DeviceTag);",
+      "            if(AssetPart->GetPathName()==AKMBlackFalcon::MeshPath)"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp",
+    "topic": "SD01 and AK magazines",
+    "before": [
+      "                Tail->AddTickPrerequisiteComponent(Body);",
+      "            }",
+      "            Motion.Parts.Add(Part);",
+      "            if(!DefinitionPart.Slot.IsNone())Part->ComponentTags.AddUnique(FName(*(TEXT(\"SwordSlot=\")+DefinitionPart.Slot.ToString())));",
+      "            if(DefinitionPart.Slot==TEXT(\"guard\"))",
+      "            {",
+      "                UEagleTalonGuardComponent::BindGuard(Part);"
+    ],
+    "after": [
+      "                Tail->AddTickPrerequisiteComponent(Body);",
+      "            }",
+      "            Motion.Parts.Add(Part);",
+      "            if(!DefinitionPart.Slot.IsNone() && DefinitionPart.Slot!=WeaponMagazineDrop::AKIncomingBox)",
+      "                Part->ComponentTags.AddUnique(FName(*(TEXT(\"SwordSlot=\")+DefinitionPart.Slot.ToString())));",
+      "            if(DefinitionPart.Slot==TEXT(\"guard\"))",
+      "            {",
+      "                UEagleTalonGuardComponent::BindGuard(Part);"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp",
+    "topic": "SD01 and AK magazines",
+    "before": [
+      "        if(!Device.IsEmpty())AddNormalizedPath(OutPaths,Device);",
+      "    }",
+      "    if(Item.Definition==TEXT(\"ue_m249\"))AddNormalizedPath(OutPaths,M249TacticalSeat::RailPath);",
+      "    if(Item.Definition!=OverUnder725::Id) for(const bool Secondary : {false,true})",
+      "    {",
+      "        const TCHAR* Slot=Secondary?TacticalDeviceVariants::SecondarySlot:TacticalDeviceVariants::PrimarySlot;",
+      "        if(Installed.FindRef(Slot)==SecondaryShield::Id)",
+      "        {"
+    ],
+    "after": [
+      "        if(!Device.IsEmpty())AddNormalizedPath(OutPaths,Device);",
+      "    }",
+      "    if(Item.Definition==TEXT(\"ue_m249\"))AddNormalizedPath(OutPaths,M249TacticalSeat::RailPath);",
+      "    for(const bool Secondary : {false,true})",
+      "    {",
+      "        if(Secondary && Item.Definition==OverUnder725::Id)break;",
+      "        const TCHAR* Slot=Secondary?TacticalDeviceVariants::SecondarySlot:TacticalDeviceVariants::PrimarySlot;",
+      "        if(Installed.FindRef(Slot)==SecondaryShield::Id)",
+      "        {"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp",
+    "topic": "SD01 and AK magazines",
+    "before": [
+      "            AddNormalizedPath(OutPaths,AKMGunShield::DeploySoundPath);",
+      "            AddNormalizedPath(OutPaths,AKMGunShield::BreakShatterSoundPath);",
+      "        }",
+      "        if(const FString* Kind=Installed.Find(Slot))",
+      "        {",
+      "            const FString Direct=RailLockAssets::ForParts(Item.Definition,Installed.FindRef(TEXT(\"body\")),Secondary,*Kind);"
+    ],
+    "after": [
+      "            AddNormalizedPath(OutPaths,AKMGunShield::DeploySoundPath);",
+      "            AddNormalizedPath(OutPaths,AKMGunShield::BreakShatterSoundPath);",
+      "        }",
+      "        if(Item.Definition==OverUnder725::Id)continue; // barrel fitting already collected above",
+      "        if(const FString* Kind=Installed.Find(Slot))",
+      "        {",
+      "            const FString Direct=RailLockAssets::ForParts(Item.Definition,Installed.FindRef(TEXT(\"body\")),Secondary,*Kind);"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Weapons/G18Loader.cpp",
+    "topic": "P18 lifetime",
+    "before": [
+      "",
+      "void FG18PropSet::Hide()",
+      "{",
+      "    for(auto* Part:{Rim.Get(),Lid.Get(),Dart.Get(),Light.Get(),Carrier.Get()})if(Part)Part->SetVisibility(false);",
+      "}",
+      "void FG18PropSet::Destroy()",
+      "{"
+    ],
+    "after": [
+      "",
+      "void FG18PropSet::Hide()",
+      "{",
+      "    // The shared firearm rig can propagate visibility to every child when",
+      "    // rebinding. A parked round must stay hidden until its own feed shows it.",
+      "    for(auto* Part:{Rim.Get(),Lid.Get(),Dart.Get(),Light.Get(),Carrier.Get()})",
+      "        if(Part){Part->SetHiddenInGame(true);Part->SetVisibility(false);}",
+      "}",
+      "void FG18PropSet::Destroy()",
+      "{"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Weapons/G18Loader.cpp",
+    "topic": "P18 lifetime",
+    "before": [
+      "    if(Notify && !F.Remote && Armed.Contains(F.Instance) && Player()->IsLocallyControlled() && F.Instance==PulseId(Hand))",
+      "        ReleaseTrigger(Hand);",
+      "    EmptyChamber(Hand,Notify);",
+      "    Armed.Remove(F.Instance);",
+      "    F.Instance.Reset();",
+      "    F.Assisted=F.Remote=false;"
+    ],
+    "after": [
+      "    if(Notify && !F.Remote && Armed.Contains(F.Instance) && Player()->IsLocallyControlled() && F.Instance==PulseId(Hand))",
+      "        ReleaseTrigger(Hand);",
+      "    EmptyChamber(Hand,Notify);",
+      "    // Only this hand is leaving marker mode. Do not keep feed geometry on",
+      "    // WPN_root after the viewmodel is handed to another weapon.",
+      "    F.First.Destroy();",
+      "    F.World.Destroy();",
+      "    Armed.Remove(F.Instance);",
+      "    F.Instance.Reset();",
+      "    F.Assisted=F.Remote=false;"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Weapons/G18Loader.cpp",
+    "topic": "P18 lifetime",
+    "before": [
+      "void UG18HuntComponent::UpdateProps(FG18PropSet& Parts,UMeshComponent* Host,int32 Hand,bool FirstPerson)",
+      "{",
+      "    auto& F=Feeds[Hand];",
+      "    if(!IsValid(Host) || !Host->DoesSocketExist(FeedRoot)){Parts.Hide();return;}",
+      "    if(Parts.Host.Get()!=Host){Parts.Destroy();Parts.Host=Host;}",
+      "    auto Ensure=[&](TWeakObjectPtr<UStaticMeshComponent>& Ref,UStaticMesh* Asset)",
+      "    {"
+    ],
+    "after": [
+      "void UG18HuntComponent::UpdateProps(FG18PropSet& Parts,UMeshComponent* Host,int32 Hand,bool FirstPerson)",
+      "{",
+      "    auto& F=Feeds[Hand];",
+      "    static const FName PulseSlot(TEXT(\"M_P18_Body\"));",
+      "    if(!IsValid(Host) || Host->GetMaterialIndex(PulseSlot)==INDEX_NONE || !Host->DoesSocketExist(FeedRoot))",
+      "    {",
+      "        Parts.Destroy();",
+      "        return;",
+      "    }",
+      "    if(Parts.Host.Get()!=Host){Parts.Destroy();Parts.Host=Host;}",
+      "    auto Ensure=[&](TWeakObjectPtr<UStaticMeshComponent>& Ref,UStaticMesh* Asset)",
+      "    {"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Weapons/G18Loader.cpp",
+    "topic": "P18 lifetime",
+    "before": [
+      "        C->SetOnlyOwnerSee(FirstPerson || Host->bOnlyOwnerSee);",
+      "        C->SetOwnerNoSee(!FirstPerson && Host->bOwnerNoSee);",
+      "        C->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);",
+      "        C->SetVisibility(false);",
+      "        C->SetBoundsScale(1.7f);",
+      "        C->RegisterComponent();"
+    ],
+    "after": [
+      "        C->SetOnlyOwnerSee(FirstPerson || Host->bOnlyOwnerSee);",
+      "        C->SetOwnerNoSee(!FirstPerson && Host->bOwnerNoSee);",
+      "        C->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);",
+      "        C->SetHiddenInGame(true);",
+      "        C->SetVisibility(false);",
+      "        C->SetBoundsScale(1.7f);",
+      "        C->RegisterComponent();"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Weapons/G18Loader.cpp",
+    "topic": "P18 lifetime",
+    "before": [
+      "        if(!C)return;",
+      "        // The X13 root tracks are metres; the imported rigid parts are centimetres.",
+      "        C->SetRelativeTransform(FTransform(Q,P*.01,FVector(Scale*.01)));",
+      "        C->SetVisibility(Visible);",
+      "    };",
+      "    const float Elapsed=F.Source-G18Feed::Latch(F.Assisted);"
+    ],
+    "after": [
+      "        if(!C)return;",
+      "        // The X13 root tracks are metres; the imported rigid parts are centimetres.",
+      "        C->SetRelativeTransform(FTransform(Q,P*.01,FVector(Scale*.01)));",
+      "        C->SetHiddenInGame(!Visible);",
+      "        C->SetVisibility(Visible);",
+      "    };",
+      "    const float Elapsed=F.Source-G18Feed::Latch(F.Assisted);"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/FPSGAMECharacterActionPose.cpp",
+    "topic": "PKM return",
+    "before": [
+      "    // adds equip and reloads (sprint in UpdateMovement); inspect and quick melee stay per grip.",
+      "    const auto GripRouted=[this,GripMode](UAnimSequence* Clip)",
+      "    {",
+      "        return Clip&&GripFamilyClip(Clip)&&((GripMode>=2&&(Clip!=InspectAnimation||Is725Weapon()||UsesMW19M870Motion()||UsesMW22Super90Motion()||UsesMW19LMG201Motion()||UsesMW19SVDMotion()||UsesMW19SVCHMotion()||UsesMW19M24Motion()))||(GripMode>=1&&(Clip==IdleAnimation",
+      "            ||Clip==AimAnimation||Clip==FireAnimation||Clip==AimFireAnimation)));",
+      "    };",
+      "    const auto DrumPose=[this,&GripRouted](UAnimSequence* Clip)->UAnimSequence*"
+    ],
+    "after": [
+      "    // adds equip and reloads (sprint in UpdateMovement); inspect and quick melee stay per grip.",
+      "    const auto GripRouted=[this,GripMode](UAnimSequence* Clip)",
+      "    {",
+      "        return Clip&&GripFamilyClip(Clip)&&((GripMode>=2&&(Clip!=InspectAnimation||UsesMW19PKMMotion()||Is725Weapon()||UsesMW19M870Motion()||UsesMW22Super90Motion()||UsesMW19LMG201Motion()||UsesMW19SVDMotion()||UsesMW19SVCHMotion()||UsesMW19M24Motion()))||(GripMode>=1&&(Clip==IdleAnimation",
+      "            ||Clip==AimAnimation||Clip==FireAnimation||Clip==AimFireAnimation)));",
+      "    };",
+      "    const auto DrumPose=[this,&GripRouted](UAnimSequence* Clip)->UAnimSequence*"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp",
+    "topic": "PKM R9",
+    "before": [
+      "        }",
+      "        Grip(ActionGrip, Data->bGripAction, Data->bGripActionAim ? Data->GripAimBase : Data->GripIdleBase,",
+      "            Data->bGripActionAim ? Data->GripAimFamily : Data->GripIdleFamily, Data->ActionClip);",
+      "        ActionGrip.bContinuousClips = bMannyGrip;",
+      "        ActionGrip.ApproachMode = bMannyGrip",
+      "            ? (bMW19InspectClip ? EGripApproachMode::MW19Inspect : EGripApproachMode::MW19Action)",
+      "            : EGripApproachMode::Legacy;",
+      "        Grip(OutgoingGrip, bMannyGrip && Data->bGripIdle && OutgoingClip.IsValid(), Data->GripIdleBase, Data->GripIdleFamily, OutgoingClip.Get());",
+      "        OutgoingGrip.bContinuousClips = true;",
+      "        OutgoingGrip.ApproachMode = EGripApproachMode::MW19Action;",
+      "        const auto Profile=[Data](FWeaponGripProfileNode& Node,UAnimSequence* Clip,float Time)"
+    ],
+    "after": [
+      "        }",
+      "        Grip(ActionGrip, Data->bGripAction, Data->bGripActionAim ? Data->GripAimBase : Data->GripIdleBase,",
+      "            Data->bGripActionAim ? Data->GripAimFamily : Data->GripIdleFamily, Data->ActionClip);",
+      "        ActionGrip.ClipSeconds = Data->ActionTime;",
+      "        ActionGrip.bContinuousClips = bMannyGrip;",
+      "        ActionGrip.ApproachMode = bMannyGrip",
+      "            ? (bMW19InspectClip ? EGripApproachMode::MW19Inspect : EGripApproachMode::MW19Action)",
+      "            : EGripApproachMode::Legacy;",
+      "        Grip(OutgoingGrip, bMannyGrip && Data->bGripIdle && OutgoingClip.IsValid(), Data->GripIdleBase, Data->GripIdleFamily, OutgoingClip.Get());",
+      "        OutgoingGrip.ClipSeconds = OutgoingTime;",
+      "        OutgoingGrip.bContinuousClips = true;",
+      "        OutgoingGrip.ApproachMode = EGripApproachMode::MW19Action;",
+      "        const auto Profile=[Data](FWeaponGripProfileNode& Node,UAnimSequence* Clip,float Time)"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Weapons/LongGunReloadAudio.cpp",
+    "topic": "PKM R9",
+    "before": [
+      "    if(Role==TEXT(\"reload\") || Role==TEXT(\"reload_empty\"))",
+      "    {",
+      "        const bool bEmpty = (Role==TEXT(\"reload_empty\"));",
+      "        PKMMW19Assets::AppendHybridReloadCues(bEmpty,[&](FString Path,float Time,float Gain)",
+      "        {",
+      "            Out.Add({Asset(MoveTemp(Path)),Time,Gain});",
+      "        });"
+    ],
+    "after": [
+      "    if(Role==TEXT(\"reload\") || Role==TEXT(\"reload_empty\"))",
+      "    {",
+      "        const bool bEmpty = (Role==TEXT(\"reload_empty\"));",
+      "        PKMMW19Assets::AppendReloadCues(bEmpty,[&](FString Path,float Time,float Gain)",
+      "        {",
+      "            Out.Add({Asset(MoveTemp(Path)),Time,Gain});",
+      "        });"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Weapons/LongGunReloadAudio.cpp",
+    "topic": "PKM R9",
+    "before": [
+      "    }",
+      "    if(D==PKMLowpolyWeaponAssets::Definition)",
+      "    {",
+      "        PKMMW19Assets::AppendHybridReloadCues(bEmpty,[&](FString Path,float Time,float Gain)",
+      "        {",
+      "            Add(MoveTemp(Path),Time,Gain);",
+      "        });"
+    ],
+    "after": [
+      "    }",
+      "    if(D==PKMLowpolyWeaponAssets::Definition)",
+      "    {",
+      "        PKMMW19Assets::AppendReloadCues(bEmpty,[&](FString Path,float Time,float Gain)",
+      "        {",
+      "            Add(MoveTemp(Path),Time,Gain);",
+      "        });"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Weapons/FPSGunplayAnimInstance.h",
+    "topic": "MW19 paired evaluator",
+    "before": [
+      "    UPROPERTY(Transient) TObjectPtr<UAnimSequence> IdleClip;",
+      "    UPROPERTY(Transient) TObjectPtr<UAnimSequence> AimClip;",
+      "    UPROPERTY(Transient) TObjectPtr<UAnimSequence> ActionClip;",
+      "    // HK416 paired recoil pose only. Both nodes sample the same action clock.",
+      "    UPROPERTY(Transient) TObjectPtr<UAnimSequence> HK416OtherShot;",
+      "    UPROPERTY(Transient) TObjectPtr<UAnimSequence> SprintClip;",
+      "    UPROPERTY(Transient) TObjectPtr<UAnimSequence> SprintLoopClip;",
+      "    UPROPERTY(Transient) TObjectPtr<UAnimSequence> PistolTacticalLoaded;"
+    ],
+    "after": [
+      "    UPROPERTY(Transient) TObjectPtr<UAnimSequence> IdleClip;",
+      "    UPROPERTY(Transient) TObjectPtr<UAnimSequence> AimClip;",
+      "    UPROPERTY(Transient) TObjectPtr<UAnimSequence> ActionClip;",
+      "    // The paired evaluator is shared by ADS recoil and the empty drum",
+      "    // handoff. Only the owning action emits sounds and gameplay events.",
+      "    UPROPERTY(Transient) TObjectPtr<UAnimSequence> HK416OtherShot;",
+      "    UPROPERTY(Transient) TObjectPtr<UAnimSequence> EmptySlapClip;",
+      "    float EmptySlapTime = 0.f;",
+      "    float EmptySlapWeight = 0.f;",
+      "    FQuat EmptySlapViewInverse = FQuat::Identity;",
+      "    UPROPERTY(Transient) TObjectPtr<UAnimSequence> SprintClip;",
+      "    UPROPERTY(Transient) TObjectPtr<UAnimSequence> SprintLoopClip;",
+      "    UPROPERTY(Transient) TObjectPtr<UAnimSequence> PistolTacticalLoaded;"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp",
+    "topic": "MW19 paired evaluator",
+    "before": [
+      "        // Releasing or re-pressing aim mid-clip only changes this continuous",
+      "        // weight. Do not restart the shot, its gameplay clock or its audio.",
+      "        HKShotBlend.Alpha = 0.f;",
+      "        if (Data->HK416OtherShot && Data->ActionAlpha > UE_SMALL_NUMBER && Data->ActionClip)",
+      "        {",
+      "            const bool bFromAim = Data->bActionIsAimFire;",
+      "            UAnimSequence* Other = Data->HK416OtherShot.Get();"
+    ],
+    "after": [
+      "        // Releasing or re-pressing aim mid-clip only changes this continuous",
+      "        // weight. Do not restart the shot, its gameplay clock or its audio.",
+      "        HKShotBlend.Alpha = 0.f;",
+      "        if (Data->EmptySlapClip && Data->EmptySlapWeight > 0.f && Data->ActionAlpha > UE_SMALL_NUMBER && Data->ActionClip)",
+      "        {",
+      "            UAnimSequence* Reference = Data->EmptySlapClip.Get();",
+      "            HKOther.SetSequence(Reference);",
+      "            HKOther.SetExplicitTime(Data->EmptySlapTime);",
+      "            Grip(HKOtherGrip,Data->bGripAction,Data->GripIdleBase,Data->GripIdleFamily,Reference);",
+      "            HKOtherGrip.ClipSeconds = Data->EmptySlapTime;",
+      "            HKOtherGrip.bContinuousClips = true;",
+      "            HKOtherGrip.ApproachMode = EGripApproachMode::MW19Action;",
+      "            Profile(HKOtherProfile,Reference,Data->EmptySlapTime);",
+      "            HKShotBlend.Alpha = Data->EmptySlapWeight;",
+      "        }",
+      "        else if (Data->HK416OtherShot && Data->ActionAlpha > UE_SMALL_NUMBER && Data->ActionClip)",
+      "        {",
+      "            const bool bFromAim = Data->bActionIsAimFire;",
+      "            UAnimSequence* Other = Data->HK416OtherShot.Get();"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp",
+    "topic": "MW19 paired evaluator",
+    "before": [
+      "            const bool bOtherAimGrip = !bMannyGrip && !bFromAim;",
+      "            Grip(HKOtherGrip,Data->bGripAction,bOtherAimGrip ? Data->GripAimBase : Data->GripIdleBase,",
+      "                bOtherAimGrip ? Data->GripAimFamily : Data->GripIdleFamily,Other);",
+      "            HKOtherGrip.bContinuousClips = bMannyGrip;",
+      "            HKOtherGrip.ApproachMode = bMannyGrip ? EGripApproachMode::MW19Action : EGripApproachMode::Legacy;",
+      "            Profile(HKOtherProfile,Other,Sample);"
+    ],
+    "after": [
+      "            const bool bOtherAimGrip = !bMannyGrip && !bFromAim;",
+      "            Grip(HKOtherGrip,Data->bGripAction,bOtherAimGrip ? Data->GripAimBase : Data->GripIdleBase,",
+      "                bOtherAimGrip ? Data->GripAimFamily : Data->GripIdleFamily,Other);",
+      "            HKOtherGrip.ClipSeconds = -1.f;",
+      "            HKOtherGrip.bContinuousClips = bMannyGrip;",
+      "            HKOtherGrip.ApproachMode = bMannyGrip ? EGripApproachMode::MW19Action : EGripApproachMode::Legacy;",
+      "            Profile(HKOtherProfile,Other,Sample);"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/FPSGAMECharacter.cpp",
+    "topic": "DE50 solo sprint",
+    "before": [
+      "                // the same continuous transfer as the knife, axe and book.",
+      "                const bool bCanLift=!bItem||UOffhandKukriComponent::IsEquippedOn(this)||HasOffhandSpellbook();",
+      "                const bool bFree=bLeftRig || (bInventoryWeaponReady && (UsesNightjarMotion() || IsG18Weapon()) && !HasOffhandPistol() && bCanLift);",
+      "                const bool bEnable=bFree && Rig->PistolTacticalLoaded && Rig->PistolTacticalEmpty &&",
+      "                    !bGunsmithInspection && !IsTraversing() && (bPaired||!IsCastBlockingLeftHandAction());"
+    ],
+    "after": [
+      "                // the same continuous transfer as the knife, axe and book.",
+      "                const bool bCanLift=!bItem||UOffhandKukriComponent::IsEquippedOn(this)||HasOffhandSpellbook();",
+      "                // DE50 needs its support hand for the return. Even a knife or book",
+      "                // must keep the existing one-arm carry and its mixed clock.",
+      "                const bool bEagleSolo=IsDesertEagleWeapon() && !bLeftRig && !bItem;",
+      "                const bool bFree=bLeftRig || (bInventoryWeaponReady && !HasOffhandPistol() &&",
+      "                    (bEagleSolo || ((UsesNightjarMotion() || IsG18Weapon()) && bCanLift)));",
+      "                const bool bEnable=bFree && Rig->PistolTacticalLoaded && Rig->PistolTacticalEmpty &&",
+      "                    !bGunsmithInspection && !IsTraversing() && (bPaired||!IsCastBlockingLeftHandAction());"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/FPSGAMECharacterActionPose.cpp",
+    "topic": "DE50 solo sprint",
+    "before": [
+      "    GunplayAnimation->SprintLoopAlpha = 0.f;",
+      "    GunplayAnimation->SprintLoopTime = 0.f;",
+      "    if ((UsesNightjarMotion()||IsG18Weapon()||GunplayAnimation->PistolTactical.bMixed) && !bPistolWorkbench && !HasOffhandPistol())",
+      "        GunplayAnimation->ApplyPistolTactical(PistolEmpty);",
+      "    const auto* Sprint = (!IsPistolWeapon() || bBasiliskSingleFull) && bInventoryWeaponReady"
+    ],
+    "after": [
+      "    GunplayAnimation->SprintLoopAlpha = 0.f;",
+      "    GunplayAnimation->SprintLoopTime = 0.f;",
+      "    const bool bEagleTake=IsDesertEagleWeapon() && GunplayAnimation->PistolTactical.bOwnsChannel;",
+      "    if ((UsesNightjarMotion() || IsG18Weapon() || bEagleTake || GunplayAnimation->PistolTactical.bMixed)",
+      "        && !bPistolWorkbench && !HasOffhandPistol())",
+      "        GunplayAnimation->ApplyPistolTactical(PistolEmpty);",
+      "    const auto* Sprint = (!IsPistolWeapon() || bBasiliskSingleFull) && bInventoryWeaponReady"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/FPSGAMECharacterInitialization.cpp",
+    "topic": "DE50 solo sprint",
+    "before": [
+      "    if (GunplayAnimation)",
+      "    {",
+      "        GunplayAnimation->BindPistolTactical((UsesNightjarMotion()||IsG18Weapon())?ActiveInventoryWeaponDefinition:FString(),false);",
+      "        GunplayAnimation->RSH12ReferenceIdle = RSH12BaseIdle;",
+      "        if(IsRSH12Weapon())GunplayAnimation->GripProfile=WeaponGripProfileFor(EM4SprintGrip::Base);"
+    ],
+    "after": [
+      "    if (GunplayAnimation)",
+      "    {",
+      "        GunplayAnimation->BindPistolTactical((UsesNightjarMotion()||IsG18Weapon()||IsDesertEagleWeapon())?ActiveInventoryWeaponDefinition:FString(),false);",
+      "        GunplayAnimation->RSH12ReferenceIdle = RSH12BaseIdle;",
+      "        if(IsRSH12Weapon())GunplayAnimation->GripProfile=WeaponGripProfileFor(EM4SprintGrip::Base);"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp",
+    "topic": "DE50 solo sprint",
+    "before": [
+      "        const bool MixedRight=(bSingleGrip||bEaglePrimary)&&!bLeftGrip&&Player&&!Player->HasOffhandPistol()&&Player->IsLeftHandHeldForCast();",
+      "        const bool Independent=Data->bDualPistolAim && Data->bDesertEagleHandoffs && !bSingleGrip;",
+      "        // Transport the two separately authored lift poses in component space.",
+      "        const bool bOdenLift=bOdenRifle && Data->SprintAlpha>UE_SMALL_NUMBER &&"
+    ],
+    "after": [
+      "        const bool MixedRight=(bSingleGrip||bEaglePrimary)&&!bLeftGrip&&Player&&!Player->HasOffhandPistol()&&Player->IsLeftHandHeldForCast();",
+      "        const bool Independent=Data->bDualPistolAim && Data->bDesertEagleHandoffs && !bSingleGrip;",
+      "        // Limit the DE50 grip constraint to the authored lift and its handoffs.",
+      "        // The same primary mesh also presents ordinary mixed carries.",
+      "        const bool bEagleLift=Data->PistolTactical.bOwnsChannel && !Data->PistolTactical.bMixed &&",
+      "            !Data->bDualPistolAim && Data->SprintAlpha>UE_SMALL_NUMBER && Player && Player->IsDesertEagleWeapon();",
+      "        // Transport the two separately authored lift poses in component space.",
+      "        const bool bOdenLift=bOdenRifle && Data->SprintAlpha>UE_SMALL_NUMBER &&"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp",
+    "topic": "DE50 solo sprint",
+    "before": [
+      "            // interrupted exits. The independent second rig owns the other hand.",
+      "            const bool bPairTransition=bPairSprint && (Layer==&SprintBlend || Data->SprintAlpha>UE_SMALL_NUMBER);",
+      "            Layer->bUseGripSpace=bSingleGrip||MixedRight||MixedLeft||bMW19Rifle||bPairTransition||Independent||bBasiliskFullSingle;",
+      "            Layer->bLeftPrimary=Independent ? Data->DualPistolSide==1 : !(bMW19Rifle||bBasiliskFullSingle) && (bLeftGrip||MixedLeft);",
+      "            Layer->bSupportAvailable=bMW19Rifle || bBasiliskFullSingle || (!Independent&&!MixedLeft&&!MixedRight&&!bPairSprint);"
+    ],
+    "after": [
+      "            // interrupted exits. The independent second rig owns the other hand.",
+      "            const bool bPairTransition=bPairSprint && (Layer==&SprintBlend || Data->SprintAlpha>UE_SMALL_NUMBER);",
+      "            Layer->bUseGripSpace=bSingleGrip||bEagleLift||MixedRight||MixedLeft||bMW19Rifle||bPairTransition||Independent||bBasiliskFullSingle;",
+      "            Layer->bLeftPrimary=Independent ? Data->DualPistolSide==1 : !(bMW19Rifle||bBasiliskFullSingle) && (bLeftGrip||MixedLeft);",
+      "            Layer->bSupportAvailable=bMW19Rifle || bBasiliskFullSingle || (!Independent&&!MixedLeft&&!MixedRight&&!bPairSprint);"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp",
+    "topic": "DE50 solo sprint",
+    "before": [
+      "            const bool X13Transition=Player && Player->IsG18Weapon() && bSingleGrip;",
+      "            const bool SingleArm=Independent && Layer==&InterruptBlend;",
+      "            Layer->bUseGripSpace=bMW19Rifle||bBasiliskFullSingle||X13Transition||SingleArm;",
+      "            Layer->bLeftPrimary=SingleArm ? Data->DualPistolSide==1 : X13Transition&&bLeftGrip;",
+      "            Layer->bSupportAvailable=!SingleArm && (!X13Transition || !MixedRight);"
+    ],
+    "after": [
+      "            const bool X13Transition=Player && Player->IsG18Weapon() && bSingleGrip;",
+      "            const bool SingleArm=Independent && Layer==&InterruptBlend;",
+      "            Layer->bUseGripSpace=bMW19Rifle||bBasiliskFullSingle||X13Transition||SingleArm||(bEagleLift && Layer==&InterruptBlend);",
+      "            Layer->bLeftPrimary=SingleArm ? Data->DualPistolSide==1 : X13Transition&&bLeftGrip;",
+      "            Layer->bSupportAvailable=!SingleArm && (!X13Transition || !MixedRight);"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp",
+    "topic": "DE50 solo sprint",
+    "before": [
+      "        {",
+      "            AddNormalizedPath(OutPaths, DesertEagleAssets::MeshPath);",
+      "            AddNormalizedPath(OutPaths, TEXT(\"/Game/Weapons/DesertEagle/R12/Assembly/SM_DE50_WorldMag\"));",
+      "            if (Installed.FindRef(TEXT(\"magazine\")) == TEXT(\"ext_mag\"))"
+    ],
+    "after": [
+      "        {",
+      "            AddNormalizedPath(OutPaths, DesertEagleAssets::MeshPath);",
+      "            for (bool bEmpty : {false,true})",
+      "                AddNormalizedPath(OutPaths,FPistolTacticalSprint::Asset(Item.Definition,false,bEmpty));",
+      "            AddNormalizedPath(OutPaths, TEXT(\"/Game/Weapons/DesertEagle/R12/Assembly/SM_DE50_WorldMag\"));",
+      "            if (Installed.FindRef(TEXT(\"magazine\")) == TEXT(\"ext_mag\"))"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Development/WeaponRailSources.cpp",
+    "topic": "HX10 fitted optic",
+    "before": [
+      "#include \"../Weapons/DesertEagleSovereignPyre.h\"",
+      "#include \"../Weapons/M1911SplitBolt.h\"",
+      "#include \"Animation/AnimSequence.h\"",
+      "#include \"Components/SkeletalMeshComponent.h\""
+    ],
+    "after": [
+      "#include \"../Weapons/DesertEagleSovereignPyre.h\"",
+      "#include \"../Weapons/M1911SplitBolt.h\"",
+      "#include \"../Weapons/OverUnder725Assets.h\"",
+      "#include \"../Weapons/DesertEagleFerro.h\"",
+      "#include \"Animation/MorphTarget.h\"",
+      "#include \"Rendering/SkinWeightVertexBuffer.h\"",
+      "#include \"Animation/AnimSequence.h\"",
+      "#include \"Components/SkeletalMeshComponent.h\""
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Development/WeaponRailSources.cpp",
+    "topic": "HX10 fitted optic",
+    "before": [
+      "int32 UTacticalDeviceComponent::ExportRailSources(const FString& Directory)",
+      "{",
+      "    TArray<FString> Rows;",
+      "    if(!FFileHelper::LoadFileToStringArray(Rows,*(Directory/TEXT(\"sources.txt\"))))return 1;"
+    ],
+    "after": [
+      "int32 UTacticalDeviceComponent::ExportRailSources(const FString& Directory)",
+      "{",
+      "    const bool bHX10=FParse::Param(FCommandLine::Get(),TEXT(\"HX10Seats\"));",
+      "    TArray<FString> Rows;",
+      "    if(!FFileHelper::LoadFileToStringArray(Rows,*(Directory/TEXT(\"sources.txt\"))))return 1;"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Development/WeaponRailSources.cpp",
+    "topic": "HX10 fitted optic",
+    "before": [
+      "        R->bUseM4Infima=D==TEXT(\"ue_m4a1\")||D==TEXT(\"ue_hk416\");",
+      "        R->bUseQBZ191=D==TEXT(\"ue_qbz191\");R->bUseASH12=D==TEXT(\"ue_ash12\");R->bUseM16=D==TEXT(\"ue_m16a2\");",
+      "        R->bUseM1911=D==TEXT(\"ue_m1911\")||D==TEXT(\"ue_g18\")||D==TEXT(\"ue_pit_viper2011\");",
+      "        R->bUseDanWesson715=D==TEXT(\"ue_dan_wesson715\")||D==TEXT(\"ue_rsh12\");",
+      "        R->InitializeWeaponVisuals(true);"
+    ],
+    "after": [
+      "        R->bUseM4Infima=D==TEXT(\"ue_m4a1\")||D==TEXT(\"ue_hk416\");",
+      "        R->bUseQBZ191=D==TEXT(\"ue_qbz191\");R->bUseASH12=D==TEXT(\"ue_ash12\");R->bUseM16=D==TEXT(\"ue_m16a2\");",
+      "        R->bUseM1911=D==TEXT(\"ue_m1911\")||D==TEXT(\"ue_g18\")||D==TEXT(\"ue_pit_viper2011\")||(bHX10&&D==TEXT(\"ue_desert_eagle\"));",
+      "        R->bUseDanWesson715=D==TEXT(\"ue_dan_wesson715\")||D==TEXT(\"ue_rsh12\");",
+      "        R->InitializeWeaponVisuals(true);"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Development/WeaponRailSources.cpp",
+    "topic": "HX10 fitted optic",
+    "before": [
+      "        if(D==DesertEagleSovereignPyre::Weapon)DesertEagleSovereignPyre::Apply(Mesh,Option);",
+      "        if(D==M1911SplitBolt::Weapon)M1911SplitBolt::Apply(Mesh,Option);",
+      "        if(!R->SampleRSH12Presentation(R->IdleAnimation))",
+      "        {Mesh->PlayAnimation(R->IdleAnimation,false);Mesh->SetPosition(0.f,false);}"
+    ],
+    "after": [
+      "        if(D==DesertEagleSovereignPyre::Weapon)DesertEagleSovereignPyre::Apply(Mesh,Option);",
+      "        if(D==M1911SplitBolt::Weapon)M1911SplitBolt::Apply(Mesh,Option);",
+      "        if(bHX10 && R->Is725Weapon())OverUnder725::ApplyBarrel(Mesh,Option,Fields[3]);",
+      "        if(bHX10)R->InitializeFoldingSights();",
+      "        if(!R->SampleRSH12Presentation(R->IdleAnimation))",
+      "        {Mesh->PlayAnimation(R->IdleAnimation,false);Mesh->SetPosition(0.f,false);}"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Development/WeaponRailSources.cpp",
+    "topic": "HX10 fitted optic",
+    "before": [
+      "        R->SetGunsmithHandstop(Chassis?Option:FString());",
+      "        R->bInventoryWeaponReady=true;",
+      "        R->SetGunsmithTactical(TEXT(\"laser\"),TEXT(\"laser\"));",
+      "        Mesh->UpdateChildTransforms();",
+      "        auto* Asset=Mesh->GetSkeletalMeshAsset();"
+    ],
+    "after": [
+      "        R->SetGunsmithHandstop(Chassis?Option:FString());",
+      "        R->bInventoryWeaponReady=true;",
+      "        if(bHX10)",
+      "        {",
+      "            Parts.Add(TEXT(\"optic\"),TEXT(\"holographic\"));",
+      "            if(D==DesertEagleFerro::Weapon)DesertEagleFerro::ApplyFit(Mesh,Parts);",
+      "            R->SetGunsmithOpticVariant(TEXT(\"holographic\"));",
+      "            R->UpdateFoldingSights(0.f);",
+      "            Mesh->RefreshBoneTransforms();",
+      "        }",
+      "        else R->SetGunsmithTactical(TEXT(\"laser\"),TEXT(\"laser\"));",
+      "        Mesh->UpdateChildTransforms();",
+      "        auto* Asset=Mesh->GetSkeletalMeshAsset();"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Development/WeaponRailSources.cpp",
+    "topic": "HX10 fitted optic",
+    "before": [
+      "                for(uint32 J=0;J<S.NumTriangles*3;++J)Indices.Add(IB->Get(S.BaseIndex+J));",
+      "        }",
+      "        for(int32 Side=0;Side<2;++Side)",
+      "        {"
+    ],
+    "after": [
+      "                for(uint32 J=0;J<S.NumTriangles*3;++J)Indices.Add(IB->Get(S.BaseIndex+J));",
+      "        }",
+      "        if(bHX10)",
+      "        {",
+      "            // GetSkinnedVertexPosition uses the reference positions. Apply the",
+      "            // equipped Ferro insert's position deltas through its skin matrices too.",
+      "            if(D==DesertEagleFerro::Weapon && Option==DesertEagleFerro::Id)",
+      "            {",
+      "                const FName SeatName(TEXT(\"Seat_Optic\"));",
+      "                for(const UMorphTarget* Shape:Asset->GetMorphTargets())",
+      "                {",
+      "                    if(!Shape || Shape->GetFName()!=SeatName || Shape->GetMorphLODModels().IsEmpty())continue;",
+      "                    const float Alpha=Mesh->GetMorphTarget(SeatName);",
+      "                    const auto& Deltas=Shape->GetMorphLODModels()[0].Vertices;",
+      "                    for(const auto& Delta:Deltas)",
+      "                    {",
+      "                        if(!Points.IsValidIndex(Delta.SourceIdx))continue;",
+      "                        int32 SectionIndex=INDEX_NONE,LocalVertex=0;",
+      "                        LOD.GetSectionFromVertexIndex(Delta.SourceIdx,SectionIndex,LocalVertex);",
+      "                        if(!LOD.RenderSections.IsValidIndex(SectionIndex))continue;",
+      "                        const auto& Section=LOD.RenderSections[SectionIndex];",
+      "                        FVector3f Shift=FVector3f::ZeroVector;",
+      "                        float Total=0.f;",
+      "                        for(uint32 J=0;J<Weights->GetMaxBoneInfluences();++J)",
+      "                        {",
+      "                            const float W=Weights->GetBoneWeight(Delta.SourceIdx,J);",
+      "                            if(W<=0.f)continue;",
+      "                            const int32 LocalBone=Weights->GetBoneIndex(Delta.SourceIdx,J);",
+      "                            if(!Section.BoneMap.IsValidIndex(LocalBone))continue;",
+      "                            const int32 Bone=Section.BoneMap[LocalBone];",
+      "                            if(!Matrices.IsValidIndex(Bone))continue;",
+      "                            Shift+=W*FVector3f(Matrices[Bone].TransformVector(Delta.PositionDelta));",
+      "                            Total+=W;",
+      "                        }",
+      "                        if(Total>0.f)Points[Delta.SourceIdx]+=FVector3f(Mesh->GetComponentTransform().TransformVector(FVector(Shift)))*(Alpha/Total);",
+      "                    }",
+      "                    UE_LOG(LogTemp,Display,TEXT(\"HX10_FERRO_SEAT %.3f %d\"),Alpha,Deltas.Num());",
+      "                }",
+      "            }",
+      "            // Keep the complete host, detachable rails and sight in one optic-local",
+      "            // frame. No stage transforms or generic rail dimensions enter the export.",
+      "            auto* Sight=R->HolographicOptic.Get();",
+      "            if(!Sight || !Sight->GetStaticMesh() || !Sight->IsVisible())",
+      "            {",
+      "                UE_LOG(LogTemp,Warning,TEXT(\"HX10_NOT_SEATED %s\"),*Fields[2]);",
+      "                R->Destroy();",
+      "                continue;",
+      "            }",
+      "            const FTransform Frame=Sight->GetComponentTransform();",
+      "            const FString Out=Directory/Fields[2];",
+      "            IFileManager::Get().MakeDirectory(*Out,true);",
+      "            if(!RailSources::Save(Out/TEXT(\"host.bin\"),Points,Indices,Frame) ||",
+      "                !RailSources::Part(Out/TEXT(\"optic.bin\"),Sight,Frame))return 11;",
+      "            FString Meta=Asset->GetPathName()+TEXT(\"\\n\")+Sight->GetStaticMesh()->GetPathName()+TEXT(\"\\n\");",
+      "            for(const TCHAR* Socket:{TEXT(\"SightRear\"),TEXT(\"SightFront\"),TEXT(\"SightUp\"),TEXT(\"AimCenter\")})",
+      "            {",
+      "                if(!Sight->DoesSocketExist(FName(Socket)))continue;",
+      "                const FVector P=Frame.InverseTransformPosition(Sight->GetSocketLocation(FName(Socket)))*10.;",
+      "                Meta+=FString::Printf(TEXT(\"%s %.6f %.6f %.6f\\n\"),Socket,P.X,-P.Y,P.Z);",
+      "            }",
+      "            int32 Piece=0;",
+      "            TInlineComponentArray<UStaticMeshComponent*> Installed(R);",
+      "            for(auto* Child:Installed)",
+      "            {",
+      "                if(Child==Sight || !Child->IsAttachedTo(Mesh) || !Child->IsVisible() || !Child->GetStaticMesh())continue;",
+      "                const FString File=FString::Printf(TEXT(\"piece_%02d.bin\"),Piece++);",
+      "                if(RailSources::Part(Out/File,Child,Frame))",
+      "                    Meta+=File+TEXT(\" \")+Child->GetStaticMesh()->GetPathName()+TEXT(\"\\n\");",
+      "            }",
+      "            if(!FFileHelper::SaveStringToFile(Meta,*(Out/TEXT(\"assembly.txt\")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))return 12;",
+      "            UE_LOG(LogTemp,Display,TEXT(\"HX10_SEAT %s %s\"),*Fields[2],*Sight->GetStaticMesh()->GetName());",
+      "            ++Written;",
+      "            R->Destroy();",
+      "            continue;",
+      "        }",
+      "        for(int32 Side=0;Side<2;++Side)",
+      "        {"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Development/WeaponRailSources.cpp",
+    "topic": "HX10 fitted optic",
+    "before": [
+      "    }",
+      "    World->DestroyWorld(false);",
+      "    return Written?0:7;",
+      "}"
+    ],
+    "after": [
+      "    }",
+      "    World->DestroyWorld(false);",
+      "    if(bHX10 && Written!=Rows.Num())return 13;",
+      "    return Written?0:7;",
+      "}"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/UI/ColdSteelIconResources.cpp",
+    "topic": "HX10 fitted optic",
+    "before": [
+      "        {",
+      "            const bool bRedRidge=Parts.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id;",
+      "            const FString HxPath=HolographicOpticAssets::MeshPath(D,bRedRidge);",
+      "            if(!HxPath.IsEmpty())Add(HxPath,true);",
+      "        }"
+    ],
+    "after": [
+      "        {",
+      "            const bool bRedRidge=Parts.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id;",
+      "            const FString HxPath=HolographicOpticAssets::MeshPath(D,bRedRidge,Parts.FindRef(TEXT(\"body\")));",
+      "            if(!HxPath.IsEmpty())Add(HxPath,true);",
+      "        }"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/UI/ColdSteelWeaponIcons.cpp",
+    "topic": "HX10 fitted optic",
+    "before": [
+      "    if(bLive416)Result+=TEXT(\"|hk416_studio=2\");",
+      "    if(bLiveLongGunStudio)Result+=TEXT(\"|longgun_studio=3\");",
+      "    if(!bCatalogExport && Parts.FindRef(TEXT(\"stock\"))==TEXT(\"skeleton\"))",
+      "        Result+=TEXT(\"|frame_skin=3\");"
+    ],
+    "after": [
+      "    if(bLive416)Result+=TEXT(\"|hk416_studio=2\");",
+      "    if(bLiveLongGunStudio)Result+=TEXT(\"|longgun_studio=3\");",
+      "    if(Parts.FindRef(TEXT(\"optic\"))==TEXT(\"holographic\"))Result+=TEXT(\"|hx10=5\");",
+      "    if(!bCatalogExport && Parts.FindRef(TEXT(\"stock\"))==TEXT(\"skeleton\"))",
+      "        Result+=TEXT(\"|frame_skin=3\");"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp",
+    "topic": "HX10 fitted optic",
+    "before": [
+      "    {",
+      "        const bool bRedRidge=Installed.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id;",
+      "        const FString HxPath=HolographicOpticAssets::MeshPath(Item.Definition,bRedRidge);",
+      "        if(!HxPath.IsEmpty())AddNormalizedPath(OutPaths,HxPath);",
+      "    }"
+    ],
+    "after": [
+      "    {",
+      "        const bool bRedRidge=Installed.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id;",
+      "        const FString HxPath=HolographicOpticAssets::MeshPath(Item.Definition,bRedRidge,Installed.FindRef(TEXT(\"body\")));",
+      "        if(!HxPath.IsEmpty())AddNormalizedPath(OutPaths,HxPath);",
+      "    }"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Weapons/GunsmithModificationTier.cpp",
+    "topic": "SD01 tier",
+    "before": [],
+    "after": [
+      "    if(TacticalDeviceVariants::IsSlot(SlotKey)&&Id==SecondaryShield::Id&&SecondaryShield::Supports(Weapon))",
+      "        return EGunsmithModificationTier::Special;"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/UI/ColdSteelShopCatalog.cpp",
+    "topic": "SD01 shop",
+    "before": [],
+    "after": [
+      "        TEXT(\"mod_plan_shared_tactical_secondary_shield\"),"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp",
+    "topic": "SD01 preload",
+    "before": [],
+    "after": [
+      "        if(Installed.FindRef(Slot)==SecondaryShield::Id)",
+      "        {"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp",
+    "topic": "SD01 observer",
+    "before": [],
+    "after": [
+      "            if(DefinitionPart.TacticalKind==FName(SecondaryShield::Id))",
+      "                Part->ComponentTags.AddUnique(SecondaryShield::DeviceTag);"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/FPSGAMECharacterInput.cpp",
+    "topic": "Super90 manual trigger",
+    "before": [],
+    "after": [
+      "    if(IsTubeShotgunWeapon() && IsReloading())",
+      "    {",
+      "        if(IsSuper90Weapon() && !bSuper90SpeedReload && !bReloadCycleOnly)",
+      "        {",
+      "            // Presses already queued in the input batch that started the reload",
+      "            // belong to the previous firing action. Only a fresh down edge can stop feeding.",
+      "            if(bFireHeld || GetWorld()->GetTimeSeconds() <= WeaponActionStartedAt)",
+      "            {",
+      "                bFireHeld=true;",
+      "                return;",
+      "            }",
+      "        }",
+      "        bSuper90CancelReload=true;",
+      "    }"
+    ]
+  },
+  {
+    "file": "Source/FPSGAME/FPSGAMECharacterInput.cpp",
+    "topic": "Super90 ADS",
+    "before": [],
+    "after": [
+      "    // During Super90 hand loading, remember ADS for the return to grip without cutting the feed short.",
+      "    if(IsTubeShotgunWeapon() && IsReloading() && (!IsSuper90Weapon() || bSuper90SpeedReload || bReloadCycleOnly))",
+      "        bSuper90CancelReload=true;"
+    ]
+  }
+]

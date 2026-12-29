@@ -88,6 +88,26 @@ static double WindowAmount(int32 Route,const UAnimSequence* Clip,double Time)
     }
     return Result;
 }
+// On the AK rig the hand comes up from below, already on the grip side.
+// Follow the authored palm until it clears the box / bolt, meet the open
+// fingers at route key 3, then close them. Times are 60 Hz source frames.
+struct FAKReturn { FName Clip; double Start, Contact, Closed; };
+static const FAKReturn* AKReturn(const UAnimSequence* Clip, double Frame)
+{
+    static const FAKReturn Returns[] = {
+        {TEXT("A_AKM_MW19_reload"),106.,120.,130.},
+        {TEXT("A_AKM_MW19_reload_empty"),141.,154.,164.},
+        {TEXT("A_AKM_MW19_reload_drum"),122.,141.,151.},
+        {TEXT("A_AKM_MW19_reload_empty_drum"),115.,132.,142.},
+        {TEXT("A_A762_MW19_reload"),106.,120.,130.},
+        {TEXT("A_A762_MW19_reload_empty"),141.,154.,164.},
+        {TEXT("A_A762_MW19_reload_drum"),122.,141.,151.},
+        {TEXT("A_A762_MW19_reload_empty_drum"),115.,132.,142.},
+    };
+    for(const auto& Window:Returns)
+        if(Clip->GetFName()==Window.Clip && Frame>=Window.Start)return &Window;
+    return nullptr;
+}
 static FVector Bound(const FVector& D,const FVector& Axis,double Minimum)
 {
     const double Cos=D|Axis;
@@ -285,9 +305,30 @@ bool FResonanceSupport::Apply(USkeletalMeshComponent& Mesh,TArray<FTransform>& P
     if(LastTime<0.||DT>.35||DT<0.)Release=Target;
     else Release+=FMath::Clamp(Target-Release,-9.5*DT,12.5*DT);
     LastTime=Time;
-    const double Phase=FMath::Clamp(Release,0.,1.);
-    const double Free=FMath::SmoothStep(.67,1.,Phase);
-    const bool IsFree=(Deviation>6. && Distance>8. && Target>.45);
+    const double Frame=60.*Anim.ActionTime;
+    const FAKReturn* Return=Anim.ActionClip && Anim.ActionAlpha>UE_SMALL_NUMBER && Reload
+        && (Owner->ActiveInventoryWeaponDefinition==TEXT("ue_akm") || Owner->ActiveInventoryWeaponDefinition==TEXT("ue_a762"))
+        ? AKReturn(Anim.ActionClip.Get(),Frame) : nullptr;
+    // R5 ends at f215, before the former R8 return window even starts.
+    // Keep the hand free from drum seating through impact and converge on
+    // the installed grip directly. A seek uses the current pose, never the
+    // previous action's cached palm. Preserve the normal release at entry.
+    const auto* Drum=Reload && Frame>=94. && Anim.ActionAlpha>UE_SMALL_NUMBER
+        ? MW19DrumArm::Find(Anim.ActionClip.Get()) : nullptr;
+    if(Drum)
+    {
+        static const FAKReturn DrumReturn{NAME_None,148.,166.,175.};
+        static const FAKReturn M16Return{NAME_None,150.,167.,176.};
+        Return=Drum->Count>16 ? &M16Return : &DrumReturn;
+    }
+    // Avoid reversing the long lateral release path or freezing the last
+    // far-away wrist when the distance gate trips on consecutive frames.
+    const double Free=Return ? 1.-FMath::SmoothStep(Return->Start,Return->Contact,Frame)
+                             : FMath::SmoothStep(.67,1.,Release);
+    const double Phase=Return ? .268*(1.-FMath::SmoothStep(Return->Contact-2.,Return->Closed,Frame))
+                              : FMath::Clamp(Release,0.,1.);
+    if(Return)Release=FMath::Lerp(Phase,1.,Free);
+    const bool IsFree=Return ? Free>0. : (Deviation>6. && Distance>8. && Target>.45);
     if(IsFree || (Free>0. && !bHaveFree))
     {
         LastFreeLocation=Source;LastFreeOrientation=SourceR;
@@ -311,7 +352,8 @@ bool FResonanceSupport::Apply(USkeletalMeshComponent& Mesh,TArray<FTransform>& P
         // the bottom rear corner before handing over to the magazine or inspect pose.
         const double Arc=4.*Free*(1.-Free);
         Pos=FMath::Lerp(Pos,LastFreeLocation,Free);
-        if(LastFreeLocation.X<15. && LastFreeLocation.Y<11.)Pos+=FVector(5.,-5.,-3.)*Arc;
+        if(Return)Pos+=FVector(3.6,0.,-1.2)*Arc;
+        else if(LastFreeLocation.X<15. && LastFreeLocation.Y<11.)Pos+=FVector(5.,-5.,-3.)*Arc;
         Rot=FQuat::Slerp(Rot,LastFreeOrientation,Free).GetNormalized();
     }
     Palm.SetLocation(Center+Axes.RotateVector(Pos));

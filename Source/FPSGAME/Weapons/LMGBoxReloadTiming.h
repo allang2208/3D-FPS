@@ -1,15 +1,14 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Containers/ArrayView.h"
+#include "PKMReloadTiming.h"
 
 // Non-linear C1-smooth strictly monotonic pace clock for the three belt/box-fed LMG ammo boxes:
 //   - QJB-201 (ue_lmg201 + lmg201_cloth_box, 125-rd cloth pouch): 8.00 s tac / 8.80 s empty
 //   - PKM     (ue_pkm_lowpoly, 100-rd 7.62x54R steel box):        9.40 s tac / 9.40 s empty
 //   - M249    (ue_m249 factory 100-rd box; side mags untouched):  7.60 s tac / 9.60 s empty
 //
-// C1 cubic Hermite timing. PKM uses the approved monotone PCHIP tangents; the other tables use trapezoidal segments,
-// mathematically guaranteeing zero velocity overshoot, zero reversal, and continuous gentle gun
-// motion (min slope >= 0.098x) throughout the extended 1.26-1.65 s empty-handed offscreen box swap.
+// PKM uses a constant slope to retain the approved timing of both complete native takes.
 // Original source-time domains stay intact. The 1P pose, box/belt sections, dropped
 // boxes, belt dynamics, camera, bipod stabilization, 1P/3P/turret audio, and Dedicated Server
 // magazine authority all consume this single source of truth.
@@ -89,66 +88,11 @@ inline TConstArrayView<FKnot> KnotsFor(EProfile Profile)
         { 8.8000f, 7.100000f, 0.9726f },
     };
 
-    // 3. PKM tactical, 8.45 source seconds in 9.40 s. Box off-screen from 4.22 to 5.11.
+    // 3–4. Same contact timeline for both PKM takes. No skipped empty segment.
+    static constexpr float Rate = PKMReloadTiming::Duration / PKMReloadTiming::BaseDuration;
     static constexpr FKnot PKMKnots[] = {
-        { 0.00000000f, 0.00000000f, 0.95736961f },
-        { 0.49000000f, 0.48000000f, 1.00075540f },
-        { 0.94000000f, 0.94000000f, 1.00816502f },
-        { 1.00000000f, 1.00000000f, 0.86048780f },
-        { 1.43000000f, 1.30000000f, 0.84937290f },
-        { 1.76000000f, 1.65000000f, 0.98437500f },
-        { 2.02000000f, 1.89000000f, 1.06075734f },
-        { 2.20000000f, 2.11000000f, 1.12813974f },
-        { 2.73000000f, 2.65000000f, 1.02900643f },
-        { 3.24000000f, 3.18000000f, 1.08760403f },
-        { 3.61000000f, 3.60000000f, 1.05979761f },
-        { 3.88000000f, 3.87000000f, 0.98563734f },
-        { 4.22000000f, 4.20000000f, 0.59742300f },
-        { 5.11000000f, 4.55000000f, 0.54964758f },
-        { 5.49000000f, 4.85000000f, 0.76939939f },
-        { 5.89000000f, 5.15000000f, 0.90567011f },
-        { 6.07500000f, 5.35000000f, 0.95784376f },
-        { 6.42000000f, 5.64000000f, 0.82483402f },
-        { 6.99000000f, 6.10000000f, 0.79669008f },
-        { 7.18000000f, 6.25000000f, 0.87577640f },
-        { 7.46000000f, 6.53000000f, 1.06923452f },
-        { 7.61000000f, 6.70000000f, 0.78273055f },
-        { 7.69000000f, 6.75000000f, 0.66099850f },
-        { 8.03500000f, 7.00000000f, 0.84428189f },
-        { 8.16000000f, 7.12000000f, 0.98431322f },
-        { 8.61000000f, 7.58000000f, 1.02396947f },
-        { 9.00000000f, 7.98000000f, 1.09493840f },
-        { 9.40000000f, 8.45000000f, 1.25062480f },
-    };
-
-    // 4. PKM empty, 7.55 source seconds in 9.40 s. Box off-screen from 4.025 to 5.06.
-    static constexpr FKnot PKMEmptyKnots[] = {
-        { 0.00000000f, 0.00000000f, 0.92163674f },
-        { 0.51000000f, 0.48000000f, 0.95983818f },
-        { 0.98000000f, 0.94000000f, 0.99199783f },
-        { 1.04000000f, 1.00000000f, 0.83452211f },
-        { 1.50000000f, 1.30000000f, 0.73306183f },
-        { 1.92000000f, 1.65000000f, 0.80119509f },
-        { 2.23000000f, 1.89000000f, 0.94292449f },
-        { 2.42000000f, 2.11000000f, 0.93280964f },
-        { 3.24000000f, 2.70000000f, 0.73642518f },
-        { 3.60000000f, 2.97000000f, 0.76264076f },
-        { 4.02500000f, 3.30000000f, 0.49843687f },
-        { 5.06000000f, 3.65000000f, 0.49371019f },
-        { 5.46000000f, 3.95000000f, 0.75000000f },
-        { 5.86000000f, 4.25000000f, 0.87096774f },
-        { 6.06000000f, 4.45000000f, 0.91404011f },
-        { 6.41000000f, 4.74000000f, 0.81191346f },
-        { 6.99000000f, 5.20000000f, 0.79097812f },
-        { 7.18000000f, 5.35000000f, 0.87577640f },
-        { 7.46000000f, 5.63000000f, 1.06923452f },
-        { 7.61000000f, 5.80000000f, 0.78273055f },
-        { 7.69000000f, 5.85000000f, 0.66099850f },
-        { 8.03500000f, 6.10000000f, 0.84428189f },
-        { 8.16000000f, 6.22000000f, 0.98431322f },
-        { 8.61000000f, 6.68000000f, 1.02396947f },
-        { 9.00000000f, 7.08000000f, 1.09493840f },
-        { 9.40000000f, 7.55000000f, 1.25062480f },
+        { 0.f, 0.f, Rate },
+        { PKMReloadTiming::BaseDuration, PKMReloadTiming::Duration, Rate },
     };
 
     // 5. M249 100-rd factory box tactical (5.766667 s clip -> 7.60 s; empty-box hidden [1.560..1.720] = 1.26 s)
@@ -184,7 +128,7 @@ inline TConstArrayView<FKnot> KnotsFor(EProfile Profile)
     case EProfile::LMG201Cloth:      return LMG201ClothKnots;
     case EProfile::LMG201ClothEmpty: return LMG201ClothEmptyKnots;
     case EProfile::PKM:              return PKMKnots;
-    case EProfile::PKMEmpty:         return PKMEmptyKnots;
+    case EProfile::PKMEmpty:         return PKMKnots;
     case EProfile::M249Box:          return M249BoxKnots;
     case EProfile::M249BoxEmpty:     return M249BoxEmptyKnots;
     default:                         return {};

@@ -62,6 +62,12 @@ void AFPSGAMECharacter::BeginSuper90Reload()
     if(!Clip){bSuper90SpeedReload=false;return;}
     Super90ReloadCommitted=0;
     bSuper90CancelReload=false;
+    if(IsSuper90Weapon() && !bSuper90SpeedReload && !CycleOnly)
+    {
+        // Consume the shot that may have started an empty reload. Keep bFireHeld
+        // latched until release so the same press cannot interrupt or fire later.
+        bPistolShotPending=false;
+    }
     bM870SpeedloaderDroppedThisReload=false;
     bReloadCycleOnly=CycleOnly;
     bReloadAmmoCommitted=CycleOnly;

@@ -2,6 +2,7 @@
 #include "AKMBodyExterior.h"
 #include "AKMRedRidge.h"
 #include "GunsmithSystem.h"
+#include "TacticalDeviceVariants.h"
 #include "../FPSGAMECharacter.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "../Combat/CombatFormulaRuntime.h"
@@ -45,6 +46,13 @@ namespace
     const FName BlackFalconExteriorTag(TEXT("AKM.BlackFalcon"));
     const FName CrystalSlotName(TEXT("BF_Crystal"));
 
+    // Fraction of the active shield's own capacity recovered per second.
+    constexpr float RechargeRate(bool bSecondary, bool bAfterBreak)
+    {
+        const float Rate = bAfterBreak ? AKMGunShield::BreakRegenPercentPerSecond : AKMGunShield::RegenPercentPerSecond;
+        return bSecondary ? Rate * .75f : Rate;
+    }
+
     USoundAttenuation* GetGunShieldAttenuation(float FalloffCM)
     {
         static TMap<int32, TWeakObjectPtr<USoundAttenuation>> Cache;
@@ -60,6 +68,69 @@ namespace
         Atten->AddToRoot();
         Cache.Add(Key, Atten);
         return Atten;
+    }
+
+    UStaticMeshComponent* FindShieldGenerator(USkeletalMeshComponent* Host)
+    {
+        if (!IsValid(Host)) return nullptr;
+        for (USceneComponent* Child : Host->GetAttachChildren())
+        {
+            auto* Part = Cast<UStaticMeshComponent>(Child);
+            if (IsValid(Part) && Part->ComponentHasTag(SecondaryShield::DeviceTag) && Part->GetStaticMesh())
+                return Part;
+        }
+        return nullptr;
+    }
+
+    void UpdateGenerator(FAKMGunShieldVisualSlot& Slot, UStaticMeshComponent* Part, float Charge, float Danger)
+    {
+        if (!IsValid(Part))
+        {
+            Slot.Generator.Reset();
+            Slot.GeneratorMID = nullptr;
+            return;
+        }
+        // The equipment and weather systems may replace material overrides in place.
+        if (Part != Slot.Generator.Get() || !Slot.GeneratorMID || Part->GetMaterial(0) != Slot.GeneratorMID)
+        {
+            Slot.Generator = Part;
+            Slot.GeneratorMID = Part->CreateDynamicMaterialInstance(0);
+            Slot.LastGeneratorCharge = Slot.LastGeneratorDanger = -1.f;
+        }
+        if (!Slot.GeneratorMID) return;
+        if (!FMath::IsNearlyEqual(Charge, Slot.LastGeneratorCharge, .001f))
+        {
+            Slot.GeneratorMID->SetScalarParameterValue(TEXT("ShieldCharge"), Charge);
+            Slot.LastGeneratorCharge = Charge;
+        }
+        if (!FMath::IsNearlyEqual(Danger, Slot.LastGeneratorDanger, .001f))
+        {
+            Slot.GeneratorMID->SetScalarParameterValue(TEXT("DangerRed"), Danger);
+            Slot.LastGeneratorDanger = Danger;
+        }
+    }
+
+    struct FGunShieldSources
+    {
+        bool bChassis = false;
+        bool bGenerator = false;
+
+        bool IsEquipped() const { return bChassis || bGenerator; }
+        bool IsSecondaryOnly() const { return bGenerator && !bChassis; }
+        float DurabilityScale() const { return (bChassis ? 1.f : 0.f) + (bGenerator ? .5f : 0.f); }
+    };
+
+    FGunShieldSources ResolveGunShield(const FColdSteelItem& Item, const UGunsmithSystem* Gunsmith)
+    {
+        if (!Gunsmith || !SecondaryShield::Supports(Item.Definition)) return {};
+        const auto Parts = Gunsmith->Installed(Item);
+        FGunShieldSources Sources;
+        Sources.bChassis = Item.Definition == AKMRedRidge::Weapon
+            && Parts.FindRef(AKMRedRidge::Slot) == AKMBlackFalcon::Id;
+        // Either tactical slot contributes once, including legacy duplicate loadouts.
+        Sources.bGenerator = Parts.FindRef(TacticalDeviceVariants::PrimarySlot) == SecondaryShield::Id
+            || Parts.FindRef(TacticalDeviceVariants::SecondarySlot) == SecondaryShield::Id;
+        return Sources;
     }
 
     UStaticMeshComponent* FindBlackFalconExteriorChild(USkeletalMeshComponent* Host)
@@ -80,9 +151,7 @@ namespace
 
 bool AKMGunShield::InstalledOnItem(const FColdSteelItem& Item, const UGunsmithSystem* Gunsmith)
 {
-    if (Item.Definition != AKMRedRidge::Weapon) return false;
-    if (!Gunsmith) return false;
-    return Gunsmith->Installed(Item).FindRef(AKMRedRidge::Slot) == AKMBlackFalcon::Id;
+    return ResolveGunShield(Item, Gunsmith).IsEquipped();
 }
 
 UAKMGunShieldComponent::UAKMGunShieldComponent()
@@ -147,12 +216,23 @@ void UAKMGunShieldComponent::Configure(const UColdSteelStatusModel* InProfile)
         ? InProfile->GetGameInstance()->GetSubsystem<UGunsmithSystem>() : nullptr;
 
     FString NextInstance;
-    if (Item && AKMGunShield::InstalledOnItem(*Item, Gunsmith))
+    const FGunShieldSources Sources = Item ? ResolveGunShield(*Item, Gunsmith) : FGunShieldSources{};
+    if (Item && Sources.IsEquipped())
     {
         NextInstance = Item->InstanceId;
     }
 
     const bool bChanged = (NextInstance != EquippedInstance);
+    if (bChanged)
+    {
+        // ADS belongs to the gun the client was aiming with. A late release
+        // for the old item must never close the replacement item's shield.
+        if (bLastSentADS && GetOwner() && !GetOwner()->HasAuthority() && !EquippedInstance.IsEmpty())
+            ServerSetADSState(EquippedInstance, false);
+        bLastSentADS = false;
+        bLocalPredictedDeploy = false;
+        bServerADSHeld = false;
+    }
     EquippedInstance = NextInstance;
 
     if (GetOwner() && GetOwner()->HasAuthority())
@@ -168,9 +248,26 @@ void UAKMGunShieldComponent::Configure(const UColdSteelStatusModel* InProfile)
 
         if (bNowEquipped)
         {
+            // Refit on the same instance also updates capacity. A combined shield
+            // uses the chassis recharge, single arc and single break pulse.
+            const bool bSecondary = Sources.IsSecondaryOnly();
+            AuthorityDurabilityScale = Sources.DurabilityScale();
+            if (State.bSecondary != bSecondary)
+            {
+                bWorldMeshesDirty = true;
+                bDirty = true;
+            }
             if (State.Instance != EquippedInstance)
             {
-                // Fresh rifle instance -> start fully charged!
+                const double Now = ServerClock();
+                for (auto It = StowedShields.CreateIterator(); It; ++It)
+                {
+                    if (!InProfile || !InProfile->FindItem(It.Key())) It.RemoveCurrent();
+                }
+                if (!State.Instance.IsEmpty() && InProfile && InProfile->FindItem(State.Instance))
+                    StowedShields.Emplace(State.Instance, TPair<double, FAKMGunShieldState>(Now, State));
+                // Store the outgoing shield's actual type before adopting the new one.
+                State.bSecondary = bSecondary;
                 State.Instance = EquippedInstance;
                 State.bBroken = false;
                 State.bDeployed = false;
@@ -182,10 +279,37 @@ void UAKMGunShieldComponent::Configure(const UColdSteelStatusModel* InProfile)
                 HitStress = 0.f;
                 AuthorityDangerRed = 0.f;
                 RefreshMaxDurabilityFromSpirit(true);
+                if (const auto* Stowed = StowedShields.Find(EquippedInstance))
+                {
+                    const FAKMGunShieldState& Old = Stowed->Value;
+                    State.LastHitServerTime = Old.LastHitServerTime;
+                    State.BreakRecoveryEndTime = Old.BreakRecoveryEndTime;
+                    State.bBroken = Old.bBroken;
+                    float Ratio = Old.CurrentHP / FMath::Max(1.f, Old.MaxHP);
+                    double Start = Stowed->Key;
+                    if (State.bBroken)
+                    {
+                        Start = FMath::Max(Start, Old.BreakRecoveryEndTime);
+                        const float ToUnlock = FMath::Max(0.f, AKMGunShield::BreakRedeployThreshold - Ratio);
+                        const float BrokenRate = RechargeRate(Old.bSecondary, true);
+                        const double Recharge = FMath::Clamp(Now - Start, 0.0, double(ToUnlock / BrokenRate));
+                        Ratio += float(Recharge) * BrokenRate;
+                        Start += Recharge;
+                        State.bBroken = Ratio + KINDA_SMALL_NUMBER < AKMGunShield::BreakRedeployThreshold;
+                    }
+                    if (!State.bBroken)
+                    {
+                        Start = FMath::Max(Start, Old.LastHitServerTime + AKMGunShield::RegenDelaySeconds);
+                        Ratio += float(FMath::Max(0.0, Now - Start)) * RechargeRate(Old.bSecondary, false);
+                    }
+                    State.CurrentHP = FMath::Clamp(Ratio, 0.f, 1.f) * State.MaxHP;
+                    StowedShields.Remove(EquippedInstance);
+                }
                 bDirty = true;
             }
             else
             {
+                State.bSecondary = bSecondary;
                 RefreshMaxDurabilityFromSpirit(false);
             }
         }
@@ -224,8 +348,6 @@ void UAKMGunShieldComponent::Configure(const UColdSteelStatusModel* InProfile)
 
     if (bChanged)
     {
-        bLastSentADS = false;
-        bLocalPredictedDeploy = false;
         bWorldMeshesDirty = true;
         if (!EquippedInstance.IsEmpty() && GetNetMode() != NM_DedicatedServer && !IsRunningDedicatedServer())
         {
@@ -239,7 +361,8 @@ void UAKMGunShieldComponent::Configure(const UColdSteelStatusModel* InProfile)
         }
     }
 
-    const bool bShouldTick = State.bEquipped || !State.Instance.IsEmpty() || DeployAlpha > 0.005f || bAuditForceDeploy;
+    const bool bStowedRecharge = GetOwner() && GetOwner()->HasAuthority() && !State.Instance.IsEmpty() && State.CurrentHP < State.MaxHP;
+    const bool bShouldTick = State.bEquipped || bStowedRecharge || DeployAlpha > 0.005f || bAuditForceDeploy;
     SetComponentTickEnabled(bShouldTick);
 }
 
@@ -292,7 +415,7 @@ void UAKMGunShieldComponent::RefreshMaxDurabilityFromSpirit(bool bForceFillIfFre
     if (!GetOwner() || !GetOwner()->HasAuthority()) return;
     const UColdSteelStatusModel* Model = ResolveAuthorityProfile();
     const float Spirit = Model ? float(Model->Attribute(TEXT("wis"))) : 10.f;
-    const float NewMax = AKMGunShield::ComputeMaxDurability(Spirit);
+    const float NewMax = AKMGunShield::ComputeMaxDurability(Spirit) * AuthorityDurabilityScale;
 
     if (bForceFillIfFresh || State.MaxHP <= 0.f)
     {
@@ -314,16 +437,18 @@ bool UAKMGunShieldComponent::ComputeLocalWantsDeploy() const
 {
     if (bAuditForceDeploy) return true;
     const auto* Character = Cast<AFPSGAMECharacter>(GetOwner());
-    if (!Character || !State.bEquipped || State.bBroken || State.CurrentHP <= 0.f) return false;
+    if (!Character || !State.bEquipped || State.bBroken || State.CurrentHP <= 0.f
+        || State.Instance != EquippedInstance) return false;
     if (const auto* Health = Character->FindComponentByClass<UFPSCombatHealthComponent>(); Health && Health->IsDead()) return false;
     if (!Character->IsAiming() && Character->GetWeaponADSFactor() < 0.25f) return false;
     if (Character->IsReloading() || Character->IsSprinting() || Character->IsTraversing() || Character->IsDodging()) return false;
     return true;
 }
 
-void UAKMGunShieldComponent::ServerSetADSState_Implementation(bool bInWantsDeploy)
+void UAKMGunShieldComponent::ServerSetADSState_Implementation(const FString& Instance, bool bInWantsDeploy)
 {
-    bServerADSHeld = bInWantsDeploy;
+    if (!State.bEquipped || Instance.IsEmpty() || Instance != State.Instance || Instance != EquippedInstance) return;
+    bServerADSHeld = bInWantsDeploy && !State.bBroken && State.CurrentHP > 0.f;
     const auto* Character = Cast<AFPSGAMECharacter>(GetOwner());
     const auto* Health = GetOwner() ? GetOwner()->FindComponentByClass<UFPSCombatHealthComponent>() : nullptr;
     const bool bActionBlocked = !Character || (Health && Health->IsDead())
@@ -338,11 +463,16 @@ void UAKMGunShieldComponent::ServerSetADSState_Implementation(bool bInWantsDeplo
 
 void UAKMGunShieldComponent::OnRep_State()
 {
-    const bool bFirstPacket = !bReceivedInitialState;
-    bReceivedInitialState = true;
+    // The equipment recipe and replicated state can arrive in either order.
+    if (!State.bEquipped || State.Instance != EquippedInstance || State.bBroken)
+    {
+        bLastSentADS = false;
+        bLocalPredictedDeploy = false;
+    }
     const double Now = ServerClock();
+    if (State.BreakBurstRevision != PresentedBreakRevision) bLastSentADS = false;
 
-    if (State.bEquipped != bLastRepEquipped)
+    if (State.bEquipped != bLastRepEquipped || State.bSecondary != bSecondaryVisual)
     {
         bLastRepEquipped = State.bEquipped;
         bWorldMeshesDirty = true;
@@ -352,7 +482,8 @@ void UAKMGunShieldComponent::OnRep_State()
     if (State.HitFlashRevision != PresentedHitRevision)
     {
         PresentedHitRevision = State.HitFlashRevision;
-        const bool bStaleHit = bFirstPacket && (State.LastHitServerTime <= 0.0 || (Now - State.LastHitServerTime) > 1.0);
+        const bool bStaleHit = !State.bEquipped || State.LastHitServerTime < 0.0
+            || FMath::Abs(Now - State.LastHitServerTime) > 1.0;
         if (!bStaleHit)
         {
             PlayLocalHitFX();
@@ -362,7 +493,8 @@ void UAKMGunShieldComponent::OnRep_State()
     {
         PresentedBreakRevision = State.BreakBurstRevision;
         const double BreakStartedAt = State.BreakRecoveryEndTime - AKMGunShield::BreakLockoutSeconds;
-        const bool bStaleBreak = bFirstPacket && (State.BreakRecoveryEndTime <= 0.0 || (Now - BreakStartedAt) > 1.0);
+        const bool bStaleBreak = !State.bEquipped || State.BreakRecoveryEndTime <= 0.0
+            || FMath::Abs(Now - BreakStartedAt) > 1.0;
         if (!bStaleBreak)
         {
             PlayLocalBreakFX(FVector(State.LastBreakOrigin));
@@ -477,11 +609,12 @@ float UAKMGunShieldComponent::AbsorbFrontAttack(
         State.CurrentHP = 0.f;
         State.bBroken = true;
         State.bDeployed = false;
+        bServerADSHeld = false;
         State.BreakRecoveryEndTime = Now + AKMGunShield::BreakLockoutSeconds;
         HitStress = 1.f;
         AuthorityDangerRed = 1.f;
         State.DangerRedByte = 255;
-        TriggerBreakShockwave();
+        HandleShieldBreak();
     }
     else
     {
@@ -492,14 +625,32 @@ float UAKMGunShieldComponent::AbsorbFrontAttack(
     return Leftover;
 }
 
-void UAKMGunShieldComponent::TriggerBreakShockwave()
+void UAKMGunShieldComponent::HandleShieldBreak()
 {
     auto* Character = Cast<AFPSGAMECharacter>(GetOwner());
     if (!Character || !Character->HasAuthority()) return;
 
     const float HalfH = Character->GetCapsuleComponent() ? Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 88.f;
     const FVector GroundOrigin = Character->GetActorLocation() - FVector(0.f, 0.f, FMath::Max(0.f, HalfH - 6.f));
+    const bool bShockwave = !State.bSecondary;
+    if (bShockwave)
+    {
+        TriggerBreakShockwave(Character, GroundOrigin);
+    }
 
+    // Both versions still drop the visor and play the crystal shatter.
+    State.LastBreakOrigin = GroundOrigin;
+    State.bLastBreakHadShockwave = bShockwave;
+    ++State.BreakBurstRevision;
+    if (Character->GetNetMode() != NM_DedicatedServer)
+    {
+        PresentedBreakRevision = State.BreakBurstRevision;
+        PlayLocalBreakFX(GroundOrigin);
+    }
+}
+
+void UAKMGunShieldComponent::TriggerBreakShockwave(AFPSGAMECharacter* Character, const FVector& GroundOrigin)
+{
     const UColdSteelStatusModel* Model = ResolveAuthorityProfile();
     const float Spirit = Model ? float(Model->Attribute(TEXT("wis"))) : 10.f;
     const float MagicAtk = Model ? Model->Derived(TEXT("matk")) : 15.f;
@@ -549,16 +700,6 @@ void UAKMGunShieldComponent::TriggerBreakShockwave()
         }
     }
 
-    // Replicate break burst origin & revision so all clients (and listen host) spawn BlueCrystalResearcher pulse VFX + SFX
-    State.LastBreakOrigin = GroundOrigin;
-    ++State.BreakBurstRevision;
-
-    if (Character->GetNetMode() != NM_DedicatedServer)
-    {
-        PresentedBreakRevision = State.BreakBurstRevision;
-        PlayLocalBreakFX(GroundOrigin);
-    }
-
     UE_LOG(LogTemp, Display, TEXT("AKM_GUNSHIELD_SHATTER owner=%s spirit=%.1f dmg=%.1f targets=%d"),
         *GetNameSafe(Character), Spirit, BlastDamage, Targets.Num());
 }
@@ -569,11 +710,12 @@ void UAKMGunShieldComponent::LazyLoadAssets()
     bAssetsLoaded = true;
     FirstPersonShieldMeshAsset = LoadObject<UStaticMesh>(nullptr, AKMGunShield::FirstPersonShieldMeshPath);
     ShieldMeshAsset = LoadObject<UStaticMesh>(nullptr, AKMGunShield::ShieldMeshPath);
-    ShieldMaterialAsset = LoadObject<UMaterialInterface>(nullptr, AKMGunShield::ShieldMaterialPath);
+    ShieldMaterialAsset = LoadObject<UMaterialInterface>(nullptr,
+        State.bSecondary ? SecondaryShield::Arc : AKMGunShield::ShieldMaterialPath);
     BlockSoundAsset = LoadObject<USoundBase>(nullptr, AKMGunShield::BlockSoundPath);
     DeploySoundAsset = LoadObject<USoundBase>(nullptr, AKMGunShield::DeploySoundPath);
     BreakShatterSoundAsset = LoadObject<USoundBase>(nullptr, AKMGunShield::BreakShatterSoundPath);
-    BreakPulseSoundAsset = LoadObject<USoundBase>(nullptr, AKMGunShield::BreakPulseSoundPath);
+    BreakPulseSoundAsset = State.bSecondary ? nullptr : LoadObject<USoundBase>(nullptr, AKMGunShield::BreakPulseSoundPath);
 }
 
 void UAKMGunShieldComponent::PlayLocalHitFX()
@@ -603,6 +745,9 @@ void UAKMGunShieldComponent::PlayLocalBreakFX(const FVector& Origin)
         UGameplayStatics::PlaySoundAtLocation(
             this, BreakShatterSoundAsset, SoundLoc, 1.05f, FMath::FRandRange(0.96f, 1.04f), 0.f, GetGunShieldAttenuation(2600.f));
     }
+    if (!State.bLastBreakHadShockwave) return;
+    if (!BreakPulseSoundAsset)
+        BreakPulseSoundAsset = LoadObject<USoundBase>(nullptr, AKMGunShield::BreakPulseSoundPath);
     if (BreakPulseSoundAsset)
     {
         UGameplayStatics::PlaySoundAtLocation(
@@ -630,7 +775,7 @@ bool UAKMGunShieldComponent::UpdateAuthorityDangerRed(float DeltaTime, bool bSna
     const float SustainedRed = (Ratio <= 0.72f)
         ? FMath::GetMappedRangeValueClamped(FVector2D(0.36f, 0.78f), FVector2D(0.f, 1.f), HitStress)
         : FMath::GetMappedRangeValueClamped(FVector2D(0.56f, 0.90f), FVector2D(0.f, 0.85f), HitStress);
-    const float TargetDanger = State.bBroken ? 1.f : FMath::Max(LowHpRed, SustainedRed);
+    const float TargetDanger = !State.bEquipped ? 0.f : State.bBroken ? 1.f : FMath::Max(LowHpRed, SustainedRed);
 
     if (bSnapUp && TargetDanger > AuthorityDangerRed)
     {
@@ -689,22 +834,10 @@ void UAKMGunShieldComponent::TickAuthority(float DeltaTime)
     if (!bDead && !State.Instance.IsEmpty() && State.MaxHP > 0.f && State.CurrentHP < State.MaxHP)
     {
         const double Now = ServerClock();
-        bool bShouldRegen = false;
-        float RatePerSec = 0.f;
-
-        if (State.bBroken)
-        {
-            if (Now >= State.BreakRecoveryEndTime)
-            {
-                bShouldRegen = true;
-                RatePerSec = State.MaxHP * AKMGunShield::BreakRegenPercentPerSecond;
-            }
-        }
-        else if ((Now - State.LastHitServerTime) >= AKMGunShield::RegenDelaySeconds)
-        {
-            bShouldRegen = true;
-            RatePerSec = State.MaxHP * AKMGunShield::RegenPercentPerSecond;
-        }
+        const bool bShouldRegen = State.bBroken
+            ? Now >= State.BreakRecoveryEndTime
+            : Now - State.LastHitServerTime >= AKMGunShield::RegenDelaySeconds;
+        const float RatePerSec = State.MaxHP * RechargeRate(State.bSecondary, State.bBroken);
 
         if (State.bRegenerating != bShouldRegen)
         {
@@ -766,7 +899,7 @@ void UAKMGunShieldComponent::RefreshCachedWorldMeshes()
     for (USkeletalMeshComponent* Sk : Skels)
     {
         if (!IsValid(Sk) || Sk == ViewMesh) continue;
-        if (AKMBlackFalcon::InstalledOn(Sk))
+        if (State.bSecondary ? FindShieldGenerator(Sk) != nullptr : AKMBlackFalcon::InstalledOn(Sk))
         {
             CachedWorldMeshes.Add(Sk);
         }
@@ -875,7 +1008,9 @@ void UAKMGunShieldComponent::EnsureVisualForHost(USkeletalMeshComponent* Host, b
         Slot.CrystalExteriorComp.Reset();
 
         UStaticMeshComponent* Comp = NewObject<UStaticMeshComponent>(Host->GetOwner(), NAME_None, RF_Transient);
-        Comp->SetupAttachment(Host, TEXT("WPN_root"));
+        // The SD-01 arc uses its emitter sockets in absolute space. The
+        // break-action receiver has no WPN_root and its barrel articulates.
+        Comp->SetupAttachment(Host, State.bSecondary ? NAME_None : FName(TEXT("WPN_root")));
         Comp->ComponentTags.Add(TransientFXTag);
         Comp->ComponentTags.Add(GunShieldArcTag);
         Comp->SetStaticMesh(ShieldMeshAsset);
@@ -894,11 +1029,19 @@ void UAKMGunShieldComponent::EnsureVisualForHost(USkeletalMeshComponent* Host, b
         Comp->RegisterComponent();
 
         // Exact WPN_root scale neutralization matching AKMBodyExterior::Apply
-        const FVector RootScale = Host->GetSocketTransform(TEXT("WPN_root"), RTS_Component).GetScale3D();
+        const FVector RootScale = State.bSecondary ? FVector::OneVector :
+            Host->GetSocketTransform(TEXT("WPN_root"), RTS_Component).GetScale3D();
         Comp->SetRelativeTransform(FTransform(
             FQuat::Identity, FVector::ZeroVector, FTransform::GetSafeScaleReciprocal(RootScale)));
 
         Slot.ShieldMID = Comp->CreateDynamicMaterialInstance(0, ShieldMaterialAsset);
+        if (State.bSecondary)
+        {
+            // Hosts have different root scales and barrel axes. Drive the arc
+            // from the actual installed pair of sockets in world centimetres.
+            Comp->SetAbsolute(true, true, true);
+            Comp->SetWorldScale3D(FVector::OneVector);
+        }
         if (Slot.ShieldMID)
         {
             Slot.ShieldMID->SetScalarParameterValue(TEXT("IsFirstPerson"), bFirstPerson ? 1.f : 0.f);
@@ -938,7 +1081,24 @@ void UAKMGunShieldComponent::PushVisualParameters(
     if (IsValid(Slot.ShieldComp))
     {
         const bool bHostVisible = Host->IsVisible() && !Host->bHiddenInGame;
-        const bool bShow = bHostVisible && Alpha > 0.005f;
+        bool bShow = bHostVisible && Alpha > 0.005f;
+        if (State.bSecondary && bShow)
+        {
+            const UStaticMeshComponent* Module = Slot.Generator.Get();
+            bShow = IsValid(Module) && Module->IsVisible() && !Module->bHiddenInGame;
+            if (bShow)
+            {
+                const FVector Eye = Module->GetSocketLocation(TEXT("Emitter"));
+                const FVector Axis = (Module->GetSocketLocation(TEXT("AimGuide")) - Eye).GetSafeNormal();
+                bShow = !Axis.IsNearlyZero();
+                if (bShow)
+                {
+                    // The R6 arc crest is 40.2 cm along its local +Y.
+                    Slot.ShieldComp->SetWorldLocationAndRotation(Eye - Axis * 30.2f,
+                        FRotationMatrix::MakeFromYZ(Axis, FVector::UpVector).ToQuat());
+                }
+            }
+        }
         if (Slot.ShieldComp->bOnlyOwnerSee != Host->bOnlyOwnerSee)
         {
             Slot.ShieldComp->SetOnlyOwnerSee(Host->bOnlyOwnerSee);
@@ -1023,6 +1183,13 @@ void UAKMGunShieldComponent::DestroyAllVisuals()
 void UAKMGunShieldComponent::UpdatePresentation(float DeltaTime)
 {
     if (GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer()) return;
+    if (bSecondaryVisual != State.bSecondary)
+    {
+        DestroyAllVisuals();
+        bSecondaryVisual = State.bSecondary;
+        bAssetsLoaded = false;
+        bWorldMeshesDirty = true;
+    }
     auto* Character = Cast<AFPSGAMECharacter>(GetOwner());
     if (!Character) return;
 
@@ -1065,6 +1232,9 @@ void UAKMGunShieldComponent::UpdatePresentation(float DeltaTime)
     // 1P Full-Screen Camera Visor (edge-to-edge on FirstPersonCamera; hidden in F6 3P view!)
     USkeletalMeshComponent* ViewMesh = Character->AKMViewmodel.Get();
     const bool bHasBlackFalconView = IsValid(ViewMesh) && AKMBlackFalcon::InstalledOn(ViewMesh);
+    UStaticMeshComponent* Generator = FindShieldGenerator(ViewMesh);
+    UpdateGenerator(FirstPersonVisual, Generator, Integrity, DangerRed);
+    const bool bHasShieldView = State.bSecondary ? IsValid(Generator) : bHasBlackFalconView;
     const auto* BodyComp = Character->FindComponentByClass<UFPSPlayerBodyComponent>();
     const bool bInThirdPersonView = BodyComp && BodyComp->IsThirdPersonViewEnabled();
 
@@ -1075,7 +1245,7 @@ void UAKMGunShieldComponent::UpdatePresentation(float DeltaTime)
 
     const bool bCanShow1PVisor = (Character->IsLocallyControlled() || bAuditForceDeploy)
         && !bInThirdPersonView
-        && (bHasBlackFalconView || bAuditForceDeploy)
+        && (bHasShieldView || bAuditForceDeploy)
         && DeployAlpha > 0.005f
         && (!IsValid(ViewMesh) || (ViewMesh->IsVisible() && !ViewMesh->bHiddenInGame) || bAuditForceDeploy);
 
@@ -1113,7 +1283,7 @@ void UAKMGunShieldComponent::UpdatePresentation(float DeltaTime)
     for (int32 i = ThirdPersonVisuals.Num() - 1; i >= 0; --i)
     {
         USkeletalMeshComponent* H = ThirdPersonVisuals[i].HostMesh.Get();
-        if (!IsValid(H) || !AKMBlackFalcon::InstalledOn(H))
+        if (!IsValid(H) || (State.bSecondary ? !FindShieldGenerator(H) : !AKMBlackFalcon::InstalledOn(H)))
         {
             if (IsValid(ThirdPersonVisuals[i].ShieldComp))
             {
@@ -1140,7 +1310,10 @@ void UAKMGunShieldComponent::UpdatePresentation(float DeltaTime)
         {
             Found = &ThirdPersonVisuals.AddDefaulted_GetRef();
         }
+        UStaticMeshComponent* WorldGenerator = FindShieldGenerator(Host);
+        if (State.bSecondary && !WorldGenerator) { bWorldMeshesDirty = true; continue; }
         EnsureVisualForHost(Host, false, *Found);
+        UpdateGenerator(*Found, WorldGenerator, Integrity, DangerRed);
         PushVisualParameters(*Found, DeployAlpha, Integrity, HitFlashAlpha, RegenGlowAlpha, DangerRed, CrystalCharge);
     }
 }
@@ -1187,7 +1360,7 @@ void UAKMGunShieldComponent::TickComponent(float DeltaTime, ELevelTick TickType,
             }
             else
             {
-                ServerSetADSState(bWants);
+                ServerSetADSState(EquippedInstance, bWants);
             }
         }
     }
@@ -1199,7 +1372,9 @@ void UAKMGunShieldComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 
     UpdatePresentation(DeltaTime);
 
-    if (!State.bEquipped && State.Instance.IsEmpty() && DeployAlpha <= 0.005f && HitFlashAlpha <= 0.005f
+    const bool bStowedRecharging = Owner->HasAuthority() && !State.Instance.IsEmpty()
+        && State.CurrentHP < State.MaxHP && State.MaxHP > 0.f;
+    if (!State.bEquipped && !bStowedRecharging && DeployAlpha <= 0.005f && HitFlashAlpha <= 0.005f
         && DisplayedDangerRed <= 0.005f && HitStress <= 0.005f && State.DangerRedByte == 0 && !bAuditForceDeploy)
     {
         SetComponentTickEnabled(false);

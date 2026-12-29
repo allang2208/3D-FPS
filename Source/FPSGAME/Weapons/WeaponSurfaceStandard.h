@@ -27,6 +27,7 @@ inline UMaterialInterface* SelfWetSource(UMaterialInterface* Material)
     // M249's regional/static graphs retain WS1 wetness; fitted optical housings
     // preserve their existing masked windows and single wet layer.
     if(Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/M249/Surface20261108/Master/"))
+        || Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/TacticalDevices20260913/SD01_R2/Materials/"))
         || Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/M249Upgrade_20261221/"))
         || Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/LMG201Upgrade_20261221/"))
         || Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/AKMIronSturgeon/R25/"))

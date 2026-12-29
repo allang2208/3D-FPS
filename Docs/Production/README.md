@@ -1,5 +1,7 @@
 # FPSGAME 制作目录与功能索引
 
+**空仓换弹与武器装配收尾（WeaponReloadCloseout_20261229）**　[最终版本、源码范围与恢复](../Publication/WeaponReloadCloseout_20261229/README.md) · [工作流沉淀](../../skills/ue5-fps-arms-animation/references/drum-contact-and-rebind.md) · [本批清单](F:/FPSGAMEData/ArtProduction/StorageLayout/WeaponReloadCloseout_20261229/) · [退役隔离](Y:/备份/trash/WeaponReloadCloseout_20261229/)。当前使用大弹鼓 DrumJoin、PKM ReloadR9 与检视 R1、AKM/A762 交接、Super90 手装、沙鹰右手单持、HX-10 Game R5 和 SD-01。
+
 
 **Viper、飞盾与短光柱（ViperShieldTracer_20261229）**　[发布与恢复](../Publication/ViperShieldTracer_20261229/README.md) · [全系模型、联机修复和 22 发扩容](../Weapons/viper-combat-closeout-20261229.md) · [剧毒蛇咬 R5 / SlideRepair_R2](../../Tools/Weapons/PitViperVenomBite_20261228/README.md) · [矢量标定 R4 与精密快门 J](../../Tools/Weapons/PitViperPenumbra_20261229/README.md) · [飞盾 R3](../Skills/shield-and-ricochet-authority-r3-20261227.md) · [短光柱 B16.2](../Weapons/turret-flight-stress-20261228.md)。保留正式资产与制作源。1,700 个文件移至 [Y 盘 trash](Y:/备份/trash/ViperShieldTracer_20261229/)，[逐项清单](F:/FPSGAMEData/ArtProduction/StorageLayout/ViperShieldTracer_20261229/retired.json) 与 [按路径恢复](F:/FPSGAMEData/ArtProduction/StorageLayout/ViperShieldTracer_20261229/restore.py) 在隔离目录外。
 

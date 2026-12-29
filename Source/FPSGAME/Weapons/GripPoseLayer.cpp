@@ -1,4 +1,5 @@
 #include "GripPoseLayer.h"
+#include "PKMMW19Assets.h"
 #include "LMG201WeaponAssets.h"
 #include "PKMLowpolyWeaponAssets.h"
 #include "../FPSGAMECharacter.h"
@@ -157,7 +158,7 @@ bool FGripPoseLayer::CacheGrips(const FReferenceSkeleton& Ref)
 }
 
 float FGripPoseLayer::Apply(const FReferenceSkeleton& Ref,const USkeletalMesh* Mesh,const UAnimSequence* BaseRef,
-    const UAnimSequence* FamilyRef,TArray<FTransform>& Local,float DeltaSeconds,EGripApproachMode ApproachMode)
+    const UAnimSequence* FamilyRef,TArray<FTransform>& Local,float DeltaSeconds,EGripApproachMode ApproachMode,float ClipSeconds,EPKMGripClip PKMChannel)
 {
     if(Mesh!=RigMesh){RigMesh=Mesh;bRig=CacheRig(Ref);GripBase=GripFamily=nullptr;}
     if(!bRig||Local.Num()!=Ref.GetNum())return 0.f;
@@ -177,7 +178,38 @@ float FGripPoseLayer::Apply(const FReferenceSkeleton& Ref,const USkeletalMesh* M
     const double AngDeg=FMath::RadiansToDegrees(BaseGripRotation.AngularDistance(HandRotation));
     float Target=0.f;
     float SlewRate=WeightRate;
-    if(ApproachMode==EGripApproachMode::MW19Sprint)
+    const bool bInspectPKM=PKMChannel==EPKMGripClip::Inspect;
+    const bool bIdlePKM=PKMChannel==EPKMGripClip::Idle;
+    const bool bInspectHold=bInspectPKM || bIdlePKM;
+    const bool bNativePKM=bInspectHold || PKMChannel==EPKMGripClip::Reload;
+    const bool bDrumReturn=ApproachMode==EGripApproachMode::MW19DrumReturn;
+    if (bDrumReturn)
+    {
+        // The receiver has settled. Turn once into the fitted grasp instead
+        // of matching the bare handguard and turning back near contact.
+        Target=FMath::Clamp((60.f*ClipSeconds-149.f)/18.f,0.f,1.f);
+    }
+    else if (bIdlePKM)
+    {
+        Target=1.f;
+    }
+    else if (bInspectPKM)
+    {
+        // lookat01: release the grip for the box inspection. Land on the
+        // installed grip as the receiver rolls back, before the idle crossfade.
+        const float FrameIndex=ClipSeconds*60.f;
+        Target=1.f-FMath::Clamp((FrameIndex-16.f)/12.f,0.f,1.f)
+            +FMath::Clamp((FrameIndex-254.f)/16.f,0.f,1.f);
+    }
+    else if (bNativePKM)
+    {
+        // The left hand only operates the lid. Hold the actual family reference
+        // through the box/chain exchange, including a seek into a resumed cycle.
+        const float Release=FMath::Clamp((ClipSeconds-110.f/60.f)/(12.f/60.f),0.f,1.f);
+        const float Return=FMath::Clamp((ClipSeconds-165.f/60.f)/(14.f/60.f),0.f,1.f);
+        Target=1.f-Release+Return;
+    }
+    else if(ApproachMode==EGripApproachMode::MW19Sprint)
     {
         // super_sprint_loop keeps hand_l at 30..63 cm; guiding smoothly across 4.5..26 cm steers the returning
         // left hand directly onto Resonance Gen-2 / Vertical / Canted / Prism with zero bare-handguard detour
@@ -196,7 +228,7 @@ float FGripPoseLayer::Apply(const FReferenceSkeleton& Ref,const USkeletalMesh* M
         Target=static_cast<float>((1.0-FMath::SmoothStep(WeightDistanceCm.X,WeightDistanceCm.Y,Dist))
             *(1.0-FMath::SmoothStep(WeightAngleDeg.X,WeightAngleDeg.Y,AngDeg)));
     }
-    State=bHasState?State+FMath::Clamp(Target-State,-SlewRate*DeltaSeconds,SlewRate*DeltaSeconds):Target;
+    State=bHasState && !bNativePKM && !bDrumReturn ?State+FMath::Clamp(Target-State,-SlewRate*DeltaSeconds,SlewRate*DeltaSeconds):Target;
     bHasState=true;
     const float Weight=FMath::SmoothStep(0.f,1.f,State);
     if(Weight<=0.f)return 0.f;
@@ -211,7 +243,41 @@ float FGripPoseLayer::Apply(const FReferenceSkeleton& Ref,const USkeletalMesh* M
     }
     FQuat TargetRotation;
     FVector TargetLocation;
-    if(ApproachMode!=EGripApproachMode::Legacy)
+    if (bNativePKM)
+    {
+        // R9's fore-end hold differs from the idle hold by several cm.
+        // Use an absolute hand target in receiver space, with a short outboard
+        // arc to clear the lower rail on release and on return.
+        const double Arc=4.0*Weight*(1.0-Weight);
+        FVector GripPoint=FamilyGripLocation;
+        FQuat GripOrientation=FamilyGripRotation;
+        if (bInspectHold)
+        {
+            // Turn around the actual grip axis, not around the wrist. The three
+            // upright variants share one reference. The angled seat is already clear.
+            static const FName Canted(TEXT("A_PKM_MW19_grip_canted"));
+            static const FName Vertical(TEXT("A_PKM_MW19_grip_vertical"));
+            static const FName Prism(TEXT("A_PKM_MW19_grip_prism"));
+            const FName Family=FamilyRef->GetFName();
+            const double TurnDegrees=Family==Canted ? 5. : Family==Vertical ? 6.5 : Family==Prism ? 12. : 0.;
+            const FVector GripAxis(0.,35.5,0.);
+            const FQuat Seat(FVector::UpVector,FMath::DegreesToRadians(TurnDegrees));
+            GripPoint=GripAxis+Seat.RotateVector(GripPoint-GripAxis);
+            GripOrientation=(Seat*GripOrientation).GetNormalized();
+        }
+        const FVector Wrist=FMath::Lerp(HandLocation,GripPoint,double(Weight))
+            +FVector(2.6,1.1,-.6)*Arc;
+        TargetLocation=GunLocation+GunRotation.RotateVector(Wrist);
+        TargetRotation=(GunRotation*FQuat::Slerp(HandRotation,GripOrientation,Weight)).GetNormalized();
+    }
+    else if (bDrumReturn)
+    {
+        const double Arc=4.*Weight*(1.-Weight);
+        const FVector Wrist=FMath::Lerp(HandLocation,FamilyGripLocation,double(Weight))+FVector(1.6,0.,-.45)*Arc;
+        TargetLocation=GunLocation+GunRotation.RotateVector(Wrist);
+        TargetRotation=(GunRotation*FQuat::Slerp(HandRotation,FamilyGripRotation,Weight)).GetNormalized();
+    }
+    else if(ApproachMode!=EGripApproachMode::Legacy)
     {
         // Gun-space linear foregrip offset prevents wild arcing while the wrist is rotating in from sprint/reload,
         // and geodesic direct slerp onto FamilyGripRotation eliminates the 106-deg bare C-clamp detour on Resonance Gen-2.
@@ -227,7 +293,55 @@ float FGripPoseLayer::Apply(const FReferenceSkeleton& Ref,const USkeletalMesh* M
         TargetRotation=(GunRotation*HandRotation*FQuat::Slerp(FQuat::Identity,GripOffsetRotation,Weight)).GetNormalized();
         TargetLocation=GunLocation+GunRotation.RotateVector(HandLocation+HandRotation.RotateVector(GripOffsetLocation*Weight));
     }
-    SolveArm(R,P,TargetRotation,TargetLocation,Weight*SwivelShift,P[Lower]-P[Upper],Weight*TotalShift);
+    double Psi=Weight*SwivelShift;
+    FVector SwivelGuide=P[Lower]-P[Upper];
+    if (bNativePKM)
+    {
+        // The inspecting and idle channels share the same pole through the
+        // handoff. Reload keeps the original R9 entry and exit ramps.
+        const double Adapt=bInspectHold ? double(Weight) : Weight*FMath::SmoothStep(0.f,.27f,ClipSeconds)
+            *FMath::SmoothStep(0.f,.45f,PKMReloadTiming::Duration-ClipSeconds);
+        if (Adapt>0.)
+        {
+            const double L1=SwivelGuide.Size();
+            const double L2=FVector::Dist(P[Hand],P[Lower]);
+            FVector Fore=GunRotation.UnrotateVector(P[Lower]-P[Hand]);
+            // Box front Y is 25.26 cm. Preserve wrist clearance regardless of
+            // the family-specific offset; retain the original lateral pole.
+            const double Limit=FMath::Clamp((bInspectHold ? 27.45 : 29.2)-FamilyGripLocation.Y,-6.,1.);
+            const double Y=FMath::Lerp(Fore.Y,FMath::Max(Fore.Y,Limit),Adapt);
+            const double RadialSq=Fore.X*Fore.X+Fore.Z*Fore.Z;
+            if (RadialSq>UE_SMALL_NUMBER && L1>UE_SMALL_NUMBER && L2>UE_SMALL_NUMBER)
+            {
+                const double Factor=FMath::Sqrt(FMath::Max(0.,L2*L2-Y*Y)/RadialSq);
+                Fore=FVector(Fore.X*Factor,Y,Fore.Z*Factor);
+                const FVector PlannedElbow=TargetLocation+GunRotation.RotateVector(Fore);
+                const FVector UpperDir=(PlannedElbow-P[Upper]).GetSafeNormal();
+                if (!UpperDir.IsNearlyZero())
+                {
+                    const FVector Shift=(PlannedElbow-UpperDir*L1-P[Upper])*Adapt;
+                    for (int32 I=0;I<ArmCount;++I) if (Arm[I]!=INDEX_NONE) P[I]+=Shift;
+                    SwivelGuide=FMath::Lerp(SwivelGuide,UpperDir*L1,Adapt);
+                    Psi*=1.-Adapt;
+                }
+            }
+        }
+    }
+    SolveArm(R,P,TargetRotation,TargetLocation,Psi,SwivelGuide,Weight*TotalShift);
+    if ((bNativePKM || bDrumReturn) && Weight<1.f)
+    {
+        // At zero weight keep the R9 twist layout, even if the shared IK solver
+        // uses a different bind frame. Swing the unmodified segment first.
+        for (int32 I : {UpperTwist1,UpperTwist2,Lower,LowerTwist2,LowerTwist1})
+        {
+            if (Arm[I]==INDEX_NONE) continue;
+            const int32 Start=(I==UpperTwist1 || I==UpperTwist2) ? Upper : Lower;
+            const int32 End=Start==Upper ? Lower : Hand;
+            const FVector From=Space[Arm[End]].GetLocation()-Space[Arm[Start]].GetLocation();
+            const FQuat Carry=FQuat::FindBetweenNormals(From.GetSafeNormal(),(P[End]-P[Start]).GetSafeNormal());
+            R[I]=FQuat::Slerp(Carry*Space[Arm[I]].GetRotation(),R[I],Weight).GetNormalized();
+        }
+    }
     for(int32 I=0;I<ArmCount;++I)
     {
         FTransform& Bone=Space[Arm[I]];
@@ -293,16 +407,45 @@ void FGripPoseLayerNode::Evaluate_AnyThread(FPoseContext& Output)
     const FBoneContainer& Bones=Output.Pose.GetBoneContainer();
     // A stale configuration (weapon switched without an action-pose update) never applies.
     if(!bEnabled||!BaseRef||!FamilyRef||FGripPoseLayer::Mode()==0||BaseRef->GetSkeleton()!=Bones.GetSkeletonAsset()
-        ||FamilyRef->GetSkeleton()!=Bones.GetSkeletonAsset()){Layer.ResetState();LastClip=nullptr;return;}
+        ||FamilyRef->GetSkeleton()!=Bones.GetSkeletonAsset()){Layer.ResetState();LastClip=nullptr;PKMChannel=EPKMGripClip::Other;return;}
     if(Clip!=LastClip)
     {
         LastClip=Clip;
+        PKMChannel=EPKMGripClip::Other;
+        if (Clip)
+        {
+            const FName ClipName=Clip->GetFName();
+            if (Clip==BaseRef && ClipName==TEXT("A_PKM_MW19_idle")
+                && Clip->GetPathName().StartsWith(PKMMW19Assets::Root))
+                PKMChannel=EPKMGripClip::Idle;
+            else if (ClipSeconds>=0.f && ClipName==TEXT("A_PKM_MW19_inspect")
+                && Clip->GetPathName().StartsWith(PKMMW19Assets::InspectAnimationRoot))
+                PKMChannel=EPKMGripClip::Inspect;
+            else if (ClipSeconds>=0.f && (ClipName==TEXT("A_PKM_MW19_reload") || ClipName==TEXT("A_PKM_MW19_reload_empty"))
+                && Clip->GetPathName().StartsWith(PKMMW19Assets::ReloadAnimationRoot))
+                PKMChannel=EPKMGripClip::Reload;
+        }
         if(!bContinuousClips)Layer.ResetState();
     }
     const FReferenceSkeleton& Ref=Bones.GetReferenceSkeleton();
     Local=Ref.GetRefBonePose();
     for(const FCompactPoseBoneIndex Index:Output.Pose.ForEachBoneIndex())Local[Bones.MakeMeshPoseIndex(Index).GetInt()]=Output.Pose[Index];
-    if(Layer.Apply(Ref,Bones.GetSkeletalMeshAsset(),BaseRef,FamilyRef,Local,DeltaSeconds,ApproachMode)<=0.f)return;
+    // Outgoing actions continue from their own frozen source time.
+    auto Mode=ApproachMode;
+    if (Mode==EGripApproachMode::MW19Action && Clip && ClipSeconds>=147.f/60.f)
+    {
+        // M16 has dedicated grip tracks. The HRX-8M is fitted later, on the
+        // final pose of the weapon leader, by FResonanceSupport.
+        static const FName Drums[]={TEXT("A_M4A1_MW19_reload_empty_drum"),
+            TEXT("A_HK416_MW19_reload_empty_drum"),TEXT("A_QBZ191_MW19_reload_empty_drum")};
+        static const FName Angled[]={TEXT("A_M4A1_MW19_grip_angled"),
+            TEXT("A_HK416_MW19_grip_angled"),TEXT("A_QBZ191_MW19_grip_angled")};
+        for(int32 I=0;I<UE_ARRAY_COUNT(Drums);++I)
+            if (Clip->GetFName()==Drums[I] && FamilyRef->GetFName()!=Angled[I])
+                Mode=EGripApproachMode::MW19DrumReturn;
+    }
+    if(Layer.Apply(Ref,Bones.GetSkeletalMeshAsset(),BaseRef,FamilyRef,Local,DeltaSeconds,
+        Mode,ClipSeconds,PKMChannel)<=0.f)return;
     for(const FCompactPoseBoneIndex Index:Output.Pose.ForEachBoneIndex())Output.Pose[Index]=Local[Bones.MakeMeshPoseIndex(Index).GetInt()];
 }
 

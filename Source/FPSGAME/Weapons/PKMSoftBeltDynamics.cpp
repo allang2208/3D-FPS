@@ -128,11 +128,12 @@ void FPKMSoftBeltDynamics::Apply(USkeletalMeshComponent& Mesh, TArray<FTransform
                 Links[Side].Add(Ref.FindBoneIndex(FName(*FString::Printf(TEXT("%sPKM_Belt_Link_%02d"),Prefix,I))));
         }
     }
-    const float Shift=PKMLowpolyWeaponAssets::Matches(&Mesh)?PKMLowpolyWeaponAssets::PKMHybridReloadShift:0.f;
+    const bool bPKM=PKMLowpolyWeaponAssets::Matches(&Mesh);
     for (int32 Side=0;Side<2;++Side)
     {
-        const float Start=Shift+(Side?PKMLowpolyWeaponAssets::ReloadEventTime(3.55f,Empty):1.34f);
-        const float Settle=Shift+PKMLowpolyWeaponAssets::ReloadEventTime(4.82f,Empty);
+        const float Start=bPKM ? (Side ? PKMReloadTiming::NewVisible : PKMReloadTiming::BeltLift-.10f)
+            : (Side ? PKMLowpolyWeaponAssets::ReloadEventTime(3.55f,Empty) : 1.34f);
+        const float Settle=bPKM ? PKMReloadTiming::BeltSeat-.20f : PKMLowpolyWeaponAssets::ReloadEventTime(4.82f,Empty);
         const double Strength=Ramp((SourceTime-Start)/.22)*
             (Side?1.-Ramp((SourceTime-Settle)/.28):1.);
         if (!Reloading || !(Side?NewVisible:OldVisible) || (!Side && Empty) || Strength<=.001)

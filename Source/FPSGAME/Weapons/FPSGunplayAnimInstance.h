@@ -40,6 +40,10 @@ public:
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> IdleClip;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> AimClip;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> ActionClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> EmptySlapClip;
+    float EmptySlapTime = 0.f;
+    float EmptySlapWeight = 0.f;
+    FQuat EmptySlapViewInverse = FQuat::Identity;
     // HK416 paired recoil pose only. Both nodes sample the same action clock.
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> HK416OtherShot;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> SprintClip;

@@ -1,4 +1,4 @@
-// Base library: PKM MW19 R2. Reload assets and cue positions: ReloadGame_R3_20261228.
+// PKM MW19 R2 motion library with the two native R9 reloads and mastered R3 Foley.
 #pragma once
 #include "CoreMinimal.h"
 #include "PKMLowpolyWeaponAssets.h"
@@ -7,6 +7,8 @@ namespace PKMMW19Assets
 {
     inline constexpr const TCHAR* Root = TEXT("/Game/Weapons/PKM_MW19_R2");
     inline constexpr const TCHAR* ReloadRoot = TEXT("/Game/Weapons/PKM_MW19_R2/ReloadR3");
+    inline constexpr const TCHAR* ReloadAnimationRoot = TEXT("/Game/Weapons/PKM_MW19_R2/ReloadR9");
+    inline constexpr const TCHAR* InspectAnimationRoot = TEXT("/Game/Weapons/PKM_MW19_R2/InspectReturnR1");
     inline constexpr int32 FireVariantCount = 4;
     inline constexpr int32 SuppressedVariantCount = 4;
 
@@ -18,7 +20,8 @@ namespace PKMMW19Assets
     inline FString AnimationPath(const TCHAR* ClipName)
     {
         const bool bReload = !FCString::Strcmp(ClipName, TEXT("reload")) || !FCString::Strcmp(ClipName, TEXT("reload_empty"));
-        return FString::Printf(TEXT("%s/Animations/A_PKM_MW19_%s.A_PKM_MW19_%s"), bReload ? ReloadRoot : Root, ClipName, ClipName);
+        const TCHAR* Folder = bReload ? ReloadAnimationRoot : (!FCString::Strcmp(ClipName, TEXT("inspect")) ? InspectAnimationRoot : Root);
+        return FString::Printf(TEXT("%s/Animations/A_PKM_MW19_%s.A_PKM_MW19_%s"), Folder, ClipName, ClipName);
     }
 
     inline FString GripRefPath(const TCHAR* GripFamily)
@@ -45,29 +48,12 @@ namespace PKMMW19Assets
         return FString::Printf(TEXT("%s/Audio/S_PKM_MW19_Suppressed_%02d.S_PKM_MW19_Suppressed_%02d"), Root, Index, Index);
     }
 
-    // R3 carries the recoil/weight transfer on VM_Root. LMGBoxReloadTiming
-    // maps 9.40 s to the existing mechanical landmarks (source seconds @ 60 Hz):
-    //   [0.000 .. 1.000s] MW19 start charging-handle pull+push (-13.5 cm stroke)
-    //   [1.000 .. 1.300s] C2 quintic crossfade into existing A_PKM_reload / A_PKM_reload_empty
-    //   [1.300 .. 6.750s tac / 5.850s emp] original contact-local cover/belt/box swap (shifted +1.000s)
-    //   [6.750 .. 8.450s tac / 5.850 .. 7.550s emp] C2 crossfade + MW19 end charging-handle pull+push (-11.8 cm) -> idle[0]
-    inline constexpr float ReloadPreShift = 1.000000f;
-    inline constexpr float ReloadInsert = 5.350000f;
-    inline constexpr float ReloadCycleBegin = 6.07815851f;
-    inline constexpr float ReloadReady = 7.583333f;
-    inline constexpr float ReloadEmptyInsert = 4.450000f;
-    inline constexpr float ReloadEmptyCycleBegin = 5.17832923f;
-    inline constexpr float ReloadEmptyReady = 6.683333f;
-    inline constexpr float ReloadEndChargeCue = 7.00000000f;
-    inline constexpr float ReloadEndSettleCue = 7.98331960f;
-    inline constexpr float ReloadEmptyEndChargeCue = 6.10860267f;
-    inline constexpr float ReloadEmptyEndSettleCue = 6.94999196f;
-
-    // Shift an original legacy PKM reload timestamp into the hybrid reload source clock.
-    inline float HybridReloadEventTime(float OriginalSeconds, bool Empty)
-    {
-        return ReloadPreShift + PKMLowpolyWeaponAssets::ReloadEventTime(OriginalSeconds, Empty);
-    }
+    inline constexpr float ReloadInsert = PKMReloadTiming::Insert;
+    inline constexpr float ReloadCycleBegin = PKMReloadTiming::CycleBegin;
+    inline constexpr float ReloadReady = PKMReloadTiming::Ready;
+    inline constexpr float ReloadEmptyInsert = ReloadInsert;
+    inline constexpr float ReloadEmptyCycleBegin = ReloadCycleBegin;
+    inline constexpr float ReloadEmptyReady = ReloadReady;
 
     struct FCueEntry { float Seconds; const TCHAR* Key; float Gain; };
 
@@ -86,27 +72,22 @@ namespace PKMMW19Assets
         return {};
     }
 
-    // Source-clock cue starts from the approved Foley mix, including each
-    // transient lead-in. Local, remote and turret playback share these offsets.
+    // Start each recording ahead of its contact by its own transient lead-in.
     template <typename TAddFn>
-    inline void AppendHybridReloadCues(bool bEmpty, TAddFn&& Add)
+    inline void AppendReloadCues(bool bEmpty, TAddFn&& Add)
     {
-        Add(SoundPath(bEmpty ? TEXT("reload_empty_fast_raise") : TEXT("reload_fast_raise")),
-            bEmpty ? 0.06599846f : 0.03333539f, 0.920f);
-        Add(SoundPath(bEmpty ? TEXT("reload_empty_fast_charge") : TEXT("reload_fast_charge")),
-            bEmpty ? 0.40534637f : 0.40467875f, 1.050f);
-        Add(PKMLowpolyWeaponAssets::ReloadSoundPath(TEXT("CoverOpen")), bEmpty ? 1.63630270f : 1.63303145f, 1.000f);
+        Add(SoundPath(bEmpty ? TEXT("reload_empty_fast_raise") : TEXT("reload_fast_raise")), .035f, .920f);
+        Add(SoundPath(bEmpty ? TEXT("reload_empty_fast_charge") : TEXT("reload_fast_charge")), PKMReloadTiming::FirstPull - .076f, 1.050f);
+        Add(PKMLowpolyWeaponAssets::ReloadSoundPath(TEXT("CoverOpen")), PKMReloadTiming::CoverOpen - .018f, 1.f);
         if (!bEmpty)
-            Add(PKMLowpolyWeaponAssets::ReloadSoundPath(TEXT("BeltLift")), 2.58295795f, 1.000f);
-        Add(PKMLowpolyWeaponAssets::ReloadSoundPath(TEXT("BoxOut")), bEmpty ? 2.65385901f : 3.53001290f, 1.000f);
-        Add(PKMLowpolyWeaponAssets::ReloadSoundPath(TEXT("BoxInsert")), bEmpty ? 4.40811827f : 5.30507982f, 1.000f);
-        // Start a resumed cycle at the sound lead-in, so it cannot skip the belt contact.
-        Add(PKMLowpolyWeaponAssets::ReloadSoundPath(TEXT("BeltSeat")), bEmpty ? ReloadEmptyCycleBegin : ReloadCycleBegin, 1.000f);
-        Add(PKMLowpolyWeaponAssets::ReloadSoundPath(TEXT("CoverClose")), bEmpty ? 5.77205980f : 6.67205980f, 1.000f);
+            Add(PKMLowpolyWeaponAssets::ReloadSoundPath(TEXT("BeltLift")), PKMReloadTiming::BeltLift - .068f, 1.f);
+        Add(PKMLowpolyWeaponAssets::ReloadSoundPath(TEXT("BoxOut")), PKMReloadTiming::BoxOut - .066f, 1.f);
+        Add(PKMLowpolyWeaponAssets::ReloadSoundPath(TEXT("BoxInsert")), PKMReloadTiming::Insert - .045f, 1.f);
+        Add(PKMLowpolyWeaponAssets::ReloadSoundPath(TEXT("BeltSeat")), PKMReloadTiming::BeltSeat - .028f, 1.f);
+        Add(PKMLowpolyWeaponAssets::ReloadSoundPath(TEXT("CoverClose")), PKMReloadTiming::CoverClose - .062f, 1.f);
         Add(SoundPath(bEmpty ? TEXT("reload_empty_fast_load_charge") : TEXT("reload_fast_load_charge")),
-            bEmpty ? ReloadEmptyEndChargeCue : ReloadEndChargeCue, 1.050f);
-        Add(SoundPath(bEmpty ? TEXT("reload_empty_fast_end") : TEXT("reload_fast_end")),
-            bEmpty ? ReloadEmptyEndSettleCue : ReloadEndSettleCue, 0.940f);
+            PKMReloadTiming::LastPull - .125f, 1.050f);
+        Add(SoundPath(bEmpty ? TEXT("reload_empty_fast_end") : TEXT("reload_fast_end")), 8.445f, .940f);
     }
 
     inline TArray<const TCHAR*> AllPreloadSoundKeys()

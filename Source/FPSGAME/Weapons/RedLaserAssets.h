@@ -4,6 +4,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "TacticalDeviceVariants.h"
 #include "M16DirectFit.h"
+#include "RailLockAssets.h"
 
 namespace RedLaserAssets
 {
@@ -51,6 +52,16 @@ namespace RedLaserAssets
     // Keep Package() as the complete source catalogue for the editor reimport tools.
     inline FString EquippedPackage(const FSeat& Seat,bool Secondary,const FString& Kind)
     {
+        if(Kind==SecondaryShield::Id)
+        {
+            const FString Weapon(Seat.Definition);
+            if(Weapon==M16WeaponAssets::Definition)
+                return Secondary?FString():SecondaryShield::Direct(TEXT("M16"),M16DirectFit::BodyIndex(FString(Seat.Body)),false);
+            const FString Direct=RailLockAssets::ForParts(Weapon,Seat.Body,Secondary,Kind);
+            if(!Direct.IsEmpty())return Direct;
+            return SecondaryShield::Fitted(Weapon==TEXT("ue_svch")?FString(TEXT("SVCH")):
+                TacticalDeviceVariants::FamilyForDefinition(Weapon),Secondary);
+        }
         // M16 devices keep their individual native pad and optical frame. Only the
         // installed mesh changes, so the same transform works in all presentations.
         if(FCString::Strcmp(Seat.Definition,M16WeaponAssets::Definition)==0)
@@ -78,6 +89,7 @@ namespace RedLaserAssets
     inline FString ForParts(const FString& Definition,const FString& Body,bool Secondary,const FString& Kind)
     {
         if(!TacticalDeviceVariants::IsDevice(Kind))return FString();
+        if(Definition==TEXT("ue_m249"))return RailLockAssets::ForParts(Definition,Body,Secondary,Kind);
         const FSeat* Base=nullptr;
         for(const FSeat& Entry:Seats)
         {

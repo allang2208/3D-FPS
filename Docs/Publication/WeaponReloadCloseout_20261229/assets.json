@@ -1,0 +1,554 @@
+{
+  "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/tactical_secondary_shield": {
+    "size": 1710565,
+    "sha256": "95e0753ccd345632fea35674c9350fb3285acf616071877356d68cc049283a37"
+  },
+  "/Game/Weapons/A762/Accessories05/Meshes/SM_A762_ext_mag": {
+    "size": 271421,
+    "sha256": "21865128e610f1da864f92c55971b582e5f053dfff16eb1edd9c3aca5077e919"
+  },
+  "/Game/Weapons/A762/SurfaceStandard08/Refine06/Textures/T_A762_R06_Grain": {
+    "size": 2644617,
+    "sha256": "a14227993219d8b37a745d22f8f09ea447c1a9ce479ff1251a094b2223d96cb1"
+  },
+  "/Game/Weapons/A762/V2_20261209/Materials/MI_A762V2_ExtMag_Metal": {
+    "size": 16128,
+    "sha256": "dea818b7f7186595849df9c5b2dccbbe6866aa87af84acafac047f2690fef5e4"
+  },
+  "/Game/Weapons/A762/V2_20261209/Materials/MI_A762V2_ExtMag_Polymer": {
+    "size": 16144,
+    "sha256": "0993a726bc3de5fe0a8bec57fb30765d960e66e5912032cc3f1f12829417d86c"
+  },
+  "/Game/Weapons/A762/V2_20261209/Materials/MI_A762V2_Magazine": {
+    "size": 16052,
+    "sha256": "0e1cb67739fce12523d5176ac2e2cbbcda85c037acb042457a9a0a8a1d032775"
+  },
+  "/Game/Weapons/A762/V2_20261209/Textures/T_A762V2_ExtMag_Metal_BC": {
+    "size": 1934091,
+    "sha256": "a121514cc84d2e17ff098f51208e4cc60d279ec4eb1fdfd972bdc4ca6ab0cac4"
+  },
+  "/Game/Weapons/A762/V2_20261209/Textures/T_A762V2_ExtMag_Metal_Mask": {
+    "size": 1815603,
+    "sha256": "6c3df38d0e38c4e854ce1960e5c5b13637773476d4e0e511344d3d4a742616c5"
+  },
+  "/Game/Weapons/A762/V2_20261209/Textures/T_A762V2_ExtMag_Metal_N": {
+    "size": 795024,
+    "sha256": "1aeec2604d13212c115db92e39ed45c52139b7285199f3f98d853f818e9b5740"
+  },
+  "/Game/Weapons/A762/V2_20261209/Textures/T_A762V2_ExtMag_Metal_R": {
+    "size": 583064,
+    "sha256": "0a47d32b34a13c133773563f73b632f1a8e5f73a2d00e1d6b86dccf5a3326a0a"
+  },
+  "/Game/Weapons/A762/V2_20261209/Textures/T_A762V2_ExtMag_Polymer_BC": {
+    "size": 1471842,
+    "sha256": "3e23f33b5b0c65220ed4afd9d0dbda196e63220d5ead1049f8a542260505df52"
+  },
+  "/Game/Weapons/A762/V2_20261209/Textures/T_A762V2_ExtMag_Polymer_Mask": {
+    "size": 2064315,
+    "sha256": "7d3bac327b50a2f614a67ad6c57895ad0b4f85873f573ba23d61c681f8517ec7"
+  },
+  "/Game/Weapons/A762/V2_20261209/Textures/T_A762V2_ExtMag_Polymer_N": {
+    "size": 1954924,
+    "sha256": "f16b35e6c316f8b85735bc9e647891d897b81365b18bd4976f200c5cc2a228bb"
+  },
+  "/Game/Weapons/A762/V2_20261209/Textures/T_A762V2_ExtMag_Polymer_R": {
+    "size": 898861,
+    "sha256": "f2a3b9a05f9552db8e8c4aaab5cbda9599381be4f96e0cd4299c3808b1a185af"
+  },
+  "/Game/Weapons/A762/V2_20261209/Textures/T_A762V2_Magazine_BC": {
+    "size": 2153732,
+    "sha256": "e1f117e66fb6f75fb219cd2a756579cc9459812e55558fb440ece0755c29405c"
+  },
+  "/Game/Weapons/A762/V2_20261209/Textures/T_A762V2_Magazine_Mask": {
+    "size": 5079090,
+    "sha256": "463fb1fc7d8d20aa26d2895cac2fc5b758015376986a04f4354b20d061df510b"
+  },
+  "/Game/Weapons/A762/V2_20261209/Textures/T_A762V2_Magazine_N": {
+    "size": 1781533,
+    "sha256": "f0a83efd2e0ead7fb06df26b8111bbd878bbcca12b476f5a4680451f2fe491a9"
+  },
+  "/Game/Weapons/A762/V2_20261209/Textures/T_A762V2_Magazine_R": {
+    "size": 1167361,
+    "sha256": "ac1db0391d39718b431cf9e1b52b9535397e89c92f2535b5e6f2776a5d4f684a"
+  },
+  "/Game/Weapons/AKMBlackFalcon/R6/GunShield/M_AKM_GunShield_Arc": {
+    "size": 43765,
+    "sha256": "e3e2bd3bdd65633533958c0bebe5cc661e9cc21d033e6fd237fecbc0e2e89591"
+  },
+  "/Game/Weapons/AKMBlackFalcon/R6/GunShield/SM_AKM_GunShield_1P": {
+    "size": 113320,
+    "sha256": "46fa54a70776437d477d0e9139b74cc455ee5e4ba6d3aa0f3e339870ab465c05"
+  },
+  "/Game/Weapons/AKMBlackFalcon/R6/GunShield/SM_AKM_GunShield_Arc": {
+    "size": 152090,
+    "sha256": "b3937b233ea7a4417590fc95b126e39d5b3653d5484271a82d6169fbbd17d4b5"
+  },
+  "/Game/Weapons/AKMIntegration/SurfaceStandard20261001/Materials/MI_AKM_R01_magazine_be97ccbfab": {
+    "size": 14480,
+    "sha256": "d420e27ced11a9507f6b29616e680f219fb320d4921b6a06d6656dbef9b275d8"
+  },
+  "/Game/Weapons/AKMIntegration/SurfaceStandard20261001/Materials/MI_AKM_R01_magazine_c6ee681923": {
+    "size": 15159,
+    "sha256": "c10b2f1a49281d88839d8f46c800d485073e34ffc8eb8bacbd04171f71dbd802"
+  },
+  "/Game/Weapons/AKMIntegration/SurfaceStandard20261001/Materials/MI_AKM_R01_magazine_c929034134": {
+    "size": 13956,
+    "sha256": "9594b93a76eb62c8e98c895b6979e1511a40ac8cd0f3a76d9956d11130525eba"
+  },
+  "/Game/Weapons/AKMIntegration/SurfaceStandard20261001/Textures/T_AKM_R01_FineGrain": {
+    "size": 1677384,
+    "sha256": "54558acc9dc9aaf886c32c995465c04fef7d2d5ca816760f5fa9fc488920d734"
+  },
+  "/Game/Weapons/AKM_MW19_R1/A762/Animations/A_A762_MW19_reload": {
+    "size": 643720,
+    "sha256": "3023a18eed60fdf3ab4cb8a6f7f6840ef842350c6356b102521b03d79a14e8ad"
+  },
+  "/Game/Weapons/AKM_MW19_R1/A762/Animations/A_A762_MW19_reload_drum": {
+    "size": 654346,
+    "sha256": "236bc58117d2015c370df26214eed7a6be220d9ee1e8421f226ac72c5ea651e3"
+  },
+  "/Game/Weapons/AKM_MW19_R1/A762/Animations/A_A762_MW19_reload_empty": {
+    "size": 829414,
+    "sha256": "328e4af952c03a8a38f7c47ad211107ec05a2c338fc95b685500c2dc2e5763cc"
+  },
+  "/Game/Weapons/AKM_MW19_R1/A762/Animations/A_A762_MW19_reload_empty_drum": {
+    "size": 1373237,
+    "sha256": "07e9d6c9594361ec7e899f64e77418be5b9424c40272328e035f50d5b255eb9d"
+  },
+  "/Game/Weapons/AKM_MW19_R1/AKM/Animations/A_AKM_MW19_reload": {
+    "size": 648788,
+    "sha256": "2c2b6a3f36edd439404df31856af53d1a999a73dbcfa98dda7883b5c5effd7fe"
+  },
+  "/Game/Weapons/AKM_MW19_R1/AKM/Animations/A_AKM_MW19_reload_drum": {
+    "size": 665977,
+    "sha256": "fca9605141758d046cdffbdb2339c4ed92cb441802efb9ec8f9cf6a551694ad5"
+  },
+  "/Game/Weapons/AKM_MW19_R1/AKM/Animations/A_AKM_MW19_reload_empty": {
+    "size": 835832,
+    "sha256": "d759baafaf8e0ea42b23fe0159834c25dad1e18f6a09d3a827cf5c5ab6304cbc"
+  },
+  "/Game/Weapons/AKM_MW19_R1/AKM/Animations/A_AKM_MW19_reload_empty_drum": {
+    "size": 1397188,
+    "sha256": "3e380d8099ad60f8b82a8e783780ca20ab5df6226577c7c180f147bca854c659"
+  },
+  "/Game/Weapons/DesertEagle/TacticalSprint_20261228/Single/Animations/A_DE50_tactical_sprint": {
+    "size": 2394117,
+    "sha256": "b714aa69c27b308edfdfa7fde7854b11fa3f37cdbe52c45167d7112c13ba7a1b"
+  },
+  "/Game/Weapons/DesertEagle/TacticalSprint_20261228/Single/Animations/A_DE50_tactical_sprint_empty": {
+    "size": 2394153,
+    "sha256": "0e8342410e853a734ea4fcd9ef79e7c8ff03c9f3d063f99b98d876673f3e753b"
+  },
+  "/Game/Weapons/DroppedMagazines_20261218/SM_DropMag_a762": {
+    "size": 220862,
+    "sha256": "bc0f446fcf9bbcac0a268efc38b1b84f7960f752488195ff5c67a34dbf2f18fc"
+  },
+  "/Game/Weapons/DroppedMagazines_20261218/SM_DropMag_akm": {
+    "size": 336634,
+    "sha256": "50c37fb411657171dc3e2bc78d6fbb788c9dfd8730cfc066bfd1d95fa9dde0ce"
+  },
+  "/Game/Weapons/ExtMagContinuity20260919/SM_ExtMag_AKM40_Continuous": {
+    "size": 2773784,
+    "sha256": "f9e0cc055ee0b5450bd100da74b78130dc24d885f44dcbe0a272ce02d5ed2c0e"
+  },
+  "/Game/Weapons/Holographic_20261223/Materials/M_HX10_Controls": {
+    "size": 19426,
+    "sha256": "d682d6590dac7f566f42f160a68f49dc97b16164698e8715f659283b755f7192"
+  },
+  "/Game/Weapons/Holographic_20261223/Materials/M_HX10_Housing": {
+    "size": 15628,
+    "sha256": "36893fb5b3fecaf7a21b22fa7a7796edc2280de9dbe9aece418ea7116702a782"
+  },
+  "/Game/Weapons/Holographic_20261223/Materials/M_HX10_Lens_AR": {
+    "size": 11951,
+    "sha256": "f5c8bce52c1742240fea6b07a554153b14d578679a86f0002e883f167e2651c5"
+  },
+  "/Game/Weapons/Holographic_20261223/Materials/M_HX10_Reticle": {
+    "size": 17359,
+    "sha256": "b1a52b7980ce0c58617a85795b7246d515271023dca0deb024ecae71d24dead2"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_AKM_R5": {
+    "size": 1545585,
+    "sha256": "0cec7d326882416434ced5b51cdb79186c1a8969e8bf4c44bc78db303e494a5c"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_ASH12_R5": {
+    "size": 1588088,
+    "sha256": "bd651df3600b01c96577b3fb69cc3231118f640a623ba087a1a3c4c3dd252f6e"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_ASH12_R5_Rose": {
+    "size": 1546707,
+    "sha256": "64eb764b674f87622a06e74d030ade7657d8e493e165317e4612d23367ae4d07"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_DanWesson715_R5": {
+    "size": 1526767,
+    "sha256": "f58de754839a1233850833001a25c162d711e81010ded832aa21d3e869fadb15"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_DesertEagle_R5": {
+    "size": 1526580,
+    "sha256": "9d0bfa766a165e5c6a10c3c21486d3d697aa7897f451699dcdcdbd2ab8705a65"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_G18_R5": {
+    "size": 1528855,
+    "sha256": "2c11a57b0de8ecb7ae017d808dbcac4203f2da41fd5c750c5a26f4543494f834"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_HK416_R5": {
+    "size": 1673639,
+    "sha256": "cd570376754133c2de63f0c2cda5ff6de695ea07f045eee2ddd085c8e632b014"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_M16A2_R5": {
+    "size": 1579727,
+    "sha256": "a3969bafc961ed456b287b020fc60575fc630f09c66f0982965ae2cfc0011492"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_M16A2_R5_Astral": {
+    "size": 1564542,
+    "sha256": "83296d38921550cd5e968f230bfe040c9dac6f5ea6d23af0e0507de698a4775a"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_M16A2_R5_Dawn": {
+    "size": 1600302,
+    "sha256": "f460c6e122355d4e3f0cb3d1516d53ba3346d80b7985a85a47628ba89acd94c2"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_M1911_R5": {
+    "size": 1595914,
+    "sha256": "5f5574b6f813d7dfdc0e9170826a0592e9df08fbaac9da3411bc9c69d1a9d1a8"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_Picatinny_R5": {
+    "size": 1561785,
+    "sha256": "bd901de22accd2a007a6ab225aa585f339a37b110648fd64f474ae885bc13264"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_Picatinny_R5_A762": {
+    "size": 1556630,
+    "sha256": "9c1bec52d9855298e0e39fa9711e1923cc7106da9622b7da49425785efe14115"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_Picatinny_R5_Energy": {
+    "size": 1570153,
+    "sha256": "1fe6ffabb9d10fc4aa0fc1115110a3dc966e1034c9c1cfbba7066238bc4a1426"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_Picatinny_R5_LMG": {
+    "size": 1565764,
+    "sha256": "0e09a80e62a9efa947725f0bc38b9f8b24ae3fb2b03585643deeb3dc6f05a15c"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_Picatinny_R5_M24": {
+    "size": 1570719,
+    "sha256": "07f807b29fd945ceb08147f7f563216b7ff46b4739d40c945575d65fa00de70d"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_Picatinny_R5_M249": {
+    "size": 1571500,
+    "sha256": "20da59b572d544484990357573d761230b457a44e8a18938c66056b1f5bccb1d"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_Picatinny_R5_M4": {
+    "size": 1561655,
+    "sha256": "0dc5fd6386bfe77ae9773fb113377627f03bcc04e8106526b0795b7aed97305e"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_Picatinny_R5_PKM": {
+    "size": 1565664,
+    "sha256": "fe0830ddcc339329baf29fb15860bbd3b26312486208ea685425f89f30b68cab"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_Picatinny_R5_QBZ": {
+    "size": 1562048,
+    "sha256": "05f611be404604f5fe1532bd216f7da949c9ce8fd89bba1d0ef1f6827fcc2ad8"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_Picatinny_R5_Ridge": {
+    "size": 1561523,
+    "sha256": "4c4bf0bdddc363599efbdfb3aaa0a68eafa29fe517f1efe1f8100ca8fcc3d37a"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_Picatinny_R5_S90": {
+    "size": 1573855,
+    "sha256": "0a58e4fb84c812faee2a61c8623acd2361a6ccb4f25917945542fe541515c5b3"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_Picatinny_R5_Short": {
+    "size": 1565475,
+    "sha256": "1fbed23943ec9a8b655646aaea952559a73facf419466ee00a8dd4d5efb4dc06"
+  },
+  "/Game/Weapons/Holographic_20261223/SteppedR5/SM_HX10_PitViper2011_R5": {
+    "size": 1569966,
+    "sha256": "5c0fa273ed5476c71b40743fc74371575ed89adb0e859b17e69869d2adc8fb53"
+  },
+  "/Game/Weapons/Holographic_20261223/Textures/T_HX10_Controls_BaseColor_4K": {
+    "size": 6119680,
+    "sha256": "63192f14ec39a01c01a4731cd31008e85fb2c05901849aaf5b66d6feaa0bdd91"
+  },
+  "/Game/Weapons/Holographic_20261223/Textures/T_HX10_Controls_Emissive_4K": {
+    "size": 32308,
+    "sha256": "3cd8275e6cc18c96c4c3ca686e05558a9c0e3f64d5e1b014aff06895af3687cd"
+  },
+  "/Game/Weapons/Holographic_20261223/Textures/T_HX10_Controls_NormalDX_4K": {
+    "size": 14618431,
+    "sha256": "340508f53d53c8136c770dcb0020b2f3c60d402f6d2de2e0f6b001318c846fcb"
+  },
+  "/Game/Weapons/Holographic_20261223/Textures/T_HX10_Controls_ORM_4K": {
+    "size": 12844213,
+    "sha256": "5f4701c752bf1fa62bc8986083f4f6ea248d9131e1b277a9444522d0bb98343d"
+  },
+  "/Game/Weapons/Holographic_20261223/Textures/T_HX10_Housing_BaseColor_4K": {
+    "size": 6549051,
+    "sha256": "9fe12fb960450161d3a64abfbab286b25995ed1456c4165880eb31a7a22c17fa"
+  },
+  "/Game/Weapons/Holographic_20261223/Textures/T_HX10_Housing_NormalDX_4K": {
+    "size": 14310392,
+    "sha256": "a4cc9aef99d73ceac47dfe13251018c529a1f99147ee52e059a5b7d40b30e804"
+  },
+  "/Game/Weapons/Holographic_20261223/Textures/T_HX10_Housing_ORM_4K": {
+    "size": 11579633,
+    "sha256": "8a1dfb0575def052fcaf574123beddc8b79c9d8ef60cb1b542d63b3514b17c81"
+  },
+  "/Game/Weapons/OverUnder725/Fittings/Meshes/SM_725_SD01": {
+    "size": 3595965,
+    "sha256": "30062686a3da93413e71570913b9071c0c5de075f62d5c521df460f7dfa5268f"
+  },
+  "/Game/Weapons/PKM_MW19_R2/InspectReturnR1/Animations/A_PKM_MW19_inspect": {
+    "size": 1777201,
+    "sha256": "7c3e5869e227fa7596585b8bfae39408a1de72ba65468ee89a952af079403095"
+  },
+  "/Game/Weapons/PKM_MW19_R2/ReloadR3/Audio/S_PKM_MW19_reload_empty_fast_charge": {
+    "size": 122354,
+    "sha256": "05eb67cc6053ac321fcfb0a37091404da69fc4e42abca6bc1809ef6199bb24d7"
+  },
+  "/Game/Weapons/PKM_MW19_R2/ReloadR3/Audio/S_PKM_MW19_reload_empty_fast_load_charge": {
+    "size": 134314,
+    "sha256": "a3caf5dab79b53885dcc3d078b7811ab82b11794978372606d356497dd023aa0"
+  },
+  "/Game/Weapons/PKM_MW19_R2/ReloadR3/Audio/S_PKM_MW19_reload_fast_charge": {
+    "size": 136724,
+    "sha256": "89b8d1e2b0f8784a6b1ef39147d42d69b43b2207e98e8ddacecd721c7bda2c21"
+  },
+  "/Game/Weapons/PKM_MW19_R2/ReloadR3/Audio/S_PKM_MW19_reload_fast_load_charge": {
+    "size": 138295,
+    "sha256": "1a75d13820428b4774647090a2114b1fe9de43729b1e18839766fb8aff4591bf"
+  },
+  "/Game/Weapons/PKM_MW19_R2/ReloadR9/Animations/A_PKM_MW19_reload": {
+    "size": 13456966,
+    "sha256": "2dcd0150179bcb1c350e3ea890f33c581dc07812851faf8c7259102749906d68"
+  },
+  "/Game/Weapons/PKM_MW19_R2/ReloadR9/Animations/A_PKM_MW19_reload_empty": {
+    "size": 13456990,
+    "sha256": "e8afa2873d523221dbf4e09116faf91fe8e967f88748136d4fe252a5d77e5780"
+  },
+  "/Game/Weapons/ResonanceGrip_20261220/Materials/M_HRX8M_ErgonomicGrip": {
+    "size": 12486,
+    "sha256": "c32a5d0fd6e22bc2f989bcda7a2d7ddb0190f5794b8e26c9263ea32dae602b53"
+  },
+  "/Game/Weapons/ResonanceGrip_20261220/Meshes/SM_HRX8M_A762": {
+    "size": 749436,
+    "sha256": "57d6ee1251170061ad3c15ef67aa5b6252e72f28d56664b011b2db2546329b71"
+  },
+  "/Game/Weapons/ResonanceGrip_20261220/Meshes/SM_HRX8M_AKM": {
+    "size": 778990,
+    "sha256": "9ee63b8d239555c481a59455755c0e17ac0140146177656d60e0e565c21b4402"
+  },
+  "/Game/Weapons/TacticalDevices20260913/M249_R3/SM_M249_R3_RightRail": {
+    "size": 364311,
+    "sha256": "59e1d375502a773e6a0350c03c49d426e12a008e0f3d625d96a1c338d16003b1"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Materials/M_SD01_Arc": {
+    "size": 26350,
+    "sha256": "15c296973241291254618a6157460e8a49b4dc533c53c1dcddaa11978c7887a1"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Materials/M_SD01_Graphite_4K": {
+    "size": 13031,
+    "sha256": "2568af4a22301b205ba374c8dfbe938988ff660a00d6747e07d220ecea9d4a85"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Materials/M_SD01_MachinedSeat_4K": {
+    "size": 8163,
+    "sha256": "118d953fa32e74beebab9dca25db0e5b8b89b2de376f2399deb325e96bf883a0"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_A762_0_1": {
+    "size": 3365340,
+    "sha256": "df364e48a7aceeedd2b26d5ef4fab668db2e68bf30230fdf96916d457482df69"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_A762_0_2": {
+    "size": 3365770,
+    "sha256": "2f76656220bdd45b82da37e079a75030fc87425a76683c41e13f3b7659bd3918"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_A762_1_1": {
+    "size": 3084042,
+    "sha256": "c2edaace89fd7edc9ea25bc1b89099012b8c7faf9ba96399c7236204989f4ae8"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_A762_1_2": {
+    "size": 3084006,
+    "sha256": "93beaf72684346c0be300c1c7f97f61b599e8bd4ce995b7742d1ceff176df207"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_A762_2_1": {
+    "size": 3389710,
+    "sha256": "191aca09f8d5f0d7d5326c78bce61fc825affc919f8c620b757115b599e1f284"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_AKM_0_1": {
+    "size": 3842460,
+    "sha256": "9b484b33be5c9869175fc0793784471041feb39bebf3655f9957c38d92e46734"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_AKM_1_1": {
+    "size": 3318672,
+    "sha256": "30d3004fe3f0f61f1b3e5ceb8bd7b7eecaf54862668636776ddb9cd78f9fff48"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_AKM_2_1": {
+    "size": 3320997,
+    "sha256": "80eb14c1b526246f22a91810db971ce71e59d29401515cb5283da649fb972702"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_AKM_2_2": {
+    "size": 3319640,
+    "sha256": "e47b8f425ecbef671de5fe7b995a83194f6757a5694d0b3904487dd6658fce5c"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_ASH12_0_1": {
+    "size": 3395394,
+    "sha256": "796975e62e2bf5cbe9298696d389f450e7784a9b8454f96c6541d72a5dc700ea"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_ASH12_0_2": {
+    "size": 3397699,
+    "sha256": "4abdc8e6cb66af3cb32f491f6da05dc8277aab7c1a714503e04a80408883367d"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_ASH12_1_1": {
+    "size": 3346562,
+    "sha256": "044c947e0d393db71d07b4e5206c72a7f3d06d9237650d1539b97be0e40ce25f"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_ASH12_1_2": {
+    "size": 3346441,
+    "sha256": "a04a3ac4be8a54e37caf8fbbf660326151f559266afbd93dc1bd49bf43ce0952"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_ASH12_2_1": {
+    "size": 3355750,
+    "sha256": "4049cfd9faea13d45ebe6a295abd280f0681b19479284c81729886b5f3a34194"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_ASH12_2_2": {
+    "size": 3376085,
+    "sha256": "450828243793d55cc601bfd9755e717b653d30cd4e795d1a2ebf71090210b342"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_HK416_0_1": {
+    "size": 3380616,
+    "sha256": "7c89ebaa7a201939b614dfee136104ede346f754a4a00035e3a7c49fb0236936"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_HK416_0_2": {
+    "size": 3391163,
+    "sha256": "ec3227dfc43b87fa0c3f3e25166dc28019cd5228c9618e5c507a7fd2ff6dd3d9"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_HK416_1_1": {
+    "size": 3355498,
+    "sha256": "fa15e9e1e19a716ed5414cf31b4c12360ec7b7b319e58526d14ddcf823aa0b33"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_HK416_2_1": {
+    "size": 3366588,
+    "sha256": "ce8da9b43b1ca402c8eeab5765050c2835481b6f9c679ac89fd03024dfbd050c"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_LMG201_0_1": {
+    "size": 3320690,
+    "sha256": "5e74746d74e8dbf1e08b9cb7c74d4d4dcae32d96987bc0f120af9ec2317f9281"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_M16_0_1": {
+    "size": 3352097,
+    "sha256": "d9567137043a59b9a0f76e781a8ca8ee4cc92696b3e4ec3528ba2a8822101c41"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_M16_1_1": {
+    "size": 3356171,
+    "sha256": "196829c7a3dceffeb4c0cc48e7dbd0f1b0121596dba111179fc0328e6384c859"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_M16_2_1": {
+    "size": 3273747,
+    "sha256": "ba77222c4b6b17f110076775c1b1fb627992842620603bf4c265774b84446fba"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_M24_advanced_action_1": {
+    "size": 4054382,
+    "sha256": "ba9937990e052d518be1a1e7f6106639a90b51009a594544cdd40ca6cd4f689d"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_M4_0_1": {
+    "size": 3362777,
+    "sha256": "d9537974b37df35499fb928bb1b4259cad9f017ecbbb2e5f7761a30f9b04bdf5"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_M4_1_1": {
+    "size": 3370184,
+    "sha256": "3d35accb6c1de9ba57794a913bc821ae5b277c0b65e076b50cc0ee214326a0ef"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_M4_2_1": {
+    "size": 3372770,
+    "sha256": "11a4fd76fc8031944ab88777aadf267aaeca7297a16d08ff92b6536897da94cc"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_M870_1": {
+    "size": 4200897,
+    "sha256": "e6c043e8efc62c477ec8887e2cd7140bff347dbc5d1ff4206e72737f48ad408b"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_PKM_1": {
+    "size": 4089034,
+    "sha256": "89f904b5bddde38ac545d9687bba091a0671e1abddd67e79afd410f843462491"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_PKM_2": {
+    "size": 4129354,
+    "sha256": "357b6990d2a9afc2acee840ceda7df61ef0ffeb4749fb2521952d79f594e52ef"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_QBZ191_0_1": {
+    "size": 3341212,
+    "sha256": "19e3f3f323eca65a22fbfce5543204134bf8791d2fe3942bf915461661cb6b74"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_QBZ191_0_2": {
+    "size": 3353769,
+    "sha256": "847a77c153c9df4e4144b84e0210d7b169a96bea350c8958b2a12222f7b64271"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_QBZ191_1_1": {
+    "size": 3387864,
+    "sha256": "84ed479c77247f52b9c1a5e96acf1b65e42c44aa71390c4f5ffbaaf94cda5cb9"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_QBZ191_1_2": {
+    "size": 3387697,
+    "sha256": "7e5aa34cfbdfd794d7416e5ab891cc71265a72194a4d45479bb0816515c05746"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_QBZ191_2_1": {
+    "size": 3370856,
+    "sha256": "9ede88df89524cc540e97efbf24e6dbf95fc593db1f98d3df5abc5e4358f12cc"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_S12K_0_1": {
+    "size": 3591292,
+    "sha256": "e90b52aecc85881e2eedf8feb9dfd601bba2697728fb8eac06154566a848480a"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_S12K_0_2": {
+    "size": 3596613,
+    "sha256": "7f7cea3a6ee696b585235cf316a35d18c5aaca604bb77cb7e8ca9d26ac416d6f"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_SVCH_1": {
+    "size": 4079637,
+    "sha256": "5fdd4c7cad892ff3d292485ee5821f880ba8197760d99223186f547d683958d9"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_SVCH_2": {
+    "size": 4093441,
+    "sha256": "6af6a593677c18e71eefd29586c434af684816205e1fe761c1c6c49bacf1adf9"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_SVD_1": {
+    "size": 4089806,
+    "sha256": "c5bb50acb751b243b7378d4e03e3a00b7712f6acc6cffae6ad1b616f7194e118"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_SVD_2": {
+    "size": 4093457,
+    "sha256": "1585055a915ff3f06d9f0def10a301d8aa8950ab74e8c41ce4e4863c3ff436cc"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_Super90": {
+    "size": 4075476,
+    "sha256": "1498b39b8157eb6ef292e42ed6450d5e469183ad466bddac9bcdd95502907a75"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Textures/T_SD01_BaseColor_4K": {
+    "size": 8082141,
+    "sha256": "6db7101ea5bdb00cfb23f904fabbed7dbb45cbe1ce8ffb1bc28e21413847a251"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Textures/T_SD01_Emissive_4K": {
+    "size": 955147,
+    "sha256": "be7552996f353a79046eb87b3a95342b9774916c2bc15cb521fffdc6d05c95ef"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Textures/T_SD01_FieldMask_4K": {
+    "size": 46596,
+    "sha256": "498568b7e2d0d05f15f0e0d8201fa8ea051756e25d24d5f0777d43915bf85a4d"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Textures/T_SD01_NormalDX_4K": {
+    "size": 10682382,
+    "sha256": "05e1b2884b9d19b2abe9ceea9f0719fd6f109cd200ef5d8b206d8239bbca4c60"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Textures/T_SD01_ORM_4K": {
+    "size": 12427279,
+    "sha256": "8e367d73100a4ebed5c2183a949af4ada60cd45467970adf84ecdeca4dbb4023"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Textures/T_SD01_Seat_BaseColor_4K": {
+    "size": 10496556,
+    "sha256": "bf672146de1375022ff75e90307a9705f507b0210f4068c6e3f4e00e82f0bde7"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Textures/T_SD01_Seat_NormalDX_4K": {
+    "size": 15350309,
+    "sha256": "e133b87af60f54d56b8a0adfa471124ef974863571ca0deb2337242edc68b0ca"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Textures/T_SD01_Seat_ORM_4K": {
+    "size": 12458730,
+    "sha256": "8415bd0af0829ce5f25620bf77587c810b53d964828460aad70eb9e824259338"
+  }
+}

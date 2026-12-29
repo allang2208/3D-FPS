@@ -65,7 +65,7 @@ void AFPSGAMECharacter::SetGunsmithOpticVariant(const FString& Variant)
         else if (bHolographicOptic && OpticVariant == TEXT("prism_scope_2x"))
             PrismScope2XAssets::Seat(HolographicOptic.Get(), ActiveInventoryWeaponDefinition);
         else if (bHolographicOptic && OpticVariant == TEXT("holographic"))
-            HolographicOpticAssets::Seat(HolographicOptic.Get(), ActiveInventoryWeaponDefinition, RidgeRail != nullptr);
+            HolographicOpticAssets::Seat(HolographicOptic.Get(), ActiveInventoryWeaponDefinition, RidgeRail != nullptr, AKMViewmodel.Get());
         if (ActiveInventoryWeaponDefinition != AKMRedRidge::Weapon) return;
         if (RidgeRail) AKMRedRidge::SetIronSightPose(RidgeRail, bHolographicOptic);
         if (AKMBlackFalcon::InstalledOn(AKMViewmodel) && AKMBlackFalcon::SetFactorySightPose(AKMViewmodel,!bHolographicOptic))

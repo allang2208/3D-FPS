@@ -125,13 +125,15 @@ void UGunsmithSystem::Initialize(FSubsystemCollectionBase& Collection)
         const TSharedPtr<FJsonObject>* Common=nullptr;
         bool InheritCommonOptions=true;
         O->TryGetBoolField(TEXT("inherit_common_options"),InheritCommonOptions);
-        if((InheritCommonOptions||W.Id==TEXT("ue_m24"))&&Catalog->TryGetObjectField(TEXT("common_options"),Common))
+        const bool bM249RightSeat=W.Id==TEXT("ue_m249");
+        const bool b725Clamp=W.Id==TEXT("ue_725");
+        if((InheritCommonOptions||W.Id==TEXT("ue_m24")||bM249RightSeat||b725Clamp)&&Catalog->TryGetObjectField(TEXT("common_options"),Common))
         {
             auto Options=O->GetObjectField(TEXT("options"));
             for(const auto& Slot:(*Common)->Values)
             {
                 // M24 opts into common tactical devices through its advanced chassis.
-                if(!InheritCommonOptions&&Slot.Key!=TacticalDeviceVariants::PrimarySlot)continue;
+                if((!InheritCommonOptions||bM249RightSeat)&&Slot.Key!=TacticalDeviceVariants::PrimarySlot)continue;
                 W.Allowed.AddUnique(FString(*Slot.Key));
                 TArray<TSharedPtr<FJsonValue>> Merged;
                 const TArray<TSharedPtr<FJsonValue>>* Existing=nullptr;
@@ -139,6 +141,9 @@ void UGunsmithSystem::Initialize(FSubsystemCollectionBase& Collection)
                 for(const auto& Entry:Slot.Value->AsArray())
                 {
                     const FString Id=Entry->AsObject()->GetStringField(TEXT("id"));
+                    if(b725Clamp && (Slot.Key!=TacticalDeviceVariants::PrimarySlot || Id!=SecondaryShield::Id))continue;
+                    if(bM249RightSeat&&Id!=TacticalDeviceVariants::BlessedLaser&&Id!=SecondaryShield::Id)continue;
+                    if(Id==SecondaryShield::Id&&!SecondaryShield::Supports(W.Id))continue;
                     if(Slot.Key==TEXT("optic")&&Id==ThermalScopeAssets::Id&&!ThermalScopeAssets::SupportsWeapon(W.Id))continue;
                     if(Slot.Key==TEXT("optic")&&Id==EOTech552Assets::Id&&!EOTech552Assets::SupportsWeapon(W.Id))continue;
                     if(Slot.Key==TEXT("optic")&&Id==LPVO1to6XAssets::Id&&!LPVO1to6XAssets::SupportsWeapon(W.Id))continue;
@@ -227,6 +232,7 @@ void UGunsmithSystem::Initialize(FSubsystemCollectionBase& Collection)
         W.Base.Damage=Num(B,TEXT("damage"),25);W.Base.Speed=Num(B,TEXT("bullet_speed"),90);W.Base.Range=Num(B,TEXT("effective_range"),40);
         for(const auto& S:O->GetObjectField(TEXT("options"))->Values){TArray<FGunsmithOption> Options;
             for(const auto& Entry:S.Value->AsArray()){const auto P=Entry->AsObject();FGunsmithOption A;A.Id=P->GetStringField(TEXT("id"));
+                if(A.Id==SecondaryShield::Id&&!SecondaryShield::Supports(W.Id))continue;
                 if(S.Key==TEXT("optic")&&A.Id==ThermalScopeAssets::Id&&!ThermalScopeAssets::SupportsWeapon(W.Id))continue;
                 if(S.Key==TEXT("optic")&&A.Id==EOTech552Assets::Id&&!EOTech552Assets::SupportsWeapon(W.Id))continue;
                 if(S.Key==TEXT("optic")&&A.Id==LPVO1to6XAssets::Id&&!LPVO1to6XAssets::SupportsWeapon(W.Id))continue;
@@ -342,6 +348,10 @@ FGunsmithParts UGunsmithSystem::Normalize(const FString& D,const FGunsmithParts&
                 Result.Add(Slot,Id);
         }
     // Single-station bodies keep an existing primary or inherit a lone secondary.
+    // One generator per item even for legacy saves and directly supplied part maps.
+    if(Result.FindRef(TacticalDeviceVariants::PrimarySlot)==SecondaryShield::Id
+        &&Result.FindRef(TacticalDeviceVariants::SecondarySlot)==SecondaryShield::Id)
+        Result.Remove(TacticalDeviceVariants::SecondarySlot);
     if(SingleByReceiver(D,Result))
     {
         const FString Secondary=Result.FindRef(TacticalDeviceVariants::SecondarySlot);
@@ -662,6 +672,13 @@ FString UGunsmithSystem::OptionLockReason(const FString& Slot,const FString& Id)
             return TEXT("传说枪身保留专属后托，可切换托腮板");
         if(Slot==TEXT("magazine") && !ASH12Eclipse::AllowsMagazine(Body,Id))
             return ASH12Eclipse::IsLegend(Body)?TEXT("仅可安装当前枪身的专属弹匣"):TEXT("请先安装对应传说枪身");
+    }
+    if(Id==SecondaryShield::Id&&TacticalDeviceVariants::IsSlot(Slot))
+    {
+        const TCHAR* Other=Slot==TacticalDeviceVariants::PrimarySlot?TacticalDeviceVariants::SecondarySlot:TacticalDeviceVariants::PrimarySlot;
+        if(Preview.FindRef(Other)==Id)return TEXT("每把枪只能安装一台次级护盾发生装置");
+        if(DefinitionId==TEXT("ue_m24")&&!M24Attachments::AdvancedInterfacesUnlocked(Preview))
+            return TEXT("需先安装先进枪机系统");
     }
     if(Slot==TacticalDeviceVariants::SecondarySlot&&Id!=TEXT("false")&&SingleByReceiver(DefinitionId,Preview))
         return TEXT("当前枪身仅支持一件战术挂件");

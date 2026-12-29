@@ -48,6 +48,7 @@ inline FString DevicePath(const FString& IdValue)
     if(IdValue==TEXT("flashlight"))return PartPath(TEXT("FL01"));
     if(IdValue==TEXT("laser"))return PartPath(TEXT("RL01"));
     if(IdValue==TEXT("blessed_laser"))return PartPath(TEXT("BL01"));
+    if(IdValue==TEXT("secondary_shield"))return PartPath(TEXT("SD01"));
     return {};
 }
 struct FOptic

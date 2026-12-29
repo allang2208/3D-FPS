@@ -3,6 +3,7 @@
 #include "../WorldGeneration/VillageOilCarry.h"
 #include "TacticalDeviceVariants.h"
 #include "RedLaserAssets.h"
+#include "OverUnder725Fittings.h"
 #include "RailLockAssets.h"
 #include "ASH12DirectFit.h"
 #include "M4EnergyAccelerator.h"
@@ -16,6 +17,8 @@
 #include "G18WeaponAssets.h"
 #include "PitViper2011WeaponAssets.h"
 #include "LMG201Attachments.h"
+#include "M249TacticalSeat.h"
+#include "M249WeaponAssets.h"
 #include "A762Attachments.h"
 #include "A762Amethyst.h"
 #include "A762EMRail.h"
@@ -132,7 +135,7 @@ FTransform AKMModernChassisMount(const FString& Kind,bool RightRail)
 FTransform M16BottomRailMount(const FString& Kind,const USkeletalMeshComponent* Rifle)
 {
     const bool Flashlight=Kind==TEXT("flashlight");
-    const double PadY=Kind==TacticalDeviceVariants::BlessedLaser?31.24774:Flashlight?31.90261:31.97367;
+    const double PadY=(Kind==TacticalDeviceVariants::BlessedLaser||Kind==SecondaryShield::Id)?31.24774:Flashlight?31.90261:31.97367;
     const FVector Pad(2.2937,PadY,Flashlight?7.60058:7.59994);
     const FMatrix Axes(FVector(0.,0.,-1.),FVector(0.,1.,0.),FVector(1.,0.,0.),FVector::ZeroVector);
     constexpr double ContactGap=.002;
@@ -369,6 +372,7 @@ void UTacticalDeviceComponent::ConfigureWorld(const FString& Variant,USkeletalMe
 void UTacticalDeviceComponent::Configure(const FString& Family,const FString& RequestedVariant,USkeletalMeshComponent* Rifle,bool Enabled,bool OppositeSide)
 {
     HideEffects();Kind=RequestedVariant;Host=Rifle;
+    if(Body)Body->ComponentTags.Remove(SecondaryShield::DeviceTag);
     const FString Variant=TacticalDeviceVariants::MeshVariant(RequestedVariant);
     // The world body publishes its posed weapon after the first-person rig.
     // Read the emitter only after that pose and its attached parts are current.
@@ -385,11 +389,16 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
     const bool bQBZ=Family==TEXT("QBZ191");
     const bool bA762=Family==TEXT("A762");
     const bool bLMG201=Family==TEXT("LMG201");
+    const bool bM249=Family==TEXT("M249");
     const bool bAKM=Family==TEXT("AKM");
     const bool bAKMSingle=bAKM&&!AKMBlackFalcon::InstalledOn(Rifle);
-    const bool bSingle=bM4SingleRail||bHKSingle||bAKMSingle||Family==TEXT("M16")||(bQBZ&&QBZ191Argent::On(Rifle))||(bA762&&A762Amethyst::InstalledOn(Rifle));
-    const bool Active=!(bSingle&&OppositeSide)&&Enabled&&Rifle&&Rifle->GetSkeletalMeshAsset()&&(Variant==TEXT("laser")||Variant==TEXT("flashlight"));
-    SetComponentTickEnabled(Active&&GetNetMode()!=NM_DedicatedServer);
+    const bool bOverUnder=Family==TEXT("725") && OverUnder725::Matches(Rifle);
+    const bool bSingle=bOverUnder||bM249||bM4SingleRail||bHKSingle||bAKMSingle||Family==TEXT("M16")||(bQBZ&&QBZ191Argent::On(Rifle))||(bA762&&A762Amethyst::InstalledOn(Rifle));
+    const bool bGenerator=Kind==SecondaryShield::Id;
+    const bool Active=(!bOverUnder||!OverUnder725::DevicePath(Kind).IsEmpty())&&!(bSingle&&OppositeSide)&&Enabled&&Rifle&&Rifle->GetSkeletalMeshAsset()&&TacticalDeviceVariants::IsDevice(Variant);
+    // A generator is a passive mesh. Its charge is driven by the replicated shield,
+    // with no independent beam tick, laser sample, light or line trace.
+    SetComponentTickEnabled(Active&&!bGenerator&&GetNetMode()!=NM_DedicatedServer);
     if(!Active)
     {
         // Retired parts cannot contribute to the source schema. Temporary aim,
@@ -406,7 +415,7 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
     // Super90's WPN_root up axis is not the gun's up axis. Projecting its sight
     // line onto that plane sends the hip beam down; the fitted sockets encode
     // the actual barrel axis and follow the same native root through all poses.
-    bUseAuthoredEmitterAxis=RSH||Family==TEXT("Super90")||Family==TEXT("M870")||Family==TEXT("Saiga12K")||Family==TEXT("M24");
+    bUseAuthoredEmitterAxis=bOverUnder||RSH||Family==TEXT("Super90")||Family==TEXT("M870")||Family==TEXT("Saiga12K")||Family==TEXT("M24");
     const bool Revolver=Family==TEXT("DanWesson715");
     const bool PitViper=Family==TEXT("PitViper2011");
     const bool Pistol=Family==TEXT("M1911")||Family==TEXT("G18")||PitViper||Revolver||RSH;
@@ -421,7 +430,17 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
     FString DirectPath;
     FName DirectPivotName=NAME_None;
     FTransform StationFrame=FTransform::Identity;
-    if(bM4SingleRail)
+    if(bM249)
+    {
+        DirectPath=M249TacticalSeat::DevicePath(Kind);
+        StationFrame=M249TacticalSeat::Mount(Kind);
+    }
+    else if(bOverUnder)
+    {
+        DirectPath=OverUnder725::DevicePath(Kind);
+        StationFrame=OverUnder725::SeatFrame(Rifle);
+    }
+    else if(bM4SingleRail)
     {
         const int32 Index=M4FrostArcane::InstalledOn(Rifle)?1:M4EnergyAccelerator::InstalledOn(Rifle)?2:0;
         DirectPath=RailLockAssets::Mesh(TEXT("M4"),Index,false,Kind);
@@ -476,11 +495,19 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
     // for shared behaviour, but the fitted BL-01 uses its own shoe and sockets.
     const AFPSGAMECharacter* Player=Cast<AFPSGAMECharacter>(GetOwner());
     const FString FallbackDefinition=DefinitionForTacticalFamily(Family,Player);
-    const FString FittedLaser=!DirectPath.IsEmpty()?FString():AKMModern
+    const FString FittedLaser=!DirectPath.IsEmpty()?FString():bGenerator
+        ? (M16BottomRail?SecondaryShield::Direct(TEXT("M16"),M16DirectFit::BodyIndex(Rifle),false)
+            :SecondaryShield::Fitted(SVCHWeaponAssets::Matches(Rifle)?FString(TEXT("SVCH")):Family,OppositeSide))
+        :AKMModern
         ?RedLaserAssets::ForParts(TEXT("ue_akm"),AKMBlackFalcon::Id,OppositeSide,Kind)
         :Family==TEXT("HK416")?RedLaserAssets::ForParts(HK416SilentHunter::Weapon,TEXT("false"),OppositeSide,Kind)
         :RedLaserAssets::ForMesh(Rifle,FallbackDefinition,OppositeSide,Kind);
     bUseAuthoredEmitterAxis|=!FittedLaser.IsEmpty()||!DirectPath.IsEmpty();
+    if(bGenerator&&DirectPath.IsEmpty()&&FittedLaser.IsEmpty())
+    {
+        if(Body){Body->EmptyOverrideMaterials();Body->SetStaticMesh(nullptr);AssetPath.Reset();}
+        return;
+    }
     const FString Path=!DirectPath.IsEmpty()?DirectPath:!FittedLaser.IsEmpty()?FittedLaser
         :!Pistol?TacticalDeviceVariants::FittedMeshPath(MeshFamily,Kind,M16BottomRail?false:OppositeSide)
         :Kind==TacticalDeviceVariants::BlessedLaser?TacticalDeviceVariants::BlessedMeshPath(Family)
@@ -493,7 +520,7 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
         Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);Body->SetCastShadow(false);Body->bReceivesDecals=false;
         Body->SetAffectDynamicIndirectLighting(false);Body->SetAffectDistanceFieldLighting(false);
         Body->SetVisibleInRayTracing(false); // The world-body copy owns reflections.
-        Body->SetupAttachment(Rifle,TEXT("WPN_root"));Body->RegisterComponent();
+        Body->SetupAttachment(Rifle,bOverUnder?OverUnder725::BarrelJoint:FName(TEXT("WPN_root")));Body->RegisterComponent();
         AddTickPrerequisiteComponent(Rifle);
     }
     if(AssetPath!=Path||!Body->GetStaticMesh())
@@ -520,10 +547,10 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
         }
     }
     // Reused components inherit the current host, including when leaving RSH.
-    if(!bWorldPresentation)Body->AttachToComponent(Rifle,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));
+    if(!bWorldPresentation)Body->AttachToComponent(Rifle,FAttachmentTransformRules::KeepRelativeTransform,bOverUnder?OverUnder725::BarrelJoint:FName(TEXT("WPN_root")));
     Body->SetOnlyOwnerSee(Rifle->bOnlyOwnerSee);
     Body->SetFirstPersonPrimitiveType(Rifle->FirstPersonPrimitiveType);
-    FTransform Mount=AKMModern?AKMModernChassisMount(Kind,OppositeSide):M16BottomRail?M16BottomRailMount(Kind,Rifle):M24?M24Attachments::Mount(Rifle):M870?M870TacticalAssets::Mount(Rifle):Super90?Super90TacticalMount(Rifle):RSH?RSH12TacticalAssets::Mount():bHK416?HK416TacticalMount(Rifle,Kind,OppositeSide):ASH?StationFrame:Pistol?PistolTacticalMount(Rifle,PitViper):FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f));
+    FTransform Mount=AKMModern?AKMModernChassisMount(Kind,OppositeSide):M16BottomRail?M16BottomRailMount(Kind,Rifle):M24?M24Attachments::Mount(Rifle):M870?M870TacticalAssets::Mount(Rifle):Super90?Super90TacticalMount(Rifle):RSH?RSH12TacticalAssets::Mount():bHK416?HK416TacticalMount(Rifle,Kind,OppositeSide):ASH?StationFrame:Pistol?PistolTacticalMount(Rifle,PitViper||DesertEagle):FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f));
     if(bM4SingleRail)
         Mount=M4RightTacticalMount(Rifle,Kind);
     else if(bA762)
@@ -541,7 +568,12 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
     }
     if(!bWorldPresentation)
     {
-        if(!DirectPath.IsEmpty() && Body->GetStaticMesh())
+        if(bM249||bOverUnder)
+        {
+            // Use the baked slot origin exactly once.
+            Mount=StationFrame;
+        }
+        else if(!DirectPath.IsEmpty() && Body->GetStaticMesh())
         {
             static const TMap<FName,FVector> NativePivotMM={
 #include "RailLockOffsets.inl"
@@ -557,9 +589,12 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
                     : FQuat::Identity;
                 if(ASH)
                 {
-                    // Roseline's lower module has its quarter turn baked into geometry and sockets.
+                    // RL/BL/FL bake the Roseline under-rail turn during the UE merge.
+                    // SD-01 uses the original unrotated cast, including its two sockets.
                     const double Roll=OppositeSide && !ASH12Eclipse::RoseOn(Rifle)?UE_DOUBLE_PI:0.;
                     Axes=FQuat(FVector::UpVector,-UE_DOUBLE_HALF_PI)*FQuat(FVector::RightVector,Roll);
+                    if(bGenerator&&OppositeSide&&ASH12Eclipse::RoseOn(Rifle))
+                        Axes=Axes*FRotator(-90.,0.,0.).Quaternion();
                 }
                 Mount=FTransform(Axes,*Pivot*.1)*StationFrame;
             }
@@ -567,6 +602,11 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
         Body->SetRelativeTransform(Mount);
     }
     Body->SetVisibility(!bPresentationHidden&&Body->GetStaticMesh()!=nullptr);
+    if(bGenerator)
+    {
+        if(Body->GetStaticMesh())Body->ComponentTags.AddUnique(SecondaryShield::DeviceTag);
+        return;
+    }
     // A prior possession may have populated the other laser material. Refresh that
     // cache on a kind change, but never allocate local FX on a remote authority pawn.
     const auto* LocalPawn=Cast<AFPSGAMECharacter>(GetOwner());
@@ -575,7 +615,7 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
 }
 void UTacticalDeviceComponent::InitializeEffects()
 {
-    if(GetNetMode()==NM_DedicatedServer)return;
+    if(GetNetMode()==NM_DedicatedServer||Kind==SecondaryShield::Id)return;
     if(Kind==TEXT("flashlight"))
     {
         if(!Light)
@@ -666,7 +706,7 @@ void UTacticalDeviceComponent::TickComponent(float Delta,ELevelTick Type,FActorC
     auto* RayHost=NativeRay?Host.Get():VisibleHost;
     // M24 stays in ADS during its shot/bolt clip. The laser follows the fitted
     // rail through both magazine reloads and that clip, even while aim is allowed.
-    const bool bFollowM24Action=NativeRay&&C->IsM24Weapon()&&(C->IsReloading()||C->IsRevolverFireActionPlaying());
+    const bool bFollowM24Action=NativeRay&&(C->IsM24Weapon()||OverUnder725::Matches(RayHost))&&(C->IsReloading()||C->IsRevolverFireActionPlaying());
     FTransform PosedDeviceWorld;
     if(bFollowM24Action)PosedDeviceWorld=RayDevice->GetRelativeTransform()*RayHost->GetSocketTransform(RayDevice->GetAttachSocketName());
     const auto RaySocket=[&](FName Socket)
@@ -804,12 +844,12 @@ void AFPSGAMECharacter::SetGunsmithTactical(const FString& Variant,const FString
     const bool bBridge=(bUseQBZ191&&QBZ191Argent::On(AKMViewmodel))||A762Amethyst::InstalledOn(AKMViewmodel)
         ||HK416SilentHunter::InstalledOn(AKMViewmodel)||HK416HeavyHydraulic::InstalledOn(AKMViewmodel)
         ||(AKMSoviet::Matches(AKMViewmodel)&&!AKMBlackFalcon::InstalledOn(AKMViewmodel));
-    const FString Family=IsM24Weapon()?TEXT("M24"):IsSaiga12KWeapon()?TEXT("Saiga12K"):IsM870Weapon()?TEXT("M870"):IsSuper90Weapon()?TEXT("Super90"):IsRSH12Weapon()?TEXT("RSH12"):IsHK416Weapon()?TEXT("HK416"):IsPitViperWeapon()?TEXT("PitViper2011"):IsG18Weapon()?TEXT("G18"):LMG201WeaponAssets::Matches(AKMViewmodel)?TEXT("LMG201"):SVDWeaponAssets::Matches(AKMViewmodel)?TEXT("SVD"):PKMLowpolyWeaponAssets::Matches(AKMViewmodel)?TEXT("PKM"):A762WeaponAssets::Matches(AKMViewmodel)?TEXT("A762"):bUseM16?TEXT("M16"):bUseASH12?TEXT("ASH12"):bUseDanWesson715?TEXT("DanWesson715"):bUseM1911?TEXT("M1911"):bUseQBZ191?TEXT("QBZ191"):AKMSoviet::Matches(AKMViewmodel)?TEXT("AKM"):TEXT("M4");
+    const FString Family=OverUnder725::Matches(AKMViewmodel.Get())?TEXT("725"):M249WeaponAssets::Matches(AKMViewmodel)?TEXT("M249"):IsM24Weapon()?TEXT("M24"):IsSaiga12KWeapon()?TEXT("Saiga12K"):IsM870Weapon()?TEXT("M870"):IsSuper90Weapon()?TEXT("Super90"):IsRSH12Weapon()?TEXT("RSH12"):IsHK416Weapon()?TEXT("HK416"):IsPitViperWeapon()?TEXT("PitViper2011"):IsG18Weapon()?TEXT("G18"):LMG201WeaponAssets::Matches(AKMViewmodel)?TEXT("LMG201"):SVDWeaponAssets::Matches(AKMViewmodel)?TEXT("SVD"):PKMLowpolyWeaponAssets::Matches(AKMViewmodel)?TEXT("PKM"):A762WeaponAssets::Matches(AKMViewmodel)?TEXT("A762"):bUseM16?TEXT("M16"):bUseASH12?TEXT("ASH12"):bUseDanWesson715?TEXT("DanWesson715"):bUseM1911?TEXT("M1911"):bUseQBZ191?TEXT("QBZ191"):AKMSoviet::Matches(AKMViewmodel)?TEXT("AKM"):TEXT("M4");
     auto ConfigureSlot=[&](TObjectPtr<UTacticalDeviceComponent>& Device,const FString& Id,bool Opposite)
     {
         if(!Device)
         {
-            if(!TacticalDeviceVariants::IsLaser(Id)&&Id!=TEXT("flashlight"))return;
+            if(!TacticalDeviceVariants::IsDevice(Id))return;
             Device=NewObject<UTacticalDeviceComponent>(this,Opposite?TEXT("SecondaryTacticalDevice"):TEXT("TacticalDevice"));
             Device->RegisterComponent();
         }

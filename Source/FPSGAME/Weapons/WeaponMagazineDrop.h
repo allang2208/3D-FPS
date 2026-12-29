@@ -10,6 +10,8 @@ class UWorld;
 
 namespace WeaponMagazineDrop
 {
+    // Fixed observer slot, driven by the existing body motion sample.
+    inline const FName AKIncomingBox(TEXT("AKIncomingBox"));
     inline constexpr int32 MaxActiveDroppedMagazines = 24;
     inline constexpr float DefaultLifeSpanSeconds = 15.f;
 

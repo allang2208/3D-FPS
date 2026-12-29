@@ -66,7 +66,7 @@ namespace M4A1MW19Assets
     inline constexpr float DrumReloadInsert = 1.800f;
     inline constexpr float DrumReloadEmptyInsert = 1.667f;
     inline constexpr float DrumReloadEmptyCycleBegin = 1.983f;
-    inline constexpr float DrumReloadEmptyReady = 2.390f;
+    inline constexpr float DrumReloadEmptyReady = 143.5f / 60.0f;
 
     // R5 Large Drum drop release & pickup frames (60 Hz source clock):
     // Tactical drum reload is a retained two-phase swap (9999.f; residual offscreen drop at f56).
@@ -77,7 +77,7 @@ namespace M4A1MW19Assets
     inline constexpr float DrumEmptyReleaseFrame = 44.0f;
     inline constexpr float DrumEmptyPickupFrame = 45.0f;
 
-    // Exact hand_l-local transform of incoming fresh drum during reload_empty_drum f24..f45 (0.000 mm handoff at f45!)
+    // Exact hand_l-local transform of incoming fresh drum during reload_empty_drum f24..f45 (0.000 mm handoff at f45, 0 BVH clip!)
     inline FTransform KnockoutDrumRelativeTransform(const FString& Definition)
     {
         if (Definition == TEXT("ue_qbz191"))
@@ -91,12 +91,77 @@ namespace M4A1MW19Assets
     // Bolt-catch release timing for idle_empty -> bolt closed presentation during reload
     inline float BoltClosedTime(bool bDrum) { return bDrum ? DrumReloadEmptyReady : ReloadEmptyReady; }
 
+    // R8 regular maps the donor's frames 102..162 to 84..144. The drum
+    // take stretched those same 60 frames over 201..283, then R5 removed
+    // 68 frames before the strike. Undo that stretch only around impact.
+    inline constexpr float DrumSlapRate = 82.f / 60.f;
+    inline constexpr float SlapBegin = 85.f / 60.f;
+    inline constexpr float SlapLength = 15.f / 60.f;
+    inline constexpr float DrumSlapBegin = (133.f + DrumSlapRate) / 60.f;
+
+    inline constexpr float DrumSlapSeconds(float Regular)
+    {
+        return DrumSlapBegin + (Regular - SlapBegin) * DrumSlapRate;
+    }
+
+    // One reference take for hand, receiver, bolt and eye. The incoming
+    // drum and grip recovery remain entirely on the magazine-specific clip.
+    struct FEmptySlap
+    {
+        float Seconds;
+        float Weight;
+    };
+
+    inline FEmptySlap EmptySlap(float Source, bool bDrum)
+    {
+        const float Regular = bDrum ? SlapBegin + (Source - DrumSlapBegin) / DrumSlapRate : Source;
+        const float Weight = FMath::SmoothStep(SlapBegin, 87.f / 60.f, Regular)
+            * (1.f - FMath::SmoothStep(97.f / 60.f, SlapBegin + SlapLength, Regular));
+        return {Regular, Weight};
+    }
+
+    // Keep cycle start, ready, grip recovery and duration on the authority's
+    // linear clock. Only the pose and its synchronous cues change speed.
+    inline float EmptySlapSourceTime(float Elapsed, float Duration, float Length, bool bDrum)
+    {
+        const float Linear = FMath::Clamp(Elapsed / Duration, 0.f, 1.f) * Length;
+        const float Cycle = bDrum ? DrumReloadEmptyCycleBegin : ReloadEmptyCycleBegin;
+        const float Ready = BoltClosedTime(bDrum);
+        const float Catch = bDrum ? 2.720f : 1.880f;
+        if (Linear <= Cycle || Linear >= Catch || Length < Catch || (!bDrum && Duration == Length))
+            return Linear;
+
+        const float Rate = bDrum ? DrumSlapRate : 1.f;
+        const float Lead = (Ready - (bDrum ? DrumSlapBegin : SlapBegin)) / Rate;
+        const float Scale = Duration / Length;
+        const float Relative = Elapsed - Ready * Scale;
+        const bool bBefore = Relative < 0.f;
+        const float Span = bBefore ? Ready - Cycle : Catch - Ready;
+        const float Distance = FMath::Abs(Relative);
+        // Extreme haste can leave less time than the strike itself. Preserve
+        // the reference contact velocity and leave room for both transitions.
+        const float Fixed = FMath::Min(bBefore ? Lead : SlapLength - Lead, .82f * Span * Scale);
+        if (Distance <= Fixed) return Ready + Relative * Rate;
+
+        // Monotone rational quadratic with slopes Rate and 1/Scale.
+        const float Run = Span * Scale - Fixed;
+        const float FixedSource = Fixed * Rate;
+        const float Rise = Span - FixedSource;
+        const float T = FMath::Clamp((Distance - Fixed) / Run, 0.f, 1.f);
+        const float Blend = T * (1.f - T);
+        const float Slope = Run / Rise;
+        const float U = (T * T + Rate * Slope * Blend) / (1.f + (Rate * Slope + Slope / Scale - 2.f) * Blend);
+        const float Offset = FixedSource + Rise * U;
+        return bBefore ? Ready - Offset : Ready + Offset;
+    }
+
     // Complementary 6-DOF eye translation offset (CamLoc) + subtle FOV lock/slap compression + gentle
     // low-frequency accent layered cleanly alongside the native MW19 `Kilo433` rotation track in M4A1MW19Camera.inl
     // (zero double-stacking, zero high-frequency buzz). Strictly client-local across M4A1, HK416, and QBZ191.
     inline bool EvaluateDrumCamera(float SourceTime, float SourceEnd, bool bEmpty, float AdsAlpha,
         FVector& OutCamLoc, FRotator& OutCamRot, float& OutCamFOV,
-        float StateDuration = -1.0f, float SourceBegin = 0.0f)
+        float StateDuration = -1.0f, float SourceBegin = 0.0f, bool bSkipBoltSlap = false,
+        float RuntimeTime = -1.f)
     {
         OutCamLoc = FVector::ZeroVector;
         OutCamRot = FRotator::ZeroRotator;
@@ -168,11 +233,14 @@ namespace M4A1MW19Assets
             CamFOV       += -0.90f * PB;
         }
 
-        // Beat 3 (Empty Only): AR-15 / QBZ-191 High-Arc Palm Bolt-Catch Slap + Steel BCG Slam (2.390s)
-        if (bEmpty)
+        // Beat 3 (Empty Only): AR-15 / QBZ-191 High-Arc Palm Bolt-Catch Slap + Steel BCG Slam (2.392s)
+        // Time the existing impulse from the real
+        // contact instead of scaling the remapped source interval a second time.
+        if (bEmpty && !bSkipBoltSlap)
         {
             const float AntSlap = Bell(SourceTime, TSlap - 0.22f, TSlap - 0.03f, TSlap + 0.04f);
-            const float DtS = RealSince(TSlap);
+            const float DtS = RuntimeTime >= 0.f && StateDuration > 0.f
+                ? RuntimeTime - TSlap * (StateDuration / SourceEnd) : RealSince(TSlap);
             const float SR  = CoDImpulse(DtS,          0.038f, 6.2f, 0.26f, 0.23f, 0.46f, 0.54f);
             const float SP  = CoDImpulse(DtS - 0.016f, 0.042f, 5.8f, 0.24f, 0.24f, 0.48f, 0.54f);
             const float BCG = CoDImpulse(DtS - 0.034f, 0.028f, 9.5f, 0.05f, 0.16f, 0.26f, 0.34f);
@@ -210,9 +278,9 @@ namespace M4A1MW19Assets
         if (Role == TEXT("ads_in")) return {{0.100000f, TEXT("weap_ar_mike4_ads_up"), 0.880f}};
         if (Role == TEXT("ads_out")) return {{0.100000f, TEXT("weap_ar_mike4_ads_down"), 0.880f}};
         if (Role == TEXT("reload")) return {{0.050000f, TEXT("weap_mike4_reload_lift_plr"), 0.840f}, {0.450000f, TEXT("weap_mike4_reload_empty_magout_plr"), 0.900f}, {0.450000f, TEXT("Viewmodel_Medium"), 0.400f}, {0.860000f, TEXT("MW_MagazineDrop_AR_Poly"), 0.680f}, {1.035000f, TEXT("weap_mike4_reload_magin_plr"), 0.880f}, {1.035000f, TEXT("Viewmodel_Small"), 0.350f}, {1.200000f, TEXT("weap_mike4_reload_magin_plr_02"), 0.940f}, {1.420000f, TEXT("weap_mike4_reload_end_plr"), 0.860f}, {1.420000f, TEXT("Viewmodel_Small"), 0.350f}};
-        if (Role == TEXT("reload_empty")) return {{0.040000f, TEXT("weap_mike4_reload_empty_lift_plr"), 0.840f}, {0.330000f, TEXT("weap_mike4_reload_empty_magout_plr"), 0.920f}, {0.330000f, TEXT("Viewmodel_Medium"), 0.420f}, {0.730000f, TEXT("MW_MagazineDrop_AR_Poly"), 0.720f}, {0.900000f, TEXT("weap_mike4_reload_empty_magin_plr"), 0.880f}, {0.900000f, TEXT("Viewmodel_Small"), 0.350f}, {1.067000f, TEXT("weap_mike4_reload_empty_magin_plr_02"), 0.940f}, {1.530000f, TEXT("weap_mike4_reload_empty_chamber_plr"), 0.950f}, {1.545000f, TEXT("Viewmodel_Large"), 0.420f}, {1.880000f, TEXT("weap_mike4_reload_empty_end_plr"), 0.860f}, {1.880000f, TEXT("Viewmodel_Small"), 0.350f}};
+        if (Role == TEXT("reload_empty")) return {{0.040000f, TEXT("weap_mike4_reload_empty_lift_plr"), 0.840f}, {0.330000f, TEXT("weap_mike4_reload_empty_magout_plr"), 0.920f}, {0.330000f, TEXT("Viewmodel_Medium"), 0.420f}, {0.730000f, TEXT("MW_MagazineDrop_AR_Poly"), 0.720f}, {0.900000f, TEXT("weap_mike4_reload_empty_magin_plr"), 0.880f}, {0.900000f, TEXT("Viewmodel_Small"), 0.350f}, {1.067000f, TEXT("weap_mike4_reload_empty_magin_plr_02"), 0.940f}, {1.525000f, TEXT("weap_mike4_reload_empty_chamber_plr"), 0.980f}, {1.530000f, TEXT("Viewmodel_Large"), 0.460f}, {1.880000f, TEXT("weap_mike4_reload_empty_end_plr"), 0.860f}, {1.880000f, TEXT("Viewmodel_Small"), 0.350f}};
         if (Role == TEXT("reload_drum")) return {{0.066000f, TEXT("wfoly_plr_ar_kilo433_reload_drum_01"), 0.880f}, {0.480000f, TEXT("wfoly_plr_ar_kilo433_reload_drum_empty_02"), 0.940f}, {0.500000f, TEXT("Viewmodel_Small"), 0.380f}, {0.966000f, TEXT("wfoly_plr_ar_kilo433_reload_drum_03"), 0.880f}, {1.433000f, TEXT("wfoly_plr_ar_kilo433_reload_drum_04"), 0.900f}, {1.466000f, TEXT("Viewmodel_Small"), 0.360f}, {1.730000f, TEXT("Viewmodel_Medium"), 0.420f}, {1.780000f, TEXT("wfoly_plr_ar_kilo433_reload_drum_045"), 0.980f}, {2.050000f, TEXT("wfoly_plr_ar_kilo433_reload_drum_06"), 0.880f}, {2.550000f, TEXT("Viewmodel_Small"), 0.360f}};
-        if (Role == TEXT("reload_empty_drum")) return {{0.066000f, TEXT("wfoly_plr_ar_kilo433_reload_drum_empty_01"), 0.880f}, {0.720000f, TEXT("wfoly_plr_ar_kilo433_reload_drum_empty_02"), 0.960f}, {0.750000f, TEXT("Viewmodel_Medium"), 0.440f}, {1.160000f, TEXT("MW_MagazineDrop_Drum"), 0.840f}, {1.266000f, TEXT("wfoly_plr_ar_kilo433_reload_drum_empty_03"), 0.880f}, {1.420000f, TEXT("wfoly_plr_ar_kilo433_reload_drum_empty_04"), 0.900f}, {1.620000f, TEXT("Viewmodel_Medium"), 0.440f}, {1.650000f, TEXT("wfoly_plr_ar_kilo433_reload_drum_empty_045"), 0.980f}, {2.330000f, TEXT("Viewmodel_Large"), 0.480f}, {2.375000f, TEXT("weap_mike4_reload_empty_chamber_plr"), 0.990f}, {2.720000f, TEXT("Viewmodel_Medium"), 0.380f}, {2.765000f, TEXT("wfoly_plr_ar_kilo433_reload_drum_06"), 0.880f}};
+        if (Role == TEXT("reload_empty_drum")) return {{0.066000f, TEXT("wfoly_plr_ar_kilo433_reload_drum_empty_01"), 0.880f}, {0.720000f, TEXT("wfoly_plr_ar_kilo433_reload_drum_empty_02"), 0.960f}, {0.750000f, TEXT("Viewmodel_Medium"), 0.440f}, {1.160000f, TEXT("MW_MagazineDrop_Drum"), 0.840f}, {1.266000f, TEXT("wfoly_plr_ar_kilo433_reload_drum_empty_03"), 0.880f}, {1.420000f, TEXT("wfoly_plr_ar_kilo433_reload_drum_empty_04"), 0.900f}, {1.620000f, TEXT("Viewmodel_Medium"), 0.440f}, {1.650000f, TEXT("wfoly_plr_ar_kilo433_reload_drum_empty_045"), 0.980f}, {DrumSlapSeconds(1.525f), TEXT("weap_mike4_reload_empty_chamber_plr"), 0.980f}, {DrumSlapSeconds(1.530f), TEXT("Viewmodel_Large"), 0.460f}, {2.720000f, TEXT("Viewmodel_Medium"), 0.380f}, {2.765000f, TEXT("wfoly_plr_ar_kilo433_reload_drum_06"), 0.880f}};
         if (Role == TEXT("inspect")) return {{0.033333f, TEXT("wfoly_ar_mike4_inspect_01"), 0.880f}, {0.466667f, TEXT("Viewmodel_Small"), 0.380f}, {1.300000f, TEXT("wfoly_ar_mike4_inspect_02"), 0.880f}, {2.400000f, TEXT("wfoly_ar_mike4_inspect_03"), 0.880f}, {2.600000f, TEXT("Viewmodel_Small"), 0.380f}, {3.400000f, TEXT("wfoly_ar_mike4_inspect_04"), 0.880f}, {4.200000f, TEXT("wfoly_ar_mike4_inspect_05"), 0.880f}, {4.600000f, TEXT("Viewmodel_Small"), 0.380f}};
         if (Role == TEXT("semi_on")) return {{0.033333f, TEXT("weap_ar_mike4_selector_on"), 0.880f}, {0.300000f, TEXT("Viewmodel_Small"), 0.380f}};
         if (Role == TEXT("semi_off")) return {{0.133333f, TEXT("weap_ar_mike4_selector_off"), 0.880f}, {0.333333f, TEXT("Viewmodel_Small"), 0.380f}};

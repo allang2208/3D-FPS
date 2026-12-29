@@ -1,5 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "SecondaryShield.h"
+#include "M249TacticalSeat.h"
 
 // Each package contains the housing, optics and one rail-specific machined base.
 // The fitted assembly uses the same native emitter sockets in every presentation.
@@ -7,13 +9,14 @@ namespace RailLockAssets
 {
     inline FName PivotKey(const TCHAR* Family, int32 Body, bool Secondary, const FString& Kind)
     {
-        const TCHAR* Device=Kind==TEXT("laser")?TEXT("RL"):Kind==TEXT("blessed_laser")?TEXT("BL"):
+        const TCHAR* Device=Kind==TEXT("laser")?TEXT("RL"):(Kind==TEXT("blessed_laser")||Kind==SecondaryShield::Id)?TEXT("BL"):
             Kind==TEXT("flashlight")?TEXT("FL"):nullptr;
         if(!Family||!Device)return NAME_None;
         return FName(*FString::Printf(TEXT("SM_Direct_%s_%d_%d_%s"),Family,Body,Secondary?2:1,Device));
     }
     inline FString Mesh(const TCHAR* Family, int32 Body, bool Secondary, const FString& Kind)
     {
+        if(Family&&Kind==SecondaryShield::Id)return SecondaryShield::Direct(Family,Body,Secondary);
         const TCHAR* Device=Kind==TEXT("laser")?TEXT("RL"):Kind==TEXT("blessed_laser")?TEXT("BL"):
             Kind==TEXT("flashlight")?TEXT("FL"):nullptr;
         if(!Family||!Device)return {};
@@ -40,6 +43,8 @@ namespace RailLockAssets
     }
     inline FString ForParts(const FString& Definition,const FString& Body,bool Secondary,const FString& Kind)
     {
+        if(Definition==TEXT("ue_m249"))
+            return Secondary?FString():M249TacticalSeat::DevicePath(Kind);
         if(Definition==TEXT("ue_ash12"))
             return Mesh(TEXT("ASH12"),Body==TEXT("ash12_eclipse_x_system")?1:Body==TEXT("ash12_roseline_system")?2:0,Secondary,Kind);
         if(Definition==TEXT("ue_m4a1")&&!Secondary)

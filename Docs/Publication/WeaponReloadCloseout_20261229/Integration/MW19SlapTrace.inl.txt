@@ -1,0 +1,504 @@
+if (FParse::Param(*Params, TEXT("MagTossQA")))
+{
+    // Live UE 5.8 Chaos physics verification of M4-family magazine right-toss (standing still vs moving)
+    // across M4A1, HK416, QBZ-191, M16A2 (both Tactical & Empty, factory / ext / polymer / energy).
+    auto* FloorActor = World->SpawnActor<AActor>(AActor::StaticClass(), FVector(0.f, 0.f, -20.f), FRotator::ZeroRotator);
+    auto* FloorBox = NewObject<UBoxComponent>(FloorActor, TEXT("MagTossAuditFloor"));
+    FloorActor->SetRootComponent(FloorBox);
+    FloorBox->SetBoxExtent(FVector(20000.f, 20000.f, 20.f));
+    FloorBox->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+    FloorBox->SetCollisionObjectType(ECC_WorldStatic);
+    FloorBox->SetCollisionResponseToAllChannels(ECR_Block);
+    FloorBox->RegisterComponent();
+
+    struct FMagTossCase
+    {
+        const TCHAR* Name;
+        const TCHAR* Def;
+        const TCHAR* Body;
+        const TCHAR* Mag;
+        bool bEmpty;
+        float MoveFwdSpeed;
+    };
+    const FMagTossCase TossCases[] = {
+        {TEXT("m4_tac_still"),         TEXT("ue_m4a1"),   TEXT(""), TEXT(""), false, 0.f},
+        {TEXT("m4_empty_still"),       TEXT("ue_m4a1"),   TEXT(""), TEXT(""), true,  0.f},
+        {TEXT("m4_empty_move"),        TEXT("ue_m4a1"),   TEXT(""), TEXT(""), true,  420.f},
+        {TEXT("m4_ext_empty_still"),   TEXT("ue_m4a1"),   TEXT(""), TEXT("ext_mag"), true, 0.f},
+        {TEXT("m4_energy_empty_still"),TEXT("ue_m4a1"),   TEXT("m4a1_energy_accel_system"), TEXT("m4a1_energy_accel_mag"), true, 0.f},
+        {TEXT("hk_tac_still"),         TEXT("ue_hk416"),  TEXT(""), TEXT(""), false, 0.f},
+        {TEXT("hk_empty_still"),       TEXT("ue_hk416"),  TEXT(""), TEXT(""), true,  0.f},
+        {TEXT("hk_ext_empty_still"),   TEXT("ue_hk416"),  TEXT(""), TEXT("ext_mag"), true, 0.f},
+        {TEXT("qbz_tac_still"),        TEXT("ue_qbz191"), TEXT(""), TEXT(""), false, 0.f},
+        {TEXT("qbz_empty_still"),      TEXT("ue_qbz191"), TEXT(""), TEXT(""), true,  0.f},
+        {TEXT("qbz_poly_empty_still"), TEXT("ue_qbz191"), TEXT(""), TEXT("qbz191_polymer_mag"), true, 0.f},
+        {TEXT("m16_tac_still"),        TEXT("ue_m16a2"),  TEXT(""), TEXT(""), false, 0.f},
+        {TEXT("m16_empty_still"),      TEXT("ue_m16a2"),  TEXT(""), TEXT(""), true,  0.f},
+        {TEXT("m16_ext_empty_still"),  TEXT("ue_m16a2"),  TEXT(""), TEXT("ext_mag"), true, 0.f},
+    };
+
+    FString Csv = TEXT("case,def,mag,empty,move_spd,spawned,release_src_f,hidden_ok,spawn_F,spawn_R,spawn_U,vel0_F,vel0_R,vel0_U,vel0_spd,t15_R,t15_U,t15_vR,t30_R,t30_U,t30_vR,max_R,end_R,end_Z,pass\n");
+    int32 Failures = 0;
+    const float Dt = 1.f / 60.f;
+    for (const auto& C : TossCases)
+    {
+        for (auto& Old : Pawn->DroppedMagazines)
+            if (Old.IsValid()) Old->Destroy();
+        Pawn->DroppedMagazines.Reset();
+        Pawn->SetActorLocation(FVector(0.f, 0.f, 96.f), false, nullptr, ETeleportType::TeleportPhysics);
+        Pawn->GetCharacterMovement()->Velocity = FVector(C.MoveFwdSpeed, 0.f, 0.f);
+
+        auto Seed = Model->Snapshot();
+        Seed.Items.Reset(); Seed.ActiveWeaponSlot = 6; Seed.ActiveProductionTool.Reset(); Seed.DungeonRun = {};
+        auto Item = Model->CreateItem(C.Def);
+        Item.Place = 1; Item.Cell = 6;
+        Item.Magazine = C.bEmpty ? 0 : 12;
+        Item.VirtualMagazineAmmo = Item.Magazine;
+        TSharedPtr<FJsonObject> Data;
+        if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Item.Data), Data) || !Data)
+            Data = MakeShared<FJsonObject>();
+        auto Parts = MakeShared<FJsonObject>();
+        if (*C.Body) Parts->SetStringField(TEXT("body"), C.Body);
+        if (*C.Mag) Parts->SetStringField(TEXT("magazine"), C.Mag);
+        Data->SetObjectField(TEXT("gunsmith_parts"), Parts);
+        Data->SetNumberField(TEXT("gunsmith_version"), 1);
+        Item.Data.Reset();
+        FJsonSerializer::Serialize(Data.ToSharedRef(), TJsonWriterFactory<>::Create(&Item.Data));
+        Item.LoadedAmmoType = Model->AmmoDefinitionFor(Item);
+        Seed.AmmoPouch.Add(Item.LoadedAmmoType, 300);
+        Seed.Items.Add(Item);
+        Model->CommitState(Seed);
+#if WITH_EDITOR
+        FAssetCompilingManager::Get().FinishAllCompilation();
+#endif
+        for (int32 W = 0; W < 90; ++W)
+        {
+            Pawn->GetCharacterMovement()->Velocity = FVector(C.MoveFwdSpeed, 0.f, 0.f);
+            StepReal(Dt);
+        }
+        if (!Pawn->IsReloading()) Pawn->ReloadPressed();
+
+        TWeakObjectPtr<AActor> SpawnedMag;
+        float ReleaseFrame = -1.f;
+        bool bHiddenOk = false;
+        FVector SpawnCam = FVector::ZeroVector, Vel0Cam = FVector::ZeroVector;
+        FVector Pos15 = FVector::ZeroVector, Pos30 = FVector::ZeroVector;
+        float V15R = 0.f, V30R = 0.f, MaxR = 0.f;
+        int32 PostTicks = 0;
+        const FTransform Cam0 = Pawn->FirstPersonCamera->GetComponentTransform();
+
+        for (int32 K = 0; K < 160; ++K)
+        {
+            Pawn->GetCharacterMovement()->Velocity = FVector(C.MoveFwdSpeed, 0.f, 0.f);
+            ++GFrameCounter;
+            World->Tick(LEVELTICK_All, Dt);
+            Pawn->Tick(Dt);
+            if (Pawn->AKMViewmodel)
+            {
+                Pawn->AKMViewmodel->TickAnimation(Dt, false);
+                Pawn->AKMViewmodel->RefreshBoneTransforms();
+                Pawn->AKMViewmodel->UpdateChildTransforms();
+            }
+            if (PC->PlayerCameraManager) PC->PlayerCameraManager->UpdateCamera(Dt);
+
+            if (!SpawnedMag.IsValid() && Pawn->DroppedMagazines.Num() > 0 && Pawn->DroppedMagazines.Last().IsValid())
+            {
+                SpawnedMag = Pawn->DroppedMagazines.Last();
+                ReleaseFrame = Pawn->IsReloading() ? Pawn->ReloadSourceTime(Pawn->WeaponStateElapsed) * 60.f : -1.f;
+                bHiddenOk = Pawn->bDrumMagazineHidden;
+                if (auto* BodyComp = Cast<UPrimitiveComponent>(SpawnedMag->GetRootComponent()))
+                {
+                    SpawnCam = Cam0.InverseTransformPosition(BodyComp->GetComponentLocation());
+                    Vel0Cam = Cam0.InverseTransformVectorNoScale(BodyComp->GetPhysicsLinearVelocity());
+                }
+            }
+            else if (SpawnedMag.IsValid())
+            {
+                ++PostTicks;
+                if (auto* BodyComp = Cast<UPrimitiveComponent>(SpawnedMag->GetRootComponent()))
+                {
+                    const FVector Rel = Cam0.InverseTransformPosition(BodyComp->GetComponentLocation());
+                    const FVector Vel = Cam0.InverseTransformVectorNoScale(BodyComp->GetPhysicsLinearVelocity());
+                    MaxR = FMath::Max(MaxR, float(Rel.Y));
+                    if (PostTicks == 9) { Pos15 = Rel; V15R = float(Vel.Y); }
+                    if (PostTicks == 18) { Pos30 = Rel; V30R = float(Vel.Y); }
+                }
+                if (PostTicks >= 60) break;
+            }
+        }
+        FVector EndRel = FVector::ZeroVector;
+        float EndZ = 0.f;
+        if (SpawnedMag.IsValid())
+        {
+            const FVector EndW = SpawnedMag->GetActorLocation();
+            EndRel = Cam0.InverseTransformPosition(EndW);
+            EndZ = float(EndW.Z);
+        }
+        // Pass gate: spawned, hidden during handoff, rightward toss velocity >= 420 cm/s, flies >= 220 cm right!
+        const bool bPass = SpawnedMag.IsValid() && bHiddenOk && Vel0Cam.Y >= 420.0 && MaxR >= 220.f && V15R >= 350.f;
+        if (!bPass) ++Failures;
+        UE_LOG(LogTemp, Display, TEXT("MAG_TOSS_QA %s pass=%d rel_f=%.2f hid=%d spawn=(%.1f,%.1f,%.1f) v0=(%.1f,%.1f,%.1f) t15R=%.1f(vR=%.1f) t30R=%.1f(vR=%.1f) maxR=%.1f endZ=%.1f"),
+            C.Name, bPass ? 1 : 0, ReleaseFrame, bHiddenOk ? 1 : 0,
+            SpawnCam.X, SpawnCam.Y, SpawnCam.Z, Vel0Cam.X, Vel0Cam.Y, Vel0Cam.Z,
+            Pos15.Y, V15R, Pos30.Y, V30R, MaxR, EndZ);
+        Csv += FString::Printf(TEXT("%s,%s,%s,%d,%.0f,%d,%.2f,%d,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%d\n"),
+            C.Name, C.Def, *C.Mag ? C.Mag : TEXT("factory"), C.bEmpty ? 1 : 0, C.MoveFwdSpeed,
+            SpawnedMag.IsValid() ? 1 : 0, ReleaseFrame, bHiddenOk ? 1 : 0,
+            SpawnCam.X, SpawnCam.Y, SpawnCam.Z, Vel0Cam.X, Vel0Cam.Y, Vel0Cam.Z, Vel0Cam.Size(),
+            Pos15.Y, Pos15.Z, V15R, Pos30.Y, Pos30.Z, V30R, MaxR, EndRel.Y, EndZ, bPass ? 1 : 0);
+    }
+    const bool bSaved = FFileHelper::SaveStringToFile(Csv, *(OutDir / TEXT("mag_toss_qa.csv")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+    if (FloorActor) FloorActor->Destroy();
+    if (Pawn->HasActorBegunPlay()) Pawn->EndPlay(EEndPlayReason::Quit);
+    GI->Shutdown(); GEngine->DestroyWorldContext(World); World->DestroyWorld(false);
+    GI->RemoveFromRoot(); FCommandLine::Set(*Original);
+    return (Failures == 0 && bSaved) ? 0 : 1;
+}
+// Runs only in the existing transient BoltSlapQA world. Record the output of
+// the normal player graph and camera manager, not an independent pose player.
+if(FParse::Param(*Params,TEXT("R8Trace")))
+{
+    const FBoltSlapCaseSpec Samples[] = {
+        {TEXT("qbz"),TEXT("ue_qbz191"),TEXT(""),TEXT(""),TEXT(""),TEXT(""),false},
+        {TEXT("qbz_drum"),TEXT("ue_qbz191"),TEXT(""),TEXT(""),TEXT("large_drum"),TEXT(""),false},
+        {TEXT("qbz_ext"),TEXT("ue_qbz191"),TEXT(""),TEXT(""),TEXT("ext_mag"),TEXT(""),false},
+        {TEXT("qbz_grip"),TEXT("ue_qbz191"),TEXT(""),TEXT("angled_foregrip"),TEXT(""),TEXT("holographic"),false},
+        {TEXT("qbz_grip_drum"),TEXT("ue_qbz191"),TEXT(""),TEXT("angled_foregrip"),TEXT("large_drum"),TEXT("holographic"),false},
+        {TEXT("m4"),TEXT("ue_m4a1"),TEXT(""),TEXT(""),TEXT(""),TEXT(""),false},
+        {TEXT("m4_drum"),TEXT("ue_m4a1"),TEXT(""),TEXT(""),TEXT("large_drum"),TEXT(""),false},
+        {TEXT("hk"),TEXT("ue_hk416"),TEXT(""),TEXT(""),TEXT(""),TEXT(""),false},
+        {TEXT("hk_drum"),TEXT("ue_hk416"),TEXT(""),TEXT(""),TEXT("large_drum"),TEXT(""),false},
+        {TEXT("m16"),TEXT("ue_m16a2"),TEXT(""),TEXT(""),TEXT(""),TEXT(""),false},
+        {TEXT("m16_drum"),TEXT("ue_m16a2"),TEXT(""),TEXT(""),TEXT("large_drum"),TEXT(""),false}
+    };
+    FString Rows=TEXT("case,clip,elapsed,source,anim,weight,duration,ammo,empty,drum,cue,camera_p,camera_y,camera_r,fov,paired,paired_at,paired_alpha");
+    for(const TCHAR* Key:{TEXT("gun"),TEXT("palm"),TEXT("wrist"),TEXT("elbow"),TEXT("muzzle"),TEXT("bolt"),TEXT("catch"),TEXT("upper"),TEXT("index"),TEXT("tip")})
+        for(const TCHAR* Axis:{TEXT("x"),TEXT("y"),TEXT("z"),TEXT("p"),TEXT("yaw"),TEXT("roll")})
+            Rows+=FString::Printf(TEXT(",%s_%s"),Key,Axis);
+    Rows+=TEXT("\n");
+    int32 Failed=0;
+    int32 Hz=120;
+    FParse::Value(*Params,TEXT("SampleHz="),Hz);
+    const float Delta=1.f/FMath::Clamp(Hz,30,240);
+    const bool bSurvey = FParse::Param(*Params,TEXT("MagSurvey"));
+    const bool bWithKit = bSurvey && FParse::Param(*Params,TEXT("ScholarKit"));
+    const bool bPulseSwap=bWithKit && FParse::Param(*Params,TEXT("PulseSwap"));
+    auto* SurveyHunt=bPulseSwap?Pawn->FindComponentByClass<UG18HuntComponent>():nullptr;
+    auto* SurveyOutfit=bWithKit?Pawn->FindComponentByClass<UFPSModularOutfitComponent>():nullptr;
+    auto StepSurvey=[&](float Seconds)
+    {
+        StepReal(Seconds);
+        if(SurveyHunt && SurveyHunt->IsComponentTickEnabled())
+            SurveyHunt->TickComponent(Seconds,LEVELTICK_All,nullptr);
+        if(SurveyOutfit) SurveyOutfit->TickComponent(Seconds,LEVELTICK_All,nullptr);
+    };
+    if(bWithKit && RT)
+    {
+        RT->InitAutoFormat(960,540);
+        RT->UpdateResourceImmediate(true);
+    }
+    const FBoltSlapCaseSpec SurveyCases[] = {
+        {TEXT("qbz_fit"),TEXT("ue_qbz191"),TEXT("qbz191_argent_system"),TEXT("angled_foregrip"),TEXT(""),TEXT("panoramic_red_dot"),true},
+        {TEXT("qbz_fit_drum"),TEXT("ue_qbz191"),TEXT("qbz191_argent_system"),TEXT("angled_foregrip"),TEXT("large_drum"),TEXT("panoramic_red_dot"),true},
+        {TEXT("qbz_fit_ext"),TEXT("ue_qbz191"),TEXT("qbz191_argent_system"),TEXT("angled_foregrip"),TEXT("ext_mag"),TEXT("panoramic_red_dot"),true},
+        {TEXT("qbz_fit_retained"),TEXT("ue_qbz191"),TEXT("qbz191_argent_system"),TEXT("angled_foregrip"),TEXT(""),TEXT("panoramic_red_dot"),true},
+        {TEXT("m4_fit"),TEXT("ue_m4a1"),TEXT(""),TEXT("angled_foregrip"),TEXT(""),TEXT("panoramic_red_dot"),true},
+        {TEXT("m4"),TEXT("ue_m4a1"),TEXT(""),TEXT(""),TEXT(""),TEXT(""),true},
+        {TEXT("hk"),TEXT("ue_hk416"),TEXT(""),TEXT(""),TEXT(""),TEXT(""),true},
+        {TEXT("qbz"),TEXT("ue_qbz191"),TEXT(""),TEXT(""),TEXT(""),TEXT(""),true},
+        {TEXT("m16"),TEXT("ue_m16a2"),TEXT(""),TEXT(""),TEXT(""),TEXT(""),true},
+        {TEXT("m4_ext"),TEXT("ue_m4a1"),TEXT(""),TEXT("angled_foregrip"),TEXT("ext_mag"),TEXT("panoramic_red_dot"),true},
+        {TEXT("m4_drum"),TEXT("ue_m4a1"),TEXT(""),TEXT("angled_foregrip"),TEXT("large_drum"),TEXT("panoramic_red_dot"),true},
+        {TEXT("hk_hyd"),TEXT("ue_hk416"),TEXT("hk416_heavy_hydraulic_system"),TEXT("tactical_vertical_foregrip"),TEXT("large_drum"),TEXT("panoramic_red_dot"),true},
+        {TEXT("qbz_argent"),TEXT("ue_qbz191"),TEXT("qbz191_argent_system"),TEXT("angled_foregrip"),TEXT("large_drum"),TEXT("panoramic_red_dot"),true},
+        {TEXT("m16_dv"),TEXT("ue_m16a2"),TEXT("m16a2_dawn_verdict_system"),TEXT("angled_foregrip"),TEXT("large_drum"),TEXT("panoramic_red_dot"),true}
+    };
+    const bool bJoin = FParse::Param(*Params,TEXT("DrumJoin"));
+    TArray<FBoltSlapCaseSpec> DrumCases;
+    TArray<FString> DrumIds;
+    if(bJoin)
+    {
+        struct FFamily { const TCHAR* Short; const TCHAR* Weapon; const TCHAR* Body; };
+        constexpr FFamily Rifles[] = {
+            {TEXT("m4"),TEXT("ue_m4a1"),TEXT("")},
+            {TEXT("hk"),TEXT("ue_hk416"),TEXT("")},
+            {TEXT("qbz"),TEXT("ue_qbz191"),TEXT("")},
+            {TEXT("m16"),TEXT("ue_m16a2"),TEXT("")},
+            {TEXT("m16_dv"),TEXT("ue_m16a2"),TEXT("m16a2_dawn_verdict_system")},
+            {TEXT("m16_ao"),TEXT("ue_m16a2"),TEXT("m16a2_astral_orrery_system")}
+        };
+        constexpr const TCHAR* Grips[]={TEXT(""),TEXT("angled_foregrip"),TEXT("canted_foregrip"),TEXT("vertical_foregrip"),
+            TEXT("tactical_vertical_foregrip"),TEXT("prism_handstop")};
+        DrumIds.Reserve(UE_ARRAY_COUNT(Rifles)*UE_ARRAY_COUNT(Grips));
+        for(const auto& Rifle:Rifles) for(const TCHAR* Handle:Grips)
+        {
+            const FString& Label=DrumIds.Add_GetRef(FString::Printf(TEXT("%s_%s_drum"),Rifle.Short,*Handle?Handle:TEXT("base")));
+            DrumCases.Add(FBoltSlapCaseSpec{*Label,Rifle.Weapon,Rifle.Body,Handle,TEXT("large_drum"),TEXT(""),false});
+        }
+        for(const auto& Entry:SurveyCases)
+            if(*Entry.Body && FCString::Strcmp(Entry.Magazine,TEXT("large_drum"))==0)DrumCases.Add(Entry);
+    }
+    TConstArrayView<FBoltSlapCaseSpec> Cases=bSurvey?MakeArrayView(SurveyCases):MakeArrayView(Samples);
+    if(bJoin) Cases=DrumCases;
+    for(const auto& Spec:Cases)
+    {
+        Pawn->FireReleased();
+        Pawn->AimReleased();
+        auto Seed=Model->Snapshot();
+        Seed.Items.Reset();Seed.ActiveWeaponSlot=6;Seed.ActiveProductionTool.Reset();Seed.DungeonRun={};
+        if(bWithKit)
+        {
+            auto Gear=[&](const TCHAR* Id,int32 Slot)
+            {
+                auto Piece=Model->CreateItem(Id);Piece.Place=1;Piece.Cell=Slot;
+                Seed.Items.Add(Piece);
+            };
+            Gear(TEXT("ue_observatory_scholar_hat"),1);
+            Gear(TEXT("ue_observatory_scholar_gloves"),3);
+            Gear(TEXT("ue_observatory_scholar_robe"),7);
+            Gear(TEXT("ue_observatory_scholar_boots"),13);
+            Gear(TEXT("ue_special_duty_backpack"),14);
+            Gear(TEXT("ue_observatory_scholar_pants"),15);
+            Gear(TEXT("ue_g18"),9);
+            auto& Pistol=Seed.Items.Last();
+            TSharedPtr<FJsonObject> SideData;
+            if(FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Pistol.Data),SideData)&&SideData)
+            {
+                auto Options=MakeShared<FJsonObject>();
+                Options->SetStringField(TEXT("body"),TEXT("g18_pulse18"));
+                Options->SetStringField(TEXT("magazine"),TEXT("ext_mag"));
+                Options->SetStringField(TEXT("trigger"),TEXT("g18_controlled_trigger"));
+                Options->SetStringField(TEXT("optic"),TEXT("g18_p18_reflex"));
+                Options->SetStringField(TEXT("muzzle"),TEXT("vex_30m_heavy"));
+                SideData->SetObjectField(TEXT("gunsmith_parts"),Options);
+                SideData->SetNumberField(TEXT("gunsmith_version"),1);
+                Pistol.Data.Reset();FJsonSerializer::Serialize(SideData.ToSharedRef(),TJsonWriterFactory<>::Create(&Pistol.Data));
+            }
+        }
+        auto Item=Model->CreateItem(Spec.Definition);
+        Item.Place=1;Item.Cell=6;Item.Magazine=0;Item.VirtualMagazineAmmo=0;
+        TSharedPtr<FJsonObject> Data;
+        if(!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Item.Data),Data)||!Data)Data=MakeShared<FJsonObject>();
+        auto Parts=MakeShared<FJsonObject>();
+        if(*Spec.Body)Parts->SetStringField(TEXT("body"),Spec.Body);
+        if(bSurvey && *Spec.Optic && FCString::Strcmp(Spec.Definition,TEXT("ue_m4a1"))==0)
+        {
+            Parts->SetStringField(TEXT("muzzle"),TEXT("vex_30m_heavy"));
+            Parts->SetStringField(TEXT("stock"),TEXT("m4a1_energy_accel_stock"));
+            Parts->SetStringField(TEXT("reargrip"),TEXT("phantom_reargrip"));
+            Parts->SetStringField(TEXT("tactical"),TEXT("blessed_laser"));
+        }
+        const bool bRetained=bSurvey && FCString::Strcmp(Spec.Name,TEXT("qbz_fit_retained"))==0;
+        if(bSurvey && FCString::Strncmp(Spec.Name,TEXT("qbz_fit"),7)==0)
+        {
+            if(bRetained) Item.Magazine=11;
+            Parts->SetStringField(TEXT("muzzle"),TEXT("multi_caliber_suppressor"));
+            Parts->SetStringField(TEXT("stock"),TEXT("qbz191_obsidian_stock"));
+            Parts->SetStringField(TEXT("reargrip"),TEXT("qbz191_obsidian_grip"));
+            Parts->SetStringField(TEXT("tactical"),TEXT("flashlight"));
+        }
+        int32 SurveyFrame = 0;
+        if(*Spec.Magazine)Parts->SetStringField(TEXT("magazine"),Spec.Magazine);
+        if(*Spec.Underbarrel)Parts->SetStringField(TEXT("underbarrel"),Spec.Underbarrel);
+        if(*Spec.Optic)Parts->SetStringField(TEXT("optic"),Spec.Optic);
+        Data->SetObjectField(TEXT("gunsmith_parts"),Parts);Data->SetNumberField(TEXT("gunsmith_version"),1);
+        Item.Data.Reset();FJsonSerializer::Serialize(Data.ToSharedRef(),TJsonWriterFactory<>::Create(&Item.Data));
+        Item.LoadedAmmoType=Model->AmmoDefinitionFor(Item);
+        Seed.AmmoPouch.Add(Item.LoadedAmmoType,300);
+        if(SurveyHunt)
+        {
+            // Use the actual selector and feed, then rebind the same viewmodel.
+            auto PistolSeed=Seed;
+            PistolSeed.ActiveWeaponSlot=9;
+            auto& Sidearm=PistolSeed.Items.Last();
+            Sidearm.Magazine=12;
+            Sidearm.LoadedAmmoType=Model->AmmoDefinitionFor(Sidearm);
+            PistolSeed.AmmoPouch.Add(Sidearm.LoadedAmmoType,60);
+            auto Capsule=Model->CreateItem(TEXT("g18_pulse_marker"));
+            Capsule.Place=0;Capsule.Cell=0;Capsule.Count=5;
+            PistolSeed.Items.Add(Capsule);
+            Model->CommitState(PistolSeed);
+            for(int32 I=0;I<160;++I){StepSurvey(1.f/60.f);if(I==10||I==120)FlushAsyncLoading();}
+            const bool bPulseOn=SurveyHunt->Toggle(0);
+            bool bSawDart=false;
+            for(int32 I=0;I<95;++I)
+            {
+                StepSurvey(1.f/60.f);
+                if (I==32)
+                {
+                    TArray<UStaticMeshComponent*> Props;Pawn->GetComponents<UStaticMeshComponent>(Props);
+                    for(auto* C:Props) if(C->IsVisible()&&!C->bHiddenInGame && GetNameSafe(C->GetStaticMesh())==TEXT("SM_P18_Tracker"))bSawDart=true;
+                }
+            }
+            const bool bBackToAuto=SurveyHunt->Toggle(0);
+            UE_LOG(LogTemp,Display,TEXT("P18_SWITCH %s before=%s armed=%d visible_during_feed=%d auto=%d"),
+                Spec.Name,*Pawn->ActiveInventoryWeaponDefinition,bPulseOn,bSawDart,bBackToAuto);
+            if(!bPulseOn||!bSawDart||!bBackToAuto)++Failed;
+            StepSurvey(1.f/60.f);
+            // A direct swap can hide stale feed parts in the selector tick. On
+            // a second bind the parked props must still not return.
+            if(FParse::Param(*Params,TEXT("SecondBind")))
+            {
+                auto Transition=Seed;
+                auto Intermediate=Model->CreateItem(TEXT("ue_akm"));
+                Intermediate.Place=1;Intermediate.Cell=6;Intermediate.Magazine=20;
+                Intermediate.LoadedAmmoType=Model->AmmoDefinitionFor(Intermediate);
+                Transition.Items.Add(Intermediate);Model->CommitState(Transition);
+                for(int32 I=0;I<72;++I){StepSurvey(1.f/60.f);if(I==6)FlushAsyncLoading();}
+            }
+        }
+        Seed.Items.Add(Item);Model->CommitState(Seed);
+#if WITH_EDITOR
+        FAssetCompilingManager::Get().FinishAllCompilation();
+#endif
+        for(int32 Warm=0;Warm<135 && !Pawn->IsReloading();++Warm)
+        {
+            StepSurvey(1.f/60.f);
+            if(bWithKit && (Warm==10 || Warm==105)) FlushAsyncLoading();
+        }
+        if(!Pawn->IsReloading())Pawn->ReloadPressed();
+        const bool Drum=FCString::Strcmp(Spec.Magazine,TEXT("large_drum"))==0;
+        const bool Active=Pawn->IsReloading()&&(Pawn->bPendingEmptyReload!=bRetained)&&Pawn->ActiveActionAnimation
+            &&Pawn->GunplayAnimation&&Pawn->ActiveInventoryWeaponDefinition==Spec.Definition&&Pawn->bDrumInstalled==Drum;
+        UE_LOG(LogTemp,Display,TEXT("R8_TRACE %s active=%d clip=%s state_duration=%.4f ammo=%d reserve=%d"),Spec.Name,
+            Active,*GetNameSafe(Pawn->ActiveActionAnimation),Pawn->WeaponStateDuration,Pawn->MagazineAmmo,Pawn->ReserveAmmo);
+        if(!Active)++Failed;
+        const int32 Count=FMath::CeilToInt((Pawn->WeaponStateDuration+.35f)/Delta);
+        // Optional matched sampling grid: trim one step before the strike.
+        // Do not seek or overwrite the action clock, pose or stage state.
+        const float Grid=Active&&FParse::Param(*Params,TEXT("AlignedSlap"))
+            ? Pawn->ReloadRuntimeTime((Drum?133.f+82.f/60.f:85.f)/60.f) : -1.f;
+        for(int32 K=0;K<Count&&Pawn->IsReloading();++K)
+        {
+            const float ToGrid=Grid-Pawn->WeaponStateElapsed;
+            StepSurvey(ToGrid>1.e-5f?FMath::Min(Delta,ToGrid):Delta);
+            if(!Active||!Pawn->IsReloading())continue;
+            const float At=Pawn->ReloadSourceTime(Pawn->WeaponStateElapsed);
+            if (bSurvey)
+            {
+                constexpr int32 Marks[] = {0,10,16,20,24,26,28,30,32,34,36,38,40,42,45,48,52,58,64,76,88,94,109,130,144,155};
+                if(SurveyFrame>=UE_ARRAY_COUNT(Marks) || At*60.f<Marks[SurveyFrame]-.01f) continue;
+                const int32 Mark=Marks[SurveyFrame++];
+                const FString Folder=OutDir/Spec.Name;
+                IFileManager::Get().MakeDirectory(*Folder,true);
+                const FString Stem=Folder/FString::Printf(TEXT("%03d"),Mark);
+                auto* Rig=Pawn->AKMViewmodel.Get();
+                FMinimalViewInfo FrameView;
+                Pawn->CalcCamera(Delta,FrameView);
+                const FTransform Eye(FrameView.Rotation,FrameView.Location);
+                const FTransform ToEye=Rig->GetComponentTransform().GetRelativeTransform(Eye);
+                const auto* Asset=Rig->GetSkeletalMeshAsset();
+                FString Info=FString::Printf(TEXT("%s %.6f %.3f\n"),*Asset->GetPathName(),At*60.f,FrameView.FOV);
+                auto* Weights=Rig->GetSkinWeightBuffer(0);
+                const auto& Lod=Asset->GetResourceForRendering()->LODRenderData[0];
+                auto Dump=[&](const auto& List,const FString& File)
+                {
+                    return FFileHelper::SaveArrayToFile(TArrayView<const uint8>(reinterpret_cast<const uint8*>(List.GetData()),List.Num()*sizeof(List[0])),*File);
+                };
+                if(Mark==0 && Weights)
+                {
+                    TArray<uint32> Idx;Lod.MultiSizeIndexContainer.GetIndexBuffer(Idx);
+                    Dump(Idx,Folder/TEXT("triangles.bin"));
+                    TArray<uint32> Drivers;Drivers.Init(0,Lod.GetNumVertices());
+                    for(const auto& Sec:Lod.RenderSections)
+                        for(uint32 V=Sec.BaseVertexIndex;V<Sec.BaseVertexIndex+Sec.NumVertices;++V)
+                        {
+                            uint16 Best=0;
+                            for(uint32 J=0;J<Weights->GetMaxBoneInfluences();++J)
+                                if(Weights->GetBoneWeight(V,J)>Best)
+                                {
+                                    Best=Weights->GetBoneWeight(V,J);
+                                    Drivers[V]=Sec.BoneMap[Weights->GetBoneIndex(V,J)];
+                                }
+                        }
+                    Dump(Drivers,Folder/TEXT("drivers.bin"));
+                    FString Bones;
+                    for(int32 N=0;N<Asset->GetRefSkeleton().GetNum();++N)
+                        Bones+=Asset->GetRefSkeleton().GetBoneName(N).ToString()+TEXT("\n");
+                    FFileHelper::SaveStringToFile(Bones,*(Folder/TEXT("bones.txt")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+                }
+                if(Weights && (Mark==0||Mark==30||Mark==36||Mark==45||Mark==52))
+                {
+                    TArray<FMatrix44f> Matrices;Rig->GetCurrentRefToLocalMatrices(Matrices,0);
+                    TArray<FVector3f> Surface; Surface.SetNumZeroed(Lod.GetNumVertices());
+                    for(const auto& Sec:Lod.RenderSections)
+                        for(uint32 V=Sec.BaseVertexIndex;V<Sec.BaseVertexIndex+Sec.NumVertices;++V)
+                            Surface[V]=FVector3f(ToEye.TransformPosition(FVector(USkinnedMeshComponent::GetSkinnedVertexPosition(Rig,V,Lod,*Weights,Matrices))));
+                    Dump(Surface,Stem+TEXT(".bin"));
+                }
+                for(const auto& Sec:Lod.RenderSections)
+                    Info+=FString::Printf(TEXT("M %d %d %d %s\n"),Sec.BaseIndex/3,Sec.NumTriangles,
+                        int32(Rig->IsMaterialSectionShown(Sec.MaterialIndex,0)),*Asset->GetMaterials()[Sec.MaterialIndex].MaterialSlotName.ToString());
+                TArray<USceneComponent*> Tree;
+                Rig->GetChildrenComponents(true,Tree);Tree.Add(Rig);
+                if(Capture) Capture->HiddenComponents.Reset();
+                if (bWithKit)
+                {
+                    TArray<UPrimitiveComponent*> SurveyPrimitives;
+                    Pawn->GetComponents<UPrimitiveComponent>(SurveyPrimitives);
+                    TArray<AActor*> SubActors;Pawn->GetAttachedActors(SubActors,true,true);
+                    for(auto* A:SubActors) if(IsValid(A)) A->GetComponents<UPrimitiveComponent>(SurveyPrimitives,true);
+                    for(auto* P:SurveyPrimitives)
+                    {
+                        if(P->bOwnerNoSee && Capture)Capture->HideComponent(P);
+                        if(!P->bOwnerNoSee) Tree.AddUnique(P);
+                    }
+                }
+                if(Capture) for(auto& Spent:Pawn->DroppedMagazines)
+                    if(Spent.IsValid())Capture->HideActorComponents(Spent.Get());
+                TArray<UPrimitiveComponent*> OwnerOnly;
+                for(auto* ItemComponent:Tree)
+                {
+                    auto* Prim=Cast<UPrimitiveComponent>(ItemComponent);
+                    if(!Prim||!Prim->IsVisible()||Prim->bHiddenInGame||Prim->bOwnerNoSee) continue;
+                    if(auto* Skinned=Cast<USkeletalMeshComponent>(Prim))
+                        Info+=FString::Printf(TEXT("K %s %s %s\n"),*Skinned->GetName(),*GetNameSafe(Skinned->GetSkeletalMeshAsset()),*Skinned->GetAttachSocketName().ToString());
+                    if(Prim->bOnlyOwnerSee && bRender){Prim->SetOnlyOwnerSee(false);OwnerOnly.Add(Prim);}
+                    auto* Static=Cast<UStaticMeshComponent>(Prim);
+                    if(!Static || !Static->GetStaticMesh())continue;
+                    const auto AtEye=Static->GetComponentTransform().GetRelativeTransform(Eye);
+                    const auto B=Static->GetStaticMesh()->GetBoundingBox().TransformBy(AtEye);
+                    Info+=FString::Printf(TEXT("S %s %s %s %s %s\n"),*Static->GetName(),*Static->GetStaticMesh()->GetName(),*Static->GetAttachSocketName().ToString(),*B.GetCenter().ToString(),*B.GetExtent().ToString());
+                }
+                FFileHelper::SaveStringToFile(Info,*(Stem+TEXT(".txt")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+                if (bRender && Capture)
+                {
+                    if (!bWithKit && Body && Body->GetBodyMesh())Body->GetBodyMesh()->SetVisibility(false,true);
+                    Capture->SetWorldLocationAndRotation(FrameView.Location,FrameView.Rotation);
+                    Capture->FOVAngle=FrameView.FOV;
+                    World->SendAllEndOfFrameUpdates();
+                    Capture->CaptureScene();FlushRenderingCommands();
+                    WriteRenderTargetPNG(RT,Stem+TEXT(".png"));
+                    for(auto* Prim:OwnerOnly)Prim->SetOnlyOwnerSee(true);
+                    if (!bWithKit && Body && Body->GetBodyMesh())Body->GetBodyMesh()->SetVisibility(true,true);
+                }
+                continue;
+            }
+            if(bJoin ? At<1.52f : (At<(Drum?1.82f:1.16f)||At>(Drum?2.98f:2.13f)))continue;
+            FMinimalViewInfo View;
+            Pawn->CalcCamera(Delta,View);
+            const FTransform Camera(View.Rotation,View.Location);
+            Rows+=FString::Printf(TEXT("%s,%s,%.7f,%.7f,%.7f,%.5f,%.6f,%d,%d,%d,%d,%.6f,%.6f,%.6f,%.6f"),
+                Spec.Name,*GetNameSafe(Pawn->GunplayAnimation->ActionClip),Pawn->WeaponStateElapsed,At,
+                Pawn->GunplayAnimation->ActionTime,Pawn->GunplayAnimation->ActionAlpha,Pawn->WeaponStateDuration,
+                Pawn->MagazineAmmo,int32(Pawn->bPendingEmptyReload),int32(Pawn->bDrumInstalled),Pawn->NextMechanicalCue,
+                View.Rotation.Pitch,View.Rotation.Yaw,View.Rotation.Roll,View.FOV);
+            Rows+=FString::Printf(TEXT(",%s,%.7f,%.6f"),
+                *GetNameSafe(Pawn->GunplayAnimation->EmptySlapClip),
+                Pawn->GunplayAnimation->EmptySlapTime,Pawn->GunplayAnimation->EmptySlapWeight);
+            for(const TCHAR* Bone:{TEXT("WPN_root"),TEXT("middle_01_l"),TEXT("hand_l"),TEXT("lowerarm_l"),TEXT("WPN_SOCKET_Muzzle"),TEXT("WPN_bolt"),TEXT("WPN_BoltCatch"),TEXT("upperarm_l"),TEXT("index_01_l"),TEXT("middle_03_l")})
+            {
+                const FTransform X=Pawn->AKMViewmodel->GetSocketTransform(FName(Bone)).GetRelativeTransform(Camera);
+                const FVector V=X.GetLocation();
+                const FRotator Q=X.Rotator();
+                Rows+=FString::Printf(TEXT(",%.6f,%.6f,%.6f,%.6f,%.6f,%.6f"),V.X,V.Y,V.Z,Q.Pitch,Q.Yaw,Q.Roll);
+            }
+            Rows+=TEXT("\n");
+        }
+    }
+    const bool Saved=FFileHelper::SaveStringToFile(Rows,*(OutDir/TEXT("slap.csv")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+    if(Pawn->HasActorBegunPlay())Pawn->EndPlay(EEndPlayReason::Quit);
+    GI->Shutdown();GEngine->DestroyWorldContext(World);World->DestroyWorld(false);
+    GI->RemoveFromRoot();FCommandLine::Set(*Original);
+    return Failed||!Saved?1:0;
+}

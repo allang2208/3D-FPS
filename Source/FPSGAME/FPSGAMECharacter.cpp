@@ -1453,7 +1453,20 @@ void AFPSGAMECharacter::FirePressed()
         ExitSprintForWeapon();Tools->BeginUse();return;
     }
     if(UnarmedIdle&&UnarmedIdle->IsEquipped()){UnarmedIdle->SetTriggerHeld(true);return;}
-    if(IsTubeShotgunWeapon()&&IsReloading())bSuper90CancelReload=true;
+    if(IsTubeShotgunWeapon() && IsReloading())
+    {
+        if(IsSuper90Weapon() && !bSuper90SpeedReload && !bReloadCycleOnly)
+        {
+            // Presses already queued in the input batch that started the reload
+            // belong to the previous firing action. Only a fresh down edge can stop feeding.
+            if(bFireHeld || GetWorld()->GetTimeSeconds() <= WeaponActionStartedAt)
+            {
+                bFireHeld=true;
+                return;
+            }
+        }
+        bSuper90CancelReload=true;
+    }
     if (bUseM16)
     {
         if (bBurstTriggerHeld) return;
@@ -1563,7 +1576,9 @@ void AFPSGAMECharacter::AimPressed()
         if(auto* Fish=FindComponentByClass<UFishingComponent>();Fish&&Fish->HandleSecondaryPressed())return;
         Tools->BeginRefill();return;
     }
-    if(IsTubeShotgunWeapon()&&IsReloading())bSuper90CancelReload=true;
+    // During Super90 hand loading, remember ADS for the return to grip without cutting the feed short.
+    if(IsTubeShotgunWeapon() && IsReloading() && (!IsSuper90Weapon() || bSuper90SpeedReload || bReloadCycleOnly))
+        bSuper90CancelReload=true;
     bAimHeld = true;
     ExitSprintForWeapon();
     if (!IsWeaponBusyForAim())
@@ -2646,6 +2661,7 @@ float AFPSGAMECharacter::GetMountedFirstPersonADSAimWeight() const
 
 void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
 {
+    if (GunplayAnimation) GunplayAnimation->EmptySlapViewInverse = FQuat::Identity;
     auto* GripView=FindComponentByClass<UHandBrainEyeView>();
     if(GripView)GripView->Restore();
     if(BipodDeployment)BipodDeployment->RestoreCameraOffset();
@@ -2792,7 +2808,8 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
             : M4A1MW19Assets::EvaluateDrumCamera(
                 ReloadSourceTime(WeaponStateElapsed), ReloadSourceTime(WeaponStateDuration),
                 bPendingEmptyReload, CameraADSFactor, DrumCamLoc, DrumCamRot, DrumCamFOV,
-                WeaponStateDuration, bReloadCycleOnly ? ReloadSourceTime(ReloadResumeElapsed) : 0.f);
+                WeaponStateDuration, bReloadCycleOnly ? ReloadSourceTime(ReloadResumeElapsed) : 0.f,
+                M4A1MW19Assets::SupportsDefinition(ActiveInventoryWeaponDefinition) || UsesM16Motion());
         if (bEvalDrumCam)
         {
             const float ReloadGain = ActionCamera ? ActionCamera->ReloadStrength : 1.f;
@@ -2879,8 +2896,24 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
         }
         else
         {
-            AuthoredView = CamCache.MW19View.Advance(MW19Role, At, DeltaSeconds,
-                CameraMotionScale * CameraShakeScale.GetValueOnGameThread() * Gain * (1.f - CameraADSFactor));
+            const float TrackGain = CameraMotionScale * CameraShakeScale.GetValueOnGameThread()
+                * Gain * (1.f - CameraADSFactor);
+            AuthoredView = CamCache.MW19View.Advance(MW19Role, At, DeltaSeconds, TrackGain);
+            if ((MW19Role == 5 || MW19Role == 7) && bPendingEmptyReload && IsReloading()
+                && (M4A1MW19Assets::SupportsDefinition(ActiveInventoryWeaponDefinition) || UsesM16Motion()))
+            {
+                const auto Strike = M4A1MW19Assets::EmptySlap(At, bDrumInstalled);
+                if (Strike.Weight > 0.f)
+                {
+                    // Restore the authored eye at the default 0.45 setting.
+                    // The player's shake setting and ADS still scale it to zero.
+                    const FQuat Eye = M4A1MW19Camera::Sample(M4A1MW19Camera::ReloadEmpty, Strike.Seconds);
+                    const FQuat Scaled = FQuat::Slerp(FQuat::Identity, Eye, FMath::Clamp(TrackGain / .45f, 0.f, 1.f));
+                    AuthoredView = FQuat::Slerp(AuthoredView, Scaled, Strike.Weight).GetNormalized();
+                    if (GunplayAnimation)
+                        GunplayAnimation->EmptySlapViewInverse = FQuat::Slerp(FQuat::Identity, Scaled.Inverse(), Strike.Weight);
+                }
+            }
             if (CamCache.AKMMW19View.PreviousRole || CamCache.AKMMW19View.Age < .1f)
                 CamCache.AKMMW19View = {};
         }
@@ -3276,6 +3309,15 @@ void AFPSGAMECharacter::UpdateViewmodel(float DeltaSeconds)
         const float MidArc=4.f*WeaponADSFactor*(1.f-WeaponADSFactor);
         TargetLocation.Z-=0.35f*MidArc;
         TargetRotation=(FRotator(0.f,0.f,0.6f*MidArc).Quaternion()*TargetRotation).GetNormalized();
+    }
+    // In the source the eye and rifle are siblings. Here the entire rig is
+    // parented to the eye. Cancel only the slap's inherited turn around the
+    // optical centre, keeping hands, attachments and receiver rigidly together.
+    if (IsReloading() && bPendingEmptyReload && !bGunsmithInspection && GunplayAnimation)
+    {
+        const FQuat& Counter = GunplayAnimation->EmptySlapViewInverse;
+        TargetLocation = Counter.RotateVector(TargetLocation);
+        TargetRotation = (Counter * TargetRotation).GetNormalized();
     }
     AKMViewmodel->SetRelativeLocation(TargetLocation);
     AKMViewmodel->SetRelativeRotation(TargetRotation);
@@ -5024,6 +5066,14 @@ void AFPSGAMECharacter::UpdateADSPose()
 float AFPSGAMECharacter::ReloadSourceTime(float RuntimeTime) const
 {
     if(IsTubeShotgunWeapon())return Super90ReloadSourceTime(RuntimeTime);
+    // Empty MW19 ARs share this clock for the pose, authored camera and foley.
+    // M16 has its own grip-specific clips but uses the same R8 contact marks.
+    if (bPendingEmptyReload && ActiveActionAnimation && IsReloading()
+        && (M4A1MW19Assets::SupportsDefinition(ActiveInventoryWeaponDefinition) || UsesM16Motion()))
+    {
+        return M4A1MW19Assets::EmptySlapSourceTime(RuntimeTime, FMath::Max(WeaponStateDuration, .01f),
+            ActiveActionAnimation->GetPlayLength(), bDrumInstalled);
+    }
     if (bUsingM4Infima)
     {
         const UAnimSequence* Clip = ActiveActionAnimation;
@@ -5169,6 +5219,8 @@ void AFPSGAMECharacter::UpdateActionPose(float DeltaSeconds)
     const int32 GripMode=GripLayerMode();
     // Mode 1: idle / aim / fire / aim_fire (offline identical to the family clips). Mode 2 preview
     // adds equip and reloads (sprint in UpdateMovement); inspect and quick melee stay per grip.
+    GunplayAnimation->EmptySlapClip = nullptr;
+    GunplayAnimation->EmptySlapWeight = 0.f;
     const auto GripRouted=[this,GripMode](UAnimSequence* Clip)
     {
         return Clip&&GripFamilyClip(Clip)&&((GripMode>=2&&Clip!=InspectAnimation)||(GripMode>=1&&(Clip==IdleAnimation
@@ -5329,6 +5381,28 @@ void AFPSGAMECharacter::UpdateActionPose(float DeltaSeconds)
         else if (WeaponState == EAKMWeaponState::Equipping && !EquipAnimation)
             SourceTime = ActionStartPosition + FMath::Max(0.0f, ActionElapsed - 0.18f);
         GunplayAnimation->ActionTime = FMath::Min(SourceTime, ActiveActionAnimation->GetPlayLength());
+        if (IsReloading() && bPendingEmptyReload && bDrumInstalled && !bGunsmithInspection
+            && ActiveActionAnimation == DrumReloadEmptyAnimation && ReloadEmptyAnimation
+            && (M4A1MW19Assets::SupportsDefinition(ActiveInventoryWeaponDefinition) || UsesM16Motion()))
+        {
+            // The drum tail is resampled and has different bolt keys. Read the
+            // equipped rifle's resident normal take without restarting the action.
+            const auto Strike = M4A1MW19Assets::EmptySlap(SourceTime, true);
+            UAnimSequence* Reference = ReloadEmptyAnimation.Get();
+            if (Strike.Weight > 0.f && GunplayAnimation->ActionClip
+                && Reference->GetSkeleton() == GunplayAnimation->ActionClip->GetSkeleton()
+                && Reference->GetPlayLength() >= Strike.Seconds)
+            {
+                GunplayAnimation->EmptySlapClip = Reference;
+                GunplayAnimation->EmptySlapTime = Strike.Seconds;
+                // M16's fitted hand starts returning to the foregrip at f96.
+                // Release it before the two grip paths diverge. The authored
+                // camera and the f88-94 impact stay on the common clock.
+                GunplayAnimation->EmptySlapWeight = UsesM16Motion()
+                    ? Strike.Weight * (1.f - FMath::SmoothStep(94.f / 60.f, 96.f / 60.f, Strike.Seconds))
+                    : Strike.Weight;
+            }
+        }
         if (!IsReloading() && ActionElapsed >= ActionDuration)
         {
             ActiveActionAnimation = nullptr;

@@ -310,7 +310,8 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
     FAnimNode_SequenceEvaluator_Standalone Idle;
     FAnimNode_SequenceEvaluator_Standalone Aim;
     FAnimNode_SequenceEvaluator_Standalone AdsTrans;
-    FAnimNode_SequenceEvaluator_Standalone Action;
+    FAnimNode_SequenceEvaluator_Standalone Action, EmptySlap;
+    FAnimNode_TwoWayBlend EmptyContact;
     FAnimNode_SequenceEvaluator_Standalone Sprint;
     FAnimNode_SequenceEvaluator_Standalone SprintLoop;
     FMW19GripSpaceBlend SprintMotionBlend;
@@ -359,7 +360,9 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
         AdsTransBlend.A.SetLinkNode(&AimBlend);
         AdsTransBlend.B.SetLinkNode(&AdsTransGrip);
         ActionBlend.A.SetLinkNode(&AdsTransBlend);
-        ActionGrip.Source.SetLinkNode(&Action);
+        EmptyContact.A.SetLinkNode(&Action);
+        EmptyContact.B.SetLinkNode(&EmptySlap);
+        ActionGrip.Source.SetLinkNode(&EmptyContact);
         ActionProfile.Source.SetLinkNode(&ActionGrip);
         M24BipodBoltStabilize.Source.SetLinkNode(&ActionProfile);
         M24BipodBoltStabilize.Reference.SetLinkNode(&AimBlend);
@@ -383,7 +386,7 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
     virtual FAnimNode_Base* GetCustomRootNode() override { return &LoneLeftHandMirror; }
     virtual void GetCustomNodes(TArray<FAnimNode_Base*>& Nodes) override
     {
-        Nodes.Append({&Idle, &Sprint, &SprintLoop, &SprintMotionBlend, &SprintBlend, &Aim, &AdsTrans, &AdsTransGrip, &AdsTransBlend, &Action, &AimBlend, &ActionBlend, &M24BipodBoltStabilize, &CartridgePose, &FerroMagazine, &DualAimReference, &DualAimReferenceProfile, &DualAim, &SteelGauntletPose, &RifleFireSelector, &Super90SupportArm, &LoneLeftHandMirror,
+        Nodes.Append({&Idle, &Sprint, &SprintLoop, &SprintMotionBlend, &SprintBlend, &Aim, &AdsTrans, &AdsTransGrip, &AdsTransBlend, &Action, &EmptySlap, &EmptyContact, &AimBlend, &ActionBlend, &M24BipodBoltStabilize, &CartridgePose, &FerroMagazine, &DualAimReference, &DualAimReferenceProfile, &DualAim, &SteelGauntletPose, &RifleFireSelector, &Super90SupportArm, &LoneLeftHandMirror,
             &EclipseHands, &RoseLineHands, &M24ModStockRightHand, &ArmIdleHandoff, &IdleGrip, &SprintGrip, &AimGrip, &ActionGrip,
             &IdleProfile, &AimProfile, &ActionProfile, &SprintProfile, &SprintLoopProfile});
     }
@@ -458,6 +461,10 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
         AdsTrans.SetExplicitTime(Data->AdsTransTime);
         AdsTransBlend.Alpha = Data->AdsTransClip ? FMath::Clamp(Data->AdsTransAlpha, 0.f, 1.f) : 0.f;
         Action.SetExplicitTime(Data->ActionTime);
+        EmptyContact.Alpha=Data->EmptySlapClip && Data->ActionClip ? Data->EmptySlapWeight : 0.f;
+        EmptySlap.SetSequence(Data->EmptySlapClip.Get());
+        if (EmptyContact.Alpha>0.f) EmptySlap.SetExplicitTime(Data->EmptySlapTime);
+        ActionGrip.ClipSeconds=Data->ActionTime;
         AimBlend.Alpha = Data->AimAlpha;
         ActionBlend.Alpha = Data->ActionClip ? Data->ActionAlpha : 0.0f;
         M24BipodBoltStabilize.Alpha = Data->ActionClip ? Data->M24BipodBoltStabilizeAlpha : 0.0f;

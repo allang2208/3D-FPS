@@ -1,10 +1,17 @@
 #include "PistolTacticalSprint.h"
+#include "DesertEagleAssets.h"
 #include "FPSGunplayAnimInstance.h"
 #include "Animation/AnimSequence.h"
 #include "PistolTacticalCamera.inl"
 
 FString FPistolTacticalSprint::Asset(const FString& Definition, bool bLeft, bool bEmpty)
 {
+    if (Definition==DesertEagleAssets::Definition)
+    {
+        if (bLeft) return {};
+        return FString::Printf(TEXT("/Game/Weapons/DesertEagle/TacticalSprint_20261228/Single/Animations/A_DE50_tactical_sprint%s"),
+            bEmpty?TEXT("_empty"):TEXT(""));
+    }
     if(Definition==TEXT("ue_g18"))
         return FString::Printf(TEXT("/Game/Weapons/G18/X13_R2_20261218/%s/Animations/A_G18_tactical_sprint%s"),
             bLeft?TEXT("Left"):TEXT("Single"),bEmpty?TEXT("_empty"):TEXT(""));

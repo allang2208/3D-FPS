@@ -13,10 +13,57 @@
 #include "GameFramework/Actor.h"
 #include "M870ArmOpeningControls.inl"
 #include "PKMArmOpeningControls.inl"
+#include "MW19DrumArm.inl"
 #include "ResonanceGripR2.inl"
 
 namespace
 {
+// Match the neutral fore-end hold to the two ends of PKM ReloadR6. In a
+// blend, even correct keys can pass through the seated box on the idle side.
+// Work in cm along WPN_root's axes (the skeleton has a scaled root).
+void KeepPKMStockHoldClear(const FReferenceSkeleton& Ref, TArray<FTransform>& Pose,
+    int32 Upper, int32 Lower, int32 Hand, const TArray<int32>& UpperChain, const TArray<int32>& LowerChain)
+{
+    static const FName ReceiverName(TEXT("WPN_root"));
+    const int32 Receiver = Ref.FindBoneIndex(ReceiverName);
+    if (!Pose.IsValidIndex(Receiver) || !Pose.IsValidIndex(Lower)) return;
+    const FTransform& Frame = Pose[Receiver];
+    const FVector Wrist = Pose[Hand].GetLocation();
+    const FVector Grip = Frame.InverseTransformPositionNoScale(Wrist);
+    // Only the factory hold uses this wrist station. Do not steer the hand
+    // during lid/belt manipulation or while reaching for another grip.
+    const double DistanceSq = FVector::DistSquared(Grip, FVector(3.95, 31.19, .17));
+    if (DistanceSq >= 1.0) return;
+    const FVector Elbow = Pose[Lower].GetLocation();
+    const FVector Forearm = Elbow - Wrist;
+    const FVector Local = Frame.GetRotation().UnrotateVector(Forearm);
+    constexpr double LimitY = -3.8;
+    if (Local.Y >= LimitY || Local.X < 10. || Local.Z > -8.) return;
+    const double ReachSq = Forearm.SizeSquared() - LimitY * LimitY;
+    if (ReachSq <= UE_SMALL_NUMBER) return;
+    const double Weight = 1. - FMath::SmoothStep(.04, 1., DistanceSq);
+    const double Scale = FMath::Sqrt(ReachSq / (Local.X * Local.X + Local.Z * Local.Z));
+    const FVector Goal = Frame.GetRotation().RotateVector(FVector(Local.X * Scale, LimitY, Local.Z * Scale));
+    const FQuat Swing = FQuat::Slerp(FQuat::Identity, FQuat::FindBetweenNormals(
+        Forearm.GetSafeNormal(), Goal.GetSafeNormal()), Weight).GetNormalized();
+    const FVector NewElbow = Wrist + Swing.RotateVector(Forearm);
+    const FVector Shoulder = Pose[Upper].GetLocation();
+    const double Drop = Weight * FMath::Clamp((LimitY - Local.Y) / 6.43, 0., 1.);
+    const FQuat Lift = FQuat::FindBetweenNormals((Shoulder - Elbow).GetSafeNormal(),
+        (Shoulder - NewElbow + FVector(0., 1.2, -2.6) * Drop).GetSafeNormal());
+    const auto MoveSegment = [&](const TArray<int32>& Bones, const FQuat& Delta)
+    {
+        for (const int32 Bone : Bones)
+        {
+            FTransform& T = Pose[Bone];
+            T.SetLocation(NewElbow + Delta.RotateVector(T.GetLocation() - Elbow));
+            T.SetRotation((Delta * T.GetRotation()).GetNormalized());
+        }
+    };
+    MoveSegment(UpperChain, Lift);
+    MoveSegment(LowerChain, Swing);
+}
+
 FQuat M870OpeningRetreat(const FTransform& Clavicle,const FTransform& Upper,
     const FVector& Wrist,const FTransform& MeshToCamera,double VerticalTangent)
 {
@@ -249,14 +296,23 @@ void FFPSOutfitArmClearance::Apply(USkeletalMeshComponent& Mesh, TArray<FTransfo
 {
     // Operate on the evaluated firearm leader, once, before followers receive it.
     // No animation loads, mesh readback, new tick or view-dependent mesh hiding.
-    if (!Mesh.GetOwner() || !Mesh.GetSkeletalMeshAsset() || Mesh.GetNetMode() == NM_DedicatedServer
+    const auto* Asset = Mesh.GetSkeletalMeshAsset();
+    if (!IsValid(Mesh.GetOwner()) || !IsValid(Asset) || Mesh.GetNetMode() == NM_DedicatedServer
         || !Mesh.bOnlyOwnerSee || Mesh.bOwnerNoSee || !Mesh.IsVisible() || Mesh.bHiddenInGame
-        || !Cast<UFPSGunplayAnimInstance>(Mesh.GetAnimInstance()))
+        || !Cast<UFPSGunplayAnimInstance>(Mesh.GetAnimInstance()) || Pose.IsEmpty()
+        || Pose.Num() != Asset->GetRefSkeleton().GetNum())
     {
         ResetPKM();
         return;
     }
-    if (CachedMesh.Get() != Mesh.GetSkeletalMeshAsset()) Cache(Mesh);
+    // Cached index lists are built in ascending skeleton order. An in-place
+    // reimport can shorten the same mesh without changing its UObject address.
+    const auto Stale = [&Pose](const FArm& Arm)
+    {
+        return (!Arm.UpperBones.IsEmpty() && !Pose.IsValidIndex(Arm.UpperBones.Last()))
+            || (!Arm.LowerBones.IsEmpty() && !Pose.IsValidIndex(Arm.LowerBones.Last()));
+    };
+    if (CachedMesh.Get() != Asset || Stale(Arms[0]) || Stale(Arms[1])) Cache(Mesh);
     const auto* Equipment = Outfit.Get();
     const auto* View = Camera.Get();
     static const FName M870Viewmodel(TEXT("SK_M870_V7"));
@@ -265,6 +321,12 @@ void FFPSOutfitArmClearance::Apply(USkeletalMeshComponent& Mesh, TArray<FTransfo
     const bool bOden=Oden.IsValid() && Oden->Body!=INDEX_NONE && !bLeftOverridden;
     const bool bPKM=!bLeftOverridden && PKMLowpolyWeaponAssets::Matches(&Mesh);
     const AFPSGAMECharacter* Owner=Cast<AFPSGAMECharacter>(Mesh.GetOwner());
+    if (!bLeftOverridden && Owner && Owner->AKMViewmodel.Get()==&Mesh && Owner->IsReloading())
+    {
+        const auto& Arm=Arms[0];
+        MW19DrumArm::Join(Asset->GetRefSkeleton(),Pose,*CastChecked<UFPSGunplayAnimInstance>(Mesh.GetAnimInstance()),
+            Arm.Upper,Arm.Lower,Arm.Hand,Arm.UpperBones,Arm.LowerBones);
+    }
     const bool bResonance=!bLeftOverridden && Owner && Owner->AKMViewmodel.Get()==&Mesh && Owner->HasAngledForegrip();
     if(!bResonance && Resonance)Resonance->Reset();
     if (!View || (!bChainmail&&!bM870&&!bOden&&!bResonance&&!bPKM))
@@ -273,6 +335,7 @@ void FFPSOutfitArmClearance::Apply(USkeletalMeshComponent& Mesh, TArray<FTransfo
         return;
     }
     const USceneComponent* Frame = UPlayerKnockdownComponent::ViewmodelFrame(Mesh.GetOwner(), View, &Mesh);
+    if (!IsValid(Frame)) { ResetPKM(); return; }
     const FTransform MeshToCamera = Mesh.GetComponentTransform().GetRelativeTransform(Frame->GetComponentTransform());
     if (bOden)
     {
@@ -363,6 +426,9 @@ void FFPSOutfitArmClearance::Apply(USkeletalMeshComponent& Mesh, TArray<FTransfo
             ResetPKM();
             return;
         }
+        if (Owner && PKMLowpolyWeaponAssets::Matches(&Mesh) && Owner->AKMViewmodel.Get() == &Mesh)
+            KeepPKMStockHoldClear(Asset->GetRefSkeleton(), Pose, Arm.Upper, Arm.Lower, Arm.Hand,
+                Arm.UpperBones, Arm.LowerBones);
         double Aspect = FMath::Max(.1, double(View->AspectRatio));
         const double VerticalTangent = FMath::Tan(FMath::DegreesToRadians(double(View->FieldOfView) * .5)) / Aspect;
         const UWorld* World = Mesh.GetWorld();

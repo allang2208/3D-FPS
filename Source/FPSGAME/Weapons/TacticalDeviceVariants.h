@@ -1,6 +1,8 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "M870TacticalAssets.h"
+#include "M249TacticalSeat.h"
+#include "SecondaryShield.h"
 
 namespace TacticalDeviceVariants
 {
@@ -25,7 +27,7 @@ inline bool SupportsSecondary(const FString& Definition)
         || Definition==TEXT("ue_svd") || Definition==TEXT("ue_svch") || Definition==TEXT("ue_pkm_lowpoly") || Definition==TEXT("ue_lmg201")
         || Definition==TEXT("ue_hk416") || Definition==TEXT("ue_saiga12k");
 }
-inline bool IsDevice(const FString& Id) {return IsLaser(Id)||Id==TEXT("flashlight");}
+inline bool IsDevice(const FString& Id) {return IsLaser(Id)||Id==TEXT("flashlight")||Id==SecondaryShield::Id;}
 // Before single-slot normalization the older catalog, UI and debug receipts can
 // still contain two keys. Never replace a valid primary with the secondary.
 inline bool UseLegacyM4Secondary(const FString& Definition,const FString& Primary,const FString& Secondary)
@@ -40,6 +42,8 @@ inline FString Super90MeshPath(const FString& Id)
 // scale mount transform, including authored emitter and aim-guide sockets.
 inline FString FittedMeshPath(const FString& Family,const FString& Id,bool OppositeSide)
 {
+    if(Family==TEXT("M249"))return OppositeSide?FString():M249TacticalSeat::DevicePath(Id);
+    if(Id==SecondaryShield::Id)return SecondaryShield::Fitted(Family,OppositeSide);
     if(Family==TEXT("M24"))return TEXT("/Game/Weapons/M24/Tactical20261104/SM_")+Id;
     if(Family==TEXT("Saiga12K"))return FString::Printf(TEXT("/Game/Weapons/Saiga12K/Detail20261018/Attachments/SM_Saiga12K_%s_%d"),*Id,OppositeSide?2:1);
     if(Family==TEXT("Super90"))return Super90MeshPath(Id);
@@ -57,6 +61,7 @@ inline FString BlessedMeshPath(const FString& Family)
 }
 inline FString FamilyForDefinition(const FString& Definition)
 {
+    if(Definition==TEXT("ue_m249"))return TEXT("M249");
     if(Definition==TEXT("ue_m24"))return TEXT("M24");
     if(Definition==TEXT("ue_saiga12k"))return TEXT("Saiga12K");
     if(Definition==TEXT("ue_akm"))return TEXT("AKM");

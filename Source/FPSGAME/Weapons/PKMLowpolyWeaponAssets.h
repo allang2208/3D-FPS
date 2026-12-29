@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "PKMReloadTiming.h"
 #include "M249WeaponAssets.h"
 #include "M249MW19Assets.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -44,13 +45,6 @@ inline float ReloadEventTime(float OriginalSeconds, bool Empty)
 {
     return OriginalSeconds - (Empty && OriginalSeconds >= 2.3f ? .9f : 0.f);
 }
-// PKM hybrid MW19 reload prepends 1.000s (60f) of start charging-handle pull+push
-// ahead of the preserved existing reload body; M249 remains unshifted (+0.0s).
-inline constexpr float PKMHybridReloadShift = 1.0f;
-inline float PKMReloadEventTime(float OriginalSeconds, bool Empty)
-{
-    return PKMHybridReloadShift + ReloadEventTime(OriginalSeconds, Empty);
-}
 inline UStaticMeshComponent* FindBipod(AActor* Owner)
 {
     if (!Owner) return nullptr;
@@ -71,13 +65,15 @@ inline bool EvaluateFeedSectionVisibility(const USkeletalMeshComponent* Mesh, co
     bool Reloading, bool Empty, float SourceTime, int32 Rounds, bool FeedEnabled, bool& OutVisible)
 {
     const bool bM249 = M249WeaponAssets::Matches(Mesh);
-    const float Shift = Matches(Mesh) ? PKMHybridReloadShift : 0.f;
+    const bool bPKM = Matches(Mesh);
     const float M249OldHide = Empty ? M249MW19Assets::BoxReloadEmptyOldHidden : M249MW19Assets::BoxReloadOldHidden;
     const float M249NewVis  = Empty ? M249MW19Assets::BoxReloadEmptyNewVisible : M249MW19Assets::BoxReloadNewVisible;
+    const float OldHide = bM249 ? M249OldHide : (bPKM ? PKMReloadTiming::OldHidden : ReloadEventTime(3.2f, Empty));
+    const float NewVis = bM249 ? M249NewVis : (bPKM ? PKMReloadTiming::NewVisible : ReloadEventTime(3.55f, Empty));
     bool Visible = true;
-    if (Name.Contains(TEXT("__New"))) Visible = Reloading && SourceTime >= (bM249 ? M249NewVis : Shift + ReloadEventTime(3.55f, Empty));
-    else if (Name.Contains(TEXT("__OldBox"))) Visible = !Reloading || SourceTime < (bM249 ? M249OldHide : Shift + ReloadEventTime(3.2f, Empty));
-    else if (Name.Contains(TEXT("__OldBelt"))) Visible = Rounds > 0 && (!Reloading || (!Empty && SourceTime < (bM249 ? M249OldHide : Shift + ReloadEventTime(3.2f, Empty))));
+    if (Name.Contains(TEXT("__New"))) Visible = Reloading && SourceTime >= NewVis;
+    else if (Name.Contains(TEXT("__OldBox"))) Visible = !Reloading || SourceTime < OldHide;
+    else if (Name.Contains(TEXT("__OldBelt"))) Visible = Rounds > 0 && (!Reloading || (!Empty && SourceTime < OldHide));
     else return false;
     OutVisible = Visible && FeedEnabled;
     return true;
