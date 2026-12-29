@@ -16,4 +16,10 @@
 
 [资产指纹](assets.json) 记录两套单持网格、输入 FBX、原厂检视动作和替换前散列。[上批资源清单](../../../Docs/Publication/ViperShieldTracer_20261229/assets.json) 的两条单持记录已同步更新。Git 仅提供制作与发布脚本、文档和指纹，恢复时需原厂 Host、两套已认可的绑定母版、UE 工程资源和项目材质。
 
-队列批次 `0639341341798859644-17739c5e6a854544bd2ec848ebcbdfaf` 已保存两个网格。每款新增 1,152 个源三角面、1 个材质槽，保留 4 档 LOD、67 个形态键。替换前的两个包在 [Before](F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/ViperInspectRound_20261229/Publication/0639341341798859644-17739c5e6a854544bd2ec848ebcbdfaf/Before/) 原样保留，未创建 Y 盘快照。未重新编译 C++，未实机播放检视动画。
+队列批次 `0639341341798859644-17739c5e6a854544bd2ec848ebcbdfaf` 已保存两个网格。每款新增 1,152 个源三角面、1 个材质槽，保留 4 档 LOD、67 个形态键。替换前的两个包及其旧 FBX 已转存至下方归档。原保存回执中的 `previous` 是当时的路径。
+
+## 退役与恢复
+
+- [Y 盘 trash](Y:/备份/trash/ViperInspectRound_20261229/) 收录检视修复前的两个 UE 包、两份已替换 FBX、两份流程日志及两份重复回执，共 8 个文件，合计 257,610,275 字节。已从 F 盘移出，上一轮归档另计。
+- [逐项清单](F:/FPSGAMEData/ArtProduction/StorageLayout/ViperInspectRound_20261229/retired.json) 记录原址、实盘归档地址、SHA-256 和替代物。[恢复脚本](F:/FPSGAMEData/ArtProduction/StorageLayout/ViperInspectRound_20261229/restore.py) 默认只列出清单。需要重建历史版本时，带 `--copy SK_VB05_single.fbx` 等精确文件名恢复缺失文件，跳过已有路径。还原旧 UE 包只会补回原制作批次的备份，不会覆盖游戏中的正式包。
+- 当前 `SK_VB05_single.fbx` 和 `SK_DEB01_single.fbx` 位于本批制作根。保留各自同名可编辑场景、原厂供体、两份输入母版与正式回执。两版的同名 FBX 位于不同目录，使用时按完整路径和清单区分。未重新编译 C++，未实机播放检视动画。

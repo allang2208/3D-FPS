@@ -9,6 +9,8 @@ description: 制作、迁移和修正 UE5 第一人称手臂动画及手部装�
 
 [手部重导入、腕肘形变与低级 UV](references/arms-reimport-and-correctives.md)
 
+**检视抛接与枪身替换。** 区分右手单枪、左手单枪和双持实际使用的网格及有弹、空仓动作。共用骨架时，动画可正常播放但展示件可能已随旧枪壳被移除。沿[检视零件的绑定规则](../ue5-weapon-workflow/references/receiver-contact-and-replay.md#换枪身时保留检视零件)恢复原厂随动面。纯展示弹沿用现有轨道和音效，不触发射击、扣弹或额外复制。
+
 [模块化枪身的空仓换弹接触与回握](references/modular-reload-contact.md) 记录 ASH-12 双传说制作中可复用的处理方式。
 
 本轮导出的 [手枪与副手书](references/pistol-book-ads-and-reload.md) 记录原待机/V5 ADS、直接回握、双持消耗品及联机身份边界；共享维护仍以个人目录为准。 为什么：个人目录不随工程仓库传输，明确依赖可避免换机后入口失效。
