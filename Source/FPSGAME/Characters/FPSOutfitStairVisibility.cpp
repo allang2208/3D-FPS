@@ -19,7 +19,7 @@ FLinearColor Color(const FVector& P){return FLinearColor(P.X,P.Y,P.Z,1.f);}
 
 void FFPSRobeHemEnvelope::Initialize(USkeletalMeshComponent* Robe)
 {
-    Garment=Robe;Samples.Reset();bReady=false;
+    Garment=Robe;Samples.Reset();bReady=false;ClothIndex=INDEX_NONE;
     const auto* Mesh=Robe?Robe->GetSkeletalMeshAsset():nullptr;
     if(!Mesh)return;
     const auto& Ref=Mesh->GetRefSkeleton();TArray<FTransform> Rest=Ref.GetRefBonePose();
@@ -33,8 +33,31 @@ void FFPSRobeHemEnvelope::Initialize(USkeletalMeshComponent* Robe)
     // Same rest-space partition as author_hem_layers.py. A moving opposite
     // foot must never exempt this calf from the cloth constraint.
     AnkleCut=FMath::Max(Rest[Ankle].GetLocation().Z,Rest[AnkleR].GetLocation().Z)+Length*.15f;
+    // A separate stole may be long enough to pass the size test. Use the
+    // cloth bound to the actual skirt section regardless of import order.
+    const int32 SkirtSlot=Robe->GetMaterialIndex(TEXT("RobeSkirt"));
+    const auto* Render=Mesh->GetResourceForRendering();
+    int32 BoundSkirt=INDEX_NONE;
+    if(SkirtSlot!=INDEX_NONE&&Render&&!Render->LODRenderData.IsEmpty())
+    {
+        for(const auto& Section:Render->LODRenderData[0].RenderSections)
+        {
+            if(Section.MaterialIndex!=SkirtSlot)continue;
+            if(Section.ClothingData.AssetGuid.IsValid())
+                BoundSkirt=Mesh->GetClothingAssetIndex(Section.ClothingData.AssetGuid);
+            if(!Mesh->GetMeshClothingAssets().IsValidIndex(BoundSkirt))
+                BoundSkirt=int32(Section.CorrespondClothAssetIndex);
+            if(Mesh->GetMeshClothingAssets().IsValidIndex(BoundSkirt))break;
+        }
+        if(!Mesh->GetMeshClothingAssets().IsValidIndex(BoundSkirt))
+        {
+            if(Mesh->GetMeshClothingAssets().Num()!=1)return;
+            BoundSkirt=0;
+        }
+    }
     for(int32 C=0;C<Mesh->GetMeshClothingAssets().Num();++C)
     {
+        if(BoundSkirt!=INDEX_NONE&&C!=BoundSkirt)continue;
         const auto* Cloth=Cast<UClothingAssetCommon>(Mesh->GetMeshClothingAssets()[C]);
         if(!Cloth||Cloth->LodData.IsEmpty())continue;
         const auto& Physical=Cloth->LodData[0].PhysicalMeshData;
@@ -168,8 +191,11 @@ void FFPSRobeStairSections::Conform(const FFPSRobeHemEnvelope& Hem)
 
 bool UFPSModularOutfitComponent::WantsRobeStairSupport() const
 {
-    static const FName Robe(TEXT("ue_blue_mage_robe"));
-    if(Equipped.FindRef(7)==Robe)return true;
+    static const FName BlueRobe(TEXT("ue_blue_mage_robe"));
+    static const FName ArchmageRobe(TEXT("ue_archmage_robe"));
+    static const FName ObsScholarRobe(TEXT("ue_observatory_scholar_robe"));
+    const FName Shirt=Equipped.FindRef(7);
+    if(Shirt==BlueRobe||Shirt==ArchmageRobe||Shirt==ObsScholarRobe)return true;
     // Async equipment replacement keeps the last complete visible outfit.
     // Keep its calf policy until that presentation is actually released too.
     for(const auto& Presentation:Presentations)

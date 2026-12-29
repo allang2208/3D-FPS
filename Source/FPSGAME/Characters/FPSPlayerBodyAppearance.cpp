@@ -379,11 +379,12 @@ void UFPSPlayerBodyComponent::ApplyAppearance(FFPSBodyAppearance Value)
     for(const auto& Recipe:GroomRecipes)
     {Paths.AddUnique(FSoftObjectPath(Text(Recipe,TEXT("asset"))));Paths.AddUnique(FSoftObjectPath(Text(Recipe,TEXT("binding"))));
         AssetPaths(Recipe->TryGetField(TEXT("materials")),Paths);}
+    TArray<FSoftObjectPath> ViewWarmup;
     if(bChangeBody)
     {
         for(const auto& Entry:BodyConfigurations)if(Entry.Value==Selected)
             if(auto* Modular=GetOwner()->FindComponentByClass<UFPSModularOutfitComponent>())
-                Modular->CollectBodyAssets(Entry.Key,Text(Selected,TEXT("body_mesh")),Paths);
+                Modular->CollectBodyAssets(Entry.Key,Text(Selected,TEXT("body_mesh")),Paths,ViewWarmup);
         for(const TCHAR* Key:{TEXT("body_mesh"),TEXT("weapon_pose_reference_mesh")})
             Paths.AddUnique(FSoftObjectPath(Text(Selected,Key)));
         if(const auto Clips=Object(Selected,TEXT("clips")))for(const auto& Clip:Clips->Values)
@@ -406,8 +407,10 @@ void UFPSPlayerBodyComponent::ApplyAppearance(FFPSBodyAppearance Value)
         }
         for(const auto& Path:SelectedPaths)Paths.AddUnique(Path);
     }
-    AppearanceLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths,
-        FStreamableDelegate::CreateWeakLambda(this,[this,Value,Request,MeshPath,GroomRecipes,Materials,ScalpStart,Selected,bChangeBody,Paths]()
+    // Capture the required body paths before appending optional view assets.
+    // The outfit component owns per-variant fallback, including R3 -> R2.
+    auto Install=[this,Value,Request,MeshPath,GroomRecipes,Materials,ScalpStart,Selected,bChangeBody,Paths,
+        bWarmView=!ViewWarmup.IsEmpty()]()
     {
         if(Request!=AppearanceRequest||!Character.IsValid())return;
         auto* Parent=GetBodyMesh();
@@ -465,6 +468,11 @@ void UFPSPlayerBodyComponent::ApplyAppearance(FFPSBodyAppearance Value)
                 Modular->SetFaceSkinTone(Value.Face);
         }
         UpdateAppearanceVisibility();
+        // Re-evaluate current equipment and toggles while the stream still
+        // owns the prefetched resources, even if they changed during loading.
+        if(bWarmView)
+            if(auto* Modular=GetOwner()->FindComponentByClass<UFPSModularOutfitComponent>())
+                Modular->RefreshSources(true);
         // Streaming completion alone does not mean CopyPose has evaluated. Reveal
         // the initial assembly from the head's first finalized pose, not a timer.
         // Later changes keep the previous complete appearance during streaming.
@@ -472,7 +480,10 @@ void UFPSPlayerBodyComponent::ApplyAppearance(FFPSBodyAppearance Value)
             InitialHeadPoseHandle=HeadMesh->RegisterOnBoneTransformsFinalizedDelegate(
                 FOnBoneTransformsFinalizedMultiCast::FDelegate::CreateUObject(this,&ThisClass::OnInitialHeadPoseReady));
         AppearanceLoad.Reset();
-    }));
+    };
+    for(const FSoftObjectPath& Path:ViewWarmup)Paths.AddUnique(Path);
+    AppearanceLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(MoveTemp(Paths),
+        FStreamableDelegate::CreateWeakLambda(this,MoveTemp(Install)));
 }
 void UFPSPlayerBodyComponent::UpdateAppearanceVisibility()
 {

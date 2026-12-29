@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>蓝法袍 · R1 与 R2</title>
+<style>
+:root{color-scheme:dark;font:16px "Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:#e6edf6;background:#0d121a}
+body{margin:0 auto;max-width:1190px;padding:clamp(12px,3vw,36px)}
+h1{font-size:clamp(21px,2.3vw,30px);margin:0;font-weight:600}
+header,nav,.strip,.controls{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+header,.strip{justify-content:space-between}
+span,small,p{color:#a8b6c8}small{font-size:13px}
+nav{margin:20px 0 12px}
+button,a{color:inherit;font:inherit;font-size:14px;border:1px solid #334258;border-radius:6px;background:#192332;padding:9px 15px;text-decoration:none;cursor:pointer}
+button[aria-pressed=true],button:hover,a:hover{background:#2a4058;border-color:#75bce2;color:#bfeaff}
+.pad{flex:1}
+.strip{padding:9px 14px;background:#151f2d;font-size:14px}
+.strip strong{color:#83d4ff}
+#frame{position:relative;background:black;touch-action:none;cursor:ew-resize;aspect-ratio:16/9}
+canvas{display:block;width:100%;height:auto}
+video{position:absolute;height:1px;width:1px;opacity:0;pointer-events:none}
+#divider{position:absolute;top:0;bottom:0;left:50%;border-left:1px solid #e7f7ff;box-shadow:0 0 6px #121b25;pointer-events:none}
+#divider:after{content:"◀  ▶";font:12px/32px sans-serif;position:absolute;bottom:5%;left:-22px;text-align:center;width:44px;border:1px solid #9cb4ca;background:#182334dc;border-radius:16px}
+.controls{padding:12px 0}
+input{flex:1;min-width:120px;accent-color:#85cfff;cursor:pointer}
+output{font:14px Consolas,monospace;color:#a9d4ed}
+aside{margin-top:18px;border-top:1px solid #314056;padding-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+table{width:100%;text-align:left;font-variant-numeric:tabular-nums;border-collapse:collapse;font-size:14px;line-height:1.65}
+td,th{border-bottom:1px solid #233044;padding:8px}th{font-weight:500;color:#aebed5}
+p{font-size:14px;line-height:1.7;margin:8px 0}
+</style>
+<header><h1>蓝法袍 · R1 与 R2</h1><small>UE 5.8　/　D3D12　/　1920 × 1080 源画面</small></header>
+<nav id="nav">
+<button data-shot="reload">M4A1 换弹</button><button data-shot="swing">符文剑挥砍</button><button data-shot="reverse/swing">挥砍反侧</button>
+<i class="pad"></i>
+<button data-view="detail">袖口近景</button><button data-view="view">固定全景</button>
+</nav>
+<div class="strip"><b>左　R1</b><small>拖动分界线对齐查看</small><strong>R2　右</strong></div>
+<div id="frame"><video id="movie" muted playsinline preload="auto"></video>
+<canvas width="1152" height="648" id="display"></canvas><div id="divider"></div></div>
+<div class="controls"><button id="play">播放</button><button id="step">下一帧</button>
+<input id="time" aria-label="动作时间" type="range" min="0" max="55" value="23" step="1">
+<output id="read">0.77 s</output>
+<button id="speed">原速</button></div>
+<p id="note"></p>
+<aside><a href="reload.mp4">换弹并排视频</a><a href="swing.mp4">挥砍并排视频</a><a href="straight/swing.mp4">挥砍原机位</a><a href="reverse/swing.mp4">挥砍反侧</a><a href="wrist.png">换弹 0.30 秒</a><a href="folds.png">换弹与挥臂细节</a></aside>
+<p>摄像机和灯光沿用上一轮设置。两版使用同一武器动作和相同手部姿势，袖口特写隐藏武器。按键 1、2 可整幅切换版本，按 0 恢复中间分界。空格播放或暂停，左右方向键逐帧查看。</p>
+<script>
+const $=s=>document.getElementById(s),v=$('movie'),c=$('display'),ctx=c.getContext('2d'),t=$('time'),frame=$('frame');
+let shot='reload',view='detail',split=576,slow=false;
+function paint(){
+ if(v.readyState<2)return;
+ const y=view==='detail'?776:72;
+ ctx.drawImage(v,0,y,1152,648,0,0,1152,648);
+ if(split<1152)ctx.drawImage(v,1156+split,y,1152-split,648,split,0,1152-split,648);
+}
+function divider(e){
+ const b=frame.getBoundingClientRect();
+ split=Math.min(1152,Math.max(0,Math.round((e.clientX-b.left)*1152/b.width)));
+ $('divider').style.left=split/11.52+'%';paint();
+}
+frame.onpointerdown=e=>{frame.setPointerCapture(e.pointerId);divider(e)};
+frame.onpointermove=e=>{if(frame.hasPointerCapture(e.pointerId))divider(e)};
+function label(){
+ $('read').textContent=(Math.min(+t.value*2,shot==='reload'?109:107)/60).toFixed(2)+' s';
+}
+function seek(n){v.pause();t.value=n;label();v.currentTime=(8.25+Number(t.value))/30}
+function update(){
+ document.querySelectorAll('button[data-shot],button[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.shot===shot||b.dataset.view===view)));
+}
+function loadShot(s){
+ v.pause();shot=s;update();
+ t.max=s==='reload'?55:54;
+ $('note').textContent=s==='reload'?'左手换弹。0.30 秒对照内袖与手腕的衔接，0.77 秒看袖边受压与回弹。':'右手挥剑。0.97 至 1.33 秒近景同步切到反侧，避开双臂交叉遮挡。固定全景不切换。下方保留两条完整单机位录像。';
+ if(s==='reverse/swing')$('note').textContent='右手挥剑，反侧跟拍。1.13 秒附近可看清双臂交叉时袖口与手腕的间隙。固定全景仍使用同一机位。';
+ v.onloadedmetadata=()=>{v.playbackRate=slow?1/3:1;seek(shot==='reload'?9:shot==='swing'?7:34)};
+ v.src=s+'.mp4';
+}
+v.onseeked=paint;v.onloadeddata=paint;
+function refresh(){
+ if(!v.paused){
+   const f=Math.floor(v.currentTime*30)-8;
+   if(f>+t.max)v.currentTime=8.05/30;
+   t.value=Math.max(0,Math.min(f,+t.max));label();paint();
+ }
+ requestAnimationFrame(refresh)
+}
+$('play').onclick=()=>{if(v.paused){if(+t.value>=+t.max)seek(0);v.play()}else v.pause()};
+v.onpause=()=>{$('play').textContent='播放'};v.onplay=()=>{$('play').textContent='暂停'};
+$('step').onclick=()=>seek((Number(t.value)+1)%(Number(t.max)+1));
+$('speed').onclick=()=>{slow=!slow;v.playbackRate=slow?1/3:1;$('speed').textContent=slow?'慢放 ⅓×':'原速'};
+t.oninput=()=>seek(t.value);
+$('nav').onclick=e=>{const d=e.target.dataset;if(d.shot)loadShot(d.shot);if(d.view){view=d.view;update();paint()}};
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(['0','1','2'].includes(e.key)){
+    split=[576,1152,0][Number(e.key)];$('divider').style.left=split/11.52+'%';paint();
+ }else if(e.code==='Space'){e.preventDefault();$('play').click()}
+ else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(Math.max(0,Math.min(+t.max,Number(t.value)+(e.key==='ArrowLeft'?-1:1))))}
+});
+loadShot('reload');refresh();
+</script>
+</html>

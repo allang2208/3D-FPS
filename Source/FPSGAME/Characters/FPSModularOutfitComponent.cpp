@@ -5,6 +5,8 @@
 #include "FPSPlayerBodyComponent.h"
 #include "FPSPlayerBodyMeshComponent.h"
 #include "FPSOutfitSecondaryMotion.h"
+#include "FPSBlueMageCuff.h"
+#include "FPSOwnerRobeDrape.h"
 #include "FPSQuiverMotion.h"
 #include "Engine/StaticMesh.h"
 #include "FPSOutfitRobeCloth.h"
@@ -46,6 +48,59 @@ FString String(const TSharedPtr<FJsonObject>& Parent,const TCHAR* Key)
 {FString Value;if(Parent)Parent->TryGetStringField(Key,Value);return Value;}
 bool Flag(const TSharedPtr<FJsonObject>& Parent,const TCHAR* Key)
 {bool Value=false;if(Parent)Parent->TryGetBoolField(Key,Value);return Value;}
+// The destination body has no failed presentation keys yet. Use the same
+// selection for its warmup and for a fresh request on the live body.
+static int32 RequestedRobeCuff(const FFPSRobeCuffStyle* Cut,const TSharedPtr<FJsonObject>& Shirt)
+{
+    if(!Cut||!Shirt||Shirt->HasField(TEXT("first_person_materials"))
+        ||String(Shirt,TEXT("first_person_mode"))==TEXT("body_only")
+        ||String(Shirt,TEXT("secondary_motion"))!=TEXT("robe_shared_sway_v1"))return 0;
+    return Cut->RequestedVersion();
+}
+
+// Resolve the mesh and its three replacement layers together. R1 uses the
+// original sleeve, while R2/R3 and the other two robes use a tailored mesh.
+static bool ResolveRobeSleeve(const FFPSRobeCuffStyle* Cut,int32 Version,
+    FString& MeshPath,TArray<FString>& Materials)
+{
+    if(!Cut||!Version||MeshPath.IsEmpty())return false;
+    if(Version>=2)
+    {
+        FString Tailored=FFPSBlueMageCuff::TailoredPath(MeshPath,Cut);
+        if(Tailored==MeshPath)return false;
+        MeshPath=MoveTemp(Tailored);
+    }
+    FFPSBlueMageCuff::AddMaterials(Materials,Version,Cut);
+    return true;
+}
+
+// Keep the same key while retaining a pending async handle and committing it.
+static int32 SelectRobeCuff(FString& Key,bool bHasLegs,FName ShirtId,
+    const TSharedPtr<FJsonObject>& Config,const TSet<FString>& Failed)
+{
+    if(bHasLegs)return 0;
+    const auto* Cut=FFPSRobeCuffStyle::Find(ShirtId);
+    if(!Cut)return 0;
+    const int32 Version=RequestedRobeCuff(Cut,Object(Object(Config,TEXT("items")),ShirtId.ToString()));
+    if(!Version)return 0;
+    if(ShirtId!=FFPSRobeCuffStyle::Blue().Item)
+    {
+        FString Variant=Key+TEXT("|SoftRobeViewR1");
+        if(Failed.Contains(Variant))return 0;
+        Key=MoveTemp(Variant);
+        return Version;
+    }
+    // R3 reuses the tailored R2 mesh. Missing R3 materials can still
+    // keep the repaired wrist by loading R2 through the same async path.
+    for(int32 V=Version;V>=(Version>=2?2:1);--V)
+    {
+        FString Variant=Key+FString::Printf(TEXT("|BlueCuffR%d"),V);
+        if(Failed.Contains(Variant))continue;
+        Key=MoveTemp(Variant);
+        return V;
+    }
+    return 0;
+}
 TArray<int32> Numbers(const TSharedPtr<FJsonObject>& Parent,const TCHAR* Key)
 {
     TArray<int32> Result;const TArray<TSharedPtr<FJsonValue>>* Values=nullptr;
@@ -123,11 +178,11 @@ void UFPSModularOutfitComponent::RefreshInventory()
     TMap<int32,FName> Next;
     for(const auto& Item:Model->Items())if(Item.Place==1&&(Item.Cell==3||Item.Cell==7||Item.Cell==10||Item.Cell==13||Item.Cell==15))Next.Add(Item.Cell,FName(*Item.Definition));
     if(Next.OrderIndependentCompareEqual(Equipped))return;
-    Equipped=MoveTemp(Next);bWorldPresentationReady=false;bDirty=true;DiscoverCountdown=0.f;
+    Equipped=MoveTemp(Next);FailedLoads.Reset();bWorldPresentationReady=false;bDirty=true;DiscoverCountdown=0.f;
 }
 void UFPSModularOutfitComponent::RefreshSources(bool bDiscoverNow)
 {
-    bDirty=true;DiscoverCountdown=0.f;
+    FailedLoads.Reset();bDirty=true;DiscoverCountdown=0.f;
     if(bDiscoverNow&&Configuration&&!bEnding){bDirty=false;DiscoverCountdown=.1f;DiscoverSources();}
 }
 void UFPSModularOutfitComponent::SetFaceSkinTone(const FFPSFaceCustomization& InFace)
@@ -277,8 +332,13 @@ void UFPSModularOutfitComponent::TickComponent(float Delta,ELevelTick Type,FActo
     {
         FollowVisibility(P);
         if(P.QuiverMotion)P.QuiverMotion->Tick(Delta);
+        // UpdatePresentation initializes cloth only on the shirt following the base skin.
         if(P.Parts.IsValidIndex(1))FPSOutfitRobeCloth::Update(P.Parts[1],Delta);
-        if(P.RobeHem)P.RobeHem->Update(bHideRobeCalves,Delta);
+        if(P.RobeHem)
+        {
+            P.RobeHem->Update(bHideRobeCalves,Delta);
+            if(P.RobeHem->OwnerDetail)P.RobeHem->OwnerDetail->Update(*P.RobeHem,Delta);
+        }
         for(auto& Sections:P.StairSections)
         {
             Sections.Apply(bHideRobeCalves);
@@ -303,7 +363,8 @@ void UFPSModularOutfitComponent::SetBodyType(FName BodyId)
     ResetBodyPresentation();Configuration=*Next;
 }
 
-void UFPSModularOutfitComponent::CollectBodyAssets(FName BodyId,const FString& BodyMesh,TArray<FSoftObjectPath>& Out) const
+void UFPSModularOutfitComponent::CollectBodyAssets(FName BodyId,const FString& BodyMesh,TArray<FSoftObjectPath>& Out,
+    TArray<FSoftObjectPath>& ViewWarmup) const
 {
     using namespace FPSModularOutfit;
     const auto* Target=BodyConfigurations.Find(BodyId);if(!Target)return;
@@ -316,6 +377,20 @@ void UFPSModularOutfitComponent::CollectBodyAssets(FName BodyId,const FString& B
     TSet<FString> Rigs,SelectedPants,SelectedInnerSources;
     const auto* Pawn=Cast<APawn>(GetOwner());
     const bool bIncludeOwnerRigs=!ExternalWorldBody&&Pawn&&Pawn->IsLocallyControlled();
+    const auto ShirtRigs=Object(Shirt,TEXT("rig_meshes"));
+    const FString BodyRig=String(Object(Profiles,BodyMesh),TEXT("rig_profile"));
+    const bool bRestoreArms=String(Gloves,TEXT("first_person_mode"))==TEXT("source_arms");
+    const auto* Cut=bIncludeOwnerRigs&&!bRestoreArms?FFPSRobeCuffStyle::Find(Equipped.FindRef(7)):nullptr;
+    const int32 Version=RequestedRobeCuff(Cut,Shirt);
+    TSet<FString> ViewRigs;
+    if(bIncludeOwnerRigs&&!BodyRig.IsEmpty()&&!String(Object(Shirt,TEXT("owner_body_meshes")),*BodyRig).IsEmpty())
+    {
+        // SetBodyType clears failures. Never use a previous body's failed
+        // owner key to suppress the new body's optional skirt material.
+        FString OwnerKey=BodyMesh;
+        if(FFPSOwnerRobeDrape::Select(OwnerKey,true,Equipped.FindRef(7),{}))
+            ViewWarmup.AddUnique(FFPSOwnerRobeDrape::MaterialPath());
+    }
     bool bHasExactShirtFit=false;
     TFunction<void(const TSharedPtr<FJsonValue>&)> Collect;
     Collect=[&](const TSharedPtr<FJsonValue>& Value)
@@ -332,7 +407,31 @@ void UFPSModularOutfitComponent::CollectBodyAssets(FName BodyId,const FString& B
             if(Child.Key==TEXT("rig_meshes")||Child.Key==TEXT("owner_body_meshes")||Child.Key==TEXT("skin_meshes")||Child.Key==TEXT("base_material_overrides"))
             {
                 const auto Map=Child.Value->AsObject();
-                if(Map)for(const FString& Rig:Rigs)Collect(Map->TryGetField(Rig));
+                if(Map)for(const FString& Rig:Rigs)
+                {
+                    // Only the equipped shirt's top-level weapon map is a
+                    // sleeve. Body, pants fits, gloves and underlayers stay native.
+                    if(Map==ShirtRigs&&ViewRigs.Contains(Rig))
+                    {
+                        if(bRestoreArms||String(Shirt,TEXT("first_person_mode"))==TEXT("body_only"))continue;
+                        if(Version)
+                        {
+                            const FString Original=String(Map,*Rig);
+                            FString Sleeve=Original;
+                            TArray<FString> Layers;
+                            if(ResolveRobeSleeve(Cut,Version,Sleeve,Layers))
+                            {
+                                for(const auto& Layer:Layers)ViewWarmup.AddUnique(FSoftObjectPath(Layer));
+                                if(Sleeve!=Original)
+                                {
+                                    ViewWarmup.AddUnique(FSoftObjectPath(Sleeve));
+                                    continue;
+                                }
+                            }
+                        }
+                    }
+                    Collect(Map->TryGetField(Rig));
+                }
             }
             else if(Child.Key==TEXT("shoe_fit_meshes"))
             {
@@ -374,17 +473,20 @@ void UFPSModularOutfitComponent::CollectBodyAssets(FName BodyId,const FString& B
     if(bIncludeOwnerRigs)
     {
         TInlineComponentArray<USkeletalMeshComponent*> Sources(GetOwner());
-        for(auto* Source:Sources)if(Source&&Source->bOnlyOwnerSee&&Source->GetSkeletalMeshAsset()&&
+        for(auto* Source:Sources)if(IsValid(Source)&&Source->bOnlyOwnerSee&&Source->GetSkeletalMeshAsset()&&
+            !Source->ComponentHasTag(TEXT("InitialAppearanceFallback"))&&!Source->ComponentHasTag(TEXT("SharedOwnerBody"))&&
             !Source->ComponentHasTag(TEXT("ModularOutfit"))&&((Source->IsVisible()&&!Source->bHiddenInGame)||
             Source->ComponentHasTag(TEXT("PreloadModularOutfit"))))
             SourcePaths.Add(Source->GetSkeletalMeshAsset()->GetPathName());
     }
     for(const FString& Path:SourcePaths)if(const auto Profile=Object(Profiles,Path))
     {
-        Rigs.Add(String(Profile,TEXT("rig_profile")));
+        const FString Rig=String(Profile,TEXT("rig_profile"));
+        Rigs.Add(Rig);
+        if(Path!=BodyMesh&&Rig!=BodyRig)ViewRigs.Add(Rig);
         const FString Base=String(Profile,TEXT("native_bare_skin")).IsEmpty()?String(Profile,TEXT("base")):String(Profile,TEXT("native_bare_skin"));
         if(!Base.IsEmpty()){Out.AddUnique(FSoftObjectPath(Base));SelectedInnerSources.Add(Base);}
-        if(String(Gloves,TEXT("first_person_mode"))==TEXT("source_arms"))Collect(Profile->TryGetField(TEXT("original_gloved_arms")));
+        if(bRestoreArms)Collect(Profile->TryGetField(TEXT("original_gloved_arms")));
         if(CVarBareArmsCandidate.GetValueOnGameThread()==1)Collect(Profile->TryGetField(TEXT("bare_arms_candidate")));
     }
     const auto ShoeFit=Object(Object(Pants,TEXT("shoe_fit_meshes")),Equipped.FindRef(13).ToString());
@@ -459,8 +561,11 @@ void UFPSModularOutfitComponent::DiscoverSources()
                 if((bRestoreSourceArms&&!bBaked)||(bBaked&&!bRestoreSourceArms&&!bWearingModularOutfit))continue;
             }
             const bool bHasLegs=Source==Body||Source==LowerBody;
-            CurrentKeys.Add(PresentationKey(Source,Equipped.FindRef(7),Source==LowerBody?NAME_None:Equipped.FindRef(3),WantsCandidate(Source,Profile),
-                bHasLegs?Equipped.FindRef(15):NAME_None,bHasLegs?Equipped.FindRef(13):NAME_None,bHasLegs?Equipped.FindRef(10):NAME_None));
+            FString PendingKey=PresentationKey(Source,Equipped.FindRef(7),Source==LowerBody?NAME_None:Equipped.FindRef(3),WantsCandidate(Source,Profile),
+                bHasLegs?Equipped.FindRef(15):NAME_None,bHasLegs?Equipped.FindRef(13):NAME_None,bHasLegs?Equipped.FindRef(10):NAME_None);
+            SelectRobeCuff(PendingKey,bHasLegs,Equipped.FindRef(7),Configuration,FailedLoads);
+            FFPSOwnerRobeDrape::Select(PendingKey,Source==LowerBody,Equipped.FindRef(7),FailedLoads);
+            CurrentKeys.Add(MoveTemp(PendingKey));
         }
         for(auto It=PendingLoads.CreateIterator();It;++It)
             if(!CurrentKeys.Contains(It.Key())||FailedLoads.Contains(It.Key()))
@@ -551,6 +656,10 @@ void UFPSModularOutfitComponent::UpdatePresentation(USkeletalMeshComponent* Sour
     bool bCandidate=false;Profile->TryGetBoolField(TEXT("candidate_active"),bCandidate);
     FString Key=PresentationKey(Source,Equipped.FindRef(7),bLowerBody?NAME_None:Equipped.FindRef(3),bCandidate,
         bHasLegs?Equipped.FindRef(15):NAME_None,bHasLegs?Equipped.FindRef(13):NAME_None,bHasLegs?Equipped.FindRef(10):NAME_None);
+    int32 CuffVersion=SelectRobeCuff(Key,bHasLegs,Equipped.FindRef(7),Configuration,FailedLoads);
+    if(!Shirt.IsValid())CuffVersion=0;
+    const bool bOwnerSkirt=FFPSOwnerRobeDrape::Select(Key,bLowerBody,Equipped.FindRef(7),FailedLoads)
+        &&Shirt.IsValid()&&!OwnerShirt.IsEmpty();
     auto* Existing=Presentations.FindByPredicate([Source](const auto& P){return P.Source==Source;});
     if(Existing&&Existing->Key==Key)
     {
@@ -592,7 +701,10 @@ void UFPSModularOutfitComponent::UpdatePresentation(USkeletalMeshComponent* Sour
     const auto ShoeFit=Object(Object(Pants,TEXT("shoe_fit_meshes")),Equipped.FindRef(13).ToString());
     const FString FittedPants=String(ShoeFit,*OutfitRig);
     const FString SelectedPants=Pants?(FittedPants.IsEmpty()?PartMesh(Pants,TEXT("pants")):FittedPants):FString();
+    const FFPSRobeCuffStyle* Cut=CuffVersion?FFPSRobeCuffStyle::Find(Equipped.FindRef(7)):nullptr;
+    TArray<FString> ShirtViewMaterials;
     const bool bUseShirtMesh=Shirt&&(!bLowerBody||!OwnerShirt.IsEmpty());
+    const int32 ShirtIndex=bUseShirtMesh?MeshPaths.Num():INDEX_NONE;
     if(bUseShirtMesh)
     {
         // Fit the actual boot-selected waist first. New pants without an
@@ -612,11 +724,11 @@ void UFPSModularOutfitComponent::UpdatePresentation(USkeletalMeshComponent* Sour
             && GetOwner()->ActorHasTag(TEXT("ScorchedFireMage")))
             FittedShirt = PavelOutfit::Robe;
         MeshPaths.Add(!FittedShirt.IsEmpty()?FittedShirt:bLowerBody?OwnerShirt:PartMesh(Shirt,TEXT("shirt")));
+        if(CuffVersion&&!ResolveRobeSleeve(Cut,CuffVersion,MeshPaths.Last(),ShirtViewMaterials))CuffVersion=0;
         MaterialPaths.Add(String(Shirt,TEXT("material")));
     }
     // Optional per-slot view materials leave the saved meshes and world-body
     // materials intact. Load them in the same async batch as the outfit.
-    TArray<FString> ShirtViewMaterials;
     const TArray<TSharedPtr<FJsonValue>>* ViewMaterials=nullptr;
     if(!bHasLegs&&Shirt&&Shirt->TryGetArrayField(TEXT("first_person_materials"),ViewMaterials))
         for(const auto& Value:*ViewMaterials)ShirtViewMaterials.Add(Value->AsString());
@@ -698,6 +810,12 @@ void UFPSModularOutfitComponent::UpdatePresentation(USkeletalMeshComponent* Sour
     {Paths.AddUnique(FSoftObjectPath(Path));bLoaded&=Cast<UMaterialInterface>(FSoftObjectPath(Path).ResolveObject())!=nullptr;}
     for(const FString& Path:ShirtViewMaterials)
     {Paths.AddUnique(FSoftObjectPath(Path));bLoaded&=Cast<UMaterialInterface>(FSoftObjectPath(Path).ResolveObject())!=nullptr;}
+    if(bOwnerSkirt)
+    {
+        const FSoftObjectPath& Surface=FFPSOwnerRobeDrape::MaterialPath();
+        Paths.AddUnique(Surface);
+        bLoaded&=Cast<UMaterialInterface>(Surface.ResolveObject())!=nullptr;
+    }
     for(const auto& Entry:BaseMaterialPaths)
     {Paths.AddUnique(FSoftObjectPath(Entry.Value));bLoaded&=Cast<UMaterialInterface>(FSoftObjectPath(Entry.Value).ResolveObject())!=nullptr;}
     if(!bLoaded)
@@ -761,7 +879,11 @@ void UFPSModularOutfitComponent::UpdatePresentation(USkeletalMeshComponent* Sour
                 Part->SetMaterial(Entry.Key,Cast<UMaterialInterface>(FSoftObjectPath(Entry.Value).ResolveObject()));
         if(I==1&&bUseShirtMesh)
         {
-            for(int32 M=0;M<FMath::Min(Part->GetNumMaterials(),ShirtViewMaterials.Num());++M)
+            if(CuffVersion)
+            {
+                if(!FFPSBlueMageCuff::Bind(*Part,ShirtViewMaterials,Cut))CuffVersion=0;
+            }
+            else for(int32 M=0;M<FMath::Min(Part->GetNumMaterials(),ShirtViewMaterials.Num());++M)
                 Part->SetMaterial(M,Cast<UMaterialInterface>(FSoftObjectPath(ShirtViewMaterials[M]).ResolveObject()));
             if(bLowerBody)
             {
@@ -833,6 +955,7 @@ void UFPSModularOutfitComponent::UpdatePresentation(USkeletalMeshComponent* Sour
         {
             Existing->RobeHem=MakeShared<FFPSRobeHemEnvelope>();
             Existing->RobeHem->Initialize(Part);
+            if(bOwnerSkirt)FFPSOwnerRobeDrape::Attach(*Existing->RobeHem);
             // The default cloth completion/writeback runs in LastDemotable,
             // after our PostUpdateWork tick. Reading earlier sees an empty or
             // previous-frame cache, especially visible during planted turns.
@@ -855,10 +978,10 @@ void UFPSModularOutfitComponent::UpdatePresentation(USkeletalMeshComponent* Sour
     }
     const FString SecondaryStyle=String(Shirt,TEXT("secondary_motion"));
     const bool bRobeCuffs=SecondaryStyle==TEXT("robe_shared_sway_v1");
-    if(!bHasLegs&&Shirt&&(bRobeCuffs||SecondaryStyle==TEXT("chainmail_shared_sway_v1"))&&Existing->Parts.IsValidIndex(1))
+    if(!bHasLegs&&Shirt&&(bRobeCuffs||SecondaryStyle==TEXT("chainmail_shared_sway_v1"))&&Existing->Parts.IsValidIndex(ShirtIndex))
     {
         Existing->SecondaryMotion=MakeShared<FFPSOutfitSecondaryMotion>();
-        Existing->SecondaryMotion->Initialize(Source,Existing->Parts[1],bRobeCuffs);
+        Existing->SecondaryMotion->Initialize(Source,Existing->Parts[ShirtIndex],bRobeCuffs,CuffVersion,Cut);
         AddTickPrerequisiteComponent(Source);
     }
     CaptureSourceCoverage(*Existing,Source);

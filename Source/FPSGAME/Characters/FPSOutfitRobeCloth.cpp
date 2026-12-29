@@ -42,7 +42,8 @@ static void UpdateForView(USkeletalMeshComponent* Garment,float DeltaSeconds,flo
     const auto* PlayerBody=Pawn?Pawn->FindComponentByClass<UFPSPlayerBodyComponent>():nullptr;
     const bool bMirrorLive=PlayerBody&&PlayerBody->IsMirrorReflectionActive();
     const bool bPresented=Garment->IsVisible()&&!Garment->bHiddenInGame;
-    const bool Visible=bPresented&&(!(Local&&Garment->bOwnerNoSee)||bMirrorLive);
+    const bool StaleView=Garment->bOnlyOwnerSee&&Pawn&&!Local;
+    const bool Visible=bPresented&&!StaleView&&(!(Local&&Garment->bOwnerNoSee)||bMirrorLive);
     const bool bShadowOnly=bPresented&&!Visible&&Garment->CastShadow&&Garment->bCastHiddenShadow;
     const bool Suspended=Garment->IsClothingSimulationSuspended();
     const float Radius=Suspended?1800.f:2200.f;

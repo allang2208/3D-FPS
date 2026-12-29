@@ -1,9 +1,17 @@
-param([switch]$SkipBuild,[switch]$WardrobeGuardAudit,[string[]]$Packs=@('ue_simple_sling_bag','ue_portable_backpack','ue_mountain_backpack','ue_expedition_backpack','ue_pathfinder_backpack','ue_farreach_backpack','ue_special_duty_backpack'))
+param([switch]$SkipBuild,[switch]$WardrobeGuardAudit,[ValidateRange(0,3)][int]$SoftClothPair=0,[string[]]$Packs=@('ue_simple_sling_bag','ue_portable_backpack','ue_mountain_backpack','ue_expedition_backpack','ue_pathfinder_backpack','ue_farreach_backpack','ue_special_duty_backpack'))
 $ErrorActionPreference='Stop'
 $packProject='D:/FPS3D/FPSGAME'
 $packStamp=Get-Date -Format 'yyyyMMdd-HHmmss'
 $packRoot=Join-Path $packProject ('SourceAssets/BackpackFit20261024/NetworkReview/Run_'+$packStamp)
-if($WardrobeGuardAudit){
+if($SoftClothPair){
+    . "$packProject/Tools/Build/BuildWindow.ps1"
+    if(!(Get-FpsV3Parent) -or !$WardrobeGuardAudit -or !$SkipBuild -or $Packs.Count -ne 1){throw 'Run each soft cloth pair through the review queue with one pack and a current editor build.'}
+    if(!(Get-Command -Name Assert-FpsEditorRelease -CommandType Function -ErrorAction SilentlyContinue)){
+        throw 'Soft cloth review requires a project build queue with verified editor admission. Update the build tools before running this review.'
+    }
+    Assert-FpsEditorRelease
+    $packRoot=Join-Path $packProject ("Work/SoftClothCloseout/Wire"+$SoftClothPair+"/"+$packStamp)
+}elseif($WardrobeGuardAudit){
     $packRoot=Join-Path $env:FPS_ART_PRODUCTION ("Wardrobe20261226/Carry/Close27/Network/"+$packStamp)
 }
 New-Item -ItemType Directory -Path $packRoot -Force | Out-Null
@@ -21,6 +29,7 @@ function Start-PackPeer([string]$Role,[string]$Map){
       '-ini:Engine:[/Script/PythonScriptPlugin.PythonScriptPluginSettings]:bRemoteExecution=False',
       '-ExecCmds="fps.body.AsyncPreload 1,t.MaxFPS 30,NetEmulation.PktLag 60,NetEmulation.PktLoss 3"')
     if($script:packObserve){$packArgs+='-BackpackWireObserverCheck'}
+    if($SoftClothPair){$packArgs+="-SoftClothPair=$SoftClothPair"}
     if($WardrobeGuardAudit){
         $packArgs+=@('-WardrobeGuardAudit','-multihome=127.0.0.1','-NoSteam','-NoLiveCoding','-NoShaderCompile','-NoCrashDialog','-NoPythonPipInstall')
     }

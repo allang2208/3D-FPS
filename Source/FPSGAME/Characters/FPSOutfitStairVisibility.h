@@ -3,6 +3,7 @@
 
 class USkeletalMeshComponent;
 class UMaterialInstanceDynamic;
+struct FFPSOwnerRobeDrape;
 
 /** Bounded samples of the rendered skirt; no CPU skinned-mesh conversion. */
 struct FFPSRobeHemEnvelope
@@ -12,6 +13,7 @@ struct FFPSRobeHemEnvelope
     struct FInfluence { int32 Bone=INDEX_NONE; float Weight=0; FVector Position=FVector::ZeroVector; };
     struct FSample { int32 Particle=INDEX_NONE; TArray<FInfluence> Influences; };
     TWeakObjectPtr<USkeletalMeshComponent> Garment;
+    TSharedPtr<FFPSOwnerRobeDrape> OwnerDetail;
     TArray<FSample> Samples;
     FVector Points[PointCount]{};
     FVector SimulationResidual[PointCount]{};

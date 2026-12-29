@@ -4,6 +4,8 @@
 
 ## 当前入口
 
+每件新衣物从版型确定阶段就按[动态分区、解算与性能标准](../../skills/_shared/ue5-clothing-workflow/references/first-person-soft-cloth.md)选取适用方案。第一人称袖口、本人裙摆、世界版和硬附件分开交付，预留原版回退。后文早期制作记录仅适用于对应修订。
+
 新制作的玩家、NPC 和怪物衣物统一从[写实成衣工作流](../../skills/_shared/ue5-clothing-workflow/references/garmentlab-production.md)进入。按服装结构完成制版、实缝、联合落布、分片烘焙和重拓扑，再处理最终骨架、湿旧及运行时物理。具体安装与示例见 [GarmentLab](../../Tools/GarmentLab/README.md)，下方沿用玩家身体与装备搭配规则。
 
 - 公共母版库：`SourceAssets/GarmentFoundation20260929/library.json`。

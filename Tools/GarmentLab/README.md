@@ -18,6 +18,10 @@ D 盘工具根为 `D:/FPS3D/_tools/GarmentLab`。已安装时直接使用对应�
 
 ## 正式工序
 
+制作新衣物先读[动态分区、解算和性能标准](../../skills/_shared/ue5-clothing-workflow/references/first-person-soft-cloth.md)。从[三款软袖与布摆](../../SourceAssets/Wardrobe20261226/SoftRobeViewR1.md)找接入和回退案例，从[女性蓝袍碰撞优化](../../SourceAssets/Wardrobe20261226/KaitlinHem01.md)找分体型碰撞拟合与同机位计时案例。
+
+已绑定衣物出现异常拆点时参考[分区重建 R01](../../SourceAssets/Wardrobe20261226/PanelRetopo.md)。需要收尾检查时，先用 [run.ps1](Wardrobe20261226/SoftClothCloseout/run.ps1) 的 Mesh 模式回读，再用同目录的 `read_tags.py --take <同批名称>` 与 `report.py <批次目录>` 汇总实际分段与贴图。用 `wire_report.py <联机用例目录>` 核对角色绑定。复盘历史用例时，第二个参数可以传入与该次散列一致的历史装备表。
+
 修女配方有统一入口 [make_garment.ps1](make_garment.ps1)。在 PowerShell 7 从工程根运行下列命令会依次生成缝合与高模、游戏重拓扑、精绑与湿旧三批输出。后两段直接读本次上游输出，无需从 trash 取回旧整身成品。只做制版和高模可改用 `-Through Sewn`，只做到游戏网格可用 `-Through Retopo`。脚本不渲染、不导入 UE，也不覆盖正式版。
 
 ```powershell

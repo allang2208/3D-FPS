@@ -77,8 +77,8 @@ public class FPSGAME : ModuleRules
         if (Target.bBuildEditor) PrivateDependencyModuleNames.Add("SkeletalMeshDescription");
         if (Target.bBuildEditor) PrivateDependencyModuleNames.AddRange(new[]
         {
-            "ClothingSystemEditor", "ClothingSystemEditorInterface",
-            "ChaosCloth"
+            "ClothingSystemEditor", "ClothingSystemEditorInterface"
         });
+        PrivateDependencyModuleNames.Add("ChaosCloth");
     }
 }

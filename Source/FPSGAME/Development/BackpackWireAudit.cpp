@@ -28,6 +28,11 @@ namespace BackpackWire
 bool Enabled(){return FParse::Param(FCommandLine::Get(),TEXT("BackpackWireAudit"));}
 bool WantsObserver(){return FParse::Param(FCommandLine::Get(),TEXT("BackpackWireObserverCheck"));}
 bool WithGuard(){return FParse::Param(FCommandLine::Get(),TEXT("WardrobeGuardAudit"));}
+static int32 ClothPair()
+{
+    static const int32 Pair=[](){int32 P=0;FParse::Value(FCommandLine::Get(),TEXT("SoftClothPair="),P);return P;}();
+    return Pair;
+}
 const int32 Slots[]={14,14,7,7,10};
 // The second body pass begins with the same equipment IDs as the first ends.
 const int32 Masks[]={5,10,4,9,6,0,9, 9,10,4,5,6,0,9};
@@ -37,6 +42,8 @@ FString Definition(int32 I)
 {
     if(I==0)return Target();if(I==1)return Target()==TEXT("ue_expedition_backpack")?TEXT("ue_portable_backpack"):TEXT("ue_expedition_backpack");
     if(I==4)return TEXT("ue_melee_combat_belt");
+    if(ClothPair()==2)return I==2?TEXT("ue_archmage_robe"):TEXT("ue_observatory_scholar_robe");
+    if(ClothPair()==3)return I==2?TEXT("ue_arcane_templar_cuirass"):TEXT("ue_blue_mage_robe");
     if(I==2&&WithGuard())return TEXT("ue_priestess_guard_cuirass");
     return I==2?TEXT("ue_work_jacket"):TEXT("ue_blue_mage_robe");
 }
@@ -215,6 +222,51 @@ bool Presentation(AFPSGAMECharacter* Pawn,int32 Mask,FName DesiredRig,FString& D
     }
     int32 Skinned=0,Rigids=0;bool Binding=true,CorrectAsset=true;USkeletalMeshComponent* Strap=nullptr;UStaticMeshComponent* Rigid=nullptr;
     TArray<USkeletalMeshComponent*> Meshes;Pawn->GetComponents(Meshes);
+    FString ClothDetails;
+    if(WithGuard()&&ClothPair()!=0)
+    {
+        static const auto Table=Read(TEXT("modular_outfits.json"));
+        const bool Jason=DesiredRig==TEXT("jason");
+        const auto BodyTable=Jason?Table:Table->GetObjectField(TEXT("body_variants"))->GetObjectField(TEXT("kaitlin"));
+        const FString RigId=Jason?TEXT("Jason"):TEXT("Kaitlin");
+        const FString Item=Mask?Definition((Mask&4)?2:3):FString();
+        FString ExpectedWorld,ExpectedOwner;
+        if(Mask)
+        {
+            const auto Shirt=BodyTable->GetObjectField(TEXT("items"))->GetObjectField(Item);
+            ExpectedWorld=Shirt->GetObjectField(TEXT("rig_meshes"))->GetStringField(RigId);
+            ExpectedOwner=Shirt->GetObjectField(TEXT("owner_body_meshes"))->GetStringField(RigId);
+        }
+        const bool Local=Pawn->IsLocallyControlled();
+        const auto* Lower=Body->GetFirstPersonLowerBodyMesh();
+        int32 WorldCount=0,OwnerCount=0,ViewSleeves=0;
+        bool Correct=true;
+        for(const auto* Part:Meshes)
+        {
+            if(!Part->IsRegistered()||!Part->GetSkeletalMeshAsset()||!Part->ComponentHasTag(TEXT("ModularOutfit")))continue;
+            const FString Path=Part->GetSkeletalMeshAsset()->GetPathName();
+            if(Path.Contains(TEXT("/BlueMageCuffR2/Sleeves/"))||Path.Contains(TEXT("/SoftRobeViewR1/Sleeves/")))
+            {
+                ++ViewSleeves;
+                Correct&=Local&&Part->bOnlyOwnerSee;
+            }
+            if(!Part->ComponentHasTag(TEXT("OutfitRobeDrape")))continue;
+            if(Part->GetAttachParent()==Source)
+            {
+                ++WorldCount;
+                Correct&=!Part->bOnlyOwnerSee&&Path==ExpectedWorld;
+            }
+            else
+            {
+                ++OwnerCount;
+                Correct&=Local&&Lower&&Part->GetAttachParent()==Lower&&Part->bOnlyOwnerSee&&Path==ExpectedOwner;
+            }
+        }
+        Correct&=WorldCount==(Mask?1:0)&&OwnerCount==((Mask&&Local&&Lower)?1:0);
+        CorrectAsset&=Correct;
+        ClothDetails=FString::Printf(TEXT(" cloth=%s local=%d lower=%d world=%d owner=%d cuffs=%d cloth_ok=%d"),
+            *Item,int32(Local),int32(Lower!=nullptr),WorldCount,OwnerCount,ViewSleeves,int32(Correct));
+    }
     if(WithGuard())
     {
         static const auto Modular=Read(TEXT("modular_outfits.json"));
@@ -254,6 +306,7 @@ bool Presentation(AFPSGAMECharacter* Pawn,int32 Mask,FName DesiredRig,FString& D
         SeamError=FVector::Dist(At+Shift,Rigid->GetComponentLocation());Dynamic&=SeamError<.25;
     }
     Details=FString::Printf(TEXT("rig=%s mask=%d replicas=%d skinned=%d rigid=%d asset=%d bind=%d motion=%d drop_cm=%.3f seam_cm=%.5f tether_slack_cm=%.3f contact_gap_cm=%.3f"),*DesiredRig.ToString(),Mask,ReplicatedMask(Body),Skinned,Rigids,CorrectAsset,Binding,Dynamic,Drop,SeamError,Slack,ContactGap);
+    Details+=ClothDetails;
     return Skinned==(HasPack?1:0)&&Rigids==(Split?1:0)&&CorrectAsset&&Binding&&Dynamic&&NativeRigSafe(Pawn);
 }
 void Save(const TArray<TSharedPtr<FJsonValue>>& Rows,bool Pass,const TCHAR* Role)

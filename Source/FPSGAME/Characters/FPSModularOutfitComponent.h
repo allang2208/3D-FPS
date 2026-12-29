@@ -57,7 +57,10 @@ public:
     void SetBodyType(FName BodyId);
     /** Syncs face skin tone onto all exposed bare-skin modular body & 1P viewmodel parts. */
     void SetFaceSkinTone(const FFPSFaceCustomization& InFace);
-    void CollectBodyAssets(FName BodyId,const FString& BodyMesh,TArray<FSoftObjectPath>& Out) const;
+    /** Stream optional owner-view variants in the same batch without making
+     *  their availability a prerequisite for changing the character body. */
+    void CollectBodyAssets(FName BodyId,const FString& BodyMesh,TArray<FSoftObjectPath>& Out,
+        TArray<FSoftObjectPath>& ViewWarmup) const;
     /** Readiness of this pawn's current world outfit only, excluding viewmodel loads. */
     bool IsWorldPresentationReady() const { return bWorldPresentationReady; }
     void RefreshWorldVisibility();
