@@ -2,6 +2,8 @@
 
 [制作索引](../../../Docs/Production/README.md) · [存储边界](../../../WORKFLOW.md#41-存储分配与文件操作边界)
 
+**单持重导入入口**　检视抛接弹已随 [ViperInspectRound_20261229](../ViperInspectRound_20261229/README.md) 接入。请使用[含展示弹的单持 FBX](F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/ViperInspectRound_20261229/SK_DEB01_single.fbx)。下文原批次的单持模型为基础母版，其他派生仍使用原有路径。
+
 ## 快近战与标定反馈 · PitViperQuickGripLockPulse-20261229
 
 ### R6 正式音效 · J 精密快门

@@ -2,6 +2,8 @@
 
 [制作索引](../../../Docs/Production/README.md) · [存储边界](../../../WORKFLOW.md#41-存储分配与文件操作边界)
 
+**单持重导入入口**　检视抛接弹已随 [ViperInspectRound_20261229](../ViperInspectRound_20261229/README.md) 接入。请使用[含展示弹的单持 FBX](F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/ViperInspectRound_20261229/SK_VB05_single.fbx)。下文原批次的单持模型为基础母版，其他派生仍使用原有路径。
+
 ## 剧毒蛇咬 · 毒液飞溅与中毒概率（2026-12-29）
 
 [最终构建回执](../../../Saved/BuildEditor/PitViperVenomImpact-20261229.json) · [首轮链接记录](../../../Saved/BuildEditor/build-0639341144942854901-bb4f5979cd7645b698b00ce7fbe5ddbb.log)。首轮实际链接后因工程输入变化进入重排。最终 FPSGAMEEditor 增量构建零动作，完整性记录 Verified，2,269 个对象、2,039 个共享类型，输入与布局不匹配均为 0。改造文案门禁无违规。未运行游戏、联机或帧时测试。

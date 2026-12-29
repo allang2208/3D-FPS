@@ -1,0 +1,40 @@
+{
+  "release": "ViperInspectRound_20261229",
+  "base_release": "ViperShieldTracer_20261229",
+  "display_bone": "N9_DisplayRound",
+  "slot": "M_PitViper2011_DisplayRound",
+  "animation_carrier": "/Game/Weapons/PitViper2011/Integrated20261002/Single/SK_PitViper2011_Manny",
+  "animation_paths": [
+    "/Game/Weapons/PistolFamily/R3/PitViper2011/Single/Animations/A_PitViper2011_inspect",
+    "/Game/Weapons/PistolFamily/R3/PitViper2011/Left/Animations/A_PitViper2011_inspect"
+  ],
+  "inputs": [
+    {
+      "package": "/Game/Weapons/PitViper2011/VenomBite_R5/SK_VB05_single",
+      "base": "PitViperVenomBite_20261228/Game_R5/SlideRepair_R2/Rigs/VB05_Repaired_Single.blend",
+      "base_sha256": "2d5ecf671646d8221743768d883323a97e836eca330edec55c55837011af6499",
+      "source": "SK_VB05_single.fbx",
+      "fbx_sha256": "fa7c729cba7cbbd071af3dff8a41bf75366229f39f828e99b1f3b6e9b398993c",
+      "previous_sha256": "5f7ba1ff46ab0b24222f404d9e16449f3e6289223c157efc1b1a310470cd2173",
+      "sha256": "bc5098cad2854564ca42a8077c28df53f942a54c5ecb3653020e0546264698f4",
+      "lods": 4,
+      "morphs": 67,
+      "display_faces": 1152,
+      "material": "/Game/Weapons/PitViper2011/V2_20261218/Materials/MI_PV2_Controls.MI_PV2_Controls"
+    },
+    {
+      "package": "/Game/Weapons/PitViper2011/VectorCalibration_R4/SK_DEB01_single",
+      "base": "PitViperPenumbra_20261229/Model_R4/Rigs/DEB01_Single.blend",
+      "base_sha256": "a8b89538a3723bd47794808d6f3b083974190e64d8ad51fd2d285f40d6ffbd10",
+      "source": "SK_DEB01_single.fbx",
+      "fbx_sha256": "69848d637589b8c0915db06967c4c10d627b9160ff13b89692eea13ff13665a9",
+      "previous_sha256": "fb69edc730183c9b9a1c5e2381f435db3a03be9fb71be26af4d31b078f78b9b8",
+      "sha256": "a1057535013bb89c4ef032418388f8d1ee1788ff58e4f5571bc99cac42d7316b",
+      "lods": 4,
+      "morphs": 67,
+      "display_faces": 1152,
+      "material": "/Game/Weapons/PitViper2011/V2_20261218/Materials/MI_PV2_Controls.MI_PV2_Controls"
+    }
+  ],
+  "runtime_tested": false
+}

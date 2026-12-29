@@ -4,6 +4,8 @@
 
 ## 最终版本
 
+- [检视抛接展示弹补丁](../../../Tools/Weapons/ViperInspectRound_20261229/README.md) 更新两款传说单持载体，沿用原厂 Single / Left 动作。原收尾报告中的面数为追加展示弹之前的基线。当前包及前版指纹见[补丁清单](../../../Tools/Weapons/ViperInspectRound_20261229/assets.json)。
+
 - [剧毒蛇咬 R5](../../../Tools/Weapons/PitViperVenomBite_20261228/README.md) 沿用 SlideRepair_R2 绑定，保留七个正式 FBX、绑定母版、枪体图集、液体接触与附伤配方。每次有效命中存活敌人有 40% 概率叠毒。
 - [矢量标定 R4](../../../Tools/Weapons/PitViperPenumbra_20261229/README.md) 使用 Model_R4、Game_R4 和 J 版精密快门。原厂 15 发，扩容件 +7 发，装满 22 发。[21 套实际渲染数据与联机收尾](../../Weapons/viper-combat-closeout-20261229.md)。
 - [复仇飞盾 R3](../../Skills/shield-and-ricochet-authority-r3-20261227.md) 与 [短光柱 B16.2](../../Weapons/turret-flight-stress-20261228.md)。重复使用的多塔采集脚本保留，旧测试宿主和诊断帧已退役。旧指标按原分支和场景引用。
