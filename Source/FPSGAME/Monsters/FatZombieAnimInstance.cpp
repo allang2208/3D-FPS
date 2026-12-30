@@ -178,6 +178,8 @@ struct FFatZombieAnimProxy : FAnimInstanceProxy
         SurfaceGround.Prepare(Cast<ACharacter>(Instance->TryGetPawnOwner()),DeltaSeconds);
         RecoveryGround.Prepare(Cast<ANurseZombie>(Instance->TryGetPawnOwner()));
         const float TransitionAlpha = Data->PreviousPose.bIsValid ? Data->BlendAlpha : 1.f;
+        UAnimSequence* RushLayer = nullptr;
+        float RushWeight = 0.f;
         if (auto* Snake=Cast<AChestSerpentElite>(Instance->TryGetPawnOwner()))
         {
             if (!ToComponent.Trail) ToComponent.Trail=MakeUnique<FSerpentTrail>();
@@ -187,7 +189,8 @@ struct FFatZombieAnimProxy : FAnimInstanceProxy
         if (auto* Serpent = Cast<ABelltailSerpentLord>(Instance->TryGetPawnOwner()))
         {
             if (!ToComponent.Belltail) ToComponent.Belltail = MakeUnique<FBelltailTrail>();
-            ToComponent.Belltail->Prepare(*Serpent, TransitionAlpha, DeltaSeconds);
+            ToComponent.Belltail->Prepare(*Serpent, DeltaSeconds);
+            RushLayer=Serpent->PursuitLayer(RushWeight);
         }
         else ToComponent.Belltail.Reset();
         auto* Bearer=Cast<ALoadbearerLord>(Instance->TryGetPawnOwner());
@@ -210,17 +213,19 @@ struct FFatZombieAnimProxy : FAnimInstanceProxy
             // body offset back into the source and then apply it a second time.
             Previous.Snapshot=SurfaceGround.UncorrectedPose.bIsValid?SurfaceGround.UncorrectedPose:Data->PreviousPose;
         LastGroundClip=Data->ActiveClip; LastGroundBlend=Data->BlendAlpha;
-        Outgoing.SetSequence(Data->OutgoingLoop);
+        // Belltail uses the spare source evaluator for a synchronized second
+        // gait. Its transition history is applied afterwards by FBelltailTrail.
+        Outgoing.SetSequence(RushLayer ? RushLayer : Data->OutgoingLoop.Get());
         Outgoing.SetShouldLoop(true);
         Outgoing.SetTeleportToExplicitTime(true);
-        Outgoing.SetExplicitTime(Data->OutgoingLoopTime);
-        Source.Alpha = Data->OutgoingLoop ? 1.f : 0.f;
+        Outgoing.SetExplicitTime(RushLayer ? Data->ClipTime : Data->OutgoingLoopTime);
+        Source.Alpha = (RushLayer || Data->OutgoingLoop) ? 1.f : 0.f;
         Current.SetSequence(Data->ActiveClip);
         Current.SetShouldLoop(Data->bLooping);
         // Explicit sampling produces poses, never a second damage/root-motion clock.
         Current.SetTeleportToExplicitTime(true);
         Current.SetExplicitTime(Data->ClipTime);
-        Transition.Alpha = TransitionAlpha;
+        Transition.Alpha = RushLayer ? 1.f-RushWeight : TransitionAlpha;
         Transition.bGroundLowerBody = Data->bGroundLowerBody;
         // Grounded transitions evaluate destination legs even at alpha zero.
         // Ordinary/completed blends use the engine's normal relevance pruning.

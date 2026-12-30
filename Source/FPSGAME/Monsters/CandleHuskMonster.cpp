@@ -52,7 +52,6 @@ constexpr TCHAR CandleDeathAnimPath[]        = TEXT("/Game/Monsters/CandleHusk/A
 
 // Shared hit / orb VFX & SFX from LanternHusk base skeleton
 constexpr TCHAR LanternSharedHitAnimPath[]    = TEXT("/Game/Monsters/LanternHusk/Animations/A_LanternHusk_Hit.A_LanternHusk_Hit");
-constexpr TCHAR LanternSharedOrbSfxPath[]     = TEXT("/Game/Skills/IceSpike/S_IceImpact.S_IceImpact");
 constexpr TCHAR LanternSharedOrbVfxPath[]     = TEXT("/Game/Skills/IceSpike/P_IceSpikeImpact.P_IceSpikeImpact");
 constexpr TCHAR LanternSharedOrbMatPath[]     = TEXT("/Game/Monsters/LanternHusk/Materials/MI_LanternHusk_ArcaneCore.MI_LanternHusk_ArcaneCore");
 
@@ -169,7 +168,7 @@ void ACandleHuskMonster::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIn
 		Out.AddUnique(FSoftObjectPath(CandleHuskCorpseMeshPath));
 		Out.AddUnique(FSoftObjectPath(CandleHuskWeaponPropPath));
 		Out.AddUnique(FSoftObjectPath(ApprovedCandleFlamePath));
-		Out.AddUnique(FSoftObjectPath(LanternSharedOrbSfxPath));
+		GatherHuskSounds(Out, true);
 		Out.AddUnique(FSoftObjectPath(LanternSharedOrbVfxPath));
 		Out.AddUnique(FSoftObjectPath(LanternSharedOrbMatPath));
 	}
@@ -476,6 +475,12 @@ void ACandleHuskMonster::ReleaseWeaponsOnDeath(const FVector& HandoffLinearVeloc
 	DroppedCandelabraMesh->BodyInstance.SetUseCCD(true);
 	DroppedCandelabraMesh->BodyInstance.SetMaxDepenetrationVelocity(80.f);
 	DroppedCandelabraMesh->SetEnableGravity(true);
+	// The candelabra is client-side Chaos. Play once at its first blocking contact, never on release.
+	if (HuskAudio)
+	{
+		DroppedCandelabraMesh->OnComponentHit.AddUniqueDynamic(this, &ACandleHuskMonster::OnCandelabraHit);
+		DroppedCandelabraMesh->SetNotifyRigidBodyCollision(true);
+	}
 	DroppedCandelabraMesh->SetSimulatePhysics(true);
 
 	const FVector DropVel = (HandoffLinearVelocity * 0.55f + GetActorRightVector() * 48.f + FVector(0.f, 0.f, 18.f)).GetClampedToMaxSize(260.f);
@@ -493,6 +498,8 @@ void ACandleHuskMonster::ReleaseWeaponsOnDeath(const FVector& HandoffLinearVeloc
 void ACandleHuskMonster::SleepDroppedCandelabra()
 {
 	if (!IsValid(DroppedCandelabraMesh)) return;
+	DroppedCandelabraMesh->OnComponentHit.RemoveDynamic(this, &ACandleHuskMonster::OnCandelabraHit);
+	DroppedCandelabraMesh->SetNotifyRigidBodyCollision(false);
 	DroppedCandelabraMesh->PutAllRigidBodiesToSleep();
 	DroppedCandelabraMesh->SetSimulatePhysics(false);
 	DroppedCandelabraMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -938,6 +945,7 @@ void ACandleHuskMonster::EvaluatePolearmCorridorHit(
 	if (bResetHitSet)
 	{
 		HitActors.Reset();
+		bContactSoundSent = false;
 	}
 
 	const FVector Origin = GetActorLocation();
@@ -1013,6 +1021,12 @@ void ACandleHuskMonster::EvaluatePolearmCorridorHit(
 		// Player parry synchronously invokes InterruptMonsterAttack -> abort remaining ticks cleanly!
 		if (GetMonsterState() != ELanternHuskState::Attack || IsMonsterDead()) return;
 
+		if (Vitals ? Vitals->Health < HealthBefore : Applied > 0.f)
+		{
+			SoundMeleeContact(ContactPt, bResetHitSet
+				? (ChargeThrustHitMask & (1u << (NumChargeThrustHits - 1))) != 0
+				: bDoubleThrustHit2Reset);
+		}
 		const bool bConnected = Vitals ? (!Vitals->IsDead() && Vitals->Health < HealthBefore) : (Applied > 0.f);
 		if (IsValid(Victim) && bConnected && KnockbackSpeed > 1.f)
 		{
@@ -1109,6 +1123,10 @@ void ACandleHuskMonster::EvaluatePolearmArcHit(
 
 		if (GetMonsterState() != ELanternHuskState::Attack || IsMonsterDead()) return;
 
+		if (Vitals ? Vitals->Health < HealthBefore : Applied > 0.f)
+		{
+			SoundMeleeContact(ContactPt, true);
+		}
 		const bool bConnected = Vitals ? (!Vitals->IsDead() && Vitals->Health < HealthBefore) : (Applied > 0.f);
 		if (IsValid(Victim) && bConnected && KnockbackSpeed > 1.f)
 		{
@@ -1240,6 +1258,7 @@ void ACandleHuskMonster::StepActiveAttack(float PrevTime, float CurTime, float D
 			if (!bDoubleThrustHit2Reset && CurTime >= DoubleThrustHit2Reset)
 			{
 				bDoubleThrustHit2Reset = true;
+				bContactSoundSent = false;
 				GetMeleeHitActors().Reset();
 			}
 

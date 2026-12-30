@@ -102,6 +102,11 @@ void AHedgeThornBell::Sound(float Strength)
     Ring(Strength);
 }
 
+bool AHedgeThornBell::IsBronzeContact(const UPrimitiveComponent* Part) const
+{
+    return Part && (Part==Shell.Get() || Part==Tongue.Get());
+}
+
 void AHedgeThornBell::Strike(const FHitResult& Hit,const FVector& Direction,float Damage,APawn* Striker)
 {
     if(GetNetMode()==NM_Client||!HasAuthority()||!FMath::IsFinite(Damage)||Damage<=0||Hit.ImpactPoint.ContainsNaN()||Direction.ContainsNaN())return;
@@ -117,11 +122,18 @@ void AHedgeThornBell::Strike(const FHitResult& Hit,const FVector& Direction,floa
             ||FVector::DistSquared(Contact.ImpactPoint,Hit.ImpactPoint)>FMath::Square(65.))return;
         Part=Contact.GetComponent();
     }
-    if(Part!=Shell.Get()&&Part!=Tongue.Get())return;
+    if(!IsBronzeContact(Part))return;
     // Physical swing/sound debouncing must not eat a valid teammate's hit
     // just inside the timing window. Only direct bronze contacts can counter.
     const bool bCounter=bSealed&&!bCleared&&Lord.IsValid()&&Lord->CounterDrum(this,Striker);
     if(Now-LastHit<.09&&!bCounter)return;
+    if(bCounter)
+    {
+        // One confirmed cue per beat, including the clapper. A preceding glancing
+        // strike must not mute it. Stamp before ApplyImpact to suppress its duplicate.
+        LastSound=Now;
+        Ring(1.f);
+    }
     ApplyImpact(Part==Shell.Get(),Direction,FMath::Clamp(.44+Damage*.004,.45,1.));
 }
 

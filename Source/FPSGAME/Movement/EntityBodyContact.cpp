@@ -43,6 +43,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "HAL/IConsoleManager.h"
+#include "UObject/UObjectGlobals.h"
 
 namespace EntityContactTuning
 {
@@ -620,7 +621,11 @@ void UEntityContactSubsystem::EnsureCameraShields(FRegisteredContactEntity& Entr
     auto MakeShieldCapsule = [&](const FName Name, USceneComponent* Parent, FName SocketName,
         float Radius, float HalfHeight, const FVector& RelLoc)
     {
-        UCapsuleComponent* Shield = NewObject<UCapsuleComponent>(Char, Name, RF_Transient);
+        // A component name is unique within the actor, even across component classes.
+        // Never let a transient shield replace an unrelated subobject or a retired shield.
+        const FName FreeName = StaticFindObjectFast(UObject::StaticClass(), Char, Name)
+            ? MakeUniqueObjectName(Char, UCapsuleComponent::StaticClass(), Name) : Name;
+        UCapsuleComponent* Shield = NewObject<UCapsuleComponent>(Char, FreeName, RF_Transient);
         if (!Shield) return;
         Shield->SetUsingAbsoluteScale(true);
         Radius=FMath::Max(6.f,Radius);
@@ -708,6 +713,15 @@ void UEntityContactSubsystem::EnsureCameraShields(FRegisteredContactEntity& Entr
             if (Mesh->GetBoneIndex(TEXT("neck_02")) != INDEX_NONE)
                 AttachSized(TEXT("NeckCamShield"), TEXT("neck_02"), 28.f, 28.f);
         }
+        else if (Char->IsA<ABelltailSerpentLord>())
+        {
+            // Single owner, including death cleanup. Radius == half-height keeps the
+            // original spherical guards at the throat and collar, not the generic head.
+            static const FName Throat[]={TEXT("throat_core"), TEXT("head")};
+            static const FName Collar[]={TEXT("neck_collar")};
+            AttachFirst(TEXT("HeadCamShield"),Throat,36.f);
+            AttachFirst(TEXT("NeckCamShield"),Collar,33.f);
+        }
         else if (Char->IsA<AChestSerpentElite>())
         {
             if (Mesh->GetBoneIndex(TEXT("chest_lower")) != INDEX_NONE)
@@ -755,7 +769,7 @@ void UEntityContactSubsystem::EnsureCameraShields(FRegisteredContactEntity& Entr
             if (Mesh->GetBoneIndex(TEXT("thorax")) != INDEX_NONE)
                 AttachSized(TEXT("TorsoCamShield"), TEXT("thorax"), 34.f, 34.f);
         }
-        else if (!Char->IsA<ABelltailSerpentLord>())
+        else
         {
             static const FName Heads[]={TEXT("head"),TEXT("mixamorig_Head"),TEXT("mixamorig:Head"),TEXT("cranium")};
             AttachFirst(TEXT("HeadCamShield"),Heads,20.f);

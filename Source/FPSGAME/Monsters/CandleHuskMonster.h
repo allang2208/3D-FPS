@@ -121,6 +121,10 @@ protected:
 	virtual void OnAttackEndedOrInterrupted() override;
 
 private:
+	UFUNCTION()
+	void OnCandelabraHit(UPrimitiveComponent* Part, AActor* Other, UPrimitiveComponent* OtherPart,
+		FVector NormalImpulse, const FHitResult& Hit);
+
 	void SetupCandleFlames();
 	void SetCandleFlamesActive(bool bActive);
 	void SleepDroppedCandelabra();

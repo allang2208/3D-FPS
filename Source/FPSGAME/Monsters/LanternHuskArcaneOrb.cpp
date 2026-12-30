@@ -1,4 +1,6 @@
 #include "LanternHuskArcaneOrb.h"
+#include "LanternHuskMonster.h"
+#include "GameFramework/GameStateBase.h"
 
 #include "FPSCombatHealthComponent.h"
 #include "MonsterDamageBalance.h"
@@ -21,15 +23,12 @@
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "Particles/ParticleSystem.h"
-#include "Sound/SoundAttenuation.h"
-#include "Sound/SoundBase.h"
 
 namespace
 {
 constexpr TCHAR OrbSphereMeshPath[]       = TEXT("/Engine/BasicShapes/Sphere.Sphere");
 constexpr TCHAR OrbCrystalMatPath[]       = TEXT("/Game/Monsters/LanternHusk/Materials/MI_LanternHusk_ArcaneCore.MI_LanternHusk_ArcaneCore");
 constexpr TCHAR OrbImpactParticlePath[]   = TEXT("/Game/Skills/IceSpike/P_IceSpikeImpact.P_IceSpikeImpact");
-constexpr TCHAR OrbImpactSoundPath[]      = TEXT("/Game/Skills/IceSpike/S_IceImpact.S_IceImpact");
 
 void ConfigureCosmeticOrbMesh(UStaticMeshComponent* Comp)
 {
@@ -91,6 +90,7 @@ void ALanternHuskArcaneOrb::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(ALanternHuskArcaneOrb, LaunchDir);
 	DOREPLIFETIME(ALanternHuskArcaneOrb, FlightSpeed);
+	DOREPLIFETIME_CONDITION(ALanternHuskArcaneOrb, HuskLaunchedAt, COND_InitialOnly);
 }
 
 void ALanternHuskArcaneOrb::PostInitializeComponents()
@@ -144,6 +144,12 @@ void ALanternHuskArcaneOrb::BeginPlay()
 	SetLifeSpan(MaxLifetime + 0.25f);
 }
 
+void ALanternHuskArcaneOrb::EndPlay(const EEndPlayReason::Type Reason)
+{
+	StopHuskFlight();
+	Super::EndPlay(Reason);
+}
+
 void ALanternHuskArcaneOrb::Launch(
 	APawn* InShooter,
 	const FVector& InDirection,
@@ -153,6 +159,11 @@ void ALanternHuskArcaneOrb::Launch(
 	float InSlowPercent)
 {
 	Shooter = InShooter;
+	if (Cast<ALanternHuskMonster>(InShooter))
+	{
+		const AGameStateBase* GS = GetWorld()->GetGameState();
+		HuskLaunchedAt = GS ? GS->GetServerWorldTimeSeconds() : GetWorld()->GetTimeSeconds();
+	}
 	LaunchDir = InDirection.GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
 	FlightSpeed = FMath::Max(300.f, InSpeedCMPerSec);
 	MagicDamage = FMath::Max(1.f, InMagicDamage);
@@ -174,6 +185,10 @@ void ALanternHuskArcaneOrb::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	if (bDetonated) return;
+	if (HuskLaunchedAt >= 0. && GetNetMode() != NM_DedicatedServer)
+	{
+		UpdateHuskFlight();
+	}
 
 	ElapsedSeconds += DeltaSeconds;
 
@@ -372,7 +387,10 @@ void ALanternHuskArcaneOrb::SettleImpact(
 			ApplyOrbEffectToPawn(Candidate, Point, Normal, nullptr);
 		}
 
-		MulticastDetonate(Point, Normal);
+		// Send the sound through the long-lived caster even when a point-blank orb has no channel yet.
+		ALanternHuskMonster* Husk = Cast<ALanternHuskMonster>(Shooter.Get());
+		if (Husk) Husk->NotifyHuskOrbImpact(Point);
+		MulticastDetonate(Point, Normal, Husk != nullptr);
 		SetActorHiddenInGame(true);
 		SetLifeSpan(0.18f);
 	}
@@ -380,9 +398,10 @@ void ALanternHuskArcaneOrb::SettleImpact(
 
 void ALanternHuskArcaneOrb::MulticastDetonate_Implementation(
 	FVector_NetQuantize ImpactPoint,
-	FVector_NetQuantizeNormal ImpactNormal)
+	FVector_NetQuantizeNormal ImpactNormal, bool bHuskSoundRelayed)
 {
 	bDetonated = true;
+	StopHuskFlight();
 	if (OuterShellMesh) OuterShellMesh->SetVisibility(false);
 	if (InnerCoreMesh) InnerCoreMesh->SetVisibility(false);
 	if (OrbLight)
@@ -399,18 +418,5 @@ void ALanternHuskArcaneOrb::MulticastDetonate_Implementation(
 		const FRotator Rot = FVector(ImpactNormal).Rotation();
 		UGameplayStatics::SpawnEmitterAtLocation(World, BurstPS, FVector(ImpactPoint), Rot, FVector(0.85f), true);
 	}
-	if (USoundBase* ImpactSfx = LoadObject<USoundBase>(nullptr, OrbImpactSoundPath))
-	{
-		static TWeakObjectPtr<USoundAttenuation> CachedAtten;
-		if (!CachedAtten.IsValid())
-		{
-			USoundAttenuation* Att = NewObject<USoundAttenuation>(GetTransientPackage());
-			Att->Attenuation.bAttenuate = true;
-			Att->Attenuation.bSpatialize = true;
-			Att->Attenuation.FalloffDistance = 2600.f;
-			Att->AddToRoot();
-			CachedAtten = Att;
-		}
-		UGameplayStatics::PlaySoundAtLocation(World, ImpactSfx, FVector(ImpactPoint), 0.72f, FMath::FRandRange(0.95f, 1.12f), 0.f, CachedAtten.Get());
-	}
+	if (!bHuskSoundRelayed) PlayOrphanImpact(ImpactPoint);
 }

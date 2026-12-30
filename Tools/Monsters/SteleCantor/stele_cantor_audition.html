@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>千唇聆渊者 · 声音选样</title>
+<style>
+:root{color-scheme:dark;--paper:#ecf1ec;--muted:#a4b5b4;--accent:#eac082;--border:#354448}
+*{box-sizing:border-box}body{margin:0;font:15px/1.65 "Microsoft YaHei",system-ui,sans-serif;color:var(--paper);background:radial-gradient(ellipse at 85% 0,#372e36,transparent 760px),#0e1416}
+main{width:min(1030px,96%);margin:4vh auto;padding:0 14px 45px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--border);padding:14px 0 20px;margin-bottom:16px}
+h1{font:600 clamp(30px,5vw,43px) "STSong","SimSun",serif;letter-spacing:.11em;margin:.27em 0 0}p{margin:6px 0;color:var(--muted)}
+.tag,.stat,time{font:13px/1.6 Consolas,monospace;letter-spacing:.09em;color:var(--muted)}.tag{color:#eabb82;letter-spacing:.22em}a{color:var(--accent);text-underline-offset:5px}
+button,select{background:#1c2629;border:1px solid var(--border);border-radius:6px;color:var(--paper);font:inherit;cursor:pointer;padding:8px 14px}button:hover,a:hover,summary:hover{border-color:var(--accent);color:white}button:focus-visible,a:focus-visible{outline:2px solid var(--paper)}
+#groups{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}#groups button{text-align:left;padding:14px}#groups b{font-size:17px}#groups span{font:24px Georgia,serif;color:var(--glow);padding-right:10px}
+small{display:block;font-size:13px;margin-top:4px;color:var(--muted)}
+#groups .on{background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 14%,#131b1e),#152024);border-color:var(--accent)}
+article{background:#121c1fee;border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px}
+#wave{display:block;width:100%;height:95px;margin:10px auto;cursor:pointer}
+#play{color:#0c1618;background:var(--accent);font-weight:bold;min-width:94px}input{accent-color:var(--accent);vertical-align:middle}
+#chapters,#cuts{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0}
+#chapters button,#cuts a{font-size:14px;padding:6px 11px}
+#chapters .on,#compare[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+summary{cursor:pointer}#cuts a{background:#1e292b;border-radius:4px;text-decoration:none}
+#choices{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#choices label{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#172124;padding:8px;border-radius:5px}
+select{padding:3px 7px}textarea{margin-top:12px;width:100%;background:#0e1517;border:1px solid var(--border);font:inherit;color:#c9d9d8;border-radius:5px;padding:10px;resize:vertical}
+h2{font-size:19px;margin:.7em 0}details{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+@media(max-width:800px){#groups,#choices{grid-template-columns:repeat(2,1fr)}main{margin:10px auto;padding:0 7px}article,#groups button{padding:11px}#groups b{font-size:15px}#wave{height:64px}small{font-size:12px}button{padding:7px 10px}}
+</style>
+<main>
+<header><div><div class="tag">树篱迷宫　/　T5 领主　　低语界碑花园</div><h1>千唇聆渊者</h1><small>青铜环 · 巨爪 · 渊潮 · 飞扑擒压</small></div>
+<div><div class="stat">R1　·　48 kHz　·　24 bit　·　MONO</div><a href="PREVIEW_ABCD.wav">四组快听　40 秒 ↗</a></div></header>
+<p>点选一组开始播放。播放中切换 A、B、C、D 会保留动作进度。点下方招式可以单独听。</p>
+<div id="groups"></div>
+<article>
+<div class="row"><strong id="now"></strong><time id="time"></time></div>
+<canvas id="wave" width="1620" height="160" aria-label="拖动或点击切换播放位置"></canvas>
+<div class="row"><div><button id="play">播放</button> <button id="compare" aria-pressed="false">四组轮听</button></div><label>音量 <input id="vol" type="range" min="0" max="1" step=".01" value=".74"></label><a id="export" download>整组 WAV ↓</a><a id="mp3" download>MP3 ↓</a></div>
+<div id="chapters"></div>
+<div class="row"><label><input type="checkbox" id="repeat"> 循环当前片段</label><span class="stat" id="metric"></span></div>
+<p id="note">环爪二连带命中声，左右单扫示范挥空。先听扑空，再听擒住后的三连喷与后撤。打开分轨可单独试听命中、触地和铜环落地。</p>
+<details><summary id="detailsTitle">分轨单听</summary>
+<div id="cuts"></div><audio controls id="solo" style="width:100%"></audio></details>
+</article>
+<div class="row"><h2>我的搭配</h2><div><button id="all">整组填入</button> <button id="mix">试听搭配</button></div></div>
+<div id="choices"></div>
+<textarea id="plan" rows="2" readonly aria-label="分项选择清单" placeholder="选好后，复制这里的文字即可。"></textarea>
+<small>选项只保留在当前页面，不修改项目。按动作选完后可试听整套，未选项沿用开始试听时的组别。点选文字后可复制清单。</small>
+</main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id), colors=['#b7d4d5','#e8bb6b','#8cc9ac','#f69787'];
+const note=['近耳气声 · 错落絮语','厚重铜环 · 空腔低鸣','喉中涌流 · 高压喷溅','层叠嘶吼 · 骨节爆响'];
+const bank=data.sets.map(set=>{const a=new Audio('PREVIEW_'+set.code+'.wav');a.preload='auto';a.volume=0.74;return a});
+const ctx=$('wave').getContext('2d'), marks=data.scenes;
+let mixed=false, fallback=0;
+let group=0, section=-1, tour=0, waiting=false, last='';
+const current=t=>marks.reduce((r,m,i)=>t>=m[2]?i:r,0);
+const from=()=>section<0?0:marks[section][2],to=()=>section<0||section===marks.length-1?40:marks[section+1][2];
+function button(item,label,func){const b=document.createElement('button');b.innerHTML=label;b.onclick=func;$(item).append(b);return b}
+function stopTour(){mixed=false;$('mix').textContent='试听搭配';tour=0;$('compare').setAttribute('aria-pressed','false')}
+function play(){waiting=false;$('solo').pause();bank[group].play().catch(e=>{if(e.name!=='AbortError')$('note').textContent='浏览器未能播放本地文件，可下载本组 WAV 试听。'})}
+function switchGroup(i,t){
+ bank[group].pause();group=i;show();bank[group].currentTime=Math.min(to()-.005,Math.max(from(),t));play()
+}
+function select(i){stopTour();section=i;bank[group].currentTime=from();play()}
+function next(){
+ if(waiting)return;waiting=true;bank[group].pause();
+ if(mixed){
+  if(section===marks.length-1){stopTour();section=-1;bank[group].currentTime=0;return}
+  section++;switchGroup(pickedGroup(section),from());return
+ }
+ if(tour>1){tour--;switchGroup(group+1,from());return}
+ if($('repeat').checked){if(tour){tour=4;switchGroup(0,from())}else{bank[group].currentTime=from();play()}return}
+ stopTour();bank[group].currentTime=from()
+}
+const cards=data.sets.map((o,i)=>{let b=button('groups','<span>'+o.code+'</span><b>'+o.name+'</b><small>'+note[i]+'</small>',()=>{stopTour();switchGroup(i,bank[group].currentTime)});b.style.setProperty('--glow',colors[i]);return b});
+const tabs=[button('chapters','整组',()=>select(-1)),...marks.map((m,i)=>button('chapters',m[1],()=>select(i)))];
+bank.forEach((a,i)=>a.onended=()=>{if(group===i)next()});
+$('play').onclick=()=>bank[group].paused?play():bank[group].pause();
+$('compare').onclick=()=>{if(tour){stopTour();return}stopTour();if(section<0)section=current(bank[group].currentTime);tour=4;$('compare').setAttribute('aria-pressed','true');switchGroup(0,from())};
+$('vol').oninput=()=>{for(const a of bank)a.volume=Number($('vol').value);$('solo').volume=Number($('vol').value)};
+$('solo').volume=.74;$('solo').onplay=()=>bank[group].pause();
+function jump(e){const cv=$('wave');stopTour();section=-1;bank[group].currentTime=Math.max(0,Math.min(39.99,(e.clientX-cv.getBoundingClientRect().left)*40/cv.clientWidth));play()}
+$('wave').onpointerdown=jump;$('wave').onpointermove=e=>{if(e.buttons===1)jump(e)};
+function show(){
+ const o=data.sets[group];document.documentElement.style.setProperty('--accent',colors[group]);
+ cards.forEach((c,i)=>{c.classList.toggle('on',group===i);c.setAttribute('aria-pressed',i===group)});
+ $('export').href=bank[group].src;$('mp3').href='PREVIEW_'+o.code+'.mp3';$('metric').textContent='峰值 '+o.stats.peak_dbfs+' dBFS　·　RMS '+o.stats.rms_dbfs+' dBFS';
+ $('cuts').replaceChildren();$('detailsTitle').textContent=o.code+' 组分轨　·　31 条独立音效';
+ const prefix='../../../../ArtProduction/SourceAssets/Monsters/';
+
+ function link(label,url){let a=document.createElement('a');a.textContent=label;a.href=prefix+url;
+ a.onclick=e=>{e.preventDefault();stopTour();bank[group].pause();$('solo').src=a.href;$('solo').play()};$('cuts').append(a)}
+ Object.entries(data.labels).forEach(([k,label])=>link(o.code+' '+label,'SteleCantor/Audio/'+data.batch+'/Candidates/'+o.code+'/'+o.code+'_'+k+'.wav'));
+
+ $('all').textContent='整组填入 '+o.code
+}
+function draw(){
+ const a=bank[group],t=a.currentTime;
+ if(!a.paused && t>=to()-.008){next();requestAnimationFrame(draw);return}
+ const key=group+' '+section+' '+Math.floor(30*t)+' '+a.paused;
+ if(last!==key){last=key;
+ let o=data.sets[group];$('now').textContent=o.code+' · '+o.name+'　/　'+marks[current(t)][1];
+ $('time').textContent=t.toFixed(2)+' / 40.00 s';$('play').textContent=a.paused?'播放':'暂停';
+ tabs.forEach((b,i)=>b.classList.toggle('on',section===i-1));ctx.clearRect(0,0,1620,160);
+ if(section>=0){ctx.fillStyle='#ffffff0e';ctx.fillRect(from()*40.5,0,(to()-from())*40.5,160)}
+ o.peaks.forEach((v,i)=>{let x=i*3,h=Math.max(1,(v/1000)**.65*80);ctx.fillStyle=x<=t*40.5?colors[group]:'#667c80';ctx.fillRect(x,80-h,2,h*2)});
+ ctx.fillStyle='#ffffff45';marks.forEach(m=>ctx.fillRect(m[2]*40.5,0,1,160));ctx.fillStyle='#fff6dd';ctx.fillRect(t*40.5,0,3,160)
+ }
+ requestAnimationFrame(draw)
+}
+const picks=marks.map(([,label])=>{
+ const l=document.createElement('label');l.textContent=label;let select=document.createElement('select');
+ for(const code of ['','A','B','C','D'])select.add(new Option(code||'待选',code));
+ l.append(select);$('choices').append(l);select.onchange=summary;return {label,select}
+});
+function summary(){const entries=picks.filter(p=>p.select.value).map(p=>p.label+' '+p.select.value);$('plan').value=entries.length?'千唇聆渊者　'+entries.join('，'):''}
+function pickedGroup(i){let code=picks[i].select.value;return code?'ABCD'.indexOf(code):fallback}
+$('mix').onclick=()=>{if(mixed){bank[group].pause();stopTour();return}
+ stopTour();mixed=true;fallback=group;section=0;$('repeat').checked=false;$('mix').textContent='结束混搭';
+ switchGroup(pickedGroup(0),from());$('play').scrollIntoView({block:'center',behavior:'smooth'})};
+$('all').onclick=()=>{picks.forEach(p=>p.select.value=data.sets[group].code);summary()};$('plan').onclick=e=>e.target.select();
+show();draw()
+</script></html>

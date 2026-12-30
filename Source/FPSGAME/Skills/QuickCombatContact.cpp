@@ -1,6 +1,7 @@
 #include "FPSQuickCombatComponent.h"
 #include "ColdSteelSkillRules.h"
 #include "../Dungeons/WardBreakableGlass.h"
+#include "../Dungeons/HedgeThornBell.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../FPSGAMECharacter.h"
 #include "../Monsters/MonsterCombatComponent.h"
@@ -277,7 +278,9 @@ void UFPSQuickCombatComponent::ContactHit()
     }
     auto* Combat=Target?Target->FindComponentByClass<UMonsterCombatComponent>():nullptr;
     const bool bM24Stock=Player->IsM24Weapon()&&IsRifleStyle();
-    if((bBow||bM24Stock)&&bHit&&Hit.bBlockingHit&&!Combat&&!Cast<APawn>(Target))
+    const auto* Bell=Cast<AHedgeThornBell>(Target);
+    const bool bBronze=Bell&&Bell->IsBronzeContact(Hit.GetComponent());
+    if(!bBronze&&(bBow||bM24Stock)&&bHit&&Hit.bBlockingHit&&!Combat&&!Cast<APawn>(Target))
     {
         // A blocked shove has local resistance but no invented damage,
         // training credit or bullet hole. The existing pooled surface effect
@@ -289,7 +292,7 @@ void UFPSQuickCombatComponent::ContactHit()
                 FX->SpawnImpact(Hit,Player->FirstPersonCamera,true,false);
         return;
     }
-    if(!Combat||Combat->IsDead())return;
+    if(!bBronze&&(!Combat||Combat->IsDead()))return;
     // Bow resistance is a physical-contact prediction. Client ApplyHit only
     // forwards to authority and returns zero; waiting on that return suppressed
     // the owner's hit stop, recoil and contact audio in multiplayer. Damage,
@@ -315,6 +318,7 @@ void UFPSQuickCombatComponent::ContactHit()
     if(bUnarmed)Shot.GenericMeleeSerial=GenericMeleeSerial;
     FWeaponDamageResult DamageResult;
     const float Applied=ColdSteelSkills::ApplyHit(Player,Hit,Stats.Damage,Direction,Shot,&DamageResult);
+    if(bBronze)return; // World interaction. No kill, training, damage marker or monster recoil.
     const bool bKilled=Combat->IsDead();
     // 命中确认通道：与剑/火球/冰锥一致——准星命中标记、钝器确认音、怪物血条反馈。
     // bFirearmHit=false ⇒ 走近战/技能确认（枪械命中的落点是另一条通道）。

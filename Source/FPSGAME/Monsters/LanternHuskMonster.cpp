@@ -40,8 +40,6 @@
 #include "PhysicsEngine/PhysicsAsset.h"
 #include "PhysicsEngine/PhysicsConstraintTemplate.h"
 #include "PhysicsEngine/SkeletalBodySetup.h"
-#include "Sound/SoundAttenuation.h"
-#include "Sound/SoundBase.h"
 
 namespace
 {
@@ -55,7 +53,6 @@ constexpr TCHAR LanternHuskRightHookAnimPath[] = TEXT("/Game/Monsters/LanternHus
 constexpr TCHAR LanternHuskOrbAnimPath[]       = TEXT("/Game/Monsters/LanternHusk/Animations/A_LanternHusk_AttackArcaneOrb.A_LanternHusk_AttackArcaneOrb");
 constexpr TCHAR LanternHuskHitAnimPath[]       = TEXT("/Game/Monsters/LanternHusk/Animations/A_LanternHusk_Hit.A_LanternHusk_Hit");
 constexpr TCHAR LanternHuskDeathAnimPath[]     = TEXT("/Game/Monsters/LanternHusk/Animations/A_LanternHusk_Death.A_LanternHusk_Death");
-constexpr TCHAR LanternHuskOrbCastSfxPath[]    = TEXT("/Game/Skills/IceSpike/S_IceImpact.S_IceImpact");
 constexpr TCHAR LanternHuskOrbImpactVfxPath[]  = TEXT("/Game/Skills/IceSpike/P_IceSpikeImpact.P_IceSpikeImpact");
 constexpr TCHAR LanternHuskOrbCrystalMatPath[] = TEXT("/Game/Monsters/LanternHusk/Materials/MI_LanternHusk_ArcaneCore.MI_LanternHusk_ArcaneCore");
 
@@ -155,7 +152,7 @@ void ALanternHuskMonster::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bI
 	if (bIncludeVisuals)
 	{
 		Out.AddUnique(FSoftObjectPath(LanternHuskCorpseMeshPath));
-		Out.AddUnique(FSoftObjectPath(LanternHuskOrbCastSfxPath));
+		GatherHuskSounds(Out, false);
 		Out.AddUnique(FSoftObjectPath(LanternHuskOrbImpactVfxPath));
 		Out.AddUnique(FSoftObjectPath(LanternHuskOrbCrystalMatPath));
 	}
@@ -292,8 +289,9 @@ void ALanternHuskMonster::BeginPlay()
 	}
 
 	// Sync any already-replicated ActionCue BEFORE initial presentation (Late-Join / relevancy re-entry mid-attack!)
+	StartHuskAudio();
 	SyncAttackCueFromRep();
-	if (State == ELanternHuskState::Attack && ActionCue.StartServerTime > 0.0)
+	if (State == ELanternHuskState::Attack && ActionCue.StartServerTime >= 0.0)
 	{
 		StateElapsed = FMath::Max(0.f, float(ServerClock() - ActionCue.StartServerTime));
 	}
@@ -302,6 +300,8 @@ void ALanternHuskMonster::BeginPlay()
 
 void ALanternHuskMonster::EndPlay(const EEndPlayReason::Type Reason)
 {
+	ListenForLanternContact(false);
+	StopHuskAudio(false);
 	if (UWorld* World = GetWorld())
 	{
 		World->GetTimerManager().ClearTimer(DeathRagdollTimer);
@@ -434,6 +434,7 @@ bool ALanternHuskMonster::TryStartMonsterAttack(APawn* Candidate)
 	Target = Candidate;
 	ActiveAttackKind = Chosen;
 	bOrbLaunched = false;
+	bContactSoundSent = false;
 	MeleeHitActors.Reset();
 
 	// Commit attack cooldown immediately on start (prevents interrupt-reset abuse!)
@@ -590,11 +591,15 @@ bool ALanternHuskMonster::GetLocalViewerLocation(FVector& OutLocation) const
 
 bool ALanternHuskMonster::SyncAttackCueFromRep()
 {
-	if (ActionCue.Serial == LastHandledCueSerial)
+	// The byte serial can wrap while a proxy is irrelevant. The audio cue
+	// also keys on the server stamp, so the pose must use the same identity.
+	if (ActionCue.StartServerTime<0. ||
+		(ActionCue.Serial == LastHandledCueSerial && ActionCue.StartServerTime == LastHandledCueStart))
 	{
 		return false;
 	}
 	LastHandledCueSerial = ActionCue.Serial;
+	LastHandledCueStart = ActionCue.StartServerTime;
 	ActiveAttackKind = static_cast<ELanternHuskAttackKind>(
 		FMath::Clamp<uint8>(ActionCue.AttackKind, 0, uint8(ELanternHuskAttackKind::CandleBurstDoubleThrust)));
 	return true;
@@ -604,7 +609,7 @@ void ALanternHuskMonster::OnRep_State()
 {
 	// Sync ActionCue first so same-bunch (State + ActionCue) replication NEVER flashes the prior/default attack clip!
 	SyncAttackCueFromRep();
-	if (State == ELanternHuskState::Attack && ActionCue.StartServerTime > 0.0)
+	if (State == ELanternHuskState::Attack && ActionCue.StartServerTime >= 0.0)
 	{
 		StateElapsed = FMath::Max(0.f, float(ServerClock() - ActionCue.StartServerTime));
 	}
@@ -1054,6 +1059,10 @@ void ALanternHuskMonster::EvaluateMeleeArc(float HitRange, float HalfArcDeg, flo
 		// Note: ApplyPointDamage can synchronously trigger player parry -> InterruptMonsterAttack!
 		if (State != ELanternHuskState::Attack || IsMonsterDead()) return;
 
+		if (Vitals ? Vitals->Health < HealthBefore : Applied > 0.f)
+		{
+			SoundMeleeContact(ContactPt, ActiveAttackKind == ELanternHuskAttackKind::LeftAxeCleave);
+		}
 		const bool bConnected = Vitals ? (!Vitals->IsDead() && Vitals->Health < HealthBefore) : (Applied > 0.f);
 		if (IsValid(Victim) && bConnected && KnockbackSpeed > 1.f)
 		{
@@ -1095,6 +1104,7 @@ void ALanternHuskMonster::LaunchHeadArcaneOrb()
 
 void ALanternHuskMonster::StepActiveAttack(float PrevTime, float CurTime, float DeltaSeconds)
 {
+	const uint8 StrikeSerial=ActionCue.Serial;
 	// Smooth target tracking during windup only; lock commitment during active strike so player can sidestep!
 	const float TrackUntil =
 		(ActiveAttackKind == ELanternHuskAttackKind::LeftAxeCleave)  ? 0.46f :
@@ -1138,6 +1148,9 @@ void ALanternHuskMonster::StepActiveAttack(float PrevTime, float CurTime, float 
 		}
 	}
 
+	// A parry can enter Stagger inside the last damage callback. Do not
+	// feed the old strike clock into that pose or replace it with Chase.
+	if (State!=ELanternHuskState::Attack || ActionCue.Serial!=StrikeSerial || IsMonsterDead()) return;
 	if (UFatZombieAnimInstance* Anim = GetLanternAnimInstance())
 	{
 		Anim->SetCombatTime(CurTime);
@@ -1181,6 +1194,7 @@ void ALanternHuskMonster::Tick(float DeltaSeconds)
 	const bool bFrozen = IsMonsterControlled();
 	if (bFrozen)
 	{
+		UpdateHuskAudio(true);
 		if (State == ELanternHuskState::Attack)
 		{
 			OnAttackEndedOrInterrupted();
@@ -1220,6 +1234,7 @@ void ALanternHuskMonster::Tick(float DeltaSeconds)
 		break;
 	}
 
+	UpdateHuskAudio(false);
 	UpdateClothSimulation(DeltaSeconds);
 	UpdateLanternGlowVisuals(DeltaSeconds);
 }
@@ -1272,6 +1287,7 @@ float ALanternHuskMonster::TakeDamage(float Damage, const FDamageEvent& Event, A
 			APawn* AttackerPawn = EventInstigator ? EventInstigator->GetPawn().Get() : Cast<APawn>(Causer);
 			Combat->ReceiveHit(Applied, AttackerPawn, MonsterToughness::FormOf(Event.DamageTypeClass));
 		}
+		if (Applied > 0.f && !IsMonsterDead()) SoundHuskHurt();
 	}
 	else
 	{
@@ -1493,6 +1509,7 @@ void ALanternHuskMonster::StartDeathPresentation()
 {
 	if (bDeathPresentationStarted) return;
 	bDeathPresentationStarted = true;
+	StopHuskAudio(true);
 	DeathFallVelocityZ = 0.f;
 	DeathFreezeRetryCount = 0;
 
@@ -1705,6 +1722,7 @@ void ALanternHuskMonster::StartDeathRagdoll()
 	BodyMesh->SetAllBodiesSimulatePhysics(true);
 	BodyMesh->SetSimulatePhysics(true);
 	BodyMesh->SetAllBodiesPhysicsBlendWeight(1.f);
+	ListenForLanternContact(true);
 
 	if (DeathMuscleDecay.bEnabled)
 	{
@@ -1759,6 +1777,7 @@ void ALanternHuskMonster::FreezeDeathRagdoll()
 	}
 
 	FPoseSnapshot FrozenPose;
+	ListenForLanternContact(false);
 	MonsterRagdollPhysics::CapturePose(BodyMesh, FrozenPose);
 	BodyMesh->PutAllRigidBodiesToSleep();
 	BodyMesh->SetSimulatePhysics(false);

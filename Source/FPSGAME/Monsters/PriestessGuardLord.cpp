@@ -134,6 +134,7 @@ void APriestessGuardLord::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bI
         Out.AddUnique(FSoftObjectPath(PriestessTracks::ClipPath(Suffix)));
     Out.AddUnique(FSoftObjectPath(PriestessTracks::WakePath));
     Out.AddUnique(FSoftObjectPath(PriestessTracks::WindPath));
+    GatherGuardSounds(Out);
 }
 
 APriestessGuardLord::APriestessGuardLord(const FObjectInitializer& Initializer)
@@ -212,6 +213,7 @@ void APriestessGuardLord::BeginPlay()
         GetMesh()->AddTickPrerequisiteActor(this);
         Wake->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, PriestessTracks::WakePath));
         Wind = Wake->CreateDynamicMaterialInstance(0, LoadObject<UMaterialInterface>(nullptr, PriestessTracks::WindPath));
+        PrepareGuardAudio();
     }
     OnRep_Action();
     UpdateShotVolumes();
@@ -316,6 +318,7 @@ void APriestessGuardLord::Enter(EPriestessMotion Motion, float OffsetSeconds)
     Action.WakeOrigin = Motion == EPriestessMotion::Whirlwind ? GetActorLocation() : FVector::ZeroVector;
     Action.BlockedFrame = -1.f;
     ++Action.Serial;
+    SoundedPasses = 0;
     LastFrame = 0.f;
     bStopped = false;
     HitVictims.Reset();
@@ -770,7 +773,7 @@ void APriestessGuardLord::ApplyBlade(int32 Frame, const FVector& Feet, const TAr
         FHitResult Hit(Victim, Cast<UPrimitiveComponent>(Victim->GetRootComponent()), Contact, -Direction);
         Hit.TraceStart = GetActorLocation();
         Hit.TraceEnd = Contact;
-        LandBlade(Victim, Damage, Direction, Hit);
+        LandBlade(Victim, Damage, Direction, Hit, Frame >= Info.Split, Action.Started + Frame / double(Hz));
         if (Action.Serial != Serial || IsMonsterDead()) return; // synchronous parry
     }
 }
@@ -961,8 +964,14 @@ float APriestessGuardLord::TakeDamage(float Damage, const FDamageEvent& Event, A
     if (!Lethal)
     {
         if (!IsMonsterDead())
+        {
             Combat->ReceiveHit(Applied, InstigatorController ? InstigatorController->GetPawn().Get() : Cast<APawn>(Causer),
                                MonsterToughness::FormOf(Event.DamageTypeClass));
+            // A full flinch already carries this blow on its playback clock.
+            if (Applied > 0.f && !IsMonsterDead() && Action.Motion != EPriestessMotion::Hit &&
+                Action.Motion != EPriestessMotion::Knockdown && Action.Motion != EPriestessMotion::Stun)
+                EmitGuardHurt();
+        }
         return Applied;
     }
     Enter(EPriestessMotion::Dead);

@@ -1,6 +1,36 @@
 # CandleHusk（持烛魔偶）制作源、5 烛长柄大烛台、全 9 条双手长柄动画、V3.3 二连刺重构与死亡布娃娃跨盘索引（`V3.3b · 180 cm 长柄五烛台 × 二连刺 V3.3 递进收发/衔接重修 × 专属死亡布娃娃与落地烛台`）
 
 - **所属区域**：树篱迷宫异位面（`HedgeMaze` · 普通级 Lv5 中距魔导/长柄构装体）
+
+## 音效接入 R1
+
+[现役清单及恢复](../../Docs/Publication/HedgeCombatFinal20261230/README.md) · 正式导入直接读取定稿母带。试听路径只记录制作时的选择。
+
+2026-12-29，树篱迷宫普通级持烛魔偶。当前 V16 等级为 8。仅持烛魔偶使用本批声音，提灯畸偶继续使用原来的法球爆裂声。保留动作、伤害、AI 和掉落规则。
+
+| 选样 | 接入声部 |
+|---|---|
+| B 幽蓝烛息 | 待机循环、警觉 |
+| A 锻铁巡卫 | 步行 4 条、追击 4 条、受击 2 条 |
+| D 锈蚀刑具 | 横扫、二连刺、冲刺五连刺、轻重命中、法球蓄力发射、飞行循环、炸裂 |
+| C 破钟余响 | 死亡、独立烛台碰撞 |
+
+- [定稿清单与来源](F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/provenance.json) · [22 条母带](F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/) · [导入清单](F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/import_spec.json)。从候选原位选取 48 kHz、24 bit 单声道，保留起音、循环接缝与音量。仅 Idle 与 OrbFlight 循环。
+- 正式路径 `/Game/Monsters/CandleHusk/Audio/R1/SW_CH_*`，实盘 [F 盘 Content](F:/FPSGAMEData/Content/Monsters/CandleHusk/Audio/R1/)。[导入回执](F:/FPSGAMEData/ArtProduction/CandleHusk/AudioR1_20261229/import_receipt.json) · [功能代码](../../Source/FPSGAME/Monsters/CandleHuskAudio.cpp) · [命中与落地](../../Source/FPSGAME/Monsters/CandleHuskMonster.cpp) · [共用弹体](../../Source/FPSGAME/Monsters/LanternHuskArcaneOrb.cpp)。
+- 动作声从当前攻击序号及服务器起始时间还原的动画进度切入。走跑读取本地动画循环相位，步行右脚/左脚为 1、39 帧，追击四次踏地为 23、46、69、92 帧（60 fps，零基）。近战接触按实际扣血分段，警觉、受击与法球炸裂由服务器发送短时表现事件。死亡跟随死亡动画，烛台在各端第一次物理碰撞时发声，历史尸体不补播。
+- 恢复时优先保留现有已保存包和母带。需从候选重建时，用 [选样脚本](../../Tools/Monsters/CandleHusk/select_audio_r1.py) 的 `--data-root F:/FPSGAMEData` 重建同名母带和清单。仅当本批正式包尚不存在时，才通过 `Tools/Build/Invoke-UEPython.ps1` 提交 [导入脚本](../../Tools/Monsters/CandleHusk/import_audio_r1.py)，使用 `-nullrhi`。不自动覆盖或删除已有包。NAS 待备份，未进行实机与联机试听。
+
+## 音效候选 R1
+
+2026-12-29，按当前持烛魔偶动作制作。仅交付内部试听，未定稿、未导入、未改玩法，NAS 待备份。Colab 工作站未连接，本批采用项目现有音源和有授权记录的 CC0 金属拟音。
+
+- 打开试听页（历史） · A 到 D 快听（历史）。A 锻铁巡卫、B 幽蓝烛息、C 破钟余响、D 锈蚀刑具。快听每组 8 秒。每组完整试听条 22.2 秒，包含少量庭院早期反射。
+- 88 条独立候选（历史） · [制作来源、切片与授权记录](F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/Audition_R1_20261229/provenance.json) · [音量与时长](F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/Audition_R1_20261229/manifest.json)。每组 22 条单声道 PCM WAV，48 kHz / 24 bit。巡逻和追击各 4 个变体，受击 2 个变体。
+- [合成脚本](../../Tools/Monsters/CandleHusk/compose_candlehusk_r1.py) 和 [试听页模板](../../Tools/Monsters/CandleHusk/candlehusk_audition.html) 为 R1 恢复入口。从工程根运行 `python -B Tools/Monsters/CandleHusk/compose_candlehusk_r1.py --data-root F:/FPSGAMEData` 会重建本批同名候选和试听页，保留来源清单中的所有依赖。
+- 横扫破风对准 0.38 秒，二连刺为 0.38、0.81 秒，五连刺为 0.42、0.68、0.95、1.22、1.48 秒。命中层单独交付，试听仅在第五刺叠加。法球 0.78 秒发射，示例飞行 0.64 秒。烛台示例落地为死亡后 0.92 秒。实际接入时用真实命中、碰撞及移动状态，保留动作时钟。
+
+## 模型与动作
+
 - **核心构造与迭代记录（2026-12-15）**：
   - **V2.2 升级 · 180 cm 长柄 5 烛哥特大烛台与真实握拳通道匹配（`SM_CandleHusk_Candelabra`）**：
     - 在 V1 5 烛冠顶基础上全面延长重构为长柄武器形态：`25,751` 顶 / `26,084` 面，总长 **`179.4 cm`**（`Z ∈ [-78.5..+100.9] cm`，冠宽 `47.1 cm`）：尾部 6 翼哥特配重锤刺（`-78.5..-65.0 cm`）+ **35 cm 后段左手双手握持螺旋牛皮区**（`-65.2..-30.2 cm`，理想左手后握锚点 `Z=-45.0 cm` 写入 `candle_sockets.json`）+ 下段螺旋凹槽锻铁杆与铆钉箍环 + **右手主握螺旋牛皮区**（`-9.2..+9.5 cm`，直径 `2.46 cm` 匹配真实握拳内径）+ 8 肋哥特灯笼护手球 + **42.5 cm 延长上段螺旋凹槽长杆**（配 2 道铆钉加固箍）+ 战戟横刺护手与八瓣花萼柱头 + 5 烛滴蜡哥特冠顶。

@@ -1,6 +1,43 @@
 # LanternHusk（提灯畸偶）制作源、动作母带与跨盘索引（`V3.7b 残破锯齿裆部兜布 + 法袍 SKILL 零穿模 Plan A Chaos Cloth`）
 
 - **所属区域**：树篱迷宫异位面（`HedgeMaze` · 普通级 Lv5 中距魔导/双武构装体）
+
+## 音效接入 R1
+
+[现役清单及恢复](../../Docs/Publication/HedgeCombatFinal20261230/README.md) · 正式导入直接读取定稿母带。试听路径只记录制作时的选择。
+
+2026-12-29。树篱迷宫 V16 普通级提灯畸偶 Lv8。按用户选定的混搭保留候选原始增益、起音及循环接缝。专属母带为 48 kHz、24 bit 单声道，独立包在 `/Game/Monsters/LanternHusk/Audio/R1`。另有 12 条直接引用持烛魔偶定稿，恢复时两个目录均须保留。
+
+| 来源 | 声部 | 资产名 |
+|---|---|---|
+| B 灯中残息 | 7.2 秒待机循环、警觉 | `SW_LH_Idle`、`SW_LH_Alert` |
+| A 冷铁巡灯 | 顶环摆动、两种受击 | `SW_LH_Rattle`、`SW_LH_Hurt1/2` |
+| D 锈链绞刃 | 左手战斧重劈 | `SW_LH_Axe` |
+| C 碎晶灯罩 | 右手修剪钩、蓄力发射、倒地、灯笼碰撞 | `SW_LH_Hook`、`SW_LH_Cast`、`SW_LH_Death`、`SW_LH_Cage` |
+| 持烛魔偶 R1 | 4 步行、4 追击、轻重命中、飞行与炸裂 | `/Game/Monsters/CandleHusk/Audio/R1/SW_CH_{Step1..4,Run1..4,Touch,HeavyTouch,OrbFlight,OrbBreak}` |
+
+### 时序与联机
+
+- [播放逻辑](../../Source/FPSGAME/Monsters/CandleHuskAudio.cpp) 按实际怪物类型选择 22 条声音。脚步读取各自的移动动画相位与落地状态。提灯畸偶步行帧为 9、44，追击为 17、36、51、66，提环重摆为步行第 26 帧和追击第 22 帧。帧号按 60 fps 零基。
+- [攻击与受伤](../../Source/FPSGAME/Monsters/LanternHuskMonster.cpp) 沿用 ActionCue 序号、服务器起时和动画进度。左斧 0.55 秒、右钩 0.375 秒的破风与接触层独立。权威伤害命中后每次挥击最多播一次，格挡打断或挥空不叠接触。警觉、受击、接触和炸裂走服务端短时表现多播，超过 0.32 秒的旧事件丢弃。新进入相关范围的尸体不重放死亡。
+- [共用弹体](../../Source/FPSGAME/Monsters/LanternHuskArcaneOrb.cpp) 沿用各自的离手时间，提灯畸偶 0.74 秒、持烛魔偶 0.78 秒。飞行循环按发射时间取余，碰撞或销毁停止。两者都使用共用爆裂音，取消旧冰锥叠音。灯笼碰地在每端跟随布娃娃头部碰撞，持烛魔偶仍以掉落烛台为准。物理接触时间可因本地模拟略有不同。
+
+### 制作与恢复
+
+[专属母带](F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/LanternHusk/Audio/AudioR1_20261229/FinalMasters/) · [声部、来源及哈希](F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/LanternHusk/Audio/AudioR1_20261229/provenance.json) · [正式包](F:/FPSGAMEData/Content/Monsters/LanternHusk/Audio/R1/) · [导入回执](F:/FPSGAMEData/ArtProduction/LanternHusk/AudioR1_20261229/import_receipt.json) · [共用资产的制作入口](../CandleHusk/README.md#音效接入-r1)。
+
+优先从已保存包和母带恢复。若需要从 R1 候选取回混搭，用 [选样脚本](../../Tools/Monsters/LanternHusk/select_audio_r1.py) 的 `--data-root F:/FPSGAMEData` 重建本批母带和清单。仅在十份专属包均不存在时，通过项目 `Tools/Build/Invoke-UEPython.ps1` 和 `-nullrhi` 提交 [导入脚本](../../Tools/Monsters/LanternHusk/import_audio_r1.py)，不覆盖已有包。NAS 待备份。未进行游戏或多人试听。
+
+## 音效候选 R1
+
+2026-12-29，A 冷铁巡灯、B 灯中残息、C 碎晶灯罩、D 锈链绞刃。每组 24 秒，另有一条每组 8 秒的 快速对照（历史）。分项试听页（历史） 可按动作轮听、单听分轨和记录混搭选择。本批仅供选样，未生成正式母带或 UE 资产，未做游戏试听，NAS 待备份。
+
+- 40 条单声道候选 WAV（历史） · [48 kHz / 24 bit 分项指标](F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/LanternHusk/Audio/Audition_R1_20261229/manifest.json) · [源文件、权利记录、切片与时间](F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/LanternHusk/Audio/Audition_R1_20261229/provenance.json)。Colab 未连接，采用本地拟音分层。每组包含待机、顶环摆动、警觉、左斧、右钩、蓄力发射、受击两条、倒地和灯笼触地。
+- 四组共用[持烛魔偶 R1 定稿](F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/) 中的 4 条步行、4 条追击、2 条轻重接触、法球飞行与炸裂。直接引用原文件，未改写。独立挥动声按 60 fps 动画编排，左斧 0.55 秒，右钩 0.375 秒，法球 0.74 秒离手。试听示例另叠左斧 0.617 秒、右钩 0.412 秒命中，法球飞行 0.68 秒，倒地后 1.735 秒灯笼碰地。接入时应由实际命中和物理接触驱动。
+- [R1 配方](../../Tools/Monsters/LanternHusk/compose_lanternhusk_r1.py) · [试听页模板](../../Tools/Monsters/LanternHusk/lanternhusk_audition.html) · [共用录音处理函数](../../Tools/Monsters/CandleHusk/compose_candlehusk_r1.py)。保留上述依赖和来源清单内录音。需要重建时，从工程根运行 `python -B Tools/Monsters/LanternHusk/compose_lanternhusk_r1.py --data-root F:/FPSGAMEData`，将重写本批同名候选及试听页。
+
+## 模型与动作
+
 - **V3.0–V3.7b 模型与布料升级（2026-12-14 ～ 2026-12-15）**：
   - **流形身体关节无缝重建 + SKILL 上臀隐蔽内收**：删除旧 Meshy 巫婆袍全部碎网、悬浮 `Mesh_GauntForearms` 与双踝 `482` 截断盖面，一体焊接全身流形网格（`Mesh_Body` `31,939v / 31,984f`、`open_boundary_edges=52`、`non_manifold=0`），按 `moving-npc-skirt-cloth-and-hem-envelope.md §1.1` 对裙内常年遮挡的上臀/上股（`Z∈[56,94] cm`、`719` 顶）做 `-1.1 cm` 柔和内收并 100% 保持膝/小腿/脚轮廓，配套去旧内衣黑带 `T_LanternHusk_BodySkinV3_BC`。
   - **V3.7b 5 舌不规则残破兜布 + 防跨出垂坠哥特破袍**：移除腰侧刚性破布片与平底规整裆布，重雕前后双面不规则残破兜布（`34×22` 网格、5 条长短错落锯齿布舌 `Z=96.2→54.5 cm`、波浪撕边、3D 垂褶与灰白磨边 `TatterMask`）；裙摆保留前开衩边 `≥58%` 大腿跟随防跨出、腿前外侧 `94% thigh` 覆盖膝盖、下摆按 SKILL §1.1 采用 `64% thigh + 18% calf + 18% pelvis`，`RobeSimulationProxy`（`1,152` 粒子、`outNrm=1152/1152`）按高度差 `t_z` 对齐渲染网格并通过首帧安全净空硬门禁（`min_free_eff_margin=+0.423 cm >= +0.20 cm`）。

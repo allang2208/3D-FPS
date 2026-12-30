@@ -7,6 +7,8 @@ description: FPSGAME 3D 动作制作与多引擎生成入口（本机 MotionBric
 
 **第一条（FPSGAME）　文件落盘与引用路径。** 从当前工程的[制作目录与功能索引](../../Docs/Production/README.md)和[存储规则第 4.1 节](../../WORKFLOW.md#41-存储分配与文件操作边界)查找对应功能。先确定制作源、正式资产和输出目录，再创建或引入文件。工程 `Content/` 资产用 `/Game/...` 包名引用，制作脚本从工程根或已配置的制作源根解析相对路径。交付时在同一功能条目登记实际位置、引用及备份状态。
 
+**多段怪物攻击**　修改出手速度时将蓄力、接触、回弹和收势分开处理，重采样实装片的牙尖与锤端，联动更新判定、音效和波前。[钟尾棘蟒与魔偶实例](../ue5-monster-workflow/references/hedge-serpent-combat-closeout.md)。
+
 **分段变身和联机重播。** 锁定已选动作的原帧率、终点键和接触帧，按指尖、脚掌等真实位置发射特效。重新定时后同时调整握持、松手、材质切换和余波。多形态共用一条姿态时间轴。用服务器起始时刻区分各轮演出，考虑快速解除后重启时客机可能收不到中间状态。新一轮回收旧组件并隔离旧加载回调，晚加入按进度取帧，校时后保持同轮帧号单调。已经结束时直接装配终态，恢复各档显隐并释放临时数据。参见[午后变身](../../Plugins/AfternoonTraveler/Source/AfternoonTraveler/Private/AfternoonTide.cpp)。
 
 共用流程读取仓库发布快照：[ue5-motion-workflow](../_shared/ue5-motion-workflow/SKILL.md)，不要叠加重复镜像。

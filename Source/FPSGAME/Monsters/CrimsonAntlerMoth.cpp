@@ -37,8 +37,6 @@
 #include "Materials/MaterialInterface.h"
 #include "PhysicsEngine/PhysicsAsset.h"
 #include "PhysicsEngine/SkeletalBodySetup.h"
-#include "Sound/SoundAttenuation.h"
-#include "Sound/SoundBase.h"
 #include "UObject/Package.h"
 #if WITH_EDITOR
 #include "../FPSGAMECharacter.h"
@@ -57,7 +55,6 @@ namespace
 {
 constexpr TCHAR MothMeshPath[]        = TEXT("/Game/Monsters/CrimsonAntlerMoth/SK_CrimsonAntlerMoth.SK_CrimsonAntlerMoth");
 constexpr TCHAR MothFxMaterial[] = TEXT("/Game/Monsters/CrimsonAntlerMoth/VFX/M_Moth_Filament_R6.M_Moth_Filament_R6");
-constexpr TCHAR MothMeleeHitAudio[]   = TEXT("/Game/Audio/WeaponHit20260916/S_MeleeHit_Quick.S_MeleeHit_Quick");
 
 constexpr const TCHAR* MothAllAnimPaths[13] = {
 	TEXT("/Game/Monsters/CrimsonAntlerMoth/Animations/AS_CrimsonAntlerMoth_Idle.AS_CrimsonAntlerMoth_Idle"),
@@ -205,7 +202,7 @@ void ACrimsonAntlerMoth::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIn
 	if (bIncludeVisuals)
 	{
 		AddUnique(MothFxMaterial);
-		AddUnique(MothMeleeHitAudio);
+		GatherAudioPaths(Out);
 	}
 }
 
@@ -232,22 +229,6 @@ void ACrimsonAntlerMoth::EnsureAssetsLoaded()
 			Filament->RegisterComponent();
 			Filament->AddTickPrerequisiteComponent(GetMesh());
 		}
-	}
-}
-
-void ACrimsonAntlerMoth::EnsureAudioLoadedLocal()
-{
-	if (bAudioLoaded || IsMothDedicatedServerRuntime(this)) return;
-	bAudioLoaded = true;
-	MeleeHitQuickSound = TryLoadMothAsset<USoundBase>(MothMeleeHitAudio);
-	CombatAudioAttenuation = NewObject<USoundAttenuation>(this, TEXT("MothCombatAudioAtten"));
-	if (CombatAudioAttenuation)
-	{
-		CombatAudioAttenuation->Attenuation.bAttenuate = true;
-		CombatAudioAttenuation->Attenuation.bSpatialize = true;
-		CombatAudioAttenuation->Attenuation.AttenuationShape = EAttenuationShape::Sphere;
-		CombatAudioAttenuation->Attenuation.AttenuationShapeExtents = FVector(340.f, 0.f, 0.f);
-		CombatAudioAttenuation->Attenuation.FalloffDistance = 2800.f;
 	}
 }
 
@@ -325,6 +306,7 @@ void ACrimsonAntlerMoth::BeginPlay()
 	Super::BeginPlay();
 
 	HomeLocation = GetActorLocation();
+	if (!IsMothDedicatedServerRuntime(this)) StartMothAudio();
 	PrevYawDeg = float(GetActorRotation().Yaw);
 	bHasPrevYaw = true;
 
@@ -372,6 +354,7 @@ void ACrimsonAntlerMoth::BeginPlay()
 
 void ACrimsonAntlerMoth::EndPlay(const EEndPlayReason::Type Reason)
 {
+	StopMothAudio();
 	if (Filament) Filament->DestroyComponent();
 	if (UEntityContactSubsystem* ContactSub = GetWorld() ? GetWorld()->GetSubsystem<UEntityContactSubsystem>() : nullptr)
 	{
@@ -1156,10 +1139,12 @@ void ACrimsonAntlerMoth::ExecuteConeMeleeHit(
 		// Synchronous parry, stun, or death may interrupt our attack inside ApplyPointDamage!
 		if (State != EntryState || IsMonsterDead()) return;
 
+		// A lethal hit also makes contact. Preserve the living-target guard for bleed and knockback.
+		if (Vitals ? Vitals->Health < HealthBefore : Applied > 0.f)
+			NotifyMothContact(ContactPt, SoundKind);
 		const bool bLanded = Vitals ? (!Vitals->IsDead() && Vitals->Health < HealthBefore) : (Applied > 0.f);
 		if (bLanded)
 		{
-			MulticastPlayHitSound(ContactPt, SoundKind);
 			if (IsValid(Victim) && !MonsterTargeting::IsDownedArtisan(Victim))
 			{
 				if (bApplyBleed && !CombatControl::IsImmune(Victim))
@@ -1652,10 +1637,12 @@ void ACrimsonAntlerMoth::SetState(ECrimsonAntlerMothState NewState, bool bForceR
 	State = NewState;
 	StateRep.State = NewState;
 	++StateRep.Serial;
+	SoundedStrikes = 0;
 	StateRep.StartServerTime = CurrentSyncedServerTime() - EntryAge;
 	StateElapsed = EntryAge;
 	StateRep.PausedAge=-1.f;
 	ApplyStatePresentation(bForceRestart, EntryAge);
+	if (NewState == ECrimsonAntlerMothState::Hit && HasAuthority()) NotifyMothHurt();
 }
 
 void ACrimsonAntlerMoth::OnRep_StateRep()
@@ -1676,16 +1663,6 @@ void ACrimsonAntlerMoth::MulticastMothExposure_Implementation(APawn* Victim,bool
 	auto* Effect=Manager->FindCameraModifierByClass(UMothExposure::StaticClass());
 	if (!Effect) Effect=Manager->AddNewCameraModifier(UMothExposure::StaticClass());
 	if (auto* Cue=Cast<UMothExposure>(Effect)) Cue->Pulse(Victim,bSong);
-}
-
-void ACrimsonAntlerMoth::MulticastPlayHitSound_Implementation(FVector_NetQuantize HitLocation, uint8 SoundKind)
-{
-	if (IsMothDedicatedServerRuntime(this) || !GetWorld()) return;
-	EnsureAudioLoadedLocal();
-	if (!MeleeHitQuickSound) return;
-	const float Vol   = (SoundKind == 2) ? 1.12f : 1.00f;
-	const float Pitch = (SoundKind == 2) ? FMath::FRandRange(0.90f, 0.96f) : FMath::FRandRange(0.98f, 1.06f);
-	UGameplayStatics::PlaySoundAtLocation(this, MeleeHitQuickSound.Get(), FVector(HitLocation), Vol, Pitch, 0.f, CombatAudioAttenuation.Get());
 }
 
 void ACrimsonAntlerMoth::ApplyStatePresentation(bool bForceRestart, float InitialAgeSeconds)
@@ -1785,10 +1762,16 @@ void ACrimsonAntlerMoth::Tick(float DeltaSeconds)
 
 	const UCombatStatusFormula* Status = Combat ? Combat->ResolveStatusComponent() : nullptr;
 	// Never freeze a dead Moth mid-air if killed while Frozen / Petrified!
-	const bool bFrozenControl = !HasAuthority() && IsAttackingState() && StateRep.Serial
+	// Late observers also need the anchored pause age while falling, struggling or
+	// rising. Keep authoritative reaction durations on the original bounded delta.
+	const bool bAttackClock = IsAttackingState();
+	const bool bPoseClock = bAttackClock || State == ECrimsonAntlerMothState::Hit ||
+		State == ECrimsonAntlerMothState::Stun || State == ECrimsonAntlerMothState::Knockdown ||
+		State == ECrimsonAntlerMothState::DownedLoop || State == ECrimsonAntlerMothState::KnockdownRecover;
+	const bool bFrozenControl = !HasAuthority() && bPoseClock && StateRep.Serial
 		? StateRep.PausedAge>=0.f : !IsMonsterDead() && Status && (Status->IsFrozen() || Status->IsPetrified());
 
-	if (HasAuthority() && IsAttackingState())
+	if (HasAuthority() && bPoseClock)
 	{
 		const bool bPaused=StateRep.PausedAge>=0.f;
 		if (bPaused!=bFrozenControl)
@@ -1802,15 +1785,15 @@ void ACrimsonAntlerMoth::Tick(float DeltaSeconds)
 			// Integrate at most one bounded step across a hitch, then rebase
 			// the remote clock rather than letting clients run ahead forever.
 			const float Age=float(CurrentSyncedServerTime()-StateRep.StartServerTime);
-			StateElapsed=FMath::Clamp(Age,StateElapsed,StateElapsed+.10f);
-			if (Age-StateElapsed>.001f)
+			StateElapsed = bAttackClock ? FMath::Clamp(Age,StateElapsed,StateElapsed+.10f) : StateElapsed + Dt;
+			if (bAttackClock ? Age-StateElapsed>.001f : FMath::Abs(Age-StateElapsed) > .05f)
 			{
 				StateRep.StartServerTime=CurrentSyncedServerTime()-StateElapsed;
 				ForceNetUpdate();
 			}
 		}
 	}
-	else if (!HasAuthority() && IsAttackingState() && StateRep.Serial)
+	else if (!HasAuthority() && bPoseClock && StateRep.Serial)
 	{
 		// The replicated action clock owns the pose. A status update can
 		// arrive on a different packet from the pause or resume.
@@ -1822,6 +1805,7 @@ void ACrimsonAntlerMoth::Tick(float DeltaSeconds)
 	if (HasAuthority())
 	{
 		TickAuthorityState(Dt);
+		if (!bFrozenControl && !IsMonsterDead()) UpdateMothAlert();
 	}
 
 	if (IsMothDedicatedServerRuntime(this))
@@ -1867,8 +1851,10 @@ void ACrimsonAntlerMoth::Tick(float DeltaSeconds)
 		}
 	}
 
+	TickMothAudio(Dt, bFrozenControl && !IsMonsterDead());
+
 	// Freeze animation tick cleanly after Death clip completes (zero post-death animation CPU!)
-	if (State == ECrimsonAntlerMothState::Dead && StateElapsed >= 2.15f)
+	if (State == ECrimsonAntlerMothState::Dead && MotionAge() >= 2.15f)
 	{
 		if (GetMesh())
 		{
@@ -1933,6 +1919,7 @@ float ACrimsonAntlerMoth::TakeDamage(float Damage, const FDamageEvent& Event, AC
 		{
 			Combat->ReceiveHit(Applied, AttackerPawn, MonsterToughness::FormOf(Event.DamageTypeClass));
 		}
+		if (Applied > 0.f && !bTriggeredLullabyKnockdown && !IsMonsterDead()) NotifyMothHurt();
 	}
 	else
 	{

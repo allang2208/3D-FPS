@@ -12,6 +12,10 @@ class UMaterialInstanceDynamic;
 class UMonsterCombatComponent;
 class UStaticMeshComponent;
 class UCapsuleComponent;
+class USoundBase;
+class USoundAttenuation;
+struct FStreamableHandle;
+struct FPriestessGuardAudio;
 
 UENUM()
 enum class EPriestessMotion : uint8
@@ -69,6 +73,7 @@ class FPSGAME_API APriestessGuardLord : public ACharacter, public IMonsterAICont
 public:
     explicit APriestessGuardLord(const FObjectInitializer& Initializer);
     virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     virtual void Tick(float DeltaSeconds) override;
     virtual float TakeDamage(float Damage, const FDamageEvent& Event, AController* InstigatorController, AActor* Causer) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -101,7 +106,7 @@ public:
     virtual bool TryStartMonsterKnockdown(APawn* Attacker, const FVector& LaunchVelocity, float DownSeconds) override;
     virtual void ExtendMonsterKnockdownControl(float Seconds) override;
     virtual bool GetMonsterVitals(float& OutHealth, float& OutMaxHealth, FText& OutName) const override;
-    virtual void SetMonsterTarget(APawn* Target) override { PursuitTarget = Target; }
+    virtual void SetMonsterTarget(APawn* Target) override;
     virtual bool CanMonsterAttack(APawn* Target) const override;
     virtual bool TryStartMonsterAttack(APawn* Target) override;
     virtual void SetMonsterLocomotion(bool bMoving, bool bReturning) override;
@@ -144,6 +149,23 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UCapsuleComponent> LowerQuery;
     UFUNCTION() void OnRep_Action();
 
+    UPROPERTY(Transient) TArray<TObjectPtr<USoundBase>> GuardSounds;
+    UPROPERTY(Transient) TObjectPtr<USoundAttenuation> GuardAttenuation;
+    TSharedPtr<FStreamableHandle> GuardAudioLoad;
+    TSharedPtr<FPriestessGuardAudio> GuardAudio;
+    static void GatherGuardSounds(TArray<FSoftObjectPath>& Out);
+    void PrepareGuardAudio();
+    void GuardAudioReady();
+    void PresentGuardAudio();
+    void EmitGuardContact(bool bSecondPass, const FVector& At, double ContactTime);
+    void EmitGuardHurt();
+    UFUNCTION(NetMulticast, Unreliable)
+    void MulticastGuardSound(uint8 Cue, FVector_NetQuantize At, double ServerTime);
+    uint8 SoundedPasses = 0;
+    uint8 HurtVariant = 0;
+    double NextGuardHurt = 0.;
+    double NextGuardAlert = 0.;
+
     FVector Home = FVector::ZeroVector;
     TWeakObjectPtr<APawn> PursuitTarget;
     TWeakObjectPtr<APawn> StrikeTarget;
@@ -183,7 +205,7 @@ private:
     void AimAt(const FVector& Location, float Degrees);
     void AdvanceStrike(float Frame);
     void ApplyBlade(int32 Frame, const FVector& Feet, const TArray<APawn*>& Victims);
-    void LandBlade(APawn* Victim, float Damage, const FVector& Direction, FHitResult& Hit);
+    void LandBlade(APawn* Victim, float Damage, const FVector& Direction, FHitResult& Hit, bool bSecondPass, double ContactTime);
     uint8 PlanAttackStep(EPriestessMotion Motion) const;
     void MoveStrike(float Distance, const TArray<APawn*>& Close);
     bool HasHardControl() const;

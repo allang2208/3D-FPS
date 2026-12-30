@@ -4,6 +4,7 @@
 #include "../FPSGAMEPlayerController.h"
 #include "../PostProcessShaderGuardSubsystem.h"
 #include "Camera/CameraComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -13,101 +14,179 @@
 
 namespace BelltailShriek
 {
-	constexpr TCHAR SurfacePath[] = TEXT("/Game/Monsters/BelltailSerpent/Shriek/SM_Belltail_Shriek.SM_Belltail_Shriek");
-	constexpr TCHAR ImpactPath[] = TEXT("/Game/Monsters/BelltailSerpent/Shriek/M_Belltail_ShriekImpact.M_Belltail_ShriekImpact");
-	constexpr float ImpactSeconds = .36f;
+	constexpr TCHAR SurfacePath[] = TEXT("/Game/Monsters/BelltailSerpent/Shriek/V5/SM_BT5_Throat.SM_BT5_Throat");
+	constexpr TCHAR ImpactPath[] = TEXT("/Game/Monsters/BelltailSerpent/Shriek/RoarR1/M_BT_RoarImpact.M_BT_RoarImpact");
+	constexpr TCHAR FrontPath[] = TEXT("/Game/Monsters/BelltailSerpent/Shriek/V5/SM_BT5_RoarCrest.SM_BT5_RoarCrest");
+	constexpr TCHAR BreathPath[] = TEXT("/Game/Monsters/BelltailSerpent/Shriek/V5/M_BT5_Throat.M_BT5_Throat");
+	constexpr float ImpactSeconds = .31f;
 	static TAutoConsoleVariable<float> Blur(TEXT("fps.Belltail.ShriekBlur"), 1.f,
 		TEXT("Local shriek impact blur, 0 (off) to 1. Does not affect the world wave or damage."));
 
-	// F18..33, before the damaging sweep. Coordinates use the same lip
-	// landmarks as the active frames, sampled from the V3 authoring rig.
-	constexpr FMouth Charge[] = {
-		{67,8,0,212},{66,8,0,212},{66,8,0,212},{66,8,0,212},
-		{66,8,0,213},{66,8,0,213},{66,8,0,212},{66,8,0,212},
-		{68,9,0,212},{73,9,0,212},{83,9,0,210},{113,10,0,199},
-		{156,11,0,176},{203,12,0,144},{250,14,0,109},{275,15,0,81}};
-	constexpr int32 Begin = First - int32(UE_ARRAY_COUNT(Charge));
 
-	const FMouth& Pose(int32 Frame)
+	static void Visible(USceneComponent* Part,bool bOn)
 	{
-		return Frame < First ? Charge[Frame - Begin] : Mouth[FMath::Min(Frame, Last) - First];
-	}
-
-	// The attack is clipped by a circle around the actor, not the mouth.
-	// Fit the longer of the two outside rays, including the mesh's curved rim.
-	double Length(const FVector& Origin, const FVector& Axis, double Reach)
-	{
-		const double Along = Origin | Axis;
-		const double Side = FMath::Abs(Origin.X*Axis.Y - Origin.Y*Axis.X);
-		const double Slope = FMath::Tan(FMath::DegreesToRadians(28.));
-		const double A = 1. + Slope*Slope;
-		const double B = Along + Side*Slope;
-		const double C = Reach*Reach - Origin.SizeSquared2D();
-		const double Edge = (FMath::Sqrt(FMath::Max(0., B*B + A*C)) - B) / A;
-		return FMath::Max(0., FMath::Min(Reach - Origin.Size2D(), Edge / .945));
+		if (Part && Part->IsVisible()!=bOn) Part->SetVisibility(bOn);
 	}
 }
 
 void ABelltailSerpentLord::GatherShriekPaths(TArray<FSoftObjectPath>& Out)
 {
-	Out.AddUnique(FSoftObjectPath(BelltailShriek::SurfacePath));
-	Out.AddUnique(FSoftObjectPath(BelltailShriek::ImpactPath));
+	using namespace BelltailShriek;
+	for (const TCHAR* Path : {SurfacePath,ImpactPath,FrontPath,BreathPath})
+		Out.AddUnique(FSoftObjectPath(Path));
 }
 
 void ABelltailSerpentLord::PrepareShriek()
 {
-	ShriekImpact = Cast<UMaterialInterface>(FSoftObjectPath(BelltailShriek::ImpactPath).ResolveObject());
-	auto* WaveMesh = Cast<UStaticMesh>(FSoftObjectPath(BelltailShriek::SurfacePath).ResolveObject());
-	if (!WaveMesh || !WaveMesh->GetMaterial(0)) return;
-	// Keep one non-replicated surface for all waves. Attaching to the
-	// rendered mesh also carries the simulated proxy's smoothing offset.
-	ShriekSurface = NewObject<UStaticMeshComponent>(this, TEXT("ShriekSurface"), RF_Transient);
-	ShriekSurface->SetupAttachment(GetMesh());
-	ShriekSurface->SetStaticMesh(WaveMesh);
-	ShriekSurface->SetGenerateOverlapEvents(false);
-	ShriekSurface->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	ShriekSurface->SetCanEverAffectNavigation(false);
-	ShriekSurface->SetCastShadow(false);
-	ShriekSurface->SetReceivesDecals(false);
-	ShriekSurface->SetVisibleInRayTracing(false);
-	ShriekSurface->bAffectDistanceFieldLighting = false;
-	ShriekSurface->SetCullDistance(5200.f);
-	ShriekSurface->SetVisibility(false);
-	ShriekSurface->RegisterComponent();
-	ShriekWave = ShriekSurface->CreateDynamicMaterialInstance(0);
+	using namespace BelltailShriek;
+	if (ShriekSurface || GetNetMode()==NM_DedicatedServer || IsRunningDedicatedServer()) return;
+	ShriekImpact=Cast<UMaterialInterface>(FSoftObjectPath(ImpactPath).ResolveObject());
+	auto* MouthMesh=Cast<UStaticMesh>(FSoftObjectPath(SurfacePath).ResolveObject());
+	auto* Mist=Cast<UMaterialInterface>(FSoftObjectPath(BreathPath).ResolveObject());
+	auto* Arc=Cast<UStaticMesh>(FSoftObjectPath(FrontPath).ResolveObject());
+	if (!MouthMesh || !Mist || !Arc || !Arc->GetMaterial(0)) return;
+
+	// No particles, materials or actors are allocated per pulse. The travelling
+	// sheets are world locked; only the short stream follows the rendered mouth.
+	auto Surface=[this](UStaticMesh* Geometry, bool bAbsolute)
+	{
+		auto* C=NewObject<UStaticMeshComponent>(this,NAME_None,RF_Transient);
+		C->SetupAttachment(GetMesh());
+		C->SetAbsolute(bAbsolute,bAbsolute,bAbsolute);
+		C->SetStaticMesh(Geometry);
+		C->SetGenerateOverlapEvents(false);
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		C->SetCanEverAffectNavigation(false);
+		C->SetCastShadow(false);
+		C->SetReceivesDecals(false);
+		C->SetVisibleInRayTracing(false);
+		C->bAffectDistanceFieldLighting=false;
+		C->SetCullDistance(5700.f);
+		C->SetBoundsScale(1.36f);
+		C->SetVisibility(false);
+		C->RegisterComponent();
+		return C;
+	};
+	ShriekSurface=Surface(MouthMesh,false);
+	ShriekSurface->SetMaterial(0,Mist);
+	ShriekWave=ShriekSurface->CreateDynamicMaterialInstance(0);
+	for (int32 I=0; I<Count; ++I)
+	{
+		auto* C=Surface(Arc,true);
+		RoarFronts.Add(C);
+		RoarMaterials.Add(C->CreateDynamicMaterialInstance(0));
+	}
+	ThroatLight=NewObject<UPointLightComponent>(this,NAME_None,RF_Transient);
+	ThroatLight->SetupAttachment(GetMesh(),TEXT("throat_core"));
+	ThroatLight->SetMobility(EComponentMobility::Movable);
+	ThroatLight->SetCastShadows(false);
+	ThroatLight->SetCastVolumetricShadow(false);
+	ThroatLight->SetVolumetricScatteringIntensity(0.f);
+	ThroatLight->SetUseInverseSquaredFalloff(false);
+	ThroatLight->SetIntensityUnits(ELightUnits::Unitless);
+	ThroatLight->SetLightFalloffExponent(4.f);
+	ThroatLight->SetInverseExposureBlend(.78f);
+	ThroatLight->SetSourceRadius(16.f);
+	ThroatLight->SetSpecularScale(.33f);
+	ThroatLight->SetAttenuationRadius(196.f);
+	ThroatLight->MaxDrawDistance=3650.f;
+	ThroatLight->MaxDistanceFadeRange=650.f;
+	ThroatLight->SetIntensity(0.f);
+	ThroatLight->SetVisibility(false);
+	ThroatLight->RegisterComponent();
+}
+
+void ABelltailSerpentLord::HideShriek()
+{
+	if (!bShowingRoar) return;
+	bShowingRoar=false;
+	BelltailShriek::Visible(ShriekSurface,false);
+	BelltailShriek::Visible(ThroatLight,false);
+	for (const auto& C : RoarFronts)
+		BelltailShriek::Visible(C,false);
 }
 
 void ABelltailSerpentLord::PresentShriek(float Frame)
 {
 	using namespace BelltailShriek;
-	if (Frame < Begin || Frame >= Last + 4.f || IsMonsterDead())
+	if (Frame<6.f || Frame>=End+2.f || IsMonsterDead())
 	{
-		if (ShriekSurface->IsVisible()) ShriekSurface->SetVisibility(false);
+		HideShriek();
 		return;
 	}
-	const int32 I = FMath::FloorToInt(Frame);
-	const auto& A = Pose(I);
-	const auto& B = Pose(I+1);
-	const float T = Frame - I;
-	const auto Point = [](const FMouth& M) { return FVector(M.Forward, M.Right, M.Height); };
-	const FVector Lip = FMath::Lerp(Point(A), Point(B), T);
-	const double Yaw = FMath::Lerp(double(A.Yaw), double(B.Yaw), double(T));
-	const bool bCharge = Frame < First;
-	const float Windup = (Frame - Begin) / float(First - Begin);
-	const float Time = (Frame - First) / 60.f;
-	const float Phase = bCharge ? (1.f - Windup) * 1.6f : Time * 6.4f;
-	const float Gain = bCharge ? .69f * FMath::SmoothStep(0.f, .65f, Windup)
-		: 1.f - FMath::SmoothStep(float(Last), Last + 4.f, Frame);
-	const double Distance = bCharge ? FMath::Lerp(117., 62., double(Windup))
-		: BelltailShriek::Length(Lip, FRotator(0, Yaw, 0).Vector(), Reach(nullptr, EMove::SonicShriek, false));
-	// Mesh-local +Y faces forward. Feed the interpolated 60 Hz pose directly
-	// so the render tick never has to read last frame's animated sockets.
-	const double Pitch = bCharge ? 15. * (1. - FMath::SmoothStep(27.f, 33.f, Frame)) : 0.;
-	const FRotator Rotation(Pitch, Yaw + 90., 0.);
-	const FVector Position(-Lip.Y, Lip.X, Lip.Z);
-	ShriekSurface->SetRelativeTransform(FTransform(Rotation, Position, FVector(Distance * .01)));
-	ShriekWave->SetVectorParameterValue(TEXT("Pressure"), FLinearColor(Phase, Gain, bCharge ? 1.f : 0.f, 0.f));
-	if (!ShriekSurface->IsVisible()) ShriekSurface->SetVisibility(true);
+	bShowingRoar=true;
+	const float Draw=FMath::SmoothStep(6.f,24.f,Frame);
+	const float Open=FMath::SmoothStep(26.f,float(First),Frame);
+	const float Rest=1.f-FMath::SmoothStep(70.f,84.f,Frame);
+	float Accent=0.f;
+	for (const int32 At : Launch)
+	{
+		const float Delta=Frame-At;
+		Accent=FMath::Max(Accent,FMath::Exp(-.5f*FMath::Square(Delta/(Delta<0.f ? 1.6f : 3.4f))));
+	}
+	if (ThroatLight)
+	{
+		const FLinearColor Hue=FMath::Lerp(FLinearColor(.084f,.75f,.62f),FLinearColor(1.f,.39f,.075f),Open);
+		ThroatLight->SetLightColor(Hue);
+		ThroatLight->SetIntensity((2.52f*Draw+4.6f*Accent)*Rest);
+		Visible(ThroatLight,Rest>.002f);
+	}
+
+	static const FName BreathParam(TEXT("Breath")), MotionParam(TEXT("Motion")),
+		OriginParam(TEXT("Origin")), BoundsParam(TEXT("Bounds"));
+	if (Frame>=Begin && Frame<84.f && ShriekWave)
+	{
+		const int32 I=FMath::FloorToInt(Frame);
+		const FMouth& A=BelltailShriek::Pose(I);
+		const FMouth& B=BelltailShriek::Pose(I+1);
+		const float T=Frame-I;
+		const auto Point=[](const FMouth& M){return FVector(M.Forward,M.Right,M.Height);};
+		const FVector Lip=FMath::Lerp(Point(A),Point(B),T);
+		const double Yaw=FMath::Lerp(double(A.Yaw),double(B.Yaw),double(T));
+		// Follow the jaw on the draw, straighten the exhaled jet into the
+		// horizontal fan. Its travelling part is world locked at release.
+		const float Pitch=FMath::Lerp(A.Pitch,B.Pitch,T)*(1.f-.91f*Open);
+		const FRotator Rotation(Pitch,Yaw+90.,0.);
+		const float Pull=FMath::SmoothStep(float(Begin),24.f,Frame);
+		const float Length=FMath::Lerp(113.f-56.f*Pull,85.f+57.f*Accent,Open);
+		const float Gain=Rest*FMath::Lerp(.89f*Pull,.46f+.54f*Accent,Open);
+		const float Flux=Frame<First ? (First-Frame)*.48f : (Frame-First)*.87f;
+		ShriekSurface->SetRelativeTransform(FTransform(Rotation,FVector(-Lip.Y,Lip.X,Lip.Z),
+			FVector(.01*Length,.0082*Length,.0089*Length)));
+		ShriekWave->SetVectorParameterValue(BreathParam,FLinearColor(Flux,Gain,Open,Accent));
+		Visible(ShriekSurface,true);
+	}
+	else Visible(ShriekSurface,false);
+
+	const bool Anchored=Roar.Serial==Motion.Serial && Roar.Started==Motion.Start;
+	const FRotator Facing(0,FRotator::DecompressAxisFromShort(Roar.Yaw),0);
+	const float MaxRange=Reach(nullptr,EMove::SonicShriek,false);
+	const FLinearColor Origin(float(Roar.Feet.X),float(Roar.Feet.Y),float(Roar.Feet.Z),MaxRange);
+	const FLinearColor Bounds(float(Roar.RoomMin.X),float(Roar.RoomMin.Y),float(Roar.RoomMax.X),float(Roar.RoomMax.Y));
+	for (int32 I=0; I<RoarFronts.Num(); ++I)
+	{
+		auto* C=RoarFronts[I].Get();
+		auto* MID=RoarMaterials[I].Get();
+		const float Age=Frame-Launch[I];
+		if (!Anchored || !MID || Age<0.f || Age>=FlightFrames+2.f)
+		{
+			Visible(C,false);
+			continue;
+		}
+		const FMouth& Jaw=BelltailShriek::Pose(Launch[I]);
+		const FVector Lip=FVector(Roar.Feet)+Facing.RotateVector(FVector(Jaw.Forward,Jaw.Right,Jaw.Height));
+		const float R=Radius(Age);
+		const float Scale=R*.01f;
+		const float Progress=FMath::Clamp(Age/FlightFrames,0.f,1.f);
+		const float Width=FMath::Min(Jaw.Height*.01f,.18f+R*.0036f);
+		const float Intensity=(I==0 || I==Count-1 ? 1.f : .89f)*
+			(.34f+.66f*FMath::SmoothStep(0.f,2.6f,Age))*(1.f-FMath::SmoothStep(18.f,23.f,Age));
+		MID->SetVectorParameterValue(MotionParam,FLinearColor(Progress,Intensity,float(I),Age/(60.f*Rate)));
+		MID->SetVectorParameterValue(OriginParam,Origin);
+		MID->SetVectorParameterValue(BoundsParam,Bounds);
+		C->SetWorldTransform(FTransform(FRotator(0,Facing.Yaw+Jaw.Yaw,0),Lip,FVector(Scale,Scale,Width)));
+		Visible(C,true);
+	}
 }
 
 void AFPSGAMEPlayerController::ClientBelltailShriekImpact_Implementation(
@@ -120,6 +199,9 @@ void AFPSGAMEPlayerController::ClientBelltailShriekImpact_Implementation(
 void ABelltailSerpentLord::ShowShriekImpact(APawn* Victim, double ServerTime)
 {
 	using namespace BelltailShriek;
+	if (ServerTime<Motion.Start || Clock()-ServerTime>=ImpactSeconds) return;
+	// The victim-only RPC already established the local view. Blur is optional.
+	PlayShriekContact(ServerTime);
 	if (!ShriekImpact || IsMonsterDead() || !IsActorTickEnabled() || Blur.GetValueOnGameThread() <= 0.f ||
 		GetNetMode() == NM_DedicatedServer || Clock() - ServerTime >= ImpactSeconds) return;
 	TInlineComponentArray<UCameraComponent*> Cameras(Victim);

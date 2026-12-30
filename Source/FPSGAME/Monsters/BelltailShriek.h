@@ -1,22 +1,27 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "BelltailV51Resonance.h"
 
 namespace BelltailShriek
 {
-	// A_Belltail_SonicShriek, 60 Hz. Midpoint between the two lips in
-	// actor-forward, actor-right and height above the mesh origin, in cm.
-	struct FMouth { int16 Forward, Right, Yaw, Height; };
+	// V5 aperture is derived from both animated jaws, including the inhale.
 	inline constexpr int32 First = 34;
 	inline constexpr int32 Last = 77;
-	inline constexpr FMouth Mouth[] = {
-		{278,18,1,75},{274,25,2,80},{269,36,5,85},{263,54,9,89},{255,78,18,95},{245,102,27,99},
-		{236,120,36,101},{230,128,41,100},{226,132,43,99},{225,133,44,99},{226,133,45,99},{228,134,45,99},
-		{231,134,45,96},{234,133,45,91},{237,133,45,88},{238,132,45,87},{235,131,44,92},{230,127,44,97},
-		{228,120,42,100},{232,108,39,99},{241,92,33,97},{249,72,26,97},{256,46,18,98},{260,10,7,97},
-		{256,-30,-9,96},{245,-62,-23,97},{236,-80,-32,100},{229,-91,-37,103},{224,-99,-41,104},
-		{220,-103,-44,103},{219,-104,-44,101},{219,-103,-44,101},{219,-103,-44,103},{219,-103,-44,105},
-		{220,-102,-44,104},{222,-100,-43,100},{225,-97,-43,97},{229,-93,-41,95},{235,-86,-39,94},
-		{241,-77,-36,93},{245,-66,-31,90},{249,-54,-27,86},{253,-40,-23,79},{256,-25,-17,73}};
-	static_assert(UE_ARRAY_COUNT(Mouth) == Last - First + 1);
+	// Shared by authoritative attack prediction, pose sampling and local presentation.
+	// One pulse per breath accent, no replicated projectiles or client hit timers.
+	inline constexpr float Rate = .80f;
+	inline constexpr float BaseReach = 640.f;
+	inline constexpr float CrippleSeconds = 8.f;
+	inline constexpr int32 LockFrame = 26;
+	inline constexpr int32 Launch[] = {34,44,57,67};
+	inline constexpr int32 Count = UE_ARRAY_COUNT(Launch);
+	inline constexpr double CosHalfAngle = .8090169943749475; // 36 degrees
+	inline constexpr double SinHalfAngle = .5877852522924731;
+	inline constexpr float CmPerFrame = 48.f; // 23.04 m/s at 48 source frames per second
+	inline constexpr int32 FlightFrames = 21;
+	inline constexpr int32 End = Launch[Count-1]+FlightFrames;
+	inline constexpr float Radius(float AgeFrames) { return 12.f+AgeFrames*CmPerFrame; }
+	static_assert(Launch[0]==First && Launch[Count-1]<=Last);
+	static_assert(Begin <= First && Begin + UE_ARRAY_COUNT(Aperture) > Last);
 }

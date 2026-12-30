@@ -4,6 +4,7 @@
 #include "MonsterAIController.h"
 #include "MonsterCharacterMovementComponent.h"
 #include "MonsterCombatComponent.h"
+#include "MonsterCorpseMeshComponent.h"
 #include "MonsterCorpseRagdollComponent.h"
 #include "MonsterRagdollPhysics.h"
 #include "../Combat/CombatFormulaRuntime.h"
@@ -15,7 +16,6 @@
 #include "Animation/AnimSequence.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
-#include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/AssetManager.h"
 #include "Engine/DamageEvents.h"
@@ -28,19 +28,31 @@
 namespace Belltail
 {
 	constexpr TCHAR Body[] = TEXT("/Game/Monsters/BelltailSerpent/SK_BelltailSerpent.SK_BelltailSerpent");
+	constexpr TCHAR PursuitPath[] = TEXT("/Game/Monsters/BelltailSerpent/Animations/V5/A_BT5_Pursuit.A_BT5_Pursuit");
 	FSoftObjectPath ClipPath(int32 Index)
 	{
-		// One replicated move clock covers the hammer and both follow-up bites.
-		const FString Name = Index == int32(EBelltailMove::TailGroundSlam)
-			? FString(TEXT("A_Belltail_TailSlamDoubleBite"))
-			: TEXT("A_Belltail_") + StaticEnum<EBelltailMove>()->GetNameStringByValue(Index);
+		using M = EBelltailMove;
+		const M Key = M(Index);
+		const bool bImpact = Key==M::FangBite || IsHeavyStrike(Key) || Key==M::SonicShriek || Key==M::TailDrum;
+		const bool bReaction = Key==M::HitReact || Key==M::Pushback || Key==M::IdleToStun ||
+			Key==M::Stun || Key==M::Stun_WeakpointOpen || Key==M::StunToIdle || Key==M::Death;
+		if (Key==M::Awaken || Key==M::Idle || Key==M::Slither || Key==M::IdleToSlither ||
+			Key==M::SlitherToIdle || bImpact || bReaction)
+		{
+			const FString Suffix = Key==M::TailGroundSlam ? FString(TEXT("TailSlamDoubleBite"))
+				: StaticEnum<M>()->GetNameStringByValue(Index);
+			const FString Asset = (bImpact ? TEXT("A_BT51_") : TEXT("A_BT5_")) + Suffix;
+			return FSoftObjectPath(FString::Printf(TEXT("/Game/Monsters/BelltailSerpent/Animations/V5/%s.%s"),
+				*Asset, *Asset));
+		}
+		const FString Name = TEXT("A_Belltail_") + StaticEnum<M>()->GetNameStringByValue(Index);
 		return FSoftObjectPath(FString::Printf(TEXT("/Game/Monsters/BelltailSerpent/Animations/%s.%s"), *Name, *Name));
 	}
 
 	bool Loop(EBelltailMove Move)
 	{
 		return Move == EBelltailMove::Idle || Move == EBelltailMove::Slither ||
-			Move == EBelltailMove::Stun || Move == EBelltailMove::ResonanceCharge;
+			Move == EBelltailMove::Stun;
 	}
 }
 
@@ -92,11 +104,14 @@ void ABelltailSerpentLord::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool b
 {
 	// Authority also needs the evaluated skeleton for shot and melee queries.
 	Out.AddUnique(FSoftObjectPath(Belltail::Body));
-	for (int32 I = 0; I < int32(EMove::Count); ++I) Out.AddUnique(Belltail::ClipPath(I));
+	Out.AddUnique(FSoftObjectPath(Belltail::PursuitPath));
+	for (int32 I = 0; I < int32(EMove::Count); ++I)
+		if (StaticEnum<EBelltailMove>()->IsValidEnumValue(I)) Out.AddUnique(Belltail::ClipPath(I));
 	if (bIncludeVisuals)
 	{
 		GatherShriekPaths(Out);
 		GatherDrumPaths(Out);
+		GatherSerpentSounds(Out);
 	}
 }
 
@@ -107,6 +122,7 @@ void ABelltailSerpentLord::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 	DOREPLIFETIME(ABelltailSerpentLord, MaxHealth);
 	DOREPLIFETIME(ABelltailSerpentLord, Motion);
 	DOREPLIFETIME(ABelltailSerpentLord, Drum);
+	DOREPLIFETIME(ABelltailSerpentLord, Roar);
 }
 
 bool ABelltailSerpentLord::ConfigureCorpseLODs(USkeletalMesh* InMesh)
@@ -176,9 +192,11 @@ void ABelltailSerpentLord::AssetsReady()
 {
 	if (IsActorBeingDestroyed()) return;
 	auto* Skin = Cast<USkeletalMesh>(FSoftObjectPath(Belltail::Body).ResolveObject());
+	PursuitClip = Cast<UAnimSequence>(FSoftObjectPath(Belltail::PursuitPath).ResolveObject());
 	Clips.SetNum(int32(EMove::Count));
 	for (int32 I = 0; I < Clips.Num(); ++I)
 	{
+		if (!StaticEnum<EBelltailMove>()->IsValidEnumValue(I)) continue;
 		Clips[I] = Cast<UAnimSequence>(Belltail::ClipPath(I).ResolveObject());
 		if (!Skin || !Clips[I])
 		{
@@ -199,24 +217,13 @@ void ABelltailSerpentLord::AssetsReady()
 	{
 		PrepareShriek();
 		PrepareDrum();
+		PrepareSerpentAudio();
 	}
-	if (GetNetMode() != NM_DedicatedServer && UEntityContactSubsystem::GetContactGovernanceScope() > 0 && !IsMonsterDead())
-	{
-		auto GuardCamera = [this](FName Name, FName Bone, float Radius)
-		{
-			auto* Shield = NewObject<USphereComponent>(this, Name, RF_Transient);
-			Shield->InitSphereRadius(Radius);
-			Shield->SetGenerateOverlapEvents(false);
-			Shield->SetCanEverAffectNavigation(false);
-			Shield->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-			Shield->SetCollisionResponseToAllChannels(ECR_Ignore);
-			Shield->SetCollisionResponseToChannel(ECC_Camera, ECR_Block);
-			Shield->SetupAttachment(GetMesh(), Bone);
-			Shield->RegisterComponent();
-		};
-		GuardCamera(TEXT("HeadCamShield"), TEXT("throat_core"), 36.f);
-		GuardCamera(TEXT("NeckCamShield"), TEXT("neck_collar"), 33.f);
-	}
+	// Resolve the bone shields on the existing entry now that the async mesh is ready.
+	// Preserve its body shields and any active passthrough leases.
+	if (!IsMonsterDead() && ContactProfile.bEnabled && UEntityContactSubsystem::GetContactGovernanceScope() > 0)
+		if (auto* Contacts = GetWorld()->GetSubsystem<UEntityContactSubsystem>())
+			Contacts->RegisterEntity(this, ContactProfile);
 	bReady = true;
 	if (HasAuthority() && Motion.Move == EMove::Awaken) Enter(EMove::Awaken);
 	Present();
@@ -225,6 +232,9 @@ void ABelltailSerpentLord::AssetsReady()
 
 void ABelltailSerpentLord::EndPlay(const EEndPlayReason::Type Reason)
 {
+	HideShriek();
+	HideDrum();
+	StopSerpentAudio();
 	if (HasAuthority() && Motion.Move == EMove::TailDrum) EndDrum();
 	UpdateShriekViews(true);
 	if (Loading) Loading->CancelHandle();
@@ -242,21 +252,35 @@ void ABelltailSerpentLord::Enter(EMove Move)
 {
 	if (!HasAuthority() || Motion.Move == EMove::Death) return;
 	if (Motion.Move == EMove::TailDrum) EndDrum();
+	const bool bResumeWave = Move==EMove::Slither && Motion.Move==EMove::SlitherToIdle;
 	Motion.Move = Move;
 	Motion.Start = Clock();
 	++Motion.Serial;
+	Motion.Contacts.Reset();
+	Motion.HurtVoice = 0;
+	Motion.bBellBreak = Move==EMove::Stun_WeakpointOpen && Drum.BrokenAt>=0. &&
+		FMath::Abs(Motion.Start-Drum.BrokenAt)<.01;
+	Motion.ExposureFrames = Move==EMove::Stun_WeakpointOpen ?
+		uint16(FMath::Clamp(FMath::RoundToInt((ControlEnd-Motion.Start)*60.),Motion.bBellBreak?360:216,65535)) : 0;
 	Motion.WaveTick = Motion.WavePhase = 0;
+	if (bResumeWave && LastWaveAt >= 0. && Motion.Start - LastWaveAt < .42)
+		Motion.WavePhase = uint8(FMath::Clamp(Wave * 256.f, 0.f, 255.f));
 	bDriveStopped = false;
 	DriveDistance = 0.f;
 	NextBodyUpdate = 0.;
 	LastFrame = -1.f;
+	SoundedContacts = 0;
 	HitSet.Reset();
 	if (!IsAttack()) AttackTarget.Reset();
+	if (Move == EMove::HitReact && Motion.Start>=NextHurtVoice)
+	{
+		NextHurtVoice = Motion.Start+.23;
+		Motion.HurtVoice = uint8(1+(HurtAlternator++ & 1));
+	}
 	if (Move == EMove::Death)
 	{
 		StopTravel();
 		Target.Reset();
-		bApproaching = false;
 		OnRep_Motion();
 		if (auto* AI = Cast<AMonsterAIController>(GetController())) AI->UpdateKnowledge();
 		SetLifeSpan(24.f);
@@ -275,15 +299,17 @@ void ABelltailSerpentLord::OnRep_Motion()
 
 void ABelltailSerpentLord::Present()
 {
-	if (DrumFront && (Motion.Move == EMove::TailDrum || DrumFront->IsVisible() ||
-		DrumCue->IsVisible() || (Drum.BrokenAt >= 0. && Motion.Move == EMove::Stun_WeakpointOpen)))
-		PresentDrum();
-	if (Motion.Move != EMove::SonicShriek && ShriekSurface && ShriekSurface->IsVisible())
-		ShriekSurface->SetVisibility(false);
-	if (!ShriekViews.IsEmpty()) UpdateShriekViews(IsMonsterDead());
-	if (!bReady || Corpse->HasSoftDeath()) return;
 	const EMove Move = Motion.Move;
 	const bool bStart = !bPresented || Motion.Serial != PresentedSerial;
+	// Share one monotonic cursor with the bell cue, hammer, voice and wavefront.
+	const float Age = FMath::Max(bStart ? 0.f : VisualAge, float(Clock() - Motion.Start));
+	VisualAge = Age;
+	if (DrumFront && (Motion.Move == EMove::TailDrum || bShowingDrum ||
+		(Drum.BrokenAt >= 0. && Motion.Move == EMove::Stun_WeakpointOpen && Age < 1.f)))
+		PresentDrum();
+	if (bShowingRoar && (Motion.Move != EMove::SonicShriek || IsMonsterDead())) HideShriek();
+	if (!ShriekViews.IsEmpty()) UpdateShriekViews(IsMonsterDead());
+	if (!bReady || Corpse->HasSoftDeath()) return;
 	if (bStart && Move == EMove::Death)
 	{
 		if (GetNetMode() == NM_DedicatedServer)
@@ -292,9 +318,11 @@ void ABelltailSerpentLord::Present()
 			SetActorTickEnabled(false);
 			return;
 		}
-		if (bPresented && Corpse->TryStartSoftDeath(GetMesh())) return;
-		// Late arrival or no free solver slot. The authored death's final
-		// belly is at mesh Z=0.2 cm. Ground its origin without enabling collision.
+		// Play the shared collapse first. Starting the solver here would
+		// disable the actor tick before the first frame of the death sequence.
+		bPendingCorpse = bPresented && Age<2.f;
+		if (bPresented) BeginDeathAudio();
+		// Ground the authored collapse and the late-join terminal pose.
 		FHitResult Floor;
 		const FVector Here = GetActorLocation();
 		if (MonsterRagdollPhysics::TraceBlockingFloor(GetWorld(), Here, Here - FVector(0,0,750), this, Floor, .5f))
@@ -306,31 +334,57 @@ void ABelltailSerpentLord::Present()
 	auto* Player = Cast<UFatZombieAnimInstance>(GetMesh()->GetAnimInstance());
 	if (!Player) return;
 	auto* Clip = Clips[int32(Move)].Get();
-	const float Age = FMath::Max(0.f, float(Clock() - Motion.Start));
+	// Keep the fast strike, reversal and the beginning of every blend fully sampled on proxies.
+	if (!HasAuthority())
+		GetMesh()->bEnableUpdateRateOptimizations = Age > .68f &&
+			(Move == EMove::Idle || Move == EMove::Stun);
 	const float Length = FMath::Max(.001f, Clip->GetPlayLength());
 	const bool bLoop = Belltail::Loop(Move);
 	float Time = Move == EMove::Slither ? TravelTime(Age, Length, bStart)
 		: bLoop ? FMath::Fmod(Age, Length) : FMath::Min(ClipSeconds(Age), Length);
-	if (Move == EMove::Stun_WeakpointOpen && Drum.BrokenAt >= 0. &&
-		FMath::Abs(Motion.Start - Drum.BrokenAt) < .01)
+	if (Move == EMove::Stun_WeakpointOpen)
 	{
-		// Preserve the sudden collapse and recovery. Stretch only the V3
-		// exposed breathing section (F27..179) to fill the six-second stun.
+		// Reserve the same collapse and 37-frame wake-up for every length.
+		// The longer bell break stretches the breaths, never the two impacts.
 		constexpr float In = 27.f / 60.f, Out = 179.f / 60.f;
-		const float Extra = FMath::Max(0.f, BelltailDrum::BreakSeconds - Length);
-		Time = FMath::Min(Length, Age - Extra * FMath::Clamp((Age-In)/(Out-In+Extra), 0.f, 1.f));
+		const float Extra = FMath::Max(0.f, Motion.ExposureFrames / 60.f - Length);
+		const float Mapped = Age - Extra * FMath::Clamp((Age-In)/(Out-In+Extra), 0.f, 1.f);
+		ExposureCursor = FMath::Clamp(Mapped,bStart ? 0.f : ExposureCursor,Length);
+		Time = ExposureCursor;
 	}
 	if (bStart)
 	{
 		FMonsterClipTransition Transition;
 		Transition.StartTime = Time;
-		const float Fade = Move == EMove::Slither ? .24f : Move == EMove::HitReact ? .075f : .16f;
-		Player->TransitionTo(Clip, bLoop, true, bPresented ? Fade : 0.f, Transition);
+		// FBelltailTrail blends local poses, then applies the live course and ground
+		// constraints once. A second snapshot would flatten the outgoing velocity.
+		Player->TransitionTo(Clip, bLoop, true, 0.f, Transition);
 		bPresented = true;
 		PresentedSerial = Motion.Serial;
 	}
 	Player->SetCombatTime(Time);
-	if (Move == EMove::SonicShriek && ShriekWave) PresentShriek(Time * 60.f);
+	if (SerpentAudio) PresentSerpentAudio(Age, Time);
+	if (Move == EMove::SonicShriek && ShriekSurface) PresentShriek(Time * 60.f);
+	if (Move == EMove::Death && bPendingCorpse && Age>=120.f/60.f)
+	{
+		// Sample this frame even when the mesh was culled. Transfer only once,
+		// after both authored contacts. Budget fallback keeps playing to F168.
+		bPendingCorpse = false;
+		GetMesh()->TickAnimation(0.f,false);
+		GetMesh()->RefreshBoneTransforms();
+		if (Corpse->TryStartSoftDeath(GetMesh()))
+		{
+			// The solver creates a separate display component. Keep the
+			// living body's render exclusions after handing off to XPBD.
+			if (auto* Display=FindComponentByClass<UMonsterCorpsePoseableMeshComponent>())
+			{
+				Display->SetVisibleInRayTracing(false);
+				Display->SetAffectDistanceFieldLighting(false);
+			}
+			ListenForCorpseImpacts();
+			return;
+		}
+	}
 	if (Move == EMove::Death && Age >= Length) SetActorTickEnabled(false);
 }
 
@@ -357,12 +411,13 @@ bool ABelltailSerpentLord::IsMonsterControlled() const
 
 bool ABelltailSerpentLord::IsMonsterBusy() const
 {
-	return !bReady || IsMonsterDead() || bApproaching || IsBellAction() || Motion.Move == EMove::Awaken ||
+	return !bReady || IsMonsterDead() || Motion.Move == EMove::Awaken ||
 		IsAttack() || IsMonsterControlled();
 }
 
 void ABelltailSerpentLord::StopTravel()
 {
+	BrakeAfter = -1.;
 	if (auto* AI = Cast<AMonsterAIController>(GetController())) AI->StopMovement();
 	GetCharacterMovement()->StopMovementImmediately();
 	bWalking = false;
@@ -381,8 +436,7 @@ void ABelltailSerpentLord::OnMonsterReachedHome()
 void ABelltailSerpentLord::CancelMonsterAttack()
 {
 	if (!HasAuthority() || IsMonsterDead()) return;
-	if (IsBellAction() || bApproaching) AbortBell();
-	else if (IsAttack()) Enter(EMove::Idle);
+	if (IsAttack()) Enter(EMove::Idle);
 }
 
 void ABelltailSerpentLord::InterruptMonsterAttack(float Seconds)
@@ -391,7 +445,17 @@ void ABelltailSerpentLord::InterruptMonsterAttack(float Seconds)
 	CancelMonsterAttack();
 	StopTravel();
 	ControlEnd = FMath::Max(ControlEnd, Clock() + FMath::Max(.2f, Seconds));
-	if (Motion.Move == EMove::Stun || Motion.Move == EMove::IdleToStun || Motion.Move == EMove::Stun_WeakpointOpen) return;
+	if (Motion.Move == EMove::Stun_WeakpointOpen)
+	{
+		const int32 Frames = FMath::Clamp(FMath::RoundToInt((ControlEnd-Motion.Start)*60.),216,65535);
+		if (Frames>Motion.ExposureFrames)
+		{
+			Motion.ExposureFrames = uint16(Frames);
+			ForceNetUpdate();
+		}
+		return;
+	}
+	if (Motion.Move == EMove::Stun || Motion.Move == EMove::IdleToStun) return;
 	Enter(HasHardControl() ? (Seconds >= 3.6f ? EMove::Stun_WeakpointOpen : EMove::IdleToStun) : EMove::HitReact);
 }
 
@@ -428,6 +492,7 @@ void ABelltailSerpentLord::Tick(float Dt)
 	Present();
 }
 
+
 void ABelltailSerpentLord::UpdateAuthority(float Dt)
 {
 	const double Now = Clock();
@@ -440,28 +505,36 @@ void ABelltailSerpentLord::UpdateAuthority(float Dt)
 		InterruptMonsterAttack(Combat->StunSecondsRemaining());
 		return;
 	}
-	if (Move == EMove::IdleToStun && bDone) { Enter(EMove::Stun); return; }
+	if (Move == EMove::IdleToStun && bDone)
+	{
+		// A short stun can end while the body is still folding. Do not
+		// start a one-tick loop and its audio on the way back up.
+		Enter(HasHardControl() || Now<ControlEnd ? EMove::Stun : EMove::StunToIdle);
+		return;
+	}
 	if (Move == EMove::StunToIdle) { if (bDone) Enter(EMove::Idle); return; }
 	if (IsMonsterControlled())
 	{
-		if (Move == EMove::Pushback && Age < .62f)
-			AddActorWorldOffset(PushVelocity * (Dt * (1.f - Age / .62f)), true);
+		if (Move == EMove::Pushback)
+		{
+			// Integrate the server's deceleration, including a hitch that
+			// straddles the brake. The animation carries no root translation.
+			auto Slide = [](float T)
+			{
+				T=FMath::Clamp(T,0.f,.62f);
+				return T-.5f*T*T/.62f;
+			};
+			const float Step=Slide(Age)-Slide(LastFrame/60.f);
+			LastFrame=Frame;
+			if (Step>0.f) AddActorWorldOffset(PushVelocity*Step,true);
+		}
 		FinishMonsterHitReaction();
 		return;
 	}
-	if (bApproaching) UpdateApproach(Dt);
-	else if (IsBellAction())
+	if ((Move == EMove::Slither || Move == EMove::IdleToSlither) && BrakeAfter >= 0. && Now >= BrakeAfter)
 	{
-		if (!Bell.IsValid()) { AbortBell(); return; }
-		if (Move == EMove::BellStrike_Whip && LastFrame < 53.f && Frame >= 53.f) StrikeBell();
-		if (bDone)
-		{
-			if (Move == EMove::IdleToResonanceCharge) Enter(EMove::ResonanceCharge);
-			else if (Move == EMove::ResonanceCharge) Enter(EMove::ResonanceChargeToIdle);
-			else if (Move == EMove::ResonanceChargeToIdle) Enter(EMove::BellStrike_Whip);
-			else Enter(EMove::Idle);
-			return;
-		}
+		SetTravel(false, false);
+		return;
 	}
 	else if (Move == EMove::TailDrum)
 	{
@@ -485,7 +558,6 @@ void ABelltailSerpentLord::UpdateAuthority(float Dt)
 		if (bDone) Enter(EMove::Idle);
 		return;
 	}
-	else if (Now >= NextBell && Bell.IsValid() && BeginApproach()) return;
 	if (Motion.Move != Move) return;
 	if (bDone && Move == EMove::IdleToSlither) Enter(EMove::Slither);
 	else if (bDone && Move == EMove::SlitherToIdle) Enter(EMove::Idle);
@@ -524,6 +596,10 @@ float ABelltailSerpentLord::TakeDamage(float Damage, const FDamageEvent& Event, 
 			ColdSteelSkills::AwardKillByOwner(GetGameInstance(), Attacker, this, ExperienceReward);
 		}
 	}
-	else Combat->ReceiveHit(Applied, Attacker ? Attacker->GetPawn().Get() : Cast<APawn>(Causer), MonsterToughness::FormOf(Event.DamageTypeClass));
+	else
+	{
+		Combat->ReceiveHit(Applied, Attacker ? Attacker->GetPawn().Get() : Cast<APawn>(Causer), MonsterToughness::FormOf(Event.DamageTypeClass));
+		if (Applied > 0.f && !IsMonsterDead()) EmitHurt();
+	}
 	return Applied;
 }

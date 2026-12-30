@@ -1,5 +1,7 @@
 # 恢复完整 UE5 内容
 
+[树篱迷宫六怪定稿与恢复](Publication/HedgeCombatFinal20261230/README.md) · 159 个独立声音包、19 个动作包与 11 个特效包。按配套清单恢复外置资产，保留共用骨架、钟体及供体采样。
+
 [725 秋林飞雉与通用 QR 后托](Publication/AutumnPheasantCloseout_20261229/README.md)记录 15 款适配、外置制作源和正式包、共享宿主的集成边界及可逆归档。
 
 [午后与白龙终稿](Publication/Afternoon-Final-20261228.md)记录本地衣装、动作、书页、未随源码分发的包和可逆归档。

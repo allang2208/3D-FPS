@@ -41,7 +41,8 @@ uint8 APriestessGuardLord::PlanAttackStep(EPriestessMotion Motion) const
     return Requested <= 5.f ? 0 : uint8(FMath::Clamp(FMath::RoundToInt(Requested),0,int32(MaxStep)));
 }
 
-void APriestessGuardLord::LandBlade(APawn* Victim,float Damage,const FVector& Direction,FHitResult& Hit)
+void APriestessGuardLord::LandBlade(APawn* Victim,float Damage,const FVector& Direction,FHitResult& Hit,
+    bool bSecondPass,double ContactTime)
 {
     if (!HasAuthority() || IsMonsterDead() || !IsValid(Victim)) return;
     const uint16 Serial=Action.Serial;
@@ -56,6 +57,11 @@ void APriestessGuardLord::LandBlade(APawn* Victim,float Damage,const FVector& Di
         TGuardValue<float> PushScope(AuthoredPush,Push);
         Applied=UGameplayStatics::ApplyPointDamage(Victim,Damage,Direction,Hit,GetController(),this,UEnemyMeleeDamage::StaticClass());
     }
+    // A lethal strike or resistance to knockback still has a contact. An evasion,
+    // full block or synchronous parry must not create a fictitious flesh sound.
+    if (Applied>0.f && Serial==Action.Serial && !IsMonsterDead() &&
+        (!IsValid(HealthComp) || HealthComp->Health<Before))
+        EmitGuardContact(bSecondPass,Hit.ImpactPoint,ContactTime);
     if (Applied<=0.f || Serial!=Action.Serial || IsMonsterDead() || !IsValid(Victim) ||
         (IsValid(HealthComp) && (HealthComp->IsDead() || HealthComp->Health>=Before)) ||
         !MonsterTargeting::IsLivingOpponent(Victim) || CombatControl::IsImmune(Victim) ||

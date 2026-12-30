@@ -200,6 +200,7 @@ void ASteleCantorLord::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIncl
 	}
 	Out.AddUnique(FSoftObjectPath(SCAssets::WaterCache));
 	Out.AddUnique(FSoftObjectPath(SCAssets::WaterMat));
+	GatherCantorAudio(Out);
 }
 
 void ASteleCantorLord::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -320,6 +321,7 @@ void ASteleCantorLord::BeginPlay()
 
 void ASteleCantorLord::EndPlay(const EEndPlayReason::Type Reason)
 {
+	StopCantorAudio();
 	CancelPounceState(true);
 	if (AbyssWater) AbyssWater->ClearSurface();
 	if (UWorld* World = GetWorld())
@@ -399,6 +401,7 @@ void ASteleCantorLord::AssetsReady()
 		Combat->DizzyClip = Clips[SCAssets::Clip_StunLoop];
 	}
 
+	if (!bDedicated) BindCantorAudio();
 	bLoaded = true;
 	Loading.Reset();
 
@@ -582,6 +585,9 @@ void ASteleCantorLord::Enter(ESteleCantorAction Next, int8 InBackstepSide)
 	Motion.BackstepSideSign = (InBackstepSide < 0) ? -1 : 1;
 	Motion.FlightSeconds = FMath::Clamp(ActivePounceFlightSeconds, 0.35f, 1.25f);
 	Motion.bImmediateRagdoll = (Next == ESteleCantorAction::Death) && bWasDownOrAirborne;
+	if (Next == ESteleCantorAction::PounceFlight) bAwaitPounceLanding = true;
+	else if (Next == ESteleCantorAction::PouncePinSpray || Next == ESteleCantorAction::Death)
+		bAwaitPounceLanding = false;
 
 	if (UCharacterMovementComponent* Move = GetCharacterMovement())
 	{
@@ -635,6 +641,7 @@ void ASteleCantorLord::Enter(ESteleCantorAction Next, int8 InBackstepSide)
 
 	ForceNetUpdate();
 	OnRep_Motion();
+	if (Next == ESteleCantorAction::HitReact) NotifyCantorHurt();
 }
 
 void ASteleCantorLord::OnRep_Motion()
@@ -771,6 +778,7 @@ void ASteleCantorLord::Present(float DeltaSeconds)
 	Player->SetCombatTime(ClipT);
 
 	if (bDedicated) return;
+	PresentCantorAudio(Age, PresentedAge, Length);
 
 	// Approved UDNWaterSurface 60 Hz DNW2 Fluid Presentation (Slot 0 = PinSpray 217f, Slot 1 = WideSpraySweep 211f)
 	if (AbyssWater)
@@ -812,6 +820,7 @@ void ASteleCantorLord::Present(float DeltaSeconds)
 				const FVector Impulse = ImpulseDir.GetSafeNormal() * 145.f;
 				if (Corpse->Start(MeshComp, Impulse, /*bKeepCurrentPose=*/true))
 				{
+					WatchRingContact(true);
 					if (AbyssWater) AbyssWater->ClearSurface();
 					SetActorTickEnabled(false);
 					return;
@@ -853,6 +862,7 @@ void ASteleCantorLord::Tick(float DeltaSeconds)
 
 	if (HasAuthority() && !IsMonsterDead())
 	{
+		UpdateCantorAlert(Now);
 		const UCombatStatusFormula* S = Combat ? Combat->ResolveStatusComponent() : nullptr;
 		const bool bFrozen = S && (S->IsFrozen() || S->IsPetrified());
 		const bool bStun = (Combat && Combat->StunSecondsRemaining() > 0.f) || (S && S->IsStunned());
@@ -968,5 +978,6 @@ float ASteleCantorLord::TakeDamage(float Damage, const FDamageEvent& Event, ACon
 		if (IsValid(Attacker) && !Target.IsValid()) Target = Attacker;
 		Combat->ReceiveHit(Applied, Attacker, MonsterToughness::FormOf(Event.DamageTypeClass));
 	}
+	if (Applied > 0.f && !IsMonsterDead()) NotifyCantorHurt();
 	return Applied;
 }

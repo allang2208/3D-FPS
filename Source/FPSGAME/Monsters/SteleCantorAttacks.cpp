@@ -221,6 +221,7 @@ bool ASteleCantorLord::TryStartMonsterAttack(APawn* Candidate)
 
 void ASteleCantorLord::StepActiveAttack(float FromAge, float ToAge, float DeltaSeconds)
 {
+	const uint16 StepSerial=Motion.Serial;
 	const UAnimSequence* Clip = ClipForAction(Motion.Action);
 	const float ClipLen = Clip ? FMath::Max(0.25f, Clip->GetPlayLength()) : 1.50f;
 
@@ -251,22 +252,26 @@ void ASteleCantorLord::StepActiveAttack(float FromAge, float ToAge, float DeltaS
 			}
 		}
 		MonsterMeleeSpacing::Beat(this, AttackTarget.Get(), FromAge, ToAge, SCCombat::ComboHit1Time, MonsterMeleeSpacing::EStep::Assist);
-		// Measure the return against the normal guard distance. The initial
-		// hit can push the player past it before the second step begins.
-		constexpr float ReturnStart=SCCombat::ComboHit1Time+.04f;
-		MonsterMeleeSpacing::WindupStep(this, AttackTarget.Get(), FromAge-ReturnStart, ToAge-ReturnStart,
-			SCCombat::ComboHit2Time-ReturnStart-.055f, MeleeTriggerRange-30.f, 100.f, 0.f, 18.f);
+		if (Motion.Serial!=StepSerial || IsMonsterDead()) return;
 		if (!bHit1Consumed && ToAge >= SCCombat::ComboHit1Time)
 		{
 			bHit1Consumed = true;
 			MeleeHitSet.Reset();
 			ExecuteMeleeArcHit(MeleeHit1Reach, 0.21f, MeleeHit1Multiplier, 115.f, false);
+			if (Motion.Serial!=StepSerial || IsMonsterDead()) return;
 		}
+		// On a long frame, resolve the first contact before spending any
+		// return travel. A parried strike cannot move or hit a second time.
+		constexpr float ReturnStart=SCCombat::ComboHit1Time+.04f;
+		MonsterMeleeSpacing::WindupStep(this, AttackTarget.Get(), FromAge-ReturnStart, ToAge-ReturnStart,
+			SCCombat::ComboHit2Time-ReturnStart-.055f, MeleeTriggerRange-30.f, 100.f, 0.f, 18.f);
+		if (Motion.Serial!=StepSerial || IsMonsterDead()) return;
 		if (!bHit2Consumed && ToAge >= SCCombat::ComboHit2Time)
 		{
 			bHit2Consumed = true;
 			MeleeHitSet.Reset();
 			ExecuteMeleeArcHit(MeleeHit2Reach, 0.14f, MeleeHit2Multiplier, 210.f, true);
+			if (Motion.Serial!=StepSerial || IsMonsterDead()) return;
 		}
 		if (ToAge >= ClipLen)
 		{
@@ -287,11 +292,13 @@ void ASteleCantorLord::StepActiveAttack(float FromAge, float ToAge, float DeltaS
 			}
 		}
 		MonsterMeleeSpacing::Beat(this, AttackTarget.Get(), FromAge, ToAge, SCCombat::SingleSweepHitTime, MonsterMeleeSpacing::EStep::Heavy);
+		if (Motion.Serial!=StepSerial || IsMonsterDead()) return;
 		if (!bHit1Consumed && ToAge >= SCCombat::SingleSweepHitTime)
 		{
 			bHit1Consumed = true;
 			MeleeHitSet.Reset();
 			ExecuteMeleeArcHit(MeleeHit1Reach + 12.f, 0.18f, 1.10f, 165.f, false);
+			if (Motion.Serial!=StepSerial || IsMonsterDead()) return;
 		}
 		if (ToAge >= ClipLen)
 		{
@@ -323,6 +330,7 @@ void ASteleCantorLord::StepActiveAttack(float FromAge, float ToAge, float DeltaS
 		if (ToAge >= SCCombat::WideSprayStartTime && ToAge <= SCCombat::WideSprayEndTime)
 		{
 			StepWideSpraySweep(ToAge);
+			if (Motion.Serial!=StepSerial || IsMonsterDead()) return;
 		}
 		if (ToAge >= ClipLen)
 		{
@@ -393,6 +401,7 @@ void ASteleCantorLord::StepActiveAttack(float FromAge, float ToAge, float DeltaS
 			break;
 		}
 		UpdatePinAndSprayBursts(ToAge);
+		if (Motion.Serial!=StepSerial || IsMonsterDead()) return;
 		if (ToAge >= PouncePinDurationSeconds)
 		{
 			// Seamless transition directly into diagonal back-side vault-hop!
@@ -404,6 +413,7 @@ void ASteleCantorLord::StepActiveAttack(float FromAge, float ToAge, float DeltaS
 	case ESteleCantorAction::PounceBackstep:
 	{
 		StepPostPinBackstep(ToAge, DeltaSeconds);
+		if (Motion.Serial!=StepSerial || IsMonsterDead()) return;
 		if (ToAge >= ClipLen)
 		{
 			CancelPounceState(true);
@@ -438,6 +448,10 @@ void ASteleCantorLord::ExecuteMeleeArcHit(float ReachCm, float MinDot, float Dam
 
 	TArray<APawn*> Opponents;
 	MonsterTargeting::GatherAreaOpponents(World, GetActorLocation(), ReachCm + 180.f, Opponents);
+	const uint16 StrikeSerial = Motion.Serial;
+	const bool bClaw = Motion.Action == ESteleCantorAction::WideSweepL ||
+		(Motion.Action == ESteleCantorAction::WideCombo && bStrongKnockback);
+	bool bSounded = false;
 	const UEntityContactSubsystem* Contacts = World->GetSubsystem<UEntityContactSubsystem>();
 	const FVector BossLoc = GetActorLocation();
 	const FVector BossFwd = GetActorForwardVector().GetSafeNormal2D();
@@ -460,9 +474,20 @@ void ASteleCantorLord::ExecuteMeleeArcHit(float ReachCm, float MinDot, float Dam
 		if (!HasUnobstructedSight(Victim)) continue;
 
 		MeleeHitSet.Add(Victim);
+		const auto* Vitals = Victim->FindComponentByClass<UFPSCombatHealthComponent>();
+		const float Before = Vitals ? Vitals->Health : 0.f;
+		const FVector Contact = Measure->GetActorLocation() + FVector(0.f, 0.f, 32.f) - Dir2D * 20.f;
 		const float RawDmg = MonsterDamageBalance::Limit(PhysicalAttack * DamageMultiplier, 95.f);
 		const float Applied = UGameplayStatics::ApplyDamage(
 			Victim, RawDmg, GetController(), this, UEnemyMeleeDamage::StaticClass());
+		// Each call is one sweep. Parry can change Motion inside ApplyDamage.
+		if (Motion.Serial!=StrikeSerial || IsMonsterDead() || IsActorBeingDestroyed()) return;
+		if (!IsValid(Victim)) continue;
+		if (!bSounded && (IsValid(Vitals) ? Vitals->Health < Before : Applied > 0.f))
+		{
+			bSounded = true;
+			NotifyCantorContact(Contact, bClaw);
+		}
 		if (Applied > 0.f && bStrongKnockback && KnockbackCm > 10.f)
 		{
 			if (ACharacter* VicChar = Cast<ACharacter>(Victim))
@@ -503,6 +528,7 @@ void ASteleCantorLord::CaptureWideSprayLimits()
 
 void ASteleCantorLord::StepWideSpraySweep(float ToAge)
 {
+	const uint16 SpraySerial=Motion.Serial;
 	UWorld* World = GetWorld();
 	if (!HasAuthority() || !World) return;
 
@@ -549,6 +575,7 @@ void ASteleCantorLord::StepWideSpraySweep(float ToAge)
 
 		SprayLastTickByVictim.Add(Victim, Now);
 		ApplyAbyssMagicAndSanityDamage(Victim, WideSprayTickMagicDamage, WideSprayTickSanityDrain);
+		if (Motion.Serial!=SpraySerial || IsMonsterDead()) return;
 	}
 }
 
@@ -576,7 +603,7 @@ void ASteleCantorLord::ApplyAbyssMagicAndSanityDamage(AActor* Victim, float RawM
 	UGameplayStatics::ApplyDamage(
 		Victim, FinalMagicDmg, GetController(), this, UCombatDirectDamage::StaticClass());
 
-	if (SanityDrain > 0.f)
+	if (IsValid(Victim) && SanityDrain > 0.f)
 	{
 		if (UFPSSurvivalComponent* Survival = Victim->FindComponentByClass<UFPSSurvivalComponent>())
 		{
@@ -687,8 +714,12 @@ void ASteleCantorLord::Landed(const FHitResult& Hit)
 			if (UCharacterMovementComponent* Move = GetCharacterMovement()) Move->StopMovementImmediately();
 			Enter(ESteleCantorAction::PounceWhiff);
 		}
+		// A successful capture owns the contact sound instead. Never count both.
+		NotifyCantorLanding(Hit.ImpactPoint);
 		return;
 	}
+	// A timeout or failed grab can enter Whiff before real ground contact.
+	if (HasAuthority() && bAwaitPounceLanding) NotifyCantorLanding(Hit.ImpactPoint);
 	Super::Landed(Hit);
 }
 
@@ -781,7 +812,9 @@ void ASteleCantorLord::BeginPinOnVictim(ACharacter* Victim)
 	{
 		if (!KD->BeginPinnedKnockdown(this, PouncePinDurationSeconds, SCCombat::PinCaptorAimOffsetLocal))
 		{
+			const uint16 FailedPinSerial=Motion.Serial;
 			ApplyAbyssMagicAndSanityDamage(Victim, PounceSprayBurstMagicDamage, PounceSprayBurstSanityDrain);
+			if (Motion.Serial!=FailedPinSerial || IsMonsterDead()) return;
 			PinnedVictim.Reset();
 			Enter(ESteleCantorAction::PounceWhiff);
 			return;
@@ -818,6 +851,7 @@ void ASteleCantorLord::BeginPinOnVictim(ACharacter* Victim)
 
 void ASteleCantorLord::UpdatePinAndSprayBursts(float PinElapsed)
 {
+	const uint16 PinSerial=Motion.Serial;
 	ACharacter* Victim = PinnedVictim.Get();
 	if (!IsValid(Victim)) return;
 
@@ -837,6 +871,7 @@ void ASteleCantorLord::UpdatePinAndSprayBursts(float PinElapsed)
 			PC->ClientStartCameraShake(UMutant3PounceCameraShake::StaticClass(), 0.16f);
 		}
 		ApplyAbyssMagicAndSanityDamage(Victim, PounceSprayBurstMagicDamage, PounceSprayBurstSanityDrain);
+		if (Motion.Serial!=PinSerial || IsMonsterDead() || !IsValid(Victim) || PinnedVictim.Get()!=Victim) return;
 		if (const UFPSCombatHealthComponent* Vitals = Victim->FindComponentByClass<UFPSCombatHealthComponent>(); Vitals && Vitals->IsDead())
 		{
 			return;

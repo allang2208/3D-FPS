@@ -1,0 +1,23 @@
+// Camera rim, moving bands and tiny etched facets on the actual swinging casting.
+float t=Style.x;
+float3 d=AbsPos.xyz-Lens.xyz;
+float h=d.z;
+float a=atan2(d.y,d.x+.0001);
+float facing=abs(dot(normalize(Facing.xyz),normalize(Observer.xyz)));
+float rim=pow(saturate(1.-facing),2.2);
+float win=Pulse.y;
+float reply=step(.5,Pulse.w);
+float burst=reply*exp2(-6.*Style.w);
+float windup=smoothstep(-.60,-.25,Pulse.x)*(1.-smoothstep(.18,.27,Pulse.x));
+float flash=exp2(-14.*abs(Pulse.x));
+float bands=exp2(-abs(h+40.-78.*sin(4.18879*t-1.24)+5.*sin(6.*a+5.*t))*.103);
+float threads=exp2(-abs(h+33.-78.*sin(4.18879*t-1.24)-5.*sin(6.*a+5.*t))*.22);
+float fluting=pow(saturate(.5+.5*cos(18.*a+.036*h)),5.);
+float shine=pow(saturate(.5+.5*cos(a*3.+1.8*t)),7.);
+float3 tint=lerp(float3(2.,.78,.124),float3(.16,2.51,1.94),reply);
+float3 white=lerp(float3(3.3,2.6,1.13),float3(1.18,3.1,2.6),reply);
+float f=.18+.25*windup+.72*win+.24*flash+.45*reply+.42*burst;
+float enamel=.55*bands+.29*threads+.22*shine+.12*fluting;
+float3 rgb=tint*(.72*enamel+.85*rim+.24)+white*(rim*.68+threads*.44+burst*.62);
+float alpha=saturate(f*(.24+rim*.68+enamel*.66));
+return float4(rgb,alpha*Style.z*smoothstep(12.,60.,EyeDistance));

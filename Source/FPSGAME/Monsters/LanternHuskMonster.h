@@ -15,7 +15,7 @@ class UMonsterCombatComponent;
 class UNiagaraComponent;
 class UPointLightComponent;
 class USkeletalMesh;
-class USoundBase;
+struct FHuskAudio;
 
 UENUM(BlueprintType)
 enum class ELanternHuskState : uint8
@@ -73,6 +73,7 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	static void GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIncludeVisuals = true);
+	void NotifyHuskOrbImpact(const FVector& Point);
 
 	/** Editor authoring: populates 16-body hitbox PhysicsAsset (with full lantern-cage headshot volume) on SK_LanternHusk. */
 	UFUNCTION(BlueprintCallable, Category = "LanternHusk|Authoring")
@@ -212,6 +213,11 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "LanternHusk|Visual") TObjectPtr<UPointLightComponent> LanternGlowLight;
 
 protected:
+	static void GatherHuskSounds(TArray<FSoftObjectPath>& Out, bool bCandelabra);
+	void SoundMeleeContact(const FVector& Point, bool bHeavy);
+	TSharedPtr<FHuskAudio> HuskAudio;
+	bool bContactSoundSent = false;
+
 	UFUNCTION() void OnRep_State();
 	UFUNCTION() void OnRep_ActionCue();
 
@@ -238,6 +244,7 @@ protected:
 	float UpdatePreRagdollDeathGrounding(float DeltaSeconds);
 
 	ELanternHuskState GetMonsterState() const { return State; }
+	const FLanternHuskActionCue& GetHuskActionCue() const { return ActionCue; }
 	ELanternHuskAttackKind GetActiveAttackKind() const { return ActiveAttackKind; }
 	float GetStateElapsed() const { return StateElapsed; }
 	APawn* GetMonsterTarget() const { return Target.Get(); }
@@ -257,6 +264,20 @@ protected:
 	double NextAnyAttackAt = 0.0;
 
 private:
+	void StartHuskAudio();
+	void StopHuskAudio(bool bDying);
+	void UpdateHuskAudio(bool bControlled);
+	void SoundHuskHurt();
+	void ListenForLanternContact(bool bListen);
+	UFUNCTION()
+	void OnLanternContact(UPrimitiveComponent* Part, AActor* Other, UPrimitiveComponent* OtherPart,
+		FVector NormalImpulse, const FHitResult& Hit);
+	UFUNCTION(NetMulticast, Unreliable)
+	void MulticastHuskSound(uint8 SoundId, FVector_NetQuantize Point, double EventTime);
+	double NextHurtSound = 0.;
+	double LastPursuitTime = -100.;
+	uint8 HurtVariant = 0;
+
 	void ApplyStatePresentation(bool bForce = false);
 	bool SyncAttackCueFromRep();
 	void UpdateLocomotionPresentation(float DeltaSeconds);
@@ -293,6 +314,7 @@ private:
 	float LastAppliedLanternIntensity = -1.f;
 	float ClothResumeCooldown = 0.f;
 	uint8 LastHandledCueSerial = 0;
+	double LastHandledCueStart = -1.;
 	bool bOrbLaunched = false;
 	bool bAssetsLoaded = false;
 	bool bWantsClothSimulation = false;

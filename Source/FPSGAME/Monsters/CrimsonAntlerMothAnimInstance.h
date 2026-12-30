@@ -65,6 +65,8 @@ public:
 
 	/** Returns current primary clip play length (safe fallback if clip not yet loaded). */
 	float GetStateClipLength(ECrimsonAntlerMothAnimState InState) const;
+	// The wing audio and both sequence evaluators share one normalized four-beat cycle.
+	float WingCyclesPerSecond(float IdleLength, float FlyLength) const;
 
 	// ── All 13 60fps AnimSequences under /Game/Monsters/CrimsonAntlerMoth/Animations/ ──
 	UPROPERTY(EditDefaultsOnly, Category = "CrimsonAntlerMoth|Clips") TObjectPtr<UAnimSequence> IdleClip;

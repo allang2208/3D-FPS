@@ -160,8 +160,10 @@ void APriestessGuardLord::UpdatePlayback(float Dt)
             GetMesh()->bEnableUpdateRateOptimizations=P.Time>=144.f/60.f;
             if (Clip(M::Dead)!=Clip(M::Knockdown)) UpdateDeathProp();
         }
+        if (GuardAudio) PresentGuardAudio();
         return; // All authority query bodies have been retired.
     }
+    if (GuardAudio) PresentGuardAudio();
     Sample(P.Active,P.Time,CurrentShape,Spine);
     const auto CorrectShins=[](FPriestessShotPose& Shape,M State,float Seconds,uint8 Distance)
     {

@@ -534,6 +534,12 @@ void UCrimsonAntlerMothAnimInstance::SetGazeTargetWorld(bool bHasTarget, const F
 	GazeTargetWorld = WorldPoint;
 }
 
+float UCrimsonAntlerMothAnimInstance::WingCyclesPerSecond(float IdleLength, float FlyLength) const
+{
+	const float FlyRate = FMath::Clamp(0.78f + (CachedSpeed2D / RefFlySpeedCms) * 0.42f, 0.78f, 1.35f);
+	return FMath::Lerp(1.f / IdleLength, FlyRate / FlyLength, FlyAlpha);
+}
+
 void UCrimsonAntlerMothAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 {
 	Super::NativeUpdateAnimation(DeltaSeconds);
@@ -553,11 +559,10 @@ void UCrimsonAntlerMothAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 
 	const float IdleLen = SafeMothClipLength(IdleClip, 1.5833f);
 	const float FlyLen  = SafeMothClipLength(FlyForwardClip, 1.1833f);
-	const float FlyRate = FMath::Clamp(0.78f + (CachedSpeed2D / RefFlySpeedCms) * 0.42f, 0.78f, 1.35f);
 
 	// Both loops contain four strokes. Mixing independent clocks can cancel
 	// opposite wing strokes halfway through acceleration and looks like gliding.
-	const float PhaseRate = FMath::Lerp(1.f/IdleLen, FlyRate/FlyLen, FlyAlpha);
+	const float PhaseRate = WingCyclesPerSecond(IdleLen, FlyLen);
 	const float Phase = FMath::Fmod(IdleTime/IdleLen + Dt*PhaseRate, 1.f);
 	IdleTime = Phase*IdleLen;
 	FlyTime = Phase*FlyLen;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "BelltailV51Resonance.h"
 
 namespace BelltailDrum
 {
@@ -12,12 +13,14 @@ namespace BelltailDrum
 	inline constexpr double Duration = Count * Interval / 60.;
 	inline constexpr double Cooldown = 45.;
 	inline constexpr float BreakSeconds = 6.f;
-	inline const FVector LocalPatch(258.25,-6.94,0);
 	inline constexpr float StartRange = 900.f;
-	inline constexpr float Range = 1200.f;
+	// Reach of the advancing wave. Keep the 9 m AI cast gate and the 90-frame cadence.
+	inline constexpr float Range = 2400.f;
 	inline constexpr float SeedRadius = 80.f;
 	inline constexpr int32 Contact(int32 Index) { return First + Interval * Index; }
 	static_assert(Contact(Count-1) + HalfWindow + Travel == 900 && Count <= 16);
+
+	static_assert(UE_ARRAY_COUNT(Descent)==Count && UE_ARRAY_COUNT(Descent[0])==First+1);
 
 	inline int32 WindowIndex(double Frame)
 	{

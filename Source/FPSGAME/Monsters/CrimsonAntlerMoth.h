@@ -12,8 +12,7 @@ class UCrimsonAntlerMothAnimInstance;
 class UMonsterCombatComponent;
 class UMothFilament;
 class USkeletalMesh;
-class USoundAttenuation;
-class USoundBase;
+struct FCrimsonMothAudio;
 
 /** Replicated high-level behavioral state machine for Elite Hovering Moth 「赤角飞蛾 (CrimsonAntlerMoth)」. */
 UENUM(BlueprintType)
@@ -323,11 +322,18 @@ public:
 
 protected:
 	UFUNCTION() void OnRep_StateRep();
-	UFUNCTION(NetMulticast, Unreliable) void MulticastPlayHitSound(FVector_NetQuantize HitLocation, uint8 SoundKind);
+	UFUNCTION(NetMulticast, Unreliable)
+	void MulticastMothSound(FVector_NetQuantize Point, uint8 CueId, double EventTime);
 	UFUNCTION(NetMulticast, Unreliable) void MulticastMothExposure(APawn* Victim, bool bSong);
 
 	void EnsureAssetsLoaded();
-	void EnsureAudioLoadedLocal();
+	static void GatherAudioPaths(TArray<FSoftObjectPath>& Out);
+	void StartMothAudio();
+	void StopMothAudio();
+	void TickMothAudio(float DeltaSeconds, bool bFrozen);
+	void NotifyMothContact(const FVector& Point, uint8 SoundKind);
+	void NotifyMothHurt();
+	void UpdateMothAlert();
 	UCrimsonAntlerMothAnimInstance* GetMothAnim() const;
 
 	void SetState(ECrimsonAntlerMothState NewState, bool bForceRestart = false);
@@ -376,8 +382,11 @@ protected:
 	void StartDeathPresentation(float InitialAgeSeconds = 0.f);
 	UPROPERTY(Transient) TObjectPtr<USkeletalMesh> LoadedMesh;
 	UPROPERTY(Transient) TObjectPtr<UMothFilament> Filament;
-	UPROPERTY(Transient) TObjectPtr<USoundBase> MeleeHitQuickSound;
-	UPROPERTY(Transient) TObjectPtr<USoundAttenuation> CombatAudioAttenuation;
+	TSharedPtr<FCrimsonMothAudio> MothAudio;
+	double LastPursuitAudioTime = -100.;
+	double NextHurtAudioTime = 0.;
+	uint8 HurtSoundIndex = 0;
+	uint8 SoundedStrikes = 0;
 
 	FVector HomeLocation = FVector::ZeroVector;
 	TWeakObjectPtr<APawn> ActiveAttackTarget;
@@ -401,7 +410,6 @@ protected:
 	bool bDeathPresentationStarted = false;
 	bool bDeathAwarded = false;
 	bool bAssetsLoaded = false;
-	bool bAudioLoaded = false;
 
 	bool bHit1Consumed = false;
 	bool bHit2Consumed = false;

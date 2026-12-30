@@ -8,6 +8,31 @@
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
+namespace
+{
+    // Object queries also return trigger and post-process volumes. Grounded
+    // creatures can opt into the same blocking surfaces as character movement.
+    const FCollisionResponseParams& CorpseWorldResponses()
+    {
+        static const FCollisionResponseParams Responses=[]()
+        {
+            FCollisionResponseParams R(ECR_Ignore);
+            R.CollisionResponse.SetResponse(ECC_WorldStatic,ECR_Block);
+            R.CollisionResponse.SetResponse(ECC_WorldDynamic,ECR_Block);
+            return R;
+        }();
+        return Responses;
+    }
+
+    bool TraceCorpseSurface(UWorld* World,FHitResult& Hit,const FVector& From,const FVector& To,
+        const FCollisionQueryParams& Query,const FCollisionObjectQueryParams& Objects,bool bPawnBlocking)
+    {
+        return bPawnBlocking
+            ? World->LineTraceSingleByChannel(Hit,From,To,ECC_Pawn,Query,CorpseWorldResponses())
+            : World->LineTraceSingleByObjectType(Hit,From,To,Objects,Query);
+    }
+}
+
 bool UM14SoftBodyDeathComponent::Start(USkeletalMeshComponent* LivingMesh,UM14SoftBodyData* InData,const FVector& InheritedVelocity)
 {
     if(Data)return true;
@@ -21,6 +46,7 @@ bool UM14SoftBodyDeathComponent::Start(USkeletalMeshComponent* LivingMesh,UM14So
         bBudget=true;
     }
     Data=InData;MeshToWorld=LivingMesh->GetComponentTransform();Origin=MeshToWorld.GetLocation();
+    bPawnBlockingWorld=LivingMesh->ComponentHasTag(TEXT("SoftCorpse.PawnBlockingWorld"));
     WorldSpacingCm=Data->SpacingCm*float(MeshToWorld.GetScale3D().GetAbsMax());
     const int32 Count=Data->Nodes.Num();Positions.SetNum(Count);Previous.SetNum(Count);Initial.SetNum(Count);
     Velocities.Init(FVector::ZeroVector,Count);GroundPoint.Init(FVector::ZeroVector,Count);
@@ -69,7 +95,7 @@ bool UM14SoftBodyDeathComponent::Start(USkeletalMeshComponent* LivingMesh,UM14So
     // bTraceComplex floor mesh or single-sided Landscape heightfield still resolve true floor
     // support without ever crossing an overhead ceiling (preserving hanging corpses).
     {
-        FCollisionQueryParams SeedParams(SCENE_QUERY_STAT(M14SoftDeathSeed),true,GetOwner());
+        FCollisionQueryParams SeedParams(SCENE_QUERY_STAT(M14SoftDeathSeed),!bPawnBlockingWorld,GetOwner());
         FCollisionObjectQueryParams SeedObjects;
         SeedObjects.AddObjectTypesToQuery(ECC_WorldStatic);
         SeedObjects.AddObjectTypesToQuery(ECC_WorldDynamic);
@@ -80,7 +106,7 @@ bool UM14SoftBodyDeathComponent::Start(USkeletalMeshComponent* LivingMesh,UM14So
         bHasCeiling=false;
         CeilingZ=0.;
         SafeTraceTopZ=RoomSeed.Z+55.;
-        if(GetWorld()->LineTraceSingleByObjectType(CeilHit,RoomSeed,RoomSeed+FVector(0,0,120.),SeedObjects,SeedParams)
+        if(TraceCorpseSurface(GetWorld(),CeilHit,RoomSeed,RoomSeed+FVector(0,0,120.),SeedParams,SeedObjects,bPawnBlockingWorld)
             &&!CeilHit.bStartPenetrating&&CeilHit.ImpactNormal.Z<-.15)
         {
             bHasCeiling=true;
@@ -90,8 +116,8 @@ bool UM14SoftBodyDeathComponent::Start(USkeletalMeshComponent* LivingMesh,UM14So
         FHitResult FloorHit;
         bHasReferenceFloor=false;
         ReferenceFloorZ=Origin.Z;
-        if(GetWorld()->LineTraceSingleByObjectType(FloorHit,FVector(RoomSeed.X,RoomSeed.Y,SafeTraceTopZ),
-            FVector(RoomSeed.X,RoomSeed.Y,SafeTraceTopZ-650.),SeedObjects,SeedParams)
+        if(TraceCorpseSurface(GetWorld(),FloorHit,FVector(RoomSeed.X,RoomSeed.Y,SafeTraceTopZ),
+            FVector(RoomSeed.X,RoomSeed.Y,SafeTraceTopZ-650.),SeedParams,SeedObjects,bPawnBlockingWorld)
             &&!FloorHit.bStartPenetrating&&FloorHit.ImpactNormal.Z>.15)
         {
             bHasReferenceFloor=true;
@@ -150,7 +176,7 @@ bool UM14SoftBodyDeathComponent::Start(USkeletalMeshComponent* LivingMesh,UM14So
 
 void UM14SoftBodyDeathComponent::RefreshContact(int32 I,bool bInitialRecovery)
 {
-    FCollisionQueryParams Params(SCENE_QUERY_STAT(M14SoftDeathContact),true,GetOwner());
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(M14SoftDeathContact),!bPawnBlockingWorld,GetOwner());
     FCollisionObjectQueryParams Objects;Objects.AddObjectTypesToQuery(ECC_WorldStatic);Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
     const FVector World=ToWorld(Positions[I]);FHitResult Hit;
     const bool bHadGround=!GroundNormal[I].IsNearlyZero();
@@ -160,7 +186,7 @@ void UM14SoftBodyDeathComponent::RefreshContact(int32 I,bool bInitialRecovery)
     {
         FHitResult DownHit;
         const FVector Start(World.X,World.Y,StartZ);
-        if(GetWorld()->LineTraceSingleByObjectType(DownHit,Start,FVector(World.X,World.Y,FMath::Min(World.Z,StartZ)-650.),Objects,Params)
+        if(TraceCorpseSurface(GetWorld(),DownHit,Start,FVector(World.X,World.Y,FMath::Min(World.Z,StartZ)-650.),Params,Objects,bPawnBlockingWorld)
             &&!DownHit.bStartPenetrating&&DownHit.ImpactNormal.Z>.15
             &&(bAllowAboveNode||DownHit.ImpactPoint.Z<=World.Z+0.5))
         {
@@ -198,7 +224,12 @@ void UM14SoftBodyDeathComponent::RefreshContact(int32 I,bool bInitialRecovery)
     }
     if(!bFoundGround)GroundNormal[I]=FVector::ZeroVector;
     WallNormal[I]=FVector::ZeroVector;
-    if(GetWorld()->SweepSingleByObjectType(Hit,ToWorld(TracePosition[I]),World,FQuat::Identity,Objects,FCollisionShape::MakeSphere(1.5f),Params))
+    const FVector From=ToWorld(TracePosition[I]);
+    const auto Shape=FCollisionShape::MakeSphere(1.5f);
+    const bool bContact=bPawnBlockingWorld
+        ? GetWorld()->SweepSingleByChannel(Hit,From,World,FQuat::Identity,ECC_Pawn,Shape,Params,CorpseWorldResponses())
+        : GetWorld()->SweepSingleByObjectType(Hit,From,World,FQuat::Identity,Objects,Shape,Params);
+    if(bContact)
     {
         // Cache a contact plane, never rewind a point to a sweep that began
         // several frames ago. Projection and velocity response happen together.
@@ -338,6 +369,8 @@ void UM14SoftBodyDeathComponent::Substep(float Dt)
         Velocities[I]=(Positions[I]-Previous[I])/Dt;
     DampInternalVelocity(Dt);
     const bool ReportImpact=OnGroundImpact.IsBound()&&!bGroundImpactSent;
+    const bool ReportAttachment=AttachmentNodes.Num()!=0&&!bAttachmentImpactSent&&OnAttachmentImpact.IsBound();
+    float AttachmentSpeed=0.f;FVector AttachmentPoint=FVector::ZeroVector;
     float ImpactSpeed=0.f;FVector ImpactPoint=FVector::ZeroVector;
     for(int32 I=0;I<Positions.Num();++I)
     {
@@ -345,10 +378,15 @@ void UM14SoftBodyDeathComponent::Substep(float Dt)
         {
             // Use the solver's existing contact and incoming velocity. Standing
             // feet and tiny settling corrections do not count as a body fall.
-            if(ReportImpact&&Initial[I].Z-Positions[I].Z>.10)
+            if((ReportImpact||ReportAttachment)&&Initial[I].Z-Positions[I].Z>.10)
             {
                 const float Incoming=float(-PredictedVelocities[I].Dot(GroundNormal[I]));
-                if(Incoming>ImpactSpeed){ImpactSpeed=Incoming;ImpactPoint=ToWorld(GroundPoint[I]);}
+                if(I<AttachmentNodes.Num()&&AttachmentNodes[I])
+                {
+                    if(ReportAttachment&&Incoming>AttachmentSpeed)
+                    {AttachmentSpeed=Incoming;AttachmentPoint=ToWorld(GroundPoint[I]);}
+                }
+                else if(ReportImpact&&Incoming>ImpactSpeed){ImpactSpeed=Incoming;ImpactPoint=ToWorld(GroundPoint[I]);}
             }
             const double NormalSpeed=Velocities[I].Dot(GroundNormal[I]);
             const FVector Tangent=Velocities[I]-NormalSpeed*GroundNormal[I];
@@ -374,6 +412,28 @@ void UM14SoftBodyDeathComponent::Substep(float Dt)
     {
         bGroundImpactSent=true;
         OnGroundImpact.Broadcast(ImpactPoint,ImpactSpeed*100.f);
+    }
+    if(ReportAttachment&&AttachmentSpeed>.65f)
+    {
+        bAttachmentImpactSent=true;
+        OnAttachmentImpact.Broadcast(AttachmentPoint,AttachmentSpeed*100.f);
+    }
+}
+
+void UM14SoftBodyDeathComponent::SeparateImpactBones(FName A,FName B)
+{
+    if(!Data||AttachmentNodes.Num()!=0)return;
+    const int32 First=Data->SourceBoneNames.IndexOfByKey(A);
+    const int32 Second=Data->SourceBoneNames.IndexOfByKey(B);
+    if(First==INDEX_NONE&&Second==INDEX_NONE)return;
+    AttachmentNodes.Init(false,Data->Nodes.Num());
+    for(int32 I=0;I<Data->Nodes.Num();++I)
+    {
+        const FM14SoftNode& Node=Data->Nodes[I];
+        float Weight=0.f;
+        for(int32 J=0;J<Node.SourceBones.Num();++J)
+            if(Node.SourceBones[J]==First||Node.SourceBones[J]==Second)Weight+=Node.SourceWeights[J];
+        AttachmentNodes[I]=Weight>=.5f;
     }
 }
 

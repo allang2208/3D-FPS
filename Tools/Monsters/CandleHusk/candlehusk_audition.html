@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>持烛魔偶 · 音效选样</title>
+<style>
+:root{color-scheme:dark;--ink:#ece6d7;--dim:#a9a59a;--line:#393732;--lit:#f4ca87}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 24% 0,#29231b,transparent 45rem),#121211;color:var(--ink);font:15px/1.65 "Microsoft YaHei",sans-serif}
+main{width:min(980px,94%);margin:4vh auto;padding:8px 10px}header,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+h1{font:600 clamp(30px,5vw,46px) "STSong","SimSun",serif;letter-spacing:.12em;margin:.25em 0}
+.eyebrow,.meta,time,.num{font:13px/1.6 Consolas,monospace;letter-spacing:.09em;color:var(--dim)}
+.eyebrow{color:#e4bd7a;letter-spacing:.22em}p{color:var(--dim);margin:.55rem 0}a{color:var(--lit);text-underline-offset:5px}
+button,select{background:#232321;color:var(--ink);border:1px solid var(--line);padding:9px 15px;border-radius:6px;cursor:pointer;font:inherit}
+button:hover,a:hover,summary:hover{color:#fff6dd;border-color:var(--lit)}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid white}
+#sets{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:24px 0 15px}#sets button{text-align:left;padding:14px;background:#201f1c}
+#sets button[aria-pressed=true]{border-color:var(--lit);background:linear-gradient(135deg,color-mix(in srgb,var(--lit) 17%,#151514),#1c1c1a)}
+b{font-size:17px}.num{font-size:23px;padding-right:8px;color:var(--col)}small{display:block;font-size:13px;color:var(--dim)}
+article{border:1px solid #454038;border-radius:10px;padding:22px;background:#191917}#wave{display:block;height:100px;width:100%;cursor:pointer;margin:11px auto;touch-action:none}
+#play{background:var(--lit);color:#161511;font-weight:bold;min-width:94px}#marks{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}
+#marks button{padding:6px 12px}#marks .on{color:var(--lit);border-color:var(--lit)}label{white-space:nowrap;color:var(--dim)}
+input{accent-color:var(--lit);vertical-align:middle}summary{cursor:pointer;font-size:16px}details{border-top:1px solid var(--line);padding:14px 0;margin-top:22px}
+#parts{display:flex;flex-wrap:wrap;gap:8px;margin:15px auto}#parts a{font-size:13px;text-decoration:none;background:#292724;padding:6px 11px;border-radius:4px}
+@media(max-width:730px){#sets{grid-template-columns:repeat(2,1fr)}article{padding:13px}#sets button{padding:10px}b{font-size:15px}main{margin:10px auto}#wave{height:74px}}
+</style>
+<main>
+<header><div><span class="eyebrow">树篱迷宫　/　普通怪物　　01</span><h1>持烛魔偶</h1></div>
+<div><div class="meta">R1　·　48 kHz　·　24 bit　·　MONO</div><a href="PREVIEW_ABCD.wav">四组快速对比 WAV ↗</a></div></header>
+<p>点选一组开始试听。播放时切换 A、B、C、D 会保留当前动作和进度。</p>
+<section id="sets"></section>
+<article>
+<div class="row"><b id="label"></b><time id="clock"></time></div>
+<canvas id="wave" tabindex="0" role="slider" aria-label="播放进度" aria-valuemin="0" aria-valuemax="22.2"></canvas>
+<div class="row"><div><button id="play">播放</button> <button id="reset">从头播放</button></div>
+<label>音量 <input type="range" min="0" max="1" step=".01" value=".76" id="vol"></label>
+<a id="take" download>本组 WAV ↓</a></div>
+<section id="marks"></section>
+<div class="row"><label><input type="checkbox" id="rotate"> 同一动作轮听四组</label>
+<label><input type="checkbox" id="repeat"> 循环所选动作</label><span class="meta" id="level"></span></div>
+<p id="help">横扫和二连刺示范挥空，五连刺只在最后一刺叠加命中。法球飞行和烛台触地按示例时间拼接。</p>
+</article>
+<details><summary id="title">分项试听</summary>
+<p>以下为未叠加场地反射的候选单声道分轨。点名称单独听，右键可保存。</p>
+<audio id="solo" controls style="width:100%"></audio><div id="parts"></div></details>
+<p class="meta">候选版　/　尚未导入游戏　　空格 播放或暂停　　← → 前后移动 0.5 秒</p>
+</main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id), colors=['#efc487','#99dce5','#e2cf99','#ed9b80'];
+const notes=['锻铁关节 · 皮革束带','气流低吟 · 烛芯明灭','铜质颤响 · 空腔余音','锈轴刮擦 · 链环顿挫'];
+const labels=['待机循环','步行 1','步行 2','步行 3','步行 4','追击步 1','追击步 2','追击步 3','追击步 4','警觉','横扫','二连刺','冲刺五连刺','命中','重命中','法球蓄力与发射','法球飞行','法球炸裂','受击 1','受击 2','魔偶倒地','烛台落地'];
+const audio=data.sets.map(o=>{let a=new Audio('PREVIEW_'+o.group+'.wav');a.preload='auto';a.volume=+ $('vol').value;return a});
+let group=0, pos=-1, count=0, pending=false;
+const nameAt=t=>data.marks.reduce((r,m,i)=>t>=m[2]?i:r,0), start=()=>pos<0?0:data.marks[pos][2],
+end=()=>pos<0||pos===data.marks.length-1?data.duration:data.marks[pos+1][2];
+const btn=(parent,title,fn)=>{let b=document.createElement('button');b.innerHTML=title;b.onclick=fn;$(parent).append(b);return b};
+const tiles=data.sets.map((o,i)=>{let b=btn('sets','<span class="num">'+o.group+'</span><b>'+o.name+'</b><small>'+notes[i]+'</small>',()=>{count=0;switchTo(i)});b.style.setProperty('--col',colors[i]);return b});
+const markers=[btn('marks','整组',()=>select(-1)),...data.marks.map((m,i)=>btn('marks',m[1],()=>select(i)))];
+function refresh(){
+ let o=data.sets[group];document.documentElement.style.setProperty('--lit',colors[group]);
+ tiles.forEach((b,i)=>b.setAttribute('aria-pressed',i===group));$('take').href=audio[group].src;
+ $('title').textContent=o.group+' 组　·　'+o.stems.length+' 条分轨';$('level').textContent='峰值 '+o.data.peak_dbfs.toFixed(1)+' dBFS';
+ $('parts').replaceChildren();o.stems.forEach((stem,i)=>{let a=document.createElement('a');
+ a.href='../../../../ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/'+data.batch+'/Candidates/'+o.group+'/'+o.group+'_'+stem+'.wav';
+ a.textContent=labels[i]||stem;a.onclick=e=>{e.preventDefault();audio[group].pause();$('solo').src=a.href;$('solo').play()};$('parts').append(a)})
+}
+function seek(t){audio[group].currentTime=Math.max(0,Math.min(data.duration,t))}
+function begin(){pending=false;$('solo').pause();audio[group].play().catch(err=>{if(err.name!=='AbortError')$('help').textContent='当前浏览器无法直接播放，请点击本组 WAV。'})}
+function switchTo(i,t=audio[group].currentTime){audio[group].pause();group=i;seek(t>=end()-.015?start():t);refresh();begin()}
+function select(i){pos=i;count=0;seek(start());begin()}
+function advance(){if(pending)return;pending=true;audio[group].pause();
+ if($('rotate').checked && ++count<4){switchTo((group+1)%4,start())}
+ else if($('repeat').checked){count=0;switchTo($('rotate').checked?(group+1)%4:group,start())}
+ else{seek(start());count=0}}
+audio.forEach((a,i)=>a.onended=()=>{if(i===group)advance()});
+$('play').onclick=()=>audio[group].paused?begin():audio[group].pause();
+$('reset').onclick=()=>select(-1);$('vol').oninput=()=>audio.forEach(a=>a.volume=+$('vol').value);
+$('solo').onplay=()=>audio[group].pause();
+$('rotate').onchange=()=>{count=0;if($('rotate').checked)select(nameAt(audio[group].currentTime))};
+$('repeat').onchange=()=>{if($('repeat').checked && pos<0)select(nameAt(audio[group].currentTime))};
+const cv=$('wave'),cx=cv.getContext('2d');
+cv.onpointerdown=e=>{let t=(e.clientX-cv.getBoundingClientRect().left)/cv.clientWidth*data.duration;pos=$('rotate').checked||$('repeat').checked?nameAt(t):-1;count=0;seek(t);begin()};
+document.onkeydown=e=>{if(e.target.closest('button,input,audio,a,summary')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(/^[abcd]$/i.test(e.key)){count=0;switchTo('ABCD'.indexOf(e.key.toUpperCase()))}
+ if(e.code==='Space'){e.preventDefault();$('play').click()}
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();seek(Math.max(start(),Math.min(end()-.01,audio[group].currentTime+(e.key==='ArrowRight'?.5:-.5))))}};
+let last='';
+function frame(){let a=audio[group],t=a.currentTime, idx=nameAt(t);
+ if(!a.paused && t>=end()-.008){advance();requestAnimationFrame(frame);return}
+ let token=[group,pos,Math.floor(t*40),a.paused,cv.clientWidth].join('/');
+ if(token!==last){last=token;
+ const o=data.sets[group];$('label').textContent=o.group+'　'+o.name+'　/　'+data.marks[idx][1];
+ $('clock').textContent=t.toFixed(2)+' / '+data.duration.toFixed(2)+' s';$('play').textContent=a.paused?'播放':'暂停';
+ markers.forEach((b,i)=>b.classList.toggle('on',i===pos+1));cv.setAttribute('aria-valuenow',t.toFixed(2));
+ let w=cv.width=cv.clientWidth*2,h=cv.height=cv.clientHeight*2,scale=w/data.duration;
+ if(pos>=0){cx.fillStyle='#ffffff0b';cx.fillRect(start()*scale,0,(end()-start())*scale,h)}
+ o.peaks.forEach((v,i)=>{let x=w*i/o.peaks.length,d=Math.max(1.5,Math.pow(v/1000,.67)*h*.49);
+ cx.fillStyle=x<=t*scale?colors[group]:'#74766c';cx.fillRect(x,h/2-d,Math.max(1,w/o.peaks.length*.72),2*d)});
+ cx.fillStyle='#ffffff40';data.marks.forEach(m=>cx.fillRect(m[2]*scale,0,1,h));
+ cx.fillStyle='#fff5df';cx.fillRect(t*scale,0,3,h)}
+ requestAnimationFrame(frame)}
+refresh();frame();
+</script></html>

@@ -9,8 +9,8 @@ class APawn;
 class UMaterialInstanceDynamic;
 class UPointLightComponent;
 class USceneComponent;
-class USoundBase;
 class UStaticMeshComponent;
+struct FHuskOrbAudio;
 
 /** Magic ranged damage type for LanternHusk's head-launched blue arcane orb (inherits IsMagic + UEnemyRangedDamage). */
 UCLASS()
@@ -34,6 +34,7 @@ public:
 
 	virtual void PostInitializeComponents() override;
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
@@ -60,9 +61,17 @@ public:
 
 protected:
 	UFUNCTION(NetMulticast, Unreliable)
-	void MulticastDetonate(FVector_NetQuantize ImpactPoint, FVector_NetQuantizeNormal ImpactNormal);
+	void MulticastDetonate(FVector_NetQuantize ImpactPoint, FVector_NetQuantizeNormal ImpactNormal, bool bHuskSoundRelayed);
 
 private:
+	// Initial-only identity survives an unresolved owner NetGUID or caster death.
+	UPROPERTY(Replicated)
+	double HuskLaunchedAt = -1.;
+	TSharedPtr<FHuskOrbAudio> HuskFlight;
+	void PlayOrphanImpact(const FVector& Point);
+	void UpdateHuskFlight();
+	void StopHuskFlight();
+
 	void SettleImpact(const FVector& Point, const FVector& Normal, AActor* DirectHitActor, const FHitResult* DirectHit);
 	void ApplyOrbEffectToPawn(APawn* Victim, const FVector& ImpactPoint, const FVector& ImpactNormal, const FHitResult* DirectHit);
 

@@ -98,6 +98,10 @@ public:
     bool CanReleaseCorpseBudget() const { return bSettled||QuietSeconds>.2f; }
     void FreezeForBudget();
     FSoftCorpseGroundImpact OnGroundImpact;
+    // Optional second first-contact channel for hardware modeled by soft nodes.
+    // Only configured by actors that need a separate landing sound.
+    void SeparateImpactBones(FName A, FName B);
+    FSoftCorpseGroundImpact OnAttachmentImpact;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 private:
     void Substep(float Dt);
@@ -128,8 +132,11 @@ private:
     bool bSettled=false,bBudget=false;
     bool bHasSubmittedPose=false;
     bool bGroundImpactSent=false;
+    TBitArray<> AttachmentNodes;
+    bool bAttachmentImpactSent=false;
     bool bHasReferenceFloor=false;
     bool bHasCeiling=false;
+    bool bPawnBlockingWorld=false;
     float WorldSpacingCm=24.f;
     double SafeTraceTopZ=0.;
     double CeilingZ=0.;

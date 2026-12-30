@@ -11,12 +11,14 @@ class AHedgeThornBell final : public AActor
     GENERATED_BODY()
 public:
     AHedgeThornBell();
+    bool IsBronzeContact(const UPrimitiveComponent* Part) const;
     void Strike(const FHitResult& Hit, const FVector& Direction, float Damage, APawn* Striker);
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     FVector SwingDirection() const { return bAlongY ? -GetActorForwardVector() : GetActorRightVector(); }
     static bool IsArenaPlayer(const APawn* Pawn, const FBox& Bounds);
-    bool StrikeWithTail(ABelltailSerpentLord* Source, const FVector& Contact, const FVector& Direction, float SlowSeconds);
+    UStaticMeshComponent* BronzeBody() const { return Shell.Get(); }
+    UStaticMeshComponent* BronzeClapper() const { return Tongue.Get(); }
     virtual void Tick(float DeltaSeconds) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
     virtual float TakeDamage(float Amount,const FDamageEvent& Event,AController* InstigatorController,AActor* Causer) override;

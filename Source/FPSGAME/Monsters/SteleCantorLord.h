@@ -13,6 +13,9 @@ class UDNWaterSurface;
 class UMonsterCombatComponent;
 class UMonsterCorpseRagdollComponent;
 class USkeletalMesh;
+class USoundBase;
+class USoundAttenuation;
+struct FSteleCantorAudio;
 struct FStreamableHandle;
 
 /** Authoritative state machine for T5 Whispering Boundary-Stele Garden Lord 「千唇聆渊者 (ASteleCantorLord)」. */
@@ -203,6 +206,29 @@ private:
 
 	UPROPERTY(Transient) TArray<TObjectPtr<UAnimSequence>> Clips;
 	TSharedPtr<FStreamableHandle> Loading;
+
+	// Local presentation only. One Motion serial drives pose, fluid and action audio.
+	UPROPERTY(Transient) TArray<TObjectPtr<USoundBase>> CantorSounds;
+	UPROPERTY(Transient) TObjectPtr<USoundAttenuation> CantorAttenuation;
+	TSharedPtr<FSteleCantorAudio> CantorAudio;
+	static void GatherCantorAudio(TArray<FSoftObjectPath>& Paths);
+	void BindCantorAudio();
+	void StopCantorAudio();
+	void PresentCantorAudio(float Age, float SampleAge, float Length);
+	void PlayCantorAt(uint8 CueId, const FVector& Where, float Gain, float Offset = 0.f);
+	void NotifyCantorContact(const FVector& Where, bool bClaw);
+	void NotifyCantorHurt();
+	void NotifyCantorLanding(const FVector& Where);
+	void UpdateCantorAlert(double Now);
+	void WatchRingContact(bool bEnable);
+	UFUNCTION() void OnRingContact(UPrimitiveComponent* Part, AActor* Other, UPrimitiveComponent* OtherPart,
+		FVector NormalImpulse, const FHitResult& Hit);
+	UFUNCTION(NetMulticast, Unreliable)
+	void MulticastCantorSound(uint8 CueId, FVector_NetQuantize Where, double ServerAt);
+	double LastAudioPursuit = -100.;
+	double NextHurtAudio = 0.;
+	uint8 HurtAudioIndex = 0;
+	bool bAwaitPounceLanding = false;
 
 	FVector HomeLocation = FVector::ZeroVector;
 	TWeakObjectPtr<APawn> Target;

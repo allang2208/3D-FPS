@@ -1,0 +1,3012 @@
+{
+  "animations": {
+    "/Game/Monsters/BelltailSerpent/Animations/V5/A_BT51_CoilLunge": {
+      "fbx": {
+        "bytes": 464348,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V51_Impact_20261230/FBX/Animations/A_BT51_CoilLunge.fbx",
+        "sha256": "0b61d0c75d035ae038872ece892388eb982455f8b79ffb00ef395f575bfb9e1d"
+      },
+      "package": {
+        "bytes": 309396,
+        "path": "Content/Monsters/BelltailSerpent/Animations/V5/A_BT51_CoilLunge.uasset",
+        "sha256": "cbf1bf8fabe3139124cf8b1b021fd41246ae4fc04a4fc548ac07f5aed3a402f6"
+      }
+    },
+    "/Game/Monsters/BelltailSerpent/Animations/V5/A_BT51_FangBite": {
+      "fbx": {
+        "bytes": 438284,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V51_Impact_20261230/FBX/Animations/A_BT51_FangBite.fbx",
+        "sha256": "d970b6f1dfc1ecb6eea1640b8359487c3d1ba6f7552ae4bc91f245c1f8235cfb"
+      },
+      "package": {
+        "bytes": 298702,
+        "path": "Content/Monsters/BelltailSerpent/Animations/V5/A_BT51_FangBite.uasset",
+        "sha256": "dc1a2316497638f2f4a5c1b5b2aeac27acd732e1c498908eeec7015f00751a11"
+      }
+    },
+    "/Game/Monsters/BelltailSerpent/Animations/V5/A_BT51_SonicShriek": {
+      "fbx": {
+        "bytes": 503948,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V51_Impact_20261230/FBX/Animations/A_BT51_SonicShriek.fbx",
+        "sha256": "69dc82be9eff803b5b021ed28330d2abde8a05ffc164cc631d3ff5a5a10867ea"
+      },
+      "package": {
+        "bytes": 360547,
+        "path": "Content/Monsters/BelltailSerpent/Animations/V5/A_BT51_SonicShriek.uasset",
+        "sha256": "036743d2153fe953a87837d4e2433c12d812969bb555cfa9c17b028544598ff4"
+      }
+    },
+    "/Game/Monsters/BelltailSerpent/Animations/V5/A_BT51_TailDrum": {
+      "fbx": {
+        "bytes": 2211052,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V51_Impact_20261230/FBX/Animations/A_BT51_TailDrum.fbx",
+        "sha256": "afd2f263ddb4273254f17359f37b7693d3f1a028f2bd87c21c9a95ec450cbd0a"
+      },
+      "package": {
+        "bytes": 2607603,
+        "path": "Content/Monsters/BelltailSerpent/Animations/V5/A_BT51_TailDrum.uasset",
+        "sha256": "a081f2dc2db6b9a66ed234202f54beec34978782a11650ffddb378237155b483"
+      }
+    },
+    "/Game/Monsters/BelltailSerpent/Animations/V5/A_BT51_TailHammerSweep": {
+      "fbx": {
+        "bytes": 464876,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V51_Impact_20261230/FBX/Animations/A_BT51_TailHammerSweep.fbx",
+        "sha256": "8174e39dbc08ac74e4ee4e7c62155ddc7047eff083640e5c22d158ee4f9e972b"
+      },
+      "package": {
+        "bytes": 315320,
+        "path": "Content/Monsters/BelltailSerpent/Animations/V5/A_BT51_TailHammerSweep.uasset",
+        "sha256": "ab32afd8ce07aab8574a13c81ca3ca42fd5589f8aa03ba9572b869d022e217a4"
+      }
+    },
+    "/Game/Monsters/BelltailSerpent/Animations/V5/A_BT51_TailSlamDoubleBite": {
+      "fbx": {
+        "bytes": 774124,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V51_Impact_20261230/FBX/Animations/A_BT51_TailSlamDoubleBite.fbx",
+        "sha256": "a80ca94513b22edbbde51882b7cd7ed437a1da5f9db3ae9c303a105598f92868"
+      },
+      "package": {
+        "bytes": 729069,
+        "path": "Content/Monsters/BelltailSerpent/Animations/V5/A_BT51_TailSlamDoubleBite.uasset",
+        "sha256": "bc801f531ad450d1c4d89390f39208326db232df5f47b78b6cbf84c4e798c320"
+      }
+    },
+    "/Game/Monsters/BelltailSerpent/Animations/V5/A_BT5_Awaken": {
+      "fbx": {
+        "bytes": 578012,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/CombatAlignment_20261230/FBX/Animations/A_BT5_Awaken.fbx",
+        "sha256": "85c13c73093873e9225f6ac1f8fca7aafbb3f31290c8ff9db086ee5e7d7d2f1b"
+      },
+      "package": {
+        "bytes": 495738,
+        "path": "Content/Monsters/BelltailSerpent/Animations/V5/A_BT5_Awaken.uasset",
+        "sha256": "b7a2dc7dac31a6e14f2b4b61ab67c74f626c0bf0f910960780b1cd9b379f2f36"
+      }
+    },
+    "/Game/Monsters/BelltailSerpent/Animations/V5/A_BT5_Death": {
+      "fbx": {
+        "bytes": 621004,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V5_Phase4_20261230/FBX/Animations/A_BT5_Death.fbx",
+        "sha256": "4ad5d9dacde677c43d77480429224bed8ddb1510dc7f97740dea15f61cae5d1a"
+      },
+      "package": {
+        "bytes": 566103,
+        "path": "Content/Monsters/BelltailSerpent/Animations/V5/A_BT5_Death.uasset",
+        "sha256": "0ebcc2b87a7ebb616b487d17b5c8d83462bfca50d7f88a934aa10af1390c307c"
+      }
+    },
+    "/Game/Monsters/BelltailSerpent/Animations/V5/A_BT5_HitReact": {
+      "fbx": {
+        "bytes": 338028,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V5_Phase4_20261230/FBX/Animations/A_BT5_HitReact.fbx",
+        "sha256": "781b3218373441045525a875b56aaddfe8e051c74712e798c0aa98f7a6db202d"
+      },
+      "package": {
+        "bytes": 162501,
+        "path": "Content/Monsters/BelltailSerpent/Animations/V5/A_BT5_HitReact.uasset",
+        "sha256": "65772ce24581f5373b2b79103e4baf18f76a4fd19e6d918934864b1e42129ee2"
+      }
+    },
+    "/Game/Monsters/BelltailSerpent/Animations/V5/A_BT5_Idle": {
+      "fbx": {
+        "bytes": 1009228,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V5_Phase1_20261229/FBX/Animations/A_BT5_Idle.fbx",
+        "sha256": "17f09408a0e448dee593acba65a73cb3b43ad0c30de19fe1c3aba5a471f5ef2b"
+      },
+      "package": {
+        "bytes": 1141489,
+        "path": "Content/Monsters/BelltailSerpent/Animations/V5/A_BT5_Idle.uasset",
+        "sha256": "b5dd140560905b1f573238e02b39a7d3c339292ffa5a1d0d8d1f2aaa4df93cef"
+      }
+    },
+    "/Game/Monsters/BelltailSerpent/Animations/V5/A_BT5_IdleToSlither": {
+      "fbx": {
+        "bytes": 288124,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V5_Phase1_20261229/FBX/Animations/A_BT5_IdleToSlither.fbx",
+        "sha256": "35c3bf5d5e22f9cf39332ef734dc3c6525e1fe8f2f6eda3e62b9bc0598a9d1af"
+      },
+      "package": {
+        "bytes": 102723,
+        "path": "Content/Monsters/BelltailSerpent/Animations/V5/A_BT5_IdleToSlither.uasset",
+        "sha256": "380eb336cab16507d658bb82cd88c3e6325721acde7bf86625fb4c208ba15939"
+      }
+    },
+    "/Game/Monsters/BelltailSerpent/Animations/V5/A_BT5_IdleToStun": {
+      "fbx": {
+        "bytes": 315100,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V5_Phase4_20261230/FBX/Animations/A_BT5_IdleToStun.fbx",
+        "sha256": "ee44a23029d9cddde08c417592271747f6f743fa2430b246492ba56e78c2db26"
+      },
+      "package": {
+        "bytes": 124145,
+        "path": "Content/Monsters/BelltailSerpent/Animations/V5/A_BT5_IdleToStun.uasset",
+        "sha256": "7af3a43d0c3e632cf18c7751bf96cc41c105ff43269207ad03c95390204e981d"
+      }
+    },
+    "/Game/Monsters/BelltailSerpent/Animations/V5/A_BT5_Pursuit": {
+      "fbx": {
+        "bytes": 499004,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V5_Phase1_20261229/FBX/Animations/A_BT5_Pursuit.fbx",
+        "sha256": "ab779ab895f45265166733dec3ac2209d236a4599f71ff7d711b657759e708e1"
+      },
+      "package": {
+        "bytes": 362435,
+        "path": "Content/Monsters/BelltailSerpent/Animations/V5/A_BT5_Pursuit.uasset",
+        "sha256": "7fcc5c5a54fa1e48c926c305b4139ef864f2a89e24759b2801f408f241c595fa"
+      }
+    },
+    "/Game/Monsters/BelltailSerpent/Animations/V5/A_BT5_Pushback": {
+      "fbx": {
+        "bytes": 396988,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V5_Phase4_20261230/FBX/Animations/A_BT5_Pushback.fbx",
+        "sha256": "b844983f3bc52d5dcd48ae196ff84410e9eebd30eced5023b49346810fec2c61"
+      },
+      "package": {
+        "bytes": 232358,
+        "path": "Content/Monsters/BelltailSerpent/Animations/V5/A_BT5_Pushback.uasset",
+        "sha256": "ac58a74fb4cb634ad0625664f5e6ee8e60a70960144f745c07a5ab109426ff22"
+      }
+    },
+    "/Game/Monsters/BelltailSerpent/Animations/V5/A_BT5_Slither": {
+      "fbx": {
+        "bytes": 498940,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V5_Phase1_20261229/FBX/Animations/A_BT5_Slither.fbx",
+        "sha256": "39733801ef81910b6392285fb8f808d56b4703b3170b15bf72b5175b593d9986"
+      },
+      "package": {
+        "bytes": 393827,
+        "path": "Content/Monsters/BelltailSerpent/Animations/V5/A_BT5_Slither.uasset",
+        "sha256": "68eb8e65ec6ed6b2010f9b42cdb976ab8a1dfd8b11991fc6b8016c8dc0366b25"
+      }
+    },
+    "/Game/Monsters/BelltailSerpent/Animations/V5/A_BT5_SlitherToIdle": {
+      "fbx": {
+        "bytes": 339868,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V5_Phase1_20261229/FBX/Animations/A_BT5_SlitherToIdle.fbx",
+        "sha256": "aaf4cfa0af3c750045b103a36f523fb6aefe5c9719fdd5e966d92bc1be9496a1"
+      },
+      "package": {
+        "bytes": 165411,
+        "path": "Content/Monsters/BelltailSerpent/Animations/V5/A_BT5_SlitherToIdle.uasset",
+        "sha256": "ba0ea66957e8ff90f92232cdabc3e5cea8b00cb5bba43f6859bfeb3a69889605"
+      }
+    },
+    "/Game/Monsters/BelltailSerpent/Animations/V5/A_BT5_Stun": {
+      "fbx": {
+        "bytes": 572108,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V5_Phase4_20261230/FBX/Animations/A_BT5_Stun.fbx",
+        "sha256": "3836c00a254ad8e67352bb07c6f9c66755c58569e637268bae5710a88c4c22b2"
+      },
+      "package": {
+        "bytes": 482321,
+        "path": "Content/Monsters/BelltailSerpent/Animations/V5/A_BT5_Stun.uasset",
+        "sha256": "c9d264c32212793a3542673ecc44326eb63ef89e4374d14ab81d23df19f3c151"
+      }
+    },
+    "/Game/Monsters/BelltailSerpent/Animations/V5/A_BT5_StunToIdle": {
+      "fbx": {
+        "bytes": 341676,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V5_Phase4_20261230/FBX/Animations/A_BT5_StunToIdle.fbx",
+        "sha256": "60b8b7433be8cc7e2dda3aa3e71a23a448f14ac65d427a912cb237937405ff2a"
+      },
+      "package": {
+        "bytes": 168273,
+        "path": "Content/Monsters/BelltailSerpent/Animations/V5/A_BT5_StunToIdle.uasset",
+        "sha256": "cfac8fa439c4995214b0238fc0e1a735c8d935bfc0cc7a87bab706eca47d79bf"
+      }
+    },
+    "/Game/Monsters/BelltailSerpent/Animations/V5/A_BT5_Stun_WeakpointOpen": {
+      "fbx": {
+        "bytes": 726700,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V5_Phase4_20261230/FBX/Animations/A_BT5_Stun_WeakpointOpen.fbx",
+        "sha256": "dc997ea8877756091cf320895e183bfc51eee33ef3a36bcc2fcc25b731ae6505"
+      },
+      "package": {
+        "bytes": 680453,
+        "path": "Content/Monsters/BelltailSerpent/Animations/V5/A_BT5_Stun_WeakpointOpen.uasset",
+        "sha256": "392aa7de901c2d3812235fad2415eeb6dd47f164063466c593d0c73e1c9e7e43"
+      }
+    }
+  },
+  "audio": {
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Alert": {
+      "loop": false,
+      "master": {
+        "bytes": 119564,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_Alert.wav",
+        "sha256": "395c2c668271f9ed0cc4ce97d06f9404bc8e723d0ced644b8bde29c6980575e5"
+      },
+      "package": {
+        "bytes": 50633,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Alert.uasset",
+        "sha256": "184b78e97f202346d5914d1b68ea14a268ddcf2b007f92f4409fc77cb475e03e"
+      },
+      "seconds": 0.83,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_ChargeHit": {
+      "loop": false,
+      "master": {
+        "bytes": 63404,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_ChargeHit.wav",
+        "sha256": "8ff5eaffdea870eb5bf34fd94331380287b35a440c687c955b23da65426157f7"
+      },
+      "package": {
+        "bytes": 25257,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_ChargeHit.uasset",
+        "sha256": "3835b704b29b691f28dbbf022423a636850c304678f52b65b42391309f8c3caf"
+      },
+      "seconds": 0.44,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_ChargeThrust": {
+      "loop": false,
+      "master": {
+        "bytes": 216044,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_ChargeThrust.wav",
+        "sha256": "959084050ba73c24accde97fbe82a5bd2c71c50e17b7a3ffc93d0e7ff6188671"
+      },
+      "package": {
+        "bytes": 88264,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_ChargeThrust.uasset",
+        "sha256": "b2cc1fc532207cfc488aed450f870c34a80074e5891172b7dcb0a2724848c088"
+      },
+      "seconds": 1.5,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Chop": {
+      "loop": false,
+      "master": {
+        "bytes": 194444,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_Chop.wav",
+        "sha256": "5de3ead777a5254911101976edad0b1ff9752563ea0e585ab05089429d0bc1c1"
+      },
+      "package": {
+        "bytes": 68233,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Chop.uasset",
+        "sha256": "334b879ce73a5565f4d020c680c06aa4423a1f02834f53a5cf64dea4c5a74545"
+      },
+      "seconds": 1.35,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_ChopHit": {
+      "loop": false,
+      "master": {
+        "bytes": 79244,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_ChopHit.wav",
+        "sha256": "a5f62f8b59b9a2a5def36ff9767305842b0f52762562b21845a0fee72d96c7f4"
+      },
+      "package": {
+        "bytes": 28134,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_ChopHit.uasset",
+        "sha256": "cb3d6d921283beff46ac599640aaa4ce4d6897bd10cee1bfdf54cb474b0262e6"
+      },
+      "seconds": 0.55,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Death": {
+      "loop": false,
+      "master": {
+        "bytes": 345644,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_Death.wav",
+        "sha256": "fb734dc65360dfc02fc52d88e9fd882abc980b9be2c070c52da9fd0b9502cff0"
+      },
+      "package": {
+        "bytes": 140451,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Death.uasset",
+        "sha256": "00ccab5c80ce909477f18984fb3432f131b5e10585f4a2394af0005a7844fb56"
+      },
+      "seconds": 2.4,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_DeathDown": {
+      "loop": false,
+      "master": {
+        "bytes": 345644,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_DeathDown.wav",
+        "sha256": "e0d87e2539c0713d3dbedd5b343245aaf40d46d3d81e6fdae59ed971475ef8e1"
+      },
+      "package": {
+        "bytes": 161720,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_DeathDown.uasset",
+        "sha256": "af97ebad87d8f1466991f2b8f063b69f7e59686e1b666aee1a59f5b5f9cd3994"
+      },
+      "seconds": 2.4,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Drop": {
+      "loop": false,
+      "master": {
+        "bytes": 197324,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_Drop.wav",
+        "sha256": "5b1d2ef4124753c675c2a8e43da6b1e852398faba39e5905ea7e8cf771d03e8f"
+      },
+      "package": {
+        "bytes": 63634,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Drop.uasset",
+        "sha256": "f6695e33f630193d9956478013c68cf8e522f33c741dee61adf8445a0e7153d6"
+      },
+      "seconds": 1.37,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_DropDown": {
+      "loop": false,
+      "master": {
+        "bytes": 92204,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_DropDown.wav",
+        "sha256": "18c872b343c57776d5fa10f077d452c413fb5e7bf65c2923416db12e0515d5dc"
+      },
+      "package": {
+        "bytes": 39124,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_DropDown.uasset",
+        "sha256": "d471e723a7b025685afc35d9772d6e7bf398b84bde6ada05aa31c1501c5dfc8f"
+      },
+      "seconds": 0.64,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_GetUp": {
+      "loop": false,
+      "master": {
+        "bytes": 456044,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_GetUp.wav",
+        "sha256": "3fcf95b6d14313a01f5f2186fc1e7c5edb797818a68417eb67ad0fc19f50080d"
+      },
+      "package": {
+        "bytes": 194678,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_GetUp.uasset",
+        "sha256": "19a1e5933c7087f726dfffe45875daf27db880d8cf5d7609ed40735bae3cefec"
+      },
+      "seconds": 3.1667,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_HitA": {
+      "loop": false,
+      "master": {
+        "bytes": 206444,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_HitA.wav",
+        "sha256": "9d03f2746edc297c475df4f79ee07454c589f8bd0cfa48fae8d6b09b10b37bf9"
+      },
+      "package": {
+        "bytes": 95126,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_HitA.uasset",
+        "sha256": "6ff492dd3f7d52272f29dfc1836f46e669150dc143c2cea0964f6e0ff8fcf2cd"
+      },
+      "seconds": 1.4333,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_HitB": {
+      "loop": false,
+      "master": {
+        "bytes": 206444,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_HitB.wav",
+        "sha256": "33a4730ee4773f79e0eff278abf05145ef4a00e89b1b37f96e0cb12c38b764bc"
+      },
+      "package": {
+        "bytes": 90886,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_HitB.uasset",
+        "sha256": "5499094d9cb733c15c09b26897d7a777235eec60f61818d92d7d4f2fcb28b443"
+      },
+      "seconds": 1.4333,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_HitToStun": {
+      "loop": false,
+      "master": {
+        "bytes": 48044,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_HitToStun.wav",
+        "sha256": "bb170a7c0e702be074356c15773cb880d5e4985166c05f56d8079e81923022d0"
+      },
+      "package": {
+        "bytes": 28473,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_HitToStun.uasset",
+        "sha256": "d26c8bb25aabd6218c934e7069decd206d6945a9a35fa81fa8605774aa0247c8"
+      },
+      "seconds": 0.3333,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Idle": {
+      "loop": true,
+      "master": {
+        "bytes": 518444,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_Idle.wav",
+        "sha256": "e18e07a6fc517ab9857ee36d4cfff720e2b5372b3e5b6c8ed88ebb6665448a38"
+      },
+      "package": {
+        "bytes": 177988,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Idle.uasset",
+        "sha256": "d459e3f9526e6f0a1c23d5730f278781c65d737797ce14e7d17f8f891b3ff1d8"
+      },
+      "seconds": 3.6,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_IdleToWalk": {
+      "loop": false,
+      "master": {
+        "bytes": 72044,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_IdleToWalk.wav",
+        "sha256": "7ea22a3de4c63a7167f927b25bf18e78ecde5a39d7a6c5f78b0d61ce3aa48f55"
+      },
+      "package": {
+        "bytes": 18266,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_IdleToWalk.uasset",
+        "sha256": "c4e9528075a9cb96f18efd1670f25cbe52a814d2dfdbcf226af26be7d116eb7a"
+      },
+      "seconds": 0.5,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Knockdown": {
+      "loop": false,
+      "master": {
+        "bytes": 345644,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_Knockdown.wav",
+        "sha256": "8f27fbdec59c2da9b473a41957903866b2a0da9205383d695a100172ab5fc183"
+      },
+      "package": {
+        "bytes": 135697,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Knockdown.uasset",
+        "sha256": "b58c231a88f36ef470598537ebad053e31834135b1aa432b9b49a3279039f11f"
+      },
+      "seconds": 2.4,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Run1": {
+      "loop": false,
+      "master": {
+        "bytes": 50876,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_Run1.wav",
+        "sha256": "d581fa6f5942bb9fd00dbe1491a23819b886fc1a2612aa4ceb25d2b9af54462c"
+      },
+      "package": {
+        "bytes": 21028,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Run1.uasset",
+        "sha256": "edc4d438d8badb11a992b327b2c5645c7b42ee8a184c857cb7de98972fa31f9a"
+      },
+      "seconds": 0.353,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Run2": {
+      "loop": false,
+      "master": {
+        "bytes": 50876,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_Run2.wav",
+        "sha256": "2f3db721a730161ebfc61bd703ce4f723ce1408a47fa7c2ab6622f1a5a73a112"
+      },
+      "package": {
+        "bytes": 21038,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Run2.uasset",
+        "sha256": "100129941eb0e10f259b9d314573bd127c38aa161b80ea1fed3997ae402e78f3"
+      },
+      "seconds": 0.353,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Run3": {
+      "loop": false,
+      "master": {
+        "bytes": 50876,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_Run3.wav",
+        "sha256": "4c61f1e09abf5060053d3cec2891344e4a1943ca8c0c963b35e734791391017c"
+      },
+      "package": {
+        "bytes": 21764,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Run3.uasset",
+        "sha256": "1d4d7f8a94f77a19bd2458f67eb6be1f90cee12020300171b3bc1e5d682b4dfc"
+      },
+      "seconds": 0.353,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Run4": {
+      "loop": false,
+      "master": {
+        "bytes": 50876,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_Run4.wav",
+        "sha256": "de10c15725136050643bf5932f1a223b69fa26c86f486f4e12dfc1fcd04fd3ab"
+      },
+      "package": {
+        "bytes": 20763,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Run4.uasset",
+        "sha256": "bcb0c30cbe4eed3e9ed9435aae10f4b55a7cd6ae3c1ac6442ff00d99c4b303c9"
+      },
+      "seconds": 0.353,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_RunToWalk": {
+      "loop": false,
+      "master": {
+        "bytes": 69644,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_RunToWalk.wav",
+        "sha256": "e3bfaa3fd9ee77a58c7e8ff62029d7fdca4e4a3c70c7cb2e3d26650d1774a738"
+      },
+      "package": {
+        "bytes": 23755,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_RunToWalk.uasset",
+        "sha256": "cf40c671787dc94cc4b06a413519eb2bb65c682c20406dda87a894c522c53217"
+      },
+      "seconds": 0.4833,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_SpinHit1": {
+      "loop": false,
+      "master": {
+        "bytes": 50444,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_SpinHit1.wav",
+        "sha256": "acab00165fc2f45f1c80dcdf0cadadb8ba6aa237c44fe84213a7a22f121861b4"
+      },
+      "package": {
+        "bytes": 22304,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_SpinHit1.uasset",
+        "sha256": "0bcd1141f9038cf2224d0f1fa903e4e900a460873cec583e1fed6a56fd244dce"
+      },
+      "seconds": 0.35,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_SpinHit2": {
+      "loop": false,
+      "master": {
+        "bytes": 69164,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_SpinHit2.wav",
+        "sha256": "9898e379bebea13b85c19108355993328727b016ba0dc053c82b674113038ca7"
+      },
+      "package": {
+        "bytes": 23579,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_SpinHit2.uasset",
+        "sha256": "66bcc0fff9e4997dbe43a1721a1d4840b4af6193e42a9a0c98caae8a08072dad"
+      },
+      "seconds": 0.48,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_StepBack": {
+      "loop": false,
+      "master": {
+        "bytes": 57644,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_StepBack.wav",
+        "sha256": "e5fff0a26a07a2e301ef1fe082fd7cdc994092a6236e4ed4a6ba5bf2287e7adc"
+      },
+      "package": {
+        "bytes": 19665,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_StepBack.uasset",
+        "sha256": "9f870ccda71107c6fa0befdff7aaa52c206bf9d4ea6586e4f73d0b4561828580"
+      },
+      "seconds": 0.4,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Stun": {
+      "loop": true,
+      "master": {
+        "bytes": 345644,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_Stun.wav",
+        "sha256": "fe642b90a52eac15fd0cc1233d4e81068add63e6b543ffc79ea4f6c5ec739d5f"
+      },
+      "package": {
+        "bytes": 121317,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Stun.uasset",
+        "sha256": "857b5f2b025ea654eaccbb8268d092138c1d667a404ba8ff76a6b9cfec023eaf"
+      },
+      "seconds": 2.4,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_StunIn": {
+      "loop": false,
+      "master": {
+        "bytes": 33644,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_StunIn.wav",
+        "sha256": "83a58b2c6f94893c2c79cdd103d07b95d19ea8e49bb6b15659db06cfda4b5c5a"
+      },
+      "package": {
+        "bytes": 19831,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_StunIn.uasset",
+        "sha256": "a294535bc30336363c3923aa29e9bf18e214f2cc6b189949242ab51f7ec12522"
+      },
+      "seconds": 0.2333,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_StunOut": {
+      "loop": false,
+      "master": {
+        "bytes": 52844,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_StunOut.wav",
+        "sha256": "975fa96abdd18dd423086c6be713ac00d4bc6ee68bccaa6319812f1464dbac95"
+      },
+      "package": {
+        "bytes": 31612,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_StunOut.uasset",
+        "sha256": "561aea9017f257c7c6dcaebac8c50f533efac9e108846d7bf068640ec2376438"
+      },
+      "seconds": 0.3667,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_StunToDown": {
+      "loop": false,
+      "master": {
+        "bytes": 33644,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_StunToDown.wav",
+        "sha256": "75a014cabcfb9dddf8f17ca8aa3aeec6fb2972786f002249059cf9d0c9dbab4d"
+      },
+      "package": {
+        "bytes": 22174,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_StunToDown.uasset",
+        "sha256": "76ac1e8dffb8a5824a0f6a9bd881d01348362fea2c71ac8e051cf05b8255b819"
+      },
+      "seconds": 0.2333,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Sweep": {
+      "loop": false,
+      "master": {
+        "bytes": 165644,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_Sweep.wav",
+        "sha256": "92383d21e462805f876f0abfdfebb33a9ecb8b9fdba78f74af17924ab2a4f89e"
+      },
+      "package": {
+        "bytes": 58107,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Sweep.uasset",
+        "sha256": "2bac6e76446a808b689f7d2a537526ce5c6c9700fff22a09af78302a769adf90"
+      },
+      "seconds": 1.15,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_SweepHit": {
+      "loop": false,
+      "master": {
+        "bytes": 56204,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_SweepHit.wav",
+        "sha256": "5bd6a37fc8c3f566b2deb1b4e217ba07681ea574bcc455650793b23e3f55066d"
+      },
+      "package": {
+        "bytes": 20537,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_SweepHit.uasset",
+        "sha256": "8520a1f41b6165b9f7ce60355d5be64c66cd2a920a7dc83a3e19792470fec876"
+      },
+      "seconds": 0.39,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Thrust": {
+      "loop": false,
+      "master": {
+        "bytes": 132044,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_Thrust.wav",
+        "sha256": "dc029e80a2ded47d57e48c8e7623e665f5364e5797007d048d798965785c2421"
+      },
+      "package": {
+        "bytes": 42808,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Thrust.uasset",
+        "sha256": "561bac183c53cf778528003cfb1cb1888e915a1b7e09bc5ff168576e842ad2fc"
+      },
+      "seconds": 0.9167,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_ThrustHit": {
+      "loop": false,
+      "master": {
+        "bytes": 46124,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_ThrustHit.wav",
+        "sha256": "806dc141dcf589da13ce69b6cddfe20fad55e98859f239db2f7c49356967f207"
+      },
+      "package": {
+        "bytes": 20515,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_ThrustHit.uasset",
+        "sha256": "9e2a4b7d6aff2fcd28c406e831a83061e7a0c066e77a3342c83ca6b51bd8f0de"
+      },
+      "seconds": 0.32,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Walk1": {
+      "loop": false,
+      "master": {
+        "bytes": 64844,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_Walk1.wav",
+        "sha256": "bf9aa476d501b48fcca8977be073807889038f141e2029c590ac95c5f5316d2f"
+      },
+      "package": {
+        "bytes": 20753,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Walk1.uasset",
+        "sha256": "9cf8b7453dd8748799f97cc924ee1f415a8ad86bd3acf133d0f6e83fd7aa126e"
+      },
+      "seconds": 0.45,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Walk2": {
+      "loop": false,
+      "master": {
+        "bytes": 64844,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_Walk2.wav",
+        "sha256": "0d1be2636a8c5de76d2cd63b1c1bef7eb5d01f923903247dfc2ea603c4705219"
+      },
+      "package": {
+        "bytes": 20255,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Walk2.uasset",
+        "sha256": "6f7a3e6a5564f88bd45a7b9eb66d52cedb8ea11b4fd8f446ff285181f53f1ce2"
+      },
+      "seconds": 0.45,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Walk3": {
+      "loop": false,
+      "master": {
+        "bytes": 64844,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_Walk3.wav",
+        "sha256": "b57bf9c42a55a5efd027a6daee9697f4f86c72f2af42d3a419f22d12dba418b4"
+      },
+      "package": {
+        "bytes": 19728,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Walk3.uasset",
+        "sha256": "e894df8aebcf698d6cf8841a95f4d33ec5266a7b9c130b00f391c99da91990ab"
+      },
+      "seconds": 0.45,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Walk4": {
+      "loop": false,
+      "master": {
+        "bytes": 64844,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_Walk4.wav",
+        "sha256": "2d5c2015bc89b4b3de0dd43069e1b432fd79562a040690d5fb8cf14723622275"
+      },
+      "package": {
+        "bytes": 20365,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Walk4.uasset",
+        "sha256": "8137105e9fc886301506d641ca8f8d42a74dd32943406ba14376b39918f8f223"
+      },
+      "seconds": 0.45,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_WalkToIdle": {
+      "loop": false,
+      "master": {
+        "bytes": 72044,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_WalkToIdle.wav",
+        "sha256": "503a9e854aa11b3668d7730c622a9ad0eb2215ef0af74e379c5ef0f398f1904e"
+      },
+      "package": {
+        "bytes": 17896,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_WalkToIdle.uasset",
+        "sha256": "4f5e7829f465d160d35973a530d15f375cfd0bf1897ac0e3f31921b43453d89e"
+      },
+      "seconds": 0.5,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_WalkToRun": {
+      "loop": false,
+      "master": {
+        "bytes": 69644,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_WalkToRun.wav",
+        "sha256": "9519962698f26969a736bee0826bac91d906f574f72b081c254f8dbbbd8bfb63"
+      },
+      "package": {
+        "bytes": 20796,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_WalkToRun.uasset",
+        "sha256": "b8c7dc63fc645de8a6214b0b455d929c6a2946da123aae5951d364ae96b950d8"
+      },
+      "seconds": 0.4833,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Whirlwind": {
+      "loop": false,
+      "master": {
+        "bytes": 338444,
+        "path": "ArtProduction/SourceAssets/Characters/PriestessGuardSet20261222/Audio/AudioR2_20261229/FinalMasters/SW_PG_Whirlwind.wav",
+        "sha256": "c696e9747a35e458cf638fedb2559d42c509b2efdb51c465d1f74762317ab712"
+      },
+      "package": {
+        "bytes": 122838,
+        "path": "Content/Characters/ModularOutfit20260924/PriestessGuardSet20261222/Guard/Audio/R2/SW_PG_Whirlwind.uasset",
+        "sha256": "9891746828a15a8cc008cf85645e8f28d35c6c9c8fd5411b4be5dbeb7a04cf37"
+      },
+      "seconds": 2.35,
+      "users": [
+        "PriestessGuard"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Awake": {
+      "loop": false,
+      "master": {
+        "bytes": 360044,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Awake.wav",
+        "sha256": "ef61b195358f09635e8fcb989023db7ce94556b5cc15b29b7921343cf6ae16fc"
+      },
+      "package": {
+        "bytes": 135151,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Awake.uasset",
+        "sha256": "f38806825c5127bca5950ff368743e7d3cb5f66ec79de526cbd3fff69b008466"
+      },
+      "seconds": 2.5,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Beat1": {
+      "loop": false,
+      "master": {
+        "bytes": 184364,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Beat1.wav",
+        "sha256": "cee5c88f22eca65be6e3603000ef3bf59242a5542b732d987b32ab2dd3b19c00"
+      },
+      "package": {
+        "bytes": 71581,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Beat1.uasset",
+        "sha256": "8ce0401ccd24f34d87765be513dc03cc96870fe64847c785fdc4084342523030"
+      },
+      "seconds": 1.28,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Beat2": {
+      "loop": false,
+      "master": {
+        "bytes": 184364,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Beat2.wav",
+        "sha256": "cfa00b014f766b9ff37d1bdcb5f6e1316f7edd9f420f6339db071a0356c07c13"
+      },
+      "package": {
+        "bytes": 74784,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Beat2.uasset",
+        "sha256": "20cf689ac09f1327bfafef414ce9dd185ec3d81be5a34954c0ab873dd4dc0c09"
+      },
+      "seconds": 1.28,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Beat3": {
+      "loop": false,
+      "master": {
+        "bytes": 184364,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Beat3.wav",
+        "sha256": "eec41284c647bb0648432eb8273f560d0c32c9b14b25f3326e0a2f53824afe02"
+      },
+      "package": {
+        "bytes": 69699,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Beat3.uasset",
+        "sha256": "c2b5e561fd077a2e11c047c24a1c31b6101b8ce9b082d8b5dc6029ad26a2c7b1"
+      },
+      "seconds": 1.28,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Bite": {
+      "loop": false,
+      "master": {
+        "bytes": 176444,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Bite.wav",
+        "sha256": "dcfd5161b7261dcf0a7a3371bd2aa5a63ecca7629a2abfb3a880557519e5232d"
+      },
+      "package": {
+        "bytes": 87865,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Bite.uasset",
+        "sha256": "7ef8e89ab6dde42c2d20d14dc8adc874a3fe332d0cac8baeb46f03a1f02977cf"
+      },
+      "seconds": 1.225,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Brake": {
+      "loop": false,
+      "master": {
+        "bytes": 101862,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Brake.wav",
+        "sha256": "fc3562b9676a3a13c02ef3bf13f964d9073b90b56dfe3948ea595e87999ab859"
+      },
+      "package": {
+        "bytes": 54989,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Brake.uasset",
+        "sha256": "a378d71f51597d4d5e04f37e51262008f8519d8a1e5bb8d0038993e842b6adff"
+      },
+      "seconds": 0.7071,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Break": {
+      "loop": false,
+      "master": {
+        "bytes": 178604,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Break.wav",
+        "sha256": "9873ce36bdf217816dbd2972e1008322826283deeb0ad3a73c99d4d225af6eee"
+      },
+      "package": {
+        "bytes": 69990,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Break.uasset",
+        "sha256": "96c0f165ca7ec935468d4bf64ea0dfab50fc01a1fd862086eb8f38f492e497c9"
+      },
+      "seconds": 1.24,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Counter1": {
+      "loop": false,
+      "master": {
+        "bytes": 116828,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Counter1.wav",
+        "sha256": "541a11972fc076464fc6682ef18547f7dfe08f098539a2a49784d45f7dc3ee48"
+      },
+      "package": {
+        "bytes": 53953,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Counter1.uasset",
+        "sha256": "5a5fca377b8ef78fc761d8df5fb769913fd82d434cadfb63ef5e59492cf92ebc"
+      },
+      "seconds": 0.811,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Counter2": {
+      "loop": false,
+      "master": {
+        "bytes": 116828,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Counter2.wav",
+        "sha256": "1c64f72d40ed9d09900735d63bf1ec7c4c761cc5605ba613e01f0570360ee31b"
+      },
+      "package": {
+        "bytes": 53046,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Counter2.uasset",
+        "sha256": "d05252a10e7e91965b7fc3436292c3bba949e6a33b81f0a2719179d445768158"
+      },
+      "seconds": 0.811,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Crawl": {
+      "loop": true,
+      "master": {
+        "bytes": 292260,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Crawl.wav",
+        "sha256": "8569c216ea56cf906dd8871c58090f9d93abd2b25f00f835f8051881654b6d6f"
+      },
+      "package": {
+        "bytes": 131824,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Crawl.uasset",
+        "sha256": "49e5ebdb0f12d8d3e777b71cfe094f252ada6753652066fb198ad3e97448f78f"
+      },
+      "seconds": 2.0293,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Death": {
+      "loop": false,
+      "master": {
+        "bytes": 403244,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Death.wav",
+        "sha256": "be10d59df5717a9a14f978186e6143521f88f854d92dfd6e6ea8bf7c0fcd5594"
+      },
+      "package": {
+        "bytes": 187042,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Death.uasset",
+        "sha256": "ac471dc4d19e74531fd4d986aa0001b4db97a29be065532cb0cc4c9dbe1a206d"
+      },
+      "seconds": 2.8,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Expose": {
+      "loop": false,
+      "master": {
+        "bytes": 518444,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Expose.wav",
+        "sha256": "7913f7d7d3bacde638a89dbe8164ada6bd863074eaebd05872fd800dff8a5b6d"
+      },
+      "package": {
+        "bytes": 238964,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Expose.uasset",
+        "sha256": "ed38f8140e14caa2c86187851916c8df275fd5a30f9a250394083b44f8144c3e"
+      },
+      "seconds": 3.6,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Expose6": {
+      "loop": false,
+      "master": {
+        "bytes": 864044,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Expose6.wav",
+        "sha256": "7c551921dcf45b2eb3bba93fca9b7b4f609d923888a3df5dff3e36e5bfb7c858"
+      },
+      "package": {
+        "bytes": 382797,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Expose6.uasset",
+        "sha256": "9e91125143a692a875d508ed3922d73a6fd8e6cc2d1df72d6887d04947500f0a"
+      },
+      "seconds": 6.0,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Fall": {
+      "loop": false,
+      "master": {
+        "bytes": 162764,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Fall.wav",
+        "sha256": "11232b0e641d2379f57c020e9a680db298c0930ceaa82a5870a30bfb2a61b97f"
+      },
+      "package": {
+        "bytes": 67824,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Fall.uasset",
+        "sha256": "913ee1dd715f4c964818bcca380ce6c1640c9a42a60de7411e4e78a42a5969e8"
+      },
+      "seconds": 1.13,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_FangHit": {
+      "loop": false,
+      "master": {
+        "bytes": 66284,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_FangHit.wav",
+        "sha256": "71a493f1bd9092f4acb88d04caabc90974a083e51f5df16160e50617aac7cd58"
+      },
+      "package": {
+        "bytes": 35424,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_FangHit.uasset",
+        "sha256": "9dfb55a7970c763d94e675e739d2a50bffb19acb3b16382dc59a892f0f7f64ae"
+      },
+      "seconds": 0.46,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Hurt1": {
+      "loop": false,
+      "master": {
+        "bytes": 98444,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Hurt1.wav",
+        "sha256": "c2c55a8584d7b684d57852a9e46326a8ba0a5788d2b468a34468a7c65214dbab"
+      },
+      "package": {
+        "bytes": 48091,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Hurt1.uasset",
+        "sha256": "5de81e1ca4eb44cffd30f11183fcc75745067dc90cf6d90721f56b4fcf82dcaa"
+      },
+      "seconds": 0.6833,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Hurt2": {
+      "loop": false,
+      "master": {
+        "bytes": 98444,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Hurt2.wav",
+        "sha256": "cbd4048263abb8b95faf0280bf989e8c119867a2aec58a53a85300b57a165538"
+      },
+      "package": {
+        "bytes": 47220,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Hurt2.uasset",
+        "sha256": "f0bc2e8f91a37cb4e5f2201f08750eb2ce0aec55b84aaa35fba007fe1bda895f"
+      },
+      "seconds": 0.6833,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Idle": {
+      "loop": true,
+      "master": {
+        "bytes": 806444,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Idle.wav",
+        "sha256": "e4f3cc84cbc842fd881bff6640462cb75caf46e8ef3e2f63f8df71501c04ef7b"
+      },
+      "package": {
+        "bytes": 352961,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Idle.uasset",
+        "sha256": "88bc12c5918a1227cea8f513792a89cc50a98bcf164ffaeb5687e7677646fa7a"
+      },
+      "seconds": 5.6,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Lift": {
+      "loop": false,
+      "master": {
+        "bytes": 216044,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Lift.wav",
+        "sha256": "7ac35b3ad0bd3a2386d2e92286f4b5236515e8f0bf036a43cf44bb0f1d0c54f8"
+      },
+      "package": {
+        "bytes": 100168,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Lift.uasset",
+        "sha256": "ad5ae5eaeae28ac8e4c77827fb9a22b285c422c96e765ead638b266f9c2790e5"
+      },
+      "seconds": 1.5,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Lunge": {
+      "loop": false,
+      "master": {
+        "bytes": 214002,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Lunge.wav",
+        "sha256": "4a043a4061557917f1c1961d5c1c18e588c73fa4161d67c4ff0c634d55c2e57a"
+      },
+      "package": {
+        "bytes": 107568,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Lunge.uasset",
+        "sha256": "e9e96d6bbc7a3604e0a5790673c2586f550eb06853af38cc81b825e36364a318"
+      },
+      "seconds": 1.4858,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Push": {
+      "loop": false,
+      "master": {
+        "bytes": 158444,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Push.wav",
+        "sha256": "fe88dd3609408d32b5ae695101a65ea17682073dade5c6f8975ca8ae98162966"
+      },
+      "package": {
+        "bytes": 75438,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Push.uasset",
+        "sha256": "0fdd8c409db0d616b5777f41ecaeac28cc7be6be58b5ca0282db03cb3c170031"
+      },
+      "seconds": 1.1,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Rattle": {
+      "loop": false,
+      "master": {
+        "bytes": 116684,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Rattle.wav",
+        "sha256": "64226bb29432325155669ff9630e6cbcdaa0026ce3f503081573f85e1321eedb"
+      },
+      "package": {
+        "bytes": 41994,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Rattle.uasset",
+        "sha256": "f112b2d706e28f9b9725f637a7432dfe168da11261a206910d648156ee200d11"
+      },
+      "seconds": 0.81,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_RearDrop": {
+      "loop": false,
+      "master": {
+        "bytes": 136844,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_RearDrop.wav",
+        "sha256": "65c12852727d5823d8ed07b2e9d4a15af0ea8468f0eb2cc7115d7e98a2a791a6"
+      },
+      "package": {
+        "bytes": 65901,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_RearDrop.uasset",
+        "sha256": "1a7e5108113f97313121b92224e09ecbded7d344f21e3af094491941cf8efeac"
+      },
+      "seconds": 0.95,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Recover": {
+      "loop": false,
+      "master": {
+        "bytes": 103244,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Recover.wav",
+        "sha256": "2e3a8db2f44531a82de9fb1debaa0dd7eda69cd82170eac53d2c869a0f4d2bbd"
+      },
+      "package": {
+        "bytes": 53958,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Recover.uasset",
+        "sha256": "1f97fb8c0d2fbc74588005b3a52df118367cdef18024b9e32bac357e698bba46"
+      },
+      "seconds": 0.7167,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Rush": {
+      "loop": true,
+      "master": {
+        "bytes": 142674,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Rush.wav",
+        "sha256": "7692d3f38975e7c9f680b44856541fa50031f450adeb544887216c6fd03777df"
+      },
+      "package": {
+        "bytes": 70948,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Rush.uasset",
+        "sha256": "034267d69cd9b6dba5cb0c02c52adc2cca93f903914f6454bd1df1cddfda9089"
+      },
+      "seconds": 0.9905,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_ShriekHit": {
+      "loop": false,
+      "master": {
+        "bytes": 51884,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_ShriekHit.wav",
+        "sha256": "85b076a0f97602ce74e7a09a4b652f366a5356c509fe4d0d0bcaf26eba2c53ec"
+      },
+      "package": {
+        "bytes": 17266,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_ShriekHit.uasset",
+        "sha256": "4bdd34cd74a80cb9fb55e22c82ab95c334e4df722f798afd2327b9838628153c"
+      },
+      "seconds": 0.36,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Slam": {
+      "loop": false,
+      "master": {
+        "bytes": 537194,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Slam.wav",
+        "sha256": "5b1e3a4adf5432fb8598aa45b1bf1d261471c18b09bf595d48d0da3087265256"
+      },
+      "package": {
+        "bytes": 256566,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Slam.uasset",
+        "sha256": "bd163bc8a02c42a388a17fce271f7b5eec5908c99a3c459cfaba47e35cd73e31"
+      },
+      "seconds": 3.7302,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_SlamDrop": {
+      "loop": false,
+      "master": {
+        "bytes": 195884,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_SlamDrop.wav",
+        "sha256": "4c69a4471affb9bf32ebd223d995db37c23c35e0290d034e084eb0a7a91fc383"
+      },
+      "package": {
+        "bytes": 70583,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_SlamDrop.uasset",
+        "sha256": "d1e074009beecc64ab40d979a19f6194a955b32ce5b2881145662f536b3c1b75"
+      },
+      "seconds": 1.36,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Start": {
+      "loop": false,
+      "master": {
+        "bytes": 148844,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Start.wav",
+        "sha256": "dfafa3bc5649622014c878e12b6a8e51e51e09e1c24d0f4d12c514b3da9dc547"
+      },
+      "package": {
+        "bytes": 73283,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Start.uasset",
+        "sha256": "b5129181024072964fd4aa74494cc4ab5c757f0e013ed28c77ff1b5b2b4e9891"
+      },
+      "seconds": 1.0333,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Stun": {
+      "loop": true,
+      "master": {
+        "bytes": 345644,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Stun.wav",
+        "sha256": "b4e53a2a43092353e154ca3f55d3a7d4be6598e1250ce7b1ad979fb1f526aa61"
+      },
+      "package": {
+        "bytes": 150912,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Stun.uasset",
+        "sha256": "9a1d8e781d4f4b7f5cb38514fcc607ba511eeb69d3d8f4915f289342e7638aa5"
+      },
+      "seconds": 2.4,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_StunIn": {
+      "loop": false,
+      "master": {
+        "bytes": 67244,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_StunIn.wav",
+        "sha256": "64465ea752476ebe29533a5a5df3444b8db2f7e529b686ca14585b549b3d51b8"
+      },
+      "package": {
+        "bytes": 36193,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_StunIn.uasset",
+        "sha256": "f220b1bff33a1690e0edc0c479dc619bea94ed5d6fad72b493f3521d1bb0315a"
+      },
+      "seconds": 0.4667,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Sweep": {
+      "loop": false,
+      "master": {
+        "bytes": 188898,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Sweep.wav",
+        "sha256": "661e87e624552c0b72b5aad7621f249f76ee23801dbcd0c0b92f2f712552cf68"
+      },
+      "package": {
+        "bytes": 94479,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Sweep.uasset",
+        "sha256": "9be036b68e6404c0f805f644997038823c65f4ab835eddac4ed6e37cb63d45aa"
+      },
+      "seconds": 1.3115,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_SweepDrop": {
+      "loop": false,
+      "master": {
+        "bytes": 136844,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_SweepDrop.wav",
+        "sha256": "c2f6daa2f1d52c5165cf9021004e25ef84beb68402e124911a3e8cf42ab6479f"
+      },
+      "package": {
+        "bytes": 62699,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_SweepDrop.uasset",
+        "sha256": "1af50069e19f316d165896f3c5f1dcb4760485a6a5d9749cebc88df90920989c"
+      },
+      "seconds": 0.95,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_TailFall": {
+      "loop": false,
+      "master": {
+        "bytes": 157004,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_TailFall.wav",
+        "sha256": "c64a619501e2aa6ba082b5cd60e6ca63a047d3415831eddaefc0cb9268d65a78"
+      },
+      "package": {
+        "bytes": 65799,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_TailFall.uasset",
+        "sha256": "5134cd02226dfa090ffe77cc3caf455757af0dac0ce1c710153bfd0e3a7d76aa"
+      },
+      "seconds": 1.09,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_TailHit": {
+      "loop": false,
+      "master": {
+        "bytes": 70604,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_TailHit.wav",
+        "sha256": "bdec9bc1d7434c5a6de288a16c50c5d411e9ea55fc2f94a11c8afb3c1eb0a51a"
+      },
+      "package": {
+        "bytes": 33987,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_TailHit.uasset",
+        "sha256": "0bfd9e986801bd7bed5205a3633aff7f4457d0e21d94e726d159d57ad6a9b442"
+      },
+      "seconds": 0.49,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Audio/R2/SW_BT_Wave": {
+      "loop": false,
+      "master": {
+        "bytes": 118124,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Wave.wav",
+        "sha256": "e21a5e76d96af16b8ba35bf2aade26521433eacaa6fe78175c7c64fccd92ce6f"
+      },
+      "package": {
+        "bytes": 53295,
+        "path": "Content/Monsters/BelltailSerpent/Audio/R2/SW_BT_Wave.uasset",
+        "sha256": "e229594a05f771c6a153067405dceb132254c13a8839837cc26807b6c5e45ae3"
+      },
+      "seconds": 0.82,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/BelltailSerpent/Shriek/RoarR1/SW_BT_ResonantRoar": {
+      "loop": false,
+      "master": {
+        "bytes": 333044,
+        "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/ResonantRoarR1_20261229/Audio/SW_BT_ResonantRoar.wav",
+        "sha256": "aa01860ae84bfd2ffd574b613269fb051a817e8e043538f18a06f8a4d441e3ad"
+      },
+      "package": {
+        "bytes": 142205,
+        "path": "Content/Monsters/BelltailSerpent/Shriek/RoarR1/SW_BT_ResonantRoar.uasset",
+        "sha256": "42b9c4f6a5a400b1d434ae494749f8819c177a2dc8ecac2395cdd337fff36a4e"
+      },
+      "seconds": 2.3125,
+      "users": [
+        "Belltail"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_Alert": {
+      "loop": false,
+      "master": {
+        "bytes": 190124,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_Alert.wav",
+        "sha256": "17539822c703e749f0143ad1cee79bbe81cddbaf8b9a9277778c39bf4fc57b6f"
+      },
+      "package": {
+        "bytes": 83300,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_Alert.uasset",
+        "sha256": "9e178a1d4a16e9f21ae67ffaecf5b2fcb977aba195963893d6863f42c47e27cc"
+      },
+      "seconds": 1.32,
+      "users": [
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_Charge": {
+      "loop": false,
+      "master": {
+        "bytes": 324044,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_Charge.wav",
+        "sha256": "ee113e49ee0939c16327c91dd0ac5d203926528af6d83dcc3c2ec72dcf6f1986"
+      },
+      "package": {
+        "bytes": 159025,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_Charge.uasset",
+        "sha256": "5438f7115c5b65ff07a323becf22c9164768e71dc730fcfd2fc218c64acfc9ee"
+      },
+      "seconds": 2.25,
+      "users": [
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_Death": {
+      "loop": false,
+      "master": {
+        "bytes": 364364,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_Death.wav",
+        "sha256": "d6fc3f776d2e6d48556d1e17dd84de717881e90c5efa9a2e3cee5590e377150b"
+      },
+      "package": {
+        "bytes": 163868,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_Death.uasset",
+        "sha256": "38ea0f1dbba17825588d1443f50f491e300edffbfd26f1a4fb333e5f69f3bf4b"
+      },
+      "seconds": 2.53,
+      "users": [
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_Double": {
+      "loop": false,
+      "master": {
+        "bytes": 252044,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_Double.wav",
+        "sha256": "f604e43eff5e85fe785f4c0633bc408093a8e69f9d172e179710cb56d5263cd0"
+      },
+      "package": {
+        "bytes": 112821,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_Double.uasset",
+        "sha256": "e358c10d2ac83d5e228a59b0a1a3fd9a51bc4f4dd05750422cea0c7ed02feae3"
+      },
+      "seconds": 1.75,
+      "users": [
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_Drop": {
+      "loop": false,
+      "master": {
+        "bytes": 262124,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_Drop.wav",
+        "sha256": "11c7557cd69fd5d7cf25508ead3744b950522d7c60eb376c2f863366eaed4ee9"
+      },
+      "package": {
+        "bytes": 62483,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_Drop.uasset",
+        "sha256": "779b3da09620bb29ec20f101f230e186fddbf91db31344257777174c768bf481"
+      },
+      "seconds": 1.82,
+      "users": [
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_HeavyTouch": {
+      "loop": false,
+      "master": {
+        "bytes": 51884,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_HeavyTouch.wav",
+        "sha256": "c3746699d051732e939fe7e0ca484d84d2bb744f1f2e4831170984e80c3126be"
+      },
+      "package": {
+        "bytes": 25807,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_HeavyTouch.uasset",
+        "sha256": "520977b20cc9283d0ddac385fb50d7336f4ccd1b82ca071956e8599900b7a5eb"
+      },
+      "seconds": 0.36,
+      "users": [
+        "LanternHusk",
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_Hurt1": {
+      "loop": false,
+      "master": {
+        "bytes": 118124,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_Hurt1.wav",
+        "sha256": "086157f0d1173f9ce4e70e468c57f04a2e6227c79e5797916c8317d858abd796"
+      },
+      "package": {
+        "bytes": 40897,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_Hurt1.uasset",
+        "sha256": "93890d3fc258423331d669e5cc75d18ef2d6d5abaf40bcb5666922f7d9b5cc10"
+      },
+      "seconds": 0.82,
+      "users": [
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_Hurt2": {
+      "loop": false,
+      "master": {
+        "bytes": 118124,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_Hurt2.wav",
+        "sha256": "35ff53604b7f11c9b5d2d2e8a8a5862a4249eac2f5861ee2c42383edf05e05e3"
+      },
+      "package": {
+        "bytes": 36783,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_Hurt2.uasset",
+        "sha256": "c69da8863d0eed96fe0bba1e5fbb90ef4313683fdd85b84e6ec7b13a108dbfdc"
+      },
+      "seconds": 0.82,
+      "users": [
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_Idle": {
+      "loop": true,
+      "master": {
+        "bytes": 720044,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_Idle.wav",
+        "sha256": "c0d3dfd2e69686c45740f251de31c35b0fa6b10bc8a9312c6dc0e57139c1767a"
+      },
+      "package": {
+        "bytes": 389158,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_Idle.uasset",
+        "sha256": "e95b7a370a718259cadc79c5b90d9a919018cc7b044efc3bf44d0422328a7108"
+      },
+      "seconds": 5.0,
+      "users": [
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_OrbBreak": {
+      "loop": false,
+      "master": {
+        "bytes": 154124,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_OrbBreak.wav",
+        "sha256": "82af7328445da454d983232605f7bf361711be52a0198311ec167519d0bdd806"
+      },
+      "package": {
+        "bytes": 51917,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_OrbBreak.uasset",
+        "sha256": "253d2ca25eb2493cd4191b5b0a261dcae7ba6cdbf07d8fa095621737b725d422"
+      },
+      "seconds": 1.07,
+      "users": [
+        "LanternHusk",
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_OrbCast": {
+      "loop": false,
+      "master": {
+        "bytes": 210284,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_OrbCast.wav",
+        "sha256": "79342da6ada0f148e21ab3311f89a4cd141586ca76938573f7d0807845fde242"
+      },
+      "package": {
+        "bytes": 82566,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_OrbCast.uasset",
+        "sha256": "b6cbcd9b1084e66ee9b0ac681cc2e0903449246f6df199b32f9afdde16de757a"
+      },
+      "seconds": 1.46,
+      "users": [
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_OrbFlight": {
+      "loop": true,
+      "master": {
+        "bytes": 115244,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_OrbFlight.wav",
+        "sha256": "079e7b264f24a8e2b7fbb0d1dd7ee331ab9d505638e92ad65057b884ddfc939a"
+      },
+      "package": {
+        "bytes": 70611,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_OrbFlight.uasset",
+        "sha256": "ee0e80250a04b6c9b2f5e9069c7a163c9339e811e35cb344ef62a60c2e71a45e"
+      },
+      "seconds": 0.8,
+      "users": [
+        "LanternHusk",
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_Run1": {
+      "loop": false,
+      "master": {
+        "bytes": 69164,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_Run1.wav",
+        "sha256": "0337b67cfba85def0c00426804b09092d8b497a2e28220ce9d8cb5b0d07b0dca"
+      },
+      "package": {
+        "bytes": 30942,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_Run1.uasset",
+        "sha256": "535e0c21ba8fb2e35a979f6a44453c8ae2b8ebfffc0e6961721c8ec375a59f02"
+      },
+      "seconds": 0.48,
+      "users": [
+        "LanternHusk",
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_Run2": {
+      "loop": false,
+      "master": {
+        "bytes": 69164,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_Run2.wav",
+        "sha256": "24131273c74029317aabb699f5ca1aa593038cbdd3c01949fc4ccebaba67f493"
+      },
+      "package": {
+        "bytes": 24382,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_Run2.uasset",
+        "sha256": "efb3d5fc4e4d863a9400b33c2e310c79dffb4cda869416e760d7ba5216327144"
+      },
+      "seconds": 0.48,
+      "users": [
+        "LanternHusk",
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_Run3": {
+      "loop": false,
+      "master": {
+        "bytes": 69164,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_Run3.wav",
+        "sha256": "fdeae03a060cf4f9498bd66205a94fbeeef9000516ed6fb655c02c4ddaae68ae"
+      },
+      "package": {
+        "bytes": 31628,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_Run3.uasset",
+        "sha256": "6a3003fc92301b6206bdb333b9de1b76297f635ee3f4c920742dc350fb6dfc3a"
+      },
+      "seconds": 0.48,
+      "users": [
+        "LanternHusk",
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_Run4": {
+      "loop": false,
+      "master": {
+        "bytes": 69164,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_Run4.wav",
+        "sha256": "21b94b753d7b5f7b7e1a96534c6a589f36ecbb59124d104a08ea765a75d245e9"
+      },
+      "package": {
+        "bytes": 24589,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_Run4.uasset",
+        "sha256": "a477131f74c561917ed0220bf72d81e4e1532f96a3d4016b7743e282ad2d71c7"
+      },
+      "seconds": 0.48,
+      "users": [
+        "LanternHusk",
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_Step1": {
+      "loop": false,
+      "master": {
+        "bytes": 96524,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_Step1.wav",
+        "sha256": "b17cf1e207a0396901be94389bee1a945e838e1c1f7e58b1cc5189efe5a8365b"
+      },
+      "package": {
+        "bytes": 32869,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_Step1.uasset",
+        "sha256": "f834b7baf979d3c998c5b0f000168b532c1066811bf68bd31f8dc9a1859d353e"
+      },
+      "seconds": 0.67,
+      "users": [
+        "LanternHusk",
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_Step2": {
+      "loop": false,
+      "master": {
+        "bytes": 96524,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_Step2.wav",
+        "sha256": "2ca462824557c2c89186df8f8512af8e95ea84ca6ddd7dfff75e9aae0c395b15"
+      },
+      "package": {
+        "bytes": 27651,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_Step2.uasset",
+        "sha256": "e10e9e23dc1d5aaa9df7a96ac16d233d497859a5444b6d75281b33a13243b5b8"
+      },
+      "seconds": 0.67,
+      "users": [
+        "LanternHusk",
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_Step3": {
+      "loop": false,
+      "master": {
+        "bytes": 96524,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_Step3.wav",
+        "sha256": "0d83232a04fa6ed399a131f0fbca4a02d4285a729d494e9ed8614e5d0ca6c88f"
+      },
+      "package": {
+        "bytes": 33851,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_Step3.uasset",
+        "sha256": "99d132b04a56933c53364560b0e303d94136c94faee73ad8cdd487e6091c906c"
+      },
+      "seconds": 0.67,
+      "users": [
+        "LanternHusk",
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_Step4": {
+      "loop": false,
+      "master": {
+        "bytes": 96524,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_Step4.wav",
+        "sha256": "595c1bf4152b3217e73025ea4daedd22cb771a8bae1ab9eaf08c13e5d532f6f4"
+      },
+      "package": {
+        "bytes": 27510,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_Step4.uasset",
+        "sha256": "8f7e9bdd760866ee01f189efe85c879b58806e9d62f9144b32dfb1efa5b31ecc"
+      },
+      "seconds": 0.67,
+      "users": [
+        "LanternHusk",
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_Sweep": {
+      "loop": false,
+      "master": {
+        "bytes": 216044,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_Sweep.wav",
+        "sha256": "0d18d50d831c3bde36a4d468bad11c9483145290e7fb6d698ebdf9c5eeba39c6"
+      },
+      "package": {
+        "bytes": 80886,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_Sweep.uasset",
+        "sha256": "a146d158e20e75ce8f115d0a3163f40d8de50569364003b2ce0dbc17bc7eef23"
+      },
+      "seconds": 1.5,
+      "users": [
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CandleHusk/Audio/R1/SW_CH_Touch": {
+      "loop": false,
+      "master": {
+        "bytes": 51884,
+        "path": "ArtProduction/SourceAssets/Monsters/CandleHusk/Audio/AudioR1_20261229/FinalMasters/SW_CH_Touch.wav",
+        "sha256": "515b7800dc8ada8374abcb5c0eed83e536b710f5013c40f048f1d382335c0d11"
+      },
+      "package": {
+        "bytes": 25759,
+        "path": "Content/Monsters/CandleHusk/Audio/R1/SW_CH_Touch.uasset",
+        "sha256": "c20c2976035c8b3a5feaf75c6cc55ab890a795b7c30abb792c852fb79241da77"
+      },
+      "seconds": 0.36,
+      "users": [
+        "LanternHusk",
+        "CandleHusk"
+      ]
+    },
+    "/Game/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Alert": {
+      "loop": false,
+      "master": {
+        "bytes": 169964,
+        "path": "ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/Audio/AudioR1_20261229/FinalMasters/SW_CAM_Alert.wav",
+        "sha256": "6b6f5c13dff76d5f2098d56ac1df7cf301bba60e9bd77e3f245deecfdccf4b2a"
+      },
+      "package": {
+        "bytes": 50923,
+        "path": "Content/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Alert.uasset",
+        "sha256": "7bfd2a93fb69ab622c1a043f99c0e3238b0307439a861726109ca8095852cec0"
+      },
+      "seconds": 1.18,
+      "users": [
+        "CrimsonAntlerMoth"
+      ]
+    },
+    "/Game/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_AmberWave": {
+      "loop": false,
+      "master": {
+        "bytes": 152684,
+        "path": "ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/Audio/AudioR1_20261229/FinalMasters/SW_CAM_AmberWave.wav",
+        "sha256": "0b6d9eb4ace65b82e934898e8c18fd9864af2fb3058faeac3874ad992f360b2c"
+      },
+      "package": {
+        "bytes": 64008,
+        "path": "Content/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_AmberWave.uasset",
+        "sha256": "a5005a02888a73553ecdb0e9dffe2584479a4a8986dbd8a90b91ba48b51a569f"
+      },
+      "seconds": 1.06,
+      "users": [
+        "CrimsonAntlerMoth"
+      ]
+    },
+    "/Game/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Chase": {
+      "loop": true,
+      "master": {
+        "bytes": 211808,
+        "path": "ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/Audio/AudioR1_20261229/FinalMasters/SW_CAM_Chase.wav",
+        "sha256": "70290ceb9f4b816a75a2ca37c5ddb02471d8aa64e9293221e8d0750a919592eb"
+      },
+      "package": {
+        "bytes": 92664,
+        "path": "Content/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Chase.uasset",
+        "sha256": "c6a690c006a0303de463feb48643097d161640948e0093448d2c24c61713b97a"
+      },
+      "seconds": 1.4706,
+      "users": [
+        "CrimsonAntlerMoth"
+      ]
+    },
+    "/Game/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_ClawHit": {
+      "loop": false,
+      "master": {
+        "bytes": 54764,
+        "path": "ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/Audio/AudioR1_20261229/FinalMasters/SW_CAM_ClawHit.wav",
+        "sha256": "5d79415a10aa2e998fb5a871bb3077e5ba3e74f2d53231e4bf20a0e2af3dbc1c"
+      },
+      "package": {
+        "bytes": 20041,
+        "path": "Content/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_ClawHit.uasset",
+        "sha256": "4347649b98e223f37b33ef8891902fa2a39edd4b57b6a3aaf4bc69dcc8270d87"
+      },
+      "seconds": 0.38,
+      "users": [
+        "CrimsonAntlerMoth"
+      ]
+    },
+    "/Game/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Death": {
+      "loop": false,
+      "master": {
+        "bytes": 351264,
+        "path": "ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/Audio/AudioR1_20261229/FinalMasters/SW_CAM_Death.wav",
+        "sha256": "d165af8c1219b981edebc14a0ec63f98151ff6c57046541ad22c083543e6b74f"
+      },
+      "package": {
+        "bytes": 150275,
+        "path": "Content/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Death.uasset",
+        "sha256": "a37c283c53754c4623a9e2ef93a95de88bdba47e3d4c87a8873f3f5cd7f763b2"
+      },
+      "seconds": 2.439,
+      "users": [
+        "CrimsonAntlerMoth"
+      ]
+    },
+    "/Game/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Dive": {
+      "loop": false,
+      "master": {
+        "bytes": 228338,
+        "path": "ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/Audio/AudioR1_20261229/FinalMasters/SW_CAM_Dive.wav",
+        "sha256": "9c0ef0cb15d452887044909f84f6fa6c23b493a11a120ab48f83899440d0c37b"
+      },
+      "package": {
+        "bytes": 105940,
+        "path": "Content/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Dive.uasset",
+        "sha256": "03e12a525bd185695d82b4d6bb6d8f657b9c5bbcac5f8434bfa9f97852158586"
+      },
+      "seconds": 1.5854,
+      "users": [
+        "CrimsonAntlerMoth"
+      ]
+    },
+    "/Game/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Downed": {
+      "loop": true,
+      "master": {
+        "bytes": 281022,
+        "path": "ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/Audio/AudioR1_20261229/FinalMasters/SW_CAM_Downed.wav",
+        "sha256": "293734625c47352ada3814ef8e336519d82949de1b84ac4af762157721e9f8e8"
+      },
+      "package": {
+        "bytes": 97117,
+        "path": "Content/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Downed.uasset",
+        "sha256": "1b51aca203f34d192086462390842bab47e97f19dde1fc09212f6eb792447b6f"
+      },
+      "seconds": 1.9512,
+      "users": [
+        "CrimsonAntlerMoth"
+      ]
+    },
+    "/Game/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Gust": {
+      "loop": false,
+      "master": {
+        "bytes": 245898,
+        "path": "ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/Audio/AudioR1_20261229/FinalMasters/SW_CAM_Gust.wav",
+        "sha256": "262080beccc03d1e9bd581539328a56572a3c2dc749fe4720fd295d2cc0c8bd0"
+      },
+      "package": {
+        "bytes": 113350,
+        "path": "Content/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Gust.uasset",
+        "sha256": "f0c100ee6768fe352b884a67811f8bc7bad03a9391921f869958defa6159c3cb"
+      },
+      "seconds": 1.7073,
+      "users": [
+        "CrimsonAntlerMoth"
+      ]
+    },
+    "/Game/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_HornHit": {
+      "loop": false,
+      "master": {
+        "bytes": 80684,
+        "path": "ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/Audio/AudioR1_20261229/FinalMasters/SW_CAM_HornHit.wav",
+        "sha256": "2a1dccf6b55268fe1f94e510c0900e6a0b09f16e320501aca53631af2cfd9593"
+      },
+      "package": {
+        "bytes": 35701,
+        "path": "Content/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_HornHit.uasset",
+        "sha256": "247c1361bfd9840341f9fc3b8e60157f4a4a254bd7ac9e7927ea0875f2aba753"
+      },
+      "seconds": 0.56,
+      "users": [
+        "CrimsonAntlerMoth"
+      ]
+    },
+    "/Game/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Hover": {
+      "loop": true,
+      "master": {
+        "bytes": 338868,
+        "path": "ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/Audio/AudioR1_20261229/FinalMasters/SW_CAM_Hover.wav",
+        "sha256": "8f00b05a1006badd9eaefc4295fc55467fdbd8ee0a7094e446d58ebb60105be7"
+      },
+      "package": {
+        "bytes": 136108,
+        "path": "Content/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Hover.uasset",
+        "sha256": "68de375a8ea6174b8ed74d548123f72641f89bbb5db938f3b432946969f6d48e"
+      },
+      "seconds": 2.3529,
+      "users": [
+        "CrimsonAntlerMoth"
+      ]
+    },
+    "/Game/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Hurt1": {
+      "loop": false,
+      "master": {
+        "bytes": 101690,
+        "path": "ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/Audio/AudioR1_20261229/FinalMasters/SW_CAM_Hurt1.wav",
+        "sha256": "42ee74211a90c7d7bc43cd23afeb298fb2b95ecdcd8795076beebfe7945c9ca8"
+      },
+      "package": {
+        "bytes": 47470,
+        "path": "Content/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Hurt1.uasset",
+        "sha256": "b1bf64d8b4ab158d1bfed7364918421e46425bf8ae8a67bbe12ba34ac9fa3c6a"
+      },
+      "seconds": 0.7059,
+      "users": [
+        "CrimsonAntlerMoth"
+      ]
+    },
+    "/Game/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Hurt2": {
+      "loop": false,
+      "master": {
+        "bytes": 101690,
+        "path": "ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/Audio/AudioR1_20261229/FinalMasters/SW_CAM_Hurt2.wav",
+        "sha256": "9d081254cec67d5981f39769e98872b5fe74e014ac1fe7321712ec169d699cf2"
+      },
+      "package": {
+        "bytes": 44030,
+        "path": "Content/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Hurt2.uasset",
+        "sha256": "16b5dc99f26ccc33f017362a17297ced07564c842d76b781ebe92e8df285b453"
+      },
+      "seconds": 0.7059,
+      "users": [
+        "CrimsonAntlerMoth"
+      ]
+    },
+    "/Game/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Knockdown": {
+      "loop": false,
+      "master": {
+        "bytes": 210776,
+        "path": "ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/Audio/AudioR1_20261229/FinalMasters/SW_CAM_Knockdown.wav",
+        "sha256": "08ada1ca44c2cf376f02805c450406980454096725fcf0d676bfdcf4faad7a28"
+      },
+      "package": {
+        "bytes": 102099,
+        "path": "Content/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Knockdown.uasset",
+        "sha256": "10206c3141216668a0bc21603a2c4bfc053c4ebbeebffc15cd54fe85d1599751"
+      },
+      "seconds": 1.4634,
+      "users": [
+        "CrimsonAntlerMoth"
+      ]
+    },
+    "/Game/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Lullaby": {
+      "loop": false,
+      "master": {
+        "bytes": 351264,
+        "path": "ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/Audio/AudioR1_20261229/FinalMasters/SW_CAM_Lullaby.wav",
+        "sha256": "d485ae312fc18858f11901c6360ad357c8743d3bd42105653f51efd194e6e8fd"
+      },
+      "package": {
+        "bytes": 136425,
+        "path": "Content/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Lullaby.uasset",
+        "sha256": "614d895b8c005c26da637694812cc541547caf379702a4e3623c5be38437f99e"
+      },
+      "seconds": 2.439,
+      "users": [
+        "CrimsonAntlerMoth"
+      ]
+    },
+    "/Game/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Pollen": {
+      "loop": false,
+      "master": {
+        "bytes": 403244,
+        "path": "ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/Audio/AudioR1_20261229/FinalMasters/SW_CAM_Pollen.wav",
+        "sha256": "3297e1b0572ef2ff257158b5567adce2eee58a17ec3f804c1b7f4e97f72fcdd9"
+      },
+      "package": {
+        "bytes": 206914,
+        "path": "Content/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Pollen.uasset",
+        "sha256": "4a17ca8faeb3557c56fbbcfef51eb80d7459f962e9a95294859a4425d3f21f50"
+      },
+      "seconds": 2.8,
+      "users": [
+        "CrimsonAntlerMoth"
+      ]
+    },
+    "/Game/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Ram": {
+      "loop": false,
+      "master": {
+        "bytes": 210776,
+        "path": "ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/Audio/AudioR1_20261229/FinalMasters/SW_CAM_Ram.wav",
+        "sha256": "a2b79fa60f72e1cec11a0617f1051e038f1e3ed50f318cddd8e1693ae7df1ea5"
+      },
+      "package": {
+        "bytes": 82676,
+        "path": "Content/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Ram.uasset",
+        "sha256": "b9a2719705a5b8aa48b5bb5e2088eeca00050a22cff425cd9c8814207e829d96"
+      },
+      "seconds": 1.4634,
+      "users": [
+        "CrimsonAntlerMoth"
+      ]
+    },
+    "/Game/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Recover": {
+      "loop": false,
+      "master": {
+        "bytes": 245898,
+        "path": "ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/Audio/AudioR1_20261229/FinalMasters/SW_CAM_Recover.wav",
+        "sha256": "ce2819f8946a419acae7510a8cf57f59fd81a095d6c03fdd0f2e606a0efb64eb"
+      },
+      "package": {
+        "bytes": 102590,
+        "path": "Content/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Recover.uasset",
+        "sha256": "715ad188117fb79016a369a658eb5771ee7b769563a1d32f346ee383feed4be3"
+      },
+      "seconds": 1.7073,
+      "users": [
+        "CrimsonAntlerMoth"
+      ]
+    },
+    "/Game/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Stun": {
+      "loop": true,
+      "master": {
+        "bytes": 271104,
+        "path": "ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/Audio/AudioR1_20261229/FinalMasters/SW_CAM_Stun.wav",
+        "sha256": "52429a8b5652cbe76b9f93c2636b964c0d4e7f61dc6cedc338aada3b9ffc3036"
+      },
+      "package": {
+        "bytes": 100527,
+        "path": "Content/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Stun.uasset",
+        "sha256": "f11217f29a1044c8a0dcdffab29c216f86fa0c823114efc74ef679af753f1e29"
+      },
+      "seconds": 1.8824,
+      "users": [
+        "CrimsonAntlerMoth"
+      ]
+    },
+    "/Game/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Sweep": {
+      "loop": false,
+      "master": {
+        "bytes": 245898,
+        "path": "ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/Audio/AudioR1_20261229/FinalMasters/SW_CAM_Sweep.wav",
+        "sha256": "569caeac72df8fce685966e0d920f5f1f5341e03e18106fd5908d1f40d1f38c7"
+      },
+      "package": {
+        "bytes": 106962,
+        "path": "Content/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_Sweep.uasset",
+        "sha256": "8ea7df099d96bfe21c647a04da3bcd18ea663029691791447fcb3d2e06019290"
+      },
+      "seconds": 1.7073,
+      "users": [
+        "CrimsonAntlerMoth"
+      ]
+    },
+    "/Game/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_WindFront": {
+      "loop": false,
+      "master": {
+        "bytes": 92204,
+        "path": "ArtProduction/SourceAssets/Monsters/CrimsonAntlerMoth/Audio/AudioR1_20261229/FinalMasters/SW_CAM_WindFront.wav",
+        "sha256": "def8c8715587cc5d9f709380559872badcd6e0ed15239d51daba586545ef22b0"
+      },
+      "package": {
+        "bytes": 42771,
+        "path": "Content/Monsters/CrimsonAntlerMoth/Audio/R1/SW_CAM_WindFront.uasset",
+        "sha256": "da3631c0022b2765bb5de8acb1d6e255d0b2f97e81c467683d2f7fc3f996a9ee"
+      },
+      "seconds": 0.64,
+      "users": [
+        "CrimsonAntlerMoth"
+      ]
+    },
+    "/Game/Monsters/LanternHusk/Audio/R1/SW_LH_Alert": {
+      "loop": false,
+      "master": {
+        "bytes": 204524,
+        "path": "ArtProduction/SourceAssets/Monsters/LanternHusk/Audio/AudioR1_20261229/FinalMasters/SW_LH_Alert.wav",
+        "sha256": "ba3cfcc1da15d47886e68a5750ee042937aca319a64270bac543b99b714f3423"
+      },
+      "package": {
+        "bytes": 65972,
+        "path": "Content/Monsters/LanternHusk/Audio/R1/SW_LH_Alert.uasset",
+        "sha256": "7deb93a047d9e0cfcc5f0be89860888bc4623adb83add19a953ac82d649f1955"
+      },
+      "seconds": 1.42,
+      "users": [
+        "LanternHusk"
+      ]
+    },
+    "/Game/Monsters/LanternHusk/Audio/R1/SW_LH_Axe": {
+      "loop": false,
+      "master": {
+        "bytes": 223244,
+        "path": "ArtProduction/SourceAssets/Monsters/LanternHusk/Audio/AudioR1_20261229/FinalMasters/SW_LH_Axe.wav",
+        "sha256": "45fd92cbe6b820c918072765127056854cb43dd9101aceef63c59ac046ec8a77"
+      },
+      "package": {
+        "bytes": 101394,
+        "path": "Content/Monsters/LanternHusk/Audio/R1/SW_LH_Axe.uasset",
+        "sha256": "216b6bf173ee1a81ea0214de9475b8e50c305fa210b998251a73e46b34fd1aef"
+      },
+      "seconds": 1.55,
+      "users": [
+        "LanternHusk"
+      ]
+    },
+    "/Game/Monsters/LanternHusk/Audio/R1/SW_LH_Cage": {
+      "loop": false,
+      "master": {
+        "bytes": 223244,
+        "path": "ArtProduction/SourceAssets/Monsters/LanternHusk/Audio/AudioR1_20261229/FinalMasters/SW_LH_Cage.wav",
+        "sha256": "308b651bfd4b8df506db4203b7e451b3d033d2b89b1ebaee785005d2ff5d15b2"
+      },
+      "package": {
+        "bytes": 58657,
+        "path": "Content/Monsters/LanternHusk/Audio/R1/SW_LH_Cage.uasset",
+        "sha256": "9e00ea52f1f333b1cdef38de700bb7432ef157bead8959eba9a151a1a125a8c5"
+      },
+      "seconds": 1.55,
+      "users": [
+        "LanternHusk"
+      ]
+    },
+    "/Game/Monsters/LanternHusk/Audio/R1/SW_LH_Cast": {
+      "loop": false,
+      "master": {
+        "bytes": 216044,
+        "path": "ArtProduction/SourceAssets/Monsters/LanternHusk/Audio/AudioR1_20261229/FinalMasters/SW_LH_Cast.wav",
+        "sha256": "fe1343b59122b8cb08ee0f5ed707d0517415f29649e87df0973612f59bcc8507"
+      },
+      "package": {
+        "bytes": 84601,
+        "path": "Content/Monsters/LanternHusk/Audio/R1/SW_LH_Cast.uasset",
+        "sha256": "bf4c3ba95760d8ea4934b332253dcb5a42a37fa6f7696709f3cb582888614989"
+      },
+      "seconds": 1.5,
+      "users": [
+        "LanternHusk"
+      ]
+    },
+    "/Game/Monsters/LanternHusk/Audio/R1/SW_LH_Death": {
+      "loop": false,
+      "master": {
+        "bytes": 321164,
+        "path": "ArtProduction/SourceAssets/Monsters/LanternHusk/Audio/AudioR1_20261229/FinalMasters/SW_LH_Death.wav",
+        "sha256": "f204bbfbb3b86a429072f3665e178fc73f220f8a2c8eb1cc2b77673e034adb4c"
+      },
+      "package": {
+        "bytes": 158073,
+        "path": "Content/Monsters/LanternHusk/Audio/R1/SW_LH_Death.uasset",
+        "sha256": "ac0011ea6b9e54b0baf5edbcb5eece6877748f8d8951b2ad10b972993a36cbb2"
+      },
+      "seconds": 2.23,
+      "users": [
+        "LanternHusk"
+      ]
+    },
+    "/Game/Monsters/LanternHusk/Audio/R1/SW_LH_Hook": {
+      "loop": false,
+      "master": {
+        "bytes": 180044,
+        "path": "ArtProduction/SourceAssets/Monsters/LanternHusk/Audio/AudioR1_20261229/FinalMasters/SW_LH_Hook.wav",
+        "sha256": "5b6d62dc1b7094bf3e00311bb37d70abd0cece6c4f26e828876aaded61a84d6d"
+      },
+      "package": {
+        "bytes": 82647,
+        "path": "Content/Monsters/LanternHusk/Audio/R1/SW_LH_Hook.uasset",
+        "sha256": "07f7383c776dec20b08c4cf84711d618f3435d7dc29a40d1331b5bbe9cffd39b"
+      },
+      "seconds": 1.25,
+      "users": [
+        "LanternHusk"
+      ]
+    },
+    "/Game/Monsters/LanternHusk/Audio/R1/SW_LH_Hurt1": {
+      "loop": false,
+      "master": {
+        "bytes": 136844,
+        "path": "ArtProduction/SourceAssets/Monsters/LanternHusk/Audio/AudioR1_20261229/FinalMasters/SW_LH_Hurt1.wav",
+        "sha256": "0be433d2e0e10f22c4e3fe2ab659a482803c701e0f435bf45fe1223e53dd6e50"
+      },
+      "package": {
+        "bytes": 43993,
+        "path": "Content/Monsters/LanternHusk/Audio/R1/SW_LH_Hurt1.uasset",
+        "sha256": "69fd3103711178c04244717e3bb02a3df9a0834ccd2bdd6b0cb238fc484b8d5a"
+      },
+      "seconds": 0.95,
+      "users": [
+        "LanternHusk"
+      ]
+    },
+    "/Game/Monsters/LanternHusk/Audio/R1/SW_LH_Hurt2": {
+      "loop": false,
+      "master": {
+        "bytes": 136844,
+        "path": "ArtProduction/SourceAssets/Monsters/LanternHusk/Audio/AudioR1_20261229/FinalMasters/SW_LH_Hurt2.wav",
+        "sha256": "7f32881c4d44b19e754773998a4e9cb78217ed41c4f37a73818970617db0a490"
+      },
+      "package": {
+        "bytes": 39878,
+        "path": "Content/Monsters/LanternHusk/Audio/R1/SW_LH_Hurt2.uasset",
+        "sha256": "1f9c8fd55e99e55f485bdb3b36c080615fe5bf2e980a7935c651dc576faf9a2b"
+      },
+      "seconds": 0.95,
+      "users": [
+        "LanternHusk"
+      ]
+    },
+    "/Game/Monsters/LanternHusk/Audio/R1/SW_LH_Idle": {
+      "loop": true,
+      "master": {
+        "bytes": 1036844,
+        "path": "ArtProduction/SourceAssets/Monsters/LanternHusk/Audio/AudioR1_20261229/FinalMasters/SW_LH_Idle.wav",
+        "sha256": "fa1ec23e66a69473f39d58a03f778150634a88291c4b892c82af3e348a9e8036"
+      },
+      "package": {
+        "bytes": 531218,
+        "path": "Content/Monsters/LanternHusk/Audio/R1/SW_LH_Idle.uasset",
+        "sha256": "b8cac8b49142e5651730761d44d6cd9e6f4d9a6c63cdc5ff7036684516bd34d2"
+      },
+      "seconds": 7.2,
+      "users": [
+        "LanternHusk"
+      ]
+    },
+    "/Game/Monsters/LanternHusk/Audio/R1/SW_LH_Rattle": {
+      "loop": false,
+      "master": {
+        "bytes": 115244,
+        "path": "ArtProduction/SourceAssets/Monsters/LanternHusk/Audio/AudioR1_20261229/FinalMasters/SW_LH_Rattle.wav",
+        "sha256": "6d8c7c06b5878c300fcacde13f1f5d5fee28f972285c9a35d7cf0e68681604b2"
+      },
+      "package": {
+        "bytes": 29651,
+        "path": "Content/Monsters/LanternHusk/Audio/R1/SW_LH_Rattle.uasset",
+        "sha256": "61ec64fb04ca24df183cb48bc6e993afdd4f18a1802834257637f0148fca2ef6"
+      },
+      "seconds": 0.8,
+      "users": [
+        "LanternHusk"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Alert": {
+      "loop": false,
+      "master": {
+        "bytes": 198764,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Alert.wav",
+        "sha256": "16a6625af14b780bd8f3313849d759c45525a0bf543330605cbeb40c9a55cbfe"
+      },
+      "package": {
+        "bytes": 82374,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Alert.uasset",
+        "sha256": "543faf9d78b391e78f013b828c85ae76c884b2ed8d05b3951c6052f386831e57"
+      },
+      "seconds": 1.38,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Backstep": {
+      "loop": false,
+      "master": {
+        "bytes": 172844,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Backstep.wav",
+        "sha256": "4febfb4804483409c744397fceec7d1eca5e9d708feedfd520a0b79002153e73"
+      },
+      "package": {
+        "bytes": 78811,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Backstep.uasset",
+        "sha256": "b7894fa8e3ffdca6c78f2dcdf8c313d61320f843c93e701af4c0d508fb1d3f81"
+      },
+      "seconds": 1.2,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Catch": {
+      "loop": false,
+      "master": {
+        "bytes": 118124,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Catch.wav",
+        "sha256": "11332712fc099427bc33b9fbba7c03485b038abdb985493dec36001bcb6f9d73"
+      },
+      "package": {
+        "bytes": 50354,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Catch.uasset",
+        "sha256": "0b940c51ba0a4fb4bdf96c9723174761da1c9f1c0518656926c06187dcbe4696"
+      },
+      "seconds": 0.82,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_ClawHit": {
+      "loop": false,
+      "master": {
+        "bytes": 61964,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_ClawHit.wav",
+        "sha256": "e5b25579b48629843bb3b04bce71fb72bd38d3d0bd2f024cca8ede2b05085f26"
+      },
+      "package": {
+        "bytes": 26396,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_ClawHit.uasset",
+        "sha256": "6114d86c39af28258eb6fdd1f3b84e83256df4ca79da5f6550fc48dc119823f3"
+      },
+      "seconds": 0.43,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Combo": {
+      "loop": false,
+      "master": {
+        "bytes": 360044,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Combo.wav",
+        "sha256": "8b218ee03b704b9f4e0f2f4c0a5c9c735e27d9cc0877217eb0701a1fd954db9f"
+      },
+      "package": {
+        "bytes": 168215,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Combo.uasset",
+        "sha256": "1d4174113b362295e7fa80d704c9aa4327e2f5f280220a6991db5ba45789d18a"
+      },
+      "seconds": 2.5,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Death": {
+      "loop": false,
+      "master": {
+        "bytes": 345644,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Death.wav",
+        "sha256": "cbb18dd1c9219e3e150201774ad52cb9d1114d60014a90bc3512a2a24235263c"
+      },
+      "package": {
+        "bytes": 144999,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Death.uasset",
+        "sha256": "d04c2ff909937ec9bca9b1b9d018b83ae2bcbbee06526d8279c07e97ea718059"
+      },
+      "seconds": 2.4,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Down": {
+      "loop": true,
+      "master": {
+        "bytes": 288044,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Down.wav",
+        "sha256": "ea9ce4d7b83453682492cdf5545254bea48c4e4103a3f8b67b788b14298057f9"
+      },
+      "package": {
+        "bytes": 121937,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Down.uasset",
+        "sha256": "be0ce8cf3b2944a5d8606a218607755bef3291ea8e9d93e47c97870bba465771"
+      },
+      "seconds": 2.0,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Flight": {
+      "loop": false,
+      "master": {
+        "bytes": 89324,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Flight.wav",
+        "sha256": "d15bb1f7c3b32bc092b043d9b1d632c17a85c3d4ebca975d45aa88c14bd09f6b"
+      },
+      "package": {
+        "bytes": 44439,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Flight.uasset",
+        "sha256": "8356028043e8b8d9d04407b955259716c99069f5c7083301ea1c9f241d0887e9"
+      },
+      "seconds": 0.62,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_GetUp": {
+      "loop": false,
+      "master": {
+        "bytes": 345644,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_GetUp.wav",
+        "sha256": "c069f4a995e82731b8a3d29e2ee0167f50b2ac15d2e6cd9c8e066e6df1887b14"
+      },
+      "package": {
+        "bytes": 147653,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_GetUp.uasset",
+        "sha256": "b8434ff94b1f0768fbb86c73e93b38d861c907ddc178128f33301d687bfb2452"
+      },
+      "seconds": 2.4,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Hurt1": {
+      "loop": false,
+      "master": {
+        "bytes": 93644,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Hurt1.wav",
+        "sha256": "4ad24c9406ae040b08af565baf33bbf202379c5be3d4a29903fc134dfcb6ad59"
+      },
+      "package": {
+        "bytes": 37922,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Hurt1.uasset",
+        "sha256": "471632b4d44996e470f62e5c3f898551a6ddc9fb9de3697dc7e1ab92f83ec299"
+      },
+      "seconds": 0.65,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Hurt2": {
+      "loop": false,
+      "master": {
+        "bytes": 93644,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Hurt2.wav",
+        "sha256": "82588002bc1e4be27ab24828c6e0aca326299fcb72b7f4c35db5a45b6b069fcc"
+      },
+      "package": {
+        "bytes": 38454,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Hurt2.uasset",
+        "sha256": "7ac055eda50cab7ce8dee2fb2dce0496600ffc707406895fdc7edff76d2d752c"
+      },
+      "seconds": 0.65,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Idle": {
+      "loop": true,
+      "master": {
+        "bytes": 921644,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Idle.wav",
+        "sha256": "3e2302edcc230112c70b4f835df598c4dc84e659adbd862a1ad8555541a31785"
+      },
+      "package": {
+        "bytes": 364182,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Idle.uasset",
+        "sha256": "db81f90af6e5f179f9169c3ef9f0faf3c821fd5ad36195d769ad19a0cde85378"
+      },
+      "seconds": 6.4,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Knockdown": {
+      "loop": false,
+      "master": {
+        "bytes": 194444,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Knockdown.wav",
+        "sha256": "92981f2848d7bfad99d1d241bb4e17de99b76426720be1bd7c1003e913652eb8"
+      },
+      "package": {
+        "bytes": 75220,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Knockdown.uasset",
+        "sha256": "682dc9d97e77936473013ad89c35406c9251e6b722eb43bdcdfdac96eb6e3bd4"
+      },
+      "seconds": 1.35,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Land": {
+      "loop": false,
+      "master": {
+        "bytes": 108044,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Land.wav",
+        "sha256": "b58f79071998781eb1ee7237e437a9ca43e2f9dca28679c7e098ecc971cd848a"
+      },
+      "package": {
+        "bytes": 37876,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Land.uasset",
+        "sha256": "9f56ff375a23e164984eea15048719fdf99270a508cc0b2ba5f12ad13dc6a4c5"
+      },
+      "seconds": 0.75,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Left": {
+      "loop": false,
+      "master": {
+        "bytes": 223244,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Left.wav",
+        "sha256": "5998d364a42cf4881f6977154f28dec1f573cad3664cbbbcd1648fc6b5271cf1"
+      },
+      "package": {
+        "bytes": 100054,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Left.uasset",
+        "sha256": "587dc10919239070c4fc816f1d579d4e93006669a74ee9324133bcde2b0d26d5"
+      },
+      "seconds": 1.55,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Pin": {
+      "loop": false,
+      "master": {
+        "bytes": 518444,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Pin.wav",
+        "sha256": "aca873268527f9df1f3ad48556c004044dc96a7d01a4e27e3dda0acfedb9fbdb"
+      },
+      "package": {
+        "bytes": 263699,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Pin.uasset",
+        "sha256": "b79ec8554454c842959a7c245e26b373609cd2b8009b85aca71d3cfdafb96ab7"
+      },
+      "seconds": 3.6,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Right": {
+      "loop": false,
+      "master": {
+        "bytes": 223244,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Right.wav",
+        "sha256": "c63e4d2e9916969768ebb93064e752379be643629dd378b473798b6fc19ab38f"
+      },
+      "package": {
+        "bytes": 92976,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Right.uasset",
+        "sha256": "6d438d3cf29465c9903d013d89c12d124b8b5276900764d1ece01f47acac3579"
+      },
+      "seconds": 1.55,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_RingFall": {
+      "loop": false,
+      "master": {
+        "bytes": 196604,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_RingFall.wav",
+        "sha256": "12049e4b0795efebe2038bb93ca3e3256216f9d9db69f94dcd9a547813aed458"
+      },
+      "package": {
+        "bytes": 61502,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_RingFall.uasset",
+        "sha256": "051ee95d9c87fe67a3fa6adb49ebd016582d61bea73f7e68489ab513db266822"
+      },
+      "seconds": 1.365,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_RingHit": {
+      "loop": false,
+      "master": {
+        "bytes": 86444,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_RingHit.wav",
+        "sha256": "b9a83bdb3b546e4d42d934e23cd8e7e8a7ce4a2b5c74533aa1a7bb488676a426"
+      },
+      "package": {
+        "bytes": 35376,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_RingHit.uasset",
+        "sha256": "7c3ca66151583c78742ce8265d3fc0fa38f7ef084af55347f96aefd072749bc2"
+      },
+      "seconds": 0.6,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Run1": {
+      "loop": false,
+      "master": {
+        "bytes": 73772,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Run1.wav",
+        "sha256": "59f87da20877ec67491eaf7b57f437e7810e15e92ed75a7dcc1020510b0a1624"
+      },
+      "package": {
+        "bytes": 36143,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Run1.uasset",
+        "sha256": "01578ccbcbabd555cdb8d3900272fc0a20acc2fd5954f7f59c17c4cfc3ef9191"
+      },
+      "seconds": 0.512,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Run2": {
+      "loop": false,
+      "master": {
+        "bytes": 73772,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Run2.wav",
+        "sha256": "9446fa84ab2707b1a81a3d8cd2b4ba103d10a9c0ddea97e0d3c1c928a093aebf"
+      },
+      "package": {
+        "bytes": 35693,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Run2.uasset",
+        "sha256": "b1e7837b0485a7dd3bcd5d9df2dcca0d3d00f8fd3de7beb92cefdaa8476e39dd"
+      },
+      "seconds": 0.512,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Run3": {
+      "loop": false,
+      "master": {
+        "bytes": 73772,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Run3.wav",
+        "sha256": "67fba4ec9304a72efb992e1e8465d1f24eaac339909faee2176f4d295a838e4c"
+      },
+      "package": {
+        "bytes": 35058,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Run3.uasset",
+        "sha256": "c1be6bfe6992d7748bfe344d0aa15954f1f07ec4696cb37b0ad76f5df18caaa2"
+      },
+      "seconds": 0.512,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Run4": {
+      "loop": false,
+      "master": {
+        "bytes": 73772,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Run4.wav",
+        "sha256": "3844e9de078aee3c3f62393bdb350c0bc65b8b09643624d8b2ccf822e19ee07d"
+      },
+      "package": {
+        "bytes": 35803,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Run4.uasset",
+        "sha256": "4d75a72be0f20435478565d2a726482da698d93dec3a3d575bba544072cdf733"
+      },
+      "seconds": 0.512,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Stun": {
+      "loop": true,
+      "master": {
+        "bytes": 345644,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Stun.wav",
+        "sha256": "90e9fd54f1871cb3b8a1dcdad3b9d991eeee3ec8b1519b38d9cbf08d1599385b"
+      },
+      "package": {
+        "bytes": 136473,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Stun.uasset",
+        "sha256": "ea4c37a138f9bfc587bb274242eb360bd9794eef1dc1108b0918f8935f0c74b7"
+      },
+      "seconds": 2.4,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Walk1": {
+      "loop": false,
+      "master": {
+        "bytes": 98396,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Walk1.wav",
+        "sha256": "71212f8fb03b593c80d363da6449f4e8972b9514b0df88f8399e01185b8a41dd"
+      },
+      "package": {
+        "bytes": 39105,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Walk1.uasset",
+        "sha256": "a938f9710991a5d6b11f4eb03d788c353a9dd0e1dae04f49b8e922b2ba71beeb"
+      },
+      "seconds": 0.683,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Walk2": {
+      "loop": false,
+      "master": {
+        "bytes": 98396,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Walk2.wav",
+        "sha256": "7b9ea87f528d520063c022b234dd165f03f72c70ded657eae71e4729a9b0dde3"
+      },
+      "package": {
+        "bytes": 37822,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Walk2.uasset",
+        "sha256": "11a574bae58d27ff5d3c5ab5114ede4945cb896c6ef88725650176cf6deff657"
+      },
+      "seconds": 0.683,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Walk3": {
+      "loop": false,
+      "master": {
+        "bytes": 98396,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Walk3.wav",
+        "sha256": "a9cc5b57799d9598aa1b9dd515fa99b0d61c8ca29d4c073f087e0f9bc630708a"
+      },
+      "package": {
+        "bytes": 37546,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Walk3.uasset",
+        "sha256": "daa3a457a4918a4563f723692233f383ec1541d06a3a1c52456fbd42b659afb6"
+      },
+      "seconds": 0.683,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Walk4": {
+      "loop": false,
+      "master": {
+        "bytes": 98396,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Walk4.wav",
+        "sha256": "4fa4c6c2eb959da431410e4490fc74957aa7ca6cd95e961aa6e7fc7780eb4657"
+      },
+      "package": {
+        "bytes": 37438,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Walk4.uasset",
+        "sha256": "67ff88c00d8d74d52c90a385584156b4c910186be0f1abe16cfda410a3c348fe"
+      },
+      "seconds": 0.683,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Whiff": {
+      "loop": false,
+      "master": {
+        "bytes": 122444,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Whiff.wav",
+        "sha256": "1cec423ba7566679bc20e816b9bcc7ac56a00c93bd51eb6e08276bafd2e65067"
+      },
+      "package": {
+        "bytes": 43706,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Whiff.uasset",
+        "sha256": "f8345e25bb505849ae9a9f5d8fe9af5c25502c929876ae6ee2189c96faacff16"
+      },
+      "seconds": 0.85,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_WideSpray": {
+      "loop": false,
+      "master": {
+        "bytes": 504044,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_WideSpray.wav",
+        "sha256": "08fde57a178e765d55cf4211a12c744dad6a9ff7a4ea1508ae6f7e70c4d8b359"
+      },
+      "package": {
+        "bytes": 237138,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_WideSpray.uasset",
+        "sha256": "d952e3cc3b4c7aa57f6a82283c8b7dc13af903bc4b9cc2b7caa851557bcca1d0"
+      },
+      "seconds": 3.5,
+      "users": [
+        "SteleCantor"
+      ]
+    },
+    "/Game/Monsters/SteleCantor/Audio/R1/SW_SC_Windup": {
+      "loop": false,
+      "master": {
+        "bytes": 129644,
+        "path": "ArtProduction/SourceAssets/Monsters/SteleCantor/Audio/AudioR1_20261229/FinalMasters/SW_SC_Windup.wav",
+        "sha256": "1373abd7364a8a6bc449f363a9256f3f8429146f411cf9b4a5dea358de1676c2"
+      },
+      "package": {
+        "bytes": 70718,
+        "path": "Content/Monsters/SteleCantor/Audio/R1/SW_SC_Windup.uasset",
+        "sha256": "64212472b966797f443723bd687475f571628f223cb358efc742d86d18508d04"
+      },
+      "seconds": 0.9,
+      "users": [
+        "SteleCantor"
+      ]
+    }
+  },
+  "effects": {
+    "/Game/Monsters/BelltailSerpent/Shriek/RoarR1/M_BT_RoarImpact": {
+      "bytes": 7433,
+      "path": "Content/Monsters/BelltailSerpent/Shriek/RoarR1/M_BT_RoarImpact.uasset",
+      "sha256": "2e407ddc9b3a8048b7e41ff8114d740dba32bb404e66fa7cc5e0ebfb313aee1e"
+    },
+    "/Game/Monsters/BelltailSerpent/Shriek/V5/M_BT5_RoarCrest": {
+      "bytes": 25815,
+      "path": "Content/Monsters/BelltailSerpent/Shriek/V5/M_BT5_RoarCrest.uasset",
+      "sha256": "7ffda04102ffd52fda768464680dc77bf8b6c347135aa7f54f55b7d42ff1d9a2"
+    },
+    "/Game/Monsters/BelltailSerpent/Shriek/V5/M_BT5_Throat": {
+      "bytes": 12488,
+      "path": "Content/Monsters/BelltailSerpent/Shriek/V5/M_BT5_Throat.uasset",
+      "sha256": "18d446ffda4f3fc7795e46c98887d43cb93c042842d661844a1af58a421dc5fc"
+    },
+    "/Game/Monsters/BelltailSerpent/Shriek/V5/SM_BT5_RoarCrest": {
+      "bytes": 390799,
+      "path": "Content/Monsters/BelltailSerpent/Shriek/V5/SM_BT5_RoarCrest.uasset",
+      "sha256": "2607f546de700abe0c0c17b0f7912055b417e1df627f4e70f7913c674821b7a7"
+    },
+    "/Game/Monsters/BelltailSerpent/Shriek/V5/SM_BT5_Throat": {
+      "bytes": 383645,
+      "path": "Content/Monsters/BelltailSerpent/Shriek/V5/SM_BT5_Throat.uasset",
+      "sha256": "af2c2f399561ff90de1e1bcfe9e54c93d36343c8f036e1b22f82bbe02a4e6ff8"
+    },
+    "/Game/Monsters/BelltailSerpent/TailDrum/M_Belltail_BellDialR3": {
+      "bytes": 16418,
+      "path": "Content/Monsters/BelltailSerpent/TailDrum/M_Belltail_BellDialR3.uasset",
+      "sha256": "4aef2af0cbb7279fc2433f24a730c22be010b2b03cdbdf9e8f6c436b63b2f440"
+    },
+    "/Game/Monsters/BelltailSerpent/TailDrum/M_Belltail_BronzeR3": {
+      "bytes": 12520,
+      "path": "Content/Monsters/BelltailSerpent/TailDrum/M_Belltail_BronzeR3.uasset",
+      "sha256": "4c5ea8474e4f67a5d201eed5cf46c413205c02fefd62595d0f7f33317733c11e"
+    },
+    "/Game/Monsters/BelltailSerpent/TailDrum/M_Belltail_SealR3": {
+      "bytes": 13411,
+      "path": "Content/Monsters/BelltailSerpent/TailDrum/M_Belltail_SealR3.uasset",
+      "sha256": "03085af1bb2a09861bdacb1e2febe12905a67901be10d4098e138bec157e08a9"
+    },
+    "/Game/Monsters/BelltailSerpent/TailDrum/M_Belltail_WaveR3": {
+      "bytes": 16509,
+      "path": "Content/Monsters/BelltailSerpent/TailDrum/M_Belltail_WaveR3.uasset",
+      "sha256": "610db2add14dc0b767cd0dc32effe213b5e1ad82bbc7c5ff1c17a6ed5655bf32"
+    },
+    "/Game/Monsters/BelltailSerpent/TailDrum/V5/M_BT5_GoldCharge": {
+      "bytes": 11766,
+      "path": "Content/Monsters/BelltailSerpent/TailDrum/V5/M_BT5_GoldCharge.uasset",
+      "sha256": "1e828f879ea489bf542856373a19bc89c8f616cbbc5524a63e18750f8031f3f7"
+    },
+    "/Game/Monsters/BelltailSerpent/TailDrum/V5/SM_BT5_GoldCapsule": {
+      "bytes": 32652,
+      "path": "Content/Monsters/BelltailSerpent/TailDrum/V5/SM_BT5_GoldCapsule.uasset",
+      "sha256": "4536f52263b9df3741d9112b7f55bd89d29199161dd37cbc3cfdc71341d9f3b6"
+    }
+  },
+  "root": "FPSGAME_DATA",
+  "voice_input": {
+    "bytes": 266444,
+    "path": "ArtProduction/SourceAssets/Monsters/BelltailSerpent/Audio/AudioR2_20261229/FinalMasters/SW_BT_Shriek.wav",
+    "sha256": "516e68ebd6e1ad72f1a91ca17de62e2c2874d21eb96c34bbc3c2aba0d06ebf0a"
+  }
+}
