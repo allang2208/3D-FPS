@@ -1,0 +1,39 @@
+--- a/Source/FPSGAME/Skills/ColdSteelSkillCombat.cpp
++++ b/Source/FPSGAME/Skills/ColdSteelSkillCombat.cpp
+@@ -1,3 +1,5 @@
++#include "../Weapons/PulseResonanceComponent.h"
++#include "../Weapons/G18Pulse18.h"
+ #include "ColdSteelSkillRules.h"
+ #include "../Dungeons/HedgeThornBell.h"
+ #include "../Weapons/QBZ191HeatComponent.h"
+@@ -22,6 +24,7 @@
+ #include "../Weapons/PitViperVenomBite.h"
+ #include "../Weapons/M1911DeadeyeBountyComponent.h"
+ #include "../Weapons/M1911SplitBolt.h"
++#include "../Weapons/SmartMarkerLauncher.h"
+ #include "../Weapons/M16DawnVerdict.h"
+ #include "../Weapons/M16DawnVerdictComponent.h"
+ #include "../Weapons/SuppressorAssets.h"
+@@ -348,6 +351,8 @@
+                         if(const auto* Deadeye=Shooter->FindComponentByClass<UM1911DeadeyeBountyComponent>())
+                             Shot.M1911DeadeyeStacks=static_cast<uint8>(FMath::Clamp(Deadeye->StacksFor(I->InstanceId),0,UM1911DeadeyeBountyComponent::FinaleTriggerStacks));
+                     }
++                    Shot.bPulseReceiver=I->Definition==G18Pulse18::Weapon && Installed.FindRef(G18Pulse18::Slot)==G18Pulse18::Id;
++                    Shot.bMarkerLauncher=SmartMarkerLauncher::Selected(I->Definition,Installed);
+                     Shot.bM1911SplitBolt=M1911SplitBolt::IsInstalledParts(I->Definition,Installed);
+                     Shot.bQBZ191Argent=UQBZ191VentComponent::Selected(I->Definition,Installed);
+                     if(Shot.bQBZ191Argent)
+@@ -610,7 +615,13 @@
+             ? Cast<AFPSGAMECharacter>(Shooter) : nullptr;
+         const bool bSplitBoltTarget=SplitBoltShooter && M1911SplitBolt::IsHomingTargetAlive(Hit.GetActor(),Shooter);
+         FWeaponDamageResult& Contact=Result?*Result:Receipt;
++        UPulseResonanceComponent::FContact Impulse;
++        auto* Pulse=Shot.bPulseReceiver && !Shot.bRicochet && !Shot.bMelee && !Shot.bMeleeStrike &&
++            Shooter->HasAuthority() && EffectiveDamage>0.f && !Shot.ItemInstance.IsEmpty() ?
++            Shooter->FindComponentByClass<UPulseResonanceComponent>():nullptr;
++        const bool PulseHit=Pulse && Pulse->BeginContact(Hit,EffectiveShot,Impulse);
+         const float Applied=M->ApplySkillWeaponHit(Shooter,Hit,EffectiveDamage,Direction,EffectiveShot,&Contact,PairedHeavy);
++        if(PulseHit && Applied>0.f && IsValid(Pulse))Pulse->Confirm(Impulse,EffectiveShot,Contact);
+         if(Solar)Solar->Contact(Shot.FireSequence,Shot.ItemInstance,Hit,bSolarTarget && (Applied>0.f || Contact.bKilled));
+         // A resolved contact can be fully absorbed by armor.
+         if(bRoseContact && (Applied>0.f || Contact.bKilled || (Contact.bResolved && Contact.BeforeDefense.Total()>0.)))

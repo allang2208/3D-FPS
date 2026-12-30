@@ -1,0 +1,11 @@
+--- a/Source/FPSGAME/Weapons/ResonanceGripR2.h
++++ b/Source/FPSGAME/Weapons/ResonanceGripR2.h
+@@ -27,7 +27,7 @@
+     int32 Station=INDEX_NONE;
+     bool bReady=false;
+     TWeakObjectPtr<UStaticMeshComponent> Mounted;
+-    double Release=0., LastTime=-1.;
++    double Release=0., MarkerRelease=0., LastTime=-1.;
+     FVector LastFreeLocation=FVector::ZeroVector;
+     FQuat LastFreeOrientation=FQuat::Identity;
+     FQuat LastFreeDigits[19];

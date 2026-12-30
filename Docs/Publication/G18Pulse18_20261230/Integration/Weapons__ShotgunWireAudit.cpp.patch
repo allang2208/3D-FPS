@@ -1,0 +1,26 @@
+--- a/Source/FPSGAME/Weapons/ShotgunWireAudit.cpp
++++ b/Source/FPSGAME/Weapons/ShotgunWireAudit.cpp
+@@ -62,6 +62,7 @@
+ }
+ void AShotgunWireAuditController::ClientSetup_Implementation(int32 Case,const FString& Id,AFPSGAMECharacter* Host)
+ {
++    if(FParse::Param(FCommandLine::Get(),TEXT("PulseWire"))){SetupPulseWire(Case,Id);return;}
+     if(FParse::Param(FCommandLine::Get(),TEXT("MealReceiptWire"))){SetupMealReceipt(Case,Id);return;}
+     if(FParse::Param(FCommandLine::Get(),TEXT("PistolAmmoWire"))){SetupPistolAmmo(Case,Id,Host);return;}
+     if(FParse::Param(FCommandLine::Get(),TEXT("PistolPresentationWire"))){SetupPistolPresentation(Case,Id,Host);return;}
+@@ -122,6 +123,7 @@
+ }
+ void AShotgunWireAuditController::Tick(float Delta)
+ {
++    if(TickPulseWire(Delta))return;
+     if(TickGenericAmmo(Delta))return;
+     if(TickMealReceipt(Delta))return;
+     if(TickPistolAmmo(Delta))return;
+@@ -265,6 +267,7 @@
+ {Super::PostLogin(Player);if(ShotgunWire::Enabled()&&!Player->IsLocalController()){Guest=Cast<AShotgunWireAuditController>(Player);Joined=GetWorld()->GetRealTimeSeconds();}}
+ void AShotgunWireAuditGameMode::Tick(float Delta)
+ {
++    if(TickPulseWire(Delta))return;
+     if(TickGenericAmmo(Delta))return;
+     if(TickMealReceipt(Delta))return;
+     if(TickPistolAmmo(Delta))return;

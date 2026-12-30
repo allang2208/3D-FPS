@@ -1,0 +1,43 @@
+--- a/Source/FPSGAME/Weapons/ASH12EclipseComponent.cpp
++++ b/Source/FPSGAME/Weapons/ASH12EclipseComponent.cpp
+@@ -1,4 +1,5 @@
+ #include "ASH12EclipseComponent.h"
++#include "G18HuntComponent.h"
+ #include "../Skills/IlluminationMarkComponent.h"
+ #include "ASH12Eclipse.h"
+ #include "../FPSGAMECharacter.h"
+@@ -50,14 +51,24 @@
+
+ void UASH12EclipseComponent::Publish()
+ {
++    const bool WasBlast=State.bBlast;
+     State.Units=Stored.FindRef(State.Instance);
+     if(State.Units<3)State.bBlast=false;
++    if(WasBlast!=State.bBlast)NotifyLocalMode();
+     RefreshLight();
+     GetOwner()->ForceNetUpdate();
+ }
+
+-void UASH12EclipseComponent::OnRep_State()
+-{
++void UASH12EclipseComponent::NotifyLocalMode() const
++{
++    const auto* P=Cast<AFPSGAMECharacter>(GetOwner());
++    if(P && P->IsLocallyControlled() && P->Hunt && Selected() && State.Instance==P->GetActiveWeaponInstance())
++        P->Hunt->ShowMode(0,Explosive()?TEXT("爆弹"):TEXT("普通"));
++}
++
++void UASH12EclipseComponent::OnRep_State(const FEclipseReadout& Previous)
++{
++    if(Previous.Instance==State.Instance && Previous.bBlast!=State.bBlast)NotifyLocalMode();
+     RefreshLight();
+ }
+
+@@ -88,6 +99,7 @@
+     if(State.bBlast==bNext)return;
+     State.bBlast=bNext;
+     Publish();
++    if(bNext==State.bBlast)NotifyLocalMode();
+ }
+
+ bool UASH12EclipseComponent::Launch(uint32 Sequence,const FColdSteelSkillShot& Shot,float BaseDamage)

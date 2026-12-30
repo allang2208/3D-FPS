@@ -1,0 +1,12 @@
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyComponent.h
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyComponent.h
+@@ -96,7 +96,8 @@
+     void PresentSuper90Shot(const FString& Instance,float FiredAt,bool bAiming,bool bSuppressed,float PumpRate,
+         TSharedPtr<const FRemotePelletFlight> Flight=nullptr);
+     void ReportGunShot(uint8 Hand, class USoundBase* Sound,float Volume,float Pitch,bool bAiming,const FVector* RedRidgeEnd=nullptr,
+-        const FVector* PulseEnd=nullptr,float SpeedCM=0.f,bool bConverged=false,bool bGoldenWake=false,uint8 AstralCount=0,bool bFerroSingle=false);
++        const FVector* PulseEnd=nullptr,float SpeedCM=0.f,bool bConverged=false,bool bGoldenWake=false,uint8 AstralCount=0,bool bFerroSingle=false,
++        bool bGuided=false,TConstArrayView<FVector> Volley={});
+     void ReportGunMechanical(uint8 Hand,class USoundBase* Sound,float Volume,float StartTime=0.f);
+     void ReportGunMechanicalStop(uint8 Hand);
+     void ReportM24BoltEject();

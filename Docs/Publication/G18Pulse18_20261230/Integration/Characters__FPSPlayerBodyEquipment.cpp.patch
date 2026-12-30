@@ -1,0 +1,29 @@
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp
+@@ -1,4 +1,5 @@
+ #include "FPSBodyEquipmentPrivate.h"
++#include "../Weapons/G18Pulse18.h"
+ #include "../Weapons/G18WeaponAssets.h"
+ #include "../Weapons/HK416WeaponAssets.h"
+ #include "../Weapons/WeaponOwnershipPreloadSubsystem.h"
+@@ -304,6 +305,7 @@
+     // Dedicated servers run without render data (-NullRHI), so ShowMaterialSection is skipped
+     // on AKMViewmodel and IsMaterialSectionShown stays true. Mirror the logical replacement state
+     // into HiddenMaterials so remote clients never see double factory+aftermarket meshes.
++    const bool bPulseBody=G18Pulse18::On(Source);
+     const bool bDSPrimary=GetNetMode()==NM_DedicatedServer&&Character.IsValid()&&Source==Character->AKMViewmodel;
+     const bool bDSCustomStock=bDSPrimary&&Character->HasSkeletonStock();
+     const bool bDSCustomRearGrip=bDSPrimary&&Character->RearGripAttachment&&Character->RearGripAttachment->IsVisible()&&Character->RearGripAttachment->GetStaticMesh()!=nullptr;
+@@ -365,9 +367,12 @@
+         // material. The native skin section remains absent from the world copy.
+         if(WeaponPresentationMaterials::IsArmSection(NativeMaterial)||(Slot==TEXT("M_DE50_ReserveMagazine") || Slot==TEXT("M_N9_ReserveMagazine") || Slot==TEXT("M_G18_ReserveMagazine")))
+             Result.HiddenMaterials.Add(I);
++        if(bPulseBody && Slot==TEXT("M_P18_Grip") && Source->ComponentHasTag(TEXT("Pulse18.Grip")))
++            Result.HiddenMaterials.AddUnique(I);
+         if(Slot==TEXT("M_G18_Magazine")
+             && (bHasG18CustomMagChild
+                 || (bDSPrimary && Character->IsG18Weapon() && !Character->MagazineAttachmentId.IsEmpty() && Character->MagazineAttachmentId!=TEXT("false"))
++                || (bPulseBody && Source->ComponentHasTag(TEXT("Pulse18.Mag")))
+                 || !Source->IsMaterialSectionShown(I,0)))
+             Result.HiddenMaterials.AddUnique(I);
+         if(Slot==TEXT("M_DE50_Magazine")

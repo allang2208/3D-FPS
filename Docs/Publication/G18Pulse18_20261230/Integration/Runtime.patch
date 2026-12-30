@@ -1,0 +1,4080 @@
+diff --git a/Source/FPSGAME/UI/ColdSteelPulseECG.cpp b/Source/FPSGAME/UI/ColdSteelPulseECG.cpp
+new file mode 100644
+--- /dev/null
++++ b/Source/FPSGAME/UI/ColdSteelPulseECG.cpp
+@@ -0,0 +1,84 @@
++#include "ColdSteelPulseECG.h"
++#include "ColdSteelUIStyle.h"
++#include "ColdSteelWeaponCue.h"
++#include "../Weapons/PulseResonanceComponent.h"
++#include "Framework/Application/SlateApplication.h"
++#include "Fonts/FontMeasure.h"
++#include "Materials/MaterialInstanceDynamic.h"
++#include "Rendering/DrawElements.h"
++#include "Styling/SlateBrush.h"
++
++namespace ColdSteelPulseECG
++{
++int32 Paint(const FPulseDisplay& D,UMaterialInstanceDynamic* Monitor,UMaterialInstanceDynamic* Meter,const FGeometry& G,
++    FSlateWindowElementList& Out,int32 Layer,float S,float& NextY,FLinearColor Tint)
++{
++    if(!D.Active || S<=0.f)return Layer;
++    const double Center=G.GetLocalSize().X*.5;
++    // A following round may already have started a new stack during the flash.
++    constexpr int32 Capacity=UPulseResonanceComponent::Maximum;
++    const bool Full=D.Burst==1 && D.Count==0 && D.BurstAge<.17f;
++    const int32 Count=Full?Capacity:FMath::Clamp(D.Count,0,Capacity);
++    const FLinearColor Signal=D.Color();
++    const float Fade=D.Burst?1.f:FMath::SmoothStep(0.f,.11f,D.Remaining);
++    Tint.A*=Fade;
++
++    // Only the continuous waveform and its terminal pads live in this brush.
++    if(Monitor)
++    {
++        Monitor->SetVectorParameterValue(TEXT("SignalColor"),Signal);
++        Monitor->SetScalarParameterValue(TEXT("Stage"),D.TraceStage>=0.f?D.TraceStage:float(D.Stage));
++        Monitor->SetScalarParameterValue(TEXT("Count"),float(Count));
++        Monitor->SetScalarParameterValue(TEXT("Beat"),D.Beat);
++        Monitor->SetScalarParameterValue(TEXT("HitAge"),(1.f-D.Remaining)*3.f);
++        Monitor->SetScalarParameterValue(TEXT("EventKind"),float(D.Burst));
++        Monitor->SetScalarParameterValue(TEXT("ReleaseAge"),FMath::Min(1.f,D.BurstAge));
++        // The free space below the trace belongs to the shared carrier brush.
++        const FVector2D Extent(196.*S,54.*S);
++        FSlateBrush Brush;
++        Brush.DrawAs=ESlateBrushDrawType::Image;
++        Brush.ImageSize=Extent;
++        Brush.SetResourceObject(Monitor);
++        FSlateDrawElement::MakeBox(Out,Layer+1,G.ToPaintGeometry(Extent,FSlateLayoutTransform(
++            FVector2D(Center-Extent.X*.5,NextY-8.*S))),&Brush,ESlateDrawEffect::None,Tint);
++    }
++
++    ColdSteelWeaponCue::FDisplay Rail;
++    Rail.Bar=ColdSteelWeaponCue::EBar::Marker;
++    auto& Lane=Rail.Carriers[0];
++    Lane.Ink=Meter;
++    Lane.Contacts=FVector2f(5.f/Capacity,10.f/Capacity);
++    Lane.Fraction=float(Count)/Capacity;
++    Lane.ReadyAge=Full?D.BurstAge:-1.f;
++    const int32 RailLayer=ColdSteelWeaponCue::Paint(Rail,G,Out,Layer+1,S,NextY+29.f*S,Tint);
++
++    // Retain a single numerical reading. Never reserve space for a stage caption.
++    const auto Measure=FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
++    const float Unit=FMath::Max(.78f,S);
++    constexpr float PxToPt=.75f;
++    auto Outlined=[&](FSlateFontInfo Font)
++    {
++        Font.OutlineSettings.OutlineSize=FMath::Max(1,FMath::RoundToInt(1.05f*Unit));
++        Font.OutlineSettings.OutlineColor=FLinearColor(.004f,.005f,.007f,.90f);
++        return Font;
++    };
++    const auto Counter=Outlined(ColdSteelUI::NumberFont(Unit*PxToPt*14.f,true));
++    const auto Limit=Outlined(ColdSteelUI::NumberFont(Unit*PxToPt*12.f,false));
++    const FString Reading=FString::Printf(TEXT("%02d"),Count);
++    const FString Max=FString::Printf(TEXT("/ %d"),Capacity);
++    const FVector2D B=Measure->Measure(Reading,Counter);
++    const FVector2D C=Measure->Measure(Max,Limit);
++    const double Width=B.X+C.X+4.*Unit;
++    const double Y=NextY+40.*S+8.5*Unit;
++    auto Label=[&](const FString& Text,const FSlateFontInfo& Font,FVector2D Size,double X,FLinearColor Color)
++    {
++        const FVector2D Pos(Center-Width*.5+X,Y-Size.Y*.5);
++        FSlateDrawElement::MakeText(Out,RailLayer+1,G.ToPaintGeometry(Size,FSlateLayoutTransform(Pos)),Text,Font,
++            ESlateDrawEffect::None,Color*Tint);
++    };
++    Label(Reading,Counter,B,0.,Full?ColdSteelUI::HUDGoldLight:FMath::Lerp(Signal,FLinearColor::White,.28f));
++    Label(Max,Limit,C,B.X+4.*Unit,ColdSteelUI::TextSecondary);
++    NextY+=40.f*S+19.f*Unit;
++    return RailLayer+1;
++}
++}
+diff --git a/Source/FPSGAME/UI/ColdSteelWeaponCue.cpp b/Source/FPSGAME/UI/ColdSteelWeaponCue.cpp
+new file mode 100644
+--- /dev/null
++++ b/Source/FPSGAME/UI/ColdSteelWeaponCue.cpp
+@@ -0,0 +1,200 @@
++#include "ColdSteelWeaponCue.h"
++#include "ColdSteelUIStyle.h"
++#include "Materials/MaterialInstanceDynamic.h"
++#include "Framework/Application/SlateApplication.h"
++#include "Fonts/FontMeasure.h"
++#include "Styling/CoreStyle.h"
++#include "Rendering/DrawElements.h"
++
++namespace ColdSteelWeaponCue
++{
++// A full-width standalone meter, or two fixed lanes matching the V selector.
++// The second lane must not move to the centre when the first hand finishes.
++static void PaintCarrier(const FDisplay& Shown,const FGeometry& G,FSlateWindowElementList& Out,
++    int32 Layer,float S,float Y,FLinearColor Tint)
++{
++    const double CX=G.GetLocalSize().X*.5;
++    const float Width=Shown.Paired?80.f:148.f;
++    const double Mid=Y+4.5*S;
++    for(int32 I=0;I<2;++I)
++    {
++        const auto& Meter=Shown.Carriers[I];
++        if(Meter.Fraction<0.f || Meter.Opacity<=0.f)continue;
++        const double Center=CX+(Shown.Paired?(I?41.:-41.)*S:0.);
++        const FLinearColor Ink=Tint.CopyWithNewOpacity(Tint.A*Meter.Opacity);
++        if(auto* Mat=Meter.Ink)
++        {
++            Mat->SetScalarParameterValue(TEXT("WidthPx"),Width);
++            Mat->SetScalarParameterValue(TEXT("Travel"),Meter.Fraction);
++            Mat->SetScalarParameterValue(TEXT("SeatAt"),Meter.Contacts.X);
++            Mat->SetScalarParameterValue(TEXT("CloseAt"),Meter.Contacts.Y);
++            Mat->SetScalarParameterValue(TEXT("ReadyAge"),Meter.ReadyAge);
++            Mat->SetVectorParameterValue(TEXT("SignalColor"),FLinearColor(.018f,.80f,.85f));
++            const FVector2D Size(Width*S,20.*S);
++            FSlateBrush Plate;
++            Plate.SetResourceObject(Mat);
++            Plate.DrawAs=ESlateBrushDrawType::Image;
++            Plate.ImageSize=Size;
++            FSlateDrawElement::MakeBox(Out,Layer+1,G.ToPaintGeometry(Size,FSlateLayoutTransform(
++                FVector2D(Center,Mid)-Size*.5)),&Plate,ESlateDrawEffect::None,Ink);
++        }
++        else
++        {
++            // Keep a minimal local indicator if the material is unavailable.
++            const double W=(Width-10.)*S;
++            const auto Brush=ColdSteelUI::RoundedBrush(FLinearColor::White,2.f*S,FLinearColor::Transparent,0.f);
++            const FVector2D Pos(Center-W*.5,Mid-3.*S);
++            FSlateDrawElement::MakeBox(Out,Layer+1,G.ToPaintGeometry(FVector2D(W,6.*S),FSlateLayoutTransform(Pos)),
++                &Brush,ESlateDrawEffect::None,ColdSteelUI::HUDChipFill*Ink);
++            if(Meter.Fraction>0.f)
++                FSlateDrawElement::MakeBox(Out,Layer+2,G.ToPaintGeometry(FVector2D(W*Meter.Fraction,6.*S),FSlateLayoutTransform(Pos)),
++                    &Brush,ESlateDrawEffect::None,(Meter.ReadyAge>=0.f?ColdSteelUI::HUDGoldLight:FLinearColor(.018f,.8f,.85f))*Ink);
++        }
++        if(Shown.Paired)
++        {
++            auto Font=ColdSteelUI::TextFont(11.f*.75f*FMath::Max(S,.86f),ColdSteelUI::ETextWeight::SemiBold);
++            Font.OutlineSettings.OutlineSize=FMath::Max(1,FMath::RoundToInt(S));
++            Font.OutlineSettings.OutlineColor=FLinearColor(.004f,.005f,.007f,.94f);
++            const FString Side=I?TEXT("副手"):TEXT("主手");
++            const auto Measure=FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
++            const FVector2D Size=Measure->Measure(Side,Font);
++            const FVector2D Pos(CX+(I?84.*S:-84.*S-Size.X),Mid-Size.Y*.5);
++            FSlateDrawElement::MakeText(Out,Layer+3,G.ToPaintGeometry(Size,FSlateLayoutTransform(Pos)),
++                Side,Font,ESlateDrawEffect::None,(Meter.ReadyAge>=0.f?ColdSteelUI::HUDGoldLight:ColdSteelUI::TextPrimary)*Ink);
++        }
++    }
++}
++
++int32 Paint(const FDisplay& Shown,const FGeometry& G,FSlateWindowElementList& Out,int32 Layer,
++    float S,float Y,FLinearColor Tint)
++{
++    if(S<=0.f || (Shown.Bar==EBar::None && Shown.Mode.IsEmpty()))return Layer;
++    const double CX=G.GetLocalSize().X*.5;
++    const auto* White=FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
++    auto Rect=[&](int32 Z,double X,double TopY,double W,double H,FLinearColor Ink)
++    {
++        if(W<=0. || H<=0.)return;
++        FSlateDrawElement::MakeBox(Out,Layer+Z,G.ToPaintGeometry(FVector2D(W,H),
++            FSlateLayoutTransform(FVector2D(X,TopY))),White,ESlateDrawEffect::None,Ink*Tint);
++    };
++    const bool Solar=Shown.Bar==EBar::Solar;
++    const bool Marker=Shown.Bar==EBar::Marker;
++    const bool Astral=Shown.Bar==EBar::Astral;
++    if(Marker)PaintCarrier(Shown,G,Out,Layer,S,Y,Tint);
++    const float Height=FMath::Max(3.f,(Solar?4.f:Astral?3.8f:3.6f)*S);
++    if(!Marker && Shown.Bar!=EBar::None)
++    {
++        const float Width=(Solar?80.f:Astral?58.f:54.f)*S;
++        const float Pad=FMath::Max(1.f,1.2f*S);
++        const float Gap=FMath::Max(1.f,.85f*S);
++        {
++            const float Fraction=FMath::Clamp(Shown.Fraction,0.f,1.f);
++            const double X=CX-Width*.5;
++            const float Lit=FMath::SmoothStep(.75f,1.f,Fraction);
++            const FLinearColor Hot=Solar?(Fraction>=1.f?FLinearColor(1.f,.59f,.22f):
++                Shown.Blast?FLinearColor(1.f,.15f,.025f):FLinearColor(.94f,.036f,.024f)):
++                FMath::Lerp(Astral?FLinearColor(.06f,.52f,1.f):
++                    FLinearColor(.08f,.76f,1.f),FLinearColor(.78f,1.f,1.f),Lit);
++            Rect(1,X-Pad,Y-Pad,Width+2*Pad,Height+2*Pad,FLinearColor(.004f,.009f,.013f,.9f));
++            Rect(2,X,Y,Width,Height,Solar?FLinearColor(.19f,.038f,.024f,.62f):FLinearColor(.034f,.076f,.093f,.89f));
++            Rect(3,X,Y,Width*Fraction,Height,Hot);
++            if(Solar)
++            {
++                Rect(4,X,Y,Width*Fraction,Gap,FLinearColor(1.f,.77f,.55f,.62f));
++                const int32 Segments=Shown.Blast?20:15;
++                for(int32 J=1;J<Segments;++J)
++                    Rect(5,X+Width*J/Segments-Gap*.5,Y,Gap,Height,FLinearColor(.004f,.009f,.011f,J%5==0?.95f:.66f));
++            }
++            if(!Solar && Fraction>0.f)
++            {
++                const float W=FMath::Min(Width,FMath::Max(2.f,2.6f*S));
++                Rect(6,X+FMath::Clamp(Width*Fraction-W*.5f,0.f,Width-W),Y-Pad*.5f,W,Height+Pad,
++                    FLinearColor(.91f,1.f,1.f,.98f));
++            }
++        }
++    }
++    if(Shown.Mode.IsEmpty())return Layer+6;
++    // One baseline even when a short-lived charge track finishes first.
++    const float Alpha=FMath::SmoothStep(0.f,.076f,Shown.Age)*(1.f-FMath::SmoothStep(.88f,1.36f,Shown.Age));
++    if(Alpha<=UE_SMALL_NUMBER)return Layer+6;
++    auto Font=ColdSteelUI::TextFont(FMath::Max(9.f,13.f*S),ColdSteelUI::ETextWeight::SemiBold);
++    Font.OutlineSettings.OutlineSize=FMath::Max(1,FMath::RoundToInt(1.15f*S));
++    Font.OutlineSettings.OutlineColor=FLinearColor(.002f,.005f,.009f,.88f);
++    const auto Measure=FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
++    const FVector2D Size=Measure->Measure(Shown.Mode,Font);
++    const float Fit=FMath::Min(1.f,float(G.GetLocalSize().X*.90/FMath::Max(1.,Size.X)));
++    const double Mid=Y+FMath::Max(3.f,5.f*S)+8.f*S+Size.Y*Fit*.5;
++    const FVector2D Pos(CX-Size.X*Fit*.5,Mid-Size.Y*Fit*.5);
++    const FLinearColor Letter=FLinearColor(.97f,.975f,1.f,Alpha)*Tint;
++    FSlateDrawElement::MakeText(Out,Layer+7,G.ToPaintGeometry(Size,FSlateLayoutTransform(Fit,Pos)),
++        Shown.Mode,Font,ESlateDrawEffect::None,Letter);
++    const float Reach=(7.f+4.f*Alpha)*S;
++    const float Line=FMath::Max(1.f,1.45f*S);
++    for(int32 Sign:{-1,1})
++    {
++        const double X=CX+Sign*(Size.X*Fit*.5+7.*S)-(Sign<0?Reach:0.);
++        Rect(7,X-S,Mid-Line*.5-S,Reach+2*S,Line+2*S,FLinearColor(.01f,.01f,.01f,.47f*Alpha));
++        Rect(8,X,Mid-Line*.5,Reach,Line,ColdSteelUI::HUDGoldLight.CopyWithNewOpacity(.92f*Alpha));
++    }
++    return Layer+8;
++}
++}
++
++void ColdSteelWeaponCue::PaintCrosshair(const FGeometry& Geometry,FSlateWindowElementList& Elements,int32 Layer,
++    FVector2D Extent,float Opacity,FLinearColor Tint)
++{
++    const FVector2D Center=Geometry.GetLocalSize()*.5;
++    const float Scale=Geometry.GetLocalSize().Y/1080.f;
++    const float Length=9.f*Scale,HalfWidth=1.5f*Scale;
++    const FSlateBrush* Brush=FCoreStyle::Get().GetBrush("WhiteBrush");
++    auto Bar=[&](FVector2D Position,FVector2D Size){
++        FSlateDrawElement::MakeBox(Elements,Layer,Geometry.ToPaintGeometry(Size,FSlateLayoutTransform(Center+Position)),
++            Brush,ESlateDrawEffect::None,Tint.CopyWithNewOpacity(Opacity));
++    };
++    Bar(FVector2D(-HalfWidth,-Extent.Y-Length),FVector2D(HalfWidth*2,Length));
++    Bar(FVector2D(-HalfWidth,Extent.Y),FVector2D(HalfWidth*2,Length));
++    Bar(FVector2D(-Extent.X-Length,-HalfWidth),FVector2D(Length,HalfWidth*2));
++    Bar(FVector2D(Extent.X,-HalfWidth),FVector2D(Length,HalfWidth*2));
++}
++
++void ColdSteelWeaponCue::PaintRing(const FGeometry& Geometry,FSlateWindowElementList& Elements,int32 Layer,
++    FVector2D Extent,float Scale,bool Duckbill,FLinearColor Tint)
++{
++    const FVector2D Center=Geometry.GetLocalSize()*.5;
++    // Four open quadrants, with gaps on the horizontal/vertical axes.
++    // Cache the unit arc; only its projected radius changes with hip spread.
++    constexpr int32 ArcSegments=24;
++    static const TArray<FVector2D> UnitArc=[]
++    {
++        TArray<FVector2D> Points;
++        Points.Reserve(ArcSegments+1);
++        for(int32 I=0;I<=ArcSegments;++I)
++        {
++            const float Angle=FMath::DegreesToRadians(5.f+80.f*I/ArcSegments);
++            Points.Emplace(FMath::Cos(Angle),FMath::Sin(Angle));
++        }
++        return Points;
++    }();
++    const float Stroke=FMath::Max(1.25f,2.f*Scale);
++    const float Border=FMath::Max(.65f,.85f*Scale);
++    // Keep the inner edge at the existing spread boundary, as with the bars.
++    const float Radius=FMath::Max(Extent.X,Extent.Y)+Stroke*.5f;
++    const FVector2D Radii=Duckbill?Extent+FVector2D(Stroke*.5f):FVector2D(Radius);
++    TArray<FVector2D> Points;
++    Points.SetNumUninitialized(UnitArc.Num());
++    for(int32 Quadrant=0;Quadrant<4;++Quadrant)
++    {
++        for(int32 I=0;I<UnitArc.Num();++I)
++        {
++            const FVector2D P=UnitArc[I];
++            const FVector2D Direction=Quadrant==0?P:Quadrant==1?FVector2D(-P.Y,P.X)
++                :Quadrant==2?-P:FVector2D(P.Y,-P.X);
++            Points[I]=Center+Direction*Radii;
++        }
++        FSlateDrawElement::MakeLines(Elements,Layer,Geometry.ToPaintGeometry(),Points,
++            ESlateDrawEffect::None,FLinearColor(0,0,0,.72f)*Tint,true,Stroke+Border*2.f);
++        // Keep the hit marker on Result+2 above both strokes.
++        FSlateDrawElement::MakeLines(Elements,Layer,Geometry.ToPaintGeometry(),Points,
++            ESlateDrawEffect::None,FLinearColor::White*Tint,true,Stroke);
++    }
++}
+diff --git a/Source/FPSGAME/Weapons/G18FireSelector.cpp b/Source/FPSGAME/Weapons/G18FireSelector.cpp
+new file mode 100644
+--- /dev/null
++++ b/Source/FPSGAME/Weapons/G18FireSelector.cpp
+@@ -0,0 +1,346 @@
++#include "G18HuntComponent.h"
++#include "PistolDualWieldComponent.h"
++#include "PistolFireModes.h"
++#include "DesertEagleFerro.h"
++#include "../FPSGAMECharacter.h"
++#include "../FPSGAMEPlayerController.h"
++#include "../Monsters/FPSCombatHealthComponent.h"
++#include "../Skills/FPSQuickCombatComponent.h"
++#include "../UI/ColdSteelUIStyle.h"
++#include "../UI/ColdSteelItemRules.h"
++#include "Engine/GameViewportClient.h"
++#include "Engine/LocalPlayer.h"
++#include "Engine/World.h"
++#include "Framework/Application/SlateApplication.h"
++#include "InputCoreTypes.h"
++#include "TimerManager.h"
++#include "../UI/ColdSteelToastFrame.h"
++#include "../UI/ColdSteelDataIconCache.h"
++#include "../UI/ColdSteelWeaponIcons.h"
++#include "Engine/GameInstance.h"
++#include "Widgets/SLeafWidget.h"
++
++// Render in the same physical-pixel coordinate space as the acquisition rail.
++// The two real weapons flank a shared selector, never a third weapon card.
++class SG18FireSelector final : public SLeafWidget
++{
++public:
++    SLATE_BEGIN_ARGS(SG18FireSelector){}
++    SLATE_END_ARGS()
++    void Construct(const FArguments&,AFPSGAMECharacter* Pawn)
++    {
++        SetVisibility(EVisibility::HitTestInvisible);
++        Opened=FPlatformTime::Seconds();
++        auto* Icons=Pawn->GetGameInstance()->GetSubsystem<UColdSteelWeaponIcons>();
++        auto* Cache=Pawn->GetGameInstance()->GetSubsystem<UColdSteelDataIconCache>();
++        for(int32 I=0;I<2;++I)
++        {
++            auto& Card=Cards[I];
++            const auto& Item=Pawn->DualPistols->Hand(I).Item;
++            Card.Name=ColdSteelInventory::Text(Item,TEXT("name"));
++            const FSlateBrush* Image=Icons?Icons->Find(Item):nullptr;
++            if(!Image && Cache)
++            {
++                FString Path=ColdSteelInventory::Text(Item,TEXT("ue_icon"));
++                if(Path.IsEmpty())Path=TEXT("Icons/")+Item.Definition+TEXT(".png");
++                Image=Cache->GetBrush(Path);
++            }
++            if(Image && Image->GetResourceObject())
++            {
++                Card.Image=*Image;
++                Card.Texture=Image->GetResourceObject();
++            }
++        }
++        Refresh(Pawn,2);
++    }
++
++    void Refresh(AFPSGAMECharacter* Pawn,int32 Choice)
++    {
++        const double Now=FPlatformTime::Seconds();
++        const bool Moved=Selected!=Choice;
++        if(!Moved && Now<UpdateAt)
++        {
++            if(Now<ChangedAt+.21 || Now<Opened+.17)Invalidate(EInvalidateWidgetReason::Paint);
++            return;
++        }
++        Selected=Choice;
++        int32 NewMask=0;
++        UpdateAt=Now+.1;
++        for(int32 I=0;I<2;++I)
++        {
++            auto& Card=Cards[I];
++            const auto& H=Pawn->DualPistols->Hand(I);
++            Card.Modes=Pawn->Hunt->FireModes(I);
++            const auto& Modes=Card.Modes;
++            const bool Busy=Modes.bPending || H.Reloading || Pawn->DualPistols->IsEquipping() ||
++                (I && Pawn->IsCastBlockingLeftHandAction());
++            Card.Available=Modes.Count>1 && !Busy;
++            if(Card.Available && (Choice==I || Choice==2))NewMask|=1<<I;
++            Card.Dim=false;
++            Card.Mode=Modes.CurrentLabel();
++            if(!Card.Available)Card.Mode+=Busy?TEXT("  ·  暂不可切换"):TEXT("  ·  固定");
++            else if(Choice==I || Choice==2)
++            {
++                Card.Mode+=TEXT("  →  ");
++                Card.Mode+=FPistolFireModes::Label(Modes.Next());
++            }
++            else Card.Mode=FString(TEXT("当前  "))+Card.Mode;
++            for(int32 J=0;J<Modes.Count;++J)
++            {
++                const auto M=Modes.Modes[J];
++                Card.Labels[J]=FPistolFireModes::Label(M);
++                if(M==FPistolFireModes::EMode::Scatter)Card.Labels[J]+=FString::Printf(TEXT(" ×%d"),DesertEagleFerro::PelletCount);
++                if(M==FPistolFireModes::EMode::Cannon)Card.Labels[J]+=TEXT(" ×1");
++                if(J==Modes.Selected)Card.Labels[J]=FString(TEXT("当前 "))+Card.Labels[J];
++            }
++            int64 Count=0;
++            bool Chambered=false;
++
++            FG18AmmoView Loaded;
++            if(Pawn->Hunt->ReadFeed(I,Loaded))
++            {
++                Card.Detail=FString::Printf(TEXT("标记弹 %d/1  ·  备弹 %lld  ·  %s"),Loaded.Chamber,Loaded.Reserve,*Loaded.State);
++                Card.Dim=!Loaded.Chamber && !Loaded.Loading;
++            }
++            else if(Pawn->Hunt->MarkerStock(I,Count,Chambered))
++            {
++                Card.Detail=Chambered?FString::Printf(TEXT("标记弹 1/1  ·  备弹 %lld"),Count):
++                    FString::Printf(TEXT("标记弹 ×%lld  ·  %s"),Count,Count?TEXT("可装填"):TEXT("无备弹"));
++                Card.Dim=!Chambered && !Count;
++            }
++            else Card.Detail=H.Reloading?TEXT("换弹中"):FString::Printf(TEXT("弹匣  %d / %d"),H.Rounds,int32(H.Stats.Capacity));
++        }
++        if(Moved || NewMask!=TargetMask)ChangedAt=Now;
++        TargetMask=NewMask;
++        Invalidate(EInvalidateWidgetReason::Paint);
++    }
++
++    int32 SelectedHands() const {return TargetMask;}
++
++    virtual FVector2D ComputeDesiredSize(float) const override {return FVector2D(744.,250.);}
++    virtual int32 OnPaint(const FPaintArgs&,const FGeometry& G,const FSlateRect&,
++        FSlateWindowElementList& Out,int32 Layer,const FWidgetStyle& Style,bool) const override
++    {
++        using namespace ColdSteelUI;
++        using namespace ColdSteelToastFrame;
++        using Weight=ColdSteelUI::ETextWeight;
++        const FVector2D Size=ComputeDesiredSize(1.f), Area=G.GetLocalSize();
++        const float Scale=FMath::Min3(1.f/FMath::Max(.05f,G.GetAccumulatedLayoutTransform().GetScale()),
++            float(Area.X/(Size.X+32.)),float(Area.Y/(Size.Y+32.)));
++        if(Scale<=0.f)return Layer;
++        const double Now=FPlatformTime::Seconds();
++        const float T=EaseSmooth(FMath::Clamp(float((Now-Opened)/.14),0.f,1.f));
++        const float Flash=1.f-EaseSmooth(FMath::Clamp(float((Now-ChangedAt)/.18),0.f,1.f));
++        const double Y=FMath::Min(Area.Y*.5+36.*Scale,Area.Y-(Size.Y+18.)*Scale);
++        const FVector2D Pos((Area.X-Size.X*Scale)*.5,Y+(1.-T)*12.*Scale);
++        const auto Geo=G.MakeChild(Size,FSlateLayoutTransform(Scale,Pos));
++        const float Alpha=T*Style.GetColorAndOpacityTint().A;
++        const auto Ink=[&](FLinearColor C,float Opacity=1.f){C.A*=Alpha*Opacity;return C;};
++        const auto Fill=[&](int32 Z,FVector2D P,FVector2D Extent,float Radius,FLinearColor Tint)
++        {
++            const FSlateBrush Brush=RoundedBrush(FLinearColor::White,Radius,FLinearColor::Transparent,0.f);
++            FSlateDrawElement::MakeBox(Out,Layer+Z,Geo.ToPaintGeometry(Extent,FSlateLayoutTransform(P)),
++                &Brush,ESlateDrawEffect::None,Tint);
++        };
++        const FLinearColor Quiet=FLinearColor::FromSRGBColor(FColor(126,140,155));
++        const FLinearColor Dark=Gray(24);
++        const bool Both=TargetMask==3;
++        const TCHAR* Action=Both?TEXT("同时切换双枪"):TargetMask==1?TEXT("仅切换主手"):
++            TargetMask==2?TEXT("仅切换副手"):TEXT("取消切换");
++        const auto ActionColor=TargetMask?HUDGoldLight:TextSecondary;
++        Plate(Out,Layer,Geo,FVector2D::ZeroVector,Size,TargetMask?HUDGold:Quiet,Alpha);
++        Label(Out,Layer+5,Geo,{20.,25.},TEXT("切换开火模式"),260,20,Weight::Bold,Ink(TextPrimary));
++        Label(Out,Layer+5,Geo,{547.,25.},TEXT("松开"),34,14,Weight::Regular,Ink(TextSecondary));
++        Well(Out,Layer+4,Geo,{586.,13.},{26.,24.},ActionColor,Alpha);
++        Label(Out,Layer+5,Geo,{599.,25.},TEXT("V"),22,14,Weight::Bold,Ink(ActionColor),true);
++        Label(Out,Layer+5,Geo,{622.,25.},Action,108,16,Weight::Bold,Ink(ActionColor));
++        for(int32 I=0;I<2;++I)
++        {
++            const auto& C=Cards[I];
++            const bool Focus=(TargetMask & (1<<I))!=0;
++            const double X=I?414.:16.;
++            const FLinearColor Edge=Focus?HUDGold:Quiet;
++            const float Strength=Focus?1.f:C.Available?.77f:.55f;
++            if(Focus)
++            {
++                // The outer wash contracts once. The uninterrupted 3px rim
++                // stays bright until release, even if the mouse stops moving.
++                const double Spread=6.+3.*Flash;
++                Fill(3,{X-Spread,50.-Spread},{314.+2.*Spread,152.+2.*Spread},12.f,Ink(HUDGold,.13f+.17f*Flash));
++                Fill(4,{X-3.,47.},{320.,158.},9.f,Ink(HUDGoldLight));
++                Fill(5,{X,50.},{314.,152.},6.f,Ink(Dark));
++                TArray<FSlateGradientStop> Wash;
++                Wash.Emplace(FVector2f(0.f,0.f),Ink(HUDGold,.26f+.12f*Flash));
++                Wash.Emplace(FVector2f(314.f,0.f),Ink(HUDGold,.055f));
++                FSlateDrawElement::MakeGradient(Out,Layer+6,
++                    Geo.ToPaintGeometry(FVector2D(314.,152.),FSlateLayoutTransform(FVector2D(X,50.))),
++                    Wash,Orient_Vertical,ESlateDrawEffect::None,FVector4f(6.f,6.f,6.f,6.f));
++                Fill(7,{X+237.,58.},{65.,22.},4.f,Ink(HUDGoldLight));
++                const TArray<FVector2D> TickMark={{X+245.,69.},{X+249.,73.},{X+256.,65.}};
++                FSlateDrawElement::MakeLines(Out,Layer+8,Geo.ToPaintGeometry(),TickMark,ESlateDrawEffect::None,Ink(Dark),true,2.f);
++                Label(Out,Layer+8,Geo,{X+278.,69.},TEXT("已选"),39,13,Weight::Bold,Ink(Dark),true);
++            }
++            else Well(Out,Layer+4,Geo,{X,50.},{314.,152.},Quiet,Alpha*Strength);
++            Well(Out,Layer+7,Geo,{X+12.,65.},{82.,82.},Edge,Alpha*Strength);
++            if(C.Texture.IsValid())
++            {
++                const FVector2D Shape(C.Image.GetImageSize());
++                const FVector2D Draw=Shape*((Focus?76.:70.)/FMath::Max(1.,FMath::Max(Shape.X,Shape.Y)));
++                FSlateDrawElement::MakeBox(Out,Layer+8,Geo.ToPaintGeometry(Draw,FSlateLayoutTransform(
++                    FVector2D(X+53.,106.)-Draw*.5)),&C.Image,ESlateDrawEffect::None,FLinearColor(1.f,1.f,1.f,Strength*Alpha));
++            }
++            else Label(Out,Layer+8,Geo,{X+53.,106.},I?TEXT("Ⅱ"):TEXT("Ⅰ"),74,20,Weight::Bold,Ink(Edge),true);
++            const double L=X+108.;
++            Label(Out,Layer+8,Geo,{L,69.},I?TEXT("副手  ·  右键"):TEXT("主手  ·  左键"),123,14,Weight::Bold,Ink(Focus?HUDGoldLight:TextSecondary));
++            Label(Out,Layer+8,Geo,{L,92.},C.Name,194,16,Weight::SemiBold,Ink(TextPrimary,Strength));
++            Label(Out,Layer+8,Geo,{L,116.},C.Mode,194,14,Weight::SemiBold,Ink(Focus?HUDGoldLight:TextSecondary));
++            Label(Out,Layer+8,Geo,{L,140.},C.Detail,194,12,Weight::Regular,Ink(C.Dim?Warning:TextSecondary));
++            // Silver shows the current mode. Only a selected hand previews a
++            // gold destination, so the eye never follows a second gold card.
++            const double Gap=6.;
++            const int32 Count=C.Modes.Count;
++            const double Width=(290.-Gap*(Count-1))/FMath::Max(1,Count);
++            for(int32 J=0;J<Count;++J)
++            {
++                const bool Active=J==C.Modes.Selected;
++                const bool Next=Focus && J==C.Modes.NextIndex();
++                const double A=X+12.+J*(Width+Gap);
++                if(Active)Fill(7,{A,159.},{Width,29.},5.f,Ink(TextSecondary,Focus?.98f:.80f));
++                else Well(Out,Layer+7,Geo,{A,159.},{Width,29.},Next?HUDGold:Quiet,Alpha*(Next?1.f:.64f));
++                if(Next)Fill(8,{A+8.,186.},{Width-16.,2.},1.f,Ink(HUDGoldLight));
++                Label(Out,Layer+8,Geo,{A+Width*.5,173.5},C.Labels[J],float(Width-6.),13,
++                    Active||Next?Weight::SemiBold:Weight::Regular,Ink(Active?Dark:Next?HUDGoldLight:TextSecondary),true);
++            }
++        }
++        if(Both)Fill(7,{348.,106.},{48.,40.},6.f,Ink(HUDGoldLight));
++        else Well(Out,Layer+7,Geo,{348.,106.},{48.,40.},Quiet,Alpha*.72f);
++        Label(Out,Layer+8,Geo,{372.,126.},TEXT("双枪"),44,16,Weight::Bold,Ink(Both?Dark:TextSecondary),true);
++        for(int32 I=0;I<2;++I)
++        {
++            const bool Focus=(TargetMask & (1<<I))!=0;
++            const double Sign=I?1.:-1.;
++            const double X=372.+Sign*(Focus?36.-3.*Flash:33.);
++            const TArray<FVector2D> Chevron={{X-Sign*5.,119.},{X,126.},{X-Sign*5.,133.}};
++            FSlateDrawElement::MakeLines(Out,Layer+8,Geo.ToPaintGeometry(),Chevron,ESlateDrawEffect::None,
++                Ink(Focus?HUDGoldLight:Quiet,Focus?1.f:.55f),true,Focus?3.f:1.5f);
++        }
++        const TCHAR* Footer=Selected<0?TEXT("移回继续选择    ·    松开 V 取消"):
++            !TargetMask?(Selected==0?TEXT("主手暂不可切换    ·    向右移动选择副手"):
++                Selected==1?TEXT("副手暂不可切换    ·    向左移动选择主手"):TEXT("双枪暂不可切换")):
++            TEXT("左移选主手    ·    居中选双枪    ·    右移选副手    ·    上下移出取消");
++        Label(Out,Layer+8,Geo,{372.,225.},Footer,700,12,Weight::Regular,Ink(TargetMask?TextSecondary:TextPrimary),true);
++        return Layer+10;
++    }
++private:
++    struct FHandCard
++    {
++        FString Name,Mode,Detail;
++        FSlateBrush Image;
++        TWeakObjectPtr<UObject> Texture;
++        FPistolFireModes Modes;
++        FString Labels[3];
++        bool Available=false,Dim=false;
++    };
++    FHandCard Cards[2];
++    int32 Selected=INDEX_NONE,TargetMask=0;
++    double Opened=0.,UpdateAt=0.,ChangedAt=0.;
++};
++
++bool UG18HuntComponent::ChoiceValid() const
++{
++    auto* P=Player();
++    if(!P->IsLocallyControlled() || !P->IsDualWieldingPistols() || P->IsChoosingAmmo() ||
++        P->IsTraversing() || P->IsSwitchingWeapon() ||
++        AFPSGAMEPlayerController::BlocksOngoingActions(Cast<APlayerController>(P->GetController())) ||
++        (P->QuickCombatPistol && P->QuickCombatPistol->IsOccupyingLeftHand()))return false;
++    if(const auto* Health=P->FindComponentByClass<UFPSCombatHealthComponent>();Health && Health->IsDead())return false;
++    for(int32 I=0;I<2;++I)
++        if(Pair[I]!=P->DualPistols->Hand(I).Item.InstanceId)return false;
++    return FSlateApplication::IsInitialized() && FSlateApplication::Get().IsActive();
++}
++
++bool UG18HuntComponent::BeginChoice()
++{
++    if(PressedAt>=0.)return true;
++    auto* P=Player();
++    if(!P->IsDualWieldingPistols())return false;
++    const auto* PC=Cast<APlayerController>(P->GetController());
++    if(!PC || PC->IsInputKeyDown(EKeys::LeftAlt) || PC->IsInputKeyDown(EKeys::RightAlt) || PC->IsInputKeyDown(EKeys::LeftControl) || PC->IsInputKeyDown(EKeys::RightControl))return false;
++    if(P->GetFireModeHint(0).IsEmpty() && P->GetFireModeHint(1).IsEmpty())return true;
++    for(int32 I=0;I<2;++I)Pair[I]=P->DualPistols->Hand(I).Item.InstanceId;
++    if(!ChoiceValid())return true;
++    PressedAt=GetWorld()->GetRealTimeSeconds();
++    Selection=2;
++    Pointer=FVector2D::ZeroVector;
++    SetComponentTickEnabled(true);
++    return true;
++}
++
++void UG18HuntComponent::ShowChoice()
++{
++    auto* P=Player();
++    auto* PC=Cast<APlayerController>(P->GetController());
++    auto* Local=PC?PC->GetLocalPlayer():nullptr;
++    if(!Local || !Local->ViewportClient){CancelChoice();return;}
++    P->InterruptWeaponInspection();
++    for(int32 I=0;I<2;++I)P->DualPistols->Trigger(I,false);
++    MenuOwner=Local;
++    Widget=SNew(SG18FireSelector,P);
++    Local->ViewportClient->AddViewportWidgetForPlayer(Local,Widget.ToSharedRef(),36);
++}
++
++void UG18HuntComponent::TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Fn)
++{
++    Super::TickComponent(Delta,Type,Fn);
++    TickFeeds();
++    if(PressedAt<0.)return;
++    if(!ChoiceValid()){CancelChoice();return;}
++    if(!Widget && GetWorld()->GetRealTimeSeconds()-PressedAt>=.32)ShowChoice();
++    if(Widget)Widget->Refresh(Player(),Selection);
++}
++
++bool UG18HuntComponent::Move(FVector2D Delta)
++{
++    if(!Widget)return false;
++    Pointer+=Delta;
++    if(Pointer.SizeSquared()>4900.)Pointer=Pointer.GetSafeNormal()*70.;
++    // Hysteresis at all three boundaries avoids flicker from small reversals.
++    const double CancelAt=Selection==INDEX_NONE?38.:44.;
++    const int32 Next=FMath::Abs(Pointer.Y)>CancelAt?INDEX_NONE:
++        Pointer.X<(Selection==0?-17.:-22.)?0:Pointer.X>(Selection==1?17.:22.)?1:2;
++    if(Next!=Selection)
++    {
++        Selection=Next;
++        Widget->Refresh(Player(),Selection);
++    }
++    return true;
++}
++
++void UG18HuntComponent::ReleaseChoice()
++{
++    if(PressedAt<0.)return;
++    // A quick tap still addresses both hands. A hold may only address
++    // the hands marked on screen, with final busy checks in the weapon code.
++    const int32 Targets=ChoiceValid()?(Widget?Widget->SelectedHands():3):0;
++    CancelChoice();
++    for(int32 I=0;I<2;++I)
++        if(Targets & (1<<I))Player()->ToggleWeaponFireMode(I);
++}
++
++void UG18HuntComponent::CancelChoice()
++{
++    PressedAt=-1.;
++    SetComponentTickEnabled(HasFeeds());
++    if(auto* Local=MenuOwner.Get();Widget && Local && Local->ViewportClient)
++        Local->ViewportClient->RemoveViewportWidgetForPlayer(Local,Widget.ToSharedRef());
++    MenuOwner.Reset();
++    Widget.Reset();
++}
++
++void UG18HuntComponent::EndPlay(const EEndPlayReason::Type Reason)
++{
++    CancelChoice();
++    DropFeeds();
++    if(GetWorld())GetWorld()->GetTimerManager().ClearTimer(ExpiryTimer);
++    Super::EndPlay(Reason);
++}
+diff --git a/Source/FPSGAME/Weapons/G18HuntComponent.cpp b/Source/FPSGAME/Weapons/G18HuntComponent.cpp
+new file mode 100644
+--- /dev/null
++++ b/Source/FPSGAME/Weapons/G18HuntComponent.cpp
+@@ -0,0 +1,672 @@
++#include "G18HuntComponent.h"
++#include "../Combat/BasicScrollEffects.h"
++#include "PistolFireModes.h"
++#include "SmartMarkerLauncher.h"
++#include "Components/StaticMeshComponent.h"
++#include "Engine/StaticMesh.h"
++#include "ViperImpact.h"
++#include "../Monsters/MonsterCombatComponent.h"
++#include "Components/InstancedStaticMeshComponent.h"
++#include "WoodenTorchItem.h"
++#include "G18X13Audio.h"
++#include "P18SpatialAudio.h"
++#include "GunsmithSystem.h"
++#include "M1911SplitBolt.h"
++#include "PistolDualWieldComponent.h"
++#include "FPSWeaponFXComponent.h"
++#include "Kukri/KukriWeaponComponent.h"
++#include "../FPSGAMECharacter.h"
++#include "../UI/ColdSteelStatusModel.h"
++#include "../UI/ColdSteelItemRules.h"
++#include "../Combat/CombatStatusFormula.h"
++#include "../Combat/FPSAttackQuery.h"
++#include "../Combat/RangedAttackQuery.h"
++#include "../Monsters/FPSCombatHealthComponent.h"
++#include "../Monsters/DrownedNunShield.h"
++#include "../Monsters/ShadowPlate.h"
++#include "../Monsters/WildlifeAnimal.h"
++#include "../Multiplayer/ColdSteelAuthorityContext.h"
++#include "../Multiplayer/ColdSteelPlayerState.h"
++#include "Camera/CameraComponent.h"
++#include "Components/SkeletalMeshComponent.h"
++#include "Engine/GameInstance.h"
++#include "Engine/World.h"
++#include "GameFramework/GameStateBase.h"
++#include "Kismet/GameplayStatics.h"
++#include "Net/UnrealNetwork.h"
++#include "Sound/SoundBase.h"
++#include "TimerManager.h"
++#include "Misc/ScopeExit.h"
++#include "Materials/MaterialInterface.h"
++#include "Materials/MaterialInstanceDynamic.h"
++#include "UObject/ConstructorHelpers.h"
++
++namespace
++{
++    bool IsHuntTarget(AActor* Target,AActor* Shooter)
++    {
++        if(!IsValid(Target))return false;
++        if(const auto* Animal=Cast<AColdSteelAnimal>(Target))
++            return !Animal->IsDead() && Animal->CanBeDamaged() && !Animal->IsActorBeingDestroyed()
++                && !Animal->ActorHasTag(TEXT("Friendly")) && !Animal->ActorHasTag(TEXT("Companion"))
++                && !RangedAttackQuery::IsFriendlyUnit(Shooter,Target);
++        return M1911SplitBolt::IsHomingTargetAlive(Target,Shooter);
++    }
++    bool SolidMarkerContact(UWorld* World,const FHitResult& Hit)
++    {
++        // A valid blocking surface includes terrain, voxel walls, doors and
++        // instanced props. Never treat a rejected character as level geometry.
++        const auto* Part=Hit.GetComponent();
++        const auto* Actor=Hit.GetActor();
++        if(!Part || !Hit.IsValidBlockingHit() || Hit.ImpactPoint.ContainsNaN() ||
++            Hit.ImpactNormal.IsNearlyZero() || Part->GetCollisionObjectType()==ECC_Pawn ||
++            Part->ComponentHasTag(TEXT("Glass.Broken")))return false;
++        if(Actor && (Actor->IsA<APawn>() || Actor->FindComponentByClass<UMonsterCombatComponent>() ||
++            Actor->FindComponentByClass<UFPSCombatHealthComponent>() || Actor->ActorHasTag(TEXT("Player")) ||
++            Actor->ActorHasTag(TEXT("Companion"))))return false;
++        const auto Material=FViperImpact::Capture(World,Hit);
++        return !Material.bMonster && Material.Surface!=EFPSImpactSurface::Water &&
++            Material.Surface!=EFPSImpactSurface::Flesh;
++    }
++    constexpr const TCHAR* MarkerItem=TEXT("g18_pulse_marker");
++
++    int64 CountMarkers(const UColdSteelStatusModel* Model)
++    {
++        int64 Count=0;
++        if(Model)
++            for(const auto& Item:Model->Items())
++                if(Item.Definition==MarkerItem && Item.Count>0 &&
++                    (Item.Place==0 || Item.Place==ColdSteelInventory::ColdSteelCompartment::Place))
++                    Count+=Item.Count;
++        return Count;
++    }
++
++    // A loaded marker reserves its share of carried stock in the HUD.
++    // Only the accepted launch commits the actual inventory transaction.
++    bool SpendMarker(AFPSGAMECharacter* Pawn,UColdSteelStatusModel* Model)
++    {
++        if(!Pawn->HasAuthority() || !Model)return false;
++        auto* Guest=Pawn->IsLocallyControlled()?nullptr:Pawn->GetPlayerState<AColdSteelPlayerState>();
++        if(!Pawn->IsLocallyControlled() && (!Guest || Guest->GetShadowModel()!=Model))return false;
++        Model->SyncRuntime();
++        auto Next=Model->Snapshot();
++        for(int32 Place:{0,ColdSteelInventory::ColdSteelCompartment::Place})
++        {
++            const int32 Index=Next.Items.IndexOfByPredicate([Place](const FColdSteelItem& I)
++            {return I.Place==Place && I.Definition==MarkerItem && I.Count>0;});
++            if(Index==INDEX_NONE)continue;
++            if(--Next.Items[Index].Count==0)Next.Items.RemoveAt(Index);
++            if(Guest)
++            {
++                if(Next.CampfireInventoryRevision>=MAX_int64)return false;
++                ++Next.CampfireInventoryRevision;
++            }
++            if(!Model->CommitState(MoveTemp(Next)))return false;
++            if(Guest)Guest->NotifyWarehouseUpgradeCommitted();
++            return true;
++        }
++        return false;
++    }
++
++
++    constexpr float HuntSeconds=10.f;
++    double HuntTime(const UWorld* World)
++    {
++        const auto* State=World->GetGameState();
++        return State ? State->GetServerWorldTimeSeconds() : World->GetTimeSeconds();
++    }
++}
++
++bool FG18HuntAnchor::MatchesContact(const FHitResult& Hit,const FVector& Point) const
++{
++    if(!bSurface)return Target.IsValid() && Hit.GetActor()==Target.Get();
++    // Two different walls or floors often share one building actor.
++    return FVector::DistSquared(Hit.ImpactPoint,Point)<=FMath::Square(1.5);
++}
++
++FVector FG18HuntAnchor::ContactNormal() const
++{
++    const auto* C=CachedPart.Get();
++    if(!bFollowSurface || !C || C->GetOwner()!=Target.Get())return WorldNormal;
++    return C->GetSocketTransform(Bone).TransformVectorNoScale(LocalNormal).GetSafeNormal();
++}
++
++bool FG18HuntAnchor::Resolve(AActor* Shooter,FVector& Point) const
++{
++    if(!Shooter || Expires<=HuntTime(Shooter->GetWorld()))return false;
++    if(bSurface)
++    {
++        if(CachedPart.IsStale() || Target.IsStale())return false;
++        if(const auto* C=Cast<UPrimitiveComponent>(CachedPart.Get()))
++            if(!C->IsRegistered() || !C->IsQueryCollisionEnabled() || C->ComponentHasTag(TEXT("Glass.Broken")))return false;
++        if(!bFollowSurface || !Target.IsValid())
++        {
++            Point=WorldContact;
++            return !Point.ContainsNaN();
++        }
++    }
++    else
++    {
++        if(!IsHuntTarget(Target.Get(),Shooter))return false;
++        if(Shooter->HasAuthority())
++        {
++            const auto* Status=Target->FindComponentByClass<UCombatStatusFormula>();
++            if(!Status || Status->MarkedRemaining()<=0.f)return false;
++        }
++    }
++    USceneComponent* Surface=CachedPart.Get();
++    if(!Surface || Surface->GetOwner()!=Target.Get() || Surface->GetFName()!=Part)
++    {
++        Surface=nullptr;
++        TInlineComponentArray<USceneComponent*> Parts(Target.Get());
++        for(USceneComponent* C:Parts)
++            if(C->GetFName()==Part){Surface=C;break;}
++        CachedPart=Surface;
++    }
++    Point=Surface && (Bone.IsNone() || Surface->DoesSocketExist(Bone))
++        ? Surface->GetSocketTransform(Bone).TransformPosition(Local)
++        : Target->GetActorTransform().TransformPosition(RootLocal);
++    return !Point.ContainsNaN();
++}
++
++bool SmartMarkerLauncher::Installed(const FColdSteelItem& Item,const UGunsmithSystem* Catalog)
++{
++    return Catalog && Supports(Item.Definition) && Catalog->Installed(Item).FindRef(Slot)==Id;
++}
++
++UStaticMeshComponent* SmartMarkerLauncher::On(const UMeshComponent* Host)
++{
++    if(!IsValid(Host))return nullptr;
++    static const FName LauncherName(TEXT("SM_P18_MarkerLauncher"));
++    for(USceneComponent* Child:Host->GetAttachChildren())
++    {
++        auto* Part=Cast<UStaticMeshComponent>(Child);
++        if(IsValid(Part) && Part->GetStaticMesh() && Part->GetStaticMesh()->GetFName()==LauncherName)
++            return Part;
++    }
++    return nullptr;
++}
++
++UG18HuntComponent::UG18HuntComponent()
++{
++    SetIsReplicatedByDefault(true);
++    if(!IsRunningDedicatedServer())
++    {
++        static ConstructorHelpers::FObjectFinder<UMaterialInterface> Meter(G18Feed::MeterPath);
++        FeedMeterBase=Meter.Object;
++    }
++    PrimaryComponentTick.bCanEverTick=true;
++    PrimaryComponentTick.bStartWithTickEnabled=false;
++}
++
++void UG18HuntComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
++{
++    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
++    DOREPLIFETIME_CONDITION(UG18HuntComponent,Lock,COND_OwnerOnly);
++    DOREPLIFETIME_CONDITION(UG18HuntComponent,NetFeeds,COND_SkipOwner);
++}
++
++AFPSGAMECharacter* UG18HuntComponent::Player() const
++{
++    return CastChecked<AFPSGAMECharacter>(GetOwner());
++}
++
++void UG18HuntComponent::RefreshAnchor()
++{
++    AcceptAnchor(Lock);
++}
++
++void UG18HuntComponent::AcceptAnchor(const FG18HuntAnchor& Contact)
++{
++    // Reliable fire receipts can precede or follow property replication.
++    // Keep the most recent lock and allow a previously unmapped actor to resolve.
++    if(int32(Contact.Serial-LastContact)<0)return;
++    if(LastContact==Contact.Serial && Snapshot && !Contact.bSurface && !Contact.Target.IsValid())return;
++    LastContact=Contact.Serial;
++    Snapshot.Reset();
++    if(Contact.bSurface || Contact.Target.IsValid())
++    {
++        Snapshot=MakeShared<FG18HuntAnchor>(Contact);
++        if(!GetOwner()->HasAuthority())Snapshot->CachedPart.Reset();
++    }
++}
++
++TSharedPtr<const FG18HuntAnchor> UG18HuntComponent::Guidance(FVector& Point) const
++{
++    if(Snapshot && Snapshot->Resolve(GetOwner(),Point))return Snapshot;
++    return nullptr;
++}
++
++bool UG18HuntComponent::VisibleContact(FVector& Point) const
++{
++    if(!Snapshot || Choosing() || !Guidance(Point) || (PulseId(0).IsEmpty() && PulseId(1).IsEmpty()))return false;
++    const auto* Camera=Player()->FirstPersonCamera.Get();
++    const FVector Eye=Camera->GetComponentLocation();
++    if(FVector::DotProduct(Camera->GetForwardVector(),Point-Eye)<=0.)return false;
++    FFPSAttackQuery Query(SCENE_QUERY_STAT(G18MarkerVisible),true,Player());
++    FHitResult Hit;
++    if(!DNWard::Trace(GetWorld(),Player(),Hit,Eye,Point,ECC_Visibility,Query))return true;
++    return Snapshot->MatchesContact(Hit,Point) && Hit.GetComponent()
++        && Hit.GetComponent()->GetFName()!=DNWard::SurfaceName && !ShadowPlate::PredictStop(Hit);
++}
++
++void UG18HuntComponent::UpdateLock()
++{
++    FVector Aim;
++    if(Guidance(Aim))return;
++    GetWorld()->GetTimerManager().ClearTimer(ExpiryTimer);
++    Lock=FG18HuntAnchor{};
++    Lock.Serial=LastContact+1u;
++    RefreshAnchor();
++    GetOwner()->ForceNetUpdate();
++}
++
++FString UG18HuntComponent::PulseId(int32 Hand) const
++{
++    const auto* P=Player();
++    if(Hand<0 || Hand>1)return {};
++    if(P->HasOffhandPistol())
++    {
++        if(!P->IsDualWieldingPistols() && Hand==0)
++        {
++            if(!P->IsLoneLeftHandRig())return {};
++            Hand=1;
++        }
++        const auto& H=P->DualPistols->Hand(Hand);
++        if(SmartMarkerLauncher::Supports(H.Item.Definition) && SmartMarkerLauncher::On(H.Mesh))return H.Item.InstanceId;
++    }
++    else if(!Hand && P->bInventoryWeaponReady && P->IsPistolWeapon() && SmartMarkerLauncher::On(P->AKMViewmodel))
++        return P->ActiveInventoryWeapon;
++    return {};
++}
++
++bool UG18HuntComponent::Toggle(int32 Hand)
++{
++    const FString Id=PulseId(Hand);
++    if(Id.IsEmpty())return false;
++    if(PendingMarkers.Contains(Id))return true;
++    auto* P=Player();
++    if(P->HasOffhandPistol())
++    {
++        if(P->IsLoneLeftHandRig())Hand=1;
++        if(P->DualPistols->IsEquipping() || P->DualPistols->Hand(Hand).Reloading ||
++            (Hand==1 && P->IsCastBlockingLeftHandAction()))return true;
++        P->DualPistols->Trigger(Hand,false);
++    }
++    else
++    {
++        if(P->IsWeaponBusy(true) || P->IsCastBlockingLeftHandAction())return true;
++        P->bFireHeld=P->bPistolShotPending=false;
++    }
++    P->InterruptWeaponInspection();
++    const bool bLeaving=Armed.Contains(Id);
++    if(bLeaving)LeaveMarker(Hand,Id);
++    else
++    {
++        if(!Seats[Hand].Holds(Id))
++        {
++            P->ExitSprintForWeapon();
++            if(!P->HasOffhandPistol() || P->IsLoneLeftHandRig())P->SetAimingState(false);
++        }
++        PrepareFeed(Hand,Id);
++    }
++    ShowMode(Hand,bLeaving?FireModes(Hand).CurrentLabel():FString(TEXT("追踪子弹")));
++    P->PlayFireSelectorSoundLocal(bLeaving,true);
++    return true;
++}
++
++void UG18HuntComponent::LeaveMarker(int32 Hand,const FString& Instance)
++{
++    Hand=ResolveHand(Hand);
++    if(Hand<0 || Hand>1 || Feeds[Hand].Instance!=Instance || !Armed.Contains(Instance))return;
++    // Input can precede TickFeeds on the frame the round seats.
++    RememberSeat(Hand,GetWorld()->GetTimeSeconds());
++    StopFeed(Hand,true);
++}
++
++FPistolFireModes UG18HuntComponent::FireModes(int32 Hand) const
++{
++    if(Hand<0 || Hand>1)return {};
++    const auto* P=Player();
++    const int32 Side=ResolveHand(Hand);
++    const bool bDual=P->HasOffhandPistol();
++    if(bDual ? (Side==0 && !P->IsDualWieldingPistols()) :
++        (Side!=0 || !P->bInventoryWeaponReady || !P->IsPistolWeapon()))return {};
++    const auto* H=bDual?&P->DualPistols->Hand(Side):nullptr;
++    const FString Id=PulseId(Hand);
++    return FPistolFireModes(H?H->bFerroHandCannon:P->bFerroHandCannon,
++        H?H->bFerroSingleRound:P->bFerroSingleRound,
++        H?H->SelectableAutomatic:P->bSelectableAutoTrigger && !P->bAttachmentLocksSemiAuto,
++        H?H->Automatic:!P->UsesSingleShotTrigger(),!Id.IsEmpty(),Armed.Contains(Id),PendingMarkers.Contains(Id));
++}
++
++FString UG18HuntComponent::Hint(int32 Hand) const
++{
++    const auto Modes=FireModes(Hand);
++    if(!Modes.bLauncher)return {};
++    const bool bOff=Hand==1 && !Player()->IsLoneLeftHandRig() && !Player()->IsDualWieldingPistols();
++    return Modes.CurrentLabel()+(bOff?TEXT(" · H"):TEXT(" · V"));
++}
++
++const FString& UG18HuntComponent::ModeOwner(int32 Side) const
++{
++    const auto* P=Player();
++    if(P->HasOffhandPistol())return P->DualPistols->Hand(Side).Item.InstanceId;
++    return P->GetActiveWeaponInstance();
++}
++
++void UG18HuntComponent::ShowMode(int32 Hand,const FString& Label)
++{
++    auto* P=Player();
++    if(!P || !P->IsLocallyControlled() || Hand<0 || Hand>1 || Label.IsEmpty())return;
++    const int32 Side=ResolveHand(Hand);
++    // Combine only the two commits of the same V press. Switching again
++    // replaces the current caption without queueing a second overlay.
++    if(ModeFrame!=GFrameCounter)ModeCue[1-Side]=FLocalMode{};
++    ModeFrame=GFrameCounter;
++    ModeAt=FPlatformTime::Seconds();
++    ModeCue[Side]={ModeOwner(Side),Label};
++}
++
++bool UG18HuntComponent::ReadMode(FString& Label,float& Age) const
++{
++    Age=float(FPlatformTime::Seconds()-ModeAt);
++    if(Age>=1.36f || Age<0.f || Choosing())return false;
++    const auto* P=Player();
++    if(!P || P->IsSwitchingWeapon())return false;
++    const auto Live=[&](int32 Side){return !ModeCue[Side].Id.IsEmpty() && ModeOwner(Side)==ModeCue[Side].Id;};
++    const bool Main=Live(0),Off=P->HasOffhandPistol() && Live(1);
++    if(!Main && !Off)return false;
++    const auto& A=ModeCue[0].Label;
++    const auto& B=ModeCue[1].Label;
++    if(!P->IsDualWieldingPistols())Label=Main?A:B;
++    else if(Main && Off)Label=A==B?FString(TEXT("双枪  "))+A:
++        FString::Printf(TEXT("主手  %s    ·    副手  %s"),*A,*B);
++    else Label=Main?FString(TEXT("主手  "))+A:FString(TEXT("副手  "))+B;
++    return true;
++}
++
++bool UG18HuntComponent::ReadCarrier(int32 Side,FG18CarrierView& Out) const
++{
++    Out=FG18CarrierView{};
++    if(Side<0 || Side>1)return false;
++    const auto& F=Feeds[Side];
++    if(!F.Reserved || F.Remote || F.Restored || F.Instance.IsEmpty() || !Armed.Contains(F.Instance))return false;
++    const double Now=GetWorld()->GetTimeSeconds();
++    const double End=F.Start+F.Duration();
++    double HideAt=End;
++    const auto& Peer=Feeds[1-Side];
++    // Only simultaneous reservations share the end fade. A chamber left
++    // loaded during a previous selection must not replay when its peer starts.
++    if(Peer.Reserved && !Peer.Restored && Peer.Assisted==F.Assisted &&
++        FMath::Abs(Peer.Start-F.Start)<=G18Feed::Stagger+.01)
++        HideAt=FMath::Max(HideAt,Peer.Start+Peer.Duration());
++    if(Now>=HideAt+.19)return false;
++    Out.Ink=FeedMeters[Side].Get();
++    Out.Contacts=F.MeterContacts();
++    Out.Fraction=F.MeterProgress(Now);
++    Out.ReadyAge=F.Ready?FMath::Max(0.f,float(Now-End)):-1.f;
++    Out.Opacity=1.f-FMath::SmoothStep(.066f,.19f,float(Now-HideAt));
++    return true;
++}
++
++int32 UG18HuntComponent::SeatedMarkers() const
++{
++    int32 Count=0;
++    for(const auto& Seat:Seats)
++        if(!Seat.Instance.IsEmpty() && !PendingMarkers.Contains(Seat.Instance))++Count;
++    return Count;
++}
++
++bool UG18HuntComponent::MarkerStock(int32 Hand,int64& Count,bool& Chambered) const
++{
++    const FString Id=PulseId(Hand);
++    if(Id.IsEmpty())return false;
++    const auto& Seat=Seats[ResolveHand(Hand)];
++    const int64 Have=AvailableMarkers();
++    const int32 Seated=SeatedMarkers();
++    Count=FMath::Max<int64>(0,Have-Seated);
++    Chambered=Seat.Holds(Id) && Have>=Seated && !PendingMarkers.Contains(Id);
++    return true;
++}
++
++int64 UG18HuntComponent::AvailableMarkers() const
++{
++    const auto* Model=ColdSteelAuthority::ForPawn(Player());
++    if(!Model)return 0;
++    // Multiple HUD readers, both hands and TickFeeds can ask in one frame.
++    // SpendMarker always performs its own authoritative inventory transaction.
++    if(CountFrame!=GFrameCounter || FrameInventory!=Model->InventoryRevision())
++    {
++        CountFrame=GFrameCounter;
++        FrameInventory=Model->InventoryRevision();
++        FrameStock=CountMarkers(Model);
++    }
++    int64 Have=FrameStock;
++    // The shot receipt and authoritative inventory mirror travel on different
++    // actor channels. Do not issue the same last round to both hands.
++    if(Model && Model->InventoryRevision()<ConfirmedInventoryRevision)
++        Have=FMath::Min(Have,ConfirmedMarkerCount);
++    // If the inventory mirror has already arrived, its total already
++    // contains the debit. Intersect independent ceilings, never subtract twice.
++    return FMath::Max<int64>(0,PendingMarkers.IsEmpty()?Have:FMath::Min(Have,PendingCeiling));
++}
++
++int32 UG18HuntComponent::TrackingSeconds() const
++{
++    return Snapshot && (Snapshot->bSurface || Snapshot->Target.IsValid())?
++        FMath::Max(0,FMath::CeilToInt(Snapshot->Expires-HuntTime(GetWorld()))):0;
++}
++
++FString UG18HuntComponent::ReserveText(int32 Hand) const
++{
++    int64 Count=0;
++    bool Chambered=false;
++    if(!MarkerStock(Hand,Count,Chambered))return {};
++    FString Text=Chambered?FString::Printf(TEXT("标记弹 1/1 · 备弹 %lld"),Count)
++        :FString::Printf(TEXT("标记弹 ×%lld"),Count);
++    if(!Chambered && !Count)Text+=TEXT(" · 无备弹");
++    if(const int32 Left=TrackingSeconds())Text+=FString::Printf(TEXT(" · 追踪 %d s"),Left);
++    return Text;
++}
++
++bool UG18HuntComponent::FireMarker(const FString& Id,USkeletalMeshComponent* Mesh,bool& Held)
++{
++    if(!Armed.Contains(Id))return false;
++    // Keep only a live press that launched a ready marker. A release while
++    // waiting for the server stays released, even if the receipt arrives late.
++    if(AwaitingMarker(Id))return true;
++    auto* P=Player();
++    auto* Model=ColdSteelAuthority::ForPawn(P);
++    const auto* Port=SmartMarkerLauncher::On(Mesh);
++    if(!Model || !Port){Held=false;return true;}
++    const int32 Hand=P->HasOffhandPistol() && P->DualPistols->Hand(1).Item.InstanceId==Id?1:0;
++    const auto& Loader=Feeds[Hand];
++    if(Loader.Instance!=Id || (!Loader.Ready && Loader.Reserved)){Held=false;return true;}
++    if(AvailableMarkers()<=0)
++    {
++        Held=false;
++        Model->PostNotice(TEXT("缺少智能标记子弹"),TEXT("前往枪械工作台 · 弹药制造"));
++        return true;
++    }
++    if(!Loader.Ready || !Seats[Hand].Holds(Id)){Held=false;return true;}
++    const FVector From=Port->GetComponentLocation();
++    const FVector Aim=P->FirstPersonCamera->GetForwardVector();
++    const FString FiredId=Id;
++    // A reliable receipt decides whether this round actually left the gun.
++    PendingCeiling=FMath::Max<int64>(0,AvailableMarkers()-1);
++    PendingMarkers.Add(FiredId);
++    NextStockPoll=0.;
++    ServerMark(FiredId,Model->ProfileView().ActiveWeaponSlot,Aim,From);
++    return true;
++}
++
++void UG18HuntComponent::ClientMarkerResult_Implementation(const FString& Id,int32 FiredHand,int64 Remaining,int64 Revision,const FG18HuntAnchor& Contact)
++{
++    if(!PendingMarkers.Remove(Id))return;
++    CountFrame=MAX_uint64;
++    NextStockPoll=0.;
++    if(FiredHand==0 || FiredHand==1)
++    {
++        if(!GetOwner()->HasAuthority())AcceptAnchor(Contact);
++        PendingCeiling=FMath::Max<int64>(0,Remaining-PendingMarkers.Num());
++        if(!GetOwner()->HasAuthority() && Revision>=ConfirmedInventoryRevision)
++        {
++            ConfirmedInventoryRevision=Revision;
++            ConfirmedMarkerCount=Remaining;
++        }
++        // StopFeed(false) clears only this hand's marker mode. Let its
++        // existing automatic fire loop read the current trigger state.
++        if(Seats[FiredHand].Holds(Id))Seats[FiredHand]=FG18MarkerSeat{};
++        if(Feeds[FiredHand].Instance==Id)
++        {
++            StopFeed(FiredHand,false);
++            if(ModeOwner(FiredHand)==Id)ShowMode(FiredHand,FireModes(FiredHand).CurrentLabel());
++        }
++        MarkerImpulse(FiredHand,Id);
++        return;
++    }
++    if(!PendingMarkers.IsEmpty())++PendingCeiling;
++    for(int32 Side=0;Side<2;++Side)
++        if(Feeds[Side].Instance==Id)ReleaseTrigger(Side);
++    if(auto* Model=ColdSteelAuthority::ForPawn(Player()))
++        Model->PostNotice(TEXT("标记弹未发射"),TEXT("请确认随身弹药和当前装备"));
++}
++
++void UG18HuntComponent::MulticastTrace_Implementation(FVector_NetQuantize10 Start,FVector_NetQuantize10 End)
++{
++    if(GetNetMode()==NM_DedicatedServer)return;
++    auto* P=Player();
++    if(P->WeaponFX)P->WeaponFX->OnTracerSegment(Start,End);
++    if(auto* Sound=P->GetCachedMechanicalSound(G18X13Audio::SupADS01.Path))
++        UGameplayStatics::PlaySoundAtLocation(P,Sound,Start,.74f,1.24f,0.f,P18SpatialAudio::World(true));
++}
++
++void UG18HuntComponent::ServerMark_Implementation(const FString& Id,int32 Slot,
++    FVector_NetQuantizeNormal Direction,FVector_NetQuantize10 From)
++{
++    auto* P=Player();
++    UWorld* World=GetWorld();
++    auto* Model=ColdSteelAuthority::ForPawn(P);
++    auto* Catalog=P->GetGameInstance()->GetSubsystem<UGunsmithSystem>();
++    auto* PS=P->GetPlayerState<AColdSteelPlayerState>();
++
++    const double Now=HuntTime(World);
++    if(Id.IsEmpty() || Id.Len()>128)return;
++    const auto* Gun=Model?Model->FindItem(Id):nullptr;
++    const auto* Health=P->FindComponentByClass<UFPSCombatHealthComponent>();
++    if(!P->GetController() || !Gun || !Catalog || (Health && Health->IsDead()) ||
++        (Slot!=6 && Slot!=9) || Model->ProfileView().ActiveWeaponSlot!=Slot ||
++        Gun->Place!=1 || (Gun->Cell!=Slot && Gun->Cell!=Model->ActiveOffhandSlot()) ||
++        !SmartMarkerLauncher::Installed(*Gun,Catalog) || Model->ActiveProductionTool() || P->IsTraversing() ||
++        (PS && (PS->GetPawn()!=P || PS->HasAuthorityConsumableReservation(P) || PS->HasGunReload(Id))) ||
++        Direction.ContainsNaN() || From.ContainsNaN() || Direction.IsNearlyZero() ||
++        FVector::DotProduct(P->GetBaseAimRotation().Vector(),Direction.GetSafeNormal())<.8)
++    {
++        ClientMarkerResult(Id,INDEX_NONE,0,-1,FG18HuntAnchor{});
++        return;
++    }
++    const bool bLeft=Gun->Cell!=Slot;
++    const auto* Main=Model->Equipped(Slot);
++    if(bLeft && (P->IsCastBlockingLeftHandAction() ||
++        (Main && !ColdSteelInventory::IsDualPistol(*Main) && !ColdSteelInventory::UsesStaffMelee(*Main)
++            && !Catalog->IsStaff(Main->Definition) && !UKukriWeaponComponent::IsKukri(*Main))))
++    {
++        ClientMarkerResult(Id,INDEX_NONE,0,-1,FG18HuntAnchor{});
++        return;
++    }
++
++    const int32 Side=bLeft?1:0;
++    if(NetFeeds[Side].Instance!=Id)
++    {
++        ClientFeedDenied(Id,Side,0);
++        ClientMarkerResult(Id,INDEX_NONE,0,-1,FG18HuntAnchor{});
++        return;
++    }
++    if(World->GetTimeSeconds()+.055<ServerFeedReady[Side])
++    {
++        ClientMarkerResult(Id,INDEX_NONE,0,-1,FG18HuntAnchor{});
++        return;
++    }
++    // The inventory transaction replaces item pointers. Resolve gun stats
++    // before committing the paid launch.
++    const auto* Off=Model->Equipped(Model->ActiveOffhandSlot());
++    auto Stats=Catalog->Calculate(Gun->Definition,Catalog->Installed(*Gun),
++        bLeft || (Off && ColdSteelInventory::IsDualPistol(*Off)));
++    Stats.Range*=ColdSteelBasicScrolls::RangeMultiplier(*Gun);
++    const FString FiredId=Id;
++    if(!SpendMarker(P,Model))
++    {
++        ClientMarkerResult(FiredId,INDEX_NONE,0,-1,FG18HuntAnchor{});
++        return;
++    }
++    EndServerFeed(Side);
++    // Resolve first, including early exits on a miss or a protected surface.
++    // On receipt the owner's held trigger can launch its very next round.
++    ON_SCOPE_EXIT
++    {
++        ClientMarkerResult(FiredId,Side,CountMarkers(Model),Model->InventoryRevision(),Lock);
++    };
++    const double Range=FMath::Max(10000.,double(Stats.Range)*300.);
++    const FVector Eye=P->IsLocallyControlled()?P->FirstPersonCamera->GetComponentLocation():P->GetPawnViewLocation();
++    const FVector Aim=Direction.GetSafeNormal();
++    // The remote first-person mesh is cosmetic. Constrain its emitter to the
++    // server's own view and trace the short eye-to-emitter segment as well.
++    const FVector Offset=FVector(From)-Eye;
++    const FVector Start=Offset.SizeSquared()<FMath::Square(105.) && FVector::DotProduct(Aim,Offset)>0.
++        ? FVector(From) : Eye+Aim*43.+P->GetActorRightVector()*(bLeft?-12.:12.)-FVector::UpVector*12.;
++    FFPSAttackQuery Query(SCENE_QUERY_STAT(G18Marker),true,P);
++    Query.bReturnFaceIndex=true;
++    Query.bReturnPhysicalMaterial=true;
++    FHitResult Sight,Hit;
++    FVector AimAt=Eye+Aim*Range;
++    if(RangedAttackQuery::LineTraceSingle(World,P,Sight,Eye,AimAt,ECC_Visibility,Query))
++        AimAt=Sight.ImpactPoint;
++    const FVector End=Start+(AimAt-Start).GetSafeNormal(UE_SMALL_NUMBER,Aim)*Range;
++    const bool bHit=DNWard::Trace(World,P,Hit,Eye,Start,ECC_Visibility,Query)
++        || DNWard::Trace(World,P,Hit,Start,End,ECC_Visibility,Query);
++    MulticastTrace(Start,bHit?FVector(Hit.ImpactPoint):End);
++    AActor* Target=Hit.GetActor();
++    auto* Part=Hit.GetComponent();
++    if(!bHit || !Part || Target==P || Part->GetFName()==DNWard::SurfaceName || ShadowPlate::PredictStop(Hit))return;
++    FG18HuntAnchor Next;
++    Next.Expires=Now+HuntSeconds;
++    if(IsHuntTarget(Target,P))
++    {
++        auto* Status=UCombatStatusFormula::GetOrAdd(Target);
++        if(!Status || Status->IsImmune())return;
++        Status->AddMarked(HuntSeconds,.15f);
++        if(Status->MarkedRemaining()<=0.f)return;
++        Next.Expires=Now+FMath::Min(HuntSeconds,Status->MarkedRemaining());
++        Next.Target=Target;
++        Target->ForceNetUpdate();
++    }
++    else
++    {
++        if(!SolidMarkerContact(World,Hit))return;
++        Next.bSurface=true;
++        Next.WorldContact=Hit.ImpactPoint;
++        Next.WorldNormal=Hit.ImpactNormal.GetSafeNormal();
++        // Fixed geometry needs no NetGUID. A moving replicated mesh follows
++        // its component frame, with the original world hit as a fallback.
++        Next.bFollowSurface=IsValid(Target) && Part->Mobility==EComponentMobility::Movable &&
++            !Part->IsA<UInstancedStaticMeshComponent>() &&
++            (GetNetMode()==NM_Standalone || Target->GetIsReplicated() || Target->IsNetStartupActor());
++        if(Next.bFollowSurface)Next.Target=Target;
++    }
++    Next.CachedPart=Part;
++    if(Next.Target.IsValid())
++    {
++        Next.Part=Part->GetFName();
++        Next.Bone=!Hit.BoneName.IsNone() && Part->DoesSocketExist(Hit.BoneName)?Hit.BoneName:NAME_None;
++        const FTransform Basis=Part->GetSocketTransform(Next.Bone);
++        Next.Local=Basis.InverseTransformPosition(Hit.ImpactPoint);
++        Next.LocalNormal=Basis.InverseTransformVectorNoScale(Hit.ImpactNormal);
++        Next.RootLocal=Target->GetActorTransform().InverseTransformPosition(Hit.ImpactPoint);
++    }
++    Next.Serial=LastContact+1u;
++    Lock=Next;
++    RefreshAnchor();
++    World->GetTimerManager().SetTimer(ExpiryTimer,this,&UG18HuntComponent::UpdateLock,.1f,true);
++    P->ForceNetUpdate();
++}
+diff --git a/Source/FPSGAME/Weapons/G18HuntComponent.h b/Source/FPSGAME/Weapons/G18HuntComponent.h
+new file mode 100644
+--- /dev/null
++++ b/Source/FPSGAME/Weapons/G18HuntComponent.h
+@@ -0,0 +1,173 @@
++#pragma once
++#include "CoreMinimal.h"
++#include "Components/ActorComponent.h"
++
++#include "G18Feed.h"
++#include "G18HuntComponent.generated.h"
++
++class AFPSGAMECharacter;
++class SG18FireSelector;
++struct FPistolFireModes;
++class ULocalPlayer;
++class USkeletalMeshComponent;
++
++USTRUCT()
++struct FG18FeedWindow
++{
++    GENERATED_BODY()
++    UPROPERTY() FString Instance;
++    UPROPERTY() double Started=0.;
++    UPROPERTY() uint32 Serial=0;
++    UPROPERTY() uint8 Style=0;
++    UPROPERTY() bool Assisted=false;
++};
++
++USTRUCT()
++struct FG18HuntAnchor
++{
++    GENERATED_BODY()
++    UPROPERTY() TWeakObjectPtr<AActor> Target;
++    // Level geometry may have no replicated actor. Keep world coordinates
++    // independently; movable supports additionally carry a relative contact.
++    UPROPERTY() bool bSurface=false;
++    UPROPERTY() bool bFollowSurface=false;
++    UPROPERTY() FVector WorldContact=FVector::ZeroVector;
++    UPROPERTY() FVector WorldNormal=FVector::ZeroVector;
++    UPROPERTY() FVector LocalNormal=FVector::ZeroVector;
++    UPROPERTY() FName Part;
++    UPROPERTY() FName Bone;
++    UPROPERTY() FVector Local=FVector::ZeroVector;
++    UPROPERTY() FVector RootLocal=FVector::ZeroVector;
++    UPROPERTY() double Expires=0.;
++    UPROPERTY() uint32 Serial=0;
++    bool Resolve(AActor* Shooter,FVector& Point) const;
++    FVector ContactNormal() const;
++    bool MatchesContact(const FHitResult& Hit,const FVector& Point) const;
++    mutable TWeakObjectPtr<USceneComponent> CachedPart;
++};
++
++UCLASS()
++class UG18HuntComponent final : public UActorComponent
++{
++    GENERATED_BODY()
++public:
++    UG18HuntComponent();
++    virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
++    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
++    virtual void TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Fn) override;
++    bool BeginChoice();
++    void ReleaseChoice();
++    bool Move(FVector2D Delta);
++    bool Choosing() const {return Widget.IsValid();}
++    bool Toggle(int32 Hand);
++    FPistolFireModes FireModes(int32 Hand) const;
++    void LeaveMarker(int32 Hand,const FString& Instance);
++    FString Hint(int32 Hand) const;
++    FString ReserveText(int32 Hand) const;
++    bool MarkerStock(int32 Hand,int64& Count,bool& Chambered) const;
++    int32 TrackingSeconds() const;
++    bool ReadFeed(int32 Hand,FG18AmmoView& View) const;
++    void ShowMode(int32 Hand,const FString& Label);
++    bool ReadMode(FString& Label,float& Age) const;
++    bool ReadCarrier(int32 Side,FG18CarrierView& Out) const;
++    bool Feeding(int32 Hand) const;
++    bool RemoteLoadingForAudit() const {return Feeds[0].Remote || Feeds[1].Remote;}
++    float FeedMotionWeight(int32 Hand) const;
++    bool ReadLoadPose(const USkeletalMeshComponent* Host,FG18LoadPose& Pose) const;
++    bool VisibleContact(FVector& Point) const;
++    bool FireMarker(const FString& Id,USkeletalMeshComponent* Mesh,bool& Held);
++    bool AwaitingMarker(const FString& Id) const {return PendingMarkers.Contains(Id);}
++    TSharedPtr<const FG18HuntAnchor> Guidance(FVector& Point) const;
++
++private:
++    UFUNCTION(Server,Reliable) void ServerMark(const FString& Id,int32 Slot,FVector_NetQuantizeNormal Direction,FVector_NetQuantize10 From);
++    UFUNCTION(Client,Reliable) void ClientMarkerResult(const FString& Id,int32 FiredHand,int64 Remaining,int64 Revision,const FG18HuntAnchor& Contact);
++    UFUNCTION(Client,Reliable) void ClientFeedDenied(const FString& Id,int32 Hand,uint32 Serial);
++    void AcceptAnchor(const FG18HuntAnchor& Contact);
++    uint32 LastContact=0;
++    UFUNCTION(NetMulticast,Unreliable) void MulticastTrace(FVector_NetQuantize10 Start,FVector_NetQuantize10 End);
++    UFUNCTION() void RefreshAnchor();
++    UPROPERTY(ReplicatedUsing=RefreshAnchor) FG18HuntAnchor Lock;
++    mutable TSharedPtr<FG18HuntAnchor> Snapshot;
++    FTimerHandle ExpiryTimer;
++    void UpdateLock();
++    AFPSGAMECharacter* Player() const;
++    FString PulseId(int32 Hand) const;
++    struct FLocalMode
++    {
++        FString Id,Label;
++    };
++    FLocalMode ModeCue[2];
++    uint64 ModeFrame=0;
++    double ModeAt=-10.;
++    const FString& ModeOwner(int32 Side) const;
++    // Armed is selector input. Seats owns ammunition. Feeds owns animation only.
++    TSet<FString> Armed;
++    FG18MarkerSeat Seats[2];
++    bool HasFeeds() const
++    {
++        return !Feeds[0].Instance.IsEmpty() || !Feeds[1].Instance.IsEmpty() ||
++            !Seats[0].Instance.IsEmpty() || !Seats[1].Instance.IsEmpty();
++    }
++    void RememberSeat(int32 Hand,double Now);
++    void RestoreSeat(int32 Hand);
++    void DiscardSeat(int32 Hand);
++    int32 SeatedMarkers() const;
++    TSet<FString> PendingMarkers;
++    int64 PendingCeiling=0;
++    mutable uint64 CountFrame=MAX_uint64;
++    mutable int64 FrameInventory=-1,FrameStock=0;
++    int64 ConfirmedInventoryRevision=-1;
++    int64 ConfirmedMarkerCount=0;
++    void EmptyChamber(int32 Hand,bool Cancel);
++    void ReleaseTrigger(int32 Hand);
++    FG18Feed Feeds[2];
++    double NextStockPoll=0.;
++    int64 Stock=0;
++
++    UPROPERTY(Transient) TObjectPtr<class UWeaponGripProfile> FeedProfile;
++    UPROPERTY(Transient) TObjectPtr<UAnimSequence> FeedSingle;
++    UPROPERTY(Transient) TObjectPtr<UAnimSequence> FeedLeft;
++    UPROPERTY() TObjectPtr<class UMaterialInterface> FeedMeterBase;
++    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> FeedMeters[2];
++    UPROPERTY(Transient) TObjectPtr<class UStaticMesh> FeedRim;
++    UPROPERTY(Transient) TObjectPtr<class UStaticMesh> FeedLid;
++    UPROPERTY(Transient) TObjectPtr<class UStaticMesh> FeedCarrier;
++    struct FMarkerKick
++    {
++        FString Instance;
++        double At=-1.;
++        float Scale=1.f;
++    };
++    FMarkerKick Kicks[2];
++    void MarkerImpulse(int32 Hand,const FString& Instance);
++    UPROPERTY(Transient) TObjectPtr<class UStaticMesh> FeedLamp;
++    UPROPERTY(Transient) TObjectPtr<class UStaticMesh> FeedRound;
++    void PrepareFeed(int32 Hand,const FString& Instance);
++    void StopFeed(int32 Hand,bool Notify);
++    void TickFeeds();
++    void LoadFeedVisuals(bool Manual,bool Left);
++    void PoseFeed(int32 Hand,float Previous);
++    void UpdateProps(FG18PropSet& Parts,UMeshComponent* Mesh,int32 Hand,bool FirstPerson);
++    int32 ResolveHand(int32 Hand) const;
++    USkeletalMeshComponent* FeedMesh(int32 Hand) const;
++    int64 AvailableMarkers() const;
++    void DropFeeds();
++    UPROPERTY(ReplicatedUsing=SyncRemoteFeeds) FG18FeedWindow NetFeeds[2];
++    uint32 LocalSerial[2]={};
++    uint32 ObservedSerial[2]={};
++    double ServerFeedReady[2]={};
++    UFUNCTION() void SyncRemoteFeeds();
++    void EndServerFeed(int32 Hand);
++    UFUNCTION(Server,Reliable) void ServerLoadMarker(const FString& Id,int32 Slot,int32 Hand,bool Begin,bool Assisted,float Delay,uint32 Serial);
++
++    bool ChoiceValid() const;
++    void CancelChoice();
++    void ShowChoice();
++    double PressedAt=-1.;
++    FString Pair[2];
++    FVector2D Pointer=FVector2D::ZeroVector;
++    int32 Selection=2;
++    TSharedPtr<SG18FireSelector> Widget;
++    TWeakObjectPtr<ULocalPlayer> MenuOwner;
++};
+diff --git a/Source/FPSGAME/Weapons/G18Loader.cpp b/Source/FPSGAME/Weapons/G18Loader.cpp
+new file mode 100644
+--- /dev/null
++++ b/Source/FPSGAME/Weapons/G18Loader.cpp
+@@ -0,0 +1,810 @@
++#include "G18HuntComponent.h"
++#include "G18Pulse18.h"
++#include "WeaponGripProfile.h"
++#include "WeaponGripProfileAccess.h"
++#include "SmartMarkerLauncher.h"
++#include "G18X13Audio.h"
++#include "P18SpatialAudio.h"
++#include "GunsmithSystem.h"
++#include "PistolDualWieldComponent.h"
++#include "DualAkimboMW19Assets.h"
++#include "DualPistolReloadTiming.h"
++#include "../FPSGAMECharacter.h"
++#include "../FPSGAMEPlayerController.h"
++#include "../Characters/FPSPlayerBodyComponent.h"
++#include "../Multiplayer/ColdSteelAuthorityContext.h"
++#include "../Multiplayer/ColdSteelPlayerState.h"
++#include "../Monsters/FPSCombatHealthComponent.h"
++#include "../UI/ColdSteelStatusModel.h"
++#include "../UI/ColdSteelItemRules.h"
++#include "Animation/AnimSequence.h"
++#include "Materials/MaterialInstanceDynamic.h"
++#include "Components/SkeletalMeshComponent.h"
++#include "Components/StaticMeshComponent.h"
++#include "Engine/GameInstance.h"
++#include "Engine/StaticMesh.h"
++#include "Engine/World.h"
++#include "GameFramework/GameStateBase.h"
++#include "Kismet/GameplayStatics.h"
++#include "Sound/SoundBase.h"
++
++namespace
++{
++    struct FFeedSample {float X,Y,Z,FX,FY,FZ,UX,UY,UZ,Open;};
++    constexpr FFeedSample FeedTrack[]={
++#include "G18FeedKeys.inl"
++    };
++    static_assert(UE_ARRAY_COUNT(FeedTrack)==119);
++    constexpr float PulseLampTime=.14f;
++    const FName FeedRoot(TEXT("WPN_root"));
++
++    // Compression and persistence come from the existing hand-pose profile asset.
++    // Read only on the game thread. No UObject or profile pointer crosses to a worker.
++    bool LoadNativeSample(const UWeaponGripProfile* Profile,FG18LoadPose& Pose)
++    {
++        if(!Profile)return false;
++#if WITH_EDITOR
++        FReadScopeLock Guard(WeaponGripProfileAccess::ClipsLock());
++#endif
++        const int32 Slot=Pose.Left?1:0;
++        if(!Profile->Clips.IsValidIndex(Slot))return false;
++        const auto& Tracks=Profile->Clips[Slot].Tracks;
++        if(Tracks.Num()<3 || Tracks[0].Bone!=FeedRoot || Tracks[1].Bone!=(Pose.Left?TEXT("hand_r"):TEXT("hand_l")))return false;
++        auto Rigid=[](FTransform Value){Value.SetScale3D(FVector::OneVector);return Value;};
++        auto& M=Pose.Native.Emplace();
++        M.Weapon=Rigid(Tracks[0].Sample(Pose.Time));
++        M.Wrist=Rigid(Tracks[1].Sample(Pose.Time));
++        M.Rest=Rigid(Tracks[1].Sample(0.f));
++        static const TMap<FName,int32> Index=[]()
++        {
++            TMap<FName,int32> Result;
++            for(const TCHAR* S:{TEXT("_l"),TEXT("_r")})
++            {
++                int32 I=0;
++                for(const TCHAR* Digit:{TEXT("index"),TEXT("middle"),TEXT("ring"),TEXT("pinky"),TEXT("thumb")})
++                {
++                    if(FCString::Strcmp(Digit,TEXT("thumb"))!=0)Result.Add(FName(*(FString(Digit)+TEXT("_metacarpal")+S)),I++);
++                    for(int32 J=1;J<=3;++J)Result.Add(FName(*FString::Printf(TEXT("%s_0%d%s"),Digit,J,S)),I++);
++                }
++            }
++            return Result;
++        }();
++        for(int32 N=3;N<Tracks.Num();++N)
++        {
++            const auto& Track=Tracks[N];
++            if(const auto* I=Index.Find(Track.Bone))
++            {
++                M.FingerMask|=1u<<*I;
++                M.Grip[*I]=Track.Sample(0.f).GetRotation();
++                M.Fingers[*I]=Track.Sample(Pose.Time).GetRotation();
++            }
++        }
++        return true;
++    }
++
++
++    // The native dual reload owns the entire hand path, including overshoot
++    // and the authored return into this rig's idle. The main magazine stays
++    // where it is. A locked slide therefore uses the tactical take as well.
++    void SelectMarkerTake(FG18Feed& Feed,const FDualPistolHand& H,int32 Side)
++    {
++        Feed.Pair=PairedMarkerReload::Timing(PairedMarkerReload::Style(H.Item.Definition),Side);
++        Feed.Cylinder=H.Revolver;
++        if(!Feed.Pair.Active() || !H.bMW19Akimbo)return;
++        FString Key=TEXT("reload");
++        if(H.Revolver)
++        {
++            const int32 Start=FMath::Clamp(H.Rounds,0,FMath::Max(0,int32(H.Stats.Capacity)-1));
++            Key=H.Speedloader?FString(TEXT("speed_0")):FString::Printf(TEXT("single_%d_1"),Start);
++        }
++        auto* Clip=H.Clips.FindRef(Key).Get();
++        if(!Clip || Clip->GetPlayLength()<=UE_SMALL_NUMBER)return;
++        using namespace DualAkimboMW19Assets;
++        const auto Stages=H.Revolver?RevolverReloadStages(Side,H.Speedloader,1):ReloadStages(Side,false);
++        Feed.PairedClip=Clip;
++        Feed.PairedContact=Stages.Insert*60.f;
++        Feed.PairedEnd=(H.Revolver?RevolverReloadSourceLength(H.Speedloader,1):ReloadSourceLength(false))*60.f;
++    }
++
++    // Source frames are zero-based at 60 Hz. Skip the opening presentation,
++    // magazine throw (20 R / 30 L), cylinder shake and ejection. Sample the
++    // actual withdrawal, compress only the hidden hold, then play through the
++    // complete reseating and settling arc to the last authored idle key.
++    bool SamplePair(const FG18Feed& Feed,const FDualPistolHand& Hand,FG18LoadPose& Pose)
++    {
++        const auto& C=Feed.Pair;
++        const bool Left=Pose.Left;
++        const float T=Pose.Time;
++        const float Tail=C.Ready-C.Raise;
++        Pose.PairedReload=true;
++        Pose.PairMoving=T>0.f && T<C.Ready;
++        Pose.Sequence=Feed.PairedClip.Get();
++        if(!Pose.Sequence)
++        {
++            // Missing reload assets can still use the gun's own holster/draw.
++            // Exchange the two takes below the camera, never in a visible pose.
++            const bool Draw=T>=C.Latch();
++            Pose.Sequence=Hand.Clips.FindRef(Draw?TEXT("equip"):TEXT("holster")).Get();
++            if(!Pose.Sequence){Pose.PairedReload=false;Pose.Weight=0.f;return false;}
++            const float Phase=Draw?FMath::Clamp((T-C.Raise)/Tail,0.f,1.f):FMath::Clamp(T/C.Down,0.f,1.f);
++            Pose.Time=Phase*Pose.Sequence->GetPlayLength();
++            Pose.Weight=FMath::SmoothStep(0.f,.060f,T)*FMath::SmoothStep(0.f,.105f,C.Ready-T);
++            return true;
++        }
++        const bool Wheel=Feed.Cylinder;
++        const float Start=Wheel?(Left?92.f:89.f):(Left?41.f:33.f);
++        const float Low=Wheel?(Left?108.f:105.f):(Left?58.f:52.f);
++        // The one-round revolver clip splices out one source frame before recovery.
++        const float Up=Wheel?Feed.PairedEnd-(Left?67.f:73.f):(Left?124.f:130.f);
++        const float End=Feed.PairedEnd;
++        using FKey=DualPistolReloadTiming::FKey;
++        const float DownRate=(Low-Start)/C.Down;
++        const float UpRate=(End-Up)/Tail;
++        const float LiftEnd=Wheel?(Left?178.f:170.f):(Left?137.f:143.f);
++        const float FirstLift=Wheel?.41f:.51f;
++        const float Contact=Feed.PairedContact;
++        // Keep the screen-edge crossing slower than the hidden travel. The
++        // two extra hold keys lie entirely in the donor's lowered interval.
++        const FKey Keys[]={
++            {0.f,Start,.26f*DownRate},
++            {.37f*C.Down,Start+(Low-Start)*(Wheel?.19f:.26f),DownRate},
++            {.82f*C.Down,Low-(Wheel?3.f:3.5f),DownRate*1.21f},
++            {C.Down,Low,.53f*DownRate},
++            {C.Seat(),Contact,.4f*(Up-Contact)/(C.Raise-C.Seat())},
++            {C.Raise,Up,.46f*UpRate},
++            {C.Raise+FirstLift*Tail,LiftEnd,UpRate*.90f},
++            {C.Raise+.79f*Tail,End-(Wheel?17.f:9.f),UpRate*1.08f},
++            {C.Ready,End,.94f*UpRate}};
++        const float Frame=DualPistolReloadTiming::Sample(T,MakeArrayView(Keys));
++        Pose.Time=Pose.Sequence->GetPlayLength()*FMath::Clamp(Frame/End,0.f,1.f);
++        const float Settle=Wheel?.140f:.108f;
++        Pose.Weight=FMath::SmoothStep(0.f,C.Down*.39f,T)*FMath::SmoothStep(0.f,Settle,C.Ready-T);
++        return true;
++    }
++
++    // Grip and round were baked at 100 Hz in the same gun frame. Interpolate
++    // the carried object at the evaluator time, never from last frame's hand.
++    void FeedFrame(float T,bool Auto,bool Left,FVector& Pos,FQuat& Attitude,float& Open,bool& Show)
++    {
++        if(Auto)
++        {
++            // Both hands occupied: the powered carriage brings the tracker
++            // clear of the lower edge, aligns it, then retracts along the port.
++            const float Slide=FMath::SmoothStep(.086f,.219f,T);
++            const float Push=FMath::SmoothStep(.221f,.35f,T);
++            Open=146.f*FMath::SmoothStep(.033f,.142f,T)*(1.f-FMath::SmoothStep(.36f,.43f,T));
++            Pos=FVector(0.,FMath::Lerp(11.39f,16.05f,Slide)-4.23*Push,
++                G18Feed::PortCenterCM.Z-2.6*(1.-FMath::SmoothStep(.159f,.218f,T)));
++            Attitude=FQuat(FVector::XAxisVector,-HALF_PI);
++            Show=T>=.092f && T<.35f;
++            return;
++        }
++        const float Frame=FMath::Clamp(T*100.f,0.f,float(UE_ARRAY_COUNT(FeedTrack)-1));
++        const int32 Index=FMath::Min(FMath::FloorToInt(Frame),int32(UE_ARRAY_COUNT(FeedTrack))-2);
++        const auto& A=FeedTrack[Index];const auto& B=FeedTrack[Index+1];
++        const float F=Frame-Index;
++        auto Axis=[F,Left](FVector V,FVector W)
++        {
++            FVector R=FMath::Lerp(V,W,F);
++            if(Left)R.X*=-1.;
++            return R;
++        };
++        Pos=Axis({A.X,A.Y,A.Z},{B.X,B.Y,B.Z});
++        const FVector Forward=Axis({A.FX,A.FY,A.FZ},{B.FX,B.FY,B.FZ});
++        const FVector Up=Axis({A.UX,A.UY,A.UZ},{B.UX,B.UY,B.UZ});
++        Attitude=FRotationMatrix::MakeFromZY(Forward,-Up).ToQuat();
++        Open=FMath::Lerp(A.Open,B.Open,F);
++        Show=T>=.244f && T<G18Feed::Seat(false);
++    }
++}
++
++void FG18PropSet::Hide()
++{
++    // The shared firearm rig can propagate visibility to every child when
++    // rebinding. A parked round must stay hidden until its own feed shows it.
++    for(auto* Part:{Rim.Get(),Lid.Get(),Dart.Get(),Light.Get(),Carrier.Get()})
++        if(Part){Part->SetHiddenInGame(true);Part->SetVisibility(false);}
++}
++void FG18PropSet::Destroy()
++{
++    for(auto* Part:{Rim.Get(),Lid.Get(),Dart.Get(),Light.Get(),Carrier.Get()})if(Part)Part->DestroyComponent();
++    *this=FG18PropSet{};
++}
++
++void UG18HuntComponent::LoadFeedVisuals(bool Manual,bool Left)
++{
++    if(GetNetMode()==NM_DedicatedServer)return;
++    if(Player()->IsLocallyControlled() && FeedMeterBase && !FeedMeters[Left?1:0])
++        FeedMeters[Left?1:0]=UMaterialInstanceDynamic::Create(FeedMeterBase,this);
++    // Normally already resident via OwnedPistolPreload::GatherG18.
++    if(!FeedRim)FeedRim=LoadObject<UStaticMesh>(nullptr,G18Feed::Rim);
++    if(!FeedLid)FeedLid=LoadObject<UStaticMesh>(nullptr,G18Feed::Lid);
++    if(!FeedCarrier)FeedCarrier=LoadObject<UStaticMesh>(nullptr,G18Feed::Carrier);
++    if(!FeedLamp)FeedLamp=LoadObject<UStaticMesh>(nullptr,G18Feed::Lamp);
++    if(!FeedRound)FeedRound=LoadObject<UStaticMesh>(nullptr,G18Feed::Round);
++    if(Manual)
++    {
++        auto& Clip=Left?FeedLeft:FeedSingle;
++        if(!Clip)Clip=LoadObject<UAnimSequence>(nullptr,Left?G18Feed::Mirror:G18Feed::Manual);
++    }
++}
++
++int32 UG18HuntComponent::ResolveHand(int32 Hand) const
++{
++    return Hand==0 && Player()->IsLoneLeftHandRig()?1:Hand;
++}
++
++USkeletalMeshComponent* UG18HuntComponent::FeedMesh(int32 Hand) const
++{
++    auto* P=Player();
++    if(P->HasOffhandPistol())return Hand==1 || P->IsDualWieldingPistols()?P->DualPistols->Hand(Hand).Mesh.Get():nullptr;
++    return Hand==0?P->AKMViewmodel.Get():nullptr;
++}
++
++bool UG18HuntComponent::Feeding(int32 Hand) const
++{
++    if(Armed.IsEmpty() || Hand<0 || Hand>1)return false;
++    const auto& F=Feeds[ResolveHand(Hand)];
++    return F.Reserved && !F.Ready && !F.Restored;
++}
++
++float UG18HuntComponent::FeedMotionWeight(int32 Hand) const
++{
++    if(!Feeding(Hand))return 0.f;
++    const auto& F=Feeds[ResolveHand(Hand)];
++    const float Phase=float(GetWorld()->GetTimeSeconds()-F.Start)/F.Duration();
++    return FMath::SmoothStep(0.f,.18f,Phase)*(1.f-FMath::SmoothStep(.76f,1.f,Phase));
++}
++
++bool UG18HuntComponent::ReadFeed(int32 Hand,FG18AmmoView& View) const
++{
++    if(Armed.IsEmpty() || Hand<0 || Hand>1)return false;
++    const auto& F=Feeds[ResolveHand(Hand)];
++    if(F.Instance.IsEmpty() || F.Instance!=PulseId(Hand) || !Armed.Contains(F.Instance))return false;
++    const int64 Have=AvailableMarkers();
++    const int32 Loaded=SeatedMarkers();
++    const bool Pending=PendingMarkers.Contains(F.Instance);
++    View.Chamber=!Pending && Seats[ResolveHand(Hand)].Holds(F.Instance) && Have>=Loaded?1:0;
++    View.Reserve=FMath::Max<int64>(0,Have-Loaded);
++    View.Loading=F.Reserved && !F.Ready;
++    // The round counter reflects the seat. Loading reaches 100% only
++    // after the hand returns, just like the centre indicator.
++    View.Progress=View.Loading?F.MeterProgress(GetWorld()->GetTimeSeconds()):float(View.Chamber);
++    if(View.Loading)View.Contacts=F.MeterContacts();
++    if(Pending)View.State=TEXT("击发中");
++    else if(View.Loading)View.State=F.Seated?TEXT("锁定中"):TEXT("装填中");
++    else if(View.Chamber)View.State=TEXT("就绪");
++    else if(!Have)View.State=TEXT("缺弹");
++    else View.State=View.Reserve==0 || Have<=int32(Feeds[1-ResolveHand(Hand)].Reserved)?TEXT("无备弹"):TEXT("待装填");
++    if(const int32 Left=TrackingSeconds())View.Tracking=FString::Printf(TEXT(" · 追踪 %d s"),Left);
++    return true;
++}
++
++void UG18HuntComponent::RememberSeat(int32 Hand,double Now)
++{
++    const auto& F=Feeds[Hand];
++    if(F.Remote || !F.Reserved || F.Instance.IsEmpty() || F.Start<0. ||
++        Now-F.Start<F.SeatTime() || Seats[Hand].Holds(F.Instance))return;
++    Seats[Hand]={F.Instance,F.Start+F.Duration(),F.Assisted,F.Pair};
++}
++
++void UG18HuntComponent::DiscardSeat(int32 Hand)
++{
++    auto& Seat=Seats[Hand];
++    if(Seat.Instance.IsEmpty())return;
++    if(Player()->IsLocallyControlled())
++        ServerLoadMarker(Seat.Instance,0,Hand,false,false,0.f,LocalSerial[Hand]);
++    if(Seat.Holds(Feeds[Hand].Instance))
++    {
++        if(Armed.Contains(Seat.Instance))ReleaseTrigger(Hand);
++        EmptyChamber(Hand,false);
++    }
++    Seat=FG18MarkerSeat{};
++}
++
++void UG18HuntComponent::PrepareFeed(int32 Hand,const FString& Instance)
++{
++    auto& F=Feeds[Hand];
++    if(!F.Instance.IsEmpty())StopFeed(Hand,true);
++    auto& Seat=Seats[Hand];
++    if(!Seat.Instance.IsEmpty() && !Seat.Holds(Instance))DiscardSeat(Hand);
++    F.Instance=Instance;
++    Armed.Add(Instance);
++    NextStockPoll=0.;
++    SetComponentTickEnabled(true);
++    if(Seat.Holds(Instance))RestoreSeat(Hand);
++    TickFeeds();
++}
++
++void UG18HuntComponent::RestoreSeat(int32 Hand)
++{
++    auto& F=Feeds[Hand];
++    const auto& Seat=Seats[Hand];
++    if(!Seat.Holds(F.Instance))return;
++    // Recreate only the closed hardware. Passing identical current and prior
++    // times is silent and does not replay an animation or send a start RPC.
++    F.Assisted=Seat.Assisted;
++    F.Pair=Seat.Pair;
++    F.Source=F.Duration();
++    F.Start=Seat.ReadyAt-F.Source;
++    F.Reserved=F.Seated=F.Restored=true;
++    F.Ready=GetWorld()->GetTimeSeconds()>=Seat.ReadyAt;
++    LoadFeedVisuals(false,Hand==1);
++    PoseFeed(Hand,F.Source);
++}
++
++void UG18HuntComponent::ReleaseTrigger(int32 Hand)
++{
++    auto* P=Player();
++    if(P->HasOffhandPistol())P->DualPistols->Trigger(Hand,false);
++    else P->bFireHeld=P->bPistolShotPending=false;
++}
++
++void UG18HuntComponent::EmptyChamber(int32 Hand,bool Cancel)
++{
++    auto& F=Feeds[Hand];
++    if(Cancel && F.Reserved && !F.Remote && !Seats[Hand].Holds(F.Instance) && Player()->IsLocallyControlled())
++        ServerLoadMarker(F.Instance,0,Hand,false,false,0.f,LocalSerial[Hand]);
++    F.First.Hide(); F.World.Hide();
++    F.Start=-1.;F.Source=-1.f;
++    F.Pair={};F.PairedClip.Reset();
++    F.Restored=F.Ready=F.Reserved=F.Seated=false;
++    NextStockPoll=0.;
++}
++
++void UG18HuntComponent::StopFeed(int32 Hand,bool Notify)
++{
++    auto& F=Feeds[Hand];
++    if(F.Instance.IsEmpty())return;
++    if(Notify && !F.Remote && Armed.Contains(F.Instance) && Player()->IsLocallyControlled() && F.Instance==PulseId(Hand))
++        ReleaseTrigger(Hand);
++    EmptyChamber(Hand,Notify);
++    // Only this hand is leaving marker mode. Do not keep feed geometry on
++    // WPN_root after the viewmodel is handed to another weapon.
++    F.First.Destroy();
++    F.World.Destroy();
++    Armed.Remove(F.Instance);
++    F.Instance.Reset();
++    F.Assisted=F.Remote=false;
++    F.NextWorldLookup=0.;
++    if(PressedAt<0. && !HasFeeds())SetComponentTickEnabled(false);
++}
++
++void UG18HuntComponent::DropFeeds()
++{
++    for(auto& F:Feeds){F.First.Destroy();F.World.Destroy();}
++    for(auto& Seat:Seats)Seat=FG18MarkerSeat{};
++    Armed.Reset();
++}
++
++void UG18HuntComponent::TickFeeds()
++{
++    auto* P=Player();
++    const double Now=GetWorld()->GetTimeSeconds();
++    if(!P->IsLocallyControlled())
++    {
++        for(int32 I=0;I<2;++I)
++        {
++            auto& F=Feeds[I];
++            if(!F.Remote)continue;
++            const float Previous=F.Source;
++            F.Source=float(Now-F.Start);
++            if(F.Source>F.Duration()+.06f){StopFeed(I,false);continue;}
++            if(F.Source>=0.f)PoseFeed(I,Previous);
++        }
++        return;
++    }
++    if(!HasFeeds())return;
++    // A ready marker stays seated while the ordinary trigger is selected.
++    // Only inventory and equipment changes can invalidate that reservation.
++    if(Armed.IsEmpty() && Now<NextStockPoll)return;
++    const auto* Health=P->FindComponentByClass<UFPSCombatHealthComponent>();
++    if(Health && Health->IsDead())
++    {
++        DiscardSeat(0);DiscardSeat(1);
++        StopFeed(0,true);StopFeed(1,true);return;
++    }
++    if(P->IsSwitchingWeapon())
++    {
++        // A temporary viewmodel replacement need not eject an installed round.
++        StopFeed(0,true);StopFeed(1,true);return;
++    }
++    if(Now>=NextStockPoll)
++    {
++        Stock=AvailableMarkers();
++        NextStockPoll=Now+.1;
++        // Check the equipped item, not a transient mesh/material binding.
++        // Keep the seat if a model is temporarily unavailable during a refresh.
++        if(const auto* Model=ColdSteelAuthority::ForPawn(P))
++        {
++            const int32 Main=Model->ProfileView().ActiveWeaponSlot;
++            for(int32 I=0;I<2;++I)
++            {
++                const auto& Seat=Seats[I];
++                if(Seat.Instance.IsEmpty() || PendingMarkers.Contains(Seat.Instance))continue;
++                const auto* Item=Model->Equipped(I?Model->ActiveOffhandSlot():Main);
++                if(!Item || Item->InstanceId!=Seat.Instance || !SmartMarkerLauncher::Installed(*Item,P->GetGameInstance()->GetSubsystem<UGunsmithSystem>()))
++                    DiscardSeat(I);
++            }
++        }
++    }
++    int64 Budget=Stock;
++    // Account for parked and selected rounds before starting either hand.
++    for(int32 I=0;I<2;++I)
++    {
++        const auto& Seat=Seats[I];
++        if(Seat.Instance.IsEmpty() || PendingMarkers.Contains(Seat.Instance))continue;
++        if(Budget>0)--Budget;
++        else DiscardSeat(I);
++    }
++    for(int32 I=0;I<2;++I)
++    {
++        auto& F=Feeds[I];
++        if(F.Instance.IsEmpty())continue;
++        if(ResolveHand(I)!=I || F.Instance!=PulseId(I)){StopFeed(I,true);continue;}
++        if(PendingMarkers.Contains(F.Instance) || !F.Reserved || Seats[I].Holds(F.Instance))continue;
++        if(Budget>0){--Budget;continue;}
++        ReleaseTrigger(I);
++        EmptyChamber(I,true);
++    }
++    if(!HasFeeds() && PressedAt<0.){SetComponentTickEnabled(false);return;}
++    for(int32 I=0;I<2;++I)
++    {
++        auto& F=Feeds[I];
++        if(F.Instance.IsEmpty() || F.Ready || !Armed.Contains(F.Instance) || PendingMarkers.Contains(F.Instance))continue;
++        if(!F.Reserved && Seats[I].Holds(F.Instance))RestoreSeat(I);
++        if(F.Restored)
++        {
++            // Switching during the last part of the close keeps the original
++            // ready time. It cannot skip the server's remaining latch time.
++            F.Ready=Now>=Seats[I].ReadyAt;
++            if(F.Ready)ReleaseTrigger(I);
++            continue;
++        }
++        const bool bHasOffhand=P->HasOffhandPistol();
++        const bool Busy=(bHasOffhand?(P->DualPistols->IsEquipping() || P->DualPistols->Hand(I).Reloading ||
++            P->DualPistols->Hand(I).bQuickCombatClip || (I && P->IsCastBlockingLeftHandAction())):
++            (P->IsWeaponBusy(true) || P->IsCastBlockingLeftHandAction()));
++        if(Busy || P->IsTraversing() || P->IsSprinting() || P->IsChoosingAmmo() || P->GetWeaponState()==EAKMWeaponState::Inspecting)
++        {
++            if(F.Reserved)
++            {
++                RememberSeat(I,Now);
++                ReleaseTrigger(I);
++                if(Seats[I].Holds(F.Instance))RestoreSeat(I);
++                else EmptyChamber(I,true);
++            }
++            continue;
++        }
++        if(!F.Reserved)
++        {
++            if(Budget<=0)continue;
++            auto* Model=ColdSteelAuthority::ForPawn(P);
++            if(!Model)continue;
++            F.Assisted=bHasOffhand?!P->DualPistols->IsTwoHandedLone():P->IsLeftHandHeldForCast();
++            F.Pair={};F.PairedClip.Reset();
++            if(F.Assisted && P->IsDualWieldingPistols())SelectMarkerTake(F,P->DualPistols->Hand(I),I);
++            if(!F.Assisted)
++            {
++                const auto* Gun=Model->FindItem(F.Instance);
++                const auto* Catalog=P->GetGameInstance()->GetSubsystem<UGunsmithSystem>();
++                const FString Grip=Gun && Gun->Definition==TEXT("ue_rsh12") && Catalog?
++                    Catalog->Installed(*Gun).FindRef(TEXT("underbarrel")):FString();
++                const FString Path=Gun?G18Feed::Profile(Gun->Definition,G18Pulse18::On(FeedMesh(I)),Grip):FString();
++                FeedProfile=Path.IsEmpty()?nullptr:LoadObject<UWeaponGripProfile>(nullptr,*Path);
++            }
++            if(!F.Assisted && P->IsAiming())P->SetAimingState(false);
++            const float Delay=I==1 && Feeds[0].Reserved && FMath::Abs(Feeds[0].Start-Now)<.005 ? G18Feed::Stagger:0.f;
++            LoadFeedVisuals(!F.Assisted && !FeedProfile && G18Pulse18::On(FeedMesh(I)),I==1);
++            F.Start=Now+Delay;
++            F.Reserved=true;F.Source=-1.f;
++            --Budget;
++            if(++LocalSerial[I]==0)++LocalSerial[I];
++            ServerLoadMarker(F.Instance,Model->ProfileView().ActiveWeaponSlot,I,true,F.Assisted,Delay,LocalSerial[I]);
++            if(!F.Reserved)continue; // Local authority may reject synchronously.
++        }
++        const float Previous=F.Source;
++        F.Source=float(Now-F.Start);
++        if(F.Source<0.f)continue;
++        RememberSeat(I,Now);
++        F.Seated=Seats[I].Holds(F.Instance);
++        F.Ready=F.Source>=F.Duration();
++        if(F.Ready)ReleaseTrigger(I);
++        PoseFeed(I,Previous);
++        if(F.Ready && !F.Assisted && P->bAimHeld && !P->IsAiming())P->SetAimingState(true);
++    }
++}
++
++void UG18HuntComponent::UpdateProps(FG18PropSet& Parts,UMeshComponent* Host,int32 Hand,bool FirstPerson)
++{
++    auto& F=Feeds[Hand];
++    auto* Port=SmartMarkerLauncher::On(Host);
++    if(!Port || !Host->DoesSocketExist(FeedRoot))
++    {
++        Parts.Destroy();
++        return;
++    }
++    if(Parts.Host.Get()!=Host){Parts.Destroy();Parts.Host=Host;}
++    auto Ensure=[&](TWeakObjectPtr<UStaticMeshComponent>& Ref,UStaticMesh* Asset)
++    {
++        if(Ref.IsValid())
++        {
++            if(Ref->GetAttachParent()!=Port)
++                Ref->AttachToComponent(Port,FAttachmentTransformRules::KeepRelativeTransform);
++            return;
++        }
++        if(!Asset)return;
++        auto* C=NewObject<UStaticMeshComponent>(Player(),NAME_None,RF_Transient);
++        C->ComponentTags.Add(TEXT("WeaponTransientFX"));
++        // World assemblies bake the socket into the device transform. Parent directly
++        // to the device so the port transform is applied once on both rigs.
++        C->SetupAttachment(Port);
++        C->SetStaticMesh(Asset);
++        C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
++        C->SetGenerateOverlapEvents(false);
++        C->SetCanEverAffectNavigation(false);
++        C->SetCastShadow(false);
++        C->SetVisibleInRayTracing(false);
++        C->SetAffectDistanceFieldLighting(false);
++        C->SetAffectDynamicIndirectLighting(false);
++        C->SetReceivesDecals(false);
++        if(!FirstPerson)C->SetCullDistance(4500.f);
++        C->SetOnlyOwnerSee(FirstPerson || Host->bOnlyOwnerSee);
++        C->SetOwnerNoSee(!FirstPerson && Host->bOwnerNoSee);
++        C->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);
++        C->SetHiddenInGame(true);
++        C->SetVisibility(false);
++        C->SetBoundsScale(1.7f);
++        C->RegisterComponent();
++        Ref=C;
++    };
++    Ensure(Parts.Rim,FeedRim);Ensure(Parts.Lid,FeedLid);
++    Ensure(Parts.Dart,FeedRound);Ensure(Parts.Light,FeedLamp);
++    const bool Motor=F.Assisted || !FirstPerson;
++    if(Motor)Ensure(Parts.Carrier,FeedCarrier);
++    FVector Pos;FQuat Orientation;float Open;bool Show;
++    float ArtTime=F.Pair.Active()?F.Pair.Hardware(F.Source):F.Source;
++    if(!FirstPerson && !F.Assisted)
++    {
++        const float T=F.Source;
++        ArtTime=T<G18Feed::Seat(false)?T*G18Feed::Seat(true)/G18Feed::Seat(false):
++            G18Feed::Seat(true)+(T-G18Feed::Seat(false))*.08f/(G18Feed::Latch(false)-G18Feed::Seat(false));
++    }
++    FeedFrame(ArtTime,Motor,Hand==1,Pos,Orientation,Open,Show);
++    const float Side=Hand==1?-1.f:1.f;
++    const FVector Center=G18Feed::PortCenterCM;
++    const FVector Pivot=Center+FVector(-.86f*Side,.145,0.);
++    const FQuat Flip=Hand==1?FQuat(FVector::YAxisVector,PI):FQuat::Identity;
++    const FQuat Frame=FQuat(FVector::ZAxisVector,Side*FMath::DegreesToRadians(Open))*Flip;
++    auto Place=[&Center](UStaticMeshComponent* C,const FQuat& Q,const FVector& P,float Scale,bool Visible)
++    {
++        if(!C)return;
++        // Feed in the launcher frame so the moving parts follow the fitted port on either hand.
++        C->SetRelativeTransform(FTransform(Q,P-Center,FVector(Scale)));
++        C->SetHiddenInGame(!Visible);
++        C->SetVisibility(Visible);
++    };
++    const float Elapsed=F.Source-F.LatchTime();
++    const float Pulse=1.f+.044f*FMath::Sin(PI*FMath::Clamp(Elapsed/PulseLampTime,0.f,1.f));
++    Place(Parts.Rim.Get(),Flip,Center,1.f,true);
++    Place(Parts.Lid.Get(),Frame,Pivot,1.f,true);
++    Place(Parts.Light.Get(),Frame,Pivot-Frame.RotateVector(FVector(.86*(Pulse-1.),0.,0.)),Pulse,Elapsed>=0.f);
++    float DartScale=.49f;
++    if(!Motor && Show && FeedProfile)
++    {
++#if WITH_EDITOR
++        FReadScopeLock Guard(WeaponGripProfileAccess::ClipsLock());
++#endif
++        const int32 Index=Hand==1?1:0;
++        if(FeedProfile->Clips.IsValidIndex(Index))
++        {
++            const auto& T=FeedProfile->Clips[Index].Tracks;
++            if(T.IsValidIndex(2) && T[2].Bone==TEXT("Marker"))
++            {
++                const auto Dart=T[2].Sample(ArtTime);
++                Pos=Center+Dart.GetTranslation();
++                Orientation=Dart.GetRotation();
++                DartScale=Dart.GetScale3D().X;
++            }
++        }
++    }
++    Place(Parts.Dart.Get(),Orientation,Pos,DartScale,Show);
++    if(Motor)
++    {
++        // Only the capsule enters the port. Park the shoe outside the bezel,
++        // then withdraw it below the lip before the latch swings shut.
++        const FVector Shoe(Pos.X,FMath::Max(Pos.Y+.65,Center.Y+.87),
++            Pos.Z-1.85*FMath::SmoothStep(.299f,.351f,ArtTime));
++        Place(Parts.Carrier.Get(),Orientation,Shoe,1.f,Show);
++    }
++}
++
++void UG18HuntComponent::PoseFeed(int32 Hand,float Previous)
++{
++    auto& F=Feeds[Hand];
++    auto* P=Player();
++    if(!F.Remote)UpdateProps(F.First,FeedMesh(Hand),Hand,true);
++    // A late third-person assembly may not exist yet. Throttle unsuccessful
++    // body searches, but always try on the first and closing samples.
++    const double Now=GetWorld()->GetTimeSeconds();
++    if(!F.World.Host.IsValid() && (F.Remote || GetNetMode()!=NM_Standalone) &&
++        (Previous<0.f || F.Ready || Now>=F.NextWorldLookup))
++    {
++        F.NextWorldLookup=Now+.10;
++        if(auto* Body=P->FindComponentByClass<UFPSPlayerBodyComponent>())
++        {
++            TArray<FFPSWeatherWeaponMesh> Meshes;
++            Body->GetWeatherWeaponMeshes(Meshes,true);
++            for(const auto& M:Meshes)
++            {
++                if(M.Instance!=F.Instance || !M.Mesh || !M.Mesh->DoesSocketExist(FeedRoot))continue;
++                if(!SmartMarkerLauncher::On(M.Mesh))continue;
++                F.World.Host=M.Mesh;
++                break;
++            }
++        }
++    }
++    if(F.World.Host.IsValid())UpdateProps(F.World,F.World.Host.Get(),Hand,false);
++    auto Cue=[&](float At,const G18X13Audio::FWave& Wave,float Volume,float Pitch)
++    {
++        if(Previous>=At || F.Source<At)return;
++        auto* Sound=P->GetCachedMechanicalSound(Wave.Path);
++        if(!Sound)return;
++        if(F.Remote)UGameplayStatics::PlaySoundAtLocation(P,Sound,P->GetActorLocation(),Volume*.55f,Pitch,0.f,P18SpatialAudio::World(false));
++        else UGameplayStatics::PlaySound2D(this,Sound,Volume,Pitch);
++    };
++    if(!F.Assisted)Cue(.046f,G18X13Audio::GearSmall,.40f,1.07f);
++    if(F.Pair.Active())Cue(.049f,G18X13Audio::GearSmall,.30f,1.02f);
++    Cue(F.Pair.Active()?F.Pair.Down+.031f:F.Assisted?.066f:.158f,G18X13Audio::Press01,.48f,1.24f);
++    if(!F.Assisted)Cue(.32f,G18X13Audio::GearSmall,.26f,1.24f);
++    Cue(F.Pair.Active()?F.Pair.Seat()-.063f:F.Assisted?.239f:.652f,G18X13Audio::Reload02,.42f,1.22f);
++    Cue(F.SeatTime(),G18X13Audio::Reload03,.65f,1.12f);
++    Cue(F.LatchTime(),G18X13Audio::Release01,.68f,1.18f);
++    if(F.Pair.Active())Cue(F.Pair.Raise+.057f,G18X13Audio::GearSmall,.28f,.94f);
++    if(!F.Assisted)Cue(1.012f,G18X13Audio::GearSmall,.24f,.91f);
++}
++
++bool UG18HuntComponent::ReadLoadPose(const USkeletalMeshComponent* Mesh,FG18LoadPose& Pose) const
++{
++    if(!Mesh)return false;
++    const double Now=GetWorld()->GetTimeSeconds();
++    for(int32 Side=0;Side<2;++Side)
++    {
++        const auto& K=Kicks[Side];
++        const double Age=Now-K.At;
++        if(Age<0. || Age>=G18Feed::RecoilSeconds || FeedMesh(Side)!=Mesh || PulseId(Side)!=K.Instance)continue;
++        Pose.Left=Side==1;
++        Pose.RecoilTime=float(Age);
++        Pose.RecoilScale=K.Scale;
++        break;
++    }
++    if(Armed.IsEmpty())return Pose.RecoilTime>=0.f;
++    for(int32 I=0;I<2;++I)
++    {
++        const auto& F=Feeds[I];
++        if(!F.Reserved || F.Ready || F.Restored || F.Remote || F.Start>Now || FeedMesh(I)!=Mesh)continue;
++        // PreUpdate can precede the component tick. Sample the same absolute
++        // world clock as the dart and the lid rather than a cached prior tick.
++        Pose.Time=FMath::Min(float(Now-F.Start),F.Duration());
++        Pose.Left=I==1;
++        if(F.Pair.Active() && Player()->IsDualWieldingPistols())
++            return SamplePair(F,Player()->DualPistols->Hand(I),Pose);
++        if(!F.Assisted && LoadNativeSample(FeedProfile.Get(),Pose))
++        {
++            Pose.Weight=1.f;
++            return true;
++        }
++        const bool Legacy=!F.Assisted && G18Pulse18::On(Mesh);
++        Pose.Sequence=Legacy?(Pose.Left?FeedLeft.Get():FeedSingle.Get()):nullptr;
++        Pose.Weight=F.Assisted?1.f:FMath::SmoothStep(0.f,.115f,Pose.Time)*
++            (1.f-FMath::SmoothStep(1.018f,G18Feed::Duration(false),Pose.Time));
++        return true;
++    }
++    // A hand which was not selected keeps its live idle, aim and fire graph.
++    return Pose.RecoilTime>=0.f;
++}
++
++void UG18HuntComponent::ClientFeedDenied_Implementation(const FString& Id,int32 Hand,uint32 Serial)
++{
++    if(Hand<0 || Hand>1 || (Serial && LocalSerial[Hand]!=Serial))return;
++    // A rejected begin must not leave an apparently loaded round that
++    // the server will never accept. Ignore rejects for older hand cycles.
++    if(Seats[Hand].Holds(Id))Seats[Hand]=FG18MarkerSeat{};
++    if(Feeds[Hand].Instance==Id)
++    {
++        ReleaseTrigger(Hand);
++        StopFeed(Hand,false);
++        if(auto* Model=ColdSteelAuthority::ForPawn(Player()))
++            Model->PostNotice(TEXT("标记弹未装填"),TEXT("请确认下挂与随身备弹"));
++    }
++    NextStockPoll=0.;
++    CountFrame=MAX_uint64;
++}
++
++void UG18HuntComponent::EndServerFeed(int32 Hand)
++{
++    NetFeeds[Hand]=FG18FeedWindow{};
++    ServerFeedReady[Hand]=0.;
++    SyncRemoteFeeds();
++    GetOwner()->ForceNetUpdate();
++}
++
++void UG18HuntComponent::ServerLoadMarker_Implementation(const FString& Id,int32 Slot,int32 Hand,bool Begin,bool Assisted,float Delay,uint32 Serial)
++{
++    if(Hand<0 || Hand>1 || Id.IsEmpty() || Id.Len()>128 || !FMath::IsFinite(Delay) || !Serial)return;
++    auto* P=Player();
++    auto& Window=NetFeeds[Hand];
++    if(!Begin)
++    {
++        if(Window.Instance==Id && Window.Serial==Serial)EndServerFeed(Hand);
++        return;
++    }
++    if(Window.Instance==Id && Window.Serial==Serial)return;
++    auto* Model=ColdSteelAuthority::ForPawn(P);
++    const auto* Gun=Model?Model->FindItem(Id):nullptr;
++    const auto* Health=P->FindComponentByClass<UFPSCombatHealthComponent>();
++    auto* Catalog=P->GetGameInstance()->GetSubsystem<UGunsmithSystem>();
++    if(!Gun || !P->GetController() || (Health && Health->IsDead()) ||
++        (Slot!=6 && Slot!=9) || Slot!=Model->ProfileView().ActiveWeaponSlot ||
++        Gun->Place!=1 || Gun->Cell!=(Hand?Model->ActiveOffhandSlot():Slot) ||
++        !SmartMarkerLauncher::Installed(*Gun,Catalog))
++    {
++        ClientFeedDenied(Id,Hand,Serial);
++        return;
++    }
++    const auto* Partner=Model->Equipped(Hand?Slot:Model->ActiveOffhandSlot());
++    const bool HasOther=Partner!=nullptr;
++    const bool HeldByPeer=Partner && NetFeeds[1-Hand].Instance==Partner->InstanceId &&
++        SmartMarkerLauncher::Installed(*Partner,Catalog);
++    // Both hands share stock. The client may have received its inventory
++    // snapshot before the other hand's launch receipt.
++    CountFrame=MAX_uint64;
++    if(AvailableMarkers()<=int64(HeldByPeer))
++    {
++        ClientFeedDenied(Id,Hand,Serial);
++        return;
++    }
++    const bool OneArm=Hand==1 && Gun->Definition==TEXT("ue_desert_eagle");
++    const bool Motor=Assisted && (HasOther || OneArm || (!Hand && P->IsLeftHandHeldForCast()));
++    const float Lag=Motor && Hand?FMath::Clamp(Delay,0.f,G18Feed::Stagger):0.f;
++    Window.Instance=Id;
++    Window.Serial=Serial;
++    Window.Style=HasOther && SmartMarkerLauncher::Supports(Partner->Definition)?
++        PairedMarkerReload::Style(Gun->Definition):uint8(PairedMarkerReload::None);
++    const auto Cycle=PairedMarkerReload::Timing(Window.Style,Hand);
++    Window.Assisted=Motor || Cycle.Active();
++    Window.Started=GetWorld()->GetTimeSeconds()+Lag;
++    ServerFeedReady[Hand]=Window.Started+(Cycle.Active()?Cycle.Ready:G18Feed::Duration(Window.Assisted));
++    SyncRemoteFeeds();
++    P->ForceNetUpdate();
++}
++
++void UG18HuntComponent::SyncRemoteFeeds()
++{
++    if(GetNetMode()==NM_DedicatedServer || Player()->IsLocallyControlled())return;
++    const auto* GS=GetWorld()->GetGameState();
++    const double Now=GetWorld()->GetTimeSeconds();
++    const double RemoteNow=GS?GS->GetServerWorldTimeSeconds():Now;
++    for(int32 Hand=0;Hand<2;++Hand)
++    {
++        const auto& Window=NetFeeds[Hand];
++        if(ObservedSerial[Hand]==Window.Serial)continue;
++        ObservedSerial[Hand]=Window.Serial;
++        auto& F=Feeds[Hand];
++        if(F.Remote)StopFeed(Hand,false);
++        if(Window.Instance.IsEmpty())continue;
++        const auto Cycle=PairedMarkerReload::Timing(Window.Style,Hand);
++        const double Elapsed=RemoteNow-Window.Started;
++        const double Limit=Cycle.Active()?Cycle.Ready:G18Feed::Duration(Window.Assisted);
++        // A parked cartridge is not an active animation. Re-entry during
++        // the motion samples the current frame without replaying old cues.
++        if(Elapsed>=Limit || Elapsed<-.75)continue;
++        F.World.Destroy();
++        LoadFeedVisuals(false,Hand==1);
++        F.Instance=Window.Instance;
++        F.Remote=true;F.Assisted=Window.Assisted;F.Pair=Cycle;
++        F.Start=Now-Elapsed;
++        F.Source=float(Elapsed);
++        SetComponentTickEnabled(true);
++    }
++}
+diff --git a/Source/FPSGAME/Weapons/G18Pulse18.cpp b/Source/FPSGAME/Weapons/G18Pulse18.cpp
+new file mode 100644
+--- /dev/null
++++ b/Source/FPSGAME/Weapons/G18Pulse18.cpp
+@@ -0,0 +1,114 @@
++#include "G18Pulse18.h"
++#include "G18WeaponAssets.h"
++#include "WeaponPresentationMaterials.h"
++#include "PistolGripSurface.h"
++#include "GunsmithSystem.h"
++#include "../UI/ColdSteelInventoryTypes.h"
++#include "../Characters/FPSModularOutfitComponent.h"
++#include "Components/SkeletalMeshComponent.h"
++#include "Engine/SkeletalMesh.h"
++#include "GameFramework/Actor.h"
++#include "Rendering/SkeletalMeshRenderData.h"
++
++namespace G18Pulse18
++{
++    bool Installed(const FColdSteelItem& Item,const UGunsmithSystem* Catalog)
++    {
++        return Item.Definition==Weapon && Catalog && Catalog->Installed(Item).FindRef(Slot)==Id;
++    }
++
++    bool On(const USkeletalMeshComponent* Host)
++    {
++        const auto* Mesh=Host ? Host->GetSkeletalMeshAsset() : nullptr;
++        static const FName PulseSlot(TEXT("M_P18_Body"));
++        return Mesh && Host->GetMaterialIndex(PulseSlot)!=INDEX_NONE;
++    }
++
++    bool IronPoints(const USkeletalMeshComponent* Host,FVector& OutRear,FVector& OutFront)
++    {
++        if(!On(Host)) return false;
++        OutRear=Rear;
++        OutFront=Front;
++        return true;
++    }
++
++    const TCHAR* Single(const FString& Body)
++    {
++        return Body==Id ? MeshPath : G18WeaponAssets::MeshPath;
++    }
++
++    const TCHAR* Hand(int32 Side,bool bMW19,bool bLone)
++    {
++        if(bLone) return LeftMeshPath;
++        if(bMW19) return Side
++            ? TEXT("/Game/Weapons/G18/Pulse18_20261229/SK_G18_Pulse18_MW19_l.SK_G18_Pulse18_MW19_l")
++            : TEXT("/Game/Weapons/G18/Pulse18_20261229/SK_G18_Pulse18_MW19_r.SK_G18_Pulse18_MW19_r");
++        return Side
++            ? TEXT("/Game/Weapons/G18/Pulse18_20261229/SK_G18_Pulse18_Dual_l.SK_G18_Pulse18_Dual_l")
++            : TEXT("/Game/Weapons/G18/Pulse18_20261229/SK_G18_Pulse18_Dual_r.SK_G18_Pulse18_Dual_r");
++    }
++
++    bool Swap(USkeletalMeshComponent* Host,const TCHAR* Target)
++    {
++        // A headless authority still needs the selected mesh for CaptureWeapon.
++        if(!Target || !G18WeaponAssets::Matches(Host)) return false;
++        const auto* Current=Host->GetSkeletalMeshAsset();
++        if(Current->GetPathName()==Target) return false;
++        auto* Next=LoadObject<USkeletalMesh>(nullptr,Target);
++        if(!Next || Current->GetSkeleton()!=Next->GetSkeleton())return false;
++        TMap<FName,UMaterialInterface*> Arms;
++        const auto& Slots=Current->GetMaterials();
++        for(int32 I=0; I<Slots.Num(); ++I)
++            if(WeaponPresentationMaterials::IsArmSection(Slots[I]) && Host->OverrideMaterials.IsValidIndex(I) && Host->OverrideMaterials[I])
++                Arms.Add(Slots[I].MaterialSlotName,Host->OverrideMaterials[I]);
++        Host->EmptyOverrideMaterials();
++        Host->SetSkinnedAssetAndUpdate(Next,false);
++        if(Next->GetResourceForRendering())
++            for(int32 L=0;L<Next->GetLODNum();++L)Host->ShowAllMaterialSections(L);
++        for(int32 I=0;I<Next->GetMaterials().Num();++I)
++            if(auto* Old=Arms.Find(Next->GetMaterials()[I].MaterialSlotName)) Host->SetMaterial(I,*Old);
++        if(Host->bOnlyOwnerSee && Host->GetOwner())
++            if(auto* Outfit=Host->GetOwner()->FindComponentByClass<UFPSModularOutfitComponent>())
++                Outfit->RefreshSources(true);
++        return true;
++    }
++
++    bool Apply(USkeletalMeshComponent* Host,const FString& Body)
++    {
++        if(!Host || !Host->GetSkeletalMeshAsset())return false;
++        const auto Path=Host->GetSkeletalMeshAsset()->GetPathName();
++        if(Path!=MeshPath && Path!=G18WeaponAssets::MeshPath)return false;
++        return Swap(Host,Single(Body));
++    }
++
++    void Overlays(USkeletalMeshComponent* Host,const TMap<FString,FString>& Parts)
++    {
++        if(!On(Host))return;
++        const auto* Mesh=Host->GetSkeletalMeshAsset();
++        const bool bHasGrip=PistolGripSurface::IsPart(Parts.FindRef(TEXT("reargrip")));
++        // Keep replacement state even if no render sections exist on this host.
++        auto Mark=[Host](FName Tag,bool bPresent)
++        {
++            if(bPresent)Host->ComponentTags.AddUnique(Tag);
++            else Host->ComponentTags.Remove(Tag);
++        };
++        Mark(TEXT("Pulse18.Grip"),bHasGrip);
++        Mark(TEXT("Pulse18.Mag"),Parts.FindRef(TEXT("magazine"))==TEXT("ext_mag")
++            ||Parts.FindRef(TEXT("magazine"))==G18WeaponAssets::Drum50Id);
++        const auto* Render=Mesh->GetResourceForRendering();
++        if(!Render)return;
++        const int32 Sensor=Host->GetMaterialIndex(TEXT("M_P18_Sensor"));
++        const int32 Grip=Host->GetMaterialIndex(TEXT("M_P18_Grip"));
++        for(int32 L=0;L<Render->LODRenderData.Num();++L)
++        {
++            const auto& Sections=Render->LODRenderData[L].RenderSections;
++            for(int32 S=0;S<Sections.Num();++S)
++            {
++                const int32 M=Sections[S].MaterialIndex;
++                if(M!=Sensor && M!=Grip)continue;
++                const bool Show=M==Sensor || !bHasGrip;
++                if(Host->IsMaterialSectionShown(M,L)!=Show)Host->ShowMaterialSection(M,S,Show,L);
++            }
++        }
++    }
++}
+diff --git a/Source/FPSGAME/Weapons/P18SpatialAudio.h b/Source/FPSGAME/Weapons/P18SpatialAudio.h
+new file mode 100644
+--- /dev/null
++++ b/Source/FPSGAME/Weapons/P18SpatialAudio.h
+@@ -0,0 +1,20 @@
++#pragma once
++#include "LongGunAudio.h"
++#include "Sound/SoundAttenuation.h"
++
++// The dry first-person samples have no attenuation asset. Apply the same
++// falloff as the weapon-body sound path only when used in world space.
++namespace P18SpatialAudio
++{
++    inline USoundAttenuation* World(bool Shot)
++    {
++        check(IsInGameThread());
++        static TWeakObjectPtr<USoundAttenuation> Cache[2];
++        auto& Entry=Cache[Shot?1:0];
++        if(auto* Settings=Entry.Get())return Settings;
++        auto* Settings=NewObject<USoundAttenuation>(GetTransientPackage(),NAME_None,RF_Transient);
++        LongGunAudio::SpatialSettings(Settings->Attenuation,Shot,true);
++        Entry=Settings;
++        return Settings;
++    }
++}
+diff --git a/Source/FPSGAME/Weapons/PulseResonanceComponent.cpp b/Source/FPSGAME/Weapons/PulseResonanceComponent.cpp
+new file mode 100644
+--- /dev/null
++++ b/Source/FPSGAME/Weapons/PulseResonanceComponent.cpp
+@@ -0,0 +1,311 @@
++#include "PulseResonanceComponent.h"
++#include "G18Pulse18.h"
++#include "G18Feed.h"
++#include "PistolDualWieldComponent.h"
++#include "FPSMeleeLightningComponent.h"
++#include "../FPSGAMECharacter.h"
++#include "../Combat/CombatFormulaRuntime.h"
++#include "../Combat/CoreCombatFormula.h"
++#include "../Monsters/MonsterCombatComponent.h"
++#include "../Monsters/MonsterCoreStats.h"
++#include "../Monsters/FPSCombatHealthComponent.h"
++#include "../Multiplayer/ColdSteelAuthorityContext.h"
++#include "../Skills/ColdSteelSkillShot.h"
++#include "../Skills/IlluminationMarkComponent.h"
++#include "../Skills/MagicOcclusion.h"
++#include "Components/SkeletalMeshComponent.h"
++#include "Engine/OverlapResult.h"
++#include "Engine/World.h"
++#include "GameFramework/GameStateBase.h"
++#include "Kismet/GameplayStatics.h"
++#include "Net/UnrealNetwork.h"
++#include "TimerManager.h"
++#include "Materials/MaterialInterface.h"
++#include "Sound/SoundWave.h"
++#include "UObject/ConstructorHelpers.h"
++
++namespace Pulse18Rules
++{
++    constexpr double Lifetime=3.;
++    constexpr float Radius=300.f;
++    int32 Tier(float HP,float Max)
++    {
++        if(Max<=0.f)return 0;
++        const float Fraction=HP/Max;
++        return Fraction<=.10f?4:Fraction<=.25f?3:Fraction<=.50f?2:Fraction<=.75f?1:0;
++    }
++    bool Alive(AActor* Target,AActor* Source)
++    {
++        return UFPSMeleeLightningComponent::IsEnemy(Target,Source);
++    }
++}
++
++UPulseResonanceComponent::UPulseResonanceComponent()
++{
++    SetIsReplicatedByDefault(true);
++    PrimaryComponentTick.bCanEverTick=true;
++    PrimaryComponentTick.bStartWithTickEnabled=false;
++    PrimaryComponentTick.TickGroup=TG_PostUpdateWork;
++    if(!IsRunningDedicatedServer())
++    {
++        static ConstructorHelpers::FObjectFinder<UMaterialInterface> Ions(
++            TEXT("/Game/Weapons/G18/Pulse18_20261229/Materials/M_P18_IonBurst.M_P18_IonBurst"));
++        static ConstructorHelpers::FObjectFinder<UMaterialInterface> MeterAsset(G18Feed::MeterPath);
++        static ConstructorHelpers::FObjectFinder<UMaterialInterface> MonitorAsset(MonitorPath);
++        static ConstructorHelpers::FObjectFinder<UMaterialInterface> Blast(
++            TEXT("/Game/Weapons/G18/Pulse18_20261229/Materials/M_P18_PlasmaBloom.M_P18_PlasmaBloom"));
++        // Load the approved one-shots once with the other P18 presentation
++        // assets. Keep references on the component, never load on a hit.
++        static ConstructorHelpers::FObjectFinder<USoundWave> SeismicStereo(
++            TEXT("/Game/Weapons/G18/Pulse18_20261229/Audio/SW_P18_Seismic_Owner.SW_P18_Seismic_Owner"));
++        static ConstructorHelpers::FObjectFinder<USoundWave> SeismicMono(
++            TEXT("/Game/Weapons/G18/Pulse18_20261229/Audio/SW_P18_Seismic_World.SW_P18_Seismic_World"));
++        static ConstructorHelpers::FObjectFinder<USoundWave> AbyssStereo(
++            TEXT("/Game/Weapons/G18/Pulse18_20261229/Audio/SW_P18_Abyss_Owner.SW_P18_Abyss_Owner"));
++        static ConstructorHelpers::FObjectFinder<USoundWave> AbyssMono(
++            TEXT("/Game/Weapons/G18/Pulse18_20261229/Audio/SW_P18_Abyss_World.SW_P18_Abyss_World"));
++        SeismicOwner=SeismicStereo.Object;
++        SeismicWorld=SeismicMono.Object;
++        AbyssOwner=AbyssStereo.Object;
++        AbyssWorld=AbyssMono.Object;
++        Overload=Blast.Object;
++        MonitorBase=MonitorAsset.Object;
++        ParticleMaterial=Ions.Object;
++        MeterBase=MeterAsset.Object;
++    }
++}
++
++void UPulseResonanceComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
++{
++    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
++    DOREPLIFETIME(UPulseResonanceComponent,State);
++}
++
++double UPulseResonanceComponent::Clock() const
++{
++    const auto* World=GetWorld();
++    const auto* GS=World?World->GetGameState():nullptr;
++    return GS?GS->GetServerWorldTimeSeconds():World?World->GetTimeSeconds():0.;
++}
++
++int32 UPulseResonanceComponent::Carry(double Now) const
++{
++    return Now<State.CarryUntil?State.Carry:0;
++}
++
++int32 UPulseResonanceComponent::Current(double Now) const
++{
++    return FMath::Max(Carry(Now),Now<State.Until && State.Focus.IsValid()?int32(State.Stage):0);
++}
++
++float UPulseResonanceComponent::Rate(const AActor* Owner,bool Pulse)
++{
++    if(Pulse && Owner)
++        if(const auto* P=Owner->FindComponentByClass<UPulseResonanceComponent>())
++            if(P->Current(P->Clock())>=1)return 1.15f;
++    return 1.f;
++}
++
++bool UPulseResonanceComponent::Equipped(const AActor* Owner)
++{
++    const auto* P=Cast<AFPSGAMECharacter>(Owner);
++    if(!P)return false;
++    if(P->HasOffhandPistol())
++    {
++        if(G18Pulse18::On(P->DualPistols->Hand(1).Mesh))return true;
++        return P->IsDualWieldingPistols() && G18Pulse18::On(P->DualPistols->Hand(0).Mesh);
++    }
++    return P->HasInventoryWeapon() && P->IsG18Weapon() && G18Pulse18::On(P->AKMViewmodel);
++}
++
++FPulseDisplay UPulseResonanceComponent::Display() const
++{
++    const double Now=Clock();
++    FPulseDisplay D;
++    D.Stage=Current(Now);
++    const bool Live=Now<State.Until && State.Focus.IsValid();
++    D.Count=Live?State.Count:0;
++    // Clock the visual envelope from its first arrival, including a fast
++    // multicast before the authoritative snapshot. Never re-arm it on OnRep.
++    const bool LocalEvent=HudStamp>=State.BurstAt && HudEvent!=0;
++    D.BurstAge=FMath::Max(0.f,float(Now-(LocalEvent?HudArrival:State.BurstAt)));
++    D.Burst=D.BurstAge<.42f?(LocalEvent?HudEvent:State.Burst):0;
++    if(D.Burst==2)D.Stage=4;
++    D.Remaining=FMath::Clamp(float((FMath::Max(Live?State.Until:0.,State.CarryUntil)-Now)/Pulse18Rules::Lifetime),0.f,1.f);
++    D.Active=Live || D.Burst!=0 || Carry(Now)>0;
++    D.Clock=float(FMath::Fmod(Now,1000.));
++    D.Beat=TracePhase;
++    D.TraceStage=TraceLevel;
++    return D;
++}
++
++bool UPulseResonanceComponent::BeginContact(const FHitResult& Hit,FColdSteelSkillShot& Shot,FContact& Info)
++{
++    auto* Victim=Hit.GetActor();
++    if(!GetOwner()->HasAuthority() || Shot.ItemDefinition!=G18Pulse18::Weapon ||
++        !Pulse18Rules::Alive(Victim,GetOwner()))return false;
++    auto* Combat=Victim->FindComponentByClass<UMonsterCombatComponent>();
++    float HP=0,MaxHP=0;FText Name;
++    if(!Combat || !Combat->GetVitals(HP,MaxHP,Name) || HP<=0.f || MaxHP<=0.f)return false;
++    const double Now=Clock();
++    Info.Target=Victim;Info.Combat=Combat;
++    Info.Point=Hit.ImpactPoint;
++    Info.Normal=Hit.ImpactNormal.GetSafeNormal(UE_SMALL_NUMBER,FVector::UpVector);
++    Info.Natural=Pulse18Rules::Tier(HP,MaxHP);
++    Info.Bonus=FMath::Max(Info.Natural,Carry(Now));
++    if(Info.Natural==4)
++    {
++        FMonsterCoreStats Core;
++        // Unknown or special ranks fail closed. Inherited haste never grants
++        // a finisher against a new, healthy victim.
++        Info.Protected=!MonsterCoreStats::Get(Victim,Core) ||
++            (Core.Rank!=EMonsterRank::Normal && Core.Rank!=EMonsterRank::Minor);
++        if(!Info.Protected)Shot.PulseExecuteHP=HP;
++    }
++    if(Info.Bonus>=2)
++    {
++        Shot.CriticalChance=(Shot.bWeakpointCritOnly?0.f:Shot.CriticalChance)+20.f;
++        Shot.bWeakpointCritOnly=false;
++        Shot.CriticalRoll=-1.f;
++    }
++    if(Info.Bonus>=3)
++    {
++        Shot.CriticalDamageBonus+=.50f;
++        Shot.bPulseHuntCrit=true;
++    }
++    const auto* Old=Charges.Find(Info.Target);
++    const int32 Previous=Old && Old->Until>Now?Old->Count:0;
++    Shot.PulseLayers=uint8(FMath::Min(Maximum,Previous+1+int32(Info.Protected)));
++    return true;
++}
++
++void UPulseResonanceComponent::Inherit(int32 Stage,double Now)
++{
++    // Only combat attributes transfer. The execution check always reads HP.
++    const int32 Next=FMath::Clamp(Stage,0,3);
++    if(Next<=0 || Next<Carry(Now))return;
++    State.Carry=uint8(Next);
++    State.CarryUntil=Now+Pulse18Rules::Lifetime;
++}
++
++void UPulseResonanceComponent::Confirm(const FContact& Info,const FColdSteelSkillShot& Shot,const FWeaponDamageResult& Receipt)
++{
++    if(!GetOwner()->HasAuthority())return;
++    const double Now=Clock();
++    const int32 Count=FMath::Min(Maximum,int32(Shot.PulseLayers)+int32(Receipt.bCritical && Shot.bPulseHuntCrit));
++    const bool Execute=Shot.PulseExecuteHP>0.f && Receipt.bKilled;
++    const bool Explode=Execute || Count==Maximum;
++    auto* Target=Info.Target.Get();
++    auto* Health=Info.Combat.Get();
++    const bool Alive=!Receipt.bKilled && IsValid(Target) && Health && !Health->IsDead();
++    if(Alive && !Explode)Charges.Add(Info.Target,FCharge{Now+Pulse18Rules::Lifetime,Count});
++    else Charges.Remove(Info.Target);
++    State.Focus=Alive?Target:nullptr;
++    State.Count=Alive && !Explode?uint8(Count):0;
++    State.Until=Alive?Now+Pulse18Rules::Lifetime:0.;
++    State.Stage=0;
++    if(Alive)
++    {
++        float HP=0,MaxHP=0;FText Name;
++        State.Stage=uint8(Health->GetVitals(HP,MaxHP,Name)?Pulse18Rules::Tier(HP,MaxHP):Info.Natural);
++        State.LocalContact=Target->GetActorTransform().InverseTransformPosition(Info.Point);
++        State.LocalNormal=Target->GetActorTransform().InverseTransformVectorNoScale(Info.Normal).GetSafeNormal();
++    }
++    if(Receipt.bKilled)Inherit(Info.Natural,Now);
++    if(Explode)
++    {
++        State.Burst=Execute?2:1;State.BurstAt=Now;
++        State.BurstPoint=Info.Point;
++        State.BurstNormal=Info.Normal;
++        State.BurstTier=uint8(Info.Natural);
++        if(++State.BurstId==0)++State.BurstId;
++        Detonate(Info,Shot,Count,Execute);
++        if(!Pulse18Rules::Alive(Info.Target.Get(),GetOwner()))
++        {
++            State.Focus.Reset();State.Until=0.;State.Stage=0;
++        }
++        else if(Health)
++        {
++            float HP=0,MaxHP=0;FText Name;
++            if(Health->GetVitals(HP,MaxHP,Name))State.Stage=uint8(Pulse18Rules::Tier(HP,MaxHP));
++        }
++        MulticastBurst(State.BurstPoint,State.BurstNormal,State.BurstTier,Execute,Now,State.BurstId);
++    }
++    if(!GetWorld()->GetTimerManager().IsTimerActive(Cleanup))
++        GetWorld()->GetTimerManager().SetTimer(Cleanup,this,&UPulseResonanceComponent::ClearInactive,.5f,true);
++    if(GetNetMode()!=NM_DedicatedServer)Refresh();
++    if(Explode || Receipt.bKilled)GetOwner()->ForceNetUpdate();
++}
++
++void UPulseResonanceComponent::ClearInactive()
++{
++    const double Now=Clock();
++    const auto* Health=GetOwner()->FindComponentByClass<UFPSCombatHealthComponent>();
++    const bool Dead=Health && Health->IsDead();
++    for(auto It=Charges.CreateIterator();It;++It)
++        if(Dead || It.Value().Until<=Now || !Pulse18Rules::Alive(It.Key().Get(),GetOwner()))It.RemoveCurrent();
++    if(Dead || (State.Until>0. && (State.Until<=Now || !Pulse18Rules::Alive(State.Focus.Get(),GetOwner()))))
++    {
++        State.Until=0.;State.Focus.Reset();State.Stage=State.Count=0;
++    }
++    if(Dead || Now>=State.CarryUntil){State.Carry=0;State.CarryUntil=0.;}
++    if(Charges.IsEmpty() && State.Until<=Now && State.CarryUntil<=Now)
++        GetWorld()->GetTimerManager().ClearTimer(Cleanup);
++}
++
++// A single bounded query per discharge. No calls back into firearm proc logic.
++void UPulseResonanceComponent::Detonate(const FContact& Info,const FColdSteelSkillShot& Shot,int32 Layers,bool Execution)
++{
++    auto* Shooter=Cast<AFPSGAMECharacter>(GetOwner());
++    if(!Shooter || !Shooter->HasAuthority())return;
++    const float Base=float(Shot.DamagePanel.BasePhysical);
++    if(Base<=0.f)return;
++    const float Power=Base*(Execution?.30f*float(Layers):4.5f);
++    const FVector Origin=Info.Point+Info.Normal*3.;
++    auto* World=GetWorld();
++    ColdSteelAuthority::FScope Scope(ColdSteelAuthority::ForPawn(Shooter));
++    FCollisionQueryParams Query(SCENE_QUERY_STAT(PulseResonance),false,Shooter);
++    if(Info.Target.IsValid())Query.AddIgnoredActor(Info.Target.Get());
++    FCollisionObjectQueryParams Objects;
++    Objects.AddObjectTypesToQuery(ECC_Pawn);
++    Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
++    Objects.AddObjectTypesToQuery(ECC_PhysicsBody);
++    Objects.AddObjectTypesToQuery(ECC_WorldStatic);
++    TArray<FOverlapResult> Overlaps;
++    World->OverlapMultiByObjectType(Overlaps,Origin,FQuat::Identity,Objects,FCollisionShape::MakeSphere(Pulse18Rules::Radius),Query);
++    TSet<AActor*> Seen;
++    const double Now=Clock();
++    auto HitOne=[&](AActor* Victim,bool Direct)
++    {
++        if(!Pulse18Rules::Alive(Victim,Shooter) || Seen.Contains(Victim))return;
++        Seen.Add(Victim);
++        auto* Combat=Victim->FindComponentByClass<UMonsterCombatComponent>();
++        float Distance=0,HP=0,MaxHP=0;FText Label;
++        if(!Combat || !Combat->GetVitals(HP,MaxHP,Label))return;
++        if(!Direct && !MagicOcclusion::BlastExposure(World,Shooter,Victim,Origin,Pulse18Rules::Radius,Query,Distance))return;
++        const TWeakObjectPtr<AActor> Key(Victim);
++        const bool Critical=UIlluminationMarkComponent::IsCalibrated(Victim) ||
++            FMath::FRand()*100.f<CoreCombatFormula::CriticalChance(Shot.CriticalChance,CombatFormulaRuntime::MonsterCriticalResistance(Victim));
++        const float Damage=Power*(Critical?1.f+FMath::Max(0.f,Shot.CriticalDamageBonus):1.f);
++        const FVector Dir=Direct?-Info.Normal:(Victim->GetActorLocation()-Origin).GetSafeNormal();
++        const FVector Pt=Direct?Info.Point:Victim->GetActorLocation();
++        FHitResult Hit(Victim,Cast<UPrimitiveComponent>(Victim->GetRootComponent()),Pt,-Dir);
++        Hit.TraceStart=Origin;Hit.TraceEnd=Pt;
++        CombatFormulaRuntime::WeaponHit Context;
++        Context.Target=Victim;Context.Incoming.BasePhysical=Damage;Context.PhysicalPenetration=Shot.ArmorPenetration;
++        float Applied=0;
++        {
++            TGuardValue<CombatFormulaRuntime::WeaponHit*> Guard(CombatFormulaRuntime::ActiveWeaponHit,&Context);
++            Applied=UGameplayStatics::ApplyPointDamage(Victim,Damage,Dir,Hit,Shooter->GetController(),Shooter,nullptr);
++        }
++        if(Applied<=0.f)return;
++        FWeaponDamageResult Result;
++        Result.bResolved=true;Result.bCritical=Critical;
++        Result.bKilled=!IsValid(Victim) || Victim->IsActorBeingDestroyed() || !IsValid(Combat) || Combat->IsDead();
++        Result.Applied=(Context.bResolved?Context.Mitigated:Context.Incoming).LimitedTo(Applied);
++        if(Result.bKilled){Charges.Remove(Key);Inherit(Pulse18Rules::Tier(HP,MaxHP),Now);}
++        if(IsValid(Victim))Shooter->NotifyConfirmedWeaponHit(Victim,Applied,&Result,true);
++    };
++    if(!Execution)HitOne(Info.Target.Get(),true);
++    for(const auto& O:Overlaps)HitOne(O.GetActor(),false);
++}
+diff --git a/Source/FPSGAME/Weapons/PulseResonanceComponent.h b/Source/FPSGAME/Weapons/PulseResonanceComponent.h
+new file mode 100644
+--- /dev/null
++++ b/Source/FPSGAME/Weapons/PulseResonanceComponent.h
+@@ -0,0 +1,141 @@
++#pragma once
++#include "CoreMinimal.h"
++#include "Components/ActorComponent.h"
++#include "PulseResonanceComponent.generated.h"
++
++struct FColdSteelSkillShot;
++struct FWeaponDamageResult;
++class UMonsterCombatComponent;
++class USkeletalMeshComponent;
++class UDynamicMeshComponent;
++class UMaterialInstanceDynamic;
++class UPointLightComponent;
++class USoundWave;
++
++// Local presentation only. Let rapid or simultaneous hits finish separately
++// without adding actors to the network or allocating per pellet.
++USTRUCT()
++struct FPulseBurstVisual
++{
++    GENERATED_BODY()
++    UPROPERTY(Transient) TObjectPtr<UDynamicMeshComponent> Particles;
++    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> ParticleInk;
++    double Start=-10.;
++    bool Active=false;
++};
++
++USTRUCT()
++struct FPulseTelemetry
++{
++    GENERATED_BODY()
++    UPROPERTY() TWeakObjectPtr<AActor> Focus;
++    UPROPERTY() FVector_NetQuantize10 LocalContact=FVector::ZeroVector;
++    UPROPERTY() FVector_NetQuantizeNormal LocalNormal=FVector::UpVector;
++    UPROPERTY() double Until=0.;
++    UPROPERTY() double CarryUntil=0.;
++    UPROPERTY() double BurstAt=-10.;
++    // Recovery for a lost spatial event. Focus can change on the next hit.
++    UPROPERTY() FVector_NetQuantize10 BurstPoint=FVector::ZeroVector;
++    UPROPERTY() FVector_NetQuantizeNormal BurstNormal=FVector::UpVector;
++    UPROPERTY() uint32 BurstId=0;
++    UPROPERTY() uint8 BurstTier=0;
++    UPROPERTY() uint8 Count=0;
++    UPROPERTY() uint8 Stage=0;
++    UPROPERTY() uint8 Carry=0;
++    UPROPERTY() uint8 Burst=0;
++};
++
++struct FPulseDisplay
++{
++    int32 Count=0,Stage=0,Burst=0;
++    float Remaining=0.f,BurstAge=1.f,Clock=0.f;
++    bool Active=false;
++    float Beat=0.f,TraceStage=-1.f;
++    float PanelWord() const {return Active?float(Count+(Stage+1)*16+Burst*128):0.f;}
++    FLinearColor Color() const;
++    float Frequency() const;
++};
++
++// A single ledger per shooter, keyed by target, shared by both equipped hands.
++// Only the current presentation and its server times replicate. No client tally.
++UCLASS()
++class UPulseResonanceComponent final : public UActorComponent
++{
++    GENERATED_BODY()
++public:
++    UPulseResonanceComponent();
++    virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
++    virtual void TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Tick) override;
++    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
++    static constexpr int32 PanelIndex=29;
++    static constexpr int32 Maximum=15;
++    static float Rate(const AActor* Owner,bool Pulse);
++    static bool Equipped(const AActor* Owner);
++    FPulseDisplay Display() const;
++    static constexpr const TCHAR* MonitorPath=TEXT("/Game/Weapons/G18/Pulse18_20261229/HUD/M_P18_Heartbeat.M_P18_Heartbeat");
++    UMaterialInstanceDynamic* Monitor() const {return MonitorInk.Get();}
++    UMaterialInstanceDynamic* Meter() const {return MeterInk.Get();}
++
++    struct FContact
++    {
++        TWeakObjectPtr<AActor> Target;
++        TWeakObjectPtr<UMonsterCombatComponent> Combat;
++        FVector Point=FVector::ZeroVector,Normal=FVector::UpVector;
++        int32 Natural=0,Bonus=0;
++        bool Protected=false;
++    };
++    bool BeginContact(const FHitResult& Hit,FColdSteelSkillShot& Shot,FContact& Info);
++    void Confirm(const FContact& Info,const FColdSteelSkillShot& Shot,const FWeaponDamageResult& Receipt);
++private:
++    struct FCharge {double Until=0.;int32 Count=0;};
++    TMap<TWeakObjectPtr<AActor>,FCharge> Charges;
++    UPROPERTY(ReplicatedUsing=Refresh) FPulseTelemetry State;
++    UFUNCTION() void Refresh();
++    UFUNCTION(NetMulticast,Unreliable) void MulticastBurst(FVector_NetQuantize10 Point,FVector_NetQuantizeNormal Normal,
++        uint8 Stage,bool Execution,double When,uint32 EventId);
++    void PresentBurst(FVector Point,FVector Normal,uint8 Stage,bool Execution,double When,uint32 EventId);
++    bool ConsumeBurst(uint32 EventId);
++    uint32 SeenBurst=0;
++    uint32 SeenBurstMask=0;
++    friend class AShotgunWireAuditController;
++    void Detonate(const FContact& Info,const FColdSteelSkillShot& Shot,int32 Layers,bool Execution);
++    void Inherit(int32 Stage,double Now);
++    double Clock() const;
++    int32 Carry(double Now) const;
++    int32 Current(double Now) const;
++    void ClearInactive();
++    FTimerHandle Cleanup;
++    // Each sound is shared by both hands. Owner and spatial mixes are exclusive.
++    UPROPERTY(Transient) TObjectPtr<USoundWave> SeismicOwner;
++    UPROPERTY(Transient) TObjectPtr<USoundWave> SeismicWorld;
++    UPROPERTY(Transient) TObjectPtr<USoundWave> AbyssOwner;
++    UPROPERTY(Transient) TObjectPtr<USoundWave> AbyssWorld;
++    // Transient rendering resources exist only on machines with a viewport.
++    UPROPERTY() TObjectPtr<UMaterialInterface> MonitorBase;
++    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> MonitorInk;
++    // A separate MID even with two loaders active in the same Slate pass.
++    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> MeterInk;
++    float TracePhase=0.f,TraceLevel=-1.f;
++    UPROPERTY(Transient) TObjectPtr<UDynamicMeshComponent> Charge;
++    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> ChargeInk;
++    UPROPERTY(Transient) TObjectPtr<UMaterialInterface> Overload;
++    UPROPERTY(Transient) TArray<FPulseBurstVisual> Bursts;
++    static constexpr int32 MaxBursts=3;
++    static constexpr double BurstLife=.92;
++    UPROPERTY(Transient) TObjectPtr<UPointLightComponent> Bounce;
++    double LightStart=-10.;
++    float LightPeak=0.f;
++    int32 NextBurst=0;
++    double HudArrival=-10.,HudStamp=-10.,LastFlash=-10.;
++    uint8 HudEvent=0;
++    void PresentRelease(double When,uint8 Kind,double Now);
++    void AdvanceBurst(FPulseBurstVisual& V,double Now);
++    UPROPERTY(Transient) TObjectPtr<UMaterialInterface> ParticleMaterial;
++    UPROPERTY(Transient) TObjectPtr<UMaterialInterface> MeterBase;
++    TArray<TWeakObjectPtr<USkeletalMeshComponent>> Hosts;
++    double PollAt=0.,LastBeatTime=-10.;
++    bool bFollowBeat=false;
++    int32 Panel=-1;
++    void WritePanel(int32 Word,double Now);
++    void RenderPulse(const FPulseDisplay& D,double Now);
++};
+diff --git a/Source/FPSGAME/Weapons/PulseResonanceVisuals.cpp b/Source/FPSGAME/Weapons/PulseResonanceVisuals.cpp
+new file mode 100644
+--- /dev/null
++++ b/Source/FPSGAME/Weapons/PulseResonanceVisuals.cpp
+@@ -0,0 +1,342 @@
++#include "PulseResonanceComponent.h"
++#include "G18Pulse18.h"
++#include "G18X13Audio.h"
++#include "Sound/SoundWave.h"
++#include "../FPSGAMECharacter.h"
++#include "../WorldGeneration/FluidPresentationSubsystem.h"
++#include "Components/DynamicMeshComponent.h"
++#include "Components/SkeletalMeshComponent.h"
++#include "DynamicMesh/DynamicMesh3.h"
++#include "DynamicMesh/DynamicMeshAttributeSet.h"
++#include "Engine/World.h"
++#include "Materials/MaterialInstanceDynamic.h"
++#include "Kismet/GameplayStatics.h"
++#include "Sound/SoundBase.h"
++#include "TimerManager.h"
++#include "GameFramework/PlayerController.h"
++#include "Camera/PlayerCameraManager.h"
++#include "Components/PointLightComponent.h"
++#include "PulsePlasmaGeometry.inl"
++
++namespace Pulse18Visual
++{
++using namespace UE::Geometry;
++
++enum class EPart : uint8 { Charge, Ions };
++
++static double NearestView2(UWorld* World,const FVector& Point)
++{
++    double Minimum=TNumericLimits<double>::Max();
++    for(auto It=World->GetPlayerControllerIterator();It;++It)
++    {
++        auto* PC=It->Get();
++        if(PC && PC->IsLocalController() && PC->PlayerCameraManager)
++            Minimum=FMath::Min(Minimum,FVector::DistSquared(PC->PlayerCameraManager->GetCameraLocation(),Point));
++    }
++    return Minimum;
++}
++
++static UDynamicMeshComponent* Build(AActor* Owner,UMaterialInterface* Source,
++    TObjectPtr<UMaterialInstanceDynamic>& Ink,EPart Part)
++{
++    if(!Source || !IsValid(Owner))return nullptr;
++    FDynamicMesh3 Geo;
++    Geo.EnableAttributes();
++    if(Part==EPart::Ions)Pulse18Plasma::IonMesh(Geo);
++    else Pulse18Plasma::ChargeMesh(Geo);
++    auto* Mesh=NewObject<UDynamicMeshComponent>(Owner);
++    Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
++    Mesh->SetCastShadow(false);
++    Mesh->SetReceivesDecals(false);
++    Mesh->SetCanEverAffectNavigation(false);
++    Mesh->SetGenerateOverlapEvents(false);
++    Mesh->SetVisibleInRayTracing(false);
++    Mesh->SetAffectDistanceFieldLighting(false);
++    Mesh->SetAffectDynamicIndirectLighting(false);
++    Mesh->SetAbsolute(true,true,true);
++    Mesh->SetVisibility(false);
++    Ink=UMaterialInstanceDynamic::Create(Source,Mesh);
++    Mesh->SetMaterial(0,Ink);
++    Mesh->SetMesh(MoveTemp(Geo));
++    Mesh->RegisterComponent();
++    if(Part==EPart::Charge)
++        Ink->SetScalarParameterValue(TEXT("LayerKind"),3.f);
++    return Mesh;
++}
++}
++
++FLinearColor FPulseDisplay::Color() const
++{
++    static const FLinearColor Palette[]={
++        FLinearColor(.025f,.74f,.84f),FLinearColor(.19f,.98f,1.f),
++        FLinearColor(1.f,.69f,.072f),FLinearColor(1.f,.20f,.032f),FLinearColor(1.f,.032f,.082f)};
++    return Palette[FMath::Clamp(Stage,0,4)];
++}
++float FPulseDisplay::Frequency() const
++{
++    constexpr float BPM[]={72.f,96.f,124.f,156.f,182.f};
++    return BPM[FMath::Clamp(Stage,0,4)]/60.f;
++}
++
++void UPulseResonanceComponent::WritePanel(int32 Word,double Now)
++{
++    const bool Scan=Now>=PollAt || (Hosts.IsEmpty() && Word>0 && Panel<=0);
++    if(Panel==Word && !Scan)return;
++    if(Scan)
++    {
++        PollAt=Now+.24;
++        for(auto& Old:Hosts)if(Old.IsValid() && !G18Pulse18::On(Old.Get()))
++            Old->SetCustomPrimitiveDataFloat(PanelIndex,0.f);
++        Hosts.Reset();
++        TInlineComponentArray<USkeletalMeshComponent*> All(GetOwner());
++        for(auto* Mesh:All)if(G18Pulse18::On(Mesh))Hosts.Add(Mesh);
++    }
++    for(auto& H:Hosts)if(H.IsValid())H->SetCustomPrimitiveDataFloat(PanelIndex,float(Word));
++    Panel=Word;
++}
++
++void UPulseResonanceComponent::PresentRelease(double When,uint8 Kind,double Now)
++{
++    // Snapshot and event can arrive in either order. The later packet must
++    // not play the same flash twice. Discard old replication on late join.
++    if(!Kind || When<HudStamp || (When==HudStamp && Kind<=HudEvent) || Now-When>.46)return;
++    HudStamp=When;
++    HudArrival=Now-FMath::Clamp(Now-When,0.,.020);
++    HudEvent=Kind;
++}
++
++void UPulseResonanceComponent::Refresh()
++{
++    if(GetNetMode()==NM_DedicatedServer)return;
++    const double Now=Clock();
++    if(!GetOwner()->HasAuthority() && State.BurstId && State.BurstId!=SeenBurst)
++        PresentBurst(State.BurstPoint,State.BurstNormal,State.BurstTier,State.Burst==2,State.BurstAt,State.BurstId);
++    PresentRelease(State.BurstAt,State.Burst,Now);
++    SetComponentTickEnabled(true);
++    const auto D=Display();
++    WritePanel(int32(D.PanelWord()),Now);
++}
++
++void UPulseResonanceComponent::MulticastBurst_Implementation(FVector_NetQuantize10 Point,
++    FVector_NetQuantizeNormal Normal,uint8 Stage,bool Execution,double When,uint32 EventId)
++{
++    PresentBurst(Point,Normal,Stage,Execution,When,EventId);
++}
++
++// The replicated latest event can overtake a different hand's multicast.
++// Track actual deliveries for this shooter, not just the largest serial.
++// Bit zero is SeenBurst, the other bits represent earlier serials.
++bool UPulseResonanceComponent::ConsumeBurst(uint32 EventId)
++{
++    if(!EventId)return false;
++    if(!SeenBurst)
++    {
++        SeenBurst=EventId;
++        SeenBurstMask=1u;
++        return true;
++    }
++    const uint32 Forward=EventId-SeenBurst;
++    if(Forward && Forward<0x80000000u)
++    {
++        SeenBurstMask=Forward<32u?(SeenBurstMask<<Forward)|1u:1u;
++        SeenBurst=EventId;
++        return true;
++    }
++    const uint32 Behind=SeenBurst-EventId;
++    if(Behind>=32u)return false;
++    const uint32 Bit=1u<<Behind;
++    if((SeenBurstMask&Bit)!=0)return false;
++    SeenBurstMask|=Bit;
++    return true;
++}
++
++void UPulseResonanceComponent::PresentBurst(FVector Point,FVector Normal,uint8 Stage,bool Execution,double When,uint32 EventId)
++{
++    if(GetNetMode()==NM_DedicatedServer || !ConsumeBurst(EventId))return;
++    const double Now=Clock();
++    if(Now-When>.46 || When-Now>.75)return;
++    // Both replication paths and both pistols converge here. Use only the
++    // server's decision: the killing execution wins over a simultaneous cap.
++    const auto* OwnerPawn=Cast<APawn>(GetOwner());
++    const bool LocalShooter=OwnerPawn && OwnerPawn->IsLocallyControlled();
++    const double Distance2=Pulse18Visual::NearestView2(GetWorld(),Point);
++    if(LocalShooter)
++    {
++        if(auto* Sound=Execution?AbyssOwner.Get():SeismicOwner.Get())
++            UGameplayStatics::PlaySound2D(this,Sound,.78f,1.f,0.f,nullptr,OwnerPawn,false);
++    }
++    else if(Distance2<FMath::Square(3150.)) // ATT_P18_Burst: 150 cm inner + 3000 cm falloff
++    {
++        if(auto* Sound=Execution?AbyssWorld.Get():SeismicWorld.Get())
++            UGameplayStatics::PlaySoundAtLocation(this,Sound,Point,.82f,1.f);
++    }
++    PresentRelease(When,Execution?2:1,Now);
++    SetComponentTickEnabled(true);
++    if(Bursts.Num()<MaxBursts)Bursts.AddDefaulted();
++    auto& V=Bursts[NextBurst];
++    NextBurst=(NextBurst+1)%MaxBursts;
++    const FVector Axis=Normal.GetSafeNormal(UE_SMALL_NUMBER,FVector::UpVector);
++    const FVector Center=Point+Axis*4.;
++    V.Start=Now-FMath::Clamp(Now-When,0.,.020);
++    V.Active=true;
++    LastFlash=V.Start;
++
++    // Use only values carried by both delivery paths to seed the cloud.
++    // Two simultaneous discharges can share position and time but not ID.
++    const uint32 Seed=HashCombineFast(GetTypeHash(When),EventId);
++    const float Variant=float(Seed&65535u)/65536.f;
++    FPulseDisplay StageColor;
++    StageColor.Stage=Stage;
++    const FLinearColor BaseColor=Execution?FLinearColor(1.f,.029f,.062f):
++        FMath::Lerp(FLinearColor(.013f,.76f,1.f),StageColor.Color(),.10f);
++    const float DistanceCM=float(FMath::Sqrt(FMath::Min(Distance2,1.e10)));
++    // Quality and distance can thin the secondary flecks, never the ignition
++    // or the most visible particles. Never spend these tokens on audio.
++    float Detail=1.f-FMath::SmoothStep(1200.f,4300.f,DistanceCM);
++    if(Detail>0.f)
++    {
++        const int32 Wanted=FMath::CeilToInt(10.f*Detail);
++        if(auto* Fluid=GetWorld()->GetSubsystem<UFluidPresentationSubsystem>())
++            Detail*=float(Fluid->AllocateDetail(Point,Wanted,LocalShooter))/Wanted;
++    }
++    if(!V.Particles)
++        V.Particles=Pulse18Visual::Build(GetOwner(),ParticleMaterial,V.ParticleInk,Pulse18Visual::EPart::Ions);
++    if(V.Particles && V.ParticleInk)
++    {
++        V.Particles->SetWorldTransform(FTransform(FQuat::Identity,Center));
++        auto* Ink=V.ParticleInk.Get();
++        Ink->SetVectorParameterValue(TEXT("IonTint"),BaseColor);
++        Ink->SetVectorParameterValue(TEXT("HitAxis"),FLinearColor(float(Axis.X),float(Axis.Y),float(Axis.Z),1.f));
++        Ink->SetScalarParameterValue(TEXT("Execution"),Execution?1.f:0.f);
++        Ink->SetScalarParameterValue(TEXT("Variant"),Variant);
++        Ink->SetScalarParameterValue(TEXT("GravityZ"),GetWorld()->GetGravityZ());
++        Ink->SetScalarParameterValue(TEXT("ViewCM"),DistanceCM);
++        Ink->SetScalarParameterValue(TEXT("Detail"),Detail);
++        AdvanceBurst(V,Now);
++        V.Particles->SetVisibility(true);
++    }
++
++    // One very brief bounce light per local shooter. Never accumulate
++    // three lights on the same wall when both hands are firing.
++    if(LocalShooter && Distance2<FMath::Square(1500.))
++    {
++        if(!Bounce)
++        {
++            Bounce=NewObject<UPointLightComponent>(GetOwner());
++            Bounce->SetAbsolute(true,true,true);
++            Bounce->SetCastShadows(false);
++            Bounce->SetVolumetricScatteringIntensity(0.f);
++            Bounce->SetAttenuationRadius(158.f);
++            Bounce->SetIntensity(0.f);
++            Bounce->RegisterComponent();
++        }
++        Bounce->SetWorldLocation(Center+Axis*12.f);
++        Bounce->SetLightColor(FMath::Lerp(BaseColor,FLinearColor::White,.18f));
++        Bounce->SetVisibility(true);
++        // Match the execution's inward travel before the light peaks.
++        LightStart=V.Start+(Execution?.065:0.);
++        LightPeak=(Execution?615.f:490.f)*FMath::Lerp(.24f,1.f,
++            FMath::SmoothStep(80.f,315.f,float(FMath::Sqrt(Distance2))));
++    }
++}
++
++void UPulseResonanceComponent::AdvanceBurst(FPulseBurstVisual& V,double Now)
++{
++    if(!V.Active)return;
++    const float Age=FMath::Max(0.f,float(Now-V.Start));
++    if(Age>=BurstLife)
++    {
++        V.Active=false;
++        if(V.Particles)V.Particles->SetVisibility(false);
++        return;
++    }
++    if(V.ParticleInk)V.ParticleInk->SetScalarParameterValue(TEXT("AgeSec"),Age);
++}
++
++void UPulseResonanceComponent::RenderPulse(const FPulseDisplay& D,double Now)
++{
++    auto* Focus=State.Focus.Get();
++    // During the ignition frame the new volume owns the impact point.
++    if(Focus && D.Count>0 && D.Active && Now-LastFlash>.14 &&
++        Pulse18Visual::NearestView2(GetWorld(),Focus->GetActorLocation())<FMath::Square(2450.))
++    {
++        if(!Charge)Charge=Pulse18Visual::Build(GetOwner(),Overload,ChargeInk,Pulse18Visual::EPart::Charge);
++        if(Charge && ChargeInk)
++        {
++            const auto X=Focus->GetActorTransform();
++            const FVector N=X.TransformVectorNoScale(State.LocalNormal).GetSafeNormal(UE_SMALL_NUMBER,FVector::UpVector);
++            const FVector P=X.TransformPosition(State.LocalContact)+N*1.25;
++            const float Strength=float(D.Count)/Maximum;
++            const float Beat=.5f+.5f*FMath::Cos(D.Clock*D.Frequency()*2.f*PI);
++            const float Radius=(5.f+11.f*Strength)*(.93f+.13f*Beat);
++            const FQuat Orientation=FRotationMatrix::MakeFromZ(N).ToQuat()*FQuat(FVector::UpVector,D.Clock*UE_DOUBLE_TWO_PI*.65);
++            Charge->SetWorldTransform(FTransform(Orientation,P,FVector(Radius,Radius,Radius*.77)));
++            ChargeInk->SetVectorParameterValue(TEXT("ExplosionTint"),D.Color());
++            ChargeInk->SetScalarParameterValue(TEXT("AgeSec"),D.Clock);
++            ChargeInk->SetScalarParameterValue(TEXT("Variant"),Strength);
++            ChargeInk->SetScalarParameterValue(TEXT("Execution"),FMath::Min(1.f,D.Remaining*6.f)*(.62f+.38f*Beat));
++            Charge->SetVisibility(true);
++        }
++    }
++    else if(Charge)Charge->SetVisibility(false);
++    for(auto& V:Bursts)AdvanceBurst(V,Now);
++    if(Bounce && Bounce->IsVisible())
++    {
++        const float Age=float(Now-LightStart);
++        const float Power=Age<0.f?.095f:(1.f-FMath::SmoothStep(.02f,.17f,Age))*FMath::Exp(-7.f*Age);
++        Bounce->SetIntensity(Power*LightPeak);
++        if(Age>=.17f)Bounce->SetVisibility(false);
++    }
++}
++
++void UPulseResonanceComponent::TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Tick)
++{
++    Super::TickComponent(Delta,Type,Tick);
++    const double Now=Clock();
++    const auto D=Display();
++    WritePanel(int32(D.PanelWord()),Now);
++    RenderPulse(D,Now);
++    // One local heartbeat clock for both hands. Never enqueue a backlog
++    // of beats after a stall. Other players only receive the spatial burst.
++    auto* P=Cast<AFPSGAMECharacter>(GetOwner());
++    if(P && P->IsLocallyControlled() && D.Active && Equipped(P))
++    {
++        // A phase accumulator keeps the trace continuous across threshold
++        // changes. Do not multiply an absolute clock by a changing rate.
++        if(!MeterInk && MeterBase)MeterInk=UMaterialInstanceDynamic::Create(MeterBase,this);
++        if(!MonitorInk && MonitorBase)MonitorInk=UMaterialInstanceDynamic::Create(MonitorBase,this);
++        if(TraceLevel<0.f)TraceLevel=float(D.Stage);
++        TraceLevel=FMath::FInterpTo(TraceLevel,float(D.Stage),Delta,15.f);
++        TracePhase=FMath::Frac(TracePhase+FMath::Max(0.f,Delta)*D.Frequency());
++        const double Age=Now-LastBeatTime;
++        const bool Primary=Age>=1./D.Frequency();
++        if(Primary || (bFollowBeat && Age>=.095))
++        {
++            if(auto* Wave=P->GetCachedMechanicalSound(G18X13Audio::Press01.Path))
++                UGameplayStatics::PlaySound2D(this,Wave,Primary?.115f:.066f,Primary?.58f:.78f);
++            if(Primary)LastBeatTime=Now;
++            bFollowBeat=Primary && D.Stage==4;
++        }
++    }
++    if(!D.Active && Now-LastFlash>BurstLife)
++    {
++        bFollowBeat=false;
++        TracePhase=0.f;
++        TraceLevel=-1.f;
++        SetComponentTickEnabled(false);
++    }
++}
++
++void UPulseResonanceComponent::EndPlay(const EEndPlayReason::Type Reason)
++{
++    if(GetWorld())GetWorld()->GetTimerManager().ClearTimer(Cleanup);
++    for(auto& H:Hosts)if(H.IsValid())H->SetCustomPrimitiveDataFloat(PanelIndex,0.f);
++    if(Charge)Charge->DestroyComponent();
++    if(Bounce)Bounce->DestroyComponent();
++    for(auto& V:Bursts)
++    {
++        if(V.Particles)V.Particles->DestroyComponent();
++    }
++    Bursts.Reset();
++    Super::EndPlay(Reason);
++}
+diff --git a/Source/FPSGAME/UI/PulseStageCapture.cpp b/Source/FPSGAME/UI/PulseStageCapture.cpp
+new file mode 100644
+--- /dev/null
++++ b/Source/FPSGAME/UI/PulseStageCapture.cpp
+@@ -0,0 +1,315 @@
++#include "ColdSteelPulseECG.h"
++#include "../Weapons/G18Feed.h"
++#if WITH_EDITOR
++#include "ColdSteelPreviewScene.h"
++#include "ColdSteelWeaponCue.h"
++#include "ColdSteelUIStyle.h"
++#include "../Weapons/PulseResonanceComponent.h"
++#include "../Weapons/G18Pulse18.h"
++#include "AssetCompilingManager.h"
++#include "Materials/MaterialInstanceDynamic.h"
++#include "HAL/FileManager.h"
++#include "Misc/Parse.h"
++#include "Misc/CommandLine.h"
++#include "Components/DirectionalLightComponent.h"
++#include "Components/SceneCaptureComponent2D.h"
++#include "Components/SkeletalMeshComponent.h"
++#include "Components/SkyLightComponent.h"
++#include "Engine/SkeletalMesh.h"
++#include "Engine/TextureCube.h"
++#include "Engine/TextureRenderTarget2D.h"
++#include "Engine/World.h"
++#include "Rendering/SkeletalMeshRenderData.h"
++#include "Rendering/DrawElements.h"
++#include "Widgets/SLeafWidget.h"
++#include "Styling/CoreStyle.h"
++#include "Slate/WidgetRenderer.h"
++#include "ImageUtils.h"
++#include "Misc/FileHelper.h"
++#include "RenderingThread.h"
++
++namespace PulseStageCapture
++{
++constexpr int32 Width=1600,Height=1128;
++static FPulseDisplay Stage(int32 I)
++{
++    constexpr int32 Levels[]={0,0,1,2,3,4,3,4};
++    constexpr int32 Lit[]={0,3,6,9,12,14,15,0};
++    FPulseDisplay D;
++    D.Active=I!=0;D.Stage=Levels[I];D.Count=Lit[I];D.Remaining=1.f;
++    D.Burst=I==6?1:I==7?2:0;
++    D.BurstAge=I==6?.085f:I==7?.18f:1.f;
++    D.Beat=I==6?.04f:I==7?.012f:.018f;
++    D.Clock=D.Beat/D.Frequency();
++    return D;
++}
++
++class SBoard final : public SLeafWidget
++{
++public:
++    SLATE_BEGIN_ARGS(SBoard){} SLATE_END_ARGS()
++    void Construct(const FArguments&){}
++    FSlateBrush Screens[8];
++    UMaterialInstanceDynamic* Signals[8]={},*Meters[8]={};
++    virtual FVector2D ComputeDesiredSize(float) const override{return FVector2D(Width,Height);}
++    virtual int32 OnPaint(const FPaintArgs&,const FGeometry& G,const FSlateRect&,FSlateWindowElementList& Out,
++        int32 Z,const FWidgetStyle&,bool) const override
++    {
++        auto Box=[&](FVector2D Pos,FVector2D Size,FLinearColor Color)
++        {
++            FSlateDrawElement::MakeBox(Out,Z,G.ToPaintGeometry(Size,FSlateLayoutTransform(Pos)),
++                FCoreStyle::Get().GetBrush(TEXT("WhiteBrush")),ESlateDrawEffect::None,Color);
++        };
++        auto Text=[&](FVector2D Pos,FString Caption,float Pt,FLinearColor Color)
++        {
++            FSlateDrawElement::MakeText(Out,Z+2,G.ToPaintGeometry(FVector2D(710.,40.),FSlateLayoutTransform(Pos)),
++                Caption,ColdSteelUI::TextFont(Pt,ColdSteelUI::ETextWeight::SemiBold),ESlateDrawEffect::None,Color);
++        };
++        const TCHAR* Labels[]={TEXT("待机"),TEXT("脉冲共振"),TEXT("感知"),TEXT("锁定"),TEXT("狂猎"),TEXT("终结"),TEXT("脉冲爆破"),TEXT("末次心跳")};
++        const TCHAR* Units[]={TEXT("未命中"),TEXT("生命值 > 75%"),TEXT("生命值 ≤ 75%"),TEXT("生命值 ≤ 50%"),
++            TEXT("生命值 ≤ 25%"),TEXT("生命值 ≤ 10%"),TEXT("满层释放"),TEXT("普通敌人处决")};
++        const auto White=ColdSteelUI::TextPrimary;
++        const auto Gold=ColdSteelUI::HUDGoldLight;
++        Box({0.,0.},{Width,Height},ColdSteelUI::Gray(14));
++        Text({30.,18.},TEXT("G18    /    追猎脉动     ·     心跳追猎"),21,White);
++        Text({1256.,26.},TEXT("准星与枪身电子屏    /    局部放大"),13,Gold);
++        for(int32 I=0;I<8;++I)
++        {
++            const auto D=Stage(I);
++            const double X=24.+(I%2)*785.,Y=79.+(I/2)*258.;
++            const auto Tint=I?D.Color():Gold;
++            Box({X,Y},{767.,241.},FLinearColor::FromSRGBColor(FColor(30,36,43)));
++            Box({X+18.,Y+18.},{3.,22.},Tint);
++            Text({X+32.,Y+13.},FString::Printf(TEXT("%02d    %s"),I+1,Labels[I]),15,White);
++            Text({X+180.,Y+17.},Units[I],12,ColdSteelUI::TextSecondary);
++            FSlateDrawElement::MakeBox(Out,Z+2,G.ToPaintGeometry(FVector2D(406.,203.),
++                FSlateLayoutTransform(FVector2D(X+342.,Y+19.))),&Screens[I],ESlateDrawEffect::IgnoreTextureAlpha);
++            const float S=1.67f;
++            const FVector2D Size(1920.*S,1080.*S);
++            const auto View=G.MakeChild(Size,FSlateLayoutTransform(1.f,FVector2D(X+173.,Y+81.)-Size*.5));
++            ColdSteelWeaponCue::PaintCrosshair(View,Out,Z+3,FVector2D(9.*S),1.f);
++            float TopY=float(Size.Y*.5)+ColdSteelWeaponCue::Top(S,18.f*S);
++            ColdSteelPulseECG::Paint(D,Signals[I],Meters[I],View,Out,Z+4,S,TopY,FLinearColor::White);
++        }
++        return Z+12;
++    }
++};
++
++// Same production painter as the HUD. Only the timeline and the display
++// magnification belong to the review commandlet.
++class SMonitorMotion final : public SLeafWidget
++{
++public:
++    SLATE_BEGIN_ARGS(SMonitorMotion){} SLATE_END_ARGS()
++    void Construct(const FArguments&){}
++    FPulseDisplay Readout;
++    UMaterialInstanceDynamic* Ink=nullptr,*Meter=nullptr;
++    virtual FVector2D ComputeDesiredSize(float) const override{return FVector2D(864.,512.);}
++    virtual int32 OnPaint(const FPaintArgs&,const FGeometry& G,const FSlateRect&,FSlateWindowElementList& Out,
++        int32 Z,const FWidgetStyle&,bool) const override
++    {
++        const auto Size=G.GetLocalSize();
++        TArray<FSlateGradientStop> Back;
++        Back.Emplace(FVector2f(0.f,0.f),FLinearColor::FromSRGBColor(FColor(34,40,46)));
++        Back.Emplace(FVector2f(0.f,512.f),FLinearColor::FromSRGBColor(FColor(18,21,25)));
++        FSlateDrawElement::MakeGradient(Out,Z,G.ToPaintGeometry(),Back,Orient_Horizontal);
++        auto Label=[&](FVector2D Pos,const FString& Text,FLinearColor InkColor)
++        {
++            FSlateDrawElement::MakeText(Out,Z+1,G.ToPaintGeometry(FVector2D(370.,36.),FSlateLayoutTransform(Pos)),
++                Text,ColdSteelUI::TextFont(14.f,ColdSteelUI::ETextWeight::SemiBold),ESlateDrawEffect::None,InkColor);
++        };
++        Label({26.,20.},TEXT("G18   /   追猎脉动"),ColdSteelUI::TextPrimary);
++        Label({650.,20.},TEXT("心电图与共振进度"),ColdSteelUI::HUDGoldLight);
++        constexpr float S=3.65f;
++        const FVector2D Extent(1920.*S,1080.*S);
++        const auto View=G.MakeChild(Extent,FSlateLayoutTransform(1.f,FVector2D(Size.X*.5,139.)-Extent*.5));
++        ColdSteelWeaponCue::PaintCrosshair(View,Out,Z+2,FVector2D(8.*S),1.f);
++        float TopY=float(Extent.Y*.5)+ColdSteelWeaponCue::Top(S,17.f*S);
++        return ColdSteelPulseECG::Paint(Readout,Ink,Meter,View,Out,Z+3,S,TopY,FLinearColor::White);
++    }
++};
++
++static int32 Movie(const FString& Directory,UMaterialInterface* Material)
++{
++    const FString Folder=Directory/TEXT("ECG");
++    IFileManager::Get().MakeDirectory(*Folder,true);
++    TStrongObjectPtr<UMaterialInstanceDynamic> Instance(UMaterialInstanceDynamic::Create(Material,GetTransientPackage()));
++    const auto Panel=SNew(SMonitorMotion);
++    Panel->Ink=Instance.Get();
++    auto* MeterBase=LoadObject<UMaterialInterface>(nullptr,G18Feed::MeterPath);
++    if(!Panel->Ink || !MeterBase)return 30;
++    TStrongObjectPtr<UMaterialInstanceDynamic> Lane(UMaterialInstanceDynamic::Create(MeterBase,GetTransientPackage()));
++    Panel->Meter=Lane.Get();
++    const FVector2D Size=Panel->ComputeDesiredSize(1.f);
++    FWidgetRenderer Canvas(true,true);
++    TStrongObjectPtr<UTextureRenderTarget2D> Frames(FWidgetRenderer::CreateTargetFor(Size,TF_Bilinear,false));
++    if(!Frames.IsValid())return 31;
++    constexpr float Dt=1.f/60.f;
++    float Phase=.56f;
++    float Rate=0.f;
++    for(int32 I=0;I<528;++I)
++    {
++        const float T=I*Dt;
++        FPulseDisplay D;
++        D.Active=T>=.25f && T<8.5f;
++        const float Hits=FMath::Max(0.f,(T-.25f)/.40f);
++        D.Count=FMath::Clamp(1+FMath::FloorToInt(Hits),1,15);
++        D.Stage=D.Count<4?0:D.Count<7?1:D.Count<10?2:D.Count<13?3:4;
++        D.Remaining=1.f-FMath::Frac(Hits)*.4f/3.f;
++        if(T>=5.85f && T<6.27f){D.Burst=1;D.BurstAge=T-5.85f;}
++        if(T>=6.27f){D.Stage=4;D.Count=2*FMath::Clamp(1+FMath::FloorToInt((T-6.27f)/.28f),1,6);}
++        if(T>=7.92f){D.Burst=2;D.BurstAge=T-7.92f;D.Count=0;D.Remaining=FMath::Clamp((8.5f-T)*.69f,0.f,1.f);}
++        if(T>=8.34f)D.Burst=0;
++        Rate=FMath::FInterpTo(Rate,float(D.Stage),Dt,15.f);
++        Phase=FMath::Frac(Phase+Dt*D.Frequency());
++        D.TraceStage=Rate;D.Beat=Phase;D.Clock=T;
++        Panel->Readout=D;
++        Panel->Invalidate(EInvalidateWidgetReason::Paint);
++        Canvas.DrawWidget(Frames.Get(),Panel,Size,Dt);
++        FlushRenderingCommands();
++        TArray<FColor> Pixels;
++        if(!Frames->GameThread_GetRenderTargetResource()->ReadPixels(Pixels))return 32;
++        TArray64<uint8> Data;
++        FImageUtils::PNGCompressImageArray(int32(Size.X),int32(Size.Y),Pixels,Data);
++        if(!FFileHelper::SaveArrayToFile(Data,*(Folder/FString::Printf(TEXT("frame_%04d.png"),I))))return 33;
++    }
++    return 0;
++}
++
++// The OLED cap is a pair of dedicated UV islands. Solve the planar affine
++// map of the left island in the actual skeletal mesh's reference pose.
++static bool Frame(USkeletalMeshComponent* Mesh,int32 Body,const FSkeletalMeshLODRenderData& LOD,FTransform& Placement,float& Span)
++{
++    const auto& V=LOD.StaticVertexBuffers;
++    FVector P0=FVector::ZeroVector,PU=P0,PV=P0;
++    double SU=0,SV=0,UU=0,VV=0,UV=0,N=0;
++    // All sections have UV0. Only the receiver uses the P18 atlas.
++    auto* Weights=Mesh->GetSkinWeightBuffer(0);
++    if(!Weights)return false;
++    TArray<FMatrix44f> Matrices;
++    Mesh->GetCurrentRefToLocalMatrices(Matrices,0);
++    for(const auto& Section:LOD.RenderSections)
++    {
++        if(Section.MaterialIndex!=Body)continue;
++        const uint32 End=Section.BaseVertexIndex+Section.NumVertices;
++        for(uint32 I=Section.BaseVertexIndex;I<End;++I)
++    {
++        const auto T=V.StaticMeshVertexBuffer.GetVertexUV(I,0);
++        const double U=T.X*4096.-3852.,Y=749.-T.Y*4096.;
++        if(FMath::Abs(U)>218. || FMath::Abs(Y)>104.)continue;
++        const FVector P(USkinnedMeshComponent::GetSkinnedVertexPosition(Mesh,I,LOD,*Weights,Matrices));
++        P0+=P;PU+=P*U;PV+=P*Y;SU+=U;SV+=Y;UU+=U*U;VV+=Y*Y;UV+=U*Y;++N;
++    }
++    }
++    if(N<3.)return false;
++    P0/=N;PU-=P0*SU;PV-=P0*SV;
++    UU-=SU*SU/N;VV-=SV*SV/N;UV-=SU*SV/N;
++    const double Det=UU*VV-UV*UV;
++    if(Det<=0.)return false;
++    const FVector Right=(PU*VV-PV*UV)/Det,Up=(PV*UU-PU*UV)/Det;
++    const FVector Center=P0-Right*(SU/N)-Up*(SV/N);
++    const FQuat Align=FRotationMatrix::MakeFromYZ(Right.GetSafeNormal(),Up.GetSafeNormal()).ToQuat().Inverse();
++    Placement=FTransform(Align,FVector(300.,0.,0.)-Align.RotateVector(Center));
++    Span=float(Right.Size()*856.);
++    UE_LOG(LogTemp,Display,TEXT("P18 OLED vertices %.0f, crop %.3f cm"),N,Span);
++    return Span>.05f;
++}
++
++int32 Capture(const FString& Directory)
++{
++    FString Failure;
++    auto Studio=FColdSteelPreviewScene::TryCreate(FPreviewScene::ConstructionValues().SetEditor(false)
++        .SetCreatePhysicsScene(false).SetTransactional(false).SetForceMipsResident(true)
++        .SetLightBrightness(6.2f).SetSkyBrightness(1.6f),Failure);
++    if(!Studio)return 21;
++    auto* Asset=LoadObject<USkeletalMesh>(nullptr,G18Pulse18::MeshPath);
++    if(!Asset)return 22;
++    if(auto* Cube=LoadObject<UTextureCube>(nullptr,TEXT("/Game/UI/GunsmithWorkbench/T_StudioEnvironment.T_StudioEnvironment")))
++        Studio->SetSkyCubemap(Cube);
++    Studio->DirectionalLight->SetWorldRotation(FRotator(-37,29,0));
++    Studio->UpdateCaptureContents();
++    USkyLightComponent::UpdateSkyCaptureContents(Studio->GetWorld());
++    FAssetCompilingManager::Get().FinishAllCompilation();
++    auto* Mesh=NewObject<USkeletalMeshComponent>(GetTransientPackage(),NAME_None,RF_Transient);
++    Mesh->SetSkeletalMesh(Asset);Mesh->SetForcedLOD(1);
++    Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
++    FTransform Pose;float WidthCM=0;
++    const auto* R=Asset->GetResourceForRendering();
++    if(!R || !R->LODRenderData.Num())return 23;
++    Studio->AddComponent(Mesh,FTransform::Identity);
++    Mesh->RefreshBoneTransforms();
++    const int32 Body=Mesh->GetMaterialIndex(TEXT("M_P18_Body"));
++    if(!Frame(Mesh,Body,R->LODRenderData[0],Pose,WidthCM))return 23;
++    Mesh->SetWorldTransform(Pose);
++    Mesh->RefreshBoneTransforms();
++    Mesh->UpdateChildTransforms();
++    for(int32 I=0;I<R->LODRenderData[0].RenderSections.Num();++I)
++    {
++        const int32 M=R->LODRenderData[0].RenderSections[I].MaterialIndex;
++        if(M!=Body)Mesh->ShowMaterialSection(M,I,false,0);
++    }
++    auto* Monitor=LoadObject<UMaterialInterface>(nullptr,UPulseResonanceComponent::MonitorPath);
++    auto* MeterBase=LoadObject<UMaterialInterface>(nullptr,G18Feed::MeterPath);
++    if(!Monitor || !MeterBase)return 27;
++    FAssetCompilingManager::Get().FinishAllCompilation();
++    const auto Widget=SNew(SBoard);
++    // Slate submits all sections together. Keep each parameter set independent.
++    TArray<TStrongObjectPtr<UMaterialInstanceDynamic>> Traces;
++    for(int32 Index=1;Index<8;++Index)
++    {
++        Widget->Signals[Index]=UMaterialInstanceDynamic::Create(Monitor,GetTransientPackage());
++        if(!Widget->Signals[Index])return 28;
++        Traces.Emplace(Widget->Signals[Index]);
++        Widget->Meters[Index]=UMaterialInstanceDynamic::Create(MeterBase,GetTransientPackage());
++        Traces.Emplace(Widget->Meters[Index]);
++    }
++    TArray<TStrongObjectPtr<UTextureRenderTarget2D>> Images;
++    auto* Camera=NewObject<USceneCaptureComponent2D>(GetTransientPackage(),NAME_None,RF_Transient);
++    Camera->ProjectionType=ECameraProjectionMode::Orthographic;
++    Camera->CaptureSource=SCS_FinalColorLDR;Camera->OrthoWidth=WidthCM;
++    // A 4 cm orthographic crop needs the catalog studio's explicit depth
++    // interval. Automatic near/far planes can exclude the entire receiver.
++    Camera->bAutoCalculateOrthoPlanes=false;
++    Camera->bUseCustomProjectionMatrix=true;
++    Camera->CustomProjectionMatrix=FReversedZOrthoMatrix(WidthCM*.5f,WidthCM*.25f,1.f/2000.f,-.1f);
++    Camera->bCaptureEveryFrame=false;Camera->bCaptureOnMovement=false;
++    Camera->PrimitiveRenderMode=ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;
++    Camera->ShowOnlyComponent(Mesh);Camera->ShowFlags.SetAtmosphere(false);Camera->ShowFlags.SetFog(false);
++    Camera->ShowFlags.SetMotionBlur(false);Camera->ShowFlags.SetTemporalAA(false);
++    Camera->PostProcessSettings.bOverride_AutoExposureMethod=true;
++    Camera->PostProcessSettings.AutoExposureMethod=AEM_Manual;
++    Camera->PostProcessSettings.bOverride_AutoExposureApplyPhysicalCameraExposure=true;
++    Camera->PostProcessSettings.AutoExposureApplyPhysicalCameraExposure=false;
++    Studio->AddComponent(Camera,FTransform::Identity);
++    FAssetCompilingManager::Get().FinishAllCompilation();
++    for(int32 I=0;I<8;++I)
++    {
++        auto* RT=NewObject<UTextureRenderTarget2D>();
++        Images.Emplace(RT);
++        RT->RenderTargetFormat=RTF_RGBA8_SRGB;RT->InitAutoFormat(1218,609);RT->UpdateResourceImmediate(true);
++        Camera->TextureTarget=RT;
++        Mesh->SetCustomPrimitiveDataFloat(UPulseResonanceComponent::PanelIndex,Stage(I).PanelWord());
++        Studio->GetWorld()->SendAllEndOfFrameUpdates();
++        Camera->CaptureScene();FlushRenderingCommands();
++        if(!I){FAssetCompilingManager::Get().FinishAllCompilation();Camera->CaptureScene();FlushRenderingCommands();}
++        Widget->Screens[I].SetResourceObject(RT);
++        Widget->Screens[I].DrawAs=ESlateBrushDrawType::Image;
++    }
++    FWidgetRenderer Renderer(true,true);
++    const FVector2D Size(Width,Height);
++    TStrongObjectPtr<UTextureRenderTarget2D> Result(FWidgetRenderer::CreateTargetFor(Size,TF_Bilinear,false));
++    if(!Result.IsValid())return 24;
++    for(int32 I=0;I<3;++I){Renderer.DrawWidget(Result.Get(),Widget,Size,.033f);FlushRenderingCommands();}
++    TArray<FColor> Pixels;
++    if(!Result->GameThread_GetRenderTargetResource()->ReadPixels(Pixels))return 25;
++    TArray64<uint8> Png;
++    FImageUtils::PNGCompressImageArray(Width,Height,Pixels,Png);
++    Camera->TextureTarget=nullptr;
++    Studio->RemoveComponent(Camera);
++    Studio->RemoveComponent(Mesh);
++    if(!FFileHelper::SaveArrayToFile(Png,*(Directory/TEXT("PulseStages.png"))))return 26;
++    if(FParse::Param(FCommandLine::Get(),TEXT("HeartbeatMotion")))return Movie(Directory,Monitor);
++    return 0;
++}
++}
++#endif
+diff --git a/Source/FPSGAME/Weapons/PulseWireAudit.cpp b/Source/FPSGAME/Weapons/PulseWireAudit.cpp
+new file mode 100644
+--- /dev/null
++++ b/Source/FPSGAME/Weapons/PulseWireAudit.cpp
+@@ -0,0 +1,264 @@
++#include "ShotgunWireAudit.h"
++#include "G18HuntComponent.h"
++#include "PistolDualWieldComponent.h"
++#include "PistolFireModes.h"
++#include "SmartMarkerLauncher.h"
++#include "PulseResonanceComponent.h"
++#include "../FPSGAMECharacter.h"
++#include "../UI/ColdSteelStatusModel.h"
++#include "../Development/RuneboundReviewAudit.h"
++#include "../Skills/ColdSteelSkillRules.h"
++#include "../Skills/ColdSteelSkillShot.h"
++#include "Components/BoxComponent.h"
++#include "Components/CapsuleComponent.h"
++#include "Components/SkeletalMeshComponent.h"
++#include "Engine/GameInstance.h"
++#include "Engine/World.h"
++#include "Misc/CommandLine.h"
++#include "Serialization/JsonSerializer.h"
++
++namespace ShotgunWire {void Save(const TArray<TSharedPtr<FJsonValue>>&,bool,const TCHAR*);}
++namespace PistolAmmoWire {void Pin(AFPSGAMECharacter*);}
++namespace PistolWire {void Network(UWorld*);}
++
++namespace PulseWire
++{
++bool Enabled()
++{
++#if WITH_EDITOR
++    static const bool Requested=FParse::Param(FCommandLine::Get(),TEXT("PulseWire")) &&
++        FParse::Param(FCommandLine::Get(),TEXT("ShotgunWireAudit"));
++    return Requested;
++#else
++    return false;
++#endif
++}
++FColdSteelProfile Seed(UColdSteelStatusModel* Model,const FString& Id,int32 Phase)
++{
++    auto S=Model->Snapshot();
++    S.Items.Reset();S.ActiveWeaponSlot=6;S.ActiveProductionTool.Reset();S.DungeonRun={};
++    S.AmmoPouch.Reset();S.CampfireInventoryRevision=0;
++    for(int32 Side=0;Side<2;++Side)
++    {
++        const bool Ferro=Side && Phase;
++        auto Gun=Model->CreateItem(Ferro?TEXT("ue_desert_eagle"):TEXT("ue_g18"));
++        Gun.Place=1;Gun.Cell=Side?8:6;Gun.InstanceId=Id+(Side?TEXT("_L"):TEXT("_R"));
++        Gun.Magazine=4;Gun.VirtualMagazineAmmo=0;
++        TSharedPtr<FJsonObject> Data;
++        if(!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Gun.Data),Data)||!Data)Data=MakeShared<FJsonObject>();
++        auto Parts=MakeShared<FJsonObject>();
++        Parts->SetStringField(TEXT("tactical"),SmartMarkerLauncher::Id);
++        Parts->SetStringField(TEXT("body"),Ferro?TEXT("de50_ferro_mkiv"):TEXT("g18_pulse18"));
++        Data->SetObjectField(TEXT("gunsmith_parts"),Parts);Data->SetNumberField(TEXT("gunsmith_version"),1);
++        Gun.Data.Reset();FJsonSerializer::Serialize(Data.ToSharedRef(),TJsonWriterFactory<>::Create(&Gun.Data));
++        Gun.LoadedAmmoType=Model->AmmoDefinitionFor(Gun);S.AmmoPouch.Add(Gun.LoadedAmmoType,20);
++        S.Items.Add(Gun);
++    }
++    auto Ammo=Model->CreateItem(TEXT("g18_pulse_marker"));Ammo.Place=0;Ammo.Cell=0;
++    Ammo.Count=2;Ammo.InstanceId=Id+TEXT("_M");S.Items.Add(Ammo);
++    return S;
++}
++}
++
++void AShotgunWireAuditController::SetupPulseWire(int32 Phase,const FString& Id)
++{
++    auto* P=Cast<AFPSGAMECharacter>(GetPawn());
++    auto* M=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
++    if(!PulseWire::Enabled()||HasAuthority()||!P||!M||!M->IsAudit()||Current==Phase)return;
++    PistolWire::Network(GetWorld());
++    M->Current=PulseWire::Seed(M,Id,Phase);M->CurrentPawn=P;P->ApplyColdSteelProfile(M);
++    PistolAmmoWire::Pin(P);SetControlRotation(FRotator::ZeroRotator);
++    Weapon=Id;Current=Phase;Started=GetWorld()->GetRealTimeSeconds();AmmoStage=0;
++    Results.Reset();bReported=false;bAllPassed=true;
++}
++
++bool AShotgunWireAuditController::TickPulseWire(float Delta)
++{
++    if(!PulseWire::Enabled())return false;
++    Super::Tick(Delta);
++    if(HasAuthority()||!IsLocalController())return true;
++    const double Now=GetWorld()->GetRealTimeSeconds();
++    if(ExitAt>=0){if(Now>=ExitAt)FPlatformMisc::RequestExit(false);return true;}
++    auto* P=Cast<AFPSGAMECharacter>(GetPawn());auto* M=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
++    if(!P||!M||Current<0||bReported)return true;
++    auto* H=P->Hunt.Get();
++    P->UpdateWeaponState(Delta);
++    if(P->DualPistols->IsActive())P->DualPistols->Advance(Delta);
++    P->UpdateActionPose(Delta);
++    const auto Note=[&](const TCHAR* What,bool Pass)
++    {
++        auto O=MakeShared<FJsonObject>();O->SetStringField(TEXT("case"),What);O->SetBoolField(TEXT("passed"),Pass);
++        Results.Add(MakeShared<FJsonValueObject>(O));bAllPassed&=Pass;
++        UE_LOG(LogTemp,Display,TEXT("PULSE_WIRE %s %d"),What,Pass);
++    };
++    const auto Fire=[&](int32 Side)
++    {
++        bool Held=true;
++        auto& Hand=P->DualPistols->Hand(Side);
++        const bool Sent=H->FireMarker(Hand.Item.InstanceId,Hand.Mesh,Held);
++        return Sent && Held && H->AwaitingMarker(Hand.Item.InstanceId);
++    };
++    FG18AmmoView A,B;
++    const double Age=Now-Started;
++    if(AmmoStage==0 && Age>=2.5 && P->IsDualWieldingPistols() && !P->DualPistols->IsEquipping())
++    {
++        const auto Modes=H->FireModes(1);
++        Note(TEXT("two_installed_launchers"),H->FireModes(0).bLauncher && Modes.bLauncher);
++        Note(TEXT("native_modes_preserved"),Current==0 || (Modes.Count==3 &&
++            Modes.Modes[0]==FPistolFireModes::EMode::Scatter && Modes.Modes[1]==FPistolFireModes::EMode::Cannon));
++        Note(TEXT("both_load"),H->Toggle(0) && H->Toggle(1));
++        AmmoStage=1;
++    }
++    else if(AmmoStage==1 && H->ReadFeed(0,A) && H->ReadFeed(1,B) && A.Loading && B.Loading && A.Progress>.21f)
++    {
++        Note(TEXT("stagger_progress"),A.Progress>B.Progress && A.Progress<1.f);
++        AmmoStage=2;
++    }
++    else if(AmmoStage==2 && H->ReadFeed(0,A) && H->ReadFeed(1,B) && !A.Loading && !B.Loading && A.Chamber && B.Chamber)
++    {
++        H->Toggle(0);H->Toggle(0);
++        Note(TEXT("ready_survives_toggle"),H->ReadFeed(0,A)&&A.Chamber&&!A.Loading&&A.Reserve==0);
++        Note(TEXT("right_held_launch"),Fire(0));
++        // Force the adverse inventory-before-ack ordering for this one
++        // shadow-profile fixture. The debit itself still goes through ServerMark.
++        for(auto& Item:M->Current.Items)if(Item.InstanceId==Weapon+TEXT("_M"))Item.Count=1;
++        M->Current.CampfireInventoryRevision=1;
++        AmmoStage=3;
++    }
++    else if(AmmoStage==3 && !H->AwaitingMarker(Weapon+TEXT("_R")))
++    {
++        FVector Point;const auto Lock=H->Guidance(Point);
++        Note(TEXT("anchor_on_first_return_frame"),Lock && Lock->bSurface && Point.X>500.);
++        Note(TEXT("right_wrap_keeps_peer"),!H->ReadFeed(0,A)&&H->ReadFeed(1,B)&&B.Chamber&&!B.Loading);
++        Note(TEXT("left_held_launch"),Fire(1));AmmoStage=4;
++    }
++    else if(AmmoStage==4 && !H->AwaitingMarker(Weapon+TEXT("_L")))
++    {
++        int64 Count=-1;bool Chamber=true;
++        Note(TEXT("spent_last_marker"),H->MarkerStock(1,Count,Chamber)&&!Count&&!Chamber&&!H->ReadFeed(1,B));
++        Note(TEXT("native_after_return"),Current==0 || H->FireModes(1).Current()==FPistolFireModes::EMode::Scatter);
++        AmmoStage=5;
++    }
++    if(AmmoStage==5)
++    {
++        const auto* Pulse=P->FindComponentByClass<UPulseResonanceComponent>();
++        if(Pulse && Pulse->Display().Count==6)
++        {
++            Note(TEXT("six_authority_layers_replicated"),true);
++            AmmoStage=6;
++        }
++    }
++    if(AmmoStage==6)
++    {
++        const auto* Pulse=P->FindComponentByClass<UPulseResonanceComponent>();
++        if(Pulse && Pulse->State.BurstId && Pulse->Display().Burst==1 && Pulse->Display().Count==0)
++        {
++            Note(TEXT("fifteen_hit_burst_reset"),true);
++            Note(TEXT("one_world_burst"),Pulse->Bursts.Num()==1 && Pulse->SeenBurst==Pulse->State.BurstId);
++            AmmoStage=7;
++        }
++    }
++    if(AmmoStage==7 || Age>17.)
++    {
++        Note(TEXT("sequence_finished"),AmmoStage==7);bReported=true;
++        ServerPulseResult(Current,bAllPassed);
++        ShotgunWire::Save(Results,bAllPassed,TEXT("pulse_owner"));
++    }
++    return true;
++}
++
++void AShotgunWireAuditController::ServerPulseResult_Implementation(int32 Phase,bool OwnerPassed)
++{
++    if(!PulseWire::Enabled() || Phase!=Expected || Finished)return;
++    auto* PS=GetPlayerState<AColdSteelPlayerState>();
++    const auto* M=PS?PS->GetShadowModel():nullptr;
++    const auto* R=M?M->Equipped(6):nullptr;
++    const auto* L=M?M->Equipped(8):nullptr;
++    auto* P=Cast<AFPSGAMECharacter>(GetPawn());
++    const bool Paid=R && L && R->Magazine==4 && L->Magazine==4 &&
++        M->InventoryRevision()==2 && !M->FindItem(Weapon+TEXT("_M"));
++    FVector Point;
++    const bool Locked=P && P->Hunt->Guidance(Point).IsValid();
++    auto O=MakeShared<FJsonObject>();
++    O->SetNumberField(TEXT("phase"),Phase);O->SetBoolField(TEXT("owner"),OwnerPassed);
++    O->SetBoolField(TEXT("two_debits_no_main_cost"),Paid);
++    O->SetBoolField(TEXT("server_lock"),Locked);
++    if(GetNetMode()!=NM_DedicatedServer)O->SetBoolField(TEXT("remote_loading_seen"),bObservedPulse);
++    O->SetNumberField(TEXT("revision"),M?M->InventoryRevision():-1);
++    O->SetBoolField(TEXT("authority_burst"),bAuthorityBurst);
++    bAllPassed=Paid && Locked && OwnerPassed && bObservedPulse && bAuthorityBurst;
++    O->SetBoolField(TEXT("passed"),bAllPassed);
++    Results.Add(MakeShared<FJsonValueObject>(O));Finished=1;
++}
++
++bool AShotgunWireAuditGameMode::TickPulseWire(float Delta)
++{
++    if(!PulseWire::Enabled())return false;
++    Super::Tick(Delta);
++    const double Now=GetWorld()->GetRealTimeSeconds();
++    if(ExitAt>=0.){if(Now>=ExitAt)FPlatformMisc::RequestExit(false);return true;}
++    if(!Guest)return true;
++    auto* P=Cast<AFPSGAMECharacter>(Guest->GetPawn());
++    auto* PS=Guest->GetPlayerState<AColdSteelPlayerState>();
++    auto* M=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
++    if(!M || !M->IsAudit() || !P || !PS)return true;
++    if(Guest->Finished || Now-Joined>50.)
++    {
++        bPresentationPassed&=Guest->Finished && Guest->bAllPassed;
++        PresentationHistory.Append(Guest->Results);Guest->ClientFinish(Guest->Finished && Guest->bAllPassed);
++        if(++PresentationConnections==1)
++        {
++            Guest=nullptr;Prepared=INDEX_NONE;
++            UE_LOG(LogTemp,Display,TEXT("PISTOL_WIRE_REJOIN_READY"));return true;
++        }
++        ShotgunWire::Save(PresentationHistory,bPresentationPassed,TEXT("pulse_authority"));ExitAt=Now+3.;
++        return true;
++    }
++    if(Prepared==INDEX_NONE)
++    {
++        PistolWire::Network(GetWorld());Prepared=PresentationConnections;
++        Weapon=FGuid::NewGuid().ToString();
++        Guest->Weapon=Weapon;Guest->Expected=Prepared;Guest->bObservedPulse=false;
++        PS->ShadowModel=M->CreateShadowModel(PulseWire::Seed(M,Weapon,Prepared));
++        if(!PS->ShadowModel)return true;
++        PS->ShadowModel->CurrentPawn=P;P->NetShadowProfile=PS->ShadowModel;P->ApplyColdSteelProfile(PS->ShadowModel);
++        PistolAmmoWire::Pin(P);Guest->SetControlRotation(FRotator::ZeroRotator);
++        if(!Prepared)
++        {
++            auto* Wall=GetWorld()->SpawnActor<AActor>();
++            auto* Box=NewObject<UBoxComponent>(Wall);
++            Wall->SetRootComponent(Box);
++            Box->SetBoxExtent(FVector(15,2600,2600));Box->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
++            Box->SetCollisionObjectType(ECC_WorldStatic);Box->SetCollisionResponseToAllChannels(ECR_Block);
++            Box->RegisterComponent();Wall->SetActorLocation(FVector(1400,0,500));
++        }
++        LastSetup=-10.;
++    }
++    if(GetNetMode()==NM_DedicatedServer || (P->Hunt && P->Hunt->RemoteLoadingForAudit()))Guest->bObservedPulse=true;
++    if(PS->ShadowModel && PS->ShadowModel->InventoryRevision()>=2 && Guest->AmmoStage<2 &&
++        (Guest->AmmoStage==0 || Now-Guest->SentAt>1.1))
++    {
++        const bool Initial=Guest->AmmoStage==0;
++        if(Initial)Guest->PulseTarget=GetWorld()->SpawnActor<ARuneboundReviewTarget>(FVector(800,350,510),FRotator::ZeroRotator);
++        auto* Target=Guest->PulseTarget.Get();
++        Guest->SentAt=Now;
++        ++Guest->AmmoStage;
++        if(Target)for(int32 I=Initial?0:6;I<(Initial?6:15);++I)
++        {
++            const auto* Gun=PS->ShadowModel->Equipped(Prepared==0 && I%2?8:6);
++            if(!Gun)break;
++            const auto Shot=ColdSteelSkills::Snapshot(P,Gun,true);
++            FHitResult Hit(Target,Target->GetCapsuleComponent(),Target->GetActorLocation(),-FVector::ForwardVector);
++            ColdSteelSkills::ApplyHit(P,Hit,10.f,FVector::ForwardVector,Shot);
++        }
++        if(auto* Pulse=P->FindComponentByClass<UPulseResonanceComponent>())
++        {
++            const auto D=Pulse->Display();
++            if(!Initial)Guest->bAuthorityBurst=D.Burst==1 && D.Count==0 && Target && Target->Physical.Num()>15;
++            UE_LOG(LogTemp,Display,TEXT("PULSE_WIRE_AUTH phase=%d count=%d burst=%d physical=%d"),Prepared,D.Count,D.Burst,Target?Target->Physical.Num():-1);
++        }
++        P->ForceNetUpdate();
++    }
++    if(Now-LastSetup>1.){LastSetup=Now;Guest->ClientSetup(Prepared,Weapon,P);}
++    return true;
++}
+diff --git a/Source/FPSGAME/UI/WeaponCueCaptureCommandlet.cpp b/Source/FPSGAME/UI/WeaponCueCaptureCommandlet.cpp
+new file mode 100644
+--- /dev/null
++++ b/Source/FPSGAME/UI/WeaponCueCaptureCommandlet.cpp
+@@ -0,0 +1,201 @@
++#include "WeaponCueCaptureCommandlet.h"
++#include "ColdSteelWeaponCue.h"
++#include "ColdSteelDeadeyeHUD.h"
++#include "ColdSteelUIStyle.h"
++#include "../Weapons/M1911DeadeyeBountyComponent.h"
++#include "../Weapons/G18Feed.h"
++#include "Engine/TextureRenderTarget2D.h"
++#include "Framework/Application/SlateApplication.h"
++#include "Fonts/FontMeasure.h"
++#include "HAL/FileManager.h"
++#include "ImageUtils.h"
++#include "Materials/MaterialInstanceDynamic.h"
++#include "Misc/FileHelper.h"
++#include "Misc/Paths.h"
++#include "Rendering/DrawElements.h"
++#include "RenderingThread.h"
++#include "Slate/WidgetRenderer.h"
++#include "Styling/CoreStyle.h"
++#include "UObject/StrongObjectPtr.h"
++#include "Widgets/SLeafWidget.h"
++
++#if WITH_EDITOR
++#include "Interfaces/ISlateRHIRendererModule.h"
++#include "Modules/ModuleManager.h"
++#include "AssetCompilingManager.h"
++
++namespace PulseStageCapture {int32 Capture(const FString& Directory);}
++namespace WeaponCueCapture
++{
++constexpr int32 W=1440,H=852;
++class SFrames final : public SLeafWidget
++{
++public:
++    SLATE_BEGIN_ARGS(SFrames){} SLATE_END_ARGS()
++    bool Timeline=true;
++    UMaterialInstanceDynamic* Crest=nullptr;
++    UMaterialInstanceDynamic* Meters[6][2]={};
++    void Construct(const FArguments&) {}
++    virtual FVector2D ComputeDesiredSize(float) const override {return FVector2D(W,H);}
++    virtual int32 OnPaint(const FPaintArgs&,const FGeometry& G,const FSlateRect&,FSlateWindowElementList& Out,
++        int32 Z,const FWidgetStyle& Style,bool) const override
++    {
++        using namespace ColdSteelWeaponCue;
++        using Weight=ColdSteelUI::ETextWeight;
++        const FLinearColor Main=ColdSteelUI::TextPrimary;
++        const FLinearColor Gold=ColdSteelUI::HUDGoldLight;
++        const FLinearColor Muted=FLinearColor::FromSRGBColor(FColor(171,186,198));
++        auto Box=[&](int32 Offset,FVector2D P,FVector2D Size,FLinearColor C)
++        {
++            FSlateDrawElement::MakeBox(Out,Z+Offset,G.ToPaintGeometry(Size,FSlateLayoutTransform(P)),
++                FCoreStyle::Get().GetBrush(TEXT("WhiteBrush")),ESlateDrawEffect::None,C);
++        };
++        auto Label=[&](FVector2D P,const FString& Text,float Pt,Weight Face,FLinearColor Color)
++        {
++            const auto Font=ColdSteelUI::TextFont(Pt,Face);
++            const FVector2D Size=FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(Text,Font);
++            FSlateDrawElement::MakeText(Out,Z+3,G.ToPaintGeometry(Size+FVector2D(3.,2.),FSlateLayoutTransform(P)),
++                Text,Font,ESlateDrawEffect::None,Color);
++        };
++        Box(0,{0.,0.},{W,H},FLinearColor::FromSRGBColor(FColor(13,17,22)));
++        Box(1,{28.,26.},{4.,28.},Gold);
++        Label({47.,19.},Timeline?TEXT("追踪子弹   /   装填与淡出"):TEXT("开火模式   /   改造效果对照"),21,Weight::Bold,Main);
++        Label({1141.,27.},TEXT("准星局部放大     ·     同比例"),13,Weight::SemiBold,Muted);
++        const TCHAR* Stage[]={TEXT("切换前"),TEXT("下挂送弹"),TEXT("弹体入位"),TEXT("闭锁回正"),TEXT("提示淡出"),TEXT("提示消失")};
++        const float Times[]={-1.f,.32f,G18Feed::Seat(false),1.02f,1.255f,1.42f};
++        const TCHAR* Examples[]={TEXT("M4    能量加速"),TEXT("M16    星陨仪轨"),TEXT("ASH-12    爆弹"),
++            TEXT("M1911    死眼赏金"),TEXT("沙漠之鹰    手炮改造"),TEXT("双持    两侧错峰")};
++        const TCHAR* Tags[]={TEXT("蓄力  30%"),TEXT("蓄力  75%"),TEXT("能量  90%"),TEXT("赏金  4 / 7"),TEXT("霰弹  ×6"),TEXT("主手  65%    副手  52%")};
++        for(int32 I=0;I<6;++I)
++        {
++            const double X=28.+(I%3)*466.,Y=82.+(I/3)*379.;
++            const FVector2D C(X+226.,Y+130.);
++            TArray<FSlateGradientStop> Stops;
++            Stops.Emplace(FVector2f(0.f,0.f),FLinearColor::FromSRGBColor(FColor(42,51,62)));
++            Stops.Emplace(FVector2f(0.f,365.f),FLinearColor::FromSRGBColor(FColor(24,30,37)));
++            FSlateDrawElement::MakeGradient(Out,Z+1,G.ToPaintGeometry(FVector2D(452.,365.),FSlateLayoutTransform(FVector2D(X,Y))),
++                Stops,Orient_Horizontal,ESlateDrawEffect::None,FVector4f(8.f,8.f,8.f,8.f));
++            Label({X+18.,Y+12.},FString::Printf(TEXT("%02d"),I+1),12,Weight::Bold,Gold);
++            Label({X+52.,Y+10.},Timeline?Stage[I]:Examples[I],14,Weight::SemiBold,Main);
++            const auto Info=Timeline?(I==0?FString(TEXT("待机")):FString::Printf(TEXT("%.2f s"),Times[I])):FString(Tags[I]);
++            Label({X+18.,Y+322.},Info,12,Weight::SemiBold,Muted);
++            if(Timeline && I>=1 && I<=3)Label({X+314.,Y+322.},
++                FString::Printf(TEXT("装填  %d%%"),FMath::RoundToInt(Times[I]/G18Feed::Duration(false)*100.f)),12,Weight::SemiBold,Gold);
++            // Translate the same 16:9 viewport to each crop without changing
++            // any paint coordinates inside the live reticle or weapon HUD.
++            const float S=1.5f;
++            const FVector2D Size(1920.*S,1080.*S);
++            const auto View=G.MakeChild(Size,FSlateLayoutTransform(1.f,C-Size*.5));
++            const bool IsRing=!Timeline && I==4;
++            const FVector2D Spread=FVector2D(IsRing?37.:10.)*S;
++            if(IsRing)PaintRing(View,Out,Z+4,Spread,S,false,FLinearColor::White);
++            else PaintCrosshair(View,Out,Z+4,Spread,1.f);
++            float NextY=float(Size.Y*.5)+Top(S,float(Spread.Y)+(IsRing?3.f:9.f)*S);
++            FDisplay State;
++            State.Age=Timeline?Times[I]:.36f;
++            auto Gauge=[&](int32 Side,float Elapsed,bool Paired)
++            {
++                FG18Feed Example;
++                Example.Assisted=Paired;
++                if(Paired)Example.Pair=PairedMarkerReload::Timing(PairedMarkerReload::G18,Side);
++                Example.Start=0.;Example.Reserved=true;Example.Ready=Elapsed>=Example.Duration();
++                State.Bar=EBar::Marker;
++                State.Paired=Paired;
++                auto& Meter=State.Carriers[Side];
++                Meter.Ink=Meters[I][Side];
++                Meter.Fraction=Example.MeterProgress(Elapsed);
++                Meter.Contacts=Example.MeterContacts();
++                Meter.ReadyAge=Example.Ready?Elapsed-Example.Duration():-1.f;
++                Meter.Opacity=1.f-FMath::SmoothStep(.066f,.19f,Meter.ReadyAge);
++            };
++            if(Timeline)
++            {
++                if(I>0)State.Mode=TEXT("追踪子弹");
++                if(I>=1 && I<=4)Gauge(0,Times[I],false);
++            }
++            else switch(I)
++            {
++            case 0:State.Bar=EBar::Accelerator;State.Fraction=.30f;State.Mode=TEXT("半自动");break;
++            case 1:State.Bar=EBar::Astral;State.Fraction=.75f;State.Mode=TEXT("半自动");break;
++            case 2:State.Bar=EBar::Solar;State.Fraction=.90f;State.Blast=true;State.Mode=TEXT("爆弹");break;
++            case 3:
++            {
++                FM1911DeadeyeHUDHand Hand;
++                Hand.Stacks=4;
++                ColdSteelDeadeyeHUD::PaintHands(MakeArrayView(&Hand,1),[this](bool){return Crest;},
++                    false,View,Out,Z+5,Style,S,NextY);
++                State.Mode=TEXT("追踪子弹");
++                break;
++            }
++            case 4:State.Mode=TEXT("霰弹");break;
++            case 5:
++            {
++                const float Elapsed=.65f*PairedMarkerReload::Timing(PairedMarkerReload::G18,0).Ready;
++                Gauge(0,Elapsed,true);
++                Gauge(1,Elapsed-G18Feed::Stagger,true);
++                State.Mode=TEXT("双枪  追踪子弹");
++                break;
++            }
++            }
++            ColdSteelWeaponCue::Paint(State,View,Out,Z+10,S,NextY,FLinearColor::White);
++        }
++        return Z+18;
++    }
++};
++}
++#endif
++
++int32 UWeaponCueCaptureCommandlet::Main(const FString& Params)
++{
++#if WITH_EDITOR
++    using namespace WeaponCueCapture;
++    FString Directory;
++    if(!FParse::Value(*Params,TEXT("Output="),Directory) || Directory.IsEmpty())return 1;
++    IFileManager::Get().MakeDirectory(*Directory,true);
++    if(!FSlateApplication::IsInitialized())
++    {
++        auto& Module=FModuleManager::LoadModuleChecked<ISlateRHIRendererModule>(TEXT("SlateRHIRenderer"));
++        FSlateApplication::InitializeAsStandaloneApplication(Module.CreateSlateRHIRenderer());
++    }
++    if(FParse::Param(*Params,TEXT("PulseStages")))return PulseStageCapture::Capture(Directory);
++    auto* Material=LoadObject<UMaterialInterface>(nullptr,UM1911DeadeyeBountyComponent::HUDMaterialPath);
++    if(!Material)return 2;
++    TStrongObjectPtr<UMaterialInstanceDynamic> Badge(UMaterialInstanceDynamic::Create(Material,GetTransientPackage()));
++    if(!Badge.IsValid())return 3;
++    FAssetCompilingManager::Get().FinishAllCompilation();
++    auto Widget=SNew(SFrames);
++    Widget->Crest=Badge.Get();
++    auto* Base=LoadObject<UMaterialInterface>(nullptr,G18Feed::MeterPath);
++    if(!Base)return 7;
++    TArray<TStrongObjectPtr<UMaterialInstanceDynamic>> FeedMaterials;
++    for(int32 I=1;I<=5;++I)for(int32 Side=0;Side<=(I==5?1:0);++Side)
++    {
++        Widget->Meters[I][Side]=UMaterialInstanceDynamic::Create(Base,GetTransientPackage());
++        FeedMaterials.Emplace(Widget->Meters[I][Side]);
++    }
++    FAssetCompilingManager::Get().FinishAllCompilation();
++    const FVector2D Size(W,H);
++    FWidgetRenderer Renderer(true,true);
++    TStrongObjectPtr<UTextureRenderTarget2D> Target(FWidgetRenderer::CreateTargetFor(Size,TF_Bilinear,false));
++    if(!Target.IsValid())return 4;
++    for(bool Timeline:{true,false})
++    {
++        Widget->Timeline=Timeline;
++        Widget->Invalidate(EInvalidateWidgetReason::Paint);
++        for(int32 Pass=0;Pass<3;++Pass)
++        {
++            Renderer.DrawWidget(Target.Get(),Widget,Size,.033f);
++            FlushRenderingCommands();
++            if(Pass==0)FAssetCompilingManager::Get().FinishAllCompilation();
++        }
++        TArray<FColor> Pixels;
++        if(!Target->GameThread_GetRenderTargetResource()->ReadPixels(Pixels))return 5;
++        TArray64<uint8> Image;
++        FImageUtils::PNGCompressImageArray(W,H,Pixels,Image);
++        if(!FFileHelper::SaveArrayToFile(Image,*(Directory/(Timeline?TEXT("marker.png"):TEXT("weapons.png")))))return 6;
++    }
++    return 0;
++#else
++    return 1;
++#endif
++}
+diff --git a/Source/FPSGAME/UI/WeaponCueCaptureCommandlet.h b/Source/FPSGAME/UI/WeaponCueCaptureCommandlet.h
+new file mode 100644
+--- /dev/null
++++ b/Source/FPSGAME/UI/WeaponCueCaptureCommandlet.h
+@@ -0,0 +1,12 @@
++#pragma once
++#include "Commandlets/Commandlet.h"
++#include "WeaponCueCaptureCommandlet.generated.h"
++
++/** Render local crosshair HUD states without creating a player or touching saves. */
++UCLASS()
++class UWeaponCueCaptureCommandlet final : public UCommandlet
++{
++    GENERATED_BODY()
++public:
++    virtual int32 Main(const FString& Params) override;
++};

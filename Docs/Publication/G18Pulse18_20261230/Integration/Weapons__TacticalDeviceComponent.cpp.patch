@@ -1,0 +1,80 @@
+--- a/Source/FPSGAME/Weapons/TacticalDeviceComponent.cpp
++++ b/Source/FPSGAME/Weapons/TacticalDeviceComponent.cpp
+@@ -18,6 +18,8 @@
+ #include "HK416HeavyHydraulic.h"
+ #include "QBZ191Obsidian.h"
+ #include "G18WeaponAssets.h"
++#include "G18Feed.h"
++#include "G18Pulse18.h"
+ #include "PitViper2011WeaponAssets.h"
+ #include "DesertEagleAssets.h"
+ #include "LMG201Attachments.h"
+@@ -272,6 +274,27 @@
+     return Mount.GetRelativeTransform(Root);
+ }
+
++// The separate P18 mesh uses the open port as its origin, +Y out of the port.
++static FTransform MarkerMount(const USkeletalMeshComponent* Gun,const FString& Family)
++{
++    if(Family==TEXT("G18") && G18Pulse18::On(Gun))
++        return FTransform(FQuat::Identity,G18Feed::PortCenterCM*.01,FVector(.01));
++    // Work in each fitted accessory frame, independent of which pistol occupies the other hand.
++    // The RSh has a rolled side saddle to leave its vertical grip clear.
++    if(Family==TEXT("RSH12"))
++    {
++        const FQuat Axes=FRotationMatrix::MakeFromYZ(FVector::ForwardVector,-FVector::RightVector).ToQuat();
++        return FTransform(Axes,FVector(1.,2.238,3.),FVector(.80))*RSH12TacticalAssets::Mount();
++    }
++    double Length=14.43,Land=-.025,Scale=.77;
++    if(Family==TEXT("M1911")){Length=13.42;Land=.086;Scale=.76;}
++    else if(Family==TEXT("PitViper2011")){Length=14.81;Land=-.350;Scale=.80;}
++    else if(Family==TEXT("DanWesson715")){Length=18.26;Land=2.60;Scale=.84;}
++    else if(Family==TEXT("DesertEagle")){Length=18.49;Land=1.633;Scale=.96;}
++    const FVector Origin(0.,Length,Land-1.3324*Scale);
++    return FTransform(FQuat::Identity,Origin,FVector(Scale))*PistolTacticalMount(Gun,false);
++}
++
+ // Resolve pistol definitions from the configured Family rather than the owner's
+ // main-hand ActiveInventoryWeaponDefinition: dual-wield and offhand left meshes
+ // (SK_Dual_*_l, Left/SK_*_Manny, Mixed20261218/SK_Dual_PitViper2011_l) are not
+@@ -385,7 +408,7 @@
+ {
+     HideEffects();bWorldPresentation=true;Body=Device;Host=Rifle;Kind=Variant;
+     bUseAuthoredEmitterAxis=bAuthoredAxis;WorldRigIndex=RigIndex;WorldPartIndex=PartIndex;WorldSchema=Schema;
+-    const bool Active=GetNetMode()!=NM_DedicatedServer&&Rifle&&Device&&Device->GetStaticMesh();SetComponentTickEnabled(Active);
++    const bool Active=Kind!=SmartMarkerLauncher::Id&&GetNetMode()!=NM_DedicatedServer&&Rifle&&Device&&Device->GetStaticMesh();SetComponentTickEnabled(Active);
+     if(!Active)return;
+     // The world manifest already owns the correct mesh, fit and visibility.
+     // Configure effects only; never replace it with a Super90 attachment.
+@@ -425,10 +448,12 @@
+     const bool bOverUnder=Family==TEXT("725") && OverUnder725::Matches(Rifle);
+     const bool bSingle=bOverUnder||bM249||bM4SingleRail||bHKSingle||bAKMSingle||Family==TEXT("M16")||(bQBZ&&QBZ191Argent::On(Rifle))||(bA762&&A762Amethyst::InstalledOn(Rifle));
+     const bool bGenerator=Kind==SecondaryShield::Id;
+-    const bool Active=(!bOverUnder||!OverUnder725::DevicePath(Kind).IsEmpty())&&!(bSingle&&OppositeSide)&&Enabled&&Rifle&&Rifle->GetSkeletalMeshAsset()&&TacticalDeviceVariants::IsDevice(Variant);
++    const bool bMarker=Kind==SmartMarkerLauncher::Id;
++    const bool MarkerAllowed=!bMarker || (!OppositeSide && SmartMarkerLauncher::Supports(DefinitionForTacticalFamily(Family,nullptr)));
++    const bool Active=MarkerAllowed&&(!bOverUnder||!OverUnder725::DevicePath(Kind).IsEmpty())&&!(bSingle&&OppositeSide)&&Enabled&&Rifle&&Rifle->GetSkeletalMeshAsset()&&TacticalDeviceVariants::IsDevice(Variant);
+     // A generator is a passive mesh. Its charge is driven by the replicated shield,
+     // with no independent beam tick, laser sample, light or line trace.
+-    SetComponentTickEnabled(Active&&!bGenerator&&GetNetMode()!=NM_DedicatedServer);
++    SetComponentTickEnabled(Active&&!bMarker&&!bGenerator&&GetNetMode()!=NM_DedicatedServer);
+     if(!Active)
+     {
+         // Retired parts cannot contribute to the source schema. Temporary aim,
+@@ -630,9 +655,16 @@
+                 Mount=FTransform(Axes,*Pivot*.1)*StationFrame;
+             }
+         }
++        if(bMarker)Mount=MarkerMount(Rifle,Family);
++        else if(Family==TEXT("G18") && G18Pulse18::On(Rifle))
++        {
++            // The P18 rail lands are above the stock X13 dust cover.
++            Mount.AddToTranslation(Mount.TransformVector(FVector(0.,0.,.375)));
++        }
+         Body->SetRelativeTransform(Mount);
+     }
+     Body->SetVisibility(!bPresentationHidden&&Body->GetStaticMesh()!=nullptr);
++    if(bMarker)return;
+     if(bGenerator)
+     {
+         if(Body->GetStaticMesh())Body->ComponentTags.AddUnique(SecondaryShield::DeviceTag);

@@ -1,6 +1,7 @@
 #include "FPSPracticeTarget.h"
 #include "../UI/ColdSteelWorldText.h"
 #include "../Weapons/Bow/EclipseBowMark.h"
+#include "../Combat/CombatStatusFormula.h"
 #include "../Combat/CombatFormulaRuntime.h"
 #include "Net/UnrealNetwork.h"
 #include "../FPSGAMEPlayerController.h"
@@ -105,6 +106,8 @@ FVector AFPSPracticeTarget::GetBullseyeWorldLocation() const
 float AFPSPracticeTarget::TakeDamage(float Damage, const FDamageEvent& Event, AController* InstigatorController, AActor* Causer)
 {
     TGuardValue<bool> Dispatch(bTypedDamageHandled,false);
+    if(const auto* Status=FindComponentByClass<UCombatStatusFormula>();Status && Status->MarkedRemaining()>0.f)
+        Damage=float(Status->ApplyMarkedDamage(Damage));
     return Super::TakeDamage(Damage * UEclipseBowMark::DamageMultiplier(this), Event, InstigatorController, Causer);
 }
 

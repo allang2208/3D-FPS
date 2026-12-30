@@ -1,0 +1,47 @@
+--- a/Source/FPSGAME/Items/ModificationPlans.cpp
++++ b/Source/FPSGAME/Items/ModificationPlans.cpp
+@@ -1,4 +1,5 @@
+ #include "ModificationPlans.h"
++#include "../Weapons/G18Pulse18.h"
+ #include "../Weapons/PolymerMagazine.h"
+ #include "../Development/DevelopmentTuningSubsystem.h"
+ #include "../FPSGAMECharacter.h"
+@@ -25,6 +26,7 @@
+ {
+     constexpr const TCHAR* EclipsePlan=TEXT("mod_plan_ue_ash12_body_ash12_eclipse_x_system");
+     constexpr const TCHAR* LegacyEclipseLongPlan=TEXT("mod_plan_ue_ash12_magazine_ash12_eclipse_long_magazine");
++    constexpr const TCHAR* Pulse18Plan=TEXT("mod_plan_ue_g18_body_g18_pulse18");
+     constexpr const TCHAR* SplitBoltPlan=TEXT("mod_plan_ue_m1911_body_m1911_split_bolt");
+     struct FModPlanCatalogDef
+     {
+@@ -405,6 +407,9 @@
+         return Knows(Model, WeaponDef, M4EnergyAccelerator::Slot, M4EnergyAccelerator::Id);
+     if (DesertEagleFerro::IsGrip(WeaponDef, NormSlot, OptionId))
+         return Knows(Model, WeaponDef, DesertEagleFerro::Slot, DesertEagleFerro::Id);
++    if (WeaponDef == G18Pulse18::Weapon && G18Pulse18::Companion(NormSlot, OptionId)
++        && Knows(Model, WeaponDef, G18Pulse18::Slot, G18Pulse18::Id))
++        return true;
+     if (WeaponDef == M1911SplitBolt::Weapon && M1911SplitBolt::IsCompanionPiece(NormSlot, OptionId)
+         && Knows(Model, WeaponDef, M1911SplitBolt::Slot, M1911SplitBolt::Id))
+         return true;
+@@ -463,6 +468,11 @@
+         Card.Title = TEXT("霰弹手炮系统");
+         Card.Highlight = TEXT("同步解锁枪身与赤脊防滑纹");
+     }
++    else if (PlanId == Pulse18Plan)
++    {
++        Card.Title = TEXT("追猎脉动");
++        Card.Highlight = TEXT("同步解锁枪身与 P18 微型反射镜");
++    }
+     else if (PlanId == SplitBoltPlan)
+     {
+         Card.Title = TEXT("智能子弹追踪系统");
+@@ -517,6 +527,8 @@
+         ? FString(TEXT("已解锁蔷薇线枪身、蔷薇托腮板及两款蔷薇弹匣"))
+         : Scroll.Definition==DesertEagleFerro::BodyPlan
+         ? FString(TEXT("已解锁「霰弹手炮系统」和「赤脊防滑纹」，可在沙漠之鹰的握把防滑纹栏独立选装"))
++        : Scroll.Definition==Pulse18Plan
++        ? FString(TEXT("已解锁 G18「追猎脉动」枪身和 P18 微型反射镜，可分别选装"))
+         : Scroll.Definition==SplitBoltPlan
+         ? FString(TEXT("已解锁「智能子弹追踪系统」枪身，并同步解锁 SB2 无框蓝宝石微型反射镜与硬化锻碳防滑纹"))
+         : FString::Printf(TEXT("已学会「%s」　·　工匠改造台已解锁该改造件"), *DisplayName);

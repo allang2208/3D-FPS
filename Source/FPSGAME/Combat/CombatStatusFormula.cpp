@@ -934,6 +934,7 @@ void UCombatStatusFormula::AddMarked(float Seconds,float Value)
     if(IsImmune()||Seconds<=0)return;
     Seconds=ScaleDebuffSeconds(Seconds);
     MarkedValue=FMath::Max(MarkedTime>0?MarkedValue:0,FMath::Max(0.f,Value));MarkedTime=FMath::Max(MarkedTime,Seconds);
+    if(MarkedTime>0.f)UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("marked"),MarkedTime);
 }
 namespace
 {
@@ -1683,6 +1684,12 @@ int32 UCombatStatusFormula::CleanseDebuffs(int32 Count)
     if(Take()&&BreakingSealRemaining()>0.f){if(auto* Seal=GetOwner()->FindComponentByClass<UAncientBreakingSealComponent>())Seal->Clear();++Cleansed;}
     if(Take())if(auto* Astral=GetOwner()->FindComponentByClass<UAstralCrystalMarkComponent>();Astral&&Astral->StackCount()>0){Astral->Clear();++Cleansed;}
     if(Take())if(auto* V=Owner->FindComponentByClass<UIlluminationMarkComponent>();V&&V->HasCalibration()){V->ClearCalibration();++Cleansed;}
+    if(Take()&&MarkedTime>0.f)
+    {
+        MarkedTime=0.f;MarkedValue=.15f;
+        Clear(TEXT("marked"));
+        ++Cleansed;
+    }
     if(Take()&&UIlluminationMarkComponent::IsMarked(Owner)){Owner->FindComponentByClass<UIlluminationMarkComponent>()->Clear();++Cleansed;}
     if(Cleansed>0&&Owner&&Owner->HasAuthority())Owner->ForceNetUpdate();
     return Cleansed;

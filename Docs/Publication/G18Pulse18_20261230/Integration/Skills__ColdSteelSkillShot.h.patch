@@ -1,0 +1,24 @@
+--- a/Source/FPSGAME/Skills/ColdSteelSkillShot.h
++++ b/Source/FPSGAME/Skills/ColdSteelSkillShot.h
+@@ -24,6 +24,7 @@
+     uint32 FireSequence=0;
+     int32 FiredRounds=1;
+     uint8 PelletIndex=0; // Separate contacts within the same paid pistol launch.
++    uint8 PelletsPerTrigger=1; // Presentation count, independent of spent ammunition or penetration.
+     /** 命中形式：决定该次命中按哪条韧性抗性折算削韧。 */
+     EMonsterAttackForm AttackForm = EMonsterAttackForm::Impact;
+     /**
+@@ -87,6 +88,13 @@
+     bool bVectorCalibration = false; // Paid round snapshot, never assigned from a hit RPC.
+     bool bM1911DeadeyeBounty = false;
+     uint8 M1911DeadeyeStacks = 0;
++    // Receiver is derived from the paid round. These contact fields are
++    // filled on an authority-only local copy, never from a hit report.
++    bool bPulseReceiver=false;
++    bool bPulseHuntCrit=false;
++    uint8 PulseLayers=0;
++    float PulseExecuteHP=0.f;
++    bool bMarkerLauncher = false; // Paid pistol and its selected tactical attachment.
+     bool bM1911SplitBolt = false;
+     bool bSplitBoltHomingRound = false;
+     // Captured at launch on this side of the network. Never supplied by a hit report.

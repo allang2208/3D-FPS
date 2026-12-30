@@ -3,6 +3,7 @@
 #include "ASH12Eclipse.h"
 #include "HK416SilentHunter.h"
 #include "M4EnergyAccelerator.h"
+#include "TacticalDeviceVariants.h"
 
 namespace IntegratedMuzzleRules
 {
@@ -18,5 +19,20 @@ inline const TCHAR* LockReason(const FString& Definition,const TMap<FString,FStr
 inline void RemoveBlockedMuzzle(const FString& Definition,TMap<FString,FString>& Parts)
 {
     if(Parts.Contains(TEXT("muzzle")) && LockReason(Definition,Parts))Parts.Remove(TEXT("muzzle"));
+}
+}
+
+// One policy for the equipment draft, catalog icons and installed parts.
+namespace IntegratedSlotRules
+{
+inline const TCHAR* LockReason(const FString& Definition,const TMap<FString,FString>& Parts,const FString& Slot)
+{
+    if(Slot==TEXT("muzzle"))return IntegratedMuzzleRules::LockReason(Definition,Parts);
+    return nullptr;
+}
+
+inline void RemoveBlocked(const FString& Definition,TMap<FString,FString>& Parts)
+{
+    IntegratedMuzzleRules::RemoveBlockedMuzzle(Definition,Parts);
 }
 }

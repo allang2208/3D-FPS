@@ -1,0 +1,231 @@
+--- a/Source/FPSGAME/UI/ColdSteelAmmoReadout.cpp
++++ b/Source/FPSGAME/UI/ColdSteelAmmoReadout.cpp
+@@ -11,6 +11,7 @@
+ #include "../Weapons/GunsmithSystem.h"
+ #include "Engine/GameInstance.h"
+ #include "../Weapons/FullAutoTrigger.h"
++#include "../Weapons/G18HuntComponent.h"
+ #include "../Weapons/DesertEagleFerro.h"
+ #include "../Weapons/M4EnergyAccelerator.h"
+ #include "../Weapons/M4EnergyAcceleratorComponent.h"
+@@ -83,10 +84,11 @@
+     SLATE_END_ARGS()
+     void Construct(const FArguments&) { SetVisibility(EVisibility::HitTestInvisible); }
+
+-    void SetState(float InRatio, uint8 InAlert, bool bInReloading)
++    void SetState(float InRatio, uint8 InAlert, bool bInReloading, FVector2f InCuts)
+     {
+         const float Clamped = FMath::Clamp(InRatio, 0.f, 1.f);
+-        if (FMath::IsNearlyEqual(Ratio, Clamped, 0.002f) && Alert == InAlert && bReloading == bInReloading) return;
++        if (FMath::IsNearlyEqual(Ratio, Clamped, 0.002f) && Alert == InAlert && bReloading == bInReloading && Cuts == InCuts) return;
++        Cuts = InCuts;
+         Ratio = Clamped;
+         Alert = InAlert;
+         bReloading = bInReloading;
+@@ -108,15 +110,18 @@
+         FSlateDrawElement::MakeBox(Out, Layer, G.ToPaintGeometry(), &Track, ESlateDrawEffect::None,
+             FLinearColor::FromSRGBColor(FColor(12, 13, 16, 224)) * Tint);
+
++        const bool Marker = bReloading && Cuts.X > 0.f && Cuts.Y > Cuts.X;
+         const float FillW = (float(Sz.X) - 2.f) * Ratio;
+         if (FillW > 0.5f)
+         {
+-            const FLinearColor LeftCol = bReloading
++            const FLinearColor LeftCol = Marker ? FLinearColor::FromSRGBColor(FColor(24, 120, 133))
++                : bReloading
+                 ? FLinearColor::FromSRGBColor(FColor(92, 118, 138, 255))
+                 : Alert >= 2 ? FLinearColor::FromSRGBColor(FColor(156, 54, 68, 255))
+                 : Alert == 1 ? FLinearColor::FromSRGBColor(FColor(166, 109, 40, 255))
+                 : FLinearColor::FromSRGBColor(FColor(138, 114, 68, 255));
+-            const FLinearColor RightCol = bReloading
++            const FLinearColor RightCol = Marker ? FMath::Lerp(FLinearColor(.018f,.80f,.85f),FLinearColor(.63f,1.f,1.f),
++                FMath::SmoothStep(Cuts.X,Cuts.Y,Ratio)) : bReloading
+                 ? FLinearColor::FromSRGBColor(FColor(186, 214, 232, 255))
+                 : Alert >= 2 ? ColdSteelUI::Danger
+                 : Alert == 1 ? ColdSteelUI::Warning
+@@ -142,10 +147,27 @@
+                     Flare, Orient_Vertical, ESlateDrawEffect::None, FVector4f(0.f));
+             }
+         }
++        if (Marker)
++        {
++            // The ammo card keeps its standard 4 px profile. The same seat
++            // and latch marks as the central strip fit inside that height.
++            const FSlateBrush Mark=ColdSteelUI::RoundedBrush(FLinearColor::White,0.f,FLinearColor::Transparent,0.f);
++            for (const float Cut : {Cuts.X,Cuts.Y})
++            {
++                const float X=1.f+Cut*float(Sz.X-2.);
++                const auto Color=Ratio>=Cut?ColdSteelUI::HUDGoldLight:ColdSteelUI::HUDGold;
++                FSlateDrawElement::MakeBox(Out,Layer+3,G.ToPaintGeometry(FVector2D(3.,Sz.Y),
++                    FSlateLayoutTransform(FVector2D(X-1.5,0.))),&Mark,ESlateDrawEffect::None,ColdSteelUI::HUDChipFill*Tint);
++                FSlateDrawElement::MakeBox(Out,Layer+4,G.ToPaintGeometry(FVector2D(1.,Sz.Y),
++                    FSlateLayoutTransform(FVector2D(X-.5,0.))),&Mark,ESlateDrawEffect::None,Color*Tint);
++            }
++            return Layer + 4;
++        }
+         return Layer + 2;
+     }
+
+ private:
++    FVector2f Cuts=FVector2f(-1.f,-1.f);
+     float Ratio = 0.f;
+     uint8 Alert = 0;
+     bool bReloading = false;
+@@ -393,7 +415,8 @@
+     if (!Suffix.IsEmpty()) SetTextIfChanged(CapacityText, Suffix);
+ }
+
+-void UColdSteelAmmoReadout::SetAmmoProgress(bool bShow, float Ratio, uint8 InAlertLevel, bool bReloading, bool bOffhand)
++void UColdSteelAmmoReadout::SetAmmoProgress(bool bShow, float Ratio, uint8 InAlertLevel, bool bReloading, bool bOffhand,
++    FVector2f MarkerCuts)
+ {
+     // Only the shared panel rim reflects the most urgent warning. Each bar follows its own gun.
+     AlertLevel = bOffhand ? FMath::Max(AlertLevel, InAlertLevel) : InAlertLevel;
+@@ -404,7 +427,7 @@
+     if (bShow)
+     {
+         if (const auto Bar = AmmoProgressBars[bOffhand ? 1 : 0].Pin())
+-            Bar->SetState(Ratio, InAlertLevel, bReloading);
++            Bar->SetState(Ratio, InAlertLevel, bReloading, MarkerCuts);
+     }
+ }
+
+@@ -613,6 +636,26 @@
+                 bAutomatic = FullAutoTrigger::Automatic(Gun, bSelectable);
+             }
+         }
++        const auto* Loader=Hand && Character?Character->Hunt.Get():nullptr;
++        FG18AmmoView Loaded;
++        if(Loader && Loader->ReadFeed(Index,Loaded))
++        {
++            const bool Off=Index==1;
++            const FLinearColor Ink=Loaded.Loading?ColdSteelUI::Accent:
++                Loaded.Chamber?ColdSteelUI::TextPrimary:ColdSteelUI::Warning;
++            SetTextIfChanged(Names[Index],FString(Off?TEXT("副手 · "):TEXT("主手 · "))+ColdSteelInventory::Text(Gun,TEXT("name")));
++            SetFireModeBadge(Off,Loader->Hint(Index),false,true);
++            SetTextIfChanged(Details[Index],FString(Off?TEXT("右键 · "):TEXT("左键 · "))+TEXT("标记弹 · ")+Loaded.State+Loaded.Tracking);
++            SetColorIfChanged(Details[Index],Ink);
++            SetTextIfChanged(RoundLabels[Index],TEXT("下挂"));
++            SetTextIfChanged(SpareLabels[Index],TEXT("共享备弹"));
++            SetTextIfChanged(Rounds[Index],Loaded.Chamber?TEXT("01 / 1"):TEXT("00 / 1"));
++            SetColorIfChanged(Rounds[Index],Ink);
++            SetTextIfChanged(Reserves[Index],FString::Printf(TEXT("%lld"),Loaded.Reserve));
++            SetColorIfChanged(Reserves[Index],Loaded.Reserve?ColdSteelUI::TextSecondary:ColdSteelUI::Warning);
++            SetAmmoProgress(true,Loaded.Progress,Loaded.Loading||Loaded.Chamber?0u:2u,Loaded.Loading,Off,Loaded.Contacts);
++            continue;
++        }
+         const int32 Count = FMath::Max(0, Hand ? Hand->Rounds : Gun.Magazine);
+         const bool bReloading = Hand && Hand->Reloading;
+         const FString AmmoId = Model.AmmoDefinitionFor(Gun);
+@@ -622,12 +665,21 @@
+         const uint8 HandAlert = bReloading ? 0u : Count == 0 ? 2u : Low ? 1u : 0u;
+         SetAmmoProgress(Capacity > 0, Capacity > 0 ? float(Count) / Capacity : 0.f, HandAlert, bReloading, Index == 1);
+         SetTextIfChanged(Names[Index], FString(Index == 0 ? TEXT("主手 · ") : TEXT("副手 · ")) + ColdSteelInventory::Text(Gun, TEXT("name")));
+-        SetFireModeBadge(Index == 1, bFerro ? DesertEagleFerro::ModeHint(bSingle, Index, bSelectable, bAutomatic)
++        const auto* Hunt=Hand && Character ? Character->Hunt.Get() : nullptr;
++        const FString Marker=Hunt ? Hunt->ReserveText(Index) : FString();
++        if(!Marker.IsEmpty())
++        {
++            const FString Mode=Hunt->Hint(Index);
++            const bool Selected=Mode.StartsWith(TEXT("标记弹"));
++            SetFireModeBadge(Index==1,Mode,!Selected && bAutomatic,Selected);
++        }
++        else SetFireModeBadge(Index == 1, bFerro ? DesertEagleFerro::ModeHint(bSingle, Index, bSelectable, bAutomatic)
+             : bSelectable ? FullAutoTrigger::Hint(bAutomatic, Index) : FString(), bAutomatic);
+         FString Detail = FString(Index == 0 ? TEXT("左键 · ") : TEXT("右键 · ")) + Model.AmmoLabel(AmmoId);
+         if (Hand && !Hand->PendingAmmoType.IsEmpty())
+             if (const auto* Target = Model.AmmoType(Hand->PendingAmmoType)) Detail += TEXT(" → ") + Target->Name;
+         if (bReloading) Detail += TEXT(" · 换弹中");
++        if(!Marker.IsEmpty())Detail+=TEXT("\n")+Marker;
+         SetTextIfChanged(Details[Index], Detail);
+         SetColorIfChanged(Details[Index], ColdSteelUI::TextSecondary);
+         SetTextIfChanged(RoundLabels[Index], TEXT("弹匣"));
+@@ -651,13 +703,40 @@
+ {
+     const auto& Hand = Dual.Hand(1);
+     SetTextIfChanged(OffhandName, FString(TEXT("副手 · ")) + ColdSteelInventory::Text(Hand.Item, TEXT("name")));
+-    SetFireModeBadge(true, Hand.bFerroHandCannon
++    const auto* Pawn=Cast<AFPSGAMECharacter>(Dual.GetOwner());
++    const auto* Hunt=Pawn ? Pawn->Hunt.Get() : nullptr;
++    FG18AmmoView Loaded;
++    if(Hunt && Hunt->ReadFeed(1,Loaded))
++    {
++        const FLinearColor Ink=Loaded.Loading?ColdSteelUI::Accent:
++            Loaded.Chamber?ColdSteelUI::TextPrimary:ColdSteelUI::Warning;
++        SetFireModeBadge(true,Hunt->Hint(1),false,true);
++        SetTextIfChanged(OffhandCalibre,TEXT("右键 · 标记弹 · ")+Loaded.State+Loaded.Tracking);
++        SetColorIfChanged(OffhandCalibre,Ink);
++        SetTextIfChanged(OffhandMagazineLabel,TEXT("下挂"));
++        SetTextIfChanged(OffhandReserveLabel,TEXT("备弹"));
++        SetTextIfChanged(OffhandAmmo,Loaded.Chamber?TEXT("01 / 1"):TEXT("00 / 1"));
++        SetColorIfChanged(OffhandAmmo,Ink);
++        SetTextIfChanged(OffhandSpare,FString::Printf(TEXT("%lld"),Loaded.Reserve));
++        SetColorIfChanged(OffhandSpare,Loaded.Reserve?ColdSteelUI::TextSecondary:ColdSteelUI::Warning);
++        SetAmmoProgress(true,Loaded.Progress,Loaded.Loading||Loaded.Chamber?0u:2u,Loaded.Loading,true,Loaded.Contacts);
++        return;
++    }
++    const FString Marker=Hunt ? Hunt->ReserveText(1) : FString();
++    if(!Marker.IsEmpty())
++    {
++        const FString Mode=Hunt->Hint(1);
++        const bool Selected=Mode.StartsWith(TEXT("标记弹"));
++        SetFireModeBadge(true,Mode,!Selected && Hand.Automatic,Selected);
++    }
++    else SetFireModeBadge(true, Hand.bFerroHandCannon
+         ? DesertEagleFerro::ModeHint(Hand.bFerroSingleRound, 1, Hand.SelectableAutomatic, Hand.Automatic)
+         : Hand.SelectableAutomatic ? FullAutoTrigger::Hint(Hand.Automatic, 1) : FString(), Hand.Automatic);
+     FString Detail = TEXT("右键 · ") + Model.AmmoLabel(Model.AmmoDefinitionFor(Hand.Item));
+     if (!Hand.PendingAmmoType.IsEmpty()) if (const auto* Target = Model.AmmoType(Hand.PendingAmmoType)) Detail += TEXT(" → ") + Target->Name;
+     if (Hand.Reloading) Detail += TEXT(" · 换弹中");
+     else if (Dual.IsMeleePairBlocked()) Detail += Hand.ReloadQueued ? TEXT(" · 避让中，待换弹") : TEXT(" · 避让中");
++    if(!Marker.IsEmpty())Detail+=TEXT("\n")+Marker;
+     SetTextIfChanged(OffhandCalibre, Detail);
+     SetColorIfChanged(OffhandCalibre, ColdSteelUI::TextSecondary);
+     SetTextIfChanged(OffhandMagazineLabel, TEXT("弹匣"));
+@@ -667,6 +746,7 @@
+     const bool Low = Count > 0 && Count <= FMath::Max(1, FMath::CeilToInt(Capacity * .2f));
+     const uint8 OffhandAlert = Hand.Reloading ? 0u : Count == 0 ? 2u : Low ? 1u : 0u;
+     AlertLevel = FMath::Max(AlertLevel, OffhandAlert);
++    SetAmmoProgress(true,float(Count)/Capacity,OffhandAlert,Hand.Reloading,true);
+     SetTextIfChanged(OffhandAmmo, FString::Printf(TEXT("%02d / %d"), Count, Capacity));
+     SetColorIfChanged(OffhandAmmo, Hand.Reloading ? ColdSteelUI::Accent : Count == 0 ? ColdSteelUI::Danger : Low ? ColdSteelUI::Warning : ColdSteelUI::TextPrimary);
+     SetTextIfChanged(OffhandSpare, Unlimited ? TEXT("∞") : FString::FromInt(Reserve));
+@@ -813,6 +893,20 @@
+     else
+     {
+         SetFireModeBadge(true, FString(), false);
++        FG18AmmoView Loaded;
++        if(Character && Item && Character->Hunt && Character->Hunt->ReadFeed(0,Loaded))
++        {
++            Present(ColdSteelInventory::Text(*Item,TEXT("name")),TEXT("智能标记子弹")+Loaded.Tracking,Loaded.Chamber,
++                int32(FMath::Min<int64>(Loaded.Reserve,MAX_int32)),1,Loaded.Loading,true);
++            SetTextIfChanged(MagazineLabel,TEXT("下挂"));
++            SetTextIfChanged(ReserveLabel,TEXT("备弹"));
++            SetTextIfChanged(Spare,FString::Printf(TEXT("%lld"),Loaded.Reserve));
++            SetFireModeBadge(false,Character->Hunt->Hint(0),false,true);
++            SetModeBadge(Loaded.State,Loaded.Chamber || Loaded.Loading?ColdSteelUI::HUDGoldLight:ColdSteelUI::Warning,
++                ColdSteelUI::HUDGoldRim);
++            SetAmmoProgress(true,Loaded.Progress,Loaded.Loading||Loaded.Chamber?0u:2u,Loaded.Loading,false,Loaded.Contacts);
++            return;
++        }
+         FString AmmoName = Model ? Model->AmmoLabel(Model->AmmoDefinition()) : FString();
+         FString FireModeHint;
+         bool bFireModeAutomatic = false;
+@@ -821,7 +915,16 @@
+         {
+             const FString BipodHint = Character->GetBipodDeploymentHint();
+             FireModeHint = Character->GetFireModeHint();
+-            bFireModeAutomatic = FireModeHint.StartsWith(TEXT("全自动"));
++            if(const auto* Hunt=Character->Hunt.Get())
++            {
++                const FString Marker=Hunt->ReserveText(0);
++                if(!Marker.IsEmpty())
++                {
++                    AmmoName+=TEXT("\n")+Marker;
++                    bEnergySemiBadge=FireModeHint.StartsWith(TEXT("标记弹"));
++                }
++            }
++            bFireModeAutomatic = FireModeHint.StartsWith(TEXT("全自动")) || FireModeHint.StartsWith(TEXT("霰弹·自动"));
+             if (!BipodHint.IsEmpty()) AmmoName += TEXT("\n") + BipodHint;
+             if (Character->HasInventoryWeapon() && M4EnergyAccelerator::InstalledOn(Character->AKMViewmodel))
+             {

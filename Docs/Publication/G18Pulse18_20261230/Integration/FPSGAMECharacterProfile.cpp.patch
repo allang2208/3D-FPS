@@ -1,0 +1,59 @@
+--- a/Source/FPSGAME/FPSGAMECharacterProfile.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterProfile.cpp
+@@ -1,4 +1,5 @@
+ #include "FPSGAMECharacter.h"
++#include "Weapons/G18Pulse18.h"
+ #include "Weapons/ASH12Oden.h"
+ #include "Weapons/QBZ191HeatComponent.h"
+ #include "Weapons/QBZ191VentComponent.h"
+@@ -162,6 +163,9 @@
+     const bool bDE50=bInventoryWeaponReady && ActiveInventoryWeaponDefinition==DesertEagleSovereignPyre::Weapon;
+     const bool bRepairDE50=bDE50 && bWeaponVisualPartsApplied && VisibleReceiver
+         && VisibleReceiver->GetPathName()!=DesertEagleSovereignPyre::ResolveBodyMeshPath(Parts.FindRef(DesertEagleSovereignPyre::Slot));
++    const bool bG18=bInventoryWeaponReady && ActiveInventoryWeaponDefinition==G18Pulse18::Weapon;
++    const bool bRepairG18=bG18 && bWeaponVisualPartsApplied && VisibleReceiver
++        && G18Pulse18::On(AKMViewmodel)!=(Parts.FindRef(G18Pulse18::Slot)==G18Pulse18::Id);
+     const bool bM1911=bInventoryWeaponReady && ActiveInventoryWeaponDefinition==M1911SplitBolt::Weapon;
+     const bool bRepairM1911=bM1911 && bWeaponVisualPartsApplied && VisibleReceiver
+         && VisibleReceiver->GetPathName()!=M1911SplitBolt::ResolveBodyMeshPath(Parts.FindRef(M1911SplitBolt::Slot));
+@@ -170,10 +174,10 @@
+         && !PitViperVenomBite::MatchesBody(VisibleReceiver,Parts.FindRef(PitViperVenomBite::Slot));
+     const bool bBarrelMismatch=Is725Weapon() && bInventoryWeaponReady && VisibleReceiver
+         && VisibleReceiver->GetPathName()!=OverUnder725::BarrelMesh(Parts.FindRef(OverUnder725::BarrelSlot),Parts.FindRef(TEXT("stock")));
+-    if(!bBarrelMismatch && !bRepairM4 && !bRepairHK && !bRepairASH && !bRepairQBZ && !bRepairM16 && !bRepairA762 && !bRepairDE50 && !bRepairM1911 && !bRepairViper && bWeaponVisualPartsApplied && AppliedWeaponVisualParts.OrderIndependentCompareEqual(Parts))return false;
++    if(!bBarrelMismatch && !bRepairM4 && !bRepairHK && !bRepairASH && !bRepairQBZ && !bRepairM16 && !bRepairA762 && !bRepairDE50 && !bRepairM1911 && !bRepairG18 && !bRepairViper && bWeaponVisualPartsApplied && AppliedWeaponVisualParts.OrderIndependentCompareEqual(Parts))return false;
+     const auto Changed=[&](const TCHAR* Slot)
+     {
+-        return bBarrelMismatch || bRepairM4 || bRepairHK || bRepairASH || bRepairQBZ || bRepairM16 || bRepairA762 || bRepairDE50 || bRepairM1911 || bRepairViper || !bWeaponVisualPartsApplied || Parts.FindRef(Slot)!=AppliedWeaponVisualParts.FindRef(Slot);
++        return bBarrelMismatch || bRepairM4 || bRepairHK || bRepairASH || bRepairQBZ || bRepairM16 || bRepairA762 || bRepairDE50 || bRepairM1911 || bRepairG18 || bRepairViper || !bWeaponVisualPartsApplied || Parts.FindRef(Slot)!=AppliedWeaponVisualParts.FindRef(Slot);
+     };
+     if(bBarrelMismatch && OverUnder725::ApplyBarrel(AKMViewmodel,Parts.FindRef(OverUnder725::BarrelSlot),Parts.FindRef(TEXT("stock"))))
+     {
+@@ -218,6 +222,11 @@
+         HK416SilentHunter::Apply(AKMViewmodel,Parts.FindRef(HK416SilentHunter::Slot));
+         M16DawnVerdict::Apply(AKMViewmodel,Parts.FindRef(M16DawnVerdict::Slot));
+         DesertEagleSovereignPyre::Apply(AKMViewmodel,Parts.FindRef(DesertEagleSovereignPyre::Slot));
++        if(bG18)
++        {
++            G18Pulse18::Apply(AKMViewmodel,Parts.FindRef(G18Pulse18::Slot));
++            bSightCalibrated=false;
++        }
+         M1911SplitBolt::Apply(AKMViewmodel,Parts.FindRef(M1911SplitBolt::Slot));
+         if(bViper && PitViperVenomBite::Apply(AKMViewmodel,Parts.FindRef(PitViperVenomBite::Slot)))
+             bSightCalibrated=false;
+@@ -307,6 +316,7 @@
+             }
+         }
+     }
++    if(bG18)G18Pulse18::Overlays(AKMViewmodel,Parts);
+     if(bBodyChanged&&WeaponFX)WeaponFX->PrewarmShotFX();
+     if(bBodyChanged||Changed(TEXT("optic"))||Changed(TEXT("underbarrel"))||Changed(TEXT("tactical"))||Changed(TEXT("tactical_secondary")))
+         if(auto* BodyComp=FindComponentByClass<UFPSPlayerBodyComponent>())BodyComp->RefreshEquipment();
+@@ -319,6 +329,7 @@
+         (!bInventoryWeaponReady || ActiveInventoryWeaponDefinition!=M4FrostArcane::Weapon ||
+             (AppliedReceiver&&AppliedReceiver->GetPathName()==M4FrostArcane::ResolveBodyMeshPath(Parts.FindRef(TEXT("body"))))) &&
+         (!bDE50 || (AppliedReceiver&&AppliedReceiver->GetPathName()==DesertEagleSovereignPyre::ResolveBodyMeshPath(Parts.FindRef(TEXT("body"))))) &&
++        (!bG18 || (AppliedReceiver && G18Pulse18::On(AKMViewmodel)==(Parts.FindRef(G18Pulse18::Slot)==G18Pulse18::Id))) &&
+         (!bM1911 || (AppliedReceiver&&AppliedReceiver->GetPathName()==M1911SplitBolt::ResolveBodyMeshPath(Parts.FindRef(TEXT("body"))))) &&
+         (!bViper || PitViperVenomBite::MatchesBody(AppliedReceiver,Parts.FindRef(PitViperVenomBite::Slot))) &&
+         (!bASH || HasASHBody()) && (!bQBZ || QBZ191Obsidian::MatchesBody(AKMViewmodel,Parts.FindRef(TEXT("body"))));

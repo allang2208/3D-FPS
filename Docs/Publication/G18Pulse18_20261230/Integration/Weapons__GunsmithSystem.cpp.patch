@@ -1,0 +1,107 @@
+--- a/Source/FPSGAME/Weapons/GunsmithSystem.cpp
++++ b/Source/FPSGAME/Weapons/GunsmithSystem.cpp
+@@ -1,5 +1,6 @@
+ #include "GunsmithSystem.h"
+ #include "../Combat/BasicScrollEffects.h"
++#include "G18Pulse18.h"
+ #include "GunsmithOptionText.h"
+ #include "ArtisanRefitAccess.h"
+ #include "Bow/BowPartReceipt.h"
+@@ -197,6 +198,7 @@
+                     const FString Id=Entry->AsObject()->GetStringField(TEXT("id"));
+                     if(b725Clamp && (Slot.Key!=TacticalDeviceVariants::PrimarySlot || Id!=SecondaryShield::Id))continue;
+                     if(bM249RightSeat&&Id!=TacticalDeviceVariants::BlessedLaser&&Id!=SecondaryShield::Id)continue;
++                    if(Id==SmartMarkerLauncher::Id && (Slot.Key!=SmartMarkerLauncher::Slot || !SmartMarkerLauncher::Supports(W.Id)))continue;
+                     if(Id==SecondaryShield::Id&&!SecondaryShield::Supports(W.Id))continue;
+                     if(Slot.Key==TEXT("optic")&&Id==ThermalScopeAssets::Id&&!ThermalScopeAssets::SupportsWeapon(W.Id))continue;
+                     if(Slot.Key==TEXT("optic")&&Id==EOTech552Assets::Id&&!EOTech552Assets::SupportsWeapon(W.Id))continue;
+@@ -286,6 +288,7 @@
+         W.Base.Damage=Num(B,TEXT("damage"),25);W.Base.Speed=Num(B,TEXT("bullet_speed"),90);W.Base.Range=Num(B,TEXT("effective_range"),40);
+         for(const auto& S:O->GetObjectField(TEXT("options"))->Values){TArray<FGunsmithOption> Options;
+             for(const auto& Entry:S.Value->AsArray()){const auto P=Entry->AsObject();FGunsmithOption A;A.Id=P->GetStringField(TEXT("id"));
++                if(A.Id==SmartMarkerLauncher::Id && (S.Key!=SmartMarkerLauncher::Slot || !SmartMarkerLauncher::Supports(W.Id)))continue;
+                 if(A.Id==SecondaryShield::Id&&!SecondaryShield::Supports(W.Id))continue;
+                 if(S.Key==TEXT("optic")&&A.Id==ThermalScopeAssets::Id&&!ThermalScopeAssets::SupportsWeapon(W.Id))continue;
+                 if(S.Key==TEXT("optic")&&A.Id==EOTech552Assets::Id&&!EOTech552Assets::SupportsWeapon(W.Id))continue;
+@@ -429,7 +432,7 @@
+                 Result.Add(Slot,Id);
+         }
+     // Apply after defaults so an old save or a factory fallback cannot restore a blocked slot.
+-    IntegratedMuzzleRules::RemoveBlockedMuzzle(D,Result);
++    IntegratedSlotRules::RemoveBlocked(D,Result);
+     return Result;
+ }
+ FGunsmithParts UGunsmithSystem::Installed(const FColdSteelItem& I)const
+@@ -847,11 +850,14 @@
+         }
+     }
+     const auto DebugParts=DebugInstallations(Item);
++    // R2 could save a paid device alongside the launcher. Preserve that
++    // entitlement even when normalization hides it from the fitted parts.
+     for(const auto& Pair:Installed(Item))
+         if(!Pair.Value.IsEmpty()&&Pair.Value!=TEXT("false")&&DebugParts.FindRef(Pair.Key)!=Pair.Value)
+             Unlocked.FindOrAdd(Pair.Key).Add(Pair.Value);
+     GrantASH12Parts(Item.Definition,Unlocked);
+     if(Item.Definition==QBZ191Obsidian::Weapon){QBZ191Obsidian::Unlock(Unlocked);QBZ191Argent::Unlock(Unlocked);}
++    if(Item.Definition==G18Pulse18::Weapon)G18Pulse18::Unlock(Unlocked);
+     if(Item.Definition==M1911SplitBolt::Weapon)M1911SplitBolt::UnlockCompanions(Unlocked);
+     if(Item.Definition==M1911DeadeyeBounty::Weapon)M1911DeadeyeBounty::UnlockCompanions(Unlocked);
+     if(Item.Definition==DesertEagleFerro::Weapon)DesertEagleFerro::UnlockGrip(Unlocked);
+@@ -898,6 +904,9 @@
+     if(DesertEagleFerro::IsGrip(DefinitionId,Slot,Resolved)
+         && Preview.FindRef(DesertEagleFerro::Slot)==DesertEagleFerro::Id
+         && Original.FindRef(DesertEagleFerro::Slot)!=DesertEagleFerro::Id)
++        return 0;
++    if(DefinitionId==G18Pulse18::Weapon && G18Pulse18::Companion(Slot,Resolved)
++        && Preview.FindRef(G18Pulse18::Slot)==G18Pulse18::Id && Original.FindRef(G18Pulse18::Slot)!=G18Pulse18::Id)
+         return 0;
+     if(DefinitionId==M1911SplitBolt::Weapon && M1911SplitBolt::IsCompanionPiece(Slot,Resolved)
+         && Preview.FindRef(M1911SplitBolt::Slot)==M1911SplitBolt::Id
+@@ -1006,8 +1015,8 @@
+ }
+ FString UGunsmithSystem::OptionLockReason(const FString& Slot,const FString& Id) const
+ {
+-    if(Slot==TEXT("muzzle") && Id!=TEXT("false"))
+-        if(const TCHAR* Reason=IntegratedMuzzleRules::LockReason(DefinitionId,Preview))return Reason;
++    if(Id!=TEXT("false"))
++        if(const TCHAR* Reason=IntegratedSlotRules::LockReason(DefinitionId,Preview,Slot))return Reason;
+     if(DefinitionId==ASH12Eclipse::Weapon)
+     {
+         const FString Body=Preview.FindRef(ASH12Eclipse::Slot);
+@@ -1132,6 +1141,7 @@
+             if(const auto* Removed=Option(DefinitionId,TEXT("magazine"),*MagVal))
+                 RemovedParts.Add(CategoryLabel(DefinitionId,TEXT("magazine"))+TEXT("·")+Removed->Name);
+     }
++    const bool EntersPulse=DefinitionId==G18Pulse18::Weapon && Slot==G18Pulse18::Slot && Id==G18Pulse18::Id;
+     const bool EntersSilentHunter=DefinitionId==HK416SilentHunter::Weapon&&Slot==HK416SilentHunter::Slot
+         &&Id==HK416SilentHunter::Id&&!HK416SilentHunter::IsInstalledParts(DefinitionId,Preview);
+     const bool LeavesSilentHunter=DefinitionId==HK416SilentHunter::Weapon&&Slot==HK416SilentHunter::Slot
+@@ -1171,9 +1181,10 @@
+         if(EntersArgent)QBZ191Argent::Complete(Preview);
+     }
+     if(Id==TEXT("false"))Preview.Remove(Slot);else Preview.Add(Slot,Id);
+-    if(DefinitionId==ASH12Eclipse::Weapon||DefinitionId==TEXT("ue_m24")||DefinitionId==AKMRedRidge::Weapon||DefinitionId==M4EnergyAccelerator::Weapon||DefinitionId==HK416SilentHunter::Weapon||DefinitionId==QBZ191Obsidian::Weapon||DefinitionId==A762Amethyst::Weapon)
++    if(DefinitionId==ASH12Eclipse::Weapon||DefinitionId==TEXT("ue_m24")||DefinitionId==AKMRedRidge::Weapon||DefinitionId==M4EnergyAccelerator::Weapon||DefinitionId==HK416SilentHunter::Weapon||DefinitionId==QBZ191Obsidian::Weapon||DefinitionId==A762Amethyst::Weapon||DefinitionId==G18Pulse18::Weapon)
+         Preview=Normalize(DefinitionId,Preview);
+-    const TCHAR* BodyChange=EntersRose?TEXT("已切换至蔷薇线 · ROSELINE"):
++    const TCHAR* BodyChange=EntersPulse?TEXT("已切换至追猎脉动，保留战术挂件选择"):
++        EntersRose?TEXT("已切换至蔷薇线 · ROSELINE"):
+         EntersEclipse?TEXT("已切换至蚀日 · ECLIPSE-X（同步装配蚀日弹匣）"):
+         LeavesEclipse?TEXT("已换下蚀日 · ECLIPSE-X"):
+         EntersEnergyAccel?TEXT("已切换至能量加速系统（同步装配聚能弹匣）"):
+@@ -1186,6 +1197,7 @@
+         bDropsSecondary?TEXT("散热鳞甲使用底轨单挂点。已保留主槽并卸下副槽挂件，应用后保存。"):
+         EntersArgent?TEXT("散热鳞甲使用底轨单挂点，补齐空置的枪口、后握把和后托。"):
+         EntersObsidian?TEXT("已预览碳纤维螺旋过热系统，保留现有改造并补齐空槽。配套件可单独更换。"):
++        EntersPulse && RemovedParts.IsEmpty()?TEXT("已预览追猎脉动，可在下导轨单独选装战术挂件。应用后保存"):
+         EntersRose && RemovedParts.IsEmpty()?TEXT("已预览蔷薇线 · ROSELINE，枪口槽已锁定。应用后保存"):
+         RemovedParts.IsEmpty()?(EntersEnergyAccel?TEXT("已切换至能量加速系统，自动装配聚能弹匣并隐藏枪口槽位。应用后保存"):EntersSilentHunter?TEXT("寂静猎手保留右侧单挂点，枪口槽位已锁定。应用后保存"):EntersHydraulic?TEXT("液压重锤使用底轨前段单挂点，保留枪口槽位。应用后保存"):TEXT("预览已更新，应用后保存"))
+         :FString::Printf(TEXT("%s，并卸下%s。应用后保存"),BodyChange,*FString::Join(RemovedParts,TEXT("、")));
+@@ -1353,6 +1365,7 @@
+     }
+     GrantASH12Parts(I.Definition,Unlocked);
+     if(I.Definition==QBZ191Obsidian::Weapon){QBZ191Obsidian::Unlock(Unlocked);QBZ191Argent::Unlock(Unlocked);}
++    if(I.Definition==G18Pulse18::Weapon)G18Pulse18::Unlock(Unlocked);
+     if(I.Definition==M1911SplitBolt::Weapon)M1911SplitBolt::UnlockCompanions(Unlocked);
+     if(I.Definition==M1911DeadeyeBounty::Weapon)M1911DeadeyeBounty::UnlockCompanions(Unlocked);
+     if(I.Definition==DesertEagleFerro::Weapon)DesertEagleFerro::UnlockGrip(Unlocked);

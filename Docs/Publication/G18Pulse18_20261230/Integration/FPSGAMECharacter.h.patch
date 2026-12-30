@@ -1,0 +1,26 @@
+--- a/Source/FPSGAME/FPSGAMECharacter.h
++++ b/Source/FPSGAME/FPSGAMECharacter.h
+@@ -52,6 +52,7 @@
+     friend class UFPSStairAudit;
+     friend class UTacticalDeviceComponent;
+     friend class UPistolDualWieldComponent;
++    friend class UG18HuntComponent;
+     friend class FDualPistolQuickCombatRegression;
+     friend class UFPSConsumableAuditCommandlet;
+     friend class USkillNetworkAuditCommandlet;
+@@ -171,6 +172,7 @@
+     void NotifyMW19MeleeContact(bool bHit);
+     bool UsesSingleShotTrigger() const { return bAttachmentLocksSemiAuto || (!IsG18Weapon() && !bAutomaticTrigger && (IsPistolWeapon() || bSingleShotTrigger || bSelectableAutoTrigger)); }
+     FString GetFireModeHint(int32 HandIndex = 0) const;
++    UPROPERTY(VisibleAnywhere, Category="Weapon") TObjectPtr<class UG18HuntComponent> Hunt;
+     UPROPERTY(VisibleAnywhere, Category="Weapon") TObjectPtr<class UPistolDualWieldComponent> DualPistols;
+     UPROPERTY(VisibleAnywhere, Category="Skills") TObjectPtr<class UFPSQuickCombatComponent> QuickCombatPistol;
+     UPROPERTY(VisibleAnywhere, Category="Skills") TObjectPtr<class UFPSLightningHasteComponent> LightningHasteSkill;
+@@ -773,6 +775,7 @@
+     void FirePressed();
+     void FireInputReleased();
+     void MainFireModePressed();
++    void MainFireModeReleased();
+     void OffhandFireModePressed();
+     void ToggleWeaponFireMode(int32 HandIndex);
+     void TriggerRifleFireSelectorPresentation(bool bToAutomatic);

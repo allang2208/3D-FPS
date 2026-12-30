@@ -1,0 +1,311 @@
+--- a/Source/FPSGAME/UI/ColdSteelCrosshair.cpp
++++ b/Source/FPSGAME/UI/ColdSteelCrosshair.cpp
+@@ -12,6 +12,10 @@
+ #include "ColdSteelBowResonance.h"
+ #include "ColdSteelStarMarrow.h"
+ #include "ColdSteelDeadeyeHUD.h"
++#include "ColdSteelWeaponCue.h"
++#include "ColdSteelPulseECG.h"
++#include "../Weapons/PulseResonanceComponent.h"
++#include "Components/BackgroundBlur.h"
+ #include "ColdSteelOathCue.h"
+ #include "ColdSteelShadowStepCue.h"
+ #include "../Weapons/RuneSwordComponent.h"
+@@ -30,6 +34,7 @@
+ #include "../Weapons/M16AstralOrrery.h"
+ #include "../Weapons/M16AstralOrreryComponent.h"
+ #include "../Weapons/M1911DeadeyeBountyComponent.h"
++#include "../Weapons/G18HuntComponent.h"
+ #include "../Weapons/Throwables/FPSThrowableComponent.h"
+ #include "../Skills/FPSElectricMagicComponent.h"
+ #include "GameFramework/PlayerController.h"
+@@ -144,22 +149,7 @@
+     }
+ }
+
+-void PaintPlayerCrosshair(const FGeometry& Geometry,FSlateWindowElementList& Elements,int32 Layer,
+-    FVector2D Extent,float Opacity,FLinearColor Tint=FLinearColor::White)
+-{
+-    const FVector2D Center=Geometry.GetLocalSize()*.5;
+-    const float Scale=Geometry.GetLocalSize().Y/1080.f;
+-    const float Length=9.f*Scale,HalfWidth=1.5f*Scale;
+-    const FSlateBrush* Brush=FCoreStyle::Get().GetBrush("WhiteBrush");
+-    auto Bar=[&](FVector2D Position,FVector2D Size){
+-        FSlateDrawElement::MakeBox(Elements,Layer,Geometry.ToPaintGeometry(Size,FSlateLayoutTransform(Center+Position)),
+-            Brush,ESlateDrawEffect::None,Tint.CopyWithNewOpacity(Opacity));
+-    };
+-    Bar(FVector2D(-HalfWidth,-Extent.Y-Length),FVector2D(HalfWidth*2,Length));
+-    Bar(FVector2D(-HalfWidth,Extent.Y),FVector2D(HalfWidth*2,Length));
+-    Bar(FVector2D(-Extent.X-Length,-HalfWidth),FVector2D(Length,HalfWidth*2));
+-    Bar(FVector2D(Extent.X,-HalfWidth),FVector2D(Length,HalfWidth*2));
+-}
++
+ }
+
+ void UColdSteelHUDPaintLayer::Configure(UColdSteelHUDWidget* InOwner, bool bInBackLayer)
+@@ -219,7 +209,7 @@
+             float Opacity=bReloading?0.58f:0.95f;
+             if(!Siege->IsCrosshairCanFire()){Tint=FLinearColor(.95f,.42f,.36f);Opacity=0.42f;}
+             else if(Siege->IsCrosshairLocked()){Tint=FLinearColor(.32f,.90f,1.f);Opacity=0.98f;}
+-            PaintPlayerCrosshair(Geometry,Elements,Layer+1,FVector2D(Gap*Scale),Opacity,Tint);
++            ColdSteelWeaponCue::PaintCrosshair(Geometry,Elements,Layer+1,FVector2D(Gap*Scale),Opacity,Tint);
+             if(Character)PaintPlayerHitMarker(Geometry,Elements,Layer+2,Character->GetHitMarkerOpacity(),Character->WasLastHitLethal());
+             return Layer+2;
+         }
+@@ -322,97 +312,51 @@
+         Result=ColdSteelBowRhythm::Paint(*Bow,Geometry,Elements,Result+2,Style,1.f/ColdSteelUI::PixelScale(this));
+         Result=ColdSteelBowResonance::Paint(*Bow,Geometry,Elements,Result+2,Style,1.f/ColdSteelUI::PixelScale(this));
+     }
+-    if(!bBow && Character->HasInventoryWeapon() && !Character->IsTraversing() && Character->bUseASH12)
+-        if(const auto* Solar=Character->FindComponentByClass<UASH12EclipseComponent>();Solar && Solar->Selected())
+-        {
+-            const float Energy=Solar->Fraction();
+-            const float W=80.f*Scale,H=FMath::Max(3.f,4.f*Scale),Gap=FMath::Max(1.f,.8f*Scale);
+-            const FVector2D Start(Center.X-W*.5f,Center.Y+30.f*Scale);
+-            const FLinearColor Tint=Style.GetColorAndOpacityTint();
+-            const auto* Brush=FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
+-            auto Rect=[&](float X,float Y,float Width,float Height,FLinearColor Color)
+-            {
+-                if(Width<=0.f)return;
+-                FSlateDrawElement::MakeBox(Elements,Result,Geometry.ToPaintGeometry(FVector2D(Width,Height),
+-                    FSlateLayoutTransform(Start+FVector2D(X,Y))),Brush,ESlateDrawEffect::None,Color*Tint);
+-            };
+-            ++Result;
+-            Rect(-Gap,-Gap,W+2*Gap,H+2*Gap,FLinearColor(.009f,.005f,.008f,.86f));
+-            ++Result;
+-            Rect(0,0,W,H,FLinearColor(.19f,.038f,.024f,.62f));
+-            ++Result;
+-            const FLinearColor Fill=Energy>=1.f?FLinearColor(1.f,.59f,.22f):
+-                Solar->Explosive()?FLinearColor(1.f,.15f,.025f):FLinearColor(.94f,.036f,.024f);
+-            Rect(0,0,W*Energy,H,Fill);
+-            ++Result;
+-            Rect(0,0,W*Energy,Gap,FLinearColor(1.f,.77f,.55f,.62f));
+-            ++Result;
+-            const int32 Count=Solar->Explosive()?20:15;
+-            for(int32 I=1;I<Count;++I)
+-                Rect(W*I/Count-Gap*.5f,0,Gap,H,FLinearColor(.018f,.005f,.003f,I%5==0?.95f:.55f));
+-        }
+-    // 能量加速系统 1.5s 半自动蓄力条：位于准星正下方，不遮挡腰射准星与 ADS 红点/光学瞄具中心。
+-    if(!bBow&&!Character->IsTraversing()&&Character->HasInventoryWeapon()&&M4EnergyAccelerator::InstalledOn(Character->AKMViewmodel))
+-    {
+-        if(const auto* Energy=Character->FindComponentByClass<UM4EnergyAcceleratorComponent>();Energy&&Energy->IsLocalOwnerChargingSemiAuto())
+-        {
+-            const float HoldAlpha=Energy->GetHoldChargeAlpha();
+-            if(HoldAlpha>0.005f)
+-            {
+-                const float BarW=54.f*Scale;
+-                const float BarH=FMath::Max(2.5f,3.6f*Scale);
+-                const float Pad=FMath::Max(1.f,1.2f*Scale);
+-                const float YOff=28.f*Scale;
+-                const FVector2D BarOrigin(Center.X-BarW*0.5f,Center.Y+YOff);
+-                const auto* WhiteBrush=FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
+-                const FLinearColor Tint=Style.GetColorAndOpacityTint();
+-                // Dark translucent frame
+-                FSlateDrawElement::MakeBox(Elements,Result+2,
+-                    Geometry.ToPaintGeometry(FVector2D(BarW+Pad*2.f,BarH+Pad*2.f),FSlateLayoutTransform(BarOrigin-FVector2D(Pad))),
+-                    WhiteBrush,ESlateDrawEffect::None,FLinearColor(0.01f,0.03f,0.06f,0.78f)*Tint);
+-                // Electric cyan -> incandescent white-cyan fill
+-                const float CritW=FMath::SmoothStep(0.75f,1.0f,HoldAlpha);
+-                const FLinearColor FillCol=FMath::Lerp(FLinearColor(0.08f,0.76f,1.0f,0.95f),FLinearColor(0.84f,0.99f,1.0f,1.0f),CritW);
+-                FSlateDrawElement::MakeBox(Elements,Result+3,
+-                    Geometry.ToPaintGeometry(FVector2D(BarW*HoldAlpha,BarH),FSlateLayoutTransform(BarOrigin)),
+-                    WhiteBrush,ESlateDrawEffect::None,FillCol*Tint);
+-                // Bright leading-edge spark pip
+-                const float PipW=FMath::Max(2.f,2.6f*Scale);
+-                FSlateDrawElement::MakeBox(Elements,Result+4,
+-                    Geometry.ToPaintGeometry(FVector2D(PipW,BarH+Pad),FSlateLayoutTransform(FVector2D(BarOrigin.X+FMath::Clamp(BarW*HoldAlpha-PipW*0.5f,0.f,BarW-PipW),BarOrigin.Y-Pad*0.5f))),
+-                    WhiteBrush,ESlateDrawEffect::None,FLinearColor(0.92f,1.0f,1.0f,0.98f)*Tint);
+-                Result+=2;
+-            }
+-        }
+-    }
+-    // 星陨仪轨 1.5s 长按星陨电浆炮蓄力条：位于准星正下方，不遮挡腰射准星与 ADS 光学瞄具中心。
+-    if(!bBow&&!Character->IsTraversing()&&Character->HasInventoryWeapon()&&M16AstralOrrery::InstalledOn(Character->AKMViewmodel))
+-    {
+-        if(const auto* Astral=Character->FindComponentByClass<UM16AstralOrreryComponent>();Astral&&Astral->IsLocalOwnerChargingPlasma())
+-        {
+-            const float HoldAlpha=Astral->GetHoldChargeAlpha();
+-            if(HoldAlpha>0.005f)
+-            {
+-                const float BarW=58.f*Scale;
+-                const float BarH=FMath::Max(2.5f,3.8f*Scale);
+-                const float Pad=FMath::Max(1.f,1.2f*Scale);
+-                const float YOff=28.f*Scale;
+-                const FVector2D BarOrigin(Center.X-BarW*0.5f,Center.Y+YOff);
+-                const auto* WhiteBrush=FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
+-                const FLinearColor Tint=Style.GetColorAndOpacityTint();
+-                FSlateDrawElement::MakeBox(Elements,Result+2,
+-                    Geometry.ToPaintGeometry(FVector2D(BarW+Pad*2.f,BarH+Pad*2.f),FSlateLayoutTransform(BarOrigin-FVector2D(Pad))),
+-                    WhiteBrush,ESlateDrawEffect::None,FLinearColor(0.01f,0.02f,0.08f,0.82f)*Tint);
+-                const float CritW=FMath::SmoothStep(0.72f,1.0f,HoldAlpha);
+-                const FLinearColor FillCol=FMath::Lerp(FLinearColor(0.06f,0.52f,1.0f,0.96f),FLinearColor(0.76f,0.97f,1.0f,1.0f),CritW);
+-                FSlateDrawElement::MakeBox(Elements,Result+3,
+-                    Geometry.ToPaintGeometry(FVector2D(BarW*HoldAlpha,BarH),FSlateLayoutTransform(BarOrigin)),
+-                    WhiteBrush,ESlateDrawEffect::None,FillCol*Tint);
+-                const float PipW=FMath::Max(2.f,2.8f*Scale);
+-                FSlateDrawElement::MakeBox(Elements,Result+4,
+-                    Geometry.ToPaintGeometry(FVector2D(PipW,BarH+Pad),FSlateLayoutTransform(FVector2D(BarOrigin.X+FMath::Clamp(BarW*HoldAlpha-PipW*0.5f,0.f,BarW-PipW),BarOrigin.Y-Pad*0.5f))),
+-                    WhiteBrush,ESlateDrawEffect::None,FLinearColor(0.92f,0.99f,1.0f,0.98f)*Tint);
+-                Result+=2;
++    // All firearm attachments share the same visible top edge. Project the
++    // spread only once and use the emitted ring/tick bounds as the clearance.
++    const FVector2D Extent=(!bBow && Character->IsAiming())?FVector2D::ZeroVector:
++        Character->GetCrosshairHalfExtent(Geometry.GetLocalSize());
++    const bool Ring=!bBow && ((Character->HasInventoryWeapon()&&Character->IsShotgunWeapon())||Character->UsesHandCannonSpread());
++    const float Bottom=Character->IsAiming()?0.f:Ring?
++        float(Character->HasShotgunDuckbill()?Extent.Y:FMath::Max(Extent.X,Extent.Y))+3.f*Scale:float(Extent.Y)+9.f*Scale;
++    float NextY=float(Center.Y)+ColdSteelWeaponCue::Top(Scale,Bottom);
++    if(InteractHintBlur && InteractHintBlur->IsVisible())
++    {
++        const auto& Hint=InteractHintBlur->GetCachedGeometry();
++        if(Hint.GetLocalSize().Y>0.)
++        {
++            const float End=float(Geometry.AbsoluteToLocal(Hint.LocalToAbsolute(Hint.GetLocalSize())).Y);
++            NextY=FMath::Max(NextY,End+9.f*Scale);
++        }
++    }
++    ColdSteelWeaponCue::FDisplay Cue;
++    if(!bBow && Character->HasInventoryWeapon() && !Character->IsTraversing())
++    {
++        if(Character->bUseASH12)
++        {
++            if(const auto* Solar=Character->FindComponentByClass<UASH12EclipseComponent>();Solar && Solar->Selected())
++            {
++                Cue.Bar=ColdSteelWeaponCue::EBar::Solar;
++                Cue.Fraction=Solar->Fraction();
++                Cue.Blast=Solar->Explosive();
++            }
++        }
++        else if(M4EnergyAccelerator::InstalledOn(Character->AKMViewmodel))
++        {
++            if(const auto* Energy=Character->FindComponentByClass<UM4EnergyAcceleratorComponent>();
++                Energy && Energy->IsLocalOwnerChargingSemiAuto() && Energy->GetHoldChargeAlpha()>.005f)
++            {
++                Cue.Bar=ColdSteelWeaponCue::EBar::Accelerator;
++                Cue.Fraction=Energy->GetHoldChargeAlpha();
++            }
++        }
++        else if(M16AstralOrrery::InstalledOn(Character->AKMViewmodel))
++        {
++            if(const auto* Astral=Character->FindComponentByClass<UM16AstralOrreryComponent>();
++                Astral && Astral->IsLocalOwnerChargingPlasma() && Astral->GetHoldChargeAlpha()>.005f)
++            {
++                Cue.Bar=ColdSteelWeaponCue::EBar::Astral;
++                Cue.Fraction=Astral->GetHoldChargeAlpha();
+             }
+         }
+     }
+@@ -420,10 +364,54 @@
+     if(!bBow&&!Character->IsTraversing()&&!bInventoryOpen&&!bWarehouseOpen&&!PC->bShowMouseCursor
+         &&(Character->HasInventoryWeapon()||Character->HasOffhandPistol()))
+     {
++        // Keep the irons and the optic dot clear at the exact lock point.
++        FVector Contact;
++        FVector2D Screen;
++        if(Character->Hunt && !bExternalDrawerOpen && !Character->IsAmmoWheelOpen()
++            && Character->Hunt->VisibleContact(Contact) && PC->ProjectWorldLocationToScreen(Contact,Screen,false))
++        {
++            FVector2D Pt;
++            USlateBlueprintLibrary::ScreenToWidgetLocal(PC,Geometry,Screen,Pt);
++            const FLinearColor Tint=Style.GetColorAndOpacityTint();
++            const double Radius=FMath::Max(8.f,10.f*Scale);
++            TArray<FVector2D> Corner;
++            Corner.SetNumUninitialized(3);
++            for(int32 X:{-1,1})for(int32 Y:{-1,1})
++            {
++                const FVector2D Arm=FVector2D(X,Y)*Radius;
++                Corner[0]=Pt+Arm*FVector2D(.43,1.);
++                Corner[1]=Pt+Arm;
++                Corner[2]=Pt+Arm*FVector2D(1.,.43);
++                FSlateDrawElement::MakeLines(Elements,Result+1,Geometry.ToPaintGeometry(),Corner,
++                    ESlateDrawEffect::None,FLinearColor(.004f,.024f,.028f,.78f)*Tint,true,3.4f*Scale);
++                FSlateDrawElement::MakeLines(Elements,Result+2,Geometry.ToPaintGeometry(),Corner,
++                    ESlateDrawEffect::None,FLinearColor(.10f,.91f,1.f,.94f)*Tint,true,1.55f*Scale);
++            }
++            Result+=2;
++        }
+         if(const auto* Deadeye=Character->FindComponentByClass<UM1911DeadeyeBountyComponent>())
+         {
+-            Result=ColdSteelDeadeyeHUD::Paint(*Deadeye,Character->IsAiming(),Geometry,Elements,Result,Style,Scale);
+-        }
++            Result=ColdSteelDeadeyeHUD::Paint(*Deadeye,Character->IsAiming(),Geometry,Elements,Result,Style,Scale,NextY);
++        }
++        if(Character->Hunt && !Character->Hunt->Choosing())
++        {
++            Character->Hunt->ReadMode(Cue.Mode,Cue.Age);
++            const bool Main=Character->Hunt->ReadCarrier(0,Cue.Carriers[0]);
++            const bool Off=Character->Hunt->ReadCarrier(1,Cue.Carriers[1]);
++            if(Main || Off)
++            {
++                Cue.Bar=ColdSteelWeaponCue::EBar::Marker;
++                Cue.Paired=Character->IsDualWieldingPistols();
++            }
++        }
++        if(Character->Hunt && !Character->Hunt->Choosing())
++            if(const auto* Pulse=Character->FindComponentByClass<UPulseResonanceComponent>())
++            {
++                const auto D=Pulse->Display();
++                if(D.Active && UPulseResonanceComponent::Equipped(Character))
++                    Result=ColdSteelPulseECG::Paint(D,Pulse->Monitor(),Pulse->Meter(),Geometry,Elements,Result,Scale,NextY,Style.GetColorAndOpacityTint());
++            }
++        Result=ColdSteelWeaponCue::Paint(Cue,Geometry,Elements,Result,Scale,NextY,Style.GetColorAndOpacityTint());
+     }
+     // 手榴弹拉环引信倒计时：仅在准星下方居中绘制，字体与进度条按 ColdSteelUI::ActionProgressColor（绿→蓝→黄→红）随剩余时间同步变色。
+     if(const auto* Throw=Character->FindComponentByClass<UFPSThrowableComponent>();Throw&&Throw->IsActive())
+@@ -554,45 +542,9 @@
+     }
+     if(!bBow&&Character->IsAiming())return Result+2;
+     const float BowAim=bBow?Bow->AimAlpha():0.f;
+-    const FVector2D Extent=Character->GetCrosshairHalfExtent(Geometry.GetLocalSize());
+-    if(!bBow&&((Character->HasInventoryWeapon()&&Character->IsShotgunWeapon())||Character->UsesHandCannonSpread()))
+-    {
+-        // Four open quadrants, with gaps on the horizontal/vertical axes.
+-        // Cache the unit arc; only its projected radius changes with hip spread.
+-        constexpr int32 ArcSegments=24;
+-        static const TArray<FVector2D> UnitArc=[]
+-        {
+-            TArray<FVector2D> Points;
+-            Points.Reserve(ArcSegments+1);
+-            for(int32 I=0;I<=ArcSegments;++I)
+-            {
+-                const float Angle=FMath::DegreesToRadians(5.f+80.f*I/ArcSegments);
+-                Points.Emplace(FMath::Cos(Angle),FMath::Sin(Angle));
+-            }
+-            return Points;
+-        }();
+-        const float Stroke=FMath::Max(1.25f,2.f*Scale);
+-        const float Border=FMath::Max(.65f,.85f*Scale);
+-        // Keep the inner edge at the existing spread boundary, as with the bars.
+-        const float Radius=FMath::Max(Extent.X,Extent.Y)+Stroke*.5f;
+-        const FVector2D Radii=Character->HasShotgunDuckbill()?Extent+FVector2D(Stroke*.5f):FVector2D(Radius);
+-        TArray<FVector2D> Points;
+-        Points.SetNumUninitialized(UnitArc.Num());
+-        for(int32 Quadrant=0;Quadrant<4;++Quadrant)
+-        {
+-            for(int32 I=0;I<UnitArc.Num();++I)
+-            {
+-                const FVector2D P=UnitArc[I];
+-                const FVector2D Direction=Quadrant==0?P:Quadrant==1?FVector2D(-P.Y,P.X)
+-                    :Quadrant==2?-P:FVector2D(P.Y,-P.X);
+-                Points[I]=Center+Direction*Radii;
+-            }
+-            FSlateDrawElement::MakeLines(Elements,Result+1,Geometry.ToPaintGeometry(),Points,
+-                ESlateDrawEffect::None,FLinearColor(0,0,0,.72f)*Style.GetColorAndOpacityTint(),true,Stroke+Border*2.f);
+-            // Keep the hit marker on Result+2 above both strokes.
+-            FSlateDrawElement::MakeLines(Elements,Result+1,Geometry.ToPaintGeometry(),Points,
+-                ESlateDrawEffect::None,FLinearColor::White*Style.GetColorAndOpacityTint(),true,Stroke);
+-        }
++    if(Ring)
++    {
++        ColdSteelWeaponCue::PaintRing(Geometry,Elements,Result+1,Extent,Scale,Character->HasShotgunDuckbill(),Style.GetColorAndOpacityTint());
+         return Result+2;
+     }
+     const FSlateBrush* Brush=FCoreStyle::Get().GetBrush("WhiteBrush");
+@@ -606,6 +558,6 @@
+             Brush,ESlateDrawEffect::None,FLinearColor::White.CopyWithNewOpacity(BowAim));
+     }
+     if(BowAim>=1.f)return Result+2;
+-    PaintPlayerCrosshair(Geometry,Elements,Result+1,Extent,1.f-BowAim);
++    ColdSteelWeaponCue::PaintCrosshair(Geometry,Elements,Result+1,Extent,1.f-BowAim);
+     return Result+2;
+ }

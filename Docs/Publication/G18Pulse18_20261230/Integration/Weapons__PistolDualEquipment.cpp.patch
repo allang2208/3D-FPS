@@ -1,0 +1,50 @@
+--- a/Source/FPSGAME/Weapons/PistolDualEquipment.cpp
++++ b/Source/FPSGAME/Weapons/PistolDualEquipment.cpp
+@@ -1,5 +1,6 @@
+ #include "PistolDualWieldComponent.h"
+ #include "../Combat/BasicScrollEffects.h"
++#include "G18Pulse18.h"
+ #if WITH_EDITOR
+ #include "Misc/CommandLine.h"
+ #include "Misc/Parse.h"
+@@ -187,6 +188,7 @@
+     const FString MeshPath=bExtendedViper ? FString(PitViperVenomBite::Hand(Index,H.bMW19Akimbo,bTwoHandedLone,bPairSprint,bMixedViper,ViperBody)) :
+         bFerro ? FString(DesertEagleFerro::DualMeshPath(Index)) :
+         bDesertSovereign?FString(DesertEagleSovereignPyre::DualMeshPath(Index)):
++        G18Pulse18::Installed(Item,GunsmithForDual)?FString(G18Pulse18::Hand(Index,H.bMW19Akimbo,bTwoHandedLone)):
+         bM1911SplitBolt?FString(bTwoHandedLone?M1911SplitBolt::LeftMeshPath:(H.bMW19Akimbo?M1911SplitBolt::DualMW19MeshPath(Index):M1911SplitBolt::DualMeshPath(Index))):
+         bM1911Deadeye?FString(bTwoHandedLone?M1911DeadeyeBounty::LeftMeshPath:(H.bMW19Akimbo?M1911DeadeyeBounty::DualMW19MeshPath(Index):M1911DeadeyeBounty::DualMeshPath(Index))):
+         H.bMW19Akimbo?DualAkimboMW19Assets::MeshPath(*Item.Definition,Index):
+@@ -690,6 +692,23 @@
+         }
+         H.FX->SetBigBlindEnabled(ColdSteelCombat::BigBlind(Player->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>(),&H.Item).Enabled);
+         const auto Parts=G->Installed(H.Item);
++        if(H.Item.Definition==G18Pulse18::Weapon && H.Mesh)
++        {
++            const bool bPulse=Parts.FindRef(G18Pulse18::Slot)==G18Pulse18::Id;
++            if(!Changed && G18Pulse18::On(H.Mesh)!=bPulse)
++            {
++                const FString Target=bPulse ? FString(G18Pulse18::Hand(Side,H.bMW19Akimbo,bTwoHandedLone))
++                    : bTwoHandedLone ? FString(LonePistolTwoHandAssets::Mesh(H.Item.Definition))
++                    : H.bMW19Akimbo ? DualAkimboMW19Assets::MeshPath(*H.Item.Definition,Side)
++                    : G18WeaponAssets::DualRoot(Side)+TEXT("/SK_")+G18WeaponAssets::DualStem(Side);
++                if(G18Pulse18::Swap(H.Mesh,*Target))
++                {
++                    if(Side==1)H.Recipe.Reset();
++                    bLoneSightCalibrated=false;
++                }
++            }
++            G18Pulse18::Overlays(H.Mesh,Parts);
++        }
+         H.bFerroHandCannon=DesertEagleFerro::IsInstalledParts(H.Item.Definition,Parts);
+         H.bFerroSingleRound=H.bFerroHandCannon && DesertEagleFerro::SingleSelected(H.Item);
+         if(H.bFerroHandCannon && Player->IsLocallyControlled())
+@@ -838,6 +857,8 @@
+         DesertEagleSovereignPyre::Apply(Rig->AKMViewmodel,Parts.FindRef(DesertEagleFerro::Slot));
+         DesertEagleFerro::ApplyFit(Rig->AKMViewmodel,Parts);
+     }
++    if(Item.Definition==G18Pulse18::Weapon)
++        G18Pulse18::Apply(Rig->AKMViewmodel,Parts.FindRef(G18Pulse18::Slot));
+     M1911SplitBolt::Apply(Rig->AKMViewmodel,Parts.FindRef(M1911SplitBolt::Slot));
+     PitViperVenomBite::Apply(Rig->AKMViewmodel,Parts.FindRef(PitViperVenomBite::Slot));
+     Rig->SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));Rig->SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));

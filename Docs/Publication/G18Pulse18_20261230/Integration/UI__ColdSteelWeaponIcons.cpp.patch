@@ -1,0 +1,66 @@
+--- a/Source/FPSGAME/UI/ColdSteelWeaponIcons.cpp
++++ b/Source/FPSGAME/UI/ColdSteelWeaponIcons.cpp
+@@ -1,4 +1,5 @@
+ #include "ColdSteelWeaponIcons.h"
++#include "../Weapons/G18Pulse18.h"
+ #include "../Weapons/TacticalDeviceVariants.h"
+ #include "../Weapons/PolymerMagazine.h"
+ #include "../Weapons/M1911MagazineVisual.h"
+@@ -125,6 +126,8 @@
+         return Definition+TEXT("_")+DesertEagleSovereignPyre::Id;
+     if(Definition==PitViperVenomBite::Weapon && PitViperVenomBite::Extended(Installed.FindRef(PitViperVenomBite::Slot)))
+         return Definition+TEXT("_")+Installed.FindRef(PitViperVenomBite::Slot);
++    if(Definition==G18Pulse18::Weapon && Installed.FindRef(G18Pulse18::Slot)==G18Pulse18::Id)
++        return Definition+TEXT("_")+G18Pulse18::Id;
+     if(Definition==M1911SplitBolt::Weapon)
+     {
+         const FString Body=Installed.FindRef(M1911SplitBolt::Slot);
+@@ -177,7 +180,7 @@
+             Result.Add(TacticalDeviceVariants::PrimarySlot,Secondary);
+         Result.Remove(TacticalDeviceVariants::SecondarySlot);
+     }
+-    IntegratedMuzzleRules::RemoveBlockedMuzzle(I.Definition,Result);
++    IntegratedSlotRules::RemoveBlocked(I.Definition,Result);
+ #endif
+     return Result;
+ }
+@@ -261,6 +264,8 @@
+         Result+=TEXT("|sovereign_pyre=2");
+     if(I.Definition==DesertEagleFerro::Weapon && Parts.FindRef(DesertEagleFerro::Slot)==DesertEagleFerro::Id)
+         Result+=TEXT("|ferro_mkiv=1");
++    if(I.Definition==G18Pulse18::Weapon && Parts.FindRef(G18Pulse18::Slot)==G18Pulse18::Id)
++        Result+=TEXT("|pulse18=2");
+     if(I.Definition==M1911SplitBolt::Weapon && Parts.FindRef(M1911SplitBolt::Slot)==M1911SplitBolt::Id)
+         Result+=TEXT("|split_bolt=2");
+     if(I.Definition==M1911DeadeyeBounty::Weapon && Parts.FindRef(M1911DeadeyeBounty::Slot)==M1911DeadeyeBounty::Id)
+@@ -585,8 +590,9 @@
+         const bool bASH=I.Definition==ASH12Eclipse::Weapon;
+         const bool bDE50=I.Definition==DesertEagleSovereignPyre::Weapon;
+         const bool bM1911=I.Definition==M1911SplitBolt::Weapon;
++        const bool bPulseFamily=I.Definition==G18Pulse18::Weapon;
+         const bool bViperR5Family=I.Definition==PitViperVenomBite::Weapon;
+-        const bool bHasBodyMod=Rig->bUseQBZ191||bAkm||bA762||bM4||bHK416||bM16||bASH||bDE50||bM1911||bViperR5Family;
++        const bool bHasBodyMod=Rig->bUseQBZ191||bAkm||bA762||bM4||bHK416||bM16||bASH||bDE50||bM1911||bPulseFamily||bViperR5Family;
+         const TCHAR* Slots[]={bHasBodyMod?TEXT("body"):TEXT("underbarrel"),TEXT("optic"),TEXT("magazine"),TEXT("muzzle"),TEXT("stock"),TEXT("reargrip"),TEXT("tactical"),TEXT("bipod"),TEXT("reload_device"),bHasBodyMod?TEXT("underbarrel"):TEXT("bolt"),TEXT("sights")};
+         FFPSPerformanceScope FitScope(bCatalogExport?nullptr:GetGameInstance(),TEXT("Icon.AttachmentSlice"),Slots[AttachmentStep]);
+         switch(AttachmentStep++){
+@@ -688,9 +694,10 @@
+                     Mesh->TickAnimation(0.f,false);Mesh->RefreshBoneTransforms();Mesh->UpdateComponentToWorld();
+                 }
+             }
+-            else if(bM1911 || bViperR5Family)
++            else if(bM1911 || bPulseFamily || bViperR5Family)
+             {
+                 const USkeletalMesh* PrevMesh=Mesh->GetSkeletalMeshAsset();
++                if(bPulseFamily)G18Pulse18::Apply(Mesh,Parts.FindRef(G18Pulse18::Slot));
+                 M1911SplitBolt::Apply(Mesh,Parts.FindRef(M1911SplitBolt::Slot));
+                 PitViperVenomBite::Apply(Mesh,Parts.FindRef(PitViperVenomBite::Slot));
+                 if(Mesh->GetSkeletalMeshAsset()!=PrevMesh)
+@@ -750,6 +757,7 @@
+         const bool HandMaterial=Name.Contains(TEXT("hand"))&&!Name.Contains(TEXT("handguard"))&&!Name.Contains(TEXT("charginghandle"))&&!Name.Contains(TEXT("carryhandle"))&&!Name.EndsWith(TEXT("_handle"));
+         if(Name==TEXT("m_de50_reservemagazine")||Name==TEXT("m_n9_reservemagazine")||Name==TEXT("m_g18_reservemagazine")||OverUnder725::IsCartridge(Asset->GetMaterials()[M].MaterialSlotName)||Super90WeaponAssets::IsLooseShellMaterial(Asset->GetMaterials()[M].MaterialSlotName)||Name.Contains(TEXT("__new"))||HandMaterial||WeaponPresentationMaterials::IsArmSection(Asset->GetMaterials()[M]))Mesh->ShowMaterialSection(M,S,false,L);
+     }
++    if(I.Definition==G18Pulse18::Weapon)G18Pulse18::Overlays(Mesh,Parts);
+     const bool bBreakOpen=I.Definition==OverUnder725::Id;
+     FVector Pivot=bBreakOpen?FVector::ZeroVector:Mesh->GetSocketLocation(TEXT("WPN_SOCKET_Magazine"));
+     FVector Barrel=(Mesh->GetSocketLocation(TEXT("WPN_FrontSight"))-Mesh->GetSocketLocation(TEXT("WPN_RearSight"))).GetSafeNormal();

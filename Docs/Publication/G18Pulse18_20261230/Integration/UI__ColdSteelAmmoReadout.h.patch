@@ -1,0 +1,12 @@
+--- a/Source/FPSGAME/UI/ColdSteelAmmoReadout.h
++++ b/Source/FPSGAME/UI/ColdSteelAmmoReadout.h
+@@ -102,7 +102,8 @@
+     void SetModeBadge(const FString& Label,const FLinearColor& TextCol,const FLinearColor& BorderCol);
+     void SetFireModeBadge(bool bOffhand,const FString& Label,bool bAutomatic,bool bEnergySemi=false);
+     void SetCapacityReadout(const FString& Suffix);
+-    void SetAmmoProgress(bool bShow,float Ratio,uint8 InAlertLevel,bool bReloading=false,bool bOffhand=false);
++    void SetAmmoProgress(bool bShow,float Ratio,uint8 InAlertLevel,bool bReloading=false,bool bOffhand=false,
++        FVector2f MarkerCuts=FVector2f(-1.f,-1.f));
+     void SetCurrentLargeMode(bool bLarge);
+     // Appended transient widgets for P0 Cold Steel frosted glass & hierarchy upgrade.
+     UPROPERTY(Transient) TObjectPtr<class UBackgroundBlur> SurfaceBlur;

@@ -1,0 +1,12 @@
+--- a/Source/FPSGAME/UI/ColdSteelDeadeyeHUD.h
++++ b/Source/FPSGAME/UI/ColdSteelDeadeyeHUD.h
+@@ -5,0 +6,2 @@
++struct FM1911DeadeyeHUDHand;
++class UMaterialInstanceDynamic;
+@@ -20 +22,5 @@
+-		int32 Layer, const FWidgetStyle& Style, float Scale);
++		int32 Layer, const FWidgetStyle& Style, float Scale, float& NextY);
++    int32 PaintHands(TConstArrayView<FM1911DeadeyeHUDHand> Hands,
++        TFunctionRef<UMaterialInstanceDynamic*(bool)> Material, bool bAiming,
++        const FGeometry& Geometry,FSlateWindowElementList& Elements,
++        int32 Layer,const FWidgetStyle& Style,float Scale,float& NextY);

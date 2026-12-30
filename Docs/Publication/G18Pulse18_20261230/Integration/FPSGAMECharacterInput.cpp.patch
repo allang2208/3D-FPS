@@ -1,0 +1,66 @@
+--- a/Source/FPSGAME/FPSGAMECharacterInput.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterInput.cpp
+@@ -1,4 +1,5 @@
+ #include "FPSGAMECharacter.h"
++#include "Weapons/G18HuntComponent.h"
+ #include "WorldGeneration/HillsEntryTrace.h"
+ #include "WorldGeneration/VillageOilCarry.h"
+ #include "Dungeons/DungeonRoomSubsystem.h"
+@@ -203,6 +204,7 @@
+     Input->BindAction(TEXT("Fire"), IE_Pressed, this, &AFPSGAMECharacter::FirePressed);
+     Input->BindAction(TEXT("Fire"), IE_Released, this, &AFPSGAMECharacter::FireInputReleased);
+     Input->BindAction(TEXT("MainFireMode"), IE_Pressed, this, &AFPSGAMECharacter::MainFireModePressed);
++    Input->BindAction(TEXT("MainFireMode"), IE_Released, this, &AFPSGAMECharacter::MainFireModeReleased);
+     Input->BindAction(TEXT("OffhandFireMode"), IE_Pressed, this, &AFPSGAMECharacter::OffhandFireModePressed);
+     // Profile refresh and gunsmith preview can restore ADS programmatically.
+     // Only a fresh bound input press starts a left torch swing.
+@@ -357,6 +359,7 @@
+
+ void AFPSGAMECharacter::Turn(float Value)
+ {
++    if(Hunt && Hunt->Move(FVector2D(Value,0)))return;
+     if(IsAmmoWheelOpen()){MoveAmmoPointer(FVector2D(Value,0));return;}
+     if(RuneSword&&(RuneSword->IsWhirlwindActive()||RuneSword->IsDashAttackActive()))return;
+     if(const auto* Tool=FindComponentByClass<UProductionToolComponent>();Tool&&Tool->IsWhirlwindActive())return;
+@@ -367,6 +370,7 @@
+ }
+ void AFPSGAMECharacter::LookUp(float Value)
+ {
++    if(Hunt && Hunt->Move(FVector2D(0,Value)))return;
+     if(IsAmmoWheelOpen()){MoveAmmoPointer(FVector2D(0,Value));return;}
+     if(RuneSword&&(RuneSword->IsWhirlwindActive()||RuneSword->IsDashAttackActive()))return;
+     if(const auto* Tool=FindComponentByClass<UProductionToolComponent>();Tool&&Tool->IsWhirlwindActive())return;
+@@ -456,7 +460,7 @@
+     if(Staff&&Staff->IsPairedTorchSwing())return;
+     if(const auto* Torch=FindComponentByClass<UWoodenTorchComponent>();Torch&&Torch->HoldsLeft()&&IsOffhandReloadActive())return;
+     InterruptWeaponInspection();
+-    if (IsAmmoWheelOpen()) return;
++    if (IsAmmoWheelOpen() || (Hunt && Hunt->Choosing())) return;
+     if (bInventoryWeaponReady && UsesAuthoredPistol() && !HasOffhandPistol() && WeaponState == EAKMWeaponState::Equipping)
+     {
+         // A tap during draw belongs to this weapon, never to the old equip deadline.
+@@ -722,7 +726,7 @@
+     if(auto* Ride=FindComponentByClass<UHorseRiderComponent>();Ride&&Ride->Transferring()){return;}
+     if(UFPSPotionUseComponent::BlocksWeaponAttack(this))return;
+     InterruptWeaponInspection();
+-    if (IsAmmoWheelOpen()) return;
++    if (IsAmmoWheelOpen() || (Hunt && Hunt->Choosing())) return;
+     if (bInventoryWeaponReady && UsesAuthoredPistol() && !HasOffhandPistol() && WeaponState == EAKMWeaponState::Equipping)
+     {
+         // A tap during draw belongs to this weapon, never to the old equip deadline.
+@@ -745,6 +749,7 @@
+     // 双持/法杖副手：右键盘手 1 只让机瞄节点指向目标。左手单持不同，
+     // 它要真正的开镜（WeaponADSFactor）来驱动左手网格的瞄具标定。
+     if(HasOffhandPistol()&&!IsLoneLeftHandRig()){DualPistols->Trigger(1,true);return;}
++    if(Hunt && Hunt->Feeding(0))return;
+     if(Spellbook&&Spellbook->IsMainHandEquipped())return;
+     if(const auto* Torch=FindComponentByClass<UWoodenTorchComponent>();Torch&&Torch->UsesRightClickAttack())return;
+     if(Staff&&Staff->IsEquipped())
+@@ -820,6 +825,7 @@
+
+ void AFPSGAMECharacter::InspectPressed()
+ {
++    if(Hunt && (Hunt->Feeding(0) || Hunt->Feeding(1)))return;
+     if(UVillageOilCarry::IsBlockingWeaponActions(this))return;
+     // Repeated inspection is a new action with a fresh clip/state clock.
+     InterruptWeaponInspection();

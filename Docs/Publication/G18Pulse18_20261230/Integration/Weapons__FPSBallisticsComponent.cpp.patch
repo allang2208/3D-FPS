@@ -1,0 +1,123 @@
+--- a/Source/FPSGAME/Weapons/FPSBallisticsComponent.cpp
++++ b/Source/FPSGAME/Weapons/FPSBallisticsComponent.cpp
+@@ -1,4 +1,7 @@
+ #include "FPSBallisticsComponent.h"
++#include "G18HuntComponent.h"
++#include "G18PulseArc.h"
++#include "PistolDualWieldComponent.h"
+ #include "../Development/TurretFlightTrace.h"
+ #include "../Monsters/ShadowPlate.h"
+ #include "../Monsters/DrownedNunShield.h"
+@@ -71,10 +74,36 @@
+         (bReplay?FColdSteelShotEffects{}:ColdSteelCombat::Snapshot(GetOwner(),ShotItem));
+     FFPSFlyingRound Round;
+     Round.Id=NextRoundId++;
+-    if(!bCosmeticOnly)Round.HeadshotCue=Headshot;
+     if(PrecomputedTraining)Round.Training=*PrecomputedTraining;
+     else if(!bReplay)Round.Training=ColdSteelSkills::Snapshot(GetOwner(),ShotItem,true);
+     Round.Position=Start;Round.Direction=Direction.GetSafeNormal();
++    if(Round.Training.bMarkerLauncher && !bCosmeticOnly && !Round.Training.bRicochet && !(SplitBoltHoming && SplitBoltHoming->bEnabled))
++        if(const auto* Guide=GetOwner()->FindComponentByClass<UG18HuntComponent>())
++        {
++            FVector Point;
++            Round.GuidedContact=Guide->Guidance(Point);
++            if(Round.GuidedContact)
++            {
++                const auto* Pawn=Cast<AFPSGAMECharacter>(GetOwner());
++                const bool Left=Pawn && Pawn->HasOffhandPistol() && Pawn->DualPistols->Hand(1).Ballistics.Get()==this;
++                const FVector Span=Point-Start;
++                Round.Direction=Span.GetSafeNormal(UE_SMALL_NUMBER,Round.Direction);
++                // Use only the curve data. bEnabled stays false: a paid pistol shot
++                // never enters the M1911 bonus projectile's damage/retarget code.
++                auto& Arc=Round.SplitBoltHoming;
++                Arc.EstChordDistCM=FMath::Max(1.f,float(Span.Size()));
++                const auto Seed=G18PulseArc::LaunchSeed(FireSequence,Round.Training.ItemInstance);
++                Arc.ArcNormal=G18PulseArc::Offset(Span,Left,Seed,Round.Training.PelletIndex,
++                    Round.Training.PelletsPerTrigger,Round.GuidedContact->bSurface?
++                        Round.GuidedContact->ContactNormal():FVector::ZeroVector);
++                FHitResult Cover;
++                FFPSAttackQuery Query(SCENE_QUERY_STAT(G18ArcCover),true,GetOwner());
++                if(DNWard::Trace(GetWorld(),GetOwner(),Cover,Start,Point,ECC_Visibility,Query)
++                    && !Round.GuidedContact->MatchesContact(Cover,Point))
++                    Arc.ArcNormal=FVector::ZeroVector;
++            }
++        }
++    if(!bCosmeticOnly)Round.HeadshotCue=Headshot;
+     // The B16 observer event contains the already scaled visible speed. The
+     // dedicated shotgun multicast and every gameplay shot carry native speed.
+     Round.Speed=(bReplay && AstralSpread && AstralSpread->bEnabled)?SpeedCM:ScaledBulletSpeed(SpeedCM);
+@@ -105,7 +134,10 @@
+     }
+     else
+     {
+-        Round.bShowTracer=(TracerRoundCounter++%TracerInterval)==0 && bShowStandardTracer
++        const bool bCadence=(TracerRoundCounter++%TracerInterval)==0;
++        // Every pellet has a distinct round ID. Never sample just one of a
++        // pistol's six streaks, even when the blue trail renderer is disabled.
++        Round.bShowTracer=(bCadence || Round.GuidedContact.IsValid() || Round.Training.PelletsPerTrigger>1) && bShowStandardTracer
+             && (!Round.Training.bDE50GoldenBullet || bConverged);
+     }
+     // 表现分支随弹丸一起走：命中或到射程回收前，这条段一直认这个标记。
+@@ -405,14 +437,40 @@
+         }
+         auto* RoundFX=R.Training.BulletFX.Get();
+         const bool bFerroVisual=(R.Training.bFerroSingleRound || R.bHostileFerroPulse) && !R.Training.bRicochet;
+-        const float Distance=FMath::Min(R.Remaining,R.Speed*static_cast<float>(FMath::Max(0.,Now-R.Timestamp)));
+-        R.Timestamp=Now;if(Distance<=0)continue;
++        const float FrameDistance=FMath::Min(R.Remaining,R.Speed*static_cast<float>(FMath::Max(0.,Now-R.Timestamp)));
++        R.Timestamp=Now;if(FrameDistance<=0)continue;
++        const bool bPulse=R.GuidedContact.IsValid();
++        const bool bBlueTrail=bPulse && SplitBoltFX && SplitBoltFX->CanDrawPulse();
++        // Bound the first ten curved sweeps by chord length even if the
++        // projectile could cross the whole arc in the current frame.
++        const float Slice=bPulse?FMath::Max(1.f,R.SplitBoltHoming.EstChordDistCM*.1f):FrameDistance;
++        float FrameLeft=FrameDistance;
++        for(int32 SegmentIndex=0;FrameLeft>0.f && SegmentIndex<12;++SegmentIndex)
++        {
++        const float Distance=bPulse && !R.SplitBoltHoming.bLockLost && SegmentIndex<11
++            ?FMath::Min(FrameLeft,Slice):FrameLeft;
++        FrameLeft-=Distance;
+         if(R.Training.bRoseLine && R.Training.bRicochet)
+         {
+             // Preserve the acquired body sample as the actor moves. The distance
+             // budget still decreases and the ordinary world sweep handles cover.
+             const FVector Aim=R.RicochetTarget->GetActorLocation()+R.RoseAimOffset;
+             R.Direction=(Aim-R.Position).GetSafeNormal(SMALL_NUMBER,R.Direction);
++        }
++        // A new marker only affects later launches. Always sweep this segment
++        // normally so a shield, wall or intervening body can stop the bullet.
++        if(bPulse && !R.SplitBoltHoming.bLockLost)
++        {
++            auto& Arc=R.SplitBoltHoming;
++            FVector Aim;
++            if(!R.GuidedContact->Resolve(GetOwner(),Aim) || (R.GuidedContact->Target.IsValid() && R.HitActors.Contains(R.GuidedContact->Target)))
++                Arc.bLockLost=true;
++            else
++            {
++                const FVector Offset=Aim-R.Position;
++                R.Direction=G18PulseArc::Direction(Offset,Arc.ArcNormal,R.TraveledCM,Arc.EstChordDistCM,Distance,R.Direction);
++                if(Offset.SizeSquared()<=FMath::Square(Distance))Arc.bLockLost=true;
++            }
+         }
+         const FVector Start=R.Position;
+         FVector End=R.Position+R.Direction*Distance;
+@@ -657,12 +715,17 @@
+                 }
+             }
+         }
++        else if(bBlueTrail)
++        {
++            SplitBoltFX->PushLiveSegment(this,R.Id,Start,Reached);
++            if(bTerminal)SplitBoltFX->EndPulse(this,R.Id);
++        }
+         else if(RoundFX&&R.bShowTracer&&bRender)
+             R.bShowTracer=RoundFX->OnTracerSegment(R.Id,Start,Reached,R.bConverged,
+                 Unknown?&R.TracerMuzzle:nullptr,R.Speed,&R.Training.ItemDefinition,bFerroVisual,R.Training.bVenomBite);
+-        if(Stopped){Rounds.RemoveAtSwap(I);continue;}
++        if(bTerminal){Rounds.RemoveAtSwap(I);break;}
+         R.Position=End;R.Remaining-=Distance;R.TraveledCM+=Distance;
+-        if(R.Remaining<=KINDA_SMALL_NUMBER)Rounds.RemoveAtSwap(I);
++        }
+     }
+     }
+     if(!ShatterSegments.IsEmpty()&&IsValid(ShatterOwner))

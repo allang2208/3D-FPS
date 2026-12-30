@@ -1,0 +1,10 @@
+--- a/Source/FPSGAME/Weapons/FPSBallisticsComponent.h
++++ b/Source/FPSGAME/Weapons/FPSBallisticsComponent.h
+@@ -37,6 +37,7 @@
+     FVector TracerMuzzle=FVector::ZeroVector;
+     FAstralStagedSpread AstralSpread;
+     FSplitBoltHomingState SplitBoltHoming;
++    TSharedPtr<const struct FG18HuntAnchor> GuidedContact;
+     float Speed=0,Remaining=0,Damage=0;
+     float TraveledCM=0,EffectiveRangeCM=0;
+     double Timestamp=0;

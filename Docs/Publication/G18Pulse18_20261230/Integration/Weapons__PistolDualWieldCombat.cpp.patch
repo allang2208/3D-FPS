@@ -1,0 +1,86 @@
+--- a/Source/FPSGAME/Weapons/PistolDualWieldCombat.cpp
++++ b/Source/FPSGAME/Weapons/PistolDualWieldCombat.cpp
+@@ -1,4 +1,5 @@
+ #include "G18WeaponAssets.h"
++#include "G18HuntComponent.h"
+ #include "LongGunAudio.h"
+ #include "Sound/SoundConcurrency.h"
+ #include "../Combat/FPSAttackQuery.h"
+@@ -20,6 +21,8 @@
+ #include "DesertEagleSovereignPyreComponent.h"
+ #include "M1911SplitBolt.h"
+ #include "M1911DeadeyeBountyComponent.h"
++#include "PulseResonanceComponent.h"
++#include "G18Pulse18.h"
+ #include "../Characters/FPSPlayerBodyComponent.h"
+ #include "DualPistolReloadTiming.h"
+ #include "../FPSGAMECharacter.h"
+@@ -75,6 +78,20 @@
+     if((!H.Pending && !H.Automatic) || !H.Held || !InputAvailable() || (IsEquipping() && !H.bMW19Akimbo && H.Item.Definition!=G18WeaponAssets::Definition && H.Item.Definition!=PitViper2011WeaponAssets::Definition && H.Item.Definition!=DesertEagleAssets::Definition && H.Item.Definition!=NightjarAssets::Definition) || Player->IsAmmoWheelOpen() || H.Reloading || Player->IsSprinting()
+         || Now<Player->SprintFireUnlockTime || Now<H.NextShot || (Index==1 && Player->IsCastBlockingLeftHandAction()))return;
+     H.Pending=false;
++    if(Player->Hunt)
++    {
++        if(Player->Hunt->AwaitingMarker(H.Item.InstanceId))
++        {
++            // Leave the other hand and its cadence untouched.
++            H.NextShot=Now;
++            return;
++        }
++        if(Player->Hunt->FireMarker(H.Item.InstanceId,H.Mesh,H.Held))
++        {
++            H.NextShot=Now+FMath::Max(.001,H.Stats.Interval)/LightningHaste::ActionSpeed(GetOwner());
++            return;
++        }
++    }
+     if(WeaponReloadStages::NeedsCycle(H.Item)){BeginReload(Index);return;}
+     if(H.Rounds<=0)
+     {
+@@ -102,7 +119,8 @@
+     const bool MuzzleBlocked=DNWard::Trace(GetWorld(), GetOwner(), Blocked,Eye,Muzzle,ECC_Visibility,Query);
+     --H.Rounds;H.Item.Magazine=H.Rounds;
+     const float ActionSpeed=LightningHaste::ActionSpeed(GetOwner());
+-    const double ShotInterval=FMath::Max(.001,H.Stats.Interval)/ActionSpeed;
++    const float PulseRate=UPulseResonanceComponent::Rate(Player,H.Item.Definition==G18Pulse18::Weapon && G18Pulse18::On(H.Mesh));
++    const double ShotInterval=FMath::Max(.001,H.Stats.Interval)/(ActionSpeed*PulseRate);
+     H.NextShot=H.Automatic
+         ? (Now-H.NextShot>.15?Now:H.NextShot)+ShotInterval : Now+ShotInterval;
+     H.Pattern=Now-H.LastShot>.4?0:FMath::Min(H.Pattern+1,FWeaponHandling::PatternCount-1);H.LastShot=Now;
+@@ -122,6 +140,10 @@
+         PS->RequestPistolShot(uint32(Player->ShotsFired),H.Item.InstanceId,Profile->ProfileView().ActiveWeaponSlot,1,bSingleRound);
+     auto Shot=ColdSteelSkills::Snapshot(Player,&H.Item,true);
+     Shot.bFerroSingleRound=bSingleRound;
++    Shot.PelletsPerTrigger=uint8(Count);
++    TArray<FVector,TInlineAllocator<DesertEagleFerro::PelletCount>> Volley;
++    FVector GuidedPoint=FVector::ZeroVector;
++    const bool bGuided=Shot.bMarkerLauncher && Player->Hunt && Player->Hunt->Guidance(GuidedPoint).IsValid();
+     if(H.bFerroHandCannon)Shot.bWeakpointCritOnly=true; // Also applies when the muzzle is obstructed.
+     if(Shot.bVexHeavySuppressor)
+     {
+@@ -152,6 +174,8 @@
+             const FVector End=Eye+Direction*Range;
+             const bool AimHit=RangedAttackQuery::LineTraceSingle(GetWorld(),GetOwner(),Sight,Eye,End,ECC_Visibility,Query);
+             Target=AimHit ? Sight.ImpactPoint : End;
++            if(bGuided)Target=Muzzle+(GuidedPoint-Muzzle).GetClampedToMaxSize(Range);
++            if(bHandCannon && GetNetMode()!=NM_Standalone)Volley.Add(Target);
+             H.Ballistics->Launch(Muzzle,(Target-Muzzle).GetSafeNormal(),float(H.Stats.Speed)*100.f,Range,
+                 ProjectileDamage,H.FX,Player->CriticalHitSound,float(H.Stats.Range)*100.f,&H.Item,false,false,
+                 uint32(Player->ShotsFired),1,PyreExtraTargets,1.f,true,&Shot,&Effects);
+@@ -215,7 +239,7 @@
+     else if(Sound)UGameplayStatics::PlaySound2D(this,Sound,ShotGain,1.f);
+     if(auto* Body=Player->FindComponentByClass<UFPSPlayerBodyComponent>())
+         Body->ReportGunShot(Index,Sound,ShotGain,1.f,bX13ADS,nullptr,
+-            !MuzzleBlocked?&Target:nullptr,float(H.Stats.Speed)*100.f,false,Shot.bDE50GoldenBullet,0,bSingleRound);
++            !MuzzleBlocked?&Target:nullptr,float(H.Stats.Speed)*100.f,false,Shot.bDE50GoldenBullet,0,bSingleRound,bGuided,MakeConstArrayView(Volley));
+     UAISense_Hearing::ReportNoiseEvent(this,Player->GetActorLocation(),1.f,Player,H.Suppressed?1000.f:3600.f,
+         H.Suppressed?TEXT("GunshotSuppressed"):TEXT("Gunshot"));
+     const auto FeedbackHandling=ColdSteelCombat::ComposureHandling(Player,H.Stats.Handling);
+@@ -281,6 +305,8 @@
+ void UPistolDualWieldComponent::BeginReload(int32 Index)
+ {
+     auto& H=Hands[Index];
++    FG18AmmoView Marker;
++    if(Player->Hunt && Player->Hunt->ReadFeed(Index,Marker)){H.ReloadQueued=false;return;}
+     if(Index==1&&IsMeleePairBlocked()){H.ReloadQueued=true;return;}
+     if(GetNetMode()==NM_Client)
+         if(const auto* PS=Player->GetPlayerState<AColdSteelPlayerState>();!PS||!PS->IsPistolServerReady(H.Item.InstanceId)||PS->IsPistolReloadPending(H.Item.InstanceId))return;

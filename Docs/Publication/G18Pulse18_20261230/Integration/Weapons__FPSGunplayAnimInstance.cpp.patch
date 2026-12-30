@@ -1,0 +1,66 @@
+--- a/Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp
++++ b/Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp
+@@ -1,4 +1,5 @@
+ #include "FPSGunplayAnimInstance.h"
++#include "G18HuntComponent.h"
+ #include "ASH12SprintLift.h"
+ #include "M16MW19.h"
+ #include "Saiga12KWeaponAssets.h"
+@@ -454,6 +455,8 @@
+         Root.NormalizeRotation();
+     }
+ };
++
++#include "G18FeedPose.inl"
+
+ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
+ {
+@@ -604,6 +607,9 @@
+     FEclipseHandFitNode EclipseHands;
+     FRoseLineHandFitNode RoseLineHands;
+     FM24ModStockRightHandNode M24ModStockRightHand;
++    FAnimNode_SequenceEvaluator_Standalone P18Clip;
++    FP18FeedPoseNode P18Pose;
++    bool bG18SoloMotion=false;
+     FLoneLeftHandMirrorNode LoneLeftHandMirror;
+     // GripLayer56: one layer per channel, before the channels are blended.
+     FGripPoseLayerNode IdleGrip, SprintGrip, AimGrip, AdsTransGrip, ActionGrip, OutgoingGrip;
+@@ -670,13 +676,15 @@
+         EclipseHands.Source.SetLinkNode(&HydraulicThumb);
+         RoseLineHands.Source.SetLinkNode(&EclipseHands);
+         M24ModStockRightHand.Source.SetLinkNode(&RoseLineHands);
+-        LoneLeftHandMirror.Source.SetLinkNode(&M24ModStockRightHand);
++        P18Pose.Base.SetLinkNode(&M24ModStockRightHand);
++        P18Pose.Feed.SetLinkNode(&P18Clip);
++        LoneLeftHandMirror.Source.SetLinkNode(&P18Pose);
+     }
+
+     virtual FAnimNode_Base* GetCustomRootNode() override { return &LoneLeftHandMirror; }
+     virtual void GetCustomNodes(TArray<FAnimNode_Base*>& Nodes) override
+     {
+-        Nodes.Append({&Idle, &Sprint, &SprintLoop, &SprintMotionBlend, &SprintBlend, &Aim, &AdsTrans, &AdsTransGrip, &AdsTransBlend, &RSH12Ref, &RSH12RefProfile, &BaseRevolverFit, &Action, &AimBlend, &ActionBlend, &Outgoing, &OutgoingGrip, &InterruptBlend, &HKShotBlend, &RevolverFit, &RevolverReloadKinetic, &HKOtherProfile, &HKOtherGrip, &HKOther, &M24BipodBoltStabilize, &CartridgePose, &FerroMagazine, &DualAimReference, &DualAimReferenceProfile, &DualAim, &SteelGauntletPose, &RifleFireSelector, &Super90SupportArm, &HydraulicThumb, &LoneLeftHandMirror,
++        Nodes.Append({&Idle, &Sprint, &SprintLoop, &SprintMotionBlend, &SprintBlend, &Aim, &AdsTrans, &AdsTransGrip, &AdsTransBlend, &RSH12Ref, &RSH12RefProfile, &BaseRevolverFit, &Action, &AimBlend, &ActionBlend, &Outgoing, &OutgoingGrip, &InterruptBlend, &HKShotBlend, &RevolverFit, &RevolverReloadKinetic, &HKOtherProfile, &HKOtherGrip, &HKOther, &M24BipodBoltStabilize, &CartridgePose, &FerroMagazine, &DualAimReference, &DualAimReferenceProfile, &DualAim, &SteelGauntletPose, &RifleFireSelector, &Super90SupportArm, &HydraulicThumb, &P18Clip, &P18Pose, &LoneLeftHandMirror,
+             &ViperStrike, &ViperStrikeIdle, &ViperStrikeGrip, &ViperStrikeProfile,
+             &ViperOutgoing, &ViperOutgoingIdle, &ViperOutgoingGrip, &ViperOutgoingProfile,
+             &EclipseHands, &RoseLineHands, &M24ModStockRightHand, &ArmIdleHandoff, &NativeImpulse, &CalibratedShot, &IdleGrip, &SprintGrip, &AimGrip, &ActionGrip,
+@@ -691,6 +699,8 @@
+         {
+             CachedMW19Idle = Data->IdleClip.Get();
+             const FString IdlePath = Data->IdleClip ? Data->IdleClip->GetPathName() : FString();
++            bG18SoloMotion=IdlePath.StartsWith(TEXT("/Game/Weapons/G18/X13_R2_20261218/Single/")) ||
++                IdlePath.StartsWith(TEXT("/Game/Weapons/G18/X13_R2_20261218/Left/"));
+             bOdenRifle = IdlePath.StartsWith(TEXT("/Game/Weapons/ASH12/Oden_R1/"));
+             bM16Rifle = IdlePath.StartsWith(M16MW19::Root);
+             bSaigaRifle = IdlePath.StartsWith(Saiga12KWeaponAssets::MotionRoot);
+@@ -735,6 +745,11 @@
+         // A change of partner can reuse the same clip. Resolve hand ownership
+         // on the game thread, never by querying inventory in a worker node.
+         const auto* Player=Cast<AFPSGAMECharacter>(Data->TryGetPawnOwner());
++        P18Pose.Sample=FG18LoadPose{};
++        if(Player && Player->Hunt)Player->Hunt->ReadLoadPose(GetSkelMeshComponent(),P18Pose.Sample);
++        P18Clip.SetSequence(P18Pose.Sample.Sequence?P18Pose.Sample.Sequence:Data->IdleClip.Get());
++        P18Clip.SetExplicitTime(P18Pose.Sample.Time);
++        P18Pose.ConfigureReturn(*Data,bG18SoloMotion,bIdleSourceChanged,DeltaSeconds);
+         const auto* Pair=bOffhandTrack&&Player?Player->FindComponentByClass<UPistolDualWieldComponent>():nullptr;
+         const bool MixedLeft=Pair&&Pair->IsOffhandOnly();
+         const bool MixedRight=(bSingleGrip||bEaglePrimary)&&!bLeftGrip&&Player&&!Player->HasOffhandPistol()&&Player->IsLeftHandHeldForCast();

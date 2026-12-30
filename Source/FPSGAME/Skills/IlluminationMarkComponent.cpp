@@ -53,6 +53,7 @@ double UIlluminationMarkComponent::ApplyBonus(const AActor* Target,double Damage
     // Resolve the highest source once. Keep whole percentages exact before the caller's floor.
     if(M && M->LampPercent>0 && M->LampPercent>=Other*100.f)
         return Damage+Damage*M->LampPercent/100.;
+    if(Other==.15f)return Damage+Damage*15./100.;
     return Damage*(1.f+Other);
 }
 UIlluminationMarkComponent* UIlluminationMarkComponent::FindOrCreate(AActor* Target)

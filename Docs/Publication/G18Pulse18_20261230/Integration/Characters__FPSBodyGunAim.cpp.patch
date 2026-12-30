@@ -1,0 +1,16 @@
+--- a/Source/FPSGAME/Characters/FPSBodyGunAim.cpp
++++ b/Source/FPSGAME/Characters/FPSBodyGunAim.cpp
+@@ -1,4 +1,5 @@
+ #include "FPSBodyGunAim.h"
++#include "../Weapons/G18Pulse18.h"
+ #include "../Weapons/A762WeaponAssets.h"
+ #include "../Weapons/OverUnder725Fittings.h"
+ #include "../Weapons/AKMSovietCalibration.h"
+@@ -62,6 +63,7 @@
+         else if(Path==ASH12Eclipse::RosePath){LegRear=LegendaryIronSights::ASH12RoseLineSpec.ADSRear;LegFront=LegendaryIronSights::ASH12RoseLineSpec.ADSFront;bLegIrons=true;}
+         else if(Path==M16AstralOrrery::MeshPath){LegRear=LegendaryIronSights::M16AstralSpec.ADSRear;LegFront=LegendaryIronSights::M16AstralSpec.ADSFront;bLegIrons=true;}
+         else if(Path==M1911DeadeyeBounty::MeshPath||Path==M1911DeadeyeBounty::LeftMeshPath){LegRear=M1911DeadeyeBounty::ADSRearRoot;LegFront=M1911DeadeyeBounty::ADSFrontRoot;bLegIrons=true;}
++        else if(G18Pulse18::IronPoints(Cast<USkeletalMeshComponent>(&Weapon),LegRear,LegFront))bLegIrons=true;
+         else if(PitViperVenomBite::IronPoints(Cast<USkeletalMeshComponent>(&Weapon),LegRear,LegFront))bLegIrons=true;
+     }
+     const FVector Front=SVCH?Root.TransformPosition(SVCHWeaponAssets::FrontSight):M249?Root.TransformPosition(M249WeaponAssets::IronFrontSight):Saiga?Root.TransformPosition(Saiga12KWeaponAssets::Front):

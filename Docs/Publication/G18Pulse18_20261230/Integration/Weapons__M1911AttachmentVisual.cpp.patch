@@ -1,0 +1,32 @@
+--- a/Source/FPSGAME/Weapons/M1911AttachmentVisual.cpp
++++ b/Source/FPSGAME/Weapons/M1911AttachmentVisual.cpp
+@@ -1,4 +1,5 @@
+ #include "G18WeaponAssets.h"
++#include "G18Pulse18.h"
+ #include "../FPSGAMECharacter.h"
+ #include "M1911WeaponAssets.h"
+ #include "M1911SplitBolt.h"
+@@ -39,8 +40,9 @@
+ {
+     const bool bDesertEagle = IsDesertEagleWeapon();
+     const FName MountBone(TEXT("WPN_Slide"));
++    const bool bPulseOptic = IsG18Weapon() && Variant == G18Pulse18::OpticId;
+     const bool bSB2Optic = IsNightjarWeapon() && Variant == M1911SplitBolt::OpticId;
+-    const bool Enabled = bInventoryWeaponReady && (Variant == TEXT("holographic") || Variant == TEXT("panoramic_red_dot") || bSB2Optic);
++    const bool Enabled = bInventoryWeaponReady && (Variant == TEXT("holographic") || Variant == TEXT("panoramic_red_dot") || bSB2Optic || bPulseOptic);
+     if (bDesertEagle && AKMViewmodel)
+     {
+         DesertEagleFerro::SetOpticSeat(AKMViewmodel, Enabled);
+@@ -99,6 +101,12 @@
+             DesertEagleFerro::ApplyOpticSaddleFinish(HolographicOptic.Get(), AKMViewmodel.Get());
+         }
+     }
++    if (!Enabled && HolographicOptic && HolographicOptic->GetStaticMesh()
++        && HolographicOptic->GetStaticMesh()->GetPathName()==G18Pulse18::OpticMeshPath)
++    {
++        HolographicOptic->DestroyComponent();
++        HolographicOptic=nullptr;
++    }
+     if (bHolographicOptic != Enabled || OpticVariant != Variant) bSightCalibrated = false;
+     bHolographicOptic = Enabled;
+     OpticVariant = Enabled ? Variant : FString();

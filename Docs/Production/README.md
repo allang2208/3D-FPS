@@ -255,6 +255,8 @@ ASH-12 蚀日与蔷薇线的枪身、配件、空仓动作、联机效果及 C �
 
 ## 已登记的功能
 
+**G18「追猎脉动」· R30 定稿（2026-12-30）**　[模型、手枪标记弹与发布入口](../../Tools/Weapons/G18Pulse18_20261229/README.md) · [联机与特效接入](../Publication/G18Pulse18_20261230/Integration.md) · [仓库边界与同盘恢复](../Publication/G18Pulse18_20261230/README.md) · 正式包 `/Game/Weapons/G18/Pulse18_20261229/`，保留独立发射器、九套手势、R29 满层和处决声音、R30 能量粒子。
+
 **赛博朋克海湾公寓 R29 定稿（2026-12-27）**　`/Game/GameMaps/L_CyberpunkApartment` 保留第八轮 `967111b718ab` 及收尾优化，沿用 R23 水面。正式包在 `/Game/Props/ApartmentR22` 至 `ApartmentR29`，按[终版清单](../../SourceAssets/ApartmentCloseout_20261227/final.json)区分在用包和坐卧配置引用。联机出生见 `Source/FPSGAME/FPSGAMEGameMode.cpp`、`SceneSpawnValidation.cpp`。[制作与检查](../../SourceAssets/ApartmentCloseout_20261227/README.md) · [逐件模型](../../SourceAssets/ApartmentCloseout_20261227/meshes.csv) · [联机记录](../../SourceAssets/ApartmentCloseout_20261227/udp.json)。本地保留 R29 一份恢复地图。R28、退役包和检查图按 `F:/FPSGAMEData/ArtProduction/Apartment/ApartmentCloseout_20261227/FinalRetention/` 的回执从 Y 盘 trash 找回。
 
 | 功能 | 编辑与接入入口 | 正式路径与恢复线索 |

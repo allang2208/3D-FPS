@@ -1,0 +1,38 @@
+--- a/Source/FPSGAME/Weapons/PistolDualWieldAim.cpp
++++ b/Source/FPSGAME/Weapons/PistolDualWieldAim.cpp
+@@ -1,4 +1,5 @@
+ #include "PistolDualWieldComponent.h"
++#include "G18Pulse18.h"
+ #include "M1911DeadeyeBounty.h"
+ #include "PitViperVenomBite.h"
+ #include "M1911SplitBolt.h"
+@@ -68,10 +69,10 @@
+         H.Anim->LonePistolSightFront=LeftOpticFront;
+         H.Anim->LonePistolSightUp=LeftOpticUp;
+     }
+-    else if(PitViperVenomBite::LongOn(H.Mesh))
++    else if(PitViperVenomBite::LongOn(H.Mesh) || G18Pulse18::On(H.Mesh))
+     {
+         FVector Rear,Front;
+-        if(!PitViperVenomBite::IronPoints(H.Mesh,Rear,Front))return;
++        if(!G18Pulse18::IronPoints(H.Mesh,Rear,Front) && !PitViperVenomBite::IronPoints(H.Mesh,Rear,Front))return;
+         H.Anim->LonePistolSightBone=TEXT("WPN_root");
+         H.Anim->LonePistolOpticMount=FTransform::Identity;
+         H.Anim->LonePistolSightRear=Rear;
+@@ -101,14 +102,14 @@
+     // Magnified overlays are camera-centred, as in the right-hand single rig.
+     if(Player->HasPhysicalScopeOptic())return Forward;
+     const auto* Optic=LeftOptic.Get();
+-    if(const auto* OpticSM=Cast<UStaticMeshComponent>(Optic); OpticSM && OpticSM->GetStaticMesh() && (OpticSM->GetStaticMesh()->GetPathName()==M1911SplitBolt::OpticMeshPath))
++    if(const auto* OpticSM=Cast<UStaticMeshComponent>(Optic); OpticSM && OpticSM->GetStaticMesh() && (OpticSM->GetStaticMesh()->GetPathName()==M1911SplitBolt::OpticMeshPath || OpticSM->GetStaticMesh()->GetPathName()==G18Pulse18::OpticMeshPath))
+     {
+         const FVector OpticFwd=OpticSM->GetComponentTransform().TransformVectorNoScale(FVector::ForwardVector).GetSafeNormal();
+         if(!OpticFwd.IsNearlyZero())return OpticFwd;
+     }
+     FVector VenomRear,VenomFront;
+     const FVector Point=Optic?Optic->GetComponentTransform().TransformPosition(LeftOpticFront)
+-        :(PitViperVenomBite::IronPoints(Hands[1].Mesh,VenomRear,VenomFront))
++        :(G18Pulse18::IronPoints(Hands[1].Mesh,VenomRear,VenomFront) || PitViperVenomBite::IronPoints(Hands[1].Mesh,VenomRear,VenomFront))
+             ?Hands[1].Mesh->GetSocketTransform(TEXT("WPN_root")).TransformPosition(VenomFront)
+         :M1911DeadeyeBounty::InstalledOn(Hands[1].Mesh)
+             ?Hands[1].Mesh->GetSocketTransform(TEXT("WPN_root")).TransformPosition(M1911DeadeyeBounty::ADSFrontRoot)

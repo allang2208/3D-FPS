@@ -1,0 +1,33 @@
+--- a/Source/FPSGAME/Weapons/PistolDualWieldComponent.cpp
++++ b/Source/FPSGAME/Weapons/PistolDualWieldComponent.cpp
+@@ -1,4 +1,6 @@
+ #include "PistolDualWieldComponent.h"
++#include "G18HuntComponent.h"
++#include "G18ReloadReturn.h"
+ #include "SuppressorAssets.h"
+ #include "PistolDualEquipmentPrivate.h"
+ using namespace DualPistolEquipment;
+@@ -1401,9 +1403,9 @@
+             H.Action==H.Clips.FindRef(TEXT("yield")) || H.Action==H.Clips.FindRef(TEXT("yield_empty"));
+         if(Inspecting || (bTwoHandedLone && H.Reloading))
+         {
+-            const float Tail=Inspecting?.10f:(H.SourceLength>2.8f?.16f:.125f);
+-            H.Anim->ActionAlpha=FMath::Min(FMath::SmoothStep(0.f,Inspecting?.07f:.035f,BlendAge),
+-                FMath::SmoothStep(0.f,Tail,H.Action->GetPlayLength()-H.ActionTime));
++            const float Return=Inspecting?FMath::SmoothStep(0.f,.10f,H.Action->GetPlayLength()-H.ActionTime):
++                G18ReloadReturn::Weight(H.ActionTime,H.Action->GetPlayLength(),H.Action==H.Clips.FindRef(TEXT("reload_empty")));
++            H.Anim->ActionAlpha=FMath::Min(FMath::SmoothStep(0.f,Inspecting?.07f:.035f,BlendAge),Return);
+         }
+     }
+     // Carry the whole paired revolver rig down, but let its cylinder and
+@@ -1519,7 +1521,9 @@
+         MixedWalkWeight=FMath::FInterpConstantTo(MixedWalkWeight,Presented,Delta,1.f/.115f);
+     }
+     Offset+=FVector(-2,0,-6)*Player->DodgePresentationWeight();
+-    const float WalkLayer=Mixed?MixedWalkWeight:RevolverReload?ActionRelease:(!H.Action?1.f:0.f);
++    const float FeedSway=Player->Hunt?
++        1.f-.72f*Player->Hunt->FeedMotionWeight(Index):1.f;
++    const float WalkLayer=(Mixed?MixedWalkWeight:RevolverReload?ActionRelease:(!H.Action?1.f:0.f))*FeedSway;
+     Offset+=FVector(.10f*FMath::Sin(2*HandPhase)*Walk,.24f*FMath::Cos(HandPhase)*Walk,
+         .15f*FMath::Sin(Clock*1.9f)*(1-H.Sprint)*(1.f-ADS)-.24f*FMath::Cos(2*HandPhase)*Walk)*WalkLayer;
+     // Shot recoil: one spring set per hand, sampled through the same

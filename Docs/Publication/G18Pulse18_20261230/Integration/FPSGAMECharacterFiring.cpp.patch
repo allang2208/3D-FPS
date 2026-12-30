@@ -1,0 +1,128 @@
+--- a/Source/FPSGAME/FPSGAMECharacterFiring.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterFiring.cpp
+@@ -1,4 +1,7 @@
+ #include "FPSGAMECharacter.h"
++#include "Weapons/G18Pulse18.h"
++#include "Weapons/PulseResonanceComponent.h"
++#include "Weapons/G18HuntComponent.h"
+ #include "Weapons/M1911MagazineVisual.h"
+ #include "Weapons/M16MW19.h"
+ #include "Weapons/QBZ191HeatComponent.h"
+@@ -217,7 +220,8 @@
+     const auto* Heat=bUseQBZ191?FindComponentByClass<UQBZ191HeatComponent>():nullptr;
+     const double ThermalInterval=Heat?Heat->IntervalScale(ActiveInventoryWeapon):1.;
+     const auto* Vent=bUseQBZ191?FindComponentByClass<UQBZ191VentComponent>():nullptr;
+-    return Clamped*ThermalInterval*(Vent?Vent->IntervalScale(ActiveInventoryWeapon):1.)/LightningHaste::ActionSpeed(this);
++    const float HuntRate=UPulseResonanceComponent::Rate(this,IsG18Weapon() && G18Pulse18::On(AKMViewmodel));
++    return Clamped*ThermalInterval*(Vent?Vent->IntervalScale(ActiveInventoryWeapon):1.)/(LightningHaste::ActionSpeed(this)*HuntRate);
+ }
+
+ void AFPSGAMECharacter::UpdateTurboRamp(float DeltaSeconds)
+@@ -354,6 +358,14 @@
+         CancelEnergySemiCharge();
+     }
+
++    // Never accumulate catch-up rounds, or restart the fire interval on
++    // every tick while the selected launcher is awaiting its receipt.
++    if(IsPistolWeapon() && Hunt && Hunt->AwaitingMarker(ActiveInventoryWeapon))
++    {
++        NextAllowedShotTime=FMath::Max(NextAllowedShotTime,Now);
++        return;
++    }
++
+     // At 500 RPM, the world's default 0.4 s maximum delta has at most four due
+     // shots. Process every eligible event, keeping the fractional cadence phase.
+     for (int32 I = 0; I < MaxFireCatchUpShots && bFireHeld && Now + 1.e-6 >= NextAllowedShotTime; ++I)
+@@ -416,6 +428,12 @@
+     if (bUseQBZ191)
+         if (const auto* LockHeat = FindComponentByClass<UQBZ191HeatComponent>(); LockHeat && LockHeat->IsFiringBlocked(ActiveInventoryWeapon))
+             return;
++    if(IsPistolWeapon() && Hunt && Hunt->FireMarker(ActiveInventoryWeapon,AKMViewmodel,bFireHeld))
++    {
++        bPistolShotPending=false;
++        NextAllowedShotTime=Now+EffectiveFireInterval();
++        return;
++    }
+     if(NeedsReloadCycle())
+     {
+         if(IsShieldThrowBlockingLeftHand())
+@@ -769,6 +787,11 @@
+     // if combined with Convergence enchantment, total converged damage splits evenly across the 5 beams.
+     auto Training=ColdSteelSkills::Snapshot(this,ShotItem,true);
+     Training.bFerroSingleRound=bSingleRound;
++    const bool bScatterShot=bHandCannon && !bSingleRound;
++    Training.PelletsPerTrigger=bScatterShot?DesertEagleFerro::PelletCount:1;
++    FVector GuidedPoint=FVector::ZeroVector;
++    const bool bGuided=Training.bMarkerLauncher && Hunt && Hunt->Guidance(GuidedPoint).IsValid();
++    TArray<FVector,TInlineAllocator<DesertEagleFerro::PelletCount>> Volley;
+     // Use the same live panel for the reveal shot and the first shot after expiry.
+     const float DamageAtLaunch = bHK416SilentHunterInstalled && ShotItem && Training.DamagePanel.Total()>0.
+         ? float(Training.DamagePanel.Total()*ShotProfile->AmmoDamageMultiplier(*ShotItem)) : DamagePerShot;
+@@ -853,7 +876,9 @@
+     Params.bReturnFaceIndex = true; // Reuse the hit triangle for cosmetic surface selection; no extra trace.
+     FHitResult AimHit;
+     const bool bAimHit = !bAstralOrreryShot && RangedAttackQuery::LineTraceSingle(GetWorld(), this, AimHit, TraceStart, TraceStart + PelletDirection * TraceDistance, ECC_Visibility, Params);
+-    const FVector AimTarget = bAstralOrreryShot ? (Muzzle + AstralCenterAxis * TraceDistance) : (bAimHit ? AimHit.ImpactPoint : TraceStart + PelletDirection * TraceDistance);
++    FVector AimTarget = bAstralOrreryShot ? (Muzzle + AstralCenterAxis * TraceDistance) : (bAimHit ? AimHit.ImpactPoint : TraceStart + PelletDirection * TraceDistance);
++    if(bGuided)AimTarget=Muzzle+(GuidedPoint-Muzzle).GetClampedToMaxSize(TraceDistance);
++    if(bScatterShot && GetNetMode()!=NM_Standalone)Volley.Add(AimTarget);
+     // A muzzle beyond a wall must not damage targets through it, even if the camera can see them.
+     bool bHit = DNWard::Trace(GetWorld(), this, Hit, TraceStart, Muzzle, ECC_Visibility, Params);
+     bLastShotMuzzleBlocked = bHit;
+@@ -935,10 +960,15 @@
+                 GetWorld(),this,Cover,Muzzle,AimTarget,ECC_Visibility,Params))
+                 PyreWakeEnd=Cover.ImpactPoint;
+         }
++    }
++    // Send a single shot event once all six real sight traces are available.
++    if(Pellet==(bScatterShot?PelletCount-1:0))
++    {
+         if(auto* Body=FindComponentByClass<UFPSPlayerBodyComponent>())
+             Body->ReportGunShot(0,ReplicatedShotSound,AKMSource::FireVolume*(RifleVariants.IsEmpty()&&IsPistolWeapon()?1.5f:1.f)*WeaponAudioGain,
+                 ShotPitch,bIsAiming,BeamEnd,(!bBeamShot&&!bLastShotMuzzleBlocked)?(bPyreGoldenShot?&PyreWakeEnd:&AimTarget):nullptr,
+-                ProjectileSpeedCM,ConvergenceParams.Enabled,bPyreGoldenShot,bAstralOrreryShot?uint8(AstralVolleyCount):0,bSingleRound);
++                ProjectileSpeedCM,ConvergenceParams.Enabled,bPyreGoldenShot,bAstralOrreryShot?uint8(AstralVolleyCount):0,bSingleRound,
++                bGuided,MakeConstArrayView(Volley));
+     }
+     // Keep the pre-damage surface even if a lethal bullet destroys its target.
+     const FViperImpact VenomImpact=bHit && Training.bVenomBite
+@@ -1033,6 +1063,30 @@
+     RecordSpreadShot(Now,PreciseSuper90Aim);
+ }
+
++void UG18HuntComponent::MarkerImpulse(int32 Hand,const FString& Instance)
++{
++    auto* P=Player();
++    if(!P->IsLocallyControlled() || Hand<0 || Hand>1 || ResolveHand(Hand)!=Hand ||
++        PulseId(Hand)!=Instance || P->IsSwitchingWeapon())return;
++    const double Now=GetWorld()->GetTimeSeconds();
++    const FWeaponHandling Tuning=P->HasOffhandPistol()
++        ?ColdSteelCombat::ComposureHandling(P,P->DualPistols->Hand(Hand).Stats.Handling)
++        :P->FeedbackHandlingAt(P->StabilityGripFireAlpha(Now));
++    const float Ads=P->GetWeaponADSFactor();
++    const float Gain=ColdSteelCombat::ComposureRecoilMultiplier(P);
++    auto& Kick=Kicks[Hand];
++    Kick.At=Now;Kick.Instance=Instance;
++    Kick.Scale=FMath::Clamp(Tuning.RecoilScale*Gain,0.f,1.5f)*FMath::Lerp(1.f,.57f,Ads);
++    // Use the existing camera spring, never the automatic-fire spread or
++    // magazine/slide state. Mark selection and projectile direction are final.
++    const float Shake=FMath::Max(0.f,CameraShakeScale.GetValueOnGameThread())*Tuning.ShakeScale*Gain
++        *FMath::Lerp(1.f,.68f,Ads)*(P->IsDualWieldingPistols()?.78f:1.f);
++    P->CameraKickPitchVelocity+=.332f*Shake;
++    P->CameraKickYawVelocity+=(Hand?-.053f:.053f)*Shake*Tuning.HorizontalRecoilScale;
++    P->FOVPunch=FMath::Max(P->FOVPunch,.92f*Shake);
++    P->FireTrauma=FMath::Min(1.f,P->FireTrauma+.113f*Shake);
++}
++
+ void AFPSGAMECharacter::ApplyShotFeedback(bool bPairedShot)
+ {
+     const double VisualNow=GetWorld()->GetTimeSeconds();
+@@ -1328,7 +1382,7 @@
+     {
+         // True optical-infinity collimated reflex (SB2 Micro-Reflex): chevron apex p=(0,0) projects
+         // strictly along the optic's local +X bore axis (SightRear -> SightFront) with zero parallax.
+-        if ((OpticVariant == M1911SplitBolt::OpticId) && HolographicOptic)
++        if ((OpticVariant == M1911SplitBolt::OpticId || OpticVariant == G18Pulse18::OpticId) && HolographicOptic)
+         {
+             const FVector OpticFwd = HolographicOptic->GetComponentTransform()
+                 .TransformVectorNoScale(FVector::ForwardVector).GetSafeNormal();

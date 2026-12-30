@@ -92,7 +92,7 @@ float CombatFormulaRuntime::MitigateMonster(AActor* Target,float Damage,const UD
         const auto* Field=Target->FindComponentByClass<UCombatStatusFormula>();
         const auto* SourceStatus=UCombatStatusFormula::ForDamageSource(Source);
         const double Direct=Damage*EclipseMultiplier*(SourceStatus?SourceStatus->WeaknessDamageMultiplier():1.f)*(Field?Field->ZhenmoDamageMultiplier():1.f);
-        const double Hit=UIlluminationMarkComponent::ApplyBonus(Target,Direct);
+        const double Hit=Field?Field->ApplyMarkedDamage(Direct):UIlluminationMarkComponent::ApplyBonus(Target,Direct);
         return Applied(bGuaranteed ? CoreCombatFormula::CriticalDamage(Hit,SourceBonus()) : Hit);
     }
     if(ActiveWeaponHit&&ActiveWeaponHit->Target==Target&&!ActiveWeaponHit->bResolved&&!IsMagic(Type))

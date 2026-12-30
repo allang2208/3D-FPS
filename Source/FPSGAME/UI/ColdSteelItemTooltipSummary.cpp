@@ -915,7 +915,7 @@ void CompleteColdSteelTooltipSummary(const FColdSteelItem& Item,UColdSteelStatus
         auto IsSlotActiveForItem = [&](const FString& SlotKey) -> bool
         {
             if(!ModWeapon->Allowed.Contains(SlotKey))return false;
-            if(SlotKey==TEXT("muzzle") && IntegratedMuzzleRules::LockReason(Item.Definition,InstalledParts))return false;
+            if(IntegratedSlotRules::LockReason(Item.Definition,InstalledParts,SlotKey))return false;
             if(HK416SilentHunter::BlocksSlot(SlotKey) && HK416SilentHunter::IsInstalledParts(Item.Definition,InstalledParts))return false;
             if(HK416HeavyHydraulic::BlocksSlot(SlotKey) && HK416HeavyHydraulic::IsInstalledParts(Item.Definition,InstalledParts))return false;
             if(SlotKey==TacticalDeviceVariants::SecondarySlot &&

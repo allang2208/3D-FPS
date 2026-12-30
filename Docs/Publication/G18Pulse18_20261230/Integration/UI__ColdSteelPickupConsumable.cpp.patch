@@ -1,0 +1,11 @@
+--- a/Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp
++++ b/Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp
+@@ -297,7 +297,7 @@
+         Body->SetBoxExtent((Bounds.BoxExtent*Scale).ComponentMax(FVector(6.f)));
+         return true;
+     }
+-    if(ColdSteelInventory::IsAfternoonNotebook(Item)||Id==TEXT("astral_orrery_core")||Id==TEXT("equipment_blueprint_book")||Id==TEXT("engineering_materials")||Id==TEXT("golden_high_energy_crystal_block")||
++    if(ColdSteelInventory::IsAfternoonNotebook(Item)||Id==TEXT("g18_pulse_marker")||Id==TEXT("astral_orrery_core")||Id==TEXT("equipment_blueprint_book")||Id==TEXT("engineering_materials")||Id==TEXT("golden_high_energy_crystal_block")||
+         Id==TEXT("ue_xm108_frag_grenade")||Id==TEXT("ue_m440_incendiary_grenade")||Id==TEXT("ue_m84x_stun_grenade")||
+         Id==TEXT("baguette_bread")||Id==TEXT("bread")||Id==TEXT("soda_can")||Id==TEXT("beer_dalishi")||CampfireFood::Contains(Id)||bDocumentCollectible||bMaintenanceCollectible||bServerCollectible||bAlchemyMaterial||bIncinerationCollectible||bLivingCollectible||bWoodCore||bCavernForageMushroom)
+     {

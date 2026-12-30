@@ -14214,5 +14214,183 @@
         "value": "战术挂件"
       }
     ]
+  },
+  "mod_plan_shared_tactical_smart_marker_launcher": {
+    "id": "mod_plan_shared_tactical_smart_marker_launcher",
+    "name": "改造设计图·智能标记子弹发射器",
+    "type": "传说改造件设计图",
+    "category": "blueprint",
+    "rarity": "legendary",
+    "grade": "legendary",
+    "modification_tier": "legendary",
+    "mod_slot": "tactical",
+    "mod_option": "smart_marker_launcher",
+    "mod_option_name": "智能标记子弹发射器",
+    "mod_slot_label": "战术挂件",
+    "mod_weapons": [
+      "ue_g18",
+      "ue_m1911",
+      "ue_pit_viper2011",
+      "ue_desert_eagle",
+      "ue_dan_wesson715",
+      "ue_rsh12"
+    ],
+    "mod_scope_label": "手枪",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 800,
+    "sell_souls": 400,
+    "icon": "Icons/WovenScroll/mod_blueprint_legendary.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_legendary.png",
+    "icon_fallback": "改造设计图·智能标记子弹发射器",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignRed.MI_DesignRed",
+    "desc": "红绳封装的传说改造件设计图。使用后记入《设计图册》，解锁六款手枪共用的「智能标记子弹发射器」。可在工匠改造台独立选装。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "传说级改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "手枪"
+      },
+      {
+        "name": "安装槽位",
+        "value": "战术挂件"
+      }
+    ]
+  },
+  "mod_plan_ue_g18_body_g18_pulse18": {
+    "id": "mod_plan_ue_g18_body_g18_pulse18",
+    "name": "改造设计图·G18·追猎脉动",
+    "type": "传说改造件设计图",
+    "category": "blueprint",
+    "rarity": "legendary",
+    "grade": "legendary",
+    "modification_tier": "legendary",
+    "mod_slot": "body",
+    "mod_option": "g18_pulse18",
+    "mod_option_name": "追猎脉动",
+    "mod_slot_label": "枪身主体",
+    "mod_weapons": [
+      "ue_g18"
+    ],
+    "mod_scope_label": "G18",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 800,
+    "sell_souls": 400,
+    "icon": "Icons/WovenScroll/mod_blueprint_legendary.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_legendary.png",
+    "icon_fallback": "改造设计图·G18·追猎脉动",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignRed.MI_DesignRed",
+    "desc": "红绳封装的 G18 传说枪身设计图。使用后记入《设计图册》，同步解锁工匠改造台的「追猎脉动」枪身和 P18 微型反射镜，可独立选装。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "传说级改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "G18"
+      },
+      {
+        "name": "安装槽位",
+        "value": "枪身主体"
+      }
+    ]
+  },
+  "mod_plan_ue_g18_optic_g18_p18_reflex": {
+    "id": "mod_plan_ue_g18_optic_g18_p18_reflex",
+    "name": "改造设计图·G18·P18 微型反射镜",
+    "type": "特殊改造件设计图",
+    "category": "blueprint",
+    "rarity": "mythic",
+    "grade": "mythic",
+    "modification_tier": "special",
+    "mod_slot": "optic",
+    "mod_option": "g18_p18_reflex",
+    "mod_option_name": "P18 微型反射镜",
+    "mod_slot_label": "瞄具",
+    "mod_weapons": [
+      "ue_g18"
+    ],
+    "mod_scope_label": "G18",
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 9,
+    "maxStack": 9,
+    "inventory_unit": "卷",
+    "price": 360,
+    "sell_souls": 180,
+    "icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "ue_icon": "Icons/WovenScroll/mod_blueprint_special.png",
+    "icon_fallback": "改造设计图·G18·P18 微型反射镜",
+    "world_mesh": "/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll",
+    "world_material": "/Game/Items/MagicScroll/Woven/MI_DesignGold.MI_DesignGold",
+    "desc": "金绳封装的 G18 专属瞄具设计图。使用后解锁 P18 微型反射镜，适配原厂和脉冲枪身。学会脉冲枪身设计图也会解锁此镜。",
+    "stats": [
+      {
+        "name": "改造档位",
+        "value": "特殊改造"
+      },
+      {
+        "name": "适用武器",
+        "value": "G18"
+      },
+      {
+        "name": "安装槽位",
+        "value": "瞄具"
+      }
+    ]
+  },
+  "g18_pulse_marker": {
+    "id": "g18_pulse_marker",
+    "name": "智能标记子弹",
+    "category": "material",
+    "type": "弹药",
+    "rarity": "legendary",
+    "price": 160,
+    "grid_w": 1,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 100,
+    "maxStack": 100,
+    "inventory_unit": "枚",
+    "icon": "Icons/g18_pulse_marker.png",
+    "ue_icon": "Icons/g18_pulse_marker.png",
+    "icon_fallback": "智能标记子弹",
+    "world_mesh": "/Game/Weapons/G18/Pulse18_20261229/SM_P18_Tracker.SM_P18_Tracker",
+    "desc": "智能标记子弹发射器专用。按 V 在原有开火模式和标记弹之间循环，切换模式保留已装填的标记弹。发射后返回上一个常规模式。后续弹丸沿各自的随机弧线追踪最近标记的敌人部位或硬表面着弹点，可暴击。",
+    "description": "智能标记子弹发射器专用。按 V 在原有开火模式和标记弹之间循环，切换模式保留已装填的标记弹。发射后返回上一个常规模式。后续弹丸沿各自的随机弧线追踪最近标记的敌人部位或硬表面着弹点，可暴击。",
+    "stats": [
+      {
+        "name": "适配挂件",
+        "value": "智能标记子弹发射器（仅限手枪）"
+      },
+      {
+        "name": "收纳规则",
+        "value": "背包或夹层 · 1×1 · 堆叠 100 枚"
+      },
+      {
+        "name": "制作途径",
+        "value": "枪械工作台 · 弹药制造"
+      },
+      {
+        "name": "标记",
+        "value": "敌人受到伤害 +15% · 硬表面记录落点 · 持续 10 秒"
+      }
+    ]
   }
 }

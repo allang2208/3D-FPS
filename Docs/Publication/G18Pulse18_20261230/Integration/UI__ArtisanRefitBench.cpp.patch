@@ -1,0 +1,11 @@
+--- a/Source/FPSGAME/UI/ArtisanRefitBench.cpp
++++ b/Source/FPSGAME/UI/ArtisanRefitBench.cpp
+@@ -532,7 +532,7 @@
+ bool UM4GunsmithWidget::FitsWorkbenchChoice(const FString& SlotKey,const FString& Id) const
+ {
+     const auto* G=Model();
+-    if(SlotKey==TEXT("muzzle") && IntegratedMuzzleRules::LockReason(G->Definition(),G->Draft()))return false;
++    if(IntegratedSlotRules::LockReason(G->Definition(),G->Draft(),SlotKey))return false;
+     if(G->Definition()==ASH12Eclipse::Weapon)
+     {
+         const FString Body=G->Draft().FindRef(ASH12Eclipse::Slot);

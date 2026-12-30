@@ -1,0 +1,26 @@
+--- a/Source/FPSGAME/FPSGAMECharacterAmmo.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterAmmo.cpp
+@@ -1,4 +1,5 @@
+ #include "FPSGAMECharacter.h"
++#include "Weapons/G18HuntComponent.h"
+ #include "Items/FPSPotionUseComponent.h"
+ #include "Weapons/Throwables/FPSThrowableComponent.h"
+ #include "FPSGAMEPlayerController.h"
+@@ -44,6 +45,17 @@
+     UFPSThrowableComponent::DropHandheldForOtherAction(this);
+     InterruptWeaponInspection();
+     if(bReloadInputHeld||IsAmmoWheelOpen())return;
++    FG18AmmoView Marker;
++    if(Hunt)
++    {
++        const bool MainMarked=Hunt->ReadFeed(0,Marker);
++        const bool OffMarked=IsDualWieldingPistols() && Hunt->ReadFeed(1,Marker);
++        if(MainMarked || OffMarked)
++        {
++            if(IsDualWieldingPistols() && MainMarked!=OffMarked)ReloadPressed();
++            return;
++        }
++    }
+     const auto* PC=Cast<APlayerController>(Controller);
+     if(!PC||PC->bShowMouseCursor||AFPSGAMEPlayerController::BlocksOngoingActions(PC))return;
+     auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();

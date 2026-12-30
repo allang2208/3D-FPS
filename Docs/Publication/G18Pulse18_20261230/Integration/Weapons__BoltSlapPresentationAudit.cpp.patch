@@ -1,0 +1,22 @@
+--- a/Source/FPSGAME/Weapons/BoltSlapPresentationAudit.cpp
++++ b/Source/FPSGAME/Weapons/BoltSlapPresentationAudit.cpp
+@@ -6,6 +6,11 @@
+ #include "../Characters/FPSArmJointCorrectiveComponent.h"
+ #include "FPSGunplayAnimInstance.h"
+ #include "G18HuntComponent.h"
++#include "G18PulseArc.h"
++#include "SmartMarkerLauncher.h"
++#include "PistolDualWieldComponent.h"
++#include "StaticMeshResources.h"
++#include "Serialization/MemoryWriter.h"
+ #include "M4HK416BoltSlapPresentation.h"
+ #include "Animation/AnimSequence.h"
+ #include "Camera/CameraComponent.h"
+@@ -231,6 +236,7 @@
+             PC->PlayerCameraManager->UpdateCamera(Dt);
+     };
+
++#include "SmartFeedCapture.inl"
+ #include "MW19InspectGripAudit.inl"
+ #include "MW19SlapTrace.inl"
+     if (FParse::Param(*Params, TEXT("M16IdleAudit")))

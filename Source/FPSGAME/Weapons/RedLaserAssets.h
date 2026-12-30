@@ -52,6 +52,8 @@ namespace RedLaserAssets
     // Keep Package() as the complete source catalogue for the editor reimport tools.
     inline FString EquippedPackage(const FSeat& Seat,bool Secondary,const FString& Kind)
     {
+        if(Kind==SmartMarkerLauncher::Id)
+            return !Secondary && SmartMarkerLauncher::Supports(Seat.Definition)?FString(SmartMarkerLauncher::Mesh):FString();
         if(Kind==SecondaryShield::Id)
         {
             const FString Weapon(Seat.Definition);
@@ -89,6 +91,8 @@ namespace RedLaserAssets
     inline FString ForParts(const FString& Definition,const FString& Body,bool Secondary,const FString& Kind)
     {
         if(!TacticalDeviceVariants::IsDevice(Kind))return FString();
+        if(Kind==SmartMarkerLauncher::Id)
+            return !Secondary && SmartMarkerLauncher::Supports(Definition)?FString(SmartMarkerLauncher::Mesh):FString();
         if(Definition==TEXT("ue_m249"))return RailLockAssets::ForParts(Definition,Body,Secondary,Kind);
         const FSeat* Base=nullptr;
         for(const FSeat& Entry:Seats)

@@ -1,0 +1,10 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerState.h
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerState.h
+@@ -155,6 +155,7 @@
+     void RequestPistolShot(uint32 Sequence,const FString& Instance,int32 ActiveSlot,int32 Rounds,bool bSingleRound);
+     bool RequestPistolReload(const FString& Instance,const FString& Ammo);
+     void CancelPistolReload(const FString& Instance);
++    bool HasGunReload(const FString& Instance) const {return PistolReloads.Contains(Instance);}
+     bool IsPistolReloadPending(const FString& Instance) const {return PistolPendingReloads.Contains(Instance);}
+     bool IsPistolServerReady(const FString& Instance) const {return PistolServerWeapons.Contains(Instance);}
+     UFUNCTION(Server,Reliable) void ServerPistolReload(uint32 Serial,const FString& Instance,const FString& Ammo,int32 ActiveSlot,APawn* SourcePawn);

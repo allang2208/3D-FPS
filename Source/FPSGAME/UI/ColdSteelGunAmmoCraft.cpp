@@ -221,7 +221,12 @@ void UColdSteelGunAssemblyWidget::RefreshAmmoCard()
                 BagHave,*UnitLabel,R->OutputCount,*UnitLabel));
             Set(AmmoActionLabel,FString::Printf(TEXT("制作 %lld %s"),R->OutputCount*AmmoBatch,*UnitLabel));
             Set(AmmoDescription,ColdSteelInventory::Text(NonPouchItem,TEXT("desc")));
-            if(R->Output==TEXT("astral_orrery_core"))
+            if(R->Output==TEXT("g18_pulse_marker"))
+            {
+                Set(AmmoEffects,TEXT("标记 10 秒 · 敌人受到伤害 +15% · 追踪弹可暴击\n硬表面可标记着弹点。发射后切回原开火模式。"));
+                Set(AmmoCompatibility,TEXT("适配挂件　智能标记子弹发射器（仅限手枪）"));
+            }
+            else if(R->Output==TEXT("astral_orrery_core"))
             {
                 Set(AmmoEffects,TEXT("星陨电浆炮专用充能核心 · 长按 1.5s 发射消耗 1 枚（不消耗枪膛 5.56mm 子弹）\n高额智/精电浆爆炸（随武器强化成长 · 自带 15% 魔穿 · 直击要害必暴击）"));
                 Set(AmmoCompatibility,TEXT("适配枪械：M16A2（星陨仪轨 · 精密星图枪身系统）"));

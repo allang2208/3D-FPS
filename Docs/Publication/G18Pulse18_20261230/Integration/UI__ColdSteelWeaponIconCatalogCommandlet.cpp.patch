@@ -1,0 +1,38 @@
+--- a/Source/FPSGAME/UI/ColdSteelWeaponIconCatalogCommandlet.cpp
++++ b/Source/FPSGAME/UI/ColdSteelWeaponIconCatalogCommandlet.cpp
+@@ -1,4 +1,5 @@
+ #include "ColdSteelWeaponIconCatalogCommandlet.h"
++#include "../Weapons/G18Pulse18.h"
+ #include "ColdSteelWeaponIcons.h"
+ #include "ColdSteelMeleePreview.h"
+ #include "../Weapons/ModularSwordVisual.h"
+@@ -45,11 +46,12 @@
+     const bool bFinishResonanceGrip=FParse::Param(*Params,TEXT("FinishResonanceGrip"));
+     const bool bFinishPrismHandstop=FParse::Param(*Params,TEXT("FinishPrismHandstop"));
+     const bool bFinishSD01=FParse::Param(*Params,TEXT("FinishSD01"));
+-    if(bFinishSD01||bFinishBlessed||bFinishRed||bFinishFlashlight||bQBZLights||bFinishMuzzleBrakes||bFinishSuppressors||bFinishCantedGrip||bFinishVerticalGrips||bFinishPanoramicRedDot||bFinishResonanceGrip||bFinishPrismHandstop)
+-    {
+-        if(int32(bFinishSD01)+int32(bFinishBlessed)+int32(bFinishRed)+int32(bFinishFlashlight)+int32(bQBZLights)+int32(bFinishMuzzleBrakes)+int32(bFinishSuppressors)+int32(bFinishCantedGrip)+int32(bFinishVerticalGrips)+int32(bFinishPanoramicRedDot)+int32(bFinishResonanceGrip)+int32(bFinishPrismHandstop)!=1)return 10;
+-        extern int32 FinishFittedLaserAssets(bool bBlessed, bool bQBZLights, bool bFlashlight, bool bMuzzleBrakes, bool bSuppressors, bool bCantedGrip, bool bVerticalGrips, bool bPanoramicRedDot, bool bResonanceGrip, bool bPrismHandstop, bool bSD01);
+-        return FinishFittedLaserAssets(bFinishBlessed,bQBZLights,bFinishFlashlight,bFinishMuzzleBrakes,bFinishSuppressors,bFinishCantedGrip,bFinishVerticalGrips,bFinishPanoramicRedDot,bFinishResonanceGrip,bFinishPrismHandstop,bFinishSD01);
++    const bool bMarkerLauncher=FParse::Param(*Params,TEXT("FinishP18Launcher"));
++    if(bMarkerLauncher||bFinishSD01||bFinishBlessed||bFinishRed||bFinishFlashlight||bQBZLights||bFinishMuzzleBrakes||bFinishSuppressors||bFinishCantedGrip||bFinishVerticalGrips||bFinishPanoramicRedDot||bFinishResonanceGrip||bFinishPrismHandstop)
++    {
++        if(int32(bMarkerLauncher)+int32(bFinishSD01)+int32(bFinishBlessed)+int32(bFinishRed)+int32(bFinishFlashlight)+int32(bQBZLights)+int32(bFinishMuzzleBrakes)+int32(bFinishSuppressors)+int32(bFinishCantedGrip)+int32(bFinishVerticalGrips)+int32(bFinishPanoramicRedDot)+int32(bFinishResonanceGrip)+int32(bFinishPrismHandstop)!=1)return 10;
++        extern int32 FinishFittedLaserAssets(bool bBlessed, bool bQBZLights, bool bFlashlight, bool bMuzzleBrakes, bool bSuppressors, bool bCantedGrip, bool bVerticalGrips, bool bPanoramicRedDot, bool bResonanceGrip, bool bPrismHandstop, bool bSD01, bool bMarkerLauncher);
++        return FinishFittedLaserAssets(bFinishBlessed,bQBZLights,bFinishFlashlight,bFinishMuzzleBrakes,bFinishSuppressors,bFinishCantedGrip,bFinishVerticalGrips,bFinishPanoramicRedDot,bFinishResonanceGrip,bFinishPrismHandstop,bFinishSD01,bMarkerLauncher);
+     }
+     FString RailDirectory;
+     if(FParse::Value(*Params,TEXT("ExportRailSources="),RailDirectory))
+@@ -227,6 +229,11 @@
+             BodyParts.Add(PitViperVenomBite::Slot,PitViperVenomBite::VectorId);
+             if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT("_")+PitViperVenomBite::VectorId+TEXT(".png")),FString(),&BodyParts))++Failures;
+         }
++        if(PartOverrides.IsEmpty()&&FParse::Param(*Params,TEXT("WithBodyVariants"))&&Definition==G18Pulse18::Weapon)
++        {
++            TMap<FString,FString> BodyParts;BodyParts.Add(G18Pulse18::Slot,G18Pulse18::Id);
++            if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT("_")+G18Pulse18::Id+TEXT(".png")),FString(),&BodyParts))++Failures;
++        }
+         if(PartOverrides.IsEmpty()&&FParse::Param(*Params,TEXT("WithBodyVariants"))&&Definition==M1911SplitBolt::Weapon)
+         {
+             for(const TCHAR* BodyId:{M1911SplitBolt::Id,M1911DeadeyeBounty::Id})

@@ -1,0 +1,157 @@
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyGunEffects.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyGunEffects.cpp
+@@ -64,6 +64,11 @@
+ #include "../Weapons/M24MW19Assets.h"
+ #include "../Weapons/Super90SpeedloaderAssets.h"
+ #include "../Weapons/G18WeaponAssets.h"
++#include "../Weapons/G18HuntComponent.h"
++#include "../Weapons/SmartMarkerLauncher.h"
++#include "../Weapons/G18PulseArc.h"
++#include "../Weapons/FPSSplitBoltTrailSubsystem.h"
++#include "../Monsters/DrownedNunShield.h"
+ #include "../Weapons/DesertEagleAssets.h"
+ #include "../Weapons/DesertEagleFerroAudio.h"
+ #include "../Weapons/NightjarAssets.h"
+@@ -418,7 +423,8 @@
+ }
+
+ void UFPSPlayerBodyComponent::ReportGunShot(uint8 Hand,USoundBase* Sound,float Volume,float Pitch,bool Aiming,
+-    const FVector* RedRidgeEnd,const FVector* PulseEnd,float SpeedCM,bool bConverged,bool bGoldenWake,uint8 AstralCount,bool bFerroSingle)
++    const FVector* RedRidgeEnd,const FVector* PulseEnd,float SpeedCM,bool bConverged,bool bGoldenWake,uint8 AstralCount,bool bFerroSingle,
++    bool bGuided,TConstArrayView<FVector> Volley)
+ {
+     if(GetNetMode()==NM_Standalone)return;
+     FFPSGunEvent E;E.Hand=Hand;E.Sound=Sound;E.Volume=Volume;E.Pitch=Pitch;E.bAiming=Aiming;
+@@ -428,7 +434,7 @@
+         E.RedRidgeBeam.Position=*RedRidgeEnd;
+     }
+     else if(PulseEnd && !PulseEnd->ContainsNaN() && SpeedCM>0.f && FMath::IsFinite(SpeedCM)
+-        && (!bGoldenWake || !GetOwner()->HasAuthority() || bConverged))
++        && (!bGoldenWake || !GetOwner()->HasAuthority() || bConverged || bGuided))
+     {
+         // Listen hosts already multicast their own golden wake. A client shooter
+         // only predicts it locally, so its existing shot event carries the wake.
+@@ -438,6 +444,14 @@
+         E.Pulse.bConverged=bConverged;
+         E.Pulse.AstralCount=AstralCount;
+         E.Pulse.bFerroSingle=bFerroSingle;
++        E.Pulse.bPulseMarker=bGuided;
++        E.Pulse.bFerroScatter=Volley.Num()==DesertEagleFerro::PelletCount && !bFerroSingle;
++        if(E.Pulse.bFerroScatter)
++        {
++            E.Pulse.End=Volley[0];
++            if(!bGuided)
++                for(int32 I=1;I<Volley.Num();++I)E.Pulse.ScatterEnds.Emplace(Volley[I]);
++        }
+     }
+     if(Character.IsValid()&&Character->IsM24Weapon())E.PumpRate=Character->M24CyclePlayRate();
+     SendGunEvent(E);
+@@ -469,6 +483,7 @@
+     // Super90 has its own accepted-shot multicast and predicted owner effects.
+     if(E.Kind==EFPSGunEvent::Shot&&TubeShotgunAssets::Supports(W.GunDefinition))return;
+     E.Instance=W.GunInstance;E.bSuppressed=W.bGunSuppressed;E.SentAt=ServerClock();E.Sequence=++SentGunSequence;
++    if(E.Pulse.bPulseMarker)E.Pulse.ArcSeed=G18PulseArc::LaunchSeed(uint32(Character->GetShotsFired()),E.Instance);
+     if(E.Kind==EFPSGunEvent::Shot)ServerGunShot(E);else ServerGunMechanical(E);
+ }
+ bool UFPSPlayerBodyComponent::AcceptGunEvent(FFPSGunEvent& E)
+@@ -501,13 +516,41 @@
+             E.Pulse=FFPSGunPulse{};
+         else
+         {
++            const bool bReportedLock=E.Pulse.bPulseMarker;
++            E.Pulse.bPulseMarker=false;
++            if(bReportedLock && Pawn->Hunt && (W.bGunPistol || W.bGunRevolver))
++            {
++                FVector Point;
++                if(Pawn->Hunt->Guidance(Point))
++                {
++                    const auto* Model=ColdSteelAuthority::ForPawn(Pawn);
++                    const auto* Gun=Model?Model->FindItem(E.Instance):nullptr;
++                    if(Gun && SmartMarkerLauncher::Installed(*Gun,Pawn->GetGameInstance()->GetSubsystem<UGunsmithSystem>()))
++                    {
++                        E.Pulse.bPulseMarker=true;
++                        E.Pulse.End=Point;
++                    }
++                }
++            }
+             E.Pulse.SpeedMPS=FMath::Clamp<uint16>(E.Pulse.SpeedMPS,12,4095);
+             E.Pulse.bConverged=E.Hand==0&&Pawn->ConvergenceParams.Enabled&&E.Pulse.bConverged;
+             // A suppressor changes the sound, not the visual. Use the registered
+             // receiver for this hand; never read the observer's own fire selector.
+-            if(E.Pulse.bFerroSingle)
+-                E.Pulse.bFerroSingle=W.GunDefinition==DesertEagleAssets::Definition
++            if(E.Pulse.bFerroSingle || E.Pulse.bFerroScatter)
++            {
++                const bool bFerro=W.GunDefinition==DesertEagleAssets::Definition
+                     && W.GunSounds.Contains(TSoftObjectPtr<USoundBase>(DesertEagleFerroAudio::OwnerPath()));
++                E.Pulse.bFerroSingle&=bFerro;
++                E.Pulse.bFerroScatter&=bFerro && !E.Pulse.bFerroSingle;
++                if(E.Pulse.bFerroScatter && !E.Pulse.bPulseMarker)
++                {
++                    if(E.Pulse.ScatterEnds.Num()!=DesertEagleFerro::PelletCount-1)E.Pulse.bFerroScatter=false;
++                    for(const auto& Point:E.Pulse.ScatterEnds)
++                        if(Point.ContainsNaN() || FVector::DistSquared(Point,Pawn->GetPawnViewLocation())>FMath::Square(500000.0))
++                            E.Pulse.bFerroScatter=false;
++                }
++                if(!E.Pulse.bFerroScatter || E.Pulse.bPulseMarker)E.Pulse.ScatterEnds.Reset();
++            }
+             if(E.Pulse.AstralCount)
+             {
+                 const auto* Model=ColdSteelAuthority::ForPawn(Pawn);
+@@ -794,7 +837,7 @@
+                 // including a small allowance at the contact plane, before arming sparks.
+                 const bool Cannon=E.Pulse.bFerroSingle && B.Definition.GunDefinition==DesertEagleAssets::Definition;
+                 const bool Venom=B.Definition.GunDefinition==PitViperVenomBite::Weapon && PitViperVenomBite::On(Mesh);
+-                const FVector TraceEnd=(Cannon||Venom) ? End+Span.GetSafeNormal()*2.0 : End;
++                const FVector TraceEnd=(Cannon||Venom||E.Pulse.bPulseMarker) ? End+Span.GetSafeNormal()*2.0 : End;
+                 if(Cannon||Venom)Query.bReturnPhysicalMaterial=true;
+                 if(Venom)Query.bReturnFaceIndex=true;
+                 const bool Contact=RangedAttackQuery::LineTraceSingle(GetWorld(),Character.Get(),Cover,Origin,TraceEnd,ECC_Visibility,Query);
+@@ -802,9 +845,46 @@
+                 if(E.Pulse.bGoldenWake)
+                     if(auto* Pyre=Character->FindComponentByClass<UDesertEagleSovereignPyreComponent>())
+                         Pyre->PlayObserverWake(Origin,End);
+-                if(!E.Pulse.bGoldenWake||E.Pulse.bConverged)
++                auto* Trail=E.Pulse.bPulseMarker && SmartMarkerLauncher::Supports(B.Definition.GunDefinition.ToString())
++                    ?GetWorld()->GetSubsystem<UFPSSplitBoltTrailSubsystem>():nullptr;
++                if(Trail && Trail->CanDrawPulse())
++                {
++                    // One accepted event, separate ribbon IDs and cover sweeps per pellet.
++                    const int32 Count=E.Pulse.bFerroScatter?DesertEagleFerro::PelletCount:1;
++                    const FVector Surface=Contact && !Cast<APawn>(Cover.GetActor())?FVector(Cover.ImpactNormal):FVector::ZeroVector;
++                    for(int32 Pellet=0;Pellet<Count;++Pellet)
++                    {
++                        const FVector Bend=G18PulseArc::Offset(End-Origin,E.Hand==1,E.Pulse.ArcSeed,Pellet,Count,Surface);
++                        FVector Previous=Origin;
++                        const int32 Id=int32((E.Sequence<<3)|uint32(Pellet));
++                        for(int32 K=1;K<=10;++K)
++                        {
++                            const double T=K*.1;
++                            FVector Next=FMath::Lerp(Origin,End,T)+Bend*(4.*T*(1.-T));
++                            FHitResult Hit;
++                            const bool Blocked=DNWard::Trace(GetWorld(),Character.Get(),Hit,Previous,Next,ECC_Visibility,Query);
++                            if(Blocked)Next=Hit.ImpactPoint;
++                            Trail->PushLiveSegment(this,Id,Previous,Next);
++                            if(Blocked)break;
++                            Previous=Next;
++                        }
++                        Trail->EndPulse(this,Id);
++                    }
++                }
++                else if(!E.Pulse.bGoldenWake||E.Pulse.bConverged)
++                {
+                     H.FX->PlayWorldTracer(Origin,End,float(E.Pulse.SpeedMPS)*100.f,E.Pulse.bConverged,Age,
+                         Cannon,(Cannon||Venom) && Contact ? &Cover : nullptr);
++                    if(E.Pulse.bFerroScatter && !E.Pulse.bPulseMarker)
++                        for(const FVector& Point:E.Pulse.ScatterEnds)
++                        {
++                            FVector Tip=Origin+(Point-Origin).GetClampedToMaxSize(35000.f);
++                            FHitResult Stop;
++                            if(DNWard::Trace(GetWorld(),Character.Get(),Stop,Origin,Tip,ECC_Visibility,Query))
++                                Tip=Stop.bStartPenetrating?Origin:FVector(Stop.ImpactPoint);
++                            H.FX->PlayWorldTracer(Origin,Tip,float(E.Pulse.SpeedMPS)*100.f,E.Pulse.bConverged,Age,false,nullptr);
++                        }
++                }
+             }
+             if((RepStyle==EWeaponTracerStyle::RedRidge && B.Definition.GunDefinition==AKMRedRidge::Weapon) || UAKMFireLanceRotorComponent::HasFireLanceOnActor(Character.Get()))
+                 if(auto* FLRotor=Character->FindComponentByClass<UAKMFireLanceRotorComponent>())FLRotor->NotifyShot();

@@ -1,0 +1,28 @@
+{
+  "engine": "OpenAI Sound",
+  "source": "Three independent original sound effects, no supplied references or music.",
+  "license": "OpenAI Sound output, account terms apply",
+  "takes": [
+    {
+      "caption": {
+        "description": "A single enormous natural close thunderclap with the scale and force of the sky splitting over a mountain range. Cinematic sound effects recording for a serious dark fantasy action film, realistic and extremely powerful. Explosive broad ripping CRACK with a huge muscular chest-thumping concussion almost simultaneous, deep thunder rolls outward through a vast canyon and rapidly decays. One lightning strike only at the very beginning, dry weather, isolated clean stereo sound effect. Weighty earthshaking low mids, detailed texture, absolutely no musical score, voices, rain, electronic tones, cartoon zaps, drums or knocking."
+      },
+      "seconds": 2.4,
+      "seed": 280183
+    },
+    {
+      "caption": {
+        "description": "One staggeringly heavy pressure wave from a colossal underground detonation. A real, massive, physical single concussive BOOOOM at the very start, a dense front of compressed air slams past the listener. A violent, textured low roar of splitting rock and immense sustained subsonic pressure is the body. Air and grit scatter and recede into a distant deep rolling aftershock. Ruthless, dark, tactile, hyperreal theatrical blockbuster sound design, premium isolated stereo sound effect. One powerful impulse with no secondary strike. No percussion instruments, lasers, whistling, wood, high pitched bleeps, voice, ambience or music."
+      },
+      "seconds": 2.1,
+      "seed": 280184
+    },
+    {
+      "caption": {
+        "description": "A single epic dark cinematic energy detonation like a gigantic iron fortress being ripped apart by a collapsing star. The terrifying sound of stressed steel tearing and a huge air blast together at the very start, dense low metallic growl resonating in a cavernous cathedral space. Broad thick bass and a dark, uneven, smoky metallic reverberation dissolving into the distance. Realistic large scale film sound design with fine crunchy texture. No obvious pitched notes, no mechanical clicks, no wood, no chime, no cartoon effects, no lasers, no voices, no musical score. One isolated stereo special effect."
+      },
+      "seconds": 2.5,
+      "seed": 280185
+    }
+  ]
+}

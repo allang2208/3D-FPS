@@ -1,0 +1,18 @@
+--- a/Source/FPSGAME/Weapons/ArtisanRefitAccess.h
++++ b/Source/FPSGAME/Weapons/ArtisanRefitAccess.h
+@@ -1,5 +1,6 @@
+ #pragma once
+ #include "GunsmithSystem.h"
++#include "G18Pulse18.h"
+ #include "ASH12Eclipse.h"
+ #include "QBZ191Obsidian.h"
+ #include "M1911SplitBoltIds.h"
+@@ -33,6 +34,8 @@
+             if(Model.IsOptionUnlocked(ASH12Eclipse::Slot,OwnerBody))return true;
+     if(DesertEagleFerro::IsGrip(Definition,SlotKey,OptionId)
+         && Model.IsOptionUnlocked(DesertEagleFerro::Slot,DesertEagleFerro::Id))return true;
++    if(Definition==G18Pulse18::Weapon && G18Pulse18::Companion(SlotKey,OptionId)
++        && Model.IsOptionUnlocked(G18Pulse18::Slot,G18Pulse18::Id))return true;
+     if(Definition==M1911SplitBolt::Weapon&&M1911SplitBolt::IsCompanionPiece(SlotKey,OptionId)
+         &&Model.IsOptionUnlocked(M1911SplitBolt::Slot,M1911SplitBolt::Id))return true;
+     if(Definition==M1911DeadeyeBounty::Weapon&&M1911DeadeyeBounty::IsCompanionPiece(SlotKey,OptionId)

@@ -1,0 +1,18 @@
+--- a/Source/FPSGAME/Weapons/LegendaryIronSightAssets.h
++++ b/Source/FPSGAME/Weapons/LegendaryIronSightAssets.h
+@@ -1,6 +1,7 @@
+ #pragma once
+
+ #include "CoreMinimal.h"
++#include "G18Pulse18.h"
+ #include "PitViperVenomBite.h"
+ #include "AKMBodyExterior.h"
+ #include "ASH12Eclipse.h"
+@@ -136,6 +137,7 @@
+
+     inline bool ResolveADSPoints(const USkeletalMeshComponent* Host, FVector& OutRear, FVector& OutFront)
+     {
++        if (G18Pulse18::IronPoints(Host,OutRear,OutFront)) return true;
+         if (PitViperVenomBite::IronPoints(Host,OutRear,OutFront)) return true;
+         const FSpec* Spec = FindForHost(Host);
+         if (!Spec || !Spec->bOverrideADS)

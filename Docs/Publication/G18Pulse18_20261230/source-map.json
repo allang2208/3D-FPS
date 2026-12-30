@@ -1,0 +1,525 @@
+{
+  "baseline": "04c51be41f5bb2d0a2f8ce596d845b563d13045a",
+  "files": [
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPulseECG.cpp",
+      "delivery": "Integration/Runtime.patch",
+      "kind": "new-patch"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPulseECG.h",
+      "delivery": "Source/FPSGAME/UI/ColdSteelPulseECG.h",
+      "kind": "new"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelToastFrame.h",
+      "delivery": "Source/FPSGAME/UI/ColdSteelToastFrame.h",
+      "kind": "new"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelWeaponCue.cpp",
+      "delivery": "Integration/Runtime.patch",
+      "kind": "new-patch"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelWeaponCue.h",
+      "delivery": "Source/FPSGAME/UI/ColdSteelWeaponCue.h",
+      "kind": "new"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/G18Feed.h",
+      "delivery": "Source/FPSGAME/Weapons/G18Feed.h",
+      "kind": "new"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/G18FeedKeys.inl",
+      "delivery": "Source/FPSGAME/Weapons/G18FeedKeys.inl",
+      "kind": "new"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/G18FeedPose.inl",
+      "delivery": "Source/FPSGAME/Weapons/G18FeedPose.inl",
+      "kind": "new"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/G18FireSelector.cpp",
+      "delivery": "Integration/Runtime.patch",
+      "kind": "new-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/G18HuntComponent.cpp",
+      "delivery": "Integration/Runtime.patch",
+      "kind": "new-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/G18HuntComponent.h",
+      "delivery": "Integration/Runtime.patch",
+      "kind": "new-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/G18Loader.cpp",
+      "delivery": "Integration/Runtime.patch",
+      "kind": "new-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/G18Pulse18.cpp",
+      "delivery": "Integration/Runtime.patch",
+      "kind": "new-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/G18Pulse18.h",
+      "delivery": "Source/FPSGAME/Weapons/G18Pulse18.h",
+      "kind": "new"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/G18PulseArc.h",
+      "delivery": "Source/FPSGAME/Weapons/G18PulseArc.h",
+      "kind": "new"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/G18ReloadReturn.h",
+      "delivery": "Source/FPSGAME/Weapons/G18ReloadReturn.h",
+      "kind": "new"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/P18SpatialAudio.h",
+      "delivery": "Integration/Runtime.patch",
+      "kind": "new-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/PairedMarkerReload.h",
+      "delivery": "Source/FPSGAME/Weapons/PairedMarkerReload.h",
+      "kind": "new"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/PistolFireModes.h",
+      "delivery": "Source/FPSGAME/Weapons/PistolFireModes.h",
+      "kind": "new"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/PulsePlasmaGeometry.inl",
+      "delivery": "Source/FPSGAME/Weapons/PulsePlasmaGeometry.inl",
+      "kind": "new"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/PulseResonanceComponent.cpp",
+      "delivery": "Integration/Runtime.patch",
+      "kind": "new-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/PulseResonanceComponent.h",
+      "delivery": "Integration/Runtime.patch",
+      "kind": "new-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/PulseResonanceVisuals.cpp",
+      "delivery": "Integration/Runtime.patch",
+      "kind": "new-patch"
+    },
+    {
+      "path": "Source/FPSGAME/UI/PulseStageCapture.cpp",
+      "delivery": "Integration/Runtime.patch",
+      "kind": "new-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/PulseWireAudit.cpp",
+      "delivery": "Integration/Runtime.patch",
+      "kind": "new-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/SmartFeedCapture.inl",
+      "delivery": "Source/FPSGAME/Weapons/SmartFeedCapture.inl",
+      "kind": "new"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/SmartFeedSolver.inl",
+      "delivery": "Source/FPSGAME/Weapons/SmartFeedSolver.inl",
+      "kind": "new"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/SmartMarkerLauncher.h",
+      "delivery": "Source/FPSGAME/Weapons/SmartMarkerLauncher.h",
+      "kind": "new"
+    },
+    {
+      "path": "Source/FPSGAME/UI/WeaponCueCaptureCommandlet.cpp",
+      "delivery": "Integration/Runtime.patch",
+      "kind": "new-patch"
+    },
+    {
+      "path": "Source/FPSGAME/UI/WeaponCueCaptureCommandlet.h",
+      "delivery": "Integration/Runtime.patch",
+      "kind": "new-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSBodyGunAim.cpp",
+      "delivery": "Integration/Characters__FPSBodyGunAim.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSGunPresentationTypes.h",
+      "delivery": "Integration/Characters__FPSGunPresentationTypes.h.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyComponent.h",
+      "delivery": "Integration/Characters__FPSPlayerBodyComponent.h.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp",
+      "delivery": "Integration/Characters__FPSPlayerBodyEquipment.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyGunEffects.cpp",
+      "delivery": "Integration/Characters__FPSPlayerBodyGunEffects.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Combat/CombatFormulaRuntime.cpp",
+      "delivery": "Source/FPSGAME/Combat/CombatFormulaRuntime.cpp",
+      "kind": "merged"
+    },
+    {
+      "path": "Source/FPSGAME/Combat/CombatStatusFormula.cpp",
+      "delivery": "Source/FPSGAME/Combat/CombatStatusFormula.cpp",
+      "kind": "merged"
+    },
+    {
+      "path": "Source/FPSGAME/Combat/CombatStatusFormula.h",
+      "delivery": "Source/FPSGAME/Combat/CombatStatusFormula.h",
+      "kind": "merged"
+    },
+    {
+      "path": "Source/FPSGAME/Development/RedLaserFinish.inl",
+      "delivery": "Integration/Development__RedLaserFinish.inl.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacter.cpp",
+      "delivery": "Integration/FPSGAMECharacter.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacter.h",
+      "delivery": "Integration/FPSGAMECharacter.h.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterActionPose.cpp",
+      "delivery": "Integration/FPSGAMECharacterActionPose.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterAmmo.cpp",
+      "delivery": "Integration/FPSGAMECharacterAmmo.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterFiring.cpp",
+      "delivery": "Integration/FPSGAMECharacterFiring.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterInput.cpp",
+      "delivery": "Integration/FPSGAMECharacterInput.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterProfile.cpp",
+      "delivery": "Integration/FPSGAMECharacterProfile.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterReloadInput.cpp",
+      "delivery": "Integration/FPSGAMECharacterReloadInput.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterViewmodel.cpp",
+      "delivery": "Integration/FPSGAMECharacterViewmodel.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Items/ModificationPlans.cpp",
+      "delivery": "Integration/Items__ModificationPlans.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp",
+      "delivery": "Integration/Multiplayer__ColdSteelPlayerHitValidation.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Multiplayer/ColdSteelPlayerState.h",
+      "delivery": "Integration/Multiplayer__ColdSteelPlayerState.h.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Props/FPSPracticeTarget.cpp",
+      "delivery": "Source/FPSGAME/Props/FPSPracticeTarget.cpp",
+      "kind": "merged"
+    },
+    {
+      "path": "Source/FPSGAME/Skills/ColdSteelSkillCombat.cpp",
+      "delivery": "Integration/Skills__ColdSteelSkillCombat.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Skills/ColdSteelSkillModel.cpp",
+      "delivery": "Integration/Skills__ColdSteelSkillModel.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Skills/ColdSteelSkillShot.h",
+      "delivery": "Integration/Skills__ColdSteelSkillShot.h.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Skills/IlluminationMarkComponent.cpp",
+      "delivery": "Source/FPSGAME/Skills/IlluminationMarkComponent.cpp",
+      "kind": "merged"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ArtisanRefitBench.cpp",
+      "delivery": "Integration/UI__ArtisanRefitBench.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelAmmoReadout.cpp",
+      "delivery": "Integration/UI__ColdSteelAmmoReadout.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelAmmoReadout.h",
+      "delivery": "Integration/UI__ColdSteelAmmoReadout.h.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelCrosshair.cpp",
+      "delivery": "Integration/UI__ColdSteelCrosshair.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelDeadeyeHUD.cpp",
+      "delivery": "Integration/UI__ColdSteelDeadeyeHUD.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelDeadeyeHUD.h",
+      "delivery": "Integration/UI__ColdSteelDeadeyeHUD.h.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelGunAmmoCraft.cpp",
+      "delivery": "Source/FPSGAME/UI/ColdSteelGunAmmoCraft.cpp",
+      "kind": "merged"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelIconResources.cpp",
+      "delivery": "Integration/UI__ColdSteelIconResources.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelItemTooltipSummary.cpp",
+      "delivery": "Source/FPSGAME/UI/ColdSteelItemTooltipSummary.cpp",
+      "kind": "merged"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "delivery": "Integration/UI__ColdSteelPickupConsumable.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupWeapon.cpp",
+      "delivery": "Integration/UI__ColdSteelPickupWeapon.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelToastRailWidget.cpp",
+      "delivery": "Integration/UI__ColdSteelToastRailWidget.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelWeaponIconCatalogCommandlet.cpp",
+      "delivery": "Integration/UI__ColdSteelWeaponIconCatalogCommandlet.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelWeaponIcons.cpp",
+      "delivery": "Integration/UI__ColdSteelWeaponIcons.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+      "delivery": "Integration/UI__M4GunsmithLayout.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithSelectedDetails.cpp",
+      "delivery": "Integration/UI__M4GunsmithSelectedDetails.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4StandalonePreview.cpp",
+      "delivery": "Integration/UI__M4StandalonePreview.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/ASH12EclipseComponent.cpp",
+      "delivery": "Integration/Weapons__ASH12EclipseComponent.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/ASH12EclipseComponent.h",
+      "delivery": "Integration/Weapons__ASH12EclipseComponent.h.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/ArtisanRefitAccess.h",
+      "delivery": "Integration/Weapons__ArtisanRefitAccess.h.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/BoltSlapPresentationAudit.cpp",
+      "delivery": "Integration/Weapons__BoltSlapPresentationAudit.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/FPSBallisticsComponent.cpp",
+      "delivery": "Integration/Weapons__FPSBallisticsComponent.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/FPSBallisticsComponent.h",
+      "delivery": "Integration/Weapons__FPSBallisticsComponent.h.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp",
+      "delivery": "Integration/Weapons__FPSGunplayAnimInstance.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/FPSSplitBoltTrailSubsystem.cpp",
+      "delivery": "Source/FPSGAME/Weapons/FPSSplitBoltTrailSubsystem.cpp",
+      "kind": "merged"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/FPSSplitBoltTrailSubsystem.h",
+      "delivery": "Source/FPSGAME/Weapons/FPSSplitBoltTrailSubsystem.h",
+      "kind": "merged"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/FullAutoTrigger.cpp",
+      "delivery": "Integration/Weapons__FullAutoTrigger.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/G18WeaponAssets.h",
+      "delivery": "Integration/Weapons__G18WeaponAssets.h.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/GunsmithModificationTier.cpp",
+      "delivery": "Integration/Weapons__GunsmithModificationTier.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/GunsmithSystem.cpp",
+      "delivery": "Integration/Weapons__GunsmithSystem.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/IntegratedMuzzleRules.h",
+      "delivery": "Source/FPSGAME/Weapons/IntegratedMuzzleRules.h",
+      "kind": "merged"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/LegendaryIronSightAssets.h",
+      "delivery": "Integration/Weapons__LegendaryIronSightAssets.h.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/M1911AttachmentVisual.cpp",
+      "delivery": "Integration/Weapons__M1911AttachmentVisual.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/M4GunsmithVisual.cpp",
+      "delivery": "Integration/Weapons__M4GunsmithVisual.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/OwnedPistolPreload.cpp",
+      "delivery": "Integration/Weapons__OwnedPistolPreload.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/PistolDualEquipment.cpp",
+      "delivery": "Integration/Weapons__PistolDualEquipment.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/PistolDualWieldAim.cpp",
+      "delivery": "Integration/Weapons__PistolDualWieldAim.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/PistolDualWieldCombat.cpp",
+      "delivery": "Integration/Weapons__PistolDualWieldCombat.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/PistolDualWieldComponent.cpp",
+      "delivery": "Integration/Weapons__PistolDualWieldComponent.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/RedLaserAssets.h",
+      "delivery": "Source/FPSGAME/Weapons/RedLaserAssets.h",
+      "kind": "merged"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/ResonanceGripR2.h",
+      "delivery": "Integration/Weapons__ResonanceGripR2.h.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/ResonanceGripR2.inl",
+      "delivery": "Integration/Weapons__ResonanceGripR2.inl.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/ShotgunWireAudit.cpp",
+      "delivery": "Integration/Weapons__ShotgunWireAudit.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/ShotgunWireAudit.h",
+      "delivery": "Integration/Weapons__ShotgunWireAudit.h.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/TacticalDeviceComponent.cpp",
+      "delivery": "Integration/Weapons__TacticalDeviceComponent.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/TacticalDeviceVariants.h",
+      "delivery": "Source/FPSGAME/Weapons/TacticalDeviceVariants.h",
+      "kind": "merged"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/WeaponMagazineDrop.cpp",
+      "delivery": "Integration/Weapons__WeaponMagazineDrop.cpp.patch",
+      "kind": "consumer-patch"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/WeaponSwitchStreaming.cpp",
+      "delivery": "Integration/Weapons__WeaponSwitchStreaming.cpp.patch",
+      "kind": "consumer-patch"
+    }
+  ]
+}

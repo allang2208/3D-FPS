@@ -1,0 +1,17 @@
+--- a/Source/FPSGAME/Weapons/WeaponMagazineDrop.cpp
++++ b/Source/FPSGAME/Weapons/WeaponMagazineDrop.cpp
+@@ -1,4 +1,5 @@
+ #include "WeaponMagazineDrop.h"
++#include "G18Pulse18.h"
+ #include "AKMMW19Assets.h"
+ #include "PKMMW19Assets.h"
+ #include "M249MW19Assets.h"
+@@ -535,6 +536,8 @@
+
+     // The shared X13 drop uses factory UVs. Pulse's two animated magazines have a
+     // separate atlas despite retaining the original animation slot names.
++    if (bCopyBySlotName && G18Pulse18::On(Cast<USkeletalMeshComponent>(MaterialSource)))
++        MaterialSource = nullptr;
+     // Preserve live weapon skin / legendary material overrides with +0.0 MB extra VRAM
+     if (MaterialSource)
+     {

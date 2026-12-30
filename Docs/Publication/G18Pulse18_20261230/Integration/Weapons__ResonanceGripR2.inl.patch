@@ -1,0 +1,58 @@
+--- a/Source/FPSGAME/Weapons/ResonanceGripR2.inl
++++ b/Source/FPSGAME/Weapons/ResonanceGripR2.inl
+@@ -1,5 +1,6 @@
+ // Shared post-blend correction on the first-person leader. No game clocks are advanced here.
+ #include "ResonanceGripR2.h"
++#include "G18HuntComponent.h"
+ #include "../FPSGAMECharacter.h"
+ #include "Animation/AnimSequence.h"
+ #include "Components/StaticMeshComponent.h"
+@@ -179,7 +180,7 @@
+     Station=INDEX_NONE;
+     bReady=false;
+     LastTime=-1.;
+-    Release=0.;
++    Release=MarkerRelease=0.;
+     bHaveFree=false;
+     Mounted.Reset();
+ }
+@@ -398,7 +399,21 @@
+         Phase=Return ? .268*(1.-FMath::SmoothStep(Return->Contact-2.,Return->Closed,Frame))
+                      : FMath::Clamp(Release,0.,1.);
+     }
+-    const bool Guided=Return!=nullptr || Path!=nullptr;
++    // A manual marker load owns the same support hand as the angled grip.
++    // Follow the animated release and allow an interrupted hand to peel back
++    // through the native cancellation arc instead of snapping onto the rail.
++    const bool bFeed=Owner->IsRSH12Weapon() && Owner->Hunt && Owner->Hunt->Feeding(0);
++    if(bFeed)MarkerRelease=Owner->Hunt->FeedMotionWeight(0);
++    else MarkerRelease=FMath::Max(0.,MarkerRelease-FMath::Max(0.,DT)/.315);
++    const bool Marker=MarkerRelease>UE_SMALL_NUMBER;
++    if(Marker)
++    {
++        // First open the fingers along the HRX8M's native release. Hand over
++        // only after the hooked little finger has cleared the lower brace.
++        Phase=.59*FMath::Min(1.,MarkerRelease/.52);
++        Free=FMath::SmoothStep(.40,.99,MarkerRelease);
++    }
++    const bool Guided=Marker || Return!=nullptr || Path!=nullptr;
+     if(Guided)Release=FMath::Lerp(Phase,1.,Free);
+     const bool IsFree=Guided ? Free>0. : (Deviation>6. && Distance>8. && Target>.45);
+     if(IsFree || (Free>0. && !bHaveFree))
+@@ -418,6 +433,8 @@
+     const ResonanceGrip::FKey& End=SeatData.Route[K+1];
+     FVector Pos=FMath::Lerp(FVector(Start.P),FVector(End.P),T);
+     FQuat Rot=FQuat::Slerp(Rotation(Start.Q),Rotation(End.Q),T).GetNormalized();
++    if(Marker)
++        Pos+=Axes.UnrotateVector(Root.GetRotation().RotateVector(FVector(0.,0.,.14*FMath::SmoothStep(.30,.395,Phase))));
+     if(Free>0.)
+     {
+         // The knuckles clear the side first. Bend the joining segment around
+@@ -445,6 +462,7 @@
+                 Pos+=Axes.UnrotateVector(FVector(-6.,0.,-8.8))*Arc;
+             else InspectExit(Pos,Rot,Center,Axes,Frame,Path->Exit==EInspectExit::M16);
+         }
++        else if(Marker)Pos+=Axes.UnrotateVector(Root.GetRotation().RotateVector(FVector(3.3,1.1,-.55)))*Arc;
+         else if(Return)Pos+=FVector(3.6,0.,-1.2)*Arc;
+         else if(LastFreeLocation.X<15. && LastFreeLocation.Y<11.)Pos+=FVector(5.,-5.,-3.)*Arc;
+     }

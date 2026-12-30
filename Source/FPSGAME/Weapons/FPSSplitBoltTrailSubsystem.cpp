@@ -342,10 +342,19 @@ void UFPSSplitBoltTrailSubsystem::AddInternalSegment(UObject* Source, int32 Trai
     S.SeqFraction = SeqFraction;
     S.Active = true;
     S.Finished = false;
+    S.bPulse = false;
     bActive = true;
 }
 
-void UFPSSplitBoltTrailSubsystem::MarkTrailFinished(UObject* Source, int32 TrailId, double Now)
+bool UFPSSplitBoltTrailSubsystem::CanDrawPulse() const
+{
+    return bReady && GetWorld() && SplitBoltVFX::Enabled.GetValueOnGameThread()!=0;
+}
+void UFPSSplitBoltTrailSubsystem::EndPulse(UObject* Source,int32 TrailId)
+{
+    if(bReady && GetWorld())MarkTrailFinished(Source,TrailId,GetWorld()->GetTimeSeconds(),true);
+}
+void UFPSSplitBoltTrailSubsystem::MarkTrailFinished(UObject* Source, int32 TrailId, double Now, bool bPulse)
 {
     TArray<int32, TInlineAllocator<32>> Indices;
     for (int32 I = 0; I < SegmentCount; ++I)
@@ -362,6 +371,7 @@ void UFPSSplitBoltTrailSubsystem::MarkTrailFinished(UObject* Source, int32 Trail
         auto& S = Segments[Indices[K]];
         S.Finished = true;
         S.Ended = Now;
+        S.bPulse = bPulse;
         S.SeqFraction = static_cast<float>(K) / Denom;
     }
 }
@@ -515,19 +525,19 @@ void UFPSSplitBoltTrailSubsystem::Tick(float DeltaTime)
             S.Ended = Now;
         }
         // Subtle tail-to-head fade stagger so the glowing blue arc gracefully vanishes from muzzle -> target.
-        const float TailBias = S.Finished ? (1.f - S.SeqFraction) * (HoldSec * 0.45f) : 0.f;
-        const float Age = S.Finished ? FMath::Max(0.f, static_cast<float>(Now - S.Ended) + TailBias) : 0.f;
-        if (!bEnabled || (S.Finished && Age >= HoldSec + FadeSec))
+        const float Hold=S.bPulse?FMath::Min(HoldSec,.095f):HoldSec;
+        const float Fade=S.bPulse?FMath::Min(FadeSec,.24f):FadeSec;
+        const float TailBias=S.Finished?(1.f-S.SeqFraction)*(Hold*.45f):0.f;
+        const float Age=S.Finished?FMath::Max(0.f,float(Now-S.Ended)+TailBias):0.f;
+        if(!bEnabled || (S.Finished && Age>=Hold+Fade))
         {
-            S.Active = false;
-            Hide(CoreGroup, I);
-            Hide(HaloGroup, I);
+            S.Active=false;
+            Hide(CoreGroup,I);
+            Hide(HaloGroup,I);
             continue;
         }
-
-        const float Alpha = Age <= HoldSec
-            ? 1.f
-            : FMath::Pow(FMath::Clamp(1.f - (Age - HoldSec) / FadeSec, 0.f, 1.f), 1.55f);
+        const float Alpha=(S.bPulse?.72f:1.f)*(Age<=Hold?1.f:
+            FMath::Pow(FMath::Clamp(1.f-(Age-Hold)/Fade,0.f,1.f),1.55f));
         const FVector Span = S.End - S.Start;
         const float RawLength = Span.Size();
         if (RawLength < 0.2f)

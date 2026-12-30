@@ -1,0 +1,116 @@
+--- a/Source/FPSGAME/Weapons/FullAutoTrigger.cpp
++++ b/Source/FPSGAME/Weapons/FullAutoTrigger.cpp
+@@ -1,4 +1,6 @@
+ #include "FullAutoTrigger.h"
++#include "G18HuntComponent.h"
++#include "PistolFireModes.h"
+ #include "DesertEagleFerro.h"
+ #include "InputCoreTypes.h"
+ #include "OverUnder725Assets.h"
+@@ -80,6 +82,11 @@
+
+ FString AFPSGAMECharacter::GetFireModeHint(int32 HandIndex) const
+ {
++    if(Hunt)
++    {
++        const FString Mode=Hunt->Hint(HandIndex);
++        if(!Mode.IsEmpty())return Mode;
++    }
+     if (HasOffhandPistol())
+     {
+         if (HandIndex == 0 && IsLoneLeftHandRig() && DualPistols->Hand(1).bFerroHandCannon)
+@@ -107,7 +114,11 @@
+         ? FullAutoTrigger::Hint(bAutomaticTrigger, 0) : FString();
+ }
+
+-void AFPSGAMECharacter::MainFireModePressed() { ToggleWeaponFireMode(0); }
++void AFPSGAMECharacter::MainFireModePressed()
++{
++    if(!Hunt || !Hunt->BeginChoice())ToggleWeaponFireMode(0);
++}
++void AFPSGAMECharacter::MainFireModeReleased() { if(Hunt)Hunt->ReleaseChoice(); }
+ void AFPSGAMECharacter::OffhandFireModePressed() { ToggleWeaponFireMode(1); }
+
+ void AFPSGAMECharacter::ToggleWeaponFireMode(int32 HandIndex)
+@@ -119,12 +130,38 @@
+     auto* Profile = GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
+     auto* Gunsmith = GetGameInstance()->GetSubsystem<UGunsmithSystem>();
+     if (!Profile || !Gunsmith) return;
+-    FString Instance;
+-    const bool bDualController = HasOffhandPistol();
+-    if (bDualController && HandIndex == 0 && IsLoneLeftHandRig() && DualPistols->Hand(1).bFerroHandCannon)
+-        HandIndex = 1;
+     const auto* PC = Cast<APlayerController>(GetController());
+     const bool bTriggerKey = PC && (PC->IsInputKeyDown(EKeys::LeftAlt) || PC->IsInputKeyDown(EKeys::RightAlt));
++    const bool bAmmoKey = PC && (PC->IsInputKeyDown(EKeys::LeftControl) || PC->IsInputKeyDown(EKeys::RightControl));
++    const bool bDualController = HasOffhandPistol();
++    bool bWrapFromMarker=false;
++    if(Hunt)
++    {
++        if(Hunt->Choosing())return;
++        const auto Modes=Hunt->FireModes(HandIndex);
++        if(Modes.bPending)return;
++        if(Modes.bLauncher)
++        {
++            if(bTriggerKey || bAmmoKey)
++            {
++                if(Modes.Marking())return;
++            }
++            else if(Modes.Next()==FPistolFireModes::EMode::Marker || (Modes.Marking() && Modes.Count==2))
++            {
++                Hunt->Toggle(HandIndex);
++                return;
++            }
++            else
++            {
++                // With two native modes the last V position wraps via the
++                // existing item transaction. A failed commit leaves the feed intact.
++                bWrapFromMarker=Modes.Marking();
++            }
++        }
++    }
++    FString Instance;
++    if (bDualController && HandIndex == 0 && IsLoneLeftHandRig())
++        HandIndex = 1;
+     bool bSwitchFerro = false;
+     if(!bDualController && HandIndex==0 && bInventoryWeaponReady && Is725Weapon())
+     {
+@@ -142,6 +179,7 @@
+         FJsonSerializer::Serialize(Data.ToSharedRef(),TJsonWriterFactory<TCHAR,TCondensedJsonPrintPolicy<TCHAR>>::Create(&Item->Data));
+         if(!Profile->CommitState(MoveTemp(State)))return;
+         b725Paired=bNext;
++        if(Hunt)Hunt->ShowMode(0,bNext?TEXT("双管齐射"):TEXT("单发"));
+         InterruptWeaponInspection();
+         bFireHeld=bPistolShotPending=false;
+         PlayFireSelectorSoundLocal(bNext,false);
+@@ -183,9 +221,16 @@
+         if (!DesertEagleFerro::InstalledOnItem(*Item, Gunsmith)) return;
+         const bool bNextSingle = !DesertEagleFerro::SingleSelected(*Item);
+         if (!DesertEagleFerro::SetSingle(*Item, bNextSingle) || !Profile->CommitState(MoveTemp(State))) return;
++        if(bWrapFromMarker)Hunt->LeaveMarker(HandIndex,Instance);
+         InterruptWeaponInspection();
+         if (bDualController) DualPistols->Trigger(HandIndex, false);
+         else { bFireHeld = false; bPistolShotPending = false; }
++        if(Hunt)
++        {
++            auto Mode=Hunt->FireModes(HandIndex);
++            Mode.Selected=bNextSingle?1:0;
++            Hunt->ShowMode(HandIndex,Mode.CurrentLabel());
++        }
+         PlayFireSelectorSoundLocal(!bNextSingle, true);
+         ServerPlayFireSelectorAudio(!bNextSingle, true);
+         return;
+@@ -201,6 +246,13 @@
+     // Existing atomic save/publication path owns mode persistence. The other
+     // hand's item and cadence remain untouched; a failed save changes neither.
+     if (!Profile->CommitState(MoveTemp(State))) return;
++    if(bWrapFromMarker)Hunt->LeaveMarker(HandIndex,Instance);
++    if(Hunt)
++    {
++        const auto Mode=Hunt->FireModes(HandIndex);
++        Hunt->ShowMode(HandIndex,Mode.bScatterTrigger && Mode.Current()==FPistolFireModes::EMode::Scatter?
++            (bNewAutomatic?TEXT("霰弹·自动"):TEXT("霰弹·半自动")):(bNewAutomatic?TEXT("全自动"):TEXT("半自动")));
++    }
+     if (bIsEnergyAccelerator)
+         if (auto* Energy = FindComponentByClass<UM4EnergyAcceleratorComponent>())
+             Energy->SetFireModeFromOwner(!bNewAutomatic);

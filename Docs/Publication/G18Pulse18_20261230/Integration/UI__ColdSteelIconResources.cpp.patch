@@ -1,0 +1,25 @@
+--- a/Source/FPSGAME/UI/ColdSteelIconResources.cpp
++++ b/Source/FPSGAME/UI/ColdSteelIconResources.cpp
+@@ -1,4 +1,5 @@
+ #include "../Weapons/Saiga12KAttachments.h"
++#include "../Weapons/G18Pulse18.h"
+ #include "../Weapons/MuzzleBrakeAssets.h"
+ #include "../Weapons/SuppressorAssets.h"
+ #include "ColdSteelIconGrip.h"
+@@ -513,6 +514,16 @@
+                 Add(DesertEagleSovereignPyre::MeshPath,true);
+                 continue;
+             }
++            if(D==G18Pulse18::Weapon && Part.Key==G18Pulse18::Slot)
++            {
++                Add(G18Pulse18::Single(Key),true);
++                continue;
++            }
++            if(D==G18Pulse18::Weapon && G18Pulse18::Companion(Part.Key,Key))
++            {
++                Add(G18Pulse18::OpticMeshPath,true);
++                continue;
++            }
+             if(D==M1911SplitBolt::Weapon && Part.Key==M1911SplitBolt::Slot && Key==M1911SplitBolt::Id)
+             {
+                 Add(M1911SplitBolt::MeshPath,true);

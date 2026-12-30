@@ -1,0 +1,12 @@
+--- a/Source/FPSGAME/Weapons/ASH12EclipseComponent.h
++++ b/Source/FPSGAME/Weapons/ASH12EclipseComponent.h
+@@ -74,7 +74,8 @@
+     UPROPERTY(Transient) TObjectPtr<class USoundBase> ImpactSound;
+     UPROPERTY(Transient) TObjectPtr<class USoundAttenuation> ImpactAttenuation;
+     UPROPERTY(ReplicatedUsing=OnRep_State) FEclipseReadout State;
+-    UFUNCTION() void OnRep_State();
++    UFUNCTION() void OnRep_State(const FEclipseReadout& Previous);
++    void NotifyLocalMode() const;
+     UFUNCTION(Server,Reliable) void ServerMode(const FString& Instance,bool bEnable);
+     UFUNCTION(NetMulticast,Unreliable) void MulticastImpact(FVector_NetQuantize10 Point,FVector_NetQuantizeNormal Normal,bool bConfirmedHit);
+     void Publish();

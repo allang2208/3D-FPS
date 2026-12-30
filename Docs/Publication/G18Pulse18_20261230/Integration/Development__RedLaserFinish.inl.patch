@@ -1,0 +1,56 @@
+--- a/Source/FPSGAME/Development/RedLaserFinish.inl
++++ b/Source/FPSGAME/Development/RedLaserFinish.inl
+@@ -1,6 +1,7 @@
+ // Only the requested family is written. No world or gameplay session.
+ #if WITH_EDITOR
+ #include "../Weapons/RedLaserAssets.h"
++#include "../Weapons/SmartMarkerLauncher.h"
+ #include "../Weapons/MuzzleBrakeAssets.h"
+ #include "../Weapons/SuppressorAssets.h"
+ #include "../Weapons/CantedGripAssets.h"
+@@ -19,14 +20,15 @@
+ #include "UObject/Package.h"
+ #include "UObject/SavePackage.h"
+
+-int32 FinishFittedLaserAssets(bool bBlessed, bool bQBZLights, bool bFlashlight=false, bool bMuzzleBrakes=false, bool bSuppressors=false, bool bCantedGrip=false, bool bVerticalGrips=false, bool bPanoramicRedDot=false, bool bResonanceGrip=false, bool bPrismHandstop=false, bool bSD01=false)
++int32 FinishFittedLaserAssets(bool bBlessed, bool bQBZLights, bool bFlashlight=false, bool bMuzzleBrakes=false, bool bSuppressors=false, bool bCantedGrip=false, bool bVerticalGrips=false, bool bPanoramicRedDot=false, bool bResonanceGrip=false, bool bPrismHandstop=false, bool bSD01=false, bool bMarkerLauncher=false)
+ {
+-    const TCHAR* Label=bSD01?TEXT("SD01"):bPrismHandstop?TEXT("PRISM_HANDSTOP"):bResonanceGrip?TEXT("RESONANCE_GRIP"):bPanoramicRedDot?TEXT("PANORAMIC_RED_DOT"):bVerticalGrips?TEXT("VERTICAL_GRIPS"):bCantedGrip?TEXT("CANTED_GRIP"):bSuppressors?TEXT("SUPPRESSORS"):bMuzzleBrakes?TEXT("MUZZLE_BRAKES"):bFlashlight?TEXT("FL01"):bQBZLights?TEXT("QBZ191_LIGHT"):bBlessed?TEXT("BL01"):TEXT("RL01");
++    const TCHAR* Label=bMarkerLauncher?TEXT("P18_MARKER"):bSD01?TEXT("SD01"):bPrismHandstop?TEXT("PRISM_HANDSTOP"):bResonanceGrip?TEXT("RESONANCE_GRIP"):bPanoramicRedDot?TEXT("PANORAMIC_RED_DOT"):bVerticalGrips?TEXT("VERTICAL_GRIPS"):bCantedGrip?TEXT("CANTED_GRIP"):bSuppressors?TEXT("SUPPRESSORS"):bMuzzleBrakes?TEXT("MUZZLE_BRAKES"):bFlashlight?TEXT("FL01"):bQBZLights?TEXT("QBZ191_LIGHT"):bBlessed?TEXT("BL01"):TEXT("RL01");
+     const FString Prefix=bSD01?FString(SecondaryShield::Prefix):bPrismHandstop?FString(PrismHandstopAssets::Root)+TEXT("/"):bResonanceGrip?FString(ResonanceGripAssets::Root)+TEXT("/"):bPanoramicRedDot?FString(PanoramicRedDotAssets::Root)+TEXT("/"):bVerticalGrips?FString(VerticalGripAssets::Root)+TEXT("/"):bCantedGrip?FString(CantedGripAssets::Root)+TEXT("/"):bSuppressors?FString(SuppressorAssets::Root)+TEXT("/"):bMuzzleBrakes?FString(MuzzleBrakeAssets::Root)+TEXT("/"):bFlashlight?TEXT("/Game/Weapons/TacticalDevices20260913/FL01_R3/"):bQBZLights?TEXT("/Game/Weapons/TacticalDevices20260913/DualFit20261008/QBZ191/SM_flashlight_"):RedLaserAssets::MeshPrefix(bBlessed);
+     TSet<FString> Paths;
+     const bool bOnly725=bSD01 && FParse::Param(FCommandLine::Get(),TEXT("Only725"));
+     const FString Device725=TEXT("/Game/Weapons/OverUnder725/Fittings/Meshes/SM_725_SD01");
+-    if(bOnly725)Paths.Add(Device725);
++    if(bMarkerLauncher)Paths.Add(SmartMarkerLauncher::Mesh);
++    else if(bOnly725)Paths.Add(Device725);
+     else if(bSD01)
+     {
+         // The four authored levels live in a private family. Consume only this
+@@ -104,14 +106,14 @@
+     int32 Written=0;
+     for(const FString& Path:Paths)
+     {
+-        if(bOnly725 ? Path!=Device725 : !Path.StartsWith(Prefix))return 11;
++        if(bMarkerLauncher ? Path!=SmartMarkerLauncher::Mesh : (bOnly725 ? Path!=Device725 : !Path.StartsWith(Prefix)))return 11;
+         UStaticMesh* Asset=LoadObject<UStaticMesh>(nullptr,*Path);
+         if(!Asset)return 12;
+         FStaticMeshCompilingManager::Get().FinishCompilation({Asset});
+         const TCHAR* PrimarySock=(bMuzzleBrakes||bSuppressors)?TEXT("Muzzle"):TEXT("Emitter");
+-        const bool bNeedSockets=!bCantedGrip&&!bVerticalGrips&&!bPanoramicRedDot&&!bResonanceGrip&&!bPrismHandstop;
++        const bool bNeedSockets=!bMarkerLauncher&&!bCantedGrip&&!bVerticalGrips&&!bPanoramicRedDot&&!bResonanceGrip&&!bPrismHandstop;
+         const bool bBadOpticSockets=bPanoramicRedDot&&(!Asset->FindSocket(TEXT("SightRear"))||!Asset->FindSocket(TEXT("SightFront"))||!Asset->FindSocket(TEXT("SightUp"))||!Asset->FindSocket(TEXT("AimCenter")));
+-        if((bQBZLights?Asset->GetNumSourceModels()<1:Asset->GetNumSourceModels()!=(bSD01?4:3))||(bNeedSockets&&(!Asset->FindSocket(PrimarySock)||!Asset->FindSocket(TEXT("AimGuide"))))||bBadOpticSockets)return 13;
++        if((bQBZLights?Asset->GetNumSourceModels()<1:Asset->GetNumSourceModels()!=((bMarkerLauncher||bSD01)?4:3))||(bNeedSockets&&(!Asset->FindSocket(PrimarySock)||!Asset->FindSocket(TEXT("AimGuide"))))||bBadOpticSockets)return 13;
+         Asset->Modify();
+         int32 Repairs=0,NormalRepairs=0;
+         for(int32 Level=0;Level<Asset->GetNumSourceModels();++Level)
+@@ -123,7 +125,7 @@
+             FStaticMeshOperations::ComputeTriangleTangentsAndNormals(Desc);
+             // Tiny chamfers on the BL-01 can import a zero corner normal. Keep all
+             // other split normals. Repair from the same face before evaluating Mikk.
+-            if(bSD01||bBlessed||bQBZLights||bFlashlight||bMuzzleBrakes||bSuppressors||bCantedGrip||bVerticalGrips||bPanoramicRedDot||bResonanceGrip||bPrismHandstop)
++            if(bMarkerLauncher||bSD01||bBlessed||bQBZLights||bFlashlight||bMuzzleBrakes||bSuppressors||bCantedGrip||bVerticalGrips||bPanoramicRedDot||bResonanceGrip||bPrismHandstop)
+             {
+                 FStaticMeshAttributes Input(Desc);
+                 auto Corner=Input.GetVertexInstanceNormals();

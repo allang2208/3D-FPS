@@ -1,0 +1,22 @@
+--- a/Source/FPSGAME/Weapons/ShotgunWireAudit.h
++++ b/Source/FPSGAME/Weapons/ShotgunWireAudit.h
+@@ -46,6 +46,11 @@
+     static bool CheckSparrowPresentation(AFPSGAMECharacter* Pawn,int32 Phase,bool Expired,TSharedPtr<class FJsonObject> Row);
+     bool TickPistolPresentation(float Delta);
+     bool TickGenericAmmo(float Delta);
++    bool TickPulseWire(float Delta);
++    void SetupPulseWire(int32 Phase,const FString& Id);
++    UFUNCTION(Server,Reliable) void ServerPulseResult(int32 Phase,bool OwnerPassed);
++    bool bObservedPulse=false,bAuthorityBurst=false;
++    TWeakObjectPtr<class ARuneboundReviewTarget> PulseTarget;
+     UFUNCTION(Client,Reliable) void ClientMagazineSetup(int32 Phase,const FString& Instance);
+     UFUNCTION(Server,Reliable) void ServerMagazineResult(int32 Phase,int32 Count,int32 VirtualCount,int64 Reserve,const FString& Ammo,bool OK);
+     bool TickPistolAmmo(float Delta);
+@@ -97,6 +102,7 @@
+     bool TickPistolAmmo(float Delta);
+     bool TickMealReceipt(float Delta);
+     bool TickGenericAmmo(float Delta);
++    bool TickPulseWire(float Delta);
+     int32 PresentationConnections=0;
+     bool bPresentationPassed=true;
+     TArray<TSharedPtr<FJsonValue>> PresentationHistory;

@@ -300,6 +300,7 @@ public:
     float MagicShred()const{return ShredTime>0?Shred:0;}
     float FinalMultiplier()const{return WardTime>0?Ward:1;}
     /** 标记承伤乘区（所有伤害类型）。 */
+    float MarkedRemaining() const {return MarkedTime;}
     float MarkedMultiplier() const;
     double ApplyMarkedDamage(double Damage) const;
     /** 石化承伤乘区（魔法/电系）。 */

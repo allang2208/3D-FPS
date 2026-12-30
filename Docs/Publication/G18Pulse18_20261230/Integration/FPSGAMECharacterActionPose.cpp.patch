@@ -1,0 +1,23 @@
+--- a/Source/FPSGAME/FPSGAMECharacterActionPose.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterActionPose.cpp
+@@ -119,6 +119,7 @@
+ #include "Weapons/M24MW19Assets.h"
+ #include "Weapons/M1911WeaponAssets.h"
+ #include "Weapons/G18WeaponAssets.h"
++#include "Weapons/G18ReloadReturn.h"
+ #include "Weapons/PitViper2011WeaponAssets.h"
+ #include "Weapons/DesertEagleAssets.h"
+ #include "Weapons/NightjarAssets.h"
+@@ -624,10 +625,8 @@
+             const bool bLast = bFireAction && (ActiveActionAnimation == PistolFireLastAnimation || ActiveActionAnimation == PistolAimFireLastAnimation);
+             if(IsG18Weapon() && IsReloading())
+             {
+-                // The R2 reserve has handed back to the primary socket by this point.
+-                // Ease both hands and gun out together, including a reload entered from ADS.
+-                const float Remaining=FMath::Max(0.f,ActiveActionAnimation->GetPlayLength()-ReloadSourceTime(WeaponStateElapsed));
+-                const float Return=FMath::SmoothStep(0.f,MagazineAttachmentId==G18WeaponAssets::Drum50Id?.16f:.125f,Remaining);
++                const float Return=G18ReloadReturn::Weight(ReloadSourceTime(WeaponStateElapsed),
++                    ActiveActionAnimation->GetPlayLength(),bPendingEmptyReload);
+                 GunplayAnimation->ActionAlpha=FMath::Min(bLinkedEmpty?1.f:In,Return);
+             }
+             else if (bLinkedEmpty) GunplayAnimation->ActionAlpha = FMath::Min(1.f, Out);

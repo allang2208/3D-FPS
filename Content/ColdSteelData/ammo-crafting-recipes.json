@@ -540,6 +540,23 @@
         "item": "ammo_50ae",
         "count": 28
       }
+    },
+    {
+      "id": "craft_g18_pulse_marker",
+      "inputs": [
+        {
+          "item": "magic_dust",
+          "count": 6
+        },
+        {
+          "item": "magicCrystalIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "g18_pulse_marker",
+        "count": 3
+      }
     }
   ]
 }

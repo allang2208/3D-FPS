@@ -1,0 +1,61 @@
+--- a/Source/FPSGAME/Characters/FPSGunPresentationTypes.h
++++ b/Source/FPSGAME/Characters/FPSGunPresentationTypes.h
+@@ -2,6 +2,7 @@
+ #include "CoreMinimal.h"
+ #include "Engine/NetSerialization.h"
+ #include "../Weapons/WeaponTracerStyle.h"
++#include "../Weapons/DesertEagleFerro.h"
+ #include "FPSGunPresentationTypes.generated.h"
+
+ UENUM()
+@@ -51,23 +52,46 @@
+     UPROPERTY() bool bConverged=false;
+     UPROPERTY() bool bGoldenWake=false;
+     UPROPERTY() bool bFerroSingle=false;
++    UPROPERTY() bool bPulseMarker=false;
++    UPROPERTY() bool bFerroScatter=false;
++    UPROPERTY() uint16 ArcSeed=0;
++    // Only unmarked buckshot needs additional endpoints. A guided volley
++    // uses a shared seed and mark, with no extra projectile events.
++    UPROPERTY() TArray<FVector_NetQuantize> ScatterEnds;
+     UPROPERTY() uint8 AstralCount=0;
+
+     bool NetSerialize(FArchive& Ar,UPackageMap* Map,bool& bSuccess)
+     {
+         uint8 Present=SpeedMPS?1:0;
+         Ar.SerializeBits(&Present,1);
+-        if(Ar.IsLoading()){SpeedMPS=0;bConverged=false;bGoldenWake=false;bFerroSingle=false;AstralCount=0;End=FVector::ZeroVector;}
++        if(Ar.IsLoading()){SpeedMPS=0;bConverged=false;bGoldenWake=false;bFerroSingle=false;bPulseMarker=false;bFerroScatter=false;ArcSeed=0;ScatterEnds.Reset();AstralCount=0;End=FVector::ZeroVector;}
+         if(Present)
+         {
+             Ar.SerializeBits(&SpeedMPS,12);
+-            uint8 Styles=(bConverged?1:0)|(bGoldenWake?2:0)|(bFerroSingle?4:0);
+-            Ar.SerializeBits(&Styles,3);
++            uint8 Styles=(bConverged?1:0)|(bGoldenWake?2:0)|(bFerroSingle?4:0)|(bPulseMarker?8:0)|(bFerroScatter?16:0);
++            Ar.SerializeBits(&Styles,5);
++            bFerroScatter=(Styles&16)!=0;
++            bPulseMarker=(Styles&8)!=0;
+             bConverged=(Styles&1)!=0;
+             bGoldenWake=(Styles&2)!=0;
+             bFerroSingle=(Styles&4)!=0;
+             Ar.SerializeBits(&AstralCount,3);
+-            return End.NetSerialize(Ar,Map,bSuccess);
++            if(bPulseMarker)Ar.SerializeBits(&ArcSeed,16);
++            bool bMapped=End.NetSerialize(Ar,Map,bSuccess);
++            if(bFerroScatter && !bPulseMarker)
++            {
++                constexpr int32 Extra=DesertEagleFerro::PelletCount-1;
++                if(Ar.IsLoading())ScatterEnds.SetNum(Extra);
++                if(ScatterEnds.Num()!=Extra){bSuccess=false;return false;}
++                for(auto& Point:ScatterEnds)
++                {
++                    bool bPointOK=true;
++                    bMapped&=Point.NetSerialize(Ar,Map,bPointOK);
++                    bSuccess&=bPointOK;
++                }
++            }
++            bSuccess&=!Ar.IsError();
++            return bMapped;
+         }
+         bSuccess=!Ar.IsError();
+         return true;

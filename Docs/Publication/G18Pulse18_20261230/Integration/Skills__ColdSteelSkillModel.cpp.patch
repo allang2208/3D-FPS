@@ -1,0 +1,26 @@
+--- a/Source/FPSGAME/Skills/ColdSteelSkillModel.cpp
++++ b/Source/FPSGAME/Skills/ColdSteelSkillModel.cpp
+@@ -527,6 +527,23 @@
+             WeaponHit.Incoming=Panel.Scaled(NewBounceCrit);
+         else
+             WeaponHit.Incoming=Panel.Total()>0?Panel.Scaled(Amount/Panel.Total()):FWeaponDamageParts{Amount,0,0,0};
++        if(Shot.PulseLayers>0)
++        {
++            // Only the physical part of the paid bullet resonates. Decide
++            // the last stack after the same crit roll used by the receipt.
++            const int32 Layers=FMath::Min(15,int32(Shot.PulseLayers)+int32(Prepared.Critical && Shot.bPulseHuntCrit));
++            const double Mult=1.+.02*Layers;
++            WeaponHit.Incoming.BasePhysical*=Mult;
++            WeaponHit.Incoming.AddedPhysical*=Mult;
++            if(Shot.PulseExecuteHP>0.f)
++            {
++                // Finish through the normal damage event and its death,
++                // loot and attribution hooks. Keep invulnerability gates.
++                WeaponHit.Incoming={FMath::Max(double(Shot.PulseExecuteHP)+1.,WeaponHit.Incoming.Total()),0.,0.,0.};
++                WeaponHit.bDamageAlreadyMitigated=true;
++            }
++            Amount=float(WeaponHit.Incoming.Total());
++        }
+         UQBZ191HeatComponent::ApplyPhysical(WeaponHit.Incoming,SpiralPoints);
+         UQBZ191VentComponent::ApplyPhysical(WeaponHit.Incoming,ArgentStacks);
+         if(!Shot.bRicochet&&(Shot.AttackMeta==0x10||Shot.AttackMeta==0x15))

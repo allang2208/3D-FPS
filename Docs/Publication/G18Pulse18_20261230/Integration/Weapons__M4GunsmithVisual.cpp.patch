@@ -1,0 +1,26 @@
+--- a/Source/FPSGAME/Weapons/M4GunsmithVisual.cpp
++++ b/Source/FPSGAME/Weapons/M4GunsmithVisual.cpp
+@@ -1,4 +1,5 @@
+ #include "LMG201WeaponAssets.h"
++#include "G18Pulse18.h"
+ #include "M24Attachments.h"
+ #include "M249WeaponAssets.h"
+ #include "HK416WeaponAssets.h"
+@@ -454,7 +455,7 @@
+         const auto* Upper=OpticMesh->FindSocket(TEXT("TopSightRear"));
+         if(Main&&Upper)return FMath::Lerp(Main->RelativeLocation,Upper->RelativeLocation,GetM24UpperSightAlpha());
+     }
+-    if ((OpticVariant == TEXT("panoramic_red_dot") || OpticVariant == TEXT("prism_scope_2x") || OpticVariant == TEXT("holographic") || OpticVariant == TEXT("lpvo_1_6x") || OpticVariant == M1911SplitBolt::OpticId)
++    if ((OpticVariant == TEXT("panoramic_red_dot") || OpticVariant == TEXT("prism_scope_2x") || OpticVariant == TEXT("holographic") || OpticVariant == TEXT("lpvo_1_6x") || OpticVariant == M1911SplitBolt::OpticId || OpticVariant == G18Pulse18::OpticId)
+         && HolographicOptic && HolographicOptic->GetStaticMesh())
+         if (const auto* Center = HolographicOptic->GetStaticMesh()->FindSocket(TEXT("SightRear")))
+             return Center->RelativeLocation;
+@@ -502,7 +503,7 @@
+ bool AFPSGAMECharacter::ValidateHolographicShot() const
+ {
+     if(GetScopePresentationAlpha()>.5f)return bHolographicOptic&&WeaponADSFactor>.98f&&FVector::DotProduct(ComputeShotDirection(),FirstPersonCamera->GetForwardVector())>.99999f;
+-    if(OpticVariant==M1911SplitBolt::OpticId && HolographicOptic)
++    if((OpticVariant==M1911SplitBolt::OpticId || OpticVariant==G18Pulse18::OpticId) && HolographicOptic)
+     {
+         const FVector OpticFwd=HolographicOptic->GetComponentTransform().TransformVectorNoScale(FVector::ForwardVector).GetSafeNormal();
+         return bHolographicOptic&&WeaponADSFactor>.98f&&FVector::DotProduct(ComputeShotDirection(),OpticFwd)>.99999f;

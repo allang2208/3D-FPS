@@ -3,6 +3,7 @@
 #include "M870TacticalAssets.h"
 #include "M249TacticalSeat.h"
 #include "SecondaryShield.h"
+#include "SmartMarkerLauncher.h"
 
 namespace TacticalDeviceVariants
 {
@@ -27,7 +28,7 @@ inline bool SupportsSecondary(const FString& Definition)
         || Definition==TEXT("ue_svd") || Definition==TEXT("ue_svch") || Definition==TEXT("ue_pkm_lowpoly") || Definition==TEXT("ue_lmg201")
         || Definition==TEXT("ue_hk416") || Definition==TEXT("ue_saiga12k");
 }
-inline bool IsDevice(const FString& Id) {return IsLaser(Id)||Id==TEXT("flashlight")||Id==SecondaryShield::Id;}
+inline bool IsDevice(const FString& Id) {return IsLaser(Id)||Id==TEXT("flashlight")||Id==SecondaryShield::Id||Id==SmartMarkerLauncher::Id;}
 // Before single-slot normalization the older catalog, UI and debug receipts can
 // still contain two keys. Never replace a valid primary with the secondary.
 inline bool UseLegacyM4Secondary(const FString& Definition,const FString& Primary,const FString& Secondary)

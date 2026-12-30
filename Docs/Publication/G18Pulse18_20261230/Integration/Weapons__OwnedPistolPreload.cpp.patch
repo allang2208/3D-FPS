@@ -1,0 +1,66 @@
+--- a/Source/FPSGAME/Weapons/OwnedPistolPreload.cpp
++++ b/Source/FPSGAME/Weapons/OwnedPistolPreload.cpp
+@@ -1,4 +1,7 @@
+ #include "OwnedPistolPreload.h"
++#include "G18Pulse18.h"
++#include "G18Feed.h"
++#include "SmartMarkerLauncher.h"
+ #include "G18WeaponAssets.h"
+ #include "G18DualSpin.h"
+ #include "G18X13Audio.h"
+@@ -18,7 +21,9 @@
+     bool IsDualPackage(const FString& Package)
+     {
+         return Package.StartsWith(DualAkimboMW19Assets::Root)
+-            || Package.StartsWith(DualAkimboMW19Assets::RevolverRoot);
++            || Package.StartsWith(DualAkimboMW19Assets::RevolverRoot)
++            || Package.StartsWith(TEXT("/Game/Weapons/G18/Pulse18_20261229/SK_G18_Pulse18_Dual_"))
++            || Package.StartsWith(TEXT("/Game/Weapons/G18/Pulse18_20261229/SK_G18_Pulse18_MW19_"));
+     }
+
+     void GatherBountyFeedback(FSink Add)
+@@ -34,6 +39,15 @@
+
+     void GatherG18(const FString& Definition, const FParts& Parts, FSink Add)
+     {
++        if(SmartMarkerLauncher::Selected(Definition,Parts) && !IsRunningDedicatedServer())
++        {
++            Add(SmartMarkerLauncher::Mesh);
++            Add(G18Feed::Profile(Definition,Parts.FindRef(G18Pulse18::Slot)==G18Pulse18::Id,Parts.FindRef(TEXT("underbarrel"))));
++            Add(G18Feed::Round); Add(G18Feed::Rim); Add(G18Feed::Lid); Add(G18Feed::Lamp); Add(G18Feed::Carrier);
++            if(Parts.FindRef(G18Pulse18::Slot)==G18Pulse18::Id){Add(G18Feed::Manual);Add(G18Feed::Mirror);}
++            for(const auto* Cue : {&G18X13Audio::GearSmall,&G18X13Audio::SupADS01,&G18X13Audio::Press01,&G18X13Audio::Reload02,&G18X13Audio::Reload03,&G18X13Audio::Release01})
++                Add(Cue->Path);
++        }
+         if (!IsG18(Definition)) return;
+         const FString Mag = Parts.FindRef(TEXT("magazine"));
+         const auto Arm = [&](int32 Hand, const FString& Action)
+@@ -44,6 +58,17 @@
+                 Add(G18WeaponAssets::DualAnimationPath(Hand,Action));
+         };
+         Add(G18WeaponAssets::MeshPath);
++        if(Parts.FindRef(G18Pulse18::Slot)==G18Pulse18::Id)
++        {
++            Add(G18Pulse18::MeshPath);
++            Add(G18Pulse18::LeftMeshPath);
++            for(int32 Side=0;Side<2;++Side)
++            {
++                Add(G18Pulse18::Hand(Side,false,false));
++                Add(G18Pulse18::Hand(Side,true,false));
++            }
++        }
++        if(Parts.FindRef(TEXT("optic"))==G18Pulse18::OpticId)Add(G18Pulse18::OpticMeshPath);
+         if (Mag==G18WeaponAssets::Drum50Id) Add(G18WeaponAssets::Drum50Mesh);
+         for (const TCHAR* Sound : {TEXT("Equip"),TEXT("MagOut"),TEXT("MagInsert"),TEXT("MagSeat"),TEXT("ChargePull"),TEXT("ChargeRelease")})
+             Add(G18WeaponAssets::SoundPath(Sound));
+@@ -89,7 +114,9 @@
+         const FString Mag = Parts.FindRef(TEXT("magazine"));
+         for (int32 Side=0; Side<2; ++Side)
+         {
+-            if (Definition==PitViperVenomBite::Weapon && PitViperVenomBite::Extended(Parts.FindRef(PitViperVenomBite::Slot)))
++            if (Glock && Parts.FindRef(G18Pulse18::Slot)==G18Pulse18::Id)
++                Add(G18Pulse18::Hand(Side,true,false));
++            else if (Definition==PitViperVenomBite::Weapon && PitViperVenomBite::Extended(Parts.FindRef(PitViperVenomBite::Slot)))
+                 Add(PitViperVenomBite::Hand(Side,true,false,false,false,Parts.FindRef(PitViperVenomBite::Slot)));
+             else Add(DualAkimboMW19Assets::MeshPath(Id,Side));
+             for (const TCHAR* Role : {TEXT("idle"),TEXT("fire"),TEXT("equip"),TEXT("equip_first"),

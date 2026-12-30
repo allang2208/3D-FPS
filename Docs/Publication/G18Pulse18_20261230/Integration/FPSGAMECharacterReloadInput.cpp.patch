@@ -1,0 +1,17 @@
+--- a/Source/FPSGAME/FPSGAMECharacterReloadInput.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterReloadInput.cpp
+@@ -1,4 +1,5 @@
+ #include "FPSGAMECharacter.h"
++#include "Weapons/G18HuntComponent.h"
+ #include "Weapons/LongGunAudio.h"
+ #include "WorldGeneration/VillageOilCarry.h"
+ #include "Dungeons/DungeonRoomSubsystem.h"
+@@ -221,6 +222,8 @@
+     InterruptWeaponInspection();
+     if(IsChoosingAmmo())return;
+     if(HasOffhandPistol()){DualPistols->Reload();return;}
++    FG18AmmoView Marker;
++    if(Hunt && Hunt->ReadFeed(0,Marker))return;
+     if(GetNetMode()==NM_Client)
+     {
+         const auto* PS=GetPlayerState<AColdSteelPlayerState>();

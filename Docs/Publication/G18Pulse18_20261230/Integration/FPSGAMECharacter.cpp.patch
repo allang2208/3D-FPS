@@ -1,0 +1,20 @@
+--- a/Source/FPSGAME/FPSGAMECharacter.cpp
++++ b/Source/FPSGAME/FPSGAMECharacter.cpp
+@@ -27,6 +27,8 @@
+ #include "Weapons/DesertEagleSovereignPyre.h"
+ #include "Weapons/DesertEagleSovereignPyreComponent.h"
+ #include "Weapons/M1911DeadeyeBountyComponent.h"
++#include "Weapons/G18HuntComponent.h"
++#include "Weapons/PulseResonanceComponent.h"
+ #include "Weapons/M1911SplitBoltComponent.h"
+ #include "Weapons/M16AstralOrrery.h"
+ #include "Weapons/M16AstralOrreryComponent.h"
+@@ -310,6 +312,8 @@
+     CreateDefaultSubobject<UM16DawnVerdictComponent>(TEXT("M16DawnVerdict"));
+     CreateDefaultSubobject<UVexHeavySuppressorComponent>(TEXT("VexHeavySuppressor"));
+     CreateDefaultSubobject<UDesertEagleSovereignPyreComponent>(TEXT("DesertEagleSovereignPyre"));
++    Hunt = CreateDefaultSubobject<UG18HuntComponent>(TEXT("G18Hunt"));
++    CreateDefaultSubobject<UPulseResonanceComponent>(TEXT("PulseResonance"));
+     CreateDefaultSubobject<UM1911DeadeyeBountyComponent>(TEXT("M1911DeadeyeBounty"));
+     CreateDefaultSubobject<UM1911SplitBoltComponent>(TEXT("M1911SplitBolt"));
+     CreateDefaultSubobject<UM16AstralOrreryComponent>(TEXT("M16AstralOrrery"));

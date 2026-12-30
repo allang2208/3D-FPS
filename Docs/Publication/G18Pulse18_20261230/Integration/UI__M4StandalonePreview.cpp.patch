@@ -1,0 +1,28 @@
+--- a/Source/FPSGAME/UI/M4StandalonePreview.cpp
++++ b/Source/FPSGAME/UI/M4StandalonePreview.cpp
+@@ -1,4 +1,5 @@
+ #include "M4GunsmithWidget.h"
++#include "../Weapons/G18Pulse18.h"
+ #include "../Weapons/PolymerMagazine.h"
+ #include "ColdSteelMeleePreview.h"
+ #include "../Weapons/Bow/BowAssembly.h"
+@@ -77,6 +78,11 @@
+     M16DawnVerdict::Apply(Rig->AKMViewmodel,Parts.FindRef(M16DawnVerdict::Slot));
+     DesertEagleSovereignPyre::Apply(Rig->AKMViewmodel,Parts.FindRef(DesertEagleSovereignPyre::Slot));
+     DesertEagleFerro::ApplyFit(Rig->AKMViewmodel,Parts);
++    if (Item.Definition==G18Pulse18::Weapon && G18Pulse18::Apply(Rig->AKMViewmodel,Parts.FindRef(G18Pulse18::Slot)))
++    {
++        Rig->bSightCalibrated=false;
++        Rig->OpticVariant.Reset();
++    }
+     M1911SplitBolt::Apply(Rig->AKMViewmodel,Parts.FindRef(M1911SplitBolt::Slot));
+     PitViperVenomBite::Apply(Rig->AKMViewmodel,Parts.FindRef(PitViperVenomBite::Slot));
+     Rig->InitializeFoldingSights();
+@@ -90,6 +96,7 @@
+     if(Item.Definition==M24WeaponAssets::Definition)M24Attachments::SetBoltMaterial(Rig->AKMViewmodel,Parts.FindRef(TEXT("bolt")));
+     PolymerMagazine::Show(Rig->LargeDrum,Item.Magazine);
+     if(Item.Definition==M1911SplitBolt::Weapon)M1911MagazineVisual::UpdateLiveRounds(Rig->AKMViewmodel,Rig->LargeDrum,Item.Magazine);
++    if(Item.Definition==G18Pulse18::Weapon)G18Pulse18::Overlays(Rig->AKMViewmodel,Parts);
+     StandaloneKey=Key;StandaloneParts=Parts;PreviewBoundsCache.Empty();
+     if(bSameWeapon){PoseStandalone();PreviewMotion=1.f;CaptureAccumulator=1.f;}
+     else SetSidePreview(true);

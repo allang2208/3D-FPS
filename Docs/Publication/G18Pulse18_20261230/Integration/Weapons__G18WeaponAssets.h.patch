@@ -1,0 +1,17 @@
+--- a/Source/FPSGAME/Weapons/G18WeaponAssets.h
++++ b/Source/FPSGAME/Weapons/G18WeaponAssets.h
+@@ -1,5 +1,6 @@
+ #pragma once
+ #include "CoreMinimal.h"
++#include "G18Pulse18.h"
+ #include "Components/SkeletalMeshComponent.h"
+ #include "Engine/SkeletalMesh.h"
+ #include "WeaponReloadStages.h"
+@@ -79,6 +80,7 @@
+     }
+     inline FString AttachmentPath(const FString& Part)
+     {
++        if (Part == G18Pulse18::OpticId) return G18Pulse18::OpticMeshPath;
+         if (MuzzleBrakeAssets::IsUpgradedKey(Part))
+             return MuzzleBrakeAssets::MeshPathForFamily(TEXT("G18"), Part);
+         if (SuppressorAssets::IsUpgradedKey(Part))

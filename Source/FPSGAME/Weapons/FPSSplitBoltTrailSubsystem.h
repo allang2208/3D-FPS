@@ -29,6 +29,10 @@ public:
     void PushLiveSegment(UObject* Source, int32 TrailId, const FVector& Start, const FVector& End);
     void FinishLiveTrail(UObject* Source, int32 TrailId, const FVector& ImpactPoint, const FVector& ImpactNormal, bool bHitTarget);
 
+    // High-rate Pulse rounds reuse the ribbon pool but have their own impact FX.
+    bool CanDrawPulse() const;
+    void EndPulse(UObject* Source,int32 TrailId);
+
     /** Compact curved polyline replay for Remote Clients (Listen Host skips duplicates by TrailId). */
     void PlayReplicatedArc(UObject* Source, int32 TrailId, const TArray<FVector>& Points,
         const FVector& ImpactNormal, bool bHitTarget, float FlightSpeedCM);
@@ -65,6 +69,7 @@ private:
         float SeqFraction = 0.f;
         bool Active = false;
         bool Finished = false;
+        bool bPulse = false;
     };
 
     struct FMote
@@ -134,7 +139,7 @@ private:
     int32 MoteSlot(const FMote* Pool, int32 Count) const;
     void SpawnMote(bool bSpark, const FVector& Point, const FVector& Velocity, float Scale, float Life, float Strength);
     void AddInternalSegment(UObject* Source, int32 TrailId, const FVector& Start, const FVector& End, float SeqFraction, double Now);
-    void MarkTrailFinished(UObject* Source, int32 TrailId, double Now);
+    void MarkTrailFinished(UObject* Source, int32 TrailId, double Now, bool bPulse=false);
     void PlayLaunchAudio(const FVector& Muzzle, AActor* Shooter);
 
     UPROPERTY(Transient) TArray<TObjectPtr<UInstancedStaticMeshComponent>> Renderers;

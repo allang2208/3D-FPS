@@ -1,0 +1,40 @@
+--- a/Source/FPSGAME/Weapons/WeaponSwitchStreaming.cpp
++++ b/Source/FPSGAME/Weapons/WeaponSwitchStreaming.cpp
+@@ -1,4 +1,6 @@
+ #include "WeaponOwnershipPreloadSubsystem.h"
++#include "G18Pulse18.h"
++#include "SmartMarkerLauncher.h"
+ #include "../FPSGAMECharacter.h"
+ #include "../UI/ColdSteelStatusModel.h"
+ #include "../UI/ProactiveStreamingSubsystem.h"
+@@ -278,6 +280,7 @@
+         if(!S.Contains(TEXT(".")))S+=TEXT(".")+FPaths::GetCleanFilename(S);
+         Paths.AddUnique(FSoftObjectPath(S));
+     };
++    if(SmartMarkerLauncher::Installed(Item,Catalog))Add(SmartMarkerLauncher::Mesh);
+     if(D==TEXT("ue_rune_sword")||D==TEXT("ue_forged_steel_greatsword"))
+     {
+         const FString Mesh=ColdSteelModularSword::Supports(Item)
+@@ -391,6 +394,13 @@
+     else if(D==TEXT("ue_saiga12k"))Add(Saiga12KWeaponAssets::MeshPath);
+     else if(D==TEXT("ue_m1911")){Add(NightjarAssets::MeshPath);Add(M1911SplitBolt::ResolveBodyMeshPath(Body()));}
+     else if(D==PitViperVenomBite::Weapon){Add(PitViper2011WeaponAssets::MeshPath);Add(PitViperVenomBite::Single(Body()));}
++    else if(D==G18Pulse18::Weapon)
++    {
++        Add(G18WeaponAssets::MeshPath);
++        const auto Parts=Catalog?Catalog->Installed(Item):FGunsmithParts();
++        Add(G18Pulse18::Single(Parts.FindRef(G18Pulse18::Slot)));
++        if(Parts.FindRef(TEXT("optic"))==G18Pulse18::OpticId)Add(G18Pulse18::OpticMeshPath);
++    }
+     else if(D==DesertEagleFerro::Weapon)
+     {
+         const auto Parts=Catalog?Catalog->Installed(Item):FGunsmithParts();
+@@ -505,6 +515,8 @@
+                 if(Side==0 && Item.InstanceId==Off->InstanceId)continue;
+                 Mesh=DesertEagleFerro::DualMeshPath(Side);
+             }
++            else if(G18Pulse18::Installed(Hand,Catalog))
++                Mesh=G18Pulse18::Hand(Side,true,false);
+             else if(Hand.Definition==M1911SplitBolt::Weapon&&M1911SplitBolt::InstalledOnItem(Hand,Catalog))
+                 Mesh=M1911SplitBolt::DualMW19MeshPath(Side);
+             else if(Hand.Definition==M1911DeadeyeBounty::Weapon&&M1911DeadeyeBounty::InstalledOnItem(Hand,Catalog))

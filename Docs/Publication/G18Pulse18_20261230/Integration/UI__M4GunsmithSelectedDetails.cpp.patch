@@ -1,0 +1,11 @@
+--- a/Source/FPSGAME/UI/M4GunsmithSelectedDetails.cpp
++++ b/Source/FPSGAME/UI/M4GunsmithSelectedDetails.cpp
+@@ -46,7 +46,7 @@
+ {
+     const auto* Weapon = Model()->ModifiableWeapon(Model()->Definition());
+
+-    if (SlotKey == TEXT("muzzle") && IntegratedMuzzleRules::LockReason(Model()->Definition(), Model()->Draft()))
++    if (IntegratedSlotRules::LockReason(Model()->Definition(), Model()->Draft(), SlotKey))
+         return false;
+     if (HK416SilentHunter::BlocksSlot(SlotKey) && HK416SilentHunter::IsInstalledParts(Model()->Definition(), Model()->Draft()))
+         return false;

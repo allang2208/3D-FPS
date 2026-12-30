@@ -10,6 +10,8 @@ description: Plan and implement UE5.6-UE5.8 panels, tabs, sections, cards and po
 
 **第一条（FPSGAME）　文件位置与引用路径。** 从当前工程的[制作目录与功能索引](../../Docs/Production/README.md)和[存储规则第 4.1 节](../../WORKFLOW.md#41-存储分配与文件操作边界)查找对应功能。先确定制作源、正式资产和输出目录，再创建或引入文件。工程 Content 资产用 `/Game/...` 包名引用，制作脚本从工程根或已配置的制作源根解析相对路径。交付时在同一功能条目登记实际位置、引用及备份状态。
 
+**同屏独立进度。** 复用同一画法和母材质时，为共振、主手装填、副手装填分别持有动态材质实例，固定左右槽，避免同帧绘制时互相覆盖。新一轮计数优先于上一轮完成闪光。见[手枪装填与界面](../../Docs/Publication/G18Pulse18_20261230/Integration.md#装填与界面)。
+
 **FPSGAME · 物品浮窗、装备固定详情与 HUD 同名栏**　先读[装备浮窗标准第 12 节](../../Docs/UI/ui-cold-steel-design-system.md#12-装备浮窗摘要与固定详情)。「特殊性质」只显示蓝色特质，空栏省略，简介顺延。长说明按滚动区、卡片内边距和实际缩进换行。栏目布局见[固定详情](references/pinned-equipment-and-glyphs.md)。
 
 - **2026-12-26 右下角统一冷钢提示栏（方案 A）、全工作台结构排版、仓库存入脉冲、悬停改造精简段与 8 行拾取堆叠卡（强制基线）**：① 右下角钓鱼/解锁配方/修复建筑/升级城防/升级营地统一收口至 `UColdSteelToastRailWidget`（1:1 物理像素 `SDPIScaler`、FIFO `0.38s` 错峰、最大 3 卡平推 + 队列胶囊、打开抽屉/对话框暂停顺播、晚进独立 `bHasEnergyCrystalActor` 基线防幽灵卡、`CachedToastDialogue` 禁 120Hz `FindComponentByClass`、客机连点解锁用 `TMap<uint32, FName> PendingUnlockRecipes`）；② 全工作台统一走 `ColdSteelWorkbenchTheme`（`BuildDivider`/`BuildInsetFrame` 结构分区、单行材料卡+`库存`文案、自然比例图标槽、竖排 `« 升/级` / `» 收/起` 边缘凸舌、本地控制器 `IsInTownSupply`）；③ 仓库存入自动切页 + 仅最新卡顺时针 3 圈金色脉冲；悬停浮窗改造段采用方案 B（`X/6` + 稀有度分色，含副手盾牌 `0/6`）；改造台标点覆盖全武器原厂/传说枪身且脉冲沿导引线传导；多件地面物品走宽容拾取 + 8 行可滚轮扎堆卡并双端共用 `CanInteractWithPickup`。详见 [右下角提示栏、工作台主题、仓库脉冲与拾取堆叠规范](references/notification-rail-workbench-and-pickup-pile.md)。 为什么：固化提示队列、工作台排版、联机晚进防幽灵与客户端-服务端拾取同源校验，避免各面板样式分叉与多人同步退化。

@@ -1,0 +1,18 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp
+@@ -1,3 +1,5 @@
++#include "../Weapons/PulseResonanceComponent.h"
++#include "../Weapons/G18Pulse18.h"
+ #include "ColdSteelPlayerState.h"
+ #include "../Weapons/QBZ191HeatComponent.h"
+ #include "../Combat/FPSAttackQuery.h"
+@@ -166,7 +168,8 @@
+     const double Now=GetWorld()->GetTimeSeconds();
+     auto& Ledger=ServerGunLedgers.FindOrAdd(Instance);
+     if(Ledger.LastSequence&&static_cast<int32>(Sequence-Ledger.LastSequence)<=0)return;
+-    const double Interval=FMath::Max(.01,double(ColdSteelWeaponStats::Interval(Gun,ShadowModel,Stats.Interval))/LightningHaste::ActionSpeed(SourcePawn));
++    const float PulseRate=UPulseResonanceComponent::Rate(SourcePawn,Gun->Definition==G18Pulse18::Weapon && Parts.FindRef(G18Pulse18::Slot)==G18Pulse18::Id);
++    const double Interval=FMath::Max(.01,double(ColdSteelWeaponStats::Interval(Gun,ShadowModel,Stats.Interval))/(LightningHaste::ActionSpeed(SourcePawn)*PulseRate));
+     const double Elapsed=Ledger.PistolRefillAt<0.||Now<Ledger.PistolRefillAt?6.*Interval:Now-Ledger.PistolRefillAt;
+     // A selector change may not retroactively shorten the previous shot's recovery.
+     const double Recovery=bFerro && Ledger.FerroRecoveryInterval>0. ? Ledger.FerroRecoveryInterval : Interval;
