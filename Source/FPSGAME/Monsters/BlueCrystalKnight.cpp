@@ -1,4 +1,5 @@
 #include "BlueCrystalKnight.h"
+#include "MonsterMeleeFootwork.h"
 #include "BlueCrystalKnightAnimInstance.h"
 #include "BlueCrystalKnightAttacks.h"
 #include "BlueCrystalResearcherAttacks.h"
@@ -7,6 +8,7 @@
 #include "HumanoidRagdollBudget.h"
 #include "MonsterAIController.h"
 #include "MonsterCharacterMovementComponent.h"
+#include "MonsterCorpseMeshComponent.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterCorpsePoseAnimInstance.h"
 #include "MonsterSpellAim.h"
@@ -145,7 +147,8 @@ static FArcaneGlassShieldConfig MakeKnightPassiveShieldConfig()
 }
 
 ABlueCrystalKnight::ABlueCrystalKnight(const FObjectInitializer& ObjectInitializer)
-    : Super(ObjectInitializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
+    : Super(ObjectInitializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName)
+        .SetDefaultSubobjectClass<UMonsterCorpseMeshComponent>(ACharacter::MeshComponentName))
 {
     PrimaryActorTick.bCanEverTick = true;
     bReplicates = true;
@@ -2022,6 +2025,7 @@ void ABlueCrystalKnight::TickActiveSkill(float DeltaSeconds)
         }
         // Smoothstep forward commitment step-in during downswing windup (0.16..0.44s, <= 90 cm, wall-swept)
         // mirroring AHammerMinerZombie so backpedaling players cannot passively kite out of greatsword reach!
+        MonsterMeleeSpacing::Beat(this, CombatTarget.Get(), ActionElapsed-DeltaSeconds, ActionElapsed, .44f, MonsterMeleeSpacing::EStep::Assist);
         if (HasAuthority() && ActionElapsed >= 0.16f && ActionElapsed <= 0.44f)
         {
             if (!bBasicSlashLungeLocked)

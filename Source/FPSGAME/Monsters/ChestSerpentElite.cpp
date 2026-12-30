@@ -1,4 +1,5 @@
 #include "ChestSerpentElite.h"
+#include "MonsterMeleeFootwork.h"
 #include "../Combat/CombatControlImmunity.h"
 #include "../Weapons/Throwables/ThrowableTypes.h"
 #include "Engine/StaticMesh.h"
@@ -619,6 +620,9 @@ void AChestSerpentElite::ProcessAttackContact(float Previous, float Current)
 
 	if (ActiveAttackKind==EChestSerpentAttackKind::GroundSlam)
     {
+        // Keep the last half second planted, including floor sampling.
+        if (!bActiveAttackHitDone && State==ENurseState::Attack)
+            MonsterMeleeSpacing::Beat(this, LockedAttackTarget.Get(), Previous, Current, .37f, MonsterMeleeSpacing::EStep::Assist);
         if (!bActiveAttackHitDone && State==ENurseState::Attack && Current>=.80f)
         {
             bActiveAttackHitDone=true;
@@ -642,6 +646,8 @@ void AChestSerpentElite::ProcessAttackContact(float Previous, float Current)
 	// Authoritative hit registration at exact jaw-slam / tail-sweep peak!
 	const float HitTime = (ActiveAttackKind == EChestSerpentAttackKind::LungeBite) ? 0.53f
 		: (ActiveAttackKind == EChestSerpentAttackKind::TailSweep) ? 0.50f : 0.44f;
+	const float StepEnd = ActiveAttackKind==EChestSerpentAttackKind::TailSweep ? .38f : HitTime;
+	MonsterMeleeSpacing::Beat(this, LockedAttackTarget.Get(), Previous, Current, StepEnd, MonsterMeleeSpacing::EStep::Assist);
 	if (!bActiveAttackHitDone && Current >= HitTime)
 	{
 		bActiveAttackHitDone = true;

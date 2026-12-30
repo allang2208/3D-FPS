@@ -7,8 +7,10 @@
 #include "Engine/SkeletalMesh.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "WildlifeDistanceActivity.h"
+#include "GrizzlyBearMonster.h"
 #include "FPSCombatHealthComponent.h"
 #include "../WorldGeneration/TemperateHillsWorld.h"
+#include "../WorldGeneration/ForestVillageMap.h"
 #include "../Dungeons/DungeonRoomSubsystem.h"
 #include "../UI/TransitLoadingSubsystem.h"
 #include "../FPSWeatherManager.h"
@@ -28,6 +30,11 @@ bool UWildlifeSubsystem::IsWildlifeMap(const UWorld* World)
     return MapName == TEXT("/Game/GameMaps/L_TemperateHills_Initial");
 }
 
+bool UWildlifeSubsystem::SupportsGrizzlies(const UWorld* World)
+{
+    return ForestVillageMap::Is(World) || IsWildlifeMap(World);
+}
+
 bool UWildlifeSubsystem::IsCatalogClass(const FSoftObjectPath& ClassPath)
 {
     return WildlifeCatalog::Get().Species.ContainsByPredicate([&ClassPath](const FWildlifeSpecies& Species)
@@ -38,7 +45,7 @@ bool UWildlifeSubsystem::IsCatalogClass(const FSoftObjectPath& ClassPath)
 
 bool UWildlifeSubsystem::ShouldCreateSubsystem(UObject* Outer) const
 {
-    return Super::ShouldCreateSubsystem(Outer) && IsWildlifeMap(Cast<UWorld>(Outer));
+    return Super::ShouldCreateSubsystem(Outer) && SupportsGrizzlies(Cast<UWorld>(Outer));
 }
 
 bool UWildlifeSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
@@ -49,9 +56,21 @@ bool UWildlifeSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) 
 void UWildlifeSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
     Super::Initialize(Collection);
+    const bool bAllSpecies=IsWildlifeMap(GetWorld());
     for(const auto& Row:WildlifeCatalog::Get().Species)
-        if(Row.SpawnWeight>0&&!Row.CharacterClass.IsEmpty())
+        if(Row.SpawnWeight>0 && !Row.CharacterClass.IsEmpty() && (bAllSpecies || Row.Id==TEXT("grizzly_bear")))
         {
+            // The native combat class has no mesh on the class default object.
+            // Preload the R7 mesh, R6 animation set and presentation assets on
+            // the same machines that will need them, before the first spawn.
+            if(Row.Id==TEXT("grizzly_bear"))
+            {
+                TArray<FSoftObjectPath> Assets;
+                AGrizzlyBearMonster::GatherAssetPaths(Assets,GetWorld()->GetNetMode()!=NM_DedicatedServer);
+                AmbientClassLoads.Add(FSoftObjectPath(Row.CharacterClass),
+                    UAssetManager::GetStreamableManager().RequestAsyncLoad(Assets));
+                continue;
+            }
             // The native audio component's soft paths are not class dependencies.
             // Request the same ambient manifest on receiving clients as well.
             if(GetWorld()->GetNetMode()!=NM_DedicatedServer)
@@ -71,6 +90,8 @@ void UWildlifeSubsystem::OnWorldBeginTearDown(UWorld* World)
 
 void UWildlifeSubsystem::Deinitialize()
 {
+    ReleaseGrizzlyPin();
+    GrizzlyTerritories.Reset();
     AmbientClassLoads.Reset();
     AmbientAudioLoads.Reset();
     FWorldDelegates::OnWorldBeginTearDown.RemoveAll(this);
@@ -86,8 +107,19 @@ bool UWildlifeSubsystem::PrepareAmbientClass(const FWildlifeSpecies& Row)
 {
     const FSoftObjectPath Path(Row.CharacterClass);
     auto& Request=AmbientClassLoads.FindOrAdd(Path);
-    if(!Request)Request=UAssetManager::GetStreamableManager().RequestAsyncLoad(Path);
+    if(!Request && Row.Id!=TEXT("grizzly_bear"))Request=UAssetManager::GetStreamableManager().RequestAsyncLoad(Path);
     if(!Request||!Request->HasLoadCompleted())return false;
+    if(Row.Id==TEXT("grizzly_bear"))
+    {
+        if(Path.ResolveObject()!=AGrizzlyBearMonster::StaticClass())return false;
+        const USkeletalMesh* Skin=Cast<USkeletalMesh>(FSoftObjectPath(
+            TEXT("/Game/Monsters/Wildlife/GrizzlyBear/R7/SK_GrizzlyCombat.SK_GrizzlyCombat")).ResolveObject());
+        if(!Skin)return false;
+#if WITH_EDITOR
+        if(Skin->IsCompiling())return false;
+#endif
+        return true;
+    }
     if(const auto* Audio=AmbientAudioLoads.Find(Row.Id);Audio&&*Audio&&!(*Audio)->HasLoadCompleted())return false;
     auto* Class=Cast<UClass>(Path.ResolveObject());
     if(!Class||!Class->IsChildOf(ACharacter::StaticClass()))
@@ -175,7 +207,8 @@ AActor* UWildlifeSubsystem::SpawnOne(const FWildlifeSpecies& Row, const FVector&
     ESpawnActorCollisionHandlingMethod CollisionHandling)
 {
     UWorld* World = GetWorld();
-    if (!IsWildlifeMap(World) || World->GetNetMode() == NM_Client || Row.CharacterClass.IsEmpty()) return nullptr;
+    if (!(Row.Id==TEXT("grizzly_bear") ? SupportsGrizzlies(World) : IsWildlifeMap(World)) ||
+        World->GetNetMode() == NM_Client || Row.CharacterClass.IsEmpty()) return nullptr;
     UClass* Class = Cast<UClass>(FSoftObjectPath(Row.CharacterClass).ResolveObject());
     // Explicit developer spawns still work immediately for uncached species.
     if(!Class)Class=LoadObject<UClass>(nullptr,*Row.CharacterClass);
@@ -215,6 +248,8 @@ AActor* UWildlifeSubsystem::SpawnOne(const FWildlifeSpecies& Row, const FVector&
     }
     Actor->Tags.AddUnique(TEXT("WildlifeSpawned"));
     Spawned.Add(Actor);
+    if (Actor->IsA<AGrizzlyBearMonster>())
+        if (auto* Member=Actor->FindComponentByClass<UWildlifeDistanceActivity>()) RegisterActivity(Member);
     return Actor;
 }
 
@@ -236,11 +271,17 @@ void UWildlifeSubsystem::UpdateActivity(TConstArrayView<FVector> Players)
         auto* Member = ActivityMembers[Index].Get();
         if (!Member) { ActivityMembers.RemoveAtSwap(Index); continue; }
         const FVector Here = Member->GetOwner()->GetActorLocation();
+        const auto* Bear=Cast<AGrizzlyBearMonster>(Member->GetOwner());
+        // Wake territory residents before players reach their patrol range.
+        // Hysteresis avoids toggling AI and navigation at the boundary.
+        const double RangeSq=Bear?FMath::Square(Member->IsDistancePaused()?GrizzlyWakeDistance:GrizzlySleepDistance):ActiveRadiusSq;
         const bool bNearPlayer = Players.ContainsByPredicate([&](const FVector& Player)
         {
-            return FVector::DistSquared2D(Here, Player) <= ActiveRadiusSq;
+            return FVector::DistSquared2D(Here, Player) <= RangeSq;
         });
-        Member->SetDistancePaused(!bNearPlayer);
+        // Don't suspend an active attack or control clock and replay a stale
+        // strike on wake. Only a bear at rest or in locomotion can sleep.
+        Member->SetDistancePaused(!bNearPlayer && (!Bear || !Bear->IsMonsterBusy()));
     }
 }
 
@@ -251,7 +292,9 @@ void UWildlifeSubsystem::PruneAndDespawn(TConstArrayView<FVector> Players)
     {
         AActor* Actor = Spawned[Index].Get();
         if (!Actor || Actor->IsActorBeingDestroyed()) { Spawned.RemoveAtSwap(Index); continue; }
-        if (Players.IsEmpty()) continue;
+        // Resident bears sleep in place. Walking out and back must not reroll
+        // a territory, heal its resident, or bypass its respawn timer.
+        if (Players.IsEmpty() || Actor->IsA<AGrizzlyBearMonster>()) continue;
         const FVector Here = Actor->GetActorLocation();
         if (!Players.ContainsByPredicate([&](const FVector& Player) { return FVector::DistSquared2D(Player, Here) <= DespawnDistanceSq; }))
         {
@@ -264,7 +307,19 @@ void UWildlifeSubsystem::PruneAndDespawn(TConstArrayView<FVector> Players)
 int32 UWildlifeSubsystem::SpawnHerd(const FString& SpeciesId, const FVector& Near, int32 Count)
 {
     const FWildlifeSpecies* Row = WildlifeCatalog::Get().Find(SpeciesId);
-    if (!Row || !IsWildlifeMap(GetWorld()) || GetWorld()->GetNetMode() == NM_Client) return 0;
+    if (!Row || !(SpeciesId==TEXT("grizzly_bear") ? SupportsGrizzlies(GetWorld()) : IsWildlifeMap(GetWorld())) ||
+        GetWorld()->GetNetMode() == NM_Client) return 0;
+    // The generic herd helper must not bypass the natural single-bear rules.
+    if (SpeciesId==TEXT("grizzly_bear"))
+    {
+        const auto* Terrain=FindHills();
+        if(!Terrain || !Terrain->bReady || Count<=0 || !PrepareAmbientClass(*Row))return 0;
+        TArray<FVector> Observers;
+        for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
+            if(const APawn* Pawn=It->Get()?It->Get()->GetPawn():nullptr)
+                if(!UDungeonRoomSubsystem::IsDungeonPawn(Pawn))Observers.Add(Pawn->GetActorLocation());
+        return SpawnForestGrizzly(*Terrain,*Row,Observers,Near,true)?1:0;
+    }
     int32 Created = 0;
     TArray<AColdSteelAnimal*> Members;
     const int32 Wanted = FMath::Clamp(Count, 1, 8);
@@ -296,8 +351,10 @@ void UWildlifeSubsystem::Tick(float DeltaTime)
     GroupAccumulator += DeltaTime;
     DespawnAccumulator += DeltaTime;
     SpawnAccumulator += DeltaTime;
+    GrizzlyAccumulator += DeltaTime;
+    const bool bTerritoryUpdate = GrizzlyAccumulator >= 1.f;
     const bool bUpdateActivity = GroupAccumulator >= .25f;
-    if (!bUpdateActivity && DespawnAccumulator < 5.f && SpawnAccumulator < S.IntervalSeconds) return;
+    if (!bUpdateActivity && !bTerritoryUpdate && DespawnAccumulator < 5.f && SpawnAccumulator < S.IntervalSeconds) return;
 
     TArray<FVector, TInlineAllocator<4>> Players, LivingPlayers;
     for (auto It = World->GetPlayerControllerIterator(); It; ++It)
@@ -307,7 +364,7 @@ void UWildlifeSubsystem::Tick(float DeltaTime)
         if (!Pawn || UDungeonRoomSubsystem::IsDungeonPawn(Pawn)) continue;
         const FVector Here = Pawn->GetActorLocation();
         Players.Add(Here);
-        if (bUpdateActivity && !HillsGroups.IsEmpty())
+        if ((bUpdateActivity && !HillsGroups.IsEmpty()) || bTerritoryUpdate)
         {
             const auto* Vitals = Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
             if (!Vitals || !Vitals->IsDead()) LivingPlayers.Add(Here);
@@ -320,8 +377,12 @@ void UWildlifeSubsystem::Tick(float DeltaTime)
         UpdateActivity(Players);
         TickHillsGroups(LivingPlayers);
     }
-    if (SpawnAccumulator < S.IntervalSeconds) return;
-    SpawnAccumulator = 0.f;
+    const bool bHerdUpdate = SpawnAccumulator >= S.IntervalSeconds;
+    if (!bHerdUpdate && !bTerritoryUpdate) return;
+    if (bHerdUpdate) SpawnAccumulator = 0.f;
+    if (bTerritoryUpdate) GrizzlyAccumulator = 0.f;
+    if (WarmingGrizzlyCell!=INDEX_NONE && (Players.IsEmpty() || World->GetTimeSeconds()>=GrizzlyPinDeadline))
+        ReleaseGrizzlyPin();
 
     // Only the temperate hills own an ambient population. Gate all species before selecting or spawning a herd.
     const ATemperateHillsWorld* Terrain = FindHills();
@@ -335,6 +396,13 @@ void UWildlifeSubsystem::Tick(float DeltaTime)
     if (Players.IsEmpty()) return;
     if (GetLiveCount() >= S.MaxGlobal) return;
 
+    // A herd reaching its local target must not prevent other forest
+    // districts from acquiring a resident. Both still obey MaxGlobal.
+    if (bTerritoryUpdate && !LivingPlayers.IsEmpty())
+        if (const auto* Row=Catalog.Find(TEXT("grizzly_bear")); Row && Row->SpawnWeight>0 && PrepareAmbientClass(*Row))
+            SpawnForestGrizzly(*Terrain,*Row,Players,LivingPlayers[0]);
+    if (!bHerdUpdate || !IsWildlifeMap(World) || GetLiveCount()>=S.MaxGlobal) return;
+
     int32 InRange = 0;
     for (const TWeakObjectPtr<AActor>& Weak : Spawned)
     {
@@ -345,7 +413,8 @@ void UWildlifeSubsystem::Tick(float DeltaTime)
     }
     if (InRange >= S.TargetPopulation) return;
 
-    const TArray<const FWildlifeSpecies*> Candidates = Catalog.ForActivity(IsDay());
+    TArray<const FWildlifeSpecies*> Candidates = Catalog.ForActivity(IsDay());
+    Candidates.RemoveAll([](const FWildlifeSpecies* Row){return Row->Id==TEXT("grizzly_bear");});
     if (Candidates.IsEmpty()) return;
     int32 TotalWeight = 0;
     for (const FWildlifeSpecies* Row : Candidates) TotalWeight += FMath::Max(0, Row->SpawnWeight);

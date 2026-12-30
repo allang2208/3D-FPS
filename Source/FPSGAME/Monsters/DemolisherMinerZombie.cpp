@@ -70,7 +70,7 @@ ADemolisherMinerZombie::ADemolisherMinerZombie(const FObjectInitializer& ObjectI
 
     // Modular attachable gear (zero re-rigging of SK_MinerZombie_Base!)
     ChestHarnessMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ChestHarnessMesh"));
-    ChestHarnessMesh->SetupAttachment(GetMesh(), TEXT("Spine01"));
+    ChestHarnessMesh->SetupAttachment(GetMesh());
     ChestHarnessMesh->SetMobility(EComponentMobility::Movable);
     ChestHarnessMesh->BodyInstance.bAutoWeld = false;
     ChestHarnessMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -81,7 +81,7 @@ ADemolisherMinerZombie::ADemolisherMinerZombie(const FObjectInitializer& ObjectI
     ChestHarnessMesh->SetCullDistance(5000.f);
 
     WaistRigMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("WaistRigMesh"));
-    WaistRigMesh->SetupAttachment(GetMesh(), TEXT("Hips"));
+    WaistRigMesh->SetupAttachment(GetMesh());
     WaistRigMesh->SetMobility(EComponentMobility::Movable);
     WaistRigMesh->BodyInstance.bAutoWeld = false;
     WaistRigMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -276,6 +276,8 @@ void ADemolisherMinerZombie::AttachEquipment()
     if (ChestHarnessMesh && GetMeshRefBoneTransform(VisualMesh, TEXT("Spine01"), Spine01T))
     {
         const FTransform LocalChest = FTransform(UprightQ, Spine01T.GetLocation()).GetRelativeTransform(Spine01T);
+        if (ChestHarnessMesh->GetAttachSocketName() != TEXT("Spine01"))
+            ChestHarnessMesh->AttachToComponent(GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, TEXT("Spine01"));
         ChestHarnessMesh->SetRelativeTransform(LocalChest);
     }
 
@@ -283,6 +285,8 @@ void ADemolisherMinerZombie::AttachEquipment()
     if (WaistRigMesh && GetMeshRefBoneTransform(VisualMesh, TEXT("Hips"), HipsT))
     {
         const FTransform LocalWaist = FTransform(UprightQ, HipsT.GetLocation()).GetRelativeTransform(HipsT);
+        if (WaistRigMesh->GetAttachSocketName() != TEXT("Hips"))
+            WaistRigMesh->AttachToComponent(GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, TEXT("Hips"));
         WaistRigMesh->SetRelativeTransform(LocalWaist);
     }
 

@@ -6,6 +6,8 @@
 
 ## 来源与适用范围
 
+**熊类跖行分支（2026-12-28）**　见 [灰熊 R2 的原模、蒙皮和运动求解分层排查](../../SourceAssets/Wildlife/GrizzlyBear/R2.md) 和 [制作入口](../../Tools/Wildlife/GrizzlyBear/build_plantigrade.ps1)。按接地部位区分跖行、趾行与蹄行。对整掌承重的动物，按其实际腕踝和掌底曲面界定掌跟、掌面、爪尖，避免把掌段当成自由弯折的第三节腿。用肘膝弯曲方向约束伸直附近的解，区域权重穿过腹侧时须连续，减面后按每档顶点位置重新分配末端影响。保留原版动作和未修正的重采样，用户要求排查时才对比各阶段相邻帧、闭合键和实际掌底高度。灰熊的尺寸、相位、骨号和动作授权只适用于该角色，原有犬科分支保持不变。
+
 [ANIMAL VARIETY PACK / PROTOFACTOR INC](https://www.fab.com/listings/2dd7964c-a601-4264-a53d-465dcae1644c) 包含乌鸦、狐狸、鹿、猪、狼五类动物，其中鹿分公鹿和母鹿。本机源资产位于 `/Game/AnimalVarietyPack`，具有模型、独立 Skeleton、Physics Asset、材质、贴图和动画。源文件的帧数、时长、Skeleton、Notify 名称与骨骼父链记录在 [source_catalog.json](../../SourceAssets/QuadrupedTemplates/source_catalog.json)。商品页动画数量与本机版本/原地及 RM 变体计数分别记录，不混为同一口径。
 
 狼适合作为犬形捕食者的动作来源，狐狸适合作为较轻巧犬形来源；猪与鹿分别保留粗壮、蹄类分支。这里的“通用”指动作语义、数据结构和调用接口通用，不表示不同骨架能直接共享动画。公母鹿、狼狐也不能仅凭骨数相同宣布兼容。乌鸦不进入四足模板。 原因：动作语义共享不等于骨架兼容，不同动物有各自体型与运动链。

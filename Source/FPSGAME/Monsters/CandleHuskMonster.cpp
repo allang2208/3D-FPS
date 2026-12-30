@@ -1,4 +1,5 @@
 #include "CandleHuskMonster.h"
+#include "MonsterMeleeFootwork.h"
 #include "MonsterCharacterMovementComponent.h"
 
 #include "FPSCombatHealthComponent.h"
@@ -131,7 +132,7 @@ ACandleHuskMonster::ACandleHuskMonster(const FObjectInitializer& ObjectInitializ
 
 	// Warm beeswax candlelight (strictly ue5-lighting-workflow compliant: Unitless, non-inverse-sq, k=7.5, no shadow!)
 	CandelabraGlowLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("CandelabraGlowLight"));
-	CandelabraGlowLight->SetupAttachment(GetMesh(), TEXT("weapon_r"));
+	CandelabraGlowLight->SetupAttachment(GetMesh());
 	CandelabraGlowLight->SetMobility(EComponentMobility::Movable);
 	CandelabraGlowLight->SetUseInverseSquaredFalloff(false);
 	CandelabraGlowLight->SetIntensityUnits(ELightUnits::Unitless);
@@ -1221,6 +1222,8 @@ void ACandleHuskMonster::StepActiveAttack(float PrevTime, float CurTime, float D
 			const float EffectiveReach = GetMinerStandardEffectiveReachCM();
 
 			// Hit 1 fast whip-stab window (0.30s..0.43s)
+			MonsterMeleeSpacing::Beat(this, GetMonsterTarget(), PrevTime, CurTime, DoubleThrustHit1Start, MonsterMeleeSpacing::EStep::Assist);
+			MonsterMeleeSpacing::Beat(this, GetMonsterTarget(), PrevTime, CurTime, DoubleThrustHit2Start, MonsterMeleeSpacing::EStep::Assist, DoubleThrustHit1End);
 			if (CurTime >= DoubleThrustHit1Start && PrevTime <= DoubleThrustHit1End)
 			{
 				EvaluatePolearmCorridorHit(
@@ -1284,6 +1287,7 @@ void ACandleHuskMonster::StepActiveAttack(float PrevTime, float CurTime, float D
 			{
 				RestoreChargeWalkSpeed();
 			}
+			MonsterMeleeSpacing::Beat(this, GetMonsterTarget(), PrevTime, CurTime, RightHookHitStart, MonsterMeleeSpacing::EStep::Assist);
 			if (CurTime >= RightHookHitStart && PrevTime <= RightHookHitEnd)
 			{
 				const float EffectiveReach = FMath::Max(RightHookHitRange, GetMinerStandardEffectiveReachCM());

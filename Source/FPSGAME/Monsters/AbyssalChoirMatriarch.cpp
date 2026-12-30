@@ -1,9 +1,11 @@
 #include "AbyssalChoirMatriarch.h"
+#include "MonsterMeleeFootwork.h"
 
 #include "FatZombieAnimInstance.h"
 #include "FleshHandMonster.h"
 #include "MonsterAIController.h"
 #include "MonsterCharacterMovementComponent.h"
+#include "MonsterCorpseMeshComponent.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterCombatTuning.h"
 #include "MonsterCorpseRagdollComponent.h"
@@ -72,7 +74,8 @@ namespace Choir
 }
 
 AAbyssalChoirMatriarch::AAbyssalChoirMatriarch(const FObjectInitializer& ObjectInitializer)
-    : Super(ObjectInitializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
+    : Super(ObjectInitializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName)
+        .SetDefaultSubobjectClass<UMonsterCorpseMeshComponent>(ACharacter::MeshComponentName))
 {
     PrimaryActorTick.bCanEverTick = true;
     bReplicates = true;
@@ -498,6 +501,7 @@ void AAbyssalChoirMatriarch::TickAuthority(float Age,float Delta)
             }
             const float TrackDelta=FMath::Min(Delta,Strike.LaunchFrame/Choir::SampleRate-(Age-Delta));
             if (TrackDelta>0.f && HasMeleeSight(Victim)) FaceTarget(Victim,TrackDelta);
+            MonsterMeleeSpacing::Beat(this, Victim, Age-Delta, Age, Strike.ContactFrame/Choir::SampleRate, MonsterMeleeSpacing::EStep::Heavy);
             if (Age>=Strike.ContactFrame/Choir::SampleRate)
             {
                 bDidContact=true;

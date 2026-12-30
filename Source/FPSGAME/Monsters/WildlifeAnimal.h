@@ -20,6 +20,7 @@ struct FWildlifeLootRow
     int32 Min = 1;
     int32 Max = 1;
     float Chance = 1.f;
+    int32 Weight = 0; // Only read by weighted_one tables.
 };
 
 /**
@@ -67,6 +68,7 @@ struct FWildlifeSpecies
     int32 HerdMin = 1;
     int32 HerdMax = 1;
     int32 SpawnWeight = 10;
+    bool bOneWeightedDrop = false;
     TArray<FWildlifeLootRow> Loot;
     FWildlifeAttack Attack;
 

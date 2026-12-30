@@ -1,5 +1,6 @@
 #include "MonsterAIController.h"
 #include "MonsterPursuitLimits.h"
+#include "GrizzlyBearMonster.h"
 #include "MonsterTargeting.h"
 #include "WolfMonster.h"
 #include "../Combat/RangedAttackQuery.h"
@@ -46,6 +47,8 @@ bool AMonsterAIController::CanSeePlayer(APawn* Player, bool RequireFacing, bool 
     if (!RequireFacing && (DamageEvidence || (bConfirmedTarget && KnownTarget.Get() == Player)) && Sight && Sight->SightRadius > 0.f)
     {
         Range = FMonsterPursuitLimits::RetentionRadius(Aggro, Range);
+        // Only an already provoked bear can threaten the full charge lane.
+        if(GetPawn()->IsA<AGrizzlyBearMonster>())Range=FMath::Max(Range,GrizzlyTuning::PounceMax+100.f);
     }
     const FVector Delta = Player->GetActorLocation() - GetPawn()->GetActorLocation();
     // Actual 3D range prevents a different floor from counting as zero distance.

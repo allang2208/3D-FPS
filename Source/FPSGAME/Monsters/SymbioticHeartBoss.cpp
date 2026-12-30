@@ -1,4 +1,6 @@
 #include "SymbioticHeartBoss.h"
+#include "MonsterCorpseMeshComponent.h"
+#include "MonsterMeleeFootwork.h"
 
 #include "FPSCombatHealthComponent.h"
 #include "MonsterAIController.h"
@@ -103,7 +105,7 @@ constexpr const TCHAR* BasicPlaneMeshPath = TEXT("/Engine/BasicShapes/Plane.Plan
 } // namespace SymbioticBossAssets
 
 ASymbioticHeartBoss::ASymbioticHeartBoss(const FObjectInitializer& ObjectInitializer)
-	: Super(ObjectInitializer)
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UMonsterCorpseMeshComponent>(ACharacter::MeshComponentName))
 {
 	PrimaryActorTick.bCanEverTick = true;
 	bReplicates = true;
@@ -153,7 +155,7 @@ ASymbioticHeartBoss::ASymbioticHeartBoss(const FObjectInitializer& ObjectInitial
 
 	// Exposed beating Heart Core weakspot hit volume (blocks ECC_Visibility -> guaranteed precision crit!)
 	HeartWeakpointSphere = CreateDefaultSubobject<USphereComponent>(TEXT("HeartWeakpointSphere"));
-	HeartWeakpointSphere->SetupAttachment(SkelMesh, FName(TEXT("heart_core")));
+	HeartWeakpointSphere->SetupAttachment(SkelMesh);
 	HeartWeakpointSphere->InitSphereRadius(36.f);
 	HeartWeakpointSphere->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	HeartWeakpointSphere->SetCollisionObjectType(ECC_Pawn);
@@ -1156,6 +1158,7 @@ void ASymbioticHeartBoss::TickActiveStateAuthority(float DeltaSeconds)
 				FacePointSmooth(LeadPt, DeltaSeconds, 380.f);
 			}
 		}
+		MonsterMeleeSpacing::Beat(this, Target, ActionElapsed-DeltaSeconds, ActionElapsed, SymbioticBossAssets::KickImpactTimeSec, MonsterMeleeSpacing::EStep::Heavy);
 		if (!bKickImpactFired && ActionElapsed >= SymbioticBossAssets::KickImpactTimeSec)
 		{
 			ExecuteKickImpactAuthority();

@@ -1,5 +1,7 @@
 #include "WildlifeSubsystem.h"
 #include "WildlifeAnimal.h"
+#include "WildlifeLootRoll.h"
+#include "../UI/ColdSteelPickup.h"
 #include "../Multiplayer/ColdSteelSharedInventorySubsystem.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../WorldGeneration/TemperateHillsWorld.h"
@@ -12,6 +14,8 @@ void UWildlifeSubsystem::BeginCorpse(ACharacter& Animal, const FWildlifeSpecies&
 {
     if (!Animal.HasAuthority()) return;
     Spawned.RemoveAllSwap([&Animal](const auto& Entry) { return Entry.Get() == &Animal; });
+    if (Species.Id == TEXT("grizzly_bear") && Animal.ActorHasTag(TEXT("WildlifeSpawned")))
+        GrizzlyDied(Animal);
     Animal.SetLifeSpan(FMath::Max(1.f, Species.CorpseSeconds));
     Animal.ForceNetUpdate();
 }
@@ -21,13 +25,27 @@ void UWildlifeSubsystem::DropLoot(const ACharacter& Animal, const FWildlifeSpeci
     if (!Animal.HasAuthority()) return;
     float Angle = FMath::FRandRange(0.f, 360.f);
     const float Radius = FMath::Max(40.f, Animal.GetSimpleCollisionRadius() + 35.f);
+    if (Species.bOneWeightedDrop)
+    {
+        // Select once on authority. FlushLoot retries the same item, never the roll.
+        if (const auto* Entry=WildlifeLootRoll::WeightedOne(Species))
+            PendingLoot.Add({Entry->Item, FMath::RandRange(Entry->Min, Entry->Max), Ground, Radius, Angle, {}});
+        else UE_LOG(LogTemp, Error, TEXT("Missing wildlife loot weights for %s"), *Species.Id);
+        return;
+    }
     for (const FWildlifeLootRow& Entry : Species.Loot)
     {
         if (FMath::FRand() >= Entry.Chance) continue;
-        PendingLoot.Add({Entry.Item, FMath::RandRange(Entry.Min, Entry.Max), Ground, Radius, Angle});
+        PendingLoot.Add({Entry.Item, FMath::RandRange(Entry.Min, Entry.Max), Ground, Radius, Angle, {}});
         Angle += 137.5f;
     }
     // Pool deaths in the same frame so a herd needs only one save.
+}
+
+void UWildlifeSubsystem::QueueMonsterDrop(const FString& ItemId, const FVector& Position, float Yaw, const FString& Map)
+{
+    if (GetWorld() && GetWorld()->GetNetMode()!=NM_Client && !Map.IsEmpty())
+        PendingLoot.Add({ItemId,1,Position,0.f,Yaw,Map});
 }
 
 bool UWildlifeSubsystem::FlushPendingLoot(UWorld* World)
@@ -44,17 +62,34 @@ bool UWildlifeSubsystem::FlushLoot()
     NextLootAttempt = World->GetTimeSeconds() + 1.;
     const auto* Terrain = FindHills();
     auto* Model = World->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
-    if (!Terrain || !Terrain->bSurfaceReady || !Terrain->WorldId.IsValid() || !Model) return false;
+    if (!Model) return false;
 
     const bool bPrivateWorld = World->GetNetMode() == NM_Standalone;
     const FString Map = UGameplayStatics::GetCurrentLevelName(World, true);
     TArray<FColdSteelItem> Drops;
+    const bool TerrainReady=Terrain && Terrain->bSurfaceReady && Terrain->WorldId.IsValid();
+    int32 MonsterPickups=0;
     for (const FWildlifeGroundLoot& Roll : PendingLoot)
     {
+        if (Roll.MonsterMap.IsEmpty() && !TerrainReady) continue;
         if (!Model->ItemDefinitions().Contains(Roll.Definition))
         {
             UE_LOG(LogTemp, Warning, TEXT("Wildlife loot definition missing: %s"), *Roll.Definition);
             return false;
+        }
+        if (!Roll.MonsterMap.IsEmpty())
+        {
+            auto Item=Model->CreateItem(Roll.Definition,1);
+            Item.Place=2;
+            Item.Cell=Item.BackpackCell=-1;
+            Item.Container.Reset();
+            Item.HarvestWorldId.Invalidate();
+            Item.Map=Roll.MonsterMap;
+            Item.Position=Roll.Origin;
+            Item.WorldRotation=FRotator(0,Roll.Angle,0);
+            Drops.Add(MoveTemp(Item));
+            ++MonsterPickups;
+            continue;
         }
         int32 Remaining = Roll.Count;
         float Radius = Roll.Radius;
@@ -90,6 +125,20 @@ bool UWildlifeSubsystem::FlushLoot()
             auto Profile = Model->Snapshot();
             Profile.Items.Append(Drops);
             if (!Model->CommitState(MoveTemp(Profile))) return false;
+            // Normal monster loot must appear immediately after persistence.
+            // Harvest drops are independently streamed by ProductionHarvestSubsystem.
+            if (MonsterPickups>0 && !World->bIsTearingDown)
+            {
+                FActorSpawnParameters Params;
+                Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+                for(const auto& Item:Drops)
+                {
+                    if(Item.HarvestWorldId.IsValid())continue;
+                    if(auto* Pickup=World->SpawnActor<AColdSteelPickup>(Item.Position,Item.WorldRotation,Params))
+                        Pickup->InitializeItem(Item);
+                    else UE_LOG(LogTemp,Warning,TEXT("Persisted monster pickup awaiting refresh: %s"),*Item.InstanceId);
+                }
+            }
         }
         else
         {
@@ -97,6 +146,7 @@ bool UWildlifeSubsystem::FlushLoot()
             if (!Shared || !Shared->AddWorldDrops(Drops)) return false;
         }
     }
-    PendingLoot.Reset();
-    return true;
+    if (TerrainReady) PendingLoot.Reset();
+    else PendingLoot.RemoveAll([](const FWildlifeGroundLoot& Roll){return !Roll.MonsterMap.IsEmpty();});
+    return PendingLoot.IsEmpty();
 }

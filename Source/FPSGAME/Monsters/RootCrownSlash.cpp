@@ -1,4 +1,5 @@
 #include "RootCrownRigPreview.h"
+#include "MonsterMeleeFootwork.h"
 #include "MonsterTargeting.h"
 #include "RootCrownSlashTiming.h"
 #include "RootCrownRootField.h"
@@ -137,6 +138,7 @@ void ARootCrownRigPreview::Tick(float Dt)
     const float Age=SlashAge();
     if(IsRootEnclosing()){if(Age>=RootCrownRootTiming::End)FinishSlash();return;}
     if(IsNeedleFiring()){TickNeedles(Age);return;}
+    MonsterMeleeSpacing::Beat(this, Target.Get(), Age-Dt, Age, RootCrownSlashTiming::ContactStart, MonsterMeleeSpacing::EStep::Heavy);
     while(NextContactFrame<SlashFrames.Num() && SlashFrames[NextContactFrame].Time<=FMath::Min(Age,RootCrownSlashTiming::ContactEnd)+.0001f)
     {
         SlashContact(NextContactFrame++);

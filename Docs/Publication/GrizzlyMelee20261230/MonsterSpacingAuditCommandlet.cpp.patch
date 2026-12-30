@@ -1,0 +1,38 @@
+--- a/Source/FPSGAME/Development/MonsterSpacingAuditCommandlet.cpp
++++ b/Source/FPSGAME/Development/MonsterSpacingAuditCommandlet.cpp
+@@ -4,6 +4,7 @@
+ #include "../Monsters/MonsterCombatComponent.h"
+ #include "../Monsters/MonsterCharacterMovementComponent.h"
+ #include "../Monsters/MonsterMeleeFootwork.h"
++#include "../Monsters/MonsterCombatTuning.h"
+ #include "../Monsters/NurseZombie.h"
+ #include "../Monsters/WolfMonster.h"
+ #include "../Monsters/WildlifeAnimal.h"
+@@ -23,9 +24,18 @@
+ #include "GameFramework/PlayerController.h"
+ #include "GameFramework/WorldSettings.h"
+ #include "Misc/ScopeExit.h"
++#include "MonsterStrideReview.inl"
++#if WITH_EDITOR
++#include "MonsterLiveMelee.inl"
++#include "MonsterMeshReadback.inl"
++#endif
+
+ int32 UMonsterSpacingAuditCommandlet::Main(const FString& Params)
+ {
++#if WITH_EDITOR
++    if(FParse::Param(*Params,TEXT("MeshReadback")))return MonsterMeshReadback::Run(Params);
++    if(FParse::Param(*Params,TEXT("LiveMelee")))return MonsterLiveMelee::Run(Params);
++#endif
+     int32 Passed=0,Failed=0;
+     auto Check=[&](bool OK,const TCHAR* Detail)
+     {
+@@ -121,6 +131,8 @@
+     auto* Move=Nurse->GetCharacterMovement();
+     Move->SetMovementMode(MOVE_Walking);
+     Move->FindFloor(Nurse->GetActorLocation(),Move->CurrentFloor,false);
++    if(FParse::Param(*Params,TEXT("MeleeAdvance")))
++        return MonsterStrideReview::Run(W,*Bodies,P,Other,Nurse,Entries);
+     for(int32 Hz:{15,60,120})
+     {
+         Nurse->SetActorLocation(FVector(0,0,94),false,nullptr,ETeleportType::TeleportPhysics);

@@ -1,0 +1,41 @@
+--- a/Source/FPSGAME/Monsters/MonsterPreloadRegistry.cpp
++++ b/Source/FPSGAME/Monsters/MonsterPreloadRegistry.cpp
+@@ -49,6 +49,7 @@
+ #include "CrimsonAntlerMoth.h"
+ #include "PriestessGuardLord.h"
+ #include "ForestWolfMonster.h"
++#include "GrizzlyBearMonster.h"
+ #include "LoadbearerLord.h"
+ #include "Animation/AnimSequence.h"
+ #include "Engine/SkeletalMesh.h"
+@@ -437,6 +438,10 @@
+     {
+         ACrimsonAntlerMoth::GatherAssetPaths(Out, bIncludeVisuals);
+     }
++    else if (MonsterClass->IsChildOf(AGrizzlyBearMonster::StaticClass()))
++    {
++        AGrizzlyBearMonster::GatherAssetPaths(Out, bIncludeVisuals);
++    }
+     else if (MonsterClass->IsChildOf(AForestWolfMonster::StaticClass()))
+     {
+         AForestWolfMonster::GatherAssetPaths(Out, bIncludeVisuals);
+@@ -619,6 +624,10 @@
+     else if (S.Contains(TEXT("CrimsonAntlerMoth")))
+     {
+         ACrimsonAntlerMoth::GatherAssetPaths(Out, bIncludeVisuals);
++    }
++    else if (S.Contains(TEXT("GrizzlyBearMonster")))
++    {
++        AGrizzlyBearMonster::GatherAssetPaths(Out, bIncludeVisuals);
+     }
+     else if (S.Contains(TEXT("ForestWolf")))
+     {
+@@ -715,6 +724,8 @@
+         return ResolveMeshPath(TEXT("/Game/Monsters/AshenHornbearer/SK_AshenHornbearer.SK_AshenHornbearer"));
+     if (Defaults->IsA(ACrimsonAntlerMoth::StaticClass()))
+         return ResolveMeshPath(TEXT("/Game/Monsters/CrimsonAntlerMoth/SK_CrimsonAntlerMoth.SK_CrimsonAntlerMoth"));
++    if (Defaults->IsA(AGrizzlyBearMonster::StaticClass()))
++        return ResolveMeshPath(TEXT("/Game/Monsters/Wildlife/GrizzlyBear/R7/SK_GrizzlyCombat.SK_GrizzlyCombat"));
+     if (Defaults->IsA(AForestWolfMonster::StaticClass()))
+         return ResolveMeshPath(TEXT("/Game/Monsters/ForestWolf/SK_ForestWolf.SK_ForestWolf"));
+     if (Defaults->IsA(AMutant3::StaticClass()))

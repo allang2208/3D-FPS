@@ -339,10 +339,12 @@ void ANurseZombie::SetAttackAnimationTime(float Seconds)
 float ANurseZombie::GetAttackDuration() const { return AttackClip ? AttackClip->GetPlayLength() : 0.f; }
 void ANurseZombie::ProcessAttackContact(float Previous, float Current)
 {
-    const float LockAt = ContactTime - FMath::Min(.18f, .24f * ContactTime);
+    const bool LongWindup=ContactTime>=1.f;
+    const float LockAt = ContactTime - FMath::Min(LongWindup?.035f:.052f, .12f * ContactTime);
     if (!bAttackConsumed && Previous < LockAt && Target.IsValid() && CanSee(Target.Get()))
         MonsterMeleeSpacing::WindupStep(this, Target.Get(), Previous, Current, LockAt,
-            MonsterCombatTuning::AttackDistance(AttackRange) - 42.f, FMath::Min(85.f, 118.f * LockAt), 85.f);
+            MonsterCombatTuning::AttackDistance(AttackRange) - (LongWindup?54.f:42.f),
+            FMath::Min(85.f, 118.f * LockAt), 85.f);
     if (Previous <= ContactEnd && Current >= ContactTime) TryMelee();
 }
 void ANurseZombie::SetWalkAnimationRate(float Rate)

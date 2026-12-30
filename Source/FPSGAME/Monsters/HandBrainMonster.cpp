@@ -1,4 +1,6 @@
 #include "HandBrainMonster.h"
+#include "MonsterMeleeFootwork.h"
+#include "MonsterSpellAim.h"
 #include "HandBrainContact.h"
 #include "HandBrainEffects.h"
 #include "MonsterTargeting.h"
@@ -202,12 +204,23 @@ bool AHandBrainMonster::CanSee(const AActor* A,FVector From) const
  if(!IsValid(A))return false;FHitResult H;FCollisionQueryParams Q(SCENE_QUERY_STAT(HandBrainSight),false,this);Q.AddIgnoredActor(A);
  return !RangedAttackQuery::LineTraceSingle(GetWorld(), this, H,From,A->GetActorLocation(),ECC_Visibility,Q);
 }
+// The arm stays planted for the one-second windup. Place the shock wave
+// once at cast time and replicate that center, never chase after the tell.
+static float HandBrainSlamReach(const AHandBrainMonster* Owner,const APawn* Victim,const FVector& Axis)
+{
+ if(!IsValid(Victim)||!Victim->IsPlayerControlled()||MonsterTargeting::ContactBody(Victim)!=Victim)
+     return Owner->SlamReach;
+ const FVector Ahead=MonsterSpellAim::PredictTargetPosition(Owner,Victim,.36f,120.f,1.f);
+ return Owner->SlamReach+FMath::Clamp(float((Ahead-Victim->GetActorLocation())|Axis),0.f,120.f);
+}
 bool AHandBrainMonster::CanSlamTarget(const APawn* P) const
 {
  if(IsValid(P)&&SlamLeft<=0&&IceWallCombat::BlockingWall(this,P,SlamTriggerRange))return true;
- if(!IsValid(P)||SlamLeft>0||FVector::Dist2D(P->GetActorLocation(),GetActorLocation())>SlamTriggerRange)return false;
+ if(!IsValid(P)||SlamLeft>0)return false;
+ const float Gate=MonsterMeleeSpacing::AreaEntry(this,P,SlamTriggerRange,.35f,SlamTriggerRange*.65f+16.f);
+ if(FVector::Dist2D(P->GetActorLocation(),GetActorLocation())>Gate)return false;
  const FVector Direction=(P->GetActorLocation()-GetActorLocation()).GetSafeNormal2D();
- const FVector Center=GroundPoint(GetActorLocation()+Direction*SlamReach);
+ const FVector Center=GroundPoint(GetActorLocation()+Direction*HandBrainSlamReach(this,P,Direction));
  // Match DealSlam's height/occlusion gate before spending an attack on a
  // player standing above or below the floor the impact will actually hit.
  return FMath::Abs(P->GetActorLocation().Z-Center.Z)<=170&&CanSee(P,Center+FVector(0,0,60));
@@ -255,7 +268,14 @@ bool AHandBrainMonster::StartAttack(bool bHowl)
  if(!Target.IsValid())Target=UGameplayStatics::GetPlayerPawn(this,0);
  if(Target.IsValid())SetActorRotation(FRotator(0,(Target->GetActorLocation()-GetActorLocation()).Rotation().Yaw,0));
  if(bHowl){HowlLeft=HowlCooldown;NextHowlTick=.5f;SetState(EHandBrainState::Howl);if(GetNetMode()!=NM_DedicatedServer&&HowlSound){Voice->SetSound(HowlSound);Voice->Play();}DealHowl();}
- else{SlamLeft=SlamCooldown;bSlamConsumed=false;SlamCenter=GroundPoint(GetActorLocation()+GetActorForwardVector()*SlamReach);SetState(EHandBrainState::Slam);}
+ else
+ {
+  SlamLeft=SlamCooldown;
+  bSlamConsumed=false;
+  const FVector Axis=GetActorForwardVector();
+  SlamCenter=GroundPoint(GetActorLocation()+Axis*HandBrainSlamReach(this,Target.Get(),Axis));
+  SetState(EHandBrainState::Slam);
+ }
  return true;
 }
 void AHandBrainMonster::DealSlam()

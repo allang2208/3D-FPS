@@ -15,6 +15,7 @@
 #include "../Monsters/BlueCrystalKnightAttacks.h"
 #include "../Monsters/BlueCrystalSeveredHand.h"
 #include "../Monsters/AshenHornbearerAttacks.h"
+#include "../Monsters/GrizzlyTuning.h"
 #include "../Monsters/RootseerRootEntangle.h"
 #include "../Monsters/RootseerSporeDomain.h"
 #include "../Monsters/RootseerSummonedEye.h"
@@ -81,6 +82,7 @@ UDevelopmentSpawnComponent::UDevelopmentSpawnComponent()
     Add(TEXT("PoisonMaggot"), TEXT("毒蛆"), TEXT("/Game/Monsters/PoisonMaggot/BP_PoisonMaggot.BP_PoisonMaggot_C"), 120.f);
     Add(TEXT("Wolf"), TEXT("野狼"), TEXT("/Game/Monsters/Wolf/BP_WolfMonster.BP_WolfMonster_C"), 100.f);
     Add(TEXT("ForestWolf"), TEXT("森林狼"), TEXT("/Script/FPSGAME.ForestWolfMonster"), 85.f);
+    Add(TEXT("GrizzlyBear"), TEXT("灰熊（精英）"), TEXT("/Script/FPSGAME.GrizzlyBearMonster"), GrizzlyTuning::Guard);
     // Ambient wildlife: data comes from Content/ColdSteelData/wildlife.json.
     Add(TEXT("WildlifeDeerDoe"), TEXT("母鹿（野生）"), TEXT("/Game/Monsters/Wildlife/DeerDoe/BP_WL_DeerDoe.BP_WL_DeerDoe_C"), 60.f);
     Add(TEXT("WildlifeDeerStag"), TEXT("公鹿（野生）"), TEXT("/Game/Monsters/Wildlife/DeerStag/BP_WL_DeerStag.BP_WL_DeerStag_C"), 70.f);
@@ -131,7 +133,7 @@ void UDevelopmentSpawnComponent::OnRegister()
     if (!GetWorld() || !GetWorld()->IsGameWorld()) return;
 
     // Older serialized controllers may predate newer lords & rebuilt monsters. Keep other local entries intact.
-    for (const FName Id : {FName(TEXT("ChestSerpent")), FName(TEXT("ShadowWidow")), FName(TEXT("DarkHighPriest")), FName(TEXT("AshenHornbearer")), FName(TEXT("CrimsonAntlerMoth")), FName(TEXT("Loadbearer")), FName(TEXT("ForestWolf")), FName(TEXT("BriarHood")), FName(TEXT("DrownedNun")), FName(TEXT("PriestessGuard")), FName(TEXT("SteleCantor"))})
+    for (const FName Id : {FName(TEXT("ChestSerpent")), FName(TEXT("ShadowWidow")), FName(TEXT("DarkHighPriest")), FName(TEXT("AshenHornbearer")), FName(TEXT("CrimsonAntlerMoth")), FName(TEXT("Loadbearer")), FName(TEXT("ForestWolf")), FName(TEXT("GrizzlyBear")), FName(TEXT("BriarHood")), FName(TEXT("DrownedNun")), FName(TEXT("PriestessGuard")), FName(TEXT("SteleCantor"))})
     {
         const auto Matches = [Id](const FDevelopmentMonsterEntry& Item){ return Item.Id == Id; };
         const auto* Native = GetDefault<UDevelopmentSpawnComponent>()->Monsters.FindByPredicate(Matches);
@@ -212,6 +214,9 @@ bool UDevelopmentSpawnComponent::IsAvailableInWorld(const FDevelopmentMonsterEnt
     // Hills has no matching ceiling habitat. Use the same map policy for the
     // F6 catalogue and the authority spawn request; indoor maps retain M09.
     if(Hills&&Entry.Id==TEXT("HangingBellM09"))return false;
+    // The bear is also a native combat monster. Keep its existing manual
+    // entry on other maps without widening the natural hills spawn policy.
+    if(Entry.Id==TEXT("GrizzlyBear"))return true;
     return Hills || !UWildlifeSubsystem::IsCatalogClass(Entry.CharacterClass.ToSoftObjectPath());
 }
 
@@ -295,7 +300,8 @@ int32 UDevelopmentSpawnComponent::SpawnInFront(FName Id, int32 Count, float Dist
         return 0;
     }
     Count = FMath::Clamp(Count, 1, 10);
-    const float Distance = FMath::Clamp(DistanceMeters, 3.f, 15.f) * 100.f;
+    const float MinPlacement = Id==TEXT("GrizzlyBear") ? GrizzlyTuning::StandOff : 300.f;
+    const float Distance = FMath::Clamp(DistanceMeters * 100.f, MinPlacement, 1500.f);
     int32 Created = 0;
     TArray<AColdSteelAnimal*> WildlifeGroup;
     auto* Wildlife = GetWorld()->GetSubsystem<UWildlifeSubsystem>();

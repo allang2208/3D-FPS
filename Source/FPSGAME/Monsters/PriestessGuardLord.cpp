@@ -1,9 +1,11 @@
 #include "PriestessGuardLord.h"
+#include "MonsterMeleeFootwork.h"
 #include "PriestessGuardTuning.h"
 #include "PriestessGuardAnimInstance.h"
 #include "PriestessGuardTracks.inl"
 #include "MonsterAIController.h"
 #include "MonsterCharacterMovementComponent.h"
+#include "MonsterCorpseMeshComponent.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterDamageBalance.h"
 #include "MonsterSpellAim.h"
@@ -135,7 +137,8 @@ void APriestessGuardLord::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bI
 }
 
 APriestessGuardLord::APriestessGuardLord(const FObjectInitializer& Initializer)
-    : Super(Initializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
+    : Super(Initializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName)
+        .SetDefaultSubobjectClass<UMonsterCorpseMeshComponent>(ACharacter::MeshComponentName))
 {
     PrimaryActorTick.bCanEverTick = true;
     bReplicates = true;
@@ -797,6 +800,8 @@ void APriestessGuardLord::AdvanceStrike(float Frame)
         const float Phase=PriestessGuardTuning::StepPhase(Action.Motion,T,Action.StepCm);
         return Curve+Action.StepCm*PriestessGuardTuning::StepFraction(Phase);
     };
+    if (!Spin && Action.Motion!=M::ChargeThrust && !bStopped && !Action.StepCm && !Info.Travel)
+        MonsterMeleeSpacing::Beat(this, Target, LastFrame/Hz, End/Hz, float(Info.Release)/Hz, MonsterMeleeSpacing::EStep::Assist);
     const float Travel = TravelAt(End) - TravelAt(LastFrame);
     if ((!bStopped && Travel > 0.f) || (End >= Info.Start && LastFrame < Info.EndHit))
         MonsterTargeting::GatherAreaOpponents(GetWorld(), GetActorLocation(), 390.f + Travel, Nearby);

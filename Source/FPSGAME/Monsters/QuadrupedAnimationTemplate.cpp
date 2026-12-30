@@ -1,4 +1,7 @@
 #include "QuadrupedAnimationTemplate.h"
+#include "GrizzlyReactionSet.h"
+#include "GrizzlyBearMonster.h"
+#include "GrizzlyHindStepNode.h"
 #include "Animation/AnimInstanceProxy.h"
 #include "Animation/AnimSequence.h"
 #include "AnimNodes/AnimNode_PoseSnapshot.h"
@@ -36,6 +39,13 @@ struct FQuadrupedTemplateProxy : FAnimInstanceProxy
     FBellowGroundingNode BellowGrounding;
     FAnimNode_ConvertComponentToLocalSpace BellowToLocal;
     bool bBellow = false;
+    struct FGrizzlyLayer
+    {
+        FAnimNode_ConvertLocalToComponentSpace ToComponent;
+        FGrizzlyHindStepNode Steps;
+        FAnimNode_ConvertComponentToLocalSpace ToLocal;
+    };
+    TUniquePtr<FGrizzlyLayer> Grizzly;
 
     explicit FQuadrupedTemplateProxy(UAnimInstance* Instance) : FAnimInstanceProxy(Instance)
     {
@@ -63,6 +73,15 @@ struct FQuadrupedTemplateProxy : FAnimInstanceProxy
         }
         // Class defaults are outered to the script package and have no owning mesh.
         const auto* OwnerMesh = Cast<USkeletalMeshComponent>(Instance->GetOuter());
+        if (OwnerMesh && Cast<AGrizzlyBearMonster>(OwnerMesh->GetOwner()))
+        {
+            Grizzly=MakeUnique<FGrizzlyLayer>();
+            Grizzly->ToComponent.LocalPose.SetLinkNode(&Selection);
+            Grizzly->Steps.ComponentPose.SetLinkNode(&Grizzly->ToComponent);
+            Grizzly->ToLocal.ComponentPose.SetLinkNode(&Grizzly->Steps);
+            // Correct the incoming pose only. Previous is already planted.
+            Transition.B.SetLinkNode(&Grizzly->ToLocal);
+        }
         bBellow = Cast<ABellowSacLobber>(OwnerMesh ? OwnerMesh->GetOwner() : nullptr) != nullptr;
         if (bBellow)
         {
@@ -81,6 +100,7 @@ struct FQuadrupedTemplateProxy : FAnimInstanceProxy
             &WalkSide, &WalkHeading, &WalkTrot, &RunSide, &RunHeading, &Gaits, &Locomotion, &Selection, &Previous, &Transition});
         if (bM08) Nodes.Append({&M08ToComponent, &M08Contact, &M08ToLocal});
         if (bBellow) Nodes.Append({&BellowToComponent, &BellowGrounding, &BellowToLocal});
+        if (Grizzly) Nodes.Append({&Grizzly->ToComponent, &Grizzly->Steps, &Grizzly->ToLocal});
     }
     static void SetPose(FAnimNode_SequenceEvaluator_Standalone& Node, UAnimSequence* Clip, float Seconds, bool bLoop)
     {
@@ -135,6 +155,7 @@ struct FQuadrupedTemplateProxy : FAnimInstanceProxy
         Transition.Alpha = Data->PreviousPose.bIsValid ? Data->TransitionAlpha : 1.f;
         if (bM08) M08Contact.Prepare(Cast<ALurkerM08Monster>(Instance->GetOwningActor()), Data, DeltaSeconds);
         if (bBellow) BellowGrounding.Prepare(Cast<ABellowSacLobber>(Instance->GetOwningActor()), Data, DeltaSeconds);
+        if (Grizzly) Grizzly->Steps.Prepare(Cast<AGrizzlyBearMonster>(Instance->GetOwningActor()), Data, DeltaSeconds);
     }
 };
 
@@ -183,12 +204,30 @@ void UQuadrupedTemplateAnimInstance::BeginPoseTransition(float Seconds)
 bool UQuadrupedTemplateAnimInstance::PlayTemplateAction(FName ActionName, bool bExternalClock)
 {
     if (!AnimationSet || bTerminalPose) return false;
+    float StartSeconds = 0.f, MinBlend = 0.f;
+    if (!bExternalClock)
+    {
+        if (const auto* Bear = Cast<UGrizzlyReactionSet>(AnimationSet.Get()))
+        {
+            // A short state timer can expire before the animal has actually landed.
+            // Finish this non-looping clip first. Only the instance's copy is modified.
+            if (!bUseExternalClock && !ActiveDefinition.bLoop && ActiveDefinition.Sequence
+                && ActionTime < ActiveDefinition.Sequence->GetPlayLength()
+                && !ActionName.IsNone() && ActionName == Bear->RecoveryFor(ActiveAction)
+                && Bear->FindSequence(ActionName))
+            {
+                ActiveDefinition.NextAction = ActionName;
+                return true;
+            }
+            Bear->MatchPose(ActiveAction, ActionTime, ActionName, StartSeconds, MinBlend);
+        }
+    }
     const FQuadrupedTemplateAction* Entry = AnimationSet->FindAction(ActionName);
     if (!Entry || !Entry->Sequence || Entry->Sequence->GetSkeleton() != AnimationSet->ReferenceMesh->GetSkeleton()) return false;
-    BeginPoseTransition(Entry->BlendSeconds);
+    BeginPoseTransition(FMath::Max(Entry->BlendSeconds, MinBlend));
     ActiveDefinition = *Entry;
     ActiveAction = ActionName;
-    ActionTime = 0.f;
+    ActionTime = StartSeconds > 0.f ? FMath::Min(StartSeconds, Entry->Sequence->GetPlayLength()) : 0.f;
     bTerminalPose = Entry->bTerminal;
     bUseExternalClock = bExternalClock;
     return true;
@@ -226,6 +265,20 @@ bool UQuadrupedTemplateAnimInstance::ResumeLocomotion(float BlendSeconds)
 {
     if (bTerminalPose) return false;
     if (ActiveAction.IsNone()) return true;
+    if (const auto* Bear = Cast<UGrizzlyReactionSet>(AnimationSet.Get()))
+    {
+        const FName Recovery = Bear->RecoveryFor(ActiveAction);
+        if (!Recovery.IsNone() && Bear->FindSequence(Recovery))
+            return PlayTemplateAction(Recovery, false);
+        if (!bUseExternalClock && Bear->IsRecovering(ActiveAction) && ActiveDefinition.Sequence
+            && ActionTime < ActiveDefinition.Sequence->GetPlayLength())
+            return true;
+        // Match the phase the artist used for the exit keys. Pick a loaded
+        // stance when re-entering locomotion, not the airborne part of a run.
+        IdleTime = 0.f;
+        GaitPhase = Speed > Bear->RunSpeed * Bear->RunBlendStartRatio ? .94f : .04f;
+        BlendSeconds = FMath::Max(BlendSeconds, Speed > 10.f ? .20f : .14f);
+    }
     BeginPoseTransition(BlendSeconds);
     ActiveAction = NAME_None;
     ActiveDefinition = FQuadrupedTemplateAction();

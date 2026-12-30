@@ -1,4 +1,6 @@
 #include "FleshHandMonster.h"
+#include "MonsterMeleeFootwork.h"
+#include "MonsterSpellAim.h"
 #include "MonsterTargeting.h"
 #include "MonsterDamageBalance.h"
 #include "../Combat/CombatControlImmunity.h"
@@ -59,6 +61,7 @@ namespace
   const auto* H=P->FindComponentByClass<UFPSCombatHealthComponent>();return !H||!H->IsDead();
  }
  bool Attacking(EFleshHandState S){return S==EFleshHandState::Hammer||S==EFleshHandState::Slam||S==EFleshHandState::GrandSlam;}
+ float HandImpactTime(EFleshHandState S){return S==EFleshHandState::Hammer?.1875f:S==EFleshHandState::Slam?.25f:2.f*5.f/19.f;}
  bool Charging(EFleshHandState S){return S==EFleshHandState::ChargeWindup||S==EFleshHandState::ChargeRush||S==EFleshHandState::ChargeRecover;}
 }
 UFleshHandPushComponent::UFleshHandPushComponent(){PrimaryComponentTick.bCanEverTick=true;PrimaryComponentTick.bStartWithTickEnabled=false;}
@@ -177,6 +180,8 @@ void AFleshHandMonster::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);DOREPLIFETIME(AFleshHandMonster,NetworkStateStarted);
     DOREPLIFETIME(AFleshHandMonster,Health);DOREPLIFETIME(AFleshHandMonster,MaxHealth);
+    DOREPLIFETIME(AFleshHandMonster,SlamOrigin);
+    DOREPLIFETIME(AFleshHandMonster,Queued);
     DOREPLIFETIME(AFleshHandMonster, State);
 }
 void AFleshHandMonster::OnRep_State()
@@ -188,8 +193,13 @@ void AFleshHandMonster::SetState(EFleshHandState Next)
 {
  const auto Previous=State;
  if(State==EFleshHandState::ChargeRush&&Next!=State)StopChargeMotion();
- if(HasAuthority())NetworkStateStarted=GetWorld()->GetTimeSeconds();
+ if(HasAuthority())
+ {
+  NetworkStateStarted=GetWorld()->GetTimeSeconds();
+  if(Next==EFleshHandState::Telegraph||Attacking(Next)||Attacking(Previous)||Previous==EFleshHandState::Telegraph)ForceNetUpdate();
+ }
  State=Next;StateSeconds=0;PalmFist->SetVisibility(false);WarningRing->SetVisibility(false);
+ WarningRing->SetAbsolute(false,false,false);
  if(RingMID)WarningRing->SetMaterial(0,RingMID);
  if(auto* FX=GetWorld()->GetSubsystem<UFleshHandChargeFX>())FX->Transition(this,Previous);
  if((Next==EFleshHandState::Dying||Next==EFleshHandState::Corpse)&&CorpseRagdoll->TryStartSoftDeath(GetMesh()))return;
@@ -226,13 +236,39 @@ void AFleshHandMonster::SetState(EFleshHandState Next)
   return;
  }
  Play(Clip,!Attacking(Next)&&Next!=EFleshHandState::Dying,Attacking(Next)||Next==EFleshHandState::Dying,Attacking(Next)?.04f:.12f);
- if(Next==EFleshHandState::Telegraph&&RingMID)
+ if(Next==EFleshHandState::Telegraph)OnRep_SlamPlacement();
+}
+void AFleshHandMonster::OnRep_SlamPlacement()
+{
+ if(!RingMID||GetNetMode()==NM_DedicatedServer)return;
+ if(State==EFleshHandState::Telegraph)
  {
   const float Radius=Queued==EFleshHandState::Hammer?HammerRange:SlamRadius;
-  WarningRing->SetRelativeLocation(FVector(0,0,-GetCapsuleComponent()->GetScaledCapsuleHalfHeight()+3));
+  WarningRing->SetAbsolute(true,false,false);
+  WarningRing->SetWorldLocation(SlamOrigin);
   WarningRing->SetRelativeScale3D(FVector(Radius*.02f,Radius*.02f,1));
   RingMID->SetVectorParameterValue(TEXT("Tint"),FLinearColor(1.f,.08f,.025f));RingMID->SetScalarParameterValue(TEXT("Opacity"),.7f);WarningRing->SetVisibility(true);
  }
+ else if(State==EFleshHandState::Slam||State==EFleshHandState::GrandSlam)PresentSlamPulse();
+}
+void AFleshHandMonster::PresentSlamPulse()
+{
+ if(!RingMID||GetNetMode()==NM_DedicatedServer)return;
+ const float Age=StateSeconds-HandImpactTime(State);
+ const float Duration=State==EFleshHandState::GrandSlam?.42f:.28f;
+ if(Age<0.f||Age>=Duration)
+ {
+  if(WarningRing->IsVisible())WarningRing->SetVisibility(false);
+  return;
+ }
+ const float Pulse=Age/Duration;
+ const float Radius=FMath::Lerp(45.f,SlamRadius,Pulse);
+ if(!WarningRing->IsUsingAbsoluteLocation())WarningRing->SetAbsolute(true,false,false);
+ WarningRing->SetWorldLocation(SlamOrigin);
+ WarningRing->SetRelativeScale3D(FVector(Radius*.02f,Radius*.02f,1));
+ RingMID->SetVectorParameterValue(TEXT("Tint"),FLinearColor(.36f,.6f,.16f));
+ RingMID->SetScalarParameterValue(TEXT("Opacity"),(1-Pulse)*.65f);
+ WarningRing->SetVisibility(true);
 }
 void AFleshHandMonster::SetLocomotion(bool Moving,bool Returning)
 {if(Busy())return;const auto Next=Moving?(Returning?EFleshHandState::Returning:EFleshHandState::Walk):EFleshHandState::Idle;if(State!=Next)SetState(Next);}
@@ -244,12 +280,28 @@ bool AFleshHandMonster::CanReach(const APawn* P,float Range) const
  FCollisionQueryParams Q(SCENE_QUERY_STAT(FleshHandSight),false,this);Q.AddIgnoredActor(P);FHitResult Hit;
  return !GetWorld()->LineTraceSingleByChannel(Hit,FVector(GetActorLocation().X,GetActorLocation().Y,Feet+40),FVector(P->GetActorLocation().X,P->GetActorLocation().Y,Feet+40),ECC_Visibility,Q);
 }
+// Place the entire warned disc once. No additional movement during the tell.
+static float FleshSlamAdvance(const AFleshHandMonster* Hand,const APawn* P,bool Grand)
+{
+ if(!IsValid(P)||!P->IsPlayerControlled()||MonsterTargeting::ContactBody(P)!=P)return 0.f;
+ const FVector Axis=(P->GetActorLocation()-Hand->GetActorLocation()).GetSafeNormal2D();
+ const FVector Future=MonsterSpellAim::PredictTargetPosition(Hand,P,Grand?1.04f:.77f,385.f,1.f);
+ return FMath::Max(0.f,float((Future-P->GetActorLocation())|Axis));
+}
+static float FleshSlamEntry(const AFleshHandMonster* Hand,const APawn* P,float Radius,bool Grand)
+{
+ const float Advance=FleshSlamAdvance(Hand,P,Grand);
+ return FMath::Clamp(Radius+135.f-Advance-15.f,FMath::Min(160.f,Radius),Radius);
+}
 bool AFleshHandMonster::CanAttack(APawn* P) const
 {
  if(bMinion||Busy()||Status->IsFrozen()||Status->IsPetrified()||Status->IsStunned())return false;
  if((GrandLeft<=0||SlamLeft<=0)&&IceWallCombat::BlockingWall(this,P,SlamRadius))return true;
  // Palm-extension Hammer is retired. Only slams and the ranged fist rush can start.
- return ((GrandLeft<=0||SlamLeft<=0)&&CanReach(P,SlamRadius))||CanCharge(P);
+ // Commit the warning circle only when a retreating target is within
+ // one short lead of it. Once revealed, the centre must never pursue.
+ const float SlamGate=FleshSlamEntry(this,P,SlamRadius,GrandLeft<=0);
+ return ((GrandLeft<=0||SlamLeft<=0)&&CanReach(P,SlamGate))||CanCharge(P);
 }
 bool AFleshHandMonster::CanCharge(const APawn* P) const
 {
@@ -260,13 +312,21 @@ bool AFleshHandMonster::StartAttack(APawn* P)
 {
  if(!HasAuthority()||!CanAttack(P))return false;
  const bool AttackWall=IceWallCombat::BlockingWall(this,P,SlamRadius)!=nullptr;
- Queued=GrandLeft<=0&&(AttackWall||CanReach(P,SlamRadius))?EFleshHandState::GrandSlam:
-  SlamLeft<=0&&(AttackWall||CanReach(P,SlamRadius))?EFleshHandState::Slam:EFleshHandState::ChargeWindup;
+ const bool SlamAllowed=AttackWall||CanReach(P,FleshSlamEntry(this,P,SlamRadius,GrandLeft<=0));
+ Queued=GrandLeft<=0&&SlamAllowed?EFleshHandState::GrandSlam:
+        SlamLeft<=0&&SlamAllowed?EFleshHandState::Slam:EFleshHandState::ChargeWindup;
+ const float Advance=AttackWall||Queued==EFleshHandState::ChargeWindup?0.f:FleshSlamAdvance(this,P,Queued==EFleshHandState::GrandSlam);
+ const float Lead=FMath::Clamp(float(FVector::Dist2D(GetActorLocation(),P->GetActorLocation()))+Advance+15.f-SlamRadius,0.f,FMath::Min(135.f,Advance));
  Target=LockedTarget=P;StrikeDirection=(P->GetActorLocation()-GetActorLocation()).GetSafeNormal2D();
  SetActorRotation(StrikeDirection.Rotation());if(auto* AI=Cast<AMonsterAIController>(GetController()))AI->StopMovement();
  bConsumed=false;
  if(Queued==EFleshHandState::ChargeWindup){ChargeLeft=ChargeCooldown;SetState(Queued);}
- else SetState(EFleshHandState::Telegraph);
+ else
+ {
+  // One committed world point for the warning, damage, audio and late-join pulse.
+  SlamOrigin=GetActorLocation()+StrikeDirection*Lead-FVector(0,0,GetCapsuleComponent()->GetScaledCapsuleHalfHeight()-3.f);
+  SetState(EFleshHandState::Telegraph);
+ }
  return true;
 }
 void AFleshHandMonster::StopChargeMotion()
@@ -450,6 +510,7 @@ void AFleshHandMonster::Tick(float Dt)
   {
    if(auto* A=Cast<UFatZombieAnimInstance>(GetMesh()->GetAnimInstance()))A->SetCombatTime(StateSeconds);
    if(State==EFleshHandState::Hammer)UpdateFist();
+   else PresentSlamPulse();
   }
   else if(State==EFleshHandState::Walk||State==EFleshHandState::Returning)
    if(auto* A=Cast<UFatZombieAnimInstance>(GetMesh()->GetAnimInstance()))A->SetLocomotionRate(FMath::Clamp(GetVelocity().Size2D()/FMath::Max(1.f,AnimationWalkSpeed),.15f,1.8f));
@@ -493,19 +554,12 @@ void AFleshHandMonster::Tick(float Dt)
  }
  if(Attacking(State))
  {
-  const auto Attack=State;const float HitTime=Attack==EFleshHandState::Hammer?.1875f:Attack==EFleshHandState::Slam?.25f:2.f*5.f/19.f;
+  const auto Attack=State;const float HitTime=HandImpactTime(Attack);
   if(auto* A=Cast<UFatZombieAnimInstance>(GetMesh()->GetAnimInstance()))A->SetCombatTime(StateSeconds);
   if(Attack==EFleshHandState::Hammer)UpdateFist();
   if(!bConsumed&&StateSeconds>=HitTime){bConsumed=true;Impact();}
   if(State!=Attack)return; // Damage can synchronously parry, stun or kill the attacker.
-  if(bConsumed&&RingMID&&Attack!=EFleshHandState::Hammer)
-  {
-   const float Pulse=FMath::Clamp((StateSeconds-HitTime)/(Attack==EFleshHandState::GrandSlam?.42f:.28f),0.f,1.f);
-   const float Radius=FMath::Lerp(45.f,SlamRadius,Pulse);
-   WarningRing->SetRelativeScale3D(FVector(Radius*.02f,Radius*.02f,1));
-   RingMID->SetVectorParameterValue(TEXT("Tint"),FLinearColor(.36f,.6f,.16f));
-   RingMID->SetScalarParameterValue(TEXT("Opacity"),(1-Pulse)*.65f);WarningRing->SetVisibility(Pulse<1);
-  }
+  if(bConsumed&&Attack!=EFleshHandState::Hammer)PresentSlamPulse();
   if(StateSeconds>=(Attack==EFleshHandState::Hammer?1.5f:2.f))SetState(EFleshHandState::Idle);
   return;
  }
@@ -517,22 +571,29 @@ void AFleshHandMonster::Tick(float Dt)
  }
  if(bMinion){ContactLeft-=Dt;if(ContactLeft<=0){ContactLeft=.5f;ContactDamage();}}
 }
-void AFleshHandMonster::Impact()
+void AFleshHandMonster::MulticastHandImpact_Implementation(FVector_NetQuantize Point)
 {
- const auto Attack=State; // Neither slam spawns minions, even when it misses.
- if(ImpactSound)
+ if(GetNetMode()!=NM_DedicatedServer&&ImpactSound)
  {
   auto* Attenuation=NewObject<USoundAttenuation>(this);Attenuation->Attenuation.bAttenuate=true;Attenuation->Attenuation.bSpatialize=true;Attenuation->Attenuation.FalloffDistance=1800;
-  UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,GetActorLocation(),1.f,1.f,0.f,Attenuation);
+  UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,Point,1.f,1.f,0.f,Attenuation);
  }
+}
+void AFleshHandMonster::Impact()
+{
+ if(!HasAuthority())return;
+ const auto Attack=State;
+ const FVector Center=Attack==EFleshHandState::Hammer?GetActorLocation():FVector(SlamOrigin);
+ MulticastHandImpact(Center);
  const float WallMultiplier=Attack==EFleshHandState::Hammer?1.f:Attack==EFleshHandState::Slam?1.5f:2.f;
  if(IceWallCombat::ApplyMelee(this,LockedTarget.Get(),Attack==EFleshHandState::Hammer?HammerRange:SlamRadius,PhysicalAttack*WallMultiplier))return;
  TArray<APawn*> Victims;
- MonsterTargeting::GatherAreaOpponents(GetWorld(),GetActorLocation(),Attack==EFleshHandState::Hammer?HammerRange:SlamRadius,Victims);
+ MonsterTargeting::GatherAreaOpponents(GetWorld(),Center,Attack==EFleshHandState::Hammer?HammerRange:SlamRadius,Victims);
  for(APawn* P:Victims)
  {
   if(Attack==EFleshHandState::Hammer&&P!=LockedTarget.Get())continue;
-  if(!CanReach(P,Attack==EFleshHandState::Hammer?HammerRange:SlamRadius))continue;
+  if(!CanReach(P,Attack==EFleshHandState::Hammer?HammerRange:SlamRadius+float(FVector::Dist2D(GetActorLocation(),Center))))continue;
+  if(Attack!=EFleshHandState::Hammer&&FVector::DistSquared2D(Center,VillageDefenseCombat::RaidAimOrCenter(this,P,Center))>FMath::Square(SlamRadius))continue;
   if(Attack==EFleshHandState::Hammer&&FVector::DotProduct(StrikeDirection,(P->GetActorLocation()-GetActorLocation()).GetSafeNormal2D())<.35f)continue;
   const float Multiplier=Attack==EFleshHandState::Hammer?1.f:Attack==EFleshHandState::Slam?1.5f:2.f;
   const float Applied=UGameplayStatics::ApplyDamage(P,MonsterDamageBalance::Limit(PhysicalAttack*Multiplier,100.f),GetController(),this,UEnemyMeleeDamage::StaticClass());

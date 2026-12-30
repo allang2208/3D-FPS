@@ -53,6 +53,7 @@ struct FChainWatcherActionCue
 	GENERATED_BODY()
 	UPROPERTY() uint8 Serial = 0;
 	UPROPERTY() uint8 AttackKind = 0;
+	UPROPERTY() uint8 SlamLeadCm = 0;
 	UPROPERTY() double StartServerTime = -1.0;
 };
 

@@ -1,5 +1,6 @@
 #include "FPSCharacterMovementComponent.h"
 #include "FPSDodgeRootMotionSource.h"
+#include "FPSGroundImpactSource.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "../Combat/CombatControlImmunity.h"
@@ -21,6 +22,103 @@ float PushSeconds(float DistanceCM,bool bStunOnWall)
 }
 double PushClock(const UWorld* World)
 {const auto* GS=World->GetGameState();return GS?GS->GetServerWorldTimeSeconds():World->GetTimeSeconds();}
+}
+
+FRootMotionSource_FPSGroundImpact::FRootMotionSource_FPSGroundImpact()
+{
+    Settings.UnSetFlag(ERootMotionSourceSettingsFlags::DisablePartialEndTick);
+    Settings.SetFlag(ERootMotionSourceSettingsFlags::IgnoreZAccumulate);
+}
+
+bool FRootMotionSource_FPSGroundImpact::Matches(const FRootMotionSource* Other) const
+{
+    if(!Other || Other->GetScriptStruct()!=StaticStruct() || !FRootMotionSource::Matches(Other))return false;
+    const auto* Push=static_cast<const FRootMotionSource_FPSGroundImpact*>(Other);
+    // RPC endpoints and movement corrections have different quantization.
+    return FMath::Abs(ServerStart-Push->ServerStart)<.1 &&
+        StartLocation.Equals(Push->StartLocation,1.) && TargetLocation.Equals(Push->TargetLocation,1.);
+}
+
+bool FRootMotionSource_FPSGroundImpact::UpdateStateFrom(const FRootMotionSource* Other,bool SimulatedCatchup)
+{
+    if(!Other || Other->GetScriptStruct()!=StaticStruct() ||
+        !FRootMotionSource_MoveToForce::UpdateStateFrom(Other,SimulatedCatchup))return false;
+    ServerStart=static_cast<const FRootMotionSource_FPSGroundImpact*>(Other)->ServerStart;
+    return true;
+}
+
+bool FRootMotionSource_FPSGroundImpact::NetSerialize(FArchive& Ar,UPackageMap* Map,bool& Success)
+{
+    const bool Mapped=FRootMotionSource_MoveToForce::NetSerialize(Ar,Map,Success);
+    Ar<<ServerStart;
+    Success=Success&&!Ar.IsError();
+    return Mapped;
+}
+
+void FRootMotionSource_FPSGroundImpact::PrepareRootMotion(float SimulationTime,float MovementTickTime,
+    const ACharacter& Character,const UCharacterMovementComponent&)
+{
+    RootMotionParams.Clear();
+    float SampleEnd=GetTime()+SimulationTime;
+    if(!Character.HasAuthority() && Character.IsLocallyControlled() && Character.GetWorld())
+    {
+        // A replay may cover several unacknowledged moves that predate
+        // the hit. Never run the owner's push faster than the server clock.
+        const float Age=float(PushClock(Character.GetWorld())-ServerStart);
+        if(Age>=-.15f && Age<=Duration+.25f)
+            SampleEnd=FMath::Min(SampleEnd,FMath::Max(0.f,Age));
+    }
+    if(Duration>UE_SMALL_NUMBER && MovementTickTime>UE_SMALL_NUMBER)
+    {
+        // A correction can put the owner partway along the sweep before its
+        // unacknowledged moves are replayed. Spend only the distance still
+        // missing at this sample, never pull back or replay a full impulse.
+        const FVector Segment=TargetLocation-StartLocation;
+        const FVector Axis=Segment.GetSafeNormal2D();
+        const double Length=Segment.Size2D();
+        const double Progress=(Character.GetActorLocation()-StartLocation)|Axis;
+        const double T=FMath::Clamp(double(SampleEnd)/Duration,0.,1.);
+        const double Remaining=Length*T*(2.-T)-FMath::Max(0.,Progress);
+        const double Travel=FMath::Clamp(Remaining,0.,2.*Length*FMath::Max(0.f,SimulationTime)/Duration);
+        RootMotionParams.Set(FTransform(Axis*(Travel/MovementTickTime)));
+    }
+    SetTime(SampleEnd);
+}
+
+void UFPSCharacterMovementComponent::StartGroundImpact(const FVector& From,const FVector& To,float Age)
+{
+    if(!CharacterOwner || !UpdatedComponent || MovementMode==MOVE_None)return;
+    const float Length=float(FVector::Dist2D(From,To));
+    const float Duration=PushSeconds(Length,false);
+    if(Length<UE_SMALL_NUMBER || Age>=Duration)return;
+    CancelDodge();
+    RemoveRootMotionSource(ImpactPushName);
+    RemoveRootMotionSource(RecoilPushName);
+    auto Source=MakeShared<FRootMotionSource_FPSGroundImpact>();
+    Source->InstanceName=RecoilPushName;
+    Source->Priority=1100;
+    Source->AccumulateMode=ERootMotionAccumulateMode::Override;
+    Source->StartLocation=From;
+    Source->TargetLocation=To;
+    Source->ServerStart=PushClock(GetWorld())-Age;
+    Source->Duration=Duration;
+    Source->SetTime(Age);
+    Source->FinishVelocityParams.Mode=ERootMotionFinishVelocityMode::MaintainLastRootMotionVelocity;
+    ApplyRootMotionSource(Source);
+    if(auto* Body=CharacterOwner->FindComponentByClass<UFPSPlayerBodyComponent>())
+        Body->RecordKnockback((To-From).GetSafeNormal2D(),Length,Duration);
+}
+
+void UFPSCharacterMovementComponent::ClientGroundImpact_Implementation(FVector_NetQuantize10 From,FVector_NetQuantize10 To,double StartedAt)
+{
+    if(!CharacterOwner || CharacterOwner->HasAuthority() || !CharacterOwner->IsLocallyControlled())return;
+    const auto Existing=GetRootMotionSource(RecoilPushName);
+    if(Existing && Existing->GetScriptStruct()==FRootMotionSource_FPSGroundImpact::StaticStruct())
+    {
+        const auto* Push=static_cast<const FRootMotionSource_FPSGroundImpact*>(Existing.Get());
+        if(Push->StartLocation.Equals(From,1.f) && Push->TargetLocation.Equals(To,1.f))return;
+    }
+    StartGroundImpact(From,To,FMath::Max(0.f,float(PushClock(GetWorld())-StartedAt)));
 }
 
 bool UFPSCharacterMovementComponent::HasImpactPush() const
@@ -45,6 +143,15 @@ void UFPSCharacterMovementComponent::ApplyImpactPush(const FVector& Direction,fl
     {
         if(DistanceCM<180.f)return;
         DistanceCM*=.35f;
+    }
+    if(!bStunOnWall)
+    {
+        const FVector From=CharacterOwner->GetActorLocation();
+        const FVector To=From+Direction.GetSafeNormal2D()*DistanceCM;
+        StartGroundImpact(From,To,0.f);
+        if(!CharacterOwner->IsLocallyControlled())ClientGroundImpact(From,To,PushClock(GetWorld()));
+        CharacterOwner->ForceNetUpdate();
+        return;
     }
     StartImpactPush(Direction,DistanceCM,0.f,bStunOnWall);
     // The owner starts the same source; native root-motion corrections reconcile

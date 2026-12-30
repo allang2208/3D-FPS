@@ -3,6 +3,7 @@
 #include "MonsterAIController.h"
 #include "MonsterTargeting.h"
 #include "MonsterCharacterMovementComponent.h"
+#include "MonsterCorpseMeshComponent.h"
 #include "MonsterCombatComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -10,7 +11,8 @@
 #include "GameFramework/PlayerController.h"
 
 ANightWardenMonster::ANightWardenMonster(const FObjectInitializer& Initializer)
-    : Super(Initializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(CharacterMovementComponentName))
+    : Super(Initializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(CharacterMovementComponentName)
+        .SetDefaultSubobjectClass<UMonsterCorpseMeshComponent>(ACharacter::MeshComponentName))
 {
     PrimaryActorTick.bCanEverTick = true;
     bReplicates = true;

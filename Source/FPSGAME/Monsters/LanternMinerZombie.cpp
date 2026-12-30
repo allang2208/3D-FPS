@@ -45,7 +45,7 @@ ALanternMinerZombie::ALanternMinerZombie(const FObjectInitializer& ObjectInitial
     AttackSound = nullptr;
 
     HandLanternMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HandLanternMesh"));
-    HandLanternMesh->SetupAttachment(GetMesh(), TEXT("LeftHand"));
+    HandLanternMesh->SetupAttachment(GetMesh());
     HandLanternMesh->SetMobility(EComponentMobility::Movable);
     HandLanternMesh->BodyInstance.bAutoWeld = false;
     HandLanternMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -210,6 +210,8 @@ void ALanternMinerZombie::AttachEquipment()
             PalmPos = LHandT.GetLocation() + ArmDir * 7.5f + Forward * 1.2f - Up * 1.0f;
         }
         const FQuat LanternRot = FRotationMatrix::MakeFromXZ(Forward, Up).ToQuat();
+        if (!bHandLanternDropped && HandLanternMesh->GetAttachSocketName() != TEXT("LeftHand"))
+            HandLanternMesh->AttachToComponent(GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, TEXT("LeftHand"));
         HandLanternRestRelativeTransform = FTransform(LanternRot, PalmPos).GetRelativeTransform(LHandT);
         HandLanternMesh->SetRelativeTransform(HandLanternRestRelativeTransform);
     }

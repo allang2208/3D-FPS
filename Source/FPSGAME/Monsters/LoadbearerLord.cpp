@@ -6,6 +6,7 @@
 #include "MonsterAIController.h"
 #include "MonsterTargeting.h"
 #include "MonsterCharacterMovementComponent.h"
+#include "MonsterCorpseMeshComponent.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterToughnessProfiles.h"
 #include "MonsterTraits.h"
@@ -151,7 +152,8 @@ double FLoadbearerMotion::AttackDuration(double Length) const
 }
 
 ALoadbearerLord::ALoadbearerLord(const FObjectInitializer& Initializer)
-    : Super(Initializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
+    : Super(Initializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName)
+        .SetDefaultSubobjectClass<UMonsterCorpseMeshComponent>(ACharacter::MeshComponentName))
 {
     PrimaryActorTick.bCanEverTick=true;
     bReplicates=true;

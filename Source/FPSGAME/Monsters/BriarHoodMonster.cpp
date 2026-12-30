@@ -1,6 +1,7 @@
 #include "BriarHoodMonster.h"
 #include "MonsterAIController.h"
 #include "MonsterCharacterMovementComponent.h"
+#include "MonsterCorpseMeshComponent.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterCorpseRagdollComponent.h"
 #include "FatZombieAnimInstance.h"
@@ -39,7 +40,8 @@ namespace BriarAssets
 }
 
 ABriarHoodMonster::ABriarHoodMonster(const FObjectInitializer& Init)
-    : Super(Init.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
+    : Super(Init.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName)
+        .SetDefaultSubobjectClass<UMonsterCorpseMeshComponent>(ACharacter::MeshComponentName))
 {
     PrimaryActorTick.bCanEverTick=true;
     bReplicates=true;
@@ -117,6 +119,15 @@ void ABriarHoodMonster::BeginPlay()
     GetMesh()->AddTickPrerequisiteActor(this);
     TArray<FSoftObjectPath> Assets;
     GatherAssetPaths(Assets,GetNetMode()!=NM_DedicatedServer);
+    #if WITH_EDITOR
+    // The standalone combat commandlet has no engine frame loop for deferred streamable delegates.
+    if (IsRunningCommandlet() && FParse::Param(FCommandLine::Get(),TEXT("LiveMelee")))
+    {
+        Loading=UAssetManager::GetStreamableManager().RequestSyncLoad(Assets);
+        AssetsReady();
+        return;
+    }
+    #endif
     Loading=UAssetManager::GetStreamableManager().RequestAsyncLoad(Assets,
         FStreamableDelegate::CreateUObject(this,&ABriarHoodMonster::AssetsReady));
 }

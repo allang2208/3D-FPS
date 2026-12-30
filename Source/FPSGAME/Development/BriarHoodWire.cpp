@@ -23,6 +23,9 @@
 #include "Animation/AnimSequence.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
+#if WITH_EDITOR
+#include "GrizzlyCloseoutWire.inl"
+#endif
 
 namespace BriarWire
 {
@@ -74,6 +77,15 @@ void ABriarWireController::Tick(float Dt)
     if(!BriarWire::Enabled()||!IsLocalController())return;
     if(ExitTime>0.&&GetWorld()->GetRealTimeSeconds()>=ExitTime){FPlatformMisc::RequestExit(false);return;}
     if(!GetPawn())return;
+#if WITH_EDITOR
+    if(GrizzlyWire::Enabled())
+    {
+        if(!bNetSet){GrizzlyWire::SetLag(GetWorld());bNetSet=true;}
+        if(!bReady){bReady=true;if(!HasAuthority())ServerBriarReady();}
+        GrizzlyWire::Observe(this,GetPawn(),false);
+        return;
+    }
+#endif
     if(!bNetSet){BriarWire::Configure(GetWorld());bNetSet=true;}
 #if WITH_EDITOR
     if(FParse::Param(FCommandLine::Get(),TEXT("NunWire"))){ReadNun();return;}
@@ -162,6 +174,12 @@ void ABriarWireMode::BeginPlay()
     GetWorld()->SpawnActor<AKukriCombatWireFloor>(FVector(0,0,-20),FRotator::ZeroRotator);
     const auto* Items=GetDefault<UDevelopmentSpawnComponent>();
 #if WITH_EDITOR
+    if(GrizzlyWire::Enabled())
+    {
+        UE_LOG(LogTemp,Display,TEXT("GA_LISTEN net=%d"),int32(GetNetMode()));
+        GLog->Flush();
+        return;
+    }
     if(FParse::Param(FCommandLine::Get(),TEXT("NunWire")))
     {
         const auto* E=Items->Monsters.FindByPredicate([](const FDevelopmentMonsterEntry& V){return V.Id==TEXT("DrownedNun");});
@@ -276,7 +294,13 @@ void ABriarWireMode::Tick(float Dt)
             if(auto* C=Cast<ABriarWireController>(It->Get());C&&!C->IsLocalController()&&C->GetPawn())
             {
                 Peer=C;
-                if(auto* PS=Peer->GetPlayerState<AColdSteelPlayerState>();PS&&!PS->ShadowModel)
+                // The grizzly case waits for real profile admission. A synthetic
+                // shadow here would let the first upload overwrite combat HP.
+                if(auto* PS=Peer->GetPlayerState<AColdSteelPlayerState>();PS&&!PS->ShadowModel
+#if WITH_EDITOR
+                    && !GrizzlyWire::Enabled()
+#endif
+                )
                 {
                     auto* M=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
                     auto Profile=M->Snapshot();Profile.NetworkProfileId=FGuid::NewGuid();Profile.Items.Reset();
@@ -290,6 +314,17 @@ void ABriarWireMode::Tick(float Dt)
         return;
     }
 #if WITH_EDITOR
+    if(GrizzlyWire::Enabled())
+    {
+        if(GrizzlyWire::Advance(Peer))
+        {
+            for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
+                if(auto* Other=Cast<ABriarWireController>(It->Get());Other && Other!=Peer && !Other->IsLocalController())
+                    Other->ClientBriarFinish();
+            Finish(true);
+        }
+        return;
+    }
     if(Nun.IsValid()){TickNun();return;}
 #endif
     if(!Peer->GetPawn()||!Peer->bReady||!Subject->bLoaded)return;

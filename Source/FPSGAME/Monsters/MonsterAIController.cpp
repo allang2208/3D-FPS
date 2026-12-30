@@ -7,6 +7,7 @@
 #include "MonsterTargeting.h"
 #include "../WorldGeneration/VillageDefenseCombat.h"
 #include "WildlifeSubsystem.h"
+#include "GrizzlyBearMonster.h"
 #include "../WorldGeneration/ChapelShrine.h"
 #include "UnknownHumanoid.h"
 #include "HeQueMonster.h"
@@ -122,7 +123,8 @@ void AMonsterAIController::OnPossess(APawn* P)
  Super::OnPossess(P);if(!HasAuthority())return;
  PursuitRequest=FAIRequestID::InvalidRequest;FailedPursuitUntil=0.;LastPursuitAcceptance=-1.f;
  LastMove=-100.f;bNavigationFailed=false;ApproachSearchOffset=0;
- bHillsPursuitRecovery=UWildlifeSubsystem::IsWildlifeMap(GetWorld());
+ bHillsPursuitRecovery=UWildlifeSubsystem::IsWildlifeMap(GetWorld()) ||
+     (P->IsA<AGrizzlyBearMonster>() && UWildlifeSubsystem::SupportsGrizzlies(GetWorld()));
  PursuitProgressPosition=P->GetActorLocation();PursuitProgressTime=GetWorld()->GetTimeSeconds();
  PursuitRemainingLength=MAX_flt;PursuitDirectSteerUntil=0.;
  LocalBypassPoint=FVector::ZeroVector;LocalBypassUntil=0.;

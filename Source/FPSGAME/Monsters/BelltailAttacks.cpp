@@ -1,4 +1,5 @@
 #include "BelltailSerpentLord.h"
+#include "MonsterMeleeFootwork.h"
 #include "BelltailShriek.h"
 #include "BelltailDrum.h"
 #include "FPSCombatHealthComponent.h"
@@ -306,6 +307,21 @@ EBelltailMove ABelltailSerpentLord::ChooseAttack(APawn* Candidate) const
 			const float Travel = Start > Limit ? Sweep.MaxAdvance + Sweep.ExtraTravel : 0.f;
 			if (AtContact(EMove::TailHammerSweep) <= Limit + Travel - 10.f)
 				Choice = EMove::TailHammerSweep;
+			// When lunge and shriek are cooling down, the short bite can still
+			// cover an ordinary retreat. Budget the existing planted bite step
+			// along the committed axis only, never lateral movement or extra reach.
+			else if (Retreat >= 80.f && Dist <= Reach(Candidate,EMove::FangBite,true) &&
+			    GetCharacterMovement()->IsMovingOnGround() &&
+			    (!Combat->ResolveStatusComponent() || !Combat->ResolveStatusComponent()->BlocksMovement()))
+			{
+			    const float Seconds=Belltail::Duration(EMove::FangBite,Belltail::Approach(EMove::FangBite).Aim.Contact);
+			    const FVector Axis=Delta.GetSafeNormal2D();
+			    const float Step=FMath::Min(Retreat*FMath::Max(0.f,Seconds-.08f),205.f);
+			    if ((Arena.IsValid && !Arena.IsInsideOrOn(GetActorLocation()+Axis*(Step+68.f))) ||
+			        (Delta+Velocity*Seconds-Axis*Step).Size2D()>Reach(Candidate,EMove::FangBite,false)-6.f)
+			        return EMove::Count;
+			    Choice=EMove::FangBite;
+			}
 			else if (Retreat < 80.f && Dist <= Reach(Candidate, EMove::TailGroundSlam, true))
 				Choice = EMove::TailGroundSlam;
 			else return EMove::Count;
@@ -338,6 +354,12 @@ void ABelltailSerpentLord::AdvanceStrike(float Frame)
 {
 	const auto Drive = Belltail::Approach(Motion.Move);
 	const int32 Lock = Drive.Aim.Lock;
+	// The fang has no authored drive. Preserve arena bounds and let
+	// coil, hammer, drum and shriek keep their own displacement curves.
+	if(Motion.Move==EMove::FangBite && (!Arena.IsValid ||
+	    Arena.IsInsideOrOn(GetActorLocation()+GetActorForwardVector()*68.f)))
+	    MonsterMeleeSpacing::Beat(this,AttackTarget.Get(),LastFrame/60.f,Frame/60.f,
+	        Drive.Aim.Contact/60.f,MonsterMeleeSpacing::EStep::Bite,0.f,288.f);
 	if (LastFrame < Lock && MonsterTargeting::IsLivingOpponent(AttackTarget.Get()))
 	{
 		const APawn* Body = Belltail::BodyOf(AttackTarget.Get());

@@ -116,6 +116,7 @@ namespace
         Row.HerdMin = FMath::Max(1, Int(J, TEXT("herdMin"), 1));
         Row.HerdMax = FMath::Max(Row.HerdMin, Int(J, TEXT("herdMax"), Row.HerdMin));
         Row.SpawnWeight = Int(J, TEXT("spawnWeight"), 10);
+        Row.bOneWeightedDrop = Str(J, TEXT("lootMode")) == TEXT("weighted_one");
 
         const TArray<TSharedPtr<FJsonValue>>* Loot = nullptr;
         if (J.IsValid() && J->TryGetArrayField(TEXT("loot"), Loot))
@@ -129,6 +130,7 @@ namespace
                 Item.Min = FMath::Max(1, Int(E, TEXT("min"), 1));
                 Item.Max = FMath::Max(Item.Min, Int(E, TEXT("max"), Item.Min));
                 Item.Chance = FMath::Clamp(Num(E, TEXT("chance"), 1.f), 0.f, 1.f);
+                Item.Weight = FMath::Clamp(Int(E, TEXT("weight"), 0), 0, 10000);
                 if (!Item.Item.IsEmpty()) Row.Loot.Add(Item);
             }
         }

@@ -1,4 +1,5 @@
 #include "M66IncineratorMonster.h"
+#include "MonsterMeleeFootwork.h"
 #include "MonsterTargeting.h"
 #include "M66SweepTiming.h"
 #include "M66SlamTiming.h"
@@ -113,6 +114,11 @@ void AM66IncineratorMonster::TickSweep()
     {
         // One ground pulse replaces direct fist damage. A delayed server tick
         // still releases once; interruption before impact never creates a wave.
+        // No placed telegraph. Commit well before the ground sample. The
+        // released wave owns its own center and may never follow the target.
+        if(!bSlamReleased)
+            MonsterMeleeSpacing::Beat(this, CombatTarget.Get(), Age-GetWorld()->GetDeltaSeconds(), Age,
+                M66SlamTiming::Impact-.32f, MonsterMeleeSpacing::EStep::Heavy);
         if(!bSlamReleased&&Age>=M66SlamTiming::Impact)
         {bSlamReleased=true;ReleaseSlamWave();}
         if(Age>=M66SlamTiming::End)StopSweep();
@@ -121,6 +127,7 @@ void AM66IncineratorMonster::TickSweep()
     const auto& Frames=GroundSlam?SlamFrames:SweepFrames;
     const float ContactEnd=GroundSlam?M66SlamTiming::ContactEnd:M66SweepTiming::ContactEnd;
     // Consume every authored contact interval once, including a slow server frame.
+    MonsterMeleeSpacing::Beat(this, CombatTarget.Get(), Age-GetWorld()->GetDeltaSeconds(), Age, M66SweepTiming::ContactStart, MonsterMeleeSpacing::EStep::Heavy);
     while(NextSweepFrame<Frames.Num()&&Frames[NextSweepFrame].Time<=FMath::Min(Age,ContactEnd)+.0001f)
     {
         SweepContact(NextSweepFrame++);

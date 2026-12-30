@@ -1,4 +1,5 @@
 #include "HundredEyedSlagMonster.h"
+#include "MonsterMeleeFootwork.h"
 #include "MonsterTargeting.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "GameFramework/GameStateBase.h"
@@ -496,6 +497,8 @@ void AHundredEyedSlagMonster::Tick(float DeltaSeconds)
             if (auto* Player = Animation()) Player->SetLocomotionRate(FMath::Clamp(GetVelocity().Size2D() / 280.f, 0.f, 1.6f));
             return;
         }
+        if(Melee && !bChargeBlocked)
+            MonsterMeleeSpacing::Beat(this, Victim, PreviousTime, StateSeconds, State==ESlagState::Sweep?.54f:.84f, MonsterMeleeSpacing::EStep::Assist);
         const float AimUntil = State == ESlagState::Sweep ? .48f : State == ESlagState::Slam ? .74f : .40f;
         // Track only the readable windup; the active strike/dash remains committed.
         if (Melee && StateSeconds < AimUntil && !ToVictim.IsNearlyZero())

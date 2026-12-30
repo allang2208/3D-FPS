@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "Engine/NetSerialization.h"
 #include "GameFramework/Character.h"
 #include "Components/ActorComponent.h"
 #include "MonsterCoreStats.h"
@@ -120,7 +121,11 @@ private:
  uint16 ChargeMotionID=0;
  void ResolveChargeHit(const FHitResult& Hit);
  float ChargeLeft=0,ChargeBlockedSeconds=0;
- EFleshHandState Queued=EFleshHandState::Hammer;
+ UPROPERTY(ReplicatedUsing=OnRep_SlamPlacement) FVector_NetQuantize10 SlamOrigin;
+ UPROPERTY(ReplicatedUsing=OnRep_SlamPlacement) EFleshHandState Queued=EFleshHandState::Hammer;
+ UFUNCTION() void OnRep_SlamPlacement();
+ UFUNCTION(NetMulticast,Unreliable) void MulticastHandImpact(FVector_NetQuantize Point);
+ void PresentSlamPulse();
  float HammerLeft=0,SlamLeft=0,GrandLeft=0,ControlSeconds=0,ContactLeft=.5f;
  bool bConsumed=false,bDizzyPresentation=false;
 public:

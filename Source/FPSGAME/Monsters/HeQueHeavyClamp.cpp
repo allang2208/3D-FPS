@@ -1,6 +1,8 @@
 #include "HeQueMonster.h"
+#include "MonsterMeleeFootwork.h"
 #include "MonsterTargeting.h"
 #include "HeQueClampTiming.h"
+#include "Engine/World.h"
 #include "MonsterAIController.h"
 #include "FPSCombatHealthComponent.h"
 #include "Components/AudioComponent.h"
@@ -54,6 +56,7 @@ void AHeQueMonster::TickClamp()
     const auto* AI=Cast<AMonsterAIController>(GetController());
     if(SweepBlocked()||!AI||!AI->bDecisionEnabled){CancelClamp();return;}
     const float Age=ClampAge();
+    MonsterMeleeSpacing::Beat(this, CombatTarget.Get(), Age-GetWorld()->GetDeltaSeconds(), Age, HeQueClampTiming::ContactStart, MonsterMeleeSpacing::EStep::Heavy);
     while(NextClampFrame<ClampFrames.Num()&&ClampFrames[NextClampFrame].Time<=FMath::Min(Age,HeQueClampTiming::ContactEnd)+.0001f)
     {
         const int32 Frame=NextClampFrame++;

@@ -1,4 +1,6 @@
 #include "BriarHoodMonster.h"
+#include "MonsterMeleeFootwork.h"
+#include "MonsterComboContact.h"
 #include "BriarHoodTiming.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterCharacterMovementComponent.h"
@@ -232,7 +234,9 @@ void ABriarHoodMonster::Strike(float Scale,float HalfWidth,bool bRush,const FVec
         Hit.TraceStart=Origin+FVector(0,0,22);Hit.TraceEnd=Contact;
         const auto* Vitals=Victim->FindComponentByClass<UFPSCombatHealthComponent>();
         const float Before=Vitals?Vitals->Health:0.f;
-        const float Applied=UGameplayStatics::ApplyPointDamage(Victim,Damage,Dir,Hit,GetController(),this,UEnemyMeleeDamage::StaticClass());
+        const bool Link=Cue.Action==EBriarAction::AttackFlurry && Beat+1<UE_ARRAY_COUNT(BriarTiming::Cuts);
+        const float Applied=UGameplayStatics::ApplyPointDamage(Victim,Damage,Dir,Hit,GetController(),this,
+            Link?UMonsterComboContact::StaticClass():UEnemyMeleeDamage::StaticClass());
 #if WITH_EDITOR
         static const bool bWire=FParse::Param(FCommandLine::Get(),TEXT("BriarWire"));
         if(bWire)UE_LOG(LogTemp,Display,TEXT("BH_DAMAGE seq=%u beat=%u remote=%d at=%.4f applied=%.3f"),
@@ -267,6 +271,16 @@ void ABriarHoodMonster::StepAttack(float From,float To,float Dt)
     bool bTrack=B<(bRush?29.f:18.f);
     if(bCombo)for(int32 Cut:Cuts)bTrack|=(B>Cut-11&&B<Cut-4);
     if(bTrack)FaceMonsterCombatTarget(StrikeTarget.Get(),Dt);
+    if(!bRush && !bCombo)
+        MonsterMeleeSpacing::Beat(this, StrikeTarget.Get(), From, To, float(Clip)/Hz, MonsterMeleeSpacing::EStep::Weapon);
+    if(bCombo)
+    {
+        for(int32 I=0;I<UE_ARRAY_COUNT(Cuts);++I)
+        {
+            const float Open=I?float(Cuts[I-1]+2)/Hz:0.f;
+            MonsterMeleeSpacing::Beat(this, StrikeTarget.Get(), From, To, float(Cuts[I])/Hz, MonsterMeleeSpacing::EStep::Claw, Open);
+        }
+    }
     if(bRush&&A<Stop&&B>=Drive&&!bRushBlocked)
     {
         AdvanceRush(A,B);

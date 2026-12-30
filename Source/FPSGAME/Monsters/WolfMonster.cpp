@@ -479,6 +479,18 @@ void AWolfMonster::AdvanceAttack(float PreviousSeconds)
     const float Windup = State == EWolfState::Pounce ? PounceWindup : BiteWindup;
     const float ElapsedNow = FMath::Max(0.f, StateSeconds - Windup);
     const float ElapsedBefore = FMath::Max(0.f, PreviousSeconds - Windup);
+    // The pre-bite crouch is part of the same approach. Starting the clock
+    // at animation playback loses the first 120 ms against a retreating pawn.
+    if (!bUsePredictiveHunting && AttackState==EWolfState::Bite && AnimationSet && Target.IsValid())
+    {
+        const auto* BiteDef=AnimationSet->FindAction(Action);
+        if (BiteDef && BiteDef->ContactStartSeconds>=0.f && PreviousSeconds<Windup+BiteDef->ContactStartSeconds && CanSee(Target.Get()))
+        {
+            const float Stand=58.f+Target->GetSimpleCollisionRadius()+ContactRadius-6.f;
+            MonsterMeleeSpacing::WindupStep(this,Target.Get(),PreviousSeconds,StateSeconds,
+                Windup+BiteDef->ContactStartSeconds,Stand,76.f,0.f,2.f);
+        }
+    }
     if (bUsePredictiveHunting) TrackHuntingWindup(PreviousSeconds);
     if (StateSeconds < Windup) return;
     if (!bAttackAnimationStarted)
@@ -541,15 +553,8 @@ void AWolfMonster::AdvanceAttack(float PreviousSeconds)
         }
     }
     const auto* Definition = AnimationSet->FindAction(Action);
-    if (!bUsePredictiveHunting && AttackState == EWolfState::Bite && Definition && Target.IsValid() &&
-        Before < Definition->ContactStartSeconds && CanSee(Target.Get()))
-    {
-        // Dedicated servers use a 58 cm jaw offset. Put the jaw within its
-        // real contact sphere instead of counting a hit at the trigger range.
-        const float Stand = 58.f + Target->GetSimpleCollisionRadius() + ContactRadius - 6.f;
-        MonsterMeleeSpacing::WindupStep(this, Target.Get(), Before, Now, Definition->ContactStartSeconds,
-            Stand, 76.f, 0.f, 2.f);
-    }
+    if (bUsePredictiveHunting && AttackState == EWolfState::Bite && Definition && Target.IsValid() && CanSee(Target.Get()))
+        MonsterMeleeSpacing::Beat(this, Target.Get(), Before, Now, Definition->ContactStartSeconds, MonsterMeleeSpacing::EStep::Assist);
     const bool InContact = Definition && Definition->ContactStartSeconds >= 0.f
         && Before < Definition->ContactEndSeconds && Now >= Definition->ContactStartSeconds;
     // If a long frame crosses the complete window, consume the contact pose before

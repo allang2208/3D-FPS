@@ -1,4 +1,5 @@
 #include "Mutant3.h"
+#include "MonsterMeleeFootwork.h"
 #include "MonsterCharacterMovementComponent.h"
 #include "MonsterTargeting.h"
 #include "MonsterDamageBalance.h"
@@ -358,6 +359,7 @@ void AMutant3::Tick(float DeltaSeconds)
     switch (FeralPhase)
     {
     case EMutant3FeralPhase::Claw:
+        MonsterMeleeSpacing::Beat(this, FeralTarget.Get(), PreviousTime, FeralTime, ContactTime, MonsterMeleeSpacing::EStep::Claw);
         if (PreviousTime <= ContactEnd && FeralTime >= ContactTime) TryClawContact();
         if (State != ENurseState::Attack || FeralPhase != EMutant3FeralPhase::Claw) return;
         if (AttackClip && FeralTime >= AttackClip->GetPlayLength())

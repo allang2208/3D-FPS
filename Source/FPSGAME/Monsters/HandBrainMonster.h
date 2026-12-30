@@ -94,7 +94,7 @@ public:
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Combat") TArray<FString> WeakpointBones;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Death",meta=(ToolTip="Fallback without a death clip; configured death clips hand off at 60%.")) float RagdollStartSeconds=1.15f;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Death") float CorpseSeconds=15.f;
- UPROPERTY(Replicated, VisibleAnywhere,BlueprintReadOnly,Category="HandBrain|Runtime") float Health=1500.f;
+ UPROPERTY(Replicated, VisibleAnywhere,BlueprintReadOnly,Category="HandBrain|Runtime") float Health=6800.f;
  /** 复制给远端：客户端 OnRep 重放 SetState 驱动同款动画/表现切换。 */
  UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="HandBrain|Runtime",ReplicatedUsing=OnRep_State) EHandBrainState State=EHandBrainState::Idle;
  UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="HandBrain|Runtime") int32 SlamHits=0;
@@ -144,6 +144,7 @@ private:
  UPROPERTY(Replicated) FHandBrainCast AttackCast;
  UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> FirstPalm;
  UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> SecondPalm; // Legacy slot, never allocated.
+ float SweepStepYaw = 0.f;
  TWeakObjectPtr<APawn> CastTarget;
  TSet<TWeakObjectPtr<APawn>> SpecialVictims;
  float SweepLeftSeconds=0.f,GraspLeftSeconds=0.f,LastSweep=-1.f;

@@ -52,6 +52,7 @@ void UMonsterCorpseMeshComponent::FinalizeBoneTransform()
     // LOD changes and reactivation must invalidate the old silhouette before
     // the new pose is dispatched. The frozen LOD owner can cache it again.
     EndCaching(*this, bFrozenShadowCacheManaged, false);
+    ApplyMeleeStride();
     Super::FinalizeBoneTransform();
 }
 

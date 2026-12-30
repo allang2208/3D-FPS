@@ -1,4 +1,5 @@
 #include "LanternHuskMonster.h"
+#include "MonsterMeleeFootwork.h"
 
 #include "FPSCombatHealthComponent.h"
 #include "FatZombieAnimInstance.h"
@@ -6,6 +7,7 @@
 #include "LanternHuskArcaneOrb.h"
 #include "MonsterAIController.h"
 #include "MonsterCharacterMovementComponent.h"
+#include "MonsterCorpseMeshComponent.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterDamageBalance.h"
 #include "MonsterTargeting.h"
@@ -63,7 +65,8 @@ constexpr float WalkToChaseThresholdCM   = 230.f;
 } // namespace
 
 ALanternHuskMonster::ALanternHuskMonster(const FObjectInitializer& ObjectInitializer)
-	: Super(ObjectInitializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName)
+        .SetDefaultSubobjectClass<UMonsterCorpseMeshComponent>(ACharacter::MeshComponentName))
 {
 	PrimaryActorTick.bCanEverTick = true;
 	bReplicates = true;
@@ -103,7 +106,7 @@ ALanternHuskMonster::ALanternHuskMonster(const FObjectInitializer& ObjectInitial
 	// Soft ue5-lighting-workflow compliant arcane-cyan lantern bounce (Unitless, non-inverse-sq, k=7.0, low specular)
 	// Client-only; disabled completely on dedicated server in BeginPlay.
 	LanternGlowLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("LanternGlowLight"));
-	LanternGlowLight->SetupAttachment(GetMesh(), TEXT("lantern_hand"));
+	LanternGlowLight->SetupAttachment(GetMesh());
 	LanternGlowLight->SetMobility(EComponentMobility::Movable);
 	LanternGlowLight->SetUseInverseSquaredFalloff(false);
 	LanternGlowLight->SetIntensityUnits(ELightUnits::Unitless);
@@ -1108,6 +1111,7 @@ void ALanternHuskMonster::StepActiveAttack(float PrevTime, float CurTime, float 
 		switch (ActiveAttackKind)
 		{
 		case ELanternHuskAttackKind::LeftAxeCleave:
+			MonsterMeleeSpacing::Beat(this, Target.Get(), PrevTime, CurTime, LeftAxeHitStart, MonsterMeleeSpacing::EStep::Weapon, 0.f, LeftAxeHitRange-28.f);
 			if (CurTime >= LeftAxeHitStart && PrevTime <= LeftAxeHitEnd)
 			{
 				EvaluateMeleeArc(LeftAxeHitRange, LeftAxeHalfArcDeg, LeftAxeDamageMultiplier, 360.f);
@@ -1115,6 +1119,7 @@ void ALanternHuskMonster::StepActiveAttack(float PrevTime, float CurTime, float 
 			break;
 
 		case ELanternHuskAttackKind::RightHookSlash:
+			MonsterMeleeSpacing::Beat(this, Target.Get(), PrevTime, CurTime, RightHookHitStart, MonsterMeleeSpacing::EStep::Claw, 0.f, RightHookHitRange-28.f);
 			if (CurTime >= RightHookHitStart && PrevTime <= RightHookHitEnd)
 			{
 				EvaluateMeleeArc(RightHookHitRange, RightHookHalfArcDeg, RightHookDamageMultiplier, 220.f);

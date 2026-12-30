@@ -1,4 +1,5 @@
 #include "AshenHornbearerLord.h"
+#include "MonsterMeleeFootwork.h"
 
 #include "AshenHornbearerAnimInstance.h"
 #include "AshenHornbearerAttacks.h"
@@ -6,6 +7,7 @@
 #include "HumanoidRagdollBudget.h"
 #include "MonsterAIController.h"
 #include "MonsterCharacterMovementComponent.h"
+#include "MonsterCorpseMeshComponent.h"
 #include "MonsterCombatComponent.h"
 #include "../Movement/EntityBodyContact.h"
 #include "../Movement/PlayerKnockdownComponent.h"
@@ -155,7 +157,8 @@ float MinLocalPlayerDistSq(const UWorld* World, const FVector& Location)
 } // namespace
 
 AAshenHornbearerLord::AAshenHornbearerLord(const FObjectInitializer& ObjectInitializer)
-	: Super(ObjectInitializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName)
+        .SetDefaultSubobjectClass<UMonsterCorpseMeshComponent>(ACharacter::MeshComponentName))
 {
 	PrimaryActorTick.bCanEverTick = true;
 	bReplicates = true;
@@ -189,10 +192,10 @@ AAshenHornbearerLord::AAshenHornbearerLord(const FObjectInitializer& ObjectIniti
 
 	// Soft ue5-lighting-workflow compliant warm golden firelight inside both antler fire braziers
 	// (Unitless, non-inverse-sq, k=7.2, shadow-free, InvExp=0.74, 13.3Hz flicker, disabled completely on Dedicated Server).
-	auto InitBrazierLight = [this](const TCHAR* CompName, const TCHAR* SocketName) -> UPointLightComponent*
+	auto InitBrazierLight = [this](const TCHAR* CompName) -> UPointLightComponent*
 	{
 		UPointLightComponent* Light = CreateDefaultSubobject<UPointLightComponent>(CompName);
-		Light->SetupAttachment(GetMesh(), SocketName);
+		Light->SetupAttachment(GetMesh());
 		Light->SetMobility(EComponentMobility::Movable);
 		Light->SetUseInverseSquaredFalloff(false);
 		Light->SetIntensityUnits(ELightUnits::Unitless);
@@ -211,14 +214,14 @@ AAshenHornbearerLord::AAshenHornbearerLord(const FObjectInitializer& ObjectIniti
 		Light->MaxDistanceFadeRange = 800.f;
 		return Light;
 	};
-	BrazierLightL = InitBrazierLight(TEXT("BrazierLightL"), TEXT("brazier_l"));
-	BrazierLightR = InitBrazierLight(TEXT("BrazierLightR"), TEXT("brazier_r"));
+	BrazierLightL = InitBrazierLight(TEXT("BrazierLightL"));
+	BrazierLightR = InitBrazierLight(TEXT("BrazierLightR"));
 
 	// Live Burning Niagara Flames in both ~55 cm golden antler fire basins (world-up buoyancy, 0 Dedicated Server cost!)
-	auto InitBrazierFire = [this](const TCHAR* CompName, const TCHAR* SocketName) -> UNiagaraComponent*
+	auto InitBrazierFire = [this](const TCHAR* CompName) -> UNiagaraComponent*
 	{
 		UNiagaraComponent* Fire = CreateDefaultSubobject<UNiagaraComponent>(CompName);
-		Fire->SetupAttachment(GetMesh(), SocketName);
+		Fire->SetupAttachment(GetMesh());
 		Fire->SetUsingAbsoluteRotation(true);
 		Fire->SetWorldRotation(FRotator::ZeroRotator);
 		Fire->SetRelativeLocation(FVector(0.f, 0.f, 4.f));
@@ -234,8 +237,8 @@ AAshenHornbearerLord::AAshenHornbearerLord(const FObjectInitializer& ObjectIniti
 		Fire->SetAllowScalability(true);
 		return Fire;
 	};
-	BrazierFireL = InitBrazierFire(TEXT("BrazierFireL"), TEXT("brazier_l"));
-	BrazierFireR = InitBrazierFire(TEXT("BrazierFireR"), TEXT("brazier_r"));
+	BrazierFireL = InitBrazierFire(TEXT("BrazierFireL"));
+	BrazierFireR = InitBrazierFire(TEXT("BrazierFireR"));
 
 	bUseControllerRotationYaw = false;
 	if (UCharacterMovementComponent* Move = GetCharacterMovement())
@@ -1477,6 +1480,8 @@ void AAshenHornbearerLord::TickMeleeAttack(float DeltaSeconds)
 		}
 	}
 
+	MonsterMeleeSpacing::Beat(this, MeleeTarget.Get(), StateElapsed-DeltaSeconds, StateElapsed, MeleeHit1Time, MonsterMeleeSpacing::EStep::Heavy);
+	MonsterMeleeSpacing::Beat(this, MeleeTarget.Get(), StateElapsed-DeltaSeconds, StateElapsed, MeleeHit2Time, MonsterMeleeSpacing::EStep::Heavy, MeleeHit1Time+.10f);
 	if (!bMeleeHit1Consumed && StateElapsed >= MeleeHit1Time)
 	{
 		ExecuteMeleeStompHit(false);

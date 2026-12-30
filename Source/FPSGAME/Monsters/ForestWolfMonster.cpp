@@ -1,4 +1,5 @@
 #include "ForestWolfMonster.h"
+#include "MonsterMeleeFootwork.h"
 
 #include "FPSCombatHealthComponent.h"
 #include "HumanoidRagdollBudget.h"
@@ -791,6 +792,8 @@ void AForestWolfMonster::AdvanceMeleeLunge(float PreviousSeconds, float CurrentS
         return TotalDist * (S1 - S0);
     };
 
+    if (ActiveMeleeVariant==0)
+        MonsterMeleeSpacing::Beat(this, ActiveAttackTarget(), PreviousSeconds, CurrentSeconds, .50f, MonsterMeleeSpacing::EStep::Assist, .36f);
     float DeltaDist = 0.f;
     if (ActiveMeleeVariant == 3)
     {

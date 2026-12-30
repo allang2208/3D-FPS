@@ -1,4 +1,6 @@
 #include "ChainWatcherMonster.h"
+#include "MonsterMeleeFootwork.h"
+#include "MonsterSpellAim.h"
 
 #include "ChainWatcherAnimInstance.h"
 #include "EyelessWatcherMonster.h"
@@ -9,6 +11,7 @@
 #include "HumanoidRagdollBudget.h"
 #include "MonsterAIController.h"
 #include "MonsterCharacterMovementComponent.h"
+#include "MonsterCorpseMeshComponent.h"
 #include "MonsterCombatComponent.h"
 #include "../Movement/EntityBodyContact.h"
 #include "MonsterCorpsePoseAnimInstance.h"
@@ -158,7 +161,8 @@ bool IsChainWatcherDedicatedServerRuntime(const AActor* Actor)
 } // namespace
 
 AChainWatcherMonster::AChainWatcherMonster(const FObjectInitializer& ObjectInitializer)
-	: Super(ObjectInitializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName)
+        .SetDefaultSubobjectClass<UMonsterCorpseMeshComponent>(ACharacter::MeshComponentName))
 {
 	PrimaryActorTick.bCanEverTick = true;
 	bReplicates = true;
@@ -200,7 +204,7 @@ AChainWatcherMonster::AChainWatcherMonster(const FObjectInitializer& ObjectIniti
 	// Soft ue5-lighting-workflow compliant arcane-cyan bounce inside the 6-lantern grape cluster
 	// (Unitless, non-inverse-sq, k=7.0, shadow-free, client-only, disabled completely on Dedicated Server).
 	LanternClusterLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("LanternClusterLight"));
-	LanternClusterLight->SetupAttachment(GetMesh(), TEXT("lantern_grip_r"));
+	LanternClusterLight->SetupAttachment(GetMesh());
 	LanternClusterLight->SetRelativeLocation(FVector(0.f, 0.f, -45.f));
 	LanternClusterLight->SetMobility(EComponentMobility::Movable);
 	LanternClusterLight->SetUseInverseSquaredFalloff(false);
@@ -704,6 +708,19 @@ double AChainWatcherMonster::ServerClock() const
 	return 0.0;
 }
 
+// A cast gets one lead distance. Clients use the same cue for the warning,
+// floor probe, impact and outer ring, including when joining mid-windup.
+static float ChainWatcherSlamLead(const AChainWatcherMonster* Owner,const APawn* Pawn)
+{
+	if (!IsValid(Pawn) || !Pawn->IsPlayerControlled() || MonsterTargeting::ContactBody(Pawn)!=Pawn)
+		return 0.f;
+	const FVector Origin=Owner->GetActorLocation();
+	const FVector Delta=Pawn->GetActorLocation()-Origin;
+	const FVector Future=MonsterSpellAim::PredictTargetPosition(Owner,Pawn,Owner->GroundSlamImpactTime,450.f,1.f);
+	const float Outward=FMath::Max(0.f,float((Future-Pawn->GetActorLocation())|Delta.GetSafeNormal2D()));
+	return FMath::Clamp(float(Delta.Size2D())+Outward+20.f-(105.f+Owner->GroundSlamOuterRadius),0.f,Outward);
+}
+
 bool AChainWatcherMonster::SelectAttackFor(APawn* Candidate, EChainWatcherAttackKind& OutKind) const
 {
 	if (!IsValid(Candidate) || IsMonsterDead() || IsMonsterBusy() || IsMonsterControlled()) return false;
@@ -732,7 +749,7 @@ bool AChainWatcherMonster::SelectAttackFor(APawn* Candidate, EChainWatcherAttack
 
 		const bool bSlamReady = (AttackGroundSlamClip != nullptr)
 			&& (Now >= NextGroundSlamAt)
-			&& ((Dist2D <= GroundSlamTriggerRange && AbsDZ <= 185.f) || bIceWallInRange || bBarricadeInSlam);
+			&& ((Dist2D <= GroundSlamTriggerRange && AbsDZ <= 185.f && ChainWatcherSlamLead(this,Candidate) <= 130.f) || bIceWallInRange || bBarricadeInSlam);
 
 		if (bSlamReady && (!bWhipReady || bPreferGroundSlamNext || Dist2D > LanternWhipTriggerRange))
 		{
@@ -796,6 +813,8 @@ bool AChainWatcherMonster::TryStartMonsterAttack(APawn* Candidate)
 
 	ActionCue.Serial = uint8(ActionCue.Serial + 1);
 	ActionCue.AttackKind = uint8(Chosen);
+	ActionCue.SlamLeadCm = Chosen == EChainWatcherAttackKind::GroundSlamAOE &&
+		!IceWallCombat::BlockingWall(this,Candidate,GroundSlamTriggerRange) && !VillageDefenseCombat::Blocking(this,Candidate) ? uint8(FMath::Clamp(FMath::RoundToInt(ChainWatcherSlamLead(this,Candidate)),0,130)) : 0;
 	ActionCue.StartServerTime = Now;
 
 	if (UCharacterMovementComponent* Move = GetCharacterMovement())
@@ -1148,7 +1167,7 @@ void AChainWatcherMonster::ComputeGroundSlamEpicenter(FVector& OutOrigin, FVecto
 	const FVector Forward2D = GetActorForwardVector().GetSafeNormal2D(UE_SMALL_NUMBER, FVector::ForwardVector);
 	const float HalfH = GetCapsuleComponent() ? GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 145.f;
 	const FVector SelfLoc = GetActorLocation();
-	FVector ProbeXY = SelfLoc + Forward2D * 105.f;
+	FVector ProbeXY = SelfLoc + Forward2D * (105.f + ActionCue.SlamLeadCm);
 	OutOrigin = FVector(ProbeXY.X, ProbeXY.Y, SelfLoc.Z - HalfH);
 	OutNormal = FVector::UpVector;
 
@@ -1308,7 +1327,7 @@ void AChainWatcherMonster::UpdateGroundSlamWarningLocal(float CurTime)
 
 	// Build warning ring once at start, and update only during tracking window if shifted > 55cm (zero per-frame rebuild hitch!)
 	const bool bAllowRebuild = !bSlamWarningBuilt
-		|| (CurTime <= GroundSlamTrackUntil && FVector::DistSquared2D(LastSlamWarningLoc, SlamOrigin) > FMath::Square(55.f));
+		|| FVector::DistSquared2D(LastSlamWarningLoc, SlamOrigin) > FMath::Square(CurTime <= GroundSlamTrackUntil ? 55.f : 4.f);
 	if (bAllowRebuild)
 	{
 		bSlamWarningBuilt = true;
@@ -1442,6 +1461,7 @@ void AChainWatcherMonster::StepActiveAttack(float PrevTime, float CurTime, float
 
 	if (HasAuthority() && ActiveAttackKind == EChainWatcherAttackKind::LanternWhipSweep)
 	{
+		MonsterMeleeSpacing::Beat(this, TrackedTarget.Get(), PrevTime, CurTime, LanternWhipHitStart, MonsterMeleeSpacing::EStep::Weapon, 0.f, LanternWhipHitRange-30.f);
 		if (CurTime >= LanternWhipHitStart && PrevTime <= LanternWhipHitEnd)
 		{
 			EvaluateLanternWhipArc();

@@ -175,6 +175,8 @@ private:
     FFPSNetworkMoveDataContainer FPSMoveData;
     void StartImpactPush(const FVector& Direction,float DistanceCM,float Age,bool bStunOnWall=true);
     UFUNCTION(Client,Reliable) void ClientImpactPush(FVector_NetQuantizeNormal Direction,float DistanceCM,double StartedAt,bool bStunOnWall=true);
+    UFUNCTION(Client,Reliable) void ClientGroundImpact(FVector_NetQuantize10 From,FVector_NetQuantize10 To,double StartedAt);
+    void StartGroundImpact(const FVector& From,const FVector& To,float Age);
     bool bExecutingImpactPush=false;
     uint32 LastServerDodgeSequence=0;
     uint32 LastServerSlideJumpSequence=0;

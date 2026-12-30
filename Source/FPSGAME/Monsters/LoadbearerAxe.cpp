@@ -1,4 +1,5 @@
 #include "LoadbearerLord.h"
+#include "MonsterMeleeFootwork.h"
 #include "LoadbearerOpeners.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "LoadbearerSweepTiming.h"
@@ -439,6 +440,8 @@ void ALoadbearerLord::AdvanceAxeAttack(float Dt)
         return;
     }
     const double Age=Clock()-Motion.Started;
+    if(Motion.Pose==ELoadbearerPose::Slash || Motion.Pose==ELoadbearerPose::Chop || Motion.Pose==ELoadbearerPose::Reach)
+            MonsterMeleeSpacing::Beat(this, AimPawn.Get(), float(Motion.ClipSeconds(FMath::Max(0.,Age-Dt))), float(Motion.ClipSeconds(Age)), float(Motion.AimLock()), MonsterMeleeSpacing::EStep::Heavy);
     const double ClipTime=Motion.ClipSeconds(Age);
     if(ClipTime<Motion.AimLock())
     {

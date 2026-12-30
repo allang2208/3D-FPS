@@ -18,6 +18,12 @@ public:
  UMonsterCombatComponent();
  // Non-replicated. The authoritative AI publishes only its usual action state.
  FMonsterThreatLedger Threat;
+ // One authoritative action window. Only its presentation deadline goes over the wire.
+ TWeakObjectPtr<APawn> StrideTarget;
+ float StrideClock=-1.f, StrideBegin=-1.f, StrideContact=-1.f, StrideStop=0.f;
+ double StrideSampleAt=-1.;
+ bool bStridePresented=false;
+ UPROPERTY(Replicated) float MeleeStrideUntil=0.f;
  static FSoftObjectPath DefaultStunAnimationPath(const FString& Role);
  virtual void BeginPlay() override;
  virtual void EndPlay(const EEndPlayReason::Type Reason) override;

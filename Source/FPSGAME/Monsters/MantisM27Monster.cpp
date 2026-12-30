@@ -1,4 +1,5 @@
 #include "MantisM27Monster.h"
+#include "MonsterMeleeFootwork.h"
 #include "MonsterTargeting.h"
 #include "AIController.h"
 #include "FatZombieAnimInstance.h"
@@ -226,7 +227,9 @@ void AMantisM27Monster::SweepMeleeEnvelope()
 }
 void AMantisM27Monster::ProcessAttackContact(float Previous, float Current)
 {
-    if (!HasAuthority() || bCloaked || State!=ENurseState::Attack || bContactConsumed || Current<ContactTime || Previous>ContactEnd) return;
+    if (!HasAuthority() || bCloaked || PouncePhase!=EM27PouncePhase::None || State!=ENurseState::Attack || bContactConsumed || Previous>ContactEnd) return;
+    MonsterMeleeSpacing::Beat(this, CombatTarget(), Previous, Current, ContactTime, MonsterMeleeSpacing::EStep::Claw);
+    if(Current<ContactTime)return;
     if (IceWallCombat::ApplyMelee(this,CombatTarget(),MonsterCombatTuning::AttackDistance(AttackRange),AttackDamage*ActiveAttackDamageScale,.1f))
     { bContactConsumed=true; return; }
     const float Start=FMath::Max(Previous,ContactTime), End=FMath::Min(Current,ContactEnd);

@@ -1,4 +1,5 @@
 #include "FPSCombatHealthComponent.h"
+#include "MonsterComboContact.h"
 #include "DrownedNunLord.h"
 #include "PriestessGuardLord.h"
 #include "../Movement/HorseRiderComponent.h"
@@ -370,6 +371,13 @@ void UFPSCombatHealthComponent::OnDamage(AActor* Actor, float Damage, const UDam
     const float AcceptedDamage = FMath::Max(0.f, Health - ClampedHealth);
     if (AcceptedDamageReceipt) *AcceptedDamageReceipt = AcceptedDamage;
     Health = ClampedHealth;
+    #if WITH_EDITOR
+        if (IsRunningCommandlet() && FParse::Param(FCommandLine::Get(), TEXT("LiveMelee")) && Actor->IsA<AFPSGAMECharacter>())
+        {
+            UE_LOG(LogTemp, Display, TEXT("LIVE_DAMAGE source=%s kind=%s accepted=%.2f"),
+                *GetNameSafe(Attacker), *GetNameSafe(Type), AcceptedDamage);
+        }
+    #endif
     if(!bSurvivalLoss && AcceptedDamage>0.f)
         if(auto* Mount=UHorseRiderComponent::MountOf(Actor))Mount->ShareRiderHealthLoss(AcceptedDamage);
     if(!bSurvivalLoss)if(auto* Ice=Actor->FindComponentByClass<UFPSIceArmorComponent>())
@@ -557,6 +565,7 @@ void UFPSCombatHealthComponent::QueueUnifiedFallbackKnockback(AActor* Attacker, 
     {
         // A seal holds its victim in place. The hand sweep supplies a separate,
         // tangential impact source, including client prediction and wall clipping.
+        if (Type->IsA<UMonsterComboContact>()) return;
         if (Type->IsA<UHandBrainSealDamage>() || Type->IsA<UHandBrainSweepDamage>()) return;
         if (Type->IsA<UFPSSurvivalDamage>()
             || Type->IsA<UMaggotPoisonDamage>()

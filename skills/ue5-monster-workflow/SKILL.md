@@ -1,11 +1,15 @@
 ---
 name: ue5-monster-workflow
-description: 制作与接入 UE5 怪物，支持 Meshy 已蒙皮绑骨的人形模型复用成熟动作，以及三视图与 5080/用户指定模型、本地拓扑绑骨、Behavior Tree、受击、布娃娃和刷怪。用于原创怪物、现有怪物迭代和 AI 开发；第一人称手臂使用专用手臂技能。
+description: 按怪物标准工作流开发、迭代和接入 FPSGAME 的 UE5 怪物。涵盖造型、绑骨、动画、行为树、受击死亡和刷怪。默认接入体积互斥、智能寻路与巡路、攻击距离判定及提前量。持续近战按招式处理攻击垫步、连击分段跟步和范围攻击预判。第一人称手臂另走专用技能。
 ---
 
 # 共用规则入口
 
 **第一条（FPSGAME）　文件位置与引用路径。** 从当前工程的[制作目录与功能索引](../../Docs/Production/README.md)和[存储规则第 4.1 节](../../WORKFLOW.md#41-存储分配与文件操作边界)查找对应功能。先确定制作源、正式资产和输出目录，再创建或引入文件。工程 Content 资产用 `/Game/...` 包名引用，制作脚本从工程根或已配置的制作源根解析相对路径。交付时在同一功能条目登记实际位置、引用及备份状态。
+
+**怪物标准工作流默认接入（用户指定，2026-12-30）。** 新建、迭代或接入战斗怪物时，先读[默认战斗接入](references/monster-combat-defaults.md)，落实体积互斥、智能寻路与巡路、标准攻击距离和提前量。用户只说「按照怪物标准工作流开发」即适用。仅制作素材、预研或指定局部修改时遵守本次边界。
+
+**持续近战默认接入。** 开发近战怪物或调整接敌、攻击距离、连击和范围技时，接着读[近战垫步、分段跟步与范围判定](references/monster-melee-footwork.md)。逐怪、逐形态、逐招落实攻击距离判定、接触前垫步、连击分段跟步和范围攻击提前量。保留互斥与躲避窗口，已有位移或预判不重复叠加。混合型按招式分流，远程主力不批量套用。涉及击退、连招或落点预警时，同步遵循该文的联机位移和锁点规则。
 
 涉及突进、固定法阵、落地武器或击杀掉落，先读[突进接触、受控时钟与共享掉落](references/combat-contact-and-loot.md)。按接触帧计算可达距离，区分服务器判定、近景表现和真正可拾取的物品。
 
@@ -48,6 +52,7 @@ M66 焚骸的不对称绑定、侧倒/起身地形支撑、缩放根骨和权威
 - 根骨 100× 缩放 `UPhysicsAsset` 布娃娃百米拉扯爆炸根治（保留本地 `SetRefFrame` + 必调 `Joint->SetDefaultProfile(C)` + 运行时厘米锚点守卫）、死亡 `CorpseFollow` 零布料尸体切换（必清 `EmptyOverrideMaterials()` + `UMonsterCorpsePoseAnimInstance` 冻结）、变体布料绑定白名单与共享骨架变体模式：读取 [提灯/无眼观者布娃娃缩放、布料尸体与变体规范](references/chain-watcher-ragdoll-scale-and-cloth-lessons.md)。 为什么：剥离 100× 缩放或漏存 DefaultProfile 会导致实机第 2 帧尸体拉飞百米横跨天空，死亡未清动态布料与覆写材质槽会导致浮空黑块与灯笼串色。
 - 四足领主分段刚性骨杆蒙皮（禁全局拉普拉斯扩散）、高亏格 Meshy 空壳封洞与外法线门禁、真侧倾倒地与 Chaos 鹿角 `QueryOnly` 防撑地布娃娃、绕背/正前对称攻距门禁与冲刺卡障零穿墙铁律：读取 [四足领主刚性骨杆、空壳封洞、障碍校验与侧倾防撑地布娃娃规范](references/quadruped-lord-rig-combat-and-ragdoll.md)。 为什么：长骨渗染与误用 `recalc_face_normals` 会导致橡胶弯腿和外皮内翻，未撤除鹿角碰撞或缺少卡障截停/绕背转向预算会造成尸体架空、贴背空挥与隔墙出伤。
 - 玩家↔怪物四层防穿模体系（`UEntityContactSubsystem` 多珠包络 + `O(1)` 索引表 + CMC `bClientUpdating` 回放隔离 + 蹲伏高度 + 冲刺包络截断 + 客户端独占 `HeadCamShield` + 1P 快收慢回镜头 + `FPawnPassthroughLease` 穿透租约）、包络感知近战攻距与全攻击双端次帧统一兜底击退：读取 [玩家↔怪物防穿模包络、镜头护盾与全攻击统一兜底击退规范](references/player-monster-contact-and-unified-knockback.md)。 为什么：盲目放大根胶囊会破坏 NavMesh 寻路，缺少包络感知攻距与穿透租约会导致宽体怪空挥、冲刺穿身和穿墙，未去重的击退叠加会破坏既有击倒/抓举/弹反手感。
+- 熊类等整掌接地的四足先读[灰熊 R2 制作与变形排查](../../SourceAssets/Wildlife/GrizzlyBear/R2.md)。依据静态形体、腕踝位置和掌面分配权重，固定肘膝弯曲方向，支撑与摆动分开求解。保留原始和修正两层曲线，减面后单独处理掌尖。仅在用户要求排查时使用其中的逐帧诊断与渲染工具。骨名、尺寸和相位按物种适配。
 - 四足犬科 Rigify `animals.wolf` 模板（禁弧形弯折、口腔重建、去尾白片、非匀速发力与 Scheme X→`M14SoftBodyDeath` 软体交接）、+25% 1P 可读攻距、艾尔登法环三招近战与穿身弧线飞扑，以及 `AWolfMonster` 派生类 6 项避坑清单：读取 [四足犬科 Rigify 模板、法环式战斗与 AWolfMonster 子类避坑规范](references/canine-rigify-and-eldenring-combat.md)。 为什么：长骨弧形权重、近距贴脸出招和 `MonsterCoreStats` 父类提前匹配会造成橡胶关节、穿模进镜、客机变招失同步与面板数值被旧狼覆盖。
 
 - Powered Ragdoll V3 五层防沉地体系（衰减 SLERP 肌张力、阻断客机 220 ms `OnRep_Motion` 剥离碰撞、`TraceBlockingFloor` 过滤全局 `QueryOnly` 体积、花坛隐形实体底板与 `EnforceFloorAntiTunnelGuard`）、中轴裂颅与 60 Hz 恒定拓扑 `DNW2` 流体招式（`frozen_A_eq_B=0` + `CustomSampleRateHz=60`）、以及非 `APawn` 可攻击界碑与四象限单位分解 3D 体积雾：读取 [Powered Ragdoll V3 防沉地体系、60 Hz DNW2 流体招式与四象限 3D 体积雾规范](references/powered-ragdoll-v3-and-stelecantor-patterns.md)。 为什么：普通单射线会被地牢全局后处理体拦截、20 Hz 离散水体易显卡顿固体感，且缺脏缓存与专服休眠的多柱体积雾会白耗渲染线程与服务端 Tick。

@@ -14,6 +14,7 @@
 #include "../Monsters/ChestSerpentElite.h"
 #include "../Monsters/FleshHandMonster.h"
 #include "../Monsters/ForestWolfMonster.h"
+#include "../Monsters/GrizzlyBearMonster.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "../Monsters/HangingBellM09.h"
 #include "../Monsters/HeQueMonster.h"
@@ -226,6 +227,18 @@ FEntityBodyProfile UEntityContactSubsystem::BuildDefaultProfile(const ACharacter
         Profile.Weight = EEntityContactWeight::Normal;
         Profile.Nodes.Add({ +30.f, 0.f, 56.f, -RootHH, RootHH });
         Profile.Nodes.Add({ -30.f, 0.f, 52.f, -RootHH, RootHH });
+        Profile.RecomputeBroadphase();
+        return Profile;
+    }
+    if (Character->IsA<AGrizzlyBearMonster>())
+    {
+        // Physical snout clearance is distinct from the bear's longer approach brake.
+        Profile.bEnabled = true;
+        Profile.bHasCameraShield = true;
+        Profile.Weight = EEntityContactWeight::Heavy;
+        Profile.Nodes.Add({GrizzlyTuning::BodyOffset,0.f,GrizzlyTuning::SnoutRadius,-RootHH,150.f});
+        Profile.Nodes.Add({0.f,0.f,124.f,-RootHH,139.f});
+        Profile.Nodes.Add({-138.f,0.f,100.f,-RootHH,110.f});
         Profile.RecomputeBroadphase();
         return Profile;
     }
@@ -674,6 +687,17 @@ void UEntityContactSubsystem::EnsureCameraShields(FRegisteredContactEntity& Entr
             AttachFirst(TEXT("HeadCamShield"),Heads,25.f);
             AttachFirst(TEXT("NeckCamShield"),Necks,21.f);
             AttachFirst(TEXT("JawCamShield"),Jaws,19.f);
+        }
+        else if (Char->IsA<AGrizzlyBearMonster>())
+        {
+            // AttachSized applies the bear's 2x mesh transform once.
+            for (const auto& Shield : {TPair<FName,float>(TEXT("head"),27.f),
+                TPair<FName,float>(TEXT("head_03"),18.f),TPair<FName,float>(TEXT("neck1"),26.f),TPair<FName,float>(TEXT("chest"),38.f),
+                TPair<FName,float>(TEXT("frontHorselink_L"),14.f),TPair<FName,float>(TEXT("frontHorselink_R"),14.f)})
+            {
+                if (Mesh->GetBoneIndex(Shield.Key)!=INDEX_NONE)
+                    AttachSized(FName(*(Shield.Key.ToString()+TEXT("CamShield"))),Shield.Key,Shield.Value,Shield.Value);
+            }
         }
         else if (bIsAshen)
         {
@@ -1525,7 +1549,8 @@ float UEntityContactSubsystem::ClampMeleeLungeDelta(const ACharacter* Attacker, 
         ? FMath::Max(ExtraClearanceCm,MonsterMeleeSpacing::HumanoidLungeGap) : FMath::Max(0.f,ExtraClearanceCm);
     const float MinCenterDist = SelfFrontReach + TargetRadius + Padding;
     const float Allowed = ProjDist>0.f ? FMath::Clamp(ProjDist-MinCenterDist,0.f,DesiredDeltaCm) : DesiredDeltaCm;
-    if (Allowed<=0.f) return Allowed;
+    // Grizzly already resolves all players against its wider, turn-safe circle.
+    if (Allowed<=0.f || Attacker->IsA<AGrizzlyBearMonster>()) return Allowed;
     return ClampMonsterStepToPlayers(Attacker,ForwardDir2D,Allowed,MonsterMeleeSpacing::BystanderSkin,Target);
 }
 

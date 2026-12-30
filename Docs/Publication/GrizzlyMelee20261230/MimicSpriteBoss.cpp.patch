@@ -1,0 +1,28 @@
+--- a/Source/FPSGAME/Monsters/MimicSpriteBoss.cpp
++++ b/Source/FPSGAME/Monsters/MimicSpriteBoss.cpp
+@@ -1,4 +1,5 @@
+ #include "MimicSpriteBoss.h"
++#include "MonsterMeleeFootwork.h"
+ #include "MimicSpriteAttackDamage.h"
+ #include "FatZombieAnimInstance.h"
+ #include "HumanoidKnockdownComponent.h"
+@@ -855,16 +856,19 @@
+ 	{
+ 		// Single devastating twin-blade ambush X-strike contact!
+ 		bActiveSlashIsSecond = false;
++		MonsterMeleeSpacing::Beat(this, CombatTarget(), Previous, Current, ShadowStrikeContactStart, MonsterMeleeSpacing::EStep::Assist);
+ 		SweepMimicBladeWindow(Previous, Current, ShadowStrikeContactStart, ShadowStrikeContactEnd, false, true, bSlash1Consumed);
+ 	}
+ 	else
+ 	{
+ 		// Skill 1: Alternating dual-blade 2-hit combo (Hit 1 Right Blade -> Hit 2 Left Blade finisher)!
+ 		bActiveSlashIsSecond = false;
++		MonsterMeleeSpacing::Beat(this, CombatTarget(), Previous, Current, Slash1StartTime, MonsterMeleeSpacing::EStep::Weapon);
+ 		SweepMimicBladeWindow(Previous, Current, Slash1StartTime, Slash1EndTime, /*bLeftBlade=*/false, false, bSlash1Consumed);
+ 		if (State == ENurseState::Attack)
+ 		{
+ 			bActiveSlashIsSecond = true;
++			MonsterMeleeSpacing::Beat(this, CombatTarget(), Previous, Current, Slash2StartTime, MonsterMeleeSpacing::EStep::Weapon, Slash1EndTime);
+ 			SweepMimicBladeWindow(Previous, Current, Slash2StartTime, Slash2EndTime, /*bLeftBlade=*/true, false, bSlash2Consumed);
+ 		}
+ 	}

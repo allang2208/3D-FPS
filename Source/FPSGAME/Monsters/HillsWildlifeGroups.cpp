@@ -2,6 +2,7 @@
 #include "WildlifeSubsystem.h"
 #include "WildlifeAnimal.h"
 #include "../WorldGeneration/TemperateHillsWorld.h"
+#include "../WorldGeneration/ForestVillageMap.h"
 #include "../WorldGeneration/TemperateForestHabitat.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -28,8 +29,15 @@ bool OutsideVillage(const ATemperateHillsWorld& Terrain, const FVector& Point, d
 
 bool DryGround(const ATemperateHillsWorld& Hills, const FVector& P)
 {
-    const double Limit = Hills.SizeMeters * 50. - 160.;
-    if (FMath::Abs(P.X) > Limit || FMath::Abs(P.Y) > Limit) return false;
+    if (Hills.IsForestVillage())
+    {
+        if (!ForestVillageMap::Bounds().IsInside(FVector2D(P))) return false;
+    }
+    else
+    {
+        const double Limit = Hills.SizeMeters * 50. - 160.;
+        if (FMath::Abs(P.X) > Limit || FMath::Abs(P.Y) > Limit) return false;
+    }
     const auto River = Hills.SampleRiver(P.X, P.Y);
     return River.Distance > River.HalfWidth + 65. && !Hills.SampleForestWater(P.X, P.Y).Wet &&
         Hills.SurfaceNormal(P.X, P.Y).Z >= .76;
@@ -308,8 +316,10 @@ void GuideFlock(const ATemperateHillsWorld& Hills, FHillsWildlifeGroup& G, doubl
 ATemperateHillsWorld* UWildlifeSubsystem::FindHills()
 {
     if (Hills.IsValid()) return Hills.Get();
-    if (!IsWildlifeMap(GetWorld())) return nullptr;
-    for (TActorIterator<ATemperateHillsWorld> It(GetWorld()); It; ++It) { Hills = *It; break; }
+    if (!SupportsGrizzlies(GetWorld())) return nullptr;
+    const bool bForest=ForestVillageMap::Is(GetWorld());
+    for (TActorIterator<ATemperateHillsWorld> It(GetWorld()); It; ++It)
+        if (It->IsForestVillage()==bForest) { Hills = *It; break; }
     return Hills.Get();
 }
 

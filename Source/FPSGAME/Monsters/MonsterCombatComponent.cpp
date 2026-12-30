@@ -82,6 +82,7 @@ void UMonsterCombatComponent::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(UMonsterCombatComponent,HitReactions);
+ DOREPLIFETIME(UMonsterCombatComponent,MeleeStrideUntil);
     DOREPLIFETIME(UMonsterCombatComponent,ReactionDuration);
     DOREPLIFETIME(UMonsterCombatComponent,bStunned);
     DOREPLIFETIME(UMonsterCombatComponent,NetStunSeconds);

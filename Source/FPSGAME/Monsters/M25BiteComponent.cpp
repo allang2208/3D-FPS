@@ -1,4 +1,5 @@
 #include "M25BiteComponent.h"
+#include "MonsterMeleeFootwork.h"
 #include "MonsterTargeting.h"
 #include "VortexCofferM25.h"
 #include "MonsterCombatComponent.h"
@@ -198,6 +199,7 @@ void UM25BiteComponent::TickComponent(float Delta, ELevelTick Type, FActorCompon
     if (!GetOwner()->HasAuthority() || !State.bActive) return;
     if (!CanExecute() || !LivingPlayer(Target.Get())) { Cancel(); return; }
     const float Time = AnimationTime();
+    MonsterMeleeSpacing::Beat(Monster.Get(), Target.Get(), PreviousAnimationTime, Time, ContactStart, MonsterMeleeSpacing::EStep::Bite, 0.f, TriggerReach-15.f);
     if (!bCommitted && Time >= ContactStart)
     {
         bCommitted = true;

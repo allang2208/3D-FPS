@@ -1,4 +1,5 @@
 #include "HandBrainMonster.h"
+#include "MonsterMeleeFootwork.h"
 #include "UObject/Package.h"
 #include "HandBrainEffects.h"
 #include "../Combat/CombatStatusFormula.h"
@@ -147,7 +148,11 @@ bool AHandBrainMonster::StartChosenAttack(APawn* Victim)
         CastTarget=Victim;
         SetActorRotation(FRotator(0,(Victim->GetActorLocation()-GetActorLocation()).Rotation().Yaw,0));
     }
-    else SweepLeftSeconds=8.f;
+    else
+    {
+        SweepLeftSeconds=8.f;
+        SweepStepYaw=(Victim->GetActorLocation()-GetActorLocation()).Rotation().Yaw;
+    }
     SetState(Chosen);
     return true;
 }
@@ -441,6 +446,8 @@ void AHandBrainMonster::TickSpecialAttack()
     else
     {
         PoseSpecialAttack();
+        if(Authority)
+            MonsterMeleeSpacing::SideSweep(this, Target.Get(), StateSeconds-GetWorld()->GetDeltaSeconds(), StateSeconds, SweepStart.Time, SweepStepYaw);
         if(StateSeconds<SweepStart.Time)return;
         const float PoseTime=ClipTime(SweepBeats,StateSeconds);
         if(!(SoundEvents&1)&&GetNetMode()!=NM_DedicatedServer)

@@ -1,4 +1,5 @@
 #include "BlindSupplicantMonster.h"
+#include "MonsterMeleeFootwork.h"
 #include "MonsterTargeting.h"
 #include "MonsterSpellAim.h"
 #include "BlindSupplicantAnimInstance.h"
@@ -354,6 +355,7 @@ void ABlindSupplicantMonster::ProcessAttackContact(float Previous, float Current
     }
     if (ActiveAttack != EAttack::SweepLeft && ActiveAttack != EAttack::SweepRight) return;
     // Only evaluate the additional contact pose during the short horizontal sweep window.
+    MonsterMeleeSpacing::Beat(this, LockedAttackTarget.Get(), Previous, Current, ContactTime, MonsterMeleeSpacing::EStep::Claw);
     if (Current >= ContactTime && Previous <= ContactEnd && !bAttackCommitted)
     {
         // Faster sweeps may cross a window boundary within a frame. Sample

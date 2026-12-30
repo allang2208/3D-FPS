@@ -1,4 +1,5 @@
 #include "SpiralPillarM14.h"
+#include "M14WhirlwindMotion.h"
 #include "MonsterMeleeFootwork.h"
 #include "MonsterTargeting.h"
 #include "../Combat/RangedAttackQuery.h"
@@ -59,6 +60,12 @@ UAnimSequence* ASpiralPillarM14::AttackClip(EM14State Attack) const
     return BiteClip;
 }
 
+static float SpinEntry(const ASpiralPillarM14* Owner,APawn* Victim,float Trigger)
+{
+    // Keep the stop and trigger inside the authored rotating limb sweep.
+    const float Reach=M14WhirlwindMotion::OuterRadius+M14WhirlwindMotion::ContactRadius+Victim->GetSimpleCollisionRadius()-15.f;
+    return MonsterMeleeSpacing::AreaEntry(Owner,Victim,FMath::Min(Trigger,Reach),.24f,205.f);
+}
 EM14State ASpiralPillarM14::ChooseAttack(APawn* Victim) const
 {
     if(!IsValid(Victim)||Busy()||CooldownLeft>0.f||!GetCharacterMovement()->IsMovingOnGround())return EM14State::Idle;
@@ -70,7 +77,10 @@ EM14State ASpiralPillarM14::ChooseAttack(APawn* Victim) const
     const bool SameFloor=FMath::Abs(Victim->GetNavAgentLocation().Z-GetNavAgentLocation().Z)<=55.f;
     if(WhirlwindClip&&WhirlwindCooldownLeft<=0.f&&SameFloor)
     {
-        if(Distance<=WhirlwindTriggerRange&&
+        // Use a real spoke plus target radius. Reserve room for the gap from
+        // planting through the first cross in front of the monster.
+        const float Entry=SpinEntry(this,Victim,WhirlwindTriggerRange);
+        if(Distance<=Entry&&
             (CanSee(Victim)||IceWallCombat::BlockingWall(this,Victim,WhirlwindTriggerRange)))return EM14State::Whirlwind;
         // Close the remaining gap for the ready spin instead of repeatedly
         // stopping at bite/slam range. Other attacks resume during its cooldown.
@@ -100,7 +110,7 @@ float ASpiralPillarM14::AttackStopRange() const
     if(Target.IsValid()&&WhirlwindClip&&WhirlwindCooldownLeft<=0.f&&CooldownLeft<=0.f&&
         FVector::DistSquared2D(GetActorLocation(),Target->GetActorLocation())<=FMath::Square(FMath::Max(WhirlwindTriggerRange,SlamTriggerRange+35.f))&&
         FMath::Abs(Target->GetNavAgentLocation().Z-GetNavAgentLocation().Z)<=55.f&&CanSee(Target.Get()))
-        return FMath::Max(0.f,WhirlwindTriggerRange-15.f);
+        return FMath::Max(0.f,SpinEntry(this,Target.Get(),WhirlwindTriggerRange)-15.f);
     if(Target.IsValid()&&TrunkSlamClip&&SlamCooldownLeft<=0.f&&CooldownLeft<=0.f&&
         FVector::DistSquared2D(GetActorLocation(),Target->GetActorLocation())>=FMath::Square(SlamMinRange)&&CanSee(Target.Get()))
         return FMath::Max(SlamMinRange,SlamTriggerRange-15.f);
@@ -124,6 +134,12 @@ void ASpiralPillarM14::TickAttack(float Dt)
     }
     if(!HasAuthority())return;
     const EM14State StartedState=State;
+    if(State==EM14State::TrunkSlam && !bConsumed)
+    {
+        // The upper trunk is a physical sweep. Plant before the live bone sample.
+        MonsterMeleeSpacing::Beat(this,AttackTarget.Get(),StateSeconds-Dt,StateSeconds,
+            SlamContactSeconds,MonsterMeleeSpacing::EStep::Heavy,0.f,200.f);
+    }
     if(State==EM14State::Spit&&!bSpitAimLocked)
     {
         if(AttackTarget.IsValid())
@@ -138,11 +154,17 @@ void ASpiralPillarM14::TickAttack(float Dt)
         bSpitAimLocked=StateSeconds>=SpitAimLockSeconds;
     }
     SetActorRotation(FRotator(0,LockedYaw,0));
-    const float BiteLock=BiteContactSeconds*.76f;
+    const float BiteLock=BiteContactSeconds-FMath::Min(.06f,.16f*BiteContactSeconds);
     if(State==EM14State::Bite&&StateSeconds-Dt<BiteLock&&AttackTarget.IsValid()&&CanSee(AttackTarget.Get()))
         MonsterMeleeSpacing::WindupStep(this,AttackTarget.Get(),StateSeconds-Dt,StateSeconds,
             BiteLock,BiteTriggerRange-20.f,38.f);
-    if(State==EM14State::Whirlwind)TickWhirlwindContact();
+    if(State==EM14State::Whirlwind)
+    {
+        // Shorten the gap during the wind-up only. Spin samples stay centered on planted feet.
+        MonsterMeleeSpacing::WindupStep(this,AttackTarget.Get(),StateSeconds-Dt,StateSeconds,
+            M14WhirlwindMotion::ReadySeconds,186.f,34.f,0.f,20.f);
+        TickWhirlwindContact();
+    }
     else if(State==EM14State::Bite&&!bConsumed&&StateSeconds>=BiteContactSeconds)
     {
         Sample(BiteContactSeconds);GetMesh()->TickAnimation(0.f,false);GetMesh()->RefreshBoneTransforms();

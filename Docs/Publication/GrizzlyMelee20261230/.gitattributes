@@ -1,0 +1,2 @@
+# Unified diff context adds one ASCII space before original C++ tabs.
+MimicSpriteBoss.cpp.patch whitespace=-space-before-tab

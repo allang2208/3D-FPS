@@ -159,6 +159,15 @@ void ABelltailSerpentLord::BeginPlay()
 	GetMesh()->AddTickPrerequisiteActor(this);
 	TArray<FSoftObjectPath> Paths;
 	GatherAssetPaths(Paths, GetNetMode() != NM_DedicatedServer);
+	#if WITH_EDITOR
+	// The standalone combat commandlet has no engine frame loop for deferred streamable delegates.
+	if (IsRunningCommandlet() && FParse::Param(FCommandLine::Get(),TEXT("LiveMelee")))
+	{
+	    Loading=UAssetManager::GetStreamableManager().RequestSyncLoad(Paths);
+	    AssetsReady();
+	    return;
+	}
+	#endif
 	Loading = UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths,
 		FStreamableDelegate::CreateUObject(this, &ABelltailSerpentLord::AssetsReady));
 }

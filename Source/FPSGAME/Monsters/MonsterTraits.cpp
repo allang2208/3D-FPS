@@ -30,6 +30,9 @@
 #include "RootseerLordMonster.h"
 #include "AshenHornbearerLord.h"
 #include "CrimsonAntlerMoth.h"
+#include "GrizzlyBearMonster.h"
+#include "WildlifeLootRoll.h"
+#include "WildlifeSubsystem.h"
 #include "PriestessGuardLord.h"
 #include "LoadbearerLord.h"
 #include "MagicCrystalObelisk.h"
@@ -227,7 +230,7 @@ namespace
 			OutTraits = EMonsterTrait::Beast;
 			return true;
 		}
-		if (Cast<AAshenHornbearerLord>(Target) || Cast<ABelltailSerpentLord>(Target))
+		if (Cast<AAshenHornbearerLord>(Target) || Cast<ABelltailSerpentLord>(Target) || Cast<AGrizzlyBearMonster>(Target))
 		{
 			OutTraits = EMonsterTrait::Beast | EMonsterTrait::LargeBody;
 			return true;
@@ -420,7 +423,25 @@ static void QueueDeathDrop(AActor* Victim, const AActor* MapAnchor, const FStrin
 	};
 
 	FVector DropPos = Origin + FVector(0.f, 0.f, 18.f);
-	if (!TraceWalkableFloor(OffsetPos, DropPos))
+	const bool bBear=Victim->IsA<AGrizzlyBearMonster>();
+	bool bPlaced=false;
+	if (bBear)
+	{
+		// The 2x body can cover an ordinary 72 cm drop. Choose open ground
+		// beside the flank before falling back to the corpse's own floor.
+		const FVector Side=Victim->GetActorRightVector()*(Angle<180.f?1.:-1.);
+		for (const float Offset : {0.f,180.f,35.f,-35.f,145.f,-145.f})
+		{
+			const FVector Point=Origin+Side.RotateAngleAxis(Offset,FVector::UpVector)*190.f;
+			FVector Floor;
+			if (!TraceWalkableFloor(Point,Floor) || FMath::Abs(Floor.Z-Origin.Z+GrizzlyTuning::HalfHeight)>100.)continue;
+			if (World->LineTraceTestByChannel(Origin,Floor,ECC_Visibility,Query))continue;
+			DropPos=Floor;
+			bPlaced=true;
+			break;
+		}
+	}
+	if (!bPlaced && !TraceWalkableFloor(OffsetPos, DropPos))
 	{
 		TraceWalkableFloor(Origin, DropPos);
 	}
@@ -431,6 +452,16 @@ static void QueueDeathDrop(AActor* Victim, const AActor* MapAnchor, const FStrin
 		? UGameplayStatics::GetCurrentLevelName(World, true)
 		: UDungeonRoomSubsystem::LogicalMap(MapAnchor);
 	const FString VictimName = Victim->GetName();
+	if (bBear)
+	{
+		// Keep the hills queue's retry and travel flush, with the standard
+		// monster pickup identity. F6 on other maps uses the path below.
+		if (auto* Wildlife=World->GetSubsystem<UWildlifeSubsystem>())
+		{
+			Wildlife->QueueMonsterDrop(ItemId,DropPos,DropRot.Yaw,MapName);
+			return;
+		}
+	}
 
 	// 延迟至下一帧提交：确保当前 ApplyDamage / AwardKill / SkillTraining 事务已提交完成，杜绝旧快照覆写与重入。
 	TWeakObjectPtr<UWorld> WeakWorld(World);
@@ -498,14 +529,32 @@ void TryDropDeathLoot(AActor* Victim, AController* Instigator)
 {
 	if (!IsValid(Victim) || !Victim->HasAuthority()) return;
 	const auto* Guard = Cast<APriestessGuardLord>(Victim);
+	const auto* Bear = Cast<AGrizzlyBearMonster>(Victim);
 	const bool bCrystal = IsCrystal(Victim);
-	if (!Guard && !bCrystal) return;
+	if (!Guard && !bCrystal && !Bear) return;
 	if (Victim->ActorHasTag(TEXT("DungeonSummonMinion")) ||
 		Victim->ActorHasTag(TEXT("ObeliskSummon")) ||
 		Victim->ActorHasTag(TEXT("Summoned")) ||
 		Victim->ActorHasTag(TEXT("Friendly")) ||
 		Victim->ActorHasTag(TEXT("PlayerAlly")))
 	{
+		return;
+	}
+
+	if (Bear)
+	{
+		static const FName LeatherRolled(TEXT("GrizzlyLeatherRolled"));
+		if (!Bear->IsMonsterDead() || Bear->ActorHasTag(LeatherRolled)) return;
+		Victim->Tags.Add(LeatherRolled);
+		const auto* Species=WildlifeCatalog::Get().Find(TEXT("grizzly_bear"));
+		const auto* Choice=Species && Species->bOneWeightedDrop ? WildlifeLootRoll::WeightedOne(*Species) : nullptr;
+		if (Choice) QueueDeathDrop(Victim,Victim,Choice->Item);
+		else
+		{
+			UE_LOG(LogTemp,Warning,TEXT("Missing grizzly loot table, using guaranteed leather fallback"));
+			const int32 Roll=FMath::RandRange(1,100);
+			QueueDeathDrop(Victim,Victim,Roll<=30?TEXT("leather_t1"):Roll<=80?TEXT("leather_t2"):TEXT("leather_t3"));
+		}
 		return;
 	}
 

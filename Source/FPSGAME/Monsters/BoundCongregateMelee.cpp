@@ -1,4 +1,5 @@
 #include "BoundCongregate.h"
+#include "MonsterComboContact.h"
 #include "MonsterMeleeFootwork.h"
 #include "MonsterTargeting.h"
 #include "BoundCongregateMeleeTiming.h"
@@ -8,6 +9,10 @@
 #include "../Skills/FPSIceWall.h"
 #include "../Weapons/FPSImpactFXSubsystem.h"
 #include "Animation/AnimSequence.h"
+#include "Animation/AnimInstanceProxy.h"
+#include "AnimationRuntime.h"
+#include "Engine/SkeletalMesh.h"
+#include "Misc/MemStack.h"
 #include "Camera/CameraComponent.h"
 #include "Components/AudioComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -64,6 +69,16 @@ void ABoundCongregate::TickMelee(float Dt)
         MonsterMeleeSpacing::WindupStep(this,Victim,T-Dt,T,BiteWindupEnd,BiteTriggerRange-25.f,28.f);
     if(Flurry)
     {
+        if(NextFlurryHit<HitCount)
+        {
+            // The last two palms share one impact. Recover separation lost
+            // between the alternating hits without dragging planted hands.
+            const bool Closing=NextFlurryHit==HitCount-1;
+            const float Open=NextFlurryHit?Contacts[NextFlurryHit-1]+.02f:0.f;
+            const float Plant=Contacts[NextFlurryHit]-Open-(Closing?.035f:.022f);
+            MonsterMeleeSpacing::WindupStep(this,Victim,T-Dt-Open,T-Open,Plant,
+                FMath::Min(FlurryRange-35.f,BiteTriggerRange-60.f),Closing?85.f:32.f,0.f,18.f);
+        }
         while(NextFlurryHit<HitCount&&T>=Contacts[NextFlurryHit])
         {
             const int32 Beat=NextFlurryHit++;
@@ -93,19 +108,61 @@ void ABoundCongregate::TickMelee(float Dt)
     {NextAttack=Clock()+.22f;SetState(EBoundCongregateState::Idle);}
 }
 
-void ABoundCongregate::FlurryContact(int32 Beat,float PlaybackTime)
+void ABoundCongregate::FlurryContact(int32 Beat,float /*PlaybackTime*/)
 {
     using namespace BoundCongregateMeleeTiming;
     const bool Finisher=Beat==HitCount-1;
     const float Damage=Finisher?FlurryFinisherDamage:FlurryDamage;
     const float Radius=FMath::Max(1.f,FlurryPalmRadius)+(Finisher?FinisherRadiusBonus:0.f);
     const FName Bones[]={TEXT("leg_L1_foot"),TEXT("leg_R1_foot"),TEXT("leg_L2_foot"),TEXT("leg_R2_foot")};
-    Sample(Contacts[Beat]);GetMesh()->TickAnimation(0,false);GetMesh()->RefreshBoneTransforms();
-    FVector Palms[4];
+    // Evaluate against the live mesh's reference pose. Per-track extraction
+    // omits the mesh's scale on unkeyed ancestors, and URO may leave rendered
+    // sockets on a raised-palm frame. Neither is a valid gameplay sample.
+    USkeletalMesh* MeshAsset=GetMesh()->GetSkeletalMeshAsset();
+    if(!FlurryClip || !MeshAsset || !FlurryClip->GetSkeleton())return;
+    const auto& Ref=MeshAsset->GetRefSkeleton();
+    TArray<FBoneIndexType> Required;
+    auto IncludeChain=[&](FName Bone)
+    {
+        const int32 Index=Ref.FindBoneIndex(Bone);
+        for(int32 I=Index;I!=INDEX_NONE;I=Ref.GetParentIndex(I))
+            Required.AddUnique(FBoneIndexType(I));
+        return Index;
+    };
+    const int32 MawIndex=IncludeChain(TEXT("maw"));
+    if(MawIndex==INDEX_NONE)return;
+    int32 PalmIndices[4]={};
     for(int32 Limb=0;Limb<4;++Limb)
-        if(LimbMasks[Beat]&(1u<<Limb))Palms[Limb]=GetMesh()->GetSocketLocation(Bones[Limb])+GetActorForwardVector()*10.f;
-    const FVector Body=GetMesh()->GetSocketLocation(TEXT("maw"));
-    Sample(PlaybackTime);
+    {
+        if(!(LimbMasks[Beat]&(1u<<Limb)))continue;
+        PalmIndices[Limb]=IncludeChain(Bones[Limb]);
+        if(PalmIndices[Limb]==INDEX_NONE)return;
+    }
+    Required.Sort();
+    FVector Palms[4],Body;
+    {
+        FMemMark Mark(FMemStack::Get());
+        FBoneContainer Container(Required,UE::Anim::FCurveFilterSettings(UE::Anim::ECurveFilterMode::DisallowAll),*MeshAsset);
+        FCompactPose Pose;
+        Pose.SetBoneContainer(&Container);
+        Pose.ResetToRefPose();
+        FBlendedCurve Curve;
+        Curve.InitFrom(Container);
+        UE::Anim::FStackAttributeContainer Attributes;
+        FAnimationPoseData Data(Pose,Curve,Attributes);
+        FlurryClip->GetAnimationPose(Data,FAnimExtractContext(double(Contacts[Beat]),false));
+        FCSPose<FCompactPose> ComponentPose;
+        ComponentPose.InitPose(Pose);
+        auto Point=[&](int32 MeshIndex)
+        {
+            const auto Bone=Container.MakeCompactPoseIndex(FMeshPoseBoneIndex(MeshIndex));
+            return GetMesh()->GetComponentTransform().TransformPosition(ComponentPose.GetComponentSpaceTransform(Bone).GetLocation());
+        };
+        Body=Point(MawIndex);
+        for(int32 Limb=0;Limb<4;++Limb)
+            if(LimbMasks[Beat]&(1u<<Limb))
+                Palms[Limb]=Point(PalmIndices[Limb])+GetActorForwardVector()*10.f;
+    }
     FCollisionQueryParams Q(SCENE_QUERY_STAT(CongregateGroundSlap),false,this);
     FCollisionObjectQueryParams FloorObjects;FloorObjects.AddObjectTypesToQuery(ECC_WorldStatic);FloorObjects.AddObjectTypesToQuery(ECC_WorldDynamic);
     // The union of two final palm circles remains one damage beat per player.
@@ -132,7 +189,16 @@ void ABoundCongregate::FlurryContact(int32 Beat,float PlaybackTime)
         if(!(LimbMasks[Beat]&(1u<<Limb)))continue;
         FHitResult Ground;
         // Only an actual nearby walkable surface can produce a ground slam.
-        if(!GetWorld()->LineTraceSingleByObjectType(Ground,Palms[Limb]+FVector(0,0,20),Palms[Limb]-FVector(0,0,70),FloorObjects,Q)||
+        const bool FloorHit=GetWorld()->LineTraceSingleByObjectType(Ground,Palms[Limb]+FVector(0,0,20),Palms[Limb]-FVector(0,0,70),FloorObjects,Q);
+#if WITH_EDITOR
+        if(IsRunningCommandlet() && FParse::Param(FCommandLine::Get(),TEXT("LiveMelee")) && Target.IsValid())
+        {
+            UE_LOG(LogTemp,Display,TEXT("PALM_CONTACT beat=%d limb=%d local=%s floor=%s body=%s radius=%.1f range=%.1f dist=%.1f"),
+                Beat,Limb,*(Palms[Limb]-GetNavAgentLocation()).ToString(),*GetNameSafe(Ground.GetActor()),*(Body-GetNavAgentLocation()).ToString(),
+                Radius,FVector::Dist2D(Target->GetActorLocation(),GetActorLocation()),FVector::Dist2D(Target->GetActorLocation(),Palms[Limb]));
+        }
+#endif
+        if(!FloorHit||
             !GetCharacterMovement()->IsWalkable(Ground)||!Ground.GetComponent()||
             Ground.GetComponent()->GetCollisionResponseToChannel(ECC_Pawn)!=ECR_Block)continue;
         const FVector Origin=Ground.ImpactPoint;
@@ -164,7 +230,8 @@ void ABoundCongregate::FlurryContact(int32 Beat,float PlaybackTime)
             const FVector Direction=(Contact-Origin).GetSafeNormal();
             FHitResult Hit;Hit.Location=Hit.ImpactPoint=Contact-Direction*R;Hit.ImpactNormal=-Direction;
             Damaged.Add(Victim);
-            UGameplayStatics::ApplyPointDamage(Victim,Damage,Direction,Hit,GetController(),this,UEnemyMeleeDamage::StaticClass());
+            UGameplayStatics::ApplyPointDamage(Victim,Damage,Direction,Hit,GetController(),this,
+                Finisher?UEnemyMeleeDamage::StaticClass():UMonsterComboContact::StaticClass());
             if(NetState.State!=EBoundCongregateState::Flurry)return;
         }
     }

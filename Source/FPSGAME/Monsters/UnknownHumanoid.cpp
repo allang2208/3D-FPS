@@ -1,4 +1,5 @@
 #include "UnknownHumanoid.h"
+#include "MonsterMeleeFootwork.h"
 #include "MonsterTargeting.h"
 #include "UnknownHumanoidBow.h"
 #include "../Skills/FPSLightningHasteComponent.h"
@@ -492,6 +493,11 @@ void AUnknownHumanoid::Tick(float Delta)
         UpdateResources(Delta);
         const float Now = ServerTime();
         const uint16 Serial = Motion.Serial;
+        // Mobile melee already has its own route and gait. Spend only the
+        // shortfall before commitment, never during fire, spells or a bow swap.
+        if (Motion.Action==EUnknownAction::Swing && bPendingContact && !bBowBlades && Loadout.Role==EUnknownRole::Melee &&
+            AttackTarget.IsValid() && CanPursueDuringSwing(AttackTarget.Get()) && bTacticalTargetVisible)
+            MonsterMeleeSpacing::Beat(this, AttackTarget.Get(), Now-Motion.Started-Delta, Now-Motion.Started, Motion.Windup, MonsterMeleeSpacing::EStep::Mobile);
         if (bPendingContact && Now>=ContactAt) ReleaseAttack();
         if (Serial==Motion.Serial && Busy() && Now>=Motion.Started+Motion.Duration && !bPendingContact)
         {

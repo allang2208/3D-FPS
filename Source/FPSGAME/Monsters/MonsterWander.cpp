@@ -2,6 +2,8 @@
 #include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "MonsterNavigationCache.h"
 #include "MonsterCombatComponent.h"
+#include "GrizzlyBearMonster.h"
+#include "WildlifeSubsystem.h"
 #include "../Dungeons/FacilityHallEncounter.h"
 #include "LurkerM08Monster.h"
 #include "HangingBellM09.h"
@@ -77,7 +79,13 @@ bool AMonsterAIController::ChooseWanderDestination()
     }
     const float Angle = WanderFailures > 0 || WanderRandom.FRand() < .2f
         ? WanderRandom.FRandRange(-180.f, 180.f) : WanderRandom.FRandRange(-80.f, 80.f);
-    const float Distance = WanderRandom.FRandRange(FMath::Min(200.f, Radius * .35f), FMath::Min(500.f, Radius * .65f));
+    const bool bResidentBear = bHillsPursuitRecovery && MonsterPawn->IsA<AGrizzlyBearMonster>() &&
+        MonsterPawn->ActorHasTag(TEXT("WildlifeSpawned"));
+    // Take long, unhurried legs through open woodland. Shorter retries let a
+    // bear turn around in a narrow grove without repeatedly picking the edge.
+    const float Distance = bResidentBear && WanderFailures==0
+        ? WanderRandom.FRandRange(Radius*.25f, Radius*.5f)
+        : WanderRandom.FRandRange(FMath::Min(200.f, Radius * .35f), FMath::Min(500.f, Radius * .65f));
     const FVector Desired = Position + Heading.RotateAngleAxis(Angle, Normal) * Distance;
     if (FVector::DistSquared(Desired, C->Home()) > FMath::Square(Radius)) return false;
 
@@ -120,6 +128,16 @@ bool AMonsterAIController::ChooseWanderDestination()
     {
         C->SetLocomotion(false);
         return false;
+    }
+    if (bResidentBear)
+    {
+        auto* Wildlife=GetWorld()->GetSubsystem<UWildlifeSubsystem>();
+        if (!Wildlife || !Wildlife->AllowsGrizzlyPatrol(GetPathFollowingComponent(),Feet,HomeFeet,Radius))
+        {
+            StopMovement();
+            C->SetLocomotion(false);
+            return false;
+        }
     }
     C->SetLocomotion(true);
     WanderGoal = Goal.Location + (Position - Feet);

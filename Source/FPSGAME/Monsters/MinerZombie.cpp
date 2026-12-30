@@ -104,7 +104,8 @@ AMinerZombie::AMinerZombie(const FObjectInitializer& ObjectInitializer) : Super(
     }
 
     MinerHelmet = CreateDefaultSubobject<USecurityHatComponent>(TEXT("MinerHelmet"));
-    MinerHelmet->SetupAttachment(GetMesh(), TEXT("Head"));
+    // Equipment registers before AlignVisual assigns the skeleton. Bind only in AttachEquipment.
+    MinerHelmet->SetupAttachment(GetMesh());
     MinerHelmet->HeadBone = TEXT("Head");
     MinerHelmet->bEnableHelmetHitbox = true;
     MinerHelmet->bOwnerHandlesDetach = true;
@@ -119,7 +120,7 @@ AMinerZombie::AMinerZombie(const FObjectInitializer& ObjectInitializer) : Super(
     HeadlampLight->SetRelativeRotation(FRotator(-12.f, 0.f, 0.f));
 
     PrimaryWeaponMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PrimaryWeaponMesh"));
-    PrimaryWeaponMesh->SetupAttachment(GetMesh(), TEXT("RightHand"));
+    PrimaryWeaponMesh->SetupAttachment(GetMesh());
     PrimaryWeaponMesh->SetMobility(EComponentMobility::Movable);
     PrimaryWeaponMesh->BodyInstance.bAutoWeld = false;
     PrimaryWeaponMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -370,6 +371,8 @@ void AMinerZombie::AttachEquipment()
         const FQuat HelmetMeshRot = FRotationMatrix::MakeFromXZ(PitchFwd, PitchUp).ToQuat();
         FTransform LocalHelmet = FTransform(HelmetMeshRot, HelmetMeshPos).GetRelativeTransform(HeadBoneT);
         LocalHelmet.SetScale3D(FVector(1.00f));
+        if (!MinerHelmet->IsDropped() && MinerHelmet->GetAttachSocketName() != TEXT("Head"))
+            MinerHelmet->AttachToComponent(GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, TEXT("Head"));
         MinerHelmet->HeadAttachmentTransform = LocalHelmet;
         MinerHelmet->SetRelativeTransform(LocalHelmet);
         MinerHelmet->SyncHelmetCollision();
@@ -408,6 +411,8 @@ void AMinerZombie::AttachEquipment()
             WeaponRot = FRotationMatrix::MakeFromXZ(PropX, PropZ).ToQuat();
         }
         const FTransform LocalWeapon = FTransform(WeaponRot, PalmPos).GetRelativeTransform(RHandT);
+        if (!bPrimaryWeaponDropped && PrimaryWeaponMesh->GetAttachSocketName() != TEXT("RightHand"))
+            PrimaryWeaponMesh->AttachToComponent(GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, TEXT("RightHand"));
         PrimaryWeaponMesh->SetRelativeTransform(LocalWeapon);
     }
 }
@@ -954,7 +959,9 @@ void AMinerZombie::TryMinerMelee()
 
 void AMinerZombie::ProcessAttackContact(float Previous, float Current)
 {
-    const float LockAt = ContactTime * .72f;
+    const float LockAt = ContactTime - FMath::Min(.055f,.14f*ContactTime);
+    if (!bMinerMeleeConsumed && IsA<AHammerMinerZombie>())
+        MonsterMeleeSpacing::Beat(this, CombatTarget(), Previous, Current, ContactTime, MonsterMeleeSpacing::EStep::Assist);
     if (!bMinerMeleeConsumed && Previous < LockAt && !IsA<AHammerMinerZombie>() &&
         IsValid(CombatTarget()) && HasMeleeSight(CombatTarget()))
         MonsterMeleeSpacing::WindupStep(this, CombatTarget(), Previous, Current, LockAt,

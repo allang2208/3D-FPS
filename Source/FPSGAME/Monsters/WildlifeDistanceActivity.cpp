@@ -2,6 +2,8 @@
 #include "WildlifeSubsystem.h"
 #include "WildlifeAnimal.h"
 #include "WolfMonster.h"
+#include "GrizzlyBearMonster.h"
+#include "NavigationSystem.h"
 #include "MonsterCombatComponent.h"
 #include "AIController.h"
 #include "BrainComponent.h"
@@ -145,6 +147,8 @@ void UWildlifeDistanceActivity::ApplyPause(bool bPause)
 void UWildlifeDistanceActivity::PauseAI()
 {
     auto* Character = CastChecked<ACharacter>(GetOwner());
+    if (Character->IsA<AGrizzlyBearMonster>() && Character->ActorHasTag(TEXT("WildlifeSpawned")))
+        UNavigationSystemV1::UnregisterNavigationInvoker(*Character);
     auto* AI = Cast<AAIController>(Character->GetController());
     PausedController = AI;
     Listener = AI ? AI->GetPerceptionComponent() : Character->FindComponentByClass<UAIPerceptionComponent>();
@@ -178,6 +182,9 @@ void UWildlifeDistanceActivity::ResumeAI()
     PausedSenses.Reset();
     if (auto* AI = PausedController.Get())
     {
+        if (auto* Bear=Cast<AGrizzlyBearMonster>(GetOwner()); Bear && !bLeftForDeath &&
+            AI->GetPawn()==Bear && Bear->ActorHasTag(TEXT("WildlifeSpawned")))
+            UNavigationSystemV1::RegisterNavigationInvoker(*Bear,5000.f,6500.f);
         if (bRestoreControllerTick) AI->SetActorTickEnabled(true);
         auto* Brain = AI->GetBrainComponent();
         if (bResumeBrain && Brain && Brain->IsPaused())

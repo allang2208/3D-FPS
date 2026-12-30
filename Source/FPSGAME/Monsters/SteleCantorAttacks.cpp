@@ -1,4 +1,5 @@
 #include "SteleCantorLord.h"
+#include "MonsterMeleeFootwork.h"
 #include "MonsterCharacterMovementComponent.h"
 
 #include "FPSCombatHealthComponent.h"
@@ -249,6 +250,12 @@ void ASteleCantorLord::StepActiveAttack(float FromAge, float ToAge, float DeltaS
 				}
 			}
 		}
+		MonsterMeleeSpacing::Beat(this, AttackTarget.Get(), FromAge, ToAge, SCCombat::ComboHit1Time, MonsterMeleeSpacing::EStep::Assist);
+		// Measure the return against the normal guard distance. The initial
+		// hit can push the player past it before the second step begins.
+		constexpr float ReturnStart=SCCombat::ComboHit1Time+.04f;
+		MonsterMeleeSpacing::WindupStep(this, AttackTarget.Get(), FromAge-ReturnStart, ToAge-ReturnStart,
+			SCCombat::ComboHit2Time-ReturnStart-.055f, MeleeTriggerRange-30.f, 100.f, 0.f, 18.f);
 		if (!bHit1Consumed && ToAge >= SCCombat::ComboHit1Time)
 		{
 			bHit1Consumed = true;
@@ -279,6 +286,7 @@ void ASteleCantorLord::StepActiveAttack(float FromAge, float ToAge, float DeltaS
 				SetActorRotation(FRotator(0.f, FMath::FixedTurn(GetActorRotation().Yaw, ToT.Rotation().Yaw, 260.f * DeltaSeconds), 0.f));
 			}
 		}
+		MonsterMeleeSpacing::Beat(this, AttackTarget.Get(), FromAge, ToAge, SCCombat::SingleSweepHitTime, MonsterMeleeSpacing::EStep::Heavy);
 		if (!bHit1Consumed && ToAge >= SCCombat::SingleSweepHitTime)
 		{
 			bHit1Consumed = true;

@@ -1,4 +1,5 @@
 #include "HeQueMonster.h"
+#include "MonsterMeleeFootwork.h"
 #include "MonsterTargeting.h"
 #include "HeQueSweepTiming.h"
 #include "MonsterAIController.h"
@@ -91,6 +92,7 @@ void AHeQueMonster::TickSweep()
     const auto* AI=Cast<AMonsterAIController>(GetController());
     if(SweepBlocked()||!AI||!AI->bDecisionEnabled){CancelAttack();return;}
     const float Age=SweepAge();
+    MonsterMeleeSpacing::Beat(this, CombatTarget.Get(), Age-GetWorld()->GetDeltaSeconds(), Age, HeQueSweepTiming::ContactStart, MonsterMeleeSpacing::EStep::Heavy);
     // Consume authored intervals exactly once, even when a server tick spans
     // multiple samples. ApplyPointDamage can synchronously parry or kill us.
     while(NextSweepFrame<SweepFrames.Num()&&SweepFrames[NextSweepFrame].Time<=FMath::Min(Age,HeQueSweepTiming::ContactEnd)+.0001f)

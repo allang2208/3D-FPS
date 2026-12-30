@@ -1,4 +1,5 @@
 #include "ForemanZombie.h"
+#include "MonsterMeleeFootwork.h"
 #include "ForemanProceduralWhipComponent.h"
 #include "ForemanSkillVFX.h"
 #include "ForemanWhipAnimInstance.h"
@@ -111,7 +112,7 @@ AForemanZombie::AForemanZombie(const FObjectInitializer& ObjectInitializer) : Su
 
     // Legacy skeletal whip subobject kept inert & hidden (preserves saved Blueprint compatibility)
     WhipMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("WhipMesh"));
-    WhipMesh->SetupAttachment(GetMesh(), TEXT("RightHand"));
+    WhipMesh->SetupAttachment(GetMesh());
     WhipMesh->SetSkeletalMesh(nullptr);
     WhipMesh->SetVisibility(false);
     WhipMesh->SetHiddenInGame(true);
@@ -695,6 +696,7 @@ void AForemanZombie::ProcessAttackContact(float Previous, float Current)
     }
     else
     {
+        MonsterMeleeSpacing::Beat(this, CombatTarget(), Previous, Current, ContactTime, MonsterMeleeSpacing::EStep::Weapon, 0.f, WhipEffectiveReachCM-35.f);
         if (Previous <= ContactEnd && Current >= ContactTime)
             ExecuteWhipStrike();
     }

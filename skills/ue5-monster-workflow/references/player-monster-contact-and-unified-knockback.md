@@ -30,7 +30,7 @@
 
 引入实体包络后，若怪物仍沿用旧版「中心到中心」写死停步/命中距离，宽体怪物（如 `AAshenHornbearerLord`、四足野兽）会被包络挡在旧命中半径之外导致频繁空挥：
 
-- 统一使用 `UEntityContactSubsystem::ComputeEnvelopeAwareHitReach(Attacker, Target, BaseReach)` 与 `ComputeMinCombatStopRange(...)`：在基础攻距上叠加双方沿连线方向的当前包络投影净宽，确保近战（含侧后旋踢 `SpinHindKick`）在防穿模间距下依然稳定命中。
+- 用 `ComputeMinCombatStopRange` 定互斥下限。`UEntityContactSubsystem::ComputeEnvelopeAwareHitReach(Attacker, Target, BaseCenterReachCm, MinSurfaceSwingCm)` 取基础中心触及距离与「当前方向包络前缘＋目标半径＋非负表面挥击余量」的较大值。已计入的包络和倍率不可再加一次。真实武器、牙齿或肢体接触仍按原几何与遮挡判定，详见[近战垫步与接触判定](monster-melee-footwork.md)。
 - **实时可视化排障**：命令行 `fps.Combat.BodyContactDebug 1` 可现场渲染全部活跃实体包络珠、穿透租约与分离矢量。
 
 ---
@@ -39,7 +39,8 @@
 
 全游已有大量独立招式自带精细击退/击倒/抓举/弹反；为保证其余普通攻击也有扎实打击位移且**绝不重复叠加或破坏既有机制**，采用**权威次帧延迟兜底**架构（默认 `fps.Combat.UnifiedFallbackKnockback=1`）：
 
-1. **怪→玩家（`UFPSCombatHealthComponent`）**：
+1. **怪→玩家（`UFPSCombatHealthComponent`）**
+   - 仅在通用击退会把玩家提前推出连续攻击时，中间段使用 `UMonsterComboContact` 跳过通用兜底，保留近战防御与反馈。收尾和刻意设计的击退追打仍按各自招式处理。
    - 伤害结算记录当帧待兜底脉冲；下一 Tick 检查本帧是否已触发 `LaunchCharacter`、`UFleshHandPushComponent`、`RecordKnockback()`、`UPlayerKnockdownComponent`（如圣鹿 `SpinHindKick` 接入 `BeginBuckOff(PushDir, true)`）、抓举/压制、DoT/环境生存伤或免疫态。
    - 若均未触发，才施加经过悬崖硬表面检测的轻量水平兜底击退，并通过 `ClientApplyUnifiedKnockback` Reliable RPC 与客机锁步同步。
    - **关键约束**：凡自身已执行显式击退/击倒的怪物攻击（如 `AForestWolfMonster::OnAttackLanded`、`AAshenHornbearerLord` 旋踢），命中当帧务必调用 `RecordKnockback()` 或进入 `UPlayerKnockdownComponent`，明确通知兜底器跳过。

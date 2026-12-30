@@ -4,6 +4,7 @@
 #include "FatZombieAnimInstance.h"
 #include "MonsterAIController.h"
 #include "MonsterCharacterMovementComponent.h"
+#include "MonsterCorpseMeshComponent.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterCombatTuning.h"
 #include "MonsterCorpseRagdollComponent.h"
@@ -100,7 +101,8 @@ namespace SCAssets
 }
 
 ASteleCantorLord::ASteleCantorLord(const FObjectInitializer& ObjectInitializer)
-	: Super(ObjectInitializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName)
+        .SetDefaultSubobjectClass<UMonsterCorpseMeshComponent>(ACharacter::MeshComponentName))
 {
 	PrimaryActorTick.bCanEverTick = true;
 	bReplicates = true;
@@ -302,6 +304,15 @@ void ASteleCantorLord::BeginPlay()
 	}
 	else
 	{
+		#if WITH_EDITOR
+		// The standalone combat commandlet has no engine frame loop for deferred streamable delegates.
+		if (IsRunningCommandlet() && FParse::Param(FCommandLine::Get(),TEXT("LiveMelee")))
+		{
+		    Loading=UAssetManager::GetStreamableManager().RequestSyncLoad(Paths);
+		    AssetsReady();
+		    return;
+		}
+		#endif
 		Loading = UAssetManager::GetStreamableManager().RequestAsyncLoad(
 			Paths, FStreamableDelegate::CreateUObject(this, &ASteleCantorLord::AssetsReady));
 	}

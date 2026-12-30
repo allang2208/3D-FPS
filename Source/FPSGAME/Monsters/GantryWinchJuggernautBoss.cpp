@@ -1,4 +1,5 @@
 #include "GantryWinchJuggernautBoss.h"
+#include "MonsterMeleeFootwork.h"
 
 #include "GantryWinchJuggernautAnimInstance.h"
 #include "GantryWinchJuggernautAttacks.h"
@@ -7,6 +8,7 @@
 #include "M66CorpseSurface.h"
 #include "MonsterAIController.h"
 #include "MonsterCharacterMovementComponent.h"
+#include "MonsterCorpseMeshComponent.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterCombatTuning.h"
 #include "MonsterCoreStats.h"
@@ -130,7 +132,8 @@ constexpr int32 FurnaceEmberCount         = 16;    // 1-DC rising glowing embers
 } // namespace GantryJuggernautAssets
 
 AGantryWinchJuggernautBoss::AGantryWinchJuggernautBoss(const FObjectInitializer& ObjectInitializer)
-	: Super(ObjectInitializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(ACharacter::CharacterMovementComponentName)
+        .SetDefaultSubobjectClass<UMonsterCorpseMeshComponent>(ACharacter::MeshComponentName))
 {
 	PrimaryActorTick.bCanEverTick = true;
 	bReplicates = true;
@@ -929,6 +932,7 @@ void AGantryWinchJuggernautBoss::TickActiveStateAuthority(float DeltaSeconds)
 		{
 			FaceTargetWithLead(CombatTarget.Get(), DeltaSeconds, 260.f, 0.30f, 180.f);
 		}
+		MonsterMeleeSpacing::Beat(this, CombatTarget.Get(), StateElapsed-DeltaSeconds, StateElapsed, GantryJuggernautAssets::HookSweepHitStartSec, MonsterMeleeSpacing::EStep::Heavy);
 		if (StateElapsed >= GantryJuggernautAssets::HookSweepHitStartSec
 			&& StateElapsed <= GantryJuggernautAssets::HookSweepHitEndSec)
 		{
@@ -949,6 +953,11 @@ void AGantryWinchJuggernautBoss::TickActiveStateAuthority(float DeltaSeconds)
 		{
 			FaceTargetWithLead(CombatTarget.Get(), DeltaSeconds, 240.f, 0.28f, 175.f);
 		}
+		// The crusher has no placed ring. Plant before the socket drives both
+		// the physical hit and the secondary shockwave, with no extra hit radius.
+		if (!bSlamImpactFired)
+		    MonsterMeleeSpacing::Beat(this, CombatTarget.Get(), StateElapsed-DeltaSeconds, StateElapsed,
+		        GantryJuggernautAssets::CrusherSlamImpactSec, MonsterMeleeSpacing::EStep::Heavy);
 		if (!bSlamImpactFired && StateElapsed >= GantryJuggernautAssets::CrusherSlamImpactSec)
 		{
 			bSlamImpactFired = true;

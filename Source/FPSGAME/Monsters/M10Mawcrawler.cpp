@@ -1,4 +1,5 @@
 #include "M10Mawcrawler.h"
+#include "MonsterMeleeFootwork.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "../Multiplayer/FPSStatusReplicationComponent.h"
 #include "MonsterCombatComponent.h"
@@ -293,6 +294,8 @@ void AM10Mawcrawler::Tick(float Dt)
         const float Duration=BiteClip?BiteClip->GetPlayLength():1.5f;
         PresentBite();
         if(HasAuthority())AdvanceBiteLunge(StateSeconds);
+        if(HasAuthority())
+            MonsterMeleeSpacing::Beat(this, Target.Get(), StateSeconds-Dt, StateSeconds, BiteContactSeconds, MonsterMeleeSpacing::EStep::Assist);
         if(HasAuthority())
         {
             SetActorRotation(FRotator(0,LockedYaw,0));

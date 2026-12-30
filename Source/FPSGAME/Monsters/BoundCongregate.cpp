@@ -5,6 +5,7 @@
 #include "MonsterCombatComponent.h"
 #include "MonsterCorpseRagdollComponent.h"
 #include "MonsterCharacterMovementComponent.h"
+#include "MonsterCorpseMeshComponent.h"
 #include "MonsterAIController.h"
 #include "FPSCombatHealthComponent.h"
 #include "../Combat/CombatStatusFormula.h"
@@ -28,7 +29,8 @@
 #include "Net/UnrealNetwork.h"
 
 ABoundCongregate::ABoundCongregate(const FObjectInitializer& Initializer)
-    :Super(Initializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(CharacterMovementComponentName))
+    :Super(Initializer.SetDefaultSubobjectClass<UMonsterCharacterMovementComponent>(CharacterMovementComponentName)
+        .SetDefaultSubobjectClass<UMonsterCorpseMeshComponent>(ACharacter::MeshComponentName))
 {
     PrimaryActorTick.bCanEverTick=true;bReplicates=true;
     Combat=CreateDefaultSubobject<UMonsterCombatComponent>(TEXT("CombatExecution"));CreateDefaultSubobject<UFPSStatusReplicationComponent>(TEXT("NetworkCombatStatus"));

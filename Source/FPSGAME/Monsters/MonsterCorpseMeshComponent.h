@@ -5,7 +5,7 @@
 #include "Components/PoseableMeshComponent.h"
 #include "MonsterCorpseMeshComponent.generated.h"
 
-/** Only manages render invalidation after the existing death solver has frozen. */
+/** Retains the authored pose, with scoped melee footwork and frozen-corpse caching. */
 UCLASS()
 class FPSGAME_API UMonsterCorpseMeshComponent : public USkeletalMeshComponent
 {
@@ -25,6 +25,9 @@ public:
     virtual void FinalizeBoneTransform() override;
     virtual FPrimitiveSceneProxy* CreateSceneProxy() override;
 private:
+    TWeakObjectPtr<class UMonsterCombatComponent> StrideCombat;
+    TSharedPtr<struct FMonsterStridePose> StridePose;
+    void ApplyMeleeStride();
     bool bFrozenShadowCacheManaged = false;
 };
 

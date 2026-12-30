@@ -18,6 +18,8 @@ struct FWildlifeGroundLoot
     FVector Origin;
     float Radius;
     float Angle;
+    // Non-empty for a pre-positioned monster pickup, independent of harvest streaming.
+    FString MonsterMap;
 };
 
 /**
@@ -30,6 +32,12 @@ class FPSGAME_API UWildlifeSubsystem : public UTickableWorldSubsystem
     GENERATED_BODY()
 public:
     static bool IsWildlifeMap(const UWorld* World);
+    // The current fixed forest uses only the audited bear territories.
+    // Do not opt other species or unrelated monsters into legacy hills rules.
+    static bool SupportsGrizzlies(const UWorld* World);
+#if WITH_EDITOR
+    static bool AuditFixedDens(const ATemperateHillsWorld& Terrain,const class AForestVillageRegion& Region);
+#endif
     static bool IsCatalogClass(const FSoftObjectPath& ClassPath);
     bool AllowsSpawnAt(const FVector& Point, double Radius);
     virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
@@ -51,11 +59,14 @@ public:
     void UnregisterActivity(UWildlifeDistanceActivity* Activity);
     void BeginCorpse(ACharacter& Animal, const FWildlifeSpecies& Species);
     void DropLoot(const ACharacter& Animal, const FWildlifeSpecies& Species, const FVector& Ground);
+    void QueueMonsterDrop(const FString& ItemId, const FVector& Position, float Yaw, const FString& Map);
     /** Commit queued deaths before travel/quit. Failure retains the queue for retry. */
     bool FlushLoot();
     static bool FlushPendingLoot(UWorld* World);
     void AlarmHillsGroup(AColdSteelAnimal* Animal, const FVector& Source);
     bool FindEscapeStep(const ACharacter& Animal, const FVector& Threat, FVector& Out);
+    bool AllowsGrizzlyPatrol(const class UPathFollowingComponent* Follow, const FVector& Feet,
+        const FVector& Home, float Radius);
 
 private:
     bool PrepareAmbientClass(const FWildlifeSpecies& Row);
@@ -66,6 +77,27 @@ private:
     bool ResolveSpawnCenter(const FWildlifeSpecies& Species, const FVector& Probe, FVector& OutLocation);
     void SpawnRiverbankBoars(const ATemperateHillsWorld& Terrain, const FWildlifeSpecies& Species,
         TConstArrayView<FVector> Players, const FVector& Center, int32 Wanted);
+    struct FGrizzlyTerritory
+    {
+        TWeakObjectPtr<AActor> Resident;
+        FVector Home = FVector::ZeroVector;
+        double AvailableAt = 0.;
+        int32 Attempts = 0;
+        bool bEstablished = false;
+    };
+    TArray<FGrizzlyTerritory> GrizzlyTerritories;
+    static constexpr double GrizzlyWakeDistance = 11500.;
+    static constexpr double GrizzlySleepDistance = 13000.;
+    int32 NextGrizzlyCell = 0;
+    float GrizzlyAccumulator = 0.f;
+    // A single short-lived navigation request, only for a remote den without tiles.
+    TWeakObjectPtr<AActor> GrizzlyNavPin;
+    int32 WarmingGrizzlyCell = INDEX_NONE;
+    double GrizzlyPinDeadline = 0.;
+    void ReleaseGrizzlyPin();
+    void GrizzlyDied(const ACharacter& Bear);
+    bool SpawnForestGrizzly(const ATemperateHillsWorld& Terrain, const FWildlifeSpecies& Species,
+        TConstArrayView<FVector> Players, const FVector& Focus, bool bLocalOnly = false);
     void TickHillsGroups(TConstArrayView<FVector> LivingPlayers);
     ATemperateHillsWorld* FindHills();
     AActor* SpawnOne(const struct FWildlifeSpecies& Row, const FVector& Location, const FRotator& Facing,

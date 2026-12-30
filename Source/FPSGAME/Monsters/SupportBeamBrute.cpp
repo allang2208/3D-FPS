@@ -1,4 +1,5 @@
 #include "SupportBeamBrute.h"
+#include "MonsterMeleeFootwork.h"
 #include "MonsterCharacterMovementComponent.h"
 #include "BellowSacCameraShake.h"
 #include "FatZombieAnimInstance.h"
@@ -698,7 +699,7 @@ ASupportBeamBrute::ASupportBeamBrute(const FObjectInitializer& ObjectInitializer
 
     // Two splintered broken beam halves (hidden during Phase 1, swapped in on BeamBreak snap, then physically flung!)
     BrokenBeamLeftMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BrokenBeamLeftMesh"));
-    BrokenBeamLeftMesh->SetupAttachment(GetMesh(), TEXT("LeftHand"));
+    BrokenBeamLeftMesh->SetupAttachment(GetMesh());
     BrokenBeamLeftMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     BrokenBeamLeftMesh->SetGenerateOverlapEvents(false);
     BrokenBeamLeftMesh->SetCanEverAffectNavigation(false);
@@ -710,7 +711,7 @@ ASupportBeamBrute::ASupportBeamBrute(const FObjectInitializer& ObjectInitializer
     BrokenBeamLeftMesh->SetHiddenInGame(true);
 
     BrokenBeamRightMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BrokenBeamRightMesh"));
-    BrokenBeamRightMesh->SetupAttachment(GetMesh(), TEXT("RightHand"));
+    BrokenBeamRightMesh->SetupAttachment(GetMesh());
     BrokenBeamRightMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     BrokenBeamRightMesh->SetGenerateOverlapEvents(false);
     BrokenBeamRightMesh->SetCanEverAffectNavigation(false);
@@ -2590,6 +2591,8 @@ void ASupportBeamBrute::ExecutePhase2FistSlam()
 void ASupportBeamBrute::ProcessAttackContact(float Previous, float Current)
 {
     if (IsBeamBreaking() || IsCharging()) return;
+    if (BeamPhase == ESupportBeamPhase::Unarmed || (BeamPhase == ESupportBeamPhase::Armed && ActiveArmedAttackStyle == 1))
+        MonsterMeleeSpacing::Beat(this, CombatTarget(), Previous, Current, ContactTime, MonsterMeleeSpacing::EStep::Heavy);
     if (BeamPhase == ESupportBeamPhase::Unarmed)
     {
         if (Previous <= ContactEnd && Current >= ContactTime)
