@@ -1,7 +1,6 @@
-"""Sculpt in cm on the accepted welded V9 source, without touching bind or grip tracks."""
+"""Sculpt the calibrated V10 rest surface without changing bone or grip order."""
 from paths10 import *
-sys.path.insert(0,str(ROL))
-from rollout import M4Source
+from hand_basis import HandSource
 import numpy as np
 from scipy.sparse import coo_matrix
 
@@ -28,12 +27,12 @@ def turn(n0,n1,v):
     k=np.cross(n0,n1)
     return unit(v+np.cross(k,v)+np.cross(k,np.cross(k,v))/np.maximum(1+(n0*n1).sum(-1,keepdims=True),1e-6))
 def author():
-    src=M4Source();m=src.m;J=m.joint;w=m.weld
-    p=np.zeros((m.nw,3));p[w]=src.X9;t=w[m.T];adj=smoothmat(t,len(p))
-    sign=np.sign((geom(p,t)*src.N9.mean(1)).sum())
+    m=HandSource();J=m.joint;w=m.weld
+    p=np.zeros((m.nw,3));p[w]=m.rest[w];t=w[m.T];adj=smoothmat(t,len(p))
+    sign=np.sign((geom(p,t)*m.normal.mean(1)).sum())
     n=normals(p,t,sign); displacement=np.zeros_like(p)
-    cfg=load(V9/'Work/geometry_report.json')['anatomy']['features']
-    masks=m.old_masks()
+    cfg=m.features
+    masks=m.masks
     nails=np.zeros(len(p))
     for ids in t.T:np.maximum.at(nails,ids,masks[:,0])
     for s in 'lr':
@@ -91,7 +90,7 @@ def author():
         displacement[np.unique(t[bad])]*=.48
     x=p+displacement
     oldN=normals(p,t,sign);newN=normals(x,t,sign)
-    corner=turn(oldN[t],newN[t],src.N9)
+    corner=turn(oldN[t],newN[t],m.normal)
     # Retain authored nail rims. Soften the broad mannequin facets on wrist and digits.
     roll=zone[t][...,None]*(1-nails[t][...,None])*.22
     corner=unit(corner*(1-roll)+newN[t]*roll)
@@ -99,7 +98,7 @@ def author():
     dot=(fn*corner.mean(1)).sum(1)
     assert dot.min()>0,(dot.min(),(dot<=0).sum())
     dest=R/'Master';dest.mkdir(exist_ok=True)
-    np.savez_compressed(dest/'sculpt.npz',rest=p,shape=x,delta=displacement,tri=t,normal=corner,uv=src.UV9,region=src.region)
+    np.savez_compressed(dest/'sculpt.npz',rest=p,shape=x,delta=displacement,tri=t,normal=corner,uv=m.atlas,region=m.region)
     mag=np.linalg.norm(displacement,axis=1)*10
     report=dict(points=len(p),triangles=len(t),moved_over_01mm=int((mag>.1).sum()),max_mm=float(mag.max()),folds=int((dot<=0).sum()))
     print(report);save(dest/'sculpt.json',report)

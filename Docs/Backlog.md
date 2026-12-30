@@ -1,5 +1,10 @@
 # 待办事项（未做清单）
 
+## 沙鹰后置瞄具与制作源清理收尾（2026-12-30 暂停）
+
+- [ ] **沙鹰后置瞄具画面待复核。** [导入回执](F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/DesertEagleRearOptic_20261230/ue5_import_receipt.json)显示骨架未变。10:53 的[采集回执](F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/DesertEagleRearOptic_20261230/d3d12_qa_receipt.json)列出 11 份骨骼网格、3 份静态网格、3 份材质实例及 12 个图名。[同批日志](F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/DesertEagleRearOptic_20261230/step4_d3d12_qa_v3.log)提示渲染目标已释放，核对时输出目录为空。10:54 的[脚本](../Tools/Weapons/DesertEagleRearOptic_20261230/step4_capture_d3d12_qa_ue5.py)已加文件存在和大小检查。恢复时先找后续有效回执和原图，避免重做并行任务。若仍缺图，获准后排查渲染目标生命周期，按队列重采原厂、金弹、Ferro 各 4 个视角，核对裸枪、红点侧视、全息后斜视及 ADS 的安装、遮挡和对准。逐图确认新生成、可解码、内容有效后再更新对照板。暂不据此判定模型故障或回滚。
+- [ ] **制作源下一批待定，AKM 暂不动。** 四批整合已收尾。下次用户要求继续时，先按[清理标准工作流](../skills/fpsgame-storage-cleanup/SKILL.md)刷新 D、F 盘占用和实际引用。AKM 只读跟踪，G18/X13 待确认最新制作及跨盘依赖。旧候选清单不授予清退权限。见[上轮成果与恢复入口](../Tools/AssetHygiene/SourceConsolidation/Round7.md)。
+
 ## 树篱迷宫主线与真结局剧情线 · 祭师守卫与黑暗大祭师（怪物）· 秘陵祭卫重铠（装备）（2026-12-22 暂停交接，下个会话继续）
 
 > 完整世界观、三态因果、规则拍板与全链路代码入口见 [HedgeMaze_Story_And_TrueEnding_Quest_20261221.md](Dungeons/HedgeMaze_Story_And_TrueEnding_Quest_20261221.md)（2026-12-22 收尾终检已通过 `BUILD_EXIT=0` / `DLL_TIME 2026-12-22 21:13:54` / `OUR_STALE=0`）。

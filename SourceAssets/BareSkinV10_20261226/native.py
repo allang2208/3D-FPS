@@ -1,20 +1,39 @@
-"""Blender 5.1 source. Retains existing armature and all four original UV layer names."""
+"""Build the V10 reference mesh using only the independent skeleton and V10 surface."""
 from pathlib import Path
-import bpy,numpy as np
-R=Path(__file__).resolve().parent;P=R.parents[1]
-d=np.load(R/'Master/M4_native.npz')
-bpy.ops.wm.open_mainfile(filepath=str(P/'SourceAssets/ModularOutfit20260925/BarePalmV7/Editable/M4_BareArmsV7.blend'),load_ui=False)
+import json
+import bpy
+import numpy as np
+from mathutils import Matrix
+
+R = Path(__file__).resolve().parent
+spec = json.loads((R/'Foundation/Armature.json').read_bytes())
+d = np.load(R/'Master/M4_native.npz', allow_pickle=False)
+bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version=0
-ob=bpy.data.objects['M4_BareArmsV6'];arm=ob.parent
-assert np.allclose(np.asarray(ob.matrix_world),np.eye(4),atol=1.e-5)
-assert bpy.context.mode=='OBJECT'
-uvnames=list(ob.data.uv_layers.keys())
-me=bpy.data.meshes.new('M4 Bare arms V10')
+with bpy.data.libraries.load(str(R/'Foundation/Armature.blend'),link=False) as (src,dst):
+    dst.objects=[spec['arm']]
+arm = dst.objects[0]
+bpy.context.collection.objects.link(arm)
+if arm.type!='ARMATURE' or len(arm.data.bones)!=101:
+    raise RuntimeError('Incorrect V10 reference skeleton')
+uvnames = spec['uv']
+me = bpy.data.meshes.new(spec['mesh_data'])
+ob = bpy.data.objects.new(spec['mesh'],me)
+bpy.context.collection.objects.link(ob)
+ob.parent = arm
+ob.parent_type = spec['parent_type']
+ob.matrix_parent_inverse = Matrix(spec['inverse'])
+ob.matrix_basis = Matrix(spec['basis'])
+modifier = ob.modifiers.new(name=spec['modifier'],type='ARMATURE')
+modifier.object = arm
+modifier.use_deform_preserve_volume = spec['preserve']
+for label,value in spec.get('properties',{}).items():
+    ob[label]=value
 p=d['p']*[.01,-.01,.01];t=d['tri'];n=d['normal']*[1,-1,1];uv=d['uv']
 fn=np.cross(p[t[:,1]]-p[t[:,0]],p[t[:,2]]-p[t[:,0]])
 if (fn*n.mean(1)).sum()<0:t=t[:,::-1];n=n[:,::-1];uv=uv[:,::-1]
 me.from_pydata(p.tolist(),[],t.tolist());me.update()
-ob.data=me
+bpy.context.view_layer.objects.active=ob;ob.select_set(True)
 for i,name in enumerate(uvnames):
     layer=me.uv_layers.new(name=name)
     tex=uv[:,:,i].copy();tex[:,:,1]=1-tex[:,:,1]

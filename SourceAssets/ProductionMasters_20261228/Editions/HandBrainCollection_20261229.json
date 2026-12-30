@@ -1,0 +1,331 @@
+{
+  "project": "HandBrainCollection_20261229",
+  "revision": "Consolidation-20261229-1939",
+  "description": "手脑怪物",
+  "primary": [
+    "HandBrain20260910/CombatR3/HandBrain_CombatR3.blend",
+    "HandBrain20260910/surface_v07",
+    "HandBrain20260910/SigilR10"
+  ],
+  "sources": {
+    "HandBrain20260910/CombatR2/HandBrain_CombatR2.blend": {
+      "sha256": "38ede737f1fab21d8ae9d9e92fc4e2a0a5cc2ae1b5f036fc5805fcefa65ecfea",
+      "original": "1ca6afe4ba571901f5419dd5472686dc3927eec6650e2b71174741cf8345e988",
+      "original_stream": "54f95bdb5d5e2436e9430fcfa4119321c84e11eedc742f5b9fb489877e2ae15c",
+      "bytes": 46935822,
+      "recipe": "ProductionMasters_20261228/Recipes/HandBrain20260910/CombatR2/HandBrain_CombatR2.blend.rebuild",
+      "recipe_sha256": "682be6a4dead4a91887a5200f7c767afc1f4a873b00bea8bf1eeddc324f40d50",
+      "images": 57,
+      "dependencies": []
+    },
+    "HandBrain20260910/CombatR3/HandBrain_CombatR3.blend": {
+      "sha256": "0aaf6d10b7cf3e044beb611bb62c23645e07473f607839e0b29d5fb98d835c9b",
+      "original": "c26ee49bb3becd9d4e64aa0ba0117eb48bca80c871a77e39befdb90a53b6f31d",
+      "original_stream": "61d3d815bac02d3465877157291f143928ad9889b2ef5410041b51a8fea064bf",
+      "bytes": 77867345,
+      "recipe": "ProductionMasters_20261228/Recipes/HandBrain20260910/CombatR3/HandBrain_CombatR3.blend.rebuild",
+      "recipe_sha256": "3e51e7499338230c22a0468664d0706ae59df8e071b8acfa9cadbf37c7831c0b",
+      "images": 57,
+      "dependencies": []
+    },
+    "HandBrain20260910/death_v01/delivery/HandBrain_FiveActions.blend": {
+      "sha256": "bae831f717c25ec66dd4be66166209457efa84e23578aad02b19ccb65163dd82",
+      "original": "a9926bff48fdb41303cb7c697e23000e703f9d7917eec8aa37855242f8c05687",
+      "original_stream": "9826f0639be3af3832f300e287d2a31f1fe774c43bb9f1344c453cfb4fb6dbf8",
+      "bytes": 7902489,
+      "recipe": "ProductionMasters_20261228/Recipes/HandBrain20260910/death_v01/delivery/HandBrain_FiveActions.blend.rebuild",
+      "recipe_sha256": "d27bc7f888a9dca36f87318ed4dbe194e2b255cac188a95ce762e95c89103ffe",
+      "images": 10,
+      "dependencies": []
+    },
+    "HandBrain20260910/howl_rebuild_v02/SingleFace_Rig.blend": {
+      "sha256": "f87f526c31d0a03b0ad2a62b59b3fa479decda18efbbbff0783dcdd63a123283",
+      "original": "592ea6a687375bfbbdf54cd563fcbb04d718204d7c23cdcbadf889a67d5635e3",
+      "original_stream": "30f60c00871dfea8a60769f78a0df7112f6b7470c55c47196c05d4ccf44f3673",
+      "bytes": 7784979,
+      "recipe": "ProductionMasters_20261228/Recipes/HandBrain20260910/howl_rebuild_v02/SingleFace_Rig.blend.rebuild",
+      "recipe_sha256": "d46469157b9bc0a058d91ebb4708940d612b922f305f4ae2261318bd0d4229e6",
+      "images": 10,
+      "dependencies": []
+    },
+    "HandBrain20260910/howl_rebuild_v02/delivery/HandBrain_SingleFace.blend": {
+      "sha256": "5e62fe8fdffd9be05ddaaa863005f7963b40813374206528055e46b956b796af",
+      "original": "ddcb2492088474c74c850a7b3a5d01b4b3957e81f3a2c8041b881faf2100c1e6",
+      "original_stream": "4a11ad9e1321e8b171e2d2c98aac19a675b991645b558656fe39ebd9ba503bb6",
+      "bytes": 7848600,
+      "recipe": "ProductionMasters_20261228/Recipes/HandBrain20260910/howl_rebuild_v02/delivery/HandBrain_SingleFace.blend.rebuild",
+      "recipe_sha256": "1c9d034fa1b651fba78d15deb231289f50d2a962f4e661efc3b3bf68bd30c00d",
+      "images": 10,
+      "dependencies": []
+    },
+    "HandBrain20260910/hunyuan_attack_source_v01/handbrain_hunyuan_attack_source_v01.blend": {
+      "sha256": "9b19766810554d1ed34b027c7774e5e26b24d881d03931767b9f0fb1366a2964",
+      "original": "dfd21d338059658c825f2315e2f555bf6581aa10a0827f7852aec953013eba56",
+      "original_stream": "0e3e8e72f94344e3d55dbffffba33dbb7e0cd71bf5982e898d301f332f065bdf",
+      "bytes": 18192138,
+      "recipe": "ProductionMasters_20261228/Recipes/HandBrain20260910/hunyuan_attack_source_v01/handbrain_hunyuan_attack_source_v01.blend.rebuild",
+      "recipe_sha256": "adb8ef04f1acf99bb7ceb7b240b2c6c19e54df27a3f52e7ef86bc6cfc6d4fa39",
+      "images": 3,
+      "dependencies": []
+    },
+    "HandBrain20260910/hunyuan_v01/delivery/HandBrain_Animated.blend": {
+      "sha256": "5e2ed2f736bc612e3e9237e4ef777a546882dac21f41e6309963508ccf96a455",
+      "original": "67df7c9c3ffab3833e86c5cf025c8c408f9939d1537d30426b1309fd2bc70796",
+      "original_stream": "211e2ad201f27455a95dd4fc6640b6017a59f26e54e94183ebe8dafcf3affaa9",
+      "bytes": 7177685,
+      "recipe": "ProductionMasters_20261228/Recipes/HandBrain20260910/hunyuan_v01/delivery/HandBrain_Animated.blend.rebuild",
+      "recipe_sha256": "7db0f77131e7853e59ccbfd5ae57f18a614dae36327886803bfa48049f04d45a",
+      "images": 9,
+      "dependencies": []
+    },
+    "HandBrain20260910/hunyuan_v01/handbrain_body_prepared.blend": {
+      "sha256": "3f81529de295d99f65685bd3532672c8e5eff42fb75001447aa94e331213ad4f",
+      "original": "7d7d22df1d5434e4c1166e7e1b706ddd8283f5d022d31541317235e6e809e2d4",
+      "original_stream": "c08c0b443be729703d187760b7428ccf557991cc1de6cd2d7a99b3e0a47c6ccd",
+      "bytes": 5325472,
+      "recipe": "ProductionMasters_20261228/Recipes/HandBrain20260910/hunyuan_v01/handbrain_body_prepared.blend.rebuild",
+      "recipe_sha256": "d4bc9c9888d59902eeaf34222b658c963ac66be1e1a9beb25e4efc9643b286fa",
+      "images": 3,
+      "dependencies": []
+    },
+    "HandBrain20260910/hunyuan_v01/handbrain_hunyuan_v01.blend": {
+      "sha256": "4784f926e1dba6445c929bd2400f1f06a629315c0d5a6f7e36858e27059283c8",
+      "original": "2413bf66e841f3853b7b5239102eed0bbf4d07af28bd0623335cf641eb8e891f",
+      "original_stream": "b901528ec8c558c9ab5ad51f4be4b02fd68d48a0034d90c8088b06fb52f1765c",
+      "bytes": 18227806,
+      "recipe": "ProductionMasters_20261228/Recipes/HandBrain20260910/hunyuan_v01/handbrain_hunyuan_v01.blend.rebuild",
+      "recipe_sha256": "ab47e2a76406b2bb007c99e5b9edfc44f52a41eb948bee30558427ff0fcf2af6",
+      "images": 3,
+      "dependencies": []
+    },
+    "HandBrain20260910/hunyuan_v01/handbrain_rig_complete.blend": {
+      "sha256": "d4905e8dcb49231459f9f7a259bced216a9e66be8fd4e5e69109d2f7f803a071",
+      "original": "7bb5ce91d1729f8e3de872958e77ad21a8ae1414ffe7b60c1a948052a12dc379",
+      "original_stream": "52fc3be679f2a96622499bbcce16ce10ceaa4817112e963b89e5356dce30cba1",
+      "bytes": 7070659,
+      "recipe": "ProductionMasters_20261228/Recipes/HandBrain20260910/hunyuan_v01/handbrain_rig_complete.blend.rebuild",
+      "recipe_sha256": "aed688fce85fb08f947972b7e11843ecb9412a076d180fa29f766c085924c46b",
+      "images": 9,
+      "dependencies": []
+    },
+    "HandBrain20260910/hunyuan_v01/handbrain_rig_prepared.blend": {
+      "sha256": "683c1d14ada0f67dd056cfd0f99426a4f9934a4ea1c742a6b3f977cf933bb394",
+      "original": "c3bb6f955d19ab89f2755f18906f0f37b14e6235d65f205fb1c97b63b1ae4668",
+      "original_stream": "4bfdbe7860b1f289ebb883bdb875693dba2e24fdb960402dd6c353fdb6c58592",
+      "bytes": 5995912,
+      "recipe": "ProductionMasters_20261228/Recipes/HandBrain20260910/hunyuan_v01/handbrain_rig_prepared.blend.rebuild",
+      "recipe_sha256": "5db4d637e1a25ae036b7be8d4e68e7969afa0497095baec81f0b70b4c26e00fd",
+      "images": 6,
+      "dependencies": []
+    },
+    "HandBrain20260910/material_v03/HandBrain_Refined.blend": {
+      "sha256": "07f113efc9a2ed402304eca2942ad8206d341c92ab9a8c551bcb7271478255a1",
+      "original": "e427cc44eab827963421d8e1e6547cfa0da89f8adc8fb368179070d7c4d8151a",
+      "original_stream": "c67ffe19bc7195f4863081b4f810ec9bbe45e52df445eba80230b8ed7ff7af22",
+      "bytes": 7937953,
+      "recipe": "ProductionMasters_20261228/Recipes/HandBrain20260910/material_v03/HandBrain_Refined.blend.rebuild",
+      "recipe_sha256": "d669a013c9a872c5389de3081751c9064f9cbdf5276deb3dfab74d285e3b3a6a",
+      "images": 10,
+      "dependencies": [
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_AttackArm_0_BaseColor.png",
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_AttackArm_0_Normal_DirectX.png",
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_0_BaseColor.png",
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_0_Normal_DirectX.png",
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_2_BaseColor.png",
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_CrownHands_0_BaseColor.png",
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_CrownHands_0_Normal_DirectX.png"
+      ]
+    },
+    "HandBrain20260910/material_v04/HandBrain_Refined.blend": {
+      "sha256": "a5b85b49e68be0af2fd89813579b9afca6cd7c0c42df24f8b39579557769aa15",
+      "original": "6013d359600b55e0dc0af0478be9fc12db13604d6762b2e1dbb5c12a99479466",
+      "original_stream": "58ad517d06bb0196a03970e5359080b89a0b1ef833c4ac980b124d56f7c3bd66",
+      "bytes": 7948247,
+      "recipe": "ProductionMasters_20261228/Recipes/HandBrain20260910/material_v04/HandBrain_Refined.blend.rebuild",
+      "recipe_sha256": "cefe66e6b76fa193815caa5e70f3ddc2363c77b0ba86fddc05a44c0559527e13",
+      "images": 10,
+      "dependencies": [
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_AttackArm_0_BaseColor.png",
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_AttackArm_0_Normal_DirectX.png",
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_0_BaseColor.png",
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_0_Normal_DirectX.png",
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_2_BaseColor.png",
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_CrownHands_0_BaseColor.png",
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_CrownHands_0_Normal_DirectX.png",
+        "HandBrain20260910/material_v04/fab_source/T_ZombieSkinMaterial1_ambientocclusion.png",
+        "HandBrain20260910/material_v04/fab_source/T_ZombieSkinMaterial1_basecolor.png",
+        "HandBrain20260910/material_v04/fab_source/T_ZombieSkinMaterial1_height.png",
+        "HandBrain20260910/material_v04/fab_source/T_ZombieSkinMaterial1_roughness.png"
+      ]
+    },
+    "HandBrain20260910/realism_v05/HandBrain_Refined.blend": {
+      "sha256": "c64f15e3fcb535671044c9aea41eb29e77f39b6efbab7c0f4022a49dbe7f1e79",
+      "original": "bea39735fcec012c4f7ee65f61edd42dbca3f07614ac9d3f116a6e78ca2c5658",
+      "original_stream": "88097f2c9130fe0383dbc81fdfa9bab94397d7117c0085cf3454e2b5a210de55",
+      "bytes": 7965383,
+      "recipe": "ProductionMasters_20261228/Recipes/HandBrain20260910/realism_v05/HandBrain_Refined.blend.rebuild",
+      "recipe_sha256": "d043151d6f3641e4d4eb6bc7474c7ea8e952704ba21ce1a8f01f336d26759b3d",
+      "images": 10,
+      "dependencies": [
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_AttackArm_0_BaseColor.png",
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_AttackArm_0_Normal_DirectX.png",
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_0_BaseColor.png",
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_0_Normal_DirectX.png",
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_2_BaseColor.png",
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_CrownHands_0_BaseColor.png",
+        "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_CrownHands_0_Normal_DirectX.png",
+        "HandBrain20260910/material_v04/fab_source/T_ZombieSkinMaterial1_ambientocclusion.png",
+        "HandBrain20260910/material_v04/fab_source/T_ZombieSkinMaterial1_basecolor.png",
+        "HandBrain20260910/material_v04/fab_source/T_ZombieSkinMaterial1_height.png",
+        "HandBrain20260910/material_v04/fab_source/T_ZombieSkinMaterial1_roughness.png"
+      ]
+    }
+  },
+  "shared": {
+    "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_AttackArm_0_BaseColor.png": {
+      "source": "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_AttackArm_0_BaseColor.png",
+      "sha256": "7cb90c4af20dd7c2f510d4f1388aec7318b6d712ac4c5ba8febd980b765ddca6"
+    },
+    "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_AttackArm_0_Normal_DirectX.png": {
+      "source": "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_AttackArm_0_Normal_DirectX.png",
+      "sha256": "9c893a231978f5b3841a60fda2eb072e2b210d0ab6cb8b320c5670d20c27bdc5"
+    },
+    "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_0_BaseColor.png": {
+      "source": "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_0_BaseColor.png",
+      "sha256": "0e13d8c451a51a1e94d13d5d8de316d2f3d06ade168d8f52d1bf246a3c5c51d3"
+    },
+    "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_0_Normal_DirectX.png": {
+      "source": "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_0_Normal_DirectX.png",
+      "sha256": "f5830cb571612e104333883c48d6ed7160cb42505c98e6ac1201c1ffb4272d52"
+    },
+    "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_2_BaseColor.png": {
+      "source": "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_2_BaseColor.png",
+      "sha256": "43709835748afa39c0025c146414accf9bddf21d1c69a770778bfa5d52fcd807"
+    },
+    "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_CrownHands_0_BaseColor.png": {
+      "source": "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_CrownHands_0_BaseColor.png",
+      "sha256": "7cb90c4af20dd7c2f510d4f1388aec7318b6d712ac4c5ba8febd980b765ddca6"
+    },
+    "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_CrownHands_0_Normal_DirectX.png": {
+      "source": "HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_CrownHands_0_Normal_DirectX.png",
+      "sha256": "9c893a231978f5b3841a60fda2eb072e2b210d0ab6cb8b320c5670d20c27bdc5"
+    },
+    "HandBrain20260910/material_v04/fab_source/T_ZombieSkinMaterial1_ambientocclusion.png": {
+      "source": "HandBrain20260910/material_v04/fab_source/T_ZombieSkinMaterial1_ambientocclusion.png",
+      "sha256": "a60fcbbf319f690de70676e0f75db96726a4c29fe559179f606e7ec65b577945"
+    },
+    "HandBrain20260910/material_v04/fab_source/T_ZombieSkinMaterial1_basecolor.png": {
+      "source": "HandBrain20260910/material_v04/fab_source/T_ZombieSkinMaterial1_basecolor.png",
+      "sha256": "137d06e26f96a598172e1a3125b792a73a7a4daa2c2fee99527b31df857e06f8"
+    },
+    "HandBrain20260910/material_v04/fab_source/T_ZombieSkinMaterial1_height.png": {
+      "source": "HandBrain20260910/material_v04/fab_source/T_ZombieSkinMaterial1_height.png",
+      "sha256": "8884879c894c35e4b623da9b2e7b3a6b85907e886bc3c6ea20591bded56aad35"
+    },
+    "HandBrain20260910/material_v04/fab_source/T_ZombieSkinMaterial1_roughness.png": {
+      "source": "HandBrain20260910/material_v04/fab_source/T_ZombieSkinMaterial1_roughness.png",
+      "sha256": "481476de112c14eb4c2c309d186107676282b95d9f586353d20064cf8b905a4e"
+    }
+  },
+  "groups": {
+    "HandBrain20260910": [
+      "HandBrain20260910/CombatR2/HandBrain_CombatR2.blend",
+      "HandBrain20260910/CombatR3/HandBrain_CombatR3.blend",
+      "HandBrain20260910/death_v01/delivery/HandBrain_FiveActions.blend",
+      "HandBrain20260910/howl_rebuild_v02/SingleFace_Rig.blend",
+      "HandBrain20260910/howl_rebuild_v02/delivery/HandBrain_SingleFace.blend",
+      "HandBrain20260910/hunyuan_attack_source_v01/handbrain_hunyuan_attack_source_v01.blend",
+      "HandBrain20260910/hunyuan_v01/delivery/HandBrain_Animated.blend",
+      "HandBrain20260910/hunyuan_v01/handbrain_body_prepared.blend",
+      "HandBrain20260910/hunyuan_v01/handbrain_hunyuan_v01.blend",
+      "HandBrain20260910/hunyuan_v01/handbrain_rig_complete.blend",
+      "HandBrain20260910/hunyuan_v01/handbrain_rig_prepared.blend",
+      "HandBrain20260910/material_v03/HandBrain_Refined.blend",
+      "HandBrain20260910/material_v04/HandBrain_Refined.blend",
+      "HandBrain20260910/realism_v05/HandBrain_Refined.blend"
+    ]
+  },
+  "images": {
+    "ProductionMasters_20261228/Textures/91/91ee8de9f138c45dc070bb22627c1e591d483cf2642586b541dd6a777425b463.png": 1805398,
+    "ProductionMasters_20261228/Textures/5b/5b83d10e62cd1ec2e980135c4e414cdd461a5578599e4c9c6b6fd75774ffbe5e.png": 3318470,
+    "ProductionMasters_20261228/Textures/65/651149ad61d1c23a10f3eb4ead69514963af56f36f603c365eda3cd31bf4ede5.png": 781930,
+    "ProductionMasters_20261228/Textures/56/566581cfbb33cd24e228b5db676956bca8b32e2def72fee76e5a043caeb87f12.png": 9396467,
+    "ProductionMasters_20261228/Textures/71/71fe2553c59f5c05f12d8771041a19b25c87b41ee7dab30402b209bb55e24fd9.png": 804635,
+    "ProductionMasters_20261228/Textures/0b/0b88b2231578421b6f345d918f6875bf287721174b7bb1d6e541fc9bbb91b0cf.png": 5677645,
+    "ProductionMasters_20261228/Textures/aa/aa4d1d14431ef0e000eef1159bdd41518ec754b0082db25a8ec1370ec6d4679d.png": 1293657,
+    "ProductionMasters_20261228/Textures/1e/1eb2cda169de7f2a0ee06ea9aa0a5864b3f64efb8d0462dc8899a43d54197e08.png": 893961,
+    "ProductionMasters_20261228/Textures/50/504ee48dc7bcfad01b4e0e81c318ab4091abe275fc7169e056ba5503ac1c297e.png": 4452350,
+    "ProductionMasters_20261228/Textures/3d/3d43233e413478749fbd3df27fde341032c1aa5f964542ee7714fdb90b6bd8e1.png": 885920,
+    "ProductionMasters_20261228/Textures/18/183cdb2acc50dffbdc2b085635f6a733774f829ba2d7fc01a5cef29213192019.png": 3551030,
+    "ProductionMasters_20261228/Textures/62/624d0479c5df1da2c81d41ee424404fe6fd83ac44de7c52f5b560566a533a671.png": 6926684,
+    "ProductionMasters_20261228/Textures/8a/8a8db56ea8f20e06bce6ecdf9075fc443bc3cc2fb77103d9129a1ecffaee9e55.png": 1581886,
+    "ProductionMasters_20261228/Textures/ae/ae36db21334150b9105b5d58f83c7c7efe476b992808bc7404c3a1d5a82e952f.png": 399045,
+    "ProductionMasters_20261228/Textures/46/462bcd8ca85b4bf9a6b16833bd6161d0f97d3321089bc602604044970c0aff50.png": 2798299,
+    "ProductionMasters_20261228/Textures/c6/c6ecefcad42376bcdc389562fd448dc11885188184c15df83615998db9d74cb5.png": 520564,
+    "ProductionMasters_20261228/Textures/83/83c67472822fdde653b4b3a8f61bd35503f1abefbc83aa9bd42d7807c8c25c68.png": 9343409,
+    "ProductionMasters_20261228/Textures/38/387e9b6990d3299617b8bcfe5d5f0a63de58e6aeca391ad462d404d17c999bd4.png": 16994319,
+    "ProductionMasters_20261228/Textures/a4/a42455464cf4523f8c9ebd5b4524d6fbb084e0b93aa1dabe0a4e1be27c36b080.png": 2737109,
+    "ProductionMasters_20261228/Textures/56/5630edf42913f842e57308503a7e0977e721d09027a12c453b8878c22108cd37.png": 55235,
+    "ProductionMasters_20261228/Textures/22/2293e9f49933c07251cae383a648c04c4a6090e407a6e82cffe7666ad5a8050b.png": 16737234,
+    "ProductionMasters_20261228/Textures/89/8995337b9f8133ad42b4f765dbfdf8641ca17281072ae676de5242db3fa96d84.png": 588283,
+    "ProductionMasters_20261228/Textures/22/22988290a2fe96e2318c6646341b7b3fbb96c5bb08bced002c8483fb7bdf532e.png": 3287914,
+    "ProductionMasters_20261228/Textures/5f/5f418719cebb178fc63dc24dee2519ec822e16a4c9c7f9e2b37b02481352ab75.png": 905922,
+    "ProductionMasters_20261228/Textures/78/78a057034644d8996a42464fe0780c74843c7e0ec7522e483f04c6de953b434f.png": 141821,
+    "ProductionMasters_20261228/Textures/e1/e11e34be7dd7ff774424a0666bfb6dd7fed441054bd01d6aa5f741ed068afd45.png": 7682996,
+    "ProductionMasters_20261228/Textures/b1/b1a94d483cc534379e315bc1ec94205fa96425c40d5b78bd974ee580fcb83222.png": 18900718,
+    "ProductionMasters_20261228/Textures/fd/fdc2e213455cca42ed11a3c91e8d6a97949ec2946bc88abc4d2b422166e4894d.png": 10774402,
+    "ProductionMasters_20261228/Textures/39/3962e54a37cfbadd31905d8c4a7a8640a95c0aae05bb6b757c6052f913c7098e.png": 2358603,
+    "ProductionMasters_20261228/Textures/80/8017ee228a8c852cb31cbd4abe612c430fed3a115362a8c6bc5b03fda6c49486.png": 1050432,
+    "ProductionMasters_20261228/Textures/1a/1a72a0649acde4a3d24e4de1e08c33ba25a1f625ad21030f6aca68aa8fae6152.png": 5350163,
+    "ProductionMasters_20261228/Textures/6a/6aa20ffa922394e9dbde1d8b0e9079dd4cccc0a5c948fa0e9b13c3b9be5769ef.png": 1500075,
+    "ProductionMasters_20261228/Textures/42/422ff7b2a1064c78ce69eb5fe22f978cca7cf6b818059c4c256ac120c4a30fef.png": 82483,
+    "ProductionMasters_20261228/Textures/7b/7bf7e72c0d15e960737202664f64bc952438bdbca4180a0df9e2a153aa936e64.png": 737837,
+    "ProductionMasters_20261228/Textures/a7/a7b7feb8046e9a4b0b36e004d0c5654b5c51431ce91937d60182ea01512a92d9.png": 4215284,
+    "ProductionMasters_20261228/Textures/74/746f773f0244f9d01eceb94d42e4d7ba56051d58779834dc75f5879d449edf63.png": 1350134,
+    "ProductionMasters_20261228/Textures/21/2114fb9d2bc2589263e4b863f764ccdc45aec0bdce2eb3a50c11fb24eee68ee3.png": 452464,
+    "ProductionMasters_20261228/Textures/ad/adc42dc81b7b00de313c804cfedb988a150189b581aafb38c62919d73e89c322.png": 1125888,
+    "ProductionMasters_20261228/Textures/df/dffd724d8e32e6b824a90df327a4ec6213a632647281fa163a15bd17266f70da.png": 6665393,
+    "ProductionMasters_20261228/Textures/41/416848f8ff4a8b87cc24bb93b612f5a89edfc8d78edcdfc2c219a88eb7a2fa42.png": 1858190,
+    "ProductionMasters_20261228/Textures/18/1845f443a7cf22a914f6d19efa4bd534388d5c59c32a6229a55b41ddb9630852.png": 210554,
+    "ProductionMasters_20261228/Textures/1c/1c4245d480902471082069028dd615aada1112bf5d96091958b9f465998a8eb0.png": 384903,
+    "ProductionMasters_20261228/Textures/af/afb12c8b2b5ce91ff20db093fe67fb6c1f83c525ab99599854e6965eaa9a0a38.png": 2798025,
+    "ProductionMasters_20261228/Textures/d6/d6c1c4a07ad5b364688604924cd37e7423cdd952b61bd02b2ada824f554d51d1.png": 216499,
+    "ProductionMasters_20261228/Textures/a6/a60fcbbf319f690de70676e0f75db96726a4c29fe559179f606e7ec65b577945.png": 19491878,
+    "ProductionMasters_20261228/Textures/88/8884879c894c35e4b623da9b2e7b3a6b85907e886bc3c6ea20591bded56aad35.png": 8496984,
+    "ProductionMasters_20261228/Textures/48/481476de112c14eb4c2c309d186107676282b95d9f586353d20064cf8b905a4e.png": 5973284,
+    "ProductionMasters_20261228/Textures/c9/c9778805ced706aa4a764ef866b8fedd555b866551af9eaadbb304f55ce0ba7a.png": 15771119,
+    "ProductionMasters_20261228/Textures/95/95f458a43acf0202592c391bea3a74d2914f2a67431ec0e5ea02fe667fe8c65f.png": 16559283,
+    "ProductionMasters_20261228/Textures/43/43709835748afa39c0025c146414accf9bddf21d1c69a770778bfa5d52fcd807.png": 236490,
+    "ProductionMasters_20261228/Textures/69/69b9d6d2be87138c29978c1c47dae466d3e986a519a258991b8880d31040b0ce.png": 7932077,
+    "ProductionMasters_20261228/Textures/c1/c1cb47af95a8c78da91c83f4fec9965126e6f3b04755b4bec7ea891e3dc54aa8.png": 8360453,
+    "ProductionMasters_20261228/Textures/5c/5c2280b3f3cb3a4676b7e84d54c6ebca64082048a9bde9ff09701df4c088637a.png": 6741525,
+    "ProductionMasters_20261228/Textures/28/28c487af2af22df80521296d58079698b98dacd6abe88013049041d2893c41da.png": 7050953
+  },
+  "companions": [
+    "HandBrain20260910/handbrain_detailed_v01.blend",
+    "HandBrain20260910/material_v03/HandBrain_Refined_Baked.blend",
+    "HandBrain20260910/material_v04/HandBrain_Refined_Baked.blend",
+    "HandBrain20260910/realism_v05/HandBrain_Refined_Baked.blend",
+    "HandBrain20260910/sculpt_v06/HandBrain_Refined.blend",
+    "HandBrain20260910/sculpt_v06/HandBrain_Refined_Baked.blend",
+    "HandBrain20260910/sculpt_v06/HandBrain_Sculpt_Source.blend",
+    "HandBrain20260910/sculpt_v06/Sculpt_reference.blend",
+    "HandBrain20260910/surface_v07/HandBrain_Refined.blend",
+    "HandBrain20260910/surface_v07/HandBrain_Refined_Baked.blend",
+    "HandBrain20260910/surface_v07/HandBrain_Sculpt_Source.blend",
+    "HandBrain20260910/v02/handbrain_detailed_v02.blend"
+  ],
+  "held": {},
+  "roots": [
+    "HandBrain20260910"
+  ],
+  "support_roots": [],
+  "recovery": {
+    "batch": "FPSGAME_Consolidation_20261229_1939",
+    "manifests": {
+      "HandBrain": "6e5f0fa14f401d60f5ece40e14725a337203ff99c20f9171dc74f56cb8cb29e0",
+      "SharedInputs": "f05f8843d9b2fee08255eeeb3254cb4dc34d9387286a729cc36a57cf4fa4c9fe"
+    }
+  },
+  "inputs": {}
+}

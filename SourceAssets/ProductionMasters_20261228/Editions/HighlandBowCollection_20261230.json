@@ -1,0 +1,277 @@
+{
+ "name": "Bow",
+ "sources": {
+  "WoodSteelLongbow20261026/CloudpiercerV9/Cloudpiercer_Icon_Input.blend": {
+   "sha256": "ff756be57905ef88b384b9e132e2d9094f6d89fcc6d8eebe278909d6898b6a7b",
+   "original": "6056f5fac872054cb0e9d78d0b11a363fc107003c69ed96c06e88d2f39fd2f1c",
+   "original_stream": "710dbb6bbeffa14104daa299086bc168c39ecd06bb119e87c85a2f988ca2d740",
+   "bytes": 4433778,
+   "recipe": "ProductionMasters_20261228/Recipes/WoodSteelLongbow20261026/CloudpiercerV9/Cloudpiercer_Icon_Input.blend.rebuild",
+   "recipe_sha256": "d670052e5e6e814a7b67153a9c6caa395f171f7da94d8164960d086ecef5dba4",
+   "images": 10,
+   "dependencies": [
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_BaseColor.png",
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_Normal.png",
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_ORM.png",
+    "WoodSteelLongbow20261026/Textures/Image_0.png",
+    "WoodSteelLongbow20261026/Textures/Image_1.png",
+    "WoodSteelLongbow20261026/Textures/Image_2.png"
+   ]
+  },
+  "WoodSteelLongbow20261026/CloudpiercerV9/HighlandLongbow_Cloudpiercer_Production.blend": {
+   "sha256": "b33033657f66971f1987bf8cc4fb378232fb634bba043a9ebeae00eb972e2da7",
+   "original": "3908a22c9f3232a9f71a188cc1a485f2250325cb5e3f02fd47bb6bda13613bab",
+   "original_stream": "50569e5000c9baec2e8c921fb04281b32d613b8a2e0273980757e3e0a4e0c4b5",
+   "bytes": 4455870,
+   "recipe": "ProductionMasters_20261228/Recipes/WoodSteelLongbow20261026/CloudpiercerV9/HighlandLongbow_Cloudpiercer_Production.blend.rebuild",
+   "recipe_sha256": "ab016149e7987bb22f8528c1a7b1e3bb8ea1bdbc36904853bbd75d09df2333cb",
+   "images": 20,
+   "dependencies": [
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_BaseColor.png",
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_Normal.png",
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_ORM.png",
+    "WoodSteelLongbow20261026/Textures/Image_0.png",
+    "WoodSteelLongbow20261026/Textures/Image_1.png",
+    "WoodSteelLongbow20261026/Textures/Image_2.png"
+   ]
+  },
+  "WoodSteelLongbow20261026/FarPeakIconV6/FarPeak_Icon_Input.blend": {
+   "sha256": "c0ab2b142155e3e73c2ae52b7a97ebdab6396742cec9566f4add09b8079b2b08",
+   "original": "c3b81e57260037d0024839b896105a51565bc937e5455496e3f3b55a4a4a9975",
+   "original_stream": "36acf67ab7e91fc2c4b1dadf43e2468224ba6fb2bbe1e6308766f664027d3b05",
+   "bytes": 3949254,
+   "recipe": "ProductionMasters_20261228/Recipes/WoodSteelLongbow20261026/FarPeakIconV6/FarPeak_Icon_Input.blend.rebuild",
+   "recipe_sha256": "770742ef6a49a8d13008c50a2d3d6ec2db59ddc73eb6a174798bd3b3cad331f8",
+   "images": 10,
+   "dependencies": [
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_BaseColor.png",
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_Normal.png",
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_ORM.png",
+    "WoodSteelLongbow20261026/Textures/Image_0.png",
+    "WoodSteelLongbow20261026/Textures/Image_1.png",
+    "WoodSteelLongbow20261026/Textures/Image_2.png"
+   ]
+  },
+  "WoodSteelLongbow20261026/FarPeakV4/HighlandLongbow_FarPeak_Icon.blend": {
+   "sha256": "f16b3f63673b8b2dd9892b077f01dfad5452a689b62e4c4c98cad8dfe49753cb",
+   "original": "caef59251d0c7a789685507fe2ee351c6bbce1d7ef6c3d7f7c16015785451da4",
+   "original_stream": "25df3c18a3eac533bb62846d147a8a0ed4ab8774f9e02880b39f001d6cb60932",
+   "bytes": 4041021,
+   "recipe": "ProductionMasters_20261228/Recipes/WoodSteelLongbow20261026/FarPeakV4/HighlandLongbow_FarPeak_Icon.blend.rebuild",
+   "recipe_sha256": "864f96a78dc38947fac5e9f55d5d67169dfd8fe3fa64cf89fa39c126da32b5d8",
+   "images": 20,
+   "dependencies": [
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_BaseColor.png",
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_Normal.png",
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_ORM.png",
+    "WoodSteelLongbow20261026/Textures/Image_0.png",
+    "WoodSteelLongbow20261026/Textures/Image_1.png",
+    "WoodSteelLongbow20261026/Textures/Image_2.png"
+   ]
+  },
+  "WoodSteelLongbow20261026/FarPeakV4/HighlandLongbow_FarPeak_Production.blend": {
+   "sha256": "1082e59da492375ae094d8b914ba86c165b533f898d445aae917facf916f5ff7",
+   "original": "b12b5be3c16342885c489ad1144573c1d697d364a501a8a8ea9d47d5264e5202",
+   "original_stream": "b4be242f6a728abde6205a7e6bd92ce9f283f0ba5d73ab16fddfe51c478bfdc8",
+   "bytes": 3970951,
+   "recipe": "ProductionMasters_20261228/Recipes/WoodSteelLongbow20261026/FarPeakV4/HighlandLongbow_FarPeak_Production.blend.rebuild",
+   "recipe_sha256": "6a72eee22334451b0f094fc658cb40af3bf2015b2a627c80e4497529a71959c2",
+   "images": 20,
+   "dependencies": [
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_BaseColor.png",
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_Normal.png",
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_ORM.png",
+    "WoodSteelLongbow20261026/Textures/Image_0.png",
+    "WoodSteelLongbow20261026/Textures/Image_1.png",
+    "WoodSteelLongbow20261026/Textures/Image_2.png"
+   ]
+  },
+  "WoodSteelLongbow20261026/HighlandV3/HighlandLongbow_FarPeak_Concept.blend": {
+   "sha256": "950696122c9d611a5042569eac608b115e1e91fad4b765a76e5e67e78cb930a8",
+   "original": "c7ad16a8684fa2e35db78cd815a6c8d220ce553518061026c60049e9df16f12f",
+   "original_stream": "35ca5010394727422ca58b9386fd090f037bd2d133235d7ed3d8fb7a41917ed1",
+   "bytes": 16974993,
+   "recipe": "ProductionMasters_20261228/Recipes/WoodSteelLongbow20261026/HighlandV3/HighlandLongbow_FarPeak_Concept.blend.rebuild",
+   "recipe_sha256": "efa7503a0c292381460f4952ac9f7195cbffe225d61f050f95977f79a340acfd",
+   "images": 20,
+   "dependencies": [
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_BaseColor.png",
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_Normal.png",
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_ORM.png",
+    "WoodSteelLongbow20261026/Textures/Image_0.png",
+    "WoodSteelLongbow20261026/Textures/Image_1.png",
+    "WoodSteelLongbow20261026/Textures/Image_2.png"
+   ]
+  },
+  "WoodSteelLongbow20261026/HighlandV3/HighlandLongbow_FarPeak_Concept_v2.blend": {
+   "sha256": "792a64d29c15021e5fec0790bb9f29e29672b66dad092ba3dcb70ac90052b4d4",
+   "original": "447e32972cf1ac5fdb4020cba4172681532ddd7c4280d72b51392f7e0516a5f8",
+   "original_stream": "3ee396762a3526b94bd81ac10ea3609003a997b34101bee2692f33298824b449",
+   "bytes": 17000672,
+   "recipe": "ProductionMasters_20261228/Recipes/WoodSteelLongbow20261026/HighlandV3/HighlandLongbow_FarPeak_Concept_v2.blend.rebuild",
+   "recipe_sha256": "5570b10a5ddabca6dcab48c911df30a94675e95749da9ae06fba6af8e7982d31",
+   "images": 20,
+   "dependencies": [
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_BaseColor.png",
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_Normal.png",
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_ORM.png",
+    "WoodSteelLongbow20261026/Textures/Image_0.png",
+    "WoodSteelLongbow20261026/Textures/Image_1.png",
+    "WoodSteelLongbow20261026/Textures/Image_2.png"
+   ]
+  },
+  "WoodSteelLongbow20261026/Scope3to6V11/Highland_Peakwatch3to6_Production.blend": {
+   "sha256": "5c929cce61fc07fda150571d76e3151ab4d431be2d7ac82e167c131f62007909",
+   "original": "6ee50408d081189be8a08ac511a63d41dc9082d7fef92f595bfdcf6be4fd88d0",
+   "original_stream": "bc770a534fc50abdea0a4e4dddb517ae9a34303801fec408a8d2c6a05e0dd958",
+   "bytes": 14580254,
+   "recipe": "ProductionMasters_20261228/Recipes/WoodSteelLongbow20261026/Scope3to6V11/Highland_Peakwatch3to6_Production.blend.rebuild",
+   "recipe_sha256": "2fff4d09e10b06e19a4efdadcbaa579ee5f28637d07587431d08f077cfed791d",
+   "images": 9,
+   "dependencies": []
+  },
+  "WoodSteelLongbow20261026/Scope3to6V11/Peakwatch_Framed_Icon.blend": {
+   "sha256": "1bbd7fc67b3824ffa24177917048f3ade9e27743d75a115901b4d28f3e01a56b",
+   "original": "1cc4ddeeb7d3a4513f3322c7b1599f079af74a78c906054fd793d1f994cacea7",
+   "original_stream": "f079b5e3324f6e4ceb92287e2da962319072eef6f7c98d3ec6e60faa1e0eceae",
+   "bytes": 2360994,
+   "recipe": "ProductionMasters_20261228/Recipes/WoodSteelLongbow20261026/Scope3to6V11/Peakwatch_Framed_Icon.blend.rebuild",
+   "recipe_sha256": "f287864370bcd8b620d360205ef096111f05fa01345095e3794a1cac251bacd4",
+   "images": 9,
+   "dependencies": []
+  },
+  "WoodSteelLongbow20261026/Scope3to6V11/Peakwatch_Icon_Input.blend": {
+   "sha256": "6965baff5e9952828943f95e8b2b5087b0e052576036711ea7bcb08990521507",
+   "original": "fcaef8c94e2782ebd7856e25616147fdb14e46d200d95047f9363061d2a7d13b",
+   "original_stream": "efba9886a1a63f09d78a0b836cc107f856fbea7bb784138dba2f76999f8fab14",
+   "bytes": 14621445,
+   "recipe": "ProductionMasters_20261228/Recipes/WoodSteelLongbow20261026/Scope3to6V11/Peakwatch_Icon_Input.blend.rebuild",
+   "recipe_sha256": "4bbf5e4677defad1804ada898cdc2cb3251d7b0a7176f172c114acd6110e0937",
+   "images": 9,
+   "dependencies": []
+  },
+  "WoodSteelLongbow20261026/WoodSteelLongbow_Editable.blend": {
+   "sha256": "8f010bf2f4be1a4d1c8b97e3a2e6772b04c449063df7f3fa616f8f44e2383512",
+   "original": "7be885576c2586a235748ce31a10133d5ee1011bc8ba8b62c167da26d47b2314",
+   "original_stream": "688cf17396b1448453aa6e75e68359817d084fdda2b001c2f966d86bdc8007a7",
+   "bytes": 16393485,
+   "recipe": "ProductionMasters_20261228/Recipes/WoodSteelLongbow20261026/WoodSteelLongbow_Editable.blend.rebuild",
+   "recipe_sha256": "dcde3b3ff1487b88386a0fb3550c509d14fa98f0d485c0ef03688d62efded6d9",
+   "images": 30,
+   "dependencies": [
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_BaseColor.png",
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_Normal.png",
+    "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_ORM.png",
+    "WoodSteelLongbow20261026/Textures/Image_0.png",
+    "WoodSteelLongbow20261026/Textures/Image_1.png",
+    "WoodSteelLongbow20261026/Textures/Image_2.png"
+   ]
+  },
+  "WoodSteelLongbow20261026/WoodSteelLongbow_Icons.blend": {
+   "sha256": "8302d93a7ac75185e901f125fb7403be750dcc8ea4514f18a4ccd25845760d78",
+   "original": "c112d74af238ef41764fb8d2b2cda642504225a20d381c99af7299adff368d42",
+   "original_stream": "291c0cc4ee27e16538364cfed2522cd1d9b88f8b9d6012e10ab15fa4efccaaa9",
+   "bytes": 4098886,
+   "recipe": "ProductionMasters_20261228/Recipes/WoodSteelLongbow20261026/WoodSteelLongbow_Icons.blend.rebuild",
+   "recipe_sha256": "b93a021deccac6bb7602c30d3e1be749626784fa41df198390e0ec7ea60a6895",
+   "images": 10,
+   "dependencies": [
+    "WoodSteelLongbow20261026/Textures/Image_0.png",
+    "WoodSteelLongbow20261026/Textures/Image_1.png",
+    "WoodSteelLongbow20261026/Textures/Image_2.png"
+   ]
+  }
+ },
+ "held": {
+  "WoodSteelLongbow20261026/Source/Longbow_Original.blend": "original or backup"
+ },
+ "shared": {
+  "WoodSteelLongbow20261026/Textures/Image_0.png": {
+   "source": "WoodSteelLongbow20261026/Textures/Image_0.png",
+   "sha256": "060211270ef77afe61d9cf11e446d0f8ca9498d5bf25ab49991cdc09ae9b6ed4"
+  },
+  "WoodSteelLongbow20261026/Textures/Image_1.png": {
+   "source": "WoodSteelLongbow20261026/Textures/Image_1.png",
+   "sha256": "20c24c6351befd9e6ae4f0561a111cb0ed43226267c9c59beb182c71ce55d3fe"
+  },
+  "WoodSteelLongbow20261026/Textures/Image_2.png": {
+   "source": "WoodSteelLongbow20261026/Textures/Image_2.png",
+   "sha256": "4706c03bab4bb5ab4a48b836a3470ec279d586dd4e2352e1e78f89461a5041ef"
+  },
+  "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_BaseColor.png": {
+   "source": "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_BaseColor.png",
+   "sha256": "2e94be401b44e810f97bf7c905c57fe908aee75924a733749d816d22867b7fb7"
+  },
+  "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_Normal.png": {
+   "source": "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_Normal.png",
+   "sha256": "230421bd41f2aaf70a977ad9fa2f9a4eb1367f0e9aed325a25202e2b91079de1"
+  },
+  "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_ORM.png": {
+   "source": "BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_ORM.png",
+   "sha256": "5cb088f30fc8b1230c0366fa5e467d227a7e5539b98c8cae66c9e5265aad1727"
+  }
+ },
+ "project": "HighlandBowCollection_20261230",
+ "revision": "Consolidation-20261230-0958",
+ "title": "高地长弓与瞄具",
+ "root": "D:\\FPS3D\\FPSGAME\\SourceAssets",
+ "primary": [
+  "WoodSteelLongbow20261026/WoodSteelLongbow_Editable.blend",
+  "WoodSteelLongbow20261026/Scope3to6V11",
+  "PeakwatchADSJoint20261110",
+  "PeakwatchCoverage20261110",
+  "WoodSteelLongbow20261026/BeamString20261121"
+ ],
+ "groups": {
+  "WoodSteelLongbow20261026": [
+   "WoodSteelLongbow20261026/CloudpiercerV9/Cloudpiercer_Icon_Input.blend",
+   "WoodSteelLongbow20261026/CloudpiercerV9/HighlandLongbow_Cloudpiercer_Production.blend",
+   "WoodSteelLongbow20261026/FarPeakIconV6/FarPeak_Icon_Input.blend",
+   "WoodSteelLongbow20261026/FarPeakV4/HighlandLongbow_FarPeak_Icon.blend",
+   "WoodSteelLongbow20261026/FarPeakV4/HighlandLongbow_FarPeak_Production.blend",
+   "WoodSteelLongbow20261026/HighlandV3/HighlandLongbow_FarPeak_Concept.blend",
+   "WoodSteelLongbow20261026/HighlandV3/HighlandLongbow_FarPeak_Concept_v2.blend",
+   "WoodSteelLongbow20261026/Scope3to6V11/Highland_Peakwatch3to6_Production.blend",
+   "WoodSteelLongbow20261026/Scope3to6V11/Peakwatch_Framed_Icon.blend",
+   "WoodSteelLongbow20261026/Scope3to6V11/Peakwatch_Icon_Input.blend",
+   "WoodSteelLongbow20261026/WoodSteelLongbow_Editable.blend",
+   "WoodSteelLongbow20261026/WoodSteelLongbow_Icons.blend"
+  ]
+ },
+ "images": {
+  "ProductionMasters_20261228/Textures/c4/c4317f88045c4afa77e213677df75493bc2b8b9624995395d12e48636a2b87bb.png": 15826698,
+  "ProductionMasters_20261228/Textures/47/47b3ca9e15c0b8e30dd923223b099da7aa1ba3ef97603bd949cae51bc3904c0f.png": 12632846,
+  "ProductionMasters_20261228/Textures/d3/d3da042032379fb64f2a2a249354fcac49147d63e4418aea00e372eeb9d37af1.png": 15098617,
+  "ProductionMasters_20261228/Textures/7c/7c9996ffe50271a2fddd440987970e4674c8c47fea34e216b5acbe8d4a08873d.png": 17953,
+  "ProductionMasters_20261228/Textures/b6/b6d6944ab28043ec9f783815042252ddb2a5f57c95ee82f9af525735a582a0f9.png": 51607,
+  "ProductionMasters_20261228/Textures/06/060211270ef77afe61d9cf11e446d0f8ca9498d5bf25ab49991cdc09ae9b6ed4.jpg": 626544,
+  "ProductionMasters_20261228/Textures/20/20c24c6351befd9e6ae4f0561a111cb0ed43226267c9c59beb182c71ce55d3fe.jpg": 233076,
+  "ProductionMasters_20261228/Textures/47/4706c03bab4bb5ab4a48b836a3470ec279d586dd4e2352e1e78f89461a5041ef.jpg": 296341,
+  "ProductionMasters_20261228/Textures/77/7777d36c6403fe83da090857213417926dd30b502fc08cf4001944a32eaffb62.png": 558472
+ },
+ "companions": [
+  "WoodSteelLongbow20261026/CadenceV1/Cadence_Icon_Input.blend",
+  "WoodSteelLongbow20261026/CadenceV1/Cadence_String.blend",
+  "WoodSteelLongbow20261026/MountainEchoStringConceptV12/MountainEcho_String_Concept_v1.blend",
+  "WoodSteelLongbow20261026/MountainEchoV13/MountainEcho_Icon_Input.blend",
+  "WoodSteelLongbow20261026/MountainEchoV13/MountainEcho_String.blend",
+  "WoodSteelLongbow20261026/Scope3to6ConceptV10/Highland_Scope3to6_Concept_v1.blend",
+  "WoodSteelLongbow20261026/Source/Longbow_Original.blend"
+ ],
+ "inputs": {},
+ "latest": {
+  "WoodSteelLongbow20261026/Source/Image_0.jpg": "36eadeba6f2820cd9279bcc8ddb43cd74797abc9f3f1fbf8266e05ac8504c8be",
+  "WoodSteelLongbow20261026/Source/Image_1.jpg": "6fb44ad91837e08a7b325632cc61050f6c3c76600a0594793e6215d0029df2a5",
+  "WoodSteelLongbow20261026/Source/Image_2.jpg": "66e3cacbc8a3fd84b85f41acbc45c93f5a5c1d5d61cac2c5335fad1146d8c3d9"
+ },
+ "junctions": [],
+ "recovery": {
+  "batch": "FPSGAME_Consolidation-20261230_0958",
+  "manifest": {
+   "Bow": "a7321a67d43f863a198e8747724211f4d2fb35fa19189006ae0d0f0eb05a5638",
+   "BowInputs": "49a7ab2a0d79c15548de81f8eed38e1b3c843db2c51063e0395c8e13bcc70c54",
+   "BowLinked": "b1d9d09622536701bb6214b7f7075e98fee7c4187aae3e0b22b37b42954d7e38",
+   "RigInputs": "1524af59f6920d19f0c81b66cce249e466dcd87ce067ec2b02eed1317c6e4b02"
+  }
+ }
+}

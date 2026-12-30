@@ -1,0 +1,93 @@
+{
+ "project": "RangerLeatherPants20261021",
+ "original_manifest": "ac3205947f99ac1f7388c9c2c965aacd190e4f58dceb595d8e3dcb9fa0acf8ee",
+ "sources": {},
+ "description": "游侠皮裤的精裁、基础版、衣裤套装分开。只压缩大型 JSON，保留各自独有贴图与工程。",
+ "shared": {},
+ "groups": {},
+ "held": {},
+ "inputs": {
+  "RangerLeatherPants20261021/AtelierFinishV2/Authored/ue_leather_pants/Jason.json": {
+   "sha256": "5416ea7ec3db3697a8a3ca8809cd0b97c318f44a45f4dfc0bea9cbec10ab8af3",
+   "bytes": 219897269
+  },
+  "RangerLeatherPants20261021/AtelierFinishV2/Authored/ue_leather_pants/Jason_HighBootsFit.json": {
+   "sha256": "268b1928aa9bd413725bbc2d2b414f8cfb8e581159acdf6fbd3b367960deafd0",
+   "bytes": 219941598
+  },
+  "RangerLeatherPants20261021/AtelierFinishV2/Authored/ue_leather_pants/Jason_ShortBootsFit.json": {
+   "sha256": "7c58e49003c405b4a5af8b4932f271d14eb575b80450a595d82980a068ac0c1d",
+   "bytes": 219932811
+  },
+  "RangerLeatherPants20261021/Authored/ue_leather_pants/Jason.json": {
+   "sha256": "68ddac0edc002fe8a7e2513a4c9634ca426fa55c0148c986895e66a88f0036fb",
+   "bytes": 112673192
+  },
+  "RangerLeatherPants20261021/Authored/ue_leather_pants/Jason_HighBootsFit.json": {
+   "sha256": "24220199e63d0d3bf40b92a796c838aa1d02eb8a2822fdb0e4b4d6017997597c",
+   "bytes": 112684726
+  },
+  "RangerLeatherPants20261021/Authored/ue_leather_pants/Jason_ShortBootsFit.json": {
+   "sha256": "5b326d6d0703aaf53793475facd44d7e9f094e1e646392af78ff10c20381ebdd",
+   "bytes": 112679174
+  },
+  "RangerLeatherPants20261021/RealisticCutV3/Authored/ue_leather_pants/Jason.json": {
+   "sha256": "f5ddbbb8f743c974e2391824f6ea132d7dce284b84df925d2a747222a795d466",
+   "bytes": 291296507
+  },
+  "RangerLeatherPants20261021/RealisticCutV3/Authored/ue_leather_pants/Jason_HighBootsFit.json": {
+   "sha256": "b5222bbc9a836fc2a0f10656bf56b2c0ae8d46a9c6840e9f21537d221447c463",
+   "bytes": 291296894
+  },
+  "RangerLeatherPants20261021/RealisticCutV3/Authored/ue_leather_pants/Jason_ShortBootsFit.json": {
+   "sha256": "67002d39ca7956f23d053b6b2a929eb2dde2aa09c1ca44159c3ee3ca29ee5fdb",
+   "bytes": 291272167
+  },
+  "RangerLeatherPants20261021/RealisticCutV3/Integration20261022/Authored/ue_field_sweater/Jason.json": {
+   "sha256": "1242707c047c323b7e8e85cb401da9700b271101665557bb841d54a2daf4afbb",
+   "bytes": 58779607
+  },
+  "RangerLeatherPants20261021/RealisticCutV3/Integration20261022/Authored/ue_field_sweater/Owner_Jason.json": {
+   "sha256": "d2d3112d3cab8f689ffef41fe14db1acc198df28dd37d694007feb8031fc8a77",
+   "bytes": 60345154
+  },
+  "RangerLeatherPants20261021/RealisticCutV3/Integration20261022/Authored/ue_leather_pants/Jason.json": {
+   "sha256": "f5ddbbb8f743c974e2391824f6ea132d7dce284b84df925d2a747222a795d466",
+   "bytes": 291296507
+  },
+  "RangerLeatherPants20261021/RealisticCutV3/Integration20261022/Authored/ue_leather_pants/Jason_HighBootsFit.json": {
+   "sha256": "b5222bbc9a836fc2a0f10656bf56b2c0ae8d46a9c6840e9f21537d221447c463",
+   "bytes": 291296894
+  },
+  "RangerLeatherPants20261021/RealisticCutV3/Integration20261022/Authored/ue_leather_pants/Jason_HighBootsFit_RobeInner.json": {
+   "sha256": "8b7b7962b97d8bcba08ab8a9c693fe90b6cd04c5382fdf1ca6412cb6f98ba1f2",
+   "bytes": 291275926
+  },
+  "RangerLeatherPants20261021/RealisticCutV3/Integration20261022/Authored/ue_leather_pants/Jason_RobeInner.json": {
+   "sha256": "8690047c1ff6804b2313cc1b0a502e998e9876f2d6fc083c774259acd8461ab0",
+   "bytes": 291231712
+  },
+  "RangerLeatherPants20261021/RealisticCutV3/Integration20261022/Authored/ue_leather_pants/Jason_ShortBootsFit.json": {
+   "sha256": "67002d39ca7956f23d053b6b2a929eb2dde2aa09c1ca44159c3ee3ca29ee5fdb",
+   "bytes": 291272167
+  },
+  "RangerLeatherPants20261021/RealisticCutV3/Integration20261022/Authored/ue_leather_pants/Jason_ShortBootsFit_RobeInner.json": {
+   "sha256": "c42ad899a169198e044f27d676e1b58578cb64b82a6e0f187f1dfa7bbabd95ba",
+   "bytes": 291234154
+  },
+  "RangerLeatherPants20261021/RealisticCutV3/Integration20261022/ShirtPair/Authored/ue_field_sweater/Jason.json": {
+   "sha256": "1242707c047c323b7e8e85cb401da9700b271101665557bb841d54a2daf4afbb",
+   "bytes": 58779607
+  },
+  "RangerLeatherPants20261021/RealisticCutV3/Integration20261022/ShirtPair/Authored/ue_field_sweater/Owner_Jason.json": {
+   "sha256": "d2d3112d3cab8f689ffef41fe14db1acc198df28dd37d694007feb8031fc8a77",
+   "bytes": 60345154
+  },
+  "RangerLeatherPants20261021/RealisticCutV3/Integration20261022/ShirtPair/inputs.json": {
+   "sha256": "d5ef9c01a46c145503aea50487f46ebaf4a83855c98e7df745d903097bd35390",
+   "bytes": 2876868
+  }
+ },
+ "revision": "20261229-0013",
+ "proof": "Proof/RangerLeatherPants20261021"
+}

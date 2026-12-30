@@ -35,7 +35,7 @@ masks = texture('T_BareSkinV10_Masks', False, u.TextureCompressionSettings.TC_MA
 # ---------------------------------------------------------------- scatter profile + material
 profile = u.load_asset(DEST + '/SSP_BareSkinV10') if E.does_asset_exist(DEST+'/SSP_BareSkinV10') else None
 if not profile:
-    profile = A.duplicate_asset('SSP_BareSkinV10', DEST, u.load_asset('/Game/Characters/ModularOutfit20260924/BareSkinV9M4/SSP_M4SkinV9'))
+    raise RuntimeError('Restore the approved V10 subsurface profile from Foundation/MaterialProfile before importing')
 st = profile.get_editor_property('settings'); st.set_editor_property('mean_free_path_distance', .198)
 profile.set_editor_property('settings', st); save(profile)
 mat = u.load_asset(DEST + '/M_BareSkinV10') if E.does_asset_exist(DEST + '/M_BareSkinV10') else A.create_asset('M_BareSkinV10', DEST, u.Material, u.MaterialFactoryNew())
@@ -63,7 +63,7 @@ inputs = {'Colour': (sample('SkinColour', colour, u.MaterialSamplerType.SAMPLERT
           'RoughnessOffset': (scalar('RoughnessOffset', 0.0), ''), 'SkinSpecular': (scalar('SkinSpecular', .31), ''),
           'CavitySpecular': (scalar('CavitySpecular', .7), ''), 'AOStrength': (scalar('AOStrength', .6), ''),
           'ScatterStrength': (scalar('ScatterStrength', .68), '')}
-custom = node(u.MaterialExpressionCustom, code=code, output_type=u.CustomMaterialOutputType.CMOT_FLOAT3, description='M4 bare skin V9')
+custom = node(u.MaterialExpressionCustom, code=code, output_type=u.CustomMaterialOutputType.CMOT_FLOAT3, description='M4 bare skin V10')
 pins = []
 for name in inputs:
     pin = u.CustomInput(); pin.set_editor_property('input_name', name); pins.append(pin)

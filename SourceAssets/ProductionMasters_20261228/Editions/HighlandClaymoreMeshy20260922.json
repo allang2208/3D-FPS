@@ -1,0 +1,322 @@
+{
+ "project": "HighlandClaymoreMeshy20260922",
+ "original_manifest": "0a7fef063d7144995cfbb43ea884f6d047c0492633c7b0716ef390193923628a",
+ "sources": {
+  "HighlandClaymoreMeshy20260922/Broadblade20260922/HighlandClaymore_Broadblade_Editable.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/Broadblade20260922/HighlandClaymore_Broadblade_Editable.blend.rebuild",
+   "sha256": "f1f02e4191e14ebc21d7bb1d0703bc4ac7e7040d7835d81d683a28df4b26a84d",
+   "dependencies": [],
+   "recipe_sha256": "e050aa37e831076ac476af8f7f93c14d130f82779cc7da8a028ee5d3257313b2",
+   "original_stream": "67a96a1c925b7bc20bc7ec194c0d3bff9f074cf24eb14db3399f471d0d39556c",
+   "original": "a52023fa578360deab9629806607224d11245d9c6436df72c2124503791aa3e3",
+   "old_bytes": 144318404,
+   "new_bytes": 15334249,
+   "old_alloc": 144318464,
+   "new_alloc": 15335424
+  },
+  "HighlandClaymoreMeshy20260922/Broadblade20260922/HighlandClaymore_Broadblade_MenuIcon_Editable.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/Broadblade20260922/HighlandClaymore_Broadblade_MenuIcon_Editable.blend.rebuild",
+   "sha256": "26d5a2fde161b76afae280fe29d24d10a9db2b75ace6aefe022cf857af5a14c5",
+   "dependencies": [],
+   "recipe_sha256": "8801fbc75f6c0ac277caf96e1c8d4a4093a92f9c317f1e68ec96a86801a052e8",
+   "original_stream": "d05821f722e7d06cb9a18efa5499695cec3fce60142d27fa469a164766bf5775",
+   "original": "1ece3a98564016b502f95eb3e1af4533b21879beecbaee1f9b6e93ee6a72f2de",
+   "old_bytes": 144320418,
+   "new_bytes": 15336339,
+   "old_alloc": 144322560,
+   "new_alloc": 15339520
+  },
+  "HighlandClaymoreMeshy20260922/BroadbladeThicknessV2_20260922/Highland_Broadblade_ThickV2_Editable.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/BroadbladeThicknessV2_20260922/Highland_Broadblade_ThickV2_Editable.blend.rebuild",
+   "sha256": "8e2739b853e116c1d03269eebebc8bfb24da87d69ff4c2fb457995871b8e403f",
+   "dependencies": [],
+   "recipe_sha256": "e0834dc6abcbc9618fdac29005495c33c90c0c3f94f72eba6e28a626010763d5",
+   "original_stream": "5b21bb4c4cacab0d85f02e6886acec63894935cdbe8faa060a262f6c73300dfc",
+   "original": "6b982dd817d6ed1d24d66b33cd2ff9c3160395a24ef0c7e008c495031bd2682b",
+   "old_bytes": 145860256,
+   "new_bytes": 16876102,
+   "old_alloc": 145862656,
+   "new_alloc": 16879616
+  },
+  "HighlandClaymoreMeshy20260922/BroadbladeThicknessV2_20260922/Highland_Broadblade_ThickV2_MenuIcon_Editable.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/BroadbladeThicknessV2_20260922/Highland_Broadblade_ThickV2_MenuIcon_Editable.blend.rebuild",
+   "sha256": "4e75671b14d241a3db3dc4ff39836d744de028d2f24c6f2cb40537796df9064d",
+   "dependencies": [],
+   "recipe_sha256": "246ceb12d62e9090141d6420dc1b2846c21dd93f013167fd1358ed130c9eac57",
+   "original_stream": "a9dc9be90e6e779fcf124b056c35862cdf450348cb4645c0fc1a01ece1386676",
+   "original": "8e5da15604e73cbd526f06cfe51a2f19238d6d60e797fa92314e01dfd7db05b0",
+   "old_bytes": 145862409,
+   "new_bytes": 16878344,
+   "old_alloc": 145862656,
+   "new_alloc": 16879616
+  },
+  "HighlandClaymoreMeshy20260922/ClovenGuard20260922/Highland_ClovenGuard_Editable.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/ClovenGuard20260922/Highland_ClovenGuard_Editable.blend.rebuild",
+   "sha256": "fb7f31203154b69c3fe36ec7b8123f486b02ad558873685174d6a5fcd45fbd1f",
+   "dependencies": [],
+   "recipe_sha256": "a6aace06b880d5f92fd551b4b73f29366bdad04214f8c7d9102c86fdd9304046",
+   "original_stream": "7f3bc6585399145928d3385d549ac050f1c3b197d087637e9eb8ffe7e80b65f2",
+   "original": "a7f161b266f020f7f661a4f4bfd212eec74c538888a50c688e0b8921ee53cfe7",
+   "old_bytes": 145282498,
+   "new_bytes": 16298486,
+   "old_alloc": 145285120,
+   "new_alloc": 16302080
+  },
+  "HighlandClaymoreMeshy20260922/ClovenGuard20260922/Highland_ClovenGuard_MenuIcon_Editable.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/ClovenGuard20260922/Highland_ClovenGuard_MenuIcon_Editable.blend.rebuild",
+   "sha256": "094c44eb61ebb05bc8c8e4cd52d4074736fc7f2b2967623bc661ccdc6a4577b4",
+   "dependencies": [],
+   "recipe_sha256": "0e12912af822f11f2664351a95b933a36b874b182bd6534d110f3b30a4cac489",
+   "original_stream": "472bf24bc8d87a1a6368999b3d4675eed2e09a34438a16b51cd74e816a41ffb5",
+   "original": "dd24919bb6df6bba98028450e4a58ac4a590a8a881978d3e1fb25133879ef491",
+   "old_bytes": 145285280,
+   "new_bytes": 16301159,
+   "old_alloc": 145289216,
+   "new_alloc": 16302080
+  },
+  "HighlandClaymoreMeshy20260922/ClovenSurface20261002/BladeMetal20261002/Highland_ClovenGuard_BladeMetal20261002_Editable.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/ClovenSurface20261002/BladeMetal20261002/Highland_ClovenGuard_BladeMetal20261002_Editable.blend.rebuild",
+   "sha256": "1b1d011b99bad56c41c662607b6d412472f428a179b1e57d19c30a08184604f0",
+   "dependencies": [],
+   "recipe_sha256": "9007381be6c46d95114f6d983346b2c1dc4287831f77e710b876415980732a05",
+   "original_stream": "c9456f2cc1c0f7068cddbb1f88e9dd3cd9ef17547876f3a5cd1fc38b3da04dab",
+   "original": "7a7c6ecd899c80b9570b98aa9d8f325cee07eb8109e48bc29be19855c29561e2",
+   "old_bytes": 382364379,
+   "new_bytes": 2174364,
+   "old_alloc": 382365696,
+   "new_alloc": 2174976
+  },
+  "HighlandClaymoreMeshy20260922/ClovenSurface20261002/Highland_ClovenGuard_ArcSurface20261002_Editable.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/ClovenSurface20261002/Highland_ClovenGuard_ArcSurface20261002_Editable.blend.rebuild",
+   "sha256": "e6840828399501ccc7a398f1512db5afd948802dcbb96d7798424488dad2989e",
+   "dependencies": [],
+   "recipe_sha256": "8131a265ba562017e9e2854ca5ce1163f9cf9f12691b60e78ddf1216490c2227",
+   "original_stream": "bc4bd82a44b8a1afd1578a1d8d64490debd69aaf4e33dbe5388ea1973fa4f1e8",
+   "original": "7141a0a99d88f4017e7af777ba76c8ace11b732b5cf2778613748cfd4a9a5c7a",
+   "old_bytes": 303406334,
+   "new_bytes": 2180514,
+   "old_alloc": 303407104,
+   "new_alloc": 2183168
+  },
+  "HighlandClaymoreMeshy20260922/Integration/Highland_Original_Editable.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/Integration/Highland_Original_Editable.blend.rebuild",
+   "sha256": "56a6b794da5536b9b124de3680e588cbf32709707696f69f32dc16ea6f21cf8b",
+   "dependencies": [],
+   "recipe_sha256": "62f14318f790f03677fef46dc571052848f3f8f9f6205813282c6cab41d2e245",
+   "original_stream": "28e27080532bbb8414c924108384f44e187c0c65e37a830476bf41c659246b6b",
+   "original": "8a822af0c9e7da960626e6e7bba8ab887269c4d5de44c28ee5bb476ba63545b3",
+   "old_bytes": 45483828,
+   "new_bytes": 2682789,
+   "old_alloc": 45486080,
+   "new_alloc": 2682880
+  },
+  "HighlandClaymoreMeshy20260922/Integration/HighlandClaymore_MenuIcons_Editable.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/Integration/HighlandClaymore_MenuIcons_Editable.blend.rebuild",
+   "sha256": "c0497cb3acfad19255c8245aa392905b482e93bbbf547f8d7bf7c150bf935b37",
+   "dependencies": [],
+   "recipe_sha256": "fcaf1c824136f868b1fb405f16774e6ecc312c77b6d6428bb054bfdf34015c81",
+   "original_stream": "ff18cb55758d897c23ee998acbaf64dcb6ff5dcdbd1e5d1a146259ee3b273d4b",
+   "original": "aa16ab215ec8fc2841b191d2f2693915a8db29caad0d2e24109e48d7d48d659c",
+   "old_bytes": 143604279,
+   "new_bytes": 14620186,
+   "old_alloc": 143605760,
+   "new_alloc": 14622720
+  },
+  "HighlandClaymoreMeshy20260922/Integration/HighlandClaymore_Modular_Editable.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/Integration/HighlandClaymore_Modular_Editable.blend.rebuild",
+   "sha256": "5b7164d9b5ef1f04321ed4736d2226fdf71965412d5141710e100df05dd1a81a",
+   "dependencies": [],
+   "recipe_sha256": "a336ce876dbf3634f22cc9e16d867236e16e60cfe4bc6f4397cd8ebdc50f9fe5",
+   "original_stream": "24c3e9bb6bb97e742503dc45185302cacf82f3d47f07cf8272a3d9e355614426",
+   "original": "ecc4a0b8ca7c6ab84a66dcd0c0fb9cb32baee0533d173d76111bb0a0543f14b9",
+   "old_bytes": 186403450,
+   "new_bytes": 14618549,
+   "old_alloc": 186404864,
+   "new_alloc": 14618624
+  },
+  "HighlandClaymoreMeshy20260922/JunctionBlendV5_20260927/Highland_ContinuousJunctionV5_Editable.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/JunctionBlendV5_20260927/Highland_ContinuousJunctionV5_Editable.blend.rebuild",
+   "sha256": "2bfba1ea31030afbe10398c01fe08a700c7705afe4e9d70584ffad7789a22779",
+   "dependencies": [],
+   "recipe_sha256": "802adfe8b0a8a73138f2a49a661bb89df4b4240704a858eae89321977a51c6e4",
+   "original_stream": "6d187d6ba0c54d57dcf8ef2780cb104b50aa45b31883927a8d80ef58381809de",
+   "original": "b9f551bdc0cd9b869bf477d60f74522fb5311d79325958d182552b47e8d3fd91",
+   "old_bytes": 326949173,
+   "new_bytes": 33377856,
+   "old_alloc": 326950912,
+   "new_alloc": 33378304
+  },
+  "HighlandClaymoreMeshy20260922/RicassoSeat20260924/Broadblade_Ricasso_Editable.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/RicassoSeat20260924/Broadblade_Ricasso_Editable.blend.rebuild",
+   "sha256": "021a7dc7b57446f7d943d32baf6755fa65414c2ae19b9c96b9e1f289642d93db",
+   "dependencies": [],
+   "recipe_sha256": "ccaba5d8994c2a8e379e7407a2ed3b4edc6d6be016adae6f0cf1125e02ed3105",
+   "original_stream": "dceb25105b53b37292402a8685eaf858f8eb660b0d22b8a8232793ea35f3fe89",
+   "original": "7b0203d5a22d690f86282cbe142e7a8868ffd5ff9e88738fd593705f04a5de13",
+   "old_bytes": 145868325,
+   "new_bytes": 16884198,
+   "old_alloc": 145870848,
+   "new_alloc": 16887808
+  },
+  "HighlandClaymoreMeshy20260922/RicassoSeat20260924/Cloven_Ricasso_Editable.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/RicassoSeat20260924/Cloven_Ricasso_Editable.blend.rebuild",
+   "sha256": "3d3f8fa8dd46e51168a14e4fbf29bf0ec73df0b1663a1ae09dd5da4242107597",
+   "dependencies": [],
+   "recipe_sha256": "4275bf8b83eb8cef2276c0133a923342f1610befec98fddc1fcdd4d836348293",
+   "original_stream": "215d80dea5bf526344f3a146ef7a39b270c72e656f9125fa38ecfa805e3b3fc1",
+   "original": "1fb30b00a9c2fc47700c6f21e1d64bbf8638b873677afd85e3748535538c800c",
+   "old_bytes": 145281313,
+   "new_bytes": 16297274,
+   "old_alloc": 145285120,
+   "new_alloc": 16297984
+  },
+  "HighlandClaymoreMeshy20260922/RicassoSeat20260924/HighlandClaymore_Ricasso_Editable.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/RicassoSeat20260924/HighlandClaymore_Ricasso_Editable.blend.rebuild",
+   "sha256": "44e020b46f326bbbc22c6fc3c144c7212a46ba78efd6b7f398a3d57629a4d18f",
+   "dependencies": [],
+   "recipe_sha256": "cfcfea7e298dcab0aeca0d7d352f17c71f34eb23410a10e86a5793c74efb243d",
+   "original_stream": "c05876dba1e38f4aa2928ea45693c1de7ece3a5f79061d833180ab378ea5ce74",
+   "original": "baa573edba5ca5000fda8d9b0ce13708337e4ddfaa0367b6cc352f4328680ec3",
+   "old_bytes": 143625579,
+   "new_bytes": 14641427,
+   "old_alloc": 143626240,
+   "new_alloc": 14643200
+  },
+  "HighlandClaymoreMeshy20260922/RidgePiercerRootV2_20260927/Highland_RidgePiercer_RootV2_Editable.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/RidgePiercerRootV2_20260927/Highland_RidgePiercer_RootV2_Editable.blend.rebuild",
+   "sha256": "ab255d4cb27b08bbb03d64a4b36fb44802c049706617ab4d5ac7d64b0138e490",
+   "dependencies": [],
+   "recipe_sha256": "c532638d2bd71f729ca043b612ec35b3ee2b5fa8521be7e7055e1d3c7ee88dcf",
+   "original_stream": "30ddb1df2ef8d3b1a4fca2714f8dcecfadca628dfbcb697e0701017d2b96e67e",
+   "original": "2af932a4bc640b206c9f68d989a863e802ad031b530b7e0237849f9650a3cbf9",
+   "old_bytes": 297346565,
+   "new_bytes": 3779087,
+   "old_alloc": 297349120,
+   "new_alloc": 3780608
+  },
+  "HighlandClaymoreMeshy20260922/RidgePiercerRootV2_20260927/Highland_RidgePiercer_RootV2_MenuIcon_Editable.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/RidgePiercerRootV2_20260927/Highland_RidgePiercer_RootV2_MenuIcon_Editable.blend.rebuild",
+   "sha256": "404e24b0f109e0de631aa2ca07040d95e6663dcd3f686b2195de581619c643c4",
+   "dependencies": [],
+   "recipe_sha256": "c447156c63625666e710e98a61cb23cf6a2a88bfe2f862065a5a1b9f79eaed2c",
+   "original_stream": "177c09c7340dc77f7f91328603e934189cf2574a8d420b57ea20fe1afadd4758",
+   "original": "37c5c87f72ae80f38d0ce114fd22ec1f9b7c3b8a889f20910c13b3bf7ce8bbc8",
+   "old_bytes": 297348279,
+   "new_bytes": 3780827,
+   "old_alloc": 297349120,
+   "new_alloc": 3784704
+  },
+  "HighlandClaymoreMeshy20260922/ThornCrownPommel20260927/Highland_ThornCrown_Assembly.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/ThornCrownPommel20260927/Highland_ThornCrown_Assembly.blend.rebuild",
+   "sha256": "4586ba5a0a58d62b45dfa52b7566295b4dbe9698bcc272f3e6b8e1ea0f5edb07",
+   "dependencies": [],
+   "recipe_sha256": "846604a22b4e2192a804b32f094bac4b5960f392732cc7afb3466fc1e4a61112",
+   "original_stream": "4ed96112f07369535a9f4a766cae91f0f183330aa545e7bfa13a3a3883e034fa",
+   "original": "d4b0776913db092611f411fef9477575556dabff087a0438ca51acbfa2a4265d",
+   "old_bytes": 307331734,
+   "new_bytes": 5744852,
+   "old_alloc": 307335168,
+   "new_alloc": 5746688
+  },
+  "HighlandClaymoreMeshy20260922/ThornCrownPommel20260927/Highland_ThornCrown_BakeSource.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/ThornCrownPommel20260927/Highland_ThornCrown_BakeSource.blend.rebuild",
+   "sha256": "a4019871decaee2704a3a044c9f6016bd5181487c115ea2491fb5a492083b1f9",
+   "dependencies": [],
+   "recipe_sha256": "80414df39ae7da988f7f99153c36144d5e0b52b1d910aa4fdc08f586d8e1ff85",
+   "original_stream": "799774ee056c67e6225e0b23b609b92ab9e4ac6ad84ae521d7c6b4d78e635c79",
+   "original": "97ab83f897b2077bd18bbf6e9edbf21d961afd0c2eb8fb4ab42eb5ce2a3648ac",
+   "old_bytes": 298525978,
+   "new_bytes": 4959414,
+   "old_alloc": 298528768,
+   "new_alloc": 4960256
+  },
+  "HighlandClaymoreMeshy20260922/ThornCrownPommel20260927/Highland_ThornCrown_Editable.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/ThornCrownPommel20260927/Highland_ThornCrown_Editable.blend.rebuild",
+   "sha256": "d07210fb2351e0df9129f1d28c822ca819bdaabda39e1b2ec5374c4a56bf12e2",
+   "dependencies": [],
+   "recipe_sha256": "4b9d008c9d3b4b6e8542f360293ae2da4349e361d360dd75205aeb8fa74dbb20",
+   "original_stream": "019e9148766b3039c999c0e260016c6a4a160e33a3ed58d558800bbabba6cff3",
+   "original": "ae564234ea8675963fc257bede290dac0cba7853f3aadc20703830ac22887216",
+   "old_bytes": 297819978,
+   "new_bytes": 4253892,
+   "old_alloc": 297820160,
+   "new_alloc": 4255744
+  },
+  "HighlandClaymoreMeshy20260922/ThornCrownPommel20260927/Highland_ThornCrown_MenuIcon.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/ThornCrownPommel20260927/Highland_ThornCrown_MenuIcon.blend.rebuild",
+   "sha256": "2466b71c5d5b536d4af0c0c0f214a6e96a323588c0cbeda15482fc6f9ef24926",
+   "dependencies": [],
+   "recipe_sha256": "c7e2dead25b360c815ec0612283e65b119a147205cbf7d67ac9be56c6a31aeb7",
+   "original_stream": "d9b3a5b8a36362047cdef6c4f72ad3009947e13a90a494b8b076bfc0e5b25147",
+   "original": "d5f7cc68510440a8d00a72983b60c38f9c9bc58a272afde27f99f16ed408bf31",
+   "old_bytes": 307334251,
+   "new_bytes": 5747385,
+   "old_alloc": 307335168,
+   "new_alloc": 5750784
+  },
+  "HighlandClaymoreMeshy20260922/WedgeSpineJunctionR4_20261106/Highland_RidgePiercer_LowSeat_Editable.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/HighlandClaymoreMeshy20260922/WedgeSpineJunctionR4_20261106/Highland_RidgePiercer_LowSeat_Editable.blend.rebuild",
+   "sha256": "f8f3ccd6ef2ae2d8299acdaccc1d9878e50205877c05cf4896bbc44ce6a18bd2",
+   "dependencies": [],
+   "recipe_sha256": "dd881148a707f5e75296cf9e77d7e1d74802fbef2bd8cef8df1c413e1602bf26",
+   "original_stream": "cb961c9731e6a97960c7267061ad9eb031fd20f7d0d74eb9ff3d77e9b38b852a",
+   "original": "bb6453607b2fa1355814b38f3d9b5207b36476c689ff9eecdc7079cb8967e0e3",
+   "old_bytes": 511189733,
+   "new_bytes": 10847968,
+   "old_alloc": 511193088,
+   "new_alloc": 10850304
+  }
+ },
+ "description": "高地双手剑按剑刃、接合、护手、剑首保留各稿。合法原件、选定造型和现役导出保持原路径。",
+ "shared": {},
+ "groups": {
+  "Broadblade20260922": [
+   "HighlandClaymoreMeshy20260922/Broadblade20260922/HighlandClaymore_Broadblade_Editable.blend",
+   "HighlandClaymoreMeshy20260922/Broadblade20260922/HighlandClaymore_Broadblade_MenuIcon_Editable.blend"
+  ],
+  "BroadbladeThicknessV2_20260922": [
+   "HighlandClaymoreMeshy20260922/BroadbladeThicknessV2_20260922/Highland_Broadblade_ThickV2_Editable.blend",
+   "HighlandClaymoreMeshy20260922/BroadbladeThicknessV2_20260922/Highland_Broadblade_ThickV2_MenuIcon_Editable.blend"
+  ],
+  "ClovenGuard20260922": [
+   "HighlandClaymoreMeshy20260922/ClovenGuard20260922/Highland_ClovenGuard_Editable.blend",
+   "HighlandClaymoreMeshy20260922/ClovenGuard20260922/Highland_ClovenGuard_MenuIcon_Editable.blend"
+  ],
+  "ClovenSurface20261002/BladeMetal20261002": [
+   "HighlandClaymoreMeshy20260922/ClovenSurface20261002/BladeMetal20261002/Highland_ClovenGuard_BladeMetal20261002_Editable.blend"
+  ],
+  "ClovenSurface20261002": [
+   "HighlandClaymoreMeshy20260922/ClovenSurface20261002/Highland_ClovenGuard_ArcSurface20261002_Editable.blend"
+  ],
+  "Integration": [
+   "HighlandClaymoreMeshy20260922/Integration/Highland_Original_Editable.blend",
+   "HighlandClaymoreMeshy20260922/Integration/HighlandClaymore_MenuIcons_Editable.blend",
+   "HighlandClaymoreMeshy20260922/Integration/HighlandClaymore_Modular_Editable.blend"
+  ],
+  "JunctionBlendV5_20260927": [
+   "HighlandClaymoreMeshy20260922/JunctionBlendV5_20260927/Highland_ContinuousJunctionV5_Editable.blend"
+  ],
+  "RicassoSeat20260924": [
+   "HighlandClaymoreMeshy20260922/RicassoSeat20260924/Broadblade_Ricasso_Editable.blend",
+   "HighlandClaymoreMeshy20260922/RicassoSeat20260924/Cloven_Ricasso_Editable.blend",
+   "HighlandClaymoreMeshy20260922/RicassoSeat20260924/HighlandClaymore_Ricasso_Editable.blend"
+  ],
+  "RidgePiercerRootV2_20260927": [
+   "HighlandClaymoreMeshy20260922/RidgePiercerRootV2_20260927/Highland_RidgePiercer_RootV2_Editable.blend",
+   "HighlandClaymoreMeshy20260922/RidgePiercerRootV2_20260927/Highland_RidgePiercer_RootV2_MenuIcon_Editable.blend"
+  ],
+  "ThornCrownPommel20260927": [
+   "HighlandClaymoreMeshy20260922/ThornCrownPommel20260927/Highland_ThornCrown_Assembly.blend",
+   "HighlandClaymoreMeshy20260922/ThornCrownPommel20260927/Highland_ThornCrown_BakeSource.blend",
+   "HighlandClaymoreMeshy20260922/ThornCrownPommel20260927/Highland_ThornCrown_Editable.blend",
+   "HighlandClaymoreMeshy20260922/ThornCrownPommel20260927/Highland_ThornCrown_MenuIcon.blend"
+  ],
+  "WedgeSpineJunctionR4_20261106": [
+   "HighlandClaymoreMeshy20260922/WedgeSpineJunctionR4_20261106/Highland_RidgePiercer_LowSeat_Editable.blend"
+  ]
+ },
+ "held": {},
+ "inputs": {},
+ "revision": "20261229-0013",
+ "proof": "Proof/HighlandClaymoreMeshy20260922"
+}

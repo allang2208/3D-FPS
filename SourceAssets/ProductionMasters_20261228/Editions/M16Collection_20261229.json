@@ -1,0 +1,1613 @@
+{
+  "project": "M16Collection_20261229",
+  "revision": "Consolidation-20261229-2005",
+  "description": "M16A2 与 M4/M16 插匣接触",
+  "primary": [
+    "M16UniversalAttachments20260920",
+    "M16Refinement20260920",
+    "M16M4Insert20260920",
+    "M16RemovalMelee20260920",
+    "M4M16ReloadGripFix20260925",
+    "M16SprintDoorWrist20261002",
+    "M16OpticSeat20261015"
+  ],
+  "sources": {
+    "M4M16ReloadGripFix20260925/M4Animations/A_M4_ExtContact_reload.blend": {
+      "sha256": "ec7f029b365814095b7b844824aa599cc1bbf4514cad16d50cf0502c0773e7a4",
+      "original": "58f5750fc5100f04806200de811cf35a45f1f129b5f3d05f097bd69d6dd9225c",
+      "original_stream": "8082d0d498168ad5b5bcf153980eca7b9d304f9759d4f3625fe8d776b9182cb9",
+      "bytes": 92972249,
+      "recipe": "ProductionMasters_20261228/Recipes/M4M16ReloadGripFix20260925/M4Animations/A_M4_ExtContact_reload.blend.rebuild",
+      "recipe_sha256": "6c4a108a401702f988056c7f3af1d1708a6b4b4d495c887f23f01b78ef2bd5ac",
+      "images": 24,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M4M16ReloadGripFix20260925/M4Animations/A_M4_ExtContact_reload_empty.blend": {
+      "sha256": "07c3dd0c6d777a783734050cd5fbf7356e18b52b04562f5d3176fdc70333efe3",
+      "original": "deec3d9fb5a9222251b770f15400d4bc0f7f66496e32bc1be5298bcb33d7abe1",
+      "original_stream": "8a2b1f3922892c95075f34814efc01e721b5287043a17616254ec2b1c502c272",
+      "bytes": 85770920,
+      "recipe": "ProductionMasters_20261228/Recipes/M4M16ReloadGripFix20260925/M4Animations/A_M4_ExtContact_reload_empty.blend.rebuild",
+      "recipe_sha256": "994c0e7b9d6663ff2756a9ff3421bb188424fdc07baf7232081b7795a372b4f2",
+      "images": 24,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M4M16ReloadGripFix20260925/m16_cache/vertical/A_M16_vertical_reload.blend": {
+      "sha256": "5e5aafb2826ed54c911d8ef62ede9e89b78071a4fe9f82b6bfee581501274459",
+      "original": "612921e14ea05aa7a281269663631789240ff5e81a662612c62919b8e9d361d5",
+      "original_stream": "1c3de426dc135701c6e25a48f0783d743c516fa31ceaeb61da7d17b3ea3f14fd",
+      "bytes": 150796117,
+      "recipe": "ProductionMasters_20261228/Recipes/M4M16ReloadGripFix20260925/m16_cache/vertical/A_M16_vertical_reload.blend.rebuild",
+      "recipe_sha256": "07e673782657a1306768c2dd122a7dc1bcc931120e531c76ba0681272188e339",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M4M16ReloadGripFix20260925/m16_cache/vertical/A_M16_vertical_reload_empty.blend": {
+      "sha256": "c49d075feb25f120f82364922e9bcf86a0a23f771c736dbfad0ba745c62391db",
+      "original": "a9a1d6b75ab1b86ab34142c815173c4c717bb0b58908fbaafc7189afca9c01c3",
+      "original_stream": "ff0076cd71ee86fea750f605ba670252992a1c679d7459377b38d5a278d4d78a",
+      "bytes": 157877656,
+      "recipe": "ProductionMasters_20261228/Recipes/M4M16ReloadGripFix20260925/m16_cache/vertical/A_M16_vertical_reload_empty.blend.rebuild",
+      "recipe_sha256": "ad3d29132f9bcb588591a5ab833b0130db39583dc50919d15a552a57eaedc51f",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M4M16ReloadGripFix20260925/m16_cache/prism/A_M16_prism_reload.blend": {
+      "sha256": "732126d494f79bee8117fd95fda9c7fbf4d40ea6becdb966b8af298a21f496ad",
+      "original": "892f8a165ba91ec70eabe8801fdbfbcc9394644e61d4044955ff836b0bab31f6",
+      "original_stream": "a1b317862f451efd6be874ab6932772e52fefc0e51926c05461fa54900d375b4",
+      "bytes": 201220023,
+      "recipe": "ProductionMasters_20261228/Recipes/M4M16ReloadGripFix20260925/m16_cache/prism/A_M16_prism_reload.blend.rebuild",
+      "recipe_sha256": "07318c4273109433dfeb02d7dffaf2de766230e993c636253ed250930b86940c",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M4M16ReloadGripFix20260925/m16_cache/prism/A_M16_prism_reload_empty.blend": {
+      "sha256": "59cd09238125b0f5b86a56daab35e0f425e9a2c85186ba4f376a8cbcf3f78cb3",
+      "original": "b3a9dcd4e45594133edf244226f3bfb599ecc9f86193850effea42566e04b8e2",
+      "original_stream": "13da4461f9342cc9d9568d64c09339e078379c501ef019468979078001028135",
+      "bytes": 208285599,
+      "recipe": "ProductionMasters_20261228/Recipes/M4M16ReloadGripFix20260925/m16_cache/prism/A_M16_prism_reload_empty.blend.rebuild",
+      "recipe_sha256": "48baa71cffc801ec1f0841ed54517afcbff963cc2a29365f3a7a11c1efa22fda",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M4M16ReloadGripFix20260925/m16_cache/canted/A_M16_canted_reload.blend": {
+      "sha256": "731f35ccfb9aa3891f15229d86a58d2eedacbf5de983f3c17c9ce9b7c03663b3",
+      "original": "0a72ee5d9de14451e814b8bf27dd32b5fbaccd8ab3173897187a385f3d431436",
+      "original_stream": "cfa6fbe255de274f7293bc9c61df485bd2f0df4a824df84a35b66bc12b19ee33",
+      "bytes": 176077022,
+      "recipe": "ProductionMasters_20261228/Recipes/M4M16ReloadGripFix20260925/m16_cache/canted/A_M16_canted_reload.blend.rebuild",
+      "recipe_sha256": "68b212d4a999157619167614023ecb734c34afea4f945dffee317b6822397597",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M4M16ReloadGripFix20260925/m16_cache/canted/A_M16_canted_reload_empty.blend": {
+      "sha256": "ec76db3c1706a3cc240d88dd7ac7bc902bda2105b6df103282a01a740340d983",
+      "original": "9e09c5d7db2f59b3cfb3012430b2ee557d8db89f9a5a64c7ecf0b60f8292fa84",
+      "original_stream": "9014037b7891bb0e555edb9bdf14d4f2b44030d81518f94afc133008b208b7fb",
+      "bytes": 183069493,
+      "recipe": "ProductionMasters_20261228/Recipes/M4M16ReloadGripFix20260925/m16_cache/canted/A_M16_canted_reload_empty.blend.rebuild",
+      "recipe_sha256": "b1961dfefbad5757ee6650302334f1ea19c0e2a9497a8e3438386723d4e1b1fc",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M4M16ReloadGripFix20260925/m16_cache/base/A_M16_reload.blend": {
+      "sha256": "b8dad7fbc65fdaf5cad680d83bbb5e1ea9417f382129b7f218a764170617ec96",
+      "original": "7f151d248e91bdabb9b37439b5e445ee8bf1d7ec9771e1ff717321bea8c9a758",
+      "original_stream": "28e1674c0ab09240cd6c2b6dba8e126482605ae44212906986bf5780649f798f",
+      "bytes": 106532976,
+      "recipe": "ProductionMasters_20261228/Recipes/M4M16ReloadGripFix20260925/m16_cache/base/A_M16_reload.blend.rebuild",
+      "recipe_sha256": "b353f8fadea1bea3cb7aafa4970bd2634b29715f28bb17497bf5903945ce44e1",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M4M16ReloadGripFix20260925/m16_cache/base/A_M16_reload_empty.blend": {
+      "sha256": "68534a0ed5def70e710f285613e6129dfb5640cab1380d10256b864df452e30f",
+      "original": "e88a5b29d8324585665d1b68f36001112197afa4ddf0eb1a2f5ff2937959b0ee",
+      "original_stream": "d584b278b12874e9e69615724a948b3dda933e0cbbd6639a33a4b78b226b7589",
+      "bytes": 113493581,
+      "recipe": "ProductionMasters_20261228/Recipes/M4M16ReloadGripFix20260925/m16_cache/base/A_M16_reload_empty.blend.rebuild",
+      "recipe_sha256": "09b7f0c57887f28d1fb8368f06f2303b743f4fac0d7e90f8908620c4e35346e9",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M4M16ReloadGripFix20260925/m16_cache/angled/A_M16_angled_reload.blend": {
+      "sha256": "91a126c0e43ab6d80223e36170084977bd6187397fb5f2597937b1cf9b59c2db",
+      "original": "b42d43dc12b80a4b4a02b420bbc8a3bcfe29e15baf106ce42396f6b49910a984",
+      "original_stream": "254c432aa373b88d050c93df85173c440d63f64b010c837af58c39ae07a16d7e",
+      "bytes": 226507326,
+      "recipe": "ProductionMasters_20261228/Recipes/M4M16ReloadGripFix20260925/m16_cache/angled/A_M16_angled_reload.blend.rebuild",
+      "recipe_sha256": "a5a47d2f5e0d4bff5a50ed0274a483e0bfc1973be74498b879531e08aa9ad984",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M4M16ReloadGripFix20260925/m16_cache/angled/A_M16_angled_reload_empty.blend": {
+      "sha256": "aeb973a65da362e301f214865ffab68c0ef42bf337b66bb83f3864ecd47f0cf4",
+      "original": "342603346bc3e94af428957202a29f66d0cea5b19c3833644970347aa274993c",
+      "original_stream": "20a3c8d2c03d6568df96d85d89a065d6618cdc0692b35f93a35f36ac148616a4",
+      "bytes": 233620118,
+      "recipe": "ProductionMasters_20261228/Recipes/M4M16ReloadGripFix20260925/m16_cache/angled/A_M16_angled_reload_empty.blend.rebuild",
+      "recipe_sha256": "cbcda92f16489045db8bb7fddbacc02733094448c610b17d0ed1d7f7cc614bcf",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16UniversalAttachments20260920/M16_angled_Animations_Editable.blend": {
+      "sha256": "af7663520b01b9cce6f817eef513f9c10748452cab7e939f55500b595ca7fcca",
+      "original": "b736f8cc18706ad6331d6a4589af8412a2cbe0d5222293dfa3edab62bbb07c65",
+      "original_stream": "96597ef7c79bf38cfcc0f26822b90a9ebbecf851d0500e8a2804ce5101c10c3d",
+      "bytes": 214664118,
+      "recipe": "ProductionMasters_20261228/Recipes/M16UniversalAttachments20260920/M16_angled_Animations_Editable.blend.rebuild",
+      "recipe_sha256": "e589e79ce718e83b7e0cfe40f3ebbf3cd951b039609cff048e17fe50c1ded028",
+      "images": 29,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16UniversalAttachments20260920/M16_canted_Animations_Editable.blend": {
+      "sha256": "067a1ed41a755268b46df7febe0d0ee39481e6f070b7ab71c81fa6993104c9e3",
+      "original": "17f6e4b607148f367badc87d27ec5e735aef354603cde211d8a3390f03b8fde5",
+      "original_stream": "3dcfc8c313e5345fa21174306e55c608c3cd20ad06dfd585b8581a996b0111cf",
+      "bytes": 164076868,
+      "recipe": "ProductionMasters_20261228/Recipes/M16UniversalAttachments20260920/M16_canted_Animations_Editable.blend.rebuild",
+      "recipe_sha256": "fb10822820d01fdaea52b5e26e067868098d1fb68fb2c0b2ce7de17ce8522840",
+      "images": 29,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16UniversalAttachments20260920/M16_CommonAttachments_Editable.blend": {
+      "sha256": "668975c76eb02226cfaf73f9eb9deecf6620e44cc1722016817050cae9973fc2",
+      "original": "57d6066f13c37f514f9c2fdac1d21d9acd41f6f9bf2af5aaf7539c6f9a7036f1",
+      "original_stream": "a2aa188501981f56dc857365548a4099cef1eaf1e9c4f0fe06cd3c3895f835d2",
+      "bytes": 95290335,
+      "recipe": "ProductionMasters_20261228/Recipes/M16UniversalAttachments20260920/M16_CommonAttachments_Editable.blend.rebuild",
+      "recipe_sha256": "dd2094a8a174d5d185c28c8f99efcca1abf27cd01c1782291e4701b1537e7e6a",
+      "images": 5,
+      "dependencies": [
+        "CoreStock20260914/Meshy0914005605/Textures/BaseColor.png",
+        "CoreStock20260914/Meshy0914005605/Textures/Normal_Game.png",
+        "LPVO1to6X20260911/T_LPVO_Normal.png",
+        "LargeDrumUpgrade20260920/M4/Textures/T_M4_Drum_BaseColor.png",
+        "LargeDrumUpgrade20260920/M4/Textures/T_M4_Drum_Normal.png",
+        "MeshyPerformanceStock20260913/Textures/BaseColor.png",
+        "MeshyPerformanceStock20260913/Textures/Normal.png",
+        "PanoramicRedDot20260911/GameIntegration/T_Panoramic_Normal.png",
+        "PrismScope2X20260911/MachinedControls/T_Scope2X_Normal.png",
+        "ReferenceSuppressor5080_20260913/GameIntegration/Textures/T_TacticalSuppressor_Normal.png",
+        "StableAntiSlipRearGrip20260913/Selected91727/T_StableAntiSlipRearGrip_BaseColor.png",
+        "StockRefresh20260914/TacticalTelescopic/Textures/BaseColor.png",
+        "StockRefresh20260914/TacticalTelescopic/Textures/Normal_Game.png",
+        "TacticalDevices20260913/HunyuanV3/flashlight/T_flashlight_Normal.png",
+        "TacticalVerticalForegrip20260919/Integration/M4/Export/Textures/T_TacticalVerticalForegrip_BaseColor.png",
+        "TacticalVerticalForegrip20260919/Integration/M4/Export/Textures/T_TacticalVerticalForegrip_Normal.png"
+      ]
+    },
+    "M16UniversalAttachments20260920/M16_drum_Animations_Editable.blend": {
+      "sha256": "eb9953143d00b4be810e7df855f61b5225ce8d6d00962ad817e18be555121f62",
+      "original": "7ce6640368b9475f1a5d149338a7814ac7344ed36e1e0c3d1fcfba5d5c1be6f4",
+      "original_stream": "f03b8fe2591f327b02e52a0f59765711123ae111094bab0e4cd6c4f91f4db778",
+      "bytes": 113713099,
+      "recipe": "ProductionMasters_20261228/Recipes/M16UniversalAttachments20260920/M16_drum_Animations_Editable.blend.rebuild",
+      "recipe_sha256": "2ab0b52ac5b4cdf67aa03bfbb89aafc9361a969714a1397360da932359da5ab2",
+      "images": 29,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16UniversalAttachments20260920/M16_prism_Animations_Editable.blend": {
+      "sha256": "615056dacab9a591ee3c44771d5f453c37b121d3e483c2850fe9dffb27d3e1fe",
+      "original": "0a2ee388bbbd1346972a82e2a02b80521f8df4e95deb67bae4c9f337d9173078",
+      "original_stream": "98a96c4ba76808a7d4cf5d9d05ef3ac03e17448618c65ca9816f32a8b6a985ca",
+      "bytes": 189358933,
+      "recipe": "ProductionMasters_20261228/Recipes/M16UniversalAttachments20260920/M16_prism_Animations_Editable.blend.rebuild",
+      "recipe_sha256": "04a8e743c9ae561c0cb1884923da187bded7e434472c4423fde975d2c0daa4e9",
+      "images": 29,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16UniversalAttachments20260920/M16_vertical_Animations_Editable.blend": {
+      "sha256": "f4ed17d590a06fd8f0a0f9d4b8e43c6837d9756d7b1856126fb7109240fcde8d",
+      "original": "2c6d974af3c37c250b838aac99f85526e69644f0da591e50c37c1234249db43b",
+      "original_stream": "9bd3cb20dceac16112c214eb3895065099827543d806410345796a30d8b2d6f5",
+      "bytes": 138999399,
+      "recipe": "ProductionMasters_20261228/Recipes/M16UniversalAttachments20260920/M16_vertical_Animations_Editable.blend.rebuild",
+      "recipe_sha256": "9469835ea398c514b25ec6744d683453cf8cb784cea39549b038916e215eddd1",
+      "images": 29,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16UniversalAttachments20260920/Icons/ue_m16a2_magazine_ext_mag.blend": {
+      "sha256": "27e5377179024b02066fb18df3d4ae6e070ffcee37aed33a96f0ef6c2c957c77",
+      "original": "f34b42d03754a60c30af3d5a9486c16c4e4a8b251598caa28aafb3e20c626db8",
+      "original_stream": "cdf7260fb15bbdf23bc8877e6c28d4c29d7dfbeedc988370e3b4a5a7070ba6c7",
+      "bytes": 92212279,
+      "recipe": "ProductionMasters_20261228/Recipes/M16UniversalAttachments20260920/Icons/ue_m16a2_magazine_ext_mag.blend.rebuild",
+      "recipe_sha256": "2e47f8948dbf02b0ba09e83d2f7da5e6ed723629d948c6e33ad77c41d44d4d4c",
+      "images": 37,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16UniversalAttachments20260920/Icons/ue_m16a2_magazine_false.blend": {
+      "sha256": "ce268940078f8ff957933c55ba24d9d2e1218dc9ca840b34ba0fe46f33b081fa",
+      "original": "a8c89785afbed392d5167ece5dcd76a739036c1df60440ced3f3bc5d2a2d8b0b",
+      "original_stream": "ded92fb9642265efb62d678f4443442235d1f43fb7409eacf39e0495a5412c63",
+      "bytes": 92188454,
+      "recipe": "ProductionMasters_20261228/Recipes/M16UniversalAttachments20260920/Icons/ue_m16a2_magazine_false.blend.rebuild",
+      "recipe_sha256": "e3f3b8bc335194df61ace29496eeb947333988aba853997c8a8458a198b7b0ea",
+      "images": 33,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16UniversalAttachments20260920/Icons/ue_m16a2_muzzle_false.blend": {
+      "sha256": "15350fb338c25a91aa582d7800fdfc85f8f8295ec1873dc0201b96c4d4a68edf",
+      "original": "2b5a099b98e855ffb6c3a1834f289224fd460a859bde7208168cdf26c79d0421",
+      "original_stream": "72665874f2cf75dfab6d98873859d8e07286f82b5c89e83d2092feb093725678",
+      "bytes": 92141305,
+      "recipe": "ProductionMasters_20261228/Recipes/M16UniversalAttachments20260920/Icons/ue_m16a2_muzzle_false.blend.rebuild",
+      "recipe_sha256": "b1c985b9300cd0862f5997131f9a6f5b0fd348f42000a7305f7c0349f4ccf46a",
+      "images": 33,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16UniversalAttachments20260920/Icons/ue_m16a2_optic_false.blend": {
+      "sha256": "c78bbfbbbc40075ad1b881ef177e02562cbcdefd4da721466a4fc3e030e7e0d7",
+      "original": "093d2ca04e71b5939c446af9adb8bd05b09a1dcc35b2b8644a0f30a4bdb1a13d",
+      "original_stream": "5544f824139bf04e195e138a24911a30595fd6a7628f962fa57e55d134a63cc2",
+      "bytes": 92185684,
+      "recipe": "ProductionMasters_20261228/Recipes/M16UniversalAttachments20260920/Icons/ue_m16a2_optic_false.blend.rebuild",
+      "recipe_sha256": "3eebbd89cd8797c3960a077ca8d58bd52377eca5a1221b6f3a507cc5b32e4215",
+      "images": 33,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16UniversalAttachments20260920/Icons/ue_m16a2_reargrip_false.blend": {
+      "sha256": "d64946ddea98686e06dc261823caedec86dece0def60e5ae296f383c507d1108",
+      "original": "c999bb135b3cf235a2fae0d58575eda8af4e66e3866137594b4b25c7cb70c8c5",
+      "original_stream": "a905172ba62f5cb42c36ee4b060d255615573f56bf0de2156ad8e80dc9b80027",
+      "bytes": 92150165,
+      "recipe": "ProductionMasters_20261228/Recipes/M16UniversalAttachments20260920/Icons/ue_m16a2_reargrip_false.blend.rebuild",
+      "recipe_sha256": "52b44a5e74176d4052c7dacc9e9cab9d77df53c9dc249e9beb88ae6a4047f731",
+      "images": 33,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16UniversalAttachments20260920/Icons/ue_m16a2_stock_false.blend": {
+      "sha256": "6544fb16c97374e35274a4520ae2f2635b236d8610f407492d799d649dc983fd",
+      "original": "59a97750e7529f1fd270026dd0f56a14bc32bc8dd703aca21f58b47ed045b8d9",
+      "original_stream": "965440c763ad022bb01515f554e73f42e1d03260058da72b88249a829f19d1d5",
+      "bytes": 92174966,
+      "recipe": "ProductionMasters_20261228/Recipes/M16UniversalAttachments20260920/Icons/ue_m16a2_stock_false.blend.rebuild",
+      "recipe_sha256": "1ee005cfdfdd5bb02dea389c8083102854ddbd200c565bff3c3204abf5df0d8a",
+      "images": 33,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16UniversalAttachments20260920/Icons/ue_m16a2_underbarrel_false.blend": {
+      "sha256": "598651c621f4cc6f3ff69d51e1fd472ba4f13f06db5dec96dd392e0904156a02",
+      "original": "cc49853173364ace11c94dafc17468cf5143721c268868c7a405028854ff0859",
+      "original_stream": "bc38cff33319d0f6e84ae85156046febe5bd115a91a5140efc709f730f66c25a",
+      "bytes": 92448486,
+      "recipe": "ProductionMasters_20261228/Recipes/M16UniversalAttachments20260920/Icons/ue_m16a2_underbarrel_false.blend.rebuild",
+      "recipe_sha256": "b8c31be5ab89ed3f1c1efe276cf77b5c4be7ae41656f1e21e4a8e90ed3cb818f",
+      "images": 33,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16SprintDoorWrist20261002/Sprint/Vertical/M16_SprintLeftCopy_Vertical_20261002.blend": {
+      "sha256": "ae5743dec9ce9364af60c93c8d13e9bce68db6c30e5521c488a7f7d8ce24a905",
+      "original": "f34e9585bda0af3b4857bf1608efc71348ad0c1d15a42e3e1ca969f22be18113",
+      "original_stream": "c399392d2c31903d73038bdd076a2c6a589982271152db564e9bb4c4246870e4",
+      "bytes": 140223781,
+      "recipe": "ProductionMasters_20261228/Recipes/M16SprintDoorWrist20261002/Sprint/Vertical/M16_SprintLeftCopy_Vertical_20261002.blend.rebuild",
+      "recipe_sha256": "f326ce320bbc0414412e78e43f2f4c3a23bc6f6483a192c0bc537797343a35c8",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16SprintDoorWrist20261002/Sprint/Prism/M16_SprintLeftCopy_Prism_20261002.blend": {
+      "sha256": "e17343cfe83759eb763cf8816e16e4df3696ef08b5569fb120f70fbf44e20a9f",
+      "original": "d2981418e84c88d70da5366fb6a0d4149254f0ad9f453667f8d3748eb956758c",
+      "original_stream": "b24d4277f6bb2fab975f943baabf6d786784d15a9fc3ae7e49086a16c733c17e",
+      "bytes": 190650546,
+      "recipe": "ProductionMasters_20261228/Recipes/M16SprintDoorWrist20261002/Sprint/Prism/M16_SprintLeftCopy_Prism_20261002.blend.rebuild",
+      "recipe_sha256": "98c49454d0351ffad8149a204520ede4f37c9885ce9f169031ca1a61c2dccc90",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16SprintDoorWrist20261002/Sprint/Drum/M16_SprintLeftCopy_Drum_20261002.blend": {
+      "sha256": "bb36a452d2a67138092787763260071d5d341089081a3111672fff46f7855bd3",
+      "original": "0eb2a6520383b521c551d9609b63d6a78191ebce9fe9bc885e81dda62dbc1dec",
+      "original_stream": "154514fd7d1d13b5f9f970054eb04a9280318fb91381c1d7890746d8ad00fe79",
+      "bytes": 115059783,
+      "recipe": "ProductionMasters_20261228/Recipes/M16SprintDoorWrist20261002/Sprint/Drum/M16_SprintLeftCopy_Drum_20261002.blend.rebuild",
+      "recipe_sha256": "cc83e0dc902313ac20f41df413608b8afc1f11c5e32ef51ab487ee3a09c2db70",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16SprintDoorWrist20261002/Sprint/Canted/M16_SprintLeftCopy_Canted_20261002.blend": {
+      "sha256": "e5cdf9e229cf0de5fbf12778affd6b0fde1fb33fdf1a0b4767891431f275a28a",
+      "original": "cfb9f28b20d9678125eea39c9fdef665e94b5a9838339abac79bc8fe1100c2e3",
+      "original_stream": "51dac4e8c3a0c2a5399a580f5e0e3f802740b27c8b3ac2650c165d824ac0da16",
+      "bytes": 165436523,
+      "recipe": "ProductionMasters_20261228/Recipes/M16SprintDoorWrist20261002/Sprint/Canted/M16_SprintLeftCopy_Canted_20261002.blend.rebuild",
+      "recipe_sha256": "9fad53ed1643346da9f787faeb6a7415249d735502c9fdd328fc78d91ae7a76f",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16SprintDoorWrist20261002/Sprint/Base/M16_SprintLeftCopy_Base_20261002.blend": {
+      "sha256": "4d74d3c2c4ff716ac013515cc127826b5638df408e5e9810ee4fcf5122ef026b",
+      "original": "264726f8d159f600fe6d9d871695377eca3da07327f3be501724e08aeca015ae",
+      "original_stream": "e215f97e7628456e732a2fe3fbc120c3a4b8442f72517eba570e85a5db44d682",
+      "bytes": 96135414,
+      "recipe": "ProductionMasters_20261228/Recipes/M16SprintDoorWrist20261002/Sprint/Base/M16_SprintLeftCopy_Base_20261002.blend.rebuild",
+      "recipe_sha256": "b5c8b9993a73b900185b3ab72551e4d795c2ffe3ca0be48a11d46b79e48aa13d",
+      "images": 29,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16SprintDoorWrist20261002/Sprint/Angled/M16_SprintLeftCopy_Angled_20261002.blend": {
+      "sha256": "e712a144c62769620b28e27efea138154998e17d4dca41406751d956efab5a1a",
+      "original": "354f0df8f984c4587a774b37a929e1374d8a65b08901dd0204f3696ccd4c30b9",
+      "original_stream": "ebbc7356e100598c7ef13193ff1204f40606dc33f4615ffe453a614bbd61c70a",
+      "bytes": 215833209,
+      "recipe": "ProductionMasters_20261228/Recipes/M16SprintDoorWrist20261002/Sprint/Angled/M16_SprintLeftCopy_Angled_20261002.blend.rebuild",
+      "recipe_sha256": "fe5ccdfcd0f16989616395c80fa6da6e030c6ca7ac14aa6bf3c5ce12d2327390",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16RemovalMelee20260920/Animations/vertical/A_M16_vertical_QuickCombat.blend": {
+      "sha256": "282a50a0bc3ad2f85c299570eaf6ea866d275986801f93f31ca7a7a829e91589",
+      "original": "1039b16bb7e617ce86fd639bd96fae5635d99eefa241817900decc6fc19a916b",
+      "original_stream": "870fb729aead03a3d57bfec1ebb100171180672c28f9aa497dee091b9dbd7abc",
+      "bytes": 140171629,
+      "recipe": "ProductionMasters_20261228/Recipes/M16RemovalMelee20260920/Animations/vertical/A_M16_vertical_QuickCombat.blend.rebuild",
+      "recipe_sha256": "ab1c94cb7798af6ac01f6f157cd469738d9fb750fe5a2846a9314df39b7cf1f8",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16RemovalMelee20260920/Animations/vertical/A_M16_vertical_reload.blend": {
+      "sha256": "ec1b57ebdca2cbf3ea56d83a66276ff160e8ad61e60d749107396faa4768648e",
+      "original": "ab8568f8c946ea880419c3ba14a5c50bc999a83a7c1e732477a868f20fc391fd",
+      "original_stream": "3f91db01793c3eb720c66fc8d2f3e99a5576017104b98234cde45507d22a6322",
+      "bytes": 147509507,
+      "recipe": "ProductionMasters_20261228/Recipes/M16RemovalMelee20260920/Animations/vertical/A_M16_vertical_reload.blend.rebuild",
+      "recipe_sha256": "1a1c84c21b55ece8a762b61d4ef1c7ad11eecf49abaf689d873a0162ffd1883f",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16RemovalMelee20260920/Animations/vertical/A_M16_vertical_reload_empty.blend": {
+      "sha256": "2888a97e0384eb4913b107a3c6456bf796645edeb96bd12862500c38ca7dbc6c",
+      "original": "afc8c0abd094bd11032404bf981aa9cbd35ba03b7354fc1ad00760f16f44f129",
+      "original_stream": "13d367fdb926cd4fb26a0445276b7440078dca5bd9017335ebf54ec6bbba4b81",
+      "bytes": 153622641,
+      "recipe": "ProductionMasters_20261228/Recipes/M16RemovalMelee20260920/Animations/vertical/A_M16_vertical_reload_empty.blend.rebuild",
+      "recipe_sha256": "76c7ddf90bf5a9587e3583977beaae60a8c98c1c73a1cbedf29013580c3d18ac",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16RemovalMelee20260920/Animations/prism/A_M16_prism_QuickCombat.blend": {
+      "sha256": "f938e8a70c8ef3fde413e71a2fca2960b515ffee6f8f2dc6d8f79de64fa09cba",
+      "original": "a2370445016f1e3e82fe006a7d8203b55b7753510a16abb8b0306bc645cb98b0",
+      "original_stream": "cb96fcb4163303ad01823444696b5275aa1cfd454d53b9b09ccebabdb6f579ef",
+      "bytes": 190548147,
+      "recipe": "ProductionMasters_20261228/Recipes/M16RemovalMelee20260920/Animations/prism/A_M16_prism_QuickCombat.blend.rebuild",
+      "recipe_sha256": "eccc710c0d6a250a37e851c6bfe40dd04c0353b5a11df8de6fd454ef6eee3f6f",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16RemovalMelee20260920/Animations/prism/A_M16_prism_reload.blend": {
+      "sha256": "34b71e9b6ca0c009104009a43442ceb8ec86d28b446b789375da2f2fbe109c0a",
+      "original": "b174cea65af7e28ce532a5185c5b10122cd3dcf51f0dc1de7b4a34cd02f722c7",
+      "original_stream": "13260e9d1d61e7af0485ffaa4a51048e8768760082e49977c65f3cd2efc28783",
+      "bytes": 198267358,
+      "recipe": "ProductionMasters_20261228/Recipes/M16RemovalMelee20260920/Animations/prism/A_M16_prism_reload.blend.rebuild",
+      "recipe_sha256": "c4674e8e60aeec6ed330c1c3c1083042de8482634690ada727f579ad4c6e47b0",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16RemovalMelee20260920/Animations/prism/A_M16_prism_reload_empty.blend": {
+      "sha256": "5e1776af3c1add5c244d6583af49477afc206c6dfe03f84e91a4479830b4f3f5",
+      "original": "62ef30bd33ca5f071a9107d51ba5170d917f4954fe2ddf8589d1fab1c2a190eb",
+      "original_stream": "f124bd447e244d712f154d7b713527605b6efcb773fc8f2a973c7c249e8a7171",
+      "bytes": 204131337,
+      "recipe": "ProductionMasters_20261228/Recipes/M16RemovalMelee20260920/Animations/prism/A_M16_prism_reload_empty.blend.rebuild",
+      "recipe_sha256": "e289fb86c588687657cfbbed6aa599d63bf61c832b960021e74c851e1743f4fd",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16RemovalMelee20260920/Animations/drum/A_M16_drum_QuickCombat.blend": {
+      "sha256": "d302cf6d5e00625cdfcb2eff861db066e01a9ad31e5acbb3df5e8c245ac03442",
+      "original": "d0347e1e2a0bbc9ae6a6c8bbe045ad635670f205d7e3fe3088acdd136f0992d6",
+      "original_stream": "48f1c8ecdd5f860adc36e9f30097fd49de6bf5be44b16c4be49d30add7d87807",
+      "bytes": 114842376,
+      "recipe": "ProductionMasters_20261228/Recipes/M16RemovalMelee20260920/Animations/drum/A_M16_drum_QuickCombat.blend.rebuild",
+      "recipe_sha256": "55ea52b7255aa68a59e21fd910f82b6d926967b77e8eed5f766d80c31d60076d",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16RemovalMelee20260920/Animations/canted/A_M16_canted_QuickCombat.blend": {
+      "sha256": "e95dac80144aee5c1ed27dcdf2266fab58d7a558151e23b0ec762b42b622b0b2",
+      "original": "186347aed818f89ac8b00437b7603da26ed25fb769d5e468bc8f3db8cf75ae26",
+      "original_stream": "4d9927269cfa0cdde4224b8009d00b16fbd4dcd80d1e9c6c3182aa51337407b3",
+      "bytes": 165356358,
+      "recipe": "ProductionMasters_20261228/Recipes/M16RemovalMelee20260920/Animations/canted/A_M16_canted_QuickCombat.blend.rebuild",
+      "recipe_sha256": "983f71b1fd9f7877b51e7356037f00e97e56835014ec392ebaeb9bd5c28be08b",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16RemovalMelee20260920/Animations/canted/A_M16_canted_reload.blend": {
+      "sha256": "121adf6232bea6d509ea73ea6b78832c4dab97263c021c09d7eb194be57ef650",
+      "original": "3f04f28afd854aea81045aee92fe3b70f49175c6df5d67128ff4d750ac70ded8",
+      "original_stream": "a7d2ac2cb56a7aaab9d84288968872f2d5573cb693733cc436d3be87201da3a7",
+      "bytes": 172891082,
+      "recipe": "ProductionMasters_20261228/Recipes/M16RemovalMelee20260920/Animations/canted/A_M16_canted_reload.blend.rebuild",
+      "recipe_sha256": "4c585b651d7ecdc869d7aae4b480fd91686eb69633aa8ddb8e3f8793ebba81d7",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16RemovalMelee20260920/Animations/canted/A_M16_canted_reload_empty.blend": {
+      "sha256": "253abc115dfd86df2b893af537defe1245626610a0e9449102d2378293f04c64",
+      "original": "767a33d2d209139c7a430e7aaac17382edffbc60575c907908e3ab70f0c71c06",
+      "original_stream": "9d16be79f4bc780bdb5ebfce959e551e2eefbdf10aad508feef0df513b7cbf48",
+      "bytes": 178941388,
+      "recipe": "ProductionMasters_20261228/Recipes/M16RemovalMelee20260920/Animations/canted/A_M16_canted_reload_empty.blend.rebuild",
+      "recipe_sha256": "f3e10fdcb11f655ab60f5da7089563db48f08709645df2bd6e68a3f187f4a7ca",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16RemovalMelee20260920/Animations/base/A_M16_quick_melee.blend": {
+      "sha256": "55f64567fa05ad05d7079ea64cee0e55151c6a282d1f0fd3a8f380581a7eff26",
+      "original": "80c7f3283b34e2d634207ee538c108fb91f7a4d829cc049b355324b7137d8dae",
+      "original_stream": "6549285f030569155720231ab9be07bbee5d93311675fac0d696a1acf53e7a9a",
+      "bytes": 96008501,
+      "recipe": "ProductionMasters_20261228/Recipes/M16RemovalMelee20260920/Animations/base/A_M16_quick_melee.blend.rebuild",
+      "recipe_sha256": "22202ccbd048486dd0a475a79d8e152cfef81e7334d1d646b5b56bb5d6e912c1",
+      "images": 29,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16RemovalMelee20260920/Animations/base/A_M16_reload.blend": {
+      "sha256": "023c13a4e33c228426c9afc6f70de19459828b8adc7eba791f91eb3b139e8be2",
+      "original": "811f02d3ae05e8a6166b64aa9e3f8b750942c1560df3f4a23825709b154f3943",
+      "original_stream": "be72134b86472f2fc377f5b0bcf76c2fa4c3dd31062cf685347183e6bb1ab704",
+      "bytes": 103203116,
+      "recipe": "ProductionMasters_20261228/Recipes/M16RemovalMelee20260920/Animations/base/A_M16_reload.blend.rebuild",
+      "recipe_sha256": "2f7852f45ca49d98b316657b61ddf0d4992d05228f3a3496b46062e6fc12ef97",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16RemovalMelee20260920/Animations/base/A_M16_reload_empty.blend": {
+      "sha256": "4e2b9b0d80b3461e68e2a9f23912954a6250034f4f0fb6df77bbeb13f72c29b1",
+      "original": "8368ce1549adb2a1bfdf375459ef8952627f96e4eed45102c252201f60c3fbf1",
+      "original_stream": "a56443c392a1f0adca6a0c25f3e2ee41271301bfc7ea330aa2e58534b67e193a",
+      "bytes": 109311670,
+      "recipe": "ProductionMasters_20261228/Recipes/M16RemovalMelee20260920/Animations/base/A_M16_reload_empty.blend.rebuild",
+      "recipe_sha256": "cbe05cdf153bf05a10a578df9e01ca91e0258514bd3c19a13195c32df65a28b1",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16RemovalMelee20260920/Animations/angled/A_M16_angled_QuickCombat.blend": {
+      "sha256": "4aa759af480b83ea78c258cbdf4aa166fddaac1ecef3c6cb724fa14c1c696cba",
+      "original": "ac38304082d8d352eb250e7da924c4121d4a0c5c105801e3eefd2dbaa1fc3bba",
+      "original_stream": "f0ad650bd8d444c3436e7e00caee51cab781c7476a5401754e6ced41fd70235a",
+      "bytes": 215779092,
+      "recipe": "ProductionMasters_20261228/Recipes/M16RemovalMelee20260920/Animations/angled/A_M16_angled_QuickCombat.blend.rebuild",
+      "recipe_sha256": "04ed3935a01c656957f21e001756998205e3b43b236f617b9dbeac8dc8cda152",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16RemovalMelee20260920/Animations/angled/A_M16_angled_reload.blend": {
+      "sha256": "43dcfa22f054a92f74efd57520d37bea1f0b241a9e3f1705ed6e15160acebf65",
+      "original": "62c78983a3418bb6315d8342626a0135b2c6f1a1371c05855ad1030195976b5f",
+      "original_stream": "e266e0425b568082a149aa7fcabb2609ab2d2f57b920c5e8e5e88ad338a9b756",
+      "bytes": 223422728,
+      "recipe": "ProductionMasters_20261228/Recipes/M16RemovalMelee20260920/Animations/angled/A_M16_angled_reload.blend.rebuild",
+      "recipe_sha256": "d76f2b9080394dd106c3065f22754f224b12740b8671ce8869a984aa11733e39",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16RemovalMelee20260920/Animations/angled/A_M16_angled_reload_empty.blend": {
+      "sha256": "7d92a4cb058e56b767378b85a2a1a41cf6ccd8036da46c767df0f71f12bb02ca",
+      "original": "fbe5548975e0ad8bdf569c21db11319674e2591a3c4bd668658b480c5dabbc50",
+      "original_stream": "e34c0120a9c40311e8c0eb997c54e328db081166127cd787e8f003b819243529",
+      "bytes": 229368864,
+      "recipe": "ProductionMasters_20261228/Recipes/M16RemovalMelee20260920/Animations/angled/A_M16_angled_reload_empty.blend.rebuild",
+      "recipe_sha256": "2fb5c518da23eade1028e9ad88577dde8aa33fe6766698daa7a51db8b7174953",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16Refinement20260920/M16_Interfaces_Editable.blend": {
+      "sha256": "daf8c482c41f8a6b36df6c3428c4b8ee02608a2d6dc7b4c241e49964aba78425",
+      "original": "da479fb8615202125c5a4da1a11cad2ee4dc93017e39b65ee3aec40e8af7f7b8",
+      "original_stream": "b9b832447e08528868b42e077a156fa8bf88fd6899894c6248bfcfb2981419d4",
+      "bytes": 96096773,
+      "recipe": "ProductionMasters_20261228/Recipes/M16Refinement20260920/M16_Interfaces_Editable.blend.rebuild",
+      "recipe_sha256": "b1f71b8f4f5e60068fcf0c6b1583c25ea677587e8eca8adffafe42ef777a1a06",
+      "images": 5,
+      "dependencies": [
+        "StableAntiSlipRearGrip20260913/Selected91727/T_StableAntiSlipRearGrip_BaseColor.png"
+      ]
+    },
+    "M16Refinement20260920/Animations/vertical/A_M16_vertical_reload.blend": {
+      "sha256": "8f820b2895517c1d32c16a7eeec54c533c76dab49175e03454e829c61ec47faa",
+      "original": "9ae6a0f4dcadc60508e6046a9d5b9c3b3639e582152df7b2009166077496e962",
+      "original_stream": "2f019e21bb0c045895657fd093cf22d011ac5d61970232220153aee71a5ba4cd",
+      "bytes": 141282227,
+      "recipe": "ProductionMasters_20261228/Recipes/M16Refinement20260920/Animations/vertical/A_M16_vertical_reload.blend.rebuild",
+      "recipe_sha256": "3601aa2a3cc38e0b40d59ad6dd61903716ce2fa8dd855136fd3a0b5d69d7583b",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16Refinement20260920/Animations/vertical/A_M16_vertical_reload_empty.blend": {
+      "sha256": "50c2ecff848281fac7a4bde46767a73e2a386266eff572ac4a09a5e44a5b9924",
+      "original": "a5a06a09b7f3a0057bc6d2ffe0d8651664a48ee07e3896fff46476f6a02b8873",
+      "original_stream": "5fbef85f36762250f44a11714625f09cb36a8d4b285996d4a10a095e1517906a",
+      "bytes": 145398232,
+      "recipe": "ProductionMasters_20261228/Recipes/M16Refinement20260920/Animations/vertical/A_M16_vertical_reload_empty.blend.rebuild",
+      "recipe_sha256": "5130d895aeb770ddbaa5076d45fed30eea5c395594ac2c179f2ccca84391f7c8",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16Refinement20260920/Animations/prism/A_M16_prism_reload.blend": {
+      "sha256": "01be9f1061c1e6f260176e42d6933552145ef31bfd3e36d13282e52b32f2a759",
+      "original": "e746c460a573fcb05f6505f446c5c625ce64ccb423806cb23afb0b58ff1044a5",
+      "original_stream": "88c2eb14d273a61736f66f286657a52de23bae47e5341c719b0534087f22d67b",
+      "bytes": 192048967,
+      "recipe": "ProductionMasters_20261228/Recipes/M16Refinement20260920/Animations/prism/A_M16_prism_reload.blend.rebuild",
+      "recipe_sha256": "7a0b46a246f012d64bad96ada213fba3b6a4022785e46e27392e85528ed5f02d",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16Refinement20260920/Animations/prism/A_M16_prism_reload_empty.blend": {
+      "sha256": "d3ce39b84ad306ce27937af9d30d79108ac163a2d17f44b7947174e82ee015fc",
+      "original": "892ade7027e5834688b084009a4ee971d746690d78c8c7c380d4d8d618337fd1",
+      "original_stream": "f99647b8648e5d1c0b3dc91cfe600875f7dad8b8f205ef24c398dfa21c8bf303",
+      "bytes": 195880280,
+      "recipe": "ProductionMasters_20261228/Recipes/M16Refinement20260920/Animations/prism/A_M16_prism_reload_empty.blend.rebuild",
+      "recipe_sha256": "685c9183a23ab9a7fd9fc6de3e1cf0b7077cbedc142eb9187d212117d65756bf",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16Refinement20260920/Animations/canted/A_M16_canted_reload.blend": {
+      "sha256": "3366cb0cdaf62cd6b4d0aea151728331307b91479ddb6b90883f41c88bb396d5",
+      "original": "c25c85ee7dd957686d42a06b3fbe16015f777be17cb69f4b6f3c91a67567d52d",
+      "original_stream": "3023e114aff8069daeb159a61346dd51545b5fccc154f6bf4ff729ca814722c2",
+      "bytes": 166709752,
+      "recipe": "ProductionMasters_20261228/Recipes/M16Refinement20260920/Animations/canted/A_M16_canted_reload.blend.rebuild",
+      "recipe_sha256": "34982bf187a0f270c140ff840d9b13b6fac5cf6dc67b8f2bd7fea392a94f0351",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16Refinement20260920/Animations/canted/A_M16_canted_reload_empty.blend": {
+      "sha256": "604c9aac1ece778ff767c584f02db74874154fc3a71f4bd617271b6b500ae3f5",
+      "original": "04c924ee8b61a36d2c69af73880cc48f873b70edca44d6f19b97f6178e25de9f",
+      "original_stream": "dfa3215eb5b7b61b798c1eb92021446c28b001e5a101bbc46db4bc329b6dce6c",
+      "bytes": 170594253,
+      "recipe": "ProductionMasters_20261228/Recipes/M16Refinement20260920/Animations/canted/A_M16_canted_reload_empty.blend.rebuild",
+      "recipe_sha256": "088177da0377bd61858ea6176c706f8cd3f52be916ef28e3fe9d99f998a79590",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16Refinement20260920/Animations/base/A_M16_reload.blend": {
+      "sha256": "25b6536ad5af7b34ba7a4de54991febea27c27b07017ffb2b53a82941b246048",
+      "original": "743670d23c631647367e4adb24104d687d22b09ef2183630a6b6db42f1537c16",
+      "original_stream": "143428e59f5975298763b80471ae64bdc78e75109385715c663f05a1a0e039b0",
+      "bytes": 97016972,
+      "recipe": "ProductionMasters_20261228/Recipes/M16Refinement20260920/Animations/base/A_M16_reload.blend.rebuild",
+      "recipe_sha256": "7634ed1bb62dabafad4d1be0a94fa50cc801d2d2592436046bb0ab956ad23b07",
+      "images": 29,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16Refinement20260920/Animations/base/A_M16_reload_empty.blend": {
+      "sha256": "b980eb3442c019a645cfa75935f9cd55964b6bdb59e39bdb9624b244084859ae",
+      "original": "0b20f2be4aa5fe3972bf6c89d72d55cba379562073d1987d76036486efdb82a2",
+      "original_stream": "b08c7d19f0d608e174602c238541c1e9eff5d4ce62dc13f2f95d67b5fd777e7b",
+      "bytes": 101125901,
+      "recipe": "ProductionMasters_20261228/Recipes/M16Refinement20260920/Animations/base/A_M16_reload_empty.blend.rebuild",
+      "recipe_sha256": "8007dc6b8d3c67b6254936097f37d437fa65a95d9313d62caf66babfbc96e585",
+      "images": 29,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16Refinement20260920/Animations/angled/A_M16_angled_reload.blend": {
+      "sha256": "d7f19ba6dce6c9cfbb06e784877ac1d89918ca986a47908dcb5f3927af162156",
+      "original": "30d9eca81a613d42509f692d82fd94e06920befb72125663847e9b3089dcfeb3",
+      "original_stream": "ef50ea87674757050992d77af2188b043e04b7afbeb24e82d73453dba97a466e",
+      "bytes": 217174070,
+      "recipe": "ProductionMasters_20261228/Recipes/M16Refinement20260920/Animations/angled/A_M16_angled_reload.blend.rebuild",
+      "recipe_sha256": "983d43c6ec510e8fdc7b370535f2711bb0fc2d2ed3f9ff8551597397d6557e54",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16Refinement20260920/Animations/angled/A_M16_angled_reload_empty.blend": {
+      "sha256": "3ae94e828b313fef04a8ccf6b872f08c8b3694607e591cfdf4182c167fd122dc",
+      "original": "6e4a4eabcebb7bb862a084e1bfac452168193b83deeb36d28572536d8dfa8632",
+      "original_stream": "0754776755414e04ff621cd9eccde61af05de67fe27aa0dc2a4474b77c455c4a",
+      "bytes": 221265069,
+      "recipe": "ProductionMasters_20261228/Recipes/M16Refinement20260920/Animations/angled/A_M16_angled_reload_empty.blend.rebuild",
+      "recipe_sha256": "5b0338bf474f415a6f8b55bcb082477d2da1ce713a537f53d2ce72a5b57a2935",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16M4Insert20260920/Animations/vertical/A_M16_vertical_reload.blend": {
+      "sha256": "d62bcb06091aecc07f64d362b7fd6c824246f16f729504f4a61bd3d6a1d49931",
+      "original": "088fb46a6b234be2194d63ffcf0e0fcb2fee67057147a25f5f4b061c53b0df1c",
+      "original_stream": "8cfb10d8fdf3138650384de7bfcdbda6378f7e26f5963631bdf940f4ba0a9d36",
+      "bytes": 144394040,
+      "recipe": "ProductionMasters_20261228/Recipes/M16M4Insert20260920/Animations/vertical/A_M16_vertical_reload.blend.rebuild",
+      "recipe_sha256": "fefdeda5ce027a972ad6858cc62824bcdb29178b620bf3cbdcce2b57606a1442",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16M4Insert20260920/Animations/vertical/A_M16_vertical_reload_empty.blend": {
+      "sha256": "2c13ec90e905007fe87699aceacab95158e7680dd0bb35f029e7ad45cad65324",
+      "original": "b71679a714c1d23870510e03ebaadfba1cf24c8d9058fca69ae64510893423d4",
+      "original_stream": "f4e023af3e1dd9e389a57b04d6cfb9ddfa8282e59f57c2ec7ff2122c433cf7e0",
+      "bytes": 149523679,
+      "recipe": "ProductionMasters_20261228/Recipes/M16M4Insert20260920/Animations/vertical/A_M16_vertical_reload_empty.blend.rebuild",
+      "recipe_sha256": "25e57b9415c778364cc9e9177c3debf404591b18da458d143bee7367c26eb7f8",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16M4Insert20260920/Animations/prism/A_M16_prism_reload.blend": {
+      "sha256": "bd8dc571cbe8d3d5066f9c82464bac3f02cff2ffd67cfd21acfe3ea185bb70db",
+      "original": "76943b1d91dd93326e96d4c66f3bbabb747d375cf36f0ace483a81a13c3d0611",
+      "original_stream": "a57700e9a6d13d9ba65fd56e7ea902b9cb83a22b65fffa2490ddc06c94d2ef68",
+      "bytes": 194879090,
+      "recipe": "ProductionMasters_20261228/Recipes/M16M4Insert20260920/Animations/prism/A_M16_prism_reload.blend.rebuild",
+      "recipe_sha256": "8f64fae6c70ebe308a3421c28382605ed058ca8a877e49bd82e0363b705f0724",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16M4Insert20260920/Animations/prism/A_M16_prism_reload_empty.blend": {
+      "sha256": "f93f8ce57e0d6d659f8857dc89bec77c1650a2d52922c1ba029f0da750616d7d",
+      "original": "e49ccae2fdad7a640f0b774b05bd47d876919c1fa00906d0eb61ded956a93519",
+      "original_stream": "4739e92f7bfe3bea56b8c1461e9b142424b4939cbc93045dcb16faca2ab270ce",
+      "bytes": 199945342,
+      "recipe": "ProductionMasters_20261228/Recipes/M16M4Insert20260920/Animations/prism/A_M16_prism_reload_empty.blend.rebuild",
+      "recipe_sha256": "df274148d6c822aa4f39404cd5c4c5a78902d68f1cc1565d439ff7ce324f5106",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16M4Insert20260920/Animations/canted/A_M16_canted_reload.blend": {
+      "sha256": "48ced6dfbf905db95560fb1bd52885c60c7a910c1341e531cee03403e16f0f3e",
+      "original": "d11b39d763c6f143c99c0087ec811bcb4c70a477bb2a752592e9ca01adf08e37",
+      "original_stream": "92a7e2f15b3f0e5572a497c2c25c542c7fb9a943d3ea5abefccfc482ccffdcee",
+      "bytes": 169732077,
+      "recipe": "ProductionMasters_20261228/Recipes/M16M4Insert20260920/Animations/canted/A_M16_canted_reload.blend.rebuild",
+      "recipe_sha256": "cb7d40a74d00bac1967bf19735df0319341815bc97272d3c8f36fc393ef53929",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16M4Insert20260920/Animations/canted/A_M16_canted_reload_empty.blend": {
+      "sha256": "593c9c067bba72e8b8429887d5bbad19d2eec77807686172db03d6b9b9992547",
+      "original": "87b0fde55cfc65aede7bc76707c626aa07e47b4c616dfa7b7ea6c764f155baf2",
+      "original_stream": "80341e31b61d3d2b641ffdcd6b0544b97d47849483fe8709e66ce28b9a68c8b2",
+      "bytes": 174789569,
+      "recipe": "ProductionMasters_20261228/Recipes/M16M4Insert20260920/Animations/canted/A_M16_canted_reload_empty.blend.rebuild",
+      "recipe_sha256": "9a272e537d1bb67b68c7db2758500e5d3b815185a47844ab224e869d7e4bc12b",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16M4Insert20260920/Animations/base/A_M16_reload.blend": {
+      "sha256": "6164cd223457b1b0e65802f4e18c5b890a8c820e9f1d4c4cd2c5c8a56f6dd065",
+      "original": "98cfe5f1c0799b1f0f4af540c9c4293f8e6b7c61f883743c0bba1497b62d2702",
+      "original_stream": "4e0a6991fed89d0146a7ac793cc8478058f708ad1b0b49068c473a091310c079",
+      "bytes": 100137715,
+      "recipe": "ProductionMasters_20261228/Recipes/M16M4Insert20260920/Animations/base/A_M16_reload.blend.rebuild",
+      "recipe_sha256": "03b703ba4959cd168b3de33c34063066446322d58e5257baec393a4da9ba7004",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16M4Insert20260920/Animations/base/A_M16_reload_empty.blend": {
+      "sha256": "716c431c1f4462c14fcb4e8f4ad11e06f61692fd07d9540bc17a84fbbb2b69d5",
+      "original": "ee38f8ab450c905908afeec45b6f9df1183b55729250ce5185532c8387df0656",
+      "original_stream": "084820d309db6c4530b4bc50086cda7a829767bceb9eae97457c10e792d1dfae",
+      "bytes": 105176977,
+      "recipe": "ProductionMasters_20261228/Recipes/M16M4Insert20260920/Animations/base/A_M16_reload_empty.blend.rebuild",
+      "recipe_sha256": "4158a10278be3e9653268f0ed3715f280f4636109487fa75a759263d52c3b7be",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16M4Insert20260920/Animations/angled/A_M16_angled_reload.blend": {
+      "sha256": "23139556fedadb23e796d641b415f1da7b3aae1839cfdf89ffa4bd0a37f5ee40",
+      "original": "5f16090312ee63c325cb2f277f8ee427c101624b4ae42a05af3e2d2c5a5cc209",
+      "original_stream": "27b2ceccceb9f0cd6ae55b897328186c36b2581cb8923ebb915cdb25f1c86b38",
+      "bytes": 220066572,
+      "recipe": "ProductionMasters_20261228/Recipes/M16M4Insert20260920/Animations/angled/A_M16_angled_reload.blend.rebuild",
+      "recipe_sha256": "8c99be7180ec7ae0693eaafdc4b25358c8cb800b63799c5dee13301af8ceb80e",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16M4Insert20260920/Animations/angled/A_M16_angled_reload_empty.blend": {
+      "sha256": "82b9eb88488448bf6cc7ad7ea88d5e288cff801c54d961ea432d04059d1e98e3",
+      "original": "233bcaa2c16a880256496f51740d5b43b57c958afcc5388cf1db7cf1fea6d503",
+      "original_stream": "f9e703a393a2375d70f05490dae83352bb07da183a4164900d246692a160d0de",
+      "bytes": 225190233,
+      "recipe": "ProductionMasters_20261228/Recipes/M16M4Insert20260920/Animations/angled/A_M16_angled_reload_empty.blend.rebuild",
+      "recipe_sha256": "c398576e39a8dc75065cfa46e0f9807f302269afb4234b2f63c7639d87bf43a8",
+      "images": 5,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16Gameplay20260919/M16_Manny_Editable.blend": {
+      "sha256": "50988798007dc17e5ecea1b106bbc5a995a9322199fddbbc60ccde0cad1506df",
+      "original": "87ac2dfcfc2ffaac29e0c23bb75b640f986c92e9cad3266b6297a114c779bbfb",
+      "original_stream": "39d0c089362fd4e06e608e4b51d12b73b84e96440211555247ec54714fbbd3f9",
+      "bytes": 94765991,
+      "recipe": "ProductionMasters_20261228/Recipes/M16Gameplay20260919/M16_Manny_Editable.blend.rebuild",
+      "recipe_sha256": "c28ef4288987c9f8a8784deca9fd3613d6d4683d05234f08ff4eee2625e8b73c",
+      "images": 29,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "M16A2Migration20260919/M16A2_Mechanical_Editable.blend": {
+      "sha256": "06c24ee535e40ffa5d0c228ee1f4f21ff875acd75207a666b3567d7fd80c6dbe",
+      "original": "b9be7db72f5de5dc156cc7724569afe8aa884d3a5356ed3930273f79ceb17b7d",
+      "original_stream": "9cdbe055d49ffb5d9f5f9d9008931b6c689a5ab3de3813e05679e719dd1e2d7a",
+      "bytes": 5598694,
+      "recipe": "ProductionMasters_20261228/Recipes/M16A2Migration20260919/M16A2_Mechanical_Editable.blend.rebuild",
+      "recipe_sha256": "de52b5bb96cad5e5d3e7f2ca9830db06b6ec7c0885e8dab84c497eb86c7157ff",
+      "images": 8,
+      "dependencies": []
+    }
+  },
+  "shared": {
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend": {
+      "source": "ProductionMasters_20261228/Shared/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+      "sha256": "aa58623cf340082708211408ca8e05d7e0609d77db8eb292431b0c19ad4488ae"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+      "sha256": "757789f47e5aaadd7ca1ebfd666413740f5ad78213840d755e98fbf86dc765ad"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+      "sha256": "28b08048999540f719892578a640ff95f8d304fd0e69d323bebbf4b56e61ee88"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+      "sha256": "4a01dcca6e4e335877d43a70ed176ccf9673548fe27e50e2d34cc70aff57025d"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+      "sha256": "d3237c04231fb06302faa8d04739c2f4f81326e077313ec8e9624cd15339fa67"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+      "sha256": "3774c31d9149f6597b533c241eff75c7286186fd85b7074d41a72abca17a1f84"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+      "sha256": "4c501e6dd421d13b84cc91d650326d784e37319c7489e51229143b7a24e9c235"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA",
+      "sha256": "aa6e4457e2e0e4a487553d86cf13426ee8b3af8529f5b766ba7dc71b4c2a9f23"
+    },
+    "TacticalVerticalForegrip20260919/Integration/M4/Export/Textures/T_TacticalVerticalForegrip_BaseColor.png": {
+      "source": "TacticalVerticalForegrip20260919/Integration/M4/Export/Textures/T_TacticalVerticalForegrip_BaseColor.png",
+      "sha256": "83dcfcd7d374182b0d8231c4871f2b84cb220c696e16c46c9f41b0784a066994"
+    },
+    "TacticalVerticalForegrip20260919/Integration/M4/Export/Textures/T_TacticalVerticalForegrip_Normal.png": {
+      "source": "TacticalVerticalForegrip20260919/Integration/M4/Export/Textures/T_TacticalVerticalForegrip_Normal.png",
+      "sha256": "dd6a53d02176d0d4b17df9527ede03379ac1dc706ece687976b06c4a5bdee039"
+    },
+    "LargeDrumUpgrade20260920/M4/Textures/T_M4_Drum_BaseColor.png": {
+      "source": "LargeDrumUpgrade20260920/M4/Textures/T_M4_Drum_BaseColor.png",
+      "sha256": "5fbb3f85b7a7d10b24662faf6836f8ed6468982e99abac26681d36c3716c487d"
+    },
+    "LargeDrumUpgrade20260920/M4/Textures/T_M4_Drum_Normal.png": {
+      "source": "LargeDrumUpgrade20260920/M4/Textures/T_M4_Drum_Normal.png",
+      "sha256": "9b8f7d05e7f5cfbc55c99b050c8cac6d43d18f931ab624b5828222ca74cf0fa4"
+    },
+    "MeshyPerformanceStock20260913/Textures/Normal.png": {
+      "source": "MeshyPerformanceStock20260913/Textures/Normal.png",
+      "sha256": "e4215aeb73bf2a77977b0bdf2827328828bcf095f4e96ec888ada8edc2724beb"
+    },
+    "MeshyPerformanceStock20260913/Textures/BaseColor.png": {
+      "source": "MeshyPerformanceStock20260913/Textures/BaseColor.png",
+      "sha256": "9e11578160c11bb47cabd3bc150d8580a4eca852ef5b7813fe6ef4dc0c173931"
+    },
+    "CoreStock20260914/Meshy0914005605/Textures/Normal_Game.png": {
+      "source": "CoreStock20260914/Meshy0914005605/Textures/Normal_Game.png",
+      "sha256": "69582b3e1c6cb6f29a10c087c77701fa9c4cb000e1a0b53eb270af43110a5755"
+    },
+    "CoreStock20260914/Meshy0914005605/Textures/BaseColor.png": {
+      "source": "CoreStock20260914/Meshy0914005605/Textures/BaseColor.png",
+      "sha256": "ddcec9e9260db54a44f249964d2b866a6c16f1f682684ad3cbcaf001edba3328"
+    },
+    "StockRefresh20260914/TacticalTelescopic/Textures/Normal_Game.png": {
+      "source": "StockRefresh20260914/TacticalTelescopic/Textures/Normal_Game.png",
+      "sha256": "be389b9e466c4d68734d7e3d7e1523580a0b16928046b5620ea2584314eb8feb"
+    },
+    "StockRefresh20260914/TacticalTelescopic/Textures/BaseColor.png": {
+      "source": "StockRefresh20260914/TacticalTelescopic/Textures/BaseColor.png",
+      "sha256": "e676ee833a0d4beaae8711eea47ec6519608be10d9e161c67b48391793b8dd65"
+    },
+    "StableAntiSlipRearGrip20260913/Selected91727/T_StableAntiSlipRearGrip_BaseColor.png": {
+      "source": "StableAntiSlipRearGrip20260913/Selected91727/T_StableAntiSlipRearGrip_BaseColor.png",
+      "sha256": "c787abd0dc17cf4edaad5a0d4941d9b5138fdf308951f97e975a29e1ddb8fd0e"
+    },
+    "TacticalDevices20260913/HunyuanV3/flashlight/T_flashlight_Normal.png": {
+      "source": "TacticalDevices20260913/HunyuanV3/flashlight/T_flashlight_Normal.png",
+      "sha256": "3586963516c3b8e60b992ad982abadbbea5f4d2d346a77518847dd11f024b726"
+    },
+    "ReferenceSuppressor5080_20260913/GameIntegration/Textures/T_TacticalSuppressor_Normal.png": {
+      "source": "ReferenceSuppressor5080_20260913/GameIntegration/Textures/T_TacticalSuppressor_Normal.png",
+      "sha256": "a697f883b9d8b8151e8fc5913e89467f25db98bc35b239675fa5d95a8ae3634f"
+    },
+    "PanoramicRedDot20260911/GameIntegration/T_Panoramic_Normal.png": {
+      "source": "PanoramicRedDot20260911/GameIntegration/T_Panoramic_Normal.png",
+      "sha256": "a8963fdd1a30298e5566b7f872605bedf5f5a26fa4260228bc0ac5891ea6b098"
+    },
+    "PrismScope2X20260911/MachinedControls/T_Scope2X_Normal.png": {
+      "source": "PrismScope2X20260911/MachinedControls/T_Scope2X_Normal.png",
+      "sha256": "1d68f0080d7967656afdd6ee684f6faabcee9ba3a0d836f9fb899260f428c129"
+    },
+    "LPVO1to6X20260911/T_LPVO_Normal.png": {
+      "source": "LPVO1to6X20260911/T_LPVO_Normal.png",
+      "sha256": "18ef23211824107e41a42a5fd89a102bce81f0f05d896c71de86af8a831579e0"
+    }
+  },
+  "groups": {
+    "M4M16ReloadGripFix20260925": [
+      "M4M16ReloadGripFix20260925/M4Animations/A_M4_ExtContact_reload.blend",
+      "M4M16ReloadGripFix20260925/M4Animations/A_M4_ExtContact_reload_empty.blend",
+      "M4M16ReloadGripFix20260925/m16_cache/vertical/A_M16_vertical_reload.blend",
+      "M4M16ReloadGripFix20260925/m16_cache/vertical/A_M16_vertical_reload_empty.blend",
+      "M4M16ReloadGripFix20260925/m16_cache/prism/A_M16_prism_reload.blend",
+      "M4M16ReloadGripFix20260925/m16_cache/prism/A_M16_prism_reload_empty.blend",
+      "M4M16ReloadGripFix20260925/m16_cache/canted/A_M16_canted_reload.blend",
+      "M4M16ReloadGripFix20260925/m16_cache/canted/A_M16_canted_reload_empty.blend",
+      "M4M16ReloadGripFix20260925/m16_cache/base/A_M16_reload.blend",
+      "M4M16ReloadGripFix20260925/m16_cache/base/A_M16_reload_empty.blend",
+      "M4M16ReloadGripFix20260925/m16_cache/angled/A_M16_angled_reload.blend",
+      "M4M16ReloadGripFix20260925/m16_cache/angled/A_M16_angled_reload_empty.blend"
+    ],
+    "M16UniversalAttachments20260920": [
+      "M16UniversalAttachments20260920/M16_angled_Animations_Editable.blend",
+      "M16UniversalAttachments20260920/M16_canted_Animations_Editable.blend",
+      "M16UniversalAttachments20260920/M16_CommonAttachments_Editable.blend",
+      "M16UniversalAttachments20260920/M16_drum_Animations_Editable.blend",
+      "M16UniversalAttachments20260920/M16_prism_Animations_Editable.blend",
+      "M16UniversalAttachments20260920/M16_vertical_Animations_Editable.blend",
+      "M16UniversalAttachments20260920/Icons/ue_m16a2_magazine_ext_mag.blend",
+      "M16UniversalAttachments20260920/Icons/ue_m16a2_magazine_false.blend",
+      "M16UniversalAttachments20260920/Icons/ue_m16a2_muzzle_false.blend",
+      "M16UniversalAttachments20260920/Icons/ue_m16a2_optic_false.blend",
+      "M16UniversalAttachments20260920/Icons/ue_m16a2_reargrip_false.blend",
+      "M16UniversalAttachments20260920/Icons/ue_m16a2_stock_false.blend",
+      "M16UniversalAttachments20260920/Icons/ue_m16a2_underbarrel_false.blend"
+    ],
+    "M16SprintDoorWrist20261002": [
+      "M16SprintDoorWrist20261002/Sprint/Vertical/M16_SprintLeftCopy_Vertical_20261002.blend",
+      "M16SprintDoorWrist20261002/Sprint/Prism/M16_SprintLeftCopy_Prism_20261002.blend",
+      "M16SprintDoorWrist20261002/Sprint/Drum/M16_SprintLeftCopy_Drum_20261002.blend",
+      "M16SprintDoorWrist20261002/Sprint/Canted/M16_SprintLeftCopy_Canted_20261002.blend",
+      "M16SprintDoorWrist20261002/Sprint/Base/M16_SprintLeftCopy_Base_20261002.blend",
+      "M16SprintDoorWrist20261002/Sprint/Angled/M16_SprintLeftCopy_Angled_20261002.blend"
+    ],
+    "M16RemovalMelee20260920": [
+      "M16RemovalMelee20260920/Animations/vertical/A_M16_vertical_QuickCombat.blend",
+      "M16RemovalMelee20260920/Animations/vertical/A_M16_vertical_reload.blend",
+      "M16RemovalMelee20260920/Animations/vertical/A_M16_vertical_reload_empty.blend",
+      "M16RemovalMelee20260920/Animations/prism/A_M16_prism_QuickCombat.blend",
+      "M16RemovalMelee20260920/Animations/prism/A_M16_prism_reload.blend",
+      "M16RemovalMelee20260920/Animations/prism/A_M16_prism_reload_empty.blend",
+      "M16RemovalMelee20260920/Animations/drum/A_M16_drum_QuickCombat.blend",
+      "M16RemovalMelee20260920/Animations/canted/A_M16_canted_QuickCombat.blend",
+      "M16RemovalMelee20260920/Animations/canted/A_M16_canted_reload.blend",
+      "M16RemovalMelee20260920/Animations/canted/A_M16_canted_reload_empty.blend",
+      "M16RemovalMelee20260920/Animations/base/A_M16_quick_melee.blend",
+      "M16RemovalMelee20260920/Animations/base/A_M16_reload.blend",
+      "M16RemovalMelee20260920/Animations/base/A_M16_reload_empty.blend",
+      "M16RemovalMelee20260920/Animations/angled/A_M16_angled_QuickCombat.blend",
+      "M16RemovalMelee20260920/Animations/angled/A_M16_angled_reload.blend",
+      "M16RemovalMelee20260920/Animations/angled/A_M16_angled_reload_empty.blend"
+    ],
+    "M16Refinement20260920": [
+      "M16Refinement20260920/M16_Interfaces_Editable.blend",
+      "M16Refinement20260920/Animations/vertical/A_M16_vertical_reload.blend",
+      "M16Refinement20260920/Animations/vertical/A_M16_vertical_reload_empty.blend",
+      "M16Refinement20260920/Animations/prism/A_M16_prism_reload.blend",
+      "M16Refinement20260920/Animations/prism/A_M16_prism_reload_empty.blend",
+      "M16Refinement20260920/Animations/canted/A_M16_canted_reload.blend",
+      "M16Refinement20260920/Animations/canted/A_M16_canted_reload_empty.blend",
+      "M16Refinement20260920/Animations/base/A_M16_reload.blend",
+      "M16Refinement20260920/Animations/base/A_M16_reload_empty.blend",
+      "M16Refinement20260920/Animations/angled/A_M16_angled_reload.blend",
+      "M16Refinement20260920/Animations/angled/A_M16_angled_reload_empty.blend"
+    ],
+    "M16M4Insert20260920": [
+      "M16M4Insert20260920/Animations/vertical/A_M16_vertical_reload.blend",
+      "M16M4Insert20260920/Animations/vertical/A_M16_vertical_reload_empty.blend",
+      "M16M4Insert20260920/Animations/prism/A_M16_prism_reload.blend",
+      "M16M4Insert20260920/Animations/prism/A_M16_prism_reload_empty.blend",
+      "M16M4Insert20260920/Animations/canted/A_M16_canted_reload.blend",
+      "M16M4Insert20260920/Animations/canted/A_M16_canted_reload_empty.blend",
+      "M16M4Insert20260920/Animations/base/A_M16_reload.blend",
+      "M16M4Insert20260920/Animations/base/A_M16_reload_empty.blend",
+      "M16M4Insert20260920/Animations/angled/A_M16_angled_reload.blend",
+      "M16M4Insert20260920/Animations/angled/A_M16_angled_reload_empty.blend"
+    ],
+    "M16Gameplay20260919": [
+      "M16Gameplay20260919/M16_Manny_Editable.blend"
+    ],
+    "M16A2Migration20260919": [
+      "M16A2Migration20260919/M16A2_Mechanical_Editable.blend"
+    ]
+  },
+  "images": {
+    "ProductionMasters_20261228/Textures/af/afdd2b3069e5e8121b555354971c7b6fa8ea27259ea2c26e139f691f8fa2d791.png": 3578326,
+    "ProductionMasters_20261228/Textures/78/781a6e1c6b4c268ac802422ad8a9cf36efe417051e7c52a5f725b8f115b9e2dc.png": 5234705,
+    "ProductionMasters_20261228/Textures/2a/2a057fd74af1496be6dc168193d2bcd774e2cb952d9b49dd2c2271780f1debdc.png": 19625580,
+    "ProductionMasters_20261228/Textures/5c/5c1333356bfe011b006284e259e9cbb4af22ef1ab9d6d426dc796f106700f5e4.png": 9751888,
+    "ProductionMasters_20261228/Textures/9d/9d331b789756238f9a6492b0cde658f1deaabca61c56284801781b9a35af51b4.png": 2776766,
+    "ProductionMasters_20261228/Textures/cd/cda47db1f251e82a6fe429d38fcc527b782d21129cfd45ddefe8f13b13be098f.png": 144681,
+    "ProductionMasters_20261228/Textures/82/822055d196fb35ceb118613323c217090da8362ae474a7c1d889153a962ca4e7.png": 3744012,
+    "ProductionMasters_20261228/Textures/40/409c724c23b1cee53a4424499e006ab3a28f0f92abd2fcba93a0be37a34ff681.png": 2796407,
+    "ProductionMasters_20261228/Textures/16/1611055c57946f012d1f4fd5c5657cabb9babae0b4f20d5c9a787024a5d665d0.png": 25949,
+    "ProductionMasters_20261228/Textures/2f/2fb2ed34bcf8bb7612837d45efd3255e2488576e45112140e9a61d86e2515fdd.png": 780,
+    "ProductionMasters_20261228/Textures/fd/fd6d8b43bcd5aa8b130334ed7850c25ca94c46fbec181c7e7fd7523ab43f91b0.png": 80688,
+    "ProductionMasters_20261228/Textures/24/243a382d8efb771524e43a0becebe3f6b0adb107e1bdf26fc64dc580914b3b9d.png": 33200,
+    "ProductionMasters_20261228/Textures/c0/c0464792f624bd21895e2f711b78d4ae1bd7d0cfe72742ace6777ad98c9ac0cf.png": 154869,
+    "ProductionMasters_20261228/Textures/1f/1f57dbd7635258a60a0c96a7030deb21c942df657a3fc7acaea3c362ce8e6bb6.png": 863,
+    "ProductionMasters_20261228/Textures/27/2747db8376fcec62ffedf46288019902d625a06fddb6cb73ba327d14a64d907d.png": 723691,
+    "ProductionMasters_20261228/Textures/6a/6a76660803e95771f8d06b9aca0ac40cc4f38db89b465754bbc13d86daa596b6.png": 144692,
+    "ProductionMasters_20261228/Textures/d6/d68a079e9c279c0b14002a2dc1b935f11c5315626c5827ca8ec21bc0e79fbc56.png": 505374,
+    "ProductionMasters_20261228/Textures/95/95fff914cbe2e17088983c8fff9b5becc5cede9cc70de3bfeb1972747a78dda6.png": 25397,
+    "ProductionMasters_20261228/Textures/07/07f39e580ce372eed1fe650951f1ec52c4375f10d907daf47717404d4c9dc35e.png": 8081249,
+    "ProductionMasters_20261228/Textures/ae/ae7b860db7e9850fb053881d8e58b024e7b532782249e237fc0d4b2756079f8a.png": 2359772,
+    "ProductionMasters_20261228/Textures/33/3385f3e276cf01ace0759603613d9aa8f4a04a619e0fc0030fa8ff8b8e08562c.png": 362054,
+    "ProductionMasters_20261228/Textures/55/55304dc7e2d48c5aca2b8c7bab9c2318a256dee8888f1279fd8627b01e29a825.png": 3150,
+    "ProductionMasters_20261228/Textures/b6/b601220b14c4bd462f7200b140b22dd728f136ae283d2de19ef6841e07805061.png": 2020575,
+    "ProductionMasters_20261228/Textures/de/de253b3992a82bb0a52cd424fabad240e909dd1235f1a7ea7ec83d3143dde7d8.png": 242917,
+    "ProductionMasters_20261228/Textures/e6/e6ec14381cfeae72ccaab5388bc8382abd03cebdf7fb0dfebb28561c94f87fe7.png": 5466612,
+    "ProductionMasters_20261228/Textures/c5/c5503a0a39d12c2e741760b2d013120ee8dd19c8dc5e149d12f97d13b7659d3e.png": 13351116,
+    "ProductionMasters_20261228/Textures/63/63be0815f482946912b97e2328c43a1fb5f461c35b106fd2ea65a01543b07e4f.png": 74249,
+    "ProductionMasters_20261228/Textures/80/80bbe84f6b74feff65076df1466ba708a6a62681ae704d9fa59ff15680c27ac9.png": 9663886,
+    "ProductionMasters_20261228/Textures/88/883399985dc3fa5a05dd80b87b46f1275252fc5f1bfb33f2e37446205999344e.png": 8371561
+  },
+  "companions": [
+    "M16SprintDoorWrist20261002/Wrist/Editable/M16_BareArmsV7CommonM4Wrist20261002.blend",
+    "M16A2Migration20260919/Source/M16A2_Godot_Modular.blend"
+  ],
+  "held": {
+    "M16A2Migration20260919/Source/M16A2_Godot_Modular.blend": "original or rollback"
+  },
+  "roots": [
+    "M4M16ReloadGripFix20260925",
+    "M16UniversalAttachments20260920",
+    "M16SprintDoorWrist20261002",
+    "M16RemovalMelee20260920",
+    "M16Refinement20260920",
+    "M16M4Insert20260920",
+    "M16Gameplay20260919",
+    "M16A2Migration20260919"
+  ],
+  "support_roots": [
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\M16OpticSeat20261015",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\M16Presentation20260920",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\M16Repair20261002"
+  ],
+  "recovery": {
+    "batch": "FPSGAME_Consolidation_20261229_2005",
+    "manifests": {
+      "M16": "3c7138cbb5bed59a878877672cd0f137b2088175f99827408b1776f78870b295",
+      "M16Inputs": "d0d908f89baa57bf1327d6d56068fb883c58bdf73da24175216c0a9c8e8cc13f",
+      "M16Corrections": "bf4bd46a17c54ab24404055ba046fc1c9cdff0c83fe0c5898ee8ab4ba81807d5",
+      "M16Linked": "79f4d0a6ec27ee4cc63270be180b177f718ed9e8e49120d5e16707ffa8f6e8b3",
+      "SharedInputs": "ca8bc2820991deb1c970d75c2c89a842ab52e64c6613531abc732d4f484fed39"
+    }
+  },
+  "inputs": {},
+  "excluded_branches": [
+    "M4M16ReloadGripFix20260925/akme_240_Xn.png",
+    "M4M16ReloadGripFix20260925/akme_240_Xp.png",
+    "M4M16ReloadGripFix20260925/akme_240_Yn.png",
+    "M4M16ReloadGripFix20260925/akme_240_Yp.png",
+    "M4M16ReloadGripFix20260925/akme_240_Zn.png",
+    "M4M16ReloadGripFix20260925/akme_240_Zp.png",
+    "M4M16ReloadGripFix20260925/akm_148_Xn.png",
+    "M4M16ReloadGripFix20260925/akm_148_Xp.png",
+    "M4M16ReloadGripFix20260925/akm_148_Yn.png",
+    "M4M16ReloadGripFix20260925/akm_148_Yp.png",
+    "M4M16ReloadGripFix20260925/akm_148_Zn.png",
+    "M4M16ReloadGripFix20260925/akm_148_Zp.png",
+    "M4M16ReloadGripFix20260925/cmp_akm_Tn.png",
+    "M4M16ReloadGripFix20260925/cmp_akm_Tp.png",
+    "M4M16ReloadGripFix20260925/cmp_akm_Wn.png",
+    "M4M16ReloadGripFix20260925/cmp_akm_Wp.png",
+    "M4M16ReloadGripFix20260925/norm_AKM_148_Ln.png",
+    "M4M16ReloadGripFix20260925/norm_AKM_148_Lp.png",
+    "M4M16ReloadGripFix20260925/norm_AKM_148_Tn.png",
+    "M4M16ReloadGripFix20260925/norm_AKM_148_Tp.png",
+    "M4M16ReloadGripFix20260925/norm_AKM_148_Wn.png",
+    "M4M16ReloadGripFix20260925/norm_AKM_148_Wp.png"
+  ],
+  "junctions": []
+}

@@ -3,8 +3,6 @@ import json, hashlib, sys, os
 R=Path(__file__).resolve().parent
 P=R.parents[1]
 W=P/'Work'/R.name
-V9=P/'SourceAssets/BareSkinV9M4_20261017'
-ROL=P/'SourceAssets/BareSkinV9Rollout_20261017'
 F=Path('F:/FPSGAMEData/ArtProduction/Characters')/R.name
 def load(p):return json.loads(p.read_text('utf-8-sig'))
 def save(p,x):

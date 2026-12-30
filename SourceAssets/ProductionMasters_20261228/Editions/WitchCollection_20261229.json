@@ -1,0 +1,686 @@
+{
+  "project": "WitchCollection_20261229",
+  "revision": "Consolidation-20261229-1939",
+  "description": "巫婆",
+  "primary": [
+    "WitchMeshy20260919/Authoring/CleanRobeV06/Witch_CleanRobeV06.blend",
+    "WitchRebuilt20260921",
+    "WitchLegRestore20261003",
+    "WitchPhysicalSettle20261003"
+  ],
+  "sources": {
+    "WitchMeshy20260919/Authoring/CleanRobeV06/MotionLayers/Witch_LowerBody_Source.blend": {
+      "sha256": "4f8079cc74353da2323e97d298aa9c136a347cb4d5455c2fcb7063c705d57742",
+      "original": "b6864f49571764bdc92f660a406199d327c8544fc7a87f3f97bc19bca5fad051",
+      "original_stream": "48eb4146c30d61b10f3d06b955ef52cc977eb11554c26b8380384859595aff0d",
+      "bytes": 6236141,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CleanRobeV06/MotionLayers/Witch_LowerBody_Source.blend.rebuild",
+      "recipe_sha256": "b9269cde1d7ce1a2c86e895e8214ba54c23e180b913d1c2897cfc16120b1fe95",
+      "images": 2,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CleanRobeV06/MotionLayers/Witch_UpperBody_Carry.blend": {
+      "sha256": "8f497a062895290ec7d3204c95073b8b620de69b6a5d125457cef27380a17ef2",
+      "original": "8396a172e3d1b328432fbfdbebb9ea3fd319a29895d0adf523c2b1b2c7a81b9b",
+      "original_stream": "d87055acb623e67dfda07d9a8d9586d75c0e20ae3bd355354cb67cc3a146a5d8",
+      "bytes": 6671404,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CleanRobeV06/MotionLayers/Witch_UpperBody_Carry.blend.rebuild",
+      "recipe_sha256": "c789e81459d89251b2240bbfe38b02e9384ff6bc900033b03a9883dbd3f50442",
+      "images": 2,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_Hand_Left.blend": {
+      "sha256": "871152aff129faa2e4643e8e78cdd1039962e22869bfba2cee84a5849875cf52",
+      "original": "672eaabe1fee8907d76ae8125acf6d82699bef732231cda98c8844b12be11ce8",
+      "original_stream": "b89c8afd12159202edaa65e0b978bfb4986cefbcc9db5bf7f66b1191b42184e1",
+      "bytes": 150507,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_Hand_Left.blend.rebuild",
+      "recipe_sha256": "5e9bf29fa6227920ac4dc4f063c2157b94494436ad2fae5c65570460bd88a571",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_Hand_Right.blend": {
+      "sha256": "4aa592f126796c28f3ccccf28b887db726a13bdcb43f29a7331656df1bfd64db",
+      "original": "7a3d274d14c67d704f3e62e2cd04254258ab8ca02ee0be4a093af354487b47fd",
+      "original_stream": "bf5221717b17531b2efc6beb992a3fea74d568956f6fd92501249372ca397651",
+      "bytes": 154764,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_Hand_Right.blend.rebuild",
+      "recipe_sha256": "a4df6cef1fdc242d5e7bd03aba66b841d1205a88e4f3ce27b730029e523184ce",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_Hat.blend": {
+      "sha256": "e2a7a534e26d421e4a22d08bc3a599629f8797464d61fe1341ead05afae7244d",
+      "original": "ceb1e2fe759f53a20c9d764f4942740629dfc741bf23accd646500b9821d0c3a",
+      "original_stream": "c78c1587065ff7dfb96eb275cb0612c3174b36958bfa02d26ac7e2fb30d62c3b",
+      "bytes": 327158,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_Hat.blend.rebuild",
+      "recipe_sha256": "302ed974afd90a60bf0d3ceae50cfcea68a788a7bc65f16d7779df2c9132d43d",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_Head_Hair.blend": {
+      "sha256": "e6a824faf57443695729c56a0f6eb0a1012943e1cee818fbea3044c308ac993f",
+      "original": "75de45b7c2bf1076fb147dd4d917a1604f98a68c797470563676b2c017976e52",
+      "original_stream": "c4c9a07bacd4514ce63ca61ded7315e4e84c49f9c3c9391b9889e7bc4bdffba9",
+      "bytes": 371050,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_Head_Hair.blend.rebuild",
+      "recipe_sha256": "c661587d83d49537353d8ae1ada4ee83ce903b155fe9fdcabb33e8255285641b",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_OriginalFeet.blend": {
+      "sha256": "11df5abb316104596b778b948a7898870d7cded77e222cd379f0019a845ad1ac",
+      "original": "26b8ca078410ea7b153d26ffaa7817f87109f7d53ace327d6584abf9d2964832",
+      "original_stream": "17b5b1dbbef34454c8a4aa62f8e223ff3545f5890f6b8a67d89f19cf6d67e934",
+      "bytes": 119745,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_OriginalFeet.blend.rebuild",
+      "recipe_sha256": "931a2ebc2d05c6df5cd417e74a9e6bd2a2bd473c48a16db32b2a8498f632ade1",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_OriginalRobe_Render.blend": {
+      "sha256": "e15dc6e834abbe5ae7970c4437338bea6fe11b2906aad994360cdd1bac4bc8cc",
+      "original": "b732358c4727ef0b7065690b3fb82270665abe88d8e29b49366c57d13001b21c",
+      "original_stream": "c32d9d3a598a90489d1a6553f28c8a0316a2e8fde3b1c6c8aac7a23fcc4a74b9",
+      "bytes": 2028105,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_OriginalRobe_Render.blend.rebuild",
+      "recipe_sha256": "492465b9fda25363349052a0a6f0f1024699ce7ec1b615e49909ea9f9495dd7a",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_UpperRobe.blend": {
+      "sha256": "ae6c845a04fdb9e4df497e30cbcdf9b26aa58c6ff3fc54e6dc254eada7212c03",
+      "original": "ed5b81c7c4765201d66be35c81a11c0bf95fda21a114530586f70c1d216b93a3",
+      "original_stream": "79559dd688f14457e1e28fe3134a9e0799563803609cc8a58f527be2d5a70819",
+      "bytes": 2908644,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_UpperRobe.blend.rebuild",
+      "recipe_sha256": "0de03ccba9dc09b1321a5d885ba5078a5b3eff69d31df71f566ea205356368a8",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CleanRobeV06/Witch_CastPoison_CleanRobeV06.blend": {
+      "sha256": "bade119148b360a714967a3f7731185a6e8be7ba461df5db56d3e067887d7e45",
+      "original": "1032e6f4c78210b6248d77a57b727aff45ee45d9a3610a17e0714e78cca1bbb1",
+      "original_stream": "58444a9ea4714c8b3c52fb22ae7f78ad9667714a06ba9fcfda047fad9f1146bc",
+      "bytes": 5904514,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CleanRobeV06/Witch_CastPoison_CleanRobeV06.blend.rebuild",
+      "recipe_sha256": "37fd06aabe5cb13e80be21b8d2939ac21a38e83c17d01cb1c0ca79599fca1ca3",
+      "images": 2,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CleanRobeV06/Witch_CleanRobeV06.blend": {
+      "sha256": "d2960aeaf00adc7d19a614542f6da8a96a2e0e36d678ccf354511726036da852",
+      "original": "1401b860b0b1f67390e82d8bc6f2f4cb2cefcc3f32a8c4aed30590b368d90a7e",
+      "original_stream": "857b936dd1c08545c4f49adeb5a481211b915f74246114e0e37ba124b2063b5c",
+      "bytes": 5702103,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CleanRobeV06/Witch_CleanRobeV06.blend.rebuild",
+      "recipe_sha256": "791cddb217382574914d278fe6b6d17066698c1c1031d9fe9eaab4e70300828a",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CleanRobeV06/Witch_DeathBackward_CleanRobeV06.blend": {
+      "sha256": "45c8f0bb1958ce65f32926bad36344ed648a2ba7efdfd9463f779dadc4583046",
+      "original": "d4c25856a470caff9aba733e43cc85cf882dd6340bb4c2f3f9ce1a9cb4f2c58c",
+      "original_stream": "163859ff6f8ed0ff6ed51b70246fcc9569578b087f3f5241a49d2403dbe324e0",
+      "bytes": 5903511,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CleanRobeV06/Witch_DeathBackward_CleanRobeV06.blend.rebuild",
+      "recipe_sha256": "cf10532417c90e9b45328340a844f0074905b4eab77a086feea1e16ca9bf4ffc",
+      "images": 2,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CleanRobeV06/Witch_Idle_CleanRobeV06.blend": {
+      "sha256": "3dd7c366dae7880ab80b3f29fb2530d6d3fd87a8c196d2c9de1dffe14d120f06",
+      "original": "8a403e009e6cef4764b6ddf61d6806b6b69835ee0c82a61ab5706383efbaebd7",
+      "original_stream": "3126af97e39fa2afac214bedb4991fa96317c7381ef79baae7afebafcaaad2b5",
+      "bytes": 5961405,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CleanRobeV06/Witch_Idle_CleanRobeV06.blend.rebuild",
+      "recipe_sha256": "3123de42c7355c0403a22d5dbd45e0f24516b7cb8bb718777b7038835134be3f",
+      "images": 2,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CleanRobeV06/Witch_ThrowPoisonBottle_CleanRobeV06.blend": {
+      "sha256": "3805c02caf4067652e4dbf5e61ff880fec9d6f11093a0c83acf5324de453bf49",
+      "original": "ca2a0a6f9f941fad79876b37695e7354c0427f8ad724ce132ebdb66abff87df6",
+      "original_stream": "36f169ed4910f2f85f243f2986d3a4bb39c99dc4af9da6b2e565dab440a588d1",
+      "bytes": 5906770,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CleanRobeV06/Witch_ThrowPoisonBottle_CleanRobeV06.blend.rebuild",
+      "recipe_sha256": "e48bf77ec05d9f2762aad15d28452ef26e368c4e459cb75c70ac225d5d20c854",
+      "images": 2,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CleanRobeV06/Witch_Walk_CleanRobeV06.blend": {
+      "sha256": "038d2b78afada150072380f5eed13d1fbcb54bdcebc188c270131496128e097f",
+      "original": "6d56080c8d151d1030e7f6c130b9b065272241cf1663e2f9f530c6e75bc74f81",
+      "original_stream": "36d1b1cf2a010b13dd66586105e33db85e96d0c6245f0e054b337cd537489be1",
+      "bytes": 7197326,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CleanRobeV06/Witch_Walk_CleanRobeV06.blend.rebuild",
+      "recipe_sha256": "88157e3acec65ccccc11f432fb63dbe9d767508dadb3c773bde2f261b171bc31",
+      "images": 2,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CloudGripV02/Witch_CastPoison_CloudGripV02.blend": {
+      "sha256": "130ffa6a54b3a1a55f67dba09f1a241db40ea1497355bd5d5177cc5fb8ff200b",
+      "original": "a1a07d79c39ed1e856c9d54cabc7713295eca95b747706ddf6a4cf493ab574e7",
+      "original_stream": "b3822771a1865b9549bd8ad40a07fb84910e2ee5b2f89ca6da7b02bd1d75ad49",
+      "bytes": 6041361,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CloudGripV02/Witch_CastPoison_CloudGripV02.blend.rebuild",
+      "recipe_sha256": "0fc6b3a84b2277ed6f582f37ddb21442cdf80b211774025acba70ace9245edec",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CloudGripV02/Witch_DeathBackward_CloudGripV02.blend": {
+      "sha256": "f7d1ae54d3b01b22433b34e0ca1c81fa9b00308369c131bfeaf94be8f7bf6a76",
+      "original": "8b368350feb6d1062ca0440ed7a68280b70a9917439c218cb9584cd94427bef0",
+      "original_stream": "ca00640731309fca05f228e2f94d89cbb4da49d8734a31601f0fa39ac99080c8",
+      "bytes": 6037473,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CloudGripV02/Witch_DeathBackward_CloudGripV02.blend.rebuild",
+      "recipe_sha256": "679a5c82b42b8af7d8c86c2d7bc70a5b0e2a8441854448319f6b111c16fb2884",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CloudGripV02/Witch_GripBodyV02.blend": {
+      "sha256": "b1e34ecba39ab78dce7df917a3d37e2d70a99e0784c63be7e425843180fa2de3",
+      "original": "8c0d66a38b35f04fdad81dd600d743ac9010d5a8b366c383dfa0bb2e389d43a3",
+      "original_stream": "4656b6258d4db7a409a8b4a426bb78ef55a3121af797b6a33617893c4a116b79",
+      "bytes": 5681133,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CloudGripV02/Witch_GripBodyV02.blend.rebuild",
+      "recipe_sha256": "d3ec17d07eb41a3563bc4e9ca58c967d241b554150660e37c70016c1aa1ccccb",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CloudGripV02/Witch_Idle_CloudGripV02.blend": {
+      "sha256": "efc299238b19f9d0dad9e07c71df68945b2ba9f6e513624493b96b221555b746",
+      "original": "97781a3cd0df7b9c51466e6361dffc116ce320804f6e82508dfd5ddffd1fceac",
+      "original_stream": "170c3cce44e666221e76736b9971acd0ad6830713e156a226bd1551e4f476a6f",
+      "bytes": 6137224,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CloudGripV02/Witch_Idle_CloudGripV02.blend.rebuild",
+      "recipe_sha256": "84847d8f5d8ce55316e3b8f82a6d9b999094aded0928d9d0637484f13a02b052",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CloudGripV02/Witch_StaffGripV02.blend": {
+      "sha256": "724a5a73cee26dfa4b8db0953b32b9d1834331311309bb6a96f2989372a97e9b",
+      "original": "c2afacf922cc8b37a9a3a4ddda9ca45f43a8460c8600afae22f8b905c3f0c6dc",
+      "original_stream": "667021b242b0ef56f91c6432f8b58f59cbbee90cd021bb9cffcd29b409f4a616",
+      "bytes": 1028127,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CloudGripV02/Witch_StaffGripV02.blend.rebuild",
+      "recipe_sha256": "163f967f3c61906798cf580ff2ddcfcd4ce6042c51c09371937cb12b488f816f",
+      "images": 4,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CloudGripV02/Witch_ThrowPoisonBottle_CloudGripV02.blend": {
+      "sha256": "513a8bfc72779c75b877fc634b244c73c56d70533a302e1daf2183ac857387a6",
+      "original": "33061ce726cc61b774768fb4b3705b1b9451983c50ce017bb6e0bdd559dd85db",
+      "original_stream": "8b408554ba2151bcdc830a9989fdcb34a7937c90544dd24cf190deac82b9e9d0",
+      "bytes": 6048120,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CloudGripV02/Witch_ThrowPoisonBottle_CloudGripV02.blend.rebuild",
+      "recipe_sha256": "4d73a7718d9d1bed7a802a3f4a56050cf62444ba56cb21c9bdc6ccebdc4b336c",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/CloudGripV02/Witch_Walk_CloudGripV02.blend": {
+      "sha256": "332195ad080a83b362a276dd46cd11f98ea404361bf11fbd46fc440e9304059c",
+      "original": "be8a9885ee621f16d93db328505a5b3cca49bb60c718c476371758f7b708229e",
+      "original_stream": "668ed9d1293582449e7f64228a5d49e871b985ccc4bd58456263c46f6e33b493",
+      "bytes": 5953887,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/CloudGripV02/Witch_Walk_CloudGripV02.blend.rebuild",
+      "recipe_sha256": "8ebf3cd97c5628aa737f913fbcf9c7b42eeef08ea53b306b77a039ce1dfd5781",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/LayeredV04/Preserved/Hand_Left.blend": {
+      "sha256": "9d0dedd31175dcc7d512874f3d33130a327088f1dcd8caab25be9235dc173db2",
+      "original": "df4269aabeca7d80aafde3be3e83703c35d42d66b8a5b3c0171f29362d33468a",
+      "original_stream": "6df8c691c71fda30658dd7fa927aa8ca91d219c450ef03f31bbcfba6d37c92e2",
+      "bytes": 173261,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/LayeredV04/Preserved/Hand_Left.blend.rebuild",
+      "recipe_sha256": "de25da5739524eb1aa3a15122a689d458f63dafcd82000683cc58d2024da8583",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/LayeredV04/Preserved/Hand_Right.blend": {
+      "sha256": "f402b084757e7bb2bfd4b184a7696bd30a20217cc39712b8ed66e86239de7416",
+      "original": "b026fa028cce16db2c970087d081097cc1ddb7e8242ddc8ce76a442c59afe104",
+      "original_stream": "8ad3a3be4b7c646b68b743ca3bec13625e648e93de62373bf6e314bec3dd2e52",
+      "bytes": 180691,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/LayeredV04/Preserved/Hand_Right.blend.rebuild",
+      "recipe_sha256": "d138895e2171751616b1d51b3fbaa4a76794ca2fd87e21ae4742bd16c22e20b8",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/LayeredV04/Preserved/Hat.blend": {
+      "sha256": "5766e37f9818ea259a26ed2bb931e43f67e770a26d64f0a7175e429a9b3cbb88",
+      "original": "8fa8a60c4c217da5eac0c89c84143a4af9c6c1f7e92c40749a7441f4acb692ba",
+      "original_stream": "319d93c4d959951700bd05069720219d7ae758924b1956329ba6929fec426f11",
+      "bytes": 351803,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/LayeredV04/Preserved/Hat.blend.rebuild",
+      "recipe_sha256": "b16dd80a6307e006c1d0e27e40c7223c9bac72358679f11d4854dca561c54b99",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/LayeredV04/Preserved/Head_Hair.blend": {
+      "sha256": "fa41966c5311e301ad67514672c82a93c3fa60298d4e65fd3e63e4be1ac43dd5",
+      "original": "2ae9ba6b7a816f3205cf081cc6407ef191ce4984f5c23ae4e7d53858bee4f928",
+      "original_stream": "aca7580ac116fa5a8f4b7a556c395a539ea0e858923deb2f4569b863b68c4906",
+      "bytes": 394912,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/LayeredV04/Preserved/Head_Hair.blend.rebuild",
+      "recipe_sha256": "30fbf74a2a5b5410b4483cafb0e72d8e317040f6edd2ee52398b79ff314aaa5e",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/LayeredV04/Preserved/LowerRobe_Reference.blend": {
+      "sha256": "654917914410e24d83a53306a6023cdb40a72b8f206698f4cc9653363842307e",
+      "original": "de95a687bdf180972035a301d0a41aa2e91ea6d903082bc3099a8a40c767e9e3",
+      "original_stream": "8ed1229c3483aaa9e7d28c14ccf85906d0d1e48c5b68f5892e2f6578bf4619a4",
+      "bytes": 2339924,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/LayeredV04/Preserved/LowerRobe_Reference.blend.rebuild",
+      "recipe_sha256": "b4ad85bcefc564582a52ead64ef331e8c3b4d7e95e0f056ab3bc15d8a3dd3090",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/LayeredV04/Preserved/Original_Uncut.blend": {
+      "sha256": "d05bc3f7987e279ce0a3b0766fd7dcf46429d9f6258021492014ebea93335499",
+      "original": "7e552d4f25ee1bf8b7ea2f9ddec78ee5238992ede144cfa679dedcb42ab26214",
+      "original_stream": "a8d2906eb77d68c297f93862003dab9750f726b24e9e94b8128232717e34a59d",
+      "bytes": 5679375,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/LayeredV04/Preserved/Original_Uncut.blend.rebuild",
+      "recipe_sha256": "bbf7c64ac83e46683a4ed3b76e78896e12542904875a13ddf97ad69e7e568689",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/LayeredV04/Preserved/PoisonBottle.blend": {
+      "sha256": "a60cea5e8dcc19dee5d2b55638a3794517d1a74a42b271eaaeea140f111e54bd",
+      "original": "bc62828f04fac0e4b37ed9d5833f8e4220e17e758fec8f04770bea7af0eb5094",
+      "original_stream": "4a26d8c3f350a835437e9baeac663471e0c8aa7d089db563128db58cc92fffe2",
+      "bytes": 476674,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/LayeredV04/Preserved/PoisonBottle.blend.rebuild",
+      "recipe_sha256": "9f8ad0dea8045aed3390c75b15ae36525feb5d071c8f06fa04d8cb6c3f645a6f",
+      "images": 4,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/LayeredV04/Preserved/Staff.blend": {
+      "sha256": "6e302a80b6535a11517bcf0d4c0e06dd2e1a4647870bb036cd35852045d99ccf",
+      "original": "f4089627a05695e89797e271d248cc3c725de89a736902354bc944a8c77e42fc",
+      "original_stream": "33b740fe1988fa8441429e64d289708d56952b36e46f8cc38590e795c9e9e1df",
+      "bytes": 1028648,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/LayeredV04/Preserved/Staff.blend.rebuild",
+      "recipe_sha256": "6e612b16ae001367af150dc952e44d51f04efdf51c2be6bcbba3edc551d9f2bd",
+      "images": 4,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/LayeredV04/Preserved/UpperRobe.blend": {
+      "sha256": "b53bf32f8584ea5918a57f7161d62b1d8f279db3b79159c97c5049ce27e956d6",
+      "original": "e50d59600d8ef614bc785ef2110297edfad12be9c8b3426123ee06146fb78f29",
+      "original_stream": "6a4ba8e3a0ba000bff1da9898769c633e30b7c421f1f7fb764947f794777dda1",
+      "bytes": 2919929,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/LayeredV04/Preserved/UpperRobe.blend.rebuild",
+      "recipe_sha256": "9780e9d02c565278826577f15e60d64642ae47cb249f49ed74f99e6d029c9356",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/LayeredV04/Witch_LayeredBodyV04.blend": {
+      "sha256": "3bf32cde2042db8eb3f3b2480aa05485c1f395eb67c0902d99b92d9ad7968993",
+      "original": "64c0a863f04aca1a1d8acb69638ba25cdd717e573acb9f696c95f8dfa0a1a41a",
+      "original_stream": "6d98ecb0e89ba7f2b993bdcc09e7ef312d05b5b87fde41ce29cab01c72754e06",
+      "bytes": 24578930,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/LayeredV04/Witch_LayeredBodyV04.blend.rebuild",
+      "recipe_sha256": "4e62953db4c967417396f7e19efaa8b1ad54368d0f49344c55afc38ec9aa0880",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/OriginalMotionSources/MeshySource_CastPoison.blend": {
+      "sha256": "54ab3c9d6b34ef23585fde18363080521798571d5a4b194b444fff3a41e7326d",
+      "original": "744695feef67f116266e09703331dff3c99ab70ab9d891f88a738f3026610b1a",
+      "original_stream": "f50f79af266611c4e06a89f2f2d718f102e0a6b6a80086994fd6675fd294e5d6",
+      "bytes": 1690162,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/OriginalMotionSources/MeshySource_CastPoison.blend.rebuild",
+      "recipe_sha256": "28aa456fe3ca54b8befb9b4154089405e8ced26e61340241c2d47af37f8421d9",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/OriginalMotionSources/MeshySource_DeathBackward.blend": {
+      "sha256": "eaacd68ae4a7c709fd8fe36f05e8ce1cfe24a8ffd143c5d9f57f7860f795821e",
+      "original": "59f8c51e5a5edb2c1a95c59f7b4ea64f0a01bb4d4506ae72737f93f3af6bd5ea",
+      "original_stream": "81dffbde8b88529505e95c9b00d0020e294a34392e200be646d95e4b32f8da15",
+      "bytes": 1693044,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/OriginalMotionSources/MeshySource_DeathBackward.blend.rebuild",
+      "recipe_sha256": "acbb4a8b10885c452412c52ce8301ad29a397e15ddf1daa8afb906bb999aa8d2",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/OriginalMotionSources/MeshySource_Idle.blend": {
+      "sha256": "5ba9352c698c14beb93e1653cacff1edd945675c26a9bbbebf084b9052fd3e84",
+      "original": "770ddfc0b7a13edfc67267d4a767017cfaaa07a24bd7c07e127473766b06c203",
+      "original_stream": "b60477508b5043f339f128b90d307b7f85458c7c72f342125bf9585e1283e15a",
+      "bytes": 1691753,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/OriginalMotionSources/MeshySource_Idle.blend.rebuild",
+      "recipe_sha256": "5edb27643106503a002552c9bfc1beeb4a841ba49bb977ef13eab5654d6fc8bb",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/OriginalMotionSources/MeshySource_ThrowPoisonBottle.blend": {
+      "sha256": "758dc17bc0b4fc230bf04be626062403b8b42214a3732c6cd2481a4496f62417",
+      "original": "468d74eb741b08ebe18b3b09e9246efadbf3dfd3168445940a3e5e96dcd78b4c",
+      "original_stream": "8a0bc75cec0d97dde8d6d071d31e76d4e05cfd5bd9488320d1e0c7c16fdb7847",
+      "bytes": 1693284,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/OriginalMotionSources/MeshySource_ThrowPoisonBottle.blend.rebuild",
+      "recipe_sha256": "76125d31ce6da36979a823d4a2579bb664b1e857298e8ba29116018ebbdf2667",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/OriginalMotionSources/MeshySource_Walk.blend": {
+      "sha256": "87d2209530514f19e93e768fccbc877874c9986c7f3eaf2c732dd057bd17afc5",
+      "original": "c7a2571dad9a8aa5cd10505cb8fd9a568c84bbaf228aad122dc68db5bf7517c0",
+      "original_stream": "33c965b171d7c7d0086e1b5be70c80c99a7dbef87a7f870999632b331be0afd9",
+      "bytes": 1694661,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/OriginalMotionSources/MeshySource_Walk.blend.rebuild",
+      "recipe_sha256": "9acbfab0274859fde2d8a5eb4a4a99efefcbdcff3d4e49915e552c8a14aac301",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/OriginalRobeV05/MotionLayers/Witch_LowerBody_Source.blend": {
+      "sha256": "f9baf72019a09d401b16d47d5f6cc50ce484b7bffb6b92a1b384fed360bd6b18",
+      "original": "4e00691d3a19a5505b62fa8fc07a311291af3d3a26a299ce1d2d3b627b5fb3b1",
+      "original_stream": "f1e91041a98c5bc744eec65df3853a4d8dd02bbf8ac5e2d48d34dfd628a3f861",
+      "bytes": 7025249,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/OriginalRobeV05/MotionLayers/Witch_LowerBody_Source.blend.rebuild",
+      "recipe_sha256": "3b3f31ac4871b52c0620eaf7811fbcf1ed7e3ab87f93a31876038515d301c3f1",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/OriginalRobeV05/MotionLayers/Witch_UpperBody_Carry.blend": {
+      "sha256": "7c5abfbdb97d2766acc6411b91171e3492eae1fe49eac64eeb629fd73a0a24b1",
+      "original": "030f68e3a7fa84195d03746cd2ca0746d4d65e15e10b4866c4db7e2b73d0a80b",
+      "original_stream": "1d3ed3805eda9a49a8e4f994041ae43e2fc759210c0072bb615fd3b4e404e34a",
+      "bytes": 7461594,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/OriginalRobeV05/MotionLayers/Witch_UpperBody_Carry.blend.rebuild",
+      "recipe_sha256": "3ca20d603e79716ce71a203ee41afe6ca9dddd7ea03d3e88ff864585418bdc40",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_Hand_Left.blend": {
+      "sha256": "e3c0cfb8019ef3628dec67bc040d5cabcc5c985f0db8ffb1d0a2feca4d7579e2",
+      "original": "7913c68879d6cbd8513bc34b2b07ace1188d840b51be89b6b6afe74e488ddd09",
+      "original_stream": "c340e1a3e547878bdd32ab4b18d6ae49603e2ed67b0806f2400ffcc99950e260",
+      "bytes": 150515,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_Hand_Left.blend.rebuild",
+      "recipe_sha256": "028dbc8bb81b8eb0043c1b08f9484fa6bfa02a80a439e5b82c7acb4eaa98cf82",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_Hand_Right.blend": {
+      "sha256": "6d34fcab4e9d04b57c398da16cf64482e30990f592d9c2c26a510577b0945269",
+      "original": "1faad6a8dc866f58493893634c4e5d7780270b50427196e8774a21e07c6fc4b6",
+      "original_stream": "40e3464ba96fe8946630d8724bc00d47da0bfe174aa319cf94d21146c81effc9",
+      "bytes": 154762,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_Hand_Right.blend.rebuild",
+      "recipe_sha256": "5bdc35d36a3a468ac122ef55d5ca2139e1e05e5175476c962ce26e2176568d30",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_Hat.blend": {
+      "sha256": "9d35defce87661b284d503bc7a5870eaffd929fd55c97f31fb13e1b219005cbc",
+      "original": "a2945f1d44d703178ad74dd33c0f9ade765a0ddb76c8005939aa8462e3cf87b7",
+      "original_stream": "6d8f610d242abe699626835bba4f477c652bf7399623b129a5b326171b7a0b25",
+      "bytes": 327186,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_Hat.blend.rebuild",
+      "recipe_sha256": "6b177cc56baaf0d7413acfc01c6d848f7d036fd658cfa19ca3ddd47dc82e6142",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_Head_Hair.blend": {
+      "sha256": "845f3ee398c6e09d48db72621fb0373bdc8f15da79d3b9dd658aeb5311c3d236",
+      "original": "5726997027c857798d8a926e5a8b0c9edd01518e2d71fbeb29bcabcee70e5ee5",
+      "original_stream": "94cab7ca85056146e923b34efb39346723151021cc9c89d4a06c9b8b09affa06",
+      "bytes": 371067,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_Head_Hair.blend.rebuild",
+      "recipe_sha256": "45ba3ad61a5583702e529775577d49b98c4cf0d2933deed7968c0da110783da3",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_OriginalFeet.blend": {
+      "sha256": "aba918a58d7f65b7a399811f7c0a894de54d8023352782bfe89f4930ec0f2ca4",
+      "original": "9a0bc961900af6c69f4cf1101f7e6119fd67bb71e3cd5234be5bed42e66165a3",
+      "original_stream": "dbeaef67ac89abda73a8bc042c534fbf2b4ab829608c00cdc9d517d2e40a0cac",
+      "bytes": 119743,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_OriginalFeet.blend.rebuild",
+      "recipe_sha256": "6b7fbfd875313a3cda1dd8e6b1e2258af80e283154dad14ee4f56f01cc43bf21",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_OriginalRobe_Render.blend": {
+      "sha256": "022466d41591797d2b7d96cd7e4dbbed3ecc67659d003d396c68045a9bb6ed28",
+      "original": "aaaf8e4ffdee829f5b19de4ddfd16fcd41ac6d09d74fe1aea92394fb43c0132b",
+      "original_stream": "c7d235e96608962750ac4572acd1031d200b08f36ecdb4ecb858efbca4140c37",
+      "bytes": 1951965,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_OriginalRobe_Render.blend.rebuild",
+      "recipe_sha256": "5b47c0f871fd6ee47f4f48e542a19c7a2f7ed5e3e16fc756e33adedf32525eb1",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_UpperRobe.blend": {
+      "sha256": "414787c56f27357d29e515c595a5797d8343d6302dc3dda99adbe1fbf92d7068",
+      "original": "9d5046a917388685474cacf962e4ca01a5441916a811eb7b14efc4f3556ed70b",
+      "original_stream": "8f88fdcf7ba18dcd7789f15b760aab18fa3717054fb3003ee83772198a5fdbe9",
+      "bytes": 2908777,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_UpperRobe.blend.rebuild",
+      "recipe_sha256": "40c8b58199488ab220dcd7fde178bd79fab9bedfce04d77c41a398f484cb050f",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/OriginalRobeV05/Witch_CastPoison_OriginalRobeV05.blend": {
+      "sha256": "6fca6cbf76192248b59a24d422c555f975967fd97db2e48aa2a5cea0cbaf4041",
+      "original": "677d5a7e8b22ec14fa62d5972276e921549d22434969084e38fec2a3d8c2a170",
+      "original_stream": "a3d70dd66975c26625d0f83638fe4c496f3dfe2d3917a39ae33c4d6f6049b3c8",
+      "bytes": 6694604,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/OriginalRobeV05/Witch_CastPoison_OriginalRobeV05.blend.rebuild",
+      "recipe_sha256": "3e916e47097a4eb6eab35316b8066a35b8ae4387b14e85c65b82cbc717292d95",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/OriginalRobeV05/Witch_DeathBackward_OriginalRobeV05.blend": {
+      "sha256": "04b3db0240d04953893519ff2da865bad91421805bbbf098fef3457486c72d8b",
+      "original": "db84c3c23a1a3cb2303c580a9f204f217d2c8b7c792465fa1886ca23696cafec",
+      "original_stream": "2e187199d07cd3bcabaa6fa9e8bab5662713fcacc3eaa897b9809f345c109ac7",
+      "bytes": 6693603,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/OriginalRobeV05/Witch_DeathBackward_OriginalRobeV05.blend.rebuild",
+      "recipe_sha256": "c5e6f238eba441048e33bfad4bd5a049e7ea7176cb1f05219fda514a926f413c",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/OriginalRobeV05/Witch_Idle_OriginalRobeV05.blend": {
+      "sha256": "1e121c57f389fd11548a4643fd221377e8b5d2121979ac7760df645b13202aac",
+      "original": "abb9f6531e8dd5c9281e9a5dd90012953b4931f315ded7633746a52b92d21901",
+      "original_stream": "6b3e45ea15319b3e7a2e924687f26177563c9143e3ce2ee258edfdb2188dec08",
+      "bytes": 6750354,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/OriginalRobeV05/Witch_Idle_OriginalRobeV05.blend.rebuild",
+      "recipe_sha256": "ac1fb7d8d9c8af3d0cc803937407fe85a9388dcc475b4b1b35eb57d283de329c",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/OriginalRobeV05/Witch_OriginalRobeV05.blend": {
+      "sha256": "f4c31ae5c065f8b5b0e4d6dda6d280674640fc6127b7377e29ca52f8127e84a8",
+      "original": "109773a1b16d6f0eec2b7eb95811e426118ad6a1a7224ab4fa1f0d11847e3165",
+      "original_stream": "9bac00b037d799dc4c10d79c3dfd908bd3f53f07b3bdf407de96ccaab9cc2e11",
+      "bytes": 6497956,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/OriginalRobeV05/Witch_OriginalRobeV05.blend.rebuild",
+      "recipe_sha256": "20d8fc305769eaf66e7402c0ea8573f1e896a93b851a218590a73e72a7449e91",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/OriginalRobeV05/Witch_ThrowPoisonBottle_OriginalRobeV05.blend": {
+      "sha256": "77afd20e46d156a550eceb50cc5231e66b4aa64277ac390f55d5bcd637b1d4d2",
+      "original": "722dbffe3f40a5da07178af69850f8b676e328635c289f385da975ca60b65037",
+      "original_stream": "fd165640a71885a7a06cd0c51118d3cde43f5a449d6e613c9ccdb764af773c3e",
+      "bytes": 6695716,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/OriginalRobeV05/Witch_ThrowPoisonBottle_OriginalRobeV05.blend.rebuild",
+      "recipe_sha256": "81da45ee85476b1d8bb7a9bfb08f9433cba99cdeba2f25bf8990b4c7adf7df6e",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/OriginalRobeV05/Witch_Walk_OriginalRobeV05.blend": {
+      "sha256": "a44359ccddbd1f4e774132a32c9b83d60c52298e3e01e536aeffdb1e13c6bb89",
+      "original": "2c7bc04b41cb19387d578ffb5a1ae32d1d1d3162ed1ddf61a1468cff2fd27c3b",
+      "original_stream": "2cfbe1d74f71c69db9c0327d7f98833babbff2b73d95b6a9e47f53d5a7b735b3",
+      "bytes": 7986143,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/OriginalRobeV05/Witch_Walk_OriginalRobeV05.blend.rebuild",
+      "recipe_sha256": "7e990238abf08a2c2397b6f55a320df2a2d3c968f0441a05d1ad84392717056d",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/SpellSupportV07/Witch_CastPoison_SpellSupportV07.blend": {
+      "sha256": "c5e98ffca7a6c0df8a58392c76904bb4f6e0f53ba9c339054970eea5fd025475",
+      "original": "f693e18d9b7e7323896b7ea9bb89a3c55f2894347bd8b8fa54f75db3ac61125c",
+      "original_stream": "f34159db8d74ba4fe759e39ed0dd0cf3a05dca2502e3e45d2e631b4d7ca33ace",
+      "bytes": 5913375,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/SpellSupportV07/Witch_CastPoison_SpellSupportV07.blend.rebuild",
+      "recipe_sha256": "28601cc704792a760b6359ff7b2fa3b80cf44d5d8d613c2f2146020bc708cf06",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/SpellSupportV07/Witch_ThrowPoisonBottle_SpellSupportV07.blend": {
+      "sha256": "44096dfc84fd815481a36c909f3d30fa93a1a5c16363c5b9f02053ca09b8b215",
+      "original": "59d321f892c0a39d9f99ea9941dc04d126bd1bcabe93077fcd7aebad321a80d7",
+      "original_stream": "3d87da7e0fb350bb559de24a7223a8888112a7f757b92168bd3895af7b4cba91",
+      "bytes": 5916578,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/SpellSupportV07/Witch_ThrowPoisonBottle_SpellSupportV07.blend.rebuild",
+      "recipe_sha256": "0f543b62862eb562986525379360f3ef92dfc015483fe38f0ce8873d8f4d08d4",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/Witch_PoisonBottle_Candidate_v01.blend": {
+      "sha256": "2cb8c9eb7879136eb8fdc7986b3dc91c98cbbe9d4d1b70fdee5dd2b154ca8185",
+      "original": "8cf10ae6f9b9fe5aac1fcdf573dd56a6233bc228c70050c76d21a1cf94f3d8d4",
+      "original_stream": "245c869fcb8bb563edce799b8801e0bf7ad2b29b5b22c71d9914353e50e94424",
+      "bytes": 475444,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/Witch_PoisonBottle_Candidate_v01.blend.rebuild",
+      "recipe_sha256": "1a01fb3c076fd15b7377d93ff1a37c7018f16aa8f0aee3117e07461f10ab63e6",
+      "images": 4,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/Witch_Rigged_Candidate_v01.blend": {
+      "sha256": "c7a3ccaf892543836d431ccfe5664ac8a644c8b166bbe8851e6eb0fe3d615d66",
+      "original": "aed69d7e14f2a877ad9d4276f3d18e9e6b11314a1da171462582d3c938664ecb",
+      "original_stream": "33e0fba76f80bfbf5c646013ac56584eeef1d1806b7c12c8be014dee688aa1a5",
+      "bytes": 5680260,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/Witch_Rigged_Candidate_v01.blend.rebuild",
+      "recipe_sha256": "8ca26d51e52c396674c59af3ec34d126644097036dda4bfa61d6975755eda42c",
+      "images": 1,
+      "dependencies": []
+    },
+    "WitchMeshy20260919/Authoring/Witch_Staff_Candidate_v01.blend": {
+      "sha256": "4b389b9f89228914586ff50fb5d7316f1cae58236f1c4bd6b424246387ed0551",
+      "original": "9e40f94ac2aa61bd4f1f0120fa097ebf24ca47fc30fff1bf157ae51a96d890b0",
+      "original_stream": "09ddc505aea1ad9e74959120802e062638c98a9951fea2597688bbca50f44f40",
+      "bytes": 1028121,
+      "recipe": "ProductionMasters_20261228/Recipes/WitchMeshy20260919/Authoring/Witch_Staff_Candidate_v01.blend.rebuild",
+      "recipe_sha256": "ebedc399bf9174ced31734040843d003c033f582a6e590edbde308e8cba2dfc0",
+      "images": 4,
+      "dependencies": []
+    }
+  },
+  "shared": {},
+  "groups": {
+    "WitchMeshy20260919": [
+      "WitchMeshy20260919/Authoring/CleanRobeV06/MotionLayers/Witch_LowerBody_Source.blend",
+      "WitchMeshy20260919/Authoring/CleanRobeV06/MotionLayers/Witch_UpperBody_Carry.blend",
+      "WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_Hand_Left.blend",
+      "WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_Hand_Right.blend",
+      "WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_Hat.blend",
+      "WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_Head_Hair.blend",
+      "WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_OriginalFeet.blend",
+      "WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_OriginalRobe_Render.blend",
+      "WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_UpperRobe.blend",
+      "WitchMeshy20260919/Authoring/CleanRobeV06/Witch_CastPoison_CleanRobeV06.blend",
+      "WitchMeshy20260919/Authoring/CleanRobeV06/Witch_CleanRobeV06.blend",
+      "WitchMeshy20260919/Authoring/CleanRobeV06/Witch_DeathBackward_CleanRobeV06.blend",
+      "WitchMeshy20260919/Authoring/CleanRobeV06/Witch_Idle_CleanRobeV06.blend",
+      "WitchMeshy20260919/Authoring/CleanRobeV06/Witch_ThrowPoisonBottle_CleanRobeV06.blend",
+      "WitchMeshy20260919/Authoring/CleanRobeV06/Witch_Walk_CleanRobeV06.blend",
+      "WitchMeshy20260919/Authoring/CloudGripV02/Witch_CastPoison_CloudGripV02.blend",
+      "WitchMeshy20260919/Authoring/CloudGripV02/Witch_DeathBackward_CloudGripV02.blend",
+      "WitchMeshy20260919/Authoring/CloudGripV02/Witch_GripBodyV02.blend",
+      "WitchMeshy20260919/Authoring/CloudGripV02/Witch_Idle_CloudGripV02.blend",
+      "WitchMeshy20260919/Authoring/CloudGripV02/Witch_StaffGripV02.blend",
+      "WitchMeshy20260919/Authoring/CloudGripV02/Witch_ThrowPoisonBottle_CloudGripV02.blend",
+      "WitchMeshy20260919/Authoring/CloudGripV02/Witch_Walk_CloudGripV02.blend",
+      "WitchMeshy20260919/Authoring/LayeredV04/Preserved/Hand_Left.blend",
+      "WitchMeshy20260919/Authoring/LayeredV04/Preserved/Hand_Right.blend",
+      "WitchMeshy20260919/Authoring/LayeredV04/Preserved/Hat.blend",
+      "WitchMeshy20260919/Authoring/LayeredV04/Preserved/Head_Hair.blend",
+      "WitchMeshy20260919/Authoring/LayeredV04/Preserved/LowerRobe_Reference.blend",
+      "WitchMeshy20260919/Authoring/LayeredV04/Preserved/Original_Uncut.blend",
+      "WitchMeshy20260919/Authoring/LayeredV04/Preserved/PoisonBottle.blend",
+      "WitchMeshy20260919/Authoring/LayeredV04/Preserved/Staff.blend",
+      "WitchMeshy20260919/Authoring/LayeredV04/Preserved/UpperRobe.blend",
+      "WitchMeshy20260919/Authoring/LayeredV04/Witch_LayeredBodyV04.blend",
+      "WitchMeshy20260919/Authoring/OriginalMotionSources/MeshySource_CastPoison.blend",
+      "WitchMeshy20260919/Authoring/OriginalMotionSources/MeshySource_DeathBackward.blend",
+      "WitchMeshy20260919/Authoring/OriginalMotionSources/MeshySource_Idle.blend",
+      "WitchMeshy20260919/Authoring/OriginalMotionSources/MeshySource_ThrowPoisonBottle.blend",
+      "WitchMeshy20260919/Authoring/OriginalMotionSources/MeshySource_Walk.blend",
+      "WitchMeshy20260919/Authoring/OriginalRobeV05/MotionLayers/Witch_LowerBody_Source.blend",
+      "WitchMeshy20260919/Authoring/OriginalRobeV05/MotionLayers/Witch_UpperBody_Carry.blend",
+      "WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_Hand_Left.blend",
+      "WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_Hand_Right.blend",
+      "WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_Hat.blend",
+      "WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_Head_Hair.blend",
+      "WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_OriginalFeet.blend",
+      "WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_OriginalRobe_Render.blend",
+      "WitchMeshy20260919/Authoring/OriginalRobeV05/Parts/Witch_UpperRobe.blend",
+      "WitchMeshy20260919/Authoring/OriginalRobeV05/Witch_CastPoison_OriginalRobeV05.blend",
+      "WitchMeshy20260919/Authoring/OriginalRobeV05/Witch_DeathBackward_OriginalRobeV05.blend",
+      "WitchMeshy20260919/Authoring/OriginalRobeV05/Witch_Idle_OriginalRobeV05.blend",
+      "WitchMeshy20260919/Authoring/OriginalRobeV05/Witch_OriginalRobeV05.blend",
+      "WitchMeshy20260919/Authoring/OriginalRobeV05/Witch_ThrowPoisonBottle_OriginalRobeV05.blend",
+      "WitchMeshy20260919/Authoring/OriginalRobeV05/Witch_Walk_OriginalRobeV05.blend",
+      "WitchMeshy20260919/Authoring/SpellSupportV07/Witch_CastPoison_SpellSupportV07.blend",
+      "WitchMeshy20260919/Authoring/SpellSupportV07/Witch_ThrowPoisonBottle_SpellSupportV07.blend",
+      "WitchMeshy20260919/Authoring/Witch_PoisonBottle_Candidate_v01.blend",
+      "WitchMeshy20260919/Authoring/Witch_Rigged_Candidate_v01.blend",
+      "WitchMeshy20260919/Authoring/Witch_Staff_Candidate_v01.blend"
+    ]
+  },
+  "images": {
+    "ProductionMasters_20261228/Textures/d6/d6c9a01b79178308415ff5c4a78195957df11866a4d2f9cc7b7b884046dea670.png": 23852710,
+    "ProductionMasters_20261228/Textures/45/45b87b90a598a80a7995415bcb98cc574be9316fbf819dde9216a9d3485cb38a.jpg": 3842467,
+    "ProductionMasters_20261228/Textures/6a/6ac89cd22216edf31e4ef622fbfb9fd37afd0289ef0f0fd4b9e947ca1d141b93.jpg": 2015479,
+    "ProductionMasters_20261228/Textures/f0/f02eb4aa7c10bc49044954a8814da267f3d49865793ce644198c8e51b50508a3.jpg": 176138,
+    "ProductionMasters_20261228/Textures/9b/9b0897d41cd58d188d5cdb4423f619347195ec766bb926641c3eb1a6fe8a7454.png": 6627858,
+    "ProductionMasters_20261228/Textures/1e/1e82d62246cb92ca0fa9c7f3c5781993ef4cdc1d2084645fa5cd88e4914a44ca.jpg": 3562210,
+    "ProductionMasters_20261228/Textures/e1/e1211c4e048903e73758829af7accf0cc98650c65b6194d96773f0b3dd13e305.jpg": 1860515,
+    "ProductionMasters_20261228/Textures/76/76545b77edd690caa5aec70d6e82c73cf56bcbc8b62106603f5b334ac61b93cc.jpg": 69868,
+    "ProductionMasters_20261228/Textures/92/92cc6bfcf76e488deca2753e8caf67d479777c26669a8c33925f349bc04c8753.png": 4620170,
+    "ProductionMasters_20261228/Textures/25/251d19ff2c1319cae198f364282a00deb1d626aa31cef365b9298bad9609a5ab.png": 14079699
+  },
+  "companions": [
+    "WitchMeshy20260919/Authoring/CleanRobeV06/Parts/Witch_Robe_SimProxyV06.blend"
+  ],
+  "held": {},
+  "roots": [
+    "WitchMeshy20260919"
+  ],
+  "support_roots": [
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WitchCorpseContact20261002",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WitchCorpseFollow20261002",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WitchCorpseGround20261002",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WitchFoundation20260920",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WitchGetUpRobe20261002",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WitchGroundContact20261002",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WitchLegRestore20261003",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WitchPhysicalSettle20261003",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WitchRebuilt20260921",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WitchRebuiltAudio20261129",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WitchStaffDrop20261002"
+  ],
+  "recovery": {
+    "batch": "FPSGAME_Consolidation_20261229_1939",
+    "manifests": {
+      "Witch": "d6a107ebbbc3450c78724ec91a030e42263df957791f9ea8b2fe2f834cecb903",
+      "WitchInputs": "79d76731fab84c0f88fa4766e497ad7e84216a7bddfb7e6070f18c088868cd9e",
+      "SharedInputs": "f05f8843d9b2fee08255eeeb3254cb4dc34d9387286a729cc36a57cf4fa4c9fe"
+    }
+  },
+  "inputs": {}
+}

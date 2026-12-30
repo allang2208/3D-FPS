@@ -1,6 +1,5 @@
 from verify import *
-sys.path.insert(0,str(ROL))
-import jc
+import hand_correctives as jc
 from scipy.spatial.transform import Rotation
 from scipy.spatial import cKDTree
 class View:

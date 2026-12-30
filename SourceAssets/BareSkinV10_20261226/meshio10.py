@@ -3,6 +3,11 @@ import struct, numpy as np
 class Mesh:
     def __init__(self,k,phase='export',lod=0):
         f=W/phase/(k+'_'+str(lod)+'.bin')
+        if phase in ('export', 'check') and os.environ.get('FPS_HAND_V10_REPLAY') == '1':
+            if not (W/'replay.json').is_file():
+                raise RuntimeError('Frozen binding inputs require a private replay workspace')
+            profiles = Path(os.environ.get('FPS_HAND_V10_PROFILES',R/'Foundation'/'Profiles'))
+            f=profiles/phase/f.name
         self.k=k
         with f.open('rb') as src:
             def read(fmt):

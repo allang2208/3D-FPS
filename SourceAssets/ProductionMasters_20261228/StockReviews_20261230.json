@@ -1,0 +1,360 @@
+{
+ "revision": "M4StockReview_20261230_1111",
+ "relative_to": "SourceAssets",
+ "base": "Editions/StocksCollection_20261229.json",
+ "historical_status": "held",
+ "scope": "M4 review scenes only. Preserve the previous edition and the three distinct mounts. No UE assets.",
+ "blender": "5.1.2",
+ "scenes": [
+  {
+   "scene": "SkeletonStock20260912/m4_assembly_review.blend",
+   "sha256": "49852bb1e45a21a0f4c325e78c2187dd566ee79dd042f242b4126a96c1e18d15",
+   "previous": "73505f11636be2a481d96e1ace4336cc8896d72c320bb6e3d74dd14bc8387222",
+   "bytes": 16122046,
+   "roots": [
+    "RIG_AssaultRifle",
+    "RIG_UE5_Manny"
+   ],
+   "counts": {
+    "actions": 30,
+    "armatures": 2,
+    "bones": 267,
+    "curves": 17545,
+    "keys": 1811028,
+    "materials": 12,
+    "meshes": 125,
+    "objects": 240,
+    "overrides": 115,
+    "stock_faces": 6826,
+    "stock_vertices": 7812,
+    "textures": 35
+   },
+   "materials": [
+    "SkeletonStock_PBR"
+   ],
+   "matrix": [
+    [
+     1.9470718370939721e-07,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     1.9470718370939721e-07,
+     0.0,
+     3.8499999046325684
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     7.25
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "dependencies": [
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA",
+    "ProductionMasters_20261228/Shared/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+    "ProductionMasters_20261228/Textures/07/07f39e580ce372eed1fe650951f1ec52c4375f10d907daf47717404d4c9dc35e.png",
+    "ProductionMasters_20261228/Textures/16/1611055c57946f012d1f4fd5c5657cabb9babae0b4f20d5c9a787024a5d665d0.png",
+    "ProductionMasters_20261228/Textures/1f/1f57dbd7635258a60a0c96a7030deb21c942df657a3fc7acaea3c362ce8e6bb6.png",
+    "ProductionMasters_20261228/Textures/24/243a382d8efb771524e43a0becebe3f6b0adb107e1bdf26fc64dc580914b3b9d.png",
+    "ProductionMasters_20261228/Textures/27/2747db8376fcec62ffedf46288019902d625a06fddb6cb73ba327d14a64d907d.png",
+    "ProductionMasters_20261228/Textures/2a/2a057fd74af1496be6dc168193d2bcd774e2cb952d9b49dd2c2271780f1debdc.png",
+    "ProductionMasters_20261228/Textures/2f/2fb2ed34bcf8bb7612837d45efd3255e2488576e45112140e9a61d86e2515fdd.png",
+    "ProductionMasters_20261228/Textures/33/3385f3e276cf01ace0759603613d9aa8f4a04a619e0fc0030fa8ff8b8e08562c.png",
+    "ProductionMasters_20261228/Textures/40/409c724c23b1cee53a4424499e006ab3a28f0f92abd2fcba93a0be37a34ff681.png",
+    "ProductionMasters_20261228/Textures/55/55304dc7e2d48c5aca2b8c7bab9c2318a256dee8888f1279fd8627b01e29a825.png",
+    "ProductionMasters_20261228/Textures/5c/5c1333356bfe011b006284e259e9cbb4af22ef1ab9d6d426dc796f106700f5e4.png",
+    "ProductionMasters_20261228/Textures/6a/6a76660803e95771f8d06b9aca0ac40cc4f38db89b465754bbc13d86daa596b6.png",
+    "ProductionMasters_20261228/Textures/78/781a6e1c6b4c268ac802422ad8a9cf36efe417051e7c52a5f725b8f115b9e2dc.png",
+    "ProductionMasters_20261228/Textures/82/822055d196fb35ceb118613323c217090da8362ae474a7c1d889153a962ca4e7.png",
+    "ProductionMasters_20261228/Textures/95/95fff914cbe2e17088983c8fff9b5becc5cede9cc70de3bfeb1972747a78dda6.png",
+    "ProductionMasters_20261228/Textures/9d/9d331b789756238f9a6492b0cde658f1deaabca61c56284801781b9a35af51b4.png",
+    "ProductionMasters_20261228/Textures/ae/ae7b860db7e9850fb053881d8e58b024e7b532782249e237fc0d4b2756079f8a.png",
+    "ProductionMasters_20261228/Textures/af/afdd2b3069e5e8121b555354971c7b6fa8ea27259ea2c26e139f691f8fa2d791.png",
+    "ProductionMasters_20261228/Textures/b6/b601220b14c4bd462f7200b140b22dd728f136ae283d2de19ef6841e07805061.png",
+    "ProductionMasters_20261228/Textures/c0/c0464792f624bd21895e2f711b78d4ae1bd7d0cfe72742ace6777ad98c9ac0cf.png",
+    "ProductionMasters_20261228/Textures/cd/cda47db1f251e82a6fe429d38fcc527b782d21129cfd45ddefe8f13b13be098f.png",
+    "ProductionMasters_20261228/Textures/d6/d68a079e9c279c0b14002a2dc1b935f11c5315626c5827ca8ec21bc0e79fbc56.png",
+    "ProductionMasters_20261228/Textures/de/de253b3992a82bb0a52cd424fabad240e909dd1235f1a7ea7ec83d3143dde7d8.png",
+    "ProductionMasters_20261228/Textures/fd/fd6d8b43bcd5aa8b130334ed7850c25ca94c46fbec181c7e7fd7523ab43f91b0.png",
+    "SkeletonStock20260912/T_SkeletonStock_BaseColor.png",
+    "SkeletonStock20260912/T_SkeletonStock_Metallic.png",
+    "SkeletonStock20260912/T_SkeletonStock_Normal.png",
+    "SkeletonStock20260912/T_SkeletonStock_Roughness.png"
+   ],
+   "checked": {
+    "actions": "9bb6d211fe4ebdb4a4fd20b111ce6ccf2a1e0f9b128d861ab434bbbb7f6ffa7e",
+    "animation": "30aeba3ba74eee3ab691c7d709899cc808b7a73ce0d949c652be0aa5d76adb9d",
+    "armatures": "9d66e90e1cedeefb6a55e5a569cbfd695b39c4d7bce6ea55827d27f573b934ac",
+    "materials": "1738a7009062d80a4a214154c89ba024a86995995e1012b9dd2d3bce966c5d45",
+    "mesh": "13349a13b9478ec4473b9e4e410521ea59506e889717c020e1823942b6cf7214",
+    "objects": "39d3f7bdb999678b03120182e20979d53e61defa61236d1734bad0b229f27c0c",
+    "override_objects": "35625a63fd5b1730a6c8080c716e286209415ca16263dfad89db804c07bffae3",
+    "pose": "7f6cfa625ecef62e8feeeedfa7fd74e4324661197b1d5d1bcd722ed1f2ac8d4c",
+    "review": "c2282233b74589f19a9584edded323ff3281a6e0f1461655baea0635a673172f",
+    "studio": "0b16993f57cbef20dfc70a47ef01fb197bd05636f2a884e2d759317153baf2db",
+    "textures": "1a2e289a4a6797a471abfd538b1e33ae37269a0264c54f70577fbdf3d6a91071"
+   }
+  },
+  {
+   "scene": "ReferenceStock5080_20260912/m4_assembly_review.blend",
+   "sha256": "8e22127357126e8128502915a5fef03ca4a0eba5cf7276226c7a3d63bf999f00",
+   "previous": "b5e729175f8d0320964e665295449c13af7c317a3292887a0a2e80a6853226a4",
+   "bytes": 18099471,
+   "roots": [
+    "RIG_AssaultRifle",
+    "RIG_UE5_Manny"
+   ],
+   "counts": {
+    "actions": 30,
+    "armatures": 2,
+    "bones": 267,
+    "curves": 17545,
+    "keys": 1811028,
+    "materials": 12,
+    "meshes": 125,
+    "objects": 240,
+    "overrides": 115,
+    "stock_faces": 50000,
+    "stock_vertices": 24499,
+    "textures": 34
+   },
+   "materials": [
+    "M_ReferenceStock5080"
+   ],
+   "matrix": [
+    [
+     2.028159258316009e-07,
+     -0.9999999403953552,
+     0.0,
+     0.0
+    ],
+    [
+     0.9999999403953552,
+     2.028159258316009e-07,
+     0.0,
+     3.8499999046325684
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     7.25
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "dependencies": [
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA",
+    "ProductionMasters_20261228/Shared/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+    "ProductionMasters_20261228/Textures/07/07f39e580ce372eed1fe650951f1ec52c4375f10d907daf47717404d4c9dc35e.png",
+    "ProductionMasters_20261228/Textures/16/1611055c57946f012d1f4fd5c5657cabb9babae0b4f20d5c9a787024a5d665d0.png",
+    "ProductionMasters_20261228/Textures/1f/1f57dbd7635258a60a0c96a7030deb21c942df657a3fc7acaea3c362ce8e6bb6.png",
+    "ProductionMasters_20261228/Textures/24/243a382d8efb771524e43a0becebe3f6b0adb107e1bdf26fc64dc580914b3b9d.png",
+    "ProductionMasters_20261228/Textures/27/2747db8376fcec62ffedf46288019902d625a06fddb6cb73ba327d14a64d907d.png",
+    "ProductionMasters_20261228/Textures/2a/2a057fd74af1496be6dc168193d2bcd774e2cb952d9b49dd2c2271780f1debdc.png",
+    "ProductionMasters_20261228/Textures/2f/2fb2ed34bcf8bb7612837d45efd3255e2488576e45112140e9a61d86e2515fdd.png",
+    "ProductionMasters_20261228/Textures/33/3385f3e276cf01ace0759603613d9aa8f4a04a619e0fc0030fa8ff8b8e08562c.png",
+    "ProductionMasters_20261228/Textures/40/409c724c23b1cee53a4424499e006ab3a28f0f92abd2fcba93a0be37a34ff681.png",
+    "ProductionMasters_20261228/Textures/55/55304dc7e2d48c5aca2b8c7bab9c2318a256dee8888f1279fd8627b01e29a825.png",
+    "ProductionMasters_20261228/Textures/5c/5c1333356bfe011b006284e259e9cbb4af22ef1ab9d6d426dc796f106700f5e4.png",
+    "ProductionMasters_20261228/Textures/6a/6a76660803e95771f8d06b9aca0ac40cc4f38db89b465754bbc13d86daa596b6.png",
+    "ProductionMasters_20261228/Textures/78/781a6e1c6b4c268ac802422ad8a9cf36efe417051e7c52a5f725b8f115b9e2dc.png",
+    "ProductionMasters_20261228/Textures/82/822055d196fb35ceb118613323c217090da8362ae474a7c1d889153a962ca4e7.png",
+    "ProductionMasters_20261228/Textures/95/95fff914cbe2e17088983c8fff9b5becc5cede9cc70de3bfeb1972747a78dda6.png",
+    "ProductionMasters_20261228/Textures/9d/9d331b789756238f9a6492b0cde658f1deaabca61c56284801781b9a35af51b4.png",
+    "ProductionMasters_20261228/Textures/ae/ae7b860db7e9850fb053881d8e58b024e7b532782249e237fc0d4b2756079f8a.png",
+    "ProductionMasters_20261228/Textures/af/afdd2b3069e5e8121b555354971c7b6fa8ea27259ea2c26e139f691f8fa2d791.png",
+    "ProductionMasters_20261228/Textures/b6/b601220b14c4bd462f7200b140b22dd728f136ae283d2de19ef6841e07805061.png",
+    "ProductionMasters_20261228/Textures/b6/b6de50b0ca42cb09cc50b80d4d0c5e83bf762992e6837617036445a399846867.png",
+    "ProductionMasters_20261228/Textures/ba/ba8cab98d1fc091824cd216a612421677d68544d1383ef77ab20b68f8b40480c.png",
+    "ProductionMasters_20261228/Textures/c0/c0464792f624bd21895e2f711b78d4ae1bd7d0cfe72742ace6777ad98c9ac0cf.png",
+    "ProductionMasters_20261228/Textures/cd/cda47db1f251e82a6fe429d38fcc527b782d21129cfd45ddefe8f13b13be098f.png",
+    "ProductionMasters_20261228/Textures/d6/d68a079e9c279c0b14002a2dc1b935f11c5315626c5827ca8ec21bc0e79fbc56.png",
+    "ProductionMasters_20261228/Textures/de/de253b3992a82bb0a52cd424fabad240e909dd1235f1a7ea7ec83d3143dde7d8.png",
+    "ProductionMasters_20261228/Textures/e9/e9c7b5222a158a32e55e087e6580cc3d22880dbd81511ae4a5eafd0b7a5fe21c.png",
+    "ProductionMasters_20261228/Textures/fd/fd6d8b43bcd5aa8b130334ed7850c25ca94c46fbec181c7e7fd7523ab43f91b0.png"
+   ],
+   "checked": {
+    "actions": "9bb6d211fe4ebdb4a4fd20b111ce6ccf2a1e0f9b128d861ab434bbbb7f6ffa7e",
+    "animation": "30aeba3ba74eee3ab691c7d709899cc808b7a73ce0d949c652be0aa5d76adb9d",
+    "armatures": "9d66e90e1cedeefb6a55e5a569cbfd695b39c4d7bce6ea55827d27f573b934ac",
+    "materials": "5c6ff3a03a671c2bddea21df937e3d2c42f839682f7e30d0cfe80e71e07eadce",
+    "mesh": "c1ccd45172356da8b2c44917602ec9faf6da4dbaa8ab574df55bc8033b95ecff",
+    "objects": "f3c7ed4c99cd10911f7838a376643c262328ccaae69ceb7d0fa06f7b024341c3",
+    "override_objects": "35625a63fd5b1730a6c8080c716e286209415ca16263dfad89db804c07bffae3",
+    "pose": "7f6cfa625ecef62e8feeeedfa7fd74e4324661197b1d5d1bcd722ed1f2ac8d4c",
+    "review": "865eac2d56783e11e44ff8ac1dc6a59686feb588f738bfcf24daf2018f05e88f",
+    "studio": "7b1a0cc37218e16870197ec1a58e934b0b2666a0acc3a2e0c8eeda399202713a",
+    "textures": "102b4c80b4129ae5db477543fa27f87941b7b013c999a18d20d7734787a26065"
+   }
+  },
+  {
+   "scene": "ReferenceStock5080_20260912/DetailRefine/m4/Assembly_Review.blend",
+   "sha256": "ae49e340aaedbd6a6b15b225a5dd8278763de9a21fef34aa9136dc75d60a51c4",
+   "previous": "27ef28517622743bd8ef7f6a218012302536dd8fabd95951cb2070ad8a522011",
+   "bytes": 16537995,
+   "roots": [
+    "RIG_AssaultRifle",
+    "RIG_UE5_Manny"
+   ],
+   "counts": {
+    "actions": 30,
+    "armatures": 2,
+    "bones": 267,
+    "curves": 17545,
+    "keys": 1811028,
+    "materials": 14,
+    "meshes": 125,
+    "objects": 240,
+    "overrides": 115,
+    "stock_faces": 17989,
+    "stock_vertices": 18026,
+    "textures": 35
+   },
+   "materials": [
+    "StockMetal",
+    "StockPolymer",
+    "StockRubber"
+   ],
+   "matrix": [
+    [
+     1.9470718370939721e-07,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     1.9470718370939721e-07,
+     0.0,
+     3.8499999046325684
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     7.25
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "dependencies": [
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA",
+    "ProductionMasters_20261228/Shared/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+    "ProductionMasters_20261228/Textures/07/07f39e580ce372eed1fe650951f1ec52c4375f10d907daf47717404d4c9dc35e.png",
+    "ProductionMasters_20261228/Textures/16/1611055c57946f012d1f4fd5c5657cabb9babae0b4f20d5c9a787024a5d665d0.png",
+    "ProductionMasters_20261228/Textures/1f/1f57dbd7635258a60a0c96a7030deb21c942df657a3fc7acaea3c362ce8e6bb6.png",
+    "ProductionMasters_20261228/Textures/24/243a382d8efb771524e43a0becebe3f6b0adb107e1bdf26fc64dc580914b3b9d.png",
+    "ProductionMasters_20261228/Textures/27/2747db8376fcec62ffedf46288019902d625a06fddb6cb73ba327d14a64d907d.png",
+    "ProductionMasters_20261228/Textures/2a/2a057fd74af1496be6dc168193d2bcd774e2cb952d9b49dd2c2271780f1debdc.png",
+    "ProductionMasters_20261228/Textures/2f/2fb2ed34bcf8bb7612837d45efd3255e2488576e45112140e9a61d86e2515fdd.png",
+    "ProductionMasters_20261228/Textures/33/3385f3e276cf01ace0759603613d9aa8f4a04a619e0fc0030fa8ff8b8e08562c.png",
+    "ProductionMasters_20261228/Textures/40/409c724c23b1cee53a4424499e006ab3a28f0f92abd2fcba93a0be37a34ff681.png",
+    "ProductionMasters_20261228/Textures/55/55304dc7e2d48c5aca2b8c7bab9c2318a256dee8888f1279fd8627b01e29a825.png",
+    "ProductionMasters_20261228/Textures/5c/5c1333356bfe011b006284e259e9cbb4af22ef1ab9d6d426dc796f106700f5e4.png",
+    "ProductionMasters_20261228/Textures/6a/6a76660803e95771f8d06b9aca0ac40cc4f38db89b465754bbc13d86daa596b6.png",
+    "ProductionMasters_20261228/Textures/78/781a6e1c6b4c268ac802422ad8a9cf36efe417051e7c52a5f725b8f115b9e2dc.png",
+    "ProductionMasters_20261228/Textures/82/822055d196fb35ceb118613323c217090da8362ae474a7c1d889153a962ca4e7.png",
+    "ProductionMasters_20261228/Textures/95/95fff914cbe2e17088983c8fff9b5becc5cede9cc70de3bfeb1972747a78dda6.png",
+    "ProductionMasters_20261228/Textures/9d/9d331b789756238f9a6492b0cde658f1deaabca61c56284801781b9a35af51b4.png",
+    "ProductionMasters_20261228/Textures/ae/ae7b860db7e9850fb053881d8e58b024e7b532782249e237fc0d4b2756079f8a.png",
+    "ProductionMasters_20261228/Textures/af/afdd2b3069e5e8121b555354971c7b6fa8ea27259ea2c26e139f691f8fa2d791.png",
+    "ProductionMasters_20261228/Textures/b6/b601220b14c4bd462f7200b140b22dd728f136ae283d2de19ef6841e07805061.png",
+    "ProductionMasters_20261228/Textures/c0/c0464792f624bd21895e2f711b78d4ae1bd7d0cfe72742ace6777ad98c9ac0cf.png",
+    "ProductionMasters_20261228/Textures/cd/cda47db1f251e82a6fe429d38fcc527b782d21129cfd45ddefe8f13b13be098f.png",
+    "ProductionMasters_20261228/Textures/d6/d68a079e9c279c0b14002a2dc1b935f11c5315626c5827ca8ec21bc0e79fbc56.png",
+    "ProductionMasters_20261228/Textures/de/de253b3992a82bb0a52cd424fabad240e909dd1235f1a7ea7ec83d3143dde7d8.png",
+    "ProductionMasters_20261228/Textures/fd/fd6d8b43bcd5aa8b130334ed7850c25ca94c46fbec181c7e7fd7523ab43f91b0.png"
+   ],
+   "checked": {
+    "actions": "9bb6d211fe4ebdb4a4fd20b111ce6ccf2a1e0f9b128d861ab434bbbb7f6ffa7e",
+    "animation": "30aeba3ba74eee3ab691c7d709899cc808b7a73ce0d949c652be0aa5d76adb9d",
+    "armatures": "9d66e90e1cedeefb6a55e5a569cbfd695b39c4d7bce6ea55827d27f573b934ac",
+    "materials": "1f265155e717d3046520ce6e22fbf54b40bb37357896353e0ffa9ac0a7558211",
+    "mesh": "509dd6deccaea4ea0595e52c2e60c347d231b82627a1056cb5d5c23aed2a6b2f",
+    "objects": "969fac903f62873b9f6f516a47be0958ff03c4107908ffa79f1f46b23621639c",
+    "override_objects": "35625a63fd5b1730a6c8080c716e286209415ca16263dfad89db804c07bffae3",
+    "pose": "7f6cfa625ecef62e8feeeedfa7fd74e4324661197b1d5d1bcd722ed1f2ac8d4c",
+    "review": "e2fa343eff32736f7be81aa300c2c94e6d983caae3ff5ffaceb02f442c4e8f73",
+    "studio": "c8a1e86803668f0b7e709fdf2e59616c43888528783975effd8869227e32d08b",
+    "textures": "f00ffc1f33aff011d00172f235f9eafd7f0fb43965cfa3115c28a7e533396c6b"
+   }
+  }
+ ],
+ "shared": {
+  "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend": "757789f47e5aaadd7ca1ebfd666413740f5ad78213840d755e98fbf86dc765ad",
+  "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA": "28b08048999540f719892578a640ff95f8d304fd0e69d323bebbf4b56e61ee88",
+  "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA": "4a01dcca6e4e335877d43a70ed176ccf9673548fe27e50e2d34cc70aff57025d",
+  "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA": "d3237c04231fb06302faa8d04739c2f4f81326e077313ec8e9624cd15339fa67",
+  "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA": "3774c31d9149f6597b533c241eff75c7286186fd85b7074d41a72abca17a1f84",
+  "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA": "4c501e6dd421d13b84cc91d650326d784e37319c7489e51229143b7a24e9c235",
+  "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA": "aa6e4457e2e0e4a487553d86cf13426ee8b3af8529f5b766ba7dc71b4c2a9f23",
+  "ProductionMasters_20261228/Shared/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend": "aa58623cf340082708211408ca8e05d7e0609d77db8eb292431b0c19ad4488ae",
+  "ProductionMasters_20261228/Textures/07/07f39e580ce372eed1fe650951f1ec52c4375f10d907daf47717404d4c9dc35e.png": "07f39e580ce372eed1fe650951f1ec52c4375f10d907daf47717404d4c9dc35e",
+  "ProductionMasters_20261228/Textures/16/1611055c57946f012d1f4fd5c5657cabb9babae0b4f20d5c9a787024a5d665d0.png": "1611055c57946f012d1f4fd5c5657cabb9babae0b4f20d5c9a787024a5d665d0",
+  "ProductionMasters_20261228/Textures/1f/1f57dbd7635258a60a0c96a7030deb21c942df657a3fc7acaea3c362ce8e6bb6.png": "1f57dbd7635258a60a0c96a7030deb21c942df657a3fc7acaea3c362ce8e6bb6",
+  "ProductionMasters_20261228/Textures/24/243a382d8efb771524e43a0becebe3f6b0adb107e1bdf26fc64dc580914b3b9d.png": "243a382d8efb771524e43a0becebe3f6b0adb107e1bdf26fc64dc580914b3b9d",
+  "ProductionMasters_20261228/Textures/27/2747db8376fcec62ffedf46288019902d625a06fddb6cb73ba327d14a64d907d.png": "2747db8376fcec62ffedf46288019902d625a06fddb6cb73ba327d14a64d907d",
+  "ProductionMasters_20261228/Textures/2a/2a057fd74af1496be6dc168193d2bcd774e2cb952d9b49dd2c2271780f1debdc.png": "2a057fd74af1496be6dc168193d2bcd774e2cb952d9b49dd2c2271780f1debdc",
+  "ProductionMasters_20261228/Textures/2f/2fb2ed34bcf8bb7612837d45efd3255e2488576e45112140e9a61d86e2515fdd.png": "2fb2ed34bcf8bb7612837d45efd3255e2488576e45112140e9a61d86e2515fdd",
+  "ProductionMasters_20261228/Textures/33/3385f3e276cf01ace0759603613d9aa8f4a04a619e0fc0030fa8ff8b8e08562c.png": "3385f3e276cf01ace0759603613d9aa8f4a04a619e0fc0030fa8ff8b8e08562c",
+  "ProductionMasters_20261228/Textures/40/409c724c23b1cee53a4424499e006ab3a28f0f92abd2fcba93a0be37a34ff681.png": "409c724c23b1cee53a4424499e006ab3a28f0f92abd2fcba93a0be37a34ff681",
+  "ProductionMasters_20261228/Textures/55/55304dc7e2d48c5aca2b8c7bab9c2318a256dee8888f1279fd8627b01e29a825.png": "55304dc7e2d48c5aca2b8c7bab9c2318a256dee8888f1279fd8627b01e29a825",
+  "ProductionMasters_20261228/Textures/5c/5c1333356bfe011b006284e259e9cbb4af22ef1ab9d6d426dc796f106700f5e4.png": "5c1333356bfe011b006284e259e9cbb4af22ef1ab9d6d426dc796f106700f5e4",
+  "ProductionMasters_20261228/Textures/6a/6a76660803e95771f8d06b9aca0ac40cc4f38db89b465754bbc13d86daa596b6.png": "6a76660803e95771f8d06b9aca0ac40cc4f38db89b465754bbc13d86daa596b6",
+  "ProductionMasters_20261228/Textures/78/781a6e1c6b4c268ac802422ad8a9cf36efe417051e7c52a5f725b8f115b9e2dc.png": "781a6e1c6b4c268ac802422ad8a9cf36efe417051e7c52a5f725b8f115b9e2dc",
+  "ProductionMasters_20261228/Textures/82/822055d196fb35ceb118613323c217090da8362ae474a7c1d889153a962ca4e7.png": "822055d196fb35ceb118613323c217090da8362ae474a7c1d889153a962ca4e7",
+  "ProductionMasters_20261228/Textures/95/95fff914cbe2e17088983c8fff9b5becc5cede9cc70de3bfeb1972747a78dda6.png": "95fff914cbe2e17088983c8fff9b5becc5cede9cc70de3bfeb1972747a78dda6",
+  "ProductionMasters_20261228/Textures/9d/9d331b789756238f9a6492b0cde658f1deaabca61c56284801781b9a35af51b4.png": "9d331b789756238f9a6492b0cde658f1deaabca61c56284801781b9a35af51b4",
+  "ProductionMasters_20261228/Textures/ae/ae7b860db7e9850fb053881d8e58b024e7b532782249e237fc0d4b2756079f8a.png": "ae7b860db7e9850fb053881d8e58b024e7b532782249e237fc0d4b2756079f8a",
+  "ProductionMasters_20261228/Textures/af/afdd2b3069e5e8121b555354971c7b6fa8ea27259ea2c26e139f691f8fa2d791.png": "afdd2b3069e5e8121b555354971c7b6fa8ea27259ea2c26e139f691f8fa2d791",
+  "ProductionMasters_20261228/Textures/b6/b601220b14c4bd462f7200b140b22dd728f136ae283d2de19ef6841e07805061.png": "b601220b14c4bd462f7200b140b22dd728f136ae283d2de19ef6841e07805061",
+  "ProductionMasters_20261228/Textures/c0/c0464792f624bd21895e2f711b78d4ae1bd7d0cfe72742ace6777ad98c9ac0cf.png": "c0464792f624bd21895e2f711b78d4ae1bd7d0cfe72742ace6777ad98c9ac0cf",
+  "ProductionMasters_20261228/Textures/cd/cda47db1f251e82a6fe429d38fcc527b782d21129cfd45ddefe8f13b13be098f.png": "cda47db1f251e82a6fe429d38fcc527b782d21129cfd45ddefe8f13b13be098f",
+  "ProductionMasters_20261228/Textures/d6/d68a079e9c279c0b14002a2dc1b935f11c5315626c5827ca8ec21bc0e79fbc56.png": "d68a079e9c279c0b14002a2dc1b935f11c5315626c5827ca8ec21bc0e79fbc56",
+  "ProductionMasters_20261228/Textures/de/de253b3992a82bb0a52cd424fabad240e909dd1235f1a7ea7ec83d3143dde7d8.png": "de253b3992a82bb0a52cd424fabad240e909dd1235f1a7ea7ec83d3143dde7d8",
+  "ProductionMasters_20261228/Textures/fd/fd6d8b43bcd5aa8b130334ed7850c25ca94c46fbec181c7e7fd7523ab43f91b0.png": "fd6d8b43bcd5aa8b130334ed7850c25ca94c46fbec181c7e7fd7523ab43f91b0",
+  "SkeletonStock20260912/T_SkeletonStock_BaseColor.png": "6e3f2c5140a3dc7f5853a3e84f464e1e834bd2c22c5c3e25e545126adeb014a8",
+  "SkeletonStock20260912/T_SkeletonStock_Metallic.png": "55524f63cc6880968f02851d5d3cca7af58e76994ccd58e9ff7eea9491e7d456",
+  "SkeletonStock20260912/T_SkeletonStock_Normal.png": "60adfd4ca2ace9235000bdc31139f831f412c91b8e6fcff42fc349bd496907fe",
+  "SkeletonStock20260912/T_SkeletonStock_Roughness.png": "6b1961508c70cb998391487ca31e621de272beb8e953683d97460b57768ac94d",
+  "ProductionMasters_20261228/Textures/b6/b6de50b0ca42cb09cc50b80d4d0c5e83bf762992e6837617036445a399846867.png": "b6de50b0ca42cb09cc50b80d4d0c5e83bf762992e6837617036445a399846867",
+  "ProductionMasters_20261228/Textures/ba/ba8cab98d1fc091824cd216a612421677d68544d1383ef77ab20b68f8b40480c.png": "ba8cab98d1fc091824cd216a612421677d68544d1383ef77ab20b68f8b40480c",
+  "ProductionMasters_20261228/Textures/e9/e9c7b5222a158a32e55e087e6580cc3d22880dbd81511ae4a5eafd0b7a5fe21c.png": "e9c7b5222a158a32e55e087e6580cc3d22880dbd81511ae4a5eafd0b7a5fe21c"
+ }
+}

@@ -1,0 +1,349 @@
+{
+  "project": "FrostCollection_20261229",
+  "revision": "Consolidation-20261229-1939",
+  "description": "寒晶双手剑",
+  "primary": [
+    "FrostSwordGrips20260919",
+    "FrostSwordSurfaceFix20260915",
+    "FrostSwordPommelsRepair20260915",
+    "FrostSwordRuneGlow20260919"
+  ],
+  "sources": {
+    "FrostSwordSurfaceFix20260915/bastion_guard/FrostCrystalSword_bastion_guard_Editable.blend": {
+      "sha256": "c7170c3927dfce70b8e6f97557ed0f9e8b3d156ec43f5541145930ab6ee6ff4e",
+      "original": "38067c75be1017cff7707789bc49f0336bdcdb5b633930fbecfe14576844bf7a",
+      "original_stream": "fec49c9ca2429bf476d9e5c42b9e2551f7ae3b191129c1ccfda62aa3a495ece3",
+      "bytes": 144377841,
+      "recipe": "ProductionMasters_20261228/Recipes/FrostSwordSurfaceFix20260915/bastion_guard/FrostCrystalSword_bastion_guard_Editable.blend.rebuild",
+      "recipe_sha256": "865bebba2ec067fa91f16a0285a689fa595fb1eb1849f47d52fdb90932a6c9aa",
+      "images": 4,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "FrostSwordSurfaceFix20260915/light_guard/FrostCrystalSword_light_guard_Editable.blend": {
+      "sha256": "467501c494330cf6234a0404420d02fb84296981cf0bbfcd679e33ba62496d37",
+      "original": "41ec4fed745cfa9e62719efe96a8f6ebc66762f04ae2e93967daacaaba79699e",
+      "original_stream": "8086be4bd1abc2306c2cd2e11d7ddb0238697d4f75fedc056a6f4f60107dd3d1",
+      "bytes": 144481372,
+      "recipe": "ProductionMasters_20261228/Recipes/FrostSwordSurfaceFix20260915/light_guard/FrostCrystalSword_light_guard_Editable.blend.rebuild",
+      "recipe_sha256": "342a73496352e270d2adcf348e08463af6afd1f8677ab9399c63be44f019987e",
+      "images": 4,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "FrostSwordSurfaceFix20260915/riposte_guard/FrostCrystalSword_riposte_guard_Editable.blend": {
+      "sha256": "ad6e49af7adedfe8cf36503b4d603fceed1eda25b69c6117006912b463c0aa83",
+      "original": "a44bef109e2749988af0f15258fa95d2278f8e7ecb9478802c75517915b0f92b",
+      "original_stream": "ee68e0404e0020102c01fa47268d98a106c94d60de64824b0dec3b1e08e70e91",
+      "bytes": 144406259,
+      "recipe": "ProductionMasters_20261228/Recipes/FrostSwordSurfaceFix20260915/riposte_guard/FrostCrystalSword_riposte_guard_Editable.blend.rebuild",
+      "recipe_sha256": "3fed2c7621b5f94ac676033b4647f9d4616852142f039107d2e55a5e27bb0908",
+      "images": 4,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "FrostSwordPommelsRepair20260915/ballast_hardened/FrostPommel_Editable.blend": {
+      "sha256": "36c8f74884cd35497751331977ee745d569742d99a9411fbeef9cca63224f145",
+      "original": "da58ee5db2434272c3bcac5a3bf5c5f24b509f2dca99e581e828ff0b3e9001db",
+      "original_stream": "ceea959fada6a853d7ca710fac63d5acb698571cf91272a7c3ec35041c475deb",
+      "bytes": 23492424,
+      "recipe": "ProductionMasters_20261228/Recipes/FrostSwordPommelsRepair20260915/ballast_hardened/FrostPommel_Editable.blend.rebuild",
+      "recipe_sha256": "8321b53ceffd5908b89380cc4a0ae881a87cd8bb14deaaf647d6116fe660d6ae",
+      "images": 13,
+      "dependencies": []
+    },
+    "FrostSwordPommelsRepair20260915/ballast_hardened/Pommel_Icon_Editable.blend": {
+      "sha256": "d7c88c0a082f07597c6171cc50acfadefc47db28ed17d75eb5ff6469090ccde7",
+      "original": "ce1358a51cad2d9d3113edaf159fccfdbeb466d9880a72a545e0a68b3a7f6638",
+      "original_stream": "2b2fa044e7e95e4efeec9db32d2b56344f1ca70e71cffe1ad77fe12ad3a3320c",
+      "bytes": 23494871,
+      "recipe": "ProductionMasters_20261228/Recipes/FrostSwordPommelsRepair20260915/ballast_hardened/Pommel_Icon_Editable.blend.rebuild",
+      "recipe_sha256": "03d46a6f829fda334ca5b93918a4f8e0f42ceaa40f8b1a11d984582b63686c4d",
+      "images": 13,
+      "dependencies": []
+    },
+    "FrostSwordPommelsRepair20260915/ballast_magic_orb/FrostPommel_Editable.blend": {
+      "sha256": "60fd2369c3fc974c49b63bd99c0c08f1f910fb27a3a3d6ccc21708ac17976512",
+      "original": "729ba86a8e4644f78b0fb24b081a3381a496539b9e97643589e38730d97f80ed",
+      "original_stream": "5af201886bba20b49768b20307620995c695076945048fd35063e67dfb1a7d04",
+      "bytes": 23668993,
+      "recipe": "ProductionMasters_20261228/Recipes/FrostSwordPommelsRepair20260915/ballast_magic_orb/FrostPommel_Editable.blend.rebuild",
+      "recipe_sha256": "c916f5aa7fa40a3359ebf171b0ef804121c6a159bbe6d8dd3f7609c219df0aa0",
+      "images": 13,
+      "dependencies": []
+    },
+    "FrostSwordPommelsRepair20260915/ballast_magic_orb/Pommel_Icon_Editable.blend": {
+      "sha256": "2862a9cb10980439a3528be8ebb860d33f36fed4fd3e6185ec892ff65c6eb071",
+      "original": "4f33a17a890c0b148003720346b8a6bb35ba2725197fba3f956aa6a098e219f8",
+      "original_stream": "9d71ff83cd107a0e08b9e49228c8436e49957829845c8d024a4df81a65e674fc",
+      "bytes": 23670911,
+      "recipe": "ProductionMasters_20261228/Recipes/FrostSwordPommelsRepair20260915/ballast_magic_orb/Pommel_Icon_Editable.blend.rebuild",
+      "recipe_sha256": "ae4ef64210950d6a13b9f9a5f35de548b63c086f7a51966b87193ca2744e2b56",
+      "images": 13,
+      "dependencies": []
+    },
+    "FrostSwordPommelsRepair20260915/ballast_rune/FrostPommel_Editable.blend": {
+      "sha256": "f08bd35be8d8c7b098f2b7c40b69e6b34d9b8d99d2f9ee696220903049883cd1",
+      "original": "19edfe3ee29c72dbfedad11b5e5e932a70a4e92c35401fb2448dd3f200c3834e",
+      "original_stream": "89f3a993c850f3eb08e50f2e829fa411e21a8f62500d71b05a285db31dd46f62",
+      "bytes": 25336414,
+      "recipe": "ProductionMasters_20261228/Recipes/FrostSwordPommelsRepair20260915/ballast_rune/FrostPommel_Editable.blend.rebuild",
+      "recipe_sha256": "40fd433d8ef837bb389b48666bdbdb26464638d027ae29e6d5537f4025c8bae7",
+      "images": 14,
+      "dependencies": []
+    },
+    "FrostSwordPommelsRepair20260915/ballast_rune/Pommel_Icon_Editable.blend": {
+      "sha256": "55cd39e7e8dd5a4f59b9d53e8b3a1700c6d4647a58533a1d95b6fd901412e1a7",
+      "original": "100f9d10614b553b00d47b52ce2fe38711f3f3dc328e60d7c1626b319045472f",
+      "original_stream": "f335f0db928f812412bb3d16378293908cfb4f08e4dab4bc5e238557c0535649",
+      "bytes": 25344524,
+      "recipe": "ProductionMasters_20261228/Recipes/FrostSwordPommelsRepair20260915/ballast_rune/Pommel_Icon_Editable.blend.rebuild",
+      "recipe_sha256": "7367f5cec0d5fdf00de5ba15e4f99cbe7b38e6e3512a08a247cb8293997bd97c",
+      "images": 14,
+      "dependencies": []
+    },
+    "FrostSwordGrips20260919/long_twohand/GripIcon_Editable.blend": {
+      "sha256": "fcf0eddc9f937ec3e88395721275749fa97d8e73b8750ddbdea8bae4ba01ab22",
+      "original": "d0c6557bac6c7863b79012bf8de94de399609e647b03aac44f3e475d74b740e5",
+      "original_stream": "17aa90b96ec4fed713757c2387d94cbe8f08f851bae569ad5e92dee58511dd51",
+      "bytes": 140138703,
+      "recipe": "ProductionMasters_20261228/Recipes/FrostSwordGrips20260919/long_twohand/GripIcon_Editable.blend.rebuild",
+      "recipe_sha256": "a99789f7df2b9f88577609329c9924d5790d2fd0e067e95ef7cce62d6a6bd0b9",
+      "images": 19,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "FrostSwordGrips20260919/long_twohand/SM_FrostGrip_long_twohand_Editable.blend": {
+      "sha256": "c68b80808f37707e95421780e4d1c15649241a1ac685d90adaf2e2bcdd440e80",
+      "original": "e85979629e08bafa5ae55e404fb0f13078a07e2f1e4d01b60cac36f3a28c5ca5",
+      "original_stream": "449ce6a2dada069ab8879a25ac3fd8124111daeb48d7940fd010d9579aba3338",
+      "bytes": 140138248,
+      "recipe": "ProductionMasters_20261228/Recipes/FrostSwordGrips20260919/long_twohand/SM_FrostGrip_long_twohand_Editable.blend.rebuild",
+      "recipe_sha256": "5327d2b380e39168eab6faa6ecda18bc674d5f49dd1f704d868f9f719f904460",
+      "images": 19,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "FrostSwordGrips20260919/shock_wrap/GripIcon_Editable.blend": {
+      "sha256": "a6691f1e135cea09879db427621b136a208a8e8f687dc25bb809849d61634581",
+      "original": "9f12f01dd866d20d81655b983ca209f032880c359df73a9befc839c938a10c87",
+      "original_stream": "4d0d1a6fbdd810d9eba1de021b70f934ee47e5af5e1546cda6fb4970b7fca53d",
+      "bytes": 140137787,
+      "recipe": "ProductionMasters_20261228/Recipes/FrostSwordGrips20260919/shock_wrap/GripIcon_Editable.blend.rebuild",
+      "recipe_sha256": "f301227de0c70d38e58593f16598093a4267104e7ca4d5a4ff31aeaa82d705b3",
+      "images": 19,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "FrostSwordGrips20260919/shock_wrap/SM_FrostGrip_shock_wrap_Editable.blend": {
+      "sha256": "a7a8ae7f71de190df0a7db5aeee605f2774a1e430eea79a9055ac0c73f446dd2",
+      "original": "19d3fb0d5f322a0a0d1e103d61586101845d0ed61c5e96cb0126b247aedc2fdb",
+      "original_stream": "c29aca61b357dc130d4d3a449c31e0600294dd18b8ad2850a531b8422600d923",
+      "bytes": 140136536,
+      "recipe": "ProductionMasters_20261228/Recipes/FrostSwordGrips20260919/shock_wrap/SM_FrostGrip_shock_wrap_Editable.blend.rebuild",
+      "recipe_sha256": "cbce68b26d1d871184698caf8195ba35c2c1096cb339350ac8b9f501f7f8067f",
+      "images": 19,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "FrostSwordGrips20260919/swift_grip/GripIcon_Editable.blend": {
+      "sha256": "34e09dca7707401d122c448be241a3307368e482b78a8faee66d0b0a799a39a5",
+      "original": "87308ebae424db7450756b13b70425a9388ea2b14791b149d8f969ba9ab7c5d4",
+      "original_stream": "9c23ee18c8924742d9e7311dd93043391fca29a3efb798aba92b7df5a0df61b3",
+      "bytes": 140185862,
+      "recipe": "ProductionMasters_20261228/Recipes/FrostSwordGrips20260919/swift_grip/GripIcon_Editable.blend.rebuild",
+      "recipe_sha256": "5b0c7c5af5c08d0631db1d73788dfb3ebb59a8ad0f918b88cd9611f6b40218cc",
+      "images": 19,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "FrostSwordGrips20260919/swift_grip/SM_FrostGrip_swift_grip_Editable.blend": {
+      "sha256": "d57f811e69224a595474bafb5926abac91d97add9e8d869a67bc5c8dffbccfd0",
+      "original": "a4b5f35270e692698a3f69f299699333bc9a9b2a4fd2863f85d7b301e027d3aa",
+      "original_stream": "fbac8d3606902bf48cd06688d8f5be92636f605d227dd867b881292a9e8fecba",
+      "bytes": 140179597,
+      "recipe": "ProductionMasters_20261228/Recipes/FrostSwordGrips20260919/swift_grip/SM_FrostGrip_swift_grip_Editable.blend.rebuild",
+      "recipe_sha256": "7a4af6b9bd8f832c50d6ef34a4a3a4763a549e408e8020b538719225d684428d",
+      "images": 19,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    }
+  },
+  "shared": {
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend": {
+      "source": "ProductionMasters_20261228/Shared/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+      "sha256": "aa58623cf340082708211408ca8e05d7e0609d77db8eb292431b0c19ad4488ae"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+      "sha256": "757789f47e5aaadd7ca1ebfd666413740f5ad78213840d755e98fbf86dc765ad"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+      "sha256": "28b08048999540f719892578a640ff95f8d304fd0e69d323bebbf4b56e61ee88"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+      "sha256": "4a01dcca6e4e335877d43a70ed176ccf9673548fe27e50e2d34cc70aff57025d"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+      "sha256": "d3237c04231fb06302faa8d04739c2f4f81326e077313ec8e9624cd15339fa67"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+      "sha256": "3774c31d9149f6597b533c241eff75c7286186fd85b7074d41a72abca17a1f84"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+      "sha256": "4c501e6dd421d13b84cc91d650326d784e37319c7489e51229143b7a24e9c235"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA",
+      "sha256": "aa6e4457e2e0e4a487553d86cf13426ee8b3af8529f5b766ba7dc71b4c2a9f23"
+    }
+  },
+  "groups": {
+    "FrostSwordSurfaceFix20260915": [
+      "FrostSwordSurfaceFix20260915/bastion_guard/FrostCrystalSword_bastion_guard_Editable.blend",
+      "FrostSwordSurfaceFix20260915/light_guard/FrostCrystalSword_light_guard_Editable.blend",
+      "FrostSwordSurfaceFix20260915/riposte_guard/FrostCrystalSword_riposte_guard_Editable.blend"
+    ],
+    "FrostSwordPommelsRepair20260915": [
+      "FrostSwordPommelsRepair20260915/ballast_hardened/FrostPommel_Editable.blend",
+      "FrostSwordPommelsRepair20260915/ballast_hardened/Pommel_Icon_Editable.blend",
+      "FrostSwordPommelsRepair20260915/ballast_magic_orb/FrostPommel_Editable.blend",
+      "FrostSwordPommelsRepair20260915/ballast_magic_orb/Pommel_Icon_Editable.blend",
+      "FrostSwordPommelsRepair20260915/ballast_rune/FrostPommel_Editable.blend",
+      "FrostSwordPommelsRepair20260915/ballast_rune/Pommel_Icon_Editable.blend"
+    ],
+    "FrostSwordGrips20260919": [
+      "FrostSwordGrips20260919/long_twohand/GripIcon_Editable.blend",
+      "FrostSwordGrips20260919/long_twohand/SM_FrostGrip_long_twohand_Editable.blend",
+      "FrostSwordGrips20260919/shock_wrap/GripIcon_Editable.blend",
+      "FrostSwordGrips20260919/shock_wrap/SM_FrostGrip_shock_wrap_Editable.blend",
+      "FrostSwordGrips20260919/swift_grip/GripIcon_Editable.blend",
+      "FrostSwordGrips20260919/swift_grip/SM_FrostGrip_swift_grip_Editable.blend"
+    ]
+  },
+  "images": {
+    "ProductionMasters_20261228/Textures/80/8010b3995ef6234126e8c98093b3e1e114888a74ca20110f3cc1e98de72db4c0.png": 22214570,
+    "ProductionMasters_20261228/Textures/2c/2c6c3661cc4dae6f517036bb5ae4198ebccf6b165d3258454916d43b18e977ee.png": 784935,
+    "ProductionMasters_20261228/Textures/b3/b3c5854f68194e31b2b379dda8215f137c844c97cf942f95258f8e1616978696.png": 16070351,
+    "ProductionMasters_20261228/Textures/d5/d5fdcf99d1161a4a6f50dba0fe90f964620393001256a07234a5334d273cbd1c.png": 1111558,
+    "ProductionMasters_20261228/Textures/7a/7a6f0edaeb6d5bfe8bedfa6a72a2b5efb21a404ae654475def3d7b9fe7286079.png": 5919936,
+    "ProductionMasters_20261228/Textures/89/89f4457270fb4da4cc2b83820b32340078c633449f1dc75ffcd9c37c78ccb44e.png": 23134304,
+    "ProductionMasters_20261228/Textures/df/dffba9f1462ebb269a517fa1c173cdedec990c960091fe72d86198efd96dd1f1.png": 15494948,
+    "ProductionMasters_20261228/Textures/f6/f6a19344aec96bdf036252b2d37f6cdcb0c30549c6bcbc45754eb4acaffcff30.png": 1733987,
+    "ProductionMasters_20261228/Textures/7d/7d961349731fc83f851abb1c7044b7889107b4002151741183610425b2ca7d2c.png": 6242743,
+    "ProductionMasters_20261228/Textures/bb/bbed58edf5f06b6b85dd63bc1fd7b05de6e89ac70252bbbab659d8f6eb6ce0b2.png": 6079449,
+    "ProductionMasters_20261228/Textures/da/daaad12345d3f862b0ef6658b14578f80a300ec49ee5bcfe872b0099c274cc11.png": 25187244,
+    "ProductionMasters_20261228/Textures/86/864929bbef3793318785a80e0a7835c6f99261b4f46139fcbcb568317d48a805.png": 11793216,
+    "ProductionMasters_20261228/Textures/06/069032f256c8bee66dce0e3ca11996ad05a9fa893025ee3ddc2c35752c7fe404.png": 1829398,
+    "ProductionMasters_20261228/Textures/1b/1b132cb61b4670274c01da1ee0755ff217fcb35abb6cbf9c5bc48ce0c17d37c8.png": 5276383,
+    "ProductionMasters_20261228/Textures/98/98a036a18e33476df59740008afa7dc9f6f6bd3387c959dcf9e82d73bc84ea87.png": 6166681,
+    "ProductionMasters_20261228/Textures/77/774d8170488b5c2b948e05d78d7e99a67c3ec90692cba902e3d5f4e63a83c187.png": 307391,
+    "ProductionMasters_20261228/Textures/ef/ef879c66117bc5e20163443a865ae14b67bf16e6dce0fd23b847f22fe03fba22.png": 22324524,
+    "ProductionMasters_20261228/Textures/af/af0f5414662bddd70f8fe5e1256b2094b73aec0b3b1e518889b3e07a6f382401.png": 12491880,
+    "ProductionMasters_20261228/Textures/0d/0d18ef432460382cb9c3afa18da3328bead1a205735a8984465958952d7edd00.png": 1957233,
+    "ProductionMasters_20261228/Textures/e4/e4234e503327c89bc10a24d8d658f6fbb8cf1b498b27ead8fcaef0e0f18bc19f.png": 5981679,
+    "ProductionMasters_20261228/Textures/9a/9a59852bf696a916d2cbbcd6659dd16b15d7ec7531f197b8d5f5752e7f45bd0c.png": 4305493,
+    "ProductionMasters_20261228/Textures/cb/cb7ad6277084149e4be6fce8a8dd66ae74235c12651d8cce4bb8cc7fe6f73d2d.png": 5669892,
+    "ProductionMasters_20261228/Textures/0d/0db70af0680fc573fdf9ff094777b447afb94bd89ced3632a419e9c3ab608d72.png": 2926067
+  },
+  "companions": [
+    "FrostSwordGrips20260919/Textures/LeatherMaterial_Editable.blend"
+  ],
+  "held": {},
+  "roots": [
+    "FrostSwordSurfaceFix20260915",
+    "FrostSwordPommelsRepair20260915",
+    "FrostSwordGrips20260919"
+  ],
+  "support_roots": [
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\FrostSwordModules20260915",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\FrostSwordPommels5080_20260915",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\FrostSwordRuneGlow20260919"
+  ],
+  "recovery": {
+    "batch": "FPSGAME_Consolidation_20261229_1939",
+    "manifests": {
+      "Frost": "5622ebb40bb6a7b8ebceec4d8515a414c00f5631316318c74e8823f4c603cb4a",
+      "FrostInputs": "273e22cdbdfb5660290be6c3b0d0cab0fab6b0a6f26edd77d0261eab433394ff",
+      "SharedInputs": "f05f8843d9b2fee08255eeeb3254cb4dc34d9387286a729cc36a57cf4fa4c9fe"
+    }
+  },
+  "inputs": {}
+}

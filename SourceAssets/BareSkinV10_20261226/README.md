@@ -1,5 +1,7 @@
 # 第一人称手部与枪体制作源
 
+**当前制作入口**　[独立母版与新建工作副本](Independent.md) · [从空工作目录重建](rebuild_v10.py) · [T11 和 R12](../../Docs/Publication/ArmsV10_T11_R12_20261228/README.md)。
+
 [项目交付与恢复说明](../../Docs/Publication/ArmsV10_T11_R12_20261228/README.md)列出代码、版本和二进制输入边界。本目录为可复用的作者算法和参数存档。完整制作需本机 UE 原生包、Blender 母版、贴图、局部形变数据和受控的独立制作宿主。
 
 - V10 的 meshio10、sculpt、joint、flex_solve、derive 与 skin_v10.hlsl 定义原生绑定、肤质与腕肘分区。

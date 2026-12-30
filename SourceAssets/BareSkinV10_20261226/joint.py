@@ -1,15 +1,14 @@
 from meshio10 import *
 from sculpt import geom,unit
-sys.path.insert(0,str(ROL))
-import jc
-from rollout import M4Source
+from hand_basis import HandSource
+import hand_correctives as jc
 
 def keys():
-    src=M4Source();m=np.load(R/'Master/sculpt.npz')
+    src=HandSource();m=np.load(R/'Master/sculpt.npz')
     p=m['shape'];t=m['tri'];reg=np.zeros(len(p),int)
     for vi in t.T:np.maximum.at(reg,vi,m['region'])
     weights=[None]*len(p)
-    for i,wi in enumerate(src.weld):weights[wi]=src.W9[i]
+    for i,wi in enumerate(src.weld):weights[wi]=src.weights[i]
     sgn=np.sign((geom(p,t)*m['normal'].mean(1)).sum())
     rig=jc.Rig(p,t,weights,reg,src.bones,sgn)
     corr,report=rig.joint_keys()

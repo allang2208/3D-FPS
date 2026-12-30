@@ -1,6 +1,6 @@
 """Natural-realistic skin fields for the M4 V10 arms, rasterised into the new UV0 (4096).
 
-Everything is generated from the V9 rest surface (cm) and the native bones, so the left/right arms and the
+Everything is generated from the calibrated rest surface (cm) and the native bones, so the left/right arms and the
 old hand/forearm split read as one continuous skin. Outputs (Work/):
   height16.png + height.json   relief for the Blender normal bake (cm, 16 bit)
   T_BareSkinV10_Colour.png         linear albedo encoded sRGB
@@ -12,16 +12,15 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-from paths10 import R, W, V9, sys
-sys.path.insert(0,str(V9))
-from m4data import M4
+from paths10 import R, W, sys
+from hand_basis import HandSource, ROOT
 
 RES = 4096; t0 = time.time()
 OUT = W / 'Bake';OUT.mkdir(parents=True,exist_ok=True)
-m = M4(); wv = m.weld
+m = HandSource(); wv = m.weld
 master=np.load(R/'Master/sculpt.npz');P=master['shape'];X=P[wv]
 UVN=master['uv'];NRM=master['normal']
-J = m.joint; geo_rep = json.loads((V9/'Work/geometry_report.json').read_text())['anatomy']['features']
+J = m.joint; geo_rep = m.features
 
 
 def log(*a): print('[%.0fs]' % (time.time() - t0), *a, flush=True)
@@ -53,7 +52,7 @@ pos = interp(X[m.T]).astype(np.float32)
 nrm = interp(NRM); nrm /= np.linalg.norm(nrm, axis=1, keepdims=True); nrm = nrm.astype(np.float32)
 olduv = interp(m.UV)
 region = m.region[T]
-atlas = np.asarray(Image.open(P_ := (R.parent / 'ModularOutfit20260924/OriginalShapeBareM4/WristContourV4/T_M4OriginalShape_SkinSurface.png')).convert('RGBA'), np.float32) / 255
+atlas = np.asarray(Image.open(P_ := (ROOT / 'surface_mask.png')).convert('RGBA'), np.float32) / 255
 def atlas_sample(img, uv):
     h, w = img.shape[:2]; x = np.clip(uv[:, 0] * w - .5, 0, w - 1.001); y = np.clip(uv[:, 1] * h - .5, 0, h - 1.001)
     x0 = x.astype(int); y0 = y.astype(int); fx = (x - x0)[:, None]; fy = (y - y0)[:, None]

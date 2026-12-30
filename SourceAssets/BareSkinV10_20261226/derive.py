@@ -5,6 +5,7 @@ from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 from collections import Counter
 from functools import lru_cache
+from contextlib import nullcontext
 import traceback
 
 layout=load(W/'layout.json')
@@ -194,7 +195,7 @@ def examples(k):
     parked=W/'parked'/(k+'.npz')
     if parked.exists():shapes.update(dict(np.load(parked)))
     return shapes
-def regular(a):
+def regular(a, stream=None):
     p,n,uv,shapes,report=derive(a)
     shapes.update(examples(a.k))
     delta=W/'slivers'/(a.k+'.npy')
@@ -219,7 +220,7 @@ def regular(a):
     if len(np.unique(a.c['id']))<a.c.size:order=np.unique(a.c['id'],return_index=True)[1]
     dst=W/'patch'/(a.k+'_0.bin')
     dst.parent.mkdir(exist_ok=True)
-    with dst.open('wb') as f:
+    with (dst.open('wb') if stream is None else nullcontext(stream)) as f:
         f.write(struct.pack('<4i',101023,len(p),len(order),len(shapes)))
         rows=np.empty(len(p),dtype=[('v','i4'),('p','3f4')]);rows['v']=a.v['id'];rows['p']=p;rows.tofile(f)
         c=np.empty(a.t.shape,dtype=[('id','i4'),('n','3f4'),('uv','2f4'),('tg','3f4'),('s','f4')])
@@ -243,7 +244,7 @@ def atlas():
     tg,sign=tan(p,base.t,n,uv)
     return master_id,region,aux,p,n,tg,sign
 
-def swap(a):
+def swap(a, stream=None):
     item=layout[a.k]
     assert item['bind_delta']<.002 and item['bind_angle']<.01 and not item['missing']
     mapped,region,aux,p,n,tg,sign=atlas()
@@ -292,7 +293,7 @@ def swap(a):
     corners['mat']=slot_ids;c=corners['tri']
     c['id']=inv[base.t[rows]];c['n']=n[rows];c['tg']=tg[rows];c['s']=sign[rows];c['uv']=aux[rows].reshape(len(c),3,8)
     assert np.isfinite(c['uv']).all()
-    with dst.open('wb') as f:
+    with (dst.open('wb') if stream is None else nullcontext(stream)) as f:
         f.write(struct.pack('<4i',101024,len(v),len(corners),len(shapes)))
         v.tofile(f);corners.tofile(f)
         write_deltas(f,shapes,v['id'])

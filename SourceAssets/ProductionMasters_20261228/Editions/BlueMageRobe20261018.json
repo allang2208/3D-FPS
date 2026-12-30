@@ -1,0 +1,1461 @@
+{
+ "project": "BlueMageRobe20261018",
+ "original_manifest": "affd00335e14a6a914fb020abf06dd3ad12d111c29347d274792cbd32046f395",
+ "sources": {
+  "BlueMageRobe20261018/Exports/A762_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/A762_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "9a3d07910324ede38da7d1c7414994009c24a228670f401955b1acabf955cdbd",
+   "sha256": "1c61cc6a3c1bd52e82732c24bf7fa7d5046965509815694c6addab805055fc83",
+   "dependencies": [],
+   "recipe_sha256": "536eac2880a7e06ead05d6c411204e98426f3ae10660203b8f50f80a36bff3b1",
+   "original_stream": "275e0abb1da09b0f5edf8495de2b8c8fe0667c8887d6741dd1abb4a5519a876c",
+   "original": "baf3cd359b43d44cdc40f318002d98ab0fcf8214fa2416c309fc8b945a3ce304",
+   "old_bytes": 18990032,
+   "new_bytes": 1477370,
+   "old_alloc": 18993152,
+   "new_alloc": 1478656
+  },
+  "BlueMageRobe20261018/Exports/AKM_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/AKM_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "61a450916648e4a6b8c62151ffef44d83db8dacb737b4140649c4e9a3d532286",
+   "sha256": "514a59f77ba18c57d193eb9f134531b98059aeaba86bef6938e6362ff563ef79",
+   "dependencies": [],
+   "recipe_sha256": "a4e2b056c18ada29075044b9b2c7b53b9eeaab85bf3cef20f9c190dca28ad4c2",
+   "original_stream": "24f32548f1248a60043e2e7834b7eb6232d585755d99a6e561ce5aa18c54e113",
+   "original": "c5406edff19dfd5c6783d717e77031a288e4f3b83e7b036ba92ee9c9806230e1",
+   "old_bytes": 18986176,
+   "new_bytes": 1473720,
+   "old_alloc": 18989056,
+   "new_alloc": 1474560
+  },
+  "BlueMageRobe20261018/Exports/ASH12_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/ASH12_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "67c4fef0dbaaf717447131793164f9bb6e0d01feeeff111632be27f63dffa94b",
+   "sha256": "27fdf6c63eb92eed71003d3b8776f73c2da47c902869a03bf5c5fac25e160d95",
+   "dependencies": [],
+   "recipe_sha256": "9d9fd283f3394ff78ae0d2b392dee2d6255aa90bd368b08135cd464c429759f9",
+   "original_stream": "6f733059b81f9ca20b14153313a7dc7c36b81f775428d0855c431efd09a3aca5",
+   "original": "c9412a27ec7f747643be04cbc6f028cb31ee1d7b3b1d6216c241ad5f4d9de1a8",
+   "old_bytes": 19195169,
+   "new_bytes": 1682937,
+   "old_alloc": 19197952,
+   "new_alloc": 1683456
+  },
+  "BlueMageRobe20261018/Exports/Axe_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/Axe_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "d9faebc9b2fa65e2ccbb3a794145d2791d5c2b9a5bd96c4effa2645f0775d5e3",
+   "sha256": "b997c8db4c8aff59acb66642e03eed65a421f8e16de49a21ca88febfaeaf52c5",
+   "dependencies": [],
+   "recipe_sha256": "77711b4db8005aa20fcd4cacc3c6c3ec12791c5755fc23ac30f169e2979e5e7e",
+   "original_stream": "682091e324992d15114c9290e2d9771ee6ef17e6d05e27691b438de724789496",
+   "original": "79817b233dfb94f1cce87e7522500138da7d679e372c758a55668ccc6edaa236",
+   "old_bytes": 18986705,
+   "new_bytes": 1474053,
+   "old_alloc": 18989056,
+   "new_alloc": 1474560
+  },
+  "BlueMageRobe20261018/Exports/Body_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/Body_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "3ccc447e6f5a5694dbec92d3ad2829483928095121c152c8557d7419cacebb41",
+   "sha256": "fa53d6246c08bc28a6cc343bc9ea6f9c3c98b6adade36a50c7384bf91dbe4587",
+   "dependencies": [],
+   "recipe_sha256": "ddd332f9d8cba8a75b2f6f688cfabe5b62c4904f0d0e7de5860f2de54c3f8f73",
+   "original_stream": "b35236f093a81e42c8fdc7303f69720aeb4dc1d586c978148b83384b322d4bf1",
+   "original": "c54f6d067b7ad2ddca63de86302c093b59b222e2121af598b32365fbe05277bb",
+   "old_bytes": 27386505,
+   "new_bytes": 9874196,
+   "old_alloc": 27389952,
+   "new_alloc": 9875456
+  },
+  "BlueMageRobe20261018/Exports/Body_Owner_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/Body_Owner_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "4646817221b4bd007f76dee85126cbab18ebfea13b68c2f963b5a9fc28b5bd40",
+   "sha256": "77a984612be04385f2a22abb43e25b98c0b4f9e1a479e258b798ad4bfd283da0",
+   "dependencies": [],
+   "recipe_sha256": "e61aca1623640fd0f8a993da40aa826dda69176d15b0afa053d6ec331cafe8cc",
+   "original_stream": "a4fbf63919fc23e3ed7b0b24c21f635d44813be2754ec06c1ad2a7c9ceaae9aa",
+   "original": "8c24d5346bce045d9fa5866eace2ddb7a55a13504a507545c6a8a2f73b81f740",
+   "old_bytes": 22530089,
+   "new_bytes": 5017541,
+   "old_alloc": 22532096,
+   "new_alloc": 5017600
+  },
+  "BlueMageRobe20261018/Exports/Bow_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/Bow_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "cc30dd2eae0ca4e268faecf787df1038fbfc87885ba017855f9e12c25e920081",
+   "sha256": "0312a5dc556f888606293ae3f2b400ee531dc9fac040720fd72c4717ed9a575e",
+   "dependencies": [],
+   "recipe_sha256": "ed505be6a211d8f0bd0b1fa98ef7fedb0d0798c2376d61ce83e63762538d1ec4",
+   "original_stream": "7ff5cc3a9b208e020c44b0a66d2b5a2493252124df75906fb5387b0c4e9f0280",
+   "original": "4c7f83fdc2fb34c8b5d94efd68d36379f57a33bd10304112e2d970eb1efd0cb1",
+   "old_bytes": 18982275,
+   "new_bytes": 1470085,
+   "old_alloc": 18984960,
+   "new_alloc": 1470464
+  },
+  "BlueMageRobe20261018/Exports/DW715_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/DW715_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "6929a50e757e9c2d4185553ccf51baa3001696b387854a0f193c960317dacfd2",
+   "sha256": "7becda4ad0028e7fd7e5303dfd3dc8b8aa031f207c3799ee886013788adfe8fe",
+   "dependencies": [],
+   "recipe_sha256": "397c58299a8c4479902e072a27a3389508ae61bfb376bf3b160304156ac8a750",
+   "original_stream": "9fac5453af56f915018475786ba69f9e2a459e2e9725c0d7a34fe78eb8400bc1",
+   "original": "026007986c064b76f61bdb3ededd2be7c337bdb5a51c0c4689d9ec782ff8cb4f",
+   "old_bytes": 18989120,
+   "new_bytes": 1477024,
+   "old_alloc": 18993152,
+   "new_alloc": 1478656
+  },
+  "BlueMageRobe20261018/Exports/DW715_l_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/DW715_l_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "4ef6865146c5220628e33b3c880c2dba2d14a21aedab6b35e7c29ed47963c9cc",
+   "sha256": "f1548bc6e36303e3be216ebbdaa8db16b441e11e1a21b26c5aa35b79eba85ca5",
+   "dependencies": [],
+   "recipe_sha256": "8907d1ed7464d05ccab379f0c4533705d7111a335258313c126314fc15e529e6",
+   "original_stream": "c10629f963b9020c6d969529cb793962fc9ebd19fd46bd1a0f2ca50b0c2ac885",
+   "original": "78310b43d75f6b4ecf85fdbb09c3217bd1f406bfb18c1a9a7bc6521e792d672e",
+   "old_bytes": 18322511,
+   "new_bytes": 810471,
+   "old_alloc": 18325504,
+   "new_alloc": 811008
+  },
+  "BlueMageRobe20261018/Exports/DW715_r_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/DW715_r_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "39f3bbd73150ade25f5845f6b47f017a293ec7f3adaa758a3e2c48fefb340434",
+   "sha256": "f354c0325659ec47a49073ead11d93e4487fb8d624654f67d5f564611da57db5",
+   "dependencies": [],
+   "recipe_sha256": "4f76ef77ae1874400378357464aa3525bc577cb986b71391edea77955722c57b",
+   "original_stream": "c85aee5601face5d4b4174b1d2e667d3701b04614f0d2eac8aa69ad424e8ad08",
+   "original": "05e2c1f84e9db9440fe59173bc58a2da453b4c56e5d616533cdad961cba4b795",
+   "old_bytes": 18323845,
+   "new_bytes": 811735,
+   "old_alloc": 18325504,
+   "new_alloc": 815104
+  },
+  "BlueMageRobe20261018/Exports/FrostArms_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/FrostArms_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "2f3dd1a7dbd4f09dd59e14d2db499110b7cf4f007ac83b6579271e9494805c44",
+   "sha256": "d1452bf1d03a3bc63c4ee72ec3c1bd36163bddbdff1164f656dc137dbb902a65",
+   "dependencies": [],
+   "recipe_sha256": "683d3adae467fe806414779077763cea8296f776fb0031bdf450ed0a1275485d",
+   "original_stream": "cb0278818cf1b81e7e911dc9eaa6344e88699a840fa4dec6e14d27c044c0f8d8",
+   "original": "640f2859f984888ec6a8ac5b2c949281b568fe97d84e092cf9e8c1059d8d7db0",
+   "old_bytes": 18986395,
+   "new_bytes": 1473894,
+   "old_alloc": 18989056,
+   "new_alloc": 1474560
+  },
+  "BlueMageRobe20261018/Exports/FrostSword_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/FrostSword_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "93d542df9659da6d775d759e99981469eb42952fcbe29070272c5944daa39ce9",
+   "sha256": "86ce3f05a1d4d57d329ba21d94686d86f701e086fd1f3cdfdfd1ddd7d63e168b",
+   "dependencies": [],
+   "recipe_sha256": "a2d29d44251d47739b836e7a70b0545ec0e6cda7485ae39a1dc716a4ddc641e7",
+   "original_stream": "54fa5b88cf22ce07fc2bdf58b01d17e85b88c28cb4e5f10810148a91429ef578",
+   "original": "d9855444394d1fbaee59bdbe25e67fc058cd5c13b2ce294e0eb0d3de8aae874c",
+   "old_bytes": 18987172,
+   "new_bytes": 1474663,
+   "old_alloc": 18989056,
+   "new_alloc": 1478656
+  },
+  "BlueMageRobe20261018/Exports/Jason_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/Jason_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "0aa905e9d9d1de09287504b967e83d35dcca7f5e28de4ac16aac581c94d9b91e",
+   "sha256": "6805d2d02a3ec7b9809af5fd5ccc13b589d86558c5f1984ef6af13b4536a7f96",
+   "dependencies": [],
+   "recipe_sha256": "17174ff1bbbfcfaad1f8352e65a903b5542e941927996f5fba1f4a26b8350341",
+   "original_stream": "da3f4de3aecb576405441db85cebdb679781fe4f5719f7e7837d96b9998ee4bc",
+   "original": "7934841e908110f9ae961ea3707ac426cce86e504afd8cc5056613334e7d5a0b",
+   "old_bytes": 30332288,
+   "new_bytes": 12820126,
+   "old_alloc": 30334976,
+   "new_alloc": 12820480
+  },
+  "BlueMageRobe20261018/Exports/Jason_Owner_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/Jason_Owner_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "baa2b95a346cb3eb575f9a642c806fb7d935ee488fe1a479125c1231431d6694",
+   "sha256": "40ca2f2210043aa3744f3a3d9c1a0fb46c25e8f5c34160c1b0e00eed7ff76a56",
+   "dependencies": [],
+   "recipe_sha256": "e8a2ffaf360b7f642bb546dbf73d5435733031490c8cf8ffe5e6ca97cd983430",
+   "original_stream": "dfa542be80e3be2fe4ea2478528cc8bbed634c5bb00aa4bbef00166951569513",
+   "original": "b451b32a63f04b09bcb003aa42689b414272ee4f481e297d97d65eb34b7f3d87",
+   "old_bytes": 22827218,
+   "new_bytes": 5314925,
+   "old_alloc": 22831104,
+   "new_alloc": 5316608
+  },
+  "BlueMageRobe20261018/Exports/LMG201_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/LMG201_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "3e5ddd190398f3d0b5a343fd9b058932de743a1fd3c25aa7343279740dde59f9",
+   "sha256": "24fbe9d22f1d4e1fa42032d6306c9fbc20d830eef6965fa399204e5a8a997df2",
+   "dependencies": [],
+   "recipe_sha256": "196ebd78be0d2febd8c16b97096c28e6cfd20411f8c0ec674540d6fe081af849",
+   "original_stream": "10afd1b34cf4f450acc65386ce8bf0bf97257fdb3a5fd8a22087fd6587c47c6d",
+   "original": "5be2e79a1a346c1f79aa637dbf604e07b1a00c9aed2bd4a9ca028fb2427f14c9",
+   "old_bytes": 19000610,
+   "new_bytes": 1488193,
+   "old_alloc": 19001344,
+   "new_alloc": 1490944
+  },
+  "BlueMageRobe20261018/Exports/M16_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/M16_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "31cf0852b981dc4fbf97512bf63b94386e36257babd6b075a28bdf610103dd07",
+   "sha256": "15ae1405878409f23df473b1009bc3131d0dea2694cc6b49000e5ccbf7c7f6ad",
+   "dependencies": [],
+   "recipe_sha256": "f03b01b49195f390a7b14d7ed27ee109c7db062657897f2894db441ad7fb8e56",
+   "original_stream": "9f77c743bf870736581652aee955e762ae6b24a6c5e958102970a1f5ab0f6e5a",
+   "original": "88f35a9ac2a01c11b05af1f94e5ead92d1b4295cfb89a01f1dc6647dd5fc558e",
+   "old_bytes": 19187565,
+   "new_bytes": 1675387,
+   "old_alloc": 19189760,
+   "new_alloc": 1679360
+  },
+  "BlueMageRobe20261018/Exports/M1911_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/M1911_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "f00e2b7ef7cf545ead812f5e5d35817ecd4358e0c48074a598a6296644057ca4",
+   "sha256": "d567dd8e4dfc9e967a10ba49a2b63b9c9be1c18a2b9df5fd9e1b9e554bb10d51",
+   "dependencies": [],
+   "recipe_sha256": "53a62f91c237e489ce096d68ddca4fb3c8760722983f3aed96ddd8090ff35a74",
+   "original_stream": "b099d5531d5d2e96cfd73a79d6dbfd09a1fcc4ac3d5a5fb4f4ba15441c2bd519",
+   "original": "c078cf764550735fbd95f6d2cc64c7382764d9659d215d2f8a99e6f85d80cb0e",
+   "old_bytes": 18987561,
+   "new_bytes": 1475336,
+   "old_alloc": 18989056,
+   "new_alloc": 1478656
+  },
+  "BlueMageRobe20261018/Exports/M1911_l_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/M1911_l_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "84207dedf0bd9f817587e9bc08f8d2b40394bce192be4649e6dbaa1b2b46e4e5",
+   "sha256": "f5ad02ff78c901f136eaa8f037e45f15088805184510fecb2d601c4c135c1fce",
+   "dependencies": [],
+   "recipe_sha256": "c994342751bd89196e56e9fbc61c3974eaa4b2e9cd4f78a158a6078cdf81ba3e",
+   "original_stream": "dd49865e5890a2e2fba60d0b3d03023f9f8a56809fe8f49ded80e217d0cf5f4f",
+   "original": "c2247ffec1c3ac9d1e0162aa5a8af9162c77456f21982b4a2616081b44397b07",
+   "old_bytes": 18319777,
+   "new_bytes": 807173,
+   "old_alloc": 18321408,
+   "new_alloc": 811008
+  },
+  "BlueMageRobe20261018/Exports/M1911_r_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/M1911_r_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "848bfb9657f89f1cc556d178f5f2972f17cb8d6b6fd7a069f05dbda3ed137097",
+   "sha256": "1723d7ce91bb681180ab55a85864063140dad9ffc600d2a4a1eb12fe8213720e",
+   "dependencies": [],
+   "recipe_sha256": "30f192ecad58f219319cb088fbdc2b1616354a12a22398c7f6eff90457207787",
+   "original_stream": "0cfd63f8b62b48ebebcb154e6857d2ddb6c3112c8a1a3bbf13e0c820dccb7413",
+   "original": "823eb56e91636b5a84a65969eed45131b0775f43dde30df310642e85df3a8dd2",
+   "old_bytes": 18321147,
+   "new_bytes": 808439,
+   "old_alloc": 18321408,
+   "new_alloc": 811008
+  },
+  "BlueMageRobe20261018/Exports/M4_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/M4_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "59e2c57a9230eae957417a4a07857a4b0fca9d40d5d4c7fecd4e9dcdf1fce604",
+   "sha256": "e1cc843edc9e621cc11f793efbcb48d7daeb66bcef875eaa55a1466c630df48a",
+   "dependencies": [],
+   "recipe_sha256": "fba8f8b3c3a43c98f3ab43e1357d0b75518c576561d5120a0f3592f6f13d0536",
+   "original_stream": "deca3468497b3907140fa274b04fd22ed3d36d1a48aecb8cdb951fd92d3446e7",
+   "original": "87130057ea19a3bdb33818851205fa585268abdcae5f8a89519e54f1708a89b5",
+   "old_bytes": 18985964,
+   "new_bytes": 1473464,
+   "old_alloc": 18989056,
+   "new_alloc": 1474560
+  },
+  "BlueMageRobe20261018/Exports/Pickaxe_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/Pickaxe_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "5e5f9a746b7bb368cc3da4b44756347412df239823f6da7535f2fb77a32bb142",
+   "sha256": "30da593b09a47390b45e5aec6c96db56ed24e8c13f29d02fec324e1a33692fb3",
+   "dependencies": [],
+   "recipe_sha256": "66f129d08b48d813571f8352f0fa83211e1ce6cf68d6483f318e3f0c9aa983c1",
+   "original_stream": "c4c4d45aabbe8a128b55f6b670d040f684f8a16b20f4987a8e2a2d1b45bcd59f",
+   "original": "07a157c87fd4d4df583a91dfaa387dab95d6543e1527ff975358551b68174ba3",
+   "old_bytes": 18986819,
+   "new_bytes": 1474179,
+   "old_alloc": 18989056,
+   "new_alloc": 1474560
+  },
+  "BlueMageRobe20261018/Exports/PKM_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/PKM_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "8a80dc5d150fb9cb3f13908a654c1ae28fe6f13fa31e8f778618b8aa6fb1c3ec",
+   "sha256": "999d55e41b283a924bbb8602f8b645c34569b7a636874a8d270173de97a8182f",
+   "dependencies": [],
+   "recipe_sha256": "8ed4b53b100e24ebfea9d3556bc07f1684b487bbf4a73fb5633a4f45ee319df3",
+   "original_stream": "a3826750f326b7daa24dedec7831783ad86ca511e2360f50ecec9f441a652ca6",
+   "original": "f10dc919aec2bc9bb9643d8ce5e1fecfc67d798cb4e7879f322bd4640a36d2b0",
+   "old_bytes": 18999802,
+   "new_bytes": 1487403,
+   "old_alloc": 19001344,
+   "new_alloc": 1490944
+  },
+  "BlueMageRobe20261018/Exports/QBZ191_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/QBZ191_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "20723f56c72c0ada3276523d3a21dee04f6f04278d05fd885a24b97b5aaf696f",
+   "sha256": "eedea81beb6569c04b2563c55af62a3738e69c8f81ddb62161614c8b47d046b0",
+   "dependencies": [],
+   "recipe_sha256": "0aa728dc8a4619453b2c17b56310b5c37caeda4ede313693bff319c9ba8557ab",
+   "original_stream": "f27932dd42f6c26e04e2bb8e8a3679e0a199770843a582ecd77d6db3978a41ac",
+   "original": "2a94f815cd5602c7f2e62576711e6a9d17bcab4c4231625ea365c9898bda48d6",
+   "old_bytes": 18991500,
+   "new_bytes": 1478994,
+   "old_alloc": 18993152,
+   "new_alloc": 1482752
+  },
+  "BlueMageRobe20261018/Exports/RuneSword_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/RuneSword_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "7a8ab7d0ffce3b177b274d1f2d0e84a3e3755d694f91973940687e883c01fa8f",
+   "sha256": "9df6d8db06081ebf7986673cb784076c2c8469c0b883fe9aea0847a2202f7c51",
+   "dependencies": [],
+   "recipe_sha256": "5f24ffa4cbee49625809423118a6e88d99c610edb8fe52838632efd1cb52fbef",
+   "original_stream": "3ea330862d2df6d2de02238cbb6444ccf17e6268f83142a3a1fd24408d968836",
+   "original": "ba57ea431e7cf57e1330ebcf297220fff6b86868c5bc7936782d282c9b0e5802",
+   "old_bytes": 18986751,
+   "new_bytes": 1474259,
+   "old_alloc": 18989056,
+   "new_alloc": 1474560
+  },
+  "BlueMageRobe20261018/Exports/Super90_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/Super90_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "fc5e39a0626098a8b98831af9de8adfc67cae990cf432dc222eec01712cffae7",
+   "sha256": "d1d5678642ff3192a540df6d78d4f5b2e3ad23f2e4f8924873fab684895a3fc7",
+   "dependencies": [],
+   "recipe_sha256": "6e8f71f5cb14e04b9f64cbd659be8bea42f5e2041bd8c200a54930c2726bc89a",
+   "original_stream": "14966c0a7665d1ba2091362efff92bfea4b786252a84e596f7f3dd08d6c79a57",
+   "original": "62fbf7f50a2d444e47096ce0452f78f04d1da188e1c534abbaf4c44ff1b1dd83",
+   "old_bytes": 19130736,
+   "new_bytes": 1618185,
+   "old_alloc": 19132416,
+   "new_alloc": 1622016
+  },
+  "BlueMageRobe20261018/Exports/SVD_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/SVD_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "c8588386f43824893f4fe964de17d3aa8c91c099685482bfadb2f89f04296760",
+   "sha256": "4c55f6bbb2fc7592d150db0d95050124db842fe3cfac75fb4601129c245db2e2",
+   "dependencies": [],
+   "recipe_sha256": "12e6c900c6df4ffcceeca7bf0945613945bbc5c1a55e595e8bec32ef70e05557",
+   "original_stream": "c9f1712624e8ee52d31b3c520e28ca6d5cc11116e5d828b10068a7db4fe7bf16",
+   "original": "64f310e9de57a96b318ef297a39493301fab7a6952b8db958c3da2db5f1d6be4",
+   "old_bytes": 18986311,
+   "new_bytes": 1473626,
+   "old_alloc": 18989056,
+   "new_alloc": 1474560
+  },
+  "BlueMageRobe20261018/Exports/Traversal_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/Exports/Traversal_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "ac75af67f89be4d48784444bbfd4db0c7798fbc2ea8806dfae607b77ee247409",
+   "sha256": "4cf008c4e7a28dd7c27b31cb0a3c28a564c84d76b543e85ea2d79bce5c612d30",
+   "dependencies": [],
+   "recipe_sha256": "d683c97c01d1f82313e606fbed03b52dc0c6dd5a22fe5f78b79ee02059364df7",
+   "original_stream": "9e8ca5c078226ea559542efeebbe9b89d49c7e045c54c342e7616f25a609f7f6",
+   "original": "67b956b605ba7acd43837a14c9124a40989e881fda62383f20d7e8fe384feb52",
+   "old_bytes": 18985925,
+   "new_bytes": 1473458,
+   "old_alloc": 18989056,
+   "new_alloc": 1474560
+  },
+  "BlueMageRobe20261018/FacingFix20261020/Exports/Body_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/FacingFix20261020/Exports/Body_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "79d3b0d420cea3942c97c4dfaa034b2f24526d04aa055833930b2dd9f85a7880",
+   "sha256": "da8621c73636ede3afacb0ac4df50c15c709683c0644542e7d2735b9bbb5bb7d",
+   "dependencies": [],
+   "recipe_sha256": "0106315e6d1f8cc73a7a586bcbc30403aba30f5e0e25a39649b948d813684947",
+   "original_stream": "e6772426b6d2baeab2ea4d88c3784bae7c9a6988c0481355133821f489f4bdae",
+   "original": "5b6abfa1c7cb1bea9859d81761ee5935ca62e659c224598721ccd19c7120d115",
+   "old_bytes": 27371961,
+   "new_bytes": 9859671,
+   "old_alloc": 27373568,
+   "new_alloc": 9863168
+  },
+  "BlueMageRobe20261018/FacingFix20261020/Exports/Body_Owner_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/FacingFix20261020/Exports/Body_Owner_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "be9b643160e4e58bc7aee33138c12483bf95a8ae572a16f4f1a2ca2a5d6e620a",
+   "sha256": "55d78aa3f044238a322332da7751df8c690f9c5f3f8f99841a4eaa61732ce524",
+   "dependencies": [],
+   "recipe_sha256": "58545b3f3be41175fc359fd85188ecf4473399e975bfc7954e5c60b883b514e1",
+   "original_stream": "38393895272fa8885ed797f0e0e835d9174da436cf9e68252d42e81c11469836",
+   "original": "cee33cbc91e9463e306dc05a7d634fef48457c459f7ff5aef9e423a0f62bbd07",
+   "old_bytes": 22532661,
+   "new_bytes": 5020150,
+   "old_alloc": 22536192,
+   "new_alloc": 5021696
+  },
+  "BlueMageRobe20261018/FacingFix20261020/Exports/Jason_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/FacingFix20261020/Exports/Jason_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "e1fd3defc20d8ad5f68a4174c4515626e13c9a71249038199068452b4525a27d",
+   "sha256": "feb457e3426245425e1cf9a5f9941576ad2afbc6387547454893c8a2d8e9ac47",
+   "dependencies": [],
+   "recipe_sha256": "b014ae693c4066032c391e5342115c79446db0596dfa138f685829e1f99d4e12",
+   "original_stream": "95f3d954da62efe6bd9adf47ff6985be6433a98ebf2bd927ef118fa2ff284214",
+   "original": "21d2d4d200494bfb94bb9d4badc48474ee3d52cac184e477ccf66456992d1c6b",
+   "old_bytes": 27013760,
+   "new_bytes": 9501547,
+   "old_alloc": 27017216,
+   "new_alloc": 9502720
+  },
+  "BlueMageRobe20261018/FacingFix20261020/Exports/Jason_Owner_BlueMageRobe.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/FacingFix20261020/Exports/Jason_Owner_BlueMageRobe.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "ab36b9f4c3319d6172e231af0de053fcba92980c64570655d30259c845e79bcf",
+   "sha256": "24ed3efcf0a26551517d440c33fba4e98cdd77d7fc89f2d0fe15ea0b1766d28f",
+   "dependencies": [],
+   "recipe_sha256": "1b77bce7e0b9a219f9901c02c86e2c1ac8d169c2e4173db754fd8741c6c71227",
+   "original_stream": "68f59b1e8cb6a7721f0abc4d908c19b0ef974e43dc372f19e35a9cc65b206d6a",
+   "original": "1eb3c5eb16a4dbc64fbd767532e0f8ad0dbdd9a2a458ec72234ec972bdd34a0d",
+   "old_bytes": 22833318,
+   "new_bytes": 5321021,
+   "old_alloc": 22835200,
+   "new_alloc": 5324800
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Exports/M4_RobeSoftSleeves.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/BlueMageRobe20261018/FPSoftSleeves20261020/Exports/M4_RobeSoftSleeves.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "0719a3e412d6b50a5af44594f16312df6811eaa4daeaefcb9a4b769eb3219264",
+   "sha256": "e5534648ff31b10143169ed94fc7dfdfa4d057cab30541c794c2470fa275a651",
+   "dependencies": [],
+   "recipe_sha256": "d22f9a142a0a6f099a0db4649d55eb6ca1d7ae0307262ab1816c56e6dc89d77c",
+   "original_stream": "c57c1d1171239ef43e6b735618f0247335ca32a1564c321d6a403988d0209ee4",
+   "original": "72f12a868cc210d3522b78fb9cf2eebf6b03f6a0aad2def5a84d3d3f9d12d843",
+   "old_bytes": 5525638,
+   "new_bytes": 1476378,
+   "old_alloc": 5529600,
+   "new_alloc": 1478656
+  }
+ },
+ "description": "蓝法师长袍按骨架与下摆、腿部、转身、腕部修复分开。保留原生袖子和模拟依赖。",
+ "shared": {},
+ "groups": {
+  "Exports": [
+   "BlueMageRobe20261018/Exports/A762_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/AKM_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/ASH12_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/Axe_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/Body_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/Body_Owner_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/Bow_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/DW715_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/DW715_l_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/DW715_r_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/FrostArms_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/FrostSword_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/Jason_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/Jason_Owner_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/LMG201_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/M16_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/M1911_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/M1911_l_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/M1911_r_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/M4_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/Pickaxe_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/PKM_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/QBZ191_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/RuneSword_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/Super90_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/SVD_BlueMageRobe.blend",
+   "BlueMageRobe20261018/Exports/Traversal_BlueMageRobe.blend"
+  ],
+  "FacingFix20261020/Exports": [
+   "BlueMageRobe20261018/FacingFix20261020/Exports/Body_BlueMageRobe.blend",
+   "BlueMageRobe20261018/FacingFix20261020/Exports/Body_Owner_BlueMageRobe.blend",
+   "BlueMageRobe20261018/FacingFix20261020/Exports/Jason_BlueMageRobe.blend",
+   "BlueMageRobe20261018/FacingFix20261020/Exports/Jason_Owner_BlueMageRobe.blend"
+  ],
+  "FPSoftSleeves20261020/Exports": [
+   "BlueMageRobe20261018/FPSoftSleeves20261020/Exports/M4_RobeSoftSleeves.blend"
+  ]
+ },
+ "held": {},
+ "inputs": {
+  "BlueMageRobe20261018/Authored/Body/Body.json": {
+   "sha256": "91f7d00a560a7f99fa7f43d91928215f83ebfb85a87a85b855fcb66483084bf7",
+   "bytes": 83661190
+  },
+  "BlueMageRobe20261018/Authored/Body/Body_Owner.json": {
+   "sha256": "fb10aa0b0b166784bb2cc84f151a87a1a3a68440b53e7023a2f59da13db41315",
+   "bytes": 44514361
+  },
+  "BlueMageRobe20261018/Authored/Body/Jason.json": {
+   "sha256": "44584f0a3baa3c403bc53f0da0654b57284743c10bbb776b77aed712f0e9ad18",
+   "bytes": 80550772
+  },
+  "BlueMageRobe20261018/Authored/Body/Jason_Owner.json": {
+   "sha256": "8c5128a3c26ecedbbfadc55044ba248af9cf564f5656a3c101006844b468d7f3",
+   "bytes": 45519983
+  },
+  "BlueMageRobe20261018/Authored/FP/A762.json": {
+   "sha256": "1c732e36c6d2956f319cf851dd2a30d1747f98f7761940209ea1c0f125609c6c",
+   "bytes": 13348110
+  },
+  "BlueMageRobe20261018/Authored/FP/AKM.json": {
+   "sha256": "46e2aa936b8667df96dffd59a85c7779bf9e22c209dd60498c722297c22f1df2",
+   "bytes": 13347626
+  },
+  "BlueMageRobe20261018/Authored/FP/ASH12.json": {
+   "sha256": "dbcf5de82190a74d9764b68a33b30184dbdac28c966a8997e93cce4302046ef9",
+   "bytes": 17180272
+  },
+  "BlueMageRobe20261018/Authored/FP/Axe.json": {
+   "sha256": "8d6e457c07d936d5300a42bfb6487d93db496860b4a25e4b1909365bf0df3934",
+   "bytes": 13348136
+  },
+  "BlueMageRobe20261018/Authored/FP/Bow.json": {
+   "sha256": "9fd0b62f18e9c3a72771adeae262765bee8cd3c40e67787460b3eebb0925da5f",
+   "bytes": 13333335
+  },
+  "BlueMageRobe20261018/Authored/FP/DW715.json": {
+   "sha256": "6b417d6cd30fe17945b492f99a19145020c8c439e8e26f99b4b7b5a54591e401",
+   "bytes": 13355206
+  },
+  "BlueMageRobe20261018/Authored/FP/DW715_l.json": {
+   "sha256": "39ad133339e9a851b4614261b593d830d34e9ffcac9dd66cd130a5381ff4af94",
+   "bytes": 6680943
+  },
+  "BlueMageRobe20261018/Authored/FP/DW715_r.json": {
+   "sha256": "588611834b475e86d617545a18b81d737573cbd81469b6ef1d2ab24909745cd1",
+   "bytes": 6671429
+  },
+  "BlueMageRobe20261018/Authored/FP/FrostArms.json": {
+   "sha256": "c4aac692de1df99b3a39452cbfc8fa55fd552b33bace235e37357419ee7fee09",
+   "bytes": 13348805
+  },
+  "BlueMageRobe20261018/Authored/FP/FrostSword.json": {
+   "sha256": "5f25a777592c164d24e809307d181c47b3f364395254e4d35f7813ae7dc6636c",
+   "bytes": 13348809
+  },
+  "BlueMageRobe20261018/Authored/FP/LMG201.json": {
+   "sha256": "15e4e4e258a89ab8531226fe443e1edae1e91565c74250e13df0bb05b1ff3201",
+   "bytes": 13235100
+  },
+  "BlueMageRobe20261018/Authored/FP/M16.json": {
+   "sha256": "276741223362d3faedb30a68ea1e53627f0d7a9fd3d3765b039106c84d7f5a33",
+   "bytes": 17178565
+  },
+  "BlueMageRobe20261018/Authored/FP/M1911.json": {
+   "sha256": "93e67a75add4a1e75d8fe813d32e8729bbfbae9bb3f230aabf4ad54881eab25a",
+   "bytes": 13350259
+  },
+  "BlueMageRobe20261018/Authored/FP/M1911_l.json": {
+   "sha256": "5efab641e6030b53ce5b0419b13058925f999721ef1129429cfd7ab20008a260",
+   "bytes": 6675996
+  },
+  "BlueMageRobe20261018/Authored/FP/M1911_r.json": {
+   "sha256": "64dcc9bc3e2ef4579fce670098f8f481f1590417fc9be2823ef27a65136294e6",
+   "bytes": 6666482
+  },
+  "BlueMageRobe20261018/Authored/FP/M4.json": {
+   "sha256": "c234b878ee082c7d3ebad86c5827292046cae90cf9750bf20e16d96f1059c5f4",
+   "bytes": 13347622
+  },
+  "BlueMageRobe20261018/Authored/FP/Pickaxe.json": {
+   "sha256": "dc139d6521509707e68dc83e1f3ffa4f33e9d4835faf9814d2f0e538b66706c6",
+   "bytes": 13348161
+  },
+  "BlueMageRobe20261018/Authored/FP/PKM.json": {
+   "sha256": "83684fe537390fde5ed3085c7695d5cbfb337e69460990b5c089018673cd6a10",
+   "bytes": 13235097
+  },
+  "BlueMageRobe20261018/Authored/FP/QBZ191.json": {
+   "sha256": "1c9c75e6483284504e9709399df71f312cf7e889dbb43e0f9966003aba30f61f",
+   "bytes": 13347648
+  },
+  "BlueMageRobe20261018/Authored/FP/RuneSword.json": {
+   "sha256": "ea8332805844ac8c2c309fbb9cd230375b892c76cc095d03927af1241077b41f",
+   "bytes": 13348805
+  },
+  "BlueMageRobe20261018/Authored/FP/Super90.json": {
+   "sha256": "54a37ddbf89555165f442f053e76d26b8b396925369ec4ade07a1a19463a2d0f",
+   "bytes": 16530254
+  },
+  "BlueMageRobe20261018/Authored/FP/SVD.json": {
+   "sha256": "17d0d43803f80d61946f7b1b487a51f0c663d99bb0852131de1f396005fea428",
+   "bytes": 13346476
+  },
+  "BlueMageRobe20261018/Authored/FP/Traversal.json": {
+   "sha256": "30de7d3fdd10d5f4113884da50ecdeb4b1913452ce25ecd72344fdb66c5503af",
+   "bytes": 13347650
+  },
+  "BlueMageRobe20261018/FacingFix20261020/Authored/Body.json": {
+   "sha256": "91f7d00a560a7f99fa7f43d91928215f83ebfb85a87a85b855fcb66483084bf7",
+   "bytes": 83661190
+  },
+  "BlueMageRobe20261018/FacingFix20261020/Authored/Body_Owner.json": {
+   "sha256": "fb10aa0b0b166784bb2cc84f151a87a1a3a68440b53e7023a2f59da13db41315",
+   "bytes": 44514361
+  },
+  "BlueMageRobe20261018/FacingFix20261020/Authored/Jason.json": {
+   "sha256": "44584f0a3baa3c403bc53f0da0654b57284743c10bbb776b77aed712f0e9ad18",
+   "bytes": 80550772
+  },
+  "BlueMageRobe20261018/FacingFix20261020/Authored/Jason_Owner.json": {
+   "sha256": "8c5128a3c26ecedbbfadc55044ba248af9cf564f5656a3c101006844b468d7f3",
+   "bytes": 45519983
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/A762.json": {
+   "sha256": "d4e1be56f643846247d221eeee558b294c8bad61fa4e4bf9d20c0dfbb26b251c",
+   "bytes": 13565541
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/AKM.json": {
+   "sha256": "c506f69f9b1aba81a39e3a6e59e0c0a953ad28568b3461d49af745f1602ef4b5",
+   "bytes": 13564061
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/ASH12.json": {
+   "sha256": "d2a168878858a82bceb3b873238e61bd75ee4f49f0ecc2e8b44c6e44cdd950f8",
+   "bytes": 17827732
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/Axe.json": {
+   "sha256": "4ca2f9e58c92806f385eee4bf4193ce2df4c42efde34d9ee474a326883034dca",
+   "bytes": 13565567
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/Bow.json": {
+   "sha256": "574597f3a56ac28c8fa4679094d226b13ca586ee9c94508f83c4a5a4b2e48096",
+   "bytes": 13550679
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/DW715.json": {
+   "sha256": "4df2babeb3642583e70f815c99ba30f166f45eafc6587e253bffc1cff54954d9",
+   "bytes": 13571641
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/DW715_l.json": {
+   "sha256": "278ad07e04de70fc3936486548430d795ffb21f6f01b3b2beb0e51dd93f96c69",
+   "bytes": 6790125
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/DW715_r.json": {
+   "sha256": "2a2d05b11e37ba21c979acbc5a2b4b2ace81c8390f354898b166980fa000aabc",
+   "bytes": 6779056
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/FrostArms.json": {
+   "sha256": "5e09429f64ebc3ecca69821d8b91023e6d873aef499cba51d08b69c9500557fe",
+   "bytes": 13566236
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/FrostSword.json": {
+   "sha256": "43b4ba93f49bbc7cfc2a4cbe5511cc13d31f910882d04ff476feda9bc4f4aa12",
+   "bytes": 13566240
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/LMG201.json": {
+   "sha256": "b653960a488d3c03b2854af91f2d900dc3b18ff78ffacee049571b7b355e0d5c",
+   "bytes": 13452531
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/M16.json": {
+   "sha256": "8fee362e2a46a002f5a62f301615d5be6a61264d4d120d25734c58e2f4301d13",
+   "bytes": 17822276
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/M1911.json": {
+   "sha256": "0af9fe98e668a39c49c4ddb66c63fc3aa92f393f3b8bf4b089bfa7941ce5f5e6",
+   "bytes": 13566694
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/M1911_l.json": {
+   "sha256": "85fd963c5c755872412513e5d850aa840faf4e890c919b68889c9b65fdd2c4ad",
+   "bytes": 6785178
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/M1911_r.json": {
+   "sha256": "53130143fd994168ccdcb6f3d14e476c1a2293854dd3de530ec4bd8bd5693199",
+   "bytes": 6774109
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/M4.json": {
+   "sha256": "c77186426d8a9064232c46c2f75d3a1dd7520d043a4ac9d79f7531f85561b339",
+   "bytes": 13564057
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/Pickaxe.json": {
+   "sha256": "d85200f64f089631d9f3b97bb200a4b1645ad7ddd24a0bc048a8b5ccf3ce4d1d",
+   "bytes": 13565592
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/PKM.json": {
+   "sha256": "49ff31a196d6b76c6cf037f1b676443eeeb37cef1dc86266854587f4d32a5c7e",
+   "bytes": 13452528
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/QBZ191.json": {
+   "sha256": "960247a50200921bca84ef4c181a7278573b2a58c81aa901987c0eac5661120f",
+   "bytes": 13564083
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/RuneSword.json": {
+   "sha256": "48864e4b2ad2cdaf73e0a03620460d93dd6e2d8d3d28cf94cd403efe3e6ad5ae",
+   "bytes": 13566236
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/Super90.json": {
+   "sha256": "1c48b7a9a86b3e59a57d532c1393eec7780d09ea499c7a82586a5466a0e36407",
+   "bytes": 17210971
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/SVD.json": {
+   "sha256": "e1dbc237183b0d50f9025d82d855bb7c20bf3ce0f247bf157e1c8863b38b4c06",
+   "bytes": 13565618
+  },
+  "BlueMageRobe20261018/FPSoftSleeves20261020/Authored/Traversal.json": {
+   "sha256": "447ab01771ccf163e9824520b9c01cefea91abd41adf404dbec8c43478353ab3",
+   "bytes": 13564085
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Body_02a3657d3599.json": {
+   "sha256": "858a79e8eb7c6f11d0eaf3be4f0d4bbf8a2824249daf5b4904cd5fa7985c350a",
+   "bytes": 35504433
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Body_ee447673cdd1.json": {
+   "sha256": "5ae972e63ece7b1ab89e61743cc6af96541e1e125eea4f97aa22aaa0634b0cb1",
+   "bytes": 40832469
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_0116f900b37d.json": {
+   "sha256": "83b7ea6312a2f8c414f5063dfe85e05e1412fc28ee0a3dd9ffdd31d492d150c9",
+   "bytes": 5205320
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_07b6bd4de319.json": {
+   "sha256": "f658d75965ac310ac47cb76ccec6f83165ff3fcc1530b9b40609e4ae660f4968",
+   "bytes": 43286140
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_0f301d24221c.json": {
+   "sha256": "308dc6f5e90b5479ba5e2106e261e44d8254e1d6137d3a6694068c5291c08065",
+   "bytes": 4280847
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_11a8b45428c1.json": {
+   "sha256": "12a9c1e5e7a7cb67de8655f8220e1f622be5b9a16d35a7ccf51be654fa142740",
+   "bytes": 33684875
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_1ac63be3986e.json": {
+   "sha256": "024cb07a40fb6456047a8b19df7ad141c666def4706a293a0cdde680e1101f03",
+   "bytes": 16205916
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_244c033b068b.json": {
+   "sha256": "b3dc924129a285eabe4060fd34e968b0f9e7ec6d9944306fe10564610e6e53fd",
+   "bytes": 28586035
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_2befc8050603.json": {
+   "sha256": "f93c0a6a7108503319b4aeb5bf518d0a038f3ffad980852accd4069822859d72",
+   "bytes": 85683351
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_3ca8e474cbe5.json": {
+   "sha256": "7829bbf716b6ed4666a9cef5bf484e9075bcc467e39d2fa3efa59d2eb76f6693",
+   "bytes": 23371412
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_55cfa7c5619b.json": {
+   "sha256": "1e015505223de564978c73b1a1089006404a9ae9af4a3a45135eedbf94cabe04",
+   "bytes": 23369163
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_56fb00e0afd9.json": {
+   "sha256": "5518e059e4271eaa2fd18de7a2524782be1bfe16ff61fe4d53e6ffc4e90215bc",
+   "bytes": 16204175
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_5855b39d5859.json": {
+   "sha256": "0ee77647c9f5425ac71eb19abb629f6ac486e39a0ab59d317b2b2a97b1511ddf",
+   "bytes": 7690384
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_5b5a780d8268.json": {
+   "sha256": "5c85c92cf728691caf39a86dcb5bba6a5bd0a06557930710758181951501dd0d",
+   "bytes": 24749201
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_5c21ff8428f4.json": {
+   "sha256": "222d7ce3d6fa94328e48bc6ce0fdd9dc05a6ae28460af5826a41e92d6cc593a6",
+   "bytes": 4281076
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_6050edeca7f7.json": {
+   "sha256": "2f2ca02243f2b464b2eee4c4a052b60603cedda2e22d32c001b778180fe8bc1e",
+   "bytes": 19032986
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_7a1a9ce67e32.json": {
+   "sha256": "763542adf497efca097b64dfe2dc2231e50618a49e1543fb98a4b5bb2197018d",
+   "bytes": 16186872
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_8e7c9183ce1e.json": {
+   "sha256": "3f59ced79b83aa560c5e2585fd4aff7b470bd0ccd4399c8685a64238f2500844",
+   "bytes": 28590929
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_8ec881f03b01.json": {
+   "sha256": "e4b26ef894bfad85dc63c6b35e8c342f4fb17b5c6381230a7e006624b23a0417",
+   "bytes": 4184133
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_a09eb96e92e1.json": {
+   "sha256": "9932cd7883ecf8533f9bdee7c8c0400dd21533c55bcb888533e2f2a620e478a7",
+   "bytes": 33681410
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_a17a0dd49590.json": {
+   "sha256": "51d0dda6cd0f96783d2fb05f2ae93b72d203da5c403bfeb0fb63ee44bfe48176",
+   "bytes": 19794673
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_aae9bc478749.json": {
+   "sha256": "5914ca9c180ff5c5a18bf9e9e69eac0435145783be64b671311b511927cda7f7",
+   "bytes": 4280877
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_bf4706945987.json": {
+   "sha256": "4b8ab634f06fecfc347843ecf82b8babd9d1f8285efef2b827da37f2f9d4b2da",
+   "bytes": 23353727
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_c09730b6cb70.json": {
+   "sha256": "0ac2fec03762e4cc15d7442bd085449c51a7af92884e66e9f65b2b9f9a7d54a7",
+   "bytes": 4185013
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_c17dd520f2a7.json": {
+   "sha256": "462c40f8af7b092559f37ad9365c7e685397fb708dd0cbde4d713f56bbfb2727",
+   "bytes": 16203022
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_dfd23c4f06de.json": {
+   "sha256": "a0b8833d1f8abc72195f7fdc1b618d2183d08e0f81ab4776c0db6d0852828692",
+   "bytes": 33692734
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_e6e283023267.json": {
+   "sha256": "1cbb331c1e8904717f4ea2b6a057aed378ea18e50e040cdf9020ff9597237c78",
+   "bytes": 28593369
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_e81d09cc9455.json": {
+   "sha256": "7a41ced07c76a196216785be03d112d0d2f786790f9ccae095301a17b5f1e32a",
+   "bytes": 24728109
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_e90e47fb0540.json": {
+   "sha256": "9bb8eb62d9cec9a8fde9582e3ccd88112e5244990222019eaaaf289fffea7ac7",
+   "bytes": 28579365
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_f7511c899385.json": {
+   "sha256": "5c8c7472dd2cffc5a3b61a6dc7d21fb042e7662e31924ecc6a677bc45d85c6a7",
+   "bytes": 4184137
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_fa88975a69a4.json": {
+   "sha256": "f24b9a1ed012dde7303bd099c3b3af4ed7e442c84fe10b65580be3201fccc83b",
+   "bytes": 48049330
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Authored/Jason_fee346fe269d.json": {
+   "sha256": "c078521db9033330b2f0a0525d9f1ede23be2f9024616970eb8d5060252f9073",
+   "bytes": 51910509
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Body_02a3657d3599.json": {
+   "sha256": "c92bc4f52034a509adf052fa84046df8615023134dd39ae5679e12119de162b8",
+   "bytes": 38609967
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Body_ee447673cdd1.json": {
+   "sha256": "7681ed12025dc56327508c6cc8d73ebaf6c74886b60c1c7433127c3443132870",
+   "bytes": 43906902
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_0116f900b37d.json": {
+   "sha256": "649b519d3dad4b1aff56cd198765ae6db39718213644459c0d442ddf27d1a19a",
+   "bytes": 5205174
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_07b6bd4de319.json": {
+   "sha256": "aada83b02bf32266b3f2346ef328a54877f0af50b7e5823025550ab4b35995bc",
+   "bytes": 42467646
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_0f301d24221c.json": {
+   "sha256": "bb94dcb68cd350ea96b4bb1b76ff8cd758dfd56bb1362574e4486886e90278bc",
+   "bytes": 7076174
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_11a8b45428c1.json": {
+   "sha256": "dc72d6a0b5475426f66e9feef3fabf5f9bc6916020cc317a1959ccda8f115208",
+   "bytes": 67285203
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_1ac63be3986e.json": {
+   "sha256": "080578ac7d398130297cc218f131fef6eaa3ba1eaded1d8d057d01af4baa7a6a",
+   "bytes": 36144490
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_244c033b068b.json": {
+   "sha256": "6cbb46d722488bce0295c9544bf0ef4ca000b97f8832ccf508ba624a45434bef",
+   "bytes": 49705455
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_2befc8050603.json": {
+   "sha256": "4f84e966708e8cc061d176ef06624fc59a08530893e4541cf76ec4724039d624",
+   "bytes": 84380815
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_3ca8e474cbe5.json": {
+   "sha256": "eda8c9a9bd6cc2e8caae0233eff792cf70bac76c952536b5c31a20083050f088",
+   "bytes": 47548296
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_55cfa7c5619b.json": {
+   "sha256": "495258db3ff1df68db67de2b2df7f75e4c4c28e319c679994699cdfc2809c5f6",
+   "bytes": 47546089
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_56fb00e0afd9.json": {
+   "sha256": "27d63b0db4185bfd06bee6c38046c0609f52348d29f46ad6757e76dd509d82ba",
+   "bytes": 36143626
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_5855b39d5859.json": {
+   "sha256": "a8e1485211560d7f3b7d3066f66877768b58075409dc1d2f0a012be4cd20bdda",
+   "bytes": 7451726
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_5b5a780d8268.json": {
+   "sha256": "fedfaa023d115f736f6d4b0be819cfd8609f6e956edd6f5c1afd93d2ecf68b82",
+   "bytes": 27300218
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_5c21ff8428f4.json": {
+   "sha256": "c1e92dad460e116cb5544093a78b869368d2cc4cbb97e3aae20d638739c48bfd",
+   "bytes": 7076395
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_6050edeca7f7.json": {
+   "sha256": "a5c1614993f62044d49c75d6ba5ab8df09103042888c129b451be7e58486a285",
+   "bytes": 39788217
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_7a1a9ce67e32.json": {
+   "sha256": "6f137d7c59237ef9939f9bb62d2f3bc94ba19475a794f223dd85c7b990653c5d",
+   "bytes": 36128504
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_8e7c9183ce1e.json": {
+   "sha256": "5e501e1e4a1ba4eae661c8e93cfb72cd253c2ec8f8c2f3fc8ebbdbff924c3938",
+   "bytes": 49710307
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_8ec881f03b01.json": {
+   "sha256": "c38ac030bb69ceb2af859db6de30a27d66f87ccdc0da093f20f929face1c2d37",
+   "bytes": 11445414
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_a09eb96e92e1.json": {
+   "sha256": "6ecf926d927db573b9918da11bc96c5c570ee7e88ddb12a6d8c32eb8e1e5b0c6",
+   "bytes": 67282058
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_a17a0dd49590.json": {
+   "sha256": "7cfec7b148894d5ebe96580bf18c0e42f3fe9138f024bba696bf72a7426eb433",
+   "bytes": 40550067
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_aae9bc478749.json": {
+   "sha256": "037ee046f1daa82cdb07eb2b3ab2dcfbcf357e2cf2eaaa3c396aacedbac71ec8",
+   "bytes": 7076198
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_bf4706945987.json": {
+   "sha256": "6e31099b9e7a7374e66f81d03545062f42a2f56b71025d4689e50d5777ffb418",
+   "bytes": 47530861
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_c09730b6cb70.json": {
+   "sha256": "5a79fca92c31222b88e22a21f68ba21490b2f0ca0041993a4f5872b2cdbd7416",
+   "bytes": 11446213
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_c17dd520f2a7.json": {
+   "sha256": "79263253aac915ec3075cdc21b6f46c6054fa681870ba4523c8682680d1ec7fd",
+   "bytes": 36141879
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_dfd23c4f06de.json": {
+   "sha256": "f1a93d6130d780b6adbf025049a4a9ee2d57292b73f0b3e6b184670df17bb0e4",
+   "bytes": 67293399
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_e6e283023267.json": {
+   "sha256": "26f2dd40413b02656f6ed3df257278f9bb8af431eb2b801dadc9d7f8b96c6cff",
+   "bytes": 49712452
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_e81d09cc9455.json": {
+   "sha256": "c27927acb817c22cb0eeb1f6ed8cfbc6d89c9272daf834afbbf8d28df3fb4c86",
+   "bytes": 27274547
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_e90e47fb0540.json": {
+   "sha256": "ca07f191d57b70e128f2b040b0537c1097f535b309be34b6b18b90f0fe598ba0",
+   "bytes": 49699244
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_f7511c899385.json": {
+   "sha256": "4193a18bcc189cd720776564b2f2c420d560f43a62da29560b7cd3e45026d5ac",
+   "bytes": 11445419
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_fa88975a69a4.json": {
+   "sha256": "b13b1b5b228de8cfed2c02cc637b8178ac3adbdd1c94ea31f9d2d592d6538c62",
+   "bytes": 47639883
+  },
+  "BlueMageRobe20261018/HemContinuity20261019/Read/Jason_fee346fe269d.json": {
+   "sha256": "62f2c436218b1aa7cdcb4c091340d87792c8a683b9804a53e3081b7e66fd4af9",
+   "bytes": 50975351
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Body_02a3657d35.json": {
+   "sha256": "55f1d637673d126604c4a7671911ffc6bcf4d15ba5b0a64365463039639754be",
+   "bytes": 34765471
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Body_ee447673cd.json": {
+   "sha256": "227d7bed7230f48cf53f5be065b6c279254a349635247e20f35d56c64b2f534d",
+   "bytes": 40100533
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_0116f900b3.json": {
+   "sha256": "88e70db9bcd88892272ee2eb3583b86da3660c385f73cd1bfd2524b7c02a3d04",
+   "bytes": 5205168
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_0f301d2422.json": {
+   "sha256": "9bfc96af1154bb1d40cb1ca641933f0235ddcce5a953bd5b25e1cc35960c317f",
+   "bytes": 3059945
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_11a8b45428.json": {
+   "sha256": "36176965be595d66d59dc35a67390ab98b1f948b0696713dab0b46f042cddf95",
+   "bytes": 23393028
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_244c033b06.json": {
+   "sha256": "97446f653d4460bbca61ec5fc4911c69e370758d8d76ce2af23937257a7dc952",
+   "bytes": 19257218
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_2befc80506.json": {
+   "sha256": "ef14e056cdd981b2fcbf49400689450d46c0ddf28cbf9c3205b683d84913aaea",
+   "bytes": 84380275
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_3ca8e474cb.json": {
+   "sha256": "33a18042677b4bf915b66b85c42adf13004ab38721c16f0549cdc959d3a7dee6",
+   "bytes": 16558716
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_55cfa7c561.json": {
+   "sha256": "f52a19dec5b25ec75eafd4d557ea8a9c08e1b4b8d55c4263359b2e3ba1d0201c",
+   "bytes": 16556508
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_5855b39d58.json": {
+   "sha256": "3f1364938425cb5e2de82aa794a353b82859d01a7b389760aa16c14a17e13c32",
+   "bytes": 7451765
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_5b5a780d82.json": {
+   "sha256": "138dc7e28c2281d6eabaa4787e1837353189541f19f306307773d3f605d0c650",
+   "bytes": 23723404
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_5c21ff8428.json": {
+   "sha256": "e74b67dfe1176f0f3ac8533c6ddc755a55538df4e8b5c8896b3b2ac3e6b11467",
+   "bytes": 3060166
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_6050edeca7.json": {
+   "sha256": "ae9c80303e6c0c8c4d9043ced701faddf2f5842b1f790405061d0ca17fe2db97",
+   "bytes": 12460204
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_8e7c9183ce.json": {
+   "sha256": "c9f0dced2f516e1992e22d67e25d58040c4ee6e45c2972f4381fad3c8fed5dd3",
+   "bytes": 19262078
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_8ec881f03b.json": {
+   "sha256": "3763992c8f8656f7ec4f766caf848f33c0ea9a2379f70014fc6f1a5869e8960e",
+   "bytes": 3111304
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_a09eb96e92.json": {
+   "sha256": "93698376d703c98e08ed585b47575f8c1082dbecba8a7e18c7426398d988876d",
+   "bytes": 23389883
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_a17a0dd495.json": {
+   "sha256": "ceb784babdc0d59c3ca054d35351f42c4548532c4e5b18ee3fb013ef4707c49a",
+   "bytes": 13221813
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_aae9bc4787.json": {
+   "sha256": "eb920916749cf3de7a16c1ff6438677d27a93e48b95fe37a9ca98a3f03debe75",
+   "bytes": 3059969
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_bf47069459.json": {
+   "sha256": "aadd310fd18cb2ac3af11649c5f62e2019ab65085209b47914a96f617cf6968d",
+   "bytes": 16541292
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_c09730b6cb.json": {
+   "sha256": "619da8b3cd64e4442ec9cfe0945fa07df3711e243375d3dcf70dac5b3ce80791",
+   "bytes": 3112103
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_dfd23c4f06.json": {
+   "sha256": "717e0731a790996c2566669bad6ea6fc900920f61dc54f1c198561a71649cfbb",
+   "bytes": 23401224
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_e6e2830232.json": {
+   "sha256": "a825715867758b0bf032824b8cb3d7b41b2aa8e0b6023101355c9dd415d0c7de",
+   "bytes": 19264215
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_e81d09cc94.json": {
+   "sha256": "7b30d8e58ad6a1605cb276e42ee2c6d81dd8cc489df174ee920be7d6a409e4bc",
+   "bytes": 23705467
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_e90e47fb05.json": {
+   "sha256": "5352d019d6453c655f0522e017bda9c728817550017bee5a6e919f553c85d1c9",
+   "bytes": 19251044
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_f7511c8993.json": {
+   "sha256": "d839f5e19f22d711337c59459eb2fa2d5d94632ea996715a521104b71964b221",
+   "bytes": 3111309
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_fa88975a69.json": {
+   "sha256": "7e201e2e8d026fed655ec1f307b43f40bbb66b2da109e94cd389737a9c399bc8",
+   "bytes": 47639382
+  },
+  "BlueMageRobe20261018/LegFit20261019/Authored/Jason_fee346fe26.json": {
+   "sha256": "8de6e856d7fb432a3e2de5aabc7867e62175bb44e7740039b1f7d6a92160635a",
+   "bytes": 50974956
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Body_02a3657d35.json": {
+   "sha256": "c92bc4f52034a509adf052fa84046df8615023134dd39ae5679e12119de162b8",
+   "bytes": 38609967
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Body_ee447673cd.json": {
+   "sha256": "7681ed12025dc56327508c6cc8d73ebaf6c74886b60c1c7433127c3443132870",
+   "bytes": 43906902
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_0116f900b3.json": {
+   "sha256": "649b519d3dad4b1aff56cd198765ae6db39718213644459c0d442ddf27d1a19a",
+   "bytes": 5205174
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_0f301d2422.json": {
+   "sha256": "bb94dcb68cd350ea96b4bb1b76ff8cd758dfd56bb1362574e4486886e90278bc",
+   "bytes": 7076174
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_11a8b45428.json": {
+   "sha256": "dc72d6a0b5475426f66e9feef3fabf5f9bc6916020cc317a1959ccda8f115208",
+   "bytes": 67285203
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_244c033b06.json": {
+   "sha256": "6cbb46d722488bce0295c9544bf0ef4ca000b97f8832ccf508ba624a45434bef",
+   "bytes": 49705455
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_2befc80506.json": {
+   "sha256": "4f84e966708e8cc061d176ef06624fc59a08530893e4541cf76ec4724039d624",
+   "bytes": 84380815
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_3ca8e474cb.json": {
+   "sha256": "eda8c9a9bd6cc2e8caae0233eff792cf70bac76c952536b5c31a20083050f088",
+   "bytes": 47548296
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_55cfa7c561.json": {
+   "sha256": "495258db3ff1df68db67de2b2df7f75e4c4c28e319c679994699cdfc2809c5f6",
+   "bytes": 47546089
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_5855b39d58.json": {
+   "sha256": "a8e1485211560d7f3b7d3066f66877768b58075409dc1d2f0a012be4cd20bdda",
+   "bytes": 7451726
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_5b5a780d82.json": {
+   "sha256": "fedfaa023d115f736f6d4b0be819cfd8609f6e956edd6f5c1afd93d2ecf68b82",
+   "bytes": 27300218
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_5c21ff8428.json": {
+   "sha256": "c1e92dad460e116cb5544093a78b869368d2cc4cbb97e3aae20d638739c48bfd",
+   "bytes": 7076395
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_6050edeca7.json": {
+   "sha256": "a5c1614993f62044d49c75d6ba5ab8df09103042888c129b451be7e58486a285",
+   "bytes": 39788217
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_8e7c9183ce.json": {
+   "sha256": "5e501e1e4a1ba4eae661c8e93cfb72cd253c2ec8f8c2f3fc8ebbdbff924c3938",
+   "bytes": 49710307
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_8ec881f03b.json": {
+   "sha256": "c38ac030bb69ceb2af859db6de30a27d66f87ccdc0da093f20f929face1c2d37",
+   "bytes": 11445414
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_a09eb96e92.json": {
+   "sha256": "6ecf926d927db573b9918da11bc96c5c570ee7e88ddb12a6d8c32eb8e1e5b0c6",
+   "bytes": 67282058
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_a17a0dd495.json": {
+   "sha256": "7cfec7b148894d5ebe96580bf18c0e42f3fe9138f024bba696bf72a7426eb433",
+   "bytes": 40550067
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_aae9bc4787.json": {
+   "sha256": "037ee046f1daa82cdb07eb2b3ab2dcfbcf357e2cf2eaaa3c396aacedbac71ec8",
+   "bytes": 7076198
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_bf47069459.json": {
+   "sha256": "6e31099b9e7a7374e66f81d03545062f42a2f56b71025d4689e50d5777ffb418",
+   "bytes": 47530861
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_c09730b6cb.json": {
+   "sha256": "5a79fca92c31222b88e22a21f68ba21490b2f0ca0041993a4f5872b2cdbd7416",
+   "bytes": 11446213
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_dfd23c4f06.json": {
+   "sha256": "f1a93d6130d780b6adbf025049a4a9ee2d57292b73f0b3e6b184670df17bb0e4",
+   "bytes": 67293399
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_e6e2830232.json": {
+   "sha256": "26f2dd40413b02656f6ed3df257278f9bb8af431eb2b801dadc9d7f8b96c6cff",
+   "bytes": 49712452
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_e81d09cc94.json": {
+   "sha256": "c27927acb817c22cb0eeb1f6ed8cfbc6d89c9272daf834afbbf8d28df3fb4c86",
+   "bytes": 27274547
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_e90e47fb05.json": {
+   "sha256": "ca07f191d57b70e128f2b040b0537c1097f535b309be34b6b18b90f0fe598ba0",
+   "bytes": 49699244
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_f7511c8993.json": {
+   "sha256": "4193a18bcc189cd720776564b2f2c420d560f43a62da29560b7cd3e45026d5ac",
+   "bytes": 11445419
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_fa88975a69.json": {
+   "sha256": "b13b1b5b228de8cfed2c02cc637b8178ac3adbdd1c94ea31f9d2d592d6538c62",
+   "bytes": 47639883
+  },
+  "BlueMageRobe20261018/LegFit20261019/Read/Jason_fee346fe26.json": {
+   "sha256": "62f2c436218b1aa7cdcb4c091340d87792c8a683b9804a53e3081b7e66fd4af9",
+   "bytes": 50975351
+  },
+  "BlueMageRobe20261018/StairRepair20261019/simulation-controlled-01.json": {
+   "sha256": "40f3696eb0b760d9cfef9bed6ecf75d52d16510799e6939287d5a46db0859cd1",
+   "bytes": 16701521
+  },
+  "BlueMageRobe20261018/StairRepair20261019/simulation-controlled-inplace.json": {
+   "sha256": "2df15014f2230b1588794c275c08336ed5397a1a04f6f6fb9f76556f47ece57f",
+   "bytes": 16741540
+  },
+  "BlueMageRobe20261018/StairRepair20261019/simulation-distance-only.json": {
+   "sha256": "94b39084c9b25ba13ac3ed2e6235914f472a8e42fe070896014431a0f531eda7",
+   "bytes": 16741783
+  },
+  "BlueMageRobe20261018/StairRepair20261019/simulation-hipfit-before.json": {
+   "sha256": "5c3db6c88aad1695d7662358dc72ac28c22d2c058b8c0a9e2fcef68deadead6d",
+   "bytes": 16702027
+  },
+  "BlueMageRobe20261018/StairRepair20261019/simulation-hipfit-inplace.json": {
+   "sha256": "dcba753363d538e49dc662bd58f0f46aac3d9c2cc3a5353ebadd139ec39f6837",
+   "bytes": 16741411
+  },
+  "BlueMageRobe20261018/StairRepair20261019/simulation-kinematic-control.json": {
+   "sha256": "5f625e4f65fdb16af3b1c0fd7b37a16acc003e232ec501e38d832e61c585e684",
+   "bytes": 16741750
+  },
+  "BlueMageRobe20261018/StairRepair20261019/simulation-leg-guide-01.json": {
+   "sha256": "b0730a60264ca3b887ef1508e89692b8e51427cfbe3d45199f7ffa38b45b7fd5",
+   "bytes": 16741775
+  },
+  "BlueMageRobe20261018/StairRepair20261019/simulation-leg-guide-skin-preview.json": {
+   "sha256": "9f56c88eb2963ef485a12edceb5b27dee08c9345b4de262c232c5c9eb0d61c0b",
+   "bytes": 10371932
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Body_02a3657d3599.json": {
+   "sha256": "fcc9896bbad5a74fe59c05401f5da1173fcb0881b3e54029829815b56cb7ae1e",
+   "bytes": 38738845
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Body_ee447673cdd1.json": {
+   "sha256": "63c383f45a028b7ee3ebfdb58fceb26ccb661cc6782cfb80e1d1b9756b01f855",
+   "bytes": 44034775
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_0116f900b37d.json": {
+   "sha256": "79d67a95a8cebf2082217628e8ff5880b240c7ed5216a81c915e2fd4f7740fb3",
+   "bytes": 5205300
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_07b6bd4de319.json": {
+   "sha256": "a00d61414d3315b51005c21201758b6b754207cd90436f51af077886c7fcb06c",
+   "bytes": 43286120
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_0f301d24221c.json": {
+   "sha256": "f4e8cc6c9844adcd842a530a99874c08ad191cd47b4c165a844fb145ab08b45a",
+   "bytes": 7111712
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_11a8b45428c1.json": {
+   "sha256": "8f1a0d3118a3c66e8878e5ec2ee3ce0146b86df5091e6ddb108b3244238d57cf",
+   "bytes": 67502759
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_1ac63be3986e.json": {
+   "sha256": "4a8c180deed127b7806f1b8974124b37e1e25d9215b68cf5c695a35c419c0044",
+   "bytes": 36558380
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_244c033b068b.json": {
+   "sha256": "36511169205ec8a7ce55e574a20ce4b451a65f01864422bc28de2744a975f474",
+   "bytes": 50390678
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_2befc8050603.json": {
+   "sha256": "d0a5617f83295b09f2bb09bea8dde382e5e6bee9917aa36e9a8f396549f454df",
+   "bytes": 85683331
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_3ca8e474cbe5.json": {
+   "sha256": "098da6b7d533ae8b3feded67ca329b17dc1899ac3a1d9310e1592708cb104cfe",
+   "bytes": 47769059
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_55cfa7c5619b.json": {
+   "sha256": "9421f71e140842911486dbaecc4424f639fce337c36cce18b99dbc10f49dd9cf",
+   "bytes": 47766811
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_56fb00e0afd9.json": {
+   "sha256": "89a2169086cfd60376aaa3000ecbaf83201f9793590e8b91dd7af42cf5784f2a",
+   "bytes": 36556641
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_5855b39d5859.json": {
+   "sha256": "463b38df0dee5d959dc4aa864933d7f04464959b90738d4b9cb3d70517bffde5",
+   "bytes": 7690364
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_5b5a780d8268.json": {
+   "sha256": "195b11da157689ad9ae45b6139278b3c1b47580fc9a7df503c660d1c5ab9c211",
+   "bytes": 27423688
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_5c21ff8428f4.json": {
+   "sha256": "dbff0cf8c73d640cbc5d52f6c5f4b4496f52ef059710df4e5ad46e3032d830c6",
+   "bytes": 7111941
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_6050edeca7f7.json": {
+   "sha256": "75694094bf6ea67d7091a9b97a214b072f4d7935ff1e0b4c73c945796afea7ce",
+   "bytes": 39790052
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_7a1a9ce67e32.json": {
+   "sha256": "ed2adc83f9c2cbef19ef60b4e70301c27f30393b8b59ef0753c60af55d831f5b",
+   "bytes": 36539393
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_8e7c9183ce1e.json": {
+   "sha256": "a4a611a1c6e98f44cea84bbc0828f208c4a100e51a4c2740815561412d86006e",
+   "bytes": 50395565
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_8ec881f03b01.json": {
+   "sha256": "ba75532651dc7cd9f077c5452bf6ba2b074aacabf6b2e2a44c4868c29591bde0",
+   "bytes": 11610198
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_a09eb96e92e1.json": {
+   "sha256": "f25e2ace3a5c2ba33686f14e0b508ec9cda07f7e6e8674664b18a79af5bcb26c",
+   "bytes": 67499294
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_a17a0dd49590.json": {
+   "sha256": "00d554fb45e8a1074d0d0079c6936d2549fd5a5f1f57faca92b6d2d48bda9730",
+   "bytes": 40553754
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_aae9bc478749.json": {
+   "sha256": "c2009d82cb113e9a43d5249b2054c67f98dac383a0237eab1a1a7b4d3dab9acd",
+   "bytes": 7111742
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_bf4706945987.json": {
+   "sha256": "dcac8a62044e74b667fb2b655a7dde1e4c178234eff2119c2a92193cd9ff5158",
+   "bytes": 47751363
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_c09730b6cb70.json": {
+   "sha256": "c9ff7cc5255d85276b5999409e459100dd9b050f53b01b096ba72507eee56fbc",
+   "bytes": 11611078
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_c17dd520f2a7.json": {
+   "sha256": "29d6151e68c741dffbd2503a9df7d5e1dece75287711d5772555acc15b2a0e21",
+   "bytes": 36555488
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_dfd23c4f06de.json": {
+   "sha256": "9c9b0eae83bf49cca1fde466d15465ab2d64fa157f8375f2d11f5f71642c9c81",
+   "bytes": 67510618
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_e6e283023267.json": {
+   "sha256": "773fc7e9f4e25d3724b33aec972737e0eac2793fc78911e6f3600b66bec6218b",
+   "bytes": 50398012
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_e81d09cc9455.json": {
+   "sha256": "90b17cb3d3caa4077ab4fe93828c5f6cd6d717c3fb42493e71ba511520424310",
+   "bytes": 27396792
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_e90e47fb0540.json": {
+   "sha256": "8820b0af24b81cf167187e66708f0a1c2d473eb68660b4365b40a622739a521e",
+   "bytes": 50384161
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_f7511c899385.json": {
+   "sha256": "be6217cd705b7a9656f14b2b4a974b3cd9c6d9670cfef137ec804098746d6e56",
+   "bytes": 11610202
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_fa88975a69a4.json": {
+   "sha256": "a070eda8cc647fe036aff85bd95c8e6456ef25276bfdd780ca331d6f63644aa3",
+   "bytes": 48049310
+  },
+  "BlueMageRobe20261018/TurnLegContinuity20261020/Authored/Jason_fee346fe269d.json": {
+   "sha256": "09f8cadfb0dce7ad57572bcab95ca5cad0f95c3b693849e503a9919263767012",
+   "bytes": 51910489
+  },
+  "BlueMageRobe20261018/UnderRobeFit20261020/Authored/Jason_11a8b45428c1.json": {
+   "sha256": "d7eef54e44c4c1a4149e7bf44629a06fa221f32e70d1bb4cbe743d605a4a3ed5",
+   "bytes": 6483496
+  },
+  "BlueMageRobe20261018/UnderRobeFit20261020/Authored/Jason_1ac63be3986e.json": {
+   "sha256": "4abf9f6a4b0912c32859e4b671779ffcca1afd71cdcbcf07458ff980df3608c8",
+   "bytes": 3226384
+  },
+  "BlueMageRobe20261018/UnderRobeFit20261020/Authored/Jason_244c033b068b.json": {
+   "sha256": "0928cd19b97bdd361508d73598a6356dc40cae03b201c128246b1918880c3087",
+   "bytes": 4531524
+  },
+  "BlueMageRobe20261018/UnderRobeFit20261020/Authored/Jason_3ca8e474cbe5.json": {
+   "sha256": "908aceed21bb36c6d21ab5ae3a3c1575a25648615346110fae066e01f5c35026",
+   "bytes": 5281260
+  },
+  "BlueMageRobe20261018/UnderRobeFit20261020/Authored/Jason_55cfa7c5619b.json": {
+   "sha256": "ffba8ce47427dd5e35a7b40330772160dd0017d8bf8e3d07822116d6e4721c1b",
+   "bytes": 5281596
+  },
+  "BlueMageRobe20261018/UnderRobeFit20261020/Authored/Jason_56fb00e0afd9.json": {
+   "sha256": "5c9e59b6f32bd69b4c85caf32419be3b43d662c83c7aff72b3ad6ad6a5eb6114",
+   "bytes": 3227110
+  },
+  "BlueMageRobe20261018/UnderRobeFit20261020/Authored/Jason_6050edeca7f7.json": {
+   "sha256": "b8266dcaa5c344298c4396619ca8b34a96b605c51e2f9ad5993642128a07f118",
+   "bytes": 3778467
+  },
+  "BlueMageRobe20261018/UnderRobeFit20261020/Authored/Jason_7a1a9ce67e32.json": {
+   "sha256": "a42a1c73faa91b8acac9fccaa1bab48a5fe5c6786d287cecf36d593a2897f857",
+   "bytes": 3218993
+  },
+  "BlueMageRobe20261018/UnderRobeFit20261020/Authored/Jason_8e7c9183ce1e.json": {
+   "sha256": "4721dbf86a8473ea19d1e8e28569a751a561c52927ab192a22ca6ff4600596ca",
+   "bytes": 4531782
+  },
+  "BlueMageRobe20261018/UnderRobeFit20261020/Authored/Jason_a09eb96e92e1.json": {
+   "sha256": "c868de5fba04e41c034807b06290d9a2476745ff58619e401b81498547c3a18c",
+   "bytes": 6483469
+  },
+  "BlueMageRobe20261018/UnderRobeFit20261020/Authored/Jason_a17a0dd49590.json": {
+   "sha256": "9645a20879547dc85b3c4aca5935d87a8caf129c41170e736dde719b30c5d5dc",
+   "bytes": 3836857
+  },
+  "BlueMageRobe20261018/UnderRobeFit20261020/Authored/Jason_bf4706945987.json": {
+   "sha256": "40d002752a46a984bb5b91775329369ada6701966a4769a45d2b12f857d2ba0f",
+   "bytes": 5270607
+  },
+  "BlueMageRobe20261018/UnderRobeFit20261020/Authored/Jason_c17dd520f2a7.json": {
+   "sha256": "58949b1854d13b0a9595a623ac25cbcc0c59a5c92d85ed437b75e4ba1ac3971a",
+   "bytes": 3226105
+  },
+  "BlueMageRobe20261018/UnderRobeFit20261020/Authored/Jason_dfd23c4f06de.json": {
+   "sha256": "d824ce4fa179045cf323a25b916ae00b9990a4bf6e94ba1d367a774fc1104463",
+   "bytes": 6485829
+  },
+  "BlueMageRobe20261018/UnderRobeFit20261020/Authored/Jason_e6e283023267.json": {
+   "sha256": "6253f9e2d12039f17001bbc9dfe2e53c18b9ae46950fc9acdad06723e9d8b1eb",
+   "bytes": 4532774
+  },
+  "BlueMageRobe20261018/UnderRobeFit20261020/Authored/Jason_e90e47fb0540.json": {
+   "sha256": "c7f9c177c0f1bbc36cdcbd3cdb17e561fc2a5d8b02c96b485874442e703fcb3a",
+   "bytes": 4529609
+  },
+  "BlueMageRobe20261018/WristContinuity20261020/Authored/Body_02a3657d3599.json": {
+   "sha256": "237667afa2771c5c2429fc10036c0697ec342fcf9897feb678dc336f3df161ac",
+   "bytes": 38920526
+  },
+  "BlueMageRobe20261018/WristContinuity20261020/Authored/Body_ee447673cdd1.json": {
+   "sha256": "50691b0e7c16c792b8baa6e22870eca50aac38e725c25360196bc41d1a2f5e11",
+   "bytes": 44213118
+  },
+  "BlueMageRobe20261018/WristContinuity20261020/Authored/Jason_5b5a780d8268.json": {
+   "sha256": "25b7fe4a4a07e75de4c35ba85dced4b1cfc77e842cd95c09032d2503c2c3f6e7",
+   "bytes": 27565301
+  },
+  "BlueMageRobe20261018/WristContinuity20261020/Authored/Jason_e81d09cc9455.json": {
+   "sha256": "76f4eed6092c4caa0f1bf04a1fe4bbf65c5dc616246ee83143f4528b669d4697",
+   "bytes": 27538405
+  }
+ },
+ "revision": "20261229-0013",
+ "proof": "ProofCloth/BlueMageRobe20261018"
+}

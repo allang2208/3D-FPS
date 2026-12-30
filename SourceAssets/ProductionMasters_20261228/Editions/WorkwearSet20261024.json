@@ -1,0 +1,266 @@
+{
+ "project": "WorkwearSet20261024",
+ "original_manifest": "0294bba4e8c3fc10ccf6b4791e1eab61f79e24a39e3514860fde858cdda943aa",
+ "sources": {
+  "WorkwearSet20261024/Exports/Jason_WorkJacket.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/WorkwearSet20261024/Exports/Jason_WorkJacket.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "45cb919b6a35bcf93a0aeb3481bda5af7573fe6d360e301afcf96cca26d8045e",
+   "sha256": "c6f1a01166330b9264b1f083c9e920f0a7f18c39adc3303766be099419b4a8c8",
+   "dependencies": [],
+   "recipe_sha256": "f39161f93171fda74028eaf145072170cb4e389653a260e8497f21f34157dca1",
+   "original_stream": "b4b16b42f05be783aa0cf6234c87d7af62179b2661b1a282c7320f8c55de3c72",
+   "original": "d1a632c30b70f8b155f5faeda33417023eee9cdc6c1a293f56aaaba2754bcfe6",
+   "old_bytes": 33822716,
+   "new_bytes": 9017617,
+   "old_alloc": 33824768,
+   "new_alloc": 9019392
+  },
+  "WorkwearSet20261024/Exports/Kaitlin_WorkJacket.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/WorkwearSet20261024/Exports/Kaitlin_WorkJacket.blend.rebuild",
+   "native_cloth": "deform_face",
+   "garment": "profile",
+   "reference": "23cdded4c8cfe4c46731df1214241ce91fa15555665ab7e36a92f7480487410d",
+   "sha256": "675be43b9f49ac0ad470f9b2bfa9d171a445d59e7a063065b405bc228bb8f932",
+   "dependencies": [],
+   "recipe_sha256": "3ca0b79edfa2aa9282bda732382339e01e13388063a51a4417a22f119d874193",
+   "original_stream": "b15f2843623415f7a9dafdfef4f11ca909f6e4c5e76f43d3ba797677cc0a1cf7",
+   "original": "31db8bc68fcbf2c0e8972e625642c95c0902619872bde772e747bdf5a6181194",
+   "old_bytes": 32983710,
+   "new_bytes": 8178542,
+   "old_alloc": 32985088,
+   "new_alloc": 8179712
+  },
+  "WorkwearSet20261024/Hat/Exports/FieldHat.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/WorkwearSet20261024/Hat/Exports/FieldHat.blend.rebuild",
+   "sha256": "92be661a65bba23e50d0654a8c20f5f033d781cfbdde477241754a189d81f06c",
+   "dependencies": [],
+   "recipe_sha256": "d02b84f229e1ca6172273eee64b21e601c0200cf4419960259b84b593b3cdc04",
+   "original_stream": "ec0847d6aa1cbe31131734437f8124b33e5afa71a788e61846208b4a9a88e45b",
+   "original": "4144cdbb0383c5e1dd25d15f0c034b71ab2a2e596eada1c5afdaa7a1d0834db1",
+   "old_bytes": 21201206,
+   "new_bytes": 2796496,
+   "old_alloc": 21204992,
+   "new_alloc": 2797568
+  },
+  "WorkwearSet20261024/Hat/ue_field_hat-icon.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/WorkwearSet20261024/Hat/ue_field_hat-icon.blend.rebuild",
+   "sha256": "19a76e5421ddb044651faecae5706c23a922cdf6a834951de62a43d3a682be2c",
+   "dependencies": [],
+   "recipe_sha256": "10a26820925767814016cecf1cd0dbdccd1c32236385a672023bc804cc7e0e62",
+   "original_stream": "c4b9493f53eec9fcd460564597f3a13772c6d338f1c16cd80f1728b0ccac1d8b",
+   "original": "f0d99e0e9e70eb2392e33787dd4fe344dd48c166e992b99f4cee7b1f6fdd498a",
+   "old_bytes": 21205015,
+   "new_bytes": 2800331,
+   "old_alloc": 21209088,
+   "new_alloc": 2801664
+  },
+  "WorkwearSet20261024/ue_work_jacket-icon.blend": {
+   "recipe": "ProductionMasters_20261228/Recipes/WorkwearSet20261024/ue_work_jacket-icon.blend.rebuild",
+   "sha256": "13a86378d5336288cee5f4dcd09f82a8d7de6deb708a1e7d6770feaf7d0e01f6",
+   "dependencies": [],
+   "recipe_sha256": "ac076b1a362c63bd3365266187abfe3a9facf4865a9c5a7745675b4522f01efa",
+   "original_stream": "83ce81ac4a377fd61a3c81af5b17b7f271453217b1ba2e42d8af43524dd7808c",
+   "original": "2bfc6dfbd5eaeeb4257f240df6d561ba0d5f23140228819c048aa82b39fb3910",
+   "old_bytes": 41624241,
+   "new_bytes": 16819463,
+   "old_alloc": 41627648,
+   "new_alloc": 16822272
+  }
+ },
+ "description": "工作服区分夹克、帽子和不同角色，保留各自的贴合、图标和源数据。",
+ "shared": {},
+ "groups": {
+  "Exports": [
+   "WorkwearSet20261024/Exports/Jason_WorkJacket.blend",
+   "WorkwearSet20261024/Exports/Kaitlin_WorkJacket.blend"
+  ],
+  "Hat/Exports": [
+   "WorkwearSet20261024/Hat/Exports/FieldHat.blend"
+  ],
+  "Hat": [
+   "WorkwearSet20261024/Hat/ue_field_hat-icon.blend"
+  ],
+  ".": [
+   "WorkwearSet20261024/ue_work_jacket-icon.blend"
+  ]
+ },
+ "held": {},
+ "inputs": {
+  "WorkwearSet20261024/Authored/ue_work_jacket/Body.json": {
+   "sha256": "e2d4208ab3ebbdbe15ed6ce69fe91ee5acfddc77b0c64a436105517c74d1c9ba",
+   "bytes": 89583860
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Jason.json": {
+   "sha256": "068c39b5eb1bb1cf1743dd5abf9e7faa1c90d8b15bebe2956f7fe7f3de48dff4",
+   "bytes": 85133652
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Jason_3dd5c3d06cac7e.json": {
+   "sha256": "44503715b70d7fbf38f645346bd3c7001a78c7246e9768af71189a6734609878",
+   "bytes": 83879900
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Jason_40ff174f72c43f.json": {
+   "sha256": "ececd84b808e9114041acd8ea405ef0b0a317767e5db545f302baf2a71926767",
+   "bytes": 83885031
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Jason_5f9b1a461bdc10.json": {
+   "sha256": "5b106ea51725dcc0c8d621df680d9a3880a001301b5f3b218c7a7a2e4df0f828",
+   "bytes": 83884718
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Jason_635d8f2d95778d.json": {
+   "sha256": "71a61c8f00f8c4c92a37c50decd1717479fe3da1df29fc9f0948be0d656daaad",
+   "bytes": 83888174
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Jason_bc16e68eb79491.json": {
+   "sha256": "beefb15920409dfb2e768169310878b616a40902640b7488e74c73c2c9174d3e",
+   "bytes": 83885887
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Jason_f43e6e1ef77128.json": {
+   "sha256": "e9ea6f1ab64fd3f5c9a0dd1aaeb9d47ac4bdf6fe51e1e4e9f15f7b2f94de8bdc",
+   "bytes": 83251968
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Jason_leather_v3.json": {
+   "sha256": "2995510904b68fc670997039a863d143df04b6b91c2bc756ed7ab00d9e383a81",
+   "bytes": 83882503
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Kaitlin_3dd5c3d06cac7e.json": {
+   "sha256": "830e4186557709e9d0d2c2adf6c52ed7a55ae5f08b8972f725a2fc70422ae2d4",
+   "bytes": 83760498
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Kaitlin_40ff174f72c43f.json": {
+   "sha256": "b9cb78a3b15dd9700066f6bbd5a205f4d388aa582068ca87a73d9054f9fe3e69",
+   "bytes": 83773285
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Kaitlin_5f9b1a461bdc10.json": {
+   "sha256": "43f5a8da61dade1cb150807e6ba643773d8c959cd78c518029b3472bae14a244",
+   "bytes": 83766193
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Kaitlin_635d8f2d95778d.json": {
+   "sha256": "2b6220b742f2770eed5f5db973383352485f4f469fe8b3b996b8b5b346b6b762",
+   "bytes": 83779182
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Kaitlin_bc16e68eb79491.json": {
+   "sha256": "b8a99709dc370a80bc21a4846959ac478715ef37ac3779aa315749e6f9add417",
+   "bytes": 83766946
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Kaitlin_f43e6e1ef77128.json": {
+   "sha256": "7773815c1fb434c80dc76fdca8c5b8d48437ad3419f1609ea27771302cc7fa98",
+   "bytes": 83141187
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Kaitlin_leather_v3.json": {
+   "sha256": "c16c3164946e8c7a99961b43503b33fc0e920e1d563fb2e40cdc70d6790fb620",
+   "bytes": 83773736
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Owner_Jason_3dd5c3d06cac7e.json": {
+   "sha256": "8a0e5499befebe60862900fabd684f7f23da6b66029a5d22fac809204d4eb640",
+   "bytes": 85959969
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Owner_Jason_40ff174f72c43f.json": {
+   "sha256": "4f29a64e713dfd98967484c4486f2c0fbc48f3baf61a31a4b19ac3575e86e772",
+   "bytes": 85965100
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Owner_Jason_5f9b1a461bdc10.json": {
+   "sha256": "a2fb93dcf0ed4d473c5e886aa9fd10d8822e0b977139e0418f85a531c74f8bd2",
+   "bytes": 85964787
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Owner_Jason_635d8f2d95778d.json": {
+   "sha256": "7870bca2e1b710e586c69f0718b3655bb058a26ae5b6451f7caebf632955a382",
+   "bytes": 85968243
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Owner_Jason_bc16e68eb79491.json": {
+   "sha256": "c64114921a034fcc2a7d773fef96c077687bbaee30d70be8e48a3eec51fae6c5",
+   "bytes": 85965956
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Owner_Jason_f43e6e1ef77128.json": {
+   "sha256": "3e9f50b87df2fc08bdc1c1f41d25241310647b22f43011cee0119fcc9e51253a",
+   "bytes": 85332037
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Owner_Jason_leather_v3.json": {
+   "sha256": "ef6d47e1b541e24f70ab65e9b544f92dd8147f59563b3ab07bddaaaea4b2adad",
+   "bytes": 85962572
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Owner_Kaitlin_3dd5c3d06cac7e.json": {
+   "sha256": "66890533211bfd3fb845f832917778c6bd3ee08999aec29bd03430b266e860cd",
+   "bytes": 85841040
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Owner_Kaitlin_40ff174f72c43f.json": {
+   "sha256": "a71f9222c23421b8893691c2dcf82a1219bfbddc3ad724b5dc31ec4f3467634f",
+   "bytes": 85853827
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Owner_Kaitlin_5f9b1a461bdc10.json": {
+   "sha256": "eaa98b14c3c9957057819ecb7918c0332e83b8aec10700f54236b2d7e55622c4",
+   "bytes": 85846735
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Owner_Kaitlin_635d8f2d95778d.json": {
+   "sha256": "947c2169256dd3aac878b583ede07ee3464f03df8583f403d2fa953af2d12f29",
+   "bytes": 85859724
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Owner_Kaitlin_bc16e68eb79491.json": {
+   "sha256": "e9b5ecb5899f5d9c03cec9b5caf2bb8f0546ddbc4b38e1885cce5a40e3edef6e",
+   "bytes": 85847488
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Owner_Kaitlin_f43e6e1ef77128.json": {
+   "sha256": "b56bf00002dc1d1a0a3ae9ef82e6a655f82c9f9f726de19c290503c20e0689ab",
+   "bytes": 85221729
+  },
+  "WorkwearSet20261024/Authored/ue_work_jacket/Owner_Kaitlin_leather_v3.json": {
+   "sha256": "9d5a64fb59cb7062b1f4753ef27aea614d6b9c99e8d8146158b06ac9137f832a",
+   "bytes": 85854278
+  },
+  "WorkwearSet20261024/Hat/Authored/hat.json": {
+   "sha256": "39fcf98fd2ce7c5ed7433b93aab0752a0c492a6acda716f3e7ecbb24a4a7e6da",
+   "bytes": 29207871
+  },
+  "WorkwearSet20261024/Hat/native_head_jason.json": {
+   "sha256": "1f74810884ae1646e9f87c3474e251e1ae065b03c5fb6fabbf66fcb1339ebddc",
+   "bytes": 3453399
+  },
+  "WorkwearSet20261024/Hat/ue_field_hat-display.json": {
+   "sha256": "19a937631782646a22da53c66842bdac95ebff98ad510e59a6c603399bde1484",
+   "bytes": 29477246
+  },
+  "WorkwearSet20261024/Inputs/Jason_LongAuthor.json": {
+   "sha256": "068c39b5eb1bb1cf1743dd5abf9e7faa1c90d8b15bebe2956f7fe7f3de48dff4",
+   "bytes": 85133652
+  },
+  "WorkwearSet20261024/Inputs/waist-3dd5c3d06cac7e.json": {
+   "sha256": "8422e48c79fa2cd58df34ce2ac67f97b49b52d2d8658e741625dad0fc0763d93",
+   "bytes": 17990839
+  },
+  "WorkwearSet20261024/Inputs/waist-40ff174f72c43f.json": {
+   "sha256": "637dd38dd97f3d308509bb6baa77790ad832f93168647e2023a38cc68f4d1d68",
+   "bytes": 3916683
+  },
+  "WorkwearSet20261024/Inputs/waist-5f9b1a461bdc10.json": {
+   "sha256": "4ddf6b974ba33d54b8325dd011aa3806412eedaed64aefba70a9ec1f0f0d6db9",
+   "bytes": 15523093
+  },
+  "WorkwearSet20261024/Inputs/waist-635d8f2d95778d.json": {
+   "sha256": "a017f00c81f0078a8c9d1d3dfa75c86b0ec17f32c6cafc937d131cc298c73bd7",
+   "bytes": 2204916
+  },
+  "WorkwearSet20261024/Inputs/waist-bc16e68eb79491.json": {
+   "sha256": "5b49b888048d23ce812c320c511b9aeb42700c65af2c9849547d4452a27d75dd",
+   "bytes": 20306880
+  },
+  "WorkwearSet20261024/Inputs/waist-f43e6e1ef77128.json": {
+   "sha256": "6be6f16bff3a4922520f2cd0ff0530b8f543d6bd8e7198566f0598d38aa682e9",
+   "bytes": 12420614
+  },
+  "WorkwearSet20261024/Inputs/waist-leather_v3.json": {
+   "sha256": "f5ddbbb8f743c974e2391824f6ea132d7dce284b84df925d2a747222a795d466",
+   "bytes": 291296507
+  },
+  "WorkwearSet20261024/jacket-garment.json": {
+   "sha256": "71a61c8f00f8c4c92a37c50decd1717479fe3da1df29fc9f0948be0d656daaad",
+   "bytes": 83888174
+  },
+  "WorkwearSet20261024/ue_work_jacket-display.json": {
+   "sha256": "85a22b9026d0ad0a9adca6e9b4543a796bcdd7aea8cb60bd9191dd72a0990841",
+   "bytes": 62366668
+  }
+ },
+ "revision": "20261229-0013",
+ "proof": "ProofCloth/WorkwearSet20261024"
+}

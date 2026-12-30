@@ -1,0 +1,856 @@
+{
+  "project": "BenchCollection_20261229",
+  "revision": "Consolidation-20261229-1939",
+  "description": "地牢车间与工作台",
+  "primary": [
+    "DungeonWorkbenchKit20260921/Authored/DungeonRooms_WithWorkbenchKit.blend",
+    "GunWorkbenchApproved20261006/ApprovedDesign/GunWorkbench_Design_Master.blend",
+    "WorkbenchBuildable20260924/Authored/StandaloneWorkbench.blend"
+  ],
+  "sources": {
+    "WorkbenchBuildable20260924/Authored/StandaloneWorkbench.blend": {
+      "sha256": "6f23dd82d7130f4d9995b59e72dc0bb8b5309dee59b31b03ef2a0bde61dd9b64",
+      "original": "c93917ab030cf92f53a8e3233cb3324cb86acc19e2009f6e5efe760f5354cfed",
+      "original_stream": "44b8470594803a7073bf44f542d12e853a09a474a7d61442b5c832d85bb7ab7b",
+      "bytes": 7804992,
+      "recipe": "ProductionMasters_20261228/Recipes/WorkbenchBuildable20260924/Authored/StandaloneWorkbench.blend.rebuild",
+      "recipe_sha256": "845e767e61c42db012f9a4e72ae4f2d82cfd67bf3f9a2d3092077ab740ee1a9b",
+      "images": 256,
+      "dependencies": [
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Blueprint_BaseColor.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Blueprint_Normal.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Blueprint_Roughness.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Books_BaseColor.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Books_Normal.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Books_Roughness.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Misc_BaseColor.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Misc_Metallic.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Misc_Normal.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Misc_Roughness.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_ShopRag_BaseColor.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_ShopRag_Normal.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_ShopRag_Roughness.png"
+      ]
+    },
+    "WorkbenchBuildable20260924/Authored/WorkbenchLayout_Editable.blend": {
+      "sha256": "0a1824607f4b2dc89250c83f11854d9a6252523278b6da966c3086602a9f6b49",
+      "original": "e7213428a04c7da928373901754a44d95bdf9c80842807e93905077378b8e028",
+      "original_stream": "ea8fbd9de993e64b5d25d1bb7176b5ba78507f4e50b603d6749c1027de7da6e6",
+      "bytes": 6632303,
+      "recipe": "ProductionMasters_20261228/Recipes/WorkbenchBuildable20260924/Authored/WorkbenchLayout_Editable.blend.rebuild",
+      "recipe_sha256": "f56f5f8c837de5fcd81c0d1447d276d33be0d94dfdb54ae7db7be0d525d3c445",
+      "images": 256,
+      "dependencies": [
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Blueprint_BaseColor.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Blueprint_Normal.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Blueprint_Roughness.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Books_BaseColor.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Books_Normal.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Books_Roughness.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Misc_BaseColor.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Misc_Metallic.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Misc_Normal.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Misc_Roughness.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_ShopRag_BaseColor.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_ShopRag_Normal.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_ShopRag_Roughness.png"
+      ]
+    },
+    "GunWorkbenchPolish20260928/Authored/GunWorkbench_Editable.blend": {
+      "sha256": "6a57daeb235c5113c7bbd25a74d50e40737bc022ea7cd4512a5ad840170689aa",
+      "original": "69d2f8b3b63b697dde34753f76aa887feee5cb6461eaf4e95656bd3e24de8015",
+      "original_stream": "0cdb4e313c591686e65aabf949993a02cc2badaaf7eb398c75c25974a6030f9b",
+      "bytes": 2944809,
+      "recipe": "ProductionMasters_20261228/Recipes/GunWorkbenchPolish20260928/Authored/GunWorkbench_Editable.blend.rebuild",
+      "recipe_sha256": "6cb1d662958cb518fe05b97b223ed160296494e94a491e4c52e751a6dd7536bc",
+      "images": 269,
+      "dependencies": [
+        "GunWorkbenchPolish20260928/Authored/Textures/AmberResin_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/AmberResin_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/AmberResin_ORM.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/MaintenanceLabel_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/MaintenanceLabel_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/MaintenanceLabel_ORM.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/Nylon_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/Nylon_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/Nylon_ORM.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_ORM.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SpunSteel_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SpunSteel_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SpunSteel_ORM.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Blueprint_BaseColor.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Books_BaseColor.png",
+        "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Misc_BaseColor.png"
+      ]
+    },
+    "GunWorkbenchLibraryTools20260928/Authored/GunWorkbench_Editable.blend": {
+      "sha256": "652f26fc88960441548d07318104f05cb2d0a1bee710a1d80dd7a02fb47cc65a",
+      "original": "b95fd3b69abc37096c501a7eea0eaaf92678b7806d228ed2655472011821ce47",
+      "original_stream": "59bd251b1c9323681dc369ee498e2257f657158ba3deaa0ab9ddcfbbd9c11412",
+      "bytes": 4303085,
+      "recipe": "ProductionMasters_20261228/Recipes/GunWorkbenchLibraryTools20260928/Authored/GunWorkbench_Editable.blend.rebuild",
+      "recipe_sha256": "dc1ae55f492ab20d97ff16249db2b53f8f637358a3f1b545ae64ea77b3427a37",
+      "images": 104,
+      "dependencies": [
+        "GunWorkbenchPolish20260928/Authored/Textures/AmberResin_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/AmberResin_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/AmberResin_ORM.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/MaintenanceLabel_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/MaintenanceLabel_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/MaintenanceLabel_ORM.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/Nylon_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/Nylon_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/Nylon_ORM.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_ORM.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SpunSteel_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SpunSteel_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SpunSteel_ORM.png"
+      ]
+    },
+    "GunWorkbenchLampRestore20260928/Authored/GunWorkbench_Editable.blend": {
+      "sha256": "e82dbf4a46702cf328c0a5ba799b4595dde44f27f2f079f1100e32abeee99999",
+      "original": "05a5e82de20c4d8c2c348ba12eaa130ace05ae3646d97f20c227af11bdadee5d",
+      "original_stream": "cfdbdbe69b4d3969afad91e198053e5189f0967631ebf468ff8a5f218b07c5fe",
+      "bytes": 3686959,
+      "recipe": "ProductionMasters_20261228/Recipes/GunWorkbenchLampRestore20260928/Authored/GunWorkbench_Editable.blend.rebuild",
+      "recipe_sha256": "d0846cdafd97c4b22a98e752d38e4b4537975f04d2887aaae397ee45029abd15",
+      "images": 183,
+      "dependencies": [
+        "GunWorkbenchPolish20260928/Authored/Textures/AmberResin_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/AmberResin_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/AmberResin_ORM.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/MaintenanceLabel_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/MaintenanceLabel_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/MaintenanceLabel_ORM.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/Nylon_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/Nylon_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/Nylon_ORM.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_ORM.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SpunSteel_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SpunSteel_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SpunSteel_ORM.png"
+      ]
+    },
+    "GunWorkbenchCleared20260928/Authored/GunWorkbench_Editable.blend": {
+      "sha256": "96449a490614f67dee7b873671bc46af3d19dade2222660b7fdacd40ddefa447",
+      "original": "34931e8546449f76d499ccdf5730aee465b18aa6483f7f4bf66092604d4ceebe",
+      "original_stream": "c02d7b7a243ffc638566c817a6ada5e633b966e4ceda5a62ebc51fd29c24bf47",
+      "bytes": 3405889,
+      "recipe": "ProductionMasters_20261228/Recipes/GunWorkbenchCleared20260928/Authored/GunWorkbench_Editable.blend.rebuild",
+      "recipe_sha256": "2d99cd28212ce3d32177a937a80149bb1c4471f6afdee72c64aa73bb6a414fbc",
+      "images": 183,
+      "dependencies": [
+        "GunWorkbenchPolish20260928/Authored/Textures/AmberResin_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/AmberResin_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/AmberResin_ORM.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/MaintenanceLabel_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/MaintenanceLabel_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/MaintenanceLabel_ORM.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/Nylon_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/Nylon_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/Nylon_ORM.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_ORM.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SpunSteel_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SpunSteel_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SpunSteel_ORM.png"
+      ]
+    },
+    "GunWorkbenchApproved20261006/ApprovedDesign/Lamp.blend": {
+      "sha256": "708853b5a7e0524c4db04eb81194e54360b8feb8a5d92dc765d73f3bc802e6db",
+      "original": "6186ff03058864f2cca6a58a25fa49e82e7692ed8b6e4df279bc3e0fec94bcec",
+      "original_stream": "4f7d44d66856f02ca450dec6208d86599cd1cf4fffae66a3c375b93f72ef793b",
+      "bytes": 2144604,
+      "recipe": "ProductionMasters_20261228/Recipes/GunWorkbenchApproved20261006/ApprovedDesign/Lamp.blend.rebuild",
+      "recipe_sha256": "9a6cd233cc1708776e191eaff686fb0b74f35f6b7f769c6fe38c552372c6abdc",
+      "images": 10,
+      "dependencies": []
+    },
+    "GunWorkbenchApproved20261006/Authored/GunWorkbench_GameReady.blend": {
+      "sha256": "94a6d561f46f369886b3088fab680c6388d57ee9e49bcc62a240af769cff3f97",
+      "original": "d485c7522edd9516d6b6df40a04d79c8b6aa41b77520564689e09f62a6291e2e",
+      "original_stream": "d72669a8b257e729258122f13df81b9d297107680a3a92f87eae8d36bc3eeef1",
+      "bytes": 40876079,
+      "recipe": "ProductionMasters_20261228/Recipes/GunWorkbenchApproved20261006/Authored/GunWorkbench_GameReady.blend.rebuild",
+      "recipe_sha256": "857e8a00c2edb75366c88b3f650e979adc417d01d2e53b5e73bb5a905d98d726",
+      "images": 46,
+      "dependencies": []
+    },
+    "GunWorkbenchAmmo20260928/Authored/GunWorkbench_Editable.blend": {
+      "sha256": "2f77923d7ac119a466419430645cbf5f754963398fafdc8b86d43258f11454bd",
+      "original": "74e873fe33515ce5260ff20d55249fef6af2ca5f2f9251c84e4b9ab6ecef796a",
+      "original_stream": "dcb35ddebfb06a2de713a91ecb8a33556c36580737901862f39f7242156deb44",
+      "bytes": 7035699,
+      "recipe": "ProductionMasters_20261228/Recipes/GunWorkbenchAmmo20260928/Authored/GunWorkbench_Editable.blend.rebuild",
+      "recipe_sha256": "cfd80c03466b6654d32f39d7f4947a50702ed6b58cfb198d9fb30b213e3f3f33",
+      "images": 79,
+      "dependencies": [
+        "Consumables5080_20260910/UE/ammo_556_0_base.png",
+        "Consumables5080_20260910/UE/ammo_556_1_base.png",
+        "Consumables5080_20260910/UE/ammo_762_0_base.png",
+        "Consumables5080_20260910/UE/ammo_762_1_base.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_BaseColor.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_Normal.png",
+        "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_ORM.png"
+      ]
+    },
+    "GunWorkbench20260927/Assembly/M4_AssemblyParts.blend": {
+      "sha256": "03492ea9d711e18f9b1ec3ba7ca5d727991cdb2830d98989bb85aeb01350f373",
+      "original": "4c652e3ccae438b656d36c77c83cc2df2d158c7b7a83006d1ea77c590c9a7eee",
+      "original_stream": "c43f74daa0bf8e5a86447f10494813b06551ba914f6d4da6c79e7d2dab62aba7",
+      "bytes": 15774545,
+      "recipe": "ProductionMasters_20261228/Recipes/GunWorkbench20260927/Assembly/M4_AssemblyParts.blend.rebuild",
+      "recipe_sha256": "28f38fc7c26a7eeee2a21379df210c57a041c56122dfa59858d664c66ae767e5",
+      "images": 21,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "DungeonWorkshopTools20260921/Authored/DungeonRooms_WithWorkshopTools.blend": {
+      "sha256": "28033b79fc18f95d109f17309dba4dd9361e39875db7dbf311c6e35fc6473d8a",
+      "original": "cd89c8a3830a78dfc18fe7089feea5175f21a058c28929edcfbaa4462932f007",
+      "original_stream": "86aa05912d979e71198ceb0f41a5abee984acd2a41fa963a00cd52857f8f3fb3",
+      "bytes": 86129337,
+      "recipe": "ProductionMasters_20261228/Recipes/DungeonWorkshopTools20260921/Authored/DungeonRooms_WithWorkshopTools.blend.rebuild",
+      "recipe_sha256": "a9fbf52534736e866f60582de20c65855ee3183e1a1466d37c8d12792010ccd4",
+      "images": 159,
+      "dependencies": []
+    },
+    "DungeonWorkshopTools20260921/Authored/DungeonWorkshopTools.blend": {
+      "sha256": "f5a2d97cb12dfbe998af7ef2af6ff62a68f6c2cdc880b6ccfcff33e37920210e",
+      "original": "9e9660ec9c932e90c4f52b52ffa7fe025b3872a489da25fff1e14b6d32b22981",
+      "original_stream": "1dfdfc6fa98e6743b63963e3aeb8540c241ff8546766ae16615077f35b67f8c7",
+      "bytes": 7674812,
+      "recipe": "ProductionMasters_20261228/Recipes/DungeonWorkshopTools20260921/Authored/DungeonWorkshopTools.blend.rebuild",
+      "recipe_sha256": "2547cf2bb00724bddc294401e68d022f147b6b99589ccd9abf7f5ce9a9166c33",
+      "images": 46,
+      "dependencies": []
+    },
+    "DungeonWorkshopSurface20260921/Authored/DungeonRooms_WithWorkshopSurfaces.blend": {
+      "sha256": "43f7f59c905259b96f6a7449e510e591115c12ac9ce0ef70090c75517f1fd7fc",
+      "original": "b953e24a407263ac0c23a7a604a563d2d0f4c9917339129377de89b035d9f884",
+      "original_stream": "5f61513c7d120f10aa959a59b0375ce1c344d5dae69f0371627ecf37714d258a",
+      "bytes": 125166875,
+      "recipe": "ProductionMasters_20261228/Recipes/DungeonWorkshopSurface20260921/Authored/DungeonRooms_WithWorkshopSurfaces.blend.rebuild",
+      "recipe_sha256": "e736587fc407e843031b160d6cccd47931628940b0c78d01b23639d803c7d169",
+      "images": 238,
+      "dependencies": []
+    },
+    "DungeonWorkshopSurface20260921/Authored/DungeonWorkshopSurfaceDetails.blend": {
+      "sha256": "4c44dfdbac5f0c0aadca666beb1531dec390d9e12c142dc1b1079799b6f2c273",
+      "original": "7bf16142d673e022c5e883fc09629fac2e02969933add7e7d766ee337a45ec07",
+      "original_stream": "e9d1d04308cbacaf48032d0c71d8a193892df42894b73e1007125b3f023fbb46",
+      "bytes": 20991368,
+      "recipe": "ProductionMasters_20261228/Recipes/DungeonWorkshopSurface20260921/Authored/DungeonWorkshopSurfaceDetails.blend.rebuild",
+      "recipe_sha256": "4df92b30042ae15ac087c1bf8d0e1210f4857900f0a744bd0240ca4a3c6dd2b9",
+      "images": 68,
+      "dependencies": []
+    },
+    "DungeonWorkshopSculpt20260921/Authored/DungeonRooms_WithRefinedWorkshop.blend": {
+      "sha256": "b9d00bae8c817ae230106d6fa4650c10025769adfd1cdec5d957911a4efdd8a8",
+      "original": "2b6a5c079bda41d9ca1c3879f5ad214fb749ce60a25856ccafd9437ed1a69f4d",
+      "original_stream": "0333ac8ed56b3cff43cded85b0ff2d58a76e2fe60ffa0293c44ae66dc50d96b4",
+      "bytes": 107254108,
+      "recipe": "ProductionMasters_20261228/Recipes/DungeonWorkshopSculpt20260921/Authored/DungeonRooms_WithRefinedWorkshop.blend.rebuild",
+      "recipe_sha256": "fbba01588c8e9cc5e6ab17e0d87c71dc0916e4958da774e617523c7528a863c8",
+      "images": 191,
+      "dependencies": []
+    },
+    "DungeonWorkshopSculpt20260921/Authored/DungeonWorkshopComponents.blend": {
+      "sha256": "e4416dce720101d4cdb8d3f90914b5a161abd30ca47dde2c391aaacce4ee8e3d",
+      "original": "0ef1de0c97792f5e73cb91dc297b8aafb7b988f0bd30eb8c70fe106ff0e798b0",
+      "original_stream": "0ed9bd751affbf0892e767a309d3d3a292b2aa175b40c79417d2d7f0d7a47dd7",
+      "bytes": 24417224,
+      "recipe": "ProductionMasters_20261228/Recipes/DungeonWorkshopSculpt20260921/Authored/DungeonWorkshopComponents.blend.rebuild",
+      "recipe_sha256": "a548b22a1dd2493149046beff1c5c37185610b0a59fdaeb9ce66d8a4b01054ab",
+      "images": 36,
+      "dependencies": []
+    },
+    "DungeonWorkshopFabTools20260921/Authored/DungeonRooms_WithFabWorkshopTools.blend": {
+      "sha256": "9bbc940c9e218a17670119dc9532a4397bfceab02ec03595bf4ebe431332a38a",
+      "original": "e90ba813b869d67b2e9444fccd1186944297abf049d9a5f9d845c43c4b84513c",
+      "original_stream": "d4fa10053d3ac3d4e659d9b99161ce654584213d9759b32e26a3098d9ebbd9cb",
+      "bytes": 136079603,
+      "recipe": "ProductionMasters_20261228/Recipes/DungeonWorkshopFabTools20260921/Authored/DungeonRooms_WithFabWorkshopTools.blend.rebuild",
+      "recipe_sha256": "64dbe725dd5f793fef15046af81c8d89541a7d28609b6d4bb45f7da216828507",
+      "images": 283,
+      "dependencies": []
+    },
+    "DungeonWorkshopFabTools20260921/Authored/DungeonWorkshopFabTools.blend": {
+      "sha256": "42d1153cbe92621a61e00da9d2ede7d4816ee7a5ed46034f9f89b950bf84f523",
+      "original": "4e572882eeff0a84843a10197000197c69d78d01c2135bdc616f1cee2f965842",
+      "original_stream": "9a679f2c2e7b602ad0afe60c23308b8370f4e913acf869d4103d4937fb22fe1a",
+      "bytes": 14456733,
+      "recipe": "ProductionMasters_20261228/Recipes/DungeonWorkshopFabTools20260921/Authored/DungeonWorkshopFabTools.blend.rebuild",
+      "recipe_sha256": "8821c90d3dd40eb3cd09746ca2306307989f3c1cead1956413ea1cce1f2bd549",
+      "images": 45,
+      "dependencies": []
+    },
+    "DungeonWorkshopDetail20260921/Authored/DungeonRooms_WithWorkshopDetails.blend": {
+      "sha256": "3d45f77c9141b8e71a31c5cb044b6828d14eca76e929a963adf1f5b8f8388f51",
+      "original": "80dee46f3c83b756b30c43a02af08ede5ca1899f639e4571caed8b26a1b8d790",
+      "original_stream": "cfae54f6107f29c6da1ddd638b3f37c854c4d12a424e3ebaa22bc71423296dc0",
+      "bytes": 78768504,
+      "recipe": "ProductionMasters_20261228/Recipes/DungeonWorkshopDetail20260921/Authored/DungeonRooms_WithWorkshopDetails.blend.rebuild",
+      "recipe_sha256": "4a63d803a2b60eec3f8ca0e3d57d3b17ce7b097feaf1e5d7577171721b91e690",
+      "images": 125,
+      "dependencies": []
+    },
+    "DungeonWorkshopDetail20260921/Authored/DungeonWorkshopDetail.blend": {
+      "sha256": "03f410356164a7a872161e206e35d6eccff79cd326149962392ea91c69519c81",
+      "original": "897d79e9f860f6301a0d847f87555230acc926ddc5ce8f1e4fd405468d17c23e",
+      "original_stream": "6f880704c0fb57822f11eb0296b967a2c0e8a5a9e22b99a736e9655943fe3b67",
+      "bytes": 4870604,
+      "recipe": "ProductionMasters_20261228/Recipes/DungeonWorkshopDetail20260921/Authored/DungeonWorkshopDetail.blend.rebuild",
+      "recipe_sha256": "9222680290548fac7aba858bf08e60196dfdb6962cc7353b65af161d2e3c64b9",
+      "images": 24,
+      "dependencies": []
+    },
+    "DungeonWorkshopBenchPolish20260921/Authored/DungeonRooms_WithBenchPolish.blend": {
+      "sha256": "555a2140348f7e36f3eccefdd2ca75baaa9b07b40fe7557cf28ffdf65b33919b",
+      "original": "367afee61e4cb855a109b121de9f54a15ffe0296df0c13a934ea9892ac6c53db",
+      "original_stream": "0601a140f2e75807f9c913e0d392b9ee790ad5532d1b3eda2e9d17e82521bf3c",
+      "bytes": 139833396,
+      "recipe": "ProductionMasters_20261228/Recipes/DungeonWorkshopBenchPolish20260921/Authored/DungeonRooms_WithBenchPolish.blend.rebuild",
+      "recipe_sha256": "b1b3eaa077658ce421919e2f56df25a76cd4f7f8d2595be03a31be1ff7feb55a",
+      "images": 300,
+      "dependencies": []
+    },
+    "DungeonWorkshopBenchPolish20260921/Authored/DungeonWorkshopBenchPolish.blend": {
+      "sha256": "8ae65e57ba3da54efdfa296b235be127cfc08feb6b15e206a5bad3bd2824a48a",
+      "original": "39eaa83b9c1da32496483f5ba03acf25a12f7a64c620bd51a91185846d5c6a50",
+      "original_stream": "753d930d81c4a2afdd43b8e4da251bae1b830641e263d15ad14442ac3c799d29",
+      "bytes": 5511849,
+      "recipe": "ProductionMasters_20261228/Recipes/DungeonWorkshopBenchPolish20260921/Authored/DungeonWorkshopBenchPolish.blend.rebuild",
+      "recipe_sha256": "20e4fba9f8829ab1e3b09f9d43fdd57cca6a6a4225ec333b83831aca9c5e74da",
+      "images": 23,
+      "dependencies": []
+    },
+    "DungeonWorkbenchKit20260921/Authored/DungeonRooms_WithWorkbenchKit.blend": {
+      "sha256": "324502e8719d997f2b370827024be449a539678877544298e2574cac95c7837e",
+      "original": "22b3f311d93f59e50e8f07634ad5da2ce750d0feffb85c872958fa0a4f4e7981",
+      "original_stream": "8d0eb9f6b3571e62d6e44096372f9925a2df1b6ee2174432bae2ef88e43ef3c9",
+      "bytes": 250921683,
+      "recipe": "ProductionMasters_20261228/Recipes/DungeonWorkbenchKit20260921/Authored/DungeonRooms_WithWorkbenchKit.blend.rebuild",
+      "recipe_sha256": "0f0d34b89b498217576994f657e5073d367ab181d9d0da5064785e3a2c5eba01",
+      "images": 652,
+      "dependencies": []
+    },
+    "DungeonWorkbenchKit20260921/Authored/DungeonWorkbenchBottles.blend": {
+      "sha256": "af4d1d3664882360803a0ac3486a1ff9402f6825893a656c18f6ca91b46cfc57",
+      "original": "0813798ab700ea5b27e35f0e945b9d486d39e6fbdf61fd9d1e37f8fe67b2f919",
+      "original_stream": "ece755a406b498506096d70e66ed785a60151c339efae87cd1f02189e23ff14c",
+      "bytes": 532246,
+      "recipe": "ProductionMasters_20261228/Recipes/DungeonWorkbenchKit20260921/Authored/DungeonWorkbenchBottles.blend.rebuild",
+      "recipe_sha256": "5f41b049998a3b8e32384d7c0803756cdcd4a644caa918796e727ca24ba6414f",
+      "images": 19,
+      "dependencies": []
+    },
+    "DungeonWorkbenchKit20260921/Authored/DungeonWorkbenchKit.blend": {
+      "sha256": "3d54c10cb020afc984195c525a4db48836c12722ffd5a997b0b4df4e7cc3ed58",
+      "original": "30ce9d52d4d44a290151b70f43ce44e74c78cbd9c72374ab573250e1a0940b1b",
+      "original_stream": "9b09235654553b59862f68ab2eb4a750156001cfb76c8de3857796bb30217223",
+      "bytes": 23724491,
+      "recipe": "ProductionMasters_20261228/Recipes/DungeonWorkbenchKit20260921/Authored/DungeonWorkbenchKit.blend.rebuild",
+      "recipe_sha256": "3eb7bd15fad080ee539048edbf32d9a5e7a935c9c94ffd8464c2c4c1cb567184",
+      "images": 256,
+      "dependencies": []
+    }
+  },
+  "shared": {
+    "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Blueprint_BaseColor.png": {
+      "source": "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Blueprint_BaseColor.png",
+      "sha256": "fbb74aa9384b08ffd55becc459db29e80d1c0bb34fce33d030a36698d8421e51"
+    },
+    "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Blueprint_Normal.png": {
+      "source": "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Blueprint_Normal.png",
+      "sha256": "516bd558c4ade2bd424389bc9d390b7cd4d5de297b2205b2f825b7b35b56ba57"
+    },
+    "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Blueprint_Roughness.png": {
+      "source": "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Blueprint_Roughness.png",
+      "sha256": "e5d384c6893e0264a22a492758124311e5168875cd6cd6d89e91d8798d5bb3f8"
+    },
+    "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Books_BaseColor.png": {
+      "source": "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Books_BaseColor.png",
+      "sha256": "501911a4c0dcbe4d45c6a870c166fbe1730198d0eb342b3d622e046bbe40fc0c"
+    },
+    "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Books_Normal.png": {
+      "source": "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Books_Normal.png",
+      "sha256": "d31f3355cc28f1e4f84ca0574cc8a94845b88f8f6ded7085425862c3e05d7586"
+    },
+    "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Books_Roughness.png": {
+      "source": "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Books_Roughness.png",
+      "sha256": "c2c2bed1e31ee86bae75608ca957c89b6e9009519c8257abd63c4e726be8486a"
+    },
+    "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Misc_BaseColor.png": {
+      "source": "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Misc_BaseColor.png",
+      "sha256": "df1f583c40d72348148b564aed7884a4562dc87442f1f63258a9cece23ae0355"
+    },
+    "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Misc_Metallic.png": {
+      "source": "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Misc_Metallic.png",
+      "sha256": "6ffcfa16055406d319305341f5fc657a525c1c7af3a70c2c661feae294e2659f"
+    },
+    "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Misc_Normal.png": {
+      "source": "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Misc_Normal.png",
+      "sha256": "9a4def96a80c57ded5b5fd824a0fa84648dcac7fc0ef1aff51349df45a16bf79"
+    },
+    "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Misc_Roughness.png": {
+      "source": "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_Misc_Roughness.png",
+      "sha256": "bf0bd8d3966a1ce7741e1b02756803ce697b7c3ae24aa9b7c0c0bb93e4714073"
+    },
+    "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_ShopRag_BaseColor.png": {
+      "source": "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_ShopRag_BaseColor.png",
+      "sha256": "2f2df02f15e76390c81879f82080f2bd284aaf6ca85d1505a09265864161c26b"
+    },
+    "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_ShopRag_Normal.png": {
+      "source": "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_ShopRag_Normal.png",
+      "sha256": "659dedc04d855d31b67584955b7046f24743f71506521c5f27ed78e4bd7de708"
+    },
+    "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_ShopRag_Roughness.png": {
+      "source": "WorkbenchBuildable20260924/Authored/Textures/T_WBKC_ShopRag_Roughness.png",
+      "sha256": "b4f231d2d8c37689061e6b33ce6647da6ac571fd63abda5aff3f6ab46e402c74"
+    },
+    "GunWorkbenchPolish20260928/Authored/Textures/AmberResin_BaseColor.png": {
+      "source": "GunWorkbenchPolish20260928/Authored/Textures/AmberResin_BaseColor.png",
+      "sha256": "08e8a6b0e5fe9a31e2bf93ead027629a447aef389b6fad2b3e817a79400a5521"
+    },
+    "GunWorkbenchPolish20260928/Authored/Textures/AmberResin_Normal.png": {
+      "source": "GunWorkbenchPolish20260928/Authored/Textures/AmberResin_Normal.png",
+      "sha256": "63c7d80bb36f87683ef7cee813f4c54c7c67e7edd71a9850dcf374537813c87e"
+    },
+    "GunWorkbenchPolish20260928/Authored/Textures/AmberResin_ORM.png": {
+      "source": "GunWorkbenchPolish20260928/Authored/Textures/AmberResin_ORM.png",
+      "sha256": "5893ddc4edce260b4bde49384833da4c3078e993fef9a4ebda36a63f3a20b878"
+    },
+    "GunWorkbenchPolish20260928/Authored/Textures/MaintenanceLabel_BaseColor.png": {
+      "source": "GunWorkbenchPolish20260928/Authored/Textures/MaintenanceLabel_BaseColor.png",
+      "sha256": "bb7f4acdfba0cae829811463378f176f23f94d2109a54bf0085cd57c822adabf"
+    },
+    "GunWorkbenchPolish20260928/Authored/Textures/MaintenanceLabel_Normal.png": {
+      "source": "GunWorkbenchPolish20260928/Authored/Textures/MaintenanceLabel_Normal.png",
+      "sha256": "2b43906a021500172346e3022dcc4fbeb2c52fc4077a4f793afc1d397e8624c6"
+    },
+    "GunWorkbenchPolish20260928/Authored/Textures/MaintenanceLabel_ORM.png": {
+      "source": "GunWorkbenchPolish20260928/Authored/Textures/MaintenanceLabel_ORM.png",
+      "sha256": "9bf1b5f7bc98b45ed79ccc45cba93baa89d8c81c1eb13212b1df31021bb9f7f5"
+    },
+    "GunWorkbenchPolish20260928/Authored/Textures/Nylon_BaseColor.png": {
+      "source": "GunWorkbenchPolish20260928/Authored/Textures/Nylon_BaseColor.png",
+      "sha256": "3747c8e91be860fe5574f0637596321ddd9c88783face087a9bb6b2653207f24"
+    },
+    "GunWorkbenchPolish20260928/Authored/Textures/Nylon_Normal.png": {
+      "source": "GunWorkbenchPolish20260928/Authored/Textures/Nylon_Normal.png",
+      "sha256": "a591bf7b01c8bd87b8202ea3e61f37d35297910ea27102b7b0af719bdee36929"
+    },
+    "GunWorkbenchPolish20260928/Authored/Textures/Nylon_ORM.png": {
+      "source": "GunWorkbenchPolish20260928/Authored/Textures/Nylon_ORM.png",
+      "sha256": "0d470b7de416895bf3a8a547c175a45ac465d12d95e906c56605d27de2dfbf1f"
+    },
+    "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_BaseColor.png": {
+      "source": "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_BaseColor.png",
+      "sha256": "9c772e3468ea4b7fe54ff8dfd1deb1faecaca8c15f61c9afe93559dadbc2ba5e"
+    },
+    "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_Normal.png": {
+      "source": "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_Normal.png",
+      "sha256": "c9ee8d6ffc8a5e6eedccbc433339bfcaf3ce5cae5f613a81a22fad88b8244695"
+    },
+    "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_ORM.png": {
+      "source": "GunWorkbenchPolish20260928/Authored/Textures/SiliconePad_ORM.png",
+      "sha256": "e1ce9534d0a505f381d06dae0e64dc88c86f9b0a0ded7d990b7ea9ba30666939"
+    },
+    "GunWorkbenchPolish20260928/Authored/Textures/SpunSteel_BaseColor.png": {
+      "source": "GunWorkbenchPolish20260928/Authored/Textures/SpunSteel_BaseColor.png",
+      "sha256": "d5689cde202a366b0016a733e1038d2f017863e7758dd5a5bf6528498db8ff1d"
+    },
+    "GunWorkbenchPolish20260928/Authored/Textures/SpunSteel_Normal.png": {
+      "source": "GunWorkbenchPolish20260928/Authored/Textures/SpunSteel_Normal.png",
+      "sha256": "4108537eb4358431bdab054d1a28b37794f067c8e271e66e580eaaf8bf229b9d"
+    },
+    "GunWorkbenchPolish20260928/Authored/Textures/SpunSteel_ORM.png": {
+      "source": "GunWorkbenchPolish20260928/Authored/Textures/SpunSteel_ORM.png",
+      "sha256": "c78e13a9adc984ce6706de660e4acc1ce166a09d88661f27641e0c82a44da24d"
+    },
+    "Consumables5080_20260910/UE/ammo_556_0_base.png": {
+      "source": "Consumables5080_20260910/UE/ammo_556_0_base.png",
+      "sha256": "f10a95808a320e76eec8e9df265952fc2e7ec79002eb1330e294c6bf58e16a79"
+    },
+    "Consumables5080_20260910/UE/ammo_556_1_base.png": {
+      "source": "Consumables5080_20260910/UE/ammo_556_1_base.png",
+      "sha256": "1157131335bfcd54ff6d691e61272daa51b26f22f75812f4dcaea9b05ce85703"
+    },
+    "Consumables5080_20260910/UE/ammo_762_0_base.png": {
+      "source": "Consumables5080_20260910/UE/ammo_762_0_base.png",
+      "sha256": "a9c985d516a1ca74666c0489b7accdc09af4da4309f73795d8f3fa574cbcefb1"
+    },
+    "Consumables5080_20260910/UE/ammo_762_1_base.png": {
+      "source": "Consumables5080_20260910/UE/ammo_762_1_base.png",
+      "sha256": "221a862008484999e8e93a352048ad53558151be107c3bf96a3efce264d56526"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend": {
+      "source": "ProductionMasters_20261228/Shared/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+      "sha256": "aa58623cf340082708211408ca8e05d7e0609d77db8eb292431b0c19ad4488ae"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+      "sha256": "757789f47e5aaadd7ca1ebfd666413740f5ad78213840d755e98fbf86dc765ad"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+      "sha256": "28b08048999540f719892578a640ff95f8d304fd0e69d323bebbf4b56e61ee88"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+      "sha256": "4a01dcca6e4e335877d43a70ed176ccf9673548fe27e50e2d34cc70aff57025d"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+      "sha256": "d3237c04231fb06302faa8d04739c2f4f81326e077313ec8e9624cd15339fa67"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+      "sha256": "3774c31d9149f6597b533c241eff75c7286186fd85b7074d41a72abca17a1f84"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+      "sha256": "4c501e6dd421d13b84cc91d650326d784e37319c7489e51229143b7a24e9c235"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA",
+      "sha256": "aa6e4457e2e0e4a487553d86cf13426ee8b3af8529f5b766ba7dc71b4c2a9f23"
+    }
+  },
+  "groups": {
+    "WorkbenchBuildable20260924": [
+      "WorkbenchBuildable20260924/Authored/StandaloneWorkbench.blend",
+      "WorkbenchBuildable20260924/Authored/WorkbenchLayout_Editable.blend"
+    ],
+    "GunWorkbenchPolish20260928": [
+      "GunWorkbenchPolish20260928/Authored/GunWorkbench_Editable.blend"
+    ],
+    "GunWorkbenchLibraryTools20260928": [
+      "GunWorkbenchLibraryTools20260928/Authored/GunWorkbench_Editable.blend"
+    ],
+    "GunWorkbenchLampRestore20260928": [
+      "GunWorkbenchLampRestore20260928/Authored/GunWorkbench_Editable.blend"
+    ],
+    "GunWorkbenchCleared20260928": [
+      "GunWorkbenchCleared20260928/Authored/GunWorkbench_Editable.blend"
+    ],
+    "GunWorkbenchApproved20261006": [
+      "GunWorkbenchApproved20261006/ApprovedDesign/Lamp.blend",
+      "GunWorkbenchApproved20261006/Authored/GunWorkbench_GameReady.blend"
+    ],
+    "GunWorkbenchAmmo20260928": [
+      "GunWorkbenchAmmo20260928/Authored/GunWorkbench_Editable.blend"
+    ],
+    "GunWorkbench20260927": [
+      "GunWorkbench20260927/Assembly/M4_AssemblyParts.blend"
+    ],
+    "DungeonWorkshopTools20260921": [
+      "DungeonWorkshopTools20260921/Authored/DungeonRooms_WithWorkshopTools.blend",
+      "DungeonWorkshopTools20260921/Authored/DungeonWorkshopTools.blend"
+    ],
+    "DungeonWorkshopSurface20260921": [
+      "DungeonWorkshopSurface20260921/Authored/DungeonRooms_WithWorkshopSurfaces.blend",
+      "DungeonWorkshopSurface20260921/Authored/DungeonWorkshopSurfaceDetails.blend"
+    ],
+    "DungeonWorkshopSculpt20260921": [
+      "DungeonWorkshopSculpt20260921/Authored/DungeonRooms_WithRefinedWorkshop.blend",
+      "DungeonWorkshopSculpt20260921/Authored/DungeonWorkshopComponents.blend"
+    ],
+    "DungeonWorkshopFabTools20260921": [
+      "DungeonWorkshopFabTools20260921/Authored/DungeonRooms_WithFabWorkshopTools.blend",
+      "DungeonWorkshopFabTools20260921/Authored/DungeonWorkshopFabTools.blend"
+    ],
+    "DungeonWorkshopDetail20260921": [
+      "DungeonWorkshopDetail20260921/Authored/DungeonRooms_WithWorkshopDetails.blend",
+      "DungeonWorkshopDetail20260921/Authored/DungeonWorkshopDetail.blend"
+    ],
+    "DungeonWorkshopBenchPolish20260921": [
+      "DungeonWorkshopBenchPolish20260921/Authored/DungeonRooms_WithBenchPolish.blend",
+      "DungeonWorkshopBenchPolish20260921/Authored/DungeonWorkshopBenchPolish.blend"
+    ],
+    "DungeonWorkbenchKit20260921": [
+      "DungeonWorkbenchKit20260921/Authored/DungeonRooms_WithWorkbenchKit.blend",
+      "DungeonWorkbenchKit20260921/Authored/DungeonWorkbenchBottles.blend",
+      "DungeonWorkbenchKit20260921/Authored/DungeonWorkbenchKit.blend"
+    ]
+  },
+  "images": {
+    "ProductionMasters_20261228/Textures/2b/2b4e6572a81fdedc83b1acfd0ba0be15f6506fc3cd3539c7a1a04e3202bc2300.png": 200863,
+    "ProductionMasters_20261228/Textures/47/47409785b30cc38f1ec62f219ce1c46f885427442416c0768dc470497ef784cb.png": 4145,
+    "ProductionMasters_20261228/Textures/b7/b75b7c30160f5510afb3a16fbf957c2c7b314d0c51fb76936892af917522b510.png": 1392328,
+    "ProductionMasters_20261228/Textures/a6/a65c90f6205d84158c2afe0dcc3f092ab60aeb6d27c4ca5d83db7d388f6034c4.png": 609897,
+    "ProductionMasters_20261228/Textures/c6/c6d61f6bfd2537f7dcb8e4c2264f77e3d8fdfbca14dcf5ff7bade7637d2125b5.jpg": 3327336,
+    "ProductionMasters_20261228/Textures/3b/3b175af16c417245ff8fa950de0f7dee6fc77804845825d7d5b988b30946e5e8.jpg": 6731980,
+    "ProductionMasters_20261228/Textures/b4/b4855f803bbbad6fbe8a78d514f453ba1c9989b2972775f46f835402de302b44.jpg": 2875502,
+    "ProductionMasters_20261228/Textures/12/12a345b5b8200852c9a5a32588dc24b9b1bf57800986cbbe1920bcbee65c4c4c.png": 275892,
+    "ProductionMasters_20261228/Textures/c2/c21aa02446268bc3e065432e7e12f5b0683caa4d63870650a43eafcad843c313.png": 120821,
+    "ProductionMasters_20261228/Textures/7a/7a47885d7f3142219e4102a92f7a70c7cc432953a29b9da204dd9abd13a9f37f.png": 76589,
+    "ProductionMasters_20261228/Textures/dc/dcd5a2ea23b92303dd4c4e09fca010d0125306794b90b7d5fe60d330b53d8988.png": 57499,
+    "ProductionMasters_20261228/Textures/8c/8c1f25347ced4ea889a93c113c36a1632cd704dd0ccc180f96606d375d5f528d.png": 1482857,
+    "ProductionMasters_20261228/Textures/e3/e3f563caf9ff7b750479068fe6d398797bbf77773f7cbfd128befb451cad8aa8.png": 223302,
+    "ProductionMasters_20261228/Textures/76/76798e6b1b8c23ca419d714de1a4d8db4e2f53afda75629b104d9c5df8a27b57.png": 251140,
+    "ProductionMasters_20261228/Textures/85/85722659c8055c7f20a15b65a0044ae8b5b790daaebdcc6f8e4c677f3c79d01d.png": 3755183,
+    "ProductionMasters_20261228/Textures/57/57bf17d612fea550db8e94f0f2e75fc14e6912b8f90a37b1c5e59d05e02a79af.png": 658340,
+    "ProductionMasters_20261228/Textures/45/45c3d2339864d241c6148fba5d28d8c6f9fc41d6520f0af5af62d362b6377adb.png": 515221,
+    "ProductionMasters_20261228/Textures/d4/d468e88aee7c0e16141f46a2917949084a72f3528463e57e627ae7b3f8772edf.png": 711391,
+    "ProductionMasters_20261228/Textures/48/48e165d798457cf11163a0565f17fdf5a62af3565cf6c323fd1d197c42006103.png": 106345,
+    "ProductionMasters_20261228/Textures/1d/1dc11c30c18b5aa2aaf8746de1d4d9f8dbb83af85d7222e76cd6b5ec6dda9d64.png": 141274,
+    "ProductionMasters_20261228/Textures/8e/8e6e5b6ce427b107696f3fd648e9c80b5f7b14ebcb09e21ed61945bb4cc053ea.png": 1483668,
+    "ProductionMasters_20261228/Textures/85/8534fa0739ccff145998d5d95ca1f0a8ac78e2a67a7d661748a8bc661d7ff4c5.png": 223373,
+    "ProductionMasters_20261228/Textures/06/065b43e80bb9e4c6858e8ae93d30e48e6d0f39b18746cc965f395ef4f5bf2462.png": 747881,
+    "ProductionMasters_20261228/Textures/ce/ce3b7799c7c7acd8e933e1ec99f60bd3313c398629a41e552837b1fefb7f4f40.png": 37170,
+    "ProductionMasters_20261228/Textures/eb/eb2ed036e1649c51c63168cfadc4f352344b0c93a9cb8e18489907f66a426402.png": 3678159,
+    "ProductionMasters_20261228/Textures/3a/3a29fe97af48294f3c0a847308ddfa310d81b188c8e678cca9b73945a0718fe5.png": 1139873,
+    "ProductionMasters_20261228/Textures/5d/5d14ee5aabbfe3844a2fc2d7434eb77fb8c0cc167b671b143700fd70ff6c0c4b.png": 1327039,
+    "ProductionMasters_20261228/Textures/1f/1f4db0a54758bc9507203df3009f905795948405cf62f86681539cebe0f3859a.png": 3682907,
+    "ProductionMasters_20261228/Textures/3e/3ee3da6491c2b35147ddbd2ec701f5cf8f5d5f9cf3461b7ab492d062eb6b39a1.png": 1140746,
+    "ProductionMasters_20261228/Textures/0e/0e9fb982cb92ba528413b1433f25cee0b7992c573cefe129e300675ebd1e3527.png": 1324090,
+    "ProductionMasters_20261228/Textures/3c/3ceab3086b0592efad8ac006a51fe7e715eb756b720e92019410a75e442ecf39.png": 3679893,
+    "ProductionMasters_20261228/Textures/90/90504abfaf1291b21d08c11bdcac6824d5dfdc49b22884f9b3b4ddbdf99afaa6.png": 1140232,
+    "ProductionMasters_20261228/Textures/e0/e0bb21232f1f3383f472038f9e26f73fb6d777a2e0b33d7d2cd48b8ff41c64c1.png": 132575,
+    "ProductionMasters_20261228/Textures/59/59d25bc1ab9f003fc387ca8df73046994a1e1afc824cbb08c270011864302356.png": 728968,
+    "ProductionMasters_20261228/Textures/2a/2aaf63a2e797869d1c34958fbf8f96b5031e3f2439cf22b244b90c941cb77b77.png": 61045,
+    "ProductionMasters_20261228/Textures/34/344dbce29e400b85b38dfb876a3fb9db74db10a9a79aaed47ae4395182a269c9.png": 160664,
+    "ProductionMasters_20261228/Textures/ea/ea7ee841f0ad2b397562ac4afa6cf4df08421ab966b69a1470624a0bef13add0.png": 1078824,
+    "ProductionMasters_20261228/Textures/0d/0d8199a72d09b0e7b882b6dd8f1f2c041d018bcd16bf99d5a0f5c319e7f479fe.png": 75890,
+    "ProductionMasters_20261228/Textures/4d/4d2840a8f43fa5d2bce5f85c0d08a5b6398a20be166db6681523acb159703e4e.png": 898818,
+    "ProductionMasters_20261228/Textures/f5/f509266556dc50af3ae2ae560213ea9eed8436b2ce289443d18de6e60b14473b.png": 2940678,
+    "ProductionMasters_20261228/Textures/9c/9cd354a15a11bcc43f3236d4360a64de6da897357c357011c40564be57d2c190.png": 548783,
+    "ProductionMasters_20261228/Textures/02/02d99fb60b0e47c9180c044f2d6d6628e3887b41db7aec1304f913ebfd2c6dae.png": 996143,
+    "ProductionMasters_20261228/Textures/28/28430d0568265ee615d0c8f6d7184bfdbd752ffdfae33d01ca28384430d59c17.png": 158503,
+    "ProductionMasters_20261228/Textures/df/dfa1458ac1a74c9cc42f43f32c0e93ccbf6af8be5c652ea6f36be4f66442ea3d.png": 2197812,
+    "ProductionMasters_20261228/Textures/7a/7acf648fa456585373ad20c6272c48e91230a5c1961d9ea1a95c5e0df2a5c707.png": 622200,
+    "ProductionMasters_20261228/Textures/47/47bdd0ef8e1b61569422dbf45a3cc554a06cb4578dbb72c8225cfb55ac56e8ba.png": 4352219,
+    "ProductionMasters_20261228/Textures/d7/d70fb2e3d3118b3df870f448e86b2b8da35e716754a9636e01a27f2e2836eb98.png": 1615492,
+    "ProductionMasters_20261228/Textures/82/82ad6bc4ab69284fbacfa1ab94a5cc8c73d9e911e44f7d07f36cf6b28f4c1847.png": 3099589,
+    "ProductionMasters_20261228/Textures/fc/fcbacf4344ab00e054c8619e7cb7aced7c49a111347505de691ae8fbda9f4c1c.png": 46298,
+    "ProductionMasters_20261228/Textures/72/72cbce02fdc787b361e6f1a157f174ef02be22d6a8a803750667166701fede37.png": 4143969,
+    "ProductionMasters_20261228/Textures/62/62d5efdd4376be51dac343f28027c15ea2a640afd5b11f14d9df94e5547409b2.png": 1912842,
+    "ProductionMasters_20261228/Textures/4c/4c7de1daa06cc0156206455623872828f61f5b28644eb2c53de95fb3e54e2562.png": 4457485,
+    "ProductionMasters_20261228/Textures/13/1347684598ef4ad976b61299312613214b0681286e9040d604872a25e2376274.png": 1702890,
+    "ProductionMasters_20261228/Textures/bd/bd0227307ada618c81f829a696e5dd92ea8fd899760655f43f98d7b08bba21ee.png": 81239,
+    "ProductionMasters_20261228/Textures/f9/f9e949497ae42598730897e14cecb1234460171306f326f02df9551fb8fd0398.png": 182340,
+    "ProductionMasters_20261228/Textures/bd/bd53714845e8ab57ba3e8baec712c00ba06cfa258059e0d2fd9dee253b63aa22.png": 845736,
+    "ProductionMasters_20261228/Textures/0b/0bf1e9632f06d6b1613ffa763d1913b10945aca39292642f784e6bec2a0fecae.png": 518733,
+    "ProductionMasters_20261228/Textures/54/542e6f2dfd6515add18a74b28c2ad3cf44e7a2fc8edf0be4109a15baaff935c1.png": 29233292,
+    "ProductionMasters_20261228/Textures/ee/eec570250a579dc872ddf6f3773b835c63f62573fda41c254efa993934c99868.png": 512322,
+    "ProductionMasters_20261228/Textures/21/21335504ed81a6b8815fe0c48a31b87f19b8d2c2b69e460dde23a61f1358e181.png": 714135,
+    "ProductionMasters_20261228/Textures/08/088d0ed6af6fab6b2ddd6334640cea025b1f7ba59b6dd76c335fb7e2198a5163.png": 106501,
+    "ProductionMasters_20261228/Textures/f4/f43dbbbe5898c3851202150862bc782b6e48e8b48d00f0075f6b696a5f30c5f6.png": 321281,
+    "ProductionMasters_20261228/Textures/44/44e008a514690f52dbe6ba0bda33a03d3989e4cc3ddb4a64fb76a03746b787df.png": 44646,
+    "ProductionMasters_20261228/Textures/53/5391c66aca5e85ab9c79134ced0c488738ccc72c213dc80cfa64df5c09e9a38d.png": 1485205,
+    "ProductionMasters_20261228/Textures/95/95b4bf4316513280941cab8633f9c6fa8acaa3ab0374ccdeb09fe21c2e41e8c2.png": 230037,
+    "ProductionMasters_20261228/Textures/e0/e0eb93bcb549740e9614e4358c18faaa824b71541d1c38942fefd41e75fcc3a6.png": 429220,
+    "ProductionMasters_20261228/Textures/3c/3c4b25712292f72e57b97f5295f04925f9a6a17b6b6dceb1e48996532e21c4f5.png": 5335,
+    "ProductionMasters_20261228/Textures/64/64b6ad7734d1a67fb9052438a8e9578f26ee778a81210c191498de3373cacacc.png": 359416,
+    "ProductionMasters_20261228/Textures/f8/f8c86f43e24303541b7c69e0c1e128067075ec77848503a7c15d4d632e6a3db9.png": 186307,
+    "ProductionMasters_20261228/Textures/0d/0d4934ca1bae1da932ff211941470ee2b5abe9e0b5418b7bca2bf1f620329422.png": 1154969,
+    "ProductionMasters_20261228/Textures/7d/7d71ca986e98c9207cbda230a13c2ab861f3061955e8174efb00cee963e33074.png": 562562,
+    "ProductionMasters_20261228/Textures/2d/2d41626e05c75b66cdc2dfb59e38a95d40a4e308ead0fa3c0770934e227cc664.png": 175473,
+    "ProductionMasters_20261228/Textures/69/69d70436450e29e03d3e85cc96c0f6dfe9b9c68203b309a17b3215cabb0fc8e8.png": 2615384,
+    "ProductionMasters_20261228/Textures/cc/cc8b3de1b6405aceccd76cdb8985e7f3f4c2c68a209c3b7053126016c91f2b34.png": 569422,
+    "ProductionMasters_20261228/Textures/86/86180614e7d1643cbff026f48e90ae3b45f35496540e3ab0a51cd15a692fec46.png": 798659,
+    "ProductionMasters_20261228/Textures/a9/a9c8ac712c17109b154a98d1f5d8f8b4aba38e95506d69b8d8e23b3ce6314ecb.png": 2767776,
+    "ProductionMasters_20261228/Textures/69/69066966a9eb298a5627fd33ff7e0a05fd2e6310bd69692ea1230cbe826a50fd.png": 1137081,
+    "ProductionMasters_20261228/Textures/24/24d3f9836e7d8be356f3e1b143aa1ddd621069ff455d84a6ec3b2098bc547ba7.png": 313060,
+    "ProductionMasters_20261228/Textures/69/69f110eaf5da54c9d2760969fb557a32945200b39efbb7f8fdbf9ff37e633a94.png": 1598456,
+    "ProductionMasters_20261228/Textures/c2/c2945c6739f051c94744a5e8ee74e3df5c043f84e8233370118a4782c44547aa.png": 250376,
+    "ProductionMasters_20261228/Textures/01/01d7a39be8d1464613bd64d40cc0032a0b7dc1acd4341bab3fb37f8e520ecdf3.png": 74265,
+    "ProductionMasters_20261228/Textures/dc/dc27edd4eda6f4f265f464267cadca0de6d06c1c02484d6d66a61a844201dde2.png": 868757,
+    "ProductionMasters_20261228/Textures/c4/c41f3937ef0ad484d874eeff2a4ddc8b81eae543ab08eb782d934594b82dbafa.png": 2197245,
+    "ProductionMasters_20261228/Textures/51/51d5b64dc9491917799812bc88128f82b5e3cb46f24cb1f05865add624fc6514.png": 622461,
+    "ProductionMasters_20261228/Textures/af/afdd2b3069e5e8121b555354971c7b6fa8ea27259ea2c26e139f691f8fa2d791.png": 3578326,
+    "ProductionMasters_20261228/Textures/78/781a6e1c6b4c268ac802422ad8a9cf36efe417051e7c52a5f725b8f115b9e2dc.png": 5234705,
+    "ProductionMasters_20261228/Textures/2a/2a057fd74af1496be6dc168193d2bcd774e2cb952d9b49dd2c2271780f1debdc.png": 19625580,
+    "ProductionMasters_20261228/Textures/5c/5c1333356bfe011b006284e259e9cbb4af22ef1ab9d6d426dc796f106700f5e4.png": 9751888,
+    "ProductionMasters_20261228/Textures/9d/9d331b789756238f9a6492b0cde658f1deaabca61c56284801781b9a35af51b4.png": 2776766,
+    "ProductionMasters_20261228/Textures/cd/cda47db1f251e82a6fe429d38fcc527b782d21129cfd45ddefe8f13b13be098f.png": 144681,
+    "ProductionMasters_20261228/Textures/82/822055d196fb35ceb118613323c217090da8362ae474a7c1d889153a962ca4e7.png": 3744012,
+    "ProductionMasters_20261228/Textures/40/409c724c23b1cee53a4424499e006ab3a28f0f92abd2fcba93a0be37a34ff681.png": 2796407,
+    "ProductionMasters_20261228/Textures/16/1611055c57946f012d1f4fd5c5657cabb9babae0b4f20d5c9a787024a5d665d0.png": 25949,
+    "ProductionMasters_20261228/Textures/fd/fd6d8b43bcd5aa8b130334ed7850c25ca94c46fbec181c7e7fd7523ab43f91b0.png": 80688,
+    "ProductionMasters_20261228/Textures/24/243a382d8efb771524e43a0becebe3f6b0adb107e1bdf26fc64dc580914b3b9d.png": 33200,
+    "ProductionMasters_20261228/Textures/c0/c0464792f624bd21895e2f711b78d4ae1bd7d0cfe72742ace6777ad98c9ac0cf.png": 154869,
+    "ProductionMasters_20261228/Textures/27/2747db8376fcec62ffedf46288019902d625a06fddb6cb73ba327d14a64d907d.png": 723691,
+    "ProductionMasters_20261228/Textures/6a/6a76660803e95771f8d06b9aca0ac40cc4f38db89b465754bbc13d86daa596b6.png": 144692,
+    "ProductionMasters_20261228/Textures/d6/d68a079e9c279c0b14002a2dc1b935f11c5315626c5827ca8ec21bc0e79fbc56.png": 505374,
+    "ProductionMasters_20261228/Textures/95/95fff914cbe2e17088983c8fff9b5becc5cede9cc70de3bfeb1972747a78dda6.png": 25397,
+    "ProductionMasters_20261228/Textures/07/07f39e580ce372eed1fe650951f1ec52c4375f10d907daf47717404d4c9dc35e.png": 8081249,
+    "ProductionMasters_20261228/Textures/ae/ae7b860db7e9850fb053881d8e58b024e7b532782249e237fc0d4b2756079f8a.png": 2359772,
+    "ProductionMasters_20261228/Textures/33/3385f3e276cf01ace0759603613d9aa8f4a04a619e0fc0030fa8ff8b8e08562c.png": 362054,
+    "ProductionMasters_20261228/Textures/b6/b601220b14c4bd462f7200b140b22dd728f136ae283d2de19ef6841e07805061.png": 2020575,
+    "ProductionMasters_20261228/Textures/de/de253b3992a82bb0a52cd424fabad240e909dd1235f1a7ea7ec83d3143dde7d8.png": 242917,
+    "ProductionMasters_20261228/Textures/68/68edadcdcc37cc2bac26503c643d9e8bc11189ed6bab6e4233d8eabbbca02620.png": 3930718,
+    "ProductionMasters_20261228/Textures/9b/9b90a1f1be1c3bf6b06a73be98e66ca285580210b996ac37b1c003dce4cc6d36.png": 11470866,
+    "ProductionMasters_20261228/Textures/14/14597d0d65d1fef17c28ebaf50dfb342098b737964cad34e8f31a5b3dc3ad1dc.png": 2866085,
+    "ProductionMasters_20261228/Textures/b2/b21d7a92a41c631ac62187f01ec424c09c375a2496a1263c1d643f7c41df73bb.png": 428923,
+    "ProductionMasters_20261228/Textures/22/22329dd18f72f33fcaf67e69a5f14232b6ef6e6cd221481ff0dd60131ddc1dd9.png": 359113,
+    "ProductionMasters_20261228/Textures/ce/ceddb3531c452b5dc1eeb96f4fbf0a267c2781ad1b8895b99a62bcca605d8db9.png": 3861127,
+    "ProductionMasters_20261228/Textures/0d/0dffff8f315185a237160301ce5b50e124e381e0a8890f23a5177f6b1888fce3.png": 8408786,
+    "ProductionMasters_20261228/Textures/60/60165c2443cedaa7097b45625f51a1bee9a78b9d87201d531da741c3056e4725.png": 3449421,
+    "ProductionMasters_20261228/Textures/e2/e20050ae6929853fe99e32f73772bca469a77f45cb3e1decaf72c9df29c468d1.png": 429091,
+    "ProductionMasters_20261228/Textures/13/13f52a7acd2a8c20ea8c14836de8c81808468e3a23e3ea304f5ca8c5aa061c1b.png": 359489,
+    "ProductionMasters_20261228/Textures/b9/b9f5b3296a0a6a9eb31cdf45b650101dd975c6a7d777252d527e8c726470b53a.png": 1115336,
+    "ProductionMasters_20261228/Textures/09/0980c0de672d3f3224eb08c04fb0aa136365d6eadbaee933be25878ef2344f75.png": 146858,
+    "ProductionMasters_20261228/Textures/b5/b5adb31c1156cb186fbe7a07b99244e23f717ef6f947c663263a24f4174a89b5.png": 622682,
+    "ProductionMasters_20261228/Textures/be/be4254c77bc4d687e0c77a6febbea681585e1427ac258a61ede95fc34a85a15f.png": 429706,
+    "ProductionMasters_20261228/Textures/6e/6e52e8d5d478202c98ad61011ef26577cedb46b78c04355b509174f93e279574.png": 358200,
+    "ProductionMasters_20261228/Textures/6e/6ef28abe028ffb20ff606019116d2419afbc5d9ac1d99508ae1dcbb0628713c8.png": 3774268,
+    "ProductionMasters_20261228/Textures/34/34eb4e0f41b63800151838001b45bed339e9ba5c1a7ce7a98e6b5065696035bb.png": 11188468,
+    "ProductionMasters_20261228/Textures/8d/8d22ba2305a9193f8e3f9605bd3b1c749d938c90cf77c0a8668aca06fd9a2897.png": 3076659,
+    "ProductionMasters_20261228/Textures/aa/aaf1be9af482d0ebd26a8f1d317f8eb2acabc2074153d7589a428da79dc9b962.png": 424986,
+    "ProductionMasters_20261228/Textures/d3/d3aa4c27bb7f8f4e35451aaf07183a67cdf0fc0a70cfd4e040517e1f83c8d811.png": 359179,
+    "ProductionMasters_20261228/Textures/af/af791d5037eaac4e042b840be732df68f148d6bebf2f8b13a4378a949787eb1a.png": 979401,
+    "ProductionMasters_20261228/Textures/19/19754d16c66ae02a28257595335a384c9a50381f56d51f2f772da7dfcd820811.png": 619963,
+    "ProductionMasters_20261228/Textures/0a/0a3b9dd560a2ec3810732bd925231161f9e0706f4aa39763bead88e8f0f30c30.png": 801701,
+    "ProductionMasters_20261228/Textures/a2/a207acf29778c3c91b91e5d465e3c9ccc9815608360ec3ae4ffcff21901ef8f1.png": 1490974,
+    "ProductionMasters_20261228/Textures/b3/b34072a735c3b5af10f57ac2840b86b314f151d2ff195e3fcbc904aafb10daa3.png": 2026080,
+    "ProductionMasters_20261228/Textures/0c/0caf054f57233514b63107cdb7c9c09220576cfe024345fdfbce11fdba46da98.png": 996556,
+    "ProductionMasters_20261228/Textures/3c/3c30353d06bc33fefa94ee7f8e25c6489e636107b58dc83df6c60f142307d761.png": 3873749,
+    "ProductionMasters_20261228/Textures/7e/7e213aa84f83dcf1f1eadff432731e67b59b2337c379247bc8dc58cd30ce6cc4.png": 8408792,
+    "ProductionMasters_20261228/Textures/4a/4ac61df626d66a74a5f6cf541b61670ac789b0a9d0406070f01f80f9764a79b9.png": 3425432,
+    "ProductionMasters_20261228/Textures/18/18e96a03e07bb5826ea7fad2764984a96d8dd834d4df6efbf41f0ba3d8cd546c.png": 62696,
+    "ProductionMasters_20261228/Textures/63/638d2781f2d016339d2743d9f9950b16714b53e14c6de3585a72ff2217ffd18f.png": 3370564,
+    "ProductionMasters_20261228/Textures/86/867f85e70201efdcbdec0d1c7654fca2e13143ad04d157c0ca8cf25bcaef35e0.png": 3763031,
+    "ProductionMasters_20261228/Textures/3d/3dcd194896068783b0c7019d2802a6e0ca23ccd4d26c321c16d67a0147fd7be7.png": 1698854,
+    "ProductionMasters_20261228/Textures/b5/b575b43368b5e4c1fb21d314117ad5bd43ae75eaa6e17680928ea5adf922a0ea.png": 2007005,
+    "ProductionMasters_20261228/Textures/80/80e88f48e7e231f4a6e81f9bb09844e8752fde98afe233ce51afcfc73f86ab64.png": 5585740,
+    "ProductionMasters_20261228/Textures/f6/f60648ee539f4d9343db58844c48404264ea7860d824228afa6f0ffd29b2b054.png": 726292,
+    "ProductionMasters_20261228/Textures/52/522aba1614a27d038548c9e82ddb4c105b29bbb8a80a5a497716167d81598233.png": 2413558,
+    "ProductionMasters_20261228/Textures/5b/5b43891c071816797a6f8a64fd35f531434980823ddcd96d2b93fec45b875535.png": 6977307,
+    "ProductionMasters_20261228/Textures/e9/e9f8576fd81d02a7df0c2fcc64c7ca30c70f492b2f7f9dd06540446bc705d51d.png": 705907,
+    "ProductionMasters_20261228/Textures/b6/b6a8c2fc2a4b8c780b123089f51cc226ff68e633193aacc07d928c407b5a7443.png": 1192194,
+    "ProductionMasters_20261228/Textures/6c/6cdb5e8062bce7955a3d522c4c7c42f78579440959da9f15ae14ba2d26f3478f.png": 2487616,
+    "ProductionMasters_20261228/Textures/df/df95850ed154920e30562eac355c11d481783fd1668f02e0c82c42b6546ddb52.png": 685486,
+    "ProductionMasters_20261228/Textures/64/64aad5f07f27bf60d7fae721edb486a50a1191591ffccec3fbbd8b6ce6a66967.png": 1775320,
+    "ProductionMasters_20261228/Textures/9e/9e5d20989bf4ce554f342cf75f534474d203d57db1cceb5a828a1f56dd00d0f2.png": 4247789,
+    "ProductionMasters_20261228/Textures/62/6206aa51930a689fe3cecf8e752935a1ff4cd71d8512872ac52442f92dbaf4bc.png": 596549,
+    "ProductionMasters_20261228/Textures/c8/c824f11e93b82c0889448cf9d78236c1f68000d6ee65e4635927a9d59833a151.png": 59925,
+    "ProductionMasters_20261228/Textures/03/03a341ef51e3faad1ab642df5357bc78351858d8ce8e5f556149384b775d9da2.png": 1495412,
+    "ProductionMasters_20261228/Textures/6b/6b471c101572f73e51a46d2b8d010d7c0ec57ae6a0eecfad721fec00ad27e5c8.png": 3190548,
+    "ProductionMasters_20261228/Textures/9c/9cd5aaf2e0501e55da64b8cb630be1461148e0889b543efb350a500e5c2fd6e2.png": 752063,
+    "ProductionMasters_20261228/Textures/1d/1dd65a18a57b24132c0cbe8e72b33c461bffe54d571d7bb77d3812b9509ced2e.png": 3585857,
+    "ProductionMasters_20261228/Textures/bf/bffee8e170c2977466639539cad730c624efe36fa9025f3a0f5a46e12a139aff.png": 9678824,
+    "ProductionMasters_20261228/Textures/f9/f9a253758f6d075031a47292579ec58856ced8c46121254d871a0e1a0b3b1f01.png": 3536942,
+    "ProductionMasters_20261228/Textures/a4/a4eec4edcdd2d8afe247c0f4d03d22cfc3447d7af617aa495a035df591967fd0.png": 428966,
+    "ProductionMasters_20261228/Textures/90/904900840305fab051053b997c58ad3c587c5accb3d5be4393766d7af52c6715.png": 359679,
+    "ProductionMasters_20261228/Textures/e9/e9ae9aa4d1ca86d1eadff9bbc84d9edc3c4d1ad2fc45cf86bde1f96bb4b65170.png": 979029,
+    "ProductionMasters_20261228/Textures/4e/4e2111a01ea5f8e9f4d187306d139859b6530566907ae887c125d3f4a86460cc.png": 964825,
+    "ProductionMasters_20261228/Textures/61/6124c7388505debc1dd64e4db12b9b580ce7a17e6329da79f9fe96ac399bdee7.png": 530050,
+    "ProductionMasters_20261228/Textures/ef/efbb05c7905899549f8689d9135f00cec8e24daae58249e971da31a016cf58b3.png": 706671,
+    "ProductionMasters_20261228/Textures/48/484b7c8605e5574f10b69708e829914a9bc82131f88b7d512b513f8717fb4f3e.png": 1627141,
+    "ProductionMasters_20261228/Textures/0e/0ec80a9b2f9143b353bd2c9c57d11846979dfe7d457b636e0a5ac5045b09da56.png": 3444152,
+    "ProductionMasters_20261228/Textures/5c/5c50554ff8678c4df71625bcf3b03c25888cae801cd9277dbba2bf64659f3036.png": 821784,
+    "ProductionMasters_20261228/Textures/70/7066ca871e4f7688f80e676ea3e87cdfbcf8737f3bb98ca28c5101c9b76f5a45.png": 2067861,
+    "ProductionMasters_20261228/Textures/e6/e6f76eb4a0d0984b132d25ac43a9b5512c65d11d608f24f8dd21e97ae0656c2c.png": 4315904,
+    "ProductionMasters_20261228/Textures/49/497710cf6d7c61c7aa850e07beffe067c89ebafca883c549e95f489c5af4fea3.png": 654612,
+    "ProductionMasters_20261228/Textures/2f/2f0abed3a049b452d1526961ccf838f7a1b4a1f25c6d1a7c8cfa8e650e023780.png": 409927,
+    "ProductionMasters_20261228/Textures/6f/6f0c313a3014921c11da6e54382ec7a6f03ddca32b0aa1385a7d765e637b800e.png": 359384,
+    "ProductionMasters_20261228/Textures/17/1734c31e0aecfecf68b83e8c238c2d5891c83cbf72a54bf6f722be5b6e36cdcb.tga": 3145746,
+    "ProductionMasters_20261228/Textures/5f/5fc68b3e16364a86c8f90041588f675afb572674270425e72c6c3883e41ff85e.tga": 12582930,
+    "ProductionMasters_20261228/Textures/0b/0b15b5d2343eb8468b5cd6bab32cf64bef190c2ef17427a7c8caa88777751ff0.tga": 3145746,
+    "ProductionMasters_20261228/Textures/34/348cca27d1b95062f34023428d526af6f1dfb38862bbcecd0242c6e1c2b8fdbf.tga": 50331666,
+    "ProductionMasters_20261228/Textures/53/53d94a8cff237ef772cc77d6b890df3a8f1eb980d98f576a65e41522420ecebe.tga": 50331666,
+    "ProductionMasters_20261228/Textures/8a/8ae864518aee4205e663bc0caeff884fdaed5151307e1800436536b928dbec6f.tga": 67108882,
+    "ProductionMasters_20261228/Textures/3b/3b90fa3ada13ac2aa58fb885a53665756e4e32f33f9cc8d965c16e8639cd467b.tga": 786450,
+    "ProductionMasters_20261228/Textures/30/304b2427123f53533faff875608819e64df2d043e9b9bcbc4ce198ca91ce8768.tga": 3145746,
+    "ProductionMasters_20261228/Textures/ae/ae6852cae8c9610fa1718ddc9d8318de10906ea976d4646678c3f94c189b7861.tga": 786450,
+    "ProductionMasters_20261228/Textures/f7/f726e2c4d73e1411d5948fb8a2e00ace2d64921444677c36113ca127efb86c0c.tga": 3145746,
+    "ProductionMasters_20261228/Textures/61/610469c63d398111ba01ea88d89eaa432ab5c4895eedc42f7f881adf8377a574.tga": 3145746,
+    "ProductionMasters_20261228/Textures/65/65856f451889bec7b8455a4a151205a346202713841067681dd5f590d0ba4f8d.tga": 786450,
+    "ProductionMasters_20261228/Textures/35/3519aaafab3ce4987dd356efd1b6f41e9a104a5e88d85e7db4f0bc040ee30458.tga": 33554450,
+    "ProductionMasters_20261228/Textures/c2/c24e44d1108ff49dbe5892e1b5ac861853216d7152aed05f8cc39a8825acd55c.tga": 33554450,
+    "ProductionMasters_20261228/Textures/47/47ae5c1bf01d3b3867447ef860d1c28f954610102d9559ff1147431be1142d38.png": 2199332,
+    "ProductionMasters_20261228/Textures/03/03e4ea0f0470f68ad4496a25076e8e1caeeb35af78f5dfae7c1d8d3124b77955.png": 4408237,
+    "ProductionMasters_20261228/Textures/4f/4f8b2bcebfcd3ec2c6d99b940fd3260e0d7ed3f590ab96b6297c6598f540fc63.png": 767813,
+    "ProductionMasters_20261228/Textures/96/96fad9b22fa7a92c1af9c49c3e534000efb57851ba41558599f864804d93f7ee.png": 4849948,
+    "ProductionMasters_20261228/Textures/66/6631729c584edf9ae43b13171e17b20dd1a75a50113be30cdf5a7c7847f58dd6.png": 5555575,
+    "ProductionMasters_20261228/Textures/59/5916d29b9a78ce60094116a4ace9eb905e79c96d86b1a3d949df71977799fc51.png": 2153015,
+    "ProductionMasters_20261228/Textures/83/836e7132386e108fc7d05e307370f003c92e82167e8898f57aa439e1622a0885.png": 2709076,
+    "ProductionMasters_20261228/Textures/2e/2e01475e3ad368ff8ab96dc6efdc232f12cb0cc7a4f60242a76ef506b91175be.png": 7811224,
+    "ProductionMasters_20261228/Textures/61/618103021834fa25999246ccdaa5ecd712f56e87838bf51e9e41c2abd80d3c13.png": 695057,
+    "ProductionMasters_20261228/Textures/10/1023d136ff4ec206094ad1f5acd43ef9e13f7bcfd6e264c4cd82f3f23d424377.png": 1343312,
+    "ProductionMasters_20261228/Textures/9c/9caba25d40e647d882186957ba49b52142e01d6f200567cd70848bd713381c2d.png": 491306,
+    "ProductionMasters_20261228/Textures/9f/9f93051ad1b344c2a96c10f52e4f09c9ecf407cca4ea2b960944a64cd776b784.png": 1444238,
+    "ProductionMasters_20261228/Textures/03/033ab0ef4f633376f74c484572a325bb8fc767c1021fc15505eaebc4f30ef110.png": 1116967,
+    "ProductionMasters_20261228/Textures/2d/2d31d5c0a10f7bddb3b35a810ab59b46a3d67e5a2b84d71fb45b78831af5b41a.png": 864247,
+    "ProductionMasters_20261228/Textures/39/39fc29c678ec75243d0acf76fb4bd1c538d0e12f6ce297cc257db701d6f58e72.png": 189283,
+    "ProductionMasters_20261228/Textures/f2/f2b4a3db408a5d489182e9823864241a6e8b989932f184652c44def2543d40ae.png": 583278,
+    "ProductionMasters_20261228/Textures/a0/a034fce1badecc061fc27836a8d24098983c03bd94c3f566172d328faaf6e928.png": 8534,
+    "ProductionMasters_20261228/Textures/0d/0d86cc6f305144c77de9fb574123bcb863e9144e8ad194035c021ff8d74d506c.png": 979873,
+    "ProductionMasters_20261228/Textures/eb/eb082e26d811ef6494ccbb129e228cbb504a9f1367239b8ec291f2a4456ad052.png": 409594,
+    "ProductionMasters_20261228/Textures/38/3887059061efe416f59e679abebd1f7e910b1500b9bb94e1cb9e57e1266aa768.png": 2490345,
+    "ProductionMasters_20261228/Textures/29/298349193710bb7d61b3ac369a462a32b802393d519bdccb191c015a629394c9.png": 625462,
+    "ProductionMasters_20261228/Textures/fe/fef6a1f6dcf45d05f57e32ab60cbd464668ecda9469ddcb2c2b21a7301d83a4e.png": 1599442,
+    "ProductionMasters_20261228/Textures/d3/d36b00909f8cde3c2dd0e6a1df16e8de74c2f28e2f155d1720abf43f62c2370c.png": 3771712,
+    "ProductionMasters_20261228/Textures/1b/1b6515c6cf1834c69b5be2825a95a365a4872b07628f63d3470bdf5c6e018d47.png": 2707591,
+    "ProductionMasters_20261228/Textures/f9/f9f8607efd043f12258fb73b643cbf5b47dbac9d4d2059a8d027eb216579c8a4.png": 2005750,
+    "ProductionMasters_20261228/Textures/e5/e5110629a695d9f0b01c008db88bdabb3c44940b0a47069de6059ca6fc1cd92c.png": 5813630
+  },
+  "companions": [
+    "GunWorkbenchApproved20261006/ApprovedDesign/GunWorkbench_Design_Master.blend",
+    "GunWorkbenchApproved20261006/ApprovedDesign/NewAmmo.blend",
+    "GunWorkbenchApproved20261006/ApprovedDesign/NewProps.blend",
+    "GunWorkbenchApproved20261006/ApprovedDesign/RetainedTools.blend",
+    "GunWorkbenchApproved20261006/ApprovedDesign/SceneSetup.blend",
+    "GunWorkbenchApproved20261006/ApprovedDesign/TableAndMat.blend",
+    "DungeonWorkshopFabTools20260921/Sources/OriginalGarageTools.blend",
+    "DungeonWorkshopFabTools20260921/Sources/PublisherHandTools.blend"
+  ],
+  "held": {
+    "DungeonWorkshopFabTools20260921/Sources/OriginalGarageTools.blend": "protected",
+    "DungeonWorkshopFabTools20260921/Sources/PublisherHandTools.blend": "ValueError('publisher Blender 5.0 original')"
+  },
+  "roots": [
+    "WorkbenchBuildable20260924",
+    "GunWorkbenchPolish20260928",
+    "GunWorkbenchLibraryTools20260928",
+    "GunWorkbenchLampRestore20260928",
+    "GunWorkbenchCleared20260928",
+    "GunWorkbenchApproved20261006",
+    "GunWorkbenchAmmo20260928",
+    "GunWorkbench20260928",
+    "GunWorkbench20260927",
+    "DungeonWorkshopTools20260921",
+    "DungeonWorkshopSurface20260921",
+    "DungeonWorkshopSculpt20260921",
+    "DungeonWorkshopFabTools20260921",
+    "DungeonWorkshopDetail20260921",
+    "DungeonWorkshopBenchPolish20260921",
+    "DungeonWorkbenchKit20260921"
+  ],
+  "support_roots": [
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\GunWorkbenchCompletion20261025",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\GunWorkbenchFreeCrafting20261025",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\GunWorkbenchLayoutDiagnosis20260928",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\GunWorkbenchMedieval20260928",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\GunWorkbenchVisibleFix20260928",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WorkbenchDeliveryConsistency20261026",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WorkbenchMaterialUnification20261108"
+  ],
+  "recovery": {
+    "batch": "FPSGAME_Consolidation_20261229_1939",
+    "manifests": {
+      "Bench": "21b41a3dccff95a17694806231f0751d53e1235cc92fe024fd19d99840c6405e",
+      "BenchInputs": "8cdb521e4ff2940cfbdaba7be2576222a1dc9ab2b4d50f02724f78c7fb778620",
+      "SharedInputs": "f05f8843d9b2fee08255eeeb3254cb4dc34d9387286a729cc36a57cf4fa4c9fe"
+    }
+  },
+  "inputs": {}
+}

@@ -1,0 +1,1501 @@
+{
+  "project": "HammerCollection_20261229",
+  "revision": "Consolidation-20261229-1939",
+  "description": "战锤、锤座及工具图",
+  "primary": [
+    "SteelWarhammer20261014/ModulesV1",
+    "RuneboundWarhammer20261022/ModulesV1",
+    "CommonHammerSeats20261025/StormDriveRuneV3",
+    "ConicalHammerSeat20261107/IntegrationV1"
+  ],
+  "sources": {
+    "WarhammerQuickReference20261107/Warhammer_QuickReferenceV8_Editable.blend": {
+      "sha256": "054a85018af67c191d413b9baf1e25ed8f2b6bcb8e2c28a1dbff417ae47f9a7f",
+      "original": "b3785c4ed10ed93a18972a321d7eace14f550b4ec6db8f1e8a4b498651858ad0",
+      "original_stream": "276c7dcc8f9399565060883faba32097fcbb2413a09cbabf4046fd7ac5279bb4",
+      "bytes": 90882835,
+      "recipe": "ProductionMasters_20261228/Recipes/WarhammerQuickReference20261107/Warhammer_QuickReferenceV8_Editable.blend.rebuild",
+      "recipe_sha256": "cb39e1a790ce86f40b3e8619e07ab851c55fc3abb90ca11441f5e40389ec7dd9",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/ComboV1/Warhammer_Combo_Editable.blend": {
+      "sha256": "6f7aef67ac626f14c7a5821c4dbbe05f5651d7fc2cfa60b940434f8743f62517",
+      "original": "f0c4642805c0ec3a5b7caec04fe2d3b3a2d351bff7cd371a330494bcbf409550",
+      "original_stream": "35baf0320e0241c5073df2e0cd66e0a6da93a27e333995d4eebf96e8d22b5e83",
+      "bytes": 65468858,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/ComboV1/Warhammer_Combo_Editable.blend.rebuild",
+      "recipe_sha256": "8bb0c5662e7d5f820d2c368f2301700f1dffbaf3b288d414069d3042a9948a8d",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/GuardV1/Warhammer_GuardV1_Editable.blend": {
+      "sha256": "d2a894a2acac67abf33b9d5758c16157a4a301f49efebbc880a5eb3c3e23e72e",
+      "original": "43f4c529c7327b1e86b36eb1b56488e49523d2896f3994df5e76d4f21f021b58",
+      "original_stream": "96a4d144fe7ee95569e7caf928d27bc1a3a9c44e43b8b7e99fd87347496e5c32",
+      "bytes": 96768140,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/GuardV1/Warhammer_GuardV1_Editable.blend.rebuild",
+      "recipe_sha256": "732af899b84ade72230b793204d8a504c6da42b68e55d39aeba46c60115573cc",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/HeavySlamV1/Warhammer_HeavySlam_Editable.blend": {
+      "sha256": "ccb20eb4255e65a140c0c568997b4b06815a888baea54b13b533a853318ef452",
+      "original": "f26233f7a2a3609150cf071675b2e62a5ce9f6787c131c8db7bce39a062ad674",
+      "original_stream": "5b7c9910d0710188564c62192f0e351be02cf29f27341876ef26b4426eab7e7c",
+      "bytes": 77824593,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/HeavySlamV1/Warhammer_HeavySlam_Editable.blend.rebuild",
+      "recipe_sha256": "0c819492d24546baf9f4901431ad567c19d871abb93993f371d78362b3ed8c62",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/HeavySlamV2/Warhammer_HeavySlam_Editable.blend": {
+      "sha256": "0abb6e843fe31ebdb0b8210ed3fd61e9ac1bad6f7c9ad4411e918be4d8c81406",
+      "original": "2552324d98199330708b4471956316875a889d42ae49f6f92e337b70b8291beb",
+      "original_stream": "88086d16cd91eb94d1a206bcf01eae7c50f818ccb73cf2bf296c6360eb5a4283",
+      "bytes": 77920447,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/HeavySlamV2/Warhammer_HeavySlam_Editable.blend.rebuild",
+      "recipe_sha256": "81122c07f7ac7f5c7d0c5edde5f97341315ea15debb48577c5cbbb757ad60d82",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/HeavySlamV3/Warhammer_HeavySlam_Editable.blend": {
+      "sha256": "26d1960449cf1adc46254b584aa10242434603654da871411d6e39ee6ecd8500",
+      "original": "bf0336a77572ecc63fee4b604ecad4a4a1351db2c7d8ebfcb2667e4142a60560",
+      "original_stream": "4e27c128019c6c9398ac080c879c42108a1351c61fd329b1977208e52dbb3509",
+      "bytes": 77930845,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/HeavySlamV3/Warhammer_HeavySlam_Editable.blend.rebuild",
+      "recipe_sha256": "3377948e251eeac91338e1fe46c04a67e345a3de07a190d6abc4790b700161cd",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/HeavySlamV4/Warhammer_HeavySlam_Editable.blend": {
+      "sha256": "7bf81ef9b076a7ac59725e80e0a378681596deb15b9830531ce6bd7c009de1c3",
+      "original": "d72cdd1558677a1ee71ed63b8bb13b491842e49ed8e7822312d62d9e8bc20d88",
+      "original_stream": "623a8bfe7177240a2f400aaac86ae4498dbca50d5ebb869bc19a35ed966620ad",
+      "bytes": 77917685,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/HeavySlamV4/Warhammer_HeavySlam_Editable.blend.rebuild",
+      "recipe_sha256": "59749499128c3482955d2441e1163cf30031f20f3fb7ef3ca0aad14b7cca73b6",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/InspectV1/Warhammer_Inspect_Editable.blend": {
+      "sha256": "b7a3284758dfaed5b521c91d458caf57f5b84a071c7a34e7ed5cf65240f2ce61",
+      "original": "37c1a4165096c11fdd29215e82d082344d04cd81bd9b11b8eccaedf9226e1163",
+      "original_stream": "3f626a4d616e34d974ec69d27f4487a01f2090556d8c0634923ba35dd6ab21b1",
+      "bytes": 95367600,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/InspectV1/Warhammer_Inspect_Editable.blend.rebuild",
+      "recipe_sha256": "9622a18fa2ae4f438c0bec0f4f26cb55268802a25e56b991af2941a6211ee494",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/InspectWalkSpeedV3/Warhammer_InspectWalk_Editable.blend": {
+      "sha256": "4b5f4058abafde31c474156a214668971c5ba2e5f96cf5d320b48b7c33d927b4",
+      "original": "6c3dae5e5831191cfcce593a5ef338c070c75049bbb8aa77a366eeb8d979ac7a",
+      "original_stream": "3ee0daab6b8220dfcc15a8beb6bd667bff337648515a28aa39ab8789b4294d6c",
+      "bytes": 90950699,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/InspectWalkSpeedV3/Warhammer_InspectWalk_Editable.blend.rebuild",
+      "recipe_sha256": "33d6a1f2c0f2c3660088f52efc7ffff59b2512807588d89047104394201e1489",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/ModulesV1/Warhammer_Modular_Editable.blend": {
+      "sha256": "38da661cc5529cfdabc079f6c29563de873de90791a1ce790b8f82f79b58b76c",
+      "original": "0f590911ca11aa775f7a5cd41e722fbe0628bc631259f12744983e32746d0fd2",
+      "original_stream": "5635a155bb431ca576d13a0d6fd21b6c0edcea802f8e22edb0fb1c13eda4690c",
+      "bytes": 62384423,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/ModulesV1/Warhammer_Modular_Editable.blend.rebuild",
+      "recipe_sha256": "5ff218a9c5eb395bebdd4e54510b6de3d05ecd874f8daf16af26099547ab5a5e",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/ModulesV1/Warhammer_PartIcons_Editable.blend": {
+      "sha256": "256b4d0112ee86262006c085ad533ee3ca8511a07b9c64a9530187aa1b997865",
+      "original": "2d336b18630f2ba2c1beed3f200d05f78c708863de108364ae08fa94aec52060",
+      "original_stream": "44216f7293d2e78449bbd22e8d694173f276571954e714d2256551b84568fbba",
+      "bytes": 62445132,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/ModulesV1/Warhammer_PartIcons_Editable.blend.rebuild",
+      "recipe_sha256": "2cb7a3bb97186ca65515e083d73bde9c4e35f9fee95557beed8cca90473b4336",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/NormalComboRhythmV7/Warhammer_Combo_Rhythm_Editable.blend": {
+      "sha256": "b9a4ab6524f2cbf7ccd1d4283f656727d1195b59400ba824d205fc4a5d45d020",
+      "original": "8dc3581edb5fd18f3f939bf85b94e1df8c13b6049b4b797f62193e6adce505ae",
+      "original_stream": "e4651379b3cf7484f9d27e6f485f17338729feea4ed1e003bf3226c0ff60dfc5",
+      "bytes": 112689182,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/NormalComboRhythmV7/Warhammer_Combo_Rhythm_Editable.blend.rebuild",
+      "recipe_sha256": "9e530126d860e4010c662895deb83daed9b1500c3d1b232e855677225ab3f0bb",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/NormalComboSwapV5/Warhammer_Combo_Swap_Editable.blend": {
+      "sha256": "454ae70cb6df0d7480bf02763430d60e001970d4b9e0a9dab9f0afd377a2e0c9",
+      "original": "2b8cdf44d439b94d0286691f323ed7b2cda9995007acb6001066aa1e54cc4f59",
+      "original_stream": "a6cf18318ac805c16a714ec10b544555b11711fa3ac501e6d5218d012c03afee",
+      "bytes": 89097875,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/NormalComboSwapV5/Warhammer_Combo_Swap_Editable.blend.rebuild",
+      "recipe_sha256": "b9c68e3ca4a24a819e96cdf1e737e983ec9e3b85e51e320bcd6b76d3d5761ec3",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/NormalComboV4/Warhammer_Combo_Restored_Editable.blend": {
+      "sha256": "1cc46d195ef3834611bf8f3770420305df6c5c4ae2b80efb0da334538a14afa1",
+      "original": "96a0d02af685ba0a3367a12d5db6f545275b9467f8eb5b03167541243b74cb3e",
+      "original_stream": "e88fb89ebb31f9d3e05507a36153984cf8011f7680276678e1deddc4c2072be7",
+      "bytes": 88576216,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/NormalComboV4/Warhammer_Combo_Restored_Editable.blend.rebuild",
+      "recipe_sha256": "cfe3f6e89bdb3ee80cbb1f84aa4f12378b8767e8ef18349e509bf3d0e5b51c6c",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/QuickCombatHeadThrustV3/Warhammer_QuickCombat_HeadThrust_Editable.blend": {
+      "sha256": "3284133788bf7e559725b079ec6bf52c9052fe69b7ca40958df500b4bda590d7",
+      "original": "71c1ac5cd1dda24b9722887f731d49f1057aa946f8ac842de19d96ac5d6c61d0",
+      "original_stream": "ab2a2c5329017a3d989b4c6bb0513f168d727b5c6c2375a632f473f8a11d328f",
+      "bytes": 89649669,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/QuickCombatHeadThrustV3/Warhammer_QuickCombat_HeadThrust_Editable.blend.rebuild",
+      "recipe_sha256": "40cde9f60a1622d4ff49ed1b7b40380d2691d4a5aa82c07d2161f1df87b621f6",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/QuickCombatImpactV2/Warhammer_QuickCombat_Editable.blend": {
+      "sha256": "aad0aa8b64baaacbb07ce6b84e25f2f4bbb426885e60462284992ae53ab1e5f8",
+      "original": "fdb0c7dd2b6d444b28a54727340c55e1fb9fe59498dbfc461655327e71a375b2",
+      "original_stream": "ee78178cfe9c2158b6c08f21706384e8f0276d1bcb5cfc06ae7c17f090abd7c8",
+      "bytes": 89687502,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/QuickCombatImpactV2/Warhammer_QuickCombat_Editable.blend.rebuild",
+      "recipe_sha256": "9199deb73815aa22a67f83e745bdf9586183bec361c1f33d5e70dc5613ba2f97",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/QuickCombatLeftWristV7/Warhammer_QuickCombat_LeftWristV7_Editable.blend": {
+      "sha256": "edc550f2d4f218ed4ce8b9db5ca9706d9bdb85d9221c8bf7d9981cea2b812165",
+      "original": "52f2b7340b7535c6d5add219be8e39411b92936f9674fca828c15ef5c8a30589",
+      "original_stream": "f02276871d40cbaab30086525beb233d6fc8c3a6115d391e1acdea552aceb3bf",
+      "bytes": 89745273,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/QuickCombatLeftWristV7/Warhammer_QuickCombat_LeftWristV7_Editable.blend.rebuild",
+      "recipe_sha256": "1a2da3cd1c681cf919d3e88507c9a508e17387dfe1facbd8b099d4c9945390bc",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/QuickCombatReachV6/Warhammer_QuickCombat_ReachV6_Editable.blend": {
+      "sha256": "3f52a3565cee6e6ca6a58e4cdf4c1d4be8aca7973ffef0ba1af81a501ccda322",
+      "original": "cb234a3c02bffd3935df76b9a6d8f2a9a25f2f22f1d9acc75616d45ef9bea16c",
+      "original_stream": "e0df705bf1d959302450eaaa676a1228ff3dd88ccc569e863dbeb5dc56ac2d96",
+      "bytes": 89649299,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/QuickCombatReachV6/Warhammer_QuickCombat_ReachV6_Editable.blend.rebuild",
+      "recipe_sha256": "12dae5567443f912b2c002f0b263b295a28f61b0bb225a9422d30e15848275bd",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/QuickCombatV1/Warhammer_QuickCombat_Editable.blend": {
+      "sha256": "bffedf57b27d1038018d33656af5fa3a76314e786ddc2e7be3956789b9219bde",
+      "original": "7b09aebd0b6010b650dbf62e495be450d6f085ce9c59e9dada97bf92831acafe",
+      "original_stream": "bb3df1d31d1a8af834d4ae039ae32ed10cffc8c95a4d9958856a37bb002e0252",
+      "bytes": 89686810,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/QuickCombatV1/Warhammer_QuickCombat_Editable.blend.rebuild",
+      "recipe_sha256": "1eeaf9ac2e5c79a26ccd1459f6c38b13392d8958917bcfe6dd2827c7d7e3da03",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/RhythmClearanceV2/Warhammer_Clearance_Editable.blend": {
+      "sha256": "118d7b749676697406e1ad20ce4e90a466380065fe0b112e6e6ef463597ac666",
+      "original": "2eea6d2f47e7bdab4b09591fa9a5286394183d832026f482986b2ebf276c882d",
+      "original_stream": "1ec50d0e979e29404846b7e9e89aa5503e4e20e1e118bd1e8a8a125f589df625",
+      "bytes": 68982599,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/RhythmClearanceV2/Warhammer_Clearance_Editable.blend.rebuild",
+      "recipe_sha256": "a39857a6c576b04db5e11b1ba896e06b9c7ff6f78f1215901e489fd19e88198d",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/SprintDragV1/RigSource/SteelWarhammer_Editable.blend": {
+      "sha256": "30533bac03fa7c53b8159edd901aef4836dd7b3d4961ace1251e728aa6f57594",
+      "original": "9aca2f0ce1aeda9db6f99ee8ea20df9ca71b627b7ad5d93fc9d513b80cfa33eb",
+      "original_stream": "78277bcd22876cbbf2038f78936a6222c070a40a6142a2f91232bdccf23d2de5",
+      "bytes": 63208801,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/SprintDragV1/RigSource/SteelWarhammer_Editable.blend.rebuild",
+      "recipe_sha256": "e33bd96b858a28807a2ef08b4d690c29574e4459a0587ec309b948107cc61509",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/SprintDragV1/Warhammer_SprintDrag_Editable.blend": {
+      "sha256": "b8031b91947ecdc1571cb123b1ab4dd90a7a5ac59e993c500369ef2c2ca024b3",
+      "original": "2ce403be1246867f24ed219c4e3da6cb624c44745ee95b0dd81a3a27c9a9dfba",
+      "original_stream": "0ceac50d5b31bb069d264c3539f55e511699f709575954f0c79fe4fe161a2ca3",
+      "bytes": 64370681,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/SprintDragV1/Warhammer_SprintDrag_Editable.blend.rebuild",
+      "recipe_sha256": "819754a1819301aa536542768d5f890a4c0cc902b88fe9f0b04b50e0255cb5b3",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/SteelWarhammer_Editable.blend": {
+      "sha256": "289da25241f51cde71722e15009275b065857ed3d1e579627da43bc506a2cc10",
+      "original": "14826109c3851c828d3a60610a27194025e2c318bae642ef26d7af3364f32e11",
+      "original_stream": "1a565bcb55f7691f849eff2de9a5ff89a85e91ae584ae871d04fbfb5eb103f32",
+      "bytes": 63337907,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/SteelWarhammer_Editable.blend.rebuild",
+      "recipe_sha256": "0f4d9822676c18bb17092e9d90486dbdd1cab442206d3a3ca83f68c8bcfc4032",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/UppercutIdleExitV3/Warhammer_Uppercut_IdleExit_Editable.blend": {
+      "sha256": "4f37100ebbb5a25302bd48954edc22bddd3c3e12db01127f1aa96f2c1c220c0f",
+      "original": "2e8f599c6aff54572a1b0d19e5b0524dcaf226115a48f06b8423b976041f862d",
+      "original_stream": "ec1aa6cf45ff4234f4bc8403279b87e2478c24172a2e267c22d1fd9bd81daee4",
+      "bytes": 92736108,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/UppercutIdleExitV3/Warhammer_Uppercut_IdleExit_Editable.blend.rebuild",
+      "recipe_sha256": "3d5f48f2c9281dda77e5bc4aeaa032869501cf4e9a604a07739980d692025a4b",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/UppercutRearHighV4/Warhammer_Uppercut_RearHigh_Editable.blend": {
+      "sha256": "a131d438f6f7c17230b1e079417177f689ea7a440b3994e00399369193cb0ae9",
+      "original": "5be4cab572ee46fc7199481dbb26d0a2ef8a598f84d059ee1e3736d5c7f0f2a0",
+      "original_stream": "beb97e171d29c865223999802ff05ee62b6b911b558e85a24ae7d6d5df5674d4",
+      "bytes": 93495531,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/UppercutRearHighV4/Warhammer_Uppercut_RearHigh_Editable.blend.rebuild",
+      "recipe_sha256": "009e96eaa0dd761d997f794ee9414243c6936049b08110661ec43d2a627c85ec",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/UppercutRightAnatomyV7/Warhammer_Uppercut_RightAnatomy_Editable.blend": {
+      "sha256": "81a2aefeca17e5ac66e83bff146fb2e01750ce86a03f6875fbf976c9067036fe",
+      "original": "3de9f17a637bd46efe7b9af858251a107edd18de05f2c6217817dd9c1361b60a",
+      "original_stream": "fe856d0e1d636e0267a9d3c5352827d7f831dd820c970ba85a7ad50061b5aa96",
+      "bytes": 93337006,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/UppercutRightAnatomyV7/Warhammer_Uppercut_RightAnatomy_Editable.blend.rebuild",
+      "recipe_sha256": "d5baefd173f407fad7be76dd6dee5f7cdfca4bef064a0600863c61ae377737c2",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/UppercutShiftWristV5/Warhammer_Uppercut_ShiftWrist_Editable.blend": {
+      "sha256": "c78b2097069b1cf7fff06e80d3db6682c0ef887a6165a59ea7e5c20da4cad30b",
+      "original": "aa856f96bb9c78aeb197cca4228cc121d97eb434263a53a695826bcfacecf145",
+      "original_stream": "95f334399804dc516691c82bb2e4ae44779521b81af7352892a2a2ffa5cc49c9",
+      "bytes": 93119424,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/UppercutShiftWristV5/Warhammer_Uppercut_ShiftWrist_Editable.blend.rebuild",
+      "recipe_sha256": "0d4f9e61909e5528083d7febbc2aa73718f3833676ed29d61f0bfec8342486e9",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/UppercutTiltClearanceV6/Warhammer_Uppercut_TiltClearance_Editable.blend": {
+      "sha256": "e717ff9c854290d0ccda5c9226e80be5acb3f900f239abe4b8243cf65fbf535b",
+      "original": "4bfe8e52698e8e0e32dfe1f0997b6a9a64cee4d3080c5d3cf123bbe570ea9274",
+      "original_stream": "b695bdf5619206ef37c6e2595d42c5eb019254b7977b5eed8abb8e9a2227affe",
+      "bytes": 93133235,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/UppercutTiltClearanceV6/Warhammer_Uppercut_TiltClearance_Editable.blend.rebuild",
+      "recipe_sha256": "e0328ea33ebeae9b363af6dc64fd10113f1b6c9ed1e6033a81a9f739a08927a2",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/UppercutV1/Warhammer_Uppercut_Editable.blend": {
+      "sha256": "fc7cd1d8f319d893acdecd1802231b536bf1f420579647663de0f5ca34e207d7",
+      "original": "91d4cab4c42eef40db71fa4025dda605628a82470a2593af705d5153731b9480",
+      "original_stream": "f153a6f28b8e81875158fbb5f0bf4e60ca1b4b1ae70dc5ba77a52473f9663a0c",
+      "bytes": 93708693,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/UppercutV1/Warhammer_Uppercut_Editable.blend.rebuild",
+      "recipe_sha256": "0780f2e43ffd6822666387517c9569faa0cb2a77d38f2f5d78a23a5b3a6e4e29",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/WhirlwindDropV6/Warhammer_Whirlwind_Drop_Editable.blend": {
+      "sha256": "58eaca34425a28f0884208d105aec316627c3290a35eeb1b2b6cf430e680d724",
+      "original": "fb67f9c621035f1f2a300c1a2ea54531a20bb7d18212206dd8e97517975efe0e",
+      "original_stream": "61e49d3dd5dbc1b87c56c145667fe2ddbe20e026abea402e66776c6a90406a5e",
+      "bytes": 92671473,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/WhirlwindDropV6/Warhammer_Whirlwind_Drop_Editable.blend.rebuild",
+      "recipe_sha256": "977b610e2ea3ed84c0d52572efc0cff2ff19a68b2b8b2191decc1ff7477cb04b",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/WhirlwindEarlyReleaseV7/Warhammer_Whirlwind_EarlyRelease_Editable.blend": {
+      "sha256": "7b4be5fb748571c7e7820d5ad218c4e6c9bbb98ed9238f83f180d760216a0823",
+      "original": "94e0dfd2fa833a2f86ad5767037abb395913ff1284fd75ae5c68d0867a99aabe",
+      "original_stream": "de8c2188d2a1f66f74b4a7f38c9b5724669034bbb51ff5194eb35dcdbc418388",
+      "bytes": 92644610,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/WhirlwindEarlyReleaseV7/Warhammer_Whirlwind_EarlyRelease_Editable.blend.rebuild",
+      "recipe_sha256": "1245a31cac5a6fb887de44d0838c9980133da7762a60320e84e79024f8071285",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/WhirlwindFlowV4/Warhammer_Whirlwind_Flow_Editable.blend": {
+      "sha256": "6fa32b207693c15fe6ead6b5f62a6f70602a44cb655184a7d02b1d412fffbbd4",
+      "original": "a3858ca3cfa5dae79b9fc93868d17ad105bb799f0c6911e705df12d18718234b",
+      "original_stream": "a8d51440b6097b29c20fae92e850e79f083bdda274a9ee3edd22ed3ecfd9292a",
+      "bytes": 92655709,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/WhirlwindFlowV4/Warhammer_Whirlwind_Flow_Editable.blend.rebuild",
+      "recipe_sha256": "758fc145513c6ad59c03b59f042c68833982aba2d04eaea02093d054b6163ef4",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/WhirlwindGripV2/Warhammer_Whirlwind_IdleGrip_Editable.blend": {
+      "sha256": "2285bb05f2ab49b2ff3cde786f16fd4ed1266e34655832d616f8b8666ce04ccc",
+      "original": "76265ffc6935048c549ee2ad23082e1f5f0e57d21d2e98ad4ebbb65eadd1ad0f",
+      "original_stream": "5035b6772e119af390490fae336611e903e4eb43a9161ed959cf532950c282f2",
+      "bytes": 92551029,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/WhirlwindGripV2/Warhammer_Whirlwind_IdleGrip_Editable.blend.rebuild",
+      "recipe_sha256": "8afa12c6f628e317c24b43759df858d48acd3524aee4b9c73e2cfdcda2084a91",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/WhirlwindHandoffV5/Warhammer_Whirlwind_Handoff_Editable.blend": {
+      "sha256": "37097fe4e49ef4b8fc9ab03bfd6fbba3a5674fe474615a94f77dffd2ad99fab9",
+      "original": "e71a739b9b9c6c12e08edbb288c8af6133bbfaa13679700cca9d69a6315a16d4",
+      "original_stream": "0bbb415636fa4694f5b3527ce91fdf258a0cb1d545aca2f4512e3616936f29e0",
+      "bytes": 92666485,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/WhirlwindHandoffV5/Warhammer_Whirlwind_Handoff_Editable.blend.rebuild",
+      "recipe_sha256": "b52728b484c74166480fd5c78982462bde5005fb61111ce5b609410bf806016b",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/WhirlwindInertiaV8/Warhammer_Whirlwind_Inertia_Editable.blend": {
+      "sha256": "1d1e1c709d30cc2e4be81d4b2a4499747d5689e0a0c58acbc20c051122398015",
+      "original": "c81511c67b26818570c8da6a7a225446e37ad1c84d222d0697bef281fc9caad0",
+      "original_stream": "75d4bb0fbf09e534d5a94c157edd3a8f3782778f947b59ac9eb35980ceb025e6",
+      "bytes": 92645638,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/WhirlwindInertiaV8/Warhammer_Whirlwind_Inertia_Editable.blend.rebuild",
+      "recipe_sha256": "36489fd939323430a835ed4e5f960730a50d27c6b604622ebe315deb592a7d17",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/WhirlwindReleaseV3/Warhammer_Whirlwind_Release_Editable.blend": {
+      "sha256": "67c5759c982e91bc5fd26da78588bb1ccc169fdbe22f1fba9b66ff779c6fc125",
+      "original": "2da18a5df3967843b8fba2a7947936819610a7f50a8e3f60177e5cfc7d57fa28",
+      "original_stream": "b1bf88f8250e384351d07c13db116d9aa22fdc89237a8c09a72e527751478c60",
+      "bytes": 92596401,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/WhirlwindReleaseV3/Warhammer_Whirlwind_Release_Editable.blend.rebuild",
+      "recipe_sha256": "e5cdd2a970675bfcd9a0f51939227724fda1942f152d142754f06ee733c1ea78",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "SteelWarhammer20261014/WhirlwindV1/Warhammer_Whirlwind_Editable.blend": {
+      "sha256": "e3a6b6d11d6baa179e60e0e414cb9747a9310bd29030788450df86ed518a0bf7",
+      "original": "5c18e7b04f018df5a3ba6e6376522fbc8712984133b8264ce0624f07f5d2c549",
+      "original_stream": "42dcf928dafc7ab1145d581567db975014bd220f30e4f486fcf0aaabd0ea314f",
+      "bytes": 93041929,
+      "recipe": "ProductionMasters_20261228/Recipes/SteelWarhammer20261014/WhirlwindV1/Warhammer_Whirlwind_Editable.blend.rebuild",
+      "recipe_sha256": "6bdb5ef8306d9103b7274e3c275bf087acd7b9f1865d2e080ff8fc21c9c2c548",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "RuneboundWarhammer20261022/FinalTollHammerHeadV1/FinalTollHammerHead_Assembled_PBR.blend": {
+      "sha256": "c095c3b757bb4543dff5a4ee0868089c7f56c8330de2d84ccce9ae6006561175",
+      "original": "9d38029e063ac1651bce1bce22823a6974a5eaeb3632af3e6f81c30d25b31498",
+      "original_stream": "874b24ca752759903b5f13692016320ba8ef95bef3649d6f91fee1de7193ca27",
+      "bytes": 14253191,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/FinalTollHammerHeadV1/FinalTollHammerHead_Assembled_PBR.blend.rebuild",
+      "recipe_sha256": "b672386d5aaf56d2f77d67e7f8267d7a81802fa0d7feaa7ed8b56a1c2ea6cf71",
+      "images": 6,
+      "dependencies": []
+    },
+    "RuneboundWarhammer20261022/FinalTollHammerHeadV1/FinalTollHammerHead_Editable.blend": {
+      "sha256": "59726be36e9b46cd5f6ade7125187c599c4d91c4ca141ddd75ba7aca2fc8cbe8",
+      "original": "ea286b58ef9cec5dba858a4ad279b95cf4904890a18100df88ae62228a6ac950",
+      "original_stream": "380a354762da057f65f50123138a041f6586bac8b0d0ffc5573e35d96ffc844a",
+      "bytes": 11022531,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/FinalTollHammerHeadV1/FinalTollHammerHead_Editable.blend.rebuild",
+      "recipe_sha256": "0fcff85b3f18bfaaf3698fc5f4eec08f2df8b046ec2ac9adcab4c462010e841a",
+      "images": 3,
+      "dependencies": []
+    },
+    "RuneboundWarhammer20261022/FinalTollHammerHeadV2/FinalTollHammerHead_Assembled_PBR.blend": {
+      "sha256": "7485f5ef47a15c9f99ee9a2b5d8bf4efb3e899ce8b2f72c1b296bae8b5fdd586",
+      "original": "8b9fdb69d72dc568c4cd43662ec944ff1bff82fc6628b475be2f440ab47b67bd",
+      "original_stream": "21b5ea2d02dc8e5688d39f8941f8befc8a34ebb7714877dcd0e8cc339ae9b2da",
+      "bytes": 13905875,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/FinalTollHammerHeadV2/FinalTollHammerHead_Assembled_PBR.blend.rebuild",
+      "recipe_sha256": "626bd067d149889f0470074608e1481b1f19aab9789f70bb43117582ecbd6dda",
+      "images": 6,
+      "dependencies": []
+    },
+    "RuneboundWarhammer20261022/FinalTollHammerHeadV2/FinalTollHammerHead_Editable.blend": {
+      "sha256": "76e523df15aa64978d74a34b3aad69f7cd1520114c2c3a1582afc1bc5d01e003",
+      "original": "423e7fd261a50363bfdd5ffcf564247ca368625d74b041f76bafbd2bb6c67829",
+      "original_stream": "8069939f2e47b470ce5355398f49ee0d3bee58331a1db41f13a0399908cceec1",
+      "bytes": 10942641,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/FinalTollHammerHeadV2/FinalTollHammerHead_Editable.blend.rebuild",
+      "recipe_sha256": "d9e332e2a143775cbadb7e337a42336be813775b76b310589752e39ddeb1df75",
+      "images": 3,
+      "dependencies": []
+    },
+    "RuneboundWarhammer20261022/FinalTollIntegrationV1/FinalToll_DoubleHeavy_Editable.blend": {
+      "sha256": "a9dea76f20a8393ef360896bb7f10aa805b29aa4aa7b2fe31500c3d34d7bc047",
+      "original": "b369899aeb878361bc4e27a776381f8f859fcac1cab0ba611b70bf33801cb812",
+      "original_stream": "c00c125a5d6216ec9c64154547b2eda602b887009ea03afad85d54974e0f0630",
+      "bytes": 95883064,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/FinalTollIntegrationV1/FinalToll_DoubleHeavy_Editable.blend.rebuild",
+      "recipe_sha256": "994a4cc48f81c46252ff06660ec2b4a5197b3db54d1b7c19ab3344a396c39878",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "RuneboundWarhammer20261022/FinalTollIntegrationV1/FinalToll_ProductionIcon_Editable.blend": {
+      "sha256": "d10350ed65e619d8913f7ccfc22f371a8973c6652493d8ed28a397ecde1349e2",
+      "original": "21cea8385adc697c53391262aea9aa90c045e4f9751650bf6285d8ace3d7cd6e",
+      "original_stream": "5a8afbfb83755ebc2f9358dab1a9a040e72918fd3b04071ea6dc6abe35fc233b",
+      "bytes": 3943575,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/FinalTollIntegrationV1/FinalToll_ProductionIcon_Editable.blend.rebuild",
+      "recipe_sha256": "70f13f6998f376e16b2750348502cf444cc5b1ac816769725054d106d44c2136",
+      "images": 6,
+      "dependencies": []
+    },
+    "RuneboundWarhammer20261022/HeadRunePBRV3/common/RuneboundHeads_NativeRunes_Editable.blend": {
+      "sha256": "69b2bf5a1f8857f737dbd645724fd956a82a2951d3055c3f3d5d656832e8f435",
+      "original": "b24f881295061fe66f39b83f0c5e0fa6939f7e01cbef710f088ed72f6312b7b0",
+      "original_stream": "b84f92198f20857edcea9832dada75b2c090531c00eabc1af004a7ac94bd2ac0",
+      "bytes": 4876572,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/HeadRunePBRV3/common/RuneboundHeads_NativeRunes_Editable.blend.rebuild",
+      "recipe_sha256": "34566be5fc3f769f2191288f99a62ba0d136b008bbe8e0fd1fb99b92705603f2",
+      "images": 40,
+      "dependencies": []
+    },
+    "RuneboundWarhammer20261022/HeadRunePBRV3/final_toll/FinalTollHammerHead_Assembled_PBR.blend": {
+      "sha256": "332f2df2bb7dec9f9c616d0a8051d04f853340710115dba4845277a5d85127bd",
+      "original": "84bd03e567da0b0e6a7d926e130cdb77341613da091b4a8510733965dc1af82a",
+      "original_stream": "6b53c9c0dc75f8cce7dfade31693e79a49cdef9e84fc1c5946986f344b439826",
+      "bytes": 52403887,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/HeadRunePBRV3/final_toll/FinalTollHammerHead_Assembled_PBR.blend.rebuild",
+      "recipe_sha256": "c298b580201d61cdba259f9798efe10747c862697447f1a7236c5617aa4ec6c5",
+      "images": 7,
+      "dependencies": []
+    },
+    "RuneboundWarhammer20261022/HeadRunePBRV3/final_toll/FinalTollHammerHead_Editable.blend": {
+      "sha256": "5599061742c17b7f739c70554fb1d4d0c7181bbc3cb9424979b38cd72e9c2ce3",
+      "original": "a5987b1a2e5971cdd2308b8d14b4718359e07840edb0b6cccaede7ec46610b37",
+      "original_stream": "8c38f22060b68128b181afdcce7ec3b4e7693addef7bfd98c156d6728ccc7c8f",
+      "bytes": 10951827,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/HeadRunePBRV3/final_toll/FinalTollHammerHead_Editable.blend.rebuild",
+      "recipe_sha256": "c52247f7c219e9a62c5a0f3ae4e40f7f1b366031a755807f29394666fc434480",
+      "images": 3,
+      "dependencies": []
+    },
+    "RuneboundWarhammer20261022/HeadRunePBRV3/star_oath/StarOathHammerHead_Assembled_PBR.blend": {
+      "sha256": "779123c400bc52e60f0a1e1c4d5cde025896453f686b059b52fcdad1ccd444e5",
+      "original": "e3c0acdefbb108a88546d988a815948227fad82612915a5bd1e606ee9edd04f7",
+      "original_stream": "e8a8c290953d527cc4cbdf62189857bf8b71e7c57edd8ba57e80dc7eb59f80fa",
+      "bytes": 64067400,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/HeadRunePBRV3/star_oath/StarOathHammerHead_Assembled_PBR.blend.rebuild",
+      "recipe_sha256": "72a897ebc8ca32da2dafec43e93314daed0ac8842c700b5d54ba3086ee885ce5",
+      "images": 7,
+      "dependencies": []
+    },
+    "RuneboundWarhammer20261022/HeadRunePBRV3/star_oath/StarOathHammerHead_Editable.blend": {
+      "sha256": "6978f8f5ca3543fa170105ec2f9f4b62eae9e2b865b4d60049fa687747c209cc",
+      "original": "c1820752ca8871fde2cde8e719b3a2d984e718e58c4180e94c063dba245bbe11",
+      "original_stream": "ec2fcf803d01e9135adaadac1532f582c4ef5a455c2ff9bf2d5f72c40716dda6",
+      "bytes": 11481818,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/HeadRunePBRV3/star_oath/StarOathHammerHead_Editable.blend.rebuild",
+      "recipe_sha256": "2d1cccb6128d9b1403316ef2cf94d2030b5cd424dfe308f230a33ed9c870fa6a",
+      "images": 3,
+      "dependencies": []
+    },
+    "RuneboundWarhammer20261022/ManaOrbPommelV2/ManaOrbPommel_Construction.blend": {
+      "sha256": "37286748ada55994bcb15c8369df3485205c2aa6f76921c3f95581bd05267371",
+      "original": "4649dd005c22110a0458574f32289b5df7f56a916110ab2d9dd0c37675313eed",
+      "original_stream": "d54707e4d49a5af5b176528d2df2f84c48bf2b6413616ff085c2cb8b9da64168",
+      "bytes": 11609647,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/ManaOrbPommelV2/ManaOrbPommel_Construction.blend.rebuild",
+      "recipe_sha256": "0e2655ddab16e8ea273edcef89abc2b43ab999a0074c4768e96ea54728eeac6d",
+      "images": 3,
+      "dependencies": []
+    },
+    "RuneboundWarhammer20261022/ManaOrbPommelV2/ManaOrbPommel_Editable.blend": {
+      "sha256": "be9b3c292313f7a10a7bcd8df4d596ba1e11b947dfdd1360616d0f2dbeab0931",
+      "original": "0ac00086ac5b6a8c00ecec443f1703466053e263d5ebbc4a711270a3487cddca",
+      "original_stream": "09431e5f65a5be8c1e1717f9830fbb905dcac9a18999ff45a18b7b825e1cb256",
+      "bytes": 3442559,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/ManaOrbPommelV2/ManaOrbPommel_Editable.blend.rebuild",
+      "recipe_sha256": "a8afbbadc971d9b79abcc0704f2d7426c0b00248dab9f79cca8f2ab437846060",
+      "images": 6,
+      "dependencies": []
+    },
+    "RuneboundWarhammer20261022/ManaOrbPommelV2/ManaOrbPommel_IconSource.blend": {
+      "sha256": "f90fe7f82d45538a76b80ed9960d843b7cd7ea512f14002ec79f727721a0247e",
+      "original": "066c3fb2d3f2703babe6aa7a9f79b9aeb3873a3dabf254ec215f66a5ea6e78ca",
+      "original_stream": "ecce100f4a6cd8fc9e038620fc8fd01e62503155c0e794c6aff67c0937637b52",
+      "bytes": 3429112,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/ManaOrbPommelV2/ManaOrbPommel_IconSource.blend.rebuild",
+      "recipe_sha256": "dc6c01f4b9117f1938370cd05eced9adbd5e533af3c59f41e6595181ffe598ee",
+      "images": 6,
+      "dependencies": []
+    },
+    "RuneboundWarhammer20261022/ModulesV1/RuneboundWarhammer_Modular_Editable.blend": {
+      "sha256": "23d47ae9d30d110c61abca6c6fa52fce91d74c4aa405c1ce9610e09343709d96",
+      "original": "fa8125392efaf02d3d7f2ea08eb2af6fe3af777f3854871641920258bd68d6cd",
+      "original_stream": "e0dd6cbda2611e6f23285605e14403a7f575646940a2ae32900a65375e287ece",
+      "bytes": 64643980,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/ModulesV1/RuneboundWarhammer_Modular_Editable.blend.rebuild",
+      "recipe_sha256": "b468ec9b1f6474cf68087f3f54f6794e86c7b40de949556d5470a6ef17bb24b2",
+      "images": 6,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "RuneboundWarhammer20261022/ModulesV1/RuneboundWarhammer_PartIcons_Editable.blend": {
+      "sha256": "b63eddcbb0ae87f573bb6319cc93b18f156034f8069bdeb540515f2d70f64565",
+      "original": "8b53b94fbc4dfd46a7d673acc45862b425fe1082842803a9d83f2724fdc2f7a2",
+      "original_stream": "fdf40e4a0bca63afabb7c420c838ced39973bf63c25b5180f861227e4f472fae",
+      "bytes": 64698145,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/ModulesV1/RuneboundWarhammer_PartIcons_Editable.blend.rebuild",
+      "recipe_sha256": "141210b30e08a61fd0d4e439d2b9617643bd1cfb5f04437c86390756dbfed484",
+      "images": 3,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "RuneboundWarhammer20261022/ModulesV1/RuneboundWarhammer_SharedParts_Editable.blend": {
+      "sha256": "31f7587e40d2fb00285d670683541dc8681c95ebaf830f037df68a5fbcbaacd2",
+      "original": "52b35d01999cfa6537b29f64318cc0bfe0a0f24a96aeb204be590d60116f4bd8",
+      "original_stream": "0845f4dafb64361a9b576a6e9ced0def36967cef4a7e62a571bfc6c38ad3899b",
+      "bytes": 81882558,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/ModulesV1/RuneboundWarhammer_SharedParts_Editable.blend.rebuild",
+      "recipe_sha256": "14fd69e3e192a9a20602f658e99c003fd20bbe41901d4f4b77fdad5c543be1bc",
+      "images": 126,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "RuneboundWarhammer20261022/RuneAndBellRefinement20261024/FinalToll_ProductionIcon_Editable.blend": {
+      "sha256": "d4fb8677c4afc37a532e805e6f392007acb4bc54d462ff6ef287ad0f49fed6a6",
+      "original": "4a34040e09a54185bd45acdfbf1fa9ee47b51ae4f6bd1998be1ae106b5707c69",
+      "original_stream": "239a2e0a36f58e2a5914708b0a886aaf924166fe68747f651542c112b28c7d13",
+      "bytes": 3596244,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/RuneAndBellRefinement20261024/FinalToll_ProductionIcon_Editable.blend.rebuild",
+      "recipe_sha256": "2bb895d29b4f483098a80f3eaea6af6c8e08c0a04e4e4ad788507263b3cfa291",
+      "images": 6,
+      "dependencies": []
+    },
+    "RuneboundWarhammer20261022/RuneboundWarhammer_Editable.blend": {
+      "sha256": "24251564dc0eaf040f413216f789a824d3aabc6074af9300778f0001edab5159",
+      "original": "c583ab1314c6dcad7c47a498652c399653c0488e5e25db2ed43aac65c2ad699e",
+      "original_stream": "b1a6c3e3a4ad8e7d3621eeded163bbb4af8d1301b622bdd677fc5df54b184af6",
+      "bytes": 62625044,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/RuneboundWarhammer_Editable.blend.rebuild",
+      "recipe_sha256": "1b3202bd00c4b8391ad3efd3a165d175ef48c7c4dd704a1a891c6c9a5b44d95e",
+      "images": 6,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "RuneboundWarhammer20261022/StarOathHammerHeadV1/StarOathHammerHead_Assembled_PBR.blend": {
+      "sha256": "93864285f164a69cccff0e5aa31d741d4c7586d0c1e428648844799802d47fd9",
+      "original": "234a8bb311565b13cad796e316abf12a3b48e6ecfba0f8e2e09729158631641a",
+      "original_stream": "d05691456da4a966da21a8e2e499705e0fcaa2ab3bf796eae9f4da5a7dd569ee",
+      "bytes": 19622375,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/StarOathHammerHeadV1/StarOathHammerHead_Assembled_PBR.blend.rebuild",
+      "recipe_sha256": "ec0103493bd235ef516bc21332444a8d541a8ff06396e747a8ee73d2e8550c17",
+      "images": 6,
+      "dependencies": []
+    },
+    "RuneboundWarhammer20261022/StarOathHammerHeadV1/StarOathHammerHead_Editable.blend": {
+      "sha256": "d890ca49b0b703d54d5e8cf6ac58cffe31785e2e3162f1a6353588dcd579a603",
+      "original": "bff37708485472b63d2f4ba114af81938521f458a5453bea1d34804676b6ce90",
+      "original_stream": "8ef993327de939f5886777498c58bca07eead923f1878a3e42cd6c80450924b8",
+      "bytes": 11472108,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/StarOathHammerHeadV1/StarOathHammerHead_Editable.blend.rebuild",
+      "recipe_sha256": "96d7a3dfa296ad662980711e55d554cfc3c2a46134d9a8cef0e1bee6427ef45a",
+      "images": 3,
+      "dependencies": []
+    },
+    "RuneboundWarhammer20261022/StarOathIntegrationV1/StarOath_ProductionIcon_Editable.blend": {
+      "sha256": "194d31705c9cb4fb21dad7cc91ef2b561e5ef4b838025e6ca23aaa3b2ce2553d",
+      "original": "97cfbf53bd78eb72ed36ace01ed6c114539fea0040d56138536d03579ed8d194",
+      "original_stream": "91f909f991d6fe8764457c1c97e1c92465073d1a383b36ab53df06167d774903",
+      "bytes": 9309645,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/StarOathIntegrationV1/StarOath_ProductionIcon_Editable.blend.rebuild",
+      "recipe_sha256": "f9afa2c1504a645950cc91045e0e93b8912b38c46cba2c5b69b71f171116c522",
+      "images": 6,
+      "dependencies": []
+    },
+    "RuneboundWarhammer20261022/StarTideCoreV1/StarTideCore_Construction.blend": {
+      "sha256": "6af1bb61f352146c191f126be7d50f1db72624e912f18c8a1ff9349bf3df954b",
+      "original": "dd022b4e19d0b51b8aee149af6e310f153c387f5902a40d5806520ba3934e536",
+      "original_stream": "702ac6ba1b3905c3df54dab7d950947b354e4717fa36ed2aecd19afc6e8dd024",
+      "bytes": 12310211,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/StarTideCoreV1/StarTideCore_Construction.blend.rebuild",
+      "recipe_sha256": "190aee9224cdf4a74f9edd235cf8263a4fccf225dec0f09e3c3da37e0a80e0e0",
+      "images": 3,
+      "dependencies": []
+    },
+    "RuneboundWarhammer20261022/StarTideCoreV1/StarTideCore_Editable.blend": {
+      "sha256": "e6be98bde3508c93d32ce40ef0306df2bfebdf775c38ee98da7d3a9928f9707e",
+      "original": "10d01c2bdd879d7a18a667417bab1e4f2ff0a268eb1573fd2c98fe8a102e3a3c",
+      "original_stream": "96594080e6d08ba490883e274a9aee076e3682859914eca905c03532477d9333",
+      "bytes": 6664450,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/StarTideCoreV1/StarTideCore_Editable.blend.rebuild",
+      "recipe_sha256": "33139d5c197a1f2059027e80764e0b4a36635b436233d6764796b7788c73d13f",
+      "images": 6,
+      "dependencies": []
+    },
+    "RuneboundWarhammer20261022/StarTideCoreV1/StarTideCore_IconSource.blend": {
+      "sha256": "4710bf2b2dd447685102d8bfd0f638a9fa4ffe5ec3a42e8982d21c7bb15a9ba9",
+      "original": "cc809d01a80bf318d5b4f576711312f5854a49122179c8c648cf93c4c9e82588",
+      "original_stream": "b0c632272e304b46f12016bfb34a7315bab681f12dfb05d782d66bd56522ca1b",
+      "bytes": 6647661,
+      "recipe": "ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/StarTideCoreV1/StarTideCore_IconSource.blend.rebuild",
+      "recipe_sha256": "776b87f155c32a7c6857c4ecccde5fb4bcde75dd1d155045bfc1d98bb03dbaa9",
+      "images": 6,
+      "dependencies": []
+    },
+    "ConicalHammerSeat20261107/BuildV1/ConicalHammerSeats_Editable.blend": {
+      "sha256": "737c8611bc315deac1ffd85e5dd210eb2cddab5d1679495b7036ef8a17506da9",
+      "original": "9e541aa5c5cb128c60a13f8daed96eed29e72d7e332e859811ea21349c9205ef",
+      "original_stream": "9df929a5da989b878c4d5017c3abdb06eeb39b4ff5e13f203bd4785eed76e4e9",
+      "bytes": 30240340,
+      "recipe": "ProductionMasters_20261228/Recipes/ConicalHammerSeat20261107/BuildV1/ConicalHammerSeats_Editable.blend.rebuild",
+      "recipe_sha256": "3b04b0349650b1f3e154b378116f9a96901e67ab13549470455f114a58749b71",
+      "images": 9,
+      "dependencies": []
+    },
+    "ConicalHammerSeat20261107/BuildV1/ConicalSeat_Runebound_Construction.blend": {
+      "sha256": "2eb0476c443c0a75d62c94b8ccdf63e4030dc4d6846eb6d6d5b34dc35bfc613c",
+      "original": "9a229d83b35a3d57b1983255f1a99499bceabe2864bd0bf91f74fce177d29259",
+      "original_stream": "81ec9f38d2e7046b3962e21f1b977dbef2af57b56cda6da2917c7ddaa33b5845",
+      "bytes": 7385525,
+      "recipe": "ProductionMasters_20261228/Recipes/ConicalHammerSeat20261107/BuildV1/ConicalSeat_Runebound_Construction.blend.rebuild",
+      "recipe_sha256": "e46db7d54fdc4cf139536e9152183d9d0cb43acb24e808f008c1bbc1b2e3743b",
+      "images": 9,
+      "dependencies": []
+    },
+    "ConicalHammerSeat20261107/BuildV1/ConicalSeat_Steel_Construction.blend": {
+      "sha256": "2afb2901393de32bff480e5dd6ec167e52398aa4ba024a1648ae35dd6453c54d",
+      "original": "eb30d4b08fd73f3076470dd57fd37baf821560fb78bcedd66a40bff76c55a2fc",
+      "original_stream": "c62c0765c00777c7c1fd3519255a880d5412630904686cad2955d5432378a02e",
+      "bytes": 5707006,
+      "recipe": "ProductionMasters_20261228/Recipes/ConicalHammerSeat20261107/BuildV1/ConicalSeat_Steel_Construction.blend.rebuild",
+      "recipe_sha256": "0f2da164ce219f5caeef5c1836a47f9c3755d3a5c0df011552eba91eb10f9dcd",
+      "images": 6,
+      "dependencies": []
+    },
+    "ConicalHammerSeat20261107/IntegrationV1/ThunderSeat/ConicalHammerSeats_Editable.blend": {
+      "sha256": "19b9e2268aed05d9a60b53ed71dbab16bcf4c16db7e8fda5ef6a6fd27a83b518",
+      "original": "fc18fccd23d8f1da18a747839b8679b16e26e6854095a585a2c7b1d0297e31b5",
+      "original_stream": "d800846aa3bbbab969a9a236ea4df0787f5a15204bddf161221a7b9a67c6cce9",
+      "bytes": 27910677,
+      "recipe": "ProductionMasters_20261228/Recipes/ConicalHammerSeat20261107/IntegrationV1/ThunderSeat/ConicalHammerSeats_Editable.blend.rebuild",
+      "recipe_sha256": "9c53c66e71c9007e508dfc0f4079b8b4193df2dc889b68c613672f552dea86d0",
+      "images": 3,
+      "dependencies": []
+    },
+    "ConicalHammerSeat20261107/IntegrationV1/ThunderSeat/ConicalSeat_ThunderGod_Construction.blend": {
+      "sha256": "bc228d67e8fb51ead349a263e79ad7721bf099432e80f8573840f60840c53357",
+      "original": "052417489b873ee229ded5d7dfa6f31a0009b8e383b272c28a6a8bb3179caa66",
+      "original_stream": "c11ca385c7c6f268d5b6f198ecff1ae856c487c4e2bbf8f77932d6354ae3a7d6",
+      "bytes": 8340262,
+      "recipe": "ProductionMasters_20261228/Recipes/ConicalHammerSeat20261107/IntegrationV1/ThunderSeat/ConicalSeat_ThunderGod_Construction.blend.rebuild",
+      "recipe_sha256": "9b9bb622e88f7ed69721675354077ea3ec5b976c753dd8f3b532c4c617e43727",
+      "images": 3,
+      "dependencies": []
+    },
+    "CommonHammerSeats20261025/StormDriveBuildV1/StormDriveSeats_Editable.blend": {
+      "sha256": "989f910407cc891dd0cc988367a876a863f189d416e69ac3a74b018f1490b930",
+      "original": "bac688a361243b984a422ce1b4ac9ef75cb24bec51684be1244f737c018a70d3",
+      "original_stream": "80fe0fdb670a17a44c7628b625a50fe85a1b00c90d458d93efb73be3adc8fafa",
+      "bytes": 10378758,
+      "recipe": "ProductionMasters_20261228/Recipes/CommonHammerSeats20261025/StormDriveBuildV1/StormDriveSeats_Editable.blend.rebuild",
+      "recipe_sha256": "ceab8ee94adc2521214ed3bb1eb40c55fee54aa1c4a371e36252950f605e157f",
+      "images": 12,
+      "dependencies": []
+    },
+    "CommonHammerSeats20261025/StormDriveBuildV1/StormDrive_IconSource.blend": {
+      "sha256": "4104056538116fb77ec883fe76e43cd4adf4d42734d0724539a3877a9e967924",
+      "original": "bf70213318c0cd515e695023641883fcf33df6fe4d59bbd1d2d70f8b4f475fc1",
+      "original_stream": "bc953fbae1bb2bbde07033aeedffb700095104addb9faca1c55ec8f4b93affcc",
+      "bytes": 10350182,
+      "recipe": "ProductionMasters_20261228/Recipes/CommonHammerSeats20261025/StormDriveBuildV1/StormDrive_IconSource.blend.rebuild",
+      "recipe_sha256": "ba2c842bb0d3af5aad90fab6e071bdf9c68ade77521e72ec396fa8da2d04496e",
+      "images": 12,
+      "dependencies": []
+    },
+    "CommonHammerSeats20261025/StormDriveBuildV1/StormDrive_Runebound_Construction.blend": {
+      "sha256": "0887b7c4f0ea19c0dca00dddd67ab5cf9349653ddbb98878954f10a7cdc87f0d",
+      "original": "c27dcd08a23104420d6db0d4d3b7bf895227ffb5ddab488e1ec1b44e0f8f00f7",
+      "original_stream": "6b2518d1c783a15797a25e87cea51a279cda027c86248a3b93f29b04edb26fbd",
+      "bytes": 17233493,
+      "recipe": "ProductionMasters_20261228/Recipes/CommonHammerSeats20261025/StormDriveBuildV1/StormDrive_Runebound_Construction.blend.rebuild",
+      "recipe_sha256": "2fbf7b7845489302c1c8bc1a859227315f075d0f981472b29ec0031e314c41ba",
+      "images": 9,
+      "dependencies": []
+    },
+    "CommonHammerSeats20261025/StormDriveBuildV1/StormDrive_Steel_Construction.blend": {
+      "sha256": "89a1498633ee627c80cff82526c9bffd7494a46c367d5dd271fedc20c06d0b00",
+      "original": "ec188467a15742d4c02c4604b5a71263443a892e1e3ae70c11ca6b2b297300b2",
+      "original_stream": "0665454f66b81c6a2b11dcc8bff5974d16ec39fa937e64eeeeadab28a3d56675",
+      "bytes": 12063048,
+      "recipe": "ProductionMasters_20261228/Recipes/CommonHammerSeats20261025/StormDriveBuildV1/StormDrive_Steel_Construction.blend.rebuild",
+      "recipe_sha256": "8befb647a53cc55a3dcb3af2b63fcf389691b9da28ccd4bdf3df5c56580ba3e2",
+      "images": 6,
+      "dependencies": []
+    },
+    "CommonHammerSeats20261025/StormDriveRuneV3/StormDriveSeats_Editable_V3.blend": {
+      "sha256": "b1a146f49a3d7cf05553c0dc139010e0f287492814de7c85966ca4146d303e38",
+      "original": "ca68b859e150b979932c732d51dd8c757ef454c963ef87cc6dcab29dc8f20f8d",
+      "original_stream": "ce80142ca3ab7b89119a2221c6ea10f1d672de3be8d1e8b18a137078cda34d87",
+      "bytes": 11775248,
+      "recipe": "ProductionMasters_20261228/Recipes/CommonHammerSeats20261025/StormDriveRuneV3/StormDriveSeats_Editable_V3.blend.rebuild",
+      "recipe_sha256": "ce36c6d892ff678ffeb54031f4d166d74704fe94ea5f04d04be932575df991a8",
+      "images": 12,
+      "dependencies": []
+    },
+    "CommonHammerSeats20261025/StormDriveRuneV3/StormDrive_Rune_Construction.blend": {
+      "sha256": "731f79d77ba02d9be1c3f233ca8dea44e876b48495460cfef0fe97b47ae58040",
+      "original": "df29502682bb64e16bd96f2829e438428ec37a427418cd716c009002abd0f905",
+      "original_stream": "0fc5d94d61d7eb85ed6e31f5478371b923d18a4e2652ea0bfcbb09014eb3f825",
+      "bytes": 9810673,
+      "recipe": "ProductionMasters_20261228/Recipes/CommonHammerSeats20261025/StormDriveRuneV3/StormDrive_Rune_Construction.blend.rebuild",
+      "recipe_sha256": "fe47f2f22c5889845612cfbe24cd87fd4171dff7e7844e7fdae4fd978455c87d",
+      "images": 9,
+      "dependencies": []
+    },
+    "CommonHammerSeats20261025/StormDriveRuneV3/StormDrive_V3_IconSource.blend": {
+      "sha256": "d086d5ddd17560e5b73ab475d6ec3f9d76d931dc4c8ea39d9977afc283f53c7d",
+      "original": "af524592ea5c380ff0b98666395333e11dc61e213dc0865df36d8464b382e8d7",
+      "original_stream": "1ba4c0f56e118b4b768810111630722e239d28da1b25fd39766718e4eb192982",
+      "bytes": 11780569,
+      "recipe": "ProductionMasters_20261228/Recipes/CommonHammerSeats20261025/StormDriveRuneV3/StormDrive_V3_IconSource.blend.rebuild",
+      "recipe_sha256": "efffa0da3e15226eb1d90f21141b28be55f8057d876eddbc67cad78177313681",
+      "images": 18,
+      "dependencies": []
+    },
+    "CommonHammerSeats20261025/StormDriveTrimV2/StormDriveSeats_Editable_V2.blend": {
+      "sha256": "5ca4ebf2a34dd3d6ac03386ac2ffbd1c75ba23003e1a08cba21c3bf4ca5de0ee",
+      "original": "85bb9f16d6c537634ea48cefb46ff802131dee3c23049623c337a9855013c877",
+      "original_stream": "2371ae70c79b2e804d682157f4a325308d69ddd41b06bd59dc24e82093080f8d",
+      "bytes": 10658402,
+      "recipe": "ProductionMasters_20261228/Recipes/CommonHammerSeats20261025/StormDriveTrimV2/StormDriveSeats_Editable_V2.blend.rebuild",
+      "recipe_sha256": "d5ca620a4c29ed0579c2a76571ffb8f958809a296ff76cd6d9fdaf2872463144",
+      "images": 15,
+      "dependencies": []
+    },
+    "CommonHammerSeats20261025/StormDriveTrimV2/StormDrive_TrimRepair_Construction.blend": {
+      "sha256": "785b88ee2d86c09a251b6176345fa6a5cc5757fcb172fb69392e5321ff5d2b63",
+      "original": "e90d4f71f05e410d6a2c7cd7a7a3c955a24d192d516c83efdd861383973dd708",
+      "original_stream": "ec9efa8ac0fbdc7b43bf655546850ba59abf4c60187b73955edf729c7087f5e9",
+      "bytes": 10527511,
+      "recipe": "ProductionMasters_20261228/Recipes/CommonHammerSeats20261025/StormDriveTrimV2/StormDrive_TrimRepair_Construction.blend.rebuild",
+      "recipe_sha256": "d1d3680d04d654f1a9f19dc473642fdd07bbc5e11ec3e6f87e199bf5b235b311",
+      "images": 12,
+      "dependencies": []
+    },
+    "CommonHammerSeats20261025/StormDriveTrimV2/StormDrive_V2_IconSource.blend": {
+      "sha256": "c95aa302780dce4cd1dfb441b12b84529ffbe30e409e69631a7ef3d1c421e556",
+      "original": "a7126a3f9acaa2d6646d80115bae95add477c68e8e779e18d532e8e59d7dcb46",
+      "original_stream": "5652d9941389add73a41627e0011042753c5d2911f2b008489dd03b0e9afa9e9",
+      "bytes": 10665194,
+      "recipe": "ProductionMasters_20261228/Recipes/CommonHammerSeats20261025/StormDriveTrimV2/StormDrive_V2_IconSource.blend.rebuild",
+      "recipe_sha256": "b1e6f341beae2b820c2acdce4748dda7e6ede36208ab3492bde8086239b8af60",
+      "images": 15,
+      "dependencies": []
+    },
+    "CommonHammerSeats20261025/StormDriveTrimV2/TopInspectionScene.blend": {
+      "sha256": "942c66da1e5e73cae811d20c12f4ade9d34d723f459ea01677a5061c7dc25021",
+      "original": "0d3e696dd63fc41324a12020145b0dcb4d208e96238ced09f4733020f264ab48",
+      "original_stream": "0114206c0d7ca92da7f260ce27e8af6476ca6e74ac4698ef009fdbcfbe5cefdb",
+      "bytes": 10345022,
+      "recipe": "ProductionMasters_20261228/Recipes/CommonHammerSeats20261025/StormDriveTrimV2/TopInspectionScene.blend.rebuild",
+      "recipe_sha256": "d4a1c7b59ee8d622f57a04a9b5a2808f7b678463a57e3baae5f2b33145fab1e6",
+      "images": 12,
+      "dependencies": []
+    },
+    "CommonHammerSeats20261024/AncientSealBuildV1/AncientSealSeats_Editable.blend": {
+      "sha256": "dc0c574e5f862fcdd5ed86f6c8822c367deb3baef7e9ac6636478bab1de8729c",
+      "original": "f9cc38ef60fbff659cabc0aa4ba7dce892342289fa433ba85294050441a4b6d1",
+      "original_stream": "af88aeefee28ac60d8861e48fd7d1aa626c88c3a9d6737eaf2d3a7decafd05c7",
+      "bytes": 6460236,
+      "recipe": "ProductionMasters_20261228/Recipes/CommonHammerSeats20261024/AncientSealBuildV1/AncientSealSeats_Editable.blend.rebuild",
+      "recipe_sha256": "cf0b6a9c9ebe4274d5874d352256ff4f08fd85e37eb75c6d9ca07f2da0be783d",
+      "images": 12,
+      "dependencies": []
+    },
+    "CommonHammerSeats20261024/AncientSealBuildV1/AncientSealSeats_WithVFX_Editable.blend": {
+      "sha256": "4c4754b4ce2f5cb1a5a7c5f3ffba9a420c5226e1168b92e4cc29e57290c7294b",
+      "original": "8644c8be95c6f7171ba8022609c8e08840f57dd959bbb150151ace3159d6e5b2",
+      "original_stream": "696020fdd1ae61b82c7f4ff3c82fadfc9eeca028a6df5fd40155aa68ad86d8fb",
+      "bytes": 6478426,
+      "recipe": "ProductionMasters_20261228/Recipes/CommonHammerSeats20261024/AncientSealBuildV1/AncientSealSeats_WithVFX_Editable.blend.rebuild",
+      "recipe_sha256": "702ed873e19ab161d0e329217e31a34ada98ca9459d308bb60b416f88921ff2f",
+      "images": 12,
+      "dependencies": []
+    },
+    "CommonHammerSeats20261024/AncientSealBuildV1/AncientSeal_IconSource.blend": {
+      "sha256": "187b7aa6d41c35f5ec8a8ea38108dc6ae4b6e7d4726193586025c5629f3c2977",
+      "original": "36d933d96253e606b9e65deea8fc3ff4c381dbbc0751d98396927015a3d5da3f",
+      "original_stream": "d80ff8f0f3cce0465119f587d4a7abf4f8eba80ac875954a452b24f240eb4406",
+      "bytes": 6439106,
+      "recipe": "ProductionMasters_20261228/Recipes/CommonHammerSeats20261024/AncientSealBuildV1/AncientSeal_IconSource.blend.rebuild",
+      "recipe_sha256": "1fead315b36879eb947a171dc557efe8219ff00726badc27823c9cec923a5ec5",
+      "images": 12,
+      "dependencies": []
+    },
+    "CommonHammerSeats20261024/AncientSealBuildV1/AncientSeal_Runebound_Construction.blend": {
+      "sha256": "1cb260d4ebd653c6a1262f6ed1ebaa6f5951cf5d7c0537d290304f5273068bdc",
+      "original": "c72ff9b22b7291802ae462fd1f62fb6bb2b8eba0547f330f4bf12224ae8b2be9",
+      "original_stream": "c74963ddabc33c782a9b48ddb37900a6353297408981acea1e6e6b54945bda8f",
+      "bytes": 15287694,
+      "recipe": "ProductionMasters_20261228/Recipes/CommonHammerSeats20261024/AncientSealBuildV1/AncientSeal_Runebound_Construction.blend.rebuild",
+      "recipe_sha256": "ef9676ed6e27aadaa008b9b53c32cd3f1bf465b2baaabe826c418b7cdaf52a3f",
+      "images": 9,
+      "dependencies": []
+    },
+    "CommonHammerSeats20261024/AncientSealBuildV1/AncientSeal_Steel_Construction.blend": {
+      "sha256": "ba4112c85ea075316a2d2789b3e378ba43305ca4bf48a683145d1105c8b71eba",
+      "original": "1567ebe6188a8f5992e08c00bbc2dcf4bd9fcb4548f390aa710a0047119ac65f",
+      "original_stream": "3bc111a433d4c53b57b3562bb3c20320e5794a4d7e2297870752b6b12de64550",
+      "bytes": 12036957,
+      "recipe": "ProductionMasters_20261228/Recipes/CommonHammerSeats20261024/AncientSealBuildV1/AncientSeal_Steel_Construction.blend.rebuild",
+      "recipe_sha256": "c293866756270c7ba83da70a7496b8ac2b37789d57a2b3a9e6abd1201fad5345",
+      "images": 6,
+      "dependencies": []
+    },
+    "CommonHammerSeats20261014/BuildV1/CommonHammerSeats_Editable.blend": {
+      "sha256": "65fc5ff15b5a146689d65637b6d0f8de8c620eab86cbc47d7bdc951210a9b23a",
+      "original": "3b6fec804fb6905b0e50330ae2fc7a2217dc605900acae4aec577eec6076e102",
+      "original_stream": "e4440dd99006a1e6972fbdb9ca13c599525cba0d8c6a3b2cd1d0ffe351b4fb7b",
+      "bytes": 58781896,
+      "recipe": "ProductionMasters_20261228/Recipes/CommonHammerSeats20261014/BuildV1/CommonHammerSeats_Editable.blend.rebuild",
+      "recipe_sha256": "c551a43424f83513ca806a1b792b605eb16c0c4e2da7aafa938a0c58f4f5399e",
+      "images": 9,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    },
+    "CommonHammerSeats20261014/BuildV1/CommonHammerSeats_IconSources.blend": {
+      "sha256": "6af9fe05049af531e07dd4567cf445909af11d590c0ff7c7ccbc8d818426b377",
+      "original": "94313db1a49961566124c5d5dda10d7f8f91a7459d760b42bd00853f5a2001e2",
+      "original_stream": "7d863598bfc3f3c4bcc06cbea8db69f6dd43805fa11f9b9b66520e696a71aca5",
+      "bytes": 58804869,
+      "recipe": "ProductionMasters_20261228/Recipes/CommonHammerSeats20261014/BuildV1/CommonHammerSeats_IconSources.blend.rebuild",
+      "recipe_sha256": "ea01ddbd98798f1b9af0b57e341d40b373c2f2a6310de9b3851a7484bc02ca97",
+      "images": 9,
+      "dependencies": [
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+        "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+      ]
+    }
+  },
+  "shared": {
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend": {
+      "source": "ProductionMasters_20261228/Shared/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+      "sha256": "aa58623cf340082708211408ca8e05d7e0609d77db8eb292431b0c19ad4488ae"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+      "sha256": "757789f47e5aaadd7ca1ebfd666413740f5ad78213840d755e98fbf86dc765ad"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+      "sha256": "28b08048999540f719892578a640ff95f8d304fd0e69d323bebbf4b56e61ee88"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+      "sha256": "4a01dcca6e4e335877d43a70ed176ccf9673548fe27e50e2d34cc70aff57025d"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+      "sha256": "d3237c04231fb06302faa8d04739c2f4f81326e077313ec8e9624cd15339fa67"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+      "sha256": "3774c31d9149f6597b533c241eff75c7286186fd85b7074d41a72abca17a1f84"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+      "sha256": "4c501e6dd421d13b84cc91d650326d784e37319c7489e51229143b7a24e9c235"
+    },
+    "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA": {
+      "source": "M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA",
+      "sha256": "aa6e4457e2e0e4a487553d86cf13426ee8b3af8529f5b766ba7dc71b4c2a9f23"
+    }
+  },
+  "groups": {
+    "WarhammerQuickReference20261107": [
+      "WarhammerQuickReference20261107/Warhammer_QuickReferenceV8_Editable.blend"
+    ],
+    "SteelWarhammer20261014": [
+      "SteelWarhammer20261014/ComboV1/Warhammer_Combo_Editable.blend",
+      "SteelWarhammer20261014/GuardV1/Warhammer_GuardV1_Editable.blend",
+      "SteelWarhammer20261014/HeavySlamV1/Warhammer_HeavySlam_Editable.blend",
+      "SteelWarhammer20261014/HeavySlamV2/Warhammer_HeavySlam_Editable.blend",
+      "SteelWarhammer20261014/HeavySlamV3/Warhammer_HeavySlam_Editable.blend",
+      "SteelWarhammer20261014/HeavySlamV4/Warhammer_HeavySlam_Editable.blend",
+      "SteelWarhammer20261014/InspectV1/Warhammer_Inspect_Editable.blend",
+      "SteelWarhammer20261014/InspectWalkSpeedV3/Warhammer_InspectWalk_Editable.blend",
+      "SteelWarhammer20261014/ModulesV1/Warhammer_Modular_Editable.blend",
+      "SteelWarhammer20261014/ModulesV1/Warhammer_PartIcons_Editable.blend",
+      "SteelWarhammer20261014/NormalComboRhythmV7/Warhammer_Combo_Rhythm_Editable.blend",
+      "SteelWarhammer20261014/NormalComboSwapV5/Warhammer_Combo_Swap_Editable.blend",
+      "SteelWarhammer20261014/NormalComboV4/Warhammer_Combo_Restored_Editable.blend",
+      "SteelWarhammer20261014/QuickCombatHeadThrustV3/Warhammer_QuickCombat_HeadThrust_Editable.blend",
+      "SteelWarhammer20261014/QuickCombatImpactV2/Warhammer_QuickCombat_Editable.blend",
+      "SteelWarhammer20261014/QuickCombatLeftWristV7/Warhammer_QuickCombat_LeftWristV7_Editable.blend",
+      "SteelWarhammer20261014/QuickCombatReachV6/Warhammer_QuickCombat_ReachV6_Editable.blend",
+      "SteelWarhammer20261014/QuickCombatV1/Warhammer_QuickCombat_Editable.blend",
+      "SteelWarhammer20261014/RhythmClearanceV2/Warhammer_Clearance_Editable.blend",
+      "SteelWarhammer20261014/SprintDragV1/RigSource/SteelWarhammer_Editable.blend",
+      "SteelWarhammer20261014/SprintDragV1/Warhammer_SprintDrag_Editable.blend",
+      "SteelWarhammer20261014/SteelWarhammer_Editable.blend",
+      "SteelWarhammer20261014/UppercutIdleExitV3/Warhammer_Uppercut_IdleExit_Editable.blend",
+      "SteelWarhammer20261014/UppercutRearHighV4/Warhammer_Uppercut_RearHigh_Editable.blend",
+      "SteelWarhammer20261014/UppercutRightAnatomyV7/Warhammer_Uppercut_RightAnatomy_Editable.blend",
+      "SteelWarhammer20261014/UppercutShiftWristV5/Warhammer_Uppercut_ShiftWrist_Editable.blend",
+      "SteelWarhammer20261014/UppercutTiltClearanceV6/Warhammer_Uppercut_TiltClearance_Editable.blend",
+      "SteelWarhammer20261014/UppercutV1/Warhammer_Uppercut_Editable.blend",
+      "SteelWarhammer20261014/WhirlwindDropV6/Warhammer_Whirlwind_Drop_Editable.blend",
+      "SteelWarhammer20261014/WhirlwindEarlyReleaseV7/Warhammer_Whirlwind_EarlyRelease_Editable.blend",
+      "SteelWarhammer20261014/WhirlwindFlowV4/Warhammer_Whirlwind_Flow_Editable.blend",
+      "SteelWarhammer20261014/WhirlwindGripV2/Warhammer_Whirlwind_IdleGrip_Editable.blend",
+      "SteelWarhammer20261014/WhirlwindHandoffV5/Warhammer_Whirlwind_Handoff_Editable.blend",
+      "SteelWarhammer20261014/WhirlwindInertiaV8/Warhammer_Whirlwind_Inertia_Editable.blend",
+      "SteelWarhammer20261014/WhirlwindReleaseV3/Warhammer_Whirlwind_Release_Editable.blend",
+      "SteelWarhammer20261014/WhirlwindV1/Warhammer_Whirlwind_Editable.blend"
+    ],
+    "RuneboundWarhammer20261022": [
+      "RuneboundWarhammer20261022/FinalTollHammerHeadV1/FinalTollHammerHead_Assembled_PBR.blend",
+      "RuneboundWarhammer20261022/FinalTollHammerHeadV1/FinalTollHammerHead_Editable.blend",
+      "RuneboundWarhammer20261022/FinalTollHammerHeadV2/FinalTollHammerHead_Assembled_PBR.blend",
+      "RuneboundWarhammer20261022/FinalTollHammerHeadV2/FinalTollHammerHead_Editable.blend",
+      "RuneboundWarhammer20261022/FinalTollIntegrationV1/FinalToll_DoubleHeavy_Editable.blend",
+      "RuneboundWarhammer20261022/FinalTollIntegrationV1/FinalToll_ProductionIcon_Editable.blend",
+      "RuneboundWarhammer20261022/HeadRunePBRV3/common/RuneboundHeads_NativeRunes_Editable.blend",
+      "RuneboundWarhammer20261022/HeadRunePBRV3/final_toll/FinalTollHammerHead_Assembled_PBR.blend",
+      "RuneboundWarhammer20261022/HeadRunePBRV3/final_toll/FinalTollHammerHead_Editable.blend",
+      "RuneboundWarhammer20261022/HeadRunePBRV3/star_oath/StarOathHammerHead_Assembled_PBR.blend",
+      "RuneboundWarhammer20261022/HeadRunePBRV3/star_oath/StarOathHammerHead_Editable.blend",
+      "RuneboundWarhammer20261022/ManaOrbPommelV2/ManaOrbPommel_Construction.blend",
+      "RuneboundWarhammer20261022/ManaOrbPommelV2/ManaOrbPommel_Editable.blend",
+      "RuneboundWarhammer20261022/ManaOrbPommelV2/ManaOrbPommel_IconSource.blend",
+      "RuneboundWarhammer20261022/ModulesV1/RuneboundWarhammer_Modular_Editable.blend",
+      "RuneboundWarhammer20261022/ModulesV1/RuneboundWarhammer_PartIcons_Editable.blend",
+      "RuneboundWarhammer20261022/ModulesV1/RuneboundWarhammer_SharedParts_Editable.blend",
+      "RuneboundWarhammer20261022/RuneAndBellRefinement20261024/FinalToll_ProductionIcon_Editable.blend",
+      "RuneboundWarhammer20261022/RuneboundWarhammer_Editable.blend",
+      "RuneboundWarhammer20261022/StarOathHammerHeadV1/StarOathHammerHead_Assembled_PBR.blend",
+      "RuneboundWarhammer20261022/StarOathHammerHeadV1/StarOathHammerHead_Editable.blend",
+      "RuneboundWarhammer20261022/StarOathIntegrationV1/StarOath_ProductionIcon_Editable.blend",
+      "RuneboundWarhammer20261022/StarTideCoreV1/StarTideCore_Construction.blend",
+      "RuneboundWarhammer20261022/StarTideCoreV1/StarTideCore_Editable.blend",
+      "RuneboundWarhammer20261022/StarTideCoreV1/StarTideCore_IconSource.blend"
+    ],
+    "ConicalHammerSeat20261107": [
+      "ConicalHammerSeat20261107/BuildV1/ConicalHammerSeats_Editable.blend",
+      "ConicalHammerSeat20261107/BuildV1/ConicalSeat_Runebound_Construction.blend",
+      "ConicalHammerSeat20261107/BuildV1/ConicalSeat_Steel_Construction.blend",
+      "ConicalHammerSeat20261107/IntegrationV1/ThunderSeat/ConicalHammerSeats_Editable.blend",
+      "ConicalHammerSeat20261107/IntegrationV1/ThunderSeat/ConicalSeat_ThunderGod_Construction.blend"
+    ],
+    "CommonHammerSeats20261025": [
+      "CommonHammerSeats20261025/StormDriveBuildV1/StormDriveSeats_Editable.blend",
+      "CommonHammerSeats20261025/StormDriveBuildV1/StormDrive_IconSource.blend",
+      "CommonHammerSeats20261025/StormDriveBuildV1/StormDrive_Runebound_Construction.blend",
+      "CommonHammerSeats20261025/StormDriveBuildV1/StormDrive_Steel_Construction.blend",
+      "CommonHammerSeats20261025/StormDriveRuneV3/StormDriveSeats_Editable_V3.blend",
+      "CommonHammerSeats20261025/StormDriveRuneV3/StormDrive_Rune_Construction.blend",
+      "CommonHammerSeats20261025/StormDriveRuneV3/StormDrive_V3_IconSource.blend",
+      "CommonHammerSeats20261025/StormDriveTrimV2/StormDriveSeats_Editable_V2.blend",
+      "CommonHammerSeats20261025/StormDriveTrimV2/StormDrive_TrimRepair_Construction.blend",
+      "CommonHammerSeats20261025/StormDriveTrimV2/StormDrive_V2_IconSource.blend",
+      "CommonHammerSeats20261025/StormDriveTrimV2/TopInspectionScene.blend"
+    ],
+    "CommonHammerSeats20261024": [
+      "CommonHammerSeats20261024/AncientSealBuildV1/AncientSealSeats_Editable.blend",
+      "CommonHammerSeats20261024/AncientSealBuildV1/AncientSealSeats_WithVFX_Editable.blend",
+      "CommonHammerSeats20261024/AncientSealBuildV1/AncientSeal_IconSource.blend",
+      "CommonHammerSeats20261024/AncientSealBuildV1/AncientSeal_Runebound_Construction.blend",
+      "CommonHammerSeats20261024/AncientSealBuildV1/AncientSeal_Steel_Construction.blend"
+    ],
+    "CommonHammerSeats20261014": [
+      "CommonHammerSeats20261014/BuildV1/CommonHammerSeats_Editable.blend",
+      "CommonHammerSeats20261014/BuildV1/CommonHammerSeats_IconSources.blend"
+    ]
+  },
+  "images": {
+    "ProductionMasters_20261228/Textures/9d/9d3a72a5a9e34ad9cff802a6a861349ceb8a0847ef99662b9089b48f1e2822d1.jpg": 3198480,
+    "ProductionMasters_20261228/Textures/e8/e8baf62976957d73336618fc6cd54eb35be380f8712234d4e4959fe1286d6c98.jpg": 1463080,
+    "ProductionMasters_20261228/Textures/db/db416b11f9106059c91e25f6e5e908e4b76e64bd1e306ea5f75efca829c25d8d.jpg": 2514817,
+    "ProductionMasters_20261228/Textures/90/901c629f7aacf5d1e54d2b0099c9292bfe1e292b7631534e6e83dea7598dbc3c.jpg": 3797088,
+    "ProductionMasters_20261228/Textures/67/673ef7ad1282baed3b02f460517ad1da4abf6e31be9e9ce98103d6d88ad11d1a.jpg": 2246336,
+    "ProductionMasters_20261228/Textures/22/220fef7042dfe664461bd9514cb6960a284b251e160fa66305a242c61831c5c6.jpg": 2906141,
+    "ProductionMasters_20261228/Textures/ea/ea91dd228b8864a19bc5607dc00fe60338eac8f26340e25cef09b068b2fb9a4c.png": 13104456,
+    "ProductionMasters_20261228/Textures/72/7266af4dadd4d6b1c7b0ea65d43aab0395c2db686099d32cd6ba0214a75bb133.png": 3042146,
+    "ProductionMasters_20261228/Textures/ce/cec519ec19bb84a963642630a3942398cdbeaaf338ffac9ffcdd00a66356651b.png": 15273808,
+    "ProductionMasters_20261228/Textures/d2/d226d86c68103f409a6545ee54d641ac07f534972e620cfd6aef608c67071690.png": 12746211,
+    "ProductionMasters_20261228/Textures/07/071ea56986667984724a58513cca95bfcdf966f33d563b0d2599dc9f15ad5daa.png": 2508175,
+    "ProductionMasters_20261228/Textures/fb/fbc20506633f895d1f2aa3d09a4385adf3226b8f21d1520989440d0d9649b9d5.png": 14256415,
+    "ProductionMasters_20261228/Textures/89/89cbd6441cf6acae85233a7d24988ae9fe0e1ae8f851cf2d503ea2c5d5ce8122.png": 1549508,
+    "ProductionMasters_20261228/Textures/d9/d9e016e657a9ed33820ded9d3e03c75213762324700830167511f8cfac6d5c49.png": 1053716,
+    "ProductionMasters_20261228/Textures/f4/f4a0553b3ce96d305bed21ed6929452775a01a80869f2f59e8d31d843c02710a.png": 1694537,
+    "ProductionMasters_20261228/Textures/d1/d1c18f1398aab2372d2263fb062cc1908a79081fd369796acdc80655e1babdea.png": 46849,
+    "ProductionMasters_20261228/Textures/90/90744695131c4668152822e6760cd7be53a85040d291f3899c333a54773d3300.png": 6363709,
+    "ProductionMasters_20261228/Textures/8f/8fc9cf99b955676b49e3db283197c556bdd16a5060c40fa47fb5de772214cd5e.png": 5786598,
+    "ProductionMasters_20261228/Textures/99/995fe994c21b5d86c0b16c18ef2939b6f023e8b380b7f897467e514ecd76db36.png": 7813761,
+    "ProductionMasters_20261228/Textures/9e/9ec5ea7083a8ab3ebc5c558c8ea35acdeb65e1ca5d0903348f19f5c95864e99b.png": 2794206,
+    "ProductionMasters_20261228/Textures/60/6053ddec0ff447a152bcc043222b87ee775abe754d49218752dfbc29a5e408b7.png": 3101040,
+    "ProductionMasters_20261228/Textures/b7/b73bfb4c66505d8a2a8cd70c47a3aa360fa6729990d3c69d6aa1545b4bb93eb8.png": 2904195,
+    "ProductionMasters_20261228/Textures/95/951a5e32795fcf3c6d47b4f4ee1036ab123c7396e141213d23f99961463621bc.png": 4762631,
+    "ProductionMasters_20261228/Textures/90/9046a0f3dfd9edc4bb81ced180bdc402ce101876f02ffd7066c74e50a714e644.png": 5933589,
+    "ProductionMasters_20261228/Textures/2b/2bae6beb62afe4ec80984e302584fac227910b0a273db8efe76177acc0e9ac28.png": 3278944,
+    "ProductionMasters_20261228/Textures/63/63a928e2411082f79b6931a45a2b547bfbe010312599fe438eafbfa2022f44b2.png": 522589,
+    "ProductionMasters_20261228/Textures/07/076af5ae28d99825cd9c29395c4b8edf3af46827d9d4c2d6e54c673c1f26c95c.png": 561689,
+    "ProductionMasters_20261228/Textures/be/beeb74a3e30b9e9b03d53206ac0c98d1ff548e75b34d4103511689f29133268b.png": 14257570,
+    "ProductionMasters_20261228/Textures/6d/6d59fa6e925b58cf306bf659735c04c72bc60969c166d881abae7deec531af0a.png": 3125667,
+    "ProductionMasters_20261228/Textures/87/8711dab74ea03211f765c0cdb40546f939d1725b16c18611ea1ae5766867ba09.png": 16912651,
+    "ProductionMasters_20261228/Textures/6e/6eb660353f2414b36ae9f43a8eda5347bee2c31d89c229501bb8550854c3f6d1.png": 6799560,
+    "ProductionMasters_20261228/Textures/9c/9c8a1cb36c0ff9493f3dbcdd3f7e10c4cbd4903637eaccb1b9a6511a133fbbdd.png": 6093028,
+    "ProductionMasters_20261228/Textures/23/236b51073ad627ead96fce9017bd3f184af761b898e16b5248be840a471cba2e.png": 8920895,
+    "ProductionMasters_20261228/Textures/b6/b666cd807924aeea2eee4e5e29fc50d6d70f4e7180f9e9ea532e74f68183776b.png": 11300316,
+    "ProductionMasters_20261228/Textures/ef/efcbe41a2fdee5bc1eafed7d4840bc12e536906c66725398fb06bbdbb26ec99c.png": 1302687,
+    "ProductionMasters_20261228/Textures/f9/f932180c12190e1c6a62c974600bd37ba2227cd384eff1c94c88aceb8510ecea.png": 12717347,
+    "ProductionMasters_20261228/Textures/ed/ede60224dec62a496fc3ecf7d164c86106645bef9465d956a63208ccbdc16a27.jpg": 4258716,
+    "ProductionMasters_20261228/Textures/01/0157a0c4ba5a75337aab5126a0054e33e9bd2f40c274e6f95c70378083978d68.jpg": 2373413,
+    "ProductionMasters_20261228/Textures/7f/7f4f45fcb0e300b944c2a32dfa7ee6b6fe6df482a51f5af04c79e40945445c15.jpg": 3229839,
+    "ProductionMasters_20261228/Textures/0a/0a4de4b112c40cd78ac683d8c688af5a38455be7ee365859b2373b79d6eadd8f.png": 11808045,
+    "ProductionMasters_20261228/Textures/94/9450e1c018392e891baef38c7ad9251748d4337640848593677ff9d3e34c3393.png": 9834765,
+    "ProductionMasters_20261228/Textures/69/69c317dfb71a2cecbcf173dd4543d8009bfc0480fa8b1b608b6121ca1baec974.png": 12062830,
+    "ProductionMasters_20261228/Textures/89/897bcbd31b60034ffed55c135ee71eec6ecb658719e7bf5bb1170c8f4a41905a.png": 11983556,
+    "ProductionMasters_20261228/Textures/f6/f6f4cb2ccd24b7dad742fc8929511008ece7d516950b730f7d261c98feb8622a.png": 10179682,
+    "ProductionMasters_20261228/Textures/51/51a9f4808ec684e78b40dc45d9cc78bcc10808d1a487dc19dad856eeaec8fca9.png": 12025570,
+    "ProductionMasters_20261228/Textures/b4/b400dd785bb32773768ceb5f1d495149e7651a93997c92e75558b14584b99d4d.png": 709261,
+    "ProductionMasters_20261228/Textures/45/4570850c0f34db9641f10a58db919e9b8199913ecf1daf951a6bea730d932593.png": 627776,
+    "ProductionMasters_20261228/Textures/7e/7eec5a277bd331fced5bca8686a94c524b6ea788109ac9a299627f0970caeb4f.png": 504943,
+    "ProductionMasters_20261228/Textures/59/5952c1587e6d95d434a61f8c09960695c4c3796c2435caac972cef9d46382736.png": 1265603,
+    "ProductionMasters_20261228/Textures/b4/b4235b1e29c48fecee4f29f14a480b777ae7182d994c91e9b8463309063c1238.png": 1015341,
+    "ProductionMasters_20261228/Textures/fd/fd94f1e81d5f0ebd4c2275235bc1c00bc822eeaf3c6da4c93b7ad6a35a165b9f.png": 1215654,
+    "ProductionMasters_20261228/Textures/96/9676d2cfb888fad8b5465e161dc30ca9115cc173ceeceb20e942a4e95649c88c.png": 10643377,
+    "ProductionMasters_20261228/Textures/d6/d694fc362deed1528f05a3371cd185f571480151e00f45e10e6a0935fc2284e9.png": 8874956,
+    "ProductionMasters_20261228/Textures/40/40b6478f8ab0df0ea30e66b7828d65b7c50979e0d744f35e014a1f0ca8377609.png": 11137843,
+    "ProductionMasters_20261228/Textures/f2/f2e5e1c72d2627a9fbeadf33b852c6bc6261b704a8f3ffca32b16b106193d706.png": 9912852,
+    "ProductionMasters_20261228/Textures/c4/c41c6664c7b0196e50a51b65aad4122a8425cbe40683c91325477ab0e51588d3.png": 8276010,
+    "ProductionMasters_20261228/Textures/e1/e150ab33e268153ca45f51cd9b8318e902260a615b096a5d95116a817ad506e7.png": 10426500
+  },
+  "companions": [
+    "WarhammerQuickReference20261107/Backup/SourceAssets/SteelWarhammer20261014/QuickCombatLeftWristV7/Warhammer_QuickCombat_LeftWristV7_Editable.blend",
+    "SteelWarhammer20261014/Export/bare_surface.blend",
+    "SteelWarhammer20261014/SlamFXV2/WarhammerDebris.blend",
+    "SteelWarhammer20261014/SprintDragV1/RigSource/Export/bare_surface.blend",
+    "RuneboundWarhammer20261022/DestructionManaRuneV1/DestructionManaRune_Icon_Editable.blend",
+    "RuneboundWarhammer20261022/SwiftManaRuneV1/SwiftManaRune_Icon_Editable.blend"
+  ],
+  "held": {
+    "WarhammerQuickReference20261107/Backup/SourceAssets/SteelWarhammer20261014/QuickCombatLeftWristV7/Warhammer_QuickCombat_LeftWristV7_Editable.blend": "protected"
+  },
+  "roots": [
+    "WarhammerQuickReference20261107",
+    "SteelWarhammer20261014",
+    "RuneboundWarhammer20261022",
+    "ConicalHammerSeat20261107",
+    "CommonHammerSeats20261025",
+    "CommonHammerSeats20261024",
+    "CommonHammerSeats20261014"
+  ],
+  "support_roots": [
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\CommonHammerGrips20261014",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\CommonHammerHeads20261014",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\CommonHammerPommels20261014",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\CommonHammerSpecialHeads20261014",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\SteelWarhammerLegendaryHeads20261014",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WarhammerBodyRouting20261017",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WarhammerCastArm20261017",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WarhammerCastArm20261018",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WarhammerCommonRunes20261014",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WarhammerIconCorrection20261014",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WarhammerIntegrationAudit20261015",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WarhammerRuneSlot20261014",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WarhammerSprintLunge20261025",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WarhammerThirdPersonCombo20261128",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WarhammerThirdPersonSevarog20261016",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\WarhammerThirdPersonTempo20261017",
+    "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Weapons\\WarhammerLeapStrikeV3_20261225"
+  ],
+  "recovery": {
+    "batch": "FPSGAME_Consolidation_20261229_1939",
+    "manifests": {
+      "Hammer": "9255e0c9180a0d8624329aee0b9d470529d108fcdb9e2869ef4b663a19f50194",
+      "HammerInputs": "97628e4f51b8e9dc33453e3af6961bca0578b5d7fbb3a89ca6220c069095496e",
+      "SharedInputs": "f05f8843d9b2fee08255eeeb3254cb4dc34d9387286a729cc36a57cf4fa4c9fe"
+    }
+  },
+  "inputs": {}
+}
