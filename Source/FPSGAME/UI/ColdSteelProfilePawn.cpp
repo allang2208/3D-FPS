@@ -204,7 +204,6 @@ void UColdSteelStatusModel::ReduceAllAbilityCooldowns(float Seconds)
         if(auto* Blades=CurrentPawn->FindComponentByClass<URuneOrbBladesComponent>())Blades->ReduceCooldown(Seconds);
         if(auto* SilentHunter=CurrentPawn->FindComponentByClass<UHK416SilentHunterPulseComponent>())SilentHunter->ReduceCooldown(Seconds,true);
         if(auto* HeavyHyd=CurrentPawn->FindComponentByClass<UHK416HeavyHydraulicComponent>())HeavyHyd->ReduceCooldown(Seconds,true);
-        if(auto* SpiralHeat=CurrentPawn->FindComponentByClass<UQBZ191HeatComponent>())SpiralHeat->ReduceCooldown(Seconds,true);
         if(auto* FireLance=CurrentPawn->FindComponentByClass<UAKMFireLanceKineticComponent>())FireLance->ReduceCooldown(Seconds,true);
     }
 }

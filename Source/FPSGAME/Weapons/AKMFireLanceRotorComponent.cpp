@@ -31,11 +31,21 @@ namespace
     const FName ParamMachAlpha(TEXT("MachAlpha"));
     const FName ParamOverload01(TEXT("Overload01"));
     const FName ParamAdsDim(TEXT("AdsDim"));
+    const FName ParamSwirlPhase(TEXT("SwirlPhase"));
+    const FName ParamSurge01(TEXT("Surge01"));
     const FName ParamUserIntensity(TEXT("User.Intensity"));
     const FName ParamUserOverload(TEXT("User.Overload"));
     const FName ParamUserScale(TEXT("User.Scale"));
-    const FVector MuzzleAnchorLocal(0.08f, 56.0f, 5.2f);
+    const FName MuzzleSeatSocket(TEXT("RR_VisualMuzzleSeat"));
+    const FVector MuzzleAnchorFallback(0.08f, 59.40f, 4.26f);
     const FRotator MuzzleForwardRot(0.f, 90.f, 0.f);
+
+    FVector ResolveMuzzleSeatLocal(const UStaticMeshComponent* Ext)
+    {
+        if (IsValid(Ext) && Ext->DoesSocketExist(MuzzleSeatSocket))
+            return Ext->GetSocketTransform(MuzzleSeatSocket, RTS_Component).GetLocation();
+        return MuzzleAnchorFallback;
+    }
 
     void ConfigureWeaponFXPrimitive(UPrimitiveComponent* Comp, const UStaticMeshComponent* Ext)
     {
@@ -114,6 +124,8 @@ void FAKMFireLanceRotorRig::DestroyOwnedRotor()
     LastMachAlpha = -1.f;
     LastMachOverload = -1.f;
     LastMachAdsDim = -1.f;
+    LastSwirlPhase = -1.f;
+    LastSurge01 = -1.f;
     LastTipIntensity = -1.f;
     LastTipOverload = -1.f;
     LastRimLightIntensity = -1.f;
@@ -175,6 +187,9 @@ void UAKMFireLanceRotorComponent::Configure(const UColdSteelStatusModel* InProfi
         bLocalEquipped = bNowEquipped;
         OverdriveAlpha = 0.f;
         OverdriveHold = 0.f;
+        SmoothedMachAlpha = 0.f;
+        SmoothedOverload01 = 0.f;
+        SmoothedSurge01 = 0.f;
         FirstPersonRig.DestroyOwnedRotor();
         bWorldDirty = true;
     }
@@ -186,8 +201,9 @@ void UAKMFireLanceRotorComponent::NotifyShot()
 {
     if (!ShouldRunPresentation())
         return;
-    OverdriveAlpha = FMath::Min(1.f, OverdriveAlpha + 0.42f);
-    OverdriveHold = 0.18f;
+    // Full-auto friendly thermal climb with smooth lingering afterglow hold (~0.30 s hold + ~2.2 s cool-down)
+    OverdriveAlpha = FMath::Min(1.f, OverdriveAlpha + 0.34f);
+    OverdriveHold = 0.30f;
     if (WorldRigs.IsEmpty() && !FirstPersonRig.Exterior.IsValid())
         bWorldDirty = true;
     SetComponentTickEnabled(true);
@@ -224,13 +240,16 @@ void UAKMFireLanceRotorComponent::HandleOwnerDeath()
 {
     OverdriveAlpha = 0.f;
     OverdriveHold = 0.f;
+    SmoothedMachAlpha = 0.f;
+    SmoothedOverload01 = 0.f;
+    SmoothedSurge01 = 0.f;
     if (ShouldRunPresentation())
     {
         if (FirstPersonRig.Exterior.IsValid())
-            PushRigPresentation(FirstPersonRig, SpinAngleDeg, 0.08f, 0.f, 0.f, 0.f, false);
+            PushRigPresentation(FirstPersonRig, SpinAngleDeg, 0.08f, 0.f, 0.f, 0.f, SwirlPhase, SwirlAngleDeg, 0.f, false);
         for (FAKMFireLanceRotorRig& Rig : WorldRigs)
             if (Rig.Exterior.IsValid())
-                PushRigPresentation(Rig, SpinAngleDeg, 0.08f, 0.f, 0.f, 0.f, true);
+                PushRigPresentation(Rig, SpinAngleDeg, 0.08f, 0.f, 0.f, 0.f, SwirlPhase, SwirlAngleDeg, 0.f, true);
     }
     SetComponentTickEnabled(false);
 }
@@ -255,7 +274,7 @@ void UAKMFireLanceRotorComponent::AdvancePreviewSpin(float DeltaTime)
     FirstPersonRig.Rotor = Rotor;
     FirstPersonRig.bOwnsRotorComponent = false;
     const float PreviewHeat = 0.42f + 0.14f * FMath::Sin(PulseClock * 3.1f);
-    PushRigPresentation(FirstPersonRig, SpinAngleDeg, PreviewHeat, 0.f, 0.f, 0.f, false);
+    PushRigPresentation(FirstPersonRig, SpinAngleDeg, PreviewHeat, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, false);
 }
 
 void UAKMFireLanceRotorComponent::DestroyWorldRigs()
@@ -348,6 +367,9 @@ void UAKMFireLanceRotorComponent::PushRigPresentation(
     float MachAlpha,
     float Overload01,
     float AdsDim,
+    float SwirlPhaseVal,
+    float SwirlDeg,
+    float Surge01Val,
     bool bSyncVisibilityFromExterior)
 {
     UStaticMeshComponent* Ext = Rig.Exterior.Get();
@@ -371,7 +393,7 @@ void UAKMFireLanceRotorComponent::PushRigPresentation(
             Rotor->SetFirstPersonPrimitiveType(Ext->FirstPersonPrimitiveType);
         if (IsValid(Rig.MachCone))
         {
-            const bool bShowMach = bVis && !bHid && MachAlpha > 0.02f;
+            const bool bShowMach = bVis && !bHid && MachAlpha > 0.012f;
             if (Rig.MachCone->IsVisible() != bShowMach)
                 Rig.MachCone->SetVisibility(bShowMach, false);
             Rig.MachCone->SetOwnerNoSee(Ext->bOwnerNoSee);
@@ -380,7 +402,7 @@ void UAKMFireLanceRotorComponent::PushRigPresentation(
         }
         if (IsValid(Rig.RefractSheath))
         {
-            const bool bShowRef = bVis && !bHid && MachAlpha > 0.02f;
+            const bool bShowRef = bVis && !bHid && MachAlpha > 0.012f;
             if (Rig.RefractSheath->IsVisible() != bShowRef)
                 Rig.RefractSheath->SetVisibility(bShowRef, false);
             Rig.RefractSheath->SetOwnerNoSee(Ext->bOwnerNoSee);
@@ -412,9 +434,9 @@ void UAKMFireLanceRotorComponent::PushRigPresentation(
         Rig.LastCoreHeat = CoreHeat;
     }
 
-    const float TipIntensity = FMath::Clamp(FMath::Max(MachAlpha, OverdriveAlpha * 0.85f) * (1.f - AdsDim * 0.82f), 0.f, 1.f);
-    const float TipOverload  = FMath::Clamp(Overload01 * (1.f - AdsDim * 0.85f), 0.f, 1.f);
-    if ((MachAlpha > 0.02f || TipIntensity > 0.04f) && !bMachAssetsLoaded)
+    const float TipIntensity = FMath::Clamp(FMath::Max(MachAlpha, OverdriveAlpha * 0.90f) * (1.f - AdsDim * 0.78f), 0.f, 1.f);
+    const float TipOverload  = FMath::Clamp(Overload01 * (1.f - AdsDim * 0.82f), 0.f, 1.f);
+    if ((MachAlpha > 0.012f || TipIntensity > 0.03f) && !bMachAssetsLoaded)
     {
         bMachAssetsLoaded = true;
         MachConeAsset        = LoadObject<UStaticMesh>(nullptr, UAKMFireLanceKineticComponent::MachConeMeshPath);
@@ -424,8 +446,9 @@ void UAKMFireLanceRotorComponent::PushRigPresentation(
         LanceTipNiagaraAsset = LoadObject<UNiagaraSystem>(nullptr, UAKMFireLanceKineticComponent::LanceTipNiagaraPath);
     }
 
-    // 1) Razor-sharp supersonic Mach needle + concave optical refraction shock sheath (muzzle-anchored, zero sightline block!)
-    if (MachAlpha > 0.02f)
+    // 1) Coaxial helical flame spiral cone + whisper-thin heat-distortion shroud (anchored to exact barrel bore RR_VisualMuzzleSeat!)
+    const FVector MuzzleLoc = ResolveMuzzleSeatLocal(Ext);
+    if (MachAlpha > 0.012f)
     {
         if (!IsValid(Rig.MachCone) && MachConeAsset && MachConeMatAsset && GetOwner())
         {
@@ -434,7 +457,7 @@ void UAKMFireLanceRotorComponent::PushRigPresentation(
             MC->SetStaticMesh(MachConeAsset);
             ConfigureWeaponFXPrimitive(MC, Ext);
             MC->AttachToComponent(Ext, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
-            MC->SetRelativeLocation(MuzzleAnchorLocal);
+            MC->SetRelativeLocation(MuzzleLoc);
             MC->SetRelativeRotation(MuzzleForwardRot);
             MC->SetRelativeScale3D(FVector::OneVector);
             MC->RegisterComponent();
@@ -449,7 +472,7 @@ void UAKMFireLanceRotorComponent::PushRigPresentation(
             RS->SetStaticMesh(RefractSheathAsset);
             ConfigureWeaponFXPrimitive(RS, Ext);
             RS->AttachToComponent(Ext, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
-            RS->SetRelativeLocation(MuzzleAnchorLocal);
+            RS->SetRelativeLocation(MuzzleLoc);
             RS->SetRelativeRotation(MuzzleForwardRot);
             RS->SetRelativeScale3D(FVector::OneVector);
             RS->RegisterComponent();
@@ -457,28 +480,44 @@ void UAKMFireLanceRotorComponent::PushRigPresentation(
             RS->SetMaterial(0, Rig.RefractMID);
             Rig.RefractSheath = RS;
         }
-        if (IsValid(Rig.MachCone) && !Rig.MachCone->IsVisible()) Rig.MachCone->SetVisibility(true, false);
+        if (IsValid(Rig.MachCone))
+        {
+            if (!Rig.MachCone->IsVisible()) Rig.MachCone->SetVisibility(true, false);
+            // Smooth coaxial spiral rotation coupled to furnace turbine + sleek forward surge stretch!
+            const FQuat CoaxialSpin = MuzzleForwardRot.Quaternion() * FQuat(FVector::XAxisVector, FMath::DegreesToRadians(SwirlDeg));
+            Rig.MachCone->SetRelativeRotation(CoaxialSpin);
+            const float StretchX = 1.f + 0.14f * Surge01Val;
+            const float PinchYZ  = 1.f - 0.06f * Surge01Val;
+            Rig.MachCone->SetRelativeScale3D(FVector(StretchX, PinchYZ, PinchYZ));
+        }
         if (IsValid(Rig.RefractSheath) && !Rig.RefractSheath->IsVisible()) Rig.RefractSheath->SetVisibility(true, false);
 
         if (FMath::Abs(MachAlpha - Rig.LastMachAlpha) > 0.005f
             || FMath::Abs(Overload01 - Rig.LastMachOverload) > 0.005f
-            || FMath::Abs(AdsDim - Rig.LastMachAdsDim) > 0.01f)
+            || FMath::Abs(AdsDim - Rig.LastMachAdsDim) > 0.01f
+            || FMath::Abs(SwirlPhaseVal - Rig.LastSwirlPhase) > 0.002f
+            || FMath::Abs(Surge01Val - Rig.LastSurge01) > 0.01f)
         {
             if (IsValid(Rig.MachMID))
             {
                 Rig.MachMID->SetScalarParameterValue(ParamMachAlpha, MachAlpha);
                 Rig.MachMID->SetScalarParameterValue(ParamOverload01, Overload01);
                 Rig.MachMID->SetScalarParameterValue(ParamAdsDim, AdsDim);
+                Rig.MachMID->SetScalarParameterValue(ParamSwirlPhase, SwirlPhaseVal);
+                Rig.MachMID->SetScalarParameterValue(ParamSurge01, Surge01Val);
             }
             if (IsValid(Rig.RefractMID))
             {
                 Rig.RefractMID->SetScalarParameterValue(ParamMachAlpha, MachAlpha);
                 Rig.RefractMID->SetScalarParameterValue(ParamOverload01, Overload01);
                 Rig.RefractMID->SetScalarParameterValue(ParamAdsDim, AdsDim);
+                Rig.RefractMID->SetScalarParameterValue(ParamSwirlPhase, SwirlPhaseVal);
             }
             Rig.LastMachAlpha = MachAlpha;
             Rig.LastMachOverload = Overload01;
             Rig.LastMachAdsDim = AdsDim;
+            Rig.LastSwirlPhase = SwirlPhaseVal;
+            Rig.LastSurge01 = Surge01Val;
         }
     }
     else
@@ -487,8 +526,8 @@ void UAKMFireLanceRotorComponent::PushRigPresentation(
         if (IsValid(Rig.RefractSheath) && Rig.RefractSheath->IsVisible()) Rig.RefractSheath->SetVisibility(false, false);
     }
 
-    // 2) Muzzle tungsten sparks + barrel-vent heat smoke + plasma needle motes (NS_AKM_FireLance_LanceTip)
-    if (TipIntensity > 0.04f)
+    // 2) Muzzle helical orbit embers + fast sparks + 1.2-2.2 s lingering embers + fine dark smoke (NS_AKM_FireLance_LanceTip)
+    if (TipIntensity > 0.03f)
     {
         if (!IsValid(Rig.LanceTipNiagara) && LanceTipNiagaraAsset && GetOwner())
         {
@@ -499,7 +538,7 @@ void UAKMFireLanceRotorComponent::PushRigPresentation(
             NC->SetAsset(LanceTipNiagaraAsset);
             ConfigureWeaponFXPrimitive(NC, Ext);
             NC->AttachToComponent(Ext, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
-            NC->SetRelativeLocation(MuzzleAnchorLocal);
+            NC->SetRelativeLocation(MuzzleLoc);
             NC->SetRelativeRotation(MuzzleForwardRot);
             NC->RegisterComponent();
             NC->SetVariableFloat(ParamUserScale, bSyncVisibilityFromExterior ? 1.0f : 0.85f);
@@ -553,6 +592,7 @@ void UAKMFireLanceRotorComponent::PushRigPresentation(
                 PL->SetCastVolumetricShadow(false);
                 PL->SetVolumetricScatteringIntensity(0.f);
                 PL->SetAffectTranslucentLighting(false);
+                PL->ComponentTags.AddUnique(FName(TEXT("WeaponTransientFX")));
                 PL->MaxDrawDistance = 1200.f;
                 PL->MaxDistanceFadeRange = 300.f;
                 PL->AttachToComponent(Ext, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
@@ -601,29 +641,49 @@ void UAKMFireLanceRotorComponent::TickComponent(
         return;
     }
 
-    // Decay post-shot electromagnetic overdrive smoothly over ~1.35 s
+    // Decay post-shot electromagnetic overdrive slowly over ~2.2 s for realistic lingering barrel heat & embers
     if (OverdriveHold > 0.f)
         OverdriveHold = FMath::Max(0.f, OverdriveHold - DeltaTime);
     else if (OverdriveAlpha > 0.f)
-        OverdriveAlpha = FMath::Max(0.f, OverdriveAlpha - DeltaTime * 0.78f);
+        OverdriveAlpha = FMath::Max(0.f, OverdriveAlpha - DeltaTime * 0.45f);
 
-    // 1:1 coupling with UAKMFireLanceKineticComponent flywheel velocity + Mach shock cone telemetry!
+    // 1:1 coupling with UAKMFireLanceKineticComponent flywheel velocity + dual-rate visual cool-down afterglow!
     float TargetSpin = FMath::Lerp(IdleSpinDegPerSec, OverdriveSpinDegPerSec, OverdriveAlpha * OverdriveAlpha * 0.35f + OverdriveAlpha * 0.65f);
     PulseClock += DeltaTime;
     const float IdleBreath = 0.28f + 0.08f * FMath::Sin(PulseClock * 2.8f);
     float TargetHeat = FMath::Clamp(FMath::Lerp(IdleBreath, 1.0f, OverdriveAlpha), 0.f, 1.f);
-    float MachAlpha = 0.f;
-    float Overload01 = 0.f;
-    if (const auto* Kinetic = GetOwner() ? GetOwner()->FindComponentByClass<UAKMFireLanceKineticComponent>() : nullptr)
+    float TargetMachAlpha = 0.f;
+    float TargetOverload01 = 0.f;
+    float TargetSurge01 = 0.f;
+    if (!CachedKinetic.IsValid() && GetOwner())
+        CachedKinetic = GetOwner()->FindComponentByClass<UAKMFireLanceKineticComponent>();
+    if (const auto* Kinetic = CachedKinetic.Get())
     {
         float KSpin = 0.f, KHeat = 0.f;
-        Kinetic->GetRotorTelemetry(KSpin, KHeat, MachAlpha, Overload01);
+        Kinetic->GetRotorTelemetry(KSpin, KHeat, TargetMachAlpha, TargetOverload01, &TargetSurge01);
         TargetSpin = FMath::Max(TargetSpin, KSpin);
         TargetHeat = FMath::Max(TargetHeat, KHeat);
     }
-    SmoothedSpinRate = FMath::FInterpTo(SmoothedSpinRate, TargetSpin, DeltaTime, 12.f);
-    SmoothedHeat = FMath::FInterpTo(SmoothedHeat, TargetHeat, DeltaTime, 10.f);
+    // Sustained full-auto fire gently pre-ignites low-profile barrel wisps while accumulated heat leads full spiral ramp
+    const float FullAutoAfterglow = FMath::Clamp((OverdriveAlpha - 0.35f) * 0.25f, 0.f, 0.16f);
+    TargetMachAlpha = FMath::Max(TargetMachAlpha, FullAutoAfterglow);
+
+    // Fast ignition / slow physical cool-down (~1.8 s retraction & charred ember dissolution, zero hard-pop!)
+    SmoothedSpinRate   = FMath::FInterpTo(SmoothedSpinRate,   TargetSpin,       DeltaTime, TargetSpin > SmoothedSpinRate ? 12.f : 3.2f);
+    SmoothedHeat       = FMath::FInterpTo(SmoothedHeat,       TargetHeat,       DeltaTime, TargetHeat > SmoothedHeat ? 10.f : 2.2f);
+    SmoothedMachAlpha  = FMath::FInterpTo(SmoothedMachAlpha,  TargetMachAlpha,  DeltaTime, TargetMachAlpha > SmoothedMachAlpha ? 14.f : 1.75f);
+    SmoothedOverload01 = FMath::FInterpTo(SmoothedOverload01, TargetOverload01, DeltaTime, TargetOverload01 > SmoothedOverload01 ? 12.f : 1.60f);
+    SmoothedSurge01    = FMath::FInterpTo(SmoothedSurge01,    TargetSurge01,    DeltaTime, TargetSurge01 > SmoothedSurge01 ? 16.f : 2.10f);
+    if (TargetMachAlpha <= 0.f && SmoothedMachAlpha < 0.008f) SmoothedMachAlpha = 0.f;
+    if (TargetOverload01 <= 0.f && SmoothedOverload01 < 0.008f) SmoothedOverload01 = 0.f;
+    if (TargetSurge01 <= 0.f && SmoothedSurge01 < 0.008f) SmoothedSurge01 = 0.f;
+    const float MachAlpha = SmoothedMachAlpha;
+    const float Overload01 = SmoothedOverload01;
     SpinAngleDeg = FMath::Fmod(SpinAngleDeg + SmoothedSpinRate * DeltaTime, 360.f);
+    // Coupled silky helical flame rotation & integer-wrapped UV swirl phase (zero seam jump)
+    const float SwirlDegPerSec = SmoothedSpinRate * (0.24f + 0.14f * SmoothedSurge01);
+    SwirlAngleDeg = FMath::Fmod(SwirlAngleDeg + SwirlDegPerSec * DeltaTime, 360.f);
+    SwirlPhase = FMath::Fmod(SwirlPhase + (SwirlDegPerSec / 360.f) * DeltaTime, 1000.f);
     const float CoreHeat = FMath::Clamp(SmoothedHeat, 0.f, 1.f);
 
     auto* Char = Cast<AFPSGAMECharacter>(GetOwner());
@@ -649,7 +709,7 @@ void UAKMFireLanceRotorComponent::TickComponent(
                 bAnyActive = true;
                 if (Char->AKMViewmodel->IsVisible() && !Char->AKMViewmodel->bHiddenInGame)
                 {
-                    PushRigPresentation(FirstPersonRig, SpinAngleDeg, CoreHeat, MachAlpha, Overload01, AdsDim1P, false);
+                    PushRigPresentation(FirstPersonRig, SpinAngleDeg, CoreHeat, MachAlpha, Overload01, AdsDim1P, SwirlPhase, SwirlAngleDeg, SmoothedSurge01, false);
                     bHas1PVisible = true;
                 }
             }
@@ -708,7 +768,7 @@ void UAKMFireLanceRotorComponent::TickComponent(
                 continue;
             }
 
-            PushRigPresentation(Rig, SpinAngleDeg, CoreHeat, MachAlpha, Overload01, 0.f, true);
+            PushRigPresentation(Rig, SpinAngleDeg, CoreHeat, MachAlpha, Overload01, 0.f, SwirlPhase, SwirlAngleDeg, SmoothedSurge01, true);
             if (!bHas1PVisible)
             {
                 const float RigInterval = (DistCM >= Rotor3PNearDistCM) ? 0.033f : 0.f;

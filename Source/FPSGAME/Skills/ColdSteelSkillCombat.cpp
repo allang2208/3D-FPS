@@ -334,6 +334,7 @@ FColdSteelSkillShot ColdSteelSkills::Snapshot(AActor* Shooter,const FColdSteelIt
                         Shot.ArmorPenetration=FMath::Clamp(Shot.ArmorPenetration+UHK416HeavyHydraulicComponent::ArmorPenetrationBonusFor(Shooter),0.f,1.f);
                     Shot.CriticalDamageBonus+=float(Stats.FirearmCriticalDamageBonus);
                     Shot.FirearmCriticalStunSeconds=float(Stats.CriticalStunSeconds);
+                    Shot.EffectiveRangeCM=ColdSteelWeaponStats::Flight(Stats,M->AmmoRangeMultiplier(*I),100000.f).EffectiveRangeCM;
                 }
                 Shot.bSilentLethalShot=bFiredRound&&SniperSuppressorAssets::Supports(I->Definition)
                     &&Installed.FindRef(TEXT("muzzle"))==SniperSuppressorAssets::Part;

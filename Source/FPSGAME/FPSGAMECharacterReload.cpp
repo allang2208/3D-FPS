@@ -11,6 +11,7 @@
 #include "Weapons/LMG201WeaponAssets.h"
 #include "Weapons/M249SideMagazine.h"
 #include "Weapons/PistolDualWieldComponent.h"
+#include "Weapons/AKMFireLanceKineticComponent.h"
 #include "Monsters/FPSCombatHealthComponent.h"
 #include "Animation/AnimSequence.h"
 #include "Engine/GameInstance.h"
@@ -225,6 +226,7 @@ void AFPSGAMECharacter::ServicePendingReloadCycle()
         if(const auto* PS=GetPlayerState<AColdSteelPlayerState>();PS&&PS->IsSuper90ReloadPending())return;
     if(IsDualWieldingPistols() || !bInventoryWeaponReady || IsWeaponBusy() || IsChoosingAmmo()
         || IsCastBlockingLeftHandAction() || IsShieldThrowBlockingLeftHand() || !NeedsReloadCycle())return;
+    if(const auto* FL=FindComponentByClass<UAKMFireLanceKineticComponent>(); FL && (FL->IsJetChargeActive() || FL->IsLanceThrustPresenting()))return;
     if(AFPSGAMEPlayerController::BlocksOngoingActions(Cast<APlayerController>(GetController())))return;
     if(const auto* Health=FindComponentByClass<UFPSCombatHealthComponent>();Health && Health->IsDead())return;
     ReloadPressed();

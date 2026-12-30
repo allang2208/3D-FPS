@@ -2,7 +2,17 @@
 
 用户要求（含本日概率调整）：所有近战武器可附魔；近战命中后有 25% 概率向 5 米内随机一名敌人放电，本次近战击杀时改为 100%；闪电击杀后向该敌人周围 5 米内全部敌人放电，击杀可继续连锁；参数取 10 级与玩家闪电等级的较高值；剑身环绕现有闪电风格的电弧。
 
-## 当前修订 V3：撤回实体圆箍表现
+## 近战刃弧恢复 · 2026-12-30 · Original V1
+
+本次采用 9 月 30 日凌晨交付、当天 12:58 添加圆环之前读出的 [V1 原文](F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/ElectrifiedMeleeHistory_20261230/01_V1_20260930/)。[恢复记录](F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/ElectrifiedMeleeHistory_20261230/README.md)包含五份核心文件与早期制作回执。11 月备份中的同名刃弧包属于当天下午的 V3。凌晨的二进制包未找回，本次按原始配方重建。
+
+- [近战组件](../../Source/FPSGAME/Weapons/FPSMeleeLightningComponent.cpp)使用独立异步请求加载 `/Game/Weapons/ElectrifiedMelee/V1/NS_ElectrifiedBladeV1`。武器挂点沿用模块剑实际刃部组件、蒙皮剑和采集工具的 `WPN_root`，L 键检视和挥动共用同一附着层级。保留显式 `User.BladeSpline`、当前帧变换、第一人称投影与建轨后激活。
+- [电弧](../../Source/FPSGAME/Skills/FPSLightningArc.cpp)按 V1 源码生成 20 段线性折线。刃长覆盖 4%–96%，每次重新抽取相位和 1.2–1.8 圈绕行。半径为刃长的 2.8%，限于 1.1–2.8 cm，两端收细，横向随机扰动 ±0.4 cm。保留原始圆形轨迹，宽厚或弯曲刀刃可能遮住部分电弧。
+- 间隔 110–160 ms，亮度 32，保持 170 ms 后线性消退 180 ms。`User._Width=0.32`，`MainPowerSpeed=8`。没有额外点灯、碎弧网格、持续自转或慢速柔入。近战命中、伤害、连锁和服务端结算保持现行实现。
+- [独立制作脚本](../../Tools/Skills/build_electrified_blade_v1.py)取自 9 月闪电母版与 V1 双带配方。由 `/Game/_SplineVFX/NS/NS_Spline_ElectricLightning` 新建专用包，保留原生随机宽度与紫色双带，使用 `Currency`、`MainPower` 局部空间 CPU 发射器，粒子寿命 0.44 s。A762 电磁枪管和元素箭沿用原共享包 `NS_ElectrifiedBlade`。世界放电仍走 `NS_LightningChain`。
+- [接入前源码](F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/ElectrifiedMeleeHistory_20261230/V1_Reissue/Before/)和[精修版材料](F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/ElectrifiedMeleeHistory_20261230/03_Refined_20261230/)独立保留。恢复旧表现时只合入相关变化，保留后续并行工作。以下条目按历史记录保留。
+
+## 历史修订 V3 · 撤回实体圆箍表现
 
 用户截图明确否决 V2 加亮后的观感：几道粗硬的暗色圈，缺乏闪电感。下文“三道持续细环”和“圆环提高持续不透明度”仅保留为历史记录，不作为认可基线。V3 尚未经过用户实机判定。
 
@@ -18,6 +28,14 @@
 制作入口：`Tools/Skills/build_electrified_orbit.py`、`build_electrified_melee.py`；原创网格与材质源仍在 `SourceAssets/ElectrifiedOrbit20260930`。本轮不启动游戏、不截图、不进行实机验收，交由用户测试。
 
 V3 交付记录：网格/材质已保存，回执 `Saved/ElectrifiedMelee/orbit-v3-authored.json`；最终 Niagara 由后台 commandlet 编译并保存，日志 `Saved/Logs/ElectrifiedV3-Binding-20260930.log` 记录 `User.BladeSpline` 与 8 个接口绑定，回执 `Saved/ElectrifiedMelee/assets-authored.json`。正式 Editor 构建成功：`Saved/BuildEditor/build-20260930-153449.log`；正式 Game 构建成功：`Saved/BuildEditor/electrified-v3-game-20260930.log`。本轮基础二进制已落盘，取代下文旧版“基础 Editor DLL 尚未重建”的状态。期间保留并行开发源码，未修改怪物、图鉴或采集系统逻辑；仅在共享构建失败后等待其源码更新并重建必要中间产物。
+
+2026-12-30 刃弧爆闪曲线回归修复：修复 `2026-10-06`（`62d521b0e`）贯穿雷枪改动误将 `AFPSLightningArc::Tick` 的 `Min(1, Age/0.06) * Pow(1-T, 1.7)` 套用到 `0.065 s` 短刃弧以及 `2026-12-27` `BladeLightFactor()` 沿用该慢淡入导致起手爆闪与首帧 `81 lm` 跳闪被抹平的问题；现仅对 `bBladeAttached` 恢复原版 `Age < Hold ? 1 : 1 - T` 瞬时起爆与线性淡出、`InitializeBladeArc` 首帧即写满 `86.8` 亮度，并将 `UpdateBladeRings` 移至新电弧生成之后使碎弧/持久灯/电弧同帧起爆（非刃弧保持不变）。V4.2 `Build-Editor.ps1` 实际编译 2 单元并实际链接发布通过（回执 `Saved/BuildEditor/electrified-blade-flash-fix-20261230-r2.receipt.json`，`ModuleSHA256=80EB49213B7A03C5D3B64BB8151C8ABFA62E74F1900CD1B7CF94960D4BC946AE`），`runtime_tested=false`。
+
+2026-12-30 恢复初版 V1 贴刃高频紫蓝电弧（方案 A）与 Niagara 寿命恢复：已从本地开发备份 `Y:\备份\codex聊天记录\thread_history_1.sqlite`（`01a0edc5-0279-74b1-a28d-78ceab626d79`）找回初版 V1 配方，移除近战「感电的」3 个 `SM_ElectrifiedOrbit` 碎管静态网格（保留 `A762EMRail` 分支与 `BladeAnchor` L 键跟随及 `60 lm` 暗处微光），改前备份 `NS_ElectrifiedBlade.uasset` 至 `F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/ElectrifiedMeleeV1Restore_20261230/Before/NS_ElectrifiedBlade.uasset`（SHA-256 `7EAF51D295A60B29A4FFCD9A5C43EA9619726236D9B3E2985E98645DA2308F09`），经 [build_electrified_melee.py](../../Tools/Skills/build_electrified_melee.py) + `Invoke-UEPython.ps1` 将 `Currency`/`MainPower` 粒子 `Lifetime` 从 `0.24` 恢复至 `0.44` 并绑定 `User.BladeSpline`（12 接口，回执 `Saved/ElectrifiedMelee/assets-authored.json`，新 SHA-256 `20AF3F6D399EFE2CFD02832B5B65186AA7BCBD010C5E4018BBA74A6167ACD2AE`）。
+
+2026-12-30 贴刃防穿模与先建轨后激活修正：实测排查发现 `ue_rune_sword` 重脊刃（`heavy_spine`）等宽厚刀刃的实测半宽 `3.15–4.95 cm` / 半厚 `1.83–2.34 cm`（[FlameArmorSurfaceProfiles.h](../../Source/FPSGAME/Skills/FlameArmorSurfaceProfiles.h)）远大于初版 V1 的 `1.20–2.17 cm` 圆形半径导致整条电弧穿模埋入剑身，且旧 `InitializeBladeArc` 在 `InitializeArc` 内部先以剑心 2 点直线触发 `FX->Activate(true)` 后才重建螺旋样条与挂载；现已在 [FPSLightningArc.cpp](../../Source/FPSGAME/Skills/FPSLightningArc.cpp) 改为直接查表读取 `FlameArmorSurfaces::Profiles` 8 段实测截面（含唐刀/斩马刀弯刃中心偏移与无表武器椭圆回退），保证每点稳定贴外 `0.65–2.2 cm`（基础 `0.95–1.65 cm` + `±0.55 cm` 电弧锯齿，零穿模），严格执行「先建完 24 段样条 -> 挂载 `BladeAnchor` -> 设 `User.BladeSpline` / `User._Width = 0.46–0.66 cm` / `BaseBrightness = 58` / `SetForceSolo` / 同步父级 `FirstPersonPrimitiveType` -> 最后 `FX->Activate(true)`」，并将 [FPSMeleeLightningComponent.cpp](../../Source/FPSGAME/Weapons/FPSMeleeLightningComponent.cpp) 近战刷弧间隔加密至 `0.085–0.135 s`（同屏 3–4 条重叠缠绕）。V4.2 `Build-Editor.ps1` 实际编译 2 单元并实际链接发布通过（批次 `0639341635614354192-ab00a6cfef07438095f3c340b6eb55fa`，回执 `Saved/BuildEditor/electrified-v1-conformal-fix-20261230.receipt.json`，`PublishedSlot=green`，`ModuleSHA256=D274257EF0CFC8F8A1801DF933B0C5060DC4244D1B003C191535613FA055B4B2`，`STALE=0`），`runtime_tested=false`。
+
+2026-12-30 慢速细腻精修：按用户「更慢、更细腻、更精致」反馈调优近战刃弧表现（`A762EMRail` 等其他分支保持不变）：① 节奏放缓：刷弧间隔放慢至 `0.17–0.25 s`，单弧寿命延长为 `Hold 0.19–0.23 s + Fade 0.27–0.31 s`（`0.46–0.54 s`），`User.MainPowerSpeed` 由 `8.0` 降至 `2.4–3.4`（约 3 倍慢速流光），`35 ms` 柔入 + `Pow(1-T, 1.35)` 平滑淡出并收敛起手爆闪为柔和微脉动（持久点光同步柔和不频闪）；② 细腻贴刃：样条增至 `36` 段高密折线、`1.55–2.40` 圈缠绕、外距收紧至 `0.32–0.78 cm`（底限 `0.26 cm` 零穿模）配微幅波浪+细碎抖动（`±0.14–0.20 cm`、`±0.075 rad`）；③ 双层粗细与本色紫蓝：交替生成主细丝（`User._Width = 0.24–0.31 cm`、亮度 `37–44`）与游丝微弧（`0.14–0.20 cm`、亮度 `28–34`），保留深紫光晕与针尖蓝白核心；④ `NS_ElectrifiedBlade` 经 [build_electrified_melee.py](../../Tools/Skills/build_electrified_melee.py) + `Invoke-UEPython.ps1` 将粒子 `Lifetime` 提至 `0.62 s`、开启 `require_current_frame_data=True` 并重新绑定 `User.BladeSpline`（9 接口，0 报错，日志 `Saved/Logs/ElectrifiedRefined-20261230.log`，回执 `Saved/ElectrifiedMelee/assets-authored.json`，SHA-256 `BAD3B356EE9C13CE832E6B55E3266E87C0943121DDA6D34E320A5CF82E9E5258`）。V4.2 `Build-Editor.ps1` 实际编译 2 单元并实际链接发布通过（批次 `0639341640728869773-62b0e3af8e0740ea9ce1e41052a740cf`，回执 `Saved/BuildEditor/electrified-v1-refined-20261230.receipt.json`，`PublishedSlot=blue`，`ModuleSHA256=93C1DBBB2B8210C09844FBF9BDE6C5467258852C7775E601A519EFD0FC148778`，`STALE=0`），`runtime_tested=false`。
 
 ## 数据与实例
 

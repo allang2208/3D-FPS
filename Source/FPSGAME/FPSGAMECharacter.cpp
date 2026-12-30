@@ -1200,8 +1200,12 @@ void AFPSGAMECharacter::Tick(float DeltaSeconds)
     UpdateM870PumpAudio();
     ServiceRevolverReloadAfterFire();
     // Also recover an empty magazine loaded from a saved profile after equipping.
+    const UAKMFireLanceKineticComponent* FireLanceAutoReloadGuard = (IsLocallyControlled() && bInventoryWeaponReady)
+        ? FindComponentByClass<UAKMFireLanceKineticComponent>() : nullptr;
+    const bool bFireLanceDeferAutoReload = FireLanceAutoReloadGuard
+        && (FireLanceAutoReloadGuard->IsJetChargeActive() || FireLanceAutoReloadGuard->IsLanceThrustPresenting());
     if (!IsDualWieldingPistols() && (HasInfiniteReserveAmmo() || (bUseM16 && ReserveAmmo > 0))
-        && bInventoryWeaponReady && MagazineAmmo == 0 && !IsWeaponBusy() && !IsChoosingAmmo()) ReloadPressed();
+        && bInventoryWeaponReady && MagazineAmmo == 0 && !bFireLanceDeferAutoReload && !IsWeaponBusy() && !IsChoosingAmmo()) ReloadPressed();
     if(BipodDeployment)BipodDeployment->Advance(DeltaSeconds);
     if (IsLocallyControlled()) UpdateWeaponFeedback(DeltaSeconds); // M4: 纯表现，远端副本不跑
     // Camera, ground sway and held rigs consume the same takeoff state this frame.
@@ -2038,7 +2042,6 @@ void AFPSGAMECharacter::RuneBladesPressed()
     if(Staff&&Staff->IsEquipped()){Staff->ToggleIllumination();return;}
     if(RuneSword && RuneSword->IsInspecting())RuneSword->CancelAction();
     if(RuneSword && RuneSword->IsBusy())return;
-    if(auto* SpiralHeat=FindComponentByClass<UQBZ191HeatComponent>();SpiralHeat&&SpiralHeat->IsWeaponActiveForG()){SpiralHeat->Trigger();return;}
     if(auto* FireLance=FindComponentByClass<UAKMFireLanceKineticComponent>();FireLance&&FireLance->IsWeaponActiveForG()){FireLance->Trigger();return;}
     if(auto* Core=FindComponentByClass<UStarMarrowComponent>();Core&&Core->IsEquipped()){Core->Trigger();return;}
     if(RuneOrbBlades)RuneOrbBlades->Trigger();
@@ -2543,6 +2546,8 @@ namespace
 struct FMW19CameraCache
 {
     TWeakObjectPtr<const AFPSGAMECharacter> Owner;
+    TWeakObjectPtr<UAKMFireLanceKineticComponent> FireLanceKinetic;
+    mutable bool bFireLancePostProcessActive = false;
     M4A1MW19Camera::FPlayback MW19View;
     AKMMW19Camera::FPlayback AKMMW19View;
 };
@@ -2551,10 +2556,19 @@ static FMW19CameraCache& GetMW19CameraCache(const AFPSGAMECharacter* Char)
     static FMW19CameraCache Slots[16];
     static int32 NextEvict = 0;
     for (FMW19CameraCache& Slot : Slots)
-        if (Slot.Owner.Get() == Char) return Slot;
+    {
+        if (Slot.Owner.Get() == Char)
+        {
+            if (!Slot.FireLanceKinetic.IsValid() && Char)
+                Slot.FireLanceKinetic = const_cast<AFPSGAMECharacter*>(Char)->FindComponentByClass<UAKMFireLanceKineticComponent>();
+            return Slot;
+        }
+    }
     FMW19CameraCache& Target = Slots[NextEvict];
     NextEvict = (NextEvict + 1) % 16;
     Target.Owner = Char;
+    Target.FireLanceKinetic = Char ? const_cast<AFPSGAMECharacter*>(Char)->FindComponentByClass<UAKMFireLanceKineticComponent>() : nullptr;
+    Target.bFireLancePostProcessActive = false;
     Target.MW19View = {};
     Target.AKMMW19View = {};
     return Target;
@@ -2693,7 +2707,11 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
     const bool bSwordSprintCamera = RuneSword && RuneSword->IsEquipped() && !RuneSword->IsBusy()
         && !IsTraversing() && !IsCastBlockingLeftHandAction() && !IsDodging() && !bIsSliding;
     const float SwordSprintWeight = bSwordSprintCamera ? RuneSword->TacticalSprintPoseWeight() : 0.f;
-    const bool bRifleSprintRequested = bIsSprinting && !bWeaponJumpAirborne && !IsWeaponBusy() && !bAimHeld && !bFireHeld && HorizontalSpeed() > 50.f;
+    FMW19CameraCache& CamCache = GetMW19CameraCache(this);
+    const auto* FireLanceFOVComp = CamCache.FireLanceKinetic.Get();
+    const bool bFireLanceVyronCam = FireLanceFOVComp && FireLanceFOVComp->IsVyronCameraActive();
+    const bool bFireLanceThrustCamActive = FireLanceFOVComp && (FireLanceFOVComp->IsLanceThrustPresenting() || bFireLanceVyronCam);
+    const bool bRifleSprintRequested = bIsSprinting && !bWeaponJumpAirborne && !IsWeaponBusy() && !bAimHeld && !bFireHeld && !bFireLanceThrustCamActive && HorizontalSpeed() > 50.f;
     if (ActionCamera)
     {
         const bool bMW19SprintCam = bRifleSprintCamera && UsesMW19RifleMotion() && TacticalSprint;
@@ -2821,12 +2839,20 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
     }
     TargetLocation+=GetActorQuat().UnrotateVector(ControlAim.RotateVector(KukriCameraLocation))*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
     TargetLocation+=GetActorQuat().UnrotateVector(ControlAim.RotateVector(FireMagicLocation))*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
+    FVector FireLanceCamLoc = FVector::ZeroVector;
+    FRotator FireLanceCamRot = FRotator::ZeroRotator;
+    float FireLanceFOV = 0.f;
+    const bool bApplyFireLanceVyron = !bGunsmithInspection && bInventoryWeaponReady && AKMRedRidge::InstalledOn(AKMViewmodel)
+        && FireLanceFOVComp && FireLanceFOVComp->EvaluateLanceThrustCamera(CameraADSFactor, FireLanceCamLoc, FireLanceCamRot, FireLanceFOV);
+    const float FireLanceFeedbackScale = FMath::Clamp(CameraMotionScale / 0.45f, 0.f, 1.5f) * CameraShakeScale.GetValueOnGameThread();
     TargetLocation+=GetActorQuat().UnrotateVector(ControlAim.RotateVector(ShieldThrowLocation))*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
+    if(bApplyFireLanceVyron && !FireLanceCamLoc.IsNearlyZero())
+        TargetLocation+=GetActorQuat().UnrotateVector(ControlAim.RotateVector(FireLanceCamLoc))*FireLanceFeedbackScale;
     // Whirlwind publishes its final action sample in PostPhysics, including
     // contact holds. Do not smooth its camera position against the previous
     // action frame while rotation and attached arms use the current frame.
     const auto* WhirlKukri = FindComponentByClass<UKukriWeaponComponent>();
-    FirstPersonCamera->SetRelativeLocation((bShieldThrowCamera || IsTraversing() || Traversal->IsCameraRecovering() || (RuneSword && (RuneSword->IsWhirlwindActive()||RuneSword->IsStarMarrowChargeMotionPlaying())) || (WhirlKukri && WhirlKukri->IsWhirlwindActive()))?TargetLocation:
+    FirstPersonCamera->SetRelativeLocation((bShieldThrowCamera || bApplyFireLanceVyron || IsTraversing() || Traversal->IsCameraRecovering() || (RuneSword && (RuneSword->IsWhirlwindActive()||RuneSword->IsStarMarrowChargeMotionPlaying())) || (WhirlKukri && WhirlKukri->IsWhirlwindActive()))?TargetLocation:
         FMath::Lerp(FirstPersonCamera->GetRelativeLocation(), TargetLocation, 1.0f - FMath::Exp(-18.0f * DeltaSeconds)));
     // Apply zero-lag horseback eye stabilization directly on FirstPersonCamera (outside the Exp(-18*Dt) lerp)
     // so rendered view, 1P gun/bow sights, physical scopes, and bullet/arrow traces share the exact same stabilized origin.
@@ -2850,6 +2876,8 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
     CameraFeedback+=KukriCameraRotation*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
     CameraFeedback+=FireMagicRotation*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
     CameraFeedback+=ShieldThrowRotation*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
+    if(bApplyFireLanceVyron && !FireLanceCamRot.IsNearlyZero())
+        CameraFeedback+=FireLanceCamRot*FireLanceFeedbackScale;
     if (RideCam && RideCam->Active())
     {
         if (!BodyCam || !BodyCam->IsThirdPersonViewEnabled())
@@ -2861,7 +2889,6 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
         }
     }
     FQuat AuthoredView = FQuat::Identity;
-    FMW19CameraCache& CamCache = GetMW19CameraCache(this);
     if (bInventoryWeaponReady && UsesMW19RifleMotion() && !HasOffhandPistol() && !bGunsmithInspection
         && !IsTraversing() && !IsCastBlockingLeftHandAction())
     {
@@ -2929,12 +2956,45 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
 
     const float AimVerticalFOV = Bow && Bow->IsEquipped()
         ? Bow->AimVerticalFOV(BaseVerticalFieldOfView) : EffectiveADSVerticalFOV();
-    const auto* FireLanceFOVComp=FindComponentByClass<UAKMFireLanceKineticComponent>();
-    const float FireLanceFOV=FireLanceFOVComp?FireLanceFOVComp->ChargeFOVDelta():0.f;
     float TargetHorizontalFOV = VerticalToHorizontalFOV(FMath::Lerp(BaseVerticalFieldOfView, AimVerticalFOV, CameraADSFactor) + FOVPunch
-        + (KukriFOV+RoseBeat.FOV+DrumCamFOV+FireLanceFOV)*CameraMotionScale*CameraShakeScale.GetValueOnGameThread());
+        + (KukriFOV+RoseBeat.FOV+DrumCamFOV)*CameraMotionScale*CameraShakeScale.GetValueOnGameThread()
+        + (bApplyFireLanceVyron ? FireLanceFOV * FireLanceFeedbackScale : 0.f));
     TargetHorizontalFOV = FMath::Lerp(TargetHorizontalFOV, SprintFieldOfView, SprintCameraFactor * (1.0f - CameraADSFactor));
     FirstPersonCamera->SetFieldOfView(TargetHorizontalFOV);
+    // AKM 火长矛威龙式高速喷气边缘后处理（瞬态色散 / 聚焦暗角 / 极短瞬态动态模糊，结束完整归零）
+    if (FirstPersonCamera)
+    {
+        float VyronFringe = 0.f, VyronVig = 0.f, VyronBlur = 0.f;
+        const bool bUseVyronPP = !bGunsmithInspection && bInventoryWeaponReady && AKMRedRidge::InstalledOn(AKMViewmodel)
+            && FireLanceFOVComp && FireLanceFOVComp->EvaluateLancePostProcess(CameraADSFactor, VyronFringe, VyronVig, VyronBlur);
+        auto& PP = FirstPersonCamera->PostProcessSettings;
+        if (bUseVyronPP)
+        {
+            const float PpScale = FMath::Clamp(CameraShakeScale.GetValueOnGameThread(), 0.f, 1.25f);
+            if (VyronFringe * PpScale > 0.005f)
+            {
+                PP.bOverride_SceneFringeIntensity = true;
+                PP.SceneFringeIntensity = VyronFringe * PpScale;
+            }
+            if (VyronVig * PpScale > 0.005f)
+            {
+                PP.bOverride_VignetteIntensity = true;
+                PP.VignetteIntensity = FMath::Lerp(0.40f, VyronVig, PpScale);
+            }
+            PP.bOverride_MotionBlurAmount = true;
+            PP.MotionBlurAmount = FMath::Clamp(VyronBlur * PpScale, 0.f, 0.55f);
+            CamCache.bFireLancePostProcessActive = true;
+        }
+        else if (CamCache.bFireLancePostProcessActive)
+        {
+            PP.bOverride_SceneFringeIntensity = false;
+            PP.SceneFringeIntensity = 0.f;
+            PP.bOverride_VignetteIntensity = false;
+            PP.bOverride_MotionBlurAmount = true;
+            PP.MotionBlurAmount = 0.0f;
+            CamCache.bFireLancePostProcessActive = false;
+        }
+    }
     if (ActionCamera)
     {
         EM4CameraAction CameraAction = EM4CameraAction::None;
@@ -3106,6 +3166,8 @@ void AFPSGAMECharacter::UpdateViewmodel(float DeltaSeconds)
         : (bUsingM4Infima && SprintTarget < SprintPoseFactor ? 24.0f : 12.0f);
     SprintPoseFactor = FMath::Lerp(SprintPoseFactor, SprintTarget, 1.0f - FMath::Exp(-SprintBlendRate * DeltaSeconds));
     UpdatePistolLocomotion(DeltaSeconds);
+    const auto* FireLanceVM = FindComponentByClass<UAKMFireLanceKineticComponent>();
+    const bool bFireLanceThrust = FireLanceVM && FireLanceVM->IsLanceThrustPresenting();
     auto* TacticalSprint = FindComponentByClass<UM4TacticalSprintComponent>();
     if (TacticalSprint)
     {
@@ -3115,6 +3177,7 @@ void AFPSGAMECharacter::UpdateViewmodel(float DeltaSeconds)
             : ResolveRifleGripProfile();
         const bool bReady = bInventoryWeaponReady && !bPistol;
         const bool bRequest = bIsSprinting && !bWeaponJumpAirborne && !IsWeaponBusy() && !bAimHeld && !bFireHeld
+            && !bFireLanceThrust
             && !IsTraversing() && !IsDodging() && !bIsSliding && !IsCastBlockingLeftHandAction()
             && !bGunsmithInspection && HorizontalSpeed() > 50.f;
         if (UsesMW19RifleMotion() && bReady && bRequest && TacticalSprint->PoseProgress() <= UE_SMALL_NUMBER)
@@ -3126,7 +3189,7 @@ void AFPSGAMECharacter::UpdateViewmodel(float DeltaSeconds)
             TacticalSprint->PrepareMW19EntryFromLocomotion(PrevLoco, FMath::Fmod(MW19WalkPhase, 1.f) * PrevLen, TotalMove);
         }
         TacticalSprint->Advance(DeltaSeconds, bReady, bRequest, Grip, M4SprintPhase, GroundLocomotionWeight,
-            bAimHeld || bFireHeld || IsWeaponBusy());
+            bAimHeld || bFireHeld || IsWeaponBusy() || bFireLanceThrust);
     }
     const bool bAuthoredRifleSprint = TacticalSprint && TacticalSprint->OwnsPose();
     FVector BobTarget = FVector::ZeroVector;
@@ -3319,6 +3382,19 @@ void AFPSGAMECharacter::UpdateViewmodel(float DeltaSeconds)
         TargetLocation = Counter.RotateVector(TargetLocation);
         TargetRotation = (Counter * TargetRotation).GetNormalized();
     }
+    // AKM 火长矛 V3：混合流体突刺（101 骨 MW19 前刺骨架 + 威龙式低姿侧倾压枪、转向离心倾角、推进器微振与撞停弹性回弹）
+    if (!bGunsmithInspection && bInventoryWeaponReady && !HasOffhandPistol() && !IsTraversing() && !IsCastBlockingLeftHandAction()
+        && AKMRedRidge::InstalledOn(AKMViewmodel) && FireLanceVM)
+    {
+        FVector LanceVMLoc = FVector::ZeroVector;
+        FQuat LanceVMRot = FQuat::Identity;
+        if (FireLanceVM->EvaluateLanceThrustViewmodel(WeaponADSFactor, LanceVMLoc, LanceVMRot, bAimHeld))
+        {
+            const FVector Pivot(19.0f, 3.5f, -11.5f);
+            TargetLocation = Pivot + LanceVMRot.RotateVector(TargetLocation - Pivot) + LanceVMLoc;
+            TargetRotation = (LanceVMRot * TargetRotation).GetNormalized();
+        }
+    }
     AKMViewmodel->SetRelativeLocation(TargetLocation);
     AKMViewmodel->SetRelativeRotation(TargetRotation);
     // The gunsmith side view uses the actual equipped assembly and its attachments.
@@ -3438,8 +3514,7 @@ void AFPSGAMECharacter::FireShot()
     bool bSpiralOverlimit=false;
     const uint8 SpiralPoints=Heat?Heat->Commit(ActiveInventoryWeapon,uint32(ShotsFired)+1u,&bSpiralOverlimit):0;
     auto* FireLanceComp=AKMRedRidge::InstalledOn(AKMViewmodel)?FindComponentByClass<UAKMFireLanceKineticComponent>():nullptr;
-    bool bFireLanceCrit=false;
-    const uint8 FireLanceTier=FireLanceComp?FireLanceComp->CommitShot(ActiveInventoryWeapon,&bFireLanceCrit):0;
+    if(FireLanceComp)FireLanceComp->CommitShot(ActiveInventoryWeapon,uint32(ShotsFired)+1u);
     MagazineAmmo -= ConvergenceRounds;
     LastShotConvergenceRounds = ConvergenceRounds; // 命中上报复核包络用（见 AColdSteelPlayerState::ForwardHit）
     if(ConvergenceParams.Enabled&&ConvergenceDiag.GetValueOnGameThread()!=0)
@@ -3482,7 +3557,7 @@ void AFPSGAMECharacter::FireShot()
     const FVector TraceStart = FirstPersonCamera->GetComponentLocation();
     FVector TraceDirection = ComputeShotDirection();
     const FTransform ShotMuzzle=GetEffectiveMuzzleTransform();
-    const bool bSpiralMoltenShot = bUseQBZ191 && SpiralPoints >= uint8(UQBZ191HeatComponent::Hot);
+    const bool bSpiralMoltenShot = bUseQBZ191 && bSpiralOverlimit;
     const EWeaponTracerStyle BeamStyle=HeavyShot?EWeaponTracerStyle::EMRail:(bSpiralMoltenShot?EWeaponTracerStyle::RedRidge:WeaponTracerStyle::FromMesh(FName(*ActiveInventoryWeaponDefinition),AKMViewmodel));
     const bool bRedRidgeShot=!bSpiralMoltenShot && BeamStyle==EWeaponTracerStyle::RedRidge;
     const bool bBeamShot=WeaponTracerStyle::IsBeam(BeamStyle);
@@ -3584,15 +3659,15 @@ void AFPSGAMECharacter::FireShot()
     Training.bHK416HeavyPierce=HeavyShot;
     Training.QBZ191Heat=SpiralPoints;
     Training.bQBZ191Overlimit=bSpiralOverlimit;
-    Training.AKMFireLanceTier=FireLanceTier;
-    Training.bAKMFireLanceCrit=bFireLanceCrit;
+    Training.AKMFireLanceTier=0;
+    Training.bAKMFireLanceCrit=false;
     const float ShotDamage=(bHK416SilentHunterInstalled && ShotItem && Training.DamagePanel.Total()>0. ?
         float(Training.DamagePanel.Total())*ShotProfile->AmmoDamageMultiplier(*ShotItem) : DamagePerShot)*ConvergenceScale/PelletCount;
     Training.CriticalRoll=ShotCriticalRoll;
     if(HasAuthority() && Solar && Solar->Selected())Solar->Launch(uint32(ShotsFired),Training,DamagePerShot);
     Training.FireSequence=uint32(ShotsFired);
     Training.FiredRounds=ConvergenceRounds;
-    const int32 ExtraPierce=HeavyShot?HK416HeavyHydraulic::HeavyPiercePenetrationTargets:(UQBZ191HeatComponent::ExtraTargets(SpiralPoints)+UAKMFireLanceKineticComponent::ExtraTargets(FireLanceTier));
+    const int32 ExtraPierce=HeavyShot?HK416HeavyHydraulic::HeavyPiercePenetrationTargets:UQBZ191HeatComponent::ExtraTargets(SpiralPoints);
     const auto Effects=ColdSteelCombat::Snapshot(this);
     if(Training.bRoseLine)Training.RoseLinePoisonStacks=Effects.Poison;
     TArray<FVector_NetQuantizeNormal> ShotDirections;
@@ -3673,7 +3748,7 @@ void AFPSGAMECharacter::FireShot()
                 ColdSteelCombat::OnHit(NextHit,this,Effects.Poison);WeaponFX->OnImpact(NextHit);
             }
         }
-        if (ColdSteelSkills::IsCriticalHit(Hit) || ((Training.bQBZ191Overlimit || Training.AKMFireLanceTier >= 3) && DamageResult.bCritical))
+        if (ColdSteelSkills::IsCriticalHit(Hit))
             PlaySound2D(CriticalHitSound, AKMSource::ActionVolume);
     }
     if(bHit && !Hit.GetActor() && Solar && !PredictSuper90)
@@ -3699,7 +3774,8 @@ void AFPSGAMECharacter::ApplyShotFeedback()
     const float BipodRecoil=BipodDeployment?BipodDeployment->RecoilMultiplier():1.f;
     const auto BuffHandling=ColdSteelCombat::ComposureHandling(this,WeaponHandling);
     const FWeaponHandling FeedbackHandling=BipodDeployment?BipodDeployment->ApplyStability(BuffHandling):BuffHandling;
-    const float ComposureRecoil=ColdSteelCombat::ComposureRecoilMultiplier(this);
+    const float ComposureRecoil=ColdSteelCombat::ComposureRecoilMultiplier(this)
+        * UQBZ191HeatComponent::RecoilMultiplierFor(this);
     const float EffectiveBallisticRecoilScale=BallisticRecoilScale*ComposureRecoil;
     const double VisualNow=GetWorld()->GetTimeSeconds();
     AdvanceVisualWeaponRecoil(VisualNow);
@@ -3853,8 +3929,6 @@ float AFPSGAMECharacter::GetHipSpread() const
     // bloom, averaged across both guns. Ballistics stay where they were - the dual
     // component still owns the shot direction and pattern.
     if(HasOffhandPistol())return DualPistols->SharedConeSpread();
-    if(const auto* FL=FindComponentByClass<UAKMFireLanceKineticComponent>(); FL && FL->IsWeaponActiveForG() && FL->LiveKineticTier()>=4)
-        return 0.f;
     return 2.f*(0.0175f+CurrentSpread+MoveSpread+AirSpread)*HipSpreadMultiplier
         *(BipodDeployment?BipodDeployment->SpreadMultiplier():1.f);
 }
@@ -5295,6 +5369,8 @@ void AFPSGAMECharacter::UpdateActionPose(float DeltaSeconds)
     {
         GunplayAnimation->SprintAlpha = 0.f;
         GunplayAnimation->SprintLoopAlpha = 0.f;
+        GunplayAnimation->AdsTransClip = nullptr;
+        GunplayAnimation->AdsTransAlpha = 0.f;
     }
     if (ActiveActionAnimation)
     {
@@ -5302,9 +5378,12 @@ void AFPSGAMECharacter::UpdateActionPose(float DeltaSeconds)
         {
             const bool bOldFireTail = !IsWeaponBusy()
                 && (ActiveActionAnimation == FireAnimation || ActiveActionAnimation == AimFireAnimation || ActiveActionAnimation == MW19FireLastAnimation)
-                && LastShotWorldTime < FLKinetic->LanceThrustStartedAtWorldTime() - 0.005;
+                && ShotsFired <= FLKinetic->LanceThrustStartedAtShotsFired();
             if (bOldFireTail)
+            {
                 ActiveActionAnimation = nullptr;
+                ActionElapsed = ActionDuration = 0.f;
+            }
             else
                 FLKinetic->CancelThrustPresentation();
         }
@@ -5422,7 +5501,7 @@ void AFPSGAMECharacter::UpdateActionPose(float DeltaSeconds)
                 float LanceTime = 0.f;
                 float LanceAlpha = 0.f;
                 bool bLanceHit = false;
-                if (FLKinetic->EvaluateLanceThrustPose(WeaponADSFactor, LanceClip, LanceTime, LanceAlpha, bLanceHit) && LanceClip)
+                if (FLKinetic->EvaluateLanceThrustPose(WeaponADSFactor, LanceClip, LanceTime, LanceAlpha, bLanceHit, bIsAiming) && LanceClip)
                 {
                     GunplayAnimation->ActionClip = LanceClip;
                     GunplayAnimation->ActionTime = LanceTime;

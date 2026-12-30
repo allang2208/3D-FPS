@@ -295,26 +295,34 @@ void UFPSCharacterMovementComponent::ProcessMeleeNetworkMove(const FFPSNetworkMo
     if(Distance<=0.f||Player->IsTraversing()||IsDodging())return;
     const FVector Before=UpdatedComponent->GetComponentLocation();
     if(R.Kind==EFPSMeleeMove::ShadowStep)ApplyShadowStepDashStep(Direction,Distance,false);
-    else if(R.Kind==EFPSMeleeMove::ShieldCharge || R.Kind==EFPSMeleeMove::FireLanceJetCharge)
+    else if(R.Kind==EFPSMeleeMove::ShieldCharge)
     {
-        const bool bLance=(R.Kind==EFPSMeleeMove::FireLanceJetCharge);
-        ApplyShieldChargeStep(Direction,Distance,false,bLance);
-        if(Authority&&IsFalling())
+        ApplyShieldChargeStep(Direction,Distance,false,false);
+        if(Authority&&IsFalling()&&ServerMeleeDistance>=ServerMeleeBudget-26.f)
         {
-            if(bLance)
-            {
-                Velocity.X=Direction.X*680.f;
-                Velocity.Y=Direction.Y*680.f;
-                Velocity.Z=FMath::Max(Velocity.Z,-120.f);
-                UpdateComponentVelocity();
-            }
-            else if(ServerMeleeDistance>=ServerMeleeBudget-26.f)
-            {
-                constexpr float AirCarrySpeed=360.f;
-                Velocity.X=Direction.X*AirCarrySpeed;
-                Velocity.Y=Direction.Y*AirCarrySpeed;
-                UpdateComponentVelocity();
-            }
+            constexpr float AirCarrySpeed=360.f;
+            Velocity.X=Direction.X*AirCarrySpeed;
+            Velocity.Y=Direction.Y*AirCarrySpeed;
+            UpdateComponentVelocity();
+        }
+    }
+    else if(R.Kind==EFPSMeleeMove::FireLanceJetCharge)
+    {
+        bool bLanceArrested=false;
+        FHitResult LanceHit;
+        ApplyFireLanceChargeStep(Direction,Distance,false,bLanceArrested,LanceHit);
+        if(Authority&&bLanceArrested)
+        {
+            bServerMeleeBlocked=true;
+            if(auto* FL=Player->FindComponentByClass<UAKMFireLanceKineticComponent>())
+                FL->NotifyServerMovementArrest(LanceHit);
+        }
+        else if(Authority&&IsFalling())
+        {
+            Velocity.X=Direction.X*680.f;
+            Velocity.Y=Direction.Y*680.f;
+            Velocity.Z=FMath::Max(Velocity.Z,-120.f);
+            UpdateComponentVelocity();
         }
     }
     else if((R.Kind==EFPSMeleeMove::Dash||R.Kind==EFPSMeleeMove::HammerDash||R.Kind==EFPSMeleeMove::Zhufeng)&&IsFalling())
@@ -360,4 +368,21 @@ void UFPSCharacterMovementComponent::CancelKukriAttackMove(uint32 AttackId)
     {bServerMeleeBlocked=true;ServerMeleeRecoveryUntil=ServerMeleeWindowUntil=0.;bMeleeDashMomentum=false;}
     if(MeleeRequest.KukriAttackId==AttackId)
     {RejectedMeleeSequence=MeleeRequest.Sequence;PendingMeleeStep=0.f;bPendingMeleeMomentum=false;bMeleeDashMomentum=false;}
+}
+
+void UFPSCharacterMovementComponent::CancelFireLanceChargeMove()
+{
+    if(ServerMeleeKind==EFPSMeleeMove::FireLanceJetCharge)
+    {
+        bServerMeleeBlocked=true;
+        ServerMeleeWindowUntil=0.;
+        bMeleeDashMomentum=false;
+    }
+    if(MeleeRequest.Kind==EFPSMeleeMove::FireLanceJetCharge)
+    {
+        RejectedMeleeSequence=MeleeRequest.Sequence;
+        PendingMeleeStep=0.f;
+        bPendingMeleeMomentum=false;
+        bMeleeDashMomentum=false;
+    }
 }

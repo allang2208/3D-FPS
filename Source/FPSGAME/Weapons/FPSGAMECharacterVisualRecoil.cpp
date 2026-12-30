@@ -4,6 +4,7 @@
 #include "WeaponBipodDeploymentComponent.h"
 #include "ColdSteelEnchantmentCombat.h"
 #include "LMGStabilityGrip.h"
+#include "QBZ191HeatComponent.h"
 
 float AFPSGAMECharacter::StabilityGripFireAlpha(double Now) const
 {
@@ -19,6 +20,9 @@ FWeaponHandling AFPSGAMECharacter::FeedbackHandlingAt(float GripAlpha)
         Handling = BipodDeployment->ApplyStability(Handling);
     if (GripAlpha > 0.f)
         Handling = Handling.WithStabilityPoints(GripAlpha * LMGStabilityGrip::MaxBonusStabilityPoints);
+    const float ThermalStab = UQBZ191HeatComponent::StabilityMultiplierFor(this);
+    if (!FMath::IsNearlyEqual(ThermalStab, 1.f))
+        Handling = Handling.WithStabilityMultiplier(ThermalStab);
     return Handling;
 }
 

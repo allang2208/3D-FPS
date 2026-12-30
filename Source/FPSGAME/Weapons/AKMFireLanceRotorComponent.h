@@ -31,6 +31,8 @@ struct FAKMFireLanceRotorRig
     float LastMachAlpha = -1.f;
     float LastMachOverload = -1.f;
     float LastMachAdsDim = -1.f;
+    float LastSwirlPhase = -1.f;
+    float LastSurge01 = -1.f;
     float LastTipIntensity = -1.f;
     float LastTipOverload = -1.f;
     float LastRimLightIntensity = -1.f;
@@ -75,12 +77,17 @@ private:
     bool ShouldRunPresentation() const;
     void RefreshWorldRigs();
     void EnsureRigMIDs(FAKMFireLanceRotorRig& Rig);
-    void PushRigPresentation(FAKMFireLanceRotorRig& Rig, float AngleDeg, float CoreHeat, float MachAlpha, float Overload01, float AdsDim, bool bSyncVisibilityFromExterior);
+    void PushRigPresentation(FAKMFireLanceRotorRig& Rig, float AngleDeg, float CoreHeat, float MachAlpha, float Overload01, float AdsDim, float SwirlPhaseVal, float SwirlDeg, float Surge01Val, bool bSyncVisibilityFromExterior);
     void DestroyWorldRigs();
 
     float SpinAngleDeg = 0.f;
+    float SwirlAngleDeg = 0.f;
+    float SwirlPhase = 0.f;
     float SmoothedSpinRate = 320.f;
     float SmoothedHeat = 0.25f;
+    float SmoothedMachAlpha = 0.f;
+    float SmoothedOverload01 = 0.f;
+    float SmoothedSurge01 = 0.f;
     float OverdriveAlpha = 0.f;
     float OverdriveHold = 0.f;
     float PulseClock = 0.f;
@@ -98,4 +105,5 @@ private:
     UPROPERTY(Transient) FAKMFireLanceRotorRig FirstPersonRig;
     UPROPERTY(Transient) TArray<FAKMFireLanceRotorRig> WorldRigs;
     TWeakObjectPtr<class UFPSCombatHealthComponent> CachedHealth;
+    TWeakObjectPtr<class UAKMFireLanceKineticComponent> CachedKinetic;
 };

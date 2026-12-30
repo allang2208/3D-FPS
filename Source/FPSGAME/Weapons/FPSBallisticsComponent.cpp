@@ -6,6 +6,7 @@
 #include "../Monsters/DrownedNunShield.h"
 #include "QBZ191HeatComponent.h"
 #include "QBZ191VentComponent.h"
+#include "AKMFireLanceKineticComponent.h"
 #include "ASH12EclipseComponent.h"
 #include "../Combat/CombatFormulaRuntime.h"
 #include "../Combat/FPSAttackQuery.h"
@@ -246,8 +247,11 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
                 if(bTurretOwner)
                 {
                     const bool bWeakpointHit=ColdSteelSkills::IsCriticalHit(Hit);
-                    if(bWeakpointHit && R.TurretWeakpointCritMultiplier>1.f)
-                        HitDamage*=R.TurretWeakpointCritMultiplier;
+                    float TurretCritMult=R.TurretWeakpointCritMultiplier;
+                    if(R.Training.bRedRidgeFireballOnKill && R.EffectiveRangeCM>0.f && HitDistance<=R.EffectiveRangeCM+1.f)
+                        TurretCritMult+=UAKMFireLanceKineticComponent::EffectiveRangeCritDmgBonus;
+                    if(bWeakpointHit && TurretCritMult>1.f)
+                        HitDamage*=TurretCritMult;
                     CombatFormulaRuntime::WeaponHit WeaponHit;
                     WeaponHit.Target=Hit.GetActor();
                     WeaponHit.Incoming=R.Training.DamagePanel.Total()>0.
@@ -264,7 +268,7 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
                         UQBZ191VentComponent::ApplyPhysical(WeaponHit.Incoming,R.Training.ArgentStacks);
                         HitDamage=float(WeaponHit.Incoming.Total());
                     }
-                    WeaponHit.PhysicalPenetration=UQBZ191HeatComponent::Penetration(R.Training.ArmorPenetration,SpiralPoints);
+                    WeaponHit.PhysicalPenetration=UQBZ191HeatComponent::Penetration(R.Training.ArmorPenetration,R.Training.bQBZ191Overlimit && !R.Training.bRicochet);
                     WeaponHit.MagicPenetration=R.Training.MagicPenetration;
                     TGuardValue<CombatFormulaRuntime::WeaponHit*> DamageScope(CombatFormulaRuntime::ActiveWeaponHit,&WeaponHit);
                     auto* Combat=Hit.GetActor()->FindComponentByClass<UMonsterCombatComponent>();
@@ -305,7 +309,7 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
                     TOptional<ColdSteelAuthority::FScope> RicochetScope;
                     if(R.Training.bRicochet&&ShatterOwner)RicochetScope.Emplace(ColdSteelAuthority::ForPawn(ShatterOwner));
                     const float Applied = Unknown ? Unknown->HitWithRound(Hit,HitDamage,TravelDir,R.Training.CriticalRoll) : ColdSteelSkills::ApplyHit(GetOwner(),Hit,HitDamage,TravelDir,R.Training,&DamageResult);
-                    if((R.Training.bQBZ191Overlimit || R.Training.AKMFireLanceTier >= 3) && DamageResult.bCritical)bEmpoweredCritHit=true;
+                    (void)bEmpoweredCritHit;
                     if(!Unknown)DNWard::Landed(Hit,GetOwner(),Applied,R.Training);
                     if(bRoseArrival && (Applied>0.f || DamageResult.bKilled ||
                         (DamageResult.bResolved && DamageResult.BeforeDefense.Total()>0.)))

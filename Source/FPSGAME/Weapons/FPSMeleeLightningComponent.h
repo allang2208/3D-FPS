@@ -56,6 +56,7 @@ private:
     UPROPERTY(EditDefaultsOnly,Category="Enchantment") TSoftObjectPtr<UMaterialInterface> OrbitMaterialAsset;
     UPROPERTY(Transient) TObjectPtr<UNiagaraSystem> ChainSystem;
     UPROPERTY(Transient) TObjectPtr<UNiagaraSystem> BladeSystem;
+    UPROPERTY(Transient) TObjectPtr<UNiagaraSystem> MeleeBladeSystem;
     UPROPERTY(Transient) TObjectPtr<UStaticMesh> OrbitMesh;
     UPROPERTY(Transient) TObjectPtr<UMaterialInterface> OrbitMaterial;
     UPROPERTY(Transient) TObjectPtr<USceneComponent> BladeAnchor;
@@ -64,7 +65,12 @@ private:
     FLinearColor CachedBladeLightColor=FLinearColor(-1.f,-1.f,-1.f,1.f);
     float CachedBladeLightRadius=-1.f;
     float CachedBladeLightLength=-1.f;
+    float CachedBladeLightLumens=-1.f;
+    TWeakObjectPtr<class UFPSCombatHealthComponent> CachedHealth;
+    TWeakObjectPtr<class URuneSwordComponent> CachedSword;
+    TWeakObjectPtr<class UProductionToolComponent> CachedTool;
     TSharedPtr<FStreamableHandle> LoadHandle;
+    TSharedPtr<FStreamableHandle> MeleeLoadHandle;
     TWeakObjectPtr<UColdSteelStatusModel> Profile;
     FDelegateHandle ProfileChanged;
     TArray<FWave> Waves;

@@ -50,7 +50,7 @@ void UColdSteelHUDWidget::RefreshQuickBar()
         const auto* HeavyHyd=CachedQuickBarHeavyHydraulic.Get();
         const auto* SpiralHeat=CachedQuickBarSpiralHeat.Get();
         const auto* FireLance=CachedQuickBarFireLance.Get();
-        const bool bShow=(Blades&&Blades->SwordEquipped())||(Staff&&Staff->HasIlluminationSpecial())||(Charge&&Charge->IsEquipped())||(SilentHunter&&SilentHunter->IsWeaponActiveForG())||(HeavyHyd&&HeavyHyd->IsWeaponActiveForG())||(SpiralHeat&&SpiralHeat->IsWeaponActiveForG())||(FireLance&&FireLance->IsWeaponActiveForG());
+        const bool bShow=(Blades&&Blades->SwordEquipped())||(Staff&&Staff->HasIlluminationSpecial())||(Charge&&Charge->IsEquipped())||(SilentHunter&&SilentHunter->IsWeaponActiveForG())||(HeavyHyd&&HeavyHyd->IsWeaponActiveForG())||(FireLance&&FireLance->IsWeaponActiveForG());
         const auto SlotVisible=bShow?ESlateVisibility::SelfHitTestInvisible:ESlateVisibility::Collapsed;
         const auto DividerVisible=bShow?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed;
         if(RuneBladesSlotSurface->GetVisibility()!=SlotVisible)

@@ -226,6 +226,9 @@ bool TriggerPistolQuickCombat();
     void InterruptActionsForPriority(bool bWeaponSwitch);
     /** Leave firearm inspection before dispatching a new command, without changing shot cooldowns. */
     void InterruptWeaponInspection();
+    /** Release active firearm actions/ADS/reload/draw/fire-tail before AKM Fire Lance foot/air Jet-Lance Charge. */
+    void PrepareWeaponForFireLanceCharge();
+    int32 GetShotsFired() const { return ShotsFired; }
     bool IsResolvingActionInterrupt() const { return bResolvingActionInterrupt; }
     /** Consumables release a held stance, but never interrupt an active strike/reload. */
     bool CanBeginConsumableUse() const;

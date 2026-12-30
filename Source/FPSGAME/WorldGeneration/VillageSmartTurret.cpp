@@ -1140,7 +1140,7 @@ void AVillageSmartTurret::FireRound(const FSmartTurretWeaponStats& Stats, const 
             HotRound.IsSet()?&HotRound.GetValue():nullptr);
     }
 
-    const uint8 TurretVisualStyle = (SpiralPoints >= uint8(UQBZ191HeatComponent::Hot))
+    const uint8 TurretVisualStyle = bSpiralOverlimit
         ? static_cast<uint8>(EWeaponTracerStyle::RedRidge)
         : static_cast<uint8>(Stats.TracerStyle);
     MulticastShotFX(Start, AimDir, Stats.bSuppressed, TurretVisualStyle);

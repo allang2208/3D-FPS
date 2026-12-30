@@ -18,7 +18,6 @@
 #include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/QBZ191VentComponent.h"
 #include "../Weapons/QBZ191HeatComponent.h"
-#include "../Weapons/AKMFireLanceKineticComponent.h"
 #include "../Weapons/HK416HeavyHydraulicComponent.h"
 #include "../Weapons/M16DawnVerdict.h"
 #include "../Weapons/M16DawnVerdictComponent.h"
@@ -165,39 +164,15 @@ TArray<FStatusEffectView> UStatusEffectsComponent::Snapshot() const
  }
  if(const auto* SpiralHeat=GetOwner()->FindComponentByClass<UQBZ191HeatComponent>())
  {
-  if(const float QuenchRem=SpiralHeat->QuenchRemainingSeconds(); QuenchRem>0.f)
+  if(SpiralHeat->IsOverloadActive())
   {
-   auto V=Definition(UQBZ191HeatComponent::StatusQuench);
-   V.Duration=UQBZ191HeatComponent::QuenchDuration;
-   V.Remaining=QuenchRem;
+   auto V=Definition(UQBZ191HeatComponent::StatusOverload);
+   V.Duration=SpiralHeat->OverloadHoldMaxSeconds();
+   V.Remaining=SpiralHeat->OverloadHoldRemainingSeconds();
    V.Stacks=-1;
-   Result.Add(MoveTemp(V));
-  }
-  if(const float LockRem=SpiralHeat->ForcedLockRemainingSeconds(); LockRem>0.f)
-  {
-   auto V=Definition(UQBZ191HeatComponent::StatusHeatLock);
-   V.Duration=UQBZ191HeatComponent::ForcedLockSeconds;
-   V.Remaining=LockRem;
-   V.Stacks=-1;
-   Result.Add(MoveTemp(V));
-  }
- }
- if(const auto* FireLance=GetOwner()->FindComponentByClass<UAKMFireLanceKineticComponent>())
- {
-  if(const float CritRem=FireLance->CriticalRemainingSeconds(); CritRem>0.f && FireLance->LiveCriticalShots()>0)
-  {
-   auto V=Definition(UAKMFireLanceKineticComponent::StatusCriticalLance);
-   V.Duration=UAKMFireLanceKineticComponent::MountedCriticalWindow;
-   V.Remaining=CritRem;
-   V.Stacks=FireLance->LiveCriticalShots();
-   Result.Add(MoveTemp(V));
-  }
-  if(const float DragonRem=FireLance->DragonSurgeRemainingSeconds(); DragonRem>0.f)
-  {
-   auto V=Definition(UAKMFireLanceKineticComponent::StatusDragonSurge);
-   V.Duration=UAKMFireLanceKineticComponent::MountedDragonDuration;
-   V.Remaining=DragonRem;
-   V.Stacks=-1;
+   V.Description=FString::Printf(
+    TEXT("QBZ-191 过热枪管自动过载（当前热度 %.0f，跌破 85 退出）：射速 +%d%%、物理护甲穿透 +25%%、持续开火后坐力 +30%%、枪械稳定性 -25%%。"),
+    SpiralHeat->LiveHeatPoints(), FMath::RoundToInt(SpiralHeat->LiveFireRateBonusPercent()));
    Result.Add(MoveTemp(V));
   }
  }

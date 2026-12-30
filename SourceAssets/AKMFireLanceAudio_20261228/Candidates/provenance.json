@@ -1,0 +1,95 @@
+{
+  "batch": "AKMFireLanceAudio_20261228",
+  "sample_rate": 48000,
+  "bit_depth": 24,
+  "channels": 2,
+  "candidates": [
+    {
+      "code": "A",
+      "title": "重铁穿甲 × 温压爆燃（均衡写实）",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\AKMFireLanceAudio_20261228\\Candidates\\FireLance_Impact_A_SteelThermobaric.wav",
+      "review_file": "F:\\FPSGAMEData\\ArtReviews\\Weapons\\AKMFireLanceKineticV2_20261225\\AudioAudition_20261228\\FireLance_Impact_A_SteelThermobaric.wav",
+      "sources": [
+        "F:\\FPSGAMEData\\ArtProduction\\WoodenBucklerAudioV2_20261201\\AudioV2_Final\\FinalMasters\\S_Shield_ChargeImpact_01.wav",
+        "D:\\FPS3D\\FPSGAME\\SourceAssets\\MeleeBlockAudio20260927\\S_MeleeBlock_01.wav",
+        "D:\\FPS3D\\FPSGAME\\SourceAssets\\WeaponHitAudio20260916\\S_MeleeHit_Quick.wav",
+        "D:\\FPS3D\\FPSGAME\\SourceAssets\\FireballImpactRealistic20260914\\Pressure.wav",
+        "D:\\FPS3D\\FPSGAME\\SourceAssets\\FireballImpactRealistic20260914\\Combustion.wav",
+        "D:\\FPS3D\\FPSGAME\\SourceAssets\\DragonBreathAudio20261019\\Audio\\S_DragonBreath_Start.wav",
+        "D:\\FPS3D\\FPSGAME\\SourceAssets\\FireballImpactRealistic20260914\\Embers.wav"
+      ],
+      "metrics": {
+        "duration_s": 1.04,
+        "peak_dbfs": -1.4,
+        "rms_dbfs": -14.32,
+        "punch500_dbfs": -11.18,
+        "attack_ms": 0.62,
+        "band_pct": {
+          "sub_lt120": 43.8,
+          "lo_120_400": 25.4,
+          "mid_400_2500": 21.8,
+          "hi_gt2500": 9.1
+        },
+        "near_ceiling_samples": 7
+      }
+    },
+    {
+      "code": "B",
+      "title": "高压喷气 × 烈焰震爆（威龙爆发）",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\AKMFireLanceAudio_20261228\\Candidates\\FireLance_Impact_B_JetDetonation.wav",
+      "review_file": "F:\\FPSGAMEData\\ArtReviews\\Weapons\\AKMFireLanceKineticV2_20261225\\AudioAudition_20261228\\FireLance_Impact_B_JetDetonation.wav",
+      "sources": [
+        "F:\\FPSGAMEData\\ArtProduction\\WoodenBucklerAudioV2_20261201\\AudioV2_Final\\FinalMasters\\S_Shield_ChargeImpact_02.wav",
+        "F:\\FPSGAMEData\\ArtProduction\\WoodenBucklerAudioV2_20261201\\AudioV2_Final\\FinalMasters\\S_Shield_BashHit_01.wav",
+        "D:\\FPS3D\\FPSGAME\\SourceAssets\\FireMagic20260921\\S_MeteorLand.wav",
+        "D:\\FPS3D\\FPSGAME\\SourceAssets\\FireballImpactRealistic20260914\\Pressure.wav",
+        "D:\\FPS3D\\FPSGAME\\SourceAssets\\FireTornado20261128\\AudioR1\\Masters\\S_FireTornado_Cast.wav",
+        "D:\\FPS3D\\FPSGAME\\SourceAssets\\FireballImpactRealistic20260914\\Combustion.wav",
+        "D:\\FPS3D\\FPSGAME\\SourceAssets\\FireballImpactRealistic20260914\\Embers.wav"
+      ],
+      "metrics": {
+        "duration_s": 1.22,
+        "peak_dbfs": -1.4,
+        "rms_dbfs": -13.29,
+        "punch500_dbfs": -9.87,
+        "attack_ms": 0.65,
+        "band_pct": {
+          "sub_lt120": 50.0,
+          "lo_120_400": 29.3,
+          "mid_400_2500": 16.6,
+          "hi_gt2500": 4.2
+        },
+        "near_ceiling_samples": 7
+      }
+    },
+    {
+      "code": "C",
+      "title": "清脆矛尖贯刺 × 炽焰骤燃（利落连杀）",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\AKMFireLanceAudio_20261228\\Candidates\\FireLance_Impact_C_CrispyLancePierce.wav",
+      "review_file": "F:\\FPSGAMEData\\ArtReviews\\Weapons\\AKMFireLanceKineticV2_20261225\\AudioAudition_20261228\\FireLance_Impact_C_CrispyLancePierce.wav",
+      "sources": [
+        "F:\\FPSGAMEData\\ArtProduction\\WoodenBucklerAudioV2_20261201\\AudioV2_Final\\FinalMasters\\S_Shield_ChargeImpact_01.wav",
+        "F:\\FPSGAMEData\\ArtProduction\\WoodenBucklerAudioV2_20261201\\AudioV2_Final\\FinalMasters\\S_Shield_GuardBreak_01.wav",
+        "D:\\FPS3D\\FPSGAME\\SourceAssets\\MeleeBlockAudio20260927\\S_MeleeBlock_02.wav",
+        "D:\\FPS3D\\FPSGAME\\SourceAssets\\WeaponHitAudio20260916\\S_GunHit.wav",
+        "D:\\FPS3D\\FPSGAME\\SourceAssets\\DragonBreathAudio20261019\\Audio\\S_DragonBreath_Start.wav",
+        "D:\\FPS3D\\FPSGAME\\SourceAssets\\FireballImpactRealistic20260914\\Combustion.wav",
+        "D:\\FPS3D\\FPSGAME\\SourceAssets\\FireballImpactRealistic20260914\\Embers.wav"
+      ],
+      "metrics": {
+        "duration_s": 0.86,
+        "peak_dbfs": -1.4,
+        "rms_dbfs": -14.64,
+        "punch500_dbfs": -12.29,
+        "attack_ms": 0.67,
+        "band_pct": {
+          "sub_lt120": 26.7,
+          "lo_120_400": 30.7,
+          "mid_400_2500": 33.5,
+          "hi_gt2500": 9.1
+        },
+        "near_ceiling_samples": 6
+      }
+    }
+  ]
+}

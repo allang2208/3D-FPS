@@ -102,7 +102,10 @@ public:
     void CancelDodge();
     bool IsDodging() const;
     // Server-issued displacement participates in native movement correction/replay.
-    void ApplyImpactPush(const FVector& Direction,float DistanceCM);
+    void ApplyImpactPush(const FVector& Direction,float DistanceCM,bool bStunOnWall=true);
+    // Weapon-triggered self-recoil push (bypasses enemy-CC immunity/stagger resist, never wall-stuns, native net replay).
+    void ApplySelfRecoilPush(const FVector& Direction,float DistanceCM);
+    void ApplySelfRecoilPushLocal(const FVector& Direction,float DistanceCM);
     bool HasImpactPush() const;
     virtual float SlideAlongSurface(const FVector& Delta,float Time,const FVector& Normal,FHitResult& Hit,bool bHandleImpact=true) override;
     float GetDodgeProgress() const;
@@ -114,8 +117,12 @@ public:
     // continues surging forward while falling over drops/ledges, passes through Normal/Elite pawns,
     // and stops cleanly on Boss/Lord or head-on solid walls.
     FVector ApplyShieldChargeStep(const FVector& Direction, float DistanceCM, bool bFinishDepenetrate=false, bool bKeepAirMomentum=false);
+    // Solid-contact rush step for AKM Fire Lance Charge: only ignores friendly/dead pawns, climbs slopes/stairs (<=45 cm),
+    // and arrests immediately upon contacting ANY hostile monster, immovable Boss, or forward-blocking hard surface.
+    FVector ApplyFireLanceChargeStep(const FVector& Direction, float DistanceCM, bool bFinishDepenetrate, bool& OutArrested, FHitResult& OutBlockingHit);
     void BeginMeleeLungeRequest(EFPSMeleeMove Kind,const FVector& Direction,uint32 HammerAttackId=0);
     void CancelHammerSprintMove(uint32 AttackId);
+    void CancelFireLanceChargeMove();
     bool IsMeleeMoveRejected(uint32 Sequence) const {return RejectedMeleeSequence!=0&&RejectedMeleeSequence==Sequence;}
     void RecordMeleeLungeStep(float Distance);
     bool IsMeleeLungeRejected() const {return RejectedMeleeSequence!=0&&RejectedMeleeSequence==MeleeRequest.Sequence;}
@@ -166,8 +173,8 @@ protected:
 
 private:
     FFPSNetworkMoveDataContainer FPSMoveData;
-    void StartImpactPush(const FVector& Direction,float DistanceCM,float Age);
-    UFUNCTION(Client,Reliable) void ClientImpactPush(FVector_NetQuantizeNormal Direction,float DistanceCM,double StartedAt);
+    void StartImpactPush(const FVector& Direction,float DistanceCM,float Age,bool bStunOnWall=true);
+    UFUNCTION(Client,Reliable) void ClientImpactPush(FVector_NetQuantizeNormal Direction,float DistanceCM,double StartedAt,bool bStunOnWall=true);
     bool bExecutingImpactPush=false;
     uint32 LastServerDodgeSequence=0;
     uint32 LastServerSlideJumpSequence=0;

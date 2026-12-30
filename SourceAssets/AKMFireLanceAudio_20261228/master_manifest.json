@@ -1,0 +1,35 @@
+{
+  "batch": "AKMFireLanceAudio_20261228",
+  "selected_candidate": "D:\\FPS3D\\FPSGAME\\SourceAssets\\AKMFireLanceAudio_20261228\\Candidates\\FireLance_Impact_B_JetDetonation.wav",
+  "selected_candidate_sha256": "90cc3c0b9b94b9459de4c8d6ad0d206cf0f1d0b46fabc264219b95404f7afbbb",
+  "masters": [
+    {
+      "name": "SW_AKM_FireLance_Impact_1P",
+      "preset": "sfx_oneshot",
+      "path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\AKMFireLanceAudio_20261228\\Masters\\SW_AKM_FireLance_Impact_1P.wav",
+      "sha256": "b014d4a1b384a064f6886fc322f3fd4c846b1ea5e1050c71519f2aa1a9663fc3",
+      "channels": 2,
+      "sample_rate": 48000,
+      "duration_s": 1.22,
+      "peak_dbfs": -1.3,
+      "rms_dbfs": -13.19,
+      "punch500_dbfs": -9.77,
+      "attack_ms": 0.65,
+      "trimmed_lead_ms": 0.0
+    },
+    {
+      "name": "SW_AKM_FireLance_Impact_3D",
+      "preset": "sfx_spatial",
+      "path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\AKMFireLanceAudio_20261228\\Masters\\SW_AKM_FireLance_Impact_3D.wav",
+      "sha256": "d5ee03ffdd218b55f513512fe360561b5160c977f4f674694b020ef73a1b0db3",
+      "channels": 1,
+      "sample_rate": 48000,
+      "duration_s": 1.22,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -15.31,
+      "punch500_dbfs": -11.92,
+      "attack_ms": 4.33,
+      "trimmed_lead_ms": 0.0
+    }
+  ]
+}

@@ -222,6 +222,8 @@ struct FColdSteelSkillShot
     bool bAKMFireLanceCrit = false;
     bool bM16DawnVerdict = false;
     float FirearmCriticalStunSeconds = 0.f;
+    /** Frozen full-damage effective range (cm) captured at launch for range-gated bonuses. */
+    float EffectiveRangeCM = 0.f;
     float WeakpointPercent = 0;
     float CriticalDamageBonus = 0;
     /** Guaranteed ammo effects captured on release, independent of later selection. */

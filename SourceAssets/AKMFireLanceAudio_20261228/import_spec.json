@@ -1,0 +1,49 @@
+{
+  "attenuations": {
+    "firelance_impact_3d": {
+      "destination_path": "/Game/Weapons/AKMIronSturgeon/KineticV2/Audio",
+      "name": "ATT_AKM_FireLance_Impact_3D",
+      "attenuate": true,
+      "spatialize": true,
+      "inner_radius": 240.0,
+      "falloff_distance": 2800.0
+    }
+  },
+  "concurrencies": {
+    "firelance_impact_con": {
+      "destination_path": "/Game/Weapons/AKMIronSturgeon/KineticV2/Audio",
+      "name": "CON_AKM_FireLance_Impact",
+      "max_count": 4,
+      "limit_to_owner": false,
+      "resolution_rule": "STOP_OLDEST"
+    }
+  },
+  "sounds": [
+    {
+      "wav_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\AKMFireLanceAudio_20261228\\Masters\\SW_AKM_FireLance_Impact_1P.wav",
+      "destination_path": "/Game/Weapons/AKMIronSturgeon/KineticV2/Audio",
+      "asset_name": "SW_AKM_FireLance_Impact_1P",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 90,
+      "loading_behavior": "FORCE_INLINE",
+      "sound_class_from": "/Game/Audio/WeaponHit20260916/S_MeleeHit_Quick",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/AKMFireLanceAudio_20261228/Candidates/provenance.json"
+    },
+    {
+      "wav_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\AKMFireLanceAudio_20261228\\Masters\\SW_AKM_FireLance_Impact_3D.wav",
+      "destination_path": "/Game/Weapons/AKMIronSturgeon/KineticV2/Audio",
+      "asset_name": "SW_AKM_FireLance_Impact_3D",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 85,
+      "loading_behavior": "FORCE_INLINE",
+      "sound_class_from": "/Game/Audio/WeaponHit20260916/S_MeleeHit_Quick",
+      "attenuation": "firelance_impact_3d",
+      "concurrency": "firelance_impact_con",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/AKMFireLanceAudio_20261228/Candidates/provenance.json"
+    }
+  ]
+}

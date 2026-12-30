@@ -141,3 +141,42 @@ void AFPSGAMECharacter::InterruptActionsForPriority(bool bWeaponSwitch)
     // Equipment changes are refreshed by their caller after all cancellations.
     if(Profile && !bWeaponSwitch)ApplyColdSteelProfile(Profile);
 }
+
+void AFPSGAMECharacter::PrepareWeaponForFireLanceCharge()
+{
+    // Foot/air Jet-Lance Charge takes immediate 1P skeletal ownership (A_AKM_MW19_firelance_miss / _hit).
+    // Release pre-existing held fire/ADS and cleanly clear interruptible upper-body firearm actions
+    // (reload, draw, inspect, fire-mode flick, quick-combat, or leftover fire tail) so UpdateActionPose
+    // never cancels the thrust on frame 0; a fresh LMB/RMB click mid-dash still fires/aims immediately.
+    FireReleased();
+    AimReleased();
+    InterruptWeaponInspection();
+    CancelRifleFireSelectorPresentation(false);
+    if (IsReloading())
+        InterruptReload();
+    if (WeaponState == EAKMWeaponState::Equipping && bInventoryWeaponReady)
+    {
+        StopMechanicalAudio();
+        WeaponStateDuration = WeaponStateElapsed;
+        FinishWeaponAction();
+    }
+    else if (WeaponState == EAKMWeaponState::QuickCombat)
+    {
+        if (QuickCombatPistol) QuickCombatPistol->Cancel();
+        StopMechanicalAudio();
+        WeaponState = EAKMWeaponState::Idle;
+        WeaponStateElapsed = WeaponStateDuration = 0.f;
+        bMW19MeleeHitSwitched = false;
+        MechanicalCueTimes.Reset();
+        MechanicalCueSounds.Reset();
+        MechanicalCueGains.Reset();
+        NextMechanicalCue = 0;
+    }
+    if (WeaponState == EAKMWeaponState::Idle)
+    {
+        ActiveActionAnimation = nullptr;
+        ActionElapsed = ActionDuration = 0.f;
+        M4ActionFramingAlpha = 0.f;
+    }
+    MW19AdsTransitionAge = -1.f;
+}

@@ -51,7 +51,8 @@ void UColdSteelHUDWidget::BuildStamina(UCanvasPanel* Root)
     auto* Tracks=WidgetTree->ConstructWidget<UGridPanel>();
     Tracks->SetVisibility(ESlateVisibility::HitTestInvisible);
     Tracks->SetColumnFill(0,0.f);
-    Tracks->SetColumnFill(1,1.f);
+    Tracks->SetColumnFill(1,0.f);
+    Tracks->SetColumnFill(2,1.f);
     Tracks->SetRowFill(1,1.f);
     StaminaSlot=Root->AddChildToCanvas(Tracks);
     StaminaSlot->SetAnchors(FAnchors(.5f,1));StaminaSlot->SetAlignment(FVector2D(.5f,1));StaminaSlot->SetZOrder(29);
@@ -78,18 +79,18 @@ void UColdSteelHUDWidget::BuildStamina(UCanvasPanel* Root)
 
         auto* ValueSize=WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(),ValueBoxName);
         Value=WidgetTree->ConstructWidget<UTextBlock>();
-        Value->SetJustification(ETextJustify::Right);
+        Value->SetJustification(ETextJustify::Left);
         Value->SetAutoWrapText(false);
         Value->SetShadowOffset(FVector2D(1,1));
         Value->SetShadowColorAndOpacity(FLinearColor(0,0,0,.85f));
         ValueSize->SetContent(Value);
         if(auto* InnerSlot=Cast<USizeBoxSlot>(Value->Slot))
         {
-            InnerSlot->SetHorizontalAlignment(HAlign_Right);
+            InnerSlot->SetHorizontalAlignment(HAlign_Left);
             InnerSlot->SetVerticalAlignment(VAlign_Center);
         }
         auto* NumberSlot=Tracks->AddChildToGrid(ValueSize,Row,2);
-        NumberSlot->SetHorizontalAlignment(HAlign_Right);
+        NumberSlot->SetHorizontalAlignment(HAlign_Left);
         NumberSlot->SetVerticalAlignment(VAlign_Center);
     };
     AddTrack(0,TEXT("MountStaminaGlyphSize"),TEXT("MountStaminaValueSize"),EColdSteelVitalsGlyphKind::MountStamina,MountStaminaMeterSize,MountStaminaMeter,MountStaminaText);
@@ -107,8 +108,8 @@ void UColdSteelHUDWidget::BuildStamina(UCanvasPanel* Root)
     GunShieldBarGrid=WidgetTree->ConstructWidget<UGridPanel>();
     GunShieldBarGrid->SetVisibility(ESlateVisibility::Collapsed);
     GunShieldBarGrid->SetColumnFill(0,0.f);
-    GunShieldBarGrid->SetColumnFill(1,1.f);
-    GunShieldBarGrid->SetColumnFill(2,0.f);
+    GunShieldBarGrid->SetColumnFill(1,0.f);
+    GunShieldBarGrid->SetColumnFill(2,1.f);
     GunShieldBarGrid->SetRowFill(0,1.f);
     GunShieldSlot=Root->AddChildToCanvas(GunShieldBarGrid);
     GunShieldSlot->SetAnchors(FAnchors(.5f,1));GunShieldSlot->SetAlignment(FVector2D(.5f,1));GunShieldSlot->SetZOrder(29);
@@ -131,18 +132,18 @@ void UColdSteelHUDWidget::BuildStamina(UCanvasPanel* Root)
 
         auto* ShieldValueSize=WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(),TEXT("GunShieldValueSize"));
         GunShieldValueText=WidgetTree->ConstructWidget<UTextBlock>();
-        GunShieldValueText->SetJustification(ETextJustify::Right);
+        GunShieldValueText->SetJustification(ETextJustify::Left);
         GunShieldValueText->SetAutoWrapText(false);
         GunShieldValueText->SetShadowOffset(FVector2D(1,1));
         GunShieldValueText->SetShadowColorAndOpacity(FLinearColor(0,0,0,.85f));
         ShieldValueSize->SetContent(GunShieldValueText);
         if(auto* InnerSlot=Cast<USizeBoxSlot>(GunShieldValueText->Slot))
         {
-            InnerSlot->SetHorizontalAlignment(HAlign_Right);
+            InnerSlot->SetHorizontalAlignment(HAlign_Left);
             InnerSlot->SetVerticalAlignment(VAlign_Center);
         }
         auto* NSlot=GunShieldBarGrid->AddChildToGrid(ShieldValueSize,0,2);
-        NSlot->SetHorizontalAlignment(HAlign_Right);NSlot->SetVerticalAlignment(VAlign_Center);
+        NSlot->SetHorizontalAlignment(HAlign_Left);NSlot->SetVerticalAlignment(VAlign_Center);
     }
     DisplayedGunShield=FIntPoint(-1,-1);
     DisplayedGunShieldMode=-1;
@@ -176,8 +177,7 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
     if(View.X<100)return;
     const float HotbarHeight=HotbarCanvasSlot?HotbarCanvasSlot->GetSize().Y:66/S;
     const float Bottom=HotbarCanvasSlot?-HotbarCanvasSlot->GetPosition().Y:12/S;
-    const FVector2D StaminaPos(0,-Bottom-FMath::Max(HotbarHeight,66/S)-10/S);
-    if(!StaminaSlot->GetPosition().Equals(StaminaPos,.05f))StaminaSlot->SetPosition(StaminaPos);
+    const float StaminaBaseY=-Bottom-FMath::Max(HotbarHeight,66/S)-10/S;
     const auto* HintPawn=GetOwningPlayerPawn();
     const auto* HintHealth=HintPawn?HintPawn->FindComponentByClass<UFPSCombatHealthComponent>():nullptr;
     const bool ShowCombatHints=HintPawn&&!(HintHealth&&HintHealth->IsDead())&&!bInventoryOpen&&!bExternalDrawerOpen;
@@ -351,8 +351,9 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
         VisibleRows+=Visible?1:0;
     }
     const float TrackHeight=22.f/S;
-    const FVector2D TracksSize(FMath::Min(360.f/S,FMath::Max(1.f,View.X-24/S)),TrackHeight*(ShowMount?2.f:1.f));
-    if(StaminaSlot->GetSize()!=TracksSize)StaminaSlot->SetSize(TracksSize);
+    const float StaminaTotalHeight=TrackHeight*(ShowMount?2.f:1.f);
+    const float RowBarHeight=22.f/S;
+    const float RowBarGap=5.f/S;
 
     // AKM Gun Shield / QBZ-191 Overheat / AKM FireLance Kinetic Flywheel bottom bar (mutually exclusive)
     const auto* GunShield=HintPawn?HintPawn->FindComponentByClass<UAKMGunShieldComponent>():nullptr;
@@ -376,14 +377,7 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
         if(ShowGunShield&&GunShieldMeter&&GunShieldValueText)
         {
             if(GunShieldGlyphWidget)GunShieldGlyphWidget->SetKind(EColdSteelVitalsGlyphKind::GunShield);
-            // Match Stamina bar's exact sleek proportions (360px wide x 11px tall sculpted bar)
-            const float ShieldHeight=22.f/S;
-            const float ShieldGap=5.f/S;
-            ExtraShieldStackHeight=ShieldHeight+ShieldGap;
-            const FVector2D ShieldSize(TracksSize.X,ShieldHeight);
-            const FVector2D ShieldPos=StaminaSlot->GetPosition()-FVector2D(0,TracksSize.Y+ShieldGap);
-            if(!GunShieldSlot->GetPosition().Equals(ShieldPos,.05f))GunShieldSlot->SetPosition(ShieldPos);
-            if(!GunShieldSlot->GetSize().Equals(ShieldSize,.05f))GunShieldSlot->SetSize(ShieldSize);
+            ExtraShieldStackHeight=RowBarHeight+RowBarGap;
 
             const float CurHP=GunShield->GetCurrentHP();
             const float MaxHP=GunShield->GetMaxHP();
@@ -479,52 +473,23 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
         else if(ShowThermalBar&&GunShieldMeter&&GunShieldValueText)
         {
             if(GunShieldGlyphWidget)GunShieldGlyphWidget->SetKind(EColdSteelVitalsGlyphKind::ThermalHeat);
-            const float BarHeight=22.f/S;
-            const float BarGap=5.f/S;
-            ExtraShieldStackHeight=BarHeight+BarGap;
-            const FVector2D BarSize(TracksSize.X,BarHeight);
-            const FVector2D BarPos=StaminaSlot->GetPosition()-FVector2D(0,TracksSize.Y+BarGap);
-            if(!GunShieldSlot->GetPosition().Equals(BarPos,.05f))GunShieldSlot->SetPosition(BarPos);
-            if(!GunShieldSlot->GetSize().Equals(BarSize,.05f))GunShieldSlot->SetSize(BarSize);
+            ExtraShieldStackHeight=RowBarHeight+RowBarGap;
 
             const float HeatPts=SpiralHeat->LiveHeatPoints();
-            const int32 OverShots=SpiralHeat->LiveOverlimitShots();
-            const float QuenchRem=SpiralHeat->QuenchRemainingSeconds();
-            const float LockRem=SpiralHeat->ForcedLockRemainingSeconds();
+            const bool bOverloaded=SpiralHeat->IsOverloadActive();
             const float Ratio=FMath::Clamp(HeatPts/UQBZ191HeatComponent::Full,0.f,1.f);
 
             GunShieldMeter->SetMaxPoints(UQBZ191HeatComponent::Full);
             GunShieldMeter->SetShieldRatio(0.f);
-            int32 Mode=10;
+            int32 Mode=16;
             FLinearColor FillCol,DeepCol,TextCol,GlyphCol;
             float TargetOpacity=0.84f;
-            float BarFrac=Ratio;
+            const float BarFrac=Ratio;
             bool bAlert=false;
 
-            if(LockRem>0.02f)
-            {
-                Mode=11;
-                BarFrac=FMath::Clamp(LockRem/UQBZ191HeatComponent::ForcedLockSeconds,0.f,1.f);
-                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF3B3BFF")));
-                DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("7A1018FF")));
-                TextCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF7373FF")));
-                GlyphCol=FillCol;
-                bAlert=true; TargetOpacity=1.0f;
-            }
-            else if(QuenchRem>0.02f && HeatPts<UQBZ191HeatComponent::Warm)
-            {
-                Mode=12;
-                BarFrac=FMath::Clamp(QuenchRem/UQBZ191HeatComponent::QuenchDuration,0.f,1.f);
-                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("4ED0FFFF")));
-                DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("144C99FF")));
-                TextCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("B8ECFFFF")));
-                GlyphCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("6AD8FFFF")));
-                TargetOpacity=1.0f;
-            }
-            else if(OverShots>0)
+            if(bOverloaded)
             {
                 Mode=13;
-                BarFrac=1.f;
                 FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FFD25AFF")));
                 DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("CC4408FF")));
                 TextCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FFE89EFF")));
@@ -567,84 +532,55 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
             if(!GunShieldValueText->GetColorAndOpacity().GetSpecifiedColor().Equals(TextCol,0.004f))
                 GunShieldValueText->SetColorAndOpacity(TextCol);
 
-            const FIntPoint Key=(Mode==11)?FIntPoint(FMath::CeilToInt(LockRem*10.f),0)
-                :(Mode==12)?FIntPoint(FMath::CeilToInt(QuenchRem*10.f),0)
-                :(Mode==13)?FIntPoint(OverShots,UQBZ191HeatComponent::MaxOverlimitShots)
-                :FIntPoint(FMath::RoundToInt(HeatPts),100);
+            const int32 HeatPct=FMath::Clamp(FMath::RoundToInt(Ratio*100.f),0,100);
+            const FIntPoint Key(HeatPct,bOverloaded?1:0);
             if(DisplayedGunShield!=Key||DisplayedGunShieldMode!=Mode)
             {
                 DisplayedGunShield=Key;
                 DisplayedGunShieldMode=Mode;
-                FString Label;
-                if(Mode==11)Label=FString::Printf(TEXT("过热 %.1fs"),LockRem);
-                else if(Mode==12)Label=FString::Printf(TEXT("淬火 %.1fs"),QuenchRem);
-                else if(Mode==13)Label=FString::Printf(TEXT("超限 %d/%d"),OverShots,UQBZ191HeatComponent::MaxOverlimitShots);
-                else if(Mode==14)Label=FString::Printf(TEXT("熔融 %d"),Key.X);
-                else if(Mode==15)Label=FString::Printf(TEXT("炽红 %d"),Key.X);
-                else Label=FString::Printf(TEXT("%d / 100"),Key.X);
+                const FString Label=bOverloaded
+                    ?FString::Printf(TEXT("过载 %d%%"),HeatPct)
+                    :FString::Printf(TEXT("%d%%"),HeatPct);
                 GunShieldValueText->SetText(FText::FromString(Label));
             }
         }
         else if(ShowLanceBar&&GunShieldMeter&&GunShieldValueText)
         {
-            if(GunShieldGlyphWidget)GunShieldGlyphWidget->SetKind(EColdSteelVitalsGlyphKind::KineticLance);
-            const float BarHeight=22.f/S;
-            const float BarGap=5.f/S;
-            ExtraShieldStackHeight=BarHeight+BarGap;
-            const FVector2D BarSize(TracksSize.X,BarHeight);
-            const FVector2D BarPos=StaminaSlot->GetPosition()-FVector2D(0,TracksSize.Y+BarGap);
-            if(!GunShieldSlot->GetPosition().Equals(BarPos,.05f))GunShieldSlot->SetPosition(BarPos);
-            if(!GunShieldSlot->GetSize().Equals(BarSize,.05f))GunShieldSlot->SetSize(BarSize);
+            if(GunShieldGlyphWidget)GunShieldGlyphWidget->SetKind(EColdSteelVitalsGlyphKind::ThermalHeat);
+            ExtraShieldStackHeight=RowBarHeight+RowBarGap;
 
-            const float SpeedCM=FireLance->LiveFlywheelSpeedCM();
-            const uint8 Tier=FireLance->LiveKineticTier();
-            const int32 CritShots=FireLance->LiveCriticalShots();
-            const float DragonRem=FireLance->DragonSurgeRemainingSeconds();
-            const float BarFrac=FMath::Clamp(SpeedCM/UAKMFireLanceKineticComponent::HudBarMaxSpeedCM,0.f,1.f);
+            const bool bCharging=FireLance->IsJetChargeActive();
+            const float HeatPts=bCharging?FireLance->ActiveChargeHeatPoints():FireLance->LiveHeatPoints();
+            const uint8 Stage=FireLance->LiveHeatStage();
+            const float BarFrac=FMath::Clamp(HeatPts/UAKMFireLanceKineticComponent::HeatMax,0.f,1.f);
 
-            GunShieldMeter->SetMaxPoints(UAKMFireLanceKineticComponent::HudBarMaxSpeedCM);
+            GunShieldMeter->SetMaxPoints(UAKMFireLanceKineticComponent::HeatMax);
             GunShieldMeter->SetShieldRatio(0.f);
-            int32 Mode=20+int32(Tier);
+            int32 Mode=bCharging?26:(20+int32(Stage));
             FLinearColor FillCol,DeepCol,TextCol,GlyphCol;
             float TargetOpacity=0.82f;
             bool bAlert=false;
 
-            if(DragonRem>0.02f)
+            if(bCharging || HeatPts>=UAKMFireLanceKineticComponent::HeatMaxGlow)
             {
-                Mode=26;
-                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FFD65CFF")));
-                DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("C42E08FF")));
-                TextCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FFEEA8FF")));
-                GlyphCol=FillCol; bAlert=true; TargetOpacity=1.0f;
-            }
-            else if(Tier>=4 || CritShots>0)
-            {
-                Mode=25;
                 FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FFC64AFF")));
                 DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("B8260AFF")));
                 TextCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FFE89EFF")));
                 GlyphCol=FillCol; bAlert=true; TargetOpacity=1.0f;
             }
-            else if(Tier==3)
+            else if(HeatPts>=UAKMFireLanceKineticComponent::HeatHot)
             {
-                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF7628FF")));
-                DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("9E220CFF")));
-                TextCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FFB678FF")));
+                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF6A24FF")));
+                DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("9E200AFF")));
+                TextCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FFB274FF")));
                 GlyphCol=FillCol; TargetOpacity=1.0f;
             }
-            else if(Tier==2)
+            else if(HeatPts>=UAKMFireLanceKineticComponent::HeatWarm)
             {
-                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("E84834FF")));
+                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("E84A34FF")));
                 DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("7A1816FF")));
-                TextCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF9A84FF")));
-                GlyphCol=FillCol; TargetOpacity=0.96f;
-            }
-            else if(Tier==1)
-            {
-                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("C97A4AFF")));
-                DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("5E321CFF")));
-                TextCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("E8C09EFF")));
-                GlyphCol=FillCol; TargetOpacity=0.90f;
+                TextCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF9E88FF")));
+                GlyphCol=FillCol; TargetOpacity=0.95f;
             }
             else
             {
@@ -652,7 +588,7 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
                 DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("343D4BFF")));
                 TextCol=ColdSteelUI::TextPrimary;
                 GlyphCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("C86E42FF")));
-                TargetOpacity=SpeedCM>30.f?0.88f:0.74f;
+                TargetOpacity=HeatPts>1.f?0.90f:0.74f;
             }
 
             GunShieldMeter->SetSemanticValue(BarFrac,FillCol,DeepCol,false);
@@ -663,31 +599,16 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
             if(!GunShieldValueText->GetColorAndOpacity().GetSpecifiedColor().Equals(TextCol,0.004f))
                 GunShieldValueText->SetColorAndOpacity(TextCol);
 
-            const int32 SpeedDeci=FMath::RoundToInt(SpeedCM/10.f);
-            const FIntPoint Key=(Mode==26)?FIntPoint(FMath::CeilToInt(DragonRem*10.f),CritShots)
-                :FIntPoint(SpeedDeci,CritShots);
+            const int32 HeatInt=FMath::Clamp(FMath::RoundToInt(HeatPts),0,100);
+            const FIntPoint Key(HeatInt,bCharging?1:0);
             if(DisplayedGunShield!=Key||DisplayedGunShieldMode!=Mode)
             {
                 DisplayedGunShield=Key;
                 DisplayedGunShieldMode=Mode;
-                const float Mps=float(SpeedDeci)*0.1f;
-                FString Label;
-                if(Mode==26)Label=FString::Printf(TEXT("火龙 %.1fs"),DragonRem);
-                else if(CritShots>0)Label=FString::Printf(TEXT("临界 x%d"),CritShots);
-                else if(Tier>=4)Label=FString::Printf(TEXT("%.1fm/s 临界"),Mps);
-                else if(Tier>=1)Label=FString::Printf(TEXT("%.1fm/s %d档"),Mps,int32(Tier));
-                else Label=FString::Printf(TEXT("%.1f m/s"),Mps);
+                const FString Label=FString::Printf(TEXT("%d / 100"),HeatInt);
                 GunShieldValueText->SetText(FText::FromString(Label));
             }
         }
-    }
-
-    if(BottomHintsSlot)
-    {
-        const FVector2D HintsPos=StaminaSlot->GetPosition()-FVector2D(0,TracksSize.Y+ExtraShieldStackHeight+3.f/S);
-        if(!BottomHintsSlot->GetPosition().Equals(HintsPos,.05f))BottomHintsSlot->SetPosition(HintsPos);
-        const FVector2D HintsSize(FMath::Min(600.f/S,FMath::Max(1.f,View.X-24/S)),VisibleRows*28/S);
-        if(!BottomHintsSlot->GetSize().Equals(HintsSize,.05f))BottomHintsSlot->SetSize(HintsSize);
     }
     const auto NumberFont=ColdSteelUI::NumberFont(16*.75f/S);
     if(!StaminaLayoutView.Equals(View,.1f)||!FMath::IsNearlyEqual(S,StaminaLayoutScale,.0001f))
@@ -720,20 +641,32 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
         if(GunShieldMeterSize)GunShieldMeterSize->SetHeightOverride(11/S);
     }
 
-    // Lock Column 2 value-box width identically across Gun Shield, Mount Stamina, and Player Stamina
-    // so Column 1 progress bars always match exact pixel length regardless of numeric string length.
+    // Lock every progress bar track to the exact default Player Stamina bar pixel length;
+    // any longer right-side label expands strictly to the right without compressing any meter.
+    const float GlyphColWidth=(13.f+7.f)/S;
+    const float ValuePadLeft=10.f/S;
+    const float MaxViewportWidth=FMath::Max(1.f,View.X-24.f/S);
+    const float BaseTracksWidth=FMath::Min(360.f/S,MaxViewportWidth);
+    float DefaultStaminaValueWidth=0.f;
     float SharedValueWidth=0.f;
     if(FSlateApplication::IsInitialized()&&FSlateApplication::Get().GetRenderer())
     {
         const TSharedRef<FSlateFontMeasure> Measure=FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
-        const auto IncludeTextWidth=[&](const FString& Sample)
+        const auto MeasureText=[&](const FString& Sample) -> float
         {
-            if(!Sample.IsEmpty())
-                SharedValueWidth=FMath::Max(SharedValueWidth,float(Measure->Measure(Sample,NumberFont).X));
+            return Sample.IsEmpty()?0.f:float(Measure->Measure(Sample,NumberFont).X);
         };
         const float PlayerMaxStamina=StatusModel?FMath::Max(1.f,StatusModel->MaxStamina()):100.f;
-        IncludeTextWidth(FormatStamina(PlayerMaxStamina,PlayerMaxStamina));
-        if(StaminaValue)IncludeTextWidth(StaminaValue->GetText().ToString());
+        DefaultStaminaValueWidth=FMath::Max(DefaultStaminaValueWidth,MeasureText(FormatStamina(PlayerMaxStamina,PlayerMaxStamina)));
+        if(StaminaValue)DefaultStaminaValueWidth=FMath::Max(DefaultStaminaValueWidth,MeasureText(StaminaValue->GetText().ToString()));
+        if(DefaultStaminaValueWidth>0.f)DefaultStaminaValueWidth=FMath::CeilToFloat(DefaultStaminaValueWidth+2.f/S);
+
+        SharedValueWidth=DefaultStaminaValueWidth;
+        const auto IncludeTextWidth=[&](const FString& Sample)
+        {
+            const float Width=MeasureText(Sample);
+            if(Width>0.f)SharedValueWidth=FMath::Max(SharedValueWidth,FMath::CeilToFloat(Width+2.f/S));
+        };
         if(Mount)
         {
             const float MountMax=FMath::Max(1.f,Mount->GetMaximumStamina());
@@ -748,21 +681,50 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
         }
         else if((ShowThermalBar||ShowLanceBar)&&GunShieldValueText)
         {
-            IncludeTextWidth(TEXT("12.0m/s 临界"));
             IncludeTextWidth(GunShieldValueText->GetText().ToString());
         }
-        if(SharedValueWidth>0.f)SharedValueWidth=FMath::CeilToFloat(SharedValueWidth+1.f/S);
     }
-    if(SharedValueWidth>0.f)
+    if(DefaultStaminaValueWidth<=0.f)DefaultStaminaValueWidth=72.f/S;
+    if(SharedValueWidth<DefaultStaminaValueWidth)SharedValueWidth=DefaultStaminaValueWidth;
+
+    const float DefaultBarWidth=FMath::Max(60.f/S,BaseTracksWidth-GlyphColWidth-ValuePadLeft-DefaultStaminaValueWidth);
+    const float DesiredTotalWidth=GlyphColWidth+DefaultBarWidth+ValuePadLeft+SharedValueWidth;
+    const float RowTotalWidth=FMath::Min(FMath::Max(BaseTracksWidth,DesiredTotalWidth),MaxViewportWidth);
+    const float BarTrackWidth=FMath::Max(60.f/S,FMath::Min(DefaultBarWidth,RowTotalWidth-GlyphColWidth-ValuePadLeft-SharedValueWidth));
+    const float RightExpandOffsetX=FMath::Max(0.f,RowTotalWidth-BaseTracksWidth)*0.5f;
+
+    for(USizeBox* MeterBox:{StaminaMeterSize.Get(),MountStaminaMeterSize.Get(),GunShieldMeterSize.Get()})
     {
-        for(const TCHAR* ValueBoxName:{TEXT("MountStaminaValueSize"),TEXT("PlayerStaminaValueSize"),TEXT("GunShieldValueSize")})
+        if(MeterBox&&!FMath::IsNearlyEqual(MeterBox->GetWidthOverride(),BarTrackWidth,0.25f))
+            MeterBox->SetWidthOverride(BarTrackWidth);
+    }
+    for(const TCHAR* ValueBoxName:{TEXT("MountStaminaValueSize"),TEXT("PlayerStaminaValueSize"),TEXT("GunShieldValueSize")})
+    {
+        if(auto* VSize=Cast<USizeBox>(WidgetTree->FindWidget(ValueBoxName)))
         {
-            if(auto* VSize=Cast<USizeBox>(WidgetTree->FindWidget(ValueBoxName)))
-            {
-                if(!FMath::IsNearlyEqual(VSize->GetMinDesiredWidth(),SharedValueWidth,0.25f))
-                    VSize->SetMinDesiredWidth(SharedValueWidth);
-            }
+            if(!FMath::IsNearlyEqual(VSize->GetMinDesiredWidth(),SharedValueWidth,0.25f))
+                VSize->SetMinDesiredWidth(SharedValueWidth);
         }
+    }
+
+    const FVector2D StaminaPos(RightExpandOffsetX,StaminaBaseY);
+    const FVector2D TracksSize(RowTotalWidth,StaminaTotalHeight);
+    if(!StaminaSlot->GetPosition().Equals(StaminaPos,.05f))StaminaSlot->SetPosition(StaminaPos);
+    if(!StaminaSlot->GetSize().Equals(TracksSize,.05f))StaminaSlot->SetSize(TracksSize);
+
+    if(ShowWeaponBar&&GunShieldSlot)
+    {
+        const FVector2D BarPos(RightExpandOffsetX,StaminaBaseY-StaminaTotalHeight-RowBarGap);
+        const FVector2D BarSize(RowTotalWidth,RowBarHeight);
+        if(!GunShieldSlot->GetPosition().Equals(BarPos,.05f))GunShieldSlot->SetPosition(BarPos);
+        if(!GunShieldSlot->GetSize().Equals(BarSize,.05f))GunShieldSlot->SetSize(BarSize);
+    }
+    if(BottomHintsSlot)
+    {
+        const FVector2D HintsPos(0.f,StaminaBaseY-StaminaTotalHeight-ExtraShieldStackHeight-3.f/S);
+        if(!BottomHintsSlot->GetPosition().Equals(HintsPos,.05f))BottomHintsSlot->SetPosition(HintsPos);
+        const FVector2D HintsSize(FMath::Min(600.f/S,MaxViewportWidth),VisibleRows*28/S);
+        if(!BottomHintsSlot->GetSize().Equals(HintsSize,.05f))BottomHintsSlot->SetSize(HintsSize);
     }
 }
 void UColdSteelHUDWidget::RefreshStamina()

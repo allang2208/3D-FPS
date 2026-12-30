@@ -47,7 +47,7 @@ double AColdSteelPlayerState::FastestAuthorityFireInterval(const AFPSGAMECharact
     if(Pawn->IsTubeShotgunWeapon())Interval=FMath::Max(TubeShotgunAssets::MinimumInterval(Pawn->ActiveInventoryWeaponDefinition),Interval);
     if(Pawn->bUseQBZ191)
         if(const auto* Heat=Pawn->FindComponentByClass<UQBZ191HeatComponent>())
-            Interval*=Heat->IntervalScale(Pawn->GetActiveWeaponInstance());
+            Interval*=Heat->FastestIntervalScale(Pawn->GetActiveWeaponInstance());
     if(Pawn->bUseQBZ191)
         if(const auto* Vent=Pawn->FindComponentByClass<UQBZ191VentComponent>())
             Interval*=Vent->IntervalScale(Pawn->GetActiveWeaponInstance());
@@ -152,9 +152,10 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
         if(auto* Vex=Pawn->FindComponentByClass<UVexHeavySuppressorComponent>())
             Launch.bVexHeavyEmpowered=Vex->ConsumeEmpoweredShotAuthority(Instance);
     auto* FireLance=bFireLanceBody?Pawn->FindComponentByClass<UAKMFireLanceKineticComponent>():nullptr;
-    if(FireLance)FireLance->Equip(Instance);
+    if(FireLance){FireLance->Equip(Instance);FireLance->CommitShot(Instance,Sequence);}
     Launch.QBZ191Heat=bThermalBody && Heat?Heat->Commit(Instance,Sequence,&Launch.bQBZ191Overlimit):0;
-    Launch.AKMFireLanceTier=bFireLanceBody && FireLance?FireLance->CommitShot(Instance,&Launch.bAKMFireLanceCrit):0;
+    Launch.AKMFireLanceTier=0;
+    Launch.bAKMFireLanceCrit=false;
     Launch.bArgentBody=bArgent;
     Launch.ArgentStacks=Vent && bArgent ? Vent->StacksFor(Instance) : 0;
     // Hold the authoritative weapon modifiers across flight, even when the shooter
@@ -179,7 +180,6 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
         Launch.Trajectory=MakeShared<FGunTrajectory>();
         CaptureGunTrajectory(*Launch.Trajectory,Pawn,*Item,Interval);
         Launch.Trajectory->MaxTargets+=UQBZ191HeatComponent::ExtraTargets(Launch.QBZ191Heat);
-        Launch.Trajectory->MaxTargets+=UAKMFireLanceKineticComponent::ExtraTargets(Launch.AKMFireLanceTier);
         if(bHeavyPierceShot)Launch.Trajectory->MaxTargets+=HK416HeavyHydraulic::HeavyPiercePenetrationTargets;
     }
     static const auto* Scale=IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Ballistics.SpeedScale"));

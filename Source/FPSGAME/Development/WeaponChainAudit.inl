@@ -83,19 +83,24 @@ static int32 Run()
         W->TimeSeconds=216.;
         Check(Vent->StacksFor(A)==0,TEXT("all five stacks decay on shared clock"));
         Heat->Equip(A);
-        for(uint32 I=1;I<=25;++I)
+        for(uint32 I=1;I<=20;++I)
         {
-            bool bOverlimit=false;
-            const uint8 Points=Heat->Commit(A,I,&bOverlimit);
-            Check(Points==I*4 && !bOverlimit && UQBZ191HeatComponent::ExtraTargets(Points)==(I>=13?1:0),
+            bool bOverload=false;
+            const uint8 Points=Heat->Commit(A,I,&bOverload);
+            Check(Points==I*5 && bOverload==(I==20) && UQBZ191HeatComponent::ExtraTargets(Points)==0,
                   FString::Printf(TEXT("thermal sequence %u"),I));
         }
+        Check(FMath::IsNearlyEqual(Heat->IntervalScale(A), UQBZ191HeatComponent::FastestIntervalScaleValue, 1e-4), TEXT("full heat +50% RoF"));
         Heat->Equip(B);
-        Check(Heat->Commit(A,26)==0 && Heat->Commit(B,27)==4,TEXT("no cross-weapon heat"));
+        Check(Heat->Commit(A,21)==0 && Heat->Commit(B,22)==5,TEXT("no cross-weapon heat"));
+        // 5s holstered: 4s CoolAfter + 1s * 10/s cooling = 100 - 10 = 90 (>=85 hysteresis -> still overloaded!); next shot +5 = 95
         W->TimeSeconds=221.;
         Heat->Equip(A);
-        // 5s holstered: 3s CoolAfter + 2s * 12/s cooling = 100 - 24 = 76; next shot +4 = 80
-        Check(Heat->Commit(A,28)==80,TEXT("holstered clock cooling"));
+        bool bStillOverloaded=false;
+        Check(Heat->Commit(A,23,&bStillOverloaded)==95 && bStillOverloaded, TEXT("holstered clock cooling & hysteresis hold"));
+        // 6s idle from 95: 4s CoolAfter + 2s * 10/s = 75 (<85 -> overload exited cleanly!)
+        W->TimeSeconds=227.;
+        Check(!Heat->IsOverloadActive(), TEXT("overload hysteresis exit below 85"));
         FWeaponDamageParts Damage{100,20,40,10};
         UQBZ191VentComponent::ApplyPhysical(Damage,5);
         Check(Damage.BasePhysical==125 && Damage.AddedPhysical==50 && Damage.BaseMagic==20 && Damage.AddedMagic==10,

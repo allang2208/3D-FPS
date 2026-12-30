@@ -1,5 +1,7 @@
 # FPSGAME 制作目录与功能索引
 
+**AKM 火长矛 V4 烈焰螺旋锥/威龙喷气突刺/撞击音效 · QBZ-191 过热 V3/V4.2 精修/枪口修补/HUD · 感电附魔 V1 环绕刃弧专项收尾、图鉴同步、双盘 `trash` 归档、SKILL 沉淀与 Git 发布（`WeaponVFXAndElectrifiedCloseout_20261230`，2026-12-30）**　[发布范围、恢复与结构边界](../Publication/WeaponVFXAndElectrifiedCloseout_20261230/README.md) · [武器 VFX/联机契约](../../skills/ue5-weapon-workflow/references/legendary-irons-overheat-firelance-v2-aaa-vfx.md) · [收尾联机清单](../../skills/_shared/fpsgame-task-closeout-audit/references/closeout-audit-checklist.md) · [感电附魔记录](../Combat/enchant-electrified-melee-20260930.md) · [SHA-256 隔离清单](F:/FPSGAMEData/ArtProduction/Closeout_20261230/trash_manifest.json)。保留最终认可版本与可重建脚本（AKM `SpiralFlameV4_20261227` + 撞击 Candidate B 母带、QBZ-191 `QBZ191OverheatV3_20261229/{FBX,Textures,Shaders}`、`Tools/Skills/build_electrified_melee.py`），退役 5 条旧 V2 状态图鉴并更新设计图与 G 键说明；153 份冗余/阶段/审片/GIF/日志（`253.23 MB`）按原盘可逆移入 `D:/FPS3D/FPSGAME/trash/WeaponVFXAndElectrifiedCloseout_20261230/`（19 份 / `1.97 MB`）与 `F:/FPSGAMEData/trash/WeaponVFXAndElectrifiedCloseout_20261230/`（134 份 / `251.27 MB`）待手动删除；`runtime_tested=false`。
+
 **空仓换弹与武器装配收尾（WeaponReloadCloseout_20261229）**　[最终版本、源码范围与恢复](../Publication/WeaponReloadCloseout_20261229/README.md) · [工作流沉淀](../../skills/ue5-fps-arms-animation/references/drum-contact-and-rebind.md) · [本批清单](F:/FPSGAMEData/ArtProduction/StorageLayout/WeaponReloadCloseout_20261229/) · [退役隔离](Y:/备份/trash/WeaponReloadCloseout_20261229/)。当前使用大弹鼓 DrumJoin、PKM ReloadR9 与检视 R1、AKM/A762 交接、Super90 手装、沙鹰右手单持、HX-10 Game R5 和 SD-01。
 
 

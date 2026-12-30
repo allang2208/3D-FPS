@@ -220,7 +220,7 @@ bool UFPSPlayerBodyComponent::AcceptGunEvent(FFPSGunEvent& E)
             if(const auto* HeavyHyd=Pawn?Pawn->FindComponentByClass<UHK416HeavyHydraulicComponent>():nullptr; HeavyHyd && HeavyHyd->IsHeavyPierceActive())
                 Style=EWeaponTracerStyle::EMRail;
         if(Style==EWeaponTracerStyle::Standard && Item && UQBZ191HeatComponent::Selected(Item->Definition,InstalledParts))
-            if(const auto* SpiralHeat=Pawn?Pawn->FindComponentByClass<UQBZ191HeatComponent>():nullptr; SpiralHeat && SpiralHeat->LiveHeatPoints()>=UQBZ191HeatComponent::Hot)
+            if(const auto* SpiralHeat=Pawn?Pawn->FindComponentByClass<UQBZ191HeatComponent>():nullptr; SpiralHeat && SpiralHeat->IsOverloadActive())
                 Style=EWeaponTracerStyle::RedRidge;
         E.RedRidgeBeam.BeamStyle=static_cast<uint8>(Style);
         E.RedRidgeBeam.bPresent=E.Kind==EFPSGunEvent::Shot && E.Hand==0 && WeaponTracerStyle::IsBeam(Style)

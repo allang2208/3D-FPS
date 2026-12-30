@@ -1,37 +1,29 @@
 #include "QBZ191HeatComponent.h"
 #include "QBZ191Obsidian.h"
 #include "GunsmithSystem.h"
-#include "../Combat/CombatFormulaRuntime.h"
-#include "../Combat/CombatStatusFormula.h"
-#include "../Combat/RangedAttackQuery.h"
-#include "../Combat/WeaponDamageTypes.h"
 #include "../FPSGAMECharacter.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
-#include "../Monsters/MonsterCombatComponent.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
-#include "../Multiplayer/ColdSteelPlayerState.h"
-#include "../Skills/ColdSteelSpellFeedback.h"
-#include "../Skills/FireMagicArea.h"
-#include "../Skills/HolyLightTargets.h"
 #include "../UI/ColdSteelInventoryTypes.h"
 #include "../UI/ColdSteelStatusModel.h"
+#include "../UI/StatusEffectsComponent.h"
 #include "../WorldGeneration/VillageSmartTurret.h"
-#include "Camera/CameraComponent.h"
-#include "CollisionQueryParams.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Components/PointLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/SkinnedMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/GameInstance.h"
-#include "Engine/OverlapResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
-#include "GameFramework/Character.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
+#include "Misc/App.h"
 #include "Net/UnrealNetwork.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
@@ -40,28 +32,41 @@
 
 namespace
 {
-    constexpr int32 SlagPoolCapacity = 4;
     const FName ParamHeat01(TEXT("Heat01"));
-    const FName ParamOverlimit01(TEXT("Overlimit01"));
-    const FName ParamQuench01(TEXT("Quench01"));
+    const FName ParamOverload01(TEXT("Overload01"));
+    const FName ParamShotPulse01(TEXT("ShotPulse01"));
+    const FName ParamBurst01(TEXT("Burst01"));
     const FName ParamAdsDim(TEXT("AdsDim"));
-    const FName ParamProgress01(TEXT("Progress01"));
-    const FName ParamIntensity(TEXT("Intensity"));
-    const FName ParamDetonate01(TEXT("Detonate01"));
     const FName TagTransientFX(TEXT("WeaponTransientFX"));
+
+    // Mid-barrel origin in WPN_root meter space (+Y muzzle forward, +Z up, +X right)
+    const FVector MidBarrelRootMeters(0.000688, 0.340, 0.060775);
 
     bool IsDedicatedServerComp(const UActorComponent* Comp)
     {
-        if (!Comp || Comp->GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer()) return true;
+        if (!Comp || Comp->GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer() || !FApp::CanEverRender())
+            return true;
         if (const UWorld* W = Comp->GetWorld())
-            if (const UGameInstance* GI = W->GetGameInstance(); GI && GI->IsDedicatedServerInstance()) return true;
+            if (const UGameInstance* GI = W->GetGameInstance(); GI && GI->IsDedicatedServerInstance())
+                return true;
         return false;
     }
 
-    USoundAttenuation* GetThermalAttenuation(float FalloffCM)
+    const APlayerController* FindLocalPlayerController(const UWorld* W)
+    {
+        if (!W) return nullptr;
+        for (FConstPlayerControllerIterator It = W->GetPlayerControllerIterator(); It; ++It)
+        {
+            if (const APlayerController* PC = It->Get(); PC && PC->IsLocalController())
+                return PC;
+        }
+        return nullptr;
+    }
+
+    USoundAttenuation* GetOverloadAttenuation(float FalloffCM)
     {
         static TMap<int32, TWeakObjectPtr<USoundAttenuation>> Cache;
-        const int32 Key = FMath::Max(600, FMath::RoundToInt(FalloffCM / 100.f) * 100);
+        const int32 Key = FMath::Max(800, FMath::RoundToInt(FalloffCM / 100.f) * 100);
         if (auto* Found = Cache.Find(Key); Found && Found->IsValid())
             return Found->Get();
         USoundAttenuation* Atten = NewObject<USoundAttenuation>(GetTransientPackage());
@@ -83,40 +88,10 @@ namespace
         Comp->bAffectDistanceFieldLighting = false;
         Comp->bAffectDynamicIndirectLighting = false;
         Comp->SetCanEverAffectNavigation(false);
+        Comp->bUseAttachParentBound = false;
         Comp->LDMaxDrawDistance = 4500.f;
         Comp->SetCachedMaxDrawDistance(4500.f);
         Comp->ComponentTags.AddUnique(TagTransientFX);
-    }
-
-    void GatherHostileSphereTargets(AActor* Owner, const FVector& Center, float RadiusCM, TArray<AActor*>& OutTargets)
-    {
-        OutTargets.Reset();
-        UWorld* World = Owner ? Owner->GetWorld() : nullptr;
-        if (!World || RadiusCM <= 0.f) return;
-
-        TArray<FOverlapResult> Overlaps;
-        FCollisionObjectQueryParams ObjParams;
-        ObjParams.AddObjectTypesToQuery(ECC_Pawn);
-        ObjParams.AddObjectTypesToQuery(ECC_WorldDynamic);
-        FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(QBZ191ThermalArea), false, Owner);
-        World->OverlapMultiByObjectType(Overlaps, Center, FQuat::Identity, ObjParams, FCollisionShape::MakeSphere(RadiusCM), QueryParams);
-
-        TSet<AActor*> Seen;
-        for (const FOverlapResult& Ov : Overlaps)
-        {
-            AActor* Actor = Ov.GetActor();
-            if (!IsValid(Actor) || Actor == Owner || Seen.Contains(Actor)) continue;
-            Seen.Add(Actor);
-            auto* Combat = Actor->FindComponentByClass<UMonsterCombatComponent>();
-            if (!Combat || Combat->IsDead()) continue;
-            if (HolyLightTargets::IsFriendly(Actor) || RangedAttackQuery::IsFriendlyUnit(Owner, Actor)) continue;
-            // Solid cover check (area sight allows open railings / low cover)
-            FHitResult BlockHit;
-            const FVector TargetPt = Actor->GetActorLocation() + FVector(0.f, 0.f, 65.f);
-            if (FireMagic::TraceSurface(Owner, Center, TargetPt, BlockHit, true) && BlockHit.GetActor() != Actor)
-                continue;
-            OutTargets.Add(Actor);
-        }
     }
 }
 
@@ -137,6 +112,24 @@ void UQBZ191HeatComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 bool UQBZ191HeatComponent::Selected(const FString& Definition, const TMap<FString, FString>& Parts)
 {
     return Definition == QBZ191Obsidian::Weapon && Parts.FindRef(TEXT("body")) == QBZ191Obsidian::Id;
+}
+
+float UQBZ191HeatComponent::RecoilMultiplierFor(const AFPSGAMECharacter* Character)
+{
+    if (!Character || !Character->bUseQBZ191) return 1.f;
+    const auto* Heat = Character->FindComponentByClass<UQBZ191HeatComponent>();
+    if (!Heat || Heat->ActiveInstance.IsEmpty() || Heat->ActiveInstance != Character->GetActiveWeaponInstance())
+        return 1.f;
+    return Heat->IsOverloadActive() ? OverloadRecoilMultiplier : 1.f;
+}
+
+float UQBZ191HeatComponent::StabilityMultiplierFor(const AFPSGAMECharacter* Character)
+{
+    if (!Character || !Character->bUseQBZ191) return 1.f;
+    const auto* Heat = Character->FindComponentByClass<UQBZ191HeatComponent>();
+    if (!Heat || Heat->ActiveInstance.IsEmpty() || Heat->ActiveInstance != Character->GetActiveWeaponInstance())
+        return 1.f;
+    return Heat->IsOverloadActive() ? OverloadStabilityMultiplier : 1.f;
 }
 
 double UQBZ191HeatComponent::LastClock() const
@@ -162,57 +155,71 @@ const UColdSteelStatusModel* UQBZ191HeatComponent::ResolveModel() const
     return nullptr;
 }
 
-bool UQBZ191HeatComponent::HasNoAbilityCooldown() const
-{
-    const UColdSteelStatusModel* Model = ResolveModel();
-    return Model && Model->HasNoAbilityCooldown();
-}
-
 float UQBZ191HeatComponent::PointsAt(const FQBZ191ThermalSample& Sample, double Now)
 {
-    if (Sample.ForcedLockUntil > Now) return 0.f;
-    if (Sample.bReloading || Now <= Sample.CoolAt) return Sample.Points;
-    return FMath::Max(0.f, Sample.Points - float((Now - Sample.CoolAt) * LossPerSecond));
+    if (Sample.Points <= 0.f) return 0.f;
+    if (Now <= Sample.CoolAt) return FMath::Clamp(Sample.Points, 0.f, Full);
+    return FMath::Clamp(Sample.Points - static_cast<float>((Now - Sample.CoolAt) * LossPerSecond), 0.f, Full);
 }
 
+bool UQBZ191HeatComponent::IsOverloadedAt(const FQBZ191ThermalSample& Sample, double Now)
+{
+    const float Live = PointsAt(Sample, Now);
+    if (Live >= Full - KINDA_SMALL_NUMBER) return true;
+    return Sample.bOverloadActive && Live >= OverloadExitThreshold - KINDA_SMALL_NUMBER;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Equipment Lifecycle (Switch / Reload NEVER Clear Heat; Natural Cooling Runs!)
+// ─────────────────────────────────────────────────────────────────────────────
 void UQBZ191HeatComponent::Equip(const FString& NewInstance)
 {
     if (ActiveInstance == NewInstance) return;
-    if (!GetOwner()->HasAuthority())
+    if (!GetOwner() || !GetOwner()->HasAuthority())
     {
         const auto* Pawn = Cast<APawn>(GetOwner());
         if (!Pawn || !Pawn->IsLocallyControlled()) return;
     }
+
     const double Now = LastClock();
+    // Prune fully cooled holstered entries
     for (auto It = Holstered.CreateIterator(); It; ++It)
     {
-        const auto& S = It.Value();
-        if (PointsAt(S, Now) <= 0.f && S.QuenchUntil <= Now && S.VentCooldownUntil <= Now && S.ForcedLockUntil <= Now)
+        if (PointsAt(It.Value(), Now) <= 0.f)
             It.RemoveCurrent();
     }
+    // Save current weapon's live heat & overload state seamlessly on weapon switch
     if (!ActiveInstance.IsEmpty())
     {
-        const bool bKeep = PointsAt(Current, Now) > 0.f || Current.QuenchUntil > Now
-            || Current.VentCooldownUntil > Now || Current.ForcedLockUntil > Now;
-        if (bKeep)
+        const float LivePts = PointsAt(Current, Now);
+        if (LivePts > 0.f)
         {
-            if (Current.bReloading)
-            {
-                Current.bReloading = false;
-                Current.CoolAt = FMath::Max(Current.CoolAt, Now);
-            }
-            Holstered.Add(ActiveInstance, Current);
+            FQBZ191ThermalSample Saved = Current;
+            Saved.bOverloadActive = IsOverloadedAt(Current, Now);
+            Holstered.Add(ActiveInstance, Saved);
         }
     }
+
     ActiveInstance = NewInstance;
     Current = FQBZ191ThermalSample();
     if (!ActiveInstance.IsEmpty())
-        Holstered.RemoveAndCopyValue(ActiveInstance, Current);
+    {
+        if (Holstered.RemoveAndCopyValue(ActiveInstance, Current))
+        {
+            Current.bOverloadActive = IsOverloadedAt(Current, Now);
+            if (PointsAt(Current, Now) <= 0.f)
+            {
+                Current.Points = 0.f;
+                Current.CoolAt = 0.;
+                Current.bOverloadActive = false;
+            }
+        }
+    }
     Current.Instance = NewInstance;
-    if (PointsAt(Current, Now) < Full)
-        Current.OverlimitShots = 0;
-    bLocalPredictedForcedLock = false;
-    StopActiveVentVFX();
+    bLocalPredictedOverloadPulse = false;
+    OverloadBurstAge = -1.f;
+    ShotPulse = 0.f;
+    StopAllVFX();
     ResetVisual();
     Publish(Now, true);
 }
@@ -221,225 +228,84 @@ void UQBZ191HeatComponent::HandleOwnerDeath()
 {
     if (!GetOwner() || !GetOwner()->HasAuthority()) return;
     Current.Points = 0.f;
-    Current.OverlimitShots = 0;
     Current.CoolAt = 0.;
-    Current.bReloading = false;
-    Current.ForcedLockUntil = 0.;
-    Current.QuenchUntil = 0.;
-    Current.VentActionUntil = 0.;
-    bLocalPredictedForcedLock = false;
+    Current.bOverloadActive = false;
+    bLocalPredictedOverloadPulse = false;
+    OverloadBurstAge = -1.f;
+    ShotPulse = 0.f;
     Holstered.Reset();
-    StopActiveVentVFX();
+    StopAllVFX();
     ResetVisual();
     Publish(LastClock(), true);
 }
 
-bool UQBZ191HeatComponent::IsFiringBlocked(const FString& Instance) const
-{
-    if (ActiveInstance.IsEmpty() || ActiveInstance != Instance) return false;
-    const double Now = LastClock();
-    return Now < Current.ForcedLockUntil || Now < Current.VentActionUntil;
-}
-
+// ─────────────────────────────────────────────────────────────────────────────
+// Fire Rate Ramp (+0% -> +50% Linear) & Per-Shot Heat Commit
+// ─────────────────────────────────────────────────────────────────────────────
 double UQBZ191HeatComponent::IntervalScale(const FString& Instance) const
 {
     if (ActiveInstance.IsEmpty() || ActiveInstance != Instance) return 1.;
-    // Approved Plan A: NO RoF penalty at 50..100! During 4s Quench Temper, RoF accelerates 115% -> 130%!
-    const double Now = LastClock();
-    return (Now < Current.QuenchUntil) ? (ColdRate / QuenchRate) : 1.;
+    const float LivePts = LiveHeatPoints();
+    const double HeatFrac = FMath::Clamp(static_cast<double>(LivePts) / static_cast<double>(Full), 0., 1.);
+    return 1.0 / (1.0 + MaxFireRateBonus * HeatFrac);
 }
 
-uint8 UQBZ191HeatComponent::Commit(const FString& Instance, uint32 Sequence, bool* OutOverlimit)
+double UQBZ191HeatComponent::FastestIntervalScale(const FString& Instance) const
 {
-    if (OutOverlimit) *OutOverlimit = false;
+    if (ActiveInstance.IsEmpty() || ActiveInstance != Instance) return 1.;
+    return FastestIntervalScaleValue;
+}
+
+uint8 UQBZ191HeatComponent::Commit(const FString& Instance, uint32 Sequence, bool* OutOverload)
+{
+    if (OutOverload) *OutOverload = false;
     if (ActiveInstance.IsEmpty() || ActiveInstance != Instance || !GetWorld()) return 0;
+
     const double Now = LastClock();
-    if (Now < Current.ForcedLockUntil || Now < Current.VentActionUntil) return 0;
+    const float LivePts = PointsAt(Current, Now);
+    const bool bWasOverloaded = IsOverloadedAt(Current, Now);
 
     Current.Sequence = Sequence;
-    const float LivePts = PointsAt(Current, Now);
-    const bool bQuenched = (Now < Current.QuenchUntil);
-    const float Gain = bQuenched ? QuenchPointsPerShot : PointsPerShot;
-
-    uint8 ShotPoints = 0;
-    bool bWasOverlimitShot = false;
-    bool bTriggerForcedLock = false;
-    bool bTriggerTurretAutoVent = false;
-
-    if (LivePts >= Full - KINDA_SMALL_NUMBER)
-    {
-        // Already at 100 heat -> advance Overlimit counter (1..6 shots with +20% crit!)
-        Current.Points = Full;
-        Current.OverlimitShots = uint8(FMath::Min<int32>(MaxOverlimitShots, int32(Current.OverlimitShots) + 1));
-        ShotPoints = uint8(Full);
-        bWasOverlimitShot = true;
-        if (int32(Current.OverlimitShots) >= MaxOverlimitShots)
-        {
-            if (Cast<AVillageSmartTurret>(GetOwner()))
-                bTriggerTurretAutoVent = true;
-            else
-                bTriggerForcedLock = true;
-        }
-    }
-    else
-    {
-        Current.Points = FMath::Min(Full, LivePts + Gain);
-        Current.OverlimitShots = 0;
-        ShotPoints = static_cast<uint8>(Current.Points);
-    }
-
+    float NextPts = FMath::Min(Full, LivePts + PointsPerShot);
+    if (Full - NextPts <= 0.05f) NextPts = Full;
+    Current.Points = NextPts;
     Current.CoolAt = Now + CoolAfter;
-    Current.bReloading = false;
-    if (OutOverlimit) *OutOverlimit = bWasOverlimitShot;
 
-    if (bTriggerForcedLock)
+    const bool bNowOverloaded = (NextPts >= Full - KINDA_SMALL_NUMBER) || (bWasOverloaded && NextPts >= OverloadExitThreshold - KINDA_SMALL_NUMBER);
+    const bool bEnteredOverloadNow = !bWasOverloaded && bNowOverloaded;
+    Current.bOverloadActive = bNowOverloaded;
+
+    if (OutOverload) *OutOverload = bNowOverloaded;
+
+    const bool bAuth = GetOwner() && GetOwner()->HasAuthority();
+    if (bEnteredOverloadNow)
     {
-        // 6th Overlimit shot fires with full bonus, then immediately enters 2.2s forced overheat steam vent!
-        const bool bAuth = GetOwner() && GetOwner()->HasAuthority();
-        Current.Points = 0.f;
-        Current.OverlimitShots = 0;
-        Current.CoolAt = 0.;
-        Current.ForcedLockUntil = Now + ForcedLockSeconds;
-        // VentPulseSerial is strictly server-owned so client prediction never diverges or double-plays on Rep!
         if (bAuth)
-        {
-            ++Current.VentPulseSerial;
-            Current.bLastVentForced = true;
-            Current.bLastVentMolten = true;
-        }
+            Current.OverloadPulseSerial = ++NextOverloadPulseSerial;
         else
-        {
-            bLocalPredictedForcedLock = true;
-        }
-        FVector MOrig, MDir;
-        ResolveMuzzlePose(MOrig, MDir);
-        Current.LastVentOrigin = MOrig;
-        Current.LastVentDir = MDir;
-        Publish(Now, true);
-        if (!IsDedicatedServerComp(this))
-        {
-            if (bAuth) PresentedVentSerial = Current.VentPulseSerial;
-            StartVentPresentation(MOrig, MDir, true, true);
-        }
-        if (auto* Char = Cast<AFPSGAMECharacter>(GetOwner()); Char && Char->IsLocallyControlled())
-        {
-            if (auto* M = Char->GetGameInstance() ? Char->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>() : nullptr)
-                M->PostNotice(TEXT("枪管过热排汽"), TEXT("超限 6 发未泄压，强制冷却 2.2 s"));
-        }
-        return ShotPoints;
+            bLocalPredictedOverloadPulse = true;
     }
 
-    if (bTriggerTurretAutoVent && GetOwner()->HasAuthority())
+    if (!IsDedicatedServerComp(this))
     {
-        // Smart Turret auto-vents forward thermal vortex cone + enters 4s Quench Temper!
-        Publish(Now, false);
-        ActivateThermalVentAuthority(true);
-        return ShotPoints;
-    }
-
-    Publish(Now, bWasOverlimitShot);
-    return ShotPoints;
-}
-
-bool UQBZ191HeatComponent::Reloading(double Now) const
-{
-    if (const auto* Character = Cast<AFPSGAMECharacter>(GetOwner()))
-    {
-        if (Character->GetActiveWeaponInstance() != ActiveInstance) return false;
-        if (Character->IsLocallyControlled() || !Character->HasAuthority()) return Character->IsReloading();
-        if (const auto* Body = Character->FindComponentByClass<UFPSPlayerBodyComponent>())
+        LastShotClientTime = GetWorld()->GetTimeSeconds();
+        ShotPulse = 1.0f;
+        LastVisualShotSeq = Sequence;
+        if (bEnteredOverloadNow)
         {
-            const auto& State = Body->CurrentBodyState();
-            const bool bReload = State.Action == EFPSBodyAction::Reload || State.Action == EFPSBodyAction::ReloadEmpty;
-            if (!bReload || State.WeaponInstance != ActiveInstance || State.ActionStartedAt > Now) return false;
-            const double Limit = FMath::Max(Character->GetReloadSeconds(false), Character->GetReloadSeconds(true)) + .25;
-            return Now < State.ActionStartedAt + FMath::Min<double>(State.ActionDuration, Limit);
+            if (bAuth) PresentedOverloadSerial = Current.OverloadPulseSerial;
+            TriggerOverloadIgnitionPresentation(Now);
         }
     }
-    if (const auto* Turret = Cast<AVillageSmartTurret>(GetOwner())) return Turret->IsReloading();
-    return false;
-}
 
-void UQBZ191HeatComponent::Publish(double Now, bool bForceNet)
-{
-    if (GetOwner() && GetOwner()->HasAuthority())
-    {
-        const auto Tier = [](float P) { return P >= Full ? 3 : P >= Hot ? 2 : P >= Warm ? 1 : 0; };
-        const bool Edge = bForceNet
-            || Thermal.Instance != Current.Instance
-            || Thermal.bReloading != Current.bReloading
-            || Thermal.OverlimitShots != Current.OverlimitShots
-            || Thermal.VentPulseSerial != Current.VentPulseSerial
-            || Tier(Thermal.Points) != Tier(Current.Points)
-            || (Thermal.Points > 0.f) != (Current.Points > 0.f)
-            || (Thermal.QuenchUntil > Now) != (Current.QuenchUntil > Now)
-            || (Thermal.ForcedLockUntil > Now) != (Current.ForcedLockUntil > Now);
-        Thermal = Current;
-        if (Edge) GetOwner()->ForceNetUpdate();
-    }
-    const bool bNeedsTick = bAuditOverride
-        || Current.Points > 0.f
-        || Current.QuenchUntil > Now
-        || Current.ForcedLockUntil > Now
-        || Current.VentCooldownUntil > Now
-        || VortexAge >= 0.f
-        || SteamEmitUntil > Now
-        || !SlagStates.IsEmpty();
-    SetComponentTickEnabled(bNeedsTick);
-    UpdateVisual(PointsAt(Current, Now), 0.f, Now);
-}
-
-void UQBZ191HeatComponent::OnRep_Thermal()
-{
-    const auto* Pawn = Cast<APawn>(GetOwner());
-    const bool OwnerView = Pawn && Pawn->IsLocallyControlled();
-    const double Now = LastClock();
-    if (OwnerView && Thermal.Instance == ActiveInstance
-        && Current.Sequence && int32(Thermal.Sequence - Current.Sequence) < 0
-        && Thermal.VentPulseSerial == Current.VentPulseSerial)
-    {
-        return;
-    }
-    if (Current.Instance != Thermal.Instance)
-    {
-        StopActiveVentVFX();
-        ResetVisual();
-    }
-    Current = Thermal;
-
-    if (!bReceivedInitialThermal)
-    {
-        // Late-join / net-relevancy entry: suppress stale historical vent blasts & sounds!
-        bReceivedInitialThermal = true;
-        PresentedVentSerial = Current.VentPulseSerial;
-        const bool bVentLiveNow = (Current.VentActionUntil > Now) || (Current.ForcedLockUntil > Now);
-        if (!IsDedicatedServerComp(this) && bVentLiveNow && Current.VentPulseSerial != 0)
-            StartVentPresentation(FVector(Current.LastVentOrigin), FVector(Current.LastVentDir), Current.bLastVentForced, Current.bLastVentMolten);
-    }
-    else if (!IsDedicatedServerComp(this) && Current.VentPulseSerial != 0
-        && int32(Current.VentPulseSerial - PresentedVentSerial) > 0)
-    {
-        PresentedVentSerial = Current.VentPulseSerial;
-        // Consume local forced-lock prediction cleanly without double-playing forced vent sound/VFX!
-        const bool bAlreadyPlayedForced = OwnerView && Current.bLastVentForced && bLocalPredictedForcedLock;
-        bLocalPredictedForcedLock = false;
-        if (!bAlreadyPlayedForced)
-            StartVentPresentation(FVector(Current.LastVentOrigin), FVector(Current.LastVentDir), Current.bLastVentForced, Current.bLastVentMolten);
-    }
-    if (Current.ForcedLockUntil <= Now) bLocalPredictedForcedLock = false;
-
-    const float Points = PointsAt(Current, Now);
-    const bool bNeedTick = OwnerView
-        ? (Points > 0.f || Current.QuenchUntil > Now || Current.ForcedLockUntil > Now || Current.VentCooldownUntil > Now || VortexAge >= 0.f || SteamEmitUntil > Now)
-        : (Points >= Warm || Current.QuenchUntil > Now || VortexAge >= 0.f || SteamEmitUntil > Now);
-    SetComponentTickEnabled(bNeedTick);
-    UpdateVisual(Points, 0.f, Now);
+    Publish(Now, bEnteredOverloadNow || (bWasOverloaded != bNowOverloaded));
+    return static_cast<uint8>(FMath::RoundToInt(Current.Points));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Active G-Key Thermal Vortex Vent & Live Queries
+// Live Queries for HUD Bar & Status Effect Card
 // ─────────────────────────────────────────────────────────────────────────────
-bool UQBZ191HeatComponent::IsWeaponActiveForG() const
+bool UQBZ191HeatComponent::IsEquippedBarVisible() const
 {
     const auto* Char = Cast<AFPSGAMECharacter>(GetOwner());
     if (!Char || !Char->bUseQBZ191 || !Char->HasInventoryWeapon()) return false;
@@ -455,405 +321,640 @@ bool UQBZ191HeatComponent::IsWeaponActiveForG() const
     return !ActiveInstance.IsEmpty() && ActiveInstance == Char->GetActiveWeaponInstance() && QBZ191Obsidian::On(Char->AKMViewmodel);
 }
 
-bool UQBZ191HeatComponent::IsEquippedBarVisible() const
-{
-    return IsWeaponActiveForG();
-}
-
 float UQBZ191HeatComponent::LiveHeatPoints() const
 {
     if (bAuditOverride) return AuditHeat;
     return PointsAt(Current, LastClock());
 }
 
-int32 UQBZ191HeatComponent::LiveOverlimitShots() const
+float UQBZ191HeatComponent::LiveFireRateBonusPercent() const
 {
-    if (bAuditOverride) return AuditOverlimit;
-    return LiveHeatPoints() >= Full - KINDA_SMALL_NUMBER ? int32(Current.OverlimitShots) : 0;
+    return FMath::Clamp(LiveHeatPoints() / Full, 0.f, 1.f) * static_cast<float>(MaxFireRateBonus * 100.0);
 }
 
-float UQBZ191HeatComponent::QuenchRemainingSeconds() const
+bool UQBZ191HeatComponent::IsOverloadActive() const
 {
-    if (bAuditOverride) return AuditQuench > 0.f ? AuditQuench * QuenchDuration : 0.f;
-    return FMath::Max(0.f, float(Current.QuenchUntil - LastClock()));
+    if (bAuditOverride) return bAuditOverload;
+    return IsOverloadedAt(Current, LastClock());
 }
 
-float UQBZ191HeatComponent::ForcedLockRemainingSeconds() const
+float UQBZ191HeatComponent::OverloadHoldRemainingSeconds() const
 {
-    return FMath::Max(0.f, float(Current.ForcedLockUntil - LastClock()));
-}
-
-float UQBZ191HeatComponent::CooldownRemainingSeconds() const
-{
-    if (HasNoAbilityCooldown()) return 0.f;
-    return FMath::Max(0.f, float(Current.VentCooldownUntil - LastClock()));
-}
-
-float UQBZ191HeatComponent::CooldownFraction() const
-{
-    const float Rem = CooldownRemainingSeconds();
-    return Rem > 0.f ? FMath::Clamp(Rem / VentCooldown, 0.f, 1.f) : 0.f;
-}
-
-bool UQBZ191HeatComponent::CanTriggerVent() const
-{
-    if (!IsWeaponActiveForG()) return false;
+    if (!IsOverloadActive()) return 0.f;
+    if (bAuditOverride) return OverloadHoldMaxSeconds();
     const double Now = LastClock();
-    if (Now < Current.ForcedLockUntil || Now < Current.VentActionUntil) return false;
-    if (!HasNoAbilityCooldown() && Now < Current.VentCooldownUntil) return false;
-    return PointsAt(Current, Now) >= VentMinHeat;
+    const float Live = PointsAt(Current, Now);
+    const double DelayLeft = FMath::Max(0.0, Current.CoolAt - Now);
+    const double CoolToExit = FMath::Max(0.0, static_cast<double>(Live - OverloadExitThreshold) / LossPerSecond);
+    return static_cast<float>(DelayLeft + CoolToExit);
 }
 
-void UQBZ191HeatComponent::Trigger()
+float UQBZ191HeatComponent::OverloadHoldMaxSeconds() const
 {
-    auto* Char = Cast<AFPSGAMECharacter>(GetOwner());
-    if (!Char || !IsWeaponActiveForG()) return;
-    if (!CanTriggerVent())
+    return static_cast<float>(CoolAfter + static_cast<double>(Full - OverloadExitThreshold) / LossPerSecond);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Replication & Tick
+// ─────────────────────────────────────────────────────────────────────────────
+void UQBZ191HeatComponent::Publish(double Now, bool bForceNet)
+{
+    if (GetOwner() && GetOwner()->HasAuthority())
     {
-        if (Char->IsLocallyControlled())
-        {
-            if (auto* M = Char->GetGameInstance() ? Char->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>() : nullptr)
-            {
-                if (IsForcedLockActive())
-                    M->PostNotice(TEXT("强制排汽中"), TEXT("枪管冷却完成后方可继续射击"));
-                else if (CooldownRemainingSeconds() > 0.f)
-                    M->PostNotice(TEXT("泄压冷却中"), FString::Printf(TEXT("剩余 %.1f s"), CooldownRemainingSeconds()));
-                else
-                    M->PostNotice(TEXT("热量不足"), FString::Printf(TEXT("需达到 %.0f 点热量（当前 %.0f）"), VentMinHeat, LiveHeatPoints()));
-            }
-        }
+        const float PrevPts = PointsAt(Thermal, Now);
+        const float NextPts = PointsAt(Current, Now);
+        const bool bEdge = bForceNet
+            || Thermal.Instance != Current.Instance
+            || Thermal.bOverloadActive != Current.bOverloadActive
+            || Thermal.OverloadPulseSerial != Current.OverloadPulseSerial
+            || (PrevPts > 0.f) != (NextPts > 0.f)
+            || FMath::Abs(PrevPts - NextPts) >= 4.9f;
+        Thermal = Current;
+        if (bEdge) GetOwner()->ForceNetUpdate();
+    }
+
+    const float LivePts = PointsAt(Current, Now);
+    const bool bOverloaded = IsOverloadedAt(Current, Now);
+    const bool bNeedsTick = bAuditOverride
+        || LivePts > 0.f
+        || bOverloaded
+        || OverloadBurstAge >= 0.f
+        || ShotPulse > 0.01f
+        || Shown > 0.005f;
+    SetComponentTickEnabled(bNeedsTick);
+    NotifyOverloadStatusIfChanged(bOverloaded);
+    UpdateVisual(LivePts, bOverloaded, 0.f, Now);
+}
+
+void UQBZ191HeatComponent::OnRep_Thermal()
+{
+    const auto* Pawn = Cast<APawn>(GetOwner());
+    const bool bOwnerView = Pawn && Pawn->IsLocallyControlled();
+    const double Now = LastClock();
+
+    // Preserve newer client-predicted heat shots so RoF ramp & HUD bar never jitter backward!
+    if (bOwnerView && Thermal.Instance == ActiveInstance
+        && Current.Sequence != 0 && int32(Thermal.Sequence - Current.Sequence) < 0
+        && Thermal.OverloadPulseSerial == Current.OverloadPulseSerial)
+    {
         return;
     }
-    if (Char->HasAuthority())
-        ActivateThermalVentAuthority(false);
-    else
-        ServerTriggerThermalVent();
-}
 
-void UQBZ191HeatComponent::ServerTriggerThermalVent_Implementation()
-{
-    if (!ActivateThermalVentAuthority(false))
-        ClientThermalVentRejected();
-}
-
-void UQBZ191HeatComponent::ClientThermalVentRejected_Implementation()
-{
-    if (auto* Char = Cast<AFPSGAMECharacter>(GetOwner()); Char && Char->IsLocallyControlled())
+    if (Current.Instance != Thermal.Instance)
     {
-        if (auto* M = Char->GetGameInstance() ? Char->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>() : nullptr)
-            M->PostNotice(TEXT("无法泄压"), TEXT("热量未达 50 点或冷却中"));
+        OverloadBurstAge = -1.f;
+        ShotPulse = 0.f;
+        StopAllVFX();
+        ResetVisual();
     }
-}
+    const uint32 PrevSeq = Current.Sequence;
+    Current = Thermal;
 
-void UQBZ191HeatComponent::ReduceCooldown(float Seconds, bool bNotifyFlash)
-{
-    if (Seconds <= 0.f || !GetOwner() || !GetOwner()->HasAuthority()) return;
-    const double Now = LastClock();
-    if (Current.VentCooldownUntil <= Now) return;
-    Current.VentCooldownUntil = FMath::Max(Now, Current.VentCooldownUntil - double(Seconds));
-    if (bNotifyFlash) ++Current.SlotFlashSerial;
-    Publish(Now, true);
-}
-
-void UQBZ191HeatComponent::ResolveMuzzlePose(FVector& OutOrigin, FVector& OutForward) const
-{
-    if (const auto* Char = Cast<AFPSGAMECharacter>(GetOwner()))
+    if (!bReceivedInitialThermal)
     {
-        if (Char->FirstPersonCamera && Char->IsLocallyControlled())
+        // Late-join / net-relevancy entry: sync live glow cleanly, never replay stale historical ignition bursts!
+        bReceivedInitialThermal = true;
+        PresentedOverloadSerial = Current.OverloadPulseSerial;
+        LastVisualShotSeq = Current.Sequence;
+    }
+    else if (!IsDedicatedServerComp(this))
+    {
+        if (Current.Sequence != PrevSeq && Current.Sequence != LastVisualShotSeq)
         {
-            const FVector CamLoc = Char->FirstPersonCamera->GetComponentLocation();
-            const FVector CamFwd = Char->FirstPersonCamera->GetForwardVector();
-            const FVector CamRight = Char->FirstPersonCamera->GetRightVector();
-            const FVector CamUp = Char->FirstPersonCamera->GetUpVector();
-            OutForward = CamFwd.GetSafeNormal();
-            OutOrigin = CamLoc + OutForward * 58.f + CamRight * (1.f - Char->GetWeaponADSFactor()) * 7.f - CamUp * 5.f;
+            LastVisualShotSeq = Current.Sequence;
+            if (GetWorld()) LastShotClientTime = GetWorld()->GetTimeSeconds();
+            ShotPulse = 1.0f;
+        }
+        if (Current.OverloadPulseSerial != 0 && int32(Current.OverloadPulseSerial - PresentedOverloadSerial) > 0)
+        {
+            PresentedOverloadSerial = Current.OverloadPulseSerial;
+            const bool bAlreadyPlayed = bOwnerView && bLocalPredictedOverloadPulse;
+            bLocalPredictedOverloadPulse = false;
+            if (!bAlreadyPlayed)
+                TriggerOverloadIgnitionPresentation(Now);
+        }
+    }
+
+    const float LivePts = PointsAt(Current, Now);
+    const bool bOverloaded = IsOverloadedAt(Current, Now);
+    if (!bOverloaded) bLocalPredictedOverloadPulse = false;
+
+    const bool bNeedTick = bOwnerView
+        ? (LivePts > 0.f || bOverloaded || OverloadBurstAge >= 0.f || ShotPulse > 0.01f || Shown > 0.005f)
+        : (LivePts >= Warm || bOverloaded || OverloadBurstAge >= 0.f || Shown > 0.005f);
+    SetComponentTickEnabled(bNeedTick);
+    NotifyOverloadStatusIfChanged(bOverloaded);
+    UpdateVisual(LivePts, bOverloaded, 0.f, Now);
+}
+
+void UQBZ191HeatComponent::TickComponent(float DeltaSeconds, ELevelTick TickType, FActorComponentTickFunction* TickFunction)
+{
+    Super::TickComponent(DeltaSeconds, TickType, TickFunction);
+    const double Now = LastClock();
+    const float LivePts = bAuditOverride ? AuditHeat : PointsAt(Current, Now);
+    const bool bOverloaded = bAuditOverride ? bAuditOverload : IsOverloadedAt(Current, Now);
+    const bool bObserver = ActiveInstance.IsEmpty();
+
+    if (!bAuditOverride)
+    {
+        // Reconcile Overload hysteresis exit cleanly on server & local owner when heat cools below 85
+        if (Current.bOverloadActive && !bOverloaded)
+        {
+            Current.bOverloadActive = false;
+            bLocalPredictedOverloadPulse = false;
+            if (!bObserver) Publish(Now, true);
+        }
+
+        if (ShotPulse > 0.f)
+            ShotPulse = FMath::Max(0.f, ShotPulse * FMath::Exp(-13.5f * DeltaSeconds) - 0.01f * DeltaSeconds);
+        if (OverloadBurstAge >= 0.f)
+        {
+            OverloadBurstAge += DeltaSeconds;
+            if (OverloadBurstAge >= OverloadBurstDuration)
+                OverloadBurstAge = -1.f;
+        }
+
+        const bool bAllIdle = LivePts <= 0.f && !bOverloaded && OverloadBurstAge < 0.f && ShotPulse <= 0.005f && Shown <= 0.005f;
+        if (bAllIdle || (bObserver && LivePts < Warm && !bOverloaded && OverloadBurstAge < 0.f && Shown <= 0.005f))
+        {
+            if (LivePts <= 0.f)
+            {
+                Current.Points = 0.f;
+                Current.CoolAt = 0.;
+                Current.bOverloadActive = false;
+            }
+            if (!bObserver) Publish(Now, false);
+            StopAllVFX();
+            ResetVisual();
+            SetComponentTickEnabled(false);
             return;
         }
-        OutForward = Char->GetBaseAimRotation().Vector().GetSafeNormal();
-        OutOrigin = Char->GetPawnViewLocation() + OutForward * 55.f;
-        return;
     }
-    if (const auto* Turret = Cast<AVillageSmartTurret>(GetOwner()))
-    {
-        OutForward = Turret->GetActorForwardVector().GetSafeNormal();
-        OutOrigin = Turret->GetActorLocation() + FVector(0.f, 0.f, 110.f) + OutForward * 65.f;
-        return;
-    }
-    OutOrigin = GetOwner() ? GetOwner()->GetActorLocation() : FVector::ZeroVector;
-    OutForward = GetOwner() ? GetOwner()->GetActorForwardVector() : FVector::ForwardVector;
+
+    UpdateVisual(LivePts, bOverloaded, DeltaSeconds, Now);
 }
 
-bool UQBZ191HeatComponent::ActivateThermalVentAuthority(bool bForcedAutoTurret)
+// ─────────────────────────────────────────────────────────────────────────────
+// Presentation & V3 Plan A VFX (100% Skipped on Dedicated Server!)
+// ─────────────────────────────────────────────────────────────────────────────
+USkinnedMeshComponent* UQBZ191HeatComponent::ResolveLiveWeaponHost(bool& OutFirstPerson) const
 {
-    AActor* Owner = GetOwner();
-    if (!Owner || !Owner->HasAuthority() || ActiveInstance.IsEmpty()) return false;
-    const double Now = LastClock();
-    const float VentedPoints = PointsAt(Current, Now);
-    if (!bForcedAutoTurret)
+    OutFirstPerson = false;
+    if (auto* Pawn = Cast<AFPSGAMECharacter>(GetOwner()))
     {
-        if (!IsWeaponActiveForG()) return false;
-        if (Now < Current.ForcedLockUntil || Now < Current.VentActionUntil) return false;
-        if (!HasNoAbilityCooldown() && Now < Current.VentCooldownUntil) return false;
-        if (VentedPoints < VentMinHeat) return false;
-    }
-
-    const bool bWasMolten = (VentedPoints >= Hot - KINDA_SMALL_NUMBER) || bForcedAutoTurret;
-    const float EffectiveVented = bForcedAutoTurret ? Full : VentedPoints;
-
-    // 1) Reset heat -> enter 4s Quench Temper + 6s cooldown + 0.55s brief firing lock (movement unaffected!)
-    Current.Points = 0.f;
-    Current.OverlimitShots = 0;
-    Current.CoolAt = 0.;
-    Current.bReloading = false;
-    Current.ForcedLockUntil = 0.;
-    Current.QuenchUntil = Now + QuenchDuration;
-    Current.VentActionUntil = Now + (bForcedAutoTurret ? 0.35 : VentActionLockSeconds);
-    Current.VentCooldownUntil = (bForcedAutoTurret || HasNoAbilityCooldown()) ? 0. : (Now + VentCooldown);
-    ++Current.VentPulseSerial;
-    Current.bLastVentForced = false;
-    Current.bLastVentMolten = bWasMolten;
-
-    FVector Origin, Forward;
-    ResolveMuzzlePose(Origin, Forward);
-    Current.LastVentOrigin = Origin;
-    Current.LastVentDir = Forward;
-
-    // 2) Instant Reserve-to-Magazine Refill (40% warm / 75% molten)
-    // Remote guest on Listen/Dedicated Server uses PS->ShadowModel; Standalone & Listen Host use local GI StatusModel!
-    if (auto* Char = Cast<AFPSGAMECharacter>(Owner))
-    {
-        const float RefillRatio = bWasMolten ? VentMoltenRefillRatio : VentWarmRefillRatio;
-        if (!Char->IsLocallyControlled())
+        const auto* Body = Pawn->FindComponentByClass<UFPSPlayerBodyComponent>();
+        const bool bFirst = Pawn->IsLocallyControlled() && (!Body || !Body->IsThirdPersonViewEnabled());
+        if (bFirst && IsValid(Pawn->AKMViewmodel) && QBZ191Obsidian::On(Pawn->AKMViewmodel)
+            && (bAuditOverride || Pawn->GetActiveWeaponInstance() == Current.Instance))
         {
-            if (auto* PS = Char->GetPlayerState<AColdSteelPlayerState>())
-                PS->RefillThermalVentFromReserve(Char, ActiveInstance, RefillRatio);
+            OutFirstPerson = true;
+            return Pawn->AKMViewmodel;
         }
-        else if (auto* Model = Char->GetGameInstance() ? Char->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>() : nullptr)
+        if (Body)
         {
-            const int32 Cap = Char->GetMagazineCapacity();
-            const int32 Wanted = FMath::Max(1, FMath::RoundToInt(float(Cap) * RefillRatio));
-            Model->ConsumeAmmo(Wanted, false, true, 0);
-        }
-    }
-
-    // 3) Forward 5.5 m x 55 deg Thermal Vortex Cone AoE + 180 Poise + Knockback + Fire Vuln + 150% Burn Detonation!
-    ExecuteThermalVortexConeAuthority(Origin, Forward, EffectiveVented, bWasMolten);
-
-    Publish(Now, true);
-
-    if (!IsDedicatedServerComp(this))
-    {
-        PresentedVentSerial = Current.VentPulseSerial;
-        StartVentPresentation(Origin, Forward, false, bWasMolten);
-    }
-    return true;
-}
-
-void UQBZ191HeatComponent::ExecuteThermalVortexConeAuthority(const FVector& Origin, const FVector& Forward, float VentedPoints, bool bWasMolten)
-{
-    AActor* Owner = GetOwner();
-    if (!Owner || !Owner->HasAuthority()) return;
-    APawn* OwnerPawn = Cast<APawn>(Owner);
-
-    // Derive authoritative magic/physical scaling from status model (cleanly works for Players & Turrets)
-    float MagicAtk = 45.f, PhysAtk = 45.f, CritChance = 10.f, CritBonus = 0.5f, MagicBonus = 0.f;
-    if (const UColdSteelStatusModel* Model = ResolveModel())
-    {
-        MagicAtk = FMath::Max(10.f, Model->Derived(TEXT("magicAttack")));
-        PhysAtk = FMath::Max(10.f, Model->Derived(TEXT("physicalAttack")));
-        CritChance = FMath::Clamp(Model->Derived(TEXT("critRate")), 0.f, 100.f);
-        CritBonus = FMath::Max(0.f, Model->Derived(TEXT("critDamage")) / 100.f);
-        MagicBonus = FMath::Max(0.f, Model->Derived(TEXT("magicDamageBonus")) / 100.f);
-    }
-    const float HeatScale = 0.65f + 0.55f * FMath::Clamp(VentedPoints / Full, 0.5f, 1.f);
-    const float ConeBaseDamage = (55.f + MagicAtk * 0.85f + PhysAtk * 0.35f) * HeatScale * (bWasMolten ? 1.15f : 1.0f);
-    const float CosHalf = FMath::Cos(FMath::DegreesToRadians(VentConeHalfAngleDeg));
-
-    TArray<AActor*> Candidates;
-    GatherHostileSphereTargets(Owner, Origin, VentConeRangeCM, Candidates);
-
-    for (AActor* Victim : Candidates)
-    {
-        if (!IsValid(Victim)) continue;
-        const FVector TargetPos = Victim->GetActorLocation() + FVector(0.f, 0.f, 65.f);
-        const FVector ToTarget = TargetPos - Origin;
-        const float Dist = ToTarget.Size();
-        if (Dist > VentConeRangeCM) continue;
-        // Generous 115 cm point-blank grace right in front of muzzle; beyond that enforce 55 deg cone
-        const FVector Dir = ToTarget.GetSafeNormal();
-        const float Dot = FVector::DotProduct(Forward, Dir);
-        if (Dist > 115.f && Dot < CosHalf) continue;
-        if (Dist <= 115.f && Dot < 0.15f) continue;
-
-        auto* Combat = Victim->FindComponentByClass<UMonsterCombatComponent>();
-        if (!Combat || Combat->IsDead()) continue;
-
-        // Apply 4s +20% Fire Vulnerability BEFORE detonation so burn burst benefits cleanly!
-        float RemainingBurnDmg = 0.f;
-        int32 DetonatedStacks = 0;
-        if (auto* Status = UCombatStatusFormula::GetOrAdd(Victim))
-        {
-            Status->AddFireVulnerability(VentFireVulnBonus, VentFireVulnSeconds);
-            DetonatedStacks = Status->DetonateAllBurns(RemainingBurnDmg);
-        }
-
-        const float DetonateBonus = DetonatedStacks > 0 ? (RemainingBurnDmg * VentBurnDetonateScale) : 0.f;
-        const float TotalBlast = ConeBaseDamage + DetonateBonus;
-
-        bool bCrit = false;
-        const CombatFormulaRuntime::MagicHit MagicCtx{CritChance, CritBonus, 0.15f, MagicBonus, &bCrit, false};
-        TGuardValue<const CombatFormulaRuntime::MagicHit*> MagicScope(CombatFormulaRuntime::ActiveMagicHit, &MagicCtx);
-
-        auto Deal = [&]()
-        {
-            return UGameplayStatics::ApplyDamage(
-                Victim, TotalBlast, OwnerPawn ? OwnerPawn->GetController() : nullptr, Owner, UBurnStatusMagicDamage::StaticClass());
-        };
-        const float Applied = Combat->ApplyHitWithToughnessScale(1.f, Deal, -1.f, VentToughnessDamage);
-        if (Applied > 0.f)
-        {
-            if (OwnerPawn)
-                ColdSteelSpellFeedback::NotifyHit(OwnerPawn, Victim, Applied, *Combat, bCrit, true, EStaffSpellElement::Fire);
-            if (DetonatedStacks > 0)
-                MulticastPlaySlagBurst(TargetPos, true);
-            if (!Combat->IsDead())
+            TArray<FFPSWeatherWeaponMesh> Parts;
+            Body->GetWeatherWeaponMeshes(Parts, true);
+            for (const auto& Part : Parts)
             {
-                if (auto* VictimChar = Cast<ACharacter>(Victim); VictimChar && !Victim->ActorHasTag(TEXT("KnockdownImmune")))
-                {
-                    FVector Push = ToTarget.GetSafeNormal2D();
-                    if (Push.IsNearlyZero()) Push = Forward.GetSafeNormal2D();
-                    VictimChar->LaunchCharacter(Push * VentKnockbackSpeed + FVector(0.f, 0.f, 175.f), false, false);
-                }
+                if (bAuditOverride || Part.Instance == Current.Instance)
+                    if (auto* Sk = Cast<USkinnedMeshComponent>(Part.Mesh); IsValid(Sk) && QBZ191Obsidian::On(Sk))
+                        return Sk;
             }
         }
     }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Authoritative On-Hit Thermal Effects (50+ Scorch/Burn, 90+ 1.8m Slag Splash)
-// ─────────────────────────────────────────────────────────────────────────────
-void UQBZ191HeatComponent::OnAuthoritativeWeaponHit(AActor* Victim, const FHitResult& Hit, float ShotBaseDamage, uint8 HeatPoints, bool bOverlimit)
-{
-    AActor* Owner = GetOwner();
-    if (!Owner || !Owner->HasAuthority() || HeatPoints < uint8(Warm) || !IsValid(Victim)) return;
-    if (HolyLightTargets::IsFriendly(Victim) || RangedAttackQuery::IsFriendlyUnit(Owner, Victim)) return;
-
-    float MagicAtk = 35.f, CritChance = 10.f, CritBonus = 0.5f, MagicBonus = 0.f;
-    if (const UColdSteelStatusModel* Model = ResolveModel())
+    else if (const auto* Turret = Cast<AVillageSmartTurret>(GetOwner());
+             Turret && (bAuditOverride || Turret->GetMountedWeapon().InstanceId == Current.Instance))
     {
-        MagicAtk = FMath::Max(15.f, Model->Derived(TEXT("magicAttack")));
-        CritChance = FMath::Clamp(Model->Derived(TEXT("critRate")), 0.f, 100.f);
-        CritBonus = FMath::Max(0.f, Model->Derived(TEXT("critDamage")) / 100.f);
-        MagicBonus = FMath::Max(0.f, Model->Derived(TEXT("magicDamageBonus")) / 100.f);
+        TInlineComponentArray<USkinnedMeshComponent*> Pieces(GetOwner());
+        for (auto* Host : Pieces)
+            if (IsValid(Host) && QBZ191Obsidian::On(Host))
+                return Host;
     }
-
-    const bool bMolten = (HeatPoints >= uint8(Hot));
-    const int32 BurnStacks = bMolten ? 2 : 1;
-    if (auto* Status = UCombatStatusFormula::GetOrAdd(Victim))
-    {
-        // Stage 1+ (50..100): Burn DoT + -3%/stack physical def shred (capped at 10 stacks = -30%, 5s)
-        Status->AddBurn(Owner, MagicAtk, BurnStacks, ScorchShredSeconds, 0.45f, 0.5f);
-        Status->AddScorchArmorShred(1, ScorchShredSeconds);
-    }
-
-    // Stage 2 (90..100): 1.8 m Molten Slag Splash (35% of shot damage as fire magic AoE!)
-    if (bMolten && ShotBaseDamage > 0.f)
-    {
-        const FVector ImpactPt = Hit.ImpactPoint.IsNearlyZero() ? Victim->GetActorLocation() + FVector(0.f, 0.f, 65.f) : FVector(Hit.ImpactPoint);
-        const float SlagDamage = FMath::Max(4.f, ShotBaseDamage * SlagSplashDamageScale * (bOverlimit ? 1.15f : 1.0f));
-        APawn* OwnerPawn = Cast<APawn>(Owner);
-
-        TArray<AActor*> SplashTargets;
-        GatherHostileSphereTargets(Owner, ImpactPt, SlagSplashRadiusCM, SplashTargets);
-        for (AActor* T : SplashTargets)
-        {
-            if (!IsValid(T)) continue;
-            auto* Combat = T->FindComponentByClass<UMonsterCombatComponent>();
-            if (!Combat || Combat->IsDead()) continue;
-            bool bCrit = false;
-            const CombatFormulaRuntime::MagicHit MagicCtx{CritChance * 0.5f, CritBonus, 0.f, MagicBonus, &bCrit, false};
-            TGuardValue<const CombatFormulaRuntime::MagicHit*> MagicScope(CombatFormulaRuntime::ActiveMagicHit, &MagicCtx);
-            auto Deal = [&]()
-            {
-                return UGameplayStatics::ApplyDamage(
-                    T, SlagDamage, OwnerPawn ? OwnerPawn->GetController() : nullptr, Owner, UBurnStatusMagicDamage::StaticClass());
-            };
-            const float Applied = Combat->ApplyHitWithReactionScale(0.f, [&]()
-            {
-                return Combat->ApplyHitWithToughnessScale(0.f, Deal, 0.f);
-            });
-            if (Applied > 0.f && OwnerPawn)
-                ColdSteelSpellFeedback::NotifyHit(OwnerPawn, T, Applied, *Combat, bCrit, true, EStaffSpellElement::Fire);
-            if (T != Victim && !Combat->IsDead())
-            {
-                if (auto* St = UCombatStatusFormula::GetOrAdd(T))
-                    St->AddBurn(Owner, MagicAtk, 1, ScorchShredSeconds, 0.45f, 0.5f);
-            }
-        }
-        MulticastPlaySlagBurst(ImpactPt, false);
-    }
-}
-
-void UQBZ191HeatComponent::MulticastPlaySlagBurst_Implementation(FVector_NetQuantize10 ImpactPoint, bool bDetonation)
-{
-    if (IsDedicatedServerComp(this)) return;
-    SpawnSlagBurstLocal(FVector(ImpactPoint), bDetonation);
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Tick & Visual Presentation (100% Skipped on Dedicated Server!)
-// ─────────────────────────────────────────────────────────────────────────────
-void UQBZ191HeatComponent::ResetVisual()
-{
-    if (Target > 0.f || Shown > 0.f || ShownQuench > 0.f || ShownOverlimit > 0.f || !Bindings.IsEmpty())
-        ClearArt();
-    Target = Shown = ShownOverlimit = ShownQuench = 0.f;
-    ShownAdsDim = -1.f;
-    bRefreshArt = false;
+    return nullptr;
 }
 
 void UQBZ191HeatComponent::LazyLoadVFX()
 {
     if (bAssetsLoaded || IsDedicatedServerComp(this)) return;
     bAssetsLoaded = true;
-    VortexMeshAsset = LoadObject<UStaticMesh>(nullptr, VortexMeshPath);
-    VortexMatAsset  = LoadObject<UMaterialInterface>(nullptr, VortexMatPath);
-    SlagMeshAsset   = LoadObject<UStaticMesh>(nullptr, SlagMeshPath);
-    SlagMatAsset    = LoadObject<UMaterialInterface>(nullptr, SlagMatPath);
-    SteamAsset      = LoadObject<UNiagaraSystem>(nullptr, SteamPath);
-    VentCastSound   = LoadObject<USoundBase>(nullptr, VentCastSoundPath);
-    VentPopSound    = LoadObject<USoundBase>(nullptr, VentPopSoundPath);
-    ForcedVentSound = LoadObject<USoundBase>(nullptr, ForcedVentSoundPath);
-    SlagSound       = LoadObject<USoundBase>(nullptr, SlagSoundPath);
-    DetonateSound   = LoadObject<USoundBase>(nullptr, DetonateSoundPath);
+    HeatSheathMeshAsset     = LoadObject<UStaticMesh>(nullptr, HeatSheathMeshPath);
+    HeatSheathMatAsset      = LoadObject<UMaterialInterface>(nullptr, HeatSheathMatPath);
+    OverloadBladesMeshAsset = LoadObject<UStaticMesh>(nullptr, OverloadBladesMeshPath);
+    OverloadBladesMatAsset  = LoadObject<UMaterialInterface>(nullptr, OverloadBladesMatPath);
+    ThermalRiseNiagaraAsset = LoadObject<UNiagaraSystem>(nullptr, ThermalRiseNiagaraPath);
+    OverloadJetNiagaraAsset = LoadObject<UNiagaraSystem>(nullptr, OverloadJetNiagaraPath);
+    OverloadSustainedAsset  = LoadObject<UNiagaraSystem>(nullptr, OverloadSustainedPath);
+    OverloadIgniteSound     = LoadObject<USoundBase>(nullptr, OverloadIgniteSfxPath);
+    OverloadHissSound       = LoadObject<USoundBase>(nullptr, OverloadHissSfxPath);
 }
 
-void UQBZ191HeatComponent::UpdateVisual(float Points, float DeltaSeconds, double Now)
+void UQBZ191HeatComponent::TriggerOverloadIgnitionPresentation(double Now)
+{
+    if (IsDedicatedServerComp(this) || !GetWorld()) return;
+    LazyLoadVFX();
+    OverloadBurstAge = 0.f;
+    SetComponentTickEnabled(true);
+
+    bool bFirst = false;
+    USkinnedMeshComponent* Host = ResolveLiveWeaponHost(bFirst);
+    const FVector SoundPos = IsValid(Host)
+        ? Host->GetSocketTransform(TEXT("WPN_root")).TransformPosition(MidBarrelRootMeters)
+        : GetOwner()->GetActorLocation();
+
+    // 1) Fire One-Shot Supersonic Lateral Gas-Blade & Spark Eruption (NS_QBZ191_OverloadJetSparks)
+    if (IsValid(Host) && OverloadJetNiagaraAsset)
+    {
+        if (!IsValid(OverloadBurstNiagara))
+        {
+            OverloadBurstNiagara = NewObject<UNiagaraComponent>(GetOwner());
+            GetOwner()->AddInstanceComponent(OverloadBurstNiagara);
+            OverloadBurstNiagara->SetAutoActivate(false);
+            OverloadBurstNiagara->SetAutoDestroy(false);
+            OverloadBurstNiagara->SetAsset(OverloadJetNiagaraAsset);
+            OverloadBurstNiagara->SetTickBehavior(ENiagaraTickBehavior::ForceTickLast);
+            ConfigureNoCostVFXComp(OverloadBurstNiagara);
+            OverloadBurstNiagara->RegisterComponent();
+        }
+        const FTransform Root = Host->GetSocketTransform(TEXT("WPN_root"));
+        OverloadBurstNiagara->SetOnlyOwnerSee(bFirst);
+        OverloadBurstNiagara->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);
+        OverloadBurstNiagara->SetWorldLocationAndRotation(Root.TransformPosition(MidBarrelRootMeters), Root.GetRotation());
+        OverloadBurstNiagara->SetWorldScale3D(FVector::OneVector);
+        float AdsDim = 0.f;
+        if (const auto* Pawn = Cast<AFPSGAMECharacter>(GetOwner()); Pawn && Pawn->IsLocallyControlled())
+            AdsDim = FMath::Clamp(Pawn->GetWeaponADSFactor(), 0.f, 1.f);
+        OverloadBurstNiagara->SetVariableFloat(TEXT("User.Scale"), bFirst ? 0.92f : 1.05f);
+        OverloadBurstNiagara->SetVariableFloat(TEXT("User.AdsDim"), AdsDim);
+        OverloadBurstNiagara->ReinitializeSystem();
+        OverloadBurstNiagara->Activate(true);
+    }
+
+    // 2) Crisp Layered Industrial Pressurized Overdrive Sound (1P 2D / 3P 3D Attenuated, 2200 cm distance cull!)
+    const auto* Pawn = Cast<APawn>(GetOwner());
+    const bool bLocal = Pawn && Pawn->IsLocallyControlled();
+    if (!bLocal)
+    {
+        if (const APlayerController* LocalPC = FindLocalPlayerController(GetWorld());
+            LocalPC && LocalPC->PlayerCameraManager)
+        {
+            if (FVector::DistSquared(LocalPC->PlayerCameraManager->GetCameraLocation(), SoundPos) > FMath::Square(2400.f))
+                return;
+        }
+    }
+    auto PlaySfx = [&](USoundBase* Sfx, float Vol, float Pitch)
+    {
+        if (!Sfx) return;
+        if (bLocal) UGameplayStatics::PlaySound2D(this, Sfx, Vol, Pitch);
+        else UGameplayStatics::PlaySoundAtLocation(this, Sfx, SoundPos, Vol, Pitch, 0.f, GetOverloadAttenuation(2200.f));
+    };
+    PlaySfx(OverloadIgniteSound, 0.56f, 1.44f);
+    PlaySfx(OverloadHissSound,   0.48f, 1.32f);
+}
+
+void UQBZ191HeatComponent::ResetVisual()
+{
+    if (Target > 0.f || Shown > 0.f || ShownOverload > 0.f || !Bindings.IsEmpty())
+        ClearArt();
+    Target = Shown = ShownOverload = ShownShotPulse = 0.f;
+    ShownAdsDim = -1.f;
+    bRefreshArt = false;
+}
+
+void UQBZ191HeatComponent::ResetVFXDirtyCaches()
+{
+    LastSheathHeat = LastSheathOverload = LastSheathAds = -1.f;
+    LastBladesBurst = LastBladesOverload = LastBladesShot = LastBladesAds = -1.f;
+    LastThermalHeat = LastThermalOverload = LastThermalSmoke = LastThermalAds = -1.f;
+    LastSustainedShot = LastSustainedAds = -1.f;
+    LastGlowIntensity = -1.f;
+}
+
+void UQBZ191HeatComponent::NotifyOverloadStatusIfChanged(bool bOverloaded)
+{
+    if (bNotifiedOverloadTile == bOverloaded) return;
+    AActor* Owner = GetOwner();
+    if (!Owner) return;
+    const auto* Pawn = Cast<APawn>(Owner);
+    // Never let a SimulatedProxy broadcast StatusEffectsComponent::Notify into another player's HUD.
+    if (!Owner->HasAuthority() && !(Pawn && Pawn->IsLocallyControlled())) return;
+    bNotifiedOverloadTile = bOverloaded;
+    UStatusEffectsComponent::Notify(Owner);
+}
+
+void UQBZ191HeatComponent::StopAllVFX()
+{
+    if (IsValid(HeatSheathComp) && HeatSheathComp->IsVisible())
+        HeatSheathComp->SetVisibility(false);
+    if (IsValid(OverloadBladesComp) && OverloadBladesComp->IsVisible())
+        OverloadBladesComp->SetVisibility(false);
+    if (IsValid(BarrelThermalNiagara) && BarrelThermalNiagara->IsActive())
+    {
+        BarrelThermalNiagara->SetVariableFloat(TEXT("User.Heat01"), 0.f);
+        BarrelThermalNiagara->SetVariableFloat(TEXT("User.Overload01"), 0.f);
+        BarrelThermalNiagara->SetVariableFloat(TEXT("User.CoolSmoke01"), 0.f);
+        BarrelThermalNiagara->Deactivate();
+    }
+    if (IsValid(OverloadSustainedNiagara) && OverloadSustainedNiagara->IsActive())
+    {
+        OverloadSustainedNiagara->SetVariableFloat(TEXT("User.Intensity"), 0.f);
+        OverloadSustainedNiagara->SetVariableFloat(TEXT("User.ShotPulse"), 0.f);
+        OverloadSustainedNiagara->Deactivate();
+    }
+    if (IsValid(BarrelGlowLight) && BarrelGlowLight->IsVisible())
+    {
+        BarrelGlowLight->SetIntensity(0.f);
+        BarrelGlowLight->SetVisibility(false);
+    }
+    ResetVFXDirtyCaches();
+}
+
+void UQBZ191HeatComponent::UpdateVFXRig(float Heat01, bool bOverloaded, float DeltaSeconds, double Now, float AdsDim)
+{
+    if (IsDedicatedServerComp(this)) return;
+    bool bFirst = false;
+    USkinnedMeshComponent* Host = ResolveLiveWeaponHost(bFirst);
+    if (!IsValid(Host))
+    {
+        StopAllVFX();
+        return;
+    }
+
+    // 3P distance cull (matches 4500 cm LDMaxDrawDistance so distant players/turrets skip Niagara + MID churn!)
+    if (!bFirst && !bAuditOverride)
+    {
+        if (const APlayerController* LocalPC = FindLocalPlayerController(GetWorld());
+            LocalPC && LocalPC->PlayerCameraManager)
+        {
+            if (FVector::DistSquared(LocalPC->PlayerCameraManager->GetCameraLocation(), Host->GetComponentLocation()) > FMath::Square(4500.f))
+            {
+                StopAllVFX();
+                return;
+            }
+        }
+    }
+
+    LazyLoadVFX();
+    const FTransform Root = Host->GetSocketTransform(TEXT("WPN_root"));
+    const bool bHostChanged = (VFXBoundHost.Get() != Host) || (bVFXBoundFirstPerson != bFirst);
+    if (bHostChanged)
+    {
+        VFXBoundHost = Host;
+        bVFXBoundFirstPerson = bFirst;
+        ResetVFXDirtyCaches();
+    }
+
+    const float Burst01 = bAuditOverride
+        ? FMath::Clamp(AuditBurst, 0.f, 1.f)
+        : ((OverloadBurstAge >= 0.f)
+            ? FMath::SmoothStep(0.f, 0.05f, OverloadBurstAge) * FMath::Pow(1.f - FMath::Clamp(OverloadBurstAge / OverloadBurstDuration, 0.f, 1.f), 1.35f)
+            : 0.f);
+    const float CurShotPulse = bAuditOverride ? FMath::Clamp(AuditShotPulse, 0.f, 1.f) : FMath::Clamp(ShotPulse, 0.f, 1.f);
+    const float OverloadF = bOverloaded ? 1.f : 0.f;
+
+    // 1) Conformal Optical Heat-Haze Sheath (visible smoothly from Heat >= 12%, zero silhouette edge!)
+    const bool bWantSheath = Heat01 >= 0.12f;
+    if (bWantSheath && HeatSheathMeshAsset && HeatSheathMatAsset)
+    {
+        if (!IsValid(HeatSheathComp))
+        {
+            HeatSheathComp = NewObject<UStaticMeshComponent>(GetOwner());
+            GetOwner()->AddInstanceComponent(HeatSheathComp);
+            HeatSheathComp->SetStaticMesh(HeatSheathMeshAsset);
+            ConfigureNoCostVFXComp(HeatSheathComp);
+            HeatSheathComp->RegisterComponent();
+        }
+        if (bHostChanged || HeatSheathComp->GetAttachParent() != Host)
+        {
+            HeatSheathComp->AttachToComponent(Host, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("WPN_root"));
+            HeatSheathComp->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+            HeatSheathComp->SetRelativeScale3D(FVector(0.01f));
+            HeatSheathComp->SetOnlyOwnerSee(bFirst);
+            HeatSheathComp->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);
+        }
+        if (!IsValid(HeatSheathMID))
+        {
+            HeatSheathMID = UMaterialInstanceDynamic::Create(HeatSheathMatAsset, this);
+            HeatSheathComp->SetMaterial(0, HeatSheathMID);
+            LastSheathHeat = LastSheathOverload = LastSheathAds = -1.f;
+        }
+        else if (HeatSheathComp->GetMaterial(0) != HeatSheathMID.Get())
+        {
+            HeatSheathComp->SetMaterial(0, HeatSheathMID);
+        }
+        if (HeatSheathMID)
+        {
+            if (FMath::Abs(Heat01 - LastSheathHeat) > 0.004f) { HeatSheathMID->SetScalarParameterValue(ParamHeat01, Heat01); LastSheathHeat = Heat01; }
+            if (FMath::Abs(OverloadF - LastSheathOverload) > 0.004f) { HeatSheathMID->SetScalarParameterValue(ParamOverload01, OverloadF); LastSheathOverload = OverloadF; }
+            if (FMath::Abs(AdsDim - LastSheathAds) > 0.008f) { HeatSheathMID->SetScalarParameterValue(ParamAdsDim, AdsDim); LastSheathAds = AdsDim; }
+        }
+        if (!HeatSheathComp->IsVisible()) HeatSheathComp->SetVisibility(true);
+    }
+    else if (IsValid(HeatSheathComp) && HeatSheathComp->IsVisible())
+    {
+        HeatSheathComp->SetVisibility(false);
+    }
+
+    // 2) Swept 4-Pair Supersonic Overload Gas-Blades (erupts explosively on 100 entry + pulses crisply while Overloaded!)
+    const bool bWantBlades = (Burst01 > 0.01f) || bOverloaded;
+    if (bWantBlades && OverloadBladesMeshAsset && OverloadBladesMatAsset)
+    {
+        if (!IsValid(OverloadBladesComp))
+        {
+            OverloadBladesComp = NewObject<UStaticMeshComponent>(GetOwner());
+            GetOwner()->AddInstanceComponent(OverloadBladesComp);
+            OverloadBladesComp->SetStaticMesh(OverloadBladesMeshAsset);
+            ConfigureNoCostVFXComp(OverloadBladesComp);
+            OverloadBladesComp->RegisterComponent();
+        }
+        if (bHostChanged || OverloadBladesComp->GetAttachParent() != Host)
+        {
+            OverloadBladesComp->AttachToComponent(Host, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("WPN_root"));
+            OverloadBladesComp->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+            OverloadBladesComp->SetRelativeScale3D(FVector(0.01f));
+            OverloadBladesComp->SetOnlyOwnerSee(bFirst);
+            OverloadBladesComp->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);
+        }
+        if (!IsValid(OverloadBladesMID))
+        {
+            OverloadBladesMID = UMaterialInstanceDynamic::Create(OverloadBladesMatAsset, this);
+            OverloadBladesComp->SetMaterial(0, OverloadBladesMID);
+            LastBladesBurst = LastBladesOverload = LastBladesShot = LastBladesAds = -1.f;
+        }
+        else if (OverloadBladesComp->GetMaterial(0) != OverloadBladesMID.Get())
+        {
+            OverloadBladesComp->SetMaterial(0, OverloadBladesMID);
+        }
+        if (OverloadBladesMID)
+        {
+            if (FMath::Abs(Burst01 - LastBladesBurst) > 0.004f) { OverloadBladesMID->SetScalarParameterValue(ParamBurst01, Burst01); LastBladesBurst = Burst01; }
+            if (FMath::Abs(OverloadF - LastBladesOverload) > 0.004f) { OverloadBladesMID->SetScalarParameterValue(ParamOverload01, OverloadF); LastBladesOverload = OverloadF; }
+            if (FMath::Abs(CurShotPulse - LastBladesShot) > 0.004f) { OverloadBladesMID->SetScalarParameterValue(ParamShotPulse01, CurShotPulse); LastBladesShot = CurShotPulse; }
+            if (FMath::Abs(AdsDim - LastBladesAds) > 0.008f) { OverloadBladesMID->SetScalarParameterValue(ParamAdsDim, AdsDim); LastBladesAds = AdsDim; }
+        }
+        if (!OverloadBladesComp->IsVisible()) OverloadBladesComp->SetVisibility(true);
+    }
+    else if (IsValid(OverloadBladesComp) && OverloadBladesComp->IsVisible())
+    {
+        OverloadBladesComp->SetVisibility(false);
+    }
+
+    // 3) Barrel Thermal Rise & Natural Cooldown Wispy Smoke + Flute Micro-Embers (world-space)
+    const double WorldNow = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.;
+    const float IdleSec = static_cast<float>(FMath::Max(0.0, WorldNow - LastShotClientTime));
+    const float NaturalCoolSmoke = bAuditOverride
+        ? FMath::Clamp(AuditCoolSmoke, 0.f, 1.f)
+        : ((Heat01 > 0.08f && IdleSec >= 0.30f)
+            ? FMath::Clamp(Heat01 * 1.15f, 0.f, 1.f) * FMath::SmoothStep(0.30f, 1.10f, IdleSec)
+            : 0.f);
+
+    const FVector MidWorld = Root.TransformPosition(MidBarrelRootMeters);
+    const FQuat RootRot = Root.GetRotation();
+
+    if ((Heat01 > 0.20f || NaturalCoolSmoke > 0.05f) && ThermalRiseNiagaraAsset)
+    {
+        bool bCreatedOrChanged = bHostChanged;
+        if (!IsValid(BarrelThermalNiagara))
+        {
+            BarrelThermalNiagara = NewObject<UNiagaraComponent>(GetOwner());
+            GetOwner()->AddInstanceComponent(BarrelThermalNiagara);
+            BarrelThermalNiagara->SetAutoActivate(false);
+            BarrelThermalNiagara->SetAutoDestroy(false);
+            BarrelThermalNiagara->SetAsset(ThermalRiseNiagaraAsset);
+            BarrelThermalNiagara->SetTickBehavior(ENiagaraTickBehavior::ForceTickLast);
+            ConfigureNoCostVFXComp(BarrelThermalNiagara);
+            BarrelThermalNiagara->RegisterComponent();
+            bCreatedOrChanged = true;
+        }
+        if (bCreatedOrChanged)
+        {
+            BarrelThermalNiagara->SetOnlyOwnerSee(bFirst);
+            BarrelThermalNiagara->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);
+            BarrelThermalNiagara->SetWorldScale3D(FVector::OneVector);
+            BarrelThermalNiagara->SetVariableFloat(TEXT("User.Scale"), bFirst ? 0.90f : 1.05f);
+            LastThermalHeat = LastThermalOverload = LastThermalSmoke = LastThermalAds = -1.f;
+        }
+        BarrelThermalNiagara->SetWorldLocationAndRotation(MidWorld, RootRot);
+        if (FMath::Abs(Heat01 - LastThermalHeat) > 0.004f) { BarrelThermalNiagara->SetVariableFloat(TEXT("User.Heat01"), Heat01); LastThermalHeat = Heat01; }
+        if (FMath::Abs(OverloadF - LastThermalOverload) > 0.004f) { BarrelThermalNiagara->SetVariableFloat(TEXT("User.Overload01"), OverloadF); LastThermalOverload = OverloadF; }
+        if (FMath::Abs(NaturalCoolSmoke - LastThermalSmoke) > 0.004f) { BarrelThermalNiagara->SetVariableFloat(TEXT("User.CoolSmoke01"), NaturalCoolSmoke); LastThermalSmoke = NaturalCoolSmoke; }
+        if (FMath::Abs(AdsDim - LastThermalAds) > 0.008f) { BarrelThermalNiagara->SetVariableFloat(TEXT("User.AdsDim"), AdsDim); LastThermalAds = AdsDim; }
+        if (!BarrelThermalNiagara->IsActive()) BarrelThermalNiagara->Activate(false);
+    }
+    else if (IsValid(BarrelThermalNiagara) && BarrelThermalNiagara->IsActive())
+    {
+        BarrelThermalNiagara->SetVariableFloat(TEXT("User.Heat01"), 0.f);
+        BarrelThermalNiagara->SetVariableFloat(TEXT("User.Overload01"), 0.f);
+        BarrelThermalNiagara->SetVariableFloat(TEXT("User.CoolSmoke01"), 0.f);
+        BarrelThermalNiagara->Deactivate();
+        LastThermalHeat = LastThermalOverload = LastThermalSmoke = -1.f;
+    }
+
+    // 4) Sustained Overload Lateral Rapid-Venting Sparks & Fine Steam Wisps
+    if (bOverloaded && OverloadSustainedAsset)
+    {
+        bool bCreatedOrChanged = bHostChanged;
+        if (!IsValid(OverloadSustainedNiagara))
+        {
+            OverloadSustainedNiagara = NewObject<UNiagaraComponent>(GetOwner());
+            GetOwner()->AddInstanceComponent(OverloadSustainedNiagara);
+            OverloadSustainedNiagara->SetAutoActivate(false);
+            OverloadSustainedNiagara->SetAutoDestroy(false);
+            OverloadSustainedNiagara->SetAsset(OverloadSustainedAsset);
+            OverloadSustainedNiagara->SetTickBehavior(ENiagaraTickBehavior::ForceTickLast);
+            ConfigureNoCostVFXComp(OverloadSustainedNiagara);
+            OverloadSustainedNiagara->RegisterComponent();
+            bCreatedOrChanged = true;
+        }
+        if (bCreatedOrChanged)
+        {
+            OverloadSustainedNiagara->SetOnlyOwnerSee(bFirst);
+            OverloadSustainedNiagara->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);
+            OverloadSustainedNiagara->SetWorldScale3D(FVector::OneVector);
+            OverloadSustainedNiagara->SetVariableFloat(TEXT("User.Scale"), bFirst ? 0.88f : 1.02f);
+            OverloadSustainedNiagara->SetVariableFloat(TEXT("User.Intensity"), 1.0f);
+            LastSustainedShot = LastSustainedAds = -1.f;
+        }
+        OverloadSustainedNiagara->SetWorldLocationAndRotation(MidWorld, RootRot);
+        if (FMath::Abs(CurShotPulse - LastSustainedShot) > 0.004f) { OverloadSustainedNiagara->SetVariableFloat(TEXT("User.ShotPulse"), CurShotPulse); LastSustainedShot = CurShotPulse; }
+        if (FMath::Abs(AdsDim - LastSustainedAds) > 0.008f) { OverloadSustainedNiagara->SetVariableFloat(TEXT("User.AdsDim"), AdsDim); LastSustainedAds = AdsDim; }
+        if (!OverloadSustainedNiagara->IsActive())
+        {
+            OverloadSustainedNiagara->SetVariableFloat(TEXT("User.Intensity"), 1.0f);
+            OverloadSustainedNiagara->Activate(false);
+        }
+    }
+    else if (IsValid(OverloadSustainedNiagara) && OverloadSustainedNiagara->IsActive())
+    {
+        OverloadSustainedNiagara->SetVariableFloat(TEXT("User.Intensity"), 0.f);
+        OverloadSustainedNiagara->SetVariableFloat(TEXT("User.ShotPulse"), 0.f);
+        OverloadSustainedNiagara->Deactivate();
+        LastSustainedShot = -1.f;
+    }
+
+    // 5) Keep active one-shot ignition burst anchored to barrel while playing
+    if (IsValid(OverloadBurstNiagara) && OverloadBurstNiagara->IsActive())
+    {
+        OverloadBurstNiagara->SetWorldLocationAndRotation(MidWorld, RootRot);
+        OverloadBurstNiagara->SetVariableFloat(TEXT("User.AdsDim"), AdsDim);
+    }
+
+    // 6) Subtle 1P-only NoShadow Warm Barrel Rim Light (ue5-lighting-workflow: Unitless k=7.0, R=140 cm, OwnerOnly)
+    if (bFirst && Heat01 >= 0.40f)
+    {
+        if (!IsValid(BarrelGlowLight))
+        {
+            BarrelGlowLight = NewObject<UPointLightComponent>(GetOwner());
+            GetOwner()->AddInstanceComponent(BarrelGlowLight);
+            BarrelGlowLight->SetCastShadows(false);
+            BarrelGlowLight->bUseInverseSquaredFalloff = false;
+            BarrelGlowLight->LightFalloffExponent = 7.0f;
+            BarrelGlowLight->SetIntensityUnits(ELightUnits::Unitless);
+            BarrelGlowLight->SetAttenuationRadius(140.f);
+            BarrelGlowLight->SetSourceRadius(3.5f);
+            BarrelGlowLight->bAffectTranslucentLighting = false;
+            BarrelGlowLight->ComponentTags.AddUnique(TagTransientFX);
+            BarrelGlowLight->RegisterComponent();
+            LastGlowIntensity = -1.f;
+        }
+        const float LightGain = (FMath::SmoothStep(0.40f, 1.0f, Heat01) * 1.15f + OverloadF * 0.75f + Burst01 * 1.85f) * (1.f - 0.50f * AdsDim);
+        BarrelGlowLight->SetWorldLocation(MidWorld + Root.GetRotation().GetAxisZ() * 6.f);
+        if (FMath::Abs(LightGain - LastGlowIntensity) > 0.02f)
+        {
+            const FLinearColor WarmCol = FMath::Lerp(FLinearColor(1.0f, 0.28f, 0.04f), FLinearColor(1.0f, 0.72f, 0.30f), FMath::Clamp(OverloadF * 0.65f + Burst01 * 0.35f, 0.f, 1.f));
+            BarrelGlowLight->SetLightColor(WarmCol);
+            BarrelGlowLight->SetIntensity(LightGain);
+            LastGlowIntensity = LightGain;
+        }
+        if (!BarrelGlowLight->IsVisible()) BarrelGlowLight->SetVisibility(true);
+    }
+    else if (IsValid(BarrelGlowLight) && BarrelGlowLight->IsVisible())
+    {
+        BarrelGlowLight->SetIntensity(0.f);
+        BarrelGlowLight->SetVisibility(false);
+        LastGlowIntensity = 0.f;
+    }
+}
+
+void UQBZ191HeatComponent::UpdateVisual(float Points, bool bOverloaded, float DeltaSeconds, double Now)
 {
     if (IsDedicatedServerComp(this)) return;
 
     const float EffPoints = bAuditOverride ? AuditHeat : Points;
-    const int32 EffOverlimit = bAuditOverride ? AuditOverlimit : (EffPoints >= Full - KINDA_SMALL_NUMBER ? int32(Current.OverlimitShots) : 0);
-    const float QuenchTarget = bAuditOverride
-        ? FMath::Clamp(AuditQuench, 0.f, 1.f)
-        : (Current.QuenchUntil > Now ? FMath::Clamp(float((Current.QuenchUntil - Now) / QuenchDuration), 0.f, 1.f) : 0.f);
+    const bool EffOverload = bAuditOverride ? bAuditOverload : bOverloaded;
+    const float Heat01 = FMath::Clamp(EffPoints / Full, 0.f, 1.f);
 
-    if (EffPoints < Warm && QuenchTarget <= 0.005f)
+    if (Heat01 <= 0.01f && !EffOverload && OverloadBurstAge < 0.f)
     {
+        StopAllVFX();
         ResetVisual();
         return;
     }
 
-    const bool bFirst = (Target <= 0.f && ShownQuench <= 0.f && Bindings.IsEmpty());
-    // Smooth two-tier ramp: 50..89 -> [0.18..0.72] crimson; 90..100 -> [0.80..1.00] white-gold molten!
-    if (EffPoints >= Hot)
-        Target = 0.80f + 0.20f * FMath::Clamp((EffPoints - Hot) / (Full - Hot), 0.f, 1.f);
-    else if (EffPoints >= Warm)
-        Target = 0.18f + 0.54f * FMath::Clamp((EffPoints - Warm) / (Hot - Warm), 0.f, 1.f);
-    else
-        Target = 0.f;
+    const bool bFirst = (Target <= 0.f && Shown <= 0.f && Bindings.IsEmpty());
+    Target = Heat01;
+    const float OverloadTarget = EffOverload ? 1.f : 0.f;
+    const float ShotPulseTarget = bAuditOverride ? FMath::Clamp(AuditShotPulse, 0.f, 1.f) : FMath::Clamp(ShotPulse, 0.f, 1.f);
 
-    const float OverlimitTarget = EffOverlimit > 0 ? FMath::Clamp(float(EffOverlimit) / float(MaxOverlimitShots), 0.25f, 1.f) : 0.f;
     float AdsDim = 0.f;
     if (const auto* Pawn = Cast<AFPSGAMECharacter>(GetOwner()); Pawn && Pawn->IsLocallyControlled())
         AdsDim = FMath::Clamp(Pawn->GetWeaponADSFactor(), 0.f, 1.f);
@@ -861,390 +962,57 @@ void UQBZ191HeatComponent::UpdateVisual(float Points, float DeltaSeconds, double
     if (bFirst || bRefreshArt) BindArt();
 
     float NextHeat = Target;
-    float NextQuench = QuenchTarget;
+    float NextOverload = OverloadTarget;
     if (!bFirst && DeltaSeconds > 0.f && !bAuditOverride)
     {
-        NextHeat = (EffPoints >= Hot) ? Target : FMath::FInterpConstantTo(Shown, Target, DeltaSeconds, 3.8f);
-        NextQuench = FMath::FInterpConstantTo(ShownQuench, QuenchTarget, DeltaSeconds, 3.2f);
+        NextHeat = FMath::FInterpConstantTo(Shown, Target, DeltaSeconds, 3.2f);
+        NextOverload = FMath::FInterpConstantTo(ShownOverload, OverloadTarget, DeltaSeconds, 5.5f);
     }
 
     if (bFirst || !FMath::IsNearlyEqual(Shown, NextHeat, 0.002f)
-        || !FMath::IsNearlyEqual(ShownOverlimit, OverlimitTarget, 0.002f)
-        || !FMath::IsNearlyEqual(ShownQuench, NextQuench, 0.002f)
+        || !FMath::IsNearlyEqual(ShownOverload, NextOverload, 0.002f)
+        || !FMath::IsNearlyEqual(ShownShotPulse, ShotPulseTarget, 0.004f)
         || !FMath::IsNearlyEqual(ShownAdsDim, AdsDim, 0.01f))
     {
-        ApplyParams(NextHeat, OverlimitTarget, NextQuench, AdsDim);
+        ApplyParams(NextHeat, NextOverload, ShotPulseTarget, AdsDim);
     }
+
+    UpdateVFXRig(NextHeat, EffOverload, DeltaSeconds, Now, AdsDim);
 }
 
-void UQBZ191HeatComponent::StartVentPresentation(const FVector& Origin, const FVector& Forward, bool bForced, bool bMolten)
-{
-    if (IsDedicatedServerComp(this) || !GetWorld()) return;
-    LazyLoadVFX();
-    const double Now = LastClock();
-
-    // 1) Pressurized lateral white steam jets from carbon-fiber shroud slots (0.65 s active / 2.0 s forced!)
-    SteamEmitUntil = Now + (bForced ? 2.0 : 0.68);
-    SetComponentTickEnabled(true);
-
-    // 2) Active G-vent spawns 3D forward thermal vortex cone + shockwave rings!
-    if (!bForced && VortexMeshAsset && VortexMatAsset)
-    {
-        if (!IsValid(VortexMeshComp))
-        {
-            VortexMeshComp = NewObject<UStaticMeshComponent>(GetOwner());
-            GetOwner()->AddInstanceComponent(VortexMeshComp);
-            VortexMeshComp->SetStaticMesh(VortexMeshAsset);
-            ConfigureNoCostVFXComp(VortexMeshComp);
-            VortexMeshComp->RegisterComponent();
-        }
-        if (!IsValid(VortexMID))
-            VortexMID = UMaterialInstanceDynamic::Create(VortexMatAsset, this);
-        if (VortexMID)
-        {
-            VortexMeshComp->SetMaterial(0, VortexMID);
-            VortexMID->SetScalarParameterValue(ParamProgress01, 0.0f);
-            VortexMID->SetScalarParameterValue(ParamIntensity, bMolten ? 1.35f : 1.0f);
-        }
-        const auto* Char = Cast<AFPSGAMECharacter>(GetOwner());
-        bVortexFirstPerson = Char && Char->IsLocallyControlled();
-        VortexMeshComp->SetWorldLocationAndRotation(Origin, Forward.GetSafeNormal().Rotation());
-        VortexMeshComp->SetWorldScale3D(FVector(bMolten ? 1.08f : 0.92f));
-        VortexMeshComp->SetVisibility(true);
-        VortexAge = 0.f;
-        VortexDuration = VentActionLockSeconds;
-    }
-
-    // 3) Crisp layered audio feedback (2D for local owner, spatialized 3D for 3P observers)
-    const auto* Char = Cast<AFPSGAMECharacter>(GetOwner());
-    const bool bLocal = Char && Char->IsLocallyControlled();
-    auto PlaySfx = [&](USoundBase* Sfx, float Vol, float Pitch)
-    {
-        if (!Sfx) return;
-        if (bLocal) UGameplayStatics::PlaySound2D(this, Sfx, Vol, Pitch);
-        else UGameplayStatics::PlaySoundAtLocation(this, Sfx, Origin, Vol, Pitch, 0.f, GetThermalAttenuation(2400.f));
-    };
-    if (bForced)
-    {
-        PlaySfx(ForcedVentSound, 0.85f, 1.12f);
-    }
-    else
-    {
-        PlaySfx(VentCastSound, bMolten ? 0.92f : 0.78f, bMolten ? 1.08f : 1.18f);
-        PlaySfx(VentPopSound, 0.62f, 1.38f);
-    }
-}
-
-void UQBZ191HeatComponent::SpawnSlagBurstLocal(const FVector& Point, bool bDetonation)
-{
-    if (IsDedicatedServerComp(this) || !GetWorld()) return;
-    LazyLoadVFX();
-    if (!SlagMeshAsset || !SlagMatAsset) return;
-
-    int32 SlotIdx = INDEX_NONE;
-    for (int32 I = 0; I < SlagStates.Num(); ++I)
-    {
-        if (SlagStates[I].Age < 0.f) { SlotIdx = I; break; }
-    }
-    if (SlotIdx == INDEX_NONE && SlagStates.Num() < SlagPoolCapacity)
-    {
-        SlotIdx = SlagStates.Num();
-        auto* Comp = NewObject<UStaticMeshComponent>(GetOwner());
-        GetOwner()->AddInstanceComponent(Comp);
-        Comp->SetStaticMesh(SlagMeshAsset);
-        ConfigureNoCostVFXComp(Comp);
-        Comp->RegisterComponent();
-        auto* MID = UMaterialInstanceDynamic::Create(SlagMatAsset, this);
-        Comp->SetMaterial(0, MID);
-        SlagComps.Add(Comp);
-        SlagMIDs.Add(MID);
-        SlagStates.Add(FSlagSlotState{});
-    }
-    if (SlotIdx == INDEX_NONE)
-    {
-        // Recycle oldest slot cleanly
-        SlotIdx = 0;
-        for (int32 I = 1; I < SlagStates.Num(); ++I)
-            if (SlagStates[I].Age > SlagStates[SlotIdx].Age) SlotIdx = I;
-    }
-
-    auto& St = SlagStates[SlotIdx];
-    St.Age = 0.f;
-    St.Duration = bDetonation ? 0.42f : 0.28f;
-    St.TargetScale = bDetonation ? 2.25f : (SlagSplashRadiusCM / 100.f);
-    St.bDetonation = bDetonation;
-
-    if (IsValid(SlagComps[SlotIdx]))
-    {
-        SlagComps[SlotIdx]->SetWorldLocationAndRotation(Point, FRotator(0.f, FMath::FRandRange(0.f, 360.f), 0.f));
-        SlagComps[SlotIdx]->SetWorldScale3D(FVector(0.25f));
-        SlagComps[SlotIdx]->SetVisibility(true);
-    }
-    if (IsValid(SlagMIDs[SlotIdx]))
-    {
-        SlagMIDs[SlotIdx]->SetScalarParameterValue(ParamProgress01, 0.f);
-        SlagMIDs[SlotIdx]->SetScalarParameterValue(ParamDetonate01, bDetonation ? 1.f : 0.f);
-    }
-
-    USoundBase* Sfx = bDetonation ? DetonateSound.Get() : SlagSound.Get();
-    if (Sfx)
-    {
-        UGameplayStatics::PlaySoundAtLocation(
-            this, Sfx, Point, bDetonation ? 0.78f : 0.36f, bDetonation ? 1.18f : FMath::FRandRange(1.45f, 1.65f),
-            0.f, GetThermalAttenuation(bDetonation ? 2400.f : 1400.f));
-    }
-    SetComponentTickEnabled(true);
-}
-
-void UQBZ191HeatComponent::StopSteamJets()
-{
-    if (!bSteamEmitting) return;
-    for (const auto& Jet : SteamJets)
-        if (IsValid(Jet.Get())) Jet->SetVariableFloat(TEXT("User.SpawnRate"), 0.f);
-    bSteamEmitting = false;
-}
-
-void UQBZ191HeatComponent::StopActiveVentVFX()
-{
-    VortexAge = -1.f;
-    SteamEmitUntil = 0.;
-    if (IsValid(VortexMeshComp)) VortexMeshComp->SetVisibility(false);
-    StopSteamJets();
-}
-
-void UQBZ191HeatComponent::UpdateSteamJets(double Now, float Intensity, float AimDim)
-{
-    if (IsDedicatedServerComp(this)) return;
-    const bool bWant = bAuditSteam || (Now < SteamEmitUntil);
-    if (!bWant)
-    {
-        StopSteamJets();
-        return;
-    }
-    LazyLoadVFX();
-    if (!SteamAsset) return;
-
-    // Locate live weapon mesh host (1P viewmodel or 3P/Turret mesh)
-    USkinnedMeshComponent* Host = nullptr;
-    bool bFirst = false;
-    if (auto* Pawn = Cast<AFPSGAMECharacter>(GetOwner()))
-    {
-        const auto* Body = Pawn->FindComponentByClass<UFPSPlayerBodyComponent>();
-        bFirst = Pawn->IsLocallyControlled() && (!Body || !Body->IsThirdPersonViewEnabled());
-        if (bFirst && IsValid(Pawn->AKMViewmodel) && QBZ191Obsidian::On(Pawn->AKMViewmodel))
-            Host = Pawn->AKMViewmodel;
-        else if (Body)
-        {
-            TArray<FFPSWeatherWeaponMesh> Parts;
-            Body->GetWeatherWeaponMeshes(Parts, true);
-            for (const auto& Part : Parts)
-                if (auto* Sk = Cast<USkinnedMeshComponent>(Part.Mesh); IsValid(Sk) && QBZ191Obsidian::On(Sk)) { Host = Sk; break; }
-        }
-    }
-    if (!IsValid(Host))
-    {
-        StopSteamJets();
-        return;
-    }
-
-    const FTransform Root = Host->GetSocketTransform(TEXT("WPN_root"));
-    const FVector Carry = GetOwner()->GetVelocity().GetClampedToMaxSize(420.) * 0.22;
-    if (SteamJets.Num() < 2) SteamJets.SetNum(2);
-    for (int32 I = 0; I < 2; ++I)
-    {
-        auto* Jet = SteamJets[I].Get();
-        if (!IsValid(Jet))
-        {
-            Jet = NewObject<UNiagaraComponent>(GetOwner());
-            GetOwner()->AddInstanceComponent(Jet);
-            Jet->SetAutoActivate(false);
-            Jet->SetAutoDestroy(false);
-            Jet->SetAsset(SteamAsset);
-            Jet->SetTickBehavior(ENiagaraTickBehavior::ForceTickLast);
-            ConfigureNoCostVFXComp(Jet);
-            Jet->SetVariableFloat(TEXT("User.SmokeTailBlend"), 0.10f);
-            Jet->SetVariableFloat(TEXT("User.HHSteamSecondsLeft"), 1.25f);
-            Jet->SetCullDistance(2200.f);
-            Jet->SetOnlyOwnerSee(bFirst);
-            Jet->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);
-            Jet->RegisterComponent();
-            SteamJets[I] = Jet;
-        }
-        // Carbon-fiber handguard left/right cutouts: WPN_root +Y points toward muzzle
-        const double Side = I ? 1. : -1.;
-        const FVector Anchor(Side * 0.024, 0.305, 0.056);
-        const FVector Dir = Root.TransformVectorNoScale(FVector(0.88 * Side, -0.25, 0.38)).GetSafeNormal();
-        Jet->SetWorldLocationAndRotation(Root.TransformPosition(Anchor), Dir.Rotation());
-        Jet->SetVariableFloat(TEXT("User.SmokeScale"), (bFirst ? 0.24f : 0.34f) * (1.f - 0.28f * AimDim));
-        Jet->SetVariableFloat(TEXT("User.SmokeForwardSpeed"), 165.f * Intensity);
-        Jet->SetVariableFloat(TEXT("User.SmokeSpreadScale"), 1.35f);
-        Jet->SetVariableFloat(TEXT("User.SightProtection"), 0.45f + 0.50f * AimDim);
-        Jet->SetVariableVec3(TEXT("User.SmokeDrift"), Carry + Dir * 38.);
-        Jet->SetVariableLinearColor(TEXT("User.Smoke Color"), FLinearColor(0.95f, 0.98f, 1.f, (0.56f * Intensity) * (1.f - 0.58f * AimDim)));
-        Jet->SetVariableFloat(TEXT("User.SpawnRate"), (bFirst ? 68.f : 48.f) * Intensity);
-        bSteamEmitting = true;
-        if (!Jet->IsActive()) Jet->Activate(false);
-    }
-}
-
-void UQBZ191HeatComponent::TickVentPresentation(float DeltaSeconds, double Now)
-{
-    if (IsDedicatedServerComp(this)) return;
-
-    float AdsDim = 0.f;
-    if (const auto* Pawn = Cast<AFPSGAMECharacter>(GetOwner()); Pawn && Pawn->IsLocallyControlled())
-        AdsDim = FMath::Clamp(Pawn->GetWeaponADSFactor(), 0.f, 1.f);
-
-    if (VortexAge >= 0.f && IsValid(VortexMeshComp))
-    {
-        if (!bAuditOverride) VortexAge += DeltaSeconds;
-        const float P = FMath::Clamp(VortexAge / FMath::Max(0.1f, VortexDuration), 0.f, 1.f);
-        if (bVortexFirstPerson && !bAuditOverride)
-        {
-            FVector MOrig, MDir;
-            ResolveMuzzlePose(MOrig, MDir);
-            VortexMeshComp->SetWorldLocationAndRotation(MOrig, MDir.Rotation());
-        }
-        if (IsValid(VortexMID))
-        {
-            VortexMID->SetScalarParameterValue(ParamProgress01, P);
-            VortexMID->SetScalarParameterValue(ParamAdsDim, AdsDim);
-        }
-        const float Growth = FMath::Lerp(0.35f, 1.12f, FMath::SmoothStep(0.f, 0.65f, P));
-        VortexMeshComp->SetWorldScale3D(FVector(Growth, Growth * 0.92f, Growth * 0.92f));
-        if (!bAuditOverride && VortexAge >= VortexDuration)
-        {
-            VortexAge = -1.f;
-            VortexMeshComp->SetVisibility(false);
-        }
-    }
-
-    for (int32 I = 0; I < SlagStates.Num(); ++I)
-    {
-        auto& St = SlagStates[I];
-        if (St.Age < 0.f) continue;
-        St.Age += DeltaSeconds;
-        const float P = FMath::Clamp(St.Age / FMath::Max(0.08f, St.Duration), 0.f, 1.f);
-        if (IsValid(SlagComps[I]))
-        {
-            const float Sc = FMath::Lerp(0.22f, St.TargetScale, FMath::Pow(P, 0.55f));
-            SlagComps[I]->SetWorldScale3D(FVector(Sc));
-            if (St.Age >= St.Duration)
-            {
-                St.Age = -1.f;
-                SlagComps[I]->SetVisibility(false);
-            }
-        }
-        if (IsValid(SlagMIDs[I]))
-            SlagMIDs[I]->SetScalarParameterValue(ParamProgress01, P);
-    }
-
-    UpdateSteamJets(Now, bAuditSteam ? 1.0f : FMath::Clamp(float((SteamEmitUntil - Now) / 0.65), 0.25f, 1.0f), AdsDim);
-}
-
-void UQBZ191HeatComponent::TickComponent(float DeltaSeconds, ELevelTick Type, FActorComponentTickFunction* Tick)
-{
-    Super::TickComponent(DeltaSeconds, Type, Tick);
-    const double Now = LastClock();
-    const float Points = PointsAt(Current, Now);
-    const bool bObserver = ActiveInstance.IsEmpty();
-
-    if (!bAuditOverride)
-    {
-        if (Points < Full - KINDA_SMALL_NUMBER && Current.OverlimitShots > 0)
-            Current.OverlimitShots = 0;
-
-        bool bAnySlagActive = false;
-        for (const auto& St : SlagStates) if (St.Age >= 0.f) { bAnySlagActive = true; break; }
-
-        const bool bTimersDone = Current.QuenchUntil <= Now && Current.ForcedLockUntil <= Now
-            && Current.VentCooldownUntil <= Now && VortexAge < 0.f && SteamEmitUntil <= Now && !bAnySlagActive;
-
-        if ((Points <= 0.f || (bObserver && Points < Warm)) && bTimersDone)
-        {
-            if (Points <= 0.f)
-            {
-                Current.Points = 0.f;
-                Current.OverlimitShots = 0;
-                Current.bReloading = false;
-                Current.CoolAt = 0.;
-            }
-            if (bObserver)
-            {
-                ResetVisual();
-                StopSteamJets();
-                SetComponentTickEnabled(false);
-            }
-            else
-            {
-                Publish(Now, false);
-                StopSteamJets();
-                SetComponentTickEnabled(false);
-            }
-            return;
-        }
-
-        if (!bObserver && Points > 0.f)
-        {
-            const bool bReload = Reloading(Now);
-            if (bReload != Current.bReloading)
-            {
-                Current.Points = Points;
-                Current.CoolAt = FMath::Max(Current.CoolAt, Now);
-                Current.bReloading = bReload;
-                Publish(Now, false);
-            }
-        }
-    }
-
-    UpdateVisual(Points, DeltaSeconds, Now);
-    TickVentPresentation(DeltaSeconds, Now);
-}
-
-void UQBZ191HeatComponent::ForceAuditVisualState(float HeatPts, int32 OverlimitCount, float QuenchAlpha, bool bPlayVortex, bool bPlaySteam)
+void UQBZ191HeatComponent::ForceAuditVisualState(float HeatPts, bool bOverload, float BurstAlpha, float ShotPulseAlpha, float CoolSmokeAlpha)
 {
     bAuditOverride = true;
     AuditHeat = FMath::Clamp(HeatPts, 0.f, Full);
-    AuditOverlimit = FMath::Clamp(OverlimitCount, 0, MaxOverlimitShots);
-    AuditQuench = FMath::Clamp(QuenchAlpha, 0.f, 1.f);
-    bAuditSteam = bPlaySteam;
+    bAuditOverload = bOverload;
+    AuditBurst = FMath::Clamp(BurstAlpha, 0.f, 1.f);
+    AuditShotPulse = FMath::Clamp(ShotPulseAlpha, 0.f, 1.f);
+    AuditCoolSmoke = FMath::Clamp(CoolSmokeAlpha, 0.f, 1.f);
     bRefreshArt = true;
     const double Now = LastClock();
-    UpdateVisual(AuditHeat, 0.f, Now);
-    if (bPlayVortex)
-    {
-        FVector MOrig, MDir;
-        ResolveMuzzlePose(MOrig, MDir);
-        StartVentPresentation(MOrig, MDir, false, true);
-        VortexAge = 0.16f; // Freeze mid-blast for crisp D3D12 hero capture!
-        TickVentPresentation(0.f, Now);
-    }
-    else
-    {
-        VortexAge = -1.f;
-        if (IsValid(VortexMeshComp)) VortexMeshComp->SetVisibility(false);
-    }
-    UpdateSteamJets(Now, 1.0f, 0.f);
+    UpdateVisual(AuditHeat, bAuditOverload, 0.f, Now);
+    if (AuditBurst > 0.05f)
+        TriggerOverloadIgnitionPresentation(Now);
     SetComponentTickEnabled(true);
 }
 
 void UQBZ191HeatComponent::RefreshArt()
 {
-    if (Target > 0.f || ShownQuench > 0.f || bAuditOverride) bRefreshArt = true;
+    if (Target > 0.f || Shown > 0.f || bAuditOverride) bRefreshArt = true;
 }
 
-void UQBZ191HeatComponent::ApplyParams(float HeatLevel, float OverlimitLevel, float QuenchLevel, float AdsDim)
+void UQBZ191HeatComponent::ApplyParams(float HeatLevel, float OverloadLevel, float ShotPulseLevel, float AdsDim)
 {
     Shown = HeatLevel;
-    ShownOverlimit = OverlimitLevel;
-    ShownQuench = QuenchLevel;
+    ShownOverload = OverloadLevel;
+    ShownShotPulse = ShotPulseLevel;
     ShownAdsDim = AdsDim;
     auto SetAll = [&](UMaterialInstanceDynamic* MID)
     {
         if (!MID) return;
         MID->SetScalarParameterValue(ParamHeat01, HeatLevel);
-        MID->SetScalarParameterValue(ParamOverlimit01, OverlimitLevel);
-        MID->SetScalarParameterValue(ParamQuench01, QuenchLevel);
+        MID->SetScalarParameterValue(ParamOverload01, OverloadLevel);
+        MID->SetScalarParameterValue(ParamShotPulse01, ShotPulseLevel);
         MID->SetScalarParameterValue(ParamAdsDim, AdsDim);
     };
     SetAll(Spiral);
@@ -1311,26 +1079,17 @@ void UQBZ191HeatComponent::BindArt()
         TInlineComponentArray<USkinnedMeshComponent*> Pieces(GetOwner());
         for (auto* Host : Pieces) BindHost(Host);
     }
-    ApplyParams(Shown, ShownOverlimit, ShownQuench, FMath::Max(0.f, ShownAdsDim));
+    ApplyParams(Shown, ShownOverload, ShownShotPulse, FMath::Max(0.f, ShownAdsDim));
 }
 
 void UQBZ191HeatComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
     ClearArt();
-    if (IsValid(VortexMeshComp)) { VortexMeshComp->DestroyComponent(); VortexMeshComp = nullptr; }
-    for (const auto& Jet : SteamJets) if (IsValid(Jet.Get())) Jet->DestroyComponent();
-    SteamJets.Reset();
-    for (const auto& Comp : SlagComps) if (IsValid(Comp.Get())) Comp->DestroyComponent();
-    SlagComps.Reset();
-    SlagMIDs.Reset();
-    SlagStates.Reset();
+    if (IsValid(HeatSheathComp))           { HeatSheathComp->DestroyComponent();           HeatSheathComp = nullptr; }
+    if (IsValid(OverloadBladesComp))       { OverloadBladesComp->DestroyComponent();       OverloadBladesComp = nullptr; }
+    if (IsValid(BarrelThermalNiagara))     { BarrelThermalNiagara->DestroyComponent();     BarrelThermalNiagara = nullptr; }
+    if (IsValid(OverloadBurstNiagara))     { OverloadBurstNiagara->DestroyComponent();     OverloadBurstNiagara = nullptr; }
+    if (IsValid(OverloadSustainedNiagara)) { OverloadSustainedNiagara->DestroyComponent(); OverloadSustainedNiagara = nullptr; }
+    if (IsValid(BarrelGlowLight))          { BarrelGlowLight->DestroyComponent();          BarrelGlowLight = nullptr; }
     Super::EndPlay(Reason);
-}
-
-void UQBZ191HeatComponent::ApplyPhysical(FWeaponDamageParts& Damage, uint8 Points)
-{
-    if (Points < uint8(Warm)) return;
-    const double Scale = Points >= uint8(Hot) ? HotDamageScale : WarmDamageScale;
-    Damage.BasePhysical *= Scale;
-    Damage.AddedPhysical *= Scale;
 }
