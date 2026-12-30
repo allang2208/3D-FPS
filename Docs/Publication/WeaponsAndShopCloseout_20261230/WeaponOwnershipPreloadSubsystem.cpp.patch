@@ -1,0 +1,28 @@
+# Deferred local-host consumer patch: Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
+# Reason: Preload DesertEagleFerro::SaddlePathForBody only when optic is installed (!IsRunningDedicatedServer)
+
+--- a/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp (op 0.0)
++++ b/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
+-        if (Item.Definition == DesertEagleAssets::Definition)
+-        {
+-            AddNormalizedPath(OutPaths, DesertEagleAssets::MeshPath);
++        if (Item.Definition == DesertEagleAssets::Definition)
++        {
++            AddNormalizedPath(OutPaths, DesertEagleAssets::MeshPath);
++            if (!IsRunningDedicatedServer() && !Installed.FindRef(TEXT("optic")).IsEmpty())
++                AddNormalizedPath(OutPaths, DesertEagleFerro::SaddlePathForBody(Body));
+
+--- a/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp (op 1.0)
++++ b/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
+-            if (!IsRunningDedicatedServer() && !Installed.FindRef(TEXT("optic")).IsEmpty())
+-                AddNormalizedPath(OutPaths, DesertEagleFerro::SaddlePathForBody(Body));
++            if (!IsRunningDedicatedServer() && !Installed.FindRef(TEXT("optic")).IsEmpty())
++                AddNormalizedPath(OutPaths, DesertEagleFerro::SaddlePathForBody(Installed.FindRef(TEXT("body"))));
+
+--- a/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp (op 2.0)
++++ b/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
+-            if (!IsRunningDedicatedServer() && !Installed.FindRef(TEXT("optic")).IsEmpty())
+-                AddNormalizedPath(OutPaths, DesertEagleFerro::SaddlePathForBody(Installed.FindRef(TEXT("body"))));
++            const FString DeOptic = Installed.FindRef(TEXT("optic"));
++            if (!IsRunningDedicatedServer() && !DeOptic.IsEmpty() && DeOptic != TEXT("false") && DeOptic != TEXT("none"))
++                AddNormalizedPath(OutPaths, DesertEagleFerro::SaddlePathForBody(Installed.FindRef(TEXT("body"))));

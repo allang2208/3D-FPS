@@ -1,0 +1,12 @@
+# Deferred local-host consumer patch: Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp
+# Reason: Extend reload-clip indexed suffix check with _reload_ext / _reload_empty_ext
+
+--- a/Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp (op 0.0)
++++ b/Source/FPSGAME/Weapons/FPSGunplayAnimInstance.cpp
+-            const bool bIndexed=OldName.EndsWith(TEXT("_reload")) || OldName.EndsWith(TEXT("_reload_empty"))
+-                || OldName.EndsWith(TEXT("_reload_drum")) || OldName.EndsWith(TEXT("_reload_empty_drum"))
+-                || OldName.EndsWith(TEXT("_reload_xmaglrg")) || OldName.EndsWith(TEXT("_reload_empty_xmaglrg"));
++            const bool bIndexed=OldName.EndsWith(TEXT("_reload")) || OldName.EndsWith(TEXT("_reload_empty"))
++                || OldName.EndsWith(TEXT("_reload_ext")) || OldName.EndsWith(TEXT("_reload_empty_ext"))
++                || OldName.EndsWith(TEXT("_reload_drum")) || OldName.EndsWith(TEXT("_reload_empty_drum"))
++                || OldName.EndsWith(TEXT("_reload_xmaglrg")) || OldName.EndsWith(TEXT("_reload_empty_xmaglrg"));

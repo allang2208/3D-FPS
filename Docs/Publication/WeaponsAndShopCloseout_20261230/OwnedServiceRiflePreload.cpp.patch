@@ -1,0 +1,10 @@
+# Deferred local-host consumer patch: Source/FPSGAME/Weapons/OwnedServiceRiflePreload.cpp
+# Reason: Preload M4A1/HK416/QBZ-191 _ext reload clips
+
+--- a/Source/FPSGAME/Weapons/OwnedServiceRiflePreload.cpp (op 0.0)
++++ b/Source/FPSGAME/Weapons/OwnedServiceRiflePreload.cpp
+-    if (!M4A1MW19Assets::SupportsDefinition(Definition)) return false;
+-    for (const TCHAR* Clip : M4A1MW19Assets::AllClipNames()) Add(M4A1MW19Assets::AnimationPath(Definition, Clip));
++    if (!M4A1MW19Assets::SupportsDefinition(Definition)) return false;
++    for (const TCHAR* Clip : M4A1MW19Assets::AllClipNames()) Add(M4A1MW19Assets::AnimationPath(Definition, Clip));
++    for (const TCHAR* Clip : {TEXT("reload"), TEXT("reload_empty")}) Add(M4A1MW19Assets::AnimationPath(Definition, Clip, true));

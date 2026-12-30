@@ -1,4 +1,5 @@
 #include "ColdSteelShopWidget.h"
+#include "ColdSteelShopCatalog.h"
 #include "ColdSteelHUDWidget.h"
 #include "ColdSteelItemTooltipData.h"
 #include "ColdSteelUIStyle.h"
@@ -52,6 +53,13 @@ void UColdSteelShopGrid::InvalidateGridPaint(){if(auto Widget=GetCachedWidget())
 void UColdSteelShopGrid::ResetPage(){Page=0;Selected.Empty();bForceRefresh=true;ClearHover();InvalidateGridPaint();}
 void UColdSteelShopGrid::SetItems(const TArray<FColdSteelShopSaleLine>& Items)
 {
+    const auto* Status=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr;
+    auto IsLearnedPlan=[&](const FString& Def) -> bool
+    {
+        if(bSale||!Status)return false;
+        if(!ModificationPlans::IsPlan(Def)&&!EquipmentPlans::IsPlan(Def)&&!AlchemyPlans::IsPlan(Def))return false;
+        return Status->ProfileView().DesignFolioEntries.Contains(Def);
+    };
     if(!bForceRefresh&&Items.Num()==Entries.Num())
     {
         bool bSame=true;
@@ -60,7 +68,7 @@ void UColdSteelShopGrid::SetItems(const TArray<FColdSteelShopSaleLine>& Items)
             const auto& A=Items[I];const auto& B=Entries[I].Line;
             if(A.Item.InstanceId!=B.Item.InstanceId||A.Count!=B.Count||A.UnitPrice!=B.UnitPrice
                 ||A.Item.Width!=B.Item.Width||A.Item.Height!=B.Item.Height||A.Item.bRotated!=B.Item.bRotated
-                ||A.Item.Data!=B.Item.Data)
+                ||A.Item.Data!=B.Item.Data||IsLearnedPlan(A.Item.Definition)!=Entries[I].bLearned)
             {bSame=false;break;}
         }
         if(bSame)return;
@@ -72,9 +80,13 @@ void UColdSteelShopGrid::SetItems(const TArray<FColdSteelShopSaleLine>& Items)
     {
         auto& Entry=Entries.AddDefaulted_GetRef();Entry.Line=Line;
         Entry.Key=Line.Item.InstanceId;
+        Entry.bLearned=IsLearnedPlan(Line.Item.Definition);
+        const FString FullName=ColdSteelInventory::Text(Line.Item,TEXT("name"));
         Entry.Name=bSale?FString():ColdSteelInventory::Text(Line.Item,TEXT("shop_name"));
-        if(Entry.Name.IsEmpty())Entry.Name=ColdSteelInventory::Text(Line.Item,TEXT("name"));
-        Entry.Description=Entry.Name;
+        if(Entry.Name.IsEmpty()&&!bSale&&ModificationPlans::IsPlan(Line.Item.Definition))
+            Entry.Name=ColdSteelInventory::Text(Line.Item,TEXT("mod_option_name"));
+        if(Entry.Name.IsEmpty())Entry.Name=FullName;
+        Entry.Description=FullName.IsEmpty()?Entry.Name:FullName;
         if(!bSale)
         {
             const auto Data=ColdSteelItemData::Read(Line.Item.Data);
@@ -86,6 +98,7 @@ void UColdSteelShopGrid::SetItems(const TArray<FColdSteelShopSaleLine>& Items)
             }
         }
         Entry.Description+=FString::Printf(TEXT(" · %lld 灵魂/件"),Line.UnitPrice);
+        if(Entry.bLearned)Entry.Description+=TEXT(" · 已学会");
     }
     if(!Entries.ContainsByPredicate([&](const auto& E){return E.Key==Selected;}))Selected.Empty();
     Pack();Shop->GridChanged(bSale,Previous!=Selected);
@@ -325,7 +338,9 @@ void UColdSteelShopGrid::ShowHoveredItem()
 void UColdSteelShopGrid::ShowItemDetails(const FColdSteelShopSaleLine& Line,FVector2D Anchor,bool Pinned)
 {
     const FString Location=bSale?FString(TEXT("待售栏")):Shop->ShopModel()->MerchantName()+TEXT("货架");
-    const FString Hint=FString::Printf(TEXT("%lld 灵魂/件 · %s"),Line.UnitPrice,bSale?TEXT("右键或双击移出待售栏"):TEXT("右键或双击购买"));
+    const auto* Entry=Entries.FindByPredicate([&](const FEntry& E){return E.Key==Line.Item.InstanceId;});
+    FString Hint=FString::Printf(TEXT("%lld 灵魂/件 · %s"),Line.UnitPrice,bSale?TEXT("右键或双击移出待售栏"):TEXT("右键或双击购买"));
+    if(!bSale&&Entry&&Entry->bLearned)Hint+=TEXT(" · 已学会");
     const FColdSteelItemTooltipPreview Preview{Line.Item,Location,Hint};
     Shop->TooltipHUD()->ShowItemTooltip(Line.Item.InstanceId,Anchor,Pinned,this,&Preview);
 }
@@ -387,6 +402,14 @@ int32 UColdSteelShopGrid::NativePaint(const FPaintArgs& Args,const FGeometry& G,
         }
         if(ShowName)Label(E.Name,P+FVector2D(4,2),Bounds.X-8,false,ColdSteelUI::TextPrimary);
         else if(!Icon||!Icon->GetResourceObject())Label(E.Name,P+FVector2D(4,FMath::Max(2.,Bounds.Y*.5-8)),Bounds.X-8,false,ColdSteelUI::TextPrimary);
+        if(!bSale&&E.bLearned)
+        {
+            const FString LearnedTag=TEXT("已学");
+            const float TagWidth=FMath::Min(float(Bounds.X-4),float(Measure->Measure(LearnedTag,ColdSteelUI::TextFont(9)).X)+6);
+            const FVector2D TagAt(P.X+2,ShowName?P.Y+17:P.Y+2);
+            Box(TagAt,FVector2D(TagWidth,15),FLinearColor(0.05f,0.22f,0.14f,0.92f),FLinearColor(0.24f,0.72f,0.48f,0.85f),2,4);
+            Label(LearnedTag,TagAt+FVector2D(3,0),TagWidth-4,false,FLinearColor(0.55f,0.95f,0.72f,1.f));
+        }
         if(!bSale||E.Line.Count>1)
         {
             const FString Count=FString::Printf(TEXT("%lld"),bSale?E.Line.Count:E.Line.UnitPrice);
@@ -408,7 +431,7 @@ int32 UColdSteelShopGrid::NativePaint(const FPaintArgs& Args,const FGeometry& G,
     }
     if(Entries.IsEmpty())
     {
-        const FString Hint=bSale?(Shop&&Shop->ShopModel()?Shop->ShopModel()->SaleEmptyHint():FString(TEXT("拖入物品，或右键背包物品加入待售栏"))):FString(TEXT("暂无可购买的物品"));
+        const FString Hint=bSale?(Shop&&Shop->ShopModel()?Shop->ShopModel()->SaleEmptyHint():FString(TEXT("拖入物品，或右键背包物品加入待售栏"))):(Shop?Shop->BuyEmptyHint():FString(TEXT("暂无可购买的物品")));
         const float HintWidth=FMath::Min(float(Extent.X-24),float(Measure->Measure(Hint,ColdSteelUI::TextFont(9)).X));
         const FVector2D At=Origin+FVector2D((Extent.X-HintWidth)*.5,FMath::Max(2.,Extent.Y*.5-8));
         Box(At-FVector2D(8,4),FVector2D(HintWidth+16,24),ColdSteelUI::Content,FLinearColor::Transparent,4,4);

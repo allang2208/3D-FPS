@@ -255,9 +255,9 @@ FDropProfile ResolveProfile(
         return P;
     }
 
-    // Normal M4/HK416/QBZ reloads share the M16 toss and drum clocks.
-    // The empty M4-family clips retain their own existing release path.
-    if (Definition == TEXT("ue_m16a2") || (!bEmpty && M4A1MW19Assets::SupportsDefinition(Definition)))
+    // All 4 M4-family rifles (M4A1, HK416, QBZ-191, M16A2) share the MW19 right-toss
+    // handoff clock on BOTH tactical (f32 -> f39) and empty (f24 -> f31) box/extended reloads.
+    if (Definition == TEXT("ue_m16a2") || M4A1MW19Assets::SupportsDefinition(Definition))
     {
         const bool bLong = bExt || MagAttachmentId == PolymerMagazine::Extended;
         P.MassKg = bDrum ? 2.5f : (bLong ? .55f : .40f);
@@ -498,6 +498,12 @@ AActor* SpawnPhysicalMagazine(
     Body->SetCollisionObjectType(ECC_PhysicsBody);
     Body->SetCollisionResponseToAllChannels(ECR_Ignore);
     Body->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
+    Body->SetGenerateOverlapEvents(false);
+    Body->SetCanEverAffectNavigation(false);
+    if (Owner)
+    {
+        Body->IgnoreActorWhenMoving(Owner, true);
+    }
     Body->BodyInstance.bUseCCD = true;
     Body->SetLinearDamping(0.25f);
     Body->SetAngularDamping(0.45f);
@@ -554,6 +560,7 @@ AActor* SpawnPhysicalMagazine(
     Body->SetMassOverrideInKg(NAME_None, FMath::Clamp(MassKg, 0.15f, 4.0f), true);
     Body->SetPhysicsLinearVelocity(WorldLinearVel);
     Body->SetPhysicsAngularVelocityInDegrees(WorldAngularDeg);
+    Body->WakeRigidBody();
 
     Dropped->SetLifeSpan(LifeSpanSeconds);
     Pool.Add(Dropped);

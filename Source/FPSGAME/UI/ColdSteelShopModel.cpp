@@ -1,4 +1,6 @@
 #include "ColdSteelShopModel.h"
+#include "ColdSteelShopCatalog.h"
+#include "../Items/ModificationPlans.h"
 #include "../Items/PortableJournal.h"
 #include "../FPSWeatherManager.h"
 #include "EngineUtils.h"
@@ -103,10 +105,37 @@ struct FColdSteelResidentMenu
     const TCHAR* SellRejectPrompt = nullptr;
     bool (*AcceptsSaleItem)(const FColdSteelItem& BaseCatalogItem) = nullptr;
     const TCHAR* CannotSellPrompt = nullptr;
+    TConstArrayView<const TCHAR* const> (*BlueprintOffersFn)() = nullptr;
 
     const FColdSteelMenuOffer* FindOffer(const FString& Definition) const
     {
         return Offers.FindByPredicate([&Definition](const auto& Offer) { return Definition == Offer.Definition; });
+    }
+
+    const TCHAR* FindOfferDefinition(const FString& Definition) const
+    {
+        if (const auto* Offer = FindOffer(Definition)) return Offer->Definition;
+        if (BlueprintOffersFn)
+        {
+            for (const TCHAR* PlanDef : BlueprintOffersFn())
+            {
+                if (Definition == PlanDef) return PlanDef;
+            }
+        }
+        return nullptr;
+    }
+
+    int64 OfferPrice(const FString& Definition, const FColdSteelItem& Item) const
+    {
+        if (const auto* Offer = FindOffer(Definition)) return Offer->Price(Item);
+        if (BlueprintOffersFn)
+        {
+            for (const TCHAR* PlanDef : BlueprintOffersFn())
+            {
+                if (Definition == PlanDef) return ShopUnitPrice(Item);
+            }
+        }
+        return 0;
     }
 };
 
@@ -122,8 +151,10 @@ constexpr FColdSteelMenuOffer GunshopStock[] = {
 };
 
 const FColdSteelResidentMenu GunshopMenu = {
-    MakeArrayView(GunshopStock), TEXT("gunshop.buy"), TEXT("村庄枪店"), TEXT("选择一件枪械，确认后从柜台购入。"),
-    TEXT("请回到枪店柜台前再购买"), TEXT("请选择货架上的一件枪械")
+    MakeArrayView(GunshopStock), TEXT("gunshop.buy"), TEXT("村庄枪店"), TEXT("选择一件枪械或通用改造设计图，确认后从柜台购入。"),
+    TEXT("请回到枪店柜台前再购买"), TEXT("请选择货架上的一件枪械或设计图"),
+    nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+    &ColdSteelShopCatalog::GunshopSpecialModPlans
 };
 
 constexpr FColdSteelMenuOffer TavernMenu[] = {
@@ -335,7 +366,7 @@ bool UColdSteelShopModel::SellsSingleItems() const
 
 bool UColdSteelShopModel::SellsSingleItem(const FColdSteelItem& Item) const
 {
-    if (SellsSingleItems() || IsAfternoonNotebook(Item)) return true;
+    if (SellsSingleItems() || IsAfternoonNotebook(Item) || ModificationPlans::IsPlan(Item.Definition)) return true;
     if (!IsTailorShop()) return false;
     const int64 StackCap = FMath::Max<int64>(1, FMath::RoundToInt64(Number(Item, TEXT("stack_max"), Number(Item, TEXT("maxStack"), 1.))));
     return StackCap <= 1;
@@ -408,6 +439,14 @@ bool UColdSteelShopModel::BeginMenuSession(AActor* Seller, const FColdSteelResid
     {
         auto Item = Model->CreateItem(Offer.Definition);
         if (Offer.Price(Item) > 0) Shelf.Add(MoveTemp(Item));
+    }
+    if (Menu->BlueprintOffersFn)
+    {
+        for (const TCHAR* PlanDef : Menu->BlueprintOffersFn())
+        {
+            auto Item = Model->CreateItem(PlanDef);
+            if (!Item.Data.IsEmpty() && ShopUnitPrice(Item) > 0) Shelf.Add(MoveTemp(Item));
+        }
     }
     RefreshHorseOffers();
     Message = Menu->BuyPrompt;
@@ -821,16 +860,16 @@ bool UColdSteelShopModel::ExecuteNetworkTrade(UColdSteelStatusModel* Profile,con
         }
         else if(MenuBuy)
         {
-            const auto* Offer=SellerMenu->FindOffer(Id);
-            if(!Offer||R.Count<1||R.Count>99||!R.TradeItems.IsEmpty())
+            const TCHAR* MatchedDef=SellerMenu->FindOfferDefinition(Id);
+            if(!MatchedDef||R.Count<1||R.Count>99||!R.TradeItems.IsEmpty())
             {Reason=SellerMenu->InvalidOffer;return false;}
-            Item=Profile->CreateItem(Offer->Definition,1);
+            Item=Profile->CreateItem(MatchedDef,1);
             const int64 StackCap=FMath::Max<int64>(1,FMath::RoundToInt64(Number(Item,TEXT("stack_max"),Number(Item,TEXT("maxStack"),1.))));
-            const bool bSingleOnly=(SellerMenu==&GunshopMenu || SellerMenu==&StableTackMenu || (SellerMenu==&TailorShopMenu && StackCap<=1));
+            const bool bSingleOnly=(SellerMenu==&GunshopMenu || SellerMenu==&StableTackMenu || ModificationPlans::IsPlan(Id) || (SellerMenu==&TailorShopMenu && StackCap<=1));
             if((bSingleOnly || IsAfternoonNotebook(Item)) && R.Count!=1)
             {Reason=SellerMenu->InvalidOffer;return false;}
-            if(R.Count>1)Item=Profile->CreateItem(Offer->Definition,R.Count);
-            UnitPrice=Offer->Price(Item);
+            if(R.Count>1)Item=Profile->CreateItem(MatchedDef,R.Count);
+            UnitPrice=SellerMenu->OfferPrice(Id,Item);
         }
         else
         {

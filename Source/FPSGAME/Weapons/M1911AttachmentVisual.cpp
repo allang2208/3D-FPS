@@ -8,6 +8,8 @@
 #include "SuppressorAssets.h"
 #include "PitViper2011WeaponAssets.h"
 #include "PitViper2011SICompensator.h"
+#include "DesertEagleAssets.h"
+#include "DesertEagleFerro.h"
 #include "PistolAudioAssets.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -35,34 +37,64 @@ namespace
 
 void AFPSGAMECharacter::SetM1911Optic(const FString& Variant)
 {
+    const bool bDesertEagle = IsDesertEagleWeapon();
+    const FName MountBone(TEXT("WPN_Slide"));
     const bool bSB2Optic = IsNightjarWeapon() && Variant == M1911SplitBolt::OpticId;
     const bool Enabled = bInventoryWeaponReady && (Variant == TEXT("holographic") || Variant == TEXT("panoramic_red_dot") || bSB2Optic);
-    if (Enabled && (!HolographicOptic || OpticVariant != Variant))
+    if (bDesertEagle && AKMViewmodel)
     {
-        auto* AttachmentMesh = LoadObject<UStaticMesh>(nullptr, *(IsPitViperWeapon()?PitViper2011WeaponAssets::AttachmentPath(Variant):IsG18Weapon()?G18WeaponAssets::AttachmentPath(Variant):M1911WeaponAssets::AttachmentPath(Variant)));
-        if (!AttachmentMesh) { UE_LOG(LogTemp, Error, TEXT("M1911 missing optic %s"), *Variant); return; }
-        if (!HolographicOptic)
+        DesertEagleFerro::SetOpticSeat(AKMViewmodel, Enabled);
+    }
+    if (Enabled)
+    {
+        const FString MeshPath = bDesertEagle ? DesertEagleAssets::AttachmentPath(Variant)
+            : IsPitViperWeapon() ? PitViper2011WeaponAssets::AttachmentPath(Variant)
+            : IsG18Weapon() ? G18WeaponAssets::AttachmentPath(Variant)
+            : M1911WeaponAssets::AttachmentPath(Variant);
+        auto* AttachmentMesh = LoadObject<UStaticMesh>(nullptr, *MeshPath);
+        if (!AttachmentMesh) { UE_LOG(LogTemp, Error, TEXT("M1911 missing optic %s (%s)"), *Variant, *MeshPath); return; }
+        const bool bNeedsUpdate = !HolographicOptic || OpticVariant != Variant
+            || HolographicOptic->GetStaticMesh() != AttachmentMesh
+            || HolographicOptic->GetAttachSocketName() != MountBone;
+        if (bNeedsUpdate)
         {
-            HolographicOptic = NewObject<UStaticMeshComponent>(this, TEXT("M1911Optic"));
-            HolographicOptic->SetupAttachment(AKMViewmodel, TEXT("WPN_Slide"));
-            HolographicOptic->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-            HolographicOptic->SetCastShadow(false);
-            HolographicOptic->bReceivesDecals = false;
-            HolographicOptic->SetVisibleInRayTracing(false);
-            HolographicOptic->bAffectDistanceFieldLighting=false;
-            HolographicOptic->RegisterComponent();
+            if (!HolographicOptic)
+            {
+                HolographicOptic = NewObject<UStaticMeshComponent>(this, TEXT("M1911Optic"));
+                HolographicOptic->SetupAttachment(AKMViewmodel, MountBone);
+                HolographicOptic->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                HolographicOptic->SetCastShadow(false);
+                HolographicOptic->bReceivesDecals = false;
+                HolographicOptic->SetVisibleInRayTracing(false);
+                HolographicOptic->bAffectDistanceFieldLighting=false;
+                HolographicOptic->SetAffectDynamicIndirectLighting(false);
+                HolographicOptic->SetCullDistance(4500.f);
+                HolographicOptic->RegisterComponent();
+            }
+            else
+            {
+                HolographicOptic->AttachToComponent(AKMViewmodel, FAttachmentTransformRules::KeepRelativeTransform, MountBone);
+            }
+            const auto& Ref = AKMViewmodel->GetSkeletalMeshAsset()->GetRefSkeleton();
+            FVector Forward, Up; PistolFrame(Ref, Forward, Up);
+            // Desert Eagle Scheme A rear-slide optic seat: mounts on WPN_Slide at unified datum
+            // (deck Z=6.905 cm, origin Y=4.220 cm -> WPN_RearSight + Forward*1.45 - Up*0.495 cm),
+            // paired with per-body Seat_Optic rear-sight retract morph across Factory / Pyre / Ferro.
+            const FVector Origin = bDesertEagle
+                ? PistolBone(Ref, TEXT("WPN_RearSight")).GetLocation() + Forward * 1.45f - Up * 0.495f
+                : PistolBone(Ref, TEXT("WPN_RearSight")).GetLocation() + Forward * 1.6f + Up * .45f;
+            const FTransform Mount(FRotationMatrix::MakeFromXZ(Forward, Up).ToQuat(), Origin);
+            HolographicMount = Mount.GetRelativeTransform(PistolBone(Ref, *MountBone.ToString()));
+            // Wet MIDs and their slot indices belong to the previous optic mesh.
+            HolographicOptic->EmptyOverrideMaterials();
+            HolographicOptic->SetStaticMesh(AttachmentMesh);
+            HolographicOptic->SetRelativeTransform(HolographicMount);
+            bSightCalibrated = false;
         }
-        const auto& Ref = AKMViewmodel->GetSkeletalMeshAsset()->GetRefSkeleton();
-        FVector Forward, Up; PistolFrame(Ref, Forward, Up);
-        // Compact optics sit lower on a contoured two-foot saddle. The relief
-        // leaves the original rear sight intact and clears the chamber opening.
-        const FVector Origin = PistolBone(Ref, TEXT("WPN_RearSight")).GetLocation() + Forward * 1.6f + Up * .45f;
-        const FTransform Mount(FRotationMatrix::MakeFromXZ(Forward, Up).ToQuat(), Origin);
-        HolographicMount = Mount.GetRelativeTransform(PistolBone(Ref, TEXT("WPN_Slide")));
-        // Wet MIDs and their slot indices belong to the previous optic mesh.
-        HolographicOptic->EmptyOverrideMaterials();
-        HolographicOptic->SetStaticMesh(AttachmentMesh);
-        HolographicOptic->SetRelativeTransform(HolographicMount);
+        if (bDesertEagle && HolographicOptic)
+        {
+            DesertEagleFerro::ApplyOpticSaddleFinish(HolographicOptic.Get(), AKMViewmodel.Get());
+        }
     }
     if (bHolographicOptic != Enabled || OpticVariant != Variant) bSightCalibrated = false;
     bHolographicOptic = Enabled;

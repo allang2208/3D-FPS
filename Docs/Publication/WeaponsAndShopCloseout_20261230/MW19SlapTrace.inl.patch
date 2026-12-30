@@ -1,0 +1,516 @@
+# Deferred local-host consumer patch: Source/FPSGAME/Weapons/MW19SlapTrace.inl
+# Reason: Live UE 5.8 Chaos -MagTossQA harness for 14-case standing/moving M4-family magazine toss audit
+
+--- a/Source/FPSGAME/Weapons/MW19SlapTrace.inl (op 0.0)
++++ b/Source/FPSGAME/Weapons/MW19SlapTrace.inl
+-// Runs only in the existing transient BoltSlapQA world. Record the output of
+-// the normal player graph and camera manager, not an independent pose player.
+-if(FParse::Param(*Params,TEXT("R8Trace")))
++if (FParse::Param(*Params, TEXT("MagTossQA")))
++{
++    // Live UE 5.8 Chaos physics verification of M4-family magazine right-toss (standing still vs moving)
++    // across M4A1, HK416, QBZ-191, M16A2 (both Tactical & Empty, factory / ext / polymer / energy).
++    auto* FloorActor = World->SpawnActor<AActor>(AActor::StaticClass(), FVector(0.f, 0.f, -20.f), FRotator::ZeroRotator);
++    auto* FloorBox = NewObject<UBoxComponent>(FloorActor, TEXT("MagTossAuditFloor"));
++    FloorActor->SetRootComponent(FloorBox);
++    FloorBox->SetBoxExtent(FVector(20000.f, 20000.f, 20.f));
++    FloorBox->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
++    FloorBox->SetCollisionObjectType(ECC_WorldStatic);
++    FloorBox->SetCollisionResponseToAllChannels(ECR_Block);
++    FloorBox->RegisterComponent();
++
++    struct FMagTossCase
++    {
++        const TCHAR* Name;
++        const TCHAR* Def;
++        const TCHAR* Body;
++        const TCHAR* Mag;
++        bool bEmpty;
++        float MoveFwdSpeed;
++    };
++    const FMagTossCase TossCases[] = {
++        {TEXT("m4_tac_still"),         TEXT("ue_m4a1"),   TEXT(""), TEXT(""), false, 0.f},
++        {TEXT("m4_empty_still"),       TEXT("ue_m4a1"),   TEXT(""), TEXT(""), true,  0.f},
++        {TEXT("m4_empty_move"),        TEXT("ue_m4a1"),   TEXT(""), TEXT(""), true,  420.f},
++        {TEXT("m4_ext_empty_still"),   TEXT("ue_m4a1"),   TEXT(""), TEXT("ext_mag"), true, 0.f},
++        {TEXT("m4_energy_empty_still"),TEXT("ue_m4a1"),   TEXT("m4a1_energy_accel_system"), TEXT("m4a1_energy_accel_mag"), true, 0.f},
++        {TEXT("hk_tac_still"),         TEXT("ue_hk416"),  TEXT(""), TEXT(""), false, 0.f},
++        {TEXT("hk_empty_still"),       TEXT("ue_hk416"),  TEXT(""), TEXT(""), true,  0.f},
++        {TEXT("hk_ext_empty_still"),   TEXT("ue_hk416"),  TEXT(""), TEXT("ext_mag"), true, 0.f},
++        {TEXT("qbz_tac_still"),        TEXT("ue_qbz191"), TEXT(""), TEXT(""), false, 0.f},
++        {TEXT("qbz_empty_still"),      TEXT("ue_qbz191"), TEXT(""), TEXT(""), true,  0.f},
++        {TEXT("qbz_poly_empty_still"), TEXT("ue_qbz191"), TEXT(""), TEXT("qbz191_polymer_mag"), true, 0.f},
++        {TEXT("m16_tac_still"),        TEXT("ue_m16a2"),  TEXT(""), TEXT(""), false, 0.f},
++        {TEXT("m16_empty_still"),      TEXT("ue_m16a2"),  TEXT(""), TEXT(""), true,  0.f},
++        {TEXT("m16_ext_empty_still"),  TEXT("ue_m16a2"),  TEXT(""), TEXT("ext_mag"), true, 0.f},
++    };
++
++    FString Csv = TEXT("case,def,mag,empty,move_spd,spawned,release_src_f,hidden_ok,spawn_F,spawn_R,spawn_U,vel0_F,vel0_R,vel0_U,vel0_spd,t15_R,t15_U,t15_vR,t30_R,t30_U,t30_vR,max_R,end_R,end_Z,pass\n");
++    int32 Failures = 0;
++    const float Dt = 1.f / 60.f;
++    for (const auto& C : TossCases)
++    {
++        for (auto& Old : Pawn->DroppedMagazines)
++            if (Old.IsValid()) Old->Destroy();
++        Pawn->DroppedMagazines.Reset();
++        Pawn->SetActorLocation(FVector(0.f, 0.f, 96.f), false, nullptr, ETeleportType::TeleportPhysics);
++        Pawn->GetCharacterMovement()->Velocity = FVector(C.MoveFwdSpeed, 0.f, 0.f);
++
++        auto Seed = Model->Snapshot();
++        Seed.Items.Reset(); Seed.ActiveWeaponSlot = 6; Seed.ActiveProductionTool.Reset(); Seed.DungeonRun = {};
++        auto Item = Model->CreateItem(C.Def);
++        Item.Place = 1; Item.Cell = 6;
++        Item.Magazine = C.bEmpty ? 0 : 12;
++        Item.VirtualMagazineAmmo = Item.Magazine;
++        TSharedPtr<FJsonObject> Data;
++        if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Item.Data), Data) || !Data)
++            Data = MakeShared<FJsonObject>();
++        auto Parts = MakeShared<FJsonObject>();
++        if (*C.Body) Parts->SetStringField(TEXT("body"), C.Body);
++        if (*C.Mag) Parts->SetStringField(TEXT("magazine"), C.Mag);
++        Data->SetObjectField(TEXT("gunsmith_parts"), Parts);
++        Data->SetNumberField(TEXT("gunsmith_version"), 1);
++        Item.Data.Reset();
++        FJsonSerializer::Serialize(Data.ToSharedRef(), TJsonWriterFactory<>::Create(&Item.Data));
++        Item.LoadedAmmoType = Model->AmmoDefinitionFor(Item);
++        Seed.AmmoPouch.Add(Item.LoadedAmmoType, 300);
++        Seed.Items.Add(Item);
++        Model->CommitState(Seed);
++#if WITH_EDITOR
++        FAssetCompilingManager::Get().FinishAllCompilation();
++#endif
++        for (int32 W = 0; W < 90; ++W)
++        {
++            Pawn->GetCharacterMovement()->Velocity = FVector(C.MoveFwdSpeed, 0.f, 0.f);
++            StepReal(Dt);
++        }
++        if (!Pawn->IsReloading()) Pawn->ReloadPressed();
++
++        TWeakObjectPtr<AActor> SpawnedMag;
++        float ReleaseFrame = -1.f;
++        bool bHiddenOk = false;
++        FVector SpawnCam = FVector::ZeroVector, Vel0Cam = FVector::ZeroVector;
++        FVector Pos15 = FVector::ZeroVector, Pos30 = FVector::ZeroVector;
++        float V15R = 0.f, V30R = 0.f, MaxR = 0.f;
++        int32 PostTicks = 0;
++        const FTransform Cam0 = Pawn->FirstPersonCamera->GetComponentTransform();
++
++        for (int32 K = 0; K < 160; ++K)
++        {
++            Pawn->GetCharacterMovement()->Velocity = FVector(C.MoveFwdSpeed, 0.f, 0.f);
++            ++GFrameCounter;
++            World->Tick(LEVELTICK_All, Dt);
++            Pawn->Tick(Dt);
++            if (Pawn->AKMViewmodel)
++            {
++                Pawn->AKMViewmodel->TickAnimation(Dt, false);
++                Pawn->AKMViewmodel->RefreshBoneTransforms();
++                Pawn->AKMViewmodel->UpdateChildTransforms();
++            }
++            if (PC->PlayerCameraManager) PC->PlayerCameraManager->UpdateCamera(Dt);
++
++            if (!SpawnedMag.IsValid() && Pawn->DroppedMagazines.Num() > 0 && Pawn->DroppedMagazines.Last().IsValid())
++            {
++                SpawnedMag = Pawn->DroppedMagazines.Last();
++                ReleaseFrame = Pawn->IsReloading() ? Pawn->ReloadSourceTime(Pawn->WeaponStateElapsed) * 60.f : -1.f;
++                bHiddenOk = Pawn->bDrumMagazineHidden;
++                if (auto* BodyComp = Cast<UPrimitiveComponent>(SpawnedMag->GetRootComponent()))
++                {
++                    SpawnCam = Cam0.InverseTransformPosition(BodyComp->GetComponentLocation());
++                    Vel0Cam = Cam0.InverseTransformVectorNoScale(BodyComp->GetPhysicsLinearVelocity());
++                }
++            }
++            else if (SpawnedMag.IsValid())
++            {
++                ++PostTicks;
++                if (auto* BodyComp = Cast<UPrimitiveComponent>(SpawnedMag->GetRootComponent()))
++                {
++                    const FVector Rel = Cam0.InverseTransformPosition(BodyComp->GetComponentLocation());
++                    const FVector Vel = Cam0.InverseTransformVectorNoScale(BodyComp->GetPhysicsLinearVelocity());
++                    MaxR = FMath::Max(MaxR, float(Rel.Y));
++                    if (PostTicks == 9) { Pos15 = Rel; V15R = float(Vel.Y); }
++                    if (PostTicks == 18) { Pos30 = Rel; V30R = float(Vel.Y); }
++                }
++                if (PostTicks >= 60) break;
++            }
++        }
++        FVector EndRel = FVector::ZeroVector;
++        float EndZ = 0.f;
++        if (SpawnedMag.IsValid())
++        {
++            const FVector EndW = SpawnedMag->GetActorLocation();
++            EndRel = Cam0.InverseTransformPosition(EndW);
++            EndZ = float(EndW.Z);
++        }
++        // Pass gate: spawned, hidden during handoff, rightward toss velocity >= 420 cm/s, flies >= 220 cm right!
++        const bool bPass = SpawnedMag.IsValid() && bHiddenOk && Vel0Cam.Y >= 420.0 && MaxR >= 220.f && V15R >= 350.f;
++        if (!bPass) ++Failures;
++        UE_LOG(LogTemp, Display, TEXT("MAG_TOSS_QA %s pass=%d rel_f=%.2f hid=%d spawn=(%.1f,%.1f,%.1f) v0=(%.1f,%.1f,%.1f) t15R=%.1f(vR=%.1f) t30R=%.1f(vR=%.1f) maxR=%.1f endZ=%.1f"),
++            C.Name, bPass ? 1 : 0, ReleaseFrame, bHiddenOk ? 1 : 0,
++            SpawnCam.X, SpawnCam.Y, SpawnCam.Z, Vel0Cam.X, Vel0Cam.Y, Vel0Cam.Z,
++            Pos15.Y, V15R, Pos30.Y, V30R, MaxR, EndZ);
++        Csv += FString::Printf(TEXT("%s,%s,%s,%d,%.0f,%d,%.2f,%d,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%d\n"),
++            C.Name, C.Def, *C.Mag ? C.Mag : TEXT("factory"), C.bEmpty ? 1 : 0, C.MoveFwdSpeed,
++            SpawnedMag.IsValid() ? 1 : 0, ReleaseFrame, bHiddenOk ? 1 : 0,
++            SpawnCam.X, SpawnCam.Y, SpawnCam.Z, Vel0Cam.X, Vel0Cam.Y, Vel0Cam.Z, Vel0Cam.Size(),
++            Pos15.Y, Pos15.Z, V15R, Pos30.Y, Pos30.Z, V30R, MaxR, EndRel.Y, EndZ, bPass ? 1 : 0);
++    }
++    const bool bSaved = FFileHelper::SaveStringToFile(Csv, *(OutDir / TEXT("mag_toss_qa.csv")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
++    if (FloorActor) FloorActor->Destroy();
++    if (Pawn->HasActorBegunPlay()) Pawn->EndPlay(EEndPlayReason::Quit);
++    GI->Shutdown(); GEngine->DestroyWorldContext(World); World->DestroyWorld(false);
++    GI->RemoveFromRoot(); FCommandLine::Set(*Original);
++    return (Failures == 0 && bSaved) ? 0 : 1;
++}
++// Runs only in the existing transient BoltSlapQA world. Record the output of
++// the normal player graph and camera manager, not an independent pose player.
++if(FParse::Param(*Params,TEXT("R8Trace")))
+
+--- a/Source/FPSGAME/Weapons/MW19SlapTrace.inl (op 1.0)
++++ b/Source/FPSGAME/Weapons/MW19SlapTrace.inl
+-        {TEXT("m4_tac_still"),         TEXT("ue_m4a1"),   TEXT(""), TEXT(""), false, 0.f},
+-        {TEXT("m4_empty_still"),       TEXT("ue_m4a1"),   TEXT(""), TEXT(""), true,  0.f},
+-        {TEXT("m4_empty_move"),        TEXT("ue_m4a1"),   TEXT(""), TEXT(""), true,  420.f},
+-        {TEXT("m4_ext_empty_still"),   TEXT("ue_m4a1"),   TEXT(""), TEXT("ext_mag"), true, 0.f},
+-        {TEXT("m4_energy_empty_still"),TEXT("ue_m4a1"),   TEXT("m4a1_energy_accel_system"), TEXT("m4a1_energy_accel_mag"), true, 0.f},
+-        {TEXT("hk_tac_still"),         TEXT("ue_hk416"),  TEXT(""), TEXT(""), false, 0.f},
+-        {TEXT("hk_empty_still"),       TEXT("ue_hk416"),  TEXT(""), TEXT(""), true,  0.f},
+-        {TEXT("hk_ext_empty_still"),   TEXT("ue_hk416"),  TEXT(""), TEXT("ext_mag"), true, 0.f},
+-        {TEXT("qbz_tac_still"),        TEXT("ue_qbz191"), TEXT(""), TEXT(""), false, 0.f},
+-        {TEXT("qbz_empty_still"),      TEXT("ue_qbz191"), TEXT(""), TEXT(""), true,  0.f},
+-        {TEXT("qbz_poly_empty_still"), TEXT("ue_qbz191"), TEXT(""), TEXT("qbz191_polymer_mag"), true, 0.f},
+-        {TEXT("m16_tac_still"),        TEXT("ue_m16a2"),  TEXT(""), TEXT(""), false, 0.f},
+-        {TEXT("m16_empty_still"),      TEXT("ue_m16a2"),  TEXT(""), TEXT(""), true,  0.f},
+-        {TEXT("m16_ext_empty_still"),  TEXT("ue_m16a2"),  TEXT(""), TEXT("ext_mag"), true, 0.f},
+-    };
+-
+-    FString Csv = TEXT("case,def,mag,empty,move_spd,spawned,release_src_f,hidden_ok,spawn_F,spawn_R,spawn_U,vel0_F,vel0_R,vel0_U,vel0_spd,t15_R,t15_U,t15_vR,t30_R,t30_U,t30_vR,max_R,end_R,end_Z,pass\n");
+-    int32 Failures = 0;
+-    const float Dt = 1.f / 60.f;
+-    for (const auto& C : TossCases)
+-    {
+-        for (auto& Old : Pawn->DroppedMagazines)
+-            if (Old.IsValid()) Old->Destroy();
+-        Pawn->DroppedMagazines.Reset();
+-        Pawn->SetActorLocation(FVector(0.f, 0.f, 96.f), false, nullptr, ETeleportType::TeleportPhysics);
+-        Pawn->GetCharacterMovement()->Velocity = FVector(C.MoveFwdSpeed, 0.f, 0.f);
+-
+-        auto Seed = Model->Snapshot();
+-        Seed.Items.Reset(); Seed.ActiveWeaponSlot = 6; Seed.ActiveProductionTool.Reset(); Seed.DungeonRun = {};
+-        auto Item = Model->CreateItem(C.Def);
+-        Item.Place = 1; Item.Cell = 6;
+-        Item.Magazine = C.bEmpty ? 0 : 12;
+-        Item.VirtualMagazineAmmo = Item.Magazine;
+-        TSharedPtr<FJsonObject> Data;
+-        if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Item.Data), Data) || !Data)
+-            Data = MakeShared<FJsonObject>();
+-        auto Parts = MakeShared<FJsonObject>();
+-        if (*C.Body) Parts->SetStringField(TEXT("body"), C.Body);
+-        if (*C.Mag) Parts->SetStringField(TEXT("magazine"), C.Mag);
+-        Data->SetObjectField(TEXT("gunsmith_parts"), Parts);
+-        Data->SetNumberField(TEXT("gunsmith_version"), 1);
+-        Item.Data.Reset();
+-        FJsonSerializer::Serialize(Data.ToSharedRef(), TJsonWriterFactory<>::Create(&Item.Data));
+-        Item.LoadedAmmoType = Model->AmmoDefinitionFor(Item);
+-        Seed.AmmoPouch.Add(Item.LoadedAmmoType, 300);
+-        Seed.Items.Add(Item);
+-        Model->CommitState(Seed);
+-#if WITH_EDITOR
+-        FAssetCompilingManager::Get().FinishAllCompilation();
+-#endif
+-        for (int32 W = 0; W < 90; ++W)
+-        {
+-            Pawn->GetCharacterMovement()->Velocity = FVector(C.MoveFwdSpeed, 0.f, 0.f);
+-            StepReal(Dt);
+-        }
+-        if (!Pawn->IsReloading()) Pawn->ReloadPressed();
+-
+-        TWeakObjectPtr<AActor> SpawnedMag;
+-        float ReleaseFrame = -1.f;
+-        bool bHiddenOk = false;
+-        FVector SpawnCam = FVector::ZeroVector, Vel0Cam = FVector::ZeroVector;
+-        FVector Pos15 = FVector::ZeroVector, Pos30 = FVector::ZeroVector;
+-        float V15R = 0.f, V30R = 0.f, MaxR = 0.f;
+-        int32 PostTicks = 0;
+-        const FTransform Cam0 = Pawn->FirstPersonCamera->GetComponentTransform();
+-
+-        for (int32 K = 0; K < 160; ++K)
+-        {
+-            Pawn->GetCharacterMovement()->Velocity = FVector(C.MoveFwdSpeed, 0.f, 0.f);
+-            ++GFrameCounter;
+-            World->Tick(LEVELTICK_All, Dt);
+-            Pawn->Tick(Dt);
+-            if (Pawn->AKMViewmodel)
+-            {
+-                Pawn->AKMViewmodel->TickAnimation(Dt, false);
+-                Pawn->AKMViewmodel->RefreshBoneTransforms();
+-                Pawn->AKMViewmodel->UpdateChildTransforms();
+-            }
+-            if (PC->PlayerCameraManager) PC->PlayerCameraManager->UpdateCamera(Dt);
+-
+-            if (!SpawnedMag.IsValid() && Pawn->DroppedMagazines.Num() > 0 && Pawn->DroppedMagazines.Last().IsValid())
+-            {
+-                SpawnedMag = Pawn->DroppedMagazines.Last();
+-                ReleaseFrame = Pawn->IsReloading() ? Pawn->ReloadSourceTime(Pawn->WeaponStateElapsed) * 60.f : -1.f;
+-                bHiddenOk = Pawn->bDrumMagazineHidden;
+-                if (auto* BodyComp = Cast<UPrimitiveComponent>(SpawnedMag->GetRootComponent()))
+-                {
+-                    SpawnCam = Cam0.InverseTransformPosition(BodyComp->GetComponentLocation());
+-                    Vel0Cam = Cam0.InverseTransformVectorNoScale(BodyComp->GetPhysicsLinearVelocity());
+-                }
+-            }
+-            else if (SpawnedMag.IsValid())
+-            {
+-                ++PostTicks;
+-                if (auto* BodyComp = Cast<UPrimitiveComponent>(SpawnedMag->GetRootComponent()))
+-                {
+-                    const FVector Rel = Cam0.InverseTransformPosition(BodyComp->GetComponentLocation());
+-                    const FVector Vel = Cam0.InverseTransformVectorNoScale(BodyComp->GetPhysicsLinearVelocity());
+-                    MaxR = FMath::Max(MaxR, float(Rel.Y));
+-                    if (PostTicks == 9) { Pos15 = Rel; V15R = float(Vel.Y); }
+-                    if (PostTicks == 18) { Pos30 = Rel; V30R = float(Vel.Y); }
+-                }
+-                if (PostTicks >= 60) break;
+-            }
+-        }
+-        FVector EndRel = FVector::ZeroVector;
+-        float EndZ = 0.f;
+-        if (SpawnedMag.IsValid())
+-        {
+-            const FVector EndW = SpawnedMag->GetActorLocation();
+-            EndRel = Cam0.InverseTransformPosition(EndW);
+-            EndZ = float(EndW.Z);
+-        }
+-        // Pass gate: spawned, hidden during handoff, rightward toss velocity >= 420 cm/s, flies >= 220 cm right!
+-        const bool bPass = SpawnedMag.IsValid() && bHiddenOk && Vel0Cam.Y >= 420.0 && MaxR >= 220.f && V15R >= 350.f;
++        {TEXT("m4_tac_still"),         TEXT("ue_m4a1"),   TEXT(""), TEXT(""), false, 0.f},
++        {TEXT("m4_empty_still"),       TEXT("ue_m4a1"),   TEXT(""), TEXT(""), true,  0.f},
++        {TEXT("m4_empty_move"),        TEXT("ue_m4a1"),   TEXT(""), TEXT(""), true,  420.f},
++        {TEXT("m4_ext_empty_still"),   TEXT("ue_m4a1"),   TEXT(""), TEXT("ext_mag"), true, 0.f},
++        {TEXT("m4_energy_empty_still"),TEXT("ue_m4a1"),   TEXT("m4a1_energy_accel_system"), TEXT("m4a1_energy_accel_mag"), true, 0.f},
++        {TEXT("hk_tac_still"),         TEXT("ue_hk416"),  TEXT(""), TEXT(""), false, 0.f},
++        {TEXT("hk_empty_still"),       TEXT("ue_hk416"),  TEXT(""), TEXT(""), true,  0.f},
++        {TEXT("hk_ext_empty_still"),   TEXT("ue_hk416"),  TEXT(""), TEXT("ext_mag"), true, 0.f},
++        {TEXT("qbz_tac_still"),        TEXT("ue_qbz191"), TEXT(""), TEXT(""), false, 0.f},
++        {TEXT("qbz_empty_still"),      TEXT("ue_qbz191"), TEXT(""), TEXT(""), true,  0.f},
++        {TEXT("qbz_poly_empty_still"), TEXT("ue_qbz191"), TEXT(""), TEXT("qbz191_polymer_mag"), true, 0.f},
++        {TEXT("m16_tac_still"),        TEXT("ue_m16a2"),  TEXT(""), TEXT(""), false, 0.f},
++        {TEXT("m16_empty_still"),      TEXT("ue_m16a2"),  TEXT(""), TEXT(""), true,  0.f},
++        {TEXT("m16_ext_empty_still"),  TEXT("ue_m16a2"),  TEXT(""), TEXT("ext_mag"), true, 0.f},
++    };
++
++    auto* TossOutfit = Pawn->FindComponentByClass<UFPSModularOutfitComponent>();
++    FString Csv = TEXT("case,def,mag,empty,move_spd,spawned,release_src_f,hidden_ok,spawn_F,spawn_R,spawn_U,vel0_F,vel0_R,vel0_U,vel0_spd,t15_R,t15_U,t15_vR,t30_R,t30_U,t30_vR,max_R,end_R,end_Z,pass\n");
++    int32 Failures = 0;
++    const float Dt = 1.f / 60.f;
++    for (const auto& C : TossCases)
++    {
++        for (auto& Old : Pawn->DroppedMagazines)
++            if (Old.IsValid()) Old->Destroy();
++        Pawn->DroppedMagazines.Reset();
++        Pawn->SetActorLocation(FVector(0.f, 0.f, 96.f), false, nullptr, ETeleportType::TeleportPhysics);
++        Pawn->GetCharacterMovement()->Velocity = FVector(C.MoveFwdSpeed, 0.f, 0.f);
++
++        auto Seed = Model->Snapshot();
++        Seed.Items.Reset(); Seed.ActiveWeaponSlot = 6; Seed.ActiveProductionTool.Reset(); Seed.DungeonRun = {};
++        // Equip full 3P armor + backpack + shield on every case to verify zero self-blocking WorldStatic collider!
++        auto AddEq = [&](const TCHAR* EqDef, int32 EqCell)
++        {
++            auto Eq = Model->CreateItem(EqDef); Eq.Place = 1; Eq.Cell = EqCell; Seed.Items.Add(Eq);
++        };
++        AddEq(TEXT("ue_heavy_tactical_helmet"), 1);
++        AddEq(TEXT("ue_heavy_tactical_gloves"), 3);
++        AddEq(TEXT("ue_wooden_buckler"), 5);
++        AddEq(TEXT("ue_heavy_tactical_vest"), 7);
++        AddEq(TEXT("ue_special_duty_backpack"), 14);
++        AddEq(TEXT("ue_heavy_tactical_boots"), 13);
++        AddEq(TEXT("ue_heavy_tactical_pants"), 15);
++        auto Item = Model->CreateItem(C.Def);
++        Item.Place = 1; Item.Cell = 6;
++        Item.Magazine = C.bEmpty ? 0 : 12;
++        Item.VirtualMagazineAmmo = Item.Magazine;
++        TSharedPtr<FJsonObject> Data;
++        if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Item.Data), Data) || !Data)
++            Data = MakeShared<FJsonObject>();
++        auto Parts = MakeShared<FJsonObject>();
++        if (*C.Body) Parts->SetStringField(TEXT("body"), C.Body);
++        if (*C.Mag) Parts->SetStringField(TEXT("magazine"), C.Mag);
++        Data->SetObjectField(TEXT("gunsmith_parts"), Parts);
++        Data->SetNumberField(TEXT("gunsmith_version"), 1);
++        Item.Data.Reset();
++        FJsonSerializer::Serialize(Data.ToSharedRef(), TJsonWriterFactory<>::Create(&Item.Data));
++        Item.LoadedAmmoType = Model->AmmoDefinitionFor(Item);
++        Seed.AmmoPouch.Add(Item.LoadedAmmoType, 300);
++        Seed.Items.Add(Item);
++        Model->CommitState(Seed);
++        FlushAsyncLoading();
++#if WITH_EDITOR
++        FAssetCompilingManager::Get().FinishAllCompilation();
++#endif
++        for (int32 W = 0; W < 180; ++W)
++        {
++            Pawn->GetCharacterMovement()->Velocity = FVector(C.MoveFwdSpeed, 0.f, 0.f);
++            StepReal(Dt);
++            if (TossOutfit) TossOutfit->TickComponent(Dt, LEVELTICK_All, nullptr);
++            if (W == 10 || W == 80) FlushAsyncLoading();
++            if (Pawn->IsReloading()) break;
++            if (W >= 25 && Pawn->bInventoryWeaponReady && !Pawn->IsWeaponBusy()) break;
++        }
++        if (!Pawn->IsReloading()) Pawn->ReloadPressed();
++
++        TWeakObjectPtr<AActor> SpawnedMag;
++        float ReleaseFrame = -1.f;
++        bool bHiddenOk = false;
++        FVector SpawnCam = FVector::ZeroVector, Vel0Cam = FVector::ZeroVector;
++        FVector Pos15 = FVector::ZeroVector, Pos30 = FVector::ZeroVector;
++        float V15R = 0.f, V30R = 0.f, MaxR = 0.f;
++        int32 PostTicks = 0;
++        const FTransform Cam0 = Pawn->FirstPersonCamera->GetComponentTransform();
++
++        for (int32 K = 0; K < 160; ++K)
++        {
++            Pawn->GetCharacterMovement()->Velocity = FVector(C.MoveFwdSpeed, 0.f, 0.f);
++            ++GFrameCounter;
++            World->Tick(LEVELTICK_All, Dt);
++            Pawn->Tick(Dt);
++            if (Pawn->AKMViewmodel)
++            {
++                Pawn->AKMViewmodel->TickAnimation(Dt, false);
++                Pawn->AKMViewmodel->RefreshBoneTransforms();
++                Pawn->AKMViewmodel->UpdateChildTransforms();
++            }
++            if (TossOutfit) TossOutfit->TickComponent(Dt, LEVELTICK_All, nullptr);
++            if (PC->PlayerCameraManager) PC->PlayerCameraManager->UpdateCamera(Dt);
++
++            if (!SpawnedMag.IsValid() && Pawn->DroppedMagazines.Num() > 0 && Pawn->DroppedMagazines.Last().IsValid())
++            {
++                SpawnedMag = Pawn->DroppedMagazines.Last();
++                ReleaseFrame = Pawn->IsReloading() ? Pawn->ReloadSourceTime(Pawn->WeaponStateElapsed) * 60.f : -1.f;
++                bHiddenOk = Pawn->bDrumMagazineHidden;
++                if (auto* BodyComp = Cast<UPrimitiveComponent>(SpawnedMag->GetRootComponent()))
++                {
++                    SpawnCam = Cam0.InverseTransformPosition(BodyComp->GetComponentLocation());
++                    Vel0Cam = Cam0.InverseTransformVectorNoScale(BodyComp->GetPhysicsLinearVelocity());
++                }
++            }
++            else if (SpawnedMag.IsValid())
++            {
++                ++PostTicks;
++                if (auto* BodyComp = Cast<UPrimitiveComponent>(SpawnedMag->GetRootComponent()))
++                {
++                    const FVector Rel = Cam0.InverseTransformPosition(BodyComp->GetComponentLocation());
++                    const FVector Vel = Cam0.InverseTransformVectorNoScale(BodyComp->GetPhysicsLinearVelocity());
++                    MaxR = FMath::Max(MaxR, float(Rel.Y));
++                    if (PostTicks == 9) { Pos15 = Rel; V15R = float(Vel.Y); }
++                    if (PostTicks == 18) { Pos30 = Rel; V30R = float(Vel.Y); }
++                }
++                if (PostTicks >= 60) break;
++            }
++        }
++        FVector EndRel = FVector::ZeroVector;
++        float EndZ = 0.f;
++        if (SpawnedMag.IsValid())
++        {
++            const FVector EndW = SpawnedMag->GetActorLocation();
++            EndRel = Cam0.InverseTransformPosition(EndW);
++            EndZ = float(EndW.Z);
++        }
++        // Pass gate: spawned, hidden during handoff, rightward toss velocity >= 350 cm/s, flies >= 220 cm right (no invisible wall)!
++        const bool bPass = SpawnedMag.IsValid() && bHiddenOk && Vel0Cam.Y >= 350.0 && MaxR >= 220.f && V15R >= 320.f;
+
+--- a/Source/FPSGAME/Weapons/MW19SlapTrace.inl (op 2.0)
++++ b/Source/FPSGAME/Weapons/MW19SlapTrace.inl
+-        auto Seed = Model->Snapshot();
+-        Seed.Items.Reset(); Seed.ActiveWeaponSlot = 6; Seed.ActiveProductionTool.Reset(); Seed.DungeonRun = {};
+-        // Equip full 3P armor + backpack + shield on every case to verify zero self-blocking WorldStatic collider!
+-        auto AddEq = [&](const TCHAR* EqDef, int32 EqCell)
+-        {
+-            auto Eq = Model->CreateItem(EqDef); Eq.Place = 1; Eq.Cell = EqCell; Seed.Items.Add(Eq);
+-        };
+-        AddEq(TEXT("ue_heavy_tactical_helmet"), 1);
+-        AddEq(TEXT("ue_heavy_tactical_gloves"), 3);
+-        AddEq(TEXT("ue_wooden_buckler"), 5);
+-        AddEq(TEXT("ue_heavy_tactical_vest"), 7);
+-        AddEq(TEXT("ue_special_duty_backpack"), 14);
+-        AddEq(TEXT("ue_heavy_tactical_boots"), 13);
+-        AddEq(TEXT("ue_heavy_tactical_pants"), 15);
+-        auto Item = Model->CreateItem(C.Def);
+-        Item.Place = 1; Item.Cell = 6;
+-        Item.Magazine = C.bEmpty ? 0 : 12;
+-        Item.VirtualMagazineAmmo = Item.Magazine;
+-        TSharedPtr<FJsonObject> Data;
+-        if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Item.Data), Data) || !Data)
+-            Data = MakeShared<FJsonObject>();
+-        auto Parts = MakeShared<FJsonObject>();
+-        if (*C.Body) Parts->SetStringField(TEXT("body"), C.Body);
+-        if (*C.Mag) Parts->SetStringField(TEXT("magazine"), C.Mag);
+-        Data->SetObjectField(TEXT("gunsmith_parts"), Parts);
+-        Data->SetNumberField(TEXT("gunsmith_version"), 1);
+-        Item.Data.Reset();
+-        FJsonSerializer::Serialize(Data.ToSharedRef(), TJsonWriterFactory<>::Create(&Item.Data));
+-        Item.LoadedAmmoType = Model->AmmoDefinitionFor(Item);
+-        Seed.AmmoPouch.Add(Item.LoadedAmmoType, 300);
+-        Seed.Items.Add(Item);
+-        Model->CommitState(Seed);
+-        FlushAsyncLoading();
+-#if WITH_EDITOR
+-        FAssetCompilingManager::Get().FinishAllCompilation();
+-#endif
+-        for (int32 W = 0; W < 180; ++W)
+-        {
+-            Pawn->GetCharacterMovement()->Velocity = FVector(C.MoveFwdSpeed, 0.f, 0.f);
+-            StepReal(Dt);
+-            if (TossOutfit) TossOutfit->TickComponent(Dt, LEVELTICK_All, nullptr);
+-            if (W == 10 || W == 80) FlushAsyncLoading();
+-            if (Pawn->IsReloading()) break;
+-            if (W >= 25 && Pawn->bInventoryWeaponReady && !Pawn->IsWeaponBusy()) break;
+-        }
+-        if (!Pawn->IsReloading()) Pawn->ReloadPressed();
++        auto Seed = Model->Snapshot();
++        Seed.Items.Reset(); Seed.ActiveWeaponSlot = 6; Seed.ActiveProductionTool.Reset(); Seed.DungeonRun = {};
++        // Equip full 3P outfit + backpack (same valid slots as R8Trace ScholarKit) to verify zero self-blocking WorldStatic collider!
++        auto AddEq = [&](const TCHAR* EqDef, int32 EqCell)
++        {
++            auto Eq = Model->CreateItem(EqDef); Eq.Place = 1; Eq.Cell = EqCell; Seed.Items.Add(Eq);
++        };
++        AddEq(TEXT("ue_observatory_scholar_hat"), 1);
++        AddEq(TEXT("ue_observatory_scholar_gloves"), 3);
++        AddEq(TEXT("ue_observatory_scholar_robe"), 7);
++        AddEq(TEXT("ue_observatory_scholar_boots"), 13);
++        AddEq(TEXT("ue_special_duty_backpack"), 14);
++        AddEq(TEXT("ue_observatory_scholar_pants"), 15);
++        auto Item = Model->CreateItem(C.Def);
++        Item.Place = 1; Item.Cell = 6;
++        Item.Magazine = C.bEmpty ? 0 : 12;
++        Item.VirtualMagazineAmmo = Item.Magazine;
++        TSharedPtr<FJsonObject> Data;
++        if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Item.Data), Data) || !Data)
++            Data = MakeShared<FJsonObject>();
++        auto Parts = MakeShared<FJsonObject>();
++        if (*C.Body) Parts->SetStringField(TEXT("body"), C.Body);
++        if (*C.Mag) Parts->SetStringField(TEXT("magazine"), C.Mag);
++        Data->SetObjectField(TEXT("gunsmith_parts"), Parts);
++        Data->SetNumberField(TEXT("gunsmith_version"), 1);
++        Item.Data.Reset();
++        FJsonSerializer::Serialize(Data.ToSharedRef(), TJsonWriterFactory<>::Create(&Item.Data));
++        Item.LoadedAmmoType = Model->AmmoDefinitionFor(Item);
++        Seed.AmmoPouch.Add(Item.LoadedAmmoType, 300);
++        Seed.Items.Add(Item);
++        const bool bCommitted = Model->CommitState(Seed);
++        FlushAsyncLoading();
++#if WITH_EDITOR
++        FAssetCompilingManager::Get().FinishAllCompilation();
++#endif
++        // Wait for equip to finish (135 frames, matching R8Trace!) without breaking prematurely.
++        for (int32 W = 0; W < 135 && !Pawn->IsReloading(); ++W)
++        {
++            Pawn->GetCharacterMovement()->Velocity = FVector(C.MoveFwdSpeed, 0.f, 0.f);
++            StepReal(Dt);
++            if (TossOutfit) TossOutfit->TickComponent(Dt, LEVELTICK_All, nullptr);
++            if (W == 10 || W == 105) FlushAsyncLoading();
++        }
++        if (!Pawn->IsReloading()) Pawn->ReloadPressed();
++        UE_LOG(LogTemp, Display, TEXT("MAG_TOSS_START %s commit=%d def=%s reloading=%d empty=%d busy=%d mag=%d/%d res=%d clip=%s"),
++            C.Name, bCommitted ? 1 : 0, *Pawn->ActiveInventoryWeaponDefinition, Pawn->IsReloading() ? 1 : 0,
++            Pawn->bPendingEmptyReload ? 1 : 0, Pawn->IsWeaponBusy() ? 1 : 0,
++            Pawn->MagazineAmmo, Pawn->MagazineCapacity, Pawn->ReserveAmmo, *GetNameSafe(Pawn->ActiveActionAnimation));

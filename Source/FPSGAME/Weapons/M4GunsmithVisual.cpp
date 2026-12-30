@@ -31,6 +31,7 @@
 #include "PanoramicRedDotAssets.h"
 #include "PrismScope2XAssets.h"
 #include "HolographicOpticAssets.h"
+#include "DesertEagleFerro.h"
 #include "LPVO1to6XAssets.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -66,6 +67,8 @@ void AFPSGAMECharacter::SetGunsmithOpticVariant(const FString& Variant)
             PrismScope2XAssets::Seat(HolographicOptic.Get(), ActiveInventoryWeaponDefinition);
         else if (bHolographicOptic && OpticVariant == TEXT("holographic"))
             HolographicOpticAssets::Seat(HolographicOptic.Get(), ActiveInventoryWeaponDefinition, RidgeRail != nullptr, AKMViewmodel.Get());
+        if (bHolographicOptic && ActiveInventoryWeaponDefinition == DesertEagleFerro::Weapon && HolographicOptic)
+            DesertEagleFerro::ApplyOpticSaddleFinish(HolographicOptic.Get(), AKMViewmodel.Get());
         if (ActiveInventoryWeaponDefinition != AKMRedRidge::Weapon) return;
         if (RidgeRail) AKMRedRidge::SetIronSightPose(RidgeRail, bHolographicOptic);
         if (AKMBlackFalcon::InstalledOn(AKMViewmodel) && AKMBlackFalcon::SetFactorySightPose(AKMViewmodel,!bHolographicOptic))

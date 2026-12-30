@@ -1,10 +1,12 @@
 #include "DesertEagleFerro.h"
+#include "DesertEagleSovereignPyre.h"
 #include "GunsmithSystem.h"
 #include "../UI/ColdSteelItemReadCache.h"
 #include "Serialization/JsonSerializer.h"
 #include "Animation/MorphTarget.h"
 #include "../UI/ColdSteelInventoryTypes.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
@@ -18,6 +20,16 @@ namespace DesertEagleFerro
     bool IsMesh(const USkeletalMesh* Mesh)
     {
         return Mesh && Mesh->GetMaterials().ContainsByPredicate([](const FSkeletalMaterial& Mat) { return Mat.MaterialSlotName == Shell; });
+    }
+
+    bool HasSeats(const USkeletalMesh* Mesh)
+    {
+        if (!Mesh) return false;
+        if (IsMesh(Mesh) || DesertEagleSovereignPyre::MatchesMesh(Mesh)) return true;
+        const FString Path = Mesh->GetPathName();
+        return Path.Contains(TEXT("/Weapons/DesertEagle/"))
+            || Path.Contains(TEXT("/DualAkimboMW19_20261220/DesertEagle/"))
+            || Path.Contains(TEXT("/PistolFamily/R3/DesertEagle/"));
     }
 
     bool InstalledOnItem(const FColdSteelItem& Item, const UGunsmithSystem* Gunsmith)
@@ -68,17 +80,59 @@ namespace DesertEagleFerro
 
     void ResetSeats(USkeletalMeshComponent* Host)
     {
-        if (!Host || !IsMesh(Host->GetSkeletalMeshAsset())) return;
-        for (const FName Seat : {Optic, Muzzle, Tactical})
-            Host->SetMorphTarget(Seat, 0.f);
+        const auto* Mesh = Host ? Host->GetSkeletalMeshAsset() : nullptr;
+        if (!HasSeats(Mesh)) return;
+        Host->SetMorphTarget(Optic, 0.f);
+        if (IsMesh(Mesh))
+        {
+            Host->SetMorphTarget(Muzzle, 0.f);
+            Host->SetMorphTarget(Tactical, 0.f);
+        }
+    }
+
+    void SetOpticSeat(USkeletalMeshComponent* Host, bool bActive)
+    {
+        if (!Host || !HasSeats(Host->GetSkeletalMeshAsset())) return;
+        const float Weight = bActive ? 1.f : 0.f;
+        if (Host->GetMorphTarget(Optic) != Weight) Host->SetMorphTarget(Optic, Weight);
+    }
+
+    void ApplyOpticSaddleFinish(UStaticMeshComponent* OpticComp, const USkeletalMeshComponent* Host)
+    {
+        if (!OpticComp || !OpticComp->GetStaticMesh() || !Host) return;
+        const auto* HostMesh = Host->GetSkeletalMeshAsset();
+        if (!HasSeats(HostMesh)) return;
+        const int32 SlotIdx = OpticComp->GetMaterialIndex(SaddleSlot);
+        if (SlotIdx == INDEX_NONE) return;
+        const TCHAR* TargetPath = IsMesh(HostMesh) ? SaddleFerro
+            : DesertEagleSovereignPyre::InstalledOn(Host) ? SaddlePyre
+            : SaddleFactory;
+        auto* Current = OpticComp->GetMaterial(SlotIdx);
+        auto* Dynamic = Cast<UMaterialInstanceDynamic>(Current);
+        UMaterialInterface* Base = Dynamic ? Dynamic->Parent.Get() : Current;
+        if (Base && Base->GetPathName() == TargetPath) return;
+        UMaterialInterface* Finish = LoadObject<UMaterialInterface>(nullptr, TargetPath);
+        if (!Finish) return;
+        if (Dynamic)
+        {
+            auto* Updated = UMaterialInstanceDynamic::Create(Finish, OpticComp);
+            Updated->CopyParameterOverrides(Dynamic);
+            Finish = Updated;
+        }
+        OpticComp->SetMaterial(SlotIdx, Finish);
     }
 
     uint8 SeatMask(const USkeletalMeshComponent* Source)
     {
-        if (!Source || !IsMesh(Source->GetSkeletalMeshAsset())) return 0;
-        return (Source->GetMorphTarget(Optic) > .5f ? 1 : 0)
-            | (Source->GetMorphTarget(Muzzle) > .5f ? 2 : 0)
-            | (Source->GetMorphTarget(Tactical) > .5f ? 4 : 0);
+        const auto* Mesh = Source ? Source->GetSkeletalMeshAsset() : nullptr;
+        if (!HasSeats(Mesh)) return 0;
+        uint8 Mask = (Source->GetMorphTarget(Optic) > .5f ? 1 : 0);
+        if (IsMesh(Mesh))
+        {
+            Mask |= (Source->GetMorphTarget(Muzzle) > .5f ? 2 : 0)
+                 |  (Source->GetMorphTarget(Tactical) > .5f ? 4 : 0);
+        }
+        return Mask;
     }
 
     void CopyFit(const USkeletalMeshComponent* Source, USkinnedMeshComponent* Target)
@@ -90,7 +144,7 @@ namespace DesertEagleFerro
     void ApplySeatMask(USkinnedMeshComponent* Target, uint8 Mask)
     {
         const auto* Mesh = Target ? Cast<USkeletalMesh>(Target->GetSkinnedAsset()) : nullptr;
-        if (!IsMesh(Mesh)) return;
+        if (!HasSeats(Mesh)) return;
         // Poseable pickups and world meshes with animation disabled also need the render weights.
         auto* Skeletal = Cast<USkeletalMeshComponent>(Target);
         const auto& Shapes = Mesh->GetMorphTargets();
@@ -113,7 +167,7 @@ namespace DesertEagleFerro
     void ApplyFit(USkeletalMeshComponent* Host, const TMap<FString,FString>& Parts)
     {
         auto* Mesh = Host ? Host->GetSkeletalMeshAsset() : nullptr;
-        if (!IsMesh(Mesh)) return;
+        if (!HasSeats(Mesh)) return;
         const auto Active = [&Parts](const TCHAR* Key)
         {
             const auto* Value = Parts.Find(Key);
@@ -125,6 +179,7 @@ namespace DesertEagleFerro
             if (Host->GetMorphTarget(Name) != Weight) Host->SetMorphTarget(Name, Weight);
         };
         SetSeat(Optic, Active(TEXT("optic")));
+        if (!IsMesh(Mesh)) return;
         SetSeat(Muzzle, Active(TEXT("muzzle")));
         SetSeat(Tactical, Active(TEXT("tactical")) || Active(TEXT("tactical_secondary")));
 

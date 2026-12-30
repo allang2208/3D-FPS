@@ -75,16 +75,26 @@ struct FWindow { FName Asset; int32 Route; float Begin,Outside,Return,End; };
 static double WindowAmount(int32 Route,const UAnimSequence* Clip,double Time)
 {
     if(!Clip)return -1.;
-    const FName Name=Clip->GetFName();
-    double Result=-1.;
-    for(int32 I=WindowOffsets[Route];I<WindowOffsets[Route+1];++I)
+    auto EvalName = [&](const FName LookupName) -> double
     {
-        const FWindow& W=Windows[I];
-        if(W.Asset!=Name)continue;
-        if(W.Begin==0.f && W.Outside==0.f)return 0.;
-        const double Out=W.Begin<0.f?1.:FMath::SmoothStep(double(W.Begin),double(W.Outside),Time);
-        const double Back=W.End<0.f?0.:FMath::SmoothStep(double(W.Return),double(W.End),Time);
-        Result=FMath::Max(Result,Out*(1.-Back));
+        double Result=-1.;
+        for(int32 I=WindowOffsets[Route];I<WindowOffsets[Route+1];++I)
+        {
+            const FWindow& W=Windows[I];
+            if(W.Asset!=LookupName)continue;
+            if(W.Begin==0.f && W.Outside==0.f)return 0.;
+            const double Out=W.Begin<0.f?1.:FMath::SmoothStep(double(W.Begin),double(W.Outside),Time);
+            const double Back=W.End<0.f?0.:FMath::SmoothStep(double(W.Return),double(W.End),Time);
+            Result=FMath::Max(Result,Out*(1.-Back));
+        }
+        return Result;
+    };
+    const FName Name=Clip->GetFName();
+    double Result=EvalName(Name);
+    if(Result<0.)
+    {
+        const FString Str=Name.ToString();
+        if(Str.EndsWith(TEXT("_ext"))) Result=EvalName(FName(*Str.LeftChop(4)));
     }
     return Result;
 }

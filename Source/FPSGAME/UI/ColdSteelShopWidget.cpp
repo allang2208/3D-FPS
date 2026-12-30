@@ -134,6 +134,45 @@ void UColdSteelShopWidget::NativeOnInitialized()
         AreaSlot->SetHorizontalAlignment(HAlign_Fill);AreaSlot->SetVerticalAlignment(VAlign_Fill);
         Area->SetHorizontalAlignment(HAlign_Fill);Area->SetVerticalAlignment(VAlign_Fill);
         auto* Section=WidgetTree->ConstructWidget<UVerticalBox>();Area->SetContent(Section);
+        if(!Sale)
+        {
+            auto* CategoryBarSize=WidgetTree->ConstructWidget<USizeBox>();CategoryBarSize->SetHeightOverride(32.f);
+            Section->AddChildToVerticalBox(CategoryBarSize)->SetPadding(FMargin(12,8,12,2));
+            auto* CategoryBar=WidgetTree->ConstructWidget<UHorizontalBox>();CategoryBarSize->SetContent(CategoryBar);
+            const TCHAR* CategoryTooltips[ColdSteelShopCatalog::CategoryCount]={
+                TEXT("装备：武器、生产工具、防具饰品、魔法书与马具"),
+                TEXT("设计图：通用特殊改造设计图及各类制作图纸"),
+                TEXT("制造材料：强化材料、炼药原料、裁缝面料与厨房调料"),
+                TEXT("消耗品：生命与魔力药水、餐食及饮品"),
+                TEXT("其他：典籍手记及其他杂项商品")
+            };
+            BuyCategoryButtons.Reset(ColdSteelShopCatalog::CategoryCount);
+            BuyCategoryLabels.Reset(ColdSteelShopCatalog::CategoryCount);
+            for(int32 I=0;I<ColdSteelShopCatalog::CategoryCount;++I)
+            {
+                const auto Cat=static_cast<EColdSteelShopCategory>(I);
+                auto* TabBtn=WidgetTree->ConstructWidget<UButton>();
+                ColdSteelWorkbenchTheme::DisableButtonFocus(TabBtn);
+                auto* TabLabel=ShopText(WidgetTree,ColdSteelShopCatalog::CategoryLabel(Cat),12.f,true);
+                TabLabel->SetJustification(ETextJustify::Center);
+                TabBtn->SetContent(TabLabel);
+                if(auto* BtnSlot=Cast<UButtonSlot>(TabLabel->Slot))BtnSlot->SetPadding(FMargin(4,3));
+                ColdSteelToolTip::Set(*TabBtn,FText::FromString(CategoryTooltips[I]));
+                auto* TabSlot=CategoryBar->AddChildToHorizontalBox(TabBtn);
+                TabSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+                TabSlot->SetHorizontalAlignment(HAlign_Fill);
+                TabSlot->SetVerticalAlignment(VAlign_Fill);
+                TabSlot->SetPadding(FMargin(I==0?0.f:3.f,0.f,I==ColdSteelShopCatalog::CategoryCount-1?0.f:3.f,0.f));
+                BuyCategoryButtons.Add(TabBtn);
+                BuyCategoryLabels.Add(TabLabel);
+            }
+            BuyCategoryButtons[0]->OnClicked.AddDynamic(this,&ThisClass::SelectCategoryEquipment);
+            BuyCategoryButtons[1]->OnClicked.AddDynamic(this,&ThisClass::SelectCategoryBlueprint);
+            BuyCategoryButtons[2]->OnClicked.AddDynamic(this,&ThisClass::SelectCategoryMaterial);
+            BuyCategoryButtons[3]->OnClicked.AddDynamic(this,&ThisClass::SelectCategoryConsumable);
+            BuyCategoryButtons[4]->OnClicked.AddDynamic(this,&ThisClass::SelectCategoryOther);
+            RefreshCategoryTabs();
+        }
         auto* Heading=WidgetTree->ConstructWidget<UHorizontalBox>();
         Section->AddChildToVerticalBox(Heading)->SetPadding(FMargin(12,6,12,6));
         auto* TitleText=ShopText(WidgetTree,Sale?TEXT("待售物品"):TEXT("购买物品"),16,true);
@@ -228,6 +267,9 @@ void UColdSteelShopWidget::ResetSession()
     SaleDivider->SetVisibility(bPurchaseOnly?ESlateVisibility::Collapsed:ESlateVisibility::HitTestInvisible);
     SaleFooter->SetVisibility(bPurchaseOnly?ESlateVisibility::Collapsed:ESlateVisibility::SelfHitTestInvisible);
     BuyGrid->ResetPage();SaleGrid->ResetPage();
+    ActiveBuyCategory=EColdSteelShopCategory::Equipment;
+    bUserPickedBuyCategory=false;
+    for(int32 I=0;I<ColdSteelShopCatalog::CategoryCount;++I)BuyCategoryCounts[I]=0;
     BuyQuantity->SetText(FText::FromString(TEXT("1")));
     Refresh();
 }
@@ -242,8 +284,26 @@ void UColdSteelShopWidget::Refresh()
         ShopSet(Message,Model->ResultMessage());ColdSteelToolTip::Set(*Message, FText::FromString(Model->ResultMessage()));
         return;
     }
+    for(int32 I=0;I<ColdSteelShopCatalog::CategoryCount;++I)BuyCategoryCounts[I]=0;
+    for(const auto& Item:Model->Stock())
+    {
+        const int32 CatIdx=static_cast<int32>(ColdSteelShopCatalog::CategoryOf(Item));
+        if(CatIdx>=0&&CatIdx<ColdSteelShopCatalog::CategoryCount)++BuyCategoryCounts[CatIdx];
+    }
+    if(!bUserPickedBuyCategory&&BuyCategoryCounts[static_cast<int32>(ActiveBuyCategory)]==0)
+    {
+        for(int32 I=0;I<ColdSteelShopCatalog::CategoryCount;++I)
+        {
+            if(BuyCategoryCounts[I]>0){ActiveBuyCategory=static_cast<EColdSteelShopCategory>(I);break;}
+        }
+    }
+    RefreshCategoryTabs();
     TArray<FColdSteelShopSaleLine> Stock,Sale;
-    for(const auto& Item:Model->Stock())Stock.Add({Item,1,Model->BuyPrice(Item.Definition)});
+    for(const auto& Item:Model->Stock())
+    {
+        if(ColdSteelShopCatalog::CategoryOf(Item)==ActiveBuyCategory)
+            Stock.Add({Item,1,Model->BuyPrice(Item.Definition)});
+    }
     for(const auto& Selection:Model->Selection())if(const auto* Item=Status->FindItem(Selection.Id))Sale.Add({*Item,Selection.Count,Model->SellPrice(*Item)});
     BuyGrid->SetItems(Stock);SaleGrid->SetItems(Sale);
     FColdSteelShopQuote Quote;const bool Valid=Model->QuoteSale(Quote);
@@ -251,6 +311,67 @@ void UColdSteelShopWidget::Refresh()
     ShopSet(Total,Income);ColdSteelToolTip::Set(*Total, FText::FromString(Income));SellButton->SetIsEnabled(Valid);
     ShopSet(Message,Model->ResultMessage());ColdSteelToolTip::Set(*Message, FText::FromString(Model->ResultMessage()));
 }
+FString UColdSteelShopWidget::BuyEmptyHint() const
+{
+    if(Model&&!Model->Stock().IsEmpty())
+        return ColdSteelShopCatalog::CategoryEmptyHint(ActiveBuyCategory);
+    return TEXT("暂无可购买的物品");
+}
+void UColdSteelShopWidget::RefreshCategoryTabs()
+{
+    constexpr float Radius=6.f;
+    FButtonStyle ActiveStyle;
+    ActiveStyle.SetNormal(ColdSteelUI::RoundedBrush(ColdSteelWorkbenchTheme::AccentGoldBg,Radius,ColdSteelUI::HUDGold,1.2f));
+    ActiveStyle.SetHovered(ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(66,232),Radius,ColdSteelUI::HUDGoldLight,1.2f));
+    ActiveStyle.SetPressed(ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(42,240),Radius,ColdSteelUI::HUDGold,1.2f));
+
+    FButtonStyle IdleStyle;
+    IdleStyle.SetNormal(ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(30,190),Radius,ColdSteelUI::Border,1.f));
+    IdleStyle.SetHovered(ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(52,220),Radius,ColdSteelUI::TextPrimary,1.f));
+    IdleStyle.SetPressed(ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(22,225),Radius,ColdSteelUI::Border,1.f));
+
+    FButtonStyle EmptyStyle;
+    EmptyStyle.SetNormal(ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(18,125),Radius,ColdSteelWorkbenchTheme::SubtleBorder,1.f));
+    EmptyStyle.SetHovered(ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(34,175),Radius,ColdSteelUI::Border,1.f));
+    EmptyStyle.SetPressed(ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(16,195),Radius,ColdSteelWorkbenchTheme::SubtleBorder,1.f));
+
+    for(int32 I=0;I<BuyCategoryButtons.Num();++I)
+    {
+        auto* Btn=BuyCategoryButtons[I].Get();
+        auto* Lbl=BuyCategoryLabels.IsValidIndex(I)?BuyCategoryLabels[I].Get():nullptr;
+        if(!Btn||!Lbl)continue;
+        const auto Cat=static_cast<EColdSteelShopCategory>(I);
+        const bool bActive=(Cat==ActiveBuyCategory);
+        const int32 Count=BuyCategoryCounts[I];
+        Btn->SetStyle(bActive?ActiveStyle:(Count>0?IdleStyle:EmptyStyle));
+        const FString Caption=Count>0
+            ?FString::Printf(TEXT("%s %d"),ColdSteelShopCatalog::CategoryLabel(Cat),Count)
+            :FString(ColdSteelShopCatalog::CategoryLabel(Cat));
+        ShopSet(Lbl,Caption);
+        Lbl->SetColorAndOpacity(bActive?ColdSteelUI::HUDGoldLight:(Count>0?ColdSteelUI::TextPrimary:ColdSteelUI::TextSecondary));
+    }
+}
+void UColdSteelShopWidget::SelectBuyCategory(EColdSteelShopCategory Category,bool bUserAction)
+{
+    if(IsConfirming())return;
+    if(bUserAction)
+    {
+        bUserPickedBuyCategory=true;
+    }
+    if(ActiveBuyCategory!=Category)
+    {
+        ActiveBuyCategory=Category;
+        if(HUD)HUD->HideItemTooltip(true,BuyGrid);
+        if(BuyGrid)BuyGrid->ResetPage();
+        if(BuyQuantity)BuyQuantity->SetText(FText::FromString(TEXT("1")));
+    }
+    Refresh();
+}
+void UColdSteelShopWidget::SelectCategoryEquipment(){SelectBuyCategory(EColdSteelShopCategory::Equipment,true);}
+void UColdSteelShopWidget::SelectCategoryBlueprint(){SelectBuyCategory(EColdSteelShopCategory::Blueprint,true);}
+void UColdSteelShopWidget::SelectCategoryMaterial(){SelectBuyCategory(EColdSteelShopCategory::Material,true);}
+void UColdSteelShopWidget::SelectCategoryConsumable(){SelectBuyCategory(EColdSteelShopCategory::Consumable,true);}
+void UColdSteelShopWidget::SelectCategoryOther(){SelectBuyCategory(EColdSteelShopCategory::Other,true);}
 void UColdSteelShopWidget::GridChanged(bool Sale,bool ResetQuantity)
 {
     auto* Grid=Sale?SaleGrid.Get():BuyGrid.Get();if(!Grid)return;

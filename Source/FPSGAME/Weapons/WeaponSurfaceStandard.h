@@ -39,7 +39,8 @@ inline UMaterialInterface* SelfWetSource(UMaterialInterface* Material)
         || (Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/DesertEagle/SovereignPyre_20261227/Materials/")) && Base->GetBlendMode() == BLEND_Opaque)
         || (Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/M1911/SplitBolt_20261227/Materials/")) && Base->GetBlendMode() == BLEND_Opaque)
         || (Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/M1911/DeadeyeBounty_20261227/Materials/")) && Base->GetBlendMode() == BLEND_Opaque)
-        || (Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/M1911/PolymerMag_20261227/Materials/")) && Base->GetBlendMode() == BLEND_Opaque))return Asset;
+        || (Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/M1911/PolymerMag_20261227/Materials/")) && Base->GetBlendMode() == BLEND_Opaque)
+        || (Base->GetOutermost()->GetName().StartsWith(TEXT("/Game/Weapons/G18/Drum50_20261003/Materials/")) && Base->GetBlendMode() == BLEND_Opaque))return Asset;
     // SUPER90 rear grips use the same wet layer with a vertex-masked polymer/metal finish.
     static const FName Super90RearGripMaster(TEXT("/Game/Weapons/Super90/RearGrips20261012/Materials/M_Super90RearGripSurface"));
     // M24 keeps the shared wet layer and resolves its mixed UV0 material regions before it.

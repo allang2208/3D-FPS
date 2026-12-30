@@ -2,6 +2,8 @@
 #include "../Weapons/AKMRedRidge.h"
 #include "../Weapons/AKMFireLanceRotorComponent.h"
 #include "../Weapons/LMG201WeaponAssets.h"
+#include "../Weapons/G18WeaponAssets.h"
+#include "../Weapons/HK416WeaponAssets.h"
 #include "../Weapons/FPSMeleeLightningComponent.h"
 #include "../Weapons/A762AmethystComponent.h"
 #include "../Weapons/ASH12EclipseComponent.h"
@@ -182,10 +184,31 @@ FFPSBodyWeapon UFPSPlayerBodyComponent::CaptureWeapon(USkeletalMeshComponent* So
         return FPSBodyEquipment::PersistentMaterial(Whirlwind?Whirlwind->EquipmentSurface(Mesh,Slot,false):Mesh->GetMaterial(Slot));
     };
     TArray<USceneComponent*> Children;Source->GetChildrenComponents(true,Children);
+    if(G18WeaponAssets::Matches(Source))
+    {
+        Children.RemoveAll([Source](const USceneComponent* Child)
+        {
+            for(auto* Part=Child;Part&&Part!=Source;Part=Part->GetAttachParent())
+                if(Part->GetAttachSocketName()==TEXT("X13_MagazineB")||Part->ComponentHasTag(TEXT("X13Reserve")))
+                    return true;
+            return false;
+        });
+    }
     bool bHasModularToolChildren=false;
+    bool bHasG18CustomMagChild=false;
+    bool bHasHK416CustomMagChild=false;
     for(const USceneComponent* Child:Children)
     {
-        if(Child&&Child->ComponentHasTag(TEXT("WarhammerModule"))){bHasModularToolChildren=true;break;}
+        if(!Child)continue;
+        if(Child->ComponentHasTag(TEXT("WarhammerModule")))bHasModularToolChildren=true;
+        if(const auto* SmChild=Cast<UStaticMeshComponent>(Child); SmChild&&SmChild->IsVisible()&&SmChild->GetStaticMesh())
+        {
+            const FName MeshName=SmChild->GetStaticMesh()->GetFName();
+            if(MeshName==TEXT("SM_G18_Drum50") || MeshName==TEXT("SM_G18_ext_mag"))
+                bHasG18CustomMagChild=true;
+            if(MeshName==TEXT("SM_HK416_ext_mag") || MeshName==TEXT("SM_HK416_large_drum"))
+                bHasHK416CustomMagChild=true;
+        }
     }
     for(int32 I=0;I<Asset->GetMaterials().Num();++I)
     {
@@ -237,8 +260,18 @@ FFPSBodyWeapon UFPSPlayerBodyComponent::CaptureWeapon(USkeletalMeshComponent* So
         // Use the authored material as well as the display slot: slot labels can
         // change during mesh edits, and equipped clothing can override Source's
         // material. The native skin section remains absent from the world copy.
-        if(WeaponPresentationMaterials::IsArmSection(NativeMaterial))
+        if(WeaponPresentationMaterials::IsArmSection(NativeMaterial) || Slot==TEXT("M_G18_ReserveMagazine"))
             Result.HiddenMaterials.Add(I);
+        if(Slot==TEXT("M_G18_Magazine")
+            && (bHasG18CustomMagChild
+                || (bDSPrimary && Character->IsG18Weapon() && !Character->MagazineAttachmentId.IsEmpty() && Character->MagazineAttachmentId!=TEXT("false"))
+                || !Source->IsMaterialSectionShown(I,0)))
+            Result.HiddenMaterials.AddUnique(I);
+        if(HK416WeaponAssets::Matches(Source) && Slot.ToString().Contains(TEXT("Magazine"))
+            && (bHasHK416CustomMagChild
+                || (bDSPrimary && Character->IsHK416Weapon() && !Character->MagazineAttachmentId.IsEmpty() && Character->MagazineAttachmentId!=TEXT("false"))
+                || !Source->IsMaterialSectionShown(I,0)))
+            Result.HiddenMaterials.AddUnique(I);
         if((Slot==TEXT("M870_FactoryFurniture")||Slot==TEXT("M870_FactoryTubeCap"))
             &&!Source->IsMaterialSectionShown(I,0))Result.HiddenMaterials.AddUnique(I);
         if(SniperSkeletonStock::IsFactorySlot(Slot)

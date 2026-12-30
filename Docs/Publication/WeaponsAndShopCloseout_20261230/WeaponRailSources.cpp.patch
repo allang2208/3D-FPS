@@ -1,0 +1,7 @@
+# Deferred local-host consumer patch: Source/FPSGAME/Development/WeaponRailSources.cpp
+# Reason: Apply Seat_Optic morph on Desert Eagle across Factory / Sovereign Pyre / Ferro in HX10 rail export
+
+--- a/Source/FPSGAME/Development/WeaponRailSources.cpp (op 0.0)
++++ b/Source/FPSGAME/Development/WeaponRailSources.cpp
+-            if(D==DesertEagleFerro::Weapon && Option==DesertEagleFerro::Id)
++            if(D==DesertEagleFerro::Weapon)

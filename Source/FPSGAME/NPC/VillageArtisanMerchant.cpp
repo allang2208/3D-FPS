@@ -6,6 +6,8 @@
 #include "AIController.h"
 #include "Animation/AnimSequence.h"
 #include "../Building/ForgingQuality.h"
+#include "../Items/ModificationPlans.h"
+#include "../UI/ColdSteelShopCatalog.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../Weapons/Staff/StaffCatalog.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -128,6 +130,7 @@ const TCHAR* AVillageArtisanMerchant::TradeMode(bool bSale) const
 bool AVillageArtisanMerchant::SellsDefinition(const FString& Id, const FString& Data) const
 {
     if (Id == (bCarpenter ? TEXT("tool_axe") : TEXT("tool_pickaxe"))) return true;
+    if (ColdSteelShopCatalog::IsArtisanSpecialModPlan(bCarpenter, Id)) return true;
     if (bCarpenter)
     {
         if (!Data.Contains(TEXT("\"bow\"")) && !Data.Contains(TEXT("\"weapon_bow\""))
@@ -145,17 +148,19 @@ bool AVillageArtisanMerchant::SellsDefinition(const FString& Id, const FString& 
 void AVillageArtisanMerchant::Restock(FVillageArtisanOffer& Offer) const
 {
     Offer.Lot = FGuid::NewGuid();
-    Offer.QualityPercent = !bCarpenter && Offer.Definition != TEXT("tool_pickaxe")
+    const FString DefStr = Offer.Definition.ToString();
+    Offer.QualityPercent = !bCarpenter && Offer.Definition != TEXT("tool_pickaxe") && !ModificationPlans::IsPlan(DefStr)
         ? FMath::RandRange(ColdSteelForgeQuality::SmithMinPercent, ColdSteelForgeQuality::SmithMaxPercent) : 0;
 }
 
 bool AVillageArtisanMerchant::MakeStockItem(const UColdSteelStatusModel& Profile, const FVillageArtisanOffer& Offer, FColdSteelItem& Out) const
 {
-    Out = Profile.CreateItem(Offer.Definition.ToString());
+    const FString DefStr = Offer.Definition.ToString();
+    Out = Profile.CreateItem(DefStr);
     if (!Offer.Lot.IsValid() || Out.Data.IsEmpty()) return false;
     Out.InstanceId = Offer.Lot.ToString(EGuidFormats::Digits);
-    // The carpenter sells catalogue-grade equipment. Woodworking bonuses come from a paid workpiece.
-    return bCarpenter || Offer.Definition == TEXT("tool_pickaxe")
+    // The carpenter sells catalogue-grade equipment; tools and modification blueprints carry no forge quality roll.
+    return bCarpenter || Offer.Definition == TEXT("tool_pickaxe") || ModificationPlans::IsPlan(DefStr)
         || ColdSteelForgeQuality::ApplyBlacksmithOffer(Out, Offer.QualityPercent);
 }
 

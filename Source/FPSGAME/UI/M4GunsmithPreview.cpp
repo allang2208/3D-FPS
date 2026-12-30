@@ -11,6 +11,7 @@
 #include "../Weapons/TubeShotgunAssets.h"
 #include "../Weapons/WeaponPresentationMaterials.h"
 #include "../Weapons/ASH12Eclipse.h"
+#include "../Weapons/DesertEagleFerro.h"
 #include "../FPSGAMECharacter.h"
 #include "Components/SceneCaptureComponent2D.h"
 #include "Engine/TextureRenderTarget2D.h"
@@ -136,6 +137,7 @@ void UM4GunsmithWidget::SyncStudioPreview()
         if(auto* SourceSkinned=Cast<USkeletalMeshComponent>(Source))
             if(auto* CopySkinned=Cast<USkeletalMeshComponent>(Copy);CopySkinned&&CopySkinned->GetSkeletalMeshAsset()!=SourceSkinned->GetSkeletalMeshAsset())
             {
+                DesertEagleFerro::ResetSeats(CopySkinned);
                 if(ASH12Eclipse::CustomOn(CopySkinned))CopySkinned->ClearMorphTargets();
                 CopySkinned->EmptyOverrideMaterials();
                 CopySkinned->SetSkeletalMeshAsset(SourceSkinned->GetSkeletalMeshAsset());
@@ -148,9 +150,11 @@ void UM4GunsmithWidget::SyncStudioPreview()
             if(const auto* Asset=Skinned->GetSkeletalMeshAsset())if(const auto* Render=Asset->GetResourceForRendering())
             {
                 auto* SkinnedCopy=Cast<USkeletalMeshComponent>(Copy);
-                if(SkinnedCopy && !Skinned->GetMorphTargetCurves().OrderIndependentCompareEqual(SkinnedCopy->GetMorphTargetCurves())
-                    && ASH12Eclipse::CustomOn(Skinned))
-                    ASH12Eclipse::CopyFit(Skinned,SkinnedCopy);
+                if(SkinnedCopy && !Skinned->GetMorphTargetCurves().OrderIndependentCompareEqual(SkinnedCopy->GetMorphTargetCurves()))
+                {
+                    if (DesertEagleFerro::HasSeats(Asset)) DesertEagleFerro::CopyFit(Skinned,SkinnedCopy);
+                    else if (ASH12Eclipse::CustomOn(Skinned)) ASH12Eclipse::CopyFit(Skinned,SkinnedCopy);
+                }
                 // The loose reload shell belongs to the animation, not the
                 // assembled shotgun. Exclude its section before fitting bounds.
                 const bool bSuper90=TubeShotgunAssets::MatchesMesh(Asset->GetPathName());

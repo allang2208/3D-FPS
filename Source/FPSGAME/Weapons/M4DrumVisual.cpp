@@ -81,6 +81,15 @@ bool AFPSGAMECharacter::HasLMG201ClothBox() const
 void AFPSGAMECharacter::SetGunsmithMagazineAttachment(const FString& Id)
 {
     if(KnockoutDrum)KnockoutDrum->SetVisibility(false);
+    // Keep M4A1 / HK416 / QBZ-191 30-rd vs 40-rd extended reload clips synced on hot-swap & replication.
+    if (M4A1MW19Assets::SupportsDefinition(ActiveInventoryWeaponDefinition) && UsesMW19RifleMotion())
+    {
+        const bool bExtReloadClip = M4A1MW19Assets::IsExtendedBoxMagazineId(Id);
+        if (UAnimSequence* R = LoadObject<UAnimSequence>(nullptr, *M4A1MW19Assets::AnimationPath(ActiveInventoryWeaponDefinition, TEXT("reload"), bExtReloadClip)))
+            ReloadAnimation = R;
+        if (UAnimSequence* RE = LoadObject<UAnimSequence>(nullptr, *M4A1MW19Assets::AnimationPath(ActiveInventoryWeaponDefinition, TEXT("reload_empty"), bExtReloadClip)))
+            ReloadEmptyAnimation = RE;
+    }
     if(M249WeaponAssets::Matches(AKMViewmodel))
     {
         LargeDrum=M249SideMagazine::Configure(this,AKMViewmodel,LargeDrum,Id,bInventoryWeaponReady&&M249SideMagazine::Supports(Id));
@@ -538,13 +547,15 @@ namespace RifleMagazineHandoff
         float RuntimeLength, FTransform& Visual, FVector& Velocity, FVector& Spin, bool bImpact=false)
     {
         const USkeletalMesh* Mesh=Weapon.GetSkeletalMeshAsset();
-        if (!Mesh || !Clip.GetSkeleton() || Clip.GetSkeleton()!=Mesh->GetSkeleton()) return false;
+        const USkeleton* Skel=Clip.GetSkeleton();
+        if (!Mesh || !Skel || Skel!=Mesh->GetSkeleton()) return false;
         const FReferenceSkeleton& Ref=Mesh->GetRefSkeleton();
+        const FReferenceSkeleton& SkelRef=Skel->GetReferenceSkeleton();
         const int32 Bone=Ref.FindBoneIndex(TEXT("WPN_SOCKET_Magazine"));
         if (Bone==INDEX_NONE) return false;
 
         constexpr double Step=1./60.;
-        const double At=FMath::Clamp(double(SourceNow),double(Release),double(Release)+Step);
+        const double At=FMath::Clamp(double(SourceNow),double(Release),double(Release)+0.5*Step);
         if (At+Step>Clip.GetPlayLength()) return false;
         const FTransform ToWorld=Weapon.GetComponentTransform();
         const auto PoseAt=[&](double Seconds)
@@ -553,8 +564,10 @@ namespace RifleMagazineHandoff
             FTransform Transform=FTransform::Identity;
             for (int32 I=Bone; I!=INDEX_NONE; I=Ref.GetParentIndex(I))
             {
+                const int32 SkelIdx=SkelRef.FindBoneIndex(Ref.GetBoneName(I));
+                const int32 TrackIdx=(SkelIdx!=INDEX_NONE) ? SkelIdx : I;
                 FTransform Local;
-                Clip.GetBoneTransform(Local,FSkeletonPoseBoneIndex(I),Time,false);
+                Clip.GetBoneTransform(Local,FSkeletonPoseBoneIndex(TrackIdx),Time,false);
                 Transform=Transform*Local;
             }
             return Mount*Transform*ToWorld;
@@ -648,9 +661,11 @@ void AFPSGAMECharacter::UpdateDrumDropVisual()
     const bool bSaigaBox = IsSaiga12KWeapon() && !bDrumInstalled && !bDrumVisual;
     const bool bAKBox = AKMMW19Assets::SupportsDefinition(ActiveInventoryWeaponDefinition)
         && !bDrumInstalled && !bDrumVisual && (MagazineAttachmentId.IsEmpty() || MagazineAttachmentId==TEXT("ext_mag"));
-    // Box/extended/polymer magazine handoff branch (all 8 large-drum weapons flow through the unified R5 drum handler below!).
+    // Box/extended/polymer/energy magazine handoff branch: ALL 4 M4-family rifles (M4A1, HK416, QBZ-191, M16A2)
+    // share RifleMagazineHandoff on BOTH tactical (f32..f39) and empty (f24..f31) reloads; all 8 large-drum
+    // weapons flow through the unified R5 drum handler below.
     const bool bHandoff = (IsReloading() || bDrumMagazineHidden) && !bDrumVisual
-        && (bAKBox || bSaigaBox || UsesM16Motion() || (!bPendingEmptyReload && M4A1MW19Assets::SupportsDefinition(ActiveInventoryWeaponDefinition)));
+        && (bAKBox || bSaigaBox || UsesM16Motion() || M4A1MW19Assets::SupportsDefinition(ActiveInventoryWeaponDefinition));
     if (bHandoff && AKMViewmodel && bInventoryWeaponReady && FirstPersonCamera)
     {
         // One owner for all three magazine sizes. Never run the generic

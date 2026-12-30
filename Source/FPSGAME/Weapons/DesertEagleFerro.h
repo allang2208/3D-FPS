@@ -6,6 +6,7 @@ class UGunsmithSystem;
 class USkeletalMesh;
 class USkinnedMeshComponent;
 class USkeletalMeshComponent;
+class UStaticMeshComponent;
 struct FColdSteelItem;
 struct FGunsmithStats;
 
@@ -68,10 +69,23 @@ namespace DesertEagleFerro
     inline constexpr auto ExtendedMag = TEXT("/Game/Weapons/DesertEagle/FerroMKIV_20261228/SM_Ferro_ExtMag.SM_Ferro_ExtMag");
     inline constexpr auto Diamond = TEXT("/Game/Weapons/DesertEagle/FerroMKIV_20261228/Materials/MI_DE50_Ferro_Diamond.MI_DE50_Ferro_Diamond");
     inline constexpr auto QuickDot = TEXT("/Game/Weapons/DesertEagle/FerroMKIV_20261228/Materials/MI_DE50_Ferro_QuickDot.MI_DE50_Ferro_QuickDot");
+    inline constexpr auto SaddleSlot = TEXT("M_DE50_RearSaddle");
+    inline constexpr auto SaddleFactory = TEXT("/Game/Weapons/DesertEagle/Gunsmith20261227/RearOptic_20261230/Materials/MI_DE50_RearSaddle_Factory.MI_DE50_RearSaddle_Factory");
+    inline constexpr auto SaddlePyre = TEXT("/Game/Weapons/DesertEagle/Gunsmith20261227/RearOptic_20261230/Materials/MI_DE50_RearSaddle_Pyre.MI_DE50_RearSaddle_Pyre");
+    inline constexpr auto SaddleFerro = TEXT("/Game/Weapons/DesertEagle/Gunsmith20261227/RearOptic_20261230/Materials/MI_DE50_RearSaddle_Ferro.MI_DE50_RearSaddle_Ferro");
+    inline const TCHAR* SaddlePathForBody(const FString& Body)
+    {
+        if (Body == Id) return SaddleFerro;
+        if (Body == TEXT("de50_sovereign_pyre")) return SaddlePyre;
+        return SaddleFactory;
+    }
     inline const TCHAR* DualMeshPath(int32 Side) { return Side ? DualLeftMeshPath : DualRightMeshPath; }
 
     bool IsMesh(const USkeletalMesh* Mesh);
+    bool HasSeats(const USkeletalMesh* Mesh);
     bool InstalledOnItem(const FColdSteelItem& Item, const UGunsmithSystem* Gunsmith);
+    void SetOpticSeat(USkeletalMeshComponent* Host, bool bActive);
+    void ApplyOpticSaddleFinish(UStaticMeshComponent* Optic, const USkeletalMeshComponent* Host);
     void ApplyFit(USkeletalMeshComponent* Host, const TMap<FString,FString>& Parts);
     uint8 SeatMask(const USkeletalMeshComponent* Source);
     void ApplySeatMask(USkinnedMeshComponent* Target, uint8 Mask);

@@ -1,0 +1,68 @@
+# Deferred local-host consumer patch: Source/FPSGAME/UI/ColdSteelShopModel.cpp
+# Reason: MagicShopMenu hook for ColdSteelShopCatalog::MagicShopSpecialModPlans (MagicShopMenu base resides in a separate local session)
+
+--- a/Source/FPSGAME/UI/ColdSteelShopModel.cpp (op 0.3)
++++ b/Source/FPSGAME/UI/ColdSteelShopModel.cpp
+-const FColdSteelResidentMenu MagicShopMenu = {
+-    MakeArrayView(MagicShopStock), TEXT("magicshop.buy"), TEXT("魔法用品商店"),
+-    TEXT("选购学徒长杖、魔法书、法师装束与魔力补给；法杖与装束请逐件购买。"),
+-    TEXT("请回到魔法用品商店柜台前再购买"),
+-    TEXT("请选择货架上的魔法用品（法杖与装束仅限逐件购买，药水与材料 1～99）")
+-};
++const FColdSteelResidentMenu MagicShopMenu = {
++    MakeArrayView(MagicShopStock), TEXT("magicshop.buy"), TEXT("魔法用品商店"),
++    TEXT("选购学徒长杖、魔法书、法师装束、通用改造设计图与魔力补给；装备与设计图请逐件购买。"),
++    TEXT("请回到魔法用品商店柜台前再购买"),
++    TEXT("请选择货架上的魔法用品（装备与设计图仅限逐件购买，药水与材料 1～99）"),
++    TEXT("craftplan.sell"), TEXT("收购设计图纸"), TEXT("拖入或右键背包中的装备或改造件设计图"),
++    TEXT("本店收购装备制作图纸与改造件设计图"), TEXT("此处仅收购装备制作图纸与改造件设计图"),
++    [](const FColdSteelItem& Item){return EquipmentPlans::IsPlan(Item.Definition)||ModificationPlans::IsPlan(Item.Definition)||AlchemyPlans::IsPlan(Item.Definition);},
++    nullptr,
++    &ColdSteelShopCatalog::MagicShopSpecialModPlans
++};
+
+--- a/Source/FPSGAME/UI/ColdSteelShopModel.cpp (op 0.5)
++++ b/Source/FPSGAME/UI/ColdSteelShopModel.cpp
+-bool UColdSteelShopModel::SellsSingleItem(const FColdSteelItem& Item) const
+-{
+-    if (SellsSingleItems() || IsAfternoonNotebook(Item)) return true;
+-    if (!IsMagicShop() && !IsTailorShop()) return false;
+-    const int64 StackCap = FMath::Max<int64>(1, FMath::RoundToInt64(Number(Item, TEXT("stack_max"), Number(Item, TEXT("maxStack"), 1.))));
+-    return StackCap <= 1;
+-}
++bool UColdSteelShopModel::SellsSingleItem(const FColdSteelItem& Item) const
++{
++    if (SellsSingleItems() || IsAfternoonNotebook(Item) || ModificationPlans::IsPlan(Item.Definition)) return true;
++    if (!IsMagicShop() && !IsTailorShop()) return false;
++    const int64 StackCap = FMath::Max<int64>(1, FMath::RoundToInt64(Number(Item, TEXT("stack_max"), Number(Item, TEXT("maxStack"), 1.))));
++    return StackCap <= 1;
++}
+
+--- a/Source/FPSGAME/UI/ColdSteelShopModel.cpp (op 0.8)
++++ b/Source/FPSGAME/UI/ColdSteelShopModel.cpp
+-        else if(MenuBuy)
+-        {
+-            const auto* Offer=SellerMenu->FindOffer(Id);
+-            if(!Offer||R.Count<1||R.Count>99||!R.TradeItems.IsEmpty())
+-            {Reason=SellerMenu->InvalidOffer;return false;}
+-            Item=Profile->CreateItem(Offer->Definition,1);
+-            const int64 StackCap=FMath::Max<int64>(1,FMath::RoundToInt64(Number(Item,TEXT("stack_max"),Number(Item,TEXT("maxStack"),1.))));
+-            const bool bSingleOnly=(SellerMenu==&GunshopMenu || SellerMenu==&StableTackMenu || ((SellerMenu==&MagicShopMenu || SellerMenu==&TailorShopMenu) && StackCap<=1));
+-            if((bSingleOnly || IsAfternoonNotebook(Item)) && R.Count!=1)
+-            {Reason=SellerMenu->InvalidOffer;return false;}
+-            if(R.Count>1)Item=Profile->CreateItem(Offer->Definition,R.Count);
+-            UnitPrice=Offer->Price(Item);
+-        }
++        else if(MenuBuy)
++        {
++            const TCHAR* MatchedDef=SellerMenu->FindOfferDefinition(Id);
++            if(!MatchedDef||R.Count<1||R.Count>99||!R.TradeItems.IsEmpty())
++            {Reason=SellerMenu->InvalidOffer;return false;}
++            Item=Profile->CreateItem(MatchedDef,1);
++            const int64 StackCap=FMath::Max<int64>(1,FMath::RoundToInt64(Number(Item,TEXT("stack_max"),Number(Item,TEXT("maxStack"),1.))));
++            const bool bSingleOnly=(SellerMenu==&GunshopMenu || SellerMenu==&StableTackMenu || ModificationPlans::IsPlan(Id) || ((SellerMenu==&MagicShopMenu || SellerMenu==&TailorShopMenu) && StackCap<=1));
++            if((bSingleOnly || IsAfternoonNotebook(Item)) && R.Count!=1)
++            {Reason=SellerMenu->InvalidOffer;return false;}
++            if(R.Count>1)Item=Profile->CreateItem(MatchedDef,R.Count);
++            UnitPrice=SellerMenu->OfferPrice(Id,Item);
++        }

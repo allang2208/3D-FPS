@@ -4,6 +4,7 @@
 #include "Components/Button.h"
 #include "Styling/SlateBrush.h"
 #include "Styling/SlateTypes.h"
+#include "ColdSteelShopCatalog.h"
 #include "ColdSteelShopModel.h"
 #include "ColdSteelShopWidget.generated.h"
 class UColdSteelHUDWidget;
@@ -50,6 +51,7 @@ private:
         FString Key, Name, Quality, Description;
         FString IconRecipe, CatalogIcon;
         int32 Page = 0, Cell = 0;
+        bool bLearned = false;
     };
     void Pack();
     bool CanShowHover() const;
@@ -94,6 +96,7 @@ public:
     bool ConfirmationContains(FVector2D Position) const;
     void CancelConfirmation();
     UColdSteelShopModel* ShopModel() const { return Model; }
+    FString BuyEmptyHint() const;
     void GridChanged(bool Sale, bool ResetQuantity = false);
     void ActivateGridItem(bool Sale);
 protected:
@@ -120,6 +123,13 @@ private:
     UFUNCTION() void NextBuyPage();
     UFUNCTION() void PreviousSalePage();
     UFUNCTION() void NextSalePage();
+    UFUNCTION() void SelectCategoryEquipment();
+    UFUNCTION() void SelectCategoryBlueprint();
+    UFUNCTION() void SelectCategoryMaterial();
+    UFUNCTION() void SelectCategoryConsumable();
+    UFUNCTION() void SelectCategoryOther();
+    void SelectBuyCategory(EColdSteelShopCategory Category, bool bUserAction);
+    void RefreshCategoryTabs();
     UPROPERTY(Transient) TObjectPtr<UColdSteelHUDWidget> HUD;
     UPROPERTY(Transient) TObjectPtr<UColdSteelShopModel> Model;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> ShopTitle;
@@ -145,6 +155,8 @@ private:
     UPROPERTY(Transient) TObjectPtr<UButton> SalePrevious;
     UPROPERTY(Transient) TObjectPtr<UButton> SaleNext;
     UPROPERTY(Transient) TObjectPtr<UBorder> BuyArea;
+    UPROPERTY(Transient) TArray<TObjectPtr<UButton>> BuyCategoryButtons;
+    UPROPERTY(Transient) TArray<TObjectPtr<UTextBlock>> BuyCategoryLabels;
     UPROPERTY(Transient) TObjectPtr<UBorder> SaleArea;
     UPROPERTY(Transient) TObjectPtr<USizeBox> SaleDivider;
     UPROPERTY(Transient) TObjectPtr<UHorizontalBox> SaleFooter;
@@ -155,4 +167,7 @@ private:
     UPROPERTY(Transient) TObjectPtr<UButton> CancelButton;
     FDelegateHandle Changed;
     FColdSteelShopQuote PendingQuote;
+    EColdSteelShopCategory ActiveBuyCategory = EColdSteelShopCategory::Equipment;
+    bool bUserPickedBuyCategory = false;
+    int32 BuyCategoryCounts[ColdSteelShopCatalog::CategoryCount] = {0, 0, 0, 0, 0};
 };

@@ -843,7 +843,8 @@ void AFPSGAMECharacter::InitializeWeaponVisuals(bool bPresentationOnly)
         {
             const FString Path = bMW19AKM
                 ? AKMMW19Assets::AnimationPath(ActiveInventoryWeaponDefinition, Clip)
-                : M4A1MW19Assets::AnimationPath(ActiveInventoryWeaponDefinition, Clip);
+                : M4A1MW19Assets::AnimationPath(ActiveInventoryWeaponDefinition, Clip,
+                    M4A1MW19Assets::IsExtendedBoxMagazineId(AppliedWeaponVisualParts.FindRef(TEXT("magazine"))));
             return LoadObject<UAnimSequence>(nullptr, *Path);
         };
         auto LoadMW19Grip = [this, bMW19AKM](const TCHAR* Family) -> UAnimSequence*
@@ -4451,7 +4452,8 @@ UAnimSequence* AFPSGAMECharacter::LoadAKMAnimation(const TCHAR* AssetName)
         else if (Clip.StartsWith(TEXT("equip"))) Clip = TEXT("draw");
         const FString Path = UsesMW19AKMMotion()
             ? AKMMW19Assets::AnimationPath(ActiveInventoryWeaponDefinition, *Clip)
-            : M4A1MW19Assets::AnimationPath(ActiveInventoryWeaponDefinition, *Clip);
+            : M4A1MW19Assets::AnimationPath(ActiveInventoryWeaponDefinition, *Clip,
+                M4A1MW19Assets::IsExtendedBoxMagazineId(AppliedWeaponVisualParts.FindRef(TEXT("magazine"))));
         return LoadObject<UAnimSequence>(nullptr, *Path);
     }
     if(IsTubeShotgunWeapon())

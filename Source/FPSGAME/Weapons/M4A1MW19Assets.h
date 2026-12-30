@@ -23,10 +23,19 @@ namespace M4A1MW19Assets
         return TEXT("M4A1");
     }
 
-    inline FString AnimationPath(const FString& Definition, const TCHAR* ClipName)
+    inline bool IsExtendedBoxMagazineId(const FString& MagId)
+    {
+        return MagId == TEXT("ext_mag")
+            || MagId == TEXT("m4a1_energy_accel_ext_magazine")
+            || MagId == TEXT("polymer_extended_magazine");
+    }
+
+    inline FString AnimationPath(const FString& Definition, const TCHAR* ClipName, bool bExtended = false)
     {
         const TCHAR* Fam = FamilyFolder(Definition);
-        return FString::Printf(TEXT("%s/%s/Animations/A_%s_MW19_%s.A_%s_MW19_%s"), Root, Fam, Fam, ClipName, Fam, ClipName);
+        const bool bExtReload = bExtended && (!FCString::Strcmp(ClipName, TEXT("reload")) || !FCString::Strcmp(ClipName, TEXT("reload_empty")));
+        const TCHAR* Suf = bExtReload ? TEXT("_ext") : TEXT("");
+        return FString::Printf(TEXT("%s/%s/Animations/A_%s_MW19_%s%s.A_%s_MW19_%s%s"), Root, Fam, Fam, ClipName, Suf, Fam, ClipName, Suf);
     }
 
     inline FString GripRefPath(const FString& Definition, const TCHAR* GripFamily)
