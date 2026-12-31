@@ -159,16 +159,17 @@ public:
 	virtual void FaceMonsterCombatTarget(APawn* Candidate, float Dt) override;
 
 	UPROPERTY(EditAnywhere, Category="Stats") FText DisplayName = FText::FromString(TEXT("钟尾棘蟒"));
-	UPROPERTY(EditAnywhere, Category="Stats") int32 Level = 9;
+	UPROPERTY(EditAnywhere, Category="Stats") int32 Level = 12;
 	UPROPERTY(EditAnywhere, Category="Stats") EMonsterRank Rank = EMonsterRank::Lord;
-	UPROPERTY(EditAnywhere, Category="Stats", Replicated) float MaxHealth = 2600.f;
-	UPROPERTY(VisibleAnywhere, Category="Stats", Replicated) float Health = 2600.f;
-	UPROPERTY(EditAnywhere, Category="Stats") int32 PhysicalDefense = 62;
-	UPROPERTY(EditAnywhere, Category="Stats") int32 MagicDefense = 48;
-	UPROPERTY(EditAnywhere, Category="Stats") int32 CriticalResistance = 28;
-	UPROPERTY(EditAnywhere, Category="Stats") float PhysicalAttack = 44.f;
-	UPROPERTY(EditAnywhere, Category="Stats") float MagicAttack = 38.f;
-	UPROPERTY(EditAnywhere, Category="Stats") int32 ExperienceReward = 1400;
+	UPROPERTY(EditAnywhere, Category="Stats", Replicated) float MaxHealth = 5800.f;
+	UPROPERTY(VisibleAnywhere, Category="Stats", Replicated) float Health = 5800.f;
+	UPROPERTY(EditAnywhere, Category="Stats") int32 PhysicalDefense = 80;
+	UPROPERTY(EditAnywhere, Category="Stats") int32 MagicDefense = 66;
+	UPROPERTY(EditAnywhere, Category="Stats") int32 CriticalResistance = 32;
+	UPROPERTY(EditAnywhere, Category="Stats") float PhysicalAttack = 92.f;
+	UPROPERTY(EditAnywhere, Category="Stats") float MagicAttack = 86.f;
+	UPROPERTY(EditAnywhere, Category="Stats") float DrumDamageMultiplier = 0.90f;
+	UPROPERTY(EditAnywhere, Category="Stats") int32 ExperienceReward = 1040;
 	UPROPERTY(EditAnywhere, Category="Bell", meta=(ClampMin="1")) float BellCooldown = 18.f;
 	UPROPERTY(EditAnywhere, Category="Bell", meta=(ClampMin="0")) float BellSlowSeconds = 5.f;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UMonsterCombatComponent> Combat;

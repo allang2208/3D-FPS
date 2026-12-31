@@ -91,18 +91,18 @@ template<> struct TStructOpsTypeTraits<FMothField> : TStructOpsTypeTraitsBase2<F
 };
 
 /**
- * 赤角飞蛾 (ACrimsonAntlerMoth — Lv6 精英级浮空虫兽):
+ * 赤角飞蛾 (ACrimsonAntlerMoth — Lv6 精英级巨型浮空虫兽 · R8 3× 体型与 2× 贴地悬停高度版):
  *
- * - 资产与形态：`SK_CrimsonAntlerMoth`（36 骨、3 级 Non-Nanite LOD、190.1 cm 翼展、+X 朝前、1.0 原生厘米标定），
- *   配合 `UCrimsonAntlerMothAnimInstance` 原生 C++ 状态机完整驱动全部 13 条 60 fps 动作。
+ * - 资产与形态：复用 `SK_CrimsonAntlerMoth`（36 骨、3 级 Non-Nanite LOD、+X 朝前、1.0 原生厘米母本）运行时 3.0× 缩放
+ *   （翼展 570.3 cm、体长 217.0 cm、本体高 351.4 cm），并叠加状态感知浮空抬升（+60 cm 世界高度，贴地巡飞净空翻倍至 ~96..142 cm；
+ *   近战下扑顺滑压低贴合玩家胸高，击倒/倒地/死亡顺滑归零 100% 贴地无悬空），配 `UCrimsonAntlerMothAnimInstance` 全 13 条 60 fps 动作。
  * - 认可寻路体系：完整实现 `IMonsterAIContract` + `UMonsterCharacterMovementComponent` + `UMonsterCombatComponent`
- *   + `AMonsterAIController`（自动兜底 `/Game/Monsters/AI/BT_Monster`），零硬编码接入四层防卡死 NavMesh / LocalBypass /
- *   ContextSteering 追击、友军透明索敌、冰墙/村防破障与冰冻/石化/破韧/弹反统一打断。
- * - 认可玩家↔怪物体积互斥体系：保持紧凑 `38×88 cm` NavMesh 根胶囊（不卡门洞走廊），在 `UEntityContactSubsystem`
- *   注册 3 珠胸翼包络与客户端独占 `HeadCamShield`；突进招式走 `ClampMeleeLungeDelta()` 防穿身，近战命中与停步距离均走
- *   `ComputeEnvelopeAwareHitReach()` / `ComputeMinCombatStopRange()` 防空挥，死亡当帧注销。
- * - R7 uses the shared unarmed / tool / long reach bases once. Contact offsets,
- *   root travel and spell ranges remain physical centimetres. See MothStroke.h.
+ *   + `AMonsterAIController`（自动兜底 `/Game/Monsters/AI/BT_Monster`），物理胶囊 62×148 cm 并通过 `ConfigureWideBodyStairs(62, 204)`
+ *   显式绑定 `HandBrain` 导航规格，接入四层防卡死寻路、友军透明索敌、冰墙/村防破障与控制打断。
+ * - 认可玩家↔怪物体积互斥体系：在 `UEntityContactSubsystem` 注册 3× 胸翼 3 珠重型包络与客户端独占 3× 缩放 `HeadCamShield`/`TorsoCamShield`；
+ *   突进走 `ClampMeleeLungeDelta()` 防穿身，近战命中与停距走 `ComputeEnvelopeAwareHitReach()` / `ComputeMinCombatStopRange()` 防空挥，死亡当帧注销。
+ * - 统一动作与攻距时钟：全部攻击/受创/倒地/死亡采用统一 `ActionPlayRate`（默认 0.82× 巨兽重量感）与剪辑秒合同，
+ *   所有近战触发距、突进行程、命中半径、特效尺度与提前量均按 3× 实测骨架与 15..240 Hz 零空挥不变量同步标定。见 MothStroke.h。
  */
 UCLASS(Blueprintable, Placeable)
 class FPSGAME_API ACrimsonAntlerMoth : public ACharacter, public IMonsterAIContract
@@ -182,7 +182,7 @@ public:
 	virtual void FinishMonsterHitReaction() override;
 	virtual void CancelMonsterAttack() override;
 	virtual void FaceMonsterCombatTarget(APawn* Candidate, float DeltaSeconds) override;
-	virtual float GetMonsterVerticalTolerance() const override { return 185.f; }
+	virtual float GetMonsterVerticalTolerance() const override { return 260.f; }
 	virtual bool HasMonsterCloseSight(APawn* Target) const override;
 	virtual float GetMonsterStopHoldGrace() const override;
 	virtual bool UsesMonsterOmniSight() const override { return false; }
@@ -192,97 +192,102 @@ public:
 	virtual bool TryStartMonsterKnockdown(APawn* Attacker, const FVector& LaunchVelocity, float DownSeconds) override;
 	virtual void ExtendMonsterKnockdownControl(float Seconds) override;
 
-	// ── Core Stats & Profile (Lv6 Elite: 赤角飞蛾) ────────────────────────
+	// ── Core Stats & Profile (Lv10 Lord: 赤角飞蛾, HedgeMaze T8 ×2 +50%~100% over MineCavern) ──
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") FText DisplayName = FText::FromString(TEXT("赤角飞蛾"));
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") int32 Level = 6;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") EMonsterRank Rank = EMonsterRank::Elite;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats", Replicated) float MaxHealth = 680.f;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CrimsonAntlerMoth|Stats", Replicated) float Health = 680.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") int32 PhysicalDefense = 34;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") int32 MagicDefense = 46;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") int32 CriticalResistance = 20;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") float PhysicalAttack = 25.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") float MagicAttack = 28.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") int64 ExperienceReward = 340;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") int32 Level = 10;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") EMonsterRank Rank = EMonsterRank::Lord;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats", Replicated) float MaxHealth = 3200.f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CrimsonAntlerMoth|Stats", Replicated) float Health = 3200.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") int32 PhysicalDefense = 54;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") int32 MagicDefense = 68;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") int32 CriticalResistance = 28;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") float PhysicalAttack = 80.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") float MagicAttack = 84.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") int64 ExperienceReward = 560;
 
-	// ── Locomotion, Standard Distances & Cadence ──────────────────────────
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|AI", meta = (Units = "cm")) float AggroRange = 2100.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|AI", meta = (Units = "cm")) float LeashRange = 3800.f;
-	/** Pursuit stand-off stays inside the unarmed start gate. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|AI", meta = (Units = "cm")) float StopRange = MothStroke::Short - 40.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|AI", meta = (Units = "cm/s")) float PatrolWalkSpeed = 195.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|AI", meta = (Units = "cm/s")) float ChaseMoveSpeed = 385.f;
-	/** Global normal melee attack recovery interval so basic attacks maintain crisp readable spacing. */
+	// ── Locomotion, Scale, Hover Altitude & Cadence (R8 3x Giant + 2x Flight Clearance) ──
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Scale", meta = (ClampMin = "0.5", ClampMax = "6.0")) float BodyScale = MothStroke::BodyScale;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Scale", meta = (Units = "cm", ClampMin = "0.0", ClampMax = "240.0")) float AirborneHoverLiftWorldCm = MothStroke::AirborneHoverLiftWorldCm;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Scale", meta = (ClampMin = "0.45", ClampMax = "1.5")) float ActionPlayRate = MothStroke::ActionPlayRate;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Scale", meta = (ClampMin = "0.50", ClampMax = "1.5")) float ControlReactPlayRate = MothStroke::ControlReactPlayRate;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|AI", meta = (Units = "cm")) float AggroRange = 2800.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|AI", meta = (Units = "cm")) float LeashRange = 5200.f;
+	/** Pursuit stand-off stays well outside 3x thorax envelope (168 cm floor) and inside AntlerRam stationary reach (360 cm). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|AI", meta = (Units = "cm")) float StopRange = 315.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|AI", meta = (Units = "cm/s")) float PatrolWalkSpeed = 285.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|AI", meta = (Units = "cm/s")) float ChaseMoveSpeed = 540.f;
+	/** Global normal melee attack recovery interval so giant attacks maintain crisp readable spacing. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|AI", meta = (Units = "s", ClampMin = "0.2")) float NormalAttackInterval = 1.65f;
 	/** Global cooldown shared between special skills (WingGust / Lullaby) to avoid oppressive back-to-back casting. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|AI", meta = (Units = "s", ClampMin = "0.5")) float SkillGlobalCooldown = 3.00f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|AI", meta = (Units = "s")) float HitReactDuration = 0.60f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|AI", meta = (Units = "s")) float HitReactDuration = 0.70f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|AI", meta = (Units = "s")) float KnockdownFallDuration = 1.20f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|AI", meta = (Units = "s")) float DefaultDownLoopSeconds = 1.80f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|AI", meta = (Units = "s")) float DefaultDownLoopSeconds = 2.00f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|AI", meta = (Units = "s")) float KnockdownRecoverDuration = 1.40f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|AI", meta = (Units = "s")) float CorpseSeconds = 14.f;
 
-	// ── Normal Attack 1: Attack_AntlerRam (贴身赤角重撞 · 1.20s · UnarmedMelee 145->217.5 cm standard) ──
+	// ── Normal Attack 1: Attack_AntlerRam (贴身赤角重撞 · 1.20s clip @ 0.82x = 1.46s · 3x antler reach 308+42 cm) ──
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|AntlerRam", meta = (Units = "cm")) float AntlerRamTriggerRange = MothStroke::Short;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|AntlerRam", meta = (Units = "cm")) float AntlerRamHitRange = MothStroke::Short - 45.f; // extension spent by first contact
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|AntlerRam") float AntlerRamHalfArcDeg = 48.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|AntlerRam") float AntlerRamDamageMultiplier = 1.15f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|AntlerRam", meta = (Units = "cm")) float AntlerRamHitRange = 360.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|AntlerRam") float AntlerRamHalfArcDeg = 50.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|AntlerRam") float AntlerRamDamageMultiplier = 1.25f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|AntlerRam", meta = (Units = "s")) float AntlerRamCooldown = 3.20f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|AntlerRam", meta = (Units = "s")) float AntlerRamDuration = 1.20f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|AntlerRam", meta = (Units = "s")) float AntlerRamHitStart = 0.45f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|AntlerRam", meta = (Units = "s")) float AntlerRamHitEnd = 0.54f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|AntlerRam", meta = (Units = "cm/s")) float AntlerRamLungeSpeed = 460.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|AntlerRam", meta = (Units = "cm/s")) float AntlerRamKnockbackSpeed = 420.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|AntlerRam", meta = (Units = "cm/s")) float AntlerRamKnockbackLift = 165.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|AntlerRam", meta = (Units = "cm/s")) float AntlerRamLungeSpeed = 900.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|AntlerRam", meta = (Units = "cm/s")) float AntlerRamKnockbackSpeed = 480.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|AntlerRam", meta = (Units = "cm/s")) float AntlerRamKnockbackLift = 175.f;
 
-	// ── Normal Attack 2: Attack_MeleeSweep (贴身翼爪横扫二连 · 1.40s · ToolMelee 175->262.5 cm standard · ±82° anti-flank) ──
+	// ── Normal Attack 2: Attack_MeleeSweep (贴身翼爪横扫二连 · 1.40s clip @ 0.82x = 1.71s · 3x wing reach 400..430+42 cm · ±84° anti-flank) ──
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|MeleeSweep", meta = (Units = "cm")) float MeleeSweepTriggerRange = MothStroke::Sweep;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|MeleeSweep", meta = (Units = "cm")) float MeleeSweepHitRange = MothStroke::Sweep - MothStroke::FirstStep + 12.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|MeleeSweep") float MeleeSweepHalfArcDeg = 82.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|MeleeSweep", meta = (Units = "cm")) float MeleeSweepHitRange = 445.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|MeleeSweep") float MeleeSweepHalfArcDeg = 84.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|MeleeSweep") float MeleeSweepHit1DamageMultiplier = 0.85f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|MeleeSweep") float MeleeSweepHit2DamageMultiplier = 1.10f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|MeleeSweep") float MeleeSweepHit2DamageMultiplier = 1.15f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|MeleeSweep", meta = (Units = "s")) float MeleeSweepCooldown = 4.00f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|MeleeSweep", meta = (Units = "s")) float MeleeSweepDuration = 1.40f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|MeleeSweep", meta = (Units = "s")) float MeleeSweepHit1Time = 0.38f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|MeleeSweep", meta = (Units = "s")) float MeleeSweepHit2Time = 0.78f;
 
-	// ── Normal Attack 3: Attack_Dive (中近距掠袭爪斩 · 1.30s · long melee plus bounded pounce) ──
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|Dive", meta = (Units = "cm")) float DiveMinRange = MothStroke::Long - 40.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|Dive", meta = (Units = "cm")) float DiveMaxRange = MothStroke::Long + 145.f; // committed gap-closing portion of the pounce
+	// ── Normal Attack 3: Attack_Dive (中近距掠袭爪斩 · 1.30s clip @ 0.82x = 1.59s · 3x pounce 440..780 cm, 406 cm stroke) ──
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|Dive", meta = (Units = "cm")) float DiveMinRange = 440.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|Dive", meta = (Units = "cm")) float DiveMaxRange = 780.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|Dive", meta = (Units = "cm")) float DiveHitRange = MothStroke::Long;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|Dive") float DiveHalfArcDeg = 58.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|Dive") float DiveDamageMultiplier = 1.20f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|Dive") float DiveHalfArcDeg = 60.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|Dive") float DiveDamageMultiplier = 1.40f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|Dive", meta = (Units = "s")) float DiveCooldown = 5.20f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|Dive", meta = (Units = "s")) float DiveDuration = 1.30f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|Dive", meta = (Units = "s")) float DiveHitStart = 0.58f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|Dive", meta = (Units = "s")) float DiveHitEnd = 0.71f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|Dive", meta = (Units = "cm/s")) float DiveLungeSpeed = 840.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Combat|Dive", meta = (Units = "cm/s")) float DiveLungeSpeed = 1450.f;
 
-	// ── Skill 1: Attack_WingGust (中距技能：绯尘翼风 + 动态落点滞留眠雾 · 1.40s · CD 9.5s · MediumLobMin 320+ standard) ──
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust", meta = (Units = "cm")) float WingGustMinRange = FMath::Max(340.f, MonsterCombatTuning::MediumLobMinRange);
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust", meta = (Units = "cm")) float WingGustMaxRange = FMath::Min(760.f, MonsterCombatTuning::MediumLobMaxRange - 80.f);
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust", meta = (Units = "cm")) float WingGustConeRange = FMath::Min(840.f, MonsterCombatTuning::MediumLobMaxRange);
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust") float WingGustHalfArcDeg = 42.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust") float WingGustPrimaryDamageMultiplier = 1.05f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust") float WingGustFollowupDamageMultiplier = 0.60f;
+	// ── Skill 1: Attack_WingGust (中距技能：绯尘翼风 + 动态落点滞留眠雾 · 1.40s clip @ 0.82x = 1.71s · CD 9.5s) ──
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust", meta = (Units = "cm")) float WingGustMinRange = 520.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust", meta = (Units = "cm")) float WingGustMaxRange = 1180.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust", meta = (Units = "cm")) float WingGustConeRange = 1320.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust") float WingGustHalfArcDeg = 46.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust") float WingGustPrimaryDamageMultiplier = 1.15f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust") float WingGustFollowupDamageMultiplier = 0.65f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust", meta = (Units = "s")) float WingGustCooldown = 9.50f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust", meta = (Units = "s")) float WingGustDuration = 1.40f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust", meta = (Units = "s")) float WingGustVfxTime = 0.45f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust", meta = (Units = "s")) float WingGustPrimaryHitTime = 0.55f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust", meta = (Units = "s")) float WingGustFollowupHitTime = 0.96f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust", meta = (Units = "cm/s")) float WingGustKnockbackSpeed = 520.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust", meta = (Units = "cm/s")) float WingGustKnockbackSpeed = 580.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust", meta = (Units = "s")) float WingGustSlowSeconds = 4.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust", meta = (ClampMin = "0.05", ClampMax = "0.80")) float WingGustSlowPercent = 0.35f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust", meta = (Units = "s")) float WingGustMistDuration = 2.80f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust", meta = (Units = "cm")) float WingGustMistRadius = 260.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust", meta = (Units = "cm")) float WingGustMistRadius = 420.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust", meta = (Units = "s")) float WingGustMistTickInterval = 0.65f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust") float WingGustMistTickDamage = 6.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|WingGust") float WingGustMistTickDamageMultiplier = 0.20f;
 
-	// ── Skill 2: Skill_Lullaby (中远距技能：琥珀催眠礼赞 × 提前量引导 + 弱点击落 · 2.00s · CD 14.5s · MediumLobMax 1600 standard) ──
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|Lullaby", meta = (Units = "cm")) float LullabyMinRange = FMath::Max(460.f, MonsterCombatTuning::MediumLobMinRange);
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|Lullaby", meta = (Units = "cm")) float LullabyMaxRange = FMath::Min(1380.f, MonsterCombatTuning::MediumLobMaxRange - 80.f);
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|Lullaby", meta = (Units = "cm")) float LullabyWaveRange = FMath::Min(1520.f, MonsterCombatTuning::MediumLobMaxRange);
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|Lullaby") float LullabyHalfArcDeg = 36.f;
+	// ── Skill 2: Skill_Lullaby (中远距技能：琥珀催眠礼赞 × 提前量引导 + 弱点击落 · 2.00s clip @ 0.82x = 2.44s · CD 14.5s) ──
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|Lullaby", meta = (Units = "cm")) float LullabyMinRange = 760.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|Lullaby", meta = (Units = "cm")) float LullabyMaxRange = 1950.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|Lullaby", meta = (Units = "cm")) float LullabyWaveRange = 2160.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|Lullaby") float LullabyHalfArcDeg = 38.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|Lullaby") float LullabyDamageMultiplier = 1.35f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|Lullaby", meta = (Units = "s")) float LullabyCooldown = 14.50f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|Lullaby", meta = (Units = "s")) float LullabyDuration = 2.00f;
@@ -292,7 +297,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|Lullaby", meta = (Units = "s")) float LullabySlowSeconds = 5.00f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|Lullaby", meta = (ClampMin = "0.05", ClampMax = "0.80")) float LullabySlowPercent = 0.35f;
 	/** Cumulative weakpoint damage on exposed amber chest/head during channel required to shatter Lullaby into Knockdown! */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|Lullaby") float LullabyInterruptDamageThreshold = 120.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|Lullaby") float LullabyInterruptDamageThreshold = 240.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Skills|Lullaby", meta = (Units = "s")) float LullabyInterruptDownSeconds = 2.40f;
 
 	// ── Components & Replicated State ─────────────────────────────────────
@@ -309,8 +314,10 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Replicated, Category = "CrimsonAntlerMoth|State")
 	TWeakObjectPtr<APawn> TrackedTarget;
 
-	// Shared time cursor for authored landing phases, including control pauses.
-	float MotionAge() const { return StateElapsed; }
+	// Shared clip-space time cursor for authored combat/landing phases, including control pauses.
+	float ActionRateForState(ECrimsonAntlerMothState InState) const;
+	float MotionAge() const { return StateElapsed * ActionRateForState(State); }
+	float GetAirborneHoverLiftMeshCm() const { return AirborneHoverLiftWorldCm / FMath::Max(0.25f, BodyScale); }
 
 	// Diagnostic readouts for automated audits / tuning
 	float GetNormalAttackIntervalLeft() const { return NormalAttackIntervalLeft; }
@@ -419,7 +426,7 @@ protected:
 	bool bStrokeLocked = false;
 	mutable bool bCachedCanAdvance = false;
 	float LullabyWeakpointDamageTaken = 0.f;
-	float PendingMistZoneForwardDist = 320.f;
+	float PendingMistZoneForwardDist = 560.f;
 	TSet<TWeakObjectPtr<AActor>> ActiveSwingHitSet;
 
 	UPROPERTY(Replicated) FMothField Front;

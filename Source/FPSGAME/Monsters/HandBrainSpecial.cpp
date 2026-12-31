@@ -191,7 +191,7 @@ void AHandBrainMonster::SweepContacts(float Phase)
             FMath::SegmentDistToSegmentSafe(Elbow,Fist,Center-Extent,Center+Extent,OnArm,OnBody);
             if(FVector::DistSquared(OnArm,OnBody)>FMath::Square(26.f+R)||!CanSee(P,Origin))continue;
             SpecialVictims.Add(P);
-            const float Applied=UGameplayStatics::ApplyDamage(P,PhysicalAttack*.9f,GetController(),this,UHandBrainSweepDamage::StaticClass());
+            const float Applied=UGameplayStatics::ApplyDamage(P,FMath::Max(0.f,PhysicalAttack*SweepDamageMultiplier),GetController(),this,UHandBrainSweepDamage::StaticClass());
             ConfirmContact(P,SlamSound,Applied,false);
             if(State!=EHandBrainState::SweepRight&&State!=EHandBrainState::SweepLeft)return;
             if(Applied>0.f&&MonsterTargeting::IsLivingOpponent(P)&&MonsterTargeting::ContactBody(P)==P)
@@ -294,7 +294,7 @@ void AHandBrainMonster::ClosePalm(const FVector& Point)
             RangedAttackQuery::LineTraceTest(GetWorld(),this,Point+FVector(0,0,20),Center,ECC_Visibility,Q))continue;
         SpecialVictims.Add(P);
         AttackCast.Consumed.AddUnique(P);
-        const float Applied=UGameplayStatics::ApplyDamage(P,MagicAttack*1.2f,GetController(),this,UHandBrainSealDamage::StaticClass());
+        const float Applied=UGameplayStatics::ApplyDamage(P,FMath::Max(0.f,MagicAttack*SealDamageMultiplier),GetController(),this,UHandBrainSealDamage::StaticClass());
         ConfirmContact(P,SlamSound,Applied,true);
         if(State!=EHandBrainState::Grasp)return;
         if(Applied<=0.f)continue;

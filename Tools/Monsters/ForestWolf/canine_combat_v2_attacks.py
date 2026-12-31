@@ -380,22 +380,30 @@ def build_attack_quick_bite_v3(rig: WolfRigModel) -> tuple[dict[str, np.ndarray]
 
     def _y_wave(uu):
         return aperiodic_keys_curve(uu, [
-            (0.000,  0.0), (0.175, -12.0), (0.325, +14.0), (0.465, -26.0),
-            (0.610, +20.0), (0.780,  -4.0), (0.935,   0.0), (1.000,   0.0),
-        ], sigma=0.45)
+            (0.000,  0.0), (0.175, -10.0), (0.325, +12.0), (0.465, -20.0),
+            (0.610, +16.0), (0.780,  -3.0), (0.935,   0.0), (1.000,   0.0),
+        ], sigma=0.48)
 
     def _r_wave(uu):
         return aperiodic_keys_curve(uu, [
-            (0.000,  0.0), (0.175, -8.0), (0.330, +12.0), (0.470, -18.0),
-            (0.620, +14.0), (0.810,  0.0), (1.000,   0.0),
-        ], sigma=0.45)
+            (0.000,  0.0), (0.175, -8.0), (0.330, +12.0), (0.470, -16.0),
+            (0.620, +12.0), (0.810,  0.0), (1.000,   0.0),
+        ], sigma=0.48)
 
-    neck_strike = aperiodic_keys_curve(u_nk, [
-        (0.000, +5.0), (0.175, +1.0), (0.330, +26.0), (0.490, +18.0),
-        (0.790, +6.0), (1.000, +5.0),
-    ], sigma=0.48)
-    # Upper-snout predatory flare (-8 deg pitch lifts upper jaw so full 68-deg fang gape is crystal-clear in 1P!)
-    snout_flare = -8.5 * aperiodic_pulse(t_s, 0.195, 0.085, 0.065)
+    # Vestibulo-collic 1P camera-lock: keep proven 0-clamp torso/limb kinematics intact, while neck+head compensate
+    # torso pitch and crane UP smoothly to aim snout (+22..+26 deg) & wide-open 68-deg fangs straight at standing 1P camera!
+    # (Rest snout is -15.7 deg -> target world head pitch_down = -15.7 - desired_elev_up)
+    chest_pitch_est = (_p_wave(u) + 0.28 * _a_wave(u_s1) + 0.38 * _a_wave(u_s2)
+                       + 0.34 * _a_wave(u_s3) - 0.22 * _p_wave(u_ch) + 2.0)
+    desired_snout_up = aperiodic_keys_curve(t_s, [
+        (0.000,  -8.0), (0.095, +18.0), (0.195, +26.0), (0.310, +25.0),
+        (0.450, +20.0), (0.600, +12.0), (0.740,  -4.0), (dur,  -14.0),
+    ], sigma=0.65)
+    # Total pitch_down delta needed across neck_01 + neck_02 + head so snout aims at +desired_snout_up deg:
+    # (rest snout is -15.7 deg => head_world_pitch_down = -15.7 - desired_snout_up)
+    total_neck_head_pd = np.clip((-15.7 - desired_snout_up) - chest_pitch_est, -56.0, +10.0)
+    torso_yaw_est = (0.04 * _y_wave(u) + 0.06 * _y_wave(u_s1) + 0.08 * _y_wave(u_s2)
+                     + 0.09 * _y_wave(u_s3) + 0.10 * _y_wave(u_ch))
 
     torso_loc = {
         "pelvis":   world_euler_rot(_p_wave(u), 0.04 * _y_wave(u), 0.04 * _r_wave(u)),
@@ -403,9 +411,9 @@ def build_attack_quick_bite_v3(rig: WolfRigModel) -> tuple[dict[str, np.ndarray]
         "spine_02": world_euler_rot(_a_wave(u_s2) * 0.38, 0.08 * _y_wave(u_s2), 0.07 * _r_wave(u_s2)),
         "spine_03": world_euler_rot(_a_wave(u_s3) * 0.34, 0.09 * _y_wave(u_s3), 0.08 * _r_wave(u_s3)),
         "chest":    world_euler_rot(-0.22 * _p_wave(u_ch) + 2.0, 0.10 * _y_wave(u_ch), 0.09 * _r_wave(u_ch)),
-        "neck_01":  world_euler_rot(neck_strike * 0.62 - 0.24 * _p_wave(u_nk), 0.21 * _y_wave(u_nk), 0.21 * _r_wave(u_nk)),
-        "neck_02":  world_euler_rot(neck_strike * 0.38 - 0.14 * _p_wave(u_nk), 0.21 * _y_wave(u_nk), 0.22 * _r_wave(u_nk)),
-        "head":     world_euler_rot(-neck_strike * 0.80 + snout_flare, 0.21 * _y_wave(u_hd), 0.24 * _r_wave(u_hd)),
+        "neck_01":  world_euler_rot(total_neck_head_pd * 0.30, -0.25 * torso_yaw_est, 0.18 * _r_wave(u_nk)),
+        "neck_02":  world_euler_rot(total_neck_head_pd * 0.30, -0.35 * torso_yaw_est, 0.20 * _r_wave(u_nk)),
+        "head":     world_euler_rot(total_neck_head_pd * 0.40, -0.40 * torso_yaw_est + 0.22 * _y_wave(u_hd), 0.24 * _r_wave(u_hd)),
     }
     w_pos, w_delta = rig.eval_torso_fk(n, pelvis_off, torso_loc)
 
@@ -543,10 +551,14 @@ def build_attack_claw_v32(rig: WolfRigModel) -> tuple[dict[str, np.ndarray], dic
     roll_mid = _slash_roll(_shift_t(t_s, 0.015, dur))
     roll_top = _slash_roll(_shift_t(t_s, 0.030, dur))
 
-    neck_fwd = aperiodic_keys_curve(u, [
-        (0.000,  +5.0), (0.160, +10.0), (0.235, +12.5), (0.345, +21.0),
-        (0.505, +14.5), (0.800,  +6.0), (0.950,  +5.0), (1.000,  +5.0),
-    ], sigma=0.55)
+    # Proud roaring claw cleave: keep proven 0-clamp body & paw-slash mechanics while vestibulo-collic neck+head lift
+    # keeps snout & 66-deg snarling jaws aimed straight UP (+22..+26 deg) into 1P camera throughout windup & cleave!
+    chest_pitch_est = pel_pitch + sp_arch + (2.5 - 0.18 * pel_pitch)
+    desired_snout_up = aperiodic_keys_curve(t_s, [
+        (0.000,  -8.0), (0.115, +18.0), (0.230, +25.5), (0.360, +25.0),
+        (0.500, +19.0), (0.670,  +8.0), (0.820,  -6.0), (dur,  -14.0),
+    ], sigma=0.68)
+    total_neck_head_pd = np.clip((-15.7 - desired_snout_up) - chest_pitch_est, -56.0, +10.0)
     chest_yaw_est = 0.10 * yaw_lead + 0.16 * yaw_lead + 0.22 * yaw_mid + 0.24 * yaw_mid + 0.28 * yaw_top
     chest_roll_est = 0.12 * roll_lead + 0.16 * roll_lead + 0.20 * roll_mid + 0.24 * roll_mid + 0.28 * roll_top
 
@@ -556,9 +568,9 @@ def build_attack_claw_v32(rig: WolfRigModel) -> tuple[dict[str, np.ndarray], dic
         "spine_02": world_euler_rot(sp_arch * 0.38, 0.22 * yaw_mid,  0.20 * roll_mid),
         "spine_03": world_euler_rot(sp_arch * 0.36, 0.24 * yaw_mid,  0.24 * roll_mid),
         "chest":    world_euler_rot(2.5 - 0.18 * pel_pitch, 0.28 * yaw_top, 0.28 * roll_top),
-        "neck_01":  world_euler_rot(neck_fwd * 0.62 - 0.42 * pel_pitch, -0.28 * chest_yaw_est, -0.24 * chest_roll_est),
-        "neck_02":  world_euler_rot(neck_fwd * 0.38 - 0.26 * pel_pitch, -0.32 * chest_yaw_est, -0.26 * chest_roll_est),
-        "head":     world_euler_rot(-neck_fwd * 0.88 - 0.14 * pel_pitch, -0.32 * chest_yaw_est, -0.32 * chest_roll_est),
+        "neck_01":  world_euler_rot(total_neck_head_pd * 0.30, -0.32 * chest_yaw_est, -0.26 * chest_roll_est),
+        "neck_02":  world_euler_rot(total_neck_head_pd * 0.30, -0.34 * chest_yaw_est, -0.28 * chest_roll_est),
+        "head":     world_euler_rot(total_neck_head_pd * 0.40, -0.34 * chest_yaw_est, -0.32 * chest_roll_est),
     }
     w_pos, w_delta = rig.eval_torso_fk(n, pelvis_off, torso_loc)
 
@@ -672,8 +684,8 @@ def build_attack_claw_v32(rig: WolfRigModel) -> tuple[dict[str, np.ndarray], dic
         metrics[pk] = met
 
     jaw_open = aperiodic_keys_curve(t_s, [
-        (0.000, 12.0), (0.095, 44.0), (0.155, 60.0), (0.260, 62.0), (0.355, 58.0),
-        (0.445, 16.0), (0.640, 12.0), (0.820,  5.0), (dur, 4.0),
+        (0.000, 14.0), (0.095, 48.0), (0.155, 64.0), (0.260, 66.0), (0.375, 62.0),
+        (0.475, 22.0), (0.640, 14.0), (0.820,  5.0), (dur, 4.0),
     ], sigma=0.68)
     ear_pin = aperiodic_keys_curve(u, [
         (0.000, 6.0), (0.145, 28.0), (0.280, 34.0), (0.500, 26.0), (0.800, 10.0), (1.000, 6.0),
@@ -741,35 +753,37 @@ def build_er_double_snap_bite_v2(rig: WolfRigModel) -> tuple[dict[str, np.ndarra
 
     def _yaw_wave(uu):
         return aperiodic_keys_curve(uu, [
-            (0.000,   0.0), (0.145, -34.0), (0.275, +34.0), (0.415, +30.0),
-            (0.560, -36.0), (0.685, -20.0), (0.820,  +4.0), (0.940,   0.0), (1.000, 0.0),
-        ], sigma=0.44)
+            (0.000,   0.0), (0.145, -28.0), (0.275, +28.0), (0.415, +24.0),
+            (0.560, -30.0), (0.685, -16.0), (0.820,  +4.0), (0.940,   0.0), (1.000, 0.0),
+        ], sigma=0.45)
 
     def _roll_wave(uu):
         return aperiodic_keys_curve(uu, [
-            (0.000,   0.0), (0.145, -18.0), (0.275, +22.0), (0.415, +18.0),
-            (0.560, -24.0), (0.710,  -8.0), (0.910,   0.0), (1.000,   0.0),
-        ], sigma=0.45)
+            (0.000,   0.0), (0.145, -16.0), (0.275, +20.0), (0.415, +16.0),
+            (0.560, -22.0), (0.710,  -8.0), (0.910,   0.0), (1.000,   0.0),
+        ], sigma=0.46)
 
-    neck_reach = aperiodic_keys_curve(u_nk, [
-        (0.000,  +5.0), (0.145,  -5.0), (0.265, +27.0), (0.410,  +2.0),
-        (0.550, +29.0), (0.710, +13.0), (0.920,  +5.0), (1.000,  +5.0),
-    ], sigma=0.46)
-    # Upper-snout predatory lift right before Bite 1 (0.19s) & Bite 2 (0.48s) so full open fangs face 1P camera!
-    snout_flare = -9.0 * np.maximum(
-        aperiodic_pulse(t_s, 0.195, 0.075, 0.060),
-        aperiodic_pulse(t_s, 0.485, 0.075, 0.060),
-    )
+    # Double-beat vestibulo-collic camera-lock: keep 0-clamp torso/limb drive intact, while neck+head crane UP
+    # smoothly onto standing 1P camera (+22..+26 deg) on BOTH Bite 1 & Bite 2 and counter-lock yaw onto camera!
+    chest_pitch_est = (_pitch_wave(u) + 0.28 * _arch_wave(u_s1) + 0.38 * _arch_wave(u_s2)
+                       + 0.34 * _arch_wave(u_s3) - 0.22 * _pitch_wave(u_ch) + 2.0)
+    desired_snout_up = aperiodic_keys_curve(t_s, [
+        (0.000,  -8.0), (0.105, +20.0), (0.215, +26.0), (0.340, +22.0),
+        (0.450, +23.5), (0.560, +26.5), (0.700, +18.0), (0.860,  +4.0), (0.970, -10.0), (dur, -14.0),
+    ], sigma=0.62)
+    total_neck_head_pd = np.clip((-15.7 - desired_snout_up) - chest_pitch_est, -56.0, +10.0)
 
+    torso_yaw_est = (0.05 * _yaw_wave(u) + 0.06 * _yaw_wave(u_s1) + 0.08 * _yaw_wave(u_s2)
+                     + 0.09 * _yaw_wave(u_s3) + 0.10 * _yaw_wave(u_ch))
     torso_loc = {
         "pelvis":   world_euler_rot(_pitch_wave(u), 0.05 * _yaw_wave(u), 0.05 * _roll_wave(u)),
         "spine_01": world_euler_rot(_arch_wave(u_s1) * 0.28, 0.06 * _yaw_wave(u_s1), 0.06 * _roll_wave(u_s1)),
         "spine_02": world_euler_rot(_arch_wave(u_s2) * 0.38, 0.08 * _yaw_wave(u_s2), 0.08 * _roll_wave(u_s2)),
         "spine_03": world_euler_rot(_arch_wave(u_s3) * 0.34, 0.09 * _yaw_wave(u_s3), 0.09 * _roll_wave(u_s3)),
         "chest":    world_euler_rot(-0.22 * _pitch_wave(u_ch) + 2.0, 0.10 * _yaw_wave(u_ch), 0.10 * _roll_wave(u_ch)),
-        "neck_01":  world_euler_rot(neck_reach * 0.62 - 0.24 * _pitch_wave(u_nk), 0.20 * _yaw_wave(u_nk), 0.20 * _roll_wave(u_nk)),
-        "neck_02":  world_euler_rot(neck_reach * 0.38 - 0.14 * _pitch_wave(u_nk), 0.21 * _yaw_wave(u_nk), 0.20 * _roll_wave(u_nk)),
-        "head":     world_euler_rot(-neck_reach * 0.80 + snout_flare, 0.21 * _yaw_wave(u_hd), 0.22 * _roll_wave(u_hd)),
+        "neck_01":  world_euler_rot(total_neck_head_pd * 0.30, -0.28 * torso_yaw_est, 0.18 * _roll_wave(u_nk)),
+        "neck_02":  world_euler_rot(total_neck_head_pd * 0.30, -0.34 * torso_yaw_est, 0.20 * _roll_wave(u_nk)),
+        "head":     world_euler_rot(total_neck_head_pd * 0.40, -0.38 * torso_yaw_est + 0.20 * _yaw_wave(u_hd), 0.24 * _roll_wave(u_hd)),
     }
     w_pos, w_delta = rig.eval_torso_fk(n, pelvis_off, torso_loc)
 
@@ -916,31 +930,37 @@ def build_er_dash_carve_bite_v2(rig: WolfRigModel) -> tuple[dict[str, np.ndarray
 
     def _dash_yaw(uu):
         return aperiodic_keys_curve(uu, [
-            (0.000,   0.0), (0.130, -22.0), (0.310, +28.0), (0.470, -20.0),
-            (0.680,  +6.0), (0.890,   0.0), (1.000,   0.0),
+            (0.000,   0.0), (0.130, -18.0), (0.310, +22.0), (0.470, -16.0),
+            (0.680,  +5.0), (0.890,   0.0), (1.000,   0.0),
         ], sigma=0.46)
 
     def _dash_roll(uu):
         return aperiodic_keys_curve(uu, [
-            (0.000,   0.0), (0.130, -13.0), (0.310, +19.0), (0.475, -14.0),
+            (0.000,   0.0), (0.130, -13.0), (0.310, +18.0), (0.475, -14.0),
             (0.690,  +4.0), (0.900,   0.0), (1.000,   0.0),
         ], sigma=0.46)
 
-    neck_r = aperiodic_keys_curve(u_nk, [
-        (0.000,  +8.0), (0.120,  +4.0), (0.300, +26.0), (0.470, +15.0),
-        (0.800,  +6.5), (1.000,  +5.0),
-    ], sigma=0.50)
-    snout_flare = -8.5 * aperiodic_pulse(t_s, 0.200, 0.095, 0.075)
+    # Vestibulo-collic camera-lock during sprint dash-bite: preserves exact 0-clamp limb sprint/landing mechanics
+    # while craning neck+head smoothly UP (+20..+26 deg) onto standing 1P player camera!
+    chest_pitch_est = (_dash_pitch(u) + 0.28 * _dash_arch(u_s1) + 0.38 * _dash_arch(u_s2)
+                       + 0.34 * _dash_arch(u_s3) - 2.0)
+    desired_snout_up = aperiodic_keys_curve(t_s, [
+        (0.000,  +2.0), (0.095, +20.0), (0.215, +26.0), (0.360, +23.5),
+        (0.510, +16.0), (0.680,  +2.0), (0.790, -10.0), (dur,  -14.0),
+    ], sigma=0.62)
+    total_neck_head_pd = np.clip((-15.7 - desired_snout_up) - chest_pitch_est, -56.0, +10.0)
 
+    torso_yaw_est = (0.05 * _dash_yaw(u) + 0.06 * _dash_yaw(u_s1) + 0.08 * _dash_yaw(u_s2)
+                     + 0.09 * _dash_yaw(u_s3) + 0.10 * _dash_yaw(u_ch))
     torso_loc = {
         "pelvis":   world_euler_rot(_dash_pitch(u), 0.05 * _dash_yaw(u), 0.05 * _dash_roll(u)),
         "spine_01": world_euler_rot(_dash_arch(u_s1) * 0.28, 0.06 * _dash_yaw(u_s1), 0.06 * _dash_roll(u_s1)),
         "spine_02": world_euler_rot(_dash_arch(u_s2) * 0.38, 0.08 * _dash_yaw(u_s2), 0.08 * _dash_roll(u_s2)),
         "spine_03": world_euler_rot(_dash_arch(u_s3) * 0.34, 0.09 * _dash_yaw(u_s3), 0.09 * _dash_roll(u_s3)),
         "chest":    world_euler_rot(-2.0, 0.10 * _dash_yaw(u_ch), 0.10 * _dash_roll(u_ch)),
-        "neck_01":  world_euler_rot(neck_r * 0.62 - 0.28 * _dash_pitch(u_nk), 0.20 * _dash_yaw(u_nk), 0.20 * _dash_roll(u_nk)),
-        "neck_02":  world_euler_rot(neck_r * 0.38 - 0.16 * _dash_pitch(u_nk), 0.21 * _dash_yaw(u_nk), 0.20 * _dash_roll(u_nk)),
-        "head":     world_euler_rot(-neck_r * 0.80 + snout_flare, 0.21 * _dash_yaw(u_hd), 0.22 * _dash_roll(u_hd)),
+        "neck_01":  world_euler_rot(total_neck_head_pd * 0.30, -0.28 * torso_yaw_est, 0.18 * _dash_roll(u_nk)),
+        "neck_02":  world_euler_rot(total_neck_head_pd * 0.30, -0.34 * torso_yaw_est, 0.20 * _dash_roll(u_nk)),
+        "head":     world_euler_rot(total_neck_head_pd * 0.40, -0.38 * torso_yaw_est + 0.20 * _dash_yaw(u_hd), 0.24 * _dash_roll(u_hd)),
     }
     w_pos, w_delta = rig.eval_torso_fk(n, pelvis_off, torso_loc)
 
@@ -1072,9 +1092,9 @@ def build_attack_pounce_v3(rig: WolfRigModel) -> tuple[dict[str, np.ndarray], di
         ], sigma=0.60),
     ])
 
-    # HIGH-PRESSURE 1P FLIGHT POSTURE:
-    # Proud predatory launch (-16.5 deg) -> HORIZONTAL MISSILE LOCK (-5.5 -> -1.5 deg across 0.34..0.52s — NO nose-down floor stare!)
-    # -> snappy strike dip (+5 deg @ 0.57s) -> deep cushioned 4-paw dirt-skid absorb (-7.5 deg @ 0.69s) -> pivot-ready!
+    # HIGH-PRESSURE 1P FLIGHT POSTURE: preserve proven 0-clamp jump & skid torso kinematics, while vestibulo-collic
+    # neck+head lock stares UP at player face during takeoff (+22 deg), level-proud at airborne apex (+8 deg when
+    # C++ +76cm jump places head right at 1P eye level!), and UP again (+20 deg) on impact chomp & dirt-skid!
     pel_pitch = aperiodic_keys_curve(t_s, [
         (0.000,  -4.0), (0.080, -11.0), (0.145, -15.0), (0.235, -16.5),
         (0.360,  -5.5), (0.485,  -1.5), (0.570,  +5.0), (0.690,  -7.5),
@@ -1085,27 +1105,28 @@ def build_attack_pounce_v3(rig: WolfRigModel) -> tuple[dict[str, np.ndarray], di
         (0.390, -13.0), (0.515,  -4.0), (0.610,  +8.5), (0.760,  +4.5),
         (0.930,   0.0), (dur,     0.0),
     ], sigma=0.65)
-    # Neck drives STRAIGHT HORIZONTALLY AT PREY THROAT; head counters nose-up (-10 deg flare!) so 1P sees FULL FANGS!
-    neck_p = aperiodic_keys_curve(t_s, [
-        (0.000, +10.0), (0.095, +17.5), (0.165, +21.0), (0.280, +24.0),
-        (0.425, +23.5), (0.530, +20.0), (0.660, +10.0), (0.860,  +5.5), (dur, +5.0),
-    ], sigma=0.65)
-    snout_1p_flare = -10.0 * aperiodic_pulse(t_s, 0.360, 0.160, 0.145)
-    # Savage bite-rip head twist RIGHT ON IMPACT (0.54..0.64s!)
+    chest_pitch_est = pel_pitch + sp_arch - 2.0
+    desired_snout_up = aperiodic_keys_curve(t_s, [
+        (0.000,  +2.0), (0.105, +22.0), (0.180, +18.0), (0.310,  +8.0),
+        (0.455, +12.0), (0.565, +22.0), (0.700, +18.0), (0.880,  -2.0), (dur, -14.0),
+    ], sigma=0.68)
+    total_neck_head_pd = np.clip((-15.7 - desired_snout_up) - chest_pitch_est, -56.0, +12.0)
+    # Controlled bite-rip head roll on impact while keeping yaw locked near camera center (no -30 deg look-away!)
     bite_twist = aperiodic_keys_curve(t_s, [
-        (0.000, 0.0), (0.450, 0.0), (0.525, +9.0), (0.585, -18.0),
-        (0.675, +8.0), (0.810, 0.0), (dur, 0.0),
-    ], sigma=0.55)
+        (0.000, 0.0), (0.450, 0.0), (0.525, +7.0), (0.585, -13.0),
+        (0.675, +6.0), (0.810, 0.0), (dur, 0.0),
+    ], sigma=0.58)
+    torso_yaw_est = (0.06 + 0.08 + 0.10 + 0.12 + 0.14) * bite_twist
 
     torso_loc = {
-        "pelvis":   world_euler_rot(pel_pitch, 0.08 * bite_twist, 0.08 * bite_twist),
-        "spine_01": world_euler_rot(sp_arch * 0.30, 0.10 * bite_twist, 0.08 * bite_twist),
-        "spine_02": world_euler_rot(sp_arch * 0.38, 0.14 * bite_twist, 0.10 * bite_twist),
-        "spine_03": world_euler_rot(sp_arch * 0.32, 0.18 * bite_twist, 0.12 * bite_twist),
-        "chest":    world_euler_rot(-2.0, 0.20 * bite_twist, 0.14 * bite_twist),
-        "neck_01":  world_euler_rot(neck_p * 0.60 - 0.35 * pel_pitch, 0.28 * bite_twist, 0.18 * bite_twist),
-        "neck_02":  world_euler_rot(neck_p * 0.40 - 0.20 * pel_pitch, 0.34 * bite_twist, 0.24 * bite_twist),
-        "head":     world_euler_rot(-neck_p * 0.85 - 0.18 * pel_pitch + snout_1p_flare, 0.42 * bite_twist, 0.44 * bite_twist),
+        "pelvis":   world_euler_rot(pel_pitch, 0.06 * bite_twist, 0.08 * bite_twist),
+        "spine_01": world_euler_rot(sp_arch * 0.30, 0.08 * bite_twist, 0.08 * bite_twist),
+        "spine_02": world_euler_rot(sp_arch * 0.38, 0.10 * bite_twist, 0.10 * bite_twist),
+        "spine_03": world_euler_rot(sp_arch * 0.32, 0.12 * bite_twist, 0.12 * bite_twist),
+        "chest":    world_euler_rot(-2.0, 0.14 * bite_twist, 0.14 * bite_twist),
+        "neck_01":  world_euler_rot(total_neck_head_pd * 0.30, -0.25 * torso_yaw_est, 0.18 * bite_twist),
+        "neck_02":  world_euler_rot(total_neck_head_pd * 0.30, -0.35 * torso_yaw_est, 0.24 * bite_twist),
+        "head":     world_euler_rot(total_neck_head_pd * 0.40, -0.40 * torso_yaw_est + 0.20 * bite_twist, 0.48 * bite_twist),
     }
     w_pos, w_delta = rig.eval_torso_fk(n, pelvis_off, torso_loc)
 

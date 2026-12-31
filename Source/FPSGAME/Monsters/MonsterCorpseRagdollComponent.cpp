@@ -243,6 +243,10 @@ bool UMonsterCorpseRagdollComponent::Start(USkeletalMeshComponent* Mesh, const F
     AddTickPrerequisiteComponent(Mesh);
     SetComponentTickEnabled(true);
     // The active component owns corpse updates; the actor's attack clock is finished.
+    if (auto* Nun = Cast<ADrownedNunLord>(GetOwner()))
+    {
+        Nun->OnDeathRagdollStarted();
+    }
     GetOwner()->SetActorTickEnabled(false);
     return true;
 }
@@ -307,11 +311,34 @@ void UMonsterCorpseRagdollComponent::AlignRootAndTune()
     if (bEnableMuscleDecay && Rig != EMonsterCorpseRig::M66 && MonsterRagdollPhysics::IsMuscleDecayEnabled())
     {
         const float HumanoidMassKg = (OverrideMassKg > 1.f) ? OverrideMassKg : 85.f;
+        const bool bDrownedNun = (GetOwner() && GetOwner()->IsA<ADrownedNunLord>());
         FMonsterRagdollTuningProfile Profile = (Rig == EMonsterCorpseRig::Canine)
             ? MonsterRagdollPhysics::MakeCanineCorpseProfile(52.f)
             : (Rig == EMonsterCorpseRig::GantryJuggernaut)
                 ? MonsterRagdollPhysics::MakeJuggernautCorpseProfile()
                 : MonsterRagdollPhysics::MakeHumanoidCorpseProfile(HumanoidMassKg, false);
+        if (bDrownedNun)
+        {
+            // Keep SK_DrownedNun_PhysicsAsset's native 16/18/17 deg spine limits (never widen to 36x3=108 deg!)
+            // and cap depenetration + limb roll so an already-grounded 60% death pose adapts softly to floors/stairs
+            // without popping upward, rolling forearms palm-up, or flinging sleeves into the air.
+            Profile.MaxDepenetrationVelocity = 10.f;
+            Profile.MaxAngularVelocityRad = 2.4f;
+            Profile.LinearDamping = 1.25f;
+            Profile.TorsoAngularDamping = 3.8f;
+            Profile.LimbAngularDamping = 4.2f;
+            Profile.CoreStiffness = 38.f;
+            Profile.CoreDamping = 18.f;
+            Profile.ProximalStiffness = 24.f;
+            Profile.ProximalDamping = 14.f;
+            Profile.DistalStiffness = 14.f;
+            Profile.DistalDamping = 10.f;
+            Profile.MuscleDecaySeconds = 0.24f;
+            Profile.PassiveDampFadeStart = 0.30f;
+            Profile.PassiveDampFadeEnd = 0.72f;
+            Profile.AngularProjectionAlpha = 0.0f;
+            Profile.AngularProjectionToleranceDeg = 180.f;
+        }
         if (Rig == EMonsterCorpseRig::HangingBell || Rig == EMonsterCorpseRig::Mawcrawler)
         {
             // Multi-limbed non-humanoid rigs keep soft angular projection so limbs drape flush to any floor/slope.
@@ -366,8 +393,11 @@ void UMonsterCorpseRagdollComponent::TickComponent(float DeltaSeconds, ELevelTic
         bGrounded=M66CorpseSurface::FindPhysicalSupport(BodyMesh,Ground);
     const bool bStable = bGrounded && bSlow;
     StableAge = bStable ? StableAge + ProbeDelta : 0.f;
+    const bool bDrownedNun = (GetOwner() && GetOwner()->IsA<ADrownedNunLord>());
+    const float MinPhysSec = bDrownedNun ? 0.50f : FMath::Max(1.2f, MinimumPhysicsSeconds);
+    const float MinStableSec = bDrownedNun ? 0.25f : FMath::Max(.5f, StableSeconds);
     // Cap runaway corpse physics at 8 s so a limb jittering on uneven rocks never burns GameThread traces indefinitely.
-    if ((PhysicsAge >= FMath::Max(1.2f, MinimumPhysicsSeconds) && StableAge >= FMath::Max(.5f, StableSeconds))
+    if ((PhysicsAge >= MinPhysSec && StableAge >= MinStableSec)
         || PhysicsAge >= 8.0f)
     {
         FreezePose(true);
@@ -400,6 +430,10 @@ void UMonsterCorpseRagdollComponent::FreezePose(bool bFromPhysics)
     if (bFromPhysics) MonsterRagdollPhysics::CapturePose(BodyMesh, FrozenPose);
     else BodyMesh->SnapshotPose(FrozenPose);
     if (!FrozenPose.bIsValid) return;
+    if (auto* Nun = Cast<ADrownedNunLord>(GetOwner()))
+    {
+        Nun->RelaxDeathGarmentPose(FrozenPose);
+    }
     if (bFromPhysics)
     {
         BodyMesh->PutAllRigidBodiesToSleep();

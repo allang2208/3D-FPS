@@ -41,7 +41,8 @@ class FPSGAME_API UCrimsonAntlerMothAnimInstance : public UAnimInstance
 	GENERATED_BODY()
 
 public:
-	static constexpr float RefFlySpeedCms = 385.f;
+	static constexpr float RefFlySpeedCms = 540.f;
+	static constexpr float LocomotionWingRateScale = 0.68f;
 
 	UCrimsonAntlerMothAnimInstance();
 

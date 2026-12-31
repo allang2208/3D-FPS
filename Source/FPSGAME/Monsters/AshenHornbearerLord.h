@@ -142,16 +142,16 @@ public:
 
 	// ── Core LORD Stats (Lv9 烬角圣鹿 · 领主) ─────────────────────────────
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") FText DisplayName = FText::FromString(TEXT("烬角圣鹿"));
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") int32 Level = 9;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") int32 Level = 12;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") EMonsterRank Rank = EMonsterRank::Lord;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats", Replicated) float MaxHealth = 2800.f;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "AshenHornbearer|Stats", Replicated) float Health = 2800.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") int32 PhysicalDefense = 58;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") int32 MagicDefense = 62;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") int32 CriticalResistance = 28;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") float PhysicalAttack = 38.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") float MagicAttack = 34.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") int64 ExperienceReward = 680;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats", Replicated) float MaxHealth = 6000.f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "AshenHornbearer|Stats", Replicated) float Health = 6000.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") int32 PhysicalDefense = 76;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") int32 MagicDefense = 78;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") int32 CriticalResistance = 32;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") float PhysicalAttack = 92.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") float MagicAttack = 90.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") int64 ExperienceReward = 1060;
 
 	// ── Locomotion & AI Ranges (Envelope-Aware: 3-Node Boss Contact 170..174 cm -> Stop=285 cm, Melee=325/370 cm, SpinKick=345/400 cm) ──
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|AI", meta = (Units = "cm")) float AggroRange = 2400.f;
@@ -176,7 +176,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Charge", meta = (Units = "cm")) float ChargeTriggerImpactRange = 265.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Charge", meta = (Units = "cm")) float ChargeGoreRadius = 385.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Charge", meta = (Units = "s"))  float ChargeCooldown = 20.0f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Charge") float ChargeDamageMultiplier = 2.4f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Charge") float ChargeDamageMultiplier = 1.65f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Charge", meta = (Units = "s"))  float ChargeStunSeconds = 1.15f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Charge", meta = (Units = "cm")) float ChargeKnockbackDistance = 260.f;
 
@@ -184,7 +184,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|ChargeFireTrail", meta = (Units = "cm")) float FireTrailNodeSpacingCm = 220.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|ChargeFireTrail", meta = (Units = "cm")) float FireTrailNodeRadiusCm = 195.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|ChargeFireTrail", meta = (Units = "s"))  float FireTrailNodeDurationSec = 6.5f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|ChargeFireTrail") float FireTrailContactDamage = 14.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|ChargeFireTrail") float FireTrailContactDamageMultiplier = 0.25f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|ChargeFireTrail") int32 FireTrailBurnStacks = 1;
 
 	// ── Boss Basic Melee Attack (马匹起扬前蹄来回蹬踏两次 · 包络感知攻距 325/370 cm) ───────────────────
@@ -194,8 +194,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Melee", meta = (Units = "s"))  float MeleeHit2Time = 0.81f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Melee", meta = (Units = "cm")) float MeleeHitRadius = 370.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Melee", meta = (Units = "s"))  float MeleeCooldown = 2.35f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Melee") float MeleeHit1DamageMultiplier = 1.00f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Melee") float MeleeHit2DamageMultiplier = 1.35f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Melee") float MeleeHit1DamageMultiplier = 0.90f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Melee") float MeleeHit2DamageMultiplier = 1.25f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Melee", meta = (Units = "s"))  float MeleeHit2StunSeconds = 0.50f;
 
 	// ── Boss 3rd Attack: Head-Shake Twin-Brazier Fireball Attack (摇头火碗双发火球 · CD 10s) ──
@@ -207,7 +207,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|BrazierFire", meta = (Units = "s"))  float BrazierFireLaunchRightSec = 1.65f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|BrazierFire", meta = (Units = "cm")) float BrazierFireExplosionRadiusCm = 260.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|BrazierFire", meta = (Units = "s"))  float BrazierFireCooldown = 10.0f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|BrazierFire") float BrazierFireMagicDamage = 48.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|BrazierFire") float BrazierFireMagicDamageMultiplier = 1.05f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|BrazierFire") int32 BrazierFireBurnStacks = 2;
 
 	// ── Boss 4th Attack: 180° Spin Double-Barrel Hind Buck Kick (旋身后蹄飞踢 · 包络感知攻距 345/400 cm · 眩晕1.5s + 击退5m) ──
@@ -216,7 +216,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|SpinHindKick", meta = (Units = "s"))  float SpinHindKickHitTime = 0.87f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|SpinHindKick", meta = (Units = "cm")) float SpinHindKickHitRadius = 400.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|SpinHindKick", meta = (Units = "s"))  float SpinHindKickCooldown = 4.2f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|SpinHindKick") float SpinHindKickDamageMultiplier = 1.75f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|SpinHindKick") float SpinHindKickDamageMultiplier = 1.45f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|SpinHindKick", meta = (Units = "s"))  float SpinHindKickStunSeconds = 1.50f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|SpinHindKick", meta = (Units = "cm")) float SpinHindKickKnockbackDistance = 500.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|SpinHindKick", meta = (Units = "cm/s")) float SpinHindKickKnockbackLift = 430.f;

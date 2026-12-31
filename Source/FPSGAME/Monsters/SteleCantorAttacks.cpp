@@ -477,7 +477,7 @@ void ASteleCantorLord::ExecuteMeleeArcHit(float ReachCm, float MinDot, float Dam
 		const auto* Vitals = Victim->FindComponentByClass<UFPSCombatHealthComponent>();
 		const float Before = Vitals ? Vitals->Health : 0.f;
 		const FVector Contact = Measure->GetActorLocation() + FVector(0.f, 0.f, 32.f) - Dir2D * 20.f;
-		const float RawDmg = MonsterDamageBalance::Limit(PhysicalAttack * DamageMultiplier, 95.f);
+		const float RawDmg = FMath::Max(0.f, PhysicalAttack * DamageMultiplier);
 		const float Applied = UGameplayStatics::ApplyDamage(
 			Victim, RawDmg, GetController(), this, UEnemyMeleeDamage::StaticClass());
 		// Each call is one sweep. Parry can change Motion inside ApplyDamage.
@@ -574,7 +574,7 @@ void ASteleCantorLord::StepWideSpraySweep(float ToAge)
 		}
 
 		SprayLastTickByVictim.Add(Victim, Now);
-		ApplyAbyssMagicAndSanityDamage(Victim, WideSprayTickMagicDamage, WideSprayTickSanityDrain);
+		ApplyAbyssMagicAndSanityDamage(Victim, MagicAttack * WideSprayTickMagicMultiplier, WideSprayTickSanityDrain);
 		if (Motion.Serial!=SpraySerial || IsMonsterDead()) return;
 	}
 }
@@ -584,7 +584,7 @@ void ASteleCantorLord::ApplyAbyssMagicAndSanityDamage(AActor* Victim, float RawM
 	if (!HasAuthority() || !IsValid(Victim)) return;
 
 	// Exact SymbioticHeartGrabComponent formula: Magic Defense + MagicVulnerabilityMultiplier + UCombatDirectDamage + ApplySanityDamage!
-	const float ClampedRaw = MonsterDamageBalance::Limit(RawMagicDamage, 70.f);
+	const float ClampedRaw = FMath::Max(0.f, RawMagicDamage);
 	float FinalMagicDmg = ClampedRaw;
 	if (const APawn* AsPawn = Cast<APawn>(Victim))
 	{
@@ -813,7 +813,7 @@ void ASteleCantorLord::BeginPinOnVictim(ACharacter* Victim)
 		if (!KD->BeginPinnedKnockdown(this, PouncePinDurationSeconds, SCCombat::PinCaptorAimOffsetLocal))
 		{
 			const uint16 FailedPinSerial=Motion.Serial;
-			ApplyAbyssMagicAndSanityDamage(Victim, PounceSprayBurstMagicDamage, PounceSprayBurstSanityDrain);
+			ApplyAbyssMagicAndSanityDamage(Victim, MagicAttack * PounceSprayBurstMagicMultiplier, PounceSprayBurstSanityDrain);
 			if (Motion.Serial!=FailedPinSerial || IsMonsterDead()) return;
 			PinnedVictim.Reset();
 			Enter(ESteleCantorAction::PounceWhiff);
@@ -870,7 +870,7 @@ void ASteleCantorLord::UpdatePinAndSprayBursts(float PinElapsed)
 		{
 			PC->ClientStartCameraShake(UMutant3PounceCameraShake::StaticClass(), 0.16f);
 		}
-		ApplyAbyssMagicAndSanityDamage(Victim, PounceSprayBurstMagicDamage, PounceSprayBurstSanityDrain);
+		ApplyAbyssMagicAndSanityDamage(Victim, MagicAttack * PounceSprayBurstMagicMultiplier, PounceSprayBurstSanityDrain);
 		if (Motion.Serial!=PinSerial || IsMonsterDead() || !IsValid(Victim) || PinnedVictim.Get()!=Victim) return;
 		if (const UFPSCombatHealthComponent* Vitals = Victim->FindComponentByClass<UFPSCombatHealthComponent>(); Vitals && Vitals->IsDead())
 		{

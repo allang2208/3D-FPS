@@ -71,13 +71,17 @@ public:
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Assets") TObjectPtr<USoundBase> HowlSound;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Assets") TObjectPtr<USoundBase> MoveSound;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Assets") TObjectPtr<UMaterialInterface> GroundRingMaterial;
- UPROPERTY(Replicated, EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") float MaxHealth=1500.f;
- UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") float PhysicalAttack=50.f;
- UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") float MagicAttack=55.f;
- UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") float MagicDefense=65.f;
- UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") int32 Level=12;
+ UPROPERTY(Replicated, EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") float MaxHealth=6800.f;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") float PhysicalAttack=100.f;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") float MagicAttack=100.f;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") float MagicDefense=78.f;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") int32 Level=13;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") EMonsterRank Rank=EMonsterRank::Lord;
- UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") int32 ExperienceReward=2892;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") int32 ExperienceReward=1150;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Combat") float SweepDamageMultiplier=0.95f;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Combat") float SlamDamageMultiplier=1.50f;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Combat") float SealDamageMultiplier=1.40f;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Combat") float HowlTickDamageMultiplier=0.50f;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") float WalkSpeed=100.f;
  // 2026-09-23：移动速度在作者基准 WalkSpeed 上乘系数；MoveClip 的播放率按
  // 实际速度/WalkSpeed 归一，提速后步伐动画与脚步声自动同步加快。

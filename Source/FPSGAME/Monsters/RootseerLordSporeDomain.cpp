@@ -964,7 +964,7 @@ void ARootseerLordMonster::SpawnSporeDomainServer()
 			SporeDomainRadius,
 			GetEffectiveSporeDomainDuration(),
 			SporeDomainTickInterval,
-			SporeDomainMagicDamagePerSec,
+			FMath::Max(0.f, MagicAttack * SporeDomainMagicDamageMultiplier),
 			SporeDomainSanLossPercentPerSec,
 			SporeDomainDrunkStacksPerSec);
 		ActiveSporeDomain = Domain;

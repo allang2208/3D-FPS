@@ -48,6 +48,9 @@ public:
     bool MaintainCombatSpacing(const APawn* Victim, float DeltaSeconds);
     void FaceCombatTarget(const APawn* Victim, float DeltaSeconds, float TurnRateDeg = 420.f);
 
+    /** Presentation target pawn for runtime head/jaw camera-aim during attacks (Host & Remote Clients). */
+    const APawn* GetAimTargetForPresentation() const;
+
     /** UHumanoidRagdollBudget client interface (allows Scheme C V2 Chaos corpse simulation within global body cap). */
     int32 SimulatedBodyCount() const { return DeathSimulatedBodyCount; }
     bool CanReleaseCorpseBudget() const { return bDeathRagdollActive && DeathRagdollAge >= 1.15f; }
@@ -117,6 +120,10 @@ private:
     void TickDeathRagdollLocal(float DeltaSeconds);
     void FreezeDeathRagdollLocal(bool bFromPhysics);
     void ReleaseDeathRagdollBudget();
+
+    /** Replicated combat target pawn so Host & Remote Clients smoothly aim the raised head/jaws at the target player's camera. */
+    UPROPERTY(Replicated)
+    TWeakObjectPtr<APawn> ReplicatedAimTarget;
 
     /** Replicated close-combat variant (0=ER_DoubleSnapBite, 1=ER_DashCarveBite, 2=AttackClaw, 3=AttackQuickBite). */
     UPROPERTY(ReplicatedUsing=OnRep_ActiveMeleeVariant)

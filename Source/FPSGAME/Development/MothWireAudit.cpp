@@ -54,7 +54,7 @@ void AMothWireController::ServerMothReport_Implementation(int32 Snapshot,int32 L
 {
 	if(!MothWire::Enabled() || IsLocalController()) return;
 	Peer=Snapshot;
-	Good &= LocalHits==0 && (FogX<0 || FMath::Abs(FogX-560)<=4);
+	Good &= LocalHits==0 && (FogX<0 || FMath::Abs(FogX-920)<=6);
 }
 void AMothWireController::ClientMothDone_Implementation(bool Passed)
 {
@@ -88,10 +88,10 @@ void AMothWireController::Tick(float DeltaSeconds)
 		const double ServerTime=M->CurrentSyncedServerTime();
 		if(M->Front.Alive(ServerTime) && M->Front.Kind>=1 && M->Front.Kind<=3)
 			Observed|=1<<(4+M->Front.Kind);
-		if(M->Pollen.Alive(ServerTime) && FMath::IsNearlyEqual(M->Pollen.Radius,260.f) &&
+		if(M->Pollen.Alive(ServerTime) && FMath::IsNearlyEqual(M->Pollen.Radius,420.f) &&
 			FMath::IsNearlyEqual(M->Pollen.Duration,2.8f)) Observed|=256;
 		if ((Observed&256) && !M->Pollen.Alive(ServerTime)) Observed|=512;
-		if (M->State==S::AttackDive && M->GetActorLocation().X>125.) Observed|=1024;
+		if (M->State==S::AttackDive && M->GetActorLocation().X>220.) Observed|=1024;
 		if(Peer<0 || Observed!=Before)
 		{
 			Peer=Observed;
@@ -113,8 +113,8 @@ void AMothWireController::Tick(float DeltaSeconds)
 	if (!Subject.IsValid())
 	{
 		Probe->GetCharacterMovement()->DisableMovement();
-		Probe->SetActorLocation(FVector(600,0,1100));
-		auto* M=GetWorld()->SpawnActor<ACrimsonAntlerMoth>(FVector(0,0,1091),FRotator::ZeroRotator);
+		Probe->SetActorLocation(FVector(920,0,1100));
+		auto* M=GetWorld()->SpawnActor<ACrimsonAntlerMoth>(FVector(0,0,1151),FRotator::ZeroRotator);
 		if (!M) return;
 		Subject=M;
 		if (auto* AI=Cast<AMonsterAIController>(M->GetController())) AI->SetDecisionEnabled(false);
@@ -123,8 +123,8 @@ void AMothWireController::Tick(float DeltaSeconds)
 	}
 	if (Peer<0 || Now<NextAt) return;
 	auto* M=Subject.Get();
-	constexpr float Range[]={200,235,420,560,1100};
-	constexpr float Delay[]={1.65f,1.85f,1.75f,4.25f,2.60f};
+	constexpr float Range[]={380,420,740,920,1650};
+	constexpr float Delay[]={1.85f,2.10f,2.00f,4.65f,3.00f};
 	constexpr int32 Expected[]={1,2,1,6,1};
 	if(Phase>=0)
 	{
@@ -142,7 +142,7 @@ void AMothWireController::Tick(float DeltaSeconds)
 		return;
 	}
 	HitBase=Probe->Hits;
-	M->SetActorLocationAndRotation(FVector(0,0,1091),FRotator::ZeroRotator);
+	M->SetActorLocationAndRotation(FVector(0,0,1151),FRotator::ZeroRotator);
 	Probe->SetActorLocation(FVector(Range[Phase],0,1100));
 	M->TriggerStateForAudit(S(int32(S::AttackAntlerRam)+Phase),Probe);
 	NextAt=Now+Delay[Phase];

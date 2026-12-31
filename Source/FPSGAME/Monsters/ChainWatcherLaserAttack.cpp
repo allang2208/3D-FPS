@@ -412,7 +412,7 @@ void AChainWatcherMonster::ApplyEyeLaserDamageTick(const FVector& From, const FV
 				{
 					UGameplayStatics::ApplyPointDamage(
 						HitActor,
-						EyeLaserDamagePerTick * 1.4f,
+						FMath::Max(0.f, MagicAttack * EyeLaserDamageMultiplier) * 1.4f,
 						Dir,
 						BlockHit,
 						GetController(),
@@ -459,7 +459,7 @@ void AChainWatcherMonster::ApplyEyeLaserDamageTick(const FVector& From, const FV
 		Hit.TraceEnd = To;
 		Hit.bBlockingHit = true;
 
-		const float LaserDmg = ApplyWatcherAttackCrit(Victim, EyeLaserDamagePerTick);
+		const float LaserDmg = ApplyWatcherAttackCrit(Victim, FMath::Max(0.f, MagicAttack * EyeLaserDamageMultiplier));
 		UGameplayStatics::ApplyPointDamage(
 			Victim,
 			LaserDmg,

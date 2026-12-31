@@ -280,7 +280,7 @@ void ALanternHuskArcaneOrb::ApplyOrbEffectToPawn(
 	if (Vitals && (Vitals->IsDead() || Vitals->IsInvulnerable())) return;
 
 	const float HealthBefore = Vitals ? Vitals->Health : 0.f;
-	const float BoundedDmg = MonsterDamageBalance::Limit(MagicDamage, 68.f);
+	const float BoundedDmg = FMath::Max(0.f, MagicDamage);
 
 	FHitResult Hit = DirectHit
 		? *DirectHit

@@ -9,6 +9,7 @@
 #include "AnimNodes/AnimNode_SequenceEvaluator.h"
 #include "BoneContainer.h"
 #include "BonePose.h"
+#include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -39,6 +40,36 @@ bool IsMothLocomotionState(ECrimsonAntlerMothAnimState S)
 bool IsMothLoopingPrimaryState(ECrimsonAntlerMothAnimState S)
 {
 	return S == ECrimsonAntlerMothAnimState::Stun || S == ECrimsonAntlerMothAnimState::DownedLoop;
+}
+
+float ComputeMothHoverWeight(ECrimsonAntlerMothAnimState InState, float ClipAge)
+{
+	using S = ECrimsonAntlerMothAnimState;
+	switch (InState)
+	{
+	case S::DownedLoop:
+		return 0.f;
+	case S::Knockdown:
+		// Smoothly drop airborne hover lift to 0 by floor impact (f29 = 29/60 s)
+		return 1.f - FMath::SmoothStep(0.05f, 29.f / 60.f, ClipAge);
+	case S::KnockdownRecover:
+		// Stay flush while pushing off the ground, then climb back smoothly to doubled hover height
+		return FMath::SmoothStep(20.f / 60.f, 60.f / 60.f, ClipAge);
+	case S::Death:
+		// Drop cleanly to 0 by crash impact (f36 = 36/60 s); downed death starts >=0.60s -> already 0
+		return 1.f - FMath::SmoothStep(0.05f, 36.f / 60.f, ClipAge);
+	case S::AttackAntlerRam:
+		// Dip smoothly into player chest height during the horn ram, then lift back to hover altitude
+		return 1.f - 0.55f * FMath::SmoothStep(0.18f, 0.40f, ClipAge) * (1.f - FMath::SmoothStep(0.56f, 0.95f, ClipAge));
+	case S::AttackMeleeSweep:
+		// Slight low sweep dip so 3x wing blades slice cleanly across player torso height
+		return 1.f - 0.40f * FMath::SmoothStep(0.15f, 0.34f, ClipAge) * (1.f - FMath::SmoothStep(0.84f, 1.22f, ClipAge));
+	case S::AttackDive:
+		// Hold full doubled altitude through the f20 climb crest, then swoop low for the f39 rake before flaring back up
+		return 1.f - 0.75f * FMath::SmoothStep(0.38f, 0.58f, ClipAge) * (1.f - FMath::SmoothStep(0.74f, 1.12f, ClipAge));
+	default:
+		return 1.f;
+	}
 }
 
 float SafeMothClipLength(const UAnimSequence* Seq, float Fallback = 1.0f)
@@ -317,7 +348,15 @@ struct FCrimsonAntlerMothAnimProxy : FAnimInstanceProxy
 		EvalNode.LandingOffset = FVector::ZeroVector;
 		EvalNode.GroundWeight = 0.f;
 		if (!Owner || !Mesh || !Owner->GetWorld()) return;
+
+		const auto* Moth = Cast<ACrimsonAntlerMoth>(Owner);
+		const float HoverLiftMeshZ = Moth ? Moth->GetAirborneHoverLiftMeshCm() : MothStroke::AirborneHoverLiftMeshCm;
+		const float HoverWeight = ComputeMothHoverWeight(Inst.State, Age);
+		const float HoverOffsetZ = HoverLiftMeshZ * HoverWeight;
+		EvalNode.LandingOffset.Z = HoverOffsetZ;
+
 		const FTransform& Frame = Mesh->GetComponentTransform();
+		const float MeshScale = FMath::Max(0.25f, float(Frame.GetScale3D().X));
 		const bool bDeath = Inst.State == S::Death;
 		const bool bKnockdown = Inst.State == S::Knockdown;
 		const bool bRecover = Inst.State == S::KnockdownRecover;
@@ -333,9 +372,9 @@ struct FCrimsonAntlerMothAnimProxy : FAnimInstanceProxy
 		{
 			bSampledFloor = false;
 			// A lethal hit disables CharacterMovement immediately. Retain the
-			// incoming horizontal momentum visually, without moving the capsule.
+			// incoming horizontal momentum visually (converted into mesh-local units), without moving the capsule.
 			FollowThrough = (bDeath && Age < .18f)
-				? Frame.InverseTransformVectorNoScale(PreviousVelocity).GetClampedToMaxSize2D(220.)
+				? (Frame.InverseTransformVectorNoScale(PreviousVelocity).GetClampedToMaxSize2D(260.) / MeshScale)
 				: FVector::ZeroVector;
 			FollowThrough.Z = 0.;
 		}
@@ -343,6 +382,7 @@ struct FCrimsonAntlerMothAnimProxy : FAnimInstanceProxy
 		{
 			const float T = Age / .58f;
 			EvalNode.LandingOffset = FollowThrough * (Age * (1.f-T) * (1.f-T));
+			EvalNode.LandingOffset.Z = HoverOffsetZ;
 		}
 		const float Weight = bDown ? 1.f : bRecover ? 1.f-FMath::SmoothStep(.20f,.51f,Age)
 			: bDeath ? FMath::SmoothStep(.22f,.60f,Age) : FMath::SmoothStep(.25f,29.f/60.f,Age);
@@ -354,19 +394,22 @@ struct FCrimsonAntlerMothAnimProxy : FAnimInstanceProxy
 			EvalNode.GroundTilt = FQuat::Identity;
 			FHitResult Hit;
 			const FVector Start = Owner->GetActorLocation();
+			const UCapsuleComponent* Cap = Cast<ACharacter>(Owner) ? Cast<ACharacter>(Owner)->GetCapsuleComponent() : nullptr;
+			const float HalfH = Cap ? Cap->GetScaledCapsuleHalfHeight() : MothStroke::CapsuleHalfHeight;
+			const double TraceDepth = bDeath ? double(HalfH + 380.f) : double(HalfH + 140.f);
 			FCollisionQueryParams Params(SCENE_QUERY_STAT(MothLanding), false, Owner);
 			FCollisionObjectQueryParams Objects(ECC_WorldStatic);
 			Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
-			if (Owner->GetWorld()->LineTraceSingleByObjectType(Hit, Start, Start-FVector(0,0, bDeath?340.:150.), Objects, Params)
+			if (Owner->GetWorld()->LineTraceSingleByObjectType(Hit, Start, Start-FVector(0,0, TraceDepth), Objects, Params)
 				&& Hit.ImpactNormal.Z >= .65 && !Hit.bStartPenetrating)
 			{
 				const FVector Up = Frame.InverseTransformVectorNoScale(Hit.ImpactNormal).GetSafeNormal();
 				EvalNode.GroundTilt = FQuat::FindBetweenNormals(FVector::UpVector,Up);
 				FloorHeight = FMath::Clamp(float(Frame.InverseTransformPosition(Hit.ImpactPoint).Z)+58.3f,
-					bDeath ? -240.f : -24.f, 24.f);
+					bDeath ? -120.f : -24.f, 24.f);
 			}
 		}
-		EvalNode.LandingOffset.Z = FloorHeight * Weight;
+		EvalNode.LandingOffset.Z = HoverOffsetZ + FloorHeight * Weight;
 		EvalNode.GroundWeight = Weight;
 	}
 
@@ -523,9 +566,9 @@ void UCrimsonAntlerMothAnimInstance::UpdateLocomotionMetrics(float EffectiveSpee
 {
 	CachedSpeed2D = FMath::Max(0.f, EffectiveSpeed2D);
 	CachedYawRateDeg = FMath::Clamp(YawRateDegPerSec, -540.f, 540.f);
-	const float TargetFlyAlpha = FMath::Clamp((CachedSpeed2D - 28.f) / 145.f, 0.f, 1.f);
-	const float InterpSpeed = (TargetFlyAlpha > FlyAlpha) ? 8.5f : 6.0f;
-	FlyAlpha = FMath::FInterpTo(FlyAlpha, bChaseIntent ? FMath::Max(TargetFlyAlpha, CachedSpeed2D > 20.f ? 0.25f : 0.f) : TargetFlyAlpha, DeltaSeconds, InterpSpeed);
+	const float TargetFlyAlpha = FMath::Clamp((CachedSpeed2D - 40.f) / 220.f, 0.f, 1.f);
+	const float InterpSpeed = (TargetFlyAlpha > FlyAlpha) ? 6.5f : 4.8f;
+	FlyAlpha = FMath::FInterpTo(FlyAlpha, bChaseIntent ? FMath::Max(TargetFlyAlpha, CachedSpeed2D > 28.f ? 0.25f : 0.f) : TargetFlyAlpha, DeltaSeconds, InterpSpeed);
 }
 
 void UCrimsonAntlerMothAnimInstance::SetGazeTargetWorld(bool bHasTarget, const FVector& WorldPoint)
@@ -536,8 +579,8 @@ void UCrimsonAntlerMothAnimInstance::SetGazeTargetWorld(bool bHasTarget, const F
 
 float UCrimsonAntlerMothAnimInstance::WingCyclesPerSecond(float IdleLength, float FlyLength) const
 {
-	const float FlyRate = FMath::Clamp(0.78f + (CachedSpeed2D / RefFlySpeedCms) * 0.42f, 0.78f, 1.35f);
-	return FMath::Lerp(1.f / IdleLength, FlyRate / FlyLength, FlyAlpha);
+	const float FlyRate = FMath::Clamp((0.76f + (CachedSpeed2D / RefFlySpeedCms) * 0.44f) * LocomotionWingRateScale, 0.52f, 0.96f);
+	return FMath::Lerp(LocomotionWingRateScale / IdleLength, FlyRate / FlyLength, FlyAlpha);
 }
 
 void UCrimsonAntlerMothAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
@@ -559,6 +602,7 @@ void UCrimsonAntlerMothAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 
 	const float IdleLen = SafeMothClipLength(IdleClip, 1.5833f);
 	const float FlyLen  = SafeMothClipLength(FlyForwardClip, 1.1833f);
+	// Allometric giant wingbeat frequency: 5.7m wingspan flaps slower & heavier than 1.9m moth, scaling cleanly with chase speed.
 
 	// Both loops contain four strokes. Mixing independent clocks can cancel
 	// opposite wing strokes halfway through acceleration and looks like gliding.
@@ -570,13 +614,14 @@ void UCrimsonAntlerMothAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	if (!IsMothLocomotionState(State))
 	{
 		const float PrimLen = GetStateClipLength(State);
+		const float ActRate = MothStroke::ActionPlayRate;
 		if (IsMothLoopingPrimaryState(State))
 		{
-			PrimaryTime = FMath::Fmod(PrimaryTime + Dt, PrimLen);
+			PrimaryTime = FMath::Fmod(PrimaryTime + Dt * ActRate, PrimLen);
 		}
 		else
 		{
-			PrimaryTime = FMath::Min(PrimaryTime + Dt, FMath::Max(0.f, PrimLen - 0.001f));
+			PrimaryTime = FMath::Min(PrimaryTime + Dt * ActRate, FMath::Max(0.f, PrimLen - 0.001f));
 		}
 	}
 
@@ -588,16 +633,16 @@ void UCrimsonAntlerMothAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		return;
 	}
 
-	// Smooth aerodynamic wing bank proportional to yaw turn rate & flight speed
-	const float SpeedFactor = FMath::Clamp(CachedSpeed2D / 220.f, 0.15f, 1.f);
-	const float DesiredBank = FMath::Clamp(CachedYawRateDeg * 0.055f * SpeedFactor, -14.f, 14.f);
-	TurnBankRollDeg = FMath::FInterpTo(TurnBankRollDeg, DesiredBank, Dt, 7.5f);
+	// Weighty aerodynamic wing bank proportional to yaw turn rate & flight speed
+	const float SpeedFactor = FMath::Clamp(CachedSpeed2D / 320.f, 0.15f, 1.f);
+	const float DesiredBank = FMath::Clamp(CachedYawRateDeg * 0.085f * SpeedFactor, -18.f, 18.f);
+	TurnBankRollDeg = FMath::FInterpTo(TurnBankRollDeg, DesiredBank, Dt, 5.2f);
 
 	float DesiredGazeYaw = 0.f;
 	float DesiredGazePitch = 0.f;
 	if (bHasGazeTarget && IsMothLocomotionState(State))
 	{
-		const FVector EyeLoc = OwnerActor->GetActorLocation() + FVector(0.f, 0.f, 35.f);
+		const FVector EyeLoc = OwnerActor->GetActorLocation() + FVector(0.f, 0.f, 130.f);
 		const FVector LocalDir = OwnerActor->GetActorTransform().InverseTransformVectorNoScale((GazeTargetWorld - EyeLoc).GetSafeNormal());
 		const FRotator LocalRot = LocalDir.Rotation();
 		if (FMath::Abs(LocalRot.Yaw) < 75.f)
@@ -606,6 +651,6 @@ void UCrimsonAntlerMothAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 			DesiredGazePitch = FMath::Clamp(float(LocalRot.Pitch) * 0.30f, -12.f, 12.f);
 		}
 	}
-	GazeYawDeg   = FMath::FInterpTo(GazeYawDeg,   DesiredGazeYaw,   Dt, 6.5f);
-	GazePitchDeg = FMath::FInterpTo(GazePitchDeg, DesiredGazePitch, Dt, 6.5f);
+	GazeYawDeg   = FMath::FInterpTo(GazeYawDeg,   DesiredGazeYaw,   Dt, 5.5f);
+	GazePitchDeg = FMath::FInterpTo(GazePitchDeg, DesiredGazePitch, Dt, 5.5f);
 }

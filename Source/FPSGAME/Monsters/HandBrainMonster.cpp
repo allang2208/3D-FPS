@@ -282,7 +282,7 @@ void AHandBrainMonster::DealSlam()
 {
  if(bSlamConsumed||Dead())return;bSlamConsumed=true;
  if(GetNetMode()!=NM_DedicatedServer&&SlamSound)UGameplayStatics::PlaySoundAtLocation(this,SlamSound,SlamCenter,.9f);
- if(IceWallCombat::ApplyMelee(this,Target.Get(),SlamTriggerRange,PhysicalAttack*2))return;
+ if(IceWallCombat::ApplyMelee(this,Target.Get(),SlamTriggerRange,FMath::Max(0.f,PhysicalAttack*SlamDamageMultiplier)))return;
  TArray<APawn*> Victims;
  MonsterTargeting::GatherAreaOpponents(GetWorld(),SlamCenter,SlamRadius+170.f,Victims);
  for(APawn* P:Victims)
@@ -290,7 +290,7 @@ void AHandBrainMonster::DealSlam()
   auto* H=P->FindComponentByClass<UFPSCombatHealthComponent>();if(H&&H->IsDead())continue;
   FVector Delta=P->GetActorLocation()-SlamCenter;
   if(Delta.Size2D()>SlamRadius||FMath::Abs(Delta.Z)>170||!CanSee(P,SlamCenter+FVector(0,0,60)))continue;
-  UGameplayStatics::ApplyDamage(P,MonsterDamageBalance::Limit(PhysicalAttack*2,90.f),GetController(),this,UEnemyMeleeDamage::StaticClass());++SlamHits;
+  UGameplayStatics::ApplyDamage(P,FMath::Max(0.f,PhysicalAttack*SlamDamageMultiplier),GetController(),this,UEnemyMeleeDamage::StaticClass());++SlamHits;
   if(State!=EHandBrainState::Slam)return;
  }
  UE_LOG(LogTemp,Display,TEXT("HANDBRAIN_SLAM time=%.3f hits=%d center=%s"),StateSeconds,SlamHits,*SlamCenter.ToString());
@@ -305,7 +305,7 @@ void AHandBrainMonster::DealHowl()
   auto* H=P->FindComponentByClass<UFPSCombatHealthComponent>();if(H&&H->IsDead())continue;
   FVector Delta=P->GetActorLocation()-GetActorLocation();
   if(Delta.Size2D()>HowlRadius||FMath::Abs(Delta.Z)>170||!CanSee(P,GetActorLocation()+FVector(0,0,30)))continue;
-  const float Applied=UGameplayStatics::ApplyDamage(P,MagicAttack*.5f,GetController(),this,UHandBrainMagicDamage::StaticClass());++HowlHits;
+  const float Applied=UGameplayStatics::ApplyDamage(P,FMath::Max(0.f,MagicAttack*HowlTickDamageMultiplier),GetController(),this,UHandBrainMagicDamage::StaticClass());++HowlHits;
   if(Applied>0.f&&P->IsPlayerControlled()&&(!H||!H->IsDead())){auto* Fear=P->FindComponentByClass<UHandBrainFearComponent>();if(!Fear){Fear=NewObject<UHandBrainFearComponent>(P);P->AddInstanceComponent(Fear);Fear->RegisterComponent();}Fear->Apply(this);}
   if(State!=EHandBrainState::Howl)return;
  }

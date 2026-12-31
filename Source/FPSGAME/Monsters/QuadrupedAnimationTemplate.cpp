@@ -1,4 +1,6 @@
 #include "QuadrupedAnimationTemplate.h"
+#include "ForestWolfHeadAimNode.h"
+#include "ForestWolfMonster.h"
 #include "GrizzlyReactionSet.h"
 #include "GrizzlyBearMonster.h"
 #include "GrizzlyHindStepNode.h"
@@ -46,6 +48,13 @@ struct FQuadrupedTemplateProxy : FAnimInstanceProxy
         FAnimNode_ConvertComponentToLocalSpace ToLocal;
     };
     TUniquePtr<FGrizzlyLayer> Grizzly;
+    struct FForestWolfAimLayer
+    {
+        FAnimNode_ConvertLocalToComponentSpace ToComponent;
+        FForestWolfHeadAimNode HeadAim;
+        FAnimNode_ConvertComponentToLocalSpace ToLocal;
+    };
+    TUniquePtr<FForestWolfAimLayer> ForestWolfAim;
 
     explicit FQuadrupedTemplateProxy(UAnimInstance* Instance) : FAnimInstanceProxy(Instance)
     {
@@ -82,6 +91,15 @@ struct FQuadrupedTemplateProxy : FAnimInstanceProxy
             // Correct the incoming pose only. Previous is already planted.
             Transition.B.SetLinkNode(&Grizzly->ToLocal);
         }
+        if (OwnerMesh && Cast<AForestWolfMonster>(OwnerMesh->GetOwner()))
+        {
+            ForestWolfAim = MakeUnique<FForestWolfAimLayer>();
+            ForestWolfAim->ToComponent.LocalPose.SetLinkNode(&Selection);
+            ForestWolfAim->HeadAim.ComponentPose.SetLinkNode(&ForestWolfAim->ToComponent);
+            ForestWolfAim->ToLocal.ComponentPose.SetLinkNode(&ForestWolfAim->HeadAim);
+            // Apply runtime camera-aim only to incoming pose; Previous snapshot already contains aim.
+            Transition.B.SetLinkNode(&ForestWolfAim->ToLocal);
+        }
         bBellow = Cast<ABellowSacLobber>(OwnerMesh ? OwnerMesh->GetOwner() : nullptr) != nullptr;
         if (bBellow)
         {
@@ -101,6 +119,7 @@ struct FQuadrupedTemplateProxy : FAnimInstanceProxy
         if (bM08) Nodes.Append({&M08ToComponent, &M08Contact, &M08ToLocal});
         if (bBellow) Nodes.Append({&BellowToComponent, &BellowGrounding, &BellowToLocal});
         if (Grizzly) Nodes.Append({&Grizzly->ToComponent, &Grizzly->Steps, &Grizzly->ToLocal});
+        if (ForestWolfAim) Nodes.Append({&ForestWolfAim->ToComponent, &ForestWolfAim->HeadAim, &ForestWolfAim->ToLocal});
     }
     static void SetPose(FAnimNode_SequenceEvaluator_Standalone& Node, UAnimSequence* Clip, float Seconds, bool bLoop)
     {
@@ -156,6 +175,7 @@ struct FQuadrupedTemplateProxy : FAnimInstanceProxy
         if (bM08) M08Contact.Prepare(Cast<ALurkerM08Monster>(Instance->GetOwningActor()), Data, DeltaSeconds);
         if (bBellow) BellowGrounding.Prepare(Cast<ABellowSacLobber>(Instance->GetOwningActor()), Data, DeltaSeconds);
         if (Grizzly) Grizzly->Steps.Prepare(Cast<AGrizzlyBearMonster>(Instance->GetOwningActor()), Data, DeltaSeconds);
+        if (ForestWolfAim) ForestWolfAim->HeadAim.Prepare(Cast<AForestWolfMonster>(Instance->GetOwningActor()), Data, DeltaSeconds);
     }
 };
 

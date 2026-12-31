@@ -447,10 +447,10 @@ void ARootseerLordMonster::ApplyLaserBeamDamageTick(const FVector& From, const F
 		Hit.TraceEnd = To;
 		Hit.bBlockingHit = true;
 
-		// Authoritative pure Magic Damage (respects MagicDefense, player dodge i-frames, ally exemption!)
+		// Authoritative pure Magic Damage = MagicAttack * LaserDamageMultiplier
 		UGameplayStatics::ApplyPointDamage(
 			Victim,
-			LaserDamagePerTick,
+			FMath::Max(0.f, MagicAttack * LaserDamageMultiplier),
 			Dir,
 			Hit,
 			GetController(),

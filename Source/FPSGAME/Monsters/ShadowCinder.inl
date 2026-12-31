@@ -112,7 +112,7 @@ void AShadowWidowLord::ProcessCinder(float Current)
     if(GetWorld()->SweepSingleByChannel(Block,Shoulder,Origin,FQuat::Identity,ECC_Visibility,FCollisionShape::MakeSphere(14.f),Query)
         ||!MagicOcclusion::HasExposure(GetWorld(),Pawn,Origin,Query,this))return;
     FFireballCast Stats;
-    Stats.Damage=ShadowContact::ShotDamage;Stats.Radius=ShadowContact::ShotRadius;Stats.Speed=1600.f;Stats.Range=1800.f;
+    Stats.Damage=FMath::Max(0.f,MagicAttack*CinderDamageMultiplier);Stats.Radius=ShadowContact::ShotRadius;Stats.Speed=1600.f;Stats.Range=1800.f;
     Stats.Gravity=400.f;Stats.Cooldown=ShadowCinder::Cooldown;
     FActorSpawnParameters Spawn;
     Spawn.Owner=this;Spawn.Instigator=this;

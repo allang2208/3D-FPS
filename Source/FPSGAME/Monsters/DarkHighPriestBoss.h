@@ -61,6 +61,7 @@ class FPSGAME_API ADarkHighPriestBoss : public ANurseZombie, public IMonsterAICo
     friend class APriestWireController;
 public:
     ADarkHighPriestBoss(const FObjectInitializer& Init=FObjectInitializer::Get());
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Priest|Stats") float MagicAttack=116.f;
     static constexpr float SpawnHeight=161.f;
     static void GatherAssetPaths(TArray<FSoftObjectPath>& Out,bool bVisuals);
     virtual void PreInitializeComponents() override;
@@ -82,6 +83,7 @@ public:
     virtual bool TryStartMonsterAttack(APawn* P) override;
     virtual bool GetMonsterVitals(float& HP,float& Max,FText& Name) const override;
     virtual float GetMonsterAggroRange() const override {return AggroRadius;}
+    virtual float GetMonsterLeashRange() const override {return 5800.f;}
     virtual float GetMonsterStopRange() const override;
     virtual float GetMonsterVerticalTolerance() const override {return 170.f;}
     virtual bool HasMonsterCloseSight(APawn* P) const override;

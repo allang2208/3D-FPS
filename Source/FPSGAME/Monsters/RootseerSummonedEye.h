@@ -83,13 +83,14 @@ public:
 
 	// ── Stats & Formation ─────────────────────────────────────────────────
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats") FText DisplayName = FText::FromString(TEXT("召唤魔眼"));
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats") int32 Level = 9;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats") int32 Level = 12;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats") EMonsterRank Rank = EMonsterRank::Normal;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats", Replicated) float MaxHealth = 380.f;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RootseerEye|Stats", Replicated) float Health = 380.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats") int32 PhysicalDefense = 24;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats") int32 MagicDefense = 32;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats") int32 CriticalResistance = 10;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats", Replicated) float MaxHealth = 650.f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RootseerEye|Stats", Replicated) float Health = 650.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats") int32 PhysicalDefense = 36;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats") int32 MagicDefense = 48;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats") int32 CriticalResistance = 16;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats") float MagicAttack = 48.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Formation", meta = (Units = "s")) float MaterializeDuration = 1.35f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Formation", meta = (Units = "cm")) float FollowForwardOffset = 38.f;
@@ -104,7 +105,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Laser", meta = (Units = "s")) float SecondaryLaserRecoverDuration = 0.30f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Laser", meta = (Units = "s")) float SecondaryLaserTickInterval = 0.25f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Laser", meta = (Units = "cm")) float SecondaryLaserBeamRadius = 24.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Laser") float SecondaryLaserDamagePerTick = 8.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Laser") float SecondaryLaserDamageMultiplier = 0.30f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Laser", meta = (Units = "s")) float SecondaryLaserCooldown = 7.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Laser", meta = (Units = "deg/s")) float SecondaryLaserChargeTurnRateDeg = 185.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Laser", meta = (Units = "deg/s")) float SecondaryLaserFireTrackRateDeg = 52.f;

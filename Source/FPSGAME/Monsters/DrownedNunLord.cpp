@@ -74,7 +74,7 @@ ADrownedNunLord::ADrownedNunLord(const FObjectInitializer& Init)
     M->SetBoundsScale(1.45f);
     BaseEyeHeight=73.f;bUseControllerRotationYaw=false;
     Corpse=CreateDefaultSubobject<UMonsterCorpseRagdollComponent>(TEXT("Corpse"));
-    Corpse->Rig=EMonsterCorpseRig::Humanoid;Corpse->bAllowClientPresentation=true;Corpse->bEnableMuscleDecay=true;
+    Corpse->Rig=EMonsterCorpseRig::Humanoid;Corpse->bAllowClientPresentation=true;Corpse->bEnableMuscleDecay=true;Corpse->OverrideMassKg=64.f;
     auto* Move=GetCharacterMovement();Move->bOrientRotationToMovement=true;
     Move->MaxWalkSpeed=WalkSpeed;Move->RotationRate=FRotator(0,280,0);Move->bCanWalkOffLedges=false;Move->MaxStepHeight=40.f;
     for(FName Tag:{FName(TEXT("Enemy")),FName(TEXT("Lord")),FName(TEXT("DrownedNun")),FName(TEXT("Trait.Humanoid")),FName(TEXT("KnockdownImmune"))})

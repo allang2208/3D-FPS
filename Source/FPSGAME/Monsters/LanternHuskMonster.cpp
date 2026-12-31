@@ -990,7 +990,7 @@ void ALanternHuskMonster::EvaluateMeleeArc(float HitRange, float HalfArcDeg, flo
 	const FVector Origin = GetActorLocation();
 	const FVector Forward2D = GetActorForwardVector().GetSafeNormal2D(UE_SMALL_NUMBER, FVector::ForwardVector);
 	const float CosLimit = FMath::Cos(FMath::DegreesToRadians(HalfArcDeg));
-	const float RawDmg = MonsterDamageBalance::Limit(PhysicalAttack * DamageMultiplier, 88.f);
+	const float RawDmg = FMath::Max(0.f, PhysicalAttack * DamageMultiplier);
 
 	// 1. Intercept player IceWall blocking our swing (Miner-standard IceWallCombat contract)
 	APawn* PrimaryTarget = Target.Get();
@@ -1098,7 +1098,7 @@ void ALanternHuskMonster::LaunchHeadArcaneOrb()
 
 	if (ALanternHuskArcaneOrb* Orb = World->SpawnActor<ALanternHuskArcaneOrb>(ALanternHuskArcaneOrb::StaticClass(), Origin, AimDir.Rotation(), Params))
 	{
-		Orb->Launch(this, AimDir, OrbSpeed, MagicAttack, OrbSlowSeconds, OrbSlowPercent);
+		Orb->Launch(this, AimDir, OrbSpeed, MagicAttack * OrbDamageMultiplier, OrbSlowSeconds, OrbSlowPercent);
 	}
 }
 

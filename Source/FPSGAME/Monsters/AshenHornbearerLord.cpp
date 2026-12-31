@@ -1285,7 +1285,7 @@ void AAshenHornbearerLord::ExecuteChargeGoreHit()
 	TArray<APawn*> Opponents;
 	MonsterTargeting::GatherAreaOpponents(World, SelfLoc, BaseGoreReach + 85.f, Opponents);
 
-	const float RawDmg = MonsterDamageBalance::Limit(PhysicalAttack * ChargeDamageMultiplier, 95.f);
+	const float RawDmg = FMath::Max(0.f, PhysicalAttack * ChargeDamageMultiplier);
 	for (APawn* Victim : Opponents)
 	{
 		if (!IsValid(Victim) || !MonsterTargeting::IsLivingOpponent(Victim)) continue;
@@ -1375,7 +1375,7 @@ void AAshenHornbearerLord::ExecuteMeleeStompHit(bool bSecondStrike)
 	const UEntityContactSubsystem* ContactSub = World->GetSubsystem<UEntityContactSubsystem>();
 	const float BaseReach = FMath::Max(MeleeHitRadius, 370.f);
 	const float DmgMul = bSecondStrike ? MeleeHit2DamageMultiplier : MeleeHit1DamageMultiplier;
-	const float RawDmg = MonsterDamageBalance::Limit(PhysicalAttack * DmgMul, bSecondStrike ? 70.f : 52.f);
+	const float RawDmg = FMath::Max(0.f, PhysicalAttack * DmgMul);
 
 	// Smash blocking player Ice Walls directly in front of the hooves (exact Miner parity!)
 	if (APawn* Primary = MeleeTarget.IsValid() ? MeleeTarget.Get() : TrackedTarget.Get(); IsValid(Primary))
@@ -1523,7 +1523,7 @@ void AAshenHornbearerLord::ExecuteSpinHindKickHit()
 	// 360° body-spin contact within 85 cm of the envelope, and a wide 220° hoof-kick cone (Dot >= -0.35) beyond!
 	const UEntityContactSubsystem* ContactSub = World->GetSubsystem<UEntityContactSubsystem>();
 	const float BaseKickReach = FMath::Clamp(SpinHindKickHitRadius, 340.f, 435.f);
-	const float RawDmg = MonsterDamageBalance::Limit(PhysicalAttack * SpinHindKickDamageMultiplier, 78.f);
+	const float RawDmg = FMath::Max(0.f, PhysicalAttack * SpinHindKickDamageMultiplier);
 
 	// Smash any player Ice Wall raised directly in the hind-kick sweep!
 	if (APawn* Primary = SpinHindKickTarget.IsValid() ? SpinHindKickTarget.Get() : TrackedTarget.Get(); IsValid(Primary))
@@ -1718,7 +1718,7 @@ void AAshenHornbearerLord::MoveBlockedBy(const FHitResult& Impact)
 	{
 		if (AFPSIceWall* IceWall = Cast<AFPSIceWall>(HitActor); IceWall && IceWall->IsSolid())
 		{
-			const float WallDmg = MonsterDamageBalance::Limit(PhysicalAttack * ChargeDamageMultiplier, 95.f);
+			const float WallDmg = FMath::Max(0.f, PhysicalAttack * ChargeDamageMultiplier);
 			UGameplayStatics::ApplyDamage(IceWall, WallDmg, GetController(), this, UEnemyMeleeDamage::StaticClass());
 		}
 	}
@@ -1769,7 +1769,7 @@ void AAshenHornbearerLord::StartChargeFireTrailAuthority()
 			this,
 			FireTrailNodeRadiusCm,
 			FireTrailNodeDurationSec,
-			MonsterDamageBalance::Limit(FireTrailContactDamage, 24.f),
+			FMath::Max(0.f, MagicAttack * FireTrailContactDamageMultiplier),
 			MagicAttack,
 			FireTrailBurnStacks);
 		UGameplayStatics::FinishSpawningActor(Trail, SpawnT);
@@ -1866,7 +1866,7 @@ void AAshenHornbearerLord::BeginBrazierFireChargeAuthority()
 				this,
 				SocketName,
 				ChargeSec,
-				MonsterDamageBalance::Limit(BrazierFireMagicDamage * DmgScale, 82.f),
+				FMath::Max(0.f, MagicAttack * BrazierFireMagicDamageMultiplier * DmgScale),
 				BrazierFireExplosionRadiusCm,
 				MagicAttack,
 				BrazierFireBurnStacks);

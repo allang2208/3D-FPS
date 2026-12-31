@@ -64,10 +64,10 @@ public:
 	float ChargeThrustCorridorHalfWidthCM = 72.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CandleHusk|Combat|ChargeThrust")
-	float ChargeThrustTickDamageMultiplier = 0.36f;
+	float ChargeThrustTickDamageMultiplier = 0.35f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CandleHusk|Combat|ChargeThrust")
-	float ChargeThrustFinisherDamageMultiplier = 0.56f;
+	float ChargeThrustFinisherDamageMultiplier = 0.60f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CandleHusk|Combat|ChargeThrust", meta = (Units = "s"))
 	float ChargeThrustCooldown = 6.8f;
@@ -80,10 +80,10 @@ public:
 	float DoubleThrustCorridorHalfWidthCM = 78.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CandleHusk|Combat|DoubleThrust")
-	float DoubleThrustHit1Multiplier = 0.82f;
+	float DoubleThrustHit1Multiplier = 0.80f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CandleHusk|Combat|DoubleThrust")
-	float DoubleThrustHit2Multiplier = 1.18f;
+	float DoubleThrustHit2Multiplier = 1.20f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CandleHusk|Combat|DoubleThrust", meta = (Units = "s"))
 	float DoubleThrustCooldown = 4.2f;

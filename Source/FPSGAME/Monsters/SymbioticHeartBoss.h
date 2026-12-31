@@ -72,6 +72,18 @@ public:
 	/** Exposed pulsing heart core weakspot check -> guaranteed ranged precision crit! */
 	bool IsWeakpointHit(const FHitResult& Hit) const;
 
+	/** Authoritative world-space center & outward front normal of the visual beating heart weakspot. */
+	FVector GetHeartWeakpointWorldCenter() const;
+	FVector GetHeartWeakpointWorldForward() const;
+
+	/** Spatial + directional front-hemisphere weakspot verification (used for component-less / rewind settlement). */
+	bool IsPointOnHeartWeakpoint(const FHitResult& Hit) const;
+
+	FVector GetHeartCoreLocalOffset() const { return HeartCoreLocalOffset; }
+	FVector GetHeartCoreLocalForward() const { return HeartCoreLocalForward; }
+	FVector GetSpine01LocalOffset() const { return Spine01LocalOffset; }
+	FVector GetSpine02LocalOffset() const { return Spine02LocalOffset; }
+
 	/** Authority: starts the Awakening stone-pedestal shedding burst when awakened from Symbiotic Altar. */
 	void TriggerAwakeningFromAltar(APawn* InstigatorPawn);
 
@@ -227,6 +239,9 @@ private:
 	UFUNCTION(NetMulticast, Unreliable)
 	void MulticastKickImpactFX(FVector_NetQuantize HitLoc);
 
+	UFUNCTION(NetMulticast, Unreliable)
+	void MulticastHeartWeakpointFlash();
+
 	void PresentDeathModelSplitLocal();
 
 	void EnsureAssetsLoaded();
@@ -269,6 +284,13 @@ private:
 	float ResonanceSigilAlpha = 0.f;
 	float ResonanceSigilProgress = 0.f;
 	float ResonanceSigilPulseFlash = 0.f;
+	float HeartWeakpointFlashAlpha = 0.f;
+
+	// Ref-pose bone-local offsets derived from SK_SymbioticHeart RefSkeleton (identical to PrepareSymbioticPhysics).
+	FVector HeartCoreLocalOffset = FVector::ZeroVector;
+	FVector HeartCoreLocalForward = FVector::ForwardVector;
+	FVector Spine01LocalOffset = FVector::ZeroVector;
+	FVector Spine02LocalOffset = FVector::ZeroVector;
 
 	void UpdateResonanceSigilLocal(float DeltaSeconds);
 	void PlayHeartResonanceAudioLocal();

@@ -146,7 +146,7 @@ void ALoadbearerLord::SweepPulse(int32 Slot,float Previous,float Radius)
         Query.AddIgnoredActor(Target);
         if(Resonator)Query.AddIgnoredActor(Resonator);
         if(!MagicOcclusion::HasExposure(GetWorld(),Body,Origin,Query,this))continue;
-        UGameplayStatics::ApplyDamage(Target,MonsterDamageBalance::Limit(SlashDamage*.8f,68.f),
+        UGameplayStatics::ApplyDamage(Target,FMath::Max(0.f,MagicAttack*ResonancePulseDamageMultiplier),
             GetController(),this,ULoadbearerPulseDamage::StaticClass());
     }
 }

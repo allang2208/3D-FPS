@@ -34,6 +34,7 @@ bool GunHitBoneProfile(FName BoneName, bool bPhysicalBody, float& Degrees, bool&
     if (Name == TEXT("root") || Name == TEXT("pelvis") || Name == TEXT("hips")
         || Name == TEXT("base") || Name.EndsWith(TEXT("-pelvis"))
         || Name.Contains(TEXT("twist")) || Name.Contains(TEXT("ik_"))
+        || Name.StartsWith(TEXT("wpn_"))
         || Name.Contains(TEXT("weapon")) || Name.Contains(TEXT("socket"))
         || Name.Contains(TEXT("staff")) || Name.Contains(TEXT("skirt"))
         || Name.Contains(TEXT("robe")) || Name.Contains(TEXT("cloth"))) return false;

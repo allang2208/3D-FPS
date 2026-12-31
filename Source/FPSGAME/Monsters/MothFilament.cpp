@@ -118,32 +118,34 @@ struct FBrush
 			Strand(X,Y,W*(.18*P),W*(.18*Q),Silk,K*P*.92f,K*Q*.92f);
 		}
 	}
-	void Burst(V P,float T,float Life,int Count,float Size)
+	void Burst(V P,float T,float Life,int Count,float Size,float FlakeScale=2.2f)
 	{
 		if (T<0 || T>=Life) return;
 		for(int32 I=0;I<Count;++I)
 		{
 			const float R=Seed(I), A=I*2.39996f, U=T/Life;
 			const V D=Vertical(A)*(.31+R*.69)+V(.48*FMath::Sin(I*1.34f),0,.24);
-			Flake(P+D*Size*(1.-.87*FMath::Square(1.-U))-V(0,0,36*U*U),1.1f+R,3.5f+R*2.3f,A+U*7,
+			Flake(P+D*Size*(1.-.87*FMath::Square(1.-U))-V(0,0,36*FlakeScale*U*U),(1.1f+R)*FlakeScale,(3.5f+R*2.3f)*FlakeScale,A+U*7,
 				I%3?Gold:Rose,(1.f-U)*.70f);
 		}
 	}
 	void Gesture(State Mode,float T,TConstArrayView<V> Points,const ACrimsonAntlerMoth& M)
 	{
 		if (Points.Num()!=UE_ARRAY_COUNT(Bones)) return;
-		const V Chest=Points[0]+V(16,0,-1);
+		const float Sc = FMath::Max(1.f, M.BodyScale);
+		const float Flk = FMath::Clamp(Sc * 0.78f, 1.f, 2.8f);
+		const V Chest=Points[0]+V(16*Sc,0,-1*Sc);
 		if (Mode==State::AttackAntlerRam)
 		{
 			const float Load=Fade(T,.08f,.415f,.56f);
 			for(int S=0;S<2;++S)
 			{
 				const V P=Points[2+S];
-				Flake(P,17,17,0,Rose,Load*.49f);
-				Stroke(Points[1],P,V(0,0,3),Rose,Load);
-				Stroke(P-V(56,0,4),P+V(21,0,-2),V(0,0,7),Rose,Fade(T,.34f,.455f,.56f));
+				Flake(P,17*Flk,17*Flk,0,Rose,Load*.49f);
+				Stroke(Points[1],P,V(0,0,3*Sc),Rose,Load);
+				Stroke(P-V(56*Sc,0,4*Sc),P+V(21*Sc,0,-2*Sc),V(0,0,7*Sc),Rose,Fade(T,.34f,.455f,.56f));
 			}
-			Burst((Points[2]+Points[3])*.5+V(23,0,0),T-M.AntlerRamHitStart,.26f,33,80);
+			Burst((Points[2]+Points[3])*.5+V(23*Sc,0,0),T-M.AntlerRamHitStart,.26f,36,80*Sc,Flk);
 		}
 		else if (Mode==State::AttackMeleeSweep)
 		{
@@ -154,27 +156,28 @@ struct FBrush
 				if (K<.001f) continue;
 				const float Sign=J?1.f:-1.f;
 				const V Tip=Points[4+J];
-				Flake(Tip,16,16,0,Rose,K*.42f);
+				Flake(Tip,16*Flk,16*Flk,0,Rose,K*.42f);
 				const float Lead=FMath::Clamp(.58f+D*5.6f,0.f,1.f);
 				const float Outward=FMath::SmoothStep(-.04f,.14f,D);
-				const float Size=(J?149.f:134.f)+52*Outward;
+				const float Size=((J?136.f:122.f)+44.f*Outward)*Sc;
+				const V Pivot(Chest.X*.22f, 0.f, Chest.Z);
 				for(int I=0;I<32;++I)
 				{
 					const float U=I/32.f, W=U+1.f/32;
 					auto Arc=[&](float X)
 					{
 						const float A=Sign*(1.43f-2.86f*X);
-						return Rad(A)*(Size+14*FMath::Sin(PI*X))+V(0,0,58-77*X+11*J);
+						return Pivot + Rad(A)*(Size+14*Sc*FMath::Sin(PI*X))+V(0,0,(42-68*X+10*J)*Sc);
 					};
 					auto Falloff=[&](float X){return K*FMath::SmoothStep(-.045f,.13f,Lead-X)*FMath::Sin(PI*X);};
 					const float Weight=Falloff(U),Next=Falloff(W);
-					const V Width(0,0,J?21:14);
+					const V Width(0,0,(J?18:13)*Sc);
 					Strand(Arc(U),Arc(W),Width,Width,Rose,Weight*.59f,Next*.59f);
 					Strand(Arc(U),Arc(W),Width*.16,Width*.16,Silk,Weight,Next);
-					Strand(Arc(U)*.93,Arc(W)*.93,Width*.13,Width*.13,Gold,Weight*.39f,Next*.39f);
-					if (I%2==0) Flake(Arc(U)+V(0,0,Seed(I)*42-17),2,5,2*U,Gold,Weight);
+					Strand(Pivot+(Arc(U)-Pivot)*.93,Pivot+(Arc(W)-Pivot)*.93,Width*.13,Width*.13,Gold,Weight*.39f,Next*.39f);
+					if (I%2==0) Flake(Arc(U)+V(0,0,(Seed(I)*42-17)*Sc),2*Flk,5*Flk,2*U,Gold,Weight);
 				}
-				Burst(V(J?159:143,0,19),D,.24f,22,72);
+				Burst(Pivot+V((J?145:130)*Sc,0,12*Sc),D,.24f,26,72*Sc,Flk);
 			}
 		}
 		else if (Mode==State::AttackDive)
@@ -185,22 +188,22 @@ struct FBrush
 				const float S=J?1.f:-1.f;
 				const V P=Points[J+4];
 				const V Q=Points[J+6];
-				Stroke(P+V(-120,16*S,75)*K,P,V(2,0,4),Rose,.61f*K);
-				Flake(Q,14,14,0,Gold,.39f*K);
+				Stroke(P+V(-115*Sc,16*S*Sc,72*Sc)*K,P,V(2*Sc,0,4*Sc),Rose,.61f*K);
+				Flake(Q,14*Flk,14*Flk,0,Gold,.39f*K);
 				const float Cut=Fade(T,.498f,.622f,.775f);
-				const V End(121+38*Cut,-S*52,-52);
-				const V Start=Q+V(-10,S*26,69);
-				auto Rake=[&](float X){return Start+(End-Start)*X+V(45,12*S,19)*FMath::Sin(PI*X);};
+				const V End(Chest.X+(98+34*Cut)*Sc,-S*48*Sc,Chest.Z-52*Sc);
+				const V Start=Q+V(-10*Sc,S*24*Sc,58*Sc);
+				auto Rake=[&](float X){return Start+(End-Start)*X+V(42*Sc,12*S*Sc,18*Sc)*FMath::Sin(PI*X);};
 				for(int I=0;I<14;++I)
 				{
 					const float U=I/14.f,W=(I+1)/14.f;
 					const float A=FMath::Sin(PI*U)*Cut,B=FMath::Sin(PI*W)*Cut;
-					const V Width(4,S*10,-9);
+					const V Width(4*Sc,S*10*Sc,-9*Sc);
 					Strand(Rake(U),Rake(W),Width*A,Width*B,Rose,A,B);
 					Strand(Rake(U),Rake(W),Width*(.23*A),Width*(.23*B),Silk,A,B);
 				}
 			}
-			Burst(V(126,0,-36),T-M.DiveHitStart,.30f,38,84);
+			Burst(V(Chest.X+105*Sc,0,Chest.Z-40*Sc),T-M.DiveHitStart,.30f,42,84*Sc,Flk);
 		}
 		else if (Mode==State::AttackWingGust)
 		{
@@ -208,14 +211,14 @@ struct FBrush
 			for(int J=0;J<2;++J)
 			{
 				const V Tip=Points[4+J];
-				Stroke(Chest,Tip,V(0,0,8),Rose,K*.80f);
+				Stroke(Chest,Tip,V(0,0,8*Sc),Rose,K*.80f);
 				for(int I=0;I<20;++I)
 				{
 					const float U=Seed(I),A=T*8+I*2.4f;
-					Flake(FMath::Lerp(Chest,Tip,double(U))+Vertical(A)*17,1.8f,5,A,I%2?Gold:Rose,K*.72f);
+					Flake(FMath::Lerp(Chest,Tip,double(U))+Vertical(A)*(17*Sc),1.8f*Flk,5*Flk,A,I%2?Gold:Rose,K*.72f);
 				}
-				Burst(Tip,T-M.WingGustPrimaryHitTime,.23f,24,76);
-				Burst(Tip,T-M.WingGustFollowupHitTime,.19f,16,54);
+				Burst(Tip,T-M.WingGustPrimaryHitTime,.23f,26,76*Sc,Flk);
+				Burst(Tip,T-M.WingGustFollowupHitTime,.19f,18,54*Sc,Flk);
 			}
 		}
 		else if (Mode==State::SkillLullaby)
@@ -223,20 +226,20 @@ struct FBrush
 			const float U=FMath::Clamp((T-M.LullabyVfxTime)/FMath::Max(.001f,M.LullabyReleaseTime-M.LullabyVfxTime),0.f,1.f);
 			const float K=FMath::SmoothStep(.0f,.08f,U)*(1.f-FMath::SmoothStep(M.LullabyReleaseTime,M.LullabyReleaseTime+.065f,T));
 			if(K<.002f) return;
-			Flake(Chest,29,29,0,Gold,(.29f+.24f*U)*K);
-			Flake(Chest,11,11,0,Silk,K);
-			Flake(Chest,37,2,0,Gold,K*.8f);
+			Flake(Chest,29*Sc,29*Sc,0,Gold,(.29f+.24f*U)*K);
+			Flake(Chest,11*Sc,11*Sc,0,Silk,K);
+			Flake(Chest,37*Sc,2*Sc,0,Gold,K*.8f);
 			for(int I=0;I<64;++I)
 			{
 				const float P=FMath::Frac(U*2.7f+Seed(I)),A=I*2.4f+4*P;
-				Flake(Chest+Vertical(A)*(102*(1-P)*(1-P)+10)+V(4-20*P,0,0),1.5f,4,A,I%3?Gold:Lilac,K*FMath::Sin(PI*P)*.84f);
+				Flake(Chest+Vertical(A)*(96*Sc*(1-P)*(1-P)+10*Sc)+V((4-20*P)*Sc,0,0),1.5f*Flk,4*Flk,A,I%3?Gold:Lilac,K*FMath::Sin(PI*P)*.84f);
 				for(int J=0;J<2;++J)
 				{
 					const float B=I*PI/32;
-					const float Radius=14+(J?50:28)*(1-U)+2*FMath::Sin(T*19);
+					const float Radius=(14+(J?50:28)*(1-U)+2*FMath::Sin(T*19))*Sc;
 					const V D=Vertical(B), E=Vertical(B+PI/32);
 					const float Alpha=K*(.32f+.19f*FMath::Sin(6*B+T*7));
-					Strand(Chest+D*Radius,Chest+E*Radius,D*2,E*2,J?Lilac:Gold,Alpha,Alpha);
+					Strand(Chest+D*Radius,Chest+E*Radius,D*(2*Sc),E*(2*Sc),J?Lilac:Gold,Alpha,Alpha);
 				}
 			}
 		}
@@ -267,18 +270,18 @@ struct FBrush
 				const float P=FMath::Frac(Seed(I)+.029f*T),H=FMath::Frac(.31831f*I+.27f);
 				const float Limit=Edge(P);
 				const float R=FMath::Min(Limit,Radius)*FMath::Sqrt(H)*.92f;
-				const V Pos=Center+Ray(P)*R+V(0,0,-53+19*FMath::Sin(T*2+I*.85f));
-				const float Size=FMath::Min(89.f+32*Seed(I*3),Limit-R+14.f);
+				const V Pos=Center+Ray(P)*R+V(0,0,-72+26*FMath::Sin(T*2+I*.85f));
+				const float Size=FMath::Min(138.f+48*Seed(I*3),Limit-R+20.f);
 				Flake(Pos,Size,Size*.72f,P*6+T*.18f,I%3?Plum:Rose,K*.102f);
-				Flake(Pos+V(0,0,21+44*FMath::Sin(T*2.3f+I)),1.9f,4,P*5+T,I%3?Lilac:Gold,K*.63f);
+				Flake(Pos+V(0,0,28+58*FMath::Sin(T*2.3f+I)),3.2f,6.8f,P*5+T,I%3?Lilac:Gold,K*.63f);
 			}
 			for(int I=0;I<96;++I)
 			{
 				const float P=I/96.f,Q=(I+1)/96.f;
 				if (Edge(P)+1.f<Radius || Edge(Q)+1.f<Radius) continue;
-				const V A=Center+Ray(P)*Radius-V(0,0,81),B=Center+Ray(Q)*Radius-V(0,0,81);
+				const V A=Center+Ray(P)*Radius-V(0,0,108),B=Center+Ray(Q)*Radius-V(0,0,108);
 				const float W=K*(.24f+.13f*FMath::Sin(37.7f*P+T*5.f));
-				Strand(A,B,Ray(P)*10,Ray(Q)*10,Lilac,W,W);
+				Strand(A,B,Ray(P)*16,Ray(Q)*16,Lilac,W,W);
 			}
 			return;
 		}
@@ -288,9 +291,9 @@ struct FBrush
 			auto Point=[&](float P)
 			{
 				const float A=2*PI*P;
-				const float Z=Song?14*FMath::Sin(A*2+Layer*.77f+U*5)+27*(1-Layer):
-					(26*FMath::Sin(A*1.5f+Layer+U*3)+18-37*Layer);
-				return Center+Ray(P)*FMath::Max(0.f,Radius-Layer*(Song?55:39))+V(0,0,Z);
+				const float Z=Song?24*FMath::Sin(A*2+Layer*.77f+U*5)+44*(1-Layer):
+					(40*FMath::Sin(A*1.5f+Layer+U*3)+28-56*Layer);
+				return Center+Ray(P)*FMath::Max(0.f,Radius-Layer*(Song?82:58))+V(0,0,Z);
 			};
 			for(int I=0;I<64;++I)
 			{
@@ -298,13 +301,13 @@ struct FBrush
 				if(Edge(P)<Radius || Edge(Q)<Radius) continue;
 				const float Alpha=Power*(Layer? .49f:.9f)*FMath::Pow(FMath::Max(0.f,FMath::Sin(P*PI)),.46f);
 				const V A=Point(P),B=Point(Q);
-				const V WA=V(0,0,15)-Ray(P)*24,WB=V(0,0,15)-Ray(Q)*24;
+				const V WA=V(0,0,28)-Ray(P)*38,WB=V(0,0,28)-Ray(Q)*38;
 				Strand(A,B,WA,WB,Song?(Layer?Lilac:Gold):Rose,Alpha*.7f,Alpha*.7f);
 				Strand(A,B,WA*.18,WB*.18,Song?Silk:Gold,Alpha,Alpha);
 				if (Layer==0)
 				{
-					const V Dust=A-Ray(P)*Seed(I)*FMath::Min(Radius*.73f,120.f)+V(0,0,42*FMath::Sin(I*3.64f+T*5));
-					Flake(Dust,2,7,9*P+U*4,I%2?Gold:Silk,Power*.76f);
+					const V Dust=A-Ray(P)*Seed(I)*FMath::Min(Radius*.73f,180.f)+V(0,0,64*FMath::Sin(I*3.64f+T*5));
+					Flake(Dust,3.6f,12.f,9*P+U*4,I%2?Gold:Silk,Power*.76f);
 				}
 			}
 		}
@@ -312,14 +315,14 @@ struct FBrush
 		if (Song) for(int J=0;J<3;++J)
 		{
 			const V Right=Rad(Yaw+PI*.5f);
-			const V P=Center+Rad(Yaw)*FMath::Max(0.f,Radius-J*54);
-			const float Size=FMath::Min(Radius*.38f,44+164*U)*(1.f-.19f*J);
+			const V P=Center+Rad(Yaw)*FMath::Max(0.f,Radius-J*82);
+			const float Size=FMath::Min(Radius*.38f,80+260*U)*(1.f-.19f*J);
 			auto D=[&](float A){return Right*FMath::Cos(A)+V(0,0,FMath::Sin(A));};
 			for (int I=0;I<64;++I)
 			{
 				const V A=D(I*PI/32),B=D((I+1)*PI/32);
 				if(Edge(.5f)<Radius) continue;
-				Strand(P+A*Size,P+B*Size,A*7,B*7,J?Lilac:Gold,Power*.67f,Power*.67f);
+				Strand(P+A*Size,P+B*Size,A*12,B*12,J?Lilac:Gold,Power*.67f,Power*.67f);
 			}
 		}
 	}
@@ -374,7 +377,7 @@ UMothFilament::UMothFilament()
 	bVisibleInRayTracing=false;
 	bReceivesDecals=false;
 	bAffectDistanceFieldLighting=false;
-	LDMaxDrawDistance=9500;
+	LDMaxDrawDistance=14000;
 	SetVisibility(false);
 }
 FPrimitiveSceneProxy* UMothFilament::CreateSceneProxy()
@@ -384,8 +387,8 @@ FPrimitiveSceneProxy* UMothFilament::CreateSceneProxy()
 }
 FBoxSphereBounds UMothFilament::CalcBounds(const FTransform& T) const
 {
-	const double R=bWideBounds?1950.:410.;
-	return FBoxSphereBounds(FBox(FVector(-R,-R,-410),FVector(R,R,410))).TransformBy(T);
+	const double R=bWideBounds?2600.:850.;
+	return FBoxSphereBounds(FBox(FVector(-R,-R,-350),FVector(R,R,850))).TransformBy(T);
 }
 void UMothFilament::SendRenderDynamicData_Concurrent()
 {
@@ -434,7 +437,7 @@ void UMothFilament::TickComponent(float Dt,ELevelTick TickType,FActorComponentTi
 		TArray<FVector,TInlineAllocator<UE_ARRAY_COUNT(Bones)>> Anchors;
 		for(FName Bone:Bones) Anchors.Add(Basis.InverseTransformPosition(M->GetMesh()->GetSocketLocation(Bone)));
 		Brush.Gesture(M->State,M->MotionAge(),Anchors,*M);
-		if(Broken) Brush.Burst(Anchors[0]+V(16,0,0),M->MotionAge(),.35f,68,128);
+		if(Broken) Brush.Burst(Anchors[0]+V(16*M->BodyScale,0,0),M->MotionAge(),.35f,68,128*M->BodyScale,FMath::Clamp(M->BodyScale*.78f,1.f,2.8f));
 	}
 	for(int Id=0;Id<2;++Id)
 	{
@@ -482,17 +485,17 @@ TArray<float> UMothFilament::PreviewQuads(int32 Action,float Age,const TArray<FV
 	{
 		FMothField F;
 		F.Kind=Kind;F.Start=Start;F.Radius=Radius;F.HalfAngle=Angle;F.Duration=Length;
-		if(Kind==4) F.Origin=FVector(560,0,-5);
+		if(Kind==4) F.Origin=FVector(860,0,-35);
 		Brush.Field(F,Age,FTransform::Identity,TArrayView<const float>());
 	};
 	if (State(Action)==State::AttackWingGust)
 	{
-		Wave(1,M.WingGustPrimaryHitTime,M.WingGustConeRange,M.WingGustHalfArcDeg,.30f);
-		Wave(2,M.WingGustFollowupHitTime,M.WingGustConeRange*.9f,M.WingGustHalfArcDeg*.92f,.30f);
-		Wave(4,M.WingGustPrimaryHitTime+560.f/M.WingGustConeRange*.30f,M.WingGustMistRadius,180,M.WingGustMistDuration);
+		Wave(1,M.WingGustPrimaryHitTime,M.WingGustConeRange,M.WingGustHalfArcDeg,MothStroke::GustTravel);
+		Wave(2,M.WingGustFollowupHitTime,M.WingGustConeRange*.9f,M.WingGustHalfArcDeg*.92f,MothStroke::GustTravel);
+		Wave(4,M.WingGustPrimaryHitTime+860.f/M.WingGustConeRange*MothStroke::GustTravel,M.WingGustMistRadius,180,M.WingGustMistDuration);
 	}
 	if(State(Action)==State::SkillLullaby)
-		Wave(3,M.LullabyReleaseTime,M.LullabyWaveRange,M.LullabyHalfArcDeg,.5f);
+		Wave(3,M.LullabyReleaseTime,M.LullabyWaveRange,M.LullabyHalfArcDeg,MothStroke::SongTravel);
 	TArray<float> Values;
 	Values.Reserve(9*(Frame.Strips.Num()+4*Frame.Dust.Num()));
 	Frame.Vertices(Camera,[&](const FMothInkFrame::FPoint& P){

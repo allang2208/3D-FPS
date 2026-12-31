@@ -145,18 +145,18 @@ public:
 	virtual bool KeepPathOnMonsterAttackHandoff() const override { return true; }
 	virtual bool OwnsMonsterReactionPresentation() const override { return true; }
 
-	// ── Core Stats & Profile (HedgeMaze Lv5 Normal) ───────────────────────
+	// ── Core Stats & Profile (HedgeMaze Lv8 Normal, +50%~100% over MineCavern) ──
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") FText DisplayName = FText::FromString(TEXT("提灯畸偶"));
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") int32 Level = 5;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") int32 Level = 8;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") EMonsterRank Rank = EMonsterRank::Normal;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats", Replicated) float MaxHealth = 280.f;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "LanternHusk|Stats", Replicated) float Health = 280.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") int32 PhysicalDefense = 28;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") int32 MagicDefense = 36;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") int32 CriticalResistance = 16;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") float PhysicalAttack = 20.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") float MagicAttack = 22.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") int64 ExperienceReward = 240;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats", Replicated) float MaxHealth = 450.f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "LanternHusk|Stats", Replicated) float Health = 450.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") int32 PhysicalDefense = 42;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") int32 MagicDefense = 52;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") int32 CriticalResistance = 22;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") float PhysicalAttack = 42.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") float MagicAttack = 44.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") int64 ExperienceReward = 380;
 
 	// ── Locomotion & AI Ranges ────────────────────────────────────────────
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|AI", meta = (Units = "cm")) float AggroRange = 1900.f;
@@ -190,6 +190,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Combat|RightHook", meta = (Units = "s")) float RightHookHitEnd = 0.52f;
 
 	// ── Attack 3: Head Blue Arcane Energy Orb (Magic + 5s Slow) ───────────
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Combat|ArcaneOrb") float OrbDamageMultiplier = 1.00f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Combat|ArcaneOrb", meta = (Units = "cm")) float OrbMinRange = 300.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Combat|ArcaneOrb", meta = (Units = "cm")) float OrbMaxRange = 1500.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Combat|ArcaneOrb", meta = (Units = "cm/s")) float OrbSpeed = 1150.f;

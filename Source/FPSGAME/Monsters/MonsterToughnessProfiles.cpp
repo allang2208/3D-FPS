@@ -42,6 +42,10 @@
 #include "SteleCantorLord.h"
 #include "BelltailSerpentLord.h"
 #include "CrimsonAntlerMoth.h"
+#include "DrownedNunLord.h"
+#include "BriarHoodMonster.h"
+#include "BriarHoodShotgunMonster.h"
+#include "DarkHighPriestBoss.h"
 #include "PriestessGuardLord.h"
 #include "MagicCrystalConstructBoss.h"
 #include "NurseZombie.h"
@@ -97,6 +101,10 @@ const TCHAR* SpeciesOf(const AActor* Monster)
     if(Cast<ASteleCantorLord>(Monster)||Monster->ActorHasTag(TEXT("SteleCantor")))return TEXT("stele_cantor");
     if(Cast<ABelltailSerpentLord>(Monster)||Monster->ActorHasTag(TEXT("BelltailSerpent")))return TEXT("belltail_serpent");
     if(Cast<ACrimsonAntlerMoth>(Monster)||Monster->ActorHasTag(TEXT("CrimsonAntlerMoth")))return TEXT("crimson_antler_moth");
+    if(Cast<ADrownedNunLord>(Monster)||Monster->ActorHasTag(TEXT("DrownedNun")))return TEXT("drowned_nun");
+    if(Cast<ABriarHoodShotgunMonster>(Monster)||Monster->ActorHasTag(TEXT("BriarHoodShotgun")))return TEXT("briar_hood_shotgun");
+    if(Cast<ABriarHoodMonster>(Monster)||Monster->ActorHasTag(TEXT("BriarHood")))return TEXT("briar_hood");
+    if(Cast<ADarkHighPriestBoss>(Monster)||Monster->ActorHasTag(TEXT("DarkHighPriest")))return TEXT("dark_high_priest");
     if(Cast<AMagicCrystalConstructBoss>(Monster)||Monster->ActorHasTag(TEXT("MagicCrystalConstructBoss")))return TEXT("magic_crystal_construct");
     if(Cast<ABlueCrystalSeveredHand>(Monster)||Monster->ActorHasTag(TEXT("BlueCrystalSeveredHand")))return TEXT("blue_crystal_severed_hand");
     if(Cast<ADemolisherMinerZombie>(Monster)||Monster->ActorHasTag(TEXT("DemolisherMinerZombie")))return TEXT("demolisher_miner_zombie");

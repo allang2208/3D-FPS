@@ -123,7 +123,7 @@ void ADarkHighPriestBoss::ProcessAttackContact(float Prev,float Time)
     {
         if(Cross(Release))
         {
-            Shield.Maximum=Shield.Remaining=FMath::RoundToFloat(.22f*MaxHealth);
+            Shield.Maximum=Shield.Remaining=FMath::RoundToFloat(.16f*MaxHealth);
             Shield.Until=Now()+WardTime;Shield.Hit=-100.;Shield.bShattered=false;
             Shield.Contacts.Reset();ForceNetUpdate();
         }
@@ -132,6 +132,7 @@ void ADarkHighPriestBoss::ProcessAttackContact(float Prev,float Time)
     if(!Rite.bLocked||Time<(Melee(Move)?Release-.001f:Release))return;
 
     const FVector Origin=Rite.Origin;
+    const float MoveDamage=FMath::Max(0.f,(Melee(Move)?AttackDamage:MagicAttack)*S.DamageMultiplier);
     const auto Grant=[&](APawn* P,float Amount,int32 Event,bool Physical=false)
     {
         if(State!=ENurseState::Attack||Rite.Move!=Move||!MonsterTargeting::IsLivingOpponent(P))return;
@@ -166,7 +167,7 @@ void ADarkHighPriestBoss::ProcessAttackContact(float Prev,float Time)
         {
             Rite.Stopped=Release+float(FVector::Distance(Hit.Location,Rite.BoltSource))/BoltSpeed;
             Rite.BoltEnd=Hit.Location;ForceNetUpdate();
-            Grant(Cast<APawn>(MonsterTargeting::DamageRecipient(Hit.GetActor())),S.Damage,0);
+            Grant(Cast<APawn>(MonsterTargeting::DamageRecipient(Hit.GetActor())),MoveDamage,0);
         }
         return;
     }
@@ -203,7 +204,7 @@ void ADarkHighPriestBoss::ProcessAttackContact(float Prev,float Time)
                 const float Width=Hand==1?49.f:53.f;
                 if(FVector::DistSquared(HandPoint,BodyPoint)<=FMath::Square(Rad+Width))
                 {
-                    Grant(P,S.Damage,0,true);break;
+                    Grant(P,MoveDamage,0,true);break;
                 }
                 if(End>=Until)break;
                 Start=End;
@@ -217,7 +218,7 @@ void ADarkHighPriestBoss::ProcessAttackContact(float Prev,float Time)
                 if(!Cross((82.f+22.f*K)/60.f))continue;
                 const FVector Mark=Spike(K);
                 if(FVector::DistSquared2D(X,Mark)<=FMath::Square(ThornRadius+Rad*.45f)&&FMath::Abs(X.Z-Mark.Z)<=Half+195.f)
-                    Grant(P,S.Damage,K);
+                    Grant(P,MoveDamage,K);
             }
             continue;
         }
@@ -231,7 +232,7 @@ void ADarkHighPriestBoss::ProcessAttackContact(float Prev,float Time)
                     FVector End=BeamEnd(K,Pass!=0);End.Z=X.Z;
                     if(FMath::PointDistToSegment(X,FVector(Origin.X,Origin.Y,X.Z),End)<=(Sun?RayWidth:ThreadWidth)+Rad*.4f)
                     {
-                        Grant(P,S.Damage,Pass);break;
+                        Grant(P,MoveDamage,Pass);break;
                     }
                 }
             }
@@ -242,7 +243,7 @@ void ADarkHighPriestBoss::ProcessAttackContact(float Prev,float Time)
             const float From=FMath::Max(0.f,Prev-WaveStart)*WaveSpeed;
             const float To=FMath::Min(WaveRange,(Time-WaveStart)*WaveSpeed);
             const float Foot=X.Z-Half-(Origin.Z-160.f);
-            if(D>=From-26&&D<=To+26&&Foot<65.f&&Foot>-98.f)Grant(P,S.Damage,2);
+            if(D>=From-26&&D<=To+26&&Foot<65.f&&Foot>-98.f)Grant(P,MoveDamage,2);
         }
     }
 }

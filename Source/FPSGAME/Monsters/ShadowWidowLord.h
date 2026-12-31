@@ -66,12 +66,22 @@ public:
     virtual void Tick(float DeltaSeconds) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
     virtual void BeginPlay() override;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Widow|Stats")
+    float MagicAttack=84.f;
+    UPROPERTY(EditDefaultsOnly, Category="Widow|Combat",meta=(ClampMin="0"))
+    float SundialDamageMultiplier=1.15f;
+    UPROPERTY(EditDefaultsOnly, Category="Widow|Combat",meta=(ClampMin="0"))
+    float SutureDamageMultiplier=1.05f;
+    UPROPERTY(EditDefaultsOnly, Category="Widow|Combat",meta=(ClampMin="0"))
+    float VeilDamageMultiplier=1.35f;
+    UPROPERTY(EditDefaultsOnly, Category="Widow|Combat",meta=(ClampMin="0"))
+    float CinderDamageMultiplier=0.90f;
     UPROPERTY(EditDefaultsOnly, Category="Widow|Ward",meta=(ClampMin="1",ClampMax="100"))
     int32 BlocksPerBurst=5;
     UPROPERTY(EditDefaultsOnly, Category="Widow|Ward",meta=(ClampMin="50",Units="cm"))
     float BurstRadius=600.f;
     UPROPERTY(EditDefaultsOnly, Category="Widow|Ward",meta=(ClampMin="0"))
-    float BurstDamage=36.f;
+    float PlateBurstDamageMultiplier=1.20f;
     UPROPERTY(EditDefaultsOnly, Category="Widow|Ward",meta=(ClampMin="0.15",Units="s"))
     float BurstWarning=.75f;
     UPROPERTY(EditDefaultsOnly, Category="Widow|Ward",meta=(ClampMin="0",ClampMax="1"))

@@ -10,11 +10,16 @@ AEyelessWatcherMonster::AEyelessWatcherMonster(const FObjectInitializer& ObjectI
 	: Super(ObjectInitializer)
 {
 	DisplayName = FText::FromString(TEXT("无眼观者"));
-	Level = 8;
+	Level = 11;
 	Rank = EMonsterRank::Lord;
-	MaxHealth = 2000.f;
-	Health = 2000.f;
-	ExperienceReward = 580;
+	MaxHealth = 4800.f;
+	Health = 4800.f;
+	PhysicalDefense = 72;
+	MagicDefense = 64;
+	CriticalResistance = 30;
+	PhysicalAttack = 84.f;
+	MagicAttack = 0.f;
+	ExperienceReward = 900;
 
 	// Eyeless variant strictly disables Attack 2 (Eyeball Void Laser) & has no eyeball to drop
 	bCanUseEyeLaser = false;

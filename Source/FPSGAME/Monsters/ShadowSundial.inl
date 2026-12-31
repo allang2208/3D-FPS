@@ -231,7 +231,7 @@ void AShadowWidowLord::ProcessAttackContact(float Previous, float Current)
             Swept.Add(Key);
             const FVector Tangent(Dir.Y,-Dir.X,0.);
             FHitResult Hit(Victim,Cast<UPrimitiveComponent>(Victim->GetRootComponent()),Foot+FVector(0,0,40),-Tangent);
-            UGameplayStatics::ApplyPointDamage(Victim,AttackDamage,Tangent,Hit,GetController(),this,UStatusMagicDamage::StaticClass());
+            UGameplayStatics::ApplyPointDamage(Victim,FMath::Max(0.f,MagicAttack*SundialDamageMultiplier),Tangent,Hit,GetController(),this,UStatusMagicDamage::StaticClass());
             if(State!=ENurseState::Attack || !IsValid(this))return;
             break;
         }

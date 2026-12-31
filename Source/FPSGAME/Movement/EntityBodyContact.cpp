@@ -4,6 +4,7 @@
 #include "../Monsters/AbyssalChoirMatriarch.h"
 #include "../Monsters/AshenHornbearerLord.h"
 #include "../Monsters/BelltailSerpentLord.h"
+#include "../Monsters/BriarHoodShotgunMonster.h"
 #include "../Monsters/CrimsonAntlerMoth.h"
 #include "../Monsters/SteleCantorLord.h"
 #include "../Monsters/PriestessGuardLord.h"
@@ -282,15 +283,15 @@ FEntityBodyProfile UEntityContactSubsystem::BuildDefaultProfile(const ACharacter
         return Profile;
     }
 
-    // 3B) Hovering Winged Moth Elite (CrimsonAntlerMoth: slim 38x88 NavMesh capsule + 3-bead thorax/wing-shoulder hull + HeadCamShield)
+    // 3B) Hovering Giant Winged Moth Elite (CrimsonAntlerMoth R8 3x scale: 62x148 capsule + 3-bead giant thorax/wing-shoulder hull + 3x bone HeadCamShield)
     if (Scope >= 2 && Character->IsA<ACrimsonAntlerMoth>())
     {
         Profile.bEnabled = true;
         Profile.bHasCameraShield = true;
-        Profile.Weight = EEntityContactWeight::Normal;
-        Profile.Nodes.Add({  +8.f,   0.f, 44.f, -RootHH, +56.f });
-        Profile.Nodes.Add({  -8.f, -34.f, 32.f, -62.f,   +48.f });
-        Profile.Nodes.Add({  -8.f, +34.f, 32.f, -62.f,   +48.f });
+        Profile.Weight = EEntityContactWeight::Heavy;
+        Profile.Nodes.Add({ +18.f,   0.f, 92.f, -RootHH, +165.f });
+        Profile.Nodes.Add({ -18.f, -86.f, 68.f, -90.f,   +160.f });
+        Profile.Nodes.Add({ -18.f, +86.f, 68.f, -90.f,   +160.f });
         Profile.RecomputeBroadphase();
         return Profile;
     }
@@ -439,6 +440,16 @@ FEntityBodyProfile UEntityContactSubsystem::BuildDefaultProfile(const ACharacter
             Profile.bHasCameraShield = true;
             Profile.Weight = EEntityContactWeight::Immovable;
             Profile.Nodes.Add({ 0.f, 0.f, RootR + 4.f, -RootHH, RootHH });
+            Profile.RecomputeBroadphase();
+            return Profile;
+        }
+
+        if (Character->IsA<ABriarHoodShotgunMonster>())
+        {
+            Profile.bEnabled = true;
+            Profile.bHasCameraShield = true;
+            Profile.Weight = EEntityContactWeight::Heavy;
+            Profile.Nodes.Add({ +8.f, 0.f, 46.f, -RootHH, RootHH });
             Profile.RecomputeBroadphase();
             return Profile;
         }
@@ -764,10 +775,11 @@ void UEntityContactSubsystem::EnsureCameraShields(FRegisteredContactEntity& Entr
         }
         else if (Char->IsA<ACrimsonAntlerMoth>())
         {
+            // Mesh scale is 3.0 (22 -> 66 cm head, 30 -> 90 cm thorax).
             if (Mesh->GetBoneIndex(TEXT("head")) != INDEX_NONE)
-                AttachSized(TEXT("HeadCamShield"), TEXT("head"), 24.f, 24.f);
+                AttachSized(TEXT("HeadCamShield"), TEXT("head"), 22.f, 22.f);
             if (Mesh->GetBoneIndex(TEXT("thorax")) != INDEX_NONE)
-                AttachSized(TEXT("TorsoCamShield"), TEXT("thorax"), 34.f, 34.f);
+                AttachSized(TEXT("TorsoCamShield"), TEXT("thorax"), 30.f, 30.f);
         }
         else
         {

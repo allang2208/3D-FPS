@@ -812,7 +812,7 @@ void ABelltailSerpentLord::ResolveAttack(float Frame)
 			}
 			const bool bRanged = Attack == EMove::SonicShriek;
 			const float HealthBefore = HP ? HP->Health : 0.f;
-			const float Raw = MonsterDamageBalance::Limit((bRanged ? MagicAttack : PhysicalAttack) * Info.DamageScale, 95.f) * Weight;
+			const float Raw = FMath::Max(0.f, (bRanged ? MagicAttack : PhysicalAttack) * Info.DamageScale) * Weight;
 			// Intermediate hits already have a short, authored recoil. Suppress
 			// only the generic delayed shove, keeping melee guard and mitigation.
 			const bool bLink=Info.Kind==Belltail::EContact::Slam || Info.Kind==Belltail::EContact::FirstFang;

@@ -60,7 +60,11 @@ public:
     virtual void SpawnDefaultController() override;
     bool IsDisguised() const { return !bRevealed && State != ENurseState::Dead; }
     // Only valid between deferred server spawn and FinishSpawning.
+    UFUNCTION(BlueprintCallable, Category="ChestSerpent|Disguise")
     bool PrepareClosedSpawn();
+    /** When true (default for HedgeMaze 30% Mimic random event & disguise previews), displays the exact same golden random-event beacon while disguised and extinguishes it immediately on reveal. */
+    UFUNCTION(BlueprintCallable, Category="ChestSerpent|Disguise")
+    void SetShowEventBeaconWhileDisguised(bool bEnable);
     void OpenDisguise(class APlayerController* PC);
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="ChestSerpent|Disguise") TObjectPtr<class UStaticMeshComponent> DisguiseChest;
@@ -97,17 +101,17 @@ public:
 	// Combat Tuning
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChestSerpent|Combat", meta = (ClampMin = "120", Units = "cm")) float JawBiteTriggerRange = 275.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChestSerpent|Combat", meta = (ClampMin = "150", Units = "cm")) float JawBiteReachCM = 315.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChestSerpent|Combat", meta = (ClampMin = "0.5")) float JawBiteDamageMultiplier = 1.25f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChestSerpent|Combat", meta = (ClampMin = "0.5")) float JawBiteDamageMultiplier = 1.20f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChestSerpent|Combat", meta = (ClampMin = "200", Units = "cm")) float LungeBiteMinRange = 275.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChestSerpent|Combat", meta = (ClampMin = "320", Units = "cm")) float LungeBiteMaxRange = 520.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChestSerpent|Combat", meta = (ClampMin = "1.0", Units = "s")) float LungeBiteCooldown = 6.5f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChestSerpent|Combat", meta = (ClampMin = "0.5")) float LungeBiteDamageMultiplier = 1.50f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChestSerpent|Combat", meta = (ClampMin = "0.5")) float LungeBiteDamageMultiplier = 1.45f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChestSerpent|Combat", meta = (ClampMin = "0.0", Units = "s")) float LungeBiteStunSeconds = 0.85f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChestSerpent|Combat", meta = (ClampMin = "150", Units = "cm")) float TailSweepRange = 305.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChestSerpent|Combat", meta = (ClampMin = "1.0", Units = "s")) float TailSweepCooldown = 7.5f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChestSerpent|Combat", meta = (ClampMin = "0.5")) float TailSweepDamageMultiplier = 1.15f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChestSerpent|Combat", meta = (ClampMin = "0.5")) float TailSweepDamageMultiplier = 1.10f;
 
 protected:
 	virtual void EnsureAssetsLoaded() override;
@@ -127,6 +131,9 @@ protected:
 
 private:
     UPROPERTY(ReplicatedUsing=OnRep_Revealed) bool bRevealed = false;
+    UPROPERTY(ReplicatedUsing=OnRep_Revealed) bool bShowEventBeaconWhileDisguised = true;
+    UPROPERTY(Transient) TObjectPtr<class UStaticMeshComponent> DisguiseBeaconMesh;
+    UPROPERTY(Transient) TObjectPtr<class UPointLightComponent> DisguiseBeaconLight;
     UFUNCTION() void OnRep_Revealed();
     void SyncDisguise();
     virtual void ApplyEmergePresentation() override;

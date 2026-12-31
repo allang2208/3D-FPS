@@ -13,7 +13,10 @@
 #include "Components/AudioComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/GameInstance.h"
+#include "Engine/StaticMesh.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
@@ -34,6 +37,23 @@ bool AChestSerpentElite::PrepareClosedSpawn()
     return IsDisguised();
 }
 
+void AChestSerpentElite::SetShowEventBeaconWhileDisguised(bool bEnable)
+{
+    bShowEventBeaconWhileDisguised = bEnable;
+    if (HasActorBegunPlay() || (GetCapsuleComponent() && GetCapsuleComponent()->IsRegistered()))
+    {
+        if (DisguiseChest && !DisguiseChest->GetStaticMesh())
+        {
+            EnsureAssetsLoaded();
+        }
+        SyncDisguise();
+    }
+    if (HasAuthority())
+    {
+        ForceNetUpdate();
+    }
+}
+
 void AChestSerpentElite::SpawnDefaultController()
 {
     // Avoid acquiring a target, a path or a wander destination while the shell is closed.
@@ -44,6 +64,103 @@ void AChestSerpentElite::SyncDisguise()
 {
     if (!DisguiseChest || !GetMesh())return;
     const bool Closed=IsDisguised() && DisguiseChest->GetStaticMesh()!=nullptr;
+    // Anti-tell golden event beacon while closed: 100% bit-for-bit parity with ADungeonRandomEventNode's
+    // golden event pillar (SM_DungeonEvent_GoldPillar) & overhead warm golden light (Z=+92 cm, k=7.0, R=430 cm).
+    // Immediately extinguished on wake/reveal/death; zero allocation on Dedicated Server; never registered before FinishSpawning!
+    const UGameInstance* DisguiseGI = GetGameInstance();
+    if (GetNetMode() != NM_DedicatedServer && !IsRunningDedicatedServer() && !(DisguiseGI && DisguiseGI->IsDedicatedServerInstance()))
+    {
+        const bool bCanAttachVisuals = (GetWorld() != nullptr) && GetCapsuleComponent() && GetCapsuleComponent()->IsRegistered();
+        const bool bWantBeacon = Closed && bShowEventBeaconWhileDisguised && bCanAttachVisuals;
+        if (bWantBeacon)
+        {
+            const float FloorRelZ = -GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight() - 1.8f;
+            if (!DisguiseBeaconMesh)
+            {
+                if (UStaticMesh* BeaconSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Dungeons/UniversalEvents/VFX/SM_DungeonEvent_GoldPillar.SM_DungeonEvent_GoldPillar")))
+                {
+                    DisguiseBeaconMesh = NewObject<UStaticMeshComponent>(this, TEXT("DisguiseEventBeaconMesh"), RF_Transient);
+                    AddInstanceComponent(DisguiseBeaconMesh);
+                    DisguiseBeaconMesh->SetupAttachment(GetCapsuleComponent());
+                    DisguiseBeaconMesh->SetRelativeLocationAndRotation(FVector(0.f, 0.f, FloorRelZ), FRotator::ZeroRotator);
+                    DisguiseBeaconMesh->SetRelativeScale3D(FVector::OneVector);
+                    DisguiseBeaconMesh->SetStaticMesh(BeaconSM);
+                    DisguiseBeaconMesh->SetCollisionProfileName(TEXT("NoCollision"));
+                    DisguiseBeaconMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                    DisguiseBeaconMesh->SetCanEverAffectNavigation(false);
+                    DisguiseBeaconMesh->SetCastShadow(false);
+                    DisguiseBeaconMesh->bAffectDistanceFieldLighting = false;
+                    DisguiseBeaconMesh->SetVisibleInRayTracing(false);
+                    DisguiseBeaconMesh->bReceivesDecals = false;
+                    DisguiseBeaconMesh->SetCullDistance(5200.f);
+                    DisguiseBeaconMesh->ComponentTags.AddUnique(TEXT("Warehouse.SkipOutline"));
+                    DisguiseBeaconMesh->RegisterComponent();
+                }
+            }
+            if (DisguiseBeaconMesh)
+            {
+                if (!DisguiseBeaconMesh->GetStaticMesh())
+                {
+                    if (UStaticMesh* BeaconSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Dungeons/UniversalEvents/VFX/SM_DungeonEvent_GoldPillar.SM_DungeonEvent_GoldPillar")))
+                    {
+                        DisguiseBeaconMesh->SetStaticMesh(BeaconSM);
+                    }
+                }
+                DisguiseBeaconMesh->SetRelativeLocationAndRotation(FVector(0.f, 0.f, FloorRelZ), FRotator::ZeroRotator);
+                DisguiseBeaconMesh->SetRelativeScale3D(FVector::OneVector);
+                DisguiseBeaconMesh->SetVisibility(true, true);
+                DisguiseBeaconMesh->SetHiddenInGame(false, true);
+                DisguiseBeaconMesh->MarkRenderStateDirty();
+            }
+            if (!DisguiseBeaconLight)
+            {
+                DisguiseBeaconLight = NewObject<UPointLightComponent>(this, TEXT("DisguiseEventBeaconLight"), RF_Transient);
+                AddInstanceComponent(DisguiseBeaconLight);
+                DisguiseBeaconLight->SetupAttachment(GetCapsuleComponent());
+                DisguiseBeaconLight->SetRelativeLocation(FVector(0.f, 0.f, FloorRelZ + 92.f));
+                DisguiseBeaconLight->SetUseInverseSquaredFalloff(false);
+                DisguiseBeaconLight->SetIntensityUnits(ELightUnits::Candelas);
+                DisguiseBeaconLight->SetLightFalloffExponent(7.0f);
+                DisguiseBeaconLight->SetAttenuationRadius(430.f);
+                DisguiseBeaconLight->SetIntensity(5.2f);
+                DisguiseBeaconLight->SetLightColor(FLinearColor(0.95f, 0.68f, 0.24f, 1.f));
+                DisguiseBeaconLight->SetCastShadows(false);
+                DisguiseBeaconLight->SetCastVolumetricShadow(false);
+                DisguiseBeaconLight->SetVolumetricScatteringIntensity(0.f);
+                DisguiseBeaconLight->SetSourceRadius(45.f);
+                DisguiseBeaconLight->SetSoftSourceRadius(90.f);
+                DisguiseBeaconLight->SpecularScale = 0.14f;
+                DisguiseBeaconLight->MaxDrawDistance = 2800.f;
+                DisguiseBeaconLight->MaxDistanceFadeRange = 650.f;
+                DisguiseBeaconLight->RegisterComponent();
+            }
+            if (DisguiseBeaconLight)
+            {
+                DisguiseBeaconLight->SetRelativeLocation(FVector(0.f, 0.f, FloorRelZ + 92.f));
+                DisguiseBeaconLight->SetIntensity(5.2f);
+                DisguiseBeaconLight->SetVisibility(true, true);
+                DisguiseBeaconLight->SetHiddenInGame(false, true);
+                DisguiseBeaconLight->MarkRenderStateDirty();
+            }
+        }
+        else
+        {
+            if (DisguiseBeaconMesh)
+            {
+                DisguiseBeaconMesh->SetVisibility(false, true);
+                DisguiseBeaconMesh->SetHiddenInGame(true, true);
+                DisguiseBeaconMesh->SetStaticMesh(nullptr);
+                DisguiseBeaconMesh->MarkRenderStateDirty();
+            }
+            if (DisguiseBeaconLight)
+            {
+                DisguiseBeaconLight->SetIntensity(0.f);
+                DisguiseBeaconLight->SetVisibility(false, true);
+                DisguiseBeaconLight->SetHiddenInGame(true, true);
+                DisguiseBeaconLight->MarkRenderStateDirty();
+            }
+        }
+    }
     DisguiseChest->SetRelativeLocation(FVector(0,0,-GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight()-1.8));
     DisguiseChest->SetCollisionEnabled(Closed ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
     DisguiseChest->SetHiddenInGame(!Closed);

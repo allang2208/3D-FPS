@@ -175,7 +175,7 @@ void AShadowWidowLord::ProcessVeil(float Previous,float Current)
         if(!MagicOcclusion::HasExposure(GetWorld(),Victim,From,Q,this))continue;
         Swept.Add(Victim);
         FHitResult Impact(Victim,Cast<UPrimitiveComponent>(Victim->GetRootComponent()),Contact+FVector(0,0,61),FVector::ForwardVector);
-        UGameplayStatics::ApplyPointDamage(Victim,48.f,-FVector::ForwardVector,Impact,GetController(),this,UStatusMagicDamage::StaticClass());
+        UGameplayStatics::ApplyPointDamage(Victim,FMath::Max(0.f,MagicAttack*VeilDamageMultiplier),-FVector::ForwardVector,Impact,GetController(),this,UStatusMagicDamage::StaticClass());
         if(!IsValid(this)||State!=ENurseState::Attack)return;
     }
 }

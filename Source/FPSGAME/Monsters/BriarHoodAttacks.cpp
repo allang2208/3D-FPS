@@ -139,7 +139,7 @@ void ABriarHoodMonster::AdvanceRush(float From,float To)
                 Step=Contact->ClampMonsterStepToPlayers(this,Heading,Step,8.f);
         if(Step<=.001f)
         {
-            Strike(1.45f,46.f,true,GetActorLocation());
+            Strike(RushDamageMultiplier,46.f,true,GetActorLocation());
             if(Cue.Serial==Serial)bRushBlocked=true;
             return;
         }
@@ -159,7 +159,7 @@ void ABriarHoodMonster::AdvanceRush(float From,float To)
         if(!Attacking()||Cue.Serial!=Serial)return;
         const bool Stopped=Step+.001f<Requested||FVector::Dist2D(Old,GetActorLocation())<Step*.32f;
         // Intersect the actual path in bounded swept steps even on a slow server.
-        Strike(1.45f,46.f,true,Old);
+        Strike(RushDamageMultiplier,46.f,true,Old);
         if(!Attacking()||Cue.Serial!=Serial)return;
         if(Stopped)bRushBlocked=true;
         Remaining-=Step;
@@ -174,7 +174,7 @@ void ABriarHoodMonster::Strike(float Scale,float HalfWidth,bool bRush,const FVec
     const FVector Origin=GetActorLocation();
     const FVector Forward=GetActorForwardVector().GetSafeNormal2D();
     const float Reach=bRush?BriarTiming::RushReach:BriarTiming::Reach;
-    const float Damage=MonsterDamageBalance::Limit(AttackDamage*Scale,70.f);
+    const float Damage=FMath::Max(0.f,AttackDamage*Scale);
     const FVector Travel=Origin-PrevOrigin;
     TSet<TWeakObjectPtr<AActor>> SingleHit;
     auto& Seen=bRush?RushHits:SingleHit;
@@ -294,11 +294,11 @@ void ABriarHoodMonster::StepAttack(float From,float To,float Dt)
     {
         for(uint8 I=0;I<UE_ARRAY_COUNT(Cuts);++I)
         {
-            if(Crossed(Cuts[I]))Strike(I==4?1.05f:.52f,54.f,false,GetActorLocation(),I);
+            if(Crossed(Cuts[I]))Strike(I==4?FlurryFinisherDamageMultiplier:FlurryTickDamageMultiplier,54.f,false,GetActorLocation(),I);
             if(Cue.Serial!=Serial)return;
         }
     }
-    else if(!bRush&&Crossed(Clip))Strike(1.f,58.f,false,GetActorLocation());
+    else if(!bRush&&Crossed(Clip))Strike(ClipDamageMultiplier,58.f,false,GetActorLocation());
     const float EndFrame=bRush?RushSample(To,Cue.RushStoppedAt)*Hz:B;
     if(Serial==Cue.Serial&&EndFrame>=(bRush?144.f:(bCombo?128.f:64.f)))Enter(EBriarAction::Idle);
 }

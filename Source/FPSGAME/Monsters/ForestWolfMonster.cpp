@@ -166,8 +166,14 @@ void AForestWolfMonster::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
     DOREPLIFETIME(AForestWolfMonster, ActiveMeleeVariant);
     DOREPLIFETIME(AForestWolfMonster, ActivePounceArcHeight);
     DOREPLIFETIME(AForestWolfMonster, bPouncePassThroughActive);
+    DOREPLIFETIME(AForestWolfMonster, ReplicatedAimTarget);
     DOREPLIFETIME(AForestWolfMonster, ReplicatedDeathHitZone);
     DOREPLIFETIME(AForestWolfMonster, ReplicatedDeathImpulseDir);
+}
+
+const APawn* AForestWolfMonster::GetAimTargetForPresentation() const
+{
+    return HasAuthority() ? ActiveAttackTarget() : ReplicatedAimTarget.Get();
 }
 
 void AForestWolfMonster::EnsureAnimationSetLoaded()
@@ -275,6 +281,19 @@ float AForestWolfMonster::TakeDamage(float Damage, const FDamageEvent& Event, AC
 void AForestWolfMonster::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if (HasAuthority())
+    {
+        // Replicate locked target across ALL active combat/pursuit/stalk/recovery/howl states
+        // (cleared only when Dead, Returning home, Fleeing, or target lost) so clients aim continuously!
+        APawn* DesiredAimTarget = (!Dead() && State != EWolfState::Returning && State != EWolfState::Flee)
+            ? ActiveAttackTarget()
+            : nullptr;
+        if (ReplicatedAimTarget.Get() != DesiredAimTarget)
+        {
+            ReplicatedAimTarget = DesiredAimTarget;
+            ForceNetUpdate();
+        }
+    }
     TickPendingPounceCollisionRestore(DeltaSeconds);
     if (UsesCustomSchemeCDeath() && Dead() && bDeathPresentationStarted && !bDeathRagdollFrozen)
     {
@@ -1093,7 +1112,13 @@ bool AForestWolfMonster::StartAttack(APawn* Victim)
     {
         MarkAlerted();
     }
-    return Super::StartAttack(Victim);
+    const bool bStarted = Super::StartAttack(Victim);
+    if (bStarted && HasAuthority())
+    {
+        ReplicatedAimTarget = Victim;
+        ForceNetUpdate();
+    }
+    return bStarted;
 }
 
 bool AForestWolfMonster::BuildHuntingPounce(APawn* Victim, FVector& Landing) const

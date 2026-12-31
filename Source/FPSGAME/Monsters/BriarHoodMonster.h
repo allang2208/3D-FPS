@@ -54,12 +54,16 @@ public:
     UFUNCTION(BlueprintCallable,Category="BriarHood|Authoring")
     static bool PrepareBriarPhysics(USkeletalMesh* MeshAsset);
 
-    UPROPERTY(EditAnywhere,Category="Combat") int32 Level=5;
-    UPROPERTY(EditAnywhere,Category="Combat") EMonsterRank Rank=EMonsterRank::Normal;
-    UPROPERTY(EditAnywhere,Category="Combat") float AttackDamage=24.f;
-    UPROPERTY(EditAnywhere,Category="Combat") int32 ExperienceReward=250;
-    UPROPERTY(EditAnywhere,Replicated,Category="Combat") float MaxHealth=300.f;
-    UPROPERTY(VisibleAnywhere,Replicated,Category="Combat") float Health=300.f;
+    UPROPERTY(EditAnywhere,Category="Combat") int32 Level=10;
+    UPROPERTY(EditAnywhere,Category="Combat") EMonsterRank Rank=EMonsterRank::Lord;
+    UPROPERTY(EditAnywhere,Category="Combat") float AttackDamage=76.f;
+    UPROPERTY(EditAnywhere,Category="Combat") float ClipDamageMultiplier=1.00f;
+    UPROPERTY(EditAnywhere,Category="Combat") float RushDamageMultiplier=1.35f;
+    UPROPERTY(EditAnywhere,Category="Combat") float FlurryTickDamageMultiplier=0.35f;
+    UPROPERTY(EditAnywhere,Category="Combat") float FlurryFinisherDamageMultiplier=0.80f;
+    UPROPERTY(EditAnywhere,Category="Combat") int32 ExperienceReward=520;
+    UPROPERTY(EditAnywhere,Replicated,Category="Combat") float MaxHealth=3000.f;
+    UPROPERTY(VisibleAnywhere,Replicated,Category="Combat") float Health=3000.f;
     UPROPERTY(VisibleAnywhere,Category="Combat") TObjectPtr<UMonsterCombatComponent> Combat;
     UPROPERTY(VisibleAnywhere,Category="Combat") TObjectPtr<UMonsterCorpseRagdollComponent> Corpse;
 

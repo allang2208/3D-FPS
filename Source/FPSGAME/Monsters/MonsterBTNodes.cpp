@@ -1,6 +1,7 @@
 #include "MonsterBTNodes.h"
 #include "MonsterAIContract.h"
 #include "PriestessGuardLord.h"
+#include "BriarHoodShotgunMonster.h"
 #include "ChestSerpentElite.h"
 #include "AbyssalChoirMatriarch.h"
 #include "UnknownHumanoid.h"
@@ -129,6 +130,13 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
    // authority attack entry here; its live range, sight and action gates still apply.
    if(UnknownTarget && !Unknown->IsRanged() && !Unknown->Busy())C->TryAttack(UnknownTarget);
    Unknown->Pursue(*AI,UnknownTarget,Dest);
+   if(Elapsed>=.25f)FinishLatentTask(Owner,EBTNodeResult::Succeeded);
+   return;
+  }
+  if(auto* BriarSG=Cast<ABriarHoodShotgunMonster>(AI->GetPawn()); BriarSG && !Returning)
+  {
+   APawn* Visible=B->GetValueAsBool(TEXT("Visible"))?Cast<APawn>(B->GetValueAsObject(TEXT("Target"))):nullptr;
+   BriarSG->NavigateCombat(*AI,Visible,Dest,Dt);
    if(Elapsed>=.25f)FinishLatentTask(Owner,EBTNodeResult::Succeeded);
    return;
   }

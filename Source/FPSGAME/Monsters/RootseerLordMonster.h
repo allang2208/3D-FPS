@@ -209,15 +209,16 @@ public:
 
 	// ── Core LORD Stats ───────────────────────────────────────────────────
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") FText DisplayName = FText::FromString(TEXT("魔眼菌丝树精"));
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") int32 Level = 9;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") int32 Level = 12;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") EMonsterRank Rank = EMonsterRank::Lord;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats", Replicated) float MaxHealth = 2600.f;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RootseerLord|Stats", Replicated) float Health = 2600.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") int32 PhysicalDefense = 56;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") int32 MagicDefense = 68;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") int32 CriticalResistance = 28;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") float MagicAttack = 42.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") int64 ExperienceReward = 650;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats", Replicated) float MaxHealth = 5600.f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RootseerLord|Stats", Replicated) float Health = 5600.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") int32 PhysicalDefense = 72;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") int32 MagicDefense = 88;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") int32 CriticalResistance = 32;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") float PhysicalAttack = 86.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") float MagicAttack = 96.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") int64 ExperienceReward = 1080;
 
 	// ── Floating / Drifting Locomotion & AI Ranges ────────────────────────
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|AI", meta = (Units = "cm")) float AggroRange = 2600.f;
@@ -236,7 +237,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Laser", meta = (Units = "s", ClampMin = "0.1")) float LaserRecoverDuration = 0.45f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Laser", meta = (Units = "s", ClampMin = "0.05")) float LaserTickInterval = 0.25f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Laser", meta = (Units = "cm", ClampMin = "12")) float LaserBeamRadius = 38.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Laser", meta = (ClampMin = "1")) float LaserDamagePerTick = 16.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Laser", meta = (ClampMin = "0.05")) float LaserDamageMultiplier = 0.24f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Laser", meta = (Units = "s", ClampMin = "1.0")) float LaserCooldown = 10.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Laser", meta = (Units = "deg/s")) float LaserChargeTurnRateDeg = 165.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Laser", meta = (Units = "deg/s")) float LaserFireTrackRateDeg = 44.f;
@@ -247,7 +248,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SporeDomain", meta = (Units = "cm", ClampMin = "300")) float SporeDomainRadius = 3000.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SporeDomain", meta = (Units = "s", ClampMin = "1.0")) float SporeDomainDuration = 10.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SporeDomain", meta = (Units = "s", ClampMin = "0.2")) float SporeDomainTickInterval = 1.0f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SporeDomain", meta = (ClampMin = "1")) float SporeDomainMagicDamagePerSec = 14.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SporeDomain", meta = (ClampMin = "0.05")) float SporeDomainMagicDamageMultiplier = 0.20f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SporeDomain", meta = (ClampMin = "0", ClampMax = "100")) float SporeDomainSanLossPercentPerSec = 2.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SporeDomain", meta = (ClampMin = "0", ClampMax = "50")) float SporeDomainDrunkStacksPerSec = 1.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SporeDomain", meta = (Units = "s", ClampMin = "0.3")) float SporeCastWindup = 1.15f;
@@ -257,7 +258,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SummonEyes", meta = (Units = "s", ClampMin = "2.0")) float SummonEyesCooldown = 28.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SummonEyes", meta = (Units = "cm", ClampMin = "400")) float SummonEyesTriggerRange = 2600.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SummonEyes", meta = (Units = "s", ClampMin = "0.4")) float SummonEyesCastDuration = 1.35f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SummonEyes", meta = (ClampMin = "50")) float SummonEyeMaxHealth = 380.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SummonEyes", meta = (ClampMin = "50")) float SummonEyeMaxHealth = 650.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SummonEyes", meta = (Units = "s", ClampMin = "0.5")) float SummonEyeLaserDuration = 1.50f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SummonEyes", meta = (Units = "s", ClampMin = "1.0")) float SummonEyeLaserCooldown = 7.0f;
 
@@ -265,7 +266,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Phase2Rooted", meta = (ClampMin = "0.1", ClampMax = "0.9")) float Phase2HealthThresholdRatio = 0.50f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Phase2Rooted", meta = (Units = "s", ClampMin = "0.5")) float RootingTransitionDuration = 2.20f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Phase2Rooted", meta = (Units = "s", ClampMin = "1.0")) float RootedFastRegenDuration = 20.0f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Phase2Rooted", meta = (ClampMin = "0")) float RootedFastRegenPercentPerSec = 2.0f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Phase2Rooted", meta = (ClampMin = "0")) float RootedFastRegenPercentPerSec = 1.5f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Phase2Rooted", meta = (ClampMin = "0")) float RootedSlowRegenPercentPerSec = 0.5f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Phase2Rooted", meta = (Units = "s", ClampMin = "0")) float Phase2BonusLaserDuration = 1.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Phase2Rooted", meta = (Units = "s", ClampMin = "0")) float Phase2BonusSporeDuration = 5.0f;
@@ -278,7 +279,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|RootEntangle", meta = (Units = "s", ClampMin = "0.5")) float RootEntangleTelegraphSec = 1.50f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|RootEntangle", meta = (Units = "s", ClampMin = "0.1")) float RootEntangleLockBeforeEruptSec = 0.45f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|RootEntangle", meta = (Units = "s", ClampMin = "0.5")) float RootEntangleBindDurationSec = 3.00f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|RootEntangle", meta = (ClampMin = "1")) float RootEntanglePhysicalDmgPerSec = 24.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|RootEntangle", meta = (ClampMin = "0.05")) float RootEntanglePhysicalDmgMultiplier = 0.50f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|RootEntangle", meta = (Units = "s", ClampMin = "0.2")) float RootEntangleCastDuration = 0.85f;
 
 	// ── Components ────────────────────────────────────────────────────────

@@ -7,6 +7,7 @@
 #include "BlueCrystalResearcher.h"
 #include "BlueCrystalSeveredHand.h"
 #include "ChestSerpentElite.h"
+#include "DarkHighPriestBoss.h"
 #include "ShadowWidowLord.h"
 #include "CrystalCorruptedMiner.h"
 #include "DemolisherMinerZombie.h"
@@ -20,6 +21,7 @@
 #include "LanternMinerZombie.h"
 #include "CandleHuskMonster.h"
 #include "BriarHoodMonster.h"
+#include "BriarHoodShotgunMonster.h"
 #include "DrownedNunLord.h"
 #include "SteleCantorLord.h"
 #include "BelltailSerpentLord.h"
@@ -151,6 +153,11 @@ namespace
 		}
 
 		// 1d. AMantisM27Monster / ANurseZombie 非僵尸派生（必须在 ANurseZombie 前）
+		if (Cast<ADarkHighPriestBoss>(Target))
+		{
+			OutTraits = EMonsterTrait::Humanoid;
+			return true;
+		}
 		if (Cast<AShadowWidowLord>(Target))
 		{
 			OutTraits = EMonsterTrait::Humanoid;
@@ -257,7 +264,7 @@ namespace
 		}
 
 		// ── 2. 非矿洞（城镇/野外/设施）僵尸类怪物（保留圣光既有兼容） ──
-		if (Cast<ABriarHoodMonster>(Target) || Cast<ADrownedNunLord>(Target))
+		if (Cast<ABriarHoodMonster>(Target) || Cast<ABriarHoodShotgunMonster>(Target) || Cast<ADrownedNunLord>(Target))
 		{
 			OutTraits = EMonsterTrait::Humanoid;
 			return true;
@@ -287,7 +294,7 @@ namespace
 		}
 		if (Cast<AHandBrainMonster>(Target))
 		{
-			OutTraits = EMonsterTrait::Zombie;
+			OutTraits = EMonsterTrait::Zombie | EMonsterTrait::LargeBody;
 			return true;
 		}
 		if (Cast<AInfectedDogMonster>(Target))
@@ -530,8 +537,9 @@ void TryDropDeathLoot(AActor* Victim, AController* Instigator)
 	if (!IsValid(Victim) || !Victim->HasAuthority()) return;
 	const auto* Guard = Cast<APriestessGuardLord>(Victim);
 	const auto* Bear = Cast<AGrizzlyBearMonster>(Victim);
+	const auto* BriarShotgun = Cast<ABriarHoodShotgunMonster>(Victim);
 	const bool bCrystal = IsCrystal(Victim);
-	if (!Guard && !bCrystal && !Bear) return;
+	if (!Guard && !bCrystal && !Bear && !BriarShotgun) return;
 	if (Victim->ActorHasTag(TEXT("DungeonSummonMinion")) ||
 		Victim->ActorHasTag(TEXT("ObeliskSummon")) ||
 		Victim->ActorHasTag(TEXT("Summoned")) ||
@@ -555,6 +563,22 @@ void TryDropDeathLoot(AActor* Victim, AController* Instigator)
 			const int32 Roll=FMath::RandRange(1,100);
 			QueueDeathDrop(Victim,Victim,Roll<=30?TEXT("leather_t1"):Roll<=80?TEXT("leather_t2"):TEXT("leather_t3"));
 		}
+		return;
+	}
+
+	// 枯枝兜帽（霰弹枪）击杀必掉 1 卷 725 系设计图：
+	// 50% 725双管散弹枪制作图纸 / 25% 725竞赛战术后托改造设计图 / 25% 725双联快速装填改造设计图。
+	static const FName BriarShotgunPlanTag(TEXT("BriarHoodShotgunPlanDropped"));
+	if (BriarShotgun && BriarShotgun->IsMonsterDead() && !BriarShotgun->ActorHasTag(BriarShotgunPlanTag))
+	{
+		Victim->Tags.Add(BriarShotgunPlanTag);
+		const float Roll = FMath::FRand();
+		const FString PlanId = (Roll < 0.50f)
+			? TEXT("craft_plan_assemble_725")
+			: (Roll < 0.75f
+				? TEXT("mod_plan_ue_725_stock_725_xuanyu")
+				: TEXT("mod_plan_ue_725_reload_device_725_fast_load"));
+		QueueDeathDrop(Victim, Victim, PlanId);
 		return;
 	}
 

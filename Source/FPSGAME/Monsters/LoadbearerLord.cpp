@@ -817,7 +817,7 @@ float ALoadbearerLord::TakeDamage(float Damage,const FDamageEvent& Event,AContro
         if(auto* AI=Cast<AMonsterAIController>(GetController())){ AI->StopMovement();AI->UpdateKnowledge(); }
         SetLifeSpan(20.f);
         ColdSteelSkills::NotifyKillByOwner(GetGameInstance(),Killer,this);
-        ColdSteelSkills::AwardKillByOwner(GetGameInstance(),Killer,this,680);
+        ColdSteelSkills::AwardKillByOwner(GetGameInstance(),Killer,this,560);
     }
     else if(!IsMonsterDead())
     {

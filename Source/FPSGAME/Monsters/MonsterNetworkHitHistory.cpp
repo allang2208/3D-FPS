@@ -5,6 +5,7 @@
 #include "HeQueMonster.h"
 #include "M10Mawcrawler.h"
 #include "M66IncineratorMonster.h"
+#include "SymbioticHeartBoss.h"
 #include "MonsterCombatComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
@@ -15,13 +16,15 @@
 bool FMonsterNetworkHitHistory::Supports(const AActor* Owner)
 {
     return Owner&&(Owner->IsA<AM10Mawcrawler>()||Owner->IsA<AM66IncineratorMonster>()||
-        Owner->IsA<AHeQueMonster>()||Owner->IsA<ABoundCongregate>()||Owner->IsA<ABelltailSerpentLord>());
+        Owner->IsA<AHeQueMonster>()||Owner->IsA<ABoundCongregate>()||Owner->IsA<ABelltailSerpentLord>()||
+        Owner->IsA<ASymbioticHeartBoss>());
 }
 FMonsterNetworkHitHistory::FMonsterNetworkHitHistory(ACharacter* Owner):Character(Owner),Mesh(Owner->GetMesh())
 {
     if(Owner->IsA<AM10Mawcrawler>())Bones.Add(TEXT("head"));
     else if(Owner->IsA<ABelltailSerpentLord>())Bones={TEXT("head"),TEXT("throat_core"),TEXT("jaw")};
     else if(Owner->IsA<AM66IncineratorMonster>())Bones={TEXT("Bone_001"),TEXT("Bone_006")};
+    else if(Owner->IsA<ASymbioticHeartBoss>())Bones={TEXT("heart_core"),TEXT("spine_01"),TEXT("spine_02"),TEXT("pelvis")};
     else if(Owner->IsA<ABoundCongregate>())
         for(int32 I=7;I<=56;++I)Bones.Add(*FString::Printf(TEXT("attack_tentacle_%02d"),I));
     else if(const auto* Physics=Mesh->GetPhysicsAsset())
@@ -170,6 +173,85 @@ bool FMonsterNetworkHitHistory::Resolve(FHitResult& Hit,double At) const
             return true;
         }
         return false;
+    }
+    if(const auto* SymbHeart=Cast<ASymbioticHeartBoss>(Character.Get()))
+    {
+        if(SymbHeart->IsDead())return false;
+        auto RaySphereEntry=[](const FVector& O,const FVector& D,const FVector& C,float R,float& OutT)->bool
+        {
+            const FVector OC=O-C;
+            const float B=FVector::DotProduct(OC,D);
+            const float CVal=OC.SizeSquared()-R*R;
+            const float Disc=B*B-CVal;
+            if(Disc<0.f)return false;
+            const float Sq=FMath::Sqrt(Disc);
+            const float T1=-B-Sq;
+            if(T1>0.f){OutT=T1;return true;}
+            const float T2=-B+Sq;
+            if(T2>0.f){OutT=T2;return true;}
+            return false;
+        };
+        auto TestHistoricalHeart=[&](const FPose& Pose)->bool
+        {
+            if(Pose.Frames.Num()<3)return false;
+            const FTransform& HeartTf=Pose.Frames[0];
+            const FTransform& Spine1Tf=Pose.Frames[1];
+            const FTransform& Spine2Tf=Pose.Frames[2];
+            const FVector HeartCenter=HeartTf.TransformPositionNoScale(SymbHeart->GetHeartCoreLocalOffset());
+            FVector HeartFwd=HeartTf.TransformVectorNoScale(SymbHeart->GetHeartCoreLocalForward()).GetSafeNormal();
+            if(HeartFwd.IsNearlyZero())HeartFwd=SymbHeart->GetActorForwardVector().GetSafeNormal();
+
+            const FVector Impact=Hit.ImpactPoint;
+            const FVector Delta=Impact-HeartCenter;
+            const float HeartDist=Delta.Size();
+            const FVector RayVec=Impact-Hit.TraceStart;
+            const float RayLen=RayVec.Size();
+            const FVector RayDir=(!Hit.TraceStart.IsNearlyZero()&&RayLen>KINDA_SMALL_NUMBER)?(RayVec/RayLen):FVector::ZeroVector;
+
+            if(!RayDir.IsNearlyZero()&&FVector::DotProduct(RayDir,HeartFwd)>0.28f)return false;
+            if(FVector::DotProduct(Delta,HeartFwd)<-12.f)return false;
+
+            bool bNearHeart=(HeartDist<=30.f);
+            if(!bNearHeart&&HeartDist<=36.f&&!RayDir.IsNearlyZero())
+            {
+                const FVector RayEnd=Impact+RayDir*14.f;
+                bNearHeart=FMath::PointDistToSegment(HeartCenter,Hit.TraceStart,RayEnd)<=26.f;
+            }
+            if(!bNearHeart)return false;
+
+            if(!RayDir.IsNearlyZero())
+            {
+                float HeartT=RayLen;
+                RaySphereEntry(Hit.TraceStart,RayDir,HeartCenter,23.5f,HeartT);
+                const FVector Spine1C=Spine1Tf.TransformPositionNoScale(SymbHeart->GetSpine01LocalOffset());
+                const FVector Spine2C=Spine2Tf.TransformPositionNoScale(SymbHeart->GetSpine02LocalOffset());
+                float DorsalT=0.f;
+                if((RaySphereEntry(Hit.TraceStart,RayDir,Spine1C,36.f,DorsalT)&&DorsalT+4.f<HeartT)
+                    ||(RaySphereEntry(Hit.TraceStart,RayDir,Spine2C,32.f,DorsalT)&&DorsalT+4.f<HeartT))
+                    return false;
+            }
+            return true;
+        };
+
+        bool bPosed=false;
+        for(double Offset:{0.,-.05,-.1})
+        {
+            FPose Pose;if(!PoseAt(At+Offset,Pose))continue;
+            bPosed=true;
+            if(TestHistoricalHeart(Pose))
+            {
+                Hit.BoneName=TEXT("heart_core");Hit.Component=Mesh;
+                return true;
+            }
+        }
+        if(!bPosed&&SymbHeart->IsPointOnHeartWeakpoint(Hit))
+        {
+            Hit.BoneName=TEXT("heart_core");Hit.Component=Mesh;
+            return true;
+        }
+        // Authoritative body contact: prevent grab_anchor/rib_jaw/delayed FindClosestBone mismatches.
+        Hit.BoneName=NAME_None;Hit.Component=Mesh;
+        return true;
     }
     if(Character->IsA<AHeQueMonster>())
     {

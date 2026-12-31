@@ -1535,7 +1535,7 @@ bool ARootseerLordMonster::StartRootEntangleCastServer(APawn* Candidate, double 
 			RootEntangleLockBeforeEruptSec,
 			RootEntangleRadiusCm,
 			RootEntangleBindDurationSec,
-			RootEntanglePhysicalDmgPerSec,
+			FMath::Max(0.f, PhysicalAttack * RootEntanglePhysicalDmgMultiplier),
 			340.f,
 			0.82f);
 		ActiveRootEntangle = Entangle;

@@ -10,10 +10,15 @@
 #include "MonsterRagdollPhysics.h"
 #include "FatZombieAnimInstance.h"
 #include "Animation/AnimSequence.h"
+#include "Animation/PoseSnapshot.h"
+#include "ChaosCloth/ChaosClothingSimulationInteractor.h"
+#include "ClothingAsset.h"
+#include "ClothingSimulationFactory.h"
 #include "Components/AudioComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
@@ -188,16 +193,12 @@ void ADrownedNunLord::Present(float Dt)
         ClothProbe=.2f;bDrape=false;
         if(A==EDNAction::Death)
         {
-            // Death releases the distance/CC budget gate. Retain cloth through the
-            // animated lead, physical handoff and the last pose snapshot.
+            // Death releases the distance/CC budget gate and loosens standing combat cloth springs
+            // per-instance so wet robes slump naturally onto the floor instead of staying board-stiff.
             bDrape=true;
             if(Start)
             {
-                MeshComp->bDisableClothSimulation=false;
-                MeshComp->bCollideWithEnvironment=true;
-                MeshComp->SetClothMaxDistanceScale(1.55f);
-                MeshComp->bEnableUpdateRateOptimizations=false;
-                MeshComp->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+                ApplyDeathClothRelaxation(MeshComp->IsClothingSimulationSuspended()||MeshComp->ClothBlendWeight<0.1f);
             }
         }
         else if(bRecent&&!Combat->IsImmobileReaction())
@@ -214,8 +215,8 @@ void ADrownedNunLord::Present(float Dt)
     MeshComp->bEnableUpdateRateOptimizations=!FullDrape&&A<=EDNAction::Move&&!HasAuthority();
     if(bDrape&&MeshComp->IsClothingSimulationSuspended())
     {MeshComp->ResumeClothingSimulation();MeshComp->ForceClothNextUpdateTeleportAndReset();}
-    const float Weight=A==EDNAction::Death?.94f:.68f;
-    MeshComp->ClothBlendWeight=FMath::FInterpConstantTo(MeshComp->ClothBlendWeight,bDrape?Weight:0.f,Dt,4.f);
+    const float Weight=A==EDNAction::Death?1.0f:.68f;
+    MeshComp->ClothBlendWeight=FMath::FInterpConstantTo(MeshComp->ClothBlendWeight,bDrape?Weight:0.f,Dt,A==EDNAction::Death?8.f:4.f);
     if(!bDrape&&MeshComp->ClothBlendWeight<=0.f&&!MeshComp->IsClothingSimulationSuspended())MeshComp->SuspendClothingSimulation();
     if(A!=EDNAction::Death)return;
     if(!Corpse->WasAttempted()&&Age<Length)
@@ -227,21 +228,302 @@ void ADrownedNunLord::Present(float Dt)
     if(Age>=Length){Water->ClearSurface();Corpse->FreezeAnimatedPose(MeshComp);SetActorTickEnabled(false);}
 }
 
+void ADrownedNunLord::ApplyDeathClothRelaxation(bool bResetAndTeleport)
+{
+    USkeletalMeshComponent* MeshComp=GetMesh();
+    if(!MeshComp||GetNetMode()==NM_DedicatedServer||IsRunningDedicatedServer())return;
+    MeshComp->SetAllowClothActors(true);
+    MeshComp->bDisableClothSimulation=false;
+    MeshComp->bCollideWithEnvironment=true;
+    MeshComp->bForceCollisionUpdate=true;
+    MeshComp->bEnableUpdateRateOptimizations=false;
+    MeshComp->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+    MeshComp->SetForcedLOD(1);
+#if WITH_EDITOR
+    if(IsRunningCommandlet()||(GetWorld()&&!GetWorld()->IsGameWorld()))
+    {
+        MeshComp->SetUpdateAnimationInEditor(true);
+        MeshComp->SetUpdateClothInEditor(true);
+    }
+#endif
+    if(MeshComp->GetClothingSimulationInstances().IsEmpty()&&MeshComp->GetSkeletalMeshAsset()&&!MeshComp->GetSkeletalMeshAsset()->GetMeshClothingAssets().IsEmpty())
+    {
+        MeshComp->RecreateClothingActors();
+        bResetAndTeleport=true;
+    }
+    if(MeshComp->GetClothingSimulationInstances().IsEmpty()&&MeshComp->GetSkeletalMeshAsset())
+    {
+        TArray<UClothingAssetBase*> UsedAssets;
+        MeshComp->GetSkeletalMeshAsset()->GetClothingAssetsInUse(UsedAssets);
+        UClothingAssetBase* FirstCloth=MeshComp->GetSkeletalMeshAsset()->GetMeshClothingAssets().IsEmpty()?nullptr:MeshComp->GetSkeletalMeshAsset()->GetMeshClothingAssets()[0].Get();
+        UClothingSimulationFactory* Factory=FirstCloth?UClothingSimulationFactory::GetClothingSimulationFactory(FirstCloth):nullptr;
+        UE_LOG(LogTemp,Warning,TEXT("[DrownedNunCloth] RecreateClothingActors yielded 0 instances! allow=%d disable=%d reg=%d used=%d/%d firstValid=%d factory=%s worldType=%d cmdlet=%d"),
+            MeshComp->GetAllowClothActors()?1:0,MeshComp->bDisableClothSimulation?1:0,MeshComp->IsRegistered()?1:0,
+            UsedAssets.Num(),MeshComp->GetSkeletalMeshAsset()->GetMeshClothingAssets().Num(),
+            (FirstCloth&&FirstCloth->IsValid())?1:0,*GetNameSafe(Factory),
+            GetWorld()?int32(GetWorld()->WorldType):-1,IsRunningCommandlet()?1:0);
+    }
+    // Standing combat MaxDistance is authored tight (3.7..5.8 cm) so robes never snag legs while running,
+    // and bone-skinned trim (Turned edge gilt border + Edge waterweed in DN5_03_Mantle) tracks the skeleton.
+    // On death, relax travel to 1.30x (4.8..7.5 cm) and zero per-instance AnimDrive so soaked linen softens
+    // and pools cleanly onto the floor WITHOUT detaching from the bone-skinned gold trim or waterweed fringe!
+    MeshComp->SetClothMaxDistanceScale(1.30f);
+    MeshComp->ClothBlendWeight=1.0f;
+    if(MeshComp->IsClothingSimulationSuspended())
+    {
+        MeshComp->ResumeClothingSimulation();
+        bResetAndTeleport=true;
+    }
+    if(!MeshComp->ClothTickFunction.IsTickFunctionRegistered())
+    {
+        MeshComp->RegisterClothTick(true);
+    }
+    MeshComp->ClothTickFunction.SetTickFunctionEnable(true);
+
+    int32 AppliedDrivers=0;
+    int32 TotalPanels=0;
+    if(USkeletalMesh* Asset=MeshComp->GetSkeletalMeshAsset())
+    {
+        for(UClothingAssetBase* BaseAsset : Asset->GetMeshClothingAssets())
+        {
+            const auto* Cloth=Cast<UClothingAssetCommon>(BaseAsset);
+            if(!Cloth)continue;
+            ++TotalPanels;
+            UClothingSimulationInteractor* Sim=MeshComp->GetClothingSimulationInteractor(Cloth->GetFName());
+            if(!Sim)Sim=MeshComp->GetClothingSimulationInteractor(NAME_None);
+            if(Sim)
+            {
+                if(auto* Driver=Cast<UChaosClothingInteractor>(Sim->GetClothingInteractor(Cloth->GetFName())))
+                {
+                    // Per-instance command queue: never mutates the shared combat cloth asset!
+                    Driver->SetAnimDrive(FVector2D(0.f,0.f),FVector2D(0.f,0.f));
+                    Driver->SetMaterial(FVector2D(0.93f,0.93f),FVector2D(0.016f,0.016f),FVector2D(0.82f,0.82f));
+                    Driver->SetMaterialBuckling(FVector2D(0.55f,0.55f),FVector2D(0.007f,0.007f));
+                    Driver->SetLongRangeAttachment(FVector2D(0.78f,0.78f),FVector2D(1.045f,1.045f));
+                    Driver->SetDamping(0.045f,0.075f);
+                    Driver->SetGravity(1.30f,false,FVector(0.f,0.f,-980.665f));
+                    Driver->SetCollision(1.45f,0.50f,true,1.4f);
+                    Driver->SetVelocityScale(FVector(0.42f),0.32f,0.28f);
+                    ++AppliedDrivers;
+                }
+            }
+        }
+    }
+    if(bResetAndTeleport)
+    {
+        MeshComp->ForceClothNextUpdateTeleportAndReset();
+    }
+    else
+    {
+        MeshComp->ForceClothNextUpdateTeleport();
+    }
+    UE_LOG(LogTemp,Display,TEXT("[DrownedNunCloth] ApplyDeathClothRelaxation applied=%d/%d inst=%d simData=%d canSim=%d tickReg=%d tickEn=%d recent=%d reset=%d"),
+        AppliedDrivers,TotalPanels,MeshComp->GetClothingSimulationInstances().Num(),
+        MeshComp->GetCurrentClothingData_AnyThread().Num(),
+        MeshComp->CanSimulateClothing()?1:0,
+        MeshComp->ClothTickFunction.IsTickFunctionRegistered()?1:0,
+        MeshComp->ClothTickFunction.IsTickFunctionEnabled()?1:0,
+        MeshComp->WasRecentlyRendered(0.5f)?1:0,
+        bResetAndTeleport?1:0);
+}
+
+void ADrownedNunLord::OnDeathRagdollStarted()
+{
+    if(GetNetMode()==NM_DedicatedServer||IsRunningDedicatedServer())return;
+    // Ensure ClothBlendWeight=1.0 and relaxed cloth springs are active even on distant kills or late client arrivals
+    // before UMonsterCorpseRagdollComponent::Start disables Actor Tick.
+    ApplyDeathClothRelaxation(GetMesh()&&GetMesh()->GetCurrentClothingData_AnyThread().IsEmpty());
+}
+
+void ADrownedNunLord::RelaxDeathGarmentPose(FPoseSnapshot& Pose)
+{
+    USkeletalMeshComponent* MeshComp=GetMesh();
+    if(!MeshComp||!MeshComp->GetSkeletalMeshAsset()||!Pose.bIsValid||Pose.LocalTransforms.IsEmpty())return;
+    if(GetNetMode()==NM_DedicatedServer||IsRunningDedicatedServer())return;
+
+    const FReferenceSkeleton& Ref=MeshComp->GetSkeletalMeshAsset()->GetRefSkeleton();
+    const int32 NumBones=FMath::Min(Pose.LocalTransforms.Num(),Ref.GetNum());
+    if(NumBones<=0)return;
+
+    // Build reference component-space pose to extract each garment chain's authored local forward/drape axis.
+    TArray<FTransform> RefCS=Ref.GetRefBonePose();
+    for(int32 I=0;I<RefCS.Num();++I)
+    {
+        const int32 P=Ref.GetParentIndex(I);
+        if(P>=0)RefCS[I]*=RefCS[P];
+    }
+
+    const FTransform MeshWorld=MeshComp->GetComponentTransform();
+    TArray<FTransform> WorldPose;
+    WorldPose.SetNum(NumBones);
+    auto RebuildWorldPose=[&]()
+    {
+        for(int32 I=0;I<NumBones;++I)
+        {
+            const int32 P=Ref.GetParentIndex(I);
+            const FTransform ParentW=(P>=0&&P<NumBones)?WorldPose[P]:MeshWorld;
+            WorldPose[I]=Pose.LocalTransforms[I]*ParentW;
+        }
+    };
+    RebuildWorldPose();
+
+    const int32 PelvisIdx=Ref.FindBoneIndex(TEXT("pelvis"));
+    const FVector PelvisW=(PelvisIdx>=0&&PelvisIdx<NumBones)?WorldPose[PelvisIdx].GetLocation():MeshWorld.GetLocation();
+
+    // Sample true blocking floor below the settled corpse pelvis (falls back cleanly to pelvis Z - 18 cm).
+    double DefaultFloorZ=PelvisW.Z-18.0;
+    if(UWorld* World=GetWorld())
+    {
+        FHitResult FloorHit;
+        if(MonsterRagdollPhysics::TraceBlockingFloor(World,PelvisW+FVector(0,0,120),PelvisW-FVector(0,0,260),this,FloorHit,0.45f))
+        {
+            DefaultFloorZ=FloorHit.ImpactPoint.Z;
+        }
+    }
+
+    // All 17 unsimulated garment bones (no rigid bodies in SK_DrownedNun_PhysicsAsset):
+    // When ragdoll rolls/tilts pelvis/thigh/spine_03/lowerarm, these bones would otherwise stay rigidly
+    // welded at mid-fall local angles, sticking out like cardboard fins and pulling Chaos Cloth anchors up!
+    // Skirt chains respect sibling calf/foot height so the gown drapes OVER the legs instead of sinking under them.
+    struct FGarmentLink
+    {
+        const TCHAR* Bone;
+        const TCHAR* Child;
+        const TCHAR* ClearanceBone;
+        float ClearanceOffsetCm;
+        float FallbackLenCm;
+        float RelaxAlpha;
+        float MaxRotDeg;
+    };
+    const FGarmentLink Links[]={
+        {TEXT("skirt_01_l"),  TEXT("skirt_02_l"),  TEXT("calf_l"), 7.5f, 26.f, 0.72f, 55.f},
+        {TEXT("skirt_02_l"),  nullptr,             TEXT("foot_l"), 5.5f, 25.f, 0.85f, 70.f},
+        {TEXT("skirt_01_r"),  TEXT("skirt_02_r"),  TEXT("calf_r"), 7.5f, 26.f, 0.72f, 55.f},
+        {TEXT("skirt_02_r"),  nullptr,             TEXT("foot_r"), 5.5f, 25.f, 0.85f, 70.f},
+        {TEXT("train_01"),    TEXT("train_02"),    nullptr,        0.0f, 48.f, 0.80f, 75.f},
+        {TEXT("train_02"),    TEXT("train_03"),    nullptr,        0.0f, 38.f, 0.88f, 80.f},
+        {TEXT("train_03"),    nullptr,             nullptr,        0.0f, 52.f, 0.92f, 85.f},
+        {TEXT("mantle_01"),   TEXT("mantle_02"),   nullptr,        0.0f, 26.f, 0.68f, 55.f},
+        {TEXT("mantle_02"),   nullptr,             nullptr,        0.0f, 29.f, 0.86f, 75.f},
+        {TEXT("veil_01"),     TEXT("veil_02"),     nullptr,        0.0f, 24.f, 0.65f, 55.f},
+        {TEXT("veil_02"),     TEXT("veil_03"),     nullptr,        0.0f, 27.f, 0.82f, 70.f},
+        {TEXT("veil_03"),     nullptr,             nullptr,        0.0f, 22.f, 0.90f, 80.f},
+        {TEXT("sleeve_01_l"), TEXT("sleeve_02_l"), nullptr,        0.0f, 22.f, 0.58f, 60.f},
+        {TEXT("sleeve_02_l"), TEXT("sleeve_03_l"), nullptr,        0.0f, 25.f, 0.78f, 75.f},
+        {TEXT("sleeve_03_l"), nullptr,             nullptr,        0.0f, 26.f, 0.86f, 80.f},
+        {TEXT("sleeve_01_r"), TEXT("sleeve_02_r"), nullptr,        0.0f, 22.f, 0.58f, 60.f},
+        {TEXT("sleeve_02_r"), TEXT("sleeve_03_r"), nullptr,        0.0f, 25.f, 0.78f, 75.f},
+        {TEXT("sleeve_03_r"), nullptr,             nullptr,        0.0f, 26.f, 0.86f, 80.f},
+        {TEXT("cord_01"),     nullptr,             nullptr,        0.0f, 14.f, 0.82f, 75.f},
+        {TEXT("cord_02"),     nullptr,             nullptr,        0.0f, 21.f, 0.82f, 75.f},
+    };
+
+    // Extract the rig's universal bone-local length axis (Blender +Y mapped through FBX import) from a known
+    // chain pair so tip bones with horizontal rest orientation (especially train_03!) use their TRUE head->tail
+    // bone axis instead of assuming bind-pose -Z (which would pitch train_03 +75 deg straight into the sky!).
+    FVector RigPrimaryLocalAxis=FVector::YAxisVector;
+    {
+        const int32 S1=Ref.FindBoneIndex(TEXT("skirt_01_l"));
+        const int32 S2=Ref.FindBoneIndex(TEXT("skirt_02_l"));
+        if(S1>=0&&S2>=0)
+        {
+            const FVector RefSeg=(RefCS[S2].GetLocation()-RefCS[S1].GetLocation()).GetSafeNormal();
+            const FVector LocalSeg=RefCS[S1].InverseTransformVectorNoScale(RefSeg).GetSafeNormal();
+            if(!LocalSeg.IsNearlyZero())RigPrimaryLocalAxis=LocalSeg;
+        }
+    }
+
+    for(const FGarmentLink& L : Links)
+    {
+        const int32 B=Ref.FindBoneIndex(L.Bone);
+        if(B<=0||B>=NumBones)continue;
+        const int32 Parent=Ref.GetParentIndex(B);
+        if(Parent<0||Parent>=NumBones)continue;
+        const int32 Child=L.Child?Ref.FindBoneIndex(L.Child):INDEX_NONE;
+
+        const FVector JointW=WorldPose[B].GetLocation();
+        FVector CurDir=FVector::ZeroVector;
+        float SegLen=L.FallbackLenCm;
+        if(Child>=0&&Child<NumBones)
+        {
+            const FVector Delta=WorldPose[Child].GetLocation()-JointW;
+            const double Len=Delta.Size();
+            if(Len>2.0)
+            {
+                CurDir=Delta/Len;
+                SegLen=float(Len);
+            }
+        }
+        if(CurDir.IsNearlyZero())
+        {
+            // Use the bone's true local primary axis (head->tail) rather than bind-pose -Z.
+            CurDir=WorldPose[B].TransformVectorNoScale(RigPrimaryLocalAxis).GetSafeNormal();
+        }
+        if(CurDir.IsNearlyZero())continue;
+
+        double LocalFloorZ=DefaultFloorZ;
+        if(UWorld* World=GetWorld())
+        {
+            FHitResult LocalHit;
+            if(MonsterRagdollPhysics::TraceBlockingFloor(World,JointW+FVector(0,0,90),JointW-FVector(0,0,220),this,LocalHit,0.45f))
+            {
+                LocalFloorZ=LocalHit.ImpactPoint.Z;
+            }
+        }
+
+        // Preserve horizontal outward flow so skirt/train/veil spread naturally across the floor rather than collapsing inward.
+        FVector Horiz=FVector(CurDir.X,CurDir.Y,0.0).GetSafeNormal();
+        if(Horiz.IsNearlyZero())
+        {
+            Horiz=FVector(JointW.X-PelvisW.X,JointW.Y-PelvisW.Y,0.0).GetSafeNormal();
+        }
+        if(Horiz.IsNearlyZero())Horiz=FVector::ForwardVector;
+
+        double TargetTipZ=LocalFloorZ+2.5;
+        if(L.ClearanceBone)
+        {
+            const int32 ClearIdx=Ref.FindBoneIndex(L.ClearanceBone);
+            if(ClearIdx>=0&&ClearIdx<NumBones)
+            {
+                const FVector ClearW=WorldPose[ClearIdx].GetLocation();
+                const FVector ProjectedTipXY=JointW+Horiz*double(SegLen);
+                if(FVector::DistSquared2D(ProjectedTipXY,ClearW)<FMath::Square(34.0)||
+                   FVector::DistSquared2D(JointW,ClearW)<FMath::Square(34.0))
+                {
+                    TargetTipZ=FMath::Max(TargetTipZ,ClearW.Z+double(L.ClearanceOffsetCm));
+                }
+            }
+        }
+        const double Dz=FMath::Clamp((TargetTipZ-JointW.Z)/FMath::Max(10.0,double(SegLen)),-0.92,0.12);
+        const double HorizMag=FMath::Sqrt(FMath::Max(0.0,1.0-Dz*Dz));
+        const FVector DesiredDir=(Horiz*HorizMag+FVector(0.0,0.0,Dz)).GetSafeNormal();
+
+        const FQuat FullRot=FQuat::FindBetweenNormals(CurDir,DesiredDir);
+        const double FullAngleRad=FullRot.GetAngle();
+        const double MaxRad=FMath::DegreesToRadians(double(L.MaxRotDeg));
+        const double EffectiveAlpha=(FullAngleRad>1e-4)?FMath::Min(double(L.RelaxAlpha),MaxRad/FullAngleRad):double(L.RelaxAlpha);
+        const FQuat BlendRot=FQuat::Slerp(FQuat::Identity,FullRot,EffectiveAlpha).GetNormalized();
+        FTransform NewWorld=WorldPose[B];
+        NewWorld.SetRotation((BlendRot*WorldPose[B].GetRotation()).GetNormalized());
+        Pose.LocalTransforms[B]=NewWorld.GetRelativeTransform(WorldPose[Parent]);
+
+        // Propagate immediately to child links in the same chain before relaxing them!
+        RebuildWorldPose();
+    }
+}
+
 bool ADrownedNunLord::SettleDeathDrape()
 {
     USkeletalMeshComponent* MeshComp=GetMesh();
     if(!MeshComp||!GetWorld()||!IsMonsterDead()||GetNetMode()==NM_DedicatedServer||IsRunningDedicatedServer())return false;
-    // The corpse pose now holds only bones. Keep the six Chaos outputs alive for
-    // a short settle against that final pose before caching the cloth as well.
+    // FreezePose has just switched AnimInstance to UMonsterCorpsePoseAnimInstance and
+    // RelaxDeathGarmentPose has already slumped all 17 unsimulated garment bones flush onto the floor.
+    // Re-apply per-instance relaxed cloth springs and let the six wet Chaos panels settle for 1.35s before freezing!
     MeshComp->SetComponentTickEnabled(true);
-    MeshComp->bDisableClothSimulation=false;
-    MeshComp->bCollideWithEnvironment=true;
-    MeshComp->ClothBlendWeight=.94f;
-    MeshComp->SetClothMaxDistanceScale(1.55f);
-    if(MeshComp->IsClothingSimulationSuspended())MeshComp->ResumeClothingSimulation();
-    MeshComp->ForceClothNextUpdateTeleport();
+    MeshComp->bPauseAnims=false;
+    ApplyDeathClothRelaxation(MeshComp->GetCurrentClothingData_AnyThread().IsEmpty());
     SetActorTickEnabled(false);
-    GetWorldTimerManager().SetTimer(DrapeTimer,this,&ADrownedNunLord::FinishDeathDrape,.65f,false);
+    GetWorldTimerManager().SetTimer(DrapeTimer,this,&ADrownedNunLord::FinishDeathDrape,1.35f,false);
     return true;
 }
 
@@ -250,13 +532,35 @@ void ADrownedNunLord::FinishDeathDrape()
     USkeletalMeshComponent* MeshComp=GetMesh();
     if(!MeshComp||!Corpse||!Corpse->IsFrozen()||!IsMonsterDead())return;
     MeshComp->WaitForExistingParallelClothSimulation_GameThread();
+    const int32 PreFallbackSimData=MeshComp->GetCurrentClothingData_AnyThread().Num();
+    // Offscreen / headless fallback: if ClothTickFunction was culled because the corpse was not recently
+    // rendered during the 1.35s settle window, step the six wet Chaos panels synchronously so they still
+    // drape flush onto the floor instead of staying in stiff skeletal skinning (simData=0)!
+    if(PreFallbackSimData==0&&!MeshComp->GetClothingSimulationInstances().IsEmpty())
+    {
+        ApplyDeathClothRelaxation(true);
+        MeshComp->UpdateClothTransform(ETeleportType::TeleportPhysics);
+        constexpr float StepDt=1.f/60.f;
+        for(int32 Step=0;Step<48;++Step)
+        {
+            MeshComp->WaitForExistingParallelClothSimulation_GameThread();
+            MeshComp->UpdateClothStateAndSimulate(StepDt,MeshComp->PrimaryComponentTick);
+            MeshComp->WaitForExistingParallelClothSimulation_GameThread();
+            MeshComp->CompleteParallelClothSimulation();
+        }
+        MeshComp->UpdateBounds();
+    }
+    MeshComp->bForceCollisionUpdate=false;
     // Suspend preserves the solver output. Zeroing the blend would discard it.
-    MeshComp->ClothBlendWeight=.94f;
+    MeshComp->ClothBlendWeight=1.0f;
     MeshComp->MarkRenderDynamicDataDirty();
     const bool HoldDrape=!MeshComp->GetCurrentClothingData_AnyThread().IsEmpty();
-    MonsterRagdollPhysics::RetireCorpseTicks(MeshComp);
-    // RegisterFrozenMesh resets the forced LOD. A suspended solver cannot
-    // reconstruct its saved folds after visiting an unmapped reduction LOD.
-    // Only the short-lived, already settled hero corpse needs this exception.
-    if(HoldDrape)MeshComp->SetForcedLOD(1);
+    UE_LOG(LogTemp,Display,TEXT("[DrownedNunCloth] FinishDeathDrape preFallback=%d simData=%d inst=%d holdDrape=%d blend=%.2f maxDist=%.2f forcedLOD=%d"),
+        PreFallbackSimData,
+        MeshComp->GetCurrentClothingData_AnyThread().Num(),
+        MeshComp->GetClothingSimulationInstances().Num(),
+        HoldDrape?1:0,MeshComp->ClothBlendWeight,MeshComp->GetClothMaxDistanceScale(),MeshComp->GetForcedLOD());
+    // Pass bLockClothLOD=HoldDrape so RetireCorpseTicks never bounces through SetForcedLOD(0)
+    // or registers the draped corpse in UpdateFrozenLODs (which would drop it to clothless LOD1/LOD2!).
+    MonsterRagdollPhysics::RetireCorpseTicks(MeshComp,HoldDrape);
 }

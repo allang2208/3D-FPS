@@ -60,13 +60,14 @@ ADarkHighPriestBoss::ADarkHighPriestBoss(const FObjectInitializer& Init):Super(I
 {
     Tags.Remove(TEXT("NurseZombie"));
     Tags.AddUnique(TEXT("DarkHighPriest"));
-    Level=9;
-    Rank=EMonsterRank::Lord;
-    ExperienceReward=0;
-    Health=MaxHealth=3780.f;
+    Level=14;
+    Rank=EMonsterRank::Boss;
+    ExperienceReward=800;
+    Health=MaxHealth=18500.f;
     WalkSpeed=164.f;
-    AggroRadius=3200.f;
-    AttackDamage=42.f;
+    AggroRadius=3800.f;
+    AttackDamage=104.f;
+    MagicAttack=116.f;
     AttackRange=1120.f;
     ContactTime=ChoirCourt::Start;
     ContactEnd=ChoirCourt::ReachTime;

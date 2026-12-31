@@ -59,6 +59,7 @@ M66 焚骸的不对称绑定、侧倒/起身地形支撑、缩放根骨和权威
 
 - Powered Ragdoll V3 五层防沉地体系（衰减 SLERP 肌张力、阻断客机 220 ms `OnRep_Motion` 剥离碰撞、`TraceBlockingFloor` 过滤全局 `QueryOnly` 体积、花坛隐形实体底板与 `EnforceFloorAntiTunnelGuard`）、中轴裂颅与 60 Hz 恒定拓扑 `DNW2` 流体招式（`frozen_A_eq_B=0` + `CustomSampleRateHz=60`）、以及非 `APawn` 可攻击界碑与四象限单位分解 3D 体积雾：读取 [Powered Ragdoll V3 防沉地体系、60 Hz DNW2 流体招式与四象限 3D 体积雾规范](references/powered-ragdoll-v3-and-stelecantor-patterns.md)。 为什么：普通单射线会被地牢全局后处理体拦截、20 Hz 离散水体易显卡顿固体感，且缺脏缓存与专服休眠的多柱体积雾会白耗渲染线程与服务端 Tick。
 - 飞行/有翼精英怪全链路规范（Blender 米制母本内存换算 1.0 cm 零缩骨 FBX 导出、五段式落地击倒与 `NEUTRAL` 闭环、UE 5.8 `USkeletalMeshLODSettings` 3-LOD 持久化与 17 体 `CTF_UseSimpleAsComplex` 骨骼受击碰撞、扑袭零空挥/连段防自断/`MonsterSpellAim` 提前量躲避窗、以及原子 `State+Serial+StartServerTime` 晚进时钟、专服 `AlwaysTickPoseAndRefreshBones` 与 `!IsMonsterDead()` 冰冻击杀守卫）：读取 [飞行/有翼精英怪全链路与战斗联机规范](references/flying-winged-monster-pipeline-and-combat-contracts.md)。 为什么：常规 FBX 缩放会在播动画时缩骨 1/100，未绑定 LODSettings 与空 PhysicsAsset 会导致远景锁死 LOD0 与实弹穿身，而无时钟原子复制和未豁免死亡态的冰冻锁帧会引发晚进尸体复播及死后浮空卡死。
+- 穿袍怪死亡布料六重冲突根治（保留物理极限 + 真实骨轴放松 + `UChaosClothingInteractor` 零 `AnimDrive`/1.30× 放宽 + 离屏 48 步兜底 + `RetireCorpseTicks(bLockClothLOD=true)`）、远程人形怪复用 `Walk/Run` 步态配骨盆 `±58°` 扭转与三脊柱反拧 + `0.0000 mm` 上半身独立移动换弹、四足全状态闭环镜头追瞄（`FForestWolfHeadAimNode`），以及 Blender→UE `+Y` 物理弱点坐标校准与客机 `FMonsterNetworkHitHistory` 回溯：读取 [死亡布料、步态上下身拆分、四足追镜与弱点坐标规范](references/death-cloth-strafe-and-head-aim-patterns.md)。 为什么：未模拟骨误按 `-Z` 放松、离屏剔除布料 Tick、硬编码反号 Blender `-Y` 弱点偏移与僵硬螃蟹步均会在实机与联机中直接破坏观感或使正面弱点失效。
 
 ## 玩家装备驱动的人形敌人
 

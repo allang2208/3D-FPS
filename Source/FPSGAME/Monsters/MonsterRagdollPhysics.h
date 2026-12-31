@@ -173,7 +173,8 @@ namespace MonsterRagdollPhysics
     void GroundAnimatedPose(USkeletalMeshComponent* Mesh);
     // Death-only retirement; status/FX timers and corpse lifespan stay owned
     // by their original systems. Living knockdown never calls this.
-    void RetireCorpseTicks(USkeletalMeshComponent* Mesh);
+    // Set bLockClothLOD=true when preserving a suspended Chaos Cloth drape at LOD0.
+    void RetireCorpseTicks(USkeletalMeshComponent* Mesh, bool bLockClothLOD = false);
     // Disables URO and offscreen tick culling so Chaos BlendInPhysics and
     // handoff pose sampling always update rendered ComponentSpaceTransforms.
     void PrepareMeshForRagdoll(USkeletalMeshComponent* Mesh);

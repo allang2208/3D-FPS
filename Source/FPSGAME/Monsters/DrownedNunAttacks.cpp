@@ -217,7 +217,8 @@ void ADrownedNunLord::ResolveArea(float From,float To)
         if(!Visible(Victim,Start,End))continue;
         if(!Drive&&!Arc&&!Visible(Victim,Start,WorldPoint(FVector(LocalHit.X,0,62))))continue;
         HitSet.Add(Victim);
-        const bool Applied=Hurt(Victim,Drive?DriveDamage:Arc?CrescentDamage:VotiveDamage,Start,End,Drive,Drive?115.f:Arc?88.f:100.f);
+        const float RawDamage=Drive?(PhysicalAttack*DriveDamageMultiplier):Arc?(MagicAttack*CrescentDamageMultiplier):(MagicAttack*VotiveDamageMultiplier);
+        const bool Applied=Hurt(Victim,FMath::Max(0.f,RawDamage),Start,End,Drive,Drive?115.f:Arc?88.f:100.f);
         if(!IsValid(this)||IsMonsterDead()||Motion.Serial!=Serial)return;
         if(Applied&&!bContact){bContact=true;MulticastContact(End,true);}
     }
@@ -273,7 +274,8 @@ void ADrownedNunLord::StepFlights()
         if(!bHit)continue;
         APawn* Recipient=Cast<APawn>(MonsterTargeting::DamageRecipient(Hit.GetActor()));
         const FVector Source=F.Origin;
-        const bool Flesh=Hurt(Recipient,LanceDamage*(I==2?1.21f:1.f),Source,Hit.ImpactPoint,false,I==2?68.f:45.f);
+        const float LanceRaw=FMath::Max(0.f,MagicAttack*(I==2?LanceFinisherDamageMultiplier:LanceDamageMultiplier));
+        const bool Flesh=Hurt(Recipient,LanceRaw,Source,Hit.ImpactPoint,false,I==2?68.f:45.f);
         if(!IsValid(this)||IsMonsterDead())return;
         MulticastContact(Hit.ImpactPoint,Flesh);
     }

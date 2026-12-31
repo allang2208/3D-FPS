@@ -87,16 +87,16 @@ ACandleHuskMonster::ACandleHuskMonster(const FObjectInitializer& ObjectInitializ
 	: Super(ObjectInitializer)
 {
 	DisplayName = FText::FromString(TEXT("持烛魔偶"));
-	Level = 5;
+	Level = 8;
 	Rank = EMonsterRank::Normal;
-	MaxHealth = 290.f;
-	Health = 290.f;
-	PhysicalDefense = 30;
-	MagicDefense = 38;
-	CriticalResistance = 16;
-	PhysicalAttack = 21.f;
-	MagicAttack = 23.f;
-	ExperienceReward = 250;
+	MaxHealth = 480.f;
+	Health = 480.f;
+	PhysicalDefense = 44;
+	MagicDefense = 54;
+	CriticalResistance = 22;
+	PhysicalAttack = 44.f;
+	MagicAttack = 46.f;
+	ExperienceReward = 400;
 
 	// Explicitly match LanternHusk base patrol/chase locomotion speeds (135 / 340 cm/s);
 	// 2H Charge Thrust accelerates +50% above base chase speed -> 510 cm/s!
@@ -951,7 +951,7 @@ void ACandleHuskMonster::EvaluatePolearmCorridorHit(
 	const FVector Origin = GetActorLocation();
 	const FVector Forward2D = GetActorForwardVector().GetSafeNormal2D(UE_SMALL_NUMBER, FVector::ForwardVector);
 	const FVector Right2D(-Forward2D.Y, Forward2D.X, 0.f);
-	const float RawDmg = MonsterDamageBalance::Limit(PhysicalAttack * DamageMultiplier, 88.f);
+	const float RawDmg = FMath::Max(0.f, PhysicalAttack * DamageMultiplier);
 
 	// 1. Intercept player IceWall blocking our polearm thrust corridor (Miner-standard IceWallCombat contract)
 	APawn* PrimaryTarget = GetMonsterTarget();
@@ -1052,7 +1052,7 @@ void ACandleHuskMonster::EvaluatePolearmArcHit(
 	const FVector Origin = GetActorLocation();
 	const FVector Forward2D = GetActorForwardVector().GetSafeNormal2D(UE_SMALL_NUMBER, FVector::ForwardVector);
 	const float CosLimit = FMath::Cos(FMath::DegreesToRadians(HalfArcDeg));
-	const float RawDmg = MonsterDamageBalance::Limit(PhysicalAttack * DamageMultiplier, 88.f);
+	const float RawDmg = FMath::Max(0.f, PhysicalAttack * DamageMultiplier);
 
 	APawn* PrimaryTarget = GetMonsterTarget();
 	if (AFPSIceWall* Wall = IceWallCombat::BlockingWall(this, PrimaryTarget, EffectiveReachCM, 0.38f))

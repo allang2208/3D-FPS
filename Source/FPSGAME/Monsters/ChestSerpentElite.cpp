@@ -40,6 +40,7 @@ namespace ChestSerpentAssets
 constexpr TCHAR RevealPath[] = TEXT("/Game/Monsters/MineZombies/ChestSerpent/Animations/A_ChestSerpent_Reveal.A_ChestSerpent_Reveal");
 constexpr TCHAR RevealSmokePath[] = TEXT("/Game/Weapons/GunplayFX/NS_FPS_MuzzleSmokeShotV15.NS_FPS_MuzzleSmokeShotV15");
 constexpr TCHAR ClosedPath[] = TEXT("/Game/Monsters/MineZombies/ChestSerpent/Meshes/SM_ChestSerpent_Disguise.SM_ChestSerpent_Disguise");
+constexpr TCHAR GoldBeaconPillarPath[] = TEXT("/Game/Dungeons/UniversalEvents/VFX/SM_DungeonEvent_GoldPillar.SM_DungeonEvent_GoldPillar");
 constexpr TCHAR SlamPath[] = TEXT("/Game/Monsters/MineZombies/ChestSerpent/Animations/A_ChestSerpent_GroundSlam.A_ChestSerpent_GroundSlam");
 constexpr TCHAR SealPath[] = TEXT("/Game/Monsters/SupportBeamBrute/Audio/S_SupportBeam_GuardHit.S_SupportBeam_GuardHit");
 constexpr TCHAR SwingPath[] = TEXT("/Game/Monsters/IncineratorBossM66/NetworkAudioV19/S_M66_SweepSwing_V19.S_M66_SweepSwing_V19");
@@ -82,8 +83,8 @@ AChestSerpentElite::AChestSerpentElite(const FObjectInitializer& ObjectInitializ
 	Tags.Add(TEXT("ChestSerpent"));
 	Tags.Add(TEXT("KnockdownImmune"));
 
-	// Lv7 Lord 「宝箱蛇」 stats
-	Level = 7;
+	// Lv11 Lord 「宝箱蛇」 stats (HedgeMaze +50%~100% over MineCavern)
+	Level = 11;
 	Rank = EMonsterRank::Lord;
     DisguiseChest=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("DisguiseChest"));
     DisguiseChest->SetupAttachment(GetCapsuleComponent());
@@ -95,9 +96,13 @@ AChestSerpentElite::AChestSerpentElite(const FObjectInitializer& ObjectInitializ
     DisguiseChest->SetCollisionResponseToChannel(ECC_Camera,ECR_Ignore);
     DisguiseChest->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     DisguiseChest->SetGenerateOverlapEvents(false);
+    DisguiseChest->SetVisibleInRayTracing(false);
+    DisguiseChest->bAffectDistanceFieldLighting = false;
+    DisguiseChest->bReceivesDecals = false;
+    DisguiseChest->SetCullDistance(5800.f);
     DisguiseChest->SetHiddenInGame(true);
-	MaxHealth = Health = 900.f;
-	AttackDamage = 52.f; // JawBite 1.25x = 65; LungeBite 1.50x = 78 + 0.85s stun; TailSweep 1.15x = 60
+	MaxHealth = Health = 4600.f;
+	AttackDamage = 84.f; // JawBite 1.20x=101; TailSweep 1.10x=92; LungeBite 1.45x=122; GroundSlam 1.65x=139
 	WalkSpeed = 260.f;
 	AnimationWalkSpeed = 230.f;
 	AggroRadius = 2100.f;
@@ -109,7 +114,7 @@ AChestSerpentElite::AChestSerpentElite(const FObjectInitializer& ObjectInitializ
 	SwingSoundTime = 0.36f;
 	RecoveryTime = 0.68f;
 	CorpseSeconds = 16.f;
-	ExperienceReward = 340;
+	ExperienceReward = 880;
 
 	// Non-humanoid mimic serpent: no bipedal hard hat, no humanoid ragdoll/knockdown (uses authored collapse clip)
 	bHelmetBlocksFirstHeadshot = false;
@@ -172,7 +177,11 @@ void AChestSerpentElite::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIn
 	Out.AddUnique(FSoftObjectPath(ChestSerpentAssets::MeshPath));
     Out.AddUnique(FSoftObjectPath(ChestSerpentAssets::ClosedPath));
     Out.AddUnique(FSoftObjectPath(ChestSerpentAssets::RevealPath));
-    if (bIncludeVisuals) Out.AddUnique(FSoftObjectPath(ChestSerpentAssets::RevealSmokePath));
+    if (bIncludeVisuals)
+    {
+        Out.AddUnique(FSoftObjectPath(ChestSerpentAssets::RevealSmokePath));
+        Out.AddUnique(FSoftObjectPath(ChestSerpentAssets::GoldBeaconPillarPath));
+    }
     Out.AddUnique(FSoftObjectPath(ChestSerpentAssets::SlamPath));
 	Out.AddUnique(FSoftObjectPath(ChestSerpentAssets::IdleAnimPath));
 	Out.AddUnique(FSoftObjectPath(ChestSerpentAssets::SlitherAnimPath));
@@ -256,6 +265,7 @@ void AChestSerpentElite::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AChestSerpentElite, bRevealed);
+	DOREPLIFETIME(AChestSerpentElite, bShowEventBeaconWhileDisguised);
 	DOREPLIFETIME(AChestSerpentElite, AttackCue);
 }
 

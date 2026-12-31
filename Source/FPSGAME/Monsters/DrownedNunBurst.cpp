@@ -101,7 +101,7 @@ void ADrownedNunLord::AdvanceBurst()
             const FVector To=Position+FVector(0,0,FMath::Clamp(Floor+45.-V.Z,-.5*Half,.5*Half));
             if(!Visible(Victim,From,To))continue;
             BurstVictims.Add(Victim);
-            Hurt(Victim,WardBurstDamage,From,To,false,90.f);
+            Hurt(Victim,FMath::Max(0.f,MagicAttack*WardBurstDamageMultiplier),From,To,false,90.f);
             if(!IsValid(this)||IsMonsterDead()||!bWaveLive)return;
         }
     }

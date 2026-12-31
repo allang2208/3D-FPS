@@ -215,8 +215,8 @@ int32 ULoadbearerAIAuditCommandlet::Main(const FString& Params)
             // low test damage. Replaying a frame must not charge SAN again.
             if(auto* Survival=Player->FindComponentByClass<UFPSSurvivalComponent>())
             {
-                const float OldDamage=Lord->SlashDamage;
-                Lord->SlashDamage=12.f;
+                const float OldDamage=Lord->MagicAttack;
+                Lord->MagicAttack=12.f;
                 const FVector Origin=Player->GetActorLocation()+FVector(130.,0.,0.);
                 Lord->Pulse.Origin=Lord->Echo.Origin=Origin;
                 const float Sanity=Survival->GetState().Sanity;
@@ -228,7 +228,7 @@ int32 ULoadbearerAIAuditCommandlet::Main(const FString& Params)
                 Expect(FMath::IsNearlyEqual(Sanity-AfterFirst,5.f) &&
                        FMath::IsNearlyEqual(AfterFirst-AfterSecond,5.f),TEXT("One SAN debit per distinct pulse"));
                 UE_LOG(LogTemp,Display,TEXT("[LB47] pulse SAN %.2f %.2f %.2f"),Sanity,AfterFirst,AfterSecond);
-                Lord->SlashDamage=OldDamage;
+                Lord->MagicAttack=OldDamage;
             }
             else Expect(false,TEXT("Player survival component"));
             const float Protected=Lord->TakeDamage(24.f,Point,nullptr,Player);

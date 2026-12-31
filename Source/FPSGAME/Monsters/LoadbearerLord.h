@@ -183,6 +183,8 @@ public:
     virtual bool IsMonsterControlled() const override;
     virtual bool GetMonsterVitals(float& OutHealth, float& OutMax, FText& OutName) const override;
     virtual FVector GetMonsterHome() const override { return Home; }
+    virtual float GetMonsterAggroRange() const override { return 3600.f; }
+    virtual float GetMonsterLeashRange() const override { return 5800.f; }
     virtual float GetMonsterStopRange() const override { return 190.f*LoadbearerSize::Scale; }
     virtual float GetMonsterVerticalTolerance() const override { return 210.f*LoadbearerSize::Scale; }
     virtual void OnMonsterReachedHome() override;
@@ -215,11 +217,11 @@ public:
     static constexpr float BodyScale=LoadbearerSize::Scale;
     static constexpr float PursuitSpeed=219.52f; // 1.4 * 156.8 cm/s actual speed on both V45 forms.
     static constexpr float SpawnOffset=LoadbearerSize::FootOffset;
-    static constexpr int32 PhysicalDefense=58;
-    static constexpr int32 MagicDefense=62;
-    static constexpr int32 CriticalResistance=28;
-    static constexpr int32 Level=9;
-    static constexpr EMonsterRank Rank=EMonsterRank::Lord;
+    static constexpr int32 PhysicalDefense=84;
+    static constexpr int32 MagicDefense=76;
+    static constexpr int32 CriticalResistance=36;
+    static constexpr int32 Level=13;
+    static constexpr EMonsterRank Rank=EMonsterRank::Boss;
     UFUNCTION(BlueprintCallable, Category="Loadbearer|Authoring")
     static bool PrepareLoadbearerPhysics(USkeletalMesh* AssetMesh);
     UFUNCTION(BlueprintCallable, Category="Loadbearer|Authoring")
@@ -247,8 +249,20 @@ private:
     UPROPERTY(Replicated) FLoadbearerPulse StoneLanding;
     uint16 SoundStrikeSerial=0;
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Axe;
-    UPROPERTY(EditDefaultsOnly,Category="Loadbearer|Axe",meta=(ClampMin="0"))
-    float SlashDamage=76.f;
+    UPROPERTY(EditDefaultsOnly,Category="Loadbearer|Stats",meta=(ClampMin="0"))
+    float PhysicalAttack=112.f;
+    UPROPERTY(EditDefaultsOnly,Category="Loadbearer|Stats",meta=(ClampMin="0"))
+    float MagicAttack=104.f;
+    UPROPERTY(EditDefaultsOnly,Category="Loadbearer|Combat",meta=(ClampMin="0"))
+    float AxeSlashDamageMultiplier=1.15f;
+    UPROPERTY(EditDefaultsOnly,Category="Loadbearer|Combat",meta=(ClampMin="0"))
+    float AxeThrowDamageMultiplier=1.45f;
+    UPROPERTY(EditDefaultsOnly,Category="Loadbearer|Combat",meta=(ClampMin="0"))
+    float StoneSweepDamageMultiplier=1.65f;
+    UPROPERTY(EditDefaultsOnly,Category="Loadbearer|Combat",meta=(ClampMin="0"))
+    float StoneShockwaveDamageMultiplier=1.25f;
+    UPROPERTY(EditDefaultsOnly,Category="Loadbearer|Combat",meta=(ClampMin="0"))
+    float ResonancePulseDamageMultiplier=1.25f;
     static const TCHAR* LooseIronPath() { return TEXT("/Game/Monsters/Loadbearer/IronV15/M_LB_LooseIron.M_LB_LooseIron"); }
     void EquipAxe(const FSoftObjectPath& MeshPath);
     void ReleaseAxe();
@@ -447,8 +461,8 @@ private:
     ELoadbearerPose SwingPose=ELoadbearerPose::Idle;
     bool bStepClamped=false;
     bool bFollowupConsidered=false;
-    UPROPERTY(Replicated) float MaxHealth = 2800.f;
-    UPROPERTY(Replicated) float Health = 2800.f;
+    UPROPERTY(Replicated) float MaxHealth = 14000.f;
+    UPROPERTY(Replicated) float Health = 14000.f;
     UPROPERTY(ReplicatedUsing=OnRep_Motion) FLoadbearerMotion Motion;
     UPROPERTY(Transient) TArray<TObjectPtr<UAnimSequence>> Clips;
     UFUNCTION() void OnRep_Motion();

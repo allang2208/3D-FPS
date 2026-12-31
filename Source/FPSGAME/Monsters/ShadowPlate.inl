@@ -381,7 +381,7 @@ void AShadowWidowLord::DetonatePlate()
         FHitResult Block;
         if(MagicOcclusion::TraceBlocker(GetWorld(),From,Body->GetActorLocation(),Q,Block,this))continue;
         Resolved.Add(Victim);
-        UGameplayStatics::ApplyDamage(Victim,BurstDamage,GetController(),this,UStatusMagicDamage::StaticClass());
+        UGameplayStatics::ApplyDamage(Victim,FMath::Max(0.f,MagicAttack*PlateBurstDamageMultiplier),GetController(),this,UStatusMagicDamage::StaticClass());
         if(!IsValid(this)||State==ENurseState::Dead)return;
     }
 }

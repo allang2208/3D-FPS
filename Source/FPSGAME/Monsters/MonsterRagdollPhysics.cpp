@@ -956,7 +956,7 @@ void UpdateMuscleDecay(USkeletalMeshComponent* Mesh, FMonsterMuscleDecayState& D
     }
 }
 
-void RetireCorpseTicks(USkeletalMeshComponent* Mesh)
+void RetireCorpseTicks(USkeletalMeshComponent* Mesh, bool bLockClothLOD)
 {
     if (!Mesh) return;
     // Keep URO disabled on non-ticking frozen corpses (zero steady-state cost) so
@@ -977,8 +977,16 @@ void RetireCorpseTicks(USkeletalMeshComponent* Mesh)
         Character->GetCharacterMovement()->SetComponentTickEnabled(false);
         if (auto* AI = Cast<AMonsterAIController>(Character->GetController())) AI->UpdateKnowledge();
     }
-    if (auto* Budget = Mesh->GetWorld()->GetSubsystem<UHumanoidRagdollBudget>())
+    if (bLockClothLOD)
+    {
+        // Keep LOD0 locked without bouncing through SetForcedLOD(0) or registering in
+        // UpdateFrozenLODs, which would otherwise demote the corpse to clothless LOD1/LOD2.
+        Mesh->SetForcedLOD(1);
+    }
+    else if (auto* Budget = Mesh->GetWorld()->GetSubsystem<UHumanoidRagdollBudget>())
+    {
         Budget->RegisterFrozenMesh(Mesh);
+    }
     if (auto* Body = Cast<UMonsterCorpseMeshComponent>(Mesh))
         Body->BeginFrozenShadowCaching();
 }

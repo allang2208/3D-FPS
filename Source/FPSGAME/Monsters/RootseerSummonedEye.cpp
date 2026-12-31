@@ -544,10 +544,10 @@ void ARootseerSummonedEye::ApplySecondaryLaserDamageTick(const FVector& From, co
 		Hit.TraceEnd = To;
 		Hit.bBlockingHit = true;
 
-		// Pure Magic Damage (`UStatusMagicDamage`) consistent with Rootseer's primary purple laser!
+		// Pure Magic Damage (`UStatusMagicDamage`) = MagicAttack * SecondaryLaserDamageMultiplier
 		UGameplayStatics::ApplyPointDamage(
 			Victim,
-			SecondaryLaserDamagePerTick,
+			FMath::Max(0.f, MagicAttack * SecondaryLaserDamageMultiplier),
 			Dir,
 			Hit,
 			BossCtrl,

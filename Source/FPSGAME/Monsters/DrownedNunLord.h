@@ -78,21 +78,24 @@ public:
     UFUNCTION(BlueprintCallable,Category="DrownedNun|Authoring")
     static UDNWaterData* PrepareNunWater(const FString& FileName);
 
-    UPROPERTY(EditAnywhere,Category="Combat") int32 Level=9;
+    UPROPERTY(EditAnywhere,Category="Combat") int32 Level=12;
     UPROPERTY(EditAnywhere,Category="Combat") EMonsterRank Rank=EMonsterRank::Lord;
-    UPROPERTY(EditAnywhere,Category="Combat",Replicated) float MaxHealth=2200.f;
-    UPROPERTY(VisibleAnywhere,Category="Combat",Replicated) float Health=2200.f;
-    UPROPERTY(EditAnywhere,Category="Combat") int32 ExperienceReward=1350;
-    UPROPERTY(EditAnywhere,Category="Combat") float DriveDamage=68.f;
-    UPROPERTY(EditAnywhere,Category="Combat") float CrescentDamage=54.f;
-    UPROPERTY(EditAnywhere,Category="Combat") float VotiveDamage=62.f;
-    UPROPERTY(EditAnywhere,Category="Combat") float LanceDamage=25.f;
+    UPROPERTY(EditAnywhere,Category="Combat",Replicated) float MaxHealth=5200.f;
+    UPROPERTY(VisibleAnywhere,Category="Combat",Replicated) float Health=5200.f;
+    UPROPERTY(EditAnywhere,Category="Combat") int32 ExperienceReward=1000;
+    UPROPERTY(EditAnywhere,Category="Combat") float PhysicalAttack=84.f;
+    UPROPERTY(EditAnywhere,Category="Combat") float MagicAttack=92.f;
+    UPROPERTY(EditAnywhere,Category="Combat") float DriveDamageMultiplier=1.20f;
+    UPROPERTY(EditAnywhere,Category="Combat") float CrescentDamageMultiplier=1.05f;
+    UPROPERTY(EditAnywhere,Category="Combat") float VotiveDamageMultiplier=1.25f;
+    UPROPERTY(EditAnywhere,Category="Combat") float LanceDamageMultiplier=0.50f;
+    UPROPERTY(EditAnywhere,Category="Combat") float LanceFinisherDamageMultiplier=0.65f;
     UPROPERTY(EditAnywhere,Category="Combat") float CastRange=1100.f;
     UPROPERTY(EditAnywhere,Category="Combat") float WalkSpeed=84.f;
     UPROPERTY(EditAnywhere,Category="Combat",meta=(ClampMin="0")) float CrescentCooldown=6.f;
     UPROPERTY(EditAnywhere,Category="Combat",meta=(ClampMin="0")) float VotiveCooldown=9.f;
-    UPROPERTY(EditAnywhere,Category="Combat",Replicated,meta=(ClampMin="1")) float WardCapacity=300.f;
-    UPROPERTY(EditAnywhere,Category="Combat",meta=(ClampMin="0")) float WardBurstDamage=48.f;
+    UPROPERTY(EditAnywhere,Category="Combat",Replicated,meta=(ClampMin="1")) float WardCapacity=900.f;
+    UPROPERTY(EditAnywhere,Category="Combat",meta=(ClampMin="0")) float WardBurstDamageMultiplier=1.10f;
     UPROPERTY(VisibleAnywhere,Category="Combat",ReplicatedUsing=OnRep_WardHealth) float WardHealth=0.f;
     UPROPERTY(EditAnywhere,Category="Combat") float CorpseSeconds=25.f;
     UPROPERTY(VisibleAnywhere,Category="Combat") TObjectPtr<UMonsterCombatComponent> Combat;
@@ -109,6 +112,8 @@ public:
     bool IsWardSurface(const FHitResult& Hit) const;
     void AbsorbBullet(APawn* Shooter,const FHitResult& Hit,float Damage);
     bool GetWardVitals(float& Out,float& Max) const;
+    void OnDeathRagdollStarted();
+    void RelaxDeathGarmentPose(struct FPoseSnapshot& Pose);
     bool SettleDeathDrape();
     virtual bool GetMonsterVitals(float& Current,float& Max,FText& Name) const override;
     virtual void SetMonsterTarget(APawn* Pawn) override {Target=Pawn;}
@@ -161,6 +166,7 @@ private:
     friend class ABriarWireController;
 #endif
     FTimerHandle DrapeTimer;
+    void ApplyDeathClothRelaxation(bool bResetAndTeleport);
     void FinishDeathDrape();
     void BeginBurst();
     void AdvanceBurst();

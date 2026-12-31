@@ -394,13 +394,15 @@ FString RunD3D12RagdollShowcase(const FRagdollShowcaseSpec& Spec, const FString&
     if (Mob) Mob->SetActorLocation(FVector(0.f, 0.f, HalfH + 2.f), false, nullptr, ETeleportType::TeleportPhysics);
 
     constexpr float Dt = 1.f / 60.f;
-    for (int32 F = 0; F < 24; ++F)
+    for (int32 F = 0; F < 35; ++F)
     {
         ++GFrameCounter;
         FlushAsyncLoading();
         FTaskGraphInterface::Get().ProcessThreadUntilIdle(ENamedThreads::GameThread);
         FTSTicker::GetCoreTicker().Tick(Dt);
         FTickableGameObject::TickObjects(World, LEVELTICK_All, false, Dt);
+        // Required so FStreamableManager delivers async load completion callbacks (e.g. ADrownedNunLord::AssetsReady).
+        FTickableGameObject::TickObjects(nullptr, LEVELTICK_All, false, Dt);
         if (GWorld && GWorld != World) GWorld->GetTimerManager().Tick(Dt);
         World->Tick(LEVELTICK_All, Dt);
         FCoreDelegates::OnEndFrame.Broadcast();
@@ -451,6 +453,7 @@ FString RunD3D12RagdollShowcase(const FRagdollShowcaseSpec& Spec, const FString&
     for (int32 F = 1; F <= 660; ++F)
     {
         ++GFrameCounter;
+        FApp::SetDeltaTime(Dt);
         World->Tick(LEVELTICK_All, Dt);
         if (!IsValid(Mob) || !IsValid(M)) break;
 
@@ -530,7 +533,7 @@ FString RunD3D12RagdollShowcase(const FRagdollShowcaseSpec& Spec, const FString&
         }
         PrevPelvis = PelvisLoc; PrevHead = HeadLoc; bPrevSim = bNowSim;
 
-        if (bEverFroze && ++PostFreezeFrames == 55)
+        if (bEverFroze && ++PostFreezeFrames == (Mob && Mob->IsA<ADrownedNunLord>() ? 105 : 55))
         {
             const FVector Center = (bUsedSoftBody && SoftDisp)
                 ? SoftDisp->Bounds.Origin
@@ -539,14 +542,33 @@ FString RunD3D12RagdollShowcase(const FRagdollShowcaseSpec& Spec, const FString&
             const float FrozenDist = bTallHusk ? 315.f : CamDist;
             CaptureRagdollFrame(Cam, FocusSide + FVector(FrozenDist * 0.48f, FrozenDist * 0.90f, FrozenDist * 0.36f), FocusSide, 42.f,
                 OutDir / FString::Printf(TEXT("%s_Frozen_Side.png"), Spec.Name));
-            if (bForestWolf)
+            if (bForestWolf || (Mob && Mob->IsA<ADrownedNunLord>()))
             {
                 // Low Z=0 ground-contact close-up from front-right open side!
-                CaptureRagdollFrame(Cam, FocusSide + FVector(FrozenDist * 0.72f, FrozenDist * 0.42f, 8.f), FocusSide + FVector(12.f, 0.f, -2.f), 40.f,
+                CaptureRagdollFrame(Cam, FocusSide + FVector(FrozenDist * 0.68f, FrozenDist * 0.44f, 18.f), FocusSide + FVector(6.f, 0.f, 4.f), 40.f,
                     OutDir / FString::Printf(TEXT("%s_Frozen_Low.png"), Spec.Name));
+            }
+            if (Mob && Mob->IsA<ADrownedNunLord>())
+            {
+                // Opposite rear-left 3/4 view to inspect train_03, back skirt, and mantle/veil floor drape!
+                CaptureRagdollFrame(Cam, FocusSide + FVector(-FrozenDist * 0.52f, -FrozenDist * 0.85f, FrozenDist * 0.36f), FocusSide, 42.f,
+                    OutDir / FString::Printf(TEXT("%s_Frozen_Back.png"), Spec.Name));
             }
             CaptureRagdollFrame(Cam, FocusSide + FVector(0.f, 45.f, FrozenDist * 1.15f), FocusSide, 44.f,
                 OutDir / FString::Printf(TEXT("%s_Frozen_Top.png"), Spec.Name));
+            if (Mob && Mob->IsA<ADrownedNunLord>() && M)
+            {
+                UE_LOG(LogTemp, Warning,
+                    TEXT("[DeathAudit][DROWNEDNUN_CLOTH] blend=%.2f suspended=%d inst=%d simData=%d forcedLOD=%d predLOD=%d maxDistScale=%.2f meshTick=%d spine3=%.1f skirtL=%.1f skirtR=%.1f train3=%.1f veil3=%.1f mantle2=%.1f sleeveL=%.1f sleeveR=%.1f"),
+                    M->ClothBlendWeight, M->IsClothingSimulationSuspended() ? 1 : 0, M->GetClothingSimulationInstances().Num(),
+                    M->GetCurrentClothingData_AnyThread().Num(),
+                    M->GetForcedLOD(), M->GetPredictedLODLevel(), M->GetClothMaxDistanceScale(), M->IsComponentTickEnabled() ? 1 : 0,
+                    M->GetSocketLocation(TEXT("spine_03")).Z,
+                    M->GetSocketLocation(TEXT("skirt_02_l")).Z, M->GetSocketLocation(TEXT("skirt_02_r")).Z,
+                    M->GetSocketLocation(TEXT("train_03")).Z, M->GetSocketLocation(TEXT("veil_03")).Z,
+                    M->GetSocketLocation(TEXT("mantle_02")).Z, M->GetSocketLocation(TEXT("sleeve_03_l")).Z,
+                    M->GetSocketLocation(TEXT("sleeve_03_r")).Z);
+            }
             if (Mob)
             {
                 TArray<UStaticMeshComponent*> Props;
@@ -680,13 +702,15 @@ bool RunLiveDeathCase(
     }
 
     constexpr float Dt = 1.f / 60.f;
-    for (int32 F = 0; F < 24; ++F)
+    for (int32 F = 0; F < 35; ++F)
     {
         ++GFrameCounter;
         FlushAsyncLoading();
         FTaskGraphInterface::Get().ProcessThreadUntilIdle(ENamedThreads::GameThread);
         FTSTicker::GetCoreTicker().Tick(Dt);
         FTickableGameObject::TickObjects(World, LEVELTICK_All, false, Dt);
+        // Required so FStreamableManager delivers async load completion callbacks (e.g. ADrownedNunLord::AssetsReady).
+        FTickableGameObject::TickObjects(nullptr, LEVELTICK_All, false, Dt);
         if (GWorld && GWorld != World) GWorld->GetTimerManager().Tick(Dt);
         World->Tick(LEVELTICK_All, Dt);
         FCoreDelegates::OnEndFrame.Broadcast();

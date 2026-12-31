@@ -290,7 +290,7 @@ void ABelltailSerpentLord::SweepDrum(float Previous, float Radius, float Frame)
 				uint32(Serial),DrumBeat+1,*GetNameSafe(Victim));
 			continue;
 		}
-		const float Raw = MonsterDamageBalance::Limit(MagicAttack, 95.f);
+		const float Raw = FMath::Max(0.f, MagicAttack * DrumDamageMultiplier);
 		const float HealthBefore=HP ? HP->Health : 0.f;
 		const float Applied = UGameplayStatics::ApplyDamage(Victim, Raw, GetController(), this, UStatusMagicDamage::StaticClass());
 		if (Motion.Serial != Serial || IsMonsterDead() || IsActorBeingDestroyed()) return;

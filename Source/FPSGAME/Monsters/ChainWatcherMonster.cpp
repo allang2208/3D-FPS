@@ -611,12 +611,11 @@ void AChainWatcherMonster::ApplyFrenziedModifier()
 	bVariantStatsApplied = true;
 	VariantKind = 1;
 	DisplayName = FText::FromString(TEXT("发狂的提灯观者"));
-	MaxHealth = FMath::Max(1.f, FMath::RoundToFloat(MaxHealth * 1.50f));
+	MaxHealth = FMath::Max(1.f, FMath::RoundToFloat(MaxHealth * 1.25f));
 	Health = MaxHealth;
-	PhysicalAttack *= 1.25f;
-	MagicAttack *= 1.25f;
-	EyeLaserDamagePerTick *= 1.25f;
-	CritChanceBonusPct += 25.f;
+	PhysicalAttack *= 1.15f;
+	MagicAttack *= 1.15f;
+	CritChanceBonusPct += 15.f;
 	bDropsHorrificEyeballOnDeath = false;
 	Tags.AddUnique(TEXT("FrenziedLanternWatcher"));
 	ApplyVariantPresentationLocal();
@@ -1030,7 +1029,7 @@ void AChainWatcherMonster::EvaluateLanternWhipArc()
 	const FVector Forward2D = GetActorForwardVector().GetSafeNormal2D(UE_SMALL_NUMBER, FVector::ForwardVector);
 	const FVector Left2D(-Forward2D.Y, Forward2D.X, 0.f);
 	const float CosLimit = FMath::Cos(FMath::DegreesToRadians(LanternWhipHalfArcDeg));
-	const float RawDmg = MonsterDamageBalance::Limit(PhysicalAttack * LanternWhipDamageMultiplier, 110.f);
+	const float RawDmg = FMath::Max(0.f, PhysicalAttack * LanternWhipDamageMultiplier);
 
 	// 1. Smash player IceWalls blocking the 6-lantern sweep
 	APawn* PrimaryTarget = TrackedTarget.Get();
@@ -1207,8 +1206,8 @@ void AChainWatcherMonster::EvaluateGroundSlamAOE()
 	FVector SlamNormal = FVector::UpVector;
 	ComputeGroundSlamEpicenter(SlamOrigin, SlamNormal);
 
-	const float InnerDmg = MonsterDamageBalance::Limit(PhysicalAttack * GroundSlamInnerDamageMultiplier, 130.f);
-	const float OuterDmg = MonsterDamageBalance::Limit(PhysicalAttack * GroundSlamOuterDamageMultiplier, 95.f);
+	const float InnerDmg = FMath::Max(0.f, PhysicalAttack * GroundSlamInnerDamageMultiplier);
+	const float OuterDmg = FMath::Max(0.f, PhysicalAttack * GroundSlamOuterDamageMultiplier);
 
 	// 1) Broadcast shockwave / debris / bass impact / grass wave VFX to all relevant clients immediately
 	MulticastGroundSlamImpactFX(SlamOrigin, SlamNormal, GroundSlamOuterRadius);
@@ -5001,8 +5000,8 @@ bool AChainWatcherMonster::RunHeadlessLanternEyelessSuiteQA(const FString& OutDi
 
 		bLordAuditOk = (Lantern->DisplayName.ToString() == TEXT("提灯观者"))
 			&& (Lantern->Rank == EMonsterRank::Lord)
-			&& (Lantern->Level == 8)
-			&& FMath::IsNearlyEqual(Lantern->MaxHealth, 2200.f, 0.5f)
+			&& (Lantern->Level == 12)
+			&& FMath::IsNearlyEqual(Lantern->MaxHealth, 5400.f, 0.5f)
 			&& Lantern->bDropsHorrificEyeballOnDeath
 			&& Lantern->AllowsEyeLaserAttack()
 			&& Lantern->Combat && Lantern->Combat->UsesToughnessBar();
@@ -5011,8 +5010,8 @@ bool AChainWatcherMonster::RunHeadlessLanternEyelessSuiteQA(const FString& OutDi
 		FakeEyeHit.BoneName = TEXT("eyeball_core");
 		bEyelessAuditOk = (Eyeless->DisplayName.ToString() == TEXT("无眼观者"))
 			&& (Eyeless->Rank == EMonsterRank::Lord)
-			&& (Eyeless->Level == 8)
-			&& FMath::IsNearlyEqual(Eyeless->MaxHealth, 2000.f, 0.5f)
+			&& (Eyeless->Level == 11)
+			&& FMath::IsNearlyEqual(Eyeless->MaxHealth, 4800.f, 0.5f)
 			&& !Eyeless->AllowsEyeLaserAttack()
 			&& !Eyeless->IsWeakpointHit(FakeEyeHit)
 			&& !Eyeless->bDropsHorrificEyeballOnDeath

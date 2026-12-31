@@ -738,9 +738,9 @@ void APriestessGuardLord::ApplyBlade(int32 Frame, const FVector& Feet, const TAr
     const FVector Shaft = FMath::Lerp(Tip, At(Sample.Butt), .64);
     const bool Pierce = Motion == M::Thrust || Motion == M::ChargeThrust;
     const float Margin = Pierce ? 10.f : 15.f;
-    const float Factor = Motion == M::Whirlwind ? .98f : Motion == M::ChargeThrust ? 2.05f :
-        Motion == M::Chop ? 1.67f : Motion == M::Thrust ? 1.18f : 1.04f;
-    const float Damage = MonsterDamageBalance::Limit(PhysicalAttack * Factor, 95.f);
+    const float Factor = Motion == M::Whirlwind ? WhirlwindHitDamageMultiplier : Motion == M::ChargeThrust ? ChargeThrustDamageMultiplier :
+        Motion == M::Chop ? ChopDamageMultiplier : Motion == M::Thrust ? ThrustDamageMultiplier : SweepDamageMultiplier;
+    const float Damage = FMath::Max(0.f, PhysicalAttack * Factor);
     const uint16 Serial = Action.Serial;
     for (APawn* Victim : Victims)
     {

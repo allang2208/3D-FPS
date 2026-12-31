@@ -25,8 +25,8 @@ AFatZombie::AFatZombie(const FObjectInitializer& ObjectInitializer) : Super(Obje
     GetCapsuleComponent()->InitCapsuleSize(44.f, 86.f);
     Tags.Remove(TEXT("NurseZombie")); Tags.Add(TEXT("FatZombie"));
     // Development defaults; independently editable without changing the nurse.
-    // 2026-12-13: WalkSpeed +20% (65 -> 78 cm/s), 3 random heavy walk variants, display name "感染者".
-    MaxHealth = 320.f; AttackDamage = 22.f; WalkSpeed = 78.f;
+    // 2026-12-30 V16.2 HedgeMaze balance audit (+50%~100% over MineCavern) + Base*Coeff refactor:
+    MaxHealth = 480.f; AttackDamage = 44.f; MagicAttack = 36.f; WalkSpeed = 78.f;
     AnimationWalkSpeed = 78.f;
     WalkVariantReferenceSpeeds = { 77.5f, 65.8f, 78.2f };
     StepStrideDistanceCM = 64.f;
@@ -36,7 +36,7 @@ AFatZombie::AFatZombie(const FObjectInitializer& ObjectInitializer) : Super(Obje
     // The fitted scratch crosses the defender at .65-.78 s; at 1 s its
     // striking hand is already down in follow-through.
     AttackRange = 155.f; ContactTime = .65f; ContactEnd = .78f;
-    RecoveryTime = 1.f; CorpseSeconds = 15.f; ExperienceReward = 260; Level = 4;
+    RecoveryTime = 1.f; CorpseSeconds = 15.f; ExperienceReward = 380; Level = 8;
     // 韧性走类别×阶级基准表（MonsterCoreStats）；此处只保留表现参数。
     Combat->DizzyPlayRate = .8f;
 }
@@ -407,7 +407,9 @@ void AFatZombie::SpawnDeathPus()
     if (auto* Pool = GetWorld()->SpawnActorDeferred<AFatZombiePusPool>(AFatZombiePusPool::StaticClass(),
         DeathPusAnchor, GetOwner(), this, ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
     {
-        Pool->InitializeFrom(this, DeathPus);
+        FFatZombiePusSettings ScaledPus = DeathPus;
+        ScaledPus.Damage = FMath::Max(0.f, MagicAttack * DeathPusDamageMultiplier);
+        Pool->InitializeFrom(this, ScaledPus);
         UGameplayStatics::FinishSpawningActor(Pool, DeathPusAnchor);
     }
 }

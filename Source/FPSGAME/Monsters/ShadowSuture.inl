@@ -279,7 +279,7 @@ void AShadowWidowLord::ProcessSuture(float Previous,float Current)
     SetStitchPhase(Phase(Stitch::Pulled),Current);
     const FVector Dir=(GetActorLocation()-Victim->GetActorLocation()).GetSafeNormal2D();
     FHitResult Hit(Victim,Cast<UPrimitiveComponent>(Victim->GetRootComponent()),Feet+FVector(0,0,23),-Dir);
-    const float Accepted=UGameplayStatics::ApplyPointDamage(Victim,32.f,Dir,Hit,GetController(),this,UStatusMagicDamage::StaticClass());
+    const float Accepted=UGameplayStatics::ApplyPointDamage(Victim,FMath::Max(0.f,MagicAttack*SutureDamageMultiplier),Dir,Hit,GetController(),this,UStatusMagicDamage::StaticClass());
     if(Accepted>0.f&&IsValid(this)&&State==ENurseState::Attack&&Alive(Victim)&&
        !CombatControl::IsImmune(Victim)&&!(Knockdown&&Knockdown->IsControlling()))
         PullCaptive(Cast<ACharacter>(Victim));

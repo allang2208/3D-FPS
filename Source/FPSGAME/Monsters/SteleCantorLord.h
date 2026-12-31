@@ -146,16 +146,16 @@ public:
 
 	// ── Core LORD Stats (Lv9 千唇聆渊者 · 低语界碑花园领主) ──────────────
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") FText DisplayName = FText::FromString(TEXT("千唇聆渊者"));
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") int32 Level = 9;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") int32 Level = 12;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") EMonsterRank Rank = EMonsterRank::Lord;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats", Replicated) float MaxHealth = 2600.f;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "SteleCantor|Stats", Replicated) float Health = 2600.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") int32 PhysicalDefense = 52;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") int32 MagicDefense = 66;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") int32 CriticalResistance = 28;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") float PhysicalAttack = 42.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") float MagicAttack = 40.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") int32 ExperienceReward = 1400;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats", Replicated) float MaxHealth = 5800.f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "SteleCantor|Stats", Replicated) float Health = 5800.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") int32 PhysicalDefense = 68;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") int32 MagicDefense = 84;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") int32 CriticalResistance = 32;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") float PhysicalAttack = 88.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") float MagicAttack = 94.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") int32 ExperienceReward = 1040;
 
 	// ── Locomotion & AI Ranges ───────────────────────────────────────────
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|AI", meta = (Units = "cm")) float AggroRange = 2400.f;
@@ -170,7 +170,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Melee", meta = (Units = "cm")) float MeleeHit2Reach = 330.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Melee", meta = (Units = "s")) float MeleeCooldownSeconds = 2.35f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Melee") float MeleeHit1Multiplier = 1.00f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Melee") float MeleeHit2Multiplier = 1.32f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Melee") float MeleeHit2Multiplier = 1.30f;
 
 	// ── Attack 2: Pounce Grab + Pin Spray -> Backstep Vault (CD 20 s) ────
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Pounce", meta = (Units = "cm")) float PounceMinRange = 360.f;
@@ -178,7 +178,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Pounce", meta = (Units = "cm")) float PounceCaptureRadiusCm = 165.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Pounce", meta = (Units = "s")) float PounceCooldownSeconds = 20.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Pounce", meta = (Units = "s")) float PouncePinDurationSeconds = 3.60f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Pounce") float PounceSprayBurstMagicDamage = 34.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Pounce") float PounceSprayBurstMagicMultiplier = 0.65f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Pounce") float PounceSprayBurstSanityDrain = 11.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Pounce", meta = (Units = "cm")) float BackstepBackwardDistanceCm = 310.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Pounce", meta = (Units = "cm")) float BackstepLateralDistanceCm = 120.f;
@@ -188,7 +188,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|WideSpray", meta = (Units = "cm")) float WideSprayMaxRange = 820.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|WideSpray", meta = (Units = "s")) float WideSprayCooldownSeconds = 8.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|WideSpray", meta = (Units = "s")) float WideSprayTickInterval = 0.22f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|WideSpray") float WideSprayTickMagicDamage = 22.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|WideSpray") float WideSprayTickMagicMultiplier = 0.40f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|WideSpray") float WideSprayTickSanityDrain = 8.f;
 
 	// ── Components ────────────────────────────────────────────────────────

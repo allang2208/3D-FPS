@@ -274,7 +274,7 @@ void ALoadbearerLord::LandCast()
         Q.AddIgnoredActor(Pawn);Q.AddIgnoredActor(Body);
         if(RangedAttackQuery::LineTraceTest(GetWorld(),this,Flight.Point+Flight.Normal*24.,Near,ECC_Visibility,Q))continue;
         Seen.Add(Pawn);
-        const float Applied=UGameplayStatics::ApplyDamage(Pawn,MonsterDamageBalance::Limit(SlashDamage,68.f),
+        const float Applied=UGameplayStatics::ApplyDamage(Pawn,FMath::Max(0.f,PhysicalAttack*AxeThrowDamageMultiplier),
             GetController(),this,UEnemyMeleeDamage::StaticClass());
         if(IsActorBeingDestroyed())return;
         if(Applied<=0.f || !MonsterTargeting::IsLivingOpponent(Pawn) || Pawn!=Body ||

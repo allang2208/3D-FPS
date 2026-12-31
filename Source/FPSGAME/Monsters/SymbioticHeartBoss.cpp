@@ -102,6 +102,55 @@ constexpr float ResonanceTriggerRange = 640.f; // Strictly inside exact 680 cm R
 constexpr const TCHAR* ResonanceSigilMatPath =
 	TEXT("/Game/Monsters/MineZombies/SymbioticHeart/Materials/M_SymbioticHeart_ResonanceSigil.M_SymbioticHeart_ResonanceSigil");
 constexpr const TCHAR* BasicPlaneMeshPath = TEXT("/Engine/BasicShapes/Plane.Plane");
+
+// Authoritative UE component-space (+Y = Front toward player, -Y = Dorsal back!) weakspot & dorsal torso geometry
+// shared across PrepareSymbioticPhysics, HeartWeakpointSphere attachment, IsWeakpointHit, and MP pose rewind.
+const FName HeartCoreBoneName(TEXT("heart_core"));
+const FVector HeartCoreCompOffset(0.f, 5.5f, 4.5f);      // Centers on visual heart organ (0, +19.5, 154.5 cm)
+constexpr float HeartCorePhysicsRadius    = 22.0f;
+constexpr float HeartWeakpointSphereRadius = 23.5f;
+const FVector Spine01CompOffset(0.f, -20.f, 8.f);        // Dorsal stone torso (-Y = back, never blocks front heart!)
+constexpr float Spine01PhysicsRadius      = 38.0f;
+const FVector Spine02CompOffset(0.f, -18.f, 16.f);       // Dorsal upper spine (-Y = back!)
+constexpr float Spine02PhysicsRadius      = 34.0f;
+
+static FTransform ComputeRefBoneComponentTransform(const FReferenceSkeleton& Ref, int32 BoneIdx)
+{
+	FTransform Out = FTransform::Identity;
+	int32 Cur = BoneIdx;
+	while (Cur != INDEX_NONE && Ref.IsValidIndex(Cur))
+	{
+		Out = Out * Ref.GetRefBonePose()[Cur];
+		Cur = Ref.GetParentIndex(Cur);
+	}
+	return Out;
+}
+
+static bool RaySphereEntryDist(const FVector& Origin, const FVector& Dir, const FVector& Center, float Radius, float& OutDist)
+{
+	const FVector OC = Origin - Center;
+	const float B = FVector::DotProduct(OC, Dir);
+	const float CVal = OC.SizeSquared() - Radius * Radius;
+	const float Disc = B * B - CVal;
+	if (Disc < 0.f)
+	{
+		return false;
+	}
+	const float Sq = FMath::Sqrt(Disc);
+	const float T1 = -B - Sq;
+	if (T1 > 0.f)
+	{
+		OutDist = T1;
+		return true;
+	}
+	const float T2 = -B + Sq;
+	if (T2 > 0.f)
+	{
+		OutDist = T2;
+		return true;
+	}
+	return false;
+}
 } // namespace SymbioticBossAssets
 
 ASymbioticHeartBoss::ASymbioticHeartBoss(const FObjectInitializer& ObjectInitializer)
@@ -153,14 +202,15 @@ ASymbioticHeartBoss::ASymbioticHeartBoss(const FObjectInitializer& ObjectInitial
 	SkelMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
 	SkelMesh->SetAnimInstanceClass(USymbioticHeartAnimInstance::StaticClass());
 
-	// Exposed beating Heart Core weakspot hit volume (blocks ECC_Visibility -> guaranteed precision crit!)
+	// Exposed beating Heart Core weakspot hit volume (blocks ECC_Visibility & ECC_WorldDynamic -> guaranteed precision crit!)
 	HeartWeakpointSphere = CreateDefaultSubobject<USphereComponent>(TEXT("HeartWeakpointSphere"));
 	HeartWeakpointSphere->SetupAttachment(SkelMesh);
-	HeartWeakpointSphere->InitSphereRadius(36.f);
+	HeartWeakpointSphere->InitSphereRadius(SymbioticBossAssets::HeartWeakpointSphereRadius);
 	HeartWeakpointSphere->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	HeartWeakpointSphere->SetCollisionObjectType(ECC_Pawn);
 	HeartWeakpointSphere->SetCollisionResponseToAllChannels(ECR_Ignore);
 	HeartWeakpointSphere->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+	HeartWeakpointSphere->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Block);
 	HeartWeakpointSphere->SetGenerateOverlapEvents(false);
 	HeartWeakpointSphere->SetCanEverAffectNavigation(false);
 
@@ -261,16 +311,142 @@ void ASymbioticHeartBoss::EnsureAssetsLoaded()
 			SkelMesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
 			SkelMesh->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Block);
 		}
-		if (HeartWeakpointSphere && SkelMesh->DoesSocketExist(FName(TEXT("heart_core"))))
+		if (const USkeletalMesh* MeshAsset = SkelMesh->GetSkeletalMeshAsset())
 		{
-			HeartWeakpointSphere->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, FName(TEXT("heart_core")));
+			const FReferenceSkeleton& Ref = MeshAsset->GetRefSkeleton();
+			const int32 HeartIdx = Ref.FindBoneIndex(SymbioticBossAssets::HeartCoreBoneName);
+			if (HeartIdx != INDEX_NONE)
+			{
+				const FTransform HeartRefCS = SymbioticBossAssets::ComputeRefBoneComponentTransform(Ref, HeartIdx);
+				HeartCoreLocalOffset = HeartRefCS.InverseTransformPosition(HeartRefCS.GetLocation() + SymbioticBossAssets::HeartCoreCompOffset);
+				// In UE SK_SymbioticHeart component space, +Y is front (Yaw=-90 aligns +Y to Actor +X forward).
+				HeartCoreLocalForward = HeartRefCS.InverseTransformVectorNoScale(FVector(0.f, 1.f, 0.f)).GetSafeNormal();
+				if (HeartCoreLocalForward.IsNearlyZero())
+				{
+					HeartCoreLocalForward = FVector::ForwardVector;
+				}
+			}
+			const int32 Spine1Idx = Ref.FindBoneIndex(TEXT("spine_01"));
+			if (Spine1Idx != INDEX_NONE)
+			{
+				const FTransform Spine1RefCS = SymbioticBossAssets::ComputeRefBoneComponentTransform(Ref, Spine1Idx);
+				Spine01LocalOffset = Spine1RefCS.InverseTransformPosition(Spine1RefCS.GetLocation() + SymbioticBossAssets::Spine01CompOffset);
+			}
+			const int32 Spine2Idx = Ref.FindBoneIndex(TEXT("spine_02"));
+			if (Spine2Idx != INDEX_NONE)
+			{
+				const FTransform Spine2RefCS = SymbioticBossAssets::ComputeRefBoneComponentTransform(Ref, Spine2Idx);
+				Spine02LocalOffset = Spine2RefCS.InverseTransformPosition(Spine2RefCS.GetLocation() + SymbioticBossAssets::Spine02CompOffset);
+			}
+		}
+		if (HeartWeakpointSphere && SkelMesh->DoesSocketExist(SymbioticBossAssets::HeartCoreBoneName))
+		{
+			HeartWeakpointSphere->SetSphereRadius(SymbioticBossAssets::HeartWeakpointSphereRadius, false);
+			HeartWeakpointSphere->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, SymbioticBossAssets::HeartCoreBoneName);
+			HeartWeakpointSphere->SetRelativeLocation(HeartCoreLocalOffset);
+			HeartWeakpointSphere->SetRelativeRotation(FRotator::ZeroRotator);
 		}
 	}
 }
 
+FVector ASymbioticHeartBoss::GetHeartWeakpointWorldCenter() const
+{
+	if (HeartWeakpointSphere)
+	{
+		return HeartWeakpointSphere->GetComponentLocation();
+	}
+	if (const USkeletalMeshComponent* SkelMesh = GetMesh(); SkelMesh && SkelMesh->DoesSocketExist(SymbioticBossAssets::HeartCoreBoneName))
+	{
+		return SkelMesh->GetSocketTransform(SymbioticBossAssets::HeartCoreBoneName, RTS_World).TransformPositionNoScale(HeartCoreLocalOffset);
+	}
+	return GetActorLocation() + GetActorForwardVector() * 19.5f + FVector(0.f, 0.f, 22.5f);
+}
+
+FVector ASymbioticHeartBoss::GetHeartWeakpointWorldForward() const
+{
+	if (const USkeletalMeshComponent* SkelMesh = GetMesh(); SkelMesh && SkelMesh->DoesSocketExist(SymbioticBossAssets::HeartCoreBoneName))
+	{
+		const FVector Fwd = SkelMesh->GetSocketTransform(SymbioticBossAssets::HeartCoreBoneName, RTS_World)
+			.TransformVectorNoScale(HeartCoreLocalForward)
+			.GetSafeNormal();
+		if (!Fwd.IsNearlyZero())
+		{
+			return Fwd;
+		}
+	}
+	return GetActorForwardVector().GetSafeNormal();
+}
+
+bool ASymbioticHeartBoss::IsPointOnHeartWeakpoint(const FHitResult& Hit) const
+{
+	const FVector HeartCenter = GetHeartWeakpointWorldCenter();
+	const FVector HeartFwd = GetHeartWeakpointWorldForward();
+	const FVector Impact = Hit.ImpactPoint.IsNearlyZero() ? FVector(Hit.Location) : FVector(Hit.ImpactPoint);
+	const FVector Delta = Impact - HeartCenter;
+	const float HeartDist = Delta.Size();
+
+	const FVector RayVec = Impact - Hit.TraceStart;
+	const float RayLen = RayVec.Size();
+	const FVector RayDir = (!Hit.TraceStart.IsNearlyZero() && RayLen > KINDA_SMALL_NUMBER)
+		? (RayVec / RayLen)
+		: FVector::ZeroVector;
+
+	// Reject shots entering from behind the dorsal stone torso or landing deeply behind the heart cavity.
+	if (!RayDir.IsNearlyZero() && FVector::DotProduct(RayDir, HeartFwd) > 0.28f)
+	{
+		return false;
+	}
+	if (FVector::DotProduct(Delta, HeartFwd) < -12.f)
+	{
+		return false;
+	}
+
+	bool bNearHeart = (HeartDist <= 30.f);
+	if (!bNearHeart && HeartDist <= 36.f && !RayDir.IsNearlyZero())
+	{
+		const FVector RayEnd = Impact + RayDir * 14.f;
+		bNearHeart = FMath::PointDistToSegment(HeartCenter, Hit.TraceStart, RayEnd) <= 26.f;
+	}
+	if (!bNearHeart)
+	{
+		return false;
+	}
+
+	// Verify ray did not strike dorsal spine_01/spine_02 strictly before reaching the exposed heart.
+	if (!RayDir.IsNearlyZero())
+	{
+		if (const USkeletalMeshComponent* SkelMesh = GetMesh())
+		{
+			float HeartT = RayLen;
+			SymbioticBossAssets::RaySphereEntryDist(Hit.TraceStart, RayDir, HeartCenter, SymbioticBossAssets::HeartWeakpointSphereRadius, HeartT);
+			float DorsalT = 0.f;
+			if (SkelMesh->DoesSocketExist(TEXT("spine_01")))
+			{
+				const FVector Spine1C = SkelMesh->GetSocketTransform(TEXT("spine_01"), RTS_World).TransformPositionNoScale(Spine01LocalOffset);
+				if (SymbioticBossAssets::RaySphereEntryDist(Hit.TraceStart, RayDir, Spine1C, SymbioticBossAssets::Spine01PhysicsRadius - 2.f, DorsalT)
+					&& DorsalT + 4.f < HeartT)
+				{
+					return false;
+				}
+			}
+			if (SkelMesh->DoesSocketExist(TEXT("spine_02")))
+			{
+				const FVector Spine2C = SkelMesh->GetSocketTransform(TEXT("spine_02"), RTS_World).TransformPositionNoScale(Spine02LocalOffset);
+				if (SymbioticBossAssets::RaySphereEntryDist(Hit.TraceStart, RayDir, Spine2C, SymbioticBossAssets::Spine02PhysicsRadius - 2.f, DorsalT)
+					&& DorsalT + 4.f < HeartT)
+				{
+					return false;
+				}
+			}
+		}
+	}
+	return true;
+}
+
 bool ASymbioticHeartBoss::IsWeakpointHit(const FHitResult& Hit) const
 {
-	if (IsDead())
+	// Keep classification available right after a lethal hit so headshot/weakpoint crit audio & HUD hitmarkers trigger.
+	if (Hit.GetActor() != this)
 	{
 		return false;
 	}
@@ -278,7 +454,20 @@ bool ASymbioticHeartBoss::IsWeakpointHit(const FHitResult& Hit) const
 	{
 		return true;
 	}
-	return Hit.BoneName == FName(TEXT("heart_core"));
+	if (Hit.BoneName == SymbioticBossAssets::HeartCoreBoneName)
+	{
+		return true;
+	}
+	if (!Hit.BoneName.IsNone())
+	{
+		return false;
+	}
+	// If settled against GetMesh() with NAME_None (explicitly downgraded by FMonsterNetworkHitHistory), stay non-weakpoint.
+	if (Hit.Component.IsValid() && Hit.Component.Get() == GetMesh())
+	{
+		return false;
+	}
+	return IsPointOnHeartWeakpoint(Hit);
 }
 
 void ASymbioticHeartBoss::InitVisualsLocal()
@@ -1254,6 +1443,7 @@ void ASymbioticHeartBoss::Tick(float DeltaSeconds)
 	// Client-side subtle core point-light pulse + Heart Resonance floor magic circle (zero Dedicated Server cost!)
 	if (GetNetMode() != NM_DedicatedServer)
 	{
+		HeartWeakpointFlashAlpha = FMath::Max(0.f, HeartWeakpointFlashAlpha - DeltaSeconds * 4.5f);
 		UpdateResonanceSigilLocal(DeltaSeconds);
 		if (HeartGlowLight)
 		{
@@ -1270,7 +1460,11 @@ void ASymbioticHeartBoss::Tick(float DeltaSeconds)
 				const float Ph = FMath::Fmod(Anim->HeartbeatClockSec, Period) / Period;
 				const float Beat = FMath::Exp(-FMath::Square((Ph - 0.14f) / 0.06f));
 				const float BaseI = (State == ESymbioticHeartBossState::HeartResonance) ? 10.5f : 4.2f;
-				HeartGlowLight->SetIntensity(BaseI + 9.0f * Anim->HeartbeatAmpScale * Beat);
+				const float FlashBoost = 16.0f * HeartWeakpointFlashAlpha;
+				HeartGlowLight->SetIntensity(BaseI + 9.0f * Anim->HeartbeatAmpScale * Beat + FlashBoost);
+				const FLinearColor NormalTint(0.88f, 0.16f, 0.30f);
+				const FLinearColor CritTint(1.00f, 0.56f, 0.24f);
+				HeartGlowLight->SetLightColor(FMath::Lerp(NormalTint, CritTint, HeartWeakpointFlashAlpha));
 			}
 		}
 	}
@@ -1404,6 +1598,15 @@ float ASymbioticHeartBoss::TakeDamage(float Damage, const FDamageEvent& Event, A
 
 	const float Applied = FMath::Min(Health, EffectiveDamage);
 	Health = FMath::Max(0.f, Health - Applied);
+
+	if (Event.IsOfType(FPointDamageEvent::ClassID))
+	{
+		const auto& Pt = static_cast<const FPointDamageEvent&>(Event);
+		if (IsWeakpointHit(Pt.HitInfo))
+		{
+			MulticastHeartWeakpointFlash();
+		}
+	}
 
 	APawn* Attacker = InstigatorCtrl ? InstigatorCtrl->GetPawn().Get() : Cast<APawn>(Causer);
 	if (IsValid(Attacker) && !CombatTarget.IsValid())
@@ -1576,6 +1779,15 @@ void ASymbioticHeartBoss::MulticastKickImpactFX_Implementation(FVector_NetQuanti
 	}
 }
 
+void ASymbioticHeartBoss::MulticastHeartWeakpointFlash_Implementation()
+{
+	if (GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	HeartWeakpointFlashAlpha = 1.0f;
+}
+
 // ============================================================================
 // Editor Authoring: Crisp Firearm Hitbox PhysicsAsset (CTF_UseSimpleAsComplex)
 // ============================================================================
@@ -1676,30 +1888,31 @@ bool ASymbioticHeartBoss::PrepareSymbioticPhysics(USkeletalMesh* InMesh, bool bA
 
 	// Root non-colliding bounds anchor
 	AddSphereBody(TEXT("root"), 2.f, FVector::ZeroVector, true, false);
-	// Pelvis, torso altar shelf, lateral rib jaws & unobstructed pulsing heart core weakspot!
-	AddSphereBody(TEXT("pelvis"),        34.f, FVector(0.f,   0.f,  6.f), false, true);
-	AddSphereBody(TEXT("spine_01"),      46.f, FVector(0.f,  16.f,  4.f), false, true); // Dorsal stone torso (leaves front heart unobstructed!)
-	AddSphereBody(TEXT("spine_02"),      40.f, FVector(0.f,  14.f, 12.f), false, true);
-	AddSphereBody(TEXT("heart_core"),    32.f, FVector(0.f,  -4.f,  0.f), false, true); // Front pulsing weakspot crit target!
-	AddSphereBody(TEXT("rib_jaw_l"),     24.f, FVector(0.f,   0.f,  0.f), false, true);
-	AddSphereBody(TEXT("rib_jaw_r"),     24.f, FVector(0.f,   0.f,  0.f), false, true);
-	AddSphereBody(TEXT("crystal_crown"), 42.f, FVector(0.f,   6.f, 38.f), false, true);
+	// Pelvis, dorsal stone torso (-Y = back!), lateral rib shelves & unobstructed front pulsing heart core (+Y = front!)
+	// Note: UE FBX import (convert_scene=True) flips Blender -Y front -> UE +Y front (mounted at Yaw=-90 -> Actor +X)!
+	AddSphereBody(TEXT("pelvis"),        30.f, FVector(  0.f,  -6.f,   4.f), false, true);
+	AddSphereBody(TEXT("spine_01"),      SymbioticBossAssets::Spine01PhysicsRadius, SymbioticBossAssets::Spine01CompOffset, false, true); // Dorsal stone torso (-Y = back, leaves front heart 100% unobstructed!)
+	AddSphereBody(TEXT("spine_02"),      SymbioticBossAssets::Spine02PhysicsRadius, SymbioticBossAssets::Spine02CompOffset, false, true); // Dorsal upper spine (-Y = back!)
+	AddSphereBody(TEXT("heart_core"),    SymbioticBossAssets::HeartCorePhysicsRadius, SymbioticBossAssets::HeartCoreCompOffset, false, true); // Centered dead-on visual beating heart weakspot (+Y front!)
+	AddSphereBody(TEXT("rib_jaw_l"),     20.f, FVector( 20.f,   2.f,   4.f), false, true); // Lateral rib jaw (+X side, never overlaps centerline!)
+	AddSphereBody(TEXT("rib_jaw_r"),     20.f, FVector(-20.f,   2.f,   4.f), false, true); // Lateral rib jaw (-X side, never overlaps centerline!)
+	AddSphereBody(TEXT("crystal_crown"), 42.f, FVector(  0.f, -12.f,  34.f), false, true); // Dorsal crystal crown (-Y = back!)
 	// Left & Right fused miners (torsos, heads & mutated grasping arms!)
-	AddSphereBody(TEXT("miner_l_spine"), 24.f, FVector(0.f, 0.f, 10.f), false, true);
-	AddSphereBody(TEXT("miner_l_head"),  16.f, FVector(0.f, 0.f,  8.f), false, true);
+	AddSphereBody(TEXT("miner_l_spine"), 22.f, FVector( 14.f,  -4.f,  16.f), false, true);
+	AddSphereBody(TEXT("miner_l_head"),  16.f, FVector(  2.f,   2.f,  10.f), false, true);
 	AddCapsuleBody(TEXT("miner_l_upperarm"), TEXT("miner_l_forearm"), 13.f);
 	AddCapsuleBody(TEXT("miner_l_forearm"),  TEXT("miner_l_hand"),    11.f);
-	AddSphereBody(TEXT("miner_r_spine"), 24.f, FVector(0.f, 0.f, 10.f), false, true);
-	AddSphereBody(TEXT("miner_r_head"),  16.f, FVector(0.f, 0.f,  8.f), false, true);
+	AddSphereBody(TEXT("miner_r_spine"), 22.f, FVector(-14.f,  -4.f,  16.f), false, true);
+	AddSphereBody(TEXT("miner_r_head"),  16.f, FVector( -2.f,   2.f,  10.f), false, true);
 	AddCapsuleBody(TEXT("miner_r_upperarm"), TEXT("miner_r_forearm"), 13.f);
 	AddCapsuleBody(TEXT("miner_r_forearm"),  TEXT("miner_r_hand"),    11.f);
-	// Articulated twin bone legs (thighs, shins, clawed feet!)
+	// Articulated twin bone legs (thighs, shins, forward-offset clawed feet!)
 	AddCapsuleBody(TEXT("thigh_l"), TEXT("calf_l"), 20.f);
 	AddCapsuleBody(TEXT("calf_l"),  TEXT("foot_l"), 17.f);
-	AddSphereBody(TEXT("foot_l"),   18.f, FVector(0.f, -8.f, -6.f), false, true);
+	AddSphereBody(TEXT("foot_l"),   18.f, FVector(0.f, 8.f, -6.f), false, true);
 	AddCapsuleBody(TEXT("thigh_r"), TEXT("calf_r"), 20.f);
 	AddCapsuleBody(TEXT("calf_r"),  TEXT("foot_r"), 17.f);
-	AddSphereBody(TEXT("foot_r"),   18.f, FVector(0.f, -8.f, -6.f), false, true);
+	AddSphereBody(TEXT("foot_r"),   18.f, FVector(0.f, 8.f, -6.f), false, true);
 
 	Asset->UpdateBodySetupIndexMap();
 	Asset->UpdateBoundsBodiesArray();

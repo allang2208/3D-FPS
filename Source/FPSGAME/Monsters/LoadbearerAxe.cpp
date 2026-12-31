@@ -610,7 +610,7 @@ bool ALoadbearerLord::ApplyAxeSample(const FVector* Now,const FVector* Previous,
     // Player TakeDamage reports accepted damage after dodge, parry and absorption.
     const uint16 Serial=Motion.Serial;
     const FVector Point=Candidate->GetActorLocation();
-    const bool bAccepted=UGameplayStatics::ApplyDamage(Candidate,MonsterDamageBalance::Limit(SlashDamage,68.f),
+    const bool bAccepted=UGameplayStatics::ApplyDamage(Candidate,FMath::Max(0.f,PhysicalAttack*AxeSlashDamageMultiplier),
         GetController(),this,UEnemyMeleeDamage::StaticClass())>0.f;
     if(bAccepted)RecordStrikeSound(Point,Serial);
     return bAccepted;

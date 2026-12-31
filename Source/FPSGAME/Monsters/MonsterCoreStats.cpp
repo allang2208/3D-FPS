@@ -24,6 +24,7 @@
 #include "WitchMonster.h"
 #include "CandleHuskMonster.h"
 #include "BriarHoodMonster.h"
+#include "BriarHoodShotgunMonster.h"
 #include "DrownedNunLord.h"
 #include "SteleCantorLord.h"
 #include "BelltailSerpentLord.h"
@@ -121,7 +122,7 @@ bool Get(const AActor* Target,FMonsterCoreStats& Out)
         if(Hand->bMinion)Fill(20,30,10,6.6,Hand->Level,Hand->Rank,EMonsterToughnessClass::Light);
         else Fill(70,42,30,13.3,Hand->Level,Hand->Rank,EMonsterToughnessClass::Colossal);
     }
-    else if(const auto* H=Cast<AHandBrainMonster>(Target)){Fill(66,62,30,14.4,H->Level>0?H->Level:12,H->Rank,EMonsterToughnessClass::Colossal);}
+    else if(const auto* H=Cast<AHandBrainMonster>(Target)){Fill(82,78,34,14.4,H->Level>0?H->Level:13,H->Rank,EMonsterToughnessClass::Colossal);}
     else if(const auto* Mg=Cast<APoisonMaggotMonster>(Target)){Fill(36,42,20,8.16,Mg->Level>0?Mg->Level:6,Mg->Rank,EMonsterToughnessClass::Caster);}
     else if(const auto* D=Cast<AInfectedDogMonster>(Target)){Fill(26,12,14,7.64,D->Level,D->Rank,EMonsterToughnessClass::Canine);}
     // Must precede the AWolfMonster catch-all: M08 & ForestWolf inherit it, and their authored
@@ -135,11 +136,12 @@ bool Get(const AActor* Target,FMonsterCoreStats& Out)
         const FWildlifeSpecies* Row=WL->Species();
         if(Row)Fill(FMath::RoundToInt(Row->PhysicalDefense),FMath::RoundToInt(Row->MagicDefense),5,6.0,Row->Level,EMonsterRank::Normal,EMonsterToughnessClass::Light);
     }
-    else if(const auto* F=Cast<AFatZombie>(Target)){Fill(36,8,18,4.6,F->Level>0?F->Level:4,F->Rank,EMonsterToughnessClass::Heavy);}
+    else if(const auto* F=Cast<AFatZombie>(Target)){Fill(48,18,22,4.6,F->Level>0?F->Level:8,F->Rank,EMonsterToughnessClass::Heavy);}
     else if(const auto* U=Cast<AMutant3>(Target)){Fill(54,24,26,11.84,U->Level>0?U->Level:9,U->Rank,EMonsterToughnessClass::Heavy);}
     else if(const auto* C=Cast<AWitchMonster>(Target)){Fill(48,66,26,11.02,C->Level>0?C->Level:8,C->Rank,EMonsterToughnessClass::Caster);}
-    else if(const auto* Hood=Cast<ABriarHoodMonster>(Target)){Fill(32,22,16,8.10,Hood->Level,Hood->Rank,EMonsterToughnessClass::Light);}
-    else if(const auto* Nun=Cast<ADrownedNunLord>(Target)){Fill(44,68,26,14.5,Nun->Level,Nun->Rank,EMonsterToughnessClass::Caster);}
+    else if(const auto* Hood=Cast<ABriarHoodMonster>(Target)){Fill(54,44,26,12.80,Hood->Level,Hood->Rank,EMonsterToughnessClass::Light);}
+    else if(const auto* HoodSG=Cast<ABriarHoodShotgunMonster>(Target)){Fill(54,44,26,12.80,HoodSG->Level,HoodSG->Rank,EMonsterToughnessClass::Light);}
+    else if(const auto* Nun=Cast<ADrownedNunLord>(Target)){Fill(62,88,30,16.50,Nun->Level,Nun->Rank,EMonsterToughnessClass::Caster);}
     else if(const auto* Bear=Cast<AGrizzlyBearMonster>(Target)){Fill(Bear->PhysicalDefense,Bear->MagicDefense,Bear->CriticalResistance,11.75,Bear->Level,Bear->Rank,EMonsterToughnessClass::Heavy);}
     else if(const auto* Moth=Cast<ACrimsonAntlerMoth>(Target)){Fill(Moth->PhysicalDefense,Moth->MagicDefense,Moth->CriticalResistance,11.40,Moth->Level>0?Moth->Level:6,Moth->Rank,EMonsterToughnessClass::Caster);}
     else if(const auto* SC=Cast<ASteleCantorLord>(Target)){Fill(SC->PhysicalDefense,SC->MagicDefense,SC->CriticalResistance,19.0,SC->Level>0?SC->Level:9,SC->Rank,EMonsterToughnessClass::Colossal);}
@@ -158,10 +160,10 @@ bool Get(const AActor* Target,FMonsterCoreStats& Out)
     else if(const auto* FM=Cast<AForemanZombie>(Target)){Fill(74,24,36,15.02,FM->Level>0?FM->Level:7,FM->Rank,EMonsterToughnessClass::Colossal);}
     else if(const auto* SB=Cast<ASupportBeamBrute>(Target)){Fill(70,16,36,10.96,SB->Level>0?SB->Level:7,SB->Rank,EMonsterToughnessClass::Heavy);} // V2 Lord 模板
     else if(const auto* OS=Cast<ABlueCrystalOreSpider>(Target)){Fill(46,22,20,12.40,OS->Level>0?OS->Level:6,OS->Rank,EMonsterToughnessClass::Heavy);} // {55,35,15,20,15,20}
-    // Independent species identity. Preserve the previous live defence values.
-    else if(const auto* Priest=Cast<ADarkHighPriestBoss>(Target)){Fill(44,56,18,14.80,Priest->Level,Priest->Rank,EMonsterToughnessClass::Caster);}
-    else if(const auto* Widow=Cast<AShadowWidowLord>(Target)){Fill(14,6,8,2.76,Widow->Level>0?Widow->Level:7,Widow->Rank,EMonsterToughnessClass::Light);}
-    else if(const auto* CS=Cast<AChestSerpentElite>(Target)){Fill(48,34,24,13.20,CS->Level>0?CS->Level:7,CS->Rank,EMonsterToughnessClass::Heavy);}
+    // HedgeMaze 2026-12-29 (+50%~100% over MineCavern) stats:
+    else if(const auto* Priest=Cast<ADarkHighPriestBoss>(Target)){Fill(72,84,36,22.00,Priest->Level,Priest->Rank,EMonsterToughnessClass::Caster);}
+    else if(const auto* Widow=Cast<AShadowWidowLord>(Target)){Fill(54,76,28,15.20,Widow->Level>0?Widow->Level:11,Widow->Rank,EMonsterToughnessClass::Light);}
+    else if(const auto* CS=Cast<AChestSerpentElite>(Target)){Fill(68,54,28,15.50,CS->Level>0?CS->Level:11,CS->Rank,EMonsterToughnessClass::Heavy);}
     else if(const auto* FCR=Cast<AFreshlyCorruptedResearcher>(Target)){Fill(32,54,18,11.40,FCR->Level>0?FCR->Level:6,FCR->Rank,EMonsterToughnessClass::Caster);}
     else if(const auto* CR=Cast<ABlueCrystalResearcher>(Target)){Fill(34,58,18,11.40,CR->Level>0?CR->Level:6,CR->Rank,EMonsterToughnessClass::Caster);}
     else if(const auto* BCK=Cast<ABlueCrystalKnight>(Target)){Fill(68,58,32,16.50,BCK->Level>0?BCK->Level:9,BCK->Rank,EMonsterToughnessClass::Heavy);}
@@ -180,7 +182,7 @@ bool Get(const AActor* Target,FMonsterCoreStats& Out)
     else if(const auto* HM=Cast<AHammerMinerZombie>(Target)){Fill(33,5,19,5.38,HM->Level>0?HM->Level:4,HM->Rank,EMonsterToughnessClass::Light);} // {18,16,3,19,4,5}
     else if(const auto* MZ=Cast<AMinerZombie>(Target)){Fill(31,5,18,4.88,MZ->Level>0?MZ->Level:4,MZ->Rank,EMonsterToughnessClass::Light);} // {16,13,3,18,4,5}
     else if(const auto* N=Cast<ANurseZombie>(Target)){Fill(14,6,8,2.76,N->Level>0?N->Level:3,N->Rank,EMonsterToughnessClass::Light);}
-    else if(Target->ActorHasTag(TEXT("FatZombie")))Fill(36,8,18,4.6,4,EMonsterRank::Normal,EMonsterToughnessClass::Heavy);
+    else if(Target->ActorHasTag(TEXT("FatZombie")))Fill(48,18,22,4.6,8,EMonsterRank::Normal,EMonsterToughnessClass::Heavy);
     else if(Target->ActorHasTag(TEXT("Mutant3")))Fill(54,24,26,11.84,9,EMonsterRank::Elite,EMonsterToughnessClass::Heavy);
     else if(Target->ActorHasTag(TEXT("Witch")))Fill(48,66,26,11.02,8,EMonsterRank::Lord,EMonsterToughnessClass::Caster);
     if(!bKnown)return false;

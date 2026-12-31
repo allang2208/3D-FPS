@@ -5,12 +5,12 @@
 namespace Choir
 {
     using M=EChoirMove;
-    struct FNote {const TCHAR* Id; int32 Frames; int32 Lock; int32 Release; float Damage; float Cooldown;};
+    struct FNote {const TCHAR* Id; int32 Frames; int32 Lock; int32 Release; float DamageMultiplier; float Cooldown;};
     inline constexpr FNote Notes[]={
-        {TEXT("Rake"),93,31,38,34.f,2.5f}, {TEXT("Sunder"),119,46,61,46.f,3.3f},
-        {TEXT("Needle"),155,45,56,31.f,3.2f}, {TEXT("Chorus"),199,60,84,42.f,13.f},
-        {TEXT("Thorns"),214,49,82,33.f,15.f}, {TEXT("Threads"),228,63,105,46.f,18.f},
-        {TEXT("Eclipse"),336,65,119,37.f,38.f}, {TEXT("Ward"),168,44,63,0.f,24.f}};
+        {TEXT("Rake"),93,31,38,1.00f,2.5f}, {TEXT("Sunder"),119,46,61,1.35f,3.3f},
+        {TEXT("Needle"),155,45,56,0.95f,3.2f}, {TEXT("Chorus"),199,60,84,1.15f,13.f},
+        {TEXT("Thorns"),214,49,82,0.80f,15.f}, {TEXT("Threads"),228,63,105,1.25f,18.f},
+        {TEXT("Eclipse"),336,65,119,0.90f,38.f}, {TEXT("Ward"),168,44,63,0.f,28.f}};
     inline const FNote& Note(M Move){return Notes[uint8(Move)];}
     inline FString Anim(M Move){return FString::Printf(TEXT("/Game/Monsters/DarkHighPriest/Vestige/Animations/A_DHV_%s.A_DHV_%s"),Note(Move).Id,Note(Move).Id);}
     inline constexpr float ArmReach=MonsterCombatTuning::AttackDistance(MonsterCombatTuning::UnarmedMeleeRange);

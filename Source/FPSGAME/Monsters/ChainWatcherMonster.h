@@ -177,20 +177,20 @@ public:
 	virtual bool KeepPathOnMonsterAttackHandoff() const override { return true; }
 	virtual bool OwnsMonsterReactionPresentation() const override { return true; }
 
-	// ── Core Stats & Profile (HedgeMaze Lv8 Lord Giant: 提灯观者) ─────────
+	// ── Core Stats & Profile (HedgeMaze Lv12 Lord Giant: 提灯观者, +50%~100% over MineCavern) ──
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") FText DisplayName = FText::FromString(TEXT("提灯观者"));
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") int32 Level = 8;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") int32 Level = 12;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") EMonsterRank Rank = EMonsterRank::Lord;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats", Replicated) float MaxHealth = 2200.f;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ChainWatcher|Stats", Replicated) float Health = 2200.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") int32 PhysicalDefense = 52;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") int32 MagicDefense = 48;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") int32 CriticalResistance = 26;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") float PhysicalAttack = 34.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") float MagicAttack = 28.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats", Replicated) float MaxHealth = 5400.f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ChainWatcher|Stats", Replicated) float Health = 5400.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") int32 PhysicalDefense = 74;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") int32 MagicDefense = 68;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") int32 CriticalResistance = 30;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") float PhysicalAttack = 88.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") float MagicAttack = 88.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") float CritChanceBonusPct = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") float CritDamageBonus = 0.50f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") int64 ExperienceReward = 620;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") int64 ExperienceReward = 980;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|EyeLaser") bool bCanUseEyeLaser = true;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Loot") bool bDropsHorrificEyeballOnDeath = true;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, ReplicatedUsing = OnRep_VariantKind, Category = "ChainWatcher|Stats") uint8 VariantKind = 0;
@@ -212,7 +212,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|LanternWhip", meta = (Units = "cm")) float LanternWhipTriggerRange = 325.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|LanternWhip", meta = (Units = "cm")) float LanternWhipHitRange = 365.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|LanternWhip") float LanternWhipHalfArcDeg = 78.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|LanternWhip") float LanternWhipDamageMultiplier = 1.35f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|LanternWhip") float LanternWhipDamageMultiplier = 1.10f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|LanternWhip", meta = (Units = "cm/s")) float LanternWhipKnockbackSpeed = 620.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|LanternWhip", meta = (Units = "cm/s")) float LanternWhipKnockbackLift = 185.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|LanternWhip", meta = (Units = "s", ClampMin = "0")) float LanternWhipSlowSeconds = 5.0f;
@@ -229,7 +229,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|EyeLaser", meta = (Units = "s", ClampMin = "0.1")) float EyeLaserRecoverDuration = 0.65f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|EyeLaser", meta = (Units = "s", ClampMin = "0.05")) float EyeLaserTickInterval = 0.25f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|EyeLaser", meta = (Units = "cm", ClampMin = "12")) float EyeLaserBeamRadius = 34.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|EyeLaser", meta = (ClampMin = "1")) float EyeLaserDamagePerTick = 12.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|EyeLaser", meta = (ClampMin = "0.05")) float EyeLaserDamageMultiplier = 0.25f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|EyeLaser", meta = (Units = "s", ClampMin = "1.0")) float EyeLaserCooldown = 9.5f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|EyeLaser", meta = (Units = "deg/s")) float EyeLaserChargeTurnRateDeg = 150.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|EyeLaser", meta = (Units = "deg/s")) float EyeLaserFireTrackRateDeg = 40.f;
@@ -238,8 +238,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|GroundSlam", meta = (Units = "cm")) float GroundSlamTriggerRange = 380.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|GroundSlam", meta = (Units = "cm")) float GroundSlamInnerRadius = 260.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|GroundSlam", meta = (Units = "cm")) float GroundSlamOuterRadius = 460.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|GroundSlam") float GroundSlamInnerDamageMultiplier = 1.65f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|GroundSlam") float GroundSlamOuterDamageMultiplier = 1.05f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|GroundSlam") float GroundSlamInnerDamageMultiplier = 1.45f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|GroundSlam") float GroundSlamOuterDamageMultiplier = 0.95f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|GroundSlam", meta = (Units = "s", ClampMin = "0")) float GroundSlamInnerStunSeconds = 2.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|GroundSlam", meta = (Units = "s", ClampMin = "0")) float GroundSlamOuterStunSeconds = 2.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Combat|GroundSlam", meta = (Units = "cm/s")) float GroundSlamInnerKnockbackSpeed = 540.f;

@@ -283,7 +283,7 @@ bool ALoadbearerLord::DealStoneHit(APawn* Pawn,uint16 Serial,double Frame,float 
     if(StrikeContacts().Contains(Pawn))return StoneDamaged.Contains(Pawn);
     StrikeContacts().Add(Pawn);
     if(!LoadbearerStone::Eligible(Pawn))return false;
-    const float Accepted=UGameplayStatics::ApplyDamage(Pawn,MonsterDamageBalance::Limit(SlashDamage,68.f)*Multiplier,
+    const float Accepted=UGameplayStatics::ApplyDamage(Pawn,FMath::Max(0.f,PhysicalAttack*Multiplier),
         GetController(),this,UEnemyMeleeDamage::StaticClass());
     if(Accepted<=0.f || Motion.Serial!=Serial || IsMonsterDead() || IsActorBeingDestroyed() ||
        IsMonsterControlled())return false;
@@ -328,7 +328,7 @@ void ALoadbearerLord::LandStoneSlam(const FVector& Center,uint16 Serial,double F
         if(RangedAttackQuery::LineTraceTest(GetWorld(),this,Source,Cap.Center,ECC_Visibility,Cover))continue;
         // A direct victim keeps the stronger direct damage and is eligible
         // for this single landing knockdown. A blocked hit cannot be retried.
-        if(!DealStoneHit(Pawn,Serial,Frame,.75f) || !IsValid(Pawn) ||
+        if(!DealStoneHit(Pawn,Serial,Frame,StoneShockwaveDamageMultiplier) || !IsValid(Pawn) ||
            !Pawn->IsPlayerControlled() || Body!=Pawn || !MonsterTargeting::IsLivingOpponent(Pawn) ||
            UPlayerKnockdownComponent::IsKnockedDownOrPending(Pawn) ||
            UPlayerKnockdownComponent::IsPinned(Pawn))continue;
@@ -404,7 +404,7 @@ void ALoadbearerLord::SweepStone(const FTransform& Previous,const FTransform& Cu
                 bTouches=!GetWorld()->LineTraceTestByChannel(Rock,Victim,ECC_Visibility,Q);
             }
             if(!bTouches)continue;
-            DealStoneHit(Pawn,Serial,EndFrame,1.f);
+            DealStoneHit(Pawn,Serial,EndFrame,StoneSweepDamageMultiplier);
             if(Motion.Serial!=Serial || IsMonsterDead() || IsActorBeingDestroyed() || IsMonsterControlled())return;
         }
         Before=After;
